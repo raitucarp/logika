@@ -2,11 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "export",
-  allowedDevOrigins: ["localhost"],
+  trailingSlash: true,
   images: {
-    unoptimized: true, // Disable Next.js image optimization (not supported with static export)
+    unoptimized: true,
   },
-  /* config options here */
 };
 
 export default nextConfig;
