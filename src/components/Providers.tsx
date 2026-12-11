@@ -1,0 +1,120 @@
+"use client";
+
+import React, { useEffect } from "react";
+import { Provider, useAtom, useSetAtom } from "jotai";
+import { AnimatePresence, motion } from "framer-motion";
+import { GiSparkles, GiMedal } from "react-icons/gi";
+import {
+  DEFAULT_THEME_SETTINGS,
+  gamificationAtom,
+  themeSettingsAtom,
+  xpToastAtom,
+  type ThemeSettings,
+} from "@/store/atoms";
+import { loadGamificationSnapshot } from "@/lib/gamification";
+
+const THEME_STORAGE_KEY = "logika-theme-settings-v1";
+
+function RuntimeHydrator({ children }: { children: React.ReactNode }) {
+  const [theme, setTheme] = useAtom(themeSettingsAtom);
+  const setGamification = useSetAtom(gamificationAtom);
+  const [toast, setToast] = useAtom(xpToastAtom);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(THEME_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<ThemeSettings>;
+        setTheme({ ...DEFAULT_THEME_SETTINGS, ...parsed });
+      }
+    } catch {
+      // ignore
+    }
+  }, [setTheme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-mode", theme.mode);
+    root.setAttribute("data-palette", theme.palette);
+    root.setAttribute("data-font", theme.font);
+    if (theme.mode === "dark") {
+      root.classList.add("dark");
+    } else {
+      root.classList.remove("dark");
+    }
+    const scaleMap = { normal: "16px", nyaman: "17.5px", besar: "19px" };
+    root.style.fontSize = scaleMap[theme.textScale];
+
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(theme));
+    } catch {
+      // ignore
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    loadGamificationSnapshot().then((snap) => setGamification(snap));
+  }, [setGamification]);
+
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 4200);
+    return () => clearTimeout(t);
+  }, [toast, setToast]);
+
+  return (
+    <>
+      {children}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={toast.id}
+            initial={{ opacity: 0, y: 28, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 18, scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 320, damping: 24 }}
+            className="fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl px-5 py-4 paper-card"
+            style={{ borderColor: "var(--accent-gold)" }}
+          >
+            <div className="flex items-start gap-3">
+              <div
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                style={{
+                  backgroundColor: "color-mix(in srgb, var(--accent-gold) 18%, transparent)",
+                  color: "var(--accent-gold)",
+                }}
+              >
+                {toast.badgeName ? <GiMedal className="h-5 w-5" /> : <GiSparkles className="h-5 w-5" />}
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--accent-gold)" }}>
+                  +{toast.xp} Poin Diperoleh
+                </p>
+                <p className="text-sm font-medium mt-0.5">{toast.title}</p>
+                {toast.badgeName && (
+                  <p className="text-xs mt-1" style={{ color: "var(--accent-secondary)" }}>
+                    Lencana terbuka: <strong>{toast.badgeName}</strong>
+                  </p>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <Provider>
+      <RuntimeHydrator>{children}</RuntimeHydrator>
+    </Provider>
+  );
+}
