@@ -1,0 +1,408 @@
+{
+  "sectionSlug": "himpunan-bagian",
+  "engine": "candi",
+  "title": "Candi Seribu Pintu",
+  "subtitle": "Tasmu adalah himpunan; setiap gerbang batu menguji himpunan bagian",
+  "genre": "Petualangan Teka-teki Grid",
+  "premise": "Kamu seorang peziarah yang menelusuri candi batu berlumut, ruang demi ruang. Setiap gerbang terpahat sebuah himpunan dan sebuah aturan. Isi tas anyamanmu adalah himpunan relik: pungut, letakkan, dan susun agar gerbang mau terbuka. Di aula terdalam, nampan-nampan emas menunggu semua himpunan bagian yang mungkin.",
+  "controls": [
+    "Panah atau WASD: melangkah satu petak (atas = serong kanan atas di layar).",
+    "Klik petak: berjalan ke sana lewat jalur terpendek.",
+    "Injak relik untuk memungutnya. Relik yang kamu letakkan sendiri tidak terpungut lagi otomatis.",
+    "Spasi/E: letakkan relik terakhir. Angka 1–9 atau klik relik di atas kepala: letakkan relik tertentu.",
+    "Q atau klik petakmu sendiri: ambil kembali relik dari lantai, altar, atau nampan."
+  ],
+  "learns": [
+    "$A \\subseteq B$: setiap anggota $A$ juga anggota $B$",
+    "$\\emptyset \\subseteq A$ dan $A \\subseteq A$ untuk himpunan apa pun",
+    "Himpunan bagian sejati: $A \\subsetneq B$",
+    "$A = B$ jika dan hanya jika $A \\subseteq B$ dan $B \\subseteq A$",
+    "Anggota ($\\in$) berbeda dengan himpunan bagian ($\\subseteq$)",
+    "Himpunan kuasa $\\wp(A)$ dan aturan $2^n$"
+  ],
+  "outro": {
+    "title": "Seribu Pintu Telah Terbuka",
+    "body": "Dari pelataran hingga jantung candi, setiap pintu mengajukan pertanyaan yang sama: apakah setiap anggota yang satu juga ada di yang lain? Kini kamu bisa membedakan $\\subseteq$, $\\subsetneq$, dan $=$, tahu bahwa $\\emptyset$ lolos di mana saja, tidak lagi tertukar antara sebutir relik dan kantong berisi relik itu, dan tahu mengapa $n$ relik melahirkan $2^n$ pilihan."
+  },
+  "labels": {
+    "hudMoves": "Langkah",
+    "hudTorches": "Obor",
+    "hudBag": "Tas",
+    "hudTrays": "Nampan berbeda",
+    "bagEmpty": "∅ (kosong)",
+    "exitSign": "Keluar",
+    "exitOpen": "Semua altar terpenuhi. Lempeng batu bergeser: pintu keluar terbuka!",
+    "exitClosed": "Pintu keluar masih tertutup lempeng batu. Penuhi dulu semua altar dan nampan.",
+    "spring": "sumber {{x}}",
+    "alreadyHave": "{{x}} sudah di tas",
+    "placeFull": "Petak ini sudah terisi. Pindah ke petak kosong, atau ambil dulu isinya (Q).",
+    "nothingToTake": "Tidak ada yang bisa diambil di petak ini.",
+    "nothingToDrop": "Tasmu kosong (∅), tidak ada yang bisa diletakkan.",
+    "winNote": "{{moves}} langkah (target {{par}}) · {{mistakes}} kesalahan",
+    "loseTorches": "Obor terakhir padam.",
+    "traysDone": "{{n}} nampan, {{n}} himpunan bagian yang berbeda. Lengkap! Pintu keluar terbuka.",
+    "hintElemVsSet": "Ingat: {{x}} dan kantong {{{x}}} adalah dua benda berbeda. {{x}} ∈ {{{x}}}, tetapi {{x}} ≠ {{{x}}}.",
+    "n.pala": "pala",
+    "n.cengkih": "cengkih",
+    "n.kayumanis": "kayu manis",
+    "n.lada": "lada",
+    "n.bunga-lawang": "bunga lawang",
+    "n.kunyit": "kunyit",
+    "n.belimbing": "belimbing",
+    "n.manggis": "manggis",
+    "n.rambutan": "rambutan",
+    "n.mangga": "mangga",
+    "sign.bagian": "tas ⊆ {{G}}",
+    "sign.kunci": "{{G}} ⊆ tas",
+    "sign.sejati": "tas ⊊ {{G}}",
+    "sign.kembar": "tas = {{G}}",
+    "sign.altar-anggota": "? ∈ {{G}}",
+    "sign.altar-bagian": "? ⊆ {{G}}",
+    "sign.altar-anggota-bagian": "? ∈ dan ⊆ {{G}}",
+    "ok.bagian.plain": "Gerbang Bagian terbuka: setiap isi tasmu ada di {{G}}, jadi {{bag}} ⊆ {{G}}.",
+    "ok.bagian.self": "Tasmu sama persis dengan ukiran gerbang, dan tetap lolos: setiap himpunan adalah himpunan bagian dirinya sendiri, {{bag}} ⊆ {{bag}}.",
+    "ok.bagian.empty": "Tas kosong pun lolos! Tak ada satu isi pun yang bisa melanggar syarat, jadi ∅ ⊆ {{G}}, gerbang mana pun.",
+    "ok.kunci.plain": "Gerbang Kunci terbuka: semua ukiran {{G}} ada di tasmu, jadi {{G}} ⊆ tas. Isi tambahan tidak mengganggu.",
+    "ok.sejati.plain": "Gerbang Sejati terbuka: {{bag}} ⊆ {{G}} dan keduanya tidak sama, jadi tasmu himpunan bagian sejati.",
+    "ok.sejati.empty": "Gerbang Sejati terbuka: ∅ ⊆ {{G}} dan ∅ ≠ {{G}}, jadi himpunan kosong pun himpunan bagian sejati.",
+    "ok.kembar.plain": "Gerbang Kembar terbuka: tas ⊆ {{G}} dan {{G}} ⊆ tas, maka tas = {{G}}.",
+    "no.bagian.extra": "{{x}} tidak ada di gerbang, jadi tasmu bukan himpunan bagiannya. Letakkan dulu {{x}} (Spasi, atau angka slotnya).",
+    "no.kunci.missing": "Gerbang meminta {{x}}, tapi tasmu belum memuatnya. Agar {{G}} ⊆ tas, setiap ukiran harus ada di tas.",
+    "no.sejati.extra": "{{x}} tidak ada di gerbang, jadi tasmu bahkan bukan himpunan bagiannya, apalagi himpunan bagian sejati.",
+    "no.sejati.equal": "Tasmu sama persis dengan {{G}}. Himpunan bagian sejati harus kurang paling tidak satu anggota: letakkan satu relik dulu.",
+    "no.kembar.extra": "{{x}} tidak terukir di gerbang: tas ⊆ {{G}} gagal, jadi tas ≠ {{G}}.",
+    "no.kembar.missing": "Gerbang juga meminta {{x}}: {{G}} ⊆ tas gagal, jadi tas ≠ {{G}}. Kembar berarti termuat dari dua arah.",
+    "ok.altar-anggota.plain": "Altar menerima {{y}}, sebab {{y}} ∈ {{G}}: ia tercantum langsung di ukiran.",
+    "ok.altar-bagian.plain": "Altar menerima kantong {{y}}: setiap isinya ada di {{G}}, jadi {{y}} ⊆ {{G}}.",
+    "ok.altar-anggota-bagian.plain": "Tepat! Kantong {{y}} ∈ {{G}} (kantong itu sendiri tercantum di ukiran) sekaligus {{y}} ⊆ {{G}} (isinya pun ada di sana).",
+    "no.altar.notMember": "{{x}} bukan anggota {{G}}. Altar ini hanya menerima benda yang tercantum langsung di ukirannya.",
+    "no.altar.notSet": "{{x}} adalah relik tunggal, bukan kantong. Untuk ⊆ altar meminta himpunan: kantong yang seluruh isinya ada di {{G}}.",
+    "no.altar.pouchExtra": "Di dalam kantong ada {{x}}, padahal {{x}} tidak ada di {{G}}. Kantong itu bukan himpunan bagiannya.",
+    "no.tray.locked": "Nampan batu ini dipahat mati; isinya tidak bisa diubah. Pakai nampan emas.",
+    "no.tray.notLoose": "Nampan hanya menampung relik lepas, bukan kantong.",
+    "no.tray.notInBase": "{{x}} bukan anggota {{G}}, jadi nampan yang memuatnya tidak lagi himpunan bagian dari {{G}}.",
+    "no.tray.duplicate": "Nampan ini sudah memuat {{x}}. Dalam himpunan, anggota kembar tidak dihitung dua kali."
+  },
+  "levels": [
+    {
+      "id": "pelataran-pertama",
+      "name": "Pelataran Pertama",
+      "briefing": "Selamat datang di Candi Seribu Pintu. Tas anyamanmu masih kosong. Injak pala untuk memungutnya, lalu hampiri Gerbang Bagian berlambang cincin biru. Gerbang ini hanya terbuka bila setiap isi tasmu terukir di gerbang.",
+      "objective": "Pungut pala, lewati Gerbang Bagian, capai tangga keluar",
+      "insight": "Gerbang Bagian memeriksa satu hal: apakah setiap isi tas juga ada di ukiran gerbang. Kalau ya, tas adalah himpunan bagian dari ukiran itu: $\\{\\text{pala}\\} \\subseteq \\{\\text{pala}, \\text{cengkih}\\}$. Tidak perlu membawa semua isi ukiran.",
+      "formula": "A \\subseteq B \\iff (\\forall x \\in A)\\, x \\in B",
+      "estimatedSeconds": 60,
+      "spec": {
+        "map": [
+          "##########",
+          "#~..#...L#",
+          "#S.r#....#",
+          "#...G..X.#",
+          "#~..#....#",
+          "#L..#.t..#",
+          "##########"
+        ],
+        "items": ["pala"],
+        "springs": [],
+        "gates": [{ "rule": "bagian", "set": ["pala", "cengkih"] }],
+        "altars": [],
+        "par": 7,
+        "torches": 3
+      }
+    },
+    {
+      "id": "tas-kosong",
+      "name": "Tas Kosong pun Lolos",
+      "briefing": "Lorong sempit ini memaksamu memungut lada dan kunyit. Sayang, Gerbang Bagian di ujung lorong tidak mengukir keduanya. Letakkan relik yang tidak diizinkan dengan Spasi, lalu coba lagi. Apa jadinya kalau tasmu kosong sama sekali?",
+      "objective": "Tinggalkan relik yang tak terukir, lewati dua Gerbang Bagian",
+      "insight": "Kamu bisa lolos dengan tas kosong. Syaratnya berbunyi \"setiap isi tas ada di gerbang\", dan tas kosong tidak punya satu isi pun yang bisa melanggar. Karena itu $\\emptyset \\subseteq A$ untuk himpunan $A$ apa pun.",
+      "formula": "\\emptyset \\subseteq A",
+      "estimatedSeconds": 80,
+      "spec": {
+        "map": [
+          "###########",
+          "#S..#~r#..#",
+          "###r#..#.X#",
+          "#L#r#..G..#",
+          "#r..G..#..#",
+          "#..##.t#.L#",
+          "###########"
+        ],
+        "items": ["cengkih", "lada", "kunyit", "pala"],
+        "springs": [],
+        "gates": [
+          { "rule": "bagian", "set": ["cengkih", "mangga"] },
+          { "rule": "bagian", "set": ["pala", "cengkih"] }
+        ],
+        "altars": [],
+        "par": 15,
+        "torches": 3
+      }
+    },
+    {
+      "id": "gerbang-kunci",
+      "name": "Gerbang Kunci",
+      "briefing": "Gerbang Kunci berlambang kotak emas membalik arah pemeriksaan: semua yang terukir di gerbang harus ada di tasmu. Kumpulkan pala dan lada. Tapi di ruang berikutnya Gerbang Bagian menunggu, jadi relik yang kelebihan harus ditinggal.",
+      "objective": "Bawa pala dan lada lewat Gerbang Kunci, lalu rampingkan tas untuk Gerbang Bagian",
+      "insight": "Arah itu penting. Gerbang Kunci meminta $G \\subseteq \\text{tas}$ (isi tambahan boleh), sedangkan Gerbang Bagian meminta $\\text{tas} \\subseteq G$ (kekurangan boleh). $A \\subseteq B$ dan $B \\subseteq A$ adalah dua pernyataan yang berbeda.",
+      "formula": "\\{\\text{lada}\\} \\subseteq \\{\\text{pala}, \\text{lada}\\} \\quad\\text{tetapi}\\quad \\{\\text{pala}, \\text{lada}\\} \\not\\subseteq \\{\\text{lada}\\}",
+      "estimatedSeconds": 90,
+      "spec": {
+        "map": [
+          "############",
+          "#r.~~#r..#X#",
+          "#S..r#...#.#",
+          "#..t.G..r#.#",
+          "#r...#...G.#",
+          "#L..r#~~.#L#",
+          "############"
+        ],
+        "items": ["pala", "mangga", "kunyit", "manggis", "cengkih", "lada"],
+        "springs": [],
+        "gates": [
+          { "rule": "kunci", "set": ["pala", "lada"] },
+          { "rule": "bagian", "set": ["lada", "manggis"] }
+        ],
+        "altars": [],
+        "par": 21,
+        "torches": 3
+      }
+    },
+    {
+      "id": "cermin-diri",
+      "name": "Cermin Diri",
+      "briefing": "Lorong pertama memberimu tepat pala dan lada, persis seperti ukiran Gerbang Bagian. Bisakah sesuatu menjadi bagian dari dirinya sendiri? Sesudahnya, Gerbang Sejati (segitiga merah) menuntut tas yang lebih kecil daripada ukirannya. Pikirkan relik mana yang kamu tinggal.",
+      "objective": "Lewati Gerbang Bagian, lalu dua Gerbang Sejati",
+      "insight": "Setiap himpunan adalah himpunan bagian dirinya sendiri: $A \\subseteq A$. Himpunan bagian sejati menambah satu syarat: $A \\subseteq B$ tetapi $A \\neq B$, ditulis $A \\subsetneq B$. Menyimpan lada di gerbang kedua menghemat langkah, sebab lada masih diizinkan di gerbang terakhir.",
+      "formula": "A \\subsetneq B \\iff A \\subseteq B \\land A \\neq B",
+      "estimatedSeconds": 90,
+      "spec": {
+        "map": [
+          "#############",
+          "#S#....L#.r.#",
+          "#r#.~~..#.#G#",
+          "#r#.~~..G.#.#",
+          "#.G..t..#.#X#",
+          "#L#.....#L###",
+          "#############"
+        ],
+        "items": ["kunyit", "pala", "lada"],
+        "springs": [],
+        "gates": [
+          { "rule": "sejati", "set": ["lada", "kunyit", "cengkih"] },
+          { "rule": "sejati", "set": ["pala", "lada"] },
+          { "rule": "bagian", "set": ["pala", "lada"] }
+        ],
+        "altars": [],
+        "par": 22,
+        "torches": 3
+      }
+    },
+    {
+      "id": "saling-termuat",
+      "name": "Saling Termuat",
+      "briefing": "Dua gerbang berdiri berdampingan dengan ukiran yang sama: Gerbang Kunci lalu Gerbang Bagian. Lolos keduanya berarti tasmu termuat dari dua arah. Di ruang berikutnya, Gerbang Kembar (berlian hijau) hanya mau tas yang persis sama dengan ukirannya.",
+      "objective": "Lolos Kunci dan Bagian, lalu susun ulang tas untuk Gerbang Kembar",
+      "insight": "Kalau $A \\subseteq B$ dan $B \\subseteq A$, tidak ada ruang untuk berbeda: setiap anggota yang satu ada di yang lain, dan sebaliknya. Itulah ekstensionalitas dalam bahasa himpunan bagian.",
+      "formula": "A = B \\iff A \\subseteq B \\land B \\subseteq A",
+      "estimatedSeconds": 110,
+      "spec": {
+        "map": [
+          "##############",
+          "#r..#.#..r.#.#",
+          "#.~.G.G....#X#",
+          "#S~r#.#.~~.G.#",
+          "#r..#.#.r..#.#",
+          "#L.r#L#..t.#L#",
+          "##############"
+        ],
+        "items": ["cengkih", "kunyit", "lada", "kayumanis", "bunga-lawang", "pala"],
+        "springs": [],
+        "gates": [
+          { "rule": "kunci", "set": ["cengkih", "kayumanis", "lada"] },
+          { "rule": "bagian", "set": ["cengkih", "kayumanis", "lada"] },
+          { "rule": "kembar", "set": ["lada", "kunyit", "bunga-lawang"] }
+        ],
+        "altars": [],
+        "par": 30,
+        "torches": 3
+      }
+    },
+    {
+      "id": "biji-dan-kantong",
+      "name": "Biji dan Kantong",
+      "briefing": "Aula ini menyimpan relik lepas dan kantong anyaman. Sebutir pala berbeda dari kantong berisi pala! Altar Anggota (manik emas) meminta benda yang tercantum langsung di ukirannya. Altar Bagian (cincin biru) meminta kantong yang seluruh isinya ada di ukirannya. Altar Ganda meminta keduanya sekaligus. Penuhi ketiganya agar pintu keluar terbuka.",
+      "objective": "Isi Altar Anggota, Altar Bagian, dan Altar Ganda",
+      "insight": "Pala adalah anggota $\\{\\text{pala}, \\text{lada}\\}$, sedangkan kantong $\\{\\text{pala}\\}$ adalah himpunan bagiannya. Biasanya dua tingkat ini berbeda, tetapi di $\\{\\text{pala}, \\{\\text{pala}\\}\\}$ kantong $\\{\\text{pala}\\}$ menjadi anggota sekaligus himpunan bagian.",
+      "formula": "\\{\\text{pala}\\} \\in \\{\\text{pala}, \\{\\text{pala}\\}\\} \\quad\\text{dan}\\quad \\{\\text{pala}\\} \\subseteq \\{\\text{pala}, \\{\\text{pala}\\}\\}",
+      "estimatedSeconds": 120,
+      "spec": {
+        "map": [
+          "###########",
+          "#L.r.X.r.L#",
+          "#~.......~#",
+          "#r.A.A.A.r#",
+          "#.......r.#",
+          "#~~..S..~~#",
+          "###########"
+        ],
+        "items": ["{pala}", "{kunyit}", "pala", "{pala,lada}", "lada"],
+        "springs": [],
+        "gates": [],
+        "altars": [
+          { "rule": "anggota", "set": ["pala", "lada"] },
+          { "rule": "bagian", "set": ["pala", "lada"] },
+          { "rule": "anggota-bagian", "set": ["pala", "{pala}"] }
+        ],
+        "par": 27,
+        "torches": 3
+      }
+    },
+    {
+      "id": "lorong-seribu-pintu",
+      "name": "Lorong Seribu Pintu",
+      "briefing": "Tiga gerbang berderet. Gerbang Kunci pertama meminta pala lepas dan juga kantong {pala}: dua benda yang berbeda. Sumber di sudut memberi pala sesukamu, tapi tasmu hanya bisa memuat satu pala, sebab himpunan tidak punya anggota kembar. Cengkih di aula tengah bisa jadi jebakan, atau jalan pintas.",
+      "objective": "Lewati Gerbang Kunci, Sejati, dan Kembar sehemat mungkin",
+      "insight": "Setiap gerbang memeriksa anggota satu per satu: $(\\forall x \\in \\text{tas})\\, x \\in G$, atau kebalikannya. Karena $\\text{pala} \\neq \\{\\text{pala}\\}$, tas $\\{\\text{pala}, \\{\\text{pala}\\}\\}$ benar-benar berisi dua anggota. Jalur terhemat: tinggalkan pala lepas sesudah gerbang pertama dan bawa cengkih.",
+      "formula": "(\\forall x \\in A)\\,\\varphi \\;\\equiv\\; \\forall x\\,(x \\in A \\rightarrow \\varphi)",
+      "estimatedSeconds": 120,
+      "spec": {
+        "map": [
+          "###############",
+          "#o.r#.~~.#..#X#",
+          "#S..G..~.G.o#.#",
+          "#r.r#.r..#..G.#",
+          "#L..#...L#L.#.#",
+          "###############"
+        ],
+        "items": ["{pala}", "lada", "mangga", "cengkih"],
+        "springs": ["pala", "cengkih"],
+        "gates": [
+          { "rule": "kunci", "set": ["pala", "{pala}"] },
+          { "rule": "sejati", "set": ["pala", "{pala}", "cengkih"] },
+          { "rule": "kembar", "set": ["cengkih", "{pala}"] }
+        ],
+        "altars": [],
+        "par": 20,
+        "torches": 3
+      }
+    },
+    {
+      "id": "delapan-nampan",
+      "name": "Delapan Nampan",
+      "briefing": "Inilah aula himpunan kuasa. Delapan nampan emas menunggu, dan tiga sumber memberi pala, belimbing, dan rambutan. Susun setiap himpunan bagian dari {pala, belimbing, rambutan} tepat satu kali: satu nampan, satu himpunan. Nampan kosong pun sebuah himpunan bagian. Nampan yang isinya kembar ditandai cincin merah.",
+      "objective": "Isi 8 nampan dengan 8 himpunan bagian yang berbeda",
+      "insight": "Himpunan semua himpunan bagian disebut himpunan kuasa. Setiap relik punya dua pilihan, masuk atau tidak, jadi tiga relik menghasilkan $2 \\times 2 \\times 2 = 8$ himpunan bagian, termasuk $\\emptyset$ dan himpunan itu sendiri.",
+      "formula": "\\wp(\\{a,b,c\\}) = \\{\\emptyset, \\{a\\}, \\{b\\}, \\{c\\}, \\{a,b\\}, \\{a,c\\}, \\{b,c\\}, \\{a,b,c\\}\\}",
+      "estimatedSeconds": 150,
+      "spec": {
+        "map": [
+          "###########",
+          "#LA.A.A.AL#",
+          "#.........#",
+          "#~..ooo..~#",
+          "#A...S...A#",
+          "#~.......~#",
+          "#L.A.X.A.L#",
+          "###########"
+        ],
+        "items": [],
+        "springs": ["pala", "belimbing", "rambutan"],
+        "gates": [],
+        "altars": [
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan"] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan"] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan"] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan"] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan"] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan"] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan"] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan"] }
+        ],
+        "par": 56,
+        "torches": 3
+      }
+    },
+    {
+      "id": "enam-belas-nampan",
+      "name": "Enam Belas Nampan",
+      "briefing": "Delapan nampan batu di atas memahat semua himpunan bagian dari {pala, belimbing, rambutan} dan tidak bisa diubah. Delapan nampan emas di bawah adalah salinannya, jadi kini setiap himpunan muncul dua kali. Rempah keempat, mangga, mengalir dari sumber-sumber di tengah. Jadikan keenam belas nampan berbeda.",
+      "objective": "Buat 16 nampan berbeda dengan menambahkan mangga",
+      "insight": "Setiap himpunan bagian dari $\\{a,b,c,d\\}$ adalah himpunan bagian lama, dengan atau tanpa $d$. Menambah satu anggota menggandakan jumlahnya: $8 \\to 16$. Itulah sebabnya himpunan dengan $n$ anggota punya $2^n$ himpunan bagian.",
+      "formula": "|A| = n \\implies |\\wp(A)| = 2^n",
+      "estimatedSeconds": 130,
+      "spec": {
+        "map": [
+          "###########",
+          "#LA.A.A.AL#",
+          "#~.......~#",
+          "#.A.A.A.A.#",
+          "#....S....#",
+          "#.A.A.A.A.#",
+          "#.o.o.o.o.#",
+          "#.A.A.A.A.#",
+          "#L...X...L#",
+          "###########"
+        ],
+        "items": [],
+        "springs": ["mangga", "mangga", "mangga", "mangga"],
+        "gates": [],
+        "altars": [
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": [], "locked": true },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["pala"], "locked": true },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["belimbing"], "locked": true },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["rambutan"], "locked": true },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["pala", "belimbing"], "locked": true },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["pala", "rambutan"], "locked": true },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["belimbing", "rambutan"], "locked": true },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["pala", "belimbing", "rambutan"], "locked": true },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": [] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["pala"] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["belimbing"] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["rambutan"] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["pala", "belimbing"] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["pala", "rambutan"] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["belimbing", "rambutan"] },
+          { "rule": "kuasa", "set": ["pala", "belimbing", "rambutan", "mangga"], "fill": ["pala", "belimbing", "rambutan"] }
+        ],
+        "par": 38,
+        "torches": 3
+      }
+    },
+    {
+      "id": "jantung-candi",
+      "name": "Jantung Candi",
+      "briefing": "Ruang terakhir menggabungkan semuanya. Gerbang Kunci meminta pala, lada, dan kantong {lada}. Di aula, empat nampan menanti semua himpunan bagian dari {pala, lada}, dan Altar Ganda menanti sesuatu yang anggota sekaligus himpunan bagian. Gerbang Kembar terakhir hanya terbuka bagi tas yang tepat {kunyit}. Kunyit... tadi ada di mana, ya?",
+      "objective": "Lewati Gerbang Kunci, penuhi aula, lalu lolos Gerbang Kembar",
+      "insight": "Kamu memakai semuanya sekaligus: $G \\subseteq \\text{tas}$ di gerbang pertama, kantong yang sekaligus $\\in$ dan $\\subseteq$, empat himpunan bagian dari dua relik ($2^2 = 4$, termasuk $\\emptyset$), dan kesamaan sebagai saling termuat di gerbang terakhir.",
+      "formula": "\\wp(\\{\\text{pala}, \\text{lada}\\}) = \\{\\emptyset, \\{\\text{pala}\\}, \\{\\text{lada}\\}, \\{\\text{pala}, \\text{lada}\\}\\}",
+      "estimatedSeconds": 170,
+      "spec": {
+        "map": [
+          "#############",
+          "#o.r#A...A#.#",
+          "#...#.~A~.#X#",
+          "#S..G.....G.#",
+          "#..r#.~.~.#L#",
+          "#o.L#A...A###",
+          "#############"
+        ],
+        "items": ["{lada}", "kunyit"],
+        "springs": ["pala", "lada"],
+        "gates": [
+          { "rule": "kunci", "set": ["pala", "lada", "{lada}"] },
+          { "rule": "kembar", "set": ["kunyit"] }
+        ],
+        "altars": [
+          { "rule": "kuasa", "set": ["pala", "lada"] },
+          { "rule": "kuasa", "set": ["pala", "lada"] },
+          { "rule": "anggota-bagian", "set": ["lada", "{lada}"] },
+          { "rule": "kuasa", "set": ["pala", "lada"] },
+          { "rule": "kuasa", "set": ["pala", "lada"] }
+        ],
+        "par": 56,
+        "torches": 3
+      }
+    }
+  ]
+}
