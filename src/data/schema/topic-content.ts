@@ -27,6 +27,7 @@ import type {
   SubsetsLabConfig,
   UnionsLabConfig,
 } from "./interactive-items";
+import type { PairsLabConfig } from "./pairs-lab";
 
 export interface TopicContent {
   sectionId: string;
@@ -56,6 +57,7 @@ export interface TopicContent {
     subsets?: SubsetsLabConfig;
     importantSets?: ImportantSetsLabConfig;
     unions?: UnionsLabConfig;
+    pairs?: PairsLabConfig;
   };
   shortStory: {
     title: string;

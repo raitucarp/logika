@@ -5,7 +5,8 @@ export type AssemblyVariant =
   | "spice-tray"
   | "lotus-nest"
   | "bamboo-beads"
-  | "twin-ponds";
+  | "twin-ponds"
+  | "coordinate-bridge";
 
 export const STAGE_TITLES: Record<AssemblyVariant, string> = assembly3dCopy.stageTitles;
 

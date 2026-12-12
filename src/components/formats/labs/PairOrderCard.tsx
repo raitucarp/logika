@@ -1,0 +1,121 @@
+"use client";
+
+import React, { useState } from "react";
+import { ArrowLeftRight } from "lucide-react";
+import { uniq } from "lodash-es";
+import type { PairsLabPairConfig } from "@/data/schema/pairs-lab";
+import { MathTex } from "@/components/MathTex";
+import { RichMathText } from "@/components/RichMathText";
+import { surface, text } from "@/components/ui/recipes";
+import { KuratowskiBoxesSvg } from "./KuratowskiBoxesSvg";
+import { kuratowskiTex, pairTex, setTex } from "./pairs-math";
+import { lab } from "./lab.styles";
+import { pairOrder as s } from "./PairOrderCard.styles";
+
+function SlotPicker({
+  label,
+  slot,
+  elements,
+  value,
+  onPick,
+}: {
+  label: string;
+  slot: "first" | "second";
+  elements: string[];
+  value: string;
+  onPick: (v: string) => void;
+}) {
+  return (
+    <div className={s.pickRow()}>
+      <span className={s.pickLabel({ slot })}>{label}</span>
+      {elements.map((el) => (
+        <button
+          key={el}
+          type="button"
+          onClick={() => onPick(el)}
+          className={lab.toggle({ active: value === el, shape: "circle" })}
+        >
+          {el}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function PairOrderCard({ config }: { config: PairsLabPairConfig }) {
+  const [first, setFirst] = useState(config.elements[0]);
+  const [second, setSecond] = useState(config.elements[1] ?? config.elements[0]);
+  const same = first === second;
+
+  const unorderedTex = `${setTex(uniq([first, second]))} = ${setTex(uniq([second, first]))}`;
+  const orderedTex = `${pairTex(first, second)} ${same ? "=" : "\\neq"} ${pairTex(second, first)}`;
+  const kTex = `${pairTex(first, second)} = ${kuratowskiTex(first, second)}`;
+  const kSwapTex = `${pairTex(second, first)} = ${kuratowskiTex(second, first)}`;
+
+  return (
+    <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
+      <div>
+        <span className={lab.eyebrow()}>{config.eyebrow}</span>
+        <h2 className={lab.title()}>
+          <RichMathText text={config.title} />
+        </h2>
+        <p className={text({ leading: "none", className: "mt-1" })}>
+          <RichMathText text={config.hint} />
+        </p>
+      </div>
+
+      <div className={surface({ variant: "canvas", radius: "2xl", padding: "sm", className: "space-y-3" })}>
+        <SlotPicker label={config.firstLabel} slot="first" elements={config.elements} value={first} onPick={setFirst} />
+        <SlotPicker label={config.secondLabel} slot="second" elements={config.elements} value={second} onPick={setSecond} />
+        <button
+          type="button"
+          onClick={() => {
+            setFirst(second);
+            setSecond(first);
+          }}
+          className={s.swap()}
+        >
+          <ArrowLeftRight className="h-3.5 w-3.5" /> {config.swapLabel}
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className={s.panel({ verdict: "equal" })}>
+          <div className={lab.headerRow()}>
+            <span className={lab.label({ size: "xs", caps: true })}>{config.unorderedLabel}</span>
+            <span className={s.verdict({ equal: true })}>{config.equalVerdict}</span>
+          </div>
+          <div className={s.formula()}><MathTex tex={unorderedTex} /></div>
+        </div>
+        <div className={s.panel({ verdict: same ? "equal" : "different" })}>
+          <div className={lab.headerRow()}>
+            <span className={lab.label({ size: "xs", caps: true })}>{config.orderedLabel}</span>
+            <span className={s.verdict({ equal: same })}>{same ? config.equalVerdict : config.differentVerdict}</span>
+          </div>
+          <div className={s.formula()}><MathTex tex={orderedTex} /></div>
+        </div>
+      </div>
+
+      <div className={s.panel()}>
+        <span className={lab.label({ size: "xs", caps: true })}>{config.kuratowskiLabel}</span>
+        <KuratowskiBoxesSvg
+          first={first}
+          second={second}
+          outerLabel={config.boxOuterLabel}
+          firstLabel={config.boxFirstLabel}
+          secondLabel={config.boxSecondLabel}
+        />
+        <div className={s.formula()}><MathTex tex={kTex} /></div>
+        {!same && <div className={s.formula()}><MathTex tex={kSwapTex} /></div>}
+        <p className={s.note()}>
+          <RichMathText text={same ? config.sameElementNote : config.readFirstNote} />
+        </p>
+        {!same && (
+          <p className={s.note()}>
+            <RichMathText text={config.readSecondNote} />
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}

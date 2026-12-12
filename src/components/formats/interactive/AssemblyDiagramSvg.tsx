@@ -4,6 +4,7 @@ import { SpiceTrayDiagram } from "./diagrams/spice-tray";
 import { LotusNestDiagram } from "./diagrams/lotus-nest";
 import { BambooBeadsDiagram } from "./diagrams/bamboo-beads";
 import { TwinPondsDiagram } from "./diagrams/twin-ponds";
+import { CoordinateBridgeDiagram } from "./diagrams/coordinate-bridge";
 import { assembly } from "./AssemblyFormat.styles";
 
 interface AssemblyDiagramSvgProps {
@@ -28,6 +29,7 @@ export function AssemblyDiagramSvg({
         {variant === "lotus-nest" && <LotusNestDiagram stepNumber={stepNumber} />}
         {variant === "bamboo-beads" && <BambooBeadsDiagram stepNumber={stepNumber} />}
         {variant === "twin-ponds" && <TwinPondsDiagram stepNumber={stepNumber} />}
+        {variant === "coordinate-bridge" && <CoordinateBridgeDiagram stepNumber={stepNumber} />}
       </svg>
     </div>
   );

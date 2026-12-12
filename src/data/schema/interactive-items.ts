@@ -122,10 +122,8 @@ export interface UnionsLabConfig {
 }
 
 export type AssemblyStageVariant =
-  | "spice-tray"
-  | "lotus-nest"
-  | "bamboo-beads"
-  | "twin-ponds";
+  | "spice-tray" | "lotus-nest" | "bamboo-beads" | "twin-ponds"
+  | "coordinate-bridge";
 
 export interface AssemblyPart3D {
   stepNumber: number;
