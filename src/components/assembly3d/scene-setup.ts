@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import type { InteractivePartSpec, PartRegistrar } from "./types";
+import { disposeSceneResources, type DisposableTexturePack } from "@/components/three/dispose-three";
+import type { InteractivePartSpec, PartRegistrar, SharedPBRPack } from "./types";
 
 export function createStudioScene(
   el: HTMLDivElement,
@@ -73,6 +74,20 @@ export function createStudioScene(
   const parts: InteractivePartSpec[] = [];
 
   const registerPart: PartRegistrar = (stepNumber, label, group, assembledPos, explodedPos, socketRadius = 1.0) => {
+    const box = new THREE.Box3().setFromObject(group);
+    const size = box.getSize(new THREE.Vector3());
+    const handlePin = new THREE.Mesh(
+      new THREE.SphereGeometry(0.095, 16, 14),
+      new THREE.MeshStandardMaterial({ color: 0xe8be58, roughness: 0.22, metalness: 0.82 })
+    );
+    handlePin.position.set(
+      Math.min(Math.max(size.x * 0.42, 0.32), socketRadius * 0.88),
+      Math.max(box.max.y + 0.06, 0.22),
+      0.14
+    );
+    handlePin.userData.isPartHandle = true;
+    group.add(handlePin);
+
     group.userData.stepNumber = stepNumber;
     group.traverse((obj) => {
       obj.userData.stepNumber = stepNumber;
@@ -100,6 +115,12 @@ export function createStudioScene(
   return {
     scene, camera, renderer, controls, root, parts, registerPart, getSize,
     burst: { geo: burstGeo, mat: burstMat, vel: burstVel, count: burstCount },
-    dispose: () => { controls.dispose(); envTex.dispose(); pmrem.dispose(); renderer.dispose(); },
+    dispose: (pbr?: SharedPBRPack) => {
+      controls.dispose();
+      disposeSceneResources(scene, pbr as unknown as DisposableTexturePack);
+      envTex.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+    },
   };
 }

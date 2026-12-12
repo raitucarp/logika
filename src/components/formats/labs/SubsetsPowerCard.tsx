@@ -3,9 +3,10 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Layers } from "lucide-react";
+import type { SubsetsLabConfig } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
+import { RichMathText } from "@/components/RichMathText";
 
-const BASE_SYMBOLS = ["a", "b", "c", "d"];
 const SIZE_COLORS = [
   "var(--ink-muted)",
   "var(--accent-secondary)",
@@ -14,9 +15,9 @@ const SIZE_COLORS = [
   "#a855f7",
 ];
 
-export function SubsetsPowerCard() {
+export function SubsetsPowerCard({ config }: { config: SubsetsLabConfig }) {
   const [powerN, setPowerN] = useState(3);
-  const activeElems = BASE_SYMBOLS.slice(0, powerN);
+  const activeElems = config.baseSymbols.slice(0, powerN);
 
   const allSubsets: string[][] = [];
   for (let m = 0; m < 1 << powerN; m++) {
@@ -32,11 +33,11 @@ export function SubsetsPowerCard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--accent-secondary)" }}>
-            Percobaan 2 · Pola Lipat Dua
+            {config.powerEyebrow}
           </span>
           <h2 className="font-display text-2xl font-bold mt-1 flex items-center gap-2">
             <Layers className="h-5 w-5" style={{ color: "var(--accent-secondary)" }} />
-            Ubah Banyaknya Anggota (<MathTex tex="n" />)
+            <RichMathText text={config.powerTitle} />
           </h2>
         </div>
         <div className="flex items-center gap-1.5">
@@ -59,12 +60,14 @@ export function SubsetsPowerCard() {
       </div>
 
       <div className="text-sm">
-        Himpunan asal <MathTex tex={`A = ${powerN === 0 ? "\\emptyset" : `\\{${activeElems.join(", ")}\\}`}`} />{" "}
-        memiliki <strong>{powerN}</strong> anggota → Himpunan Kuasanya <MathTex tex="\Pow{A}" /> memuat{" "}
+        {config.baseSetPrefix}{" "}
+        <MathTex tex={`A = ${powerN === 0 ? "\\emptyset" : `\\{${activeElems.join(", ")}\\}`}`} />{" "}
+        ({powerN} {config.memberUnit}) → {config.powerSetMiddle}{" "}
+        <MathTex tex="\Pow{A}" />:{" "}
         <strong>
           2<sup>{powerN}</sup> = {allSubsets.length}
         </strong>{" "}
-        himpunan bagian:
+        {config.subsetSuffix}
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -88,7 +91,8 @@ export function SubsetsPowerCard() {
             >
               <span>{sub.length === 0 ? "∅" : `{${sub.join(", ")}}`}</span>
               <span className="text-[10px] font-sans font-normal" style={{ color: "var(--ink-muted)" }}>
-                {sub.length} isi{isDoubledNew ? ` · baru (+${latestElem})` : ""}
+                {sub.length} {config.sizeSuffix}
+                {isDoubledNew ? ` · ${config.newTagPrefix}${latestElem})` : ""}
               </span>
             </motion.div>
           );

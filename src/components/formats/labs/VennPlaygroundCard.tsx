@@ -1,22 +1,23 @@
 "use client";
 
 import React, { useState } from "react";
+import type { UnionsLabConfig } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
+import { RichMathText } from "@/components/RichMathText";
 
-const UNIVERSE = ["a", "b", "c", "d", "0", "1"];
 const fmtSet = (arr: string[]) => (arr.length === 0 ? "\\emptyset" : `\\{${arr.join(", ")}\\}`);
 
-export function VennPlaygroundCard() {
+export function VennPlaygroundCard({ config }: { config: UnionsLabConfig }) {
   const [setA, setSetA] = useState<string[]>(["a", "b", "c"]);
   const [setB, setSetB] = useState<string[]>(["b", "c", "d"]);
 
   const toggleIn = (setter: React.Dispatch<React.SetStateAction<string[]>>, item: string) =>
     setter((prev) => (prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]));
 
-  const unionAB = UNIVERSE.filter((x) => setA.includes(x) || setB.includes(x));
-  const interAB = UNIVERSE.filter((x) => setA.includes(x) && setB.includes(x));
-  const diffAB = UNIVERSE.filter((x) => setA.includes(x) && !setB.includes(x));
-  const diffBA = UNIVERSE.filter((x) => setB.includes(x) && !setA.includes(x));
+  const unionAB = config.universe.filter((x) => setA.includes(x) || setB.includes(x));
+  const interAB = config.universe.filter((x) => setA.includes(x) && setB.includes(x));
+  const diffAB = config.universe.filter((x) => setA.includes(x) && !setB.includes(x));
+  const diffBA = config.universe.filter((x) => setB.includes(x) && !setA.includes(x));
   const isDisjoint = interAB.length === 0;
 
   return (
@@ -24,28 +25,28 @@ export function VennPlaygroundCard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--accent-primary)" }}>
-            Eksperimen 1 · Meja Venn Interaktif
+            {config.vennEyebrow}
           </span>
           <h2 className="font-display text-2xl font-bold mt-1">
-            Racik <MathTex tex="A \cup B" />, <MathTex tex="A \cap B" />, dan <MathTex tex="A \setminus B" />
+            <RichMathText text={config.vennTitle} />
           </h2>
         </div>
         {isDisjoint && (
           <span className="rounded-full px-3.5 py-1.5 text-xs font-bold text-white" style={{ backgroundColor: "var(--accent-primary)" }}>
-            Saling Lepas (A ∩ B = ∅)!
+            {config.disjointBadge}
           </span>
         )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {[
-          { label: "Anggota Himpunan A", color: "#F06449", list: setA, set: setSetA },
-          { label: "Anggota Himpunan B", color: "#0f766e", list: setB, set: setSetB },
+          { label: config.setALabel, color: "#F06449", list: setA, set: setSetA },
+          { label: config.setBLabel, color: "#0f766e", list: setB, set: setSetB },
         ].map((grp) => (
           <div key={grp.label} className="rounded-2xl p-4 space-y-2.5" style={{ backgroundColor: "var(--bg-canvas)", border: "1px solid var(--border-hairline)" }}>
             <div className="text-xs font-bold uppercase tracking-wider" style={{ color: grp.color }}>{grp.label}</div>
             <div className="flex flex-wrap gap-2">
-              {UNIVERSE.map((item) => {
+              {config.universe.map((item) => {
                 const on = grp.list.includes(item);
                 return (
                   <button
@@ -83,10 +84,10 @@ export function VennPlaygroundCard() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "Gabungan", tex: `A \\cup B = ${fmtSet(unionAB)}` },
-          { label: "Irisan", tex: `A \\cap B = ${fmtSet(interAB)}` },
-          { label: "Selisih A \\ B", tex: `A \\setminus B = ${fmtSet(diffAB)}` },
-          { label: "Selisih B \\ A", tex: `B \\setminus A = ${fmtSet(diffBA)}` },
+          { label: config.cards.union, tex: `A \\cup B = ${fmtSet(unionAB)}` },
+          { label: config.cards.intersection, tex: `A \\cap B = ${fmtSet(interAB)}` },
+          { label: config.cards.diffAB, tex: `A \\setminus B = ${fmtSet(diffAB)}` },
+          { label: config.cards.diffBA, tex: `B \\setminus A = ${fmtSet(diffBA)}` },
         ].map((card) => (
           <div key={card.label} className="rounded-2xl p-3.5" style={{ backgroundColor: "var(--bg-elevated)", border: "1px solid var(--border-hairline)" }}>
             <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>{card.label}</div>

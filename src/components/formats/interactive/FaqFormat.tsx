@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { GiHelp } from "react-icons/gi";
 import { PiMagnifyingGlassDuotone } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
+import formatsUi from "@/data/copy/formats-ui.json";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 import {
@@ -21,16 +22,15 @@ const FAQ_CAT_COLORS: Record<string, string> = {
   Lanjutan: "#a855f7",
 };
 
-const CATEGORIES = ["Semua", "Dasar", "Analogi", "Notasi & Rumus", "Jebakan Umum", "Lanjutan"] as const;
-
 export function FaqFormat({ topic }: { topic: TopicContent }) {
   const { faq } = topic;
-  const [selectedCat, setSelectedCat] = useState<string>("Semua");
+  const ui = formatsUi.faq;
+  const [selectedCat, setSelectedCat] = useState<string>(ui.allCategory);
   const [query, setQuery] = useState("");
 
   const indexed = faq.items.map((item, idx) => ({ ...item, stableNumber: idx + 1 }));
   const filtered = indexed.filter((item) => {
-    const matchCat = selectedCat === "Semua" || item.category === selectedCat;
+    const matchCat = selectedCat === ui.allCategory || item.category === selectedCat;
     const matchQ =
       !query.trim() ||
       item.question.toLowerCase().includes(query.toLowerCase()) ||
@@ -47,9 +47,9 @@ export function FaqFormat({ topic }: { topic: TopicContent }) {
           </div>
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--accent-primary)" }}>
-              <GiHelp className="h-4 w-4" /> {faq.items.length} Pertanyaan
+              <GiHelp className="h-4 w-4" /> {faq.items.length} {ui.countSuffix}
             </span>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold mt-2">Tanya Jawab: {topic.title}</h1>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold mt-2">{ui.titlePrefix} {topic.title}</h1>
             <p className="text-xs mt-2 leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
               <RichMathText text={faq.intro} />
             </p>
@@ -61,14 +61,14 @@ export function FaqFormat({ topic }: { topic: TopicContent }) {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari pertanyaan atau istilah..."
+              placeholder={ui.searchPlaceholder}
               className="w-full rounded-xl border pl-10 pr-4 py-2 text-sm focus:outline-none"
               style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-canvas)" }}
             />
           </div>
 
           <div className="flex flex-wrap gap-1.5">
-            {CATEGORIES.map((cat) => (
+            {ui.categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
@@ -85,7 +85,7 @@ export function FaqFormat({ topic }: { topic: TopicContent }) {
           </div>
 
           <div className="text-xs pt-3 border-t" style={{ borderColor: "var(--border-hairline)", color: "var(--ink-muted)" }}>
-            Menampilkan <strong>{filtered.length}</strong> dari {faq.items.length} pertanyaan.
+            {ui.showingPrefix} <strong>{filtered.length}</strong> {ui.showingMiddle} {faq.items.length} {ui.showingSuffix}
           </div>
         </aside>
 

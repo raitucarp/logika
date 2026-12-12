@@ -2,22 +2,24 @@
 
 import React, { useState } from "react";
 import { Trash2 } from "lucide-react";
+import type { ImportantSetsLabConfig } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
+import { RichMathText } from "@/components/RichMathText";
 
-export function BinaryLoomCard() {
+export function BinaryLoomCard({ config }: { config: ImportantSetsLabConfig }) {
   const [bits, setBits] = useState<string[]>(["0", "1", "0"]);
 
   return (
     <section className="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
       <div>
         <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--accent-secondary)" }}>
-          Eksperimen 2 · Mesin Tenun Untai
+          {config.loomEyebrow}
         </span>
         <h2 className="font-display text-2xl font-bold mt-1">
-          Rangkai Untai di <MathTex tex="\mathbb{B}^*" /> dan Amati <MathTex tex="\operatorname{len}(x)" />
+          <RichMathText text={config.loomTitle} />
         </h2>
         <p className="text-sm mt-1" style={{ color: "var(--ink-secondary)" }}>
-          Klik <strong>0</strong> atau <strong>1</strong> untuk menenun untai berhingga. Kosongkan semuanya untuk melihat untai kosong <MathTex tex="\Lambda" /> berpanjang 0.
+          <RichMathText text={config.loomHint} />
         </p>
       </div>
 
@@ -28,7 +30,7 @@ export function BinaryLoomCard() {
           className="rounded-xl px-5 py-2.5 text-sm font-bold text-white cursor-pointer"
           style={{ backgroundColor: "var(--accent-primary)" }}
         >
-          + Tambah 0
+          {config.addZeroLabel}
         </button>
         <button
           type="button"
@@ -36,7 +38,7 @@ export function BinaryLoomCard() {
           className="rounded-xl px-5 py-2.5 text-sm font-bold text-white cursor-pointer"
           style={{ backgroundColor: "var(--accent-secondary)" }}
         >
-          + Tambah 1
+          {config.addOneLabel}
         </button>
         <button
           type="button"
@@ -44,7 +46,7 @@ export function BinaryLoomCard() {
           className="rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer"
           style={{ backgroundColor: "var(--bg-canvas)", border: "1px solid var(--border-hairline)" }}
         >
-          Hapus Terakhir
+          {config.popLabel}
         </button>
         <button
           type="button"
@@ -52,7 +54,7 @@ export function BinaryLoomCard() {
           className="rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
           style={{ backgroundColor: "var(--bg-canvas)", border: "1px solid var(--border-hairline)" }}
         >
-          <Trash2 className="h-3.5 w-3.5" /> Kosongkan ke Λ
+          <Trash2 className="h-3.5 w-3.5" /> {config.clearLabel}
         </button>
       </div>
 
@@ -62,10 +64,10 @@ export function BinaryLoomCard() {
       >
         <div>
           <div className="text-[11px] uppercase tracking-wider font-semibold" style={{ color: "var(--ink-muted)" }}>
-            Untai saat ini di 𝔹*
+            <RichMathText text={config.currentPrefix} />
           </div>
           <div className="font-mono-code text-2xl sm:text-3xl font-bold mt-1" style={{ color: "var(--accent-primary)" }}>
-            {bits.length === 0 ? "Λ (untai kosong)" : bits.join("")}
+            {bits.length === 0 ? config.emptyStringLabel : bits.join("")}
           </div>
         </div>
         <div className="rounded-xl px-4 py-2.5 text-sm font-semibold" style={{ backgroundColor: "var(--bg-elevated)" }}>

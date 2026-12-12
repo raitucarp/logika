@@ -44,7 +44,7 @@ export function FabelFormat({ topic }: { topic: TopicContent }) {
                   Halaman {page.pageNumber} dari {fabel.pages.length}
                 </div>
                 <h2 className="font-display text-2xl sm:text-3xl font-bold mt-1.5">{page.title}</h2>
-                <p className="mt-3 text-lg sm:text-xl leading-[1.7] font-medium">{page.text}</p>
+                <p className="mt-3 text-lg sm:text-xl leading-[1.7] font-medium"><RichMathText text={page.text} /></p>
               </div>
               <div className="paper-inset rounded-2xl p-3.5 text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
                 <strong className="block mb-1" style={{ color: "var(--accent-secondary)" }}>Catatan untuk Orang Tua / Pendamping: </strong>
@@ -79,7 +79,7 @@ export function FabelFormat({ topic }: { topic: TopicContent }) {
       {isLastPage && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 paper-inset rounded-3xl p-6 text-center max-w-3xl mx-auto">
           <div className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--accent-secondary)" }}>Hikmah Kecil untuk Diingat</div>
-          <p className="font-display text-lg sm:text-xl font-medium mt-2">{fabel.moral}</p>
+          <p className="font-display text-lg sm:text-xl font-medium mt-2"><RichMathText text={fabel.moral} /></p>
         </motion.div>
       )}
     </article>

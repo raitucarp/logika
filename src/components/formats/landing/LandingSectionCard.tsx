@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 import type { LandingSectionBlock } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
@@ -16,13 +15,7 @@ export function LandingSectionCard({
   const reversed = idx % 2 === 1;
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.3 }}
-      className="paper-card rounded-3xl p-5 sm:p-7"
-    >
+    <section className="paper-card rounded-3xl p-5 sm:p-7">
       <div className={`grid grid-cols-1 ${sec.image ? "lg:grid-cols-12" : ""} gap-6 items-center`}>
         <div className={`${sec.image ? "lg:col-span-7" : ""} ${reversed && sec.image ? "lg:order-2" : ""} space-y-3`}>
           <div className="flex items-center gap-2">
@@ -48,7 +41,7 @@ export function LandingSectionCard({
           </p>
 
           {sec.formula && (
-            <div className="rounded-xl px-4 py-2.5" style={{ backgroundColor: "var(--bg-canvas)", border: "1px solid var(--border-strong)" }}>
+            <div className="rounded-xl px-4 py-2.5 max-w-full overflow-x-auto" style={{ backgroundColor: "var(--bg-canvas)", border: "1px solid var(--border-strong)" }}>
               <MathTex tex={sec.formula} display />
               {sec.formulaCaption && (
                 <p className="text-[11px] text-center mt-0.5" style={{ color: "var(--ink-muted)" }}>
@@ -65,13 +58,13 @@ export function LandingSectionCard({
               <img src={sec.image} alt={sec.title} className="w-full h-48 sm:h-56 object-cover rounded-xl art-adaptive" />
               {sec.imageCaption && (
                 <figcaption className="text-[11px] text-center mt-1.5 px-2 pb-1" style={{ color: "var(--ink-muted)" }}>
-                  {sec.imageCaption}
+                  <RichMathText text={sec.imageCaption} />
                 </figcaption>
               )}
             </figure>
           </div>
         )}
       </div>
-    </motion.section>
+    </section>
   );
 }

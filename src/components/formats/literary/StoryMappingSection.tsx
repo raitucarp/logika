@@ -27,13 +27,13 @@ export function StoryMappingSection({
                 <div className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "var(--accent-primary)" }}>
                   Alegori di Dalam Cerpen
                 </div>
-                <div className="font-semibold text-sm mt-0.5 leading-snug">{m.storyElement}</div>
+                <div className="font-semibold text-sm mt-0.5 leading-snug"><RichMathText text={m.storyElement} /></div>
               </div>
               <div>
                 <div className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "var(--accent-secondary)" }}>
                   Gagasan Logika
                 </div>
-                <div className="font-semibold text-sm mt-0.5 leading-snug">{m.texConcept}</div>
+                <div className="font-semibold text-sm mt-0.5 leading-snug"><RichMathText text={m.texConcept} /></div>
               </div>
             </div>
             {m.formula && (

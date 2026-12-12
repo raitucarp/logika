@@ -5,10 +5,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { GiThirdEye } from "react-icons/gi";
 import { PiTimerDuotone } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
+import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
 
 export function GuidedImageryFormat({ topic }: { topic: TopicContent }) {
   const { guidedImagery } = topic;
+  const ui = formatsUi.guidedImagery;
   const [stepIdx, setStepIdx] = useState(0);
   const step = guidedImagery.steps[stepIdx];
   const [secondsLeft, setSecondsLeft] = useState(step.durationSec);
@@ -17,10 +19,11 @@ export function GuidedImageryFormat({ topic }: { topic: TopicContent }) {
   const fallbackImg =
     guidedImagery.steps.find((s) => s.image)?.image || `/images/${topic.slug}/guided-1.webp`;
 
-  useEffect(() => {
-    setSecondsLeft(step.durationSec);
+  function goToStep(nextIdx: number) {
+    setStepIdx(nextIdx);
+    setSecondsLeft(guidedImagery.steps[nextIdx].durationSec);
     setRunning(false);
-  }, [stepIdx, step.durationSec]);
+  }
 
   useEffect(() => {
     if (!running || secondsLeft <= 0) return;
@@ -40,10 +43,10 @@ export function GuidedImageryFormat({ topic }: { topic: TopicContent }) {
     <article className="mx-auto max-w-4xl px-4 sm:px-6 pt-10">
       <header className="text-center max-w-2xl mx-auto mb-8">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: "var(--accent-secondary)" }}>
-          <GiThirdEye className="h-4 w-4" /> Bayangan Terpandu
+          <GiThirdEye className="h-4 w-4" /> {ui.eyebrow}
         </span>
         <h1 className="font-display text-3xl sm:text-5xl font-bold mt-2">{guidedImagery.title}</h1>
-        <p className="text-sm mt-2" style={{ color: "var(--ink-secondary)" }}>{guidedImagery.intro}</p>
+        <p className="text-sm mt-2" style={{ color: "var(--ink-secondary)" }}><RichMathText text={guidedImagery.intro} /></p>
       </header>
 
       <div className="paper-card rounded-[2rem] overflow-hidden">
@@ -52,7 +55,7 @@ export function GuidedImageryFormat({ topic }: { topic: TopicContent }) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex items-end justify-between gap-4 p-6">
             <div className="text-white">
               <span className="text-xs uppercase tracking-widest text-amber-300">
-                Tahap {step.stepNumber} dari {guidedImagery.steps.length}
+                {ui.stagePrefix} {step.stepNumber} {ui.stageMiddle} {guidedImagery.steps.length}
               </span>
               <h2 className="font-display text-2xl sm:text-3xl font-bold mt-1">{step.title}</h2>
             </div>
@@ -65,7 +68,7 @@ export function GuidedImageryFormat({ topic }: { topic: TopicContent }) {
               className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/30 px-4 py-2 text-xs font-bold text-white cursor-pointer hover:bg-white/25"
             >
               <PiTimerDuotone className="h-4 w-4 text-amber-300" />
-              {running ? `Jeda (${secondsLeft}d)` : secondsLeft === 0 ? "Ulangi Timer" : `Mulai ${secondsLeft}d`}
+              {running ? `${ui.timerPausePrefix}${secondsLeft}${ui.timerUnit})` : secondsLeft === 0 ? ui.timerRepeatLabel : `${ui.timerStartPrefix}${secondsLeft}${ui.timerUnit}`}
             </button>
           </div>
         </div>
@@ -75,21 +78,21 @@ export function GuidedImageryFormat({ topic }: { topic: TopicContent }) {
             <p className="font-literary text-xl sm:text-2xl leading-[1.9]"><RichMathText text={step.prompt} /></p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="paper-inset rounded-2xl p-4 text-xs leading-relaxed">
-                <strong className="block uppercase tracking-wider mb-1" style={{ color: "var(--accent-gold)" }}>Isyarat Indrawi</strong>
-                {step.sensoryCue}
+                <strong className="block uppercase tracking-wider mb-1" style={{ color: "var(--accent-gold)" }}>{ui.sensoryHeading}</strong>
+                <RichMathText text={step.sensoryCue} />
               </div>
               <div className="paper-inset rounded-2xl p-4 text-xs leading-relaxed">
-                <strong className="block uppercase tracking-wider mb-1" style={{ color: "var(--accent-primary)" }}>Jangkar Gagasan</strong>
+                <strong className="block uppercase tracking-wider mb-1" style={{ color: "var(--accent-primary)" }}>{ui.anchorHeading}</strong>
                 <RichMathText text={step.conceptAnchor} />
               </div>
             </div>
             <div className="flex items-center justify-between pt-4 border-t" style={{ borderColor: "var(--border-hairline)" }}>
-              <button type="button" disabled={stepIdx === 0} onClick={() => setStepIdx((i) => Math.max(0, i - 1))} className="rounded-full border px-5 py-2 text-sm font-semibold disabled:opacity-35 cursor-pointer" style={{ borderColor: "var(--border-strong)" }}>
-                ← Sebelumnya
+              <button type="button" disabled={stepIdx === 0} onClick={() => goToStep(Math.max(0, stepIdx - 1))} className="rounded-full border px-5 py-2 text-sm font-semibold disabled:opacity-35 cursor-pointer" style={{ borderColor: "var(--border-strong)" }}>
+                {ui.prevLabel}
               </button>
               <span className="text-xs font-mono-code" style={{ color: "var(--ink-muted)" }}>{stepIdx + 1} / {guidedImagery.steps.length}</span>
-              <button type="button" disabled={stepIdx === guidedImagery.steps.length - 1} onClick={() => setStepIdx((i) => Math.min(guidedImagery.steps.length - 1, i + 1))} className="rounded-full px-5 py-2 text-sm font-semibold text-white disabled:opacity-35 cursor-pointer" style={{ backgroundColor: "var(--accent-primary)" }}>
-                Tahap Berikutnya →
+              <button type="button" disabled={stepIdx === guidedImagery.steps.length - 1} onClick={() => goToStep(Math.min(guidedImagery.steps.length - 1, stepIdx + 1))} className="rounded-full px-5 py-2 text-sm font-semibold text-white disabled:opacity-35 cursor-pointer" style={{ backgroundColor: "var(--accent-primary)" }}>
+                {ui.nextLabel}
               </button>
             </div>
           </motion.div>

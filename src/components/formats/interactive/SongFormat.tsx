@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { GiMusicalNotes } from "react-icons/gi";
 import { PiPlayFill, PiPauseFill } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
+import formatsUi from "@/data/copy/formats-ui.json";
 
 const CHORDS = [
   [293.66, 369.99, 440.0],
@@ -14,6 +15,7 @@ const CHORDS = [
 
 export function SongFormat({ topic }: { topic: TopicContent }) {
   const { song } = topic;
+  const ui = formatsUi.song;
   const [activeSec, setActiveSec] = useState(0);
   const [simPlaying, setSimPlaying] = useState(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -77,16 +79,16 @@ export function SongFormat({ topic }: { topic: TopicContent }) {
           </div>
           <div className="md:col-span-8 space-y-3">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/80">
-              <GiMusicalNotes className="h-4 w-4" /> Lirik & Nada · {song.album}
+              <GiMusicalNotes className="h-4 w-4" /> {ui.eyebrowPrefix} · {song.album}
             </span>
             <h1 className="font-display text-3xl sm:text-5xl font-bold leading-tight">{song.title}</h1>
-            <p className="text-sm text-white/80">{song.artist} · {song.tempo} · Nada Dasar {song.keySignature}</p>
+            <p className="text-sm text-white/80">{song.artist} · {song.tempo} · {ui.keyPrefix} {song.keySignature}</p>
             <div className="pt-3 flex flex-wrap items-center gap-3">
               <button type="button" onClick={togglePlay} className="inline-flex items-center gap-2 rounded-full bg-white text-slate-900 px-5 py-2.5 text-sm font-bold cursor-pointer hover:scale-105 transition-transform">
                 {simPlaying ? <PiPauseFill className="h-4 w-4" /> : <PiPlayFill className="h-4 w-4" />}
-                {simPlaying ? "Hentikan Iringan Akor" : "Putar Iringan Akor"}
+                {simPlaying ? ui.pauseLabel : ui.playLabel}
               </button>
-              <span className="text-xs text-white/75">Klik bait mana saja untuk mendengar akor lembutnya</span>
+              <span className="text-xs text-white/75">{ui.hintText}</span>
             </div>
           </div>
         </div>

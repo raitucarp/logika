@@ -2,19 +2,13 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { MathTex } from "@/components/MathTex";
+import type { ExtLabConfig } from "@/data/topic-schema";
+import { RichMathText } from "@/components/RichMathText";
 
-const UNIVERSE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const RULES = [
-  { id: "perfect", label: "Bilangan Sempurna (jumlah pembagi sejatinya = dirinya)" },
-  { id: "lt4", label: "Bilangan kurang dari 4" },
-  { id: "even", label: "Bilangan Genap" },
-] as const;
-
-export function ExtSieveCard() {
+export function ExtSieveCard({ sieve }: { sieve: ExtLabConfig["sieve"] }) {
   const [sieveRule, setSieveRule] = useState<"perfect" | "even" | "lt4">("perfect");
 
-  const filtered = UNIVERSE.filter((n) => {
+  const filtered = sieve.universe.filter((n) => {
     if (sieveRule === "perfect") return n === 6;
     if (sieveRule === "even") return n % 2 === 0;
     return n < 4;
@@ -24,15 +18,15 @@ export function ExtSieveCard() {
     <section className="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
       <div>
         <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--accent-secondary)" }}>
-          Percobaan 2 · Saringan Sifat
+          {sieve.eyebrow}
         </span>
         <h2 className="font-display text-2xl font-bold mt-1">
-          Menyaring Angka 1 sampai 10 dengan Aturan <MathTex tex="\Setabs{x}{\phi(x)}" />
+          <RichMathText text={sieve.title} />
         </h2>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {RULES.map((r) => (
+        {sieve.rules.map((r) => (
           <motion.button
             key={r.id}
             type="button"
@@ -50,7 +44,7 @@ export function ExtSieveCard() {
       </div>
 
       <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
-        {UNIVERSE.map((n) => {
+        {sieve.universe.map((n) => {
           const pass = filtered.includes(n);
           return (
             <motion.div
@@ -72,13 +66,13 @@ export function ExtSieveCard() {
       </div>
 
       <div className="paper-inset rounded-2xl p-4 text-sm">
-        Yang lolos saringan:{" "}
+        {sieve.resultPrefix}{" "}
         <strong className="font-mono-code">
           {"{"}{filtered.join(", ")}{"}"}
         </strong>
         {sieveRule === "perfect" && (
           <span className="ml-2 text-xs" style={{ color: "var(--ink-secondary)" }}>
-            — Angka 6 adalah satu-satunya bilangan antara 0 dan 10 yang habis dibagi 1, 2, dan 3 dengan 1 + 2 + 3 = 6!
+            — {sieve.perfectNote}
           </span>
         )}
       </div>

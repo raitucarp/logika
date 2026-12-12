@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react";
 import { Player, type PlayerRef } from "@remotion/player";
 import { GiFilmProjector } from "react-icons/gi";
 import type { TopicContent } from "@/data/topic-schema";
+import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
 import { ExtensionalityComposition } from "./remotion/ExtensionalityComposition";
 import { SubsetsComposition } from "./remotion/SubsetsComposition";
@@ -31,11 +32,13 @@ export function RemotionMathFormat({ topic }: { topic: TopicContent }) {
     }
   }
 
+  const ui = formatsUi.animation;
+
   return (
     <article className="mx-auto max-w-5xl px-4 sm:px-6 pt-8">
       <header className="mb-6">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: "var(--accent-primary)" }}>
-          <GiFilmProjector className="h-4 w-4" /> Animasi Langkah demi Langkah
+          <GiFilmProjector className="h-4 w-4" /> {ui.eyebrow}
         </span>
         <h1 className="font-display text-3xl sm:text-5xl font-bold mt-2">{topic.animation.title}</h1>
         <p className="text-sm sm:text-base mt-2" style={{ color: "var(--ink-secondary)" }}>
@@ -48,6 +51,10 @@ export function RemotionMathFormat({ topic }: { topic: TopicContent }) {
           <Player
             ref={playerRef}
             component={CompositionComponent}
+            inputProps={{
+              scenes: topic.animation.scenes,
+              sceneLabels: topic.animation.sceneLabels,
+            }}
             durationInFrames={330}
             compositionWidth={960}
             compositionHeight={540}
@@ -72,7 +79,7 @@ export function RemotionMathFormat({ topic }: { topic: TopicContent }) {
               }}
             >
               <div className="text-[11px] font-mono-code font-bold" style={{ color: "var(--accent-primary)" }}>
-                Lompat ke Babak {idx + 1} · {idx * 3.6}s
+                {ui.jumpPrefix} {idx + 1} · {idx * 3.6}s
               </div>
               <div className="text-xs font-semibold mt-1">
                 <RichMathText text={label} />

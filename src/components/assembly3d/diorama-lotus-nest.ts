@@ -81,6 +81,50 @@ export function buildLotusNestDiorama(
   pad2Group.add(goldRim);
   registerPart(2, "Daun Muda Berbingkai Emas", pad2Group, new THREE.Vector3(0, -0.18, 0), new THREE.Vector3(0.75, 0.92, -0.25), 1.2);
 
+  const seedVsPouch = new THREE.Group();
+  const goldSeedMat = new THREE.MeshStandardMaterial({ color: 0xe6bc54, roughness: 0.24, metalness: 0.82 });
+  const looseSeed = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 18), goldSeedMat);
+  looseSeed.scale.set(1.0, 1.25, 1.0);
+  looseSeed.position.set(-0.26, 0.14, 0.04);
+  looseSeed.castShadow = true;
+  const seedBase = new THREE.Mesh(
+    new THREE.TorusGeometry(0.11, 0.018, 10, 24),
+    new THREE.MeshStandardMaterial({ color: 0x9c7224, roughness: 0.35, metalness: 0.7 })
+  );
+  seedBase.rotation.x = Math.PI / 2;
+  seedBase.position.set(-0.26, 0.02, 0.04);
+
+  const pouchMat = new THREE.MeshStandardMaterial({
+    map: leafInnerPBR.map,
+    bumpMap: leafInnerPBR.bumpMap,
+    bumpScale: 0.04,
+    color: 0x264b6e,
+    roughness: 0.45,
+  });
+  const pouchPts = [
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(0.18, 0.02),
+    new THREE.Vector2(0.28, 0.14),
+    new THREE.Vector2(0.24, 0.24),
+    new THREE.Vector2(0.19, 0.23),
+    new THREE.Vector2(0.21, 0.12),
+    new THREE.Vector2(0, 0.05),
+  ];
+  const pouch = new THREE.Mesh(new THREE.LatheGeometry(pouchPts, 28), pouchMat);
+  pouch.position.set(0.24, 0, -0.02);
+  pouch.castShadow = pouch.receiveShadow = true;
+  const pouchSeed = looseSeed.clone();
+  pouchSeed.position.set(0.24, 0.17, -0.02);
+  seedVsPouch.add(looseSeed, seedBase, pouch, pouchSeed);
+  registerPart(
+    3,
+    "Biji Teratai Lepas vs. Wadah Berisi",
+    seedVsPouch,
+    new THREE.Vector3(1.14, -0.22, 0.9),
+    new THREE.Vector3(1.62, 0.96, 1.12),
+    0.65
+  );
+
   const lotusGroup = createBloomingLotus(1.18, false, coralPetalPBR);
   registerPart(4, "16 Kelopak Teratai & Biji Emas", lotusGroup, new THREE.Vector3(0, -0.05, 0), new THREE.Vector3(0, 1.55, 0), 1.05);
 }

@@ -2,6 +2,10 @@ import * as THREE from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { InteractivePartSpec, SharedPBRPack } from "./types";
 import { startAssemblyLoop } from "./animate-loop";
+import {
+  SNAP_HINT_DIST, attachCanvasResize, beginPartDragPlane, evaluatePointerRelease,
+  pickPartHit, projectDragToLocal, shouldCapturePartDrag, updatePointerNdc,
+} from "./drag-math";
 
 interface ControllerOptions {
   el: HTMLDivElement;
@@ -31,116 +35,110 @@ export function attachAssemblyController(opts: ControllerOptions) {
   const intersectPt = new THREE.Vector3();
   let hoveredPart: InteractivePartSpec | null = null;
   let draggedPart: InteractivePartSpec | null = null;
-  let pointerDownClient = { x: 0, y: 0 };
+  let downPart: InteractivePartSpec | null = null;
+  let downPos = { x: 0, y: 0 };
+  let bannerTimer: ReturnType<typeof setTimeout> | null = null;
 
   const loop = startAssemblyLoop({ ...opts, getDragged: () => draggedPart, getHovered: () => hoveredPart });
-
-  function updateNdc(e: PointerEvent) {
-    const r = renderer.domElement.getBoundingClientRect();
-    pointerNdc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-  }
-
-  function pickPart(e: PointerEvent): InteractivePartSpec | null {
-    updateNdc(e);
-    raycaster.setFromCamera(pointerNdc, camera);
-    const hits = raycaster.intersectObjects(parts.map((p) => p.group), true);
-    const stepNum = hits[0]?.object.userData.stepNumber as number | undefined;
-    return stepNum === undefined ? null : (parts.find((p) => p.stepNumber === stepNum) ?? null);
-  }
+  const pickHit = (e: PointerEvent) => pickPartHit(e, renderer.domElement, pointerNdc, raycaster, camera, parts);
 
   function onPointerMove(e: PointerEvent) {
     if (draggedPart) {
-      updateNdc(e);
-      raycaster.setFromCamera(pointerNdc, camera);
-      if (raycaster.ray.intersectPlane(dragPlane, intersectPt)) {
-        draggedPart.group.position.copy(root.worldToLocal(intersectPt.clone().add(dragOffset)));
-        const dist = draggedPart.group.position.distanceTo(draggedPart.assembledPos);
-        opts.setHudText(
-          dist < 0.72
-            ? `Lepaskan sekarang untuk mengunci "${draggedPart.label}"!`
-            : `Seret "${draggedPart.label}" menuju cincin emas bercahaya...`
-        );
-      }
+      updatePointerNdc(e, renderer.domElement, pointerNdc);
+      const localPos = projectDragToLocal(raycaster, pointerNdc, camera, dragPlane, dragOffset, root, intersectPt);
+      if (!localPos) return;
+      draggedPart.group.position.copy(localPos);
+      const dist = draggedPart.group.position.distanceTo(draggedPart.assembledPos);
+      const done = opts.checkedRef.current.includes(draggedPart.stepNumber);
+      opts.setHudText(
+        done ? `Tarik "${draggedPart.label}" lebih jauh untuk membedah...`
+          : dist < SNAP_HINT_DIST ? `Lepaskan sekarang untuk mengunci "${draggedPart.label}"!`
+          : `Seret "${draggedPart.label}" menuju cincin emas bercahaya...`
+      );
       return;
     }
-    hoveredPart = pickPart(e);
-    if (hoveredPart) {
-      const done = opts.checkedRef.current.includes(hoveredPart.stepNumber);
-      renderer.domElement.style.cursor = "grab";
-      opts.setHudText(
-        done
-          ? `"${hoveredPart.label}" (Terpasang) · Seret keluar atau klik untuk membedah`
-          : `"${hoveredPart.label}" · Seret ke cincin emas atau klik untuk memasang`
-      );
-    } else {
+    const hit = pickHit(e);
+    hoveredPart = hit?.part ?? null;
+    if (!hoveredPart) {
       renderer.domElement.style.cursor = "default";
       opts.setHudText("Seret bagian 3D langsung di kanvas untuk merakit · Seret latar untuk memutar 360°");
+      return;
     }
+    const done = opts.checkedRef.current.includes(hoveredPart.stepNumber);
+    renderer.domElement.style.cursor = done && !hit?.object.userData.isPartHandle ? "pointer" : "grab";
+    opts.setHudText(
+      done ? `"${hoveredPart.label}" (Terpasang) · Klik untuk membedah atau seret latar untuk memutar 360°`
+        : `"${hoveredPart.label}" · Seret ke cincin emas atau klik untuk memasang`
+    );
   }
 
   function onPointerDown(e: PointerEvent) {
-    pointerDownClient = { x: e.clientX, y: e.clientY };
-    const hit = pickPart(e);
-    if (!hit) return;
-    draggedPart = hit;
+    downPos = { x: e.clientX, y: e.clientY };
+    const hit = pickHit(e);
+    downPart = hit?.part ?? null;
+    if (!hit || !shouldCapturePartDrag(hit.object, opts.checkedRef.current.includes(hit.part.stepNumber))) return;
+    draggedPart = hit.part;
     controls.enabled = false;
     renderer.domElement.style.cursor = "grabbing";
     renderer.domElement.setPointerCapture(e.pointerId);
-    opts.setHoldingLabel(hit.label);
-    const worldPos = hit.group.getWorldPosition(new THREE.Vector3());
-    const camDir = camera.getWorldDirection(new THREE.Vector3());
-    dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), worldPos);
-    updateNdc(e);
-    raycaster.setFromCamera(pointerNdc, camera);
-    if (raycaster.ray.intersectPlane(dragPlane, intersectPt)) dragOffset.copy(worldPos).sub(intersectPt);
+    opts.setHoldingLabel(hit.part.label);
+    updatePointerNdc(e, renderer.domElement, pointerNdc);
+    beginPartDragPlane(hit.part.group, camera, raycaster, pointerNdc, dragPlane, dragOffset, intersectPt);
   }
 
   function onPointerUp(e: PointerEvent) {
-    if (!draggedPart) return;
-    const part = draggedPart;
+    const part = draggedPart ?? downPart;
+    const hasDraggedPart = draggedPart !== null;
+    const wasOrbiting = controls.enabled;
     draggedPart = null;
+    downPart = null;
     controls.enabled = true;
-    renderer.domElement.style.cursor = "grab";
     opts.setHoldingLabel(null);
-    try { renderer.domElement.releasePointerCapture(e.pointerId); } catch { /* noop */ }
-
-    const moveDist = Math.hypot(e.clientX - pointerDownClient.x, e.clientY - pointerDownClient.y);
+    if (hasDraggedPart) {
+      renderer.domElement.style.cursor = "grab";
+      try { renderer.domElement.releasePointerCapture(e.pointerId); } catch { /* noop */ }
+    }
+    if (!part) return;
+    const moveDist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
     const isAssembled = opts.checkedRef.current.includes(part.stepNumber);
-    const dist = part.group.position.distanceTo(part.assembledPos);
-    const celebrate = (msg: string) => {
-      loop.triggerBurst(part.assembledPos);
-      opts.setSnapBanner(msg);
-      setTimeout(() => opts.setSnapBanner(null), 1800);
-    };
-
-    if (moveDist < 8) {
+    const action = evaluatePointerRelease({
+      moveDist, isAssembled, distFromAssembled: part.group.position.distanceTo(part.assembledPos), hasDraggedPart, wasOrbiting,
+    });
+    if (action === "click-toggle" || action === "assemble-snap") {
       opts.onToggleRef.current?.(part.stepNumber);
-      if (!isAssembled) celebrate(`"${part.label}" terpasang!`);
-    } else if (!isAssembled && dist < 1.15) {
-      opts.onToggleRef.current?.(part.stepNumber);
-      celebrate(`"${part.label}" terkunci pas!`);
-    } else if (isAssembled && dist > 0.85) {
+      if (!isAssembled) {
+        loop.triggerBurst(part.assembledPos);
+        opts.setSnapBanner(`"${part.label}" ${action === "click-toggle" ? "terpasang!" : "terkunci pas!"}`);
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => { bannerTimer = null; opts.setSnapBanner(null); }, 1800);
+      }
+    } else if (action === "disassemble") {
       opts.onToggleRef.current?.(part.stepNumber);
     }
   }
 
-  renderer.domElement.addEventListener("pointermove", onPointerMove);
-  renderer.domElement.addEventListener("pointerdown", onPointerDown);
-  renderer.domElement.addEventListener("pointerup", onPointerUp);
+  function onPointerCancel(e: PointerEvent) {
+    if (draggedPart) {
+      renderer.domElement.style.cursor = "grab";
+      try { renderer.domElement.releasePointerCapture(e.pointerId); } catch { /* noop */ }
+    }
+    draggedPart = null;
+    downPart = null;
+    controls.enabled = true;
+    opts.setHoldingLabel(null);
+  }
 
-  const ro = new ResizeObserver(() => {
-    const next = getSize();
-    camera.aspect = next.w / next.h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(next.w, next.h);
-  });
-  ro.observe(el);
+  const dom = renderer.domElement;
+  const listeners: [keyof HTMLElementEventMap, (e: PointerEvent) => void][] = [
+    ["pointermove", onPointerMove], ["pointerdown", onPointerDown], ["pointerup", onPointerUp], ["pointercancel", onPointerCancel],
+  ];
+  listeners.forEach(([ev, fn]) => dom.addEventListener(ev, fn as EventListener));
+  const ro = attachCanvasResize(el, camera, renderer, getSize);
 
   return () => {
     ro.disconnect();
-    (["pointermove", "pointerdown", "pointerup"] as const).forEach((ev, i) =>
-      renderer.domElement.removeEventListener(ev, [onPointerMove, onPointerDown, onPointerUp][i])
-    );
+    if (bannerTimer) clearTimeout(bannerTimer);
+    listeners.forEach(([ev, fn]) => dom.removeEventListener(ev, fn as EventListener));
     loop.stop();
   };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useAtom, useSetAtom } from "jotai";
 import { motion } from "framer-motion";
 import { CheckCircle2 } from "lucide-react";
@@ -38,7 +38,10 @@ export function LabChallengeCard({
   const [gamification, setGamification] = useAtom(gamificationAtom);
   const setToast = useSetAtom(xpToastAtom);
   const [answer, setAnswer] = useState<string | null>(null);
+  const toastIdRef = useRef(0);
   const correctOpt = options.find((o) => o.ok);
+  const renderRich = (node: React.ReactNode) =>
+    typeof node === "string" ? <RichMathText text={node} /> : node;
 
   async function handleSelect(opt: ChallengeOption) {
     setAnswer(opt.id);
@@ -46,8 +49,9 @@ export function LabChallengeCard({
     const res = await recordChallengeSolved(gamification, challengeId, 30);
     setGamification(res.snapshot);
     if (res.newlyEarnedXp > 0) {
+      toastIdRef.current += 1;
       setToast({
-        id: Date.now(),
+        id: toastIdRef.current,
         title: challengeTitle,
         xp: res.newlyEarnedXp,
         badgeName: res.newBadges[0]?.name,
@@ -60,10 +64,10 @@ export function LabChallengeCard({
       <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--accent-gold)" }}>
         {kicker}
       </span>
-      <h2 className="font-display text-2xl font-bold">{title}</h2>
+      <h2 className="font-display text-2xl font-bold">{renderRich(title)}</h2>
       {prompt && (
         <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
-          {prompt}
+          {renderRich(prompt)}
         </p>
       )}
 
@@ -102,13 +106,13 @@ export function LabChallengeCard({
           style={{ backgroundColor: "color-mix(in srgb, var(--accent-secondary) 12%, transparent)", color: "var(--accent-secondary)" }}
         >
           <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
-          <div>{successNote}</div>
+          <div>{renderRich(successNote)}</div>
         </div>
       )}
 
       {wrongHint && answer && answer !== correctOpt?.id && (
         <p className="text-xs font-medium" style={{ color: "var(--accent-primary)" }}>
-          {wrongHint}
+          <RichMathText text={wrongHint} />
         </p>
       )}
     </section>

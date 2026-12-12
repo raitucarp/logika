@@ -3,6 +3,7 @@
 import React from "react";
 import { GiQuillInk } from "react-icons/gi";
 import type { TopicContent } from "@/data/topic-schema";
+import { RichMathText } from "@/components/RichMathText";
 
 export function PoemFormat({ topic }: { topic: TopicContent }) {
   const { poem } = topic;
@@ -30,7 +31,7 @@ export function PoemFormat({ topic }: { topic: TopicContent }) {
             <strong className="block text-xs uppercase tracking-wider mb-1.5" style={{ color: "var(--ink-primary)" }}>
               Catatan Puitika & Diksi
             </strong>
-            <span>{poem.literaryNote}</span>
+            <RichMathText text={poem.literaryNote} />
           </div>
         </div>
 

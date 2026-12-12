@@ -3,15 +3,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Shuffle, CopyPlus, Trash2 } from "lucide-react";
-
-export const EXT_ITEMS = [
-  { id: "1", label: "1", spice: "Cengkih", color: "#c85a32" },
-  { id: "2", label: "2", spice: "Pala", color: "#c6871b" },
-  { id: "3", label: "3", spice: "Kayu Manis", color: "#2f6f52" },
-  { id: "4", label: "4", spice: "Kapulaga", color: "#2b59c3" },
-  { id: "5", label: "5", spice: "Lada", color: "#7c3aed" },
-  { id: "6", label: "6", spice: "Jahe", color: "#be185d" },
-];
+import type { ExtLabConfig } from "@/data/topic-schema";
 
 interface ExtVesselCardProps {
   which: "A" | "B";
@@ -19,6 +11,7 @@ interface ExtVesselCardProps {
   unique: string[];
   isEqual: boolean;
   labelMode: "spice" | "number";
+  config: ExtLabConfig;
   getName: (id: string) => string;
   onShuffle: () => void;
   onDuplicate: () => void;
@@ -27,7 +20,7 @@ interface ExtVesselCardProps {
 }
 
 export function ExtVesselCard(props: ExtVesselCardProps) {
-  const { which, list, unique, isEqual, labelMode, getName } = props;
+  const { which, list, unique, isEqual, labelMode, config, getName } = props;
   const actionBtnCls = "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold cursor-pointer";
   const actionBtnStyle = { borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" };
   return (
@@ -40,19 +33,19 @@ export function ExtVesselCard(props: ExtVesselCardProps) {
     >
       <div className="flex items-center justify-between gap-2">
         <div>
-          <div className="font-display text-lg font-bold">Wadah {which}</div>
+          <div className="font-display text-lg font-bold">{config.vesselPrefix} {which}</div>
           <div className="text-xs" style={{ color: "var(--ink-muted)" }}>
-            Tertulis {list.length} catatan → <strong>{unique.length}</strong> anggota unik
+            {list.length} {config.notesUnit} → <strong>{unique.length}</strong> {config.uniqueMembersLabel}
           </div>
         </div>
         <div className="flex items-center gap-1.5">
           <motion.button type="button" whileTap={{ scale: 0.93 }} onClick={props.onShuffle} className={actionBtnCls} style={actionBtnStyle}>
-            <Shuffle className="h-3 w-3" /> Acak
+            <Shuffle className="h-3 w-3" /> {config.shuffleLabel}
           </motion.button>
           <motion.button type="button" whileTap={{ scale: 0.93 }} onClick={props.onDuplicate} className={actionBtnCls} style={actionBtnStyle}>
-            <CopyPlus className="h-3 w-3" /> Gandakan
+            <CopyPlus className="h-3 w-3" /> {config.duplicateLabel}
           </motion.button>
-          <motion.button type="button" whileTap={{ scale: 0.93 }} onClick={props.onClear} className={`${actionBtnCls} text-rose-600`} style={actionBtnStyle} title="Kosongkan wadah">
+          <motion.button type="button" whileTap={{ scale: 0.93 }} onClick={props.onClear} className={`${actionBtnCls} text-rose-600`} style={actionBtnStyle} title={config.clearTitle}>
             <Trash2 className="h-3 w-3" />
           </motion.button>
         </div>
@@ -71,11 +64,11 @@ export function ExtVesselCard(props: ExtVesselCardProps) {
               className="text-sm italic mx-auto"
               style={{ color: "var(--ink-muted)" }}
             >
-              Kosong (∅)
+              {config.emptyLabel}
             </motion.span>
           ) : (
             list.map((id, idx) => {
-              const info = EXT_ITEMS.find((i) => i.id === id);
+              const info = config.items.find((i) => i.id === id);
               const isDup = list.indexOf(id) !== idx;
               return (
                 <motion.span
@@ -92,7 +85,7 @@ export function ExtVesselCard(props: ExtVesselCardProps) {
                   }}
                 >
                   {getName(id)}
-                  {isDup && <span className="text-[10px] opacity-90">(ulang)</span>}
+                  {isDup && <span className="text-[10px] opacity-90">{config.dupTag}</span>}
                 </motion.span>
               );
             })
@@ -102,10 +95,10 @@ export function ExtVesselCard(props: ExtVesselCardProps) {
 
       <div className="space-y-1.5">
         <div className="text-[11px] font-semibold" style={{ color: "var(--ink-muted)" }}>
-          Klik untuk memasukkan / mengeluarkan:
+          {config.togglePrompt}
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {EXT_ITEMS.map((item) => {
+          {config.items.map((item) => {
             const active = unique.includes(item.id);
             return (
               <motion.button

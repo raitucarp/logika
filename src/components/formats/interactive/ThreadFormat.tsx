@@ -6,6 +6,7 @@ import { notionists } from "@dicebear/collection";
 import { GiConversation } from "react-icons/gi";
 import { PiHeartFill, PiHeartDuotone, PiArrowsLeftRightBold, PiChatCircleDuotone } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
+import formatsUi from "@/data/copy/formats-ui.json";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 
@@ -24,6 +25,7 @@ function NotionistAvatar({ seed, alt, sizeClass = "h-9 w-9" }: { seed: string; a
 
 export function ThreadFormat({ topic }: { topic: TopicContent }) {
   const { thread } = topic;
+  const ui = formatsUi.thread;
   const [liked, setLiked] = useState<Record<number, boolean>>({});
 
   return (
@@ -31,12 +33,12 @@ export function ThreadFormat({ topic }: { topic: TopicContent }) {
       <header className="mb-6 space-y-4">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: "var(--accent-secondary)" }}>
-            <GiConversation className="h-4 w-4" /> Utas Santai
+            <GiConversation className="h-4 w-4" /> {ui.eyebrow}
           </span>
           <h1 className="font-display text-3xl sm:text-4xl font-bold mt-2">{topic.title}</h1>
         </div>
         <div className="paper-card rounded-3xl overflow-hidden p-1.5">
-          <img src="/images/ornaments/utas-sparks.webp" alt="Ilustrasi utas percakapan" className="w-full h-36 sm:h-44 object-cover rounded-2xl art-adaptive" />
+          <img src={ui.image} alt={ui.imageAlt} className="w-full h-36 sm:h-44 object-cover rounded-2xl art-adaptive" />
         </div>
       </header>
 
@@ -106,7 +108,7 @@ export function ThreadFormat({ topic }: { topic: TopicContent }) {
                         <span style={{ color: "var(--ink-muted)" }}>{rep.handle} · {rep.time}</span>
                       </div>
                       <div className="text-[11px] mt-0.5" style={{ color: "var(--ink-muted)" }}>
-                        Membalas <span style={{ color: "var(--accent-secondary)" }}>{rep.replyingTo}</span>
+                        {ui.replyingPrefix} <span style={{ color: "var(--accent-secondary)" }}>{rep.replyingTo}</span>
                       </div>
                       <p className="text-sm mt-1 leading-relaxed" style={{ color: "var(--ink-secondary)" }}><RichMathText text={rep.text} /></p>
                     </div>

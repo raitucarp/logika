@@ -9,30 +9,11 @@ import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 import { LandingSectionCard } from "./landing/LandingSectionCard";
 
-function getQuickDemoTex(slug: string, swapped: boolean): string {
-  if (slug === "ekstensionalitas") {
-    return swapped
-      ? "\\{\\text{Tempe}, \\text{Bawang}, \\text{Cabai}, \\text{Cabai}\\} = \\{\\text{Cabai}, \\text{Bawang}, \\text{Tempe}\\}"
-      : "\\{\\text{Cabai}, \\text{Bawang}, \\text{Tempe}\\} = \\{\\text{Cabai}, \\text{Bawang}, \\text{Tempe}\\}";
-  }
-  if (slug === "himpunan-penting") {
-    return swapped
-      ? "\\mathbb{N} \\subsetneq \\mathbb{Z} \\subsetneq \\mathbb{Q} \\subsetneq \\mathbb{R}, \\quad \\tfrac{1}{2} \\in \\mathbb{Q} \\setminus \\mathbb{Z}"
-      : "\\mathbb{B}^* = \\{\\Lambda, 0, 1, 00, 01, 10, 11, \\dots\\}, \\quad \\operatorname{len}(\\Lambda) = 0";
-  }
-  if (slug === "gabungan-dan-irisan") {
-    return swapped
-      ? "\\{\\text{bawang}, \\text{cabai}\\} \\cap \\{\\text{bawang}, \\text{tahu}\\} = \\{\\text{bawang}\\}"
-      : "\\{\\text{bawang}, \\text{cabai}\\} \\cup \\{\\text{bawang}, \\text{tahu}\\} = \\{\\text{bawang}, \\text{cabai}, \\text{tahu}\\}";
-  }
-  return swapped
-    ? "\\{\\text{Cokelat}, \\text{Keju}\\} \\subseteq \\{\\text{Cokelat}, \\text{Keju}, \\text{Kacang}\\}"
-    : "\\emptyset \\subseteq \\{\\text{Cokelat}, \\text{Keju}, \\text{Kacang}\\}";
-}
-
 export function LandingFormat({ topic }: { topic: TopicContent }) {
   const { landing } = topic;
   const [swapped, setSwapped] = useState(false);
+  const quickDemo = landing.quickDemo;
+  const demoTex = quickDemo ? (swapped ? quickDemo.swappedTex : quickDemo.initialTex) : "";
 
   return (
     <article className="mx-auto max-w-5xl px-4 sm:px-6 pt-6 space-y-8">
@@ -81,19 +62,21 @@ export function LandingFormat({ topic }: { topic: TopicContent }) {
             <RichMathText text={landing.openingAnecdote.body} />
           </p>
         </div>
-        <div className="rounded-2xl px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3" style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-hairline)" }}>
-          <div className="text-xs sm:text-sm"><MathTex tex={getQuickDemoTex(topic.slug, swapped)} /></div>
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.95 }}
-            onClick={() => setSwapped((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer shrink-0"
-            style={{ backgroundColor: "var(--accent-primary)" }}
-          >
-            <PiShuffleBold className="h-3.5 w-3.5" />
-            {topic.slug === "ekstensionalitas" ? "Acak & Gandakan" : "Ganti Contoh"}
-          </motion.button>
-        </div>
+        {quickDemo && (
+          <div className="rounded-2xl px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3" style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-hairline)" }}>
+            <div className="text-xs sm:text-sm"><MathTex tex={demoTex} /></div>
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setSwapped((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer shrink-0"
+              style={{ backgroundColor: "var(--accent-primary)" }}
+            >
+              <PiShuffleBold className="h-3.5 w-3.5" />
+              {quickDemo.swapLabel}
+            </motion.button>
+          </div>
+        )}
       </section>
 
       <div className="space-y-6">

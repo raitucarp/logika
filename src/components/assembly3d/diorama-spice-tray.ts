@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createBrassBalanceScale } from "./sculpt-scale";
 import type { PartRegistrar, SharedPBRPack } from "./types";
 
 export function buildSpiceTrayDiorama(
@@ -9,7 +10,7 @@ export function buildSpiceTrayDiorama(
   const { teakPBR, darkTeakPBR, rattanPBR, clayPBR } = pbr;
 
   const plinth = new THREE.Mesh(
-    new THREE.BoxGeometry(4.6, 0.14, 4.6),
+    new THREE.BoxGeometry(5.1, 0.14, 5.1),
     new THREE.MeshStandardMaterial({ color: 0xe6ddd0, roughness: 0.85 })
   );
   plinth.position.y = -0.89;
@@ -129,5 +130,13 @@ export function buildSpiceTrayDiorama(
   );
   clayBowl.castShadow = clayBowl.receiveShadow = true;
   bowlGroup.add(clayBowl);
-  registerPart(5, "Mangkuk Gerabah Kosong", bowlGroup, new THREE.Vector3(1.55, -0.68, 0.25), new THREE.Vector3(2.25, 0.75, 0.4), 0.85);
+  registerPart(
+    4,
+    "Timbangan Kuningan Dua Arah",
+    createBrassBalanceScale(pbr),
+    new THREE.Vector3(-1.62, -0.82, 1.48),
+    new THREE.Vector3(-2.15, 0.72, 1.72),
+    0.85
+  );
+  registerPart(5, "Mangkuk Gerabah Kosong", bowlGroup, new THREE.Vector3(1.68, -0.68, 0.25), new THREE.Vector3(2.25, 0.75, 0.4), 0.85);
 }

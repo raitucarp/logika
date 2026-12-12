@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import type { UnionsLabConfig } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
+import { RichMathText } from "@/components/RichMathText";
 
-const FAM_UNIVERSE = ["a", "b", "c", "d", "e"];
 const fmtSet = (arr: string[]) => (arr.length === 0 ? "\\emptyset" : `\\{${arr.join(", ")}\\}`);
 
-export function FamilyOpsCard() {
+export function FamilyOpsCard({ config }: { config: UnionsLabConfig }) {
   const [box1, setBox1] = useState<string[]>(["a", "b"]);
   const [box2, setBox2] = useState<string[]>(["a", "d", "e"]);
   const [box3, setBox3] = useState<string[]>(["a", "d"]);
@@ -14,17 +15,17 @@ export function FamilyOpsCard() {
   const toggleIn = (setter: React.Dispatch<React.SetStateAction<string[]>>, item: string) =>
     setter((prev) => (prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]));
 
-  const bigUnion = FAM_UNIVERSE.filter((x) => box1.includes(x) || box2.includes(x) || box3.includes(x));
-  const bigInter = FAM_UNIVERSE.filter((x) => box1.includes(x) && box2.includes(x) && box3.includes(x));
+  const bigUnion = config.familyUniverse.filter((x) => box1.includes(x) || box2.includes(x) || box3.includes(x));
+  const bigInter = config.familyUniverse.filter((x) => box1.includes(x) && box2.includes(x) && box3.includes(x));
 
   return (
     <section className="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
       <div>
         <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--accent-secondary)" }}>
-          Eksperimen 2 · Operasi Keluarga Himpunan
+          {config.familyEyebrow}
         </span>
         <h2 className="font-display text-2xl font-bold mt-1">
-          Uji <MathTex tex="\bigcup A" /> dan <MathTex tex="\bigcap A" /> atas Tiga Kotak
+          <RichMathText text={config.familyTitle} />
         </h2>
       </div>
 
@@ -35,9 +36,9 @@ export function FamilyOpsCard() {
           { name: "B₃", items: box3, set: setBox3 },
         ].map((box) => (
           <div key={box.name} className="rounded-2xl p-4 space-y-2.5" style={{ backgroundColor: "var(--bg-canvas)", border: "1px solid var(--border-hairline)" }}>
-            <div className="text-xs font-bold">Kotak {box.name} ∈ A</div>
+            <div className="text-xs font-bold">{config.boxPrefix} {box.name} {config.boxSuffix}</div>
             <div className="flex flex-wrap gap-1.5">
-              {FAM_UNIVERSE.map((ch) => {
+              {config.familyUniverse.map((ch) => {
                 const on = box.items.includes(ch);
                 return (
                   <button
@@ -62,11 +63,11 @@ export function FamilyOpsCard() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="rounded-2xl p-4" style={{ backgroundColor: "var(--bg-elevated)", border: "1px solid var(--border-hairline)" }}>
-          <div className="text-xs font-semibold" style={{ color: "var(--ink-muted)" }}>Gabungan Besar (ada di minimal 1 kotak)</div>
+          <div className="text-xs font-semibold" style={{ color: "var(--ink-muted)" }}>{config.bigUnionLabel}</div>
           <div className="mt-1.5"><MathTex tex={`\\bigcup A = ${fmtSet(bigUnion)}`} /></div>
         </div>
         <div className="rounded-2xl p-4" style={{ backgroundColor: "var(--bg-elevated)", border: "1px solid var(--border-hairline)" }}>
-          <div className="text-xs font-semibold" style={{ color: "var(--ink-muted)" }}>Irisan Besar (wajib ada di SEMUA 3 kotak)</div>
+          <div className="text-xs font-semibold" style={{ color: "var(--ink-muted)" }}>{config.bigInterLabel}</div>
           <div className="mt-1.5"><MathTex tex={`\\bigcap A = ${fmtSet(bigInter)}`} /></div>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import type * as THREE from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import type { AssemblyPart3D } from "@/data/topic-schema";
 import type { AssemblyVariant } from "./assembly3d/types";
 import { createSharedPBRPack } from "./assembly3d/pbr-ceramic-water";
 import { createStudioScene } from "./assembly3d/scene-setup";
@@ -19,6 +20,8 @@ interface Assembly3DStageProps {
   assembledSteps: number;
   totalSteps: number;
   variant: AssemblyVariant;
+  stageTitle?: string;
+  parts3d?: AssemblyPart3D[];
   checkedSteps?: number[];
   onToggleStep?: (stepNumber: number) => void;
 }
@@ -27,6 +30,8 @@ export function Assembly3DStage({
   assembledSteps,
   totalSteps,
   variant,
+  stageTitle,
+  parts3d,
   checkedSteps = [],
   onToggleStep,
 }: Assembly3DStageProps) {
@@ -43,9 +48,11 @@ export function Assembly3DStage({
 
   const checkedRef = useRef<number[]>(checkedSteps);
   const onToggleRef = useRef(onToggleStep);
+  const parts3dRef = useRef(parts3d);
 
   useEffect(() => { checkedRef.current = checkedSteps; }, [checkedSteps]);
   useEffect(() => { onToggleRef.current = onToggleStep; }, [onToggleStep]);
+  useEffect(() => { parts3dRef.current = parts3d; }, [parts3d]);
   useEffect(() => { autoSpinRef.current = autoSpin; }, [autoSpin]);
 
   useEffect(() => {
@@ -62,6 +69,13 @@ export function Assembly3DStage({
     if (variant === "bamboo-beads") buildBambooBeadsDiorama(studio.root, pbr, studio.registerPart);
     if (variant === "twin-ponds") buildTwinPondsDiorama(studio.root, pbr, studio.registerPart);
 
+    if (parts3dRef.current?.length) {
+      for (const p of studio.parts) {
+        const match = parts3dRef.current.find((item) => item.stepNumber === p.stepNumber);
+        if (match) p.label = match.label;
+      }
+    }
+
     const detach = attachAssemblyController({
       el,
       ...studio,
@@ -76,7 +90,7 @@ export function Assembly3DStage({
 
     return () => {
       detach();
-      studio.dispose();
+      studio.dispose(pbr);
     };
   }, [variant]);
 
@@ -91,6 +105,7 @@ export function Assembly3DStage({
   return (
     <StageChrome
       variant={variant}
+      stageTitle={stageTitle}
       assembledSteps={assembledSteps}
       totalSteps={totalSteps}
       autoSpin={autoSpin}

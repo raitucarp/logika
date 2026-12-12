@@ -6,13 +6,8 @@ import { GiOpenBook } from "react-icons/gi";
 import { PiClockDuotone } from "react-icons/pi";
 import { themeSettingsAtom, type FontPresetId, type TextScaleId } from "@/store/atoms";
 import type { TopicContent } from "@/data/topic-schema";
+import appearance from "@/data/copy/appearance.json";
 import { StoryMappingSection } from "./StoryMappingSection";
-
-const SCALES: { id: TextScaleId; label: string }[] = [
-  { id: "normal", label: "A-" },
-  { id: "nyaman", label: "A" },
-  { id: "besar", label: "A+" },
-];
 
 export function ShortStoryFormat({ topic }: { topic: TopicContent }) {
   const { shortStory } = topic;
@@ -49,26 +44,28 @@ export function ShortStoryFormat({ topic }: { topic: TopicContent }) {
               className="rounded-lg border px-2 py-1 text-[11px] font-medium cursor-pointer"
               style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
             >
-              <option value="editorial">Klasik</option>
-              <option value="sastra">Sastra Serif</option>
-              <option value="naskah">Naskah Puitis</option>
-              <option value="geometris">Modern</option>
+              {appearance.fonts.map((f) => (
+                <option key={f.id} value={f.id}>{f.shortLabel}</option>
+              ))}
             </select>
             <div className="inline-flex rounded-lg border overflow-hidden" style={{ borderColor: "var(--border-strong)" }}>
-              {SCALES.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setTheme((t) => ({ ...t, textScale: s.id }))}
-                  className="px-2 py-1 text-[11px] font-bold cursor-pointer"
-                  style={{
-                    backgroundColor: theme.textScale === s.id ? "var(--accent-primary)" : "var(--bg-surface)",
-                    color: theme.textScale === s.id ? "#fff" : "var(--ink-primary)",
-                  }}
-                >
-                  {s.label}
-                </button>
-              ))}
+              {appearance.scales.map((s) => {
+                const scaleId = s.id as TextScaleId;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setTheme((t) => ({ ...t, textScale: scaleId }))}
+                    className="px-2 py-1 text-[11px] font-bold cursor-pointer"
+                    style={{
+                      backgroundColor: theme.textScale === scaleId ? "var(--accent-primary)" : "var(--bg-surface)",
+                      color: theme.textScale === scaleId ? "#fff" : "var(--ink-primary)",
+                    }}
+                  >
+                    {s.compactLabel}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

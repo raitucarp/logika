@@ -45,7 +45,7 @@ export function VerseFormat({ topic }: { topic: TopicContent }) {
                 >
                   {v.number}
                 </span>
-                <p className="font-literary text-xl leading-[1.9]">{v.text}</p>
+                <p className="font-literary text-xl leading-[1.9]"><RichMathText text={v.text} /></p>
               </div>
               {showGloss && (
                 <p className="ml-12 text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>

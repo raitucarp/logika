@@ -2,18 +2,25 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { MathTex } from "@/components/MathTex";
+import type { LabChallengeConfig, SubsetsLabConfig } from "@/data/topic-schema";
 import { PowerSet3DLattice } from "./PowerSet3DLattice";
 import { SubsetsPowerCard } from "./SubsetsPowerCard";
 import { LabChallengeCard } from "./LabChallengeCard";
 
-function maskLabel(m: number) {
-  const items = ["a", "b", "c"].filter((_, i) => m & (1 << i));
+function maskLabel(m: number, syms: string[]) {
+  const items = syms.slice(0, 3).filter((_, i) => m & (1 << i));
   return items.length === 0 ? "∅" : `{${items.join(", ")}}`;
 }
 
-export function SubsetsLabs() {
+export function SubsetsLabs({
+  config,
+  challenge,
+}: {
+  config?: SubsetsLabConfig;
+  challenge?: LabChallengeConfig;
+}) {
   const [activeMask, setActiveMask] = useState(3);
+  if (!config) return null;
 
   return (
     <div className="space-y-10">
@@ -21,22 +28,18 @@ export function SubsetsLabs() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-xs font-bold tracking-wider" style={{ color: "var(--accent-primary)" }}>
-              PERCOBAAN 1 · KISI 3D HIMPUNAN KUASA ℘({"{a, b, c}"})
+              {config.latticeEyebrow}
             </span>
-            <h2 className="font-display text-2xl font-bold mt-1">
-              Jelajahi 8 Himpunan Bagian yang Saling Terhubung
-            </h2>
+            <h2 className="font-display text-2xl font-bold mt-1">{config.latticeTitle}</h2>
           </div>
           <span className="rounded-full px-3.5 py-1 text-xs font-mono-code font-bold" style={{ backgroundColor: "var(--bg-elevated)" }}>
-            Pilihan: {maskLabel(activeMask)}
+            {config.selectionPrefix} {maskLabel(activeMask, config.baseSymbols)}
           </span>
         </div>
 
-        <PowerSet3DLattice activeMask={activeMask} />
+        <PowerSet3DLattice activeMask={activeMask} onSelectMask={setActiveMask} />
 
-        <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
-          Klik salah satu dari 8 laci di bawah ini: titik oranye adalah himpunan pilihanmu, sedangkan semua titik hijau di bawahnya adalah himpunan bagian yang termuat di dalamnya!
-        </p>
+        <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>{config.instruction}</p>
 
         <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
           {[0, 1, 2, 3, 4, 5, 6, 7].map((m) => (
@@ -51,28 +54,14 @@ export function SubsetsLabs() {
                 color: activeMask === m ? "#fff" : "var(--ink-primary)",
               }}
             >
-              {maskLabel(m)}
+              {maskLabel(m, config.baseSymbols)}
             </motion.button>
           ))}
         </div>
       </section>
 
-      <SubsetsPowerCard />
-
-      <LabChallengeCard
-        kicker="Tantangan Detektif (+30 Poin)"
-        title={<>Anggota (<MathTex tex="\in" />) atau Himpunan Bagian (<MathTex tex="\subseteq" />)?</>}
-        prompt={<>Perhatikan himpunan <MathTex tex="X = \{0, \{0\}\}" />. Bagaimana hubungan <MathTex tex="\{0\}" /> terhadap <MathTex tex="X" />?</>}
-        options={[
-          { id: "only-in", text: "Hanya merupakan anggota dari X ({0} ∈ X), bukan himpunan bagian.", ok: false },
-          { id: "only-sub", text: "Hanya merupakan himpunan bagian dari X ({0} ⊆ X), bukan anggota.", ok: false },
-          { id: "both", text: "Merupakan anggota ({0} ∈ X) sekaligus himpunan bagian ({0} ⊆ X).", ok: true },
-        ]}
-        challengeId="chal-elem-vs-sub"
-        challengeTitle="Detektif Anggota vs Himpunan Bagian"
-        successNote={<><strong>Jeli sekali!</strong> Objek <MathTex tex="\{0\}" /> tertulis langsung di dalam <MathTex tex="X" /> (maka <MathTex tex="\{0\} \in X" />), dan satu-satunya isinya yaitu <MathTex tex="0" /> juga hadir di dalam <MathTex tex="X" /> (maka <MathTex tex="\{0\} \subseteq X" />).</>}
-        wrongHint="Coba periksa lagi keduanya: apakah {0} duduk langsung di dalam X, dan apakah isi dari {0} juga ada di dalam X?"
-      />
+      <SubsetsPowerCard config={config} />
+      {challenge && <LabChallengeCard {...challenge} />}
     </div>
   );
 }
