@@ -24,7 +24,7 @@ export interface GameDefinition<Spec = unknown, Labels = Record<string, string>>
   /** Section slug this game belongs to (e.g. `ekstensionalitas`). */
   sectionSlug: string;
   /** Module key in the game registry. */
-  engine: "dermaga" | "candi" | "benteng" | "subak" | "jala";
+  engine: "dermaga" | "candi" | "benteng" | "subak" | "cermin" | "jala";
   title: string;
   subtitle: string;
   /** Genre label shown to players, e.g. "Teka-teki Sortir Waktu Nyata". */

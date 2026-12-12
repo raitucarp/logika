@@ -28,6 +28,7 @@ import type {
   UnionsLabConfig,
 } from "./interactive-items";
 import type { PairsLabConfig } from "./pairs-lab";
+import type { RussellLabConfig } from "./russell-lab";
 
 export interface TopicContent {
   sectionId: string;
@@ -58,6 +59,7 @@ export interface TopicContent {
     importantSets?: ImportantSetsLabConfig;
     unions?: UnionsLabConfig;
     pairs?: PairsLabConfig;
+    russell?: RussellLabConfig;
   };
   shortStory: {
     title: string;

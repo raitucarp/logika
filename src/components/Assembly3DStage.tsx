@@ -15,6 +15,7 @@ import { buildLotusNestDiorama } from "./assembly3d/diorama-lotus-nest";
 import { buildBambooBeadsDiorama } from "./assembly3d/diorama-bamboo-beads";
 import { buildTwinPondsDiorama } from "./assembly3d/diorama-twin-ponds";
 import { buildCoordinateBridgeDiorama } from "./assembly3d/diorama-coordinate-bridge";
+import { buildMirrorVortexDiorama } from "./assembly3d/diorama-mirror-vortex";
 import { attachAssemblyController } from "./assembly3d/raycast-controller";
 import { StageChrome } from "./assembly3d/StageChrome";
 
@@ -72,6 +73,7 @@ export function Assembly3DStage({
       .with("bamboo-beads", () => buildBambooBeadsDiorama)
       .with("twin-ponds", () => buildTwinPondsDiorama)
       .with("coordinate-bridge", () => buildCoordinateBridgeDiorama)
+      .with("mirror-vortex", () => buildMirrorVortexDiorama)
       .exhaustive();
     buildDiorama(studio.root, pbr, studio.registerPart);
 

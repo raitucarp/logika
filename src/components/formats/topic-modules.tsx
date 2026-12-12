@@ -7,11 +7,13 @@ import { SubsetsLabs } from "./labs/SubsetsLabs";
 import { ImportantSetsLabs } from "./labs/ImportantSetsLabs";
 import { UnionsIntersectionsLabs } from "./labs/UnionsIntersectionsLabs";
 import { PairsLabs } from "./labs/PairsLabs";
+import { RussellLabs } from "./labs/RussellLabs";
 import { ExtensionalityComposition } from "./remotion/ExtensionalityComposition";
 import { SubsetsComposition } from "./remotion/SubsetsComposition";
 import { ImportantSetsComposition } from "./remotion/ImportantSetsComposition";
 import { UnionsIntersectionsComposition } from "./remotion/UnionsIntersectionsComposition";
 import { PairsComposition } from "./remotion/PairsComposition";
+import { RussellComposition } from "./remotion/RussellComposition";
 import type { CompositionProps } from "./remotion/StageHeader";
 
 type Interactive = TopicContent["interactive"];
@@ -46,12 +48,17 @@ function PairsLabsEntry({ interactive }: { interactive: Interactive }) {
   return <PairsLabs config={interactive.pairs} challenge={interactive.challenge} />;
 }
 
+function RussellLabsEntry({ interactive }: { interactive: Interactive }) {
+  return <RussellLabs config={interactive.russell} challenge={interactive.challenge} />;
+}
+
 export const TOPIC_MODULES: Record<string, TopicModule> = {
   ekstensionalitas: { Labs: ExtensionalityLabsEntry, Composition: ExtensionalityComposition },
   "himpunan-bagian": { Labs: SubsetsLabsEntry, Composition: SubsetsComposition },
   "himpunan-penting": { Labs: ImportantSetsLabsEntry, Composition: ImportantSetsComposition },
   "gabungan-dan-irisan": { Labs: UnionsLabsEntry, Composition: UnionsIntersectionsComposition },
   "pasangan-dan-produk": { Labs: PairsLabsEntry, Composition: PairsComposition },
+  "paradoks-russell": { Labs: RussellLabsEntry, Composition: RussellComposition },
 };
 
 export function getTopicModule(slug: string): TopicModule | undefined {

@@ -1,0 +1,52 @@
+import { createTweener, EASE } from "../engine";
+import type { GameModule } from "../engine";
+import { frameView, textScale } from "./camera";
+import { createFlow } from "./check";
+import { createController } from "./controller";
+import { createInput } from "./input";
+import { buildScene } from "./scene";
+import { createState } from "./state";
+import { createView } from "./view";
+import type { Labels, Spec } from "./types";
+
+/**
+ * "Pusaran Cermin Russell": a logic-constraint puzzle in a hall of mirror
+ * cabinets. Each cabinet must hold exactly the things its rule describes,
+ * {x | φ(x)}; cabinets may hold cabinets and even themselves. Pull and cut
+ * catalogue cords, light the lamp to check, declare impossible the cabinet
+ * whose rule contradicts itself (Russell's R), and rescue the filter
+ * {x ∈ A | x ∉ x} by carrying it out of hall A.
+ */
+export const cerminGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
+  const spec = level.spec;
+  const life = { alive: true };
+  const tween = createTweener(stage);
+  const scene = buildScene(stage.root, spec, labels, stage.palette, textScale(stage));
+  const state = createState(spec);
+  const view = createView(spec, labels, scene);
+  const refresh = () => view.sync(state);
+  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.alive });
+  const ctl = createController({ spec, labels, state, scene, view, tween, emit, flow });
+  const input = createInput(stage, spec, state, ctl);
+
+  frameView(stage, spec);
+  refresh();
+  ctl.hud();
+  const stopTick = stage.onFrame((_, elapsed) => scene.tick(elapsed));
+
+  // Cabinets rise from the floor one after another when the level opens.
+  [...scene.cabinets.values()].forEach((c, i) => {
+    c.group.scale.set(1, 0.01, 1);
+    void tween.wait(i * 0.08).then(() => tween.to(c.group.scale, { y: 1 }, 0.45, EASE.outBack));
+  });
+
+  return {
+    dispose: () => {
+      life.alive = false;
+      stopTick();
+      tween.dispose();
+    },
+    onPointer: input.onPointer,
+    onKey: input.onKey,
+  };
+};
