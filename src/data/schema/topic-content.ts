@@ -15,6 +15,18 @@ import type {
   ThreadPost,
   VerseItem,
 } from "./format-items";
+import type {
+  AnimationSceneData,
+  AssemblyPart3D,
+  AssemblyStageVariant,
+  ExtLabConfig,
+  ImportantSetsLabConfig,
+  LabChallengeConfig,
+  QuickDemoData,
+  SourceExcerptItem,
+  SubsetsLabConfig,
+  UnionsLabConfig,
+} from "./interactive-items";
 
 export interface TopicContent {
   sectionId: string;
@@ -33,9 +45,18 @@ export interface TopicContent {
     heroImage: string;
     takeaways: { title: string; detail: string }[];
     openingAnecdote: { title: string; body: string };
+    quickDemo?: QuickDemoData;
     sections: LandingSectionBlock[];
   };
-  interactive: { intro: string; guideSummary: string };
+  interactive: {
+    intro: string;
+    guideSummary: string;
+    challenge?: LabChallengeConfig;
+    extensionality?: ExtLabConfig;
+    subsets?: SubsetsLabConfig;
+    importantSets?: ImportantSetsLabConfig;
+    unions?: UnionsLabConfig;
+  };
   shortStory: {
     title: string;
     subtitle: string;
@@ -94,15 +115,24 @@ export interface TopicContent {
     serialCode: string;
     difficulty: string;
     estimatedMinutes: number;
+    stageVariant?: AssemblyStageVariant;
+    stageTitle?: string;
+    parts3d?: AssemblyPart3D[];
     partsList: { code: string; name: string; qty: string; conceptMatch: string }[];
     steps: AssemblyStep[];
   };
   guidedImagery: { title: string; intro: string; steps: GuidedImageryStep[] };
-  animation: { title: string; subtitle: string; sceneLabels: string[] };
+  animation: {
+    title: string;
+    subtitle: string;
+    sceneLabels: string[];
+    scenes?: AnimationSceneData[];
+  };
   faq: { intro: string; items: FaqItem[] };
   learnMore: {
     introNote: string;
     blocks: LearnMoreBlock[];
     rawLatexSnippet: string;
+    sourceExcerpts?: SourceExcerptItem[];
   };
 }

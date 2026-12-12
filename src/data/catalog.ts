@@ -1,5 +1,7 @@
 import formatsData from "./catalog/formats.json";
 import partsData from "./catalog/parts.json";
+import pathwaysData from "./catalog/pathways.json";
+import mapRoutesData from "./catalog/map-routes.json";
 import type {
   ChapterNode,
   FormatDefinition,
@@ -10,8 +12,18 @@ import type {
 
 export type { ChapterNode, FormatDefinition, FormatSlug, PartNode, SectionNode };
 
+export interface PathwayGroup {
+  key: string;
+  title: string;
+  shortLabel: string;
+  subtitle: string;
+  slugs: FormatSlug[];
+}
+
 export const FORMAT_SEQUENCE: FormatDefinition[] = formatsData as FormatDefinition[];
 export const OPENLOGIC_PARTS: PartNode[] = partsData as PartNode[];
+export const PATHWAY_GROUPS: PathwayGroup[] = pathwaysData as PathwayGroup[];
+export const SEA_ROUTES: [string, string][] = mapRoutesData as [string, string][];
 
 export function getLiveSections(): SectionNode[] {
   const result: SectionNode[] = [];
