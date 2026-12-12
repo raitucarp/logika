@@ -1,0 +1,69 @@
+/** Data model of "Benteng Bilangan" (tower defence over the important sets). */
+
+/** Number towers: ℤ⁺ ⊊ ℕ ⊊ ℤ ⊊ ℚ ⊊ ℝ. */
+export type NumberDomain = "Zpos" | "N" | "Z" | "Q" | "R";
+
+/** Finest class of a number wanderer; decides which number sets contain it. */
+export type NumberClass = "zero" | "pos" | "neg" | "frac" | "irr";
+
+/** number = a value, word = a finite string (A*), stream = an infinite sequence (A^ω). */
+export type UnitKind = "number" | "word" | "stream";
+
+interface TowerBase {
+  id: string;
+  /** In-world glyph (Unicode, no KaTeX), e.g. "ℕ", "{a,b}*", "𝔹^ω". */
+  glyph: string;
+  cost: number;
+}
+
+export type TowerSpec =
+  | (TowerBase & { kind: "number"; domain: NumberDomain })
+  | (TowerBase & { kind: "word"; alphabet: string; maxLen?: number })
+  | (TowerBase & { kind: "stream"; alphabet: string });
+
+export interface WaveSpec {
+  kind: UnitKind;
+  /** number: "−3", "1/2", "0,75", "√2", "π"; word: "ab", "Λ"; stream: repeating pattern "01" or random "?01". */
+  units: string[];
+  /** Seconds between two wanderers. */
+  gap: number;
+  /** Tiles per second. */
+  speed: number;
+  hp?: number;
+  /** Optional teaching toast when the wave starts. */
+  toast?: string;
+}
+
+export interface Spec {
+  coins: number;
+  lives: number;
+  /** Coins earned per captured wanderer. */
+  bounty: number;
+  /** Seconds before the first wave (Space skips). */
+  prep: number;
+  /** Seconds between waves once the path is clear. */
+  breather: number;
+  /** Seconds to hold out after the last wave has arrived (infinite sequences never end). */
+  survive?: number;
+  /** Coins left needed for the coin star. */
+  starCoins: number;
+  /** Waypoints in tile coordinates; the first lies in the sea, the last is the gate. */
+  path: [number, number][];
+  /** Stone build tiles. */
+  pads: [number, number][];
+  towers: TowerSpec[];
+  waves: WaveSpec[];
+}
+
+export type LabelKey =
+  | "hudLives" | "hudCoins" | "hudWave" | "hudNext" | "hudSurvive" | "hudPick" | "hudSpeed"
+  | "valueNone" | "valueSeconds" | "valueWave" | "speedNormal" | "speedFast" | "speedPaused"
+  | "nameNumber" | "nameWord" | "nameStream" | "shopTag"
+  | "toastStart" | "toastPick" | "toastPoor" | "toastOccupied" | "toastNoPick" | "toastSellAsk" | "toastSold"
+  | "toastWave" | "toastLastWave" | "toastReveal" | "toastHold" | "toastSurvive"
+  | "refuse" | "reveal" | "bounty" | "lifeLost"
+  | "leakUnguarded" | "leakOverwhelmed" | "leakBusy" | "leakKind" | "leakZero" | "leakNeg" | "leakFrac" | "leakIrr"
+  | "leakLetter" | "leakLong" | "leakFinite" | "leakWordInNet" | "leakStreamLetter"
+  | "winNote" | "loseReason";
+
+export type Labels = Record<LabelKey, string>;

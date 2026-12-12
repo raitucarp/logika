@@ -1,0 +1,67 @@
+import { flatMap, isEqual, times } from "lodash-es";
+import { match } from "ts-pattern";
+import type { GameModule, HudItem } from "../engine/types";
+import { createBeadKit } from "./beads";
+import { buildIsland } from "./board";
+import { createEventHandler } from "./events";
+import { hudItems, type UiState } from "./hud";
+import { createInput } from "./input";
+import { buildShop } from "./shop";
+import { createSim, step } from "./sim";
+import { createTowersView } from "./towers-view";
+import type { Labels, Spec } from "./types";
+import { createUnitsView } from "./units-view";
+
+/**
+ * Benteng Bilangan — tower defence where every tower is a set. ℕ, ℤ, ℚ, ℝ
+ * towers catch only their own members, alphabet looms catch finite strings
+ * (Λ fits every loom), and nets hold infinite sequences that never end.
+ */
+export const bentengGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
+  const state = createSim(level.spec);
+  const ui: UiState = { pick: null, fast: false, paused: false };
+  const kit = createBeadKit(stage.palette);
+  const { pads } = buildIsland(stage.root, level.spec, state.path, stage.palette);
+  const shop = buildShop(stage.root, level.spec.towers, stage.palette, kit, labels);
+  const units = createUnitsView(stage, state.path, kit);
+  const towers = createTowersView(stage, kit);
+  const handle = createEventHandler({ stage, state, labels, emit, units, towers });
+  stage.setView({ x: 4.9, z: 3.5 }, 5.9);
+
+  const hud = { last: [] as HudItem[], coins: -1 };
+  const refreshHud = () => {
+    const items = hudItems(state, ui, labels);
+    if (state.coins !== hud.coins) shop.refresh(state.coins);
+    hud.coins = state.coins;
+    if (isEqual(items, hud.last)) return;
+    hud.last = items;
+    emit({ type: "hud", items });
+  };
+  const input = createInput({ stage, state, ui, shop, pads, towers, labels, emit, changed: refreshHud });
+
+  const stopFrame = stage.onFrame((dt, elapsed) => {
+    const steps = match({ halted: ui.paused || state.status !== "play", fast: ui.fast })
+      .with({ halted: true }, () => 0)
+      .with({ fast: true }, () => 2)
+      .otherwise(() => 1);
+    const events = flatMap(times(steps), () => step(state, dt));
+    units.sync(state.units, elapsed);
+    events.forEach(handle);
+    towers.idle(elapsed);
+    refreshHud();
+  });
+
+  refreshHud();
+  input.toastStart();
+
+  return {
+    dispose: () => {
+      stopFrame();
+      towers.dispose();
+      units.dispose();
+      kit.dispose();
+    },
+    onPointer: input.onPointer,
+    onKey: input.onKey,
+  };
+};
