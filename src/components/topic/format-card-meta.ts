@@ -17,7 +17,7 @@ import {
   GiHelp,
   GiSpellBook,
 } from "react-icons/gi";
-import { PATHWAY_GROUPS, type FormatSlug } from "@/data/catalog";
+import { PATHWAY_GROUPS, type FormatSlug, type SectionNode } from "@/data/catalog";
 
 export { PATHWAY_GROUPS };
 
@@ -40,48 +40,40 @@ export const FORMAT_ICONS: Record<FormatSlug, React.ComponentType<{ className?: 
   pelajari: GiSpellBook,
 };
 
-export const FORMAT_CARD_IMAGES: Record<FormatSlug, (slug: string) => string> = {
-  landing: (s) =>
-    s === "ekstensionalitas"
-      ? `/images/${s}/section-set.webp`
-      : s === "himpunan-penting"
-      ? `/images/${s}/section-numbers.webp`
-      : s === "gabungan-dan-irisan"
-      ? `/images/${s}/section-union.webp`
-      : `/images/${s}/section-subset.webp`,
-  interaktif: (s) =>
-    s === "ekstensionalitas"
-      ? `/images/${s}/section-order-dup.webp`
-      : s === "himpunan-penting"
-      ? `/images/${s}/section-strings.webp`
-      : s === "gabungan-dan-irisan"
-      ? `/images/${s}/section-intersection.webp`
-      : `/images/${s}/section-powerset.webp`,
-  rakit: (s) =>
-    s === "ekstensionalitas"
-      ? `/images/${s}/section-builder.webp`
-      : s === "himpunan-penting"
-      ? `/images/${s}/section-infinite.webp`
-      : s === "gabungan-dan-irisan"
-      ? `/images/${s}/section-difference.webp`
-      : `/images/${s}/section-antisymmetry.webp`,
-  animasi: (s) => `/images/${s}/hero.webp`,
-  cerpen: (s) =>
-    s === "ekstensionalitas" || s === "himpunan-bagian"
-      ? `/images/${s}/cerpen-bg.webp`
-      : `/images/${s}/cerpen-intermezzo-1.webp`,
-  fabel: (s) => `/images/${s}/fabel-1.webp`,
-  puisi: (s) => `/images/${s}/puisi-art.webp`,
-  lagu: (s) => `/images/${s}/lagu-cover.webp`,
-  sokrates: () => `/images/ornaments/sokrates-agora.webp`,
-  utas: () => `/images/ornaments/utas-sparks.webp`,
-  ayat: () => `/images/ornaments/ayat-scroll.webp`,
-  imajinasi: (s) => `/images/${s}/guided-1.webp`,
-  aforisme: () => `/images/ornaments/aforisme-prism.webp`,
-  kesadaran: () => `/images/ornaments/kesadaran-waves.webp`,
-  faq: () => `/images/ornaments/faq-compass.webp`,
-  pelajari: () => `/images/ornaments/pelajari-codex.webp`,
+const ORNAMENT_CARDS: Partial<Record<FormatSlug, string>> = {
+  sokrates: "sokrates-agora",
+  utas: "utas-sparks",
+  ayat: "ayat-scroll",
+  aforisme: "aforisme-prism",
+  kesadaran: "kesadaran-waves",
+  faq: "faq-compass",
+  pelajari: "pelajari-codex",
 };
+
+const TOPIC_CARD_CONVENTION: Partial<Record<FormatSlug, string>> = {
+  landing: "hero",
+  interaktif: "hero",
+  rakit: "hero",
+  animasi: "hero",
+  cerpen: "cerpen-intermezzo-1",
+  fabel: "fabel-1",
+  puisi: "puisi-art",
+  lagu: "lagu-cover",
+  imajinasi: "guided-1",
+};
+
+/**
+ * TOC card illustration for a format of a section.
+ * Order: section `cardImages` override (catalog JSON) → shared ornament →
+ * per-topic naming convention under `/images/<section-slug>/`.
+ */
+export function getFormatCardImage(section: SectionNode, slug: FormatSlug): string {
+  const override = section.cardImages?.[slug];
+  if (override) return override;
+  const ornament = ORNAMENT_CARDS[slug];
+  if (ornament) return `/images/ornaments/${ornament}.webp`;
+  return `/images/${section.slug}/${TOPIC_CARD_CONVENTION[slug] ?? "hero"}.webp`;
+}
 
 export const FORMAT_CARD_OBJECT_POS: Partial<Record<FormatSlug, string>> = {
   puisi: "object-bottom",

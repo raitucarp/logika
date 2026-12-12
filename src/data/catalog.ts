@@ -21,7 +21,20 @@ export interface PathwayGroup {
 }
 
 export const FORMAT_SEQUENCE: FormatDefinition[] = formatsData as FormatDefinition[];
-export const OPENLOGIC_PARTS: PartNode[] = partsData as PartNode[];
+const TOTAL_FORMAT_XP = FORMAT_SEQUENCE.reduce((sum, f) => sum + f.xp, 0);
+
+type RawSection = Omit<SectionNode, "estimatedTotalXp">;
+type RawPart = Omit<PartNode, "chapters"> & {
+  chapters: (Omit<ChapterNode, "sections"> & { sections: RawSection[] })[];
+};
+
+export const OPENLOGIC_PARTS: PartNode[] = (partsData as RawPart[]).map((part) => ({
+  ...part,
+  chapters: part.chapters.map((chap) => ({
+    ...chap,
+    sections: chap.sections.map((sec) => ({ ...sec, estimatedTotalXp: TOTAL_FORMAT_XP })),
+  })),
+}));
 export const PATHWAY_GROUPS: PathwayGroup[] = pathwaysData as PathwayGroup[];
 export const SEA_ROUTES: [string, string][] = mapRoutesData as [string, string][];
 

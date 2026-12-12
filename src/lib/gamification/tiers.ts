@@ -1,6 +1,6 @@
 import type { GamificationSnapshot } from "@/store/atoms";
-import { FORMAT_SEQUENCE } from "@/data/catalog";
 import tiersData from "@/data/gamification/tiers.json";
+import { evaluateBadgeRule, type BadgeRule } from "./badge-rules";
 
 export interface RankTier {
   level: number;
@@ -20,34 +20,13 @@ export interface BadgeDefinition {
   check: (snap: GamificationSnapshot) => boolean;
 }
 
-const BADGE_PREDICATES: Record<string, (snap: GamificationSnapshot) => boolean> = {
-  "langkah-pertama": (s) => s.completedKeys.length >= 1,
-  "penjelajah-ekstensionalitas": (s) =>
-    s.completedKeys.filter((k) => k.startsWith("sfr-set-bas:")).length >= 5,
-  "penjelajah-himpunan-bagian": (s) =>
-    s.completedKeys.filter((k) => k.startsWith("sfr-set-sub:")).length >= 5,
-  "pembaca-sastra": (s) =>
-    s.completedKeys.some((k) => k.endsWith(":cerpen")) &&
-    s.completedKeys.some((k) => k.endsWith(":fabel")) &&
-    s.completedKeys.some((k) => k.endsWith(":puisi")),
-  "ilmuwan-interaktif": (s) =>
-    s.challengesSolved.length >= 1 || s.completedKeys.some((k) => k.endsWith(":interaktif")),
-  "dialektika-sokrates": (s) => s.completedKeys.some((k) => k.endsWith(":sokrates")),
-  "sinematografer-bukti": (s) =>
-    s.completedKeys.some((k) => k.endsWith(":animasi")) &&
-    s.completedKeys.some((k) => k.endsWith(":imajinasi")),
-  "tuntas-ekstensionalitas": (s) =>
-    s.completedKeys.filter((k) => k.startsWith("sfr-set-bas:")).length >= FORMAT_SEQUENCE.length,
-  "kolektor-seribu": (s) => s.totalXp >= 1000,
-};
-
 export const BADGE_DEFINITIONS: BadgeDefinition[] = tiersData.badges.map((b) => ({
   id: b.id,
   name: b.name,
   description: b.description,
   tier: b.tier as BadgeDefinition["tier"],
   icon: b.icon,
-  check: BADGE_PREDICATES[b.id] ?? (() => false),
+  check: (snap: GamificationSnapshot) => evaluateBadgeRule(b.rule as BadgeRule, snap),
 }));
 
 export function getRankForXp(xp: number): {

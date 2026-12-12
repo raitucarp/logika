@@ -43,6 +43,9 @@ export interface SectionNode {
   status: "live" | "coming-soon";
   summary: string;
   heroImage?: string;
+  /** Per-format overrides for TOC card illustrations (falls back to conventions). */
+  cardImages?: Partial<Record<FormatSlug, string>>;
+  /** Derived at load time: sum of XP across all formats. */
   estimatedTotalXp: number;
   questName: string;
 }
