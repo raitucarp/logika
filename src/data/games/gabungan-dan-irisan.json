@@ -1,0 +1,311 @@
+{
+  "sectionSlug": "gabungan-dan-irisan",
+  "engine": "subak",
+  "title": "Subak Dua Mata Air",
+  "subtitle": "Atur aliran mata air di sawah bertingkat agar setiap petak mendapat air yang tepat",
+  "genre": "Simulasi Irigasi & Teka-teki Ruang",
+  "premise": "Di sawah bertingkat sebuah desa di Bali, setiap mata air membasahi sekelompok petak. Kumpulan petak itu adalah sebuah himpunan. Padi mau air dari dua sumber sekaligus, jagung puas dari sumber mana saja, kacang menolak air dari sumber tertentu, dan halaman pura harus tetap kering. Letakkan mata air, buka-tutup pintu airnya, lalu alirkan.",
+  "controls": [
+    "Klik mata air lalu klik petak kosong untuk memasangnya, atau seret langsung.",
+    "Lingkaran warna di petak menunjukkan jangkauan tiap mata air; bentuknya berbeda untuk tiap mata air.",
+    "Klik mata air berpintu untuk membuka atau menutup pintunya.",
+    "Tekan Enter atau batu \"Alirkan\" untuk mengalirkan air dan memanen.",
+    "Papan ketik: angka 1–5 memilih mata air, panah menggeser kursor, Spasi memasang, Esc batal."
+  ],
+  "learns": [
+    "Gabungan $A \\cup B$: cukup kena air dari salah satu sumber, atau keduanya.",
+    "Irisan $A \\cap B$: harus kena air dari kedua sumber sekaligus.",
+    "Saling lepas $A \\cap B = \\emptyset$: dua wilayah yang tak berbagi satu petak pun.",
+    "Selisih $A \\setminus B$: kena air $A$ tetapi tidak kena air $B$, dan tidak sama dengan $B \\setminus A$.",
+    "Gabungan dan irisan banyak himpunan sekaligus, $\\bigcup$ dan $\\bigcap$, termasuk keluarga berindeks $A_i$ untuk $i \\in I$."
+  ],
+  "outro": {
+    "title": "Subak Agung Lestari",
+    "body": "Kini kamu meracik himpunan seperti pekaseh mengatur air: menggabungkan ($\\cup$), mencari titik temu ($\\cap$), menjaga dua ladang saling lepas, menyisihkan dengan selisih ($\\setminus$), dan memandang seluruh keluarga mata air lewat $\\bigcup$ dan $\\bigcap$."
+  },
+  "labels": {
+    "hudFlows": "Sisa aliran",
+    "hudMoves": "Langkah",
+    "hudHappy": "Petak puas",
+    "hudIndex": "Indeks",
+    "flowButton": "Alirkan ⏎",
+    "disjointSign": "{a} ∩ {b} = ∅",
+    "and": "dan",
+    "noWater": "tak ada air sama sekali",
+    "emptyIndex": "∅",
+    "opIn": "∈",
+    "opUnion": "∪",
+    "opInter": "∩",
+    "opDiff": "∖",
+    "opNotIn": "∉",
+    "bigUnion": "⋃",
+    "bigInter": "⋂",
+    "cropPadi": "Padi",
+    "cropJagung": "Jagung",
+    "cropKacang": "Kacang",
+    "cropCabai": "Cabai",
+    "cropPura": "Halaman pura",
+    "toastPlaced": "Mata air {name} kini membasahi {n} petak: itulah himpunan {name}.",
+    "toastBlocked": "Mata air hanya bisa dipasang di petak sawah yang kosong.",
+    "toastFixed": "Mata air {name} sudah tertanam di sini dan tak bisa dipindah.",
+    "toastGateOpen": "Pintu {name} dibuka: kini $I = {index}$.",
+    "toastGateClosed": "Pintu {name} ditutup: kini $I = {index}$.",
+    "toastUnplaced": "Pasang dulu semua mata air. Masih menunggu: {names}.",
+    "whyMissing": "{crop} butuh $x \\in {need}$, tetapi yang sampai ke sana: {wet}.",
+    "whyWet": "{crop} harus kering, $x \\notin {need}$, tetapi kena air dari {wet}.",
+    "whyDisjoint": "Ladang ${a}$ dan ${b}$ harus saling lepas, $ {a} \\cap {b} = \\emptyset $, tetapi {n} petak kena air keduanya.",
+    "winNote": "Panen dengan {flows} kali aliran dan {moves} langkah.",
+    "winNoteFirst": "Sekali alir langsung panen raya, dengan {moves} langkah.",
+    "loseReason": "Musim tanam usai sebelum semua petak puas. {why}"
+  },
+  "levels": [
+    {
+      "id": "dua-mata-air",
+      "name": "Dua Mata Air",
+      "briefing": "Mata air $A$ sudah memancar di tepi sawah. Semua jagung cukup kena air dari salah satu sumber, artinya $x \\in A \\cup B$. Seret mata air $B$ ke petak kosong agar jagung yang belum terjangkau $A$ ikut basah, lalu tekan Alirkan.",
+      "objective": "Basahi semua jagung: $x \\in A \\cup B$",
+      "insight": "Gabungan $A \\cup B$ memuat setiap petak yang kena air $A$, atau $B$, atau keduanya. Petak yang kena dua aliran tetap dihitung satu petak saja: anggota ganda tidak dihitung dua kali.",
+      "formula": "A \\cup B = \\{x \\mid x \\in A \\lor x \\in B\\}",
+      "estimatedSeconds": 70,
+      "spec": {
+        "map": ["j...t", ".j.j.", "j...j", "...j."],
+        "crops": { "j": { "kind": "jagung", "need": { "union": ["A", "B"] } } },
+        "sources": [
+          { "id": "A", "name": "A", "radius": 1, "at": [0, 1], "fixed": true },
+          { "id": "B", "name": "B", "radius": 1 }
+        ],
+        "flows": 3,
+        "parMoves": 1
+      }
+    },
+    {
+      "id": "padi-di-pertemuan",
+      "name": "Padi di Pertemuan",
+      "briefing": "Padi rewel: ia hanya tumbuh bila disiram dari $A$ dan dari $B$ sekaligus, $x \\in A \\cap B$. Jagung tetap cukup dari salah satu. Pasang kedua mata air sehingga wilayahnya bertumpang tepat di petak padi.",
+      "objective": "Padi $\\in A \\cap B$, jagung $\\in A \\cup B$",
+      "insight": "Irisan $A \\cap B$ hanya memuat petak yang dijangkau kedua mata air sekaligus. Irisan selalu termuat di dalam gabungan: setiap petak padi yang puas juga akan memuaskan jagung.",
+      "formula": "A \\cap B = \\{x \\mid x \\in A \\land x \\in B\\}",
+      "estimatedSeconds": 90,
+      "spec": {
+        "map": ["t.j..", ".p.j.", "j.p..", ".j..t"],
+        "crops": {
+          "p": { "kind": "padi", "need": { "inter": ["A", "B"] } },
+          "j": { "kind": "jagung", "need": { "union": ["A", "B"] } }
+        },
+        "sources": [
+          { "id": "A", "name": "A", "radius": 1 },
+          { "id": "B", "name": "B", "radius": 1 }
+        ],
+        "flows": 3,
+        "parMoves": 2
+      }
+    },
+    {
+      "id": "pura-tetap-kering",
+      "name": "Pura Tetap Kering",
+      "briefing": "Upacara akan digelar di halaman pura, jadi halaman itu harus kering: $x \\notin A \\cup B$. Mata air $A$ kini lebih deras (jangkauannya 2 petak). Puaskan padi dan jagung tanpa membasahi pura.",
+      "objective": "Pura $\\notin A \\cup B$, padi $\\in A \\cap B$, jagung $\\in A \\cup B$",
+      "insight": "Berada di luar gabungan berarti tidak kena $A$ dan juga tidak kena $B$. Jadi satu tetes dari sumber mana pun sudah cukup untuk melanggarnya.",
+      "formula": "x \\notin A \\cup B \\iff x \\notin A \\land x \\notin B",
+      "estimatedSeconds": 100,
+      "spec": {
+        "map": [".j.u.t", "....j.", "...p.j", "j.....", "t..u.."],
+        "crops": {
+          "p": { "kind": "padi", "need": { "inter": ["A", "B"] } },
+          "j": { "kind": "jagung", "need": { "union": ["A", "B"] } },
+          "u": { "kind": "pura", "need": { "union": ["A", "B"] }, "dry": true }
+        },
+        "sources": [
+          { "id": "A", "name": "A", "radius": 2 },
+          { "id": "B", "name": "B", "radius": 1 }
+        ],
+        "flows": 3,
+        "parMoves": 2
+      }
+    },
+    {
+      "id": "dua-petani",
+      "name": "Dua Petani Berselisih",
+      "briefing": "Pak Made menanam jagung dan hanya mau air dari $A$; Bu Ketut menanam cabai dari $B$. Keduanya sepakat: tak boleh ada satu petak pun, kosong sekalipun, yang kena air keduanya. Wilayah $A$ dan $B$ harus saling lepas. Mata air $B$ menyebar ke segala arah sejauh satu petak, termasuk serong.",
+      "objective": "Jagung $\\in A$, cabai $\\in B$, dan $A \\cap B = \\emptyset$",
+      "insight": "Dua himpunan disebut saling lepas bila irisannya kosong, $A \\cap B = \\emptyset$: tak ada satu anggota pun yang mereka miliki bersama.",
+      "formula": "A \\cap B = \\emptyset",
+      "estimatedSeconds": 110,
+      "spec": {
+        "map": [".j...c", "...c.c", "...j..", "j....t", "tj...."],
+        "crops": {
+          "j": { "kind": "jagung", "need": "A" },
+          "c": { "kind": "cabai", "need": "B" }
+        },
+        "sources": [
+          { "id": "A", "name": "A", "radius": 2 },
+          { "id": "B", "name": "B", "radius": 1, "shape": "square" }
+        ],
+        "disjoint": [["A", "B"]],
+        "flows": 3,
+        "parMoves": 2
+      }
+    },
+    {
+      "id": "kacang-pemilih",
+      "name": "Kacang yang Pemilih",
+      "briefing": "Kacang mau air $A$ tetapi menolak air $B$: $x \\in A \\setminus B$. Cabai justru sebaliknya, $x \\in B \\setminus A$. Mata air $B$ kini mengalir lurus lewat parit, dua petak ke empat arah.",
+      "objective": "Kacang $\\in A \\setminus B$, cabai $\\in B \\setminus A$, padi $\\in A \\cap B$",
+      "insight": "Selisih $A \\setminus B$ adalah anggota $A$ yang tidak menjadi anggota $B$. Urutannya penting: $A \\setminus B$ dan $B \\setminus A$ adalah dua wilayah yang berbeda, bahkan saling lepas.",
+      "formula": "A \\setminus B = \\{x \\mid x \\in A \\land x \\notin B\\}",
+      "estimatedSeconds": 110,
+      "spec": {
+        "map": ["t.....", "..p..c", "uk.p..", "..kcu.", "......"],
+        "crops": {
+          "k": { "kind": "kacang", "need": { "diff": ["A", "B"] } },
+          "c": { "kind": "cabai", "need": { "diff": ["B", "A"] } },
+          "p": { "kind": "padi", "need": { "inter": ["A", "B"] } },
+          "u": { "kind": "pura", "need": { "union": ["A", "B"] }, "dry": true }
+        },
+        "sources": [
+          { "id": "A", "name": "A", "radius": 1 },
+          { "id": "B", "name": "B", "radius": 2, "shape": "cross" }
+        ],
+        "flows": 3,
+        "parMoves": 2
+      }
+    },
+    {
+      "id": "tiga-mata-air",
+      "name": "Tiga Mata Air",
+      "briefing": "Mata air ketiga, $C$, ditemukan. Kini syaratnya bersusun: padi butuh ketiganya, $A \\cap B \\cap C$; jagung mau $A$ atau $B$ tetapi bukan $C$, $(A \\cup B) \\setminus C$; kacang hanya mau $C$, $C \\setminus (A \\cup B)$.",
+      "objective": "Puaskan semua petak dengan tiga mata air",
+      "insight": "Operasi bisa disusun seperti hitungan: kurung dikerjakan dulu. $(A \\cup B) \\setminus C$ berarti gabungkan $A$ dan $B$, lalu buang semua yang kena $C$.",
+      "formula": "(A \\cup B) \\setminus C = \\{x \\mid (x \\in A \\lor x \\in B) \\land x \\notin C\\}",
+      "estimatedSeconds": 130,
+      "spec": {
+        "map": [".j..k.", "..p..u", ".j..k.", "u.j..t", "t....."],
+        "crops": {
+          "p": { "kind": "padi", "need": { "inter": ["A", "B", "C"] } },
+          "j": { "kind": "jagung", "need": { "diff": [{ "union": ["A", "B"] }, "C"] } },
+          "k": { "kind": "kacang", "need": { "diff": ["C", { "union": ["A", "B"] }] } },
+          "u": { "kind": "pura", "need": { "union": ["A", "B", "C"] }, "dry": true }
+        },
+        "sources": [
+          { "id": "A", "name": "A", "radius": 1 },
+          { "id": "B", "name": "B", "radius": 1 },
+          { "id": "C", "name": "C", "radius": 1, "shape": "square" }
+        ],
+        "flows": 3,
+        "parMoves": 3
+      }
+    },
+    {
+      "id": "banyak-pancuran",
+      "name": "Banyak Pancuran",
+      "briefing": "Empat pancuran kecil membentuk satu keluarga $\\mathcal{M} = \\{A, B, C, D\\}$. Setiap jagung cukup kena salah satu anggota keluarga: $x \\in \\bigcup \\mathcal{M}$. Pura tetap harus kering. Tiap pancuran hanya menjangkau satu petak ke empat arah, jadi tak boleh ada yang terbuang.",
+      "objective": "Jagung $\\in \\bigcup \\mathcal{M}$, pura $\\notin \\bigcup \\mathcal{M}$",
+      "insight": "Untuk keluarga himpunan $\\mathcal{M}$, gabungan besar $\\bigcup \\mathcal{M}$ memuat setiap unsur yang termasuk ke paling sedikit satu anggota keluarga. Sama saja dengan $A \\cup B \\cup C \\cup D$.",
+      "formula": "\\bigcup \\mathcal{M} = \\{x \\mid \\text{ada } S \\in \\mathcal{M} \\text{ dengan } x \\in S\\}",
+      "estimatedSeconds": 130,
+      "spec": {
+        "map": [".j..j.u", "j.jj.j.", ".jjujj.", ".j.jj.j", "u.j..j."],
+        "crops": {
+          "j": { "kind": "jagung", "need": { "union": "*" } },
+          "u": { "kind": "pura", "need": { "union": "*" }, "dry": true }
+        },
+        "sources": [
+          { "id": "A", "name": "A", "radius": 1 },
+          { "id": "B", "name": "B", "radius": 1 },
+          { "id": "C", "name": "C", "radius": 1 },
+          { "id": "D", "name": "D", "radius": 1 }
+        ],
+        "familyName": "M",
+        "familyTex": "\\mathcal{M}",
+        "flows": 3,
+        "parMoves": 4
+      }
+    },
+    {
+      "id": "titik-temu-semua",
+      "name": "Titik Temu Semua",
+      "briefing": "Padi persembahan di tengah sawah harus disiram oleh setiap anggota keluarga $\\mathcal{M}$: $x \\in \\bigcap \\mathcal{M}$. Mata air $A$ sudah tertanam; tiga lainnya punya bentuk jangkauan berbeda. Jagung tetap butuh $\\bigcup \\mathcal{M}$, pura tetap kering.",
+      "objective": "Padi $\\in \\bigcap \\mathcal{M}$, jagung $\\in \\bigcup \\mathcal{M}$, pura kering",
+      "insight": "Irisan besar $\\bigcap \\mathcal{M}$ hanya memuat unsur yang dimiliki semua anggota keluarga. Satu anggota saja yang tidak menjangkau sudah cukup untuk mengeluarkan petak itu.",
+      "formula": "\\bigcap \\mathcal{M} = \\{x \\mid \\text{untuk setiap } S \\in \\mathcal{M},\\ x \\in S\\}",
+      "estimatedSeconds": 120,
+      "spec": {
+        "map": ["uj..j.u", ".......", "...p..j", "j...j..", ".jujuju"],
+        "crops": {
+          "p": { "kind": "padi", "need": { "inter": "*" } },
+          "j": { "kind": "jagung", "need": { "union": "*" } },
+          "u": { "kind": "pura", "need": { "union": "*" }, "dry": true }
+        },
+        "sources": [
+          { "id": "A", "name": "A", "radius": 2, "at": [1, 2], "fixed": true },
+          { "id": "B", "name": "B", "radius": 1, "shape": "square" },
+          { "id": "C", "name": "C", "radius": 2, "shape": "cross" },
+          { "id": "D", "name": "D", "radius": 1 }
+        ],
+        "familyName": "M",
+        "familyTex": "\\mathcal{M}",
+        "flows": 3,
+        "parMoves": 3
+      }
+    },
+    {
+      "id": "pintu-air-bernomor",
+      "name": "Pintu Air Bernomor",
+      "briefing": "Lima mata air bernomor $A_1, \\dots, A_5$ sudah tertanam, semuanya berpintu dan masih tertutup. Pintu yang kamu buka membentuk himpunan indeks $I$. Jagung butuh $\\bigcup_{i \\in I} A_i$, padi butuh $\\bigcap_{i \\in I} A_i$, pura harus kering. Pilih $I$ dengan cermat.",
+      "objective": "Pilih $I$: jagung $\\in \\bigcup_{i \\in I} A_i$, padi $\\in \\bigcap_{i \\in I} A_i$",
+      "insight": "Keluarga berindeks $\\{A_i \\mid i \\in I\\}$ cukup ditulis lewat indeksnya. Mengganti $I$ langsung mengganti gabungan dan irisannya: membuka pintu memperluas $\\bigcup$ tetapi bisa mempersempit $\\bigcap$.",
+      "formula": "\\bigcup_{i \\in I} A_i = \\bigcup \\{A_i \\mid i \\in I\\}, \\quad \\bigcap_{i \\in I} A_i = \\bigcap \\{A_i \\mid i \\in I\\}",
+      "estimatedSeconds": 110,
+      "spec": {
+        "map": ["u...j..", "......u", "..p....", "j......", "..j.u.."],
+        "crops": {
+          "p": { "kind": "padi", "need": { "inter": "*" } },
+          "j": { "kind": "jagung", "need": { "union": "*" } },
+          "u": { "kind": "pura", "need": { "union": "*" }, "dry": true }
+        },
+        "sources": [
+          { "id": "1", "name": "A₁", "tex": "A_1", "radius": 1, "shape": "square", "at": [1, 1], "fixed": true, "gate": true, "open": false },
+          { "id": "2", "name": "A₂", "tex": "A_2", "radius": 1, "shape": "square", "at": [3, 1], "fixed": true, "gate": true, "open": false },
+          { "id": "3", "name": "A₃", "tex": "A_3", "radius": 1, "at": [5, 1], "fixed": true, "gate": true, "open": false },
+          { "id": "4", "name": "A₄", "tex": "A_4", "radius": 2, "shape": "cross", "at": [2, 3], "fixed": true, "gate": true, "open": false },
+          { "id": "5", "name": "A₅", "tex": "A_5", "radius": 1, "at": [4, 3], "fixed": true, "gate": true, "open": false }
+        ],
+        "familyName": "Aᵢ",
+        "familyTex": "_{i \\in I} A_i",
+        "indexed": true,
+        "flows": 3,
+        "parMoves": 2
+      }
+    },
+    {
+      "id": "subak-agung",
+      "name": "Subak Agung",
+      "briefing": "Musim terakhir: semua aturan berlaku sekaligus. Padi $\\in A \\cap B$, kacang $\\in B \\setminus A$, cabai $\\in C$ dengan $B \\cap C = \\emptyset$, jagung $\\in \\bigcup \\mathcal{M}$, pura kering. Mata air $D$ berpintu dan masih tertutup.",
+      "objective": "Puaskan seluruh subak dengan empat mata air",
+      "insight": "Gabungan, irisan, saling lepas, selisih, dan keluarga himpunan adalah satu bahasa: dengan beberapa simbol, kita bisa menyatakan dengan tepat petak mana yang harus basah dan mana yang harus kering.",
+      "formula": "A \\cap B,\\ B \\setminus A,\\ B \\cap C = \\emptyset,\\ \\bigcup \\mathcal{M}",
+      "estimatedSeconds": 170,
+      "spec": {
+        "map": ["......j", "...p...", "j.p.kcu", ".jk....", "u...j.c", "..u..c."],
+        "crops": {
+          "p": { "kind": "padi", "need": { "inter": ["A", "B"] } },
+          "k": { "kind": "kacang", "need": { "diff": ["B", "A"] } },
+          "c": { "kind": "cabai", "need": "C" },
+          "j": { "kind": "jagung", "need": { "union": "*" } },
+          "u": { "kind": "pura", "need": { "union": "*" }, "dry": true }
+        },
+        "sources": [
+          { "id": "A", "name": "A", "radius": 2 },
+          { "id": "B", "name": "B", "radius": 1, "shape": "square" },
+          { "id": "C", "name": "C", "radius": 2, "shape": "cross" },
+          { "id": "D", "name": "D", "radius": 1, "at": [5, 0], "fixed": true, "gate": true, "open": false }
+        ],
+        "disjoint": [["B", "C"]],
+        "familyName": "M",
+        "familyTex": "\\mathcal{M}",
+        "flows": 3,
+        "parMoves": 4
+      }
+    }
+  ]
+}
