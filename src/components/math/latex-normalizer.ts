@@ -2,11 +2,18 @@ export const INLINE_MATH_PATTERN =
   /(\$[^$]+\$|`[^`]+`|[⋃⋂]_\{[^}]+\}\s*[A-Za-z](?:_[A-Za-z0-9]+)?|[⋃⋂][A-Z]\b|len\([^)]+\)(?:\s*=\s*\d+)?|\|℘\([^)]+\)\|\s*=\s*2[ⁿn\d]*|℘\(\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}\)|℘\([^)]+\)|\([∀∃][^)]+\)(?:[^\s.,;!?()]+)?|[∀∃][a-z]\([^)]+\)|[ℕℤℚℝ𝔹](?:\+|⁺|\*|\^ω)?(?:\s*[⊊⊆⊂=≠\\]\s*[ℕℤℚℝ𝔹](?:\+|⁺|\*|\^ω)?)+|\(-∞,\s*∞\)|[A-Za-zℕℤℚℝ𝔹]\^ω|[A-Za-z𝔹]\*|[A-Za-z]_[A-Za-z0-9]+|[A-Z]\s*=\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}(?:\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*|\{[^{}]+\}\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z∅ℕℤℚℝ𝔹]|\b[A-Za-z0-9/√πΛ-]+\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z0-9∅ℕℤℚℝ𝔹Λ]+(?:\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z0-9∅ℕℤℚℝ𝔹Λ]+)*|\b\d+\s*=\s*\d+(?:\s*[+×]\s*\d+)+\b|\b\d+\s*[≤<]\s*[a-z]\s*[≤<]\s*\d+\b|φ\([^)]+\)|2[ⁿ⁰¹²³⁴]|√\d+|[ℕℤℚℝ𝔹][⁺*]?|[∅∈∉⊆⊊⊈∪∩⋃⋂↔→⇒⇔∧∨∀∃Λπ∞])/gu;
 
 export const TOKEN_SPLIT_PATTERN =
-  /([⋃⋂]_\{[^}]+\}|[A-Za-z]_[A-Za-z0-9]+|[A-Za-zℕℤℚℝ𝔹]\^[ωn+\d]+|[A-Za-z𝔹]\*|\blen\b|\{|\}|\(|\)|\||[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×≤≥<]|[∀∃℘φ∅Λℕℤℚℝ𝔹π∞]|√\d+|\b\d+[ⁿ⁰¹²³⁴]?\b|\b[A-Za-z]\b)/gu;
+  /([⋃⋂]_\{[^}]+\}|[A-Za-z]_[A-Za-z0-9]+|[A-Za-zℕℤℚℝ𝔹]\^[ωnkm+\d]+|[A-Za-z𝔹]\*|\blen\b|\{|\}|\(|\)|\||[⟨⟩]|[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<]|[∀∃℘φ∅Λℕℤℚℝ𝔹π∞]|√\d+|\b\d+[ⁿ⁰¹²³⁴]?\b|\b[A-Za-z]\b)/gu;
 
 export function normalizeInlineLatex(raw: string): string {
   return raw
     .replace(/^\$|\$$/g, "")
+    .replace(/\^\{([^}]+)\}/g, "^$1")
+    .replace(/\^\*/g, "*")
+    .replace(/\\langle/g, "⟨")
+    .replace(/\\rangle/g, "⟩")
+    .replace(/\\cdots/g, "…")
+    .replace(/\\vdots/g, "⋮")
+    .replace(/\\cdot/g, "·")
     .replace(/\\mathbb\{N\}/g, "ℕ")
     .replace(/\\mathbb\{Z\}\^\{?\+\}?/g, "ℤ⁺")
     .replace(/\\mathbb\{Z\}/g, "ℤ")
@@ -29,6 +36,8 @@ export function normalizeInlineLatex(raw: string): string {
     .replace(/\\not\s*\\subset/g, "⊄")
     .replace(/\\emptyset/g, "∅")
     .replace(/\\Lambda/g, "Λ")
+    .replace(/\\Omega/g, "Ω")
+    .replace(/\\Psi/g, "Ψ")
     .replace(/\\infty/g, "∞")
     .replace(/\\omega/g, "ω")
     .replace(/\\pi\b/g, "π")

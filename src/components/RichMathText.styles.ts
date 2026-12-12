@@ -19,7 +19,7 @@ export const richMath = {
         symbol: "text-violet-800 dark:text-purple-300",
         variable: "italic text-cyan-800 dark:text-teal-300",
         index: "text-cyan-800 dark:text-teal-300",
-        plain: "text-ink",
+        plain: "text-ink dark:text-slate-200",
       },
       weight: { normal: "", semibold: "font-semibold", bold: "font-bold" },
       script: { none: "", sub: "text-[0.72em]", sup: "text-[0.75em]", star: "text-[0.8em]" },
