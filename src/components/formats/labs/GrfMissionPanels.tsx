@@ -1,0 +1,69 @@
+"use client";
+
+import React from "react";
+import { match } from "ts-pattern";
+import type { GraphEdge, GraphHarbor, GraphMission, GraphMissionsConfig } from "@/data/schema/graphs-lab";
+import { MathTex } from "@/components/MathTex";
+import { GrfArrowGraph } from "./GrfArrowGraph";
+import { RelSetPairGrid } from "./RelSetPairGrid";
+import { edgeSetTex, edgesToKeys, vertexSetTex } from "./grf-graph-math";
+import { grf } from "./GraphsLabs.styles";
+
+interface GivenProps {
+  mission: GraphMission;
+  harbors: GraphHarbor[];
+  config: GraphMissionsConfig;
+}
+
+/** What the mission hands over: the old map (read missions) or the sets V and E (draw missions). */
+export function GrfMissionGiven({ mission, harbors, config }: GivenProps) {
+  return match(mission.mode)
+    .with("read", () => (
+      <div className={grf.frame()}>
+        <div className={grf.frameTitle()}>{config.givenMapLabel}</div>
+        <GrfArrowGraph harbors={harbors} vertices={mission.vertices} edges={mission.edges} />
+      </div>
+    ))
+    .otherwise(() => (
+      <div className={grf.frame()}>
+        <div className={grf.frameTitle()}>{config.givenSetLabel}</div>
+        <div className={grf.setBox()}><MathTex tex={vertexSetTex(mission.vertices)} /></div>
+        <div className={grf.setBox()}><MathTex tex={mission.ruleTex ?? edgeSetTex(mission.edges)} /></div>
+      </div>
+    ));
+}
+
+interface AttemptProps extends GivenProps {
+  attempt: GraphEdge[];
+  selected: string | null;
+  hint: string;
+  onToggle: (from: string, to: string) => void;
+  onNodeClick: (id: string) => void;
+}
+
+/** Where the player answers: the V × V grid (read missions) or a blank harbour map (draw missions). */
+export function GrfMissionAttempt({ mission, harbors, config, attempt, selected, hint, onToggle, onNodeClick }: AttemptProps) {
+  const vs = mission.vertices;
+  return match(mission.mode)
+    .with("read", () => (
+      <div className={grf.frame()}>
+        <div className={grf.frameTitle()}>{config.yourGridLabel}</div>
+        <RelSetPairGrid
+          labels={vs}
+          onKeys={edgesToKeys(vs, attempt)}
+          cornerLabel={config.cornerLabel}
+          focus={null}
+          onFocus={() => undefined}
+          onToggle={(i, j) => onToggle(vs[i], vs[j])}
+        />
+        <div className={grf.setBox()}><MathTex tex={edgeSetTex(attempt)} /></div>
+      </div>
+    ))
+    .otherwise(() => (
+      <div className={grf.frame()}>
+        <div className={grf.frameTitle()}>{config.yourDrawingLabel}</div>
+        <GrfArrowGraph harbors={harbors} vertices={vs} edges={attempt} selected={selected} onNodeClick={onNodeClick} />
+        <p className={grf.hint()}>{hint}</p>
+      </div>
+    ));
+}

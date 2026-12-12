@@ -1,0 +1,1273 @@
+{
+  "sectionSlug": "graf",
+  "engine": "rempah",
+  "title": "Jaring Pelabuhan Rempah",
+  "subtitle": "Ikuti lajur searah antarpelabuhan Maluku, gambar petanya dari buku nakhoda, dan antar rempah secepat mungkin",
+  "genre": "Pelayaran & Perencanaan Rute",
+  "premise": "Di kepulauan rempah Maluku, kora-koramu hanya boleh melaju di lajur musim yang searah. Pelabuhan adalah simpul, lajur adalah panah, dan buku nakhoda mencatat setiap lajur sebagai pasangan terurut. Kadang kamu harus menggambar peta dari buku, kadang menyalin peta ke buku. Lalu antarkan cengkih dan pala sebelum hari dan air habis, menembus angin musim, dan laporkan pesanan yang tak mungkin dicapai.",
+  "controls": [
+    "Berlayar: klik pelabuhan tujuan. Kapal hanya bisa mengikuti panah yang keluar dari tempatnya berlabuh; klik pelabuhan sendiri untuk berputar bila ada putaran.",
+    "Menggambar peta: klik pelabuhan asal, lalu pelabuhan tujuan; klik pelabuhan yang sama dua kali untuk putaran.",
+    "Menyalin buku: klik pasangan di papan untuk mencentang, klik pelabuhan untuk menulis atau mencoret dari V, lalu Serahkan (Enter).",
+    "Klik ⚑ Lapor di papan pesanan bila tak ada jalan yang bisa memenuhinya.",
+    "Arahkan kursor ke papan dan tanda untuk membaca penjelasannya. Papan ketik: angka 1–9 memilih pelabuhan, Esc membatalkan."
+  ],
+  "learns": [
+    "Graf berarah $G = \\langle V, E \\rangle$: himpunan simpul $V$ dan himpunan sisi $E \\subseteq V^2$.",
+    "Sisi $\\langle a, b \\rangle$ adalah panah dari $a$ ke $b$, tidak sebaliknya; $\\langle a, a \\rangle$ adalah loop.",
+    "Membaca himpunan sisi dari gambar, dan menggambar graf dari himpunan sisinya.",
+    "Simpul terpencil tetap anggota $V$; graf dengan himpunan simpul berbeda adalah graf yang berbeda.",
+    "Jalan harus mengikuti arah panah, dan setiap relasi $R$ pada $X$ adalah graf $\\langle X, R \\rangle$, misalnya $\\le$."
+  ],
+  "outro": {
+    "title": "Jaring Pelabuhan Terbentang",
+    "body": "Kini kamu membaca laut seperti seorang nakhoda: pelabuhan adalah simpul, lajur musim adalah sisi, dan seluruh jaring adalah graf berarah $\\langle V, E \\rangle$ dengan $E \\subseteq V^2$. Setiap pasangan di buku menjadi panah di peta, dan setiap panah kembali menjadi pasangan. Arah selalu penting, loop adalah tempat beristirahat, pelabuhan sunyi tetap terhitung, dan pelayaran hanya mungkin bila panah-panahnya bersambung. Jaring seperti ini akan kamu temui lagi sebagai pohon, dengan akar dan cabang-cabangnya."
+  },
+  "labels": {
+    "goodsPala": "pala",
+    "goodsCengkih": "cengkih",
+    "goodsKayumanis": "kayu manis",
+    "goodsLada": "lada",
+    "hudPhase": "Tugas",
+    "phaseChart": "Gambar peta",
+    "phaseWrite": "Salin ke buku",
+    "phaseVoyage": "Berlayar",
+    "hudDay": "Hari",
+    "hudWater": "Air",
+    "hudWarnings": "Kesabaran",
+    "hudOrders": "Pesanan",
+    "hudCargo": "Muatan",
+    "hudPar": "Hari tersingkat",
+    "hudCharted": "Lajur tergambar",
+    "hudFrom": "Dari",
+    "none": "–",
+    "ledgerHead": "Buku Nakhoda · E",
+    "ledgerRule": "E: {rule}",
+    "ledgerV": "V = {{list}}",
+    "ledgerVHead": "V = {{list},",
+    "ledgerVTail": "{list}}",
+    "writeHead": "Salin peta: centang pasangan E",
+    "submit": "Serahkan buku ⏎",
+    "ordersHead": "Pesanan",
+    "orderLine": "◻ {goods} → {to}",
+    "orderDone": "✓ {goods} → {to}",
+    "orderReported": "⚑ {goods} → {to}: tak terjangkau",
+    "reportButton": "⚑ Lapor",
+    "tagSpring": "mata air",
+    "tagReady": "siap hari ke-{d}",
+    "tagCloses": "tutup hari ke-{d}",
+    "tagOpens": "buka hari ke-{d}",
+    "inV": "∈ V",
+    "notInV": "∉ V",
+    "hoverSail": "berlayar · 1 hari",
+    "hoverLoop": "putaran · 1 hari",
+    "hoverNoLane": "✕ tak ada lajur",
+    "hoverFrom": "lajur dari {a}…",
+    "hoverTo": "{a} → {b}",
+    "noteLane": "{p} ∈ E: lajur dari {a} ke {b}. Pasangan ini tidak berkata apa pun tentang jalan dari {b} ke {a}.",
+    "noteLoop": "{p} ∈ E: putaran pelabuhan, lajur dari {a} kembali ke {a}. Kapal bisa beristirahat sehari di sana.",
+    "noteRule": "E diberikan lewat aturan: setiap pasangan ⟨x, y⟩ yang memenuhinya adalah lajur dari x ke y, juga ketika x = y.",
+    "noteV": "V adalah himpunan semua pelabuhan di peta, termasuk pelabuhan yang tak punya satu lajur pun.",
+    "noteCard": "Centang {p} hanya bila di peta ada panah dari {a} ke {b}.",
+    "noteOrder": "Bawa {goods} ke {to}: muat {goods} di pelabuhan penjualnya, lalu ikuti panah sampai {to}.",
+    "noteReport": "Laporkan pesanan hanya bila tak ada jalan mengikuti panah yang bisa memenuhinya. Laporan keliru mengurangi kesabaran syahbandar.",
+    "noteSubmit": "Serahkan bila V dan E di buku sama persis dengan peta.",
+    "noteCloses": "{p} hanya bisa dilayari sebelum hari ke-{d}; sesudah itu angin musim menutupnya.",
+    "noteOpens": "{p} baru bisa dilayari mulai hari ke-{d}, saat angin musim berbalik.",
+    "introChart": "Gambar setiap lajur di buku: klik pelabuhan asal, lalu tujuannya.",
+    "introWrite": "Centang pasangan yang ada di peta; klik pelabuhan untuk V.",
+    "introVoyage": "Berlayar! Klik pelabuhan tujuan, sehari per lajur. Tersingkat: {par} hari.",
+    "chartFrom": "Lajur dari {a}… klik tujuannya.",
+    "chartAdded": "{p} tergambar: lajur dari {a} ke {b}.",
+    "chartLoop": "{p} tergambar: putaran pelabuhan {a}.",
+    "chartAgain": "{p} sudah ada di peta.",
+    "chartReverse": "Buku memuat {q}, bukan {p}: lajurnya dari {b} ke {a}. Urutan pasangan menentukan arah.",
+    "chartAbsent": "{p} tidak ada di buku nakhoda: tak ada lajur dari {a} ke {b}.",
+    "chartDone": "Peta lengkap: setiap pasangan di E kini menjadi panah.",
+    "writeReverse": "{p} dicentang, padahal panahnya dari {b} ke {a}: yang ada di E adalah {q}.",
+    "writeLoop": "{p} dicentang, padahal {a} tak punya putaran di peta.",
+    "writeAbsent": "{p} dicentang, padahal tak ada panah dari {a} ke {b}.",
+    "writeMissing": "Panah dari {a} ke {b} ada di peta, tetapi {p} belum dicentang.",
+    "writeVertex": "{h} ada di peta, jadi {h} ∈ V, walau tak satu lajur pun menyentuhnya.",
+    "writeMore": " Masih ada {n} kekeliruan lain.",
+    "writeDone": "Buku cocok dengan peta: V dan E tercatat persis.",
+    "vAdded": "{a} ditulis ke V.",
+    "vRemoved": "{a} dicoret dari V.",
+    "sailNoLane": "Tak ada lajur dari {a} ke {b}: {p} ∉ E.",
+    "sailReverse": "{q} ∈ E, tetapi {p} ∉ E: lajur itu hanya dari {b} ke {a}, tidak sebaliknya.",
+    "sailClosed": "Angin musim sudah menutup {p} sejak hari ke-{d}.",
+    "sailNotYet": "{p} baru buka hari ke-{d}. Tunggu dulu, atau cari jalan lain.",
+    "sailLoopNone": "{a} tak punya putaran: {p} ∉ E, jadi kapal tak bisa menunggu di sini.",
+    "arrived": "Tiba di {a}, hari ke-{day}.",
+    "circuit": "Berputar di {a} lewat {p}: kini hari ke-{day}.",
+    "loaded": "{goods} dimuat di {a}.",
+    "delivered": "{goods} sampai di {to} pada hari ke-{day}!",
+    "seasonClosed": "Angin musim menutup {p} mulai hari ke-{d}.",
+    "seasonOpened": "Angin musim membuka {p} mulai hari ke-{d}.",
+    "reportRight": "Benar: tak ada jalan mengikuti panah untuk membawa {goods} ke {to}.",
+    "reportWrong": "Masih ada jalan mengikuti panah: {path}. Pesanan {goods} → {to} bisa dipenuhi.",
+    "pathJoin": " → ",
+    "floatLoaded": "+ {goods}",
+    "floatDelivered": "✓ {goods}",
+    "floatWater": "air penuh",
+    "winNote": "{days} hari (tersingkat {par}), {mistakes} kekeliruan.",
+    "loseLate": "Hari ke-{deadline} lewat sebelum semua pesanan sampai. Hitung lajurnya: satu hari per panah, juga untuk putaran.",
+    "loseDry": "Air habis di {a}. Rencanakan rute lewat mata air: setiap lajur, juga putaran, menghabiskan satu tong.",
+    "loseStuck": "Dari {a} tak ada lagi jalan mengikuti panah untuk membawa {goods} ke {to}. Panah yang masuk ke sebuah pelabuhan belum tentu punya panah keluar.",
+    "loseTrust": "Syahbandar kehilangan kesabaran. Kekeliruan terakhir: {why}"
+  },
+  "levels": [
+    {
+      "id": "lajur-searah",
+      "name": "Lajur Searah",
+      "briefing": "Selamat datang, Nakhoda! Di laut Maluku kapal hanya boleh melaju di lajur musim yang searah. Panah dari Ternate ke Tidore berarti pasangan $\\langle Ternate, Tidore \\rangle$ ada di himpunan lajur $E$: kapal boleh berlayar dari Ternate ke Tidore, tetapi tidak sebaliknya. Bawa cengkih dari Ternate ke Makian. Klik pelabuhan tujuan untuk berlayar; setiap lajur makan satu hari.",
+      "objective": "Antar cengkih ke Makian mengikuti arah panah",
+      "insight": "Graf berarah $G = \\langle V, E \\rangle$ terdiri atas himpunan simpul $V$ (pelabuhan) dan himpunan sisi $E \\subseteq V^2$ (lajur). Sisi $\\langle a, b \\rangle$ digambar sebagai panah dari $a$ ke $b$. Panah dari Makian ke Ternate tidak memberi jalan dari Ternate ke Makian.",
+      "formula": "G = \\langle V, E \\rangle, \\quad E \\subseteq V^2",
+      "estimatedSeconds": 70,
+      "spec": {
+        "size": [
+          5,
+          4
+        ],
+        "harbours": [
+          {
+            "id": "Ternate",
+            "at": [
+              0,
+              0
+            ],
+            "goods": "cengkih"
+          },
+          {
+            "id": "Tidore",
+            "at": [
+              3,
+              1
+            ]
+          },
+          {
+            "id": "Makian",
+            "at": [
+              1,
+              3
+            ]
+          }
+        ],
+        "lanes": [
+          [
+            "Ternate",
+            "Tidore"
+          ],
+          [
+            "Tidore",
+            "Makian"
+          ],
+          [
+            "Makian",
+            "Ternate"
+          ]
+        ],
+        "start": "Ternate",
+        "water": 4,
+        "deadline": 4,
+        "par": 2,
+        "warnings": 3,
+        "orders": [
+          {
+            "goods": "cengkih",
+            "to": "Makian"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bukan-jalan-pulang",
+      "name": "Bukan Jalan Pulang",
+      "briefing": "Dua pesanan cengkih dari Tidore: satu untuk Bacan, satu untuk Jailolo. Perhatikan Kayoa: ada panah yang masuk ke sana, tetapi tak satu pun keluar. Kapal yang singgah di Kayoa tak akan bisa pergi lagi. Jalan dari satu pelabuhan ke pelabuhan lain harus mengikuti panah, satu demi satu.",
+      "objective": "Antar cengkih ke Bacan dan Jailolo tanpa terdampar",
+      "insight": "Jalan dalam graf berarah adalah rangkaian sisi yang bersambung searah: $\\langle a, b \\rangle$, lalu $\\langle b, c \\rangle$, dan seterusnya. Bahwa $\\langle a, b \\rangle \\in E$ tidak berarti $\\langle b, a \\rangle \\in E$, dan sebuah simpul bisa hanya punya panah masuk.",
+      "formula": "\\langle a, b \\rangle \\in E \\;\\not\\Rightarrow\\; \\langle b, a \\rangle \\in E",
+      "estimatedSeconds": 100,
+      "spec": {
+        "size": [
+          7,
+          5
+        ],
+        "harbours": [
+          {
+            "id": "Tidore",
+            "at": [
+              0,
+              2
+            ],
+            "goods": "cengkih"
+          },
+          {
+            "id": "Makian",
+            "at": [
+              2,
+              0
+            ]
+          },
+          {
+            "id": "Bacan",
+            "at": [
+              5,
+              0
+            ]
+          },
+          {
+            "id": "Ternate",
+            "at": [
+              2,
+              4
+            ]
+          },
+          {
+            "id": "Jailolo",
+            "at": [
+              5,
+              4
+            ]
+          },
+          {
+            "id": "Kayoa",
+            "at": [
+              6,
+              2
+            ]
+          }
+        ],
+        "lanes": [
+          [
+            "Tidore",
+            "Makian"
+          ],
+          [
+            "Makian",
+            "Bacan"
+          ],
+          [
+            "Bacan",
+            "Tidore"
+          ],
+          [
+            "Tidore",
+            "Ternate"
+          ],
+          [
+            "Ternate",
+            "Jailolo"
+          ],
+          [
+            "Jailolo",
+            "Tidore"
+          ],
+          [
+            "Bacan",
+            "Kayoa"
+          ],
+          [
+            "Jailolo",
+            "Kayoa"
+          ]
+        ],
+        "start": "Tidore",
+        "water": 6,
+        "deadline": 6,
+        "par": 5,
+        "warnings": 3,
+        "orders": [
+          {
+            "goods": "cengkih",
+            "to": "Bacan"
+          },
+          {
+            "goods": "cengkih",
+            "to": "Jailolo"
+          }
+        ]
+      }
+    },
+    {
+      "id": "buku-nakhoda",
+      "name": "Buku Nakhoda",
+      "briefing": "Peta pelayaran Laut Banda hilang tersapu ombak. Yang tersisa hanya buku nakhoda, berisi daftar pasangan $E$. Gambar ulang setiap lajur: klik pelabuhan pertama dalam pasangan, lalu pelabuhan kedua. Urutan menentukan arah. Setelah peta lengkap, antar pala dari Banda ke Saparua dan Hitu.",
+      "objective": "Gambar semua lajur dari buku, lalu antar pala",
+      "insight": "Himpunan pasangan $E \\subseteq V^2$ bisa digambar sebagai panah, dan setiap panah bisa dicatat sebagai pasangan. Kamu baru saja menggambar graf dari himpunan sisinya: pasangan $\\langle a, b \\rangle$ menjadi panah dari $a$ ke $b$.",
+      "formula": "\\langle a, b \\rangle \\in E \\iff \\text{ada panah dari } a \\text{ ke } b",
+      "estimatedSeconds": 110,
+      "spec": {
+        "size": [
+          6,
+          4
+        ],
+        "harbours": [
+          {
+            "id": "Banda",
+            "at": [
+              0,
+              0
+            ],
+            "goods": "pala"
+          },
+          {
+            "id": "Saparua",
+            "at": [
+              4,
+              0
+            ]
+          },
+          {
+            "id": "Ambon",
+            "at": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "Hitu",
+            "at": [
+              5,
+              3
+            ]
+          }
+        ],
+        "lanes": [
+          [
+            "Banda",
+            "Saparua"
+          ],
+          [
+            "Banda",
+            "Ambon"
+          ],
+          [
+            "Saparua",
+            "Ambon"
+          ],
+          [
+            "Ambon",
+            "Hitu"
+          ],
+          [
+            "Hitu",
+            "Saparua"
+          ]
+        ],
+        "chart": {},
+        "start": "Banda",
+        "water": 4,
+        "deadline": 4,
+        "par": 3,
+        "warnings": 3,
+        "orders": [
+          {
+            "goods": "pala",
+            "to": "Saparua"
+          },
+          {
+            "goods": "pala",
+            "to": "Hitu"
+          }
+        ]
+      }
+    },
+    {
+      "id": "putaran-pelabuhan",
+      "name": "Putaran Pelabuhan",
+      "briefing": "Buku nakhoda kali ini memuat pasangan seperti $\\langle Banda, Banda \\rangle$: lajur yang berangkat dan kembali ke pelabuhan yang sama. Itulah putaran pelabuhan, tempat kapal beristirahat sehari. Pala Banda baru kering hari ke-2, dan kedua pesanan harus sampai di Seram paling lambat hari ke-4. Hati-hati dengan Saparua.",
+      "objective": "Gambar lajur dan putarannya, lalu antar cengkih dan pala ke Seram",
+      "insight": "Sisi $\\langle v, v \\rangle$ disebut loop: panah yang kembali ke simpulnya sendiri. Loop tetap anggota $E$ dan bisa dipakai untuk menunggu, tetapi tidak membawa ke mana pun: Saparua hanya punya loop, jadi dari sana tak ada jalan ke pelabuhan lain.",
+      "formula": "\\langle v, v \\rangle \\in E",
+      "estimatedSeconds": 120,
+      "spec": {
+        "size": [
+          6,
+          4
+        ],
+        "harbours": [
+          {
+            "id": "Ambon",
+            "at": [
+              0,
+              1
+            ],
+            "goods": "cengkih"
+          },
+          {
+            "id": "Banda",
+            "at": [
+              3,
+              0
+            ],
+            "goods": "pala",
+            "ready": 2
+          },
+          {
+            "id": "Seram",
+            "at": [
+              5,
+              2
+            ]
+          },
+          {
+            "id": "Saparua",
+            "at": [
+              2,
+              3
+            ]
+          }
+        ],
+        "lanes": [
+          [
+            "Ambon",
+            "Banda"
+          ],
+          [
+            "Banda",
+            "Banda"
+          ],
+          [
+            "Banda",
+            "Seram"
+          ],
+          [
+            "Seram",
+            "Ambon"
+          ],
+          [
+            "Ambon",
+            "Saparua"
+          ],
+          [
+            "Saparua",
+            "Saparua"
+          ]
+        ],
+        "chart": {
+          "known": [
+            [
+              "Seram",
+              "Ambon"
+            ]
+          ]
+        },
+        "start": "Ambon",
+        "water": 4,
+        "deadline": 4,
+        "par": 3,
+        "warnings": 3,
+        "orders": [
+          {
+            "goods": "cengkih",
+            "to": "Seram"
+          },
+          {
+            "goods": "pala",
+            "to": "Seram"
+          }
+        ]
+      }
+    },
+    {
+      "id": "menyalin-peta",
+      "name": "Menyalin Peta",
+      "briefing": "Kini kebalikannya: petanya lengkap, tetapi juru tulis syahbandar menyalin buku dengan tergesa. Ada pasangan yang terbalik, ada putaran yang tidak ada, ada panah yang terlupa. Klik pasangan di papan untuk mencentang atau menghapus centangnya, lalu serahkan bukunya. Sesudah itu antar cengkih ke Makian dan Bacan.",
+      "objective": "Perbaiki buku agar E sama dengan peta, lalu berlayar",
+      "insight": "Membaca graf berarti mencatat setiap panah sebagai pasangan terurut: panah dari $a$ ke $b$ menjadi $\\langle a, b \\rangle$, dan dua panah bolak-balik menjadi dua pasangan berbeda. Gambar dan daftar pasangan menyimpan informasi yang sama persis.",
+      "formula": "E = \\{\\langle a, b \\rangle : \\text{ada panah dari } a \\text{ ke } b\\}",
+      "estimatedSeconds": 120,
+      "spec": {
+        "size": [
+          6,
+          4
+        ],
+        "harbours": [
+          {
+            "id": "Ternate",
+            "at": [
+              0,
+              0
+            ],
+            "goods": "cengkih"
+          },
+          {
+            "id": "Tidore",
+            "at": [
+              3,
+              0
+            ]
+          },
+          {
+            "id": "Makian",
+            "at": [
+              5,
+              2
+            ]
+          },
+          {
+            "id": "Bacan",
+            "at": [
+              1,
+              3
+            ]
+          }
+        ],
+        "lanes": [
+          [
+            "Ternate",
+            "Tidore"
+          ],
+          [
+            "Tidore",
+            "Ternate"
+          ],
+          [
+            "Tidore",
+            "Makian"
+          ],
+          [
+            "Makian",
+            "Makian"
+          ],
+          [
+            "Makian",
+            "Bacan"
+          ],
+          [
+            "Bacan",
+            "Ternate"
+          ]
+        ],
+        "write": {
+          "cards": [
+            [
+              "Ternate",
+              "Tidore"
+            ],
+            [
+              "Tidore",
+              "Ternate"
+            ],
+            [
+              "Makian",
+              "Tidore"
+            ],
+            [
+              "Tidore",
+              "Makian"
+            ],
+            [
+              "Makian",
+              "Makian"
+            ],
+            [
+              "Bacan",
+              "Bacan"
+            ],
+            [
+              "Makian",
+              "Bacan"
+            ],
+            [
+              "Ternate",
+              "Bacan"
+            ],
+            [
+              "Bacan",
+              "Ternate"
+            ]
+          ],
+          "draft": [
+            [
+              "Ternate",
+              "Tidore"
+            ],
+            [
+              "Makian",
+              "Tidore"
+            ],
+            [
+              "Makian",
+              "Bacan"
+            ],
+            [
+              "Ternate",
+              "Bacan"
+            ]
+          ]
+        },
+        "start": "Bacan",
+        "water": 5,
+        "deadline": 5,
+        "par": 4,
+        "warnings": 3,
+        "orders": [
+          {
+            "goods": "cengkih",
+            "to": "Makian"
+          },
+          {
+            "goods": "cengkih",
+            "to": "Bacan"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pelabuhan-sunyi",
+      "name": "Pelabuhan Sunyi",
+      "briefing": "Pulau Kei tergambar di peta, tetapi tak satu lajur pun menyentuhnya, jadi juru tulis tidak memasukkannya ke $V$. Perbaiki bukunya: klik pelabuhan untuk menulis atau mencoret namanya dari $V$, dan centang pasangan $E$ yang benar. Lalu ada pesanan pala ke Kei. Bila tak ada jalan mengikuti panah, laporkan saja.",
+      "objective": "Lengkapi V dan E, antar pala, laporkan pesanan yang mustahil",
+      "insight": "Graf menyebutkan himpunan simpulnya sendiri, jadi boleh ada simpul terpencil tanpa sisi. Graf $\\langle V, E \\rangle$ dengan Kei berbeda dari graf $\\langle V', E \\rangle$ tanpa Kei, walau sisinya sama. Simpul terpencil tak terjangkau dari simpul mana pun.",
+      "formula": "\\langle V, E \\rangle \\neq \\langle V', E \\rangle \\text{ bila } V \\neq V'",
+      "estimatedSeconds": 120,
+      "spec": {
+        "size": [
+          6,
+          4
+        ],
+        "harbours": [
+          {
+            "id": "Banda",
+            "at": [
+              0,
+              0
+            ],
+            "goods": "pala"
+          },
+          {
+            "id": "Ambon",
+            "at": [
+              3,
+              0
+            ]
+          },
+          {
+            "id": "Hitu",
+            "at": [
+              5,
+              2
+            ]
+          },
+          {
+            "id": "Seram",
+            "at": [
+              2,
+              3
+            ]
+          },
+          {
+            "id": "Kei",
+            "at": [
+              0,
+              3
+            ]
+          }
+        ],
+        "lanes": [
+          [
+            "Banda",
+            "Ambon"
+          ],
+          [
+            "Ambon",
+            "Hitu"
+          ],
+          [
+            "Hitu",
+            "Hitu"
+          ],
+          [
+            "Hitu",
+            "Seram"
+          ],
+          [
+            "Seram",
+            "Banda"
+          ]
+        ],
+        "write": {
+          "cards": [
+            [
+              "Banda",
+              "Ambon"
+            ],
+            [
+              "Ambon",
+              "Banda"
+            ],
+            [
+              "Ambon",
+              "Hitu"
+            ],
+            [
+              "Hitu",
+              "Hitu"
+            ],
+            [
+              "Hitu",
+              "Seram"
+            ],
+            [
+              "Seram",
+              "Hitu"
+            ],
+            [
+              "Seram",
+              "Banda"
+            ],
+            [
+              "Kei",
+              "Kei"
+            ]
+          ],
+          "draft": [
+            [
+              "Banda",
+              "Ambon"
+            ],
+            [
+              "Ambon",
+              "Hitu"
+            ],
+            [
+              "Seram",
+              "Hitu"
+            ],
+            [
+              "Seram",
+              "Banda"
+            ]
+          ],
+          "missing": [
+            "Kei"
+          ]
+        },
+        "start": "Banda",
+        "water": 5,
+        "deadline": 5,
+        "par": 3,
+        "warnings": 3,
+        "orders": [
+          {
+            "goods": "pala",
+            "to": "Seram"
+          },
+          {
+            "goods": "pala",
+            "to": "Kei",
+            "unreachable": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "jalan-terpendek",
+      "name": "Jalan Terpendek",
+      "briefing": "Cengkih dari Ternate ditunggu di Banda, dan pala dari Banda ditunggu di Ternate. Kapalmu hanya memuat 3 tong air; setiap lajur menghabiskan satu tong, dan mata air di Ternate dan Makian mengisinya kembali. Jalan terpendek di atas peta belum tentu jalan yang bisa ditempuh.",
+      "objective": "Pulang-pergi Ternate–Banda tanpa kehabisan air",
+      "insight": "Panjang sebuah jalan adalah banyaknya sisi yang dilewatinya. Ada jalan sepanjang 4 dari Ternate ke Banda lalu pulang, tetapi airnya tidak cukup; jalan sepanjang 5 lewat Makian bisa ditempuh.",
+      "formula": "a_0 \\to a_1 \\to \\cdots \\to a_n, \\quad \\langle a_i, a_{i+1} \\rangle \\in E",
+      "estimatedSeconds": 110,
+      "spec": {
+        "size": [
+          7,
+          5
+        ],
+        "harbours": [
+          {
+            "id": "Ternate",
+            "at": [
+              0,
+              0
+            ],
+            "goods": "cengkih",
+            "spring": true
+          },
+          {
+            "id": "Tidore",
+            "at": [
+              2,
+              1
+            ]
+          },
+          {
+            "id": "Makian",
+            "at": [
+              4,
+              0
+            ],
+            "spring": true
+          },
+          {
+            "id": "Bacan",
+            "at": [
+              6,
+              1
+            ]
+          },
+          {
+            "id": "Obi",
+            "at": [
+              5,
+              3
+            ]
+          },
+          {
+            "id": "Banda",
+            "at": [
+              1,
+              4
+            ],
+            "goods": "pala"
+          }
+        ],
+        "lanes": [
+          [
+            "Ternate",
+            "Tidore"
+          ],
+          [
+            "Tidore",
+            "Makian"
+          ],
+          [
+            "Makian",
+            "Bacan"
+          ],
+          [
+            "Bacan",
+            "Obi"
+          ],
+          [
+            "Makian",
+            "Obi"
+          ],
+          [
+            "Tidore",
+            "Obi"
+          ],
+          [
+            "Obi",
+            "Banda"
+          ],
+          [
+            "Banda",
+            "Ternate"
+          ]
+        ],
+        "start": "Ternate",
+        "water": 3,
+        "deadline": 7,
+        "par": 5,
+        "warnings": 3,
+        "orders": [
+          {
+            "goods": "cengkih",
+            "to": "Banda"
+          },
+          {
+            "goods": "pala",
+            "to": "Ternate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "angin-barat",
+      "name": "Angin Barat",
+      "briefing": "Musim berganti. Lajur emas hanya berlaku sementara: $\\langle Ambon, Banda \\rangle$ tertutup angin mulai hari ke-1, jadi berangkatlah sekarang juga. Sebaliknya, lajur dari Banda ke Buru baru terbuka hari ke-2. Antar cengkih ke Banda dan pala ke Buru secepat mungkin.",
+      "objective": "Manfaatkan lajur musim: cengkih ke Banda, pala ke Buru",
+      "insight": "Bila sebuah pasangan keluar dari $E$ atau masuk ke $E$, grafnya ikut berubah, dan jalan yang tersedia pun berubah. Gambar graf adalah potret himpunan $E$ pada satu saat: keluarkan $\\langle a, b \\rangle$ dari $E$, dan panahnya hilang dari peta.",
+      "formula": "E' = E \\setminus \\{\\langle a, b \\rangle\\}",
+      "estimatedSeconds": 120,
+      "spec": {
+        "size": [
+          7,
+          5
+        ],
+        "harbours": [
+          {
+            "id": "Ambon",
+            "at": [
+              0,
+              1
+            ],
+            "goods": "cengkih"
+          },
+          {
+            "id": "Banda",
+            "at": [
+              3,
+              0
+            ],
+            "goods": "pala",
+            "spring": true
+          },
+          {
+            "id": "Hitu",
+            "at": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "Seram",
+            "at": [
+              4,
+              3
+            ]
+          },
+          {
+            "id": "Buru",
+            "at": [
+              6,
+              1
+            ]
+          },
+          {
+            "id": "Saparua",
+            "at": [
+              6,
+              4
+            ]
+          }
+        ],
+        "lanes": [
+          [
+            "Ambon",
+            "Banda"
+          ],
+          [
+            "Ambon",
+            "Hitu"
+          ],
+          [
+            "Hitu",
+            "Seram"
+          ],
+          [
+            "Seram",
+            "Banda"
+          ],
+          [
+            "Banda",
+            "Seram"
+          ],
+          [
+            "Banda",
+            "Banda"
+          ],
+          [
+            "Banda",
+            "Buru"
+          ],
+          [
+            "Seram",
+            "Saparua"
+          ],
+          [
+            "Saparua",
+            "Buru"
+          ]
+        ],
+        "seasons": [
+          {
+            "pair": [
+              "Ambon",
+              "Banda"
+            ],
+            "closes": 1
+          },
+          {
+            "pair": [
+              "Banda",
+              "Buru"
+            ],
+            "opens": 2
+          }
+        ],
+        "start": "Ambon",
+        "water": 4,
+        "deadline": 5,
+        "par": 3,
+        "warnings": 3,
+        "orders": [
+          {
+            "goods": "cengkih",
+            "to": "Banda"
+          },
+          {
+            "goods": "pala",
+            "to": "Buru"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tangga-nomor",
+      "name": "Tangga Nomor",
+      "briefing": "Di teluk ini dermaga diberi nomor 1 sampai 4. Buku nakhoda tidak mendaftar lajurnya satu per satu, tetapi memberi aturan: ada lajur dari dermaga $x$ ke dermaga $y$ bila $x \\le y$. Gambar semua lajur yang memenuhi aturan itu, dan ingat bahwa $x \\le x$. Lalu antar lada, dan laporkan pesanan yang mustahil.",
+      "objective": "Gambar graf relasi ≤ pada {1, 2, 3, 4}, lalu berlayar",
+      "insight": "Setiap relasi $R$ pada himpunan $X$ bisa dipandang sebagai graf berarah $\\langle X, R \\rangle$. Graf relasi $\\le$ pada $\\{1, 2, 3, 4\\}$ punya loop di setiap simpul dan panah dari setiap angka ke setiap angka yang lebih besar, tetapi tak satu panah pun turun.",
+      "formula": "\\langle \\{1, 2, 3, 4\\}, \\le \\rangle",
+      "estimatedSeconds": 130,
+      "spec": {
+        "size": [
+          7,
+          4
+        ],
+        "harbours": [
+          {
+            "id": "1",
+            "at": [
+              0,
+              2
+            ],
+            "goods": "lada"
+          },
+          {
+            "id": "2",
+            "at": [
+              2,
+              0
+            ]
+          },
+          {
+            "id": "3",
+            "at": [
+              4,
+              3
+            ]
+          },
+          {
+            "id": "4",
+            "at": [
+              6,
+              1
+            ],
+            "goods": "kayumanis"
+          }
+        ],
+        "lanes": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "2"
+          ],
+          [
+            "1",
+            "3"
+          ],
+          [
+            "1",
+            "4"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "2",
+            "3"
+          ],
+          [
+            "2",
+            "4"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "3",
+            "4"
+          ],
+          [
+            "4",
+            "4"
+          ]
+        ],
+        "chart": {
+          "rule": "⟨x, y⟩ bila x ≤ y"
+        },
+        "start": "1",
+        "water": 3,
+        "deadline": 3,
+        "par": 2,
+        "warnings": 4,
+        "orders": [
+          {
+            "goods": "lada",
+            "to": "3"
+          },
+          {
+            "goods": "lada",
+            "to": "4"
+          },
+          {
+            "goods": "kayumanis",
+            "to": "1",
+            "unreachable": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "jaring-rempah",
+      "name": "Jaring Rempah",
+      "briefing": "Pelayaran terakhir. Sebagian lajur sudah tergambar, sisanya hanya ada di buku nakhoda. Pala Banda baru siap hari ke-4, lajur emas dari Tidore ke Ambon ditutup angin hari ke-3, air hanya 3 tong, dan Kei tetap sunyi. Gambar petanya, rencanakan rutenya, laporkan yang mustahil.",
+      "objective": "Lengkapi peta, lalu antar cengkih dan pala paling lambat hari ke-7",
+      "insight": "Kamu telah memakai semua gagasan graf berarah: himpunan simpul $V$ dan sisi $E \\subseteq V^2$, arah setiap panah, loop, simpul terpencil, membaca dan menggambar $E$, serta jalan yang mengikuti panah.",
+      "formula": "G = \\langle V, E \\rangle, \\; E \\subseteq V^2",
+      "estimatedSeconds": 160,
+      "spec": {
+        "size": [
+          8,
+          5
+        ],
+        "harbours": [
+          {
+            "id": "Ternate",
+            "at": [
+              0,
+              0
+            ],
+            "goods": "cengkih",
+            "spring": true
+          },
+          {
+            "id": "Tidore",
+            "at": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "Makian",
+            "at": [
+              4,
+              0
+            ]
+          },
+          {
+            "id": "Banda",
+            "at": [
+              6,
+              1
+            ],
+            "goods": "pala",
+            "ready": 4,
+            "spring": true
+          },
+          {
+            "id": "Ambon",
+            "at": [
+              5,
+              4
+            ]
+          },
+          {
+            "id": "Hitu",
+            "at": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "Kei",
+            "at": [
+              7,
+              4
+            ]
+          }
+        ],
+        "lanes": [
+          [
+            "Ternate",
+            "Tidore"
+          ],
+          [
+            "Tidore",
+            "Makian"
+          ],
+          [
+            "Makian",
+            "Banda"
+          ],
+          [
+            "Banda",
+            "Banda"
+          ],
+          [
+            "Banda",
+            "Ambon"
+          ],
+          [
+            "Ambon",
+            "Hitu"
+          ],
+          [
+            "Hitu",
+            "Ternate"
+          ],
+          [
+            "Tidore",
+            "Ambon"
+          ]
+        ],
+        "seasons": [
+          {
+            "pair": [
+              "Tidore",
+              "Ambon"
+            ],
+            "closes": 3
+          }
+        ],
+        "chart": {
+          "known": [
+            [
+              "Ternate",
+              "Tidore"
+            ],
+            [
+              "Tidore",
+              "Makian"
+            ],
+            [
+              "Hitu",
+              "Ternate"
+            ]
+          ]
+        },
+        "start": "Ternate",
+        "water": 3,
+        "deadline": 7,
+        "par": 6,
+        "warnings": 3,
+        "orders": [
+          {
+            "goods": "cengkih",
+            "to": "Ambon"
+          },
+          {
+            "goods": "pala",
+            "to": "Hitu"
+          },
+          {
+            "goods": "pala",
+            "to": "Kei",
+            "unreachable": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -11,6 +11,11 @@ import { RussellLabs } from "./labs/RussellLabs";
 import { ReflectionsLabs } from "./labs/ReflectionsLabs";
 import { RelationSetLabs } from "./labs/RelSetLabs";
 import { PropertiesLabs } from "./labs/PropertiesLabs";
+import { OrdersLabs } from "./labs/OrdersLabs";
+import { EquivalenceLabs } from "./labs/EquivalenceLabs";
+import { GraphsLabs } from "./labs/GraphsLabs";
+import { TreesLabs } from "./labs/TreesLabs";
+import { OperationsLabs } from "./labs/OperationsLabs";
 import { ExtensionalityComposition } from "./remotion/ExtensionalityComposition";
 import { SubsetsComposition } from "./remotion/SubsetsComposition";
 import { ImportantSetsComposition } from "./remotion/ImportantSetsComposition";
@@ -20,6 +25,11 @@ import { RussellComposition } from "./remotion/RussellComposition";
 import { ReflectionsComposition } from "./remotion/ReflectionsComposition";
 import { RelationSetComposition } from "./remotion/RelationSetComposition";
 import { PropertiesComposition } from "./remotion/PropertiesComposition";
+import { OrdersComposition } from "./remotion/OrdersComposition";
+import { EquivalenceComposition } from "./remotion/EquivalenceComposition";
+import { GraphsComposition } from "./remotion/GraphsComposition";
+import { TreesComposition } from "./remotion/TreesComposition";
+import { OperationsComposition } from "./remotion/OperationsComposition";
 import type { CompositionProps } from "./remotion/StageHeader";
 
 type Interactive = TopicContent["interactive"];
@@ -70,6 +80,26 @@ function PropertiesLabsEntry({ interactive }: { interactive: Interactive }) {
   return <PropertiesLabs config={interactive.properties} challenge={interactive.challenge} />;
 }
 
+function OrdersLabsEntry({ interactive }: { interactive: Interactive }) {
+  return <OrdersLabs config={interactive.orders} challenge={interactive.challenge} />;
+}
+
+function EquivalenceLabsEntry({ interactive }: { interactive: Interactive }) {
+  return <EquivalenceLabs config={interactive.equivalence} challenge={interactive.challenge} />;
+}
+
+function GraphsLabsEntry({ interactive }: { interactive: Interactive }) {
+  return <GraphsLabs config={interactive.graphs} challenge={interactive.challenge} />;
+}
+
+function TreesLabsEntry({ interactive }: { interactive: Interactive }) {
+  return <TreesLabs config={interactive.trees} challenge={interactive.challenge} />;
+}
+
+function OperationsLabsEntry({ interactive }: { interactive: Interactive }) {
+  return <OperationsLabs config={interactive.operations} challenge={interactive.challenge} />;
+}
+
 export const TOPIC_MODULES: Record<string, TopicModule> = {
   ekstensionalitas: { Labs: ExtensionalityLabsEntry, Composition: ExtensionalityComposition },
   "himpunan-bagian": { Labs: SubsetsLabsEntry, Composition: SubsetsComposition },
@@ -80,6 +110,11 @@ export const TOPIC_MODULES: Record<string, TopicModule> = {
   "relasi-sebagai-himpunan": { Labs: RelationSetLabsEntry, Composition: RelationSetComposition },
   "renungan-relasi": { Labs: ReflectionsLabsEntry, Composition: ReflectionsComposition },
   "sifat-khusus-relasi": { Labs: PropertiesLabsEntry, Composition: PropertiesComposition },
+  "relasi-ekuivalensi": { Labs: EquivalenceLabsEntry, Composition: EquivalenceComposition },
+  urutan: { Labs: OrdersLabsEntry, Composition: OrdersComposition },
+  graf: { Labs: GraphsLabsEntry, Composition: GraphsComposition },
+  pohon: { Labs: TreesLabsEntry, Composition: TreesComposition },
+  "operasi-relasi": { Labs: OperationsLabsEntry, Composition: OperationsComposition },
 };
 
 export function getTopicModule(slug: string): TopicModule | undefined {

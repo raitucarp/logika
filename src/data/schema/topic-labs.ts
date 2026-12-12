@@ -4,6 +4,11 @@ import type {
   SubsetsLabConfig,
   UnionsLabConfig,
 } from "./interactive-items";
+import type { EquivalenceLabConfig } from "./equivalence-lab";
+import type { GraphsLabConfig } from "./graphs-lab";
+import type { TreesLabConfig } from "./trees-lab";
+import type { OperationsLabConfig } from "./operations-lab";
+import type { OrdersLabConfig } from "./orders-lab";
 import type { PairsLabConfig } from "./pairs-lab";
 import type { PropertiesLabConfig } from "./properties-lab";
 import type { ReflectionsLabConfig } from "./reflections-lab";
@@ -21,4 +26,9 @@ export interface TopicLabConfigs {
   reflections?: ReflectionsLabConfig;
   relationSet?: RelationSetLabConfig;
   properties?: PropertiesLabConfig;
+  orders?: OrdersLabConfig;
+  equivalence?: EquivalenceLabConfig;
+  graphs?: GraphsLabConfig;
+  trees?: TreesLabConfig;
+  operations?: OperationsLabConfig;
 }

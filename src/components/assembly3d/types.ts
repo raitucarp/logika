@@ -10,7 +10,12 @@ export type AssemblyVariant =
   | "mirror-vortex"
   | "three-objections"
   | "woven-mat"
-  | "seven-badges";
+  | "seven-badges"
+  | "stepped-terrace"
+  | "kin-village"
+  | "spice-harbor"
+  | "banyan-lineage"
+  | "relation-loom";
 
 export const STAGE_TITLES: Record<AssemblyVariant, string> = assembly3dCopy.stageTitles;
 

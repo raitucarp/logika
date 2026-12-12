@@ -19,5 +19,8 @@ export function loadGameModule(engine: GameDefinition["engine"]): Promise<AnyMod
     .with("pasar", () => import("./pasar").then((m) => m.pasarGame as unknown as AnyModule))
     .with("tikar", () => import("./tikar").then((m) => m.tikarGame as unknown as AnyModule))
     .with("pendapa", () => import("./pendapa").then((m) => m.pendapaGame as unknown as AnyModule))
+    .with("rempah", () => import("./rempah").then((m) => m.rempahGame as unknown as AnyModule))
+    .with("undak", () => import("./undak").then((m) => m.undakGame as unknown as AnyModule))
+    .with("kerabat", () => import("./kerabat").then((m) => m.kerabatGame as unknown as AnyModule))
     .exhaustive();
 }

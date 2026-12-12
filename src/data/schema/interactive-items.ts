@@ -124,7 +124,8 @@ export interface UnionsLabConfig {
 export type AssemblyStageVariant =
   | "spice-tray" | "lotus-nest" | "bamboo-beads" | "twin-ponds"
   | "coordinate-bridge" | "mirror-vortex" | "three-objections"
-  | "woven-mat" | "seven-badges";
+  | "woven-mat" | "seven-badges" | "stepped-terrace"
+  | "kin-village" | "spice-harbor" | "banyan-lineage" | "relation-loom";
 
 export interface AssemblyPart3D {
   stepNumber: number;

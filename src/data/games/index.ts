@@ -8,8 +8,11 @@ import jala from "./pasangan-dan-produk.json";
 import pasar from "./sifat-khusus-relasi.json";
 import tikar from "./relasi-sebagai-himpunan.json";
 import pendapa from "./renungan-relasi.json";
+import rempah from "./graf.json";
+import undak from "./urutan.json";
+import kerabat from "./relasi-ekuivalensi.json";
 
-const GAMES: GameDefinition[] = [dermaga, candi, benteng, subak, cermin, jala, pasar, tikar, pendapa] as GameDefinition[];
+const GAMES: GameDefinition[] = [dermaga, candi, benteng, subak, cermin, jala, pasar, tikar, pendapa, rempah, undak, kerabat] as GameDefinition[];
 
 export function getGameBySection(sectionSlug: string): GameDefinition | undefined {
   return GAMES.find((game) => game.sectionSlug === sectionSlug);

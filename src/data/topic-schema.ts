@@ -6,3 +6,8 @@ export * from "./schema/russell-lab";
 export * from "./schema/reflections-lab";
 export * from "./schema/relation-set-lab";
 export * from "./schema/properties-lab";
+export * from "./schema/orders-lab";
+export * from "./schema/equivalence-lab";
+export * from "./schema/graphs-lab";
+export * from "./schema/trees-lab";
+export * from "./schema/operations-lab";

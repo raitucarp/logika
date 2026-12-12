@@ -8,6 +8,11 @@ import { PARADOKS_RUSSELL_TOPIC } from "./paradoks-russell";
 import { RELASI_SEBAGAI_HIMPUNAN_TOPIC } from "./relasi-sebagai-himpunan";
 import { RENUNGAN_RELASI_TOPIC } from "./renungan-relasi";
 import { SIFAT_KHUSUS_RELASI_TOPIC } from "./sifat-khusus-relasi";
+import { RELASI_EKUIVALENSI_TOPIC } from "./relasi-ekuivalensi";
+import { URUTAN_TOPIC } from "./urutan";
+import { GRAF_TOPIC } from "./graf";
+import { POHON_TOPIC } from "./pohon";
+import { OPERASI_RELASI_TOPIC } from "./operasi-relasi";
 
 export const PILOT_TOPICS: Record<string, TopicContent> = {
   ekstensionalitas: EKSTENSIONALITAS_TOPIC,
@@ -19,6 +24,11 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   "relasi-sebagai-himpunan": RELASI_SEBAGAI_HIMPUNAN_TOPIC,
   "renungan-relasi": RENUNGAN_RELASI_TOPIC,
   "sifat-khusus-relasi": SIFAT_KHUSUS_RELASI_TOPIC,
+  "relasi-ekuivalensi": RELASI_EKUIVALENSI_TOPIC,
+  urutan: URUTAN_TOPIC,
+  graf: GRAF_TOPIC,
+  pohon: POHON_TOPIC,
+  "operasi-relasi": OPERASI_RELASI_TOPIC,
 };
 
 export function getTopicContentBySlug(slug: string): TopicContent | undefined {

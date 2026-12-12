@@ -2,7 +2,7 @@ export const INLINE_MATH_PATTERN =
   /(\$[^$]+\$|`[^`]+`|[⋃⋂]_\{[^}]+\}\s*[A-Za-z](?:_[A-Za-z0-9]+)?|[⋃⋂][A-Z]\b|len\([^)]+\)(?:\s*=\s*\d+)?|\|℘\([^)]+\)\|\s*=\s*2[ⁿn\d]*|℘\(\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}\)|℘\([^)]+\)|\([∀∃][^)]+\)(?:[^\s.,;!?()]+)?|[∀∃][a-z]\([^)]+\)|[ℕℤℚℝ𝔹](?:\+|⁺|\*|\^ω)?(?:\s*[⊊⊆⊂=≠\\]\s*[ℕℤℚℝ𝔹](?:\+|⁺|\*|\^ω)?)+|\(-∞,\s*∞\)|[A-Za-zℕℤℚℝ𝔹]\^ω|[A-Za-z𝔹]\*|[A-Za-z]_[A-Za-z0-9]+|[A-Z]\s*=\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}(?:\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*|\{[^{}]+\}\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z∅ℕℤℚℝ𝔹]|\b[A-Za-z0-9/√πΛ-]+\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z0-9∅ℕℤℚℝ𝔹Λ]+(?:\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z0-9∅ℕℤℚℝ𝔹Λ]+)*|\b\d+\s*=\s*\d+(?:\s*[+×]\s*\d+)+\b|\b\d+\s*[≤<]\s*[a-z]\s*[≤<]\s*\d+\b|φ\([^)]+\)|2[ⁿ⁰¹²³⁴]|√\d+|[ℕℤℚℝ𝔹][⁺*]?|[∅∈∉⊆⊊⊈∪∩⋃⋂↔→⇒⇔∧∨∀∃Λπ∞])/gu;
 
 export const TOKEN_SPLIT_PATTERN =
-  /([⋃⋂]_\{[^}]+\}|(?:Id|[A-Za-z])_(?:[A-Za-z0-9]+|[ℕℤℚℝ])|[A-Za-zℕℤℚℝ𝔹]\^[ωnkm+\d-]+|[A-Za-z𝔹]\*|\blen\b|\{|\}|\(|\)|\||[⟨⟩‖]|[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<¬∤≼⊑⋢≮]|[∀∃℘φ∅Λℕℤℚℝ𝔹π∞]|√\d+|\b\d+[ⁿ⁰¹²³⁴]?\b|\b[A-Za-z]\b)/gu;
+  /([⋃⋂]_\{[^}]+\}|(?:Id|[A-Za-z\]≡≢])_(?:[A-Za-z0-9]+|[ℕℤℚℝ])|[A-Za-zℕℤℚℝ𝔹]\^[ωnkm+\d-]+|[A-Za-z𝔹]\*|\blen\b|\{|\}|\(|\)|\||[⟨⟩‖]|[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<¬∤≼⊑⋢≮↾∘]|[∀∃℘φ∅Λℕℤℚℝ𝔹π∞]|√\d+|\b\d+[ⁿ⁰¹²³⁴]?\b|\b[A-Za-z]\b)/gu;
 
 export function normalizeInlineLatex(raw: string): string {
   return raw
@@ -29,6 +29,7 @@ export function normalizeInlineLatex(raw: string): string {
     .replace(/\\varnothing/g, "∅")
     .replace(/\\varphi/g, "φ")
     .replace(/\\times/g, "×")
+    .replace(/\\not\s*\\equiv/g, "≢")
     .replace(/\\equiv/g, "≡")
     .replace(/\\leftrightarrow/g, "↔")
     .replace(/\\rightarrow/g, "→")
@@ -74,12 +75,13 @@ export function normalizeInlineLatex(raw: string): string {
     .replace(/\\not\s*\\sqsubseteq|\\nsqsubseteq/g, "⋢")
     .replace(/\\sqsubseteq/g, "⊑")
     .replace(/\\nless/g, "≮")
+    .replace(/\\restriction|\\upharpoonright/g, "↾")
     .replace(/\\mid/g, "|")
     .replace(/\\dots|\\ldots/g, "…")
     .replace(/\\\{/g, "{")
     .replace(/\\\}/g, "}")
     .replace(/\\,|\\;|\\quad|\\qquad/g, " ")
-    .replace(/([A-Za-z])_\{([^{}]+)\}/g, "$1_$2")
+    .replace(/([A-Za-z\]≡≢])_\{([^{}]+)\}/g, "$1_$2")
     .replace(/\s+/g, " ")
     .trim();
 }

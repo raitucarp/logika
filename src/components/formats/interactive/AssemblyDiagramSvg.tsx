@@ -9,6 +9,11 @@ import { MirrorVortexDiagram } from "./diagrams/mirror-vortex";
 import { ThreeObjectionsDiagram } from "./diagrams/three-objections";
 import { WovenMatDiagram } from "./diagrams/woven-mat";
 import { SevenBadgesDiagram } from "./diagrams/seven-badges";
+import { SteppedTerraceDiagram } from "./diagrams/stepped-terrace";
+import { KinVillageDiagram } from "./diagrams/kin-village";
+import { SpiceHarborDiagram } from "./diagrams/spice-harbor";
+import { BanyanLineageDiagram } from "./diagrams/banyan-lineage";
+import { RelationLoomDiagram } from "./diagrams/relation-loom";
 import { assembly } from "./AssemblyFormat.styles";
 
 interface AssemblyDiagramSvgProps {
@@ -38,6 +43,11 @@ export function AssemblyDiagramSvg({
         {variant === "three-objections" && <ThreeObjectionsDiagram stepNumber={stepNumber} />}
         {variant === "woven-mat" && <WovenMatDiagram stepNumber={stepNumber} />}
         {variant === "seven-badges" && <SevenBadgesDiagram stepNumber={stepNumber} />}
+        {variant === "stepped-terrace" && <SteppedTerraceDiagram stepNumber={stepNumber} />}
+        {variant === "kin-village" && <KinVillageDiagram stepNumber={stepNumber} />}
+        {variant === "spice-harbor" && <SpiceHarborDiagram stepNumber={stepNumber} />}
+        {variant === "banyan-lineage" && <BanyanLineageDiagram stepNumber={stepNumber} />}
+        {variant === "relation-loom" && <RelationLoomDiagram stepNumber={stepNumber} />}
       </svg>
     </div>
   );

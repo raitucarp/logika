@@ -19,6 +19,11 @@ import { buildMirrorVortexDiorama } from "./assembly3d/diorama-mirror-vortex";
 import { buildThreeObjectionsDiorama } from "./assembly3d/diorama-three-objections";
 import { buildWovenMatDiorama } from "./assembly3d/diorama-woven-mat";
 import { buildSevenBadgesDiorama } from "./assembly3d/diorama-seven-badges";
+import { buildSteppedTerraceDiorama } from "./assembly3d/diorama-stepped-terrace";
+import { buildKinVillageDiorama } from "./assembly3d/diorama-kin-village";
+import { buildSpiceHarborDiorama } from "./assembly3d/diorama-spice-harbor";
+import { buildBanyanLineageDiorama } from "./assembly3d/diorama-banyan-lineage";
+import { buildRelationLoomDiorama } from "./assembly3d/diorama-relation-loom";
 import { attachAssemblyController } from "./assembly3d/raycast-controller";
 import { StageChrome } from "./assembly3d/StageChrome";
 
@@ -80,6 +85,11 @@ export function Assembly3DStage({
       .with("three-objections", () => buildThreeObjectionsDiorama)
       .with("woven-mat", () => buildWovenMatDiorama)
       .with("seven-badges", () => buildSevenBadgesDiorama)
+      .with("stepped-terrace", () => buildSteppedTerraceDiorama)
+      .with("kin-village", () => buildKinVillageDiorama)
+      .with("spice-harbor", () => buildSpiceHarborDiorama)
+      .with("banyan-lineage", () => buildBanyanLineageDiorama)
+      .with("relation-loom", () => buildRelationLoomDiorama)
       .exhaustive();
     buildDiorama(studio.root, pbr, studio.registerPart);
 
