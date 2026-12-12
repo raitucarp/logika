@@ -1,0 +1,44 @@
+import { db } from "@/lib/db";
+import type { GamificationSnapshot } from "@/store/atoms";
+import { getTodayIso, loadGamificationSnapshot } from "./actions";
+
+export async function exportProgressJson(): Promise<string> {
+  const snap = await loadGamificationSnapshot();
+  return JSON.stringify(
+    { version: 1, exportedAt: new Date().toISOString(), data: snap },
+    null,
+    2
+  );
+}
+
+export async function importProgressJson(raw: string): Promise<GamificationSnapshot> {
+  const parsed = JSON.parse(raw);
+  const data = parsed.data as GamificationSnapshot;
+  if (!data || typeof data.totalXp !== "number") {
+    throw new Error("Format berkas progres tidak valid.");
+  }
+  if (db) {
+    await db.learnerMeta.put({
+      id: "profile",
+      totalXp: data.totalXp,
+      streakDays: data.streakDays ?? 1,
+      lastActiveDate: data.lastActiveDate ?? getTodayIso(),
+      streakFreezeAvailable: data.streakFreezeAvailable ?? 1,
+      unlockedBadges: data.unlockedBadges ?? [],
+      interactiveChallengesSolved: data.challengesSolved ?? [],
+    });
+    for (const key of data.completedKeys ?? []) {
+      const [sectionId, formatSlug] = key.split(":");
+      if (sectionId && formatSlug) {
+        await db.completedPages.put({
+          key,
+          sectionId,
+          formatSlug,
+          xpAwarded: 40,
+          completedAt: new Date().toISOString(),
+        });
+      }
+    }
+  }
+  return loadGamificationSnapshot();
+}

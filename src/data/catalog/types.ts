@@ -1,0 +1,76 @@
+export type FormatSlug =
+  | "landing"
+  | "interaktif"
+  | "cerpen"
+  | "fabel"
+  | "puisi"
+  | "ayat"
+  | "sokrates"
+  | "utas"
+  | "aforisme"
+  | "kesadaran"
+  | "lagu"
+  | "rakit"
+  | "imajinasi"
+  | "animasi"
+  | "faq"
+  | "pelajari";
+
+export interface FormatDefinition {
+  index: number;
+  slug: FormatSlug;
+  title: string;
+  shortTitle: string;
+  description: string;
+  xp: number;
+  minutes: number;
+  category: "Pengantar" | "Kisah" | "Renungan" | "Eksperimen" | "Rujukan";
+  tone: string;
+  icon: string;
+  gradient: string;
+}
+
+export interface SectionNode {
+  id: string;
+  slug: string;
+  title: string;
+  shortTitle: string;
+  originalTitle: string;
+  texPath: string;
+  githubUrl: string;
+  partSlug: string;
+  chapterSlug: string;
+  status: "live" | "coming-soon";
+  summary: string;
+  heroImage?: string;
+  estimatedTotalXp: number;
+  questName: string;
+}
+
+export interface ChapterNode {
+  id: string;
+  slug: string;
+  title: string;
+  originalTitle: string;
+  partSlug: string;
+  status: "live" | "coming-soon";
+  description: string;
+  sections: SectionNode[];
+}
+
+export interface PartNode {
+  order: number;
+  id: string;
+  slug: string;
+  title: string;
+  originalTitle: string;
+  realmName: string;
+  biome: string;
+  description: string;
+  status: "live" | "coming-soon";
+  chapterCount: number;
+  sectionCount: number;
+  mapCoords: { x: number; y: number };
+  heroImage?: string;
+  chapters: ChapterNode[];
+}

@@ -1,0 +1,126 @@
+import { db } from "@/lib/db";
+import type { GamificationSnapshot } from "@/store/atoms";
+import { BADGE_DEFINITIONS, type BadgeDefinition } from "./tiers";
+
+export function getTodayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function emptySnapshot(): GamificationSnapshot {
+  return {
+    hydrated: true,
+    totalXp: 0,
+    streakDays: 0,
+    lastActiveDate: "",
+    streakFreezeAvailable: 1,
+    completedKeys: [],
+    unlockedBadges: [],
+    challengesSolved: [],
+  };
+}
+
+function computeUpdatedStreak(lastActive: string, currentStreak: number, freezes: number) {
+  const today = getTodayIso();
+  if (!lastActive) return { streakDays: 1, streakFreezeAvailable: freezes };
+  if (lastActive === today) return { streakDays: Math.max(1, currentStreak), streakFreezeAvailable: freezes };
+  const diffDays = Math.round(
+    (new Date(today).getTime() - new Date(lastActive).getTime()) / 86_400_000
+  );
+  if (diffDays === 1) return { streakDays: currentStreak + 1, streakFreezeAvailable: freezes };
+  if (diffDays === 2 && freezes > 0) {
+    return { streakDays: currentStreak + 1, streakFreezeAvailable: freezes - 1 };
+  }
+  return { streakDays: 1, streakFreezeAvailable: freezes };
+}
+
+function collectNewBadges(snap: GamificationSnapshot): BadgeDefinition[] {
+  const earned: BadgeDefinition[] = [];
+  for (const badge of BADGE_DEFINITIONS) {
+    if (!snap.unlockedBadges.includes(badge.id) && badge.check(snap)) {
+      snap.unlockedBadges = [...snap.unlockedBadges, badge.id];
+      earned.push(badge);
+    }
+  }
+  return earned;
+}
+
+async function persistMeta(snap: GamificationSnapshot) {
+  if (!db) return;
+  await db.learnerMeta.put({
+    id: "profile",
+    totalXp: snap.totalXp,
+    streakDays: snap.streakDays,
+    lastActiveDate: snap.lastActiveDate,
+    streakFreezeAvailable: snap.streakFreezeAvailable,
+    unlockedBadges: snap.unlockedBadges,
+    interactiveChallengesSolved: snap.challengesSolved,
+  });
+}
+
+export async function loadGamificationSnapshot(): Promise<GamificationSnapshot> {
+  if (!db) return emptySnapshot();
+  try {
+    const [meta, completed] = await Promise.all([
+      db.learnerMeta.get("profile"),
+      db.completedPages.toArray(),
+    ]);
+    return {
+      hydrated: true,
+      totalXp: meta?.totalXp ?? 0,
+      streakDays: meta?.streakDays ?? 0,
+      lastActiveDate: meta?.lastActiveDate ?? "",
+      streakFreezeAvailable: meta?.streakFreezeAvailable ?? 1,
+      completedKeys: completed.map((c) => c.key),
+      unlockedBadges: meta?.unlockedBadges ?? [],
+      challengesSolved: meta?.interactiveChallengesSolved ?? [],
+    };
+  } catch {
+    return emptySnapshot();
+  }
+}
+
+export async function recordFormatCompletion(
+  current: GamificationSnapshot,
+  sectionId: string,
+  formatSlug: string,
+  xp: number
+) {
+  const key = `${sectionId}:${formatSlug}`;
+  if (current.completedKeys.includes(key)) {
+    return { snapshot: current, newlyEarnedXp: 0, newBadges: [] as BadgeDefinition[] };
+  }
+  const streak = computeUpdatedStreak(current.lastActiveDate, current.streakDays, current.streakFreezeAvailable);
+  const nextSnap: GamificationSnapshot = {
+    ...current,
+    hydrated: true,
+    totalXp: current.totalXp + xp,
+    ...streak,
+    lastActiveDate: getTodayIso(),
+    completedKeys: [...current.completedKeys, key],
+  };
+  const newBadges = collectNewBadges(nextSnap);
+  if (db) {
+    await db.completedPages.put({ key, sectionId, formatSlug, xpAwarded: xp, completedAt: new Date().toISOString() });
+    await persistMeta(nextSnap);
+    await db.activityLogs.add({ action: `Menuntaskan ${sectionId} (${formatSlug})`, xp, createdAt: new Date().toISOString() });
+  }
+  return { snapshot: nextSnap, newlyEarnedXp: xp, newBadges };
+}
+
+export async function recordChallengeSolved(current: GamificationSnapshot, challengeId: string, xp: number) {
+  if (current.challengesSolved.includes(challengeId)) {
+    return { snapshot: current, newlyEarnedXp: 0, newBadges: [] as BadgeDefinition[] };
+  }
+  const streak = computeUpdatedStreak(current.lastActiveDate, current.streakDays, current.streakFreezeAvailable);
+  const nextSnap: GamificationSnapshot = {
+    ...current,
+    hydrated: true,
+    totalXp: current.totalXp + xp,
+    ...streak,
+    lastActiveDate: getTodayIso(),
+    challengesSolved: [...current.challengesSolved, challengeId],
+  };
+  const newBadges = collectNewBadges(nextSnap);
+  await persistMeta(nextSnap);
+  return { snapshot: nextSnap, newlyEarnedXp: xp, newBadges };
+}

@@ -1,0 +1,108 @@
+import type {
+  AphorismItem,
+  AssemblyStep,
+  FablePage,
+  FaqItem,
+  GuidedImageryStep,
+  LandingSectionBlock,
+  LearnMoreBlock,
+  PoemStanza,
+  ShortStoryIntermezzo,
+  ShortStoryMapping,
+  SocraticTurn,
+  SongSection,
+  TexConceptItem,
+  ThreadPost,
+  VerseItem,
+} from "./format-items";
+
+export interface TopicContent {
+  sectionId: string;
+  slug: string;
+  partSlug: string;
+  chapterSlug: string;
+  title: string;
+  originalTitle: string;
+  texPath: string;
+  githubUrl: string;
+  concepts: TexConceptItem[];
+  landing: {
+    eyebrow: string;
+    headline: string;
+    subheadline: string;
+    heroImage: string;
+    takeaways: { title: string; detail: string }[];
+    openingAnecdote: { title: string; body: string };
+    sections: LandingSectionBlock[];
+  };
+  interactive: { intro: string; guideSummary: string };
+  shortStory: {
+    title: string;
+    subtitle: string;
+    setting: string;
+    bgImage: string;
+    paragraphs: string[];
+    intermezzos: ShortStoryIntermezzo[];
+    mappings: ShortStoryMapping[];
+  };
+  fabel: {
+    title: string;
+    subtitle: string;
+    ageLabel: string;
+    pages: FablePage[];
+    moral: string;
+  };
+  poem: {
+    title: string;
+    subtitle: string;
+    image: string;
+    stanzas: PoemStanza[];
+    literaryNote: string;
+  };
+  verse: {
+    surahTitle: string;
+    subtitle: string;
+    invocation: string;
+    verses: VerseItem[];
+    closingReflection: string;
+  };
+  socratic: { title: string; setting: string; turns: SocraticTurn[] };
+  thread: {
+    authorName: string;
+    authorHandle: string;
+    authorBio: string;
+    timestamp: string;
+    posts: ThreadPost[];
+  };
+  aphorisms: { intro: string; items: AphorismItem[] };
+  streamOfConsciousness: { title: string; subtitle: string; paragraphs: string[] };
+  song: {
+    title: string;
+    artist: string;
+    album: string;
+    tempo: string;
+    keySignature: string;
+    coverImage: string;
+    gradientFrom: string;
+    gradientTo: string;
+    sections: SongSection[];
+    musicalNote: string;
+  };
+  assembly: {
+    productName: string;
+    productSubtitle: string;
+    serialCode: string;
+    difficulty: string;
+    estimatedMinutes: number;
+    partsList: { code: string; name: string; qty: string; conceptMatch: string }[];
+    steps: AssemblyStep[];
+  };
+  guidedImagery: { title: string; intro: string; steps: GuidedImageryStep[] };
+  animation: { title: string; subtitle: string; sceneLabels: string[] };
+  faq: { intro: string; items: FaqItem[] };
+  learnMore: {
+    introNote: string;
+    blocks: LearnMoreBlock[];
+    rawLatexSnippet: string;
+  };
+}
