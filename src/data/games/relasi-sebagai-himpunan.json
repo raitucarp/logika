@@ -1,0 +1,962 @@
+{
+  "sectionSlug": "relasi-sebagai-himpunan",
+  "engine": "tikar",
+  "title": "Tikar Anyaman Relasi",
+  "subtitle": "Celup simpul baris dan kolom: setiap tikar adalah himpunan pasangan",
+  "genre": "Teka-teki Anyam & Celup Pola",
+  "premise": "Di balai tenun sebuah desa, benang pakan (baris) membawa unsur pertama dan benang lungsin (kolom) membawa unsur kedua. Setiap simpul tempat keduanya bersilang adalah satu pasangan $\\langle x, y \\rangle$, dan tikar yang selesai dicelup adalah himpunan pasangan: sebuah relasi $R \\subseteq A^2$. Para pemesan datang membawa aturan, dari “kurang dari” sampai yang paling aneh. Pewarna terbatas, pasar tutup sore, dan setiap pemesan memeriksa tikarnya simpul demi simpul.",
+  "controls": [
+    "Klik simpul untuk mencelupnya (satu tetes pewarna); klik simpul yang sudah merah untuk mencabut celupannya.",
+    "Pilih alat di rak kanan (atau tekan angka 1–5), lalu klik tikar: celup sebaris, celup sekolom, cap diagonal, cap $x < y$, cap $x > y$, atau cap penuh.",
+    "Pukul kentongan (Enter) untuk menyerahkan tikar. Simpul salah celup diberi ✕, simpul yang terlewat diberi ?; arahkan penunjuk ke tanda itu untuk membaca penjelasannya lagi.",
+    "Papan ketik: panah memindahkan kursor (atas/bawah = baris, kiri/kanan = kolom), Spasi memakai alat, Esc kembali ke celup satu.",
+    "Pada tikar tua, baca polanya lalu pilih aturannya di rak (atau tekan 1–4)."
+  ],
+  "learns": [
+    "Relasi biner pada $A$ adalah himpunan bagian dari $A^2$: $Rxy$ berarti $\\langle x, y \\rangle \\in R$.",
+    "Urutan penting: $\\langle x, y \\rangle$ dan $\\langle y, x \\rangle$ adalah dua simpul yang berbeda.",
+    "Identitas $\\mathrm{Id}_A$ adalah diagonal; $<$ di atas diagonal, $>$ di bawahnya, dan keduanya irefleksif (urutan ketat).",
+    "$\\le$ adalah gabungan $<$ dengan identitas, $\\ge$ adalah gabungan $>$ dengan identitas.",
+    "Himpunan bagian apa pun adalah relasi: relasi kosong $\\emptyset$, relasi universal $A^2$, sampai aturan yang dibuat-buat.",
+    "Relasi $\\subseteq$ pada $\\wp(\\{a, b, c\\})$ memuat 27 pasangan."
+  ],
+  "outro": {
+    "title": "Balai Tenun Ramai",
+    "body": "Kini setiap aturan bisa kamu lihat sebagai tikar: baris memegang unsur pertama, kolom unsur kedua, dan relasi hanyalah himpunan simpul yang bercelup. Diagonal adalah identitas, belahan kanannya $<$, belahan kirinya $>$, gabungannya dengan diagonal memberi $\\le$ dan $\\ge$, dan tikar polos maupun tikar penuh tetap relasi yang sah."
+  },
+  "labels": {
+    "hudOrder": "Pesanan",
+    "hudDye": "Pewarna",
+    "hudChances": "Kesempatan",
+    "hudTime": "Pasar tutup",
+    "hudTool": "Alat",
+    "rowsSign": "baris · unsur ke-1 (x)",
+    "colsSign": "kolom · unsur ke-2 (y)",
+    "boardTitle": "Pesanan {customer}",
+    "boardDecode": "Tikar tua {customer}",
+    "bellSign": "Serahkan tikar (Enter)",
+    "bellNote": "Pukul kentongan untuk menyerahkan tikar. Pemesan memeriksa setiap simpul: yang salah celup diberi ✕, yang terlewat diberi ?. Pemeriksaan yang gagal memakan satu kesempatan.",
+    "rowsNote": "Benang pakan (baris) memegang unsur pertama: simpul di baris $x$ dan kolom $y$ adalah pasangan $\\langle x, y \\rangle$.",
+    "colsNote": "Benang lungsin (kolom) memegang unsur kedua. Baris dulu, lalu kolom: $\\langle 1, 3 \\rangle$ ada di baris 1, kolom 3.",
+    "wrongMark": "✕",
+    "missMark": "?",
+    "toolDot": "Celup satu · {n} tetes",
+    "toolRow": "Celup sebaris · ×{n}",
+    "toolCol": "Celup sekolom · ×{n}",
+    "toolId": "Cap diagonal · ×{n}",
+    "toolLt": "Cap x < y · ×{n}",
+    "toolGt": "Cap x > y · ×{n}",
+    "toolAll": "Cap penuh {a}² · ×{n}",
+    "nameDot": "Celup satu",
+    "nameRow": "Celup sebaris",
+    "nameCol": "Celup sekolom",
+    "nameId": "Cap diagonal",
+    "nameLt": "Cap x < y",
+    "nameGt": "Cap x > y",
+    "nameAll": "Cap penuh",
+    "noteDot": "Celup satu: klik sebuah simpul untuk mencelupnya (satu tetes). Klik simpul yang sudah merah untuk mencabut celupannya; tetesnya tidak kembali.",
+    "noteRow": "Celup sebaris: klik simpul mana saja, seluruh barisnya ikut tercelup, yaitu semua $\\langle x, y \\rangle$ dengan unsur pertama $x$ yang sama.",
+    "noteCol": "Celup sekolom: klik simpul mana saja, seluruh kolomnya ikut tercelup, yaitu semua $\\langle x, y \\rangle$ dengan unsur kedua $y$ yang sama.",
+    "noteId": "Cap diagonal: mencelup $\\mathrm{Id}_A = \\{\\langle x, x \\rangle \\mid x \\in A\\}$, setiap unsur dengan dirinya sendiri. Klik tikar untuk mengecap.",
+    "noteLt": "Cap $x < y$: mencelup semua $\\langle x, y \\rangle$ dengan $x < y$, belahan kanan diagonal. Klik tikar untuk mengecap.",
+    "noteGt": "Cap $x > y$: mencelup semua $\\langle x, y \\rangle$ dengan $x > y$, belahan kiri diagonal. Klik tikar untuk mengecap.",
+    "noteAll": "Cap penuh: mencelup seluruh $A^2$, setiap pasangan tanpa kecuali. Klik tikar untuk mengecap.",
+    "choiceSign": "{n} · {sign}",
+    "choiceWrong": "✕ {sign}",
+    "stamped": "{name}: {count} simpul tercelup sekaligus. Celupan lama tetap ada; cap hanya menambah, seperti gabungan.",
+    "noUses": "{name} sudah habis.",
+    "noDye": "Pewarna habis. Pakai cap, cabut celupan yang salah, atau serahkan tikar.",
+    "unpicked": "Celupan di ${pair}$ dicabut. Tetes pewarnanya tidak kembali.",
+    "locked": "Tikar tua tidak boleh diubah. Baca polanya, lalu pilih aturannya di rak.",
+    "pickChoice": "Tikar ini sudah jadi. Pilih aturan yang cocok dengan polanya di rak kanan (atau tekan 1–4).",
+    "firstDot": "Kamu mencelup ${pair}$: baris ${x}$, lalu kolom ${y}$. Mencelupnya berarti menyatakan ${x} \\, {name} \\, {y}$.",
+    "whySwap": "${pair}$ berarti ${x} \\, {name} \\, {y}$: baris dulu, lalu kolom. Yang dipesan justru ${swap}$, simpul di seberang diagonal.",
+    "whyExtra": "${pair}$ tidak termasuk: ${test}$ salah.",
+    "whyMissing": "${pair}$ juga harus dicelup: ${test}$ benar.",
+    "whyChoiceExtra": "Kalau polanya ${choice}$, simpul ${pair}$ mesti bercelup, padahal di tikar ini polos.",
+    "whyChoiceMissing": "Di tikar ini ${pair}$ bercelup, padahal aturan ${choice}$ tidak memuatnya.",
+    "failedMore": "(Salah celup: {extra}, belum dicelup: {missing}.)",
+    "loseChances": "Kesempatan habis. {why} Coba lagi: periksa aturannya simpul demi simpul, baris dulu lalu kolom.",
+    "loseTime": "Pasar sudah tutup sebelum semua pesanan selesai. Cap menghemat waktu: banyak relasi adalah gabungan pola yang sudah kamu kenal.",
+    "loseDye": "Pewarna dan cap habis, padahal tikar belum lengkap. {why}",
+    "winNote": "Pemeriksaan gagal: {failed}. Waktu: {time}."
+  },
+  "levels": [
+    {
+      "id": "celupan-pertama",
+      "name": "Celupan Pertama",
+      "briefing": "Benang pakan di kiri adalah baris, membawa unsur pertama. Benang lungsin di belakang adalah kolom, membawa unsur kedua. Simpul di baris $x$ dan kolom $y$ adalah pasangan $\\langle x, y \\rangle$. Mbok Darmi memesan tikar kecil dengan tiga simpul tertentu. Klik simpul untuk mencelupnya, lalu pukul kentongan untuk menyerahkan.",
+      "objective": "Celup tepat tiga simpul pesanan Mbok Darmi, lalu serahkan",
+      "insight": "Tikar adalah himpunan simpul, dan setiap simpul adalah pasangan terurut: baris dulu, lalu kolom. Karena itu $\\langle 3, 1 \\rangle$ dan $\\langle 1, 3 \\rangle$ adalah dua simpul berbeda. Himpunan pasangan seperti $R$ inilah yang disebut relasi; $3 \\, R \\, 1$ hanyalah cara lain menulis $\\langle 3, 1 \\rangle \\in R$.",
+      "formula": "x \\mathrel{R} y \\iff \\langle x, y \\rangle \\in R",
+      "estimatedSeconds": 80,
+      "spec": {
+        "name": "A",
+        "members": [
+          "1",
+          "2",
+          "3"
+        ],
+        "orders": [
+          {
+            "kind": "weave",
+            "customer": "Mbok Darmi",
+            "sign": [
+              "R = {⟨1,2⟩, ⟨3,1⟩, ⟨2,2⟩}",
+              "baris dulu, lalu kolom"
+            ],
+            "say": "Mbok Darmi memesan tikar bermotif tiga simpul: $R = \\{\\langle 1, 2 \\rangle, \\langle 3, 1 \\rangle, \\langle 2, 2 \\rangle\\}$. Cari barisnya (unsur pertama), lalu kolomnya (unsur kedua).",
+            "done": "Rapi! Tiga simpul, tiga pasangan: tikar ini adalah relasi $R$ pada $A = \\{1, 2, 3\\}$.",
+            "rule": {
+              "pairs": [
+                [
+                  "1",
+                  "2"
+                ],
+                [
+                  "3",
+                  "1"
+                ],
+                [
+                  "2",
+                  "2"
+                ]
+              ]
+            },
+            "name": "R",
+            "test": "{x} \\, R \\, {y}",
+            "look": [
+              "#7a3b5a",
+              "#d9a032"
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "kind": "dot",
+            "uses": 5
+          }
+        ],
+        "chances": 3,
+        "time": 150,
+        "par": 70
+      }
+    },
+    {
+      "id": "kurang-dari",
+      "name": "Tikar Kurang Dari",
+      "briefing": "Pak Lurah tidak menyebut simpulnya satu per satu; ia memberi aturan: celup $\\langle x, y \\rangle$ bila $x$ kurang dari $y$. Periksa setiap simpul dengan aturan itu. Pewarna hanya sedikit lebih banyak dari yang perlu.",
+      "objective": "Tenun tikar “kurang dari”: semua ⟨x, y⟩ dengan x < y",
+      "insight": "Himpunan $L = \\{\\langle x, y \\rangle \\mid x < y\\}$ menyimpan semua yang perlu diketahui tentang “kurang dari”: $x < y$ tepat bila $\\langle x, y \\rangle \\in L$. Pada tabel pasangan yang ditulis baris demi baris, simpul-simpul ini ada di atas diagonal (di tikar: belahan kanan). Diagonalnya polos, sebab tak ada yang kurang dari dirinya sendiri.",
+      "formula": "L = \\{\\langle x, y \\rangle \\in A^2 \\mid x < y\\}",
+      "estimatedSeconds": 100,
+      "spec": {
+        "name": "A",
+        "members": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "orders": [
+          {
+            "kind": "weave",
+            "customer": "Pak Lurah",
+            "sign": [
+              "L = {⟨x,y⟩ ∈ A² | x < y}",
+              "“x kurang dari y”"
+            ],
+            "say": "Pak Lurah memesan tikar “kurang dari”: celup setiap simpul $\\langle x, y \\rangle$ dengan $x < y$. Ingat, $x$ dari baris dan $y$ dari kolom.",
+            "done": "Tikar $L$ selesai: semua simpulnya di belahan kanan diagonal. Himpunan pasangan ini adalah relasi $<$ itu sendiri.",
+            "rule": {
+              "rel": "lt"
+            },
+            "name": "L",
+            "test": "{x} < {y}",
+            "diagNote": "Tak ada bilangan yang kurang dari dirinya sendiri, jadi diagonal tetap polos: relasi seperti ini disebut irefleksif.",
+            "look": [
+              "#1f5c6e",
+              "#b58124"
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "kind": "dot",
+            "uses": 8
+          }
+        ],
+        "chances": 3,
+        "time": 180,
+        "par": 90
+      }
+    },
+    {
+      "id": "pola-diagonal",
+      "name": "Pola Diagonal",
+      "briefing": "Dua pesanan hari ini. Sepasang pengantin ingin tikar “kembar”: setiap unsur berpasangan dengan dirinya sendiri. Lalu Pak Camat ingin kebalikan tikar Pak Lurah: “lebih dari”. Perhatikan di mana pola masing-masing jatuh.",
+      "objective": "Tenun tikar identitas, lalu tikar “lebih dari”",
+      "insight": "Diagonal adalah relasi identitas $\\mathrm{Id}_A$: setiap benda berelasi dengan dirinya dan tidak dengan yang lain. Relasi “lebih dari” $G$ jatuh di bawah diagonal (di tikar: belahan kiri), cermin dari $L$. Baik $L$ maupun $G$ tidak memuat satu pun simpul diagonal: keduanya irefleksif, dan urutan yang irefleksif disebut urutan ketat.",
+      "formula": "\\mathrm{Id}_A = \\{\\langle x, x \\rangle \\mid x \\in A\\}",
+      "estimatedSeconds": 140,
+      "spec": {
+        "name": "A",
+        "members": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "orders": [
+          {
+            "kind": "weave",
+            "customer": "Pengantin",
+            "sign": [
+              "Id = {⟨x,x⟩ | x ∈ A}",
+              "setiap unsur dengan dirinya"
+            ],
+            "say": "Sepasang pengantin memesan tikar “kembar”: celup setiap $\\langle x, x \\rangle$, unsur yang berpasangan dengan dirinya sendiri.",
+            "done": "Itulah diagonal: relasi identitas $\\mathrm{Id}_A$.",
+            "rule": {
+              "rel": "eq"
+            },
+            "name": "\\mathrm{Id}_A",
+            "test": "{x} = {y}",
+            "look": [
+              "#b83b2a",
+              "#e7dcc6"
+            ]
+          },
+          {
+            "kind": "weave",
+            "customer": "Pak Camat",
+            "sign": [
+              "G = {⟨x,y⟩ ∈ A² | x > y}",
+              "“x lebih dari y”"
+            ],
+            "say": "Pak Camat memesan tikar “lebih dari”: semua $\\langle x, y \\rangle$ dengan $x > y$. Urutan menentukan sisi!",
+            "done": "Tikar $G$ selesai: belahan kiri diagonal, cermin dari $L$, dan diagonalnya tetap polos.",
+            "rule": {
+              "rel": "gt"
+            },
+            "name": "G",
+            "test": "{x} > {y}",
+            "diagNote": "Tak ada bilangan yang lebih dari dirinya sendiri, jadi diagonal tetap polos: $G$ irefleksif, sebuah urutan ketat.",
+            "look": [
+              "#4a7c59",
+              "#181c26"
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "kind": "dot",
+            "uses": 19
+          }
+        ],
+        "chances": 3,
+        "time": 270,
+        "par": 150
+      }
+    },
+    {
+      "id": "gabungan-dua-pola",
+      "name": "Gabungan Dua Pola",
+      "briefing": "Bu Kades dan Pak Mantri memesan tikar “kurang dari atau sama dengan” dan “lebih dari atau sama dengan”. Pewarna tinggal tiga tetes, tetapi rak kini berisi cap: cap $x < y$, cap $x > y$ dan dua cap diagonal. Arahkan penunjuk ke sebuah cap untuk melihat polanya di tikar, pilih, lalu klik tikar.",
+      "objective": "Tenun tikar ≤ dan tikar ≥ dengan cap",
+      "insight": "“Kurang dari atau sama dengan” berarti “kurang dari” atau “sama dengan”, jadi tikarnya adalah gabungan dua pola: $K = L \\cup \\mathrm{Id}_A$. Begitu pula $H = G \\cup \\mathrm{Id}_A$. $L$, $G$, $K$ dan $H$ semuanya disebut urutan; bedanya, $K$ dan $H$ memuat diagonal, sedangkan $L$ dan $G$ tidak.",
+      "formula": "K = L \\cup \\mathrm{Id}_A, \\qquad H = G \\cup \\mathrm{Id}_A",
+      "estimatedSeconds": 110,
+      "spec": {
+        "name": "A",
+        "members": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "orders": [
+          {
+            "kind": "weave",
+            "customer": "Bu Kades",
+            "sign": [
+              "K = {⟨x,y⟩ ∈ A² | x ≤ y}",
+              "≤ : kurang dari atau sama"
+            ],
+            "say": "Bu Kades memesan tikar $K$: semua $\\langle x, y \\rangle$ dengan $x \\le y$, artinya $x < y$ atau $x = y$. Pewarna tinggal sedikit; manfaatkan cap di rak.",
+            "done": "Dua cap, satu tikar: $K = L \\cup \\mathrm{Id}_A$. Relasi $\\le$ adalah gabungan $<$ dan identitas.",
+            "rule": {
+              "rel": "le"
+            },
+            "name": "K",
+            "test": "{x} \\le {y}",
+            "look": [
+              "#b58124",
+              "#4a7c59"
+            ]
+          },
+          {
+            "kind": "weave",
+            "customer": "Pak Mantri",
+            "sign": [
+              "H = {⟨x,y⟩ ∈ A² | x ≥ y}",
+              "≥ : lebih dari atau sama"
+            ],
+            "say": "Pak Mantri memesan tikar $H$: semua $\\langle x, y \\rangle$ dengan $x \\ge y$.",
+            "done": "$H = G \\cup \\mathrm{Id}_A$: lebih dari atau sama dengan. Berbeda dengan $L$ dan $G$, tikar $K$ dan $H$ memuat diagonal.",
+            "rule": {
+              "rel": "ge"
+            },
+            "name": "H",
+            "test": "{x} \\ge {y}",
+            "look": [
+              "#4a4f5c",
+              "#c9794a"
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "kind": "dot",
+            "uses": 3
+          },
+          {
+            "kind": "lt",
+            "uses": 1
+          },
+          {
+            "kind": "gt",
+            "uses": 1
+          },
+          {
+            "kind": "id",
+            "uses": 2
+          }
+        ],
+        "chances": 3,
+        "time": 200,
+        "par": 100
+      }
+    },
+    {
+      "id": "polos-dan-penuh",
+      "name": "Tikar Polos, Tikar Penuh",
+      "briefing": "Tiga pemesan dengan aturan yang tak biasa. Ada aturan yang tak dipenuhi pasangan mana pun, ada yang dipenuhi semuanya. Pikirkan dulu sebelum mencelup: kadang tikar terbaik adalah tikar yang tidak dicelup sama sekali.",
+      "objective": "Selesaikan tiga pesanan: kosong, penuh, dan “tidak sama”",
+      "insight": "Menurut definisi, himpunan bagian apa pun dari $A^2$ adalah relasi. Tikar polos adalah relasi kosong $\\emptyset$, yang tak dimiliki pasangan mana pun; tikar penuh adalah relasi universal $A^2$, yang dimiliki setiap pasangan. Tikar “tidak sama” adalah $L \\cup G$: semua kecuali diagonal.",
+      "formula": "\\emptyset \\subseteq A^2, \\qquad A^2 \\subseteq A^2",
+      "estimatedSeconds": 120,
+      "spec": {
+        "name": "A",
+        "members": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "orders": [
+          {
+            "kind": "weave",
+            "customer": "Pak Dalang",
+            "sign": [
+              "P = {⟨x,y⟩ | x < y dan y < x}"
+            ],
+            "say": "Pak Dalang memesan tikar $P$: semua $\\langle x, y \\rangle$ dengan $x < y$ dan sekaligus $y < x$. Pikirkan dulu sebelum mencelup.",
+            "done": "Tak ada pasangan yang memenuhi, jadi tikar polos pun sah: inilah relasi kosong $\\emptyset$.",
+            "rule": {
+              "and": [
+                {
+                  "rel": "lt"
+                },
+                {
+                  "rel": "gt"
+                }
+              ]
+            },
+            "name": "P",
+            "test": "{x} < {y} \\text{ dan } {y} < {x}",
+            "look": [
+              "#181c26",
+              "#b83b2a"
+            ]
+          },
+          {
+            "kind": "weave",
+            "customer": "Balai Desa",
+            "sign": [
+              "U = A × A",
+              "setiap pasangan"
+            ],
+            "say": "Balai desa memesan tikar $U = A \\times A$: setiap pasangan tanpa kecuali.",
+            "done": "Seluruh $A^2$ tercelup: relasi universal, yang dimiliki setiap pasangan.",
+            "rule": {
+              "rel": "all"
+            },
+            "name": "U",
+            "test": "\\langle {x}, {y} \\rangle \\in A^2",
+            "look": [
+              "#1f5c6e",
+              "#e7dcc6"
+            ]
+          },
+          {
+            "kind": "weave",
+            "customer": "Pak Guru",
+            "sign": [
+              "N = {⟨x,y⟩ ∈ A² | x ≠ y}",
+              "“tidak sama dengan”"
+            ],
+            "say": "Pak Guru memesan tikar $N$: semua $\\langle x, y \\rangle$ dengan $x \\neq y$.",
+            "done": "$N = L \\cup G$: semua kecuali diagonal.",
+            "rule": {
+              "rel": "ne"
+            },
+            "name": "N",
+            "test": "{x} \\neq {y}",
+            "look": [
+              "#c9794a",
+              "#181c26"
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "kind": "dot",
+            "uses": 3
+          },
+          {
+            "kind": "all",
+            "uses": 1
+          },
+          {
+            "kind": "lt",
+            "uses": 1
+          },
+          {
+            "kind": "gt",
+            "uses": 1
+          }
+        ],
+        "chances": 3,
+        "time": 220,
+        "par": 110
+      }
+    },
+    {
+      "id": "pesanan-aneh",
+      "name": "Pesanan Aneh",
+      "briefing": "Seorang juragan membawa aturan yang aneh dan tikar besar, $A = \\{0, 1, \\dots, 7\\}$. Aturan seaneh apa pun tetap menentukan himpunan pasangan, jadi tetap sebuah relasi. Rak berisi celup sebaris dan celup sekolom: baris memegang $x$, kolom memegang $y$.",
+      "objective": "Tenun tikar E, lalu tikar F",
+      "insight": "Tak ada relasi yang “terlalu aneh”: $E = \\{\\langle x, y \\rangle \\mid x > 5 \\text{ atau } y \\cdot x \\ge 34\\}$ sama sahnya dengan $<$. Syarat pada unsur pertama mengisi baris, syarat pada unsur kedua mengisi kolom. Satu-satunya simpul “nyasar” $\\langle 5, 7 \\rangle$ ada karena $7 \\cdot 5 = 35$.",
+      "formula": "E = \\{\\langle x, y \\rangle \\mid x > 5 \\text{ atau } y \\cdot x \\ge 34\\}",
+      "estimatedSeconds": 140,
+      "spec": {
+        "name": "A",
+        "members": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "orders": [
+          {
+            "kind": "weave",
+            "customer": "Juragan Kopra",
+            "sign": [
+              "E = {⟨x,y⟩ | x > 5 atau y·x ≥ 34}",
+              "aturan aneh pun tetap relasi"
+            ],
+            "say": "Juragan Kopra memesan tikar $E$: celup $\\langle x, y \\rangle$ bila $x > 5$ atau $y \\cdot x \\ge 34$. Syarat mana yang mengisi baris?",
+            "done": "Tikar $E$ selesai: dua baris penuh ($x = 6$ dan $x = 7$) dan satu simpul $\\langle 5, 7 \\rangle$.",
+            "rule": {
+              "or": [
+                {
+                  "x": {
+                    "op": ">",
+                    "k": 5
+                  }
+                },
+                {
+                  "xy": {
+                    "op": ">=",
+                    "k": 34
+                  }
+                }
+              ]
+            },
+            "name": "E",
+            "test": "{x} > 5 \\text{ atau } {y} \\cdot {x} \\ge 34",
+            "look": [
+              "#7a5236",
+              "#d9a032"
+            ]
+          },
+          {
+            "kind": "weave",
+            "customer": "Bu Lurah",
+            "sign": [
+              "F = {⟨x,y⟩ ∈ A² | y = 0}"
+            ],
+            "say": "Bu Lurah memesan tikar $F$: semua $\\langle x, y \\rangle$ dengan $y = 0$. Kali ini syaratnya pada unsur kedua.",
+            "done": "$y = 0$ mengunci unsur kedua: satu kolom penuh, $A \\times \\{0\\}$.",
+            "rule": {
+              "y": {
+                "op": "=",
+                "k": 0
+              }
+            },
+            "name": "F",
+            "test": "{y} = 0",
+            "look": [
+              "#4a7c59",
+              "#b83b2a"
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "kind": "dot",
+            "uses": 4
+          },
+          {
+            "kind": "row",
+            "uses": 2
+          },
+          {
+            "kind": "col",
+            "uses": 1
+          }
+        ],
+        "chances": 3,
+        "time": 260,
+        "par": 130
+      }
+    },
+    {
+      "id": "tikar-tua",
+      "name": "Membaca Tikar Tua",
+      "briefing": "Nenek Inah menemukan tiga tikar tua bermotif nila di lumbung. Kali ini kamu tidak menenun: baca polanya, simpul mana yang bercelup dan mana yang polos, lalu pilih aturan yang cocok di rak. Hati-hati, dua aturan yang ditulis berbeda bisa saja memilih pasangan yang sama.",
+      "objective": "Pilih aturan yang cocok untuk tiga tikar tua",
+      "insight": "Sebuah relasi adalah himpunan pasangannya, bukan cara menuliskannya. $\\{\\langle x, y \\rangle \\mid y < x\\}$ dan $\\{\\langle x, y \\rangle \\mid x > y\\}$ memuat pasangan yang persis sama, jadi keduanya relasi yang sama. Untuk membaca tikar, periksa diagonal dulu: memuat diagonal atau tidak membedakan $\\le$ dari $<$.",
+      "formula": "\\{\\langle x, y \\rangle \\mid y < x\\} = \\{\\langle x, y \\rangle \\mid x > y\\}",
+      "estimatedSeconds": 100,
+      "spec": {
+        "name": "A",
+        "members": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "orders": [
+          {
+            "kind": "decode",
+            "customer": "Nenek Inah",
+            "sign": [
+              "Tikar ini pola apa?",
+              "pilih aturannya di rak"
+            ],
+            "say": "Tikar tua pertama. Simpul mana yang bercelup nila? Periksa diagonalnya juga, lalu pilih aturannya di rak.",
+            "done": "Benar: diagonal ikut bercelup, jadi polanya $x \\le y$, bukan $x < y$.",
+            "rule": {
+              "rel": "le"
+            },
+            "name": "K",
+            "look": [
+              "#4a4f5c",
+              "#e7dcc6"
+            ],
+            "choices": [
+              {
+                "sign": "x < y",
+                "tex": "x < y",
+                "rule": {
+                  "rel": "lt"
+                }
+              },
+              {
+                "sign": "x ≤ y",
+                "tex": "x \\le y",
+                "rule": {
+                  "rel": "le"
+                }
+              },
+              {
+                "sign": "x > y",
+                "tex": "x > y",
+                "rule": {
+                  "rel": "gt"
+                }
+              },
+              {
+                "sign": "x ≥ y",
+                "tex": "x \\ge y",
+                "rule": {
+                  "rel": "ge"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "decode",
+            "customer": "Nenek Inah",
+            "sign": [
+              "Tikar ini pola apa?",
+              "pilih aturannya di rak"
+            ],
+            "say": "Tikar tua kedua. Aturannya ditulis dengan cara yang tak biasa; bandingkan himpunan pasangannya, bukan bunyinya.",
+            "done": "Benar: $y < x$ sama dengan $x > y$. Aturan yang memilih pasangan yang sama memberi relasi yang sama, karena relasi adalah himpunan.",
+            "rule": {
+              "rel": "gt"
+            },
+            "name": "G",
+            "look": [
+              "#4a4f5c",
+              "#e7dcc6"
+            ],
+            "choices": [
+              {
+                "sign": "x < y",
+                "tex": "x < y",
+                "rule": {
+                  "rel": "lt"
+                }
+              },
+              {
+                "sign": "x ≥ y",
+                "tex": "x \\ge y",
+                "rule": {
+                  "rel": "ge"
+                }
+              },
+              {
+                "sign": "y < x",
+                "tex": "y < x",
+                "rule": {
+                  "rel": "gt"
+                }
+              },
+              {
+                "sign": "y ≤ x",
+                "tex": "y \\le x",
+                "rule": {
+                  "rel": "ge"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "decode",
+            "customer": "Nenek Inah",
+            "sign": [
+              "Tikar ini pola apa?",
+              "pilih aturannya di rak"
+            ],
+            "say": "Tikar tua ketiga, motifnya miring ke arah lain. Hitung tiap simpul yang bercelup.",
+            "done": "Benar: $x + y = 5$ membentuk diagonal silang. Pola apa pun boleh: setiap himpunan bagian $A^2$ adalah relasi.",
+            "rule": {
+              "sum": {
+                "op": "=",
+                "k": 5
+              }
+            },
+            "name": "S",
+            "look": [
+              "#4a4f5c",
+              "#e7dcc6"
+            ],
+            "choices": [
+              {
+                "sign": "x · y = 4",
+                "tex": "x \\cdot y = 4",
+                "rule": {
+                  "xy": {
+                    "op": "=",
+                    "k": 4
+                  }
+                }
+              },
+              {
+                "sign": "x + y = 5",
+                "tex": "x + y = 5",
+                "rule": {
+                  "sum": {
+                    "op": "=",
+                    "k": 5
+                  }
+                }
+              },
+              {
+                "sign": "x = y",
+                "tex": "x = y",
+                "rule": {
+                  "rel": "eq"
+                }
+              },
+              {
+                "sign": "x + y < 5",
+                "tex": "x + y < 5",
+                "rule": {
+                  "sum": {
+                    "op": "<",
+                    "k": 5
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "chances": 3,
+        "time": 200,
+        "par": 90
+      }
+    },
+    {
+      "id": "himpunan-bagian",
+      "name": "Tikar Himpunan Bagian",
+      "briefing": "Bu Guru memesan tikar besar 8 × 8 untuk kelas. Anggota $A$ kali ini adalah himpunan: semua himpunan bagian dari $\\{a, b, c\\}$, yaitu $\\wp(\\{a, b, c\\})$. Celup $\\langle X, Y \\rangle$ bila $X \\subseteq Y$. Pikirkan baris $\\emptyset$, kolom $\\{a, b, c\\}$ dan diagonalnya: rak punya alat yang pas.",
+      "objective": "Tenun relasi ⊆ pada ℘({a, b, c})",
+      "insight": "Relasi $\\subseteq$ pada $\\wp(\\{a, b, c\\})$ memuat 27 pasangan. Diagonal seluruhnya ikut, sebab setiap himpunan adalah himpunan bagian dari dirinya sendiri; baris $\\emptyset$ penuh, sebab $\\emptyset \\subseteq Y$ untuk setiap $Y$; kolom $\\{a, b, c\\}$ penuh, sebab semua anggota $\\wp(\\{a, b, c\\})$ termuat di dalamnya.",
+      "formula": "\\{\\langle X, Y \\rangle \\in \\wp(\\{a,b,c\\})^2 \\mid X \\subseteq Y\\}",
+      "estimatedSeconds": 170,
+      "spec": {
+        "name": "℘",
+        "members": [
+          "∅",
+          "{a}",
+          "{b}",
+          "{c}",
+          "{a,b}",
+          "{a,c}",
+          "{b,c}",
+          "{a,b,c}"
+        ],
+        "tex": [
+          "\\emptyset",
+          "\\{a\\}",
+          "\\{b\\}",
+          "\\{c\\}",
+          "\\{a, b\\}",
+          "\\{a, c\\}",
+          "\\{b, c\\}",
+          "\\{a, b, c\\}"
+        ],
+        "sets": [
+          [],
+          [
+            "a"
+          ],
+          [
+            "b"
+          ],
+          [
+            "c"
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "c"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "orders": [
+          {
+            "kind": "weave",
+            "customer": "Bu Guru",
+            "sign": [
+              "S = {⟨X,Y⟩ | X ⊆ Y}",
+              "X, Y ∈ ℘({a,b,c})"
+            ],
+            "say": "Bu Guru memesan tikar $S$: celup $\\langle X, Y \\rangle$ bila $X \\subseteq Y$. Baris memegang $X$, kolom memegang $Y$.",
+            "done": "27 simpul: inilah relasi $\\subseteq$ pada $\\wp(\\{a, b, c\\})$.",
+            "rule": {
+              "rel": "sub"
+            },
+            "name": "S",
+            "test": "{x} \\subseteq {y}",
+            "look": [
+              "#7a3b5a",
+              "#4a7c59"
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "kind": "dot",
+            "uses": 9
+          },
+          {
+            "kind": "row",
+            "uses": 1
+          },
+          {
+            "kind": "col",
+            "uses": 1
+          },
+          {
+            "kind": "id",
+            "uses": 1
+          }
+        ],
+        "chances": 3,
+        "time": 300,
+        "par": 170
+      }
+    },
+    {
+      "id": "pameran-tikar",
+      "name": "Pameran Tikar",
+      "briefing": "Hari pameran! Tiga pesanan terakhir menggabungkan semuanya: tikar urutan dengan cap, sebuah tikar tua untuk dibaca, dan tikar gabungan kolom dengan diagonal. Pewarna, cap, kesempatan dan waktu dipakai bersama untuk ketiganya.",
+      "objective": "Selesaikan tiga pesanan pameran",
+      "insight": "Kamu kini membaca dan menenun relasi sebagai himpunan: urutan $\\ge$ sebagai $G \\cup \\mathrm{Id}_A$, “tidak sama” sebagai $A^2$ tanpa diagonal, dan aturan campuran sebagai gabungan kolom dan diagonal. Setiap tikar adalah satu himpunan bagian dari $A^2$, dan setiap himpunan bagian dari $A^2$ adalah satu tikar.",
+      "formula": "R \\subseteq A^2",
+      "estimatedSeconds": 180,
+      "spec": {
+        "name": "A",
+        "members": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "orders": [
+          {
+            "kind": "weave",
+            "customer": "Pak Kepala Desa",
+            "sign": [
+              "H = {⟨x,y⟩ ∈ A² | x ≥ y}"
+            ],
+            "say": "Pak Kepala Desa memesan tikar $H$: semua $\\langle x, y \\rangle$ dengan $x \\ge y$. Hemat capmu, masih ada pesanan lain.",
+            "done": "$H = G \\cup \\mathrm{Id}_A$, rapi dalam dua cap.",
+            "rule": {
+              "rel": "ge"
+            },
+            "name": "H",
+            "test": "{x} \\ge {y}",
+            "look": [
+              "#1f5c6e",
+              "#b58124"
+            ]
+          },
+          {
+            "kind": "decode",
+            "customer": "Nenek Inah",
+            "sign": [
+              "Tikar ini pola apa?",
+              "pilih aturannya di rak"
+            ],
+            "say": "Nenek Inah membawa satu tikar tua lagi untuk pameran. Aturan mana yang cocok?",
+            "done": "Benar: semua kecuali diagonal, $L \\cup G$, yaitu $x \\neq y$.",
+            "rule": {
+              "rel": "ne"
+            },
+            "name": "N",
+            "look": [
+              "#4a4f5c",
+              "#e7dcc6"
+            ],
+            "choices": [
+              {
+                "sign": "x < y",
+                "tex": "x < y",
+                "rule": {
+                  "rel": "lt"
+                }
+              },
+              {
+                "sign": "A × A",
+                "tex": "A \\times A",
+                "rule": {
+                  "rel": "all"
+                }
+              },
+              {
+                "sign": "x ≠ y",
+                "tex": "x \\neq y",
+                "rule": {
+                  "rel": "ne"
+                }
+              },
+              {
+                "sign": "∅",
+                "tex": "\\emptyset",
+                "rule": {
+                  "rel": "none"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "weave",
+            "customer": "Panitia Pameran",
+            "sign": [
+              "Q = {⟨x,y⟩ | y > 4 atau x = y}"
+            ],
+            "say": "Panitia memesan tikar $Q$: celup $\\langle x, y \\rangle$ bila $y > 4$ atau $x = y$. Syarat $y > 4$ menyangkut unsur kedua.",
+            "done": "Tikar $Q$ selesai: dua kolom ($y = 5$ dan $y = 6$) digabung dengan diagonal.",
+            "rule": {
+              "or": [
+                {
+                  "y": {
+                    "op": ">",
+                    "k": 4
+                  }
+                },
+                {
+                  "rel": "eq"
+                }
+              ]
+            },
+            "name": "Q",
+            "test": "{y} > 4 \\text{ atau } {x} = {y}",
+            "look": [
+              "#b83b2a",
+              "#1f5c6e"
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "kind": "dot",
+            "uses": 5
+          },
+          {
+            "kind": "col",
+            "uses": 2
+          },
+          {
+            "kind": "gt",
+            "uses": 1
+          },
+          {
+            "kind": "id",
+            "uses": 2
+          }
+        ],
+        "chances": 3,
+        "time": 330,
+        "par": 190
+      }
+    }
+  ]
+}

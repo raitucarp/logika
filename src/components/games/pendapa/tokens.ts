@@ -1,0 +1,78 @@
+import * as THREE from "three";
+import { match } from "ts-pattern";
+import { makeBlock, makeRisoMaterial, makeTextSprite, makeToken, pickable, shadowed } from "../engine";
+import type { GamePalette } from "../engine";
+import { TEXT } from "./layout";
+import type { ObjectSpec } from "./types";
+
+/**
+ * Things that ride in the boxes: kepeng coins (numbers), small woven bakul
+ * (sets that hold other things) and a pala nut (a thing with no members).
+ * Each has its own silhouette and its name written above it.
+ */
+
+const BAKUL = "#c8a060";
+
+export const disposeSprite = (s: THREE.Sprite) => {
+  s.material.map?.dispose();
+  s.material.dispose();
+};
+
+export const hitMaterial = () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+
+function body(obj: ObjectSpec, palette: GamePalette): THREE.Object3D {
+  return match(obj.look)
+    .with("kepeng", () => {
+      const g = new THREE.Group();
+      const coin = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 22), makeRisoMaterial({ color: palette.gold, metalness: 0.5, roughness: 0.4 })));
+      coin.position.y = 0.03;
+      const hole = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.065, 0.08), makeRisoMaterial({ color: palette.ink }));
+      hole.position.y = 0.035;
+      g.add(coin, hole);
+      return g;
+    })
+    .with("bakul", () => {
+      const g = new THREE.Group();
+      const weave = makeRisoMaterial({ color: BAKUL, halftone: 0.5 });
+      weave.side = THREE.DoubleSide;
+      const wall = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.15, 0.24, 14, 1, true), weave));
+      wall.position.y = 0.12;
+      const floor = new THREE.Mesh(new THREE.CircleGeometry(0.15, 14), weave);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = 0.01;
+      g.add(wall, floor);
+      return g;
+    })
+    .with("pala", () => makeToken("pala"))
+    .exhaustive();
+}
+
+export interface TokenView {
+  group: THREE.Group;
+  label: THREE.Sprite;
+}
+
+/** A token with its name above; `scale` sizes it (smaller inside a basket). */
+export function makeObjectToken(obj: ObjectSpec, palette: GamePalette, ui: number, scale = 1, labelY = 0.55, text = TEXT.small): TokenView {
+  const group = new THREE.Group();
+  const b = body(obj, palette);
+  b.scale.setScalar(scale);
+  const label = makeTextSprite(obj.name, { color: palette.ink, background: palette.paper, border: palette.inkSoft, size: text * ui });
+  label.position.y = labelY;
+  label.material.depthTest = false;
+  label.renderOrder = 8;
+  group.add(b, label);
+  return { group, label };
+}
+
+/** A tray token: a token on a small wooden stand, with a generous click area. */
+export function makeTrayToken(obj: ObjectSpec, palette: GamePalette, ui: number) {
+  const group = pickable(new THREE.Group(), { token: obj.id });
+  const stand = makeBlock(0.72, 0.08, 0.72, { color: "#a8794c", halftone: 0.4 }, 0.06);
+  const token = makeObjectToken(obj, palette, ui, 1.35, 0.78);
+  token.group.position.y = 0.09;
+  const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.1, 12), hitMaterial());
+  hit.position.y = 0.55;
+  group.add(stand, token.group, hit);
+  return { group, token };
+}

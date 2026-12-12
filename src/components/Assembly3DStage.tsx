@@ -16,6 +16,9 @@ import { buildBambooBeadsDiorama } from "./assembly3d/diorama-bamboo-beads";
 import { buildTwinPondsDiorama } from "./assembly3d/diorama-twin-ponds";
 import { buildCoordinateBridgeDiorama } from "./assembly3d/diorama-coordinate-bridge";
 import { buildMirrorVortexDiorama } from "./assembly3d/diorama-mirror-vortex";
+import { buildThreeObjectionsDiorama } from "./assembly3d/diorama-three-objections";
+import { buildWovenMatDiorama } from "./assembly3d/diorama-woven-mat";
+import { buildSevenBadgesDiorama } from "./assembly3d/diorama-seven-badges";
 import { attachAssemblyController } from "./assembly3d/raycast-controller";
 import { StageChrome } from "./assembly3d/StageChrome";
 
@@ -74,6 +77,9 @@ export function Assembly3DStage({
       .with("twin-ponds", () => buildTwinPondsDiorama)
       .with("coordinate-bridge", () => buildCoordinateBridgeDiorama)
       .with("mirror-vortex", () => buildMirrorVortexDiorama)
+      .with("three-objections", () => buildThreeObjectionsDiorama)
+      .with("woven-mat", () => buildWovenMatDiorama)
+      .with("seven-badges", () => buildSevenBadgesDiorama)
       .exhaustive();
     buildDiorama(studio.root, pbr, studio.registerPart);
 

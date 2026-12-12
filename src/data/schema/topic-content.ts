@@ -19,16 +19,11 @@ import type {
   AnimationSceneData,
   AssemblyPart3D,
   AssemblyStageVariant,
-  ExtLabConfig,
-  ImportantSetsLabConfig,
   LabChallengeConfig,
   QuickDemoData,
   SourceExcerptItem,
-  SubsetsLabConfig,
-  UnionsLabConfig,
 } from "./interactive-items";
-import type { PairsLabConfig } from "./pairs-lab";
-import type { RussellLabConfig } from "./russell-lab";
+import type { TopicLabConfigs } from "./topic-labs";
 
 export interface TopicContent {
   sectionId: string;
@@ -50,16 +45,10 @@ export interface TopicContent {
     quickDemo?: QuickDemoData;
     sections: LandingSectionBlock[];
   };
-  interactive: {
+  interactive: TopicLabConfigs & {
     intro: string;
     guideSummary: string;
     challenge?: LabChallengeConfig;
-    extensionality?: ExtLabConfig;
-    subsets?: SubsetsLabConfig;
-    importantSets?: ImportantSetsLabConfig;
-    unions?: UnionsLabConfig;
-    pairs?: PairsLabConfig;
-    russell?: RussellLabConfig;
   };
   shortStory: {
     title: string;

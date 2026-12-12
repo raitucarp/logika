@@ -1,0 +1,98 @@
+import * as THREE from "three";
+import { flatMap, forEach, map, times } from "lodash-es";
+import { makeBlock, makeFigure, makeRisoMaterial, makeTextSprite, pickable, shadowed } from "../engine";
+import type { GamePalette } from "../engine";
+import { hitVolume } from "./stall";
+
+/** Things on the right quay: the inspector's pavilion, the ribbon spool, the merchant and the reject post. */
+
+const WOOD = "#8a5a36";
+const SIGN = 0.48;
+
+const sign = (text: string, palette: GamePalette, bg: string, size: number) => {
+  const s = makeTextSprite(text, { color: palette.paper, background: bg, border: palette.ink, size });
+  s.material.depthTest = false;
+  s.renderOrder = 7;
+  return s;
+};
+
+/** The inspector's pavilion: a roofed table, the inspector, and the big stamp that comes down on every check. */
+export function makeInspector(label: string, palette: GamePalette, ui = 1) {
+  const group = pickable(new THREE.Group(), { action: "check" });
+  const floor = makeBlock(1.05, 0.12, 1.05, { color: WOOD, halftone: 0.4 }, 0.06);
+  const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.42, 4), makeRisoMaterial({ color: palette.nila, halftone: 0.3 })));
+  roof.rotation.y = Math.PI / 4;
+  roof.position.y = 1.32;
+  const postGeo = new THREE.CylinderGeometry(0.035, 0.035, 1.0, 6);
+  const postMat = makeRisoMaterial({ color: WOOD });
+  const posts = flatMap([-0.42, 0.42], (x) =>
+    map([-0.42, 0.42], (z) => {
+      const p = shadowed(new THREE.Mesh(postGeo, postMat));
+      p.position.set(x, 0.62, z);
+      return p;
+    })
+  );
+  const table = makeBlock(0.55, 0.36, 0.4, { color: palette.clay, halftone: 0.4 }, 0.05);
+  table.position.set(0.12, 0.12, 0.18);
+  const figure = makeFigure(palette.nila, palette.ink);
+  figure.position.set(-0.2, 0.12, -0.16);
+  const stamp = new THREE.Group();
+  const handle = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.22, 8), makeRisoMaterial({ color: palette.gold, metalness: 0.3 })));
+  handle.position.y = 0.15;
+  const pad = makeBlock(0.2, 0.06, 0.2, { color: palette.soga }, 0.03);
+  stamp.add(handle, pad);
+  stamp.position.set(0.12, 0.56, 0.18);
+  const tag = sign(label, palette, palette.nila, SIGN * ui);
+  tag.position.y = 1.9;
+  group.add(floor, roof, table, figure, stamp, tag, hitVolume(0.6, 2.0), ...posts);
+  return { group, stamp, figure };
+}
+
+/** The spool of ribbons: one coloured roll per ribbon still free. */
+export function makeSpool(rolls: number, palette: GamePalette) {
+  const group = new THREE.Group();
+  const base = makeBlock(0.42, 0.08, 0.42, { color: WOOD, halftone: 0.4 }, 0.05);
+  const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, rolls * 0.085 + 0.2, 6), makeRisoMaterial({ color: WOOD }));
+  peg.position.y = (rolls * 0.085 + 0.2) / 2;
+  const geo = new THREE.CylinderGeometry(0.15, 0.15, 0.07, 16);
+  const inks = [palette.soga, palette.nila, palette.gold, palette.sage];
+  const stack = times(rolls, (i) => {
+    const roll = shadowed(new THREE.Mesh(geo, makeRisoMaterial({ color: inks[i % inks.length], halftone: 0.3 })));
+    roll.position.y = 0.12 + i * 0.085;
+    return roll;
+  });
+  group.add(base, peg, ...stack);
+  return { group, setLeft: (n: number) => forEach(stack, (r, i) => (r.visible = i < n)) };
+}
+
+/** The merchant who brings the contract, beside a crate of goods. */
+export function makeMerchant(palette: GamePalette) {
+  const group = new THREE.Group();
+  const crate = makeBlock(0.4, 0.3, 0.4, { color: palette.clay, halftone: 0.4 }, 0.05);
+  crate.position.set(0.32, 0, 0.12);
+  const figure = makeFigure(palette.soga, palette.gold);
+  group.add(crate, figure);
+  return { group, figure };
+}
+
+/** The reject post: a bamboo pole with a torn scroll and its sign. */
+export function makeRejectPost(label: string, palette: GamePalette, ui = 1) {
+  const group = pickable(new THREE.Group(), { action: "reject" });
+  const base = makeBlock(0.5, 0.1, 0.5, { color: palette.ink, halftone: 0.4 }, 0.05);
+  const pole = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.0, 6), makeRisoMaterial({ color: "#c9a66b" })));
+  pole.position.y = 0.55;
+  const scroll = makeBlock(0.36, 0.42, 0.05, { color: palette.paper, halftone: 0.3 }, 0.02);
+  scroll.position.set(0, 0.5, 0.06);
+  scroll.rotation.set(0, Math.PI / 4, 0.12);
+  const crossMat = makeRisoMaterial({ color: palette.soga, emissive: palette.soga, emissiveIntensity: 0.3 });
+  const cross = map([0.7, -0.7], (r) => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.4, 0.07), crossMat);
+    bar.position.set(0.03, 0.71, 0.09);
+    bar.rotation.set(0, Math.PI / 4, r);
+    return bar;
+  });
+  const tag = sign(label, palette, palette.soga, SIGN * ui);
+  tag.position.y = 1.35;
+  group.add(base, pole, scroll, tag, hitVolume(0.45, 1.5), ...cross);
+  return { group };
+}

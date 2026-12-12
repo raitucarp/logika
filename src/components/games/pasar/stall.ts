@@ -1,0 +1,83 @@
+import * as THREE from "three";
+import { map } from "lodash-es";
+import { makeBlock, makeMarker, makeRisoMaterial, makeTextSprite, makeToken, pickable, shadowed } from "../engine";
+import type { GamePalette } from "../engine";
+import type { StallSpec } from "./types";
+
+/**
+ * A floating stall: a bamboo raft with four posts, a pyramid roof in the
+ * stall's ink, its goods on the deck and its letter above the roof. A wide
+ * invisible collar makes the whole stall (letter included) easy to click.
+ */
+
+export const ANCHOR_Y = 1.02;
+export const LOOP_Y = 0.8;
+const WOOD = "#a8743f";
+const BAMBOO = "#c9a66b";
+const LABEL_Y = 1.5;
+
+export interface StallView {
+  id: string;
+  group: THREE.Group;
+  setSelected: (on: boolean) => void;
+  tick: (elapsed: number, index: number) => void;
+}
+
+/** Invisible but raycastable volume (the picker skips only `visible = false`). */
+export const hitVolume = (radius: number, height: number) => {
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius, radius, height, 12),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
+  );
+  mesh.position.y = height / 2;
+  mesh.userData.noFrame = true;
+  return mesh;
+};
+
+export function makeStall(spec: StallSpec, color: string, palette: GamePalette, ui = 1): StallView {
+  const group = pickable(new THREE.Group(), { stall: spec.id });
+  const deck = new THREE.Group();
+  const raft = makeBlock(0.9, 0.12, 0.9, { color: WOOD, halftone: 0.4 }, 0.05);
+  raft.position.y = -0.04;
+  const postGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.58, 6);
+  const postMat = makeRisoMaterial({ color: BAMBOO, halftone: 0.3 });
+  const posts = map(
+    [
+      [-0.34, -0.34],
+      [0.34, -0.34],
+      [-0.34, 0.34],
+      [0.34, 0.34],
+    ],
+    ([x, z]) => {
+      const post = shadowed(new THREE.Mesh(postGeo, postMat));
+      post.position.set(x, 0.37, z);
+      return post;
+    }
+  );
+  const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.66, 0.36, 4), makeRisoMaterial({ color, halftone: 0.3 })));
+  roof.rotation.y = Math.PI / 4;
+  roof.position.y = 0.84;
+  const token = makeToken(spec.kind);
+  token.position.y = 0.08;
+  deck.add(raft, roof, token, ...posts);
+
+  const label = makeTextSprite(spec.id, { color: palette.ink, background: palette.paper, border: color, size: 0.42 * ui });
+  label.position.y = LABEL_Y;
+  label.renderOrder = 7;
+  label.material.depthTest = false;
+  const ring = makeMarker(palette.nila, 0.62);
+  ring.position.y = 0.06;
+  ring.visible = false;
+  group.add(deck, label, ring, hitVolume(0.58, 1.75));
+  group.position.set(spec.at[0], 0, spec.at[1]);
+
+  return {
+    id: spec.id,
+    group,
+    setSelected: (on) => (ring.visible = on),
+    tick: (elapsed, i) => {
+      deck.position.y = Math.sin(elapsed * 1.6 + i * 1.7) * 0.025;
+      deck.rotation.z = Math.sin(elapsed * 1.1 + i) * 0.015;
+    },
+  };
+}
