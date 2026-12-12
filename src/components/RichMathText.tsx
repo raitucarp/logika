@@ -20,7 +20,7 @@ function renderSubSup(tok: string, keyPrefix: string): React.ReactNode {
       </span>
     );
   }
-  const subMatch = tok.match(/^([A-Za-z])_([A-Za-z0-9]+)$/);
+  const subMatch = tok.match(/^(Id|[A-Za-z])_([A-Za-z0-9]+|[ℕℤℚℝ])$/u);
   if (subMatch) {
     return (
       <span key={keyPrefix}>
@@ -29,7 +29,7 @@ function renderSubSup(tok: string, keyPrefix: string): React.ReactNode {
       </span>
     );
   }
-  const supMatch = tok.match(/^([A-Za-zℕℤℚℝ𝔹])\^([ωnkm+\d]+)$/u);
+  const supMatch = tok.match(/^([A-Za-zℕℤℚℝ𝔹])\^([ωnkm+\d-]+)$/u);
   if (supMatch) {
     return (
       <span key={keyPrefix}>
@@ -59,10 +59,10 @@ function highlightMathTokens(rawExpr: string): React.ReactNode[] {
     if (tok === "len" || /^(?:√\d+|\d+[ⁿ⁰¹²³⁴]?)$/.test(tok)) {
       return <span key={i} className={t({ tone: "number" })}>{tok}</span>;
     }
-    if (/^[\{\}\(\)\|⟨⟩]$/.test(tok)) {
+    if (/^[\{\}\(\)\|⟨⟩‖]$/.test(tok)) {
       return <span key={i} className={t({ tone: "bracket" })}>{tok}</span>;
     }
-    if (/^[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<]$/.test(tok)) {
+    if (/^[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<¬∤≼⊑⋢≮]$/.test(tok)) {
       return <span key={i} className={t({ tone: "operator" })}>{tok}</span>;
     }
     if (/^[∀∃℘φ∅Λℕℤℚℝ𝔹π∞]$/u.test(tok)) {
