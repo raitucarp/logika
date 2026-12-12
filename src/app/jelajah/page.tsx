@@ -4,7 +4,7 @@ import { ArrowRight, Lock, Sparkles } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AppLink } from "@/components/ui/primitives";
-import { cardFooter, container, eyebrow, pageShell, text } from "@/components/ui/recipes";
+import { cardFooter, container, coverImage, eyebrow, pageShell, text } from "@/components/ui/recipes";
 import { OPENLOGIC_PARTS, getSectionUrl } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
@@ -36,6 +36,14 @@ export default function StructureHubPage() {
             return (
               <div key={part.id} className={s.card({ live: isLive })}>
                 <div className="space-y-3">
+                  {part.heroImage && (
+                    <img
+                      src={part.heroImage}
+                      alt={`${jelajah.imageAltPrefix} ${part.realmName}`}
+                      loading="lazy"
+                      className={coverImage({ height: "sm", rounded: "2xl", className: "mb-2" })}
+                    />
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <span className={s.stage()}>
                       {jelajah.stagePrefix} {String(part.order).padStart(2, "0")}
