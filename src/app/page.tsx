@@ -22,6 +22,15 @@ import { getLiveSections, getSectionUrl } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { cn } from "@/lib/utils";
 import { home as s } from "./page.styles";
+import siteCopy from "@/data/copy/site.json";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
+
+export const metadata = buildPageMetadata({
+  title: siteCopy.titleDefault,
+  description: siteCopy.description,
+  path: "/",
+  absoluteTitle: true,
+});
 
 export default function HomePage() {
   const liveSections = getLiveSections();

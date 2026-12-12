@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import siteCopy from "./site.json";
+import seoCopy from "./seo.json";
+import { ogImageFor } from "@/lib/seo/urls";
+
+const defaultImage = { ...ogImageFor(), alt: seoCopy.og.siteImageAlt };
 
 export const SITE_METADATA: Metadata = {
   metadataBase: new URL(siteCopy.baseUrl),
@@ -10,7 +14,6 @@ export const SITE_METADATA: Metadata = {
   description: siteCopy.description,
   keywords: siteCopy.keywords,
   authors: [{ name: siteCopy.authorName }],
-  manifest: "/manifest.webmanifest",
   openGraph: {
     type: "website",
     locale: siteCopy.locale,
@@ -18,15 +21,18 @@ export const SITE_METADATA: Metadata = {
     siteName: siteCopy.siteName,
     title: siteCopy.openGraphTitle,
     description: siteCopy.openGraphDescription,
+    images: [defaultImage],
   },
   twitter: {
     card: "summary_large_image",
     title: siteCopy.twitterTitle,
     description: siteCopy.twitterDescription,
+    images: [defaultImage],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
 };
 
@@ -35,13 +41,4 @@ export const SITE_VIEWPORT: Viewport = {
     { media: "(prefers-color-scheme: light)", color: siteCopy.themeColors.light },
     { media: "(prefers-color-scheme: dark)", color: siteCopy.themeColors.dark },
   ],
-};
-
-export const SITE_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: siteCopy.siteName,
-  url: siteCopy.baseUrl,
-  inLanguage: "id",
-  description: siteCopy.jsonLdDescription,
 };

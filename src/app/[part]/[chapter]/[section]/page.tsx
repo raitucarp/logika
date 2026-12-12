@@ -10,6 +10,9 @@ import { container, coverImage, eyebrow, heading, pageShell, surface, text } fro
 import { getLiveSections, getSectionBySlugs } from "@/data/catalog";
 import navCopy from "@/data/copy/navigation.json";
 import { sectionToc as s } from "./page.styles";
+import { getTopicContentBySlug } from "@/data/topics";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { sectionSeo } from "@/lib/seo/route-seo";
 
 export function generateStaticParams() {
   return getLiveSections().map((s) => ({
@@ -27,10 +30,7 @@ export async function generateMetadata({
   const { part, chapter, section } = await params;
   const found = getSectionBySlugs(part, chapter, section);
   if (!found) return {};
-  return {
-    title: `${found.section.title}${navCopy.sectionPage.titleSuffix}`,
-    description: found.section.summary,
-  };
+  return sectionSeo(found.part, found.section, getTopicContentBySlug(section)).metadata;
 }
 
 export default async function SectionTocPage({
@@ -47,6 +47,7 @@ export default async function SectionTocPage({
   return (
     <div className={pageShell()}>
       <SiteHeader currentSectionId={section.id} />
+      <JsonLd data={sectionSeo(part, section, getTopicContentBySlug(section.slug)).jsonLd} />
 
       <main className={container({ pad: "toc", className: "flex-1 space-y-10" })}>
         <nav className={s.crumbs()}>

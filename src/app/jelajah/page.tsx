@@ -7,15 +7,17 @@ import { AppLink } from "@/components/ui/primitives";
 import { cardFooter, container, eyebrow, pageShell, text } from "@/components/ui/recipes";
 import { OPENLOGIC_PARTS, getSectionUrl } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { cn } from "@/lib/utils";
 import { explore as s } from "./page.styles";
 
 const { jelajah } = pagesCopy;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: jelajah.metadataTitle,
   description: jelajah.metadataDescription,
-};
+  path: "/jelajah/",
+});
 
 export default function StructureHubPage() {
   return (

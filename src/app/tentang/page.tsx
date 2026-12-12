@@ -10,12 +10,14 @@ import { container, pageShell, surface, text } from "@/components/ui/recipes";
 import aboutCopy from "@/data/copy/about.json";
 import navCopy from "@/data/copy/navigation.json";
 import site from "@/data/copy/site.json";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { about as s } from "./page.styles";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: aboutCopy.metadata.title,
   description: aboutCopy.metadata.description,
-};
+  path: "/tentang/",
+});
 
 export default function AboutPage() {
   const { hero, creator, sourceCredit } = aboutCopy;

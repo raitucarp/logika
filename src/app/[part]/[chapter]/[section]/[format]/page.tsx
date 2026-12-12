@@ -18,6 +18,8 @@ import {
 } from "@/data/catalog";
 import { getTopicContentBySlug } from "@/data/topics";
 import navCopy from "@/data/copy/navigation.json";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { formatSeo } from "@/lib/seo/route-seo";
 import { formatPage as s } from "./page.styles";
 
 export function generateStaticParams() {
@@ -39,10 +41,7 @@ export async function generateMetadata({
   const found = getSectionBySlugs(part, chapter, section);
   const fmt = getFormatBySlug(format);
   if (!found || !fmt) return {};
-  return {
-    title: `${found.section.title} — ${fmt.title}`,
-    description: `${fmt.description}${navCopy.formatPage.descriptionTopicPrefix}${found.section.title}.`,
-  };
+  return formatSeo(found.part, found.section, fmt, getTopicContentBySlug(section)).metadata;
 }
 
 export default async function FormatPage({
@@ -61,6 +60,7 @@ export default async function FormatPage({
   return (
     <div className={pageShell({ className: `format-bg-${fmt.slug}` })}>
       <SiteHeader currentSectionId={section.id} />
+      <JsonLd data={formatSeo(part, section, fmt, topic).jsonLd} />
 
       <div className={s.bar()}>
         <div className={s.barInner()}>

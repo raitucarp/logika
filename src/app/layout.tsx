@@ -10,7 +10,9 @@ import {
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
-import { SITE_JSON_LD, SITE_METADATA, SITE_VIEWPORT } from "@/data/copy/site-metadata";
+import { SITE_METADATA, SITE_VIEWPORT } from "@/data/copy/site-metadata";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { WEBSITE_JSON_LD } from "@/lib/seo/json-ld";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
@@ -53,10 +55,7 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased selection:bg-amber-300/40">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }}
-        />
+        <JsonLd data={WEBSITE_JSON_LD} />
         <Providers>
           <AmbientBackdrop />
           <div className="relative z-10">{children}</div>

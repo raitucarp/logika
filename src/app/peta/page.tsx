@@ -5,13 +5,17 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { RpgWorldMap } from "@/components/RpgWorldMap";
 import { container, eyebrow, pageShell, text } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
+import seoCopy from "@/data/copy/seo.json";
 
 const { peta } = pagesCopy;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: peta.metadataTitle,
   description: peta.metadataDescription,
-};
+  path: "/peta/",
+  imageKey: seoCopy.og.mapImage,
+});
 
 export default function WorldMapPage() {
   return (

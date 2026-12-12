@@ -1,4 +1,5 @@
 import React from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -7,11 +8,18 @@ import { OPENLOGIC_PARTS, getPartBySlug } from "@/data/catalog";
 import { container, eyebrow, pageShell, surface, text } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { partHub as s } from "./page.styles";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { partSeo } from "@/lib/seo/route-seo";
 
 export function generateStaticParams() {
   return OPENLOGIC_PARTS.filter((p) => p.status === "live").map((p) => ({
     part: p.slug,
   }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ part: string }> }): Promise<Metadata> {
+  const part = getPartBySlug((await params).part);
+  return part ? partSeo(part).metadata : {};
 }
 
 export default async function PartHubPage({
@@ -29,6 +37,7 @@ export default async function PartHubPage({
   return (
     <div className={pageShell()}>
       <SiteHeader />
+      <JsonLd data={partSeo(part).jsonLd} />
       <main className={container({ width: "6xl", pad: "toc", className: "flex-1 space-y-10" })}>
         <header className={surface({ ambient: true, radius: "hero", padding: "lg", className: s.hero() })}>
           <div className="space-y-3 lg:col-span-7">

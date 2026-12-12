@@ -5,13 +5,15 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SkillTreeView } from "@/components/SkillTreeView";
 import { container, eyebrow, pageShell } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
+import { buildPageMetadata } from "@/lib/seo/page-metadata";
 
 const { profil } = pagesCopy;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: profil.metadataTitle,
   description: profil.metadataDescription,
-};
+  path: "/profil/",
+});
 
 export default function ProfilePage() {
   return (

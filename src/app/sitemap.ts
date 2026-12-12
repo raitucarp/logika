@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { FORMAT_SEQUENCE, getLiveSections, getSectionUrl, OPENLOGIC_PARTS } from "@/data/catalog";
+import siteCopy from "@/data/copy/site.json";
 
 export const dynamic = "force-static";
 
-const BASE = "https://logika.raitucarp.name";
+const BASE = siteCopy.baseUrl;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
