@@ -1,0 +1,55 @@
+export const INLINE_MATH_PATTERN =
+  /(\$[^$]+\$|`[^`]+`|[⋃⋂]_\{[^}]+\}\s*[A-Za-z](?:_[A-Za-z0-9]+)?|[⋃⋂][A-Z]\b|len\([^)]+\)(?:\s*=\s*\d+)?|\|℘\([^)]+\)\|\s*=\s*2[ⁿn\d]*|℘\(\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}\)|℘\([^)]+\)|\([∀∃][^)]+\)(?:[^\s.,;!?()]+)?|[∀∃][a-z]\([^)]+\)|[ℕℤℚℝ𝔹](?:\+|⁺|\*|\^ω)?(?:\s*[⊊⊆⊂=≠\\]\s*[ℕℤℚℝ𝔹](?:\+|⁺|\*|\^ω)?)+|\(-∞,\s*∞\)|[A-Za-zℕℤℚℝ𝔹]\^ω|[A-Za-z𝔹]\*|[A-Za-z]_[A-Za-z0-9]+|[A-Z]\s*=\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}(?:\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*|\{[^{}]+\}\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z∅ℕℤℚℝ𝔹]|\b[A-Za-z0-9/√πΛ-]+\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z0-9∅ℕℤℚℝ𝔹Λ]+(?:\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z0-9∅ℕℤℚℝ𝔹Λ]+)*|\b\d+\s*=\s*\d+(?:\s*[+×]\s*\d+)+\b|\b\d+\s*[≤<]\s*[a-z]\s*[≤<]\s*\d+\b|φ\([^)]+\)|2[ⁿ⁰¹²³⁴]|√\d+|[ℕℤℚℝ𝔹][⁺*]?|[∅∈∉⊆⊊⊈∪∩⋃⋂↔→⇒⇔∧∨∀∃Λπ∞])/gu;
+
+export const TOKEN_SPLIT_PATTERN =
+  /([⋃⋂]_\{[^}]+\}|[A-Za-z]_[A-Za-z0-9]+|[A-Za-zℕℤℚℝ𝔹]\^[ωn+\d]+|[A-Za-z𝔹]\*|\blen\b|\{|\}|\(|\)|\||[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×≤≥<]|[∀∃℘φ∅Λℕℤℚℝ𝔹π∞]|√\d+|\b\d+[ⁿ⁰¹²³⁴]?\b|\b[A-Za-z]\b)/gu;
+
+export function normalizeInlineLatex(raw: string): string {
+  return raw
+    .replace(/^\$|\$$/g, "")
+    .replace(/\\mathbb\{N\}/g, "ℕ")
+    .replace(/\\mathbb\{Z\}\^\{?\+\}?/g, "ℤ⁺")
+    .replace(/\\mathbb\{Z\}/g, "ℤ")
+    .replace(/\\mathbb\{Q\}/g, "ℚ")
+    .replace(/\\mathbb\{R\}/g, "ℝ")
+    .replace(/\\mathbb\{B\}/g, "𝔹")
+    .replace(/\\operatorname\{len\}|\\len\b/g, "len")
+    .replace(/\\emptyset/g, "∅")
+    .replace(/\\Lambda/g, "Λ")
+    .replace(/\\infty/g, "∞")
+    .replace(/\\omega/g, "ω")
+    .replace(/\\pi\b/g, "π")
+    .replace(/\\sqrt\{([^}]+)\}/g, "√$1")
+    .replace(/\\t?frac\{([^}]+)\}\{([^}]+)\}/g, "$1/$2")
+    .replace(/\\subsetneq/g, "⊊")
+    .replace(/\\subseteq/g, "⊆")
+    .replace(/\\nsubseteq/g, "⊈")
+    .replace(/\\subset/g, "⊂")
+    .replace(/\\notin/g, "∉")
+    .replace(/\\in\b/g, "∈")
+    .replace(/\\bigcup/g, "⋃")
+    .replace(/\\bigcap/g, "⋂")
+    .replace(/\\cup/g, "∪")
+    .replace(/\\cap/g, "∩")
+    .replace(/\\setminus/g, "\\")
+    .replace(/\\neq/g, "≠")
+    .replace(/\\leq|\\le\b/g, "≤")
+    .replace(/\\geq|\\ge\b/g, "≥")
+    .replace(/\\iff|\\liff/g, "↔")
+    .replace(/\\implies|\\Rightarrow/g, "⇒")
+    .replace(/\\to|\\lif/g, "→")
+    .replace(/\\land|\\wedge/g, "∧")
+    .replace(/\\lor|\\vee/g, "∨")
+    .replace(/\\forall/g, "∀")
+    .replace(/\\exists/g, "∃")
+    .replace(/\\Pow\{([^}]+)\}/g, "℘($1)")
+    .replace(/\\wp/g, "℘")
+    .replace(/\\phi/g, "φ")
+    .replace(/\\mid/g, "|")
+    .replace(/\\dots|\\ldots/g, "…")
+    .replace(/\\\{/g, "{")
+    .replace(/\\\}/g, "}")
+    .replace(/\\,|\\;|\\quad|\\qquad/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}

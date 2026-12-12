@@ -1,0 +1,68 @@
+export type NodeTier = "gateway" | "keystone" | "notable" | "small" | "locked";
+
+export interface TreeNode {
+  id: string;
+  x: number;
+  y: number;
+  tier: NodeTier;
+  title: string;
+  subtitle: string;
+  description: string;
+  xp?: number;
+  href?: string;
+  completed: boolean;
+  unlocked: boolean;
+  accentVar: string;
+}
+
+export interface TreeEdge {
+  id: string;
+  from: string;
+  to: string;
+  curveOffset: number;
+  lit: boolean;
+  locked: boolean;
+  accentVar: string;
+}
+
+export interface TreeHalo {
+  x: number;
+  y: number;
+  r: number;
+  accentVar: string;
+}
+
+export const PATHWAY_GROUPS = [
+  { key: "masuk", label: "Pintu Masuk", slugs: ["landing", "interaktif", "rakit", "animasi"] },
+  { key: "kisah", label: "Kisah & Nada", slugs: ["cerpen", "fabel", "puisi", "lagu"] },
+  { key: "renung", label: "Obrolan & Renungan", slugs: ["sokrates", "utas", "ayat", "imajinasi"] },
+  { key: "rujuk", label: "Ringkasan & Rujukan", slugs: ["aforisme", "kesadaran", "faq", "pelajari"] },
+];
+
+export const SECTOR_ACCENT_VARS = [
+  "var(--accent-primary)",
+  "var(--accent-secondary)",
+  "var(--accent-gold)",
+  "var(--accent-primary)",
+  "var(--accent-secondary)",
+  "var(--accent-gold)",
+];
+
+export function polar(r: number, angleDeg: number) {
+  const rad = (angleDeg * Math.PI) / 180;
+  return { x: Math.cos(rad) * r, y: Math.sin(rad) * r };
+}
+
+export function quadPath(x1: number, y1: number, x2: number, y2: number, curveOffset: number) {
+  if (Math.abs(curveOffset) < 0.5) {
+    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  }
+  const mx = (x1 + x2) / 2;
+  const my = (y1 + y2) / 2;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const cx = mx + (-dy / len) * curveOffset;
+  const cy = my + (dx / len) * curveOffset;
+  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
