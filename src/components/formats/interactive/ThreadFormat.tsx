@@ -1,5 +1,6 @@
 "use client";
 
+import { compact } from "lodash-es";
 import React, { useMemo, useState } from "react";
 import { createAvatar } from "@dicebear/core";
 import { notionists } from "@dicebear/collection";
@@ -57,13 +58,10 @@ export function ThreadFormat({ topic }: { topic: TopicContent }) {
 
         <div>
           {thread.posts.map((post, pIdx) => {
-            const flatReplies: { displayName: string; handle: string; time: string; text: string; replyingTo: string }[] = [];
-            if (post.reply) {
-              flatReplies.push({ ...post.reply, replyingTo: thread.authorHandle });
-              if (post.reply.nestedReply) {
-                flatReplies.push({ ...post.reply.nestedReply, replyingTo: post.reply.handle });
-              }
-            }
+            const flatReplies = compact([
+              post.reply && { ...post.reply, replyingTo: thread.authorHandle },
+              post.reply?.nestedReply && { ...post.reply.nestedReply, replyingTo: post.reply.handle },
+            ]);
             const hasMore = pIdx < thread.posts.length - 1;
 
             return (

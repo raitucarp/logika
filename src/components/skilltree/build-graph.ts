@@ -1,29 +1,27 @@
+import { sumBy } from "lodash-es";
 import { FORMAT_SEQUENCE, OPENLOGIC_PARTS, type SectionNode } from "@/data/catalog";
-import { SECTOR_ACCENT_VARS, type TreeEdge, type TreeHalo, type TreeNode } from "./types";
-import { appendLiveSector } from "./build-live-sector";
-import { appendLockedSector } from "./build-locked-sector";
+import { mergeGraphs, SECTOR_ACCENT_VARS, type TreeEdge } from "./types";
+import { buildLiveSector } from "./build-live-sector";
+import { buildLockedSector } from "./build-locked-sector";
+
+const SECTOR_ANGLES = [-92, -32, 28, 88, 148, 208];
 
 export function buildSkillTreeGraph(liveSections: SectionNode[], completedKeys: string[]) {
-  const nodes: TreeNode[] = [];
-  const edges: TreeEdge[] = [];
-  const halos: TreeHalo[] = [];
-  const sectorAngles = [-92, -32, 28, 88, 148, 208];
   const upcomingParts = OPENLOGIC_PARTS.slice(1, 13);
 
-  sectorAngles.forEach((angle, sIdx) => {
+  const sectors = SECTOR_ANGLES.map((angle, sIdx) => {
     const accentVar = SECTOR_ACCENT_VARS[sIdx % SECTOR_ACCENT_VARS.length];
     const sec = liveSections[sIdx];
-    if (sec) {
-      appendLiveSector(sec, sIdx, angle, accentVar, completedKeys, nodes, edges, halos);
-    } else {
-      const offset = (sIdx - liveSections.length) * 3;
-      appendLockedSector(upcomingParts.slice(offset, offset + 3), sIdx, angle, accentVar, nodes, edges);
-    }
+    const offset = (sIdx - liveSections.length) * 3;
+    return sec
+      ? buildLiveSector(sec, sIdx, angle, accentVar, completedKeys)
+      : buildLockedSector(upcomingParts.slice(offset, offset + 3), sIdx, angle, accentVar);
   });
 
-  for (let i = 0; i < sectorAngles.length; i++) {
-    const next = (i + 1) % sectorAngles.length;
-    edges.push({
+  /** Outer ring linking neighbouring gateways. */
+  const ring: TreeEdge[] = SECTOR_ANGLES.map((_, i) => {
+    const next = (i + 1) % SECTOR_ANGLES.length;
+    return {
       id: `e-ring-${i}-${next}`,
       from: `gw-${i}`,
       to: `gw-${next}`,
@@ -31,13 +29,11 @@ export function buildSkillTreeGraph(liveSections: SectionNode[], completedKeys: 
       lit: false,
       locked: i >= liveSections.length && next >= liveSections.length,
       accentVar: "var(--border-strong)",
-    });
-  }
+    };
+  });
 
-  const completedCount = liveSections.reduce(
-    (acc, s) => acc + completedKeys.filter((k) => k.startsWith(`${s.id}:`)).length,
-    0
-  );
+  const { nodes, edges, halos } = mergeGraphs([...sectors, { edges: ring }]);
+  const completedCount = sumBy(liveSections, (s) => completedKeys.filter((k) => k.startsWith(`${s.id}:`)).length);
 
   return {
     nodes,

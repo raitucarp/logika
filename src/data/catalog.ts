@@ -1,3 +1,4 @@
+import { flatMap, sumBy } from "lodash-es";
 import formatsData from "./catalog/formats.json";
 import partsData from "./catalog/parts.json";
 import pathwaysData from "./catalog/pathways.json";
@@ -21,7 +22,7 @@ export interface PathwayGroup {
 }
 
 export const FORMAT_SEQUENCE: FormatDefinition[] = formatsData as FormatDefinition[];
-const TOTAL_FORMAT_XP = FORMAT_SEQUENCE.reduce((sum, f) => sum + f.xp, 0);
+const TOTAL_FORMAT_XP = sumBy(FORMAT_SEQUENCE, "xp");
 
 type RawSection = Omit<SectionNode, "estimatedTotalXp">;
 type RawPart = Omit<PartNode, "chapters"> & {
@@ -39,15 +40,9 @@ export const PATHWAY_GROUPS: PathwayGroup[] = pathwaysData as PathwayGroup[];
 export const SEA_ROUTES: [string, string][] = mapRoutesData as [string, string][];
 
 export function getLiveSections(): SectionNode[] {
-  const result: SectionNode[] = [];
-  for (const part of OPENLOGIC_PARTS) {
-    for (const chap of part.chapters) {
-      for (const sec of chap.sections) {
-        if (sec.status === "live") result.push(sec);
-      }
-    }
-  }
-  return result;
+  return flatMap(OPENLOGIC_PARTS, (part) => flatMap(part.chapters, (chap) => chap.sections)).filter(
+    (sec) => sec.status === "live"
+  );
 }
 
 export function getAllSectionsForDropdown(): {
@@ -55,15 +50,11 @@ export function getAllSectionsForDropdown(): {
   chapterTitle: string;
   section: SectionNode;
 }[] {
-  const items: { partTitle: string; chapterTitle: string; section: SectionNode }[] = [];
-  for (const part of OPENLOGIC_PARTS) {
-    for (const chap of part.chapters) {
-      for (const sec of chap.sections) {
-        items.push({ partTitle: part.title, chapterTitle: chap.title, section: sec });
-      }
-    }
-  }
-  return items;
+  return flatMap(OPENLOGIC_PARTS, (part) =>
+    flatMap(part.chapters, (chap) =>
+      chap.sections.map((section) => ({ partTitle: part.title, chapterTitle: chap.title, section }))
+    )
+  );
 }
 
 export function getPartBySlug(slug: string): PartNode | undefined {

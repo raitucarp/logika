@@ -1,3 +1,5 @@
+import { flatMap } from "lodash-es";
+
 export { PATHWAY_GROUPS } from "@/data/catalog";
 
 export type NodeTier = "gateway" | "keystone" | "notable" | "small" | "locked";
@@ -33,6 +35,19 @@ export interface TreeHalo {
   r: number;
   accentVar: string;
 }
+
+/** A self-contained slice of the tree; slices are concatenated in paint order. */
+export interface TreeGraph {
+  nodes: TreeNode[];
+  edges: TreeEdge[];
+  halos: TreeHalo[];
+}
+
+export const mergeGraphs = (parts: Partial<TreeGraph>[]): TreeGraph => ({
+  nodes: flatMap(parts, (p) => p.nodes ?? []),
+  edges: flatMap(parts, (p) => p.edges ?? []),
+  halos: flatMap(parts, (p) => p.halos ?? []),
+});
 
 export const SECTOR_ACCENT_VARS = [
   "var(--accent-primary)",

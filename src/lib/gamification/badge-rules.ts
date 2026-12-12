@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import type { GamificationSnapshot } from "@/store/atoms";
 import { FORMAT_SEQUENCE } from "@/data/catalog";
 
@@ -20,24 +21,15 @@ function countSection(snap: GamificationSnapshot, sectionId: string): number {
 }
 
 export function evaluateBadgeRule(rule: BadgeRule, snap: GamificationSnapshot): boolean {
-  switch (rule.type) {
-    case "completedCount":
-      return snap.completedKeys.length >= rule.min;
-    case "totalXp":
-      return snap.totalXp >= rule.min;
-    case "challengesSolved":
-      return snap.challengesSolved.length >= rule.min;
-    case "sectionFormats":
-      return countSection(snap, rule.sectionId) >= rule.min;
-    case "sectionComplete":
-      return countSection(snap, rule.sectionId) >= FORMAT_SEQUENCE.length;
-    case "formatsAll":
-      return rule.formats.every((f) => snap.completedKeys.some((k) => k.endsWith(`:${f}`)));
-    case "anyOf":
-      return rule.rules.some((r) => evaluateBadgeRule(r, snap));
-    case "allOf":
-      return rule.rules.every((r) => evaluateBadgeRule(r, snap));
-    default:
-      return false;
-  }
+  return match(rule)
+    .with({ type: "completedCount" }, (r) => snap.completedKeys.length >= r.min)
+    .with({ type: "totalXp" }, (r) => snap.totalXp >= r.min)
+    .with({ type: "challengesSolved" }, (r) => snap.challengesSolved.length >= r.min)
+    .with({ type: "sectionFormats" }, (r) => countSection(snap, r.sectionId) >= r.min)
+    .with({ type: "sectionComplete" }, (r) => countSection(snap, r.sectionId) >= FORMAT_SEQUENCE.length)
+    .with({ type: "formatsAll" }, (r) => r.formats.every((f) => snap.completedKeys.some((k) => k.endsWith(`:${f}`))))
+    .with({ type: "anyOf" }, (r) => r.rules.some((sub) => evaluateBadgeRule(sub, snap)))
+    .with({ type: "allOf" }, (r) => r.rules.every((sub) => evaluateBadgeRule(sub, snap)))
+    // Rules come from JSON: an unknown type never unlocks anything instead of crashing the profile.
+    .otherwise(() => false);
 }

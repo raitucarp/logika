@@ -1,3 +1,5 @@
+import { map } from "lodash-es";
+import { match } from "ts-pattern";
 import { db } from "@/lib/db";
 import gamificationCopy from "@/data/copy/gamification.json";
 import type { GamificationSnapshot } from "@/store/atoms";
@@ -20,29 +22,25 @@ function emptySnapshot(): GamificationSnapshot {
   };
 }
 
+const daysBetween = (from: string, to: string) =>
+  Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86_400_000);
+
 function computeUpdatedStreak(lastActive: string, currentStreak: number, freezes: number) {
   const today = getTodayIso();
-  if (!lastActive) return { streakDays: 1, streakFreezeAvailable: freezes };
-  if (lastActive === today) return { streakDays: Math.max(1, currentStreak), streakFreezeAvailable: freezes };
-  const diffDays = Math.round(
-    (new Date(today).getTime() - new Date(lastActive).getTime()) / 86_400_000
-  );
-  if (diffDays === 1) return { streakDays: currentStreak + 1, streakFreezeAvailable: freezes };
-  if (diffDays === 2 && freezes > 0) {
-    return { streakDays: currentStreak + 1, streakFreezeAvailable: freezes - 1 };
-  }
-  return { streakDays: 1, streakFreezeAvailable: freezes };
+  const keep = (streakDays: number, streakFreezeAvailable = freezes) => ({ streakDays, streakFreezeAvailable });
+  return match({ lastActive, gap: lastActive ? daysBetween(lastActive, today) : null })
+    .with({ lastActive: "" }, () => keep(1))
+    .with({ lastActive: today }, () => keep(Math.max(1, currentStreak)))
+    .with({ gap: 1 }, () => keep(currentStreak + 1))
+    .with({ gap: 2 }, () => freezes > 0, () => keep(currentStreak + 1, freezes - 1))
+    .otherwise(() => keep(1));
 }
 
-function collectNewBadges(snap: GamificationSnapshot): BadgeDefinition[] {
-  const earned: BadgeDefinition[] = [];
-  for (const badge of BADGE_DEFINITIONS) {
-    if (!snap.unlockedBadges.includes(badge.id) && badge.check(snap)) {
-      snap.unlockedBadges = [...snap.unlockedBadges, badge.id];
-      earned.push(badge);
-    }
-  }
-  return earned;
+/** Pure: badges the snapshot newly qualifies for, and the snapshot with them unlocked. */
+function withNewBadges(draft: GamificationSnapshot) {
+  const newBadges = BADGE_DEFINITIONS.filter((b) => !draft.unlockedBadges.includes(b.id) && b.check(draft));
+  const snapshot = { ...draft, unlockedBadges: [...draft.unlockedBadges, ...map(newBadges, "id")] };
+  return { snapshot, newBadges };
 }
 
 async function persistMeta(snap: GamificationSnapshot) {
@@ -91,15 +89,14 @@ export async function recordFormatCompletion(
     return { snapshot: current, newlyEarnedXp: 0, newBadges: [] as BadgeDefinition[] };
   }
   const streak = computeUpdatedStreak(current.lastActiveDate, current.streakDays, current.streakFreezeAvailable);
-  const nextSnap: GamificationSnapshot = {
+  const { snapshot: nextSnap, newBadges } = withNewBadges({
     ...current,
     hydrated: true,
     totalXp: current.totalXp + xp,
     ...streak,
     lastActiveDate: getTodayIso(),
     completedKeys: [...current.completedKeys, key],
-  };
-  const newBadges = collectNewBadges(nextSnap);
+  });
   if (db) {
     await db.completedPages.put({ key, sectionId, formatSlug, xpAwarded: xp, completedAt: new Date().toISOString() });
     await persistMeta(nextSnap);
@@ -113,15 +110,14 @@ export async function recordChallengeSolved(current: GamificationSnapshot, chall
     return { snapshot: current, newlyEarnedXp: 0, newBadges: [] as BadgeDefinition[] };
   }
   const streak = computeUpdatedStreak(current.lastActiveDate, current.streakDays, current.streakFreezeAvailable);
-  const nextSnap: GamificationSnapshot = {
+  const { snapshot: nextSnap, newBadges } = withNewBadges({
     ...current,
     hydrated: true,
     totalXp: current.totalXp + xp,
     ...streak,
     lastActiveDate: getTodayIso(),
     challengesSolved: [...current.challengesSolved, challengeId],
-  };
-  const newBadges = collectNewBadges(nextSnap);
+  });
   await persistMeta(nextSnap);
   return { snapshot: nextSnap, newlyEarnedXp: xp, newBadges };
 }

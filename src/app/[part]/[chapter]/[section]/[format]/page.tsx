@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { flatMap } from "lodash-es";
 import { ChevronRight } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -23,13 +24,9 @@ import { formatSeo } from "@/lib/seo/route-seo";
 import { formatPage as s } from "./page.styles";
 
 export function generateStaticParams() {
-  const params: { part: string; chapter: string; section: string; format: string }[] = [];
-  for (const sec of getLiveSections()) {
-    for (const fmt of FORMAT_SEQUENCE) {
-      params.push({ part: sec.partSlug, chapter: sec.chapterSlug, section: sec.slug, format: fmt.slug });
-    }
-  }
-  return params;
+  return flatMap(getLiveSections(), (sec) =>
+    FORMAT_SEQUENCE.map((fmt) => ({ part: sec.partSlug, chapter: sec.chapterSlug, section: sec.slug, format: fmt.slug }))
+  );
 }
 
 export async function generateMetadata({

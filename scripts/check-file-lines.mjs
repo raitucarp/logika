@@ -1,65 +1,53 @@
 #!/usr/bin/env node
+/** Fails when any JS/TS file reaches 150 lines. `--staged` checks only staged files (pre-commit). */
 import fs from "fs";
 import path from "path";
 import { execSync } from "child_process";
+import { flatMap, orderBy } from "lodash-es";
 
 const MAX_LINES = 149; // strictly < 150 lines
 const EXTS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
-const IGNORED_DIRS = new Set([
-  "node_modules",
-  ".next",
-  "out",
-  ".git",
-  "OpenLogic",
-]);
+const IGNORED_DIRS = new Set(["node_modules", ".next", "out", ".git", "OpenLogic"]);
 
-function collectFiles(dir, acc = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (IGNORED_DIRS.has(entry.name)) continue;
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) collectFiles(full, acc);
-    else if (EXTS.has(path.extname(entry.name))) acc.push(full);
-  }
-  return acc;
-}
+const collectFiles = (dir) =>
+  flatMap(
+    fs.readdirSync(dir, { withFileTypes: true }).filter((entry) => !IGNORED_DIRS.has(entry.name)),
+    (entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return collectFiles(full);
+      return EXTS.has(path.extname(entry.name)) ? [full] : [];
+    }
+  );
 
-function getStagedFiles() {
-  const out = execSync("git diff --cached --name-only --diff-filter=ACMR", {
-    encoding: "utf8",
-  });
-  return out
+const getStagedFiles = () =>
+  execSync("git diff --cached --name-only --diff-filter=ACMR", { encoding: "utf8" })
     .split(/\r?\n/)
     .map((f) => f.trim())
     .filter((f) => f && EXTS.has(path.extname(f)) && fs.existsSync(f));
-}
 
-const stagedOnly = process.argv.includes("--staged");
-const files = stagedOnly ? getStagedFiles() : collectFiles(process.cwd());
-
-const violations = [];
-for (const file of files) {
+const countLines = (file) => {
   const content = fs.readFileSync(file, "utf8");
-  const lines = content === "" ? 0 : content.split(/\r?\n/).length;
-  if (lines >= MAX_LINES + 1) {
-    violations.push({
-      file: path.relative(process.cwd(), file).replace(/\\/g, "/"),
-      lines,
-    });
-  }
-}
+  return content === "" ? 0 : content.split(/\r?\n/).length;
+};
+
+const files = process.argv.includes("--staged") ? getStagedFiles() : collectFiles(process.cwd());
+const violations = orderBy(
+  files
+    .map((file) => ({ file: path.relative(process.cwd(), file).replace(/\\/g, "/"), lines: countLines(file) }))
+    .filter(({ lines }) => lines > MAX_LINES),
+  "lines",
+  "desc"
+);
 
 if (violations.length > 0) {
-  violations.sort((a, b) => b.lines - a.lines);
   console.error(
-    `\n[check-file-lines] FAILED: ${violations.length} file(s) reach/exceed 150 lines (must be < 150):\n`
+    [
+      `\n[check-file-lines] FAILED: ${violations.length} file(s) reach/exceed 150 lines (must be < 150):\n`,
+      ...violations.map((v) => `  ${String(v.lines).padStart(4)} lines  ${v.file}`),
+      "\nRefactor these files into smaller atomic modules (< 150 lines).\n",
+    ].join("\n")
   );
-  for (const v of violations) {
-    console.error(`  ${String(v.lines).padStart(4)} lines  ${v.file}`);
-  }
-  console.error("\nRefactor these files into smaller atomic modules (< 150 lines).\n");
   process.exit(1);
 }
 
-console.log(
-  `[check-file-lines] OK: ${files.length} JS/TS file(s) checked — all strictly < 150 lines.`
-);
+console.log(`[check-file-lines] OK: ${files.length} JS/TS file(s) checked — all strictly < 150 lines.`);

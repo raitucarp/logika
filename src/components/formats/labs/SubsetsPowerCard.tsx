@@ -1,5 +1,6 @@
 "use client";
 
+import { times } from "lodash-es";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Layers } from "lucide-react";
@@ -16,14 +17,8 @@ export function SubsetsPowerCard({ config }: { config: SubsetsLabConfig }) {
   const [powerN, setPowerN] = useState(3);
   const activeElems = config.baseSymbols.slice(0, powerN);
 
-  const allSubsets: string[][] = [];
-  for (let m = 0; m < 1 << powerN; m++) {
-    const sub: string[] = [];
-    for (let i = 0; i < powerN; i++) {
-      if (m & (1 << i)) sub.push(activeElems[i]);
-    }
-    allSubsets.push(sub);
-  }
+  /** Every subset, ordered by bitmask: bit i set ⇒ activeElems[i] is a member. */
+  const allSubsets = times(1 << powerN, (mask) => activeElems.filter((_, i) => mask & (1 << i)));
 
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>

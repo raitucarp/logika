@@ -1,3 +1,4 @@
+import { clamp, findLastIndex } from "lodash-es";
 import type { GamificationSnapshot } from "@/store/atoms";
 import tiersData from "@/data/gamification/tiers.json";
 import { evaluateBadgeRule, type BadgeRule } from "./badge-rules";
@@ -34,20 +35,10 @@ export function getRankForXp(xp: number): {
   next: RankTier | null;
   progressPct: number;
 } {
-  let current = RANK_TIERS[0];
-  let next: RankTier | null = RANK_TIERS[1];
-  for (let i = 0; i < RANK_TIERS.length; i++) {
-    if (xp >= RANK_TIERS[i].minXp) {
-      current = RANK_TIERS[i];
-      next = RANK_TIERS[i + 1] ?? null;
-    }
-  }
+  const index = Math.max(0, findLastIndex(RANK_TIERS, (tier) => xp >= tier.minXp));
+  const current = RANK_TIERS[index];
+  const next = RANK_TIERS[index + 1] ?? null;
   if (!next) return { current, next: null, progressPct: 100 };
-  const span = next.minXp - current.minXp;
-  const gained = xp - current.minXp;
-  return {
-    current,
-    next,
-    progressPct: Math.min(100, Math.max(0, Math.round((gained / span) * 100))),
-  };
+  const progress = (xp - current.minXp) / (next.minXp - current.minXp);
+  return { current, next, progressPct: clamp(Math.round(progress * 100), 0, 100) };
 }

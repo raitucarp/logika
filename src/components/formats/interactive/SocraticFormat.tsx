@@ -22,10 +22,10 @@ export function SocraticFormat({ topic }: { topic: TopicContent }) {
 
   function chooseOption(label: string, nextId: string, insight: string) {
     const nextTurn = turnMap.get(nextId);
-    const additions: { speaker: "Sokrates" | "Murid"; text: string; insight?: string }[] = [
-      { speaker: "Murid", text: label, insight },
+    const additions = [
+      { speaker: "Murid" as const, text: label, insight },
+      ...(nextTurn ? [{ speaker: nextTurn.speaker, text: nextTurn.text }] : []),
     ];
-    if (nextTurn) additions.push({ speaker: nextTurn.speaker, text: nextTurn.text });
     setHistory((h) => [...h, ...additions]);
     setCurrentId(nextId);
   }

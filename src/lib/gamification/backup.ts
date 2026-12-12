@@ -28,18 +28,12 @@ export async function importProgressJson(raw: string): Promise<GamificationSnaps
       unlockedBadges: data.unlockedBadges ?? [],
       interactiveChallengesSolved: data.challengesSolved ?? [],
     });
-    for (const key of data.completedKeys ?? []) {
-      const [sectionId, formatSlug] = key.split(":");
-      if (sectionId && formatSlug) {
-        await db.completedPages.put({
-          key,
-          sectionId,
-          formatSlug,
-          xpAwarded: 40,
-          completedAt: new Date().toISOString(),
-        });
-      }
-    }
+    const completedAt = new Date().toISOString();
+    const pages = (data.completedKeys ?? [])
+      .map((key) => ({ key, parts: key.split(":") }))
+      .filter(({ parts: [sectionId, formatSlug] }) => Boolean(sectionId && formatSlug))
+      .map(({ key, parts: [sectionId, formatSlug] }) => ({ key, sectionId, formatSlug, xpAwarded: 40, completedAt }));
+    await db.completedPages.bulkPut(pages);
   }
   return loadGamificationSnapshot();
 }
