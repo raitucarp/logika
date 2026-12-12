@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import gamificationCopy from "@/data/copy/gamification.json";
 import type { GamificationSnapshot } from "@/store/atoms";
 import { BADGE_DEFINITIONS, type BadgeDefinition } from "./tiers";
 
@@ -102,7 +103,7 @@ export async function recordFormatCompletion(
   if (db) {
     await db.completedPages.put({ key, sectionId, formatSlug, xpAwarded: xp, completedAt: new Date().toISOString() });
     await persistMeta(nextSnap);
-    await db.activityLogs.add({ action: `Menuntaskan ${sectionId} (${formatSlug})`, xp, createdAt: new Date().toISOString() });
+    await db.activityLogs.add({ action: `${gamificationCopy.activity.completedPrefix} ${sectionId} (${formatSlug})`, xp, createdAt: new Date().toISOString() });
   }
   return { snapshot: nextSnap, newlyEarnedXp: xp, newBadges };
 }

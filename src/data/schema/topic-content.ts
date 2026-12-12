@@ -126,7 +126,8 @@ export interface TopicContent {
     title: string;
     subtitle: string;
     sceneLabels: string[];
-    scenes?: AnimationSceneData[];
+    scenes: AnimationSceneData[];
+    stageLabels?: Record<string, string>;
   };
   faq: { intro: string; items: FaqItem[] };
   learnMore: {

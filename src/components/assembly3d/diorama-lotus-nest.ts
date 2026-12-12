@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { createBloomingLotus, createScallopedPadGeometry } from "./sculpt-lotus";
 import type { PartRegistrar, SharedPBRPack } from "./types";
+import assembly3dCopy from "@/data/copy/assembly3d.json";
 
 export function buildLotusNestDiorama(
   root: THREE.Group,
@@ -8,6 +9,7 @@ export function buildLotusNestDiorama(
   registerPart: PartRegistrar
 ) {
   const { teakPBR, rattanPBR, jadeWaterPBR, leafOuterPBR, leafInnerPBR, coralPetalPBR } = pbr;
+  const labels = assembly3dCopy.parts["lotus-nest"];
 
   const pedPts = [
     new THREE.Vector2(0, 0),
@@ -59,7 +61,7 @@ export function buildLotusNestDiorama(
   );
   pad1.castShadow = pad1.receiveShadow = true;
   pad1Group.add(pad1);
-  registerPart(1, "Daun Teratai Induk", pad1Group, new THREE.Vector3(0, -0.32, 0), new THREE.Vector3(-0.6, 0.38, 0.2), 1.8);
+  registerPart(1, labels["1"], pad1Group, new THREE.Vector3(0, -0.32, 0), new THREE.Vector3(-0.6, 0.38, 0.2), 1.8);
 
   const pad2Group = new THREE.Group();
   const pad2 = new THREE.Mesh(
@@ -79,7 +81,7 @@ export function buildLotusNestDiorama(
   goldRim.rotation.x = Math.PI / 2;
   goldRim.position.y = 0.06;
   pad2Group.add(goldRim);
-  registerPart(2, "Daun Muda Berbingkai Emas", pad2Group, new THREE.Vector3(0, -0.18, 0), new THREE.Vector3(0.75, 0.92, -0.25), 1.2);
+  registerPart(2, labels["2"], pad2Group, new THREE.Vector3(0, -0.18, 0), new THREE.Vector3(0.75, 0.92, -0.25), 1.2);
 
   const seedVsPouch = new THREE.Group();
   const goldSeedMat = new THREE.MeshStandardMaterial({ color: 0xe6bc54, roughness: 0.24, metalness: 0.82 });
@@ -118,7 +120,7 @@ export function buildLotusNestDiorama(
   seedVsPouch.add(looseSeed, seedBase, pouch, pouchSeed);
   registerPart(
     3,
-    "Biji Teratai Lepas vs. Wadah Berisi",
+    labels["3"],
     seedVsPouch,
     new THREE.Vector3(1.14, -0.22, 0.9),
     new THREE.Vector3(1.62, 0.96, 1.12),
@@ -126,5 +128,5 @@ export function buildLotusNestDiorama(
   );
 
   const lotusGroup = createBloomingLotus(1.18, false, coralPetalPBR);
-  registerPart(4, "16 Kelopak Teratai & Biji Emas", lotusGroup, new THREE.Vector3(0, -0.05, 0), new THREE.Vector3(0, 1.55, 0), 1.05);
+  registerPart(4, labels["4"], lotusGroup, new THREE.Vector3(0, -0.05, 0), new THREE.Vector3(0, 1.55, 0), 1.05);
 }

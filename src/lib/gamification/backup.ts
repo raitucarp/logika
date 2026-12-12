@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import gamificationCopy from "@/data/copy/gamification.json";
 import type { GamificationSnapshot } from "@/store/atoms";
 import { getTodayIso, loadGamificationSnapshot } from "./actions";
 
@@ -15,7 +16,7 @@ export async function importProgressJson(raw: string): Promise<GamificationSnaps
   const parsed = JSON.parse(raw);
   const data = parsed.data as GamificationSnapshot;
   if (!data || typeof data.totalXp !== "number") {
-    throw new Error("Format berkas progres tidak valid.");
+    throw new Error(gamificationCopy.backup.invalidFormat);
   }
   if (db) {
     await db.learnerMeta.put({

@@ -6,6 +6,9 @@ import {
   SNAP_HINT_DIST, attachCanvasResize, beginPartDragPlane, evaluatePointerRelease,
   pickPartHit, projectDragToLocal, shouldCapturePartDrag, updatePointerNdc,
 } from "./drag-math";
+import assembly3dCopy from "@/data/copy/assembly3d.json";
+
+const hud = assembly3dCopy.hud;
 
 interface ControllerOptions {
   el: HTMLDivElement;
@@ -51,9 +54,9 @@ export function attachAssemblyController(opts: ControllerOptions) {
       const dist = draggedPart.group.position.distanceTo(draggedPart.assembledPos);
       const done = opts.checkedRef.current.includes(draggedPart.stepNumber);
       opts.setHudText(
-        done ? `Tarik "${draggedPart.label}" lebih jauh untuk membedah...`
-          : dist < SNAP_HINT_DIST ? `Lepaskan sekarang untuk mengunci "${draggedPart.label}"!`
-          : `Seret "${draggedPart.label}" menuju cincin emas bercahaya...`
+        done ? `${hud.dragDisassemblePrefix}${draggedPart.label}${hud.dragDisassembleSuffix}`
+          : dist < SNAP_HINT_DIST ? `${hud.dragReleasePrefix}${draggedPart.label}${hud.dragReleaseSuffix}`
+          : `${hud.dragTowardPrefix}${draggedPart.label}${hud.dragTowardSuffix}`
       );
       return;
     }
@@ -61,14 +64,14 @@ export function attachAssemblyController(opts: ControllerOptions) {
     hoveredPart = hit?.part ?? null;
     if (!hoveredPart) {
       renderer.domElement.style.cursor = "default";
-      opts.setHudText("Seret bagian 3D langsung di kanvas untuk merakit · Seret latar untuk memutar 360°");
+      opts.setHudText(hud.canvasHint);
       return;
     }
     const done = opts.checkedRef.current.includes(hoveredPart.stepNumber);
     renderer.domElement.style.cursor = done && !hit?.object.userData.isPartHandle ? "pointer" : "grab";
     opts.setHudText(
-      done ? `"${hoveredPart.label}" (Terpasang) · Klik untuk membedah atau seret latar untuk memutar 360°`
-        : `"${hoveredPart.label}" · Seret ke cincin emas atau klik untuk memasang`
+      done ? `${hud.hoverAssembledPrefix}${hoveredPart.label}${hud.hoverAssembledSuffix}`
+        : `${hud.hoverPendingPrefix}${hoveredPart.label}${hud.hoverPendingSuffix}`
     );
   }
 
@@ -108,7 +111,7 @@ export function attachAssemblyController(opts: ControllerOptions) {
       opts.onToggleRef.current?.(part.stepNumber);
       if (!isAssembled) {
         loop.triggerBurst(part.assembledPos);
-        opts.setSnapBanner(`"${part.label}" ${action === "click-toggle" ? "terpasang!" : "terkunci pas!"}`);
+        opts.setSnapBanner(`${hud.snapPrefix}${part.label}${action === "click-toggle" ? hud.snapClickSuffix : hud.snapLockSuffix}`);
         if (bannerTimer) clearTimeout(bannerTimer);
         bannerTimer = setTimeout(() => { bannerTimer = null; opts.setSnapBanner(null); }, 1800);
       }

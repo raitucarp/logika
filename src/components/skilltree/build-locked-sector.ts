@@ -1,5 +1,8 @@
 import type { PartNode } from "@/data/catalog";
+import skilltreeCopy from "@/data/copy/skilltree.json";
 import { polar, type TreeEdge, type TreeNode } from "./types";
+
+const c = skilltreeCopy.lockedSector;
 
 export function appendLockedSector(
   partSlice: PartNode[],
@@ -17,9 +20,9 @@ export function appendLockedSector(
     x: gwPos.x,
     y: gwPos.y,
     tier: "locked",
-    title: lead ? `Gerbang ${lead.realmName}` : "Wilayah Berkabut",
-    subtitle: "Segera Terbuka",
-    description: lead ? `${lead.title} — akan terbuka pada tahap perluasan berikutnya.` : "Cabang lanjutan perjalanan logika.",
+    title: lead ? `${c.gatewayPrefix} ${lead.realmName}` : c.fogTitle,
+    subtitle: c.gatewaySubtitle,
+    description: lead ? `${lead.title} ${c.gatewayDescriptionSuffix}` : c.gatewayFallbackDescription,
     completed: false,
     unlocked: false,
     accentVar,
@@ -32,9 +35,9 @@ export function appendLockedSector(
     x: ksPos.x,
     y: ksPos.y,
     tier: "locked",
-    title: lead ? lead.title : "Wilayah Lanjutan",
-    subtitle: "Wilayah Berkabut · Segera Hadir",
-    description: lead?.description ?? "Segera hadir dalam pembaruan bertahap.",
+    title: lead ? lead.title : c.keystoneFallbackTitle,
+    subtitle: c.keystoneSubtitle,
+    description: lead?.description ?? c.keystoneFallbackDescription,
     completed: false,
     unlocked: false,
     accentVar,
@@ -50,9 +53,9 @@ export function appendLockedSector(
       x: pPos.x,
       y: pPos.y,
       tier: "locked",
-      title: pPart ? pPart.title : "Cabang Berkabut",
-      subtitle: pPart ? pPart.realmName : "Segera Hadir",
-      description: pPart?.description ?? "Belum dibuka.",
+      title: pPart ? pPart.title : c.branchFallbackTitle,
+      subtitle: pPart ? pPart.realmName : c.branchFallbackSubtitle,
+      description: pPart?.description ?? c.branchFallbackDescription,
       completed: false,
       unlocked: false,
       accentVar,
@@ -67,9 +70,9 @@ export function appendLockedSector(
         x: spPos.x,
         y: spPos.y,
         tier: "locked",
-        title: pPart ? `${pPart.title} · Simpul ${kIdx + 1}` : "Simpul Berkabut",
-        subtitle: "Terkunci",
-        description: "Akan terbuka otomatis saat bab terkait dirilis.",
+        title: pPart ? `${pPart.title} · ${c.nodePrefix} ${kIdx + 1}` : c.nodeFallbackTitle,
+        subtitle: c.nodeSubtitle,
+        description: c.nodeDescription,
         completed: false,
         unlocked: false,
         accentVar,

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { createBloomingLotus } from "./sculpt-lotus";
 import type { PBRTextureSet, PartRegistrar, SharedPBRPack } from "./types";
+import assembly3dCopy from "@/data/copy/assembly3d.json";
 
 function makeCeramicPond(ceramicPBR: PBRTextureSet, waterPBR: PBRTextureSet, waterY: number) {
   const pond = new THREE.Group();
@@ -31,6 +32,7 @@ export function buildTwinPondsDiorama(
   registerPart: PartRegistrar
 ) {
   const { teakPBR, darkTeakPBR, rattanPBR, amberCeramicPBR, tealCeramicPBR, amberWaterPBR, tealWaterPBR, goldPetalPBR } = pbr;
+  const labels = assembly3dCopy.parts["twin-ponds"];
 
   const deck = new THREE.Mesh(
     new THREE.CylinderGeometry(2.6, 2.48, 0.34, 56),
@@ -53,7 +55,7 @@ export function buildTwinPondsDiorama(
 
   registerPart(
     1,
-    "Kolam Teratai Senja (Kiri)",
+    labels["1"],
     makeCeramicPond(amberCeramicPBR, amberWaterPBR, -0.04),
     new THREE.Vector3(-0.78, -0.44, 0),
     new THREE.Vector3(-1.55, 0.18, 0.25),
@@ -61,7 +63,7 @@ export function buildTwinPondsDiorama(
   );
   registerPart(
     2,
-    "Kolam Teratai Nila (Kanan)",
+    labels["2"],
     makeCeramicPond(tealCeramicPBR, tealWaterPBR, -0.02),
     new THREE.Vector3(0.78, -0.42, 0),
     new THREE.Vector3(1.55, 0.25, -0.25),
@@ -83,7 +85,7 @@ export function buildTwinPondsDiorama(
   const goldLotus = createBloomingLotus(0.56, true, goldPetalPBR);
   goldLotus.position.y = 0.12;
   centerLens.add(lensRing, lensWater, goldLotus);
-  registerPart(3, "Kuntum Teratai Emas (Irisan)", centerLens, new THREE.Vector3(0, -0.34, 0), new THREE.Vector3(0, 1.05, 0.35), 0.75);
+  registerPart(3, labels["3"], centerLens, new THREE.Vector3(0, -0.34, 0), new THREE.Vector3(0, 1.05, 0.35), 0.75);
 
   const familyGroup = new THREE.Group();
   const basinSpecs = [
@@ -104,7 +106,7 @@ export function buildTwinPondsDiorama(
   familyGroup.add(channel);
   registerPart(
     4,
-    "Deretan Banyak Kolam Keluarga",
+    labels["4"],
     familyGroup,
     new THREE.Vector3(0, -0.48, 1.52),
     new THREE.Vector3(0, 1.08, 1.92),
@@ -130,5 +132,5 @@ export function buildTwinPondsDiorama(
   panel.position.set(0, 0.92, 0);
   panel.castShadow = true;
   gateGroup.add(postL, postR, topBar, panel);
-  registerPart(5, "Pintu Air Bambu Pemisah", gateGroup, new THREE.Vector3(0, -0.52, -1.05), new THREE.Vector3(0, 1.15, -1.45), 0.9);
+  registerPart(5, labels["5"], gateGroup, new THREE.Vector3(0, -0.52, -1.05), new THREE.Vector3(0, 1.15, -1.45), 0.9);
 }

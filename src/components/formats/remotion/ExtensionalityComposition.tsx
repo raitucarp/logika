@@ -5,17 +5,11 @@ import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } fr
 import { StageBackdropSvg } from "./StageBackdropSvg";
 import { StageHeader, SvgMathText, pickScene, type CompositionProps } from "./StageHeader";
 
-const DEFAULTS = [
-  { badge: "Babak 1 / 3 · Ekstensionalitas", formulaTag: "A = B ↔ ∀x (x ∈ A ↔ x ∈ B)", heading: "Wadah A: {a, a, b} vs Wadah B: {b, a}", caption: "Duplikat melebur · Urutan tak berpengaruh · Pasangan unsur cocok 2 arah" },
-  { badge: "Babak 2 / 3 · Ekstensionalitas", formulaTag: "{6} = { x | x sempurna, 0 < x < 10 }", heading: "Saringan Sifat φ(x): bilangan bulat positif sempurna < 10", caption: "{6} = { x | x sempurna dan 0 < x < 10 }" },
-  { badge: "Babak 3 / 3 · Ekstensionalitas", formulaTag: "A = B = ∅", heading: "Wadah Kosong A & Wadah Kosong B", caption: "Tiada satu pun unsur pembeda → A = B (Himpunan Kosong Tunggal)" },
-];
-
-export function ExtensionalityComposition({ scenes, sceneLabels }: CompositionProps) {
+export function ExtensionalityComposition({ scenes, sceneLabels, stageLabels: t = {} }: CompositionProps) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const scene = frame < 110 ? 1 : frame < 220 ? 2 : 3;
-  const active = pickScene(scenes, sceneLabels, scene - 1, DEFAULTS[scene - 1]);
+  const active = pickScene(scenes, sceneLabels, scene - 1);
 
   const s1Collapse = spring({ frame: Math.max(0, frame - 18), fps, config: { damping: 13 } });
   const dupFade = interpolate(frame, [26, 52], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -36,9 +30,9 @@ export function ExtensionalityComposition({ scenes, sceneLabels }: CompositionPr
         {scene === 1 && (
           <svg viewBox="0 0 860 360" style={{ width: "100%", height: "100%" }}>
             <circle cx="245" cy="175" r="118" fill="rgba(240,100,73,0.1)" stroke="#F06449" strokeWidth="2.5" />
-            <text x="245" y="42" textAnchor="middle" fill="#F06449" fontSize="18" fontWeight="bold">Wadah A: {"{a, a, b}"}</text>
+            <text x="245" y="42" textAnchor="middle" fill="#F06449" fontSize="18" fontWeight="bold">{t.containerA}</text>
             <circle cx="615" cy="175" r="118" fill="rgba(73,182,198,0.1)" stroke="#49B6C6" strokeWidth="2.5" />
-            <text x="615" y="42" textAnchor="middle" fill="#49B6C6" fontSize="18" fontWeight="bold">Wadah B: {"{b, a}"}</text>
+            <text x="615" y="42" textAnchor="middle" fill="#49B6C6" fontSize="18" fontWeight="bold">{t.containerB}</text>
             <path d="M 215 150 Q 430 45 645 198" fill="none" stroke="#EBC163" strokeWidth="2.5" strokeDasharray="8 6" opacity={arcGlow} />
             <path d="M 275 205 Q 430 305 585 150" fill="none" stroke="#49B6C6" strokeWidth="2.5" strokeDasharray="8 6" opacity={arcGlow} />
             <g transform="translate(215, 150)"><circle r="30" fill="#F06449" /><text textAnchor="middle" dy="8" fill="#FFF" fontSize="24" fontWeight="bold">a</text></g>
@@ -46,7 +40,7 @@ export function ExtensionalityComposition({ scenes, sceneLabels }: CompositionPr
             <g transform="translate(275, 205)"><circle r="30" fill="#49B6C6" /><text textAnchor="middle" dy="8" fill="#FFF" fontSize="24" fontWeight="bold">b</text></g>
             <g transform="translate(585, 150)"><circle r="30" fill="#49B6C6" /><text textAnchor="middle" dy="8" fill="#FFF" fontSize="24" fontWeight="bold">b</text></g>
             <g transform="translate(645, 198)"><circle r="30" fill="#F06449" /><text textAnchor="middle" dy="8" fill="#FFF" fontSize="24" fontWeight="bold">a</text></g>
-            <g transform="translate(430, 175)" opacity={arcGlow}><rect x="-46" y="-22" width="92" height="44" rx="22" fill="#1f5c6e" stroke="#EBC163" strokeWidth="2" /><text textAnchor="middle" dy="7" fill="#FFF" fontSize="20" fontWeight="bold">A = B</text></g>
+            <g transform="translate(430, 175)" opacity={arcGlow}><rect x="-46" y="-22" width="92" height="44" rx="22" fill="#1f5c6e" stroke="#EBC163" strokeWidth="2" /><text textAnchor="middle" dy="7" fill="#FFF" fontSize="20" fontWeight="bold">{t.equality}</text></g>
             <text x="430" y="340" textAnchor="middle" fill="#F6F0E4" fontSize="21"><SvgMathText text={active.caption} /></text>
           </svg>
         )}
@@ -68,7 +62,7 @@ export function ExtensionalityComposition({ scenes, sceneLabels }: CompositionPr
             })}
             <g transform={`translate(490, 260) scale(${0.7 + ringPulse * 0.3})`}>
               <circle r="48" fill="rgba(73,182,198,0.14)" stroke="#49B6C6" strokeWidth="3" strokeDasharray="6 4" />
-              <text x="72" y="6" fill="#5EEAD4" fontSize="16" fontFamily="monospace">1 + 2 + 3 = 6</text>
+              <text x="72" y="6" fill="#5EEAD4" fontSize="16" fontFamily="monospace">{t.perfectSum}</text>
             </g>
             <text x="430" y="344" textAnchor="middle" fill="#F6F0E4" fontSize="21"><SvgMathText text={active.caption} /></text>
           </svg>
@@ -77,8 +71,8 @@ export function ExtensionalityComposition({ scenes, sceneLabels }: CompositionPr
         {scene === 3 && (
           <svg viewBox="0 0 860 360" style={{ width: "100%", height: "100%" }}>
             <circle cx="430" cy="170" r={110 * haloScale} fill="rgba(235,193,99,0.08)" />
-            <g transform={`translate(${430 - mergeDist}, 170)`}><circle r="86" fill="rgba(235,193,99,0.14)" stroke="#EBC163" strokeWidth="3" strokeDasharray="8 6" /><text textAnchor="middle" dy="-102" fill="#EBC163" fontSize="20">Wadah Kosong A</text></g>
-            <g transform={`translate(${430 + mergeDist}, 170)`}><circle r="86" fill="rgba(73,182,198,0.14)" stroke="#49B6C6" strokeWidth="3" strokeDasharray="8 6" /><text textAnchor="middle" dy="118" fill="#49B6C6" fontSize="20">Wadah Kosong B</text></g>
+            <g transform={`translate(${430 - mergeDist}, 170)`}><circle r="86" fill="rgba(235,193,99,0.14)" stroke="#EBC163" strokeWidth="3" strokeDasharray="8 6" /><text textAnchor="middle" dy="-102" fill="#EBC163" fontSize="20">{t.emptyA}</text></g>
+            <g transform={`translate(${430 + mergeDist}, 170)`}><circle r="86" fill="rgba(73,182,198,0.14)" stroke="#49B6C6" strokeWidth="3" strokeDasharray="8 6" /><text textAnchor="middle" dy="118" fill="#49B6C6" fontSize="20">{t.emptyB}</text></g>
             <text x="430" y="186" textAnchor="middle" fill="#F6F0E4" fontSize="54" fontWeight="bold">∅</text>
             <text x="430" y="340" textAnchor="middle" fill="#F6F0E4" fontSize="20"><SvgMathText text={active.caption} /></text>
           </svg>

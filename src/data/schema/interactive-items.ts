@@ -38,6 +38,7 @@ export interface ExtLabConfig {
   onlyInBPrefix: string;
   dupFlashMessage: string;
   vesselPrefix: string;
+  vesselCaption: string;
   notesUnit: string;
   uniqueMembersLabel: string;
   shuffleLabel: string;
@@ -60,6 +61,8 @@ export interface ExtLabConfig {
 export interface SubsetsLabConfig {
   latticeEyebrow: string;
   latticeTitle: string;
+  latticeHint: string;
+  latticeInspectPrefix: string;
   selectionPrefix: string;
   instruction: string;
   powerEyebrow: string;

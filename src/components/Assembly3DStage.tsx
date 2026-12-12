@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import type * as THREE from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { AssemblyPart3D } from "@/data/topic-schema";
+import assembly3dCopy from "@/data/copy/assembly3d.json";
 import type { AssemblyVariant } from "./assembly3d/types";
 import { createSharedPBRPack } from "./assembly3d/pbr-ceramic-water";
 import { createStudioScene } from "./assembly3d/scene-setup";
@@ -40,9 +41,7 @@ export function Assembly3DStage({
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const [autoSpin, setAutoSpin] = useState(false);
   const autoSpinRef = useRef(false);
-  const [hudText, setHudText] = useState(
-    "Arahkan kursor ke bagian 3D, lalu seret ke cincin emas (atau klik) untuk merakit langsung!"
-  );
+  const [hudText, setHudText] = useState(assembly3dCopy.hud.idleHint);
   const [holdingLabel, setHoldingLabel] = useState<string | null>(null);
   const [snapBanner, setSnapBanner] = useState<string | null>(null);
 

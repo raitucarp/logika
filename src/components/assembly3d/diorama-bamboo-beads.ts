@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { createScallopedPadGeometry } from "./sculpt-lotus";
 import type { PartRegistrar, SharedPBRPack } from "./types";
+import assembly3dCopy from "@/data/copy/assembly3d.json";
 
 export function buildBambooBeadsDiorama(
   root: THREE.Group,
@@ -8,6 +9,7 @@ export function buildBambooBeadsDiorama(
   registerPart: PartRegistrar
 ) {
   const { teakPBR, rattanPBR, jadeWaterPBR, leafOuterPBR } = pbr;
+  const labels = assembly3dCopy.parts["bamboo-beads"];
 
   const plinthWater = new THREE.Mesh(
     new THREE.BoxGeometry(4.3, 0.36, 4.3),
@@ -21,9 +23,9 @@ export function buildBambooBeadsDiorama(
   root.add(plinthWater);
 
   const tierSpecs = [
-    { step: 1, label: "Teras Dasar & Pendopo", r: 1.65, y: -0.48, ex: new THREE.Vector3(-0.6, 0.25, 0.3), col: 0x5c8964 },
-    { step: 2, label: "Teras Lembah Tengah", r: 1.2, y: -0.08, ex: new THREE.Vector3(0.7, 0.78, -0.2), col: 0x6f9b60 },
-    { step: 3, label: "Puncak Candi & Hamparan", r: 0.8, y: 0.32, ex: new THREE.Vector3(-0.35, 1.28, -0.35), col: 0x84ad5c },
+    { step: 1, label: labels["1"], r: 1.65, y: -0.48, ex: new THREE.Vector3(-0.6, 0.25, 0.3), col: 0x5c8964 },
+    { step: 2, label: labels["2"], r: 1.2, y: -0.08, ex: new THREE.Vector3(0.7, 0.78, -0.2), col: 0x6f9b60 },
+    { step: 3, label: labels["3"], r: 0.8, y: 0.32, ex: new THREE.Vector3(-0.35, 1.28, -0.35), col: 0x84ad5c },
   ];
 
   tierSpecs.forEach((spec, idx) => {
@@ -103,5 +105,5 @@ export function buildBambooBeadsDiorama(
     bead.castShadow = true;
     beadGroup.add(bead);
   }
-  registerPart(4, "Kalung Manik Dua Warna", beadGroup, new THREE.Vector3(0, 0.12, 0), new THREE.Vector3(0, 1.15, 0), 1.85);
+  registerPart(4, labels["4"], beadGroup, new THREE.Vector3(0, 0.12, 0), new THREE.Vector3(0, 1.15, 0), 1.85);
 }

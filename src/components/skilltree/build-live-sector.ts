@@ -1,5 +1,8 @@
 import { FORMAT_SEQUENCE, getSectionUrl, type FormatSlug, type SectionNode } from "@/data/catalog";
+import skilltreeCopy from "@/data/copy/skilltree.json";
 import { PATHWAY_GROUPS, polar, type TreeEdge, type TreeHalo, type TreeNode } from "./types";
+
+const c = skilltreeCopy.liveSector;
 
 export function appendLiveSector(
   sec: SectionNode,
@@ -21,9 +24,9 @@ export function appendLiveSector(
     x: gwPos.x,
     y: gwPos.y,
     tier: "gateway",
-    title: `Gerbang ${sIdx + 1}: ${sec.shortTitle}`,
+    title: `${c.gatewayPrefix} ${sIdx + 1}: ${sec.shortTitle}`,
     subtitle: sec.questName,
-    description: `${secDone} dari ${FORMAT_SEQUENCE.length} simpul telah tuntas pada cabang ini.`,
+    description: `${secDone} ${c.progressConnector} ${FORMAT_SEQUENCE.length} ${c.progressSuffix}`,
     href: getSectionUrl(sec),
     completed: secDone > 0,
     unlocked: true,
@@ -37,9 +40,9 @@ export function appendLiveSector(
     x: midPos.x,
     y: midPos.y,
     tier: "small",
-    title: `Lintasan ${sec.shortTitle}`,
-    subtitle: "Jalur Penghubung Topik",
-    description: "Buka halaman induk topik untuk melihat seluruh 16 sudut pandang belajar.",
+    title: `${c.pathPrefix} ${sec.shortTitle}`,
+    subtitle: c.pathSubtitle,
+    description: c.pathDescription,
     href: getSectionUrl(sec),
     completed: secDone > 0,
     unlocked: true,
@@ -56,7 +59,7 @@ export function appendLiveSector(
     y: ksPos.y,
     tier: "keystone",
     title: sec.title,
-    subtitle: `${sec.questName} · ${secDone}/${FORMAT_SEQUENCE.length} Tuntas`,
+    subtitle: `${sec.questName} · ${secDone}/${FORMAT_SEQUENCE.length} ${c.keystoneDoneSuffix}`,
     description: sec.summary,
     xp: sec.estimatedTotalXp,
     href: getSectionUrl(sec),
@@ -79,8 +82,8 @@ export function appendLiveSector(
       y: notablePos.y,
       tier: "notable",
       title: `${grp.shortLabel} · ${sec.shortTitle}`,
-      subtitle: `${grpDone}/${grp.slugs.length} Simpul Tuntas`,
-      description: `Kumpulan 4 format dalam jalur ${grp.shortLabel.toLowerCase()} untuk topik ${sec.title}.`,
+      subtitle: `${grpDone}/${grp.slugs.length} ${c.notableDoneSuffix}`,
+      description: `${c.notableDescriptionPrefix} ${grp.shortLabel.toLowerCase()} ${c.notableDescriptionTopic} ${sec.title}.`,
       href: getSectionUrl(sec, grp.slugs[0] as FormatSlug),
       completed: grpDone === grp.slugs.length,
       unlocked: true,
@@ -103,7 +106,7 @@ export function appendLiveSector(
         y: fPos.y,
         tier: "small",
         title: `${String(fmt.index).padStart(2, "0")}. ${fmt.title}`,
-        subtitle: `${sec.title} · +${fmt.xp} Poin`,
+        subtitle: `${sec.title} · +${fmt.xp} ${c.pointsUnit}`,
         description: fmt.description,
         xp: fmt.xp,
         href: getSectionUrl(sec, fmt.slug),

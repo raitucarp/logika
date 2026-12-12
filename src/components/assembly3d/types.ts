@@ -1,4 +1,5 @@
 import type * as THREE from "three";
+import assembly3dCopy from "@/data/copy/assembly3d.json";
 
 export type AssemblyVariant =
   | "spice-tray"
@@ -6,12 +7,7 @@ export type AssemblyVariant =
   | "bamboo-beads"
   | "twin-ponds";
 
-export const STAGE_TITLES: Record<AssemblyVariant, string> = {
-  "spice-tray": "Baki Rempah Nusantara",
-  "lotus-nest": "Kelopak Teratai Berlapis",
-  "bamboo-beads": "Taman Terasering & Kalung Manik",
-  "twin-ponds": "Taman Dua Kolam Teratai",
-};
+export const STAGE_TITLES: Record<AssemblyVariant, string> = assembly3dCopy.stageTitles;
 
 export interface PBRTextureSet {
   map: THREE.CanvasTexture;

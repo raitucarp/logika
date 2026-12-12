@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { createBrassBalanceScale } from "./sculpt-scale";
 import type { PartRegistrar, SharedPBRPack } from "./types";
+import assembly3dCopy from "@/data/copy/assembly3d.json";
 
 export function buildSpiceTrayDiorama(
   root: THREE.Group,
@@ -8,6 +9,7 @@ export function buildSpiceTrayDiorama(
   registerPart: PartRegistrar
 ) {
   const { teakPBR, darkTeakPBR, rattanPBR, clayPBR } = pbr;
+  const labels = assembly3dCopy.parts["spice-tray"];
 
   const plinth = new THREE.Mesh(
     new THREE.BoxGeometry(5.1, 0.14, 5.1),
@@ -58,7 +60,7 @@ export function buildSpiceTrayDiorama(
     clasp.rotation.y = -a + Math.PI / 2;
     tray.add(clasp);
   }
-  registerPart(1, "Baki Kayu Jati & Rotan", tray, new THREE.Vector3(0, -0.62, 0), new THREE.Vector3(0, -0.35, 0), 1.9);
+  registerPart(1, labels["1"], tray, new THREE.Vector3(0, -0.62, 0), new THREE.Vector3(0, -0.35, 0), 1.9);
 
   const spices = new THREE.Group();
   const cinMat = new THREE.MeshStandardMaterial({
@@ -97,7 +99,7 @@ export function buildSpiceTrayDiorama(
     nut.castShadow = true;
     spices.add(nut);
   });
-  registerPart(2, "Kayu Manis, Pala & Bunga Lawang", spices, new THREE.Vector3(0, -0.34, 0), new THREE.Vector3(-0.35, 0.85, 0.2), 1.3);
+  registerPart(2, labels["2"], spices, new THREE.Vector3(0, -0.34, 0), new THREE.Vector3(-0.35, 0.85, 0.2), 1.3);
 
   const sifter = new THREE.Group();
   const sRim = new THREE.Mesh(
@@ -113,7 +115,7 @@ export function buildSpiceTrayDiorama(
     })
   );
   sifter.add(sRim, sMesh);
-  registerPart(3, "Ayakan Bambu Penyaring", sifter, new THREE.Vector3(0, 0.38, 0), new THREE.Vector3(0.45, 1.75, -0.4), 1.15);
+  registerPart(3, labels["3"], sifter, new THREE.Vector3(0, 0.38, 0), new THREE.Vector3(0.45, 1.75, -0.4), 1.15);
 
   const bowlGroup = new THREE.Group();
   const bowlPts = [
@@ -132,11 +134,11 @@ export function buildSpiceTrayDiorama(
   bowlGroup.add(clayBowl);
   registerPart(
     4,
-    "Timbangan Kuningan Dua Arah",
+    labels["4"],
     createBrassBalanceScale(pbr),
     new THREE.Vector3(-1.62, -0.82, 1.48),
     new THREE.Vector3(-2.15, 0.72, 1.72),
     0.85
   );
-  registerPart(5, "Mangkuk Gerabah Kosong", bowlGroup, new THREE.Vector3(1.68, -0.68, 0.25), new THREE.Vector3(2.25, 0.75, 0.4), 0.85);
+  registerPart(5, labels["5"], bowlGroup, new THREE.Vector3(1.68, -0.68, 0.25), new THREE.Vector3(2.25, 0.75, 0.4), 0.85);
 }

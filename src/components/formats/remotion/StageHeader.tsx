@@ -5,24 +5,24 @@ import type { AnimationSceneData } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 
 export interface CompositionProps extends Record<string, unknown> {
-  scenes?: AnimationSceneData[];
+  scenes: AnimationSceneData[];
   sceneLabels?: string[];
+  stageLabels?: Record<string, string>;
 }
 
 export function pickScene(
-  scenes: AnimationSceneData[] | undefined,
+  scenes: AnimationSceneData[],
   sceneLabels: string[] | undefined,
-  sceneIdx: number,
-  defaults: AnimationSceneData
+  sceneIdx: number
 ): AnimationSceneData {
-  const sc = scenes?.[sceneIdx];
+  const sc = scenes[sceneIdx];
   const label = sceneLabels?.[sceneIdx];
   return {
-    badge: sc?.badge ?? defaults.badge,
-    formulaTag: sc?.formulaTag ?? defaults.formulaTag,
-    heading: sc?.heading ?? label ?? defaults.heading,
-    caption: sc?.caption ?? label ?? defaults.caption,
-    items: sc?.items ?? defaults.items,
+    badge: sc.badge,
+    formulaTag: sc.formulaTag,
+    heading: sc.heading ?? label,
+    caption: sc.caption ?? label ?? "",
+    items: sc.items,
   };
 }
 
