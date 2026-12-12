@@ -16,6 +16,7 @@ import {
   GiFilmProjector,
   GiHelp,
   GiSpellBook,
+  GiConsoleController,
 } from "react-icons/gi";
 import { PATHWAY_GROUPS, type FormatSlug, type SectionNode } from "@/data/catalog";
 
@@ -38,6 +39,7 @@ export const FORMAT_ICONS: Record<FormatSlug, React.ComponentType<{ className?: 
   animasi: GiFilmProjector,
   faq: GiHelp,
   pelajari: GiSpellBook,
+  permainan: GiConsoleController,
 };
 
 const ORNAMENT_CARDS: Partial<Record<FormatSlug, string>> = {
@@ -60,6 +62,7 @@ const TOPIC_CARD_CONVENTION: Partial<Record<FormatSlug, string>> = {
   puisi: "puisi-art",
   lagu: "lagu-cover",
   imajinasi: "guided-1",
+  permainan: "permainan",
 };
 
 /**

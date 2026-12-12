@@ -22,6 +22,7 @@ import {
   LearnMoreFormat,
 } from "@/components/formats/InteractiveFormats";
 import { RemotionMathFormat } from "@/components/formats/RemotionMathFormat";
+import { GameFormat } from "@/components/formats/interactive/GameFormat";
 
 export function FormatRenderer({ slug, topic }: { slug: FormatSlug; topic: TopicContent }) {
   return match(slug)
@@ -41,5 +42,6 @@ export function FormatRenderer({ slug, topic }: { slug: FormatSlug; topic: Topic
     .with("animasi", () => <RemotionMathFormat topic={topic} />)
     .with("faq", () => <FaqFormat topic={topic} />)
     .with("pelajari", () => <LearnMoreFormat topic={topic} />)
+    .with("permainan", () => <GameFormat topic={topic} />)
     .exhaustive();
 }

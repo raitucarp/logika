@@ -14,7 +14,8 @@ export type FormatSlug =
   | "imajinasi"
   | "animasi"
   | "faq"
-  | "pelajari";
+  | "pelajari"
+  | "permainan";
 
 export interface FormatDefinition {
   index: number;

@@ -1,0 +1,80 @@
+import { cva } from "class-variance-authority";
+
+export const viewport = {
+  /** Wide on desktop, taller on phones so the board stays readable. */
+  frame: cva(
+    "relative w-full overflow-hidden rounded-[28px] border-[1.5px] border-line-strong bg-canvas shadow-[0_24px_60px_-30px_rgba(24,28,38,0.45)] aspect-[4/5] sm:aspect-[16/10] lg:aspect-[16/9]"
+  ),
+  host: cva("absolute inset-0 cursor-crosshair outline-none focus-visible:ring-4 focus-visible:ring-primary/40"),
+  notice: cva("absolute inset-0 flex items-center justify-center p-8 text-center text-sm font-semibold text-ink-muted"),
+};
+
+export const hud = {
+  bar: cva("pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-1.5 p-2 sm:gap-2 sm:p-4"),
+  objective: cva(
+    "pointer-events-auto max-w-full rounded-2xl border border-line bg-surface/90 px-3 py-1.5 text-xs sm:max-w-[62%] sm:px-3.5 sm:py-2 font-semibold leading-snug text-ink shadow-sm backdrop-blur sm:text-sm"
+  ),
+  objectiveLabel: cva("mr-1.5 font-mono-code text-[10px] font-bold uppercase tracking-[0.16em] text-primary"),
+  chips: cva("pointer-events-auto flex flex-wrap justify-end gap-1 sm:gap-1.5"),
+  chip: cva("rounded-full border bg-surface/90 px-2 py-0.5 text-[10px] font-bold backdrop-blur sm:px-3 sm:py-1 sm:text-xs", {
+    variants: {
+      tone: {
+        default: "border-line text-ink",
+        good: "border-secondary/60 text-secondary",
+        warn: "border-gold/60 text-gold",
+        bad: "border-primary/60 text-primary",
+      },
+    },
+    defaultVariants: { tone: "default" },
+  }),
+  chipLabel: cva("mr-1 font-medium text-ink-muted"),
+  actions: cva("pointer-events-auto absolute bottom-3 right-3 flex gap-2 sm:bottom-4 sm:right-4"),
+  action: cva(
+    "cursor-pointer rounded-full border border-line-strong bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-ink backdrop-blur transition hover:bg-surface"
+  ),
+  toast: cva(
+    "pointer-events-none absolute bottom-4 left-1/2 max-w-[80%] -translate-x-1/2 rounded-full px-4 py-2 text-center text-xs font-bold text-white shadow-lg sm:text-sm",
+    {
+      variants: { tone: { good: "bg-secondary", bad: "bg-primary", info: "bg-ink" } },
+      defaultVariants: { tone: "info" },
+    }
+  ),
+};
+
+export const overlay = {
+  scrim: cva("absolute inset-0 z-10 flex items-center justify-center bg-ink/35 p-3 backdrop-blur-[2px] sm:p-6"),
+  card: cva(
+    "max-h-full w-full max-w-xl overflow-y-auto rounded-3xl border border-line-strong bg-surface p-5 text-ink shadow-2xl sm:p-7"
+  ),
+  kicker: cva("font-mono-code text-[11px] font-bold uppercase tracking-[0.18em] text-primary"),
+  title: cva("mt-1.5 font-display text-2xl font-black leading-tight sm:text-3xl"),
+  body: cva("mt-3 text-sm leading-relaxed text-ink-muted sm:text-base"),
+  insight: cva("mt-4 rounded-2xl border border-secondary/40 bg-secondary/10 p-4 text-sm leading-relaxed"),
+  insightHeading: cva("mb-1 text-xs font-bold uppercase tracking-[0.14em] text-secondary"),
+  row: cva("mt-5 flex flex-wrap items-center gap-2"),
+  primary: cva("cursor-pointer rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110"),
+  secondary: cva(
+    "cursor-pointer rounded-full border border-line-strong px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-canvas"
+  ),
+  stars: cva("mt-3 flex gap-1 text-2xl text-gold"),
+};
+
+export const shell = {
+  header: cva("grid gap-6 lg:grid-cols-[1.4fr_1fr]"),
+  list: cva("mt-2 space-y-1.5 text-sm leading-relaxed text-ink-muted"),
+  listHeading: cva("text-xs font-bold uppercase tracking-[0.14em] text-ink"),
+  levels: cva("mt-6 flex flex-wrap gap-2"),
+  level: cva("flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition", {
+    variants: {
+      state: {
+        current: "border-primary bg-primary text-white",
+        cleared: "border-secondary/60 bg-secondary/10 text-ink hover:bg-secondary/20",
+        open: "border-line-strong text-ink hover:bg-canvas",
+        locked: "cursor-not-allowed border-line text-ink-muted opacity-60",
+      },
+    },
+    defaultVariants: { state: "open" },
+  }),
+  levelStars: cva("font-mono-code text-[10px] text-gold"),
+  meta: cva("flex flex-wrap gap-2 text-xs"),
+};

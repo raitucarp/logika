@@ -1,0 +1,18 @@
+import { match } from "ts-pattern";
+import type { GameDefinition } from "@/data/games/types";
+import type { GameModule } from "./engine/types";
+
+type AnyModule = GameModule<unknown, Record<string, string>>;
+
+/**
+ * Lazy game modules, one per engine key, so each game's code is only
+ * downloaded on its own page.
+ */
+export function loadGameModule(engine: GameDefinition["engine"]): Promise<AnyModule> {
+  return match(engine)
+    .with("dermaga", () => import("./dermaga").then((m) => m.dermagaGame as unknown as AnyModule))
+    .with("candi", () => import("./candi").then((m) => m.candiGame as unknown as AnyModule))
+    .with("benteng", () => import("./benteng").then((m) => m.bentengGame as unknown as AnyModule))
+    .with("subak", () => import("./subak").then((m) => m.subakGame as unknown as AnyModule))
+    .exhaustive();
+}

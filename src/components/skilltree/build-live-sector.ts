@@ -5,8 +5,11 @@ import { mergeGraphs, PATHWAY_GROUPS, polar, type TreeEdge, type TreeGraph, type
 
 const c = skilltreeCopy.liveSector;
 const GROUP_OFFSETS = [-24, -8, 8, 24];
-const LEAF_ANGLES = [-5.8, -1.9, 1.9, 5.8];
-const LEAF_RADII = [536, 582, 582, 536];
+/** Leaf fan per pathway size: angles (deg) and radii, keyed by how many formats the group holds. */
+const LEAF_FANS: Record<number, { angles: number[]; radii: number[] }> = {
+  4: { angles: [-5.8, -1.9, 1.9, 5.8], radii: [536, 582, 582, 536] },
+  5: { angles: [-7.4, -3.7, 0, 3.7, 7.4], radii: [530, 568, 604, 568, 530] },
+};
 const FORMAT_BY_SLUG = new Map(FORMAT_SEQUENCE.map((f) => [f.slug, f]));
 
 export function buildLiveSector(
@@ -57,9 +60,10 @@ export function buildLiveSector(
     const gAngle = baseAngle + GROUP_OFFSETS[gIdx];
     const notableId = `not-${sec.id}-${grp.key}`;
     const grpDone = grp.slugs.filter(done).length;
+    const fan = LEAF_FANS[grp.slugs.length];
     const leaves = grp.slugs.map((slug, fIdx) => {
       const fmt = FORMAT_BY_SLUG.get(slug as FormatSlug)!;
-      return { fmt, fIdx, id: `fmt-${sec.id}-${fmt.slug}`, isDone: done(fmt.slug), pos: at(LEAF_RADII[fIdx], gAngle + LEAF_ANGLES[fIdx]) };
+      return { fmt, fIdx, id: `fmt-${sec.id}-${fmt.slug}`, isDone: done(fmt.slug), pos: at(fan.radii[fIdx], gAngle + fan.angles[fIdx]) };
     });
     return {
       nodes: [
