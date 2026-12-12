@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { RpgWorldMap } from "@/components/RpgWorldMap";
+import { container, eyebrow, pageShell, text } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 
 const { peta } = pagesCopy;
@@ -14,19 +15,13 @@ export const metadata: Metadata = {
 
 export default function WorldMapPage() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className={pageShell()}>
       <SiteHeader />
-      <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 py-12">
+      <main className={container({ pad: "page", className: "flex-1" })}>
         <header className="mb-8 max-w-3xl">
-          <span className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: "var(--accent-gold)" }}>
-            {peta.eyebrow}
-          </span>
-          <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2">
-            {peta.heading}
-          </h1>
-          <p className="text-base mt-3 leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-            {peta.lead}
-          </p>
+          <span className={eyebrow({ layout: "text", tone: "gold", weight: "bold" })}>{peta.eyebrow}</span>
+          <h1 className="mt-2 font-display text-4xl font-bold sm:text-5xl">{peta.heading}</h1>
+          <p className={text({ size: "base", className: "mt-3" })}>{peta.lead}</p>
         </header>
         <RpgWorldMap />
       </main>

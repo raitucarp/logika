@@ -4,6 +4,9 @@ import React from "react";
 import type { LandingSectionBlock } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import formatsUi from "@/data/copy/formats-ui.json";
+import { callout, coverImage, heading, pill, surface, text } from "@/components/ui/recipes";
+import { landingSection as s } from "./LandingSectionCard.styles";
 
 export function LandingSectionCard({
   sec,
@@ -13,38 +16,37 @@ export function LandingSectionCard({
   idx: number;
 }) {
   const reversed = idx % 2 === 1;
+  const withImage = Boolean(sec.image);
 
   return (
-    <section className="paper-card rounded-3xl p-5 sm:p-7">
-      <div className={`grid grid-cols-1 ${sec.image ? "lg:grid-cols-12" : ""} gap-6 items-center`}>
-        <div className={`${sec.image ? "lg:col-span-7" : ""} ${reversed && sec.image ? "lg:order-2" : ""} space-y-3`}>
+    <section className={surface({ padding: "md" })}>
+      <div className={s.grid({ withImage })}>
+        <div className={s.copy({ withImage, reversed })}>
           <div className="flex items-center gap-2">
-            <span className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: "var(--bg-elevated)", color: "var(--accent-primary)" }}>
-              {sec.badge}
-            </span>
-            <span className="text-[11px] font-mono-code" style={{ color: "var(--ink-muted)" }}>
+            <span className={pill({ tone: "accent", size: "sm" })}>{sec.badge}</span>
+            <span className="font-mono-code text-[11px] text-ink-muted">
               {String(idx + 1).padStart(2, "0")}
             </span>
           </div>
 
-          <h3 className="font-display text-xl sm:text-2xl font-bold leading-snug">
+          <h3 className={heading({ level: "card" })}>
             <RichMathText text={sec.title} />
           </h3>
 
-          <div className="rounded-xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed" style={{ backgroundColor: "color-mix(in srgb, var(--accent-gold) 10%, var(--bg-canvas))", border: "1px solid var(--border-hairline)" }}>
-            <strong className="uppercase tracking-wider text-[10px] mr-1.5" style={{ color: "var(--accent-gold)" }}>Analogi:</strong>
+          <div className={callout({ tone: "gold" })}>
+            <strong className={s.analogyLabel()}>{formatsUi.landing.analogyLabel}</strong>
             <RichMathText text={sec.analogy} />
           </div>
 
-          <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: "var(--ink-secondary)" }}>
+          <p className={text({ className: "whitespace-pre-line" })}>
             <RichMathText text={sec.explanation} />
           </p>
 
           {sec.formula && (
-            <div className="rounded-xl px-4 py-2.5 max-w-full overflow-x-auto" style={{ backgroundColor: "var(--bg-canvas)", border: "1px solid var(--border-strong)" }}>
+            <div className={callout({ tone: "formula", size: "formula" })}>
               <MathTex tex={sec.formula} display />
               {sec.formulaCaption && (
-                <p className="text-[11px] text-center mt-0.5" style={{ color: "var(--ink-muted)" }}>
+                <p className={s.caption({ place: "formula" })}>
                   <RichMathText text={sec.formulaCaption} />
                 </p>
               )}
@@ -53,11 +55,11 @@ export function LandingSectionCard({
         </div>
 
         {sec.image && (
-          <div className={`lg:col-span-5 ${reversed ? "lg:order-1" : ""}`}>
-            <figure className="rounded-2xl overflow-hidden paper-inset p-1.5">
-              <img src={sec.image} alt={sec.title} className="w-full h-48 sm:h-56 object-cover rounded-xl art-adaptive" />
+          <div className={s.figureCol({ reversed })}>
+            <figure className={s.figure()}>
+              <img src={sec.image} alt={sec.title} className={coverImage({ height: "lg", rounded: "xl" })} />
               {sec.imageCaption && (
-                <figcaption className="text-[11px] text-center mt-1.5 px-2 pb-1" style={{ color: "var(--ink-muted)" }}>
+                <figcaption className={s.caption()}>
                   <RichMathText text={sec.imageCaption} />
                 </figcaption>
               )}

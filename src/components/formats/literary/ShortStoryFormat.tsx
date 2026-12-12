@@ -7,10 +7,15 @@ import { PiClockDuotone } from "react-icons/pi";
 import { themeSettingsAtom, type FontPresetId, type TextScaleId } from "@/store/atoms";
 import type { TopicContent } from "@/data/topic-schema";
 import appearance from "@/data/copy/appearance.json";
+import formatsUi from "@/data/copy/formats-ui.json";
+import { container, coverImage, heading, surface } from "@/components/ui/recipes";
+import { cn } from "@/lib/utils";
 import { StoryMappingSection } from "./StoryMappingSection";
+import { shortStory as s } from "./ShortStoryFormat.styles";
 
 export function ShortStoryFormat({ topic }: { topic: TopicContent }) {
   const { shortStory } = topic;
+  const ui = formatsUi.shortStory;
   const [scrollPct, setScrollPct] = useState(0);
   const [theme, setTheme] = useAtom(themeSettingsAtom);
 
@@ -30,39 +35,34 @@ export function ShortStoryFormat({ topic }: { topic: TopicContent }) {
 
   return (
     <div className="relative">
-      <div className="sticky top-[61px] z-30 backdrop-blur-md border-b" style={{ backgroundColor: "color-mix(in srgb, var(--bg-canvas) 90%, transparent)", borderColor: "var(--border-hairline)" }}>
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <div className="flex items-center gap-2 font-medium" style={{ color: "var(--ink-secondary)" }}>
-            <PiClockDuotone className="h-3.5 w-3.5" style={{ color: "var(--accent-primary)" }} />
-            <span>{scrollPct >= 95 ? "Selesai dibaca" : `~${remainingMinutes} mnt tersisa`} ({scrollPct}%)</span>
+      <div className={s.bar()}>
+        <div className={container({ width: "3xl", className: s.barInner() })}>
+          <div className={s.status()}>
+            <PiClockDuotone className="h-3.5 w-3.5 text-primary" />
+            <span>{scrollPct >= 95 ? ui.doneLabel : `${ui.remainingPrefix}${remainingMinutes}${ui.remainingSuffix}`} ({scrollPct}%)</span>
           </div>
           <div className="flex items-center gap-2">
             <select
-              aria-label="Pilih jenis huruf cerita"
+              aria-label={ui.fontSelectAria}
               value={theme.font}
               onChange={(e) => setTheme((t) => ({ ...t, font: e.target.value as FontPresetId }))}
-              className="rounded-lg border px-2 py-1 text-[11px] font-medium cursor-pointer"
-              style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
+              className={s.select()}
             >
               {appearance.fonts.map((f) => (
                 <option key={f.id} value={f.id}>{f.shortLabel}</option>
               ))}
             </select>
-            <div className="inline-flex rounded-lg border overflow-hidden" style={{ borderColor: "var(--border-strong)" }}>
-              {appearance.scales.map((s) => {
-                const scaleId = s.id as TextScaleId;
+            <div className={s.scaleGroup()}>
+              {appearance.scales.map((scale) => {
+                const scaleId = scale.id as TextScaleId;
                 return (
                   <button
-                    key={s.id}
+                    key={scale.id}
                     type="button"
                     onClick={() => setTheme((t) => ({ ...t, textScale: scaleId }))}
-                    className="px-2 py-1 text-[11px] font-bold cursor-pointer"
-                    style={{
-                      backgroundColor: theme.textScale === scaleId ? "var(--accent-primary)" : "var(--bg-surface)",
-                      color: theme.textScale === scaleId ? "#fff" : "var(--ink-primary)",
-                    }}
+                    className={s.scale({ active: theme.textScale === scaleId })}
                   >
-                    {s.compactLabel}
+                    {scale.compactLabel}
                   </button>
                 );
               })}
@@ -70,35 +70,35 @@ export function ShortStoryFormat({ topic }: { topic: TopicContent }) {
           </div>
         </div>
         <div className="h-1 w-full bg-black/5 dark:bg-white/5">
-          <div className="h-full transition-all duration-150" style={{ width: `${scrollPct}%`, backgroundColor: "var(--accent-primary)" }} />
+          <div className={s.progress()} style={{ width: `${scrollPct}%` }} />
         </div>
       </div>
 
-      <div className="fixed inset-0 -z-10 opacity-[0.06] dark:opacity-[0.04] pointer-events-none bg-cover bg-center" style={{ backgroundImage: `url('${shortStory.bgImage}')` }} />
+      <div className={s.backdrop()} style={{ backgroundImage: `url('${shortStory.bgImage}')` }} />
 
-      <article className="mx-auto max-w-3xl px-4 sm:px-6 pt-10">
-        <header className="text-center pb-10 border-b" style={{ borderColor: "var(--border-hairline)" }}>
-          <span className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold uppercase tracking-widest" style={{ backgroundColor: "var(--bg-elevated)", color: "var(--accent-primary)" }}>
-            <GiOpenBook className="h-3.5 w-3.5" /> Cerita Pendek · ~{totalMinutes} Menit Baca
+      <article className={container({ width: "3xl", pad: "top" })}>
+        <header className={s.header()}>
+          <span className={s.badge()}>
+            <GiOpenBook className="h-3.5 w-3.5" /> {ui.badgePrefix}{totalMinutes}{ui.badgeSuffix}
           </span>
-          <h1 className="font-display text-4xl sm:text-5xl font-bold mt-4 leading-tight">{shortStory.title}</h1>
-          <p className="font-literary italic text-lg mt-3" style={{ color: "var(--ink-secondary)" }}>{shortStory.subtitle}</p>
-          <p className="text-xs tracking-wide mt-4 max-w-md mx-auto" style={{ color: "var(--ink-muted)" }}>Latar: {shortStory.setting}</p>
+          <h1 className={heading({ level: "page", className: "mt-4" })}>{shortStory.title}</h1>
+          <p className={s.subtitle()}>{shortStory.subtitle}</p>
+          <p className={s.setting()}>{ui.settingPrefix} {shortStory.setting}</p>
         </header>
 
-        <div className="story-prose-group mt-10 space-y-5 font-literary text-lg sm:text-[1.15rem] leading-[1.92]">
+        <div className={s.prose()}>
           {shortStory.paragraphs.map((para, idx) => {
             const intermezzo = intermezzoMap.get(idx);
             return (
               <React.Fragment key={idx}>
-                <p className={`story-para ${idx === 0 ? "literary-dropcap" : ""}`}>{para}</p>
+                <p className={s.para({ dropcap: idx === 0 })}>{para}</p>
                 {intermezzo && (
                   <figure className="my-10 py-3">
-                    <div className="paper-card rounded-3xl overflow-hidden p-2.5">
-                      <img src={intermezzo.image} alt={intermezzo.caption} className="w-full h-60 sm:h-72 object-cover rounded-2xl art-adaptive" />
+                    <div className={surface({ clip: true, className: "p-2.5" })}>
+                      <img src={intermezzo.image} alt={intermezzo.caption} className={cn(coverImage({ rounded: "2xl" }), "h-60 sm:h-72")} />
                     </div>
-                    <blockquote className="mt-4 text-center font-display italic text-lg px-4" style={{ color: "var(--accent-primary)" }}>“{intermezzo.quote}”</blockquote>
-                    <figcaption className="text-center text-xs mt-1.5 font-sans" style={{ color: "var(--ink-muted)" }}>{intermezzo.caption}</figcaption>
+                    <blockquote className={s.quote()}>“{intermezzo.quote}”</blockquote>
+                    <figcaption className={s.caption()}>{intermezzo.caption}</figcaption>
                   </figure>
                 )}
               </React.Fragment>

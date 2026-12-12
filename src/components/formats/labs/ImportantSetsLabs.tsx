@@ -5,6 +5,7 @@ import type { ImportantSetsLabConfig, LabChallengeConfig } from "@/data/topic-sc
 import { NumberLayersCard } from "./NumberLayersCard";
 import { BinaryLoomCard } from "./BinaryLoomCard";
 import { LabChallengeCard } from "./LabChallengeCard";
+import { lab } from "./lab.styles";
 
 export function ImportantSetsLabs({
   config,
@@ -16,7 +17,7 @@ export function ImportantSetsLabs({
   if (!config) return null;
 
   return (
-    <div className="space-y-10">
+    <div className={lab.stack()}>
       <NumberLayersCard config={config} />
       <BinaryLoomCard config={config} />
       {challenge && <LabChallengeCard {...challenge} />}

@@ -5,6 +5,7 @@ import type { LabChallengeConfig, UnionsLabConfig } from "@/data/topic-schema";
 import { VennPlaygroundCard } from "./VennPlaygroundCard";
 import { FamilyOpsCard } from "./FamilyOpsCard";
 import { LabChallengeCard } from "./LabChallengeCard";
+import { lab } from "./lab.styles";
 
 export function UnionsIntersectionsLabs({
   config,
@@ -16,7 +17,7 @@ export function UnionsIntersectionsLabs({
   if (!config) return null;
 
   return (
-    <div className="space-y-10">
+    <div className={lab.stack()}>
       <VennPlaygroundCard config={config} />
       <FamilyOpsCard config={config} />
       {challenge && <LabChallengeCard {...challenge} />}

@@ -9,9 +9,13 @@ import {
   PiArrowsCounterClockwiseBold,
 } from "react-icons/pi";
 import { OPENLOGIC_PARTS, type PartNode } from "@/data/catalog";
+import pagesCopy from "@/data/copy/pages.json";
 import { gamificationAtom } from "@/store/atoms";
 import { MapMarkersLayer } from "./map/MapMarkersLayer";
 import { RealmDetailPanel } from "./map/RealmDetailPanel";
+import { worldMap as s } from "./RpgWorldMap.styles";
+
+const m = pagesCopy.peta.map;
 
 export function RpgWorldMap() {
   const gamification = useAtomValue(gamificationAtom);
@@ -48,22 +52,29 @@ export function RpgWorldMap() {
     });
   }
 
+  const zoomIn = () => setZoom((z) => Math.min(1.6, +(z + 0.15).toFixed(2)));
+  const zoomOut = () => setZoom((z) => Math.max(0.9, +(z - 0.15).toFixed(2)));
+  const reset = () => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  };
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div className="lg:col-span-8 paper-card rounded-3xl overflow-hidden relative select-none">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b" style={{ borderColor: "var(--border-hairline)", backgroundColor: "var(--bg-surface)" }}>
+    <div className={s.layout()}>
+      <div className={s.frame()}>
+        <div className={s.toolbar()}>
           <div className="flex items-center gap-2">
-            <GiCompass className="h-4 w-4" style={{ color: "var(--accent-primary)" }} />
-            <span className="font-display font-bold text-sm">Peta Benua Nalar</span>
+            <GiCompass className="h-4 w-4 text-primary" />
+            <span className="font-display text-sm font-bold">{m.title}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.15).toFixed(2)))} className="rounded-lg border p-1.5 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer" style={{ borderColor: "var(--border-hairline)" }} aria-label="Perbesar peta">
+            <button type="button" onClick={zoomIn} className={s.toolButton()} aria-label={m.zoomInAria}>
               <PiMagnifyingGlassPlusDuotone className="h-4 w-4" />
             </button>
-            <button type="button" onClick={() => setZoom((z) => Math.max(0.9, +(z - 0.15).toFixed(2)))} className="rounded-lg border p-1.5 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer" style={{ borderColor: "var(--border-hairline)" }} aria-label="Perkecil peta">
+            <button type="button" onClick={zoomOut} className={s.toolButton()} aria-label={m.zoomOutAria}>
               <PiMagnifyingGlassMinusDuotone className="h-4 w-4" />
             </button>
-            <button type="button" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }} className="rounded-lg border p-1.5 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer" style={{ borderColor: "var(--border-hairline)" }} aria-label="Reset posisi peta">
+            <button type="button" onClick={reset} className={s.toolButton()} aria-label={m.resetAria}>
               <PiArrowsCounterClockwiseBold className="h-4 w-4" />
             </button>
           </div>
@@ -75,19 +86,18 @@ export function RpgWorldMap() {
           onPointerMove={onPointerMove}
           onPointerUp={() => setDragging(false)}
           onPointerLeave={() => setDragging(false)}
-          className={`relative h-[460px] sm:h-[540px] w-full overflow-hidden ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
-          style={{ backgroundColor: "var(--bg-elevated)", backgroundImage: "url('/images/site/world-map-parchment.webp')", backgroundSize: "cover", backgroundPosition: "center" }}
+          className={s.viewport({ dragging })}
         >
-          <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(circle at 22% 64%, rgba(200, 90, 50, 0.12), color-mix(in srgb, var(--bg-canvas) 54%, transparent))" }} />
-          <div className="absolute inset-4 transition-transform duration-150 ease-out" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transformOrigin: "center center" }}>
+          <div className={s.tint()} />
+          <div className={s.stage()} style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
             <MapMarkersLayer selectedPart={selectedPart} onSelect={setSelectedPart} />
           </div>
-          <div className="absolute bottom-3 left-3 flex items-center gap-3 rounded-full px-3.5 py-1.5 text-[11px] backdrop-blur-md" style={{ backgroundColor: "color-mix(in srgb, var(--bg-surface) 90%, transparent)", border: "1px solid var(--border-hairline)" }}>
-            <span className="flex items-center gap-1.5 font-medium">
-              <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: "var(--accent-primary)" }} /> Gerbang Terbuka
+          <div className={s.legend()}>
+            <span className={s.legendItem({ live: true })}>
+              <span className={s.legendDot({ live: true })} /> {m.legendLive}
             </span>
-            <span className="flex items-center gap-1.5" style={{ color: "var(--ink-muted)" }}>
-              <span className="h-2.5 w-2.5 rounded-full border" style={{ borderColor: "var(--border-strong)" }} /> Wilayah Berkabut
+            <span className={s.legendItem({ live: false })}>
+              <span className={s.legendDot({ live: false })} /> {m.legendLocked}
             </span>
           </div>
         </div>

@@ -8,6 +8,7 @@ import { buildSkillTreeGraph } from "./skilltree/build-graph";
 import { NodeInspector } from "./skilltree/NodeInspector";
 import { TreeNodesLayer } from "./skilltree/TreeNodesLayer";
 import { TreeToolbar } from "./skilltree/TreeToolbar";
+import { skillCanvas as s } from "./PoeSkillTreeCanvas.styles";
 
 export function PoeSkillTreeCanvas() {
   const gamification = useAtomValue(gamificationAtom);
@@ -57,12 +58,7 @@ export function PoeSkillTreeCanvas() {
   return (
     <div
       ref={containerRef}
-      className={`relative overflow-hidden rounded-3xl select-none border transition-all ${expanded ? "h-[82vh] min-h-[620px]" : "h-[580px] sm:h-[660px]"}`}
-      style={{
-        background: "radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--accent-gold) 10%, var(--bg-surface)) 0%, var(--bg-canvas) 68%, color-mix(in srgb, var(--accent-secondary) 8%, var(--bg-canvas)) 100%)",
-        borderColor: "var(--border-strong)",
-        cursor: isDragging ? "grabbing" : "grab",
-      }}
+      className={s.root({ expanded, dragging: isDragging })}
       onPointerDown={(e) => {
         if ((e.target as HTMLElement).closest("button, a, [role='button']")) return;
         setIsDragging(true);
@@ -82,7 +78,7 @@ export function PoeSkillTreeCanvas() {
         if (!(e.target as HTMLElement).closest("[role='button'], button, a")) clearSelection();
       }}
     >
-      <div className="absolute inset-0 pointer-events-none opacity-35" style={{ backgroundImage: "radial-gradient(var(--border-strong) 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
+      <div className={s.dots()} />
 
       <TreeToolbar
         completedCount={completedCount}
@@ -98,7 +94,7 @@ export function PoeSkillTreeCanvas() {
         onToggleExpand={() => setExpanded((v) => !v)}
       />
 
-      <svg viewBox="-740 -680 1480 1360" className="w-full h-full" style={{ overflow: "visible" }}>
+      <svg viewBox="-740 -680 1480 1360" className={s.svg()}>
         <defs>
           <filter id="almanac-glow" x="-40%" y="-40%" width="180%" height="180%">
             <feGaussianBlur stdDeviation="4" result="blur" />

@@ -4,6 +4,7 @@ import React, { useCallback } from "react";
 import * as THREE from "three";
 import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/ThreeStageCanvas";
 import { makeLabelSprite } from "./three-label";
+import { lab } from "./lab.styles";
 
 const ITEM_COLORS: Record<string, number> = {
   "1": 0xf06449, "2": 0xebc163, "3": 0x49b6c6, "4": 0x60a5fa, "5": 0xc084fc, "6": 0xf472b6,
@@ -38,14 +39,14 @@ export function Extensionality3DVessels({
   uniqueA,
   uniqueB,
   getName,
-  vesselPrefix = "Wadah",
-  caption = "Garis lengkung menghubungkan pasangan unsur yang cocok antara Wadah A dan Wadah B",
+  vesselPrefix,
+  caption,
 }: {
   uniqueA: string[];
   uniqueB: string[];
   getName: (id: string) => string;
-  vesselPrefix?: string;
-  caption?: string;
+  vesselPrefix: string;
+  caption: string;
 }) {
   const handleSetup = useCallback(
     ({ scene, root }: ThreeStageContext) => {
@@ -99,7 +100,7 @@ export function Extensionality3DVessels({
   }, []);
 
   return (
-    <div className="rounded-2xl overflow-hidden border relative" style={{ borderColor: "var(--border-strong)" }}>
+    <div className={lab.stageFrame()}>
       <ThreeStageCanvas
         height={300}
         fov={40}
@@ -109,9 +110,7 @@ export function Extensionality3DVessels({
         onSetup={handleSetup}
         onFrame={handleFrame}
       />
-      <div className="absolute bottom-2.5 left-3 rounded-full bg-black/60 backdrop-blur-xs px-3 py-1 text-[11px] text-white/90">
-        {caption}
-      </div>
+      <div className={lab.stageCaption({ floating: true })}>{caption}</div>
     </div>
   );
 }

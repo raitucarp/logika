@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { quadPath, type TreeEdge, type TreeHalo, type TreeNode } from "./types";
 import { MedallionCenter } from "./MedallionCenter";
 import { TreeNodeItem } from "./TreeNodeItem";
+import { treeLayer as s } from "./TreeNodesLayer.styles";
 
 export function TreeNodesLayer({
   nodes,
@@ -37,7 +38,7 @@ export function TreeNodesLayer({
           cy="0"
           r={r}
           fill="none"
-          stroke="var(--border-strong)"
+          className={s.orbit()}
           strokeOpacity="0.28"
           strokeWidth="1.2"
           strokeDasharray={r === 575 || r === 228 ? "5 9" : undefined}
@@ -64,7 +65,8 @@ export function TreeNodesLayer({
             key={e.id}
             d={quadPath(a.x, a.y, b.x, b.y, e.curveOffset)}
             fill="none"
-            stroke={e.lit ? e.accentVar : "var(--border-strong)"}
+            stroke={e.lit ? e.accentVar : undefined}
+            className={s.edge({ lit: e.lit })}
             strokeOpacity={e.lit ? 0.95 : e.locked ? 0.28 : 0.65}
             strokeWidth={e.lit ? 3.2 : e.locked ? 1.4 : 2}
             strokeDasharray={e.locked ? "5 6" : undefined}

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/ThreeStageCanvas";
 import { makeLabelSprite } from "./three-label";
+import { lab } from "./lab.styles";
 
 const LABELS = ["∅", "{a}", "{b}", "{a,b}", "{c}", "{a,c}", "{b,c}", "{a,b,c}"];
 const POS_MAP: Record<number, [number, number]> = {
@@ -17,13 +18,14 @@ function coords(mask: number) {
   return new THREE.Vector3(x, (level - 1.5) * 1.25, z);
 }
 
-export function PowerSet3DLattice({
-  activeMask,
-  onSelectMask,
-}: {
+interface PowerSet3DLatticeProps {
   activeMask: number;
+  hint: string;
+  inspectPrefix: string;
   onSelectMask?: (mask: number) => void;
-}) {
+}
+
+export function PowerSet3DLattice({ activeMask, onSelectMask, hint, inspectPrefix }: PowerSet3DLatticeProps) {
   const rotRef = useRef({ x: 0, y: 0 });
   const dragRef = useRef({ active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 });
   const [hoveredMask, setHoveredMask] = useState<number | null>(null);
@@ -129,15 +131,15 @@ export function PowerSet3DLattice({
   }, []);
 
   return (
-    <div className="rounded-2xl overflow-hidden border relative" style={{ borderColor: "var(--border-strong)" }}>
+    <div className={lab.stageFrame()}>
       <ThreeStageCanvas height={320} fov={42} backgroundColor="#131c29" cameraPosition={[0, 1.8, 7.2]} deps={[activeMask]} onSetup={handleSetup} onFrame={handleFrame} />
-      <div className="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <span className="rounded-full bg-black/60 backdrop-blur-xs px-3 py-1 text-[11px] text-white/90">
-          Oranye = Pilihanmu · Hijau = Himpunan bagian · Seret untuk memutar · Klik simpul untuk memilih
+      <div className={lab.stageOverlay()}>
+        <span className={lab.stageCaption()}>
+          {hint}
         </span>
         {hoveredMask !== null && (
-          <span className="rounded-full bg-amber-500/90 px-3 py-1 text-[11px] font-mono-code font-bold text-slate-950">
-            Inspeksi: {LABELS[hoveredMask]}
+          <span className={lab.stageCaption({ tone: "amber" })}>
+            {inspectPrefix} {LABELS[hoveredMask]}
           </span>
         )}
       </div>

@@ -1,33 +1,30 @@
 import React from "react";
 import { getLiveSections, getSectionUrl } from "@/data/catalog";
 import { AppLink } from "@/components/ui/primitives";
+import { container, text } from "@/components/ui/recipes";
+import { cn } from "@/lib/utils";
 import navCopy from "@/data/copy/navigation.json";
+import { siteFooter as s } from "./SiteFooter.styles";
 
 export function SiteFooter() {
   const liveSections = getLiveSections();
   const { footer } = navCopy;
 
   return (
-    <footer
-      className="border-t py-12 mt-16"
-      style={{
-        borderColor: "var(--border-hairline)",
-        backgroundColor: "var(--bg-surface)",
-      }}
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+    <footer className={s.root()}>
+      <div className={cn(container(), s.grid())}>
         <div>
           <div className="font-display text-xl font-bold">{footer.brandName}</div>
-          <p className="mt-2 leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+          <p className={text({ className: "mt-2" })}>
             {footer.brandDescription}
           </p>
         </div>
 
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--ink-muted)" }}>
+          <div className={s.columnHeading()}>
             {footer.quickLinksHeading}
           </div>
-          <ul className="space-y-2" style={{ color: "var(--ink-secondary)" }}>
+          <ul className={s.links()}>
             {footer.quickLinksStatic.map((item) => (
               <li key={item.href}>
                 <AppLink href={item.href} className="hover:underline">
@@ -43,7 +40,7 @@ export function SiteFooter() {
               </li>
             ))}
             <li>
-              <AppLink href={footer.aboutLink.href} className="hover:underline font-medium" style={{ color: "var(--accent-primary)" }}>
+              <AppLink href={footer.aboutLink.href} className={s.accentLink()}>
                 {footer.aboutLink.label}
               </AppLink>
             </li>
@@ -51,17 +48,17 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--ink-muted)" }}>
+          <div className={s.columnHeading()}>
             {footer.sourceHeading}
           </div>
-          <p className="text-xs leading-relaxed mb-2.5" style={{ color: "var(--ink-secondary)" }}>
+          <p className={text({ size: "sm", className: "mb-2.5" })}>
             {footer.creatorPrefix}{" "}
-            <AppLink href="/tentang/" className="underline font-semibold" style={{ color: "var(--accent-primary)" }}>
+            <AppLink href="/tentang/" className={s.accentLink({ kind: "inline" })}>
               {footer.creatorHandle}
             </AppLink>{" "}
             {footer.creatorRole}
           </p>
-          <p className="text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
+          <p className={text({ tone: "muted", size: "sm" })}>
             {footer.adaptationPrefix}{" "}
             <a href={footer.openLogicUrl} target="_blank" rel="noreferrer" className="underline">
               {footer.openLogicLabel}

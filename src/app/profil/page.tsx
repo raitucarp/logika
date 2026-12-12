@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SkillTreeView } from "@/components/SkillTreeView";
+import { container, eyebrow, pageShell } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 
 const { profil } = pagesCopy;
@@ -14,16 +15,12 @@ export const metadata: Metadata = {
 
 export default function ProfilePage() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className={pageShell()}>
       <SiteHeader />
-      <main className="flex-1 mx-auto max-w-6xl w-full px-4 sm:px-6 py-12">
+      <main className={container({ width: "6xl", pad: "page", className: "flex-1" })}>
         <header className="mb-8">
-          <span className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: "var(--accent-gold)" }}>
-            {profil.eyebrow}
-          </span>
-          <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2">
-            {profil.heading}
-          </h1>
+          <span className={eyebrow({ layout: "text", tone: "gold", weight: "bold" })}>{profil.eyebrow}</span>
+          <h1 className="mt-2 font-display text-4xl font-bold sm:text-5xl">{profil.heading}</h1>
         </header>
         <SkillTreeView />
       </main>

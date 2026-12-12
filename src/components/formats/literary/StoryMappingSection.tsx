@@ -4,6 +4,9 @@ import React from "react";
 import type { ShortStoryMapping } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import formatsUi from "@/data/copy/formats-ui.json";
+import { surface, text } from "@/components/ui/recipes";
+import { storyMapping as s } from "./StoryMappingSection.styles";
 
 export function StoryMappingSection({
   topicTitle,
@@ -12,36 +15,37 @@ export function StoryMappingSection({
   topicTitle: string;
   mappings: ShortStoryMapping[];
 }) {
+  const ui = formatsUi.storyMapping;
   return (
-    <section className="mt-16 paper-card rounded-3xl p-6 sm:p-8 font-sans">
-      <h2 className="font-display text-2xl font-bold">Kaitan Kisah dengan Gagasan Logika</h2>
-      <p className="text-sm mt-2" style={{ color: "var(--ink-secondary)" }}>
-        Begini cara setiap metafora dan peristiwa di dalam kisah tadi beresonansi dengan pokok bahasan {topicTitle}.
+    <section className={surface({ padding: "lg", className: "mt-16 font-sans" })}>
+      <h2 className="font-display text-2xl font-bold">{ui.heading}</h2>
+      <p className={text({ leading: "none", className: "mt-2" })}>
+        {ui.leadPrefix} {topicTitle}.
       </p>
 
       <div className="mt-6 space-y-4">
         {mappings.map((m, i) => (
-          <div key={i} className="rounded-2xl p-5 space-y-3" style={{ backgroundColor: "var(--bg-canvas)", border: "1px solid var(--border-hairline)" }}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b" style={{ borderColor: "var(--border-hairline)" }}>
+          <div key={i} className={surface({ variant: "canvas", radius: "2xl", className: "space-y-3 p-5" })}>
+            <div className={s.pair()}>
               <div>
-                <div className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "var(--accent-primary)" }}>
-                  Alegori di Dalam Cerpen
+                <div className={s.label()}>
+                  {ui.storyLabel}
                 </div>
-                <div className="font-semibold text-sm mt-0.5 leading-snug"><RichMathText text={m.storyElement} /></div>
+                <div className={s.value()}><RichMathText text={m.storyElement} /></div>
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "var(--accent-secondary)" }}>
-                  Gagasan Logika
+                <div className={s.label({ tone: "secondary" })}>
+                  {ui.ideaLabel}
                 </div>
-                <div className="font-semibold text-sm mt-0.5 leading-snug"><RichMathText text={m.texConcept} /></div>
+                <div className={s.value()}><RichMathText text={m.texConcept} /></div>
               </div>
             </div>
             {m.formula && (
-              <div className="rounded-xl px-4 py-2 overflow-x-auto" style={{ backgroundColor: "var(--bg-surface)" }}>
+              <div className={s.formula()}>
                 <MathTex tex={m.formula} display />
               </div>
             )}
-            <p className="text-xs sm:text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+            <p className={text({ size: "sm", className: "sm:text-sm" })}>
               <RichMathText text={m.explanation} />
             </p>
           </div>

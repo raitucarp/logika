@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import { motion, useMotionValue, useSpring, useScroll, useTransform } from "framer-motion";
+import { ambientBackdrop as s } from "./AmbientBackdrop.styles";
 
 /**
  * Global Ambient Atmosphere for logika.raitucarp.name:
@@ -34,60 +35,24 @@ export function AmbientBackdrop() {
   return (
     <>
       {/* Ultra-slim Scroll Progress Hairline at very top */}
-      <motion.div
-        aria-hidden="true"
-        className="fixed top-0 left-0 right-0 h-[2.5px] z-[60] origin-left pointer-events-none"
-        style={{
-          scaleX: progressScaleX,
-          background:
-            "linear-gradient(90deg, var(--accent-primary), var(--accent-gold), var(--accent-secondary))",
-        }}
-      />
+      <motion.div aria-hidden="true" className={s.progress()} style={{ scaleX: progressScaleX }} />
 
       {/* Fixed Atmospheric Backdrop Layer */}
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
-      >
+      <div aria-hidden="true" className={s.layer()}>
         {/* 1. Ultra-Fine Editorial Grid across entire page */}
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px)",
-            backgroundSize: "38px 38px",
-            opacity: 0.85,
-          }}
-        />
+        <div className={s.grid()} />
 
         {/* 2. Scroll-Parallax Ambient Gradient Orbs */}
-        <motion.div
-          style={{
-            y: orbTopY,
-            background:
-              "radial-gradient(circle at 18% 14%, color-mix(in srgb, var(--accent-primary) 14%, transparent) 0%, transparent 52%), radial-gradient(circle at 86% 18%, color-mix(in srgb, var(--accent-secondary) 14%, transparent) 0%, transparent 50%)",
-          }}
-          className="absolute -inset-x-24 -top-24 h-[85vh]"
-        />
-        <motion.div
-          style={{
-            y: orbBottomY,
-            background:
-              "radial-gradient(circle at 52% 88%, color-mix(in srgb, var(--accent-gold) 15%, transparent) 0%, transparent 54%)",
-          }}
-          className="absolute -inset-x-24 -bottom-24 h-[75vh]"
-        />
+        <motion.div style={{ y: orbTopY }} className={s.orb({ place: "top" })}>
+          <div className={s.glow({ at: "topRight" })} />
+          <div className={s.glow({ at: "topLeft" })} />
+        </motion.div>
+        <motion.div style={{ y: orbBottomY }} className={s.orb({ place: "bottom" })}>
+          <div className={s.glow({ at: "bottom" })} />
+        </motion.div>
 
         {/* 3. Interactive Mouse-Follow Soft Spotlight Aura */}
-        <motion.div
-          className="hidden md:block absolute w-[540px] h-[540px] rounded-full -translate-x-1/2 -translate-y-1/2"
-          style={{
-            left: smoothX,
-            top: smoothY,
-            background:
-              "radial-gradient(circle, color-mix(in srgb, var(--accent-gold) 13%, transparent) 0%, color-mix(in srgb, var(--accent-primary) 6%, transparent) 38%, transparent 70%)",
-          }}
-        />
+        <motion.div className={s.spotlight()} style={{ left: smoothX, top: smoothY }} />
       </div>
     </>
   );

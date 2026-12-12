@@ -4,22 +4,26 @@ import React from "react";
 import { GiQuillInk } from "react-icons/gi";
 import type { TopicContent } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
+import formatsUi from "@/data/copy/formats-ui.json";
+import { container, coverImage, eyebrow, heading, surface } from "@/components/ui/recipes";
+import { cn } from "@/lib/utils";
+import { poem as s } from "./PoemFormat.styles";
 
 export function PoemFormat({ topic }: { topic: TopicContent }) {
   const { poem } = topic;
   return (
-    <article className="mx-auto max-w-4xl px-4 sm:px-6 pt-10">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
-        <div className="md:col-span-7 space-y-8">
+    <article className={container({ width: "4xl", pad: "top" })}>
+      <div className={s.layout()}>
+        <div className="space-y-8 md:col-span-7">
           <header>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--accent-primary)" }}>
-              <GiQuillInk className="h-4 w-4" /> Puisi
+            <span className={eyebrow({ size: "wide" })}>
+              <GiQuillInk className="h-4 w-4" /> {formatsUi.poem.eyebrow}
             </span>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold mt-3 leading-tight">{poem.title}</h1>
-            <p className="font-literary italic text-base mt-2" style={{ color: "var(--ink-muted)" }}>{poem.subtitle}</p>
+            <h1 className={heading({ level: "page", className: "mt-3" })}>{poem.title}</h1>
+            <p className={s.subtitle()}>{poem.subtitle}</p>
           </header>
 
-          <div className="space-y-8 font-literary text-xl leading-[2.05] pt-2">
+          <div className={s.stanzas()}>
             {poem.stanzas.map((stanza, sIdx) => (
               <div key={sIdx} className="space-y-1">
                 {stanza.lines.map((line, lIdx) => <p key={lIdx}>{line}</p>)}
@@ -27,19 +31,19 @@ export function PoemFormat({ topic }: { topic: TopicContent }) {
             ))}
           </div>
 
-          <div className="paper-inset rounded-2xl p-5 text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-            <strong className="block text-xs uppercase tracking-wider mb-1.5" style={{ color: "var(--ink-primary)" }}>
-              Catatan Puitika & Diksi
+          <div className={surface({ variant: "inset", radius: "2xl", className: "p-5 text-sm leading-relaxed text-ink-soft" })}>
+            <strong className={s.noteLabel()}>
+              {formatsUi.poem.noteHeading}
             </strong>
             <RichMathText text={poem.literaryNote} />
           </div>
         </div>
 
-        <aside className="md:col-span-5 md:sticky md:top-24">
-          <div className="paper-card rounded-3xl overflow-hidden p-3 relative">
-            <div className="relative rounded-2xl overflow-hidden">
-              <img src={poem.image} alt={poem.title} className="w-full h-80 sm:h-96 object-cover object-bottom art-adaptive" />
-              <div className="absolute inset-0 pointer-events-none dark:opacity-35 opacity-0" style={{ background: "radial-gradient(circle at 50% 70%, transparent 35%, #0f131b 100%)" }} />
+        <aside className={s.aside()}>
+          <div className={surface({ clip: true, className: "relative p-3" })}>
+            <div className="relative overflow-hidden rounded-2xl">
+              <img src={poem.image} alt={poem.title} className={cn(coverImage(), "h-80 object-bottom sm:h-96")} />
+              <div className={s.vignette()} />
             </div>
           </div>
         </aside>

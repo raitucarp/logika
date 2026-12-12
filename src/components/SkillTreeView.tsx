@@ -8,10 +8,12 @@ import { gamificationAtom } from "@/store/atoms";
 import { exportProgressJson, importProgressJson } from "@/lib/gamification";
 import { PoeSkillTreeCanvas } from "@/components/PoeSkillTreeCanvas";
 import { AlmanacButton } from "@/components/ui/primitives";
+import { surface, text } from "@/components/ui/recipes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { RankBanner } from "./profile/RankBanner";
 import { CompactSkillList } from "./profile/CompactSkillList";
 import { BadgesGallery } from "./profile/BadgesGallery";
+import { skillTreeView as s } from "./SkillTreeView.styles";
 
 export function SkillTreeView() {
   const [gamification, setGamification] = useAtom(gamificationAtom);
@@ -46,28 +48,22 @@ export function SkillTreeView() {
     <div className="space-y-10">
       <RankBanner gamification={gamification} />
 
-      <div className="paper-card rounded-3xl p-5 sm:p-7 space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className={surface({ padding: "md", className: "space-y-5" })}>
+        <div className={s.header()}>
           <div>
-            <div className="flex items-center gap-2.5 mb-1">
-              <GiOakLeaf className="h-5 w-5" style={{ color: "var(--accent-primary)" }} />
+            <div className={s.titleRow()}>
+              <GiOakLeaf className="h-5 w-5 text-primary" />
               <h2 className="font-display text-2xl font-bold">{view.heading}</h2>
             </div>
-            <p className="text-sm max-w-2xl" style={{ color: "var(--ink-secondary)" }}>
-              {view.subtitle}
-            </p>
+            <p className={text({ leading: "none", className: "max-w-2xl" })}>{view.subtitle}</p>
           </div>
-          <div className="inline-flex rounded-full p-1 text-xs font-semibold" style={{ backgroundColor: "var(--bg-canvas)", border: "1px solid var(--border-hairline)" }}>
+          <div className={s.modeSwitch()}>
             {(["constellation", "list"] as const).map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setTreeViewMode(m)}
-                className="rounded-full px-3.5 py-1.5 cursor-pointer transition-colors"
-                style={{
-                  backgroundColor: treeViewMode === m ? "var(--accent-primary)" : "transparent",
-                  color: treeViewMode === m ? "#fff" : "var(--ink-secondary)",
-                }}
+                className={s.modeOption({ active: treeViewMode === m })}
               >
                 {m === "constellation" ? view.constellationTab : view.listTab}
               </button>
@@ -84,19 +80,21 @@ export function SkillTreeView() {
 
       <BadgesGallery unlockedBadges={gamification.unlockedBadges} />
 
-      <div className="paper-inset rounded-3xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className={surface({ variant: "inset", padding: "base", className: s.backup() })}>
         <div>
-          <h3 className="font-display font-bold text-lg">{view.backupTitle}</h3>
-          <p className="text-xs mt-1" style={{ color: "var(--ink-secondary)" }}>
-            {view.backupDescription}
-          </p>
-          {importStatus && <p className="text-xs font-semibold mt-2" style={{ color: "var(--accent-secondary)" }}>{importStatus}</p>}
+          <h3 className="font-display text-lg font-bold">{view.backupTitle}</h3>
+          <p className={text({ size: "sm", leading: "none", className: "mt-1" })}>{view.backupDescription}</p>
+          {importStatus && (
+            <p className={text({ tone: "secondary", size: "sm", weight: "semibold", leading: "none", className: "mt-2" })}>
+              {importStatus}
+            </p>
+          )}
         </div>
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex shrink-0 items-center gap-2.5">
           <AlmanacButton type="button" variant="outline" size="sm" onClick={handleExport}>
             <PiDownloadSimpleBold className="h-3.5 w-3.5" /> {view.exportLabel}
           </AlmanacButton>
-          <label className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white cursor-pointer hover:opacity-90" style={{ backgroundColor: "var(--accent-primary)" }}>
+          <label className={s.importLabel()}>
             <PiUploadSimpleBold className="h-3.5 w-3.5" /> {view.importLabel}
             <input type="file" accept="application/json" onChange={handleImport} className="hidden" />
           </label>

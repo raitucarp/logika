@@ -12,6 +12,9 @@ import {
   type ThemeSettings,
 } from "@/store/atoms";
 import { loadGamificationSnapshot } from "@/lib/gamification";
+import { iconTile } from "@/components/ui/recipes";
+import gamificationCopy from "@/data/copy/gamification.json";
+import { xpToast as s } from "./Providers.styles";
 
 const THEME_STORAGE_KEY = "logika-theme-settings-v1";
 
@@ -79,27 +82,20 @@ function RuntimeHydrator({ children }: { children: React.ReactNode }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 18, scale: 0.94 }}
             transition={{ type: "spring", stiffness: 320, damping: 24 }}
-            className="fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl px-5 py-4 paper-card"
-            style={{ borderColor: "var(--accent-gold)" }}
+            className={s.root()}
           >
-            <div className="flex items-start gap-3">
-              <div
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                style={{
-                  backgroundColor: "color-mix(in srgb, var(--accent-gold) 18%, transparent)",
-                  color: "var(--accent-gold)",
-                }}
-              >
+            <div className={s.row()}>
+              <div className={iconTile({ tone: "gold" })}>
                 {toast.badgeName ? <GiMedal className="h-5 w-5" /> : <GiSparkles className="h-5 w-5" />}
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--accent-gold)" }}>
-                  +{toast.xp} Poin Diperoleh
+                <p className={s.kicker()}>
+                  +{toast.xp} {gamificationCopy.toast.pointsSuffix}
                 </p>
-                <p className="text-sm font-medium mt-0.5">{toast.title}</p>
+                <p className={s.title()}>{toast.title}</p>
                 {toast.badgeName && (
-                  <p className="text-xs mt-1" style={{ color: "var(--accent-secondary)" }}>
-                    Lencana terbuka: <strong>{toast.badgeName}</strong>
+                  <p className={s.badge()}>
+                    {gamificationCopy.toast.badgeUnlockedLabel} <strong>{toast.badgeName}</strong>
                   </p>
                 )}
               </div>

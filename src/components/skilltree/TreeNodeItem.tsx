@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
+import skilltreeCopy from "@/data/copy/skilltree.json";
 import type { TreeNode } from "./types";
+import { treeNode as s } from "./TreeNodeItem.styles";
 
 export function TreeNodeItem({
   node,
@@ -33,12 +35,15 @@ export function TreeNodeItem({
       ? 10.5
       : 11.5;
   const r = baseR + (active || focused ? 2.5 : 0);
+  const lit = node.completed || active;
+  const state = node.completed ? "completed" : node.unlocked ? "unlocked" : "locked";
+  const accentWhenLit = lit ? node.accentVar : undefined;
 
   return (
     <g
       role="button"
       tabIndex={0}
-      aria-label={`${node.title} — ${node.subtitle}${node.completed ? " (Tuntas)" : node.unlocked ? "" : " (Terkunci)"}`}
+      aria-label={`${node.title} — ${node.subtitle}${node.completed ? ` ${skilltreeCopy.nodeAria.completedSuffix}` : node.unlocked ? "" : ` ${skilltreeCopy.nodeAria.lockedSuffix}`}`}
       aria-pressed={selected}
       transform={`translate(${node.x}, ${node.y})`}
       onMouseEnter={() => onHover(true)}
@@ -59,39 +64,35 @@ export function TreeNodeItem({
           onClearSelection();
         }
       }}
-      className="focus:outline-none cursor-pointer"
+      className={s.root()}
     >
       <title>{`${node.title} (${node.subtitle})`}</title>
       {focused && (
-        <circle r={r + 10} fill="none" stroke="var(--accent-gold)" strokeWidth="2.4" strokeDasharray="4 3" />
+        <circle r={r + 10} fill="none" strokeWidth="2.4" strokeDasharray="4 3" className={s.focusRing()} />
       )}
       {(node.tier === "keystone" || node.tier === "notable") && (
         <circle
           r={r + 6.5}
           fill="none"
-          stroke={node.completed || active ? node.accentVar : "var(--border-strong)"}
-          strokeOpacity={node.completed || active ? 0.9 : 0.5}
+          stroke={accentWhenLit}
+          strokeOpacity={lit ? 0.9 : 0.5}
+          className={s.halo({ lit })}
           strokeWidth={node.tier === "keystone" ? 2 : 1.4}
           strokeDasharray={node.tier === "keystone" ? "5 4" : undefined}
         />
       )}
       <circle
         r={r}
-        fill={node.completed ? node.accentVar : node.unlocked ? "var(--bg-surface)" : "var(--bg-elevated)"}
-        stroke={
-          node.completed || active
-            ? node.accentVar
-            : node.unlocked
-            ? "var(--border-strong)"
-            : "var(--border-hairline)"
-        }
+        fill={node.completed ? node.accentVar : undefined}
+        stroke={accentWhenLit}
         strokeWidth={active || focused ? 3 : node.tier === "keystone" ? 2.6 : 1.8}
-        filter={node.completed || active ? "url(#almanac-glow)" : undefined}
+        filter={lit ? "url(#almanac-glow)" : undefined}
+        className={s.core({ state, lit })}
       />
       <circle
         r={r * 0.42}
-        fill={node.completed ? "var(--bg-surface)" : node.unlocked ? node.accentVar : "var(--ink-muted)"}
-        opacity={node.completed ? 0.95 : node.unlocked ? 0.85 : 0.42}
+        fill={state === "unlocked" ? node.accentVar : undefined}
+        className={s.pip({ state })}
       />
       {node.tier === "keystone" && (
         <g transform="translate(0, 46)">
@@ -101,11 +102,11 @@ export function TreeNodeItem({
             width="176"
             height="25"
             rx="12.5"
-            fill="var(--bg-surface)"
-            stroke={node.completed || active ? node.accentVar : "var(--border-strong)"}
+            stroke={accentWhenLit}
             strokeWidth="1.2"
+            className={s.plate({ lit })}
           />
-          <text x="0" y="3.5" textAnchor="middle" fill="var(--ink-primary)" fontSize="11.5" fontWeight="700">
+          <text x="0" y="3.5" textAnchor="middle" fontSize="11.5" fontWeight="700" className={s.label()}>
             {node.title.length > 24 ? `${node.title.slice(0, 22)}…` : node.title}
           </text>
         </g>

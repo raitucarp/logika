@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import katex from "katex";
+import { mathTex } from "./MathTex.styles";
 
 interface MathTexProps {
   tex: string;
@@ -43,7 +44,7 @@ export function MathTex({ tex, display = false, className = "" }: MathTexProps) 
   if (display) {
     return (
       <div
-        className={`katex-syntax my-2 overflow-x-auto py-1 text-center ${className}`}
+        className={mathTex({ display: true, className })}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
@@ -51,7 +52,7 @@ export function MathTex({ tex, display = false, className = "" }: MathTexProps) 
 
   return (
     <span
-      className={`katex-syntax inline-block align-baseline ${className}`}
+      className={mathTex({ className })}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

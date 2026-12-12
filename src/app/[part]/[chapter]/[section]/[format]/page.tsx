@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { ConceptFootnote } from "@/components/ConceptFootnote";
 import { FormatRenderer } from "@/components/formats/FormatRenderer";
 import { AppLink } from "@/components/ui/primitives";
+import { pageShell } from "@/components/ui/recipes";
 import {
   FORMAT_SEQUENCE,
   getFormatBySlug,
@@ -16,6 +17,8 @@ import {
   type FormatSlug,
 } from "@/data/catalog";
 import { getTopicContentBySlug } from "@/data/topics";
+import navCopy from "@/data/copy/navigation.json";
+import { formatPage as s } from "./page.styles";
 
 export function generateStaticParams() {
   const params: { part: string; chapter: string; section: string; format: string }[] = [];
@@ -38,7 +41,7 @@ export async function generateMetadata({
   if (!found || !fmt) return {};
   return {
     title: `${found.section.title} — ${fmt.title}`,
-    description: `${fmt.description} Topik: ${found.section.title}.`,
+    description: `${fmt.description}${navCopy.formatPage.descriptionTopicPrefix}${found.section.title}.`,
   };
 }
 
@@ -56,22 +59,22 @@ export default async function FormatPage({
   const { part, chapter, section } = found;
 
   return (
-    <div className={`min-h-screen flex flex-col format-bg-${fmt.slug}`}>
+    <div className={pageShell({ className: `format-bg-${fmt.slug}` })}>
       <SiteHeader currentSectionId={section.id} />
 
-      <div className="border-b py-2.5" style={{ borderColor: "var(--border-hairline)", backgroundColor: "color-mix(in srgb, var(--bg-surface) 78%, transparent)" }}>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <nav className="flex flex-wrap items-center gap-1.5" style={{ color: "var(--ink-muted)" }}>
+      <div className={s.bar()}>
+        <div className={s.barInner()}>
+          <nav className={s.crumbs()}>
             <AppLink href={`/${part.slug}`} className="hover:underline">{part.title}</AppLink>
             <ChevronRight className="h-3.5 w-3.5" />
             <span>{chapter.title}</span>
             <ChevronRight className="h-3.5 w-3.5" />
-            <AppLink href={getSectionUrl(section)} className="hover:underline font-medium" style={{ color: "var(--ink-primary)" }}>{section.shortTitle}</AppLink>
+            <AppLink href={getSectionUrl(section)} className={s.sectionLink()}>{section.shortTitle}</AppLink>
             <ChevronRight className="h-3.5 w-3.5" />
-            <span className="font-semibold" style={{ color: "var(--accent-primary)" }}>{fmt.title}</span>
+            <span className="font-semibold text-primary">{fmt.title}</span>
           </nav>
-          <AppLink href={getSectionUrl(section)} className="text-[11px] font-semibold underline underline-offset-4" style={{ color: "var(--ink-secondary)" }}>
-            Daftar Isi Topik
+          <AppLink href={getSectionUrl(section)} className={s.tocLink()}>
+            {navCopy.formatPage.tocLink}
           </AppLink>
         </div>
       </div>

@@ -5,6 +5,8 @@ import { GiMusicalNotes } from "react-icons/gi";
 import { PiPlayFill, PiPauseFill } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
+import { container, heading } from "@/components/ui/recipes";
+import { song as s } from "./SongFormat.styles";
 
 const CHORDS = [
   [293.66, 369.99, 440.0],
@@ -71,20 +73,20 @@ export function SongFormat({ topic }: { topic: TopicContent }) {
   }
 
   return (
-    <article className="mx-auto max-w-5xl px-4 sm:px-6 pt-8">
-      <div className="rounded-[2rem] overflow-hidden shadow-xl text-white" style={{ background: `linear-gradient(145deg, ${song.gradientFrom} 0%, ${song.gradientTo} 65%, #11161f 100%)` }}>
-        <div className="p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-end">
+    <article className={container({ width: "5xl", pad: "topSm" })}>
+      <div className="overflow-hidden rounded-[2rem] text-white shadow-xl" style={{ background: `linear-gradient(145deg, ${song.gradientFrom} 0%, ${song.gradientTo} 65%, #11161f 100%)` }}>
+        <div className={s.hero()}>
           <div className="md:col-span-4">
-            <img src={song.coverImage} alt={song.title} className="w-full max-w-[250px] mx-auto aspect-square rounded-2xl object-cover shadow-2xl" />
+            <img src={song.coverImage} alt={song.title} className={s.cover()} />
           </div>
-          <div className="md:col-span-8 space-y-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/80">
+          <div className="space-y-3 md:col-span-8">
+            <span className={s.kicker()}>
               <GiMusicalNotes className="h-4 w-4" /> {ui.eyebrowPrefix} · {song.album}
             </span>
-            <h1 className="font-display text-3xl sm:text-5xl font-bold leading-tight">{song.title}</h1>
+            <h1 className={heading({ level: "format", className: "leading-tight" })}>{song.title}</h1>
             <p className="text-sm text-white/80">{song.artist} · {song.tempo} · {ui.keyPrefix} {song.keySignature}</p>
-            <div className="pt-3 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={togglePlay} className="inline-flex items-center gap-2 rounded-full bg-white text-slate-900 px-5 py-2.5 text-sm font-bold cursor-pointer hover:scale-105 transition-transform">
+            <div className="flex flex-wrap items-center gap-3 pt-3">
+              <button type="button" onClick={togglePlay} className={s.play()}>
                 {simPlaying ? <PiPauseFill className="h-4 w-4" /> : <PiPlayFill className="h-4 w-4" />}
                 {simPlaying ? ui.pauseLabel : ui.playLabel}
               </button>
@@ -93,17 +95,17 @@ export function SongFormat({ topic }: { topic: TopicContent }) {
           </div>
         </div>
 
-        <div className="bg-black/25 backdrop-blur-md px-6 sm:px-10 py-8 space-y-6">
+        <div className={s.lyrics()}>
           {song.sections.map((sec, idx) => (
             <div
               key={idx}
               onClick={() => { setActiveSec(idx); playGentleChord(idx); }}
-              className={`rounded-2xl p-5 transition-all cursor-pointer ${idx === activeSec ? "bg-white/14 scale-[1.01]" : "opacity-65 hover:opacity-90"}`}
+              className={s.section({ active: idx === activeSec })}
             >
               <div className="mb-2.5">
-                <span className="text-xs font-bold uppercase tracking-widest text-amber-300">{sec.label}</span>
+                <span className={s.label()}>{sec.label}</span>
               </div>
-              <div className="space-y-1.5 font-display text-xl sm:text-2xl leading-relaxed">
+              <div className={s.lines()}>
                 {sec.lines.map((line, lIdx) => <p key={lIdx}>{line}</p>)}
               </div>
             </div>

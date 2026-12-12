@@ -7,7 +7,10 @@ import { PiCheckBold, PiQuotesDuotone, PiShuffleBold } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import formatsUi from "@/data/copy/formats-ui.json";
+import { container, coverImage, surface, text } from "@/components/ui/recipes";
 import { LandingSectionCard } from "./landing/LandingSectionCard";
+import { landing as s } from "./LandingFormat.styles";
 
 export function LandingFormat({ topic }: { topic: TopicContent }) {
   const { landing } = topic;
@@ -16,61 +19,60 @@ export function LandingFormat({ topic }: { topic: TopicContent }) {
   const demoTex = quickDemo ? (swapped ? quickDemo.swappedTex : quickDemo.initialTex) : "";
 
   return (
-    <article className="mx-auto max-w-5xl px-4 sm:px-6 pt-6 space-y-8">
-      <header className="relative rounded-3xl almanac-hero-mesh p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center border" style={{ borderColor: "var(--border-hairline)" }}>
-        <div className="lg:col-span-7 space-y-3.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide" style={{ backgroundColor: "color-mix(in srgb, var(--accent-primary) 14%, transparent)", color: "var(--accent-primary)" }}>
+    <article className={container({ width: "5xl", className: "space-y-8 pt-6" })}>
+      <header className={s.hero()}>
+        <div className="space-y-3.5 lg:col-span-7">
+          <span className={s.kicker()}>
             <GiSparkles className="h-3.5 w-3.5" /> {landing.eyebrow}
           </span>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold leading-[1.12] tracking-tight">{landing.headline}</h1>
-          <p className="text-sm sm:text-base leading-relaxed" style={{ color: "var(--ink-secondary)" }}>{landing.subheadline}</p>
+          <h1 className={s.headline()}>{landing.headline}</h1>
+          <p className={text({ className: "sm:text-base" })}>{landing.subheadline}</p>
         </div>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.38 }} className="lg:col-span-5">
-          <div className="paper-card rounded-2xl overflow-hidden p-1.5">
-            <img src={landing.heroImage} alt={landing.headline} className="w-full h-48 sm:h-56 object-cover rounded-xl art-adaptive" />
+          <div className={surface({ radius: "2xl", padding: "frame", clip: true })}>
+            <img src={landing.heroImage} alt={landing.headline} className={coverImage({ height: "lg", rounded: "xl" })} />
           </div>
         </motion.div>
       </header>
 
-      <section className="paper-card ambient-surface-gradient rounded-3xl p-5 sm:p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <GiLightBulb className="h-4 w-4" style={{ color: "var(--accent-gold)" }} />
-          <h2 className="font-display text-xl font-bold">Intisari Singkat</h2>
+      <section className={surface({ ambient: true, padding: "compact" })}>
+        <div className="mb-4 flex items-center gap-2">
+          <GiLightBulb className="h-4 w-4 text-gold" />
+          <h2 className="font-display text-xl font-bold">{formatsUi.landing.summaryHeading}</h2>
         </div>
-        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <ul className={s.takeaways()}>
           {landing.takeaways.map((item, idx) => (
-            <li key={idx} className="rounded-xl p-3.5 flex items-start gap-2.5" style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-hairline)" }}>
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white" style={{ backgroundColor: "var(--accent-secondary)" }}>
+            <li key={idx} className={s.takeaway()}>
+              <span className={s.check()}>
                 <PiCheckBold className="h-3 w-3" />
               </span>
               <div className="min-w-0">
-                <div className="font-semibold text-xs leading-snug"><RichMathText text={item.title} /></div>
-                <p className="text-xs mt-1 leading-relaxed" style={{ color: "var(--ink-secondary)" }}><RichMathText text={item.detail} /></p>
+                <div className="text-xs font-semibold leading-snug"><RichMathText text={item.title} /></div>
+                <p className={text({ size: "sm", className: "mt-1" })}><RichMathText text={item.detail} /></p>
               </div>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="paper-inset rounded-3xl p-5 sm:p-6 space-y-4">
+      <section className={surface({ variant: "inset", padding: "compact", className: "space-y-4" })}>
         <div>
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--accent-primary)" }}>
-            <PiQuotesDuotone className="h-3.5 w-3.5" /> Cerita Sehari-hari
+          <div className={s.storyKicker()}>
+            <PiQuotesDuotone className="h-3.5 w-3.5" /> {formatsUi.landing.storyKicker}
           </div>
-          <h3 className="font-display text-xl font-bold mt-1">{landing.openingAnecdote.title}</h3>
-          <p className="mt-2 text-sm leading-relaxed whitespace-pre-line" style={{ color: "var(--ink-secondary)" }}>
+          <h3 className="mt-1 font-display text-xl font-bold">{landing.openingAnecdote.title}</h3>
+          <p className={text({ className: "mt-2 whitespace-pre-line" })}>
             <RichMathText text={landing.openingAnecdote.body} />
           </p>
         </div>
         {quickDemo && (
-          <div className="rounded-2xl px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3" style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-hairline)" }}>
+          <div className={s.demo()}>
             <div className="text-xs sm:text-sm"><MathTex tex={demoTex} /></div>
             <motion.button
               type="button"
               whileTap={{ scale: 0.95 }}
               onClick={() => setSwapped((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer shrink-0"
-              style={{ backgroundColor: "var(--accent-primary)" }}
+              className={s.swap()}
             >
               <PiShuffleBold className="h-3.5 w-3.5" />
               {quickDemo.swapLabel}

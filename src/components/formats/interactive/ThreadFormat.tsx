@@ -9,8 +9,11 @@ import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import { container, coverImage, eyebrow, heading, surface, text } from "@/components/ui/recipes";
+import { cn } from "@/lib/utils";
+import { thread as s } from "./ThreadFormat.styles";
 
-function NotionistAvatar({ seed, alt, sizeClass = "h-9 w-9" }: { seed: string; alt: string; sizeClass?: string }) {
+function NotionistAvatar({ seed, alt, size = "md" }: { seed: string; alt: string; size?: "md" | "lg" }) {
   const dataUri = useMemo(
     () =>
       createAvatar(notionists, {
@@ -20,7 +23,7 @@ function NotionistAvatar({ seed, alt, sizeClass = "h-9 w-9" }: { seed: string; a
       }).toDataUri(),
     [seed]
   );
-  return <img src={dataUri} alt={alt} className={`${sizeClass} shrink-0 rounded-full object-cover`} style={{ border: "1.5px solid var(--border-strong)" }} />;
+  return <img src={dataUri} alt={alt} className={s.avatar({ size })} />;
 }
 
 export function ThreadFormat({ topic }: { topic: TopicContent }) {
@@ -29,26 +32,26 @@ export function ThreadFormat({ topic }: { topic: TopicContent }) {
   const [liked, setLiked] = useState<Record<number, boolean>>({});
 
   return (
-    <article className="mx-auto max-w-2xl px-4 sm:px-6 pt-10">
+    <article className={cn(container({ pad: "top" }), "max-w-2xl")}>
       <header className="mb-6 space-y-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: "var(--accent-secondary)" }}>
+          <span className={eyebrow({ tone: "secondary" })}>
             <GiConversation className="h-4 w-4" /> {ui.eyebrow}
           </span>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold mt-2">{topic.title}</h1>
+          <h1 className={heading({ level: "section", spacing: "normal" })}>{topic.title}</h1>
         </div>
-        <div className="paper-card rounded-3xl overflow-hidden p-1.5">
-          <img src={ui.image} alt={ui.imageAlt} className="w-full h-36 sm:h-44 object-cover rounded-2xl art-adaptive" />
+        <div className={surface({ padding: "frame", clip: true })}>
+          <img src={ui.image} alt={ui.imageAlt} className={coverImage({ height: "bannerSm", rounded: "2xl" })} />
         </div>
       </header>
 
-      <div className="paper-card rounded-3xl p-5 sm:p-7">
-        <div className="pb-5 border-b flex items-center gap-3.5" style={{ borderColor: "var(--border-hairline)" }}>
-          <NotionistAvatar seed={thread.authorHandle} alt={thread.authorName} sizeClass="h-12 w-12" />
+      <div className={surface({ padding: "md" })}>
+        <div className={s.author()}>
+          <NotionistAvatar seed={thread.authorHandle} alt={thread.authorName} size="lg" />
           <div>
-            <div className="font-bold text-base">{thread.authorName}</div>
-            <div className="text-xs" style={{ color: "var(--ink-muted)" }}>{thread.authorHandle} · {thread.timestamp}</div>
-            <p className="text-xs mt-1" style={{ color: "var(--ink-secondary)" }}>{thread.authorBio}</p>
+            <div className="text-base font-bold">{thread.authorName}</div>
+            <div className="text-xs text-ink-muted">{thread.authorHandle} · {thread.timestamp}</div>
+            <p className="mt-1 text-xs text-ink-soft">{thread.authorBio}</p>
           </div>
         </div>
 
@@ -64,29 +67,28 @@ export function ThreadFormat({ topic }: { topic: TopicContent }) {
             const hasMore = pIdx < thread.posts.length - 1;
 
             return (
-              <div key={post.index} className="border-b last:border-b-0 py-5" style={{ borderColor: "var(--border-hairline)" }}>
-                <div className="flex items-stretch gap-3.5">
+              <div key={post.index} className={s.post()}>
+                <div className={s.row()}>
                   <div className="flex flex-col items-center">
-                    <NotionistAvatar seed={thread.authorHandle} alt={thread.authorName} sizeClass="h-9 w-9" />
-                    {(flatReplies.length > 0 || hasMore) && <span className="w-0.5 flex-1 min-h-[20px] mt-1.5" style={{ backgroundColor: "var(--border-strong)" }} />}
+                    <NotionistAvatar seed={thread.authorHandle} alt={thread.authorName} />
+                    {(flatReplies.length > 0 || hasMore) && <span className={s.connector()} />}
                   </div>
-                  <div className="flex-1 min-w-0 pb-3">
-                    <div className="flex items-center gap-2 text-xs mb-1">
+                  <div className="min-w-0 flex-1 pb-3">
+                    <div className="mb-1 flex items-center gap-2 text-xs">
                       <span className="font-bold">{thread.authorName}</span>
-                      <span style={{ color: "var(--ink-muted)" }}>{thread.authorHandle} · {post.index}/{thread.posts.length}</span>
+                      <span className="text-ink-muted">{thread.authorHandle} · {post.index}/{thread.posts.length}</span>
                     </div>
-                    <p className="text-[15px] leading-relaxed whitespace-pre-line"><RichMathText text={post.text} /></p>
+                    <p className="whitespace-pre-line text-[15px] leading-relaxed"><RichMathText text={post.text} /></p>
                     {post.formula && (
-                      <div className="mt-2.5 rounded-xl px-4 py-1.5 text-sm" style={{ backgroundColor: "var(--bg-elevated)" }}>
+                      <div className={s.formula()}>
                         <MathTex tex={post.formula} display />
                       </div>
                     )}
-                    <div className="mt-2.5 flex items-center gap-6 text-xs" style={{ color: "var(--ink-muted)" }}>
+                    <div className={s.actions()}>
                       <button
                         type="button"
                         onClick={() => setLiked((l) => ({ ...l, [post.index]: !l[post.index] }))}
-                        className="inline-flex items-center gap-1.5 cursor-pointer hover:opacity-80"
-                        style={liked[post.index] ? { color: "var(--accent-primary)" } : undefined}
+                        className={s.like({ liked: Boolean(liked[post.index]) })}
                       >
                         {liked[post.index] ? <PiHeartFill className="h-3.5 w-3.5" /> : <PiHeartDuotone className="h-3.5 w-3.5" />} {post.likes}
                       </button>
@@ -97,20 +99,20 @@ export function ThreadFormat({ topic }: { topic: TopicContent }) {
                 </div>
 
                 {flatReplies.map((rep, rIdx) => (
-                  <div key={rIdx} className="flex items-stretch gap-3.5 pt-2">
+                  <div key={rIdx} className={s.row({ reply: true })}>
                     <div className="flex flex-col items-center">
-                      <NotionistAvatar seed={rep.handle} alt={rep.displayName} sizeClass="h-9 w-9" />
-                      {rIdx < flatReplies.length - 1 && <span className="w-0.5 flex-1 min-h-[16px] mt-1.5" style={{ backgroundColor: "var(--border-strong)" }} />}
+                      <NotionistAvatar seed={rep.handle} alt={rep.displayName} />
+                      {rIdx < flatReplies.length - 1 && <span className={s.connector({ size: "reply" })} />}
                     </div>
-                    <div className="flex-1 min-w-0 pb-2">
+                    <div className="min-w-0 flex-1 pb-2">
                       <div className="flex flex-wrap items-center gap-x-2 text-xs">
                         <span className="font-bold">{rep.displayName}</span>
-                        <span style={{ color: "var(--ink-muted)" }}>{rep.handle} · {rep.time}</span>
+                        <span className="text-ink-muted">{rep.handle} · {rep.time}</span>
                       </div>
-                      <div className="text-[11px] mt-0.5" style={{ color: "var(--ink-muted)" }}>
-                        {ui.replyingPrefix} <span style={{ color: "var(--accent-secondary)" }}>{rep.replyingTo}</span>
+                      <div className="mt-0.5 text-[11px] text-ink-muted">
+                        {ui.replyingPrefix} <span className="text-secondary">{rep.replyingTo}</span>
                       </div>
-                      <p className="text-sm mt-1 leading-relaxed" style={{ color: "var(--ink-secondary)" }}><RichMathText text={rep.text} /></p>
+                      <p className={text({ className: "mt-1" })}><RichMathText text={rep.text} /></p>
                     </div>
                   </div>
                 ))}

@@ -4,30 +4,33 @@ import React, { useState } from "react";
 import { GiScrollUnfurled } from "react-icons/gi";
 import type { TopicContent } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
+import formatsUi from "@/data/copy/formats-ui.json";
+import { container, coverImage, heading, surface, text } from "@/components/ui/recipes";
+import { verse as s } from "./VerseFormat.styles";
 
 export function VerseFormat({ topic }: { topic: TopicContent }) {
   const { verse } = topic;
+  const ui = formatsUi.verse;
   const [showGloss, setShowGloss] = useState(false);
 
   return (
-    <article className="mx-auto max-w-3xl px-4 sm:px-6 pt-10">
-      <div className="paper-card ambient-surface-gradient rounded-[2rem] p-7 sm:p-12">
-        <div className="mb-8 rounded-2xl overflow-hidden">
-          <img src="/images/ornaments/ayat-scroll.webp" alt="Ornamen alegoris ayat renungan" className="w-full h-44 sm:h-52 object-cover art-adaptive" />
+    <article className={container({ width: "3xl", pad: "top" })}>
+      <div className={surface({ ambient: true, radius: "hero", className: "p-7 sm:p-12" })}>
+        <div className="mb-8 overflow-hidden rounded-2xl">
+          <img src={ui.image} alt={ui.imageAlt} className={coverImage({ height: "banner" })} />
         </div>
-        <header className="text-center pb-8 border-b" style={{ borderColor: "var(--border-hairline)" }}>
-          <GiScrollUnfurled className="h-7 w-7 mx-auto mb-3" style={{ color: "var(--accent-gold)" }} />
-          <div className="text-xs uppercase tracking-[0.22em] font-semibold" style={{ color: "var(--accent-gold)" }}>Ayat Renungan</div>
-          <h1 className="font-display text-3xl sm:text-5xl font-bold mt-2">{verse.surahTitle}</h1>
-          <p className="text-sm mt-2" style={{ color: "var(--ink-muted)" }}>{verse.subtitle}</p>
-          <p className="font-literary italic text-lg mt-6" style={{ color: "var(--accent-primary)" }}>“{verse.invocation}”</p>
+        <header className={s.header()}>
+          <GiScrollUnfurled className="mx-auto mb-3 h-7 w-7 text-gold" />
+          <div className={s.kicker()}>{ui.kicker}</div>
+          <h1 className={heading({ level: "format", spacing: "normal" })}>{verse.surahTitle}</h1>
+          <p className={text({ tone: "muted", leading: "none", className: "mt-2" })}>{verse.subtitle}</p>
+          <p className={s.invocation()}>“{verse.invocation}”</p>
           <button
             type="button"
             onClick={() => setShowGloss((v) => !v)}
-            className="mt-5 rounded-full border px-4 py-1.5 text-xs font-semibold cursor-pointer transition-colors hover:bg-black/5 dark:hover:bg-white/5"
-            style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
+            className={s.toggle()}
           >
-            {showGloss ? "Sembunyikan Catatan Makna" : "Tampilkan Catatan Makna Logika"}
+            {showGloss ? ui.hideGlossLabel : ui.showGlossLabel}
           </button>
         </header>
 
@@ -35,28 +38,19 @@ export function VerseFormat({ topic }: { topic: TopicContent }) {
           {verse.verses.map((v) => (
             <li key={v.number} className="space-y-2">
               <div className="flex items-start gap-4">
-                <span
-                  className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold font-display"
-                  style={{
-                    backgroundColor: "color-mix(in srgb, var(--accent-gold) 18%, transparent)",
-                    color: "var(--accent-gold)",
-                    border: "1px solid color-mix(in srgb, var(--accent-gold) 45%, transparent)",
-                  }}
-                >
-                  {v.number}
-                </span>
+                <span className={s.number()}>{v.number}</span>
                 <p className="font-literary text-xl leading-[1.9]"><RichMathText text={v.text} /></p>
               </div>
               {showGloss && (
-                <p className="ml-12 text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-                  <em>Makna logika:</em> <RichMathText text={v.gloss} />
+                <p className={text({ tone: "muted", size: "sm", className: "ml-12" })}>
+                  <em>{ui.glossPrefix}</em> <RichMathText text={v.gloss} />
                 </p>
               )}
             </li>
           ))}
         </ol>
 
-        <footer className="mt-10 pt-6 border-t text-center font-literary italic text-base" style={{ borderColor: "var(--border-hairline)", color: "var(--ink-secondary)" }}>
+        <footer className={s.footer()}>
           {verse.closingReflection}
         </footer>
       </div>

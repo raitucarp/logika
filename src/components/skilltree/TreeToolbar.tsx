@@ -9,6 +9,7 @@ import {
   PiArrowsInSimpleBold,
 } from "react-icons/pi";
 import skilltreeCopy from "@/data/copy/skilltree.json";
+import { treeToolbar as s } from "./TreeToolbar.styles";
 
 export function TreeToolbar({
   completedCount,
@@ -30,39 +31,31 @@ export function TreeToolbar({
   onToggleExpand: () => void;
 }) {
   const { canvas } = skilltreeCopy;
-  const barStyle = {
-    backgroundColor: "color-mix(in srgb, var(--bg-surface) 90%, transparent)",
-    border: "1px solid var(--border-hairline)",
-  };
 
   return (
     <>
-      <div className="absolute top-4 left-4 z-20 rounded-2xl px-4 py-2.5 backdrop-blur-md pointer-events-none shadow-sm" style={barStyle}>
-        <div className="text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: "var(--accent-primary)" }}>
-          {canvas.eyebrow}
-        </div>
-        <div className="text-xs mt-0.5 flex items-center gap-1.5" style={{ color: "var(--ink-secondary)" }}>
-          <span className="font-bold" style={{ color: "var(--accent-secondary)" }}>
+      <div className={s.bar({ side: "left" })}>
+        <div className={s.eyebrow()}>{canvas.eyebrow}</div>
+        <div className={s.stats()}>
+          <span className={s.count()}>
             {completedCount}/{totalLiveFormats}
           </span>
           <span>{canvas.completedSuffix}</span>
         </div>
       </div>
 
-      <div className="absolute top-4 right-4 z-20 flex items-center gap-1 rounded-2xl p-1.5 backdrop-blur-md shadow-sm" style={barStyle}>
-        <button type="button" aria-label={canvas.zoomInAria} onClick={onZoomIn} className="h-8 w-8 rounded-xl flex items-center justify-center hover:opacity-80 cursor-pointer">
+      <div className={s.bar({ side: "right" })}>
+        <button type="button" aria-label={canvas.zoomInAria} onClick={onZoomIn} className={s.iconButton()}>
           <PiMagnifyingGlassPlusBold className="h-4 w-4" />
         </button>
-        <span className="text-[11px] font-mono-code px-1.5 min-w-[44px] text-center font-semibold">
-          {Math.round(zoom * 100)}%
-        </span>
-        <button type="button" aria-label={canvas.zoomOutAria} onClick={onZoomOut} className="h-8 w-8 rounded-xl flex items-center justify-center hover:opacity-80 cursor-pointer">
+        <span className={s.zoomLabel()}>{Math.round(zoom * 100)}%</span>
+        <button type="button" aria-label={canvas.zoomOutAria} onClick={onZoomOut} className={s.iconButton()}>
           <PiMagnifyingGlassMinusBold className="h-4 w-4" />
         </button>
-        <button type="button" aria-label={canvas.resetAria} onClick={onReset} className="h-8 w-8 rounded-xl flex items-center justify-center hover:opacity-80 cursor-pointer">
+        <button type="button" aria-label={canvas.resetAria} onClick={onReset} className={s.iconButton()}>
           <PiCrosshairBold className="h-4 w-4" />
         </button>
-        <button type="button" aria-label={canvas.expandAria} onClick={onToggleExpand} className="h-8 w-8 rounded-xl flex items-center justify-center hover:opacity-80 cursor-pointer">
+        <button type="button" aria-label={canvas.expandAria} onClick={onToggleExpand} className={s.iconButton()}>
           {expanded ? <PiArrowsInSimpleBold className="h-4 w-4" /> : <PiArrowsOutSimpleBold className="h-4 w-4" />}
         </button>
       </div>

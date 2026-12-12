@@ -7,6 +7,9 @@ import { PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
+import { container, coverImage, eyebrow, surface, text } from "@/components/ui/recipes";
+import { cn } from "@/lib/utils";
+import { aphorism as s } from "./AphorismFormat.styles";
 
 export function AphorismFormat({ topic }: { topic: TopicContent }) {
   const { aphorisms } = topic;
@@ -15,29 +18,29 @@ export function AphorismFormat({ topic }: { topic: TopicContent }) {
   const current = aphorisms.items[featuredIdx];
 
   return (
-    <article className="mx-auto max-w-4xl px-4 sm:px-6 pt-10">
-      <header className="text-center max-w-2xl mx-auto mb-8">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--accent-primary)" }}>
+    <article className={container({ width: "4xl", pad: "top" })}>
+      <header className="mx-auto mb-8 max-w-2xl text-center">
+        <span className={eyebrow({ size: "wide" })}>
           <GiCrystalBall className="h-4 w-4" /> {ui.eyebrow}
         </span>
-        <h1 className="font-display text-4xl font-bold mt-2">{topic.title}</h1>
-        <p className="text-sm mt-2" style={{ color: "var(--ink-secondary)" }}>{aphorisms.intro}</p>
+        <h1 className="mt-2 font-display text-4xl font-bold">{topic.title}</h1>
+        <p className={text({ leading: "none", className: "mt-2" })}>{aphorisms.intro}</p>
       </header>
 
-      <div className="mb-6 paper-card rounded-3xl overflow-hidden p-1.5">
-        <img src={ui.image} alt={ui.imageAlt} className="w-full h-40 sm:h-48 object-cover rounded-2xl art-adaptive" />
+      <div className={surface({ padding: "frame", clip: true, className: "mb-6" })}>
+        <img src={ui.image} alt={ui.imageAlt} className={cn(coverImage({ rounded: "2xl" }), "h-40 sm:h-48")} />
       </div>
 
-      <div className="paper-card ambient-surface-gradient rounded-[2rem] p-8 sm:p-12 text-center mb-8 editorial-dots-bg">
+      <div className={surface({ ambient: true, radius: "hero", className: "editorial-dots-bg mb-8 p-8 text-center sm:p-12" })}>
         <AnimatePresence mode="wait">
           <motion.div key={current.number} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.22 }}>
-            <div className="text-xs font-mono-code uppercase tracking-widest" style={{ color: "var(--accent-gold)" }}>
+            <div className={s.counter()}>
               {ui.counterPrefix} {current.number} {ui.counterMiddle} {String(aphorisms.items.length).padStart(2, "0")}
             </div>
-            <blockquote className="font-display text-2xl sm:text-4xl font-bold leading-snug mt-4 max-w-2xl mx-auto">
+            <blockquote className={s.quote()}>
               “<RichMathText text={current.text} />”
             </blockquote>
-            <p className="text-sm mt-4 max-w-xl mx-auto" style={{ color: "var(--ink-secondary)" }}>
+            <p className={text({ leading: "none", className: "mx-auto mt-4 max-w-xl" })}>
               <RichMathText text={current.resonance} />
             </p>
           </motion.div>
@@ -47,16 +50,14 @@ export function AphorismFormat({ topic }: { topic: TopicContent }) {
           <button
             type="button"
             onClick={() => setFeaturedIdx((i) => (i - 1 + aphorisms.items.length) % aphorisms.items.length)}
-            className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold cursor-pointer hover:bg-black/5 dark:hover:bg-white/5"
-            style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
+            className={s.nav()}
           >
             <PiCaretLeftBold className="h-3.5 w-3.5" /> {ui.prevLabel}
           </button>
           <button
             type="button"
             onClick={() => setFeaturedIdx((i) => (i + 1) % aphorisms.items.length)}
-            className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold text-white cursor-pointer"
-            style={{ backgroundColor: "var(--accent-primary)" }}
+            className={s.nav({ variant: "primary" })}
           >
             {ui.nextLabel} <PiCaretRightBold className="h-3.5 w-3.5" />
           </button>
@@ -69,12 +70,7 @@ export function AphorismFormat({ topic }: { topic: TopicContent }) {
             key={item.number}
             type="button"
             onClick={() => setFeaturedIdx(idx)}
-            className="h-10 w-10 rounded-full text-xs font-mono-code font-bold cursor-pointer transition-all"
-            style={{
-              backgroundColor: idx === featuredIdx ? "var(--accent-primary)" : "var(--bg-surface)",
-              color: idx === featuredIdx ? "#fff" : "var(--ink-secondary)",
-              border: `1px solid ${idx === featuredIdx ? "var(--accent-primary)" : "var(--border-hairline)"}`,
-            }}
+            className={s.number({ active: idx === featuredIdx })}
           >
             {item.number}
           </button>

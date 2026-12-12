@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import type { UnionsLabConfig } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import { surface } from "@/components/ui/recipes";
+import { lab } from "./lab.styles";
 
 const fmtSet = (arr: string[]) => (arr.length === 0 ? "\\emptyset" : `\\{${arr.join(", ")}\\}`);
 
@@ -21,30 +23,26 @@ export function VennPlaygroundCard({ config }: { config: UnionsLabConfig }) {
   const isDisjoint = interAB.length === 0;
 
   return (
-    <section className="paper-card rounded-3xl p-6 sm:p-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className={surface({ padding: "lg", className: "space-y-6" })}>
+      <div className={lab.headerRow()}>
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--accent-primary)" }}>
-            {config.vennEyebrow}
-          </span>
-          <h2 className="font-display text-2xl font-bold mt-1">
+          <span className={lab.eyebrow()}>{config.vennEyebrow}</span>
+          <h2 className={lab.title()}>
             <RichMathText text={config.vennTitle} />
           </h2>
         </div>
         {isDisjoint && (
-          <span className="rounded-full px-3.5 py-1.5 text-xs font-bold text-white" style={{ backgroundColor: "var(--accent-primary)" }}>
-            {config.disjointBadge}
-          </span>
+          <span className={lab.badge({ tone: "solid" })}>{config.disjointBadge}</span>
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[
-          { label: config.setALabel, color: "#F06449", list: setA, set: setSetA },
-          { label: config.setBLabel, color: "#0f766e", list: setB, set: setSetB },
+          { label: config.setALabel, key: "setA" as const, list: setA, set: setSetA },
+          { label: config.setBLabel, key: "setB" as const, list: setB, set: setSetB },
         ].map((grp) => (
-          <div key={grp.label} className="rounded-2xl p-4 space-y-2.5" style={{ backgroundColor: "var(--bg-canvas)", border: "1px solid var(--border-hairline)" }}>
-            <div className="text-xs font-bold uppercase tracking-wider" style={{ color: grp.color }}>{grp.label}</div>
+          <div key={grp.label} className={surface({ variant: "canvas", radius: "2xl", padding: "sm", className: "space-y-2.5" })}>
+            <div className={lab.setLabel({ set: grp.key })}>{grp.label}</div>
             <div className="flex flex-wrap gap-2">
               {config.universe.map((item) => {
                 const on = grp.list.includes(item);
@@ -53,12 +51,7 @@ export function VennPlaygroundCard({ config }: { config: UnionsLabConfig }) {
                     key={item}
                     type="button"
                     onClick={() => toggleIn(grp.set, item)}
-                    className="rounded-xl px-3.5 py-1.5 text-xs font-mono-code font-bold cursor-pointer transition-all"
-                    style={{
-                      backgroundColor: on ? grp.color : "var(--bg-surface)",
-                      color: on ? "#fff" : "var(--ink-secondary)",
-                      border: `1px solid ${on ? grp.color : "var(--border-hairline)"}`,
-                    }}
+                    className={lab.memberToggle({ active: on, shape: "mono", fill: grp.key })}
                   >
                     {item}
                   </button>
@@ -69,8 +62,8 @@ export function VennPlaygroundCard({ config }: { config: UnionsLabConfig }) {
         ))}
       </div>
 
-      <div className="rounded-2xl p-4" style={{ backgroundColor: "var(--bg-canvas)", border: "1px solid var(--border-hairline)" }}>
-        <svg viewBox="0 0 560 220" className="w-full h-auto max-h-56">
+      <div className={surface({ variant: "canvas", radius: "2xl", padding: "sm" })}>
+        <svg viewBox="0 0 560 220" className="h-auto max-h-56 w-full">
           <circle cx={isDisjoint ? 175 : 215} cy="110" r="88" fill="rgba(240,100,73,0.18)" stroke="#F06449" strokeWidth="2.5" />
           <circle cx={isDisjoint ? 385 : 345} cy="110" r="88" fill="rgba(15,118,110,0.18)" stroke="#0f766e" strokeWidth="2.5" />
           <text x={isDisjoint ? 115 : 150} y="46" fill="#F06449" fontSize="14" fontWeight="bold">A \ B</text>
@@ -82,16 +75,16 @@ export function VennPlaygroundCard({ config }: { config: UnionsLabConfig }) {
         </svg>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { label: config.cards.union, tex: `A \\cup B = ${fmtSet(unionAB)}` },
           { label: config.cards.intersection, tex: `A \\cap B = ${fmtSet(interAB)}` },
           { label: config.cards.diffAB, tex: `A \\setminus B = ${fmtSet(diffAB)}` },
           { label: config.cards.diffBA, tex: `B \\setminus A = ${fmtSet(diffBA)}` },
         ].map((card) => (
-          <div key={card.label} className="rounded-2xl p-3.5" style={{ backgroundColor: "var(--bg-elevated)", border: "1px solid var(--border-hairline)" }}>
-            <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>{card.label}</div>
-            <div className="mt-1.5 text-xs sm:text-sm overflow-x-auto"><MathTex tex={card.tex} /></div>
+          <div key={card.label} className={surface({ variant: "elevated", radius: "2xl", className: "p-3.5" })}>
+            <div className={lab.label({ size: "xs", caps: true })}>{card.label}</div>
+            <div className="mt-1.5 overflow-x-auto text-xs sm:text-sm"><MathTex tex={card.tex} /></div>
           </div>
         ))}
       </div>

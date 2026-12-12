@@ -8,6 +8,8 @@ import { Extensionality3DVessels } from "./Extensionality3DVessels";
 import { ExtVesselCard } from "./ExtVesselCard";
 import { ExtSieveCard } from "./ExtSieveCard";
 import { LabChallengeCard } from "./LabChallengeCard";
+import { surface } from "@/components/ui/recipes";
+import { lab } from "./lab.styles";
 
 export function ExtensionalityLabs({
   config,
@@ -65,53 +67,36 @@ export function ExtensionalityLabs({
   }
 
   return (
-    <div className="space-y-10">
-      <section className="paper-card ambient-surface-gradient rounded-3xl p-6 sm:p-8 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className={lab.stack()}>
+      <section className={surface({ padding: "lg", ambient: true, className: "space-y-6" })}>
+        <div className={lab.headerRow()}>
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--accent-primary)" }}>
-              {config.vesselEyebrow}
-            </span>
-            <h2 className="font-display text-2xl font-bold mt-1">{config.vesselTitle}</h2>
+            <span className={lab.eyebrow()}>{config.vesselEyebrow}</span>
+            <h2 className={lab.title()}>{config.vesselTitle}</h2>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-full p-1" style={{ backgroundColor: "var(--bg-elevated)" }}>
+          <div className={lab.segment()}>
             {(["spice", "number"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setLabelMode(m)}
-                className="rounded-full px-3.5 py-1 text-xs font-semibold cursor-pointer transition-all"
-                style={{ backgroundColor: labelMode === m ? "var(--bg-surface)" : "transparent" }}
-              >
+              <button key={m} type="button" onClick={() => setLabelMode(m)} className={lab.segmentItem({ active: labelMode === m })}>
                 {config.modeLabels[m]}
               </button>
             ))}
           </div>
         </div>
 
-        <Extensionality3DVessels uniqueA={setA} uniqueB={setB} getName={getName} vesselPrefix={config.vesselPrefix} />
+        <Extensionality3DVessels uniqueA={setA} uniqueB={setB} getName={getName} vesselPrefix={config.vesselPrefix} caption={config.vesselCaption} />
 
-        <motion.div
-          layout
-          className="rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"
-          style={{
-            backgroundColor: isEqual
-              ? "color-mix(in srgb, var(--accent-secondary) 16%, var(--bg-surface))"
-              : "color-mix(in srgb, var(--accent-primary) 14%, var(--bg-surface))",
-            border: `1px solid ${isEqual ? "var(--accent-secondary)" : "var(--accent-primary)"}`,
-          }}
-        >
+        <motion.div layout className={lab.resultBanner({ isEqual })}>
           <div className="flex items-center gap-2.5">
             {isEqual ? (
-              <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: "var(--accent-secondary)" }} />
+              <CheckCircle2 className={lab.resultIcon({ isEqual })} />
             ) : (
-              <AlertCircle className="h-5 w-5 shrink-0" style={{ color: "var(--accent-primary)" }} />
+              <AlertCircle className={lab.resultIcon({ isEqual })} />
             )}
             <div className="text-sm font-semibold">
               {isEqual ? config.equalMessage : config.diffMessage}
               {!isEqual && (
-                <span className="font-normal ml-1.5" style={{ color: "var(--ink-secondary)" }}>
+                <span className="ml-1.5 font-normal text-ink-soft">
                   {onlyInA.length > 0 && `${config.onlyInAPrefix} ${onlyInA.map(getName).join(", ")}. `}
                   {onlyInB.length > 0 && `${config.onlyInBPrefix} ${onlyInB.map(getName).join(", ")}.`}
                 </span>
@@ -119,13 +104,11 @@ export function ExtensionalityLabs({
             </div>
           </div>
           {dupFlash && (
-            <span className="text-xs font-semibold animate-pulse" style={{ color: "var(--accent-gold)" }}>
-              {config.dupFlashMessage}
-            </span>
+            <span className="animate-pulse text-xs font-semibold text-gold">{config.dupFlashMessage}</span>
           )}
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {(["A", "B"] as const).map((w) => (
             <ExtVesselCard
               key={w} which={w} list={w === "A" ? listA : listB} unique={w === "A" ? setA : setB}

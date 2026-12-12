@@ -6,6 +6,9 @@ import type { LabChallengeConfig, SubsetsLabConfig } from "@/data/topic-schema";
 import { PowerSet3DLattice } from "./PowerSet3DLattice";
 import { SubsetsPowerCard } from "./SubsetsPowerCard";
 import { LabChallengeCard } from "./LabChallengeCard";
+import { surface, text } from "@/components/ui/recipes";
+import { cn } from "@/lib/utils";
+import { lab } from "./lab.styles";
 
 function maskLabel(m: number, syms: string[]) {
   const items = syms.slice(0, 3).filter((_, i) => m & (1 << i));
@@ -23,36 +26,35 @@ export function SubsetsLabs({
   if (!config) return null;
 
   return (
-    <div className="space-y-10">
-      <section className="paper-card ambient-surface-gradient rounded-3xl p-6 sm:p-8 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className={lab.stack()}>
+      <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
+        <div className={cn(lab.headerRow(), "gap-2")}>
           <div>
-            <span className="text-xs font-bold tracking-wider" style={{ color: "var(--accent-primary)" }}>
-              {config.latticeEyebrow}
-            </span>
-            <h2 className="font-display text-2xl font-bold mt-1">{config.latticeTitle}</h2>
+            <span className={lab.eyebrow({ caps: false })}>{config.latticeEyebrow}</span>
+            <h2 className={lab.title()}>{config.latticeTitle}</h2>
           </div>
-          <span className="rounded-full px-3.5 py-1 text-xs font-mono-code font-bold" style={{ backgroundColor: "var(--bg-elevated)" }}>
+          <span className={lab.badge({ tone: "selection" })}>
             {config.selectionPrefix} {maskLabel(activeMask, config.baseSymbols)}
           </span>
         </div>
 
-        <PowerSet3DLattice activeMask={activeMask} onSelectMask={setActiveMask} />
+        <PowerSet3DLattice
+          activeMask={activeMask}
+          onSelectMask={setActiveMask}
+          hint={config.latticeHint}
+          inspectPrefix={config.latticeInspectPrefix}
+        />
 
-        <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>{config.instruction}</p>
+        <p className={text({ size: "sm", leading: "none" })}>{config.instruction}</p>
 
-        <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
           {[0, 1, 2, 3, 4, 5, 6, 7].map((m) => (
             <motion.button
               key={m}
               type="button"
               whileTap={{ scale: 0.93 }}
               onClick={() => setActiveMask(m)}
-              className="rounded-xl py-2.5 text-xs font-mono-code font-bold cursor-pointer transition-all"
-              style={{
-                backgroundColor: activeMask === m ? "var(--accent-primary)" : "var(--bg-elevated)",
-                color: activeMask === m ? "#fff" : "var(--ink-primary)",
-              }}
+              className={lab.toggle({ active: activeMask === m, shape: "tile" })}
             >
               {maskLabel(m, config.baseSymbols)}
             </motion.button>

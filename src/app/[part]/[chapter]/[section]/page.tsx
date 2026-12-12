@@ -6,7 +6,10 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TopicTocGrid } from "@/components/TopicTocGrid";
 import { AppLink } from "@/components/ui/primitives";
+import { container, coverImage, eyebrow, heading, pageShell, surface, text } from "@/components/ui/recipes";
 import { getLiveSections, getSectionBySlugs } from "@/data/catalog";
+import navCopy from "@/data/copy/navigation.json";
+import { sectionToc as s } from "./page.styles";
 
 export function generateStaticParams() {
   return getLiveSections().map((s) => ({
@@ -25,7 +28,7 @@ export async function generateMetadata({
   const found = getSectionBySlugs(part, chapter, section);
   if (!found) return {};
   return {
-    title: `${found.section.title} — Daftar Sudut Pandang`,
+    title: `${found.section.title}${navCopy.sectionPage.titleSuffix}`,
     description: found.section.summary,
   };
 }
@@ -42,38 +45,34 @@ export default async function SectionTocPage({
   const { part, chapter, section } = found;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className={pageShell()}>
       <SiteHeader currentSectionId={section.id} />
 
-      <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 py-10 space-y-10">
-        <nav className="flex flex-wrap items-center gap-1.5 text-xs" style={{ color: "var(--ink-muted)" }}>
-          <AppLink href="/" className="hover:underline">Beranda</AppLink>
+      <main className={container({ pad: "toc", className: "flex-1 space-y-10" })}>
+        <nav className={s.crumbs()}>
+          <AppLink href="/" className="hover:underline">{navCopy.sectionPage.breadcrumbHome}</AppLink>
           <ChevronRight className="h-3.5 w-3.5" />
           <AppLink href={`/${part.slug}`} className="hover:underline">{part.title}</AppLink>
           <ChevronRight className="h-3.5 w-3.5" />
           <span>{chapter.title}</span>
           <ChevronRight className="h-3.5 w-3.5" />
-          <span className="font-semibold" style={{ color: "var(--ink-primary)" }}>{section.title}</span>
+          <span className="font-semibold text-ink">{section.title}</span>
         </nav>
 
-        <header className="paper-card ambient-surface-gradient rounded-[2rem] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <span className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: "var(--accent-primary)" }}>
+        <header className={surface({ ambient: true, radius: "hero", padding: "xl", className: s.hero() })}>
+          <div className="space-y-4 lg:col-span-7">
+            <span className={eyebrow({ layout: "text", weight: "bold" })}>
               {chapter.title} · {section.questName}
             </span>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold leading-tight">
-              {section.title}
-            </h1>
-            <p className="text-base leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-              {section.summary}
-            </p>
+            <h1 className={heading({ level: "page" })}>{section.title}</h1>
+            <p className={text({ size: "base" })}>{section.summary}</p>
           </div>
           {section.heroImage && (
             <div className="lg:col-span-5">
               <img
                 src={section.heroImage}
                 alt={section.title}
-                className="w-full h-56 sm:h-64 object-cover rounded-2xl shadow-md"
+                className={coverImage({ height: "xl", adaptive: false, rounded: "2xl", className: "shadow-md" })}
               />
             </div>
           )}

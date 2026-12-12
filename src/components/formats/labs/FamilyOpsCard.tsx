@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import type { UnionsLabConfig } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import { surface } from "@/components/ui/recipes";
+import { lab } from "./lab.styles";
 
 const fmtSet = (arr: string[]) => (arr.length === 0 ? "\\emptyset" : `\\{${arr.join(", ")}\\}`);
 
@@ -19,23 +21,21 @@ export function FamilyOpsCard({ config }: { config: UnionsLabConfig }) {
   const bigInter = config.familyUniverse.filter((x) => box1.includes(x) && box2.includes(x) && box3.includes(x));
 
   return (
-    <section className="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+    <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
-        <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--accent-secondary)" }}>
-          {config.familyEyebrow}
-        </span>
-        <h2 className="font-display text-2xl font-bold mt-1">
+        <span className={lab.eyebrow({ tone: "secondary" })}>{config.familyEyebrow}</span>
+        <h2 className={lab.title()}>
           <RichMathText text={config.familyTitle} />
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         {[
           { name: "B₁", items: box1, set: setBox1 },
           { name: "B₂", items: box2, set: setBox2 },
           { name: "B₃", items: box3, set: setBox3 },
         ].map((box) => (
-          <div key={box.name} className="rounded-2xl p-4 space-y-2.5" style={{ backgroundColor: "var(--bg-canvas)", border: "1px solid var(--border-hairline)" }}>
+          <div key={box.name} className={surface({ variant: "canvas", radius: "2xl", padding: "sm", className: "space-y-2.5" })}>
             <div className="text-xs font-bold">{config.boxPrefix} {box.name} {config.boxSuffix}</div>
             <div className="flex flex-wrap gap-1.5">
               {config.familyUniverse.map((ch) => {
@@ -45,12 +45,7 @@ export function FamilyOpsCard({ config }: { config: UnionsLabConfig }) {
                     key={ch}
                     type="button"
                     onClick={() => toggleIn(box.set, ch)}
-                    className="rounded-lg px-2.5 py-1 text-xs font-mono-code font-bold cursor-pointer"
-                    style={{
-                      backgroundColor: on ? "var(--accent-secondary)" : "var(--bg-surface)",
-                      color: on ? "#fff" : "var(--ink-secondary)",
-                      border: "1px solid var(--border-hairline)",
-                    }}
+                    className={lab.memberToggle({ active: on, shape: "letter", fill: "secondary" })}
                   >
                     {ch}
                   </button>
@@ -61,13 +56,13 @@ export function FamilyOpsCard({ config }: { config: UnionsLabConfig }) {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="rounded-2xl p-4" style={{ backgroundColor: "var(--bg-elevated)", border: "1px solid var(--border-hairline)" }}>
-          <div className="text-xs font-semibold" style={{ color: "var(--ink-muted)" }}>{config.bigUnionLabel}</div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className={surface({ variant: "elevated", radius: "2xl", padding: "sm" })}>
+          <div className={lab.label()}>{config.bigUnionLabel}</div>
           <div className="mt-1.5"><MathTex tex={`\\bigcup A = ${fmtSet(bigUnion)}`} /></div>
         </div>
-        <div className="rounded-2xl p-4" style={{ backgroundColor: "var(--bg-elevated)", border: "1px solid var(--border-hairline)" }}>
-          <div className="text-xs font-semibold" style={{ color: "var(--ink-muted)" }}>{config.bigInterLabel}</div>
+        <div className={surface({ variant: "elevated", radius: "2xl", padding: "sm" })}>
+          <div className={lab.label()}>{config.bigInterLabel}</div>
           <div className="mt-1.5"><MathTex tex={`\\bigcap A = ${fmtSet(bigInter)}`} /></div>
         </div>
       </div>

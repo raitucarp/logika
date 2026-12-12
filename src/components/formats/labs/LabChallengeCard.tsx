@@ -7,6 +7,9 @@ import { CheckCircle2 } from "lucide-react";
 import { RichMathText } from "@/components/RichMathText";
 import { gamificationAtom, xpToastAtom } from "@/store/atoms";
 import { recordChallengeSolved } from "@/lib/gamification";
+import { surface, text } from "@/components/ui/recipes";
+import { lab } from "./lab.styles";
+import { labChallenge as s } from "./LabChallengeCard.styles";
 
 export interface ChallengeOption {
   id: string;
@@ -60,16 +63,10 @@ export function LabChallengeCard({
   }
 
   return (
-    <section className="paper-card rounded-3xl p-6 sm:p-8 space-y-4">
-      <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--accent-gold)" }}>
-        {kicker}
-      </span>
-      <h2 className="font-display text-2xl font-bold">{renderRich(title)}</h2>
-      {prompt && (
-        <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
-          {renderRich(prompt)}
-        </p>
-      )}
+    <section className={surface({ padding: "lg", className: "space-y-4" })}>
+      <span className={lab.eyebrow({ tone: "gold" })}>{kicker}</span>
+      <h2 className={lab.title({ spaced: false })}>{renderRich(title)}</h2>
+      {prompt && <p className={text({ leading: "none" })}>{renderRich(prompt)}</p>}
 
       <div className="space-y-2.5">
         {options.map((opt) => (
@@ -78,22 +75,7 @@ export function LabChallengeCard({
             type="button"
             whileTap={{ scale: 0.99 }}
             onClick={() => handleSelect(opt)}
-            className="w-full text-left rounded-2xl p-4 text-sm transition-all cursor-pointer"
-            style={{
-              backgroundColor:
-                answer === opt.id
-                  ? opt.ok
-                    ? "color-mix(in srgb, var(--accent-secondary) 16%, var(--bg-surface))"
-                    : "color-mix(in srgb, var(--accent-primary) 16%, var(--bg-surface))"
-                  : "var(--bg-canvas)",
-              border: `1.5px solid ${
-                answer === opt.id
-                  ? opt.ok
-                    ? "var(--accent-secondary)"
-                    : "var(--accent-primary)"
-                  : "var(--border-hairline)"
-              }`,
-            }}
+            className={s.option({ selected: answer === opt.id, ok: opt.ok })}
           >
             <RichMathText text={opt.text} />
           </motion.button>
@@ -101,17 +83,14 @@ export function LabChallengeCard({
       </div>
 
       {correctOpt && answer === correctOpt.id && (
-        <div
-          className="rounded-2xl p-4 text-sm flex items-start gap-2.5"
-          style={{ backgroundColor: "color-mix(in srgb, var(--accent-secondary) 12%, transparent)", color: "var(--accent-secondary)" }}
-        >
+        <div className={s.success()}>
           <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
           <div>{renderRich(successNote)}</div>
         </div>
       )}
 
       {wrongHint && answer && answer !== correctOpt?.id && (
-        <p className="text-xs font-medium" style={{ color: "var(--accent-primary)" }}>
+        <p className="text-xs font-medium text-primary">
           <RichMathText text={wrongHint} />
         </p>
       )}

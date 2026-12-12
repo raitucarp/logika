@@ -6,14 +6,11 @@ import { PiSunDuotone, PiMoonStarsDuotone, PiCheckBold } from "react-icons/pi";
 import { settingsDrawerOpenAtom, themeSettingsAtom } from "@/store/atoms";
 import { AlmanacSheet, AlmanacSheetContent } from "@/components/ui/primitives";
 import { APPEARANCE_DRAWER_COPY, FONTS, PALETTES, SCALES } from "./presets";
+import { appearanceDrawer as s } from "./AppearanceDrawer.styles";
 
 export function AppearanceDrawer() {
   const [theme, setTheme] = useAtom(themeSettingsAtom);
   const [drawerOpen, setDrawerOpen] = useAtom(settingsDrawerOpenAtom);
-  const optStyle = (active: boolean) => ({
-    borderColor: active ? "var(--accent-primary)" : "var(--border-hairline)",
-    backgroundColor: active ? "color-mix(in srgb, var(--accent-primary) 12%, transparent)" : "var(--bg-canvas)",
-  });
 
   return (
     <AlmanacSheet open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -24,17 +21,16 @@ export function AppearanceDrawer() {
       >
         <div className="space-y-6">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+            <label className={s.label()}>
               {APPEARANCE_DRAWER_COPY.modeLabel}
             </label>
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            <div className={s.options({ cols: 2 })}>
               {APPEARANCE_DRAWER_COPY.modes.map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => setTheme((t) => ({ ...t, mode: m.id as "light" | "dark" }))}
-                  className="flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-medium transition-all cursor-pointer"
-                  style={optStyle(theme.mode === m.id)}
+                  className={s.option({ layout: "mode", active: theme.mode === m.id })}
                 >
                   {m.id === "light" ? <PiSunDuotone className="h-4 w-4" /> : <PiMoonStarsDuotone className="h-4 w-4" />}
                   {m.label}
@@ -44,10 +40,10 @@ export function AppearanceDrawer() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+            <label className={s.label()}>
               {APPEARANCE_DRAWER_COPY.paletteLabel}
             </label>
-            <div className="mt-2 grid grid-cols-1 gap-2">
+            <div className={s.options()}>
               {PALETTES.map((p) => {
                 const active = theme.palette === p.id;
                 return (
@@ -55,21 +51,20 @@ export function AppearanceDrawer() {
                     key={p.id}
                     type="button"
                     onClick={() => setTheme((t) => ({ ...t, palette: p.id }))}
-                    className="flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-sm transition-all cursor-pointer"
-                    style={optStyle(active)}
+                    className={s.option({ layout: "palette", active })}
                   >
                     <div className="flex items-center gap-3">
                       <div className="flex -space-x-1">
                         {p.swatch.map((c) => (
-                          <span key={c} className="h-4 w-4 rounded-full border border-black/20" style={{ backgroundColor: c }} />
+                          <span key={c} className={s.swatch()} style={{ backgroundColor: c }} />
                         ))}
                       </div>
                       <div>
                         <div className="font-medium leading-tight">{p.name}</div>
-                        <div className="text-[11px]" style={{ color: "var(--ink-muted)" }}>{p.subtitle}</div>
+                        <div className={s.hint()}>{p.subtitle}</div>
                       </div>
                     </div>
-                    {active && <PiCheckBold className="h-4 w-4 shrink-0" style={{ color: "var(--accent-primary)" }} />}
+                    {active && <PiCheckBold className="h-4 w-4 shrink-0 text-primary" />}
                   </button>
                 );
               })}
@@ -77,10 +72,10 @@ export function AppearanceDrawer() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+            <label className={s.label()}>
               {APPEARANCE_DRAWER_COPY.fontLabel}
             </label>
-            <div className="mt-2 grid grid-cols-1 gap-2">
+            <div className={s.options()}>
               {FONTS.map((f) => {
                 const active = theme.font === f.id;
                 return (
@@ -88,14 +83,13 @@ export function AppearanceDrawer() {
                     key={f.id}
                     type="button"
                     onClick={() => setTheme((t) => ({ ...t, font: f.id }))}
-                    className="flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all cursor-pointer"
-                    style={optStyle(active)}
+                    className={s.option({ layout: "font", active })}
                   >
                     <div>
                       <div className="text-sm font-medium">{f.name}</div>
-                      <div className="text-xs" style={{ color: "var(--ink-muted)" }}>{f.sample}</div>
+                      <div className={s.hint({ size: "sm" })}>{f.sample}</div>
                     </div>
-                    {active && <PiCheckBold className="h-4 w-4" style={{ color: "var(--accent-primary)" }} />}
+                    {active && <PiCheckBold className="h-4 w-4 text-primary" />}
                   </button>
                 );
               })}
@@ -103,19 +97,18 @@ export function AppearanceDrawer() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+            <label className={s.label()}>
               {APPEARANCE_DRAWER_COPY.scaleLabel}
             </label>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              {SCALES.map((s) => (
+            <div className={s.options({ cols: 3 })}>
+              {SCALES.map((sc) => (
                 <button
-                  key={s.id}
+                  key={sc.id}
                   type="button"
-                  onClick={() => setTheme((t) => ({ ...t, textScale: s.id }))}
-                  className="rounded-xl border py-2 text-xs font-medium cursor-pointer"
-                  style={optStyle(theme.textScale === s.id)}
+                  onClick={() => setTheme((t) => ({ ...t, textScale: sc.id }))}
+                  className={s.option({ layout: "scale", active: theme.textScale === sc.id })}
                 >
-                  {s.label}
+                  {sc.label}
                 </button>
               ))}
             </div>
