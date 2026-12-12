@@ -46,10 +46,12 @@ export const AlmanacSheetTrigger = DialogPrimitive.Trigger;
 export function AlmanacSheetContent({
   title,
   description,
+  closeAriaLabel = "Tutup",
   children,
 }: {
   title: string;
   description?: string;
+  closeAriaLabel?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -68,7 +70,10 @@ export function AlmanacSheetContent({
               </DialogPrimitive.Description>
             )}
           </div>
-          <DialogPrimitive.Close className="rounded-full p-2 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer">
+          <DialogPrimitive.Close
+            aria-label={closeAriaLabel}
+            className="rounded-full p-2 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+          >
             <X className="h-5 w-5" />
           </DialogPrimitive.Close>
         </div>

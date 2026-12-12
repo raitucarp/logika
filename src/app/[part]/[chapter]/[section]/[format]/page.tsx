@@ -1,5 +1,4 @@
 import React from "react";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
@@ -7,6 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ConceptFootnote } from "@/components/ConceptFootnote";
 import { FormatRenderer } from "@/components/formats/FormatRenderer";
+import { AppLink } from "@/components/ui/primitives";
 import {
   FORMAT_SEQUENCE,
   getFormatBySlug,
@@ -62,17 +62,17 @@ export default async function FormatPage({
       <div className="border-b py-2.5" style={{ borderColor: "var(--border-hairline)", backgroundColor: "color-mix(in srgb, var(--bg-surface) 78%, transparent)" }}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs">
           <nav className="flex flex-wrap items-center gap-1.5" style={{ color: "var(--ink-muted)" }}>
-            <Link href={`/${part.slug}`} className="hover:underline">{part.title}</Link>
+            <AppLink href={`/${part.slug}`} className="hover:underline">{part.title}</AppLink>
             <ChevronRight className="h-3.5 w-3.5" />
             <span>{chapter.title}</span>
             <ChevronRight className="h-3.5 w-3.5" />
-            <Link href={getSectionUrl(section)} className="hover:underline font-medium" style={{ color: "var(--ink-primary)" }}>{section.shortTitle}</Link>
+            <AppLink href={getSectionUrl(section)} className="hover:underline font-medium" style={{ color: "var(--ink-primary)" }}>{section.shortTitle}</AppLink>
             <ChevronRight className="h-3.5 w-3.5" />
             <span className="font-semibold" style={{ color: "var(--accent-primary)" }}>{fmt.title}</span>
           </nav>
-          <Link href={getSectionUrl(section)} className="text-[11px] font-semibold underline underline-offset-4" style={{ color: "var(--ink-secondary)" }}>
+          <AppLink href={getSectionUrl(section)} className="text-[11px] font-semibold underline underline-offset-4" style={{ color: "var(--ink-secondary)" }}>
             Daftar Isi Topik
-          </Link>
+          </AppLink>
         </div>
       </div>
 

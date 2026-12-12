@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useAtomValue } from "jotai";
 import { GiCompass } from "react-icons/gi";
 import {
@@ -19,7 +19,20 @@ export function RpgWorldMap() {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
+  const viewportRef = useRef<HTMLDivElement>(null);
   const [selectedPart, setSelectedPart] = useState<PartNode>(OPENLOGIC_PARTS[0]);
+
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.1 : -0.1;
+      setZoom((z) => Math.max(0.9, Math.min(1.6, +(z + delta).toFixed(2))));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
 
   function onPointerDown(e: React.PointerEvent) {
     if ((e.target as HTMLElement).closest("button, a")) return;
@@ -57,6 +70,7 @@ export function RpgWorldMap() {
         </div>
 
         <div
+          ref={viewportRef}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={() => setDragging(false)}

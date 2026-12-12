@@ -1,11 +1,11 @@
 import React from "react";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TopicTocGrid } from "@/components/TopicTocGrid";
+import { AppLink } from "@/components/ui/primitives";
 import { getLiveSections, getSectionBySlugs } from "@/data/catalog";
 
 export function generateStaticParams() {
@@ -47,9 +47,9 @@ export default async function SectionTocPage({
 
       <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 py-10 space-y-10">
         <nav className="flex flex-wrap items-center gap-1.5 text-xs" style={{ color: "var(--ink-muted)" }}>
-          <Link href="/" className="hover:underline">Beranda</Link>
+          <AppLink href="/" className="hover:underline">Beranda</AppLink>
           <ChevronRight className="h-3.5 w-3.5" />
-          <Link href={`/${part.slug}`} className="hover:underline">{part.title}</Link>
+          <AppLink href={`/${part.slug}`} className="hover:underline">{part.title}</AppLink>
           <ChevronRight className="h-3.5 w-3.5" />
           <span>{chapter.title}</span>
           <ChevronRight className="h-3.5 w-3.5" />

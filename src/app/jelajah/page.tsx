@@ -1,15 +1,17 @@
 import React from "react";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Lock, Sparkles } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { AppLink } from "@/components/ui/primitives";
 import { OPENLOGIC_PARTS, getSectionUrl } from "@/data/catalog";
+import pagesCopy from "@/data/copy/pages.json";
+
+const { jelajah } = pagesCopy;
 
 export const metadata: Metadata = {
-  title: "Daftar Bab & Wilayah Belajar",
-  description:
-    "Peta lengkap seluruh bab dan pokok bahasan logika yang disusun berurutan dari pondasi paling dasar hingga tingkat lanjut.",
+  title: jelajah.metadataTitle,
+  description: jelajah.metadataDescription,
 };
 
 export default function StructureHubPage() {
@@ -19,13 +21,13 @@ export default function StructureHubPage() {
       <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 py-12">
         <header className="mb-12 max-w-3xl">
           <span className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: "var(--accent-primary)" }}>
-            Peta Perjalanan Lengkap
+            {jelajah.eyebrow}
           </span>
           <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2">
-            Daftar Bab Semesta Logika
+            {jelajah.heading}
           </h1>
           <p className="text-base mt-3 leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-            Sembilan belas wilayah pengetahuan disusun berurutan dari gagasan paling mendasar hingga penalaran tingkat tinggi. Mulailah dari wilayah pertama yang telah terbuka.
+            {jelajah.lead}
           </p>
         </header>
 
@@ -42,7 +44,7 @@ export default function StructureHubPage() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono-code text-xs font-bold" style={{ color: "var(--accent-primary)" }}>
-                      TAHAP {String(part.order).padStart(2, "0")}
+                      {jelajah.stagePrefix} {String(part.order).padStart(2, "0")}
                     </span>
                     <span
                       className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase"
@@ -54,7 +56,7 @@ export default function StructureHubPage() {
                       }}
                     >
                       {isLive ? <Sparkles className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-                      {isLive ? "Terbuka" : "Segera Hadir"}
+                      {isLive ? jelajah.liveLabel : jelajah.soonLabel}
                     </span>
                   </div>
 
@@ -74,7 +76,7 @@ export default function StructureHubPage() {
                       {part.chapters[0].sections
                         .filter((s) => s.status === "live")
                         .map((sec) => (
-                          <Link
+                          <AppLink
                             key={sec.id}
                             href={getSectionUrl(sec)}
                             className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors hover:opacity-85"
@@ -85,7 +87,7 @@ export default function StructureHubPage() {
                           >
                             <span>{sec.title}</span>
                             <ArrowRight className="h-3.5 w-3.5" style={{ color: "var(--accent-primary)" }} />
-                          </Link>
+                          </AppLink>
                         ))}
                     </div>
                   )}
@@ -93,16 +95,16 @@ export default function StructureHubPage() {
 
                 <div className="flex items-center justify-between pt-3 border-t text-xs" style={{ borderColor: "var(--border-hairline)", color: "var(--ink-muted)" }}>
                   <span>
-                    {part.chapterCount} Bab · {part.sectionCount} Pokok
+                    {part.chapterCount} {jelajah.chapterUnit} · {part.sectionCount} {jelajah.sectionUnit}
                   </span>
                   {isLive && (
-                    <Link
+                    <AppLink
                       href={`/${part.slug}`}
                       className="font-semibold underline underline-offset-4"
                       style={{ color: "var(--accent-primary)" }}
                     >
-                      Buka Bagian →
-                    </Link>
+                      {jelajah.openPartCta}
+                    </AppLink>
                   )}
                 </div>
               </div>

@@ -1,7 +1,12 @@
 import React from "react";
-import Link from "next/link";
+import { getLiveSections, getSectionUrl } from "@/data/catalog";
+import { AppLink } from "@/components/ui/primitives";
+import navCopy from "@/data/copy/navigation.json";
 
 export function SiteFooter() {
+  const liveSections = getLiveSections();
+  const { footer } = navCopy;
+
   return (
     <footer
       className="border-t py-12 mt-16"
@@ -12,88 +17,62 @@ export function SiteFooter() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
         <div>
-          <div className="font-display text-xl font-bold">Logika</div>
+          <div className="font-display text-xl font-bold">{footer.brandName}</div>
           <p className="mt-2 leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-            Ruang belajar penalaran berbahasa Indonesia yang ramah, interaktif, dan terbuka bagi siapa saja yang ingin berpikir lebih jernih.
+            {footer.brandDescription}
           </p>
         </div>
 
         <div>
           <div className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--ink-muted)" }}>
-            Jelajah Cepat
+            {footer.quickLinksHeading}
           </div>
           <ul className="space-y-2" style={{ color: "var(--ink-secondary)" }}>
+            {footer.quickLinksStatic.map((item) => (
+              <li key={item.href}>
+                <AppLink href={item.href} className="hover:underline">
+                  {item.label}
+                </AppLink>
+              </li>
+            ))}
+            {liveSections.map((sec) => (
+              <li key={sec.id}>
+                <AppLink href={getSectionUrl(sec)} className="hover:underline">
+                  {sec.title}
+                </AppLink>
+              </li>
+            ))}
             <li>
-              <Link href="/peta" className="hover:underline">
-                Peta Petualangan
-              </Link>
-            </li>
-            <li>
-              <Link href="/jelajah" className="hover:underline">
-                Daftar Bab
-              </Link>
-            </li>
-            <li>
-              <Link href="/profil" className="hover:underline">
-                Pohon Kemahiran & Lencana
-              </Link>
-            </li>
-            <li>
-              <Link href="/teori-himpunan-naif/himpunan/ekstensionalitas" className="hover:underline">
-                Ekstensionalitas
-              </Link>
-            </li>
-            <li>
-              <Link href="/teori-himpunan-naif/himpunan/himpunan-bagian" className="hover:underline">
-                Himpunan Bagian dan Himpunan Kuasa
-              </Link>
-            </li>
-            <li>
-              <Link href="/tentang" className="hover:underline font-medium" style={{ color: "var(--accent-primary)" }}>
-                Tentang @raitucarp & Dukungan
-              </Link>
+              <AppLink href={footer.aboutLink.href} className="hover:underline font-medium" style={{ color: "var(--accent-primary)" }}>
+                {footer.aboutLink.label}
+              </AppLink>
             </li>
           </ul>
         </div>
 
         <div>
           <div className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--ink-muted)" }}>
-            Tentang & Sumber Pustaka
+            {footer.sourceHeading}
           </div>
           <p className="text-xs leading-relaxed mb-2.5" style={{ color: "var(--ink-secondary)" }}>
-            Karya & portofolio oleh{" "}
-            <Link href="/tentang" className="underline font-semibold" style={{ color: "var(--accent-primary)" }}>
-              @raitucarp
-            </Link>{" "}
-            (Full Stack Developer).
+            {footer.creatorPrefix}{" "}
+            <AppLink href="/tentang/" className="underline font-semibold" style={{ color: "var(--accent-primary)" }}>
+              {footer.creatorHandle}
+            </AppLink>{" "}
+            {footer.creatorRole}
           </p>
           <p className="text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-            Sebagian materi diadaptasi ke Bahasa Indonesia dari{" "}
-            <a
-              href="https://openlogicproject.org/"
-              target="_blank"
-              rel="noreferrer"
-              className="underline"
-            >
-              Open Logic Project
+            {footer.adaptationPrefix}{" "}
+            <a href={footer.openLogicUrl} target="_blank" rel="noreferrer" className="underline">
+              {footer.openLogicLabel}
             </a>{" "}
             (
-            <a
-              href="https://github.com/OpenLogicProject/OpenLogic/"
-              target="_blank"
-              rel="noreferrer"
-              className="underline"
-            >
-              pustaka sumber
+            <a href={footer.repoUrl} target="_blank" rel="noreferrer" className="underline">
+              {footer.repoLabel}
             </a>
-            ) berlisensi{" "}
-            <a
-              href="https://creativecommons.org/licenses/by/4.0/"
-              target="_blank"
-              rel="noreferrer"
-              className="underline"
-            >
-              CC BY 4.0
+            ) {footer.licensePrefix}{" "}
+            <a href={footer.licenseUrl} target="_blank" rel="noreferrer" className="underline">
+              {footer.licenseLabel}
             </a>
             .
           </p>

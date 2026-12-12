@@ -1,4 +1,5 @@
 import React from "react";
+import skilltreeCopy from "@/data/copy/skilltree.json";
 import { polar } from "./types";
 
 export function MedallionCenter() {
@@ -30,7 +31,7 @@ export function MedallionCenter() {
       })}
       <rect x="-60" y="72" width="120" height="24" rx="12" fill="var(--bg-surface)" stroke="var(--border-strong)" strokeWidth="1.2" />
       <text x="0" y="88" textAnchor="middle" fill="var(--ink-primary)" fontSize="11" fontWeight="700" letterSpacing="1.6">
-        INTI NALAR
+        {skilltreeCopy.canvas.centerMedallion}
       </text>
     </g>
   );

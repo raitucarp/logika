@@ -1,10 +1,11 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { PiXBold } from "react-icons/pi";
 import { getAllSectionsForDropdown, getSectionUrl } from "@/data/catalog";
+import { AppLink } from "@/components/ui/primitives";
+import navCopy from "@/data/copy/navigation.json";
 
 export function MobileNavDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const liveItems = getAllSectionsForDropdown().filter((i) => i.section.status === "live");
@@ -29,32 +30,41 @@ export function MobileNavDrawer({ open, onClose }: { open: boolean; onClose: () 
             style={{ backgroundColor: "var(--bg-surface)", borderRight: "1px solid var(--border-hairline)" }}
           >
             <div className="flex items-center justify-between pb-4 border-b" style={{ borderColor: "var(--border-hairline)" }}>
-              <span className="font-display text-xl font-bold">Navigasi Logika</span>
-              <button type="button" onClick={onClose} className="rounded-full p-2 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer">
+              <span className="font-display text-xl font-bold">{navCopy.mobileDrawer.title}</span>
+              <button
+                type="button"
+                aria-label={navCopy.mobileDrawer.closeAria}
+                onClick={onClose}
+                className="rounded-full p-2 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+              >
                 <PiXBold className="h-5 w-5" />
               </button>
             </div>
             <div className="mt-5 space-y-2">
-              {[
-                { href: "/", label: "Beranda" },
-                { href: "/peta", label: "Peta Petualangan" },
-                { href: "/jelajah", label: "Daftar Bab" },
-                { href: "/profil", label: "Pohon Kemahiran & Lencana" },
-                { href: "/tentang", label: "Tentang & Dukungan (@raitucarp)" },
-              ].map((link) => (
-                <Link key={link.href} href={link.href} onClick={onClose} className="block rounded-xl px-4 py-3 text-sm font-semibold paper-inset">
+              {navCopy.mobileDrawer.primaryLinks.map((link) => (
+                <AppLink
+                  key={link.href}
+                  href={link.href}
+                  onClick={onClose}
+                  className="block rounded-xl px-4 py-3 text-sm font-semibold paper-inset"
+                >
                   {link.label}
-                </Link>
+                </AppLink>
               ))}
             </div>
             <div className="mt-6 pt-5 border-t space-y-2" style={{ borderColor: "var(--border-hairline)" }}>
               <div className="text-[11px] font-semibold uppercase tracking-wider px-1" style={{ color: "var(--ink-muted)" }}>
-                Topik Terbuka
+                {navCopy.mobileDrawer.liveTopicsHeading}
               </div>
               {liveItems.map(({ section }) => (
-                <Link key={section.id} href={getSectionUrl(section)} onClick={onClose} className="block rounded-xl px-4 py-2.5 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5">
+                <AppLink
+                  key={section.id}
+                  href={getSectionUrl(section)}
+                  onClick={onClose}
+                  className="block rounded-xl px-4 py-2.5 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5"
+                >
                   {section.title}
-                </Link>
+                </AppLink>
               ))}
             </div>
           </motion.aside>

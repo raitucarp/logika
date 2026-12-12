@@ -1,3 +1,5 @@
+export { PATHWAY_GROUPS } from "@/data/catalog";
+
 export type NodeTier = "gateway" | "keystone" | "notable" | "small" | "locked";
 
 export interface TreeNode {
@@ -31,13 +33,6 @@ export interface TreeHalo {
   r: number;
   accentVar: string;
 }
-
-export const PATHWAY_GROUPS = [
-  { key: "masuk", label: "Pintu Masuk", slugs: ["landing", "interaktif", "rakit", "animasi"] },
-  { key: "kisah", label: "Kisah & Nada", slugs: ["cerpen", "fabel", "puisi", "lagu"] },
-  { key: "renung", label: "Obrolan & Renungan", slugs: ["sokrates", "utas", "ayat", "imajinasi"] },
-  { key: "rujuk", label: "Ringkasan & Rujukan", slugs: ["aforisme", "kesadaran", "faq", "pelajari"] },
-];
 
 export const SECTOR_ACCENT_VARS = [
   "var(--accent-primary)",

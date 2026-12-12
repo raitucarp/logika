@@ -7,6 +7,8 @@ import { PiDownloadSimpleBold, PiUploadSimpleBold } from "react-icons/pi";
 import { gamificationAtom } from "@/store/atoms";
 import { exportProgressJson, importProgressJson } from "@/lib/gamification";
 import { PoeSkillTreeCanvas } from "@/components/PoeSkillTreeCanvas";
+import { AlmanacButton } from "@/components/ui/primitives";
+import skilltreeCopy from "@/data/copy/skilltree.json";
 import { RankBanner } from "./profile/RankBanner";
 import { CompactSkillList } from "./profile/CompactSkillList";
 import { BadgesGallery } from "./profile/BadgesGallery";
@@ -15,6 +17,7 @@ export function SkillTreeView() {
   const [gamification, setGamification] = useAtom(gamificationAtom);
   const [importStatus, setImportStatus] = useState("");
   const [treeViewMode, setTreeViewMode] = useState<"constellation" | "list">("constellation");
+  const { view } = skilltreeCopy;
 
   async function handleExport() {
     const json = await exportProgressJson();
@@ -33,9 +36,9 @@ export function SkillTreeView() {
     try {
       const snap = await importProgressJson(await file.text());
       setGamification(snap);
-      setImportStatus("Kemajuan belajar berhasil dipulihkan!");
+      setImportStatus(view.importSuccess);
     } catch {
-      setImportStatus("Berkas cadangan tidak dapat dibaca.");
+      setImportStatus(view.importError);
     }
   }
 
@@ -48,10 +51,10 @@ export function SkillTreeView() {
           <div>
             <div className="flex items-center gap-2.5 mb-1">
               <GiOakLeaf className="h-5 w-5" style={{ color: "var(--accent-primary)" }} />
-              <h2 className="font-display text-2xl font-bold">Pohon Kemahiran</h2>
+              <h2 className="font-display text-2xl font-bold">{view.heading}</h2>
             </div>
             <p className="text-sm max-w-2xl" style={{ color: "var(--ink-secondary)" }}>
-              Setiap simpul topik memancar dari Inti Nalar menuju cabang-cabang format belajar. Geser, perbesar, dan klik simpul mana saja untuk langsung melompat ke materinya.
+              {view.subtitle}
             </p>
           </div>
           <div className="inline-flex rounded-full p-1 text-xs font-semibold" style={{ backgroundColor: "var(--bg-canvas)", border: "1px solid var(--border-hairline)" }}>
@@ -66,7 +69,7 @@ export function SkillTreeView() {
                   color: treeViewMode === m ? "#fff" : "var(--ink-secondary)",
                 }}
               >
-                {m === "constellation" ? "Konstelasi" : "Daftar Ringkas"}
+                {m === "constellation" ? view.constellationTab : view.listTab}
               </button>
             ))}
           </div>
@@ -83,23 +86,18 @@ export function SkillTreeView() {
 
       <div className="paper-inset rounded-3xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h3 className="font-display font-bold text-lg">Simpan atau Pindahkan Kemajuan</h3>
+          <h3 className="font-display font-bold text-lg">{view.backupTitle}</h3>
           <p className="text-xs mt-1" style={{ color: "var(--ink-secondary)" }}>
-            Kamu dapat mengunduh salinan kemajuan belajar untuk dipindahkan ke perangkat lain kapan saja.
+            {view.backupDescription}
           </p>
           {importStatus && <p className="text-xs font-semibold mt-2" style={{ color: "var(--accent-secondary)" }}>{importStatus}</p>}
         </div>
         <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={handleExport}
-            className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
-            style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)", color: "var(--ink-primary)" }}
-          >
-            <PiDownloadSimpleBold className="h-3.5 w-3.5" /> Unduh Cadangan
-          </button>
+          <AlmanacButton type="button" variant="outline" size="sm" onClick={handleExport}>
+            <PiDownloadSimpleBold className="h-3.5 w-3.5" /> {view.exportLabel}
+          </AlmanacButton>
           <label className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white cursor-pointer hover:opacity-90" style={{ backgroundColor: "var(--accent-primary)" }}>
-            <PiUploadSimpleBold className="h-3.5 w-3.5" /> Pulihkan Progres
+            <PiUploadSimpleBold className="h-3.5 w-3.5" /> {view.importLabel}
             <input type="file" accept="application/json" onChange={handleImport} className="hidden" />
           </label>
         </div>

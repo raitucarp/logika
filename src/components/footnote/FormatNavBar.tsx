@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { PiArrowLeftBold, PiArrowRightBold, PiSquaresFourDuotone } from "react-icons/pi";
 import {
   getAdjacentFormats,
@@ -9,6 +8,7 @@ import {
   type FormatSlug,
   type SectionNode,
 } from "@/data/catalog";
+import { AppLink } from "@/components/ui/primitives";
 
 export function FormatNavBar({
   section,
@@ -22,7 +22,7 @@ export function FormatNavBar({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
       {prev ? (
-        <Link
+        <AppLink
           href={getSectionUrl(section, prev.slug)}
           className="paper-card paper-card-interactive rounded-2xl p-4 flex items-center gap-3"
         >
@@ -33,9 +33,9 @@ export function FormatNavBar({
             </div>
             <div className="font-semibold text-sm truncate">{prev.title}</div>
           </div>
-        </Link>
+        </AppLink>
       ) : (
-        <Link
+        <AppLink
           href={getSectionUrl(section)}
           className="paper-card paper-card-interactive rounded-2xl p-4 flex items-center gap-3"
         >
@@ -46,10 +46,10 @@ export function FormatNavBar({
             </div>
             <div className="font-semibold text-sm truncate">{section.shortTitle}</div>
           </div>
-        </Link>
+        </AppLink>
       )}
 
-      <Link
+      <AppLink
         href={getSectionUrl(section)}
         className="paper-inset rounded-2xl p-4 flex flex-col items-center justify-center text-center transition-opacity hover:opacity-85"
       >
@@ -58,10 +58,10 @@ export function FormatNavBar({
         <span className="text-[11px] truncate max-w-full" style={{ color: "var(--ink-muted)" }}>
           {section.shortTitle}
         </span>
-      </Link>
+      </AppLink>
 
       {next ? (
-        <Link
+        <AppLink
           href={getSectionUrl(section, next.slug)}
           className="paper-card paper-card-interactive rounded-2xl p-4 flex items-center justify-end gap-3 text-right"
         >
@@ -72,10 +72,10 @@ export function FormatNavBar({
             <div className="font-semibold text-sm truncate">{next.title}</div>
           </div>
           <PiArrowRightBold className="h-5 w-5 shrink-0" style={{ color: "var(--accent-primary)" }} />
-        </Link>
+        </AppLink>
       ) : (
-        <Link
-          href="/peta"
+        <AppLink
+          href="/peta/"
           className="paper-card paper-card-interactive rounded-2xl p-4 flex items-center justify-end gap-3 text-right"
         >
           <div className="min-w-0">
@@ -85,7 +85,7 @@ export function FormatNavBar({
             <div className="font-semibold text-sm truncate">Kembali ke Peta Petualangan</div>
           </div>
           <PiArrowRightBold className="h-5 w-5 shrink-0" style={{ color: "var(--accent-secondary)" }} />
-        </Link>
+        </AppLink>
       )}
     </div>
   );

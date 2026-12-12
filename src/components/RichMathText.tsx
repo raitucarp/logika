@@ -12,7 +12,7 @@ function renderSubSup(tok: string, keyPrefix: string): React.ReactNode {
   if (bigIdx) {
     return (
       <span key={keyPrefix} className="inline-flex items-baseline">
-        <span className="font-bold text-rose-700 dark:text-rose-400">{bigIdx[1]}</span>
+        <span className="font-bold text-rose-700 dark:text-rose-300">{bigIdx[1]}</span>
         <sub className="text-[0.72em] text-cyan-800 dark:text-teal-300 ml-0.5">{bigIdx[2]}</sub>
       </span>
     );
@@ -22,7 +22,7 @@ function renderSubSup(tok: string, keyPrefix: string): React.ReactNode {
     return (
       <span key={keyPrefix}>
         <span className="italic font-semibold text-cyan-800 dark:text-teal-300">{subMatch[1]}</span>
-        <sub className="text-[0.72em] text-emerald-700 dark:text-emerald-300">{subMatch[2]}</sub>
+        <sub className="text-[0.72em] text-emerald-800 dark:text-emerald-300">{subMatch[2]}</sub>
       </span>
     );
   }
@@ -30,8 +30,8 @@ function renderSubSup(tok: string, keyPrefix: string): React.ReactNode {
   if (supMatch) {
     return (
       <span key={keyPrefix}>
-        <span className="font-semibold text-violet-700 dark:text-purple-300">{supMatch[1]}</span>
-        <sup className="text-[0.75em] text-amber-700 dark:text-amber-300">{supMatch[2]}</sup>
+        <span className="font-semibold text-violet-800 dark:text-purple-300">{supMatch[1]}</span>
+        <sup className="text-[0.75em] text-amber-800 dark:text-amber-300">{supMatch[2]}</sup>
       </span>
     );
   }
@@ -39,8 +39,8 @@ function renderSubSup(tok: string, keyPrefix: string): React.ReactNode {
   if (starMatch) {
     return (
       <span key={keyPrefix}>
-        <span className="font-semibold text-violet-700 dark:text-purple-300">{starMatch[1]}</span>
-        <sup className="text-[0.8em] text-amber-700 dark:text-amber-300">*</sup>
+        <span className="font-semibold text-violet-800 dark:text-purple-300">{starMatch[1]}</span>
+        <sup className="text-[0.8em] text-amber-800 dark:text-amber-300">*</sup>
       </span>
     );
   }
@@ -54,29 +54,30 @@ function highlightMathTokens(rawExpr: string): React.ReactNode[] {
     const special = renderSubSup(tok, `sp-${i}`);
     if (special) return special;
     if (tok === "len" || /^(?:√\d+|\d+[ⁿ⁰¹²³⁴]?)$/.test(tok)) {
-      return <span key={i} className="font-semibold text-emerald-700 dark:text-emerald-300">{tok}</span>;
+      return <span key={i} className="font-semibold text-emerald-800 dark:text-emerald-300">{tok}</span>;
     }
     if (/^[\{\}\(\)\|]$/.test(tok)) {
-      return <span key={i} className="font-semibold text-amber-700 dark:text-amber-300">{tok}</span>;
+      return <span key={i} className="font-semibold text-amber-800 dark:text-amber-300">{tok}</span>;
     }
     if (/^[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×≤≥<]$/.test(tok)) {
-      return <span key={i} className="font-semibold text-rose-700 dark:text-rose-400">{tok}</span>;
+      return <span key={i} className="font-semibold text-rose-700 dark:text-rose-300">{tok}</span>;
     }
     if (/^[∀∃℘φ∅Λℕℤℚℝ𝔹π∞]$/u.test(tok)) {
-      return <span key={i} className="font-semibold text-violet-700 dark:text-purple-300">{tok}</span>;
+      return <span key={i} className="font-semibold text-violet-800 dark:text-purple-300">{tok}</span>;
     }
     if (/^[A-Za-z]$/.test(tok)) {
       return <span key={i} className="italic font-semibold text-cyan-800 dark:text-teal-300">{tok}</span>;
     }
-    return <span key={i}>{tok}</span>;
+    return <span key={i} className="text-[var(--ink-primary)]">{tok}</span>;
   });
 }
 
 export function RichMathText({ text, className = "" }: { text: string; className?: string }) {
   const parts = text.split(INLINE_MATH_PATTERN);
   const pillStyle = {
-    backgroundColor: "color-mix(in srgb, var(--bg-elevated) 84%, transparent)",
+    backgroundColor: "color-mix(in srgb, var(--bg-elevated) 88%, transparent)",
     border: "1px solid var(--border-hairline)",
+    color: "var(--ink-primary)",
   };
   return (
     <span className={className}>
@@ -90,8 +91,15 @@ export function RichMathText({ text, className = "" }: { text: string; className
               </code>
             );
           }
+          const isCompact = part.length <= 14 && !/\s{2,}/.test(part);
           return (
-            <code key={idx} className="font-mono-code text-[0.91em] rounded-md px-1.5 py-0.5 whitespace-nowrap" style={pillStyle}>
+            <code
+              key={idx}
+              className={`font-mono-code text-[0.91em] rounded-md px-1.5 py-0.5 ${
+                isCompact ? "whitespace-nowrap" : "whitespace-normal [overflow-wrap:anywhere]"
+              }`}
+              style={pillStyle}
+            >
               {highlightMathTokens(part)}
             </code>
           );

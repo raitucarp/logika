@@ -1,36 +1,38 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { useAtomValue } from "jotai";
 import { motion } from "framer-motion";
 import { GiSparkles } from "react-icons/gi";
 import { PiCheckCircleFill, PiArrowRightBold } from "react-icons/pi";
-import { FORMAT_SEQUENCE, getSectionUrl, type SectionNode } from "@/data/catalog";
+import { FORMAT_SEQUENCE, PATHWAY_GROUPS, getSectionUrl, type SectionNode } from "@/data/catalog";
 import { gamificationAtom } from "@/store/atoms";
-import { FORMAT_CARD_IMAGES, FORMAT_ICONS, PATHWAY_GROUPS } from "./topic/format-card-meta";
+import { AppLink } from "@/components/ui/primitives";
+import pagesCopy from "@/data/copy/pages.json";
+import { FORMAT_CARD_IMAGES, FORMAT_CARD_OBJECT_POS, FORMAT_ICONS } from "./topic/format-card-meta";
 
 export function TopicTocGrid({ section }: { section: SectionNode }) {
   const gamification = useAtomValue(gamificationAtom);
   const doneCount = gamification.completedKeys.filter((k) => k.startsWith(`${section.id}:`)).length;
   const formatMap = new Map(FORMAT_SEQUENCE.map((f) => [f.slug, f]));
+  const { topic } = pagesCopy;
 
   return (
     <div className="space-y-12">
       <div className="flex flex-wrap items-center justify-between gap-3 paper-inset rounded-2xl px-5 py-4">
         <div className="text-sm font-semibold">
-          Kemajuan Topik:{" "}
+          {topic.progressLabel}{" "}
           <span style={{ color: "var(--accent-secondary)" }}>
-            {doneCount} dari {FORMAT_SEQUENCE.length} Selesai
+            {doneCount} {topic.progressMiddle} {FORMAT_SEQUENCE.length} {topic.progressSuffix}
           </span>
         </div>
-        <Link
+        <AppLink
           href={getSectionUrl(section, "landing")}
           className="inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold text-white shadow-sm transition-transform hover:scale-[1.03]"
           style={{ backgroundColor: "var(--accent-primary)" }}
         >
-          Mulai dari Pengantar Ringan <PiArrowRightBold className="h-3.5 w-3.5" />
-        </Link>
+          {topic.startCta} <PiArrowRightBold className="h-3.5 w-3.5" />
+        </AppLink>
       </div>
 
       {PATHWAY_GROUPS.map((group) => (
@@ -47,19 +49,20 @@ export function TopicTocGrid({ section }: { section: SectionNode }) {
               const Icon = FORMAT_ICONS[slug];
               const done = gamification.completedKeys.includes(`${section.id}:${fmt.slug}`);
               const img = FORMAT_CARD_IMAGES[fmt.slug](section.slug);
+              const objPos = FORMAT_CARD_OBJECT_POS[fmt.slug] ?? "object-center";
               return (
                 <motion.div
                   key={fmt.slug}
                   whileHover={{ y: -3 }}
                   transition={{ type: "spring", stiffness: 320, damping: 24 }}
                 >
-                  <Link
+                  <AppLink
                     href={getSectionUrl(section, fmt.slug)}
                     className={`paper-card rounded-3xl overflow-hidden group flex flex-col h-full bg-gradient-to-br ${fmt.gradient}`}
                     style={{ borderColor: done ? "var(--accent-secondary)" : "var(--border-hairline)" }}
                   >
                     <div className="relative h-36 overflow-hidden">
-                      <img src={img} alt={`${fmt.title} — ${section.title}`} className="h-full w-full object-cover art-adaptive" />
+                      <img src={img} alt={`${fmt.title} — ${section.title}`} className={`h-full w-full object-cover ${objPos} art-adaptive`} />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
                       <div className="absolute top-2.5 left-2.5 flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold bg-black/70 text-white backdrop-blur-xs">
                         <Icon className="h-3.5 w-3.5 text-amber-300" />
@@ -80,12 +83,12 @@ export function TopicTocGrid({ section }: { section: SectionNode }) {
                       </div>
                       <div className="flex items-center justify-between pt-2 border-t text-[11px]" style={{ borderColor: "var(--border-hairline)" }}>
                         <span className="inline-flex items-center gap-1 font-semibold" style={{ color: "var(--accent-gold)" }}>
-                          <GiSparkles className="h-3 w-3" /> +{fmt.xp} Poin
+                          <GiSparkles className="h-3 w-3" /> +{fmt.xp} {topic.pointsUnit}
                         </span>
-                        <span style={{ color: "var(--ink-muted)" }}>~{fmt.minutes} mnt</span>
+                        <span style={{ color: "var(--ink-muted)" }}>~{fmt.minutes} {topic.minutesUnit}</span>
                       </div>
                     </div>
-                  </Link>
+                  </AppLink>
                 </motion.div>
               );
             })}

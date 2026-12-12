@@ -1,23 +1,26 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { PiArrowRightBold, PiCheckCircleFill, PiLockSimpleBold } from "react-icons/pi";
+import { PiArrowRightBold, PiCheckCircleFill, PiLockSimpleBold, PiXBold } from "react-icons/pi";
 import { GiSparkles } from "react-icons/gi";
+import { AppLink } from "@/components/ui/primitives";
+import skilltreeCopy from "@/data/copy/skilltree.json";
 import type { TreeNode } from "./types";
 
-const TIER_LABEL = {
-  keystone: "Simpul Mahkota Topik",
-  notable: "Simpul Jalur Utama",
-  gateway: "Gerbang Awal",
-  locked: "Wilayah Berkabut",
-  small: "Simpul Kemahiran",
-};
+const TIER_LABEL = skilltreeCopy.tierLabels;
 
-export function NodeInspector({ activeNode }: { activeNode: TreeNode | null }) {
+export function NodeInspector({
+  activeNode,
+  onClose,
+}: {
+  activeNode: TreeNode | null;
+  onClose?: () => void;
+}) {
+  const { inspector } = skilltreeCopy;
+
   return (
-    <AnimatePresence>
+    <AnimatePresence mode="wait">
       {activeNode && (
         <motion.div
           key={activeNode.id}
@@ -32,19 +35,31 @@ export function NodeInspector({ activeNode }: { activeNode: TreeNode | null }) {
             <span className="text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: activeNode.unlocked ? activeNode.accentVar : "var(--ink-muted)" }}>
               {TIER_LABEL[activeNode.tier]}
             </span>
-            {activeNode.completed ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold" style={{ color: "var(--accent-secondary)" }}>
-                <PiCheckCircleFill className="h-3.5 w-3.5" /> Tuntas
-              </span>
-            ) : !activeNode.unlocked ? (
-              <span className="inline-flex items-center gap-1 text-[11px]" style={{ color: "var(--ink-muted)" }}>
-                <PiLockSimpleBold className="h-3.5 w-3.5" /> Terkunci
-              </span>
-            ) : activeNode.xp ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold" style={{ color: "var(--accent-gold)" }}>
-                <GiSparkles className="h-3 w-3" /> +{activeNode.xp} Poin
-              </span>
-            ) : null}
+            <div className="flex items-center gap-2">
+              {activeNode.completed ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold" style={{ color: "var(--accent-secondary)" }}>
+                  <PiCheckCircleFill className="h-3.5 w-3.5" /> {inspector.completedLabel}
+                </span>
+              ) : !activeNode.unlocked ? (
+                <span className="inline-flex items-center gap-1 text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                  <PiLockSimpleBold className="h-3.5 w-3.5" /> {inspector.lockedLabel}
+                </span>
+              ) : activeNode.xp ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold" style={{ color: "var(--accent-gold)" }}>
+                  <GiSparkles className="h-3 w-3" /> +{activeNode.xp} {inspector.pointsUnit}
+                </span>
+              ) : null}
+              {onClose && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label={inspector.closeAria}
+                  className="rounded-full p-1 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                >
+                  <PiXBold className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           </div>
 
           <h3 className="font-display text-lg font-bold mt-2 leading-snug">{activeNode.title}</h3>
@@ -57,13 +72,13 @@ export function NodeInspector({ activeNode }: { activeNode: TreeNode | null }) {
 
           {activeNode.href && activeNode.unlocked && (
             <div className="mt-3.5 flex justify-end">
-              <Link
+              <AppLink
                 href={activeNode.href}
                 className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white transition-transform hover:scale-[1.03]"
                 style={{ backgroundColor: "var(--accent-primary)" }}
               >
-                Masuki Simpul <PiArrowRightBold className="h-3.5 w-3.5" />
-              </Link>
+                {inspector.enterLabel} <PiArrowRightBold className="h-3.5 w-3.5" />
+              </AppLink>
             </div>
           )}
         </motion.div>

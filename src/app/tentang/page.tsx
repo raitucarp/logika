@@ -1,19 +1,21 @@
 import React from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PiBookOpenTextDuotone } from "react-icons/pi";
 import { GiCompass, GiSparkles } from "react-icons/gi";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CreatorSupportGrid } from "@/components/about/CreatorSupportGrid";
+import { AppLink } from "@/components/ui/primitives";
+import aboutCopy from "@/data/copy/about.json";
 
 export const metadata: Metadata = {
-  title: "Tentang & Dukungan · @raitucarp",
-  description:
-    "Mengenal @raitucarp, developer full stack di balik proyek karya dan portofolio Logika, serta dukungan melalui Saweria.",
+  title: aboutCopy.metadata.title,
+  description: aboutCopy.metadata.description,
 };
 
 export default function AboutPage() {
+  const { hero, creator, sourceCredit } = aboutCopy;
+
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
@@ -24,19 +26,19 @@ export default function AboutPage() {
               className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider"
               style={{ backgroundColor: "color-mix(in srgb, var(--accent-primary) 14%, transparent)", color: "var(--accent-primary)" }}
             >
-              <GiSparkles className="h-3.5 w-3.5" /> Tentang Proyek & Pembuat
+              <GiSparkles className="h-3.5 w-3.5" /> {hero.badge}
             </span>
             <h1 className="font-display text-4xl sm:text-5xl font-bold leading-[1.1]">
-              Merangkai Logika Menjadi Karya yang Hidup
+              {hero.heading}
             </h1>
             <p className="text-sm sm:text-base leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-              <strong>Logika</strong> (<code>logika.raitucarp.name</code>) dibangun sebagai ruang belajar penalaran berbahasa Indonesia yang membumi, visual, dan interaktif—sekaligus menjadi bagian dari perjalanan pembangunan karya serta portofolio rekayasa web oleh{" "}
-              <strong style={{ color: "var(--accent-primary)" }}>@raitucarp</strong>.
+              <strong>Logika</strong> (<code>logika.raitucarp.name</code>) {hero.leadPrefix}{" "}
+              <strong style={{ color: "var(--accent-primary)" }}>{creator.handle}</strong>.
             </p>
           </div>
           <div className="lg:col-span-5">
             <div className="paper-card rounded-2xl overflow-hidden p-1.5">
-              <img src="/images/ornaments/pelajari-codex.webp" alt="Ilustrasi almanak proyek Logika" className="w-full h-52 sm:h-56 object-cover rounded-xl art-adaptive" />
+              <img src={hero.image} alt={hero.imageAlt} className="w-full h-52 sm:h-56 object-cover rounded-xl art-adaptive" />
             </div>
           </div>
         </header>
@@ -46,23 +48,32 @@ export default function AboutPage() {
         <section className="paper-inset rounded-3xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: "var(--accent-secondary)" }}>
-              <PiBookOpenTextDuotone className="h-4 w-4" /> Sumber Pustaka & Lisensi Terbuka
+              <PiBookOpenTextDuotone className="h-4 w-4" /> {sourceCredit.badge}
             </div>
-            <h3 className="font-display text-2xl font-bold">Diadaptasi dari Open Logic Project</h3>
+            <h3 className="font-display text-2xl font-bold">{sourceCredit.heading}</h3>
             <p className="text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-              Struktur materi dan landasan matematis situs ini diadaptasi ke dalam Bahasa Indonesia dari{" "}
-              <a href="https://openlogicproject.org/" target="_blank" rel="noreferrer" className="underline font-medium">Open Logic Project</a>{" "}
-              (<a href="https://github.com/OpenLogicProject/OpenLogic/" target="_blank" rel="noreferrer" className="underline font-medium">repositori resmi</a>) di bawah lisensi{" "}
-              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline font-medium">CC BY 4.0</a>.
+              {sourceCredit.bodyPrefix}{" "}
+              <a href={sourceCredit.openLogicUrl} target="_blank" rel="noreferrer" className="underline font-medium">
+                {sourceCredit.openLogicLabel}
+              </a>{" "}
+              (
+              <a href={sourceCredit.repoUrl} target="_blank" rel="noreferrer" className="underline font-medium">
+                {sourceCredit.repoLabel}
+              </a>
+              ) {sourceCredit.licensePrefix}{" "}
+              <a href={sourceCredit.licenseUrl} target="_blank" rel="noreferrer" className="underline font-medium">
+                {sourceCredit.licenseLabel}
+              </a>
+              .
             </p>
           </div>
           <div className="flex flex-wrap md:justify-end gap-3">
-            <Link href="/peta" className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-white" style={{ backgroundColor: "var(--accent-secondary)" }}>
-              <GiCompass className="h-4 w-4" /> Buka Peta Petualangan
-            </Link>
-            <Link href="/profil" className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold border" style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}>
-              Lihat Pohon Kemahiran
-            </Link>
+            <AppLink href="/peta/" className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-white" style={{ backgroundColor: "var(--accent-secondary)" }}>
+              <GiCompass className="h-4 w-4" /> {sourceCredit.ctaMap}
+            </AppLink>
+            <AppLink href="/profil/" className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold border" style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}>
+              {sourceCredit.ctaProfile}
+            </AppLink>
           </div>
         </section>
       </main>

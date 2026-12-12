@@ -1,11 +1,12 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { motion } from "framer-motion";
 import { GiPadlock, GiSparkles } from "react-icons/gi";
 import { PiArrowRightBold, PiCheckCircleFill } from "react-icons/pi";
 import { OPENLOGIC_PARTS, getSectionUrl, type PartNode } from "@/data/catalog";
+import { AppLink } from "@/components/ui/primitives";
+import pagesCopy from "@/data/copy/pages.json";
 
 export function RealmDetailPanel({
   selectedPart,
@@ -16,6 +17,8 @@ export function RealmDetailPanel({
   completedKeys: string[];
   onSelectPart: (part: PartNode) => void;
 }) {
+  const { panel } = pagesCopy.peta;
+
   return (
     <motion.div
       key={selectedPart.id}
@@ -33,9 +36,9 @@ export function RealmDetailPanel({
           }}
         >
           {selectedPart.status === "live" ? (
-            <><GiSparkles className="h-3 w-3" /> Wilayah Terbuka · Tahap {selectedPart.order}</>
+            <><GiSparkles className="h-3 w-3" /> {panel.liveStatusPrefix} {selectedPart.order}</>
           ) : (
-            <><GiPadlock className="h-3 w-3" /> Wilayah Berkabut · Tahap {selectedPart.order}</>
+            <><GiPadlock className="h-3 w-3" /> {panel.lockedStatusPrefix} {selectedPart.order}</>
           )}
         </span>
         <h3 className="font-display text-2xl font-bold mt-2">{selectedPart.realmName}</h3>
@@ -50,13 +53,13 @@ export function RealmDetailPanel({
 
       <div className="grid grid-cols-2 gap-2.5 text-xs">
         <div className="paper-inset rounded-2xl p-3">
-          <div style={{ color: "var(--ink-muted)" }}>Lanskap</div>
+          <div style={{ color: "var(--ink-muted)" }}>{panel.biomeLabel}</div>
           <div className="font-semibold mt-0.5">{selectedPart.biome}</div>
         </div>
         <div className="paper-inset rounded-2xl p-3">
-          <div style={{ color: "var(--ink-muted)" }}>Cakupan</div>
+          <div style={{ color: "var(--ink-muted)" }}>{panel.scopeLabel}</div>
           <div className="font-semibold mt-0.5">
-            {selectedPart.chapterCount} Bab · {selectedPart.sectionCount} Pokok
+            {selectedPart.chapterCount} {panel.chapterUnit} · {selectedPart.sectionCount} {panel.sectionUnit}
           </div>
         </div>
       </div>
@@ -64,7 +67,7 @@ export function RealmDetailPanel({
       {selectedPart.status === "live" ? (
         <div className="space-y-3 pt-2 border-t" style={{ borderColor: "var(--border-hairline)" }}>
           <div className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-            Misi Siap Dijelajahi
+            {panel.questsHeading}
           </div>
           {selectedPart.chapters
             .flatMap((c) => c.sections)
@@ -72,7 +75,7 @@ export function RealmDetailPanel({
             .map((sec) => {
               const doneCount = completedKeys.filter((k) => k.startsWith(`${sec.id}:`)).length;
               return (
-                <Link
+                <AppLink
                   key={sec.id}
                   href={getSectionUrl(sec)}
                   className="block rounded-2xl p-4 transition-all hover:-translate-y-0.5"
@@ -90,31 +93,31 @@ export function RealmDetailPanel({
                   <div className="mt-2.5 flex items-center justify-between text-xs" style={{ color: "var(--ink-muted)" }}>
                     <span className="flex items-center gap-1">
                       <PiCheckCircleFill className="h-3.5 w-3.5" style={{ color: "var(--accent-secondary)" }} />
-                      {doneCount}/16 Selesai
+                      {doneCount}{panel.doneSuffix}
                     </span>
-                    <span>Hingga {sec.estimatedTotalXp} Poin</span>
+                    <span>{panel.pointsPrefix} {sec.estimatedTotalXp} {panel.pointsUnit}</span>
                   </div>
-                </Link>
+                </AppLink>
               );
             })}
-          <Link
+          <AppLink
             href={`/${selectedPart.slug}`}
             className="inline-flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02]"
             style={{ backgroundColor: "var(--accent-primary)" }}
           >
-            Masuki {selectedPart.title} <PiArrowRightBold className="h-4 w-4" />
-          </Link>
+            {panel.enterPartPrefix} {selectedPart.title} <PiArrowRightBold className="h-4 w-4" />
+          </AppLink>
         </div>
       ) : (
         <div className="paper-inset rounded-2xl p-4 text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-          Kabut masih menyelimuti wilayah ini dan akan terbuka secara bertahap. Mulailah perjalanan dari{" "}
+          {panel.lockedNotePrefix}{" "}
           <button
             type="button"
             onClick={() => onSelectPart(OPENLOGIC_PARTS[0])}
             className="underline font-semibold cursor-pointer"
             style={{ color: "var(--accent-primary)" }}
           >
-            Pesisir Himpunan Awal
+            {panel.lockedFallbackRealm}
           </button>
           .
         </div>

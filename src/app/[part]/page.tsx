@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SectionCard } from "@/components/part/SectionCard";
 import { OPENLOGIC_PARTS, getPartBySlug } from "@/data/catalog";
+import pagesCopy from "@/data/copy/pages.json";
 
 export function generateStaticParams() {
   return OPENLOGIC_PARTS.filter((p) => p.status === "live").map((p) => ({
@@ -20,7 +21,8 @@ export default async function PartHubPage({
   const part = getPartBySlug(partSlug);
   if (!part) notFound();
 
-  const fallbackImg = part.heroImage || "/images/site/part-sfr-hero.webp";
+  const { part: partCopy } = pagesCopy;
+  const fallbackImg = part.heroImage || partCopy.fallbackImage;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -29,7 +31,7 @@ export default async function PartHubPage({
         <header className="paper-card ambient-surface-gradient rounded-[2rem] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-3">
             <span className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: "var(--accent-primary)" }}>
-              Tahap {String(part.order).padStart(2, "0")} · {part.realmName}
+              {partCopy.stagePrefix} {String(part.order).padStart(2, "0")} · {part.realmName}
             </span>
             <h1 className="font-display text-4xl sm:text-5xl font-bold">{part.title}</h1>
             <p className="text-base leading-relaxed" style={{ color: "var(--ink-secondary)" }}>{part.description}</p>
@@ -47,12 +49,12 @@ export default async function PartHubPage({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="text-xs font-mono-code font-bold uppercase" style={{ color: "var(--accent-secondary)" }}>
-                    Bab {cIdx + 1}
+                    {partCopy.chapterPrefix} {cIdx + 1}
                   </span>
                   <h2 className="font-display text-2xl font-bold mt-0.5">{chap.title}</h2>
                 </div>
                 <span className="text-xs font-semibold" style={{ color: "var(--ink-muted)" }}>
-                  {chap.status === "live" ? "Terbuka" : "Segera Hadir"}
+                  {chap.status === "live" ? partCopy.liveLabel : partCopy.soonLabel}
                 </span>
               </div>
               <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>{chap.description}</p>

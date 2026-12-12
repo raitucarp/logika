@@ -1,8 +1,8 @@
 import React from "react";
-import Link from "next/link";
 import { GiPadlock, GiSparkles } from "react-icons/gi";
 import { PiArrowRightBold } from "react-icons/pi";
 import { getSectionUrl, type SectionNode } from "@/data/catalog";
+import { AppLink } from "@/components/ui/primitives";
 
 export function SectionCard({
   sec,
@@ -37,7 +37,7 @@ export function SectionCard({
   }
 
   return (
-    <Link href={getSectionUrl(sec)} className="paper-card paper-card-interactive rounded-2xl overflow-hidden group flex flex-col">
+    <AppLink href={getSectionUrl(sec)} className="paper-card paper-card-interactive rounded-2xl overflow-hidden group flex flex-col">
       <div className="relative h-40 overflow-hidden">
         <img src={cardImg} alt={sec.title} className="h-full w-full object-cover art-adaptive" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
@@ -55,6 +55,6 @@ export function SectionCard({
           <PiArrowRightBold className="h-4 w-4" />
         </div>
       </div>
-    </Link>
+    </AppLink>
   );
 }

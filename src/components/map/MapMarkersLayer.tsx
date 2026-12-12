@@ -3,8 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { GiPositionMarker } from "react-icons/gi";
-import { OPENLOGIC_PARTS, type PartNode } from "@/data/catalog";
-import { SEA_ROUTES } from "./sea-routes";
+import { OPENLOGIC_PARTS, SEA_ROUTES, type PartNode } from "@/data/catalog";
 
 export function MapMarkersLayer({
   selectedPart,
@@ -46,11 +45,20 @@ export function MapMarkersLayer({
           <motion.button
             key={part.id}
             type="button"
+            tabIndex={0}
+            aria-label={`${part.realmName} — ${part.title} (${isLive ? "Terbuka" : "Wilayah Berkabut"})`}
+            aria-pressed={isSelected}
             whileHover={{ scale: 1.14 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => onSelect(part)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSelect(part);
+              }
+            }}
             style={{ left: `${part.mapCoords.x}%`, top: `${part.mapCoords.y}%` }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 group focus:outline-none cursor-pointer"
+            className="absolute -translate-x-1/2 -translate-y-1/2 group rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2"
           >
             <div className="relative flex flex-col items-center">
               {isLive && (
