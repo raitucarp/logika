@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { times } from "lodash-es";
 import type { PartRegistrar, SharedPBRPack } from "./types";
 
 function makeSpicePan(
@@ -19,14 +20,15 @@ function makeSpicePan(
   pan.castShadow = true;
   panGroup.add(pan);
 
-  for (let i = 0; i < 3; i++) {
+  const cords = times(3, (i) => {
     const a = (i / 3) * Math.PI * 2;
     const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.56, 8), brassMat);
     cord.position.set(Math.cos(a) * 0.14, 0.34, Math.sin(a) * 0.14);
     cord.rotation.z = Math.cos(a) * 0.42;
     cord.rotation.x = -Math.sin(a) * 0.42;
-    panGroup.add(cord);
-  }
+    return cord;
+  });
+  panGroup.add(...cords);
 
   const quill = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.035, 0.28, 12), spiceMat);
   quill.rotation.set(0.3, 0.4, 1.35);

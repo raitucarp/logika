@@ -1,8 +1,11 @@
 import * as THREE from "three";
+import { flatMap } from "lodash-es";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { disposeSceneResources, type DisposableTexturePack } from "@/components/three/dispose-three";
 import type { InteractivePartSpec, PartRegistrar, SharedPBRPack } from "./types";
+
+const PART_SPEC_KEY = "partSpec";
 
 export function createStudioScene(
   el: HTMLDivElement,
@@ -71,7 +74,6 @@ export function createStudioScene(
 
   const root = new THREE.Group();
   scene.add(root);
-  const parts: InteractivePartSpec[] = [];
 
   const registerPart: PartRegistrar = (stepNumber, label, group, assembledPos, explodedPos, socketRadius = 1.0) => {
     const box = new THREE.Box3().setFromObject(group);
@@ -102,8 +104,16 @@ export function createStudioScene(
     ring.rotation.x = -Math.PI / 2;
     ring.position.set(assembledPos.x, assembledPos.y + 0.04, assembledPos.z);
     root.add(ring);
-    parts.push({ stepNumber, label, group, assembledPos, explodedPos, socketRadius, socketRing: ring });
+    const spec: InteractivePartSpec = { stepNumber, label, group, assembledPos, explodedPos, socketRadius, socketRing: ring };
+    group.userData[PART_SPEC_KEY] = spec;
   };
+
+  /** Registered parts in registration order, derived from the scene graph instead of a mutable list. */
+  const collectParts = (): InteractivePartSpec[] =>
+    flatMap(root.children, (child) => {
+      const spec = child.userData[PART_SPEC_KEY] as InteractivePartSpec | undefined;
+      return spec ? [spec] : [];
+    });
 
   const burstCount = 36;
   const burstGeo = new THREE.BufferGeometry();
@@ -113,7 +123,7 @@ export function createStudioScene(
   root.add(new THREE.Points(burstGeo, burstMat));
 
   return {
-    scene, camera, renderer, controls, root, parts, registerPart, getSize,
+    scene, camera, renderer, controls, root, collectParts, registerPart, getSize,
     burst: { geo: burstGeo, mat: burstMat, vel: burstVel, count: burstCount },
     dispose: (pbr?: SharedPBRPack) => {
       controls.dispose();

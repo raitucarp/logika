@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { forEach, times } from "lodash-es";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { InteractivePartSpec, SharedPBRPack } from "./types";
 
@@ -26,14 +27,12 @@ export function startAssemblyLoop(opts: LoopOptions) {
   function triggerBurst(origin: THREE.Vector3) {
     burstLife = 1.0;
     const arr = burst.geo.attributes.position.array as Float32Array;
-    for (let i = 0; i < burst.count; i++) {
-      arr[i * 3] = origin.x;
-      arr[i * 3 + 1] = origin.y + 0.2;
-      arr[i * 3 + 2] = origin.z;
+    times(burst.count, (i) => {
+      arr.set([origin.x, origin.y + 0.2, origin.z], i * 3);
       const a = Math.random() * Math.PI * 2;
       const sp = 0.04 + Math.random() * 0.07;
       burst.vel[i].set(Math.cos(a) * sp, 0.05 + Math.random() * 0.08, Math.sin(a) * sp);
-    }
+    });
     burst.geo.attributes.position.needsUpdate = true;
   }
 
@@ -47,7 +46,7 @@ export function startAssemblyLoop(opts: LoopOptions) {
     const dragged = opts.getDragged();
     const hovered = opts.getHovered();
 
-    for (const p of parts) {
+    forEach(parts, (p) => {
       const done = opts.checkedRef.current.includes(p.stepNumber);
       if (dragged !== p) {
         const tgt = done ? p.assembledPos : p.explodedPos;
@@ -62,18 +61,19 @@ export function startAssemblyLoop(opts: LoopOptions) {
         mat.opacity += (targetOp - mat.opacity) * 0.15;
         p.socketRing.rotation.z = elapsed * 0.6;
       }
-    }
+    });
 
     if (burstLife > 0) {
       burstLife = Math.max(0, burstLife - 0.03);
       burst.mat.opacity = burstLife;
       const arr = burst.geo.attributes.position.array as Float32Array;
-      for (let i = 0; i < burst.count; i++) {
-        arr[i * 3] += burst.vel[i].x;
-        arr[i * 3 + 1] += burst.vel[i].y;
-        arr[i * 3 + 2] += burst.vel[i].z;
-        burst.vel[i].y -= 0.003;
-      }
+      times(burst.count, (i) => {
+        const v = burst.vel[i];
+        arr[i * 3] += v.x;
+        arr[i * 3 + 1] += v.y;
+        arr[i * 3 + 2] += v.z;
+        v.y -= 0.003;
+      });
       burst.geo.attributes.position.needsUpdate = true;
     }
 

@@ -1,32 +1,28 @@
 import * as THREE from "three";
+import { flatMap, forEach, times } from "lodash-es";
+import { match } from "ts-pattern";
 
-export function normalizePlanarXZUVs(geo: THREE.BufferGeometry) {
+type PlanarAxis = "y" | "z";
+
+function normalizePlanarUVs(geo: THREE.BufferGeometry, vAxis: PlanarAxis) {
   geo.computeBoundingBox();
   const bb = geo.boundingBox!;
   const sizeX = Math.max(0.0001, bb.max.x - bb.min.x);
-  const sizeZ = Math.max(0.0001, bb.max.z - bb.min.z);
+  const sizeV = Math.max(0.0001, bb.max[vAxis] - bb.min[vAxis]);
   const pos = geo.attributes.position;
-  const uv = new Float32Array(pos.count * 2);
-  for (let i = 0; i < pos.count; i++) {
-    uv[i * 2] = (pos.getX(i) - bb.min.x) / sizeX;
-    uv[i * 2 + 1] = (pos.getZ(i) - bb.min.z) / sizeZ;
-  }
+  const getV = match(vAxis)
+    .with("y", () => (i: number) => pos.getY(i))
+    .with("z", () => (i: number) => pos.getZ(i))
+    .exhaustive();
+  const uv = Float32Array.from(
+    flatMap(times(pos.count), (i) => [(pos.getX(i) - bb.min.x) / sizeX, (getV(i) - bb.min[vAxis]) / sizeV])
+  );
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
 }
 
-export function normalizePetalUVs(geo: THREE.BufferGeometry) {
-  geo.computeBoundingBox();
-  const bb = geo.boundingBox!;
-  const sizeX = Math.max(0.0001, bb.max.x - bb.min.x);
-  const sizeY = Math.max(0.0001, bb.max.y - bb.min.y);
-  const pos = geo.attributes.position;
-  const uv = new Float32Array(pos.count * 2);
-  for (let i = 0; i < pos.count; i++) {
-    uv[i * 2] = (pos.getX(i) - bb.min.x) / sizeX;
-    uv[i * 2 + 1] = (pos.getY(i) - bb.min.y) / sizeY;
-  }
-  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-}
+export const normalizePlanarXZUVs = (geo: THREE.BufferGeometry) => normalizePlanarUVs(geo, "z");
+
+export const normalizePetalUVs = (geo: THREE.BufferGeometry) => normalizePlanarUVs(geo, "y");
 
 export function createCanvasTriple(size: number) {
   const cMap = document.createElement("canvas");
@@ -57,7 +53,7 @@ export function finalizePBR(
   map.colorSpace = THREE.SRGBColorSpace;
   if (repeatX !== undefined) {
     const ry = repeatY ?? repeatX;
-    [map, bumpMap, roughnessMap].forEach((t) => {
+    forEach([map, bumpMap, roughnessMap], (t) => {
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(repeatX, ry);
     });

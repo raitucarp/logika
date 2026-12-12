@@ -1,3 +1,4 @@
+import { range, times } from "lodash-es";
 import { createCanvasTriple, finalizePBR } from "./uv-helpers";
 import { createWoodPBR, createRattanPBR } from "./pbr-wood-rattan";
 import { createLotusLeafPBR, createPetalPBR } from "./pbr-botanical";
@@ -19,20 +20,20 @@ export function createCeramicPBR(baseHex: string, rimHex: string): PBRTextureSet
   ctxR.fillStyle = "#363636";
   ctxR.fillRect(0, 0, size, size);
 
-  for (let y = 0; y < size; y += 6) {
+  range(0, size, 6).forEach((y) => {
     ctxB.strokeStyle = y % 12 === 0 ? "#9c9c9c" : "#646464";
     ctxB.lineWidth = 2;
     ctxB.beginPath();
     ctxB.moveTo(0, y);
     ctxB.lineTo(size, y);
     ctxB.stroke();
-  }
-  for (let i = 0; i < 420; i++) {
+  });
+  times(420, (i) => {
     const sx = (i * 97) % size;
     const sy = (i * 53) % size;
     ctxM.fillStyle = i % 2 === 0 ? "rgba(255,245,230,0.16)" : "rgba(35,18,10,0.22)";
     ctxM.fillRect(sx, sy, 2, 2);
-  }
+  });
 
   return finalizePBR(cMap, cBump, cRough, 1, 1);
 }
@@ -52,7 +53,7 @@ export function createWaterRipplePBR(baseHex: string, deepHex: string): PBRTextu
   ctxR.fillStyle = "#1c1c1c";
   ctxR.fillRect(0, 0, size, size);
 
-  for (let r = 14; r < 124; r += 16) {
+  range(14, 124, 16).forEach((r) => {
     ctxB.strokeStyle = "#d8d8d8";
     ctxB.lineWidth = 4;
     ctxB.beginPath();
@@ -64,7 +65,7 @@ export function createWaterRipplePBR(baseHex: string, deepHex: string): PBRTextu
     ctxM.beginPath();
     ctxM.arc(128, 128, r, 0, Math.PI * 2);
     ctxM.stroke();
-  }
+  });
 
   return finalizePBR(cMap, cBump, cRough);
 }

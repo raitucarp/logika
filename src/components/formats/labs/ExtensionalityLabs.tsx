@@ -2,6 +2,8 @@
 
 import React, { useCallback, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { difference, isEqual as sameItems, shuffle, uniq, without } from "lodash-es";
+import { match } from "ts-pattern";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import type { ExtLabConfig, LabChallengeConfig } from "@/data/topic-schema";
 import { Extensionality3DVessels } from "./Extensionality3DVessels";
@@ -35,35 +37,33 @@ export function ExtensionalityLabs({
 
   if (!config) return null;
 
-  const setA = Array.from(new Set(listA)).sort();
-  const setB = Array.from(new Set(listB)).sort();
-  const isEqual = setA.length === setB.length && setA.every((v, i) => v === setB[i]);
-  const onlyInA = setA.filter((x) => !setB.includes(x));
-  const onlyInB = setB.filter((x) => !setA.includes(x));
+  const setA = uniq(listA).sort();
+  const setB = uniq(listB).sort();
+  const isEqual = sameItems(setA, setB);
+  const onlyInA = difference(setA, setB);
+  const onlyInB = difference(setB, setA);
+
+  const setterFor = (which: "A" | "B") =>
+    match(which)
+      .with("A", () => setListA)
+      .with("B", () => setListB)
+      .exhaustive();
 
   function toggleItem(which: "A" | "B", id: string) {
-    const updater = (prev: string[]) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
-    (which === "A" ? setListA : setListB)(updater);
+    setterFor(which)((prev) => (prev.includes(id) ? without(prev, id) : [...prev, id]));
   }
 
   function addDuplicate(which: "A" | "B") {
     const target = which === "A" ? listA : listB;
     if (target.length === 0) return;
-    (which === "A" ? setListA : setListB)((prev) => [...prev, target[0]]);
+    setterFor(which)((prev) => [...prev, target[0]]);
     flashIdRef.current += 1;
     setDupFlash(`${which}-${target[0]}-${flashIdRef.current}`);
     setTimeout(() => setDupFlash(null), 1400);
   }
 
   function shuffleList(which: "A" | "B") {
-    (which === "A" ? setListA : setListB)((arr) => {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    });
+    setterFor(which)((arr) => shuffle(arr));
   }
 
   return (
@@ -114,7 +114,7 @@ export function ExtensionalityLabs({
               key={w} which={w} list={w === "A" ? listA : listB} unique={w === "A" ? setA : setB}
               isEqual={isEqual} labelMode={labelMode} config={config} getName={getName}
               onShuffle={() => shuffleList(w)} onDuplicate={() => addDuplicate(w)}
-              onClear={() => (w === "A" ? setListA : setListB)([])}
+              onClear={() => setterFor(w)([])}
               onToggleItem={(id) => toggleItem(w, id)}
             />
           ))}

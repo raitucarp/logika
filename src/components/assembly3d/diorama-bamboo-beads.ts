@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { times } from "lodash-es";
 import { createScallopedPadGeometry } from "./sculpt-lotus";
 import type { PartRegistrar, SharedPBRPack } from "./types";
 import assembly3dCopy from "@/data/copy/assembly3d.json";
@@ -94,7 +95,7 @@ export function buildBambooBeadsDiorama(
   beadGroup.add(cordMesh);
 
   const beadColors = [0xc95230, 0xf8f0e2, 0xdda942];
-  for (let i = 0; i < 15; i++) {
+  const beads = times(15, (i) => {
     const bead = new THREE.Mesh(
       new THREE.SphereGeometry(0.15, 22, 22),
       new THREE.MeshPhysicalMaterial({
@@ -103,7 +104,8 @@ export function buildBambooBeadsDiorama(
     );
     bead.position.copy(cordCurve.getPoint(i / 15));
     bead.castShadow = true;
-    beadGroup.add(bead);
-  }
+    return bead;
+  });
+  beadGroup.add(...beads);
   registerPart(4, labels["4"], beadGroup, new THREE.Vector3(0, 0.12, 0), new THREE.Vector3(0, 1.15, 0), 1.85);
 }

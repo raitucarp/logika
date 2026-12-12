@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { flatMap, map, range, times } from "lodash-es";
 import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/ThreeStageCanvas";
 import { makeLabelSprite } from "./three-label";
 import { lab } from "./lab.styles";
@@ -40,23 +41,22 @@ export function PowerSet3DLattice({ activeMask, onSelectMask, hint, inspectPrefi
     scene.add(dir);
     root.rotation.set(rotRef.current.x, rotRef.current.y, 0);
 
-    for (let m = 0; m < 8; m++) {
-      for (let bit = 0; bit < 3; bit++) {
-        if ((m & (1 << bit)) !== 0) continue;
-        const target = m | (1 << bit);
-        const inSub = (target & activeMask) === target;
-        root.add(
-          new THREE.Line(
+    const edges = flatMap(range(8), (m) =>
+      range(3)
+        .filter((bit) => (m & (1 << bit)) === 0)
+        .map((bit) => {
+          const target = m | (1 << bit);
+          const inSub = (target & activeMask) === target;
+          return new THREE.Line(
             new THREE.BufferGeometry().setFromPoints([coords(m), coords(target)]),
             new THREE.LineBasicMaterial({ color: inSub ? 0x68b88a : 0x475569, transparent: true, opacity: inSub ? 0.95 : 0.45 })
-          )
-        );
-      }
-    }
+          );
+        })
+    );
+    root.add(...edges);
 
     const sphereGeo = new THREE.SphereGeometry(0.25, 24, 24);
-    const nodeMeshes: THREE.Mesh[] = [];
-    for (let m = 0; m < 8; m++) {
+    const nodes = times(8, (m) => {
       const isSel = m === activeMask;
       const isSub = (m & activeMask) === m;
       const pos = coords(m);
@@ -67,13 +67,13 @@ export function PowerSet3DLattice({ activeMask, onSelectMask, hint, inspectPrefi
       mesh.position.copy(pos);
       mesh.userData.mask = m;
       if (isSel) mesh.scale.setScalar(1.3);
-      root.add(mesh);
-      nodeMeshes.push(mesh);
 
       const sprite = makeLabelSprite(LABELS[m], isSel ? "#c85a32" : isSub ? "#2d6a4f" : "#1e293b", "#ffffff");
       sprite.position.set(pos.x, pos.y + 0.48, pos.z);
-      root.add(sprite);
-    }
+      return { mesh, sprite };
+    });
+    root.add(...flatMap(nodes, ({ mesh, sprite }) => [mesh, sprite]));
+    const nodeMeshes = map(nodes, "mesh");
 
     const raycaster = new THREE.Raycaster();
     const ndc = new THREE.Vector2();

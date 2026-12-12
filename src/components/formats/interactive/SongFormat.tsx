@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { forEach } from "lodash-es";
+import { match } from "ts-pattern";
 import { GiMusicalNotes } from "react-icons/gi";
 import { PiPlayFill, PiPauseFill } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
@@ -37,18 +39,19 @@ export function SongFormat({ topic }: { topic: TopicContent }) {
       const ctx = audioCtxRef.current;
       if (ctx.state === "suspended") ctx.resume();
       const now = ctx.currentTime;
-      CHORDS[chordIndex % CHORDS.length].forEach((freq, i) => {
+      forEach(CHORDS[chordIndex % CHORDS.length], (freq, i) => {
+        const t0 = now + i * 0.08;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, now + i * 0.08);
-        gain.gain.setValueAtTime(0.0001, now + i * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.055, now + i * 0.08 + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 2.4);
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.055, t0 + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.4);
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(now + i * 0.08);
-        osc.stop(now + i * 0.08 + 2.5);
+        osc.start(t0);
+        osc.stop(t0 + 2.5);
       });
     } catch {
       // ignore
@@ -56,20 +59,23 @@ export function SongFormat({ topic }: { topic: TopicContent }) {
   }
 
   function togglePlay() {
-    if (simPlaying) {
-      if (timerRef.current) clearInterval(timerRef.current);
-      timerRef.current = null;
-      setSimPlaying(false);
-    } else {
-      setSimPlaying(true);
-      let step = activeSec;
-      playGentleChord(step);
-      timerRef.current = setInterval(() => {
-        step = (step + 1) % song.sections.length;
-        setActiveSec(step);
+    match(simPlaying)
+      .with(true, () => {
+        if (timerRef.current) clearInterval(timerRef.current);
+        timerRef.current = null;
+        setSimPlaying(false);
+      })
+      .with(false, () => {
+        setSimPlaying(true);
+        let step = activeSec; // mutable timer state advanced by the interval below
         playGentleChord(step);
-      }, 3600);
-    }
+        timerRef.current = setInterval(() => {
+          step = (step + 1) % song.sections.length;
+          setActiveSec(step);
+          playGentleChord(step);
+        }, 3600);
+      })
+      .exhaustive();
   }
 
   return (

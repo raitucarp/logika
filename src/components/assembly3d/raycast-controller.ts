@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { match } from "ts-pattern";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { InteractivePartSpec, SharedPBRPack } from "./types";
 import { startAssemblyLoop } from "./animate-loop";
@@ -53,11 +54,11 @@ export function attachAssemblyController(opts: ControllerOptions) {
       draggedPart.group.position.copy(localPos);
       const dist = draggedPart.group.position.distanceTo(draggedPart.assembledPos);
       const done = opts.checkedRef.current.includes(draggedPart.stepNumber);
-      opts.setHudText(
-        done ? `${hud.dragDisassemblePrefix}${draggedPart.label}${hud.dragDisassembleSuffix}`
-          : dist < SNAP_HINT_DIST ? `${hud.dragReleasePrefix}${draggedPart.label}${hud.dragReleaseSuffix}`
-          : `${hud.dragTowardPrefix}${draggedPart.label}${hud.dragTowardSuffix}`
-      );
+      const [prefix, suffix] = match({ done, near: dist < SNAP_HINT_DIST })
+        .with({ done: true }, () => [hud.dragDisassemblePrefix, hud.dragDisassembleSuffix])
+        .with({ near: true }, () => [hud.dragReleasePrefix, hud.dragReleaseSuffix])
+        .otherwise(() => [hud.dragTowardPrefix, hud.dragTowardSuffix]);
+      opts.setHudText(`${prefix}${draggedPart.label}${suffix}`);
       return;
     }
     const hit = pickHit(e);
@@ -89,38 +90,7 @@ export function attachAssemblyController(opts: ControllerOptions) {
     beginPartDragPlane(hit.part.group, camera, raycaster, pointerNdc, dragPlane, dragOffset, intersectPt);
   }
 
-  function onPointerUp(e: PointerEvent) {
-    const part = draggedPart ?? downPart;
-    const hasDraggedPart = draggedPart !== null;
-    const wasOrbiting = controls.enabled;
-    draggedPart = null;
-    downPart = null;
-    controls.enabled = true;
-    opts.setHoldingLabel(null);
-    if (hasDraggedPart) {
-      renderer.domElement.style.cursor = "grab";
-      try { renderer.domElement.releasePointerCapture(e.pointerId); } catch { /* noop */ }
-    }
-    if (!part) return;
-    const moveDist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-    const isAssembled = opts.checkedRef.current.includes(part.stepNumber);
-    const action = evaluatePointerRelease({
-      moveDist, isAssembled, distFromAssembled: part.group.position.distanceTo(part.assembledPos), hasDraggedPart, wasOrbiting,
-    });
-    if (action === "click-toggle" || action === "assemble-snap") {
-      opts.onToggleRef.current?.(part.stepNumber);
-      if (!isAssembled) {
-        loop.triggerBurst(part.assembledPos);
-        opts.setSnapBanner(`${hud.snapPrefix}${part.label}${action === "click-toggle" ? hud.snapClickSuffix : hud.snapLockSuffix}`);
-        if (bannerTimer) clearTimeout(bannerTimer);
-        bannerTimer = setTimeout(() => { bannerTimer = null; opts.setSnapBanner(null); }, 1800);
-      }
-    } else if (action === "disassemble") {
-      opts.onToggleRef.current?.(part.stepNumber);
-    }
-  }
-
-  function onPointerCancel(e: PointerEvent) {
+  function endDrag(e: PointerEvent) {
     if (draggedPart) {
       renderer.domElement.style.cursor = "grab";
       try { renderer.domElement.releasePointerCapture(e.pointerId); } catch { /* noop */ }
@@ -131,9 +101,34 @@ export function attachAssemblyController(opts: ControllerOptions) {
     opts.setHoldingLabel(null);
   }
 
+  function onPointerUp(e: PointerEvent) {
+    const part = draggedPart ?? downPart;
+    const hasDraggedPart = draggedPart !== null;
+    const wasOrbiting = controls.enabled;
+    endDrag(e);
+    if (!part) return;
+    const moveDist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+    const isAssembled = opts.checkedRef.current.includes(part.stepNumber);
+    const action = evaluatePointerRelease({
+      moveDist, isAssembled, distFromAssembled: part.group.position.distanceTo(part.assembledPos), hasDraggedPart, wasOrbiting,
+    });
+    match(action)
+      .with("click-toggle", "assemble-snap", (snap) => {
+        opts.onToggleRef.current?.(part.stepNumber);
+        if (isAssembled) return;
+        loop.triggerBurst(part.assembledPos);
+        opts.setSnapBanner(`${hud.snapPrefix}${part.label}${snap === "click-toggle" ? hud.snapClickSuffix : hud.snapLockSuffix}`);
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => { bannerTimer = null; opts.setSnapBanner(null); }, 1800);
+      })
+      .with("disassemble", () => opts.onToggleRef.current?.(part.stepNumber))
+      .with("none", () => undefined)
+      .exhaustive();
+  }
+
   const dom = renderer.domElement;
   const listeners: [keyof HTMLElementEventMap, (e: PointerEvent) => void][] = [
-    ["pointermove", onPointerMove], ["pointerdown", onPointerDown], ["pointerup", onPointerUp], ["pointercancel", onPointerCancel],
+    ["pointermove", onPointerMove], ["pointerdown", onPointerDown], ["pointerup", onPointerUp], ["pointercancel", endDrag],
   ];
   listeners.forEach(([ev, fn]) => dom.addEventListener(ev, fn as EventListener));
   const ro = attachCanvasResize(el, camera, renderer, getSize);

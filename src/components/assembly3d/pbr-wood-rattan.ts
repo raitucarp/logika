@@ -1,3 +1,4 @@
+import { range, times } from "lodash-es";
 import { createCanvasTriple, finalizePBR } from "./uv-helpers";
 import type { PBRTextureSet } from "./types";
 
@@ -16,7 +17,7 @@ export function createWoodPBR(
   ctxR.fillStyle = "#a0a0a0";
   ctxR.fillRect(0, 0, size, size);
 
-  for (let y = 0; y < size; y += 3) {
+  range(0, size, 3).forEach((y) => {
     const shade = Math.sin(y * 0.09) * 0.5 + 0.5;
     ctxM.strokeStyle = darkHex;
     ctxM.globalAlpha = 0.14 + shade * 0.24;
@@ -32,21 +33,21 @@ export function createWoodPBR(
 
     const drawWave = (ctx: CanvasRenderingContext2D) => {
       ctx.beginPath();
-      for (let x = 0; x <= size; x += 16) {
+      range(0, size + 1, 16).forEach((x) => {
         const dy = Math.sin(x * 0.025 + y * 0.04) * 6 + Math.cos(x * 0.06 - y * 0.02) * 2.5;
         if (x === 0) ctx.moveTo(x, y + dy);
         else ctx.lineTo(x, y + dy);
-      }
+      });
       ctx.stroke();
     };
     drawWave(ctxM);
     drawWave(ctxB);
     drawWave(ctxR);
-  }
+  });
 
   ctxM.globalAlpha = 0.25;
   ctxB.globalAlpha = 0.5;
-  for (let r = 8; r < 52; r += 7) {
+  range(8, 52, 7).forEach((r) => {
     ctxM.strokeStyle = darkHex;
     ctxM.beginPath();
     ctxM.ellipse(340, 180, r * 1.8, r * 0.65, 0.15, 0, Math.PI * 2);
@@ -55,7 +56,7 @@ export function createWoodPBR(
     ctxB.beginPath();
     ctxB.ellipse(340, 180, r * 1.8, r * 0.65, 0.15, 0, Math.PI * 2);
     ctxB.stroke();
-  }
+  });
 
   return finalizePBR(cMap, cBump, cRough, repeat, repeat);
 }
@@ -72,8 +73,8 @@ export function createRattanPBR(repeatX = 8, repeatY = 2): PBRTextureSet {
   ctxR.fillRect(0, 0, size, size);
 
   const cell = 32;
-  for (let row = 0; row < size / cell; row++) {
-    for (let col = 0; col < size / cell; col++) {
+  times(size / cell, (row) => {
+    times(size / cell, (col) => {
       const x = col * cell;
       const y = row * cell;
       const horiz = (row + col) % 2 === 0;
@@ -101,8 +102,8 @@ export function createRattanPBR(repeatX = 8, repeatY = 2): PBRTextureSet {
       ctxM.fillRect(rx, ry, rw, rh);
       ctxB.fillRect(rx, ry, rw, rh);
       ctxR.fillRect(rx, ry, rw, rh);
-    }
-  }
+    });
+  });
 
   return finalizePBR(cMap, cBump, cRough, repeatX, repeatY);
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { find } from "lodash-es";
+import { match } from "ts-pattern";
 import type * as THREE from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { AssemblyPart3D } from "@/data/topic-schema";
@@ -63,21 +65,24 @@ export function Assembly3DStage({
     controlsRef.current = studio.controls;
     const pbr = createSharedPBRPack();
 
-    if (variant === "spice-tray") buildSpiceTrayDiorama(studio.root, pbr, studio.registerPart);
-    if (variant === "lotus-nest") buildLotusNestDiorama(studio.root, pbr, studio.registerPart);
-    if (variant === "bamboo-beads") buildBambooBeadsDiorama(studio.root, pbr, studio.registerPart);
-    if (variant === "twin-ponds") buildTwinPondsDiorama(studio.root, pbr, studio.registerPart);
+    const buildDiorama = match(variant)
+      .with("spice-tray", () => buildSpiceTrayDiorama)
+      .with("lotus-nest", () => buildLotusNestDiorama)
+      .with("bamboo-beads", () => buildBambooBeadsDiorama)
+      .with("twin-ponds", () => buildTwinPondsDiorama)
+      .exhaustive();
+    buildDiorama(studio.root, pbr, studio.registerPart);
 
-    if (parts3dRef.current?.length) {
-      for (const p of studio.parts) {
-        const match = parts3dRef.current.find((item) => item.stepNumber === p.stepNumber);
-        if (match) p.label = match.label;
-      }
-    }
+    const overrides = parts3dRef.current ?? [];
+    const parts = studio.collectParts().map((p) => {
+      const override = find(overrides, { stepNumber: p.stepNumber });
+      return override ? { ...p, label: override.label } : p;
+    });
 
     const detach = attachAssemblyController({
       el,
       ...studio,
+      parts,
       pbr,
       checkedRef,
       onToggleRef,

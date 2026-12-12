@@ -1,3 +1,4 @@
+import { forEach, range, times } from "lodash-es";
 import { createCanvasTriple, finalizePBR } from "./uv-helpers";
 import type { PBRTextureSet } from "./types";
 
@@ -18,7 +19,7 @@ export function createLotusLeafPBR(goldTrim = false): PBRTextureSet {
   ctxR.fillStyle = "#959595";
   ctxR.fillRect(0, 0, size, size);
 
-  for (let i = 0; i < 18; i++) {
+  times(18, (i) => {
     const a = (i / 18) * Math.PI * 2;
     const mx = 256 + Math.cos(a + 0.08) * 140;
     const my = 256 + Math.sin(a + 0.08) * 140;
@@ -44,9 +45,9 @@ export function createLotusLeafPBR(goldTrim = false): PBRTextureSet {
     strokeVein(ctxM, "rgba(218, 245, 224, 0.42)", 3);
     strokeVein(ctxB, "#e8e8e8", 4.5);
     strokeVein(ctxR, "#606060", 3);
-  }
+  });
 
-  for (let d = 0; d < 14; d++) {
+  times(14, (d) => {
     const da = d * 1.7;
     const dr = 75 + (d % 4) * 42;
     const dx = 256 + Math.cos(da) * dr;
@@ -59,7 +60,7 @@ export function createLotusLeafPBR(goldTrim = false): PBRTextureSet {
     ctxR.beginPath();
     ctxR.arc(dx, dy, 6, 0, Math.PI * 2);
     ctxR.fill();
-  }
+  });
 
   return finalizePBR(cMap, cBump, cRough);
 }
@@ -69,16 +70,10 @@ export function createPetalPBR(goldMode = false): PBRTextureSet {
   const { cMap, cBump, cRough, ctxM, ctxB, ctxR } = createCanvasTriple(size);
 
   const grad = ctxM.createLinearGradient(0, size, 0, 0);
-  if (goldMode) {
-    grad.addColorStop(0, "#b87f1e");
-    grad.addColorStop(0.55, "#ecc054");
-    grad.addColorStop(1, "#fff1be");
-  } else {
-    grad.addColorStop(0, "#fff5e9");
-    grad.addColorStop(0.42, "#fbd0b8");
-    grad.addColorStop(0.78, "#ee8c73");
-    grad.addColorStop(1, "#d95d47");
-  }
+  const stops: [number, string][] = goldMode
+    ? [[0, "#b87f1e"], [0.55, "#ecc054"], [1, "#fff1be"]]
+    : [[0, "#fff5e9"], [0.42, "#fbd0b8"], [0.78, "#ee8c73"], [1, "#d95d47"]];
+  forEach(stops, ([offset, color]) => grad.addColorStop(offset, color));
   ctxM.fillStyle = grad;
   ctxM.fillRect(0, 0, size, size);
 
@@ -87,7 +82,7 @@ export function createPetalPBR(goldMode = false): PBRTextureSet {
   ctxR.fillStyle = goldMode ? "#454545" : "#808080";
   ctxR.fillRect(0, 0, size, size);
 
-  for (let i = 1; i < 16; i++) {
+  range(1, 16).forEach((i) => {
     const x = (i / 16) * size;
     ctxM.strokeStyle = goldMode ? "rgba(255,250,210,0.35)" : "rgba(255,245,235,0.35)";
     ctxM.lineWidth = 1.6;
@@ -102,7 +97,7 @@ export function createPetalPBR(goldMode = false): PBRTextureSet {
     ctxB.moveTo(128, size);
     ctxB.quadraticCurveTo(x, size * 0.5, x, 0);
     ctxB.stroke();
-  }
+  });
 
   return finalizePBR(cMap, cBump, cRough);
 }

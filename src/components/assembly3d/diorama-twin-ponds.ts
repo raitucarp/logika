@@ -93,12 +93,14 @@ export function buildTwinPondsDiorama(
     { x: 0, y: 0.11, z: 0.22, c: tealCeramicPBR, w: tealWaterPBR },
     { x: 0.66, y: 0.2, z: 0.08, c: amberCeramicPBR, w: tealWaterPBR },
   ];
-  basinSpecs.forEach((b) => {
-    const mini = makeCeramicPond(b.c, b.w, -0.02);
-    mini.scale.setScalar(0.32);
-    mini.position.set(b.x, b.y, b.z);
-    familyGroup.add(mini);
-  });
+  familyGroup.add(
+    ...basinSpecs.map((b) => {
+      const mini = makeCeramicPond(b.c, b.w, -0.02);
+      mini.scale.setScalar(0.32);
+      mini.position.set(b.x, b.y, b.z);
+      return mini;
+    })
+  );
   const channelMat = new THREE.MeshStandardMaterial({ color: 0xe2b652, roughness: 0.25, metalness: 0.78 });
   const channel = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.38, 12), channelMat);
   channel.rotation.z = Math.PI / 2;

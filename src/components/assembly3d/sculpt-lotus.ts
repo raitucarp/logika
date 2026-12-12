@@ -1,18 +1,16 @@
 import * as THREE from "three";
+import { range, times } from "lodash-es";
 import { normalizePetalUVs, normalizePlanarXZUVs } from "./uv-helpers";
 import type { PBRTextureSet } from "./types";
 
 export function createScallopedPadGeometry(radius: number, lobes = 12, thickness = 0.08) {
-  const shape = new THREE.Shape();
   const steps = 120;
-  for (let i = 0; i <= steps; i++) {
+  const outline = range(steps + 1).map((i) => {
     const a = (i / steps) * Math.PI * 2;
     const r = radius * (1 + 0.068 * Math.sin(a * lobes));
-    const x = Math.cos(a) * r;
-    const y = Math.sin(a) * r;
-    if (i === 0) shape.moveTo(x, y);
-    else shape.lineTo(x, y);
-  }
+    return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r);
+  });
+  const shape = new THREE.Shape(outline);
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: thickness,
     bevelEnabled: true,
@@ -39,7 +37,7 @@ export function createSculptedPetalGeometry(length = 1.0, width = 0.44) {
     curveSegments: 20,
   });
   const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
+  times(pos.count, (i) => {
     const x = pos.getX(i);
     const y = pos.getY(i);
     const z = pos.getZ(i);
@@ -47,7 +45,7 @@ export function createSculptedPetalGeometry(length = 1.0, width = 0.44) {
     const cup = x * x * 0.48;
     const arch = Math.sin(t * Math.PI) * 0.24 - t * t * 0.14;
     pos.setZ(i, z + cup + arch);
-  }
+  });
   geo.computeVertexNormals();
   normalizePetalUVs(geo);
   return geo;
@@ -74,8 +72,8 @@ export function createBloomingLotus(scale = 1, goldMode = false, petalPBR: PBRTe
     { geo: outerGeo, rotX: 0.88, y: 0.04, z: 0.24, offset: 0 },
     { geo: innerGeo, rotX: 0.42, y: 0.08, z: 0.15, offset: 0.5 },
   ];
-  rings.forEach(({ geo, rotX, y, z, offset }) => {
-    for (let i = 0; i < 8; i++) {
+  const pivots = rings.flatMap(({ geo, rotX, y, z, offset }) =>
+    times(8, (i) => {
       const pivot = new THREE.Group();
       pivot.rotation.y = ((i + offset) / 8) * Math.PI * 2;
       const petal = new THREE.Mesh(geo, petalMat);
@@ -83,10 +81,10 @@ export function createBloomingLotus(scale = 1, goldMode = false, petalPBR: PBRTe
       petal.position.set(0, y * scale, z * scale);
       petal.castShadow = true;
       petal.receiveShadow = true;
-      pivot.add(petal);
-      group.add(pivot);
-    }
-  });
+      return pivot.add(petal);
+    })
+  );
+  group.add(...pivots);
 
   const podPts = [
     new THREE.Vector2(0.01, 0),
@@ -104,13 +102,14 @@ export function createBloomingLotus(scale = 1, goldMode = false, petalPBR: PBRTe
   group.add(pod);
 
   const seedMat = new THREE.MeshStandardMaterial({ color: 0x6b4710, roughness: 0.3, metalness: 0.35 });
-  for (let i = 0; i < 7; i++) {
+  const seeds = times(7, (i) => {
     const a = (i / 7) * Math.PI * 2;
     const r = i === 0 ? 0 : 0.16 * scale;
     const seed = new THREE.Mesh(new THREE.SphereGeometry(0.045 * scale, 14, 14), seedMat);
     seed.position.set(Math.cos(a) * r, 0.46 * scale, Math.sin(a) * r);
-    group.add(seed);
-  }
+    return seed;
+  });
+  group.add(...seeds);
 
   return group;
 }

@@ -2,6 +2,7 @@
 
 import React, { useCallback } from "react";
 import * as THREE from "three";
+import { flatMap, forEach } from "lodash-es";
 import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/ThreeStageCanvas";
 import { makeLabelSprite } from "./three-label";
 import { lab } from "./lab.styles";
@@ -14,25 +15,23 @@ function populateVessel(
   group: THREE.Group, items: string[], otherItems: string[], centerX: number,
   angleOffset: number, sphereGeo: THREE.BufferGeometry, getName: (id: string) => string
 ) {
-  const positions = new Map<string, THREE.Vector3>();
-  items.forEach((id, i) => {
+  const nodes = items.map((id, i) => {
     const ang = (i / Math.max(1, items.length)) * Math.PI * 2 + angleOffset;
     const p = new THREE.Vector3(centerX + Math.cos(ang) * 0.92, -0.08 + i * 0.32, Math.sin(ang) * 0.92);
-    positions.set(id, p);
     const matched = otherItems.includes(id);
     const mesh = new THREE.Mesh(
       sphereGeo,
       new THREE.MeshStandardMaterial({ color: ITEM_COLORS[id] ?? 0xffffff, emissive: matched ? 0x000000 : 0x7f1d1d, roughness: 0.25 })
     );
     mesh.position.copy(p);
-    group.add(mesh);
 
     const sp = makeLabelSprite(getName(id), matched ? "#1e293b" : "#991b1b", "#ffffff");
     sp.position.set(p.x, p.y + 0.48, p.z);
     sp.scale.set(1.15, 0.52, 1);
-    group.add(sp);
+    return { id, p, mesh, sp };
   });
-  return positions;
+  forEach(flatMap(nodes, ({ mesh, sp }) => [mesh, sp]), (obj) => group.add(obj));
+  return new Map(nodes.map(({ id, p }) => [id, p] as const));
 }
 
 export function Extensionality3DVessels({
@@ -78,19 +77,20 @@ export function Extensionality3DVessels({
       const posA = populateVessel(root, uniqueA, uniqueB, -2.1, 0.35, sphereGeo, getName);
       const posB = populateVessel(root, uniqueB, uniqueA, 2.1, 1.05, sphereGeo, getName);
 
-      uniqueA.forEach((id) => {
+      const bridges = flatMap(uniqueA, (id) => {
         const p1 = posA.get(id);
         const p2 = posB.get(id);
-        if (!p1 || !p2) return;
+        if (!p1 || !p2) return [];
         const mid = new THREE.Vector3(0, Math.max(p1.y, p2.y) + 1.05, (p1.z + p2.z) * 0.5);
         const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
-        root.add(
+        return [
           new THREE.Line(
             new THREE.BufferGeometry().setFromPoints(curve.getPoints(24)),
             new THREE.LineBasicMaterial({ color: isEqual ? 0x49b6c6 : 0xebc163, transparent: true, opacity: 0.85 })
-          )
-        );
+          ),
+        ];
       });
+      forEach(bridges, (line) => root.add(line));
     },
     [uniqueA, uniqueB, getName, vesselPrefix]
   );
