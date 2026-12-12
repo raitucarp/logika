@@ -22,5 +22,7 @@ export function loadGameModule(engine: GameDefinition["engine"]): Promise<AnyMod
     .with("rempah", () => import("./rempah").then((m) => m.rempahGame as unknown as AnyModule))
     .with("undak", () => import("./undak").then((m) => m.undakGame as unknown as AnyModule))
     .with("kerabat", () => import("./kerabat").then((m) => m.kerabatGame as unknown as AnyModule))
+    .with("tenun", () => import("./tenun").then((m) => m.tenunGame as unknown as AnyModule))
+    .with("beringin", () => import("./beringin").then((m) => m.beringinGame as unknown as AnyModule))
     .exhaustive();
 }

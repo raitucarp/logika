@@ -1,0 +1,1372 @@
+{
+  "sectionSlug": "operasi-relasi",
+  "engine": "tenun",
+  "title": "Bengkel Penenun Relasi",
+  "subtitle": "Balik, sambung, pangkas, dan sorot benang rute kapal di bengkel ulos tepi Danau Toba sampai polanya persis seperti pesanan",
+  "genre": "Teka-teki Racik Bengkel",
+  "premise": "Di Sopo Partonun, bengkel ulos Ompung Rumondang di Huta Lumban Tonun, Samosir, jadwal kapal Danau Toba dicatat dengan benang di papan pasak. Pelanggan datang membawa kartu pesanan berisi pola benang atau deretan pasak yang menyala. Kamu memuat gulungan ke papan kerja dan merangkai jurus: Membalik, Menyambung, Memangkas, Menyorot, Gabung, dan Buang, sampai isi papan persis seperti kartu. Setiap jurus memakai satu benang, dan pesanan yang keliru memakan dua. Di bagian akhir, kamu menenun kain tutupan: menyambung pangkat demi pangkat dan berhenti tepat ketika tak ada lagi yang baru.",
+  "controls": [
+    "Klik gulungan di rak kiri untuk memuatnya ke papan kerja (gratis; isi papan diganti). Papan ketik: huruf besar nama gulungannya.",
+    "Klik meja jurus di depan papan untuk memakai jurusnya (atau tekan angkanya, 1–9). Setiap jurus memakai satu benang.",
+    "Untuk Memangkas dan Menyorot, klik pasak di papan untuk memasukkan atau mengeluarkannya dari himpunan A (papan ketik: huruf kecil nama pasak).",
+    "Klik Antar (Enter) bila isi papan sudah sama persis dengan kartu pesanan. Urai (Backspace) membatalkan langkah terakhir, tetapi benang tidak kembali.",
+    "Arahkan kursor ke meja jurus, gulungan, pasak, benang, atau kartu pesanan untuk membaca penjelasannya."
+  ],
+  "learns": [
+    "Relasi adalah himpunan pasangan, jadi gabungan $R \\cup S$ dan selisih $R \\setminus S$ langsung bermakna.",
+    "Kebalikan $R^{-1}$ membalik setiap pasangan: $\\langle x, y \\rangle$ menjadi $\\langle y, x \\rangle$.",
+    "Hasil kali relatif $(R \\mid S)$: langkah R dulu, lalu langkah S. Urutannya penting.",
+    "Pembatasan $R↾A = R \\cap A^2$ membuang pasangan yang salah satu ujungnya di luar A.",
+    "Penerapan $R[A]$ adalah himpunan benda yang dicapai dari A, bukan himpunan pasangan.",
+    "Tutupan transitif $R^+ = R \\cup R^2 \\cup \\dots$ dan $R^* = R^+ \\cup \\mathrm{Id}_A$; untuk relasi penerus, $S^+$ adalah $<$ dan $S^*$ adalah $\\le$."
+  ],
+  "outro": {
+    "title": "Semua Pesanan Beres",
+    "body": "Dari papan lengkap $P \\cup Q$ sampai kain tutupan, setiap pesanan adalah relasi baru yang dirakit dari relasi lama. Membalik mengganti arah tanpa menambah atau mengurangi benang. Menyambung merangkai dua langkah dan menyembunyikan pasak tengahnya, dan $(P \\mid Q)$ berbeda dari $(Q \\mid P)$. Memangkas menuntut kedua ujung di dalam A, dan menyorot menghasilkan himpunan dermaga, bukan benang. Lalu tutupan: $R^+$ menghimpun semua rantai satu langkah atau lebih, berhenti begitu tak ada yang baru, dan $R^*$ menambahkan nol langkah. Pada ulos tak berujung, $S^+$ adalah $<$ dan $S^*$ adalah $\\le$."
+  },
+  "labels": {
+    "hudThreads": "Benang",
+    "hudOrder": "Pesanan",
+    "hudUses": "Jurus",
+    "hudTime": "Matahari",
+    "listJoin": ", ",
+    "rackSign": "Gulungan",
+    "ferrySign": "Sinar Toba",
+    "benchEmpty": "Papan kosong: muat gulungan",
+    "benchSign": "{expr} · {count}",
+    "benchSet": "{expr} = {set}",
+    "countThreads": "{n} benang",
+    "aSign": "A = {a}",
+    "cardTitle": "{customer}: {title}",
+    "cardSet": "pasak menyala: {set}",
+    "antarSign": "Antar ↵",
+    "uraiSign": "Urai ⌫",
+    "toolSign": "{key} · {glyph} {name}",
+    "toolBalik": "Balik",
+    "toolSambung": "Sambung",
+    "toolPangkas": "Pangkas",
+    "toolSorot": "Sorot",
+    "toolGabung": "Gabung",
+    "toolBuang": "Buang",
+    "noteBalik": "Jurus Membalik ({glyph}): setiap benang ⟨x,y⟩ dipasang ulang menjadi ⟨y,x⟩. Tak ada benang yang hilang atau bertambah, hanya arahnya yang berganti.",
+    "noteSambung": "Jurus Menyambung ({glyph}): benang papan yang tiba di sebuah pasak disimpul dengan benang {s} yang berangkat dari pasak itu, menjadi ⟨x,z⟩. Langkah papan dulu, baru langkah {s}.",
+    "notePangkas": "Jurus Memangkas (R↾A): hanya benang yang pangkal dan ujungnya sama-sama di A yang dipertahankan. Klik pasak untuk mengisi A.",
+    "noteSorot": "Jurus Menyorot (R[A]): pasak tempat tibanya benang yang berangkat dari A akan menyala. Hasilnya himpunan pasak, bukan benang. Klik pasak untuk mengisi A.",
+    "noteGabung": "Jurus Gabung ({glyph}): semua benang {s} ditambahkan ke papan. Benang yang sudah ada tidak dobel.",
+    "noteBuang": "Jurus Buang ({glyph}): setiap benang papan yang juga ada di {s} dilepas.",
+    "noteSplice": "Sambung pangkat berikutnya ({glyph}): Rⁿ⁺¹ = Rⁿ | {s}. Benang emas yang baru masuk ke kain tutupan. Berhentilah bila sambungan tidak membawa yang baru.",
+    "noteId": "Gabung Id: pasang simpul kecil yang kembali ke setiap pasak. Itu nol langkah, tetap di tempat. Simpul ini milik R*, bukan R⁺.",
+    "noteSpool": "Gulungan {s}, {note}: {pairs}. Klik untuk memuatnya ke papan (gratis; isi papan diganti).",
+    "noteSpoolEmpty": "Gulungan {s}, {note}: kosong.",
+    "notePeg": "{name} ({id}).",
+    "notePegA": "{name} ({id}): klik untuk {act} himpunan A.",
+    "actIn": "memasukkannya ke",
+    "actOut": "mengeluarkannya dari",
+    "noteAntar": "Antar (Enter): serahkan isi papan kepada pelanggan. Isinya harus sama persis dengan kartu pesanan; antaran yang keliru memakan dua benang.",
+    "noteUrai": "Urai (Backspace): batalkan jurus atau muatan terakhir. Benang yang sudah terpakai tidak kembali.",
+    "noteThread": "{pair}: dari {from} ke {to}.",
+    "noteChain": "{pair} masuk kain lewat rantai {chain}: {n} langkah.",
+    "doneBalik": "Setiap benang berganti arah: {n} benang tetap {n} benang.",
+    "doneBalikTwice": "Membalik dua kali mengembalikan relasi semula. Jurus itu terbuang.",
+    "doneSambung": "Disimpul di pasak tengah: {links}. Pasak tengahnya tidak tercatat dalam hasil.",
+    "doneSambungNone": "Tak ada benang {s} yang berangkat dari pasak tempat benang papan tiba: hasil sambungannya kosong.",
+    "linkText": "{x}→{y}→{z} menjadi ⟨{x},{z}⟩",
+    "donePangkas": "Dipangkas: {cut}. Satu ujung di luar A sudah cukup untuk membuang benang.",
+    "donePangkasNone": "Semua benang kedua ujungnya di A: tak ada yang dipangkas.",
+    "cutText": "⟨{x},{y}⟩ ({out} di luar A)",
+    "doneSorot": "Dari A = {a}, benang tiba di {set}. Papan kini memegang himpunan pasak, bukan benang.",
+    "doneSorotNone": "Tak ada benang yang berangkat dari A = {a}: hasil sorotannya himpunan kosong ∅.",
+    "doneGabung": "Gabung {s}: {n} benang baru; benang yang sama tidak dobel.",
+    "doneBuang": "Dilepas karena ada di {s}: {list}.",
+    "doneBuangNone": "Tak ada benang papan yang juga ada di {s}: tak ada yang dilepas.",
+    "donePower": "{pow}: {n} benang emas baru ({list}).",
+    "donePowerNone": "{pow} tidak membawa benang baru. Maka pangkat sesudahnya pun tak akan membawa yang baru: kain sudah lengkap.",
+    "donePowerEmpty": "{pow} kosong: tak ada rantai sepanjang {n} langkah. Kain sudah lengkap.",
+    "doneId": "Simpul Id terpasang: setiap pasak kini terhubung ke dirinya sendiri, nol langkah.",
+    "doneIdNone": "Semua simpul Id sudah ada; tak ada yang baru.",
+    "needLoad": "Papan masih kosong: klik gulungan di rak kiri untuk memuat benang.",
+    "needA": "Himpunan A masih kosong: klik pasak di papan untuk memasukkannya ke A.",
+    "noA": "{name}: pesanan ini tidak memakai himpunan A.",
+    "rackClosure": "Kain tutupan selalu ditenun dari gulungan pesanannya sendiri; rak tidak dipakai.",
+    "loaded": "Gulungan {s} dimuat. Papan: {bench}.",
+    "undone": "Diurai. Papan kembali: {bench}.",
+    "nothingUndo": "Belum ada yang bisa diurai.",
+    "aNow": "A = {a}",
+    "onSet": "Papan memegang himpunan pasak hasil sorotan, bukan benang. Himpunan pasak tak punya arah untuk dibalik, ujung untuk disambung, atau benang untuk dipangkas. Urai dulu sorotannya.",
+    "delivered": "Pesanan {customer} beres: {formula}.",
+    "floatDone": "Beres!",
+    "floatWrong": "Belum cocok",
+    "wrongEmpty": "Papan masih kosong.",
+    "wantSet": "Kartu ini meminta himpunan pasak yang menyala, bukan benang: selesaikan dengan Menyorot.",
+    "wantRel": "Kartu ini meminta pola benang, bukan himpunan pasak. Urai sorotannya.",
+    "wrongMiss": "Kurang: {list}.",
+    "wrongExtra": "Lebih: {list}.",
+    "wrongSwap": "Urutan sambungannya terbalik: (R | S) berarti langkah R dulu, baru langkah S.",
+    "wrongNotation": "Awas lambang: di topik Urutan, R⁺ berarti R ∪ Id. Di bengkel ini R⁺ adalah tutupan transitif, dan simpul ⟨x,x⟩ hanya masuk bila dicapai lewat benang.",
+    "wrongNeedId": "R* juga memuat nol langkah: pasang simpul Id.",
+    "wrongChain": "{pair} belum ada di kain, padahal rantainya {chain} ({n} langkah). Sambung lagi.",
+    "orderIntro": "{customer} · {title}: {ask}",
+    "winNote": "Jurus: {uses} (hemat: {par}) · kekeliruan: {mistakes}",
+    "loseThreads": "Benang habis sebelum semua pesanan selesai. {why}",
+    "loseEmpty": "Benang habis: tak ada lagi yang bisa ditenun. Rencanakan jurus sebelum memakainya; Urai tidak mengembalikan benang.",
+    "loseTime": "Matahari terbenam dan bengkel tutup sebelum semua pesanan selesai. Coba lagi: baca pola kartu dulu, lalu pilih jurus sekali jalan."
+  },
+  "levels": [
+    {
+      "id": "benang-pertama",
+      "name": "Benang Pertama",
+      "briefing": "Selamat datang di Sopo Partonun, bengkel ulos Ompung Rumondang di Samosir. Empat pasak di papan pinus mewakili dermaga Ajibata (a), Tomok (t), Tuktuk (k), dan Bakara (b). Benang merah adalah kapal pagi $P$, benang hitam kapal sore $Q$. Pelanggan membawa kartu berisi pola benang. Pakai jurus di meja depan sampai isi papan sama persis dengan kartu, lalu klik Antar. Setiap jurus memakai satu benang.",
+      "objective": "Selesaikan 3 pesanan: gabung, balik, buang",
+      "insight": "Relasi adalah himpunan pasangan, jadi operasi himpunan langsung berlaku: $P \\cup Q$ menampung kelima rute, dan $P^{-1} \\setminus Q$ membuang rute balik yang sudah dilayani kapal sore. Membalik tidak menghilangkan atau menambah benang; hanya arahnya yang berganti.",
+      "formula": "R^{-1} = \\{\\langle y, x \\rangle : \\langle x, y \\rangle \\in R\\}",
+      "estimatedSeconds": 100,
+      "spec": {
+        "threads": 8,
+        "hints": true,
+        "boards": {
+          "dermaga": {
+            "layout": "ring",
+            "pegs": [
+              {
+                "id": "a",
+                "name": "Ajibata"
+              },
+              {
+                "id": "t",
+                "name": "Tomok"
+              },
+              {
+                "id": "k",
+                "name": "Tuktuk"
+              },
+              {
+                "id": "b",
+                "name": "Bakara"
+              }
+            ],
+            "spools": [
+              {
+                "id": "P",
+                "ink": "soga",
+                "note": "kapal pagi (benang merah)",
+                "pairs": [
+                  ["a", "t"],
+                  ["t", "k"],
+                  ["k", "b"]
+                ]
+              },
+              {
+                "id": "Q",
+                "ink": "ink",
+                "note": "kapal sore (benang hitam)",
+                "pairs": [
+                  ["t", "a"],
+                  ["b", "t"]
+                ]
+              }
+            ]
+          }
+        },
+        "orders": [
+          {
+            "customer": "Amangboru Togar",
+            "title": "Papan lengkap",
+            "ask": "Amangboru Togar, nakhoda kapal Sinar Toba, ingin satu papan berisi semua kapal, pagi dan sore sekaligus.",
+            "board": "dermaga",
+            "spools": ["P"],
+            "start": "P",
+            "tools": ["gabung:Q"],
+            "target": {
+              "pairs": [
+                ["a", "t"],
+                ["b", "t"],
+                ["k", "b"],
+                ["t", "a"],
+                ["t", "k"]
+              ]
+            },
+            "formula": "P ∪ Q",
+            "hint": "Gabungkan benang sore Q ke benang pagi di papan.",
+            "par": 1
+          },
+          {
+            "customer": "Petugas Pelabuhan",
+            "title": "Rute balik",
+            "ask": "Petugas pelabuhan meminta papan rute balik: untuk setiap kapal pagi, rute yang arahnya berlawanan.",
+            "board": "dermaga",
+            "spools": ["P"],
+            "start": "P",
+            "tools": ["balik"],
+            "target": {
+              "pairs": [
+                ["b", "k"],
+                ["k", "t"],
+                ["t", "a"]
+              ]
+            },
+            "formula": "P⁻¹",
+            "hint": "Balik setiap benang pagi: simpul dan manik bertukar tempat.",
+            "par": 1
+          },
+          {
+            "customer": "Petugas Pelabuhan",
+            "title": "Balik yang belum ada",
+            "ask": "Dari rute balik itu, mana yang belum dilayani kapal sore? Buang rute balik yang sudah ada di Q.",
+            "board": "dermaga",
+            "spools": ["P"],
+            "start": "P",
+            "tools": ["balik", "buang:Q"],
+            "target": {
+              "pairs": [
+                ["b", "k"],
+                ["k", "t"]
+              ]
+            },
+            "formula": "P⁻¹ ∖ Q",
+            "hint": "Balik dulu, baru buang benang Q. Membuang Q dari P tidak melepas apa pun, sebab P dan Q tak punya rute yang sama.",
+            "par": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "pagi-lalu-sore",
+      "name": "Pergi Pagi, Pulang Sore",
+      "briefing": "Inang Sinta bertanya: kalau naik kapal pagi lalu kapal sore, sampai di mana? Jurus Menyambung $(R \\mid S)$ menyimpul benang R yang tiba di sebuah pasak dengan benang S yang berangkat dari pasak yang sama. Papan masih kosong: klik gulungan di rak kiri untuk memuat benang pertama (gratis), lalu sambung dengan gulungan kedua di meja jurus.",
+      "objective": "Sambung benang sesuai urutan pesanan",
+      "insight": "$(P \\mid Q)$ berarti langkah P dulu, baru langkah Q. Hasilnya $\\{\\langle a, a \\rangle, \\langle k, t \\rangle\\}$, sedangkan $(Q \\mid P) = \\{\\langle t, t \\rangle, \\langle b, k \\rangle\\}$: urutan penyambungan mengubah hasil. Pasak tengah tidak tercatat, dan pasangan $\\langle a, a \\rangle$ bisa muncul: pergi lalu pulang.",
+      "formula": "(R \\mid S) = \\{\\langle x, z \\rangle : \\exists y\\,(Rxy \\land Syz)\\}",
+      "estimatedSeconds": 90,
+      "spec": {
+        "threads": 7,
+        "hints": true,
+        "boards": {
+          "dermaga": {
+            "layout": "ring",
+            "pegs": [
+              {
+                "id": "a",
+                "name": "Ajibata"
+              },
+              {
+                "id": "t",
+                "name": "Tomok"
+              },
+              {
+                "id": "k",
+                "name": "Tuktuk"
+              },
+              {
+                "id": "b",
+                "name": "Bakara"
+              }
+            ],
+            "spools": [
+              {
+                "id": "P",
+                "ink": "soga",
+                "note": "kapal pagi (benang merah)",
+                "pairs": [
+                  ["a", "t"],
+                  ["t", "k"],
+                  ["k", "b"]
+                ]
+              },
+              {
+                "id": "Q",
+                "ink": "ink",
+                "note": "kapal sore (benang hitam)",
+                "pairs": [
+                  ["t", "a"],
+                  ["b", "t"]
+                ]
+              }
+            ]
+          }
+        },
+        "orders": [
+          {
+            "customer": "Inang Sinta",
+            "title": "Pagi lalu sore",
+            "ask": "Inang Sinta, pedagang ikan, naik kapal pagi, lalu dari dermaga tempatnya turun ia naik kapal sore. Di mana saja ia bisa berada petang nanti?",
+            "board": "dermaga",
+            "tools": ["sambung:P", "sambung:Q"],
+            "target": {
+              "pairs": [
+                ["a", "a"],
+                ["k", "t"]
+              ]
+            },
+            "formula": "(P | Q)",
+            "hint": "Muat P lebih dulu, lalu sambung dengan Q: langkah pagi dulu, baru langkah sore.",
+            "par": 1
+          },
+          {
+            "customer": "Ucok",
+            "title": "Sore lalu pagi",
+            "ask": "Ucok, adik Uli, minta urutannya dibalik: kapal sore dulu, besok paginya kapal pagi.",
+            "board": "dermaga",
+            "tools": ["sambung:P", "sambung:Q"],
+            "target": {
+              "pairs": [
+                ["b", "k"],
+                ["t", "t"]
+              ]
+            },
+            "formula": "(Q | P)",
+            "hint": "Muat Q lebih dulu, lalu sambung dengan P.",
+            "par": 1
+          },
+          {
+            "customer": "Inang Sinta",
+            "title": "Dua kapal pagi",
+            "ask": "Besok Inang Sinta naik dua kapal pagi berturut-turut. Dari mana ke mana saja?",
+            "board": "dermaga",
+            "tools": ["sambung:P", "sambung:Q"],
+            "target": {
+              "pairs": [
+                ["a", "k"],
+                ["t", "b"]
+              ]
+            },
+            "formula": "(P | P)",
+            "hint": "Muat P, lalu sambung dengan P lagi.",
+            "par": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "jalan-pulang",
+      "name": "Jalan Pulang",
+      "briefing": "Mulai sekarang kartu pesanan hanya memuat pola benang, tanpa rumus. Bacalah polanya, lalu tentukan sendiri gulungan mana yang dimuat lebih dulu dan jurus mana yang dipakai. Ingat: jalan pulang adalah jalan pergi yang dibalik, dan urutan langkahnya pun ikut terbalik.",
+      "objective": "Racik tiga pola tanpa bocoran rumus",
+      "insight": "Membalik hasil sambungan membalik urutannya juga: $(P \\mid Q)^{-1} = (Q^{-1} \\mid P^{-1})$. Dan $((P \\mid P) \\mid P)$ merangkai tiga langkah kapal pagi: hanya Ajibata ke Bakara yang punya rantai sepanjang itu.",
+      "formula": "(R \\mid S)^{-1} = (S^{-1} \\mid R^{-1})",
+      "estimatedSeconds": 110,
+      "spec": {
+        "threads": 9,
+        "boards": {
+          "dermaga": {
+            "layout": "ring",
+            "pegs": [
+              {
+                "id": "a",
+                "name": "Ajibata"
+              },
+              {
+                "id": "t",
+                "name": "Tomok"
+              },
+              {
+                "id": "k",
+                "name": "Tuktuk"
+              },
+              {
+                "id": "b",
+                "name": "Bakara"
+              }
+            ],
+            "spools": [
+              {
+                "id": "P",
+                "ink": "soga",
+                "note": "kapal pagi (benang merah)",
+                "pairs": [
+                  ["a", "t"],
+                  ["t", "k"],
+                  ["k", "b"]
+                ]
+              },
+              {
+                "id": "Q",
+                "ink": "ink",
+                "note": "kapal sore (benang hitam)",
+                "pairs": [
+                  ["t", "a"],
+                  ["b", "t"]
+                ]
+              }
+            ]
+          }
+        },
+        "orders": [
+          {
+            "customer": "Amangboru Togar",
+            "title": "Dua kapal sore",
+            "ask": "Penumpang Togar yang naik dua kapal sore berturut-turut: dari mana ke mana?",
+            "board": "dermaga",
+            "tools": ["sambung:P", "sambung:Q"],
+            "target": {
+              "pairs": [
+                ["b", "a"]
+              ]
+            },
+            "formula": "(Q | Q)",
+            "hint": "Dua langkah sore berturut-turut: muat Q, sambung dengan Q.",
+            "par": 1
+          },
+          {
+            "customer": "Keluarga Hasudungan",
+            "title": "Jalan pulang",
+            "ask": "Keluarga Pak Hasudungan ingin papan jalan pulang dari perjalanan pagi-lalu-sore: setiap perjalanan dibalik arahnya.",
+            "board": "dermaga",
+            "tools": ["balik", "sambung:P", "sambung:Q"],
+            "target": {
+              "pairs": [
+                ["a", "a"],
+                ["t", "k"]
+              ]
+            },
+            "formula": "(P | Q)⁻¹",
+            "hint": "Sambung dulu perjalanan pagi-lalu-sore, baru balik hasilnya. Jalan pulang adalah jalan pergi yang dibalik.",
+            "par": 2
+          },
+          {
+            "customer": "Inang Sinta",
+            "title": "Tiga kapal pagi",
+            "ask": "Inang Sinta penasaran: adakah yang bisa naik tiga kapal pagi berturut-turut?",
+            "board": "dermaga",
+            "tools": ["sambung:P", "sambung:Q", "balik"],
+            "target": {
+              "pairs": [
+                ["a", "b"]
+              ]
+            },
+            "formula": "((P | P) | P)",
+            "hint": "Tiga langkah pagi: muat P, sambung P, lalu sambung P lagi.",
+            "par": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "papan-samosir",
+      "name": "Papan Samosir",
+      "briefing": "Kantor pariwisata meminta papan khusus Pulau Samosir. Jurus Memangkas $R↾A$ hanya mempertahankan benang yang pangkal dan ujungnya sama-sama di himpunan A. Klik pasak di papan untuk memasukkannya ke A (tandanya cincin biru), lalu pakai Memangkas. Mengisi A tidak memakai benang.",
+      "objective": "Pangkas benang ke himpunan pasak A",
+      "insight": "$R↾A = R \\cap A^2$: satu ujung saja di luar A sudah cukup untuk membuang benang. $\\langle a, t \\rangle$ dibuang dari papan Samosir karena Ajibata di luar pulau, walau Tomok di dalamnya.",
+      "formula": "R \\restriction A = R \\cap A^2",
+      "estimatedSeconds": 120,
+      "spec": {
+        "threads": 9,
+        "hints": true,
+        "boards": {
+          "dermaga": {
+            "layout": "ring",
+            "pegs": [
+              {
+                "id": "a",
+                "name": "Ajibata"
+              },
+              {
+                "id": "t",
+                "name": "Tomok"
+              },
+              {
+                "id": "k",
+                "name": "Tuktuk"
+              },
+              {
+                "id": "b",
+                "name": "Bakara"
+              }
+            ],
+            "spools": [
+              {
+                "id": "P",
+                "ink": "soga",
+                "note": "kapal pagi (benang merah)",
+                "pairs": [
+                  ["a", "t"],
+                  ["t", "k"],
+                  ["k", "b"]
+                ]
+              },
+              {
+                "id": "Q",
+                "ink": "ink",
+                "note": "kapal sore (benang hitam)",
+                "pairs": [
+                  ["t", "a"],
+                  ["b", "t"]
+                ]
+              }
+            ]
+          }
+        },
+        "orders": [
+          {
+            "customer": "Kantor Pariwisata",
+            "title": "Hanya di Samosir",
+            "ask": "Wisatawan tak mau meninggalkan Pulau Samosir. Di antara keempat dermaga, hanya Tomok (t) dan Tuktuk (k) yang ada di pulau.",
+            "board": "dermaga",
+            "spools": ["P"],
+            "start": "P",
+            "tools": ["pangkas"],
+            "target": {
+              "pairs": [
+                ["t", "k"]
+              ]
+            },
+            "formula": "P↾{t, k}",
+            "hint": "Tandai Tomok dan Tuktuk sebagai A, lalu pangkas. Benang dipertahankan hanya bila kedua ujungnya di A.",
+            "par": 1
+          },
+          {
+            "customer": "Amangboru Togar",
+            "title": "Ajibata–Tomok",
+            "ask": "Togar hanya melayani penyeberangan antara Ajibata (a) dan Tomok (t), pagi maupun sore.",
+            "board": "dermaga",
+            "spools": ["P"],
+            "start": "P",
+            "tools": ["gabung:Q", "pangkas"],
+            "target": {
+              "pairs": [
+                ["a", "t"],
+                ["t", "a"]
+              ]
+            },
+            "formula": "(P ∪ Q)↾{a, t}",
+            "hint": "Gabungkan Q dulu supaya kapal sore ikut, lalu pangkas ke A = {a, t}.",
+            "par": 2
+          },
+          {
+            "customer": "Kantor Pariwisata",
+            "title": "Pagi-sore di pulau",
+            "ask": "Perjalanan pagi-lalu-sore yang berangkat dan berakhir di Pulau Samosir, yaitu di Tomok atau Tuktuk.",
+            "board": "dermaga",
+            "tools": ["sambung:Q", "pangkas"],
+            "target": {
+              "pairs": [
+                ["k", "t"]
+              ]
+            },
+            "formula": "(P | Q)↾{t, k}",
+            "hint": "Muat P, sambung Q, lalu pangkas ke A = {t, k}.",
+            "par": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "sorot-dermaga",
+      "name": "Sorot Dermaga",
+      "briefing": "Inang Sinta kembali: anak-anaknya menunggu di beberapa dermaga, dan ia ingin tahu di mana saja mereka bisa turun. Jurus Menyorot $R[A]$ menelusuri benang yang berangkat dari pasak-pasak A dan menyalakan pasak tempat benang itu tiba. Hasilnya himpunan dermaga, bukan benang: setelah menyorot, papan tak bisa dibalik atau disambung lagi.",
+      "objective": "Sorot himpunan dermaga tujuan",
+      "insight": "$R[A] = \\{y : (\\exists x \\in A)\\,Rxy\\}$ adalah himpunan benda, bukan himpunan pasangan. $P[\\{a, k\\}] = \\{t, b\\}$: kapal pagi dari Ajibata tiba di Tomok, dari Tuktuk tiba di Bakara. Dengan $P^{-1}$ kita menyorot ke belakang: dari mana benang yang tiba di A berangkat.",
+      "formula": "R[A] = \\{y : (\\exists x \\in A)\\, Rxy\\}",
+      "estimatedSeconds": 140,
+      "spec": {
+        "threads": 10,
+        "hints": true,
+        "boards": {
+          "dermaga": {
+            "layout": "ring",
+            "pegs": [
+              {
+                "id": "a",
+                "name": "Ajibata"
+              },
+              {
+                "id": "t",
+                "name": "Tomok"
+              },
+              {
+                "id": "k",
+                "name": "Tuktuk"
+              },
+              {
+                "id": "b",
+                "name": "Bakara"
+              }
+            ],
+            "spools": [
+              {
+                "id": "P",
+                "ink": "soga",
+                "note": "kapal pagi (benang merah)",
+                "pairs": [
+                  ["a", "t"],
+                  ["t", "k"],
+                  ["k", "b"]
+                ]
+              },
+              {
+                "id": "Q",
+                "ink": "ink",
+                "note": "kapal sore (benang hitam)",
+                "pairs": [
+                  ["t", "a"],
+                  ["b", "t"]
+                ]
+              }
+            ]
+          }
+        },
+        "orders": [
+          {
+            "customer": "Inang Sinta",
+            "title": "Turun di mana?",
+            "ask": "Anak-anak Inang Sinta menunggu di Ajibata (a) dan Tuktuk (k). Dengan kapal pagi, di dermaga mana saja mereka bisa turun?",
+            "board": "dermaga",
+            "spools": ["P"],
+            "start": "P",
+            "tools": ["sorot"],
+            "target": {
+              "set": ["b", "t"]
+            },
+            "formula": "P[{a, k}]",
+            "hint": "Tandai A = {a, k}, lalu sorot: pasak tempat tibanya benang dari A akan menyala.",
+            "par": 1
+          },
+          {
+            "customer": "Amangboru Togar",
+            "title": "Turun sore",
+            "ask": "Penumpang sore Togar naik di Tomok (t) dan Bakara (b). Di dermaga mana saja mereka turun?",
+            "board": "dermaga",
+            "spools": ["Q"],
+            "start": "Q",
+            "tools": ["sorot"],
+            "target": {
+              "set": ["a", "t"]
+            },
+            "formula": "Q[{t, b}]",
+            "hint": "Tandai A = {t, b}, lalu sorot.",
+            "par": 1
+          },
+          {
+            "customer": "Uli",
+            "title": "Dari mana datangnya?",
+            "ask": "Uli menunggu kapal pagi yang tiba di Tomok. Dari dermaga mana kapal itu berangkat? Telusuri benangnya mundur.",
+            "board": "dermaga",
+            "spools": ["P"],
+            "start": "P",
+            "tools": ["balik", "sorot"],
+            "target": {
+              "set": ["a"]
+            },
+            "formula": "P⁻¹[{t}]",
+            "hint": "Balik dulu supaya benang menunjuk ke asalnya, lalu sorot dari A = {t}.",
+            "par": 2
+          },
+          {
+            "customer": "Inang Sinta",
+            "title": "Petang nanti",
+            "ask": "Pagi ini anak-anak naik kapal di Ajibata atau Tuktuk, sorenya naik kapal lagi. Di dermaga mana saja mereka petang nanti?",
+            "board": "dermaga",
+            "spools": ["P"],
+            "start": "P",
+            "tools": ["sambung:Q", "balik", "sorot"],
+            "target": {
+              "set": ["a", "t"]
+            },
+            "formula": "(P | Q)[{a, k}]",
+            "hint": "Sambung Q dulu, lalu sorot dari A = {a, k}. Setelah menyorot, papan tak bisa disambung lagi.",
+            "par": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "ulos-tak-berujung",
+      "name": "Ulos Tak Berujung",
+      "briefing": "Ompung Rumondang bercerita tentang ulos tak berujung: setiap baris pakan disusul tepat satu baris berikutnya. Itulah relasi penerus S, dengan $Sxy$ bila $x + 1 = y$. Papan kini memuat sepotong deretnya, pasak $-1$ sampai $5$. Pakai keempat jurus pada S.",
+      "objective": "Racik pendahulu, lompat dua, sorot, dan pangkas ke ℕ",
+      "insight": "Kebalikan penerus adalah pendahulu ($x - 1 = y$), $(S \\mid S)$ melompat dua baris ($x + 2 = y$), $S[\\{1, 2, 3\\}] = \\{2, 3, 4\\}$, dan $S↾\\mathbb{N}$ membuang pasangan yang menyentuh bilangan negatif, sehingga tersisa relasi penerus pada ℕ.",
+      "formula": "S^{-1}xy \\iff x - 1 = y, \\qquad (S \\mid S)xy \\iff x + 2 = y",
+      "estimatedSeconds": 120,
+      "spec": {
+        "threads": 8,
+        "hints": true,
+        "boards": {
+          "deret": {
+            "layout": "row",
+            "pegs": [
+              {
+                "id": "-1",
+                "label": "−1",
+                "name": "baris −1"
+              },
+              {
+                "id": "0",
+                "label": "0",
+                "name": "baris 0"
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "name": "baris 1"
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "name": "baris 2"
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "name": "baris 3"
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "name": "baris 4"
+              },
+              {
+                "id": "5",
+                "label": "5",
+                "name": "baris 5"
+              }
+            ],
+            "spools": [
+              {
+                "id": "S",
+                "ink": "nila",
+                "note": "penerus: x + 1 = y",
+                "pairs": [
+                  ["-1", "0"],
+                  ["0", "1"],
+                  ["1", "2"],
+                  ["2", "3"],
+                  ["3", "4"],
+                  ["4", "5"]
+                ]
+              }
+            ]
+          }
+        },
+        "orders": [
+          {
+            "customer": "Ompung Rumondang",
+            "title": "Pendahulu",
+            "ask": "Ompung ingin pola mundur: setiap baris menunjuk baris tepat sebelumnya.",
+            "board": "deret",
+            "start": "S",
+            "tools": ["balik", "sambung:S"],
+            "target": {
+              "pairs": [
+                ["0", "-1"],
+                ["1", "0"],
+                ["2", "1"],
+                ["3", "2"],
+                ["4", "3"],
+                ["5", "4"]
+              ]
+            },
+            "formula": "S⁻¹",
+            "hint": "Kebalikan penerus adalah pendahulu: x − 1 = y.",
+            "par": 1
+          },
+          {
+            "customer": "Ompung Rumondang",
+            "title": "Lompat dua",
+            "ask": "Pola lompat: setiap baris menunjuk baris dua langkah sesudahnya.",
+            "board": "deret",
+            "start": "S",
+            "tools": ["balik", "sambung:S"],
+            "target": {
+              "pairs": [
+                ["-1", "1"],
+                ["0", "2"],
+                ["1", "3"],
+                ["2", "4"],
+                ["3", "5"]
+              ]
+            },
+            "formula": "(S | S)",
+            "hint": "Sambung S dengan S: satu langkah penerus disusul satu langkah lagi, x + 2 = y.",
+            "par": 1
+          },
+          {
+            "customer": "Uli",
+            "title": "Sesudah 1, 2, 3",
+            "ask": "Uli menandai baris 1, 2, dan 3. Baris mana saja yang menyusul tepat sesudahnya?",
+            "board": "deret",
+            "start": "S",
+            "tools": ["sorot", "balik"],
+            "target": {
+              "set": ["2", "3", "4"]
+            },
+            "formula": "S[{1, 2, 3}]",
+            "hint": "Tandai A = {1, 2, 3}, lalu sorot.",
+            "par": 1
+          },
+          {
+            "customer": "Ompung Rumondang",
+            "title": "Penerus di ℕ",
+            "ask": "Ulos untuk anak sekolah hanya memakai bilangan asli ℕ = {0, 1, 2, …}. Pangkas benang yang menyentuh bilangan negatif.",
+            "board": "deret",
+            "start": "S",
+            "tools": ["pangkas", "sorot"],
+            "target": {
+              "pairs": [
+                ["0", "1"],
+                ["1", "2"],
+                ["2", "3"],
+                ["3", "4"],
+                ["4", "5"]
+              ]
+            },
+            "formula": "S↾ℕ",
+            "hint": "Tandai semua pasak bilangan asli (0 sampai 5) sebagai A, lalu pangkas: ⟨−1,0⟩ dibuang karena −1 ∉ ℕ.",
+            "par": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "tutupan-kapal-pagi",
+      "name": "Tutupan Kapal Pagi",
+      "briefing": "Uli bertanya: dari setiap dermaga, ke mana saja kita bisa sampai dengan satu kapal atau lebih? Di meja tutupan, setiap sambungan menghitung pangkat berikutnya, $R^{n+1} = R^n \\mid R$, dan benang barunya (emas) masuk ke kain. Klik Antar ketika kain sudah lengkap. Kuncinya: berhentilah tepat ketika sebuah sambungan tidak membawa benang baru lagi. Arahkan kursor ke benang emas untuk melihat rantainya.",
+      "objective": "Tenun tutupan transitif R⁺ dan berhenti tepat waktu",
+      "insight": "$R^+ = R \\cup R^2 \\cup R^3 \\cup \\dots$ memuat $\\langle x, y \\rangle$ bila y bisa dicapai dari x dengan satu langkah atau lebih. Begitu sebuah pangkat tidak membawa benang baru, pangkat-pangkat sesudahnya pun tidak akan membawa yang baru, walaupun benangnya tidak habis, seperti pada kapal yang berputar di danau.",
+      "formula": "R^+ = \\bigcup_{0 < n \\in \\mathbb{N}} R^n, \\qquad R^1 = R,\\; R^{n+1} = R^n \\mid R",
+      "estimatedSeconds": 140,
+      "spec": {
+        "threads": 12,
+        "hints": true,
+        "boards": {
+          "dermaga": {
+            "layout": "ring",
+            "pegs": [
+              {
+                "id": "a",
+                "name": "Ajibata"
+              },
+              {
+                "id": "t",
+                "name": "Tomok"
+              },
+              {
+                "id": "k",
+                "name": "Tuktuk"
+              },
+              {
+                "id": "b",
+                "name": "Bakara"
+              }
+            ],
+            "spools": [
+              {
+                "id": "P",
+                "ink": "soga",
+                "note": "kapal pagi (benang merah)",
+                "pairs": [
+                  ["a", "t"],
+                  ["t", "k"],
+                  ["k", "b"]
+                ]
+              },
+              {
+                "id": "Q",
+                "ink": "ink",
+                "note": "kapal sore (benang hitam)",
+                "pairs": [
+                  ["t", "a"],
+                  ["b", "t"]
+                ]
+              },
+              {
+                "id": "R",
+                "ink": "clay",
+                "note": "R = P ∪ Q, semua kapal pagi dan sore",
+                "pairs": [
+                  ["a", "t"],
+                  ["b", "t"],
+                  ["k", "b"],
+                  ["t", "a"],
+                  ["t", "k"]
+                ]
+              }
+            ]
+          }
+        },
+        "orders": [
+          {
+            "customer": "Uli",
+            "title": "Tutupan kapal pagi",
+            "ask": "Semua perjalanan dengan satu kapal pagi atau lebih yang disambung berturut-turut.",
+            "board": "dermaga",
+            "spools": [],
+            "start": "P",
+            "tools": ["sambung:P"],
+            "mode": "closure",
+            "target": {
+              "pairs": [
+                ["a", "b"],
+                ["a", "k"],
+                ["a", "t"],
+                ["k", "b"],
+                ["t", "b"],
+                ["t", "k"]
+              ]
+            },
+            "formula": "P⁺",
+            "hint": "Sambung terus sampai sebuah sambungan tidak membawa benang baru.",
+            "par": 3
+          },
+          {
+            "customer": "Amangboru Togar",
+            "title": "Tutupan kapal sore",
+            "ask": "Semua perjalanan dengan satu kapal sore atau lebih.",
+            "board": "dermaga",
+            "spools": [],
+            "start": "Q",
+            "tools": ["sambung:Q"],
+            "mode": "closure",
+            "target": {
+              "pairs": [
+                ["b", "a"],
+                ["b", "t"],
+                ["t", "a"]
+              ]
+            },
+            "formula": "Q⁺",
+            "hint": "Q² hanya membawa satu benang baru; sambung sekali lagi untuk memastikan tak ada yang tersisa.",
+            "par": 2
+          },
+          {
+            "customer": "Ompung Rumondang",
+            "title": "Kapal berputar",
+            "ask": "Semua kapal pagi dan sore, R = P ∪ Q. Ada yang pergi lalu pulang, jadi benangnya tak pernah habis. Kapan berhenti?",
+            "board": "dermaga",
+            "spools": [],
+            "start": "R",
+            "tools": ["sambung:R"],
+            "mode": "closure",
+            "target": {
+              "pairs": [
+                ["a", "a"],
+                ["a", "b"],
+                ["a", "k"],
+                ["a", "t"],
+                ["b", "a"],
+                ["b", "b"],
+                ["b", "k"],
+                ["b", "t"],
+                ["k", "a"],
+                ["k", "b"],
+                ["k", "k"],
+                ["k", "t"],
+                ["t", "a"],
+                ["t", "b"],
+                ["t", "k"],
+                ["t", "t"]
+              ]
+            },
+            "formula": "R⁺",
+            "hint": "Benang R tak pernah habis karena ada putaran. Berhentilah ketika sebuah sambungan tidak membawa benang baru, bukan ketika benangnya habis.",
+            "par": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "simpul-di-tempat",
+      "name": "Simpul Tetap di Tempat",
+      "briefing": "Ompung menambahkan simpul kecil yang kembali ke setiap pasak: orang yang tidak naik kapal tetap sampai di dermaganya sendiri. Itulah tutupan refleksif-transitif $R^* = R^+ \\cup \\mathrm{Id}_A$. Meja Gabung Id kini tersedia. Hati-hati: di topik Urutan, lambang $R^+$ dipakai untuk hal lain. Di bengkel ini, $R^+$ selalu tutupan transitif.",
+      "objective": "Bedakan R* dari R⁺, lalu tenun S* pada deret bilangan",
+      "insight": "$R^*$ memuat pasangan yang dicapai dengan nol langkah atau lebih; nol langkah berarti tetap di tempat, maka $\\mathrm{Id}$ ikut masuk. Untuk relasi penerus, $S^+$ adalah $<$ dan $S^*$ adalah $\\le$. Dan tutupan transitif memang transitif: rantai dari x ke y yang disambung rantai dari y ke z tetap sebuah rantai.",
+      "formula": "R^* = R^+ \\cup \\mathrm{Id}_A, \\qquad S^+xy \\iff x < y, \\qquad S^*xy \\iff x \\le y",
+      "estimatedSeconds": 160,
+      "spec": {
+        "threads": 16,
+        "hints": true,
+        "boards": {
+          "dermaga": {
+            "layout": "ring",
+            "pegs": [
+              {
+                "id": "a",
+                "name": "Ajibata"
+              },
+              {
+                "id": "t",
+                "name": "Tomok"
+              },
+              {
+                "id": "k",
+                "name": "Tuktuk"
+              },
+              {
+                "id": "b",
+                "name": "Bakara"
+              }
+            ],
+            "spools": [
+              {
+                "id": "P",
+                "ink": "soga",
+                "note": "kapal pagi (benang merah)",
+                "pairs": [
+                  ["a", "t"],
+                  ["t", "k"],
+                  ["k", "b"]
+                ]
+              },
+              {
+                "id": "Q",
+                "ink": "ink",
+                "note": "kapal sore (benang hitam)",
+                "pairs": [
+                  ["t", "a"],
+                  ["b", "t"]
+                ]
+              },
+              {
+                "id": "Id",
+                "ink": "paper",
+                "note": "simpul Id: setiap pasak kembali ke dirinya sendiri",
+                "identity": true
+              }
+            ]
+          },
+          "deret": {
+            "layout": "row",
+            "pegs": [
+              {
+                "id": "0",
+                "label": "0",
+                "name": "baris 0"
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "name": "baris 1"
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "name": "baris 2"
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "name": "baris 3"
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "name": "baris 4"
+              }
+            ],
+            "spools": [
+              {
+                "id": "S",
+                "ink": "nila",
+                "note": "penerus: x + 1 = y",
+                "pairs": [
+                  ["0", "1"],
+                  ["1", "2"],
+                  ["2", "3"],
+                  ["3", "4"]
+                ]
+              },
+              {
+                "id": "Id",
+                "ink": "paper",
+                "note": "simpul Id: setiap pasak kembali ke dirinya sendiri",
+                "identity": true
+              }
+            ]
+          }
+        },
+        "orders": [
+          {
+            "customer": "Ompung Rumondang",
+            "title": "Tutupan dengan simpul",
+            "ask": "Semua perjalanan kapal pagi dengan nol langkah atau lebih: yang tidak naik kapal pun tetap sampai di dermaganya sendiri.",
+            "board": "dermaga",
+            "spools": [],
+            "start": "P",
+            "tools": ["sambung:P", "gabung:Id"],
+            "mode": "closure",
+            "target": {
+              "pairs": [
+                ["a", "a"],
+                ["a", "b"],
+                ["a", "k"],
+                ["a", "t"],
+                ["b", "b"],
+                ["k", "b"],
+                ["k", "k"],
+                ["t", "b"],
+                ["t", "k"],
+                ["t", "t"]
+              ]
+            },
+            "formula": "P*",
+            "hint": "R* = R⁺ ∪ Id: tenun tutupan P⁺, lalu pasang simpul Id.",
+            "par": 4
+          },
+          {
+            "customer": "Ucok",
+            "title": "Tutupan kapal sore",
+            "ask": "Ucok meminta papan Q⁺. Ia baru belajar topik Urutan, dan di sana lambang R⁺ berarti hal lain. Di bengkel ini, R⁺ adalah tutupan transitif.",
+            "board": "dermaga",
+            "spools": [],
+            "start": "Q",
+            "tools": ["sambung:Q", "gabung:Id"],
+            "mode": "closure",
+            "target": {
+              "pairs": [
+                ["b", "a"],
+                ["b", "t"],
+                ["t", "a"]
+              ]
+            },
+            "formula": "Q⁺",
+            "hint": "Q⁺ hanya memuat perjalanan satu kapal sore atau lebih; jangan pasang simpul Id.",
+            "par": 2
+          },
+          {
+            "customer": "Ompung Rumondang",
+            "title": "Kurang dari atau sama",
+            "ask": "Ulos deret 0 sampai 4: setiap baris terhubung ke baris yang sama atau yang lebih ke timur.",
+            "board": "deret",
+            "spools": [],
+            "start": "S",
+            "tools": ["sambung:S", "gabung:Id"],
+            "mode": "closure",
+            "target": {
+              "pairs": [
+                ["0", "0"],
+                ["0", "1"],
+                ["0", "2"],
+                ["0", "3"],
+                ["0", "4"],
+                ["1", "1"],
+                ["1", "2"],
+                ["1", "3"],
+                ["1", "4"],
+                ["2", "2"],
+                ["2", "3"],
+                ["2", "4"],
+                ["3", "3"],
+                ["3", "4"],
+                ["4", "4"]
+              ]
+            },
+            "formula": "S*",
+            "hint": "S⁺ adalah <, dan S* = S⁺ ∪ Id adalah ≤. Sambung sampai tak ada yang baru, lalu pasang Id.",
+            "par": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "bengkel-ramai",
+      "name": "Bengkel Ramai",
+      "briefing": "Hari pekan di Tomok: pelanggan datang beruntun dan bengkel tutup saat matahari terbenam. Kartu pesanan tak memuat rumus. Semua jurus yang kamu kenal dipakai: balik, sambung, pangkas, sorot, dan tutupan dengan simpul Id.",
+      "objective": "Lima pesanan campuran sebelum matahari terbenam",
+      "insight": "Setiap jurus adalah operasi pada himpunan pasangan: kebalikan, hasil kali relatif, pembatasan, penerapan, gabungan, dan tutupan. Dengan merangkainya, relasi apa pun di papan bisa diolah menjadi relasi baru, dan rumusnya mencatat urutan jurus yang dipakai.",
+      "formula": "R^{-1},\\quad (R \\mid S),\\quad R \\restriction A,\\quad R[A],\\quad R^+,\\quad R^*",
+      "estimatedSeconds": 200,
+      "spec": {
+        "threads": 14,
+        "time": 300,
+        "boards": {
+          "dermaga": {
+            "layout": "ring",
+            "pegs": [
+              {
+                "id": "a",
+                "name": "Ajibata"
+              },
+              {
+                "id": "t",
+                "name": "Tomok"
+              },
+              {
+                "id": "k",
+                "name": "Tuktuk"
+              },
+              {
+                "id": "b",
+                "name": "Bakara"
+              }
+            ],
+            "spools": [
+              {
+                "id": "P",
+                "ink": "soga",
+                "note": "kapal pagi (benang merah)",
+                "pairs": [
+                  ["a", "t"],
+                  ["t", "k"],
+                  ["k", "b"]
+                ]
+              },
+              {
+                "id": "Q",
+                "ink": "ink",
+                "note": "kapal sore (benang hitam)",
+                "pairs": [
+                  ["t", "a"],
+                  ["b", "t"]
+                ]
+              },
+              {
+                "id": "Id",
+                "ink": "paper",
+                "note": "simpul Id: setiap pasak kembali ke dirinya sendiri",
+                "identity": true
+              }
+            ]
+          },
+          "deret": {
+            "layout": "row",
+            "pegs": [
+              {
+                "id": "-1",
+                "label": "−1",
+                "name": "baris −1"
+              },
+              {
+                "id": "0",
+                "label": "0",
+                "name": "baris 0"
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "name": "baris 1"
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "name": "baris 2"
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "name": "baris 3"
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "name": "baris 4"
+              },
+              {
+                "id": "5",
+                "label": "5",
+                "name": "baris 5"
+              }
+            ],
+            "spools": [
+              {
+                "id": "S",
+                "ink": "nila",
+                "note": "penerus: x + 1 = y",
+                "pairs": [
+                  ["-1", "0"],
+                  ["0", "1"],
+                  ["1", "2"],
+                  ["2", "3"],
+                  ["3", "4"],
+                  ["4", "5"]
+                ]
+              }
+            ]
+          }
+        },
+        "orders": [
+          {
+            "customer": "Kantor Pariwisata",
+            "title": "Balik di pulau",
+            "ask": "Rute balik kapal pagi yang seluruhnya di Pulau Samosir, yaitu di Tomok (t) dan Tuktuk (k).",
+            "board": "dermaga",
+            "spools": ["P"],
+            "start": "P",
+            "tools": ["balik", "pangkas", "sambung:Q"],
+            "target": {
+              "pairs": [
+                ["k", "t"]
+              ]
+            },
+            "formula": "P⁻¹↾{t, k}",
+            "hint": "Balik, lalu pangkas ke A = {t, k}, atau pangkas dulu lalu balik.",
+            "par": 2
+          },
+          {
+            "customer": "Ucok",
+            "title": "Sore lalu pagi",
+            "ask": "Ucok lagi: kapal sore dulu, kapal pagi kemudian.",
+            "board": "dermaga",
+            "spools": ["P", "Q"],
+            "tools": ["sambung:P", "sambung:Q", "balik"],
+            "target": {
+              "pairs": [
+                ["b", "k"],
+                ["t", "t"]
+              ]
+            },
+            "formula": "(Q | P)",
+            "hint": "Muat Q lebih dulu, lalu sambung dengan P.",
+            "par": 1
+          },
+          {
+            "customer": "Inang Sinta",
+            "title": "Turun pagi",
+            "ask": "Penumpang pagi naik di Ajibata (a) dan Tomok (t). Di dermaga mana saja mereka turun?",
+            "board": "dermaga",
+            "spools": ["P"],
+            "start": "P",
+            "tools": ["sorot", "balik"],
+            "target": {
+              "set": ["k", "t"]
+            },
+            "formula": "P[{a, t}]",
+            "hint": "Tandai A = {a, t}, lalu sorot.",
+            "par": 1
+          },
+          {
+            "customer": "Ompung Rumondang",
+            "title": "Pendahulu di ℕ",
+            "ask": "Pola mundur untuk anak sekolah: setiap baris menunjuk baris sebelumnya, hanya dengan bilangan asli.",
+            "board": "deret",
+            "start": "S",
+            "tools": ["balik", "pangkas", "sambung:S"],
+            "target": {
+              "pairs": [
+                ["1", "0"],
+                ["2", "1"],
+                ["3", "2"],
+                ["4", "3"],
+                ["5", "4"]
+              ]
+            },
+            "formula": "S⁻¹↾ℕ",
+            "hint": "Balik S, lalu pangkas ke bilangan asli 0 sampai 5.",
+            "par": 2
+          },
+          {
+            "customer": "Amangboru Togar",
+            "title": "Nol kapal sore atau lebih",
+            "ask": "Semua perjalanan dengan nol kapal sore atau lebih.",
+            "board": "dermaga",
+            "spools": [],
+            "start": "Q",
+            "tools": ["sambung:Q", "gabung:Id"],
+            "mode": "closure",
+            "target": {
+              "pairs": [
+                ["a", "a"],
+                ["b", "a"],
+                ["b", "b"],
+                ["b", "t"],
+                ["k", "k"],
+                ["t", "a"],
+                ["t", "t"]
+              ]
+            },
+            "formula": "Q*",
+            "hint": "Tenun Q⁺ sampai tak ada yang baru, lalu pasang simpul Id.",
+            "par": 3
+          }
+        ]
+      }
+    }
+  ]
+}

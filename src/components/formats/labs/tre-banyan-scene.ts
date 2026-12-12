@@ -1,12 +1,10 @@
 import * as THREE from "three";
 import { compact, filter, flatMap, forEach, map, times } from "lodash-es";
-import { makeLabelSprite } from "./three-label";
 import type { KonigKnot } from "./tre-konig-math";
-import { banyanLayout, fitScale } from "./tre-banyan-layout";
+import { GROUND, TRUNK, banyanLayout, frameOf, type BanyanFrame } from "./tre-banyan-layout";
+import { makeMarkSprite } from "./tre-banyan-label";
 
 export const BARK = new THREE.Color(0x7a5a3c);
-/** Top of the old trunk, where the root knot of the tree sits. */
-const CROWN_BASE = 0.55;
 
 export interface KnotRig {
   id: string;
@@ -25,7 +23,8 @@ export interface BanyanRig {
   twigs: TwigRig[];
   /** Knots the player may click (children of the tip, or the fan's first knots). */
   targets: THREE.Object3D[];
-  canopy: THREE.Group;
+  /** What the camera should keep in view, in canopy coordinates. */
+  frame: BanyanFrame;
 }
 
 export function addBanyanLights(scene: THREE.Scene) {
@@ -37,32 +36,27 @@ export function addBanyanLights(scene: THREE.Scene) {
   scene.add(sun, rim);
 }
 
-/** The village square: a grassy mound, the old banyan trunk and a curtain of aerial roots. */
-export function buildBanyanBase(root: THREE.Group) {
-  const grass = new THREE.MeshStandardMaterial({ color: 0x3f5f36, roughness: 0.95 });
-  const bark = new THREE.MeshStandardMaterial({ color: 0x5c4330, roughness: 0.9 });
-  const ground = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 0.2, 48), grass);
-  ground.position.y = -0.1;
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.34, CROWN_BASE, 14), bark);
-  trunk.position.y = CROWN_BASE / 2;
-  const roots = times(9, (i) => {
-    const a = (i / 9) * Math.PI * 2;
-    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.03, 0.6, 6), bark);
-    r.position.set(Math.cos(a) * 0.42, 0.28, Math.sin(a) * 0.42);
-    r.rotation.set(Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25);
-    return r;
-  });
-  root.add(ground, trunk, ...roots);
-}
-
-/** A twig: a tapered cylinder from the parent knot up to the child knot. */
+/** A tapered cylinder from one point to another. */
 function makeTwig(from: THREE.Vector3, to: THREE.Vector3, radius: number, mat: THREE.Material) {
-  const len = from.distanceTo(to);
-  const twig = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.7, radius, len, 8), mat);
+  const twig = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.75, radius, from.distanceTo(to), 8), mat);
   twig.position.copy(from).lerp(to, 0.5);
   twig.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
   twig.castShadow = true;
   return twig;
+}
+
+/** The old trunk under the root knot, a few aerial roots and a small patch of grass. */
+function makeFoot() {
+  const grass = new THREE.MeshStandardMaterial({ color: 0x3f5f36, roughness: 0.95 });
+  const bark = new THREE.MeshStandardMaterial({ color: 0x5c4330, roughness: 0.9 });
+  const ground = new THREE.Mesh(new THREE.CylinderGeometry(GROUND, GROUND + 0.05, 0.1, 40), grass);
+  ground.position.y = -TRUNK - 0.05;
+  const trunk = makeTwig(new THREE.Vector3(0, -TRUNK, 0), new THREE.Vector3(0, 0, 0), 0.2, bark);
+  const roots = times(7, (i) => {
+    const a = (i / 7) * Math.PI * 2;
+    return makeTwig(new THREE.Vector3(Math.cos(a) * 0.12, -TRUNK * 0.45, Math.sin(a) * 0.12), new THREE.Vector3(Math.cos(a) * 0.42, -TRUNK, Math.sin(a) * 0.42), 0.035, bark);
+  });
+  return [ground, trunk, ...roots];
 }
 
 /** Disposes everything inside the canopy (each rebuild makes fresh geometry, materials and labels). */
@@ -77,36 +71,39 @@ export function clearCanopy(canopy: THREE.Group) {
   canopy.clear();
 }
 
-/** Builds the visible part of the banyan: one knot per member, one twig per parent → child, tags on choices. */
-export function fillCanopy(canopy: THREE.Group, knots: KonigKnot[], tags: Record<string, string>): BanyanRig {
+/** Builds the visible part of the banyan: one knot per member, one twig per parent → child, marks on choices. */
+export function fillCanopy(canopy: THREE.Group, knots: KonigKnot[], marks: Record<string, string>): BanyanRig {
   const spots = banyanLayout(knots);
   const vec = (id: string) => new THREE.Vector3(spots[id].x, spots[id].y, spots[id].z);
-  canopy.scale.setScalar(fitScale(spots, 2.4, 3.5));
-  canopy.position.set(0, CROWN_BASE, 0);
+  canopy.add(...makeFoot());
 
   const twigs = compact(
     map(knots, (k) => {
       if (k.parent === null) return null;
       const mat = new THREE.MeshStandardMaterial({ color: BARK.clone(), roughness: 0.85 });
-      canopy.add(makeTwig(vec(k.parent), vec(k.id), 0.07 * 0.82 ** k.depth, mat));
+      canopy.add(makeTwig(vec(k.parent), vec(k.id), Math.max(0.035, 0.11 * 0.9 ** k.depth), mat));
       return { id: k.id, mat };
     })
   );
   const knotRigs = map(knots, (k) => {
     const mat = new THREE.MeshStandardMaterial({ color: BARK.clone(), roughness: 0.6 });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.1 * 0.86 ** k.depth + (k.choice ? 0.05 : 0), 18, 12), mat);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(k.choice ? 0.2 : 0.14, 20, 14), mat);
     body.position.copy(vec(k.id));
     body.userData.knotId = k.id;
     body.castShadow = true;
     canopy.add(body);
-    const tag = tags[k.id];
-    if (tag !== undefined) {
-      const sprite = makeLabelSprite(tag, "#1d2a22", "#f6f0e4");
-      sprite.scale.set(0.5, 0.25, 1);
-      sprite.position.copy(vec(k.id)).add(new THREE.Vector3(0, 0.26, 0));
+    const mark = marks[k.id];
+    if (mark !== undefined) {
+      const sprite = makeMarkSprite(mark);
+      sprite.position.copy(vec(k.id));
       canopy.add(sprite);
     }
     return { id: k.id, mat, body };
   });
-  return { knots: knotRigs, twigs, targets: map(filter(knotRigs, (r) => tags[r.id] !== undefined), "body"), canopy };
+  return {
+    knots: knotRigs,
+    twigs,
+    targets: map(filter(knotRigs, (r) => marks[r.id] !== undefined), "body"),
+    frame: frameOf(knots, spots),
+  };
 }

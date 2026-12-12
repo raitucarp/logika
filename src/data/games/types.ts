@@ -25,7 +25,7 @@ export interface GameDefinition<Spec = unknown, Labels = Record<string, string>>
   sectionSlug: string;
   /** Module key in the game registry. */
   engine: "dermaga" | "candi" | "benteng" | "subak" | "cermin" | "jala" | "pasar" | "tikar" | "pendapa"
-    | "rempah" | "undak" | "kerabat";
+    | "rempah" | "undak" | "kerabat" | "tenun" | "beringin";
   title: string;
   subtitle: string;
   /** Genre label shown to players, e.g. "Teka-teki Sortir Waktu Nyata". */

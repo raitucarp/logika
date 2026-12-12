@@ -8,9 +8,8 @@ export interface TreesLink {
 
 /** A knot of the banyan = one member of the set A the tree lives on. */
 export interface TreesNode {
-  /** Single letter used in the math, e.g. "r". */
+  /** `id`: single letter used in the math, e.g. "r"; `name`: everyday name (plain text, no `$`). */
   id: string;
-  /** Everyday name shown beside the knot (plain text, no `$`). */
   name: string;
 }
 
@@ -123,13 +122,14 @@ export interface TreesKonigConfig {
   pathLabel: string;
   /** `{{x}}` is the tip, `{{k}}` its number of children. */
   choosePrompt: string;
-  /** Tag text for a child with infinitely many descendants (plain text, no `$`). */
+  /** Plain-text tags of a child: endless descendants, or `{{n}}` of them; 3D marks beside the knots. */
   infiniteTag: string;
-  /** `{{n}}` is the (finite) number of descendants. */
   finiteTag: string;
-  /** `{{x}}` the child picked, `{{n}}` its descendants. */
+  infiniteMark: string;
+  /** Said instead of a number wherever a count of descendants is endless. */
+  infiniteCount: string;
+  /** `{{x}}` the child picked and `{{n}}` its descendants; `{{x}}` the new tip. */
   deadEndNote: string;
-  /** `{{x}}` the new tip. */
   extendedNote: string;
   /** Shown once the path has `milestoneSteps` knots beyond the root; `{{n}}` is the step count. */
   milestoneSteps: number;
