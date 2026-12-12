@@ -1,4 +1,4 @@
-import { flatMap } from "lodash-es";
+import { flatMap, round } from "lodash-es";
 
 export { PATHWAY_GROUPS } from "@/data/catalog";
 
@@ -58,9 +58,13 @@ export const SECTOR_ACCENT_VARS = [
   "var(--accent-gold)",
 ];
 
+/**
+ * Point on a circle. Rounded to 3 decimals so server (Node) and browser
+ * trigonometry agree exactly and SVG attributes hydrate without mismatch.
+ */
 export function polar(r: number, angleDeg: number) {
   const rad = (angleDeg * Math.PI) / 180;
-  return { x: Math.cos(rad) * r, y: Math.sin(rad) * r };
+  return { x: round(Math.cos(rad) * r, 3), y: round(Math.sin(rad) * r, 3) };
 }
 
 export function quadPath(x1: number, y1: number, x2: number, y2: number, curveOffset: number) {
