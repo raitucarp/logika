@@ -3,6 +3,7 @@ import type { FormatDefinition, PartNode, SectionNode } from "@/data/catalog/typ
 import type { TopicContent } from "@/data/topic-schema";
 import { FORMAT_SEQUENCE, getSectionUrl } from "@/data/catalog";
 import navCopy from "@/data/copy/navigation.json";
+import seoCopy from "@/data/copy/seo.json";
 import { buildPageMetadata } from "./page-metadata";
 import { breadcrumbJsonLd, faqJsonLd, learningResourceJsonLd, type Crumb } from "./json-ld";
 import { markdownPathFor } from "./urls";
@@ -12,11 +13,22 @@ const slashed = (path: string) => (path.endsWith("/") ? path : `${path}/`);
 const home: Crumb = { name: navCopy.sectionPage.breadcrumbHome, path: "/" };
 const partPath = (part: PartNode) => `/${part.slug}/`;
 
+/**
+ * Search titles and descriptions say what a page teaches, in plain words; how it is
+ * presented (a story, a game) comes second. Pages without their own copy fall back to the catalog.
+ */
+const seoPages = seoCopy.pages;
+const partCopy = (part: PartNode) => (seoPages.parts as Record<string, { title: string; description: string }>)[part.slug];
+const sectionDescription = (section: SectionNode) =>
+  (seoPages.sections as Record<string, string>)[section.slug] ?? section.summary;
+const formatCopy = (fmt: FormatDefinition) =>
+  (seoPages.formats as Record<string, { label: string; note: string }>)[fmt.slug] ?? { label: fmt.title, note: fmt.description };
+
 export function partSeo(part: PartNode): { metadata: Metadata; jsonLd: object[] } {
   return {
     metadata: buildPageMetadata({
-      title: part.title,
-      description: part.description,
+      title: partCopy(part)?.title ?? part.title,
+      description: partCopy(part)?.description ?? part.description,
       path: partPath(part),
       imageKey: part.slug,
       imageAlt: part.realmName,
@@ -27,9 +39,10 @@ export function partSeo(part: PartNode): { metadata: Metadata; jsonLd: object[] 
 
 export function sectionSeo(part: PartNode, section: SectionNode, topic?: TopicContent) {
   const path = slashed(getSectionUrl(section));
+  const description = sectionDescription(section);
   const metadata = buildPageMetadata({
-    title: `${section.title}${navCopy.sectionPage.titleSuffix}`,
-    description: section.summary,
+    title: `${section.title}${seoPages.sectionTitleSuffix}`,
+    description,
     path,
     imageKey: section.slug,
     imageAlt: section.title,
@@ -39,12 +52,12 @@ export function sectionSeo(part: PartNode, section: SectionNode, topic?: TopicCo
     breadcrumbJsonLd([home, { name: part.title, path: partPath(part) }, { name: section.title }]),
     learningResourceJsonLd({
       name: section.title,
-      description: section.summary,
+      description,
       path,
       imageKey: section.slug,
       teaches: topic?.concepts.map((c) => c.label),
       isPartOf: { name: part.title, path: partPath(part) },
-      hasPart: FORMAT_SEQUENCE.map((f) => ({ name: f.title, path: slashed(getSectionUrl(section, f.slug)) })),
+      hasPart: FORMAT_SEQUENCE.map((f) => ({ name: formatCopy(f).label, path: slashed(getSectionUrl(section, f.slug)) })),
       sourceUrl: topic?.githubUrl,
     }),
   ];
@@ -54,9 +67,11 @@ export function sectionSeo(part: PartNode, section: SectionNode, topic?: TopicCo
 export function formatSeo(part: PartNode, section: SectionNode, fmt: FormatDefinition, topic?: TopicContent) {
   const path = slashed(getSectionUrl(section, fmt.slug));
   const sectionPath = slashed(getSectionUrl(section));
-  const description = `${fmt.description}${navCopy.formatPage.descriptionTopicPrefix}${section.title}.`;
+  const { label, note } = formatCopy(fmt);
+  const title = `${section.title}${seoPages.formatTitleSeparator}${label}`;
+  const description = `${sectionDescription(section)} ${note}`;
   const metadata = buildPageMetadata({
-    title: `${section.title} — ${fmt.title}`,
+    title,
     description,
     path,
     imageKey: section.slug,
@@ -69,14 +84,14 @@ export function formatSeo(part: PartNode, section: SectionNode, fmt: FormatDefin
       home,
       { name: part.title, path: partPath(part) },
       { name: section.title, path: sectionPath },
-      { name: fmt.title },
+      { name: label },
     ]),
     learningResourceJsonLd({
-      name: `${section.title} — ${fmt.title}`,
+      name: title,
       description,
       path,
       imageKey: section.slug,
-      resourceType: fmt.title,
+      resourceType: label,
       teaches: topic?.concepts.map((c) => c.label),
       isPartOf: { name: section.title, path: sectionPath },
       sourceUrl: topic?.githubUrl,
