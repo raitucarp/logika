@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { flatMap, map, max, once, reduce, sortBy, uniqBy } from "lodash-es";
 import { CROWN_Y } from "./cabinet";
 import { cordCurve } from "./cords";
-import { fitTag, ITEM_TOP, type Tag } from "./fixtures";
+import { fitTag, type Tag } from "./fixtures";
 import { screenBox, toScreen, unionBox, type ScreenBox } from "./frame";
 import { badgeY } from "./plaque";
 import { standY, type SceneHandles } from "./scene";
@@ -62,19 +62,12 @@ export function createRoom(spec: Spec, scene: SceneHandles) {
   const cabs = [...scene.cabinets.values()];
   const stand = ([x, z]: Tile) => new THREE.Vector3(x, standY(spec, [x, z]), z);
   const homes = uniqBy([...map(spec.cabinets, "at"), ...(spec.spots ?? [])], (t) => t.join(","));
-  const anchors = [...map(homes, (t) => stand(t).setY(stand(t).y + CROWN_Y)), ...map(spec.items, ({ at: [x, z] }) => new THREE.Vector3(x, ITEM_TOP, z))];
-  /** The highest point of every cord a cabinet might pull. */
-  const peaks = flatMap(anchors.slice(0, homes.length), (a) =>
-    map(
-      anchors.filter((b) => b.distanceTo(a) > 0.01),
-      (b) => toScreen(cordCurve(a, b).getPoint(0.5))
-    )
-  );
-  const tags: { tag: Tag; group: THREE.Object3D }[] = [
-    ...map([...scene.items.values()], (it) => ({ tag: it.tag, group: it.group })),
-    { tag: scene.lamp.tag, group: scene.lamp.group },
-    { tag: scene.stone.tag, group: scene.stone.group },
-  ];
+  /** The highest point of every cord a cabinet might pull (fruit ends sit above their tags). */
+  const peaks = () => {
+    const anchors = [...map(homes, (t) => stand(t).setY(stand(t).y + CROWN_Y)), ...map(spec.items, (it) => scene.anchorOf(it.id))];
+    return flatMap(anchors.slice(0, homes.length), (a) => map(anchors.filter((b) => b.distanceTo(a) > 0.01), (b) => toScreen(cordCurve(a, b).getPoint(0.5))));
+  };
+  const tags: { tag: Tag; group: THREE.Object3D }[] = [...scene.items.values(), scene.lamp, scene.stone];
   /** Fruits, lamp, stone and pedestals never move: measure their meshes once. */
   const still = once(() => screenBox(flatMap([...map(tags, "group"), ...map(scene.spots, "group")], meshesUnder)));
   const state = { badges: [] as Rect[] };
@@ -123,24 +116,30 @@ export function createRoom(spec: Spec, scene: SceneHandles) {
     state.badges = placed.badges;
   };
 
-  /** Screen box of the playable things and their labels. */
-  const box = (): ScreenBox => {
+  /** Screen box of every place a cabinet may stand (pedestals included), with room for a badge above it there. */
+  const homeBoxes = (): ScreenBox[] => {
     const width = max(map(cabs, (c) => c.plaque.badge.scale.x)) ?? 0;
     const height = cabs[0]?.plaque.badge.scale.y ?? 0;
-    // Every place a cabinet may stand (pedestals included), with room for a badge above it there.
-    const cabinetPoints = flatMap(homes, (t) => {
+    return map(homes, (t) => {
       const p = stand(t);
       const badge = toScreen(p.clone().setY(p.y + badgeY(height)));
-      return [
-        ...flatMap([-HALF, HALF], (dx) => flatMap([-HALF, HALF], (dz) => map([p.y, p.y + CROWN_Y], (y) => toScreen(new THREE.Vector3(p.x + dx, y, p.z + dz))))),
-        { sx: badge.sx - width / 2, sy: badge.sy - height / 2 },
-        { sx: badge.sx + width / 2, sy: badge.sy + height / 2 },
-      ];
+      return screenBox(
+        [],
+        [
+          ...flatMap([-HALF, HALF], (dx) => flatMap([-HALF, HALF], (dz) => map([p.y, p.y + CROWN_Y], (y) => toScreen(new THREE.Vector3(p.x + dx, y, p.z + dz))))),
+          { sx: badge.sx - width / 2, sy: badge.sy - height / 2 },
+          { sx: badge.sx + width / 2, sy: badge.sy + height / 2 },
+        ]
+      );
     });
+  };
+
+  /** Screen box of the playable things and their labels. */
+  const box = (): ScreenBox => {
     const words = [...map(tags, ({ tag }) => tag.sprite), ...scene.hall.texts];
-    const moving = unionBox(screenBox(words, [...cabinetPoints, ...peaks]), still());
+    const moving = reduce([...homeBoxes(), still()], unionBox, screenBox(words, peaks()));
     return reduce(state.badges, (b, r) => unionBox(b, asBox(r)), moving);
   };
 
-  return { size, box };
+  return { size, box, homeBoxes };
 }

@@ -2,16 +2,19 @@ import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeBlock, makeRisoMaterial, makeTree, makeWaterMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
+import { HOUSE_TOP, TREE_H, type Prop } from "./backdrop";
 
 /**
  * The alaman of Huta Hariara (site frame): a grassy yard on a clay plinth,
- * Lake Toba glittering behind the banyan, two rumah bolon with saddle roofs
- * on the left, trees and stones. Scenery is never framed (it may be cropped).
+ * Lake Toba glittering behind the banyan, rumah bolon with saddle roofs,
+ * trees and stones. The yard may be cropped; houses and trees stand where
+ * the plan found room for them whole (backdrop.ts).
  */
 
 const GRASS = "#b5c38a";
 const SHORE = "#d9c9a0";
 const WOOD = "#6e4628";
+const IJUK = "#4b3426";
 
 /** A rumah bolon: a house on stilts under a tall saddle roof with upswept ends, painted gorga on the gable. */
 function rumahBolon(palette: GamePalette) {
@@ -35,16 +38,16 @@ function rumahBolon(palette: GamePalette) {
   body.position.y = 0.5;
   const gorga = makeBlock(1.14, 0.08, 0.74, { color: palette.paper, halftone: 0.2 }, 0.02);
   gorga.position.y = 0.78;
-  const roof = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.5, 3, 1), makeRisoMaterial({ color: palette.ink, halftone: 0.5 })));
-  roof.rotation.set(0, 0, Math.PI / 2);
-  roof.scale.set(1, 1, 0.75);
-  roof.position.y = 1.18;
+  // A three-sided prism with its ridge up, running toward the viewer so the gable faces front: the saddle roof.
+  const prism = new THREE.CylinderGeometry(0.62, 0.62, 0.86, 3, 1).rotateX(Math.PI / 2).rotateZ(Math.PI);
+  const roof = shadowed(new THREE.Mesh(prism, makeRisoMaterial({ color: IJUK, halftone: 0.65 })));
+  roof.scale.set(1.05, 1.2, 1);
+  roof.position.y = HOUSE_TOP - 0.62 * 1.2;
   group.add(body, gorga, roof, ...stilts);
   return group;
 }
 
-/** `front`: a tree at the front-left corner (left out when the papan stands in front of the tray). */
-export function buildScenery(x0: number, x1: number, z1: number, palette: GamePalette, front = true) {
+export function buildScenery(x0: number, x1: number, z1: number, palette: GamePalette, props: Prop[]) {
   const group = new THREE.Group();
   const [z0, lakeZ] = [-4.4, -1.7];
   const plinth = makeBlock(x1 - x0 + 0.3, 0.5, z1 - z0 + 0.3, { color: palette.clay, halftone: 0.45 }, 0.15);
@@ -56,23 +59,11 @@ export function buildScenery(x0: number, x1: number, z1: number, palette: GamePa
   const lake = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, lakeZ - z0 - 0.4), makeWaterMaterial(palette.nila, palette.water, 0.95));
   lake.rotation.x = -Math.PI / 2;
   lake.position.set((x0 + x1) / 2, -0.14, (z0 + lakeZ - 0.4) / 2);
-  const houses = map([0, 1], (i) => {
-    const h = rumahBolon(palette);
-    h.position.set(x0 + 0.9 + i * 1.5, 0, -1.0 + i * 0.25);
-    return h;
+  const standing = map(props, (p) => {
+    const thing = p.kind === "house" ? rumahBolon(palette) : makeTree(palette.sage, palette.clay, TREE_H);
+    thing.position.set(p.x, 0, p.z);
+    return thing;
   });
-  const trees = map(
-    [
-      [x1 - 0.7, -1.1, 1.3],
-      [x1 - 1.6, -1.3, 1.05],
-      ...(front ? [[x0 + 0.6, z1 - 0.6, 1.0]] : []),
-    ],
-    ([x, z, h]) => {
-      const t = makeTree(palette.sage, palette.clay, h);
-      t.position.set(x, 0, z);
-      return t;
-    }
-  );
   const stoneGeo = new THREE.DodecahedronGeometry(0.16, 0);
   const stoneMat = makeRisoMaterial({ color: "#9a958c", halftone: 0.5 });
   const stones = map([-0.9, -0.6, 0.7, 1.0], (x, i) => {
@@ -81,6 +72,6 @@ export function buildScenery(x0: number, x1: number, z1: number, palette: GamePa
     s.scale.set(1, 0.6, 1);
     return s;
   });
-  group.add(plinth, grass, shore, lake, ...houses, ...trees, ...stones);
+  group.add(plinth, grass, shore, lake, ...standing, ...stones);
   return { group };
 }

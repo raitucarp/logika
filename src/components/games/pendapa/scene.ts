@@ -102,7 +102,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, portrait
     if (grand) grand.lid.rotation.x = -0.6 + Math.sin(elapsed * 1.5) * 0.08;
   };
 
-  /** World height of the smallest text (the crate's tag and the names in its baskets). */
+  /** World height of the crate's small print at its wide size; portrait tablets stop zooming on it. */
   const finestText = () => TEXT.tiny * mode.ui;
 
   return { scribes, floor, tray, crate, gong, slots, tiles, grand, courier, hover, holding, spots, setPrompt: prompt.set, relayout, frameBounds, finestText, tick };

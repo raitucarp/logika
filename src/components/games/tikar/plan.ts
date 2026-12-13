@@ -49,10 +49,10 @@ export const plateSpot = (axis: "row" | "col", i: number, len: number): [number,
 /** Screen turn of row plates and column plates (they read along their row or column). */
 export const plateTilt = (axis: "row" | "col") => (axis === "row" ? -TILT : TILT);
 
-/** Plates use tight sprites (see tight.ts): a 64 px font on a 74 px canvas with 18 px side padding. */
+/** Plates use tight sprites (see tight.ts): a 64 px font on a 74 px canvas with 14 px side padding. */
 export const TIGHT = { pill: 70 / 74, glyph: 64 / 74, padW: 4 / 74 };
 /** Width ratio of a tight sprite, from the ratio of the ordinary sprite of the same text. */
-const tightRatio = (r: number) => (96 * r - 21.6) / 74;
+const tightRatio = (r: number) => (96 * r - 29.6) / 74;
 
 /** Plate size: glyphs as tall as the other texts, but never thicker than the gap between two rows. */
 export const plateSize = (u: number) => Math.min((u * GLYPH) / TIGHT.glyph, (ROW_SPACING - 0.03) / TIGHT.pill);
@@ -88,10 +88,14 @@ export function loomRects(n: number, t: TextRatios, u: number) {
   return { outline: loomOutline(n), rowPlates: plates("row"), colPlates: plates("col"), cursors };
 }
 
-/** An axis name along its beam, beyond the plates: one line when it fits the beam, else its parts stacked. */
-function axisName(n: number, name: TextRatios["rows"], plates: Rect[], u: number, axis: "row" | "col", slide: number) {
+/**
+ * An axis name along its beam, beyond the plates: one line when it fits the
+ * beam (unless `split`), else its parts stacked, which are shorter and slide
+ * further from the loom's top corner.
+ */
+function axisName(n: number, name: TextRatios["rows"], plates: Rect[], u: number, axis: "row" | "col", slide: number, split: boolean) {
   const beamLen = (n + 0.7) * UNIT;
-  const lines = (name.one - PILL.w) * u <= beamLen + 0.4 ? [name.one] : name.split;
+  const lines = !split && (name.one - PILL.w) * u <= beamLen + 0.4 ? [name.one] : name.split;
   const rot = axis === "row" ? TILT : -TILT;
   const nrm = { x: -Math.sin(rot), y: Math.cos(rot) };
   // Centred on the beam, then slid toward its outer end so the inner end keeps low, clear of the board.
@@ -108,10 +112,10 @@ function axisName(n: number, name: TextRatios["rows"], plates: Rect[], u: number
 }
 
 /** The loom with its plates, names and hover signs, and the obstacles the panels must keep clear of. */
-export function loomPart(n: number, t: TextRatios, u: number, slide: number) {
+export function loomPart(n: number, t: TextRatios, u: number, slide: number, split = false) {
   const loom = loomRects(n, t, u);
-  const rows = axisName(n, t.rows, loom.rowPlates, u, "row", slide);
-  const cols = axisName(n, t.cols, loom.colPlates, u, "col", slide);
+  const rows = axisName(n, t.rows, loom.rowPlates, u, "row", slide, split);
+  const cols = axisName(n, t.cols, loom.colPlates, u, "col", slide, split);
   const solid = [...loom.outline, ...loom.rowPlates, ...loom.colPlates, ...loom.cursors, ...rows, ...cols];
   return { u, loom, rows, cols, solid, bounds: boxOf(map(solid, boundsOf)) };
 }

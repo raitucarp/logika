@@ -12,10 +12,12 @@ import type { Labels } from "./types";
 /**
  * What a cast leaves behind on its crossing: a buoy with the ripple reading
  * (empty net), a reef rock (torn net) or a tick (caught). Kept per crossing so
- * hovering it can re-explain what happened there. The three-number readings
- * of a layered bay are too wide for their neighbours at a readable size:
- * only the newest one and the one under the pointer or aim are shown, slid
- * sideways (or lifted) if needed to clear the axis signs.
+ * hovering it can re-explain what happened there. Every reading of a flat
+ * bay is shown while, capped to the gap between neighbours, it stays
+ * readable. Otherwise (three-number readings of a layered bay, or a small
+ * canvas) the readings are sparse: only the newest one and the one under
+ * the pointer or aim are shown, at full size, slid sideways (or lifted) if
+ * needed to clear the axis signs.
  */
 
 export type MarkKind = "miss" | "reef" | "caught";
@@ -23,12 +25,12 @@ export type MarkKind = "miss" | "reef" | "caught";
 const READING = 0.22;
 /** Screen height of the reading's centre above its crossing (it grows upward from the flag). */
 const readingSy = (h: number) => Math.max(0.474, 0.36 + h / 2);
-/** Flat bays: neighbouring readings sit 0.41 screen units apart, so never taller than that. */
-const capOf = (layout: Layout) => (layout.layers === 1 ? 0.4 : Infinity);
+/** Neighbouring readings sit 0.41 screen units apart: all of them shown, none is taller than this. */
+export const READING_CAP = 0.4;
 
-/** Screen height of a reading's top edge above its crossing. */
-export const readingTop = (fit: TextFit, layout: Layout) => {
-  const h = READING * grown(READING, fit, capOf(layout));
+/** Screen height of a reading's top edge above its crossing (at most). */
+export const readingTop = (fit: TextFit) => {
+  const h = READING * grown(READING, fit);
   return readingSy(h) + h / 2;
 };
 
@@ -38,13 +40,13 @@ const boxOf = (s: THREE.Sprite) => {
   return { x0: c.sx - s.scale.x / 2, x1: c.sx + s.scale.x / 2, y0: c.sy - s.scale.y / 2, y1: c.sy + s.scale.y / 2 };
 };
 /** Sideways first, then lifted: screen offsets [dx, dy] tried in turn. */
-const SHIFTS = flatMap([0, 0.3, 0.6, 0.9], (dy) => map([0, ...flatMap(range(1, 10), (i) => [i * 0.2, -i * 0.2])], (dx) => [dx, dy]));
+const SHIFTS = flatMap([0, 0.3, 0.6, 0.9, 1.2, -0.3], (dy) => map([0, ...flatMap(range(1, 13), (i) => [i * 0.2, -i * 0.2])], (dx) => [dx, dy]));
 
 /** `signs`: the axis and layer signs a reading must not cover. */
 export function createMarks(root: THREE.Group, layout: Layout, palette: GamePalette, labels: Labels, fit: TextFit, signs: THREE.Sprite[]) {
   const marks = new Map<string, THREE.Object3D>();
   const readings = new Map<string, THREE.Sprite>();
-  const keys = { latest: "", focus: "" };
+  const keys = { latest: "", focus: "", sparse: layout.layers > 1 };
 
   const buoy = (text: string) => {
     const g = new THREE.Group();
@@ -53,7 +55,6 @@ export function createMarks(root: THREE.Group, layout: Layout, palette: GamePale
     const flag = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.22, 6), makeRisoMaterial({ color: palette.ink })));
     flag.position.y = 0.3;
     const sign = textSprite(text, { color: palette.ink, background: palette.paper, border: palette.gold, size: READING });
-    sign.userData.cap = capOf(layout);
     g.add(ball, flag, sign);
     return { g, sign };
   };
@@ -84,8 +85,9 @@ export function createMarks(root: THREE.Group, layout: Layout, palette: GamePale
   const sync = () => {
     const boxes = map(signs, boxOf);
     readings.forEach((s, key) => {
+      s.userData.cap = keys.sparse ? undefined : READING_CAP;
       fitText(s, fit);
-      s.visible = layout.layers === 1 || key === keys.latest || key === keys.focus;
+      s.visible = !keys.sparse || key === keys.latest || key === keys.focus;
       const at = s.parent?.position ?? new THREE.Vector3();
       const y = liftFor(readingSy(s.scale.y));
       const c = toScreen(at.x, at.y + y, at.z);
@@ -130,5 +132,11 @@ export function createMarks(root: THREE.Group, layout: Layout, palette: GamePale
   };
 
   const has = (cell: Cell) => marks.has(cellKey(cell));
-  return { put, has, focus, sync };
+  /** Show only the newest and focused readings (always so in a layered bay). */
+  const spread = (sparse: boolean) => {
+    keys.sparse = layout.layers > 1 || sparse;
+    sync();
+  };
+
+  return { put, has, focus, sync, spread };
 }

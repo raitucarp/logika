@@ -48,6 +48,8 @@ interface Look {
 export function makeCrate(objects: ObjectSpec[], palette: GamePalette, look: Look) {
   const ui = () => look.ui;
   const flat = () => look.spots.portrait;
+  // On phones the crate's small print is written as large as the other names.
+  const fine = () => (flat() ? TEXT.small : TEXT.tiny);
   const group = new THREE.Group();
   group.rotation.y = FACE;
   const floor = makeBlock(2.3, 0.1, 1.2, { color: "#9c6b3f", halftone: 0.4 }, 0.06);
@@ -66,7 +68,7 @@ export function makeCrate(objects: ObjectSpec[], palette: GamePalette, look: Loo
   const fillBasket = (content: THREE.Group, ids: string[], spread: number) => {
     clear(content);
     compact(map(ids, byId)).forEach((obj, i, all) => {
-      const t = makeObjectToken(obj, palette, ui(), 0.85, 0.5 + (flat() ? 0 : i * 0.42 * ui()), TEXT.tiny);
+      const t = makeObjectToken(obj, palette, ui(), 0.85, 0.5 + (flat() ? 0 : i * 0.42 * ui()), fine());
       t.group.position.x = all.length > 1 ? (i - 0.5) * spread : 0;
       content.add(t.group);
     });
@@ -80,7 +82,7 @@ export function makeCrate(objects: ObjectSpec[], palette: GamePalette, look: Loo
     }
     sprites[slot] = null;
     if (!text) return;
-    const base = slot === "label" ? TEXT.sign : TEXT.tiny;
+    const base = slot === "label" ? TEXT.sign : fine();
     const s = sized(makeTextSprite(text, { color: palette.ink, background: bg, border: palette.ink, size: base * ui() }), base);
     s.position.set(0, y, z);
     s.material.depthTest = false;

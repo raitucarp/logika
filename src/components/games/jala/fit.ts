@@ -15,7 +15,7 @@ export interface TextFit {
 
 /** Phone portrait fits: layered bays are drawn smaller, so their floor is higher. */
 export const PHONE_FIT: TextFit = { k: 1.3, floor: 0.44 };
-export const PHONE_DEEP_FIT: TextFit = { k: 1.3, floor: 0.65 };
+export const PHONE_DEEP_FIT: TextFit = { k: 1.3, floor: 0.7 };
 
 /** Growth of text `size` units tall under a fit, never past `cap`. */
 export const grown = (size: number, fit: TextFit, cap = Infinity) =>

@@ -31,8 +31,8 @@ export function buildScene(stage: IsoStage, spec: Spec, plan: Plan, tween: Tween
   const climb = spec.climb ? createClimbView(palette, ui, tween, plan.climb) : null;
   const panel = makePanel(palette, ui, plan.panel);
   panel.group.position.copy(plan.panelAt);
-  const { x0, x1, z1, front } = plan.scenery;
-  const scenery = buildScenery(x0, x1, z1, palette, front);
+  const { x0, x1, z1, props } = plan.scenery;
+  const scenery = buildScenery(x0, x1, z1, palette, props);
   const ring = makeMarker(palette.ink, 0.5);
   ring.visible = false;
   site.add(scenery.group, board.group, panel.group, ring, ...(seeds ? [seeds.group] : []));

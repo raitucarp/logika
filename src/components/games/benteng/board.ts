@@ -89,7 +89,8 @@ export function buildIsland(root: THREE.Object3D, spec: Spec, path: PathGeo, pal
   sea.position.set(COLS / 2, -0.45, ROWS / 2);
   const board = shadowed(makeBoard(COLS, ROWS, palette.sage, palette.clay), false, true);
   const pads = makePads(spec, palette);
-  const first = path.segments[0].from;
-  root.add(sea, board, ...paving(path, palette), cave(first, palette), gate(path, palette), ...pads, ...palms(path, spec, palette));
-  return { pads };
+  const backdrop = [board, ...paving(path, palette), cave(path.segments[0].from, palette), gate(path, palette)];
+  const trees = palms(path, spec, palette);
+  root.add(sea, ...backdrop, ...pads, ...trees);
+  return { pads, backdrop, trees };
 }

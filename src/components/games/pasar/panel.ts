@@ -92,16 +92,16 @@ export function badgeSprite(row: BadgeRow, style: RowStyle, worldHeight: number)
     ctx.lineWidth = 3;
     ctx.strokeStyle = style.ink;
     ctx.stroke();
-    text(ctx, row.glyph, 38, 36, row.glyphInk, "center");
+    text(ctx, row.glyph, 38, 40, row.glyphInk, "center");
     text(ctx, row.name, 76, 42, style.ink);
     if (row.tag) {
-      ctx.font = `700 38px ${FONT}`;
+      ctx.font = `700 40px ${FONT}`;
       const w = ctx.measureText(row.tag).width + 28;
       ctx.fillStyle = row.tagFill;
       ctx.beginPath();
       ctx.roundRect(style.width - w - 10, 8, w, ROW_PX - 16, 22);
       ctx.fill();
-      text(ctx, row.tag, style.width - 10 - w / 2, 38, row.tagInk, "center");
+      text(ctx, row.tag, style.width - 10 - w / 2, 40, row.tagInk, "center");
     }
   }
   return toSprite(canvas, worldHeight);

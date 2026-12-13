@@ -1,4 +1,5 @@
 import { flatMap, map, maxBy, some } from "lodash-es";
+import { backdropOf, seenBy } from "./backdrop";
 import { viewOf } from "./frame";
 import { TEXT_MIN } from "./layout";
 import { REFERENCE, type ScreenBox, type Shape } from "./look";
@@ -53,9 +54,17 @@ function search(spec: Spec, labels: Labels, shape: Shape): Scored {
   return climb(0, []);
 }
 
+/** Backdrop houses and trees where every canvas of the shape shows them whole; the yard reaches under them. */
+const withBackdrop = (p: Scored, shape: Shape): Scored => {
+  const seen = seenBy(p.box, shape);
+  const props = backdropOf(p.rects, seen);
+  const reach = { x0: Math.min(p.scenery.x0, seen.sx0 - 0.3), x1: Math.max(p.scenery.x1, seen.sx1 + 0.3) };
+  return { ...p, scenery: { ...p.scenery, ...reach, props } };
+};
+
 export function bestPlan(spec: Spec, labels: Labels, shape: Shape) {
   const mine = known.get(spec) ?? {};
-  const plan = mine[shape] ?? search(spec, labels, shape);
+  const plan = mine[shape] ?? withBackdrop(search(spec, labels, shape), shape);
   known.set(spec, { ...mine, [shape]: plan });
   return plan;
 }

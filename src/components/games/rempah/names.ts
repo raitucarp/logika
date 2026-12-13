@@ -31,7 +31,7 @@ export interface SignSpot {
 export const ALONG = [0.5, 0.35, 0.65];
 
 /** Above / below the island, and sideways by this many half stack widths, in order of preference. */
-const SPOTS = flatMap([0, 1, -1, 2, -2], (k): [boolean, number][] => [[false, k], [true, k]]);
+const SPOTS = flatMap([0, 1, -1, 2, -2, 0.5, -0.5], (k): [boolean, number][] => [[false, k], [true, k]]);
 const LIFTS = [0, 1, -1, 2, -2];
 
 /** Screen box of an island body (sand ring up to the roof). */
@@ -46,7 +46,7 @@ export const signBox = (h: HarbourView, s: THREE.Sprite): ScreenBox => {
   return { sx0: c.sx - s.scale.x / 2, sx1: c.sx + s.scale.x / 2, sy0: c.sy - s.scale.y / 2, sy1: c.sy + s.scale.y / 2 };
 };
 
-const signsOf = (h: HarbourView, flags: boolean) => (flags ? [...h.signs, ...h.flags] : h.signs);
+const signsOf = (h: HarbourView, flags: boolean) => (flags ? [...h.signs(), ...h.flags] : h.signs());
 
 export const unionBox = (boxes: ScreenBox[]): ScreenBox => ({
   sx0: min(map(boxes, "sx0")) ?? -5,
@@ -74,8 +74,8 @@ const overlap = (a: ScreenBox, b: ScreenBox) =>
 
 const costOf = (mine: ScreenBox[], others: ScreenBox[]) => sum(flatMap(mine, (m) => map(others, (o) => overlap(m, o))));
 
-/** Places the signs at text scale `ui` (names times `nameK`) and returns the season signs' spots. */
-export function placeSigns(harbours: HarbourView[], ui: number, nameK: number, flags: boolean, seasons: SeasonSign[]) {
+/** Places the signs at text scale `ui` (smaller names and broken tags on a `tall` screen) and returns the season signs' spots. */
+export function placeSigns(harbours: HarbourView[], ui: number, tall: boolean, flags: boolean, seasons: SeasonSign[]) {
   const islands = map(harbours, islandBox);
   const [hw, hh] = [0.75 * ui, (TEXT.sign / 2 + 0.03) * ui];
   /** Each season sign at its first clear spot (or the least covered one). */
@@ -101,16 +101,16 @@ export function placeSigns(harbours: HarbourView[], ui: number, nameK: number, f
       harbours,
       (acc: { boxes: ScreenBox[]; cost: number }, h, i) => {
         const others = [...filter(islands, (_, j) => j !== i), ...avoid, ...acc.boxes];
-        h.setUi(ui, false, 0, nameK);
+        h.setUi(ui, false, 0, tall);
         const mine = unionBox(map(signsOf(h, flags), (s) => signBox(h, s)));
         const half = (mine.sx1 - mine.sx0) / 2;
         const tries = map(SPOTS, ([below, k]) => {
-          h.setUi(ui, below, k * half, nameK);
+          h.setUi(ui, below, k * half, tall);
           const boxes = map(signsOf(h, flags), (s) => signBox(h, s));
           return { below, shift: k * half, boxes, cost: costOf(boxes, others) };
         });
         const best = find(tries, (t) => t.cost === 0) ?? minBy(tries, "cost") ?? tries[0];
-        h.setUi(ui, best.below, best.shift, nameK);
+        h.setUi(ui, best.below, best.shift, tall);
         return { boxes: [...acc.boxes, ...best.boxes], cost: acc.cost + best.cost };
       },
       { boxes: [], cost: 0 }

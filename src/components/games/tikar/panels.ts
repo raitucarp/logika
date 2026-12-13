@@ -17,7 +17,7 @@ export function panelSizes(t: TextRatios, u: number) {
     boardH: lines * u + (lines - 1) * 0.1 * u + 0.3 * u,
     cellW: (max([...t.slots, t.bell]) ?? 4) * u,
     colGap: Math.max(0.4, 0.4 * u),
-    rowGap: Math.max(0.28, 0.25 * u),
+    rowGap: Math.max(0.24, 0.25 * u),
   };
 }
 

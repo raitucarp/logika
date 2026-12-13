@@ -12,6 +12,9 @@ import { TALL } from "./frame";
 /** Glyphs are 2/3 of a text sprite's height. */
 const SPRITE_PER_GLYPH = 1.5;
 
+/** Sprite height (CSS px) of a 12 px glyph: no in-world text may be smaller. */
+export const MIN_SPRITE_PX = 12 * SPRITE_PER_GLYPH;
+
 /** Phone canvases: narrow and portrait. */
 export const isPhone = (w: number, h: number) => w < 500 && w / h < TALL;
 

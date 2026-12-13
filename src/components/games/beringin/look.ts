@@ -1,4 +1,5 @@
 import type * as THREE from "three";
+import type { Prop } from "./backdrop";
 import type { Tree } from "./tree";
 
 /**
@@ -99,7 +100,8 @@ export interface Plan {
   panelAt: THREE.Vector3;
   /** Card lines the papan shows while grafting. */
   roster: number;
-  scenery: { x0: number; x1: number; z1: number; front: boolean };
+  /** The yard (site x range, front edge) and the backdrop houses and trees standing whole in the frame. */
+  scenery: { x0: number; x1: number; z1: number; props: Prop[] };
   /** What the camera frames. */
   box: ScreenBox;
 }

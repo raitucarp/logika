@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { compact, forEach, join, map } from "lodash-es";
+import { compact, forEach, includes, join, map, uniq, without } from "lodash-es";
 import { makeBlock, makeMarker, makeRisoMaterial, makeTextSprite, makeToken, makeTree, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { screenRight } from "./frame";
@@ -23,6 +23,8 @@ const WOOD = "#a8743f";
 const NAME_UP = 1.1;
 const ROOF_UP = 0.62;
 const FRONT_DOWN = 0.36;
+/** Names shrink a little on tall screens, where the sea is narrow. */
+const TALL_NAME = 0.85;
 
 export interface HarbourView {
   id: string;
@@ -30,9 +32,9 @@ export interface HarbourView {
   setSelected: (on: boolean) => void;
   setV: (state: "in" | "out" | "hide") => void;
   /** Resizes the signs for a text scale and hangs them above or below the island. */
-  setUi: (ui: number, below: boolean, shift?: number, nameK?: number) => void;
-  /** The name and tag, and the V flags (shown in the ledger-copying task only), for placement checks. */
-  signs: THREE.Sprite[];
+  setUi: (ui: number, below: boolean, shift?: number, tallScreen?: boolean) => void;
+  /** The name and tag lines, and the V flags (shown in the ledger-copying task only), for placement checks. */
+  signs: () => THREE.Sprite[];
   flags: THREE.Sprite[];
   tick: (elapsed: number, index: number) => void;
 }
@@ -89,7 +91,11 @@ export function makeHarbour(spec: HarbourSpec, labels: Labels, palette: GamePale
     spec.ready ? fill(labels.tagReady, { d: spec.ready }) : "",
     spec.spring ? labels.tagSpring : "",
   ]);
-  const infoTag = info.length ? tag(join(info, " · "), palette.paper, palette.nila, palette.ink, TEXT.info) : null;
+  const infoTag = (text: string) => tag(text, palette.paper, palette.nila, palette.ink, TEXT.info);
+  const wide = info.length ? [infoTag(join(info, " · "))] : [];
+  // Tall screens: a tag of three facts breaks in two lines (the ready day under the rest).
+  const ready = spec.ready ? fill(labels.tagReady, { d: spec.ready }) : "";
+  const tall = ready && info.length > 1 ? map([join(without(info, ready), " · "), ready], infoTag) : wide;
   const vIn = tag(labels.inV, palette.paper, palette.sage, palette.ink, TEXT.flag);
   const vOut = tag(labels.notInV, palette.paper, palette.soga, palette.ink, TEXT.flag);
   vIn.visible = vOut.visible = false;
@@ -97,22 +103,28 @@ export function makeHarbour(spec: HarbourSpec, labels: Labels, palette: GamePale
   ring.position.y = 0.08;
   ring.visible = false;
   const hit = hitVolume(0.62, 0.8);
-  group.add(body, name, vIn, vOut, ring, hit, ...compact([infoTag]));
+  group.add(body, name, vIn, vOut, ring, hit, ...uniq([...wide, ...tall]));
   group.position.set(spec.at[0], 0, spec.at[1]);
-  const signs = map(compact([name, infoTag, vIn, vOut]), (s) => ({ s, base: s.scale.clone() }));
+  const signs = map(uniq([name, ...wide, ...tall, vIn, vOut]), (s) => ({ s, base: s.scale.clone() }));
+  const shown = { infos: wide };
   /**
    * The name with the V flag right of it, the tag under them: over the roof,
    * or in front of the island (the signs ignore depth, so they show over the
    * water), moved `shift` screen units sideways when a neighbour is in the
-   * way. `nameK` shrinks the name on tall screens. Half heights plus a hair
-   * of gap.
+   * way. On `tallScreen`s the name is a little smaller and long tags break.
+   * Half heights plus a hair of gap.
    */
-  const setUi = (ui: number, below: boolean, shift = 0, nameK = 1) => {
+  const setUi = (ui: number, below: boolean, shift = 0, tallScreen = false) => {
+    const nameK = tallScreen ? TALL_NAME : 1;
+    shown.infos = tallScreen ? tall : wide;
+    forEach(uniq([...wide, ...tall]), (s) => {
+      s.visible = includes(shown.infos, s);
+    });
     forEach(signs, ({ s, base }) => s.scale.copy(base).multiplyScalar(s === name ? ui * nameK : ui));
     const [n, i, gap] = [(TEXT.name / 2) * ui * nameK, (TEXT.info / 2) * ui, 0.03 * ui];
-    const at = below ? -(FRONT_DOWN + n) : Math.max(NAME_UP, ROOF_UP + gap + (infoTag ? 2 * i + gap : 0) + n);
+    const at = below ? -(FRONT_DOWN + n) : Math.max(NAME_UP, ROOF_UP + gap + shown.infos.length * (2 * i + gap) + n);
     name.position.copy(screenRight(shift)).setY(at * UPW);
-    if (infoTag) infoTag.position.copy(screenRight(shift)).setY((at - n - gap - i) * UPW);
+    forEach(shown.infos, (s, k) => s.position.copy(screenRight(shift)).setY((at - n - gap - i - k * (2 * i + gap)) * UPW));
     forEach([vIn, vOut], (f) => f.position.copy(screenRight(shift + (name.scale.x + f.scale.x) / 2 + gap)).setY(at * UPW));
   };
   setUi(1, false);
@@ -122,7 +134,7 @@ export function makeHarbour(spec: HarbourSpec, labels: Labels, palette: GamePale
     group,
     setSelected: (on) => (ring.visible = on),
     setUi,
-    signs: compact([name, infoTag]),
+    signs: () => [name, ...shown.infos],
     flags: [vIn, vOut],
     setV: (state) => {
       vIn.visible = state === "in";

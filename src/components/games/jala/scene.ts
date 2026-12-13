@@ -8,11 +8,11 @@ import { createCursor } from "./cursor";
 import { fitText, PHONE_DEEP_FIT, PHONE_FIT, type TextFit } from "./fit";
 import { frameView, screenBox } from "./frame";
 import { makeLayout } from "./layout";
-import { createMarks } from "./marks";
+import { createMarks, READING_CAP } from "./marks";
 import { boardPlans, type Plan } from "./plan";
 import { buildRopes } from "./ropes";
 import { buildShore } from "./shore";
-import { floorFor, isPhone } from "./sizing";
+import { floorFor, isPhone, MIN_SPRITE_PX } from "./sizing";
 import type { Labels, Spec } from "./types";
 
 /**
@@ -64,6 +64,8 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     const phone = layers > 1 ? PHONE_DEEP_FIT : PHONE_FIT;
     const plan = compose(isPhone(w, h) ? phone : sized(floorFor(w, h, shown)), w, h);
     shore.place(plan);
+    // Readings capped to fit between neighbours would drop under the target size here: show fewer, larger ones.
+    marks.spread(READING_CAP * frameView(plan.box, w, h).ppu < MIN_SPRITE_PX);
     return plan.box;
   };
 

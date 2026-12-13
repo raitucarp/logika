@@ -90,7 +90,7 @@ export function familyRows(t: Tree, lh: number, limit: number, tagged: string[])
   return out;
 }
 
-const meets = (a: Rect, b: Rect, pad: number) => a.x0 < b.x1 + pad && b.x0 < a.x1 + pad && a.y0 < b.y1 + pad && b.y0 < a.y1 + pad;
+export const meets = (a: Rect, b: Rect, pad: number) => a.x0 < b.x1 + pad && b.x0 < a.x1 + pad && a.y0 < b.y1 + pad && b.y0 < a.y1 + pad;
 
 /** True when two text rects, or a text rect and a solid one, overlap (solid pairs may touch). */
 export const clash = (rects: Rect[], pad = 0.02) =>

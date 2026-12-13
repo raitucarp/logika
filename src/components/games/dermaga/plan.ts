@@ -25,7 +25,7 @@ export const PLAN = {
   /** Screen rise from the belt line to the warehouse fronts: room for the crates' numerals and label. */
   rise: 2.0,
   /** Screen height of a crate's label above the belt line (clear of the numerals of the crates beside it). */
-  tag: 1.6,
+  tag: 1.62,
   gap: 0.1,
   lineGap: 0.04,
   indent: 0.4,
@@ -34,7 +34,7 @@ export const PLAN = {
   /** Wide screens: room between the harbour and the standing board, and where the board stands. */
   side: 0.5,
   standZ: -2.0,
-  size: { sign: 0.48, tag: 0.48, boat: 0.49, badge: 0.48, numeral: 0.44 },
+  size: { sign: 0.48, tag: 0.48, boat: 0.49, badge: 0.48, numeral: 0.48 },
 };
 
 export interface Plan {

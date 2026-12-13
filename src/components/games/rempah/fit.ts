@@ -1,4 +1,4 @@
-import { clamp, map, max, maxBy, memoize, min, range } from "lodash-es";
+import { clamp, flatMap, map, max, maxBy, memoize, min, range, times } from "lodash-es";
 import { match } from "ts-pattern";
 import type { IsoStage } from "../engine";
 import { frameView, isTall, type ScreenBox } from "./frame";
@@ -11,11 +11,12 @@ import type { Spec } from "./types";
 
 /**
  * Text scale, board arrangement and camera for the canvas size. Text is sized
- * from real CSS pixels: the smallest sign reaches about 11 px on a phone,
+ * from real CSS pixels: the smallest sign reaches about 12.3 px on a phone,
  * 14–15 px on a tablet and 13–16 px on laptop and desktop canvases. On wide
  * canvases the two boards hang in a column right of the sea, in a row right
- * of it, or in a row below it; on tall ones one board at a time below the
- * sea (two or three lane pairs a row) — whichever shows the sea largest.
+ * of it, or in a row below it; on tall ones one sheet at a time below the
+ * sea (two or three lane pairs a row, ledger pages of any length, three or
+ * two rows) — whichever shows the sea largest.
  */
 
 export type Arrangement = "column" | "beside" | "below" | "stack";
@@ -38,15 +39,15 @@ interface Spot {
 const SMALLEST = min(Object.values(TEXT)) ?? 0.26;
 
 /** Font size (CSS px) wanted for the smallest sign on a canvas. */
-export const targetPx = (w: number, h: number) => (isTall(w, h) ? 8 + w / 110 : clamp(w / 75, 11, 18));
+export const targetPx = (w: number, h: number) => (isTall(w, h) ? Math.max(12.3, 8 + w / 110) : clamp(w / 75, 11, 18));
 
 /** A glyph is 2/3 of a sign's height. */
 const fontPx = (ui: number, ppu: number) => (SMALLEST * ui * ppu * 2) / 3;
 
 const plansOf = (w: number, h: number): Plan[] =>
   isTall(w, h)
-    ? map([2, 3], (perRow) => ({ how: "stack" as const, mode: { tall: true, perRow } }))
-    : map(["column", "beside", "below"] as Arrangement[], (how) => ({ how, mode: { tall: false, perRow: 2 } }));
+    ? flatMap([2, 3], (perRow) => map([Infinity, 3, 2], (pageRows) => ({ how: "stack" as const, mode: { tall: true, perRow, pageRows } })))
+    : map(["column", "beside", "below"] as Arrangement[], (how) => ({ how, mode: { tall: false, perRow: 2, pageRows: Infinity } }));
 
 /** Top-left corners of the ledger and the order board round the sea box. */
 export const spotsOf = (sea: ScreenBox, ledger: Size, orders: Size, gap: number, how: Arrangement): [Spot, Spot] =>
@@ -73,18 +74,20 @@ export function createFit(stage: IsoStage, spec: Spec, scene: Scene, view: View,
     { ...state, phase: "voyage" },
     { ...state, phase: "voyage", voyage: { ...state.voyage, done: range(spec.orders.length) } },
   ];
-  /** Largest ledger and order board of a board mode, at text scale 1 (they grow in proportion with the text). */
+  /** Largest ledger and order board (any sheet) of a board mode, at text scale 1 (they grow in proportion with the text). */
   const sizesOf = memoize(
     (mode: BoardMode): [Size, Size] => {
       Object.assign(scene.mode, mode);
-      const sizes = map(looks, (look) => {
-        view.sync(look);
-        return [scene.ledger.size(), scene.orders.size()];
-      });
+      const sizes = flatMap(looks, (look) =>
+        times(view.sheetCount(look), (sheet) => {
+          view.sync({ ...look, tab: { phase: look.phase, sheet } });
+          return [scene.ledger.size(), scene.orders.size()];
+        })
+      );
       view.sync(state);
       return [largest(map(sizes, 0), 1 / current.ui), largest(map(sizes, 1), 1 / current.ui)];
     },
-    (mode) => `${mode.tall}|${mode.perRow}`
+    (mode) => `${mode.tall}|${mode.perRow}|${mode.pageRows}`
   );
   const current = { ui: 1 };
 
@@ -110,7 +113,7 @@ export function createFit(stage: IsoStage, spec: Spec, scene: Scene, view: View,
       const now = { ...at, ui, cam, px: fontPx(ui, cam.ppu) };
       if (left === 0 || Math.abs(now.px - want) < 0.01 * want || (ui <= floor && now.px >= want)) return now;
       const lift = prev && Math.abs(Math.log(ui / prev.ui)) > 1e-4 ? Math.log(now.px / prev.px) / Math.log(ui / prev.ui) : 1;
-      return round(clamp(ui * (want / now.px) ** (1 / clamp(lift, 0.15, 1)), floor, 3), now, left - 1);
+      return round(clamp(ui * (want / now.px) ** (1 / clamp(lift, 0.15, 1)), floor, 4), now, left - 1);
     };
     return round(1, null, 6);
   };
@@ -118,7 +121,10 @@ export function createFit(stage: IsoStage, spec: Spec, scene: Scene, view: View,
   const apply = (w: number, h: number) => {
     const want = targetPx(w, h);
     const tries = map(plansOf(w, h), (plan) => ({ plan, best: solve(w, h, plan) }));
-    const pick = maxBy(tries, ({ best }) => best.cam.ppu * Math.min(1, best.px / want) ** 2) ?? tries[0];
+    // Among plans that reach the text size the largest sea wins (paging the ledger costs a little); else the largest text.
+    const score = ({ plan, best }: (typeof tries)[number]) =>
+      best.px >= 0.985 * want ? 1e6 + best.cam.ppu * (plan.mode.pageRows === Infinity ? 1 : plan.mode.pageRows === 3 ? 0.85 : 0.75) : best.px;
+    const pick = maxBy(tries, score) ?? tries[0];
     Object.assign(scene.mode, pick.plan.mode);
     const done = boxAt(pick.best.ui, pick.plan);
     view.sync(state);

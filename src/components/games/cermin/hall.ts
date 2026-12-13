@@ -13,6 +13,10 @@ import type { Labels, Spec } from "./types";
 
 const WALL_TOP = 1.75;
 const VORTEX_AT: [number, number, number] = [-0.72, 2.35, -0.72];
+/** Outer edge of the vortex's hoops, from its centre. */
+export const VORTEX_R = 0.8;
+/** Height of the walls' top edge (with the band along it). */
+export const WALL_RIM = WALL_TOP + 0.05;
 const FLOOR = "#eadcc0";
 const WALL = "#d9c6a2";
 const MIRROR = "#cfe0e0";
@@ -113,13 +117,14 @@ export function buildHall(spec: Spec, labels: Labels, palette: GamePalette) {
     [cols + 0.3, -0.72],
     [-0.72, rows + 0.3],
   ];
-  pots.forEach(([x, z]) => {
+  const trees = map(pots, ([x, z]) => {
     const pot = makeBlock(0.5, 1.25, 0.5, { color: palette.clay, halftone: 0.4 }, 0.08);
     const tree = makeTree(palette.sage, palette.clay, 1.15);
     pot.position.set(x, -0.95, z);
     tree.position.set(x, 0.3, z);
     group.add(pot, tree);
+    return tree;
   });
-  /** Words painted on the floor (hall name, porch), which the portrait layout enlarges. */
-  return { group, tick: vortex.tick, texts: carpet.texts };
+  /** Words painted on the floor (hall name, porch), which the portrait layout enlarges; the vortex and trees, which it keeps clear of. */
+  return { group, tick: vortex.tick, texts: carpet.texts, vortex: vortex.group, trees };
 }

@@ -112,7 +112,7 @@ export function tallPlan(spec: Spec, labels: Labels, o: TallOpts): Plan & { rect
     panel,
     panelAt: v(px, 0, zp),
     roster: panel.lines,
-    scenery: { x0: box.sx0 - 0.6, x1: box.sx1 + 0.6, z1: o.side ? 0.7 - front / SZ : zp + 0.7, front: false },
+    scenery: { x0: box.sx0 - 0.6, x1: box.sx1 + 0.6, z1: o.side ? 0.7 - front / SZ : zp + 0.7, props: [] },
     box,
     rects,
     clean: !clash(rects.filter((x) => !climb.rects.includes(x)), 0) && !(spec.climb && clash([...climb.rects, ...rects.slice(-1)], 0)),

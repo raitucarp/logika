@@ -51,10 +51,10 @@ export function fontPx({ box, u, plate }: Plan, width: number, height: number) {
   return Math.min(u * GLYPH, plate * TIGHT.glyph) * ppu;
 }
 
-/** Best arrangement at text size `u` (name slides; panel anchors on wide screens). */
+/** Best arrangement at text size `u` (name slides and line breaks; panel anchors on wide screens). */
 function bestAt(form: Form, n: number, t: TextRatios, u: number): Plan {
   const { width, height } = FORMS[form];
-  const parts = map([0, 1], (slide) => loomPart(n, t, u, slide));
+  const parts = flatMap([0, 1], (slide) => map([false, true], (split) => loomPart(n, t, u, slide, split)));
   const plans =
     form === "wide"
       ? flatMap(parts, (p) => flatMap(ANCHORS, (a) => map(ANCHORS, (b) => arrangeWide(p, t, [a, b]))))

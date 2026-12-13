@@ -24,12 +24,13 @@ export const bentengGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
   const ui: UiState = { pick: null, fast: false, paused: false };
   const kit = createBeadKit(stage.palette);
   const look = lookFor(false);
-  const { pads } = buildIsland(stage.root, level.spec, state.path, stage.palette);
+  const island = buildIsland(stage.root, level.spec, state.path, stage.palette);
+  const { pads } = island;
   const shop = buildShop(stage.root, level.spec.towers, stage.palette, kit, labels);
   const units = createUnitsView(stage, state.path, kit, look);
   const towers = createTowersView(stage, kit, look);
   const handle = createEventHandler({ stage, state, labels, emit, units, towers, look });
-  const framer = createFramer({ stage, spec: level.spec, path: state.path, shop, look });
+  const framer = createFramer({ stage, spec: level.spec, path: state.path, shop, look, island });
   framer.fit();
 
   const hud = { last: [] as HudItem[], coins: -1 };

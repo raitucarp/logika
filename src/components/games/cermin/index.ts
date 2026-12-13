@@ -32,7 +32,12 @@ export const cerminGame: GameModule<Spec, Labels> = ({ stage, level, labels, emi
 
   refresh();
   // Portrait phones get their own layout (plates in a table above the hall); resizing re-lays and re-frames it.
-  const framer = createFramer(stage, createLayout(stage, spec, labels, scene).arrange);
+  const layout = createLayout(stage, spec, labels, scene);
+  const framer = createFramer(stage, (w, h) => {
+    layout.arrange(w, h);
+    scene.cords.invalidate();
+    refresh();
+  });
   framer.fit();
   ctl.hud();
   const stopTick = stage.onFrame((_, elapsed) => {

@@ -7,16 +7,14 @@ import type { Goods, Labels, Pair, Phase, Spec } from "./types";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 
-/** The two boards (on tall canvases only one shows at a time). */
-export type BoardName = "ledger" | "orders";
-
 /** What a pointer (or the keyboard) can point at. */
 export interface Target {
   harbour?: string;
   card?: number;
   report?: number;
   submit?: boolean;
-  tab?: BoardName;
+  /** Sheet a board tab turns to (tall canvases: the ledger pages, then the orders). */
+  tab?: number;
   /** A sign that explains itself on hover. */
   note?: string;
 }
@@ -36,8 +34,8 @@ export interface SessionState {
   /** A ledger card the harbour master pointed at. */
   flagged: number | null;
   hover: Target | null;
-  /** The board picked with a tab, in the task it was picked in (other tasks show their own board first). */
-  tab: { phase: Phase; board: BoardName } | null;
+  /** The sheet picked with a tab, in the task it was picked in (other tasks show their own sheet first). */
+  tab: { phase: Phase; sheet: number } | null;
   busy: boolean;
   done: boolean;
 }

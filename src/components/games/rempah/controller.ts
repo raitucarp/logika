@@ -91,8 +91,8 @@ export function createController({ spec, labels, state, emit, refresh, flow }: C
       .with({ card: P.number }, ({ card }) => tapCard(card))
       .with({ report: P.number }, ({ report }) => idle() && flow().report(report))
       .with({ submit: true }, () => idle() && flow().submit())
-      .with({ tab: P.union("ledger", "orders") }, ({ tab }) => {
-        state.tab = { phase: state.phase, board: tab };
+      .with({ tab: P.number }, ({ tab }) => {
+        state.tab = { phase: state.phase, sheet: tab };
         refresh();
       })
       .with({ note: P.string }, ({ note }) => toast(note))

@@ -46,7 +46,7 @@ export function createCursor(root: THREE.Group, spec: Spec, layout: Layout, pale
       sign.sprite.renderOrder = 9;
       fitText(sign.sprite, fit);
       // Always clear of a buoy reading on the same crossing, however large the text has grown.
-      at(sign.sprite, c, Math.max(0.95, liftFor(readingTop(fit, layout) + 0.02 + sign.sprite.scale.y / 2)));
+      at(sign.sprite, c, Math.max(0.95, liftFor(readingTop(fit) + 0.02 + sign.sprite.scale.y / 2)));
       root.add(sign.sprite);
     }
   };

@@ -3,14 +3,14 @@ import type { TextSpriteOptions } from "../engine/meshes";
 
 /**
  * A text sprite with a slim pill (the plates of the phone layout): the same
- * 64 px bold font as the engine's signs on a 74 px tall canvas with 18 px
+ * 64 px bold font as the engine's signs on a 74 px tall canvas with 14 px
  * side padding, so the glyphs fill more of the sprite. `tilt` turns it on
  * screen (counter-clockwise) to lie along a row or column of the loom.
  */
 
 const FONT_PX = 64;
 const HEIGHT = 74;
-const PAD = 18;
+const PAD = 14;
 
 export function tightSprite(text: string, opts: TextSpriteOptions, tilt = 0) {
   const size = opts.size ?? 0.42;

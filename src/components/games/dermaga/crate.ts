@@ -21,7 +21,7 @@ function makeRows(items: string[], palette: GamePalette) {
     const sprite = makeTextSprite(row.join(" "), { size: PLAN.size.numeral, color: palette.ink, background: palette.paper, border: palette.gold });
     sprite.material.depthTest = false;
     sprite.renderOrder = 7;
-    sprite.position.y = (0.55 + (rows.length - 1 - j) * (PLAN.size.numeral + 0.02)) / E;
+    sprite.position.y = (0.5 + (rows.length - 1 - j) * (PLAN.size.numeral + 0.02)) / E;
     group.add(sprite);
   });
   return group;

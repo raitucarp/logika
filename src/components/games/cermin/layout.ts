@@ -3,6 +3,7 @@ import { clamp, findIndex, map, max, maxBy, range, reduce, sum, take } from "lod
 import type { IsoStage } from "../engine";
 import { groundAt, MARGIN, PORTRAIT_ASPECT, unionBox, viewFor, type ScreenBox } from "./frame";
 import { createRoom } from "./room";
+import { createVortex } from "./vortex";
 import { initialWorld, required } from "./rules";
 import type { SceneHandles } from "./scene";
 import { setText } from "./text";
@@ -15,7 +16,8 @@ import type { Labels, Spec } from "./types";
  * is set from the real canvas size (see `textPx`; `room.ts` places the
  * hall's own labels). The camera frames only the playable things (cabinets,
  * pedestals, fruits, lamp, stone, the cords between them) and the table;
- * walls and trees may be cropped.
+ * walls and trees may be cropped, and the mirror vortex finds its own free
+ * spot (`vortex.ts`).
  */
 
 /** Gaps, as shares of the text height. */
@@ -47,6 +49,7 @@ export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, scene:
   stage.root.add(table);
   const cabs = [...scene.cabinets.values()];
   const room = createRoom(spec, scene);
+  const vortex = createVortex(spec, scene, room.homeBoxes);
   // Keep room for the line each ruled cabinet shows once it is right (its members in the opening hall).
   const opening = initialWorld(spec);
   cabs.forEach((c) => c.plaque.reserve(`${labels.okMark} ${setText(spec, required(spec, opening, c.id), labels)}`));
@@ -116,6 +119,7 @@ export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, scene:
       c.plaque.dock({ height: size, lineAt, lineDown: rows.hangs[i] ? rows.rowH : 0, lineMax: right + MARGIN / 2 - rows.x0 - lineAt });
     });
     stage.setView(view.center, view.half);
+    vortex.place(view, rows.box, w, h);
   };
 
   return { arrange };

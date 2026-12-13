@@ -15,23 +15,23 @@ import type { Labels, Pair, Spec } from "./types";
 
 /** World height per screen unit upwards. */
 const UPW = Math.sqrt(6) / 2;
-/** Names shrink a little on tall screens, where the sea is narrow. */
-const TALL_NAME = 0.85;
 
 /**
- * How the boards show: on tall canvases one board at a time below the sea
- * (its head row has a tab to the other), with `perRow` lane pairs a row.
+ * How the boards show: on tall canvases one sheet at a time below the sea
+ * (ledger pages of at most `pageRows` rows, then the orders), with `perRow`
+ * lane pairs a row.
  */
 export interface BoardMode {
   tall: boolean;
   perRow: number;
+  pageRows: number;
 }
 
 /** Builds the whole diorama of one level and returns the handles the session drives. */
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const { palette, root } = stage;
   const ui = { v: 1 };
-  const mode: BoardMode = { tall: false, perRow: 2 };
+  const mode: BoardMode = { tall: false, perRow: 2, pageRows: Infinity };
   const layout = layoutOf(spec);
   const scenery = buildScenery(layout, palette);
   root.add(scenery.group);
@@ -64,7 +64,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   /** World height just over a harbour's shown signs (or its roof). */
   const topOf = (id: string) => {
     const h = harbours.get(id);
-    const tops = map(filter([...(h?.signs ?? []), ...(h?.flags ?? [])], "visible"), (s) => s.position.y + (s.scale.y / 2) * UPW);
+    const tops = map(filter([...(h?.signs() ?? []), ...(h?.flags ?? [])], "visible"), (s) => s.position.y + (s.scale.y / 2) * UPW);
     return Math.max(0.76, max(tops) ?? 0) + 0.03 * ui.v * UPW;
   };
 
@@ -96,7 +96,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   /** New text scale for every sign (in place; the hover sign comes back at the next hover). */
   const setUi = (v: number) => {
     ui.v = v;
-    const placed = placeSigns([...harbours.values()], v, mode.tall ? TALL_NAME : 1, !!spec.write, seasonSigns);
+    const placed = placeSigns([...harbours.values()], v, mode.tall, !!spec.write, seasonSigns);
     forEach(placed, (spot) => spots.set(spot.key, spot));
     forEach([ledger, orders, lanes], (b) => b.setUi(v));
     setHoverTag(null, "", true);

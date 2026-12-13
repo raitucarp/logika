@@ -43,6 +43,8 @@ export function makeItem(item: ItemSpec, palette: GamePalette) {
   token.position.y = 0.05;
   const name = makeTextSprite(item.name, { color: palette.ink, background: palette.paper, border: palette.inkSoft, size: 0.2 });
   name.position.y = 0.72;
+  // Drawn over the cords, so none runs across the name.
+  name.material.depthTest = false;
   name.renderOrder = 6;
   group.add(mat, token, name);
   group.position.set(item.at[0], 0, item.at[1]);

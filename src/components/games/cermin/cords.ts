@@ -1,22 +1,51 @@
 import * as THREE from "three";
-import { flatMap, forEach, map } from "lodash-es";
+import { flatMap, forEach, map, minBy, range, sumBy } from "lodash-es";
 import { makeRisoMaterial } from "../engine";
+import { screenOffset, toScreen } from "./frame";
 import { exists, liveContents, type World } from "./rules";
 import type { Spec } from "./types";
 
 /**
  * Catalogue cords: an arched rope from a cabinet's crown to every member it
  * holds (fruits, spices, other cabinets), ending in a small arrowhead. A
- * cabinet holding itself shows its mirror ring instead of a cord.
+ * cabinet holding itself shows its mirror ring instead of a cord. A cord
+ * that would run behind another thing's name swerves sideways round it.
  */
-/** The arched path of a cord from `a` to `b` (higher arches for longer cords). */
-export function cordCurve(a: THREE.Vector3, b: THREE.Vector3) {
+
+/** Sideways swerves (screen units, at the arch's control point) tried in turn. */
+const SWAYS = [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8];
+
+/** A name shown in the hall: whose it is, its world centre and size, and whether it shows. */
+export interface NameSpot {
+  id: string;
+  at: THREE.Vector3;
+  size: THREE.Vector3;
+  shown: boolean;
+}
+
+/** The arched path of a cord from `a` to `b` (higher arches for longer cords), swerving `sway` to the side. */
+export function cordCurve(a: THREE.Vector3, b: THREE.Vector3, sway = 0) {
   const lift = 0.55 + a.distanceTo(b) * 0.2;
-  const mid = a.clone().lerp(b, 0.5).setY(Math.max(a.y, b.y) + lift);
+  const mid = a.clone().lerp(b, 0.5).setY(Math.max(a.y, b.y) + lift).add(screenOffset(sway, 0));
   return new THREE.QuadraticBezierCurve3(a, mid, b.clone().setY(b.y + 0.08));
 }
 
-export function createCords(root: THREE.Group, spec: Spec, colorOf: (cab: string) => string, anchorOf: (id: string) => THREE.Vector3) {
+/** How many of a curve's sample points fall on a name other than those of its own ends. */
+const crossings = (curve: THREE.QuadraticBezierCurve3, names: NameSpot[]) => {
+  const boxes = map(names, (n) => ({ c: toScreen(n.at), w: n.size.x / 2, h: n.size.y / 2 }));
+  return sumBy(range(2, 31), (i) => {
+    const p = toScreen(curve.getPoint(i / 32));
+    return boxes.some((b) => Math.abs(p.sx - b.c.sx) < b.w && Math.abs(p.sy - b.c.sy) < b.h) ? 1 : 0;
+  });
+};
+
+export function createCords(
+  root: THREE.Group,
+  spec: Spec,
+  colorOf: (cab: string) => string,
+  anchorOf: (id: string) => THREE.Vector3,
+  namesOf: () => NameSpot[]
+) {
   const group = new THREE.Group();
   root.add(group);
   const materials = new Map(
@@ -32,7 +61,9 @@ export function createCords(root: THREE.Group, spec: Spec, colorOf: (cab: string
     });
 
   const cord = (from: string, to: string, material: THREE.Material) => {
-    const curve = cordCurve(anchorOf(from), anchorOf(to));
+    const names = namesOf().filter((n) => n.shown && n.id !== from && n.id !== to);
+    const [a, b] = [anchorOf(from), anchorOf(to)];
+    const curve = minBy(map(SWAYS, (sway) => cordCurve(a, b, sway)), (c) => crossings(c, names)) ?? cordCurve(a, b);
     const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.026, 6, false), material);
     const tip = new THREE.Mesh(head, material);
     tip.position.copy(curve.getPoint(0.97));
@@ -54,5 +85,8 @@ export function createCords(root: THREE.Group, spec: Spec, colorOf: (cab: string
     if (meshes.length) group.add(...meshes);
   };
 
-  return { sync };
+  /** Rebuilds the cords at the next sync (their anchors moved). */
+  const invalidate = () => (state.key = "");
+
+  return { sync, invalidate };
 }

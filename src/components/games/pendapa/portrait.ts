@@ -19,6 +19,8 @@ const SCRIBE_H = 3.1;
 const VERDICT_H = 4.4;
 const SLOT_H = 3.2;
 const TILE_H = 3.3;
+/** Depth between tile rows: each name lies on its tile, so the rows can sit close. */
+const TILE_ROW = 1.26;
 /** Depth below a body at which the crate's written set (≈ 1.3 high) no longer covers it. */
 const CLEAR_LABEL = 4.3;
 
@@ -35,10 +37,10 @@ export function portraitSpots(spec: Spec, ui: number): Spots {
   const rMiddle = rScribe + 2.1;
   const rVerdict = rScribe + 3.4;
   const rSlots = max(compact([rMiddle + 1.5, verdicts && rVerdict + 2])) ?? rMiddle;
-  const rMat = max(compact([rScribe + 1.6, middle && rMiddle + CLEAR_LABEL, argue && rSlots + 2.3])) ?? rScribe;
+  const rMat = max(compact([rScribe + 1.6, middle && rMiddle + CLEAR_LABEL, argue && rSlots + 1.9])) ?? rScribe;
   const rTray = rMat + 3.3;
   const rTiles = rSlots + 1.45;
-  const tiles = flatMap([0, 1, 2, 3], (i) => map([-TILE_H, 0, TILE_H], (h) => at(rTiles + i * 1.36, h)));
+  const tiles = flatMap([0, 1, 2, 3], (i) => map([-TILE_H, 0, TILE_H], (h) => at(rTiles + i * TILE_ROW, h)));
   const tray = (i: number, count: number) => at(rTray, (i - (count - 1) / 2) * 1.8);
   // Without courier work the courier waits beside Juru Kanan, inside the frame.
   const waiting = work ? at(rTray, 4.6) : at(rScribe + 1, 5);
@@ -49,7 +51,7 @@ export function portraitSpots(spec: Spec, ui: number): Spots {
     [rScribe, SCRIBE_H + 1.5],
     verdicts && [rVerdict, VERDICT_H + 0.8],
     argue && [rSlots, SLOT_H + 1.3],
-    argue && [rTiles + 3 * 1.36, TILE_H + 0.8],
+    argue && [rTiles + 3 * TILE_ROW, TILE_H + 0.8],
     work && [rMat, 2],
     hands && [rTray, 3.4],
   ]);
