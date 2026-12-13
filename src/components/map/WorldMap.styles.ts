@@ -10,7 +10,7 @@ export const worldMap = {
     }
   ),
   world: cva(
-    "absolute left-0 top-0 origin-top-left transition-opacity duration-500 [transform:translate3d(var(--tx),var(--ty),0)_scale(var(--k))] dark:brightness-[0.86]",
+    "absolute left-0 top-0 origin-top-left bg-size-[100%_100%] transition-opacity duration-500 [transform:translate3d(var(--tx),var(--ty),0)_scale(var(--k))] dark:brightness-[0.86]",
     {
       // While moving, the whole world is one GPU texture that is only scaled; at rest it is redrawn sharp.
       variants: {

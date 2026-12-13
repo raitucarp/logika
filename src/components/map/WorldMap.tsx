@@ -11,7 +11,7 @@ import { MapProvinces } from "./MapProvinces";
 import { MapRealmCard } from "./MapRealmCard";
 import { useMapCamera } from "./useMapCamera";
 import { usePanZoomGestures } from "./usePanZoomGestures";
-import { FIRST_REALM, REALMS, REALMS_BY_ID, WORLD, realmProgress } from "./world-data";
+import { FIRST_REALM, REALMS, REALMS_BY_ID, WORLD, WORLD_PLACEHOLDER, realmProgress } from "./world-data";
 import { worldMap as s } from "./WorldMap.styles";
 import { realmCard } from "./MapRealmCard.styles";
 
@@ -84,7 +84,7 @@ export function WorldMap({
 
   return (
     <div ref={frame} tabIndex={0} aria-label={m.frameAria} className={s.frame()}>
-      <div className={s.world({ ready, moving })} style={{ width: WORLD.w, height: WORLD.h }}>
+      <div className={s.world({ ready, moving })} style={{ width: WORLD.w, height: WORLD.h, backgroundImage: `url(${WORLD_PLACEHOLDER})` }}>
         {/* Decorative: every realm on it is also a button below. The raster scales smoothly
             while the map moves; the vector version sharpens it once the map is still. */}
         <img src={TERRAIN_RASTER} alt="" width={WORLD.w} height={WORLD.h} draggable={false} className={s.terrain()} />

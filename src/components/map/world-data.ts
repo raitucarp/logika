@@ -5,6 +5,8 @@ import worldMap from "@/data/catalog/world-map.json";
 import worldSpec from "@/data/catalog/world.json";
 
 export const WORLD = { w: worldMap.width, h: worldMap.height } as const;
+/** A tiny copy of the terrain, inlined, so the land shows at once while the full picture loads. */
+export const WORLD_PLACEHOLDER = worldMap.placeholder;
 
 export interface Realm {
   id: string;
