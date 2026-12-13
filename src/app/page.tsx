@@ -87,14 +87,14 @@ export default function HomePage() {
             </AppLink>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className={s.grid()}>
             {liveSections.map((sec, idx) => (
               <AppLink
                 key={sec.id}
                 href={getSectionUrl(sec)}
                 className={surface({ interactive: true, clip: true, className: "flex flex-col" })}
               >
-                <div className="relative h-56 overflow-hidden">
+                <div className={s.cardMedia()}>
                   <img src={sec.heroImage} alt={sec.title} className={coverImage()} />
                   <div className={imageScrim()} />
                   <span className={cn(pill({ tone: "onImageMuted" }), s.partTag())}>
@@ -103,14 +103,14 @@ export default function HomePage() {
                 </div>
                 <div className={s.cardBody()}>
                   <div>
-                    <h3 className="font-display text-2xl font-bold">{sec.title}</h3>
-                    <p className={text({ className: "mt-2" })}>{sec.summary}</p>
+                    <h3 className={s.cardTitle()}>{sec.title}</h3>
+                    <p className={text({ size: "md", className: s.cardSummary() })}>{sec.summary}</p>
                   </div>
-                  <div className={cardFooter()}>
+                  <div className={cardFooter({ size: "sm", className: s.cardFooter() })}>
                     <span className={s.cardCta()}>
                       {home.topicCardCta} <PiArrowRightBold className="h-4 w-4" />
                     </span>
-                    <span className="text-xs font-semibold text-gold">
+                    <span className={s.cardPoints()}>
                       {home.pointsPrefix} {sec.estimatedTotalXp} {home.pointsUnit}
                     </span>
                   </div>

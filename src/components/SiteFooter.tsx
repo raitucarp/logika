@@ -1,79 +1,75 @@
 import React from "react";
-import { getLiveSections, getSectionUrl } from "@/data/catalog";
 import { AppLink } from "@/components/ui/primitives";
 import { container, text } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
 import navCopy from "@/data/copy/navigation.json";
+import { FooterTopicIndex } from "./footer/FooterTopicIndex";
+import { SupportQr } from "./SupportQr";
 import { siteFooter as s } from "./SiteFooter.styles";
 
 export function SiteFooter() {
-  const liveSections = getLiveSections();
   const { footer } = navCopy;
 
   return (
     <footer className={s.root()}>
-      <div className={cn(container(), s.grid())}>
-        <div>
-          <div className="font-display text-xl font-bold">{footer.brandName}</div>
-          <p className={text({ className: "mt-2" })}>
-            {footer.brandDescription}
-          </p>
-        </div>
+      <div className={cn(container(), "space-y-10")}>
+        <FooterTopicIndex />
 
-        <div>
-          <div className={s.columnHeading()}>
-            {footer.quickLinksHeading}
-          </div>
-          <ul className={s.links()}>
-            {footer.quickLinksStatic.map((item) => (
-              <li key={item.href}>
-                <AppLink href={item.href} className="hover:underline">
-                  {item.label}
-                </AppLink>
-              </li>
-            ))}
-            {liveSections.map((sec) => (
-              <li key={sec.id}>
-                <AppLink href={getSectionUrl(sec)} className="hover:underline">
-                  {sec.title}
-                </AppLink>
-              </li>
-            ))}
-            <li>
-              <AppLink href={footer.aboutLink.href} className={s.accentLink()}>
-                {footer.aboutLink.label}
+        <div className={s.grid()}>
+          <div>
+            <div className="font-display text-xl font-bold">{footer.brandName}</div>
+            <p className={text({ className: "mt-2" })}>{footer.brandDescription}</p>
+            <p className={text({ size: "sm", className: "mt-3" })}>
+              {footer.creatorPrefix} {footer.creatorName} (
+              <AppLink href="/tentang/" className={s.accentLink({ kind: "inline" })}>
+                {footer.creatorHandle}
               </AppLink>
-            </li>
-          </ul>
+              ) {footer.creatorRole}
+            </p>
+          </div>
+
+          <div>
+            <div className={s.columnHeading()}>{footer.pagesHeading}</div>
+            <ul className={s.links()}>
+              {footer.pageLinks.map((item) => (
+                <li key={item.href}>
+                  <AppLink href={item.href} className="hover:text-primary hover:underline">
+                    {item.label}
+                  </AppLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="sm:col-span-2 lg:col-span-1">
+            <div className={s.columnHeading()}>{footer.supportHeading}</div>
+            <div className={s.support()}>
+              <SupportQr />
+              <div className="space-y-2">
+                <p className={text({ size: "sm" })}>{footer.supportCaption}</p>
+                <a href={footer.supportUrl} target="_blank" rel="noreferrer" className={s.accentLink()}>
+                  {footer.supportLinkLabel}
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div>
-          <div className={s.columnHeading()}>
-            {footer.sourceHeading}
-          </div>
-          <p className={text({ size: "sm", className: "mb-2.5" })}>
-            {footer.creatorPrefix}{" "}
-            <AppLink href="/tentang/" className={s.accentLink({ kind: "inline" })}>
-              {footer.creatorHandle}
-            </AppLink>{" "}
-            {footer.creatorRole}
-          </p>
-          <p className={text({ tone: "muted", size: "sm" })}>
-            {footer.adaptationPrefix}{" "}
-            <a href={footer.openLogicUrl} target="_blank" rel="noreferrer" className="underline">
-              {footer.openLogicLabel}
-            </a>{" "}
-            (
-            <a href={footer.repoUrl} target="_blank" rel="noreferrer" className="underline">
-              {footer.repoLabel}
-            </a>
-            ) {footer.licensePrefix}{" "}
-            <a href={footer.licenseUrl} target="_blank" rel="noreferrer" className="underline">
-              {footer.licenseLabel}
-            </a>
-            .
-          </p>
-        </div>
+        <p className={s.credit()}>
+          {footer.adaptationPrefix}{" "}
+          <a href={footer.openLogicUrl} target="_blank" rel="noreferrer" className="underline">
+            {footer.openLogicLabel}
+          </a>{" "}
+          (
+          <a href={footer.repoUrl} target="_blank" rel="noreferrer" className="underline">
+            {footer.repoLabel}
+          </a>
+          ) {footer.licensePrefix}{" "}
+          <a href={footer.licenseUrl} target="_blank" rel="noreferrer" className="underline">
+            {footer.licenseLabel}
+          </a>
+          .
+        </p>
       </div>
     </footer>
   );

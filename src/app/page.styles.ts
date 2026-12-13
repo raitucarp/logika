@@ -13,7 +13,14 @@ export const home = {
   ),
   topicsHeader: cva("mb-8 flex flex-wrap items-end justify-between gap-4"),
   allLink: cva("text-sm font-semibold text-primary underline underline-offset-4"),
+  // Two cards a row on tablets, three on laptops and four on wide screens.
+  grid: cva("grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"),
+  cardMedia: cva("relative h-48 overflow-hidden sm:h-40"),
   partTag: cva("absolute bottom-3 left-4 text-[11px]"),
-  cardBody: cva("flex flex-1 flex-col justify-between space-y-4 p-6 sm:p-7"),
-  cardCta: cva("inline-flex items-center gap-1.5 font-semibold text-primary"),
+  cardBody: cva("flex flex-1 flex-col justify-between space-y-4 p-5"),
+  cardTitle: cva("font-display text-xl font-bold leading-snug sm:text-lg"),
+  cardSummary: cva("mt-2 line-clamp-4"),
+  cardFooter: cva("flex-wrap gap-x-3 gap-y-1"),
+  cardCta: cva("inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-primary"),
+  cardPoints: cva("whitespace-nowrap font-semibold text-gold"),
 };

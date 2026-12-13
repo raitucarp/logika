@@ -34,7 +34,7 @@ export default function AboutPage() {
             <h1 className={s.title()}>{hero.heading}</h1>
             <p className={text({ className: "sm:text-base" })}>
               <strong>{navCopy.brand.name}</strong> (<code>{new URL(site.baseUrl).host}</code>) {hero.leadPrefix}{" "}
-              <strong className="text-primary">{creator.handle}</strong>.
+              <strong>{creator.name}</strong> (<strong className="text-primary">{creator.handle}</strong>), {hero.leadSuffix}
             </p>
           </div>
           <div className="lg:col-span-5">
