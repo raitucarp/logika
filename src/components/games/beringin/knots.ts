@@ -24,7 +24,23 @@ export interface KnotView {
   tick: (dt: number, elapsed: number) => void;
 }
 
-export function makeKnot(id: string, text: string, at: THREE.Vector3, palette: GamePalette, ui: number, pick: Record<string, unknown> = { knot: id }): KnotView {
+/** Heights of a knot's name and of its tag above the bud. */
+export interface KnotPlace {
+  name: number;
+  tag: number;
+}
+
+export const knotPlace = (ui: number): KnotPlace => ({ name: 0.5, tag: 0.5 + TEXT.knot * ui + 0.08 });
+
+export function makeKnot(
+  id: string,
+  text: string,
+  at: THREE.Vector3,
+  palette: GamePalette,
+  ui: number,
+  pick: Record<string, unknown> = { knot: id },
+  place: KnotPlace = knotPlace(ui)
+): KnotView {
   const group = pickable(new THREE.Group(), pick);
   group.position.copy(at);
   const mat = makeRisoMaterial({ color: palette.sage, halftone: 0.3 });
@@ -33,7 +49,7 @@ export function makeKnot(id: string, text: string, at: THREE.Vector3, palette: G
   collar.rotation.x = Math.PI / 2;
   collar.position.y = -0.12;
   const name = label(text, { color: palette.ink, background: palette.paper, border: palette.sage, size: TEXT.knot * ui });
-  name.position.y = 0.5;
+  name.position.y = place.name;
   group.add(bud, collar, name, hitBall(0.46));
   const look = { lit: false, dim: false, grow: 0.01, tag: null as THREE.Sprite | null, tagText: "" };
   group.scale.setScalar(look.grow);
@@ -52,7 +68,7 @@ export function makeKnot(id: string, text: string, at: THREE.Vector3, palette: G
     look.tag = null;
     if (!tagText) return;
     const tag = label(tagText, { color: palette.paper, background: palette.nila, border: palette.ink, size: TEXT.tag * ui });
-    tag.position.y = 0.5 + TEXT.knot * ui + 0.08;
+    tag.position.y = place.tag;
     look.tag = tag;
     group.add(tag);
   };
@@ -79,14 +95,14 @@ export function makeKnot(id: string, text: string, at: THREE.Vector3, palette: G
 }
 
 /** A successor still to grow: a pale bud on a faint twig stub, labelled with the symbol it adds. */
-export function makeGhost(id: string, text: string, at: THREE.Vector3, palette: GamePalette, ui: number) {
+export function makeGhost(id: string, text: string, at: THREE.Vector3, palette: GamePalette, ui: number, nameY = 0.45) {
   const group = pickable(new THREE.Group(), { ghost: id });
   group.position.copy(at);
   const mat = makeRisoMaterial({ color: palette.paperDeep, transparent: true, opacity: 0.55, halftone: 0.2 });
   const bud = new THREE.Mesh(BUD, mat);
   bud.scale.setScalar(0.8);
   const tag = label(text, { color: palette.inkSoft, background: palette.paper, border: palette.paperDeep, size: TEXT.knot * ui });
-  tag.position.y = 0.45;
+  tag.position.y = nameY;
   group.add(bud, tag, hitBall(0.42));
   return {
     group,

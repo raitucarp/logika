@@ -2,29 +2,40 @@ import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeBlock, makeFigure, makeRisoMaterial, makeTree, makeWaterMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { FLOOR, type Extents } from "./layout";
+import { FLOOR } from "./layout";
 import { label } from "./sprites";
 
 /**
  * The workshop around the boards (site frame, never framed by the camera):
  * the plank deck of Sopo Partonun on Lake Toba, carved posts with gorga
  * caps, pines on the shore, the ferry "Sinar Toba" bobbing behind, and
- * Ompung Rumondang and Uli at work.
+ * Ompung Rumondang and Uli at work. The deck spans `b`, the workshop's
+ * footprint in either arrangement.
  */
+
+export interface Bounds {
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+  /** Where Uli stands along the back edge. */
+  uliX: number;
+}
 
 const DECK = "#c8a476";
 const WOOD = "#8a5a36";
 const HULL = "#e9e2d2";
 
-function ferry(palette: GamePalette, name: string, ui: number) {
+function ferry(palette: GamePalette, name: string, tagged: boolean) {
   const group = new THREE.Group();
   const hull = makeBlock(2.2, 0.34, 0.8, { color: HULL, halftone: 0.35 }, 0.3);
   const stripe = makeBlock(2.24, 0.08, 0.84, { color: palette.soga, halftone: 0.2 }, 0.04);
   stripe.position.y = 0.26;
   const cabin = makeBlock(1.1, 0.42, 0.6, { color: palette.nila, halftone: 0.35 }, 0.08);
   cabin.position.set(-0.2, 0.36, 0);
-  const tag = label(name, { color: palette.paper, background: palette.nila, size: 0.26 * ui });
+  const tag = label(name, { color: palette.paper, background: palette.nila, size: 0.26 });
   tag.position.y = 1.15;
+  tag.visible = tagged;
   group.add(hull, stripe, cabin, tag);
   return group;
 }
@@ -39,17 +50,16 @@ function post(palette: GamePalette) {
   return group;
 }
 
-export function buildScenery(ext: Extents, palette: GamePalette, ferryName: string, ui: number) {
+export function buildScenery(b: Bounds, palette: GamePalette, ferryName: string, tagged: boolean) {
   const group = new THREE.Group();
   group.userData.noFrame = true;
-  const [x0, x1] = [ext.rackX - 1.1, ext.cardX + ext.cardW / 2 + 1.0];
-  const [z0, z1] = [-ext.d / 2 - 1.3, ext.toolZ + 1.0];
+  const { x0, x1, z0, z1 } = b;
   const deck = makeBlock(x1 - x0, 0.3, z1 - z0, { color: DECK, halftone: 0.35, grid: true, gridColor: WOOD }, 0.1);
   deck.position.set((x0 + x1) / 2, -0.62, (z0 + z1) / 2);
   const water = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), makeWaterMaterial(palette.nila, palette.water, 0.95));
   water.rotation.x = -Math.PI / 2;
   water.position.set((x0 + x1) / 2, -0.7, z0 - 8);
-  const boat = ferry(palette, ferryName, ui);
+  const boat = ferry(palette, ferryName, tagged);
   boat.position.set(x0 + 2.4, -0.62, z0 - 2.2);
   const posts = map(
     [
@@ -75,10 +85,10 @@ export function buildScenery(ext: Extents, palette: GamePalette, ferryName: stri
     }
   );
   const ompung = makeFigure(palette.soga, palette.paper);
-  ompung.position.set(ext.rackX - 0.85, FLOOR, z1 - 1.6);
+  ompung.position.set(x0 + 0.25, FLOOR, z1 - 1.6);
   const uli = makeFigure(palette.nila, palette.gold);
   uli.scale.setScalar(0.82);
-  uli.position.set(-ext.w / 2 + 0.1, FLOOR, -ext.d / 2 - 0.65);
+  uli.position.set(b.uliX, FLOOR, z0 + 0.65);
   group.add(deck, water, boat, ompung, uli, ...posts, ...trees);
   group.traverse((o) => (o.userData.noFrame = true));
 

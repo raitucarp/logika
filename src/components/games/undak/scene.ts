@@ -2,40 +2,36 @@ import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeMarker } from "../engine";
 import type { GamePalette, IsoStage } from "../engine";
-import { makeElder, makeGong } from "./fixtures";
 import { screenBox } from "./frame";
-import { extentsOf, SITE_TURN, terraceZ, yardSpot, YARD_Z } from "./layout";
-import { makeBasket, makeLontar } from "./lontar";
+import { buildFurniture } from "./furniture";
+import { extentsOf, SITE_TURN, standY, terraceZ, yardSpot } from "./layout";
+import type { Look } from "./look";
+import { Q } from "./portrait";
 import type { RoundInfo } from "./round";
-import { buildScenery } from "./scenery";
 import { dropObject } from "./sprites";
 import { makeStone, type StoneView } from "./stones";
-import { buildTerraces, standY, type TerraceView } from "./terraces";
+import { buildTerraces, type TerraceView } from "./terraces";
 import { fill } from "./text";
 import type { Labels, Spec } from "./types";
 
 /**
  * Builds the hill of one level (turned so the punden faces the viewer) and
  * the pieces of each round: terraces and stones are rebuilt per round, the
- * lontar, basket, gong, elder and scenery stay.
+ * lontar, basket, gong, elder and scenery stay. `look` decides the layout
+ * (wide diorama or stacked phone composition); a new look means a new scene.
  */
 
 const INKS = (p: GamePalette) => [p.soga, p.nila, p.gold, p.sage, p.clay, p.ink];
 
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, ui = 1) {
+export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, look: Look) {
   const { palette, root } = stage;
-  const ext = extentsOf(spec);
+  const grid = look.grid;
+  const ext = extentsOf(spec, grid);
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
   root.add(site);
 
-  const scenery = buildScenery(ext, palette, labels.yardSign);
-  const lontar = makeLontar(ext, palette, labels.lontarSign, ui);
-  const basket = makeBasket(ext, palette, labels.basketSign, ui);
-  const gong = makeGong(labels.gongSign, palette, ui);
-  gong.group.position.set(ext.gongX, 0, -0.9);
-  const elder = makeElder(palette, ui);
-  elder.group.position.set(-ext.length / 2 - 0.85, 0.02, YARD_Z + 0.75);
+  const { scenery, lontar, basket, gong, elder } = buildFurniture(ext, look, palette, labels);
   const hover = makeMarker(palette.ink, 0.46);
   hover.visible = false;
   site.add(scenery.group, lontar.group, basket.group, gong.group, elder.group, hover);
@@ -46,11 +42,11 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, ui = 1) 
   const setRound = (info: RoundInfo) => {
     dropObject(layer.group);
     const group = new THREE.Group();
-    const built = buildTerraces(info.spec.terraces, info.spec.width, ext, palette, (k) => fill(labels.terraceSign, { k }), ui);
+    const built = buildTerraces(info.spec.terraces, info.spec.width, ext, palette, (k) => fill(labels.terraceSign, { k }), look);
     const inks = INKS(palette);
     const stones = map(info.spec.stones, (s, i) => {
-      const view = makeStone(s.id, info.label(s.id), inks[i % inks.length], palette, ui);
-      const spot = yardSpot(i, info.spec.stones.length);
+      const view = makeStone(s.id, info.label(s.id), inks[i % inks.length], palette, look);
+      const spot = yardSpot(grid, i, info.spec.stones.length);
       view.home.set(spot.x, 0.06, spot.z);
       view.group.position.copy(view.home);
       group.add(view.group);
@@ -64,21 +60,38 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, ui = 1) 
 
   /** Stones fall into the yard one after another (called after framing, which wants them at rest). */
   const dropIn = () => [...layer.stones.values()].forEach((s, i) => (s.group.position.y = 2.2 + i * 0.25));
+  /** Stones jump to where they belong (after a new look rebuilt the scene). */
+  const settle = () => layer.stones.forEach((s) => s.group.position.copy(s.home));
 
   /** Room the tallest round, a held stone with its tag, and the fullest basket need. */
   const reach = () => {
     site.updateMatrixWorld(true);
-    const top = standY(ext.terraces) + 1.6;
-    const back = terraceZ(ext.terraces);
+    const top = standY(grid, ext.terraces) + 1.6;
+    const back = terraceZ(grid, ext.terraces);
     const bx = (Math.max(1, Math.ceil(ext.basket / 4)) * 1.45) / 2 + 0.5;
+    const z = grid.yardZ + 0.7;
     const local = [
       new THREE.Vector3(-ext.length / 2 - 1.2, top, back),
       new THREE.Vector3(ext.length / 2 + 0.2, top, back),
-      ...(ext.basket > 0 ? [new THREE.Vector3(ext.gongX - 0.1 - bx, 2.2, YARD_Z + 0.7), new THREE.Vector3(ext.gongX - 0.1 + bx, 2.2, YARD_Z + 0.7)] : []),
+      ...(ext.basket > 0 ? [new THREE.Vector3(ext.gongX - 0.1 - bx, 2.2, z), new THREE.Vector3(ext.gongX - 0.1 + bx, 2.2, z)] : []),
     ];
     return map(local, (v) => site.localToWorld(v));
   };
-  const frameBox = () => screenBox(root, reach());
+
+  /** Wide canvases frame the whole hill; phones frame only the playable pieces and the planned bands (scenery is cropped). */
+  const frameBox = () => {
+    const plan = look.plan;
+    if (!plan) return screenBox([root], reach());
+    site.updateMatrixWorld(true);
+    const corners = map(
+      [
+        [plan.box.sx0, plan.box.sy0],
+        [plan.box.sx1, plan.box.sy1],
+      ],
+      ([x, y]) => site.localToWorld(new THREE.Vector3(x, 0, -y / Q))
+    );
+    return screenBox([layer.group, lontar.group, basket.group, gong.group, elder.group], corners);
+  };
 
   const tick = (dt: number, elapsed: number) => {
     scenery.tick(elapsed);
@@ -87,7 +100,9 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, ui = 1) 
     elder.figure.rotation.y = Math.sin(elapsed * 0.7) * 0.25;
   };
 
-  return { site, ext, lontar, basket, gong, elder, hover, layer, setRound, dropIn, frameBox, tick };
+  const dispose = () => dropObject(site);
+
+  return { site, ext, grid, look, lontar, basket, gong, elder, hover, layer, setRound, dropIn, settle, frameBox, tick, dispose };
 }
 
 export type Scene = ReturnType<typeof buildScene>;

@@ -9,7 +9,8 @@ import type { Spec } from "./types";
  * grassy banks (back and left) and stone quays (front, and right where the
  * inspector works), a plank pier at the front-left for the contract board,
  * stilt houses, trees and lotus pads. Kept low and tight so the camera can
- * frame it large enough to read every sign.
+ * frame it large enough to read every sign. The houses and trees are
+ * returned apart as `decor` so a portrait layout can clear them away.
  */
 
 const STONE = "#dccaa6";
@@ -104,5 +105,5 @@ export function buildScenery(spec: Spec, palette: GamePalette) {
     }
   );
   group.add(...houses, ...trees, ...pads);
-  return group;
+  return { group, decor: [...houses, ...trees] };
 }

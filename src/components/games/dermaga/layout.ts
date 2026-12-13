@@ -21,9 +21,5 @@ export const depotX = (index: number, count: number) => {
 
 export const slotX = (slot: number) => QUEUE.front - slot * QUEUE.gap;
 
-/** Screen framing: ground point at the screen centre and the extents to keep visible. */
+/** Landscape framing: ground point at the screen centre and the extents to keep visible. */
 export const VIEW = { center: { x: 3.9, z: 0.7 }, halfWidth: 8.6, halfHeight: 4.9 };
-
-/** Half-height to pass to `setView` so the harbour fits any canvas shape. */
-export const viewHalfHeight = (aspect: number) =>
-  aspect < 1.1 ? VIEW.halfWidth / 1.25 : Math.max(VIEW.halfHeight, VIEW.halfWidth / aspect);

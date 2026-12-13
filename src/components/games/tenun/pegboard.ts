@@ -20,10 +20,11 @@ const WOOD = "#8a5a36";
 
 export interface PegboardOpts {
   scale: number;
-  ui: number;
   /** Pegs and threads answer the pointer (workbench). */
   interactive: boolean;
   labelSize: number;
+  /** Every other name of a row board stands behind its peg (crowded small boards). */
+  stagger?: boolean;
 }
 
 export interface ThreadItem {
@@ -53,7 +54,7 @@ export function makePegboard(board: BoardSpec, palette: GamePalette, o: Pegboard
   const postMat = makeRisoMaterial({ color: WOOD, halftone: 0.3 });
   const capGeo = new THREE.ConeGeometry(0.11 * s, 0.22 * s, 8);
 
-  const pegs = map(board.pegs, (p) => {
+  const pegs = map(board.pegs, (p, i) => {
     const peg = new THREE.Group();
     peg.position.set(spots[p.id].x, 0, spots[p.id].z);
     const post = shadowed(new THREE.Mesh(postGeo, postMat));
@@ -65,9 +66,10 @@ export function makePegboard(board: BoardSpec, palette: GamePalette, o: Pegboard
     const glow = makeMarker(palette.gold, 0.26 * Math.max(s, 0.8));
     mark.visible = false;
     glow.visible = false;
-    const name = label(p.label ?? p.id, { color: palette.ink, background: palette.paper, border: palette.inkSoft, size: o.labelSize * o.ui });
+    const name = label(p.label ?? p.id, { color: palette.ink, background: palette.paper, border: palette.inkSoft, size: o.labelSize });
     const out = outOf(p.id).multiplyScalar(board.layout === "row" ? 0.62 * s : 0.5 * s);
-    name.position.set(out.x, 0.32 * s, out.z);
+    const back = o.stagger && board.layout === "row" && i % 2 === 1;
+    name.position.set(out.x, 0.32 * s + (back ? 0.45 : 0), back ? -out.z : out.z);
     peg.add(post, cap, mark, glow, name);
     if (o.interactive) {
       pickable(peg, { peg: p.id });

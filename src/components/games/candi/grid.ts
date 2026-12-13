@@ -6,7 +6,7 @@ export interface Cell extends Coord {
 }
 
 /** Tiles nobody can stand on. */
-const SOLID = ["#", "~", "t", "L", " "];
+export const SOLID = ["#", "~", "t", "L", " "];
 
 export const DIRS: Coord[] = [
   { x: 1, z: 0 },

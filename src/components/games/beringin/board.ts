@@ -4,6 +4,7 @@ import { makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { makeGhost, makeKnot, type GhostView, type KnotView } from "./knots";
 import { TEXT } from "./layout";
+import type { Plan } from "./look";
 import { dropObject, hitBox, label } from "./sprites";
 import { makeTwig, type TwigShape, type TwigView } from "./twigs";
 
@@ -30,7 +31,8 @@ export const aerialPath = (at: THREE.Vector3): [THREE.Vector3, THREE.Vector3, Tw
   { bend: -0.25, radius: 0.05 },
 ];
 
-export function createBoard(palette: GamePalette, ui: number) {
+export function createBoard(palette: GamePalette, plan: Plan) {
+  const ui = plan.ui;
   const group = new THREE.Group();
   const knots = new Map<string, KnotView>();
   const twigs = new Map<string, TwigView>();
@@ -53,12 +55,12 @@ export function createBoard(palette: GamePalette, ui: number) {
     soil.children.filter((c) => c instanceof THREE.Sprite).forEach(dropObject);
     if (!text) return;
     const sign = label(text, { color: palette.paper, background: SOIL, border: palette.ink, size: TEXT.tag * ui });
-    sign.position.set(-1.45, 0.3, 0.2);
+    sign.position.copy(plan.signAt);
     soil.add(sign);
   };
 
   const addKnot = (id: string, text: string, at: THREE.Vector3) => {
-    const k = makeKnot(id, text, at, palette, ui);
+    const k = makeKnot(id, plan.shown(id, text), at, palette, ui, { knot: id }, { name: plan.nameY(id), tag: plan.tagY(id) });
     knots.set(id, k);
     group.add(k.group);
     return k;
@@ -90,7 +92,7 @@ export function createBoard(palette: GamePalette, ui: number) {
     ghosts.forEach((g) => dropObject(g.group));
     ghosts.clear();
     list.forEach((g) => {
-      const view = makeGhost(g.id, g.text, g.at, palette, ui);
+      const view = makeGhost(g.id, g.text, g.at, palette, ui, plan.ghostY(g.id));
       ghosts.set(g.id, view);
       group.add(view.group);
     });

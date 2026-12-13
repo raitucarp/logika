@@ -4,8 +4,10 @@ import type { GameModule, HudItem } from "../engine/types";
 import { createBeadKit } from "./beads";
 import { buildIsland } from "./board";
 import { createEventHandler } from "./events";
+import { createFramer } from "./framer";
 import { hudItems, type UiState } from "./hud";
 import { createInput } from "./input";
+import { lookFor } from "./look";
 import { buildShop } from "./shop";
 import { createSim, step } from "./sim";
 import { createTowersView } from "./towers-view";
@@ -21,12 +23,14 @@ export const bentengGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
   const state = createSim(level.spec);
   const ui: UiState = { pick: null, fast: false, paused: false };
   const kit = createBeadKit(stage.palette);
+  const look = lookFor(false);
   const { pads } = buildIsland(stage.root, level.spec, state.path, stage.palette);
   const shop = buildShop(stage.root, level.spec.towers, stage.palette, kit, labels);
-  const units = createUnitsView(stage, state.path, kit);
-  const towers = createTowersView(stage, kit);
-  const handle = createEventHandler({ stage, state, labels, emit, units, towers });
-  stage.setView({ x: 4.9, z: 3.5 }, 5.9);
+  const units = createUnitsView(stage, state.path, kit, look);
+  const towers = createTowersView(stage, kit, look);
+  const handle = createEventHandler({ stage, state, labels, emit, units, towers, look });
+  const framer = createFramer({ stage, spec: level.spec, path: state.path, shop, look });
+  framer.fit();
 
   const hud = { last: [] as HudItem[], coins: -1 };
   const refreshHud = () => {
@@ -40,6 +44,7 @@ export const bentengGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
   const input = createInput({ stage, state, ui, shop, pads, towers, labels, emit, changed: refreshHud });
 
   const stopFrame = stage.onFrame((dt, elapsed) => {
+    framer.fit();
     const steps = match({ halted: ui.paused || state.status !== "play", fast: ui.fast })
       .with({ halted: true }, () => 0)
       .with({ fast: true }, () => 2)

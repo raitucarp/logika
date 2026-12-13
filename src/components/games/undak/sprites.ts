@@ -12,6 +12,14 @@ export function label(text: string, opts: TextSpriteOptions) {
   return s;
 }
 
+/** World width of a label of size 1 (the text sprite's own canvas formula: 64 px glyphs on a 96 px tall card). */
+export function textWidth(text: string) {
+  const ctx = document.createElement("canvas").getContext("2d");
+  if (ctx) ctx.font = "700 64px 'Plus Jakarta Sans', system-ui, sans-serif";
+  const w = ctx ? ctx.measureText(text).width : 64 * text.length * 0.6;
+  return Math.ceil(w + 64 * 0.9) / 96;
+}
+
 /** Replace a sprite's text (and look) while keeping its place in the scene. */
 export function retext(sprite: THREE.Sprite, text: string, opts: TextSpriteOptions) {
   const fresh = makeTextSprite(text, opts);

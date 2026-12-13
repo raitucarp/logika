@@ -60,7 +60,7 @@ export function makeGate(
   frame.rotation.y = alongZ ? Math.PI / 2 : 0;
   const group = new THREE.Group();
   group.position.set(at.x, 0, at.z);
-  const sign = labelSprite(fill(labels[`sign.${rule}`] ?? "", { G: setText(labels, set) }), palette, style.color, 0.27);
+  const sign = labelSprite(fill(labels[`sign.${rule}`] ?? "", { G: setText(labels, set) }), palette, style.color, 0.27, "gate");
   sign.position.y = (at.x + at.z) % 4 >= 2 ? 2.2 : 1.8;
   group.add(frame, sign);
   const spin = { t: 0 };

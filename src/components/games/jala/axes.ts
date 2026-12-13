@@ -1,28 +1,32 @@
 import * as THREE from "three";
-import { forEach, map, range } from "lodash-es";
-import { makeBlock, makeRisoMaterial, makeTextSprite, shadowed } from "../engine";
+import { forEach, map, max, range } from "lodash-es";
+import { makeBlock, makeRisoMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
+import { fitText, growth, type TextFit } from "./fit";
 import { fill } from "./notation";
-import type { Layout } from "./layout";
+import { fromScreen, toScreen, type Layout } from "./layout";
+import { textSprite } from "./sprites";
 import type { Labels, Spec } from "./types";
 
 /**
  * The two coordinate axes as structures: jetty posts (first coordinate, A) on
  * the left edge of the bay and the bridge with its spans (second coordinate,
  * B) on the back edge. Each post and span carries its own value in its sign.
+ * On portrait phones the two name signs leave their poles and sit side by
+ * side above the posts and the bridge, so the composition stays narrow.
  */
 
 const WOOD = "#7a5236";
 export const POST_INK = "#b83b2a";
 export const SPAN_INK = "#1f5c6e";
+/** Hovered post and span signs grow by this much. */
+const BOOST = 1.35;
+const NAME_GAP = 0.12;
 
-const sign = (text: string, border: string, palette: GamePalette, size: number) => {
-  const s = makeTextSprite(text, { color: palette.ink, background: palette.paper, border, size });
-  s.userData.base = s.scale.clone();
-  return s;
-};
+const sign = (text: string, border: string, palette: GamePalette, size: number) =>
+  textSprite(text, { color: palette.ink, background: palette.paper, border, size });
 
-export function buildAxes(spec: Spec, layout: Layout, labels: Labels, palette: GamePalette) {
+export function buildAxes(spec: Spec, layout: Layout, labels: Labels, palette: GamePalette, fit: TextFit) {
   const { rows, cols, postX, bridgeZ, deckY } = layout;
   const group = new THREE.Group();
   const wood = makeRisoMaterial({ color: WOOD, halftone: 0.4 });
@@ -63,14 +67,14 @@ export function buildAxes(spec: Spec, layout: Layout, labels: Labels, palette: G
     return s;
   });
 
-  const postsName = makeTextSprite(fill(labels.postsSign, { name: spec.names[0] }), {
+  const postsName = textSprite(fill(labels.postsSign, { name: spec.names[0] }), {
     color: palette.paper,
     background: POST_INK,
     border: palette.ink,
     size: 0.28,
   });
   postsName.position.set(postX, 0.85, rows - 0.1 + 0.45);
-  const spansName = makeTextSprite(fill(labels.spansSign, { name: spec.names[1] }), {
+  const spansName = textSprite(fill(labels.spansSign, { name: spec.names[1] }), {
     color: palette.paper,
     background: SPAN_INK,
     border: palette.ink,
@@ -82,13 +86,33 @@ export function buildAxes(spec: Spec, layout: Layout, labels: Labels, palette: G
     pole.position.set(x, (top - 0.45) / 2, z);
     return pole;
   };
-  group.add(postsName, spansName, signPole(postX, rows + 0.35, 0.62), signPole(cols + 0.55, bridgeZ, 1.05));
+  const poles = [signPole(postX, rows + 0.35, 0.62), signPole(cols + 0.55, bridgeZ, 1.05)];
+  group.add(postsName, spansName, ...poles);
+  const homes = [postsName.position.clone(), spansName.position.clone()];
 
   /** Enlarge the post and span signs of the crossing under the pointer. */
   const highlight = (post: number | null, span: number | null) => {
-    forEach(postSigns, (s, i) => s.scale.copy(s.userData.base as THREE.Vector3).multiplyScalar(i === post ? 1.35 : 1));
-    forEach(spanSigns, (s, j) => s.scale.copy(s.userData.base as THREE.Vector3).multiplyScalar(j === span ? 1.35 : 1));
+    forEach(postSigns, (s, i) => (s.userData.boost = i === post ? BOOST : 1));
+    forEach(spanSigns, (s, j) => (s.userData.boost = j === span ? BOOST : 1));
+    forEach([...postSigns, ...spanSigns], (s) => fitText(s, fit));
   };
 
-  return { group, highlight, postsName, sprites: [...postSigns, ...spanSigns, postsName, spansName] };
+  /** Name signs on their poles (wide canvases) or side by side above every hovered sign (portrait). */
+  const placeNames = (tall: boolean) => {
+    forEach(poles, (p) => (p.visible = !tall));
+    if (!tall) {
+      postsName.position.copy(homes[0]);
+      spansName.position.copy(homes[1]);
+      return;
+    }
+    const at = (s: THREE.Sprite) => toScreen(s.position.x, s.position.y, s.position.z);
+    const signs = [...postSigns, ...spanSigns];
+    const top = max(map(signs, (s) => at(s).sy + (s.userData.base.y * growth(s, fit) * BOOST) / 2)) ?? 1;
+    const sy = top + NAME_GAP + Math.max(postsName.scale.y, spansName.scale.y) / 2;
+    const mid = (at(postSigns[0]).sx + at(spanSigns[0]).sx) / 2;
+    postsName.position.copy(fromScreen(mid - NAME_GAP / 2 - postsName.scale.x / 2, sy, 2));
+    spansName.position.copy(fromScreen(mid + NAME_GAP / 2 + spansName.scale.x / 2, sy, 2));
+  };
+
+  return { group, highlight, placeNames, postsName, sprites: [...postSigns, ...spanSigns, postsName, spansName] };
 }

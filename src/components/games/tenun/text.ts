@@ -45,7 +45,7 @@ export function cardText(info: OrderInfo, labels: Labels, hints: boolean): CardT
     : want.length <= 6
       ? rowsOf(map(ordered(info, want), (k) => pairText(info, pairOf(k))), labels.listJoin)
       : [fill(labels.countThreads, { n: want.length })];
-  return { title: fill(labels.cardTitle, { customer: o.customer, title: o.title }), formula: hints ? o.formula : null, rows };
+  return { title: fill(labels.cardTitle, { customer: o.customer, title: o.title }), who: fill(labels.cardWho, { customer: o.customer }), what: o.title, formula: hints ? o.formula : null, rows };
 }
 
 const cutText = (info: OrderInfo, labels: Labels, a: string[], [x, y]: Pair) =>

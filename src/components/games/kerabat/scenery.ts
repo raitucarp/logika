@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeBlock, makeRisoMaterial, makeTree, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { at, STREET_YAW, type Layout } from "./layout";
+import { at, STREET_YAW, type Layout, type PhoneLayout } from "./layout";
 import { makeParts, makeSao, makeTure } from "./ngada";
 
 /**
@@ -10,7 +10,8 @@ import { makeParts, makeSao, makeTure } from "./ngada";
  * terrace for the houses, an earthen lane at the front where newcomers
  * queue, a stone retaining wall up to an upper terrace with more houses and
  * trees, standing stones at the edges, a lower grassy step in front and the
- * mountain's flank rising behind. None of it sets the camera framing.
+ * mountain's flank rising behind. None of it sets the camera framing. On
+ * portrait phones only the plaza, the queue's lane and the front step remain.
  */
 
 const STONE = "#cdbf9f";
@@ -34,7 +35,25 @@ function makeMountain(palette: GamePalette, s: number) {
   return cone;
 }
 
+function phoneScenery({ s0, s1 }: Layout, { d0, d1, lane }: PhoneLayout, palette: GamePalette) {
+  const group = new THREE.Group();
+  const stones = map([s0 + 0.4, s1 - 0.4], (s) => {
+    const stone = makeTure(0.7);
+    stone.position.add(at(s, d0 + 0.5));
+    return stone;
+  });
+  group.add(
+    slab(s0 - 0.6, s1 + 0.6, d0 - 0.6, d1 + 1.6, -0.6, 0.6, palette.clay),
+    slab(s0, s1, d0, d1, 0, 0.6, STONE, true),
+    slab(s0 + 0.3, s1 - 0.3, lane[0], lane[1], 0.03, 0.05, EARTH),
+    slab(s0 - 0.6, s1 + 0.6, d1, d1 + 1.6, -0.3, 0.3, GRASS),
+    ...stones
+  );
+  return group;
+}
+
 export function buildScenery(layout: Layout, palette: GamePalette) {
+  if (layout.phone) return phoneScenery(layout, layout.phone, palette);
   const { s0, s1 } = layout;
   const group = new THREE.Group();
   const plinth = slab(s0 - 0.6, s1 + 0.6, -4.2, FRONT_D + 2.6, -0.6, 0.6, palette.clay);

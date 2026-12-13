@@ -4,6 +4,7 @@ import { match } from "ts-pattern";
 import { makeBeamMaterial, makeBlock, makeRisoMaterial, makeTextSprite, shadowed } from "../engine";
 import type { GamePalette } from "../engine/types";
 import type { BeadKit } from "./beads";
+import { markText } from "./look";
 import type { NumberDomain, TowerSpec } from "./types";
 
 /**
@@ -69,6 +70,12 @@ function net(palette: GamePalette): THREE.Object3D[] {
   return [hoop, post, beam];
 }
 
+/** Height where projectiles leave a tower of this kind. */
+export const muzzleOf = (spec: TowerSpec) =>
+  match(spec)
+    .with({ kind: "number" }, (t) => 0.14 + tiersOf(t.domain).length * TIER_H)
+    .otherwise(() => 1.1);
+
 /** Build a tower model; the base slab and glyph sign are shared by all kinds. */
 export function makeTowerModel(spec: TowerSpec, palette: GamePalette, kit: BeadKit, withSign = true): TowerModel {
   const group = new THREE.Group();
@@ -80,13 +87,11 @@ export function makeTowerModel(spec: TowerSpec, palette: GamePalette, kit: BeadK
     .exhaustive();
   group.add(base, ...parts);
   shadowed(group);
-  const muzzle = match(spec)
-    .with({ kind: "number" }, (t) => 0.14 + tiersOf(t.domain).length * TIER_H)
-    .otherwise(() => 1.1);
+  const muzzle = muzzleOf(spec);
   if (withSign) {
     const sign = makeTextSprite(spec.glyph, { background: palette.paper, border: palette.ink, size: 0.38 });
     sign.position.y = muzzle + 0.32;
-    group.add(sign);
+    group.add(markText(sign));
   }
   return { group, muzzle };
 }

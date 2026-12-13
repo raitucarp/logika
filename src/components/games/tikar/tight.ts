@@ -1,0 +1,55 @@
+import * as THREE from "three";
+import type { TextSpriteOptions } from "../engine/meshes";
+
+/**
+ * A text sprite with a slim pill (the plates of the phone layout): the same
+ * 64 px bold font as the engine's signs on a 74 px tall canvas with 18 px
+ * side padding, so the glyphs fill more of the sprite. `tilt` turns it on
+ * screen (counter-clockwise) to lie along a row or column of the loom.
+ */
+
+const FONT_PX = 64;
+const HEIGHT = 74;
+const PAD = 18;
+
+export function tightSprite(text: string, opts: TextSpriteOptions, tilt = 0) {
+  const size = opts.size ?? 0.42;
+  const font = `700 ${FONT_PX}px ${opts.font ?? "'Plus Jakarta Sans', system-ui, sans-serif"}`;
+  const measure = document.createElement("canvas").getContext("2d");
+  if (measure) measure.font = font;
+  const textWidth = measure ? measure.measureText(text).width : FONT_PX * text.length * 0.6;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(textWidth + 2 * PAD);
+  canvas.height = HEIGHT;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    if (opts.background) {
+      ctx.fillStyle = opts.background;
+      ctx.beginPath();
+      ctx.roundRect(2, 2, canvas.width - 4, HEIGHT - 4, (HEIGHT - 4) / 2.4);
+      ctx.fill();
+      if (opts.border) {
+        ctx.strokeStyle = opts.border;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+    }
+    ctx.font = font;
+    ctx.fillStyle = opts.color ?? "#181c26";
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = "round";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.strokeText(text, canvas.width / 2, HEIGHT / 2 + 3);
+    ctx.fillText(text, canvas.width / 2, HEIGHT / 2 + 3);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, rotation: tilt }));
+  sprite.scale.set((size * canvas.width) / HEIGHT, size, 1);
+  sprite.renderOrder = 5;
+  sprite.userData.base = sprite.scale.clone();
+  return sprite;
+}

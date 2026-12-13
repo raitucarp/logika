@@ -92,7 +92,7 @@ export function badgeSprite(row: BadgeRow, style: RowStyle, worldHeight: number)
     ctx.lineWidth = 3;
     ctx.strokeStyle = style.ink;
     ctx.stroke();
-    text(ctx, row.glyph, 38, 30, row.glyphInk, "center");
+    text(ctx, row.glyph, 38, 36, row.glyphInk, "center");
     text(ctx, row.name, 76, 42, style.ink);
     if (row.tag) {
       ctx.font = `700 38px ${FONT}`;

@@ -37,7 +37,7 @@ export function createView(spec: Spec, labels: Labels, scene: SceneHandles) {
   const sync = (state: SessionState) => {
     const { world } = state;
     scene.cabinets.forEach((view, id) => {
-      view.group.visible = exists(world, id) || includes(state.fading, id);
+      view.setShown(exists(world, id) || includes(state.fading, id));
       view.ring.visible = has(world, id, id);
       view.setStatus(state.status[id] ?? "none");
       view.setLine(lineOf(state, id));

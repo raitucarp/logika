@@ -11,7 +11,7 @@ export interface DepotLike {
   spec: DepotSpec;
 }
 
-const isNumeral = (e: string) => /^-?\d+$/.test(e);
+export const isNumeral = (e: string) => /^-?\d+$/.test(e);
 
 /** Canonical form of a set: each element once, in a fixed order (numbers first, numerically). */
 export const canon = (items: readonly string[]): string[] =>

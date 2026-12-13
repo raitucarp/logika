@@ -7,6 +7,7 @@ import type { SpringStyle } from "./water";
 /** A spring shrine: stone basin with a rippling pool, light beam, name tag, and optional sluice gate. */
 export interface Shrine {
   group: THREE.Group;
+  tag: THREE.Sprite;
   setOpen: (open: boolean) => void;
 }
 
@@ -41,7 +42,7 @@ export function makeShrine(source: SourceSpec, style: SpringStyle, palette: Game
     gate.position.y = open ? 0.36 : 0.02;
     tag.material.opacity = open ? 1 : 0.55;
   };
-  return { group, setOpen };
+  return { group, tag, setOpen };
 }
 
 /** Low stone pedestal where springs wait before they are placed. */
@@ -60,5 +61,5 @@ export function makeFlowButton(label: string, palette: GamePalette) {
   const tag = makeTextSprite(label, { color: palette.paper, background: palette.nila, border: palette.ink, size: 0.34 });
   tag.position.y = 1.5;
   group.add(base, post, cap, tag);
-  return group;
+  return { group, tag };
 }

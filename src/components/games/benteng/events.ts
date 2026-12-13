@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { filter, minBy } from "lodash-es";
 import { match } from "ts-pattern";
-import { burst, floatText, shake } from "../engine";
+import { burst, shake } from "../engine";
 import type { GameEvent, IsoStage } from "../engine/types";
+import { type Look, riseText } from "./look";
 import { endOf } from "./path";
 import { accepts, fill, parseNumber, starsFor, streamPreview, type LeakReason } from "./rules";
 import type { SimEvent, SimState, Unit } from "./sim-types";
@@ -19,6 +20,7 @@ export interface EventDeps {
   emit: (event: GameEvent) => void;
   units: UnitsView;
   towers: TowersView;
+  look: Look;
 }
 
 export const shownLabel = (u: Unit) => (u.kind === "stream" ? streamPreview(u.label, u.beads) : u.label);
@@ -38,6 +40,7 @@ export function createEventHandler(deps: EventDeps) {
   const memory = { why: "" };
   const above = (u: Unit, lift = 0.5) => (units.where(u.id) ?? new THREE.Vector3()).add(new THREE.Vector3(0, lift, 0));
   const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
+  const rise = (at: THREE.Vector3, text: string, color: string) => riseText(stage, deps.look, at, text, color);
 
   /** "√9 = 3": name the smallest set on offer that already contains it. */
   const reveal = (u: Unit) => {
@@ -45,7 +48,7 @@ export function createEventHandler(deps: EventDeps) {
     if (value === null || revealed.has(u.label)) return;
     revealed.add(u.label);
     const glyph = minBy(filter(state.spec.towers, (t) => accepts(t, u)), "cost")?.glyph ?? "";
-    floatText(stage, above(u, 0.7), fill(labels.reveal, { shown: u.label, value }), stage.palette.nila);
+    rise(above(u, 0.7), fill(labels.reveal, { shown: u.label, value }), stage.palette.nila);
     toast(fill(labels.toastReveal, { shown: u.label, value, glyph }), "info");
   };
 
@@ -70,8 +73,8 @@ export function createEventHandler(deps: EventDeps) {
         deps.towers.fire(e.tower, above(e.unit, 0), shotColor(e.tower.spec, deps));
         reveal(e.unit);
       })
-      .with({ type: "kill" }, (e) => floatText(stage, above(e.unit), fill(labels.bounty, { n: e.bounty }), stage.palette.gold))
-      .with({ type: "refuse" }, (e) => floatText(stage, above(e.unit, 0.95), fill(labels.refuse, { glyph: e.tower.spec.glyph }), stage.palette.soga))
+      .with({ type: "kill" }, (e) => rise(above(e.unit), fill(labels.bounty, { n: e.bounty }), stage.palette.gold))
+      .with({ type: "refuse" }, (e) => rise(above(e.unit, 0.95), fill(labels.refuse, { glyph: e.tower.spec.glyph }), stage.palette.soga))
       .with({ type: "hold" }, (e) => {
         burst(stage, above(e.unit, 0.2), stage.palette.water, 26);
         toast(fill(labels.toastHold, { glyph: e.tower.spec.glyph, v: shownLabel(e.unit) }), "good");
@@ -79,7 +82,7 @@ export function createEventHandler(deps: EventDeps) {
       .with({ type: "leak" }, (e) => {
         const gate = endOf(state.path);
         shake(stage, 0.14, 0.35);
-        floatText(stage, new THREE.Vector3(gate.x, 1.6, gate.z), labels.lifeLost, stage.palette.soga);
+        rise(new THREE.Vector3(gate.x, 1.6, gate.z), labels.lifeLost, stage.palette.soga);
         memory.why = reasonText(e.reason, shownLabel(e.unit), labels);
         toast(memory.why, "bad");
       })

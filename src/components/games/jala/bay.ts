@@ -66,7 +66,9 @@ export function buildBay(layout: Layout, palette: GamePalette, boardAt: THREE.Ve
   ];
   forEach(trees, (t) => group.add(t));
   group.add(rock(palette, cols + 1.7, 1.0, 0.8), rock(palette, -1.7, rows + 0.4, 0.7));
-  return { group, treeTops: trees.map((t) => t.position.clone().setY(LAND_TOP + 1.4)) };
+  /** The board's own land patch and its trees: hidden on portrait phones, where the board moves away. */
+  const yard = [field, trees[3], trees[4]];
+  return { group, yard, treeTops: trees.map((t) => t.position.clone().setY(LAND_TOP + 1.4)) };
 }
 
 export { LAND_TOP, SEA_TOP };

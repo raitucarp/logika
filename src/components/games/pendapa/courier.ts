@@ -1,8 +1,6 @@
-import * as THREE from "three";
 import { includes, isEqual, without } from "lodash-es";
 import { P, match } from "ts-pattern";
 import type { BasketId } from "./crate";
-import { MAT, STATION_AT } from "./layout";
 import type { Ctx, Outcome } from "./outcome";
 import { decode, encode, normBox, sameBox, sortDest } from "./rules";
 import type { Tasks } from "./tasks";
@@ -13,9 +11,9 @@ import type { Coding, Station } from "./types";
 export function createCourier(ctx: Ctx, out: Outcome, tasks: Tasks) {
   const { spec, labels, scene, state, stage } = ctx;
   const idle = () => !state.busy && !state.done;
-  const matTop = () => new THREE.Vector3(MAT.x, 0.4, MAT.z);
+  const matTop = () => scene.spots.mat.clone().setY(0.4);
   const destPoint = (st: Station) =>
-    st === "kiri" || st === "kanan" ? (scene.scribes.get(st)?.lid() ?? STATION_AT[st].clone()) : STATION_AT[st].clone().setY(0.5);
+    st === "kiri" || st === "kanan" ? (scene.scribes.get(st)?.lid() ?? scene.spots.station[st].clone()) : scene.spots.station[st].clone().setY(0.5);
   const inks: Partial<Record<Station, string>> = { kiri: stage.palette.nila, kanan: stage.palette.soga };
   const inkOf = (st: Station) => inks[st] ?? stage.palette.inkSoft;
 

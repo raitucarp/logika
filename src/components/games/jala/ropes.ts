@@ -74,5 +74,6 @@ export function buildRopes(spec: Spec, layout: Layout, labels: Labels, palette: 
     });
   };
 
-  return { group, highlight, sprites: cage?.sprites ?? [] };
+  const placeTags = (tall: boolean, signs: THREE.Sprite[]) => cage?.placeTags(tall, signs);
+  return { group, highlight, placeTags, sprites: cage?.sprites ?? [] };
 }

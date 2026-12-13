@@ -25,6 +25,7 @@ export function createController({ spec, labels, state, scene, out, cast }: Cont
   const refresh = () => {
     scene.cursor.sync(state);
     const focus = state.hover ?? state.aim;
+    scene.marks.focus(focus);
     const sweepFlat = state.sweep && k === 2;
     scene.ropes.highlight(focus?.[0] ?? null, sweepFlat ? null : (focus?.[1] ?? null), state.sweep || !focus ? null : (focus[2] ?? 0));
     scene.axes.highlight(focus?.[0] ?? null, sweepFlat ? null : (focus?.[1] ?? null));

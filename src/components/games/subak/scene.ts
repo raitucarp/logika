@@ -5,6 +5,7 @@ import type { GamePalette } from "../engine";
 import { boardSize, cellAt, cropTiles, type Tile } from "./rules";
 import { cropTag, fill } from "./notation";
 import { createCropFactory } from "./crops";
+import { badgeNumber, createLegend, makeBadge } from "./legend";
 import { makeFlowButton, makePedestal, makeShrine, type Shrine } from "./shrine";
 import { BANK_TOP, buildTerrain } from "./terrain";
 import { styleAt } from "./water";
@@ -15,7 +16,10 @@ import type { Labels, Spec } from "./types";
 export interface CropView {
   at: Tile;
   group: THREE.Group;
+  /** Full condition tag (wide screens). */
   label: THREE.Sprite;
+  /** Numbered badge keyed to the legend (portrait screens). */
+  badge: THREE.Sprite;
 }
 
 export const TRAY_X = -1.75;
@@ -31,7 +35,8 @@ export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palett
 
   const crops = new Map(
     map(cropTiles(spec), (at) => {
-      const crop = spec.crops[cellAt(spec, at)];
+      const key = cellAt(spec, at);
+      const crop = spec.crops[key];
       const group = pickable(makeCrop(crop.kind), { tile: at });
       group.position.set(at[0], terrain.topY(at), at[1]);
       const label = makeTextSprite(cropTag(crop, spec, labels), {
@@ -40,10 +45,14 @@ export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palett
         border: crop.dry ? palette.soga : palette.sage,
         size: LABEL_SMALL,
       });
-      label.position.set(at[0], terrain.topY(at) + 0.9, at[1]);
-      label.userData.base = label.scale.clone();
-      root.add(group, label);
-      return [tileKey(at), { at, group, label } satisfies CropView] as const;
+      const badge = makeBadge(badgeNumber(spec, key), crop, palette);
+      badge.visible = false;
+      forEach([label, badge], (s) => {
+        s.position.set(at[0], terrain.topY(at) + 0.9, at[1]);
+        s.userData.base = s.scale.clone();
+      });
+      root.add(group, label, badge);
+      return [tileKey(at), { at, group, label, badge } satisfies CropView] as const;
     })
   );
 
@@ -52,10 +61,11 @@ export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palett
     const i = findIndex(waiting, (s) => s.id === id);
     return new THREE.Vector3(TRAY_X, BANK_TOP + 0.29, i);
   };
-  forEach(waiting, (s) => {
+  const pedestals = map(waiting, (s) => {
     const pedestal = makePedestal(palette);
     pedestal.position.copy(traySlot(s.id)).setY(BANK_TOP + 0.08);
     root.add(pedestal);
+    return pedestal;
   });
 
   const shrines = new Map(
@@ -67,10 +77,10 @@ export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palett
   );
 
   const button = makeFlowButton(labels.flowButton, palette);
-  button.position.set(TRAY_X, BANK_TOP + 0.12, rows - 1 + 0.2);
-  root.add(button);
+  button.group.position.set(TRAY_X, BANK_TOP + 0.12, rows - 1 + 0.2);
+  root.add(button.group);
 
-  forEach(spec.disjoint ?? [], (pair, i) => {
+  const signs = map(spec.disjoint ?? [], (pair, i) => {
     const names = map(pair, (id) => spec.sources.find((s) => s.id === id)?.name ?? id);
     const sign = makeTextSprite(fill(labels.disjointSign, { a: names[0], b: names[1] }), {
       color: palette.paper,
@@ -80,13 +90,16 @@ export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palett
     });
     sign.position.set(cols - 1 - i * 2, terrain.topY([0, 0]) + 1.5, -0.8);
     root.add(sign);
+    return sign;
   });
+  const legend = createLegend(spec, labels, palette);
+  root.add(legend.group);
 
   const hover = makeMarker(palette.ink, 0.47);
   hover.visible = false;
   root.add(hover);
 
-  return { terrain, crops, shrines, traySlot, button, hover };
+  return { terrain, crops, waiting, pedestals, shrines, traySlot, button, signs, legend, hover };
 }
 
 export type SceneHandles = ReturnType<typeof buildScene>;

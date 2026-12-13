@@ -3,7 +3,7 @@ import { flatMap, map } from "lodash-es";
 import { makeBlock, makeFigure, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { at } from "./layout";
-import { hitVolume, retext, sign } from "./sprites";
+import { hitVolume, retext, sign, SIZE, txt } from "./sprites";
 
 /** The stone stair into the plaza, Ebu Lalu's council seat and the news crier. */
 
@@ -13,8 +13,17 @@ const STONE = "#9d927d";
 const label = (text: string, palette: GamePalette, bg: string, size: number) =>
   sign(text, { color: palette.paper, background: bg, border: palette.ink, size });
 
+/** Phones: the props shrink around their (unchanged) signs, positions included. */
+export function shrinkProps(group: THREE.Group, f: number) {
+  group.children.forEach((c) => {
+    if (c instanceof THREE.Sprite) return;
+    c.scale.multiplyScalar(f);
+    c.position.multiplyScalar(f);
+  });
+}
+
 /** Two standing stones flanking the stair up into the plaza; newcomers queue beside it. */
-export function makeGate(text: string, palette: GamePalette, ui: number) {
+export function makeGate(text: string, palette: GamePalette, ui: number, tagY = 1.75) {
   const group = pickable(new THREE.Group(), { action: "gate" });
   const halves = map([-0.6, 0.6], (d) => {
     const pillar = makeBlock(0.3, 1.1, 0.3, { color: STONE, halftone: 0.5 }, 0.08);
@@ -25,14 +34,14 @@ export function makeGate(text: string, palette: GamePalette, ui: number) {
     half.position.copy(at(0, d));
     return half;
   });
-  const tag = label(text, palette, palette.clay, 0.38 * ui);
-  tag.position.y = 1.75;
+  const tag = label(text, palette, palette.clay, txt(SIZE.gate, ui));
+  tag.position.y = tagY;
   group.add(tag, hitVolume(0.9, 1.6), ...halves);
   return { group };
 }
 
 /** Ebu Lalu's council seat: a thatched shelter, the elder, and the drum that sounds for every council. */
-export function makeElder(text: string, palette: GamePalette, ui: number) {
+export function makeElder(text: string, palette: GamePalette, ui: number, tagY = 2.15) {
   const group = pickable(new THREE.Group(), { action: "check" });
   const floor = makeBlock(1.1, 0.14, 1.1, { color: WOOD, halftone: 0.4 }, 0.05);
   const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.9, 0.8, 4), makeRisoMaterial({ color: "#9a7442", halftone: 0.5 })));
@@ -52,15 +61,15 @@ export function makeElder(text: string, palette: GamePalette, ui: number) {
   elder.position.set(-0.15, 0.14, -0.1);
   const drum = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 10), makeRisoMaterial({ color: palette.gold, halftone: 0.3 })));
   drum.position.set(0.3, 0.75, 0.3);
-  const tag = label(text, palette, palette.nila, 0.4 * ui);
-  tag.position.y = 2.15;
+  const tag = label(text, palette, palette.nila, txt(SIZE.elder, ui));
+  tag.position.y = tagY;
   group.add(floor, roof, elder, drum, tag, hitVolume(0.65, 2.0), ...posts);
-  const setSign = (t: string) => retext(tag, t, { color: palette.paper, background: palette.nila, border: palette.ink, size: 0.4 * ui });
+  const setSign = (t: string) => retext(tag, t, { color: palette.paper, background: palette.nila, border: palette.ink, size: txt(SIZE.elder, ui) });
   return { group, drum, elder, setSign };
 }
 
 /** The news crier with his flag; the sign says after how many more housings the next news comes. */
-export function makeMessenger(palette: GamePalette, ui: number) {
+export function makeMessenger(palette: GamePalette, ui: number, tagY = 1.6) {
   const group = pickable(new THREE.Group(), { action: "kabar" });
   const figure = makeFigure(palette.clay, palette.gold);
   figure.scale.setScalar(0.66);
@@ -68,8 +77,8 @@ export function makeMessenger(palette: GamePalette, ui: number) {
   pole.position.set(0.22, 0.6, 0);
   const flag = makeBlock(0.34, 0.22, 0.02, { color: palette.gold, halftone: 0.3 }, 0.01);
   flag.position.set(0.4, 0.98, 0);
-  const tag = label(" ", palette, palette.gold, 0.36 * ui);
-  tag.position.y = 1.6;
+  const tag = label(" ", palette, palette.gold, txt(SIZE.news, ui));
+  tag.position.y = tagY;
   group.add(figure, pole, flag, tag, hitVolume(0.45, 1.4));
   const seen = { text: "" };
   const setNews = (text: string | null) => {
@@ -77,7 +86,7 @@ export function makeMessenger(palette: GamePalette, ui: number) {
     group.traverse((o) => (o.visible = text !== null));
     if (!text || text === seen.text) return;
     seen.text = text;
-    retext(tag, text, { color: palette.paper, background: palette.gold, border: palette.ink, size: 0.36 * ui });
+    retext(tag, text, { color: palette.paper, background: palette.gold, border: palette.ink, size: txt(SIZE.news, ui) });
   };
   return { group, figure, flag, setNews };
 }

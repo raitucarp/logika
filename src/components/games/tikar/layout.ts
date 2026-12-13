@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mapValues } from "lodash-es";
 import type { Cell } from "./types";
 
 /**
@@ -19,6 +20,40 @@ export const toScreen = (x: number, y: number, z: number) => ({ sx: (x - z) / S2
 
 /** Ground point (y = 0) shown at a screen offset. */
 export const groundAt = (sx: number, sy: number) => new THREE.Vector3((S2 * sx - S6 * sy) / 2, 0, (-S2 * sx - S6 * sy) / 2);
+
+/** World point at height `y` shown at a screen offset. */
+export const fromScreen = (sx: number, sy: number, y: number) =>
+  new THREE.Vector3((S2 * sx + 2 * y - S6 * sy) / 2, y, (2 * y - S6 * sy - S2 * sx) / 2);
+
+/** Screen height of one world unit of height. */
+export const RISE = 2 / S6;
+
+/** Shift toward the camera that keeps a sign in front of the plank it hangs on. */
+export const FRONT = new THREE.Vector3(0.12, 0.12, 0.12);
+
+/**
+ * Point shown at (sx, sy) on an upright plank (facing the camera) that stands
+ * on the yard where the screen height is `base`.
+ */
+export const onPlank = (sx: number, sy: number, base: number) => fromScreen(sx, sy, GROUND_TOP + (sy - base) / RISE);
+
+/** World heights of the text sprites (a sprite is `size` tall and the glyphs two thirds of it). */
+export interface TextSizes {
+  plate: number;
+  name: number;
+  title: number;
+  line: number;
+  tool: number;
+  bell: number;
+  cursor: number;
+  mark: number;
+}
+
+/** Text sizes of the wide (landscape) yard. */
+export const WIDE_TEXT: TextSizes = { plate: 0.32, name: 0.27, title: 0.3, line: 0.28, tool: 0.28, bell: 0.3, cursor: 0.32, mark: 0.3 };
+
+/** One size for every text (the phone layout). */
+export const evenText = (u: number): TextSizes => mapValues(WIDE_TEXT, () => u);
 
 /** Height of the mat surface. */
 export const MAT_Y = 0.06;

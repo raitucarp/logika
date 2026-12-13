@@ -1,9 +1,7 @@
-import * as THREE from "three";
 import { burst } from "../engine";
 import { filter, flatMap, map } from "lodash-es";
 import { P, match } from "ts-pattern";
 import { twigPath } from "./board";
-import { addressPos } from "./layout";
 import { addressTree, addrLabel, addrOf, budsOf, idOf, minTwigs, prefixes, useful } from "./rules-address";
 import type { Ctx, Phase, Target } from "./state";
 import { fill } from "./text";
@@ -19,15 +17,15 @@ export function sproutPhase(ctx: Ctx, sp: SproutSpec): Phase {
   const { labels, scene, state } = ctx;
   const board = scene.board;
   const st = { grown: [""], used: 0 };
-  const at = (addr: string) => addressPos(sp.base, addr);
+  const at = (addr: string) => scene.plan.addrAt(addr);
   const lab = (addr: string) => addrLabel(sp.base, addr);
   const done = () => sp.orders.every((o) => st.grown.includes(o));
 
   /** "…" above the deepest knots, and (ℕ*) right of the third successor: growth never ends. */
   const dots = () =>
     flatMap(st.grown, (a) => [
-      ...(a.length >= sp.depth ? [at(a).add(new THREE.Vector3(0, 0.9, 0))] : []),
-      ...(sp.base === "nat" && a.length < sp.depth ? [at(`${a}3`).add(new THREE.Vector3(0.55, 0.45, 0))] : []),
+      ...(a.length >= sp.depth ? [scene.plan.dotAt(a, false)] : []),
+      ...(sp.base === "nat" && a.length < sp.depth ? [scene.plan.dotAt(a, true)] : []),
     ]);
 
   const refreshBuds = () => {

@@ -1,18 +1,22 @@
 import * as THREE from "three";
 import { flatMap, map, max, min } from "lodash-es";
-import type { IsoStage } from "../engine";
+import type { IsoStage, TileCoord } from "../engine";
 
 /**
- * Camera framing: every visible mesh and sign of the diorama (plus the room
- * ribbons need above the stalls) must fit the canvas, with the top ~16% left
- * free for the HUD chips. Wide canvases fit the height, portrait canvases
- * (the stage widens the view there) fit the width.
+ * Camera framing on a screen box. Wide canvases keep the HUD chips in the
+ * top ~16% and fit the height; portrait canvases (where the stage widens the
+ * view by 1.25 / aspect) leave the top 22% for the HUD chips and the bottom
+ * 11% for the overlay buttons, and fit whichever side is tighter.
  */
 
 const S2 = Math.SQRT2;
 const S6 = Math.sqrt(6);
 const HUD_SHARE = 0.16;
 const MARGIN = 0.3;
+export const PORTRAIT_ASPECT = 1.1;
+const TOP = 0.22;
+const BOTTOM = 0.11;
+const WIDEN = 1.25;
 
 interface ScreenPoint {
   sx: number;
@@ -20,10 +24,10 @@ interface ScreenPoint {
 }
 
 /** Screen offset of a world point for the true-isometric camera (x right, y up). */
-const toScreen = (p: THREE.Vector3): ScreenPoint => ({ sx: (p.x - p.z) / S2, sy: (2 * p.y - p.x - p.z) / S6 });
+export const toScreen = (p: THREE.Vector3): ScreenPoint => ({ sx: (p.x - p.z) / S2, sy: (2 * p.y - p.x - p.z) / S6 });
 
-/** Ground point (y = 0) shown at a screen offset. */
-const groundAt = (sx: number, sy: number) => ({ x: (S2 * sx - S6 * sy) / 2, z: (-S2 * sx - S6 * sy) / 2 });
+/** Ground point (y = 0) shown at a screen offset; also the ground step that moves a point by that offset. */
+export const groundAt = (sx: number, sy: number) => ({ x: (S2 * sx - S6 * sy) / 2, z: (-S2 * sx - S6 * sy) / 2 });
 
 const boxCorners = (box: THREE.Box3) =>
   flatMap([box.min.x, box.max.x], (x) => flatMap([box.min.y, box.max.y], (y) => map([box.min.z, box.max.z], (z) => new THREE.Vector3(x, y, z))));
@@ -44,10 +48,10 @@ const pointsOf = (o: THREE.Object3D): ScreenPoint[] => {
 /** The object and its visible descendants (skipping hit volumes flagged `noFrame`). */
 const shown = (o: THREE.Object3D): THREE.Object3D[] => (o.visible && !o.userData.noFrame ? [o, ...flatMap(o.children, shown)] : []);
 
-/** Screen box of everything visible under `root` plus extra world points. */
-export function screenBox(root: THREE.Object3D, extra: THREE.Vector3[]) {
-  root.updateMatrixWorld(true);
-  const all = [...flatMap(shown(root), pointsOf), ...map(extra, toScreen)];
+/** Screen box of everything visible under `roots` plus extra world points. */
+export function screenBox(roots: THREE.Object3D[], extra: THREE.Vector3[] = []) {
+  roots.forEach((r) => r.updateMatrixWorld(true));
+  const all = [...flatMap(flatMap(roots, shown), pointsOf), ...map(extra, toScreen)];
   return {
     sx0: min(map(all, "sx")) ?? -5,
     sx1: max(map(all, "sx")) ?? 5,
@@ -58,20 +62,37 @@ export function screenBox(root: THREE.Object3D, extra: THREE.Vector3[]) {
 
 export type ScreenBox = ReturnType<typeof screenBox>;
 
-/** Keeps the stage framed on `box`; call `fit()` every frame (it only acts when the aspect changes). */
-export function createFramer(stage: IsoStage, box: ScreenBox) {
+/** Camera target and the half height handed to `stage.setView` that frame `box` on a canvas of this aspect. */
+export function viewFor(box: ScreenBox, aspect: number): { center: TileCoord; half: number } {
   const halfW = (box.sx1 - box.sx0) / 2 + MARGIN;
-  const height = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - HUD_SHARE);
-  const halfH = height / 2;
-  const centerSy = box.sy0 - MARGIN + halfH;
-  const ground = groundAt((box.sx0 + box.sx1) / 2, centerSy);
-  const seen = { aspect: 0 };
+  const halfH = (box.sy1 - box.sy0) / 2 + MARGIN;
+  const midX = (box.sx0 + box.sx1) / 2;
+  if (aspect < PORTRAIT_ASPECT) {
+    // Half height the camera ends up with, after the stage widens the view.
+    const hh = Math.max(halfW / aspect, halfH / (1 - TOP - BOTTOM));
+    return { center: groundAt(midX, (box.sy0 + box.sy1) / 2 + (TOP - BOTTOM) * hh), half: (hh * aspect) / WIDEN };
+  }
+  const height = (2 * halfH) / (1 - HUD_SHARE);
+  const center = groundAt(midX, box.sy0 - MARGIN + height / 2);
+  return { center, half: Math.max(height / 2, halfW / aspect) };
+}
+
+/**
+ * Keeps the stage framed; call `fit()` every frame. It acts only when the
+ * aspect changes, and asks `boxFor` for a new layout when the canvas turns
+ * between portrait and landscape.
+ */
+export function createFramer(stage: IsoStage, boxFor: (portrait: boolean) => ScreenBox) {
+  const seen = { aspect: 0, portrait: null as boolean | null, box: null as ScreenBox | null };
   const fit = () => {
     const aspect = stage.canvas.clientWidth / Math.max(1, stage.canvas.clientHeight);
     if (Math.abs(aspect - seen.aspect) < 0.01) return;
     seen.aspect = aspect;
-    const half = aspect < 1.1 ? Math.max(halfW / 1.25, (halfH * aspect) / 1.25) : Math.max(halfH, halfW / aspect);
-    stage.setView({ x: ground.x, z: ground.z }, half);
+    const portrait = aspect < PORTRAIT_ASPECT;
+    const box = portrait === seen.portrait && seen.box ? seen.box : boxFor(portrait);
+    Object.assign(seen, { portrait, box });
+    const { center, half } = viewFor(box, aspect);
+    stage.setView(center, half);
   };
   return { fit };
 }

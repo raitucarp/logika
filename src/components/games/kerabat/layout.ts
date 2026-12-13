@@ -25,6 +25,10 @@ export const groundAt = (sx: number, sy: number) => ({ x: (S2 * sx - S6 * sy) / 
 /** Rotation that turns a block's x axis along the street. */
 export const STREET_YAW = Math.PI / 4;
 
+/** Screen rise per unit of height and screen drop per unit of depth. */
+export const RISE = Math.sqrt(2 / 3);
+export const SINK = 1 / Math.sqrt(3);
+
 export const STEP = 3.1;
 const SLOT = 0.62;
 const YARD_D = 1.05;
@@ -32,6 +36,8 @@ const QUEUE_D = 3.2;
 const QUEUE_STEP = 0.75;
 /** Every other villager stands one row further forward, so neighbouring name tags never overlap. */
 const ROW_D = 0.8;
+/** Name tag height above a villager on wide screens. */
+const TAG_Y = 1.24;
 
 export interface Layout {
   plots: number;
@@ -49,6 +55,31 @@ export interface Layout {
   /** Street-space extent of the ground. */
   s0: number;
   s1: number;
+  /** Height of a villager's name tag, in the yard of house i (k-th of n) or in the gate queue. */
+  lift: (i: number, k: number, n: number) => number;
+  queueLift: (k: number) => number;
+  /** The rearranged village of portrait phones (absent on wide screens). */
+  phone?: PhoneLayout;
+}
+
+/** Extra placements of the portrait arrangement (screen box in true-isometric screen units). */
+export interface PhoneLayout {
+  /** Local spots of a house's sign and of its numbered stake. */
+  signAt: THREE.Vector3;
+  stakeAt: THREE.Vector3;
+  stakeY: number;
+  /** Notice board grid: columns, column pitch, row height, rows and the panel's world height. */
+  board: { cols: number; pitch: number; row: number; rows: number; h: number };
+  /** Tag heights of the stair, the elder, the crier and the thatcher, and the spot of the k-th roof plaque. */
+  tags: { gate: number; elder: number; news: number; roof: number };
+  plaque: (k: number) => THREE.Vector3;
+  /** How much the props of the stair, elder, crier and thatcher shrink. */
+  props: number;
+  /** Depth extent of the plaza and of the lane under the queue. */
+  d0: number;
+  d1: number;
+  lane: [number, number];
+  box: { sx0: number; sx1: number; sy0: number; sy1: number };
 }
 
 export function makeLayout(plots: number): Layout {
@@ -68,5 +99,7 @@ export function makeLayout(plots: number): Layout {
     elder: at(half + 1.35, 3.45),
     s0: -half - 3.6,
     s1: half + 5.0,
+    lift: () => TAG_Y,
+    queueLift: () => TAG_Y,
   };
 }

@@ -4,6 +4,7 @@ import { match } from "ts-pattern";
 import { makeRisoMaterial, makeTextSprite, shadowed } from "../engine";
 import type { GamePalette } from "../engine/types";
 import type { BeadKit } from "./beads";
+import { markText } from "./look";
 import { wordLetters } from "./rules";
 import type { Unit } from "./sim-types";
 
@@ -67,6 +68,6 @@ export function makeUnitModel(unit: Unit, palette: GamePalette, kit: BeadKit): U
   shadowed(group, true, false);
   const sprite = makeTextSprite(unit.label, { background: palette.paper, border: palette.ink, size: 0.4 });
   sprite.position.y = 0.86;
-  group.add(sprite);
+  group.add(markText(sprite));
   return { group, shells, sprite };
 }

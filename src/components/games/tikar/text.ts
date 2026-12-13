@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
 import { firstDifference, holds } from "./rules";
-import type { Cell, Choice, DecodeOrder, Labels, Spec, ToolKind, WeaveOrder } from "./types";
+import type { Cell, Choice, DecodeOrder, Labels, Order, Spec, ToolKind, WeaveOrder } from "./types";
 
 /** Turns crossings, tools and inspection results into in-world Unicode and KaTeX explanations. */
 
@@ -55,3 +55,14 @@ export const toolWords = (kind: ToolKind, labels: Labels) =>
     .with("gt", () => ({ plaque: labels.toolGt, name: labels.nameGt, note: labels.noteGt }))
     .with("all", () => ({ plaque: labels.toolAll, name: labels.nameAll, note: labels.noteAll }))
     .exhaustive();
+
+/** Lines of the order board: who ordered, then the rule. */
+export const boardLines = (o: Order, labels: Labels) => [fill(o.kind === "decode" ? labels.boardDecode : labels.boardTitle, { customer: o.customer }), ...o.sign];
+
+export const toolText = (kind: ToolKind, n: number, spec: Spec, labels: Labels) => fill(toolWords(kind, labels).plaque, { n, a: spec.name });
+
+export const choiceText = (sign: string, idx: number, wrong: boolean, labels: Labels) =>
+  fill(wrong ? labels.choiceWrong : labels.choiceSign, { n: idx + 1, sign });
+
+/** An axis name broken into its parts (on phones each part is its own line). */
+export const nameLines = (text: string) => text.split(" · ");

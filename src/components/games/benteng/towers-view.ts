@@ -3,6 +3,7 @@ import { burst, createTweener, EASE } from "../engine";
 import type { IsoStage } from "../engine/types";
 import type { BeadKit } from "./beads";
 import { discard } from "./dispose";
+import { type Look, restyle, textY } from "./look";
 import { makeTowerModel, type TowerModel } from "./pieces-towers";
 import type { Tower } from "./sim-types";
 
@@ -20,7 +21,7 @@ export interface TowersView {
 
 const SHOT_SECONDS = 0.22;
 
-export function createTowersView(stage: IsoStage, kit: BeadKit): TowersView {
+export function createTowersView(stage: IsoStage, kit: BeadKit, look: Look): TowersView {
   const tween = createTweener(stage);
   const models = new Map<number, TowerModel>();
   const shot = new THREE.SphereGeometry(0.07, 10, 8);
@@ -31,6 +32,7 @@ export function createTowersView(stage: IsoStage, kit: BeadKit): TowersView {
     Object.assign(g.userData, { pick: true, tower: tower.pad });
     g.position.set(tower.tile.x, 0.08, tower.tile.z);
     g.scale.set(1, 0.01, 1);
+    restyle(g, look.text);
     stage.root.add(g);
     models.set(tower.pad, model);
     tween.to(g.scale, { y: 1 }, 0.45, EASE.outBack);
@@ -63,7 +65,9 @@ export function createTowersView(stage: IsoStage, kit: BeadKit): TowersView {
   const idle = (elapsed: number) =>
     models.forEach((model, pad) => {
       const sign = model.group.children[model.group.children.length - 1];
-      sign.position.y = model.muzzle + 0.32 + Math.sin(elapsed * 2 + pad) * 0.03;
+      const hung = look.signY[pad];
+      const y = hung === undefined ? textY(sign, look.text) : hung - model.group.position.y;
+      sign.position.y = y + Math.sin(elapsed * 2 + pad) * 0.03;
     });
 
   return {

@@ -7,6 +7,8 @@ import { createView } from "./view";
 import { createFlow } from "./flow";
 import { createController } from "./controller";
 import { createInput } from "./input";
+import { createFramer } from "./frame";
+import { createLayout } from "./portrait";
 import type { Labels, Spec } from "./types";
 
 /**
@@ -28,8 +30,18 @@ export const subakGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
 
   view.sync(state);
   view.snap();
-  const stopTick = stage.onFrame((dt, elapsed) => view.tick(dt, elapsed, state));
-  stage.setView({ x: cols / 2 - 1.35, z: (rows - 1) / 2 - 0.35 }, (cols + rows + 2) * 0.25 + 1);
+  const layout = createLayout(spec, scene);
+  const landscape = { center: { x: cols / 2 - 1.35, z: (rows - 1) / 2 - 0.35 }, half: (cols + rows + 2) * 0.25 + 1 };
+  const framer = createFramer(stage, landscape, (portrait) => {
+    const box = layout.apply(portrait);
+    view.sync(state);
+    return box;
+  });
+  framer.fit();
+  const stopTick = stage.onFrame((dt, elapsed) => {
+    framer.fit();
+    view.tick(dt, elapsed, state);
+  });
   ctl.hud();
 
   // Crops sprout one after another when the level opens.

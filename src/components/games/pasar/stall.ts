@@ -20,6 +20,8 @@ export interface StallView {
   id: string;
   group: THREE.Group;
   setSelected: (on: boolean) => void;
+  /** Grows the letter above the roof (portrait phones). */
+  setUi: (ui: number) => void;
   tick: (elapsed: number, index: number) => void;
 }
 
@@ -34,7 +36,7 @@ export const hitVolume = (radius: number, height: number) => {
   return mesh;
 };
 
-export function makeStall(spec: StallSpec, color: string, palette: GamePalette, ui = 1): StallView {
+export function makeStall(spec: StallSpec, color: string, palette: GamePalette): StallView {
   const group = pickable(new THREE.Group(), { stall: spec.id });
   const deck = new THREE.Group();
   const raft = makeBlock(0.9, 0.12, 0.9, { color: WOOD, halftone: 0.4 }, 0.05);
@@ -61,7 +63,8 @@ export function makeStall(spec: StallSpec, color: string, palette: GamePalette, 
   token.position.y = 0.08;
   deck.add(raft, roof, token, ...posts);
 
-  const label = makeTextSprite(spec.id, { color: palette.ink, background: palette.paper, border: color, size: 0.42 * ui });
+  const label = makeTextSprite(spec.id, { color: palette.ink, background: palette.paper, border: color, size: 0.42 });
+  const labelSize = label.scale.clone();
   label.position.y = LABEL_Y;
   label.renderOrder = 7;
   label.material.depthTest = false;
@@ -75,6 +78,7 @@ export function makeStall(spec: StallSpec, color: string, palette: GamePalette, 
     id: spec.id,
     group,
     setSelected: (on) => (ring.visible = on),
+    setUi: (ui) => label.scale.set(labelSize.x * ui, labelSize.y * ui, 1),
     tick: (elapsed, i) => {
       deck.position.y = Math.sin(elapsed * 1.6 + i * 1.7) * 0.025;
       deck.rotation.z = Math.sin(elapsed * 1.1 + i) * 0.015;

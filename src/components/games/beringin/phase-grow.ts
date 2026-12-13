@@ -6,7 +6,6 @@ import { twigPath } from "./board";
 import { graftVerdict } from "./rules";
 import type { Ctx, Phase, Target } from "./state";
 import { fill, listOf, nameOf, wrap } from "./text";
-import { seedSpot } from "./layout";
 import { ancestorsOf, between, rootOf, sortedNames, type Tree } from "./tree";
 
 /**
@@ -15,12 +14,11 @@ import { ancestorsOf, between, rootOf, sortedNames, type Tree } from "./tree";
  * must be grafted onto exactly its parent, the knot right below it with no
  * one in between. Wrong growth withers and costs a blessing.
  */
-/** Card lines the papan has room for. */
-const ROSTER = 6;
-
 export function growPhase(ctx: Ctx, tree: Tree, pos: Record<string, THREE.Vector3>): Phase {
   const { labels, scene, state, spec } = ctx;
   const board = scene.board;
+  /** Card lines the papan has room for. */
+  const ROSTER = scene.plan.roster;
   const cards = spec.grow?.cards ?? "parent";
   const st = { grown: [] as string[], held: null as string | null };
   /** Tray order: by name, so the tray never gives the generations away. */
@@ -136,7 +134,7 @@ export function growPhase(ctx: Ctx, tree: Tree, pos: Record<string, THREE.Vector
     sync: () => scene.seeds?.sync(st.held, st.grown),
     ring: (t) =>
       match(t)
-        .with({ seed: P.string }, ({ seed }) => ({ at: seedSpot(seeds.indexOf(seed), seeds.length).setY(0.3), size: 1 }))
+        .with({ seed: P.string }, ({ seed }) => ({ at: scene.plan.tray.at(seeds.indexOf(seed)).setY(0.3), size: 1 }))
         .with({ knot: P.string }, ({ knot }) => (pos[knot] ? { at: pos[knot], size: 1 } : null))
         .with({ soil: true }, () => ({ at: new THREE.Vector3(pos[root].x, 0.3, 0), size: 1.6 }))
         .otherwise(() => null),

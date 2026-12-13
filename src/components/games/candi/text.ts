@@ -16,6 +16,10 @@ export const itemName = (labels: CandiLabels, key: ItemKey) =>
 export const setText = (labels: CandiLabels, keys: ItemKey[]) =>
   keys.length ? `{${map(keys, (k) => itemName(labels, k)).join(", ")}}` : "∅";
 
+/** A tray set with one-letter relic names (`{p, b}`), for crowded portrait courtyards. */
+export const shortSetText = (labels: CandiLabels, keys: ItemKey[]) =>
+  keys.length ? `{${map(keys, (k) => labels[`s.${k}`] ?? k.slice(0, 1)).join(", ")}}` : "∅";
+
 /** Bag for the HUD with slot numbers, so players know which key drops what. */
 export const bagText = (labels: CandiLabels, bag: ItemKey[]) =>
   bag.length ? map(bag, (k, i) => `${i + 1}·${itemName(labels, k)}`).join("  ") : labels.bagEmpty;

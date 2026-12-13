@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority";
 export const viewport = {
   /** Wide on desktop, taller on phones so the board stays readable. */
   frame: cva(
-    "relative w-full overflow-hidden rounded-[28px] border-[1.5px] border-line-strong bg-canvas shadow-[0_24px_60px_-30px_rgba(24,28,38,0.45)] aspect-[4/5] sm:aspect-[16/10] lg:aspect-[16/9]"
+    "relative w-full overflow-hidden rounded-[28px] border-[1.5px] border-line-strong bg-canvas shadow-[0_24px_60px_-30px_rgba(24,28,38,0.45)] aspect-[2/3] sm:aspect-[16/10] lg:aspect-[16/9]"
   ),
   host: cva("absolute inset-0 cursor-crosshair outline-none focus-visible:ring-4 focus-visible:ring-primary/40"),
   notice: cva("absolute inset-0 flex items-center justify-center p-8 text-center text-sm font-semibold text-ink-muted"),
@@ -33,7 +33,7 @@ export const hud = {
     "cursor-pointer rounded-full border border-line-strong bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-ink backdrop-blur transition hover:bg-surface"
   ),
   toast: cva(
-    "pointer-events-none absolute bottom-4 left-1/2 max-w-[80%] -translate-x-1/2 rounded-full px-4 py-2 text-center text-xs font-bold text-white shadow-lg sm:text-sm",
+    "pointer-events-none absolute bottom-16 left-1/2 z-10 max-w-[90%] -translate-x-1/2 rounded-2xl px-4 py-2 sm:bottom-4 sm:max-w-[80%] sm:rounded-full text-center text-xs font-bold text-white shadow-lg sm:text-sm",
     {
       variants: { tone: { good: "bg-secondary", bad: "bg-primary", info: "bg-ink" } },
       defaultVariants: { tone: "info" },

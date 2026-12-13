@@ -1,9 +1,10 @@
 import { createTweener, EASE } from "../engine";
 import type { GameModule } from "../engine";
-import { frameView, textScale } from "./camera";
 import { createFlow } from "./check";
 import { createController } from "./controller";
+import { createFramer } from "./frame";
 import { createInput } from "./input";
+import { createLayout } from "./layout";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
@@ -21,7 +22,7 @@ export const cerminGame: GameModule<Spec, Labels> = ({ stage, level, labels, emi
   const spec = level.spec;
   const life = { alive: true };
   const tween = createTweener(stage);
-  const scene = buildScene(stage.root, spec, labels, stage.palette, textScale(stage));
+  const scene = buildScene(stage.root, spec, labels, stage.palette);
   const state = createState(spec);
   const view = createView(spec, labels, scene);
   const refresh = () => view.sync(state);
@@ -29,10 +30,15 @@ export const cerminGame: GameModule<Spec, Labels> = ({ stage, level, labels, emi
   const ctl = createController({ spec, labels, state, scene, view, tween, emit, flow });
   const input = createInput(stage, spec, state, ctl);
 
-  frameView(stage, spec);
   refresh();
+  // Portrait phones get their own layout (plates in a table above the hall); resizing re-lays and re-frames it.
+  const framer = createFramer(stage, createLayout(stage, spec, labels, scene).arrange);
+  framer.fit();
   ctl.hud();
-  const stopTick = stage.onFrame((_, elapsed) => scene.tick(elapsed));
+  const stopTick = stage.onFrame((_, elapsed) => {
+    framer.fit();
+    scene.tick(elapsed);
+  });
 
   // Cabinets rise from the floor one after another when the level opens.
   [...scene.cabinets.values()].forEach((c, i) => {

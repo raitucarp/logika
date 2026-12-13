@@ -58,7 +58,7 @@ export interface Spec {
 export type LabelKey =
   | "hudLives" | "hudCoins" | "hudWave" | "hudNext" | "hudSurvive" | "hudPick" | "hudSpeed"
   | "valueNone" | "valueSeconds" | "valueWave" | "speedNormal" | "speedFast" | "speedPaused"
-  | "nameNumber" | "nameWord" | "nameStream" | "shopTag"
+  | "nameNumber" | "nameWord" | "nameStream" | "shopTag" | "shopTagTouch"
   | "toastStart" | "toastPick" | "toastPoor" | "toastOccupied" | "toastNoPick" | "toastSellAsk" | "toastSold"
   | "toastWave" | "toastLastWave" | "toastReveal" | "toastHold" | "toastSurvive"
   | "refuse" | "reveal" | "bounty" | "lifeLost"

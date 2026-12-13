@@ -4,9 +4,12 @@ import { match, P } from "ts-pattern";
 import { makeMarker, makeTextSprite } from "../engine";
 import type { GamePalette } from "../engine";
 import { doorOf } from "./depot";
-import { LANE_Z } from "./layout";
 import { hostOf, rosterText } from "./rules";
+import { TALL } from "./tall";
+import { sizeText } from "./text";
 import type { Crate, World } from "./types";
+
+const TAG_SIZE = 0.32;
 
 export function makeMarkers(palette: GamePalette) {
   const hover = makeMarker(palette.ink, 0.6);
@@ -18,9 +21,10 @@ export function makeMarkers(palette: GamePalette) {
 
 const crateOf = (w: World, id: number | null) => find(w.crates, (c) => c.id === id && !c.busy);
 
-const placeUnderCrate = (marker: THREE.Object3D, crate: Crate) => {
+const placeUnderCrate = (w: World, marker: THREE.Object3D, crate: Crate) => {
   marker.visible = true;
-  marker.position.set(crate.group.position.x, 0.15, LANE_Z);
+  marker.scale.setScalar(1);
+  marker.position.set(crate.group.position.x, 0.15, w.lane.z);
 };
 
 /** Roster label floating over the hovered (or else the selected) crate. */
@@ -33,7 +37,7 @@ function updateTag(w: World, crate: Crate | undefined) {
     const { palette } = w.stage;
     w.tag.sprite = crate
       ? makeTextSprite(rosterText(crate.items, w.labels, w.labels.emptyCrate), {
-          size: 0.32,
+          size: TAG_SIZE,
           color: palette.paper,
           background: palette.ink,
           border: palette.gold,
@@ -46,7 +50,15 @@ function updateTag(w: World, crate: Crate | undefined) {
     }
     w.tag.owner = owner;
   }
-  if (w.tag.sprite && crate) w.tag.sprite.position.set(crate.group.position.x, 1.45 + crate.group.position.y, LANE_Z);
+  const tag = w.tag.sprite;
+  if (tag && crate) {
+    sizeText(tag, w.tall ? TALL.size.tag : TAG_SIZE);
+    tag.position.set(w.lane.tagX(crate.group.position.x, tag.scale.x), w.lane.tagY + crate.group.position.y, w.lane.z);
+  }
+  // Portrait numeral rows give way to the label of the same crate.
+  w.crates.forEach(({ rows, id }) => {
+    if (rows) rows.visible = w.tall && id !== owner;
+  });
 }
 
 /** Keep hover/selection rings and the crate label in step with the moving belt. */
@@ -57,17 +69,23 @@ export function updateMarkers(w: World) {
   const hoveredCrate = hoverData.role === "crate" ? crateOf(w, hoverData.id as number) : undefined;
   markers.select.visible = false;
   markers.hover.visible = false;
-  if (selected) placeUnderCrate(markers.select, selected);
+  if (selected) placeUnderCrate(w, markers.select, selected);
   match({ role: hoverData.role, crate: hoveredCrate })
-    .with({ crate: P.nonNullable }, ({ crate }) => crate !== selected && placeUnderCrate(markers.hover, crate))
+    .with({ crate: P.nonNullable }, ({ crate }) => crate !== selected && placeUnderCrate(w, markers.hover, crate))
     .with({ role: "depot" }, () => {
-      const door = doorOf(w.depots[hostOf(w.depots, hoverData.index as number)]);
+      const depot = w.depots[hostOf(w.depots, hoverData.index as number)];
+      const door = doorOf(depot);
       markers.hover.visible = true;
+      markers.hover.scale.setScalar(depot.group.scale.x);
       markers.hover.position.set(door.x, 0.04, door.z + 0.15);
     })
     .otherwise(() => undefined);
-  const picked = state.pickedDepot === null ? null : doorOf(w.depots[state.pickedDepot]);
+  const pickedDepot = state.pickedDepot === null ? null : w.depots[state.pickedDepot];
+  const picked = pickedDepot ? doorOf(pickedDepot) : null;
   markers.depot.visible = picked !== null;
-  if (picked) markers.depot.position.set(picked.x, 0.05, picked.z + 0.15);
+  if (pickedDepot && picked) {
+    markers.depot.scale.setScalar(pickedDepot.group.scale.x);
+    markers.depot.position.set(picked.x, 0.05, picked.z + 0.15);
+  }
   updateTag(w, hoveredCrate ?? selected);
 }

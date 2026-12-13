@@ -2,11 +2,14 @@ import type * as THREE from "three";
 import { flatMap, map, max, min } from "lodash-es";
 import type { IsoStage } from "../engine";
 import { groundAt, toScreen } from "./layout";
+import { hudShare, PHONE } from "./phone";
 
 /**
  * Camera framing: every sign, tree top, loom corner and the bell must fit the
  * canvas, with the top ~16% left free for the HUD chips. Wide canvases fit the
  * height, portrait canvases (the stage widens the view there) fit the width.
+ * The phone layout keeps the phone bands free instead: the (wrapped) HUD chips
+ * on top and the round buttons at the bottom.
  */
 
 const HUD_SHARE = 0.16;
@@ -39,22 +42,23 @@ export function screenBox(points: THREE.Vector3[], sprites: THREE.Sprite[]): Box
   };
 }
 
-/** Keeps the stage framed on `box`; call `fit()` every frame (it only acts when the aspect changes). */
-export function createFramer(stage: IsoStage, box: Box) {
-  const halfW = (box.sx1 - box.sx0) / 2 + MARGIN;
-  const height = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - HUD_SHARE);
-  const halfH = height / 2;
-  const middle = (box.sy0 + box.sy1) / 2;
-  const seen = { aspect: 0 };
+/** Keeps the stage framed on `box`; call `fit()` every frame (it only acts when the canvas size changes). */
+export function createFramer(stage: IsoStage, box: Box, phone: boolean) {
+  const margin = phone ? PHONE.margin : MARGIN;
+  const seen = { w: 0, h: 0 };
   const fit = () => {
-    const aspect = stage.canvas.clientWidth / Math.max(1, stage.canvas.clientHeight);
-    if (Math.abs(aspect - seen.aspect) < 0.01) return;
-    seen.aspect = aspect;
+    const [cw, ch] = [stage.canvas.clientWidth, Math.max(1, stage.canvas.clientHeight)];
+    if (Math.abs(cw - seen.w) < 1 && Math.abs(ch - seen.h) < 1) return;
+    Object.assign(seen, { w: cw, h: ch });
+    const aspect = cw / ch;
+    const [hud, foot] = phone ? [hudShare(ch), PHONE.foot] : [HUD_SHARE, 0];
+    const halfW = (box.sx1 - box.sx0) / 2 + margin;
+    const halfH = (box.sy1 - box.sy0 + 2 * margin) / (1 - hud - foot) / 2;
     const portrait = aspect < 1.1;
     const half = portrait ? Math.max(halfW / 1.25, (halfH * aspect) / 1.25) : Math.max(halfH, halfW / aspect);
-    // Visible half-height, then centre the content in the part of the view below the HUD band.
+    // Visible half-height, then centre the content in the part of the view between the bands.
     const visible = portrait ? (half * 1.25) / aspect : half;
-    const ground = groundAt((box.sx0 + box.sx1) / 2, middle + visible * HUD_SHARE);
+    const ground = groundAt((box.sx0 + box.sx1) / 2, (box.sy0 + box.sy1) / 2 + visible * (hud - foot));
     stage.setView({ x: ground.x, z: ground.z }, half);
   };
   return { fit };

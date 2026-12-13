@@ -30,10 +30,10 @@ export interface BoardState {
   stamps: Partial<Record<Prop, Stamp>>;
 }
 
-export function buildBoard(labels: Labels, palette: GamePalette, base: THREE.Vector3, ui = 1) {
+export function buildBoard(labels: Labels, palette: GamePalette, base: THREE.Vector3) {
   const group = new THREE.Group();
   group.position.copy(base);
-  const rowH = 0.46 * ui;
+  const rowH = 0.46;
   const width = (rowH * WIDTH_PX) / ROW_PX;
   const step = (rowH * Math.sqrt(6)) / 2;
   /** Height of slot i (0 = top row), so the rows stack straight up on screen. */
@@ -86,7 +86,7 @@ export function buildBoard(labels: Labels, palette: GamePalette, base: THREE.Vec
       disposeSprite(s);
     });
     const head = lineSprite(b.head, style(palette.soga, palette.paper), rowH);
-    const notes = map(b.notes.slice(0, 1), (n) => lineSprite(n, style(palette.gold), rowH, 36));
+    const notes = map(b.notes.slice(0, 1), (n) => lineSprite(n, style(palette.gold), rowH));
     const rows = map(PROPS, (p) => rowOf(p, b.demands[p], b.stamps[p] ?? "none"));
     forEach([head, ...notes], (s, i) => (s.position.y = slotY(i)));
     forEach(rows, (s, i) => (s.position.y = slotY(SLOTS - PROPS.length + i)));
@@ -102,7 +102,10 @@ export function buildBoard(labels: Labels, palette: GamePalette, base: THREE.Vec
     PROPS.forEach((p) => held.rows[p]?.scale.set(width * (p === prop ? 1.05 : 1), rowH * (p === prop ? 1.05 : 1), 1));
   };
 
-  return { group, set, setHover };
+  /** The whole board grows on portrait phones. */
+  const setUi = (ui: number) => group.scale.setScalar(ui);
+
+  return { group, set, setHover, setUi };
 }
 
 export type Board = ReturnType<typeof buildBoard>;

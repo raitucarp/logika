@@ -16,8 +16,14 @@ const sign = (text: string, palette: GamePalette, bg: string, size: number) => {
   return s;
 };
 
+/** Scales a sign sprite to `ui` times its built size (portrait phones). */
+const sizer = (s: THREE.Sprite) => {
+  const built = s.scale.clone();
+  return (ui: number) => s.scale.set(built.x * ui, built.y * ui, 1);
+};
+
 /** The inspector's pavilion: a roofed table, the inspector, and the big stamp that comes down on every check. */
-export function makeInspector(label: string, palette: GamePalette, ui = 1) {
+export function makeInspector(label: string, palette: GamePalette) {
   const group = pickable(new THREE.Group(), { action: "check" });
   const floor = makeBlock(1.05, 0.12, 1.05, { color: WOOD, halftone: 0.4 }, 0.06);
   const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.42, 4), makeRisoMaterial({ color: palette.nila, halftone: 0.3 })));
@@ -42,10 +48,10 @@ export function makeInspector(label: string, palette: GamePalette, ui = 1) {
   const pad = makeBlock(0.2, 0.06, 0.2, { color: palette.soga }, 0.03);
   stamp.add(handle, pad);
   stamp.position.set(0.12, 0.56, 0.18);
-  const tag = sign(label, palette, palette.nila, SIGN * ui);
+  const tag = sign(label, palette, palette.nila, SIGN);
   tag.position.y = 1.9;
   group.add(floor, roof, table, figure, stamp, tag, hitVolume(0.6, 2.0), ...posts);
-  return { group, stamp, figure };
+  return { group, stamp, figure, setUi: sizer(tag) };
 }
 
 /** The spool of ribbons: one coloured roll per ribbon still free. */
@@ -76,7 +82,7 @@ export function makeMerchant(palette: GamePalette) {
 }
 
 /** The reject post: a bamboo pole with a torn scroll and its sign. */
-export function makeRejectPost(label: string, palette: GamePalette, ui = 1) {
+export function makeRejectPost(label: string, palette: GamePalette) {
   const group = pickable(new THREE.Group(), { action: "reject" });
   const base = makeBlock(0.5, 0.1, 0.5, { color: palette.ink, halftone: 0.4 }, 0.05);
   const pole = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.0, 6), makeRisoMaterial({ color: "#c9a66b" })));
@@ -91,8 +97,8 @@ export function makeRejectPost(label: string, palette: GamePalette, ui = 1) {
     bar.rotation.set(0, Math.PI / 4, r);
     return bar;
   });
-  const tag = sign(label, palette, palette.soga, SIGN * ui);
+  const tag = sign(label, palette, palette.soga, SIGN);
   tag.position.y = 1.35;
   group.add(base, pole, scroll, tag, hitVolume(0.45, 1.5), ...cross);
-  return { group };
+  return { group, setUi: sizer(tag) };
 }

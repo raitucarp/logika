@@ -1,13 +1,16 @@
+import * as THREE from "three";
 import { isNumber, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { createTweener, makeMarker } from "../engine";
-import type { GameModule } from "../engine";
+import type { GameModule, IsoStage } from "../engine";
 import { makeAvatar } from "./avatar";
 import { add, frameFor } from "./grid";
 import { keyAction, routeTo } from "./input";
+import { createLook } from "./look";
 import { act, take } from "./play-hands";
 import { emitHud, refreshAltars, type Ctx, type PlayState } from "./play-core";
 import { tryStep } from "./play-move";
+import { turnStep } from "./portrait";
 import type { CandiLabels, CandiSpec, Coord } from "./types";
 import { buildWorld } from "./world";
 
@@ -17,8 +20,20 @@ import { buildWorld } from "./world";
  * in the right subset relation to their set, and altar halls ask for elements,
  * pouches (subsets), or every subset of a set exactly once (the power set).
  */
-export const candiGame: GameModule<CandiSpec, CandiLabels> = ({ stage, level, labels, emit }) => {
+export const candiGame: GameModule<CandiSpec, CandiLabels> = ({ stage: shared, level, labels, emit }) => {
   const spec = level.spec;
+  // The whole courtyard lives on one board that portrait phones turn to face the screen.
+  const board = new THREE.Group();
+  shared.root.add(board);
+  const stage: IsoStage = {
+    ...shared,
+    root: board,
+    pickTile: (clientX, clientY) => {
+      const p = shared.pickGround(clientX, clientY);
+      const q = p && board.worldToLocal(p);
+      return q ? { x: Math.round(q.x), z: Math.round(q.z) } : null;
+    },
+  };
   const tween = createTweener(stage);
   const world = buildWorld(stage, spec, labels);
   const avatar = makeAvatar(stage, tween);
@@ -39,13 +54,17 @@ export const candiGame: GameModule<CandiSpec, CandiLabels> = ({ stage, level, la
   refreshAltars(ctx, false);
   const view = frameFor(world.grid);
   stage.setView(view.center, view.halfHeight);
+  const trays = map(world.altars, (a) => a.rule === "kuasa");
+  const look = createLook(stage, board, world.grid, spec.map, trays);
+  look.frame();
 
   const hover = makeMarker(stage.palette.nila, 0.44);
   hover.visible = false;
   stage.root.add(hover);
   const unsubscribe = stage.onFrame((_, elapsed) => {
+    look.frame();
     world.frame(elapsed);
-    avatar.frame(elapsed);
+    avatar.frame(elapsed, look.bagScale());
   });
   emitHud(ctx);
 
@@ -70,7 +89,9 @@ export const candiGame: GameModule<CandiSpec, CandiLabels> = ({ stage, level, la
     if (!action || state.done) return Boolean(action);
     match(action)
       .with({ kind: "move" }, ({ dir }) => {
-        walker.queue = [() => add(state.pos, dir)];
+        const turn = look.turn();
+        const step = turn === null ? dir : turnStep(turn, dir);
+        walker.queue = [() => add(state.pos, step)];
         void pump();
       })
       .with({ kind: "act" }, ({ index }) => act(ctx, index))

@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeBlock, makeMarker, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { seedSpot, SEED_DX, SEED_DZ, SEED_ROW, SEED_Z, TEXT } from "./layout";
+import { TEXT } from "./layout";
+import type { TrayLook } from "./look";
 import { hitBall, label } from "./sprites";
 
 /**
@@ -21,12 +22,11 @@ export interface SeedView {
   home: THREE.Vector3;
 }
 
-export function makeSeedTray(seeds: { id: string; text: string }[], palette: GamePalette, ui: number) {
+export function makeSeedTray(seeds: { id: string; text: string }[], palette: GamePalette, ui: number, look: TrayLook) {
   const group = new THREE.Group();
-  const rows = Math.ceil(seeds.length / SEED_ROW);
-  const width = Math.min(seeds.length, SEED_ROW) * SEED_DX + (seeds.length > SEED_ROW ? SEED_DX : 0) + 0.2;
-  const tray = makeBlock(width, 0.08, rows * SEED_DZ, { color: TRAY, halftone: 0.5, grid: true }, 0.08);
-  tray.position.set(0, -0.02, SEED_Z + ((rows - 1) * SEED_DZ) / 2);
+  const { block } = look;
+  const tray = makeBlock(block.w, 0.08, block.d, { color: TRAY, halftone: 0.5, grid: true }, 0.08);
+  tray.position.set(block.x, -0.02, block.z);
   group.add(tray);
   const podMat = makeRisoMaterial({ color: palette.clay, halftone: 0.35 });
   const leafMat = makeRisoMaterial({ color: palette.sage, halftone: 0.3 });
@@ -38,12 +38,13 @@ export function makeSeedTray(seeds: { id: string; text: string }[], palette: Gam
     sprout.position.set(0.04, 0.38, 0);
     sprout.rotation.z = -0.3;
     const name = label(s.text, { color: palette.ink, background: palette.paper, border: palette.clay, size: TEXT.knot * ui });
-    name.position.y = 0.78;
+    // Tall trays put the name beside the pod, its left end just right of the pod.
+    name.position.set(look.side ? 0.24 + name.scale.x / 2 : 0, look.nameY, 0);
     // The hit volume hugs the pod; the name pill is a click target of its own.
     const hit = hitBall(0.28);
     hit.position.y = 0.2;
     g.add(pod, sprout, name, hit);
-    const home = seedSpot(i, seeds.length);
+    const home = look.at(i);
     g.position.copy(home);
     group.add(g);
     return { id: s.id, group: g, home };

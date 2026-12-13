@@ -1,13 +1,12 @@
 import * as THREE from "three";
 import { findIndex, includes, indexOf, map, omit, range, reject } from "lodash-es";
 import { P, match } from "ts-pattern";
-import { slotX, terraceZ, yardSpot } from "./layout";
+import { slotX, standY, terraceZ, yardSpot } from "./layout";
 import type { SlipItem } from "./lontar";
 import { freeSlot, need, openTerraces } from "./rules";
 import type { RoundInfo } from "./round";
 import type { Scene } from "./scene";
 import type { SessionState, Target } from "./state";
-import { standY } from "./terraces";
 import { fill, kindName, shownKind, slipText, tagOf } from "./text";
 import type { Labels, Spec } from "./types";
 
@@ -19,9 +18,10 @@ import type { Labels, Spec } from "./types";
  */
 export function createView(spec: Spec, labels: Labels, scene: Scene, info: () => RoundInfo) {
   const homeOf = (r: RoundInfo, state: SessionState, id: string): THREE.Vector3 => {
+    const g = scene.grid;
     const k = state.placed[id];
-    if (k !== undefined) return new THREE.Vector3(slotX(state.slots[id] ?? 0, r.spec.width), standY(k), terraceZ(k));
-    const spot = yardSpot(findIndex(r.spec.stones, { id }), r.spec.stones.length);
+    if (k !== undefined) return new THREE.Vector3(slotX(g, state.slots[id] ?? 0, r.spec.width), standY(g, k), terraceZ(g, k));
+    const spot = yardSpot(g, findIndex(r.spec.stones, { id }), r.spec.stones.length);
     return new THREE.Vector3(spot.x, 0.06, spot.z);
   };
 
@@ -31,7 +31,7 @@ export function createView(spec: Spec, labels: Labels, scene: Scene, info: () =>
       view.home.copy(homeOf(r, state, id));
       view.setHeld(held === id);
       const tagged = spec.hints && held && id !== held && state.placed[id] !== undefined;
-      view.setTag(tagged && held ? tagOf(labels, need(r.order, id, held)) : null);
+      view.setTag(tagged && held ? tagOf(labels, need(r.order, id, held), scene.look.portrait) : null);
     });
   };
 
@@ -64,7 +64,7 @@ export function createView(spec: Spec, labels: Labels, scene: Scene, info: () =>
 
   const where = (state: SessionState, t: Target): THREE.Vector3 | null =>
     match(t)
-      .with({ stone: P.string }, ({ stone }) => scene.layer.stones.get(stone)?.group.position.clone().setY(state.placed[stone] ? standY(state.placed[stone]) : 0.06) ?? null)
+      .with({ stone: P.string }, ({ stone }) => scene.layer.stones.get(stone)?.group.position.clone().setY(state.placed[stone] ? standY(scene.grid, state.placed[stone]) : 0.06) ?? null)
       .with({ terrace: P.number }, ({ terrace }) => scene.layer.terraces[terrace - 1]?.anchor.clone() ?? null)
       .with({ action: "gong" }, () => scene.gong.group.position.clone())
       .with({ elder: true }, () => scene.elder.group.position.clone())

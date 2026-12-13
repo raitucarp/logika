@@ -9,6 +9,7 @@ import type { Station } from "./types";
  * the camera can frame it large: the gong and the sentence slots at the
  * back, the scribes at the left and right corners, the packing mat in the
  * middle, the tray in front of it and the order board on the gate.
+ * Portrait phones stack the same parts in rows instead (see portrait.ts).
  */
 
 export const FLOOR = 7;
@@ -22,29 +23,65 @@ export const FACE = Math.PI / 4;
 /** Sizes of in-world text (world units of sprite height, before the portrait factor). */
 export const TEXT = { title: 0.4, sign: 0.36, small: 0.34, tiny: 0.32 };
 
-export const GONG = at(2, 0);
-/** Where the gong's sign hangs; during sentence tasks it shows the elders' question instead. */
-export const GONG_SIGN_Y = 1.9;
-export const GRAND = at(3.8, 0);
-export const SLOTS = map([-2.8, 0, 2.8], (h) => at(3.4, h));
-export const MAT = at(6.6, 0);
+/** In-world text grows by this factor on portrait phones. */
+export const PORTRAIT_UI = 1.4;
+
 export const GATE_R = 11.6;
-/** The order board for courier work, hanging on the gate. */
-export const BOARD = at(11.35, 0, 0.95);
-export const COURIER_HOME = at(10.8, 1.4);
-export const COURIER_WORK = at(8, 1.5);
 
-/** Spots for sentence tiles: four rows of three between the slots and the tray. */
-export const TILE_SPOTS = flatMap([4.8, 6, 7.2, 8.4], (r) => map([-3, 0, 3], (h) => at(r, h)));
+/** Heights of a scribe's three plaques (archive, rule, name), each one sprite-height (≈ 1.22 × size) apart. */
+export const plaqueYs = (ui: number) => {
+  const step = (a: number, b: number) => ((a + b) / 2) * 1.22 * ui + 0.04;
+  const archive = 1.3 + (TEXT.small * ui * 1.22) / 2;
+  const rule = archive + step(TEXT.small, TEXT.sign);
+  const name = rule + step(TEXT.sign, TEXT.title);
+  return { archive, rule, name, top: name + (TEXT.title * ui) / 2 };
+};
 
-/** Tray positions for up to four tokens, centred in front of the mat. */
-export const traySpot = (i: number, count: number) => at(9.6, (i - (count - 1) / 2) * 1.8);
+/** Where every part of the diorama stands; one set for wide canvases, one built per level for portrait. */
+export interface Spots {
+  portrait: boolean;
+  gong: THREE.Vector3;
+  /** Where the gong's sign hangs; on wide canvases sentence tasks show the elders' question there instead. */
+  gongSignY: number;
+  grand: THREE.Vector3;
+  grandSignY: number;
+  slots: THREE.Vector3[];
+  mat: THREE.Vector3;
+  /** The order board: hanging on the gate, or (portrait) the bottom line of the plate above the scribes. */
+  board: THREE.Vector3;
+  courierHome: THREE.Vector3;
+  courierWork: THREE.Vector3;
+  /** Spots for sentence tiles (up to twelve). */
+  tiles: THREE.Vector3[];
+  /** Tray position of token i of n. */
+  tray: (i: number, n: number) => THREE.Vector3;
+  station: Record<Station, THREE.Vector3>;
+  /** The floor's centre and its size relative to the 7 × 7 pendapa. */
+  floor: { center: THREE.Vector3; scale: number };
+}
 
-export const STATION_AT: Record<Station, THREE.Vector3> = {
-  kiri: at(5.4, -6),
-  kanan: at(5.4, 6),
-  both: at(4.2, 0),
-  // The elders' verdict places flank the gong at the back.
-  tolak: at(1.6, 2.4),
-  terima: at(1.6, -2.4),
+export const WIDE: Spots = {
+  portrait: false,
+  gong: at(2, 0),
+  gongSignY: 1.9,
+  grand: at(3.8, 0),
+  grandSignY: 1.35,
+  slots: map([-2.8, 0, 2.8], (h) => at(3.4, h)),
+  mat: at(6.6, 0),
+  board: at(11.35, 0, 0.95),
+  courierHome: at(10.8, 1.4),
+  courierWork: at(8, 1.5),
+  // Four rows of three between the slots and the tray.
+  tiles: flatMap([4.8, 6, 7.2, 8.4], (r) => map([-3, 0, 3], (h) => at(r, h))),
+  // Up to four tokens, centred in front of the mat.
+  tray: (i, count) => at(9.6, (i - (count - 1) / 2) * 1.8),
+  station: {
+    kiri: at(5.4, -6),
+    kanan: at(5.4, 6),
+    both: at(4.2, 0),
+    // The elders' verdict places flank the gong at the back.
+    tolak: at(1.6, 2.4),
+    terima: at(1.6, -2.4),
+  },
+  floor: { center: at(6, 0), scale: 1 },
 };

@@ -1,21 +1,18 @@
 import { floor, map } from "lodash-es";
 import { createTweener } from "../engine";
-import type { GameModule, IsoStage } from "../engine";
+import type { GameModule } from "../engine";
 import { createController } from "./controller";
 import { createFlow } from "./flow";
 import { createFramer } from "./frame";
 import { createInput } from "./input";
+import { extentsOf, LANDSCAPE_GRID } from "./layout";
+import { isPortrait, lookFor } from "./look";
+import { measureTexts } from "./measure";
 import { roundInfo } from "./round";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
 import type { Labels, Spec } from "./types";
-
-/** In-world text grows on portrait phones, where the hill is fitted to the narrow width. */
-const textScale = (stage: IsoStage) => {
-  const rect = stage.canvas.getBoundingClientRect();
-  return rect.width > 0 && rect.height > 0 && rect.width / rect.height < 1.1 ? 1.3 : 1;
-};
 
 /**
  * "Tangga Candi Berundak": a stacking and scheduling puzzle on a hillside
@@ -25,7 +22,9 @@ const textScale = (stage: IsoStage) => {
  * terrace, incomparable stones may share one, tied stones of a preorder must.
  * Build each punden as low as the order and the terrace width allow, burn or
  * carve the diagonal slips to turn ≤ into < and back, and strike the gong when
- * no punden can satisfy the rules.
+ * no punden can satisfy the rules. On phones the boards, the yard, the elder
+ * and the gong stack above and below the punden; turning the screen rebuilds
+ * the hill in the other layout and keeps the session going.
  */
 export const undakGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
   const spec = level.spec;
@@ -33,7 +32,10 @@ export const undakGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
   const alive = () => life.alive;
   const tween = createTweener(stage);
   const infos = map(spec.rounds, roundInfo);
-  const scene = buildScene(stage, spec, labels, textScale(stage));
+  const room = extentsOf(spec, LANDSCAPE_GRID);
+  const measures = measureTexts(spec, labels, room.terraces);
+  const lookNow = () => lookFor(measures, room, stage.canvas.clientWidth, stage.canvas.clientHeight);
+  const scene = buildScene(stage, spec, labels, lookNow());
   const state = createState(spec, infos[0]);
   const view = createView(spec, labels, scene, () => infos[state.round] ?? infos[0]);
   const refresh = () => view.sync(state);
@@ -49,7 +51,19 @@ export const undakGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
   flow.hud();
   flow.intro();
 
+  /** A canvas that crossed the portrait line gets the other layout, stones where the session has them. */
+  const relayout = () => {
+    if (isPortrait(stage.canvas.clientWidth, stage.canvas.clientHeight) === scene.look.portrait) return;
+    scene.dispose();
+    Object.assign(scene, buildScene(stage, spec, labels, lookNow()));
+    scene.setRound(infos[state.round] ?? infos[0]);
+    refresh();
+    scene.settle();
+    framer.refit(scene.frameBox());
+  };
+
   const stopTick = stage.onFrame((dt, elapsed) => {
+    relayout();
     framer.fit();
     scene.tick(dt, elapsed);
     if (state.time === null || state.done) return;

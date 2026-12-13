@@ -37,8 +37,8 @@ function bouncy(group: THREE.Group, body: THREE.Object3D): Piece {
   };
 }
 
-/** A loom table carrying one jurus: the sign shows its key, glyph and name. */
-export function makeStation(text: string, top: string, palette: GamePalette, ui: number, pick: Record<string, unknown>) {
+/** A loom table carrying one jurus: the sign (one line, or glyph over name on phones) shows its key, glyph and name. */
+export function makeStation(lines: string[], ys: number[], top: string, palette: GamePalette, pick: Record<string, unknown>) {
   const group = pickable(new THREE.Group(), pick);
   const body = new THREE.Group();
   const table = makeBlock(1.1, 0.3, 0.72, { color: WOOD_LIGHT, halftone: 0.35 }, 0.06);
@@ -54,14 +54,17 @@ export function makeStation(text: string, top: string, palette: GamePalette, ui:
   const beam = makeBlock(0.94, 0.06, 0.08, { color: WOOD, halftone: 0.3 }, 0.02);
   beam.position.set(0, 0.78, -0.26);
   body.add(table, inlay, beam, ...posts);
-  const sign = label(text, { color: palette.paper, background: palette.ink, border: top, size: 0.28 * ui });
-  sign.position.y = 1.12;
-  group.add(body, sign, hitBox(1.3, 1.35, 0.95));
+  const signs = map(lines, (text, i) => {
+    const sign = label(text, { color: palette.paper, background: palette.ink, border: top, size: 0.28 });
+    sign.position.y = ys[i] ?? 1.12;
+    return sign;
+  });
+  group.add(body, ...signs, hitBox(1.3, 1.35, 0.95));
   return bouncy(group, body);
 }
 
 /** A spool of thread on the rack, wound in its ink, with its name. */
-export function makeSpool(id: string, ink: string, palette: GamePalette, ui: number) {
+export function makeSpool(id: string, ink: string, palette: GamePalette) {
   const group = pickable(new THREE.Group(), { spool: id });
   const body = new THREE.Group();
   const flangeGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.06, 16);
@@ -74,7 +77,7 @@ export function makeSpool(id: string, ink: string, palette: GamePalette, ui: num
   const wound = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.46, 16), makeRisoMaterial({ color: ink, halftone: 0.45 })));
   wound.position.y = 0.29;
   body.add(wound, ...flanges);
-  const tag = label(id, { color: palette.ink, background: palette.paper, border: ink, size: 0.32 * ui });
+  const tag = label(id, { color: palette.ink, background: palette.paper, border: ink, size: 0.32 });
   tag.position.y = 0.92;
   group.add(body, tag, hitBox(0.8, 1.1, 0.8));
   const piece = bouncy(group, body);
@@ -88,26 +91,26 @@ export function makeSpool(id: string, ink: string, palette: GamePalette, ui: num
 }
 
 /** A counter button: a low chest with a bold sign (Antar, Urai). */
-export function makeButton(text: string, color: string, palette: GamePalette, ui: number, pick: Record<string, unknown>) {
+export function makeButton(text: string, color: string, palette: GamePalette, pick: Record<string, unknown>) {
   const group = pickable(new THREE.Group(), pick);
   const body = new THREE.Group();
   const chest = makeBlock(1.0, 0.36, 0.62, { color, halftone: 0.35 }, 0.07);
   const lid = makeBlock(1.06, 0.08, 0.68, { color: WOOD, halftone: 0.3 }, 0.04);
   lid.position.y = 0.38;
   body.add(chest, lid);
-  const opts = { color: palette.paper, background: color, border: palette.ink, size: 0.3 * ui };
+  const opts = { color: palette.paper, background: color, border: palette.ink, size: 0.3 };
   const sign = label(text, opts);
   sign.position.y = 0.86;
   group.add(body, sign, hitBox(1.2, 1.15, 0.85));
-  return { ...bouncy(group, body), setText: (t: string) => retext(sign, t, opts) };
+  return { ...bouncy(group, body), sign, setText: (t: string) => retext(sign, t, opts) };
 }
 
-/** The rack the spools stand on, with its sign. */
-export function makeRack(depth: number, text: string, palette: GamePalette, ui: number) {
+/** The rack the spools stand on (a column on wide screens, a row on phones), with its sign. */
+export function makeRack(w: number, d: number, sign: { y: number; z: number }, text: string, palette: GamePalette) {
   const group = new THREE.Group();
-  const shelf = makeBlock(0.95, 0.12, depth, { color: WOOD, halftone: 0.35 }, 0.05);
-  const sign = label(text, { color: palette.paper, background: palette.nila, border: palette.ink, size: 0.28 * ui });
-  sign.position.set(0, 1.45, -depth / 2 + 0.2);
-  group.add(shelf, sign);
+  const shelf = makeBlock(w, 0.12, d, { color: WOOD, halftone: 0.35 }, 0.05);
+  const tag = label(text, { color: palette.paper, background: palette.nila, border: palette.ink, size: 0.28 });
+  tag.position.set(0, sign.y, sign.z);
+  group.add(shelf, tag);
   return group;
 }

@@ -43,7 +43,8 @@ function rumahBolon(palette: GamePalette) {
   return group;
 }
 
-export function buildScenery(x0: number, x1: number, z1: number, palette: GamePalette) {
+/** `front`: a tree at the front-left corner (left out when the papan stands in front of the tray). */
+export function buildScenery(x0: number, x1: number, z1: number, palette: GamePalette, front = true) {
   const group = new THREE.Group();
   const [z0, lakeZ] = [-4.4, -1.7];
   const plinth = makeBlock(x1 - x0 + 0.3, 0.5, z1 - z0 + 0.3, { color: palette.clay, halftone: 0.45 }, 0.15);
@@ -64,7 +65,7 @@ export function buildScenery(x0: number, x1: number, z1: number, palette: GamePa
     [
       [x1 - 0.7, -1.1, 1.3],
       [x1 - 1.6, -1.3, 1.05],
-      [x0 + 0.6, z1 - 0.6, 1.0],
+      ...(front ? [[x0 + 0.6, z1 - 0.6, 1.0]] : []),
     ],
     ([x, z, h]) => {
       const t = makeTree(palette.sage, palette.clay, h);

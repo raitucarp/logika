@@ -9,6 +9,7 @@ export type KeyAction = { kind: "move"; dir: Coord } | { kind: "act"; index?: nu
 /**
  * Keys → actions. Arrows/WASD follow the screen diagonals of the isometric
  * view: up = north-east, right = south-east, down = south-west, left = north-west.
+ * On portrait phones the courtyard is turned and `turnStep` makes them follow the screen.
  */
 export const keyAction = (key: string): KeyAction | null =>
   match(key)

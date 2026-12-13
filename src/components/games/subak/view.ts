@@ -66,9 +66,10 @@ export function createView(stage: IsoStage, spec: Spec, scene: SceneHandles) {
     }
     scene.crops.forEach((c) => {
       const big = !!hover && sameTile(hover, c.at);
-      const base = c.label.userData.base as THREE.Vector3;
-      c.label.scale.copy(base).multiplyScalar(big ? LABEL_BIG / LABEL_SMALL : 1);
-      c.label.renderOrder = big ? 7 : 5;
+      forEach([c.label, c.badge], (s) => {
+        s.scale.copy(s.userData.base as THREE.Vector3).multiplyScalar(big ? LABEL_BIG / LABEL_SMALL : 1);
+        s.renderOrder = big ? 7 : 5;
+      });
     });
   };
 

@@ -4,6 +4,9 @@ import { makeBlock, makeRisoMaterial, makeTextSprite, pickable, shadowed } from 
 import type { GamePalette } from "../engine";
 import { BOAT } from "./layout";
 
+/** The boat's label in landscape: size and place on the boat. */
+export const BOAT_SIGN = { size: 0.26, at: new THREE.Vector3(0.2, 1.05, 1.25) };
+
 function hullGeometry() {
   const shape = new THREE.Shape();
   shape.moveTo(0, -1.45);
@@ -45,9 +48,12 @@ export function buildBoat(palette: GamePalette, label: string) {
   const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.24), flagMat);
   flag.geometry.translate(0.21, 0, 0);
   flag.position.set(0, 2.35, 0.25);
-  const sign = makeTextSprite(label, { size: 0.26, background: palette.paper, border: palette.nila, color: palette.ink });
+  // Its own click target too, since the portrait layout hangs it below the belt.
+  const sign = pickable(makeTextSprite(label, { size: BOAT_SIGN.size, background: palette.paper, border: palette.nila, color: palette.ink }), {
+    role: "boat",
+  });
   sign.material.depthTest = false;
-  sign.position.set(0.2, 1.05, 1.25);
+  sign.position.copy(BOAT_SIGN.at);
   group.add(hull, stripe, cabin, mast, sail, flag, sign);
   group.position.set(BOAT.x, BOAT.y, BOAT.z);
   const update = (elapsed: number) => {
@@ -56,7 +62,7 @@ export function buildBoat(palette: GamePalette, label: string) {
     group.rotation.x = Math.sin(elapsed * 0.8 + 1) * 0.02;
     flag.rotation.y = Math.sin(elapsed * 5) * 0.35;
   };
-  return { group, update };
+  return { group, update, sign };
 }
 
 /** Two gulls circling over the water, flapping now and then. */

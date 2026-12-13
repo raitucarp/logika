@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { forEach } from "lodash-es";
 import { EASE, makeFigure, pickable } from "../engine";
 import type { GamePalette, Tweener } from "../engine";
-import { dropObject, hitVolume, sign } from "./sprites";
+import { dropObject, hitVolume, sign, SIZE, txt } from "./sprites";
 
 /**
  * The villagers: a small figure with a name tag per villager (or per copy of
@@ -15,11 +15,14 @@ export interface Placement {
   key: string;
   id: string;
   pos: THREE.Vector3;
+  /** Height of the name tag above the villager's feet. */
+  lift: number;
 }
 
 interface FigureView {
   group: THREE.Group;
   inner: THREE.Group;
+  tag: THREE.Sprite;
   target: THREE.Vector3;
 }
 
@@ -39,23 +42,24 @@ export function createFigures(root: THREE.Group, palette: GamePalette, tween: Tw
     const inner = new THREE.Group();
     const figure = makeFigure(body, hats[(ix + 2) % hats.length]);
     figure.scale.setScalar(SCALE);
-    const tag = sign(p.id, { color: palette.ink, background: palette.paper, border: body, size: 0.45 * ui });
-    tag.position.y = 1.0 + 0.24 * ui;
+    const tag = sign(p.id, { color: palette.ink, background: palette.paper, border: body, size: txt(SIZE.name, ui) });
+    tag.position.y = p.lift;
     inner.add(figure, tag);
     group.add(inner, hitVolume(0.25, 1.2));
     group.position.copy(state.first ? p.pos : gate);
     group.scale.setScalar(0.01);
     root.add(group);
     void tween.wait(state.first ? i * 0.04 : 0).then(() => tween.to(group.scale, { x: 1, y: 1, z: 1 }, 0.35, EASE.outBack));
-    const view = { group, inner, target: group.position.clone() };
+    const view = { group, inner, tag, target: group.position.clone() };
     views.set(p.key, view);
     return view;
   };
 
-  const walk = (v: FigureView, pos: THREE.Vector3) => {
-    if (v.target.distanceTo(pos) < 0.01) return;
-    v.target.copy(pos);
-    void tween.to(v.group.position, { x: pos.x, z: pos.z }, 0.5, EASE.inOutCubic);
+  const walk = (v: FigureView, p: Placement) => {
+    if (Math.abs(v.tag.position.y - p.lift) > 0.01) void tween.to(v.tag.position, { y: p.lift }, 0.5, EASE.inOutCubic);
+    if (v.target.distanceTo(p.pos) < 0.01) return;
+    v.target.copy(p.pos);
+    void tween.to(v.group.position, { x: p.pos.x, z: p.pos.z }, 0.5, EASE.inOutCubic);
   };
 
   const leave = (key: string, v: FigureView) => {
@@ -66,7 +70,7 @@ export function createFigures(root: THREE.Group, palette: GamePalette, tween: Tw
   const sync = (list: Placement[]) => {
     const keys = new Set(list.map((p) => p.key));
     forEach([...views.entries()], ([key, v]) => (keys.has(key) ? undefined : leave(key, v)));
-    forEach(list, (p, i) => walk(views.get(p.key) ?? make(p, i), p.pos));
+    forEach(list, (p, i) => walk(views.get(p.key) ?? make(p, i), p));
     state.first = false;
   };
 

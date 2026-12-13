@@ -55,7 +55,7 @@ export const jalaGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit 
   });
   const ctl = createController({ spec, labels, state, scene, out, cast: caster.cast });
   const input = createInput(stage, spec, state, scene, ctl, () => void caster.cast());
-  const framer = createFramer(stage, scene.box);
+  const framer = createFramer(stage, scene.arrange);
 
   const stopTick = stage.onFrame((dt, elapsed) => {
     framer.fit();

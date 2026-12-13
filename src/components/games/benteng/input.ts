@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { find } from "lodash-es";
+import { find, minBy, range } from "lodash-es";
 import { match, P } from "ts-pattern";
 import { makeMarker, makePulseMaterial, shake } from "../engine";
 import type { GameEvent, IsoStage, StagePointer } from "../engine/types";
@@ -27,6 +27,8 @@ export interface InputDeps {
 }
 
 const SELL_WINDOW = 2.5;
+/** Touch slack: a tap this close (in tiles) to a pad counts as a tap on it. */
+const PAD_REACH = 0.75;
 
 export function createInput(deps: InputDeps) {
   const { stage, state, ui, shop, labels, emit } = deps;
@@ -50,6 +52,14 @@ export function createInput(deps: InputDeps) {
 
   const targets = () => [...deps.pads, ...shop.items.map((i) => i.group), ...deps.towers.targets()];
   const pickAt = (p: StagePointer) => stage.pick(p.clientX, p.clientY, targets())?.userData ?? null;
+  /** The pad (or the tower on it) nearest to a tap that missed every model, within reach. */
+  const nearPad = (p: StagePointer) => {
+    const g = stage.pickGround(p.clientX, p.clientY);
+    const gap = (i: number) => (g ? Math.hypot(state.spec.pads[i][0] - g.x, state.spec.pads[i][1] - g.z) : Infinity);
+    const pad = minBy(range(state.spec.pads.length).filter((i) => gap(i) <= PAD_REACH), gap);
+    if (pad === undefined) return null;
+    return find(state.towers, { pad }) ? { tower: pad } : { pad };
+  };
 
   const onPad = (pad: number) => {
     if (ui.pick === null) return toast(fill(labels.toastNoPick, { n: count }), "info");
@@ -94,7 +104,7 @@ export function createInput(deps: InputDeps) {
   const onPointer = (p: StagePointer) => {
     if (p.kind === "move") return onMove(p);
     if (p.kind !== "down" || state.status !== "play") return;
-    const data = pickAt(p);
+    const data = pickAt(p) ?? nearPad(p);
     match(data)
       .with({ shop: P.number }, (d) => choose(d.shop === ui.pick ? null : d.shop))
       .with({ tower: P.number }, (d) => onTower(d.tower))

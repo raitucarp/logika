@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { makeBlock, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { signSprite } from "./hall";
-import { FACE, GRAND, STATION_AT, TEXT } from "./layout";
+import { FACE, TEXT } from "./layout";
 import { hitMaterial } from "./tokens";
 import type { Labels, Station } from "./types";
 
@@ -57,7 +57,7 @@ function bench(palette: GamePalette) {
 
 export type FloorStation = Exclude<Station, "kiri" | "kanan">;
 
-export function makeStation(id: FloorStation, labels: Labels, palette: GamePalette, ui: number) {
+export function makeStation(id: FloorStation, labels: Labels, palette: GamePalette) {
   const group = pickable(new THREE.Group(), { station: id });
   const look = {
     tolak: { parts: rejectBasket, text: labels.tolakSign, bg: palette.soga },
@@ -65,15 +65,14 @@ export function makeStation(id: FloorStation, labels: Labels, palette: GamePalet
     both: { parts: bench, text: labels.benchSign, bg: palette.nila },
   }[id];
   const parts = look.parts(palette);
-  const sign = signSprite(look.text, palette, look.bg, palette.paper, TEXT.sign * ui);
+  const sign = signSprite(look.text, palette, look.bg, palette.paper, TEXT.sign);
   sign.position.y = 1.0;
   group.add(...parts, hitBox(1.3, 1.0, 1.3), sign);
-  group.position.copy(STATION_AT[id]);
   return group;
 }
 
 /** The chest of all memberships: grand, gilded, its lid ajar and nothing ever enough to fill it. */
-export function makeGrandChest(labels: Labels, palette: GamePalette, ui: number) {
+export function makeGrandChest(labels: Labels, palette: GamePalette) {
   const group = pickable(new THREE.Group(), { grand: true });
   const inner = new THREE.Group();
   inner.rotation.y = FACE;
@@ -87,9 +86,7 @@ export function makeGrandChest(labels: Labels, palette: GamePalette, ui: number)
   glow.rotation.x = -Math.PI / 2;
   glow.position.y = 0.61;
   inner.add(body, band, lid, glow, hitBox(1.4, 1.1, 1.0));
-  const sign = signSprite(labels.grandSign, palette, palette.night, palette.paper, TEXT.sign * ui);
-  sign.position.y = 1.35;
+  const sign = signSprite(labels.grandSign, palette, palette.night, palette.paper, TEXT.sign);
   group.add(inner, sign);
-  group.position.copy(GRAND);
-  return { group, lid, top: () => GRAND.clone().setY(1.0) };
+  return { group, lid, sign, top: () => group.position.clone().setY(1.0) };
 }

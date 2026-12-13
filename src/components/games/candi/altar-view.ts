@@ -4,7 +4,7 @@ import { match } from "ts-pattern";
 import { makeBlock, makeMarker, makeRisoMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { disposeObject, labelSprite, makeItemMesh } from "./item-view";
-import { fill, setText } from "./text";
+import { fill, setText, shortSetText } from "./text";
 import type { AltarRule, CandiLabels, Coord, ItemKey } from "./types";
 
 const STONE = "#a89c86";
@@ -55,7 +55,7 @@ export function makeAltar(at: Coord, rule: AltarRule, set: ItemKey[], locked: bo
   const tray = rule === "kuasa";
   const raised = (at.x + at.z) % 4 >= 2;
   if (!tray) {
-    const sign = labelSprite(fill(labels[`sign.altar-${rule}`] ?? "", { G: setText(labels, set) }), palette, palette.clay, 0.26);
+    const sign = labelSprite(fill(labels[`sign.altar-${rule}`] ?? "", { G: setText(labels, set) }), palette, palette.clay, 0.26, "altar");
     sign.position.y = raised ? 1.65 : 1.25;
     group.add(sign);
   }
@@ -78,9 +78,16 @@ export function makeAltar(at: Coord, rule: AltarRule, set: ItemKey[], locked: bo
         return mesh;
       }).forEach((mesh) => shown.add(mesh));
       if (tray) {
-        const label = labelSprite(setText(labels, items), palette, locked ? palette.ink : palette.gold, 0.2);
-        label.position.y = raised ? 1.22 : 0.88;
-        shown.add(label);
+        // Full names for the diorama, one-letter names for crowded portrait courtyards.
+        const border = locked ? palette.ink : palette.gold;
+        const full = labelSprite(setText(labels, items), palette, border, 0.2, "tray");
+        const brief = labelSprite(shortSetText(labels, items), palette, border, 0.2, "tray");
+        brief.userData.short = true;
+        brief.visible = false;
+        [full, brief].forEach((label) => {
+          label.position.y = raised ? 1.22 : 0.88;
+          shown.add(label);
+        });
       }
       marker.visible = alert;
     },

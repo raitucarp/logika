@@ -4,7 +4,7 @@ import type { GameModule } from "../engine";
 import { createArgue } from "./argue";
 import { createController } from "./controller";
 import { createCourier } from "./courier";
-import { createFramer, FRAME_ROOM, screenBounds } from "./frame";
+import { createFramer, type Bounds } from "./frame";
 import { createInput } from "./input";
 import { createOutcome, type Ctx } from "./outcome";
 import { buildScene } from "./scene";
@@ -25,8 +25,8 @@ export const pendapaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
   const spec = level.spec;
   const life = { alive: true };
   const tween = createTweener(stage);
-  const ui = stage.canvas.clientWidth / Math.max(1, stage.canvas.clientHeight) < 1.1 ? 1.3 : 1;
-  const scene = buildScene(stage, spec, labels, ui);
+  const portrait = stage.canvas.clientWidth / Math.max(1, stage.canvas.clientHeight) < 1.1;
+  const scene = buildScene(stage, spec, labels, portrait);
   const state = createState(spec);
   const ctx: Ctx = { stage, tween, spec, labels, scene, state, emit, alive: () => life.alive };
   const out = createOutcome(ctx);
@@ -37,7 +37,19 @@ export const pendapaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
   const input = createInput(stage, scene, state, tasks, ctl);
 
   tasks.start(0);
-  const framer = createFramer(stage, screenBounds(scene.framed(), FRAME_ROOM));
+  // Turning the phone re-lays the pendapa out (and resizes its text); each layout is framed once.
+  const boxes = new Map<boolean, Bounds>();
+  const framer = createFramer(stage, (tall) => {
+    if (tall !== scene.spots.portrait) {
+      scene.relayout(tall);
+      tasks.placeTiles();
+      tasks.refresh();
+      ctl.placeMarker();
+    }
+    const box = boxes.get(tall) ?? scene.frameBounds();
+    boxes.set(tall, box);
+    return box;
+  });
   framer.fit();
 
   const stopTick = stage.onFrame((dt, elapsed) => {

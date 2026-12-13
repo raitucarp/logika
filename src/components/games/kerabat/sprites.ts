@@ -4,6 +4,37 @@ import type { TextSpriteOptions } from "../engine/meshes";
 
 /** Text-sprite and hit-volume helpers shared by the village pieces. */
 
+/** Base heights of the in-world signs (world units on wide screens). */
+export const SIZE = {
+  name: 0.45,
+  title: 0.4,
+  stake: 0.36,
+  head: 0.46,
+  line: 0.4,
+  footer: 0.36,
+  gate: 0.38,
+  elder: 0.4,
+  news: 0.36,
+  roof: 0.34,
+  plaque: 0.44,
+  clash: 0.36,
+};
+
+/** Smallest base height on portrait phones, where every sign is also scaled up by `ui`. */
+const PHONE_FLOOR = 0.43;
+
+/** Sign height for a text scale: wide screens keep the base, portrait phones lift small signs to a readable floor. */
+export const txt = (base: number, ui: number) => (ui > 1 ? Math.max(base, PHONE_FLOOR) : base) * ui;
+
+/** World width of a sign with this text and height. */
+export function textWidth(text: string, size: number) {
+  const s = makeTextSprite(text, { size, background: "#000" });
+  const width = s.scale.x;
+  s.material.map?.dispose();
+  s.material.dispose();
+  return width;
+}
+
 /** A label drawn on top of the scene (never hidden behind roofs or figures). */
 export function sign(text: string, opts: TextSpriteOptions, order = 7) {
   const s = makeTextSprite(text, opts);

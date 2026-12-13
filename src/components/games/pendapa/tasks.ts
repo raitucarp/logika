@@ -1,11 +1,9 @@
-import * as THREE from "three";
 import { includes, map, sortBy } from "lodash-es";
 import { match } from "ts-pattern";
 import { EASE } from "../engine";
-import { COURIER_HOME, COURIER_WORK, MAT, SLOTS } from "./layout";
 import { encode, normBox, type Box } from "./rules";
 import type { Ctx, Outcome } from "./outcome";
-import { boxText, codeText, fill, msgText, nameOf, scribeName } from "./text";
+import { boxText, codeText, fill, nameOf, promptOf, scribeName } from "./text";
 import type { TaskKind, TaskSpec } from "./types";
 
 /** Starting each task (what the mat, the order board and the floor show) and moving on to the next one. */
@@ -32,15 +30,6 @@ export function createTasks(ctx: Ctx, out: Outcome) {
     const [a, b] = map([0, 1], (i) => (state.reading[i] ? nameOf(spec, state.reading[i]) : labels.blank));
     return fill(labels.reading, { a, b });
   };
-
-  const promptOf = (t: TaskSpec) =>
-    match(t)
-      .with({ kind: "pack" }, (p) => fill(labels.promptPack, { msg: msgText(spec, p.pair, labels), scribe: scribeName(p.to, labels) }))
-      .with({ kind: "unpack" }, (u) => fill(labels.promptUnpack, { scribe: scribeName(u.from, labels) }))
-      .with({ kind: "sort" }, () => labels.promptSort)
-      .with({ kind: "judge" }, (j) => fill(labels.promptJudge, { text: j.text }))
-      .with({ kind: "argue" }, (a) => a.ask)
-      .exhaustive();
 
   const hintOf = (k: TaskKind) =>
     match(k)
@@ -76,20 +65,21 @@ export function createTasks(ctx: Ctx, out: Outcome) {
   const placeTiles = () =>
     scene.tiles.forEach((v, id) => {
       const slot = state.slots.indexOf(id);
-      const to = slot >= 0 ? SLOTS[slot].clone().setY(0.05) : v.home;
+      const to = slot >= 0 ? scene.spots.slots[slot].clone().setY(0.05) : v.home;
       void tween.to(v.group.position, { x: to.x, y: to.y, z: to.z }, 0.25, EASE.outCubic);
     });
 
   const courierRun = async () => {
     const c = scene.courier.position;
-    await tween.to(c, { x: COURIER_HOME.x, z: COURIER_HOME.z }, 0.2);
-    await tween.to(c, { x: COURIER_WORK.x, z: COURIER_WORK.z }, 0.35, EASE.inOutCubic);
+    const { courierHome: home, courierWork: work } = scene.spots;
+    await tween.to(c, { x: home.x, z: home.z }, 0.2);
+    await tween.to(c, { x: work.x, z: work.z }, 0.35, EASE.inOutCubic);
   };
 
   const start = (i: number) => {
     const t = spec.tasks[i];
     Object.assign(state, { task: i, holding: null, small: [], big: [], reading: [], slots: [null, null, null], busy: false });
-    scene.setPrompt(promptOf(t), t.kind === "argue");
+    scene.setPrompt(promptOf(spec, t, labels), t.kind === "argue");
     placeTiles();
     refresh();
     out.hud();
@@ -107,7 +97,7 @@ export function createTasks(ctx: Ctx, out: Outcome) {
     state.busy = true;
     await tween.wait(0.6);
     if (!ctx.alive() || state.done) return;
-    if (state.task + 1 >= spec.tasks.length) return out.win(new THREE.Vector3(MAT.x, 1, MAT.z));
+    if (state.task + 1 >= spec.tasks.length) return out.win(scene.spots.mat.clone().setY(1));
     start(state.task + 1);
   };
 

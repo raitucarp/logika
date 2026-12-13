@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { makeBlock, makeFigure, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { signSprite } from "./hall";
-import { FACE, STATION_AT, TEXT } from "./layout";
+import { FACE, plaqueYs, TEXT } from "./layout";
 import { hitMaterial } from "./tokens";
 import type { ArchiveSpec, Coding, Labels } from "./types";
 import { scribeName, scribeRule } from "./text";
@@ -16,7 +16,7 @@ import { scribeName, scribeRule } from "./text";
 
 const CHEST = "#6b4226";
 
-export function makeScribe(coding: Coding, archive: ArchiveSpec | undefined, labels: Labels, palette: GamePalette, ui: number) {
+export function makeScribe(coding: Coding, archive: ArchiveSpec | undefined, labels: Labels, palette: GamePalette) {
   const group = pickable(new THREE.Group(), { station: coding });
   const inner = new THREE.Group();
   inner.rotation.y = FACE;
@@ -37,23 +37,20 @@ export function makeScribe(coding: Coding, archive: ArchiveSpec | undefined, lab
   hit.position.y = 0.7;
   inner.add(figure, desk, lontar, chest, trim, hit);
 
-  // Three plaques stacked above the scribe, each one sprite-height (≈ 1.22 × size in world y) apart.
-  const step = (a: number, b: number) => ((a + b) / 2) * 1.22 * ui + 0.04;
-  const plaqueY = 1.3 + (TEXT.small * ui * 1.22) / 2;
-  const ruleY = plaqueY + step(TEXT.small, TEXT.sign);
   // Plaques lean toward the outer corner, leaving the middle of the floor clear.
   const lean = new THREE.Vector3(side, 0, -side).multiplyScalar(0.25);
-  const name = signSprite(scribeName(coding, labels), palette, ink, palette.paper, TEXT.title * ui);
-  name.position.set(lean.x, ruleY + step(TEXT.sign, TEXT.title), lean.z);
-  const rule = signSprite(scribeRule(coding, labels), palette, palette.paper, palette.ink, TEXT.sign * ui);
-  rule.position.set(lean.x, ruleY, lean.z);
-  group.add(inner, name, rule);
-  if (archive) {
-    const plaque = signSprite(archive.sign, palette, palette.paperDeep, palette.ink, TEXT.small * ui);
-    plaque.position.set(lean.x, plaqueY, lean.z);
-    group.add(plaque);
-  }
-  group.position.copy(STATION_AT[coding]);
+  const name = signSprite(scribeName(coding, labels), palette, ink, palette.paper, TEXT.title);
+  const rule = signSprite(scribeRule(coding, labels), palette, palette.paper, palette.ink, TEXT.sign);
+  const plaque = archive ? signSprite(archive.sign, palette, palette.paperDeep, palette.ink, TEXT.small) : null;
+  group.add(inner, name, rule, ...(plaque ? [plaque] : []));
+  /** Stacks the three plaques above the scribe for text scale `ui` (the sprites themselves are resized by `restyle`). */
+  const stack = (ui: number) => {
+    const y = plaqueYs(ui);
+    name.position.set(lean.x, y.name, lean.z);
+    rule.position.set(lean.x, y.rule, lean.z);
+    plaque?.position.set(lean.x, y.archive, lean.z);
+  };
+  stack(1);
 
   const boxMat = makeRisoMaterial({ color: ink, halftone: 0.3 });
   const filed = { n: 0 };
@@ -72,7 +69,7 @@ export function makeScribe(coding: Coding, archive: ArchiveSpec | undefined, lab
     return inner.localToWorld(new THREE.Vector3(0.5 * side, 0.6, 0));
   };
   const bob = (elapsed: number) => (figure.position.y = Math.max(0, Math.sin(elapsed * 2.4 + side)) * 0.03);
-  return { group, addFiled, lid, bob };
+  return { group, addFiled, lid, bob, stack };
 }
 
 export type ScribeView = ReturnType<typeof makeScribe>;

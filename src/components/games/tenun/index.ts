@@ -1,21 +1,15 @@
 import { floor, map } from "lodash-es";
 import { createTweener } from "../engine";
-import type { GameModule, IsoStage } from "../engine";
+import type { GameModule } from "../engine";
 import { createController } from "./controller";
 import { createFlow } from "./flow";
-import { createFramer } from "./frame";
 import { createInput } from "./input";
+import { createLayout } from "./modes";
 import { orderInfo } from "./order";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
 import type { Labels, Spec } from "./types";
-
-/** In-world text grows on portrait phones, where the workshop is fitted to the narrow width. */
-const textScale = (stage: IsoStage) => {
-  const rect = stage.canvas.getBoundingClientRect();
-  return rect.width > 0 && rect.height > 0 && rect.width / rect.height < 1.1 ? 1.3 : 1;
-};
 
 /**
  * "Bengkel Penenun Relasi": a crafting puzzle in an ulos workshop on Lake
@@ -33,7 +27,7 @@ export const tenunGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
   const alive = () => life.alive;
   const tween = createTweener(stage);
   const infos = map(spec.orders, (o, i) => orderInfo(spec, o, i));
-  const scene = buildScene(stage, spec, labels, textScale(stage));
+  const scene = buildScene(stage, spec, labels);
   const state = createState(spec, infos[0]);
   const view = createView(labels, scene, stage.palette, () => infos[state.order] ?? infos[0]);
   const refresh = () => view.sync(state);
@@ -42,11 +36,12 @@ export const tenunGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
   const input = createInput(stage, state, ctl, flow);
 
   flow.openOrder(0);
-  const framer = createFramer(stage, scene.frameBox());
-  framer.fit();
+  // Portrait phones get their own arrangement; it follows the canvas shape at runtime.
+  const layout = createLayout({ stage, scene, spec, labels, infos, current: () => state.order, refresh });
+  layout.fit();
 
   const stopTick = stage.onFrame((dt, elapsed) => {
-    framer.fit();
+    layout.fit();
     scene.tick(dt, elapsed);
     if (state.time === null || state.done) return;
     const before = floor(state.time);

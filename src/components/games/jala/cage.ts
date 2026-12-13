@@ -1,16 +1,18 @@
 import * as THREE from "three";
-import { flatMap, forEach, map, range } from "lodash-es";
-import { makeRisoMaterial, makeTextSprite, makeWaterMaterial, shadowed } from "../engine";
+import { flatMap, forEach, map, max, min, range } from "lodash-es";
+import { makeRisoMaterial, makeWaterMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { POST_INK, SPAN_INK } from "./axes";
 import { fill } from "./notation";
-import type { Layout } from "./layout";
+import { textSprite } from "./sprites";
+import { toScreen, type Layout } from "./layout";
 import type { Labels, Spec } from "./types";
 
 /**
  * Layered bay (triples): each deeper layer is a hanging cage (keramba) with
  * its own post and span labels, tied to the surface by corner rods. A depth
- * gauge on the island names every layer: the third coordinate.
+ * gauge on the island names every layer: the third coordinate. On portrait
+ * phones the larger depth tags slide right until they clear the span signs.
  */
 
 const placed = <T extends THREE.Object3D>(obj: T, x: number, y: number, z: number) => {
@@ -24,9 +26,9 @@ export function buildCage(spec: Spec, layout: Layout, labels: Labels, palette: G
   const water = makeWaterMaterial(palette.nila, palette.water, 0.55);
   const wood = makeRisoMaterial({ color: "#7a5236", halftone: 0.3 });
   const depth = -layerY(layers - 1);
-  const edge = (text: string, border: string) => makeTextSprite(text, { color: palette.ink, background: palette.paper, border, size: 0.26 });
+  const edge = (text: string, border: string) => textSprite(text, { color: palette.ink, background: palette.paper, border, size: 0.26 });
   const tag = (text: string, size: number) =>
-    makeTextSprite(text, { color: palette.paper, background: palette.gold, border: palette.ink, size });
+    textSprite(text, { color: palette.paper, background: palette.gold, border: palette.ink, size });
 
   forEach(range(1, layers), (k) => {
     const slab = new THREE.Mesh(new THREE.BoxGeometry(cols + 0.3, 0.08, rows + 0.3), water);
@@ -50,5 +52,18 @@ export function buildCage(spec: Spec, layout: Layout, labels: Labels, palette: G
 
   const sprites = [...edges, ...depthTags, caption];
   forEach(sprites, (s) => group.add(s));
-  return { group, sprites };
+
+  const gaugeSigns = [...depthTags, caption];
+  const homes = map(gaugeSigns, (s) => s.position.clone());
+  const sxOf = (s: THREE.Sprite) => toScreen(s.position.x, s.position.y, s.position.z).sx;
+  /** Back home (wide canvases) or, in portrait, right of every sign in `signs` and of the layer edges. */
+  const placeTags = (tall: boolean, signs: THREE.Sprite[]) => {
+    forEach(gaugeSigns, (s, i) => s.position.copy(homes[i]));
+    if (!tall) return;
+    const clear = (max(map([...edges, ...signs], (s) => sxOf(s) + s.scale.x / 2)) ?? 0) + 0.12;
+    const shift = Math.max(0, clear - (min(map(depthTags, (s) => sxOf(s) - s.scale.x / 2)) ?? clear));
+    const step = new THREE.Vector3(shift / Math.SQRT2, 0, -shift / Math.SQRT2);
+    forEach(gaugeSigns, (s) => s.position.add(step));
+  };
+  return { group, sprites, placeTags };
 }

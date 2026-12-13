@@ -65,6 +65,8 @@ export interface Labels {
   hudIndex: string;
   flowButton: string;
   disjointSign: string;
+  /** Portrait legend row next to a plot badge, e.g. "Jagung ∈ A∪B". */
+  legendRow: string;
   and: string;
   noWater: string;
   emptyIndex: string;

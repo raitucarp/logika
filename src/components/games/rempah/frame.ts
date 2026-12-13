@@ -13,6 +13,10 @@ import type { IsoStage } from "../engine";
 const S2 = Math.SQRT2;
 const S6 = Math.sqrt(6);
 const HUD_SHARE = 0.16;
+/** Portrait only: the bottom band under the "Peta babak" / "Ulangi babak" buttons. */
+const FOOT_SHARE = 0.11;
+/** Portrait only: the title and the HUD chips wrap to two rows each there. */
+const HUD_SHARE_TALL = 0.22;
 const MARGIN = 0.2;
 
 interface ScreenPoint {
@@ -75,8 +79,10 @@ export function createFramer(stage: IsoStage, first: ScreenBox) {
     seen.aspect = aspect;
     const box = seen.box;
     const halfW = (box.sx1 - box.sx0) / 2 + MARGIN;
-    const halfH = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - HUD_SHARE) / 2;
-    const ground = groundAt((box.sx0 + box.sx1) / 2, box.sy0 - MARGIN + halfH);
+    const foot = aspect < 1.1 ? FOOT_SHARE : 0;
+    const hud = aspect < 1.1 ? HUD_SHARE_TALL : HUD_SHARE;
+    const halfH = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - hud - foot) / 2;
+    const ground = groundAt((box.sx0 + box.sx1) / 2, box.sy0 - MARGIN - 2 * foot * halfH + halfH);
     const half = aspect < 1.1 ? Math.max(halfW / 1.25, (halfH * aspect) / 1.25) : Math.max(halfH, halfW / aspect);
     stage.setView({ x: ground.x, z: ground.z }, half);
   };

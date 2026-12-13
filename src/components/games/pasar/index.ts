@@ -1,20 +1,15 @@
 import { floor } from "lodash-es";
 import { createTweener, EASE } from "../engine";
-import type { GameModule, IsoStage } from "../engine";
+import type { GameModule } from "../engine";
 import { createController } from "./controller";
 import { createFlow } from "./flow";
 import { createFramer } from "./frame";
 import { createInput } from "./input";
+import { createLayout } from "./layout";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
 import type { Labels, Spec } from "./types";
-
-/** In-world text grows on portrait phones, where the market is fitted to the narrow width. */
-const textScale = (stage: IsoStage) => {
-  const rect = stage.canvas.getBoundingClientRect();
-  return rect.width > 0 && rect.height > 0 && rect.width / rect.height < 1.1 ? 1.3 : 1;
-};
 
 /**
  * "Pasar Tujuh Tanda": a network-building contract puzzle on a floating
@@ -31,7 +26,7 @@ export const pasarGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
   const life = { alive: true };
   const alive = () => life.alive;
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels, textScale(stage));
+  const scene = buildScene(stage, spec, labels);
   const state = createState(spec);
   const view = createView(spec, labels, scene);
   const refresh = () => view.sync(state);
@@ -40,7 +35,12 @@ export const pasarGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
   const input = createInput(stage, spec, state, ctl);
 
   refresh();
-  const framer = createFramer(stage, scene.frameBox());
+  // Portrait phones get their own layout; turning the canvas re-arranges and re-frames the market.
+  const layout = createLayout(scene, refresh);
+  const framer = createFramer(stage, (portrait) => {
+    layout.arrange(portrait);
+    return scene.frameBox(portrait);
+  });
   framer.fit();
   ctl.hud();
   flow.intro();

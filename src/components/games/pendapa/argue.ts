@@ -1,7 +1,6 @@
 import { find, join, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { burst } from "../engine";
-import { SLOTS } from "./layout";
 import type { Ctx, Outcome } from "./outcome";
 import { judgeSentence, sentenceKey } from "./rules";
 import type { Tasks } from "./tasks";
@@ -47,8 +46,8 @@ export function createArgue(ctx: Ctx, out: Outcome, tasks: Tasks) {
       .with("manyPred", () => void out.mistake(fill(labels.argueManyPred, { said })))
       .with("wrong", () => void out.mistake(why ?? fill(labels.argueWrong, { said })))
       .with("ok", () => {
-        out.cheer(t.ok, SLOTS[1].clone().setY(0.6));
-        SLOTS.forEach((p) => burst(stage, p.clone().setY(0.4), stage.palette.sage, 8));
+        out.cheer(t.ok, scene.spots.slots[1].clone().setY(0.6));
+        scene.spots.slots.forEach((p) => burst(stage, p.clone().setY(0.4), stage.palette.sage, 8));
         void tasks.advance();
       })
       .exhaustive();

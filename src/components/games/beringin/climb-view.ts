@@ -4,6 +4,7 @@ import type { GamePalette, Tweener } from "../engine";
 import { buildKids, dropRow, makeFog, type KidLook, type KidRow } from "./climb-kids";
 import { makeKnot, type KnotView } from "./knots";
 import { CLIMB } from "./layout";
+import type { ClimbLook } from "./look";
 import { dropObject } from "./sprites";
 import { makeTwig, type TwigView } from "./twigs";
 
@@ -17,12 +18,12 @@ import { makeTwig, type TwigView } from "./twigs";
 const GROUND_CUT = 0.25;
 const SEAT = new THREE.Vector3(-0.36, -0.05, 0.2);
 
-export function createClimbView(palette: GamePalette, ui: number, tween: Tweener) {
+export function createClimbView(palette: GamePalette, ui: number, tween: Tweener, look: ClimbLook) {
   const group = new THREE.Group();
   const track = new THREE.Group();
   const bonar = makeFigure(palette.nila, palette.soga);
   bonar.scale.setScalar(0.55);
-  const fog = makeFog(palette, 9.5);
+  const fog = makeFog(palette, look);
   group.add(track, fog.group);
   const st = {
     cur: new THREE.Vector3(0, CLIMB.y, 0),
@@ -36,7 +37,7 @@ export function createClimbView(palette: GamePalette, ui: number, tween: Tweener
     track.remove(bonar);
     track.children.slice().forEach(dropObject);
     track.position.set(0, 0, 0);
-    const root = makeKnot("climb-root", rootLabel, st.cur.set(0, CLIMB.y, 0).clone(), palette, ui, { climb: true });
+    const root = makeKnot("climb-root", rootLabel, st.cur.set(0, CLIMB.y, 0).clone(), palette, ui, { climb: true }, { name: look.nameY, tag: look.nameY + look.chip });
     const trunk = makeTwig("trunk", new THREE.Vector3(0, -0.05, 0), st.cur.clone().setY(CLIMB.y - 0.2), { radius: 0.17 });
     Object.assign(st, { knots: [root], twigs: [trunk], row: null });
     bonar.position.copy(st.cur).add(SEAT);
@@ -45,7 +46,7 @@ export function createClimbView(palette: GamePalette, ui: number, tween: Tweener
 
   const showKids = (kids: KidLook[], wide: boolean) => {
     dropRow(st.row);
-    st.row = buildKids(st.cur, kids, wide, palette, ui);
+    st.row = buildKids(look, st.cur, kids, wide, palette, ui);
     track.add(st.row.group);
   };
 
@@ -56,7 +57,7 @@ export function createClimbView(palette: GamePalette, ui: number, tween: Tweener
     const to = spotOf(i).clone();
     st.bob = false;
     await tween.to(bonar.position, { x: to.x + SEAT.x, y: to.y + SEAT.y }, 0.55, EASE.inOutCubic);
-    const knot = makeKnot(`climb${st.knots.length}`, label, to, palette, ui, { climb: true });
+    const knot = makeKnot(`climb${st.knots.length}`, label, to, palette, ui, { climb: true }, { name: look.nameY, tag: look.nameY + look.chip });
     const twig = makeTwig(`path${st.knots.length}`, st.cur.clone().setY(st.cur.y + 0.1), to.clone().setY(to.y - 0.2), { radius: 0.08 });
     dropRow(st.row);
     st.row = null;

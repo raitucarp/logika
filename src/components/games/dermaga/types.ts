@@ -1,5 +1,6 @@
 import type * as THREE from "three";
 import type { GameEvent, IsoStage, Tweener } from "../engine";
+import type { Lane, Scene } from "./lane";
 
 /** Number properties a set-builder sign may use. */
 export type NumberTest = "sempurna" | "genap" | "ganjil" | "prima" | "semua";
@@ -82,6 +83,11 @@ export interface Depot {
   /** Signs stacked above this warehouse (more than one once others join it). */
   signs: THREE.Sprite[];
   body: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  /** Number tag on the roof edge (on the ridge in portrait). */
+  badge: THREE.Sprite;
+  /** Shelf of the roster's elements above the door; hidden in portrait when it holds numbers. */
+  ledge: THREE.Object3D | null;
+  numeric: boolean;
   /** Index of the warehouse this one was joined into (itself if not joined). */
   host: number;
 }
@@ -92,6 +98,9 @@ export interface Crate {
   group: THREE.Group;
   x: number;
   busy: boolean;
+  /** Numerals drawn on the lid tiles (landscape) and the same numbers as larger rows (portrait). */
+  numerals: THREE.Sprite[];
+  rows: THREE.Object3D | null;
 }
 
 export interface PlayState {
@@ -116,6 +125,10 @@ export interface World {
   depots: Depot[];
   crates: Crate[];
   boat: THREE.Group;
+  /** Portrait layout in use (see `tall.ts`). */
+  tall: boolean;
+  lane: Lane;
+  scene: Scene;
   state: PlayState;
   markers: { hover: THREE.Mesh; select: THREE.Mesh; depot: THREE.Mesh };
   tag: { sprite: THREE.Sprite | null; owner: number | null };

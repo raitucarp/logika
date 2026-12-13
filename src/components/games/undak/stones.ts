@@ -1,17 +1,17 @@
 import * as THREE from "three";
 import { makeBlock, makeMarker, pickable } from "../engine";
 import type { GamePalette } from "../engine";
-import { dropObject, hitBox, label } from "./sprites";
+import type { Look } from "./look";
+import { dropObject, hitBox, label, retext } from "./sprites";
 
 /**
  * An offering stone: an andesite block with a coloured cap and its carved
  * name above. It glides to wherever the session says it belongs, lifts and
  * bobs while held, and can carry a small tag telling how it compares with the
- * stone in hand (▼ lower, ▲ higher, = tied, ∥ incomparable).
+ * stone in hand (▼ lower, ▲ higher, = tied, ∥ incomparable), beside the name on phones.
  */
 
 const ANDESITE = "#8e8a82";
-const LABEL_Y = 0.8;
 
 export interface StoneView {
   id: string;
@@ -23,18 +23,22 @@ export interface StoneView {
   tick: (dt: number, elapsed: number) => void;
 }
 
-export function makeStone(id: string, text: string, color: string, palette: GamePalette, ui = 1): StoneView {
+export function makeStone(id: string, text: string, color: string, palette: GamePalette, view: Look): StoneView {
   const group = pickable(new THREE.Group(), { stone: id });
   const body = new THREE.Group();
   const block = makeBlock(0.5, 0.3, 0.5, { color: ANDESITE, halftone: 0.45 }, 0.07);
   const cap = makeBlock(0.38, 0.06, 0.38, { color, halftone: 0.25 }, 0.04);
   cap.position.y = 0.34;
   body.add(block, cap);
-  const name = label(text, { color: palette.ink, background: palette.paper, border: color, size: 0.3 * ui });
-  name.position.y = LABEL_Y;
+  body.scale.setScalar(view.grid.body);
+  const nameLook = { color: palette.ink, background: palette.paper, border: color, size: view.text(0.3) };
+  const name = label(text, nameLook);
+  name.position.y = view.grid.labelY;
   const ring = makeMarker(palette.nila, 0.4);
   ring.visible = false;
-  group.add(body, name, ring, hitBox(0.72, 1.05, 0.72));
+  ring.scale.setScalar(view.grid.body);
+  const b = view.grid.body;
+  group.add(body, name, ring, hitBox(0.72 * b, 1.05 * b, 0.72 * b));
 
   const home = new THREE.Vector3();
   const look = { held: false, tag: null as THREE.Sprite | null, tagText: "" };
@@ -42,11 +46,13 @@ export function makeStone(id: string, text: string, color: string, palette: Game
   const setTag = (tagText: string | null) => {
     if ((tagText ?? "") === look.tagText) return;
     look.tagText = tagText ?? "";
+    // Phones have no room above the name: the sign joins it ("a ▼").
+    if (view.portrait) return retext(name, tagText ? `${text} ${tagText}` : text, nameLook);
     if (look.tag) dropObject(look.tag);
     look.tag = null;
     if (!tagText) return;
-    const tag = label(tagText, { color: palette.paper, background: palette.ink, size: 0.24 * ui });
-    tag.position.y = LABEL_Y + 0.3 * ui;
+    const tag = label(tagText, { color: palette.paper, background: palette.ink, size: view.text(0.24) });
+    tag.position.y = view.grid.tagY;
     look.tag = tag;
     group.add(tag);
   };

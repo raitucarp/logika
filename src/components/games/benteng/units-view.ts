@@ -4,6 +4,7 @@ import type { IsoStage } from "../engine/types";
 import type { BeadKit } from "./beads";
 import { DIE_SECONDS } from "./combat";
 import { discard } from "./dispose";
+import { type Look, restyle } from "./look";
 import type { PathGeo } from "./path";
 import { makeUnitModel, type UnitModel } from "./pieces-units";
 import { makeSerpentView, type SerpentView } from "./serpent";
@@ -20,7 +21,7 @@ export interface UnitsView {
   dispose: () => void;
 }
 
-export function createUnitsView(stage: IsoStage, path: PathGeo, kit: BeadKit): UnitsView {
+export function createUnitsView(stage: IsoStage, path: PathGeo, kit: BeadKit, look: Look): UnitsView {
   const entries = new Map<number, Entry>();
   const objectOf = (e: Entry) => (e.kind === "finite" ? e.model.group : e.view.group);
 
@@ -29,6 +30,7 @@ export function createUnitsView(stage: IsoStage, path: PathGeo, kit: BeadKit): U
       u.kind === "stream"
         ? { kind: "serpent", view: makeSerpentView(u, path, stage.palette, kit) }
         : { kind: "finite", model: makeUnitModel(u, stage.palette, kit) };
+    restyle(objectOf(entry), look.text);
     stage.root.add(objectOf(entry));
     entries.set(u.id, entry);
     return entry;

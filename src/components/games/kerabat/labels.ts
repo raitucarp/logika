@@ -26,7 +26,11 @@ interface SignLabels {
   ruleTitle: string;
   ruleLine: string;
   newsSign: string;
+  /** The crier's sign on portrait phones (shorter). */
+  newsSignShort: string;
   newsFooter: string;
+  /** The board footer on portrait phones (shorter). */
+  newsFooterShort: string;
   kinLine: string;
   notLine: string;
   struckLine: string;

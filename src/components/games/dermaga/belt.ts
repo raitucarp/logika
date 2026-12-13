@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { every, sortBy } from "lodash-es";
 import { EASE, burst } from "../engine";
-import { disposeObject, makeCrate } from "./crate";
-import { BELT_GAP, BOAT, CRATE_Y, LANE_END, LANE_START, LANE_Z, QUEUE, slotX } from "./layout";
+import { disposeObject, makeCrate, setCrateTall } from "./crate";
+import { BELT_GAP, CRATE_Y, LANE_END, LANE_START, QUEUE, slotX } from "./layout";
 import { checkEnd, emitHud, mistake, takeCrate, toast } from "./outcome";
 import type { Crate, World } from "./types";
 
@@ -16,17 +16,19 @@ const hasRoom = (w: World) =>
 function spawn(w: World) {
   const { state, tw } = w;
   const crate = makeCrate(state.spawned, w.spec.crates[state.spawned], w.stage.palette);
+  setCrateTall(crate, w.tall);
   state.spawned += 1;
   state.clock = 0;
   crate.x = LANE_START;
   crate.busy = true;
   const p = crate.group.position;
-  p.set(BOAT.x, 0.6, BOAT.z);
+  const { lane } = w;
+  p.set(lane.boat.x, 0.6, lane.boat.z);
   crate.group.scale.setScalar(0.6);
   w.stage.root.add(crate.group);
   w.crates = [...w.crates, crate];
   Promise.all([
-    tw.to(p, { x: LANE_START, z: LANE_Z }, 0.55, EASE.inOutCubic),
+    tw.to(p, { x: lane.at(LANE_START), z: lane.z }, 0.55, EASE.inOutCubic),
     tw.to(crate.group.scale, { x: 1, y: 1, z: 1 }, 0.4, EASE.outBack),
     tw.to(p, { y: 1.3 }, 0.27).then(() => tw.to(p, { y: CRATE_Y }, 0.28, EASE.outBounce)),
   ]).then(() => {
@@ -81,6 +83,6 @@ export function updateBelt(w: World, dt: number, elapsed: number) {
     .filter((c) => !c.busy)
     .forEach((c) => {
       const lifted = c.id === state.selected ? 0.16 + Math.sin(elapsed * 5) * 0.04 : 0;
-      c.group.position.set(c.x, CRATE_Y + lifted, LANE_Z);
+      c.group.position.set(w.lane.at(c.x), CRATE_Y + lifted, w.lane.z);
     });
 }

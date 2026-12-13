@@ -4,15 +4,21 @@ import type { IsoStage } from "../engine";
 import { groundAt, toScreen } from "./layout";
 
 /**
- * Camera framing: every sign, tree top, layer corner and the boat must fit the
- * canvas, with the top ~17% left free for the HUD chips. Wide canvases fit the
- * height, portrait canvases (the stage widens the view there) fit the width.
+ * Camera framing. Wide canvases: every sign, tree top, layer corner and the
+ * boat fit the height, with the top ~17% left free for the HUD chips.
+ * Portrait canvases (aspect < 1.1, where the stage widens the view by
+ * 1.25 / aspect): only the playable items and the board are framed, between
+ * the HUD rows on top (~22%) and the two overlay buttons at the bottom (~11%).
  */
 
+export const TALL = 1.1;
 const HUD_SHARE = 0.17;
+const HUD_TALL = 0.22;
+const FOOT_TALL = 0.11;
 const MARGIN = 0.35;
+const MARGIN_TALL = 0.15;
 
-interface Box {
+export interface Box {
   sx0: number;
   sx1: number;
   sy0: number;
@@ -38,20 +44,36 @@ export function screenBox(points: THREE.Vector3[], sprites: THREE.Sprite[]): Box
   };
 }
 
-/** Keeps the stage framed on `box`; call `fit()` every frame (it only acts when the aspect changes). */
-export function createFramer(stage: IsoStage, box: Box) {
-  const halfW = (box.sx1 - box.sx0) / 2 + MARGIN;
-  const height = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - HUD_SHARE);
-  const halfH = height / 2;
-  const centerSy = box.sy0 - MARGIN + halfH;
-  const ground = groundAt((box.sx0 + box.sx1) / 2, centerSy);
+/**
+ * View for a box on a canvas of this aspect: the screen point at the canvas
+ * centre, the half height to hand to the stage, and the half height the
+ * camera really shows (`seen`, in screen units).
+ */
+export function frameView(box: Box, aspect: number) {
+  const tall = aspect < TALL;
+  const margin = tall ? MARGIN_TALL : MARGIN;
+  const [hud, foot] = tall ? [HUD_TALL, FOOT_TALL] : [HUD_SHARE, 0];
+  const halfW = (box.sx1 - box.sx0) / 2 + margin;
+  const halfH = (box.sy1 - box.sy0 + 2 * margin) / (1 - hud - foot) / 2;
+  const seen = Math.max(halfH, halfW / aspect);
+  const sx = (box.sx0 + box.sx1) / 2;
+  // Wide: the box hangs from the HUD band as before. Tall: it sits centred between the HUD and the buttons.
+  const sy = tall ? (box.sy0 + box.sy1) / 2 + seen * (hud - foot) : box.sy0 - margin + halfH;
+  const half = tall ? (seen * aspect) / 1.25 : seen;
+  return { sx, sy, seen, half, center: groundAt(sx, sy) };
+}
+
+/** Keeps the stage framed; call `fit()` every frame (it only re-arranges and re-frames when the aspect changes). */
+export function createFramer(stage: IsoStage, arrange: (aspect: number) => Box) {
   const seen = { aspect: 0 };
   const fit = () => {
-    const aspect = stage.canvas.clientWidth / Math.max(1, stage.canvas.clientHeight);
+    const { clientWidth: w, clientHeight: h } = stage.canvas;
+    if (w < 1 || h < 1) return;
+    const aspect = w / h;
     if (Math.abs(aspect - seen.aspect) < 0.01) return;
     seen.aspect = aspect;
-    const half = aspect < 1.1 ? Math.max(halfW / 1.25, (halfH * aspect) / 1.25) : Math.max(halfH, halfW / aspect);
-    stage.setView({ x: ground.x, z: ground.z }, half);
+    const view = frameView(arrange(aspect), aspect);
+    stage.setView({ x: view.center.x, z: view.center.z }, view.half);
   };
   return { fit };
 }

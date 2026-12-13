@@ -18,6 +18,10 @@ export const toScreen = (x: number, y: number, z: number) => ({ sx: (x - z) / S2
 /** Ground point (y = 0) shown at a screen offset. */
 export const groundAt = (sx: number, sy: number) => ({ x: (S2 * sx - S6 * sy) / 2, z: (-S2 * sx - S6 * sy) / 2 });
 
+/** World point at height `y` shown at a screen offset. */
+export const fromScreen = (sx: number, sy: number, y: number) =>
+  new THREE.Vector3((S2 * sx + 2 * y - S6 * sy) / 2, y, (2 * y - S6 * sy - S2 * sx) / 2);
+
 /** World height that lifts a sprite by `dy` screen units. */
 export const liftFor = (dy: number) => (dy * S6) / 2;
 

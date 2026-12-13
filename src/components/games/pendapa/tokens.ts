@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { match } from "ts-pattern";
 import { makeBlock, makeRisoMaterial, makeTextSprite, makeToken, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
+import { sized } from "./hall";
 import { TEXT } from "./layout";
 import type { ObjectSpec } from "./types";
 
@@ -53,11 +54,11 @@ export interface TokenView {
 }
 
 /** A token with its name above; `scale` sizes it (smaller inside a basket). */
-export function makeObjectToken(obj: ObjectSpec, palette: GamePalette, ui: number, scale = 1, labelY = 0.55, text = TEXT.small): TokenView {
+export function makeObjectToken(obj: ObjectSpec, palette: GamePalette, ui: number, scale = 1, labelY = 0.55, text: number = TEXT.small): TokenView {
   const group = new THREE.Group();
   const b = body(obj, palette);
   b.scale.setScalar(scale);
-  const label = makeTextSprite(obj.name, { color: palette.ink, background: palette.paper, border: palette.inkSoft, size: text * ui });
+  const label = sized(makeTextSprite(obj.name, { color: palette.ink, background: palette.paper, border: palette.inkSoft, size: text * ui }), text);
   label.position.y = labelY;
   label.material.depthTest = false;
   label.renderOrder = 8;
@@ -66,10 +67,10 @@ export function makeObjectToken(obj: ObjectSpec, palette: GamePalette, ui: numbe
 }
 
 /** A tray token: a token on a small wooden stand, with a generous click area. */
-export function makeTrayToken(obj: ObjectSpec, palette: GamePalette, ui: number) {
+export function makeTrayToken(obj: ObjectSpec, palette: GamePalette) {
   const group = pickable(new THREE.Group(), { token: obj.id });
   const stand = makeBlock(0.72, 0.08, 0.72, { color: "#a8794c", halftone: 0.4 }, 0.06);
-  const token = makeObjectToken(obj, palette, ui, 1.35, 0.78);
+  const token = makeObjectToken(obj, palette, 1, 1.35, 0.78);
   token.group.position.y = 0.09;
   const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.1, 12), hitMaterial());
   hit.position.y = 0.55;

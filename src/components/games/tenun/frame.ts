@@ -5,8 +5,8 @@ import type { IsoStage } from "../engine";
 /**
  * Camera framing on the playable pieces only (bench, card, rack, tool
  * stations, their signs; scenery is flagged `noFrame`), with the top ~16%
- * left free for the HUD chips. Wide canvases fit the height, portrait canvases (the stage
- * widens the view there) fit the width.
+ * left free for the HUD chips on wide canvases; portrait canvases keep bands
+ * for the HUD and the overlay buttons.
  */
 
 const S2 = Math.SQRT2;
@@ -20,7 +20,7 @@ interface ScreenPoint {
 }
 
 /** Screen offset of a world point for the true-isometric camera (x right, y up). */
-const toScreen = (p: THREE.Vector3): ScreenPoint => ({ sx: (p.x - p.z) / S2, sy: (2 * p.y - p.x - p.z) / S6 });
+export const toScreen = (p: THREE.Vector3): ScreenPoint => ({ sx: (p.x - p.z) / S2, sy: (2 * p.y - p.x - p.z) / S6 });
 
 /** Ground point (y = 0) shown at a screen offset. */
 const groundAt = (sx: number, sy: number) => ({ x: (S2 * sx - S6 * sy) / 2, z: (-S2 * sx - S6 * sy) / 2 });
@@ -67,20 +67,46 @@ export function screenBox(root: THREE.Object3D, extra: THREE.Vector3[]): ScreenB
   };
 }
 
-/** Keeps the stage framed on `box`; call `fit()` every frame (it only acts when the aspect changes). */
-export function createFramer(stage: IsoStage, box: ScreenBox) {
-  const halfW = (box.sx1 - box.sx0) / 2 + MARGIN;
-  const height = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - HUD_SHARE);
-  const halfH = height / 2;
-  const centerSy = box.sy0 - MARGIN + halfH;
-  const ground = groundAt((box.sx0 + box.sx1) / 2, centerSy);
-  const seen = { aspect: 0 };
+/** Canvas share of the HUD chips (top) and the overlay buttons (bottom) on portrait phones, in CSS px or shares. */
+const PORTRAIT_BANDS = { top: 0.22, topPx: 108, bottom: 0.11, bottomPx: 50, sidePx: 6 };
+
+/** Pixels per screen unit and the screen point at the canvas centre that put `box` in the free band of a portrait canvas. */
+export function portraitView(box: ScreenBox, w: number, h: number) {
+  const top = Math.max(PORTRAIT_BANDS.top * h, PORTRAIT_BANDS.topPx);
+  const bottom = Math.max(PORTRAIT_BANDS.bottom * h, PORTRAIT_BANDS.bottomPx);
+  const free = h - top - bottom;
+  const ppu = Math.min((w - 2 * PORTRAIT_BANDS.sidePx) / (box.sx1 - box.sx0 + 2 * MARGIN), free / (box.sy1 - box.sy0 + 2 * MARGIN));
+  return { ppu, sx: (box.sx0 + box.sx1) / 2, sy: (box.sy0 + box.sy1) / 2 + (top + free / 2 - h / 2) / ppu };
+}
+
+/**
+ * Keeps the stage framed on the box; call `fit()` every frame (it only acts
+ * when the aspect or the box changes). Wide canvases keep the HUD share on
+ * top; portrait ones fit the box between the HUD and the overlay buttons
+ * (the stage shows 2.5·half across there, so half = width / 2.5 units).
+ */
+export function createFramer(stage: IsoStage) {
+  const seen = { aspect: 0, box: null as ScreenBox | null };
   const fit = () => {
-    const aspect = stage.canvas.clientWidth / Math.max(1, stage.canvas.clientHeight);
-    if (Math.abs(aspect - seen.aspect) < 0.01) return;
+    const w = stage.canvas.clientWidth;
+    const h = Math.max(1, stage.canvas.clientHeight);
+    const aspect = w / h;
+    const box = seen.box;
+    if (!box || Math.abs(aspect - seen.aspect) < 0.01) return;
     seen.aspect = aspect;
-    const half = aspect < 1.1 ? Math.max(halfW / 1.25, (halfH * aspect) / 1.25) : Math.max(halfH, halfW / aspect);
-    stage.setView({ x: ground.x, z: ground.z }, half);
+    if (aspect < 1.1) {
+      const v = portraitView(box, w, h);
+      stage.setView(groundAt(v.sx, v.sy), w / v.ppu / 2.5);
+      return;
+    }
+    const halfW = (box.sx1 - box.sx0) / 2 + MARGIN;
+    const halfH = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - HUD_SHARE) / 2;
+    const ground = groundAt((box.sx0 + box.sx1) / 2, box.sy0 - MARGIN + halfH);
+    stage.setView({ x: ground.x, z: ground.z }, Math.max(halfH, halfW / aspect));
   };
-  return { fit };
+  const refit = (box: ScreenBox) => {
+    Object.assign(seen, { box, aspect: 0 });
+    fit();
+  };
+  return { fit, refit };
 }

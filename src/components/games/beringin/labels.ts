@@ -47,8 +47,8 @@ type WhyKeys =
   | "whyCycle" | "whyDeadEnd" | "whyDeclareKonig" | "whyFiniteDead" | "whyNotRoot" | "whyNotRootParent"
   | "whyOrphan" | "whySecond" | "whySecondRoot" | "whySkip" | "whyStranger" | "whyTrunk" | "whyWideDead";
 
-/** Shared wording. */
+/** Shared wording; `honorifics` lists (space-separated) the titles dropped from name tags on phones. */
 type MiscKeys =
-  | "listJoin" | "loseBlessings" | "winNote";
+  | "honorifics" | "listJoin" | "loseBlessings" | "winNote";
 
 export type Labels = Record<MissKey | HudKeys | GrowKeys | SproutKeys | PruneKeys | TaskKeys | ClimbKeys | NoteKeys | WhyKeys | MiscKeys, string>;

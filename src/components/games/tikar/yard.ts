@@ -8,7 +8,9 @@ import { GROUND_TOP, type Layout } from "./layout";
  * Static diorama around the loom: the packed-earth yard, a rinsing stream along
  * its front-left edge, dye jars (soga red, indigo, turmeric gold) beside the
  * customer, and trees at the side corners (never behind the loom, where the
- * HUD sits). Returns the points the camera framing must include.
+ * HUD sits). Returns the points the camera framing must include. On phones
+ * (`phone`: ground points under the panels) only the yard and the stream are
+ * laid, around the panels; jars and trees are left out.
  */
 
 const DYES = ["#b83b2a", "#1f5c6e", "#d9a032"];
@@ -27,10 +29,10 @@ function jar(color: string, dye: string) {
   return g;
 }
 
-export function buildYard(layout: Layout, palette: GamePalette) {
+export function buildYard(layout: Layout, palette: GamePalette, phone: THREE.Vector3[] | null = null) {
   const { n } = layout;
   const group = new THREE.Group();
-  const spots = [layout.board, layout.customer, layout.vats, layout.rack, layout.bell];
+  const spots = phone ?? [layout.board, layout.customer, layout.vats, layout.rack, layout.bell];
   const xs = [-1.6, n + 0.2, ...map(spots, "x")];
   const zs = [-1.6, n + 0.2, ...map(spots, "z")];
   const [x0, x1, z0, z1] = [(min(xs) ?? 0) - 0.9, (max(xs) ?? n) + 0.9, (min(zs) ?? 0) - 0.9, (max(zs) ?? n) + 0.9];
@@ -43,14 +45,14 @@ export function buildYard(layout: Layout, palette: GamePalette) {
   stream.position.set((x0 + x1) / 2, GROUND_TOP - 0.3, z1 + 0.55);
   group.add(ground, bank, stream);
 
-  forEach(DYES, (dye, k) => {
+  forEach(phone ? [] : DYES, (dye, k) => {
     const j = jar(k === 1 ? "#8a5a3c" : palette.clay, dye);
     j.position.set(layout.vats.x + k * 0.62, GROUND_TOP, layout.vats.z - k * 0.12);
     group.add(j);
   });
 
   const trees = map(
-    [
+    phone ? [] : [
       [x0 + 0.5, z1 - 0.5, 1.5],
       [x1 - 0.5, z0 + 0.5, 1.4],
       [x1 - 0.6, z1 - 0.7, 1.1],

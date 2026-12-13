@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { includes, map } from "lodash-es";
 import { TOKEN_KINDS, makeRisoMaterial, makeTextSprite, makeToken, shadowed } from "../engine";
 import type { GamePalette, TokenKind } from "../engine";
+import type { LookKind } from "./portrait";
 import { isPouch, pouchContents } from "./rules";
 import { itemName } from "./text";
 import type { CandiLabels, ItemKey } from "./types";
@@ -53,8 +54,11 @@ export function makeItemMesh(key: ItemKey, palette: GamePalette): THREE.Object3D
   return isPouch(key) ? makePouch(key, palette) : makeToken(asKind(key));
 }
 
-export function labelSprite(text: string, palette: GamePalette, border = palette.inkSoft, size = 0.24) {
-  return makeTextSprite(text, { background: palette.paper, border, color: palette.ink, size });
+/** In-world label; `look` tells the portrait layout how to size and place it. */
+export function labelSprite(text: string, palette: GamePalette, border = palette.inkSoft, size = 0.24, look: LookKind = "floor") {
+  const sprite = makeTextSprite(text, { background: palette.paper, border, color: palette.ink, size });
+  sprite.userData.look = look;
+  return sprite;
 }
 
 /**

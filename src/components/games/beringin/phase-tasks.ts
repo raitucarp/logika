@@ -59,7 +59,8 @@ export function tasksPhase(ctx: Ctx, tasks: TaskSpec[], posOf: (id: string) => T
     }
     st.found = [...st.found, [...st.picked]];
     const leaf = last(st.picked.filter((id) => !st.picked.some((o) => tree().parent[o] === id)));
-    if (leaf) board.knots.get(leaf)?.setTag(fill(labels.branchTag, { n: st.found.length }));
+    // Tall papan rows leave no room for "cabang n" over a leaf: the number sits on its bud instead.
+    if (leaf) board.knots.get(leaf)?.setTag(scene.plan.tall ? String(st.found.length) : fill(labels.branchTag, { n: st.found.length }));
     st.picked = [];
     if (st.found.length < total()) {
       ctx.toast(fill(labels.okBranch, { n: st.found.length, total: total() }), "good");

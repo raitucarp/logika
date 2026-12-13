@@ -17,7 +17,7 @@ export function makeSpring(at: Coord, kind: TokenKind, labels: CandiLabels, pale
   pool.position.y = 0.205;
   const relic = makeToken(kind);
   relic.position.y = 0.42;
-  const sign = labelSprite(fill(labels.spring, { x: itemName(labels, kind) }), palette, palette.nila, 0.22);
+  const sign = labelSprite(fill(labels.spring, { x: itemName(labels, kind) }), palette, palette.nila, 0.22, "spring");
   sign.position.y = 1.0;
   group.add(basin, pool, relic, sign);
   return {
@@ -51,7 +51,7 @@ export function makeExit(at: Coord, labels: CandiLabels, palette: GamePalette) {
   beam.position.y = 1.3;
   const marker = makeMarker(palette.gold, 0.46);
   marker.position.y = 0.03;
-  const sign = labelSprite(labels.exitSign, palette, palette.gold, 0.26);
+  const sign = labelSprite(labels.exitSign, palette, palette.gold, 0.26, "exit");
   sign.position.y = 1.55;
   group.add(...pillars, lintel, pit, slab, beam, marker, sign);
   beam.visible = false;

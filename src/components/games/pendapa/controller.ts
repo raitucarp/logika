@@ -2,7 +2,6 @@ import type * as THREE from "three";
 import { P, match } from "ts-pattern";
 import type { createArgue } from "./argue";
 import type { createCourier } from "./courier";
-import { GONG, GRAND, MAT, SLOTS, STATION_AT } from "./layout";
 import type { Ctx, Outcome } from "./outcome";
 import { objectById } from "./rules";
 import { sameTarget, type Target } from "./state";
@@ -54,12 +53,12 @@ export function createController({ ctx, out, tasks, courier, argue }: Deps) {
   const where = (t: Target): THREE.Vector3 | null =>
     match(t)
       .with({ token: P.string }, ({ token }) => scene.tray.find((x) => x.group.userData.token === token)?.group.position ?? null)
-      .with({ basket: P.string }, () => MAT)
-      .with({ station: P.string }, ({ station }) => STATION_AT[station])
+      .with({ basket: P.string }, () => scene.spots.mat)
+      .with({ station: P.string }, ({ station }) => scene.spots.station[station])
       .with({ tile: P.string }, ({ tile }) => scene.tiles.get(tile)?.group.position ?? null)
-      .with({ slot: P.number }, ({ slot }) => SLOTS[slot] ?? null)
-      .with({ gong: true }, () => GONG)
-      .with({ grand: true }, () => GRAND)
+      .with({ slot: P.number }, ({ slot }) => scene.spots.slots[slot] ?? null)
+      .with({ gong: true }, () => scene.spots.gong)
+      .with({ grand: true }, () => scene.spots.grand)
       .otherwise(() => null);
 
   const placeMarker = () => {

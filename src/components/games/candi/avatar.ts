@@ -54,14 +54,18 @@ export function makeAvatar(stage: IsoStage, tween: Tweener) {
         mesh.scale.setScalar(0.55);
         const tag = makeTextSprite(String(i + 1), { size: 0.16, color: palette.ink, background: palette.paper, border: palette.gold });
         tag.position.y = -0.08;
+        tag.userData.look = "tag";
         slot.add(mesh, tag);
         slot.position.copy(SCREEN_RIGHT).multiplyScalar((i - (items.length - 1) / 2) * 0.38);
         return slot;
       }).forEach((slot) => bag.add(slot));
     },
     worldPos: () => holder.position.clone(),
-    frame: (elapsed: number) => {
+    /** `grow` scales the floating bag (portrait phones); the bag stays square to the screen when the courtyard turns. */
+    frame: (elapsed: number, grow = 1) => {
       body.position.y = Math.sin(elapsed * 3.2) * 0.025;
+      bag.scale.setScalar(grow);
+      bag.rotation.y = -(bag.parent?.rotation.y ?? 0);
       bag.position.set(holder.position.x, holder.position.y + 1.5 + Math.sin(elapsed * 2.4) * 0.04, holder.position.z);
       bag.children.forEach((slot, i) => {
         const mesh = slot.children[0];

@@ -2,7 +2,9 @@ import * as THREE from "three";
 import { forEach, map, range } from "lodash-es";
 import { makeBeamMaterial, makeMarker } from "../engine";
 import type { GamePalette } from "../engine";
-import type { Layout } from "./layout";
+import { fitText, type TextFit } from "./fit";
+import { liftFor, type Layout } from "./layout";
+import { readingTop } from "./marks";
 import { lineOf, sameCell, type Cell } from "./rules";
 import { pairText, UNI } from "./notation";
 import { dropSprite, textSprite } from "./sprites";
@@ -20,7 +22,7 @@ export interface CursorState {
   sweep: boolean;
 }
 
-export function createCursor(root: THREE.Group, spec: Spec, layout: Layout, palette: GamePalette) {
+export function createCursor(root: THREE.Group, spec: Spec, layout: Layout, palette: GamePalette, fit: TextFit) {
   const hoverRing = makeMarker(palette.ink, 0.36);
   const aimRing = makeMarker(palette.gold, 0.46);
   const lineRings = map(range(Math.max(layout.cols, layout.layers)), () => makeMarker(palette.gold, 0.3));
@@ -42,7 +44,9 @@ export function createCursor(root: THREE.Group, spec: Spec, layout: Layout, pale
     if (sign.sprite && c) {
       sign.sprite.material.depthTest = false;
       sign.sprite.renderOrder = 9;
-      at(sign.sprite, c, 0.95);
+      fitText(sign.sprite, fit);
+      // Always clear of a buoy reading on the same crossing, however large the text has grown.
+      at(sign.sprite, c, Math.max(0.95, liftFor(readingTop(fit, layout) + 0.02 + sign.sprite.scale.y / 2)));
       root.add(sign.sprite);
     }
   };

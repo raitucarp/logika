@@ -3,10 +3,9 @@ import type { IsoStage } from "../engine";
 import type { Spec } from "./types";
 
 /**
- * Frames the whole diorama (walls, vortex, plaques, lamp) inside the view,
- * leaving the top ~15% free for the HUD chips. Works for wide (16:9) and
- * portrait (4:5) canvases: the stage widens portrait views itself, so the
- * half-height is chosen for the canvas shape the level opens on.
+ * Frames the whole diorama (walls, vortex, plaques, lamp) inside a wide
+ * canvas, leaving the top ~15% free for the HUD chips. Portrait canvases use
+ * their own layout instead (see `layout.ts`).
  */
 
 const SQRT2 = Math.SQRT2;
@@ -20,16 +19,7 @@ const screenOf = ([x, y, z]: [number, number, number]) => [(x - z) / SQRT2, (2 *
 export const WALL_TOP = 1.75;
 export const VORTEX_AT: [number, number, number] = [-0.72, 2.35, -0.72];
 
-/** Width / height of the canvas (16:9 when it is not laid out yet). */
-export const canvasAspect = (stage: IsoStage) => {
-  const rect = stage.canvas.getBoundingClientRect();
-  return rect.width > 0 && rect.height > 0 ? rect.width / rect.height : 16 / 9;
-};
-
-/** In-world text grows on portrait phones, where the board is fitted to the narrow width. */
-export const textScale = (stage: IsoStage) => (canvasAspect(stage) < 1.1 ? 1.3 : 1);
-
-export function frameView(stage: IsoStage, spec: Spec) {
+export function frameView(stage: IsoStage, spec: Spec, aspect: number) {
   const [cols, rows] = spec.size;
   const corners: [number, number][] = [
     [-0.9, -0.9],
@@ -55,7 +45,6 @@ export function frameView(stage: IsoStage, spec: Spec) {
   const width = x1 - x0 + MARGIN * 2;
   const height = y1 - y0 + MARGIN * 2;
 
-  const aspect = canvasAspect(stage);
   // The stage shows `half` = halfHeight × (portrait ? 1.25 / aspect : 1) above and below the centre.
   const widen = aspect < 1.1 ? 1.25 / aspect : 1;
   const half = Math.max(width / 2 / aspect, height / (2 - HUD_SHARE * 2));

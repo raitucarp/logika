@@ -3,7 +3,7 @@ import { forEach, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { EASE, makeBlock, makeRisoMaterial, shadowed } from "../engine";
 import type { GamePalette, Tweener } from "../engine";
-import { MAT_Y, type Layout } from "./layout";
+import { MAT_Y, type Layout, type TextSizes } from "./layout";
 import { allCells, cellKey } from "./rules";
 import { dropSprite, textSprite } from "./sprites";
 import type { Cell, Labels } from "./types";
@@ -25,7 +25,7 @@ interface Tile {
   shown: boolean;
 }
 
-export function buildMat(root: THREE.Group, layout: Layout, palette: GamePalette, labels: Labels, tween: Tweener, k: number) {
+export function buildMat(root: THREE.Group, layout: Layout, palette: GamePalette, labels: Labels, tween: Tweener, sizes: TextSizes) {
   const group = new THREE.Group();
   const proto = makeBlock(0.84, 0.05, 0.84, { color: "#d8bf7e" }, 0.08);
   const geo = proto.geometry;
@@ -85,7 +85,7 @@ export function buildMat(root: THREE.Group, layout: Layout, palette: GamePalette
       .with("wrong", () => [labels.wrongMark, palette.soga])
       .with("miss", () => [labels.missMark, palette.gold])
       .exhaustive();
-    const s = textSprite(text, { color: palette.paper, background: bg, border: palette.ink, size: 0.3 * k });
+    const s = textSprite(text, { color: palette.paper, background: bg, border: palette.ink, size: sizes.mark });
     s.position.copy(layout.cellPos(c)).setY(MAT_Y + 0.45);
     s.renderOrder = 7;
     root.add(s);

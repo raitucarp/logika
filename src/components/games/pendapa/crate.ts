@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { compact, map } from "lodash-es";
 import { makeBlock, makeRisoMaterial, makeTextSprite, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { FACE, MAT, TEXT } from "./layout";
+import { sized } from "./hall";
+import { FACE, TEXT } from "./layout";
 import { disposeSprite, hitMaterial, makeObjectToken } from "./tokens";
 import type { ObjectSpec } from "./types";
 
@@ -33,10 +34,10 @@ function basket(id: BasketId, radius: number, x: number) {
   return { group, content };
 }
 
-export function makeCrate(objects: ObjectSpec[], palette: GamePalette, ui: number) {
+/** The crate; `ui()` is the current text scale (the layout moves the group onto the mat). */
+export function makeCrate(objects: ObjectSpec[], palette: GamePalette, ui: () => number) {
   const group = new THREE.Group();
   group.rotation.y = FACE;
-  group.position.copy(MAT);
   const floor = makeBlock(2.3, 0.1, 1.2, { color: "#9c6b3f", halftone: 0.4 }, 0.06);
   const small = basket("small", 0.34, -0.62);
   const big = basket("big", 0.52, 0.5);
@@ -53,7 +54,7 @@ export function makeCrate(objects: ObjectSpec[], palette: GamePalette, ui: numbe
   const fillBasket = (content: THREE.Group, ids: string[], spread: number) => {
     clear(content);
     compact(map(ids, byId)).forEach((obj, i, all) => {
-      const t = makeObjectToken(obj, palette, ui, 0.85, 0.5 + i * 0.36 * ui, TEXT.tiny);
+      const t = makeObjectToken(obj, palette, ui(), 0.85, 0.5 + i * 0.42 * ui(), TEXT.tiny);
       t.group.position.x = all.length > 1 ? (i - 0.5) * spread : 0;
       content.add(t.group);
     });
@@ -67,7 +68,8 @@ export function makeCrate(objects: ObjectSpec[], palette: GamePalette, ui: numbe
     }
     sprites[slot] = null;
     if (!text) return;
-    const s = makeTextSprite(text, { color: palette.ink, background: bg, border: palette.ink, size: (slot === "label" ? TEXT.sign : TEXT.tiny) * ui });
+    const base = slot === "label" ? TEXT.sign : TEXT.tiny;
+    const s = sized(makeTextSprite(text, { color: palette.ink, background: bg, border: palette.ink, size: base * ui() }), base);
     s.position.set(0, y, z);
     s.material.depthTest = false;
     s.renderOrder = 9;
@@ -82,12 +84,12 @@ export function makeCrate(objects: ObjectSpec[], palette: GamePalette, ui: numbe
     /** Shows contents (ids per basket), the written set and an optional tag. */
     show: (smallIds: string[], bigIds: string[], label: string, tag: string | null) => {
       group.visible = true;
-      const key = JSON.stringify([smallIds, bigIds, label, tag]);
+      const key = JSON.stringify([smallIds, bigIds, label, tag, ui()]);
       if (key === shown.key) return;
       shown.key = key;
       fillBasket(small.content, smallIds, 0);
-      fillBasket(big.content, bigIds, 0.42);
-      sprite("label", label, 1.0 + 0.62 * ui, 0, palette.paper);
+      fillBasket(big.content, bigIds, 0.42 * ui());
+      sprite("label", label, 1.0 + 0.62 * ui(), 0, palette.paper);
       sprite("tag", tag, 0.3, 0.85, palette.paperDeep);
     },
     hide: () => {

@@ -16,7 +16,7 @@ const INKS = (p: GamePalette) => [p.nila, p.soga, p.gold, p.sage, p.clay, p.inkS
 /** Height a cabinet stands at on tile `at` (pedestals lift it a little). */
 export const standY = (spec: Spec, at: Tile) => (some(spec.spots ?? [], (s) => sameTile(s, at)) ? SPOT_TOP : 0);
 
-export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palette: GamePalette, ui = 1) {
+export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palette: GamePalette) {
   const hall = buildHall(spec, labels, palette);
   root.add(hall.group);
   const inks = INKS(palette);
@@ -32,7 +32,7 @@ export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palett
 
   const cabinets = new Map(
     map(spec.cabinets, (c): [string, CabinetView] => {
-      const view = makeCabinet(c, colorOf(c.id), palette, ui);
+      const view = makeCabinet(c, colorOf(c.id), palette);
       view.group.position.set(c.at[0], standY(spec, c.at), c.at[1]);
       view.group.userData.home = view.group.position.clone();
       root.add(view.group);
@@ -42,15 +42,15 @@ export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palett
 
   const items = new Map(
     map(spec.items, (it) => {
-      const view = makeItem(it, palette, ui);
+      const view = makeItem(it, palette);
       root.add(view.group);
       return [it.id, view] as const;
     })
   );
 
-  const lamp = makeLamp(labels.checkSign, spec.checks, palette, ui);
+  const lamp = makeLamp(labels.checkSign, spec.checks, palette);
   lamp.group.position.set(spec.lamp[0], 0, spec.lamp[1]);
-  const stone = makeStone(labels.stoneSign, palette, ui);
+  const stone = makeStone(labels.stoneSign, palette);
   stone.group.position.set(spec.stone[0], 0, spec.stone[1]);
   const hover = makeMarker(palette.ink, 0.5);
   hover.visible = false;
@@ -71,7 +71,7 @@ export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palett
     [...items.values()].forEach((it, i) => (it.token.position.y = 0.05 + Math.max(0, Math.sin(elapsed * 2 + i * 1.3)) * 0.04));
   };
 
-  return { cabinets, items, spots, lamp, stone, hover, cords, colorOf, tick };
+  return { hall, cabinets, items, spots, lamp, stone, hover, cords, colorOf, tick };
 }
 
 export type SceneHandles = ReturnType<typeof buildScene>;

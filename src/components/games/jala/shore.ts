@@ -6,10 +6,18 @@ import { buildBoard } from "./board";
 import { buildDock, rowWidths } from "./dock";
 import { columnLayout } from "./column";
 import { LAND_TOP } from "./bay";
-import type { Layout } from "./layout";
+import { fromScreen, type Layout } from "./layout";
+import type { Spot } from "./plan";
 import type { Labels, Spec } from "./types";
 
-/** Assembles the shore column: board lines, then tool and hold rows, on a pole above one land patch. */
+/** Height of the portrait board sprites: high enough to stay in front of the whole bay. */
+const FLOAT_Y = 2;
+
+/**
+ * Assembles the shore column: board lines, then tool and hold rows, on a pole
+ * above one land patch. On portrait phones the same signs leave the pole and
+ * are placed at screen spots chosen by `plan.ts`.
+ */
 export function buildShore(spec: Spec, layout: Layout, labels: Labels, palette: GamePalette, nameSign: THREE.Sprite) {
   const group = new THREE.Group();
   const board = buildBoard(spec, labels, palette);
@@ -22,7 +30,9 @@ export function buildShore(spec: Spec, layout: Layout, labels: Labels, palette: 
   forEach(dock.rows, (row, r) =>
     forEach(row.sprites, (s, k) => s.position.copy(column.at(boardSprites.length + r, row.offsets[k])))
   );
-  forEach([...boardSprites, ...dock.sprites], (s) => group.add(s));
+  const sprites = [...boardSprites, ...dock.sprites];
+  forEach(sprites, (s) => group.add(s));
+  const homes = map(sprites, (s) => s.position.clone());
 
   const lowest = column.at(widths.length - 1).y - 0.3;
   const pole = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, lowest - LAND_TOP, 8), makeRisoMaterial({ color: "#7a5236" })));
@@ -30,5 +40,14 @@ export function buildShore(spec: Spec, layout: Layout, labels: Labels, palette: 
   dock.crates.position.copy(column.anchor).add(new THREE.Vector3(0.75, 0, 0.75));
   group.add(pole, dock.crates);
 
-  return { group, board, dock, anchor: column.anchor, sprites: [...boardSprites, ...dock.sprites] };
+  /** Back on the pole (wide canvases), or at portrait screen spots without the pole and the crate pile. */
+  const place = (spots: Spot[] | null) => {
+    pole.visible = !spots;
+    dock.crates.visible = !spots;
+    if (!spots) forEach(sprites, (s, i) => s.position.copy(homes[i]));
+    else forEach(spots, (p) => p.sprite.position.copy(fromScreen(p.sx, p.sy, FLOAT_Y)));
+  };
+
+  const parts = { title: board.title, lines: map(board.lines, "sprite"), tools: map(dock.rows, "sprites") };
+  return { group, board, dock, anchor: column.anchor, sprites, parts, place };
 }

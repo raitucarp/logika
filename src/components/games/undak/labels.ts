@@ -31,6 +31,11 @@ export interface Labels extends KindKeys<"kind">, KindKeys<"kindDef">, BelowKeys
   tagTie: string;
   tagFree: string;
   tagClash: string;
+  tagShortBelow: string;
+  tagShortAbove: string;
+  tagShortTie: string;
+  tagShortFree: string;
+  tagShortClash: string;
   relBelow: string;
   relAbove: string;
   relTie: string;

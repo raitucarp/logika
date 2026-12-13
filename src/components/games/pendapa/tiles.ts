@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeBlock, makeRisoMaterial, makeTextSprite, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { FACE, SLOTS, TEXT, TILE_SPOTS } from "./layout";
+import { sized } from "./hall";
+import { FACE, TEXT } from "./layout";
 import { hitMaterial } from "./tokens";
 import type { TileSpec } from "./types";
 
@@ -34,15 +35,13 @@ function plate(kind: TileSpec["kind"], palette: GamePalette) {
   return [g];
 }
 
-export function makeTile(tile: TileSpec, palette: GamePalette, ui: number) {
+export function makeTile(tile: TileSpec, palette: GamePalette) {
   const group = pickable(new THREE.Group(), { tile: tile.id });
   const pred = tile.kind === "pred";
-  const label = makeTextSprite(tile.text, {
-    color: pred ? palette.paper : palette.ink,
-    background: pred ? palette.soga : palette.paper,
-    border: palette.ink,
-    size: TEXT.small * ui,
-  });
+  const label = sized(
+    makeTextSprite(tile.text, { color: pred ? palette.paper : palette.ink, background: pred ? palette.soga : palette.paper, border: palette.ink, size: TEXT.small }),
+    TEXT.small
+  );
   label.position.y = 0.45;
   label.material.depthTest = false;
   label.renderOrder = 8;
@@ -53,7 +52,7 @@ export function makeTile(tile: TileSpec, palette: GamePalette, ui: number) {
 }
 
 export function makeSlots(palette: GamePalette) {
-  return map(SLOTS, (pos, i) => {
+  return map([0, 1, 2], (i) => {
     const group = pickable(new THREE.Group(), { slot: i });
     const leaf = makeBlock(1.8, 0.04, 0.7, { color: LONTAR, halftone: 0.35 }, 0.05);
     leaf.rotation.y = FACE;
@@ -63,21 +62,13 @@ export function makeSlots(palette: GamePalette) {
     const hit = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.6, 1.3), hitMaterial());
     hit.position.y = 0.3;
     group.add(edge, leaf, hit);
-    group.position.copy(pos);
     return group;
   });
 }
 
-export function buildTiles(tiles: TileSpec[], palette: GamePalette, ui: number) {
-  const views = new Map(
-    map(tiles, (t, i) => {
-      const group = makeTile(t, palette, ui);
-      const home = (TILE_SPOTS[i] ?? TILE_SPOTS[0]).clone();
-      group.position.copy(home);
-      return [t.id, { group, home }] as const;
-    })
-  );
-  return views;
+/** Tile views in spec order; `home` (where an unused tile lies) is set by the layout. */
+export function buildTiles(tiles: TileSpec[], palette: GamePalette) {
+  return new Map(map(tiles, (t) => [t.id, { group: makeTile(t, palette), home: new THREE.Vector3() }] as const));
 }
 
 export type TileViews = ReturnType<typeof buildTiles>;

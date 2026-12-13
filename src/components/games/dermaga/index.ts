@@ -1,14 +1,17 @@
 import { floor } from "lodash-es";
 import { createTweener } from "../engine";
 import type { GameModule } from "../engine";
+import { arrange } from "./arrange";
 import { buildBoat, buildGulls } from "./boat";
 import { updateBelt } from "./belt";
 import { makeDepot } from "./depot";
+import { TALL_ASPECT, viewFor } from "./frame";
 import { createInput } from "./input";
-import { VIEW, viewHalfHeight } from "./layout";
+import { LAND_LANE } from "./lane";
 import { makeMarkers, updateMarkers } from "./markers";
 import { emitHud, toast } from "./outcome";
 import { buildScenery } from "./scenery";
+import { makeSignBoard } from "./signs";
 import type { Labels, Spec, World } from "./types";
 
 /**
@@ -25,9 +28,11 @@ export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
   const boat = buildBoat(palette, labels.boat);
   const gulls = buildGulls(palette);
   const ctx = { labels, universe: spec.universe ?? [], palette };
-  const depots = spec.depots.map((d, i) => makeDepot(d, i, spec.depots.length, ctx));
+  const depots = spec.depots.map((d, i) => makeDepot(d, i, ctx));
   const markers = makeMarkers(palette);
-  stage.root.add(buildScenery(palette), boat.group, gulls.group, markers.hover, markers.select, markers.depot);
+  const scenery = buildScenery(palette);
+  const board = makeSignBoard(depots.length);
+  stage.root.add(scenery.group, board, boat.group, gulls.group, markers.hover, markers.select, markers.depot);
   depots.forEach((d) => stage.root.add(d.group));
 
   const w: World = {
@@ -39,6 +44,9 @@ export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
     depots,
     crates: [],
     boat: boat.group,
+    tall: false,
+    lane: LAND_LANE,
+    scene: { pier: scenery.pier, shore: scenery.shore, extras: scenery.extras, gulls: gulls.group, boatSign: boat.sign, board },
     markers,
     tag: { sprite: null, owner: null },
     state: {
@@ -55,12 +63,19 @@ export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
     },
   };
 
-  const view = { aspect: 0 };
+  // Lay out for the canvas shape, again whenever it turns between landscape and portrait.
+  const view = { aspect: 0, laidOut: false };
   const fitView = () => {
-    const aspect = stage.canvas.clientWidth / Math.max(1, stage.canvas.clientHeight);
+    const { clientWidth: cw, clientHeight: ch } = stage.canvas;
+    // A canvas not laid out yet gets the desktop shape until it has a size.
+    const aspect = cw > 0 && ch > 0 ? cw / ch : 16 / 9;
     if (Math.abs(aspect - view.aspect) < 0.01) return;
     view.aspect = aspect;
-    stage.setView(VIEW.center, viewHalfHeight(aspect));
+    const tall = aspect < TALL_ASPECT;
+    if (!view.laidOut || tall !== w.tall) arrange(w, tall);
+    view.laidOut = true;
+    const { center, half } = viewFor(aspect, depots.length);
+    stage.setView(center, half);
   };
   fitView();
 
@@ -85,6 +100,7 @@ export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
     dispose: () => {
       unsubscribe();
       tw.dispose();
+      stage.root.rotation.y = 0;
     },
     onPointer: input.onPointer,
     onKey: input.onKey,

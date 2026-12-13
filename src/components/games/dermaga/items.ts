@@ -19,9 +19,12 @@ function makeNumberTile(text: string, palette: GamePalette) {
 export const makeItem = (element: string, palette: GamePalette): THREE.Object3D =>
   isTokenKind(element) ? makeToken(element) : makeNumberTile(element, palette);
 
+/** Columns of the lid grid for `count` items. */
+export const gridColumns = (count: number) => (count <= 1 ? 1 : count <= 4 ? 2 : 3);
+
 /** Grid offsets for `count` items on a crate lid or a display shelf. */
 const gridOffsets = (count: number, spacing: number): [number, number][] => {
-  const cols = count <= 1 ? 1 : count <= 4 ? 2 : 3;
+  const cols = gridColumns(count);
   const rows = Math.ceil(count / cols);
   return times(count, (i): [number, number] => {
     const col = i % cols;

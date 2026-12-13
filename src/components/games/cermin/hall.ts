@@ -78,10 +78,10 @@ function buildVortex(palette: GamePalette) {
   return { group, tick: (t: number) => hoops.forEach((h, i) => (h.rotation.z = t * (i % 2 === 0 ? 0.5 : -0.7) + i)) };
 }
 
-function buildHallCarpet(spec: Spec, labels: Labels, palette: GamePalette) {
+function buildHallCarpet(spec: Spec, labels: Labels, palette: GamePalette): { group: THREE.Group; texts: THREE.Mesh[] } {
   const group = new THREE.Group();
   const hall = spec.hall;
-  if (!hall) return group;
+  if (!hall) return { group, texts: [] };
   const [cols, rows] = spec.size;
   const w = hall.to[0] - hall.from[0] + 1;
   const d = hall.to[1] - hall.from[1] + 1;
@@ -98,13 +98,14 @@ function buildHallCarpet(spec: Spec, labels: Labels, palette: GamePalette) {
   porch.position.set(outX, 0.03, rows - 1);
   porch.visible = hall.to[0] < cols - 1;
   group.add(border, carpet, name, porch);
-  return group;
+  return { group, texts: porch.visible ? [name, porch] : [name] };
 }
 
 export function buildHall(spec: Spec, labels: Labels, palette: GamePalette) {
   const [cols, rows] = spec.size;
   const group = new THREE.Group();
-  group.add(makeBoard(cols, rows, FLOOR, palette.clay), buildWalls(cols, rows, palette), buildHallCarpet(spec, labels, palette));
+  const carpet = buildHallCarpet(spec, labels, palette);
+  group.add(makeBoard(cols, rows, FLOOR, palette.clay), buildWalls(cols, rows, palette), carpet.group);
   const vortex = buildVortex(palette);
   group.add(vortex.group);
   const pots: [number, number][] = [
@@ -118,5 +119,6 @@ export function buildHall(spec: Spec, labels: Labels, palette: GamePalette) {
     tree.position.set(x, 0.3, z);
     group.add(pot, tree);
   });
-  return { group, tick: vortex.tick };
+  /** Words painted on the floor (hall name, porch), which the portrait layout enlarges. */
+  return { group, tick: vortex.tick, texts: carpet.texts };
 }

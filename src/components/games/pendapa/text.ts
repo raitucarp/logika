@@ -1,7 +1,7 @@
 import { join, map, sortBy } from "lodash-es";
 import { match } from "ts-pattern";
 import { decode, holds, normBox, objectById, type Box } from "./rules";
-import type { Coding, Labels, Pair, Spec, Station } from "./types";
+import type { Coding, Labels, Pair, Spec, Station, TaskSpec } from "./types";
 
 /** Turns pendapa state into in-world Unicode text and toast wording. */
 
@@ -62,3 +62,13 @@ export function sortWhy(spec: Spec, box: Box, dest: Station, labels: Labels) {
     dest: destText(spec, dest, labels),
   });
 }
+
+/** What the order board says for a task. */
+export const promptOf = (spec: Spec, t: TaskSpec, labels: Labels) =>
+  match(t)
+    .with({ kind: "pack" }, (p) => fill(labels.promptPack, { msg: msgText(spec, p.pair, labels), scribe: scribeName(p.to, labels) }))
+    .with({ kind: "unpack" }, (u) => fill(labels.promptUnpack, { scribe: scribeName(u.from, labels) }))
+    .with({ kind: "sort" }, () => labels.promptSort)
+    .with({ kind: "judge" }, (j) => fill(labels.promptJudge, { text: j.text }))
+    .with({ kind: "argue" }, (a) => a.ask)
+    .exhaustive();

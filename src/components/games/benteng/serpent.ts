@@ -3,6 +3,7 @@ import { forEach, groupBy, map, range, toPairs } from "lodash-es";
 import { makeBlock, makeTextSprite, shadowed } from "../engine";
 import type { GamePalette } from "../engine/types";
 import type { BeadKit } from "./beads";
+import { markText } from "./look";
 import type { PathGeo } from "./path";
 import { streamPreview } from "./rules";
 import type { Unit } from "./sim-types";
@@ -34,7 +35,7 @@ export function makeSerpentView(unit: Unit, path: PathGeo, palette: GamePalette,
   });
   const sign = makeTextSprite(streamPreview(unit.label, unit.beads), { background: palette.paper, border: palette.nila, size: 0.36 });
   sign.position.y = 0.95;
-  head.add(skull, ...eyes, sign);
+  head.add(skull, ...eyes, markText(sign));
   shadowed(head, true, false);
   group.add(head);
 

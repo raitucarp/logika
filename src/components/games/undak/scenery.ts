@@ -2,13 +2,20 @@ import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeBlock, makeRisoMaterial, makeTextSprite, makeTree, makeWaterMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { YARD_Z, type Extents } from "./layout";
+import type { Extents, Grid } from "./layout";
 
 /**
  * The hillside around the punden (site frame): a grassy hill on a clay
  * plinth, a paved yard in front of the first terrace, a lotus pond, trees and
- * two torches whose flames flicker beside the stair.
+ * two torches whose flames flicker beside the stair. Phones get only the
+ * hill and the yard under the stacked composition (`ground`).
  */
+
+/** Hill area and yard paving (x0..x1, z0..z1) in the site frame. */
+export interface Ground {
+  hill: [number, number, number, number];
+  yard: [number, number, number, number];
+}
 
 const GRASS = "#b7c48c";
 const PAVING = "#d8c8a4";
@@ -43,16 +50,24 @@ function torch(palette: GamePalette) {
   return { group, flame };
 }
 
-export function buildScenery(ext: Extents, palette: GamePalette, yardSign: string) {
-  const group = new THREE.Group();
-  const [x0, x1] = [ext.lontarX - 1.6, ext.gongX + 1.3];
-  const [z0, z1] = [ext.backZ - 1.1, YARD_Z + 1.9];
+function hillOf([x0, x1, z0, z1]: Ground["hill"], [y0, y1, w0, w1]: Ground["yard"], palette: GamePalette) {
   const plinth = makeBlock(x1 - x0 + 0.2, 0.5, z1 - z0 + 0.2, { color: palette.clay, halftone: 0.45 }, 0.15);
   plinth.position.set((x0 + x1) / 2, -0.95, (z0 + z1) / 2);
   const hill = makeBlock(x1 - x0, 0.5, z1 - z0, { color: GRASS, halftone: 0.4 }, 0.12);
   hill.position.set((x0 + x1) / 2, -0.5, (z0 + z1) / 2);
-  const yard = makeBlock(ext.length + 1.6, 0.06, 2.3, { color: PAVING, halftone: 0.3, grid: true }, 0.05);
-  yard.position.set(0, -0.04, YARD_Z + 0.55);
+  const yard = makeBlock(y1 - y0, 0.06, w1 - w0, { color: PAVING, halftone: 0.3, grid: true }, 0.05);
+  yard.position.set((y0 + y1) / 2, -0.04, (w0 + w1) / 2);
+  return [plinth, hill, yard];
+}
+
+export function buildScenery(ext: Extents, palette: GamePalette, yardSign: string, g: Grid, ground?: Ground) {
+  const group = new THREE.Group();
+  if (ground) {
+    group.add(...hillOf(ground.hill, ground.yard, palette));
+    return { group, tick: () => undefined };
+  }
+  const [z0, z1] = [ext.backZ - 1.1, g.yardZ + 1.9];
+  const [plinth, hill, yard] = hillOf([ext.lontarX - 1.6, ext.gongX + 1.3, z0, z1], [-ext.length / 2 - 0.8, ext.length / 2 + 0.8, g.yardZ - 0.6, g.yardZ + 1.7], palette);
 
   const pond = new THREE.Mesh(new THREE.CircleGeometry(0.75, 28), makeWaterMaterial(palette.nila, palette.water, 0.94));
   pond.rotation.x = -Math.PI / 2;

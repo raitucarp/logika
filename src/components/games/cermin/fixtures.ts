@@ -11,6 +11,22 @@ const FLAME = "#ffb347";
 export const ITEM_TOP = 0.42;
 export const SPOT_TOP = 0.1;
 
+/** A text sign whose size and height the portrait layout may change; `foot` is the height its lower edge clears there. */
+export interface Tag {
+  sprite: THREE.Sprite;
+  foot: number;
+  base: THREE.Vector3;
+  y: number;
+}
+
+const asTag = (sprite: THREE.Sprite, foot: number): Tag => ({ sprite, foot, base: sprite.scale.clone(), y: sprite.position.y });
+
+/** Shows a tag `h` high with its lower edge `lift` above its foot (portrait), or as built when `h` is 0. */
+export const fitTag = (tag: Tag, h: number, lift = 0) => {
+  tag.sprite.scale.copy(tag.base).multiplyScalar(h > 0 ? h / tag.base.y : 1);
+  tag.sprite.position.set(0, h > 0 ? tag.foot + lift + (h * Math.sqrt(6)) / 4 : tag.y, 0);
+};
+
 const signOf = (text: string, palette: GamePalette, bg: string, fg: string, size = 0.26) => {
   const s = makeTextSprite(text, { color: fg, background: bg, border: palette.ink, size });
   s.material.depthTest = false;
@@ -19,22 +35,22 @@ const signOf = (text: string, palette: GamePalette, bg: string, fg: string, size
 };
 
 /** A fruit or spice on a woven mat, with its name right above it. */
-export function makeItem(item: ItemSpec, palette: GamePalette, ui = 1) {
+export function makeItem(item: ItemSpec, palette: GamePalette) {
   const group = pickable(new THREE.Group(), { item: item.id });
   const mat = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.05, 20), makeRisoMaterial({ color: "#d8b77c", halftone: 0.45 })));
   mat.position.y = 0.025;
   const token = makeToken(item.kind);
   token.position.y = 0.05;
-  const name = makeTextSprite(item.name, { color: palette.ink, background: palette.paper, border: palette.inkSoft, size: 0.2 * ui });
+  const name = makeTextSprite(item.name, { color: palette.ink, background: palette.paper, border: palette.inkSoft, size: 0.2 });
   name.position.y = 0.72;
   name.renderOrder = 6;
   group.add(mat, token, name);
   group.position.set(item.at[0], 0, item.at[1]);
-  return { group, token };
+  return { group, token, tag: asTag(name, ITEM_TOP) };
 }
 
 /** The consistency lamp: a standing oil lamp whose small flames count the checks left. */
-export function makeLamp(label: string, checks: number, palette: GamePalette, ui = 1) {
+export function makeLamp(label: string, checks: number, palette: GamePalette) {
   const group = pickable(new THREE.Group(), { action: "check" });
   const base = makeBlock(0.62, 0.14, 0.62, { color: palette.inkSoft, halftone: 0.4 }, 0.1);
   const stem = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 0.62, 10), makeRisoMaterial({ color: palette.gold, metalness: 0.35 })));
@@ -50,13 +66,14 @@ export function makeLamp(label: string, checks: number, palette: GamePalette, ui
   });
   const light = new THREE.PointLight(FLAME, 3, 4, 1.6);
   light.position.y = 1.25;
-  const sign = signOf(label, palette, palette.nila, palette.paper, 0.26 * ui);
+  const sign = signOf(label, palette, palette.nila, palette.paper);
   sign.position.y = 1.42;
   group.add(base, stem, bowl, light, sign, ...flames);
   const glow = { boost: 0 };
   return {
     group,
     glow,
+    tag: asTag(sign, 1.12),
     setLeft: (n: number) => flames.forEach((f, i) => (f.visible = i < n)),
     tick: (elapsed: number) => {
       const k = 1 + glow.boost;
@@ -67,7 +84,7 @@ export function makeLamp(label: string, checks: number, palette: GamePalette, ui
 }
 
 /** The stone of "impossible": a cracked mirror shard on a dark slab. */
-export function makeStone(label: string, palette: GamePalette, ui = 1) {
+export function makeStone(label: string, palette: GamePalette) {
   const group = pickable(new THREE.Group(), { action: "declare" });
   const slab = makeBlock(0.7, 0.2, 0.62, { color: palette.ink, halftone: 0.4 }, 0.08);
   const shard = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.62, 0.05), mirrorMaterial(palette, true));
@@ -80,11 +97,12 @@ export function makeStone(label: string, palette: GamePalette, ui = 1) {
     c.rotation.set(0.12, Math.PI / 4, r);
     return c;
   });
-  const sign = signOf(label, palette, palette.soga, palette.paper, 0.26 * ui);
+  const sign = signOf(label, palette, palette.soga, palette.paper);
   sign.position.y = 1.16;
   group.add(slab, shard, sign, ...cracks);
   return {
     group,
+    tag: asTag(sign, 0.86),
     setArmed: (on: boolean) => (crackMat.emissiveIntensity = on ? 1.2 : 0.4),
   };
 }

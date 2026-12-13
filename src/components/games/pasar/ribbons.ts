@@ -42,7 +42,7 @@ export interface RibbonSet {
   contract: number;
 }
 
-export function createRibbons(root: THREE.Group, spec: Spec, palette: GamePalette, colorOf: (id: string) => string, bannedText: (e: Edge) => string, ui = 1) {
+export function createRibbons(root: THREE.Group, spec: Spec, palette: GamePalette, colorOf: (id: string) => string, bannedText: (e: Edge) => string) {
   const group = new THREE.Group();
   root.add(group);
   const head = new THREE.ConeGeometry(0.08, 0.22, 8);
@@ -53,7 +53,7 @@ export function createRibbons(root: THREE.Group, spec: Spec, palette: GamePalett
     const at = spec.stalls.find((s) => s.id === id)?.at ?? [0, 0];
     return new THREE.Vector3(at[0], ANCHOR_Y, at[1]);
   };
-  const seen = { key: "", keys: new Set<string>(), contract: -1 };
+  const seen = { key: "", keys: new Set<string>(), contract: -1, ui: 1 };
   const growing = new Set<{ geo: THREE.BufferGeometry; tip: THREE.Object3D; t: number }>();
 
   const tipAt = (material: THREE.Material, at: THREE.Vector3, tangent: THREE.Vector3) => {
@@ -88,7 +88,7 @@ export function createRibbons(root: THREE.Group, spec: Spec, palette: GamePalett
   };
 
   const tag = (e: Edge) => {
-    const s = makeTextSprite(bannedText(e), { color: palette.paper, background: palette.soga, border: palette.ink, size: 0.4 * ui });
+    const s = makeTextSprite(bannedText(e), { color: palette.paper, background: palette.soga, border: palette.ink, size: 0.4 * seen.ui });
     s.position.copy(e[0] === e[1] ? anchorOf(e[0]).setY(LOOP_Y + 0.1) : curveOf(anchorOf(e[0]), anchorOf(e[1])).getPoint(0.5));
     s.renderOrder = 6;
     s.material.depthTest = false;
@@ -134,7 +134,10 @@ export function createRibbons(root: THREE.Group, spec: Spec, palette: GamePalett
       growing.delete(g);
     });
 
-  return { sync, tick, anchorOf };
+  /** Banned-ribbon tags grow on portrait phones; they are redrawn on the next sync. */
+  const setUi = (ui: number) => Object.assign(seen, { ui, key: "" });
+
+  return { group, sync, tick, anchorOf, setUi };
 }
 
 export type Ribbons = ReturnType<typeof createRibbons>;

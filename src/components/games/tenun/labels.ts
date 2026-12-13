@@ -16,10 +16,12 @@ export interface Labels extends ToolKeys<"tool">, ToolKeys<"note"> {
   countThreads: string;
   aSign: string;
   cardTitle: string;
+  cardWho: string;
   cardSet: string;
   antarSign: string;
   uraiSign: string;
   toolSign: string;
+  toolSignShort: string;
   noteSplice: string;
   noteId: string;
   noteSpool: string;

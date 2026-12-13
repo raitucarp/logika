@@ -1,23 +1,21 @@
 import * as THREE from "three";
-import { map, take } from "lodash-es";
+import { map, sum, take } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeBlock, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { PANEL_H, PANEL_W, TEXT } from "./layout";
+import { TEXT } from "./layout";
+import type { PanelShape } from "./look";
 import { dropObject, label } from "./sprites";
 
 /**
  * The papan tarombo standing beside the banyan: a carved board with a gorga
- * band, a title, up to five short lines (the seed's card, the task, the
- * climb) and up to three wide buttons. The whole board scales with the text.
+ * band, a title, a few short lines (the seed's card, the task, the climb)
+ * and up to three buttons, stacked, or side by side on a wide, short board
+ * when they fit. The whole board scales with the text.
  */
 
 const WOOD = "#8a5a36";
 const BOARD = "#ead9b5";
-const ROW = 0.43;
-const BASE = 0.3;
-const TOP = BASE + PANEL_H;
-const MAX_LINES = 6;
 
 export type ButtonTone = "main" | "plain" | "done";
 
@@ -33,21 +31,23 @@ export interface PanelContent {
   buttons: PanelButton[];
 }
 
-export function makePanel(palette: GamePalette, ui: number) {
+export function makePanel(palette: GamePalette, ui: number, shape: PanelShape) {
+  const { w: width, h: height, base } = shape;
+  const top = base + height;
   const group = new THREE.Group();
   group.scale.setScalar(ui);
-  const board = makeBlock(PANEL_W, PANEL_H, 0.12, { color: BOARD, halftone: 0.35 }, 0.05);
-  board.position.set(0, BASE, -0.06);
+  const board = makeBlock(width, height, 0.12, { color: BOARD, halftone: 0.35 }, 0.05);
+  board.position.set(0, base, -0.06);
   const bands = map([palette.soga, palette.paper, palette.ink], (color, i) => {
-    const b = makeBlock(PANEL_W + 0.1, 0.07, 0.16, { color, halftone: 0.3 }, 0.02);
-    b.position.set(0, TOP + 0.02 + i * 0.07, 0);
+    const b = makeBlock(width + 0.1, 0.07, 0.16, { color, halftone: 0.3 }, 0.02);
+    b.position.set(0, top + 0.02 + i * 0.07, 0);
     return b;
   });
-  const postGeo = new THREE.CylinderGeometry(0.07, 0.08, TOP + 0.3, 7);
+  const postGeo = new THREE.CylinderGeometry(0.07, 0.08, top + 0.3, 7);
   const postMat = makeRisoMaterial({ color: WOOD });
   const posts = map([-1, 1], (side) => {
     const p = shadowed(new THREE.Mesh(postGeo, postMat));
-    p.position.set((side * PANEL_W) / 2, (TOP + 0.3) / 2, -0.1);
+    p.position.set((side * width) / 2, (top + 0.3) / 2, -0.1);
     return p;
   });
   group.add(board, ...bands, ...posts);
@@ -66,15 +66,19 @@ export function makePanel(palette: GamePalette, ui: number) {
     held.key = key;
     held.sprites.forEach(dropObject);
     const title = label(c.title, { color: palette.paper, background: palette.soga, border: palette.ink, size: TEXT.title });
-    title.position.set(0, TOP + 0.42, 0.1);
-    const lines = map(take(c.lines, MAX_LINES), (text, i) => {
+    title.position.set(0, top + shape.titleY, 0.1);
+    const lines = map(take(c.lines, shape.lines), (text, i) => {
       const s = label(text, { color: palette.ink, size: TEXT.line });
-      s.position.set(0, TOP - 0.38 - i * ROW, 0.1);
+      s.position.set(0, top - shape.lineTop - i * shape.row, 0.1);
       return s;
     });
+    const sprites = map(c.buttons, (b) => pickable(label(b.text, { ...buttonLook(b.tone ?? "main"), size: TEXT.button }), { button: b.id }));
+    const widths = map(sprites, (s) => s.scale.x);
+    const inRow = shape.inRow && sum(widths) + 0.12 * (sprites.length - 1) <= width - 0.2;
     const buttons = map(c.buttons, (b, i) => {
-      const s = pickable(label(b.text, { ...buttonLook(b.tone ?? "main"), size: TEXT.button }), { button: b.id });
-      s.position.set(0, BASE + 0.36 + (c.buttons.length - 1 - i) * 0.52, 0.12);
+      const s = sprites[i];
+      const x = inRow ? sum(widths.slice(0, i)) + 0.12 * i + widths[i] / 2 - (sum(widths) + 0.12 * (sprites.length - 1)) / 2 : 0;
+      s.position.set(x, base + shape.btnBase + (inRow ? 0 : (c.buttons.length - 1 - i) * shape.btnStep), 0.12);
       s.userData.base = s.scale.clone();
       return { id: b.id, sprite: s };
     });

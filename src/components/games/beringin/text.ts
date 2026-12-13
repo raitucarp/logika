@@ -1,4 +1,4 @@
-import { join, map, reduce } from "lodash-es";
+import { countBy, fromPairs, join, map, mapValues, reduce } from "lodash-es";
 import type { Tree } from "./tree";
 
 /** Wording helpers: placeholders, knot names and short panel lines. */
@@ -8,6 +8,22 @@ export const fill = (template: string, vars: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
 
 export const nameOf = (t: Tree, id: string | null | undefined) => (id ? (t.label[id] ?? id) : "");
+
+/**
+ * Name tags on phones: the given name without its title ("Raja Sihol" → "Sihol"),
+ * titles listed in `honorifics`. People whose short names would be the same keep
+ * their full names. The papan, toasts and verdicts always use full names.
+ */
+export function shortNames(t: Tree, honorifics: string): Record<string, string> {
+  const titles = honorifics.split(" ").filter(Boolean);
+  const cut = (name: string) => {
+    const [first, ...rest] = name.split(" ");
+    return rest.length && titles.includes(first) ? rest.join(" ") : name;
+  };
+  const short = fromPairs(map(t.ids, (id) => [id, cut(nameOf(t, id))]));
+  const counts = countBy(Object.values(short));
+  return mapValues(short, (s, id) => (counts[s] > 1 ? nameOf(t, id) : s));
+}
 
 export const listOf = (t: Tree, ids: string[], joiner: string) => join(map(ids, (id) => nameOf(t, id)), joiner);
 

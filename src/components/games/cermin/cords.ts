@@ -9,6 +9,13 @@ import type { Spec } from "./types";
  * holds (fruits, spices, other cabinets), ending in a small arrowhead. A
  * cabinet holding itself shows its mirror ring instead of a cord.
  */
+/** The arched path of a cord from `a` to `b` (higher arches for longer cords). */
+export function cordCurve(a: THREE.Vector3, b: THREE.Vector3) {
+  const lift = 0.55 + a.distanceTo(b) * 0.2;
+  const mid = a.clone().lerp(b, 0.5).setY(Math.max(a.y, b.y) + lift);
+  return new THREE.QuadraticBezierCurve3(a, mid, b.clone().setY(b.y + 0.08));
+}
+
 export function createCords(root: THREE.Group, spec: Spec, colorOf: (cab: string) => string, anchorOf: (id: string) => THREE.Vector3) {
   const group = new THREE.Group();
   root.add(group);
@@ -25,11 +32,7 @@ export function createCords(root: THREE.Group, spec: Spec, colorOf: (cab: string
     });
 
   const cord = (from: string, to: string, material: THREE.Material) => {
-    const a = anchorOf(from);
-    const b = anchorOf(to);
-    const lift = 0.55 + a.distanceTo(b) * 0.2;
-    const mid = a.clone().lerp(b, 0.5).setY(Math.max(a.y, b.y) + lift);
-    const curve = new THREE.QuadraticBezierCurve3(a, mid, b.clone().setY(b.y + 0.08));
+    const curve = cordCurve(anchorOf(from), anchorOf(to));
     const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.026, 6, false), material);
     const tip = new THREE.Mesh(head, material);
     tip.position.copy(curve.getPoint(0.97));
