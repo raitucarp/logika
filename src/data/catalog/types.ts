@@ -74,7 +74,6 @@ export interface PartNode {
   status: "live" | "coming-soon";
   chapterCount: number;
   sectionCount: number;
-  mapCoords: { x: number; y: number };
   heroImage?: string;
   chapters: ChapterNode[];
 }

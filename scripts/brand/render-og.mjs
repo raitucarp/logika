@@ -20,7 +20,7 @@ const { dir, width, height, siteImage, mapImage } = seo.og;
 const liveParts = parts.filter((p) => p.status === "live");
 const jobs = [
   [siteImage, pages.home.heroCardImage],
-  [mapImage, "/images/site/world-map-parchment.webp"],
+  [mapImage, "/images/site/benua-nalar.webp"],
   ...liveParts.filter((p) => p.heroImage).map((p) => [p.slug, p.heroImage]),
   ...flatMap(liveParts, (part) => flatMap(part.chapters, "sections"))
     .filter((sec) => sec.status === "live" && sec.heroImage)

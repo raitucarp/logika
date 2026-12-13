@@ -64,6 +64,7 @@ Buka `http://localhost:3000`.
 | `npm run build` | Ekspor statis ke folder `out/` |
 | `npm run lint` | Pemeriksaan ESLint |
 | `npm run check:lines` | Memastikan setiap berkas kode di bawah 150 baris |
+| `npm run build:world` | Menggambar ulang peta Benua Nalar dari `src/data/catalog/world.json` |
 
 Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub Pages lewat [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
@@ -84,7 +85,7 @@ src/
   lib/              Utilitas, SEO, dan logika poin
   store/            State global (Jotai)
 public/images/      Ilustrasi setiap bagian, lencana, dan gambar situs
-scripts/            Pemeriksa panjang berkas dan pembuat ikon/gambar OG
+scripts/            Pemeriksa panjang berkas, pembuat ikon/gambar OG, dan generator peta
 ```
 
 ## Panduan menulis kode
