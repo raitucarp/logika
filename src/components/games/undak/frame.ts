@@ -1,14 +1,14 @@
 import * as THREE from "three";
 import { flatMap, map, max, min } from "lodash-es";
 import type { IsoStage } from "../engine";
-import { BANDS, MARGIN, PORTRAIT_ASPECT } from "./look";
+import { bandsOf, MARGIN, PORTRAIT_ASPECT } from "./look";
 
 /**
  * Camera framing: every visible mesh and sign of the hill (plus the room the
- * tallest round needs) must fit the canvas, with a band left free for the
- * HUD chips on top (and on phones one for the overlay buttons below). Wide
- * canvases fit the height, portrait canvases (the stage widens the view
- * there) fit whichever of width and height is tighter.
+ * tallest round needs) must fit the canvas, with bands left free for the
+ * HUD chips on top and the overlay buttons below. Portrait canvases (the
+ * stage widens the view there) and wide ones both fit whichever of width and
+ * height is tighter.
  */
 
 const S2 = Math.SQRT2;
@@ -69,34 +69,35 @@ export function screenBox(roots: THREE.Object3D[], extra: THREE.Vector3[]): Scre
 
 /**
  * The view (ground centre and half height before the stage widens portrait
- * views by 1.25 / aspect) that shows `box` inside the bands. Wide canvases
- * keep the box's bottom on the bottom margin; portrait canvases centre it
- * between the HUD band and the button band.
+ * views by 1.25 / aspect) that shows `box` centred between the HUD band and
+ * the button band of a `cw` × `ch` canvas.
  */
-export function viewFor(box: ScreenBox, aspect: number) {
+export function viewFor(box: ScreenBox, cw: number, ch: number) {
+  const aspect = cw / ch;
   const portrait = aspect < PORTRAIT_ASPECT;
-  const bands = portrait ? BANDS.portrait : BANDS.landscape;
+  const bands = bandsOf(cw, ch);
+  const [top, bottom] = [bands.top / ch, bands.bottom / ch];
   const halfW = (box.sx1 - box.sx0) / 2 + MARGIN;
-  const halfH = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - bands.top - bands.bottom) / 2;
+  const halfH = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - top - bottom) / 2;
   const half = portrait ? Math.max(halfW / 1.25, (halfH * aspect) / 1.25) : Math.max(halfH, halfW / aspect);
   const shown = portrait ? (half * 1.25) / aspect : half;
-  const centerSy = portrait ? (box.sy0 + box.sy1) / 2 + shown * (bands.top - bands.bottom) : box.sy0 - MARGIN + halfH;
+  const centerSy = (box.sy0 + box.sy1) / 2 + shown * (top - bottom);
   return { center: groundAt((box.sx0 + box.sx1) / 2, centerSy), half };
 }
 
-/** Keeps the stage framed on the box; call `fit()` every frame (it only acts when the aspect changes), `refit` after a new layout. */
+/** Keeps the stage framed on the box; call `fit()` every frame (it only acts when the canvas size changes), `refit` after a new layout. */
 export function createFramer(stage: IsoStage, first: ScreenBox) {
-  const seen = { aspect: 0, box: first };
+  const seen = { size: "", box: first };
   const fit = () => {
-    const aspect = stage.canvas.clientWidth / Math.max(1, stage.canvas.clientHeight);
-    if (Math.abs(aspect - seen.aspect) < 0.01) return;
-    seen.aspect = aspect;
-    const view = viewFor(seen.box, aspect);
+    const [cw, ch] = [Math.max(1, stage.canvas.clientWidth), Math.max(1, stage.canvas.clientHeight)];
+    if (`${cw}x${ch}` === seen.size) return;
+    seen.size = `${cw}x${ch}`;
+    const view = viewFor(seen.box, cw, ch);
     stage.setView(view.center, view.half);
   };
   const refit = (box: ScreenBox) => {
     seen.box = box;
-    seen.aspect = 0;
+    seen.size = "";
     fit();
   };
   return { fit, refit };

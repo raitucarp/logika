@@ -30,6 +30,8 @@ export interface Labels extends GoodsKeys {
   orderDone: string;
   orderReported: string;
   reportButton: string;
+  tabLedger: string;
+  tabOrders: string;
   tagSpring: string;
   tagReady: string;
   tagCloses: string;
@@ -49,6 +51,7 @@ export interface Labels extends GoodsKeys {
   noteOrder: string;
   noteReport: string;
   noteSubmit: string;
+  noteTab: string;
   noteCloses: string;
   noteOpens: string;
   introChart: string;

@@ -29,6 +29,8 @@ export interface TallOpts {
   wide: boolean;
   /** Bonar's children alternate heights, so their columns can be narrow. */
   stagger: boolean;
+  /** Wide canvases: the papan stands right of the banyan (full names); tall ones: in front of the tray (short names). */
+  side: boolean;
 }
 
 const v = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
@@ -40,7 +42,7 @@ export function tallPlan(spec: Spec, labels: Labels, o: TallOpts): Plan & { rect
   const sp = spec.sprout;
   const base = sp?.base ?? "binary";
   const tagged = some(spec.tasks ?? [], { kind: "branches" }) && tree ? leavesOf(tree) : [];
-  const short = tree ? shortNames(tree, labels.honorifics) : {};
+  const short = tree && !o.side ? shortNames(tree, labels.honorifics) : {};
   const shown = (id: string, text: string) => short[id] ?? text;
   const shortTree = tree ? { ...tree, label: { ...tree.label, ...short } } : null;
   const packed = shortTree ? familyRows(shortTree, lh, o.tiers, []) : null;
@@ -88,11 +90,12 @@ export function tallPlan(spec: Spec, labels: Labels, o: TallOpts): Plan & { rect
   const tray = tallTray(names, lh, Math.min(o.per, Math.max(1, names.length)), cx, floor);
   const panel = tallPanel(spec, o.wide);
   const height = panelTall(panel, o.u);
-  const zp = (height - (names.length ? tray.bottom : floor) + 0.12) / SZ;
-  const rects = [...play, ...(names.length ? tray.rects : []), rectAt(cx, -SZ * zp + height / 2, panel.w * o.u, height, "panel", false)];
+  const front = names.length ? tray.bottom : floor;
+  const zp = o.side ? 0 : (height - front + 0.12) / SZ;
+  const px = o.side ? (max(map(play, "x1")) ?? 0) + 0.35 + (panel.w * o.u) / 2 : cx;
+  const rects = [...play, ...(names.length ? tray.rects : []), rectAt(px, -SZ * zp + height / 2, panel.w * o.u, height, "panel", false)];
   const box: ScreenBox = { sx0: min(map(rects, "x0")) ?? -3, sx1: max(map(rects, "x1")) ?? 3, sy0: min(map(rects, "y0")) ?? -3, sy1: max(map(rects, "y1")) ?? 3 };
   return {
-    tall: true,
     ui: o.u,
     step,
     tree,
@@ -107,10 +110,9 @@ export function tallPlan(spec: Spec, labels: Labels, o: TallOpts): Plan & { rect
     tray: tray.look,
     climb: climb.look,
     panel,
-    panelAt: v(cx, 0, zp),
+    panelAt: v(px, 0, zp),
     roster: panel.lines,
-    scenery: { x0: box.sx0 - 0.6, x1: box.sx1 + 0.6, z1: zp + 0.7, front: false },
-    points: [],
+    scenery: { x0: box.sx0 - 0.6, x1: box.sx1 + 0.6, z1: o.side ? 0.7 - front / SZ : zp + 0.7, front: false },
     box,
     rects,
     clean: !clash(rects.filter((x) => !climb.rects.includes(x)), 0) && !(spec.climb && clash([...climb.rects, ...rects.slice(-1)], 0)),

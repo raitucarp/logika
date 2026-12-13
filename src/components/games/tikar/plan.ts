@@ -1,14 +1,14 @@
-import { chunk, flatMap, map, max, memoize, min, range } from "lodash-es";
+import { flatMap, map, max, memoize, range } from "lodash-es";
 import { BEAM, MAT_Y, toScreen } from "./layout";
-import { across, boundsOf, boxOf, cornersOf, outline, pointBox, rect, type Rect } from "./shapes";
+import { boundsOf, boxOf, cornersOf, point, rect, type Rect } from "./shapes";
 
 /**
- * Phone (portrait) composition, in screen units (x right, y up). The row and
- * column plates lie along their rows and columns beyond the beams, the axis
- * names lie along the beams beyond the plates, the order board stands above
- * the loom and the tool rack is a two-column plank below it. Every text
- * shares one size `u`, the smallest that reads at 12 CSS px on the reference
- * phone canvas. Pure: text widths come in as ratios (a sprite of size u is
+ * The yard's composition in screen units (x right, y up), shared by every
+ * screen shape. The row and column plates lie along their rows and columns
+ * beyond the beams and the axis names along the beams beyond the plates, so
+ * the loom needs no room beside its corners; tall.ts and wide.ts then place
+ * the order board and the tool rack around it. Every text shares one size `u`
+ * (see forms.ts). Pure: text widths come in as ratios (a sprite of size u is
  * u tall and ratio · u wide).
  */
 
@@ -61,7 +61,7 @@ export const plateSize = (u: number) => Math.min((u * GLYPH) / TIGHT.glyph, (ROW
 const loomOutline = memoize((n: number) => {
   const at = (x: number, y: number, z: number) => {
     const s = toScreen(x, y, z);
-    return pointBox(s.sx, s.sy);
+    return point(s.sx, s.sy);
   };
   const [lo, hi] = [-0.99, n - 0.01];
   const steps = map(range(13), (k) => lo + ((hi - lo) * k) / 12);
@@ -107,32 +107,13 @@ function axisName(n: number, name: TextRatios["rows"], plates: Rect[], u: number
   });
 }
 
-/** Lays out every panel for text size `u`; `slide` (0–1) moves the axis names toward the outer beam ends. */
-export function planPortrait(n: number, t: TextRatios, u: number, slide = 0) {
+/** The loom with its plates, names and hover signs, and the obstacles the panels must keep clear of. */
+export function loomPart(n: number, t: TextRatios, u: number, slide: number) {
   const loom = loomRects(n, t, u);
   const rows = axisName(n, t.rows, loom.rowPlates, u, "row", slide);
   const cols = axisName(n, t.cols, loom.colPlates, u, "col", slide);
-  const solid = [...loom.outline, ...flatMap([...loom.rowPlates, ...loom.colPlates, ...loom.cursors, ...rows, ...cols], outline)];
-  const [gap, lineGap] = [0.2 * u, 0.1 * u];
-  const lines = max(map(t.board, "length")) ?? 2;
-  const boardW = ((max(flatMap(t.board)) ?? 4) + 0.4) * u;
-  const boardH = lines * u + (lines - 1) * lineGap + 0.3 * u;
-  const boardBase = (max(map(across(solid, -boardW / 2, boardW / 2), "sy1")) ?? 0) + gap;
-  const board = rect(0, boardBase + boardH / 2, boardW, boardH);
-
-  // The rack: slots then the bell, two per row, hung under the loom's front corner.
-  const cellW = (max([...t.slots, t.bell]) ?? 4) * u;
-  const [colGap, rowGap] = [Math.max(0.4, 0.4 * u), Math.max(0.28, 0.25 * u)];
-  const groups = chunk(range(t.slotCount + 1), 2);
-  const spans = (g: number[]): [number, number][] =>
-    g.length > 1 ? [[-colGap / 2 - cellW, -colGap / 2], [colGap / 2, colGap / 2 + cellW]] : [[-cellW / 2, cellW / 2]];
-  const first = (min(flatMap(spans(groups[0]), ([a, b]) => map(across(solid, a, b), "sy0"))) ?? 0) - gap - 0.15 * u;
-  const cells = flatMap(groups, (g, r) => map(spans(g), ([a, b]) => rect((a + b) / 2, first - u / 2 - r * (u + rowGap), cellW, u)));
-  const cellBox = boxOf(map(cells, boundsOf));
-  const pad = 0.15 * u;
-  const rackPlank = rect(0, (cellBox.sy0 + cellBox.sy1) / 2, cellBox.sx1 - cellBox.sx0 + 2 * pad, cellBox.sy1 - cellBox.sy0 + 2 * pad);
-  const box = boxOf([...solid, boundsOf(board), boundsOf(rackPlank)]);
-  return { u, plate: plateSize(u), loom, rows, cols, board, slots: cells.slice(0, t.slotCount), bell: cells[t.slotCount], rackPlank, box };
+  const solid = [...loom.outline, ...loom.rowPlates, ...loom.colPlates, ...loom.cursors, ...rows, ...cols];
+  return { u, loom, rows, cols, solid, bounds: boxOf(map(solid, boundsOf)) };
 }
 
-export type Plan = ReturnType<typeof planPortrait>;
+export type LoomPart = ReturnType<typeof loomPart>;

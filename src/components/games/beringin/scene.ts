@@ -4,7 +4,6 @@ import { makeMarker } from "../engine";
 import type { IsoStage, Tweener } from "../engine";
 import { createBoard } from "./board";
 import { createClimbView } from "./climb-view";
-import { screenBox, siteToWorld } from "./frame";
 import { SITE_TURN } from "./layout";
 import type { Plan } from "./look";
 import { makePanel } from "./panel";
@@ -52,19 +51,13 @@ export function buildScene(stage: IsoStage, spec: Spec, plan: Plan, tween: Tween
     if (climb) site.add(climb.group);
   };
 
-  const frameBox = () => {
-    if (plan.box) return plan.box;
-    site.updateMatrixWorld(true);
-    return screenBox([panel.group], map(plan.points, siteToWorld));
-  };
-
   const tick = (dt: number, elapsed: number) => {
     board.tick(dt, elapsed);
     seeds?.tick(dt, elapsed);
     climb?.tick(dt, elapsed);
   };
 
-  return { site, plan, board, seeds, climb, panel, markAt, showClimb, frameBox, tick };
+  return { site, plan, board, seeds, climb, panel, markAt, showClimb, tick };
 }
 
 export type Scene = ReturnType<typeof buildScene>;

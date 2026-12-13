@@ -1,7 +1,8 @@
 import * as THREE from "three";
-import { compact, join } from "lodash-es";
+import { compact, forEach, join, map } from "lodash-es";
 import { makeBlock, makeMarker, makeRisoMaterial, makeTextSprite, makeToken, makeTree, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
+import { screenRight } from "./frame";
 import { ISLAND_R, SEA_Y, TEXT } from "./layout";
 import { goodsName } from "./state";
 import { fill } from "./text";
@@ -10,20 +11,29 @@ import type { HarbourSpec, Labels } from "./types";
 /**
  * A harbour island: sand ring, grass top, a stilt warehouse with a pyramid
  * roof, a palm, its spice on the jetty, a spring well when it has one, its
- * name above and a tag that says what it sells. A wide invisible column makes
- * the whole island (name included) easy to click.
+ * name above (or below, when a neighbour sits behind it) and a tag that says
+ * what it sells. A low invisible column makes the island easy to click; the
+ * signs are clickable too.
  */
 
 const SAND = "#e5cf9c";
 const GRASS = "#9fb57a";
 const WOOD = "#a8743f";
-export const NAME_Y = 1.35;
+/** Screen offsets: the name centre above the island, the island top (roof) and its front edge. */
+const NAME_UP = 1.1;
+const ROOF_UP = 0.62;
+const FRONT_DOWN = 0.36;
 
 export interface HarbourView {
   id: string;
   group: THREE.Group;
   setSelected: (on: boolean) => void;
   setV: (state: "in" | "out" | "hide") => void;
+  /** Resizes the signs for a text scale and hangs them above or below the island. */
+  setUi: (ui: number, below: boolean, shift?: number, nameK?: number) => void;
+  /** The name and tag, and the V flags (shown in the ledger-copying task only), for placement checks. */
+  signs: THREE.Sprite[];
+  flags: THREE.Sprite[];
   tick: (elapsed: number, index: number) => void;
 }
 
@@ -34,7 +44,6 @@ export const hitVolume = (radius: number, height: number) => {
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
   );
   mesh.position.y = height / 2;
-  mesh.userData.noFrame = true;
   return mesh;
 };
 
@@ -45,7 +54,10 @@ const tag = (text: string, color: string, background: string, border: string, si
   return s;
 };
 
-export function makeHarbour(spec: HarbourSpec, labels: Labels, palette: GamePalette, ui = 1): HarbourView {
+/** World height per screen unit upwards (the camera foreshortens verticals). */
+const UPW = Math.sqrt(6) / 2;
+
+export function makeHarbour(spec: HarbourSpec, labels: Labels, palette: GamePalette): HarbourView {
   const group = pickable(new THREE.Group(), { harbour: spec.id });
   const body = new THREE.Group();
   const sand = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(ISLAND_R, ISLAND_R + 0.08, 0.2, 18), makeRisoMaterial({ color: SAND, halftone: 0.35 })));
@@ -71,29 +83,47 @@ export function makeHarbour(spec: HarbourSpec, labels: Labels, palette: GamePale
     body.add(well);
   }
 
-  const name = tag(spec.id, palette.ink, palette.paper, palette.ink, TEXT.name * ui);
-  name.position.y = NAME_Y;
+  const name = tag(spec.id, palette.ink, palette.paper, palette.ink, TEXT.name);
   const info = compact([
     spec.goods ? goodsName(labels, spec.goods) : "",
     spec.ready ? fill(labels.tagReady, { d: spec.ready }) : "",
     spec.spring ? labels.tagSpring : "",
   ]);
-  const infoTag = info.length ? tag(join(info, " · "), palette.paper, palette.nila, palette.ink, TEXT.info * ui) : null;
-  if (infoTag) infoTag.position.y = NAME_Y - 0.47 * ui;
-  const vIn = tag(labels.inV, palette.paper, palette.sage, palette.ink, TEXT.flag * ui);
-  const vOut = tag(labels.notInV, palette.paper, palette.soga, palette.ink, TEXT.flag * ui);
-  vIn.position.y = vOut.position.y = NAME_Y + 0.5 * ui;
+  const infoTag = info.length ? tag(join(info, " · "), palette.paper, palette.nila, palette.ink, TEXT.info) : null;
+  const vIn = tag(labels.inV, palette.paper, palette.sage, palette.ink, TEXT.flag);
+  const vOut = tag(labels.notInV, palette.paper, palette.soga, palette.ink, TEXT.flag);
   vIn.visible = vOut.visible = false;
   const ring = makeMarker(palette.nila, 0.6);
   ring.position.y = 0.08;
   ring.visible = false;
-  group.add(body, name, vIn, vOut, ring, hitVolume(0.66, NAME_Y + 0.4 * ui), ...compact([infoTag]));
+  const hit = hitVolume(0.62, 0.8);
+  group.add(body, name, vIn, vOut, ring, hit, ...compact([infoTag]));
   group.position.set(spec.at[0], 0, spec.at[1]);
+  const signs = map(compact([name, infoTag, vIn, vOut]), (s) => ({ s, base: s.scale.clone() }));
+  /**
+   * The name with the V flag right of it, the tag under them: over the roof,
+   * or in front of the island (the signs ignore depth, so they show over the
+   * water), moved `shift` screen units sideways when a neighbour is in the
+   * way. `nameK` shrinks the name on tall screens. Half heights plus a hair
+   * of gap.
+   */
+  const setUi = (ui: number, below: boolean, shift = 0, nameK = 1) => {
+    forEach(signs, ({ s, base }) => s.scale.copy(base).multiplyScalar(s === name ? ui * nameK : ui));
+    const [n, i, gap] = [(TEXT.name / 2) * ui * nameK, (TEXT.info / 2) * ui, 0.03 * ui];
+    const at = below ? -(FRONT_DOWN + n) : Math.max(NAME_UP, ROOF_UP + gap + (infoTag ? 2 * i + gap : 0) + n);
+    name.position.copy(screenRight(shift)).setY(at * UPW);
+    if (infoTag) infoTag.position.copy(screenRight(shift)).setY((at - n - gap - i) * UPW);
+    forEach([vIn, vOut], (f) => f.position.copy(screenRight(shift + (name.scale.x + f.scale.x) / 2 + gap)).setY(at * UPW));
+  };
+  setUi(1, false);
 
   return {
     id: spec.id,
     group,
     setSelected: (on) => (ring.visible = on),
+    setUi,
+    signs: compact([name, infoTag]),
+    flags: [vIn, vOut],
     setV: (state) => {
       vIn.visible = state === "in";
       vOut.visible = state === "out";

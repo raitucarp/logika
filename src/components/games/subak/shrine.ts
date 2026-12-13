@@ -30,6 +30,8 @@ export function makeShrine(source: SourceSpec, style: SpringStyle, palette: Game
   beam.raycast = () => undefined;
   const tag = makeTextSprite(source.name, { color: palette.paper, background: style.color, border: palette.ink, size: 0.36 });
   tag.position.y = 1.0;
+  // The name floats over the tiles behind the spring; clicks there belong to those tiles.
+  tag.raycast = () => undefined;
   const gate = makeBlock(0.08, 0.34, 0.7, { color: palette.clay, halftone: 0.4 }, 0.03);
   gate.position.set(0.34, 0.02, 0);
   gate.visible = !!source.gate;

@@ -38,7 +38,6 @@ function makeStake(n: number, palette: GamePalette, ui: number, tagY: number) {
 
 export function buildHouses(layout: Layout, palette: GamePalette, tween: Tweener, ui: number): HouseView[] {
   const parts = makeParts();
-  const phone = layout.phone;
   const size = txt(SIZE.title, ui);
   return map(Array.from({ length: layout.plots }), (_, i) => {
     const ink = woeInk(palette, i);
@@ -55,13 +54,13 @@ export function buildHouses(layout: Layout, palette: GamePalette, tween: Tweener
     bhaga.position.copy(at(-1.25, 0.6));
     bhaga.rotation.y = STREET_YAW;
     body.add(sao, ngadhu, bhaga);
-    const stake = makeStake(i + 1, palette, ui, phone?.stakeY ?? 0.72);
-    stake.position.copy(phone?.stakeAt ?? at(1.5, -0.55));
+    const stake = makeStake(i + 1, palette, ui, layout.stakeY);
+    stake.position.copy(layout.stakeAt);
     const yard = hitBox(3.0, 0.06, 1.1);
     yard.rotation.y = STREET_YAW;
     yard.position.add(at(0, 1.45));
     const title = sign(" ", { color: palette.paper, background: ink, size });
-    title.position.copy(phone?.signAt ?? at(0, 0, SIGN_Y));
+    title.position.copy(layout.signAt);
     const hit = hitBox(2.4, 2.6, 1.5);
     hit.rotation.y = STREET_YAW;
     group.add(pad, body, stake, title, hit, yard);

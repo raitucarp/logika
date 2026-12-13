@@ -16,7 +16,8 @@ import type { Spec } from "./types";
 const STONE = "#dccaa6";
 const GRASS = "#b7c48c";
 const HOUSE = "#c79a64";
-export const QUAY = { back: 0.7, left: 0.7, front: 0.6, right: 1.2 };
+/** Quay widths; the right one is a wide wharf so the inspector and the reject post stand clear of the stalls. */
+export const QUAY = { back: 0.7, left: 0.7, front: 0.6, right: 2.5 };
 const PLANK = "#b88a57";
 
 /** The pier at the front-left where the contract board stands: x range and far end. */
@@ -83,7 +84,6 @@ export function buildScenery(spec: Spec, palette: GamePalette) {
     [
       [cols * 0.45, -0.85, 1.0],
       [-0.85, rows * 0.55, 1.05],
-      [cols + 0.4, -0.85, 0.95],
     ],
     ([x, z, h]) => {
       const t = makeTree(palette.sage, palette.clay, h);

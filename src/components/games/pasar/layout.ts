@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { forEach, map } from "lodash-es";
-import { groundAt, screenBox, type ScreenBox } from "./frame";
+import { groundAt, screenBox, type CanvasKind, type ScreenBox } from "./frame";
 import type { Scene } from "./scene";
 
 /**
@@ -8,12 +8,18 @@ import type { Scene } from "./scene";
  * contract board on the front-left pier, the inspector and the reject post
  * on the right quay. Portrait (phones) stacks it in two rows: the stalls
  * with the inspector's pavilion at their right, then the contract board with
- * the reject post at its right; every sign grows so it stays readable. The
+ * the reject post at its right; every sign grows so it stays readable (less
+ * on tablets, whose canvas is twice as wide). The
  * spool and the merchant step aside there (the HUD counts the ribbons), as
  * do the houses and trees the moved pieces would stand among.
  */
 
-export const PORTRAIT_UI = { board: 1.55, sign: 1.35, label: 1.6, tag: 1.5 };
+/** Text and panel sizes per layout, relative to the wide one. */
+const SIZES: Record<CanvasKind, { board: number; sign: number; label: number; tag: number }> = {
+  phone: { board: 1.55, sign: 1.35, label: 1.6, tag: 1.7 },
+  tablet: { board: 0.8, sign: 0.75, label: 0.85, tag: 0.85 },
+  wide: { board: 1, sign: 1, label: 1, tag: 1 },
+};
 const GAP = 0.3;
 
 const width = (b: ScreenBox) => b.sx1 - b.sx0;
@@ -31,22 +37,24 @@ export function createLayout(scene: Scene, refresh: () => void) {
   const movers = [scene.board.group, scene.inspector.group, scene.reject.group];
   const home = map(movers, (o) => o.position.clone());
 
-  const setUi = (portrait: boolean) => {
-    const size = (n: number) => (portrait ? n : 1);
-    scene.board.setUi(size(PORTRAIT_UI.board));
-    scene.inspector.setUi(size(PORTRAIT_UI.sign));
-    scene.reject.setUi(size(PORTRAIT_UI.sign));
-    scene.stalls.forEach((s) => s.setUi(size(PORTRAIT_UI.label)));
-    scene.ribbons.setUi(size(PORTRAIT_UI.tag));
-    forEach([scene.spool.group, scene.merchant.group, ...scene.scenery.decor], (o) => (o.visible = !portrait));
+  const setUi = (kind: CanvasKind) => {
+    const size = SIZES[kind];
+    const portrait = kind !== "wide";
+    scene.mode.portrait = portrait;
+    scene.board.setUi(size.board);
+    scene.inspector.setUi(size.sign);
+    scene.reject.setUi(size.sign);
+    scene.stalls.forEach((s) => s.setUi(size.label));
+    scene.ribbons.setUi(size.tag);
+    [scene.spool.group, scene.merchant.group, ...scene.scenery.decor].forEach((o) => (o.visible = !portrait));
     refresh();
   };
 
   /** Applies the layout for the canvas's orientation (hit volumes move with their groups). */
-  const arrange = (portrait: boolean) => {
+  const arrange = (kind: CanvasKind) => {
     forEach(movers, (o, i) => o.position.copy(home[i]));
-    setUi(portrait);
-    if (!portrait) return;
+    setUi(kind);
+    if (kind === "wide") return;
     const market = scene.marketBox();
     const [board, inspector, reject] = map(movers, (o) => screenBox([o]));
     // The stalls stay put; both rows are centred on the same axis.

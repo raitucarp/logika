@@ -5,11 +5,12 @@ import type { IsoStage } from "../engine";
 import { arrange } from "./arrange";
 import { makeCrate } from "./crate";
 import { FRAME_ROOM, screenBounds } from "./frame";
-import { buildPendapa, makeGong, restyle } from "./hall";
-import { PORTRAIT_UI, WIDE, type Spots } from "./layout";
+import { buildPendapa, makeGong } from "./hall";
+import { PORTRAIT_UI, TEXT, WIDE, wideSpots, type Spots } from "./layout";
 import { portraitSpots } from "./portrait";
 import { createPrompt } from "./prompt";
 import { makeScribe, type ScribeView } from "./scribe";
+import { restyle } from "./signs";
 import { makeGrandChest, makeStation, type FloorStation } from "./stations";
 import { promptOf } from "./text";
 import { buildTiles, makeSlots } from "./tiles";
@@ -41,7 +42,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, portrait
   const floorIds: FloorStation[] = compact([has("sort") || has("judge") ? "tolak" : null, has("judge") ? "terima" : null, spec.bench ? "both" : null]);
   const floor = new Map(map(floorIds, (id) => [id, makeStation(id, labels, palette)] as const));
   const tray = has("pack") || has("unpack") ? map(spec.objects, (o) => makeTrayToken(o, palette)) : [];
-  const crate = makeCrate(spec.objects, palette, () => mode.ui);
+  const crate = makeCrate(spec.objects, palette, mode);
   crate.hide();
   const argue = has("argue");
   const gong = argue ? makeGong(labels, palette) : null;
@@ -73,7 +74,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, portrait
   /** Lays the diorama out for a wide or a portrait canvas, with text sized to match. */
   const relayout = (tall: boolean) => {
     mode.ui = tall ? PORTRAIT_UI : 1;
-    Object.assign(spots, tall ? portraitSpots(spec, mode.ui) : WIDE);
+    Object.assign(spots, tall ? portraitSpots(spec, mode.ui) : wideSpots(spec));
     arrange({ hall, scribes, floor, tray, crate, gong, grand, slots, tiles, courier }, spots, mode.ui);
     restyle(root, mode.ui);
     prompt.redo();
@@ -101,7 +102,10 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, portrait
     if (grand) grand.lid.rotation.x = -0.6 + Math.sin(elapsed * 1.5) * 0.08;
   };
 
-  return { scribes, floor, tray, crate, gong, slots, tiles, grand, courier, hover, holding, spots, setPrompt: prompt.set, relayout, frameBounds, tick };
+  /** World height of the smallest text (the crate's tag and the names in its baskets). */
+  const finestText = () => TEXT.tiny * mode.ui;
+
+  return { scribes, floor, tray, crate, gong, slots, tiles, grand, courier, hover, holding, spots, setPrompt: prompt.set, relayout, frameBounds, finestText, tick };
 }
 
 export type SceneHandles = ReturnType<typeof buildScene>;

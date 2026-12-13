@@ -1,6 +1,7 @@
 import type * as THREE from "three";
 import type { buildPendapa, makeGong } from "./hall";
 import type { Spots } from "./layout";
+import { stackLines } from "./signs";
 import type { ScribeView } from "./scribe";
 import type { FloorStation, makeGrandChest } from "./stations";
 import type { TileViews } from "./tiles";
@@ -27,7 +28,7 @@ export function arrange(p: Placeable, spots: Spots, ui: number) {
   p.hall.placeFloor(spots.floor.center, spots.floor.scale);
   p.scribes.forEach((s, c) => {
     s.group.position.copy(spots.station[c]);
-    s.stack(ui);
+    s.stack(ui, spots.portrait);
   });
   p.floor.forEach((g, id) => g.position.copy(spots.station[id]));
   p.tray.forEach((t, i) => t.group.position.copy(spots.tray(i, p.tray.length)));
@@ -39,6 +40,7 @@ export function arrange(p: Placeable, spots: Spots, ui: number) {
   if (p.grand) {
     p.grand.group.position.copy(spots.grand);
     p.grand.sign.position.y = spots.grandSignY;
+    stackLines(p.grand.sign, ui);
   }
   p.slots.forEach((g, i) => g.position.copy(spots.slots[i]));
   [...p.tiles.values()].forEach((v, i) => {

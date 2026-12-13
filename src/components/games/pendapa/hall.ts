@@ -1,7 +1,8 @@
 import * as THREE from "three";
-import { makeBlock, makeBoard, makeRisoMaterial, makeTextSprite, makeTree, pickable, shadowed } from "../engine";
+import { makeBlock, makeBoard, makeRisoMaterial, makeTree, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { at, FACE, FLOOR, GATE_R, TEXT, WIDE } from "./layout";
+import { signSprite } from "./signs";
 import type { Labels } from "./types";
 
 /**
@@ -13,27 +14,6 @@ import type { Labels } from "./types";
 const TEAK = "#d9b98a";
 const WOOD = "#8a5a36";
 const SAKA_H = 2.3;
-
-/** Remembers a text sprite's size before the portrait factor, so `restyle` can resize it later. */
-export const sized = <T extends THREE.Sprite>(s: T, base: number) => {
-  s.userData.base = base;
-  return s;
-};
-
-/** Resizes every remembered text sprite under `root` to its base size × `ui` (keeping its proportions). */
-export const restyle = (root: THREE.Object3D, ui: number) =>
-  root.traverse((o) => {
-    const base = o.userData.base;
-    if (!(o instanceof THREE.Sprite) || typeof base !== "number") return;
-    o.scale.set((base * ui * o.scale.x) / o.scale.y, base * ui, 1);
-  });
-
-export const signSprite = (text: string, palette: GamePalette, bg: string, fg: string, base: number, ui = 1) => {
-  const s = sized(makeTextSprite(text, { color: fg, background: bg, border: palette.ink, size: base * ui }), base);
-  s.material.depthTest = false;
-  s.renderOrder = 7;
-  return s;
-};
 
 function pillar(x: number, z: number, palette: GamePalette) {
   const group = new THREE.Group();
@@ -90,7 +70,7 @@ export function makeGong(labels: Labels, palette: GamePalette) {
   const swing = new THREE.Group();
   swing.position.y = 0.6;
   swing.add(disc, boss);
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.4, 0.8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.4, 0.8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
   hit.position.y = 0.7;
   frame.add(...posts, bar, swing, hit);
   const sign = signSprite(labels.gongSign, palette, palette.nila, palette.paper, TEXT.sign);

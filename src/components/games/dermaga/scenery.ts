@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { times } from "lodash-es";
-import { makeBlock, makeRisoMaterial, makeTree, makeWaterMaterial, shadowed } from "../engine";
+import { makeBlock, makeRisoMaterial, makeWaterMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { LANE_END, LANE_START, LANE_Z } from "./layout";
 
@@ -70,45 +70,27 @@ function makeBelt(palette: GamePalette) {
   return group;
 }
 
-/** Quay with its curb, plus the palms and rocks (`extras`, dropped in portrait). */
+/** Quay with its curb (stretched under the warehouses and the sign board by the layout). */
 function makeShore(palette: GamePalette) {
   const group = new THREE.Group();
-  const extras = new THREE.Group();
   const quay = makeBlock(13.8, 0.9, 6.2, { color: palette.paperDeep, halftone: 0.26, grid: true }, 0.16);
   quay.position.set(5.4, -0.99, -1.95);
   const curb = makeBlock(13.8, 0.12, 0.22, { color: "#cdbfa4", halftone: 0.3 }, 0.04);
   curb.position.set(5.4, -0.04, 1.05);
-  const trees: [number, number, number][] = [
-    [-0.6, -3.4, 1.3], [1.6, -4.2, 1.7], [3.9, -3.3, 1.2], [6.3, -4.1, 1.6], [8.6, -3.4, 1.4], [10.9, -4.0, 1.8], [12.0, -2.6, 1.1],
-  ];
-  trees.forEach(([x, z, h]) => {
-    const tree = makeTree(palette.sage, "#7a5236", h);
-    tree.position.set(x, 0, z);
-    extras.add(tree);
-  });
-  const rockGeo = new THREE.DodecahedronGeometry(0.4, 0);
-  const rocks: [number, number, number][] = [[-3.4, 6.2, 1], [1.2, 6.8, 0.7], [-4.6, 0.8, 0.8]];
-  rocks.forEach(([x, z, s]) => {
-    const rock = shadowed(new THREE.Mesh(rockGeo, makeRisoMaterial({ color: "#8d8a80", halftone: 0.5 })));
-    rock.position.set(x, -0.3, z);
-    rock.scale.setScalar(s);
-    rock.rotation.set(x, z, 0);
-    extras.add(rock);
-  });
   group.add(quay, curb);
-  return { shore: group, extras };
+  return group;
 }
 
 /**
- * Static harbour diorama: sea, quay with palms, plank deck on posts, and the
- * conveyor belt. The parts come back separately so the portrait layout can
- * move the quay and the pier (deck plus belt) and drop the palms.
+ * Static harbour diorama: sea, quay, plank deck on posts, and the conveyor
+ * belt. The quay and the pier (deck plus belt) come back separately for the
+ * layout to place.
  */
 export function buildScenery(palette: GamePalette) {
   const group = new THREE.Group();
-  const { shore, extras } = makeShore(palette);
+  const shore = makeShore(palette);
   const pier = new THREE.Group();
   pier.add(makeDeck(palette), makeBelt(palette));
-  group.add(makeWater(palette), shore, extras, pier);
-  return { group, shore, extras, pier };
+  group.add(makeWater(palette), shore, pier);
+  return { group, shore, pier };
 }

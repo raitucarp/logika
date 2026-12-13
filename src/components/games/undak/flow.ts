@@ -137,7 +137,7 @@ export function createFlow(d: FlowDeps) {
       return sync();
     }
     toast(labels.closeDone, "good");
-    floatText(stage, at(scene.lontar.group, 3.2), labels.floatOk, palette.nila);
+    floatText(stage, at(scene.lontar.title, scene.lontar.title.position.y + 0.3), labels.floatOk, palette.nila);
     void settle();
   };
 

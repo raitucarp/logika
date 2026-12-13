@@ -49,7 +49,7 @@ export const pendapaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
     const box = boxes.get(tall) ?? scene.frameBounds();
     boxes.set(tall, box);
     return box;
-  });
+  }, scene.finestText);
   framer.fit();
 
   const stopTick = stage.onFrame((dt, elapsed) => {

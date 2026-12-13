@@ -7,7 +7,7 @@ import { isAudit } from "./state";
 import { fill, lineOf } from "./text";
 import type { Labels, Spec } from "./types";
 
-/** The notice board grid and the stacked service corner of the portrait village. */
+/** The notice board grid and the stacked service corners of both arrangements. */
 
 /** World width of a sign with this text and height. */
 export type Measure = (text: string, size: number) => number;
@@ -26,7 +26,7 @@ const PLAQUE_D = 1.0;
  * takes the cell of a line still to come. Struck lines keep their text (the
  * grey look marks them), so the grid never widens.
  */
-export function boardGrid(spec: Spec, labels: Labels, ui: number, measure: Measure, room: number) {
+export function boardGrid(spec: Spec, labels: Labels, ui: number, measure: Measure, room: number, tallest = Infinity) {
   const [head, line, foot] = [txt(SIZE.head, ui), txt(SIZE.line, ui), txt(SIZE.footer, ui)];
   const tests = spec.testimonies ?? [];
   const lines = spec.modulus
@@ -36,13 +36,17 @@ export function boardGrid(spec: Spec, labels: Labels, ui: number, measure: Measu
   const widths = [
     measure(spec.modulus ? labels.ruleTitle : labels.boardTitle, head),
     ...map(lines, (t) => measure(t, line)),
-    ...(later ? [measure(fill(labels.newsFooterShort, { n: later }), foot)] : []),
+    ...(later ? [measure(fill(labels.newsFooter, { n: later }), foot)] : []),
   ];
   const pitch = (max(widths) ?? 1) + GAP;
-  const cols = clamp(Math.floor((room + GAP) / pitch), 1, 3);
-  const rows = Math.ceil((1 + (spec.modulus ? 1 : tests.length)) / cols);
+  const cells = 1 + (spec.modulus ? 1 : tests.length);
   const row = Math.max(head, line, foot) + 0.06;
-  const height = rows * row + 0.12;
+  const heightOf = (cols: number) => Math.ceil(cells / cols) * row + 0.12;
+  // As many columns as fit across, or (beside the houses) as few as keep the board no taller than `tallest`.
+  const across = clamp(Math.floor((room + GAP) / pitch), 1, 3);
+  const cols = Number.isFinite(tallest) ? ([1, 2, 3].find((c) => heightOf(c) <= tallest) ?? 3) : across;
+  const rows = Math.ceil(cells / cols);
+  const height = heightOf(cols);
   return { grid: { cols, pitch, row, rows, h: height / RISE }, height, base: RISE * BASE_Y, width: cols * pitch + 0.25 };
 }
 
@@ -65,7 +69,7 @@ export function serviceStacks(spec: Spec, labels: Labels, ui: number, measure: M
   const width = Math.max(
     measure(labels.gateSign, sizes.gate),
     measure(isAudit(spec) ? labels.approveSign : labels.checkSign, sizes.elder),
-    news ? measure(fill(labels.newsSignShort, { n: 9 }), sizes.news) : 0,
+    news ? measure(fill(labels.newsSign, { n: 9 }), sizes.news) : 0,
     measure(fill(labels.roofSign, { n: 9 }), sizes.roof),
     3 * plaqueW
   );

@@ -18,8 +18,8 @@ interface ControllerDeps {
 
 /**
  * Player actions: draw a lane on the chart (two harbours), tick ledger cards
- * and write harbours into V, sail to a harbour, report an order, and the
- * hover that explains signs.
+ * and write harbours into V, sail to a harbour, report an order, switch
+ * boards on tall screens, and the hover that explains signs.
  */
 export function createController({ spec, labels, state, emit, refresh, flow }: ControllerDeps) {
   const toast = (text: string, tone: "good" | "bad" | "info" = "info") => emit({ type: "toast", text, tone });
@@ -91,6 +91,10 @@ export function createController({ spec, labels, state, emit, refresh, flow }: C
       .with({ card: P.number }, ({ card }) => tapCard(card))
       .with({ report: P.number }, ({ report }) => idle() && flow().report(report))
       .with({ submit: true }, () => idle() && flow().submit())
+      .with({ tab: P.union("ledger", "orders") }, ({ tab }) => {
+        state.tab = { phase: state.phase, board: tab };
+        refresh();
+      })
       .with({ note: P.string }, ({ note }) => toast(note))
       .otherwise(deselect);
   };

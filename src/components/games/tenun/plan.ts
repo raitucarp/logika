@@ -12,14 +12,14 @@ import { CARD_SCALE, FLOOR, type Extents, type Spot } from "./layout";
 
 export const SY = Math.sqrt(2 / 3);
 export const SZ = 1 / Math.sqrt(3);
-/** Pixels per unit of label size: a 0.28 label (the smallest) gets 0.28 · 66 · ⅔ ≈ 12.3 px tall glyphs. */
-const TEXT_PX = 66;
+/** CSS px per unit of label size: a 0.28 label (the smallest) gets 0.28 · 66 · ⅔ ≈ 12.3 px glyphs on phones, ≈ 14.9 px on tablets. */
+export const textPx = (w: number) => (w < 500 ? 66 : 80);
 const BENCH_SCALE = 1.35;
 const GAP = 0.16;
 const ITEM_GAP = 0.14;
 const COL_GAP = 0.3;
 
-/** Widths of the level's signs at text scale 1 (largest over its orders). */
+/** Widths of the level's signs at text scale 1 (largest over its orders; `full`: a tool sign in one line). */
 export interface Dims {
   title: number;
   who: number;
@@ -27,6 +27,7 @@ export interface Dims {
   col: number;
   colLines: number;
   tool: number;
+  full: number;
   rack: number;
   urai: number;
   antar: number;
@@ -60,7 +61,6 @@ export function portraitPlan(ext: Extents, dims: Dims, tools: number, k: number,
   const benchTop = -SY * 0.18 + (SZ * benchD) / 2 + 0.1 + 0.17 * k;
   const benchFoot = -SY * 0.3 - (SZ * benchD) / 2 - 0.05;
 
-  // Bench sign row.
   const signSy = benchTop + GAP + 0.16 * k;
 
   // Order card: small board on its table, the wanted threads in a column beside it, the title above.
@@ -142,7 +142,7 @@ export type PortraitPlan = ReturnType<typeof portraitPlan>;
  * their pixel size, and the zoom follows the plan (a few rounds settle it).
  */
 export function solvePortrait(ext: Extents, dims: Dims, tools: number, w: number, h: number) {
-  const plan = (ppu: number) => portraitPlan(ext, dims, tools, clamp(TEXT_PX / ppu, 1, 3), (w - 8) / ppu);
+  const plan = (ppu: number) => portraitPlan(ext, dims, tools, clamp(textPx(w) / ppu, 1, 3), (w - 8) / ppu);
   const ppu = range(6).reduce((p) => portraitView(plan(p).box, w, h).ppu, 38);
   return plan(ppu);
 }

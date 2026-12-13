@@ -3,7 +3,7 @@ import { filter, flatMap, map } from "lodash-es";
 import { P, match } from "ts-pattern";
 import { twigPath } from "./board";
 import { addressTree, addrLabel, addrOf, budsOf, idOf, minTwigs, prefixes, useful } from "./rules-address";
-import type { Ctx, Phase, Target } from "./state";
+import { kept, type Ctx, type Phase, type Target } from "./state";
 import { fill } from "./text";
 import type { SproutSpec } from "./types";
 
@@ -16,7 +16,7 @@ import type { SproutSpec } from "./types";
 export function sproutPhase(ctx: Ctx, sp: SproutSpec): Phase {
   const { labels, scene, state } = ctx;
   const board = scene.board;
-  const st = { grown: [""], used: 0 };
+  const st = kept(state, "sprout", () => ({ grown: [""], used: 0 }));
   const at = (addr: string) => scene.plan.addrAt(addr);
   const lab = (addr: string) => addrLabel(sp.base, addr);
   const done = () => sp.orders.every((o) => st.grown.includes(o));
@@ -34,12 +34,17 @@ export function sproutPhase(ctx: Ctx, sp: SproutSpec): Phase {
     state.tree = addressTree(sp.base, st.grown);
   };
 
+  /** A grown knot with its twig down to its parent (the root's goes into the soil). */
+  const draw = (addr: string) => {
+    board.addKnot(idOf(addr), lab(addr), at(addr));
+    board.addTwig(addr ? `${idOf(addr.slice(0, -1))}>${idOf(addr)}` : `~>${idOf("")}`, twigPath(addr ? at(addr.slice(0, -1)) : null, at(addr)));
+  };
+
   const grow = (addr: string) => {
     const parent = addr.slice(0, -1);
     st.grown = [...st.grown, addr];
     st.used += 1;
-    board.addKnot(idOf(addr), lab(addr), at(addr));
-    board.addTwig(`${idOf(parent)}>${idOf(addr)}`, twigPath(at(parent), at(addr)));
+    draw(addr);
     refreshBuds();
     const vars = { s: lab(addr), p: lab(parent) };
     if (useful(sp.orders, addr)) {
@@ -68,9 +73,12 @@ export function sproutPhase(ctx: Ctx, sp: SproutSpec): Phase {
   const orderLine = (o: string) => `${lab(o)}${sp.names?.[o] ? ` · ${sp.names[o]}` : ""}${st.grown.includes(o) ? " ✓" : ""}`;
 
   return {
+    resume: () => {
+      st.grown.forEach(draw);
+      refreshBuds();
+    },
     enter: () => {
-      board.addKnot(idOf(""), lab(""), at(""));
-      board.addTwig(`~>${idOf("")}`, twigPath(null, at("")));
+      draw("");
       refreshBuds();
       ctx.toast(fill(sp.base === "binary" ? labels.sproutIntroBinary : labels.sproutIntroNat, { n: sp.budget }), "info");
     },

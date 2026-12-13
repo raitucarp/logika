@@ -2,25 +2,33 @@ import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeBlock, makeMarker, makeRisoMaterial, makeTextSprite, makeToken, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
+import { boxAround, screenBox, towardCamera, type ScreenBox } from "./frame";
 import type { StallSpec } from "./types";
 
 /**
  * A floating stall: a bamboo raft with four posts, a pyramid roof in the
- * stall's ink, its goods on the deck and its letter above the roof. A wide
- * invisible collar makes the whole stall (letter included) easy to click.
+ * stall's ink, its goods on the deck and its letter at the raft's left on
+ * screen (stalls stacked in one screen column would cover a letter above
+ * the roof). A wide invisible collar and the letter make it easy to click.
  */
 
 export const ANCHOR_Y = 1.02;
 export const LOOP_Y = 0.8;
 const WOOD = "#a8743f";
 const BAMBOO = "#c9a66b";
-const LABEL_Y = 1.5;
+const LABEL_Y = 0.4;
+/** Screen gap from the stall's centre to the letter's inner edge (past the raft and the eaves). */
+const LABEL_GAP = 0.7;
+/** Screen extent of raft and roof around the stall's centre. */
+const BODY = { side: 0.66, below: 0.45, above: 0.86 };
 
 export interface StallView {
   id: string;
   group: THREE.Group;
   setSelected: (on: boolean) => void;
-  /** Grows the letter above the roof (portrait phones). */
+  /** Screen boxes of the stall's body and of its letter, for tags to keep clear of. */
+  blockers: () => ScreenBox[];
+  /** Grows the letter (portrait phones). */
   setUi: (ui: number) => void;
   tick: (elapsed: number, index: number) => void;
 }
@@ -65,7 +73,12 @@ export function makeStall(spec: StallSpec, color: string, palette: GamePalette):
 
   const label = makeTextSprite(spec.id, { color: palette.ink, background: palette.paper, border: color, size: 0.42 });
   const labelSize = label.scale.clone();
-  label.position.y = LABEL_Y;
+  const setUi = (ui: number) => {
+    label.scale.set(labelSize.x * ui, labelSize.y * ui, 1);
+    const d = (LABEL_GAP + label.scale.x / 2) / Math.SQRT2;
+    towardCamera(label.position.set(-d, LABEL_Y, d));
+  };
+  setUi(1);
   label.renderOrder = 7;
   label.material.depthTest = false;
   const ring = makeMarker(palette.nila, 0.62);
@@ -78,7 +91,8 @@ export function makeStall(spec: StallSpec, color: string, palette: GamePalette):
     id: spec.id,
     group,
     setSelected: (on) => (ring.visible = on),
-    setUi: (ui) => label.scale.set(labelSize.x * ui, labelSize.y * ui, 1),
+    setUi,
+    blockers: () => [boxAround(group.position, BODY.side, BODY.below, BODY.above), screenBox([label])],
     tick: (elapsed, i) => {
       deck.position.y = Math.sin(elapsed * 1.6 + i * 1.7) * 0.025;
       deck.rotation.z = Math.sin(elapsed * 1.1 + i) * 0.015;

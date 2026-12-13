@@ -4,29 +4,33 @@ import { makeTextSprite } from "../engine";
 import type { IsoStage } from "../engine/types";
 
 /**
- * In-world text size per orientation. Portrait phones fit the island to the
- * narrow width (24–30 px per world unit instead of 58), so every sign and
- * label grows there until it reads at about 12 px; the layout switches back
- * and forth on resize.
+ * In-world text size. Every sign and label grows with a multiplier chosen
+ * from the canvas: phones fit the island to the narrow width (24–34 px per
+ * world unit), so text grows there until it reads at about 12 px; larger
+ * canvases aim at up to 16 px. The layout follows every resize.
  */
 
 export interface Look {
   portrait: boolean;
-  /** Multiplier for every text sprite (1 on wide canvases). */
+  /** Multiplier for every text sprite. */
   text: number;
-  /** Portrait only: world height of the sign over each pad (see `planSigns`); empty on wide canvases. */
+  /** World height of the sign over each pad (see `planSigns`); empty until the first layout. */
   signY: number[];
 }
 
-/** Portrait text multiplier to start from, its bounds, and the target: text multiplier × CSS px per world unit. */
-export const PORTRAIT_TEXT = 1.85;
-const TEXT_RANGE = [1.4, 2.4] as const;
-const READABLE = 48;
+/** Text multiplier to start from and its bounds. */
+export const FIRST_TEXT = 1.4;
+const TEXT_RANGE = [0.8, 2.6] as const;
+/** World height of the smallest text sprite (signs and pier tags); its glyphs are 2/3 of it. */
+const SMALLEST = 0.38;
 
-/** Multiplier that makes the smallest sign (0.38 world units, glyph 2/3 of it) about 12 CSS px. */
-export const textFor = (perUnit: number) => clamp(READABLE / perUnit, ...TEXT_RANGE);
+/** Target glyph size in CSS px: a little over 12 on phones, growing with the canvas up to 16. */
+export const readablePx = (w: number, h: number) => clamp(Math.min(w, h) / 42, 12.4, 16);
 
-export const lookFor = (portrait: boolean): Look => ({ portrait, text: portrait ? PORTRAIT_TEXT : 1, signY: [] });
+/** Multiplier that brings the smallest text to `px` CSS px at `perUnit` CSS px per world unit. */
+export const textFor = (perUnit: number, px: number) => clamp((px * 1.5) / (SMALLEST * perUnit), ...TEXT_RANGE);
+
+export const lookFor = (portrait: boolean): Look => ({ portrait, text: 1, signY: [] });
 
 interface TextBase {
   sx: number;

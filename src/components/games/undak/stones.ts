@@ -2,13 +2,14 @@ import * as THREE from "three";
 import { makeBlock, makeMarker, pickable } from "../engine";
 import type { GamePalette } from "../engine";
 import type { Look } from "./look";
-import { dropObject, hitBox, label, retext } from "./sprites";
+import { STONE_HIT } from "./punden";
+import { hitBox, label, retext } from "./sprites";
 
 /**
  * An offering stone: an andesite block with a coloured cap and its carved
  * name above. It glides to wherever the session says it belongs, lifts and
- * bobs while held, and can carry a small tag telling how it compares with the
- * stone in hand (▼ lower, ▲ higher, = tied, ∥ incomparable), beside the name on phones.
+ * bobs while held, and its name can carry a sign telling how it compares with
+ * the stone in hand (▼ lower, ▲ higher, = tied, ∥ incomparable, ✕ clash).
  */
 
 const ANDESITE = "#8e8a82";
@@ -30,31 +31,24 @@ export function makeStone(id: string, text: string, color: string, palette: Game
   const cap = makeBlock(0.38, 0.06, 0.38, { color, halftone: 0.25 }, 0.04);
   cap.position.y = 0.34;
   body.add(block, cap);
-  body.scale.setScalar(view.grid.body);
-  const nameLook = { color: palette.ink, background: palette.paper, border: color, size: view.text(0.3) };
+  body.scale.setScalar(view.plan.grid.body);
+  const nameLook = { color: palette.ink, background: palette.paper, border: color, size: view.plan.size };
   const name = label(text, nameLook);
-  name.position.y = view.grid.labelY;
+  name.position.y = view.plan.grid.labelY;
   const ring = makeMarker(palette.nila, 0.4);
   ring.visible = false;
-  ring.scale.setScalar(view.grid.body);
-  const b = view.grid.body;
-  group.add(body, name, ring, hitBox(0.72 * b, 1.05 * b, 0.72 * b));
+  ring.scale.setScalar(view.plan.grid.body);
+  const b = view.plan.grid.body;
+  group.add(body, name, ring, hitBox(STONE_HIT.w * b, STONE_HIT.h * b, STONE_HIT.d * b));
 
   const home = new THREE.Vector3();
-  const look = { held: false, tag: null as THREE.Sprite | null, tagText: "" };
+  const look = { held: false, tagText: "" };
 
+  /** The comparison sign joins the name ("a ▼"): there is no room above it. */
   const setTag = (tagText: string | null) => {
     if ((tagText ?? "") === look.tagText) return;
     look.tagText = tagText ?? "";
-    // Phones have no room above the name: the sign joins it ("a ▼").
-    if (view.portrait) return retext(name, tagText ? `${text} ${tagText}` : text, nameLook);
-    if (look.tag) dropObject(look.tag);
-    look.tag = null;
-    if (!tagText) return;
-    const tag = label(tagText, { color: palette.paper, background: palette.ink, size: view.text(0.24) });
-    tag.position.y = view.grid.tagY;
-    look.tag = tag;
-    group.add(tag);
+    retext(name, tagText ? `${text} ${tagText}` : text, nameLook);
   };
 
   return {

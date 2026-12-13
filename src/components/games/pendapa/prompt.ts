@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { join, map, max, minBy, range } from "lodash-es";
+import { map, max } from "lodash-es";
 import type { GamePalette } from "../engine";
-import { signSprite } from "./hall";
+import { halves, LIFT, signSprite } from "./signs";
 import { at, TEXT, type Spots } from "./layout";
 import { disposeSprite } from "./tokens";
 
@@ -13,16 +13,6 @@ import { disposeSprite } from "./tokens";
 
 /** Widest line a portrait plate may use (world units). */
 const PLATE_MAX = 7;
-/** World height that shows as one screen unit (the camera looks down, so heights look shorter). */
-const LIFT = Math.sqrt(6) / 2;
-
-/** Splits text at the space that best balances the two lines. */
-const halves = (text: string): string[] => {
-  const words = text.split(" ");
-  const line = (from: number, to?: number) => join(words.slice(from, to), " ");
-  const cut = minBy(range(1, words.length), (i) => Math.abs(line(0, i).length - line(i).length));
-  return cut ? [line(0, cut), line(cut)] : [text];
-};
 
 interface Mode {
   spots: Spots;

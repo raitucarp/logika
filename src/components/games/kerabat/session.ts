@@ -46,7 +46,7 @@ export function createSession(ctx: GameContext<Spec, Labels>, state: SessionStat
   const ctl = createController({ spec, labels, state, reasons, out, flow, audit, actions, refresh });
   const timers = createTimers({ spec, labels, state, out, refresh, changed: flow.changed });
   const input = createInput(stage, state, ctl);
-  const framer = createFramer(stage, scene.box);
+  const framer = createFramer(stage, scene.box, scene.nameH);
 
   framer.fit();
   if (fresh) {

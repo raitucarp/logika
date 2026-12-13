@@ -1,6 +1,6 @@
 import { flatMap, map, max, maxBy } from "lodash-es";
 import { boardLines, choiceText, fill, nameLines, toolText } from "./text";
-import type { TextRatios } from "./portrait";
+import type { TextRatios } from "./plan";
 import type { Labels, Spec } from "./types";
 
 /** Width ratios of every text the phone layout must hold, measured by `measure` (sprite width at size 1). */

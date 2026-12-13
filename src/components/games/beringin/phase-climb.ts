@@ -5,7 +5,7 @@ import { climbChip, climbNote, climbPanel } from "./climb-text";
 import type { KidState } from "./climb-kids";
 import { addrLabel } from "./rules-address";
 import { forced, kidOf, type Kid } from "./rules-climb";
-import type { Ctx, Phase, Target } from "./state";
+import { kept, type Ctx, type Phase, type Target } from "./state";
 import { fill } from "./text";
 import type { ClimbSpec } from "./types";
 
@@ -20,7 +20,7 @@ import type { ClimbSpec } from "./types";
 export function climbPhase(ctx: Ctx, spec: ClimbSpec): Phase {
   const { labels, scene, state, tween } = ctx;
   const view = scene.climb;
-  const st = { r: 0, s: 0, lit: [] as number[], dead: [] as number[], lanterns: spec.lanterns, route: "", busy: false };
+  const st = kept(state, "climb", () => ({ r: 0, s: 0, lit: [] as number[], dead: [] as number[], lanterns: spec.lanterns, route: "", busy: false }));
   const round = () => spec.rounds[st.r];
   const kids = (): Kid[] => map(round()?.steps[st.s]?.kids ?? [], kidOf);
   const lab = (addr: string) => addrLabel(round().base, addr);
@@ -110,6 +110,12 @@ export function climbPhase(ctx: Ctx, spec: ClimbSpec): Phase {
       scene.showClimb();
       openRound(0);
     },
+    resume: () => {
+      scene.showClimb();
+      view?.reset(lab(st.route));
+      showStep();
+    },
+    busy: () => st.busy,
     tap: (t: Target | null) => {
       if (state.done) return;
       match(t ?? {})

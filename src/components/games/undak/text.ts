@@ -108,14 +108,14 @@ export function relNote(info: RoundInfo, labels: Labels, held: string, other: st
   return fill(template, { x: info.label(held), y: info.label(other), rel: info.glyph("<") });
 }
 
-/** Tag over a standing stone: where it must be relative to the stone in hand (`short`: the sign alone, set beside the name on phones). */
-export const tagOf = (labels: Labels, n: Need, short = false) =>
+/** Sign beside a standing stone's name: where it must be relative to the stone in hand. */
+export const tagOf = (labels: Labels, n: Need) =>
   match(n)
-    .with("below", () => (short ? labels.tagShortBelow : labels.tagBelow))
-    .with("above", () => (short ? labels.tagShortAbove : labels.tagAbove))
-    .with("tie", () => (short ? labels.tagShortTie : labels.tagTie))
-    .with("free", () => (short ? labels.tagShortFree : labels.tagFree))
-    .with("clash", () => (short ? labels.tagShortClash : labels.tagClash))
+    .with("below", () => labels.tagBelow)
+    .with("above", () => labels.tagAbove)
+    .with("tie", () => labels.tagTie)
+    .with("free", () => labels.tagFree)
+    .with("clash", () => labels.tagClash)
     .exhaustive();
 
 export const NEEDS: Need[] = ["below", "above", "tie", "free", "clash"];

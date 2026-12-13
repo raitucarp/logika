@@ -2,12 +2,9 @@ import * as THREE from "three";
 
 /**
  * World layout of the Ngada village plaza. Positions are given as `s` (along
- * the screen's horizontal) and `d` (depth, growing toward the viewer). The
- * house plots stand in a row across the stone plaza with their villagers
- * lined up in front; the stone stair and its queue are at the front left,
- * the thatcher behind it, the testimony board right beside the last house
- * and Ebu Lalu's council seat at the front right. The upper terrace and the
- * mountain behind are scenery only: the camera frames the playable band.
+ * the screen's horizontal) and `d` (depth, growing toward the viewer); the
+ * arrangements (`wide.ts`, `portrait.ts`) place everything by its spot on
+ * screen and `arrange.ts` turns those spots into ground points.
  */
 
 const S2 = Math.SQRT2;
@@ -29,77 +26,47 @@ export const STREET_YAW = Math.PI / 4;
 export const RISE = Math.sqrt(2 / 3);
 export const SINK = 1 / Math.sqrt(3);
 
-export const STEP = 3.1;
-const SLOT = 0.62;
-const YARD_D = 1.05;
-const QUEUE_D = 3.2;
-const QUEUE_STEP = 0.75;
-/** Every other villager stands one row further forward, so neighbouring name tags never overlap. */
-const ROW_D = 0.8;
-/** Name tag height above a villager on wide screens. */
-const TAG_Y = 1.24;
+/** Screen box in true-isometric screen units. */
+export interface ScreenBox {
+  sx0: number;
+  sx1: number;
+  sy0: number;
+  sy1: number;
+}
 
 export interface Layout {
   plots: number;
-  half: number;
-  plotS: (i: number) => number;
   plot: (i: number) => THREE.Vector3;
-  /** Spot of the k-th of n villagers in front of house i. */
+  /** Spot of the k-th of n villagers in front of house i, and the height of its name tag. */
   slot: (i: number, k: number, n: number) => THREE.Vector3;
+  lift: (i: number, k: number, n: number) => number;
+  /** Spot of the k-th villager in the gate queue, and the height of its name tag. */
   queue: (k: number) => THREE.Vector3;
+  queueLift: (k: number) => number;
   gate: THREE.Vector3;
   carpenter: THREE.Vector3;
   messenger: THREE.Vector3;
   board: THREE.Vector3;
   elder: THREE.Vector3;
-  /** Street-space extent of the ground. */
-  s0: number;
-  s1: number;
-  /** Height of a villager's name tag, in the yard of house i (k-th of n) or in the gate queue. */
-  lift: (i: number, k: number, n: number) => number;
-  queueLift: (k: number) => number;
-  /** The rearranged village of portrait phones (absent on wide screens). */
-  phone?: PhoneLayout;
-}
-
-/** Extra placements of the portrait arrangement (screen box in true-isometric screen units). */
-export interface PhoneLayout {
-  /** Local spots of a house's sign and of its numbered stake. */
+  /** Local spots of a house's sign and of its numbered stake (with the stake tag's height). */
   signAt: THREE.Vector3;
   stakeAt: THREE.Vector3;
   stakeY: number;
   /** Notice board grid: columns, column pitch, row height, rows and the panel's world height. */
-  board: { cols: number; pitch: number; row: number; rows: number; h: number };
+  grid: { cols: number; pitch: number; row: number; rows: number; h: number };
   /** Tag heights of the stair, the elder, the crier and the thatcher, and the spot of the k-th roof plaque. */
   tags: { gate: number; elder: number; news: number; roof: number };
   plaque: (k: number) => THREE.Vector3;
   /** How much the props of the stair, elder, crier and thatcher shrink. */
   props: number;
-  /** Depth extent of the plaza and of the lane under the queue. */
+  /** Street extent of the ground, depth extent of the plaza and of the queue's lane. */
+  s0: number;
+  s1: number;
   d0: number;
   d1: number;
   lane: [number, number];
-  box: { sx0: number; sx1: number; sy0: number; sy1: number };
-}
-
-export function makeLayout(plots: number): Layout {
-  const half = ((plots - 1) * STEP) / 2;
-  const plotS = (i: number) => (i - (plots - 1) / 2) * STEP;
-  return {
-    plots,
-    half,
-    plotS,
-    plot: (i) => at(plotS(i), 0),
-    slot: (i, k, n) => at(plotS(i) + (k - (n - 1) / 2) * SLOT, YARD_D + (k % 2) * ROW_D),
-    queue: (k) => at(-half - 0.7 + k * QUEUE_STEP, QUEUE_D + (k % 2) * ROW_D),
-    gate: at(-half - 1.65, QUEUE_D + ROW_D / 2),
-    carpenter: at(-half - 2.0, 0.55),
-    messenger: at(-half - 2.05, 1.95),
-    board: at(half + 3.05, 0.9),
-    elder: at(half + 1.35, 3.45),
-    s0: -half - 3.6,
-    s1: half + 5.0,
-    lift: () => TAG_Y,
-    queueLift: () => TAG_Y,
-  };
+  /** Depth of the house row when the hillside stands behind it (wide screens). */
+  hill: number | null;
+  /** Everything that must stay in frame. */
+  box: ScreenBox;
 }

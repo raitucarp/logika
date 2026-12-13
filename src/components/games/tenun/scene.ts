@@ -4,10 +4,10 @@ import { makeMarker } from "../engine";
 import type { IsoStage } from "../engine";
 import { makeCard, type CardText } from "./card";
 import { screenBox } from "./frame";
-import { extentsOf, FLOOR, SITE_TURN, toolSpot } from "./layout";
+import { extentsOf, FLOOR, SITE_TURN, TOOL_DX } from "./layout";
 import type { OrderInfo } from "./order";
 import { makePegboard, type Pegboard } from "./pegboard";
-import { orderPieces, spotsFor } from "./place";
+import { orderPieces, spotsFor, type Wide } from "./place";
 import type { PortraitPlan } from "./plan";
 import { buildScenery } from "./scenery";
 import { dropObject, label, retext, scaleText } from "./sprites";
@@ -41,7 +41,8 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
 
   const layer = {
     plan: null as PortraitPlan | null,
-    spots: spotsFor(ext, null),
+    wide: { k: 1, toolDx: TOOL_DX, toolX0: 0 } as Wide,
+    spots: spotsFor(ext, null, { k: 1, toolDx: TOOL_DX, toolX0: 0 }),
     scenery: null as ReturnType<typeof buildScenery> | null,
     rack: new THREE.Group(),
     boardKey: "",
@@ -51,7 +52,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     spools: new Map<string, Piece>(),
   };
   site.add(layer.group);
-  const k = () => layer.plan?.k ?? 1;
+  const k = () => layer.plan?.k ?? layer.wide.k;
 
   /** Fresh stations and spools for an order; the bench is rebuilt only when the board (or the arrangement) changes. */
   const setOrder = (info: OrderInfo, text: CardText) => {
@@ -66,7 +67,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     const { group, stations, spools } = orderPieces(info, layer.spots, labels, palette);
     scaleText(group, k());
     site.add(group);
-    card.setOrder(info, text, layer.plan);
+    card.setOrder(info, text, layer.plan, k());
     Object.assign(layer, { group, stations, spools });
   };
 
@@ -83,10 +84,10 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     aSign.position.x = pair ? total / 2 - aSign.scale.x / 2 : 0;
   };
 
-  /** Switches the arrangement (`null`: wide screens); the next `setOrder` rebuilds the per-order pieces. */
-  const setMode = (plan: PortraitPlan | null) => {
-    const at = spotsFor(ext, plan);
-    Object.assign(layer, { plan, spots: at, boardKey: "" });
+  /** Switches the arrangement (`null`: wide screens, laid out by `wide`); the next `setOrder` rebuilds the per-order pieces. */
+  const setMode = (plan: PortraitPlan | null, wide: Wide) => {
+    const at = spotsFor(ext, plan, wide);
+    Object.assign(layer, { plan, wide, spots: at, boardKey: "" });
     if (layer.scenery) dropObject(layer.scenery.group);
     layer.scenery = buildScenery(at.scenery, palette, labels.ferrySign, !plan);
     dropObject(layer.rack);
@@ -107,13 +108,13 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const reach = () => {
     site.updateMatrixWorld(true);
     const z = layer.spots.signZ;
-    const last = toolSpot(ext, ext.tools - 1);
+    const last = layer.spots.tool(ext.tools - 1);
     const local = layer.plan
       ? [new THREE.Vector3(0, 1, z - (0.2 * k()) / 0.577), new THREE.Vector3(0, 1, z + (0.2 * k()) / 0.577)]
       : [
           new THREE.Vector3(-ext.w / 2, 0, -ext.d / 2),
           new THREE.Vector3(ext.w / 2, 0, ext.d / 2),
-          new THREE.Vector3(0, 2.25, z),
+          new THREE.Vector3(0, layer.spots.signY[0] + 0.25, z),
           new THREE.Vector3(ext.cardX, FLOOR + 2.95, ext.cardZ - ext.d * 0.31 - 0.1),
           new THREE.Vector3(last.x + 0.7, FLOOR + 1.35, last.z + 0.5),
         ];

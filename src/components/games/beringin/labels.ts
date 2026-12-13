@@ -24,7 +24,7 @@ type PruneKeys =
 
 /** Lantern tasks. */
 type TaskKeys =
-  | "branchTag" | "branchesDone" | "btnClear" | "btnHang" | "chooseOnBoard" | "introBelow" | "introBranches"
+  | "branchesDone" | "btnClear" | "btnHang" | "chooseOnBoard" | "introBelow" | "introBranches"
   | "introChoose" | "introParent" | "introSuccessors" | "litList" | "okBelow" | "okBranch" | "okParent"
   | "okSuccessors" | "panelTasks" | "pickFirst" | "taskBelow" | "taskBranches" | "taskParent" | "taskSuccessors"
   | "tasksDone";

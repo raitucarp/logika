@@ -61,9 +61,9 @@ export function tallClimb(spec: Spec, labels: Labels, lh: number, stagger: boole
   const kids = flatMap(range(n), (i) => {
     const x = (i - (n - 1) / 2) * dx;
     const top = y + dy + nameY + lift(i, n);
-    return [rectAt(x, SX * top, w, lh, "kid"), rectAt(x, SX * (top + step + 0.04), w, lh, "chip"), rectAt(x, SX * (y + dy), 2 * BUD, 2 * BUD, "bud", false)];
+    return [rectAt(x, SX * top, w, lh, "kid"), rectAt(x, SX * (top + step + 0.04), w, lh, "chip"), rectAt(x, SX * (y + dy), 2 * BUD, 2 * BUD, "perch", false)];
   });
-  const rects = [...kids, rectAt(0, SX * (y + nameY), w, lh, "bonar"), rectAt(0, SX * y, 2 * BUD, 2 * BUD, "bud", false), rectAt(0, 0, 0.5, 0.1, "trunk", false)];
+  const rects = [...kids, rectAt(0, SX * (y + nameY), w, lh, "bonar"), rectAt(0, SX * y, 2 * BUD, 2 * BUD, "perch", false), rectAt(0, 0, 0.5, 0.1, "trunk", false)];
   const fog = nameY + 2 * step + step + 0.04 + lh / 2 + 0.3;
   return { look: { dx, dy, nameY, lift, chip: step + 0.04, fog, fogWidth: (n - 1) * dx + w + 1 }, rects };
 }

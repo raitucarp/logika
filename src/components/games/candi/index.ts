@@ -10,7 +10,7 @@ import { createLook } from "./look";
 import { act, take } from "./play-hands";
 import { emitHud, refreshAltars, type Ctx, type PlayState } from "./play-core";
 import { tryStep } from "./play-move";
-import { turnStep } from "./portrait";
+import { turnStep } from "./framing";
 import type { CandiLabels, CandiSpec, Coord } from "./types";
 import { buildWorld } from "./world";
 
@@ -89,8 +89,8 @@ export const candiGame: GameModule<CandiSpec, CandiLabels> = ({ stage: shared, l
     if (!action || state.done) return Boolean(action);
     match(action)
       .with({ kind: "move" }, ({ dir }) => {
-        const turn = look.turn();
-        const step = turn === null ? dir : turnStep(turn, dir);
+        const proj = look.proj();
+        const step = proj === null ? dir : turnStep(proj, dir);
         walker.queue = [() => add(state.pos, step)];
         void pump();
       })
@@ -109,7 +109,9 @@ export const candiGame: GameModule<CandiSpec, CandiLabels> = ({ stage: shared, l
     onKey,
     onPointer: (p) => {
       if (state.done) return;
-      const tile = stage.pickTile(p.clientX, p.clientY);
+      // A label sends the click to its own tile, not to the floor behind it.
+      const hit = stage.pick(p.clientX, p.clientY, look.labels()) ?? stage.pick(p.clientX, p.clientY);
+      const tile = (hit?.userData.tile as Coord | undefined) ?? stage.pickTile(p.clientX, p.clientY);
       const route = tile ? routeTo(ctx, tile) : [];
       if (p.kind === "move") {
         hover.visible = route.length > 0;
@@ -117,7 +119,6 @@ export const candiGame: GameModule<CandiSpec, CandiLabels> = ({ stage: shared, l
         return;
       }
       if (p.kind !== "down") return;
-      const hit = stage.pick(p.clientX, p.clientY);
       const bagIndex = hit?.userData.bagIndex;
       if (isNumber(bagIndex)) return act(ctx, bagIndex);
       const ownTile = tile && tile.x === state.pos.x && tile.z === state.pos.z;

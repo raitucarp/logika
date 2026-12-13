@@ -1,25 +1,16 @@
-import * as THREE from "three";
-import { compact, forEach, map, min, range } from "lodash-es";
-import { makeBlock, pickable } from "../engine";
+import type * as THREE from "three";
+import { compact, forEach, map, max } from "lodash-es";
+import { makeTextSprite, pickable } from "../engine";
 import type { GamePalette } from "../engine";
 import type { TextSpriteOptions } from "../engine/meshes";
 import { fill } from "./notation";
-import { retext, textSprite, dropObject } from "./sprites";
+import { dropSprite, retext, textSprite } from "./sprites";
 import type { Labels, Spec } from "./types";
 
 /**
  * Shore tools under the board: the sweep-net sign (toggles the tool) and the
- * hold: a "−  Palka: n peti  +" row with a pile of crates that grows with n.
+ * hold: a "−  Palka: n peti  +" row.
  */
-
-export interface DockRow {
-  sprites: THREE.Sprite[];
-  /** Horizontal screen offsets of the sprites inside the row. */
-  offsets: number[];
-  width: number;
-}
-
-const GAP = 0.12;
 
 export function buildDock(spec: Spec, labels: Labels, palette: GamePalette) {
   const style = {
@@ -34,25 +25,18 @@ export function buildDock(spec: Spec, labels: Labels, palette: GamePalette) {
   const minus = spec.hold ? pickable(textSprite(labels.holdMinus, style.button), { ui: "holdMinus" }) : null;
   const plus = spec.hold ? pickable(textSprite(labels.holdPlus, style.button), { ui: "holdPlus" }) : null;
 
-  const toolRow: DockRow | null = toolSign ? { sprites: [toolSign], offsets: [0], width: toolSign.scale.x } : null;
-  const holdRow: DockRow | null =
-    holdSign && minus && plus
-      ? (() => {
-          const reach = holdSign.scale.x / 2 + GAP + minus.scale.x / 2;
-          return { sprites: [minus, holdSign, plus], offsets: [-reach, 0, reach], width: holdSign.scale.x + 2 * (minus.scale.x + GAP) };
-        })()
-      : null;
-
-  const crates = new THREE.Group();
-  const pile = (n: number) => {
-    [...crates.children].forEach(dropObject);
-    forEach(range(min([n, 12]) ?? 0), (i) => {
-      const crate = makeBlock(0.26, 0.2, 0.26, { color: i % 2 ? palette.clay : "#d39a5e", halftone: 0.35 }, 0.03);
-      crate.position.set((i % 3) * 0.3 - 0.3, 0.12 + Math.floor(i / 6) * 0.21, (Math.floor(i / 3) % 2) * 0.3);
-      crates.add(crate);
-    });
+  /** Room a re-worded sign needs: the base width of its widest wording (read by `plan.ts`). */
+  const roomFor = (sign: THREE.Sprite | null, texts: string[], look: TextSpriteOptions) => {
+    if (!sign) return;
+    const probes = map(texts, (t) => makeTextSprite(t, look));
+    sign.userData.room = max(map(probes, (p) => p.scale.x));
+    forEach(probes, dropSprite);
   };
-  pile(spec.hold?.start ?? 0);
+  roomFor(toolSign, [fill(labels.sweepSign, { n: spec.sweeps ?? 0 }), fill(labels.sweepSignOn, { n: spec.sweeps ?? 0 })], style.tool);
+  roomFor(holdSign, [fill(labels.holdSign, { n: spec.hold?.max ?? 0 })], style.hold);
+
+  /** Sign rows under the board: the sweep sign alone, then "−  Palka  +". */
+  const rows = compact([toolSign ? [toolSign] : null, holdSign && minus && plus ? [minus, holdSign, plus] : null]);
 
   const shown = { tool: `false:${spec.sweeps ?? 0}` };
   /** Re-word the sweep sign only when its state really changed (it is called on every refresh). */
@@ -65,10 +49,8 @@ export function buildDock(spec: Spec, labels: Labels, palette: GamePalette) {
   const setHold = (n: number, locked: boolean) => {
     if (holdSign) retext(holdSign, fill(labels.holdSign, { n }), style.hold);
     forEach(compact([minus, plus]), (b) => (b.visible = !locked));
-    pile(n);
   };
 
-  return { rows: compact([toolRow, holdRow]), crates, setTool, setHold, sprites: compact([toolSign, minus, holdSign, plus]) };
+  return { rows, setTool, setHold, sprites: compact([toolSign, minus, holdSign, plus]) };
 }
 
-export const rowWidths = (rows: DockRow[]) => map(rows, "width");

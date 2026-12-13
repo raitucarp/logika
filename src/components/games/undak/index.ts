@@ -5,8 +5,8 @@ import { createController } from "./controller";
 import { createFlow } from "./flow";
 import { createFramer } from "./frame";
 import { createInput } from "./input";
-import { extentsOf, LANDSCAPE_GRID } from "./layout";
-import { isPortrait, lookFor } from "./look";
+import { roomOf } from "./layout";
+import { layoutKey, lookFor } from "./look";
 import { measureTexts } from "./measure";
 import { roundInfo } from "./round";
 import { buildScene } from "./scene";
@@ -22,9 +22,10 @@ import type { Labels, Spec } from "./types";
  * terrace, incomparable stones may share one, tied stones of a preorder must.
  * Build each punden as low as the order and the terrace width allow, burn or
  * carve the diagonal slips to turn ≤ into < and back, and strike the gong when
- * no punden can satisfy the rules. On phones the boards, the yard, the elder
- * and the gong stack above and below the punden; turning the screen rebuilds
- * the hill in the other layout and keeps the session going.
+ * no punden can satisfy the rules. On portrait canvases the boards, the
+ * yard, the elder and the gong stack above and below the punden, on wide ones
+ * they stand beside it; resizing rebuilds the hill (labels sized from the
+ * canvas pixels) and keeps the session going.
  */
 export const undakGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
   const spec = level.spec;
@@ -32,10 +33,11 @@ export const undakGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
   const alive = () => life.alive;
   const tween = createTweener(stage);
   const infos = map(spec.rounds, roundInfo);
-  const room = extentsOf(spec, LANDSCAPE_GRID);
+  const room = roomOf(spec);
   const measures = measureTexts(spec, labels, room.terraces);
-  const lookNow = () => lookFor(measures, room, stage.canvas.clientWidth, stage.canvas.clientHeight);
-  const scene = buildScene(stage, spec, labels, lookNow());
+  const size = () => [stage.canvas.clientWidth, stage.canvas.clientHeight] as const;
+  const laid = { key: layoutKey(...size()) };
+  const scene = buildScene(stage, spec, labels, lookFor(measures, room, ...size()));
   const state = createState(spec, infos[0]);
   const view = createView(spec, labels, scene, () => infos[state.round] ?? infos[0]);
   const refresh = () => view.sync(state);
@@ -51,11 +53,13 @@ export const undakGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
   flow.hud();
   flow.intro();
 
-  /** A canvas that crossed the portrait line gets the other layout, stones where the session has them. */
+  /** A canvas that changed shape or size gets its own layout and label size, stones where the session has them. */
   const relayout = () => {
-    if (isPortrait(stage.canvas.clientWidth, stage.canvas.clientHeight) === scene.look.portrait) return;
+    const key = layoutKey(...size());
+    if (key === laid.key) return;
+    laid.key = key;
     scene.dispose();
-    Object.assign(scene, buildScene(stage, spec, labels, lookNow()));
+    Object.assign(scene, buildScene(stage, spec, labels, lookFor(measures, room, ...size())));
     scene.setRound(infos[state.round] ?? infos[0]);
     refresh();
     scene.settle();

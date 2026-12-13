@@ -11,8 +11,8 @@ import { dropObject, sign, SIZE, txt } from "./sprites";
  * "Meze ≁ Wea"). Lines that name the chosen villager light up, a "not kin"
  * testimony contradicted by a chain glows red, struck lies are greyed out,
  * and a footer says how much news is still on its way. Every line can be
- * pointed at (its meaning) and, when testimonies clash, struck out. On
- * portrait phones the board is a wide grid: the title, then the lines.
+ * pointed at (its meaning) and, when testimonies clash, struck out. The
+ * board is a grid read row by row: the title, the lines, then the footer.
  */
 
 export type LineTone = "plain" | "mine" | "clash" | "struck";
@@ -24,13 +24,11 @@ export interface BoardLine {
 }
 
 export const BASE_Y = 0.3;
-const WIDTH = 2.7;
 
-export function buildBoard(root: THREE.Group, layout: Layout, palette: GamePalette, title: string, rows: number, ui: number) {
-  const grid = layout.phone?.board;
-  const row = grid ? grid.row : txt(SIZE.head, ui);
-  const height = grid ? grid.h : 0.7 + rows * row;
-  const width = grid ? grid.cols * grid.pitch + 0.25 : WIDTH;
+export function buildBoard(root: THREE.Group, layout: Layout, palette: GamePalette, title: string, ui: number) {
+  const { grid } = layout;
+  const height = grid.h;
+  const width = grid.cols * grid.pitch + 0.25;
   const group = new THREE.Group();
   group.position.copy(layout.board);
   const wood = makeRisoMaterial({ color: "#8a5a36" });
@@ -43,13 +41,13 @@ export function buildBoard(root: THREE.Group, layout: Layout, palette: GamePalet
   panel.rotation.y = STREET_YAW;
   panel.position.y = BASE_Y;
   const top = BASE_Y + height;
-  /** Grid cell j on phones (local to the line holder, which stands 0.15 in front of the panel). */
-  const cell = (j: number, g: NonNullable<typeof grid>) => {
-    const screen = RISE * top - 0.06 - g.row / 2 - Math.floor(j / g.cols) * g.row;
-    return at(((j % g.cols) - (g.cols - 1) / 2) * g.pitch, 0, (screen + SINK * 0.15) / RISE);
+  /** Grid cell j (local to the line holder, which stands 0.15 in front of the panel). */
+  const cell = (j: number) => {
+    const screen = RISE * top - 0.06 - grid.row / 2 - Math.floor(j / grid.cols) * grid.row;
+    return at(((j % grid.cols) - (grid.cols - 1) / 2) * grid.pitch, 0, (screen + SINK * 0.15) / RISE);
   };
   const head = sign(title, { color: palette.paper, background: palette.nila, border: palette.ink, size: txt(SIZE.head, ui) });
-  head.position.copy(grid ? cell(0, grid).add(at(0, 0.15)) : at(0, 0.1, top + 0.1));
+  head.position.copy(cell(0).add(at(0, 0.15)));
   group.add(panel, head, ...posts);
   root.add(group);
   const lines = new THREE.Group();
@@ -75,12 +73,11 @@ export function buildBoard(root: THREE.Group, layout: Layout, palette: GamePalet
       const s = sign(it.text, { ...look(it.tone), size: txt(SIZE.line, ui) });
       // The pill itself is the click target: a wider hit volume would reach over the neighbouring lines.
       holder.add(s);
-      if (grid) holder.position.copy(cell(k + 1, grid));
-      else holder.position.y = top - 0.4 - k * row;
+      holder.position.copy(cell(k + 1));
       return holder;
     });
     const tail = footer ? [sign(footer, { color: palette.paper, background: palette.gold, border: palette.ink, size: txt(SIZE.footer, ui) })] : [];
-    forEach(tail, (s) => (grid ? s.position.copy(cell(items.length + 1, grid)) : (s.position.y = top - 0.4 - items.length * row)));
+    forEach(tail, (s) => s.position.copy(cell(items.length + 1)));
     if (sprites.length + tail.length) lines.add(...sprites, ...tail);
   };
 

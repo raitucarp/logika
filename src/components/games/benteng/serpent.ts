@@ -3,6 +3,7 @@ import { forEach, groupBy, map, range, toPairs } from "lodash-es";
 import { makeBlock, makeTextSprite, shadowed } from "../engine";
 import type { GamePalette } from "../engine/types";
 import type { BeadKit } from "./beads";
+import { SEA_EDGE } from "./frame";
 import { markText } from "./look";
 import type { PathGeo } from "./path";
 import { streamPreview } from "./rules";
@@ -33,7 +34,7 @@ export function makeSerpentView(unit: Unit, path: PathGeo, palette: GamePalette,
     eye.position.set(dx, 0.4, 0.2);
     return eye;
   });
-  const sign = makeTextSprite(streamPreview(unit.label, unit.beads), { background: palette.paper, border: palette.nila, size: 0.36 });
+  const sign = makeTextSprite(streamPreview(unit.label, unit.beads), { background: palette.paper, border: palette.nila, size: 0.4 });
   sign.position.y = 0.95;
   head.add(skull, ...eyes, markText(sign));
   shadowed(head, true, false);
@@ -56,6 +57,7 @@ export function makeSerpentView(unit: Unit, path: PathGeo, palette: GamePalette,
   const update = (u: Unit, elapsed: number) => {
     const at = path.at(u.s);
     head.position.set(at.x, 0.05 + Math.sin(elapsed * 3) * 0.04, at.z);
+    sign.visible = at.x >= SEA_EDGE;
     bodies.forEach(({ mesh, indices }) => {
       forEach(indices, (k, slot) => {
         const s = u.s - (k + 1) * SPACING;

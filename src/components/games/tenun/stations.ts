@@ -59,12 +59,13 @@ export function makeStation(lines: string[], ys: number[], top: string, palette:
     sign.position.y = ys[i] ?? 1.12;
     return sign;
   });
-  group.add(body, ...signs, hitBox(1.3, 1.35, 0.95));
+  // Low hit volume: the signs answer clicks themselves, so the box never covers the bench pegs behind.
+  group.add(body, ...signs, hitBox(1.3, 0.95, 0.95));
   return bouncy(group, body);
 }
 
-/** A spool of thread on the rack, wound in its ink, with its name. */
-export function makeSpool(id: string, ink: string, palette: GamePalette) {
+/** A spool of thread on the rack, wound in its ink, with its name (above it, or beside it when spools stand one behind another). */
+export function makeSpool(id: string, ink: string, palette: GamePalette, tagAt: { x: number; y: number }) {
   const group = pickable(new THREE.Group(), { spool: id });
   const body = new THREE.Group();
   const flangeGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.06, 16);
@@ -78,8 +79,8 @@ export function makeSpool(id: string, ink: string, palette: GamePalette) {
   wound.position.y = 0.29;
   body.add(wound, ...flanges);
   const tag = label(id, { color: palette.ink, background: palette.paper, border: ink, size: 0.32 });
-  tag.position.y = 0.92;
-  group.add(body, tag, hitBox(0.8, 1.1, 0.8));
+  tag.position.set(tagAt.x, tagAt.y, 0);
+  group.add(body, tag, hitBox(0.7, 0.75, 0.6));
   const piece = bouncy(group, body);
   return {
     ...piece,

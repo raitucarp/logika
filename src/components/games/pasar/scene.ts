@@ -42,19 +42,24 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const merchant = makeMerchant(palette);
   merchant.group.position.set(PIER.x1 - 0.35, 0.04, rows + 0.9);
 
-  const quayX = cols + 0.15;
+  // On the wharf, right of every stall on screen, so the signs never cover a stall.
   const inspector = makeInspector(labels.checkSign, palette);
-  inspector.group.position.set(quayX, 0.04, 0.1);
+  inspector.group.position.set(cols + 0.8, 0.04, -0.5);
   const most = max(map(spec.contracts, "budget")) ?? 1;
   const spool = makeSpool(most, palette);
-  spool.group.position.set(quayX + 0.3, 0.04, 1.2);
+  spool.group.position.set(cols + 1.1, 0.04, rows - 0.6);
   const reject = makeRejectPost(labels.rejectSign, palette);
-  reject.group.position.set(quayX + 0.1, 0.04, rows - 0.9);
+  reject.group.position.set(cols + 1.8, 0.04, rows - 1.6);
   const hover = makeMarker(palette.ink, 0.5);
   hover.visible = false;
   root.add(board.group, merchant.group, inspector.group, spool.group, reject.group, hover);
 
-  const ribbons = createRibbons(root, spec, palette, colorOf, (e) => fill(labels.bannedMark, { e: arrow(e) }));
+  /** Set by the portrait layout, which moves the fixtures clear of the market itself. */
+  const mode = { portrait: false };
+  const ribbons = createRibbons(root, spec, palette, colorOf, (e) => fill(labels.bannedMark, { e: arrow(e) }), () => [
+    ...flatMap([...stalls.values()], (s) => s.blockers()),
+    ...(mode.portrait ? [] : [...inspector.blockers(), ...reject.blockers()]),
+  ]);
 
   /** Room the highest ribbon arcs need. */
   const reach = flatMap(spec.stalls, (a) =>
@@ -78,7 +83,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     merchant.figure.position.y = Math.max(0, Math.sin(elapsed * 2.2)) * 0.03;
   };
 
-  return { scenery, stalls, board, inspector, spool, merchant, reject, hover, ribbons, colorOf, marketBox, frameBox, tick };
+  return { mode, scenery, stalls, board, inspector, spool, merchant, reject, hover, ribbons, colorOf, marketBox, frameBox, tick };
 }
 
 export type Scene = ReturnType<typeof buildScene>;

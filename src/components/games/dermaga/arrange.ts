@@ -1,52 +1,42 @@
 import type * as THREE from "three";
-import { BOAT_SIGN } from "./boat";
-import { setCrateTall } from "./crate";
+import { sizeCrateText } from "./crate";
 import { placeDepot } from "./depot";
-import { depotX } from "./layout";
-import { LAND_LANE, TALL_LANE } from "./lane";
-import { placeSigns } from "./signs";
-import { TALL, TURN, depotRow, tallPier, tallShore, zAtScreen } from "./tall";
+import { LANE } from "./lane";
+import { PLAN, TURN, depotRow, pierPlacement, shorePlacement, zAtScreen, type Plan } from "./plan";
+import { placeBoard, placeSigns } from "./signs";
 import { sizeText } from "./text";
 import type { World } from "./types";
 
-const place = (o: THREE.Object3D, at?: { position: [number, number, number]; scale: [number, number, number] }) => {
-  o.position.set(...(at?.position ?? [0, 0, 0]));
-  o.scale.set(...(at?.scale ?? [1, 1, 1]));
+const place = (o: THREE.Object3D, at: { position: [number, number, number]; scale: [number, number, number] }) => {
+  o.position.set(...at.position);
+  o.scale.set(...at.scale);
 };
 
-/** The boat and its label: on the boat in landscape; in portrait, below the belt from the left edge. */
+/** The boat at the start of the belt, its label below the belt from the left edge. */
 function placeBoat(w: World) {
-  const { boat, tall, scene, stage } = w;
-  boat.position.copy(w.lane.boat);
-  boat.scale.setScalar(tall ? TALL.boat.scale : 1);
+  const { boat, scene, stage } = w;
+  boat.position.copy(LANE.boat);
+  boat.scale.setScalar(PLAN.boat.scale);
   const sign = scene.boatSign;
-  (tall ? stage.root : boat).add(sign);
-  sizeText(sign, tall ? TALL.size.boat : BOAT_SIGN.size);
-  if (tall) sign.position.set(TALL.left + sign.scale.x / 2, 0, zAtScreen(TALL.boatLabelY));
-  else sign.position.copy(BOAT_SIGN.at);
+  stage.root.add(sign);
+  sizeText(sign, PLAN.size.boat * w.plan.f);
+  sign.position.set(PLAN.left + sign.scale.x / 2, 0, zAtScreen(PLAN.boatLabelY));
 }
 
 /**
- * Lay the harbour out for the screen shape: the landscape diorama as built,
- * or the portrait one (root turned, see `tall.ts`). Safe to call again at any
+ * Lay the harbour out for `plan` (see `plan.ts`). Safe to call again at any
  * time; crates on the belt follow the lane on the next frame.
  */
-export function arrange(w: World, tall: boolean) {
+export function arrange(w: World, plan: Plan) {
   const { stage, depots, scene } = w;
-  const count = depots.length;
-  w.tall = tall;
-  w.lane = tall ? TALL_LANE : LAND_LANE;
-  stage.root.rotation.y = tall ? TURN : 0;
-  place(scene.pier, tall ? tallPier : undefined);
-  place(scene.shore, tall ? tallShore(count) : undefined);
-  scene.extras.visible = !tall;
-  scene.gulls.visible = !tall;
-  scene.board.visible = tall;
-  const row = depotRow(count);
-  depots.forEach((d) =>
-    placeDepot(d, tall ? { x: row.x(d.index), z: row.z, scale: row.scale } : { x: depotX(d.index, count), z: 0, scale: 1 }, tall)
-  );
+  w.plan = plan;
+  stage.root.rotation.y = TURN;
+  place(scene.pier, pierPlacement);
+  place(scene.shore, shorePlacement(plan));
+  const row = depotRow(depots.length);
+  depots.forEach((d) => placeDepot(d, { x: row.x(d.index), z: row.z, scale: row.scale }, plan.f));
   placeBoat(w);
-  w.crates.forEach((c) => setCrateTall(c, tall));
+  w.crates.forEach((c) => sizeCrateText(c, plan.f));
+  placeBoard(w);
   placeSigns(w, false);
 }

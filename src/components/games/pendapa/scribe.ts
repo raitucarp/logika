@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { makeBlock, makeFigure, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { signSprite } from "./hall";
+import { signSprite } from "./signs";
 import { FACE, plaqueYs, TEXT } from "./layout";
 import { hitMaterial } from "./tokens";
 import type { ArchiveSpec, Coding, Labels } from "./types";
@@ -33,19 +33,22 @@ export function makeScribe(coding: Coding, archive: ArchiveSpec | undefined, lab
   chest.position.set(0.5 * side, 0, 0);
   const trim = makeBlock(0.7, 0.07, 0.6, { color: palette.gold, halftone: 0.2, metalness: 0.4 }, 0.04);
   trim.position.set(0.5 * side, 0.36, 0);
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.4, 1.2), hitMaterial());
-  hit.position.y = 0.7;
+  // The click volume hugs the desk and the chest, so it does not reach toward the middle of the floor.
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.4, 1.2), hitMaterial());
+  hit.position.set(0.15 * side, 0.7, 0);
   inner.add(figure, desk, lontar, chest, trim, hit);
 
-  // Plaques lean toward the outer corner, leaving the middle of the floor clear.
-  const lean = new THREE.Vector3(side, 0, -side).multiplyScalar(0.25);
   const name = signSprite(scribeName(coding, labels), palette, ink, palette.paper, TEXT.title);
   const rule = signSprite(scribeRule(coding, labels), palette, palette.paper, palette.ink, TEXT.sign);
   const plaque = archive ? signSprite(archive.sign, palette, palette.paperDeep, palette.ink, TEXT.small) : null;
   group.add(inner, name, rule, ...(plaque ? [plaque] : []));
-  /** Stacks the three plaques above the scribe for text scale `ui` (the sprites themselves are resized by `restyle`). */
-  const stack = (ui: number) => {
+  /**
+   * Stacks the three plaques above the scribe for text scale `ui` (the sprites themselves are resized by `restyle`).
+   * On wide canvases they lean toward the outer corner, leaving the middle of the floor clear.
+   */
+  const stack = (ui: number, portrait = false) => {
     const y = plaqueYs(ui);
+    const lean = new THREE.Vector3(side, 0, -side).multiplyScalar(portrait ? 0 : 0.25);
     name.position.set(lean.x, y.name, lean.z);
     rule.position.set(lean.x, y.rule, lean.z);
     plaque?.position.set(lean.x, y.archive, lean.z);

@@ -53,13 +53,10 @@ function makeBackdrop(w: number, h: number, palette: GamePalette) {
   return s;
 }
 
-export function createBoard(root: THREE.Group, palette: GamePalette, ui = 1) {
+export function createBoard(root: THREE.Group, palette: GamePalette) {
   const group = new THREE.Group();
   root.add(group);
-  const pad = 0.16 * ui;
-  const cellGap = 0.12 * ui;
-  const rowGap = 0.07 * ui;
-  const st = { sx: 0, sy: 0, key: "", rows: [] as THREE.Sprite[][], backdrop: null as THREE.Sprite | null, w: 0, h: 0 };
+  const st = { ui: 1, shown: true, sx: 0, sy: 0, key: "", rows: [] as THREE.Sprite[][], backdrop: null as THREE.Sprite | null, w: 0, h: 0 };
 
   const sprite = (c: Cell) => {
     const look = match(c.tone)
@@ -70,14 +67,16 @@ export function createBoard(root: THREE.Group, palette: GamePalette, ui = 1) {
       .with("button", () => ({ color: palette.ink, background: palette.gold, border: palette.ink, size: TEXT.button }))
       .with("muted", () => ({ color: palette.inkSoft, background: palette.paper, border: palette.inkSoft, size: TEXT.line }))
       .exhaustive();
-    const s = makeTextSprite(c.text, { ...look, size: look.size * ui });
+    const s = makeTextSprite(c.text, { ...look, size: look.size * st.ui });
     s.material.depthTest = false;
     s.renderOrder = 7;
+    s.visible = st.shown;
     return c.data ? pickable(s, c.data) : s;
   };
 
   /** Puts every sign (and the backdrop) in place below the top-left corner. */
   const layout = () => {
+    const [pad, cellGap, rowGap] = map([0.16, 0.12, 0.07], (k) => k * st.ui);
     const heights = map(st.rows, (r) => max(map(r, (s) => s.scale.y)) ?? 0);
     const widths = map(st.rows, (r) => sumBy(r, (s) => s.scale.x) + cellGap * Math.max(0, r.length - 1));
     st.w = (max(widths) ?? 0) + 2 * pad;
@@ -116,12 +115,27 @@ export function createBoard(root: THREE.Group, palette: GamePalette, ui = 1) {
     layout();
   };
 
+  /** New text scale: the signs grow or shrink in place and the panel is laid out again. */
+  const setUi = (ui: number) => {
+    forEach(flatMap(st.rows), (s) => s.scale.multiplyScalar(ui / st.ui));
+    st.ui = ui;
+    layout();
+  };
+
+  /** Shows or hides the panel (hidden signs cannot be clicked either). */
+  const setShown = (on: boolean) => {
+    st.shown = group.visible = on;
+    forEach(flatMap(st.rows), (s) => {
+      s.visible = on;
+    });
+  };
+
   const size = () => ({ w: st.w, h: st.h });
   const center = () => fromScreen(st.sx + st.w / 2, st.sy - st.h / 2, PANEL_Y);
   /** Clickable signs (for picking without the rest of the scene in the way). */
   const targets = () => flatMap(st.rows);
 
-  return { group, place, sync, size, center, targets };
+  return { group, place, sync, setUi, setShown, size, center, targets };
 }
 
 export type Board = ReturnType<typeof createBoard>;

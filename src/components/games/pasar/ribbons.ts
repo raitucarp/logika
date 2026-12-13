@@ -2,15 +2,18 @@ import * as THREE from "three";
 import { forEach, map } from "lodash-es";
 import { makeRisoMaterial, makeTextSprite, pickable } from "../engine";
 import type { GamePalette } from "../engine";
+import type { ScreenBox } from "./frame";
 import { edgeKey } from "./rules";
 import { ANCHOR_Y, LOOP_Y } from "./stall";
+import { spreadTags, type TagSpot } from "./tags";
 import type { Edge, Spec } from "./types";
 
 /**
  * Trade ribbons on the water: an arched ribbon with an arrowhead for x→y
  * (each direction bows to its own side, so a→b and b→a never overlap), a
  * ring around the roof for the loop x→x, gold guild ribbons, faint "owed"
- * ribbons for obligations and red tags for forbidden ribbons. New ribbons
+ * ribbons for obligations and red tags for forbidden ribbons (kept off the
+ * stalls, letters and fixtures `blocked` lists). New ribbons
  * unroll from their stall.
  */
 
@@ -42,7 +45,7 @@ export interface RibbonSet {
   contract: number;
 }
 
-export function createRibbons(root: THREE.Group, spec: Spec, palette: GamePalette, colorOf: (id: string) => string, bannedText: (e: Edge) => string) {
+export function createRibbons(root: THREE.Group, spec: Spec, palette: GamePalette, colorOf: (id: string) => string, bannedText: (e: Edge) => string, blocked: () => ScreenBox[]) {
   const group = new THREE.Group();
   root.add(group);
   const head = new THREE.ConeGeometry(0.08, 0.22, 8);
@@ -87,12 +90,11 @@ export function createRibbons(root: THREE.Group, spec: Spec, palette: GamePalett
     return holder;
   };
 
-  const tag = (e: Edge) => {
-    const s = makeTextSprite(bannedText(e), { color: palette.paper, background: palette.soga, border: palette.ink, size: 0.4 * seen.ui });
-    s.position.copy(e[0] === e[1] ? anchorOf(e[0]).setY(LOOP_Y + 0.1) : curveOf(anchorOf(e[0]), anchorOf(e[1])).getPoint(0.5));
-    s.renderOrder = 6;
-    s.material.depthTest = false;
-    return s;
+  const tag = (e: Edge): TagSpot => {
+    const sprite = makeTextSprite(bannedText(e), { color: palette.paper, background: palette.soga, border: palette.ink, size: 0.4 * seen.ui });
+    sprite.renderOrder = 6;
+    sprite.material.depthTest = false;
+    return { sprite, path: e[0] === e[1] ? null : curveOf(anchorOf(e[0]), anchorOf(e[1])), at: anchorOf(e[0]).setY(LOOP_Y + 0.1) };
   };
 
   const clear = () => {
@@ -119,7 +121,7 @@ export function createRibbons(root: THREE.Group, spec: Spec, palette: GamePalett
     const laid = map(set.laid, (e) => ribbon(e, inks.get(e[0]) ?? gold, 0.03, { edge: edgeKey(e) }, !before.has(edgeKey(e))));
     const fixed = map(set.fixed, (e) => ribbon(e, gold, 0.042, { edge: edgeKey(e) }, fresh));
     const ghosts = map(set.ghosts, (e) => ribbon(e, ghost, 0.024, { ghost: edgeKey(e) }, false));
-    const tags = map(set.banned, tag);
+    const tags = spreadTags(map(set.banned, tag), blocked());
     const all = [...fixed, ...laid, ...ghosts, ...tags];
     if (all.length) group.add(...all);
     Object.assign(seen, { key, keys: new Set(map(set.laid, edgeKey)), contract: set.contract });

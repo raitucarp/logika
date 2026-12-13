@@ -3,20 +3,26 @@ import { flatMap, map, max, min } from "lodash-es";
 import type { IsoStage, TileCoord } from "../engine";
 
 /**
- * Screen-space helpers for the true-isometric camera and the portrait
- * framing. Portrait canvases leave the top 22% free for the title and the
- * HUD chips (both wrap to two rows there) and the bottom 11% for the
- * "Peta babak" / "Ulangi babak" buttons; the stage widens portrait views by
- * 1.25 / aspect itself, so the half height handed to it is divided by that.
+ * Screen-space helpers for the true-isometric camera and the framing. The
+ * view keeps bands free (in CSS px): the title and HUD chips at the top
+ * (two rows each on phones, one on tablets, ~16% on wide canvases) and the
+ * "Peta babak" / "Ulangi babak" buttons at the bottom. The stage widens
+ * portrait views by 1.25 / aspect itself, so the half height handed to it
+ * is divided by that.
  */
 
 const S2 = Math.SQRT2;
 const S6 = Math.sqrt(6);
 export const PORTRAIT_ASPECT = 1.1;
-const TOP = 0.22;
-const BOTTOM = 0.11;
 const WIDEN = 1.25;
 export const MARGIN = 0.25;
+/** Below this canvas width the title and the HUD chips wrap to two rows each. */
+const NARROW = 500;
+const FOOT_PX = 52;
+
+/** Free bands (CSS px) at the top and bottom of a canvas. */
+export const bandsFor = (w: number, h: number) =>
+  w / h < PORTRAIT_ASPECT ? { top: w < NARROW ? 108 : 84, bottom: FOOT_PX } : { top: Math.round(0.16 * h), bottom: FOOT_PX };
 
 export interface ScreenPoint {
   sx: number;
@@ -83,19 +89,21 @@ export const unionBox = (a: ScreenBox, b: ScreenBox): ScreenBox => ({
 });
 
 /**
- * Portrait view on `box`: the camera target, the half height for
- * `stage.setView`, and the screen rectangle the canvas really shows
- * (`hh` above and below `mid`, `hh × aspect` left and right).
+ * View on `box` for a `w` × `h` canvas: the camera target, the half height
+ * for `stage.setView`, the pixels per screen unit, and the screen rectangle
+ * the canvas really shows (`hh` above and below `mid`, `hh × aspect` across).
  */
-export function portraitView(box: ScreenBox, aspect: number) {
-  const halfW = (box.sx1 - box.sx0) / 2 + MARGIN;
-  const halfH = (box.sy1 - box.sy0) / 2 + MARGIN;
-  const hh = Math.max(halfW / aspect, halfH / (1 - TOP - BOTTOM));
-  const mid = { sx: (box.sx0 + box.sx1) / 2, sy: (box.sy0 + box.sy1) / 2 + (TOP - BOTTOM) * hh };
-  return { center: groundAt(mid.sx, mid.sy), half: (hh * aspect) / WIDEN, hh, mid };
+export function viewFor(box: ScreenBox, w: number, h: number) {
+  const { top, bottom } = bandsFor(w, h);
+  const aspect = w / h;
+  const ppu = Math.min(w / (box.sx1 - box.sx0 + 2 * MARGIN), (h - top - bottom) / (box.sy1 - box.sy0 + 2 * MARGIN));
+  const hh = h / (2 * ppu);
+  const mid = { sx: (box.sx0 + box.sx1) / 2, sy: (box.sy0 + box.sy1) / 2 + (top - bottom) / (2 * ppu) };
+  const widen = aspect < PORTRAIT_ASPECT ? WIDEN / aspect : 1;
+  return { center: groundAt(mid.sx, mid.sy), half: hh / widen, hh, mid, ppu };
 }
 
-export type PortraitView = ReturnType<typeof portraitView>;
+export type View = ReturnType<typeof viewFor>;
 
 /**
  * Calls `arrange(width, height)` whenever the canvas size changes (checked

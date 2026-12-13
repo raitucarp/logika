@@ -67,23 +67,38 @@ export function screenBox(root: THREE.Object3D, extra: THREE.Vector3[]): ScreenB
   };
 }
 
-/** Canvas share of the HUD chips (top) and the overlay buttons (bottom) on portrait phones, in CSS px or shares. */
-const PORTRAIT_BANDS = { top: 0.22, topPx: 108, bottom: 0.11, bottomPx: 50, sidePx: 6 };
+/** CSS px kept free for the HUD chips (top) and the overlay buttons (bottom): phones wrap the HUD to more rows than tablets. */
+const portraitBands = (w: number) => ({ top: w < 500 ? 108 : 84, bottom: 52, side: 6 });
 
-/** Pixels per screen unit and the screen point at the canvas centre that put `box` in the free band of a portrait canvas. */
-export function portraitView(box: ScreenBox, w: number, h: number) {
-  const top = Math.max(PORTRAIT_BANDS.top * h, PORTRAIT_BANDS.topPx);
-  const bottom = Math.max(PORTRAIT_BANDS.bottom * h, PORTRAIT_BANDS.bottomPx);
-  const free = h - top - bottom;
-  const ppu = Math.min((w - 2 * PORTRAIT_BANDS.sidePx) / (box.sx1 - box.sx0 + 2 * MARGIN), free / (box.sy1 - box.sy0 + 2 * MARGIN));
-  return { ppu, sx: (box.sx0 + box.sx1) / 2, sy: (box.sy0 + box.sy1) / 2 + (top + free / 2 - h / 2) / ppu };
+export interface View {
+  /** CSS px per screen unit. */
+  ppu: number;
+  /** Screen point shown at the canvas centre. */
+  sx: number;
+  sy: number;
+}
+
+/** The view that puts `box` in the free band of a portrait canvas. */
+export function portraitView(box: ScreenBox, w: number, h: number): View {
+  const b = portraitBands(w);
+  const free = h - b.top - b.bottom;
+  const ppu = Math.min((w - 2 * b.side) / (box.sx1 - box.sx0 + 2 * MARGIN), free / (box.sy1 - box.sy0 + 2 * MARGIN));
+  return { ppu, sx: (box.sx0 + box.sx1) / 2, sy: (box.sy0 + box.sy1) / 2 + (b.top + free / 2 - h / 2) / ppu };
+}
+
+/** The view of a wide canvas: the box below the HUD band (at least 16% or 96 px), centred across. */
+export function wideView(box: ScreenBox, w: number, h: number): View {
+  const hud = Math.max(HUD_SHARE, 96 / h);
+  const halfW = (box.sx1 - box.sx0) / 2 + MARGIN;
+  const halfH = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - hud) / 2;
+  const half = Math.max(halfH, (halfW * h) / w);
+  return { ppu: h / (2 * half), sx: (box.sx0 + box.sx1) / 2, sy: box.sy0 - MARGIN + halfH };
 }
 
 /**
  * Keeps the stage framed on the box; call `fit()` every frame (it only acts
- * when the aspect or the box changes). Wide canvases keep the HUD share on
- * top; portrait ones fit the box between the HUD and the overlay buttons
- * (the stage shows 2.5·half across there, so half = width / 2.5 units).
+ * when the aspect or the box changes). Portrait canvases show 2.5·half
+ * units across (the stage widens them), wide ones 2·half units down.
  */
 export function createFramer(stage: IsoStage) {
   const seen = { aspect: 0, box: null as ScreenBox | null };
@@ -94,15 +109,8 @@ export function createFramer(stage: IsoStage) {
     const box = seen.box;
     if (!box || Math.abs(aspect - seen.aspect) < 0.01) return;
     seen.aspect = aspect;
-    if (aspect < 1.1) {
-      const v = portraitView(box, w, h);
-      stage.setView(groundAt(v.sx, v.sy), w / v.ppu / 2.5);
-      return;
-    }
-    const halfW = (box.sx1 - box.sx0) / 2 + MARGIN;
-    const halfH = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - HUD_SHARE) / 2;
-    const ground = groundAt((box.sx0 + box.sx1) / 2, box.sy0 - MARGIN + halfH);
-    stage.setView({ x: ground.x, z: ground.z }, Math.max(halfH, halfW / aspect));
+    const v = aspect < 1.1 ? portraitView(box, w, h) : wideView(box, w, h);
+    stage.setView(groundAt(v.sx, v.sy), aspect < 1.1 ? w / v.ppu / 2.5 : h / v.ppu / 2);
   };
   const refit = (box: ScreenBox) => {
     Object.assign(seen, { box, aspect: 0 });

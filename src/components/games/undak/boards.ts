@@ -1,12 +1,11 @@
 import { floor } from "lodash-es";
-import { slipColumns, slipSpot, SLIP_DY, SLIP_ROWS, SLIP_TOP } from "./layout";
-import { columnsOf, heightAt, K, type Panel, type Plan } from "./portrait";
+import { columnsOf, type Board, type Plan } from "./plan";
+import { heightAt, K } from "./punden";
 
 /**
- * Where the pieces of a slip board go (in the board's own frame): its plank
- * (bottom-anchored block), its title and every slip. Landscape boards stand
- * beside the punden with slips in columns of five; portrait boards fill a
- * band above it, slips in rows read left to right.
+ * Where the pieces of a slip board go (in the board's own frame, which
+ * stands at the board's depth): its plank (bottom-anchored block), its title
+ * and every slip, in rows read left to right.
  */
 
 export interface BoardSpots {
@@ -16,30 +15,19 @@ export interface BoardSpots {
   spot: (i: number, n: number, widest: number) => { x: number; y: number };
 }
 
-export function lontarSpots(slips: number): BoardSpots {
-  const w = slipColumns(slips) * 1.5 + 0.3;
-  const h = SLIP_ROWS * SLIP_DY + 0.35;
+/** Slips sit 0.12 in front of the plank. */
+export function boardSpots(plan: Plan, board: Board): BoardSpots {
+  const zs = board.z + 0.12;
+  const top = board.titleY + plan.size / 2 + 0.08;
+  const h = (top - board.bottom) / K;
   return {
-    plank: { x: 0, y: SLIP_TOP - h + 0.25, w, h },
-    title: { x: 0, y: SLIP_TOP + 0.5, z: 0 },
-    spot: (i, n) => slipSpot(i, n, 0),
-  };
-}
-
-/** A board of the portrait band standing at depth `z` (slips sit 0.12 in front of it). */
-export function bandSpots(plan: Plan, panel: Panel, z: number): BoardSpots {
-  const zs = z + 0.12;
-  const top = plan.titleY + plan.size / 2 + 0.08;
-  const bottom = plan.panelBottom;
-  const h = (top - bottom) / K;
-  return {
-    plank: { x: panel.left + panel.width / 2, y: heightAt((top + bottom) / 2, z) - h / 2, w: panel.width + 0.2, h },
-    title: { x: panel.left + panel.width / 2, y: heightAt(plan.titleY, zs), z: 0.12 },
+    plank: { x: board.left + board.width / 2, y: heightAt((top + board.bottom) / 2, board.z) - h / 2, w: board.width + 0.2, h },
+    title: { x: board.left + board.width / 2, y: heightAt(board.titleY, zs), z: 0.12 },
     spot: (i, n, widest) => {
       const cell = widest + 0.12;
-      const cols = columnsOf(n, cell, panel.width);
-      const x0 = panel.left + (panel.width - cols * cell) / 2;
-      return { x: x0 + ((i % cols) + 0.5) * cell, y: heightAt(plan.gridTop - (floor(i / cols) + 0.5) * plan.pitch, zs) };
+      const cols = columnsOf(n, cell, board.width);
+      const x0 = board.left + (board.width - cols * cell) / 2;
+      return { x: x0 + ((i % cols) + 0.5) * cell, y: heightAt(board.gridTop - (floor(i / cols) + 0.5) * plan.pitch, zs) };
     },
   };
 }

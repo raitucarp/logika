@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { map, range } from "lodash-es";
 import { makeBlock, makeBoard, makeRisoMaterial, makeTextSprite, makeTree, makeWaterMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { VORTEX_AT, WALL_TOP } from "./camera";
 import { fill } from "./text";
 import type { Labels, Spec } from "./types";
 
@@ -12,6 +11,8 @@ import type { Labels, Spec } from "./types";
  * and (when the level has one) the carpeted hall A with its serambi.
  */
 
+const WALL_TOP = 1.75;
+const VORTEX_AT: [number, number, number] = [-0.72, 2.35, -0.72];
 const FLOOR = "#eadcc0";
 const WALL = "#d9c6a2";
 const MIRROR = "#cfe0e0";

@@ -4,6 +4,7 @@ import type { IsoStage } from "../engine/types";
 import type { BeadKit } from "./beads";
 import { DIE_SECONDS } from "./combat";
 import { discard } from "./dispose";
+import { SEA_EDGE } from "./frame";
 import { type Look, restyle } from "./look";
 import type { PathGeo } from "./path";
 import { makeUnitModel, type UnitModel } from "./pieces-units";
@@ -42,6 +43,7 @@ export function createUnitsView(stage: IsoStage, path: PathGeo, kit: BeadKit, lo
     const g = e.model.group;
     const bob = Math.sin(elapsed * 3 + u.id) * 0.05;
     g.position.set(at.x, 0.05 + bob, at.z);
+    e.model.sprite.visible = at.x >= SEA_EDGE;
     g.rotation.y = Math.sin(elapsed * 0.8 + u.id) * 0.3;
     g.scale.setScalar(u.dying < 0 ? 1 : Math.max(0.01, 1 - u.dying / DIE_SECONDS));
     e.model.shells.forEach((shell, i) => {

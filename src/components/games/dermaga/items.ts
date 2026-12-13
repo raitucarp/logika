@@ -1,23 +1,16 @@
 import * as THREE from "three";
 import { includes, times } from "lodash-es";
-import { makeBlock, makeTextSprite, makeToken, TOKEN_KINDS } from "../engine";
+import { makeBlock, makeToken, TOKEN_KINDS } from "../engine";
 import type { GamePalette, TokenKind } from "../engine";
 
 const isTokenKind = (e: string): e is TokenKind => includes(TOKEN_KINDS, e);
 
-/** A number written on a small wooden tile (for crates of numbers). */
-function makeNumberTile(text: string, palette: GamePalette) {
-  const group = new THREE.Group();
-  const tile = makeBlock(0.34, 0.12, 0.34, { color: palette.paper, halftone: 0.2 }, 0.05);
-  const numeral = makeTextSprite(text, { size: 0.3, color: palette.ink, background: palette.paper, border: palette.gold });
-  numeral.position.y = 0.36;
-  group.add(tile, numeral);
-  return group;
-}
+/** A small wooden tile for one number of a crate of numbers (the crate writes the numbers above it). */
+const makeNumberTile = (palette: GamePalette) => makeBlock(0.34, 0.12, 0.34, { color: palette.paper, halftone: 0.2 }, 0.05);
 
 /** One element of a set as an object standing on y = 0. */
 export const makeItem = (element: string, palette: GamePalette): THREE.Object3D =>
-  isTokenKind(element) ? makeToken(element) : makeNumberTile(element, palette);
+  isTokenKind(element) ? makeToken(element) : makeNumberTile(palette);
 
 /** Columns of the lid grid for `count` items. */
 export const gridColumns = (count: number) => (count <= 1 ? 1 : count <= 4 ? 2 : 3);

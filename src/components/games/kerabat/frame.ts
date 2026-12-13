@@ -1,21 +1,19 @@
 import * as THREE from "three";
 import { flatMap, map, max, min } from "lodash-es";
 import type { IsoStage } from "../engine";
-import { groundAt, toScreen } from "./layout";
+import { groundAt, toScreen, type ScreenBox } from "./layout";
+
+export type { ScreenBox };
 
 /**
  * Camera framing: every playable piece and sign of the village (plus the room
  * the ropes and the board need; the hillside backdrop is skipped and may be
- * cropped) must fit the canvas, with the top ~16% left free for the HUD
- * chips (on portrait phones the top 22% for the HUD and the bottom 11% for
- * the level buttons). Wide canvases fit the height, portrait ones the width.
+ * cropped) must fit the canvas between the HUD band on top and the level
+ * buttons at the bottom.
  */
 
 /** Canvases narrower than this are portrait phones (the stage widens their view). */
 export const PORTRAIT = 1.1;
-/** Shares of the canvas height kept free: HUD chips on top, the level buttons at the bottom on phones. */
-const WIDE_BANDS = { top: 0.16, bottom: 0, margin: 0.18 };
-const PHONE_BANDS = { top: 0.22, bottom: 0.11, margin: 0.1 };
 
 interface ScreenPoint {
   sx: number;
@@ -48,12 +46,6 @@ const pointsOf = (o: THREE.Object3D, tight: boolean): ScreenPoint[] => {
 /** The object and its visible descendants (skipping hit volumes flagged `noFrame`). */
 const shown = (o: THREE.Object3D): THREE.Object3D[] => (o.visible && !o.userData.noFrame ? [o, ...flatMap(o.children, shown)] : []);
 
-export interface ScreenBox {
-  sx0: number;
-  sx1: number;
-  sy0: number;
-  sy1: number;
-}
 
 /** Screen box of everything visible under `root` plus extra world points. */
 export function screenBox(root: THREE.Object3D, extra: THREE.Vector3[], tight = false): ScreenBox {
@@ -74,23 +66,36 @@ export const unionBox = (a: ScreenBox, b: ScreenBox): ScreenBox => ({
   sy1: Math.max(a.sy1, b.sy1),
 });
 
-/** Keeps the stage framed on `box`; call `fit()` every frame (it only acts when the aspect changes). */
-export function createFramer(stage: IsoStage, box: ScreenBox) {
+/** Bands kept free in CSS px (HUD chips on top, the level buttons at the bottom) and the largest name tag in px. */
+const bandsOf = (w: number, h: number, portrait: boolean) =>
+  portrait
+    ? { top: w < 500 ? 108 : 84, bottom: 52, margin: 0.1, font: 17 }
+    : { top: Math.max(96, 0.16 * h), bottom: 52, margin: 0.18, font: 22 };
+
+/**
+ * Keeps the stage framed on `box`; call `fit()` every frame (it only acts
+ * when the canvas size changes). `nameH` is the world height of a name tag:
+ * on large canvases the view stops growing once tags reach the largest size.
+ */
+export function createFramer(stage: IsoStage, box: ScreenBox, nameH: number) {
   const middle = (box.sy0 + box.sy1) / 2;
-  const seen = { aspect: 0 };
+  const seen = { size: "" };
   const fit = () => {
-    const aspect = stage.canvas.clientWidth / Math.max(1, stage.canvas.clientHeight);
-    if (Math.abs(aspect - seen.aspect) < 0.01) return;
-    seen.aspect = aspect;
+    const [w, h] = [Math.max(1, stage.canvas.clientWidth), Math.max(1, stage.canvas.clientHeight)];
+    if (`${w}x${h}` === seen.size) return;
+    seen.size = `${w}x${h}`;
+    const aspect = w / h;
     const portrait = aspect < PORTRAIT;
-    const band = portrait ? PHONE_BANDS : WIDE_BANDS;
+    const band = bandsOf(w, h, portrait);
+    const [top, bottom] = [band.top / h, band.bottom / h];
     const halfW = (box.sx1 - box.sx0) / 2 + band.margin;
-    const halfH = (box.sy1 - box.sy0 + 2 * band.margin) / (1 - band.top - band.bottom) / 2;
+    const halfH = (box.sy1 - box.sy0 + 2 * band.margin) / (1 - top - bottom) / 2;
+    const largest = band.font / ((nameH * 64) / 96);
     // Visible half-height; the stage widens portrait views by 1.25 / aspect, so hand it the matching half.
-    const visible = Math.max(halfH, halfW / aspect);
+    const visible = Math.max(halfH, halfW / aspect, h / (2 * largest));
     const half = portrait ? (visible * aspect) / 1.25 : visible;
     // Centre the content in the part of the view between the HUD band and the bottom buttons.
-    const ground = groundAt((box.sx0 + box.sx1) / 2, middle + visible * (band.top - band.bottom));
+    const ground = groundAt((box.sx0 + box.sx1) / 2, middle + visible * (top - bottom));
     stage.setView({ x: ground.x, z: ground.z }, half);
   };
   return { fit };

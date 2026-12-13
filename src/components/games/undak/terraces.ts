@@ -26,7 +26,7 @@ export interface TerraceView {
 }
 
 export function buildTerraces(count: number, width: number, ext: Extents, palette: GamePalette, signOf: (k: number) => string, look: Look) {
-  const g = look.grid;
+  const g = look.plan.grid;
   const group = new THREE.Group();
   const padGeo = new THREE.CylinderGeometry(0.3, 0.32, 0.04, 18);
   const padMat = makeRisoMaterial({ color: PAD, halftone: 0.25 });
@@ -42,9 +42,8 @@ export function buildTerraces(count: number, width: number, ext: Extents, palett
       pad.scale.set(g.body, 1, g.body);
       return pad;
     });
-    const sign = label(signOf(k), { color: palette.ink, background: palette.paper, border: palette.inkSoft, size: look.text(0.22) });
-    if (look.plan) sign.position.set(look.plan.signX, standY(g, k) + 0.1, z);
-    else sign.position.set(-ext.length / 2 - 0.5, standY(g, k) + 0.18, z + 0.15);
+    const sign = label(signOf(k), { color: palette.ink, background: palette.paper, border: palette.inkSoft, size: look.plan.size });
+    sign.position.set(look.plan.signX, standY(g, k) + 0.1, z);
     const ring = makeMarker(palette.sage, 0.36);
     ring.scale.setScalar(g.body);
     ring.visible = false;

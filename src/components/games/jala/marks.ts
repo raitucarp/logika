@@ -1,19 +1,21 @@
 import * as THREE from "three";
+import { flatMap, map, minBy, range, sumBy } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeRisoMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { fitText, grown, type TextFit } from "./fit";
 import { textSprite } from "./sprites";
-import { liftFor, type Layout } from "./layout";
+import { liftFor, toScreen, type Layout } from "./layout";
 import { cellKey, type Cell } from "./rules";
 import type { Labels } from "./types";
 
 /**
  * What a cast leaves behind on its crossing: a buoy with the ripple reading
  * (empty net), a reef rock (torn net) or a tick (caught). Kept per crossing so
- * hovering it can re-explain what happened there. On portrait phones the
- * three-number readings of a layered bay are too wide for their neighbours:
- * only the newest one and the one under the pointer or aim are shown there.
+ * hovering it can re-explain what happened there. The three-number readings
+ * of a layered bay are too wide for their neighbours at a readable size:
+ * only the newest one and the one under the pointer or aim are shown, slid
+ * sideways (or lifted) if needed to clear the axis signs.
  */
 
 export type MarkKind = "miss" | "reef" | "caught";
@@ -30,7 +32,16 @@ export const readingTop = (fit: TextFit, layout: Layout) => {
   return readingSy(h) + h / 2;
 };
 
-export function createMarks(root: THREE.Group, layout: Layout, palette: GamePalette, labels: Labels, fit: TextFit) {
+/** Screen box of a sprite placed directly in a group at the origin. */
+const boxOf = (s: THREE.Sprite) => {
+  const c = toScreen(s.position.x, s.position.y, s.position.z);
+  return { x0: c.sx - s.scale.x / 2, x1: c.sx + s.scale.x / 2, y0: c.sy - s.scale.y / 2, y1: c.sy + s.scale.y / 2 };
+};
+/** Sideways first, then lifted: screen offsets [dx, dy] tried in turn. */
+const SHIFTS = flatMap([0, 0.3, 0.6, 0.9], (dy) => map([0, ...flatMap(range(1, 10), (i) => [i * 0.2, -i * 0.2])], (dx) => [dx, dy]));
+
+/** `signs`: the axis and layer signs a reading must not cover. */
+export function createMarks(root: THREE.Group, layout: Layout, palette: GamePalette, labels: Labels, fit: TextFit, signs: THREE.Sprite[]) {
   const marks = new Map<string, THREE.Object3D>();
   const readings = new Map<string, THREE.Sprite>();
   const keys = { latest: "", focus: "" };
@@ -70,12 +81,26 @@ export function createMarks(root: THREE.Group, layout: Layout, palette: GamePale
   };
 
   /** Re-size every reading for the current fit and show the ones there is room for. */
-  const sync = () =>
+  const sync = () => {
+    const boxes = map(signs, boxOf);
     readings.forEach((s, key) => {
       fitText(s, fit);
-      s.position.y = liftFor(readingSy(s.scale.y));
-      s.visible = !fit.tall || layout.layers === 1 || key === keys.latest || key === keys.focus;
+      s.visible = layout.layers === 1 || key === keys.latest || key === keys.focus;
+      const at = s.parent?.position ?? new THREE.Vector3();
+      const y = liftFor(readingSy(s.scale.y));
+      const c = toScreen(at.x, at.y + y, at.z);
+      const [hw, hh] = [s.scale.x / 2, s.scale.y / 2];
+      const cover = ([dx, dy]: number[]) =>
+        sumBy(boxes, (b) => {
+          const ox = Math.min(c.sx + dx + hw, b.x1) - Math.max(c.sx + dx - hw, b.x0);
+          const oy = Math.min(c.sy + dy + hh, b.y1) - Math.max(c.sy + dy - hh, b.y0);
+          return Math.max(0, ox) * Math.max(0, oy);
+        });
+      // The first offset that covers nothing, else the one that covers least.
+      const [dx, dy] = minBy(SHIFTS, cover) ?? [0, 0];
+      s.position.set(dx / Math.SQRT2, y + liftFor(dy), -dx / Math.SQRT2);
     });
+  };
 
   const put = (cell: Cell, kind: MarkKind, text = "") => {
     const key = cellKey(cell);

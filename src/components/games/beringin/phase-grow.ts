@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { map, take } from "lodash-es";
 import { burst } from "../engine";
 import { P, match } from "ts-pattern";
 import { twigPath } from "./board";
+import { growText } from "./grow-text";
 import { graftVerdict } from "./rules";
-import type { Ctx, Phase, Target } from "./state";
-import { fill, listOf, nameOf, wrap } from "./text";
+import { kept, type Ctx, type Phase, type Target } from "./state";
+import { fill, listOf, nameOf } from "./text";
 import { ancestorsOf, between, rootOf, sortedNames, type Tree } from "./tree";
 
 /**
@@ -17,20 +17,13 @@ import { ancestorsOf, between, rootOf, sortedNames, type Tree } from "./tree";
 export function growPhase(ctx: Ctx, tree: Tree, pos: Record<string, THREE.Vector3>): Phase {
   const { labels, scene, state, spec } = ctx;
   const board = scene.board;
-  /** Card lines the papan has room for. */
-  const ROSTER = scene.plan.roster;
   const cards = spec.grow?.cards ?? "parent";
-  const st = { grown: [] as string[], held: null as string | null };
+  const st = kept(state, "grow", () => ({ grown: [] as string[], held: null as string | null }));
   /** Tray order: by name, so the tray never gives the generations away. */
   const seeds = sortedNames(tree, tree.ids);
   const name = (id: string | null | undefined) => nameOf(tree, id);
   const root = rootOf(tree);
-
-  const card = (id: string): string[] =>
-    match({ cards, isRoot: tree.parent[id] === null })
-      .with({ isRoot: true }, () => wrap(cards === "parent" ? labels.cardRoot : labels.cardNoAncestors))
-      .with({ cards: "parent" }, () => wrap(fill(labels.cardParent, { y: name(tree.parent[id]) })))
-      .otherwise(() => wrap(fill(labels.cardAncestors, { list: listOf(tree, sortedNames(tree, ancestorsOf(tree, id)), labels.listJoin) })));
+  const { card, roster } = growText(labels, tree, cards);
 
   const lineNote = (id: string) =>
     fill(id === root ? labels.noteRootLine : labels.noteLine, { x: name(id), line: listOf(tree, [...ancestorsOf(tree, id)].reverse(), " < ") });
@@ -45,11 +38,17 @@ export function growPhase(ctx: Ctx, tree: Tree, pos: Record<string, THREE.Vector
       { x: name(seed), y: name(target), z: name(target ? between(tree, target, seed) : null), r: name(root) }
     );
 
+  /** A grown seed on the banyan, with its twig down to its parent (or the soil). */
+  const draw = (seed: string) => {
+    const target = tree.parent[seed];
+    board.addKnot(seed, name(seed), pos[seed]);
+    board.addTwig(`${target ?? "~"}>${seed}`, twigPath(target ? pos[target] : null, pos[seed]));
+  };
+
   const grow = (seed: string, target: string | null) => {
     const at = pos[seed];
     st.grown = [...st.grown, seed];
-    board.addKnot(seed, name(seed), at);
-    board.addTwig(`${target ?? "~"}>${seed}`, twigPath(target ? pos[target] : null, at));
+    draw(seed);
     burst(ctx.stage, scene.site.localToWorld(at.clone()), ctx.stage.palette.sage, 10);
     if (st.grown.length < seeds.length) return ctx.toast(fill(target ? labels.graftOk : labels.rootOk, { x: name(seed), y: name(target) }), "good");
     ctx.toast(labels.growDone, "good");
@@ -90,22 +89,14 @@ export function growPhase(ctx: Ctx, tree: Tree, pos: Record<string, THREE.Vector
 
   const left = () => seeds.filter((s) => !st.grown.includes(s));
 
-  /** One short card line per seed (ticked once planted); a long tray lists only what is left. */
-  const cardLine = (id: string) =>
-    match({ cards, isRoot: tree.parent[id] === null })
-      .with({ isRoot: true }, () => fill(labels.rosterRoot, { x: name(id) }))
-      .with({ cards: "parent" }, () => fill(labels.rosterParent, { x: name(id), y: name(tree.parent[id]) }))
-      .otherwise(() => fill(labels.rosterAncestors, { x: name(id), n: ancestorsOf(tree, id).length }));
-  const roster = () => {
-    if (seeds.length <= ROSTER) return map(seeds, (id) => (st.grown.includes(id) ? fill(labels.rosterDone, { line: cardLine(id) }) : cardLine(id)));
-    const rest = left();
-    return rest.length <= ROSTER ? map(rest, cardLine) : [...map(take(rest, ROSTER - 1), cardLine), fill(labels.rosterMore, { n: rest.length - ROSTER + 1 })];
-  };
-
   return {
     enter: () => {
       board.showSoil(labels.soilSign, pos[root].x);
       ctx.toast(cards === "parent" ? labels.growIntro : labels.growIntroAncestors, "info");
+    },
+    resume: () => {
+      st.grown.forEach(draw);
+      board.showSoil(labels.soilSign, pos[root].x);
     },
     tap,
     note: (t) =>
@@ -128,7 +119,7 @@ export function growPhase(ctx: Ctx, tree: Tree, pos: Record<string, THREE.Vector
     ],
     panel: () => ({
       title: labels.panelGrow,
-      lines: st.held ? [name(st.held), ...card(st.held)] : roster(),
+      lines: st.held ? [name(st.held), ...card(st.held)] : roster(seeds, st.grown, scene.plan.roster),
       buttons: [],
     }),
     sync: () => scene.seeds?.sync(st.held, st.grown),

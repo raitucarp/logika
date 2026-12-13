@@ -2,20 +2,33 @@ import type * as THREE from "three";
 import type { Tree } from "./tree";
 
 /**
- * The arrangement of one level for one canvas shape. Wide canvases keep the
+ * The arrangement of one level for one canvas shape. Wide canvases stand the
  * papan right of the banyan; tall (portrait) canvases stack the banyan, the
- * seed tray and a wide, short papan under one another and stack crowded
- * labels in tiers, so every name stays large on a phone.
+ * seed tray and a wide, short papan under one another. Crowded labels stack
+ * in tiers, so every name stays large.
  */
 
 /** Canvases narrower than this (width / height) are tall. */
 export const TALL_ASPECT = 1.1;
 
-/** Shares of a tall canvas taken by the HUD chips (top) and the two overlay buttons (bottom). */
-export const tallBands = (heightPx: number) => ({ top: Math.max(0.22, 112 / heightPx), bottom: Math.max(0.11, 56 / heightPx) });
+/** Phones and tablets held upright get the tall arrangement, every other canvas the wide one. */
+export type Shape = "phone" | "tablet" | "wide";
 
-/** The reference phone canvas a tall plan is tuned for. */
-export const PHONE = { w: 341, h: 512 };
+export const shapeOf = (w: number, h: number, tallUntil = TALL_ASPECT): Shape =>
+  w / h >= tallUntil ? "wide" : w < 500 ? "phone" : "tablet";
+
+/** Shares of the canvas taken by the HUD chips (top) and the overlay buttons (bottom), from their pixel sizes. */
+export const bandsOf = (w: number, h: number) => {
+  const top = w / h >= TALL_ASPECT ? Math.max(96, 0.16 * h) : w < 500 ? 110 : 86;
+  return { top: top / h, bottom: 54 / h };
+};
+
+/** The canvas each shape is planned on, the letter size (CSS px) that is plenty there, and the least pixels per world unit (bud size). */
+export const REFERENCE: Record<Shape, { w: number; h: number; px: number; k: number }> = {
+  phone: { w: 341, h: 512, px: 13, k: 22 },
+  tablet: { w: 709, h: 887, px: 16, k: 34 },
+  wide: { w: 960, h: 600, px: 13, k: 30 },
+};
 
 /** Papan board and its rows, in the papan's own units (the whole board is scaled by the text scale). */
 export interface PanelShape {
@@ -62,7 +75,6 @@ export interface ScreenBox {
 }
 
 export interface Plan {
-  tall: boolean;
   /** Text scale of every in-world label (and of the papan). */
   ui: number;
   tree: Tree | null;
@@ -88,7 +100,6 @@ export interface Plan {
   /** Card lines the papan shows while grafting. */
   roster: number;
   scenery: { x0: number; x1: number; z1: number; front: boolean };
-  /** What the camera frames: site points (wide), or a ready screen box (tall). */
-  points: THREE.Vector3[];
-  box: ScreenBox | null;
+  /** What the camera frames. */
+  box: ScreenBox;
 }

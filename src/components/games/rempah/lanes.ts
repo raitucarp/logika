@@ -46,7 +46,10 @@ export interface LaneDraw {
   sign?: { text: string; note: string };
 }
 
-export function createLanes(root: THREE.Group, palette: GamePalette, anchorOf: (id: string) => THREE.Vector3, ui = 1) {
+/** Where a season sign hangs over its lane. */
+type SignAt = (pair: Pair) => THREE.Vector3;
+
+export function createLanes(root: THREE.Group, palette: GamePalette, anchorOf: (id: string) => THREE.Vector3, signAt: SignAt) {
   const group = new THREE.Group();
   root.add(group);
   const head = new THREE.ConeGeometry(0.1, 0.26, 8);
@@ -55,7 +58,7 @@ export function createLanes(root: THREE.Group, palette: GamePalette, anchorOf: (
     season: makeRisoMaterial({ color: palette.gold, emissive: palette.gold, emissiveIntensity: 0.35, metalness: 0.2, halftone: 0.1 }),
     ghost: new THREE.MeshBasicMaterial({ color: palette.paperDeep, transparent: true, opacity: 0.3, depthWrite: false }),
   };
-  const seen = { key: "", keys: new Set<string>() };
+  const seen = { ui: 1, key: "", keys: new Set<string>() };
   const growing = new Set<{ geo: THREE.BufferGeometry; tips: THREE.Object3D[]; t: number }>();
 
   const chevron = (material: THREE.Material, curve: THREE.Curve<THREE.Vector3>, t: number) => {
@@ -73,14 +76,16 @@ export function createLanes(root: THREE.Group, palette: GamePalette, anchorOf: (
     const tips = [chevron(mats[d.look], curve, 0.5), chevron(mats[d.look], curve, 0.97)];
     holder.add(rope, ...tips);
     if (d.sign) {
-      const s = pickable(makeTextSprite(d.sign.text, { color: palette.ink, background: palette.gold, border: palette.ink, size: TEXT.sign * ui }), { note: d.sign.note });
-      s.position.copy(curve.getPoint(0.5)).setY(0.42);
+      const s = pickable(makeTextSprite(d.sign.text, { color: palette.ink, background: palette.gold, border: palette.ink, size: TEXT.sign * seen.ui }), { note: d.sign.note, pair: d.pair });
+      s.position.copy(signAt(d.pair));
       s.renderOrder = 6;
       holder.add(s);
     }
     if (grow) {
       geo.setDrawRange(0, 0);
-      forEach(tips, (t) => (t.visible = false));
+      forEach(tips, (t) => {
+        t.visible = false;
+      });
       growing.add({ geo, tips, t: 0 });
     }
     return holder;
@@ -111,16 +116,28 @@ export function createLanes(root: THREE.Group, palette: GamePalette, anchorOf: (
     Object.assign(seen, { key, keys: new Set(map(draws, (d) => pairKey(d.pair))) });
   };
 
+  /** New text scale: the season signs grow or shrink in place (and move to their new spots). */
+  const setUi = (ui: number) => {
+    group.traverse((o) => {
+      if (!(o instanceof THREE.Sprite)) return;
+      o.scale.multiplyScalar(ui / seen.ui);
+      o.position.copy(signAt(o.userData.pair as Pair));
+    });
+    seen.ui = ui;
+  };
+
   const tick = (dt: number) =>
     growing.forEach((g) => {
       g.t = Math.min(1, g.t + dt / 0.4);
       g.geo.setDrawRange(0, Math.floor((g.geo.index?.count ?? 0) * g.t));
       if (g.t < 1) return;
-      forEach(g.tips, (t) => (t.visible = true));
+      forEach(g.tips, (t) => {
+        t.visible = true;
+      });
       growing.delete(g);
     });
 
-  return { sync, tick, group };
+  return { sync, setUi, tick, group };
 }
 
 export type Lanes = ReturnType<typeof createLanes>;

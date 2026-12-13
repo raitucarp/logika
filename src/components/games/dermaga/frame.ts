@@ -1,35 +1,45 @@
+import { range, reduce } from "lodash-es";
 import type { TileCoord } from "../engine";
-import { VIEW } from "./layout";
-import { tallBox } from "./tall";
+import { PLAN, planBox, type Plan } from "./plan";
 
 const S2 = Math.SQRT2;
 const S6 = Math.sqrt(6);
-/** Portrait bands kept free: the title and HUD chips (two rows each there) on top, the two buttons below. */
-const HUD_SHARE = 0.22;
-const FOOT_SHARE = 0.11;
 const MARGIN = 0.2;
-/** The stage widens views below this aspect; the portrait layout starts here too. */
+/** The stage widens views below this aspect; the board moves above the row there too. */
 export const TALL_ASPECT = 1.1;
 const WIDEN = 1.25;
+/** Signs stop growing at this size (CSS px); everything else follows them. */
+const SIGN_MAX_PX = 17;
 
 /** World ground point shown at a screen offset (true isometric camera, y up). */
 const groundAt = (sx: number, sy: number): TileCoord => ({ x: (S2 * sx - S6 * sy) / 2, z: (-S2 * sx - S6 * sy) / 2 });
 
+/** Canvas px kept free for the title and HUD chips on top and the two buttons at the bottom. */
+const bands = (width: number, height: number) => ({
+  top: width / height < TALL_ASPECT ? (width < 500 ? 0.22 * height : 84) : Math.max(96, 0.16 * height),
+  foot: width < 500 ? 0.11 * height : 52,
+});
+
 /**
- * Camera for a canvas of `aspect` (width / height): landscape keeps the
- * harbour's fixed framing; portrait fits the box of the playable harbour
- * between the bands. `half` is what `setView` takes (the stage multiplies it
- * by 1.25 / aspect on portrait canvases); `halfV` is the half-height shown.
+ * Layout and camera for a canvas of `width × height` CSS px: the harbour's
+ * box fills the canvas between the bands, and the text factor keeps signs
+ * at most SIGN_MAX_PX (it settles in a few rounds, since smaller text makes
+ * the board narrower). `half` is what `setView` takes (the stage multiplies
+ * it by 1.25 / aspect on portrait canvases).
  */
-export function viewFor(aspect: number, depotCount: number) {
-  if (aspect >= TALL_ASPECT) {
-    const half = Math.max(VIEW.halfHeight, VIEW.halfWidth / aspect);
-    return { center: VIEW.center, half, halfV: half };
-  }
-  const box = tallBox(depotCount);
-  const width = box.sx1 - box.sx0 + 2 * MARGIN;
-  const height = box.sy1 - box.sy0 + 2 * MARGIN;
-  const halfV = Math.max(width / (2 * aspect), height / (2 * (1 - HUD_SHARE - FOOT_SHARE)));
-  const cy = (box.sy0 + box.sy1) / 2 + halfV * (HUD_SHARE - FOOT_SHARE);
-  return { center: groundAt((box.sx0 + box.sx1) / 2, cy), half: (halfV * aspect) / WIDEN, halfV };
+export function viewFor(width: number, height: number, count: number, longest: number) {
+  const aspect = width / height;
+  const band = bands(width, height);
+  const pxPerUnit = (plan: Plan) => {
+    const box = planBox(plan);
+    return Math.min(width / (box.sx1 - box.sx0 + 2 * MARGIN), (height - band.top - band.foot) / (box.sy1 - box.sy0 + 2 * MARGIN));
+  };
+  const first: Plan = { wide: aspect >= TALL_ASPECT, count, f: 1, longest };
+  const plan = reduce(range(6), (p) => ({ ...p, f: Math.min(1, SIGN_MAX_PX / ((PLAN.size.sign * 2) / 3) / pxPerUnit(p)) }), first);
+  const px = pxPerUnit(plan);
+  const box = planBox(plan);
+  const halfV = height / (2 * px);
+  const cy = (box.sy0 + box.sy1) / 2 + (band.top - band.foot) / (2 * px);
+  const center = groundAt((box.sx0 + box.sx1) / 2, cy);
+  return { plan, center, half: aspect < TALL_ASPECT ? (halfV * aspect) / WIDEN : halfV };
 }

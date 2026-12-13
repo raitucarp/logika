@@ -60,9 +60,8 @@ export function createView(spec: Spec, labels: Labels, scene: Scene) {
         .with({ clash: true }, () => "clash" as const)
         .with({ mine: true }, () => "mine" as const)
         .otherwise(() => "plain" as const);
-      // Phones keep struck lines in their grid cell: the grey look alone marks them.
-      const struck = tone === "struck" && !layout.phone;
-      return { i, text: struck ? fill(labels.struckLine, { line: lineOf(labels, t) }) : lineOf(labels, t), tone };
+      // Struck lines keep their grid cell: the grey look alone marks them.
+      return { i, text: lineOf(labels, t), tone };
     });
   };
 
@@ -91,11 +90,11 @@ export function createView(spec: Spec, labels: Labels, scene: Scene) {
     });
     scene.ropes.sync(ropesOf(state));
     const news = filter(spec.testimonies ?? [], (t) => (t.after ?? 0) > state.placed).length;
-    scene.board.sync(boardOf(state), news ? fill(layout.phone ? labels.newsFooterShort : labels.newsFooter, { n: news }) : null);
+    scene.board.sync(boardOf(state), news ? fill(labels.newsFooter, { n: news }) : null);
     scene.carpenter.setRoofs(state.phase === "declare" ? 0 : state.roofs);
     scene.carpenter.setDeclare(state.phase === "declare" && !state.done);
     const soon = nextNews(spec, state);
-    scene.messenger.setNews(soon !== null ? fill(layout.phone ? labels.newsSignShort : labels.newsSign, { n: soon }) : null);
+    scene.messenger.setNews(soon !== null ? fill(labels.newsSign, { n: soon }) : null);
     scene.figures.select(state.sel?.fig ?? null);
     const sel = state.sel && !state.done ? where(state.sel) : null;
     mark(scene.select, sel, state.sel?.plot !== undefined ? 2.2 : 1);

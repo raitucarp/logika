@@ -40,6 +40,15 @@ export interface SessionState {
   done: boolean;
   /** The tarombo as it stands now (read by the task phase after growing or pruning). */
   tree: Tree;
+  /** The phase in play, and what each phase has done so far (kept when the alaman is rebuilt for a turned screen). */
+  step: number;
+  memo: Record<string, unknown>;
+}
+
+/** A phase's own record in the session, made on first use and kept across rebuilds. */
+export function kept<T extends object>(state: SessionState, key: string, make: () => T): T {
+  if (!(key in state.memo)) state.memo[key] = make();
+  return state.memo[key] as T;
 }
 
 export interface Ctx {
@@ -65,6 +74,10 @@ export interface Ctx {
 
 export interface Phase {
   enter: () => void;
+  /** Rebuild this phase's pieces from its record (the alaman was rebuilt mid-phase). */
+  resume: () => void;
+  /** True while an animation of the phase is under way (no rebuild then). */
+  busy?: () => boolean;
   tap: (t: Target | null) => void;
   /** Long explanation of what the pointer reaches (shown as a toast). */
   note: (t: Target) => string | null;

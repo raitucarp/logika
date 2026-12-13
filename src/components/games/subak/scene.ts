@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { filter, findIndex, forEach, map } from "lodash-es";
+import { filter, findIndex, map } from "lodash-es";
 import { makeMarker, makeTextSprite, pickable } from "../engine";
 import type { GamePalette } from "../engine";
 import { boardSize, cellAt, cropTiles, type Tile } from "./rules";
-import { cropTag, fill } from "./notation";
+import { fill } from "./notation";
 import { createCropFactory } from "./crops";
 import { badgeNumber, createLegend, makeBadge } from "./legend";
 import { makeFlowButton, makePedestal, makeShrine, type Shrine } from "./shrine";
@@ -16,19 +16,15 @@ import type { Labels, Spec } from "./types";
 export interface CropView {
   at: Tile;
   group: THREE.Group;
-  /** Full condition tag (wide screens). */
-  label: THREE.Sprite;
-  /** Numbered badge keyed to the legend (portrait screens). */
+  /** Numbered badge keyed to the legend. */
   badge: THREE.Sprite;
 }
 
 export const TRAY_X = -1.75;
-export const LABEL_SMALL = 0.22;
-export const LABEL_BIG = 0.36;
 export const tileKey = ([x, z]: Tile) => `${x},${z}`;
 
 export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palette: GamePalette) {
-  const { cols, rows } = boardSize(spec);
+  const { rows } = boardSize(spec);
   const terrain = buildTerrain(spec, palette);
   root.add(terrain.group);
   const makeCrop = createCropFactory(palette);
@@ -39,20 +35,11 @@ export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palett
       const crop = spec.crops[key];
       const group = pickable(makeCrop(crop.kind), { tile: at });
       group.position.set(at[0], terrain.topY(at), at[1]);
-      const label = makeTextSprite(cropTag(crop, spec, labels), {
-        color: palette.ink,
-        background: palette.paper,
-        border: crop.dry ? palette.soga : palette.sage,
-        size: LABEL_SMALL,
-      });
       const badge = makeBadge(badgeNumber(spec, key), crop, palette);
-      badge.visible = false;
-      forEach([label, badge], (s) => {
-        s.position.set(at[0], terrain.topY(at) + 0.9, at[1]);
-        s.userData.base = s.scale.clone();
-      });
-      root.add(group, label, badge);
-      return [tileKey(at), { at, group, label, badge } satisfies CropView] as const;
+      badge.position.set(at[0], terrain.topY(at) + 0.9, at[1]);
+      badge.userData.base = badge.scale.clone();
+      root.add(group, badge);
+      return [tileKey(at), { at, group, badge } satisfies CropView] as const;
     })
   );
 
@@ -80,7 +67,8 @@ export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palett
   button.group.position.set(TRAY_X, BANK_TOP + 0.12, rows - 1 + 0.2);
   root.add(button.group);
 
-  const signs = map(spec.disjoint ?? [], (pair, i) => {
+  // Disjointness signs live in the panel, drawn over whatever scenery lies behind it.
+  const signs = map(spec.disjoint ?? [], (pair) => {
     const names = map(pair, (id) => spec.sources.find((s) => s.id === id)?.name ?? id);
     const sign = makeTextSprite(fill(labels.disjointSign, { a: names[0], b: names[1] }), {
       color: palette.paper,
@@ -88,7 +76,8 @@ export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palett
       border: palette.ink,
       size: 0.4,
     });
-    sign.position.set(cols - 1 - i * 2, terrain.topY([0, 0]) + 1.5, -0.8);
+    sign.material.depthTest = false;
+    sign.renderOrder = 6;
     root.add(sign);
     return sign;
   });

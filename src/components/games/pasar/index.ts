@@ -37,9 +37,9 @@ export const pasarGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
   refresh();
   // Portrait phones get their own layout; turning the canvas re-arranges and re-frames the market.
   const layout = createLayout(scene, refresh);
-  const framer = createFramer(stage, (portrait) => {
-    layout.arrange(portrait);
-    return scene.frameBox(portrait);
+  const framer = createFramer(stage, (kind) => {
+    layout.arrange(kind);
+    return scene.frameBox(kind !== "wide");
   });
   framer.fit();
   ctl.hud();

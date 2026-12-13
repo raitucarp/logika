@@ -1,36 +1,39 @@
 import * as THREE from "three";
-import { flatMap, forEach, minBy, range, take } from "lodash-es";
+import { flatMap, minBy, range, take } from "lodash-es";
 import type { IsoStage } from "../engine";
 import { buildAxes } from "./axes";
 import { buildBay } from "./bay";
 import { buildBoat } from "./boat";
 import { createCursor } from "./cursor";
-import { fitText, TALL_DEEP_FIT, TALL_FIT, WIDE_FIT, type TextFit } from "./fit";
-import { frameView, screenBox, TALL } from "./frame";
+import { fitText, PHONE_DEEP_FIT, PHONE_FIT, type TextFit } from "./fit";
+import { frameView, screenBox } from "./frame";
 import { makeLayout } from "./layout";
 import { createMarks } from "./marks";
-import { boardPlans } from "./plan";
+import { boardPlans, type Plan } from "./plan";
 import { buildRopes } from "./ropes";
 import { buildShore } from "./shore";
+import { floorFor, isPhone } from "./sizing";
 import type { Labels, Spec } from "./types";
 
 /**
  * Builds the whole diorama of one level and returns the handles the session
- * drives. `arrange(aspect)` lays the signs out for the canvas shape and
- * returns the screen box the camera must frame.
+ * drives. `arrange(w, h)` sizes the text and lays the signs out for a canvas
+ * of that many CSS px, and returns the screen box the camera must frame:
+ * the net, its signs, the boat's mooring and the board (scenery is cropped).
  */
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const { palette, root } = stage;
-  const fit: TextFit = { ...WIDE_FIT };
+  const fit: TextFit = { ...PHONE_FIT };
   const layout = makeLayout(spec);
   const { rows, cols, layers, layerY } = layout;
   const axes = buildAxes(spec, layout, labels, palette, fit);
   const ropes = buildRopes(spec, layout, labels, palette);
-  const shore = buildShore(spec, layout, labels, palette, axes.postsName);
-  const bay = buildBay(layout, palette, shore.anchor);
+  const shore = buildShore(spec, labels, palette);
+  const bay = buildBay(layout, palette);
   const boat = buildBoat(palette, layout.boatHome.clone().add(new THREE.Vector3(0, 0, -1.0)));
   root.add(bay.group, axes.group, ropes.group, shore.group, boat.group);
-  const marks = createMarks(root, layout, palette, labels, fit);
+  const signs = [...axes.sprites, ...ropes.sprites];
+  const marks = createMarks(root, layout, palette, labels, fit, signs);
   const cursor = createCursor(root, spec, layout, palette, fit);
 
   const corners = flatMap(range(layers), (k) => [
@@ -40,34 +43,28 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     new THREE.Vector3(cols - 0.4, layerY(k), rows - 0.4),
   ]);
   const boatPoints = [layout.boatHome.clone().setY(0.8), layout.boatHome.clone().add(new THREE.Vector3(0.6, 0, 0.6))];
-  const scenery = [
-    ...bay.treeTops,
-    ...boatPoints,
-    new THREE.Vector3(cols + 2.3, 0.1, 0.6),
-    new THREE.Vector3(cols + 2.3, 0.1, -1.7),
-    new THREE.Vector3(-2.2, layout.deckY, layout.bridgeZ),
-    shore.anchor.clone().add(new THREE.Vector3(1.2, 0, 1.2)),
-  ];
-  const signs = [...axes.sprites, ...ropes.sprites];
   boat.sailTo(layout.boatHome);
 
-  const arrange = (aspect: number) => {
-    const tall = aspect < TALL;
-    Object.assign(fit, !tall ? WIDE_FIT : layers > 1 ? TALL_DEEP_FIT : TALL_FIT);
+  /** Sizes the text for a fit and picks the board placement the camera shows largest. */
+  const compose = (next: TextFit, w: number, h: number): Plan => {
+    Object.assign(fit, next);
     fitText(root, fit);
+    axes.placeNames();
+    ropes.placeTags(take(axes.sprites, rows + cols));
     marks.sync();
-    axes.placeNames(tall);
-    ropes.placeTags(tall, take(axes.sprites, rows + cols));
-    forEach(bay.yard, (o) => (o.visible = !tall));
-    if (!tall) {
-      shore.place(null);
-      return screenBox([...corners, ...scenery], [...signs, ...shore.sprites]);
-    }
-    // Portrait: the net, its signs and the boat's mooring; the board goes wherever the camera shows it largest.
     const net = screenBox([...corners, ...boatPoints], signs);
-    const best = minBy(boardPlans(net, shore.parts), (p) => frameView(p.box, aspect).seen);
-    shore.place(best?.spots ?? []);
-    return best?.box ?? net;
+    const plans = boardPlans(net, shore.parts);
+    return minBy(plans, (p) => frameView(p.box, w, h).seen) ?? plans[0];
+  };
+
+  const arrange = (w: number, h: number) => {
+    // Off phones, body text (0.3 units at base) is drawn at the floor; larger signs keep their lead, smaller ones rise to it.
+    const sized = (floor: number) => ({ k: floor / 0.3, floor });
+    const shown = (floor: number) => floor * frameView(compose(sized(floor), w, h).box, w, h).ppu;
+    const phone = layers > 1 ? PHONE_DEEP_FIT : PHONE_FIT;
+    const plan = compose(isPhone(w, h) ? phone : sized(floorFor(w, h, shown)), w, h);
+    shore.place(plan);
+    return plan.box;
   };
 
   return { layout, axes, ropes, shore, boat, marks, cursor, arrange };

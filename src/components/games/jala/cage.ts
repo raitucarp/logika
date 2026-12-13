@@ -11,8 +11,8 @@ import type { Labels, Spec } from "./types";
 /**
  * Layered bay (triples): each deeper layer is a hanging cage (keramba) with
  * its own post and span labels, tied to the surface by corner rods. A depth
- * gauge on the island names every layer: the third coordinate. On portrait
- * phones the larger depth tags slide right until they clear the span signs.
+ * gauge on the island names every layer: the third coordinate. When text
+ * grows, the depth tags slide right until they clear the span signs.
  */
 
 const placed = <T extends THREE.Object3D>(obj: T, x: number, y: number, z: number) => {
@@ -56,11 +56,11 @@ export function buildCage(spec: Spec, layout: Layout, labels: Labels, palette: G
   const gaugeSigns = [...depthTags, caption];
   const homes = map(gaugeSigns, (s) => s.position.clone());
   const sxOf = (s: THREE.Sprite) => toScreen(s.position.x, s.position.y, s.position.z).sx;
-  /** Back home (wide canvases) or, in portrait, right of every sign in `signs` and of the layer edges. */
-  const placeTags = (tall: boolean, signs: THREE.Sprite[]) => {
+  /** On the gauge, slid right until clear of the layer edges and of `signs` (hover-grown up to 1.35×). */
+  const placeTags = (signs: THREE.Sprite[]) => {
     forEach(gaugeSigns, (s, i) => s.position.copy(homes[i]));
-    if (!tall) return;
-    const clear = (max(map([...edges, ...signs], (s) => sxOf(s) + s.scale.x / 2)) ?? 0) + 0.12;
+    const right = (grow: number) => (s: THREE.Sprite) => sxOf(s) + (s.scale.x * grow) / 2;
+    const clear = (max([...map(edges, right(1)), ...map(signs, right(1.35))]) ?? 0) + 0.12;
     const shift = Math.max(0, clear - (min(map(depthTags, (s) => sxOf(s) - s.scale.x / 2)) ?? clear));
     const step = new THREE.Vector3(shift / Math.SQRT2, 0, -shift / Math.SQRT2);
     forEach(gaugeSigns, (s) => s.position.add(step));

@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { filter, find, map, reject } from "lodash-es";
+import { filter, find, findIndex, map, reject } from "lodash-es";
 import { P, match } from "ts-pattern";
 import { burst } from "../engine";
 import { aerialPath, twigPath } from "./board";
 import { cutVerdict, excess, isTree, linksOf, parentsOf, type CutKind, type Link } from "./rules-prune";
-import type { Ctx, Phase, Target } from "./state";
+import { kept, type Ctx, type Phase, type Target } from "./state";
 import { fill, nameOf, wrap } from "./text";
 import { rootOf, type Tree } from "./tree";
 import type { KnotSpec } from "./types";
@@ -21,10 +21,12 @@ export function prunePhase(ctx: Ctx, knots: KnotSpec[], tree: Tree, pos: Record<
   const board = scene.board;
   const ids = map(knots, "id");
   const root = rootOf(tree);
-  const st = { links: linksOf(knots), cuts: 0 };
+  const wild = linksOf(knots);
+  const st = kept(state, "prune", () => ({ links: wild, cuts: 0 }));
   const name = (id: string | null) => (id === null ? labels.soil : nameOf(tree, id));
 
-  const pathOf = (l: Link, i: number) =>
+  /** Twig shapes follow the twig's place among all the wild links, so a rebuilt banyan looks the same. */
+  const pathOf = (l: Link, i = findIndex(wild, { key: l.key })) =>
     match({ soil: l.from === null, main: l.from === tree.parent[l.to] })
       .with({ soil: true }, () => (l.to === root ? twigPath(null, pos[l.to]) : aerialPath(pos[l.to])))
       .with({ main: true }, () => twigPath(pos[l.from ?? root], pos[l.to]))
@@ -61,6 +63,11 @@ export function prunePhase(ctx: Ctx, knots: KnotSpec[], tree: Tree, pos: Record<
     ctx.changed();
   };
 
+  const draw = () => {
+    ids.forEach((id) => board.addKnot(id, name(id), pos[id]));
+    st.links.forEach((l) => board.addTwig(l.key, pathOf(l), true));
+  };
+
   const knotNote = (id: string) => {
     const from = map(filter(st.links, { to: id }), (l) => name(l.from));
     return fill(from.length === 1 ? labels.noteHangsOne : labels.noteHangsMany, { x: name(id), list: from.join(labels.listJoin), n: from.length });
@@ -73,10 +80,10 @@ export function prunePhase(ctx: Ctx, knots: KnotSpec[], tree: Tree, pos: Record<
 
   return {
     enter: () => {
-      ids.forEach((id) => board.addKnot(id, name(id), pos[id]));
-      st.links.forEach((l, i) => board.addTwig(l.key, pathOf(l, i), true));
+      draw();
       ctx.toast(labels.pruneIntro, "info");
     },
+    resume: draw,
     tap: (t: Target | null) => {
       if (state.busy || state.done) return;
       match(t ?? {})

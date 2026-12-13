@@ -4,13 +4,12 @@ import { match } from "ts-pattern";
 import { makeRisoMaterial, pickable } from "../engine";
 import type { GamePalette } from "../engine";
 import { HEAD_Y } from "./figures";
-import { dropSprite, sign, SIZE, txt } from "./sprites";
 
 /**
  * Kinship ropes between housed villagers, one per known testimony: a slack
  * rope when both live under one roof, a taut glowing rope when a testimony
  * links two different houses (they must merge: [a] = [b]), and a broken red
- * rope marked ✕ when two villagers said to be non-kin share a house.
+ * rope of glowing beads when two villagers said to be non-kin share a house.
  */
 
 const descendants = (o: THREE.Object3D): THREE.Object3D[] => [o, ...flatMap(o.children, descendants)];
@@ -41,8 +40,7 @@ export function curveOf(r: Rope) {
   return new THREE.QuadraticBezierCurve3(start, mid, end);
 }
 
-/** `clashMark` null leaves the broken rope unlabelled (phones, where the yard has no room for it). */
-export function createRopes(root: THREE.Group, palette: GamePalette, clashMark: string | null, ui: number) {
+export function createRopes(root: THREE.Group, palette: GamePalette) {
   const group = new THREE.Group();
   root.add(group);
   const mats = {
@@ -56,10 +54,8 @@ export function createRopes(root: THREE.Group, palette: GamePalette, clashMark: 
   const clear = () =>
     forEach([...group.children], (child) => {
       child.removeFromParent();
-      // Collect first: dropping a sprite while traversing would shift the children under the walk.
       forEach(descendants(child), (o) => {
         if (o instanceof THREE.Mesh && o.geometry !== bead) o.geometry.dispose();
-        if (o instanceof THREE.Sprite) dropSprite(o);
       });
     });
 
@@ -76,10 +72,6 @@ export function createRopes(root: THREE.Group, palette: GamePalette, clashMark: 
       return m;
     });
     holder.add(...beads);
-    if (!clashMark) return holder;
-    const mark = sign(clashMark, { color: palette.paper, background: palette.soga, border: palette.ink, size: txt(SIZE.clash, ui) });
-    mark.position.copy(curve.getPoint(0.5)).setY(mark.position.y + 0.18);
-    holder.add(mark);
     return holder;
   };
 

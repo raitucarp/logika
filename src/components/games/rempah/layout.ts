@@ -15,11 +15,11 @@ export const QUAY_W = 2.2;
 /** Height at which the floating ledger and order panels hang. */
 export const PANEL_Y = 1.2;
 /**
- * World sizes of in-world text. The camera shows about 75–95 px per world
- * unit on a 1221 × 686 canvas and a glyph is 2/3 of a sprite's height, so
- * 0.28 gives ≈ 14–17 px letters.
+ * World sizes of in-world text at text scale 1. `fit.ts` scales them all
+ * so the smallest reaches a size in CSS px that suits the canvas (a glyph is
+ * 2/3 of a sprite's height).
  */
-export const TEXT = { name: 0.48, info: 0.26, flag: 0.3, hover: 0.3, sign: 0.26, head: 0.31, line: 0.28, button: 0.3 };
+export const TEXT = { name: 0.36, info: 0.28, flag: 0.3, hover: 0.3, sign: 0.28, head: 0.31, line: 0.28, button: 0.3 };
 
 export function layoutOf(spec: Spec) {
   const [cols, rows] = spec.size;

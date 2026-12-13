@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { compact, map } from "lodash-es";
 import { makeBlock, makeRisoMaterial, makeTextSprite, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { sized } from "./hall";
+import { sized } from "./signs";
 import { FACE, TEXT } from "./layout";
 import { disposeSprite, hitMaterial, makeObjectToken } from "./tokens";
 import type { ObjectSpec } from "./types";
@@ -34,8 +34,20 @@ function basket(id: BasketId, radius: number, x: number) {
   return { group, content };
 }
 
-/** The crate; `ui()` is the current text scale (the layout moves the group onto the mat). */
-export function makeCrate(objects: ObjectSpec[], palette: GamePalette, ui: () => number) {
+/** The current text scale, and whether the layout is the portrait one. */
+interface Look {
+  ui: number;
+  spots: { portrait: boolean };
+}
+
+/**
+ * The crate (the layout moves the group onto the mat). On portrait phones the two
+ * names in the big basket sit side by side and the written set hangs lower, so
+ * the label keeps clear of the gong or the chest behind the crate.
+ */
+export function makeCrate(objects: ObjectSpec[], palette: GamePalette, look: Look) {
+  const ui = () => look.ui;
+  const flat = () => look.spots.portrait;
   const group = new THREE.Group();
   group.rotation.y = FACE;
   const floor = makeBlock(2.3, 0.1, 1.2, { color: "#9c6b3f", halftone: 0.4 }, 0.06);
@@ -54,7 +66,7 @@ export function makeCrate(objects: ObjectSpec[], palette: GamePalette, ui: () =>
   const fillBasket = (content: THREE.Group, ids: string[], spread: number) => {
     clear(content);
     compact(map(ids, byId)).forEach((obj, i, all) => {
-      const t = makeObjectToken(obj, palette, ui(), 0.85, 0.5 + i * 0.42 * ui(), TEXT.tiny);
+      const t = makeObjectToken(obj, palette, ui(), 0.85, 0.5 + (flat() ? 0 : i * 0.42 * ui()), TEXT.tiny);
       t.group.position.x = all.length > 1 ? (i - 0.5) * spread : 0;
       content.add(t.group);
     });
@@ -84,13 +96,13 @@ export function makeCrate(objects: ObjectSpec[], palette: GamePalette, ui: () =>
     /** Shows contents (ids per basket), the written set and an optional tag. */
     show: (smallIds: string[], bigIds: string[], label: string, tag: string | null) => {
       group.visible = true;
-      const key = JSON.stringify([smallIds, bigIds, label, tag, ui()]);
+      const key = JSON.stringify([smallIds, bigIds, label, tag, ui(), flat()]);
       if (key === shown.key) return;
       shown.key = key;
       fillBasket(small.content, smallIds, 0);
-      fillBasket(big.content, bigIds, 0.42 * ui());
-      sprite("label", label, 1.0 + 0.62 * ui(), 0, palette.paper);
-      sprite("tag", tag, 0.3, 0.85, palette.paperDeep);
+      fillBasket(big.content, bigIds, flat() ? 0.8 : 0.42 * ui());
+      sprite("label", label, flat() ? 1.3 : 1.0 + 0.62 * ui(), 0, palette.paper);
+      sprite("tag", tag, 0.3, 0.6, palette.paperDeep);
     },
     hide: () => {
       group.visible = false;

@@ -1,11 +1,13 @@
 import { find, flatMap, map, range, reduce, sortBy } from "lodash-es";
-import { clampShift, type Box } from "./portrait";
+import { clampShift } from "./framing";
+import type { Box } from "./view-fit";
 
 /**
  * Portrait label placement in screen units (x right, y up). Labels are
  * placed by rank; each keeps its spot above its object when that is free,
  * otherwise it tries small hops up, down and sideways, staying inside the
- * visible band. Pure, so a node check can replay it.
+ * visible band and off the `blocked` boxes (the buttons). Pure, so a node
+ * check can replay it.
  */
 
 export interface Tag {
@@ -50,7 +52,7 @@ const hits = (a: Rect, b: Rect) => a.x0 < b.x1 + GAP && b.x0 < a.x1 + GAP && a.y
 const inside = (r: Rect, band: Box) => r.x0 >= band.sx0 - 1e-6 && r.x1 <= band.sx1 + 1e-6 && r.y0 >= band.sy0 && r.y1 <= band.sy1;
 
 /** Shifts for every tag (same order as given) that avoid overlaps where the band allows. */
-export function place(tags: Tag[], band: Box): Shift[] {
+export function place(tags: Tag[], band: Box, blocked: Box[] = []): Shift[] {
   const order = sortBy(range(tags.length), (i) => tags[i].rank);
   const done = reduce(
     order,
@@ -65,7 +67,7 @@ export function place(tags: Tag[], band: Box): Shift[] {
       const pick = find(tries, free) ?? tries[0];
       return { rects: [...acc.rects, rectOf(t, pick)], shifts: { ...acc.shifts, [i]: pick } };
     },
-    { rects: [] as Rect[], shifts: {} as Record<number, Shift> }
+    { rects: map(blocked, (b): Rect => ({ x0: b.sx0, x1: b.sx1, y0: b.sy0, y1: b.sy1 })), shifts: {} as Record<number, Shift> }
   );
   return map(tags, (_, i) => done.shifts[i] ?? { dx: 0, dy: 0 });
 }

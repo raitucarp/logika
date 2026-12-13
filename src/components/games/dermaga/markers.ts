@@ -5,11 +5,11 @@ import { makeMarker, makeTextSprite } from "../engine";
 import type { GamePalette } from "../engine";
 import { doorOf } from "./depot";
 import { hostOf, rosterText } from "./rules";
-import { TALL } from "./tall";
+import { LANE } from "./lane";
+import { PLAN, insideX } from "./plan";
 import { sizeText } from "./text";
 import type { Crate, World } from "./types";
 
-const TAG_SIZE = 0.32;
 
 export function makeMarkers(palette: GamePalette) {
   const hover = makeMarker(palette.ink, 0.6);
@@ -21,10 +21,10 @@ export function makeMarkers(palette: GamePalette) {
 
 const crateOf = (w: World, id: number | null) => find(w.crates, (c) => c.id === id && !c.busy);
 
-const placeUnderCrate = (w: World, marker: THREE.Object3D, crate: Crate) => {
+const placeUnderCrate = (marker: THREE.Object3D, crate: Crate) => {
   marker.visible = true;
   marker.scale.setScalar(1);
-  marker.position.set(crate.group.position.x, 0.15, w.lane.z);
+  marker.position.set(crate.group.position.x, 0.15, LANE.z);
 };
 
 /** Roster label floating over the hovered (or else the selected) crate. */
@@ -37,7 +37,7 @@ function updateTag(w: World, crate: Crate | undefined) {
     const { palette } = w.stage;
     w.tag.sprite = crate
       ? makeTextSprite(rosterText(crate.items, w.labels, w.labels.emptyCrate), {
-          size: TAG_SIZE,
+          size: PLAN.size.tag,
           color: palette.paper,
           background: palette.ink,
           border: palette.gold,
@@ -52,12 +52,12 @@ function updateTag(w: World, crate: Crate | undefined) {
   }
   const tag = w.tag.sprite;
   if (tag && crate) {
-    sizeText(tag, w.tall ? TALL.size.tag : TAG_SIZE);
-    tag.position.set(w.lane.tagX(crate.group.position.x, tag.scale.x), w.lane.tagY + crate.group.position.y, w.lane.z);
+    sizeText(tag, PLAN.size.tag * w.plan.f);
+    tag.position.set(insideX(crate.group.position.x, tag.scale.x), LANE.tagY + crate.group.position.y, LANE.z);
   }
-  // Portrait numeral rows give way to the label of the same crate.
+  // Numeral rows give way to the label of the same crate.
   w.crates.forEach(({ rows, id }) => {
-    if (rows) rows.visible = w.tall && id !== owner;
+    if (rows) rows.visible = id !== owner;
   });
 }
 
@@ -69,9 +69,9 @@ export function updateMarkers(w: World) {
   const hoveredCrate = hoverData.role === "crate" ? crateOf(w, hoverData.id as number) : undefined;
   markers.select.visible = false;
   markers.hover.visible = false;
-  if (selected) placeUnderCrate(w, markers.select, selected);
+  if (selected) placeUnderCrate(markers.select, selected);
   match({ role: hoverData.role, crate: hoveredCrate })
-    .with({ crate: P.nonNullable }, ({ crate }) => crate !== selected && placeUnderCrate(w, markers.hover, crate))
+    .with({ crate: P.nonNullable }, ({ crate }) => crate !== selected && placeUnderCrate(markers.hover, crate))
     .with({ role: "depot" }, () => {
       const depot = w.depots[hostOf(w.depots, hoverData.index as number)];
       const door = doorOf(depot);

@@ -1,5 +1,6 @@
 import type * as THREE from "three";
 import { find, map } from "lodash-es";
+import { pickable } from "../engine";
 import type { IsoStage, TokenKind } from "../engine";
 import { makeAltar, type AltarView } from "./altar-view";
 import { makeExit, makeSpring } from "./fixtures";
@@ -37,8 +38,10 @@ export function buildWorld(stage: IsoStage, spec: CandiSpec, labels: CandiLabels
   const { palette } = stage;
   const grid = parseGrid(spec.map);
   const flicker = buildTerrain(stage, grid);
+  /** Fixtures send clicks on their tall meshes to their own tile, not to the floor behind them. */
   const add = <T extends { group: THREE.Object3D }>(view: T) => {
-    stage.root.add(view.group);
+    const { x, z } = view.group.position;
+    stage.root.add(pickable(view.group, { tile: { x, z } }));
     return view;
   };
 
@@ -66,7 +69,7 @@ export function buildWorld(stage: IsoStage, spec: CandiSpec, labels: CandiLabels
   const putFloor = (c: Coord, key: ItemKey, dropped: boolean) => {
     const object = makeFloorItem(key, labels, palette, dropped);
     object.position.set(c.x, 0, c.z);
-    stage.root.add(object);
+    stage.root.add(pickable(object, { tile: { x: c.x, z: c.z } }));
     floor.set(tileKey(c), { key, dropped, object });
   };
   const takeFloor = (c: Coord) => {

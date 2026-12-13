@@ -1,23 +1,16 @@
 import * as THREE from "three";
-import { flatMap, map, max, min } from "lodash-es";
-import type { IsoStage } from "../engine";
 
 /**
- * Camera framing on the playable items only (harbours, their signs and the
- * two panels; scenery may be cropped), with the top ~16% left free for the
- * HUD chips. Wide canvases fit
- * the height, portrait canvases (the stage widens the view there) fit the
- * width. `refit` takes a new box when the boards change size.
+ * Screen-space helpers and the camera framing on the playable items only
+ * (harbours, their signs and the two panels; scenery may be cropped). The
+ * framing works in CSS pixels: it keeps the HUD band at the top and the
+ * band of the "Peta babak" / "Ulangi babak" buttons at the bottom free.
  */
 
 const S2 = Math.SQRT2;
 const S6 = Math.sqrt(6);
-const HUD_SHARE = 0.16;
-/** Portrait only: the bottom band under the "Peta babak" / "Ulangi babak" buttons. */
-const FOOT_SHARE = 0.11;
-/** Portrait only: the title and the HUD chips wrap to two rows each there. */
-const HUD_SHARE_TALL = 0.22;
-const MARGIN = 0.2;
+/** Free room round the framed items, in CSS px. */
+const EDGE = 6;
 
 interface ScreenPoint {
   sx: number;
@@ -37,59 +30,32 @@ export const fromScreen = (sx: number, sy: number, y: number) =>
 /** Ground point (y = 0) shown at a screen offset. */
 const groundAt = (sx: number, sy: number) => ({ x: (S2 * sx - S6 * sy) / 2, z: (-S2 * sx - S6 * sy) / 2 });
 
-const boxCorners = (box: THREE.Box3) =>
-  flatMap([box.min.x, box.max.x], (x) => flatMap([box.min.y, box.max.y], (y) => map([box.min.z, box.max.z], (z) => new THREE.Vector3(x, y, z))));
-
-/** Screen points covering one object: a sprite's rectangle or a mesh's world bounding box. */
-const pointsOf = (o: THREE.Object3D): ScreenPoint[] => {
-  if (o instanceof THREE.Sprite) {
-    const c = toScreen(o.getWorldPosition(new THREE.Vector3()));
-    const s = o.getWorldScale(new THREE.Vector3());
-    return [
-      { sx: c.sx - s.x / 2, sy: c.sy - s.y / 2 },
-      { sx: c.sx + s.x / 2, sy: c.sy + s.y / 2 },
-    ];
-  }
-  return o instanceof THREE.Mesh ? map(boxCorners(new THREE.Box3().setFromObject(o)), toScreen) : [];
-};
-
-/** The object and its visible descendants (skipping hit volumes flagged `noFrame`). */
-const shown = (o: THREE.Object3D): THREE.Object3D[] => (o.visible && !o.userData.noFrame ? [o, ...flatMap(o.children, shown)] : []);
-
-/** Screen box of everything visible under `roots` plus extra world points. */
-export function screenBox(roots: THREE.Object3D[], extra: THREE.Vector3[] = []) {
-  roots.forEach((r) => r.updateMatrixWorld(true));
-  const all = [...flatMap(flatMap(roots, shown), pointsOf), ...map(extra, toScreen)];
-  return {
-    sx0: min(map(all, "sx")) ?? -5,
-    sx1: max(map(all, "sx")) ?? 5,
-    sy0: min(map(all, "sy")) ?? -3,
-    sy1: max(map(all, "sy")) ?? 3,
-  };
+/** A rectangle in screen units (y up). */
+export interface ScreenBox {
+  sx0: number;
+  sx1: number;
+  sy0: number;
+  sy1: number;
 }
 
-export type ScreenBox = ReturnType<typeof screenBox>;
+/** Portrait canvases (the stage widens their view) start below this aspect. */
+export const isTall = (w: number, h: number) => w / Math.max(1, h) < 1.1;
 
-/** Keeps the stage framed on the box; call `fit()` every frame (it only acts when the aspect or the box changes). */
-export function createFramer(stage: IsoStage, first: ScreenBox) {
-  const seen = { aspect: 0, box: first };
-  const fit = () => {
-    const aspect = stage.canvas.clientWidth / Math.max(1, stage.canvas.clientHeight);
-    if (Math.abs(aspect - seen.aspect) < 0.01) return;
-    seen.aspect = aspect;
-    const box = seen.box;
-    const halfW = (box.sx1 - box.sx0) / 2 + MARGIN;
-    const foot = aspect < 1.1 ? FOOT_SHARE : 0;
-    const hud = aspect < 1.1 ? HUD_SHARE_TALL : HUD_SHARE;
-    const halfH = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - hud - foot) / 2;
-    const ground = groundAt((box.sx0 + box.sx1) / 2, box.sy0 - MARGIN - 2 * foot * halfH + halfH);
-    const half = aspect < 1.1 ? Math.max(halfW / 1.25, (halfH * aspect) / 1.25) : Math.max(halfH, halfW / aspect);
-    stage.setView({ x: ground.x, z: ground.z }, half);
-  };
-  const refit = (box: ScreenBox) => {
-    seen.box = box;
-    seen.aspect = 0;
-    fit();
-  };
-  return { fit, refit };
+/**
+ * Bands kept free, in CSS px: the HUD (title and chips wrap to two rows each
+ * on phones, one row each on tablets) and the overlay buttons at the bottom.
+ */
+export const bandsOf = (w: number, h: number) => ({ top: isTall(w, h) ? (w < 500 ? 108 : 84) : Math.round(0.16 * h), bottom: 52 });
+
+/**
+ * Camera view that shows the box as large as fits between the bands: the
+ * ground point at the canvas centre, the half height handed to the stage
+ * (which widens it again on portrait canvases) and the CSS px per screen unit.
+ */
+export function frameView(box: ScreenBox, w: number, h: number) {
+  const { top, bottom } = bandsOf(w, h);
+  const ppu = Math.min((w - 2 * EDGE) / Math.max(0.1, box.sx1 - box.sx0), (h - top - bottom - 2 * EDGE) / Math.max(0.1, box.sy1 - box.sy0));
+  const sy = (box.sy0 + box.sy1) / 2 + (top - bottom) / (2 * ppu);
+  const half = h / (2 * ppu);
+  return { center: groundAt((box.sx0 + box.sx1) / 2, sy), half: isTall(w, h) ? (half * (w / h)) / 1.25 : half, ppu };
 }

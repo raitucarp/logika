@@ -52,7 +52,7 @@ export function measureTexts(spec: Spec, labels: Labels, terraces: number): Meas
   const infos = map(spec.rounds, roundInfo);
   const names = flatMap(infos, (r) => map(r.spec.stones, (s) => r.label(s.id)));
   return {
-    stone: widest(flatMap(names, (name) => map(NEEDS, (n) => `${name} ${tagOf(labels, n, true)}`))),
+    stone: widest(flatMap(names, (name) => map(NEEDS, (n) => `${name} ${tagOf(labels, n)}`))),
     sign: widest(map(range(1, terraces + 1), (k) => fill(labels.terraceSign, { k }))),
     lontar: map(infos, (r) => lontarPack(r, labels)),
     basket: map(filter(infos, (r) => r.basket.length > 0), (r) => basketPack(r, labels)),

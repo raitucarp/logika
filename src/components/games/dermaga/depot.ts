@@ -4,16 +4,15 @@ import type { GamePalette } from "../engine";
 import { rowOfItems } from "./items";
 import { DEPOT_Z } from "./layout";
 import { extensionOf, isNumeral, signOf } from "./rules";
-import { TALL } from "./tall";
+import { PLAN } from "./plan";
 import { sizeText } from "./text";
 import type { Depot, DepotSpec, Labels } from "./types";
 
 const BODY = { w: 1.5, h: 1.0, d: 1.25 };
 const WALLS = ["#ecdfc3", "#dccaa6", "#e6d3b2"];
 const FRONT_Z = DEPOT_Z + BODY.d / 2;
-export const SIGN_Y = 1.95;
-export const SIGN_STEP = 0.36;
-const BADGE = { size: 0.34, land: new THREE.Vector3(-0.55, BODY.h + 0.2, FRONT_Z + 0.2), tall: new THREE.Vector3(0, 1.75, DEPOT_Z) };
+/** The number badge rides the roof ridge. */
+const BADGE = { size: 0.34, at: new THREE.Vector3(0, 1.75, DEPOT_Z) };
 
 const roofColor = (palette: GamePalette, index: number) => [palette.soga, palette.nila, palette.sage, palette.gold][index % 4];
 
@@ -26,7 +25,7 @@ function makeRoof(color: string) {
   return roof;
 }
 
-/** Floating sign that always stays readable (drawn over the roofs). */
+/** Sign text for the sign board (drawn over everything). */
 export function makeSign(text: string, palette: GamePalette, border: string) {
   const sign = makeTextSprite(text, { size: 0.3, color: palette.ink, background: palette.paper, border });
   sign.material.depthTest = false;
@@ -64,11 +63,14 @@ export function makeDepot(
   door.position.z = FRONT_Z;
   const badge = makeTextSprite(String(index + 1), { size: BADGE.size, color: palette.paper, background: color, border: palette.paper });
   badge.material.depthTest = false;
+  badge.position.copy(BADGE.at);
   const sign = signOf(spec, ctx.labels);
-  // The sign answers clicks for its warehouse wherever it hangs (on the roof or on the sign board).
+  // A sign on the board answers clicks for its warehouse.
   const signSprite = pickable(makeSign(`${index + 1} · ${sign}`, palette, color), { role: "depot", index });
-  const ledge = spec.where ? null : makeLedge(spec.items ?? [], palette);
-  group.add(floor, body, roof, door, badge, signSprite, ...(ledge ? [ledge] : []));
+  // Shelves of numbers would be too small to read; the sign already lists them.
+  const items = spec.items ?? [];
+  const ledge = spec.where || items.some(isNumeral) ? null : makeLedge(items, palette);
+  group.add(floor, body, roof, door, badge, ...(ledge ? [ledge] : []));
   return {
     index,
     spec,
@@ -78,20 +80,16 @@ export function makeDepot(
     signs: [signSprite],
     body,
     badge,
-    ledge,
-    numeric: (spec.items ?? []).some(isNumeral),
     host: index,
   };
 }
 
-/** Put a warehouse at `x, z` (root-local) at `scale`; joined ones stay squat. */
-export function placeDepot(depot: Depot, at: { x: number; z: number; scale: number }, tall: boolean) {
-  const { group, badge, ledge } = depot;
+/** Put a warehouse at `x, z` (root-local) at `scale`, its badge at text factor `f`; joined ones stay squat. */
+export function placeDepot(depot: Depot, at: { x: number; z: number; scale: number }, f: number) {
+  const { group, badge } = depot;
   group.position.set(at.x, 0, at.z);
   group.scale.set(at.scale, at.scale * (depot.host === depot.index ? 1 : 0.9), at.scale);
-  badge.position.copy(tall ? BADGE.tall : BADGE.land);
-  sizeText(badge, tall ? TALL.size.badge / at.scale : BADGE.size);
-  if (ledge) ledge.visible = !(tall && depot.numeric);
+  sizeText(badge, (PLAN.size.badge * f) / at.scale);
 }
 
 /** Door position (root-local) where delivered crates disappear. */

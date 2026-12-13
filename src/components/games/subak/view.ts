@@ -3,15 +3,17 @@ import { forEach, map } from "lodash-es";
 import { makePulseMaterial } from "../engine";
 import type { IsoStage } from "../engine";
 import { canPlace, reachOf, sameTile, type Tile } from "./rules";
-import { LABEL_BIG, LABEL_SMALL, tileKey, type SceneHandles } from "./scene";
+import { tileKey, type SceneHandles } from "./scene";
 import { springOf, type SessionState } from "./state";
 import { reachRings, ringRadius, styleAt } from "./water";
 import type { Spec } from "./types";
 
+const HOVER_GROW = 1.4;
+
 /**
  * Keeps the diorama in step with the session state: shrine positions (eased),
  * reach outlines of placed springs, the pulsing preview of a lifted spring,
- * the hover/cursor markers and the enlarged label of the hovered plot.
+ * the hover/cursor markers and the enlarged badge of the hovered plot.
  */
 export function createView(stage: IsoStage, spec: Spec, scene: SceneHandles) {
   const { palette } = stage;
@@ -66,10 +68,8 @@ export function createView(stage: IsoStage, spec: Spec, scene: SceneHandles) {
     }
     scene.crops.forEach((c) => {
       const big = !!hover && sameTile(hover, c.at);
-      forEach([c.label, c.badge], (s) => {
-        s.scale.copy(s.userData.base as THREE.Vector3).multiplyScalar(big ? LABEL_BIG / LABEL_SMALL : 1);
-        s.renderOrder = big ? 7 : 5;
-      });
+      c.badge.scale.copy(c.badge.userData.base as THREE.Vector3).multiplyScalar(big ? HOVER_GROW : 1);
+      c.badge.renderOrder = big ? 7 : 5;
     });
   };
 

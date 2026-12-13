@@ -23,7 +23,7 @@ export function shrinkProps(group: THREE.Group, f: number) {
 }
 
 /** Two standing stones flanking the stair up into the plaza; newcomers queue beside it. */
-export function makeGate(text: string, palette: GamePalette, ui: number, tagY = 1.75) {
+export function makeGate(text: string, palette: GamePalette, ui: number, tagY: number) {
   const group = pickable(new THREE.Group(), { action: "gate" });
   const halves = map([-0.6, 0.6], (d) => {
     const pillar = makeBlock(0.3, 1.1, 0.3, { color: STONE, halftone: 0.5 }, 0.08);
@@ -41,7 +41,7 @@ export function makeGate(text: string, palette: GamePalette, ui: number, tagY = 
 }
 
 /** Ebu Lalu's council seat: a thatched shelter, the elder, and the drum that sounds for every council. */
-export function makeElder(text: string, palette: GamePalette, ui: number, tagY = 2.15) {
+export function makeElder(text: string, palette: GamePalette, ui: number, tagY: number) {
   const group = pickable(new THREE.Group(), { action: "check" });
   const floor = makeBlock(1.1, 0.14, 1.1, { color: WOOD, halftone: 0.4 }, 0.05);
   const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.9, 0.8, 4), makeRisoMaterial({ color: "#9a7442", halftone: 0.5 })));
@@ -69,7 +69,7 @@ export function makeElder(text: string, palette: GamePalette, ui: number, tagY =
 }
 
 /** The news crier with his flag; the sign says after how many more housings the next news comes. */
-export function makeMessenger(palette: GamePalette, ui: number, tagY = 1.6) {
+export function makeMessenger(palette: GamePalette, ui: number, tagY: number) {
   const group = pickable(new THREE.Group(), { action: "kabar" });
   const figure = makeFigure(palette.clay, palette.gold);
   figure.scale.setScalar(0.66);

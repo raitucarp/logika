@@ -9,16 +9,14 @@ import { standY, type SceneHandles } from "./scene";
 import type { Spec, Tile } from "./types";
 
 /**
- * The hall's own words in portrait: fruit tags, lamp and stone signs and
- * cabinet badges set to one height, then placed lowest on screen first:
- * above their thing, else (tags) just under it, else nudged up until none
- * covers another or a word painted on the floor. Also the screen box of the
- * playable things, with cabinets measured where they may stand rather than
- * as they animate.
+ * The hall's own words: fruit tags, lamp and stone signs and cabinet badges
+ * set to one height (floor words as high on screen), then placed lowest on
+ * screen first: above their thing, else (tags) just under it, else nudged up
+ * until none covers another, a floor word or (if asked) a thing's heart.
+ * Also the screen box of the playable things, with cabinets measured where
+ * they may stand rather than as they animate.
  */
 
-/** Floor words: on-screen height as a share of the text height. */
-const FLOOR_TEXT = 1;
 /** On-screen height of a flat floor word per unit of its world height. */
 const FLAT = 1 / Math.sqrt(3);
 /** World lift per unit of screen lift. */
@@ -29,15 +27,12 @@ const HALF = 0.62;
 const STEP = 2 / Math.sqrt(6);
 /** Screen depth of a fruit mat, lamp base or stone slab below its centre. */
 const FOOTPRINT = 0.27;
+/** Width of the patch (screen units) kept clear at the heart of each cabinet and fruit. */
+const CORE = 0.3;
 /** Air between two labels, as a share of the text height. */
 const PAD = 0.12;
 
-interface Rect {
-  x0: number;
-  x1: number;
-  y0: number;
-  y1: number;
-}
+type Rect = Record<"x0" | "x1" | "y0" | "y1", number>;
 
 interface Label {
   rect: Rect;
@@ -87,13 +82,13 @@ export function createRoom(spec: Spec, scene: SceneHandles) {
   const floorRects = (h: number) =>
     map(scene.hall.texts, (m) => {
       const height = (m.geometry as THREE.PlaneGeometry).parameters.height;
-      m.scale.setScalar(h > 0 ? (FLOOR_TEXT * h) / (height * FLAT) : 1);
+      m.scale.setScalar(h > 0 ? h / (height * FLAT) : 1);
       const b = screenBox([m]);
       return { x0: b.sx0, x1: b.sx1, y0: b.sy0, y1: b.sy1 };
     });
 
-  /** Sets every room label `h` high and spreads them (0: everything as built). */
-  const size = (h: number) => {
+  /** Sets every room label `h` high and spreads them (0: everything as built), keeping things' hearts `clear` if asked. */
+  const size = (h: number, clear = false) => {
     const floor = floorRects(h);
     const tagLabels = map(tags, ({ tag, group }): Label => {
       fitTag(tag, h);
@@ -108,6 +103,13 @@ export function createRoom(spec: Spec, scene: SceneHandles) {
     });
     state.badges = [];
     if (h <= 0) return;
+    // Where there is room, the heart of every cabinet and fruit stays clear, so a tap there reaches the thing itself.
+    const cores = clear
+      ? [
+          ...map(spec.cabinets, (c) => rectAt(stand(c.at).setY(stand(c.at).y + 0.7), new THREE.Vector3(CORE, 3 * CORE, 1))),
+          ...map(spec.items, ({ at: [x, z] }) => rectAt(new THREE.Vector3(x, 0.2, z), new THREE.Vector3(CORE, CORE, 1))),
+        ]
+      : [];
     const placed = reduce(
       sortBy([...tagLabels, ...badgeLabels], (l) => l.rect.y0),
       (acc, l) => {
@@ -116,7 +118,7 @@ export function createRoom(spec: Spec, scene: SceneHandles) {
         l.lift(r.y0 - l.rect.y0);
         return { taken: [...acc.taken, r], badges: l.badge ? [...acc.badges, r] : acc.badges };
       },
-      { taken: floor, badges: [] as Rect[] }
+      { taken: [...floor, ...cores], badges: [] as Rect[] }
     );
     state.badges = placed.badges;
   };

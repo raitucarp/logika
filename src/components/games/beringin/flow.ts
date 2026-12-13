@@ -24,8 +24,8 @@ export interface FlowDeps {
  */
 export function createFlow(d: FlowDeps) {
   const { stage, tween, spec, labels, scene, state, emit } = d;
-  const run = { phases: [] as Phase[], index: 0 };
-  const phase = () => run.phases[run.index];
+  const run = { phases: [] as Phase[] };
+  const phase = () => run.phases[state.step];
   const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
 
   const hudItems = (): HudItem[] => [
@@ -85,8 +85,8 @@ export function createFlow(d: FlowDeps) {
     void tween.wait(1.3).then(() => {
       if (!d.alive() || state.done) return;
       state.busy = false;
-      if (run.index + 1 >= run.phases.length) return win();
-      run.index += 1;
+      if (state.step + 1 >= run.phases.length) return win();
+      state.step += 1;
       phase().enter();
       changed();
     });
@@ -94,10 +94,11 @@ export function createFlow(d: FlowDeps) {
 
   const ctx: Ctx = { stage, tween, spec, labels, scene, state, emit, toast, penalize, waste, changed, finish, lose, alive: d.alive };
 
-  const start = (phases: Phase[]) => {
+  /** Opens the phase in play: fresh, or resumed after the alaman was rebuilt. */
+  const start = (phases: Phase[], fresh: boolean) => {
     run.phases = phases;
-    run.index = 0;
-    phase()?.enter();
+    if (fresh) phase()?.enter();
+    else phase()?.resume();
     changed();
   };
 

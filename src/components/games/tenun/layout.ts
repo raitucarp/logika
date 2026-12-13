@@ -46,7 +46,6 @@ export function extentsOf(spec: Spec) {
   const d = max(map(sizes, "d")) ?? 3.5;
   const tools = max(map(spec.orders, (o) => o.tools.length)) ?? 1;
   const cardW = w * CARD_SCALE + 0.5;
-  const toolsW = tools * TOOL_DX;
   return {
     w,
     d,
@@ -56,14 +55,10 @@ export function extentsOf(spec: Spec) {
     cardX: w / 2 + 0.75 + cardW / 2,
     cardZ: -0.35,
     toolZ: d / 2 + 0.95,
-    toolX0: -(toolsW - TOOL_DX) / 2 - 0.3,
   };
 }
 
 export type Extents = ReturnType<typeof extentsOf>;
 
-/** Spot of tool station i (front row). */
-export const toolSpot = (ext: Extents, i: number): Spot => ({ x: ext.toolX0 + i * TOOL_DX, z: ext.toolZ });
-
 /** Spot of rack spool i (a column front to back). */
-export const spoolSpot = (ext: Extents, i: number, n: number): Spot => ({ x: ext.rackX, z: (i - (n - 1) / 2) * 1.0 });
+export const spoolSpot = (ext: Extents, i: number, n: number): Spot => ({ x: ext.rackX, z: (i - (n - 1) / 2) * 1.15 });

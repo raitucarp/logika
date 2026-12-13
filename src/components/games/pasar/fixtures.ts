@@ -1,7 +1,8 @@
 import * as THREE from "three";
-import { flatMap, forEach, map, times } from "lodash-es";
+import { flatMap, map, times } from "lodash-es";
 import { makeBlock, makeFigure, makeRisoMaterial, makeTextSprite, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
+import { boxAround, screenBox, towardCamera } from "./frame";
 import { hitVolume } from "./stall";
 
 /** Things on the right quay: the inspector's pavilion, the ribbon spool, the merchant and the reject post. */
@@ -49,9 +50,11 @@ export function makeInspector(label: string, palette: GamePalette) {
   stamp.add(handle, pad);
   stamp.position.set(0.12, 0.56, 0.18);
   const tag = sign(label, palette, palette.nila, SIGN);
-  tag.position.y = 1.9;
+  towardCamera(tag.position.set(0, 1.9, 0));
   group.add(floor, roof, table, figure, stamp, tag, hitVolume(0.6, 2.0), ...posts);
-  return { group, stamp, figure, setUi: sizer(tag) };
+  /** Pavilion (eaves to roof tip) and sign on screen, for tags to keep clear of. */
+  const blockers = () => [boxAround(group.position, 0.88, 0.45, 1.28), screenBox([tag])];
+  return { group, stamp, figure, setUi: sizer(tag), blockers };
 }
 
 /** The spool of ribbons: one coloured roll per ribbon still free. */
@@ -68,7 +71,7 @@ export function makeSpool(rolls: number, palette: GamePalette) {
     return roll;
   });
   group.add(base, peg, ...stack);
-  return { group, setLeft: (n: number) => forEach(stack, (r, i) => (r.visible = i < n)) };
+  return { group, setLeft: (n: number) => stack.forEach((r, i) => (r.visible = i < n)) };
 }
 
 /** The merchant who brings the contract, beside a crate of goods. */
@@ -98,7 +101,9 @@ export function makeRejectPost(label: string, palette: GamePalette) {
     return bar;
   });
   const tag = sign(label, palette, palette.soga, SIGN);
-  tag.position.y = 1.35;
+  towardCamera(tag.position.set(0, 1.35, 0));
   group.add(base, pole, scroll, tag, hitVolume(0.45, 1.5), ...cross);
-  return { group, setUi: sizer(tag) };
+  /** Post and sign on screen, for tags to keep clear of. */
+  const blockers = () => [boxAround(group.position, 0.38, 0.32, 0.9), screenBox([tag])];
+  return { group, setUi: sizer(tag), blockers };
 }

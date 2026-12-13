@@ -4,47 +4,39 @@ import type { GameContext, GameModule, IsoStage, StagePointer } from "../engine"
 import { createFlow } from "./flow";
 import { createFramer } from "./frame";
 import { createInput } from "./input";
-import { TALL_ASPECT } from "./look";
+import { shapeOf, TALL_ASPECT, type Shape } from "./look";
 import { climbPhase } from "./phase-climb";
 import { growPhase } from "./phase-grow";
 import { prunePhase } from "./phase-prune";
 import { sproutPhase } from "./phase-sprout";
 import { tasksPhase } from "./phase-tasks";
-import { widePlan } from "./plan";
-import { bestTall } from "./plan-pick";
+import { bestPlan } from "./plan-pick";
 import { addressTree, addrOf } from "./rules-address";
 import { buildScene } from "./scene";
 import type { SessionState } from "./state";
+import { treeOf } from "./tree";
 import type { Labels, Spec } from "./types";
 
-/** Portrait phones get the tall arrangement (banyan, seed tray and papan stacked); a tall level stays tall a little past the line, so a resize hovering on it does not restart the level over and over. */
-const isTall = (stage: IsoStage, now = false) => {
+/** The canvas shape; a tall canvas stays tall a little past the line, so a resize hovering on it does not rebuild over and over. */
+const shapeNow = (stage: IsoStage, was: Shape | null = null) => {
   const { clientWidth: w, clientHeight: h } = stage.canvas;
-  return w > 0 && h > 0 && w / h < TALL_ASPECT + (now ? 0.05 : 0);
+  return w > 0 && h > 0 ? shapeOf(w, h, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
 };
 
 interface Session {
   dispose: () => void;
+  busy: () => boolean;
   onPointer: (p: StagePointer) => void;
   onKey: (key: string) => boolean;
 }
 
-/** One play of the level in one arrangement. */
-function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>, tall: boolean): Session {
+/** One build of the alaman (for one canvas shape) playing the shared session state; `fresh` is false after a rebuild. */
+function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>, state: SessionState, shape: Shape, fresh: boolean): Session {
   const spec = level.spec;
   const life = { alive: true };
-  const plan = tall ? bestTall(spec, labels) : widePlan(spec);
+  const plan = bestPlan(spec, labels, shape);
   const tween = createTweener(stage);
   const scene = buildScene(stage, spec, plan, tween);
-  const state: SessionState = {
-    blessings: spec.blessings,
-    mistakes: 0,
-    waste: 0,
-    hover: null,
-    busy: false,
-    done: false,
-    tree: plan.tree ?? addressTree(spec.sprout?.base ?? "binary", [""]),
-  };
   const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, alive: () => life.alive });
   const ctx = flow.ctx;
   const posOf = (id: string) => plan.pos[id] ?? plan.addrAt(addrOf(id));
@@ -56,9 +48,9 @@ function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>,
     spec.climb ? climbPhase(ctx, spec.climb) : null,
   ]);
   const input = createInput(stage, state, flow);
-  const framer = createFramer(stage, scene.frameBox(), plan.tall);
+  const framer = createFramer(stage, plan.box);
   framer.fit();
-  flow.start(phases);
+  flow.start(phases, fresh);
 
   const stopTick = stage.onFrame((dt, elapsed) => {
     framer.fit();
@@ -71,6 +63,7 @@ function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>,
       stopTick();
       tween.dispose();
     },
+    busy: () => state.busy || state.done || !!flow.phase()?.busy?.(),
     onPointer: input.onPointer,
     onKey: input.onKey,
   };
@@ -85,20 +78,34 @@ function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>,
  * branches, and finally climbs with Bonar into the fog, always choosing the
  * child that carries infinitely many knots (Kőnig's lemma).
  *
- * When the canvas turns between wide and tall the level is laid out afresh
- * in the other arrangement (and starts over).
+ * When the canvas changes shape (a phone or tablet turned, a window resized)
+ * the alaman is laid out afresh around the same session state: what was
+ * planted, pruned, sprouted and answered stays, and the level goes on.
  */
 export const beringinGame: GameModule<Spec, Labels> = (game) => {
-  const { stage } = game;
-  const held = { tall: isTall(stage), session: null as Session | null };
-  held.session = startSession(game, held.tall);
+  const { stage, level } = game;
+  const spec = level.spec;
+  const state: SessionState = {
+    blessings: spec.blessings,
+    mistakes: 0,
+    waste: 0,
+    hover: null,
+    busy: false,
+    done: false,
+    tree: spec.knots ? treeOf(spec.knots) : addressTree(spec.sprout?.base ?? "binary", [""]),
+    step: 0,
+    memo: {},
+  };
+  const held = { shape: shapeNow(stage), session: null as Session | null };
+  held.session = startSession(game, state, held.shape, true);
   const stopWatch = stage.onFrame(() => {
-    const tall = isTall(stage, held.tall);
-    if (tall === held.tall) return;
+    const shape = shapeNow(stage, held.shape);
+    if (shape === held.shape || held.session?.busy()) return;
     held.session?.dispose();
     stage.clearRoot();
-    held.tall = tall;
-    held.session = startSession(game, tall);
+    Object.assign(state, { hover: null });
+    held.shape = shape;
+    held.session = startSession(game, state, shape, false);
   });
 
   return {

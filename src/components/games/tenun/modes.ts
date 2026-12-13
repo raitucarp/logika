@@ -1,7 +1,9 @@
-import { flatMap, map, max, min, range } from "lodash-es";
+import { clamp, flatMap, map, max, min, range } from "lodash-es";
 import type { IsoStage } from "../engine";
-import { createFramer, type ScreenBox } from "./frame";
+import { createFramer, wideView, type ScreenBox } from "./frame";
+import { TOOL_DX } from "./layout";
 import { toolGlyph, type OrderInfo } from "./order";
+import type { Wide } from "./place";
 import { solvePortrait, type Dims } from "./plan";
 import type { Scene } from "./scene";
 import { measure } from "./sprites";
@@ -14,6 +16,9 @@ import type { Labels, Spec } from "./types";
  * reframed on the pieces of every order of the level, so it never jumps
  * between orders. Call `fit()` every frame; it only acts on a change.
  */
+
+/** CSS px per unit of label size on wide screens: a 0.28 label gets glyphs of at least 12.3 px. */
+const WIDE_TEXT = 66;
 
 const widest = (texts: string[], size: number) => max(map(texts, (t) => measure(t, size))) ?? 0;
 
@@ -28,6 +33,7 @@ function dimsOf(spec: Spec, labels: Labels, infos: OrderInfo[]): Dims {
     col: Math.max(widest(flatMap(cards, "rows"), 0.28), widest(flatMap(cards, (c) => (c.formula ? [c.formula] : [])), 0.32)),
     colLines: max(map(cards, (c) => c.rows.length + (c.formula ? 1 : 0))) ?? 1,
     tool: Math.max(widest(map(tools, (v) => fill(labels.toolSignShort, v)), 0.28), widest(map(tools, "name"), 0.28)),
+    full: widest(map(tools, (v) => fill(labels.toolSign, v)), 0.28),
     rack: measure(labels.rackSign, 0.28),
     urai: measure(labels.uraiSign, 0.3),
     antar: measure(labels.antarSign, 0.3),
@@ -61,24 +67,39 @@ export function createLayout(d: LayoutDeps) {
   const textOf = (i: number) => cardText(infos[i], labels, !!spec.hints);
   const show = (i: number) => scene.setOrder(infos[i], textOf(i));
 
-  /** Rearranges for the shape and frames the pieces of every order (the first order only on wide screens, as before). */
+  /**
+   * Rearranges for the shape and frames the pieces of every order (on wide
+   * screens the first order, whose reach already spans every order). Wide
+   * screens enlarge the text when the zoom alone would shrink it below 12 px.
+   */
   const arrange = (w: number, h: number, portrait: boolean) => {
-    const dims = (seen.dims ??= portrait ? dimsOf(spec, labels, infos) : null);
-    scene.setMode(portrait && dims ? solvePortrait(scene.ext, dims, scene.ext.tools, w, h) : null);
-    const boxes = map(portrait ? range(infos.length) : [0], (i) => {
-      show(i);
-      return scene.frameBox();
-    });
+    const dims = (seen.dims ??= dimsOf(spec, labels, infos));
+    const wideOf = (k: number): Wide => {
+      const toolDx = Math.max(TOOL_DX, dims.full * k + 0.2);
+      const ext = scene.ext;
+      return { k, toolDx, toolX0: Math.max(-((ext.tools - 1) * toolDx) / 2 - 0.3, ext.rackX + ((dims.urai + dims.full) * k) / 2 + 0.15) };
+    };
+    const frame = (wide: Wide) => {
+      scene.setMode(portrait ? solvePortrait(scene.ext, dims, scene.ext.tools, w, h) : null, wide);
+      return union(
+        map(portrait ? range(infos.length) : [0], (i) => {
+          show(i);
+          return scene.frameBox();
+        })
+      );
+    };
+    const first = frame(wideOf(1));
+    const k = portrait ? 1 : clamp(WIDE_TEXT / wideView(first, w, h).ppu, 1, 1.6);
+    const box = k > 1.001 ? frame(wideOf(k)) : first;
     show(d.current());
     d.refresh();
-    framer.refit(union(boxes));
+    framer.refit(box);
   };
 
   const fit = () => {
     const { clientWidth: w, clientHeight: h } = stage.canvas;
     const portrait = w > 0 && h > 0 && w / h < 1.1;
-    // Wide screens rearrange only when coming back from portrait; portrait follows every shape change.
-    const aspect = portrait ? w / h : 0;
+    const aspect = w / Math.max(1, h);
     if (Math.abs(aspect - seen.aspect) > 0.01) {
       seen.aspect = aspect;
       arrange(w, h, portrait);

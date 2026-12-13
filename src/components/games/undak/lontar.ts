@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { floor, map, max } from "lodash-es";
+import { map, max } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeBlock, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
@@ -7,15 +7,13 @@ import type { BoardSpots } from "./boards";
 import { dropObject, label } from "./sprites";
 
 /**
- * The elders' lontar (a palm-leaf board on two posts, left of the punden)
- * and the basket of slips to carve (right, only in close rounds); on phones
- * both stand in a band above the punden. Every slip is its own click target;
- * burned slips stay, struck through and greyed.
+ * The elders' lontar (a palm-leaf board on two posts) and the basket of slips
+ * to carve (only in close rounds), placed by the composition. Every slip is
+ * its own click target; burned slips stay, struck through and greyed.
  */
 
 const WOOD = "#8a5a36";
 const LEAF = "#e2cf9a";
-const BASKET_ROWS = 4;
 
 export type SlipStyle = "plain" | "burned" | "carved" | "law";
 
@@ -24,11 +22,6 @@ export interface SlipItem {
   style: SlipStyle;
   pick: Record<string, unknown>;
 }
-
-const basketSpot = (i: number, n: number) => {
-  const cols = Math.max(1, Math.ceil(n / BASKET_ROWS));
-  return { x: (floor(i / BASKET_ROWS) - (cols - 1) / 2) * 1.45, y: 0.98 + (i % BASKET_ROWS) * 0.32 };
-};
 
 function slipSprite(item: SlipItem, palette: GamePalette, size: number) {
   const look = match(item.style)
@@ -82,26 +75,17 @@ function makeBoard(at: BoardSpots, color: string, title: THREE.Sprite) {
   return group;
 }
 
-export function makeLontar(at: BoardSpots, palette: GamePalette, sign: string, size: (base: number) => number) {
-  const title = label(sign, { color: palette.paper, background: palette.soga, border: palette.ink, size: size(0.26) });
+export function makeLontar(at: BoardSpots, palette: GamePalette, sign: string, size: number) {
+  const title = label(sign, { color: palette.paper, background: palette.soga, border: palette.ink, size });
   const group = makeBoard(at, LEAF, title);
-  const stack = slipStack(group, palette, size(0.24), at.spot);
-  return { group, setSlips: stack.set, highlight: stack.highlight };
+  const stack = slipStack(group, palette, size, at.spot);
+  return { group, title, setSlips: stack.set, highlight: stack.highlight };
 }
 
-/** The basket of slips to carve: a wicker basket beside the gong, or (portrait) a plank in the band. */
-export function makeBasket(at: BoardSpots | null, palette: GamePalette, sign: string, size: (base: number) => number) {
-  const title = label(sign, { color: palette.paper, background: palette.gold, border: palette.ink, size: size(0.24) });
-  const group = at ? makeBoard(at, palette.paperDeep, title) : new THREE.Group();
-  if (!at) {
-    const body = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.32, 0.4, 14, 1, true), makeRisoMaterial({ color: palette.clay, halftone: 0.5 })));
-    body.position.y = 0.2;
-    const rim = shadowed(new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 6, 18), makeRisoMaterial({ color: WOOD })));
-    rim.rotation.x = -Math.PI / 2;
-    rim.position.y = 0.4;
-    title.position.y = 0.62;
-    group.add(body, rim, title);
-  }
-  const stack = slipStack(group, palette, size(0.24), at?.spot ?? basketSpot);
+/** The basket of slips to carve (close rounds): a second plank. */
+export function makeBasket(at: BoardSpots, palette: GamePalette, sign: string, size: number) {
+  const title = label(sign, { color: palette.paper, background: palette.gold, border: palette.ink, size });
+  const group = makeBoard(at, palette.paperDeep, title);
+  const stack = slipStack(group, palette, size, at.spot);
   return { group, setSlips: stack.set, highlight: stack.highlight };
 }

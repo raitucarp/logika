@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { makeBlock, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { signSprite } from "./hall";
+import { signSprite, twoLineSign } from "./signs";
 import { FACE, TEXT } from "./layout";
 import { hitMaterial } from "./tokens";
 import type { Labels, Station } from "./types";
@@ -86,7 +86,8 @@ export function makeGrandChest(labels: Labels, palette: GamePalette) {
   glow.rotation.x = -Math.PI / 2;
   glow.position.y = 0.61;
   inner.add(body, band, lid, glow, hitBox(1.4, 1.1, 1.0));
-  const sign = signSprite(labels.grandSign, palette, palette.night, palette.paper, TEXT.sign);
+  // Its long name goes on two lines, so the sign stays within the chest's own column.
+  const sign = twoLineSign(labels.grandSign, palette, palette.night, palette.paper, TEXT.sign);
   group.add(inner, sign);
   return { group, lid, sign, top: () => group.position.clone().setY(1.0) };
 }

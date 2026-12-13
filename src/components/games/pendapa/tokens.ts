@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { match } from "ts-pattern";
 import { makeBlock, makeRisoMaterial, makeTextSprite, makeToken, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { sized } from "./hall";
+import { sized } from "./signs";
 import { TEXT } from "./layout";
 import type { ObjectSpec } from "./types";
 

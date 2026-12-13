@@ -31,7 +31,7 @@ export function createView(spec: Spec, labels: Labels, scene: Scene, info: () =>
       view.home.copy(homeOf(r, state, id));
       view.setHeld(held === id);
       const tagged = spec.hints && held && id !== held && state.placed[id] !== undefined;
-      view.setTag(tagged && held ? tagOf(labels, need(r.order, id, held), scene.look.portrait) : null);
+      view.setTag(tagged && held ? tagOf(labels, need(r.order, id, held)) : null);
     });
   };
 

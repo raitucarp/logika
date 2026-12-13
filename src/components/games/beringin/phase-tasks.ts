@@ -4,7 +4,7 @@ import { P, match } from "ts-pattern";
 import { burst } from "../engine";
 import { twigPath } from "./board";
 import { branchMiss, selectMiss, type Miss } from "./rules";
-import type { Ctx, Phase, Target } from "./state";
+import { kept, type Ctx, type Phase, type Target } from "./state";
 import { taskIntro, taskOk, taskPrompt, type MissKey } from "./task-text";
 import { fill, listOf, nameOf, wrap } from "./text";
 import { branchesOf, type Tree } from "./tree";
@@ -19,7 +19,7 @@ import type { TaskSpec } from "./types";
 export function tasksPhase(ctx: Ctx, tasks: TaskSpec[], posOf: (id: string) => THREE.Vector3): Phase {
   const { labels, scene, state } = ctx;
   const board = scene.board;
-  const st = { i: 0, picked: [] as string[], found: [] as string[][] };
+  const st = kept(state, "tasks", () => ({ i: 0, picked: [] as string[], found: [] as string[][] }));
   const task = () => tasks[st.i];
   const tree = (): Tree => state.tree;
   const name = (id: string | undefined) => nameOf(tree(), id);
@@ -35,7 +35,14 @@ export function tasksPhase(ctx: Ctx, tasks: TaskSpec[], posOf: (id: string) => T
       if (!board.twigs.has(key)) board.addTwig(key, twigPath(p ? posOf(p) : null, posOf(id)));
     });
     board.twigs.forEach((tw) => tw.lock());
+    st.found.forEach(tagBranch);
   };
+
+  /** The number of a found branch hangs on the bud of its leaf. */
+  function tagBranch(branch: string[], i: number) {
+    const leaf = last(branch.filter((id) => !branch.some((o) => tree().parent[o] === id)));
+    if (leaf) board.knots.get(leaf)?.setTag(String(i + 1));
+  }
 
   const missText = (m: Miss) => fill(labels[m.why as MissKey], { x: name(m.x), y: name(m.y), z: name(m.z) });
 
@@ -58,9 +65,7 @@ export function tasksPhase(ctx: Ctx, tasks: TaskSpec[], posOf: (id: string) => T
       return next();
     }
     st.found = [...st.found, [...st.picked]];
-    const leaf = last(st.picked.filter((id) => !st.picked.some((o) => tree().parent[o] === id)));
-    // Tall papan rows leave no room for "cabang n" over a leaf: the number sits on its bud instead.
-    if (leaf) board.knots.get(leaf)?.setTag(scene.plan.tall ? String(st.found.length) : fill(labels.branchTag, { n: st.found.length }));
+    tagBranch(st.picked, st.found.length - 1);
     st.picked = [];
     if (st.found.length < total()) {
       ctx.toast(fill(labels.okBranch, { n: st.found.length, total: total() }), "good");
@@ -109,6 +114,7 @@ export function tasksPhase(ctx: Ctx, tasks: TaskSpec[], posOf: (id: string) => T
       showTree();
       if (task()) ctx.toast(taskIntro(labels, task(), name), "info");
     },
+    resume: showTree,
     tap: (t: Target | null) => {
       if (state.busy || state.done) return;
       match(t ?? {})

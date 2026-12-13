@@ -14,7 +14,7 @@ const handled = (fn: () => unknown) => () => {
 export function createInput(stage: IsoStage, state: SessionState, ctl: Controller, flow: Flow) {
   const targetAt = (p: StagePointer): Target | null => {
     const data = stage.pick(p.clientX, p.clientY)?.userData;
-    return data ? { harbour: data.harbour, card: data.card, report: data.report, submit: data.submit, note: data.note } : null;
+    return data ? { harbour: data.harbour, card: data.card, report: data.report, submit: data.submit, tab: data.tab, note: data.note } : null;
   };
 
   const onPointer = (p: StagePointer) => {

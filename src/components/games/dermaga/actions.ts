@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { EASE, burst, floatText } from "../engine";
 import { disposeObject } from "./crate";
 import { doorOf } from "./depot";
+import { LANE } from "./lane";
 import { CRATE_Y } from "./layout";
 import { checkEnd, emitHud, mistake, takeCrate, toast } from "./outcome";
 import { equalDepots, fill, hostOf, mismatch, nameOf, praiseKey, rosterText, sameSet } from "./rules";
@@ -15,7 +16,7 @@ async function bump(w: World, crate: Crate, target: THREE.Vector3) {
   const p = crate.group.position;
   crate.busy = true;
   await tw.to(p, { x: p.x + (target.x - p.x) * 0.3, z: p.z + (target.z - p.z) * 0.3, y: 0.9 }, 0.2);
-  await tw.to(p, { x: w.lane.at(crate.x), z: w.lane.z, y: CRATE_Y }, 0.35, EASE.outBounce);
+  await tw.to(p, { x: LANE.at(crate.x), z: LANE.z, y: CRATE_Y }, 0.35, EASE.outBounce);
   crate.busy = false;
 }
 
@@ -66,7 +67,7 @@ export function deliver(w: World, crate: Crate, depotIndex: number) {
 /** Return the crate to the boat: right only when no warehouse holds exactly its set. */
 export function giveBack(w: World, crate: Crate) {
   const { labels, state, stage } = w;
-  const boat = new THREE.Vector3(w.lane.boat.x, 0.7, w.lane.boat.z);
+  const boat = new THREE.Vector3(LANE.boat.x, 0.7, LANE.boat.z);
   state.selected = null;
   const equal = equalDepots(w.depots, crate.items)[0];
   if (equal) {

@@ -26,7 +26,8 @@ const CARD_Y = 0.9;
 const GAP = 0.22;
 const DECK_H = 0.12;
 const DECK_SCREEN = 0.62;
-/** Portrait tags are drawn a little larger than the pier tags (before the look's text multiplier). */
+/** World heights of the pier tags and the portrait card tags (before the look's text multiplier). */
+const PIER_TAG = 0.38;
 const TOUCH_TAG = 0.4;
 /** Screen height of one unit of local depth on a deck turned 45° (it then reads as an upright rectangle). */
 const DEPTH_SHOWN = LIFT / Math.SQRT2;
@@ -43,8 +44,8 @@ export interface Shop {
   items: ShopItem[];
   select: (index: number | null) => void;
   refresh: (coins: number) => void;
-  /** Lays the shop out for a look; in portrait the cards go under `above` and their screen box is returned. */
-  layout: (look: Look, above: ScreenBox) => ScreenBox | null;
+  /** Lays the shop out for a look (in portrait the cards go under `above`) and returns its screen box. */
+  layout: (look: Look, above: ScreenBox) => ScreenBox;
 }
 
 export const towerName = (spec: TowerSpec, labels: Labels) =>
@@ -78,7 +79,7 @@ export function buildShop(root: THREE.Object3D, towers: TowerSpec[], palette: Ga
     model.group.scale.setScalar(0.72);
     const group = pickable(new THREE.Group(), { shop: i });
     const y = model.muzzle * 0.72 + 0.42;
-    const tag = tagOf(fill(labels.shopTag, { key: i + 1, glyph: spec.glyph, cost: spec.cost }), y, 0.34);
+    const tag = tagOf(fill(labels.shopTag, { key: i + 1, glyph: spec.glyph, cost: spec.cost }), y, PIER_TAG);
     const touch = tagOf(fill(labels.shopTagTouch, { glyph: spec.glyph, cost: spec.cost }), y, TOUCH_TAG);
     touch.material.depthTest = false;
     const deck = makeBlock(1, DECK_H, 1, { color: palette.clay, halftone: 0.45, ink: palette.ink }, 0.08);
@@ -101,7 +102,7 @@ export function buildShop(root: THREE.Object3D, towers: TowerSpec[], palette: Ga
     if (index !== null) marker.position.copy(items[index].group.position).setY(items[index].group.position.y + 0.03);
   };
 
-  const layout = (look: Look, above: ScreenBox): ScreenBox | null => {
+  const layout = (look: Look, above: ScreenBox): ScreenBox => {
     [pier, ...posts].forEach((o) => (o.visible = !look.portrait));
     cards.forEach((c) => {
       Object.assign(c.item.tag, { visible: !look.portrait });
@@ -113,7 +114,7 @@ export function buildShop(root: THREE.Object3D, towers: TowerSpec[], palette: Ga
     if (!look.portrait) {
       cards.forEach((c) => c.item.group.position.copy(c.home));
       select(chosen.index);
-      return null;
+      return screenBox([pier, ...map(items, "group")]);
     }
     const sizes = map(cards, (c) => screenBox([c.item.group]));
     const cw = (max(map(sizes, (b) => b.sx1 - b.sx0)) ?? 1) + GAP;

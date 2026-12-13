@@ -2,16 +2,15 @@ import { floor } from "lodash-es";
 import { createTweener } from "../engine";
 import type { GameModule } from "../engine";
 import { arrange } from "./arrange";
-import { buildBoat, buildGulls } from "./boat";
+import { buildBoat } from "./boat";
 import { updateBelt } from "./belt";
 import { makeDepot } from "./depot";
-import { TALL_ASPECT, viewFor } from "./frame";
+import { viewFor } from "./frame";
 import { createInput } from "./input";
-import { LAND_LANE } from "./lane";
 import { makeMarkers, updateMarkers } from "./markers";
 import { emitHud, toast } from "./outcome";
 import { buildScenery } from "./scenery";
-import { makeSignBoard } from "./signs";
+import { longestSign, makeSignBoard } from "./signs";
 import type { Labels, Spec, World } from "./types";
 
 /**
@@ -26,13 +25,12 @@ export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
   const { palette } = stage;
   const tw = createTweener(stage);
   const boat = buildBoat(palette, labels.boat);
-  const gulls = buildGulls(palette);
   const ctx = { labels, universe: spec.universe ?? [], palette };
   const depots = spec.depots.map((d, i) => makeDepot(d, i, ctx));
   const markers = makeMarkers(palette);
   const scenery = buildScenery(palette);
-  const board = makeSignBoard(depots.length);
-  stage.root.add(scenery.group, board, boat.group, gulls.group, markers.hover, markers.select, markers.depot);
+  const board = makeSignBoard();
+  stage.root.add(scenery.group, board, boat.group, markers.hover, markers.select, markers.depot);
   depots.forEach((d) => stage.root.add(d.group));
 
   const w: World = {
@@ -44,9 +42,8 @@ export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
     depots,
     crates: [],
     boat: boat.group,
-    tall: false,
-    lane: LAND_LANE,
-    scene: { pier: scenery.pier, shore: scenery.shore, extras: scenery.extras, gulls: gulls.group, boatSign: boat.sign, board },
+    plan: { wide: true, count: depots.length, f: 1, longest: 0 },
+    scene: { pier: scenery.pier, shore: scenery.shore, boatSign: boat.sign, board },
     markers,
     tag: { sprite: null, owner: null },
     state: {
@@ -63,18 +60,17 @@ export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
     },
   };
 
-  // Lay out for the canvas shape, again whenever it turns between landscape and portrait.
-  const view = { aspect: 0, laidOut: false };
+  // Lay out for the canvas size, again whenever it changes (turning a phone, resizing a window).
+  const longest = longestSign(w);
+  const seen = { width: 0, height: 0 };
   const fitView = () => {
-    const { clientWidth: cw, clientHeight: ch } = stage.canvas;
-    // A canvas not laid out yet gets the desktop shape until it has a size.
-    const aspect = cw > 0 && ch > 0 ? cw / ch : 16 / 9;
-    if (Math.abs(aspect - view.aspect) < 0.01) return;
-    view.aspect = aspect;
-    const tall = aspect < TALL_ASPECT;
-    if (!view.laidOut || tall !== w.tall) arrange(w, tall);
-    view.laidOut = true;
-    const { center, half } = viewFor(aspect, depots.length);
+    const { clientWidth, clientHeight } = stage.canvas;
+    // A canvas not laid out yet gets a desktop size until it has one.
+    const [width, height] = clientWidth > 0 && clientHeight > 0 ? [clientWidth, clientHeight] : [1218, 685];
+    if (Math.abs(width - seen.width) < 1 && Math.abs(height - seen.height) < 1) return;
+    Object.assign(seen, { width, height });
+    const { plan, center, half } = viewFor(width, height, depots.length, longest);
+    arrange(w, plan);
     stage.setView(center, half);
   };
   fitView();
@@ -82,7 +78,6 @@ export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
   const unsubscribe = stage.onFrame((dt, elapsed) => {
     fitView();
     boat.update(elapsed);
-    gulls.update(elapsed);
     if (!w.state.over) {
       const before = floor(w.state.time);
       w.state.time += dt;

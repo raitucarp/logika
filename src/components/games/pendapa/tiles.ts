@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeBlock, makeRisoMaterial, makeTextSprite, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { sized } from "./hall";
+import { sized } from "./signs";
 import { FACE, TEXT } from "./layout";
 import { hitMaterial } from "./tokens";
 import type { TileSpec } from "./types";
@@ -42,11 +42,14 @@ export function makeTile(tile: TileSpec, palette: GamePalette) {
     makeTextSprite(tile.text, { color: pred ? palette.paper : palette.ink, background: pred ? palette.soga : palette.paper, border: palette.ink, size: TEXT.small }),
     TEXT.small
   );
-  label.position.y = 0.45;
+  // The name lies on the tile itself, so it never covers the tile behind.
+  label.position.y = 0.18;
   label.material.depthTest = false;
   label.renderOrder = 8;
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 1.1), hitMaterial());
-  hit.position.y = 0.4;
+  // A flat click volume squared to the screen: it reaches neither the row behind nor the row in front.
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.22, 0.8), hitMaterial());
+  hit.rotation.y = FACE;
+  hit.position.y = 0.11;
   group.add(...plate(tile.kind, palette), label, hit);
   return group;
 }
@@ -59,8 +62,10 @@ export function makeSlots(palette: GamePalette) {
     const edge = makeBlock(1.9, 0.02, 0.78, { color: palette.ink, halftone: 0.2 }, 0.05);
     edge.rotation.y = FACE;
     edge.position.y = -0.01;
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.6, 1.3), hitMaterial());
-    hit.position.y = 0.3;
+    // Lower than a tile's click volume, so a tile lying in the slot is what a click finds.
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.1, 0.7), hitMaterial());
+    hit.rotation.y = FACE;
+    hit.position.y = 0.05;
     group.add(edge, leaf, hit);
     return group;
   });

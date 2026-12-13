@@ -1,27 +1,13 @@
-import { map, max, min } from "lodash-es";
 import { createTweener, EASE } from "../engine";
-import type { GameModule, IsoStage } from "../engine";
+import type { GameModule } from "../engine";
 import { createController } from "./controller";
 import { createFlow } from "./flow";
-import { createFramer, type ScreenBox } from "./frame";
+import { createFit } from "./fit";
 import { createInput } from "./input";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
-import type { Labels, Phase, Spec } from "./types";
-
-/** In-world text grows on portrait phones, where the sea is fitted to the narrow width. */
-const textScale = (stage: IsoStage) => {
-  const rect = stage.canvas.getBoundingClientRect();
-  return rect.width > 0 && rect.height > 0 && rect.width / rect.height < 1.1 ? 1.3 : 1;
-};
-
-const union = (boxes: ScreenBox[]): ScreenBox => ({
-  sx0: min(map(boxes, "sx0")) ?? -5,
-  sx1: max(map(boxes, "sx1")) ?? 5,
-  sy0: min(map(boxes, "sy0")) ?? -3,
-  sy1: max(map(boxes, "sy1")) ?? 3,
-});
+import type { Labels, Spec } from "./types";
 
 /**
  * "Jaring Pelabuhan Rempah": a sailing and route-planning trade game in the
@@ -39,7 +25,7 @@ export const rempahGame: GameModule<Spec, Labels> = ({ stage, level, labels, emi
   const spec = level.spec;
   const life = { alive: true };
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels, textScale(stage));
+  const scene = buildScene(stage, spec, labels);
   const state = createState(spec);
   const view = createView(spec, labels, scene);
   const refresh = () => view.sync(state);
@@ -47,20 +33,10 @@ export const rempahGame: GameModule<Spec, Labels> = ({ stage, level, labels, emi
   const ctl = createController({ spec, labels, state, emit, refresh, flow: () => flow });
   const input = createInput(stage, state, ctl, flow);
 
-  // Frame the largest board of every task this level has, so the camera never jumps between tasks.
-  const phases: Phase[] = [...(spec.chart ? (["chart"] as const) : []), ...(spec.write ? (["write"] as const) : []), "voyage"];
-  const ledgerSizes = map(phases, (phase) => {
-    view.sync({ ...state, phase });
-    return scene.ledger.size();
-  });
-  scene.arrange(ledgerSizes);
-  const boxes = map(phases, (phase) => {
-    view.sync({ ...state, phase });
-    return scene.frameBox();
-  });
+  // Text size, panels and camera follow the canvas size (portrait or wide, phone or desktop).
+  const fit = createFit(stage, spec, scene, view, state);
+  fit.fit();
   refresh();
-  const framer = createFramer(stage, union(boxes));
-  framer.fit();
   ctl.hud();
   flow.intro();
 
@@ -71,7 +47,7 @@ export const rempahGame: GameModule<Spec, Labels> = ({ stage, level, labels, emi
   });
 
   const stopTick = stage.onFrame((dt, elapsed) => {
-    framer.fit();
+    fit.fit();
     scene.tick(dt, elapsed);
   });
 

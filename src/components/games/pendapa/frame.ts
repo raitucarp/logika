@@ -6,15 +6,19 @@ import { at, WIDE } from "./layout";
 /**
  * Camera framing: every station, token, tile and sign must fit the canvas
  * (scenery such as pillars, trees, the gate and the floor's far tips may be
- * cropped, so the playing band is framed large), with the top ~16% left
- * free for the HUD chips. Wide canvases fit the height. Portrait canvases
- * keep the HUD rows (about 112 px) and the two buttons at the bottom
- * (about 56 px) clear and fit whichever of width or height is tighter.
+ * cropped, so the playing band is framed large) between the HUD chips at the
+ * top (16% on wide canvases; about 108 px on phones, where they wrap, and
+ * 84 px on tablets) and the two buttons at the bottom (about 52 px). The
+ * framer fits whichever of width or height is tighter. On portrait tablets
+ * it stops zooming once the finest text reaches FINE_PX.
  */
 
 const HUD_SHARE = 0.16;
-const PORTRAIT_TOP_PX = 112;
-const PORTRAIT_BOTTOM_PX = 56;
+const PHONE_TOP_PX = 108;
+const TABLET_TOP_PX = 84;
+const PHONE_WIDTH = 500;
+const BOTTOM_PX = 52;
+const FINE_PX = 25;
 const MARGIN = 0.2;
 const S2 = Math.SQRT2;
 const S6 = Math.sqrt(6);
@@ -72,31 +76,35 @@ export const FRAME_ROOM = [
 
 const groundAt = (sx: number, sy: number) => ({ x: (S2 * sx - S6 * sy) / 2, z: (-S2 * sx - S6 * sy) / 2 });
 
+/** Free band (shares of the height) left between the HUD and the buttons. */
+const bands = (w: number, h: number, portrait: boolean) => ({
+  top: portrait ? Math.min(0.3, (w < PHONE_WIDTH ? PHONE_TOP_PX : TABLET_TOP_PX) / h) : HUD_SHARE,
+  bottom: Math.min(0.2, BOTTOM_PX / h),
+});
+
 /**
- * Keeps the stage framed; call `fit()` every frame (it only acts when the aspect changes).
- * `boundsFor` lays the scene out for a wide or a portrait canvas and returns what must stay in view.
+ * Keeps the stage framed; call `fit()` every frame (it only acts when the canvas size changes).
+ * `boundsFor` lays the scene out for a wide or a portrait canvas and returns what must stay in view;
+ * `finest` is the world height of the smallest text in that layout.
  */
-export function createFramer(stage: IsoStage, boundsFor: (portrait: boolean) => Bounds) {
-  const seen = { aspect: 0 };
+export function createFramer(stage: IsoStage, boundsFor: (portrait: boolean) => Bounds, finest: () => number) {
+  const seen = { w: 0, h: 0 };
   const fit = () => {
+    const w = stage.canvas.clientWidth;
     const h = Math.max(1, stage.canvas.clientHeight);
-    const aspect = stage.canvas.clientWidth / h;
-    if (Math.abs(aspect - seen.aspect) < 0.01) return;
-    seen.aspect = aspect;
+    if (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1) return;
+    Object.assign(seen, { w, h });
+    const aspect = w / h;
     const portrait = aspect < 1.1;
     const b = boundsFor(portrait);
+    const { top, bottom } = bands(w, h, portrait);
     const halfW = (b.sx1 - b.sx0) / 2 + MARGIN;
-    const centerSx = (b.sx0 + b.sx1) / 2;
-    if (!portrait) {
-      const halfH = (b.sy1 - b.sy0 + 2 * MARGIN) / (1 - HUD_SHARE) / 2;
-      stage.setView(groundAt(centerSx, b.sy0 - MARGIN + halfH), Math.max(halfH, halfW / aspect));
-      return;
-    }
+    const fitted = Math.max((b.sy1 - b.sy0 + 2 * MARGIN) / (1 - top - bottom) / 2, halfW / aspect);
+    // Half the visible height; portrait tablets are not zoomed past FINE_PX for the finest text.
+    const view = portrait ? Math.max(fitted, (h * finest()) / (2 * FINE_PX)) : fitted;
+    const center = groundAt((b.sx0 + b.sx1) / 2, (b.sy0 + b.sy1) / 2 + view * (top - bottom));
     // The stage shows `half × 1.25 / aspect` above and below the centre on portrait canvases.
-    const top = Math.min(0.3, PORTRAIT_TOP_PX / h);
-    const bottom = Math.min(0.2, PORTRAIT_BOTTOM_PX / h);
-    const view = Math.max((b.sy1 - b.sy0 + 2 * MARGIN) / (1 - top - bottom) / 2, halfW / aspect);
-    stage.setView(groundAt(centerSx, (b.sy0 + b.sy1) / 2 + view * (top - bottom)), (view * aspect) / 1.25);
+    stage.setView(center, portrait ? (view * aspect) / 1.25 : view);
   };
   return { fit };
 }

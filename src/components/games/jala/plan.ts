@@ -3,7 +3,7 @@ import { chunk, flatMap, map, max, min, sum, take } from "lodash-es";
 import type { Box } from "./frame";
 
 /**
- * Portrait placement of the fishermen's board and the shore tools, in screen
+ * Placement of the fishermen's board and the shore tools, in screen
  * units: either a block under the net (one or two columns of clue lines) or
  * a column to its left. Every candidate is returned with the box it makes
  * together with the net, so the caller keeps the one the camera shows largest.
@@ -27,22 +27,29 @@ interface Row {
 
 const GAP = 0.14;
 
+/** Width a sprite is laid out with: room for its widest wording when it has one (`userData.room`, at base size). */
+const widthOf = (s: THREE.Sprite) => {
+  const room = s.userData.room as number | undefined;
+  const base = s.userData.base as THREE.Vector3 | undefined;
+  return room && base ? Math.max(s.scale.x, (room * s.scale.y) / base.y) : s.scale.x;
+};
+
 /** Sprites side by side, centred on the row. */
 const packed = (sprites: THREE.Sprite[]): Row => {
-  const widths = map(sprites, (s) => s.scale.x);
+  const widths = map(sprites, widthOf);
   const total = sum(widths) + GAP * (sprites.length - 1);
   return { sprites, dx: map(widths, (w, i) => -total / 2 + sum(take(widths, i)) + GAP * i + w / 2) };
 };
 
 /** Clue lines in two aligned columns (an odd last line stays in the left one). */
 const paired = (lines: THREE.Sprite[]): Row[] => {
-  const off = ((max(map(lines, (s) => s.scale.x)) ?? 0) + GAP) / 2;
+  const off = ((max(map(lines, widthOf)) ?? 0) + GAP) / 2;
   return map(chunk(lines, 2), (pair) => ({ sprites: pair, dx: pair.length === 2 ? [-off, off] : [-off] }));
 };
 
 const extent = (rows: Row[]) => {
-  const lefts = flatMap(rows, (r) => map(r.sprites, (s, k) => r.dx[k] - s.scale.x / 2));
-  const rights = flatMap(rows, (r) => map(r.sprites, (s, k) => r.dx[k] + s.scale.x / 2));
+  const lefts = flatMap(rows, (r) => map(r.sprites, (s, k) => r.dx[k] - widthOf(s) / 2));
+  const rights = flatMap(rows, (r) => map(r.sprites, (s, k) => r.dx[k] + widthOf(s) / 2));
   return (max(rights) ?? 0) - (min(lefts) ?? 0);
 };
 
@@ -56,8 +63,8 @@ const stack = (rows: Row[], cx: number, top: number): Spot[] => {
 };
 
 const boxOf = (spots: Spot[], net: Box): Box => ({
-  sx0: min([net.sx0, ...map(spots, (p) => p.sx - p.sprite.scale.x / 2)]) ?? net.sx0,
-  sx1: max([net.sx1, ...map(spots, (p) => p.sx + p.sprite.scale.x / 2)]) ?? net.sx1,
+  sx0: min([net.sx0, ...map(spots, (p) => p.sx - widthOf(p.sprite) / 2)]) ?? net.sx0,
+  sx1: max([net.sx1, ...map(spots, (p) => p.sx + widthOf(p.sprite) / 2)]) ?? net.sx1,
   sy0: min([net.sy0, ...map(spots, (p) => p.sy - p.sprite.scale.y / 2)]) ?? net.sy0,
   sy1: max([net.sy1, ...map(spots, (p) => p.sy + p.sprite.scale.y / 2)]) ?? net.sy1,
 });

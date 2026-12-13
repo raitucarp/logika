@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { includes, map } from "lodash-es";
 import { TOKEN_KINDS, makeRisoMaterial, makeTextSprite, makeToken, shadowed } from "../engine";
 import type { GamePalette, TokenKind } from "../engine";
-import type { LookKind } from "./portrait";
+import type { LookKind } from "./framing";
 import { isPouch, pouchContents } from "./rules";
 import { itemName } from "./text";
 import type { CandiLabels, ItemKey } from "./types";

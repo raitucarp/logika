@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { flatMap, map } from "lodash-es";
-import type { Station } from "./types";
+import { flatMap, map, some } from "lodash-es";
+import type { Spec, Station } from "./types";
 
 /**
  * Pendapa layout on a 7 × 7 floor, written in screen-aligned diagonal
@@ -64,7 +64,8 @@ export const WIDE: Spots = {
   portrait: false,
   gong: at(2, 0),
   gongSignY: 1.9,
-  grand: at(3.8, 0),
+  // The grand chest and the bench take the gong's place at the back when the level has no gong.
+  grand: at(2, 0),
   grandSignY: 1.35,
   slots: map([-2.8, 0, 2.8], (h) => at(3.4, h)),
   mat: at(6.6, 0),
@@ -78,10 +79,14 @@ export const WIDE: Spots = {
   station: {
     kiri: at(5.4, -6),
     kanan: at(5.4, 6),
-    both: at(4.2, 0),
-    // The elders' verdict places flank the gong at the back.
-    tolak: at(1.6, 2.4),
-    terima: at(1.6, -2.4),
+    both: at(1.8, 0),
+    // The elders' verdict places flank the gong at the back, wide enough to clear the chest's sign.
+    tolak: at(1.6, 3.6),
+    terima: at(1.6, -3.6),
   },
   floor: { center: at(6, 0), scale: 1 },
 };
+
+/** The wide layout of a level: a level with a gong keeps the chest and the bench in front of it. */
+export const wideSpots = (spec: Spec): Spots =>
+  some(spec.tasks, { kind: "argue" }) ? { ...WIDE, grand: at(3.8, 0), station: { ...WIDE.station, both: at(4.2, 0) } } : WIDE;

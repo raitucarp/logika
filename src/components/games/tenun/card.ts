@@ -40,7 +40,7 @@ export function makeCard(palette: GamePalette, maxW: number, maxD: number) {
   const held = { layer: new THREE.Group(), board: null as Pegboard | null };
   group.add(held.layer);
 
-  const setOrder = (info: OrderInfo, text: CardText, plan: PortraitPlan | null) => {
+  const setOrder = (info: OrderInfo, text: CardText, plan: PortraitPlan | null, k: number) => {
     dropObject(held.layer);
     const layer = new THREE.Group();
     const board = makePegboard(info.board, palette, { scale: CARD_SCALE, interactive: false, labelSize: 0.28, stagger: !!plan });
@@ -58,7 +58,7 @@ export function makeCard(palette: GamePalette, maxW: number, maxD: number) {
     const lines = [...titles, ...col];
     const spots = plan
       ? [...map(titles, (_, j) => plan.card.titleAt(j)), ...map(col, (_, i) => plan.card.colAt(i, col.length))]
-      : map(lines, (_, i) => ({ x: 0, y: 1.55 + (lines.length - 1 - i) * 0.36, z: back }));
+      : map(lines, (_, i) => ({ x: 0, y: 1.55 + (lines.length - 1 - i) * 0.38 * k, z: back }));
     lines.forEach((l, i) => {
       const s = label(l.text, l.opts);
       s.position.set(spots[i].x, spots[i].y, spots[i].z);
@@ -66,7 +66,7 @@ export function makeCard(palette: GamePalette, maxW: number, maxD: number) {
       layer.add(s);
     });
     layer.add(board.group);
-    scaleText(layer, plan?.k ?? 1);
+    scaleText(layer, k);
     group.add(layer);
     Object.assign(held, { layer, board });
     customer.position.x = plan ? -tableW / 2 - 0.35 : tableW / 2 + 0.35;

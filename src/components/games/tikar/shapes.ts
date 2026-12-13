@@ -1,4 +1,4 @@
-import { every, flatMap, map, max, min, range, some } from "lodash-es";
+import { compact, every, flatMap, map, max, min, some } from "lodash-es";
 
 /**
  * Screen rectangles (x right, y up) of the phone layout. `w` runs along the
@@ -57,20 +57,32 @@ export function boundsOf(r: Rect): Box {
   return { sx0: min(map(cs, "x")) ?? r.cx, sx1: max(map(cs, "x")) ?? r.cx, sy0: min(map(cs, "y")) ?? r.cy, sy1: max(map(cs, "y")) ?? r.cy };
 }
 
-export const pointBox = (x: number, y: number): Box => ({ sx0: x, sx1: x, sy0: y, sy1: y });
+export const point = (x: number, y: number): Rect => rect(x, y, 0, 0);
 
-/** Obstacle bounds of a rectangle: itself, or points along the edges of a tilted one. */
-export const outline = (r: Rect): Box[] => {
-  if (!r.rot) return [boundsOf(r)];
+/**
+ * Extent along the other axis of the part of a (possibly tilted) rectangle
+ * inside the band lo ≤ x ≤ hi (`axis` "x") or lo ≤ y ≤ hi (`axis` "y");
+ * null when it misses the band.
+ */
+export function clipSpan(r: Rect, axis: "x" | "y", lo: number, hi: number): [number, number] | null {
   const cs = cornersOf(r);
-  return flatMap(cs, (a, k) => {
+  const [on, off] = axis === "x" ? (["x", "y"] as const) : (["y", "x"] as const);
+  const inside = cs.filter((p) => p[on] >= lo && p[on] <= hi).map((p) => p[off]);
+  const cuts = flatMap(cs, (a, k) => {
     const b = cs[(k + 1) % 4];
-    return map(range(4), (i) => pointBox(a.x + ((b.x - a.x) * i) / 4, a.y + ((b.y - a.y) * i) / 4));
+    return flatMap([lo, hi], (c) => {
+      const t = (c - a[on]) / (b[on] - a[on]);
+      return b[on] !== a[on] && t >= 0 && t <= 1 ? [a[off] + t * (b[off] - a[off])] : [];
+    });
   });
-};
+  const all = [...inside, ...cuts];
+  return all.length ? [min(all) ?? 0, max(all) ?? 0] : null;
+}
 
-/** Bounds whose horizontal extent meets [x0, x1]. */
-export const across = (bs: Box[], x0: number, x1: number) => bs.filter((b) => b.sx1 >= x0 && b.sx0 <= x1);
+/** Spans (along y) of the rectangles' parts above or below [x0, x1]. */
+export const across = (rs: Rect[], x0: number, x1: number) => compact(map(rs, (r) => clipSpan(r, "x", x0, x1)));
+/** Spans (along x) of the rectangles' parts level with [y0, y1]. */
+export const level = (rs: Rect[], y0: number, y1: number) => compact(map(rs, (r) => clipSpan(r, "y", y0, y1)));
 
 export const boxOf = (bs: Box[]): Box => ({
   sx0: min(map(bs, "sx0")) ?? -5,
