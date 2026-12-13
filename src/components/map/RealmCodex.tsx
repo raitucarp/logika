@@ -2,12 +2,12 @@
 
 import React, { forwardRef } from "react";
 import { useAtomValue } from "jotai";
-import { PiArrowRightBold, PiCheckCircleFill, PiMapPinDuotone } from "react-icons/pi";
-import { FORMAT_SEQUENCE, getSectionUrl } from "@/data/catalog";
+import { PiArrowRightBold, PiMapPinDuotone } from "react-icons/pi";
 import { AppLink } from "@/components/ui/primitives";
 import pagesCopy from "@/data/copy/pages.json";
 import { gamificationAtom } from "@/store/atoms";
 import { realmIcon } from "./realm-icons";
+import { RealmQuestCard } from "./RealmQuestCard";
 import { liveSectionsOf, neighboursOf, realmProgress, type Realm } from "./world-data";
 import { realmCodex as s } from "./RealmCodex.styles";
 
@@ -64,23 +64,14 @@ export const RealmCodex = forwardRef<HTMLElement, { realm: Realm; onPick: (id: s
             <>
               <h3 className={s.heading()}>{c.questsHeading}</h3>
               <div className={s.quests()}>
-                {liveSectionsOf(part).map((sec) => {
-                  const done = completedKeys.filter((k) => k.startsWith(`${sec.id}:`)).length;
-                  return (
-                    <AppLink key={sec.id} href={getSectionUrl(sec)} className={s.quest()}>
-                      <span className={s.questName()}>{sec.questName}</span>
-                      <span className={s.questTitle()}>{sec.title}</span>
-                      <span className={s.questMeta()}>
-                        <span className="inline-flex items-center gap-1">
-                          <PiCheckCircleFill className="h-4 w-4 text-secondary" /> {done} {c.doneMiddle} {FORMAT_SEQUENCE.length} {c.doneSuffix}
-                        </span>
-                        <span>
-                          {c.pointsPrefix} {sec.estimatedTotalXp} {c.pointsUnit}
-                        </span>
-                      </span>
-                    </AppLink>
-                  );
-                })}
+                {liveSectionsOf(part).map((sec) => (
+                  <RealmQuestCard
+                    key={sec.id}
+                    sec={sec}
+                    fallbackImg={part.heroImage ?? ""}
+                    done={completedKeys.filter((k) => k.startsWith(`${sec.id}:`)).length}
+                  />
+                ))}
               </div>
               <AppLink href={`/${part.slug}/`} className={s.enter()}>
                 {c.enterPrefix} {part.title} <PiArrowRightBold className="h-4 w-4" />

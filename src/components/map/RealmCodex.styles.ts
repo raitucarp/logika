@@ -27,12 +27,6 @@ export const realmCodex = {
   statValue: cva("mt-0.5 text-sm font-semibold"),
   heading: cva("mb-4 font-display text-xl font-bold"),
   quests: cva("grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3"),
-  quest: cva(
-    "paper-card group flex flex-col gap-1 rounded-2xl p-4 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-  ),
-  questName: cva("text-xs font-bold uppercase tracking-wider text-gold"),
-  questTitle: cva("font-display text-lg font-bold leading-snug group-hover:text-primary"),
-  questMeta: cva("mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-ink-muted"),
   enter: cva(
     "mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition-transform hover:scale-[1.02]"
   ),
