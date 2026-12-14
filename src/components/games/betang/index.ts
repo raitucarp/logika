@@ -1,0 +1,104 @@
+import { createTweener } from "../engine";
+import type { GameContext, GameModule, IsoStage, StagePointer } from "../engine";
+import { createAnswer } from "./answer";
+import { createEdit } from "./edit";
+import { createFlow } from "./flow";
+import { createFramer } from "./frame";
+import { createInput } from "./input";
+import { shapeOf, TALL_ASPECT, type Shape } from "./layout";
+import { createNotes } from "./notes";
+import { bestPlan } from "./plan";
+import { createRun } from "./run";
+import { buildScene } from "./scene";
+import { measure } from "./sprites";
+import { createState, type SessionState } from "./state";
+import type { Labels, Spec } from "./types";
+
+/** The canvas shape; a tall canvas stays tall a little past the line, so a resize hovering on it does not rebuild over and over. */
+const shapeNow = (stage: IsoStage, was: Shape | null = null) => {
+  const { clientWidth: w, clientHeight: h } = stage.canvas;
+  return w > 0 && h > 0 ? shapeOf(w, h, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
+};
+
+interface Session {
+  dispose: () => void;
+  busy: () => boolean;
+  onPointer: (p: StagePointer) => void;
+  onKey: (key: string) => boolean;
+}
+
+/** One build of the betang (for one canvas shape) playing the shared session state; `fresh` is false after a rebuild. */
+function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>, state: SessionState, shape: Shape, fresh: boolean): Session {
+  const spec = level.spec;
+  const life = { alive: true };
+  const plan = bestPlan(spec, labels, shape, measure);
+  const tween = createTweener(stage);
+  const scene = buildScene(stage, plan);
+  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, alive: () => life.alive });
+  const answer = createAnswer(flow);
+  const edit = createEdit(flow);
+  const run = createRun(flow, answer);
+  const notes = createNotes(flow);
+  const input = createInput(stage, flow, edit, run, answer, notes);
+  const framer = createFramer(stage, plan.box);
+  framer.fit();
+  if (fresh) flow.openRound(0);
+  else flow.resume();
+
+  const stopTick = stage.onFrame((dt, elapsed) => {
+    framer.fit();
+    flow.tick();
+    scene.tick(dt, elapsed);
+  });
+
+  return {
+    dispose: () => {
+      life.alive = false;
+      stopTick();
+      tween.dispose();
+      scene.dispose();
+    },
+    busy: () => state.busy || state.done,
+    onPointer: input.onPointer,
+    onKey: input.onKey,
+  };
+}
+
+/**
+ * "Panggilan Bilik Betang": a step-programming puzzle in a Dayak Ngaju
+ * longhouse on the Kahayan whose row of bilik runs on without end. The
+ * player composes Tingang's calling program from instruction pieces (start
+ * door, steps, knocks, hops across the stair, takes from ready lists) and
+ * runs it; the program repeats forever and yields the roll call f(1),
+ * f(2), … The rules are those of an enumeration: only invited families,
+ * somebody at every turn, every invited family at some finite turn. Tambi
+ * Ruhui then asks at which turn far doors are called, and Bue Itak's
+ * proposed orders must be judged valid or not.
+ *
+ * When the canvas changes shape the betang is laid out afresh around the
+ * same session state: the program and the round in play stay.
+ */
+export const betangGame: GameModule<Spec, Labels> = (game) => {
+  const { stage, level } = game;
+  const state = createState(level.spec);
+  const held = { shape: shapeNow(stage), session: null as Session | null };
+  held.session = startSession(game, state, held.shape, true);
+  const stopWatch = stage.onFrame(() => {
+    const shape = shapeNow(stage, held.shape);
+    if (shape === held.shape || held.session?.busy()) return;
+    held.session?.dispose();
+    stage.clearRoot();
+    state.hover = null;
+    held.shape = shape;
+    held.session = startSession(game, state, shape, false);
+  });
+
+  return {
+    dispose: () => {
+      stopWatch();
+      held.session?.dispose();
+    },
+    onPointer: (p) => held.session?.onPointer(p),
+    onKey: (k) => held.session?.onKey(k) ?? false,
+  };
+};

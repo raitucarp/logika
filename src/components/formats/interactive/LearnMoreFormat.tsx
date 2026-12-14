@@ -41,7 +41,9 @@ export function LearnMoreFormat({ topic }: { topic: TopicContent }) {
               <GiSpellBook className="h-4 w-4" /> {ui.eyebrow}
             </span>
             <h1 className={heading({ level: "format", spacing: "normal" })}>{topic.title}</h1>
-            <p className={text({ leading: "none", className: "mt-2" })}>{learnMore.introNote}</p>
+            <p className={text({ leading: "none", className: "mt-2" })}>
+              <ExcerptText text={learnMore.introNote} />
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             {learnMore.sourceExcerpts && learnMore.sourceExcerpts.length > 0 && (

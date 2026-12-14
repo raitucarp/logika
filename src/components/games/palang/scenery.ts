@@ -1,0 +1,110 @@
+import * as THREE from "three";
+import { map } from "lodash-es";
+import { makeBlock, makeRisoMaterial, makeTree, makeWaterMaterial, shadowed } from "../engine";
+import type { GamePalette } from "../engine";
+import { makeKebayaHouse } from "./houses";
+import { makeBabe, makeJali, makeOndel, makeRomlah } from "./people";
+
+/**
+ * The kampung square around the table (site frame, never framed by the
+ * camera): packed earth with a woven mat under the table, two rumah kebaya
+ * behind it, Setu Babakan's water beyond, the bamboo palang pintu gate a
+ * procession must pass, kembang kelapa poles, shade trees, an ondel-ondel
+ * pair, and the cast: Babe Sanip by the lists, Mpok Romlah at the front
+ * holding her stack of lists, Bang Jali by the plaques.
+ */
+
+export interface Bounds {
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+}
+
+const EARTH = "#d8c29a";
+const MAT = "#e6d3a6";
+const BAMBOO = "#c7a85a";
+const BLOOMS = ["#d9534f", "#f0c24b", "#3f8f6b"];
+
+/** Kembang kelapa: a pole wrapped in bright paper fronds. */
+function kembangKelapa(i: number) {
+  const group = new THREE.Group();
+  const pole = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.5, 6), makeRisoMaterial({ color: BAMBOO })));
+  pole.position.y = 0.75;
+  const fronds = map(BLOOMS, (c, j) => {
+    const f = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.17 - j * 0.03, 8, 6), makeRisoMaterial({ color: BLOOMS[(i + j) % 3] ?? c, halftone: 0.5 })));
+    f.position.y = 1.25 + j * 0.2;
+    f.scale.y = 0.7;
+    return f;
+  });
+  group.add(pole, ...fronds);
+  return group;
+}
+
+/** The bamboo palang (door bar) that the groom's jawara must open with pantun and silat. */
+function palangGate(palette: GamePalette) {
+  const group = new THREE.Group();
+  const geo = new THREE.CylinderGeometry(0.06, 0.06, 1.3, 8);
+  const mat = makeRisoMaterial({ color: BAMBOO, halftone: 0.3 });
+  const posts = map([-0.9, 0.9], (x) => {
+    const p = shadowed(new THREE.Mesh(geo, mat));
+    p.position.set(x, 0.65, 0);
+    return p;
+  });
+  const bar = makeBlock(2, 0.08, 0.08, { color: palette.soga, halftone: 0.3 }, 0.03);
+  bar.position.y = 0.95;
+  group.add(...posts, bar);
+  return group;
+}
+
+export function buildScenery(b: Bounds, palette: GamePalette) {
+  const group = new THREE.Group();
+  const { x0, x1, z0, z1 } = b;
+  const cx = (x0 + x1) / 2;
+  const w = x1 - x0;
+  const ground = makeBlock(w + 6, 0.14, z1 - z0 + 5.2, { color: EARTH, halftone: 0.3 }, 0.05);
+  ground.position.set(cx, -0.2, (z0 + z1) / 2 - 1.6);
+  const mat = makeBlock(w, 0.04, z1 - z0, { color: MAT, halftone: 0.25, grid: true, gridColor: "#b99a62" }, 0.03);
+  mat.position.set(cx, -0.08, (z0 + z1) / 2);
+  const lake = new THREE.Mesh(new THREE.PlaneGeometry(w + 8, 3.2), makeWaterMaterial("#2f6f7a", "#7fb6b0"));
+  lake.rotation.x = -Math.PI / 2;
+  lake.position.set(cx, -0.12, z0 - 5.8);
+  const houses = map([-1, 1], (s, i) => {
+    const h = makeKebayaHouse(palette, i === 0 ? "#e9d9a6" : "#9cc08a");
+    h.position.set(cx + s * Math.min(w * 0.28, 3.2), -0.14, z0 - 1.6);
+    return h;
+  });
+  const gate = palangGate(palette);
+  gate.position.set(cx, -0.14, z0 - 0.5);
+  const poles = map([0, 1], (i) => {
+    const k = kembangKelapa(i);
+    k.position.set(cx + (i === 0 ? -1.3 : 1.3), -0.14, z0 - 0.45);
+    return k;
+  });
+  const trees = map([x0 - 0.8, x1 + 0.8], (x, i) => {
+    const t = makeTree(palette.sage, "#5e3720", 2.2 - i * 0.3);
+    t.position.set(x, -0.14, z0 - 0.8 + i * 0.6);
+    return t;
+  });
+  const ondel = [makeOndel("#c8432f", "#2f6b4e", palette), makeOndel("#f4efe2", "#b8432f", palette)];
+  ondel[0].position.set(x0 - 0.6, -0.14, (z0 + z1) / 2);
+  ondel[1].position.set(x0 - 0.7, -0.14, (z0 + z1) / 2 + 1.2);
+  const babe = makeBabe(palette);
+  babe.position.set(x0 + 0.3, -0.06, z0 + 1);
+  const romlah = makeRomlah(palette);
+  romlah.position.set(x0 + 0.35, -0.06, z1 - 1);
+  const jali = makeJali(palette);
+  jali.position.set(x1 - 0.4, -0.06, (z0 + z1) / 2);
+  group.add(ground, mat, lake, gate, ...houses, ...poles, ...trees, ...ondel, babe, romlah, jali);
+  group.traverse((o) => (o.userData.noFrame = true));
+
+  const tick = (elapsed: number) => {
+    babe.rotation.y = 0.7 + Math.sin(elapsed * 0.5) * 0.2;
+    romlah.rotation.y = 0.9 + Math.sin(elapsed * 0.8 + 1) * 0.25;
+    romlah.position.y = -0.06 + Math.abs(Math.sin(elapsed * 2)) * 0.02;
+    jali.rotation.y = -0.7 + Math.sin(elapsed * 1.1) * 0.35;
+    ondel.forEach((o, i) => (o.rotation.z = Math.sin(elapsed * 1.4 + i * 1.7) * 0.05));
+    poles.forEach((p, i) => (p.rotation.y = elapsed * 0.4 + i));
+  };
+  return { group, tick, romlah, jali, babe };
+}

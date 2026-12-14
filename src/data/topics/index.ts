@@ -19,6 +19,15 @@ import { FUNGSI_SEBAGAI_RELASI_TOPIC } from "./fungsi-sebagai-relasi";
 import { INVERS_FUNGSI_TOPIC } from "./invers-fungsi";
 import { KOMPOSISI_FUNGSI_TOPIC } from "./komposisi-fungsi";
 import { FUNGSI_PARSIAL_TOPIC } from "./fungsi-parsial";
+import { HIMPUNAN_TERBILANG_TOPIC } from "./himpunan-terbilang";
+import { ZIG_ZAG_CANTOR_TOPIC } from "./zig-zag-cantor";
+import { FUNGSI_PEMASANGAN_TOPIC } from "./fungsi-pemasangan";
+import { PEMASANGAN_ALTERNATIF_TOPIC } from "./pemasangan-alternatif";
+import { HIMPUNAN_TAK_TERBILANG_TOPIC } from "./himpunan-tak-terbilang";
+import { REDUKSI_TOPIC } from "./reduksi";
+import { TEOREMA_CANTOR_TOPIC } from "./teorema-cantor";
+import { SAMA_BANYAK_TOPIC } from "./sama-banyak";
+import { SCHRODER_BERNSTEIN_TOPIC } from "./schroder-bernstein";
 
 export const PILOT_TOPICS: Record<string, TopicContent> = {
   ekstensionalitas: EKSTENSIONALITAS_TOPIC,
@@ -41,6 +50,15 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   "invers-fungsi": INVERS_FUNGSI_TOPIC,
   "komposisi-fungsi": KOMPOSISI_FUNGSI_TOPIC,
   "fungsi-parsial": FUNGSI_PARSIAL_TOPIC,
+  "himpunan-terbilang": HIMPUNAN_TERBILANG_TOPIC,
+  "zig-zag-cantor": ZIG_ZAG_CANTOR_TOPIC,
+  "fungsi-pemasangan": FUNGSI_PEMASANGAN_TOPIC,
+  "pemasangan-alternatif": PEMASANGAN_ALTERNATIF_TOPIC,
+  "himpunan-tak-terbilang": HIMPUNAN_TAK_TERBILANG_TOPIC,
+  "reduksi": REDUKSI_TOPIC,
+  "teorema-cantor": TEOREMA_CANTOR_TOPIC,
+  "sama-banyak": SAMA_BANYAK_TOPIC,
+  "schroder-bernstein": SCHRODER_BERNSTEIN_TOPIC,
 };
 
 export function getTopicContentBySlug(slug: string): TopicContent | undefined {

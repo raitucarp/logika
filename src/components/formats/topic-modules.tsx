@@ -3,6 +3,7 @@
 import { SET_TOPIC_MODULES } from "./topic-modules-sets";
 import { RELATION_TOPIC_MODULES } from "./topic-modules-relations";
 import { FUNCTION_TOPIC_MODULES } from "./topic-modules-functions";
+import { SIZE_TOPIC_MODULES } from "./topic-modules-size";
 import type { TopicModule } from "./topic-module-types";
 
 export type { TopicModule } from "./topic-module-types";
@@ -16,6 +17,7 @@ export const TOPIC_MODULES: Record<string, TopicModule> = {
   ...SET_TOPIC_MODULES,
   ...RELATION_TOPIC_MODULES,
   ...FUNCTION_TOPIC_MODULES,
+  ...SIZE_TOPIC_MODULES,
 };
 
 export function getTopicModule(slug: string): TopicModule | undefined {

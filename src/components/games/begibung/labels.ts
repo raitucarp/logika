@@ -1,0 +1,100 @@
+import type { ItemKind, RuleKey } from "./types";
+
+/** Game-wide wording keys of "Dulang Begibung Sasak" (values live in the game JSON `labels`). */
+
+/** A rule card: its formula, and an optional second line. */
+export interface RuleWords {
+  sign: string;
+  sub?: string;
+}
+
+export interface Labels {
+  hudStep: string;
+  hudPatience: string;
+  hudBlemish: string;
+  hudResist: string;
+  btnCount: string;
+  btnFlip: string;
+  btnChain: string;
+  btnUneven: string;
+  btnServe: string;
+  keyBack: string;
+  keyMinus: string;
+  keyAnswer: string;
+  keyFail: string;
+  keyProbe: string;
+  dispEmpty: string;
+  dots: string;
+  farAsk: string;
+  emptyRow: string;
+  crossMark: string;
+  skipMark: string;
+  listJoin: string;
+  kindWord: Record<ItemKind, string>;
+  itemName: Record<ItemKind, string>;
+  rules: Record<RuleKey, RuleWords>;
+  whoAmaq: string;
+  whoNur: string;
+  introPasang: string;
+  introRantai: string;
+  introChained: string;
+  introAturan: string;
+  notAdjacent: string;
+  chainFirst: string;
+  chainOnly: string;
+  ownWrong: string;
+  doubled: string;
+  chainWrong: string;
+  locked: string;
+  cutDone: string;
+  alreadyLinked: string;
+  serveDouble: string;
+  serveLoose: string;
+  serveOk: string;
+  serveEmpty: string;
+  unevenOk: string;
+  unevenBelum: string;
+  unevenLengkap: string;
+  unevenGanda: string;
+  flipFirst: string;
+  flipOk: string;
+  flipDouble: string;
+  flipLoose: string;
+  flipBack: string;
+  askCall: string;
+  askOk: string;
+  askWrong: string;
+  askIdle: string;
+  chainBoardFlaw: string;
+  chainOk: string;
+  chainDone: string;
+  pickFirst: string;
+  cardOn: string;
+  cardCrossed: string;
+  cardLocked: string;
+  typeFirst: string;
+  notMember: string;
+  probeOk: string;
+  probeOut: string;
+  probeBackOk: string;
+  probeBackNone: string;
+  probeBackMany: string;
+  commitOk: string;
+  checkTop: string;
+  checkBottom: string;
+  checkOk: string;
+  checkWrong: string;
+  checkCaught: string;
+  checkMissed: string;
+  checkFalseFail: string;
+  ruleDone: string;
+  countFinite: string;
+  countEndless: string;
+  offer: string;
+  resisted: string;
+  floatOk: string;
+  floatWrong: string;
+  floatCut: string;
+  winNote: string;
+  loseNote: string;
+}

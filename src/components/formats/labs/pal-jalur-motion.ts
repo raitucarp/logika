@@ -1,0 +1,81 @@
+import { find, forEach } from "lodash-es";
+import type { PalRower } from "@/data/schema/pairing-alt-lab";
+import { sitterAt } from "./pal-math";
+import type { JalurRig, SeatRig } from "./pal-jalur-scene";
+
+export type JalurMode = "h" | "j";
+
+export interface JalurView {
+  mode: JalurMode;
+  /** The seat Sari called, or null. */
+  called: number | null;
+  /** Grows by one with every call, so Sari drums even when the same seat is called twice. */
+  callId: number;
+  /** Text of the floating tag over an empty seat. */
+  emptyTag: string;
+}
+
+const EASE = 0.1;
+const LIFT = 0.14;
+const EMPTY_BG = "#f6c9bd";
+const SEAT_BG = "#f6dd96";
+
+const pairText = (p: PalRower) => `⟨${p.n}, ${p.m}⟩`;
+
+/** Repaints a seat when the seating changes: the rower's clan colour and hat, or an empty seat with a coral ring. */
+function dress(r: SeatRig, mode: JalurMode) {
+  const sitter = sitterAt(mode, r.seat);
+  const sig = `${mode}|${sitter ? sitter.n : "-"}`;
+  if (sig === r.sig) return;
+  r.sig = sig;
+  r.group.visible = sitter !== null;
+  r.hole.visible = sitter === null;
+  r.tag.paint(String(r.seat), sitter === null ? EMPTY_BG : SEAT_BG);
+  if (!sitter) return;
+  const hat = r.hats[sitter.n % r.hats.length];
+  r.body.material = hat.material;
+  forEach(r.hats, (h) => {
+    h.visible = h === hat;
+  });
+}
+
+/** Moves the floating tag to the called seat and repaints it with the rower's pair, or with "empty". */
+function syncCall(rig: JalurRig, view: JalurView) {
+  const sig = `${view.mode}|${view.called}`;
+  if (sig === rig.callSig) return;
+  rig.callSig = sig;
+  const host = view.called === null ? undefined : find(rig.seats, { seat: view.called });
+  rig.call.sprite.visible = Boolean(host);
+  if (!host) return;
+  const sitter = sitterAt(view.mode, host.seat);
+  rig.call.paint(sitter ? pairText(sitter) : view.emptyTag, sitter ? "#1f5c6e" : "#b8432f");
+  rig.call.sprite.position.set(host.hit.position.x, 0.78, 0);
+}
+
+/** One frame: the boat bobs, rowers paddle, the called rower stands, Sari drums, Ujang dances at the bow. */
+export function stepJalur(rig: JalurRig | null, view: JalurView, elapsed: number) {
+  if (!rig) return;
+  if (view.callId !== rig.lastCall) {
+    rig.lastCall = view.callId;
+    rig.beatUntil = elapsed + 1.4;
+  }
+  syncCall(rig, view);
+  rig.boat.position.y = Math.sin(elapsed * 1.3) * 0.015;
+  rig.boat.rotation.x = Math.sin(elapsed * 0.9) * 0.012;
+  forEach(rig.seats, (r) => {
+    dress(r, view.mode);
+    const up = view.called === r.seat && r.group.visible ? 1 : 0;
+    r.s += (up - r.s) * EASE;
+    r.group.position.y = -0.08 + r.s * LIFT;
+    forEach(r.legs, (leg) => {
+      leg.rotation.x = (-Math.PI / 2) * (1 - r.s);
+    });
+    r.paddle.rotation.x = Math.sin(elapsed * 2.6 + r.seat * 0.15) * 0.5 * (1 - r.s);
+    r.hole.scale.setScalar(view.called === r.seat ? 1.15 + 0.15 * Math.sin(elapsed * 6) : 1);
+  });
+  const fast = elapsed < rig.beatUntil;
+  rig.sari.arm.rotation.x = -0.6 + Math.sin(elapsed * (fast ? 14 : 4)) * (fast ? 0.7 : 0.3);
+  rig.ujang.group.rotation.z = Math.sin(elapsed * 2.2) * 0.12;
+  rig.ujang.arm.rotation.z = 1.6 + Math.sin(elapsed * 3.1) * 0.6;
+  rig.ujang.group.position.y = 0.02 + Math.abs(Math.sin(elapsed * 2.2)) * 0.03;
+}

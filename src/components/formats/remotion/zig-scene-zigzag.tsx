@@ -1,0 +1,48 @@
+"use client";
+
+import React from "react";
+import { filter, join, map, range } from "lodash-es";
+import { grow } from "./prop-scene-kit";
+import { FieldSvg, HUE, RakeSvg, TrailSvg, ZIG_VIEW, type ZigSceneProps } from "./zig-scene-kit";
+import { panText, triangle, walkOf, zigCode } from "@/components/formats/labs/zig-math";
+
+const X = 80;
+const Y = 62;
+const CELL = 46;
+const SIDE = 5;
+const START = 6;
+const STEP = 5;
+const WALK = walkOf("zigzag", triangle(SIDE));
+
+/** Babak 2: Pak Rasyid rakes the short diagonals, 0 … 14 land exactly where the book's array has them, and the list grows diagonal by diagonal. */
+export function ZigzagScene({ frame, t }: ZigSceneProps) {
+  const p = Math.max(0, (frame - START) / STEP);
+  const at = WALK[Math.min(WALK.length - 1, Math.floor(p))];
+  const lit = (k: number) => grow(frame, START + k * STEP, START + k * STEP + 4);
+
+  return (
+    <svg viewBox={ZIG_VIEW} style={{ width: "100%", height: "100%" }}>
+      <FieldSvg
+        x={X}
+        y={Y}
+        cell={CELL}
+        rows={SIDE}
+        columns={SIDE}
+        title={t.zigTitle}
+        look={(n, m) => (n + m < SIDE ? { salt: lit(zigCode({ n, m })), text: String(zigCode({ n, m })) } : { salt: 0 })}
+      />
+      <TrailSvg x={X} y={Y} cell={CELL} points={WALK} p={Math.min(WALK.length - 1, p)} />
+      <RakeSvg x={X + at.m * CELL + CELL / 2} y={Y + at.n * CELL + CELL / 2 + 8} />
+      {map(range(SIDE), (d) => {
+        const pans = filter(WALK, (q) => q.n + q.m === d);
+        return (
+          <g key={d} opacity={lit(triangle(d))}>
+            <text x={400} y={Y + 18 + d * 40} fill={HUE.gold} fontSize="16" fontWeight="bold">{`${t.diagonalWord ?? "d"} ${d}`}</text>
+            <text x={500} y={Y + 18 + d * 40} fill={HUE.ink} fontSize="17">{join(map(pans, panText), "  ")}</text>
+          </g>
+        );
+      })}
+      <text x={400} y={Y + 18 + SIDE * 40} fill={HUE.teal} fontSize="15" fontWeight="bold" opacity={grow(frame, 88, 98)}>{t.triangleLine}</text>
+    </svg>
+  );
+}

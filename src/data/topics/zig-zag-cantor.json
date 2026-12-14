@@ -1,0 +1,1659 @@
+{
+  "sectionId": "sfr-siz-zig",
+  "slug": "zig-zag-cantor",
+  "partSlug": "teori-himpunan-naif",
+  "chapterSlug": "ukuran-himpunan",
+  "title": "Menyusuri Petak Berliku",
+  "originalTitle": "Cantor's Zig-Zag Method",
+  "texPath": "content/sets-functions-relations/size-of-sets/zig-zag.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/main/content/sets-functions-relations/size-of-sets/zig-zag.tex",
+  "concepts": [
+    {
+      "id": "zz-pairs",
+      "kind": "Penjelasan",
+      "label": "Himpunan Pasangan Bilangan Asli",
+      "formula": "\\mathbb{N} \\times \\mathbb{N} = \\{\\langle n, m \\rangle \\mid n, m \\in \\mathbb{N}\\}",
+      "summary": "Enumerasi yang sudah kita lihat sejauh ini tergolong “mudah”: ℕ, ℤ, bilangan genap. Kini yang lebih sulit: himpunan semua pasangan terurut bilangan asli, $\\mathbb{N} \\times \\mathbb{N} = \\{\\langle n, m \\rangle \\mid n, m \\in \\mathbb{N}\\}$, yaitu produk Kartesius ℕ dengan dirinya sendiri. Pertanyaannya: bisakah semua pasangan ini dimuat dalam satu daftar, sehingga setiap pasangan duduk di posisi yang berhingga?",
+      "connectionNote": "Setiap petak garam Pak Rasyid di Kalianget punya alamat: baris n dan kolom m. Petak itu adalah pasangan $\\langle n, m \\rangle$."
+    },
+    {
+      "id": "zz-array",
+      "kind": "Penjelasan",
+      "label": "Menyusun Pasangan dalam Petak",
+      "formula": "\\begin{array}{c|cccc} & \\mathbf{0} & \\mathbf{1} & \\mathbf{2} & \\cdots \\\\ \\hline \\mathbf{0} & \\langle 0, 0 \\rangle & \\langle 0, 1 \\rangle & \\langle 0, 2 \\rangle & \\cdots \\\\ \\mathbf{1} & \\langle 1, 0 \\rangle & \\langle 1, 1 \\rangle & \\langle 1, 2 \\rangle & \\cdots \\\\ \\mathbf{2} & \\langle 2, 0 \\rangle & \\langle 2, 1 \\rangle & \\langle 2, 2 \\rangle & \\cdots \\\\ \\vdots & \\vdots & \\vdots & \\vdots & \\ddots \\end{array}",
+      "summary": "Pasangan-pasangan itu bisa disusun dalam sebuah petak (array) dua arah: baris diberi nomor 0, 1, 2, …, kolom juga. Pasangan $\\langle n, m \\rangle$ diletakkan di baris ke-n dan kolom ke-m. Jelas setiap pasangan di $\\mathbb{N} \\times \\mathbb{N}$ muncul tepat sekali dalam susunan ini.",
+      "connectionNote": "Ladang garam Pak Rasyid berbaris dan berkolom tanpa ujung. Setiap petak ada tepat satu, dan setiap alamat menunjuk tepat satu petak."
+    },
+    {
+      "id": "zz-flatten",
+      "kind": "Penjelasan",
+      "label": "Mengapa Perlu Daftar Satu Dimensi",
+      "formula": "\\langle 0, 0 \\rangle,\\ ?,\\ ?,\\ ?,\\ \\dots",
+      "summary": "Petak itu membentang ke dua arah, sedangkan enumerasi adalah daftar yang berjalan ke satu arah saja: punya awal, dan setiap anggota punya posisi yang berhingga. Jadi pertanyaannya bukan apakah pasangan-pasangan itu bisa disusun dalam petak, tetapi bagaimana petak itu “dibentangkan” menjadi satu baris panjang tanpa ada pasangan yang tertinggal di posisi tak berhingga.",
+      "connectionNote": "Buku tally Nurul hanya punya satu lajur nomor: 0, 1, 2, 3, dan seterusnya. Petak-petak di ladang harus antre masuk ke lajur itu."
+    },
+    {
+      "id": "zz-row-fail",
+      "kind": "Penjelasan",
+      "label": "Baris demi Baris Tidak Berhasil",
+      "formula": "\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 0, 2 \\rangle, \\langle 0, 3 \\rangle, \\dots \\quad \\langle 1, 0 \\rangle = \\;?",
+      "summary": "Cara yang tampak wajar, menghabiskan baris 0 lalu pindah ke baris 1, tidak menghasilkan enumerasi. Baris 0 sendiri tak berujung, jadi daftar itu tak pernah tiba di baris 1. Pasangan $\\langle 1, 0 \\rangle$ akan menempati posisi “tak hingga ditambah satu”, bukan posisi berhingga. Kolom demi kolom gagal dengan alasan yang sama.",
+      "connectionNote": "Usul Mas Hasan: garu baris pertama sampai habis, baru pindah. Nurul tertawa: petak baris pertama tak pernah habis, dan petak di sebelah gudang di baris kedua akan menunggu selamanya."
+    },
+    {
+      "id": "zz-method",
+      "kind": "Penjelasan",
+      "label": "Metode Zig-Zag Cantor",
+      "formula": "\\begin{array}{c|ccccc} & \\mathbf{0} & \\mathbf{1} & \\mathbf{2} & \\mathbf{3} & \\mathbf{4} \\\\ \\hline \\mathbf{0} & 0 & 1 & 3 & 6 & 10 \\\\ \\mathbf{1} & 2 & 4 & 7 & 11 & \\cdots \\\\ \\mathbf{2} & 5 & 8 & 12 & \\cdots & \\\\ \\mathbf{3} & 9 & 13 & \\cdots & & \\\\ \\mathbf{4} & 14 & \\cdots & & & \\end{array}",
+      "summary": "Satu cara (dari banyak cara) membentangkan petak: susuri garis-garis miring pendek. Garis pertama hanya berisi $\\langle 0, 0 \\rangle$; garis kedua $\\langle 0, 1 \\rangle$ lalu $\\langle 1, 0 \\rangle$; garis ketiga $\\langle 0, 2 \\rangle$, $\\langle 1, 1 \\rangle$, $\\langle 2, 0 \\rangle$; dan seterusnya, setiap garis dari baris 0 turun ke kolom 0. Angka dalam petak di atas adalah urutan kunjungannya. Pola ini disebut metode zig-zag Cantor.",
+      "connectionNote": "Pak Rasyid menggaru garis miring pertama (satu petak), lalu yang kedua (dua petak), yang ketiga (tiga petak). Nurul menancapkan patok bambu bernomor di setiap petak yang selesai digaru."
+    },
+    {
+      "id": "zz-list",
+      "kind": "Contoh",
+      "label": "Daftar yang Dihasilkan",
+      "formula": "\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 0, 2 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 0 \\rangle, \\langle 0, 3 \\rangle, \\langle 1, 2 \\rangle, \\langle 2, 1 \\rangle, \\langle 3, 0 \\rangle, \\dots",
+      "summary": "Metode zig-zag mengenumerasi $\\mathbb{N} \\times \\mathbb{N}$ sebagai daftar ⟨0, 0⟩, ⟨0, 1⟩, ⟨1, 0⟩, ⟨0, 2⟩, ⟨1, 1⟩, ⟨2, 0⟩, ⟨0, 3⟩, ⟨1, 2⟩, ⟨2, 1⟩, ⟨3, 0⟩, …. Garis miring ke-d (dihitung dari 0) memuat tepat $d + 1$ pasangan, yaitu semua $\\langle n, m \\rangle$ dengan $n + m = d$.",
+      "connectionNote": "Patok-patok Nurul: petak pojok dekat gudang bernomor 0, petak baris 0 kolom 1 bernomor 1, petak baris 1 kolom 0 bernomor 2, dan begitu seterusnya."
+    },
+    {
+      "id": "zz-prop",
+      "kind": "Proposisi",
+      "label": "ℕ × ℕ Terbilang",
+      "formula": "f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}, \\qquad f(k) = \\langle n, m \\rangle \\text{ bila } k \\text{ ada di baris } n \\text{, kolom } m",
+      "summary": "Proposisi: $\\mathbb{N} \\times \\mathbb{N}$ terbilang. Bukti: definisikan $f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}$ yang membawa setiap $k \\in \\mathbb{N}$ ke pasangan $\\langle n, m \\rangle$ sedemikian sehingga k adalah angka di baris ke-n dan kolom ke-m petak zig-zag Cantor. Setiap pasangan berada di salah satu garis miring yang berhingga, jadi mendapat angka; maka daftar f(0), f(1), f(2), … memuat semuanya.",
+      "connectionNote": "Petak mana pun yang ditunjuk Mas Hasan, sejauh apa pun, terletak di satu garis miring pendek, dan garu Pak Rasyid tiba di sana setelah berhingga banyak langkah."
+    },
+    {
+      "id": "zz-tally",
+      "kind": "Penjelasan",
+      "label": "Menghitung Nomor Sebuah Petak",
+      "formula": "\\langle 3, 2 \\rangle: \\quad 3 + 2 = 5, \\qquad (1 + 2 + 3 + 4 + 5) + 3 = 15 + 3 = 18",
+      "summary": "Ini pelengkap yang tidak tertulis di naskah asli. Untuk mencari angka $\\langle n, m \\rangle$, lihat garis miringnya, $d = n + m$. Sebelum garis itu sudah ada garis-garis berisi 1, 2, …, d pasangan; jumlahnya $1 + 2 + \\dots + d$. Di garis itu sendiri, $\\langle n, m \\rangle$ adalah anggota ke-n (dihitung dari 0), sebab garis disusuri dari baris 0 ke bawah. Contoh: $\\langle 3, 2 \\rangle$ ada di garis 5, didahului 15 pasangan, jadi angkanya $15 + 3 = 18$. Angka-angka di baris 0, yaitu 0, 1, 3, 6, 10, adalah bilangan segitiga. Rumus lengkapnya menjadi pokok topik berikutnya.",
+      "connectionNote": "Nurul tak perlu berjalan ke petak yang jauh untuk tahu nomornya. Ia cukup menjumlah: berapa petak di garis-garis sebelumnya, lalu berapa langkah turun di garis itu."
+    },
+    {
+      "id": "zz-other",
+      "kind": "Penjelasan",
+      "label": "Banyak Urutan Lain yang Juga Baik",
+      "formula": "\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 2, 0 \\rangle, \\langle 1, 1 \\rangle, \\langle 0, 2 \\rangle, \\langle 0, 3 \\rangle, \\dots",
+      "summary": "Naskah asli mencatat bahwa tentu ada banyak pilihan lain. Garis miring boleh disusuri bolak-balik (naik, lalu turun), garis boleh dibalik arahnya, atau petak boleh dihabiskan dalam “lapisan persegi” yang makin besar. Yang penting hanya satu: setiap pasangan tercapai setelah berhingga banyak langkah. Syarat itu dipenuhi setiap cara yang membagi petak menjadi potongan berhingga yang dihabiskan satu per satu.",
+      "connectionNote": "Pak Rasyid sendiri mengaku kadang menggaru bolak-balik, supaya tak perlu berjalan kembali lewat pematang. Nomor patoknya berbeda, tetapi tak ada petak yang ditinggalkan."
+    },
+    {
+      "id": "zz-triple",
+      "kind": "Penjelasan",
+      "label": "Tripel: ℕ³ sebagai (ℕ × ℕ) × ℕ",
+      "formula": "\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N} = \\{\\langle \\langle n, m \\rangle, k \\rangle \\mid n, m, k \\in \\mathbb{N}\\}",
+      "summary": "Teknik ini menjalar dengan indah. Himpunan tripel $\\mathbb{N} \\times \\mathbb{N} \\times \\mathbb{N} = \\{\\langle n, m, k \\rangle \\mid n, m, k \\in \\mathbb{N}\\}$ dipandang sebagai produk Kartesius $\\mathbb{N} \\times \\mathbb{N}$ dengan ℕ. Buat petak baru: satu sumbu dilabeli enumerasi ℕ (0, 1, 2, …), sumbu lain dilabeli enumerasi pasangan tadi (⟨0, 0⟩, ⟨0, 1⟩, ⟨1, 0⟩, ⟨0, 2⟩, …). Lalu susuri petak baru itu dengan zig-zag yang sama.",
+      "connectionNote": "Setiap petak dipanen berkali-kali. Karung garam dari petak $\\langle n, m \\rangle$ pada panen ke-k berlabel $\\langle n, m, k \\rangle$, dan Nurul menyusun karung-karung itu dalam buku baru: baris menurut nomor patok, kolom menurut nomor panen."
+    },
+    {
+      "id": "zz-power",
+      "kind": "Proposisi",
+      "label": "ℕⁿ Terbilang untuk Setiap n",
+      "formula": "\\mathbb{N}^{n+1} = \\mathbb{N}^n \\times \\mathbb{N}",
+      "summary": "Proposisi: $\\mathbb{N}^n$ terbilang untuk setiap $n \\in \\mathbb{N}$. Idenya: bila daftar untuk $\\mathbb{N}^n$ sudah ada, pakai daftar itu untuk melabeli baris sebuah petak, pakai 0, 1, 2, … untuk melabeli kolomnya, lalu susuri dengan zig-zag. Hasilnya daftar untuk $\\mathbb{N}^{n+1}$. Dari ℕ ke $\\mathbb{N}^2$, ke $\\mathbb{N}^3$, dan seterusnya, langkah yang sama diulang.",
+      "connectionNote": "Tambahkan keterangan nomor gudang, lalu nomor truk, lalu nomor hari: buku Nurul tetap bisa memberi setiap karung satu nomor tally."
+    },
+    {
+      "id": "zz-prob-posint",
+      "kind": "Latihan",
+      "label": "Latihan: (ℤ⁺)ⁿ Terbilang",
+      "formula": "\\langle a_1, \\dots, a_n \\rangle \\in \\mathbb{N}^n \\;\\longmapsto\\; \\langle a_1 + 1, \\dots, a_n + 1 \\rangle \\in (\\mathbb{Z}^{+})^n",
+      "summary": "Tunjukkan bahwa $(\\mathbb{Z}^{+})^n$, himpunan semua n-tupel bilangan bulat positif, terbilang untuk setiap $n \\in \\mathbb{N}$. Petunjuk: menambah 1 pada setiap komponen memasangkan $\\mathbb{N}^n$ dengan $(\\mathbb{Z}^{+})^n$ satu lawan satu; ambil daftar untuk $\\mathbb{N}^n$ dan geser setiap komponennya.",
+      "connectionNote": "Mas Hasan menomori baris dan kolom mulai dari 1. Nurul cukup menambah satu pada setiap alamat di bukunya, dan daftar yang sama tetap memuat semuanya."
+    },
+    {
+      "id": "zz-prob-star",
+      "kind": "Latihan",
+      "label": "Latihan: Semua Barisan Berhingga",
+      "formula": "(\\mathbb{Z}^{+})^* = \\{\\emptyset\\} \\cup \\mathbb{Z}^{+} \\cup (\\mathbb{Z}^{+})^2 \\cup (\\mathbb{Z}^{+})^3 \\cup \\cdots",
+      "summary": "Tunjukkan bahwa $(\\mathbb{Z}^{+})^*$, himpunan semua barisan berhingga bilangan bulat positif dengan panjang berapa pun, terbilang. Boleh memakai latihan sebelumnya. Petunjuk: jadikan daftar untuk $(\\mathbb{Z}^{+})^n$ sebagai baris ke-n sebuah petak, lalu susuri petak itu dengan zig-zag.",
+      "connectionNote": "Pesanan Mas Hasan adalah barisan jumlah karung per perjalanan truk, panjangnya berbeda-beda. Nurul membuat satu halaman untuk setiap panjang, lalu menyusuri halaman-halaman itu secara zig-zag."
+    },
+    {
+      "id": "zz-running",
+      "kind": "Penjelasan",
+      "label": "Contoh Berjalan: Ladang Garam Kalianget",
+      "formula": "\\langle 0, 0 \\rangle \\mapsto 0,\\; \\langle 0, 1 \\rangle \\mapsto 1,\\; \\langle 1, 0 \\rangle \\mapsto 2,\\; \\langle 0, 2 \\rangle \\mapsto 3,\\; \\langle 1, 1 \\rangle \\mapsto 4,\\; \\langle 2, 0 \\rangle \\mapsto 5",
+      "summary": "Sepanjang topik ini, ladang garam Pak Rasyid di Kalianget, Sumenep, dibayangkan tak berujung. Baris 0 berjajar di sepanjang pematang depan, kolom 0 di sepanjang pematang samping, dan petak pojok dekat gudang garam adalah $\\langle 0, 0 \\rangle$. Pak Rasyid menggaru setiap garis miring dari baris 0 turun ke kolom 0, lalu kembali lewat pematang ke baris 0 untuk garis berikutnya. Nurul menancapkan patok bernomor 0, 1, 2, … di setiap petak yang selesai. Mas Hasan, pembeli dari Surabaya, ingin setiap petak tercatat.",
+      "connectionNote": "Seluruh cerita berlangsung di musim kemarau, ketika angin timur memutar kincir-kincir pemompa air laut dan kristal garam memutih di petak-petak Kalianget."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Teori Himpunan Naif · Bab 4 · Topik 02",
+    "headline": "Garu yang Berjalan Miring",
+    "subheadline": "Pasangan bilangan asli memenuhi sebuah petak yang membentang ke dua arah tanpa ujung. Bisakah semuanya dimuat dalam satu daftar? Di ladang garam Kalianget, Madura, seorang petani menggaru petak-petaknya menurut garis miring yang pendek, dan putrinya memberi setiap petak satu nomor. Dari situ lahir metode zig-zag Cantor: bukti bahwa ℕ × ℕ, ℕ³, bahkan ℕⁿ untuk setiap n, semuanya terbilang.",
+    "heroImage": "/images/zig-zag-cantor/hero.webp",
+    "takeaways": [
+      {
+        "title": "Pasangan bilangan tersusun dalam petak dua arah",
+        "detail": "Pasangan $\\langle n, m \\rangle$ diletakkan di baris ke-n dan kolom ke-m. Setiap anggota $\\mathbb{N} \\times \\mathbb{N}$ muncul tepat sekali dalam petak itu."
+      },
+      {
+        "title": "Enumerasi menuntut satu baris panjang",
+        "detail": "Daftar harus punya awal, dan setiap anggota harus duduk di posisi berhingga. Petak dua arah harus dibentangkan menjadi daftar satu dimensi."
+      },
+      {
+        "title": "Baris demi baris tidak pernah sampai",
+        "detail": "Baris 0 sendiri tak berujung, jadi $\\langle 1, 0 \\rangle$ tak pernah mendapat posisi berhingga. Cara itu bukan enumerasi."
+      },
+      {
+        "title": "Garis miring pendek menyelesaikannya",
+        "detail": "Metode zig-zag Cantor menyusuri garis $n + m = 0$, lalu $n + m = 1$, lalu $n + m = 2$, dan seterusnya. Setiap garis berhingga, jadi setiap pasangan tercapai: ⟨0, 0⟩, ⟨0, 1⟩, ⟨1, 0⟩, ⟨0, 2⟩, …"
+      },
+      {
+        "title": "ℕ × ℕ terbilang",
+        "detail": "Fungsi $f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}$ yang mengirim k ke pasangan di petak bernomor k adalah enumerasi. Ada banyak urutan lain yang juga baik."
+      },
+      {
+        "title": "Tripel, dan seterusnya",
+        "detail": "$\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$: label satu sumbu dengan daftar pasangan, sumbu lain dengan ℕ, lalu zig-zag lagi. Begitu terus, $\\mathbb{N}^n$ terbilang untuk setiap n."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Menyapu Lantai Aula",
+      "body": "Bayangkan aula sekolah yang lantainya berupa ubin persegi, berbaris dan berkolom. Penjaga sekolah ingin mengepel setiap ubin, dan ingin tahu, untuk ubin mana pun yang ditunjuk kepala sekolah, ubin itu dapat giliran ke berapa.\n\nSelama aulanya berhingga, cara apa pun beres. Ia boleh mengepel baris pertama sampai ujung, lalu baris kedua, lalu baris ketiga. Tetapi kini bayangkan aula itu tak berujung, ke kanan dan ke belakang. Bila ia setia pada baris pertama, ia tak akan pernah tiba di baris kedua, padahal ubin pertama baris kedua tepat berada di belakang tumitnya saat ia mulai.\n\nPenjaga yang cerdik akan bekerja dari pojok: ubin pojok dulu, lalu dua ubin yang menyentuhnya secara miring, lalu tiga ubin berikutnya, dan seterusnya. Setiap putaran pendek dan selesai. Ubin mana pun yang ditunjuk akan dapat giliran, cepat atau lambat. Topik ini memberi nama pada cara cerdik itu, metode zig-zag Cantor, dan memakainya untuk membuktikan bahwa himpunan semua pasangan bilangan asli bisa dimuat dalam satu daftar."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pasangan Bilangan",
+        "title": "Ladang Garam yang Tak Berujung",
+        "analogy": "Di Kalianget, di ujung timur Pulau Madura, musim kemarau adalah musim garam. Angin timur memutar kincir-kincir kayu yang memompa air laut ke petak-petak dangkal, matahari menguapkan airnya, dan kristal garam memutih di dasar petak. Pak Rasyid sudah menggaru garam sejak remaja. Dalam cerita kita, ladangnya istimewa: petak-petaknya berbaris dan berkolom tanpa ujung, ke depan sampai cakrawala dan ke samping sampai cakrawala yang lain. Tahun ini datang Mas Hasan, pembeli dari Surabaya, dengan satu permintaan: setiap petak harus tercatat dalam satu daftar bernomor.",
+        "explanation": "Di topik sebelumnya, Daftar yang Memuat Semuanya, kita belajar bahwa sebuah himpunan terbilang bila anggotanya bisa dijajarkan dalam satu daftar yang punya awal, dan setiap anggota duduk di posisi yang berhingga. Enumerasi ℕ, ℤ⁺, atau bilangan genap tergolong “mudah”: kita tinggal berjalan maju, atau melompat bolak-balik seperti pada ℤ.\nSekarang kita mencoba sesuatu yang lebih sulit: himpunan semua pasangan terurut bilangan asli. Dari topik Pasangan yang Urutannya Penting, himpunan itu adalah produk Kartesius $\\mathbb{N} \\times \\mathbb{N} = \\{\\langle n, m \\rangle \\mid n, m \\in \\mathbb{N}\\}$. Bilangan asli di sini dimulai dari 0, jadi pasangan pertama yang terpikir adalah $\\langle 0, 0 \\rangle$.\nSekilas, himpunan ini tampak “jauh lebih banyak” daripada ℕ: untuk setiap bilangan n saja sudah ada tak hingga banyak pasangan $\\langle n, 0 \\rangle, \\langle n, 1 \\rangle, \\langle n, 2 \\rangle, \\dots$. Apakah semuanya masih bisa dimuat dalam satu daftar? Jawabannya ya, dan cara membuktikannya adalah salah satu gagasan paling indah dari Georg Cantor.",
+        "formula": "\\mathbb{N} \\times \\mathbb{N} = \\{\\langle n, m \\rangle \\mid n, m \\in \\mathbb{N}\\}",
+        "formulaCaption": "Semua pasangan terurut bilangan asli. Pertanyaannya: adakah satu daftar yang memuat setiap pasangan di posisi berhingga?",
+        "image": "/images/zig-zag-cantor/hero.webp",
+        "imageCaption": "Ladang garam Pak Rasyid di Kalianget pada sore musim kemarau: petak-petak berbaris sampai cakrawala, kincir angin, dan gudang garam di pojok."
+      },
+      {
+        "id": "sec-array",
+        "badge": "Penjelasan · Petak Pasangan",
+        "title": "Baris n, Kolom m",
+        "analogy": "Ladang Pak Rasyid dibelah pematang-pematang lurus. Baris pertama petak berjajar di sepanjang pematang depan, kolom pertama di sepanjang pematang samping, dan keduanya bertemu di pojok dekat gudang garam. Nurul, putrinya, memberi setiap petak alamat dengan dua bilangan: berapa baris dari pematang depan, dan berapa kolom dari pematang samping. Petak pojok beralamat baris 0, kolom 0.",
+        "explanation": "Pasangan-pasangan bilangan asli bisa diatur dalam sebuah petak (array) dua arah. Baris diberi nomor 0, 1, 2, 3, …, kolom juga. Pasangan $\\langle n, m \\rangle$ diletakkan di baris ke-n dan kolom ke-m. Jadi baris 0 berisi ⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 2⟩, …, baris 1 berisi ⟨1, 0⟩, ⟨1, 1⟩, ⟨1, 2⟩, …, dan seterusnya.\nJelas setiap pasangan di $\\mathbb{N} \\times \\mathbb{N}$ muncul tepat sekali dalam petak ini. Muncul, sebab untuk pasangan mana pun ada baris n dan kolom m tempat ia berada. Tepat sekali, sebab dua tempat yang berbeda berbeda barisnya atau kolomnya, dan menurut syarat kesamaan pasangan terurut, $\\langle n, m \\rangle = \\langle n', m' \\rangle$ hanya bila $n = n'$ dan $m = m'$.\nPetak ini sudah memuat semuanya dengan rapi. Masalahnya, ia membentang ke dua arah.",
+        "formula": "\\begin{array}{c|cccc} & \\mathbf{0} & \\mathbf{1} & \\mathbf{2} & \\cdots \\\\ \\hline \\mathbf{0} & \\langle 0, 0 \\rangle & \\langle 0, 1 \\rangle & \\langle 0, 2 \\rangle & \\cdots \\\\ \\mathbf{1} & \\langle 1, 0 \\rangle & \\langle 1, 1 \\rangle & \\langle 1, 2 \\rangle & \\cdots \\\\ \\mathbf{2} & \\langle 2, 0 \\rangle & \\langle 2, 1 \\rangle & \\langle 2, 2 \\rangle & \\cdots \\\\ \\mathbf{3} & \\langle 3, 0 \\rangle & \\langle 3, 1 \\rangle & \\langle 3, 2 \\rangle & \\cdots \\\\ \\vdots & \\vdots & \\vdots & \\vdots & \\ddots \\end{array}",
+        "formulaCaption": "Nomor baris adalah komponen pertama, nomor kolom komponen kedua. Setiap pasangan punya tepat satu petak.",
+        "image": "/images/zig-zag-cantor/section-petak.webp",
+        "imageCaption": "Petak-petak garam dilihat dari atas: berbaris dan berkolom, bersambung ke luar tepi gambar, dan setiap petak punya tempatnya sendiri."
+      },
+      {
+        "id": "sec-flatten",
+        "badge": "Penjelasan · Daftar Satu Dimensi",
+        "title": "Ladang Dua Arah, Buku Satu Lajur",
+        "analogy": "Buku tally Nurul sederhana: satu lajur nomor yang berjalan dari atas ke bawah, 0, 1, 2, 3, dan seterusnya. Di samping setiap nomor ia akan menulis alamat satu petak. Ladangnya melebar ke dua arah, tetapi bukunya hanya mengalir ke satu arah. Petak-petak itu harus diantrekan.",
+        "explanation": "Ingat apa yang dituntut sebuah enumerasi. Daftarnya punya awal, setiap anggota selain yang pertama punya tepat satu anggota tepat di depannya, dan karena itu setiap anggota duduk di posisi berhingga: pertama, kedua, ketiga, dan seterusnya. Daftar seperti itu “satu dimensi”: ia hanya bergerak maju.\nPetak pasangan tadi tidak seperti itu. Dari $\\langle 0, 0 \\rangle$ kita bisa bergerak ke kanan maupun ke bawah, dan kedua arah sama-sama tak berujung. Maka pertanyaan yang sebenarnya adalah bagaimana petak dua arah itu dibentangkan menjadi satu antrean panjang, sedemikian sehingga setiap pasangan tiba di antrean itu setelah berhingga banyak pasangan lain.\nAgar jelas apa yang sedang dicari: kita tidak perlu antrean yang “wajar” atau “berurutan menurut besarnya”. Kita hanya perlu antrean yang tidak meninggalkan siapa pun di posisi tak berhingga.",
+        "formula": "\\langle 0, 0 \\rangle,\\ ?,\\ ?,\\ ?,\\ \\dots \\qquad \\text{setiap } \\langle n, m \\rangle \\text{ harus muncul di posisi berhingga}",
+        "formulaCaption": "Satu lajur, satu arah. Yang diuji: apakah setiap petak masuk ke lajur itu di suatu nomor."
+      },
+      {
+        "id": "sec-row",
+        "badge": "Penjelasan · Jalan yang Gagal",
+        "title": "Usul Mas Hasan: Baris demi Baris",
+        "analogy": "Mas Hasan punya usul yang terdengar rapi. “Garu baris pertama sampai habis, Pak. Sesudah itu baris kedua, lalu baris ketiga. Nomornya urut, gampang dicatat.” Nurul menahan tawa. Baris pertama tak pernah habis. Petak baris kedua kolom pertama, yang letaknya persis di sebelah gudang, akan menunggu sampai kiamat dan tak pernah kebagian nomor.",
+        "explanation": "Cara baris demi baris menghasilkan antrean ⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 2⟩, ⟨0, 3⟩, …, lalu barulah ⟨1, 0⟩, ⟨1, 1⟩, …. Kata “lalu” itu yang bermasalah. Baris 0 memuat tak hingga banyak pasangan, jadi antrean tak pernah selesai dengan baris 0. Pasangan $\\langle 1, 0 \\rangle$ tidak duduk di posisi ke-100, ke-sejuta, atau di posisi berhingga mana pun.\nIni persis kasus yang sudah kita kenal dari topik sebelumnya: 1, 3, 5, …, 2, 4, 6, … bukan enumerasi bilangan bulat positif, sebab bilangan genap baru muncul di posisi “tak hingga ditambah satu”, “tak hingga ditambah dua”, dan seterusnya. Coba tanyakan: di posisi berapa $\\langle 1, 0 \\rangle$ muncul? Tak ada jawabannya.\nKolom demi kolom gagal dengan alasan yang sama: kolom 0 tak berujung, dan $\\langle 0, 1 \\rangle$ tak pernah tercapai. Kegagalan ini bukan bukti bahwa $\\mathbb{N} \\times \\mathbb{N}$ tak terbilang. Ia hanya menunjukkan bahwa cara ini salah pilih jalan.",
+        "formula": "\\underbrace{\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 0, 2 \\rangle, \\dots}_{\\text{tak pernah selesai}},\\ \\langle 1, 0 \\rangle, \\dots",
+        "formulaCaption": "Di belakang baris yang tak berujung, tak ada posisi berhingga yang tersisa untuk baris berikutnya.",
+        "image": "/images/zig-zag-cantor/cerpen-intermezzo-1.webp",
+        "imageCaption": "Satu jalur garukan lurus menyusuri baris pertama sampai hilang di kabut cakrawala, sementara baris kedua di sebelahnya belum tersentuh."
+      },
+      {
+        "id": "sec-zigzag",
+        "badge": "Penjelasan · Metode Zig-Zag",
+        "title": "Menggaru Garis-Garis Miring yang Pendek",
+        "analogy": "Pak Rasyid menggeleng mendengar usul Mas Hasan, lalu mengangkat garunya. Ia mulai di petak pojok. Selesai satu petak, ia berjalan ke petak baris 0 kolom 1, menggarunya, lalu turun miring ke petak baris 1 kolom 0. Dua petak. Lewat pematang samping ia kembali ke baris 0, kali ini di kolom 2, lalu menggaru miring ke bawah: tiga petak. Setiap garis miring lebih panjang satu petak daripada yang sebelumnya, tetapi setiap garis selesai. Nurul berjalan di belakangnya, menancapkan patok bambu bernomor di setiap petak yang selesai.",
+        "explanation": "Pola dalam petak di bawah memperlihatkan satu cara membentangkan $\\mathbb{N} \\times \\mathbb{N}$ menjadi daftar, walaupun tentu ada banyak pilihan lain. Angka di baris ke-n dan kolom ke-m menyatakan giliran pasangan $\\langle n, m \\rangle$ dalam daftar.\nPerhatikan polanya. Angka 0 ada di pojok. Angka 1 dan 2 mengisi garis miring kedua: baris 0 kolom 1, lalu baris 1 kolom 0. Angka 3, 4, 5 mengisi garis ketiga, dari baris 0 kolom 2 turun ke baris 2 kolom 0. Lalu 6, 7, 8, 9 di garis keempat, dan 10, 11, 12, 13, 14 di garis kelima. Garis miring ke-d (dihitung dari 0) berisi semua pasangan dengan $n + m = d$, dan banyaknya tepat $d + 1$.\nPola ini disebut metode zig-zag Cantor. Kuncinya: setiap garis miring berhingga, jadi daftar selalu selesai dengan satu garis dan bisa pindah ke garis berikutnya. Tak ada garis yang membuat antrean macet selamanya.",
+        "formula": "\\begin{array}{c|cccccc} & \\mathbf{0} & \\mathbf{1} & \\mathbf{2} & \\mathbf{3} & \\mathbf{4} & \\cdots \\\\ \\hline \\mathbf{0} & 0 & 1 & 3 & 6 & 10 & \\cdots \\\\ \\mathbf{1} & 2 & 4 & 7 & 11 & \\cdots & \\cdots \\\\ \\mathbf{2} & 5 & 8 & 12 & \\cdots & \\cdots & \\cdots \\\\ \\mathbf{3} & 9 & 13 & \\cdots & \\cdots & \\cdots & \\cdots \\\\ \\mathbf{4} & 14 & \\cdots & \\cdots & \\cdots & \\cdots & \\cdots \\\\ \\vdots & \\vdots & \\vdots & \\vdots & \\vdots & \\vdots & \\ddots \\end{array}",
+        "formulaCaption": "Petak zig-zag Cantor. Angka di setiap petak adalah nomor patok Nurul: giliran pasangan itu dalam daftar.",
+        "image": "/images/zig-zag-cantor/section-zigzag.webp",
+        "imageCaption": "Lima garis miring pertama sudah digaru: satu, dua, tiga, empat, lalu lima petak, semuanya di segitiga dekat pojok gudang."
+      },
+      {
+        "id": "sec-list",
+        "badge": "Contoh · Daftar Hasilnya",
+        "title": "Dari Patok ke Buku Tally",
+        "analogy": "Sore itu Nurul menyalin patok-patoknya ke buku tally. Nomor 0: baris 0, kolom 0. Nomor 1: baris 0, kolom 1. Nomor 2: baris 1, kolom 0. Nomor 3: baris 0, kolom 2. Mas Hasan menunjuk sebuah petak jauh di tengah ladang, baris 3 kolom 2, dan bertanya nomornya. Nurul tak berjalan ke sana. Ia menghitung di buku: delapan belas.",
+        "explanation": "Membaca petak zig-zag menurut urutan angkanya menghasilkan enumerasi $\\mathbb{N} \\times \\mathbb{N}$: ⟨0, 0⟩, ⟨0, 1⟩, ⟨1, 0⟩, ⟨0, 2⟩, ⟨1, 1⟩, ⟨2, 0⟩, ⟨0, 3⟩, ⟨1, 2⟩, ⟨2, 1⟩, ⟨3, 0⟩, ….\nNurul menghitung nomor petak baris 3 kolom 2 begini. Pasangan $\\langle 3, 2 \\rangle$ ada di garis miring $3 + 2 = 5$. Garis-garis sebelumnya, garis 0 sampai garis 4, berisi $1 + 2 + 3 + 4 + 5 = 15$ petak, jadi garis 5 dimulai dari nomor 15. Di garis itu, Pak Rasyid mulai dari baris 0 dan turun; baris 3 adalah langkah ke-3 sesudah langkah ke-0. Maka nomornya $15 + 3 = 18$. (Ini pelengkap; naskah asli tidak menghitungnya.)\nPerhatikan baris 0 petak zig-zag: 0, 1, 3, 6, 10. Itu bilangan segitiga, banyaknya petak di garis-garis sebelumnya. Rumus umum nomor setiap pasangan akan menjadi pokok topik berikutnya. Untuk sekarang, cukup satu hal: perhitungan Nurul selalu berakhir, sebab hanya melibatkan berhingga banyak garis.",
+        "formula": "\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 0, 2 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 0 \\rangle, \\langle 0, 3 \\rangle, \\langle 1, 2 \\rangle, \\langle 2, 1 \\rangle, \\langle 3, 0 \\rangle, \\dots",
+        "formulaCaption": "Enumerasi $\\mathbb{N} \\times \\mathbb{N}$ menurut metode zig-zag Cantor. Garis miring disusuri dari baris 0 turun ke kolom 0."
+      },
+      {
+        "id": "sec-prop",
+        "badge": "Proposisi · ℕ × ℕ Terbilang",
+        "title": "Setiap Petak Kebagian Patok",
+        "analogy": "Mas Hasan belum puas. “Bagaimana dengan petak yang jauh sekali, yang tak kelihatan dari sini?” Pak Rasyid menjawab tanpa menoleh. “Petak mana pun ada di salah satu garis miring. Garis itu pendek. Garis-garis sebelumnya juga pendek, dan jumlahnya tidak tak hingga. Jadi garu saya pasti sampai.”",
+        "explanation": "Proposisi: $\\mathbb{N} \\times \\mathbb{N}$ terbilang.\nBukti. Definisikan $f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}$ yang membawa setiap $k \\in \\mathbb{N}$ ke pasangan $\\langle n, m \\rangle \\in \\mathbb{N} \\times \\mathbb{N}$ sedemikian sehingga k adalah angka di baris ke-n dan kolom ke-m petak zig-zag Cantor.\nMengapa f sungguh sebuah enumerasi? Pertama, f sebuah fungsi: setiap k muncul tepat sekali di petak zig-zag, sebab penomorannya berjalan 0, 1, 2, … tanpa melompat dan tanpa mengulang. Kedua, setiap pasangan kebagian: $\\langle n, m \\rangle$ terletak di garis miring $n + m$, dan sebelum garis itu hanya ada berhingga banyak petak, jadi ia mendapat suatu angka k, dan $f(k) = \\langle n, m \\rangle$. Dengan kata lain, f surjektif, dan daftar f(0), f(1), f(2), … memuat setiap pasangan di posisi berhingga. (Sebenarnya f bahkan bijektif, sebab tak ada pasangan yang dicatat dua kali.)\nDi topik sebelumnya enumerasi dirumuskan sebagai fungsi surjektif dari ℤ⁺, dengan posisi pertama bernomor 1. Patok Nurul dimulai dari 0; cukup geser satu, $g(i) = f(i - 1)$ untuk $i \\in \\mathbb{Z}^{+}$, dan pasangan berpatok k duduk di posisi $k + 1$.",
+        "formula": "f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}, \\qquad f(0) = \\langle 0, 0 \\rangle,\\; f(1) = \\langle 0, 1 \\rangle,\\; f(2) = \\langle 1, 0 \\rangle,\\; \\dots,\\; f(18) = \\langle 3, 2 \\rangle",
+        "formulaCaption": "Setiap pasangan terletak di garis miring yang berhingga, jadi setiap pasangan adalah nilai f di suatu k."
+      },
+      {
+        "id": "sec-other",
+        "badge": "Penjelasan · Banyak Jalan Lain",
+        "title": "Garu Bolak-Balik, Garu Persegi",
+        "analogy": "Di warung kopi dekat pelabuhan Kalianget, petani-petani garam berdebat. Pak Rasyid menggaru setiap garis dari atas ke bawah, lalu berjalan kembali lewat pematang. Tetangganya menggaru bolak-balik: satu garis turun, garis berikutnya naik, supaya tak ada langkah yang terbuang. Petani lain lagi menggaru dalam lapisan persegi dari pojok, makin lama makin besar. Nurul mencatat ketiganya dan menyimpulkan: nomor patoknya berbeda-beda, tetapi tak ada petak yang ditinggalkan.",
+        "explanation": "Naskah asli berkata terus terang: pola zig-zag hanyalah satu cara, dan tentu ada banyak pilihan lain. Beberapa contoh (sebagai pelengkap):\nGaris miring disusuri bolak-balik: ⟨0, 0⟩, ⟨0, 1⟩, ⟨1, 0⟩, lalu naik ⟨2, 0⟩, ⟨1, 1⟩, ⟨0, 2⟩, lalu turun ⟨0, 3⟩, ⟨1, 2⟩, ⟨2, 1⟩, ⟨3, 0⟩, dan seterusnya. Inilah zig-zag dalam arti paling harfiah.\nLapisan persegi: mula-mula ⟨0, 0⟩; lalu tiga pasangan yang komponen terbesarnya 1; lalu lima pasangan yang komponen terbesarnya 2; dan seterusnya. Lapisan ke-k berisi $2k + 1$ pasangan, berhingga.\nSemua cara ini berhasil karena alasan yang sama: petak dibagi menjadi potongan-potongan berhingga, potongan-potongan itu dihabiskan satu per satu, dan setiap pasangan masuk ke salah satu potongan. Cara baris demi baris gagal justru karena potongan pertamanya, baris 0, tak berhingga. Ingat juga dari topik sebelumnya: satu himpunan boleh punya banyak enumerasi yang berbeda urutannya.",
+        "formula": "\\text{bolak-balik:}\\quad \\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 2, 0 \\rangle, \\langle 1, 1 \\rangle, \\langle 0, 2 \\rangle, \\langle 0, 3 \\rangle, \\langle 1, 2 \\rangle, \\langle 2, 1 \\rangle, \\langle 3, 0 \\rangle, \\dots",
+        "formulaCaption": "Urutannya berbeda, himpunannya sama, dan setiap pasangan tetap tiba di posisi berhingga."
+      },
+      {
+        "id": "sec-triple",
+        "badge": "Penjelasan · Tripel",
+        "title": "Karung dari Setiap Panen",
+        "analogy": "Musim garam di cerita kita juga tak pernah selesai: setiap petak dipanen berkali-kali, panen ke-0, ke-1, ke-2, dan seterusnya, dan setiap panen mengisi satu karung. Mas Hasan kini ingin setiap karung bernomor. Nurul membuka halaman baru. Di sisi kiri ia menulis petak-petak menurut nomor patoknya: petak 0, petak 1, petak 2, …. Di atas ia menulis nomor panen: 0, 1, 2, …. Lalu, seperti ayahnya, ia menyusuri halaman itu secara miring.",
+        "explanation": "Teknik ini juga menjalar dengan indah. Kita bisa mengenumerasi himpunan tripel bilangan asli, $\\mathbb{N} \\times \\mathbb{N} \\times \\mathbb{N} = \\{\\langle n, m, k \\rangle \\mid n, m, k \\in \\mathbb{N}\\}$.\nKita memandang $\\mathbb{N} \\times \\mathbb{N} \\times \\mathbb{N}$ sebagai produk Kartesius $\\mathbb{N} \\times \\mathbb{N}$ dengan ℕ, yaitu $\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N} = \\{\\langle \\langle n, m \\rangle, k \\rangle \\mid n, m, k \\in \\mathbb{N}\\}$. Ini sejalan dengan cara tripel dirakit di topik Pasangan yang Urutannya Penting: $\\langle n, m, k \\rangle = \\langle \\langle n, m \\rangle, k \\rangle$.\nMaka kita bisa mengenumerasi $\\mathbb{N}^3$ dengan sebuah petak: satu sumbu dilabeli enumerasi ℕ, sumbu lain dilabeli enumerasi $\\mathbb{N}^2$ yang baru kita dapat. Baris-barisnya berlabel ⟨0, 0⟩, ⟨0, 1⟩, ⟨1, 0⟩, ⟨0, 2⟩, …; kolom-kolomnya 0, 1, 2, …. Tripel $\\langle n, m, k \\rangle$ duduk di baris berlabel $\\langle n, m \\rangle$ dan kolom k. Menyusuri petak ini dengan zig-zag memberi daftar ⟨0, 0, 0⟩, ⟨0, 0, 1⟩, ⟨0, 1, 0⟩, ⟨0, 0, 2⟩, ⟨0, 1, 1⟩, ⟨1, 0, 0⟩, …. Setiap tripel ada di baris yang posisinya berhingga dan kolom yang posisinya berhingga, jadi ia tiba setelah berhingga banyak langkah.",
+        "formula": "\\begin{array}{c|ccccc} & \\mathbf{0} & \\mathbf{1} & \\mathbf{2} & \\mathbf{3} & \\cdots \\\\ \\hline \\langle 0, 0 \\rangle & \\langle 0, 0, 0 \\rangle & \\langle 0, 0, 1 \\rangle & \\langle 0, 0, 2 \\rangle & \\langle 0, 0, 3 \\rangle & \\cdots \\\\ \\langle 0, 1 \\rangle & \\langle 0, 1, 0 \\rangle & \\langle 0, 1, 1 \\rangle & \\langle 0, 1, 2 \\rangle & \\langle 0, 1, 3 \\rangle & \\cdots \\\\ \\langle 1, 0 \\rangle & \\langle 1, 0, 0 \\rangle & \\langle 1, 0, 1 \\rangle & \\langle 1, 0, 2 \\rangle & \\langle 1, 0, 3 \\rangle & \\cdots \\\\ \\langle 0, 2 \\rangle & \\langle 0, 2, 0 \\rangle & \\langle 0, 2, 1 \\rangle & \\langle 0, 2, 2 \\rangle & \\langle 0, 2, 3 \\rangle & \\cdots \\\\ \\vdots & \\vdots & \\vdots & \\vdots & \\vdots & \\ddots \\end{array}",
+        "formulaCaption": "Baris dilabeli daftar pasangan dari zig-zag pertama, kolom dilabeli ℕ. Zig-zag kedua menghabiskan petak ini.",
+        "image": "/images/zig-zag-cantor/section-rangkap-tiga.webp",
+        "imageCaption": "Di gudang garam, karung-karung disusun dalam baris menurut petak asalnya dan dalam kolom menurut nomor panennya, lalu ditelusuri miring dengan kapur."
+      },
+      {
+        "id": "sec-power",
+        "badge": "Proposisi · ℕⁿ Terbilang",
+        "title": "Berapa Pun Banyaknya Keterangan",
+        "analogy": "Mas Hasan menambah keterangan: nomor gudang tempat karung disimpan. Lalu nomor truk yang mengangkutnya. Lalu nomor hari keberangkatan. Setiap kali, Nurul tersenyum dan membuka halaman baru. Baris-barisnya ia isi dengan daftar dari halaman sebelumnya, kolom-kolomnya dengan 0, 1, 2, …, dan garu kecilnya, pensil, berjalan miring lagi.",
+        "explanation": "Dengan metode seperti zig-zag Cantor kita mendapat enumerasi $\\mathbb{N}^3$. Dan kita bisa terus: enumerasi $\\mathbb{N}^n$ untuk setiap bilangan asli n.\nProposisi: $\\mathbb{N}^n$ terbilang, untuk setiap $n \\in \\mathbb{N}$.\nIdenya selangkah demi selangkah. $\\mathbb{N}^1$ adalah ℕ sendiri, yang jelas terbilang. Bila kita sudah punya daftar untuk $\\mathbb{N}^n$, pandang $\\mathbb{N}^{n+1}$ sebagai $\\mathbb{N}^n \\times \\mathbb{N}$: buat petak yang barisnya dilabeli daftar $\\mathbb{N}^n$ dan kolomnya dilabeli 0, 1, 2, …, lalu susuri dengan zig-zag. Hasilnya daftar untuk $\\mathbb{N}^{n+1}$. Dari $\\mathbb{N}^1$ ke $\\mathbb{N}^2$, ke $\\mathbb{N}^3$, ke $\\mathbb{N}^4$, dan seterusnya, tak ada n yang terlewat. Kasus $n = 0$, bila $\\mathbb{N}^0$ dimaknai sebagai himpunan barisan sepanjang nol, juga mudah: himpunan itu hanya berisi barisan kosong, dan daftar satu anggota sudah cukup.\nPerhatikan bahwa setiap $\\mathbb{N}^n$ terbilang, tetapi daftar untuk n yang besar mungkin sangat lambat sampai ke tupel tertentu. Lambat tidak apa-apa; yang dituntut hanya berhingga.",
+        "formula": "\\mathbb{N}^{n+1} = \\mathbb{N}^n \\times \\mathbb{N}: \\qquad \\text{baris} = \\text{daftar } \\mathbb{N}^n, \\quad \\text{kolom} = 0, 1, 2, \\dots",
+        "formulaCaption": "Satu zig-zag untuk setiap keterangan tambahan. Langkah yang sama, diulang sebanyak yang diperlukan."
+      },
+      {
+        "id": "sec-prob-posint",
+        "badge": "Latihan · Bilangan Bulat Positif",
+        "title": "Bila Hitungan Dimulai dari Satu",
+        "analogy": "Buku Mas Hasan menomori baris dan kolom mulai dari 1, seperti kebanyakan orang menghitung. “Petak baris 1 kolom 1 itu petak pojok,” katanya. Nurul tidak perlu menggaru ulang. Ia cukup menambahkan satu pada setiap angka alamat di bukunya, dan setiap petak tetap kebagian nomor.",
+        "explanation": "Latihan: tunjukkan bahwa $(\\mathbb{Z}^{+})^n$ terbilang, untuk setiap $n \\in \\mathbb{N}$. Di sini $(\\mathbb{Z}^{+})^n$ adalah himpunan semua n-tupel bilangan bulat positif.\nPetunjuk. Ada dua jalan. Pertama, ulangi metode zig-zag dengan sumbu yang dilabeli 1, 2, 3, … alih-alih 0, 1, 2, …; tak ada yang berubah dalam alasannya. Kedua, lebih hemat: menambah 1 pada setiap komponen mengirim $\\langle a_1, \\dots, a_n \\rangle \\in \\mathbb{N}^n$ ke $\\langle a_1 + 1, \\dots, a_n + 1 \\rangle \\in (\\mathbb{Z}^{+})^n$, dan setiap n-tupel bilangan bulat positif didapat tepat satu kali dengan cara itu. Ambil enumerasi $\\mathbb{N}^n$ dari proposisi tadi, lalu geser setiap tupel di daftarnya. Daftar baru memuat setiap anggota $(\\mathbb{Z}^{+})^n$ di posisi yang sama dengan pasangan aslinya.\nContoh untuk $n = 2$: daftarnya menjadi ⟨1, 1⟩, ⟨1, 2⟩, ⟨2, 1⟩, ⟨1, 3⟩, ⟨2, 2⟩, ⟨3, 1⟩, ….",
+        "formula": "\\langle a_1, \\dots, a_n \\rangle \\;\\longmapsto\\; \\langle a_1 + 1, \\dots, a_n + 1 \\rangle, \\qquad \\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle, \\langle 2, 1 \\rangle, \\langle 1, 3 \\rangle, \\langle 2, 2 \\rangle, \\langle 3, 1 \\rangle, \\dots",
+        "formulaCaption": "Menggeser alamat tidak mengubah apakah setiap petak kebagian nomor."
+      },
+      {
+        "id": "sec-prob-star",
+        "badge": "Latihan · Barisan Berhingga",
+        "title": "Buku Pesanan Mas Hasan",
+        "analogy": "Pesanan Mas Hasan tak pernah sama panjangnya. Kadang ia hanya memesan satu perjalanan truk berisi tiga karung. Kadang empat perjalanan: tiga karung, satu, empat, satu. Kadang ia datang hanya untuk minum kopi dan tak memesan apa-apa. Nurul ingin setiap pesanan yang mungkin punya nomor. Maka ia membuat satu halaman untuk setiap panjang pesanan, dan halaman-halaman itu ia susun bertumpuk seperti baris-baris ladang.",
+        "explanation": "Latihan: tunjukkan bahwa $(\\mathbb{Z}^{+})^*$ terbilang. Boleh mengandaikan latihan sebelumnya.\nDi sini $(\\mathbb{Z}^{+})^*$ adalah himpunan semua barisan berhingga bilangan bulat positif, berapa pun panjangnya: barisan kosong ∅, barisan sepanjang 1, sepanjang 2, dan seterusnya. Pesanan ⟨3, 1, 4, 1⟩ adalah anggotanya, begitu juga ⟨3⟩ dan pesanan kosong.\nPetunjuk. Menurut latihan sebelumnya, setiap $(\\mathbb{Z}^{+})^n$ punya enumerasi. Susun petak yang baris ke-n-nya adalah daftar untuk $(\\mathbb{Z}^{+})^n$. Baris 0 hanya berisi barisan kosong; karena daftar boleh berulang, isi saja baris itu dengan ∅ berulang-ulang (atau letakkan ∅ di depan dan mulai petak dari baris 1). Lalu susuri petak dengan zig-zag. Barisan sepanjang n ada di baris n, di kolom berhingga tertentu, jadi ia tiba di posisi berhingga.\nPerhatikan bahwa satu zig-zag tidak cukup dengan satu $\\mathbb{N}^n$ tertentu: kita perlu menggabungkan tak hingga banyak himpunan $(\\mathbb{Z}^{+})^n$ sekaligus. Petak inilah yang menggabungkannya.",
+        "formula": "\\begin{array}{c|cccc} (\\mathbb{Z}^{+})^0 & \\emptyset & \\emptyset & \\emptyset & \\cdots \\\\ (\\mathbb{Z}^{+})^1 & \\langle 1 \\rangle & \\langle 2 \\rangle & \\langle 3 \\rangle & \\cdots \\\\ (\\mathbb{Z}^{+})^2 & \\langle 1, 1 \\rangle & \\langle 1, 2 \\rangle & \\langle 2, 1 \\rangle & \\cdots \\\\ (\\mathbb{Z}^{+})^3 & \\langle 1, 1, 1 \\rangle & \\langle 1, 1, 2 \\rangle & \\langle 1, 2, 1 \\rangle & \\cdots \\\\ \\vdots & \\vdots & \\vdots & \\vdots & \\ddots \\end{array}",
+        "formulaCaption": "Satu baris untuk setiap panjang. Zig-zag melintasi semua baris, jadi setiap barisan berhingga mendapat posisi."
+      }
+    ],
+    "quickDemo": {
+      "swapLabel": "Lihat sebagai: patok di petak ↔ daftar di buku tally",
+      "initialTex": "\\langle 0, 0 \\rangle \\mapsto 0,\\; \\langle 0, 1 \\rangle \\mapsto 1,\\; \\langle 1, 0 \\rangle \\mapsto 2,\\; \\langle 0, 2 \\rangle \\mapsto 3,\\; \\langle 1, 1 \\rangle \\mapsto 4,\\; \\langle 2, 0 \\rangle \\mapsto 5 \\quad (\\text{patok Nurul})",
+      "swappedTex": "f(0), f(1), f(2), \\dots = \\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 0, 2 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 0 \\rangle, \\dots \\quad (\\text{buku tally})"
+    }
+  },
+  "shortStory": {
+    "title": "Patok-Patok Bambu di Ladang Garam",
+    "subtitle": "Sebuah cerpen tentang petani garam, putrinya yang menjaga buku tally, dan seorang pembeli dari kota, tentang ladang yang tak berujung, garu yang berjalan miring, dan nomor untuk setiap petak",
+    "setting": "Ladang garam Pak Rasyid di Kalianget, Sumenep, di ujung timur Pulau Madura, pada musim kemarau: petak-petak dangkal yang dibelah pematang lurus, kincir kayu yang memompa air laut, gudang garam beratap seng di pojok ladang, patok-patok bambu, dan warung kopi dekat pelabuhan penyeberangan ke Pulau Talango",
+    "bgImage": "/images/zig-zag-cantor/cerpen-bg.webp",
+    "paragraphs": [
+      "Di Kalianget, musim kemarau datang bukan sebagai kekeringan, melainkan sebagai panen. Angin timur bertiup kering dari arah laut, memutar kincir-kincir kayu yang berderit pelan, dan kincir-kincir itu menghela air laut ke petak-petak dangkal yang berjajar seperti cermin-cermin persegi yang diletakkan di tanah. Matahari bekerja tanpa upah. Hari demi hari ia menghirup air dari petak, sampai yang tersisa hanya kristal putih yang berkerisik di bawah kaki. Orang-orang tua di kampung suka bercerita bahwa ladang Pak Rasyid tak berujung: petaknya berbaris ke depan sampai cakrawala, dan berkolom ke samping sampai cakrawala yang lain. Dalam cerita ini, kita percayai saja mereka.",
+      "Di pojok ladang, tempat pematang depan bertemu pematang samping, berdiri gudang garam beratap seng yang memantulkan siang seperti cermin pecah. Di bawah naungannya, Nurul, dua belas tahun, duduk dengan seikat patok bambu, sebilah pisau lipat, dan buku tally bersampul plastik biru. Ayahnya yang menggaru, dia yang mencatat. Setiap petak di ladang itu punya alamat: berapa baris dari pematang depan, dan berapa kolom dari pematang samping. Petak di depan pintu gudang beralamat baris nol, kolom nol. Nurul menyebutnya petak pojok, dan ia menyayanginya seperti orang menyayangi anak tangga pertama rumahnya.",
+      "Pagi itu sebuah mobil bak terbuka berhenti di ujung jalan tanah, dan turunlah Mas Hasan, pembeli dari Surabaya, berkemeja batik dan bersepatu yang terlalu bersih untuk ladang garam. Ia menyalami Pak Rasyid, menerima segelas kopi, lalu membuka buku catatannya yang tebal. “Saya mau beli panen musim ini, Pak, semuanya,” katanya. “Tapi saya orang yang suka rapi. Setiap petak harus punya nomor urut di buku. Petak mana pun yang saya tunjuk, saya mau tahu: ia dapat giliran ke berapa.”",
+      "Mas Hasan sudah menyiapkan usul. “Gampang saja. Garu baris pertama sampai habis, beri nomor satu per satu. Sesudah itu baris kedua, lalu baris ketiga.” Nurul, yang sedang meraut patok, berhenti dan menatap ke sepanjang pematang depan. Baris pertama terbentang lurus sampai hilang di kilau fatamorgana. “Baris pertama tidak pernah habis, Mas,” katanya. “Kalau Bapak menggaru lurus ke sana, Bapak tidak akan pernah kembali ke baris kedua.” Ia menunjuk petak tepat di sebelah petak pojok, di baris kedua, kolom pertama, yang letaknya hanya selangkah dari pintu gudang. “Petak itu akan menunggu selamanya, dan tidak pernah kebagian nomor.” Mas Hasan mengusulkan kolom demi kolom. Nurul menunjuk ke pematang samping, yang juga lurus sampai cakrawala, dan Mas Hasan menutup mulutnya sendiri.",
+      "“Barangkali memang tidak bisa,” kata Mas Hasan akhirnya, setengah kepada dirinya sendiri. “Petaknya terlalu banyak. Untuk setiap baris saja sudah ada petak tak terhitung. Bilangan untuk nomor cuma satu deret, sedangkan petak ada sebanyak deret dikali deret.” Pak Rasyid tidak menjawab. Ia menghabiskan kopinya, mengikat sarung di pinggang, mengenakan caping, lalu mengambil garu kayunya yang bergigi panjang dari dinding gudang. Begitulah caranya membantah: dengan pekerjaan.",
+      "Ia mulai di petak pojok. Garu itu mendesis di atas kristal, mengumpulkan garam menjadi gundukan kecil di satu sudut, dan Nurul menancapkan patok bertuliskan nol. Lalu Pak Rasyid tidak berjalan lurus. Ia melangkah ke petak baris nol, kolom satu, menggarunya, lalu turun miring ke petak baris satu, kolom nol, petak yang tadi dikhawatirkan Nurul. Patok satu, patok dua. Dari sana ia berjalan kembali lewat pematang samping dan pematang depan, tanpa menggaru apa-apa, sampai ke baris nol, kolom dua, lalu turun miring lagi: baris nol kolom dua, baris satu kolom satu, baris dua kolom nol. Patok tiga, empat, lima. “Garis miring,” katanya, tanpa berhenti. “Yang pendek dulu.”",
+      "Setiap garis miring lebih panjang satu petak daripada sebelumnya: satu petak, dua, tiga, empat, lima, dan seterusnya. Tetapi setiap garis berujung di pematang samping, dan setiap garis selesai. Itulah yang tak dimiliki baris pertama. Pak Rasyid menjelaskannya dengan cara petani: “Baris itu seperti utang yang tak ada lunasnya. Garis miring seperti cicilan. Kecil, tapi selalu lunas, lalu kita pindah ke cicilan berikutnya.” Nurul menulis di bukunya: setiap garis miring ke-d berisi petak-petak yang nomor baris dan nomor kolomnya berjumlah d, dan banyaknya d tambah satu. Ia menulisnya dua kali, karena rasanya terlalu sederhana untuk menjadi kunci.",
+      "Mas Hasan, yang mulai tertarik, menunjuk sebuah petak jauh di tengah ladang. “Baris tiga, kolom dua. Nomor berapa?” Nurul tidak bangkit. Ia menjumlah di halaman belakang bukunya. Tiga tambah dua, lima: petak itu ada di garis miring kelima, kalau garis pertama disebut garis nol. Garis-garis sebelumnya berisi satu, dua, tiga, empat, dan lima petak, semuanya lima belas. Jadi garis kelima dimulai dari nomor lima belas, di baris nol. Ayahnya turun tiga baris di garis itu. “Delapan belas,” katanya. Siang itu, ketika garu Pak Rasyid sampai di sana, Mas Hasan sendiri yang berjalan ke petak itu dan menancapkan patoknya. Delapan belas. Ia tertawa seperti orang yang kalah taruhan dengan senang hati.",
+      "Sambil menunggu, Nurul memperhatikan patok-patok di sepanjang pematang depan: nol, satu, tiga, enam, sepuluh. Ia teringat pelajaran di sekolah tentang kelereng yang disusun menjadi segitiga: satu kelereng, lalu tiga, lalu enam, lalu sepuluh. Bilangan segitiga. Tentu saja, pikirnya: nomor di baris nol adalah banyaknya petak di semua garis sebelumnya. Ia tidak tahu bahwa di kota ada orang yang menuliskan rumus untuk itu. Ia hanya tahu bahwa garu ayahnya, sejauh apa pun ladangnya, menghitung dengan cara yang selalu berakhir.",
+      "“Bagaimana dengan petak yang sejuta baris dari sini?” tanya Mas Hasan. Pak Rasyid menyandarkan garunya. “Petak itu ada di salah satu garis miring,” katanya. “Garisnya panjang, tapi tidak tak berujung. Garis-garis sebelumnya juga begitu, dan banyaknya tidak tak berujung. Saya akan sampai di sana. Lambat, mungkin saya sudah jadi kakek. Tapi pasti sampai.” Nurul mendengar sesuatu dalam kalimat itu yang membuatnya merinding: bukan kecepatan yang dijanjikan ayahnya, melainkan kepastian. Setiap petak, tanpa kecuali, akan mendapat patok bernomor.",
+      "Sore harinya, di warung kopi dekat pelabuhan penyeberangan ke Pulau Talango, para petani garam berdebat sambil makan nasi jagung dan lorjuk goreng. Pak Rasyid menggaru setiap garis dari atas ke bawah, lalu berjalan kembali lewat pematang. Pak Sukri, tetangganya, menggaru bolak-balik: satu garis turun, garis berikutnya naik, supaya tak ada langkah yang terbuang. Pak Marzuki menggaru dalam lapisan persegi dari pojok gudang, makin lama makin lebar. Mereka bertengkar tentang cara siapa yang paling benar. Nurul, yang menulis semuanya, berkata pelan: “Nomornya beda-beda. Tapi tidak ada petak yang ditinggal, di ladang siapa pun.” Warung mendadak sunyi, lalu seseorang memesan kopi lagi.",
+      "Esok paginya Mas Hasan datang dengan permintaan baru. Setiap petak di ladang itu, dalam cerita kita, dipanen berkali-kali sepanjang musim yang tak pernah habis: panen nol, panen satu, panen dua. Setiap panen mengisi satu karung. “Saya mau setiap karung bernomor,” katanya. Nurul membuka halaman baru. Di sisi kiri ia menulis petak-petak menurut nomor patoknya: petak nol, petak satu, petak dua, dan seterusnya. Di sisi atas ia menulis nomor panen. Lalu pensilnya berjalan miring, seperti garu ayahnya. Karung nol: petak nol, panen nol. Karung satu: petak nol, panen satu. Karung dua: petak satu, panen nol. Karung lima: petak dua, yaitu baris satu kolom nol, panen nol. Pasangan alamat petak menjadi satu label, dan label itu dipasangkan lagi dengan nomor panen.",
+      "Mas Hasan tidak berhenti di situ. Ia menambah nomor gudang tempat karung disimpan, lalu nomor truk, lalu nomor hari keberangkatan. Setiap kali, Nurul membuka halaman baru, mengisi sisi kiri dengan daftar dari halaman sebelumnya dan sisi atas dengan nol, satu, dua, lalu menyusuri halaman itu secara miring. Malam harinya, di bawah lampu minyak di beranda gudang, ia membaca ulang semua halaman itu dan baru menyadari bahwa Mas Hasan menomori segala sesuatu mulai dari satu, bukan dari nol. Ia tertawa kecil. Tak perlu menggaru ulang. Cukup tambahkan satu pada setiap angka alamat, dan semua yang sudah bernomor tetap bernomor.",
+      "Pada hari terakhir Mas Hasan menyerahkan setumpuk pesanan. Ada pesanan satu perjalanan truk berisi tiga karung. Ada pesanan empat perjalanan: tiga karung, satu, empat, satu. Ada pesanan dua perjalanan, lima karung dan sembilan. Dan ada kertas kosong dari hari ketika ia datang hanya untuk minum kopi. “Semua pesanan yang mungkin, Nurul. Berapa pun panjangnya.” Nurul membuat satu halaman untuk setiap panjang pesanan: halaman nol hanya berisi pesanan kosong, halaman satu berisi semua pesanan satu perjalanan, halaman dua semua pesanan dua perjalanan. Setiap halaman sudah ia tahu cara menomorinya. Lalu ia menumpuk halaman-halaman itu seperti baris-baris ladang, dan menyusuri tumpukan itu secara miring. Pesanan sepanjang berapa pun ada di halamannya sendiri, di urutan tertentu, dan garis miring pasti melintasinya.",
+      "Mas Hasan menutup bukunya dan menggeleng-geleng. “Saya kira pasangan itu lebih banyak daripada bilangan,” katanya. “Rupanya tidak. Asal jalannya benar.” Pak Rasyid mengangguk. “Banyak itu bukan soal seberapa lebar ladangnya,” katanya, “tapi soal ada atau tidaknya jalan yang sampai ke setiap petak.” Lalu ia menambahkan, setengah bercanda: kata orang pintar di kota, ada juga kumpulan yang tak bisa diantre dengan jalan apa pun. Nurul mencatat kalimat itu di halaman paling belakang, dengan tanda tanya besar, untuk suatu hari nanti.",
+      "Mobil bak terbuka itu berangkat sore hari, penuh karung bernomor, berguncang di jalan tanah menuju jembatan panjang yang menyeberangi selat. Nurul berdiri di pematang depan. Di belakangnya, hutan kecil patok bambu tumbuh di segitiga dekat gudang, bertambah satu garis miring setiap kali ayahnya selesai menggaru. Malam turun, dan di langit Kalianget bintang-bintang bermunculan seperti kristal garam di petak yang gelap. Nurul membayangkan langit itu juga berbaris dan berkolom tanpa ujung, dan ia mulai menghitungnya: satu bintang di pojok, lalu dua yang miring, lalu tiga. Ia tertidur sebelum garis kesepuluh, tetapi ia tahu, bila ia tak pernah tertidur, tak satu bintang pun akan terlewat."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 3,
+        "image": "/images/zig-zag-cantor/cerpen-intermezzo-1.webp",
+        "caption": "Usul Mas Hasan: satu jalur garukan lurus menyusuri baris pertama sampai cakrawala, dan baris kedua tak pernah tersentuh.",
+        "quote": "Baris pertama tidak pernah habis, Mas."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/zig-zag-cantor/cerpen-intermezzo-2.webp",
+        "caption": "Malam di beranda gudang garam: buku tally Nurul terbuka di bawah lampu minyak, halaman demi halaman ditelusuri miring.",
+        "quote": "Cukup tambahkan satu pada setiap angka alamat, dan semua yang sudah bernomor tetap bernomor."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Ladang garam yang berbaris dan berkolom sampai cakrawala",
+        "texConcept": "Himpunan pasangan bilangan asli",
+        "formula": "\\mathbb{N} \\times \\mathbb{N} = \\{\\langle n, m \\rangle \\mid n, m \\in \\mathbb{N}\\}",
+        "explanation": "Setiap petak adalah satu pasangan terurut, dan petaknya tak berujung ke dua arah."
+      },
+      {
+        "storyElement": "Alamat petak: baris dari pematang depan, kolom dari pematang samping",
+        "texConcept": "Pasangan ⟨n, m⟩ di baris ke-n dan kolom ke-m",
+        "formula": "\\langle n, m \\rangle \\text{ di baris } n \\text{, kolom } m",
+        "explanation": "Setiap pasangan muncul tepat sekali dalam susunan petak. Petak pojok adalah $\\langle 0, 0 \\rangle$."
+      },
+      {
+        "storyElement": "Buku tally dengan satu lajur nomor",
+        "texConcept": "Enumerasi sebagai daftar satu dimensi",
+        "explanation": "Daftar punya awal, dan setiap anggota harus duduk di posisi berhingga. Ladang dua arah harus diantrekan menjadi satu lajur."
+      },
+      {
+        "storyElement": "Usul Mas Hasan: garu baris pertama sampai habis",
+        "texConcept": "Mengapa baris demi baris gagal",
+        "formula": "\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 0, 2 \\rangle, \\dots,\\ \\langle 1, 0 \\rangle?",
+        "explanation": "Baris 0 tak berujung, jadi $\\langle 1, 0 \\rangle$, petak di sebelah gudang, tak pernah mendapat posisi berhingga."
+      },
+      {
+        "storyElement": "“Petaknya terlalu banyak,” kata Mas Hasan",
+        "texConcept": "Kesan bahwa ℕ × ℕ lebih besar daripada ℕ",
+        "explanation": "Kesan itu keliru: kegagalan satu cara tidak membuktikan bahwa tak ada cara lain. Metode zig-zag menunjukkan bahwa $\\mathbb{N} \\times \\mathbb{N}$ terbilang."
+      },
+      {
+        "storyElement": "Garu Pak Rasyid menyusuri garis miring yang pendek",
+        "texConcept": "Metode zig-zag Cantor",
+        "formula": "\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 0, 2 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 0 \\rangle, \\dots",
+        "explanation": "Garis miring ke-d berisi $d + 1$ pasangan dengan $n + m = d$, disusuri dari baris 0 turun ke kolom 0."
+      },
+      {
+        "storyElement": "Patok bambu bernomor 0, 1, 2, … di setiap petak",
+        "texConcept": "Petak penomoran zig-zag",
+        "formula": "\\begin{array}{ccccc} 0 & 1 & 3 & 6 & 10 \\\\ 2 & 4 & 7 & 11 & \\\\ 5 & 8 & 12 & & \\\\ 9 & 13 & & & \\\\ 14 & & & & \\end{array}",
+        "explanation": "Angka di baris ke-n dan kolom ke-m adalah giliran pasangan $\\langle n, m \\rangle$ dalam daftar."
+      },
+      {
+        "storyElement": "Baris 3, kolom 2: delapan belas",
+        "texConcept": "Mencari nomor sebuah pasangan",
+        "formula": "(1 + 2 + 3 + 4 + 5) + 3 = 18",
+        "explanation": "Pasangan $\\langle 3, 2 \\rangle$ ada di garis 5, didahului 15 pasangan, dan merupakan langkah ke-3 di garisnya."
+      },
+      {
+        "storyElement": "Patok 0, 1, 3, 6, 10 di sepanjang pematang depan",
+        "texConcept": "Bilangan segitiga",
+        "explanation": "Nomor di baris 0 adalah banyaknya pasangan di semua garis sebelumnya. Rumus lengkapnya dibahas di topik berikutnya."
+      },
+      {
+        "storyElement": "“Lambat, tapi pasti sampai”",
+        "texConcept": "Bukti bahwa ℕ × ℕ terbilang",
+        "formula": "f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N} \\text{ surjektif}",
+        "explanation": "Setiap pasangan ada di garis miring yang berhingga, didahului berhingga banyak pasangan, jadi setiap pasangan adalah $f(k)$ untuk suatu k."
+      },
+      {
+        "storyElement": "Perdebatan di warung kopi: bolak-balik, persegi",
+        "texConcept": "Banyak enumerasi lain",
+        "explanation": "Urutan apa pun yang menghabiskan petak dalam potongan-potongan berhingga juga merupakan enumerasi."
+      },
+      {
+        "storyElement": "Karung per petak per panen, dan halaman baru Nurul",
+        "texConcept": "ℕ³ sebagai (ℕ × ℕ) × ℕ",
+        "formula": "\\langle n, m, k \\rangle = \\langle \\langle n, m \\rangle, k \\rangle",
+        "explanation": "Baris dilabeli daftar pasangan, kolom dilabeli nomor panen, lalu zig-zag lagi. Karung 5 adalah $\\langle 1, 0, 0 \\rangle$."
+      },
+      {
+        "storyElement": "Nomor gudang, nomor truk, nomor hari",
+        "texConcept": "ℕⁿ terbilang untuk setiap n",
+        "formula": "\\mathbb{N}^{n+1} = \\mathbb{N}^n \\times \\mathbb{N}",
+        "explanation": "Setiap keterangan tambahan cukup ditangani dengan satu zig-zag lagi."
+      },
+      {
+        "storyElement": "Mas Hasan menomori dari satu",
+        "texConcept": "Latihan: (ℤ⁺)ⁿ terbilang",
+        "formula": "\\langle a_1, \\dots, a_n \\rangle \\mapsto \\langle a_1 + 1, \\dots, a_n + 1 \\rangle",
+        "explanation": "Menambah satu pada setiap komponen memindahkan daftar $\\mathbb{N}^n$ menjadi daftar $(\\mathbb{Z}^{+})^n$."
+      },
+      {
+        "storyElement": "Tumpukan pesanan dari berbagai panjang, termasuk kertas kosong",
+        "texConcept": "Latihan: (ℤ⁺)* terbilang",
+        "formula": "(\\mathbb{Z}^{+})^* = \\{\\emptyset\\} \\cup \\mathbb{Z}^{+} \\cup (\\mathbb{Z}^{+})^2 \\cup \\cdots",
+        "explanation": "Satu halaman untuk setiap panjang, halaman-halaman ditumpuk sebagai baris, lalu disusuri secara miring."
+      },
+      {
+        "storyElement": "Kumpulan yang tak bisa diantre dengan jalan apa pun",
+        "texConcept": "Bayangan topik mendatang: himpunan tak terbilang",
+        "explanation": "Tidak semua himpunan tak hingga terbilang. Itu akan dibuktikan dengan metode diagonal di topik-topik berikutnya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Kepiting yang Berjalan Miring",
+    "subtitle": "Dongeng ceria tentang kuntul tua, ayam bekisar, kepiting biola, anak sapi Madura, dan burung blekok yang membagi giliran di ladang garam Kalianget",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Kalau jalan yang panjang dibagi menjadi jalan-jalan pendek yang selalu selesai, setiap teman pasti mendapat giliran, sejauh apa pun tempatnya.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Semua Petak Ingin Giliran",
+        "text": "Di ladang garam Kalianget, petak-petaknya berbaris dan berkolom sampai jauh sekali, tak ada ujungnya. Hari ini Pesta Garam! Mbah Kuntul, burung putih berkaki panjang, membawa sekeranjang kerang mengilap. “Setiap petak akan mendapat satu kerang, bergiliran,” katanya. “Siapa yang mau membagikan?” Bekisar Jago dari Pulau Kangean mengibaskan ekornya yang berkilau hijau. “Kukuruyuk! Aku saja! Aku jalan lurus, cepat sekali!”",
+        "image": "/images/zig-zag-cantor/fabel-1.webp",
+        "parentTip": "Petak-petak yang berbaris dan berkolom adalah pasangan bilangan: baris berapa, kolom berapa. Memberi giliran kepada setiap petak sama dengan membuat satu daftar yang memuat semua petak."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Bekisar Berjalan Lurus",
+        "text": "Bekisar mulai di petak pojok dan berjalan lurus di baris pertama. Satu kerang, dua kerang, tiga kerang. Ia berjalan terus, terus, terus. Matahari naik, matahari turun, tetapi baris pertama tidak habis-habis! Di belakangnya, petak kecil di baris kedua, tepat di sebelah petak pojok, menunggu sambil menangis. “Hu hu, kapan giliranku? Aku dekat sekali, tapi tak pernah didatangi!”",
+        "image": "/images/zig-zag-cantor/fabel-2.webp",
+        "parentTip": "Bila kita menghabiskan baris pertama dulu, baris berikutnya tak pernah tercapai, sebab baris pertama tak berujung. Dalam daftar seperti itu, petak di baris kedua tidak punya giliran yang berhingga."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kepiting Biola Berjalan Miring",
+        "text": "Kepiting Biola melambaikan capitnya yang besar. “Biar aku! Aku memang biasa berjalan miring!” Ia mulai di petak pojok: satu kerang. Lalu ia berjalan miring melewati dua petak: kerang, kerang. Selesai! Lalu jalan miring yang berisi tiga petak: kerang, kerang, kerang. Selesai! Dan lihat, petak kecil yang tadi menangis sudah mendapat kerang ketiga. “Hore, giliranku datang!”",
+        "image": "/images/zig-zag-cantor/fabel-3.webp",
+        "parentTip": "Inilah metode zig-zag Cantor. Jalan miring pertama berisi satu petak, yang kedua dua petak, yang ketiga tiga petak. Setiap jalan miring pendek dan selalu selesai, jadi kepiting bisa pindah ke jalan berikutnya."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Petak yang Jauh Sekali",
+        "text": "Si Mera, anak sapi Madura yang cokelat kemerahan, memandang jauh ke ujung ladang. “Mbah, petak yang jauh di sana, yang kecil sekali kelihatannya, apakah akan dapat kerang juga?” Mbah Kuntul mengangguk pelan. “Setiap petak ada di salah satu jalan miring. Jalan miringnya pendek, dan jalan sebelumnya juga pendek-pendek. Kepiting pasti sampai. Mungkin lama, tetapi pasti.” Si Mera melenguh senang. “Mooo! Tak ada yang ketinggalan!”",
+        "image": "/images/zig-zag-cantor/fabel-4.webp",
+        "parentTip": "Petak sejauh apa pun terletak di satu jalan miring, dan sebelum jalan itu hanya ada berhingga banyak petak. Karena itu setiap petak mendapat giliran yang berhingga. Inilah alasan mengapa himpunan semua pasangan bilangan terbilang."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Banyak Jalan yang Baik",
+        "text": "Burung Blekok ingin ikut membantu. Ia berjalan miring juga, tetapi bolak-balik: satu jalan turun, jalan berikutnya naik. “Bolehkah begini, Mbah?” “Boleh sekali,” kata Mbah Kuntul. “Asal setiap jalan pendek dan selalu selesai.” Bekisar Jago akhirnya pulang dari baris pertama, capek dan malu, lalu ikut berjalan miring di belakang Kepiting. Matahari terbenam, dan semua petak garam berkilau seperti kerang-kerang kecil yang tersenyum.",
+        "image": "/images/zig-zag-cantor/fabel-5.webp",
+        "parentTip": "Ada banyak cara lain untuk memberi giliran, misalnya bolak-balik. Semuanya berhasil asalkan petak dihabiskan dalam potongan-potongan pendek yang selalu selesai."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Garu Miring",
+    "subtitle": "Sembilan bait pantun tentang petak yang tak berujung, baris yang tak pernah usai, garis miring yang pendek, dan karung bernomor, dari ladang garam Kalianget",
+    "image": "/images/zig-zag-cantor/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Angin timur memutar kincir,",
+          "Air laut mengalir ke petak;",
+          "Pasangan bilangan tak pernah berakhir,",
+          "Di baris dan kolom tersusun serentak."
+        ]
+      },
+      {
+        "lines": [
+          "Sate Madura dibakar di bara,",
+          "Asap mengepul sampai ke jalan;",
+          "Baris dan kolom menjadi alamatnya,",
+          "Tiap pasangan sekali, tak berdua-duaan."
+        ]
+      },
+      {
+        "lines": [
+          "Saronen ditiup di arena kerapan,",
+          "Sapi berlari lurus sejalur;",
+          "Ladang melebar ke dua haluan,",
+          "Daftar hanya maju, satu alur."
+        ]
+      },
+      {
+        "lines": [
+          "Lorjuk digali di pasir pantai,",
+          "Digoreng renyah di atas tungku;",
+          "Baris pertama tak pernah usai,",
+          "Baris kedua selamanya menunggu."
+        ]
+      },
+      {
+        "lines": [
+          "Garu kayu menyisir garam,",
+          "Kristalnya putih berkilau di terik;",
+          "Garis miring pendek, selesai sebelum malam,",
+          "Satu, dua, tiga petak, lalu berbalik."
+        ]
+      },
+      {
+        "lines": [
+          "Kapal kayu bersandar di dermaga,",
+          "Jala dijemur, tali digulung;",
+          "Petak sejauh apa pun ada nomornya,",
+          "Garis-garis sebelumnya bisa dihitung."
+        ]
+      },
+      {
+        "lines": [
+          "Batik Sumenep bercorak burung,",
+          "Merah dan biru warnanya terang;",
+          "Bolak-balik atau persegi, tak urung,",
+          "Tiap petak tiba, tak ada yang hilang."
+        ]
+      },
+      {
+        "lines": [
+          "Masjid Jamik bergerbang tinggi,",
+          "Pintunya terbuka menyambut tamu;",
+          "Pasangan di baris, panen di sisi,",
+          "Zig-zag sekali lagi, tripel pun bertemu."
+        ]
+      },
+      {
+        "lines": [
+          "Fajar menyingsing di ladang garam,",
+          "Patok bambu berbaris rapi;",
+          "Berapa pun keterangan, daftarnya teranyam,",
+          "Barisan berhingga pun tercatat di sini."
+        ]
+      }
+    ],
+    "literaryNote": "Bait-bait ini berbentuk pantun bersajak a-b-a-b: dua baris sampiran dari alam dan kehidupan Madura, seperti kincir angin di tepi ladang garam, sate yang dibakar di bara, saronen di arena kerapan sapi, lorjuk dari pasir pantai, garu kayu, kapal di dermaga Kalianget, batik Sumenep, dan gerbang Masjid Jamik, lalu dua baris isi yang membawa satu gagasan. Berturut-turut: pasangan bilangan asli tersusun dalam petak, setiap pasangan muncul tepat sekali di baris ke-n dan kolom ke-m, enumerasi sebagai daftar satu dimensi, kegagalan cara baris demi baris, garis-garis miring yang pendek dari metode zig-zag, bukti bahwa setiap pasangan mendapat nomor, banyaknya urutan lain yang juga baik, enumerasi tripel sebagai pasangan dari pasangan dan bilangan, lalu ℕⁿ untuk setiap n dan barisan berhingga dari kedua latihan."
+  },
+  "verse": {
+    "surahTitle": "Lembaran Petak Berliku",
+    "subtitle": "Sembilan ayat alegoris tentang ladang yang membentang ke dua arah, jalan lurus yang tak pernah tiba, jalan miring yang selalu selesai, dan antrean yang memuat segalanya",
+    "invocation": "Dengan kesabaran yang menyelesaikan setiap jalan pendek, dan keadilan yang tidak meninggalkan satu petak pun tanpa giliran.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah ladang yang membentang ke dua arah tanpa tepi: setiap petaknya dipanggil dengan dua nama, nama barisnya dan nama kolomnya, dan tak ada dua petak yang berbagi panggilan.",
+        "gloss": "Pasangan $\\langle n, m \\rangle$ diletakkan di baris ke-n dan kolom ke-m. Setiap anggota $\\mathbb{N} \\times \\mathbb{N}$ muncul tepat sekali dalam susunan itu."
+      },
+      {
+        "number": 2,
+        "text": "Dan sebuah antrean hanya berjalan ke satu arah: ia punya yang pertama, dan setiap yang datang sesudahnya hanya didahului oleh sedikit, tidak oleh yang tak terhingga.",
+        "gloss": "Enumerasi adalah daftar satu dimensi: punya awal, dan setiap anggota duduk di posisi berhingga."
+      },
+      {
+        "number": 3,
+        "text": "Maka bertanyalah: bagaimana ladang yang lebar ke dua arah dijadikan satu antrean, tanpa seorang pun tertinggal di belakang yang tak terhingga?",
+        "gloss": "Masalahnya adalah membentangkan petak dua arah menjadi satu daftar yang memuat setiap pasangan."
+      },
+      {
+        "number": 4,
+        "text": "Barang siapa setia pada baris pertama sampai habis, ia tidak akan pernah menyelesaikannya; dan petak yang berdiri tepat di sisinya, di baris kedua, menunggu tanpa akhir.",
+        "gloss": "Baris demi baris gagal: baris 0 tak berujung, jadi $\\langle 1, 0 \\rangle$ tak pernah mendapat posisi berhingga."
+      },
+      {
+        "number": 5,
+        "text": "Tetapi berjalanlah menurut garis-garis yang miring dan pendek: yang pertama berisi satu, yang kedua dua, yang ketiga tiga. Setiap garis berujung, dan siapa yang menyelesaikannya boleh melangkah ke garis berikutnya.",
+        "gloss": "Metode zig-zag Cantor: garis $n + m = d$ berisi $d + 1$ pasangan. Hasilnya ⟨0, 0⟩, ⟨0, 1⟩, ⟨1, 0⟩, ⟨0, 2⟩, ⟨1, 1⟩, ⟨2, 0⟩, …"
+      },
+      {
+        "number": 6,
+        "text": "Sesungguhnya setiap petak, sejauh apa pun ia dari pintu, berdiri di salah satu garis itu; dan yang mendahuluinya dapat dihitung. Maka gilirannya pasti datang, walau lambat.",
+        "gloss": "$\\mathbb{N} \\times \\mathbb{N}$ terbilang: $f(k)$ adalah pasangan di petak bernomor k, dan setiap pasangan adalah nilai f di suatu k."
+      },
+      {
+        "number": 7,
+        "text": "Dan jalan yang baik tidak hanya satu. Turun lalu naik, atau melingkar dari pojok dalam persegi yang melebar: setiap jalan yang membagi ladang menjadi potongan-potongan yang berujung akan sampai kepada semuanya.",
+        "gloss": "Ada banyak enumerasi lain, misalnya zig-zag bolak-balik atau lapisan persegi. Syaratnya hanya: setiap pasangan tercapai setelah berhingga banyak langkah."
+      },
+      {
+        "number": 8,
+        "text": "Kemudian jadikan setiap pasangan satu nama, dan pasangkan nama itu dengan bilangan; maka yang bertiga pun berdiri di ladang baru, dan garis-garis miring menjemput mereka seperti menjemput yang berdua.",
+        "gloss": "$\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$: satu sumbu dilabeli daftar pasangan, sumbu lain dilabeli ℕ, lalu zig-zag lagi."
+      },
+      {
+        "number": 9,
+        "text": "Demikianlah bagi yang berempat, berlima, dan seterusnya, tanpa batas; bahkan barisan dari segala panjang, bila setiap panjang diberi barisnya sendiri, tak satu pun luput dari antrean.",
+        "gloss": "$\\mathbb{N}^n$ terbilang untuk setiap n. Latihan: $(\\mathbb{Z}^{+})^n$ dan $(\\mathbb{Z}^{+})^*$ juga terbilang."
+      }
+    ],
+    "closingReflection": "Yang tak berujung ke dua arah tampak terlalu luas untuk diantre. Tetapi luas bukanlah ukuran yang sebenarnya; yang menentukan adalah ada atau tidaknya jalan yang sampai kepada setiap tempat setelah berhingga banyak langkah. Jalan lurus yang setia pada satu baris tersesat dalam kesetiaannya sendiri. Jalan miring yang pendek-pendek, yang rendah hati dan selalu selesai, justru menjemput semuanya, dan dari satu ladang ia menjalar ke ladang yang bertingkat tiga, empat, dan seterusnya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Ladang Ini Diantre?",
+    "setting": "Di beranda gudang garam di pojok ladang Pak Rasyid, Kalianget, pada sore musim kemarau, ketika patok-patok bambu bernomor sudah memenuhi segitiga kecil dekat pintu gudang dan kincir-kincir berderit pelan ditiup angin timur",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, lihat ladang ini. Setiap petak punya alamat: baris n dari pematang depan, kolom m dari pematang samping. Kita sebut petak itu pasangan $\\langle n, m \\rangle$. Bila semua pasangan bilangan asli kita letakkan di petak-petak ini, berapa kali sebuah pasangan muncul?",
+        "choices": [
+          {
+            "label": "Tepat sekali: $\\langle n, m \\rangle$ ada di baris ke-n dan kolom ke-m, dan tidak di tempat lain.",
+            "nextId": "t2",
+            "insight": "Benar. Setiap pasangan punya tempat, dan dua tempat yang berbeda menampung pasangan yang berbeda, sebab $\\langle n, m \\rangle = \\langle n', m' \\rangle$ hanya bila $n = n'$ dan $m = m'$."
+          },
+          {
+            "label": "Kadang dua kali, misalnya $\\langle 1, 2 \\rangle$ dan $\\langle 2, 1 \\rangle$ sebenarnya sama.",
+            "nextId": "t2",
+            "insight": "Pasangan terurut memperhatikan urutan: $\\langle 1, 2 \\rangle$ ada di baris 1 kolom 2, sedangkan $\\langle 2, 1 \\rangle$ di baris 2 kolom 1. Keduanya pasangan berbeda, dan masing-masing muncul tepat sekali."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Mas Hasan menginginkan satu daftar bernomor yang memuat semua petak. Dari topik sebelumnya, apa yang dituntut dari daftar seperti itu?",
+        "choices": [
+          {
+            "label": "Daftarnya punya awal, dan setiap petak muncul di posisi yang berhingga.",
+            "nextId": "t3",
+            "insight": "Tepat. Daftar seperti itu satu dimensi: hanya maju, dan setiap anggota hanya didahului berhingga banyak anggota lain. Ladang ini dua arah, jadi harus dibentangkan."
+          },
+          {
+            "label": "Cukup bahwa setiap petak dicatat pada akhirnya, walaupun sesudah tak hingga banyak petak lain.",
+            "nextId": "t3",
+            "insight": "Itu terlalu longgar. Ingat daftar 1, 3, 5, …, 2, 4, 6, …: bilangan genap muncul “sesudah tak hingga”, dan itu bukan enumerasi. Setiap anggota harus berada di posisi berhingga."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Mas Hasan mengusulkan: garu baris 0 sampai habis, lalu baris 1, lalu baris 2. Di posisi berapa petak $\\langle 1, 0 \\rangle$, yang letaknya di sebelah gudang, akan dicatat?",
+        "choices": [
+          {
+            "label": "Tidak di posisi berhingga mana pun, sebab baris 0 tak pernah habis.",
+            "nextId": "t4",
+            "insight": "Benar. Daftar baris demi baris tak pernah selesai dengan baris 0, jadi $\\langle 1, 0 \\rangle$ terdorong ke “tak hingga ditambah satu”. Cara itu bukan enumerasi."
+          },
+          {
+            "label": "Di posisi yang besar sekali, tapi tetap ada.",
+            "nextId": "t4",
+            "insight": "Sebutkan bilangannya: seribu? sejuta? Di setiap posisi berhingga, daftar itu masih berada di baris 0. Tak ada bilangan yang menjadi posisi $\\langle 1, 0 \\rangle$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Mas Hasan lalu berkata: “Kalau begitu, petaknya terlalu banyak untuk satu daftar.” Apakah kegagalan cara baris demi baris membuktikan hal itu?",
+        "choices": [
+          {
+            "label": "Tidak. Ia hanya membuktikan bahwa cara itu buruk; mungkin ada cara lain.",
+            "nextId": "t5",
+            "insight": "Tepat. Untuk menunjukkan bahwa sebuah himpunan tak terbilang, kita harus menunjukkan bahwa setiap daftar gagal, bukan satu daftar saja. Dan di sini memang ada daftar yang berhasil."
+          },
+          {
+            "label": "Ya, sebab cara yang paling wajar pun gagal.",
+            "nextId": "t5",
+            "insight": "“Wajar” bukan ukuran. Satu cara yang gagal tidak menutup kemungkinan cara lain. Pak Rasyid akan menunjukkan cara yang berhasil."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Pak Rasyid menggaru menurut garis miring: petak pojok, lalu $\\langle 0, 1 \\rangle$ dan $\\langle 1, 0 \\rangle$, lalu $\\langle 0, 2 \\rangle$, $\\langle 1, 1 \\rangle$, $\\langle 2, 0 \\rangle$. Pasangan mana saja yang ada di garis miring ke-d, bila garis pertama disebut garis 0?",
+        "choices": [
+          {
+            "label": "Semua $\\langle n, m \\rangle$ dengan $n + m = d$, dan banyaknya $d + 1$.",
+            "nextId": "t6",
+            "insight": "Benar. Dari $\\langle 0, d \\rangle$ di baris 0 sampai $\\langle d, 0 \\rangle$ di kolom 0: tepat $d + 1$ pasangan."
+          },
+          {
+            "label": "Pasangan dengan $n = m$, seperti $\\langle 1, 1 \\rangle$ dan $\\langle 2, 2 \\rangle$.",
+            "nextId": "t6",
+            "insight": "Itu diagonal panjang yang tak berujung, bukan garis miring pendek. Garis Pak Rasyid berjalan berlawanan: dari baris 0 turun ke kolom 0, memuat pasangan dengan $n + m$ tetap."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Mengapa penting bahwa setiap garis miring berhingga?",
+        "choices": [
+          {
+            "label": "Karena daftar pasti selesai dengan setiap garis dan bisa pindah ke garis berikutnya; tak ada garis yang membuatnya macet selamanya.",
+            "nextId": "t7",
+            "insight": "Itulah inti metode zig-zag Cantor. Baris 0 membuat Mas Hasan macet karena tak berujung. Garis miring tak pernah membuat macet."
+          },
+          {
+            "label": "Karena dengan begitu nomor-nomornya tetap kecil.",
+            "nextId": "t7",
+            "insight": "Nomornya tetap tumbuh tanpa batas. Yang penting bukan kecilnya, tetapi bahwa setiap garis selesai, sehingga setiap garis berikutnya benar-benar tercapai."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Coba hitung seperti Nurul. Nomor berapa yang didapat petak $\\langle 2, 1 \\rangle$?",
+        "choices": [
+          {
+            "label": "8: ia di garis 3, garis-garis sebelumnya berisi $1 + 2 + 3 = 6$ petak, dan ia langkah ke-2 di garisnya.",
+            "nextId": "t8",
+            "insight": "Tepat. Garis 3 disusuri ⟨0, 3⟩, ⟨1, 2⟩, ⟨2, 1⟩, ⟨3, 0⟩ dengan nomor 6, 7, 8, 9. Nomor di baris 0, yaitu 0, 1, 3, 6, 10, adalah bilangan segitiga."
+          },
+          {
+            "label": "7.",
+            "nextId": "t8",
+            "insight": "7 adalah nomor $\\langle 1, 2 \\rangle$. Garis 3 dimulai di baris 0 dengan nomor 6, lalu turun: $\\langle 1, 2 \\rangle$ mendapat 7, dan $\\langle 2, 1 \\rangle$ mendapat 8."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Sekarang buktinya. Definisikan $f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}$: $f(k)$ adalah pasangan di petak yang bernomor k. Mengapa setiap pasangan adalah nilai f?",
+        "choices": [
+          {
+            "label": "Karena setiap pasangan terletak di garis miring $n + m$, dan sebelum garis itu hanya ada berhingga banyak petak, jadi ia mendapat suatu nomor k.",
+            "nextId": "t9",
+            "insight": "Benar. Maka f surjektif, dan daftar f(0), f(1), f(2), … memuat setiap pasangan di posisi berhingga: $\\mathbb{N} \\times \\mathbb{N}$ terbilang. Bila posisi dihitung dari 1, pasangan bernomor k duduk di posisi $k + 1$."
+          },
+          {
+            "label": "Karena f terdefinisi untuk setiap bilangan k.",
+            "nextId": "t9",
+            "insight": "Itu menjamin f sebuah fungsi dari ℕ, bukan bahwa f mencapai setiap pasangan. Untuk surjektif, kita perlu: setiap pasangan mendapat nomor, karena garis miringnya didahului berhingga banyak petak."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Di warung kopi, Pak Sukri menggaru bolak-balik dan Pak Marzuki menggaru dalam lapisan persegi. Apakah hanya cara Pak Rasyid yang sah?",
+        "choices": [
+          {
+            "label": "Tidak. Cara apa pun yang menghabiskan petak dalam potongan-potongan berhingga, satu demi satu, juga sebuah enumerasi.",
+            "nextId": "t10",
+            "insight": "Tepat. Naskah asli sendiri berkata ada banyak pilihan lain. Nomor patoknya berbeda, himpunan yang dienumerasi sama."
+          },
+          {
+            "label": "Hanya zig-zag Cantor yang terbukti benar.",
+            "nextId": "t10",
+            "insight": "Zig-zag Cantor hanya satu contoh. Lapisan persegi ke-k berisi $2k + 1$ pasangan, berhingga, jadi cara Pak Marzuki juga mencapai setiap petak."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Mas Hasan kini ingin setiap karung bernomor: karung dari petak $\\langle n, m \\rangle$ pada panen ke-k, yaitu tripel $\\langle n, m, k \\rangle$. Bagaimana mengenumerasi $\\mathbb{N}^3$?",
+        "choices": [
+          {
+            "label": "Pandang $\\mathbb{N}^3$ sebagai $(\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$: baris dilabeli daftar pasangan ⟨0, 0⟩, ⟨0, 1⟩, ⟨1, 0⟩, …, kolom dilabeli 0, 1, 2, …, lalu zig-zag lagi.",
+            "nextId": "t11",
+            "insight": "Benar, itulah cara naskah asli. Daftarnya dimulai ⟨0, 0, 0⟩, ⟨0, 0, 1⟩, ⟨0, 1, 0⟩, ⟨0, 0, 2⟩, ⟨0, 1, 1⟩, ⟨1, 0, 0⟩, …."
+          },
+          {
+            "label": "Tidak bisa, sebab kita memerlukan ladang tiga arah, dan garis miring hanya bekerja di dua arah.",
+            "nextId": "t11",
+            "insight": "Tak perlu ladang tiga arah. Tripel $\\langle n, m, k \\rangle$ adalah pasangan $\\langle \\langle n, m \\rangle, k \\rangle$. Pasangan $\\langle n, m \\rangle$ sudah punya nomor, jadi cukup satu petak dua arah lagi."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bila tripel bisa, bagaimana dengan $\\mathbb{N}^n$ untuk sembarang n? Dan bila Mas Hasan menghitung mulai dari 1, yaitu $(\\mathbb{Z}^{+})^n$?",
+        "choices": [
+          {
+            "label": "Ulangi langkahnya: dari daftar $\\mathbb{N}^n$, zig-zag dengan ℕ memberi daftar $\\mathbb{N}^{n+1}$. Untuk $(\\mathbb{Z}^{+})^n$, tambahkan 1 pada setiap komponen.",
+            "nextId": "t12",
+            "insight": "Tepat. $\\mathbb{N}^n$ terbilang untuk setiap n, dan menambah 1 pada setiap komponen memasangkan $\\mathbb{N}^n$ dengan $(\\mathbb{Z}^{+})^n$ satu lawan satu, jadi daftarnya ikut berpindah."
+          },
+          {
+            "label": "Makin besar n, makin sulit; untuk n yang sangat besar mungkin gagal.",
+            "nextId": "t12",
+            "insight": "Daftarnya mungkin lambat sampai ke tupel tertentu, tetapi tidak gagal. Setiap n dicapai dengan mengulang langkah yang sama berhingga kali."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Terakhir, pesanan Mas Hasan: barisan bilangan bulat positif dengan panjang berapa pun, termasuk pesanan kosong. Ini himpunan $(\\mathbb{Z}^{+})^*$. Bolehkah kita menulis daftar pesanan sepanjang 1 sampai habis, lalu daftar pesanan sepanjang 2, dan seterusnya?",
+        "choices": [
+          {
+            "label": "Tidak, itu kesalahan Mas Hasan lagi: daftar sepanjang 1 tak berujung. Jadikan setiap daftar satu baris petak, lalu susuri secara zig-zag.",
+            "nextId": "t13",
+            "insight": "Tepat. Baris ke-n adalah daftar $(\\mathbb{Z}^{+})^n$; baris 0 cukup berisi barisan kosong yang diulang. Barisan sepanjang n ada di baris n, di kolom berhingga, jadi garis miring mencapainya."
+          },
+          {
+            "label": "Boleh, sebab setiap daftar memang terbilang.",
+            "nextId": "t13",
+            "insight": "Setiap daftar memang terbilang, tetapi menyambungnya ujung ke ujung mengulang kesalahan baris demi baris: pesanan sepanjang 2 tak pernah tercapai. Yang benar: tumpuk daftar-daftar itu sebagai baris, lalu zig-zag."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini tahu cara mengantre ladang yang tak berujung. Pasangan bilangan asli tersusun dalam petak, $\\langle n, m \\rangle$ di baris ke-n dan kolom ke-m, masing-masing tepat sekali. Enumerasi menuntut satu daftar dengan posisi berhingga, dan baris demi baris gagal memenuhinya. Metode zig-zag Cantor menyusuri garis-garis miring yang pendek, ⟨0, 0⟩, ⟨0, 1⟩, ⟨1, 0⟩, ⟨0, 2⟩, …, dan karena setiap garis berhingga, setiap pasangan mendapat nomor: $\\mathbb{N} \\times \\mathbb{N}$ terbilang. Ada banyak urutan lain yang sama baiknya. Dengan memandang $\\mathbb{N}^3$ sebagai $(\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$, zig-zag yang sama memberi daftar tripel, dan dengan mengulanginya, $\\mathbb{N}^n$ terbilang untuk setiap n. Sore ini, ketika Pak Rasyid menyelesaikan garis miringnya yang berikutnya, ingatlah: bukan kecepatan yang membuat ladang ini terantre, melainkan jalan yang selalu selesai."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Nurul · Garam Kalianget",
+    "authorHandle": "@nurul_garamkalianget",
+    "authorBio": "Anak petani garam di Kalianget, Sumenep. Penjaga buku tally dan patok bambu. Garu bapak jalannya miring, hitunganku ikut miring.",
+    "timestamp": "6 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Musim garam, ada pembeli dari Surabaya yang mau SETIAP petak di ladang bapak punya nomor urut. Masalahnya, di cerita ini ladangnya nggak ada ujungnya. Utas soal METODE ZIG-ZAG CANTOR:",
+        "likes": "388",
+        "reposts": "91"
+      },
+      {
+        "index": 2,
+        "text": "1/ Tiap petak punya alamat: baris n, kolom m. Jadi petak = pasangan ⟨n, m⟩. Semua pasangan bilangan asli = ℕ × ℕ. Ditaruh di petak, tiap pasangan muncul TEPAT SEKALI, di baris n kolom m.",
+        "formula": "\\mathbb{N} \\times \\mathbb{N} = \\{\\langle n, m \\rangle \\mid n, m \\in \\mathbb{N}\\}",
+        "likes": "203",
+        "reposts": "34"
+      },
+      {
+        "index": 3,
+        "text": "2/ Masalahnya: buku tally cuma punya SATU lajur nomor. Daftar harus punya awal dan tiap petak harus kebagian nomor BERHINGGA. Ladangnya dua arah, bukunya satu arah. Gimana ngantrenya?",
+        "likes": "176",
+        "reposts": "22"
+      },
+      {
+        "index": 4,
+        "text": "3/ Usul Mas Hasan: garu baris pertama sampai habis, baru baris kedua. GAGAL. Baris pertama nggak pernah habis, jadi petak baris 1 kolom 0, yang persis di sebelah gudang, nggak pernah dapat nomor.",
+        "formula": "\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 0, 2 \\rangle, \\dots \\quad \\langle 1, 0 \\rangle = \\; ?",
+        "likes": "254",
+        "reposts": "48",
+        "reply": {
+          "handle": "@hasan_garam_sby",
+          "displayName": "Hasan · Garam Surabaya",
+          "time": "5 jam lalu",
+          "text": "Kolom demi kolom juga gagal ya? Jadi memang nggak mungkin?",
+          "nestedReply": {
+            "handle": "@nurul_garamkalianget",
+            "displayName": "Nurul · Garam Kalianget",
+            "time": "5 jam lalu",
+            "text": "Kolom juga gagal, Mas. Tapi satu cara gagal bukan berarti SEMUA cara gagal. Tunggu post berikutnya, hehe."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Cara bapak: GARIS MIRING PENDEK. Petak pojok dulu (1 petak). Lalu ⟨0,1⟩, ⟨1,0⟩ (2 petak). Lalu ⟨0,2⟩, ⟨1,1⟩, ⟨2,0⟩ (3 petak). Tiap garis selalu SELESAI, jadi selalu bisa pindah ke garis berikutnya.",
+        "formula": "\\begin{array}{ccccc} 0 & 1 & 3 & 6 & 10 \\\\ 2 & 4 & 7 & 11 & \\\\ 5 & 8 & 12 & & \\\\ 9 & 13 & & & \\\\ 14 & & & & \\end{array}",
+        "likes": "467",
+        "reposts": "132"
+      },
+      {
+        "index": 6,
+        "text": "5/ Buktinya: petak mana pun ⟨n, m⟩ ada di garis miring ke-(n + m), dan sebelum garis itu cuma ada berhingga banyak petak. Jadi semua kebagian nomor. Contoh: baris 3 kolom 2 → 15 petak sebelumnya + 3 langkah = nomor 18. ℕ × ℕ TERBILANG.",
+        "formula": "f(18) = \\langle 3, 2 \\rangle",
+        "likes": "301",
+        "reposts": "67",
+        "reply": {
+          "handle": "@hasan_garam_sby",
+          "displayName": "Hasan · Garam Surabaya",
+          "time": "4 jam lalu",
+          "text": "Saya cek sendiri jalan ke petak itu. Patoknya memang 18. Saya kalah."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Bonus: tetangga garu bolak-balik, ada yang garu persegi dari pojok. Nomornya beda-beda, tapi tetap nggak ada petak yang ketinggalan. Banyak urutan yang benar, syaratnya cuma: dihabiskan per potongan yang BERHINGGA.",
+        "likes": "189",
+        "reposts": "29"
+      },
+      {
+        "index": 8,
+        "text": "7/ Level berikutnya: karung per petak per panen = tripel ⟨n, m, k⟩. Trik: ℕ³ = (ℕ × ℕ) × ℕ. Baris = daftar pasangan tadi, kolom = nomor panen, ZIG-ZAG LAGI. Diulang terus → ℕⁿ terbilang buat semua n. Garu bapak ternyata bisa dipakai di mana-mana.",
+        "formula": "\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}",
+        "likes": "422",
+        "reposts": "118",
+        "reply": {
+          "handle": "@rasyid_garu",
+          "displayName": "Pak Rasyid",
+          "time": "1 jam lalu",
+          "text": "Sudah, Nak. Ponselnya taruh dulu. Garis miring ke-sebelas belum digaru."
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari ladang garam Kalianget.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Setiap petak punya dua nama, tetapi hanya satu tempat.",
+        "resonance": "Pasangan $\\langle n, m \\rangle$ ada di baris ke-n dan kolom ke-m; setiap anggota $\\mathbb{N} \\times \\mathbb{N}$ muncul tepat sekali dalam petak."
+      },
+      {
+        "number": "02",
+        "text": "Ladang boleh melebar ke dua arah; antrean hanya mengenal satu.",
+        "resonance": "Enumerasi adalah daftar satu dimensi dengan awal, tempat setiap anggota duduk di posisi berhingga."
+      },
+      {
+        "number": "03",
+        "text": "Yang setia pada satu baris tak berujung tak akan pernah menyapa baris berikutnya.",
+        "resonance": "Baris demi baris gagal: $\\langle 1, 0 \\rangle$ tak pernah mendapat posisi berhingga."
+      },
+      {
+        "number": "04",
+        "text": "Satu jalan yang buntu bukan bukti bahwa semua jalan buntu.",
+        "resonance": "Kegagalan satu urutan tidak membuktikan bahwa $\\mathbb{N} \\times \\mathbb{N}$ tak terbilang; metode zig-zag membuktikan sebaliknya."
+      },
+      {
+        "number": "05",
+        "text": "Jalan pendek yang selalu selesai lebih jauh jangkauannya daripada jalan panjang yang tak pernah selesai.",
+        "resonance": "Garis miring ke-d berisi $d + 1$ pasangan; karena setiap garis berhingga, daftar zig-zag mencapai semuanya."
+      },
+      {
+        "number": "06",
+        "text": "Lambat tidak apa-apa; yang tidak boleh adalah tidak pernah.",
+        "resonance": "Setiap pasangan $\\langle n, m \\rangle$ didahului berhingga banyak pasangan, jadi ia adalah $f(k)$ untuk suatu k: $\\mathbb{N} \\times \\mathbb{N}$ terbilang."
+      },
+      {
+        "number": "07",
+        "text": "Banyak garu, banyak jalan, satu ladang yang tersapu habis.",
+        "resonance": "Ada banyak enumerasi lain, misalnya bolak-balik atau lapisan persegi; satu himpunan boleh punya banyak daftar."
+      },
+      {
+        "number": "08",
+        "text": "Jadikan pasangan satu nama, dan yang bertiga pun bisa diantre seperti yang berdua.",
+        "resonance": "$\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$; dengan zig-zag berulang, $\\mathbb{N}^n$ terbilang untuk setiap n."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Hutan Kecil Patok Bambu",
+    "subtitle": "Catatan batin seorang anak petani garam selama satu musim kemarau di Kalianget",
+    "paragraphs": [
+      "Angin timur lagi dan kincir berderit dan petak-petak berkilau seperti cermin yang ditaruh di tanah dan bapak bilang ladang kita tak ada ujungnya, ke depan sampai cakrawala, ke samping sampai cakrawala yang lain, dan aku duduk di bawah gudang dengan patok bambu dan pisau lipat dan buku tally biru yang cuma punya satu lajur nomor, nol satu dua tiga, turun terus ke bawah, satu arah, padahal ladangnya dua arah, dan Mas Hasan datang dengan sepatu terlalu bersih dan bilang garu baris pertama sampai habis lalu baris kedua, dan aku hampir tertawa, baris pertama tidak pernah habis, Mas, dan petak di sebelah gudang itu, baris satu kolom nol, cuma selangkah dari pintu, akan menunggu selamanya seperti orang yang antre di loket yang tak pernah buka.",
+      "Lalu bapak tidak membantah, bapak mengambil garu, dan garunya tidak berjalan lurus, petak pojok, nol, lalu miring, baris nol kolom satu, baris satu kolom nol, satu dua, lalu kembali lewat pematang, lalu miring lagi, tiga empat lima, garis yang pendek dulu kata bapak, seperti cicilan, kecil tapi selalu lunas, dan aku menancapkan patok demi patok dan Mas Hasan menunjuk petak jauh, baris tiga kolom dua, dan aku menjumlah, satu dua tiga empat lima, lima belas, tambah tiga, delapan belas, dan siang itu ia sendiri yang menancapkan patok delapan belas dan tertawa seperti orang kalah taruhan, dan nol satu tiga enam sepuluh di pematang depan itu kelereng yang disusun segitiga di sekolah dulu, dan petak yang sejuta baris jauhnya pun ada di salah satu garis, lambat, mungkin bapak sudah jadi kakek, tapi pasti, pasti sampai, dan di warung kopi Pak Sukri menggaru bolak-balik dan Pak Marzuki menggaru persegi dan nomornya beda-beda tapi tak ada petak yang ditinggal di ladang siapa pun.",
+      "Lalu karung, karung dari setiap petak di setiap panen, dan aku membuka halaman baru, petak nol petak satu petak dua di kiri, panen nol satu dua di atas, dan pensilku ikut miring seperti garu bapak, lalu nomor gudang, nomor truk, nomor hari, halaman baru lagi, miring lagi, dan malamnya di bawah lampu minyak aku sadar Mas Hasan menghitung dari satu, tambahkan saja satu pada setiap alamat, dan pesanan-pesanannya yang panjangnya beda-beda, bahkan kertas kosong dari hari ia cuma minum kopi, satu halaman untuk setiap panjang, ditumpuk seperti baris-baris ladang, lalu miring lagi, dan mobilnya berangkat penuh karung bernomor dan hutan kecil patok bambu tumbuh di segitiga dekat gudang, bertambah satu garis setiap sore, dan malam ini bintang-bintang muncul seperti garam di petak yang gelap dan aku menghitungnya, satu di pojok, dua yang miring, tiga, dan mataku berat, tapi aku tahu, kalau aku tak pernah tertidur, tak satu bintang pun akan terlewat."
+    ]
+  },
+  "song": {
+    "title": "Garis Miring di Ladang Garam",
+    "artist": "Kelompok Saronen Pinggir Tambak",
+    "album": "Almanak Ukuran Himpunan · Lagu Kedua",
+    "tempo": "100 BPM · Langkah garu yang berayun miring",
+    "keySignature": "A Minor",
+    "coverImage": "/images/zig-zag-cantor/lagu-cover.webp",
+    "gradientFrom": "#1D3B53",
+    "gradientTo": "#E2C27A",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kincir berderit di tepi pantai,",
+          "Petak berbaris tak pernah usai,",
+          "Ke depan, ke samping, tak bertepi,",
+          "Bagaimana mengantre semua ini?"
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Miring, miring, garu berayun,",
+          "Satu, dua, tiga, garis bersusun,",
+          "Setiap garis pasti selesai,",
+          "Setiap petak pasti tersampai."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Mas Hasan berkata, garu lurus saja,",
+          "Baris pertama habiskan semua,",
+          "Tapi baris itu tak berujung, Mas,",
+          "Baris kedua menunggu tanpa batas."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Petak yang jauh di balik cakrawala,",
+          "Ada di satu garis, cepat atau lama,",
+          "Garis sebelumnya bisa dihitung,",
+          "Garu bapak pasti datang berkunjung."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Karung tiap panen diberi nama,",
+          "Petak dan panen, zig-zag yang sama,",
+          "Tiga, empat, berapa pun keterangan,",
+          "Buku Nurul memberi semuanya bilangan."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": [
+          "Bintang di langit seperti garam di petak,",
+          "Satu di pojok, dua yang miring, tak satu pun tertolak."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan oleh kelompok saronen, musik tiup khas Madura yang biasa mengiringi kerapan sapi, tetapi dalam tempo yang lebih santai, ditemani kendang dan kenong kecil. Bait-baitnya bercerita dengan langkah yang tetap seperti petani berjalan di pematang. Reff berayun menurun lalu kembali naik, satu frasa untuk setiap garis miring, setiap frasa lebih panjang satu ketukan daripada sebelumnya. Bridge melambat ketika memandang petak yang jauh di balik cakrawala, lalu Outro kembali ke nada dasar, sepelan bintang yang muncul satu per satu di atas ladang garam."
+  },
+  "guidedImagery": {
+    "title": "Berjalan di Pematang Kalianget",
+    "intro": "Duduklah dengan nyaman, punggung tegak tetapi santai, tangan di pangkuan. Kita akan berdiri di pojok sebuah ladang garam di Madura, merasakan angin timur dan panas kristal di bawah kaki, dan mengikuti sebuah garu yang menemukan setiap petak tanpa kecuali.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pojok Ladang",
+        "durationSec": 30,
+        "prompt": "Bayangkan kau berdiri di depan sebuah gudang garam beratap seng, di pojok tempat dua pematang bertemu. Di depanmu petak-petak dangkal berjajar seperti cermin persegi, ke depan sampai cakrawala dan ke samping sampai cakrawala yang lain. Angin timur membawa bau laut. Di kejauhan, kincir kayu berderit pelan. Rasakan luasnya ladang itu, dua arah, tanpa tepi.",
+        "sensoryCue": "Petak yang membentang ke dua arah adalah $\\mathbb{N} \\times \\mathbb{N}$: setiap petak satu pasangan.",
+        "image": "/images/zig-zag-cantor/guided-1.webp",
+        "conceptAnchor": "Himpunan pasangan bilangan asli"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Setiap Petak Punya Alamat",
+        "durationSec": 35,
+        "prompt": "Pandanglah petak di depan pintu gudang. Inilah petak pojok, baris nol, kolom nol. Melangkahlah dalam pikiran satu petak ke kanan: baris nol, kolom satu. Kembali, lalu satu petak ke depan: baris satu, kolom nol. Setiap petak yang kau pandang punya dua bilangan, dan tak ada dua petak yang berbagi bilangan yang sama.",
+        "sensoryCue": "$\\langle n, m \\rangle$ ada di baris ke-n dan kolom ke-m, tepat sekali.",
+        "image": "/images/zig-zag-cantor/section-petak.webp",
+        "conceptAnchor": "Susunan petak pasangan terurut"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Jalan Lurus yang Tak Sampai",
+        "durationSec": 35,
+        "prompt": "Sekarang cobalah berjalan lurus menyusuri baris pertama. Satu petak, dua, sepuluh, seratus. Cakrawala tak pernah mendekat. Tolehlah ke belakang: petak di baris kedua, tepat di sebelah petak pojok, masih menunggu, padahal ia hanya selangkah dari tempatmu memulai. Rasakan sia-sianya kesetiaan pada satu baris yang tak berujung, lalu berhentilah dan kembali ke pojok.",
+        "sensoryCue": "Baris demi baris gagal: $\\langle 1, 0 \\rangle$ tak pernah mendapat posisi berhingga.",
+        "image": "/images/zig-zag-cantor/cerpen-intermezzo-1.webp",
+        "conceptAnchor": "Mengapa baris demi baris bukan enumerasi"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Garis-Garis Miring yang Pendek",
+        "durationSec": 40,
+        "prompt": "Kini peganglah garu kayu yang panjang. Garu petak pojok: satu. Lalu melangkah miring: dua petak, dan selesai. Kembali lewat pematang, lalu miring lagi: tiga petak, dan selesai. Empat, lalu lima. Setiap garis sedikit lebih panjang, tetapi setiap garis berakhir di pematang samping. Dengarkan desis garu di atas kristal, dan rasakan ketenangan dari jalan yang selalu selesai.",
+        "sensoryCue": "Metode zig-zag Cantor: garis $n + m = d$ berisi $d + 1$ petak. Setiap petak tercapai setelah berhingga banyak langkah.",
+        "image": "/images/zig-zag-cantor/section-zigzag.webp",
+        "conceptAnchor": "Metode zig-zag dan bukti bahwa ℕ × ℕ terbilang"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Karung dan Bintang",
+        "durationSec": 40,
+        "prompt": "Senja turun. Di dalam gudang, karung-karung garam tersusun dalam baris menurut petak asalnya dan dalam kolom menurut nomor panennya, dan seseorang menelusuri susunan itu dengan kapur, miring, seperti garu di ladang. Keluarlah ke pematang. Bintang-bintang bermunculan seperti kristal garam di petak yang gelap. Hitunglah perlahan: satu di pojok, dua yang miring, tiga. Biarkan napasmu melambat bersama hitungan itu.",
+        "sensoryCue": "$\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$, dan dengan mengulang zig-zag, $\\mathbb{N}^n$ terbilang untuk setiap n.",
+        "image": "/images/zig-zag-cantor/section-rangkap-tiga.webp",
+        "conceptAnchor": "Tripel dan ℕⁿ"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Delapan belas pertanyaan yang paling sering muncul tentang metode zig-zag Cantor: dari petak pasangan dan daftar satu dimensi, cara membaca nomor zig-zag, jebakan cara baris demi baris, sampai tripel, ℕⁿ, dan barisan berhingga.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu metode zig-zag Cantor?",
+        "answer": "Cara membentangkan petak dua arah berisi pasangan bilangan asli menjadi satu daftar. Petak disusuri menurut garis-garis miring yang pendek: dulu $\\langle 0, 0 \\rangle$, lalu $\\langle 0, 1 \\rangle$ dan $\\langle 1, 0 \\rangle$, lalu $\\langle 0, 2 \\rangle$, $\\langle 1, 1 \\rangle$, $\\langle 2, 0 \\rangle$, dan seterusnya. Setiap garis berhingga, jadi setiap pasangan tercapai setelah berhingga banyak langkah. Di ladang Kalianget, itulah jalan garu Pak Rasyid.",
+        "formula": "\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 0, 2 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 0 \\rangle, \\langle 0, 3 \\rangle, \\dots"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa pasangan bilangan disusun dalam petak?",
+        "answer": "Karena petak memperlihatkan dengan jelas bahwa tak ada yang terlewat dan tak ada yang ganda. Pasangan $\\langle n, m \\rangle$ diletakkan di baris ke-n dan kolom ke-m, sehingga setiap anggota $\\mathbb{N} \\times \\mathbb{N}$ muncul tepat sekali. Masalahnya tinggal satu: petak itu dua arah, sedangkan enumerasi adalah daftar satu arah."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa artinya $\\mathbb{N} \\times \\mathbb{N}$ terbilang?",
+        "answer": "Artinya semua pasangan bilangan asli bisa dijajarkan dalam satu daftar yang punya awal, dengan setiap pasangan duduk di posisi berhingga. Secara tepat: ada fungsi surjektif dari bilangan-bilangan posisi ke $\\mathbb{N} \\times \\mathbb{N}$. Fungsi zig-zag $f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}$, dengan $f(k)$ pasangan di petak bernomor k, adalah salah satunya.",
+        "formula": "f(0) = \\langle 0, 0 \\rangle,\\; f(1) = \\langle 0, 1 \\rangle,\\; f(2) = \\langle 1, 0 \\rangle,\\; f(3) = \\langle 0, 2 \\rangle,\\; \\dots"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa daftarnya harus “satu dimensi”?",
+        "answer": "Karena begitulah enumerasi didefinisikan: daftar dengan anggota pertama, dan setiap anggota selain yang pertama punya tepat satu anggota tepat di depannya. Akibatnya setiap anggota punya posisi berhingga: pertama, kedua, ketiga. Petak dua arah tidak punya “anggota berikutnya” yang tunggal, sebab dari setiap petak kita bisa melangkah ke kanan atau ke bawah."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca petak angka zig-zag?",
+        "answer": "Angka di baris ke-n dan kolom ke-m adalah giliran pasangan $\\langle n, m \\rangle$ dalam daftar, dihitung dari 0. Misalnya angka di baris 1 kolom 2 adalah 7, jadi $\\langle 1, 2 \\rangle$ adalah anggota daftar bernomor 7, atau $f(7) = \\langle 1, 2 \\rangle$. Membaca angka-angkanya dari 0 ke atas memberi daftar zig-zag.",
+        "formula": "\\begin{array}{c|ccccc} & \\mathbf{0} & \\mathbf{1} & \\mathbf{2} & \\mathbf{3} & \\mathbf{4} \\\\ \\hline \\mathbf{0} & 0 & 1 & 3 & 6 & 10 \\\\ \\mathbf{1} & 2 & 4 & 7 & 11 & \\cdots \\\\ \\mathbf{2} & 5 & 8 & 12 & \\cdots & \\\\ \\mathbf{3} & 9 & 13 & \\cdots & & \\\\ \\mathbf{4} & 14 & \\cdots & & & \\end{array}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana mencari nomor sebuah pasangan tanpa menulis seluruh petak?",
+        "answer": "Ini pelengkap; naskah asli hanya menggambar petaknya. Pasangan $\\langle n, m \\rangle$ ada di garis miring $d = n + m$. Garis-garis sebelumnya berisi $1 + 2 + \\dots + d$ pasangan, jadi garis d dimulai dari nomor itu, di baris 0. Turun n langkah, dan nomornya ketemu. Contoh: $\\langle 3, 2 \\rangle$ di garis 5, didahului 15 pasangan, nomornya $15 + 3 = 18$. Rumus tertutupnya, yang memakai bilangan segitiga, menjadi pokok topik berikutnya.",
+        "formula": "\\langle 3, 2 \\rangle: \\quad (1 + 2 + 3 + 4 + 5) + 3 = 18"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\langle n, m, k \\rangle$ dan $\\langle \\langle n, m \\rangle, k \\rangle$?",
+        "answer": "Dalam teori himpunan naif yang kita pakai, tidak ada bedanya: tripel didefinisikan sebagai pasangan yang anggota pertamanya sebuah pasangan, $\\langle n, m, k \\rangle = \\langle \\langle n, m \\rangle, k \\rangle$. Itulah sebabnya $\\mathbb{N}^3$ boleh dipandang sebagai $(\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$, dan zig-zag untuk pasangan bisa dipakai ulang.",
+        "formula": "\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N} = \\{\\langle \\langle n, m \\rangle, k \\rangle \\mid n, m, k \\in \\mathbb{N}\\}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $(\\mathbb{Z}^{+})^n$ dan $(\\mathbb{Z}^{+})^*$?",
+        "answer": "$(\\mathbb{Z}^{+})^n$ adalah himpunan semua n-tupel bilangan bulat positif, misalnya ⟨3, 1, 4⟩ untuk $n = 3$. $(\\mathbb{Z}^{+})^*$ adalah himpunan semua barisan berhingga bilangan bulat positif dengan panjang berapa pun, termasuk barisan kosong ∅. Jadi $(\\mathbb{Z}^{+})^*$ adalah gabungan dari semua $(\\mathbb{Z}^{+})^n$. Pesanan-pesanan Mas Hasan adalah anggotanya.",
+        "formula": "(\\mathbb{Z}^{+})^* = \\{\\emptyset\\} \\cup \\mathbb{Z}^{+} \\cup (\\mathbb{Z}^{+})^2 \\cup (\\mathbb{Z}^{+})^3 \\cup \\cdots"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Bukankah pasangan bilangan jauh lebih banyak daripada bilangan?",
+        "answer": "Kesannya begitu, sebab untuk setiap n saja sudah ada tak hingga banyak pasangan $\\langle n, m \\rangle$. Tetapi untuk himpunan tak hingga, “lebih banyak” tidak diukur dengan kesan, melainkan dengan ada tidaknya daftar. Metode zig-zag memberi daftar, jadi $\\mathbb{N} \\times \\mathbb{N}$ terbilang, sama seperti ℕ. Inilah salah satu kejutan pertama dari gagasan Cantor tentang ukuran himpunan tak hingga."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Dalam cara baris demi baris, bukankah setiap petak “akhirnya” dicatat juga?",
+        "answer": "Tidak dalam arti yang dituntut. Enumerasi menuntut setiap anggota duduk di posisi berhingga. Dalam cara baris demi baris, setiap posisi berhingga masih ditempati baris 0, jadi $\\langle 1, 0 \\rangle$ tak punya posisi. Tanyakan saja: di posisi ke berapa ia muncul? Tak ada bilangan yang menjawab. Ini sama dengan daftar 1, 3, 5, …, 2, 4, 6, … dari topik sebelumnya.",
+        "formula": "\\underbrace{\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 0, 2 \\rangle, \\dots}_{\\text{semua posisi berhingga}},\\ \\langle 1, 0 \\rangle"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah garis miringnya diagonal utama, ⟨0, 0⟩, ⟨1, 1⟩, ⟨2, 2⟩, …?",
+        "answer": "Bukan. Diagonal utama tak berujung, jadi menyusurinya akan macet seperti baris 0. Garis miring zig-zag berjalan ke arah lain: dari baris 0 turun ke kolom 0, memuat pasangan-pasangan dengan jumlah $n + m$ yang sama. Garis $n + m = 3$, misalnya, hanya berisi empat pasangan: ⟨0, 3⟩, ⟨1, 2⟩, ⟨2, 1⟩, ⟨3, 0⟩."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Topik sebelumnya merumuskan enumerasi sebagai fungsi dari ℤ⁺. Mengapa zig-zag memakai ℕ?",
+        "answer": "Naskah asli memang menulis buktinya dengan $f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}$, mulai dari 0. Perbedaannya hanya pergeseran satu: $g(i) = f(i - 1)$ adalah fungsi surjektif dari ℤ⁺ ke $\\mathbb{N} \\times \\mathbb{N}$, dengan posisi pertama bernomor 1. Pasangan berpatok k duduk di posisi $k + 1$. Sama seperti $g(n) = n - 1$ mengenumerasi ℕ di topik sebelumnya.",
+        "formula": "g \\colon \\mathbb{Z}^{+} \\to \\mathbb{N} \\times \\mathbb{N}, \\qquad g(i) = f(i - 1)"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Untuk $(\\mathbb{Z}^{+})^*$, bolehkah daftar untuk panjang 1, panjang 2, panjang 3, dan seterusnya disambung ujung ke ujung?",
+        "answer": "Tidak. Daftar untuk barisan sepanjang 1, yaitu $\\mathbb{Z}^{+}$, saja sudah tak berujung, jadi barisan sepanjang 2 tak pernah tercapai. Itu kesalahan baris demi baris dalam bentuk lain. Yang benar: tumpuk daftar-daftar itu sebagai baris-baris sebuah petak, lalu susuri dengan zig-zag. Barisan kosong bisa diletakkan paling depan, atau mengisi baris 0 berulang-ulang, sebab daftar boleh berulang."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa hubungan ladang garam dengan zig-zag, dan di mana analogi itu berhenti?",
+        "answer": "Petak garam adalah pasangan, alamat baris dan kolom adalah komponennya, jalan garu Pak Rasyid adalah urutan zig-zag, dan patok bernomor Nurul adalah posisi dalam daftar. Analogi berhenti di beberapa tempat. Ladang garam sungguhan berhingga, dan petani tidak menggaru menurut garis miring; ladang tak berujung dan musim yang tak pernah habis hanyalah pengandaian. Dalam matematika juga tak ada waktu dan tak ada lelah: “pasti sampai” berarti setiap pasangan punya nomor berhingga, bukan bahwa seseorang benar-benar menyelesaikan pekerjaan tak berhingga."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari dari cara berpikir zig-zag?",
+        "answer": "Tabel perkalian yang diisi anak sekolah: daripada menyelesaikan baris pertama yang panjang, ia bisa mengisi kotak-kotak dekat pojok dulu, lapis demi lapis. Antrean dua loket: daripada melayani loket pertama sampai habis, petugas yang adil bergantian, sehingga tak ada antrean yang menunggu selamanya. Atau penjaga gedung yang mengepel lantai berubin mulai dari pojok, putaran demi putaran yang pendek. Polanya sama: bagi pekerjaan tak berujung menjadi potongan-potongan berhingga yang dihabiskan satu per satu."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan bahwa $\\mathbb{N}^n$ terbilang untuk setiap n?",
+        "answer": "Dengan mengulang langkahnya, atau secara resmi dengan induksi pada n. $\\mathbb{N}^1 = \\mathbb{N}$ terbilang. Bila $\\mathbb{N}^n$ punya enumerasi $t_0, t_1, t_2, \\dots$, susun petak dengan tupel $\\langle t_i, k \\rangle$ di baris i dan kolom k. Karena $\\mathbb{N}^{n+1} = \\mathbb{N}^n \\times \\mathbb{N}$, setiap anggota $\\mathbb{N}^{n+1}$ muncul di petak ini, dan zig-zag mencapainya setelah berhingga banyak langkah. (Kasus $n = 0$, barisan sepanjang nol, hanya berisi barisan kosong.)",
+        "formula": "\\mathbb{N}^{n+1} = \\mathbb{N}^n \\times \\mathbb{N}, \\qquad \\langle t_i, k \\rangle \\text{ di baris } i \\text{, kolom } k"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bisakah zig-zag dipakai untuk bilangan pecahan?",
+        "answer": "Bisa, dan ini pelengkap yang tidak dibahas di naskah ini. Setiap pecahan positif bisa ditulis $m/n$ dengan m dan n bilangan bulat positif, jadi bisa diletakkan di petak baris n, kolom m. Zig-zag melintasi semuanya. Daftarnya berulang, sebab $1/2$ dan $2/4$ sama, tetapi daftar yang berulang tetap enumerasi. Jadi himpunan pecahan positif terbilang, walaupun di antara dua pecahan mana pun selalu ada pecahan lain."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah setiap himpunan tak hingga bisa diantre dengan cara seperti ini?",
+        "answer": "Tidak. Inilah kejutan kedua Cantor, yang akan dibuktikan di topik-topik mendatang dengan metode diagonal. Himpunan semua barisan biner tak hingga, misalnya, tidak terbilang: setiap daftar barisan seperti itu pasti melewatkan satu. Perhatikan bedanya dengan $(\\mathbb{Z}^{+})^*$: barisan di sana berhingga panjangnya, sehingga setiap panjang bisa diberi satu baris petak. Barisan yang tak berhingga panjangnya tidak bisa diperlakukan begitu."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang metode zig-zag Cantor: penjelasan tentang himpunan pasangan bilangan asli dan petaknya, pola penomoran zig-zag dan daftar yang dihasilkannya, proposisi bahwa ℕ × ℕ terbilang beserta buktinya, perluasan ke tripel lewat (ℕ × ℕ) × ℕ, proposisi bahwa ℕⁿ terbilang untuk setiap n, dan dua latihan, ditambah enam penjelasan pengantar.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "body": "Kita sudah meninjau beberapa enumerasi yang “mudah”. Sekarang kita akan meninjau sesuatu yang sedikit lebih sulit. Perhatikan himpunan pasangan bilangan asli, yang kita definisikan sebagai berikut:",
+        "formula": "\\mathbb{N} \\times \\mathbb{N} = \\{\\langle n, m \\rangle \\mid n, m \\in \\mathbb{N}\\}"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Kita bisa mengatur pasangan-pasangan terurut ini dalam sebuah susunan (array), seperti ini:",
+        "formula": "\\begin{array}{c|ccccc} & \\mathbf{0} & \\mathbf{1} & \\mathbf{2} & \\mathbf{3} & \\cdots \\\\ \\hline \\mathbf{0} & \\langle 0, 0 \\rangle & \\langle 0, 1 \\rangle & \\langle 0, 2 \\rangle & \\langle 0, 3 \\rangle & \\cdots \\\\ \\mathbf{1} & \\langle 1, 0 \\rangle & \\langle 1, 1 \\rangle & \\langle 1, 2 \\rangle & \\langle 1, 3 \\rangle & \\cdots \\\\ \\mathbf{2} & \\langle 2, 0 \\rangle & \\langle 2, 1 \\rangle & \\langle 2, 2 \\rangle & \\langle 2, 3 \\rangle & \\cdots \\\\ \\mathbf{3} & \\langle 3, 0 \\rangle & \\langle 3, 1 \\rangle & \\langle 3, 2 \\rangle & \\langle 3, 3 \\rangle & \\cdots \\\\ \\vdots & \\vdots & \\vdots & \\vdots & \\vdots & \\ddots \\end{array}"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Jelas setiap pasangan terurut di $\\mathbb{N} \\times \\mathbb{N}$ akan muncul tepat sekali dalam susunan itu. Khususnya, $\\langle n, m \\rangle$ akan muncul di baris ke-n dan kolom ke-m. Tetapi bagaimana kita mengatur anggota-anggota susunan seperti itu menjadi daftar “satu dimensi”? Pola dalam susunan di bawah ini memperlihatkan satu cara untuk melakukannya (walaupun tentu ada banyak pilihan lain):",
+        "formula": "\\begin{array}{c|cccccc} & \\mathbf{0} & \\mathbf{1} & \\mathbf{2} & \\mathbf{3} & \\mathbf{4} & \\cdots \\\\ \\hline \\mathbf{0} & 0 & 1 & 3 & 6 & 10 & \\cdots \\\\ \\mathbf{1} & 2 & 4 & 7 & 11 & \\cdots & \\cdots \\\\ \\mathbf{2} & 5 & 8 & 12 & \\cdots & \\cdots & \\cdots \\\\ \\mathbf{3} & 9 & 13 & \\cdots & \\cdots & \\cdots & \\cdots \\\\ \\mathbf{4} & 14 & \\cdots & \\cdots & \\cdots & \\cdots & \\cdots \\\\ \\vdots & \\vdots & \\vdots & \\vdots & \\vdots & \\cdots & \\ddots \\end{array}"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Pola ini disebut metode zig-zag Cantor. Ia mengenumerasi $\\mathbb{N} \\times \\mathbb{N}$ sebagai berikut, dan ini menetapkan proposisi di bawahnya:",
+        "formula": "\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 0, 2 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 0 \\rangle, \\langle 0, 3 \\rangle, \\langle 1, 2 \\rangle, \\langle 2, 1 \\rangle, \\langle 3, 0 \\rangle, \\dots"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (ℕ × ℕ Terbilang)",
+        "body": "$\\mathbb{N} \\times \\mathbb{N}$ terbilang.\nBukti. Misalkan $f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}$ membawa setiap $k \\in \\mathbb{N}$ ke tupel $\\langle n, m \\rangle \\in \\mathbb{N} \\times \\mathbb{N}$ sedemikian sehingga k adalah nilai di baris ke-n dan kolom ke-m dalam susunan zig-zag Cantor.",
+        "formula": "f(k) = \\langle n, m \\rangle \\iff k \\text{ ada di baris ke-} n \\text{ dan kolom ke-} m"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Teknik ini juga menjalar dengan cukup indah. Misalnya, kita bisa memakainya untuk mengenumerasi himpunan tripel terurut bilangan asli, yaitu:",
+        "formula": "\\mathbb{N} \\times \\mathbb{N} \\times \\mathbb{N} = \\{\\langle n, m, k \\rangle \\mid n, m, k \\in \\mathbb{N}\\}"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Kita memandang $\\mathbb{N} \\times \\mathbb{N} \\times \\mathbb{N}$ sebagai produk Kartesius dari $\\mathbb{N} \\times \\mathbb{N}$ dengan ℕ, yaitu",
+        "formula": "\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N} = \\{\\langle \\langle n, m \\rangle, k \\rangle \\mid n, m, k \\in \\mathbb{N}\\}"
+      },
+      {
+        "kind": "paragraph",
+        "body": "sehingga kita bisa mengenumerasi $\\mathbb{N}^3$ dengan sebuah susunan, dengan melabeli satu sumbu dengan enumerasi ℕ, dan sumbu lainnya dengan enumerasi $\\mathbb{N}^2$:",
+        "formula": "\\begin{array}{c|ccccc} & \\mathbf{0} & \\mathbf{1} & \\mathbf{2} & \\mathbf{3} & \\cdots \\\\ \\hline \\boldsymbol{\\langle 0, 0 \\rangle} & \\langle 0, 0, 0 \\rangle & \\langle 0, 0, 1 \\rangle & \\langle 0, 0, 2 \\rangle & \\langle 0, 0, 3 \\rangle & \\cdots \\\\ \\boldsymbol{\\langle 0, 1 \\rangle} & \\langle 0, 1, 0 \\rangle & \\langle 0, 1, 1 \\rangle & \\langle 0, 1, 2 \\rangle & \\langle 0, 1, 3 \\rangle & \\cdots \\\\ \\boldsymbol{\\langle 1, 0 \\rangle} & \\langle 1, 0, 0 \\rangle & \\langle 1, 0, 1 \\rangle & \\langle 1, 0, 2 \\rangle & \\langle 1, 0, 3 \\rangle & \\cdots \\\\ \\boldsymbol{\\langle 0, 2 \\rangle} & \\langle 0, 2, 0 \\rangle & \\langle 0, 2, 1 \\rangle & \\langle 0, 2, 2 \\rangle & \\langle 0, 2, 3 \\rangle & \\cdots \\\\ \\vdots & \\vdots & \\vdots & \\vdots & \\vdots & \\ddots \\end{array}"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Jadi, dengan memakai metode seperti metode zig-zag Cantor, kita juga bisa mendapatkan enumerasi $\\mathbb{N}^3$. Dan kita bisa terus, mendapatkan enumerasi $\\mathbb{N}^n$ untuk sembarang bilangan asli n. Maka kita mendapatkan:"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (ℕⁿ Terbilang)",
+        "body": "$\\mathbb{N}^n$ terbilang, untuk setiap $n \\in \\mathbb{N}$.",
+        "formula": "\\mathbb{N}^n \\text{ terbilang untuk setiap } n \\in \\mathbb{N}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Tunjukkan bahwa $(\\mathbb{Z}^{+})^n$ terbilang, untuk setiap $n \\in \\mathbb{N}$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Tunjukkan bahwa $(\\mathbb{Z}^{+})^*$ terbilang. Anda boleh mengandaikan latihan sebelumnya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Ladang Garam Kalianget",
+        "body": "Ladang Pak Rasyid dibayangkan tak berujung. Petak di baris ke-n (dihitung dari pematang depan) dan kolom ke-m (dihitung dari pematang samping) adalah pasangan $\\langle n, m \\rangle$; petak pojok dekat gudang adalah $\\langle 0, 0 \\rangle$. Pak Rasyid menggaru setiap garis miring dari baris 0 turun ke kolom 0, lalu kembali lewat pematang ke baris 0 untuk garis berikutnya. Nurul menancapkan patok bernomor di setiap petak yang selesai: patok k berdiri di petak $f(k)$. Mas Hasan, pembeli dari Surabaya, mula-mula mengusulkan baris demi baris, yang gagal; kemudian meminta karung per panen (tripel), keterangan tambahan ($\\mathbb{N}^n$), penomoran dari 1 ($(\\mathbb{Z}^{+})^n$), dan pesanan dengan panjang berapa pun ($(\\mathbb{Z}^{+})^*$).",
+        "formula": "\\langle 0, 0 \\rangle \\mapsto 0,\\; \\langle 0, 1 \\rangle \\mapsto 1,\\; \\langle 1, 0 \\rangle \\mapsto 2,\\; \\dots,\\; \\langle 3, 2 \\rangle \\mapsto 18"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Mengapa Baris demi Baris Gagal (Pelengkap)",
+        "body": "Hal ini tidak tertulis di naskah asli, tetapi menjelaskan mengapa petak perlu ditelusuri secara miring. Daftar ⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 2⟩, …, lalu ⟨1, 0⟩, ⟨1, 1⟩, … tidak pernah selesai dengan baris 0, sebab baris 0 tak berujung. Maka $\\langle 1, 0 \\rangle$ tidak menempati posisi berhingga mana pun, dan daftar itu bukan enumerasi. Kolom demi kolom gagal dengan cara yang sama. Zig-zag berhasil karena setiap garis miringnya berhingga: garis $n + m = d$ berisi tepat $d + 1$ pasangan.",
+        "formula": "\\{\\langle n, m \\rangle \\mid n + m = d\\} = \\{\\langle 0, d \\rangle, \\langle 1, d - 1 \\rangle, \\dots, \\langle d, 0 \\rangle\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Mengapa f Sungguh Enumerasi",
+        "body": "Bukti di naskah asli hanya mendefinisikan f; berikut alasannya. Penomoran zig-zag memakai setiap bilangan asli tepat sekali, berurutan tanpa lompatan, jadi f terdefinisi untuk setiap k. Pasangan $\\langle n, m \\rangle$ berada di garis $n + m$; garis-garis sebelumnya berisi $1 + 2 + \\dots + (n + m)$ pasangan, banyaknya berhingga, jadi $\\langle n, m \\rangle$ mendapat suatu nomor k, dan $f(k) = \\langle n, m \\rangle$. Maka f surjektif (bahkan bijektif). Untuk bentuk enumerasi dari ℤ⁺, ambil $g(i) = f(i - 1)$.",
+        "formula": "f(k) = \\langle n, m \\rangle \\text{ dengan } k = (1 + 2 + \\dots + (n + m)) + n"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Daftar Tripel yang Pertama (Pelengkap)",
+        "body": "Menyusuri susunan $\\mathbb{N}^3$ di atas dengan zig-zag yang sama memberi daftar ⟨0, 0, 0⟩, ⟨0, 0, 1⟩, ⟨0, 1, 0⟩, ⟨0, 0, 2⟩, ⟨0, 1, 1⟩, ⟨1, 0, 0⟩, ⟨0, 0, 3⟩, ⟨0, 1, 2⟩, ⟨1, 0, 1⟩, ⟨0, 2, 0⟩, …. Tripel $\\langle n, m, k \\rangle$ berada di baris yang labelnya $\\langle n, m \\rangle$, yaitu baris bernomor zig-zag $\\langle n, m \\rangle$, dan di kolom k. Misalnya $\\langle 1, 0, 0 \\rangle$: pasangan $\\langle 1, 0 \\rangle$ bernomor 2, jadi tripel itu ada di baris 2 kolom 0, yang bernomor 5.",
+        "formula": "\\langle 0, 0, 0 \\rangle, \\langle 0, 0, 1 \\rangle, \\langle 0, 1, 0 \\rangle, \\langle 0, 0, 2 \\rangle, \\langle 0, 1, 1 \\rangle, \\langle 1, 0, 0 \\rangle, \\langle 0, 0, 3 \\rangle, \\langle 0, 1, 2 \\rangle, \\langle 1, 0, 1 \\rangle, \\langle 0, 2, 0 \\rangle, \\dots"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Kunci Latihan: (ℤ⁺)ⁿ Terbilang",
+        "body": "Fungsi yang menambah 1 pada setiap komponen, dari $\\langle a_1, \\dots, a_n \\rangle \\in \\mathbb{N}^n$ ke $\\langle a_1 + 1, \\dots, a_n + 1 \\rangle$, adalah bijeksi dari $\\mathbb{N}^n$ ke $(\\mathbb{Z}^{+})^n$: setiap n-tupel bilangan bulat positif didapat dari tepat satu n-tupel bilangan asli, yaitu dengan mengurangi 1 dari setiap komponen. Bila $t_0, t_1, t_2, \\dots$ adalah enumerasi $\\mathbb{N}^n$, maka tupel-tupel yang digeser membentuk enumerasi $(\\mathbb{Z}^{+})^n$. Untuk $n = 2$: ⟨1, 1⟩, ⟨1, 2⟩, ⟨2, 1⟩, ⟨1, 3⟩, ⟨2, 2⟩, ⟨3, 1⟩, …. Untuk $n = 0$, himpunannya hanya berisi barisan kosong.",
+        "formula": "\\langle a_1, \\dots, a_n \\rangle \\;\\longmapsto\\; \\langle a_1 + 1, \\dots, a_n + 1 \\rangle"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Kunci Latihan: (ℤ⁺)* Terbilang",
+        "body": "Setiap barisan berhingga bilangan bulat positif punya suatu panjang n, jadi termasuk $(\\mathbb{Z}^{+})^n$ untuk satu n. Menurut latihan sebelumnya, setiap $(\\mathbb{Z}^{+})^n$ punya enumerasi. Susun petak yang baris ke-n-nya adalah enumerasi $(\\mathbb{Z}^{+})^n$; baris 0 diisi barisan kosong ∅ berulang-ulang, karena daftar boleh berulang. Susuri petak itu dengan zig-zag Cantor. Barisan sepanjang n yang muncul di kolom j enumerasi $(\\mathbb{Z}^{+})^n$ berada di baris n kolom j, jadi mendapat nomor zig-zag yang berhingga. Daftar hasilnya memuat setiap anggota $(\\mathbb{Z}^{+})^*$. Perhatikan bahwa menyambung enumerasi-enumerasi itu ujung ke ujung tidak berhasil, sebab enumerasi barisan sepanjang 1 saja tak berujung.",
+        "formula": "\\text{baris } n = \\text{enumerasi } (\\mathbb{Z}^{+})^n, \\qquad \\text{lalu zig-zag}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Cantor's Zig-Zag Method}\n\n\\begin{explain}\nWe've already considered some ``easy'' enumerations. Now we will consider something a bit harder. Consider the set of pairs of natural numbers:\n\\[\n\\Nat \\times \\Nat = \\Setabs{\\tuple{n,m}}{n,m \\in \\Nat}\n\\]\nWe can organize these ordered pairs into an \\emph{array}. Clearly, every ordered pair in $\\Nat \\times \\Nat$ will appear exactly once in the array. In particular, $\\tuple{n,m}$ will appear in the $n$th row and $m$th column. But how do we organize the elements of such an array into a ``one-dimensional'' list?\n\\[\n\\begin{array}{ c | c | c | c | c | c | c}\n& \\mathbf 0 & \\mathbf 1 & \\mathbf 2 & \\mathbf 3 & \\mathbf 4 &\\dots \\\\\n\\hline\n\\mathbf 0 & 0  & 1& 3 & 6& 10 &\\ldots \\\\\n\\hline\n\\mathbf 1 &2 & 4& 7 & 11 & \\dots &\\ldots \\\\\n\\hline\n\\mathbf 2 & 5 & 8 & 12 & \\ldots & \\dots&\\ldots \\\\\n\\hline\n\\mathbf 3 & 9 & 13 & \\ldots & \\ldots & \\dots & \\ldots \\\\\n\\hline\n\\mathbf 4 & 14 & \\ldots & \\ldots & \\ldots & \\dots & \\ldots \\\\\n\\end{array}\n\\]\nThis pattern is called \\emph{Cantor's zig-zag method}.\n\\end{explain}\n\n\\begin{prop}\n$\\Nat \\times \\Nat$ is enumerable.\n\\end{prop}\n\n\\begin{proof}\nLet $f \\colon \\Nat \\to \\Nat\\times\\Nat$ take each $k \\in \\Nat$ to the tuple $\\tuple{n,m} \\in \\Nat \\times \\Nat$ such that $k$ is the value of the $n$th row and $m$th column in Cantor's zig-zag array.\n\\end{proof}\n\n\\begin{explain}\n\\[\n\\Nat^3 = (\\Nat \\times \\Nat) \\times \\Nat = \\Setabs{\\tuple{\\tuple{n,m},k}}{n, m, k \\in \\Nat }\n\\]\n\\end{explain}\n\n\\begin{prop}\n$\\Nat^n$ is enumerable, for every $n \\in \\Nat$.\n\\end{prop}\n\n\\begin{prob}\nShow that $(\\PosInt)^n$ is enumerable, for every $n \\in \\Nat$.\n\\end{prob}\n\n\\begin{prob}\nShow that $(\\PosInt)^*$ is enumerable. You may assume the previous problem.\n\\end{prob}",
+    "sourceExcerpts": [
+      {
+        "heading": "Pairs of Natural Numbers",
+        "text": "After some easy enumerations, a harder case: the set of pairs of natural numbers. The pairs can be organised into an array in which every pair appears exactly once, $\\langle n, m \\rangle$ in the $n$th row and $m$th column.",
+        "formula": "\\mathbb{N} \\times \\mathbb{N} = \\{\\langle n, m \\rangle \\mid n, m \\in \\mathbb{N}\\}"
+      },
+      {
+        "heading": "A One-Dimensional List",
+        "text": "The question is how to organise such a two-way array into a one-dimensional list. Numbering the cells along the short diagonals is one way, though there are many other options."
+      },
+      {
+        "heading": "Cantor's Zig-Zag Method",
+        "text": "The numbering 0, 1, 3, 6, 10 in the first row, 2, 4, 7, 11 in the second, 5, 8, 12 in the third, and so on, enumerates the pairs as $\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 0, 2 \\rangle, \\dots$",
+        "formula": "\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 0, 2 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 0 \\rangle, \\dots"
+      },
+      {
+        "heading": "The Pairs Are Enumerable",
+        "text": "$\\mathbb{N} \\times \\mathbb{N}$ is enumerable: let $f(k)$ be the pair $\\langle n, m \\rangle$ such that $k$ is the value in the $n$th row and $m$th column of the zig-zag array.",
+        "formula": "f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}"
+      },
+      {
+        "heading": "Triples and Beyond",
+        "text": "Viewing $\\mathbb{N}^3$ as $(\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$, label one axis of an array with the enumeration of $\\mathbb{N}$ and the other with the enumeration of $\\mathbb{N}^2$, and zig-zag again. Continuing, $\\mathbb{N}^n$ is enumerable for every $n$.",
+        "formula": "\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}"
+      },
+      {
+        "heading": "Problems",
+        "text": "Show that $(\\mathbb{Z}^{+})^n$ is enumerable for every $n$, and that $(\\mathbb{Z}^{+})^*$, the set of finite sequences of positive integers, is enumerable."
+      }
+    ]
+  },
+  "interactive": {
+    "intro": "Di ladang garam Kalianget, Sumenep, petak-petak tersusun dalam baris dan kolom tanpa ujung, dan petak di baris n, kolom m adalah pasangan $\\langle n, m \\rangle$. Uji cara menggaru di pematang dan saksikan garu baris demi baris tak pernah turun ke baris 1, telusuri garis miring pendek di buku tally Nurul, lalu tumpuk garam rangkap tiga di ladang 3D.",
+    "guideSummary": "$\\mathbb{N} \\times \\mathbb{N} = \\{\\langle n, m \\rangle \\mid n, m \\in \\mathbb{N}\\}$ bisa disusun sebagai larik: $\\langle n, m \\rangle$ ada di baris n, kolom m. Metode zig-zag Cantor menyusuri garis miring pendek satu per satu: $\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 0, 2 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 0 \\rangle, \\dots$ Setiap garis miring hanya memuat beberapa petak, jadi setiap pasangan pasti mendapat nomor, dan $f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}$ yang membawa k ke petak bernomor k menunjukkan bahwa $\\mathbb{N} \\times \\mathbb{N}$ terbilang. Karena $\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$, cara yang sama berlaku lagi, sehingga $\\mathbb{N}^n$ terbilang untuk setiap n.",
+    "zigzag": {
+      "bench": {
+        "eyebrow": "Lab 1 · Pematang Garu",
+        "title": "Cara menggaru mana yang menyentuh setiap petak?",
+        "hint": "Ladang Pak Rasyid tak berujung. Di sini ladang itu dilihat dari atas, seperti larik di buku: baris n ke bawah, kolom m ke kanan, dan petak di baris n, kolom m adalah pasangan $\\langle n, m \\rangle$. Pilih cara menggaru, lalu majukan garu langkah demi langkah. Setiap petak yang selesai digaru memutih dan mendapat nomor tally Nurul, mulai dari 0.",
+        "ordersLabel": "Cara menggaru:",
+        "orders": [
+          {
+            "id": "rows",
+            "label": "Baris demi baris (usul Mas Hasan)",
+            "note": "Usul Mas Hasan, pembeli garam dari Surabaya: habiskan dulu baris 0, yaitu $\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 0, 2 \\rangle, \\dots$, baru pindah ke baris 1. Kedengarannya rapi. Masalahnya, baris 0 tidak punya petak terakhir.",
+            "verdict": "Baris demi baris tak pernah selesai dengan baris 0, jadi $\\langle 1, 0 \\rangle$ dan semua petak di baris lain tak pernah mendapat nomor. Ini bukan daftar $\\mathbb{N} \\times \\mathbb{N}$.",
+            "enumerates": false
+          },
+          {
+            "id": "columns",
+            "label": "Kolom demi kolom",
+            "note": "Kebalikannya: turun terus di kolom 0, yaitu $\\langle 0, 0 \\rangle, \\langle 1, 0 \\rangle, \\langle 2, 0 \\rangle, \\dots$, baru pindah ke kolom 1. Sayangnya kolom 0 pun tak berujung.",
+            "verdict": "Garu tak pernah meninggalkan kolom 0, jadi $\\langle 0, 1 \\rangle$ tak pernah mendapat nomor. Gagalnya sama dengan baris demi baris.",
+            "enumerates": false
+          },
+          {
+            "id": "zigzag",
+            "label": "Zig-zag (cara Pak Rasyid)",
+            "note": "Cara Pak Rasyid: susuri garis miring pendek satu per satu. Garis miring ke-d (dihitung dari 0) memuat petak dengan $n + m = d$, hanya d + 1 petak, dari baris 0 turun sampai kolom 0. Inilah metode zig-zag Cantor: $\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 0, 2 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 0 \\rangle, \\dots$",
+            "verdict": "Setiap garis miring pendek selesai dalam beberapa langkah, dan petak $\\langle n, m \\rangle$ ada di garis miring ke-(n + m). Jadi setiap petak pasti mendapat nomor, tepat satu kali. Inilah daftar $\\mathbb{N} \\times \\mathbb{N}$.",
+            "enumerates": true
+          },
+          {
+            "id": "shells",
+            "label": "Lapisan persegi",
+            "note": "Cara lain yang juga sah: garu menyusuri lapisan persegi. Lapisan ke-s memuat petak yang baris atau kolomnya paling besar s: turun di kolom s dari $\\langle 0, s \\rangle$ sampai $\\langle s, s \\rangle$, lalu kembali di baris s sampai $\\langle s, 0 \\rangle$. Lapisan ke-s hanya 2s + 1 petak.",
+            "verdict": "Setiap lapisan juga selesai, dan petak $\\langle n, m \\rangle$ ada di lapisan ke-s, dengan s yang lebih besar di antara n dan m. Setiap petak mendapat nomor, jadi ini juga daftar $\\mathbb{N} \\times \\mathbb{N}$, hanya urutannya lain. Memang ada banyak pilihan; zig-zag hanyalah salah satunya.",
+            "enumerates": true
+          }
+        ],
+        "size": 7,
+        "maxSteps": 49,
+        "start": {
+          "order": "rows",
+          "steps": 0,
+          "pick": {
+            "n": 1,
+            "m": 0
+          }
+        },
+        "stepsTemplate": "Langkah: {{k}}",
+        "stepLabel": "Satu petak lagi",
+        "playLabel": "Jalankan garu",
+        "pauseLabel": "Berhenti",
+        "resetLabel": "Ulangi",
+        "rowAxis": "n",
+        "columnAxis": "m",
+        "pickHint": "Klik sebuah petak untuk menanyakan nasibnya. Tanda di tepi kanan atau bawah berarti garu sudah berjalan keluar dari bagian ladang yang terlihat.",
+        "reachedTemplate": "Petak $\\langle {{n}}, {{m}} \\rangle$ sudah mendapat nomor {{k}}.",
+        "laterTemplate": "Petak $\\langle {{n}}, {{m}} \\rangle$ belum tersentuh, tetapi pasti akan: ia mendapat nomor {{k}}, {{more}} langkah lagi dari sekarang.",
+        "neverTemplate": "Petak $\\langle {{n}}, {{m}} \\rangle$ tak akan pernah mendapat nomor dengan cara ini, berapa lama pun garu dijalankan.",
+        "reachTemplate": "Setelah {{k}} langkah, garu sudah menyentuh {{rows}} baris dan {{columns}} kolom.",
+        "offGridTemplate": "{{count}} petak bernomor sudah berada di luar bagian ladang yang terlihat."
+      },
+      "lookup": {
+        "eyebrow": "Lab 2 · Buku Tally Nurul",
+        "title": "Dari petak ke nomor, dari nomor ke petak",
+        "hint": "Nurul tak perlu ikut menggaru untuk tahu nomor sebuah petak: cukup hitung garis miring pendek yang sudah habis lebih dulu. Arah sebaliknya juga bisa, dari nomor ke petak. Itulah fungsi $f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}$ dalam bukti: f(k) adalah petak yang bernomor k di larik zig-zag.",
+        "panModeLabel": "Petak → nomor",
+        "numberModeLabel": "Nomor → petak",
+        "rowLabel": "Baris n",
+        "columnLabel": "Kolom m",
+        "numberLabel": "Nomor k",
+        "maxIndex": 20,
+        "maxNumber": 230,
+        "start": {
+          "pan": {
+            "n": 2,
+            "m": 1
+          },
+          "k": 12
+        },
+        "diagonalTemplate": "Petak $\\langle {{n}}, {{m}} \\rangle$ ada di garis miring pendek ke-{{d}}, sebab ${{n}} + {{m}} = {{d}}$.",
+        "legTemplate": "garis {{d}}: {{size}} petak",
+        "beforeTemplate": "Garis 0 sampai {{last}} sudah habis digaru lebih dulu, semuanya {{total}} petak. Angka-angka 0, 1, 3, 6, 10, 15, … ini disebut bilangan segitiga; kita tulis T({{d}}) = {{total}}.",
+        "noneBefore": "Ini garis miring pertama, jadi belum ada petak yang mendahuluinya: T(0) = 0.",
+        "insideTemplate": "Di garis miringnya sendiri, garu mulai dari baris 0 lalu turun. Petak ini ada di baris {{n}}, jadi masih didahului {{n}} petak lagi.",
+        "codeTex": "\\langle {{n}}, {{m}} \\rangle \\;\\longmapsto\\; T({{d}}) + {{n}} = {{total}} + {{n}} = {{k}}",
+        "numberIntro": "Mulai dari nomor {{k}}. Lewati garis miring demi garis miring, masing-masing 1 petak, 2 petak, 3 petak, dan seterusnya, selama nomornya masih cukup:",
+        "remainderTemplate": "Garis miring yang terlewati memuat {{total}} petak. Sisanya ${{k}} - {{total}} = {{rest}}$, jadi garu turun {{rest}} petak di garis miring ke-{{d}}, mulai dari baris 0.",
+        "panTex": "f({{k}}) = \\langle {{n}}, {{m}} \\rangle",
+        "roundTrip": "Bolak-balik cocok: petak $\\langle {{n}}, {{m}} \\rangle$ bernomor {{k}}, dan nomor {{k}} kembali menunjuk petak $\\langle {{n}}, {{m}} \\rangle$. Setiap petak satu nomor, setiap nomor satu petak.",
+        "arrayLabel": "Larik zig-zag seperti di buku",
+        "outsideArray": "Petak $\\langle {{n}}, {{m}} \\rangle$ ada di luar lima garis miring pertama yang tercetak di buku, tetapi aturannya sama saja: nomornya {{k}}.",
+        "listLabel": "Daftar yang dihasilkan",
+        "listLength": 15
+      },
+      "triples": {
+        "eyebrow": "Lab 3 · Ladang Rangkap Tiga 3D",
+        "title": "Pasangan jadi nama baris, lalu zig-zag sekali lagi",
+        "hint": "Setiap petak dipanen berkali-kali. Karung garam dari petak $\\langle n, m \\rangle$ pada panen ke-k diberi label tripel $\\langle \\langle n, m \\rangle, k \\rangle$, anggota $\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$. Di ladang besar buku baru Nurul, baris diberi nama pasangan dalam urutan zig-zag dan kolom diberi nama nomor panen k. Jalankan garu untuk menumpuk garam menurut nomornya, atau klik sebuah petak.",
+        "stageHint": "Seret untuk memutar · klik petak untuk memilih tripel",
+        "rows": 6,
+        "columns": 6,
+        "nLabel": "Pasangan, n",
+        "mLabel": "Pasangan, m",
+        "kLabel": "Panen ke-k",
+        "start": {
+          "pair": {
+            "n": 1,
+            "m": 0
+          },
+          "k": 2
+        },
+        "heapsLabel": "Gundukan:",
+        "playLabel": "Jalankan garu",
+        "resetLabel": "Ratakan lagi",
+        "rowTemplate": "Pasangan ${{pair}}$ bernomor {{row}} di larik zig-zag, jadi ia memberi nama baris {{row}} di ladang besar.",
+        "cellTemplate": "Tripel itu duduk di baris {{row}}, kolom {{k}}: petak $\\langle {{row}}, {{k}} \\rangle$ di ladang besar.",
+        "codeTemplate": "Zig-zag sekali lagi: tripel ${{triple}}$ mendapat nomor {{code}}.",
+        "backTemplate": "Dari nomor pun bisa pulang: nomor {{code}} menunjuk satu petak ladang besar, barisnya menunjuk satu pasangan, dan kita kembali ke ${{triple}}$.",
+        "heapsTemplate": "Sudah {{count}} gundukan berdiri, satu di setiap petak yang nomornya lebih kecil dari {{count}}.",
+        "tagTemplate": "{{triple}} → {{code}}",
+        "closing": "Begitu seterusnya: $\\mathbb{N}^4 = \\mathbb{N}^3 \\times \\mathbb{N}$ dilabeli dengan daftar $\\mathbb{N}^3$ di satu sisi dan $\\mathbb{N}$ di sisi lain, lalu zig-zag lagi. Jadi $\\mathbb{N}^n$ terbilang untuk setiap n."
+      }
+    },
+    "challenge": {
+      "kicker": "Tantangan Garu (+30 Poin)",
+      "title": "Nomor berapa, petak yang mana?",
+      "prompt": "Dengan zig-zag Pak Rasyid, Nurul memberi $\\langle 0, 0 \\rangle$ nomor 0, $\\langle 0, 1 \\rangle$ nomor 1, $\\langle 1, 0 \\rangle$ nomor 2, dan seterusnya. Mas Hasan bertanya: nomor berapa yang didapat petak $\\langle 2, 3 \\rangle$, dan petak mana yang bernomor 20?",
+      "options": [
+        {
+          "id": "tujuh-belas",
+          "text": "$\\langle 2, 3 \\rangle$ bernomor 17, dan nomor 20 jatuh pada $\\langle 5, 0 \\rangle$.",
+          "ok": true
+        },
+        {
+          "id": "delapan-belas",
+          "text": "$\\langle 2, 3 \\rangle$ bernomor 18, dan nomor 20 jatuh pada $\\langle 0, 5 \\rangle$, sebab setiap garis miring dihitung dari kolom 0 ke atas.",
+          "ok": false
+        },
+        {
+          "id": "tak-terjawab",
+          "text": "Tak bisa dijawab: baris 0 tak berujung, jadi garu tak pernah sampai ke baris 2.",
+          "ok": false
+        }
+      ],
+      "challengeId": "chal-zig-diagonal-count",
+      "challengeTitle": "Garis miring terhitung dengan cermat!",
+      "successNote": "Tepat! $\\langle 2, 3 \\rangle$ ada di garis miring ke-5, sebab $2 + 3 = 5$. Garis 0 sampai 4 memuat $1 + 2 + 3 + 4 + 5 = 15$ petak, lalu garu turun 2 petak dari baris 0: nomor 17. Untuk 20, lewati dulu 15 petak itu; sisanya 5, jadi garu turun 5 petak di garis miring ke-5 dan berhenti di $\\langle 5, 0 \\rangle$.",
+      "wrongHint": "Cari dulu garis miringnya, n + m. Hitung semua petak di garis-garis miring sebelumnya, dan ingat bahwa garu Pak Rasyid turun dari baris 0. Coba di Lab 2."
+    }
+  },
+  "assembly": {
+    "productName": "LADANG GARAM KALIANGET",
+    "productSubtitle": "Bedah & Rakit Petak Ladang Tanpa Ujung, Kincir Angin, Papan Alamat Baris dan Kolom, Tali Merah Mas Hasan, Tali Emas Zig-Zag dan Garu, Gundukan Garam dan Papan Tally Nurul, serta Rak Karung Rangkap Tiga di Gudang",
+    "serialCode": "ALAM-22",
+    "difficulty": "Menantang · 6 Langkah",
+    "estimatedMinutes": 10,
+    "stageVariant": "salt-pans",
+    "stageTitle": "Ladang Garam Kalianget",
+    "parts3d": [
+      {
+        "stepNumber": 1,
+        "label": "Petak Ladang dan Kincir Angin"
+      },
+      {
+        "stepNumber": 2,
+        "label": "Papan Alamat Baris dan Kolom"
+      },
+      {
+        "stepNumber": 3,
+        "label": "Tali Merah Baris demi Baris"
+      },
+      {
+        "stepNumber": 4,
+        "label": "Tali Emas Zig-Zag dan Garu"
+      },
+      {
+        "stepNumber": 5,
+        "label": "Gundukan Garam dan Papan Tally"
+      },
+      {
+        "stepNumber": 6,
+        "label": "Rak Karung Rangkap Tiga"
+      }
+    ],
+    "partsList": [
+      {
+        "code": "PETAK",
+        "name": "Lantai Ladang Berpematang Tanah dan Kincir Angin Kayu",
+        "qty": "1 lantai + 25 petak air tua + 1 kincir",
+        "conceptMatch": "Himpunan pasangan $\\mathbb{N} \\times \\mathbb{N}$ yang disusun sebagai larik; pematangnya terus menjulur ke kanan dan ke belakang, sebab larik itu tak berujung"
+      },
+      {
+        "code": "ALAMAT",
+        "name": "Sepuluh Papan Alamat di Atas Patok Bambu",
+        "qty": "5 papan baris + 5 papan kolom",
+        "conceptMatch": "Pasangan $\\langle n, m \\rangle$ ada di baris n dan kolom m; setiap pasangan muncul tepat sekali di larik"
+      },
+      {
+        "code": "BARIS",
+        "name": "Tali Merah Sepanjang Baris 0 dengan Ujung Panah",
+        "qty": "1 tali + 6 pasak + 1 ujung panah",
+        "conceptMatch": "Urutan baris demi baris $\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 0, 2 \\rangle, \\dots$ tak pernah sampai ke $\\langle 1, 0 \\rangle$"
+      },
+      {
+        "code": "ZIGZAG",
+        "name": "Tali Emas Lima Belas Pasak dan Garu Kayu",
+        "qty": "1 tali + 15 pasak + 1 garu",
+        "conceptMatch": "Metode zig-zag Cantor: $\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 0, 2 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 0 \\rangle, \\dots$"
+      },
+      {
+        "code": "GUNDUK",
+        "name": "Lima Belas Gundukan Garam dan Papan Tally Nurul di Atas Kaki Bambu",
+        "qty": "15 gundukan + 1 papan + 3 kaki",
+        "conceptMatch": "Larik nomor 0, 1, 3, 6, 10 / 2, 4, 7, 11 / 5, 8, 12 / 9, 13 / 14 dan fungsi $f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}$ yang menunjukkan $\\mathbb{N} \\times \\mathbb{N}$ terbilang"
+      },
+      {
+        "code": "RANGKAP",
+        "name": "Rak Gudang Empat Tingkat dengan Sepuluh Karung dan Tali Emas",
+        "qty": "1 rak + 10 karung + 8 papan nama + 1 tali",
+        "conceptMatch": "$\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$: baris diberi nama pasangan dalam urutan zig-zag, kolom diberi nama k"
+      }
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Bentangkan Petak Ladang",
+        "partsUsed": [
+          "PETAK"
+        ],
+        "instruction": "Letakkan lantai ladang di pantai yang kering, dengan laut di belakangnya. Dua puluh lima petak air tua tersusun lima kali lima di antara pematang tanah: baris 0 berjajar di sepanjang pematang depan, kolom 0 di sepanjang pematang kiri. Pematangnya terus menjulur melewati tepi kanan dan tepi belakang. Di sudut kiri belakang, dekat laut, dirikan kincir angin kayu pemompa air laut.",
+        "tip": "Lima kali lima hanyalah pojok yang terlihat. Ladang dalam cerita ini tak punya baris terakhir maupun kolom terakhir, persis seperti larik semua pasangan bilangan asli.",
+        "formula": "\\mathbb{N} \\times \\mathbb{N} = \\{\\, \\langle n, m \\rangle \\mid n, m \\in \\mathbb{N} \\,\\}"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Tancapkan Papan Alamat",
+        "partsUsed": [
+          "ALAMAT"
+        ],
+        "instruction": "Di pematang kiri, tancapkan lima papan biru muda bernomor 0 sampai 4, satu untuk setiap baris, dengan baris 0 paling depan. Di pematang depan, tancapkan lima papan krem bernomor 0 sampai 4, satu untuk setiap kolom.",
+        "tip": "Petak tempat baris n bertemu kolom m adalah pasangan $\\langle n, m \\rangle$; petak pojok kiri depan, dekat gudang, adalah $\\langle 0, 0 \\rangle$. Setiap pasangan punya tepat satu petak, dan setiap petak tepat satu pasangan.",
+        "formula": "\\langle n, m \\rangle \\text{ ada di baris } n \\text{ dan kolom } m"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Rentangkan Tali Merah Mas Hasan",
+        "partsUsed": [
+          "BARIS"
+        ],
+        "instruction": "Rentangkan tali merah di atas baris 0, dari petak $\\langle 0, 0 \\rangle$ di pojok kiri depan ke kanan melewati semua petak baris itu, terus keluar dari ladang, dan pasang ujung panah di ujungnya. Baris 1 sampai 4 tidak mendapat tali.",
+        "tip": "Inilah usul Mas Hasan: habiskan baris 0 dulu. Karena baris 0 tak berujung, tali merah tak pernah berbelok, dan petak $\\langle 1, 0 \\rangle$ tak pernah kebagian nomor.",
+        "formula": "\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 0, 2 \\rangle, \\dots \\qquad \\langle 1, 0 \\rangle \\text{ tak pernah tercapai}"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Rentangkan Tali Emas Zig-Zag",
+        "partsUsed": [
+          "ZIGZAG"
+        ],
+        "instruction": "Tancapkan lima belas pasak kecil di tengah petak-petak lima garis miring pendek pertama, lalu rentangkan tali emas dari $\\langle 0, 0 \\rangle$ ke $\\langle 0, 1 \\rangle$, ke $\\langle 1, 0 \\rangle$, ke $\\langle 0, 2 \\rangle$, dan seterusnya sampai $\\langle 4, 0 \\rangle$. Setiap garis miring disusuri dari baris 0 menuju kolom 0. Letakkan garu kayu di pematang di belakang petak terakhir itu.",
+        "tip": "Setiap garis miring pendek hanya memuat beberapa petak, jadi tali emas selalu sampai ke garis miring berikutnya. Petak $\\langle n, m \\rangle$ ada di garis miring ke-(n + m), sehingga cepat atau lambat ia pasti tersentuh.",
+        "formula": "\\langle 0,0 \\rangle, \\langle 0,1 \\rangle, \\langle 1,0 \\rangle, \\langle 0,2 \\rangle, \\langle 1,1 \\rangle, \\langle 2,0 \\rangle, \\langle 0,3 \\rangle, \\langle 1,2 \\rangle, \\langle 2,1 \\rangle, \\langle 3,0 \\rangle, \\dots"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Tumpuk Garam dan Dirikan Papan Tally",
+        "partsUsed": [
+          "GUNDUK"
+        ],
+        "instruction": "Di setiap petak yang dilalui tali emas, letakkan satu gundukan garam putih. Di sudut kanan depan, dirikan papan tally Nurul di atas kaki bambu, salinan buku tally-nya: barisnya bertuliskan 0, 1, 3, 6, 10, lalu 2, 4, 7, 11, lalu 5, 8, 12, lalu 9, 13, dan terakhir 14.",
+        "tip": "Nomor di papan adalah urutan petak itu disentuh garu. Bacalah papan dari nomor ke petak, dan kamu mendapat fungsi f yang membawa setiap bilangan asli ke satu pasangan. Setiap pasangan mendapat nomor, jadi $\\mathbb{N} \\times \\mathbb{N}$ terbilang.",
+        "formula": "f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}, \\qquad f(0) = \\langle 0, 0 \\rangle,\\; f(1) = \\langle 0, 1 \\rangle,\\; f(2) = \\langle 1, 0 \\rangle,\\; \\dots,\\; f(14) = \\langle 4, 0 \\rangle"
+      },
+      {
+        "stepNumber": 6,
+        "title": "Susun Rak Karung Rangkap Tiga",
+        "partsUsed": [
+          "RANGKAP"
+        ],
+        "instruction": "Di sisi kiri, dekat petak pojok $\\langle 0, 0 \\rangle$, dirikan rak gudang garam empat tingkat dan empat lajur. Pasang papan nama pasangan di sisi kiri setiap tingkat, dari atas: $\\langle 0, 0 \\rangle$, $\\langle 0, 1 \\rangle$, $\\langle 1, 0 \\rangle$, $\\langle 0, 2 \\rangle$, dan papan nomor panen 0 sampai 3 di atas setiap lajur. Isi sepuluh rongga pertama dengan karung garam, lalu rentangkan tali emas zig-zag di depannya.",
+        "tip": "Tingkat-tingkat rak dinamai dengan daftar pasangan, lajur-lajurnya dengan bilangan asli. Maka setiap tripel $\\langle \\langle n, m \\rangle, k \\rangle$ punya satu rongga, dan zig-zag sekali lagi memberinya nomor. Dengan cara yang sama, $\\mathbb{N}^n$ terbilang untuk setiap n.",
+        "formula": "\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N} = \\{\\, \\langle \\langle n, m \\rangle, k \\rangle \\mid n, m, k \\in \\mathbb{N} \\,\\}"
+      }
+    ]
+  },
+  "animation": {
+    "title": "Animasi Visual: Menyusuri Petak Berliku",
+    "subtitle": "Tiga babak di ladang garam Kalianget: garu usulan Mas Hasan yang tak pernah meninggalkan baris 0, garu zig-zag Pak Rasyid yang memberi setiap petak nomor, lalu pasangan yang menjadi nama baris bagi tripel.",
+    "sceneLabels": [
+      "Babak 1 · Baris yang Tak Pernah Habis",
+      "Babak 2 · Garis Miring Pendek",
+      "Babak 3 · Rangkap Tiga"
+    ],
+    "scenes": [
+      {
+        "badge": "ZIG-ZAG CANTOR · BABAK 1/3",
+        "formulaTag": "$\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 0, 2 \\rangle, \\dots$",
+        "heading": "Baris yang tak pernah habis",
+        "caption": "Usul Mas Hasan: garu baris demi baris. Baris 0 tidak punya petak terakhir, jadi hitungan terus naik dan garu tak pernah turun ke baris 1: $\\langle 1, 0 \\rangle$ tak pernah mendapat nomor."
+      },
+      {
+        "badge": "ZIG-ZAG CANTOR · BABAK 2/3",
+        "formulaTag": "$\\mathbb{N} \\times \\mathbb{N}$ terbilang",
+        "heading": "Garis miring pendek",
+        "caption": "Pak Rasyid menyusuri garis miring pendek. Setiap garis miring hanya beberapa petak, jadi garu selalu sampai ke garis miring berikutnya, dan baris 0 terisi 0, 1, 3, 6, 10, persis larik di buku."
+      },
+      {
+        "badge": "ZIG-ZAG CANTOR · BABAK 3/3",
+        "formulaTag": "$\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$",
+        "heading": "Rangkap tiga",
+        "caption": "Baris diberi nama pasangan dalam urutan zig-zag, kolom diberi nama k. Zig-zag sekali lagi memberi setiap tripel satu nomor, dan begitu pula untuk $\\mathbb{N}^n$."
+      }
+    ],
+    "stageLabels": {
+      "hasanTitle": "Usul Mas Hasan: baris demi baris",
+      "countPrefix": "nomor",
+      "neverLine": "Baris 1, 2, 3, … tak pernah tersentuh",
+      "neverNote": "Baris 0 tidak punya petak terakhir.",
+      "zigTitle": "Garu Pak Rasyid: zig-zag",
+      "diagonalWord": "garis",
+      "triangleLine": "Awal tiap garis miring: 0, 1, 3, 6, 10, … (bilangan segitiga)",
+      "triplesTitle": "Baris = pasangan, kolom = k",
+      "n3Line": "ℕ³ = (ℕ × ℕ) × ℕ",
+      "rowsLine": "Baris: ⟨0,0⟩, ⟨0,1⟩, ⟨1,0⟩, ⟨0,2⟩, …",
+      "colsLine": "Kolom: k = 0, 1, 2, 3, …",
+      "nnLine": "ℕ⁴, ℕ⁵, …, ℕⁿ: zig-zag lagi"
+    }
+  }
+}

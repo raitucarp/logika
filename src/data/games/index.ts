@@ -19,8 +19,17 @@ import canting from "./fungsi-sebagai-relasi.json";
 import lontara from "./invers-fungsi.json";
 import suar from "./fungsi-parsial.json";
 import sagu from "./komposisi-fungsi.json";
+import laci from "./fungsi-pemasangan.json";
+import garam from "./zig-zag-cantor.json";
+import betang from "./himpunan-terbilang.json";
+import kolintang from "./himpunan-tak-terbilang.json";
+import jalur from "./pemasangan-alternatif.json";
+import karbit from "./reduksi.json";
+import palang from "./teorema-cantor.json";
+import korakora from "./schroder-bernstein.json";
+import begibung from "./sama-banyak.json";
 
-const GAMES: GameDefinition[] = [dermaga, candi, benteng, subak, cermin, jala, pasar, tikar, pendapa, rempah, undak, kerabat, tenun, beringin, saman, kincir, canting, lontara, suar, sagu] as GameDefinition[];
+const GAMES: GameDefinition[] = [dermaga, candi, benteng, subak, cermin, jala, pasar, tikar, pendapa, rempah, undak, kerabat, tenun, beringin, saman, kincir, canting, lontara, suar, sagu, laci, garam, betang, kolintang, jalur, karbit, palang, korakora, begibung] as GameDefinition[];
 
 export function getGameBySection(sectionSlug: string): GameDefinition | undefined {
   return GAMES.find((game) => game.sectionSlug === sectionSlug);

@@ -21,7 +21,16 @@ export type AssemblyVariant =
   | "batik-plot"
   | "lontara-ledger"
   | "sago-line"
-  | "lighthouse-codes";
+  | "lighthouse-codes"
+  | "betang-roll"
+  | "salt-pans"
+  | "herb-drawers"
+  | "jalur-seats"
+  | "kolintang-rows"
+  | "carbide-cannons"
+  | "palang-invites"
+  | "begibung-trays"
+  | "korakora-strait";
 
 export const STAGE_TITLES: Record<AssemblyVariant, string> = assembly3dCopy.stageTitles;
 

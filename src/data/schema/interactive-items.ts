@@ -126,7 +126,7 @@ export type AssemblyStageVariant =
   | "coordinate-bridge" | "mirror-vortex" | "three-objections"
   | "woven-mat" | "seven-badges" | "stepped-terrace"
   | "kin-village" | "spice-harbor" | "banyan-lineage" | "relation-loom"
-  | "rice-mill" | "saman-row" | "batik-plot" | "lontara-ledger" | "sago-line" | "lighthouse-codes";
+  | "rice-mill" | "saman-row" | "batik-plot" | "lontara-ledger" | "sago-line" | "lighthouse-codes" | "betang-roll" | "salt-pans" | "herb-drawers" | "jalur-seats" | "kolintang-rows" | "carbide-cannons" | "palang-invites" | "begibung-trays" | "korakora-strait";
 
 export interface AssemblyPart3D {
   stepNumber: number;

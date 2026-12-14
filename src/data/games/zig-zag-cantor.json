@@ -1,0 +1,931 @@
+{
+  "sectionSlug": "zig-zag-cantor",
+  "engine": "garam",
+  "title": "Garu Garam Kalianget",
+  "subtitle": "Gambar jalan garu Pak Rasyid petak demi petak di ladang garam yang tak berujung, sehingga setiap petak kebagian satu nomor",
+  "genre": "Teka-teki Satu Goresan & Tebak Nomor",
+  "premise": "Di Kalianget, Sumenep, petak-petak garam berjajar dalam baris dan kolom, terus ke kanan dan terus ke bawah tanpa ujung. Petak di baris $n$, kolom $m$ kita sebut $\\langle n, m \\rangle$. Pak Rasyid menggaru petak demi petak dalam satu goresan panjang, dan Nurul, putrinya, menancapkan patok bambu bernomor di setiap petak yang selesai digaru: nomor berikutnya dari buku tally-nya. Mas Hasan, pembeli dari kota, mau setiap petak terhitung, dan sarannya yang pertama terdengar masuk akal: garu baris demi baris. Gambarlah jalan garu yang bisa diteruskan selamanya tanpa melewatkan satu petak pun, lalu tebak nomor petak yang jauh di balik tepi.",
+  "controls": [
+    "Seret dari Pak Rasyid ke petak berikutnya (atau klik petaknya satu per satu). Petak yang digaru mendapat nomor berikutnya.",
+    "Garu hanya pindah ke petak yang bersebelahan, menyerong pun boleh, atau berjalan di pematang dari petak di tepi atas atau kiri ke petak lain di tepi atas atau kiri.",
+    "Urungkan langkah terakhir dengan tombol Urungkan, Backspace, atau dengan menyeret kembali ke petak sebelumnya. Tombol Petunjuk (H) menunjukkan langkah yang aman.",
+    "Di papan Nurul: klik cara membagi lajur atau jawaban (atau tekan angkanya, 1–4). Untuk pertanyaan petak, klik petaknya di ladang.",
+    "Arahkan kursor ke petak, bendera, atau tombol untuk membaca penjelasannya."
+  ],
+  "learns": [
+    "Pasangan bilangan asli $\\mathbb{N} \\times \\mathbb{N} = \\{\\langle n, m \\rangle \\mid n, m \\in \\mathbb{N}\\}$ dapat disusun dalam larik tanpa ujung: $\\langle n, m \\rangle$ di baris $n$, kolom $m$, dan setiap pasangan muncul tepat sekali.",
+    "Menyusuri baris demi baris gagal: baris 0 tak pernah selesai, jadi $\\langle 1, 0 \\rangle$ tak pernah mendapat nomor.",
+    "Metode zig-zag Cantor menyusuri garis miring pendek satu per satu: $\\langle 0,0 \\rangle, \\langle 0,1 \\rangle, \\langle 1,0 \\rangle, \\langle 0,2 \\rangle, \\langle 1,1 \\rangle, \\langle 2,0 \\rangle, \\dots$ Setiap garis miring berhingga, jadi setiap pasangan kebagian nomor, dan $\\mathbb{N} \\times \\mathbb{N}$ terbilang.",
+    "Nomor $\\langle n, m \\rangle$ dalam zig-zag adalah $\\frac{(n+m)(n+m+1)}{2} + n$, dan dari sebuah nomor kita bisa menemukan kembali petaknya.",
+    "Urutan lain pun sah, misalnya kulit persegi, asalkan setiap lajurnya berhingga.",
+    "Tripel $\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$ terbilang: beri label baris dengan daftar pasangan, lalu zig-zag lagi; begitu pula $\\mathbb{N}^n$, $(\\mathbb{Z}^{+})^n$, dan semua barisan hingga $(\\mathbb{Z}^{+})^{*}$."
+  ],
+  "outro": {
+    "title": "Setiap Petak Kebagian Nomor",
+    "body": "Senja turun di Kalianget. Buku Nurul memuat nomor 0, 1, 2, 3, … dan setiap petak yang mungkin ditunjuk Mas Hasan, sejauh apa pun, sudah punya nomornya sendiri. Rahasianya sederhana: Pak Rasyid tak pernah masuk ke lajur yang tak berujung. Baris 0 menelan setiap nomor dan meninggalkan $\\langle 1, 0 \\rangle$ selamanya, sedangkan garis miring pendek selalu selesai, jadi garu selalu sampai ke garis miring berikutnya. Itulah metode zig-zag Cantor, bukti bahwa $\\mathbb{N} \\times \\mathbb{N}$ terbilang. Trik yang sama, diulang, mendaftar tripel, barisan sepanjang $n$, bahkan semua barisan hingga."
+  },
+  "labels": {
+    "listJoin": ", ",
+    "none": "—",
+    "hudPatience": "Sabar Mas Hasan",
+    "hudRound": "Ronde",
+    "hudNext": "Nomor berikut",
+    "hudUndo": "Urungan",
+    "hudHint": "Petunjuk",
+    "floatDone": "Beres!",
+    "floatWrong": "Ups",
+    "floatTrap": "tak berujung…",
+    "dots": "…",
+    "dotsCorner": "⋱",
+    "flagRight": "→",
+    "flagDown": "↓",
+    "flagCorner": "↘",
+    "clueTag": "({k})",
+    "panName": "⟨{r}, {c}⟩",
+    "btnUndo": "Urungkan",
+    "btnHint": "Petunjuk",
+    "boardLane": "{lane}: sisa {left}",
+    "boardLaneEndless": "{lane}: tak berujung",
+    "boardChoose": "Pilih cara membagi lajur:",
+    "boardNext": "Nomor berikut: {k}",
+    "laneRows": "Baris demi baris",
+    "laneCols": "Kolom demi kolom",
+    "laneDiagonals": "Garis miring",
+    "laneShells": "Kulit persegi",
+    "nameRows": "baris {k}",
+    "nameCols": "kolom {k}",
+    "nameDiagonals": "garis miring {k}",
+    "nameShells": "kulit {k}",
+    "nameFree": "seluruh ladang",
+    "noteLaneRows": "Baris demi baris: baris 0 dulu sampai habis, lalu baris 1, dan seterusnya. Masalahnya, baris 0 tak punya ujung.",
+    "noteLaneCols": "Kolom demi kolom: kolom 0 dulu sampai habis, lalu kolom 1. Masalahnya, kolom 0 pun terus ke bawah tanpa ujung.",
+    "noteLaneDiagonals": "Garis miring pendek: garis miring $d$ memuat petak $\\langle n, m \\rangle$ dengan $n + m = d$, tepat $d + 1$ petak, jadi selalu selesai.",
+    "noteLaneShells": "Kulit persegi: kulit $k$ memuat petak yang baris atau kolom terbesarnya $k$, tepat $2k + 1$ petak, jadi selalu selesai.",
+    "raked": "Petak {pan} sudah digaru dan bernomor {k}. Setiap petak hanya mendapat satu nomor.",
+    "undone": "Langkah diurungkan: {pan} kembali tergenang, dan nomor {k} menunggu petak berikutnya.",
+    "undoFloor": "Nomor sebelum ronde ini sudah ditulis Nurul dengan tinta; yang itu tak bisa diurungkan.",
+    "ghost": "{pan} ada di balik tepi. Ladang memang terus berlanjut, tetapi ronde ini cukup memakai petak yang terlihat.",
+    "jump": "Garu tak bisa melompat ke {pan}. Pilih petak yang bersebelahan (menyerong pun boleh), atau jalan lewat pematang: dari petak di tepi atas atau kiri ke petak lain di tepi atas atau kiri.",
+    "lane": "{lane} belum selesai: {list} masih menunggu. Pak Rasyid menuntaskan satu lajur dulu, baru pindah ke lajur berikutnya.",
+    "laneEndless": "{lane} belum selesai, dan tak akan pernah selesai: setelah {pan} masih ada petak lagi, terus tanpa ujung. Menurut saran Mas Hasan, garu harus tetap di lajur ini.",
+    "order": "{lane} sudah tuntas. Sekarang giliran {next}: mulailah di salah satu petaknya.",
+    "clue": "Buku Nurul mencatat nomor {want} untuk {pan}, tetapi langkah ini memberinya nomor {k}.",
+    "promised": "Nomor {k} sudah dijanjikan untuk {pan} di buku Nurul, jadi petak itulah yang harus digaru sekarang.",
+    "laneDone": "{lane} tuntas: {n} petak, semuanya bernomor. Lajur yang berhingga pasti selesai.",
+    "deadEnd": "Jalan buntu: dari sini garu tak bisa menuntaskan ronde ini. Urungkan langkah (Backspace), lalu coba arah lain.",
+    "needLanes": "Pilih dulu cara membagi lajur di papan Nurul.",
+    "chose": "Lajur: {lanes}. Setiap lajurnya berhingga, jadi Pak Rasyid selalu sampai ke lajur berikutnya.",
+    "chooseEndless": "Dengan cara {lanes}, lajur pertama tak berujung: Pak Rasyid menggaru {lane} selamanya, dan {pan} tak pernah mendapat nomor.",
+    "hintStep": "Petunjuk: langkah aman berikutnya adalah {pan}.",
+    "hintChoose": "Petunjuk: pilih cara yang setiap lajurnya berhingga, misalnya {lanes}.",
+    "hintAsk": "Petunjuk: {text}",
+    "pickWrong": "{pan} akan bernomor {k}, bukan {want}.",
+    "pickRaked": "{pan} sudah bernomor {k}. Nomor yang ditanyakan jatuh pada petak yang belum digaru.",
+    "pickGhost": "Nomor itu jatuh pada petak yang terlihat; carilah di dalam ladang.",
+    "optionWrong": "Belum tepat.",
+    "notePan": "{pan}: masih tergenang, belum digaru.",
+    "notePanRaked": "{pan}: nomor {k}.",
+    "noteHead": "Pak Rasyid berdiri di {pan} (nomor {k}). Seret dari sini ke petak berikutnya.",
+    "noteClue": "{pan}: buku Nurul mencatat nomor {k} untuk petak ini.",
+    "noteGhost": "{pan}: petak di balik tepi. Ladang garam berlanjut ke kanan dan ke bawah tanpa ujung.",
+    "noteFlag": "Bendera Mas Hasan di {pan}.",
+    "noteUndo": "Urungkan langkah terakhir (Backspace). Setiap urungan mengurangi bintang.",
+    "noteHint": "Minta petunjuk (H). Setiap petunjuk mengurangi bintang.",
+    "noteOption": "Pilih jawaban ini (atau tekan angkanya).",
+    "notePick": "Klik petak yang akan mendapat nomor itu.",
+    "cardIntro": "Ronde {n}/{total}: {title}",
+    "winNote": "Kekeliruan: {mistakes} · Urungan: {undos} · Petunjuk: {hints}",
+    "losePatience": "Kesabaran Mas Hasan habis. {why}"
+  },
+  "levels": [
+    {
+      "id": "ladang-tertutup",
+      "name": "Ladang Bertembok",
+      "briefing": "Pagi di Kalianget. Sebelum menggarap ladang besar, Pak Rasyid mengajak Nurul ke ladang kecil yang dikelilingi tembok laut: tiga baris, empat kolom, dua belas petak. Ia berdiri di pojok $\\langle 0, 0 \\rangle$, petak bernomor 0. Seret dari Pak Rasyid ke petak sebelahnya (menyerong pun boleh): setiap petak yang digaru mendapat nomor berikutnya dari buku Nurul. Garu semua petak dalam satu goresan, tanpa menginjak petak yang sudah digaru.",
+      "objective": "Garu kedua belas petak dalam satu goresan",
+      "insight": "Menggaru semua petak satu per satu sama dengan membuat daftar: setiap petak mendapat tepat satu nomor, dan setiap nomor dari 0 sampai 11 dipakai tepat sekali. Untuk ladang yang berhingga, jalan mana pun yang menuntaskan semua petak sudah merupakan daftar yang sah.",
+      "formula": "\\text{petak ke-}k \\mapsto k, \\qquad k = 0, 1, 2, \\dots, 11",
+      "estimatedSeconds": 70,
+      "spec": {
+        "rows": 3,
+        "cols": 4,
+        "closed": true,
+        "patience": 4,
+        "slack": [
+          1,
+          4
+        ],
+        "rounds": [
+          {
+            "kind": "rake",
+            "title": "Ladang bertembok",
+            "lines": [
+              "Garu semua 12 petak:",
+              "satu goresan, sekali saja."
+            ],
+            "lanes": "free",
+            "goal": 12,
+            "hint": "Mulailah dari pojok, sapu petak demi petak, dan jangan sampai terkurung oleh petak yang sudah digaru.",
+            "done": "Dua belas petak, dua belas nomor: 0 sampai 11. Ladang berhingga selalu bisa didaftar."
+          },
+          {
+            "kind": "ask",
+            "title": "Nomor terakhir",
+            "lines": [
+              "Bila jalannya lain,",
+              "nomor terakhirnya?"
+            ],
+            "options": [
+              "Tetap 11",
+              "12",
+              "Tergantung jalan"
+            ],
+            "answer": 0,
+            "whys": [
+              "",
+              "Nomor dimulai dari 0, jadi petak ke-12 mendapat nomor 11.",
+              "Urutannya memang bisa berbeda, tetapi dua belas petak selalu memakai nomor 0 sampai 11."
+            ],
+            "hint": "Nomor pertama adalah 0. Hitung: petak pertama 0, petak kedua 1, …",
+            "done": "Tetap 11. Jalannya boleh berbeda; banyaknya petak tidak."
+          }
+        ]
+      }
+    },
+    {
+      "id": "saran-mas-hasan",
+      "name": "Saran Mas Hasan",
+      "briefing": "Kini ladang yang sebenarnya: petaknya terus ke kanan dan ke bawah tanpa ujung, dan yang terlihat hanyalah pojoknya. Mas Hasan datang dengan saran yang terdengar rapi: \"Garu baris 0 sampai habis, baru baris 1, lalu baris 2.\" Ikuti sarannya dan lihat apa yang terjadi di ujung baris. Petak samar di balik tepi menandakan ladang yang terus berlanjut.",
+      "objective": "Ikuti saran Mas Hasan, lalu temukan cara membagi lajur yang selalu selesai",
+      "insight": "Baris 0 tak punya ujung, jadi menggaru baris demi baris tak pernah sampai ke $\\langle 1, 0 \\rangle$: petak itu tak pernah mendapat nomor. Sebuah daftar harus memberi setiap petak nomor yang berhingga. Garis miring pendek berbeda: garis miring $d$ hanya berisi $d + 1$ petak, jadi selalu selesai.",
+      "formula": "\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 0, 2 \\rangle, \\langle 0, 3 \\rangle, \\dots \\quad \\text{(}\\langle 1, 0 \\rangle \\text{ tak pernah muncul)}",
+      "estimatedSeconds": 100,
+      "spec": {
+        "rows": 3,
+        "cols": 5,
+        "patience": 3,
+        "slack": [
+          1,
+          4
+        ],
+        "rounds": [
+          {
+            "kind": "rake",
+            "title": "Saran Mas Hasan",
+            "lines": [
+              "Saran Mas Hasan: baris 0",
+              "habis dulu, baru baris 1."
+            ],
+            "lanes": "rows",
+            "trap": true,
+            "hint": "Garu baris 0 ke kanan. Di ujungnya, melangkahlah ke petak samar di balik tepi.",
+            "done": "Baris 0 tak berujung: setelah ⟨0, 5⟩ ada ⟨0, 6⟩, ⟨0, 7⟩, dan seterusnya. Pak Rasyid tak pernah selesai, jadi ⟨1, 0⟩ tak pernah mendapat nomor."
+          },
+          {
+            "kind": "ask",
+            "title": "Giliran ⟨1, 0⟩",
+            "lines": [
+              "Dengan saran itu, nomor",
+              "berapa untuk ⟨1, 0⟩?"
+            ],
+            "options": [
+              "5",
+              "15",
+              "Tak pernah"
+            ],
+            "answer": 2,
+            "flag": [
+              1,
+              0
+            ],
+            "whys": [
+              "Nomor 5 jatuh pada ⟨0, 5⟩, petak berikutnya di baris 0, bukan ⟨1, 0⟩.",
+              "Nomor 15 pun masih di baris 0: ⟨0, 15⟩. Baris 0 menelan setiap nomor.",
+              ""
+            ],
+            "hint": "Baris 0 harus selesai dulu. Apakah baris 0 pernah selesai?",
+            "done": "Benar: dengan cara ini ⟨1, 0⟩ tak pernah mendapat nomor, jadi ini bukan daftar semua petak."
+          },
+          {
+            "kind": "rake",
+            "title": "Lajur yang selesai",
+            "lines": [
+              "Bagi ladang menjadi lajur",
+              "yang ada ujungnya."
+            ],
+            "choose": [
+              "rows",
+              "cols",
+              "diagonals"
+            ],
+            "fresh": true,
+            "goal": 6,
+            "hint": "Garis miring pendek ke-$d$ berisi $d + 1$ petak saja, jadi selalu selesai.",
+            "done": "Garis miring 0, 1, dan 2 tuntas: enam petak, nomor 0 sampai 5, dan ⟨1, 0⟩ sudah bernomor."
+          }
+        ]
+      }
+    },
+    {
+      "id": "zig-zag-cantor",
+      "name": "Zig-Zag Cantor",
+      "briefing": "Nurul membuka buku tally-nya. Di baris 0 ia sudah menulis dengan pensil nomor 1, 3, 6, dan 10, persis larik dalam buku Cantor. Garu garis miring pendek satu per satu: setiap garis miring dimulai di baris 0 dan turun menyerong ke kolom 0. Dari ujung bawah sebuah garis miring, Pak Rasyid berjalan di pematang kembali ke baris 0 untuk memulai garis miring berikutnya.",
+      "objective": "Garu garis miring 0 sampai 4 (15 petak) sesuai catatan Nurul",
+      "insight": "Inilah metode zig-zag Cantor: $\\langle 0,0 \\rangle, \\langle 0,1 \\rangle, \\langle 1,0 \\rangle, \\langle 0,2 \\rangle, \\langle 1,1 \\rangle, \\langle 2,0 \\rangle, \\langle 0,3 \\rangle, \\dots$ Setiap garis miring hanya berisi berhingga petak, jadi setiap pasangan $\\langle n, m \\rangle$ pasti tergaru pada suatu saat. Fungsi $f \\colon \\mathbb{N} \\to \\mathbb{N} \\times \\mathbb{N}$ yang membawa $k$ ke petak bernomor $k$ menunjukkan bahwa $\\mathbb{N} \\times \\mathbb{N}$ terbilang.",
+      "formula": "\\langle 0,0 \\rangle, \\langle 0,1 \\rangle, \\langle 1,0 \\rangle, \\langle 0,2 \\rangle, \\langle 1,1 \\rangle, \\langle 2,0 \\rangle, \\langle 0,3 \\rangle, \\langle 1,2 \\rangle, \\langle 2,1 \\rangle, \\langle 3,0 \\rangle, \\dots",
+      "estimatedSeconds": 100,
+      "spec": {
+        "rows": 5,
+        "cols": 5,
+        "patience": 3,
+        "slack": [
+          1,
+          4
+        ],
+        "rounds": [
+          {
+            "kind": "rake",
+            "title": "Larik Cantor",
+            "lines": [
+              "Garu tiap garis miring:",
+              "dari baris 0 ke kolom 0."
+            ],
+            "lanes": "diagonals",
+            "goal": 15,
+            "clues": {
+              "0,1": 1,
+              "0,2": 3,
+              "0,3": 6,
+              "0,4": 10
+            },
+            "hint": "Setiap garis miring dimulai di baris 0 (lihat catatan pensil Nurul) dan turun menyerong sampai kolom 0.",
+            "done": "Lima garis miring tuntas, nomor 0 sampai 14, persis larik Cantor: 0, 1, 3, 6, 10 di baris 0 dan 2, 5, 9, 14 di kolom 0."
+          },
+          {
+            "kind": "ask",
+            "title": "Garis miring berikutnya",
+            "lines": [
+              "Garis miring 0–4 penuh.",
+              "Nomor awal garis miring 5?"
+            ],
+            "options": [
+              "15",
+              "20",
+              "25"
+            ],
+            "answer": 0,
+            "flag": [
+              0,
+              5
+            ],
+            "whys": [
+              "",
+              "20 adalah nomor terakhir garis miring 5, milik ⟨5, 0⟩.",
+              "25 adalah banyak petak persegi 5 × 5, padahal yang sudah digaru adalah segitiga garis miring 0 sampai 4: 1 + 2 + 3 + 4 + 5 = 15 petak."
+            ],
+            "hint": "Hitung petak yang sudah digaru: 1 + 2 + 3 + 4 + 5.",
+            "done": "15 = 1 + 2 + 3 + 4 + 5, sebuah bilangan segitiga. ⟨0, 5⟩ mendapat nomor 15."
+          }
+        ]
+      }
+    },
+    {
+      "id": "petak-jauh",
+      "name": "Bendera di Balik Tepi",
+      "briefing": "Lima garis miring sudah tergaru. Mas Hasan memasang bendera-bendera di petak yang jauh, sebagian bahkan di balik tepi yang terlihat, dan bertanya nomor berapa yang akan didapat setiap bendera. Tuntaskan dulu garis miring 5, lalu jawab: sebuah petak $\\langle n, m \\rangle$ ada di garis miring $n + m$, dan garis miring sebelumnya sudah memakai sejumlah bilangan segitiga.",
+      "objective": "Garu garis miring 5, lalu tebak nomor bendera Mas Hasan",
+      "insight": "Petak $\\langle n, m \\rangle$ ada di garis miring $d = n + m$. Garis miring 0 sampai $d - 1$ berisi $1 + 2 + \\dots + d = \\frac{d(d+1)}{2}$ petak, dan di dalam garis miringnya petak itu datang ke-$n$ dari baris 0. Jadi setiap petak, sejauh apa pun, mendapat nomor yang berhingga.",
+      "formula": "\\langle n, m \\rangle \\mapsto \\frac{(n+m)(n+m+1)}{2} + n",
+      "estimatedSeconds": 130,
+      "spec": {
+        "rows": 6,
+        "cols": 7,
+        "preset": 15,
+        "patience": 3,
+        "slack": [
+          1,
+          4
+        ],
+        "rounds": [
+          {
+            "kind": "rake",
+            "title": "Garis miring 5",
+            "lines": [
+              "Lanjutkan garis miring 5:",
+              "⟨0, 5⟩ sampai ⟨5, 0⟩."
+            ],
+            "lanes": "diagonals",
+            "goal": 21,
+            "clues": {
+              "0,5": 15,
+              "5,0": 20
+            },
+            "hint": "Mulai di ⟨0, 5⟩ (jalan di pematang dari ⟨4, 0⟩), lalu turun menyerong sampai ⟨5, 0⟩.",
+            "done": "Garis miring 5 tuntas: enam petak, nomor 15 sampai 20."
+          },
+          {
+            "kind": "ask",
+            "title": "Bendera pertama",
+            "lines": [
+              "Nomor berapa",
+              "untuk ⟨0, 6⟩?"
+            ],
+            "options": [
+              "21",
+              "20",
+              "27"
+            ],
+            "answer": 0,
+            "flag": [
+              0,
+              6
+            ],
+            "whys": [
+              "",
+              "20 sudah dipakai ⟨5, 0⟩, ujung garis miring 5.",
+              "27 adalah nomor terakhir garis miring 6, milik ⟨6, 0⟩."
+            ],
+            "hint": "⟨0, 6⟩ membuka garis miring 6. Berapa petak di garis miring 0 sampai 5?",
+            "done": "21 = 1 + 2 + 3 + 4 + 5 + 6. Garis miring 6 dimulai di sana."
+          },
+          {
+            "kind": "ask",
+            "title": "Bendera di balik tepi",
+            "lines": [
+              "Nomor berapa",
+              "untuk ⟨2, 7⟩?"
+            ],
+            "options": [
+              "47",
+              "45",
+              "38",
+              "Tak pernah"
+            ],
+            "answer": 0,
+            "flag": [
+              2,
+              7
+            ],
+            "whys": [
+              "",
+              "45 membuka garis miring 9, milik ⟨0, 9⟩. ⟨2, 7⟩ datang dua langkah sesudahnya.",
+              "38 milik ⟨2, 6⟩ di garis miring 8. Untuk ⟨2, 7⟩, $2 + 7 = 9$.",
+              "Setiap petak ada di sebuah garis miring pendek, dan garis miring itu pasti tergaru, jadi ⟨2, 7⟩ pasti bernomor."
+            ],
+            "hint": "$2 + 7 = 9$: garis miring 9 dimulai di nomor $\\frac{9 \\cdot 10}{2} = 45$, lalu turun dua baris.",
+            "done": "47 = 45 + 2. Garis miring 9 dimulai di nomor 45 pada ⟨0, 9⟩, dan ⟨2, 7⟩ ada dua langkah ke bawah."
+          },
+          {
+            "kind": "ask",
+            "title": "Bendera terjauh",
+            "lines": [
+              "Nomor berapa",
+              "untuk ⟨3, 10⟩?"
+            ],
+            "options": [
+              "94",
+              "91",
+              "104"
+            ],
+            "answer": 0,
+            "flag": [
+              3,
+              10
+            ],
+            "whys": [
+              "",
+              "91 membuka garis miring 13, milik ⟨0, 13⟩. ⟨3, 10⟩ datang tiga langkah sesudahnya.",
+              "104 menutup garis miring 13, milik ⟨13, 0⟩."
+            ],
+            "hint": "$3 + 10 = 13$: garis miring 13 dimulai di nomor $\\frac{13 \\cdot 14}{2} = 91$.",
+            "done": "94 = 91 + 3. Sejauh apa pun benderanya, nomornya bisa dihitung, dan nomor itu berhingga."
+          }
+        ]
+      }
+    },
+    {
+      "id": "petak-dari-nomor",
+      "name": "Petak dari Nomor",
+      "briefing": "Kali ini Mas Hasan membalik pertanyaannya: ia menyebut sebuah nomor, dan kamu menunjuk petaknya. Empat garis miring sudah tergaru (nomor 0 sampai 9). Carilah garis miring yang memuat nomor itu, yaitu bilangan segitiga terbesar yang tidak melebihinya, lalu hitung turun dari baris 0. Klik petaknya di ladang. Setelah itu gilirkan garu untuk menguji tebakanmu.",
+      "objective": "Tunjuk petak dari nomornya, lalu buktikan dengan garu",
+      "insight": "Arah sebaliknya juga mudah: untuk nomor $k$, carilah $d$ terbesar dengan $\\frac{d(d+1)}{2} \\le k$. Petaknya ada di garis miring $d$, pada baris $n = k - \\frac{d(d+1)}{2}$, kolom $d - n$. Jadi daftar zig-zag memasangkan nomor dan petak satu lawan satu: tak ada nomor yang terbuang, tak ada petak yang terlewat.",
+      "formula": "k = \\frac{d(d+1)}{2} + n,\\; 0 \\le n \\le d \\;\\Longrightarrow\\; k \\mapsto \\langle n, d - n \\rangle",
+      "estimatedSeconds": 130,
+      "spec": {
+        "rows": 6,
+        "cols": 6,
+        "preset": 10,
+        "patience": 3,
+        "slack": [
+          1,
+          4
+        ],
+        "rounds": [
+          {
+            "kind": "ask",
+            "title": "Nomor 13",
+            "lines": [
+              "Petak mana bernomor 13?",
+              "Klik petaknya."
+            ],
+            "pick": [
+              3,
+              1
+            ],
+            "hint": "Garis miring 4 dimulai di nomor 10 pada ⟨0, 4⟩. Dari sana, 13 ada tiga langkah turun menyerong.",
+            "done": "⟨3, 1⟩: garis miring 4, tiga langkah dari ⟨0, 4⟩. Mas Hasan memasang bendera di sana."
+          },
+          {
+            "kind": "ask",
+            "title": "Nomor 19",
+            "lines": [
+              "Petak mana bernomor 19?",
+              "Klik petaknya."
+            ],
+            "pick": [
+              4,
+              1
+            ],
+            "hint": "15 = 1 + 2 + 3 + 4 + 5 membuka garis miring 5 di ⟨0, 5⟩. 19 ada empat langkah sesudahnya.",
+            "done": "⟨4, 1⟩: garis miring 5, empat langkah dari ⟨0, 5⟩."
+          },
+          {
+            "kind": "rake",
+            "title": "Uji tebakan",
+            "lines": [
+              "Garu garis miring 4 dan 5:",
+              "uji tebakanmu."
+            ],
+            "lanes": "diagonals",
+            "goal": 21,
+            "clues": {
+              "0,4": 10,
+              "3,1": 13,
+              "0,5": 15,
+              "4,1": 19
+            },
+            "flags": [
+              [
+                3,
+                1
+              ],
+              [
+                4,
+                1
+              ]
+            ],
+            "hint": "Seperti biasa: mulai di baris 0, turun menyerong ke kolom 0, lalu lewat pematang ke garis miring berikutnya.",
+            "done": "Nomor 13 jatuh di ⟨3, 1⟩ dan 19 di ⟨4, 1⟩, persis tebakanmu."
+          },
+          {
+            "kind": "ask",
+            "title": "Nomor 100",
+            "lines": [
+              "Nomor 100 jatuh",
+              "di petak mana?"
+            ],
+            "options": [
+              "⟨9, 4⟩",
+              "⟨4, 9⟩",
+              "⟨10, 0⟩",
+              "Tak ada"
+            ],
+            "answer": 0,
+            "whys": [
+              "",
+              "⟨4, 9⟩ juga di garis miring 13, tetapi nomornya 91 + 4 = 95. Ingat: dihitung turun dari baris 0, jadi yang ke-9 ada di baris 9.",
+              "⟨10, 0⟩ menutup garis miring 10 dengan nomor 55 + 10 = 65.",
+              "Setiap nomor jatuh di tepat satu petak: carilah garis miring yang memuatnya."
+            ],
+            "hint": "Bilangan segitiga terbesar yang tidak melebihi 100 adalah $\\frac{13 \\cdot 14}{2} = 91$. Jadi garis miring 13, dan $100 - 91 = 9$ langkah turun.",
+            "done": "⟨9, 4⟩: 100 = 91 + 9, baris 9 di garis miring 13."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kulit-persegi",
+      "name": "Kulit Persegi",
+      "briefing": "\"Apakah zig-zag satu-satunya cara?\" tanya Mas Hasan. Pak Rasyid tersenyum dan mencoba cara lain: kulit persegi. Kulit $k$ adalah petak yang baris atau kolom terbesarnya $k$, bentuknya seperti huruf L terbalik di sekeliling persegi sebelumnya. Di dalam satu kulit, urutannya bebas asal satu goresan; yang penting, satu kulit tuntas dulu sebelum kulit berikutnya.",
+      "objective": "Garu kulit 0 sampai 3 (16 petak), lalu jawab Mas Hasan",
+      "insight": "Kulit persegi juga daftar yang sah. Kulit $k$ hanya berisi $2k + 1$ petak, jadi selalu selesai, dan setelah kulit 0 sampai $k - 1$ tergaru, tepat $k^2$ petak sudah bernomor. Ada banyak cara menyusun $\\mathbb{N} \\times \\mathbb{N}$ menjadi daftar; syaratnya hanya satu: setiap petak harus menunggu berhingga langkah saja.",
+      "formula": "\\text{kulit } k = \\{\\langle n, m \\rangle \\mid \\max(n, m) = k\\}, \\qquad 1 + 3 + 5 + \\dots + (2k - 1) = k^2",
+      "estimatedSeconds": 110,
+      "spec": {
+        "rows": 5,
+        "cols": 5,
+        "patience": 3,
+        "slack": [
+          1,
+          4
+        ],
+        "rounds": [
+          {
+            "kind": "rake",
+            "title": "Kulit demi kulit",
+            "lines": [
+              "Garu kulit 0 sampai 3;",
+              "urutan di kulit bebas."
+            ],
+            "lanes": "shells",
+            "goal": 16,
+            "hint": "Kulit $k$ berbentuk L: dari ⟨k, 0⟩ ke ⟨k, k⟩ lalu naik ke ⟨0, k⟩, atau sebaliknya.",
+            "done": "Empat kulit tuntas: 1 + 3 + 5 + 7 = 16 petak, persegi 4 × 4."
+          },
+          {
+            "kind": "ask",
+            "title": "Bendera di kulit 7",
+            "lines": [
+              "⟨1, 7⟩ ada di kulit 7.",
+              "Nomor di kulit 7?"
+            ],
+            "options": [
+              "49 sampai 63",
+              "64 sampai 80",
+              "Tak pernah"
+            ],
+            "answer": 0,
+            "flag": [
+              1,
+              7
+            ],
+            "whys": [
+              "",
+              "64 sampai 80 milik kulit 8: sebelum kulit 8, ada 8 × 8 = 64 petak.",
+              "Kulit 7 hanya berisi 2 · 7 + 1 = 15 petak, jadi pasti tuntas, dan ⟨1, 7⟩ ikut bernomor."
+            ],
+            "hint": "Kulit 0 sampai 6 memenuhi persegi 7 × 7. Kulit 7 sendiri berisi 15 petak.",
+            "done": "49 sampai 63: persegi 7 × 7 sudah memakai nomor 0 sampai 48, dan kulit 7 berisi 15 petak."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pilih-lajur",
+      "name": "Pilih Lajurmu",
+      "briefing": "Mas Hasan memasang tiga bendera: di $\\langle 0, 3 \\rangle$, $\\langle 3, 0 \\rangle$, dan $\\langle 2, 2 \\rangle$. Nurul membuka halaman baru buku tally-nya dan menyerahkan pilihan kepadamu: baris, kolom, garis miring pendek, atau kulit persegi. Pilih cara yang menjamin setiap petak kebagian nomor, lalu garu sampai ketiga bendera bernomor.",
+      "objective": "Pilih lajur yang berhingga dan garu sampai ketiga bendera bernomor",
+      "insight": "Garis miring pendek dan kulit persegi sama-sama berhasil, karena setiap lajurnya berhingga. Baris dan kolom gagal, karena lajur pertamanya saja sudah tak berujung. Urutan di dalam lajur boleh dibalik; yang menentukan adalah setiap petak hanya menunggu berhingga langkah.",
+      "formula": "\\text{setiap lajur berhingga} \\;\\Longrightarrow\\; \\text{setiap petak mendapat nomor berhingga}",
+      "estimatedSeconds": 120,
+      "spec": {
+        "rows": 5,
+        "cols": 5,
+        "patience": 3,
+        "slack": [
+          1,
+          4
+        ],
+        "rounds": [
+          {
+            "kind": "rake",
+            "title": "Tiga bendera",
+            "lines": [
+              "Pilih lajurnya, lalu garu",
+              "sampai bendera bernomor."
+            ],
+            "choose": [
+              "rows",
+              "cols",
+              "diagonals",
+              "shells"
+            ],
+            "fresh": true,
+            "flags": [
+              [
+                0,
+                3
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "hint": "Pilih lajur yang berhingga: garis miring pendek atau kulit persegi.",
+            "done": "Ketiga bendera bernomor. Mas Hasan mengangguk: lajur yang berhingga tak pernah mengecewakan."
+          },
+          {
+            "kind": "ask",
+            "title": "Yang bukan daftar",
+            "lines": [
+              "Mana yang BUKAN daftar",
+              "semua petak?"
+            ],
+            "options": [
+              "Miring terbalik",
+              "Kulit persegi",
+              "Kolom demi kolom"
+            ],
+            "answer": 2,
+            "whys": [
+              "Garis miring terbalik (tiap garis miring dari kolom 0 naik ke baris 0) tetap daftar: setiap garis miring berhingga, arah di dalamnya bebas.",
+              "Kulit $k$ hanya $2k + 1$ petak, jadi setiap petak kebagian nomor.",
+              ""
+            ],
+            "hint": "Cari cara yang lajur pertamanya tak pernah selesai.",
+            "done": "Kolom demi kolom terjebak di kolom 0 selamanya, sama seperti baris demi baris."
+          }
+        ]
+      }
+    },
+    {
+      "id": "gudang-tripel",
+      "name": "Karung dari Setiap Panen",
+      "briefing": "Musim garam tak pernah selesai: setiap petak $\\langle n, m \\rangle$ dipanen berkali-kali, dan karung dari panen ke-$k$ berlabel $\\langle n, m, k \\rangle$. Mas Hasan ingin setiap karung bernomor. Nurul membuka halaman baru dan menyusun gudang seperti ladang: baris menurut nomor patok pasangan, yaitu $\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 1, 0 \\rangle, \\langle 0, 2 \\rangle, \\dots$ dalam urutan zig-zag, dan kolom menurut nomor panen $k$. Karung di baris $\\langle n, m \\rangle$, kolom $k$ adalah $\\langle n, m, k \\rangle$. Zig-zag sekali lagi!",
+      "objective": "Zig-zag rak karung, lalu temukan nomor dan karungnya",
+      "insight": "Kita memandang $\\mathbb{N}^3$ sebagai $(\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N}$: satu sumbu diberi label daftar pasangan, sumbu lain diberi label $\\mathbb{N}$, lalu larik itu kita zig-zag. Hasilnya daftar semua tripel. Diulang lagi, cara ini mendaftar $\\mathbb{N}^4$, $\\mathbb{N}^5$, dan seterusnya: $\\mathbb{N}^n$ terbilang untuk setiap $n$.",
+      "formula": "\\mathbb{N}^3 = (\\mathbb{N} \\times \\mathbb{N}) \\times \\mathbb{N} = \\{\\langle \\langle n, m \\rangle, k \\rangle \\mid n, m, k \\in \\mathbb{N}\\}",
+      "estimatedSeconds": 130,
+      "spec": {
+        "rows": 5,
+        "cols": 6,
+        "rowLabels": [
+          "0, 0",
+          "0, 1",
+          "1, 0",
+          "0, 2",
+          "1, 1"
+        ],
+        "patience": 3,
+        "slack": [
+          1,
+          4
+        ],
+        "rounds": [
+          {
+            "kind": "rake",
+            "title": "Zig-zag di gudang",
+            "lines": [
+              "Baris: pasangan (zig-zag).",
+              "Kolom: panen ke-k."
+            ],
+            "lanes": "diagonals",
+            "goal": 10,
+            "clues": {
+              "0,1": 1,
+              "0,2": 3,
+              "0,3": 6
+            },
+            "hint": "Sama seperti di ladang: garis miring demi garis miring, dari baris teratas turun ke kolom 0.",
+            "done": "Sepuluh karung bernomor: ⟨0, 0, 0⟩ nomor 0, ⟨0, 0, 1⟩ nomor 1, ⟨0, 1, 0⟩ nomor 2, …"
+          },
+          {
+            "kind": "ask",
+            "title": "Karung nomor 12",
+            "lines": [
+              "Karung mana bernomor 12?",
+              "Klik petaknya."
+            ],
+            "pick": [
+              2,
+              2
+            ],
+            "hint": "Nomor 12 ada di garis miring 4 (dimulai di 10), dua langkah turun: baris ketiga, kolom 2.",
+            "done": "Baris ketiga bernama ⟨1, 0⟩ dan kolomnya panen ke-2, jadi karung nomor 12 adalah ⟨1, 0, 2⟩."
+          },
+          {
+            "kind": "ask",
+            "title": "Karung ⟨0, 2, 1⟩",
+            "lines": [
+              "Nomor berapa",
+              "untuk ⟨0, 2, 1⟩?"
+            ],
+            "options": [
+              "13",
+              "8",
+              "4"
+            ],
+            "answer": 0,
+            "flag": [
+              3,
+              1
+            ],
+            "whys": [
+              "",
+              "8 milik ⟨1, 0, 1⟩. Pasangan ⟨0, 2⟩ bukan baris ke-2; dalam urutan zig-zag ia bernomor 3, jadi barisnya baris 3.",
+              "4 milik ⟨0, 1, 1⟩, di baris ⟨0, 1⟩."
+            ],
+            "hint": "Pasangan ⟨0, 2⟩ bernomor 3 dalam zig-zag, jadi ia baris 3. Panen ke-1 berarti kolom 1. Petak ⟨3, 1⟩ di larik bernomor berapa?",
+            "done": "⟨0, 2⟩ adalah baris 3, panen ke-1 adalah kolom 1, dan petak ⟨3, 1⟩ bernomor 10 + 3 = 13."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mulai-dari-satu",
+      "name": "Mulai dari Satu",
+      "briefing": "Mas Hasan terbiasa menghitung dari 1, bukan dari 0: baginya baris dan kolom bernama 1, 2, 3, … Pasangannya kini bilangan bulat positif, $\\mathbb{Z}^{+} = \\{1, 2, 3, \\dots\\}$. Apakah zig-zag masih bekerja? Label di tepi ladang sudah diganti; nomor tally Nurul tetap mulai dari 0.",
+      "objective": "Zig-zag ladang bernomor mulai 1, lalu jawab pertanyaan Mas Hasan",
+      "insight": "Mengganti label 0, 1, 2, … menjadi 1, 2, 3, … tidak mengubah lariknya, hanya namanya: $\\langle a, b \\rangle \\in (\\mathbb{Z}^{+})^2$ menempati baris $a - 1$, kolom $b - 1$. Jadi $(\\mathbb{Z}^{+})^2$ terbilang, dan dengan trik tripel yang diulang, $(\\mathbb{Z}^{+})^n$ terbilang untuk setiap $n$.",
+      "formula": "(\\mathbb{Z}^{+})^{n} \\text{ terbilang untuk setiap } n \\in \\mathbb{N}",
+      "estimatedSeconds": 110,
+      "spec": {
+        "rows": 5,
+        "cols": 5,
+        "axisStart": 1,
+        "patience": 3,
+        "slack": [
+          1,
+          4
+        ],
+        "rounds": [
+          {
+            "kind": "rake",
+            "title": "Label mulai 1",
+            "lines": [
+              "Label kini 1, 2, 3, …",
+              "Garu sampai nomor 9."
+            ],
+            "lanes": "diagonals",
+            "goal": 10,
+            "clues": {
+              "0,1": 1,
+              "0,2": 3,
+              "0,3": 6
+            },
+            "hint": "Lariknya sama persis; hanya labelnya bergeser satu.",
+            "done": "Sepuluh petak bernomor, dari ⟨1, 1⟩ nomor 0 sampai ⟨4, 1⟩ nomor 9."
+          },
+          {
+            "kind": "ask",
+            "title": "Bendera ⟨4, 6⟩",
+            "lines": [
+              "Nomor berapa",
+              "untuk ⟨4, 6⟩?"
+            ],
+            "options": [
+              "39",
+              "59",
+              "52"
+            ],
+            "answer": 0,
+            "flag": [
+              3,
+              5
+            ],
+            "whys": [
+              "",
+              "59 adalah nomor ⟨4, 6⟩ bila baris dan kolom dihitung dari 0. Di sini label mulai dari 1, jadi geser dulu: baris 3, kolom 5.",
+              "52 milik ⟨8, 3⟩ (baris 7, kolom 2, garis miring 9). Geser dulu: ⟨4, 6⟩ ada di baris 3, kolom 5, garis miring 8."
+            ],
+            "hint": "Geser label: ⟨4, 6⟩ ada di baris 3, kolom 5. Garis miring $3 + 5 = 8$ dimulai di nomor 36.",
+            "done": "39 = 36 + 3: baris 3, kolom 5, garis miring 8."
+          },
+          {
+            "kind": "ask",
+            "title": "Empat bilangan",
+            "lines": [
+              "Cara mendaftar semua",
+              "⟨a, b, c, d⟩ di ℤ⁺?"
+            ],
+            "options": [
+              "Zig-zag lagi",
+              "Awalan 1 dulu",
+              "Mustahil"
+            ],
+            "answer": 0,
+            "whys": [
+              "",
+              "Barisan yang berawalan 1 saja sudah tak berujung, seperti baris 0 Mas Hasan.",
+              "Memang banyak, tetapi setiap tahap memakai daftar sebelumnya, dan zig-zag selalu bisa diulang."
+            ],
+            "hint": "Ingat gudang tripel: beri nama baris dari daftar sebelumnya (di sini daftar tripel), kolom dari ℤ⁺, lalu zig-zag.",
+            "done": "Baris diberi nama tripel menurut daftarnya, kolom diberi nama ℤ⁺, lalu zig-zag: $(\\mathbb{Z}^{+})^4 = (\\mathbb{Z}^{+})^3 \\times \\mathbb{Z}^{+}$."
+          }
+        ]
+      }
+    },
+    {
+      "id": "barisan-hingga",
+      "name": "Pesanan Sepanjang Apa Pun",
+      "briefing": "Hari terakhir. Mas Hasan menyerahkan pesanannya: barisan jumlah karung per perjalanan truk, panjangnya berbeda-beda, seperti $\\langle 3 \\rangle$, $\\langle 2, 5 \\rangle$, atau $\\langle 1, 1, 4 \\rangle$. Pesanan kosong $\\langle \\rangle$ mendapat nomor 0. Nurul membuat satu halaman untuk setiap panjang: baris pertama untuk pesanan sepanjang 1, baris kedua sepanjang 2, dan seterusnya, masing-masing tersusun menurut daftarnya sendiri. Bagaimana mendaftar semuanya?",
+      "objective": "Daftar semua pesanan, lalu temukan nomor dan pesanannya",
+      "insight": "Semua barisan hingga $(\\mathbb{Z}^{+})^{*}$ adalah gabungan $(\\mathbb{Z}^{+})^{1}, (\\mathbb{Z}^{+})^{2}, \\dots$ (ditambah barisan kosong). Setiap baris terbilang tetapi tak berujung, jadi mendaftar baris demi baris gagal. Larik barisnya kita zig-zag, dan setiap barisan, sepanjang apa pun, mendapat nomor berhingga.",
+      "formula": "(\\mathbb{Z}^{+})^{*} = \\{\\langle \\rangle\\} \\cup \\bigcup_{n \\ge 1} (\\mathbb{Z}^{+})^{n}",
+      "estimatedSeconds": 140,
+      "spec": {
+        "rows": 4,
+        "cols": 5,
+        "offset": 1,
+        "rowLabels": [
+          "⟨·⟩",
+          "⟨·,·⟩",
+          "⟨·,·,·⟩",
+          "⟨·,·,·,·⟩"
+        ],
+        "names": {
+          "0,0": "⟨1⟩",
+          "0,1": "⟨2⟩",
+          "0,2": "⟨3⟩",
+          "0,3": "⟨4⟩",
+          "0,4": "⟨5⟩",
+          "1,0": "⟨1, 1⟩",
+          "1,1": "⟨1, 2⟩",
+          "1,2": "⟨2, 1⟩",
+          "1,3": "⟨1, 3⟩",
+          "1,4": "⟨2, 2⟩",
+          "2,0": "⟨1, 1, 1⟩",
+          "2,1": "⟨1, 1, 2⟩",
+          "2,2": "⟨1, 2, 1⟩",
+          "2,3": "⟨1, 1, 3⟩",
+          "2,4": "⟨1, 2, 2⟩",
+          "3,0": "⟨1, 1, 1, 1⟩",
+          "3,1": "⟨1, 1, 1, 2⟩",
+          "3,2": "⟨1, 1, 2, 1⟩",
+          "3,3": "⟨1, 1, 1, 3⟩",
+          "3,4": "⟨1, 1, 2, 2⟩"
+        },
+        "patience": 3,
+        "slack": [
+          2,
+          5
+        ],
+        "rounds": [
+          {
+            "kind": "rake",
+            "title": "Halaman pesanan",
+            "lines": [
+              "⟨⟩ sudah bernomor 0.",
+              "Pilih lajur, garu ke 10."
+            ],
+            "choose": [
+              "rows",
+              "diagonals"
+            ],
+            "fresh": true,
+            "goal": 10,
+            "clues": {
+              "0,1": 2,
+              "0,2": 4,
+              "0,3": 7
+            },
+            "hint": "Baris pertama (barisan sepanjang 1) tak berujung. Pilih garis miring pendek.",
+            "done": "Sepuluh pesanan bernomor 1 sampai 10, dan setiap panjang sudah kebagian."
+          },
+          {
+            "kind": "ask",
+            "title": "Pesanan ⟨1, 3⟩",
+            "lines": [
+              "Nomor berapa untuk",
+              "pesanan ⟨1, 3⟩?"
+            ],
+            "options": [
+              "12",
+              "11",
+              "8"
+            ],
+            "answer": 0,
+            "flag": [
+              1,
+              3
+            ],
+            "whys": [
+              "",
+              "11 lupa bahwa nomor 0 sudah dipakai pesanan kosong ⟨⟩, jadi semua nomor larik bergeser satu.",
+              "8 milik ⟨2, 1⟩. Di baris panjang 2, ⟨1, 3⟩ adalah pasangan ke-3 dalam zig-zag, jadi kolomnya kolom 3."
+            ],
+            "hint": "Pesanan ⟨1, 3⟩ sepanjang 2, jadi ada di baris kedua. Dalam zig-zag pasangan ia bernomor 3, jadi kolomnya kolom 3. Hitung nomor petak itu di larik, lalu tambah satu untuk ⟨⟩.",
+            "done": "Baris kedua, kolom 3 bernomor 10 + 1 = 11 di larik, ditambah satu untuk ⟨⟩: 12."
+          },
+          {
+            "kind": "ask",
+            "title": "Nomor 13",
+            "lines": [
+              "Pesanan mana bernomor 13?",
+              "Klik petaknya."
+            ],
+            "pick": [
+              2,
+              2
+            ],
+            "hint": "Kurangi dulu satu untuk ⟨⟩: 12. Nomor larik 12 ada di garis miring 4, dua langkah turun dari baris teratas.",
+            "done": "Nomor 13 jatuh di baris ketiga (panjang 3), kolom 2: pesanan ⟨1, 2, 1⟩."
+          },
+          {
+            "kind": "ask",
+            "title": "Pesanan panjang",
+            "lines": [
+              "⟨5, 1, 2, 8, 3, 3, 9⟩",
+              "dapat nomor juga?"
+            ],
+            "options": [
+              "Ya, di baris 7",
+              "Tidak"
+            ],
+            "answer": 0,
+            "whys": [
+              "",
+              "Panjangnya 7, jadi ia ada di baris ketujuh, pada kolom yang berhingga. Petak itu ada di sebuah garis miring pendek, jadi pasti tergaru."
+            ],
+            "hint": "Setiap pesanan punya panjang tertentu dan tempat tertentu di barisnya.",
+            "done": "Ya. Setiap pesanan hingga punya baris dan kolom, jadi ada di sebuah garis miring pendek: $(\\mathbb{Z}^{+})^{*}$ terbilang."
+          }
+        ]
+      }
+    }
+  ]
+}

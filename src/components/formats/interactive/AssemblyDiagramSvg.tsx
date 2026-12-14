@@ -20,6 +20,15 @@ import { BatikPlotDiagram } from "./diagrams/batik-plot";
 import { LontaraLedgerDiagram } from "./diagrams/lontara-ledger";
 import { SagoLineDiagram } from "./diagrams/sago-line";
 import { LighthouseCodesDiagram } from "./diagrams/lighthouse-codes";
+import { BetangRollDiagram } from "./diagrams/betang-roll";
+import { SaltPansDiagram } from "./diagrams/salt-pans";
+import { HerbDrawersDiagram } from "./diagrams/herb-drawers";
+import { JalurSeatsDiagram } from "./diagrams/jalur-seats";
+import { KolintangRowsDiagram } from "./diagrams/kolintang-rows";
+import { CarbideCannonsDiagram } from "./diagrams/carbide-cannons";
+import { PalangInvitesDiagram } from "./diagrams/palang-invites";
+import { BegibungTraysDiagram } from "./diagrams/begibung-trays";
+import { KorakoraStraitDiagram } from "./diagrams/korakora-strait";
 import { assembly } from "./AssemblyFormat.styles";
 
 interface AssemblyDiagramSvgProps {
@@ -60,6 +69,15 @@ export function AssemblyDiagramSvg({
         {variant === "lontara-ledger" && <LontaraLedgerDiagram stepNumber={stepNumber} />}
         {variant === "sago-line" && <SagoLineDiagram stepNumber={stepNumber} />}
         {variant === "lighthouse-codes" && <LighthouseCodesDiagram stepNumber={stepNumber} />}
+        {variant === "betang-roll" && <BetangRollDiagram stepNumber={stepNumber} />}
+        {variant === "salt-pans" && <SaltPansDiagram stepNumber={stepNumber} />}
+        {variant === "herb-drawers" && <HerbDrawersDiagram stepNumber={stepNumber} />}
+        {variant === "jalur-seats" && <JalurSeatsDiagram stepNumber={stepNumber} />}
+        {variant === "kolintang-rows" && <KolintangRowsDiagram stepNumber={stepNumber} />}
+        {variant === "carbide-cannons" && <CarbideCannonsDiagram stepNumber={stepNumber} />}
+        {variant === "palang-invites" && <PalangInvitesDiagram stepNumber={stepNumber} />}
+        {variant === "begibung-trays" && <BegibungTraysDiagram stepNumber={stepNumber} />}
+        {variant === "korakora-strait" && <KorakoraStraitDiagram stepNumber={stepNumber} />}
       </svg>
     </div>
   );

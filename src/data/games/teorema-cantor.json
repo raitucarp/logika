@@ -1,0 +1,920 @@
+{
+  "sectionSlug": "teorema-cantor",
+  "engine": "palang",
+  "title": "Daftar Undangan Palang Pintu",
+  "subtitle": "Telusuri kesaksian, segel, dan teka-teki untuk menyusun daftar yang tak dipegang rumah mana pun",
+  "genre": "Teka-teki Tebak Peran",
+  "premise": "Di sebuah kampung Betawi dekat Setu Babakan, warga bersiap untuk arak-arakan palang pintu. Setiap rumah x menulis daftar undangan $g(x)$: sekelompok rumah kampung, boleh kosong, boleh memuat dirinya sendiri. Bang Jali, jawara penjaga palang yang gemar teka-teki, menantang semua orang menyusun satu daftar lagi, $\\overline{A}$: rumah-rumah yang tidak tercantum di daftarnya sendiri. Mpok Romlah, pengumpul daftar, yakin setiap daftar yang mungkin pasti dipegang suatu rumah. Bersama Babe Sanip, kamu membaca kesaksian, membuka segel, dan memecahkan teka-teki untuk memutuskan setiap rumah, lalu membongkar klaim Mpok Romlah tepat di rumah yang ia tunjuk.",
+  "controls": [
+    "Meja di tengah memuat semua daftar: rumah-rumah di atas, satu daftar g(x) per baris, dan baris Ā di depan. Kartu emas bertuliskan nama rumah berarti diundang, · berarti tidak, ? berarti belum terlihat.",
+    "Untuk setiap rumah x, klik petak emas g(x) di diagonal bila x tercantum di daftarnya sendiri, atau petak Ā di kolom yang sama bila tidak (atau tekan ← → lalu ↑ atau ↓).",
+    "Papan di samping meja memuat petunjuk. Papan biru masih bersegel: klik untuk membukanya, tapi segel yang tak perlu menjadi cela. Klik petunjuk yang terbuka untuk membacanya lagi.",
+    "Saat Mpok Romlah mengklaim, saat kartu daftar digelar, atau saat Bang Jali bertanya, jawab dengan papan (atau tekan 1–9).",
+    "Setiap kekeliruan mengurangi Kepercayaan Babe. Bintang datang dari langkah tanpa keliru, tanpa tebakan, dan tanpa segel berlebih."
+  ],
+  "learns": [
+    "$A \\preceq B$ (A tidak lebih besar dari B) bila ada fungsi injektif $f \\colon A \\to B$\\; $A \\prec B$ bila ada injeksi tetapi tak ada bijeksi.",
+    "Fungsi $x \\mapsto \\{x\\}$ injektif, jadi $A \\preceq \\wp(A)$.",
+    "Untuk setiap $g \\colon A \\to \\wp(A)$, daftar $\\overline{A} = \\{x \\in A \\mid x \\notin g(x)\\}$ berbeda dari $g(x)$ tepat di x, jadi g tidak surjektif.",
+    "Teorema Cantor: $A \\prec \\wp(A)$ untuk setiap himpunan A\\; dengan $A = \\mathbb{N}$, $\\wp(\\mathbb{N})$ tak terbilang.",
+    "Tak ada fungsi injektif $g \\colon \\wp(A) \\to A$: lihat $D = \\{g(B) \\mid g(B) \\notin B\\}$ dan $x = g(D)$.",
+    "Teorema Cantor menjadi ilham bagi Paradoks Russell."
+  ],
+  "outro": {
+    "title": "Palang Pintu Terbuka",
+    "body": "Arak-arakan lewat di bawah palang bambu, ondel-ondel bergoyang di depan, dan Mpok Romlah akhirnya tertawa. Setiap kali ia menunjuk sebuah rumah, daftar rumah itu berbeda dari $\\overline{A}$ tepat di rumah itu sendiri. Setiap rumah bisa memegang daftar berisi dirinya saja, tetapi tak ada cara membagi semua daftar ke rumah-rumah, dan tak ada cara menitipkan semua daftar tanpa ada rumah yang dititipi dua. Kampung mana pun, sekecil gang tiga rumah atau seluas deretan rumah tanpa ujung, selalu lebih kecil dari himpunan semua daftarnya: $A \\prec \\wp(A)$. Bang Jali menyimpan teka-tekinya untuk arak-arakan berikutnya."
+  },
+  "labels": {
+    "hudStep": "Babak",
+    "hudTrust": "Kepercayaan Babe",
+    "hudBlemish": "Cela",
+    "hudSeals": "Segel dibuka",
+    "hudSealsValue": "{o} · cukup {p}",
+    "floatOk": "Tepat",
+    "floatWrong": "Keliru",
+    "floatGuess": "Tebakan",
+    "corner": "rumah →",
+    "rowName": "g({h})",
+    "abarName": "Ā",
+    "dName": "D",
+    "claimName": "g({h}) = Ā?",
+    "unmaskName": "g({h}) ≠ Ā",
+    "cellOut": "·",
+    "cellUnknown": "?",
+    "tail": "…",
+    "dotsDown": "⋮",
+    "emptySet": "∅",
+    "setText": "{{items}}",
+    "cardHeld": "{card} ← {who}",
+    "cardGive": "{card} → {h}",
+    "in": "∈",
+    "notIn": "∉",
+    "inWord": "tercantum di",
+    "notInWord": "tidak tercantum di",
+    "ownIn": "{h} ∈ g({h})",
+    "ownOut": "{h} ∉ g({h})",
+    "abarIn": "{h} ∈ Ā",
+    "abarOut": "{h} ∉ Ā",
+    "memberIn": "{h2} ∈ g({h})",
+    "memberOut": "{h2} ∉ g({h})",
+    "signTebak": "Tiap rumah: diagonal atau Ā?",
+    "signDiag": "{h} ∈ g({h}) ⇒ {h} ∉ Ā",
+    "signAbar": "{h} ∉ g({h}) ⇒ {h} ∈ Ā",
+    "signTuding": "Mpok: g({h}) = Ā? Beda di mana?",
+    "signCoba": "Samakan g({h}) dengan Ā · beda {k}",
+    "signDiri": "Setiap rumah: hanya dirinya",
+    "signKartu": "Kartu mana untuk g({h})?",
+    "signSisa": "{u} dari {n} tak dipegang · mana Ā?",
+    "signD": "Kartu mana mengisi D?",
+    "signX": "Kartu mana sama dengan D?",
+    "signKembar": "Kartu lain yang dititipkan ke {h}?",
+    "signDone": "Arak-arakan lewat",
+    "clueSign": "{who}: {fact}",
+    "sealList": "Segel g({h})",
+    "optAt": "Beda di rumah {h}",
+    "optFar": "Beda di rumah {far}",
+    "optNone": "Tak ada beda",
+    "optMustahil": "Mustahil!",
+    "introTebak": "Untuk setiap rumah x: klik petak emas g(x) di diagonal bila x tercantum di daftarnya sendiri, atau petak Ā di bawahnya bila tidak. Buka segel seperlunya saja; segel yang berlebih dan tebakan dihitung sebagai cela.",
+    "introTuding": "Mpok Romlah: “Pasti ada rumah yang memegang daftar itu. Rumah {h}, misalnya: g({h}) = Ā!” Tunjukkan di rumah mana kedua daftar itu pasti berbeda.",
+    "introTudingFar": "Mpok Romlah: “Kampung ini tak berujung. Rumah nomor {far} pasti memegang Ā!” Daftarnya tak terlihat dari sini. Di mana g({far}) dan Ā pasti berbeda?",
+    "introCoba": "Mpok Romlah: “Biar kuatur sendiri daftar rumah {h} sampai sama dengan Ā.” Klik petak di baris g({h}) untuk menambah atau mencoret tamu. Bila yakin tak bisa, tekan Mustahil!",
+    "introDiri": "Babe Sanip: “Untuk arak-arakan kecil ini, setiap rumah cukup mengundang dirinya sendiri.” Klik petak emas setiap rumah untuk menulis g(x) = {x}.",
+    "introHitung": "Mpok Romlah menggelar semua {n} daftar yang mungkin untuk {r} rumah. Berikan setiap rumah kartu yang sama dengan daftarnya, mulai dari rumah pertama.",
+    "introJebak": "Mpok Romlah: “Kubalik saja: setiap daftar kutitipkan ke satu rumah, dan tak ada rumah yang dititipi dua!” Ada {n} daftar dan hanya {r} rumah. Jebak dia dengan D: kumpulkan rumah yang dititipi daftar yang tidak mencantumkan rumah itu sendiri.",
+    "okDiag": "Benar: {fact}, jadi {abar}.",
+    "okAbar": "Benar: {fact}, jadi {abar}.",
+    "guess": "Tebakanmu benar ({fact}, jadi {abar}), tapi petunjuk yang terbuka belum memastikannya. Tebakan dihitung sebagai cela.",
+    "wrongForced": "Keliru. Petunjuk yang terbuka sudah memastikan {fact}, jadi {abar}.",
+    "wrongGuess": "Keliru: ternyata {fact}, jadi {abar}. Petunjuk yang terbuka belum memastikannya; buka segel atau teka-teki dulu sebelum menebak.",
+    "tebakDone": "Ā = {set}: tepat rumah-rumah yang tidak tercantum di daftarnya sendiri. Di setiap rumah x, Ā berbuat kebalikan dari g(x) di x.",
+    "decided": "Rumah {h} sudah diputuskan.",
+    "cellIdle": "Pilih petak emas di diagonal (rumah tercantum di daftarnya sendiri) atau petak Ā di bawahnya.",
+    "sealOpened": "Segel dibuka",
+    "clueIdle": "Di babak ini, jawab lewat papan di samping meja.",
+    "tudingOk": "Terbongkar! Di rumah {h}: {fact}, sedangkan {abar}. Kedua daftar berbeda tepat di rumah pemiliknya, jadi g({h}) ≠ Ā.",
+    "tudingFar": "Terbongkar! Isi g({far}) tak perlu dilihat: kalau {far} ∈ g({far}) maka {far} ∉ Ā, dan kalau {far} ∉ g({far}) maka {far} ∈ Ā. Di rumah {far} keduanya pasti berbeda, sejauh apa pun rumah itu.",
+    "tudingAgree": "Di rumah {h2} keduanya sama: {member} dan {abar2}. Yang pasti berbeda hanyalah rumah {h} sendiri.",
+    "tudingUnknown": "Isi g({h}) di rumah {h2} belum terlihat; bisa saja sama dengan Ā di sana. Yang pasti berbeda hanyalah rumah {h} sendiri.",
+    "tudingNone": "Pasti ada bedanya, yaitu di rumah {h} sendiri: Ā dibuat berbuat kebalikan dari g({h}) tepat di rumah {h}.",
+    "cobaFlip": "Kau ubah {h2} di g({h}). Tapi Ā ikut diagonal: kini {fact}, jadi {abar}. Di rumah {h} keduanya tetap berbeda.",
+    "cobaMatch": "g({h}) kini sama dengan Ā di rumah {h2}.",
+    "cobaBreak": "Kini g({h}) dan Ā berbeda di rumah {h2}.",
+    "cobaOther": "Ubah daftar g({h}) saja; daftar lain tetap.",
+    "cobaEarly": "Belum. g({h}) masih bisa disamakan dengan Ā di rumah {list}. Samakan dulu, lalu lihat apa yang terjadi di rumah {h}.",
+    "cobaDone": "Mustahil, betul! Rumah lain bisa disamakan, tapi di rumah {h} selalu beda: setiap kali {h} ditulis atau dicoret di g({h}), Ā berbuat sebaliknya. Kini {fact}, jadi {abar}. Tak ada cara menulis g({h}) yang membuatnya sama dengan Ā.",
+    "diriOk": "Rumah {h} menulis dirinya: g({h}) = {{h}}.",
+    "diriWrong": "Di arak-arakan ini setiap rumah hanya mengundang dirinya sendiri: rumah {h2} tidak masuk g({h}).",
+    "diriDone": "Daftar {sets} semuanya berbeda: rumah berbeda, daftar berbeda. Jadi x ↦ {x} injektif, dan kampung ⪯ himpunan semua daftarnya. Semua rumah tercantum di daftarnya sendiri, jadi Ā = {set}.",
+    "hitungOk": "Tepat: g({h}) = {set}.",
+    "hitungWrong": "g({h}) = {set}, bukan {card}. Dua daftar sama bila isinya sama; urutan tak penting.",
+    "hitungSisa": "Setiap rumah memegang satu kartu, jadi {r} rumah memegang paling banyak {r} kartu. {u} dari {n} daftar tak dipegang siapa pun. Ā pasti salah satunya: temukan.",
+    "hitungHeld": "Kartu {card} dipegang rumah {who}.",
+    "hitungNotAbar": "{card} memang tak dipegang, tapi bukan Ā. Ā = {set}: rumah-rumah yang tidak tercantum di daftarnya sendiri.",
+    "hitungDone": "Ā = {set} tak dipegang siapa pun. {r} rumah, {n} daftar, dan {r} < {n}. Menghitung hanya menolong di gang berhingga; bukti Cantor tidak menghitung, jadi berlaku juga untuk kampung tak berujung.",
+    "jebakFeed": "{card} dititipkan ke rumah {h}, dan {h} tidak tercantum di {card}: rumah {h} masuk D.",
+    "jebakNoFeed": "{card} dititipkan ke rumah {h}, dan {h} tercantum di {card} sendiri. Kartu ini tidak memasukkan siapa pun ke D.",
+    "jebakFedAlready": "Rumah {h} sudah masuk D lewat {card}.",
+    "jebakDDone": "D = {set}. D juga sebuah daftar, jadi Mpok Romlah pasti menitipkannya ke satu rumah. Cari kartu D.",
+    "jebakX": "Kartu D dititipkan ke rumah {h2}. Kalau {h2} ∉ D, kartu D sendiri memasukkan {h2} ke D: mustahil. Jadi {h2} ∈ D, artinya ada kartu lain yang dititipkan ke {h2} dan tidak mencantumkan {h2}. Temukan kembarannya.",
+    "jebakNotD": "{card} bukan D. D = {set}.",
+    "jebakTwin": "Terjebak! {card} dan D = {set} dua daftar berbeda, tapi keduanya dititipkan ke rumah {h2}. Titipan Mpok Romlah tidak injektif, dan cara yang sama menjebak setiap titipan dari ℘(A) ke A.",
+    "jebakNotTwin": "{card} dititipkan ke rumah {h}, bukan ke rumah {h2}.",
+    "jebakSelf": "Itu kartu D sendiri. Cari kartu lain yang juga dititipkan ke rumah {h2}.",
+    "pilihWrong": "Belum tepat. {why}",
+    "winNote": "Keliru {m}, tebakan {g}, segel berlebih {e}.",
+    "loseTrust": "Kepercayaan Babe Sanip habis. {why}",
+    "who": {
+      "babe": {
+        "short": "Babe",
+        "full": "Babe Sanip",
+        "seal": "Amplop Babe"
+      },
+      "romlah": {
+        "short": "Mpok",
+        "full": "Mpok Romlah",
+        "seal": "Bisikan Mpok"
+      },
+      "jali": {
+        "short": "Jali",
+        "full": "Bang Jali",
+        "seal": "Teka-teki Jali"
+      },
+      "warga": {
+        "short": "Warga",
+        "full": "Seorang tetangga",
+        "seal": "Kabar warga"
+      }
+    },
+    "clues": {
+      "undang": {
+        "sign": "{h2} ∈ g({h})",
+        "signNot": "{h2} ∉ g({h})",
+        "say": "{who}: “Rumah {h2} tercantum di daftar undangan rumah {h}.”",
+        "sayNot": "{who}: “Rumah {h2} tidak diundang rumah {h}.”"
+      },
+      "daftar": {
+        "sign": "g({h}) = {set}",
+        "say": "Segel dibuka: daftar undangan rumah {h} adalah {set}."
+      },
+      "jumlah": {
+        "sign": "g({h}) berisi {k} rumah",
+        "say": "{who}: “Daftar rumah {h} memuat tepat {k} rumah.”"
+      },
+      "sama": {
+        "sign": "g({h}) = g({h2})",
+        "say": "{who}: “Daftar rumah {h} sama persis dengan daftar rumah {h2}.”"
+      },
+      "jika": {
+        "sign": "{h} {in1} g({h}) ⇒ {h2} {in2} g({h2})",
+        "say": "{who}: “Kalau rumah {h} {word1} daftarnya sendiri, rumah {h2} {word2} daftarnya sendiri.”"
+      },
+      "satu": {
+        "sign": "tepat satu: {h} ∈ g({h}), {h2} ∈ g({h2})",
+        "say": "{who}: “Dari rumah {h} dan rumah {h2}, tepat satu yang tercantum di daftarnya sendiri.”"
+      },
+      "diri": {
+        "sign": "tepat {k} rumah di daftarnya",
+        "say": "{who}: “Di gang ini tepat {k} rumah tercantum di daftarnya sendiri.”"
+      }
+    }
+  },
+  "levels": [
+    {
+      "id": "gang-kecil",
+      "name": "Gang Kecil Tiga Rumah",
+      "briefing": "Di sebuah kampung Betawi dekat Setu Babakan, setiap rumah menulis daftar undangan untuk arak-arakan palang pintu. Rumah Babe Sanip (b), Mpok Romlah (m), dan Bang Jali (j) sudah menulis: $g(b) = \\{b, m\\}$, $g(m) = \\{j\\}$, $g(j) = \\{b, m, j\\}$. Bang Jali punya teka-teki: daftar yang memuat tepat rumah-rumah yang tidak tercantum di daftarnya sendiri, $\\overline{A}$. Tentukan untuk setiap rumah: petak emas (tercantum di daftarnya sendiri) atau petak Ā.",
+      "objective": "Susun Ā, lalu bongkar klaim Mpok Romlah",
+      "insight": "Untuk setiap rumah x, tepat satu yang benar: $x \\in g(x)$ atau $x \\in \\overline{A}$. Di gang ini $\\overline{A} = \\{m\\}$. Karena itu $\\overline{A}$ berbeda dari $g(x)$ tepat di rumah x: daftar itu tak dipegang siapa pun.",
+      "formula": "\\overline{A} = \\{\\, x \\in A \\mid x \\notin g(x) \\,\\}",
+      "estimatedSeconds": 80,
+      "spec": {
+        "tags": [
+          "b",
+          "m",
+          "j"
+        ],
+        "lists": [
+          [
+            0,
+            1
+          ],
+          [
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "open": [
+          0,
+          1,
+          2
+        ],
+        "trust": 4,
+        "steps": [
+          {
+            "kind": "tebak",
+            "call": "Babe Sanip: “Lihat petak emas di diagonal. Kalau rumah itu tercantum di daftarnya sendiri, klik petak emasnya. Kalau tidak, ia masuk Ā: klik petak di baris Ā.”"
+          },
+          {
+            "kind": "tuding",
+            "x": 1,
+            "call": "Mpok Romlah: “Daftarku sendiri, g(m), pasti sama dengan Ā!” Di rumah mana keduanya pasti berbeda?"
+          },
+          {
+            "kind": "tuding",
+            "x": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "kesaksian-warga",
+      "name": "Kesaksian Warga",
+      "briefing": "Arak-arakan kedua. Rumah Haji Mamat (h) ikut menulis daftar, dan Mpok Romlah menyegel semua daftar. Yang terbuka hanya kesaksian tetangga. Di papan ada segel yang bisa dibuka, tapi setiap segel yang tak perlu menjadi cela. Simpulkan setiap rumah dari petunjuk, jangan menebak.",
+      "objective": "Putuskan setiap rumah dengan segel sesedikit mungkin",
+      "insight": "Untuk menyusun $\\overline{A}$ tak perlu tahu seluruh daftar. Cukup satu hal tentang setiap rumah x: apakah $x \\in g(x)$. Kesaksian, hitungan, dan teka-teki bisa memastikannya tanpa membuka daftar.",
+      "formula": "x \\in \\overline{A} \\iff x \\notin g(x)",
+      "estimatedSeconds": 110,
+      "spec": {
+        "tags": [
+          "b",
+          "m",
+          "j",
+          "h"
+        ],
+        "lists": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "trust": 4,
+        "steps": [
+          {
+            "kind": "tebak",
+            "clues": [
+              {
+                "kind": "undang",
+                "x": 0,
+                "y": 0,
+                "v": false,
+                "who": "babe"
+              },
+              {
+                "kind": "undang",
+                "x": 2,
+                "y": 0,
+                "v": true,
+                "who": "warga"
+              },
+              {
+                "kind": "jumlah",
+                "x": 2,
+                "k": 1,
+                "who": "romlah"
+              },
+              {
+                "kind": "daftar",
+                "x": 1,
+                "who": "romlah",
+                "sealed": true
+              },
+              {
+                "kind": "daftar",
+                "x": 3,
+                "who": "romlah",
+                "sealed": true
+              },
+              {
+                "kind": "diri",
+                "k": 2,
+                "who": "jali",
+                "sealed": true
+              }
+            ]
+          },
+          {
+            "kind": "tuding",
+            "x": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "coba-sendiri",
+      "name": "Mpok Romlah Mencoba",
+      "briefing": "Mpok Romlah penasaran. Kalau tak ada rumah yang memegang Ā, ia akan menulis ulang sebuah daftar sampai sama dengan Ā. Kali ini semua daftar terbuka. Biarkan ia mencoba, dan perhatikan baris Ā setiap kali kau mengubah petak emas.",
+      "objective": "Coba samakan sebuah daftar dengan Ā",
+      "insight": "Apa pun yang ditulis di $g(x)$, di rumah x sendiri $\\overline{A}$ berbuat sebaliknya: menulis x ke $g(x)$ mencoret x dari $\\overline{A}$, dan sebaliknya. Jadi untuk setiap $g \\colon A \\to \\wp(A)$, $\\overline{A}$ tidak ada di jangkauan g: g tidak surjektif.",
+      "formula": "x \\in g(x) \\iff x \\notin \\overline{A} \\;\\Longrightarrow\\; g(x) \\neq \\overline{A}",
+      "estimatedSeconds": 100,
+      "spec": {
+        "tags": [
+          "b",
+          "m",
+          "j",
+          "h"
+        ],
+        "lists": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          []
+        ],
+        "open": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "trust": 4,
+        "steps": [
+          {
+            "kind": "tebak"
+          },
+          {
+            "kind": "coba",
+            "x": 2
+          },
+          {
+            "kind": "coba",
+            "x": 3,
+            "call": "Mpok Romlah: “Daftar rumah h masih kosong. Pasti lebih mudah!” Samakan g(h) dengan Ā."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hanya-diri",
+      "name": "Hanya Diri Sendiri",
+      "briefing": "Untuk arak-arakan kecil, Babe Sanip meminta setiap rumah mengundang dirinya sendiri saja: $g(x) = \\{x\\}$. Tulis daftar itu, lalu lihat apa yang terjadi pada Ā.",
+      "objective": "Tulis $\\{x\\}$ untuk setiap rumah",
+      "insight": "Fungsi $f(x) = \\{x\\}$ injektif: bila $x \\neq y$, maka $\\{x\\} \\neq \\{y\\}$. Jadi $A \\preceq \\wp(A)$: kampung tidak lebih besar dari himpunan semua daftarnya. Tetapi $\\emptyset$ tak dipegang siapa pun, jadi f bukan bijeksi. Bersama bukti bahwa tak ada g yang surjektif, didapat $A \\prec \\wp(A)$. Hubungan ⪯ refleksif dan transitif tetapi tidak simetris: tiga rumah muat ke lima kursi tanpa berbagi, lima kursi ke tiga rumah tidak.",
+      "formula": "f(x) = \\{x\\} \\text{ injektif} \\;\\Longrightarrow\\; A \\preceq \\wp(A)",
+      "estimatedSeconds": 90,
+      "spec": {
+        "tags": [
+          "b",
+          "m",
+          "j",
+          "h"
+        ],
+        "lists": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "trust": 4,
+        "steps": [
+          {
+            "kind": "diri"
+          },
+          {
+            "kind": "tuding",
+            "x": 2
+          },
+          {
+            "kind": "pilih",
+            "sign": "Babe: jadi apa artinya?",
+            "options": [
+              "Rumah ⪯ daftar",
+              "Rumah ≈ daftar",
+              "Daftar ⪯ rumah"
+            ],
+            "answer": 0,
+            "why": [
+              "Betul. Ada fungsi injektif dari rumah ke daftar, x ↦ {x}, jadi kampung tidak lebih besar dari himpunan semua daftarnya: $A \\preceq \\wp(A)$.",
+              "Sama banyak butuh bijeksi. Fungsi x ↦ {x} injektif tetapi tidak surjektif: daftar ∅ dan {b, m} tak dipegang siapa pun. Dan Mpok Romlah sudah gagal: tak ada g yang memegang Ā.",
+              "Itu arah yang terbalik. Yang kita tulis adalah fungsi injektif dari rumah ke daftar, bukan dari daftar ke rumah."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dua-rumah",
+      "name": "Dua Rumah, Empat Daftar",
+      "briefing": "Di ujung gang tinggal dua rumah saja, Babe Sanip (b) dan Mpok Romlah (m). Ada berapa daftar undangan yang mungkin? Kosong, $\\{b\\}$, $\\{m\\}$, dan $\\{b, m\\}$: empat. Mpok Romlah menggelar keempatnya sebagai kartu.",
+      "objective": "Serahkan kartunya, lalu temukan Ā di antara yang tersisa",
+      "insight": "Dua rumah memegang paling banyak dua dari empat daftar, jadi sisanya tak dipegang siapa pun, dan $\\overline{A}$ selalu salah satunya. Untuk gang berhingga dengan n rumah ada $2^n$ daftar, dan $2^n > n$. Bukti Cantor tidak menghitung, jadi ia juga berlaku saat hitungan tak menolong.",
+      "formula": "|A| = n \\;\\Rightarrow\\; |\\wp(A)| = 2^n > n",
+      "estimatedSeconds": 90,
+      "spec": {
+        "tags": [
+          "b",
+          "m"
+        ],
+        "lists": [
+          [
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "open": [
+          0,
+          1
+        ],
+        "trust": 4,
+        "steps": [
+          {
+            "kind": "tebak"
+          },
+          {
+            "kind": "hitung"
+          }
+        ]
+      }
+    },
+    {
+      "id": "teka-teki-jali",
+      "name": "Teka-teki Bang Jali",
+      "briefing": "Kong Dul (k) ikut menulis daftar. Kali ini hampir semua petunjuk berupa teka-teki Bang Jali, yang saling mengait. Baca semuanya dulu: satu kepastian sering membuka kepastian berikutnya. Ada segel yang menolong, ada yang sia-sia.",
+      "objective": "Rangkai teka-teki, lalu bongkar dua klaim",
+      "insight": "Petunjuk bisa saling mengait: dari $m \\notin g(m)$ dan teka-teki tepat-satu didapat $j \\in g(j)$, lalu $b \\in g(b)$, lalu $h \\in g(h)$. Untuk membongkar klaim $g(x) = \\overline{A}$ tak perlu membuka daftar $g(x)$: di rumah x sendiri keduanya pasti berbeda.",
+      "formula": "g(x) = \\overline{A} \\;\\Rightarrow\\; (x \\in g(x) \\iff x \\notin g(x))",
+      "estimatedSeconds": 140,
+      "spec": {
+        "tags": [
+          "b",
+          "m",
+          "j",
+          "h",
+          "k"
+        ],
+        "lists": [
+          [
+            0,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "trust": 5,
+        "steps": [
+          {
+            "kind": "tebak",
+            "clues": [
+              {
+                "kind": "undang",
+                "x": 1,
+                "y": 1,
+                "v": false,
+                "who": "romlah"
+              },
+              {
+                "kind": "satu",
+                "a": 1,
+                "b": 2,
+                "who": "jali"
+              },
+              {
+                "kind": "jika",
+                "a": 2,
+                "va": true,
+                "b": 0,
+                "vb": true,
+                "who": "jali"
+              },
+              {
+                "kind": "jika",
+                "a": 0,
+                "va": true,
+                "b": 3,
+                "vb": true,
+                "who": "babe"
+              },
+              {
+                "kind": "daftar",
+                "x": 0,
+                "who": "romlah",
+                "sealed": true
+              },
+              {
+                "kind": "diri",
+                "k": 3,
+                "who": "jali",
+                "sealed": true
+              },
+              {
+                "kind": "daftar",
+                "x": 4,
+                "who": "romlah",
+                "sealed": true
+              }
+            ]
+          },
+          {
+            "kind": "tuding",
+            "x": 4
+          },
+          {
+            "kind": "tuding",
+            "x": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "delapan-daftar",
+      "name": "Tiga Rumah, Delapan Daftar",
+      "briefing": "Kembali ke gang kecil Babe Sanip, Mpok Romlah, dan Bang Jali. Daftarnya disegel lagi. Simpulkan dulu siapa yang tercantum di daftarnya sendiri, lalu Mpok Romlah menggelar kedelapan daftar yang mungkin.",
+      "objective": "Simpulkan Ā, lalu temukan ia di antara delapan kartu",
+      "insight": "Tiga rumah, delapan daftar: $2^3 = 8$. Lima daftar tak dipegang siapa pun, dan $\\overline{A} = \\{m\\}$ salah satunya. Bukan kebetulan: $\\overline{A}$ selalu berbeda dari $g(x)$ di rumah x.",
+      "formula": "\\overline{A} \\notin \\{\\, g(b),\\; g(m),\\; g(j) \\,\\}",
+      "estimatedSeconds": 130,
+      "spec": {
+        "tags": [
+          "b",
+          "m",
+          "j"
+        ],
+        "lists": [
+          [
+            0,
+            1
+          ],
+          [
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "trust": 4,
+        "steps": [
+          {
+            "kind": "tebak",
+            "clues": [
+              {
+                "kind": "jumlah",
+                "x": 1,
+                "k": 1,
+                "who": "romlah"
+              },
+              {
+                "kind": "undang",
+                "x": 1,
+                "y": 2,
+                "v": true,
+                "who": "warga"
+              },
+              {
+                "kind": "satu",
+                "a": 0,
+                "b": 1,
+                "who": "jali"
+              },
+              {
+                "kind": "daftar",
+                "x": 2,
+                "who": "romlah",
+                "sealed": true
+              },
+              {
+                "kind": "jika",
+                "a": 0,
+                "va": true,
+                "b": 2,
+                "vb": true,
+                "who": "jali",
+                "sealed": true
+              }
+            ]
+          },
+          {
+            "kind": "hitung"
+          }
+        ]
+      }
+    },
+    {
+      "id": "titipan-romlah",
+      "name": "Titipan Mpok Romlah",
+      "briefing": "Mpok Romlah membalik soalnya. Setiap daftar yang mungkin ia tulis di gulungan dan ia titipkan ke satu rumah, dan ia bersumpah tak ada rumah yang dititipi dua gulungan: fungsi injektif dari $\\wp(A)$ ke $A$. Jebak dia dengan $D = \\{g(B) \\mid g(B) \\notin B\\}$ dan $x = g(D)$.",
+      "objective": "Bangun D, temukan kartu D, lalu kembarannya",
+      "insight": "Untuk titipan mana pun, $x = g(D)$ pasti anggota D: kalau tidak, kartu D sendiri memasukkan x ke D. Maka ada kartu B dengan $g(B) = x$ dan $x \\notin B$, sehingga $B \\neq D$ padahal $g(B) = g(D)$. Jadi tak ada fungsi injektif $g \\colon \\wp(A) \\to A$, untuk himpunan A mana pun.",
+      "formula": "D = \\{\\, g(B) \\mid B \\subseteq A,\\; g(B) \\notin B \\,\\}, \\quad x = g(D)",
+      "estimatedSeconds": 130,
+      "spec": {
+        "tags": [
+          "b",
+          "m",
+          "j"
+        ],
+        "lists": [
+          [
+            0,
+            1
+          ],
+          [
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "trust": 4,
+        "steps": [
+          {
+            "kind": "jebak",
+            "give": [
+              0,
+              0,
+              1,
+              2,
+              1,
+              2,
+              0,
+              2
+            ]
+          },
+          {
+            "kind": "jebak",
+            "give": [
+              1,
+              2,
+              0,
+              2,
+              1,
+              0,
+              0,
+              2
+            ],
+            "call": "Mpok Romlah: “Tadi aku salah titip. Sekarang kubagi lain!” Bangun D lagi dari titipan barunya."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kampung-tak-berujung",
+      "name": "Kampung Tanpa Ujung",
+      "briefing": "Bang Jali membayangkan kampung yang rumahnya bernomor 1, 2, 3, … tanpa ujung, dan setiap daftar boleh mengundang rumah mana pun. Yang tampak hanya empat rumah pertama\\; baris dan kolom terus berlanjut. Teka-teki Bang Jali tetap sama: siapa yang tercantum di daftarnya sendiri?",
+      "objective": "Simpulkan empat rumah pertama, lalu bongkar klaim rumah jauh",
+      "insight": "Bukti Cantor tidak pernah menghitung, jadi berlaku juga di kampung tak berujung: untuk rumah nomor berapa pun, $\\overline{A}$ berbeda dari $g(n)$ di rumah n. Inilah metode diagonal yang diperumum: dengan $A = \\mathbb{N}$, $\\mathbb{N} \\prec \\wp(\\mathbb{N})$, jadi $\\wp(\\mathbb{N})$ tak terbilang. Teka-teki terakhir Bang Jali adalah saudara tua Paradoks Russell.",
+      "formula": "\\mathbb{N} \\prec \\wp(\\mathbb{N}), \\qquad R = \\{\\, x \\mid x \\notin x \\,\\}",
+      "estimatedSeconds": 120,
+      "spec": {
+        "tags": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "lists": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "endless": true,
+        "trust": 4,
+        "steps": [
+          {
+            "kind": "tebak",
+            "clues": [
+              {
+                "kind": "sama",
+                "x": 3,
+                "y": 0,
+                "who": "romlah"
+              },
+              {
+                "kind": "satu",
+                "a": 0,
+                "b": 1,
+                "who": "jali"
+              },
+              {
+                "kind": "jika",
+                "a": 1,
+                "va": true,
+                "b": 2,
+                "vb": true,
+                "who": "jali"
+              },
+              {
+                "kind": "daftar",
+                "x": 0,
+                "who": "romlah",
+                "sealed": true
+              },
+              {
+                "kind": "daftar",
+                "x": 1,
+                "who": "romlah",
+                "sealed": true
+              },
+              {
+                "kind": "daftar",
+                "x": 2,
+                "who": "romlah",
+                "sealed": true
+              }
+            ]
+          },
+          {
+            "kind": "tuding",
+            "x": -1,
+            "far": "1000"
+          },
+          {
+            "kind": "pilih",
+            "sign": "Teka-teki Bang Jali",
+            "call": "Bang Jali: “Ada sebuah gulungan R yang mencatat semua gulungan yang tidak mencatat dirinya sendiri. Apakah R mencatat dirinya?”",
+            "options": [
+              "Ya, R mencatat dirinya",
+              "Tidak, R tak mencatat dirinya",
+              "Gulungan R mustahil ada"
+            ],
+            "answer": 2,
+            "why": [
+              "Kalau R mencatat dirinya, R bukan gulungan yang tak mencatat dirinya, jadi R tak boleh mencatatnya.",
+              "Kalau R tak mencatat dirinya, R justru termasuk yang harus dicatat R.",
+              "Betul. R mencatat dirinya jika dan hanya jika tidak, sama seperti rumah x dengan $\\overline{A}$. Teorema Cantor menjadi ilham bagi Paradoks Russell: himpunan $R = \\{x \\mid x \\notin x\\}$ tak mungkin ada."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "arak-arakan-besar",
+      "name": "Arak-arakan Besar",
+      "briefing": "Hari besar tiba. Enam rumah menulis daftar, termasuk rumah Nyak Ipah (n). Ondel-ondel sudah berdiri, Bang Jali bersiap di palang pintu, dan Mpok Romlah membawa setumpuk segel dan klaim. Gunakan semua yang kau pelajari: simpulkan, bangun Ā, bongkar, dan biarkan ia mencoba sekali lagi.",
+      "objective": "Bangun Ā untuk enam rumah dan bongkar setiap klaim",
+      "insight": "Apa pun daftar yang ditulis kampung ini, $\\overline{A}$ tak dipegang siapa pun, dan $x \\mapsto \\{x\\}$ memasukkan setiap rumah ke daftar yang berbeda. Itulah Teorema Cantor: $A \\prec \\wp(A)$ untuk setiap himpunan A, berhingga maupun tak berhingga.",
+      "formula": "A \\prec \\wp(A)",
+      "estimatedSeconds": 180,
+      "spec": {
+        "tags": [
+          "b",
+          "m",
+          "j",
+          "h",
+          "k",
+          "n"
+        ],
+        "lists": [
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            5
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            4
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "trust": 5,
+        "steps": [
+          {
+            "kind": "tebak",
+            "clues": [
+              {
+                "kind": "sama",
+                "x": 3,
+                "y": 1,
+                "who": "romlah"
+              },
+              {
+                "kind": "undang",
+                "x": 3,
+                "y": 1,
+                "v": true,
+                "who": "warga"
+              },
+              {
+                "kind": "satu",
+                "a": 1,
+                "b": 3,
+                "who": "jali"
+              },
+              {
+                "kind": "jika",
+                "a": 3,
+                "va": false,
+                "b": 5,
+                "vb": false,
+                "who": "babe"
+              },
+              {
+                "kind": "diri",
+                "k": 3,
+                "who": "jali",
+                "sealed": true
+              },
+              {
+                "kind": "daftar",
+                "x": 0,
+                "who": "romlah",
+                "sealed": true
+              },
+              {
+                "kind": "daftar",
+                "x": 2,
+                "who": "romlah",
+                "sealed": true
+              }
+            ]
+          },
+          {
+            "kind": "tuding",
+            "x": 5
+          },
+          {
+            "kind": "coba",
+            "x": 4,
+            "call": "Mpok Romlah: “Daftar Kong Dul cuma berisi dirinya. Biar kuubah sampai sama dengan Ā!”"
+          },
+          {
+            "kind": "tuding",
+            "x": 2,
+            "call": "Mpok Romlah, untuk terakhir kalinya: “Rumah j, rumah Bang Jali sendiri, pasti memegang Ā!”"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+import * as THREE from "three";
+import { map } from "lodash-es";
+import { makeBlock, makeFigure, makeRisoMaterial, makeTree, makeWaterMaterial, shadowed } from "../engine";
+import type { GamePalette } from "../engine";
+
+/**
+ * The strait around the pieces (never framed by the camera): animated water,
+ * the green shore of Ternate behind its quay with the cone of Gamalama and a
+ * thin plume, the shore of Tidore in front with the taller cone of
+ * Kiematubu at its side, little Maitara between them, clove trees and
+ * stilt-roofed houses, and the three people of the story: Kapita Hamid on
+ * Ternate's quay, Nona Ade on Tidore's quay, Om Yusuf on Tidore's beach.
+ */
+
+export interface Bounds {
+  x0: number;
+  x1: number;
+  /** Ternate's quay edge and Tidore's quay edge. */
+  zA: number;
+  zB: number;
+}
+
+const SAND = "#d8c49a";
+const GRASS = "#8fa86b";
+const ROCK = "#6d6a63";
+
+function volcano(height: number, radius: number, palette: GamePalette) {
+  const group = new THREE.Group();
+  const cone = shadowed(new THREE.Mesh(new THREE.ConeGeometry(radius, height, 20, 1, true), makeRisoMaterial({ color: ROCK, halftone: 0.5 })));
+  cone.position.y = height / 2;
+  const green = shadowed(new THREE.Mesh(new THREE.ConeGeometry(radius * 1.02, height * 0.45, 20, 1, true), makeRisoMaterial({ color: palette.sage, halftone: 0.5 })));
+  green.position.y = height * 0.22;
+  group.add(cone, green);
+  return group;
+}
+
+function house(palette: GamePalette) {
+  const group = new THREE.Group();
+  const walls = makeBlock(0.6, 0.4, 0.5, { color: palette.paperDeep, halftone: 0.3 }, 0.03);
+  walls.position.y = 0.25;
+  const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.4, 4), makeRisoMaterial({ color: "#7b4a2c", halftone: 0.4 })));
+  roof.position.y = 0.85;
+  roof.rotation.y = Math.PI / 4;
+  group.add(walls, roof);
+  return group;
+}
+
+export function buildScenery(b: Bounds, palette: GamePalette) {
+  const group = new THREE.Group();
+  const w = b.x1 - b.x0;
+  const cx = (b.x0 + b.x1) / 2;
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(w + 30, b.zB - b.zA + 30), makeWaterMaterial(palette.nila, palette.water, 1));
+  water.rotation.x = -Math.PI / 2;
+  water.position.set(cx, -0.06, (b.zA + b.zB) / 2);
+  water.receiveShadow = true;
+  const shoreA = makeBlock(w + 4, 0.3, 4, { color: GRASS, halftone: 0.4 }, 0.2);
+  shoreA.position.set(cx, -0.2, b.zA - 2.5);
+  const shoreB = makeBlock(w + 4, 0.25, 6, { color: SAND, halftone: 0.35, grid: true, gridColor: "#bca57a" }, 0.2);
+  shoreB.position.set(cx, -0.2, b.zB + 3.5);
+  const gamalama = volcano(3.2, 2.2, palette);
+  gamalama.position.set(cx + w * 0.18, -0.1, b.zA - 3.6);
+  const plume = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), makeRisoMaterial({ color: palette.paper, halftone: 0.2, transparent: true, opacity: 0.6 }));
+  plume.position.set(gamalama.position.x, 3.5, gamalama.position.z);
+  const kiematubu = volcano(3.6, 2, palette);
+  kiematubu.position.set(b.x1 + 2.4, -0.1, b.zB + 2.5);
+  const maitara = shadowed(new THREE.Mesh(new THREE.ConeGeometry(1, 0.8, 14), makeRisoMaterial({ color: palette.sage, halftone: 0.45 })));
+  maitara.position.set(b.x0 - 1.6, 0.25, (b.zA + b.zB) / 2);
+  const trees = map([b.x0 + 0.6, b.x0 + 2.2, b.x1 - 0.8, cx - 1.4], (x, i) => {
+    const t = makeTree(palette.sage, "#5e3720", 1.3 + (i % 2) * 0.3);
+    t.position.set(x, -0.05, b.zA - 1.9 - (i % 2) * 0.5);
+    return t;
+  });
+  const houses = map([b.x0 + 1.4, b.x1 - 1.8], (x) => {
+    const h = house(palette);
+    h.position.set(x, -0.05, b.zA - 2.4);
+    return h;
+  });
+  const hamid = makeFigure(palette.soga, palette.gold);
+  hamid.position.set(b.x0 + 0.9, 0.05, b.zA - 0.7);
+  const ade = makeFigure(palette.nila, palette.paper);
+  ade.position.set(b.x1 - 0.9, 0.05, b.zB + 0.8);
+  const yusuf = makeFigure(palette.inkSoft, palette.clay);
+  yusuf.position.set(b.x0 + 0.8, 0.05, b.zB + 1.6);
+  [hamid, ade, yusuf].forEach((f) => f.scale.setScalar(0.85));
+  group.add(water, shoreA, shoreB, gamalama, plume, kiematubu, maitara, ...trees, ...houses, hamid, ade, yusuf);
+
+  const tick = (elapsed: number) => {
+    plume.position.y = 3.5 + Math.sin(elapsed * 0.4) * 0.15;
+    plume.scale.setScalar(1 + Math.sin(elapsed * 0.7) * 0.1);
+    hamid.rotation.y = 0.6 + Math.sin(elapsed * 0.5) * 0.3;
+    ade.rotation.y = 2.6 + Math.sin(elapsed * 0.6 + 1) * 0.3;
+    yusuf.rotation.y = 2.2 + Math.sin(elapsed * 0.4 + 2) * 0.2;
+  };
+  return { group, tick };
+}

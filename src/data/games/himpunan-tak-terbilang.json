@@ -1,0 +1,974 @@
+{
+  "sectionSlug": "himpunan-tak-terbilang",
+  "engine": "kolintang",
+  "title": "Nada Diagonal Kolintang",
+  "subtitle": "Jawab buku lagu Rio yang tak berujung dengan satu lagu yang kalah-menang melawan setiap kartu di ketukan miliknya sendiri",
+  "genre": "Duel Kartu Nada",
+  "premise": "Di beranda rumah panggung kayu di Woloan, Tomohon, di kaki Gunung Lokon, Oma Tine mengajar kolintang. Setiap lagu ketuk adalah deret ketukan tanpa ujung: di setiap ketukan pemain memukul bilah (1) atau diam (0). Rio, pemain muda, yakin buku lagunya yang halamannya tak berujung memuat setiap lagu ketuk yang mungkin. Oma menjawab dengan duel kartu. Rio memainkan kartu-kartu lagunya $s_1, s_2, \\dots$, dan kamu membantu Oma menyusun satu lagu, $\\overline{s}$, yang berbeda dari kartu ke-n tepat di ketukan ke-n. Kartu yang lolos memberi Rio satu babak, buku yang ditambah lagu baru melahirkan diagonal baru, dan Rio terus menantang: di mana lagumu berbeda dari kartu ke-k? Nanti kartu itu dibaca sebagai himpunan bilangan, lalu sebagai lagu rol yang memukul berkali-kali. Nona Grace, adik Rio, ikut membantu dengan senandung dan catatannya.",
+  "controls": [
+    "Buku lagu Rio terbentang sebagai larik: nomor ketukan di atas, satu kartu per baris. Bilah emas tinggi berarti pukul (1), bilah gelap rendah berarti diam (0). Tanda … dan ⋮ berarti setiap lagu dan bukunya tak berujung.",
+    "Lagu Oma ada di baris paling depan. Saat menyusun, jalur yang menyala menghubungkan kartu yang sedang bertanding dengan ketukan lagu Oma. Klik papan pilihan di samping larik (atau tekan 1, 2, 3).",
+    "Saat membalik senandung Nona Grace, klik ketukan lagu Oma untuk membaliknya (atau tekan angka ketukannya), lalu klik Selesai (atau Enter).",
+    "Saat Rio bertanya, klik papan jawaban. Kartu yang kalah bertanda ≠, kartu yang lolos bertanda =.",
+    "Setiap kekeliruan mengurangi Sabar Oma. Bintang datang dari langkah tanpa keliru dan token yang tidak terbuang."
+  ],
+  "learns": [
+    "Himpunan tak terbilang tidak punya enumerasi: tak ada fungsi surjektif $f \\colon \\mathbb{Z}^{+} \\to A$, sebab setiap daftar pasti melewatkan sesuatu.",
+    "Metode diagonal Cantor: dari daftar $s_1, s_2, \\dots$ bangun $\\overline{s}(n) = 1 - s_n(n)$, yang berbeda dari setiap $s_k$ di tempat ke-k.",
+    "Menambah $\\overline{s}$ ke daftar tidak menolong: daftar baru punya diagonal baru. Jadi $\\mathbb{B}^\\omega$ tak terbilang.",
+    "Daftar himpunan $Z_1, Z_2, \\dots$ melewatkan $\\overline{Z} = \\{n \\mid n \\notin Z_n\\}$, jadi $\\wp(\\mathbb{Z}^{+})$ tak terbilang; dengan $n \\notin Z_{n+1}$, $\\wp(\\mathbb{N})$ juga.",
+    "Daftar fungsi $f_1, f_2, \\dots$ dari $\\mathbb{Z}^{+}$ ke $\\mathbb{Z}^{+}$ melewatkan $\\overline{f}(n) = f_n(n) + 1$."
+  ],
+  "outro": {
+    "title": "Buku yang Tak Pernah Lengkap",
+    "body": "Rio menutup buku lagunya pelan-pelan. Setiap kali ia yakin bukunya lengkap, Oma Tine membaca diagonalnya dan memainkan kebalikannya, dan lagu baru itu berbeda dari kartu ke-n tepat di ketukan ke-n. Menyelipkan lagu Oma ke buku tidak menolong, sebab buku baru punya diagonal baru. Kartu ganda tak menolong, dan kartu yang awalnya mirip pun pasti berbeda di ketukan miliknya. Cara yang sama berlaku bagi himpunan bilangan, dari 1 maupun dari 0, dan bagi lagu rol yang memukul sekali lebih banyak. Tak ada daftar yang memuat semuanya: $\\mathbb{B}^\\omega$, $\\wp(\\mathbb{Z}^{+})$, $\\wp(\\mathbb{N})$, dan himpunan fungsi $\\mathbb{Z}^{+} \\to \\mathbb{Z}^{+}$ tak terbilang. Nona Grace tersenyum, lalu memukul bilah pertama lagu berikutnya."
+  },
+  "labels": {
+    "hudStep": "Babak",
+    "hudPatience": "Sabar Oma",
+    "hudBlemish": "Cela",
+    "hudLane": "Giliran",
+    "hudTokens": "Token balik",
+    "floatOk": "≠",
+    "floatSame": "Lolos!",
+    "floatWrong": "Keliru",
+    "floatWaste": "Terbuang",
+    "unknownCell": "?",
+    "backCell": "◆",
+    "dotsDown": "⋮",
+    "tail": "…",
+    "bluffName": "{card}?",
+    "nameBeaten": "{name} ≠",
+    "nameSame": "{name} =",
+    "signSusun": "Giliran {card} · {pos}",
+    "signBalik": "Balik {counter} · {t} token",
+    "signTanya": "Pembeda {card}?",
+    "signNilai": "{counter} di {pos}?",
+    "signTambah": "Rio menambah kartu",
+    "signWait": "Duel selesai",
+    "optNone": "Tak ada, bisa sama",
+    "optSame": "Sama, Rio menang",
+    "optDone": "Selesai",
+    "introSusun": "Susun lagu Oma ketukan demi ketukan. Di ketukan ke-n hanya kartu ke-n yang bertanding: mainkan kebalikannya.",
+    "introBalik": "Nona Grace menyenandungkan sebuah lagu. Balik ketukan yang masih sama dengan diagonal ({t} token), lalu tekan Selesai.",
+    "introNilai": "Rio membuka kartu {card} jauh di dalam bukunya dan menunjuk {pos}: {v}. Apa yang dimainkan Oma di {pos}?",
+    "introTambah": "Rio menyelipkan {counter} ke bukunya sebagai kartu ke-{at}.",
+    "susunDone": "Lagu Oma beda dari setiap kartu di tempat miliknya sendiri: kartu ke-1 di tempat pertama, kartu ke-2 di tempat kedua, dan begitu seterusnya untuk kartu ke berapa pun.",
+    "flipGood": "{pos} dibalik: kini {counter} beda dari {card} di tempat miliknya.",
+    "flipWaste": "{pos} tadi sudah beda dari {card}; membaliknya justru membuat keduanya sama di sana. {pos} adalah jalur {card} saja, bukan jalur kartu lain. Satu token terbuang.",
+    "flipNone": "Token habis.",
+    "balikDone": "Setiap kartu kalah di tempatnya sendiri, jadi {counter} tidak ada di daftar ini.",
+    "doneEarly": "Belum: {card} masih sama dengan {counter} di {pos}, tempat miliknya. Balik {pos} dulu.",
+    "counterIdle": "Di babak ini lagu Oma disusun lewat papan pilihan.",
+    "tanyaOk": "Benar, {pos}. {why}",
+    "tanyaFar": "Benar, {pos}. Kartu {card} tak perlu dilihat: {counter} di {pos} dibuat berbeda dari {card} di {pos}. Untuk kartu ke-k mana pun alasannya sama.",
+    "tanyaAgree": "Di {at}, {counter} dan {card} sama-sama {v}, jadi di sana keduanya tidak berbeda. Ingat cara {counter} disusun: setiap kartu dikalahkan di tempat miliknya.",
+    "tanyaUnknown": "{at} dari {card} tak tampak di meja; bisa saja sama, jadi tak ada jaminan. Yang dijamin hanyalah tempat milik {card} sendiri.",
+    "tanyaNone": "Pasti ada! {counter} disusun berbeda dari {card} di {pos}, tempat miliknya. Karena itu {card} tak mungkin sama dengan {counter}.",
+    "tanyaSame": "Yang sama hanya awalnya, {n} tempat yang tampak. Lagu tak berujung, dan di {pos} {counter} pasti berbeda dari {card}, sebab di situlah {card} dikalahkan.",
+    "nilaiOk": "Tepat. {why} Kartu ke berapa pun, sejauh apa pun di dalam buku, kalah dengan cara yang sama.",
+    "tambahDone": "Kartu ke-{at} kini lagu Oma yang tadi. Kartu di bawahnya turun satu, jadi diagonalnya berubah. Susun lagu baru!",
+    "winNote": "Keliru {mistakes} kali, token terbuang {wasted}.",
+    "losePatience": "Sabar Oma Tine habis. {why}",
+    "loseTokens": "Token habis, padahal masih ada kartu yang sama dengan {counter} di tempat miliknya. Setiap token harus jatuh pada ketukan diagonal yang masih sama.",
+    "modes": {
+      "biner": {
+        "card": "s{i}",
+        "counter": "s̄",
+        "corner": "ketukan →",
+        "pos": "ketukan {p}",
+        "on": "Pukul · 1",
+        "off": "Diam · 0",
+        "num": "{counter}({p}) = {v}",
+        "word1": "pukul (1)",
+        "word0": "diam (0)",
+        "wordNum": "{v}",
+        "cell1": "1",
+        "cell0": "0",
+        "good": "Ketukan {p}: kartu {card} {v}, lagu Oma {w}. Beda di ketukan miliknya, jadi {card} kalah.",
+        "same": "Di ketukan {p}, kartu {card} {v} dan kamu juga {w}. Lagu Oma sama dengan {card} tepat di ketukan miliknya, jadi kartu itu lolos dan Rio merebut babak ini. Mainkan kebalikannya: {next}.",
+        "zero": "Lagu ketuk hanya mengenal pukul (1) dan diam (0).",
+        "ask": "Rio: “Kartu {card}! Di ketukan mana lagu Oma pasti berbeda darinya?”"
+      },
+      "himpunan": {
+        "card": "Z{i}",
+        "counter": "Z̄",
+        "corner": "bilangan →",
+        "pos": "bilangan {p}",
+        "on": "Ambil {p}",
+        "off": "Buang {p}",
+        "num": "{counter}({p}) = {v}",
+        "word1": "memuat {p}",
+        "word0": "tidak memuat {p}",
+        "wordNum": "{v}",
+        "cell1": "{p}",
+        "cell0": "",
+        "good": "{card} {v}, sedangkan {counter} {w}: bilangan {p} ada di salah satunya saja, jadi {card} kalah.",
+        "same": "{card} {v}, dan {counter} juga {w}. Aturannya: {p} masuk {counter} tepat bila {p} tidak ada di {card}. Jadi {counter} harus {next}.",
+        "zero": "Sebuah bilangan hanya bisa diambil atau dibuang.",
+        "ask": "Rio: “Himpunan {card}! Bilangan mana yang pasti membedakan {counter} darinya?”"
+      },
+      "fungsi": {
+        "card": "f{i}",
+        "counter": "f̄",
+        "corner": "ketukan →",
+        "pos": "ketukan {p}",
+        "on": "Pukul · 1",
+        "off": "Diam · 0",
+        "num": "{counter}({p}) = {v}",
+        "word1": "1 pukulan",
+        "word0": "0 pukulan",
+        "wordNum": "{v} pukulan",
+        "cell1": "1",
+        "cell0": "0",
+        "good": "Di ketukan {p}, lagu rol {card} memukul {v}, lagu Oma {w}. Beda di ketukan miliknya, jadi {card} kalah.",
+        "same": "Lagu rol {card} memukul {v} di ketukan {p}, dan kamu juga memilih {w}. Nilainya sama tepat di ketukan miliknya, jadi {card} lolos. Oma memukul sekali lebih banyak: {next}.",
+        "zero": "0 pukulan bukan lagu rol: {counter} harus fungsi dari ℤ⁺ ke ℤ⁺, jadi nilainya di setiap ketukan 1, 2, 3, dan seterusnya. Pilih {next}.",
+        "ask": "Rio: “Lagu rol {card}! Di ketukan mana {counter} pasti berbeda darinya?”"
+      }
+    }
+  },
+  "levels": [
+    {
+      "id": "tiga-kartu",
+      "name": "Tiga Kartu Pertama",
+      "briefing": "Di sanggar kolintang Oma Tine di Tomohon, setiap lagu ketuk adalah deret ketukan tanpa ujung: di setiap ketukan pemain memukul bilah (1) atau diam (0). Rio menggelar buku lagunya, kartu $s_1, s_2, s_3, \\dots$, dan yakin buku itu memuat setiap lagu. Bantu Oma menyusun satu lagu jawaban, $\\overline{s}$. Di ketukan ke-n hanya kartu ke-n yang bertanding: pukul bila kartu itu diam di ketukan ke-n, diam bila ia memukul.",
+      "objective": "Kalahkan setiap kartu di ketukan miliknya",
+      "insight": "Lagu Oma dibuat dari diagonal larik: ketukan ke-n lagu Oma adalah kebalikan ketukan ke-n kartu ke-n. Karena itu lagu Oma berbeda dari $s_1$ di ketukan 1, dari $s_2$ di ketukan 2, dari $s_3$ di ketukan 3. Inilah metode diagonal Cantor.",
+      "formula": "\\overline{s}(n) = 1 - s_n(n)",
+      "estimatedSeconds": 75,
+      "spec": {
+        "patience": 4,
+        "book": {
+          "mode": "biner",
+          "start": 1,
+          "size": 3,
+          "cards": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ]
+        },
+        "steps": [
+          {
+            "kind": "susun",
+            "call": "Oma Tine: “Di ketukan 1 hanya kartu s₁ yang bertanding. Lihat ketukan 1-nya, lalu mainkan kebalikannya.”"
+          },
+          {
+            "kind": "tanya",
+            "k": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "enam-lagu",
+      "name": "Enam Lagu Rio",
+      "briefing": "Kini Rio membuka enam lagu pertamanya satu per satu: Ketuk Terus, Ketuk Genap, Salam Pembuka, Masuk Ketiga, Ketuk Tiga-Tiga, dan Lagu Diam. Kartu yang belum gilirannya masih tertutup. Tak apa: untuk ketukan ke-n lagu Oma, yang dibutuhkan hanya ketukan ke-n kartu ke-n.",
+      "objective": "Susun lagu Oma tanpa mengintip kartu berikutnya",
+      "insight": "Kamu tak pernah perlu melihat kartu di bawah giliranmu. Ketukan ke-n lagu Oma hanya bergantung pada ketukan ke-n kartu ke-n, jadi lagu Oma bisa disusun terus, ketukan demi ketukan, sepanjang buku Rio. Diagonalnya 1, 1, 0, 1, 0, 0, dan lagu Oma dimulai 0, 0, 1, 0, 1, 1.",
+      "formula": "s_1(1), s_2(2), \\dots, s_6(6) = 1, 1, 0, 1, 0, 0 \\;\\Rightarrow\\; \\overline{s} = 0, 0, 1, 0, 1, 1, \\dots",
+      "estimatedSeconds": 100,
+      "spec": {
+        "patience": 4,
+        "book": {
+          "mode": "biner",
+          "start": 1,
+          "size": 6,
+          "cards": [
+            [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "steps": [
+          {
+            "kind": "susun",
+            "reveal": true,
+            "call": "Rio: “Kartuku kubuka satu per satu!” Oma Tine: “Tak perlu kau buka semua. Di ketukan ke-n aku hanya butuh kartu ke-n.”"
+          },
+          {
+            "kind": "tanya",
+            "k": 4
+          },
+          {
+            "kind": "tanya",
+            "k": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "token-grace",
+      "name": "Senandung Nona Grace",
+      "briefing": "Nona Grace, adik Rio, menyenandungkan lagu yang ia hafal sebagai lagu Oma: 1, 1, 1, 0, 0, 1. Lagu itu belum mengalahkan semua kartu. Klik ketukan lagu Oma untuk membaliknya, satu token sekali balik, lalu tekan Selesai. Rio akan berbisik, “Balik saja ketukan lain!” Jangan percaya: ketukan ke-n adalah jalur kartu ke-n, dan hanya kartu itu.",
+      "objective": "Balik hanya ketukan diagonal yang masih sama",
+      "insight": "Beda di ketukan mana pun sudah cukup untuk membedakan dua lagu. Tetapi bila ketukan 5 dipakai untuk mengalahkan $s_2$, ketukan itu tak bisa lagi diandalkan untuk $s_5$, padahal buku Rio tak berujung. Metode diagonal memberi setiap kartu satu ketukan miliknya sendiri, sehingga jaminannya berlaku untuk kartu ke berapa pun.",
+      "formula": "\\overline{s}(n) \\neq s_n(n) \\quad \\text{untuk setiap } n \\in \\mathbb{Z}^{+}",
+      "estimatedSeconds": 115,
+      "spec": {
+        "patience": 4,
+        "book": {
+          "mode": "biner",
+          "start": 1,
+          "size": 6,
+          "cards": [
+            [
+              1,
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        "steps": [
+          {
+            "kind": "balik",
+            "from": [
+              1,
+              1,
+              1,
+              0,
+              0,
+              1
+            ],
+            "tokens": 5,
+            "call": "Nona Grace: “Ini laguku, Oma. Mungkin cukup dibalik sedikit?” Oma Tine: “Balik hanya ketukan yang masih sama dengan kartunya sendiri. Token kita lima.”"
+          },
+          {
+            "kind": "tanya",
+            "k": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "lagu-keseribu",
+      "name": "Lagu ke-Seribu",
+      "briefing": "Rio tertawa: “Empat kartu ini baru permulaan. Bukuku tak berujung!” Susun lagu Oma untuk empat kartu di meja, lalu jawab tantangan Rio tentang kartu yang jauh di dalam bukunya, kartu yang tak pernah sampai ke meja.",
+      "objective": "Jawab untuk kartu ke berapa pun",
+      "insight": "Lagu Oma tidak berhenti di ketukan yang tampak. Aturannya berlaku di setiap ketukan: ketukan ke-1000 adalah kebalikan ketukan ke-1000 kartu $s_{1000}$. Jadi untuk kartu ke-k mana pun kita tahu di mana lagu Oma berbeda darinya, yaitu di ketukan ke-k, tanpa membuka kartu itu.",
+      "formula": "\\overline{s} = s_k \\;\\Rightarrow\\; \\overline{s}(k) = s_k(k), \\quad \\text{padahal } \\overline{s}(k) = 1 - s_k(k)",
+      "estimatedSeconds": 105,
+      "spec": {
+        "patience": 4,
+        "book": {
+          "mode": "biner",
+          "start": 1,
+          "size": 4,
+          "cards": [
+            [
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        "steps": [
+          {
+            "kind": "susun"
+          },
+          {
+            "kind": "nilai",
+            "k": 1000,
+            "d": 1,
+            "call": "Rio membuka kartu $s_{1000}$ jauh di dalam bukunya: di ketukan 1000 ia memukul (1). Apa yang dimainkan lagu Oma di ketukan 1000?"
+          },
+          {
+            "kind": "tanya",
+            "k": 1000
+          },
+          {
+            "kind": "nilai",
+            "k": 37,
+            "d": 0,
+            "call": "Rio: “Kartu $s_{37}$ diam (0) di ketukan 37.” Apa yang dimainkan lagu Oma di ketukan 37?"
+          },
+          {
+            "kind": "tanya",
+            "k": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "rio-menambah",
+      "name": "Rio Menambah Lagu",
+      "briefing": "Rio tidak menyerah: “Lagu Oma kumasukkan saja ke bukuku. Beres, bukuku lengkap!” Setiap kali lagu Oma selesai, Rio menyelipkannya sebagai kartu baru dan kartu di bawahnya turun satu. Susun lagu Oma yang baru untuk buku yang baru.",
+      "objective": "Kalahkan buku Rio setiap kali ia menambah kartu",
+      "insight": "Menambah lagu Oma ke buku tidak menolong Rio. Buku baru itu tetap sebuah daftar, dan setiap daftar punya diagonal; dari diagonalnya lahir lagu baru yang tidak ada di daftar. Masalahnya bukan pada satu buku tertentu, tetapi pada gagasan buku yang lengkap: tak ada daftar yang memuat semua lagu ketuk. Himpunan $\\mathbb{B}^\\omega$ tak terbilang.",
+      "formula": "\\text{setiap daftar } s_1, s_2, \\dots \\text{ di } \\mathbb{B}^\\omega \\text{ melewatkan } \\overline{s} \\;\\Rightarrow\\; \\mathbb{B}^\\omega \\text{ tak terbilang}",
+      "estimatedSeconds": 140,
+      "spec": {
+        "patience": 5,
+        "book": {
+          "mode": "biner",
+          "start": 1,
+          "size": 4,
+          "cards": [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              1,
+              0
+            ]
+          ]
+        },
+        "steps": [
+          {
+            "kind": "susun"
+          },
+          {
+            "kind": "tambah",
+            "at": 1,
+            "call": "Rio: “Lagu Oma kutaruh di halaman pertama! Sekarang bukuku lengkap.”"
+          },
+          {
+            "kind": "susun",
+            "call": "Oma Tine: “Buku barumu juga punya diagonal, Rio.”"
+          },
+          {
+            "kind": "tambah",
+            "at": 3,
+            "call": "Rio: “Kalau begitu lagu kedua kuselipkan di halaman ketiga!”"
+          },
+          {
+            "kind": "susun"
+          },
+          {
+            "kind": "tanya",
+            "k": 3,
+            "call": "Rio: “Kartu $s_3$ itu lagu Oma yang tadi! Di ketukan mana lagu Oma yang baru pasti berbeda darinya?”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kartu-gertakan",
+      "name": "Kartu Gertakan",
+      "briefing": "Rio mulai menggertak. Ia menulis satu lagu dua kali di bukunya, lalu menyodorkan kartu dari halaman jauh yang awalnya persis lagu Oma. Jangan gentar: setiap kartu tetap kalah di ketukan miliknya.",
+      "objective": "Patahkan gertakan Rio",
+      "insight": "Daftar boleh memuat lagu yang sama dua kali; diagonal tetap mengalahkan setiap kartu di ketukan miliknya. Kartu yang awalnya sama dengan lagu Oma pun belum tentu sama seluruhnya: lagu tak berujung, dan kartu ke-9 pasti berbeda dari lagu Oma di ketukan 9. Beberapa ketukan yang cocok tak pernah membuktikan bahwa dua lagu tak berujung sama.",
+      "formula": "\\overline{s}(9) = 1 - s_9(9) \\neq s_9(9) \\;\\Rightarrow\\; \\overline{s} \\neq s_9",
+      "estimatedSeconds": 105,
+      "spec": {
+        "patience": 4,
+        "book": {
+          "mode": "biner",
+          "start": 1,
+          "size": 5,
+          "cards": [
+            [
+              1,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              1,
+              1
+            ]
+          ]
+        },
+        "steps": [
+          {
+            "kind": "susun",
+            "reveal": true,
+            "call": "Rio: “Awas, kartu keempatku lagu rahasia!”"
+          },
+          {
+            "kind": "tanya",
+            "k": 4,
+            "call": "Rio terkekeh: “Kartu $s_4$ sama dengan $s_2$, kutulis dua kali. Di ketukan mana lagu Oma pasti berbeda dari $s_4$?”"
+          },
+          {
+            "kind": "tanya",
+            "k": 9,
+            "bluff": true,
+            "call": "Rio menyodorkan kartu $s_9$: lima ketukan pertamanya persis lagu Oma. “Lihat, lagu Oma sudah ada di bukuku!”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lagu-himpunan",
+      "name": "Lagu sebagai Himpunan",
+      "briefing": "Nona Grace menyalin enam lagu pertama Rio dengan cara lain: setiap lagu ditulis sebagai himpunan ketukan yang dipukulnya. Ketuk Genap menjadi $\\{2, 4, 6, \\dots\\}$, Salam Pembuka menjadi $\\{1, 2, 5\\}$, Lagu Diam menjadi $\\varnothing$. Bilangan tertulis di kolomnya; celah berarti bilangan itu tidak ada. Susun $\\overline{Z}$: ambil n bila n tidak ada di $Z_n$, buang bila ada.",
+      "objective": "Susun himpunan yang tak ada di daftar",
+      "insight": "Membaca lagu sebagai himpunan tidak mengubah apa pun: buang bilangan yang muncul di diagonal, ambil j bila baris ke-j bercelah di kolom ke-j. Di sini buang 1 dan 2, ambil 3, buang 4, ambil 5 dan 6. Himpunan $\\overline{Z}$ berbeda dari setiap $Z_k$ karena k ada di salah satunya saja. Jadi $\\wp(\\mathbb{Z}^{+})$ tak terbilang.",
+      "formula": "\\overline{Z} = \\{\\, n \\in \\mathbb{Z}^{+} \\mid n \\notin Z_n \\,\\}, \\qquad k \\in \\overline{Z} \\iff k \\notin Z_k",
+      "estimatedSeconds": 120,
+      "spec": {
+        "patience": 4,
+        "book": {
+          "mode": "himpunan",
+          "start": 1,
+          "size": 6,
+          "cards": [
+            [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "steps": [
+          {
+            "kind": "susun",
+            "call": "Oma Tine: “$Z_1$ memuat 1, jadi 1 kita buang. Lanjutkan sendiri: ambil n bila n tidak ada di $Z_n$.”"
+          },
+          {
+            "kind": "tanya",
+            "k": 3
+          },
+          {
+            "kind": "nilai",
+            "k": 100,
+            "d": 1,
+            "call": "Rio: “Himpunan $Z_{100}$ di halaman seratus memuat 100.” Apakah 100 masuk $\\overline{Z}$?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ketukan-nol",
+      "name": "Ketukan Nol",
+      "briefing": "Sebelum lagu dimulai, Oma Tine selalu memberi aba-aba dengan mengetuk pinggir peti kolintang: ketukan nol. Bila ketukan nol ikut dihitung, setiap lagu adalah himpunan bagian $\\mathbb{N} = \\{0, 1, 2, \\dots\\}$. Daftar Rio tetap $Z_1, Z_2, \\dots$, jadi diagonalnya bergeser satu: bilangan n diperiksa terhadap $Z_{n+1}$.",
+      "objective": "Periksa bilangan n terhadap kartu ke-(n + 1)",
+      "insight": "Bila hitungan dimulai dari 0, diagonalnya hanya bergeser satu: bilangan n diperiksa terhadap $Z_{n+1}$. Himpunan $\\overline{Z} = \\{n \\in \\mathbb{N} \\mid n \\notin Z_{n+1}\\}$ berbeda dari $Z_k$ di bilangan $k - 1$. Jadi $\\wp(\\mathbb{N})$ juga tak terbilang.",
+      "formula": "\\overline{Z} = \\{\\, n \\in \\mathbb{N} \\mid n \\notin Z_{n+1} \\,\\}, \\qquad k - 1 \\in \\overline{Z} \\iff k - 1 \\notin Z_k",
+      "estimatedSeconds": 110,
+      "spec": {
+        "patience": 4,
+        "book": {
+          "mode": "himpunan",
+          "start": 0,
+          "size": 6,
+          "cards": [
+            [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        "steps": [
+          {
+            "kind": "susun",
+            "reveal": true,
+            "call": "Oma Tine: “$Z_1$ adalah $\\mathbb{N}$, $Z_2 = \\{0\\}$, $Z_3$ bilangan genap. Bilangan 0 bertanding melawan $Z_1$, bilangan 1 melawan $Z_2$.”"
+          },
+          {
+            "kind": "tanya",
+            "k": 1
+          },
+          {
+            "kind": "nilai",
+            "k": 50,
+            "d": 0,
+            "call": "Rio: “$Z_{50}$ tidak memuat 49.” Apakah 49 masuk $\\overline{Z}$?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lagu-rol",
+      "name": "Lagu Rol",
+      "briefing": "Rio membawa buku kedua: lagu rol. Di setiap ketukan pemain memukul bilah berkali-kali dengan cepat, paling sedikit sekali. Lagu rol adalah fungsi dari $\\mathbb{Z}^{+}$ ke $\\mathbb{Z}^{+}$: $f_n(j)$ adalah banyak pukulan lagu ke-n di ketukan ke-j. Kini tak ada kebalikan 1 dan 0. Oma memukul sekali lebih banyak daripada lagu ke-n di ketukan ke-n.",
+      "objective": "Susun $\\overline{f}$ yang berbeda dari setiap $f_n$",
+      "insight": "Untuk fungsi dari $\\mathbb{Z}^{+}$ ke $\\mathbb{Z}^{+}$ gagasannya sama: buat nilai di n berbeda dari $f_n(n)$. Pilihan $\\overline{f}(n) = f_n(n) + 1$ selalu bilangan bulat positif dan selalu berbeda dari $f_n(n)$; nilai 0 tidak boleh, sebab $\\overline{f}$ harus tetap fungsi ke $\\mathbb{Z}^{+}$. Jadi $\\overline{f}$ tidak ada di daftar, dan himpunan semua fungsi $\\mathbb{Z}^{+} \\to \\mathbb{Z}^{+}$ tak terbilang.",
+      "formula": "\\overline{f}(n) = f_n(n) + 1, \\qquad \\overline{f}(k) \\neq f_k(k)",
+      "estimatedSeconds": 120,
+      "spec": {
+        "patience": 4,
+        "book": {
+          "mode": "fungsi",
+          "start": 1,
+          "size": 5,
+          "zero": true,
+          "cards": [
+            [
+              3,
+              1,
+              4,
+              1,
+              5
+            ],
+            [
+              2,
+              7,
+              1,
+              8,
+              2
+            ],
+            [
+              4,
+              4,
+              1,
+              9,
+              9
+            ],
+            [
+              2,
+              4,
+              6,
+              8,
+              10
+            ],
+            [
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          ]
+        },
+        "steps": [
+          {
+            "kind": "susun",
+            "call": "Oma Tine: “Lagu rol f₁ memukul 3 kali di ketukan 1. Aku memukul 4 kali. Lanjutkan!”"
+          },
+          {
+            "kind": "tanya",
+            "k": 3
+          },
+          {
+            "kind": "nilai",
+            "k": 40,
+            "d": 12,
+            "call": "Rio: “Lagu rol $f_{40}$ memukul 12 kali di ketukan 40.” Berapa $\\overline{f}(40)$?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "duel-penutup",
+      "name": "Duel Penutup",
+      "briefing": "Malam pentas di sanggar. Rio mengeluarkan semua senjatanya: kartu tertutup, kartu tambahan, gertakan, himpunan bilangan mulai dari nol, dan lagu rol. Oma Tine menyerahkan pemukulnya kepadamu.",
+      "objective": "Menangkan setiap duel dengan diagonal",
+      "insight": "Barisan pukul-diam, himpunan bilangan, lagu rol: setiap daftar punya diagonal, dan dari diagonal itu lahir anggota yang tidak ada di daftar. Karena itu $\\mathbb{B}^\\omega$, $\\wp(\\mathbb{Z}^{+})$, $\\wp(\\mathbb{N})$, dan himpunan fungsi $\\mathbb{Z}^{+} \\to \\mathbb{Z}^{+}$ tak terbilang: tak ada fungsi surjektif dari $\\mathbb{Z}^{+}$ ke himpunan-himpunan itu.",
+      "formula": "\\text{tidak ada } f \\colon \\mathbb{Z}^{+} \\to \\mathbb{B}^\\omega \\text{ yang surjektif}",
+      "estimatedSeconds": 165,
+      "spec": {
+        "patience": 5,
+        "book": {
+          "mode": "biner",
+          "start": 1,
+          "size": 5,
+          "cards": [
+            [
+              0,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              1,
+              1,
+              1
+            ]
+          ]
+        },
+        "steps": [
+          {
+            "kind": "susun",
+            "reveal": true,
+            "call": "Rio: “Duel terakhir, Oma! Kartuku tertutup sampai gilirannya.”"
+          },
+          {
+            "kind": "tambah",
+            "at": 2,
+            "call": "Rio: “Lagu Oma kuselipkan di halaman kedua!”"
+          },
+          {
+            "kind": "susun"
+          },
+          {
+            "kind": "tanya",
+            "k": 12,
+            "bluff": true,
+            "call": "Rio menyodorkan kartu $s_{12}$ yang awalnya persis lagu Oma. “Nah, lagumu ada di halaman dua belas!”"
+          },
+          {
+            "kind": "balik",
+            "from": [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            "tokens": 4,
+            "book": {
+              "mode": "himpunan",
+              "start": 0,
+              "size": 5,
+              "cards": [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ]
+            },
+            "call": "Nona Grace: “Buku himpunan mulai dari nol! Aku usul $\\{2, 3\\}$.” Balik ketukan yang masih sama, dengan empat token."
+          },
+          {
+            "kind": "susun",
+            "book": {
+              "mode": "fungsi",
+              "start": 1,
+              "size": 4,
+              "zero": true,
+              "cards": [
+                [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                [
+                  2,
+                  3,
+                  5,
+                  7
+                ],
+                [
+                  1,
+                  4,
+                  9,
+                  16
+                ]
+              ]
+            },
+            "call": "Rio: “Lagu rol terakhirku!” Oma Tine: “Sekali lebih banyak, di ketukan miliknya.”"
+          },
+          {
+            "kind": "nilai",
+            "k": 99,
+            "d": 99,
+            "call": "Rio: “$f_{99}$ memukul 99 kali di ketukan 99.” Berapa $\\overline{f}(99)$?"
+          },
+          {
+            "kind": "tanya",
+            "k": 1000
+          }
+        ]
+      }
+    }
+  ]
+}

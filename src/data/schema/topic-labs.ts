@@ -20,6 +20,15 @@ import type { FunctionGraphsLabConfig } from "./function-graphs-lab";
 import type { InversesLabConfig } from "./inverses-lab";
 import type { ChainsLabConfig } from "./chains-lab";
 import type { PartialLabConfig } from "./partial-lab";
+import type { EnumerationLabConfig } from "./enumeration-lab";
+import type { ZigzagLabConfig } from "./zigzag-lab";
+import type { PairingLabConfig } from "./pairing-lab";
+import type { PairingAltLabConfig } from "./pairing-alt-lab";
+import type { DiagonalLabConfig } from "./diagonal-lab";
+import type { ReductionLabConfig } from "./reduction-lab";
+import type { CantorLabConfig } from "./cantor-lab";
+import type { EquinumerosityLabConfig } from "./equinumerosity-lab";
+import type { SchroderLabConfig } from "./schroder-lab";
 
 /** Each topic's own hands-on lab settings, keyed by the topic's lab name. */
 export interface TopicLabConfigs {
@@ -43,4 +52,13 @@ export interface TopicLabConfigs {
   inverses?: InversesLabConfig;
   chains?: ChainsLabConfig;
   partial?: PartialLabConfig;
+  enumeration?: EnumerationLabConfig;
+  zigzag?: ZigzagLabConfig;
+  pairing?: PairingLabConfig;
+  pairingAlt?: PairingAltLabConfig;
+  diagonal?: DiagonalLabConfig;
+  reduction?: ReductionLabConfig;
+  cantor?: CantorLabConfig;
+  equinumerosity?: EquinumerosityLabConfig;
+  schroder?: SchroderLabConfig;
 }

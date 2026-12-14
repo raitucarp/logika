@@ -30,5 +30,14 @@ export function loadGameModule(engine: GameDefinition["engine"]): Promise<AnyMod
     .with("lontara", () => import("./lontara").then((m) => m.lontaraGame as unknown as AnyModule))
     .with("suar", () => import("./suar").then((m) => m.suarGame as unknown as AnyModule))
     .with("sagu", () => import("./sagu").then((m) => m.saguGame as unknown as AnyModule))
+    .with("laci", () => import("./laci").then((m) => m.laciGame as unknown as AnyModule))
+    .with("garam", () => import("./garam").then((m) => m.garamGame as unknown as AnyModule))
+    .with("betang", () => import("./betang").then((m) => m.betangGame as unknown as AnyModule))
+    .with("kolintang", () => import("./kolintang").then((m) => m.kolintangGame as unknown as AnyModule))
+    .with("jalur", () => import("./jalur").then((m) => m.jalurGame as unknown as AnyModule))
+    .with("karbit", () => import("./karbit").then((m) => m.karbitGame as unknown as AnyModule))
+    .with("palang", () => import("./palang").then((m) => m.palangGame as unknown as AnyModule))
+    .with("korakora", () => import("./korakora").then((m) => m.korakoraGame as unknown as AnyModule))
+    .with("begibung", () => import("./begibung").then((m) => m.begibungGame as unknown as AnyModule))
     .exhaustive();
 }

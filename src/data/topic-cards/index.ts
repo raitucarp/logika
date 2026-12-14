@@ -19,6 +19,15 @@ import fungsiSebagaiRelasi from "./fungsi-sebagai-relasi.json";
 import inversFungsi from "./invers-fungsi.json";
 import komposisiFungsi from "./komposisi-fungsi.json";
 import fungsiParsial from "./fungsi-parsial.json";
+import himpunanTerbilang from "./himpunan-terbilang.json";
+import zigZagCantor from "./zig-zag-cantor.json";
+import fungsiPemasangan from "./fungsi-pemasangan.json";
+import pemasanganAlternatif from "./pemasangan-alternatif.json";
+import himpunanTakTerbilang from "./himpunan-tak-terbilang.json";
+import reduksi from "./reduksi.json";
+import teoremaCantor from "./teorema-cantor.json";
+import samaBanyak from "./sama-banyak.json";
+import schroderBernstein from "./schroder-bernstein.json";
 
 /** A card's own title and blurb on one topic's contents page. */
 export interface TopicCard {
@@ -60,6 +69,15 @@ const TOPIC_CARDS: Record<string, TopicCards> = {
   "invers-fungsi": inversFungsi,
   "komposisi-fungsi": komposisiFungsi,
   "fungsi-parsial": fungsiParsial,
+  "himpunan-terbilang": himpunanTerbilang,
+  "zig-zag-cantor": zigZagCantor,
+  "fungsi-pemasangan": fungsiPemasangan,
+  "pemasangan-alternatif": pemasanganAlternatif,
+  "himpunan-tak-terbilang": himpunanTakTerbilang,
+  "reduksi": reduksi,
+  "teorema-cantor": teoremaCantor,
+  "sama-banyak": samaBanyak,
+  "schroder-bernstein": schroderBernstein,
 };
 
 export const topicCardsFor = (sectionSlug: string): TopicCards | undefined => TOPIC_CARDS[sectionSlug];
