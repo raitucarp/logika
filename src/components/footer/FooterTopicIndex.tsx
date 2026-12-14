@@ -2,6 +2,7 @@ import React from "react";
 import { fromPairs, partition } from "lodash-es";
 import { OPENLOGIC_PARTS, getLiveSections, getSectionUrl, type ChapterNode } from "@/data/catalog";
 import { AppLink } from "@/components/ui/primitives";
+import { container } from "@/components/ui/recipes";
 import navCopy from "@/data/copy/navigation.json";
 import { footerTopicIndex as s } from "./FooterTopicIndex.styles";
 
@@ -14,35 +15,41 @@ export function FooterTopicIndex() {
 
   return (
     <nav aria-label={footer.topicIndexHeading}>
-      <div className={s.heading()}>{footer.topicIndexHeading}</div>
-      <div className="space-y-8">
-        {liveParts.map((part) => {
+      <div className={s.parts()}>
+        {liveParts.map((part, i) => {
           const numbered = part.chapters.map((chapter, i) => ({ chapter, no: i + 1 }));
           const [open, soon] = partition(numbered, ({ chapter }) => chapter.status === "live");
           return (
-            <section key={part.id}>
-              <AppLink href={`/${part.slug}/`} className={s.partTitle()}>
-                {part.title}
-              </AppLink>
-              <div className={s.grid()}>
-                {open.map(({ chapter, no }) => (
-                  <ChapterColumn key={chapter.id} chapter={chapter} no={no} numbers={numbers} />
-                ))}
-                {soon.length > 0 && (
-                  <div>
-                    <div className={s.chapterNo()}>
-                      {soon.length} {footer.soonCountSuffix}
+            <section key={part.id} className={s.part()}>
+              {part.heroImage && (
+                <img src={part.heroImage} alt="" aria-hidden="true" loading="lazy" decoding="async" className={s.backdrop()} />
+              )}
+              <div className={container()}>
+                {/* The heading opens the first band, so the footer begins on the band, not a plain strip above it. */}
+                {i === 0 && <div className={s.heading()}>{footer.topicIndexHeading}</div>}
+                <AppLink href={`/${part.slug}/`} className={s.partTitle()}>
+                  {part.title}
+                </AppLink>
+                <div className={s.grid()}>
+                  {open.map(({ chapter, no }) => (
+                    <ChapterColumn key={chapter.id} chapter={chapter} no={no} numbers={numbers} />
+                  ))}
+                  {soon.length > 0 && (
+                    <div>
+                      <div className={s.chapterNo()}>
+                        {soon.length} {footer.soonCountSuffix}
+                      </div>
+                      <h3 className={s.chapterTitle()}>{footer.soonHeading}</h3>
+                      <ul className={s.list()}>
+                        {soon.map(({ chapter, no }) => (
+                          <li key={chapter.id} className={s.soonItem()}>
+                            {footer.chapterPrefix} {no} · {chapter.title}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <h3 className={s.chapterTitle()}>{footer.soonHeading}</h3>
-                    <ul className={s.list()}>
-                      {soon.map(({ chapter, no }) => (
-                        <li key={chapter.id} className={s.soonItem()}>
-                          {footer.chapterPrefix} {no} · {chapter.title}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </section>
           );

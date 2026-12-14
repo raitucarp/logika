@@ -12,9 +12,9 @@ export function SiteFooter() {
 
   return (
     <footer className={s.root()}>
-      <div className={cn(container(), "space-y-10")}>
-        <FooterTopicIndex />
-
+      {/* Full width, so each part's band and backdrop run edge to edge; its own content keeps the container. */}
+      <FooterTopicIndex />
+      <div className={cn(container(), "mt-10 space-y-10")}>
         <div className={s.grid()}>
           <div>
             <div className="font-display text-xl font-bold">{footer.brandName}</div>
