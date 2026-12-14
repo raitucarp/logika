@@ -6,6 +6,7 @@ import type { GamePalette } from "../engine";
 import { TEXT } from "./layout";
 import type { PanelShape } from "./look";
 import { dropObject, label } from "./sprites";
+import { addAll } from "@/lib/three-add";
 
 /**
  * The papan tarombo standing beside the banyan: a carved board with a gorga
@@ -84,7 +85,7 @@ export function makePanel(palette: GamePalette, ui: number, shape: PanelShape) {
     });
     held.sprites = [title, ...lines, ...map(buttons, "sprite")];
     held.buttons = buttons;
-    group.add(...held.sprites);
+    addAll(group, ...held.sprites);
   };
 
   /** The hovered button grows a little. */

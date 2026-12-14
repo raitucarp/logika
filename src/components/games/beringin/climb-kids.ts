@@ -8,6 +8,7 @@ import { CLIMB, TEXT } from "./layout";
 import type { ClimbLook } from "./look";
 import { dropObject, label } from "./sprites";
 import { makeTwig, type TwigView } from "./twigs";
+import { addAll } from "@/lib/three-add";
 
 /**
  * The row of children above Bonar: a knot per child with a chip telling the
@@ -73,7 +74,7 @@ export function buildKids(look: ClimbLook, cur: THREE.Vector3, kids: KidLook[], 
   );
   const dots = wide ? [label("…", { color: palette.inkSoft, background: palette.paper, size: TEXT.title * ui })] : [];
   dots.forEach((d) => d.position.copy(kidSpot(look, cur, kids.length, n)));
-  group.add(...map([...twigs, ...stubs], "group"), ...stumps, ...dots);
+  addAll(group, ...map([...twigs, ...stubs], "group"), ...stumps, ...dots);
   return { group, knots, twigs: [...twigs, ...stubs], spots };
 }
 
@@ -90,6 +91,6 @@ export function makeFog(palette: GamePalette, look: ClimbLook) {
     band.userData.noFrame = true;
     return band;
   });
-  group.add(...bands);
+  addAll(group, ...bands);
   return { group, tick: (elapsed: number) => bands.forEach((b, i) => (b.position.x = Math.sin(elapsed * 0.3 + i * 1.7) * 0.35)) };
 }

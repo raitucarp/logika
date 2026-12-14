@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { flatMap, forEach, fromPairs, map, range, times } from "lodash-es";
 import { makeLabelSprite } from "./three-label";
 import type { PosetNode } from "./ord-poset-math";
+import { addAll } from "@/lib/three-add";
 
 const TIER_H = 0.42;
 const DEPTH = 0.95;
@@ -83,7 +84,7 @@ function makeStone(id: string, label: string, mat: THREE.MeshStandardMaterial) {
 function makeStair(from: THREE.Vector3, to: THREE.Vector3, mat: THREE.MeshStandardMaterial) {
   const g = new THREE.Group();
   const n = Math.max(4, Math.round(from.distanceTo(to) * 4));
-  g.add(
+  addAll(g, 
     ...times(n, (k) => {
       const t = 0.16 + (0.68 * (k + 0.5)) / n;
       const step = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.16), mat);

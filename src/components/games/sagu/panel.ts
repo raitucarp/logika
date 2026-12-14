@@ -7,6 +7,7 @@ import type { PanelContent, TabTone } from "./card";
 import { COLORS } from "./items";
 import { PANEL, SIZE } from "./layout";
 import { dropObject, label } from "./sprites";
+import { addAll } from "@/lib/three-add";
 
 /**
  * Mama Ruth's order board on two posts: a row of order tabs (number and
@@ -84,7 +85,7 @@ export function makePanel(palette: GamePalette, k: number, size: { w: number; h:
     );
     rowOf(buttons, PANEL.pad + PANEL.btn / 2, 0.16);
     held.rest = [title, ...rows, ...buttons];
-    group.add(...held.rest);
+    addAll(group, ...held.rest);
   };
 
   const show = (c: PanelContent) => {

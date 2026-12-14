@@ -4,6 +4,7 @@ import { makeBlock, makeRisoMaterial, makeTree, makeWaterMaterial, shadowed } fr
 import type { GamePalette } from "../engine";
 import { makeBaso, makeMappe } from "./people";
 import { makeBatTree, makePinisi, makeScrollShelf } from "./pinisi";
+import { addAll } from "@/lib/three-add";
 
 /**
  * The scribe's house around the pieces (site frame, never framed by the
@@ -37,7 +38,7 @@ function gable(width: number, palette: GamePalette) {
     m.position.set(0, 0.5 * sy, 0.08 * i);
     return m;
   });
-  group.add(...tiers);
+  addAll(group, ...tiers);
   return group;
 }
 

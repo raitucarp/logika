@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { forEach, map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { ChnLineProp } from "@/data/schema/chains-lab";
+import { addAll } from "@/lib/three-add";
 
 const std = (color: number, roughness = 0.7, extra: THREE.MeshStandardMaterialParameters = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness, ...extra });
@@ -72,7 +73,7 @@ function peras(m: LineMats) {
 /** Masak: three hearth stones round a small fire, a clay pot on top and a wooden stirring stick (the tool). */
 function masak(m: LineMats) {
   const g = new THREE.Group();
-  g.add(...map([0, 1, 2], (k) => mesh(new THREE.DodecahedronGeometry(0.08), m.stone, Math.cos((k * 2 * Math.PI) / 3) * 0.2, 0.06, Math.sin((k * 2 * Math.PI) / 3) * 0.2)));
+  addAll(g, ...map([0, 1, 2], (k) => mesh(new THREE.DodecahedronGeometry(0.08), m.stone, Math.cos((k * 2 * Math.PI) / 3) * 0.2, 0.06, Math.sin((k * 2 * Math.PI) / 3) * 0.2)));
   g.add(mesh(new THREE.ConeGeometry(0.09, 0.2, 10), m.fire, 0, 0.1, 0));
   const pot = mesh(new THREE.SphereGeometry(0.24, 22, 16), m.clay, 0, 0.36, 0);
   pot.scale.y = 0.8;

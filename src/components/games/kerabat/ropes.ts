@@ -4,6 +4,7 @@ import { match } from "ts-pattern";
 import { makeRisoMaterial, pickable } from "../engine";
 import type { GamePalette } from "../engine";
 import { HEAD_Y } from "./figures";
+import { addAll } from "@/lib/three-add";
 
 /**
  * Kinship ropes between housed villagers, one per known testimony: a slack
@@ -71,7 +72,7 @@ export function createRopes(root: THREE.Group, palette: GamePalette) {
       m.position.copy(curve.getPoint(k / 12));
       return m;
     });
-    holder.add(...beads);
+    addAll(holder, ...beads);
     return holder;
   };
 

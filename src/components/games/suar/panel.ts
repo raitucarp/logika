@@ -7,6 +7,7 @@ import { PANEL, TEXT } from "./layout";
 import { deskRows, type Desk } from "./plan";
 import { dropObject, label } from "./sprites";
 import type { ButtonTone, PanelContent } from "./text";
+import { addAll } from "@/lib/three-add";
 
 /**
  * Pak Darwis's watch desk, standing on its jetty: a paper board under a
@@ -80,7 +81,7 @@ export function makePanel(palette: GamePalette, ui: number, desk: Desk) {
     });
     held.sprites = [title, ...lines, ...notes, ...map(buttons, "sprite")];
     held.buttons = buttons;
-    group.add(...held.sprites);
+    addAll(group, ...held.sprites);
   };
 
   /** The hovered button grows a little. */

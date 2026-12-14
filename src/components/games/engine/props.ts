@@ -3,6 +3,7 @@ import { times } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeRisoMaterial } from "./shaders/riso-material";
 import { shadowed } from "./meshes";
+import { addAll } from "@/lib/three-add";
 
 /**
  * Nusantara items used as set elements across the games. Every kind has a
@@ -96,7 +97,7 @@ function buildToken(kind: TokenKind): THREE.Object3D[] {
 /** A single item token, origin at its base, ready to place on a tile. */
 export function makeToken(kind: TokenKind) {
   const group = new THREE.Group();
-  group.add(...buildToken(kind));
+  addAll(group, ...buildToken(kind));
   group.userData.kind = kind;
   return shadowed(group);
 }

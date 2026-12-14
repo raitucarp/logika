@@ -8,6 +8,7 @@ import { deskRows, type Desk, type Grid } from "./plan";
 import { hasPair, repliesOf } from "./rules";
 import { label, retext } from "./sprites";
 import type { Labels, Pair, Spec } from "./types";
+import { addAll } from "@/lib/three-add";
 
 /**
  * The code book as Nurul draws it on the lamp-room wall: a column per
@@ -68,7 +69,7 @@ export function makeBook(spec: Spec, labels: Labels, palette: GamePalette, desk:
       return { x, y, cell, dot, ring };
     })
   );
-  group.add(...replyHeads, ...signalHeads, ...marks, ...flatMap(cells, (c) => [c.cell, c.dot, c.ring]));
+  addAll(group, ...replyHeads, ...signalHeads, ...marks, ...flatMap(cells, (c) => [c.cell, c.dot, c.ring]));
   const shown = fromPairs(map(spec.signals, (x) => [x, ""]));
 
   const markOf = (n: number) =>

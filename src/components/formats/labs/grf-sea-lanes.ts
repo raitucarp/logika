@@ -4,6 +4,7 @@ import { match } from "ts-pattern";
 import type { GraphEdge } from "@/data/schema/graphs-lab";
 import { laneTone } from "./grf-graph-math";
 import { ISLAND_RADIUS } from "./grf-island-scene";
+import { addAll } from "@/lib/three-add";
 
 /** One sea lane ⟨from, to⟩: a wake ribbon on the water, an arrow-head and a boat sailing it. */
 export interface Lane {
@@ -71,7 +72,7 @@ function makeLane(edge: GraphEdge, a: THREE.Vector3, b: THREE.Vector3, index: nu
 /** Builds one lane per edge; `anchors` maps harbour id → island centre. */
 export function buildLanes(root: THREE.Group, edges: GraphEdge[], anchors: Record<string, THREE.Vector3>): Lane[] {
   const built = map(edges, (e, i) => makeLane(e, anchors[e.from], anchors[e.to], i));
-  root.add(...map(built, "group"));
+  addAll(root, ...map(built, "group"));
   return map(built, "lane");
 }
 

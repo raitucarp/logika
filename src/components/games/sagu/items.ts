@@ -3,6 +3,7 @@ import { times } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeBlock, makeRisoMaterial, shadowed } from "../engine";
 import type { ItemLook } from "./types";
+import { addAll } from "@/lib/three-add";
 
 /**
  * What a batch looks like on its way: a sago log, rasped pith, wet starch,
@@ -99,6 +100,6 @@ function parts(look: ItemLook): THREE.Object3D[] {
 /** One batch, origin at its base. */
 export function makeItem(look: ItemLook) {
   const group = new THREE.Group();
-  group.add(...parts(look));
+  addAll(group, ...parts(look));
   return shadowed(group);
 }

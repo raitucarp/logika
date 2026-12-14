@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { clamp, map, times } from "lodash-es";
 import { makeBlock, makeRisoMaterial, makeTree, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
+import { addAll } from "@/lib/three-add";
 
 /**
  * Small scenery pieces around the scribe's house: Daeng Mappe's pinisi
@@ -57,7 +58,7 @@ export function makeBatTree(palette: GamePalette) {
       return b;
     }
   );
-  group.add(...bats);
+  addAll(group, ...bats);
   return group;
 }
 

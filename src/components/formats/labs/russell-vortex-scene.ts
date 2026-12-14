@@ -3,6 +3,7 @@ import { flatMap, forEach, times } from "lodash-es";
 import { match } from "ts-pattern";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { makeLabelSprite } from "./three-label";
+import { addAll } from "@/lib/three-add";
 
 export type VortexMode = "idle" | "in" | "out" | "flip";
 
@@ -50,7 +51,7 @@ function addEchoes(root: THREE.Group, ringGeo: THREE.TorusGeometry) {
       return mesh;
     })
   );
-  root.add(...echoes);
+  addAll(root, ...echoes);
 }
 
 function buildSwirl() {
@@ -61,7 +62,7 @@ function buildSwirl() {
     new THREE.MeshStandardMaterial({ color: 0x49b6c6, metalness: 0.85, roughness: 0.18, side: THREE.DoubleSide }),
     new THREE.MeshStandardMaterial({ color: 0xf06449, metalness: 0.85, roughness: 0.18, side: THREE.DoubleSide }),
   ];
-  swirl.add(
+  addAll(swirl, 
     ...times(96, (i) => {
       const arm = i % 2;
       const k = Math.floor(i / 2);

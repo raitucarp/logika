@@ -3,6 +3,7 @@ import { map } from "lodash-es";
 import { makeBlock, makeTree } from "../engine";
 import type { GamePalette } from "../engine";
 import type { Ground } from "./plan";
+import { addAll } from "@/lib/three-add";
 
 /**
  * The hillside under the composition (site frame): a grassy hill on a clay
@@ -32,7 +33,7 @@ export function buildScenery(palette: GamePalette, ground: Ground, trees: boolea
       [x0 + 0.7, z1 - 0.8, 1.1],
       [x1 - 0.7, z1 - 0.9, 1.2],
     ];
-    group.add(
+    addAll(group, 
       ...map(spots, ([x, z, h]) => {
         const t = makeTree(palette.sage, palette.clay, h);
         t.position.set(x, 0, z);

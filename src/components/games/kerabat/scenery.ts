@@ -4,6 +4,7 @@ import { makeBlock, makeRisoMaterial, makeTree, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { at, STREET_YAW, type Layout } from "./layout";
 import { makeParts, makeSao, makeTure } from "./ngada";
+import { addAll } from "@/lib/three-add";
 
 /**
  * The hillside around the plaza on the slope of Gunung Inerie: a paved stone
@@ -103,6 +104,6 @@ function hillScenery(layout: Layout, row: number, palette: GamePalette) {
       return stone;
     }
   );
-  group.add(...houses, ...trees, ...stones);
+  addAll(group, ...houses, ...trees, ...stones);
   return group;
 }

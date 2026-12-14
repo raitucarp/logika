@@ -3,6 +3,7 @@ import { map } from "lodash-es";
 import { makeBlock, makeRisoMaterial, makeTree, makeWaterMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import type { Spec } from "./types";
+import { addAll } from "@/lib/three-add";
 
 /**
  * The floating-market diorama: a canal basin of animated water ringed by
@@ -104,6 +105,6 @@ export function buildScenery(spec: Spec, palette: GamePalette) {
       return pad;
     }
   );
-  group.add(...houses, ...trees, ...pads);
+  addAll(group, ...houses, ...trees, ...pads);
   return { group, decor: [...houses, ...trees] };
 }

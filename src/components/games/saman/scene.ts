@@ -11,6 +11,7 @@ import { makeSash, type Sash } from "./sash";
 import { buildScenery } from "./scenery";
 import { dropObject, label, scaleText } from "./sprites";
 import type { Labels, Spec } from "./types";
+import { addAll } from "@/lib/three-add";
 
 /**
  * Builds the performance of one level: the village scenery, Aman Sabri's
@@ -90,7 +91,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     });
     const mats = map(info.spec.mats, (id) => makeMat(id, info.label(id), matInk[id] ?? palette.nila, palette));
     const dots = info.spec.endless ? [label(labels.dotsSign, dotsOpts), label(labels.dotsSign, dotsOpts)] : [];
-    rows.add(...map(dancers, "group"), ...map(mats, "group"), ...dots);
+    addAll(rows, ...map(dancers, "group"), ...map(mats, "group"), ...dots);
     site.add(rows);
     Object.assign(layer, {
       info,

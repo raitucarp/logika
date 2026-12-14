@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { flatMap, forEach } from "lodash-es";
+import { addAll } from "@/lib/three-add";
 
 export interface PendapaLantern {
   bulbMat: THREE.MeshStandardMaterial;
@@ -29,7 +30,7 @@ function addPavilion(root: THREE.Group) {
   );
   const pillarGeo = new THREE.CylinderGeometry(0.08, 0.1, 2.9, 14);
   const baseGeo = new THREE.BoxGeometry(0.3, 0.16, 0.3);
-  root.add(
+  addAll(root, 
     ...flatMap([-1, 1], (sx) =>
       flatMap([-1, 1], (sz) => [
         mesh(pillarGeo, darkTeak, sx * 3.0, 0.68, sz * 1.6),

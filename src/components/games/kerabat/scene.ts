@@ -14,6 +14,7 @@ import { SIZE, textWidth, txt } from "./sprites";
 import { isAudit } from "./state";
 import type { Labels, Spec } from "./types";
 import { makeWideLayout } from "./wide";
+import { addAll } from "@/lib/three-add";
 
 /**
  * In-world text scale (signs against props) of the two arrangements; the
@@ -46,7 +47,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, tween: T
   messenger.group.position.copy(layout.messenger);
   const fixtures = [gate.group, elder.group, carpenter.group, messenger.group];
   forEach(fixtures, (g) => shrinkProps(g, layout.props));
-  root.add(...fixtures);
+  addAll(root, ...fixtures);
 
   const board = buildBoard(root, layout, palette, spec.modulus ? labels.ruleTitle : labels.boardTitle, ui);
   const figures = createFigures(root, palette, tween, ui, layout.gate, spec.villagers);

@@ -7,6 +7,7 @@ import { badgeSprite, disposeSprite, lineSprite, ROW_PX, type RowStyle } from ".
 import { badge } from "./text";
 import { PROPS, type Labels, type Prop } from "./types";
 import type { Stamp } from "./state";
+import { addAll } from "@/lib/three-add";
 
 /**
  * The contract board on the pier: the merchant's name, at most one note
@@ -92,7 +93,7 @@ export function buildBoard(labels: Labels, palette: GamePalette, base: THREE.Vec
     forEach(rows, (s, i) => (s.position.y = slotY(SLOTS - PROPS.length + i)));
     held.rows = fromPairs(map(PROPS, (p, i) => [p, rows[i]]));
     held.sprites = [head, ...notes, ...rows];
-    group.add(...held.sprites);
+    addAll(group, ...held.sprites);
     setHover(held.hover);
   };
 

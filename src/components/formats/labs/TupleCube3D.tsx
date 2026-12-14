@@ -7,6 +7,7 @@ import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/Thr
 import { makeLabelSprite } from "./three-label";
 import { attachOrbitPick, createOrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
+import { addAll } from "@/lib/three-add";
 
 const SPACING = 1.45;
 /** Node colour follows the FIRST letter of the word: the first coordinate picks the "slab". */
@@ -57,7 +58,7 @@ export function TupleCube3D({ words, alphabet, activeKey, hint, inspectPrefix, o
       scene.add(key, rim);
 
       const lineMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.55 });
-      root.add(
+      addAll(root, 
         ...map(latticeEdges(words, alphabet), ([a, b]) =>
           new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), lineMat)
         )
@@ -87,7 +88,7 @@ export function TupleCube3D({ words, alphabet, activeKey, hint, inspectPrefix, o
         sprite.position.set(pos.x, pos.y + 0.44, pos.z);
         return { mesh, sprite };
       });
-      root.add(...flatMap(nodes, ({ mesh, sprite }) => [mesh, sprite]));
+      addAll(root, ...flatMap(nodes, ({ mesh, sprite }) => [mesh, sprite]));
 
       return attachOrbitPick<string>({
         domElement,

@@ -11,6 +11,7 @@ import { buildScenery } from "./scenery";
 import { makeSign, type Sign } from "./sign";
 import { dropObject, label, scaleText } from "./sprites";
 import type { Labels, Spec } from "./types";
+import { addAll } from "@/lib/three-add";
 
 /**
  * Builds the scribe's house for one level: the scenery, Puang Sitti's desk
@@ -90,7 +91,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     const cards = map(info.spec.spellings, (id) => makeCard(id, info.name(id), palette.nila, palette));
     const nDots = info.spec.endless === "both" ? 4 : info.spec.endless ? 2 : 0;
     const dots = times(nDots, () => label(labels.dotsSign, dotsOpts));
-    rows.add(...map(signs, "group"), ...map(cards, "group"), ...dots);
+    addAll(rows, ...map(signs, "group"), ...map(cards, "group"), ...dots);
     site.add(rows);
     Object.assign(layer, {
       info,

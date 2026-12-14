@@ -7,6 +7,7 @@ import type { BeadKit } from "./beads";
 import { markText } from "./look";
 import { wordLetters } from "./rules";
 import type { Unit } from "./sim-types";
+import { addAll } from "@/lib/three-add";
 
 /**
  * Wanderer models: a number is a floating stone with its label; a word is a
@@ -64,7 +65,7 @@ export function makeUnitModel(unit: Unit, palette: GamePalette, kit: BeadKit): U
     ring.position.y = 0.3;
     return ring;
   });
-  group.add(...body, ...shells);
+  addAll(group, ...body, ...shells);
   shadowed(group, true, false);
   const sprite = makeTextSprite(unit.label, { background: palette.paper, border: palette.ink, size: 0.4 });
   sprite.position.y = 0.86;

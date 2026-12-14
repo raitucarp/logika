@@ -11,6 +11,7 @@ import { BASKET_LABEL_DZ, basketLabelY, HOUSE_DZ, sackLabelY, type Plan } from "
 import { buildScenery } from "./scenery";
 import { dropObject } from "./sprites";
 import type { Labels, Round } from "./types";
+import { addAll } from "@/lib/three-add";
 
 /**
  * Builds the mill of one level (turned so the river runs behind it): the
@@ -69,7 +70,7 @@ export function buildScene(stage: IsoStage, plan: Plan, labels: Labels, tween: T
       .with({ kind: "compare" }, () => [makeHouse(0, labels.millA, palette, size), makeHouse(1, labels.millB, palette, size)])
       .otherwise(() => []);
     houses.forEach((h, i) => h.group.position.set(houses.length > 1 ? (i ? 1 : -1) * plan.houseDx : 0, 0, rowZ + HOUSE_DZ));
-    layer.add(...map(bins, "group"), ...map(baskets, "group"), ...map(houses, "group"));
+    addAll(layer, ...map(bins, "group"), ...map(baskets, "group"), ...map(houses, "group"));
     site.add(layer);
     Object.assign(held, {
       layer,

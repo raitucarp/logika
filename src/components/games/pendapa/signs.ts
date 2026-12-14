@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { join, map, minBy, range } from "lodash-es";
 import { makeTextSprite } from "../engine";
 import type { GamePalette } from "../engine";
+import { addAll } from "@/lib/three-add";
 
 /** In-world text sprites that can be resized when the layout switches between wide and portrait. */
 
@@ -44,7 +45,7 @@ export const stackLines = (group: THREE.Group, ui: number) =>
 /** A sign written on two balanced lines, for long names. */
 export function twoLineSign(text: string, palette: GamePalette, bg: string, fg: string, base: number) {
   const group = new THREE.Group();
-  group.add(...map(halves(text), (t) => signSprite(t, palette, bg, fg, base)));
+  addAll(group, ...map(halves(text), (t) => signSprite(t, palette, bg, fg, base)));
   stackLines(group, 1);
   return group;
 }

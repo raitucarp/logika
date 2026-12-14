@@ -6,6 +6,7 @@ import { fCurve, gCurve } from "./cord";
 import type { RoundInfo } from "./round";
 import type { Scene } from "./scene";
 import type { Dict, Labels } from "./types";
+import { addAll } from "@/lib/three-add";
 
 /**
  * The test made visible: a bead leaves every sign (or spelling), runs down
@@ -59,7 +60,7 @@ export function createTrips(stage: IsoStage, scene: Scene, labels: Labels, alive
       const mat = makeRisoMaterial({ color: palette.gold, halftone: 0.15, roughness: 0.3 });
       const beads = map(travellers, () => new THREE.Mesh(geo, mat));
       beads.forEach((b) => (b.visible = false));
-      scene.site.add(...beads);
+      addAll(scene.site, ...beads);
       const landed = new Set<number>();
       const clock = { t: 0 };
       const finish = () => {

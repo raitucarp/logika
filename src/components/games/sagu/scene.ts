@@ -12,6 +12,7 @@ import { makeStation } from "./station";
 import { isNumber } from "./rules";
 import { dropObject } from "./sprites";
 import type { Labels, Spec } from "./types";
+import { addAll } from "@/lib/three-add";
 
 /**
  * Builds the stilt village of one level for one plan (turned so the
@@ -57,7 +58,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, plan: Sh
     waiting.userData.key = key;
     [...waiting.children].forEach(dropObject);
     if (values.length === 0) return;
-    waiting.add(...map(values, (v, i) => {
+    addAll(waiting, ...map(values, (v, i) => {
       const item = makeItem(lookOf(v));
       item.position.set(at.x - 0.15 + (i % 2) * 0.32, at.y, at.z - 0.25 + Math.floor(i / 2) * 0.32);
       return item;

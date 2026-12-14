@@ -6,6 +6,7 @@ import type { GamePalette } from "../engine";
 import type { ButtonTone, PanelContent } from "./content";
 import type { PanelLook } from "./plan";
 import { dropObject, label } from "./sprites";
+import { addAll } from "@/lib/three-add";
 
 /**
  * The papan pesanan: a teak board on two legs with a parang band on top,
@@ -61,7 +62,7 @@ export function makePanel(palette: GamePalette, look: PanelLook) {
     });
     held.sprites = [title, ...lines, ...map(buttons, "sprite")];
     held.buttons = buttons;
-    group.add(...held.sprites);
+    addAll(group, ...held.sprites);
   };
 
   /** The hovered button grows a little. */

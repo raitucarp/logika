@@ -5,6 +5,7 @@ import { classHex, NEUTRAL_HEX } from "./eqv-palette";
 import { clusterCentre, clusterRadius, clusterSpots, ringSpot } from "./eqv-village-layout";
 import { classIndexOf } from "./eqv-relation-math";
 import { makeNgadaHouse, makeNgadhu, makeTerracedPlaza } from "./eqv-village-props";
+import { addAll } from "@/lib/three-add";
 
 export interface VillageHouse {
   id: string;
@@ -73,6 +74,6 @@ export function buildVillageScene(scene: THREE.Scene, root: THREE.Group, houses:
     }),
     mats: classes ? times(size(classes), (k) => makeMat(k, size(classes), size(classes[k]))) : [],
   };
-  root.add(...map(rig.mats, "mesh"), ...compact(map(rig.mats, "ngadhu")));
+  addAll(root, ...map(rig.mats, "mesh"), ...compact(map(rig.mats, "ngadhu")));
   return rig;
 }

@@ -4,6 +4,7 @@ import { match } from "ts-pattern";
 import { makeRisoMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import type { CropKind } from "./types";
+import { addAll } from "@/lib/three-add";
 
 /**
  * Low-poly crops with distinct silhouettes (tufts, stalks, mounds, bushes,
@@ -75,7 +76,7 @@ export function createCropFactory(palette: GamePalette) {
 
   return (kind: CropKind) => {
     const group = new THREE.Group();
-    group.add(...build(kind));
+    addAll(group, ...build(kind));
     group.rotation.y = kind === "pura" ? -Math.PI / 4 : 0;
     return shadowed(group);
   };

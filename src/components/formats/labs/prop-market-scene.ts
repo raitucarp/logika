@@ -3,6 +3,7 @@ import { forEach, fromPairs, map, times } from "lodash-es";
 import type { PropertiesArrow, PropertiesStall } from "@/data/schema/properties-lab";
 import { makeLabelSprite } from "./three-label";
 import { buildRibbons } from "./prop-market-ribbons";
+import { addAll } from "@/lib/three-add";
 
 const RING = 2.15;
 const ROOF_TOP = 1.32;
@@ -83,6 +84,6 @@ export function buildMarketScene(scene: THREE.Scene, root: THREE.Group, stalls: 
   });
   const tops = fromPairs(map(stalls, (s, i) => [s.id, anchors[i].clone().setY(ROOF_TOP)]));
   const ribbons = buildRibbons(map(stalls, "id"), tops, rel);
-  root.add(...map(ribbons, "group"));
+  addAll(root, ...map(ribbons, "group"));
   return ribbons;
 }

@@ -9,6 +9,7 @@ import { fill, nameLines } from "./text";
 import { textSprite } from "./sprites";
 import { tightSprite } from "./tight";
 import type { Labels, Spec } from "./types";
+import { addAll } from "@/lib/three-add";
 
 /**
  * The loom around the mat: a wooden bed, the weft beam on the left (rows,
@@ -82,7 +83,7 @@ export function buildLoom(spec: Spec, layout: Layout, labels: Labels, palette: G
     });
   const rowSigns = plates("row", ROW_INK);
   const colSigns = plates("col", COL_INK);
-  group.add(...rowSigns, ...colSigns);
+  addAll(group, ...rowSigns, ...colSigns);
 
   /** An axis name, one sign per line of the plan (the parts of the name when it is too long for the beam). */
   const names = (label: string, ink: string, note: string, spots: Plan["rows"]) => {
@@ -97,7 +98,7 @@ export function buildLoom(spec: Spec, layout: Layout, labels: Labels, palette: G
   };
   const rowsName = names(labels.rowsSign, ROW_INK, labels.rowsNote, plan.rows);
   const colsName = names(labels.colsSign, COL_INK, labels.colsNote, plan.cols);
-  group.add(...rowsName, ...colsName);
+  addAll(group, ...rowsName, ...colsName);
 
   const shuttle = shadowed(new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.42, 4, 10), makeRisoMaterial({ color: "#6b4630" })));
   shuttle.rotation.z = Math.PI / 2;

@@ -3,6 +3,7 @@ import { compact, filter, flatMap, forEach, map, times } from "lodash-es";
 import type { KonigKnot } from "./tre-konig-math";
 import { GROUND, TRUNK, banyanLayout, frameOf, type BanyanFrame } from "./tre-banyan-layout";
 import { makeMarkSprite } from "./tre-banyan-label";
+import { addAll } from "@/lib/three-add";
 
 export const BARK = new THREE.Color(0x7a5a3c);
 
@@ -75,7 +76,7 @@ export function clearCanopy(canopy: THREE.Group) {
 export function fillCanopy(canopy: THREE.Group, knots: KonigKnot[], marks: Record<string, string>): BanyanRig {
   const spots = banyanLayout(knots);
   const vec = (id: string) => new THREE.Vector3(spots[id].x, spots[id].y, spots[id].z);
-  canopy.add(...makeFoot());
+  addAll(canopy, ...makeFoot());
 
   const twigs = compact(
     map(knots, (k) => {

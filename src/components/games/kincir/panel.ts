@@ -7,6 +7,7 @@ import { PANEL, TEXT } from "./layout";
 import type { PanelShape } from "./plan";
 import { dropObject, label } from "./sprites";
 import type { ButtonTone, PanelContent } from "./text";
+import { addAll } from "@/lib/three-add";
 
 /**
  * Acil Galuh's order board, standing beside (or in front of) the mill: a
@@ -70,7 +71,7 @@ export function makePanel(palette: GamePalette, ui: number, shape: PanelShape) {
     });
     held.sprites = [title, ...lines, ...map(buttons, "sprite")];
     held.buttons = buttons;
-    group.add(...held.sprites);
+    addAll(group, ...held.sprites);
   };
 
   /** The hovered button grows a little. */

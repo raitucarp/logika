@@ -4,6 +4,7 @@ import type { GamePalette } from "../engine";
 import { halves, LIFT, signSprite } from "./signs";
 import { at, TEXT, type Spots } from "./layout";
 import { disposeSprite } from "./tokens";
+import { addAll } from "@/lib/three-add";
 
 /**
  * The order board. On wide canvases it hangs on the gate for courier work
@@ -43,7 +44,7 @@ export function createPrompt(root: THREE.Object3D, palette: GamePalette, mode: M
     // Lines stack upward from the board point, so a second line never reaches the scribes below.
     sprites.forEach((s, i) => (s.position.y = (sprites.length - 1 - i) * step()));
     const group = new THREE.Group();
-    group.add(...sprites);
+    addAll(group, ...sprites);
     group.position.copy(gong ? mode.spots.gong.clone().setY(mode.spots.gongSignY) : mode.spots.board);
     root.add(group);
     shown.group = group;
