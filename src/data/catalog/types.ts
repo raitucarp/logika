@@ -38,6 +38,8 @@ export interface SectionNode {
   shortTitle: string;
   /** The textbook's term for the topic, when the shown title is a friendlier one; used in search titles. */
   formalTitle?: string;
+  /** The textbook's own phrasing, for topics whose shown title is already the formal one; shown under card titles. */
+  term?: string;
   originalTitle: string;
   texPath: string;
   githubUrl: string;
