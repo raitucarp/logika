@@ -1,36 +1,35 @@
-import React from "react";
-import { heroArt as s, heroSpot } from "./HomeHero.styles";
-import { familyColor, LAYER_SIZES, LAYERS, layerBox, layerSrc, layerSrcSet, type HeroLabel } from "./heroLayers";
+import React, { useState } from "react";
+import { heroSpot } from "./HomeHero.styles";
+import { familyColor, heroLabels, LAYERS, layerBox, spotBox, spotSrc, type HeroLabel } from "./heroLayers";
 
 /**
- * While a concept label is hovered, a veil dims the panorama and a second copy of that label's
- * layer, clipped to the element and ringed in its family colour, lifts the element above it.
- * The copies stay mounted, so their idle sway and scroll travel never fall out of step with the art.
+ * While a concept label is hovered, a veil dims the panorama and that element's own cut-out, glowing in
+ * its family colour, sits above it. The cut-outs ride twin layer boxes, so their idle sway and scroll
+ * travel match the art; they load on the first hover, then stay so each fades out as well as in.
  */
 export function HeroSpotlight({ active }: { active: HeroLabel | null }) {
+  const [armed, setArmed] = useState(false);
+  if (active && !armed) setArmed(true);
   return (
     <>
       <div className={heroSpot.veil({ on: Boolean(active) })} />
-      {LAYERS.map((layer) => {
-        const lit = active?.layer === layer.id ? active : null;
-        const [l, t, r, b] = lit?.box ?? [50, 50, 50, 50];
-        return (
-          <div
-            key={`${layer.id}-spot`}
-            {...layerBox(layer, heroSpot.glow({ on: Boolean(lit) }))}
-            style={{ ...layerBox(layer).style, "--family": familyColor(lit?.family ?? "") } as React.CSSProperties}
-          >
-            <img
-              src={layerSrc(layer.id)}
-              srcSet={layerSrcSet(layer.id)}
-              sizes={LAYER_SIZES}
-              alt=""
-              className={`${s.art({ tone: layer.id === "sky" ? "sky" : "lit" })} ${heroSpot.cut()}`}
-              style={{ clipPath: `inset(${t}% ${100 - r}% ${100 - b}% ${l}% round 1.25rem)` }}
-            />
+      {armed &&
+        LAYERS.map((layer) => (
+          <div key={`${layer.id}-spot`} {...layerBox(layer)}>
+            {heroLabels
+              .filter((label) => label.layer === layer.id)
+              .map((label) => (
+                <img
+                  key={label.id}
+                  src={spotSrc(label.id)}
+                  alt=""
+                  decoding="async"
+                  className={heroSpot.sprite({ on: active?.id === label.id })}
+                  style={{ ...spotBox(label), "--family": familyColor(label.family) } as React.CSSProperties}
+                />
+              ))}
           </div>
-        );
-      })}
+        ))}
     </>
   );
 }

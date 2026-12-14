@@ -347,14 +347,13 @@ body::before {
 }
 
 /* Rich Ambient Mesh & Editorial Gradients */
+/* Colour washes only: the page's own fixed grid (AmbientBackdrop) shows through, so a hero never
+   lays a second, scrolling grid of another pitch over it. */
 .almanac-hero-mesh {
   background-image:
     radial-gradient(ellipse 68% 58% at 12% 16%, var(--mesh-a), transparent 72%),
     radial-gradient(ellipse 56% 52% at 88% 20%, var(--mesh-b), transparent 70%),
-    radial-gradient(ellipse 52% 48% at 50% 94%, var(--mesh-c), transparent 74%),
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+    radial-gradient(ellipse 52% 48% at 50% 94%, var(--mesh-c), transparent 74%);
 }
 
 .ambient-surface-gradient {
@@ -415,7 +414,7 @@ body::before {
    time-based loop (transform: sway and bob, slower the farther it is), while the stage's view timeline adds
    the scroll part on separate properties (translate, scale): as the hero scrolls away the far layers trail
    behind and the near ones swell toward the reader. --d is a layer's nearness, 0 far to 1 near.
-   The hero's grid (almanac-hero-mesh) stays visible behind every layer.
+   The page's fixed grid stays visible behind every layer.
    Browsers without scroll timelines get the scroll part from useHeroScrollFallback. */
 .hero-stage {
   --hero-fall: 130px;
@@ -423,18 +422,60 @@ body::before {
   container-type: size;
 }
 
-/* On laptops the layers are laid out in a frame no wider than 1.9 times the stage's height, centred,
-   so a wide screen gets the same picture with margins instead of a stretched one; --edge then
+/* On laptops the layers are laid out in a frame no wider than 2.15 times the stage's height,
+   centred, so a wide screen gets the same picture with margins instead of a stretched one; --edge then
    softens the layers' cut sides into those margins (0 while the frame fills the screen). */
 .hero-layer {
-  --frame: min(100cqw, 190cqh);
+  --frame: min(100cqw, 215cqh);
   --gutter: calc((100cqw - var(--frame)) / 2);
-  --edge: clamp(0px, calc((100cqw - 190cqh) / 2), 64px);
+  --edge: clamp(0px, calc((100cqw - 215cqh) / 2), 64px);
   --edges: linear-gradient(to right, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
 }
 
 .hero-layer > img {
   mask-image: var(--edges);
+}
+
+/* A spotlit element: its cut-out ringed in its family colour (HeroSpotlight). Its own box is inside the
+   frame, so it takes no edge mask (the depth masks below are for the layer art and keep their weight). */
+.hero-layer > img.hero-spot {
+  mask-image: none;
+}
+.hero-spot {
+  filter: drop-shadow(0 0 1.5px var(--family)) drop-shadow(0 0 9px color-mix(in srgb, var(--family) 75%, transparent));
+}
+.dark [data-layer="sky"] > .hero-spot,
+[data-mode="dark"] [data-layer="sky"] > .hero-spot {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) drop-shadow(0 0 1.5px var(--family))
+    drop-shadow(0 0 9px color-mix(in srgb, var(--family) 75%, transparent));
+}
+
+/* Labels sway a little about their element's point: leader and tag swing together while the tag
+   turns back to stay level. Each label has its own --sway-t and --sway-d (HeroLabels). */
+@keyframes hero-label-sway {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}
+@keyframes hero-label-level {
+  from {
+    rotate: 3deg;
+  }
+  to {
+    rotate: -3deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-label,
+  .hero-label-tag {
+    animation: hero-label-sway var(--sway-t) ease-in-out var(--sway-d) infinite alternate;
+  }
+  .hero-label-tag {
+    animation-name: hero-label-level;
+  }
 }
 
 @media (min-width: 1024px) {

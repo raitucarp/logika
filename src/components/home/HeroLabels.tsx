@@ -12,6 +12,9 @@ const offsets = (to: number[], phoneTo?: number[]) =>
     ])
   );
 
+/** Each label its own slow sway (see .hero-label in globals.css), so the set never moves in step. */
+const sway = (i: number) => ({ "--sway-t": `${3.4 + (i % 5) * 0.55}s`, "--sway-d": `-${((i * 1.37) % 4).toFixed(2)}s` });
+
 const stateOf = (id: string, active: HeroLabel | null) => (active ? (active.id === id ? "on" : "off") : "idle");
 
 interface Props {
@@ -32,7 +35,7 @@ export function HeroLabels({ layer, active, onHover }: Props) {
         <span
           key={id}
           className={s.root({ phone: Boolean(phoneTo), state })}
-          style={{ left: `${x}%`, top: `${y}%`, "--family": familyColor(family), ...offsets(to, phoneTo) } as React.CSSProperties}
+          style={{ left: `${x}%`, top: `${y}%`, "--family": familyColor(family), ...offsets(to, phoneTo), ...sway(heroLabels.indexOf(label)) } as React.CSSProperties}
           onPointerEnter={() => onHover(label)}
           onPointerLeave={() => onHover(null)}
         >

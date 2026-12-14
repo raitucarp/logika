@@ -17,12 +17,12 @@ const subscribe = (notify: () => void) => {
 };
 const read = (): TopicLayout => {
   const saved = window.localStorage.getItem(KEY);
-  return isLayout(saved) ? saved : "standar";
+  return isLayout(saved) ? saved : "penuh";
 };
 
 /** The reader's chosen card width on laptops, kept on this device between visits. */
 export const useTopicLayout = () => {
-  const layout = useSyncExternalStore(subscribe, read, () => "standar" as TopicLayout);
+  const layout = useSyncExternalStore(subscribe, read, () => "penuh" as TopicLayout);
   const choose = (next: TopicLayout) => {
     window.localStorage.setItem(KEY, next);
     window.dispatchEvent(new Event(CHANGED));

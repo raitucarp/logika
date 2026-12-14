@@ -4,10 +4,10 @@ export const homeHero = {
   // overflow-clip, not hidden: a hidden box is a scroll container and would capture the scroll timelines.
   section: cva("almanac-hero-mesh relative isolate overflow-clip border-b border-line"),
   // Room under the buttons for the shore, the one band of the panorama the card never covers.
-  grid: cva("pointer-events-none relative z-10 mx-auto max-w-7xl px-3 pb-[19rem] pt-8 sm:px-6 sm:pb-[24rem] sm:pt-16 lg:pb-52 lg:pt-20"),
+  grid: cva("pointer-events-none relative z-10 mx-auto max-w-7xl px-3 pb-[19rem] pt-8 sm:px-6 sm:pb-[24rem] sm:pt-16 lg:pb-72 lg:pt-12"),
   // A frosted card so the copy and buttons stay crisp over the panorama.
   copy: cva(
-    "hero-copy pointer-events-auto max-w-2xl space-y-6 rounded-[2rem] bg-canvas/70 p-5 shadow-[var(--shadow-tactile)] ring-1 ring-line backdrop-blur-md backdrop-saturate-150 sm:p-8 lg:max-w-[48%] lg:bg-canvas/60"
+    "hero-copy pointer-events-auto max-w-2xl space-y-6 rounded-[2rem] bg-canvas/55 p-5 shadow-[var(--shadow-tactile)] ring-1 ring-line backdrop-blur-md backdrop-saturate-150 sm:p-8 lg:max-w-[48%] lg:bg-canvas/40"
   ),
   ctas: cva("flex flex-wrap items-center gap-3 pt-2"),
 };
@@ -44,25 +44,23 @@ export const heroArt = {
         mid: "hero-tone-mid",
         village: "art-adaptive-soft",
         front: "art-adaptive-soft",
-        lit: "art-adaptive-soft",
       },
     },
   }),
   // On laptops a left-to-right wash backs up the frosted card; on phones the card alone is enough.
   readingWash: cva(
-    "absolute inset-x-0 top-0 hidden lg:block lg:h-[80%] lg:w-[58%] lg:bg-gradient-to-r lg:from-canvas/85 lg:via-canvas/40 lg:[mask-image:linear-gradient(to_bottom,#000_55%,transparent)]"
+    "absolute inset-x-0 top-0 hidden lg:block lg:h-[80%] lg:w-[58%] lg:bg-gradient-to-r lg:from-canvas/60 lg:via-canvas/25 lg:[mask-image:linear-gradient(to_bottom,#000_55%,transparent)]"
   ),
   floorFade: cva("absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-canvas to-transparent sm:h-24"),
 };
 
-/** The hover spotlight: a veil over the whole panorama and the hovered element lifted above it. */
+/** The hover spotlight: a veil over the whole panorama and the hovered element's cut-out lifted above it,
+ * ringed in its family colour by a CSS glow (.hero-spot in globals.css). */
 export const heroSpot = {
   veil: cva("absolute inset-0 bg-canvas/65 transition-opacity duration-300", {
     variants: { on: { true: "opacity-100", false: "opacity-0" } },
   }),
-  glow: cva(
-    "transition-opacity duration-300 [filter:drop-shadow(0_0_1.5px_var(--family))_drop-shadow(0_0_10px_var(--family))]",
-    { variants: { on: { true: "opacity-100", false: "opacity-0" } } }
-  ),
-  cut: cva("transition-[clip-path] duration-300"),
+  sprite: cva("hero-spot absolute max-w-none transition-opacity duration-300", {
+    variants: { on: { true: "opacity-100", false: "opacity-0" } },
+  }),
 };
