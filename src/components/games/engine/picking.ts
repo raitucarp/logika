@@ -5,6 +5,12 @@ import type { TileCoord } from "./types";
 const pickableAncestor = (obj: THREE.Object3D | null): THREE.Object3D | null =>
   !obj ? null : obj.userData.pick ? obj : pickableAncestor(obj.parent);
 
+/** True when the object and every ancestor are visible (three's raycaster ignores `visible`). */
+const shown = (obj: THREE.Object3D | null): boolean => !obj || (obj.visible && shown(obj.parent));
+
+/** A label drawn over the scene (depth test off): it is seen on top, so it wins the pick. */
+const overlay = (obj: THREE.Object3D) => obj instanceof THREE.Sprite && !obj.material.depthTest;
+
 export function createPicker(camera: THREE.Camera, canvas: HTMLCanvasElement, root: THREE.Object3D) {
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -18,7 +24,10 @@ export function createPicker(camera: THREE.Camera, canvas: HTMLCanvasElement, ro
 
   const pick = (clientX: number, clientY: number, targets?: THREE.Object3D[]) => {
     const hits = aim(clientX, clientY).intersectObjects(targets ?? root.children, true);
-    const hit = hits.find((h) => pickableAncestor(h.object) && h.object.visible);
+    const live = hits.filter((h) => pickableAncestor(h.object) && shown(h.object));
+    // Then anything flagged `pickFirst` (a boat over its berth's wide hit box), then the nearest.
+    const first = (h: THREE.Intersection) => pickableAncestor(h.object)?.userData.pickFirst === true;
+    const hit = live.find((h) => overlay(h.object)) ?? live.find(first) ?? live[0];
     return hit ? pickableAncestor(hit.object) : null;
   };
 

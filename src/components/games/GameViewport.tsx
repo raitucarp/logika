@@ -83,7 +83,8 @@ export function GameViewport({ game, levelIndex, runId, active, onEvent, childre
   const onPointerMove = (e: React.PointerEvent) => send("move", e);
   const onPointerUp = (e: React.PointerEvent) => send("up", e);
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (sessionRef.current?.onKey?.(e.key)) e.preventDefault();
+    const heldConfirm = e.repeat && (e.key === " " || e.key === "Enter");
+    if (heldConfirm || sessionRef.current?.onKey?.(e.key)) e.preventDefault();
   };
 
   return (

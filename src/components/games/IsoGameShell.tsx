@@ -17,7 +17,8 @@ import {
   withResult,
 } from "./game-progress";
 
-const TOAST_MS = 2200;
+/** Long explanations stay up longer: about 55 ms a character, between 2.2 s and 7 s. */
+const toastMs = (text: string) => Math.min(7000, Math.max(2200, 900 + text.length * 55));
 
 export function IsoGameShell({ game }: { game: GameDefinition }) {
   const progress = useSyncExternalStore(
@@ -45,7 +46,7 @@ export function IsoGameShell({ game }: { game: GameDefinition }) {
         .with({ type: "toast" }, (e) => {
           window.clearTimeout(toastTimer.current);
           setToast({ text: e.text, tone: e.tone, id: Date.now() });
-          toastTimer.current = window.setTimeout(() => setToast(null), TOAST_MS);
+          toastTimer.current = window.setTimeout(() => setToast(null), toastMs(e.text));
         })
         .with({ type: "win" }, (e) => {
           commitProgress(game.sectionSlug, withResult(getProgressSnapshot(game.sectionSlug), level.id, e.stars));
