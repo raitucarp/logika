@@ -2,13 +2,15 @@ export const INLINE_MATH_PATTERN =
   /(\$[^$]+\$|`[^`]+`|[⋃⋂]_\{[^}]+\}\s*[A-Za-z](?:_[A-Za-z0-9]+)?|[⋃⋂][A-Z]\b|len\([^)]+\)(?:\s*=\s*\d+)?|\|℘\([^)]+\)\|\s*=\s*2[ⁿn\d]*|℘\(\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}\)|℘\([^)]+\)|\([∀∃][^)]+\)(?:[^\s.,;!?()]+)?|[∀∃][a-z]\([^)]+\)|[ℕℤℚℝ𝔹](?:\+|⁺|\*|\^ω)?(?:\s*[⊊⊆⊂=≠\\]\s*[ℕℤℚℝ𝔹](?:\+|⁺|\*|\^ω)?)+|\(-∞,\s*∞\)|[A-Za-zℕℤℚℝ𝔹]\^ω|[A-Za-z𝔹]\*|[A-Za-z]_[A-Za-z0-9]+|[A-Z]\s*=\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}(?:\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*|\{[^{}]+\}\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z∅ℕℤℚℝ𝔹]|\b[A-Za-z0-9/√πΛ-]+\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z0-9∅ℕℤℚℝ𝔹Λ]+(?:\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z0-9∅ℕℤℚℝ𝔹Λ]+)*|\b\d+\s*=\s*\d+(?:\s*[+×]\s*\d+)+\b|\b\d+\s*[≤<]\s*[a-z]\s*[≤<]\s*\d+\b|φ\([^)]+\)|2[ⁿ⁰¹²³⁴]|√\d+|[ℕℤℚℝ𝔹][⁺*]?|[∅∈∉⊆⊊⊈∪∩⋃⋂↔→⇒⇔∧∨∀∃Λπ∞])/gu;
 
 export const TOKEN_SPLIT_PATTERN =
-  /([⋃⋂]_\{[^}]+\}|(?:Id|[A-Za-z\]≡≢])_(?:[A-Za-z0-9]+|[ℕℤℚℝ])|[A-Za-zℕℤℚℝ𝔹]\^[ωnkm+\d-]+|[A-Za-z𝔹]\*|\blen\b|\{|\}|\(|\)|\||[⟨⟩‖]|[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<¬∤≼⊑⋢≮↾∘]|[∀∃℘φ∅Λℕℤℚℝ𝔹π∞]|√\d+|\b\d+[ⁿ⁰¹²³⁴]?\b|\b[A-Za-z]\b)/gu;
+  /([A-Za-z]\u0304|[⋃⋂]_\{[^}]+\}|(?:Id|[A-Za-z\]≡≢])_(?:[A-Za-z0-9]+|[ℕℤℚℝ])|(?:[A-Za-zℕℤℚℝ𝔹]|\d+)\^[ωnkm+\d-]+|[A-Za-z𝔹]\*|\blen\b|\{|\}|\(|\)|\||[⟨⟩‖⌈⌉]|[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<¬∤≼⊑⋢≮↾∘≈≉≺⋠⪯↦]|[∀∃℘φ∅Λℕℤℚℝ𝔹π∞]|√\d+|\b\d+[ⁿ⁰¹²³⁴]?\b|\b[A-Za-z]\b)/gu;
 
 export function normalizeInlineLatex(raw: string): string {
   return raw
     .replace(/^\$|\$$/g, "")
+    .replace(/\\overline\{([A-Za-z])\}/g, "$1\u0304")
     .replace(/\^\{([^}]+)\}/g, "^$1")
     .replace(/\^\*/g, "*")
+    .replace(/\)\^n\b/g, ")ⁿ")
     .replace(/\\langle/g, "⟨")
     .replace(/\\rangle/g, "⟩")
     .replace(/\\[lr]Vert/g, "‖")
@@ -34,8 +36,12 @@ export function normalizeInlineLatex(raw: string): string {
     .replace(/\\leftrightarrow/g, "↔")
     .replace(/\\rightarrow/g, "→")
     .replace(/\\(?:left|right|middle)(?![a-z])/g, "")
+    .replace(/\\lceil\s*/g, "⌈")
+    .replace(/\s*\\rceil/g, "⌉")
     .replace(/\\not\s*\\subseteq/g, "⊈")
     .replace(/\\not\s*\\subset/g, "⊄")
+    .replace(/\\not\s*\\approx|\\napprox/g, "≉")
+    .replace(/\\approx/g, "≈")
     .replace(/\\emptyset/g, "∅")
     .replace(/\\Lambda/g, "Λ")
     .replace(/\\Omega/g, "Ω")
@@ -77,6 +83,10 @@ export function normalizeInlineLatex(raw: string): string {
     .replace(/\\lnot|\\neg/g, "¬")
     .replace(/\\nmid/g, "∤")
     .replace(/\\preccurlyeq/g, "≼")
+    .replace(/\\not\s*\\preceq|\\npreceq/g, "⋠")
+    .replace(/\\preceq/g, "⪯")
+    .replace(/\\mapsto/g, "↦")
+    .replace(/\\prec\b/g, "≺")
     .replace(/\\not\s*\\sqsubseteq|\\nsqsubseteq/g, "⋢")
     .replace(/\\sqsubseteq/g, "⊑")
     .replace(/\\nless/g, "≮")
