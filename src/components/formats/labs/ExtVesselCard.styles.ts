@@ -6,7 +6,7 @@ export const extVessel = {
     defaultVariants: { isEqual: false },
   }),
   action: cva(
-    "inline-flex cursor-pointer items-center gap-1 rounded-full border border-line-strong bg-surface px-2.5 py-1 text-[11px] font-semibold",
+    "inline-flex cursor-pointer items-center gap-1 rounded-full border border-line-strong bg-surface px-2.5 py-1 text-xs font-semibold",
     {
       variants: { danger: { true: "text-rose-600", false: "" } },
       defaultVariants: { danger: false },

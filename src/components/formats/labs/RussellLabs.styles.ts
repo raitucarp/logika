@@ -33,7 +33,7 @@ export const russell = {
     defaultVariants: { final: false },
   }),
   chainIndex: cva(
-    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-elevated font-mono-code text-[11px] font-bold"
+    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-elevated font-mono-code text-xs font-bold"
   ),
   verdict: cva("rounded-2xl border border-gold p-4 text-sm font-semibold leading-relaxed text-ink surface-tint-gold/12"),
   harborLayout: cva("grid grid-cols-1 gap-4 lg:grid-cols-2"),
@@ -46,7 +46,7 @@ export const russell = {
     },
     defaultVariants: { passes: true },
   }),
-  memberTag: cva("rounded-full px-2.5 py-0.5 text-[11px] font-bold", {
+  memberTag: cva("rounded-full px-2.5 py-0.5 text-xs font-bold", {
     variants: {
       passes: { true: "bg-secondary text-white", false: "bg-elevated text-ink-muted" },
     },

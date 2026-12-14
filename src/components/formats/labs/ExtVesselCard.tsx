@@ -72,7 +72,7 @@ export function ExtVesselCard(props: ExtVesselCardProps) {
                   style={{ backgroundColor: info?.color ?? "#334155" }}
                 >
                   {getName(id)}
-                  {isDup && <span className="text-[10px] opacity-90">{config.dupTag}</span>}
+                  {isDup && <span className="text-xs opacity-90">{config.dupTag}</span>}
                 </motion.span>
               );
             })

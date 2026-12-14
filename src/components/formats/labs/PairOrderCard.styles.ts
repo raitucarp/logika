@@ -19,7 +19,7 @@ export const pairOrder = {
     },
     defaultVariants: { verdict: "neutral" },
   }),
-  verdict: cva("inline-flex rounded-full px-3 py-1 text-[11px] font-bold text-white", {
+  verdict: cva("inline-flex rounded-full px-3 py-1 text-xs font-bold text-white", {
     variants: { equal: { true: "bg-secondary", false: "bg-primary" } },
     defaultVariants: { equal: false },
   }),

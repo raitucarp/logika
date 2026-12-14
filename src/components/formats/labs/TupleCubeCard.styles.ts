@@ -10,7 +10,7 @@ export const tupleCube = {
   }),
   ladder: cva("space-y-2.5"),
   ladderRow: cva("flex flex-wrap items-center gap-1.5"),
-  ladderLength: cva("w-20 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-ink-muted"),
+  ladderLength: cva("w-20 shrink-0 text-xs font-semibold uppercase tracking-wider text-ink-muted"),
   word: cva("cursor-pointer rounded-lg border px-2.5 py-1 font-mono-code text-xs font-bold transition-all", {
     variants: {
       active: { true: "border-primary bg-primary text-white", false: "border-line bg-surface text-ink" },

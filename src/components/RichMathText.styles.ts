@@ -4,7 +4,7 @@ export const richMath = {
   /** Inline pill around a backtick literal or a highlighted math run. */
   code: cva("rounded-md border border-line bg-elevated/88 px-1.5 py-0.5 font-mono-code text-ink", {
     variants: {
-      kind: { literal: "text-[0.9em]", math: "text-[0.91em]" },
+      kind: { literal: "text-[max(0.9em,12px)]", math: "text-[max(0.91em,12px)]" },
       wrap: { none: "", nowrap: "whitespace-nowrap", anywhere: "whitespace-normal [overflow-wrap:anywhere]" },
     },
     defaultVariants: { kind: "math", wrap: "none" },

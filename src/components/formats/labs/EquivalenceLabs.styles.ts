@@ -29,7 +29,7 @@ export const eqv = {
     defaultVariants: { ok: false },
   }),
   checkNote: cva("text-xs text-ink-soft"),
-  tag: cva("rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white", {
+  tag: cva("rounded-full px-2.5 py-0.5 text-xs font-bold text-white", {
     variants: { ok: { true: "bg-secondary", false: "bg-primary" } },
     defaultVariants: { ok: false },
   }),
@@ -46,8 +46,8 @@ export const eqv = {
   nValue: cva("font-mono-code text-lg font-bold text-primary"),
   binGrid: cva("grid gap-2"),
   bin: cva("flex min-h-[7rem] flex-col gap-1.5 rounded-2xl border-[1.5px] p-2"),
-  binHead: cva("text-center text-[11px] font-bold uppercase tracking-wider"),
-  binName: cva("text-center text-[11px] font-semibold text-ink-muted"),
+  binHead: cva("text-center text-xs font-bold uppercase tracking-wider"),
+  binName: cva("text-center text-xs font-semibold text-ink-muted"),
   binBody: cva("flex flex-wrap justify-center gap-1"),
   number: cva("h-8 w-8 rounded-full border text-xs font-bold font-mono-code transition-all", {
     variants: {

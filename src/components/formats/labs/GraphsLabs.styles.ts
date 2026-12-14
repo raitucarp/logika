@@ -5,7 +5,7 @@ export const grf = {
   views: cva("grid grid-cols-1 gap-4 xl:grid-cols-3"),
   pair: cva("grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"),
   frame: cva("space-y-2 rounded-2xl border border-line bg-canvas p-3"),
-  frameTitle: cva("text-[11px] font-bold uppercase tracking-wider text-ink-muted"),
+  frameTitle: cva("text-xs font-bold uppercase tracking-wider text-ink-muted"),
   graphSvg: cva("h-auto w-full select-none"),
   hint: cva("text-center text-xs leading-relaxed text-ink-muted"),
   node: cva("outline-none transition-opacity", {

@@ -38,13 +38,13 @@ export const ops = {
   }),
   stepPower: cva("min-w-0 flex-1 overflow-x-auto"),
   chips: cva("flex flex-wrap gap-1.5"),
-  freshChip: cva("rounded-lg px-2 py-0.5 font-mono-code text-[11px] font-bold", {
+  freshChip: cva("rounded-lg px-2 py-0.5 font-mono-code text-xs font-bold", {
     variants: {
       tone: { fresh: "bg-primary text-white", none: "bg-surface text-ink-muted" },
     },
     defaultVariants: { tone: "fresh" },
   }),
-  pullChip: cva("cursor-pointer rounded-lg border px-2 py-0.5 font-mono-code text-[11px] font-bold transition-all", {
+  pullChip: cva("cursor-pointer rounded-lg border px-2 py-0.5 font-mono-code text-xs font-bold transition-all", {
     variants: {
       state: {
         idle: "border-line bg-surface text-ink",

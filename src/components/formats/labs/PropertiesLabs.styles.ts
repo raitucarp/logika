@@ -31,12 +31,12 @@ export const prop = {
       defaultVariants: { earned: false, focused: false },
     }
   ),
-  badgeShort: cva("font-mono-code text-[10px] font-bold tracking-wider", {
+  badgeShort: cva("font-mono-code text-xs font-bold tracking-wider", {
     variants: { earned: { true: "text-secondary", false: "text-ink-muted" } },
     defaultVariants: { earned: false },
   }),
   badgeName: cva("text-xs font-bold text-ink"),
-  badgeState: cva("text-[10px] font-semibold uppercase tracking-wider", {
+  badgeState: cva("text-xs font-semibold uppercase tracking-wider", {
     variants: { earned: { true: "text-secondary", false: "text-primary" } },
     defaultVariants: { earned: false },
   }),
@@ -58,7 +58,7 @@ export const prop = {
     },
     defaultVariants: { ok: false },
   }),
-  checkTag: cva("rounded-full px-2.5 py-0.5 text-[11px] font-bold", {
+  checkTag: cva("rounded-full px-2.5 py-0.5 text-xs font-bold", {
     variants: {
       want: { true: "bg-secondary text-white", false: "bg-primary text-white" },
     },

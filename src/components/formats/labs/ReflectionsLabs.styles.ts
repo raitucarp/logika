@@ -21,7 +21,7 @@ export const refl = {
   hint: cva("text-xs leading-relaxed text-ink-muted"),
   memberRow: cva("space-y-1 rounded-xl border border-line bg-canvas px-3 py-2"),
   memberTex: cva("overflow-x-auto text-sm"),
-  crossRead: cva("flex flex-wrap items-center gap-1.5 text-[11px] text-ink-muted"),
+  crossRead: cva("flex flex-wrap items-center gap-1.5 text-xs text-ink-muted"),
   formula: cva("overflow-x-auto rounded-xl bg-elevated px-4 py-3 text-center text-sm"),
   note: cva("rounded-2xl bg-elevated p-4 text-sm leading-relaxed text-ink-soft"),
   verdict: cva("rounded-2xl border border-gold p-4 text-sm font-semibold leading-relaxed text-ink surface-tint-gold/12"),
@@ -60,7 +60,7 @@ export const refl = {
     defaultVariants: { final: false },
   }),
   chainIndex: cva(
-    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-elevated font-mono-code text-[11px] font-bold"
+    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-elevated font-mono-code text-xs font-bold"
   ),
   /** Sentence builder tiles. */
   tile: cva("inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-[1.5px] px-3 py-1.5 text-sm font-semibold transition-all", {
@@ -73,7 +73,7 @@ export const refl = {
     },
     defaultVariants: { kind: "name", disabled: false },
   }),
-  tileTag: cva("rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider", {
+  tileTag: cva("rounded-full px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider", {
     variants: { kind: { name: "bg-secondary text-white", predicate: "bg-gold text-slate-950" } },
     defaultVariants: { kind: "name" },
   }),

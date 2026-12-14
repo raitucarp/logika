@@ -21,5 +21,5 @@ export const subsetsPower = {
       defaultVariants: { size: 0, fresh: false },
     }
   ),
-  meta: cva("font-sans text-[10px] font-normal text-ink-muted"),
+  meta: cva("font-sans text-xs font-normal text-ink-muted"),
 };

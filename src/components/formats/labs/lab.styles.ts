@@ -17,7 +17,7 @@ export const lab = {
   }),
   label: cva("font-semibold text-ink-muted", {
     variants: {
-      size: { xs: "text-[11px]", sm: "text-xs" },
+      size: { xs: "text-xs", sm: "text-xs" },
       caps: { true: "uppercase tracking-wider", false: "" },
     },
     defaultVariants: { size: "sm", caps: false },
@@ -97,7 +97,7 @@ export const lab = {
   }),
   /** Framed Three.js stage with a floating caption. */
   stageFrame: cva("relative overflow-hidden rounded-2xl border border-line-strong"),
-  stageCaption: cva("rounded-full px-3 py-1 text-[11px]", {
+  stageCaption: cva("rounded-full px-3 py-1 text-xs", {
     variants: {
       tone: {
         glass: "bg-black/60 text-white/90 backdrop-blur-xs",

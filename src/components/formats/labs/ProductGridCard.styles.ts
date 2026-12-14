@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority";
 
 export const productGrid = {
   grid: cva("grid gap-1.5 overflow-x-auto"),
-  corner: cva("flex items-end justify-center pb-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted"),
+  corner: cva("flex items-end justify-center pb-1 text-xs font-semibold uppercase tracking-wider text-ink-muted"),
   /** Column / row heads carry the set colour of the axis they belong to. */
   head: cva("flex items-center justify-center rounded-xl px-2 py-1.5 font-mono-code text-xs font-bold text-white", {
     variants: { axis: { setA: "bg-[#F06449]", setB: "bg-[#0f766e]" } },

@@ -10,11 +10,11 @@ export const formatNav = {
     variants: { tone: { primary: "text-primary", secondary: "text-secondary" } },
     defaultVariants: { tone: "primary" },
   }),
-  kicker: cva("text-[11px] uppercase tracking-wider text-ink-muted"),
+  kicker: cva("text-xs uppercase tracking-wider text-ink-muted"),
   title: cva("truncate text-sm font-semibold"),
   toc: cva(
     "paper-inset flex flex-col items-center justify-center rounded-2xl p-4 text-center transition-opacity hover:opacity-85"
   ),
   tocIcon: cva("mb-1 h-4 w-4 text-ink-muted"),
-  tocSub: cva("max-w-full truncate text-[11px] text-ink-muted"),
+  tocSub: cva("max-w-full truncate text-xs text-ink-muted"),
 };

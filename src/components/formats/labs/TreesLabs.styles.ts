@@ -20,7 +20,7 @@ export const tre = {
   }),
   conditionHead: cva("flex items-center justify-between gap-2"),
   conditionName: cva("font-display text-sm font-bold"),
-  statusTag: cva("rounded-full px-2.5 py-0.5 text-[11px] font-bold", {
+  statusTag: cva("rounded-full px-2.5 py-0.5 text-xs font-bold", {
     variants: {
       status: {
         holds: "bg-secondary text-white",
@@ -67,7 +67,7 @@ export const tre = {
     defaultVariants: { state: "idle" },
   }),
   choiceId: cva("font-mono-code text-xs font-bold text-ink"),
-  choiceTag: cva("text-[11px] font-semibold", {
+  choiceTag: cva("text-xs font-semibold", {
     variants: { infinite: { true: "text-secondary", false: "text-ink-muted" } },
     defaultVariants: { infinite: false },
   }),
