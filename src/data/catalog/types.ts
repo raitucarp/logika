@@ -36,6 +36,8 @@ export interface SectionNode {
   slug: string;
   title: string;
   shortTitle: string;
+  /** The textbook's term for the topic, when the shown title is a friendlier one; used in search titles. */
+  formalTitle?: string;
   originalTitle: string;
   texPath: string;
   githubUrl: string;

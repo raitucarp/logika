@@ -37,11 +37,15 @@ export function partSeo(part: PartNode): { metadata: Metadata; jsonLd: object[] 
   };
 }
 
+/** Shown title plus the textbook term in brackets, so searches for the term still find the page. */
+const searchTitle = (section: SectionNode) =>
+  section.formalTitle ? `${section.title} (${section.formalTitle})` : section.title;
+
 export function sectionSeo(part: PartNode, section: SectionNode, topic?: TopicContent) {
   const path = slashed(getSectionUrl(section));
   const description = sectionDescription(section);
   const metadata = buildPageMetadata({
-    title: `${section.title}${seoPages.sectionTitleSuffix}`,
+    title: `${searchTitle(section)}${seoPages.sectionTitleSuffix}`,
     description,
     path,
     imageKey: section.slug,
@@ -68,7 +72,7 @@ export function formatSeo(part: PartNode, section: SectionNode, fmt: FormatDefin
   const path = slashed(getSectionUrl(section, fmt.slug));
   const sectionPath = slashed(getSectionUrl(section));
   const { label, note } = formatCopy(fmt);
-  const title = `${section.title}${seoPages.formatTitleSeparator}${label}`;
+  const title = `${searchTitle(section)}${seoPages.formatTitleSeparator}${label}`;
   const description = `${sectionDescription(section)} ${note}`;
   const metadata = buildPageMetadata({
     title,
