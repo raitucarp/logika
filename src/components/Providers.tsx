@@ -60,9 +60,11 @@ function RuntimeHydrator({ children }: { children: React.ReactNode }) {
   }, [setGamification]);
 
   useEffect(() => {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
+    if (!("serviceWorker" in navigator)) return;
+    // Only a built site gets the worker: in development a chunk keeps its name while its code changes, so a
+    // cached copy would hide edits. A worker left over from an earlier build is removed.
+    if (process.env.NODE_ENV === "production") navigator.serviceWorker.register("/sw.js").catch(() => {});
+    else navigator.serviceWorker.getRegistrations().then((all) => all.forEach((reg) => reg.unregister()));
   }, []);
 
   useEffect(() => {
