@@ -12,14 +12,13 @@ import { flatMap } from "lodash-es";
 
 const read = (p) => JSON.parse(readFileSync(p, "utf8"));
 const seo = read("src/data/copy/seo.json");
-const pages = read("src/data/copy/pages.json");
 const catalog = read("src/data/catalog/parts.json");
 const parts = Array.isArray(catalog) ? catalog : catalog.parts;
-const { dir, width, height, siteImage, mapImage } = seo.og;
+const { dir, width, height, siteImage, siteSource, mapImage } = seo.og;
 
 const liveParts = parts.filter((p) => p.status === "live");
 const jobs = [
-  [siteImage, pages.home.heroCardImage],
+  [siteImage, siteSource],
   [mapImage, "/images/site/benua-nalar.webp"],
   ...liveParts.filter((p) => p.heroImage).map((p) => [p.slug, p.heroImage]),
   ...flatMap(liveParts, (part) => flatMap(part.chapters, "sections"))
