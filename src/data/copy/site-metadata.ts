@@ -29,6 +29,8 @@ export const SITE_METADATA: Metadata = {
     description: siteCopy.twitterDescription,
     images: [defaultImage],
   },
+  // Search Console ownership: renders <meta name="google-site-verification"> on every page.
+  verification: { google: siteCopy.googleSiteVerification },
   robots: {
     index: true,
     follow: true,
