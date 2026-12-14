@@ -11,6 +11,7 @@ import { AppLink } from "@/components/ui/primitives";
 import { cardFooter, coverImage, heading } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
 import pagesCopy from "@/data/copy/pages.json";
+import { topicCardsFor } from "@/data/topic-cards";
 import { FORMAT_CARD_OBJECT_POS, FORMAT_ICONS, getFormatCardImage } from "./topic/format-card-meta";
 import { topicTocGrid as s } from "./TopicTocGrid.styles";
 
@@ -19,6 +20,7 @@ export function TopicTocGrid({ section }: { section: SectionNode }) {
   const doneCount = gamification.completedKeys.filter((k) => k.startsWith(`${section.id}:`)).length;
   const formatMap = new Map(FORMAT_SEQUENCE.map((f) => [f.slug, f]));
   const { topic } = pagesCopy;
+  const themed = topicCardsFor(section.slug);
 
   return (
     <div className="space-y-12">
@@ -38,7 +40,7 @@ export function TopicTocGrid({ section }: { section: SectionNode }) {
         <section key={group.title} className="space-y-4">
           <div>
             <h2 className="font-display text-2xl font-bold">{group.title}</h2>
-            <p className={s.groupSubtitle()}>{group.subtitle}</p>
+            <p className={s.groupSubtitle()}>{themed?.groups[group.key] ?? group.subtitle}</p>
           </div>
           <div className={s.grid()}>
             {group.slugs.map((slug) => {
@@ -47,6 +49,7 @@ export function TopicTocGrid({ section }: { section: SectionNode }) {
               const done = gamification.completedKeys.includes(`${section.id}:${fmt.slug}`);
               const img = getFormatCardImage(section, fmt.slug);
               const objPos = FORMAT_CARD_OBJECT_POS[fmt.slug] ?? "object-center";
+              const own = themed?.cards[fmt.slug];
               return (
                 <motion.div
                   key={fmt.slug}
@@ -72,10 +75,11 @@ export function TopicTocGrid({ section }: { section: SectionNode }) {
                     </div>
                     <div className={s.body()}>
                       <div>
-                        <h3 className={heading({ level: "sm", className: "leading-snug" })}>{fmt.title}</h3>
-                        <p className={s.description()}>{fmt.description}</p>
+                        {own && <span className={s.formatLabel()}>{fmt.title}</span>}
+                        <h3 className={heading({ level: "sm", className: "leading-snug" })}>{own?.title ?? fmt.title}</h3>
+                        <p className={s.description()}>{own?.description ?? fmt.description}</p>
                       </div>
-                      <div className={cn(cardFooter({ size: "sm" }), "text-[11px]")}>
+                      <div className={cn(cardFooter({ size: "sm" }), "text-[12px]")}>
                         <span className={s.xp()}>
                           <GiSparkles className="h-3 w-3" /> +{fmt.xp} {topic.pointsUnit}
                         </span>

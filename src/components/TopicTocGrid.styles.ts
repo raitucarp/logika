@@ -15,10 +15,11 @@ export const topicTocGrid = {
   media: cva("relative h-36 overflow-hidden"),
   scrim: cva("absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"),
   indexBadge: cva(
-    "absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-xs"
+    "absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[12px] font-bold text-white backdrop-blur-xs"
   ),
   doneBadge: cva("absolute right-2.5 top-2.5 rounded-full bg-secondary p-0.5 text-white"),
   body: cva("flex flex-1 flex-col justify-between gap-3 p-4"),
-  description: cva("mt-1.5 line-clamp-3 text-xs leading-relaxed text-ink-soft"),
+  formatLabel: cva("mb-1 block text-[12px] font-bold uppercase tracking-[0.14em] text-gold"),
+  description: cva("mt-1.5 text-xs leading-relaxed text-ink-soft"),
   xp: cva("inline-flex items-center gap-1 font-semibold text-gold"),
 };
