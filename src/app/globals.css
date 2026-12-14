@@ -411,6 +411,148 @@ body::before {
   border: 1px solid var(--border-hairline);
 }
 
+/* Home hero: the panorama is whole from the first paint and never still. Each layer breathes on its own
+   time-based loop (transform: sway and bob, slower the farther it is), while the stage's view timeline adds
+   the scroll part on separate properties (translate, scale): as the hero scrolls away the far layers trail
+   behind and the near ones swell toward the reader. --d is a layer's nearness, 0 far to 1 near.
+   The hero's grid (almanac-hero-mesh) stays visible behind every layer.
+   Browsers without scroll timelines get the scroll part from useHeroScrollFallback. */
+.hero-stage {
+  --hero-fall: 130px;
+  --hero-swell: 0.08;
+  container-type: size;
+}
+
+/* On laptops the layers are laid out in a frame no wider than 1.9 times the stage's height, centred,
+   so a wide screen gets the same picture with margins instead of a stretched one; --edge then
+   softens the layers' cut sides into those margins (0 while the frame fills the screen). */
+.hero-layer {
+  --frame: min(100cqw, 190cqh);
+  --gutter: calc((100cqw - var(--frame)) / 2);
+  --edge: clamp(0px, calc((100cqw - 190cqh) / 2), 64px);
+  --edges: linear-gradient(to right, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
+}
+
+.hero-layer > img {
+  mask-image: var(--edges);
+}
+
+@media (min-width: 1024px) {
+  .hero-stage {
+    --hero-fall: 240px;
+    --hero-swell: 0.12;
+  }
+}
+
+.hero-layer {
+  transform-origin: 50% 100%;
+}
+
+.hero-layer[data-layer="sky"] { --sway: 12px; --bob: 0px; --idle: 28s; }
+.hero-layer[data-layer="far"] { --sway: -6px; --bob: -3px; --idle: 15s; }
+.hero-layer[data-layer="mid"] { --sway: 8px; --bob: -2px; --idle: 12s; }
+.hero-layer[data-layer="village"] { --sway: -5px; --bob: -4px; --idle: 9s; }
+.hero-layer[data-layer="front"] { --sway: 4px; --bob: 3px; --idle: 7s; }
+
+@keyframes hero-idle {
+  from {
+    transform: translate3d(calc(var(--sway) * -1), 0, 0);
+  }
+  to {
+    transform: translate3d(var(--sway), var(--bob), 0);
+  }
+}
+
+@keyframes hero-depth {
+  exit 0% {
+    translate: 0 0;
+    scale: 1;
+  }
+  exit 100% {
+    translate: 0 calc((1 - var(--d)) * var(--hero-fall));
+    scale: calc(1 + var(--d) * var(--hero-swell));
+  }
+}
+
+@keyframes hero-copy-out {
+  exit 0% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  exit 100% {
+    translate: 0 -48px;
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-layer {
+    animation: hero-idle var(--idle) ease-in-out infinite alternate;
+    will-change: transform, translate, scale;
+  }
+
+  @supports (animation-timeline: view()) {
+    .hero-stage {
+      view-timeline: --hero-stage block;
+    }
+
+    .hero-layer {
+      animation:
+        hero-depth linear both,
+        hero-idle var(--idle) ease-in-out infinite alternate;
+      animation-timeline: --hero-stage, auto;
+    }
+
+    .hero-copy {
+      view-timeline: --hero-copy block;
+      animation: hero-copy-out linear both;
+      animation-timeline: --hero-copy;
+    }
+  }
+}
+
+.hero-stage {
+  animation: hero-in 0.9s ease-out both;
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The sky's paper is lifted to alpha (the page grid shows through); at night its stars and islands
+   turn light on the ink-blue page while keeping their hues */
+.dark .hero-sky,
+[data-mode="dark"] .hero-sky {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92);
+}
+
+/* Aerial perspective: the far ridge and middle hills melt into the ground at their foot and lose
+   colour with distance; in the dark they sink toward the night instead of glowing. */
+.hero-layer > .hero-tone-far {
+  mask-image: linear-gradient(to bottom, #000 75%, transparent), var(--edges);
+  mask-composite: intersect;
+}
+.hero-layer > .hero-tone-mid {
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 98%), var(--edges);
+  mask-composite: intersect;
+  filter: saturate(0.55) brightness(1.1);
+}
+.dark .hero-tone-far,
+[data-mode="dark"] .hero-tone-far {
+  filter: brightness(0.5) saturate(0.8);
+}
+.dark .hero-tone-mid,
+[data-mode="dark"] .hero-tone-mid {
+  filter: brightness(0.62) saturate(0.6);
+}
+
+.dark .art-adaptive-soft,
+[data-mode="dark"] .art-adaptive-soft {
+  filter: brightness(0.86) saturate(1.04);
+}
+
 /* Softens warm parchment illustrations in dark mode so they never look like harsh white stickers */
 .dark .art-adaptive,
 [data-mode="dark"] .art-adaptive {
