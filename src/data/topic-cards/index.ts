@@ -16,6 +16,8 @@ import operasiRelasi from "./operasi-relasi.json";
 
 /** A card's own title and blurb on one topic's contents page. */
 export interface TopicCard {
+  /** Replaces the format name above the title, e.g. the kind of game this topic offers. */
+  label?: string;
   title: string;
   description: string;
 }

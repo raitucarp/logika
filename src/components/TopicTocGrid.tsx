@@ -75,7 +75,7 @@ export function TopicTocGrid({ section }: { section: SectionNode }) {
                     </div>
                     <div className={s.body()}>
                       <div>
-                        {own && <span className={s.formatLabel()}>{fmt.title}</span>}
+                        {own && <span className={s.formatLabel()}>{own.label ?? fmt.title}</span>}
                         <h3 className={heading({ level: "sm", className: "leading-snug" })}>{own?.title ?? fmt.title}</h3>
                         <p className={s.description()}>{own?.description ?? fmt.description}</p>
                       </div>
