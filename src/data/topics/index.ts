@@ -13,6 +13,12 @@ import { URUTAN_TOPIC } from "./urutan";
 import { GRAF_TOPIC } from "./graf";
 import { POHON_TOPIC } from "./pohon";
 import { OPERASI_RELASI_TOPIC } from "./operasi-relasi";
+import { DASAR_FUNGSI_TOPIC } from "./dasar-fungsi";
+import { JENIS_FUNGSI_TOPIC } from "./jenis-fungsi";
+import { FUNGSI_SEBAGAI_RELASI_TOPIC } from "./fungsi-sebagai-relasi";
+import { INVERS_FUNGSI_TOPIC } from "./invers-fungsi";
+import { KOMPOSISI_FUNGSI_TOPIC } from "./komposisi-fungsi";
+import { FUNGSI_PARSIAL_TOPIC } from "./fungsi-parsial";
 
 export const PILOT_TOPICS: Record<string, TopicContent> = {
   ekstensionalitas: EKSTENSIONALITAS_TOPIC,
@@ -29,6 +35,12 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   graf: GRAF_TOPIC,
   pohon: POHON_TOPIC,
   "operasi-relasi": OPERASI_RELASI_TOPIC,
+  "dasar-fungsi": DASAR_FUNGSI_TOPIC,
+  "jenis-fungsi": JENIS_FUNGSI_TOPIC,
+  "fungsi-sebagai-relasi": FUNGSI_SEBAGAI_RELASI_TOPIC,
+  "invers-fungsi": INVERS_FUNGSI_TOPIC,
+  "komposisi-fungsi": KOMPOSISI_FUNGSI_TOPIC,
+  "fungsi-parsial": FUNGSI_PARSIAL_TOPIC,
 };
 
 export function getTopicContentBySlug(slug: string): TopicContent | undefined {

@@ -1,0 +1,67 @@
+/** Game-wide wording keys of "Canting Satu Titik" (values live in the game JSON `labels`). */
+
+type Notes = Record<"noteCol" | "noteRow" | "noteChip" | "noteChipZero" | "noteFixed" | "noteCelup" | "noteTerima" | "noteSerah", string>;
+type ClueNotes = Record<"noteValue" | "noteImage" | "noteRange" | "noteRestrict", string>;
+type Clues = Record<"clueValue" | "clueImage" | "clueRange" | "clueRestrict", string>;
+type Wrongs = Record<"wrongEmpty" | "wrongCount" | "wrongValue" | "wrongImage" | "wrongRange" | "wrongRestrict", string>;
+
+export interface Labels extends Notes, ClueNotes, Clues, Wrongs {
+  hudWax: string;
+  hudLifts: string;
+  hudChances: string;
+  hudStep: string;
+  hudColumns: string;
+  listJoin: string;
+  whoDarsih: string;
+  whoLaras: string;
+  whoLiong: string;
+  introFormat: string;
+  captionDomain: string;
+  captionCodomain: string;
+  chipHead: string;
+  signDefault: string;
+  statusOk: string;
+  statusOpen: string;
+  statusBad: string;
+  ruleLine: string;
+  btnCelup: string;
+  inspectLine: string;
+  inspectClick: string;
+  inspectFound: string;
+  btnTerima: string;
+  cutSet: string;
+  cutLeft: string;
+  imageSet: string;
+  imageAll: string;
+  imageClick: string;
+  imagePick: string;
+  imageNone: string;
+  btnSerah: string;
+  optionFormat: string;
+  toastTaken: string;
+  toastLifted: string;
+  toastNoLift: string;
+  toastNoWax: string;
+  toastAllFilled: string;
+  dyed: string;
+  goodAccept: string;
+  badAccept: string;
+  foundMany: string;
+  foundNone: string;
+  wrongCol: string;
+  alreadyFound: string;
+  rejectDone: string;
+  cutOne: string;
+  cutWrong: string;
+  cutAlready: string;
+  cutFinish: string;
+  imageMiss: string;
+  imageExtra: string;
+  imageGood: string;
+  floatGood: string;
+  floatBad: string;
+  winNote: string;
+  loseChances: string;
+  loseWax: string;
+  loseStuck: string;
+}

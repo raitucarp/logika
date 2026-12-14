@@ -24,5 +24,11 @@ export function loadGameModule(engine: GameDefinition["engine"]): Promise<AnyMod
     .with("kerabat", () => import("./kerabat").then((m) => m.kerabatGame as unknown as AnyModule))
     .with("tenun", () => import("./tenun").then((m) => m.tenunGame as unknown as AnyModule))
     .with("beringin", () => import("./beringin").then((m) => m.beringinGame as unknown as AnyModule))
+    .with("saman", () => import("./saman").then((m) => m.samanGame as unknown as AnyModule))
+    .with("kincir", () => import("./kincir").then((m) => m.kincirGame as unknown as AnyModule))
+    .with("canting", () => import("./canting").then((m) => m.cantingGame as unknown as AnyModule))
+    .with("lontara", () => import("./lontara").then((m) => m.lontaraGame as unknown as AnyModule))
+    .with("suar", () => import("./suar").then((m) => m.suarGame as unknown as AnyModule))
+    .with("sagu", () => import("./sagu").then((m) => m.saguGame as unknown as AnyModule))
     .exhaustive();
 }

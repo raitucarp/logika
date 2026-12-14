@@ -1,0 +1,48 @@
+import type * as THREE from "three";
+import type { AssemblyVariant, PartRegistrar, SharedPBRPack } from "./types";
+import { buildSpiceTrayDiorama } from "./diorama-spice-tray";
+import { buildLotusNestDiorama } from "./diorama-lotus-nest";
+import { buildBambooBeadsDiorama } from "./diorama-bamboo-beads";
+import { buildTwinPondsDiorama } from "./diorama-twin-ponds";
+import { buildCoordinateBridgeDiorama } from "./diorama-coordinate-bridge";
+import { buildMirrorVortexDiorama } from "./diorama-mirror-vortex";
+import { buildThreeObjectionsDiorama } from "./diorama-three-objections";
+import { buildWovenMatDiorama } from "./diorama-woven-mat";
+import { buildSevenBadgesDiorama } from "./diorama-seven-badges";
+import { buildSteppedTerraceDiorama } from "./diorama-stepped-terrace";
+import { buildKinVillageDiorama } from "./diorama-kin-village";
+import { buildSpiceHarborDiorama } from "./diorama-spice-harbor";
+import { buildBanyanLineageDiorama } from "./diorama-banyan-lineage";
+import { buildRelationLoomDiorama } from "./diorama-relation-loom";
+import { buildRiceMillDiorama } from "./diorama-rice-mill";
+import { buildSamanRowDiorama } from "./diorama-saman-row";
+import { buildBatikPlotDiorama } from "./diorama-batik-plot";
+import { buildLontaraLedgerDiorama } from "./diorama-lontara-ledger";
+import { buildSagoLineDiorama } from "./diorama-sago-line";
+import { buildLighthouseCodesDiorama } from "./diorama-lighthouse-codes";
+
+export type DioramaBuilder = (root: THREE.Group, pbr: SharedPBRPack, registerPart: PartRegistrar) => void;
+
+/** Which 3D diorama each rakit variant builds. A new variant is one import and one entry here. */
+export const DIORAMA_BUILDERS: Record<AssemblyVariant, DioramaBuilder> = {
+  "spice-tray": buildSpiceTrayDiorama,
+  "lotus-nest": buildLotusNestDiorama,
+  "bamboo-beads": buildBambooBeadsDiorama,
+  "twin-ponds": buildTwinPondsDiorama,
+  "coordinate-bridge": buildCoordinateBridgeDiorama,
+  "mirror-vortex": buildMirrorVortexDiorama,
+  "three-objections": buildThreeObjectionsDiorama,
+  "woven-mat": buildWovenMatDiorama,
+  "seven-badges": buildSevenBadgesDiorama,
+  "stepped-terrace": buildSteppedTerraceDiorama,
+  "kin-village": buildKinVillageDiorama,
+  "spice-harbor": buildSpiceHarborDiorama,
+  "banyan-lineage": buildBanyanLineageDiorama,
+  "relation-loom": buildRelationLoomDiorama,
+  "rice-mill": buildRiceMillDiorama,
+  "saman-row": buildSamanRowDiorama,
+  "batik-plot": buildBatikPlotDiorama,
+  "lontara-ledger": buildLontaraLedgerDiorama,
+  "sago-line": buildSagoLineDiorama,
+  "lighthouse-codes": buildLighthouseCodesDiorama,
+};

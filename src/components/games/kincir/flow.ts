@@ -1,0 +1,114 @@
+import * as THREE from "three";
+import { burst, floatText, shake } from "../engine";
+import type { GameEvent, IsoStage, Tweener } from "../engine";
+import { match } from "ts-pattern";
+import { buildPar, comparePar, probePar, starsFor } from "./rules";
+import type { Scene } from "./scene";
+import { hudItems, type SessionState } from "./state";
+import { fill } from "./text";
+import { createView } from "./view";
+import type { Labels, Round, Spec } from "./types";
+
+export interface FlowDeps {
+  stage: IsoStage;
+  tween: Tweener;
+  spec: Spec;
+  labels: Labels;
+  scene: Scene;
+  state: SessionState;
+  emit: (e: GameEvent) => void;
+  alive: () => boolean;
+}
+
+export const parOf = (r: Round) =>
+  match(r)
+    .with({ kind: "build" }, buildPar)
+    .with({ kind: "probe" }, probePar)
+    .with({ kind: "compare" }, comparePar)
+    .exhaustive();
+
+/**
+ * The level as a row of order cards. The flow owns Acil Galuh's patience,
+ * the steps and their par, the HUD (re-sent after every change), the board
+ * refresh, and how a card and the level end; the card actions live in
+ * build.ts and probe.ts.
+ */
+export function createFlow(d: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, emit } = d;
+  const { palette } = stage;
+  const round = () => spec.rounds[state.round] ?? spec.rounds[0];
+  const view = createView(scene, labels, state, round);
+  // Hover notes wait while the last action's feedback is still worth reading (the shell shows one toast at a time).
+  const quiet = { until: 0 };
+  const toast = (text: string, tone: "good" | "bad" | "info") => {
+    quiet.until = Date.now() + (tone === "bad" ? 4500 : tone === "good" ? 3000 : 1800);
+    emit({ type: "toast", text, tone });
+  };
+  const note = (text: string) => Date.now() >= quiet.until && emit({ type: "toast", text, tone: "info" });
+  const changed = () => {
+    emit({ type: "hud", items: hudItems(spec, state, labels) });
+    view.sync();
+  };
+  const idle = () => !state.busy && !state.done;
+  /** A point above a piece of the site, in world space (for bursts and floating text). */
+  const above = (o: THREE.Object3D, y: number) => o.localToWorld(new THREE.Vector3(0, y, 0));
+
+  const lose = (reason: string) => {
+    if (state.done) return;
+    Object.assign(state, { done: true, busy: true });
+    changed();
+    void tween.wait(1.1).then(() => d.alive() && emit({ type: "lose", reason }));
+  };
+
+  /** A mistake explained by the concept: costs a little of Acil Galuh's patience. */
+  const penalize = (why: string) => {
+    Object.assign(state, { mistakes: state.mistakes + 1, patience: state.patience - 1 });
+    shake(stage, 0.1, 0.3);
+    floatText(stage, above(scene.panel.group, scene.plan.panel.h + 0.8), labels.floatWrong, palette.soga);
+    toast(why, "bad");
+    changed();
+    if (state.patience <= 0) lose(fill(labels.losePatience, { why }));
+  };
+
+  /** Puts a card on the board: its bins, baskets or sealed mills, and Utuh's chutes if any. */
+  const openRound = (i: number) => {
+    const r = spec.rounds[i];
+    Object.assign(state, { round: i, layout: r.kind === "build" ? (r.start ?? []) : [], chosen: null, tested: [], steps: 0, par: parOf(r), busy: false });
+    scene.setRound(r);
+    toast(fill(labels.cardIntro, { title: r.title, n: i + 1, total: spec.rounds.length }), "info");
+    changed();
+  };
+
+  /** The mill was rebuilt for a new canvas shape: the card in play comes back as it was. */
+  const resume = () => {
+    scene.setRound(round());
+    changed();
+  };
+
+  const win = () => {
+    state.done = true;
+    changed();
+    const stars = starsFor(state.mistakes, state.over, spec.slack);
+    emit({ type: "win", stars, note: fill(labels.winNote, { mistakes: state.mistakes, over: state.over }) });
+  };
+
+  /** The card is done: praise, a short pause, then the next card or the win. */
+  const finishRound = (text: string) => {
+    if (state.done) return;
+    Object.assign(state, { busy: true, chosen: null, over: state.over + Math.max(0, state.steps - state.par) });
+    burst(stage, above(scene.panel.group, scene.plan.panel.h), palette.gold, 26);
+    floatText(stage, above(scene.panel.group, scene.plan.panel.h + 0.8), labels.floatDone, palette.sage);
+    toast(text, "good");
+    changed();
+    void tween.wait(1.6).then(() => {
+      if (!d.alive() || state.done) return;
+      if (state.round + 1 >= spec.rounds.length) return win();
+      scene.emptyBaskets();
+      openRound(state.round + 1);
+    });
+  };
+
+  return { stage, tween, spec, labels, scene, state, alive: d.alive, round, toast, note, changed, idle, above, lose, penalize, openRound, resume, finishRound, view };
+}
+
+export type Flow = ReturnType<typeof createFlow>;

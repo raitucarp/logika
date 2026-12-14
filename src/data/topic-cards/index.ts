@@ -13,6 +13,12 @@ import urutan from "./urutan.json";
 import graf from "./graf.json";
 import pohon from "./pohon.json";
 import operasiRelasi from "./operasi-relasi.json";
+import dasarFungsi from "./dasar-fungsi.json";
+import jenisFungsi from "./jenis-fungsi.json";
+import fungsiSebagaiRelasi from "./fungsi-sebagai-relasi.json";
+import inversFungsi from "./invers-fungsi.json";
+import komposisiFungsi from "./komposisi-fungsi.json";
+import fungsiParsial from "./fungsi-parsial.json";
 
 /** A card's own title and blurb on one topic's contents page. */
 export interface TopicCard {
@@ -48,6 +54,12 @@ const TOPIC_CARDS: Record<string, TopicCards> = {
   graf: graf,
   pohon: pohon,
   "operasi-relasi": operasiRelasi,
+  "dasar-fungsi": dasarFungsi,
+  "jenis-fungsi": jenisFungsi,
+  "fungsi-sebagai-relasi": fungsiSebagaiRelasi,
+  "invers-fungsi": inversFungsi,
+  "komposisi-fungsi": komposisiFungsi,
+  "fungsi-parsial": fungsiParsial,
 };
 
 export const topicCardsFor = (sectionSlug: string): TopicCards | undefined => TOPIC_CARDS[sectionSlug];

@@ -1,0 +1,116 @@
+"use client";
+
+import React, { useId } from "react";
+import { includes, map, max, some } from "lodash-es";
+import { match } from "ts-pattern";
+import type { FnkMember } from "@/data/schema/function-kinds-lab";
+import type { Assignment, KindVerdict } from "./fnk-kind-math";
+import { fnk } from "./FunctionKindsLabs.styles";
+
+interface FnkArrowDiagramProps {
+  dancers: FnkMember[];
+  /** The codomain as shown (rolled mats are left out). */
+  mats: FnkMember[];
+  /** Mats rolled away from the codomain, drawn faded under the row. */
+  rolled?: FnkMember[];
+  f: Assignment;
+  verdict: KindVerdict;
+  domainLabel: string;
+  codomainLabel: string;
+  selected?: string | null;
+  onDancer?: (id: string) => void;
+  onMat?: (id: string) => void;
+}
+
+const W = 400;
+const LEFT = 118;
+const RIGHT = 282;
+const TOP = 58;
+const GAP = 44;
+const R = 15;
+const rowY = (i: number) => TOP + i * GAP;
+
+type Tone = "idle" | "warn" | "pick";
+const TONE_COLOR: Record<Tone, string> = {
+  idle: "var(--ink-secondary)",
+  warn: "var(--accent-primary)",
+  pick: "var(--accent-gold)",
+};
+const TONES: Tone[] = ["idle", "warn", "pick"];
+
+/** Two ovals like the pictures of the lesson: dancers (A) on the left, mats (B) on the right, f as arrows. */
+export function FnkArrowDiagram(props: FnkArrowDiagramProps) {
+  const { dancers, mats, rolled = [], f, verdict, domainLabel, codomainLabel, selected = null, onDancer, onMat } = props;
+  const uid = useId().replace(/:/g, "");
+  const rows = max([dancers.length, mats.length + rolled.length, 1]) ?? 1;
+  const height = TOP + (rows - 1) * GAP + 46;
+  const matY = (id: string) => rowY(map(mats, "id").indexOf(id));
+  const isShared = (mat: string) => some(verdict.shared, { mat });
+  const ovalH = (n: number) => Math.max(1, n - 1) * GAP / 2 + 30;
+  const readOnly = !onDancer;
+  const press = (fn: () => void) => (e: React.KeyboardEvent) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    fn();
+  };
+
+  return (
+    <svg viewBox={`0 0 ${W} ${height}`} className={fnk.diagramSvg()} fill="none">
+      <defs>
+        {map(TONES, (tone) => (
+          <marker key={tone} id={`${uid}-${tone}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill={TONE_COLOR[tone]} />
+          </marker>
+        ))}
+      </defs>
+      <text x={LEFT} y={22} textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--accent-secondary)">{domainLabel}</text>
+      <text x={RIGHT} y={22} textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--accent-gold)">{codomainLabel}</text>
+      <ellipse cx={LEFT} cy={rowY((dancers.length - 1) / 2)} rx={40} ry={ovalH(dancers.length)} stroke="var(--accent-secondary)" strokeWidth={2} opacity={0.5} />
+      <ellipse cx={RIGHT} cy={rowY((Math.max(mats.length, 1) - 1) / 2)} rx={40} ry={ovalH(mats.length)} stroke="var(--accent-gold)" strokeWidth={2} opacity={0.6} />
+
+      {map(dancers, (d, i) => {
+        const to = f[d.id];
+        if (!includes(map(mats, "id"), to)) return null;
+        const tone: Tone = match({ picked: selected === d.id, shared: isShared(to) })
+          .with({ picked: true }, () => "pick" as const)
+          .with({ shared: true }, () => "warn" as const)
+          .otherwise(() => "idle" as const);
+        const [y1, y2] = [rowY(i), matY(to)];
+        return (
+          <path key={d.id} d={`M${LEFT + R + 2} ${y1} C${LEFT + 80} ${y1} ${RIGHT - 80} ${y2} ${RIGHT - R - 6} ${y2}`} stroke={TONE_COLOR[tone]} strokeWidth={tone === "idle" ? 2 : 3} markerEnd={`url(#${uid}-${tone})`} />
+        );
+      })}
+
+      {map(dancers, (d, i) => (
+        <g key={d.id} role={readOnly ? undefined : "button"} tabIndex={readOnly ? undefined : 0} aria-label={d.name} className={fnk.node({ readOnly })} onClick={() => onDancer?.(d.id)} onKeyDown={readOnly ? undefined : press(() => onDancer?.(d.id))}>
+          <circle cx={LEFT} cy={rowY(i)} r={R + 5} fill={selected === d.id ? "var(--accent-gold)" : "transparent"} opacity={0.35} />
+          <circle cx={LEFT} cy={rowY(i)} r={R} fill="var(--bg-surface)" stroke={selected === d.id ? "var(--accent-gold)" : "var(--accent-secondary)"} strokeWidth={2.4} />
+          <text x={LEFT} y={rowY(i) + 5} textAnchor="middle" fontSize="16" fontWeight="700" fontStyle="italic" fill="var(--ink-primary)">{d.id}</text>
+          <text x={LEFT - R - 10} y={rowY(i) + 4} textAnchor="end" fontSize="15" fontWeight="600" fill="var(--ink-muted)">{d.name}</text>
+        </g>
+      ))}
+
+      {map(mats, (m, i) => {
+        const empty = includes(verdict.emptyMats, m.id);
+        const stroke = match({ empty, shared: isShared(m.id) })
+          .with({ empty: true }, () => "var(--accent-primary)")
+          .with({ shared: true }, () => "var(--accent-gold)")
+          .otherwise(() => "var(--accent-secondary)");
+        return (
+          <g key={m.id} role={readOnly ? undefined : "button"} tabIndex={readOnly ? undefined : 0} aria-label={m.name} className={fnk.node({ readOnly })} onClick={() => onMat?.(m.id)} onKeyDown={readOnly ? undefined : press(() => onMat?.(m.id))}>
+            <rect x={RIGHT - R} y={rowY(i) - R + 2} width={R * 2} height={R * 2 - 4} rx={5} fill={isShared(m.id) ? "color-mix(in srgb, var(--accent-gold) 30%, var(--bg-surface))" : "var(--bg-surface)"} stroke={stroke} strokeWidth={2.4} strokeDasharray={empty ? "4 3" : undefined} />
+            <text x={RIGHT} y={rowY(i) + 5} textAnchor="middle" fontSize="16" fontWeight="700" fill="var(--ink-primary)">{m.id}</text>
+            <text x={RIGHT + R + 10} y={rowY(i) + 5} fontSize="15" fontWeight="600" fill={empty ? "var(--accent-primary)" : "var(--ink-muted)"}>{m.name}</text>
+          </g>
+        );
+      })}
+
+      {map(rolled, (m, i) => (
+        <g key={m.id} opacity={0.4}>
+          <rect x={RIGHT - R} y={rowY(mats.length + i) - 8} width={R * 2} height={16} rx={8} stroke="var(--ink-muted)" strokeWidth={1.6} strokeDasharray="3 3" />
+          <text x={RIGHT + R + 10} y={rowY(mats.length + i) + 5} fontSize="15" fill="var(--ink-muted)">{m.name}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}

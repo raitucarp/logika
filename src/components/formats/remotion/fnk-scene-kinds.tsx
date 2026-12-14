@@ -1,0 +1,77 @@
+"use client";
+
+import React from "react";
+import { filter, includes, map, split, take } from "lodash-es";
+import { grow, type SceneTone } from "./prop-scene-kit";
+import { Stamp } from "./tre-scene-kit";
+import { FNK_VIEW, MappingPanel, column, type FnkSceneProps, type PanelArrow } from "./fnk-scene-kit";
+
+const PANEL_W = 250;
+const PANEL_Y = 44;
+export const ROW_GAP = 38;
+const panelX = (i: number) => 22 + i * 296;
+
+/** Dancers r, i, z, b, s and mats 1 … 5 of the story (overridable through the stage labels). */
+export const dancersOf = (t: Record<string, string>) => take(split(t.dancers ?? "r,i,z,b,s", ","), 5);
+export const matsOf = (t: Record<string, string>) => take(split(t.mats ?? "1,2,3,4,5", ","), 5);
+
+interface KindPanel {
+  title?: string;
+  stamp?: string;
+  dancers: number;
+  mats: number;
+  /** Mat index for each dancer. */
+  to: number[];
+  tone: SceneTone;
+}
+
+/**
+ * Babak 1: three rows of the story. k (mat 5 wet): no empty mat, Ilyas and Zaki share; g (Salim ill):
+ * nobody shares, mat 5 stays empty; f (the night of the performance): the perfect row.
+ */
+export function KindsScene({ frame, t }: FnkSceneProps) {
+  const dancers = dancersOf(t);
+  const mats = matsOf(t);
+  const panels: KindPanel[] = [
+    { title: t.surjTitle, stamp: t.surjStamp, dancers: 5, mats: 4, to: [0, 1, 1, 2, 3], tone: "teal" },
+    { title: t.injTitle, stamp: t.injStamp, dancers: 4, mats: 5, to: [0, 1, 2, 3], tone: "teal" },
+    { title: t.bijTitle, stamp: t.bijStamp, dancers: 5, mats: 5, to: [0, 1, 2, 3, 4], tone: "gold" },
+  ];
+  return (
+    <svg viewBox={FNK_VIEW} style={{ width: "100%", height: "100%" }}>
+      {map(panels, (panel, i) => {
+        const start = i * 20;
+        const row = take(mats, panel.mats);
+        const hit = map(panel.to, (k) => row[k]);
+        const shared = (k: number) => filter(panel.to, (m) => m === k).length > 1;
+        const arrows: PanelArrow[] = map(take(dancers, panel.dancers), (d, j) => ({
+          from: d,
+          to: row[panel.to[j]],
+          p: grow(frame, start + 4 + j * 3, start + 14 + j * 3),
+          tone: shared(panel.to[j]) && frame > start + 34 ? "gold" : "base",
+        }));
+        const ringP = grow(frame, start + 26, start + 36);
+        const right = map(column(row), (n) => ({ ...n, ring: (includes(hit, n.id) ? "teal" : "coral") as SceneTone, ringP }));
+        return (
+          <g key={panel.title ?? i}>
+            <MappingPanel
+              uid={`fnk-kind-${i}`}
+              x={panelX(i)}
+              y={PANEL_Y}
+              width={PANEL_W}
+              left={column(take(dancers, panel.dancers))}
+              right={right}
+              rightSpan={panel.mats}
+              arrows={arrows}
+              title={panel.title}
+              leftLabel={t.domainLabel}
+              rightLabel={t.codomainLabel}
+              gap={ROW_GAP}
+            />
+            <Stamp x={panelX(i) + 25} y={300} width={PANEL_W - 50} text={panel.stamp} tone={panel.tone} p={grow(frame, 76 + i * 8, 88 + i * 8)} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

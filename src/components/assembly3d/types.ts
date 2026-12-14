@@ -15,7 +15,13 @@ export type AssemblyVariant =
   | "kin-village"
   | "spice-harbor"
   | "banyan-lineage"
-  | "relation-loom";
+  | "relation-loom"
+  | "rice-mill"
+  | "saman-row"
+  | "batik-plot"
+  | "lontara-ledger"
+  | "sago-line"
+  | "lighthouse-codes";
 
 export const STAGE_TITLES: Record<AssemblyVariant, string> = assembly3dCopy.stageTitles;
 

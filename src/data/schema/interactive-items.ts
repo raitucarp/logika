@@ -125,7 +125,8 @@ export type AssemblyStageVariant =
   | "spice-tray" | "lotus-nest" | "bamboo-beads" | "twin-ponds"
   | "coordinate-bridge" | "mirror-vortex" | "three-objections"
   | "woven-mat" | "seven-badges" | "stepped-terrace"
-  | "kin-village" | "spice-harbor" | "banyan-lineage" | "relation-loom";
+  | "kin-village" | "spice-harbor" | "banyan-lineage" | "relation-loom"
+  | "rice-mill" | "saman-row" | "batik-plot" | "lontara-ledger" | "sago-line" | "lighthouse-codes";
 
 export interface AssemblyPart3D {
   stepNumber: number;

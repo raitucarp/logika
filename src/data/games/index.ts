@@ -13,8 +13,14 @@ import undak from "./urutan.json";
 import kerabat from "./relasi-ekuivalensi.json";
 import tenun from "./operasi-relasi.json";
 import beringin from "./pohon.json";
+import saman from "./jenis-fungsi.json";
+import kincir from "./dasar-fungsi.json";
+import canting from "./fungsi-sebagai-relasi.json";
+import lontara from "./invers-fungsi.json";
+import suar from "./fungsi-parsial.json";
+import sagu from "./komposisi-fungsi.json";
 
-const GAMES: GameDefinition[] = [dermaga, candi, benteng, subak, cermin, jala, pasar, tikar, pendapa, rempah, undak, kerabat, tenun, beringin] as GameDefinition[];
+const GAMES: GameDefinition[] = [dermaga, candi, benteng, subak, cermin, jala, pasar, tikar, pendapa, rempah, undak, kerabat, tenun, beringin, saman, kincir, canting, lontara, suar, sagu] as GameDefinition[];
 
 export function getGameBySection(sectionSlug: string): GameDefinition | undefined {
   return GAMES.find((game) => game.sectionSlug === sectionSlug);

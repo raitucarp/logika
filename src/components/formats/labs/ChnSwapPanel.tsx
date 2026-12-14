@@ -1,0 +1,53 @@
+"use client";
+
+import React, { useState } from "react";
+import { ArrowLeftRight } from "lucide-react";
+import { match } from "ts-pattern";
+import type { ChnChainConfig, ChnMember, ChnNames } from "@/data/schema/chains-lab";
+import { RichMathText } from "@/components/RichMathText";
+import { FngArrowDiagram } from "./FngArrowDiagram";
+import { fill } from "./fnk-kind-math";
+import { pickMembers, swapOutcome } from "./chn-chain-math";
+import type { ChainState } from "./use-chn-chain";
+import { lab } from "./lab.styles";
+import { chn } from "./ChainLabs.styles";
+
+interface ChnSwapPanelProps {
+  config: ChnChainConfig;
+  state: ChainState;
+  members: ChnMember[];
+  names: ChnNames;
+}
+
+/** Swap the order: f ∘ g (g first, then f) is often not even defined, and when it is, it is another function. */
+export function ChnSwapPanel({ config, state, members, names }: ChnSwapPanelProps) {
+  const [open, setOpen] = useState(false);
+  const outcome = swapOutcome(state.sets, state.f, state.g);
+  const bMembers = pickMembers(members, state.sets.b);
+
+  const verdict = match(outcome)
+    .with({ kind: "undefined" }, (o) => ({ tone: "bad" as const, text: fill(config.swapUndefined, { y: o.y, z: o.z }) }))
+    .with({ kind: "other-domain" }, () => ({ tone: "gold" as const, text: config.swapOtherDomain }))
+    .with({ kind: "differs" }, (o) => ({ tone: "gold" as const, text: fill(config.swapDiffers, { x: o.x, gf: o.gf, fg: o.fg }) }))
+    .with({ kind: "same" }, () => ({ tone: "ok" as const, text: config.swapSame }))
+    .exhaustive();
+
+  return (
+    <div className={chn.panel()}>
+      <button type="button" onClick={() => setOpen((o) => !o)} className={lab.toggle({ active: open, outlined: true, shape: "block" })}>
+        <ArrowLeftRight className="mr-1.5 inline h-4 w-4" />
+        <RichMathText text={open ? config.unswapLabel : config.swapLabel} />
+      </button>
+      {open && (
+        <>
+          {outcome.kind !== "undefined" && (
+            <div className={chn.frame()}>
+              <FngArrowDiagram domain={bMembers} codomain={bMembers} dots={outcome.dots} domainName={names.b} codomainName={names.b} />
+            </div>
+          )}
+          <p className={chn.verdict({ tone: verdict.tone })} aria-live="polite"><RichMathText text={verdict.text} /></p>
+        </>
+      )}
+    </div>
+  );
+}

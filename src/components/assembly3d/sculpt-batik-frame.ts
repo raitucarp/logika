@@ -1,0 +1,84 @@
+import * as THREE from "three";
+import { forEach, map } from "lodash-es";
+import { place } from "./sculpt-mirror-shelf";
+import { CLOTH_H, CLOTH_W, GRID, VALUES, cellAt, moriSheet, pole, waxDot, type BatikMats } from "./sculpt-batik-mats";
+
+/** Height of the cloth centre on the gawangan. */
+export const CLOTH_Y = 0.78;
+const SPAN = CLOTH_W / 2 + 0.16;
+const TOP = CLOTH_Y + CLOTH_H / 2 + 0.08;
+
+/** Step 1 · the pemidangan (gawangan): two bamboo posts on feet, a top rail, and a gridded mori sheet hanging from it (A × B). */
+export function makeGawangan(mats: BatikMats) {
+  const g = new THREE.Group();
+  forEach([-SPAN, SPAN], (x) => {
+    g.add(pole(mats, new THREE.Vector3(x, 0, 0), new THREE.Vector3(x, TOP + 0.06, 0), 0.032));
+    g.add(place(new THREE.BoxGeometry(0.08, 0.04, 0.42), mats.darkTeak, x, 0.02, 0));
+  });
+  g.add(pole(mats, new THREE.Vector3(-SPAN - 0.06, TOP, 0), new THREE.Vector3(SPAN + 0.06, TOP, 0), 0.026));
+  const sheet = moriSheet(mats);
+  sheet.position.y = CLOTH_Y;
+  g.add(sheet);
+  forEach([-1, 1], (s) => g.add(place(new THREE.TorusGeometry(0.03, 0.008, 6, 14), mats.iron, s * (CLOTH_W / 2 - 0.05), TOP - 0.03, 0)));
+  return g;
+}
+
+/** A copper canting with a bamboo handle, lying with its spout down. */
+function canting(mats: BatikMats) {
+  const g = new THREE.Group();
+  g.add(place(new THREE.SphereGeometry(0.045, 16, 10), mats.copper, 0, 0, 0));
+  const spout = place(new THREE.ConeGeometry(0.01, 0.07, 8), mats.copper, 0, -0.05, 0);
+  spout.rotation.x = Math.PI;
+  const handle = place(new THREE.CylinderGeometry(0.012, 0.015, 0.34, 8), mats.bamboo, 0, 0.17, 0.08);
+  handle.rotation.x = -0.45;
+  g.add(spout, handle);
+  return g;
+}
+
+/**
+ * Step 2 · the graph R_f: one wax dot in every column, in the row of f(x), with the canting and a
+ * wajan of molten wax on a clay anglo at the foot of the frame.
+ */
+export function makeWaxedGraph(mats: BatikMats) {
+  const g = new THREE.Group();
+  const sheetDots = new THREE.Group();
+  sheetDots.add(...map(VALUES, (j, i) => waxDot(mats.wax, i, j)));
+  sheetDots.position.set(0, CLOTH_Y, 0);
+  g.add(sheetDots);
+  const stove = new THREE.Group();
+  stove.add(
+    place(new THREE.CylinderGeometry(0.11, 0.14, 0.18, 18), mats.clay, 0, 0.09, 0),
+    place(new THREE.CylinderGeometry(0.14, 0.08, 0.06, 18), mats.iron, 0, 0.21, 0),
+    place(new THREE.CylinderGeometry(0.12, 0.12, 0.012, 18), mats.wax, 0, 0.235, 0)
+  );
+  stove.position.set(SPAN + 0.32, 0, 0.32);
+  const tool = canting(mats);
+  tool.position.set(SPAN + 0.32, 0.36, 0.32);
+  tool.rotation.z = 0.5;
+  g.add(stove, tool);
+  return g;
+}
+
+/**
+ * Step 3 · the light test: a glowing lantern on a stand behind the cloth, and under every column a
+ * teal tag that lights only because that column holds exactly one dot.
+ */
+export function makeLightTest(mats: BatikMats, clothZ: number) {
+  const g = new THREE.Group();
+  g.add(place(new THREE.CylinderGeometry(0.02, 0.02, CLOTH_Y, 10), mats.darkTeak, 0, CLOTH_Y / 2, 0));
+  g.add(place(new THREE.CylinderGeometry(0.12, 0.14, 0.03, 18), mats.darkTeak, 0, 0.015, 0));
+  const lantern = place(new THREE.SphereGeometry(0.1, 18, 12), mats.glow, 0, CLOTH_Y, 0);
+  const cap = place(new THREE.ConeGeometry(0.11, 0.08, 18), mats.copper, 0, CLOTH_Y + 0.13, 0);
+  const lamp = new THREE.PointLight(0xffd58a, 1.4, 2.4, 1.6);
+  lamp.position.set(0, CLOTH_Y, 0.05);
+  g.add(lantern, cap, lamp);
+  const tagY = CLOTH_Y - CLOTH_H / 2 - 0.06;
+  forEach(VALUES, (_, i) => {
+    const tag = place(new THREE.BoxGeometry(GRID.cell * 0.7, 0.05, 0.04), mats.ribbonTeal, cellAt(i, 0).x, tagY, clothZ + 0.03);
+    g.add(tag);
+  });
+  const beam = place(new THREE.CylinderGeometry(CLOTH_W / 2.4, 0.02, Math.abs(clothZ), 20, 1, true), mats.ribbonGhost, 0, CLOTH_Y, clothZ / 2);
+  beam.rotation.x = Math.PI / 2;
+  g.add(beam);
+  return g;
+}

@@ -1,0 +1,68 @@
+import * as THREE from "three";
+import type { SharedPBRPack } from "./types";
+import { createBadgeMats, type BadgeMats } from "./sculpt-badge-mats";
+import { place } from "./sculpt-mirror-shelf";
+
+/** Materials of the Lok Baintan rice mill: the badge-market bundle plus burlap, bamboo, river water, rope and padi. */
+export interface MillMats extends BadgeMats {
+  burlap: THREE.MeshStandardMaterial;
+  bamboo: THREE.MeshStandardMaterial;
+  water: THREE.MeshPhysicalMaterial;
+  rope: THREE.MeshStandardMaterial;
+  padi: THREE.MeshStandardMaterial;
+  ghost: THREE.MeshPhysicalMaterial;
+  /** Rattan seen from both sides, for the open bakul. */
+  weave: THREE.MeshStandardMaterial;
+}
+
+export function createMillMats(pbr: SharedPBRPack): MillMats {
+  const base = createBadgeMats(pbr);
+  const weave = base.rattan.clone();
+  weave.side = THREE.DoubleSide;
+  return {
+    ...base,
+    weave,
+    burlap: new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.95 }),
+    bamboo: new THREE.MeshStandardMaterial({ color: 0xb9a35a, roughness: 0.5 }),
+    water: new THREE.MeshPhysicalMaterial({ color: 0x3d7f78, roughness: 0.15, metalness: 0.05, clearcoat: 0.8, transparent: true, opacity: 0.88 }),
+    rope: new THREE.MeshStandardMaterial({ color: 0x8a6a3a, roughness: 0.85 }),
+    padi: new THREE.MeshStandardMaterial({ color: 0xe2c46a, roughness: 0.8 }),
+    ghost: new THREE.MeshPhysicalMaterial({ color: 0xf06449, roughness: 0.3, transparent: true, opacity: 0.35, depthWrite: false }),
+  };
+}
+
+/** A plump burlap sack of padi standing at (x, z) on a surface at height `base`. */
+export function makeSackMesh(mats: MillMats, x: number, z: number, base = 0.05, scale = 1) {
+  const g = new THREE.Group();
+  const body = place(new THREE.SphereGeometry(0.11, 18, 14), mats.burlap, 0, 0.11, 0);
+  body.scale.set(1, 1.25, 0.9);
+  const neck = place(new THREE.CylinderGeometry(0.03, 0.055, 0.07, 12), mats.burlap, 0, 0.255, 0);
+  const tie = place(new THREE.TorusGeometry(0.036, 0.01, 6, 14), mats.rope, 0, 0.25, 0);
+  tie.rotation.x = Math.PI / 2;
+  const tuft = place(new THREE.ConeGeometry(0.035, 0.05, 8), mats.padi, 0, 0.31, 0);
+  g.add(body, neck, tie, tuft);
+  g.scale.setScalar(scale);
+  g.position.set(x, base, z);
+  return g;
+}
+
+/** An open rattan bakul at (x, z); `filled` heaps husked rice inside. */
+export function makeBakulMesh(mats: MillMats, x: number, z: number, filled: boolean, base = 0.05) {
+  const g = new THREE.Group();
+  const wall = place(new THREE.CylinderGeometry(0.15, 0.1, 0.17, 22, 1, true), mats.weave, 0, 0.085, 0);
+  const floor = place(new THREE.CircleGeometry(0.1, 22), mats.weave, 0, 0.005, 0);
+  floor.rotation.x = -Math.PI / 2;
+  const rim = place(new THREE.TorusGeometry(0.15, 0.012, 6, 28), mats.darkTeak, 0, 0.17, 0);
+  rim.rotation.x = Math.PI / 2;
+  g.add(wall, floor, rim);
+  if (filled) {
+    const heap = place(new THREE.SphereGeometry(0.13, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), mats.padi, 0, 0.12, 0);
+    heap.scale.y = 0.55;
+    g.add(heap);
+  }
+  g.position.set(x, base, z);
+  return g;
+}
+
+/** A flat ulin board whose top is at y = 0.05. */
+export const makeMillBoard = (mats: MillMats, w: number, d: number) => place(new THREE.BoxGeometry(w, 0.05, d), mats.teak, 0, 0.025, 0);

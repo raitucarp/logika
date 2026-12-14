@@ -1,0 +1,82 @@
+import * as THREE from "three";
+import { flatMap, map, range } from "lodash-es";
+import { makeBlock, makeFigure, makeRisoMaterial, makeTree, makeWaterMaterial, shadowed } from "../engine";
+import type { GamePalette } from "../engine";
+import { makeLighthouse } from "./lighthouse";
+import type { Plan } from "./plan";
+
+/**
+ * Pulau Lengkuas at night (site frame, never framed by the camera): the
+ * dark sea, granite boulders standing in pairs at the answer line (the
+ * rocks a misled boat runs onto) and along the outer channels, the white
+ * sand island at the back with the lighthouse and casuarinas, and the
+ * jetty under the watch desk where Pak Darwis keeps the book.
+ */
+
+const GRANITE = ["#8f8a82", "#a7a096", "#b9a597"];
+const SAND = "#e6dcc2";
+const PLANK = "#8a6240";
+
+/** Rounded granite boulders sharing one geometry, three tones. */
+function makeBoulders(spots: [number, number, number, number][]) {
+  const geo = new THREE.DodecahedronGeometry(0.5, 1);
+  const mats = map(GRANITE, (color) => makeRisoMaterial({ color, halftone: 0.45, roughness: 0.95 }));
+  return map(spots, ([x, z, s, tone]) => {
+    const b = shadowed(new THREE.Mesh(geo, mats[tone % mats.length]));
+    b.position.set(x, s * 0.18, z);
+    b.scale.set(s * 1.15, s * 0.8, s);
+    b.rotation.y = x * 1.7 + z;
+    return b;
+  });
+}
+
+export function buildScenery(plan: Plan, palette: GamePalette, lanes: number) {
+  const group = new THREE.Group();
+  const { half, dxLane, approach, deskAt, desk, ui } = plan;
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(90, 70), makeWaterMaterial(palette.night, palette.nila, 1));
+  sea.rotation.x = -Math.PI / 2;
+  sea.position.set(0, -0.06, 0);
+
+  // Rocks at the answer line, between and beside the channels; more along the outer edges and round the island.
+  const lineRocks = map(range(lanes + 1), (k): [number, number, number, number] => [(k - lanes / 2) * dxLane, -0.55, 0.62, k]);
+  // On wide canvases the desk's jetty takes the right-hand edge.
+  const edges = flatMap(plan.shape === "wide" ? [-1] : [-1, 1], (side): [number, number, number, number][] => [
+    [side * (half + 0.45), approach * 0.45, 0.8, 1],
+    [side * (half + 0.7), approach + 0.2, 1.0, 2],
+  ]);
+  const island = map(range(7), (i): [number, number, number, number] => [-half - 0.6 + i * ((2 * half + 1.2) / 6), -1.45 - (i % 2) * 0.35, 1.1 + (i % 3) * 0.25, i]);
+  const boulders = makeBoulders([...lineRocks, ...edges, ...island]);
+
+  const sand = makeBlock(2 * half + 4.5, 0.2, 3.2, { color: SAND, halftone: 0.3 }, 0.6);
+  sand.position.set(0, -0.12, -3.3);
+  const light = makeLighthouse(palette);
+  light.group.position.set(-Math.min(half * 0.4, 1.2), 0.08, -3.1);
+  const trees = map(
+    [
+      [half * 0.5 + 0.6, -3.6, 1.5],
+      [half * 0.5 + 1.5, -3.0, 1.2],
+      [-half - 1.4, -3.4, 1.4],
+    ],
+    ([x, z, h]) => {
+      const t = makeTree(palette.sage, palette.clay, h);
+      t.position.set(x, 0, z);
+      return t;
+    }
+  );
+
+  // The jetty under the desk and Pak Darwis beside it.
+  const deskW = desk.w * ui;
+  const jetty = makeBlock(deskW + 0.9, 0.16, 1.3, { color: PLANK, halftone: 0.35, grid: true, gridColor: "#5b3a22" }, 0.05);
+  jetty.position.set(deskAt.x, -0.08, deskAt.z + 0.2);
+  const darwis = makeFigure(palette.nila, palette.paperDeep);
+  darwis.position.set(deskAt.x - deskW / 2 - 0.25, 0.08, deskAt.z + 0.45);
+
+  group.add(sea, ...boulders, sand, light.group, ...trees, jetty, darwis);
+  const tick = (dt: number, elapsed: number, aiming: boolean) => {
+    light.tick(dt, elapsed, aiming);
+    darwis.rotation.y = 0.4 + Math.sin(elapsed * 0.6) * 0.3;
+  };
+  return { group, light, tick };
+}
+
+export type Scenery = ReturnType<typeof buildScenery>;
