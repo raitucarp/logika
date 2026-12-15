@@ -1,7 +1,7 @@
 /**
  * Renders Open Graph / social preview images (JPEG, 1200×630) from the site's
  * existing editorial illustrations into public/og/<key>.jpg:
- *   site  → home hero card art, peta → world map,
+ *   site  → its own illustration (og.siteSource), peta → world map,
  *   <part-slug> / <section-slug> → each live part's / section's heroImage.
  * Keys must match `ogImageFor()` in src/lib/seo/urls.ts.
  * Run with `node scripts/brand/render-og.mjs` after adding a topic.
