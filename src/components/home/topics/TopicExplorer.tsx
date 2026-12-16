@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useDeferredValue, useState } from "react";
+import React, { useDeferredValue, useRef, useState } from "react";
 import { AppLink } from "@/components/ui/primitives";
 import { heading } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { ScopeMenu } from "./ScopeMenu";
 import { TopicCard } from "./TopicCard";
+import { TopicRows } from "./TopicRows";
 import { topics as s } from "./TopicExplorer.styles";
 import { TopicToolbar } from "./TopicToolbar";
 import { ALL_SCOPE, foldText, type TopicCardData, type TopicScope } from "./topicData";
@@ -25,6 +26,11 @@ export function TopicExplorer({ scopes, cards, initialScope }: Props) {
   const [scopeKey, setScopeKey] = useState(initialScope);
   const [query, setQuery] = useState("");
   const [layout, setLayout] = useTopicLayout();
+  const shelf = useRef<HTMLElement>(null);
+  const openChapter = (key: string) => {
+    setScopeKey(key);
+    shelf.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   const needle = foldText(useDeferredValue(query).trim());
   const scope = scopes.find((sc) => sc.key === scopeKey) ?? scopes[0];
   const shown = cards
@@ -32,7 +38,7 @@ export function TopicExplorer({ scopes, cards, initialScope }: Props) {
     .filter((card) => needle.split(/\s+/).every((word) => card.haystack.includes(word)));
 
   return (
-    <section className={s.section({ layout })}>
+    <section ref={shelf} className={s.section({ layout })}>
       <div className={s.header()}>
         <div>
           <div className={s.eyebrow()}>
@@ -56,6 +62,8 @@ export function TopicExplorer({ scopes, cards, initialScope }: Props) {
             {copy.soonCta}
           </AppLink>
         </div>
+      ) : shown.length && scope.key === ALL_SCOPE ? (
+        <TopicRows scopes={scopes} cards={shown} layout={layout} onSeeAll={openChapter} />
       ) : shown.length ? (
         <div className={s.grid({ layout })}>
           {shown.map((card) => (
