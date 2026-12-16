@@ -1,9 +1,9 @@
-import { map } from "lodash-es";
 import { match } from "ts-pattern";
 import { db } from "@/lib/db";
 import gamificationCopy from "@/data/copy/gamification.json";
 import type { GamificationSnapshot } from "@/store/atoms";
-import { BADGE_DEFINITIONS, type BadgeDefinition } from "./tiers";
+import type { BadgeDefinition } from "./badges";
+import { withNewBadges } from "./badge-context";
 
 export function getTodayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -36,13 +36,6 @@ function computeUpdatedStreak(lastActive: string, currentStreak: number, freezes
     .otherwise(() => keep(1));
 }
 
-/** Pure: badges the snapshot newly qualifies for, and the snapshot with them unlocked. */
-function withNewBadges(draft: GamificationSnapshot) {
-  const newBadges = BADGE_DEFINITIONS.filter((b) => !draft.unlockedBadges.includes(b.id) && b.check(draft));
-  const snapshot = { ...draft, unlockedBadges: [...draft.unlockedBadges, ...map(newBadges, "id")] };
-  return { snapshot, newBadges };
-}
-
 async function persistMeta(snap: GamificationSnapshot) {
   if (!db) return;
   await db.learnerMeta.put({
@@ -56,7 +49,15 @@ async function persistMeta(snap: GamificationSnapshot) {
   });
 }
 
+/** Loads progress and unlocks any badge already earned under the current rules (new rules, imports). */
 export async function loadGamificationSnapshot(): Promise<GamificationSnapshot> {
+  const stored = await readStoredSnapshot();
+  const { snapshot, newBadges } = withNewBadges(stored);
+  if (newBadges.length > 0) await persistMeta(snapshot);
+  return snapshot;
+}
+
+async function readStoredSnapshot(): Promise<GamificationSnapshot> {
   if (!db) return emptySnapshot();
   try {
     const [meta, completed] = await Promise.all([

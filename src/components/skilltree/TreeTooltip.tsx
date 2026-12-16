@@ -1,0 +1,41 @@
+"use client";
+
+import React from "react";
+import { NODE_BY_ID, PUBLISHED_SECTIONS, catalogPartOf } from "@/lib/curriculum/graph";
+import type { MasteryLevel, NodeStatus } from "@/lib/curriculum/mastery";
+import skilltreeCopy from "@/data/copy/skilltree.json";
+import { nodeCentre } from "./geometry";
+import { SIZE_R, nodeSize } from "./node-look";
+import { MasteryPips } from "./TreeNodeButton";
+import { statusChip } from "./status.styles";
+import { treeTooltip as s } from "./TreeTooltip.styles";
+
+const { tree, status: STATUS_LABEL, statusHint } = skilltreeCopy;
+
+/** The hover card of a game tree: it floats above the chapter and keeps its size at any zoom. */
+export function TreeTooltip({ id, status, level, below }: { id: string; status: NodeStatus; level: MasteryLevel; below: boolean }) {
+  const node = NODE_BY_ID[id];
+  const c = nodeCentre(id);
+  const realm = catalogPartOf(node.part);
+  const gap = SIZE_R[nodeSize(node)] + 14;
+  return (
+    <div className={s.root({ below })} style={{ left: c.x, top: below ? c.y + gap + 26 : c.y - gap }} role="tooltip">
+      <div className={s.header()}>
+        <span className={s.realm()}>{realm?.realmName ?? node.part}</span>
+        <span className={s.name()}>{node.name}</span>
+        <span className={s.original()}>{node.title}</span>
+      </div>
+      <div className={s.body()}>
+        <span className={s.row()}>
+          <span className={statusChip({ status })}>{STATUS_LABEL[status]}</span>
+          <MasteryPips level={level} />
+        </span>
+        <span className={s.text()}>{statusHint[status]}</span>
+        <span className={s.meta()}>
+          {PUBLISHED_SECTIONS[id]?.length ?? 0}/{node.sections.length} {tree.tooltipTopics}
+        </span>
+        <span className={s.hint()}>{tree.tooltipHint}</span>
+      </div>
+    </div>
+  );
+}

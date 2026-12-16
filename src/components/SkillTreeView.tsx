@@ -2,23 +2,20 @@
 
 import React, { useState } from "react";
 import { useAtom } from "jotai";
-import { GiOakLeaf } from "react-icons/gi";
 import { PiDownloadSimpleBold, PiUploadSimpleBold } from "react-icons/pi";
 import { gamificationAtom } from "@/store/atoms";
 import { exportProgressJson, importProgressJson } from "@/lib/gamification";
-import { PoeSkillTreeCanvas } from "@/components/PoeSkillTreeCanvas";
+import { CurriculumTree } from "@/components/skilltree/CurriculumTree";
 import { AlmanacButton } from "@/components/ui/primitives";
 import { surface, text } from "@/components/ui/recipes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { RankBanner } from "./profile/RankBanner";
-import { CompactSkillList } from "./profile/CompactSkillList";
 import { BadgesGallery } from "./profile/BadgesGallery";
 import { skillTreeView as s } from "./SkillTreeView.styles";
 
 export function SkillTreeView() {
   const [gamification, setGamification] = useAtom(gamificationAtom);
   const [importStatus, setImportStatus] = useState("");
-  const [treeViewMode, setTreeViewMode] = useState<"constellation" | "list">("constellation");
   const { view } = skilltreeCopy;
 
   async function handleExport() {
@@ -48,34 +45,8 @@ export function SkillTreeView() {
     <div className="space-y-10">
       <RankBanner gamification={gamification} />
 
-      <div className={surface({ padding: "md", className: "space-y-5" })}>
-        <div className={s.header()}>
-          <div>
-            <div className={s.titleRow()}>
-              <GiOakLeaf className="h-5 w-5 text-primary" />
-              <h2 className="font-display text-2xl font-bold">{view.heading}</h2>
-            </div>
-            <p className={text({ leading: "none", className: "max-w-2xl" })}>{view.subtitle}</p>
-          </div>
-          <div className={s.modeSwitch()}>
-            {(["constellation", "list"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setTreeViewMode(m)}
-                className={s.modeOption({ active: treeViewMode === m })}
-              >
-                {m === "constellation" ? view.constellationTab : view.listTab}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {treeViewMode === "constellation" ? (
-          <PoeSkillTreeCanvas />
-        ) : (
-          <CompactSkillList completedKeys={gamification.completedKeys} />
-        )}
+      <div className={surface({ padding: "md" })}>
+        <CurriculumTree />
       </div>
 
       <BadgesGallery unlockedBadges={gamification.unlockedBadges} />

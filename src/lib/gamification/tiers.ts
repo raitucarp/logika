@@ -1,7 +1,7 @@
 import { clamp, findLastIndex } from "lodash-es";
-import type { GamificationSnapshot } from "@/store/atoms";
 import tiersData from "@/data/gamification/tiers.json";
-import { evaluateBadgeRule, type BadgeRule } from "./badge-rules";
+
+export { BADGE_DEFINITIONS, BADGE_BY_ID, BADGE_CATEGORIES, RARITIES, type BadgeDefinition } from "./badges";
 
 export interface RankTier {
   level: number;
@@ -10,25 +10,8 @@ export interface RankTier {
   emblem: string;
 }
 
+/** Fixed thresholds: they never move as new content is published, so no learner ever loses a title. */
 export const RANK_TIERS: RankTier[] = tiersData.ranks as RankTier[];
-
-export interface BadgeDefinition {
-  id: string;
-  name: string;
-  description: string;
-  tier: "Perunggu" | "Perak" | "Emas";
-  icon: string;
-  check: (snap: GamificationSnapshot) => boolean;
-}
-
-export const BADGE_DEFINITIONS: BadgeDefinition[] = tiersData.badges.map((b) => ({
-  id: b.id,
-  name: b.name,
-  description: b.description,
-  tier: b.tier as BadgeDefinition["tier"],
-  icon: b.icon,
-  check: (snap: GamificationSnapshot) => evaluateBadgeRule(b.rule as BadgeRule, snap),
-}));
 
 export function getRankForXp(xp: number): {
   current: RankTier;

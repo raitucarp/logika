@@ -9,6 +9,8 @@ export interface Cam {
 export interface Size {
   w: number;
   h: number;
+  /** How far in a world may be zoomed, in frames covered; 3.2 unless the world says otherwise. */
+  depth?: number;
 }
 
 /** What the map's controls can ask of its camera. */
@@ -32,7 +34,7 @@ export const zoomLimits = (view: Size, world: Size) => {
   const fit = Math.min(view.w / world.w, view.h / world.h);
   const cover = Math.max(view.w / world.w, view.h / world.h);
   const min = Math.max(fit, cover * 0.62);
-  return { min, max: Math.max(cover * 3.2, min * 4), cover };
+  return { min, max: Math.max(cover * (world.depth ?? 3.2), min * 4), cover };
 };
 
 /**

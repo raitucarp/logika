@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { getFormatBySlug } from "@/data/catalog";
 import gamificationCopy from "@/data/copy/gamification.json";
 import type { GamificationSnapshot } from "@/store/atoms";
 import { getTodayIso, loadGamificationSnapshot } from "./actions";
@@ -32,7 +33,7 @@ export async function importProgressJson(raw: string): Promise<GamificationSnaps
     const pages = (data.completedKeys ?? [])
       .map((key) => ({ key, parts: key.split(":") }))
       .filter(({ parts: [sectionId, formatSlug] }) => Boolean(sectionId && formatSlug))
-      .map(({ key, parts: [sectionId, formatSlug] }) => ({ key, sectionId, formatSlug, xpAwarded: 40, completedAt }));
+      .map(({ key, parts: [sectionId, formatSlug] }) => ({ key, sectionId, formatSlug, xpAwarded: getFormatBySlug(formatSlug)?.xp ?? 0, completedAt }));
     await db.completedPages.bulkPut(pages);
   }
   return loadGamificationSnapshot();

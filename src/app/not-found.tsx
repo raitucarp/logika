@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { uniq, words } from "lodash-es";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { EmptySetSecret } from "@/components/errors/EmptySetSecret";
 import { ErrorScene } from "@/components/errors/ErrorScene";
 import { MissingFormula, NearestPages, type PageHint } from "@/components/errors/MissingPath";
 import { AppLink } from "@/components/ui/primitives";
@@ -45,6 +46,7 @@ export default function NotFound() {
         ))}
       >
         <NearestPages heading={copy.suggestHeading} hints={HINTS} />
+        <EmptySetSecret />
       </ErrorScene>
       <SiteFooter />
     </div>

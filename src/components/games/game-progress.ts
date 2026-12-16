@@ -5,7 +5,9 @@ import type { GameLevel } from "@/data/games/types";
 export type GameProgress = Record<string, number>;
 
 const EMPTY: GameProgress = {};
-const storageKey = (sectionSlug: string) => `logika:permainan:${sectionSlug}`;
+/** Every game keeps its stars under this prefix plus the topic slug. */
+export const GAME_PROGRESS_PREFIX = "logika:permainan:";
+const storageKey = (sectionSlug: string) => `${GAME_PROGRESS_PREFIX}${sectionSlug}`;
 const cache = new Map<string, GameProgress>();
 const listeners = new Set<() => void>();
 
