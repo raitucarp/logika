@@ -36,6 +36,7 @@ export interface TopicCardData {
 export const foldText = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const gateOf = (part: PartNode) => `${copy.gateWord} ${copy.ordinals[part.order - 1] ?? part.order}`;
 const soonHeading = (name: string) => copy.headingSoon.replace("{name}", name);
+const liveHeading = (name: string) => copy.headingLive.replace("{name}", name);
 
 const scopesOf = (part: PartNode): TopicScope[] => {
   const base = { gate: gateOf(part), group: `${gateOf(part)} · ${part.title}` };
@@ -43,15 +44,19 @@ const scopesOf = (part: PartNode): TopicScope[] => {
     const live = part.status === "live";
     return [{ ...base, key: part.slug, label: part.title, menuLabel: copy.wholePart, live, heading: soonHeading(part.realmName), description: part.description }];
   }
-  return part.chapters.map((chap) => ({
-    ...base,
-    key: chap.slug,
-    label: `${copy.chapterWord} ${chap.title}`,
-    menuLabel: chap.title,
-    live: chap.status === "live" && chap.sections.some((sec) => sec.status === "live"),
-    heading: headings[chap.slug] ?? soonHeading(`${copy.chapterWord} ${chap.title}`),
-    description: chap.description,
-  }));
+  return part.chapters.map((chap) => {
+    const live = chap.status === "live" && chap.sections.some((sec) => sec.status === "live");
+    const fallback = live ? liveHeading : soonHeading;
+    return {
+      ...base,
+      key: chap.slug,
+      label: `${copy.chapterWord} ${chap.title}`,
+      menuLabel: chap.title,
+      live,
+      heading: headings[chap.slug] ?? fallback(`${copy.chapterWord} ${chap.title}`),
+      description: chap.description,
+    };
+  });
 };
 
 export const buildTopicScopes = (): TopicScope[] => {
