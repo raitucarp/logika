@@ -16,7 +16,12 @@ Struktur bab dan landasan matematisnya diadaptasi ke Bahasa Indonesia dari [The 
 |---|---|
 | 1. Himpunan | Ekstensionalitas · Himpunan Bagian dan Himpunan Kuasa · Beberapa Himpunan Penting · Gabungan dan Irisan · Pasangan Terurut dan Produk Kartesius · Paradoks Russell |
 | 2. Relasi | Relasi sebagai Himpunan · Renungan Filosofis tentang Relasi · Sifat-Sifat Khusus Relasi · Relasi Ekuivalensi · Urutan · Graf · Pohon · Operasi pada Relasi |
-| 3–6 | Fungsi, Ukuran Himpunan, Aritmetisasi, Ketakhinggaan: segera hadir |
+| 3. Fungsi | Domain, Kodomain, dan Jangkauan · Surjeksi, Injeksi, dan Bijeksi · Fungsi sebagai Relasi · Invers Fungsi · Komposisi Fungsi · Fungsi Parsial |
+| 4. Ukuran Himpunan | Himpunan Terbilang · Metode Zig-Zag Cantor · Fungsi Pemasangan · Fungsi Pemasangan Alternatif · Himpunan Tak Terbilang · Reduksi · Ekuinumerositas · Teorema Cantor · Teorema Schröder–Bernstein |
+| 5. Membangun Bilangan | Dari Bilangan Asli ke Bilangan Bulat · Dari Bilangan Bulat ke Bilangan Rasional · Garis Bilangan Real · Potongan Dedekind · Renungan Filosofis · Gelanggang dan Medan Terurut · Bilangan Real sebagai Barisan Cauchy |
+| 6. Tingkat-Tingkat Tak Hingga | segera hadir |
+
+Total 36 bagian sudah terbuka, masing-masing dalam 17 bentuk.
 
 Bagian-bagian berikutnya (Logika Proposisional, Logika Orde Pertama, Teori Model, Komputabilitas, dan seterusnya) sudah tampil di Peta Petualangan dan akan dibuka satu per satu.
 
@@ -32,7 +37,16 @@ Setiap bagian materi disajikan dalam 17 bentuk. Pilih yang paling cocok, atau te
 | Eksperimen | Ruang Main & Simulasi · Panduan Rakit · Animasi Visual · Permainan Isometrik |
 | Rujukan | Tanya Jawab · Bacaan Lengkap |
 
-Setiap bagian juga punya permainan isometriknya sendiri dengan latar Nusantara, misalnya Dermaga (ekstensionalitas), Candi (himpunan bagian), Subak (gabungan dan irisan), Cermin (paradoks Russell), Rempah (graf), dan Beringin (pohon). Poin, lencana, dan Pohon Kemahiran mencatat perjalanan belajar Anda.
+Setiap bagian juga punya permainan isometriknya sendiri dengan latar Nusantara, misalnya Dermaga (ekstensionalitas), Candi (himpunan bagian), Cermin (paradoks Russell), Beringin (pohon), Saman (surjeksi dan injeksi), Kolintang (metode diagonal), Kora-Kora (Schröder–Bernstein), Muncar (bilangan bulat), Limboto (potongan Dedekind), dan Sasando (barisan Cauchy).
+
+Di beranda, pilihan "Semua Bab Terbit" menampilkan setiap bab sebagai satu rak yang bisa digeser ke samping; memilih satu bab menampilkan seluruh bagiannya dalam kisi.
+
+## Gamifikasi
+
+- **Poin dan gelar**: setiap bentuk materi dan tantangan lab memberi poin, sedangkan permainan mencatat bintang di setiap babak. Dua belas gelar, dari Pengembara Kata sampai Begawan Logika di 35.000 poin.
+- **91 lencana dalam tujuh kelompok**: wilayah, teorema tonggak, teknik lintas bab, ekspedisi, tokoh, kebiasaan belajar, dan tiga lencana rahasia. Lencana mencakup seluruh isi Open Logic, bukan hanya bab yang sudah terbit, dan dinilai ulang setiap kali halaman dibuka sehingga kemajuan lama tetap dihitung.
+- **Pohon Kemahiran**: setiap bab tampil sebagai medali pada pohon radial: gerbang di tengah, satu sektor per wilayah, dan cincin ke luar menurut kedalaman prasyarat. Jalur yang prasyaratnya terpenuhi menyala, pilihan antar-sistem bukti berkumpul di satu permata, dan di ponsel pohon tampil sebagai daftar.
+- **Graf kurikulum**: prasyarat 81 bab Open Logic dibaca dari rujukan silang `\olref` di naskah `.tex`, ditambah lapisan kurasi (nama Indonesia, bab opsional, empat sistem bukti sebagai "pilih satu", dan urutan baca buku ajar sebagai jalur ekspedisi). Isi tidak pernah dikunci; prasyarat hanya menjadi saran.
 
 ## Teknologi
 
@@ -65,6 +79,8 @@ Buka `http://localhost:3000`.
 | `npm run lint` | Pemeriksaan ESLint |
 | `npm run check:lines` | Memastikan setiap berkas kode di bawah 150 baris |
 | `npm run build:world` | Menggambar ulang peta Benua Nalar dari `src/data/catalog/world.json` |
+| `node scripts/curriculum/build-curriculum.mjs` | Membangun ulang graf kurikulum dari naskah Open Logic di folder `OpenLogic/` (salinan lokal, tidak ikut repo) |
+| `node scripts/brand/render-og.mjs` | Membuat gambar pratinjau sosial setiap bagian dari ilustrasi utamanya |
 
 Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub Pages lewat [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
@@ -76,16 +92,22 @@ src/
   components/
     formats/        Tampilan ke-17 bentuk materi
     games/          Permainan isometrik; engine/ berisi mesin three.js bersama
-    ...             Komponen antarmuka lain (peta, pohon kemahiran, footer, dll.)
+    assembly3d/     Diorama Panduan Rakit (three.js)
+    home/           Beranda: panorama dan penjelajah topik
+    profile/        Profil: lencana, gelar, dan pohon kemahiran
+    ...             Komponen antarmuka lain (peta, footer, dll.)
   data/
     catalog/        Daftar bagian, bab, bentuk materi, dan rute peta
     topics/         Isi setiap bagian materi (JSON + skema)
     games/          Babak dan teks setiap permainan
+    curriculum/     Graf prasyarat bab hasil skrip + lapisan kurasinya
+    gamification/   Lencana, gelar, dan metadatanya
     copy/           Seluruh teks antarmuka
-  lib/              Utilitas, SEO, dan logika poin
+  lib/              Utilitas, SEO, logika poin, dan penguasaan kurikulum
   store/            State global (Jotai)
 public/images/      Ilustrasi setiap bagian, lencana, dan gambar situs
-scripts/            Pemeriksa panjang berkas, pembuat ikon/gambar OG, dan generator peta
+public/og/          Gambar pratinjau sosial per bagian
+scripts/            Pemeriksa panjang berkas, pembuat ikon/gambar OG, generator peta, dan pembangun graf kurikulum
 ```
 
 ## Panduan menulis kode
