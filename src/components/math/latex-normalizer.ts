@@ -2,7 +2,7 @@ export const INLINE_MATH_PATTERN =
   /(\$[^$]+\$|`[^`]+`|[⋃⋂]_\{[^}]+\}\s*[A-Za-z](?:_[A-Za-z0-9]+)?|[⋃⋂][A-Z]\b|len\([^)]+\)(?:\s*=\s*\d+)?|\|℘\([^)]+\)\|\s*=\s*2[ⁿn\d]*|℘\(\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}\)|℘\([^)]+\)|\([∀∃][^)]+\)(?:[^\s.,;!?()]+)?|[∀∃][a-z]\([^)]+\)|[ℕℤℚℝ𝔹](?:\+|⁺|\*|\^ω)?(?:\s*[⊊⊆⊂=≠\\]\s*[ℕℤℚℝ𝔹](?:\+|⁺|\*|\^ω)?)+|\(-∞,\s*∞\)|[A-Za-zℕℤℚℝ𝔹]\^ω|[A-Za-z𝔹]\*|[A-Za-z]_[A-Za-z0-9]+|[A-Z]\s*=\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}(?:\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*|\{[^{}]+\}\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z∅ℕℤℚℝ𝔹]|\b[A-Za-z0-9/√πΛ-]+\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z0-9∅ℕℤℚℝ𝔹Λ]+(?:\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z0-9∅ℕℤℚℝ𝔹Λ]+)*|\b\d+\s*=\s*\d+(?:\s*[+×]\s*\d+)+\b|\b\d+\s*[≤<]\s*[a-z]\s*[≤<]\s*\d+\b|φ\([^)]+\)|2[ⁿ⁰¹²³⁴]|√\d+|[ℕℤℚℝ𝔹][⁺*]?|[∅∈∉⊆⊊⊈∪∩⋃⋂↔→⇒⇔∧∨∀∃Λπ∞])/gu;
 
 export const TOKEN_SPLIT_PATTERN =
-  /([A-Za-z]\u0304|[⋃⋂]_\{[^}]+\}|(?:Id|[A-Za-z\]≡≢])_(?:[A-Za-z0-9]+|[ℕℤℚℝ])|(?:[A-Za-zℕℤℚℝ𝔹]|\d+)\^[ωnkm+\d-]+|[A-Za-z𝔹]\*|\blen\b|\{|\}|\(|\)|\||[⟨⟩‖⌈⌉]|[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<¬∤≼⊑⋢≮↾∘≈≉≺⋠⪯↦]|[∀∃℘φ∅Λℕℤℚℝ𝔹π∞]|√\d+|\b\d+[ⁿ⁰¹²³⁴]?\b|\b[A-Za-z]\b)/gu;
+  /([A-Za-z]\u0304|[⋃⋂]_\{[^}]+\}|(?:Id|\d+|[A-Za-z\])≡≢])_(?:[A-Za-z0-9]+|[ℕℤℚℝ∼∽≎])|(?:[A-Za-zℕℤℚℝ𝔹]|\d+)\^[ωnkm+\d-]+|[A-Za-z𝔹]\*|\blen\b|\{|\}|\(|\)|\||[⟨⟩‖⌈⌉]|[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<¬∤≼⊑⋢≮↾∘≈≉≺⋠⪯↦∼≁∽≎]|[∀∃℘φ∅Λℕℤℚℝ𝔹π∞]|√\d+|\b\d+[ⁿ⁰¹²³⁴]?\b|\b[A-Za-z]\b|[αβγλεδℓ])/gu;
 
 export function normalizeInlineLatex(raw: string): string {
   return raw
@@ -31,6 +31,10 @@ export function normalizeInlineLatex(raw: string): string {
     .replace(/\\varnothing/g, "∅")
     .replace(/\\varphi/g, "φ")
     .replace(/\\times/g, "×")
+    .replace(/\\not\s*\\sim|\\nsim/g, "≁")
+    .replace(/\\backsim\b/g, "∽")
+    .replace(/\\Bumpeq\b/g, "≎")
+    .replace(/\\sim\b/g, "∼")
     .replace(/\\not\s*\\equiv/g, "≢")
     .replace(/\\equiv/g, "≡")
     .replace(/\\leftrightarrow/g, "↔")
@@ -44,6 +48,13 @@ export function normalizeInlineLatex(raw: string): string {
     .replace(/\\approx/g, "≈")
     .replace(/\\emptyset/g, "∅")
     .replace(/\\Lambda/g, "Λ")
+    .replace(/\\alpha\b/g, "α")
+    .replace(/\\beta\b/g, "β")
+    .replace(/\\gamma\b/g, "γ")
+    .replace(/\\lambda\b/g, "λ")
+    .replace(/\\epsilon\b|\\varepsilon\b/g, "ε")
+    .replace(/\\delta\b/g, "δ")
+    .replace(/\\ell\b/g, "ℓ")
     .replace(/\\Omega/g, "Ω")
     .replace(/\\Psi/g, "Ψ")
     .replace(/\\infty/g, "∞")
@@ -96,7 +107,7 @@ export function normalizeInlineLatex(raw: string): string {
     .replace(/\\\{/g, "{")
     .replace(/\\\}/g, "}")
     .replace(/\\,|\\;|\\quad|\\qquad/g, " ")
-    .replace(/([A-Za-z\]≡≢])_\{([^{}]+)\}/g, "$1_$2")
+    .replace(/([A-Za-z0-9\])≡≢])_\{([^{}]+)\}/g, "$1_$2")
     .replace(/\s+/g, " ")
     .trim();
 }
