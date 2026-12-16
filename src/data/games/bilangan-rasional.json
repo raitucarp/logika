@@ -1,0 +1,1291 @@
+{
+  "sectionSlug": "bilangan-rasional",
+  "engine": "teh",
+  "title": "Racikan Teh Kerinci",
+  "subtitle": "Bidik rel lori dari pabrik di lereng Kayu Aro: semua perdu di satu garis rel sama kuatnya, dan pesanan Depati Ali hanya terpenuhi oleh kekuatan yang tepat",
+  "genre": "Teka-teki Rel Lori Teh",
+  "premise": "Di kebun teh Kayu Aro, di lereng Gunung Kerinci, Jambi, perdu teh berbaris rapi seperti petak di kertas berpetak. Nek Saniah, peracik teh tua, mencatat setiap racikan sebagai pasangan ⟨daun, air⟩: takar daun dan takar air, dan air tak pernah nol. Perdu di petak ⟨a, b⟩ memberi racikan ⟨a, b⟩. Dari pabrik di titik ⟨0, 0⟩, Rido, cucunya, menjalankan lori di atas rel lurus, dan inilah rahasia kebun itu: semua perdu di satu garis rel sama kuatnya, sebab ⟨a, b⟩ dan ⟨c, d⟩ setara kuat tepat bila $a \\times d = b \\times c$. Depati Ali, pencicip yang cerewet, memesan kekuatan demi kekuatan. Bidik, kirim lori, dan pasang rel baru sesedikit mungkin.",
+  "controls": [
+    "Arahkan penunjuk ke sebuah perdu: garis emas membidik dari pabrik melewati perdu itu, dan semua perdu di garis itu menyala karena sama kuatnya.",
+    "Klik perdu berpucuk emas untuk mengirim lori. Bila garisnya belum berrel, satu rel baru dipasang. Di layar sentuh, ketuk sekali untuk membidik dan ketuk lagi untuk mengirim.",
+    "Tombol panah menggeser bidikan, Enter atau Spasi mengirim lori, Escape menghapus bidikan.",
+    "Perdu kecil pucat masih muda, tunggul sudah dipetik, dan batu menghentikan rel. Baris jurang berair 0 bukan tempat perdu.",
+    "Bintang datang dari perdu tanpa keliru dan rel baru sesedikit mungkin: pakai lagi rel yang sudah ada bila kekuatannya cocok."
+  ],
+  "learns": [
+    "Racikan adalah pasangan bilangan bulat ⟨daun, air⟩ dengan air bukan nol; dua racikan setara kuat, $\\langle a, b \\rangle ∽ \\langle c, d \\rangle$, tepat bila $a \\times d = b \\times c$, kali silang tanpa membagi.",
+    "Semua perdu di satu garis lurus melewati pabrik setara kuat: satu garis, satu kelas ekuivalensi, satu bilangan rasional. $\\langle 3, 2 \\rangle$, $\\langle 6, 4 \\rangle$, $\\langle 9, 6 \\rangle$, dan $\\langle -3, -2 \\rangle$ semuanya wakil $[3, 2]$.",
+    "Jumlah dan hasil kali dihitung lewat wakil mana pun: $[a, b] + [c, d] = [ad + bc, bd]$ dan $[a, b] \\times [c, d] = [ac, bd]$. Menuang dua gelas jadi satu, $\\langle a + c, b + d \\rangle$, bukan penjumlahan.",
+    "$r \\leq s$ tepat bila $s - r$ bisa ditulis dengan daun tak negatif dan air positif.",
+    "Bilangan bulat ikut duduk sebagai $i_{\\mathbb{Q}} = [i, 1]$, dan penyematan ini menjaga jumlah, hasil kali, dan urutan.",
+    "Kebun itu tak berujung: petak yang tampak hanya sepotong, tetapi kali silang berlaku untuk pasangan sejauh apa pun."
+  ],
+  "outro": {
+    "title": "Satu Garis, Satu Kekuatan",
+    "body": "Matahari turun di balik Kerinci, dan lori Rido kembali untuk terakhir kali. Depati Ali akhirnya mengaku: tiga-dua dan enam-empat memang dua resep, tetapi satu kekuatan. Setiap garis rel dari pabrik adalah satu kelas ekuivalensi, satu bilangan rasional; perdu-perdunya hanyalah wakil. Menjumlah, mengalikan, dan membandingkan cukup dengan bilangan bulat dan kali silang, dan bilangan bulat sendiri ikut duduk di rel berair satu takar. Pecahan tidak ditemukan tumbuh di kebun; pecahan dibangun dari pasangan, dan airnya tak pernah nol."
+  },
+  "labels": {
+    "hudOrder": "Pesanan",
+    "hudRails": "Rel baru",
+    "hudMistakes": "Keliru",
+    "hudPatience": "Sabar",
+    "pairText": "⟨{a}, {b}⟩",
+    "product": "{x} × {y} = {z}",
+    "axisLeaves": "takar daun →",
+    "axisWater": "takar air ↑",
+    "ravineSign": "jurang · air 0",
+    "boardTitle": "Pesanan Depati Ali",
+    "boardNext": "lalu: {next}",
+    "boardNextMore": "lalu: {next} …",
+    "boardLast": "ini pesanan terakhir",
+    "boardDone": "semua terlayani",
+    "order": {
+      "takar": "{p}",
+      "tambah": "{x} + {y}",
+      "kali": "{x} × {y}",
+      "antara": "{lo} ≤ ? ≤ {hi}",
+      "utuh": "kekuatan {n}"
+    },
+    "boundLo": "paling lemah {p}",
+    "boundHi": "paling kuat {p}",
+    "hoverNew": "{p} · rel baru",
+    "hoverOld": "{p} · rel sudah ada",
+    "hoverYoung": "{p} · masih muda",
+    "hoverPicked": "{p} · sudah dipetik",
+    "hoverBlocked": "{p} · terhalang batu",
+    "hoverRock": "batu",
+    "hoverRavine": "{p} · jurang",
+    "hoverFactory": "pabrik ⟨0, 0⟩",
+    "intro": {
+      "takar": "Kirim lori ke perdu yang setara kuat dengan {order}. Perdu mana pun di garis yang sama boleh.",
+      "tambah": "Pesanannya teh dobel {order}. Hitung jumlahnya dulu, lalu kirim lori ke perdu yang setara kuat.",
+      "kali": "Pesanannya {order}. Kalikan daun dengan daun dan air dengan air, lalu kirim lori ke perdu yang setara kuat.",
+      "antara": "Pesanannya {order}: tidak lebih lemah dari garis biru putus-putus pendek, tidak lebih kuat dari garis merah putus-putus panjang. Batasnya sendiri boleh.",
+      "utuh": "Pesanannya {order}. Bilangan bulat n duduk di rak ⟨n, 1⟩, berair satu takar: cari perdu yang setara kuat dengannya."
+    },
+    "tapAgain": "Membidik {p}. Ketuk sekali lagi untuk mengirim lori.",
+    "young": "Perdu {p} masih muda; pucuknya belum siap dipetik. Pilih perdu berpucuk emas.",
+    "picked": "Perdu {p} sudah dipetik hari ini.",
+    "rock": "Itu batu besar, bukan perdu. Rel berhenti di depannya.",
+    "ravine": "Itu jurang. Pasangan {p} berair 0, dan daun tanpa air bukan teh: dalam racikan, air tak pernah nol.",
+    "factory": "Itu pabrik di titik ⟨0, 0⟩, pangkal semua rel. ⟨0, 0⟩ bukan racikan: airnya nol.",
+    "blocked": "Batu di {rock} menghalangi rel ke {p}. Perdu lain di garis yang sama, mungkin di seberang pabrik, sama kuatnya.",
+    "busy": "Lori masih di jalan. Tunggu Rido kembali.",
+    "goodSame": "Kali silang: ${l}$ dan ${r}$, sama. Jadi ${bush} ∽ {target}$: satu garis, satu kekuatan.",
+    "wrongSame": "Kali silang: ${l}$, tetapi ${r}$. Tidak sama, jadi ${bush}$ tidak sekuat ${target}$ dan tidak di garisnya.",
+    "sumIs": "Teh dobel: ${x} + {y} = ⟨{a} × {d} + {b} × {c}, {b} × {d}⟩ = {s}$. ",
+    "productIs": "Kali sekuat: ${x} × {y} = ⟨{a} × {c}, {b} × {d}⟩ = {s}$. ",
+    "wholeIs": "Kekuatan ${n}$ adalah ${s}$, berair satu takar. ",
+    "naiveTrap": "Itu hasil menuang dua gelas jadi satu, ${m}$: daun ditambah daun, air ditambah air. Itu bukan jumlah kekuatan.",
+    "diff": "{s} − {r} = {d}",
+    "diffFlip": "{s} − {r} = {d} ∽ {u}",
+    "goodRange": "Selisihnya ${d1}$ dan ${d2}$: daun tak negatif, air positif. Jadi ${lo} ≤ {bush} ≤ {hi}$.",
+    "weakRange": "Terlalu lemah: ${d}$, daunnya negatif padahal airnya positif. Jadi ${bush}$ lebih lemah dari ${lo}$.",
+    "strongRange": "Terlalu kuat: ${d}$, daunnya negatif padahal airnya positif. Jadi ${bush}$ lebih kuat dari ${hi}$.",
+    "reuseNote": "Rel lama dipakai lagi, tanpa rel baru.",
+    "newRailNote": "Satu rel baru terpasang.",
+    "floatGood": "Pas!",
+    "floatWrong": "Beda kuat",
+    "floatReuse": "Rel lama!",
+    "winNote": "Rel baru {aims} (paling hemat {par}), rel lama dipakai {reused} kali, perdu keliru {mistakes}.",
+    "losePatience": "Kesabaran Depati Ali habis. {why} Ingat: dua racikan setara kuat tepat bila kali silangnya sama, $a × d = b × c$.",
+    "loseStuck": "Tak ada lagi perdu siap petik yang terjangkau lori untuk pesanan ini: perdu yang cocok sudah dipetik untuk pesanan lain. Coba lagi, dan lirik daftar pesanan berikutnya sebelum memilih."
+  },
+  "levels": [
+    {
+      "id": "rel-pertama",
+      "name": "Rel Pertama",
+      "briefing": "Pagi di kebun teh Kayu Aro. Gunung Kerinci berselimut kabut, dan pabrik kecil berdiri di atas jembatan jurang. Kebun ini seperti kertas berpetak: perdu $\\langle a, b \\rangle$ berdiri a langkah ke kanan (takar daun) dan b langkah ke atas lereng (takar air), dan racikannya juga $\\langle a, b \\rangle$. Rido menjalankan lori dari pabrik di titik $\\langle 0, 0 \\rangle$ di atas rel lurus. Arahkan penunjuk ke sebuah perdu untuk membidik, lalu klik perdu berpucuk emas untuk mengirim lori.",
+      "objective": "Layani tiga pesanan dengan perdu yang tepat",
+      "insight": "Setiap perdu adalah pasangan terurut $\\langle a, b \\rangle$: takar daun dulu, lalu takar air, dan air tak pernah nol. Urutannya penting: $\\langle 2, 1 \\rangle$ teh pekat, $\\langle 1, 2 \\rangle$ teh encer. Garis emas yang membidik dari pabrik selalu menyalakan beberapa perdu sekaligus; di level berikutnya kita lihat mengapa.",
+      "formula": "\\langle \\text{daun}, \\text{air} \\rangle \\in \\mathbb{Z} \\times (\\mathbb{Z} \\setminus \\{0\\})",
+      "estimatedSeconds": 70,
+      "spec": {
+        "window": {
+          "a": [
+            0,
+            5
+          ],
+          "b": [
+            0,
+            4
+          ]
+        },
+        "patience": 3,
+        "par": 3,
+        "ripe": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "orders": [
+          {
+            "kind": "takar",
+            "pair": [
+              2,
+              1
+            ],
+            "say": "Depati Ali: “Yang pekat dulu: dua takar daun, satu takar air.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              1,
+              2
+            ],
+            "say": "Depati Ali: “Sekarang yang encer: satu takar daun, dua takar air.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              3,
+              2
+            ],
+            "say": "Nek Saniah: “Racikan rumah kita: tiga takar daun untuk dua takar air.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tiga-banding-dua",
+      "name": "Tiga Banding Dua",
+      "briefing": "Depati Ali, pencicip yang cerewet, berkeras bahwa $\\langle 3, 2 \\rangle$ dan $\\langle 6, 4 \\rangle$ adalah dua racikan berbeda. Rido membawa kali silang: $\\langle a, b \\rangle$ dan $\\langle c, d \\rangle$ setara kuat bila $a \\times d = b \\times c$. Perhatikan garis emas saat membidik: semua perdu di garis lurus dari pabrik menyala bersama. Rel yang sudah terpasang boleh dipakai lagi tanpa biaya.",
+      "objective": "Tiga pesanan dengan hanya dua rel baru",
+      "insight": "Sebagai resep, Depati Ali benar: $\\langle 3, 2 \\rangle \\neq \\langle 6, 4 \\rangle$. Sebagai kekuatan teh, ia keliru: $3 \\times 4 = 12 = 2 \\times 6$, jadi $\\langle 3, 2 \\rangle ∽ \\langle 6, 4 \\rangle$, dan keduanya berdiri di satu garis lurus dari pabrik. Tetapi $\\langle 2, 3 \\rangle$ lain lagi: $3 \\times 3 = 9$ sedangkan $2 \\times 2 = 4$. Pasangan tetap terurut.",
+      "formula": "\\langle a, b \\rangle \\backsim \\langle c, d \\rangle \\iff a \\times d = b \\times c",
+      "estimatedSeconds": 90,
+      "spec": {
+        "window": {
+          "a": [
+            0,
+            6
+          ],
+          "b": [
+            0,
+            5
+          ]
+        },
+        "patience": 3,
+        "par": 2,
+        "ripe": [
+          [
+            3,
+            2
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "orders": [
+          {
+            "kind": "takar",
+            "pair": [
+              3,
+              2
+            ],
+            "say": "Nek Saniah: “Racikan rumah, ⟨3, 2⟩.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              6,
+              4
+            ],
+            "say": "Depati Ali: “Untuk tamu, teko besar ⟨6, 4⟩. Itu racikan lain, jangan pakai rel yang tadi!”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              2,
+              3
+            ],
+            "say": "Depati Ali: “Terakhir ⟨2, 3⟩. Sama saja dengan ⟨3, 2⟩, bukan?”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pesanan-dari-ujung-kebun",
+      "name": "Pesanan dari Ujung Kebun",
+      "briefing": "Kebun Kayu Aro jauh lebih luas daripada petak yang tampak; perdu $\\langle 10, 4 \\rangle$ ada di balik kabut. Tetapi Depati Ali hanya peduli kekuatan. Cari di dalam petak perdu berpucuk emas yang setara kuat dengan pesanannya. Perdu muda belum boleh dipetik, jadi wakil yang paling sederhana belum tentu tersedia.",
+      "objective": "Wakili pesanan jauh dengan perdu di dalam petak",
+      "insight": "Pesanan $\\langle 10, 4 \\rangle$ dilayani $\\langle 5, 2 \\rangle$ karena $5 \\times 4 = 20 = 2 \\times 10$, dan $\\langle 8, 12 \\rangle$ dilayani $\\langle 4, 6 \\rangle$ karena $4 \\times 12 = 48 = 6 \\times 8$. Setiap kekuatan punya tak terhingga banyak wakil di satu garis yang terus berlanjut melewati tepi kebun. Satu kekuatan adalah seluruh rak racikan itu: kelas ekuivalensi $[a, b]$.",
+      "formula": "[3, 2]_{\\backsim} = \\{\\langle 3, 2 \\rangle, \\langle 6, 4 \\rangle, \\langle 9, 6 \\rangle, \\langle -3, -2 \\rangle, \\dots\\}",
+      "estimatedSeconds": 100,
+      "spec": {
+        "window": {
+          "a": [
+            0,
+            7
+          ],
+          "b": [
+            0,
+            6
+          ]
+        },
+        "patience": 3,
+        "par": 4,
+        "ripe": [
+          [
+            5,
+            2
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            7,
+            4
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            7,
+            3
+          ]
+        ],
+        "orders": [
+          {
+            "kind": "takar",
+            "pair": [
+              10,
+              4
+            ],
+            "say": "Depati Ali: “Untuk rombongan dari Sungai Penuh: ⟨10, 4⟩.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              12,
+              9
+            ],
+            "say": "Depati Ali: “Cerek kantor kecamatan: ⟨12, 9⟩.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              8,
+              12
+            ],
+            "say": "Rido: “Dari ujung kebun, ⟨8, 12⟩. Perdu ⟨2, 3⟩ masih muda, Nek.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              9,
+              6
+            ],
+            "say": "Nek Saniah: “Cerek kenduri, ⟨9, 6⟩, sekuat racikan rumah.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lereng-seberang",
+      "name": "Lereng Seberang",
+      "briefing": "Rel lurus tidak berhenti di pabrik; ia terus menembus ke lereng seberang jurang. Di peta Rido, petak di seberang diberi nomor negatif, jadi perdu di sana bernama seperti $\\langle -3, -2 \\rangle$. Batu besar menghentikan rel di depannya. Bila jalan ke sebuah perdu terhalang, lihat ke arah sebaliknya: garis yang sama berlanjut di seberang pabrik.",
+      "objective": "Pakai lereng seberang bila batu menghalangi",
+      "insight": "$\\langle -3, -2 \\rangle ∽ \\langle 6, 4 \\rangle$ karena $(-3) \\times 4 = -12 = (-2) \\times 6$: kelas $[3, 2]$ juga memuat wakil bernomor negatif di seberang pabrik. Tetapi $\\langle 2, -3 \\rangle$ tidak sekuat $\\langle 2, 3 \\rangle$: $2 \\times 3 = 6$ sedangkan $(-3) \\times 2 = -6$. Kiasan teh hanya menjangkau takaran positif, tetapi kali silang bekerja untuk semua bilangan bulat, asal komponen kedua bukan nol.",
+      "formula": "\\mathbb{Q} = \\bigl(\\mathbb{Z} \\times (\\mathbb{Z} \\setminus \\{0_{\\mathbb{Z}}\\})\\bigr)/{\\backsim}",
+      "estimatedSeconds": 120,
+      "spec": {
+        "window": {
+          "a": [
+            -6,
+            6
+          ],
+          "b": [
+            -4,
+            4
+          ]
+        },
+        "patience": 3,
+        "par": 3,
+        "rocks": [
+          [
+            3,
+            2
+          ],
+          [
+            -1,
+            -2
+          ]
+        ],
+        "ripe": [
+          [
+            6,
+            4
+          ],
+          [
+            -3,
+            -2
+          ],
+          [
+            -6,
+            -4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            -2,
+            -4
+          ],
+          [
+            -2,
+            3
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            -3,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            4,
+            -3
+          ]
+        ],
+        "orders": [
+          {
+            "kind": "takar",
+            "pair": [
+              6,
+              4
+            ],
+            "say": "Depati Ali: “Teko besar lagi, ⟨6, 4⟩. Batu itu bukan urusanku.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              -2,
+              -4
+            ],
+            "say": "Rido: “Buku lama mencatat ⟨−2, −4⟩.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              4,
+              -6
+            ],
+            "say": "Rido: “Satu lagi dari buku lama: ⟨4, −6⟩.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              -9,
+              -6
+            ],
+            "say": "Nek Saniah: “Dan ⟨−9, −6⟩. Kali silang dulu sebelum memasang rel baru.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rel-kemarin",
+      "name": "Rel Kemarin",
+      "briefing": "Kemarin Rido memasang empat rel, dan semuanya masih ada. Memasang rel baru itu mahal; rel lama gratis. Sebelum memilih perdu, periksa dengan kali silang apakah pesanan setara kuat dengan salah satu rel yang sudah ada. Satu pesanan hari ini adalah air putih tanpa daun, $\\langle 0, 5 \\rangle$. Air putih juga punya rel.",
+      "objective": "Enam pesanan dengan hanya dua rel baru",
+      "insight": "Rel yang sudah ada melayani setiap pesanan yang setara kuat dengannya: $\\langle -4, -4 \\rangle$ di rel $\\langle 1, 1 \\rangle$, dan $\\langle 3, -6 \\rangle$ di rel $\\langle -1, 2 \\rangle$ karena $3 \\times 2 = 6 = (-6) \\times (-1)$. Air putih $\\langle 0, 5 \\rangle$ setara kuat dengan $\\langle 0, 1 \\rangle$, sebab $0 \\times 1 = 0 = 5 \\times 0$: relnya tegak lurus melewati pabrik, kekuatan nol.",
+      "formula": "\\langle 0, 5 \\rangle \\backsim \\langle 0, 1 \\rangle \\quad\\text{karena}\\quad 0 \\times 1 = 5 \\times 0",
+      "estimatedSeconds": 110,
+      "spec": {
+        "window": {
+          "a": [
+            -5,
+            5
+          ],
+          "b": [
+            -4,
+            4
+          ]
+        },
+        "patience": 3,
+        "par": 2,
+        "rails": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "ripe": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            2,
+            -4
+          ],
+          [
+            -1,
+            -3
+          ],
+          [
+            -4,
+            -2
+          ],
+          [
+            -3,
+            -2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "orders": [
+          {
+            "kind": "takar",
+            "pair": [
+              -4,
+              -4
+            ],
+            "say": "Rido: “Catatan pertama: ⟨−4, −4⟩.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              0,
+              5
+            ],
+            "say": "Depati Ali: “Aku sedang tak boleh minum teh. Air putih saja, ⟨0, 5⟩.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              3,
+              -6
+            ],
+            "say": "Rido: “⟨3, −6⟩. Cari di rel lama dulu.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              -6,
+              -18
+            ],
+            "say": "Rido: “⟨−6, −18⟩. Angkanya besar, tetapi kali silang tetap bekerja.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              10,
+              5
+            ],
+            "say": "Depati Ali: “Cerek pekat ⟨10, 5⟩ untuk pemetik yang lelah.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              9,
+              6
+            ],
+            "say": "Nek Saniah: “Terakhir, ⟨9, 6⟩.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "teh-dobel",
+      "name": "Teh Dobel",
+      "briefing": "Nek Saniah punya teh dobel: dua racikan diseduh dalam satu cerek dengan air yang sama. Untuk enam takar air, racikan $\\langle 1, 2 \\rangle$ minta tiga takar daun dan racikan $\\langle 1, 3 \\rangle$ minta dua; masukkan keduanya: $\\langle 5, 6 \\rangle$. Itulah penjumlahan, $[a, b] + [c, d] = [ad + bc, bd]$. Awas jebakan: menuang dua gelas jadi satu, daun ditambah daun dan air ditambah air, bukan menjumlah kekuatan.",
+      "objective": "Hitung setiap teh dobel, lalu temukan perdunya",
+      "insight": "$[1, 2] + [1, 3] = [1 \\times 3 + 2 \\times 1, 2 \\times 3] = [5, 6]$. Hasil $[1, 4] + [1, 4] = [8, 16]$ tak perlu disederhanakan: perdu setara kuat mana pun, misalnya $\\langle 3, 6 \\rangle$, sudah benar karena $8 \\times 6 = 48 = 16 \\times 3$. Menuang $\\langle 1, 2 \\rangle$ dan $\\langle 1, 2 \\rangle$ jadi satu memberi $\\langle 2, 4 \\rangle$, kekuatan yang sama, bukan jumlahnya. Penjumlahan memakai wakil, dan wakil mana pun memberi kelas yang sama: ia terdefinisi dengan baik.",
+      "formula": "[a, b]_{\\backsim} + [c, d]_{\\backsim} = [ad + bc,\\; bd]_{\\backsim}",
+      "estimatedSeconds": 130,
+      "spec": {
+        "window": {
+          "a": [
+            0,
+            6
+          ],
+          "b": [
+            0,
+            6
+          ]
+        },
+        "patience": 3,
+        "par": 3,
+        "ripe": [
+          [
+            5,
+            6
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            6,
+            5
+          ]
+        ],
+        "orders": [
+          {
+            "kind": "tambah",
+            "x": [
+              1,
+              2
+            ],
+            "y": [
+              1,
+              3
+            ],
+            "say": "Nek Saniah: “Teh dobel pertama: ⟨1, 2⟩ dan ⟨1, 3⟩ dalam satu cerek.”"
+          },
+          {
+            "kind": "tambah",
+            "x": [
+              1,
+              4
+            ],
+            "y": [
+              1,
+              4
+            ],
+            "say": "Depati Ali: “⟨1, 4⟩ ditambah ⟨1, 4⟩. Pasti ⟨2, 8⟩!”"
+          },
+          {
+            "kind": "tambah",
+            "x": [
+              1,
+              2
+            ],
+            "y": [
+              1,
+              2
+            ],
+            "say": "Rido: “⟨1, 2⟩ ditambah ⟨1, 2⟩. Menuang dua gelas memberi ⟨2, 4⟩, tapi itukah jumlahnya?”"
+          },
+          {
+            "kind": "tambah",
+            "x": [
+              1,
+              3
+            ],
+            "y": [
+              1,
+              6
+            ],
+            "say": "Nek Saniah: “⟨1, 3⟩ ditambah ⟨1, 6⟩. Mungkin relnya sudah ada.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kali-sekuat",
+      "name": "Kali Sekuat",
+      "briefing": "Depati Ali kini memesan teh “sekian kali sekuat” racikan lain. Untuk teh dua pertiga kali sekuat $\\langle 3, 4 \\rangle$, lipatkan daunnya dua kali dan airnya tiga kali: $\\langle 2 \\times 3, 3 \\times 4 \\rangle$. Itulah perkalian, $[a, b] \\times [c, d] = [ac, bd]$. Hitung hasilnya, lalu cari perdu yang setara kuat.",
+      "objective": "Kalikan, lalu temukan perdunya",
+      "insight": "$[2, 3] \\times [3, 4] = [6, 12]$, setara kuat dengan $\\langle 2, 4 \\rangle$ karena $6 \\times 4 = 24 = 12 \\times 2$. Tanda negatif ikut dikalikan: $[-1, 2] \\times [-2, 3] = [2, 6]$. Hasil kali dua air yang bukan nol tak pernah nol, jadi hasilnya selalu racikan yang sah.",
+      "formula": "[a, b]_{\\backsim} \\times [c, d]_{\\backsim} = [ac,\\; bd]_{\\backsim}",
+      "estimatedSeconds": 120,
+      "spec": {
+        "window": {
+          "a": [
+            0,
+            6
+          ],
+          "b": [
+            0,
+            6
+          ]
+        },
+        "patience": 3,
+        "par": 4,
+        "ripe": [
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "orders": [
+          {
+            "kind": "kali",
+            "x": [
+              2,
+              3
+            ],
+            "y": [
+              3,
+              4
+            ],
+            "say": "Depati Ali: “Dua pertiga kali sekuat ⟨3, 4⟩: ⟨2, 3⟩ × ⟨3, 4⟩.”"
+          },
+          {
+            "kind": "kali",
+            "x": [
+              3,
+              2
+            ],
+            "y": [
+              4,
+              3
+            ],
+            "say": "Depati Ali: “⟨3, 2⟩ × ⟨4, 3⟩, untuk pagi yang dingin.”"
+          },
+          {
+            "kind": "kali",
+            "x": [
+              -1,
+              2
+            ],
+            "y": [
+              -2,
+              3
+            ],
+            "say": "Rido: “Dari buku lama: ⟨−1, 2⟩ × ⟨−2, 3⟩. Negatif kali negatif…”"
+          },
+          {
+            "kind": "kali",
+            "x": [
+              5,
+              3
+            ],
+            "y": [
+              3,
+              4
+            ],
+            "say": "Nek Saniah: “⟨5, 3⟩ × ⟨3, 4⟩.”"
+          },
+          {
+            "kind": "kali",
+            "x": [
+              1,
+              3
+            ],
+            "y": [
+              6,
+              1
+            ],
+            "say": "Depati Ali: “⟨1, 3⟩ × ⟨6, 1⟩. Barangkali rel lama cukup.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tak-lebih-lemah",
+      "name": "Tak Lebih Lemah, Tak Lebih Kuat",
+      "briefing": "Depati Ali mulai memesan rentang: “Jangan lebih lemah dari ini, jangan lebih kuat dari itu.” Dua garis putus-putus menandai batasnya: biru pendek untuk yang paling lemah, merah panjang untuk yang paling kuat. Kapan $r \\leq s$? Tepat ketika selisih $s - r$ bisa ditulis dengan daun tak negatif dan air positif. Batasnya sendiri boleh, dan rel yang sudah ada bisa jadi sudah masuk rentang.",
+      "objective": "Pilih kekuatan di dalam rentang, hemat rel",
+      "insight": "Racikan Depati Ali $\\langle 5, 3 \\rangle$ lebih kuat daripada racikan rumah $\\langle 3, 2 \\rangle$: $[5, 3] - [3, 2] = [5 \\times 2 - 3 \\times 3, 3 \\times 2] = [1, 6]$, daunnya tak negatif dan airnya positif. Bila selisihnya keluar dengan air negatif, balik dulu kedua tandanya: $\\langle -1, -6 \\rangle ∽ \\langle 1, 6 \\rangle$. Urutan ini sama sekali tidak memakai pembagian.",
+      "formula": "r \\leq s \\iff s - r = [i_{\\mathbb{Z}}, j_{\\mathbb{Z}}]_{\\backsim} \\text{ untuk suatu } i \\in \\mathbb{N},\\; 0 \\neq j \\in \\mathbb{N}",
+      "estimatedSeconds": 130,
+      "spec": {
+        "window": {
+          "a": [
+            -5,
+            5
+          ],
+          "b": [
+            -4,
+            4
+          ]
+        },
+        "patience": 3,
+        "par": 3,
+        "ripe": [
+          [
+            2,
+            3
+          ],
+          [
+            -2,
+            -3
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            2,
+            -1
+          ]
+        ],
+        "orders": [
+          {
+            "kind": "takar",
+            "pair": [
+              4,
+              6
+            ],
+            "say": "Nek Saniah: “Pertama, ⟨4, 6⟩.”"
+          },
+          {
+            "kind": "antara",
+            "lo": [
+              1,
+              2
+            ],
+            "hi": [
+              1,
+              1
+            ],
+            "say": "Depati Ali: “Tidak lebih lemah dari ⟨1, 2⟩, tidak lebih kuat dari ⟨1, 1⟩.”"
+          },
+          {
+            "kind": "antara",
+            "lo": [
+              -1,
+              1
+            ],
+            "hi": [
+              0,
+              1
+            ],
+            "say": "Rido: “Dari buku lama: antara ⟨−1, 1⟩ dan ⟨0, 1⟩.”"
+          },
+          {
+            "kind": "antara",
+            "lo": [
+              2,
+              1
+            ],
+            "hi": [
+              3,
+              1
+            ],
+            "say": "Depati Ali: “Yang pekat: antara ⟨2, 1⟩ dan ⟨3, 1⟩.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kekuatan-utuh",
+      "name": "Kekuatan Utuh",
+      "briefing": "Para pemetik tak suka pecahan. “Kekuatan tiga!” kata mereka, artinya tiga takar daun untuk satu takar air. Setiap bilangan bulat $i$ duduk di antara racikan sebagai $i_{\\mathbb{Q}} = [i, 1]$, di baris berair satu takar. Tetapi baris itu hanya satu wakil; perdu lain di garis yang sama juga setara kuat.",
+      "objective": "Layani kekuatan utuh, juga lewat jumlah dan hasil kali",
+      "insight": "Penyematan $i \\mapsto [i, 1]$ menjaga hitungan: $[2, 1] + [1, 1] = [2 \\times 1 + 1 \\times 1, 1 \\times 1] = [3, 1]$, jadi $(2 + 1)_{\\mathbb{Q}} = 2_{\\mathbb{Q}} + 1_{\\mathbb{Q}}$, dan $[2, 1] \\times [2, 1] = [4, 1]$. Urutannya juga terjaga: $[j, 1] - [i, 1] = [j - i, 1]$, tak negatif tepat ketika $i \\leq j$. Nol duduk di rel tegak $[0, 1]$, minus satu di $[-1, 1]$.",
+      "formula": "i_{\\mathbb{Q}} = [i, 1_{\\mathbb{Z}}]_{\\backsim}",
+      "estimatedSeconds": 110,
+      "spec": {
+        "window": {
+          "a": [
+            -5,
+            5
+          ],
+          "b": [
+            -3,
+            3
+          ]
+        },
+        "patience": 3,
+        "par": 5,
+        "rocks": [
+          [
+            2,
+            1
+          ]
+        ],
+        "ripe": [
+          [
+            4,
+            2
+          ],
+          [
+            -2,
+            -1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            5,
+            2
+          ]
+        ],
+        "orders": [
+          {
+            "kind": "utuh",
+            "n": 2,
+            "say": "Rido: “Para pemetik minta kekuatan dua.”"
+          },
+          {
+            "kind": "utuh",
+            "n": 3,
+            "say": "Depati Ali: “Kekuatan tiga.”"
+          },
+          {
+            "kind": "tambah",
+            "x": [
+              2,
+              1
+            ],
+            "y": [
+              1,
+              1
+            ],
+            "say": "Nek Saniah: “Teh dobel dari kekuatan dua dan kekuatan satu: ⟨2, 1⟩ + ⟨1, 1⟩.”"
+          },
+          {
+            "kind": "utuh",
+            "n": 0,
+            "say": "Depati Ali: “Kekuatan nol. Air putih saja.”"
+          },
+          {
+            "kind": "utuh",
+            "n": -1,
+            "say": "Rido: “Buku lama mencatat kekuatan −1.”"
+          },
+          {
+            "kind": "kali",
+            "x": [
+              2,
+              1
+            ],
+            "y": [
+              2,
+              1
+            ],
+            "say": "Depati Ali: “Kekuatan dua kali kekuatan dua: ⟨2, 1⟩ × ⟨2, 1⟩.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "panen-raya",
+      "name": "Panen Raya",
+      "briefing": "Hari kenduri. Semua aturan dipakai sekaligus: wakil jauh dan bernomor negatif, teh dobel, kali sekuat, rentang, dan kekuatan utuh. Batu menghalangi beberapa jalan. Rencanakan rel: setiap rel lama yang setara kuat dengan pesanan melayaninya tanpa biaya. Depati Ali lebih sabar hari ini, tetapi tidak selamanya.",
+      "objective": "Tujuh pesanan kenduri dengan rel sehemat mungkin",
+      "insight": "Satu garis, satu kekuatan, satu bilangan rasional: $\\langle 3, 2 \\rangle$, $\\langle 6, 4 \\rangle$, dan $\\langle -9, -6 \\rangle$ hanyalah wakil kelas yang sama. Jumlah, hasil kali, dan urutan dihitung lewat wakil mana pun dengan bilangan bulat saja, dan bilangan bulat ikut menumpang di rel $[i, 1]$. Begitulah $\\mathbb{Q}$ dibangun dari $\\mathbb{Z}$, tanpa sekali pun membagi.",
+      "formula": "\\mathbb{Q} = \\bigl(\\mathbb{Z} \\times (\\mathbb{Z} \\setminus \\{0_{\\mathbb{Z}}\\})\\bigr)/{\\backsim}",
+      "estimatedSeconds": 170,
+      "spec": {
+        "window": {
+          "a": [
+            -6,
+            6
+          ],
+          "b": [
+            -4,
+            4
+          ]
+        },
+        "patience": 4,
+        "par": 4,
+        "rocks": [
+          [
+            -3,
+            -2
+          ],
+          [
+            1,
+            -2
+          ]
+        ],
+        "ripe": [
+          [
+            3,
+            2
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            -2
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            -6,
+            -4
+          ],
+          [
+            2,
+            -4
+          ],
+          [
+            -3,
+            1
+          ]
+        ],
+        "orders": [
+          {
+            "kind": "takar",
+            "pair": [
+              -9,
+              -6
+            ],
+            "say": "Depati Ali: “Cerek kenduri dari catatan lama: ⟨−9, −6⟩.”"
+          },
+          {
+            "kind": "tambah",
+            "x": [
+              1,
+              2
+            ],
+            "y": [
+              1,
+              1
+            ],
+            "say": "Nek Saniah: “Teh dobel: ⟨1, 2⟩ + ⟨1, 1⟩.”"
+          },
+          {
+            "kind": "kali",
+            "x": [
+              2,
+              3
+            ],
+            "y": [
+              3,
+              2
+            ],
+            "say": "Depati Ali: “Dua pertiga kali sekuat racikan rumah: ⟨2, 3⟩ × ⟨3, 2⟩.”"
+          },
+          {
+            "kind": "antara",
+            "lo": [
+              1,
+              1
+            ],
+            "hi": [
+              3,
+              2
+            ],
+            "say": "Depati Ali: “Antara ⟨1, 1⟩ dan ⟨3, 2⟩. Rel lama boleh.”"
+          },
+          {
+            "kind": "utuh",
+            "n": -2,
+            "say": "Rido: “Kekuatan −2, dari buku lama.”"
+          },
+          {
+            "kind": "takar",
+            "pair": [
+              0,
+              7
+            ],
+            "say": "Depati Ali: “Air putih untuk yang berpuasa: ⟨0, 7⟩.”"
+          },
+          {
+            "kind": "tambah",
+            "x": [
+              1,
+              2
+            ],
+            "y": [
+              -1,
+              2
+            ],
+            "say": "Nek Saniah: “Terakhir, ⟨1, 2⟩ + ⟨−1, 2⟩.”"
+          }
+        ]
+      }
+    }
+  ]
+}

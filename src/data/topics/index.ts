@@ -28,6 +28,13 @@ import { REDUKSI_TOPIC } from "./reduksi";
 import { TEOREMA_CANTOR_TOPIC } from "./teorema-cantor";
 import { SAMA_BANYAK_TOPIC } from "./sama-banyak";
 import { SCHRODER_BERNSTEIN_TOPIC } from "./schroder-bernstein";
+import { BILANGAN_BULAT_TOPIC } from "./bilangan-bulat";
+import { BILANGAN_RASIONAL_TOPIC } from "./bilangan-rasional";
+import { GARIS_REAL_TOPIC } from "./garis-real";
+import { POTONGAN_DEDEKIND_TOPIC } from "./potongan-dedekind";
+import { BARISAN_CAUCHY_TOPIC } from "./barisan-cauchy";
+import { RENUNGAN_ARITMETISASI_TOPIC } from "./renungan-aritmetisasi";
+import { GELANGGANG_DAN_MEDAN_TOPIC } from "./gelanggang-dan-medan";
 
 export const PILOT_TOPICS: Record<string, TopicContent> = {
   ekstensionalitas: EKSTENSIONALITAS_TOPIC,
@@ -59,6 +66,13 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   "teorema-cantor": TEOREMA_CANTOR_TOPIC,
   "sama-banyak": SAMA_BANYAK_TOPIC,
   "schroder-bernstein": SCHRODER_BERNSTEIN_TOPIC,
+  "bilangan-bulat": BILANGAN_BULAT_TOPIC,
+  "bilangan-rasional": BILANGAN_RASIONAL_TOPIC,
+  "garis-real": GARIS_REAL_TOPIC,
+  "potongan-dedekind": POTONGAN_DEDEKIND_TOPIC,
+  "barisan-cauchy": BARISAN_CAUCHY_TOPIC,
+  "renungan-aritmetisasi": RENUNGAN_ARITMETISASI_TOPIC,
+  "gelanggang-dan-medan": GELANGGANG_DAN_MEDAN_TOPIC,
 };
 
 export function getTopicContentBySlug(slug: string): TopicContent | undefined {

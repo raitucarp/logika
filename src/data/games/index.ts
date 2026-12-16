@@ -28,8 +28,15 @@ import karbit from "./reduksi.json";
 import palang from "./teorema-cantor.json";
 import korakora from "./schroder-bernstein.json";
 import begibung from "./sama-banyak.json";
+import teh from "./bilangan-rasional.json";
+import tongkonan from "./garis-real.json";
+import muncar from "./bilangan-bulat.json";
+import sandeq from "./gelanggang-dan-medan.json";
+import musi from "./renungan-aritmetisasi.json";
+import sasando from "./barisan-cauchy.json";
+import limboto from "./potongan-dedekind.json";
 
-const GAMES: GameDefinition[] = [dermaga, candi, benteng, subak, cermin, jala, pasar, tikar, pendapa, rempah, undak, kerabat, tenun, beringin, saman, kincir, canting, lontara, suar, sagu, laci, garam, betang, kolintang, jalur, karbit, palang, korakora, begibung] as GameDefinition[];
+const GAMES: GameDefinition[] = [dermaga, candi, benteng, subak, cermin, jala, pasar, tikar, pendapa, rempah, undak, kerabat, tenun, beringin, saman, kincir, canting, lontara, suar, sagu, laci, garam, betang, kolintang, jalur, karbit, palang, korakora, begibung, teh, tongkonan, muncar, sandeq, musi, sasando, limboto] as GameDefinition[];
 
 export function getGameBySection(sectionSlug: string): GameDefinition | undefined {
   return GAMES.find((game) => game.sectionSlug === sectionSlug);

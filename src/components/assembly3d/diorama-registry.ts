@@ -29,6 +29,13 @@ import { buildCarbideCannonsDiorama } from "./diorama-carbide-cannons";
 import { buildPalangInvitesDiorama } from "./diorama-palang-invites";
 import { buildBegibungTraysDiorama } from "./diorama-begibung-trays";
 import { buildKorakoraStraitDiorama } from "./diorama-korakora-strait";
+import { buildMuncarLedgerDiorama } from "./diorama-muncar-ledger";
+import { buildKerinciBlendDiorama } from "./diorama-kerinci-blend";
+import { buildTongkonanSquaresDiorama } from "./diorama-tongkonan-squares";
+import { buildLimbotoGaugeDiorama } from "./diorama-limboto-gauge";
+import { buildSasandoStringsDiorama } from "./diorama-sasando-strings";
+import { buildMusiTwinDiorama } from "./diorama-musi-twin";
+import { buildSandeqHullDiorama } from "./diorama-sandeq-hull";
 
 export type DioramaBuilder = (root: THREE.Group, pbr: SharedPBRPack, registerPart: PartRegistrar) => void;
 
@@ -63,4 +70,11 @@ export const DIORAMA_BUILDERS: Record<AssemblyVariant, DioramaBuilder> = {
   "palang-invites": buildPalangInvitesDiorama,
   "begibung-trays": buildBegibungTraysDiorama,
   "korakora-strait": buildKorakoraStraitDiorama,
+  "muncar-ledger": buildMuncarLedgerDiorama,
+  "kerinci-blend": buildKerinciBlendDiorama,
+  "tongkonan-squares": buildTongkonanSquaresDiorama,
+  "limboto-gauge": buildLimbotoGaugeDiorama,
+  "sasando-strings": buildSasandoStringsDiorama,
+  "musi-twin": buildMusiTwinDiorama,
+  "sandeq-hull": buildSandeqHullDiorama,
 };

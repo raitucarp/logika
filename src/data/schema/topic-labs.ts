@@ -29,6 +29,13 @@ import type { ReductionLabConfig } from "./reduction-lab";
 import type { CantorLabConfig } from "./cantor-lab";
 import type { EquinumerosityLabConfig } from "./equinumerosity-lab";
 import type { SchroderLabConfig } from "./schroder-lab";
+import type { IntegersLabConfig } from "./integers-lab";
+import type { RationalsLabConfig } from "./rationals-lab";
+import type { RealLineLabConfig } from "./real-line-lab";
+import type { CutsLabConfig } from "./cuts-lab";
+import type { CauchyLabConfig } from "./cauchy-lab";
+import type { ArithReflectionsLabConfig } from "./arith-reflections-lab";
+import type { OrderedFieldsLabConfig } from "./ordered-fields-lab";
 
 /** Each topic's own hands-on lab settings, keyed by the topic's lab name. */
 export interface TopicLabConfigs {
@@ -61,4 +68,11 @@ export interface TopicLabConfigs {
   cantor?: CantorLabConfig;
   equinumerosity?: EquinumerosityLabConfig;
   schroder?: SchroderLabConfig;
+  integers?: IntegersLabConfig;
+  rationals?: RationalsLabConfig;
+  realLine?: RealLineLabConfig;
+  cuts?: CutsLabConfig;
+  cauchy?: CauchyLabConfig;
+  arithReflections?: ArithReflectionsLabConfig;
+  orderedFields?: OrderedFieldsLabConfig;
 }

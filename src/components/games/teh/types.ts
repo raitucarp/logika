@@ -1,0 +1,44 @@
+/**
+ * Data shapes for "Racikan Teh Kerinci". Every word the player reads comes
+ * from `src/data/games/bilangan-rasional.json`; code only references keys.
+ */
+
+export type { Labels } from "./labels";
+
+/**
+ * A blend ⟨daun, air⟩: cups of tea leaves to kettles of water, both whole
+ * numbers (negative on the far slopes), the water never zero. A bush of the
+ * garden stands at the point ⟨a, b⟩ of the same name.
+ */
+export type Pair = [number, number];
+
+/** Depati Ali's order: the strength the delivered bush must have. */
+export type Order =
+  /** One blend: any bush of the same strength (on the same rail) will do. */
+  | { kind: "takar"; pair: Pair; say?: string }
+  /** The sum of two blends, [a, b] + [c, d] = [ad + bc, bd]. */
+  | { kind: "tambah"; x: Pair; y: Pair; say?: string }
+  /** The product of two blends, [a, b] × [c, d] = [ac, bd]. */
+  | { kind: "kali"; x: Pair; y: Pair; say?: string }
+  /** Any strength from `lo` up to `hi` (both included). */
+  | { kind: "antara"; lo: Pair; hi: Pair; say?: string }
+  /** A whole-number strength n, which is the blend [n, 1]. */
+  | { kind: "utuh"; n: number; say?: string };
+
+export type OrderKind = Order["kind"];
+
+export interface Spec {
+  /** The drawn window of the garden, inclusive: leaves a ∈ [a0, a1], water b ∈ [b0, b1] (b0 ≤ 0 ≤ b1). */
+  window: { a: Pair; b: Pair };
+  /** Bushes ready to pick; every other bush in the window is still young. */
+  ripe: Pair[];
+  /** Boulders standing at lattice points; a rail stops in front of them. */
+  rocks?: Pair[];
+  /** Rails laid on an earlier day: one bush on each line. */
+  rails?: Pair[];
+  /** Depati Ali's patience: each wrong bush costs one; the level is lost at zero. */
+  patience: number;
+  /** Fewest new rails that serve every order (checked by the scratch solver). */
+  par: number;
+  orders: Order[];
+}

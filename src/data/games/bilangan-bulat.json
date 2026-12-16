@@ -1,0 +1,752 @@
+{
+  "sectionSlug": "bilangan-bulat",
+  "engine": "muncar",
+  "title": "Nota Lelang Muncar",
+  "subtitle": "Dorong peti ikan di lantai pelelangan Muncar dari nota ke nota yang sesaldo, sampai setiap lapak menerima saldo yang jujur",
+  "genre": "Teka-teki Dorong Peti",
+  "premise": "Di tempat pelelangan ikan Pelabuhan Muncar, Banyuwangi, setiap perahu yang bersandar mendapat nota dua kolom: peti masuk dan peti keluar, selalu bilangan asli, tak pernah minus. Lantai aula dipetak seperti nota. Setiap ubin adalah satu nota $\\langle \\text{masuk}, \\text{keluar} \\rangle$, dengan $\\langle 0, 0 \\rangle$ di sudut dekat dermaga, dan aulanya terus berlanjut ke belakang tanpa ujung. Setiap peti ikan berdiri di ubin notanya. Wahyu, cucu Mbah Sumi si pencatat tua, mendorong peti-peti itu ke lapak pembeli. Dorongan serong menambah atau mengurangi satu peti di kedua kolom sekaligus, jadi saldonya tetap; dorongan lain adalah coretan di nota. Juragan Haris berkeras notanya $\\langle 0, 2 \\rangle$ berbeda dari $\\langle 4, 6 \\rangle$, dan Mbah Sumi menjawab dengan jumlah silang: $0 + 6 = 4 + 2$.",
+  "controls": [
+    "Klik ubin di sebelah Wahyu untuk melangkah ke sana. Bila ada peti di ubin itu, Wahyu mendorongnya selangkah ke arah yang sama. Klik ubin yang lebih jauh untuk berjalan ke sana.",
+    "Arahkan penunjuk ke peti di sebelah Wahyu: papan kecil menunjukkan nota yang akan tertulis bila peti didorong. Jalur serong peti itu, satu kotak penuh, ikut menyala.",
+    "Dorongan lurus ke atas atau ke bawah layar adalah dorongan serong yang menjaga saldo. Dorongan lain mengubah saldo dan menjadi coretan yang harus dipulihkan.",
+    "Panah atau W, A, S, D melangkah ke atas, kiri, bawah, kanan layar; Q, E, Z, C melangkah sepanjang garis ubin. U atau Backspace membatalkan langkah, Escape membatalkan pilihan, angka 1–3 menekan rakit papan.",
+    "Rakit papan di dekat dermaga: “↶ Batal” mengembalikan langkah terakhir, dan “Cek nota” meminta Mbah Sumi menjumlah silang dua nota pilihanmu. Di aula bergudang, klik peti di gudang lalu pilih cara menuliskannya.",
+    "Bintang pertama untuk selesai, kedua untuk teliti (tanpa keliru, tanpa coretan atau cek berhitung melebihi jatah), ketiga untuk langkah yang hemat. Lonceng lelang berbunyi bila langkah melewati batas."
+  ],
+  "learns": [
+    "Nota $\\langle a, b \\rangle$ menyimpan saldo tanpa tanda minus, dan $\\langle a, b \\rangle \\sim \\langle c, d \\rangle$ bila jumlah silangnya sama, $a + d = c + b$.",
+    "Relasi $\\sim$ refleksif, simetris, dan transitif, jadi ia relasi ekuivalensi. Kelas-kelasnya adalah bilangan bulat: $\\mathbb{Z} = \\mathbb{N}^2/_{\\sim}$.",
+    "Di lantai $\\mathbb{N}^2$ satu kelas adalah satu jalur serong tanpa ujung: menambah bilangan yang sama ke kedua kolom tidak mengubah kelas.",
+    "$[a, b] + [c, d] = [a + c, b + d]$ dan $[a, b] \\times [c, d] = [ac + bd, ad + bc]$, dikerjakan pada wakil mana pun dengan hasil yang sekelas.",
+    "$[a, b] \\leq [c, d]$ bila $a + d \\leq b + c$: tepi dermaga yang berbentuk V adalah garis bilangan bulat.",
+    "Bilangan asli bukan bilangan bulat. Ia disematkan sebagai $n_{\\mathbb{Z}} = [n, 0]$, yang menjaga penjumlahan, perkalian, dan urutan."
+  ],
+  "outro": {
+    "title": "Kotak-Kotak Mbah Sumi",
+    "body": "Lelang usai dan lantai aula basah oleh es yang mencair. Wahyu kini tahu yang selama ini dikerjakan neneknya: Mbah Sumi tidak pernah mengurangi, ia hanya menjumlah silang, lalu menyimpan nota-nota yang sesaldo dalam satu kotak. Bilangan bulat bukan notanya, melainkan kotaknya, satu jalur serong yang tak berujung di lantai $\\mathbb{N}^2$. Juragan Haris boleh memegang $\\langle 0, 2 \\rangle$ atau $\\langle 4, 6 \\rangle$; saldonya tetap kurang dua peti. Menambah, mengalikan, dan membandingkan kotak bisa dikerjakan pada nota mana pun di dalamnya, dan bilangan asli dari gudang masuk sebagai $[n, 0]$. Dari bilangan asli saja, tanpa satu tanda minus pun, lahirlah $\\mathbb{Z}$."
+  },
+  "labels": {
+    "hudMoves": "Langkah",
+    "hudInk": "Coretan",
+    "hudTrust": "Kesabaran",
+    "hudChecks": "Cek",
+    "hudPads": "Lapak",
+    "hudLoaded": "Dimuat",
+    "slipText": "⟨{a},{b}⟩",
+    "slipTex": "\\langle {a}, {b} \\rangle",
+    "inkedText": "{s} ✎",
+    "bareText": "{n}",
+    "shedSign": "Gudang ℕ",
+    "farSign": "Lapak {s}",
+    "machineSign": "× {s}",
+    "dots": "⋯",
+    "plaqueUndo": "↶ Batal",
+    "plaqueCheck": "Cek nota",
+    "plaqueChecking": "Batal cek",
+    "choicePair": "Tulis ⟨{n}, 0⟩",
+    "choiceFlip": "Tulis ⟨0, {n}⟩",
+    "choiceBare": "Biarkan {n}",
+    "hintKeep": "{s} sesaldo",
+    "hintShift": "{s} ✎ berubah",
+    "hintSea": "✕ di bawah nol",
+    "hintFar": "→ {s}",
+    "hintFarNone": "✕ tak ada lapak",
+    "hintMerge": "+ jadi {s}",
+    "hintMachine": "× jadi {s}",
+    "hintStuck": "✕ tertahan",
+    "hintLoad": "⚓ dimuat",
+    "firstKeep": "Dorong serong: nota ${p}$ menjadi ${q}$. Peti masuk dan peti keluar sama-sama berubah satu, jadi saldonya tetap. Jumlah silangnya sama, ${a} + {d} = {c} + {b} = {ad}$, maka ${p} \\sim {q}$.",
+    "shift": "Coretan! Dorongan lurus mengubah saldo: ${p} \\not\\sim {q}$, sebab ${a} + {d} = {ad}$ tetapi ${c} + {b} = {cb}$. Peti ini baru boleh ditaruh di lapak setelah saldonya pulih.",
+    "restored": "Saldo pulih: ${q} \\sim {p}$ lagi, sebab ${a} + {d} = {c} + {b}$. Coretan yang sudah ditulis tetap tercatat.",
+    "padDone": "Lapak terisi! Nota asal ${p}$ dan lapak ${q}$ sesaldo: ${a} + {d} = {c} + {b} = {ad}$. Lapak menerima nota mana pun dari kotak yang sama.",
+    "padInked": "Peti ini berdiri di lapak ${q}$, tetapi notanya sudah dicoret: asalnya ${p}$, dan ${a} + {d} \\ne {c} + {b}$. Lapak hanya menerima saldo yang jujur.",
+    "sea": "Tak ada nota dengan peti kurang dari nol! Kolom masuk dan kolom keluar hanya memuat bilangan asli, mulai dari $0$, jadi ${p}$ tak bisa didorong melewati tepi dermaga.",
+    "far": "Peti meluncur di jalur serongnya, jauh melewati bagian aula yang tampak, sampai ke lapak ${q}$. Setiap dorongan serong memberi nota yang sesaldo dengan nota sebelumnya, dan kesesaldoan itu transitif, jadi rantainya tersambung sampai ujung: ${p} \\sim {q}$, sebab ${a} + {d} = {c} + {b} = {ad}$.",
+    "farNone": "Jalur serong ${p}$ tidak berujung di lapak yang menunggu. Peti tak boleh dilepas ke los tanpa pembeli; jumlah silangkan dulu dengan lapak yang dituju.",
+    "farInked": "Peti bercoret tak boleh meninggalkan aula: saldonya bukan lagi saldo aslinya.",
+    "stuck": "Peti tertahan: ada tiang atau peti lain tepat di depannya.",
+    "wall": "Aula memang berlanjut tanpa ujung, tetapi Wahyu bekerja di bagian yang tampak saja.",
+    "wallSea": "Itu sudah Selat Bali. Papan dermaga adalah tempat terjauh Wahyu berdiri.",
+    "merge": "Dua nota digabung kolom demi kolom: ${p} + {q} = \\langle {a} + {c}, {b} + {d} \\rangle = {r}$. Peti gabungan berdiri di nota barunya. Wakil mana pun yang dipakai, kotak hasilnya sama.",
+    "mergeStuck": "Gabungan ${p} + {q} = {r}$ tak bisa ditaruh: tempat nota itu terhalang atau di luar bagian aula yang tampak.",
+    "machine": "Timbangan lipat mengalikan: ${p} \\times {q} = \\langle {a} \\cdot {c} + {b} \\cdot {d}, \\; {a} \\cdot {d} + {b} \\cdot {c} \\rangle = {r}$.",
+    "machineStuck": "Hasil ${p} \\times {q} = {r}$ tak bisa ditaruh: tempatnya terhalang atau di luar bagian aula yang tampak.",
+    "load": "Dimuat ke perahu! Di tepi dermaga nota ${q}$ berbentuk paling sederhana, salah satu kolomnya nol, dan tetap sesaldo dengan nota asalnya ${p}$.",
+    "early": "Belum gilirannya! Masih ada peti yang lebih kecil: ${p} \\leq {q}$ dan keduanya tidak sesaldo, sebab ${a} + {d} = {ad} < {bc} = {b} + {c}$. Muat dari saldo terkecil.",
+    "quayInked": "Peti bercoret tidak dimuat. Pulihkan dulu saldonya.",
+    "shedPick": "Bilangan {n} dari gudang belum bernota. Pilih papan untuk menuliskannya.",
+    "shed": "Benar: {n} masuk aula sebagai nota ${r}$. Itulah penyematan ${n}_{\\mathbb{Z}} = [{n}, 0]$: bilangan asli {n} tetap di gudang, yang masuk adalah wakilnya di antara bilangan bulat.",
+    "shedFlip": "Bukan itu: $\\langle 0, {n} \\rangle$ berarti kurang {n} peti. Bilangan asli {n} sama dengan untung {n} peti, jadi notanya $\\langle {n}, 0 \\rangle$.",
+    "shedBare": "Aula ini hanya menerima nota dua kolom. Bilangan asli {n} bukan bilangan bulat; ia harus disematkan dulu sebagai $\\langle {n}, 0 \\rangle$.",
+    "shedBusy": "Tempat ${r}$ sedang terisi. Kosongkan dulu, baru {n} bisa masuk.",
+    "checkStart": "Cek nota: klik dua hal, peti, lapak, atau ubin mana pun. Mbah Sumi akan menjumlah silang.",
+    "checkSecond": "Sekarang klik nota kedua.",
+    "checkYes": "Jumlah silang: ${a} + {d} = {ad}$ dan ${c} + {b} = {cb}$. Sama, jadi ${p} \\sim {q}$: satu kotak, satu jalur serong.",
+    "checkNo": "Jumlah silang: ${a} + {d} = {ad}$ tetapi ${c} + {b} = {cb}$. Berbeda, jadi ${p} \\not\\sim {q}$: kotaknya lain.",
+    "checkAgain": "Cek ini sudah pernah: ${p} {ok} {q}$. Tak perlu dihitung lagi.",
+    "checkReflexive": "Nota yang sama: ${p} \\sim {p}$, sebab ${a} + {b} = {b} + {a}$. Setiap nota sekotak dengan dirinya sendiri (refleksif). Gratis.",
+    "checkSymmetric": "Ini cek tadi yang dibalik. Jumlah silang dibaca dari kanan sama saja, jadi ${p} {ok} {q}$ (simetris). Gratis.",
+    "checkTransitive": "Tak perlu menghitung: ${p} \\sim {r}$ dan ${r} \\sim {q}$ sudah diperiksa, jadi ${p} \\sim {q}$ (transitif). Gratis.",
+    "checkBare": "Bilangan {n} dari gudang bukan nota, jadi tak bisa dijumlah silang. Ia harus ditulis dulu sebagai ${r}$.",
+    "checkOver": "(Cek ini di luar jatah gratis Mbah Sumi.)",
+    "checkFloatYes": "{l} = {r} ✓",
+    "checkFloatNo": "{l} ≠ {r}",
+    "undo": "Langkah dibatalkan dan peti kembali. Langkah dan coretan yang sudah ditulis tetap terhitung.",
+    "undoNone": "Belum ada langkah untuk dibatalkan.",
+    "notNear": "Wahyu harus berdiri tepat di sebelah peti untuk mendorongnya, di sisi yang berlawanan dengan arah dorongan.",
+    "bellSoon": "Lonceng lelang tinggal {left} langkah lagi!",
+    "loseBell": "Lonceng lelang berbunyi sebelum semua peti beres. Coba lagi dengan langkah yang lebih hemat: rencanakan dulu dari mana Wahyu mendorong.",
+    "loseTrust": "Kesabaran Mbah Sumi habis. {why}",
+    "winNote": "Langkah {moves} (bintang sampai {par}) · coretan {ink} (perlu {need}) · keliru {mistakes} · cek berhitung {checks} (gratis {free}).",
+    "floatWrong": "✕"
+  },
+  "levels": [
+    {
+      "id": "nota-haris",
+      "name": "Nota Juragan Haris",
+      "briefing": "Subuh di tempat pelelangan ikan Muncar. Juragan Haris membawa dua nota perahunya: Senin $\\langle 0, 2 \\rangle$, tak ada peti masuk dan dua peti keluar, lalu Selasa $\\langle 4, 6 \\rangle$. “Notanya beda, jadi saldoku beda,” katanya. Mbah Sumi menyuruh cucunya, Wahyu, membuktikannya di lantai aula. Setiap ubin adalah satu nota: masuk bertambah ke kanan atas, keluar ke kiri atas, dan sudut terdekat adalah $\\langle 0, 0 \\rangle$. Peti Haris berdiri di ubin notanya. Bawa Wahyu lewat papan dermaga ke belakang peti, lalu dorong peti lurus ke atas layar sampai lapak $\\langle 4, 6 \\rangle$.",
+      "objective": "Dorong peti $\\langle 0, 2 \\rangle$ ke lapak $\\langle 4, 6 \\rangle$",
+      "insight": "Setiap dorongan serong menambah satu peti masuk dan satu peti keluar, jadi saldonya tetap: Haris kurang dua peti. Nota $\\langle 0, 2 \\rangle$ dan $\\langle 4, 6 \\rangle$ berbeda sebagai pasangan terurut, tetapi sesaldo, sebab jumlah silangnya sama: $0 + 6 = 4 + 2$. Karena itu bilangan bulat tidak bisa disamakan begitu saja dengan pasangan.",
+      "formula": "\\langle a, b \\rangle \\sim \\langle c, d \\rangle \\iff a + d = c + b",
+      "estimatedSeconds": 80,
+      "spec": {
+        "cols": 5,
+        "rows": 7,
+        "wahyu": [
+          -1,
+          -1
+        ],
+        "crates": [
+          {
+            "id": "haris",
+            "at": [
+              0,
+              2
+            ]
+          }
+        ],
+        "pads": [
+          [
+            4,
+            6
+          ]
+        ],
+        "goal": "pads",
+        "trust": 3,
+        "checks": 2,
+        "par": 10,
+        "limit": 32,
+        "ink": 0
+      }
+    },
+    {
+      "id": "lapak-impas",
+      "name": "Kotak Impas",
+      "briefing": "Mbah Sumi menyimpan nota dalam kotak kayu, satu kotak untuk setiap saldo. Di lantai aula, satu kotak adalah satu jalur serong: semua ubin yang tercapai dengan dorongan serong. Peti $\\langle 2, 2 \\rangle$ sudah berdiri di lapak $\\langle 2, 2 \\rangle$, sebab setiap nota sesaldo dengan dirinya sendiri. Tetapi peti impas $\\langle 0, 0 \\rangle$ tertahan di belakangnya, dan lapak $\\langle 4, 4 \\rangle$ masih kosong. Lapak tak peduli nota siapa yang datang, asalkan sekotak. Peti $\\langle 3, 1 \\rangle$ punya lapaknya sendiri. Coba juga Cek nota sebuah peti dengan dirinya sendiri: gratis.",
+      "objective": "Isi ketiga lapak dengan peti yang sesaldo",
+      "insight": "Relasi sesaldo itu refleksif: $\\langle a, b \\rangle \\sim \\langle a, b \\rangle$ karena $a + b = b + a$, jadi peti di lapak notanya sendiri langsung dihitung. Lapak menerima peti mana pun dari kotaknya, sebab yang penting kelasnya, bukan notanya. Kelas $[0, 0]$ memuat $\\langle 0, 0 \\rangle$, $\\langle 2, 2 \\rangle$, $\\langle 4, 4 \\rangle$, dan seterusnya tanpa akhir.",
+      "formula": "[a, b] = \\{ \\langle c, d \\rangle \\in \\mathbb{N}^2 : \\langle c, d \\rangle \\sim \\langle a, b \\rangle \\}",
+      "estimatedSeconds": 100,
+      "spec": {
+        "cols": 6,
+        "rows": 6,
+        "wahyu": [
+          -1,
+          -1
+        ],
+        "crates": [
+          {
+            "id": "a",
+            "at": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "b",
+            "at": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "c",
+            "at": [
+              3,
+              1
+            ]
+          }
+        ],
+        "pads": [
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "pillars": [
+          [
+            1,
+            3
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "goal": "pads",
+        "trust": 3,
+        "checks": 2,
+        "par": 21,
+        "limit": 54,
+        "ink": 0
+      }
+    },
+    {
+      "id": "dua-ujung",
+      "name": "Dari Dua Ujung",
+      "briefing": "Peti Wahyu $\\langle 0, 1 \\rangle$ ada di tepi dermaga, peti Juragan Haris $\\langle 4, 5 \\rangle$ jauh di atas jalur yang sama, dan dua lapak kosong di antara keduanya. “Kalau notamu cocok dengan notaku, notaku juga cocok dengan notamu,” kata Wahyu. Dorong peti Wahyu ke atas dan peti Haris ke bawah. Dorongan ke bawah mengurangi satu peti di kedua kolom, tetapi tak ada nota di bawah nol: peti di tepi dermaga tak bisa didorong ke laut. Jangan dorong satu peti terlalu jauh, atau peti yang lain tak kebagian lapak. Peti ketiga, $\\langle 5, 2 \\rangle$, punya lapak di tepi dermaga.",
+      "objective": "Isi dua lapak tengah dengan peti Wahyu dan peti Haris, dan antar $\\langle 5, 2 \\rangle$ ke lapaknya",
+      "insight": "Relasi sesaldo itu simetris: bila $a + d = c + b$ maka $c + b = a + d$, jadi $\\langle 0, 1 \\rangle \\sim \\langle 4, 5 \\rangle$ berarti juga $\\langle 4, 5 \\rangle \\sim \\langle 0, 1 \\rangle$. Jalur serong bisa ditempuh ke atas maupun ke bawah selama kedua kolom tetap bilangan asli. Ujung bawahnya ada di tepi dermaga, pada nota yang salah satu kolomnya nol.",
+      "formula": "\\langle a, b \\rangle \\sim \\langle c, d \\rangle \\implies \\langle c, d \\rangle \\sim \\langle a, b \\rangle",
+      "estimatedSeconds": 110,
+      "spec": {
+        "cols": 7,
+        "rows": 7,
+        "wahyu": [
+          -1,
+          3
+        ],
+        "crates": [
+          {
+            "id": "wahyu",
+            "at": [
+              0,
+              1
+            ]
+          },
+          {
+            "id": "haris",
+            "at": [
+              4,
+              5
+            ]
+          },
+          {
+            "id": "k",
+            "at": [
+              5,
+              2
+            ]
+          }
+        ],
+        "pads": [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "pillars": [
+          [
+            1,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            4
+          ]
+        ],
+        "goal": "pads",
+        "trust": 3,
+        "checks": 2,
+        "par": 21,
+        "limit": 54,
+        "ink": 0
+      }
+    },
+    {
+      "id": "lorong-jauh",
+      "name": "Lapak di Ujung Los",
+      "briefing": "Aula Muncar tak berujung; yang tampak hanyalah sudutnya. Dua pembeli menunggu jauh di ujung los, di lapak $\\langle 41, 44 \\rangle$ dan $\\langle 30, 29 \\rangle$. Peti yang didorong serong keluar dari tepi jauh meluncur di jalurnya sampai ke lapak yang sekotak, kalau ada. Lapak $\\langle 4, 4 \\rangle$ di dalam aula juga menunggu. Peti yang dilepas ke jalur tanpa pembeli membuat Mbah Sumi kesal, jadi jumlah silangkan dulu dengan Cek nota. Cek yang bisa disimpulkan dari dua cek sebelumnya tak perlu dihitung.",
+      "objective": "Kirim dua peti ke lapak jauh dan isi lapak $\\langle 4, 4 \\rangle$",
+      "insight": "Relasi sesaldo itu transitif: dari $a + d = c + b$ dan $c + n = m + d$, jumlahkan keduanya lalu buang $c + d$ dari kedua ruas, tersisa $a + n = m + b$. Setiap dorongan serong adalah satu kecocokan, dan rantainya tersambung sampai jauh: $\\langle 0, 3 \\rangle \\sim \\langle 41, 44 \\rangle$. Kita tak perlu melihat seluruh aula, sebab jumlah silang berlaku untuk nota mana pun.",
+      "formula": "\\langle a, b \\rangle \\sim \\langle c, d \\rangle \\text{ dan } \\langle c, d \\rangle \\sim \\langle m, n \\rangle \\implies \\langle a, b \\rangle \\sim \\langle m, n \\rangle",
+      "estimatedSeconds": 110,
+      "spec": {
+        "cols": 6,
+        "rows": 6,
+        "wahyu": [
+          -1,
+          -1
+        ],
+        "crates": [
+          {
+            "id": "a",
+            "at": [
+              0,
+              3
+            ]
+          },
+          {
+            "id": "b",
+            "at": [
+              2,
+              1
+            ]
+          },
+          {
+            "id": "c",
+            "at": [
+              1,
+              1
+            ]
+          }
+        ],
+        "far": [
+          [
+            41,
+            44
+          ],
+          [
+            30,
+            29
+          ]
+        ],
+        "pads": [
+          [
+            4,
+            4
+          ]
+        ],
+        "pillars": [
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "goal": "pads",
+        "trust": 3,
+        "checks": 2,
+        "par": 27,
+        "limit": 66,
+        "ink": 0
+      }
+    },
+    {
+      "id": "tiang-es",
+      "name": "Tiang di Tengah Jalur",
+      "briefing": "Sebuah tiang beton aula berdiri tepat di jalur peti impas $\\langle 1, 1 \\rangle$, di antara peti itu dan lapak $\\langle 5, 5 \\rangle$. Peti tak bisa menembus tiang, jadi kali ini Wahyu terpaksa mendorong lurus, keluar dari jalur serongnya. Itu coretan di nota, sebab saldonya berubah. Setiap coretan harus dibalas sebelum peti boleh ditaruh di lapak. Mbah Sumi hanya memaafkan dua coretan. Peti $\\langle 3, 0 \\rangle$ juga menunggu diantar ke lapak $\\langle 6, 3 \\rangle$.",
+      "objective": "Isi lapak $\\langle 5, 5 \\rangle$ dan $\\langle 6, 3 \\rangle$ dengan peti yang saldonya jujur",
+      "insight": "Dorongan lurus menambah peti di satu kolom saja, jadi saldonya bergeser: $\\langle 2, 2 \\rangle \\not\\sim \\langle 2, 3 \\rangle$ karena $2 + 3 \\ne 2 + 2$. Dorongan lurus ke kolom yang lain memulihkannya. Kelas hanya bertahan bila kedua kolom berubah sama banyak, sebab $a + d = c + b$ tetap benar bila kedua ruasnya ditambah bilangan yang sama.",
+      "formula": "\\langle a, b \\rangle \\sim \\langle a + k, b + k \\rangle",
+      "estimatedSeconds": 120,
+      "spec": {
+        "cols": 7,
+        "rows": 7,
+        "wahyu": [
+          -1,
+          -1
+        ],
+        "crates": [
+          {
+            "id": "a",
+            "at": [
+              1,
+              1
+            ]
+          },
+          {
+            "id": "b",
+            "at": [
+              3,
+              0
+            ]
+          }
+        ],
+        "pads": [
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            3
+          ]
+        ],
+        "pillars": [
+          [
+            3,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "goal": "pads",
+        "trust": 3,
+        "checks": 1,
+        "par": 22,
+        "limit": 56,
+        "ink": 2
+      }
+    },
+    {
+      "id": "gabung-nota",
+      "name": "Gabung Nota",
+      "briefing": "Juragan Haris ingin nota-notanya digabung, seperti nota Senin dan Rabu-nya: $\\langle 0, 2 \\rangle$ dan $\\langle 7, 2 \\rangle$ menjadi $\\langle 7, 4 \\rangle$, untung tiga peti. Mbah Sumi menjumlah kolom demi kolom, masuk dengan masuk, keluar dengan keluar. Di aula ini, peti yang didorong menabrak peti lain langsung bergabung, dan peti gabungan berdiri di ubin nota barunya. Dua lapak menunggu saldo yang hanya bisa dibuat dengan menggabung: $\\langle 6, 4 \\rangle$ dan $\\langle 2, 5 \\rangle$. Gabungan yang jatuh di luar bagian aula yang tampak tak bisa ditaruh.",
+      "objective": "Buat peti gabungan untuk lapak $\\langle 6, 4 \\rangle$ dan $\\langle 2, 5 \\rangle$",
+      "insight": "Penjumlahan bilangan bulat dikerjakan pada wakil: $[a, b] + [c, d] = [a + c, b + d]$. Peti yang didorong serong dulu baru digabung memberi nota lain tetapi kotak yang sama: $\\langle 1, 0 \\rangle + \\langle 3, 2 \\rangle = \\langle 4, 2 \\rangle$ dan $\\langle 2, 1 \\rangle + \\langle 3, 2 \\rangle = \\langle 5, 3 \\rangle$ sesaldo. Hasilnya tidak bergantung pada wakil yang dipilih, jadi penjumlahan ini terdefinisi dengan baik.",
+      "formula": "[a, b] + [c, d] = [a + c, \\; b + d]",
+      "estimatedSeconds": 130,
+      "spec": {
+        "cols": 7,
+        "rows": 7,
+        "wahyu": [
+          -1,
+          -1
+        ],
+        "merge": true,
+        "crates": [
+          {
+            "id": "a",
+            "at": [
+              1,
+              0
+            ]
+          },
+          {
+            "id": "b",
+            "at": [
+              3,
+              2
+            ]
+          },
+          {
+            "id": "c",
+            "at": [
+              0,
+              1
+            ]
+          },
+          {
+            "id": "d",
+            "at": [
+              0,
+              2
+            ]
+          }
+        ],
+        "pads": [
+          [
+            6,
+            4
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        "goal": "pads",
+        "trust": 3,
+        "checks": 2,
+        "par": 19,
+        "limit": 50,
+        "ink": 0
+      }
+    },
+    {
+      "id": "antre-muat",
+      "name": "Antre Muat di Dermaga",
+      "briefing": "Perahu angkut menunggu di dermaga. Peti dimuat bila didorong serong ke bawah sampai tepi dermaga, tempat notanya berbentuk paling sederhana, $\\langle n, 0 \\rangle$ atau $\\langle 0, n \\rangle$. Aturan Mbah Sumi: muat dari saldo terkecil. Juragan Haris yakin $\\langle 1, 5 \\rangle$ lebih besar daripada $\\langle 3, 4 \\rangle$ karena 5 lebih besar daripada 4. Benarkah? Bandingkan dengan jumlah silang: $\\langle a, b \\rangle$ tidak lebih besar daripada $\\langle c, d \\rangle$ bila $a + d \\leq b + c$. Ingat, Wahyu harus berdiri di atas peti untuk mendorongnya turun.",
+      "objective": "Muat kelima peti ke perahu, dari saldo terkecil sampai terbesar",
+      "insight": "Urutan bilangan bulat juga dibaca dari wakil: $[a, b] \\leq [c, d]$ bila $a + d \\leq b + c$. Haris keliru: $\\langle 1, 5 \\rangle \\leq \\langle 3, 4 \\rangle$, sebab $1 + 4 = 5 \\leq 8 = 5 + 3$. Di lantai aula urutan itu terbaca dari kiri ke kanan: tepi dermaga yang berbentuk V adalah garis bilangan bulat, dari kurang banyak peti di kiri sampai untung banyak peti di kanan.",
+      "formula": "[a, b] \\leq [c, d] \\iff a + d \\leq b + c",
+      "estimatedSeconds": 140,
+      "spec": {
+        "cols": 8,
+        "rows": 7,
+        "wahyu": [
+          -1,
+          -1
+        ],
+        "crates": [
+          {
+            "id": "a",
+            "at": [
+              1,
+              5
+            ]
+          },
+          {
+            "id": "b",
+            "at": [
+              6,
+              4
+            ]
+          },
+          {
+            "id": "c",
+            "at": [
+              3,
+              4
+            ]
+          },
+          {
+            "id": "d",
+            "at": [
+              5,
+              5
+            ]
+          },
+          {
+            "id": "e",
+            "at": [
+              1,
+              2
+            ]
+          }
+        ],
+        "goal": "quay",
+        "trust": 3,
+        "checks": 2,
+        "par": 50,
+        "limit": 112,
+        "ink": 0
+      }
+    },
+    {
+      "id": "gudang-asli",
+      "name": "Gudang Bilangan Asli",
+      "briefing": "Di sebelah aula ada gudang bilangan asli. Peti-petinya hanya bertuliskan satu angka, 2 dan 3, tanpa nota dua kolom. Peti seperti itu tak boleh masuk aula bilangan bulat apa adanya; Mbah Sumi harus menuliskannya sebagai nota lebih dulu. Klik peti di gudang, lalu pilih papan cara menuliskannya. Setelah keduanya masuk, gabungkan untuk lapak $\\langle 6, 1 \\rangle$, dan antar peti Haris $\\langle 1, 2 \\rangle$ ke lapak $\\langle 3, 4 \\rangle$.",
+      "objective": "Sematkan 2 dan 3 ke aula, gabungkan untuk lapak $\\langle 6, 1 \\rangle$, dan isi lapak $\\langle 3, 4 \\rangle$",
+      "insight": "Dengan konstruksi ini bilangan asli bukan bilangan bulat: 3 hanyalah angka, sedangkan wakilnya di antara bilangan bulat adalah kelas $[3, 0]$. Penyematan $n_{\\mathbb{Z}} = [n, 0]$ menjaga penjumlahan, $(2 + 3)_{\\mathbb{Z}} = [5, 0] = [2, 0] + [3, 0] = 2_{\\mathbb{Z}} + 3_{\\mathbb{Z}}$, dan juga urutan: $m \\leq n$ tepat bila $m_{\\mathbb{Z}} \\leq n_{\\mathbb{Z}}$, sebab $m + 0 \\leq 0 + n$.",
+      "formula": "(m + n)_{\\mathbb{Z}} = [m + n, 0 + 0] = [m, 0] + [n, 0] = m_{\\mathbb{Z}} + n_{\\mathbb{Z}}",
+      "estimatedSeconds": 110,
+      "spec": {
+        "cols": 7,
+        "rows": 5,
+        "wahyu": [
+          -1,
+          -1
+        ],
+        "merge": true,
+        "shed": [
+          2,
+          3
+        ],
+        "crates": [
+          {
+            "id": "h",
+            "at": [
+              1,
+              2
+            ]
+          }
+        ],
+        "pads": [
+          [
+            6,
+            1
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "goal": "pads",
+        "trust": 3,
+        "checks": 1,
+        "par": 16,
+        "limit": 44,
+        "ink": 0
+      }
+    },
+    {
+      "id": "mesin-lipat",
+      "name": "Timbangan Lipat",
+      "briefing": "Dua timbangan tua di aula sudah diubah Mbah Sumi menjadi alat hitung. Peti yang didorong ke timbangan dikalikan dengan nota di papannya, lalu berdiri di nota hasilnya: $\\langle a, b \\rangle \\times \\langle c, d \\rangle = \\langle ac + bd, ad + bc \\rangle$. Timbangan $\\times \\langle 0, 1 \\rangle$ membalik untung menjadi rugi, timbangan $\\times \\langle 2, 0 \\rangle$ melipatduakan. Peti $\\langle 1, 3 \\rangle$ harus menjadi untung dua peti di lapak $\\langle 5, 3 \\rangle$, dan peti Haris $\\langle 0, 2 \\rangle$ harus menjadi kurang empat peti di lapak $\\langle 1, 5 \\rangle$. Urutan kerjanya penting.",
+      "objective": "Kalikan kedua peti di timbangan yang tepat, lalu isi lapak $\\langle 5, 3 \\rangle$ dan $\\langle 1, 5 \\rangle$",
+      "insight": "Perkalian juga dikerjakan pada wakil: $[a, b] \\times [c, d] = [ac + bd, ad + bc]$. Misalnya $\\langle 1, 3 \\rangle \\times \\langle 0, 1 \\rangle = \\langle 1 \\cdot 0 + 3 \\cdot 1, 1 \\cdot 1 + 3 \\cdot 0 \\rangle = \\langle 3, 1 \\rangle$: kurang dua menjadi untung dua. Timbangan $\\times \\langle 2, 0 \\rangle$ adalah $2_{\\mathbb{Z}}$, dan penyematan menjaga perkalian: $(m \\times n)_{\\mathbb{Z}} = [m \\times n + 0 \\times 0, m \\times 0 + 0 \\times n] = m_{\\mathbb{Z}} \\times n_{\\mathbb{Z}}$.",
+      "formula": "[a, b] \\times [c, d] = [ac + bd, \\; ad + bc]",
+      "estimatedSeconds": 120,
+      "spec": {
+        "cols": 7,
+        "rows": 7,
+        "wahyu": [
+          -1,
+          -1
+        ],
+        "crates": [
+          {
+            "id": "a",
+            "at": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "c",
+            "at": [
+              0,
+              2
+            ]
+          }
+        ],
+        "machines": [
+          {
+            "at": [
+              2,
+              4
+            ],
+            "by": [
+              0,
+              1
+            ]
+          },
+          {
+            "at": [
+              1,
+              2
+            ],
+            "by": [
+              2,
+              0
+            ]
+          }
+        ],
+        "pads": [
+          [
+            5,
+            3
+          ],
+          [
+            1,
+            5
+          ]
+        ],
+        "goal": "pads",
+        "trust": 3,
+        "checks": 1,
+        "par": 20,
+        "limit": 52,
+        "ink": 0
+      }
+    },
+    {
+      "id": "lelang-akbar",
+      "name": "Lelang Akbar",
+      "briefing": "Hari lelang besar. Semua aturan berlaku sekaligus: dorongan serong, gabungan, timbangan $\\times \\langle 0, 1 \\rangle$, gudang bilangan asli, dan lapak jauh $\\langle 40, 37 \\rangle$ di ujung los. Peti Haris $\\langle 0, 2 \\rangle$, peti Wahyu $\\langle 1, 0 \\rangle$, dan peti $\\langle 0, 1 \\rangle$ menunggu di dekat dermaga, dan bilangan 3 menunggu di gudang. Lapak $\\langle 4, 2 \\rangle$ dan $\\langle 3, 3 \\rangle$ juga harus terisi. Kesabaran Mbah Sumi tinggal untuk dua kekeliruan.",
+      "objective": "Isi lapak $\\langle 4, 2 \\rangle$, $\\langle 3, 3 \\rangle$, dan lapak jauh $\\langle 40, 37 \\rangle$",
+      "insight": "Bilangan bulat dibangun seluruhnya dari bilangan asli: $\\mathbb{Z} = \\mathbb{N}^2/_{\\sim}$, kelas-kelas pasangan yang jumlah silangnya sama. Tambah, kali, dan urutan dikerjakan pada wakil mana pun dan hasilnya selalu sekotak, sedangkan bilangan asli masuk lewat penyematan $n_{\\mathbb{Z}} = [n, 0]$. Tak pernah ada tanda minus: kurang dua peti hanyalah kotak yang memuat $\\langle 0, 2 \\rangle$.",
+      "formula": "\\mathbb{Z} = \\mathbb{N}^2/_{\\sim}",
+      "estimatedSeconds": 150,
+      "spec": {
+        "cols": 8,
+        "rows": 7,
+        "wahyu": [
+          -1,
+          -1
+        ],
+        "merge": true,
+        "shed": [
+          3
+        ],
+        "crates": [
+          {
+            "id": "haris",
+            "at": [
+              0,
+              2
+            ]
+          },
+          {
+            "id": "wahyu",
+            "at": [
+              1,
+              0
+            ]
+          },
+          {
+            "id": "s",
+            "at": [
+              0,
+              1
+            ]
+          }
+        ],
+        "machines": [
+          {
+            "at": [
+              1,
+              2
+            ],
+            "by": [
+              0,
+              1
+            ]
+          }
+        ],
+        "far": [
+          [
+            40,
+            37
+          ]
+        ],
+        "pads": [
+          [
+            4,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "pillars": [
+          [
+            5,
+            1
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "goal": "pads",
+        "trust": 2,
+        "checks": 2,
+        "par": 30,
+        "limit": 72,
+        "ink": 0
+      }
+    }
+  ]
+}

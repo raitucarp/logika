@@ -1,0 +1,77 @@
+import type { Clause } from "./types";
+
+/** Game-wide wording keys of "Tiang Muka Air Limboto" (values live in the game JSON `labels`). */
+export interface Labels {
+  hudStep: string;
+  hudTrust: string;
+  hudMistakes: string;
+  hudSpill: string;
+  hudMoves: string;
+  /** Mark label decorations: lit right " ✓" or wrong " ✕"; "⋮" where the post goes on. */
+  goodMark: string;
+  badMark: string;
+  more: string;
+  /** Water tag beside the post, and when the line is above or below the window. */
+  waterTag: string;
+  waterUp: string;
+  waterDown: string;
+  ropeTag: string;
+  zoomIn: string;
+  zoomOut: string;
+  zoomMax: string;
+  zoomMin: string;
+  zoomNote: string;
+  toolRain: string;
+  toolPump: string;
+  toolGate: string;
+  toolPour: string;
+  toolOn: string;
+  verdict: Record<Clause, string>;
+  judgeRight: string;
+  judgeWrong: string;
+  cmpHigher: string;
+  cmpSame: string;
+  cmpWrong: string;
+  cmpWrongSame: string;
+  cmpPick: string;
+  cmpWitness: string;
+  cmpNotWet: string;
+  cmpBothWet: string;
+  dayPlaque: string;
+  tiePlaque: string;
+  introFill: string;
+  introHigher: string;
+  introJudge: string;
+  introCompare: string;
+  introSum: string;
+  introRope: string;
+  dayToast: string;
+  dayEndless: string;
+  dayLimit: string;
+  dayN: string;
+  dayLater: string;
+  tooLow: string;
+  tooHigh: string;
+  spill: string;
+  gateIdle: string;
+  pourIdle: string;
+  valveBad: Record<Clause, string>;
+  claimWrongFill: string;
+  higherDry: string;
+  higherLow: string;
+  sumPick: string;
+  sumNotA: string;
+  sumRest: string;
+  sumClaimWrong: string;
+  ropeFirst: string;
+  ropeLow: string;
+  ropeHigh: string;
+  ropeEndless: string;
+  ropeClaimWrong: string;
+  ropeTied: string;
+  idle: string;
+  floatOk: string;
+  floatWrong: string;
+  winNote: string;
+  loseTrust: string;
+}

@@ -39,5 +39,12 @@ export function loadGameModule(engine: GameDefinition["engine"]): Promise<AnyMod
     .with("palang", () => import("./palang").then((m) => m.palangGame as unknown as AnyModule))
     .with("korakora", () => import("./korakora").then((m) => m.korakoraGame as unknown as AnyModule))
     .with("begibung", () => import("./begibung").then((m) => m.begibungGame as unknown as AnyModule))
+    .with("teh", () => import("./teh").then((m) => m.tehGame as unknown as AnyModule))
+    .with("tongkonan", () => import("./tongkonan").then((m) => m.tongkonanGame as unknown as AnyModule))
+    .with("muncar", () => import("./muncar").then((m) => m.muncarGame as unknown as AnyModule))
+    .with("sandeq", () => import("./sandeq").then((m) => m.sandeqGame as unknown as AnyModule))
+    .with("musi", () => import("./musi").then((m) => m.musiGame as unknown as AnyModule))
+    .with("sasando", () => import("./sasando").then((m) => m.sasandoGame as unknown as AnyModule))
+    .with("limboto", () => import("./limboto").then((m) => m.limbotoGame as unknown as AnyModule))
     .exhaustive();
 }

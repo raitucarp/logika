@@ -1,0 +1,64 @@
+/**
+ * Data shapes for "Nota Lelang Muncar". Every word the player reads comes
+ * from `src/data/games/bilangan-bulat.json`; code only references keys.
+ */
+
+export type { Labels } from "./labels";
+
+/** A slip ⟨masuk, keluar⟩: crates in and crates out, natural numbers only. */
+export type Slip = readonly [number, number];
+
+/** One step of Wahyu on the floor: a change of masuk and of keluar, each −1, 0 or 1. */
+export type Dir = readonly [number, number];
+
+/** A crate in the hall at the start: its slip is where it stands. */
+export interface CrateSpec {
+  id: string;
+  at: Slip;
+}
+
+/** A device on the floor: a crate pushed into it is multiplied by `by` and lands at the product. */
+export interface MachineSpec {
+  at: Slip;
+  by: Slip;
+}
+
+/**
+ * "pads": every stall pad (and every far stall) must hold an honest crate of
+ * its class. "quay": every crate is carried down its own diagonal to the
+ * quay and loaded, smallest first.
+ */
+export type Goal = "pads" | "quay";
+
+export interface Spec {
+  /** The visible window of the hall: masuk 0…cols−1, keluar 0…rows−1 (the hall goes on beyond). */
+  cols: number;
+  rows: number;
+  /** Where Wahyu starts (−1 means the quay walkway, outside the slips). */
+  wahyu: Slip;
+  crates: CrateSpec[];
+  /** Stall pads on the floor. */
+  pads?: Slip[];
+  /** Stalls far beyond the window, each at the end of its own diagonal aisle. */
+  far?: Slip[];
+  /** Hall pillars: nobody stands or pushes there. */
+  pillars?: Slip[];
+  machines?: MachineSpec[];
+  /** Crates of the natural-number shed: bare numbers waiting to be written as slips. */
+  shed?: number[];
+  /** Pushing a crate into another adds the two slips. */
+  merge?: boolean;
+  goal: Goal;
+  /** Moves for the efficiency star (the solver's fewest at the fewest corrections, plus slack). */
+  par: number;
+  /** The auction bell: more moves than this and the level is lost. */
+  limit: number;
+  /** Mbah Sumi's patience: each mistake costs one. */
+  trust: number;
+  /** Checks Mbah Sumi does for free (derived checks never count). */
+  checks: number;
+  /** Corrections (balance-changing pushes) the level truly needs. */
+  ink: number;
+  /** Words said when the level opens. */
+  say?: string;
+}

@@ -29,6 +29,13 @@ import { CarbideCannonsDiagram } from "./diagrams/carbide-cannons";
 import { PalangInvitesDiagram } from "./diagrams/palang-invites";
 import { BegibungTraysDiagram } from "./diagrams/begibung-trays";
 import { KorakoraStraitDiagram } from "./diagrams/korakora-strait";
+import { SandeqHullDiagram } from "./diagrams/sandeq-hull";
+import { MusiTwinDiagram } from "./diagrams/musi-twin";
+import { SasandoStringsDiagram } from "./diagrams/sasando-strings";
+import { LimbotoGaugeDiagram } from "./diagrams/limboto-gauge";
+import { TongkonanSquaresDiagram } from "./diagrams/tongkonan-squares";
+import { KerinciBlendDiagram } from "./diagrams/kerinci-blend";
+import { MuncarLedgerDiagram } from "./diagrams/muncar-ledger";
 import { assembly } from "./AssemblyFormat.styles";
 
 interface AssemblyDiagramSvgProps {
@@ -78,6 +85,13 @@ export function AssemblyDiagramSvg({
         {variant === "palang-invites" && <PalangInvitesDiagram stepNumber={stepNumber} />}
         {variant === "begibung-trays" && <BegibungTraysDiagram stepNumber={stepNumber} />}
         {variant === "korakora-strait" && <KorakoraStraitDiagram stepNumber={stepNumber} />}
+        {variant === "muncar-ledger" && <MuncarLedgerDiagram stepNumber={stepNumber} />}
+        {variant === "kerinci-blend" && <KerinciBlendDiagram stepNumber={stepNumber} />}
+        {variant === "tongkonan-squares" && <TongkonanSquaresDiagram stepNumber={stepNumber} />}
+        {variant === "limboto-gauge" && <LimbotoGaugeDiagram stepNumber={stepNumber} />}
+        {variant === "sasando-strings" && <SasandoStringsDiagram stepNumber={stepNumber} />}
+        {variant === "musi-twin" && <MusiTwinDiagram stepNumber={stepNumber} />}
+        {variant === "sandeq-hull" && <SandeqHullDiagram stepNumber={stepNumber} />}
       </svg>
     </div>
   );

@@ -1,0 +1,68 @@
+import * as THREE from "three";
+import { forEach, head, last } from "lodash-es";
+import type { IntSlip } from "@/data/schema/integers-lab";
+import { place } from "./sculpt-mirror-shelf";
+import { muncarPlate, type MuncarMats } from "./sculpt-muncar-mats";
+import { TABLE_TOP } from "./sculpt-muncar-hall";
+import { BOARD_SIZE, BX0, BZ0, GAP, HARIS_LINE, NATS, PLATE_H, RABU_LINE, pegX, pegZ } from "./sculpt-muncar-example";
+import { makeHaris } from "./sculpt-muncar-figures";
+
+const ROPE_Y = TABLE_TOP + 0.16;
+const at = (s: IntSlip) => new THREE.Vector3(pegX(s.masuk), ROPE_Y, pegZ(s.keluar));
+/** How far past the last peg in the window the rope runs on (in pegs), off the edge of the board. */
+const REACH = 1.0;
+
+/**
+ * One box as a rope: from a ring round its simplest slip, peg by peg up the diagonal to the window's edge, then on
+ * past the board's edge, ending in an arrowhead (the box has no last slip).
+ */
+function classRope(line: IntSlip[], mat: THREE.Material) {
+  const g = new THREE.Group();
+  const a = head(line);
+  const b = last(line);
+  if (!a || !b) return g;
+  const start = at(a);
+  const step = new THREE.Vector3(GAP, 0, -GAP);
+  const end = at(b).addScaledVector(step, REACH);
+  const curve = new THREE.LineCurve3(start, end);
+  g.add(place(new THREE.TubeGeometry(curve, 8, 0.022, 8, false), mat, 0, 0, 0));
+  const tip = place(new THREE.ConeGeometry(0.06, 0.16, 12), mat, end.x, end.y, end.z);
+  tip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), step.clone().normalize());
+  const ring = place(new THREE.TorusGeometry(0.09, 0.016, 8, 24), mat, start.x, ROPE_Y - 0.06, start.z);
+  ring.rotation.x = Math.PI / 2;
+  g.add(tip, ring);
+  return g;
+}
+
+/**
+ * Step 4 · two boxes strung on the board: a teal rope through Juragan Haris's ⟨0, 2⟩ and ⟨4, 6⟩ and every slip of
+ * their box [0, 2], and a gold rope through his Wednesday ⟨7, 2⟩ and its box [5, 0]; Haris stands behind the
+ * board's back-right corner holding a slip. Origin at the floor's top, in world x and z.
+ */
+export function makeRopes(mats: MuncarMats) {
+  const g = new THREE.Group();
+  g.add(classRope(RABU_LINE, mats.ribbonGold), classRope(HARIS_LINE, mats.ribbonTeal));
+  const haris = makeHaris(mats);
+  haris.position.set(pegX(BOARD_SIZE - 1) - 0.15, 0, pegZ(BOARD_SIZE - 1) - 0.75);
+  haris.rotation.y = 0.5;
+  g.add(haris);
+  return g;
+}
+
+/**
+ * Step 6 · the embedding n ↦ [n, 0]: a gold rail along the row keluar = 0, a gold cap on each slip ⟨n, 0⟩, and a
+ * signboard in front of the table. Origin at the floor's top, in world x and z.
+ */
+export function makeEmbedRail(mats: MuncarMats) {
+  const g = new THREE.Group();
+  const rail = place(new THREE.CylinderGeometry(0.018, 0.018, pegX(BOARD_SIZE - 1) - BX0 + 0.2, 8), mats.gold, (BX0 + pegX(BOARD_SIZE - 1)) / 2, TABLE_TOP + 0.08, BZ0 + 0.17);
+  rail.rotation.z = Math.PI / 2;
+  g.add(rail);
+  forEach(NATS, (n) => g.add(place(new THREE.SphereGeometry(0.05, 12, 10), mats.gold, pegX(n), TABLE_TOP + 0.16, BZ0)));
+  const sign = muncarPlate("n ↦ [n, 0]", 1.4, PLATE_H, "#6b4a10", "#fbf0cf");
+  const sx = pegX(3);
+  sign.position.set(sx, 0.06 + PLATE_H / 2, BZ0 + 1.15);
+  sign.rotation.x = -0.25;
+  g.add(sign, place(new THREE.BoxGeometry(0.04, 0.12, 0.04), mats.darkTeak, sx, 0.06, BZ0 + 1.13));
+  return g;
+}

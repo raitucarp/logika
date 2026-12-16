@@ -1,0 +1,78 @@
+import * as THREE from "three";
+import { makeMarker } from "../engine";
+import type { IsoStage } from "../engine";
+import { addAll } from "@/lib/three-add";
+import { buildAxes } from "./axes";
+import { buildBoard, type Board, type BoardText } from "./board";
+import { buildGarden } from "./garden";
+import { buildLines } from "./lines";
+import type { Plan } from "./plan";
+import { buildRails } from "./rails";
+import { buildScenery } from "./scenery";
+import { dropObject } from "./sprites";
+import { buildTags } from "./tags";
+import { buildTrolley } from "./trolley";
+import type { Labels, Spec } from "./types";
+
+/**
+ * Builds the garden for one level: scenery, slopes and bushes, rails, the
+ * light lines, the trolley, the floating tags and the hover ring. `place`
+ * lays out the texts that follow the plan (edge numbers, signs, the order
+ * board) and rebuilds them at the plan's text scale.
+ */
+
+export const SITE_TURN = Math.PI / 4;
+
+export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+  const { palette, root } = stage;
+  const site = new THREE.Group();
+  site.rotation.y = SITE_TURN;
+  addAll(root, site);
+  const garden = buildGarden(spec, palette);
+  const scenery = buildScenery(spec, palette);
+  const rails = buildRails(spec);
+  const lines = buildLines(spec, palette);
+  const trolley = buildTrolley(palette);
+  const tags = buildTags(palette);
+  const hover = makeMarker(palette.ink, 0.46);
+  hover.visible = false;
+  addAll(site, scenery.group, garden.group, rails.group, lines.group, trolley.group, tags.group, hover);
+
+  const layer = {
+    plan: null as Plan | null,
+    axes: null as THREE.Group | null,
+    board: null as Board | null,
+    text: { title: labels.boardTitle, order: "", next: "" } as BoardText,
+  };
+
+  const place = (plan: Plan) => {
+    if (layer.axes) dropObject(layer.axes);
+    if (layer.board) dropObject(layer.board.group);
+    const axes = buildAxes(spec, labels, plan, palette);
+    const board = buildBoard(plan, layer.text, palette);
+    addAll(site, axes, board.group);
+    tags.rescale(plan.k);
+    Object.assign(layer, { plan, axes, board });
+  };
+
+  const setBoard = (text: BoardText) => {
+    layer.text = text;
+    layer.board?.set(text);
+  };
+
+  /** A site point in world space (for effects added to the stage root). */
+  const world = (p: THREE.Vector3) => site.localToWorld(p.clone());
+  /** A world point in the site frame (for picking on the slope). */
+  const toSite = (p: THREE.Vector3) => site.worldToLocal(p.clone());
+
+  const tick = (dt: number, elapsed: number) => {
+    scenery.tick(elapsed);
+    rails.tick(dt);
+    trolley.tick(elapsed);
+    layer.board?.tick(dt, elapsed);
+  };
+
+  return { site, palette, garden, rails, lines, trolley, tags, hover, layer, place, setBoard, world, toSite, tick };
+}
+
+export type Scene = ReturnType<typeof buildScene>;

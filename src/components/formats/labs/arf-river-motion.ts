@@ -1,0 +1,49 @@
+import { forEach } from "lodash-es";
+import { RAFT } from "./arf-river-props";
+import type { RaftKey } from "./arf-river-rafts";
+import type { RiverRig } from "./arf-river-scene";
+import { retag } from "./int-hall-tag";
+
+export interface RiverView {
+  crates: number;
+  floats: number;
+  picked: RaftKey | null;
+  /** The text of each tag, already filled in. */
+  tags: { ulu: string; ilir: string; gauge: string };
+}
+
+/** How fast the rafts settle to a new load and cargo pops in (share of the gap per frame); how much a hovered tag grows. */
+const SETTLE = 0.08;
+const POP = 0.2;
+export const HOVER_GROW = 1.15;
+
+/**
+ * One frame on the river: both rafts settle to the same depth (sink per unit of load × crates − floats) and bob
+ * together on the same swell, the cargo grows in or out, the gold line rides the decks, and the hovered or picked
+ * raft's roof glows.
+ */
+export function stepRiver(rig: RiverRig | null, view: RiverView, hover: RaftKey | null, elapsed: number) {
+  if (!rig) return;
+  const goal = -(view.crates - view.floats) * RAFT.sink;
+  rig.sink += (goal - rig.sink) * SETTLE;
+  const bob = Math.sin(elapsed * 1.6) * 0.008;
+  const y = rig.sink + bob;
+
+  forEach(rig.rafts, (raft) => {
+    raft.group.position.y = y;
+    raft.group.rotation.z = Math.sin(elapsed * 1.1) * 0.006;
+    const grow = (list: typeof raft.crates, n: number) =>
+      forEach(list, (item, i) => {
+        const s = item.scale.x + ((i < n ? 1 : 0.001) - item.scale.x) * POP;
+        item.scale.setScalar(s);
+        item.visible = s > 0.01;
+      });
+    grow(raft.crates, view.crates);
+    grow(raft.floats, view.floats);
+    const lit = raft.key === hover || raft.key === view.picked;
+    raft.roof.emissiveIntensity += ((lit ? 0.55 : 0) - raft.roof.emissiveIntensity) * 0.2;
+    retag(raft.tag, view.tags[raft.key]);
+  });
+  rig.line.position.y = RAFT.deck + y;
+  retag(rig.gaugeTag, view.tags.gauge);
+}

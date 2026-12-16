@@ -1,0 +1,82 @@
+"use client";
+
+import React from "react";
+import { round } from "lodash-es";
+import { interpolate } from "remotion";
+import { CLAMP, grow } from "./prop-scene-kit";
+import { CAU_VIEW, HUE, SasandoString, Tag, fillLabel, type CauSceneProps } from "./cau-scene-kit";
+import { bisect } from "@/components/formats/labs/cau-bisect";
+import { fracText, toNum } from "@/components/formats/labs/cau-rat";
+
+/** S = {x : x² < 2}, tuned from p = 2 above and q = 1 below (the topic's worked example). */
+const SET = { id: "", label: "", kind: "squareBelow" as const, value: { p: 2, q: 1 }, top: { p: 2, q: 1 }, bottom: { p: 1, q: 1 }, setTex: "", lubTag: "", note: "" };
+const ROWS = bisect(SET, 8);
+const STEPS = 7;
+const START = 8;
+const EVERY = 11;
+const X0 = 70;
+const X1 = 810;
+const WIDE = { y: 92, lo: 0.9, hi: 2.1 };
+const ZOOM_Y = 214;
+
+/** One marker on a line: a tick, a dot, and its tag above (f, a) or below (g). */
+function Mark({ x, y, color, tag, up }: { x: number; y: number; color: string; tag: string; up: boolean }) {
+  return (
+    <g>
+      <line x1={round(x, 2)} x2={round(x, 2)} y1={y - 12} y2={y + 12} stroke={color} strokeWidth={3} />
+      <circle cx={round(x, 2)} cy={y} r={6} fill={color} />
+      <Tag x={x} y={up ? y - 28 : y + 30} text={tag} size={15} color={color} />
+    </g>
+  );
+}
+
+/**
+ * Babak 3: completeness by halving. On the wide line f comes down from 2 and g comes up from 1 towards √2; on the
+ * line below, the view zooms in two times at every step, so f and g stay apart on screen while the real gap halves:
+ * 1, 1/2, 1/4, …, 1/128. Then [f] = [g] is the least upper bound.
+ */
+export function BisectScene({ frame, t }: CauSceneProps) {
+  const k = Math.min(STEPS, Math.max(0, Math.floor((frame - START) / EVERY)));
+  const local = (frame - START - k * EVERY) / EVERY;
+  const r = ROWS[k];
+  const next = ROWS[Math.min(STEPS, k + 1)];
+  const slide = k < STEPS ? interpolate(local, [0.15, 0.5], [0, 1], CLAMP) : 0;
+  const zoom = k < STEPS ? interpolate(local, [0.55, 0.95], [0, 1], CLAMP) : 0;
+  const f = toNum(r.f) + (toNum(next.f) - toNum(r.f)) * slide;
+  const g = toNum(r.g) + (toNum(next.g) - toNum(r.g)) * slide;
+  const wideX = (v: number) => X0 + ((v - WIDE.lo) / (WIDE.hi - WIDE.lo)) * (X1 - X0);
+  // The zoomed view keeps f and g at 86% and 14% of its width, then zooms in two times once a step is taken.
+  const halfOf = (row: typeof r) => toNum(row.gap) / 2 / 0.36;
+  const midOf = (row: typeof r) => (toNum(row.f) + toNum(row.g)) / 2;
+  const half = halfOf(r) * (halfOf(next) / halfOf(r)) ** zoom;
+  const mid = midOf(r) + (midOf(next) - midOf(r)) * zoom;
+  const zoomX = (v: number) => X0 + ((v - (mid - half)) / (2 * half)) * (X1 - X0);
+  const shown = slide >= 1 ? next : r;
+  const n = slide >= 1 ? k + 1 : k;
+  const lub = grow(frame, 98, 106);
+
+  return (
+    <svg viewBox={CAU_VIEW} style={{ width: "100%", height: "100%" }}>
+      <SasandoString x0={X0} x1={X1} y={22} amp={7 * (f - g) + 0.3} frame={frame} />
+      <line x1={X0} x2={X1} y1={WIDE.y} y2={WIDE.y} stroke={HUE.muted} strokeWidth={2} />
+      <rect x={round(wideX(g), 2)} y={WIDE.y - 5} width={round(Math.max(1, wideX(f) - wideX(g)), 2)} height={10} fill={HUE.gold} fillOpacity={0.35} />
+      <line x1={round(wideX(Math.SQRT2), 2)} x2={round(wideX(Math.SQRT2), 2)} y1={WIDE.y - 18} y2={WIDE.y + 18} stroke={HUE.gold} strokeDasharray="3 3" />
+      <circle cx={round(wideX(f), 2)} cy={WIDE.y} r={6} fill={HUE.coral} />
+      <circle cx={round(wideX(g), 2)} cy={WIDE.y} r={6} fill={HUE.teal} />
+      <Tag x={X0} y={WIDE.y + 26} text="1" size={14} color={HUE.muted} />
+      <Tag x={wideX(2)} y={WIDE.y + 26} text="2" size={14} color={HUE.muted} />
+
+      <line x1={X0} x2={X1} y1={ZOOM_Y} y2={ZOOM_Y} stroke={HUE.bamboo} strokeWidth={4} strokeOpacity={0.6} />
+      <Tag x={X1} y={ZOOM_Y - 44} text={fillLabel(t.zoomTag, { zoom: 2 ** n })} size={14} color={HUE.muted} anchor="end" />
+      {k < STEPS && (
+        <g opacity={round(1 - slide, 2)}>
+          <Mark x={zoomX(toNum(r.a))} y={ZOOM_Y} color={HUE.gold} tag={fillLabel(t.midTag, { n: k, v: fracText(r.a) })} up />
+        </g>
+      )}
+      <Mark x={zoomX(f)} y={ZOOM_Y} color={HUE.coral} tag={fillLabel(t.upperTag, { n, v: fracText(shown.f) })} up={false} />
+      <Mark x={zoomX(g)} y={ZOOM_Y} color={HUE.teal} tag={fillLabel(t.lowerTag, { n, v: fracText(shown.g) })} up={false} />
+      <Tag x={X0} y={ZOOM_Y - 44} text={fillLabel(t.gapTag, { gap: fracText(shown.gap) })} size={15} color={HUE.gold} anchor="start" />
+      <g opacity={round(lub, 2)}><Tag x={440} y={306} text={t.lubLine ?? ""} size={18} color={HUE.gold} /></g>
+    </svg>
+  );
+}

@@ -30,7 +30,14 @@ export type AssemblyVariant =
   | "carbide-cannons"
   | "palang-invites"
   | "begibung-trays"
-  | "korakora-strait";
+  | "korakora-strait"
+  | "muncar-ledger"
+  | "kerinci-blend"
+  | "tongkonan-squares"
+  | "limboto-gauge"
+  | "sasando-strings"
+  | "musi-twin"
+  | "sandeq-hull";
 
 export const STAGE_TITLES: Record<AssemblyVariant, string> = assembly3dCopy.stageTitles;
 

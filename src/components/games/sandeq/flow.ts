@@ -1,0 +1,111 @@
+import * as THREE from "three";
+import { burst, EASE, floatText, shake } from "../engine";
+import type { GameEvent, IsoStage, Tweener } from "../engine";
+import { blemishOf, starsFor, type Stamp } from "./rules";
+import type { Scene } from "./scene";
+import { hudItems, type SessionState } from "./state";
+import { boatOf, fill, introText } from "./text";
+import type { Labels, Spec, Step } from "./types";
+
+export interface FlowDeps {
+  stage: IsoStage;
+  tween: Tweener;
+  spec: Spec;
+  labels: Labels;
+  scene: Scene;
+  state: SessionState;
+  emit: (e: GameEvent) => void;
+  refresh: () => void;
+  alive: () => boolean;
+}
+
+/** Seconds a toast stays readable (as the shell times it). */
+const readSeconds = (text: string) => Math.min(7, Math.max(2.2, 0.9 + text.length * 0.055));
+
+/** Checks one after another, Haruna's patience that mistakes cost, and how a level ends. */
+export function createFlow(d: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, emit } = d;
+  const { palette } = stage;
+  const said = { count: 0 };
+  const step = (): Step => spec.steps[state.step] ?? spec.steps[0];
+  const toast = (text: string, tone: "good" | "bad" | "info") => {
+    said.count += 1;
+    emit({ type: "toast", text, tone });
+  };
+  const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
+  const sync = () => {
+    hud();
+    d.refresh();
+  };
+  const idle = () => !state.busy && !state.done;
+  const floatAt = (p: THREE.Vector3 | null, text: string, color: string) =>
+    floatText(stage, scene.world((p ?? new THREE.Vector3()).clone().setY(1.4)), text, color);
+
+  const lose = async (reason: string) => {
+    if (state.done) return;
+    state.done = true;
+    sync();
+    await tween.wait(1.8);
+    if (d.alive()) emit({ type: "lose", reason });
+  };
+
+  /** Opens a check; its intro waits until the last explanation has been read. */
+  const openStep = async (i: number, quietFor = 0) => {
+    const s = spec.steps[i];
+    Object.assign(state, { step: i, slots: [null, null, null], cursor: 0, result: null, tried: [], flash: null, busy: false });
+    scene.layer.desk?.setStamp(null, true);
+    sync();
+    const moved = i > 0 && (s.boat ?? 0) !== (spec.steps[i - 1].boat ?? 0);
+    const text = moved ? `${fill(labels.newBoat, { name: boatOf(spec, s).name })} ${introText(labels, s)}` : introText(labels, s);
+    const mark = said.count;
+    if (quietFor > 0) await tween.wait(quietFor);
+    if (d.alive() && !state.done && state.step === i && said.count === mark) toast(text, "info");
+  };
+
+  /** A wrong witness or a wrong reason: Haruna's patience drops, and the concept says why. */
+  const mistake = (kind: "witness" | "reason", why: string, at: THREE.Vector3 | null) => {
+    if (kind === "witness") state.wrongWitness += 1;
+    else state.wrongReason += 1;
+    state.patience = Math.max(0, state.patience - 1);
+    shake(stage, 0.1, 0.3);
+    floatAt(at, labels.floatWrong, palette.soga);
+    toast(why, "bad");
+    sync();
+    if (state.patience <= 0) void lose(fill(labels.loseTrust, { why }));
+  };
+
+  const win = () => {
+    state.done = true;
+    sync();
+    const stars = starsFor(blemishOf(state, spec.freeLooks));
+    const note = fill(labels.winNote, { wrongWitness: state.wrongWitness, wrongReason: state.wrongReason, looks: state.looks, free: spec.freeLooks });
+    emit({ type: "win", stars, note });
+  };
+
+  /** The check is settled: the stamp lands, the reason is read, then the next check opens or the level is won. */
+  const finish = async (stamp: Stamp, text: string, at: THREE.Vector3 | null) => {
+    const desk = scene.layer.desk;
+    Object.assign(state, { busy: true });
+    state.stamps[state.step] = stamp;
+    desk?.setStamp(stamp === "ok" ? labels.stampOk : labels.stampFail, stamp === "ok");
+    if (desk) {
+      const goal = desk.stamp.scale.clone();
+      desk.stamp.scale.multiplyScalar(1.8);
+      void tween.to(desk.stamp.scale, { x: goal.x, y: goal.y }, 0.35, EASE.outBack);
+    }
+    burst(stage, scene.world((desk?.lawAt ?? at ?? new THREE.Vector3()).clone().setY(1.2)), stamp === "ok" ? palette.sage : palette.gold, 26);
+    floatAt(at, labels.floatOk, palette.sage);
+    toast(text, "good");
+    sync();
+    const read = readSeconds(text);
+    const more = state.step + 1 < spec.steps.length;
+    await tween.wait(more ? 2 : Math.min(read, 4.5));
+    if (!d.alive() || state.done) return;
+    if (more) return openStep(state.step + 1, Math.max(0, read - 2));
+    win();
+  };
+
+  return { step, toast, hud, sync, idle, openStep, mistake, finish, lose, floatAt };
+}
+
+export type Flow = ReturnType<typeof createFlow>;

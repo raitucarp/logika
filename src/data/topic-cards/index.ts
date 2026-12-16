@@ -28,6 +28,13 @@ import reduksi from "./reduksi.json";
 import teoremaCantor from "./teorema-cantor.json";
 import samaBanyak from "./sama-banyak.json";
 import schroderBernstein from "./schroder-bernstein.json";
+import bilanganBulat from "./bilangan-bulat.json";
+import bilanganRasional from "./bilangan-rasional.json";
+import garisReal from "./garis-real.json";
+import potonganDedekind from "./potongan-dedekind.json";
+import barisanCauchy from "./barisan-cauchy.json";
+import renunganAritmetisasi from "./renungan-aritmetisasi.json";
+import gelanggangDanMedan from "./gelanggang-dan-medan.json";
 
 /** A card's own title and blurb on one topic's contents page. */
 export interface TopicCard {
@@ -78,6 +85,13 @@ const TOPIC_CARDS: Record<string, TopicCards> = {
   "teorema-cantor": teoremaCantor,
   "sama-banyak": samaBanyak,
   "schroder-bernstein": schroderBernstein,
+  "bilangan-bulat": bilanganBulat,
+  "bilangan-rasional": bilanganRasional,
+  "garis-real": garisReal,
+  "potongan-dedekind": potonganDedekind,
+  "barisan-cauchy": barisanCauchy,
+  "renungan-aritmetisasi": renunganAritmetisasi,
+  "gelanggang-dan-medan": gelanggangDanMedan,
 };
 
 export const topicCardsFor = (sectionSlug: string): TopicCards | undefined => TOPIC_CARDS[sectionSlug];

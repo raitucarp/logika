@@ -1,0 +1,73 @@
+"use client";
+
+import React from "react";
+import { map, range, round } from "lodash-es";
+import { grow } from "./prop-scene-kit";
+import { CAU_VIEW, HUE, PlotFrame, SasandoString, Tag, decimalText, type CauSceneProps } from "./cau-scene-kit";
+import { decimalsOf } from "@/components/formats/labs/cau-seq";
+import { toNum } from "@/components/formats/labs/cau-rat";
+
+const LAST = 7;
+const Y0 = 64;
+const Y1 = 250;
+/** Left: Bapa Lodo's decimals of √2 on [0,9; 1,5]; right: Om Dami's 0, 1, 0, 1, … on [−0,25; 1,25]. */
+const LEFT = { x0: 60, x1: 400, lo: 0.9, hi: 1.5 };
+const RIGHT = { x0: 500, x1: 840, lo: -0.25, hi: 1.25 };
+const BAND_AT = 66;
+const appear = (n: number) => 6 + n * 7;
+
+type Panel = typeof LEFT;
+const xOf = (p: Panel, n: number) => p.x0 + (n * (p.x1 - p.x0)) / LAST;
+const yOf = (p: Panel, v: number) => Y1 - ((v - p.lo) / (p.hi - p.lo)) * (Y1 - Y0);
+
+/**
+ * Babak 1: two ways of turning a peg. Bapa Lodo's tunings 1; 1,4; 1,41; … appear one per turn and, once ε = 1/10
+ * is named, everything beyond ℓ = 0 fits in the green band; Om Dami's 0, 1, 0, 1, … never fits in any band
+ * narrower than 1, and his string never stops shaking.
+ */
+export function TuneScene({ frame, t }: CauSceneProps) {
+  const band = grow(frame, BAND_AT, BAND_AT + 10);
+  const settle = 1 - grow(frame, 10, 70);
+  const values = map(range(0, LAST + 1), (n) => toNum(decimalsOf(n)));
+  const wobble = map(range(0, LAST + 1), (n) => n % 2);
+  const cut = (p: Panel) => round(xOf(p, 0.5), 2);
+
+  return (
+    <svg viewBox={CAU_VIEW} style={{ width: "100%", height: "100%" }}>
+      <PlotFrame x0={LEFT.x0} x1={LEFT.x1} y0={Y0} y1={Y1} last={LAST} />
+      <PlotFrame x0={RIGHT.x0} x1={RIGHT.x1} y0={Y0} y1={Y1} last={LAST} />
+      <Tag x={(LEFT.x0 + LEFT.x1) / 2} y={20} text={t.stevinTitle ?? ""} size={16} color={HUE.gold} />
+      <Tag x={(RIGHT.x0 + RIGHT.x1) / 2} y={20} text={t.wobbleTitle ?? ""} size={16} color={HUE.coral} />
+      <SasandoString x0={LEFT.x0} x1={LEFT.x1} y={44} amp={6 * settle + 0.4} frame={frame} />
+      <SasandoString x0={RIGHT.x0} x1={RIGHT.x1} y={44} amp={6} frame={frame} color={HUE.coral} />
+
+      <g opacity={round(band, 2)}>
+        <rect x={cut(LEFT)} width={round(LEFT.x1 + 12 - cut(LEFT), 2)} y={round(yOf(LEFT, 1.5), 2)} height={round(yOf(LEFT, 1.4) - yOf(LEFT, 1.5), 2)} fill={HUE.green} fillOpacity={0.22} stroke={HUE.green} strokeDasharray="6 4" />
+        <rect x={cut(RIGHT)} width={round(RIGHT.x1 + 12 - cut(RIGHT), 2)} y={round(yOf(RIGHT, 1.05), 2)} height={round(yOf(RIGHT, 0.95) - yOf(RIGHT, 1.05), 2)} fill={HUE.coral} fillOpacity={0.2} stroke={HUE.coral} strokeDasharray="6 4" />
+        {map([LEFT, RIGHT], (p) => (
+          <g key={p.x0}>
+            <line x1={cut(p)} x2={cut(p)} y1={Y0 - 8} y2={Y1 + 8} stroke={HUE.gold} strokeWidth={2} strokeDasharray="5 4" />
+            <Tag x={cut(p)} y={Y1 + 44} text={t.ellTag ?? ""} size={14} color={HUE.gold} />
+          </g>
+        ))}
+      </g>
+
+      {map(range(0, LAST + 1), (n) => {
+        const on = grow(frame, appear(n), appear(n) + 4);
+        return (
+          <g key={n} opacity={round(on, 2)}>
+            <circle cx={round(xOf(LEFT, n), 2)} cy={round(yOf(LEFT, values[n]), 2)} r={6} fill={HUE.gold} />
+            {n < 4 && <Tag x={xOf(LEFT, n) + (n === 0 ? 0 : 6)} y={yOf(LEFT, values[n]) + (n === 0 ? -22 : 24 + n * 15)} text={decimalText(n)} size={14} />}
+            <circle cx={round(xOf(RIGHT, n), 2)} cy={round(yOf(RIGHT, wobble[n]), 2)} r={6} fill={HUE.coral}
+              stroke={band > 0.5 && n > 0 ? HUE.ink : "none"} strokeWidth={2} />
+          </g>
+        );
+      })}
+
+      <g opacity={round(grow(frame, BAND_AT + 12, BAND_AT + 20), 2)}>
+        <Tag x={(LEFT.x0 + LEFT.x1) / 2} y={Y0 + 6} text={t.bandTag ?? ""} size={15} color={HUE.green} />
+        <Tag x={(RIGHT.x0 + RIGHT.x1) / 2} y={round(yOf(RIGHT, 0.5), 2)} text={t.wobbleTag ?? ""} size={15} color={HUE.coral} />
+      </g>
+    </svg>
+  );
+}

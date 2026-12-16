@@ -1,0 +1,903 @@
+{
+  "sectionSlug": "barisan-cauchy",
+  "engine": "sasando",
+  "title": "Setem Sasando Rote",
+  "subtitle": "Setem senar sasando dengan telinga, putaran demi putaran, sampai nadanya tenang, lalu kepung nada yang dicari dari atas dan dari bawah",
+  "genre": "Teka-teki Setem Senar",
+  "premise": "Di sebuah bengkel sasando di Pulau Rote, senar-senar terentang di sekeliling tabung bambu di dalam wadah daun lontar. Bapa Lodo, pembuat dan penyetem sasando, menyetem dengan telinga: setiap putaran pasak memberi satu nada, sebuah pecahan, dan nada-nada itu makin rapat. Ita, cucunya, belajar kapan sebuah setem boleh disebut tenang, dan Om Dami terus menunggu nada yang “pasti”, sekali untuk selamanya. Di bingkai setem, setiap senar adalah satu putaran dan setiap manik adalah nada putaran itu. Temukan putaran ℓ yang sesudahnya semua nada berselisih kurang dari ε, pasangkan senar yang senada, gabungkan dan urutkan nada, lalu kepung nada yang tak dimiliki pecahan dengan dua senar, satu dari atas dan satu dari bawah.",
+  "controls": [
+    "Papan kayu di lantai adalah tombol: Putar pasak, Dengarkan, angka, nama senar, Atas turun, dan seterusnya. Klik papannya, atau tekan angka 1–9 sesuai urutannya.",
+    "Saat mencari gerbang, klik sebuah senar di bingkai untuk memasang gerbang ℓ sesudah putaran itu. Panah kiri dan kanan menggeser gerbang, Spasi memutar pasak, Enter mendengarkan.",
+    "Saat mencari angka Stevin, tekan tombol 0–9 untuk memukul sebuah angka, lalu Enter untuk menguncinya.",
+    "Arahkan penunjuk (atau ketuk) sebuah senar untuk membaca nadanya di papan catatan Ita. Escape membatalkan pilihan.",
+    "Setiap kekeliruan mengurangi kesabaran Bapa Lodo. Bintang datang dari langkah tanpa keliru dan tanpa putaran berlebih."
+  ],
+  "learns": [
+    "Barisan pecahan adalah fungsi $f \\colon \\mathbb{N} \\to \\mathbb{Q}$: putaran ke-$n$ mendapat tepat satu nada $f(n)$.",
+    "Barisan Cauchy: untuk setiap pecahan $\\epsilon > 0$ ada $\\ell$ sehingga $|f(m) - f(n)| < \\epsilon$ untuk semua $m, n > \\ell$. Barisan 0, 1, 0, 1, … tidak memenuhinya.",
+    "Satu pasangan putaran yang berselisih $\\epsilon$ atau lebih cukup untuk menggagalkan sebuah gerbang; untuk membenarkannya diperlukan alasan umum, bukan putaran yang sempat terdengar.",
+    "Ekspansi desimal ala Stevin, 1; 1,4; 1,41; 1,414; …, adalah barisan Cauchy: sesudah suku ke-$n$, selisihnya kurang dari $1/10^n$.",
+    "Dua barisan senada, $f \\Bumpeq g$, bila $f - g$ menuju nol. Bilangan real adalah kelas barisan yang senada; mengubah putaran pertama tidak mengubah nadanya.",
+    "Penjumlahan, perkalian, dan urutan dijalankan suku demi suku: $[f] + [g] = [f + g]$, $[f] \\times [g] = [f \\times g]$, dan $[f] < [g]$ bila $[g - f]$ positif, yaitu bukan $0_{\\mathbb{R}}$ dan sejak suatu putaran di atas 0.",
+    "Sifat Kelengkapan dibuktikan dengan belah dua: senar atas turun dan senar bawah naik ke nada tengah, celahnya terbelah dua, dan keduanya senada dengan batas atas terkecil."
+  ],
+  "outro": {
+    "title": "Nada yang Tak Pernah Selesai",
+    "body": "Om Dami tak pernah mendapatkan nada “pasti” dalam satu putaran, dan memang tak perlu. Nada tengah oktaf itu bukan angka terakhir di papan Ita, sebab angka terakhir tidak ada. Nada itu adalah seluruh kumpulan setem yang senada: setem Bapa Lodo dari bawah, setem Ita dari atas, setem Om Dami yang berangkat dari nada ngawur. Setiap setem adalah barisan pecahan yang tenang, setiap dua setem yang selisihnya menuju nol adalah nada yang sama, dan dua senar yang mengepung dari atas dan dari bawah selalu bertemu di sebuah nada, walau nada itu bukan pecahan. Itulah bilangan real yang dibangun dari barisan Cauchy: medan terurut yang lengkap, ditemukan dengan mendekat tanpa henti."
+  },
+  "labels": {
+    "hudStep": "Langkah",
+    "hudTurns": "Putaran",
+    "hudMistakes": "Keliru",
+    "hudPatience": "Sabar",
+    "decimalMark": ",",
+    "listSep": " · ",
+    "orderSep": " < ",
+    "opAdd": "+",
+    "opMul": "×",
+    "rel": {
+      "lt": "<",
+      "gt": ">"
+    },
+    "shapes": {
+      "ball": "●",
+      "gem": "◆",
+      "box": "■",
+      "down": "▼",
+      "up": "▲"
+    },
+    "plaqueTurn": "Putar pasak",
+    "plaqueListen": "Dengarkan",
+    "plaqueNever": "Tak pernah tenang",
+    "plaqueLock": "Kunci angka",
+    "plaqueJoin": "Senadakan",
+    "plaqueAdd": "Jumlahkan",
+    "plaqueMul": "Kalikan",
+    "plaqueDown": "Atas turun ▼",
+    "plaqueUp": "Bawah naik ▲",
+    "plaqueMeet": "Bertemu",
+    "signNeg": "Di bawah 0",
+    "signZero": "Senada dengan 0",
+    "signPos": "Positif",
+    "introSettle": "Putar pasak untuk mendengar putaran berikutnya, klik sebuah senar untuk memasang gerbang ℓ sesudahnya, lalu Dengarkan. Setiap dua nada sesudah gerbang harus berselisih kurang dari ε = {eps}, untuk putaran berapa pun, juga yang belum terdengar.",
+    "introSettleClaim": "Putar pasak, pasang gerbang ℓ, lalu Dengarkan: setiap dua nada sesudah gerbang harus berselisih kurang dari ε = {eps}. Bila tak ada gerbang yang cukup, sejauh apa pun, tekan “Tak pernah tenang”.",
+    "introDigits": "Tekan sebuah angka 0–9 untuk memukul nada berikutnya; telinga membandingkan nada itu kali dirinya sendiri dengan {r}. Kunci angka terbesar yang hasilnya masih di bawah {r}.",
+    "introPair": "Pilih satu senar A dan satu senar B: manik ● dan ◆ menunjukkan nada keduanya, batang emas di antaranya adalah denyutnya, selisih di setiap putaran. Senadakan bila denyut itu menuju 0.",
+    "introAdd": "Pilih dua senar: manik ■ memainkan jumlah keduanya, putaran demi putaran. Cari dua senar yang jumlahnya menetap di {target}, lalu Jumlahkan.",
+    "introMul": "Pilih dua senar: manik ■ memainkan hasil kali keduanya, putaran demi putaran. Cari dua senar yang hasil kalinya menetap di {target}, lalu Kalikan.",
+    "introSign": "Setiap senar di sini adalah selisih dengan nada dasar, satu per satu. Putuskan nadanya: positif, senada dengan 0, atau di bawah 0. Yang menentukan adalah ke mana selisih itu menuju, bukan suku-suku awalnya.",
+    "introOrder": "Gantung senar dari yang terendah: klik senar yang nadanya paling rendah di antara yang tersisa. Yang dihitung nada yang dituju, bukan putaran-putaran pertamanya.",
+    "introBisect": "Senar atas ▼ selalu di atas semua nada himpunan, senar bawah ▲ tidak melewati semuanya. Uji nada tengah a: bila semua nada himpunan ≤ a, senar atas turun ke a; bila ada yang ≥ a, senar bawah naik ke a. Tekan “Bertemu” begitu celahnya kurang dari ε = {eps}.",
+    "legendEps": "ε = {eps}",
+    "legendGate": "gerbang ℓ = {l}: putaran {a}, {b}, …",
+    "legendNoGate": "klik senar untuk memasang gerbang",
+    "legendHover": "putaran {n}: {v}",
+    "legendWitness": "putaran {m}: {a} · putaran {n}: {b}",
+    "legendDigit": "angka ke-{k} sesudah {x}",
+    "legendDigitsDone": "ditemukan: {x}…",
+    "legendStrike": "{c} × {c} = {sq} {rel} {r}",
+    "legendPair": "{l} dan {r}",
+    "legendPick": "pilih senar A dan senar B",
+    "legendBeat": "putaran {n}: denyut {d}",
+    "legendPaired": "senada: {list}",
+    "legendMix": "{x} {op} {y} = {h}",
+    "legendMixPick": "pilih dua senar",
+    "legendMixHover": "putaran {n}: {a} {op} {b} = {h}",
+    "legendSign": "senar {name}",
+    "legendOrder": "tergantung: {list}",
+    "legendOrderNone": "belum ada yang digantung",
+    "legendPegs": "atas ▼ {f} · bawah ▲ {g}",
+    "legendMid": "tengah a = {v}",
+    "legendMet": "celah sudah kurang dari ε",
+    "legendSq": "a × a = {sq} {rel} {r}",
+    "legendTones": "nada: {list}",
+    "targetLine": "sasaran {t}",
+    "zeroLine": "0",
+    "midLine": "a",
+    "sqSlab": "x × x < {r}",
+    "turnMax": "Semua senar di bingkai sudah berbunyi. Setemnya berlanjut di luar bingkai, tetapi gerbang hanya bisa dipasang pada putaran yang sudah terdengar.",
+    "notHeard": "Putaran itu belum terdengar. Putar pasak dulu.",
+    "gateFirst": "Pasang gerbang dulu: klik senar putaran ℓ.",
+    "gateWrong": "Belum tenang. Putaran {m} ({a}) dan putaran {n} ({b}) sama-sama sesudah gerbang ℓ = {l}, tetapi selisihnya {d}, tidak kurang dari ε = {eps}. Satu pasangan seperti itu cukup untuk menggagalkan gerbang, walau putaran yang terdengar tampak rapat.",
+    "gateLate": "Senar itu sebenarnya sudah tenang sejak ℓ = {min}; gerbang yang lebih jauh selalu ikut benar.",
+    "neverWrong": "Senar ini bisa tenang: gerbang ℓ = {min} sudah cukup untuk ε = {eps}. Cari gerbangnya.",
+    "lockNone": "Pukul dulu sebuah angka.",
+    "lockHigh": "Terlalu tinggi: {c} × {c} = {sq}, sudah lebih dari {r}. Tanda Stevin selalu tetap di bawah nada yang dicari.",
+    "lockLow": "Masih terlalu rendah: angka {d} pun masih di bawah, sebab {c} × {c} = {sq} < {r}. Stevin mengambil angka terbesar yang masih di bawah.",
+    "lockRight": "Angka {d} terkunci: {x}. Putaran-putaran berikutnya hanya menambah angka di belakangnya, jadi dua putaran mana pun sesudah ini berselisih kurang dari {band}.",
+    "digitsDone": "Barisan Stevin untuk √{r}, sampai {x}, berlanjut tanpa ujung: setiap putaran menambah satu angka yang benar, dan tak satu pun pecahan kali dirinya sendiri tepat {r}.",
+    "alreadyDone": "Senar itu sudah selesai.",
+    "pickBoth": "Pilih satu senar A dan satu senar B dulu.",
+    "pairRight": "{l} dan {r} senada: denyutnya menuju 0, keduanya menuju nada {nl}.",
+    "pairFirst": "{l} dan {r} senada: beda di putaran awal tidak mengubah nada, sebab sesudahnya denyutnya menuju 0. Keduanya nada {nl}.",
+    "pairWrong": "Belum senada. {l} menuju {nl}, sedangkan {r} menuju {nr}: denyutnya lama-lama mendekati selisih kedua nada itu dan tidak menuju 0.",
+    "pairDone": "Semua senar sudah berpasangan.",
+    "pickTwo": "Pilih dua senar dulu.",
+    "mixWrong": "{x} {op} {y} tidak menetap di {t}: {x} menuju {nx} dan {y} menuju {ny}, jadi gabungannya, suku demi suku, menuju {nx} {op} {ny}.",
+    "signRight": {
+      "pos": "Benar: senar {name} menuju {note}, jadi bukan 0, dan sejak suatu putaran semua sukunya di atas 0. Itulah positif.",
+      "zero": "Benar: senar {name} menuju 0, jadi kelasnya $0_{\\mathbb{R}}$, apa pun bentuk suku-suku awalnya.",
+      "neg": "Benar: senar {name} menuju {note}. Sejak suatu putaran semua sukunya di bawah 0, jadi lawannya positif."
+    },
+    "signWrong": {
+      "pos": "Senar {name} positif: ia menuju {note}, bukan 0, dan sejak suatu putaran semua sukunya di atas 0. Suku-suku awal yang di bawah 0 tidak dihitung.",
+      "zero": "Senar {name} senada dengan 0: suku-sukunya mendekat ke 0 tanpa henti, ke atas atau ke bawah. Kelasnya $0_{\\mathbb{R}}$.",
+      "neg": "Senar {name} di bawah 0: ia menuju {note}, dan sejak suatu putaran semua sukunya di bawah 0. Suku-suku awal yang di atas 0 tidak dihitung."
+    },
+    "signTrap": "Jebakan: semua suku senar {name} memang di atas 0, tetapi menuju 0, jadi kelasnya $0_{\\mathbb{R}}$. Positif menuntut dua hal: bukan $0_{\\mathbb{R}}$, dan sejak suatu putaran di atas 0.",
+    "signDone": "Semua selisih sudah ditimbang.",
+    "orderRight": "{name} berikutnya: nadanya {note}.",
+    "orderWrong": "Belum: {y} lebih rendah dari {x}. {x} menuju {nx} dan {y} menuju {ny}, jadi selisih {x} − {y} sejak suatu putaran selalu di atas 0 dan tidak menuju 0: $[{y}] < [{x}]$.",
+    "orderDone": "Sasando tersusun dari rendah ke tinggi: {list}.",
+    "downRight": "Semua nada himpunan ≤ {a}: senar atas turun ke {a} dan tetap menjadi batas atas. Celah sekarang {gap}.",
+    "upRight": "Ada nada himpunan ≥ {a}: senar bawah naik ke {a} dan tetap tidak melewati semuanya. Celah sekarang {gap}.",
+    "bothMove": "{a} tepat nada tertinggi: semua ≤ {a} dan ada yang ≥ {a}, jadi kedua senar pindah ke {a}. Celah sekarang {gap}.",
+    "downWrongSq": "Tidak bisa: {a} × {a} = {sq} < {r}, jadi {a} sendiri masih anggota himpunan, dan selalu ada anggota sedikit di atasnya. Senar atas harus tetap di atas semua anggota.",
+    "upWrongSq": "Tidak bisa: {a} × {a} = {sq} > {r}, jadi {a} sudah di atas semua anggota himpunan. Senar bawah tidak boleh melewati semuanya.",
+    "downWrongTones": "Tidak bisa: nada {t} masih di atas {a}. Senar atas harus tetap di atas semua nada himpunan.",
+    "upWrongTones": "Tidak bisa: tak ada nada setinggi {a}; nada tertinggi hanya {t}. Senar bawah tidak boleh melewati semua nada.",
+    "meetEarly": "Belum bertemu: celahnya {gap}, belum kurang dari ε = {eps}. Uji nada tengah lagi.",
+    "floatGood": "Pas!",
+    "floatWrong": "Sumbang",
+    "floatLow": "masih rendah",
+    "floatHigh": "terlalu tinggi",
+    "winNote": "Keliru {mistakes} kali, putaran berlebih {over}.",
+    "loseNote": "Bapa Lodo meletakkan kunci setemnya dan menyuruh Ita beristirahat dulu. {why}"
+  },
+  "levels": [
+    {
+      "id": "putaran-pertama",
+      "name": "Putaran Pertama",
+      "briefing": "Di bengkel sasando di Pulau Rote, Bapa Lodo memasang senar baru, dan Ita, cucunya, belajar menyetemnya. Setiap putaran pasak memberi satu nada, sebuah pecahan: 2, 3/2, 4/3, 5/4, …, makin dekat ke nada dasar 1 tanpa pernah sampai. Di bingkai setem, setiap senar tegak adalah satu putaran dan maniknya adalah nadanya. Setem itu tenang bila ada putaran ℓ yang sesudahnya setiap dua nada berselisih kurang dari ε, selisih terkecil yang masih tertangkap telinga Ita. Tekan Putar pasak untuk mendengar putaran berikutnya, klik senar putaran ℓ untuk memasang gerbang sesudahnya, lalu tekan Dengarkan.",
+      "objective": "Pasang gerbang ℓ: sesudahnya setiap dua nada berselisih kurang dari ε",
+      "insight": "Setem Ita adalah fungsi $f \\colon \\mathbb{N} \\to \\mathbb{Q}$ dengan $f(n) = 1 + \\frac{1}{n+1}$. Sesudah putaran $\\ell$, semua nada terletak di antara 1 dan $1 + \\frac{1}{\\ell+2}$, jadi setiap dua nada berselisih kurang dari $\\frac{1}{\\ell+2}$. Untuk $\\epsilon = \\frac{1}{4}$ cukup $\\ell = 2$, untuk $\\epsilon = \\frac{1}{8}$ perlu $\\ell = 6$: ε yang lebih kecil menuntut gerbang yang lebih jauh, tetapi gerbang itu selalu ada. Barisan seperti itu disebut barisan Cauchy, dan ε di sini cukup sebuah pecahan.",
+      "formula": "(\\forall \\epsilon \\in \\mathbb{Q}^{+})(\\exists \\ell \\in \\mathbb{N})(\\forall m, n > \\ell)\\; |f(m) - f(n)| < \\epsilon",
+      "estimatedSeconds": 90,
+      "spec": {
+        "patience": 4,
+        "slack": 1,
+        "steps": [
+          {
+            "kind": "settle",
+            "turns": 8,
+            "window": [
+              "7/8",
+              "17/8"
+            ],
+            "seq": {
+              "kind": "inv",
+              "a": "1",
+              "b": "1"
+            },
+            "eps": "1/4",
+            "show": 3,
+            "par": 2,
+            "marks": [
+              {
+                "at": "1",
+                "text": "dasar 1"
+              }
+            ],
+            "say": "Bapa Lodo: “Makin diputar, makin dekat ke nada dasar, tapi tak pernah sampai. Jadi semua nada sesudah gerbang ada di antara 1 dan nada pertama sesudah gerbang.”",
+            "why": "Benar. Sesudah putaran {l}, semua nada terletak di antara 1 dan nada putaran {a}, dan jarak keduanya tidak lebih dari ε = {eps}. Maka setiap dua nada sesudah gerbang berselisih kurang dari ε, untuk putaran berapa pun, juga yang tak pernah kita dengar."
+          },
+          {
+            "kind": "settle",
+            "turns": 8,
+            "window": [
+              "7/8",
+              "17/8"
+            ],
+            "seq": {
+              "kind": "inv",
+              "a": "1",
+              "b": "1"
+            },
+            "eps": "1/8",
+            "show": 4,
+            "par": 4,
+            "marks": [
+              {
+                "at": "1",
+                "text": "dasar 1"
+              }
+            ],
+            "say": "Ita: “Telingaku makin tajam. Sekarang selisih 1/8 pun terdengar.”",
+            "why": "Benar. Sesudah putaran {l}, semua nada terletak di antara 1 dan nada putaran {a}, yang jaraknya dari 1 tidak lebih dari ε = {eps}. Telinga yang lebih tajam hanya memindahkan gerbang lebih jauh."
+          }
+        ]
+      }
+    },
+    {
+      "id": "senar-berayun",
+      "name": "Senar yang Berayun",
+      "briefing": "Senar kedua tidak turun pelan-pelan. Setiap putaran ia melewati nada 3/2, sekali di atas, sekali di bawah: 2, 5/4, 5/3, 11/8, 8/5, …, dan ayunannya makin sempit. Ita ragu, apakah senar yang terus berayun boleh disebut tenang? Bapa Lodo tersenyum: “Yang penting bukan diamnya, tapi rapatnya.”",
+      "objective": "Temukan gerbang untuk senar yang berayun",
+      "insight": "Barisan $f(n) = \\frac{3}{2} + \\frac{(-1)^n}{2(n+1)}$ tak pernah diam, tetapi tetap barisan Cauchy. Sesudah putaran $\\ell$, dua nada yang paling berjauhan adalah dua putaran pertama sesudah gerbang, yang selisihnya $\\frac{1}{2}\\left(\\frac{1}{\\ell+2} + \\frac{1}{\\ell+3}\\right)$; ayunan sesudahnya hanya menyempit. Definisi Cauchy tidak menuntut barisan berhenti bergerak, hanya bahwa suku-sukunya akhirnya serapat apa pun yang diminta.",
+      "formula": "|f(m) - f(n)| \\le \\tfrac{1}{2}\\left(\\tfrac{1}{\\ell+2} + \\tfrac{1}{\\ell+3}\\right) \\quad (m, n > \\ell)",
+      "estimatedSeconds": 100,
+      "spec": {
+        "patience": 4,
+        "slack": 1,
+        "steps": [
+          {
+            "kind": "settle",
+            "turns": 9,
+            "window": [
+              "1",
+              "17/8"
+            ],
+            "seq": {
+              "kind": "alt",
+              "a": "3/2",
+              "b": "1/2"
+            },
+            "eps": "1/5",
+            "show": 3,
+            "par": 2,
+            "marks": [
+              {
+                "at": "3/2",
+                "text": "nada 3/2"
+              }
+            ],
+            "say": "Ita: “Naik, turun, naik, turun. Tapi ayunannya makin kecil.”",
+            "why": "Benar. Sesudah putaran {l}, nada terjauh ke atas dan ke bawah adalah dua putaran pertama sesudah gerbang, dan selisih keduanya sudah kurang dari ε = {eps}. Ayunan sesudahnya selalu lebih sempit."
+          },
+          {
+            "kind": "settle",
+            "turns": 9,
+            "window": [
+              "1",
+              "17/8"
+            ],
+            "seq": {
+              "kind": "alt",
+              "a": "3/2",
+              "b": "1/2"
+            },
+            "eps": "1/8",
+            "show": 5,
+            "par": 3,
+            "marks": [
+              {
+                "at": "3/2",
+                "text": "nada 3/2"
+              }
+            ],
+            "say": "Bapa Lodo: “Telinga Ita sekarang menangkap selisih 1/8. Di mana gerbangnya?”",
+            "why": "Benar. Sesudah putaran {l}, dua putaran pertama sesudah gerbang berselisih kurang dari ε = {eps}, dan semua ayunan berikutnya lebih sempit lagi."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pasak-bolak-balik",
+      "name": "Pasak Bolak-Balik",
+      "briefing": "Om Dami tak sabar. “Biar cepat,” katanya, lalu memutar pasak bolak-balik: kencang, kendur, kencang, kendur. Nadanya 0, 1, 0, 1, 0, 1, …. Untuk telinga yang kasar mungkin terdengar tenang. Tetapi barisan Cauchy harus tenang untuk setiap ε, sekecil apa pun. Bila tak ada gerbang yang cukup, sejauh apa pun, tekan “Tak pernah tenang”.",
+      "objective": "Putuskan: ada gerbang, atau tak pernah tenang",
+      "insight": "Barisan $0, 1, 0, 1, \\ldots$ adalah fungsi dari $\\mathbb{N}$ ke $\\mathbb{Q}$ yang tidak mengarah ke nada mana pun. Untuk $\\epsilon = \\frac{3}{2}$ gerbang apa pun cukup, tetapi untuk $\\epsilon = \\frac{1}{2}$, bahkan untuk $\\epsilon = 1$, sesudah gerbang mana pun selalu ada dua putaran bertetangga yang berselisih 1. Satu ε yang gagal sudah cukup: barisan ini bukan barisan Cauchy, jadi tidak memberi bilangan real.",
+      "formula": "f(n) = \\begin{cases} 0 & n \\text{ genap} \\\\ 1 & n \\text{ ganjil} \\end{cases} \\qquad |f(\\ell+1) - f(\\ell+2)| = 1",
+      "estimatedSeconds": 100,
+      "spec": {
+        "patience": 4,
+        "slack": 1,
+        "steps": [
+          {
+            "kind": "settle",
+            "turns": 8,
+            "window": [
+              "-1/4",
+              "5/4"
+            ],
+            "seq": {
+              "kind": "flip",
+              "a": "0",
+              "b": "1"
+            },
+            "eps": "3/2",
+            "show": 4,
+            "par": 0,
+            "claim": true,
+            "say": "Om Dami: “Telingaku kasar saja, selisih di bawah 3/2 tak terdengar olehku.”",
+            "why": "Benar: dengan ε = {eps}, nada 0 dan nada 1 terdengar sama, sebab selisihnya 1 kurang dari {eps}. Untuk telinga sekasar itu, gerbang mana pun cukup."
+          },
+          {
+            "kind": "settle",
+            "turns": 8,
+            "window": [
+              "-1/4",
+              "5/4"
+            ],
+            "seq": {
+              "kind": "flip",
+              "a": "0",
+              "b": "1"
+            },
+            "eps": "1/2",
+            "show": 4,
+            "par": 1,
+            "claim": true,
+            "say": "Ita: “Tapi telingaku menangkap selisih 1/2.”",
+            "why": "Benar: setem ini tak pernah tenang. Sesudah gerbang mana pun selalu ada dua putaran bertetangga, satu bernada 0 dan satu bernada 1, dan selisihnya 1 tidak kurang dari ε = {eps}. Barisan Cauchy harus tenang untuk setiap ε, jadi 0, 1, 0, 1, … bukan barisan Cauchy."
+          }
+        ]
+      }
+    },
+    {
+      "id": "angka-stevin",
+      "name": "Angka-Angka Stevin",
+      "briefing": "Bapa Lodo mencari nada tengah oktaf: nada yang getarannya, dikalikan dengan dirinya sendiri, tepat 2 kali senar dasar. Tak ada pecahan yang tepat begitu, jadi ia mendekatinya angka demi angka, seperti Simon Stevin dengan ekspansi desimalnya: 1, lalu 1,4, lalu 1,41, …. Pukul sebuah angka untuk mencobanya; telinga membandingkan nada itu kali dirinya sendiri dengan 2. Kunci angka terbesar yang masih di bawah 2, lalu temukan gerbang barisan yang kamu bangun.",
+      "objective": "Temukan tiga angka √2 sesudah koma, lalu gerbangnya",
+      "insight": "Barisan Stevin $1;\\ 1{,}4;\\ 1{,}41;\\ 1{,}414;\\ \\ldots$ adalah barisan pecahan yang mendekati $\\sqrt{2}$. Dua suku sesudah suku ke-$n$ sepakat pada $n$ angka pertama di belakang koma, jadi selisihnya kurang dari $\\frac{1}{10^n}$: untuk galat $\\frac{1}{10^n}$, cukup lihat suku mana pun sesudah suku ke-$n$. Karena itu barisan ini barisan Cauchy, walau nada yang dituju bukan pecahan.",
+      "formula": "m, n > \\ell \\;\\Longrightarrow\\; |f(m) - f(n)| < \\frac{1}{10^{\\ell}}",
+      "estimatedSeconds": 130,
+      "spec": {
+        "patience": 4,
+        "slack": 2,
+        "steps": [
+          {
+            "kind": "digits",
+            "turns": 5,
+            "window": [
+              "1",
+              "2"
+            ],
+            "fmt": "dec",
+            "r": 2,
+            "count": 3,
+            "par": 6,
+            "say": "Bapa Lodo: “Bagian bulatnya 1, sebab 1 × 1 masih di bawah 2 dan 2 × 2 sudah di atasnya. Sekarang angka sesudah koma.”"
+          },
+          {
+            "kind": "settle",
+            "turns": 7,
+            "window": [
+              "1.4",
+              "1.42"
+            ],
+            "fmt": "dec",
+            "seq": {
+              "kind": "dec",
+              "r": 2
+            },
+            "eps": "1/1000",
+            "show": 4,
+            "par": 1,
+            "say": "Ita: “Telingaku menangkap selisih seperseribu. Sesudah putaran ke berapa semua nadanya rapat?”",
+            "why": "Benar. Dua suku sesudah putaran {l} sepakat pada angka-angka sampai putaran {a}; semuanya terletak di antara suku putaran {a} dan √2, dan jarak itu tidak lebih dari ε = {eps}. Ini berlaku untuk setiap putaran berikutnya, bukan hanya yang tampak di bingkai."
+          }
+        ]
+      }
+    },
+    {
+      "id": "senar-senada",
+      "name": "Senar yang Senada",
+      "briefing": "Om Dami membawa sasandonya sendiri, sasando B, dan menantang: “Senar-senarku sama dengan senar-senarmu.” Senar A2 milik Bapa Lodo tetap di 3/2 sejak awal; B2 milik Om Dami memulai dengan nada ngawur 7, lalu mengikuti Bapa Lodo persis. Dua setem adalah satu nada bila selisihnya, denyut yang terdengar saat keduanya dipetik bersama, menuju 0. Pilih satu senar A dan satu senar B, dengarkan denyutnya, lalu senadakan.",
+      "objective": "Pasangkan setiap senar A dengan senar B yang senada",
+      "insight": "Banyak barisan Cauchy menunjuk nada yang sama: mengubah $g(0)$ saja tidak mengubah apa pun sesudahnya. Maka kita definisikan $f \\Bumpeq g$, senada, bila $f - g$ menuju nol. Relasi ini relasi ekuivalensi, dan satu bilangan real adalah satu kelasnya: $\\mathbb{R}$ adalah himpunan kelas-kelas barisan Cauchy terhadap $\\Bumpeq$. Pecahan $q$ ikut masuk sebagai $q_{\\mathbb{R}} = [c_q]$, kelas barisan tetap $q, q, q, \\ldots$.",
+      "formula": "f \\Bumpeq g \\iff (f - g) \\text{ menuju } 0, \\qquad q_{\\mathbb{R}} = [c_q]",
+      "estimatedSeconds": 120,
+      "spec": {
+        "patience": 4,
+        "slack": 0,
+        "steps": [
+          {
+            "kind": "pair",
+            "turns": 7,
+            "window": [
+              "1",
+              "2"
+            ],
+            "fmt": "dec",
+            "left": [
+              {
+                "id": "A1",
+                "name": "A1",
+                "seq": {
+                  "kind": "dec",
+                  "r": 2
+                },
+                "note": "√2"
+              },
+              {
+                "id": "A2",
+                "name": "A2",
+                "seq": {
+                  "kind": "const",
+                  "a": "3/2"
+                },
+                "note": "3/2"
+              },
+              {
+                "id": "A3",
+                "name": "A3",
+                "seq": {
+                  "kind": "const",
+                  "a": "1"
+                },
+                "note": "1"
+              }
+            ],
+            "right": [
+              {
+                "id": "B1",
+                "name": "B1",
+                "seq": {
+                  "kind": "inv",
+                  "a": "1",
+                  "b": "1",
+                  "p": 2
+                },
+                "note": "1"
+              },
+              {
+                "id": "B2",
+                "name": "B2",
+                "seq": {
+                  "kind": "dec",
+                  "r": 2
+                },
+                "first": [
+                  "7"
+                ],
+                "note": "√2"
+              },
+              {
+                "id": "B3",
+                "name": "B3",
+                "seq": {
+                  "kind": "inv",
+                  "a": "3/2",
+                  "b": "-1",
+                  "p": 2
+                },
+                "note": "3/2"
+              }
+            ],
+            "say": "Om Dami: “Putaran pertamaku memang ngawur. Tapi sesudahnya, coba dengar sendiri.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nada-gabungan",
+      "name": "Nada Gabungan",
+      "briefing": "Ita ingin tahu: bisakah dua setem digabung? Bapa Lodo menjalankan dua setem berdampingan, putaran demi putaran, dan menjumlahkan atau mengalikan nadanya di setiap putaran. Hasilnya setem baru, manik ■. Pilih dua senar yang gabungannya menetap di nada sasaran.",
+      "objective": "Gabungkan dua senar suku demi suku agar menetap di nada sasaran",
+      "insight": "Penjumlahan dan perkalian bilangan real dijalankan suku demi suku: $(f + g)(n) = f(n) + g(n)$ dan $(f \\times g)(n) = f(n) \\times g(n)$, lalu $[f] + [g] = [f + g]$ dan $[f] \\times [g] = [f \\times g]$. Barisan $\\sqrt{2}$ kali barisan $\\sqrt{2}$ dari atas memberi $2;\\ 2{,}1;\\ 2{,}0022;\\ \\ldots$, senada dengan barisan tetap 2. Hasilnya selalu barisan Cauchy lagi, dan tidak bergantung pada wakil yang dipilih dari kelasnya.",
+      "formula": "[f] + [g] = [f + g], \\qquad [f] \\times [g] = [f \\times g]",
+      "estimatedSeconds": 120,
+      "spec": {
+        "patience": 4,
+        "slack": 0,
+        "steps": [
+          {
+            "kind": "mix",
+            "turns": 7,
+            "window": [
+              "0",
+              "3"
+            ],
+            "op": "add",
+            "target": "2",
+            "strings": [
+              {
+                "id": "C1",
+                "name": "C1",
+                "seq": {
+                  "kind": "inv",
+                  "a": "1",
+                  "b": "1"
+                },
+                "note": "1"
+              },
+              {
+                "id": "C2",
+                "name": "C2",
+                "seq": {
+                  "kind": "alt",
+                  "a": "3/2",
+                  "b": "1/2"
+                },
+                "note": "3/2"
+              },
+              {
+                "id": "C3",
+                "name": "C3",
+                "seq": {
+                  "kind": "const",
+                  "a": "1/2"
+                },
+                "note": "1/2"
+              },
+              {
+                "id": "C4",
+                "name": "C4",
+                "seq": {
+                  "kind": "inv",
+                  "a": "1",
+                  "b": "-1"
+                },
+                "note": "1"
+              }
+            ],
+            "say": "Bapa Lodo: “Dua senar dipetik bersama, nadanya dijumlah setiap putaran. Cari pasangan yang jumlahnya menetap di 2.”",
+            "why": "Benar: {x} menuju {nx} dan {y} menuju {ny}, jadi jumlahnya, suku demi suku, menuju {nx} + {ny} = 2. Itulah $[f] + [g] = [f + g]$."
+          },
+          {
+            "kind": "mix",
+            "turns": 5,
+            "window": [
+              "1",
+              "3"
+            ],
+            "fmt": "dec",
+            "op": "mul",
+            "target": "2",
+            "strings": [
+              {
+                "id": "D1",
+                "name": "D1",
+                "seq": {
+                  "kind": "dec",
+                  "r": 2
+                },
+                "note": "√2"
+              },
+              {
+                "id": "D2",
+                "name": "D2",
+                "seq": {
+                  "kind": "const",
+                  "a": "3/2"
+                },
+                "note": "3/2"
+              },
+              {
+                "id": "D3",
+                "name": "D3",
+                "seq": {
+                  "kind": "dec",
+                  "r": 2,
+                  "up": true
+                },
+                "note": "√2"
+              },
+              {
+                "id": "D4",
+                "name": "D4",
+                "seq": {
+                  "kind": "inv",
+                  "a": "4/3",
+                  "b": "2/3"
+                },
+                "note": "4/3"
+              }
+            ],
+            "say": "Ita: “Sekarang dikalikan. Nada mana kali nada mana yang menetap di 2?”",
+            "why": "Benar: {x} menuju {nx} dan {y} menuju {ny}, jadi hasil kalinya, suku demi suku, menuju {nx} × {ny} = 2. Itulah $[f] \\times [g] = [f \\times g]$; dengan cara yang sama $\\sqrt{2} \\times \\sqrt{2} = 2$, walau $\\sqrt{2}$ bukan pecahan."
+          }
+        ]
+      }
+    },
+    {
+      "id": "di-atas-atau-di-bawah",
+      "name": "Di Atas atau Di Bawah",
+      "briefing": "Sasando yang baik digantung dari senar terendah ke tertinggi. Tetapi kapan sebuah nada lebih tinggi dari yang lain? Bapa Lodo memakai selisih: nada positif bila ia bukan 0 dan sejak suatu putaran selalu di atas 0. Mula-mula timbang empat selisih, lalu gantung empat senar dari yang terendah. Suku-suku awal bisa menipu.",
+      "objective": "Timbang tanda setiap selisih, lalu urutkan senar dari terendah",
+      "insight": "$[f]$ positif bila $[f] \\neq 0_{\\mathbb{R}}$ dan ada $\\ell$ sehingga $0 < f(n)$ untuk semua $n > \\ell$. Syarat pertama perlu: $\\frac{1}{(n+1)^2}$ selalu di atas 0, tetapi menuju 0, jadi kelasnya $0_{\\mathbb{R}}$. Lalu $[f] < [g]$ bila $[g - f]$ positif. Suku awal tidak dihitung, hanya ke mana selisihnya menuju. Dengan penjumlahan, perkalian, dan urutan ini, kelas-kelas barisan Cauchy membentuk medan terurut.",
+      "formula": "[f] < [g] \\iff [g - f] \\neq 0_{\\mathbb{R}} \\text{ dan } (\\exists \\ell)(\\forall n > \\ell)\\; f(n) < g(n)",
+      "estimatedSeconds": 130,
+      "spec": {
+        "patience": 4,
+        "slack": 0,
+        "steps": [
+          {
+            "kind": "sign",
+            "turns": 8,
+            "window": [
+              "-1",
+              "1"
+            ],
+            "strings": [
+              {
+                "id": "E1",
+                "name": "E1",
+                "seq": {
+                  "kind": "inv",
+                  "a": "0",
+                  "b": "1",
+                  "p": 2
+                },
+                "note": "0"
+              },
+              {
+                "id": "E2",
+                "name": "E2",
+                "seq": {
+                  "kind": "inv",
+                  "a": "1/4",
+                  "b": "-1"
+                },
+                "note": "1/4"
+              },
+              {
+                "id": "E3",
+                "name": "E3",
+                "seq": {
+                  "kind": "alt",
+                  "a": "-1/8",
+                  "b": "1/2"
+                },
+                "note": "−1/8"
+              },
+              {
+                "id": "E4",
+                "name": "E4",
+                "seq": {
+                  "kind": "alt",
+                  "a": "0",
+                  "b": "1"
+                },
+                "note": "0"
+              }
+            ],
+            "say": "Ita: “Empat selisih dengan nada dasar. Mana yang benar-benar di atas?”"
+          },
+          {
+            "kind": "order",
+            "turns": 8,
+            "window": [
+              "1",
+              "2"
+            ],
+            "fmt": "dec",
+            "strings": [
+              {
+                "id": "F1",
+                "name": "F1",
+                "seq": {
+                  "kind": "inv",
+                  "a": "3/2",
+                  "b": "-1",
+                  "p": 2
+                },
+                "note": "3/2"
+              },
+              {
+                "id": "F2",
+                "name": "F2",
+                "seq": {
+                  "kind": "dec",
+                  "r": 2,
+                  "up": true
+                },
+                "note": "√2"
+              },
+              {
+                "id": "F3",
+                "name": "F3",
+                "seq": {
+                  "kind": "inv",
+                  "a": "4/3",
+                  "b": "1",
+                  "p": 2
+                },
+                "note": "4/3"
+              },
+              {
+                "id": "F4",
+                "name": "F4",
+                "seq": {
+                  "kind": "const",
+                  "a": "1"
+                },
+                "note": "1"
+              }
+            ],
+            "say": "Bapa Lodo: “Gantung dari yang terendah. Ingat, yang dihitung nada yang dituju.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dari-atas-dan-bawah",
+      "name": "Dari Atas dan dari Bawah",
+      "briefing": "Om Dami meniup tiga nada suling bambunya dan bertanya: nada apa yang tepat menutup semuanya dari atas? Bapa Lodo menyetem dua senar sekaligus: senar atas ▼ mulai dari 2, di atas semua nada suling; senar bawah ▲ mulai dari 1, di bawah salah satunya. Setiap putaran ia memetik nada tengah a. Bila semua nada suling ≤ a, senar atas turun ke a; bila ada yang ≥ a, senar bawah naik ke a. Celahnya terbelah dua setiap kali.",
+      "objective": "Kepung nada tertinggi suling dari atas dan dari bawah",
+      "insight": "Inilah bukti Sifat Kelengkapan. Mulai dari batas atas $p$ dan nilai $q$ di bawah suatu anggota, tetapkan $a_n = \\frac{f(n) + g(n)}{2}$: $f$ turun ke $a_n$ bila semua anggota $\\le a_n$, $g$ naik ke $a_n$ bila ada anggota $\\ge a_n$. Senar atas selalu batas atas, senar bawah tak pernah melewati semua anggota, dan celahnya terbelah dua, jadi $[f] = [g]$ adalah batas atas terkecil. Untuk tiga nada suling, itu nada tertingginya.",
+      "formula": "a_n = \\frac{f(n) + g(n)}{2}, \\qquad f(n) - g(n) \\le \\frac{p - q}{2^n}",
+      "estimatedSeconds": 120,
+      "spec": {
+        "patience": 4,
+        "slack": 0,
+        "steps": [
+          {
+            "kind": "bisect",
+            "turns": 5,
+            "window": [
+              "7/8",
+              "17/8"
+            ],
+            "set": {
+              "kind": "tones",
+              "tones": [
+                "1",
+                "5/4",
+                "11/8"
+              ]
+            },
+            "p": "2",
+            "q": "1",
+            "eps": "1/16",
+            "par": 3,
+            "say": "Om Dami: “Nada sulingku 1, 5/4, dan 11/8.”",
+            "why": "Kedua senar bertemu tepat di {f}, nada tertinggi suling. Senar atas tak pernah turun di bawah sebuah nada suling, dan senar bawah selalu di bawah salah satunya: pertemuannya adalah batas atas terkecil."
+          },
+          {
+            "kind": "bisect",
+            "turns": 7,
+            "window": [
+              "7/8",
+              "17/8"
+            ],
+            "set": {
+              "kind": "tones",
+              "tones": [
+                "9/8",
+                "6/5",
+                "13/10"
+              ]
+            },
+            "p": "2",
+            "q": "1",
+            "eps": "1/16",
+            "par": 5,
+            "say": "Om Dami: “Suling yang lain: 9/8, 6/5, dan 13/10.”",
+            "why": "Celahnya {gap}, sudah kurang dari ε = {eps}. Kedua senar terus mengapit 13/10, dan celahnya terus terbelah dua, jadi selisih kedua setem menuju 0: keduanya senada, dan kelasnya adalah batas atas terkecil, 13/10."
+          }
+        ]
+      }
+    },
+    {
+      "id": "akar-dua-dari-dua-arah",
+      "name": "Akar Dua dari Dua Arah",
+      "briefing": "Sekarang yang dikepung bukan nada suling, melainkan semua pecahan x yang x × x < 2. Himpunan itu tak punya anggota tertinggi: setiap pecahan di dalamnya masih bisa dilewati pecahan lain yang juga di dalamnya. Senar atas mulai dari 2, senar bawah dari 1. Uji nada tengah: bila a × a > 2, a di atas semua anggota; bila a × a < 2, a sendiri anggota.",
+      "objective": "Kepung batas atas terkecil dari x × x < 2 sampai celahnya di bawah 1/100",
+      "insight": "Senar atas memberi $2, \\frac{3}{2}, \\frac{3}{2}, \\frac{3}{2}, \\frac{23}{16}, \\frac{23}{16}, \\frac{91}{64}, \\ldots$ dan senar bawah $1, 1, \\frac{5}{4}, \\frac{11}{8}, \\frac{11}{8}, \\frac{45}{32}, \\frac{45}{32}, \\ldots$. Keduanya barisan Cauchy, selisihnya $\\frac{1}{2^n}$ menuju 0, jadi keduanya senada. Kelasnya adalah batas atas terkecil himpunan itu, yaitu $\\sqrt{2}$: di pecahan himpunan ini tak punya batas atas terkecil, di bilangan real ia punya. Itulah Sifat Kelengkapan.",
+      "formula": "[f] = [g] = \\sup\\{x : x^2 < 2\\} = \\sqrt{2}",
+      "estimatedSeconds": 140,
+      "spec": {
+        "patience": 4,
+        "slack": 0,
+        "steps": [
+          {
+            "kind": "bisect",
+            "turns": 8,
+            "window": [
+              "7/8",
+              "17/8"
+            ],
+            "set": {
+              "kind": "sq",
+              "r": 2
+            },
+            "p": "2",
+            "q": "1",
+            "eps": "1/100",
+            "par": 7,
+            "say": "Bapa Lodo: “Nada tengah oktaf lagi, kali ini dari dua arah.”",
+            "why": "Celahnya {gap}, sudah kurang dari ε = {eps}: senar atas {f} dan senar bawah {g} mengapit nada yang dicari. Kedua setem itu barisan Cauchy dan selisihnya terus terbelah dua, jadi senada: kelasnya adalah √2, batas atas terkecil semua x dengan x × x < 2."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pesta-sasando",
+      "name": "Pesta Sasando",
+      "briefing": "Malam pesta di kampung. Sasando baru harus siap: setem Ita yang turun dari atas harus tenang, senar-senar harus senada, dan satu nada terakhir, yang dikalikan dirinya sendiri tepat 3, harus dikepung dari dua arah. Semua yang sudah dipelajari dipakai sekaligus.",
+      "objective": "Tenangkan, senadakan, lalu kepung: sasando siap dimainkan",
+      "insight": "Satu malam, seluruh bangunan: barisan Cauchy sebagai setem yang tenang, relasi senada yang menyatukan setem-setem menjadi satu nada, dan bukti belah dua yang menemukan batas atas terkecil. Bilangan real yang dibangun dari kelas-kelas barisan Cauchy adalah medan terurut yang lengkap, sama lengkapnya dengan bilangan real dari potongan.",
+      "formula": "\\mathbb{R} = \\{\\text{barisan Cauchy } \\mathbb{N} \\to \\mathbb{Q}\\}/_{\\Bumpeq}",
+      "estimatedSeconds": 150,
+      "spec": {
+        "patience": 5,
+        "slack": 1,
+        "steps": [
+          {
+            "kind": "settle",
+            "turns": 7,
+            "window": [
+              "1.4",
+              "1.52"
+            ],
+            "fmt": "dec",
+            "seq": {
+              "kind": "dec",
+              "r": 2,
+              "up": true
+            },
+            "eps": "1/100",
+            "show": 3,
+            "par": 1,
+            "claim": true,
+            "say": "Ita: “Aku menyetem dari atas: 2; 1,5; 1,42; …. Apakah setemku tenang?”",
+            "why": "Benar. Setem Ita turun dari atas: sesudah putaran {l} semua sukunya terletak di antara √2 dan suku putaran {a}, dan jarak itu tidak lebih dari ε = {eps}."
+          },
+          {
+            "kind": "pair",
+            "turns": 7,
+            "window": [
+              "0",
+              "2"
+            ],
+            "fmt": "dec",
+            "left": [
+              {
+                "id": "G1",
+                "name": "G1",
+                "seq": {
+                  "kind": "const",
+                  "a": "0"
+                },
+                "note": "0"
+              },
+              {
+                "id": "G2",
+                "name": "G2",
+                "seq": {
+                  "kind": "dec",
+                  "r": 2
+                },
+                "note": "√2"
+              }
+            ],
+            "right": [
+              {
+                "id": "H1",
+                "name": "H1",
+                "seq": {
+                  "kind": "dec",
+                  "r": 2,
+                  "up": true
+                },
+                "note": "√2"
+              },
+              {
+                "id": "H2",
+                "name": "H2",
+                "seq": {
+                  "kind": "inv",
+                  "a": "0",
+                  "b": "1",
+                  "p": 2
+                },
+                "note": "0"
+              }
+            ],
+            "say": "Bapa Lodo: “Senar yang diam dan senar yang makin lirih, setem dari bawah dan setem dari atas.”"
+          },
+          {
+            "kind": "bisect",
+            "turns": 6,
+            "window": [
+              "7/8",
+              "17/8"
+            ],
+            "set": {
+              "kind": "sq",
+              "r": 3
+            },
+            "p": "2",
+            "q": "1",
+            "eps": "1/8",
+            "par": 4,
+            "say": "Om Dami: “Nada terakhir: dikalikan dirinya sendiri tepat 3.”",
+            "why": "Celahnya {gap}, sudah kurang dari ε = {eps}. Senar atas {f} dan senar bawah {g} terus mengapit √3, dan kelas keduanya adalah batas atas terkecil semua x dengan x × x < 3. Sasando siap dimainkan."
+          }
+        ]
+      }
+    }
+  ]
+}
