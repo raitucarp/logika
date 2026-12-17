@@ -13,39 +13,43 @@ const copy = errorsCopy.serverError;
 const digestOf = (error: unknown) =>
   error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : null;
 
+interface ServerErrorSceneProps {
+  readonly error: unknown;
+  readonly retry: () => void;
+}
+
+/** The incident code under the proof, when the server sent one. */
+function IncidentDigest({ digest }: { readonly digest: string | null }) {
+  if (!digest) return null;
+  const digestLine = `${copy.digestLabel}: ${digest}`;
+  return <p className={s.digest()}>{digestLine}</p>;
+}
+
 /** The 500 page, shared by the segment error boundary and the global one. */
-export function ServerErrorScene({ error, retry }: { error: unknown; retry: () => void }) {
+export function ServerErrorScene({ error, retry }: ServerErrorSceneProps) {
   useEffect(() => console.error(error), [error]);
   const digest = digestOf(error);
+  const { code, eyebrow, formula, heading, lead, image, imageAlt, proofHeading, proof, proofConclusion } = copy;
+  const { retryLabel, homeLabel } = copy;
+  const retryClassName = button({ variant: "primary", size: "mdPadded" });
+  const homeClassName = button({ variant: "outline", size: "mdPadded" });
+  const handleRetry = () => retry();
+  const formulaLine = <span>{formula}</span>;
+  const sceneActions = (
+    <>
+      <button type="button" onClick={handleRetry} className={retryClassName}>
+        {retryLabel}
+      </button>
+      <AppLink href="/" className={homeClassName}>
+        {homeLabel}
+      </AppLink>
+    </>
+  );
+  const sceneCopy = { code, eyebrow, heading, lead, image, imageAlt, proofHeading, proof, proofConclusion };
 
   return (
-    <ErrorScene
-      code={copy.code}
-      eyebrow={copy.eyebrow}
-      formula={<span>{copy.formula}</span>}
-      heading={copy.heading}
-      lead={copy.lead}
-      image={copy.image}
-      imageAlt={copy.imageAlt}
-      proofHeading={copy.proofHeading}
-      proof={copy.proof}
-      proofConclusion={copy.proofConclusion}
-      actions={
-        <>
-          <button type="button" onClick={() => retry()} className={button({ variant: "primary", size: "mdPadded" })}>
-            {copy.retryLabel}
-          </button>
-          <AppLink href="/" className={button({ variant: "outline", size: "mdPadded" })}>
-            {copy.homeLabel}
-          </AppLink>
-        </>
-      }
-    >
-      {digest && (
-        <p className={s.digest()}>
-          {copy.digestLabel}: {digest}
-        </p>
-      )}
+    <ErrorScene {...sceneCopy} formula={formulaLine} actions={sceneActions}>
+      <IncidentDigest digest={digest} />
     </ErrorScene>
   );
 }
