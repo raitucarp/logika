@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { flatMap, map, range, uniq } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
-import { card } from "./sculpt-begibung-mats";
+import { wideCard } from "./sculpt-wide-card";
 import { addAll } from "@/lib/three-add";
 import { toNum } from "@/components/formats/labs/cau-rat";
 import { ABOVE, BELOW, HALVING, TUBE, TUNINGS, Y, around, rod, stringAngle, type SasandoMats } from "./sculpt-sasando-mats";
@@ -45,7 +45,7 @@ export function makeResonator(mats: SasandoMats) {
     const a = 0.72 * Math.PI + ((i + 0.5) / 9) * 1.56 * Math.PI;
     return rod(around(a, 0.12, TUBE.y0 + 0.05), around(a, 0.5, (TUBE.y0 + TUBE.y1) / 2), 0.006, mats.rattan);
   });
-  const tag = card("[f] = [k] = [g]", "#f4e6c4", "#3b2414", 0.42, 0.12);
+  const tag = wideCard("[f] = [k] = [g]", "#f4e6c4", "#3b2414", 0.44, 0.125);
   tag.position.set(0, TUBE.y1 + 0.04, -0.28);
   return addAll(new THREE.Group(), fan, ...ribs, tag);
 }

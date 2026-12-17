@@ -22,8 +22,8 @@ export function makeGaugePost(m: LimbotoMats) {
   g.add(place(new THREE.BoxGeometry(FACE_W + 0.02, 0.03, 0.03), m.ribbonRed, 0, lift(0), 0.03));
   const notches = map(KS, (k) => place(new THREE.BoxGeometry(k % 2 === 0 ? 0.12 : 0.07, 0.014, 0.01), m.ink, k % 2 === 0 ? -0.01 : -0.035, lift(k / D), 0.045));
   const plates = map(filter(KS, (k) => k % 2 === 0), (k) => {
-    const p = card(fracText(frac(k, D)), "#fbf3e2", "#2b2118", 0.2, 0.11);
-    p.position.set(-0.2, lift(k / D), 0.05);
+    const p = card(fracText(frac(k, D)), "#fbf3e2", "#2b2118", 0.24, 0.14);
+    p.position.set(-0.22, lift(k / D), 0.05);
     return p;
   });
   g.add(...notches, ...plates);
@@ -42,7 +42,7 @@ export function makeFlood(m: LimbotoMats) {
   collar.rotation.x = Math.PI / 2;
   const wet = filter(KS, (k) => k < 0 || k * k < 2 * D * D);
   const caps = map(wet, (k) => place(new THREE.BoxGeometry(k % 2 === 0 ? 0.125 : 0.075, 0.018, 0.012), m.wet, k % 2 === 0 ? -0.01 : -0.035, lift(k / D), 0.052));
-  const plate = card("√2", "#1f7f78", "#ffffff", 0.18, 0.11);
+  const plate = card("√2", "#1f7f78", "#ffffff", 0.22, 0.14);
   plate.position.set(0.26, lift(Math.SQRT2) + 0.02, 0.05);
   g.add(collar, ...caps, plate);
   return g;
@@ -54,8 +54,8 @@ export function ribbon(m: LimbotoMats, v: number, text: string, mat: THREE.Mater
   const band = place(new THREE.TorusGeometry(0.095, 0.016, 6, 24), mat, 0, lift(v), -0.01);
   band.rotation.x = Math.PI / 2;
   const tail = place(new THREE.BoxGeometry(dx - 0.1, 0.012, 0.012), mat, 0.1 + (dx - 0.1) / 2, lift(v), 0.04);
-  const plate = card(text, "#fbf3e2", "#5a3a10", 0.2, 0.11);
-  plate.position.set(dx + 0.1, lift(v), 0.05);
+  const plate = card(text, "#fbf3e2", "#5a3a10", 0.24, 0.14);
+  plate.position.set(dx + 0.12, lift(v), 0.05);
   g.add(band, tail, plate);
   return g;
 }

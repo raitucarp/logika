@@ -35,7 +35,7 @@ export function makeKeramba(m: LimbotoMats) {
   return g;
 }
 
-/** The adding pole on the keramba's front-right corner: 1/2 in teal, 1/3 more in gold, and plates. */
+/** The adding pole on the keramba's front-right corner: 1/2 in teal, 1/3 more in gold, and plates (5/6 set further out, clear of 1/3). */
 function sumPole(m: LimbotoMats, at: number, y: number) {
   const half = 0.5 * U;
   const third = U / 3;
@@ -44,10 +44,10 @@ function sumPole(m: LimbotoMats, at: number, y: number) {
   const b = place(new THREE.CylinderGeometry(0.03, 0.03, third, 10), m.ribbonAmber, at, y + half + third / 2, at);
   const ticks = map(range(0, 7), (k) => place(new THREE.BoxGeometry(0.07, 0.008, 0.008), m.ink, at + 0.05, y + (k * U) / 6, at));
   const plates = map(
-    [[frac(1, 2), half / 2, "#1f7f78"], [frac(1, 3), half + third / 2, "#8a5a10"], [frac(5, 6), half + third, "#2b2118"]] as const,
-    ([f, h, fg]) => {
-      const p = card(fracText(f), "#fbf3e2", fg, 0.16, 0.09);
-      p.position.set(at + 0.2, y + h, at + 0.01);
+    [[frac(1, 2), half / 2, "#1f7f78", 0.2], [frac(1, 3), half + third / 2, "#8a5a10", 0.2], [frac(5, 6), half + third, "#2b2118", 0.45]] as const,
+    ([f, h, fg, dx]) => {
+      const p = card(fracText(f), "#fbf3e2", fg, 0.22, 0.14);
+      p.position.set(at + dx, y + h, at + 0.01);
       return p;
     }
   );

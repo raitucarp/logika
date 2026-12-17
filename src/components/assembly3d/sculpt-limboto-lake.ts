@@ -52,7 +52,7 @@ export function makeMirror(m: LimbotoMats) {
     return a;
   });
   const reflected = ribbon(m, -1 / 2, fracText(frac(-1, 2)), m.ribbonRed, 0.34);
-  const source = card(fracText(frac(1, 2)), "#fbf3e2", "#8a1f16", 0.16, 0.09);
+  const source = card(fracText(frac(1, 2)), "#fbf3e2", "#8a1f16", 0.22, 0.14);
   source.position.set(0.66, lift(1 / 2), 0.05);
   g.add(frame, glass, ...arrows, reflected, source);
   return g;

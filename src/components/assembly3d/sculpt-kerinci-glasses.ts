@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { forEach, map } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
 import { card } from "./sculpt-begibung-mats";
+import { wideCard } from "./sculpt-wide-card";
 import { teaMat, type KerinciMats } from "./sculpt-kerinci-mats";
 import { LIGHT, STRONG, THIRD, TURNED, WHOLE, productOf, sumOf, writeClass, writePair, writeValue, type KerinciPair } from "./sculpt-kerinci-example";
 
@@ -9,14 +10,14 @@ const R = 0.075;
 const H = 0.2;
 export const GLASS_GAP = 0.28;
 
-/** A tea glass on a saucer, its tea the colour of blend p, with a card in front naming the pair. Origin at its foot. */
-export function teaGlass(mats: KerinciMats, p: KerinciPair, tag = writePair(p)) {
+/** A tea glass on a saucer, its tea the colour of blend p, with a card in front naming the pair (tagW wide). Origin at its foot. */
+export function teaGlass(mats: KerinciMats, p: KerinciPair, tag = writePair(p), tagW = 0.26) {
   const g = new THREE.Group();
   g.add(place(new THREE.CylinderGeometry(R * 1.45, R * 1.25, 0.015, 24), mats.china, 0, 0.008, 0));
   g.add(place(new THREE.CylinderGeometry(R * 0.9, R * 0.8, H * 0.72, 24), teaMat(p), 0, 0.015 + H * 0.36, 0));
   g.add(place(new THREE.CylinderGeometry(R, R * 0.86, H, 24, 1, true), mats.glass, 0, 0.015 + H / 2, 0));
-  const tagCard = card(tag, "#f6ecd2", "#3b2414", 0.2, 0.09);
-  tagCard.position.set(0, 0.05, R * 1.6);
+  const tagCard = wideCard(tag, "#f6ecd2", "#3b2414", tagW, 0.14);
+  tagCard.position.set(0, 0.075, R * 1.6);
   tagCard.rotation.x = -0.5;
   g.add(tagCard);
   return g;
@@ -33,8 +34,8 @@ function classRack(mats: KerinciMats, members: KerinciPair[], name: string) {
     glass.position.set((i - (members.length - 1) / 2) * GLASS_GAP, 0.02, -0.04);
     g.add(glass);
   });
-  const nameCard = card(name, "#5e3a20", "#fbe9c4", 0.2, 0.11);
-  nameCard.position.set(-len / 2 - 0.06, 0.1, 0);
+  const nameCard = card(name, "#5e3a20", "#fbe9c4", 0.22, 0.14);
+  nameCard.position.set(-len / 2 - 0.06, 0.115, 0);
   nameCard.rotation.y = 0.5;
   g.add(nameCard, place(new THREE.CylinderGeometry(0.006, 0.006, 0.1, 6), mats.darkTeak, -len / 2 - 0.06, 0.04, -0.01));
   return g;
@@ -58,9 +59,9 @@ export function makeKettle(mats: KerinciMats) {
   const handle = place(new THREE.TorusGeometry(0.08, 0.016, 8, 20, Math.PI), mats.pot, -0.17, 0.17, 0);
   handle.rotation.z = Math.PI / 2;
   g.add(body, spout, handle, place(new THREE.CylinderGeometry(0.07, 0.09, 0.03, 18), mats.pot, 0, 0.29, 0), place(new THREE.SphereGeometry(0.025, 10, 8), mats.gold, 0, 0.32, 0));
-  const tag = card(`${writeClass(sum)} = ${writeValue(sum)}`, "#f6ecd2", "#3b2414", 0.3, 0.1);
+  const tag = wideCard(`${writeClass(sum)} = ${writeValue(sum)}`, "#f6ecd2", "#3b2414", 0.48, 0.15);
   tag.position.set(0, 0.17, 0.18);
-  const cup = teaGlass(mats, product, `${writeClass(product)} = ${writeValue(product)}`);
+  const cup = teaGlass(mats, product, `${writeClass(product)} = ${writeValue(product)}`, 0.42);
   cup.position.set(0.05, 0, 0.36);
   g.add(tag, cup);
   return g;
