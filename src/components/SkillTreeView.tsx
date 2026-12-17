@@ -13,60 +13,80 @@ import { RankBanner } from "./profile/RankBanner";
 import { BadgesGallery } from "./profile/BadgesGallery";
 import { skillTreeView as s } from "./SkillTreeView.styles";
 
-export function SkillTreeView() {
-  const [gamification, setGamification] = useAtom(gamificationAtom);
+const { view } = skilltreeCopy;
+const { backupTitle, backupDescription, exportLabel, importLabel, importSuccess, importError } = view;
+const BACKUP_FILE_PREFIX = "logika-progres-";
+const ISO_DATE_LENGTH = 10;
+const JSON_BLOB_OPTIONS = { type: "application/json" };
+
+/** Saves the progress backup as a dated JSON file. */
+async function downloadBackup() {
+  const backupJson = await exportProgressJson();
+  const backupBlob = new Blob([backupJson], JSON_BLOB_OPTIONS);
+  const backupUrl = URL.createObjectURL(backupBlob);
+  const todayIso = new Date().toISOString().slice(0, ISO_DATE_LENGTH);
+  const downloadLink = document.createElement("a");
+  downloadLink.href = backupUrl;
+  downloadLink.download = `${BACKUP_FILE_PREFIX}${todayIso}.json`;
+  downloadLink.click();
+  URL.revokeObjectURL(backupUrl);
+}
+
+/** Restores progress from a chosen backup file and reports how it went. */
+function useBackupImport() {
+  const [, setGamification] = useAtom(gamificationAtom);
   const [importStatus, setImportStatus] = useState("");
-  const { view } = skilltreeCopy;
-
-  async function handleExport() {
-    const json = await exportProgressJson();
-    const blob = new Blob([json], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `logika-progres-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  async function handleImport(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleImport = async ({ target: { files } }: React.ChangeEvent<HTMLInputElement>) => {
+    const [chosenFile] = files ?? [];
+    if (!chosenFile) return;
     try {
-      const snap = await importProgressJson(await file.text());
-      setGamification(snap);
-      setImportStatus(view.importSuccess);
+      const backupText = await chosenFile.text();
+      const restoredSnapshot = await importProgressJson(backupText);
+      setGamification(restoredSnapshot);
+      setImportStatus(importSuccess);
     } catch {
-      setImportStatus(view.importError);
+      setImportStatus(importError);
     }
-  }
+  };
+  return { importStatus, handleImport };
+}
+
+/** The result of the last restore, once there is one. */
+function ImportStatusLine({ importStatus }: { readonly importStatus: string }) {
+  if (!importStatus) return null;
+  const statusClassName = text({ tone: "secondary", size: "sm", weight: "semibold", leading: "none", className: "mt-2" });
+  return <p className={statusClassName}>{importStatus}</p>;
+}
+
+export function SkillTreeView() {
+  const [gamification] = useAtom(gamificationAtom);
+  const { importStatus, handleImport } = useBackupImport();
+  const treeClassName = surface({ padding: "md" });
+  const backupClassName = surface({ variant: "inset", padding: "base", className: s.backup() });
+  const descriptionClassName = text({ size: "sm", leading: "none", className: "mt-1" });
 
   return (
     <div className="space-y-10">
       <RankBanner gamification={gamification} />
 
-      <div className={surface({ padding: "md" })}>
+      <div className={treeClassName}>
         <CurriculumTree />
       </div>
 
       <BadgesGallery unlockedBadges={gamification.unlockedBadges} />
 
-      <div className={surface({ variant: "inset", padding: "base", className: s.backup() })}>
+      <div className={backupClassName}>
         <div>
-          <h3 className="font-display text-lg font-bold">{view.backupTitle}</h3>
-          <p className={text({ size: "sm", leading: "none", className: "mt-1" })}>{view.backupDescription}</p>
-          {importStatus && (
-            <p className={text({ tone: "secondary", size: "sm", weight: "semibold", leading: "none", className: "mt-2" })}>
-              {importStatus}
-            </p>
-          )}
+          <h3 className="font-display text-lg font-bold">{backupTitle}</h3>
+          <p className={descriptionClassName}>{backupDescription}</p>
+          <ImportStatusLine importStatus={importStatus} />
         </div>
         <div className="flex shrink-0 items-center gap-2.5">
-          <AlmanacButton type="button" variant="outline" size="sm" onClick={handleExport}>
-            <PiDownloadSimpleBold className="h-3.5 w-3.5" /> {view.exportLabel}
+          <AlmanacButton type="button" variant="outline" size="sm" onClick={downloadBackup}>
+            <PiDownloadSimpleBold className="h-3.5 w-3.5" /> {exportLabel}
           </AlmanacButton>
           <label className={s.importLabel()}>
-            <PiUploadSimpleBold className="h-3.5 w-3.5" /> {view.importLabel}
+            <PiUploadSimpleBold className="h-3.5 w-3.5" /> {importLabel}
             <input type="file" accept="application/json" onChange={handleImport} className="hidden" />
           </label>
         </div>
