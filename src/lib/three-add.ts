@@ -1,3 +1,4 @@
+import { compact } from "lodash-es";
 import type * as THREE from "three";
 
 /**
@@ -6,6 +7,7 @@ import type * as THREE from "three";
  * THREE.Object3D". Missing children (undefined) are skipped the same way.
  */
 export function addAll<T extends THREE.Object3D>(parent: T, ...children: (THREE.Object3D | undefined | null)[]): T {
-  children.forEach((child) => child && parent.add(child));
+  const presentChildren = compact(children);
+  presentChildren.forEach((child) => parent.add(child));
   return parent;
 }

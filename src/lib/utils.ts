@@ -1,6 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+/** Joins class names, letting a later Tailwind utility win over an earlier one of the same kind. */
+export function cn(...classValues: ClassValue[]) {
+  const joinedClassNames = clsx(classValues);
+  return twMerge(joinedClassNames);
 }
