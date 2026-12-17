@@ -1,13 +1,25 @@
-import { flatMap } from "lodash-es";
 import type { SectionNode } from "@/data/catalog/types";
 import type { TopicContent } from "@/data/topic-schema";
-import { FORMAT_SEQUENCE, getSectionUrl } from "@/data/catalog";
 import seoCopy from "@/data/copy/seo.json";
-import { absoluteUrl } from "@/lib/seo/urls";
+import {
+  conceptLines,
+  faqLines,
+  formatLinkLines,
+  learnMoreLines,
+  oneLine,
+  pageUrlOf,
+  sectionBlockLines,
+  takeawayLines,
+} from "./topic-markdown-blocks";
 
-const md = seoCopy.markdown;
-const formula = (tex?: string) => (tex ? `\n$$\n${tex}\n$$\n` : "");
-const oneLine = (s: string) => s.replace(/\s*\n+\s*/g, " ").trim();
+const { markdown: markdownCopy, learningResource } = seoCopy;
+const { pageLinkLabel, sourcePrefix, takeawaysHeading, sectionsHeading } = markdownCopy;
+const { conceptsHeading, faqHeading, learnMoreHeading, formatsHeading } = markdownCopy;
+const { sourceName } = learningResource;
+const CONTENT_LICENSE = "CC BY 4.0";
+const LINE_BREAK = "\n";
+const EXTRA_BLANK_LINES = /\n{3,}/g;
+const SINGLE_BLANK_LINE = "\n\n";
 
 /**
  * Plain-Markdown rendering of one topic for language models: the core
@@ -15,51 +27,43 @@ const oneLine = (s: string) => s.replace(/\s*\n+\s*/g, " ").trim();
  * Served at <topic>/index.md and concatenated into /llms-full.txt.
  */
 export function topicToMarkdown(section: SectionNode, topic: TopicContent): string {
-  const { landing } = topic;
+  const { title, originalTitle, githubUrl, landing, concepts, faq, learnMore } = topic;
+  const { subheadline, takeaways, sections } = landing;
+  const { items: faqItems } = faq;
+  const { introNote, blocks } = learnMore;
+  const pageUrl = pageUrlOf(section);
+  const sourceLink = `[${originalTitle}](${githubUrl}) (${sourceName}, ${CONTENT_LICENSE})`;
   const lines = [
-    `# ${topic.title}`,
+    `# ${title}`,
     "",
-    `> ${oneLine(landing.subheadline)}`,
+    `> ${oneLine(subheadline)}`,
     "",
-    `${md.pageLinkLabel}: ${absoluteUrl(`${getSectionUrl(section)}/`)}  `,
-    `${md.sourcePrefix}: [${topic.originalTitle}](${topic.githubUrl}) (${seoCopy.learningResource.sourceName}, CC BY 4.0)`,
+    `${pageLinkLabel}: ${pageUrl}  `,
+    `${sourcePrefix}: ${sourceLink}`,
     "",
-    `## ${md.takeawaysHeading}`,
+    `## ${takeawaysHeading}`,
     "",
-    ...landing.takeaways.map((t) => `- **${t.title}** — ${oneLine(t.detail)}`),
+    ...takeawayLines(takeaways),
     "",
-    `## ${md.sectionsHeading}`,
-    ...flatMap(landing.sections, (block) => [
-      "",
-      `### ${block.title}`,
-      "",
-      `*${md.analogyLabel}:* ${oneLine(block.analogy)}`,
-      "",
-      block.explanation.trim(),
-      formula(block.formula),
-      ...(block.formulaCaption ? [`*${oneLine(block.formulaCaption)}*`] : []),
-    ]),
+    `## ${sectionsHeading}`,
+    ...sectionBlockLines(sections),
     "",
-    `## ${md.conceptsHeading}`,
+    `## ${conceptsHeading}`,
     "",
-    ...flatMap(topic.concepts, (c) => [`### ${c.label}`, "", oneLine(c.summary), formula(c.formula)]),
-    `## ${md.faqHeading}`,
+    ...conceptLines(concepts),
+    `## ${faqHeading}`,
     "",
-    ...flatMap(topic.faq.items, (item) => [`### ${oneLine(item.question)}`, "", item.answer.trim(), formula(item.formula)]),
-    `## ${md.learnMoreHeading}`,
+    ...faqLines(faqItems),
+    `## ${learnMoreHeading}`,
     "",
-    oneLine(topic.learnMore.introNote),
+    oneLine(introNote),
     "",
-    ...flatMap(topic.learnMore.blocks, (block) => [
-      ...(block.title ? [`### ${block.title}`, ""] : []),
-      block.body.trim(),
-      formula(block.formula),
-    ]),
-    `## ${md.formatsHeading}`,
+    ...learnMoreLines(blocks),
+    `## ${formatsHeading}`,
     "",
-    ...FORMAT_SEQUENCE.map(
-      (f) => `- [${f.title}](${absoluteUrl(`${getSectionUrl(section, f.slug)}/`)}): ${oneLine(f.description)}`
-    ),
+    ...formatLinkLines(section),
   ];
-  return `${lines.join("\n").replace(/\n{3,}/g, "\n\n").trim()}\n`;
+  const markdown = lines.join(LINE_BREAK);
+  const tidyMarkdown = markdown.replace(EXTRA_BLANK_LINES, SINGLE_BLANK_LINE).trim();
+  return `${tidyMarkdown}${LINE_BREAK}`;
 }
