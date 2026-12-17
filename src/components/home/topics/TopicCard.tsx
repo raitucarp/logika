@@ -6,6 +6,7 @@ import { coverImage, imageScrim, pill, surface } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { cn } from "@/lib/utils";
 import { topicCard as s } from "./TopicExplorer.styles";
+import { formatPointCount } from "@/lib/gamification/points";
 import type { TopicCardData } from "./topicData";
 import type { TopicLayout } from "./useTopicLayout";
 
@@ -32,7 +33,7 @@ export function TopicCard({ card, layout }: { card: TopicCardData; layout: Topic
           </span>
           <span className={s.points()}>
             <GiSparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            {home.pointsPrefix} {card.points} {home.pointsUnit}
+            {home.pointsPrefix} {formatPointCount(card.points)} {home.pointsUnit}
           </span>
         </div>
       </div>

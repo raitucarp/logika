@@ -49,7 +49,7 @@ export function LabChallengeCard({
   async function handleSelect(opt: ChallengeOption) {
     setAnswer(opt.id);
     if (!opt.ok) return;
-    const res = await recordChallengeSolved(gamification, challengeId, 30);
+    const res = await recordChallengeSolved(gamification, challengeId);
     setGamification(res.snapshot);
     if (res.newlyEarnedXp > 0) {
       toastIdRef.current += 1;

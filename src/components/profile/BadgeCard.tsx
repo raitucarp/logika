@@ -32,6 +32,11 @@ export function BadgeCard({ badge, earned }: { badge: BadgeDefinition; earned: b
           src={badge.image}
           alt={veiled ? "" : `${t.imageAltPrefix} ${badge.name}`}
           loading="lazy"
+          onError={(e) => {
+            // A badge whose own picture is not drawn yet borrows its category's picture.
+            if (e.currentTarget.src.endsWith(badge.fallbackImage)) return;
+            e.currentTarget.src = badge.fallbackImage;
+          }}
           className={s.image({ state, hidden: veiled })}
         />
         <span className={s.rarity({ rarity: badge.rarity.id })}>{badge.rarity.name}</span>

@@ -3,7 +3,7 @@
 import React from "react";
 import { GiCampfire, GiShieldEchoes } from "react-icons/gi";
 import { AlmanacProgress } from "@/components/ui/primitives";
-import { getRankForXp } from "@/lib/gamification";
+import { formatPointCount, getRankForXp, pointsBreakdown, readGameStarsBySlug } from "@/lib/gamification";
 import type { GamificationSnapshot } from "@/store/atoms";
 import { heading, surface } from "@/components/ui/recipes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
@@ -12,6 +12,11 @@ import { rankBanner as s } from "./RankBanner.styles";
 export function RankBanner({ gamification }: { gamification: GamificationSnapshot }) {
   const rank = getRankForXp(gamification.totalXp);
   const { rankBanner } = skilltreeCopy;
+  // Game stars live in local storage, so the split is only read once progress has loaded in the browser.
+  const parts = gamification.hydrated ? pointsBreakdown(gamification, readGameStarsBySlug()) : null;
+  const rows = parts
+    ? (["formats", "challenges", "stars", "bonuses"] as const).map((key) => [rankBanner.breakdown[key], parts[key]] as const)
+    : [];
 
   const statTile = surface({ variant: "inset", radius: "2xl", padding: "sm", className: "text-center" });
 
@@ -29,6 +34,15 @@ export function RankBanner({ gamification }: { gamification: GamificationSnapsho
           <span className={heading({ level: "display" })}>{gamification.totalXp}</span>
           <span className={s.pointsLabel()}>{rankBanner.totalPointsLabel}</span>
         </div>
+        {rows.length > 0 && (
+          <p className={s.breakdown()}>
+            {rows.map(([label, value]) => (
+              <span key={label}>
+                {label} <span className={s.breakdownValue()}>{formatPointCount(value)}</span>
+              </span>
+            ))}
+          </p>
+        )}
 
         <div className="max-w-lg space-y-1.5">
           <div className={s.progressRow()}>

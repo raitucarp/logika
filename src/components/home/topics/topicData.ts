@@ -1,6 +1,7 @@
 import { findIndex } from "lodash-es";
 import { getSectionUrl, OPENLOGIC_PARTS, type PartNode } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
+import { sectionPotential } from "@/lib/gamification/points";
 
 const copy = pagesCopy.home.topics;
 const headings = copy.headings as Record<string, string>;
@@ -91,7 +92,7 @@ export const buildTopicCards = (partPrefix: string): TopicCardData[] =>
             term,
             summary: sec.summary,
             tag: `${partPrefix} ${n} · ${sec.questName}`,
-            points: sec.estimatedTotalXp,
+            points: sectionPotential(sec),
             haystack: foldText([sec.title, term, sec.originalTitle, sec.summary, sec.questName, chap.title].join(" ")),
           };
         })

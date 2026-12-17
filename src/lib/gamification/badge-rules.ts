@@ -9,6 +9,7 @@ import {
   type LearnerProgress,
   type MasteryLevel,
 } from "@/lib/curriculum/mastery";
+import { chapterPerfect, perfectGameCount, type GameStarsBySlug } from "./points-earned";
 
 /**
  * Declarative badge unlock rules, stored in `data/gamification/badges/*.json`.
@@ -21,6 +22,8 @@ export type BadgeRule =
   | { type: "challengesSolved"; min: number }
   | { type: "streak"; min: number }
   | { type: "gameStars"; min: number }
+  | { type: "gamesPerfect"; min: number }
+  | { type: "chaptersPerfect"; chapters: string[] }
   | { type: "secret"; flag: string }
   | { type: "shortcut" }
   | { type: "sectionFormats"; sectionId: string; min: number }
@@ -39,6 +42,7 @@ export interface BadgeContext {
   snap: GamificationSnapshot;
   progress: LearnerProgress;
   gameStars: number;
+  games: GameStarsBySlug;
   secrets: string[];
 }
 
@@ -67,6 +71,8 @@ export function evaluateBadgeRule(rule: BadgeRule, ctx: BadgeContext): boolean {
     .with({ type: "challengesSolved" }, (r) => snap.challengesSolved.length >= r.min)
     .with({ type: "streak" }, (r) => snap.streakDays >= r.min)
     .with({ type: "gameStars" }, (r) => ctx.gameStars >= r.min)
+    .with({ type: "gamesPerfect" }, (r) => perfectGameCount(ctx.games) >= r.min)
+    .with({ type: "chaptersPerfect" }, (r) => r.chapters.every((id) => chapterPerfect(id, ctx.games)))
     .with({ type: "secret" }, (r) => ctx.secrets.includes(r.flag))
     .with({ type: "shortcut" }, () =>
       CURRICULUM_NODES.some((n) => ctx.progress.levels[n.id] >= 2 && !nodeReady(n.id, ctx.progress.levels))

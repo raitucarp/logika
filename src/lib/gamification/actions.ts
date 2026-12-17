@@ -3,7 +3,9 @@ import { db } from "@/lib/db";
 import gamificationCopy from "@/data/copy/gamification.json";
 import type { GamificationSnapshot } from "@/store/atoms";
 import type { BadgeDefinition } from "./badges";
-import { withNewBadges } from "./badge-context";
+import { readGameStarsBySlug, withNewBadges } from "./badge-context";
+import { formatPoints } from "./points";
+import { pointsBreakdown } from "./points-earned";
 
 export function getTodayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -49,12 +51,38 @@ async function persistMeta(snap: GamificationSnapshot) {
   });
 }
 
-/** Loads progress and unlocks any badge already earned under the current rules (new rules, imports). */
+/**
+ * Points follow from progress (formats, challenges, game stars, mastery bonuses), so they are worked out again
+ * on every change; badges come after, since some of them look at points.
+ */
+function settle(draft: GamificationSnapshot) {
+  return withNewBadges({ ...draft, totalXp: pointsBreakdown(draft, readGameStarsBySlug()).total });
+}
+
+const changed = (before: GamificationSnapshot, after: GamificationSnapshot) =>
+  before.totalXp !== after.totalXp || before.unlockedBadges.length !== after.unlockedBadges.length;
+
+/** Loads progress and brings points and badges up to the current rules (new weights, imports, game stars). */
 export async function loadGamificationSnapshot(): Promise<GamificationSnapshot> {
   const stored = await readStoredSnapshot();
-  const { snapshot, newBadges } = withNewBadges(stored);
-  if (newBadges.length > 0) await persistMeta(snapshot);
+  const { snapshot } = settle(stored);
+  if (changed(stored, snapshot)) await persistMeta(snapshot);
   return snapshot;
+}
+
+/**
+ * Picks up progress made outside the database, such as new game stars: earning points there counts as a
+ * day of study too.
+ */
+export async function refreshGamification(current: GamificationSnapshot) {
+  const { snapshot: settled, newBadges } = settle(current);
+  const newlyEarnedXp = settled.totalXp - current.totalXp;
+  if (!changed(current, settled)) return { snapshot: current, newlyEarnedXp: 0, newBadges };
+  const streak =
+    newlyEarnedXp > 0 ? computeUpdatedStreak(current.lastActiveDate, current.streakDays, current.streakFreezeAvailable) : null;
+  const snapshot = streak ? { ...settled, ...streak, lastActiveDate: getTodayIso() } : settled;
+  await persistMeta(snapshot);
+  return { snapshot, newlyEarnedXp, newBadges };
 }
 
 async function readStoredSnapshot(): Promise<GamificationSnapshot> {
@@ -79,46 +107,41 @@ async function readStoredSnapshot(): Promise<GamificationSnapshot> {
   }
 }
 
-export async function recordFormatCompletion(
-  current: GamificationSnapshot,
-  sectionId: string,
-  formatSlug: string,
-  xp: number
-) {
+export async function recordFormatCompletion(current: GamificationSnapshot, sectionId: string, formatSlug: string) {
   const key = `${sectionId}:${formatSlug}`;
   if (current.completedKeys.includes(key)) {
     return { snapshot: current, newlyEarnedXp: 0, newBadges: [] as BadgeDefinition[] };
   }
   const streak = computeUpdatedStreak(current.lastActiveDate, current.streakDays, current.streakFreezeAvailable);
-  const { snapshot: nextSnap, newBadges } = withNewBadges({
+  const { snapshot: nextSnap, newBadges } = settle({
     ...current,
     hydrated: true,
-    totalXp: current.totalXp + xp,
     ...streak,
     lastActiveDate: getTodayIso(),
     completedKeys: [...current.completedKeys, key],
   });
+  const newlyEarnedXp = nextSnap.totalXp - current.totalXp;
   if (db) {
-    await db.completedPages.put({ key, sectionId, formatSlug, xpAwarded: xp, completedAt: new Date().toISOString() });
+    const at = new Date().toISOString();
+    await db.completedPages.put({ key, sectionId, formatSlug, xpAwarded: formatPoints(sectionId, formatSlug), completedAt: at });
     await persistMeta(nextSnap);
-    await db.activityLogs.add({ action: `${gamificationCopy.activity.completedPrefix} ${sectionId} (${formatSlug})`, xp, createdAt: new Date().toISOString() });
+    await db.activityLogs.add({ action: `${gamificationCopy.activity.completedPrefix} ${sectionId} (${formatSlug})`, xp: newlyEarnedXp, createdAt: at });
   }
-  return { snapshot: nextSnap, newlyEarnedXp: xp, newBadges };
+  return { snapshot: nextSnap, newlyEarnedXp, newBadges };
 }
 
-export async function recordChallengeSolved(current: GamificationSnapshot, challengeId: string, xp: number) {
+export async function recordChallengeSolved(current: GamificationSnapshot, challengeId: string) {
   if (current.challengesSolved.includes(challengeId)) {
     return { snapshot: current, newlyEarnedXp: 0, newBadges: [] as BadgeDefinition[] };
   }
   const streak = computeUpdatedStreak(current.lastActiveDate, current.streakDays, current.streakFreezeAvailable);
-  const { snapshot: nextSnap, newBadges } = withNewBadges({
+  const { snapshot: nextSnap, newBadges } = settle({
     ...current,
     hydrated: true,
-    totalXp: current.totalXp + xp,
     ...streak,
     lastActiveDate: getTodayIso(),
     challengesSolved: [...current.challengesSolved, challengeId],
   });
   await persistMeta(nextSnap);
-  return { snapshot: nextSnap, newlyEarnedXp: xp, newBadges };
+  return { snapshot: nextSnap, newlyEarnedXp: nextSnap.totalXp - current.totalXp, newBadges };
 }

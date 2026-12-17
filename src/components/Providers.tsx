@@ -15,6 +15,7 @@ import { loadGamificationSnapshot } from "@/lib/gamification";
 import { iconTile } from "@/components/ui/recipes";
 import gamificationCopy from "@/data/copy/gamification.json";
 import { xpToast as s } from "./Providers.styles";
+import { GameStarsSync } from "./GameStarsSync";
 
 const THEME_STORAGE_KEY = "logika-theme-settings-v1";
 
@@ -76,6 +77,7 @@ function RuntimeHydrator({ children }: { children: React.ReactNode }) {
   return (
     <>
       {children}
+      <GameStarsSync />
       <AnimatePresence>
         {toast && (
           <motion.div

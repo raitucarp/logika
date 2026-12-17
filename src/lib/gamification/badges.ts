@@ -11,16 +11,26 @@ import ekspedisi from "@/data/gamification/badges/ekspedisi.json";
 import tokoh from "@/data/gamification/badges/tokoh.json";
 import kebiasaan from "@/data/gamification/badges/kebiasaan.json";
 import rahasia from "@/data/gamification/badges/rahasia.json";
+import bintang from "@/data/gamification/badges/bintang.json";
 import { evaluateBadgeRule, type BadgeContext, type BadgeRule } from "./badge-rules";
 import { ruleScope, type BadgeScope } from "./badge-scope";
 
-export type BadgeCategoryId = "wilayah" | "teorema" | "teknik" | "ekspedisi" | "tokoh" | "kebiasaan" | "rahasia";
+export type BadgeCategoryId =
+  | "wilayah"
+  | "teorema"
+  | "teknik"
+  | "ekspedisi"
+  | "tokoh"
+  | "kebiasaan"
+  | "bintang"
+  | "rahasia";
 export type RarityId = "umum" | "tak-biasa" | "langka" | "epik" | "legendaris";
 
 export interface BadgeCategory {
   id: BadgeCategoryId;
   name: string;
   description: string;
+  fallbackImage?: string;
 }
 
 export interface Rarity {
@@ -45,6 +55,8 @@ export interface BadgeDefinition {
   rarity: Rarity;
   hidden: boolean;
   image: string;
+  /** Shown while `image` is not drawn yet: the category's own picture. */
+  fallbackImage: string;
   scope: BadgeScope;
   rule: BadgeRule;
   check: (ctx: BadgeContext) => boolean;
@@ -54,7 +66,7 @@ export const BADGE_CATEGORIES = meta.categories as BadgeCategory[];
 export const RARITIES = meta.rarities as Rarity[];
 export const RARITY_BY_ID = keyBy(RARITIES, "id");
 
-const RAW: Record<BadgeCategoryId, RawBadge[]> = { wilayah, teorema, teknik, ekspedisi, tokoh, kebiasaan, rahasia };
+const RAW: Record<BadgeCategoryId, RawBadge[]> = { wilayah, teorema, teknik, ekspedisi, tokoh, kebiasaan, bintang, rahasia };
 
 const rarityFor = (effort: number): Rarity =>
   RARITIES.find((r) => r.maxEffort === null || effort <= r.maxEffort) ?? RARITIES[RARITIES.length - 1];
@@ -71,6 +83,7 @@ export const BADGE_DEFINITIONS: BadgeDefinition[] = flatMap(BADGE_CATEGORIES, (c
       rarity: rarityFor(scope.effort),
       hidden: raw.hidden ?? false,
       image: `/images/badges/${raw.id}.webp`,
+      fallbackImage: category.fallbackImage ?? meta.fallbackImage,
       scope,
       rule,
       check: (ctx: BadgeContext) => evaluateBadgeRule(rule, ctx),

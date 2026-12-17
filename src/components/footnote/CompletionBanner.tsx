@@ -12,10 +12,13 @@ import { completionBanner as s } from "./CompletionBanner.styles";
 
 export function CompletionBanner({
   currentFormat,
+  points,
   isCompleted,
   onClaimPoints,
 }: {
   currentFormat: FormatDefinition;
+  /** What this format pays in this topic. */
+  points: number;
   isCompleted: boolean;
   onClaimPoints: () => void;
 }) {
@@ -33,8 +36,8 @@ export function CompletionBanner({
         </h3>
         <p className={text({ leading: "none", className: "mt-1" })}>
           {isCompleted
-            ? `${footnote.completedDetailPrefix}${currentFormat.xp}${footnote.completedDetailSuffix}`
-            : `${footnote.pendingDetailPrefix}${currentFormat.xp}${footnote.pendingDetailSuffix}`}
+            ? `${footnote.completedDetailPrefix}${points}${footnote.completedDetailSuffix}`
+            : `${footnote.pendingDetailPrefix}${points}${footnote.pendingDetailSuffix}`}
         </p>
       </div>
 
@@ -48,8 +51,8 @@ export function CompletionBanner({
       >
         <PiCheckCircleFill className="h-4 w-4" />
         {isCompleted
-          ? `${footnote.completedButtonPrefix}${currentFormat.xp}${footnote.pointsSuffix}`
-          : `${footnote.pendingButtonPrefix}${currentFormat.xp}${footnote.pointsSuffix}`}
+          ? `${footnote.completedButtonPrefix}${points}${footnote.pointsSuffix}`
+          : `${footnote.pendingButtonPrefix}${points}${footnote.pointsSuffix}`}
       </motion.button>
     </div>
   );

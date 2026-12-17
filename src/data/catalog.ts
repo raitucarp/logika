@@ -1,4 +1,4 @@
-import { flatMap, sumBy } from "lodash-es";
+import { flatMap } from "lodash-es";
 import formatsData from "./catalog/formats.json";
 import partsData from "./catalog/parts.json";
 import pathwaysData from "./catalog/pathways.json";
@@ -22,20 +22,8 @@ export interface PathwayGroup {
 }
 
 export const FORMAT_SEQUENCE: FormatDefinition[] = formatsData as FormatDefinition[];
-const TOTAL_FORMAT_XP = sumBy(FORMAT_SEQUENCE, "xp");
-
-type RawSection = Omit<SectionNode, "estimatedTotalXp">;
-type RawPart = Omit<PartNode, "chapters"> & {
-  chapters: (Omit<ChapterNode, "sections"> & { sections: RawSection[] })[];
-};
-
-export const OPENLOGIC_PARTS: PartNode[] = (partsData as RawPart[]).map((part) => ({
-  ...part,
-  chapters: part.chapters.map((chap) => ({
-    ...chap,
-    sections: chap.sections.map((sec) => ({ ...sec, estimatedTotalXp: TOTAL_FORMAT_XP })),
-  })),
-}));
+/** Parts, chapters and topics; what each is worth in points lives in `lib/gamification/points`. */
+export const OPENLOGIC_PARTS: PartNode[] = partsData as PartNode[];
 export const PATHWAY_GROUPS: PathwayGroup[] = pathwaysData as PathwayGroup[];
 export const SEA_ROUTES: [string, string][] = mapRoutesData as [string, string][];
 

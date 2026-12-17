@@ -5,6 +5,7 @@ import { FORMAT_SEQUENCE, getSectionUrl, type SectionNode } from "@/data/catalog
 import { AppLink } from "@/components/ui/primitives";
 import { imageScrim, pill } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
+import { formatPointCount, sectionPotential } from "@/lib/gamification/points";
 import { cn } from "@/lib/utils";
 import { realmQuest as s } from "./RealmQuestCard.styles";
 
@@ -33,7 +34,7 @@ export function RealmQuestCard({ sec, fallbackImg, done }: { sec: SectionNode; f
             <PiCheckCircleFill className={s.check({ complete: done >= total })} /> {done} {c.doneMiddle} {total} {c.doneSuffix}
           </span>
           <span>
-            {c.pointsPrefix} {sec.estimatedTotalXp} {c.pointsUnit}
+            {c.pointsPrefix} {formatPointCount(sectionPotential(sec))} {c.pointsUnit}
           </span>
         </span>
       </span>

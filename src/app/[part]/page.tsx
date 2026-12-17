@@ -5,11 +5,12 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SectionCard } from "@/components/part/SectionCard";
 import { OPENLOGIC_PARTS, getPartBySlug } from "@/data/catalog";
-import { container, eyebrow, pageShell, surface, text } from "@/components/ui/recipes";
+import { container, eyebrow, pageShell, pill, surface, text } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { partHub as s } from "./page.styles";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { partSeo } from "@/lib/seo/route-seo";
+import { chapterPotential, formatPointCount, partPotential } from "@/lib/gamification/points";
 
 export function generateStaticParams() {
   return OPENLOGIC_PARTS.filter((p) => p.status === "live").map((p) => ({
@@ -46,6 +47,11 @@ export default async function PartHubPage({
             </span>
             <h1 className="font-display text-4xl font-bold sm:text-5xl">{part.title}</h1>
             <p className={text({ size: "base" })}>{part.description}</p>
+            {partPotential(part) > 0 && (
+              <p className={pill({ tone: "gold" })}>
+                {partCopy.partPointsPrefix} {formatPointCount(partPotential(part))} {partCopy.sectionPointsUnit}
+              </p>
+            )}
           </div>
           {part.heroImage && (
             <div className="lg:col-span-5">
@@ -66,6 +72,8 @@ export default async function PartHubPage({
                 </div>
                 <span className="text-xs font-semibold text-ink-muted">
                   {chap.status === "live" ? partCopy.liveLabel : partCopy.soonLabel}
+                  {chapterPotential(chap) > 0 &&
+                    ` · ${partCopy.sectionPointsPrefix} ${formatPointCount(chapterPotential(chap))} ${partCopy.sectionPointsUnit}`}
                 </span>
               </div>
               <p className={text({ leading: "none" })}>{chap.description}</p>

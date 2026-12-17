@@ -3,6 +3,7 @@ import { GiPadlock, GiSparkles } from "react-icons/gi";
 import { PiArrowRightBold } from "react-icons/pi";
 import { getSectionUrl, type SectionNode } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
+import { formatPointCount, sectionPotential } from "@/lib/gamification/points";
 import { AppLink } from "@/components/ui/primitives";
 import { cardFooter, eyebrow, heading, imageScrim, pill, text } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
@@ -52,7 +53,7 @@ export function SectionCard({
           <p className={s.summary()}>{sec.summary}</p>
         </div>
         <div className={cn(cardFooter({ size: "sm" }), "font-semibold text-primary")}>
-          <span>{pagesCopy.part.sectionPointsPrefix} {sec.estimatedTotalXp} {pagesCopy.part.sectionPointsUnit}</span>
+          <span>{pagesCopy.part.sectionPointsPrefix} {formatPointCount(sectionPotential(sec))} {pagesCopy.part.sectionPointsUnit}</span>
           <PiArrowRightBold className="h-4 w-4" />
         </div>
       </div>

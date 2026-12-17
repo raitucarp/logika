@@ -5,7 +5,7 @@ import { useAtom, useSetAtom } from "jotai";
 import { PiBookBookmarkDuotone } from "react-icons/pi";
 import { FORMAT_SEQUENCE, getSectionUrl, type FormatSlug, type SectionNode } from "@/data/catalog";
 import { gamificationAtom, xpToastAtom } from "@/store/atoms";
-import { recordFormatCompletion } from "@/lib/gamification";
+import { formatPoints, recordFormatCompletion } from "@/lib/gamification";
 import formatsUiCopy from "@/data/copy/formats-ui.json";
 import { MathTex } from "./MathTex";
 import { RichMathText } from "./RichMathText";
@@ -48,7 +48,7 @@ export function ConceptFootnote({
 
   async function handleClaimPoints() {
     if (isCompleted) return;
-    const res = await recordFormatCompletion(gamification, section.id, formatSlug, currentFormat.xp);
+    const res = await recordFormatCompletion(gamification, section.id, formatSlug);
     setGamification(res.snapshot);
     if (res.newlyEarnedXp > 0) {
       setToast({
@@ -64,6 +64,7 @@ export function ConceptFootnote({
     <section className={cn(container({ width: "5xl" }), s.root())}>
       <CompletionBanner
         currentFormat={currentFormat}
+        points={formatPoints(section.id, formatSlug)}
         isCompleted={isCompleted}
         onClaimPoints={handleClaimPoints}
       />

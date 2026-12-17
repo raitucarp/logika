@@ -6,6 +6,7 @@ import { PiArrowRightBold, PiMapPinDuotone } from "react-icons/pi";
 import { AppLink } from "@/components/ui/primitives";
 import pagesCopy from "@/data/copy/pages.json";
 import { gamificationAtom } from "@/store/atoms";
+import { formatPointCount, partPotential } from "@/lib/gamification/points";
 import { realmIcon } from "./realm-icons";
 import { RealmQuestCard } from "./RealmQuestCard";
 import { liveSectionsOf, neighboursOf, realmProgress, type Realm } from "./world-data";
@@ -26,6 +27,9 @@ export const RealmCodex = forwardRef<HTMLElement, { realm: Realm; onPick: (id: s
     [c.landscapeLabel, part.biome],
     [c.scopeLabel, `${part.chapterCount} ${c.chapterUnit} · ${part.sectionCount} ${c.sectionUnit}`],
     ...(realm.live ? [[c.progressLabel, `${pct}%`]] : []),
+    ...(partPotential(part) > 0
+      ? [[c.worthLabel, `${c.pointsPrefix} ${formatPointCount(partPotential(part))} ${c.pointsUnit}`]]
+      : []),
   ];
 
   return (

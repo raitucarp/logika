@@ -14,6 +14,7 @@ import {
 } from "@/lib/curriculum/graph";
 import type { MasteryLevel } from "@/lib/curriculum/mastery";
 import { allCoreChapters, coreChaptersOf, pathEntries, type BadgeRule } from "./badge-rules";
+import { maxStars } from "./points";
 
 /** Topic-format completions a level asks of one topic: any one, one per group, or all seventeen. */
 const LEVEL_UNITS: Record<MasteryLevel, number> = { 0: 0, 1: 1, 2: 4, 3: 17 };
@@ -70,6 +71,17 @@ const sectionsScope = (sections: string[], level: MasteryLevel): BadgeScope => {
   };
 };
 
+/** A perfect game is about thirty stars of play. */
+const PERFECT_GAME_EFFORT = 30;
+
+/** All stars of a chapter: as many units as stars its published games hold. */
+const chapterStarsScope = (chapterId: string): BadgeScope => {
+  const published = PUBLISHED_SECTIONS[chapterId]?.length ?? 0;
+  const total = NODE_BY_ID[chapterId]?.sections.length ?? 0;
+  const stars = sumBy(PUBLISHED_SECTIONS[chapterId] ?? [], (s) => maxStars(s.id));
+  return { published, total, attainable: stars > 0, effort: stars };
+};
+
 const effortOnly = (effort: number): BadgeScope => ({ ...EMPTY, effort });
 
 export function ruleScope(rule: BadgeRule): BadgeScope {
@@ -79,6 +91,8 @@ export function ruleScope(rule: BadgeRule): BadgeScope {
     .with({ type: "challengesSolved" }, (r) => effortOnly(r.min * 4))
     .with({ type: "streak" }, (r) => effortOnly(r.min * 4))
     .with({ type: "gameStars" }, (r) => effortOnly(r.min))
+    .with({ type: "gamesPerfect" }, (r) => effortOnly(r.min * PERFECT_GAME_EFFORT))
+    .with({ type: "chaptersPerfect" }, (r) => combine(r.chapters.map(chapterStarsScope)))
     .with({ type: "secret" }, () => EMPTY)
     .with({ type: "shortcut" }, () => effortOnly(LEVEL_UNITS[2] * 5))
     .with({ type: "sectionFormats" }, (r) => effortOnly(r.min))

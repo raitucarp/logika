@@ -7,6 +7,7 @@ import { GiSparkles } from "react-icons/gi";
 import { PiCheckCircleFill, PiArrowRightBold } from "react-icons/pi";
 import { FORMAT_SEQUENCE, PATHWAY_GROUPS, getSectionUrl, type SectionNode } from "@/data/catalog";
 import { gamificationAtom } from "@/store/atoms";
+import { formatPoints } from "@/lib/gamification";
 import { AppLink } from "@/components/ui/primitives";
 import { cardFooter, coverImage, heading } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
@@ -81,7 +82,7 @@ export function TopicTocGrid({ section }: { section: SectionNode }) {
                       </div>
                       <div className={cn(cardFooter({ size: "sm" }), "text-[12px]")}>
                         <span className={s.xp()}>
-                          <GiSparkles className="h-3 w-3" /> +{fmt.xp} {topic.pointsUnit}
+                          <GiSparkles className="h-3 w-3" /> +{formatPoints(section.id, fmt.slug)} {topic.pointsUnit}
                         </span>
                         <span className="text-ink-muted">~{fmt.minutes} {topic.minutesUnit}</span>
                       </div>

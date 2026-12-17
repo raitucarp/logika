@@ -1,13 +1,15 @@
 import { db } from "@/lib/db";
-import { getFormatBySlug } from "@/data/catalog";
 import gamificationCopy from "@/data/copy/gamification.json";
 import type { GamificationSnapshot } from "@/store/atoms";
 import { getTodayIso, loadGamificationSnapshot } from "./actions";
+import { readGameStarsBySlug, readSecrets, restoreLocalSignals } from "./badge-context";
+import { formatPoints } from "./points";
 
 export async function exportProgressJson(): Promise<string> {
   const snap = await loadGamificationSnapshot();
   return JSON.stringify(
-    { version: 1, exportedAt: new Date().toISOString(), data: snap },
+    // Version 2 also carries game stars and found secrets, which live outside the database and now earn points.
+    { version: 2, exportedAt: new Date().toISOString(), data: snap, games: readGameStarsBySlug(), secrets: readSecrets() },
     null,
     2
   );
@@ -19,6 +21,7 @@ export async function importProgressJson(raw: string): Promise<GamificationSnaps
   if (!data || typeof data.totalXp !== "number") {
     throw new Error(gamificationCopy.backup.invalidFormat);
   }
+  restoreLocalSignals(parsed.games && typeof parsed.games === "object" ? parsed.games : {}, Array.isArray(parsed.secrets) ? parsed.secrets : []);
   if (db) {
     await db.learnerMeta.put({
       id: "profile",
@@ -33,7 +36,7 @@ export async function importProgressJson(raw: string): Promise<GamificationSnaps
     const pages = (data.completedKeys ?? [])
       .map((key) => ({ key, parts: key.split(":") }))
       .filter(({ parts: [sectionId, formatSlug] }) => Boolean(sectionId && formatSlug))
-      .map(({ key, parts: [sectionId, formatSlug] }) => ({ key, sectionId, formatSlug, xpAwarded: getFormatBySlug(formatSlug)?.xp ?? 0, completedAt }));
+      .map(({ key, parts: [sectionId, formatSlug] }) => ({ key, sectionId, formatSlug, xpAwarded: formatPoints(sectionId, formatSlug), completedAt }));
     await db.completedPages.bulkPut(pages);
   }
   return loadGamificationSnapshot();
