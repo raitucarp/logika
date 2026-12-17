@@ -42,7 +42,7 @@ function settle(dims: Dims, choice: { tall: boolean; subs: 0 | 1 | 2 }, w: numbe
     const need = (px * 1.5) / (MIN_SIZE * ppu);
     return left <= 0 || need <= k ? { plan, text: (MIN_SIZE * k * ppu) / 1.5 } : step(Math.max(k, need * 1.04), left - 1);
   };
-  return step(1, 8);
+  return step(1, 16);
 }
 
 export function createLayout(stage: IsoStage, dims: Dims, place: (plan: Plan) => void) {

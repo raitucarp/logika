@@ -58,7 +58,7 @@ function settle(dims: Dims, tall: boolean, w: number, h: number, px: number) {
     const need = (px * 1.5) / (MIN_SIZE * ppu);
     return left <= 0 || need <= k ? plan : step(Math.max(k, need * 1.04), left - 1);
   };
-  return step(1, 8);
+  return step(1, 16);
 }
 
 export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, place: (plan: Plan) => void) {
