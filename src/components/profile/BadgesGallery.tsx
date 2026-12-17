@@ -10,54 +10,73 @@ import { BadgeCard, badgeState } from "./BadgeCard";
 import { badgesGallery as s } from "./BadgesGallery.styles";
 
 const { badges: t } = skilltreeCopy;
-const RARITY_RANK = Object.fromEntries(RARITIES.map((r, i) => [r.id, i]));
+const RARITY_RANK = Object.fromEntries(RARITIES.map(({ id }, rarityIndex) => [id, rarityIndex]));
 const STATE_RANK = { earned: 0, open: 1, waiting: 2 } as const;
 
-/** Every badge across OpenLogic, by category: earned first, then reachable now, then waiting for content. */
-export function BadgesGallery({ unlockedBadges }: { unlockedBadges: readonly string[] }) {
-  const [category, setCategory] = useState<string | null>(null);
-  const [earnedOnly, setEarnedOnly] = useState(false);
-  const earned = useMemo(() => new Set(unlockedBadges), [unlockedBadges]);
-  const known = BADGE_DEFINITIONS.filter((b) => earned.has(b.id)).length;
-  const perCategory = countBy(BADGE_DEFINITIONS.filter((b) => earned.has(b.id)), "category");
-  const totals = countBy(BADGE_DEFINITIONS, "category");
+type BadgeDefinitionItem = (typeof BADGE_DEFINITIONS)[number];
 
-  const shown = sortBy(
-    BADGE_DEFINITIONS.filter((b) => (!category || b.category === category) && (!earnedOnly || earned.has(b.id))),
-    [(b) => STATE_RANK[badgeState(b, earned.has(b.id))], (b) => RARITY_RANK[b.rarity.id]]
-  );
-  const current = BADGE_CATEGORIES.find((c) => c.id === category);
+/** The gallery's two filters: a category (or all) and whether to show only earned badges. */
+function useBadgeFilters(unlockedBadges: readonly string[]) {
+  const [category, setCategory] = useState<string | null>(null);
+  const [isEarnedOnly, setEarnedOnly] = useState(false);
+  const earnedIds = useMemo(() => new Set(unlockedBadges), [unlockedBadges]);
+  const isEarned = ({ id }: BadgeDefinitionItem) => earnedIds.has(id);
+  const isShown = (badge: BadgeDefinitionItem) =>
+    (!category || badge.category === category) && (!isEarnedOnly || isEarned(badge));
+  const stateRankOf = (badge: BadgeDefinitionItem) => STATE_RANK[badgeState(badge, isEarned(badge))];
+  const rarityRankOf = ({ rarity }: BadgeDefinitionItem) => RARITY_RANK[rarity.id];
+  const shownBadges = sortBy(BADGE_DEFINITIONS.filter(isShown), [stateRankOf, rarityRankOf]);
+  const toggleEarnedOnly = () => setEarnedOnly((wasEarnedOnly) => !wasEarnedOnly);
+  return { category, setCategory, isEarnedOnly, toggleEarnedOnly, isEarned, shownBadges };
+}
+
+/** The chosen category's description, when one is chosen. */
+function CategoryLead({ categoryId }: { readonly categoryId: string | null }) {
+  const chosenCategory = BADGE_CATEGORIES.find(({ id }) => id === categoryId);
+  if (!chosenCategory) return null;
+  return <p className={s.categoryLead()}>{chosenCategory.description}</p>;
+}
+
+/** Every badge across OpenLogic, by category: earned first, then reachable now, then waiting for content. */
+export function BadgesGallery({ unlockedBadges }: { readonly unlockedBadges: readonly string[] }) {
+  const { category, setCategory, isEarnedOnly, toggleEarnedOnly, isEarned, shownBadges } = useBadgeFilters(unlockedBadges);
+  const earnedBadges = BADGE_DEFINITIONS.filter(isEarned);
+  const earnedPerCategory = countBy(earnedBadges, "category");
+  const totalPerCategory = countBy(BADGE_DEFINITIONS, "category");
+  const headingLine = `${t.heading} (${earnedBadges.length}/${BADGE_DEFINITIONS.length})`;
+  const showAll = () => setCategory(null);
+
+  const categoryTabs = BADGE_CATEGORIES.map(({ id, name }) => {
+    const tabLabel = `${name} ${earnedPerCategory[id] ?? 0}/${totalPerCategory[id] ?? 0}`;
+    const showCategory = () => setCategory(id);
+    return (
+      <button key={id} type="button" className={chip({ active: category === id })} onClick={showCategory}>
+        {tabLabel}
+      </button>
+    );
+  });
+  const badgeCards = shownBadges.map((badge) => <BadgeCard key={badge.id} badge={badge} earned={isEarned(badge)} />);
 
   return (
     <div className={surface({ padding: "lg" })}>
       <div className={s.header()}>
         <GiTrophyCup className="h-5 w-5 text-gold" />
-        <h2 className="font-display text-2xl font-bold">
-          {t.heading} ({known}/{BADGE_DEFINITIONS.length})
-        </h2>
+        <h2 className="font-display text-2xl font-bold">{headingLine}</h2>
       </div>
       <p className={text({ size: "md", className: "max-w-3xl" })}>{t.lead}</p>
 
       <div className={s.tabs()}>
-        <button type="button" className={chip({ active: category === null })} onClick={() => setCategory(null)}>
+        <button type="button" className={chip({ active: category === null })} onClick={showAll}>
           {t.all}
         </button>
-        {BADGE_CATEGORIES.map((c) => (
-          <button key={c.id} type="button" className={chip({ active: category === c.id })} onClick={() => setCategory(c.id)}>
-            {c.name} {perCategory[c.id] ?? 0}/{totals[c.id] ?? 0}
-          </button>
-        ))}
-        <button type="button" className={chip({ active: earnedOnly })} aria-pressed={earnedOnly} onClick={() => setEarnedOnly((v) => !v)}>
+        {categoryTabs}
+        <button type="button" className={chip({ active: isEarnedOnly })} aria-pressed={isEarnedOnly} onClick={toggleEarnedOnly}>
           {t.earnedOnly}
         </button>
       </div>
-      {current && <p className={s.categoryLead()}>{current.description}</p>}
+      <CategoryLead categoryId={category} />
 
-      <div className={s.grid()}>
-        {shown.map((b) => (
-          <BadgeCard key={b.id} badge={b} earned={earned.has(b.id)} />
-        ))}
-      </div>
+      <div className={s.grid()}>{badgeCards}</div>
     </div>
   );
 }
