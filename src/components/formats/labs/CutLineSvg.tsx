@@ -4,6 +4,7 @@ import React from "react";
 import { ceil, filter, floor, flatMap, map, max, min, range, round, sortBy } from "lodash-es";
 import type { Frac } from "./cut-frac";
 import { approxReal } from "./cut-real";
+import { spreadLabels } from "./cut-mark-labels";
 import type { QSet } from "./cut-set";
 import { useCutWidth } from "./use-cut-width";
 
@@ -31,6 +32,8 @@ const ROW_H = 60;
 const TOP = 6;
 const AXIS_H = 30;
 const BAR = 10;
+/** Label baselines above the row line: on its mark, and lifted (with a leader) when moved aside for a neighbour. */
+const LABEL_Y = { near: 21, lifted: 30 };
 
 /** The window of the line: one whole unit beyond every finite end and mark, at least four units wide. */
 function windowOf(rows: CutRow[], marks: CutMark[]) {
@@ -52,10 +55,9 @@ export function CutLineSvg({ rows, marks }: { rows: CutRow[]; marks: CutMark[] }
   const H = TOP + rows.length * ROW_H + AXIS_H;
   const step = (x1 - x0) / (hi - lo) >= 34 ? 1 : 2;
   const rowY = (i: number) => TOP + i * ROW_H + ROW_H - 16;
-  const placed = flatMap(range(rows.length), (i) => {
-    const mine = sortBy(filter(marks, (m) => m.row === i), (m) => m.at.p / m.at.q);
-    return map(mine, (m, j) => ({ ...m, x: X(m.at.p / m.at.q), up: j % 2 === 0 || mine.length < 2 }));
-  });
+  const placed = flatMap(range(rows.length), (i) =>
+    spreadLabels(map(sortBy(filter(marks, (m) => m.row === i), (m) => m.at.p / m.at.q), (m) => ({ ...m, x: X(m.at.p / m.at.q) })), 2, w - 2)
+  );
 
   return (
     <div ref={ref}>
@@ -86,7 +88,8 @@ export function CutLineSvg({ rows, marks }: { rows: CutRow[]; marks: CutMark[] }
         {map(placed, (m, k) => (
           <g key={`mark-${k}`}>
             <path d={`M${m.x} ${rowY(m.row) - 8} l-5 -8 h10 z`} fill={TONE[m.tone]} stroke="#3b2414" strokeWidth={0.8} />
-            <text x={m.x} y={m.up ? rowY(m.row) - 21 : rowY(m.row) + 22} textAnchor="middle" fontSize={13} fontWeight="bold" fill={TONE[m.tone]} strokeWidth={4} paintOrder="stroke" className="stroke-[#f3ead8] dark:stroke-[#22201a]">
+            {m.lifted && <line x1={m.x} y1={rowY(m.row) - 17} x2={m.lx} y2={rowY(m.row) - LABEL_Y.lifted + 3} stroke={TONE[m.tone]} strokeWidth={1.2} />}
+            <text x={m.lx} y={rowY(m.row) - (m.lifted ? LABEL_Y.lifted : LABEL_Y.near)} textAnchor="middle" fontSize={13} fontWeight="bold" fill={TONE[m.tone]} strokeWidth={4} paintOrder="stroke" className="stroke-[#f3ead8] dark:stroke-[#22201a]">
               {m.text}
             </text>
           </g>
