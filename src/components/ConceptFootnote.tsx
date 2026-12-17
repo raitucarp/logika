@@ -3,12 +3,11 @@
 import React from "react";
 import { useAtom, useSetAtom } from "jotai";
 import { PiBookBookmarkDuotone } from "react-icons/pi";
-import { FORMAT_SEQUENCE, getSectionUrl, type FormatSlug, type SectionNode } from "@/data/catalog";
+import { FORMAT_SEQUENCE, getSectionUrl, type FormatDefinition, type FormatSlug, type SectionNode } from "@/data/catalog";
 import { gamificationAtom, xpToastAtom } from "@/store/atoms";
 import { formatPoints, recordFormatCompletion } from "@/lib/gamification";
 import formatsUiCopy from "@/data/copy/formats-ui.json";
-import { MathTex } from "./MathTex";
-import { RichMathText } from "./RichMathText";
+import { ConceptCard, type TexConceptItem } from "./footnote/ConceptCard";
 import { FormatNavBar } from "./footnote/FormatNavBar";
 import { CompletionBanner } from "./footnote/CompletionBanner";
 import {
@@ -18,55 +17,69 @@ import {
   AlmanacAccordionTrigger,
   AppLink,
 } from "@/components/ui/primitives";
-import { container, surface, text } from "@/components/ui/recipes";
+import { container } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
 import { conceptFootnote as s } from "./ConceptFootnote.styles";
 
-export interface TexConceptItem {
-  id: string;
-  kind: "Definisi" | "Proposisi" | "Contoh" | "Latihan" | "Penjelasan";
-  label: string;
-  formula?: string;
-  summary: string;
-  connectionNote?: string;
-}
+export type { TexConceptItem } from "./footnote/ConceptCard";
 
-export function ConceptFootnote({
-  section,
-  formatSlug,
-  concepts,
-}: {
-  section: SectionNode;
-  formatSlug: FormatSlug;
-  concepts: TexConceptItem[];
-}) {
+const { footnote } = formatsUiCopy;
+const { accordionTitlePrefix, accordionTitleSuffix, accordionNote, readMoreLink } = footnote;
+
+const formatOf = (formatSlug: FormatSlug): FormatDefinition => {
+  const format = FORMAT_SEQUENCE.find(({ slug }) => slug === formatSlug);
+  if (!format) throw new Error(`Unknown format: ${formatSlug}`);
+  return format;
+};
+
+/** Marks the format done once, saves the new progress and shows the reward toast. */
+function useClaimFormatPoints(section: SectionNode, format: FormatDefinition) {
   const [gamification, setGamification] = useAtom(gamificationAtom);
   const setToast = useSetAtom(xpToastAtom);
-  const currentFormat = FORMAT_SEQUENCE.find((f) => f.slug === formatSlug)!;
-  const isCompleted = gamification.completedKeys.includes(`${section.id}:${formatSlug}`);
-  const { footnote } = formatsUiCopy;
+  const { id: sectionId, title: sectionTitle } = section;
+  const { slug: formatSlug, title: formatTitle } = format;
+  const isCompleted = gamification.completedKeys.includes(`${sectionId}:${formatSlug}`);
 
-  async function handleClaimPoints() {
+  const claimPoints = async () => {
     if (isCompleted) return;
-    const res = await recordFormatCompletion(gamification, section.id, formatSlug);
-    setGamification(res.snapshot);
-    if (res.newlyEarnedXp > 0) {
-      setToast({
-        id: Date.now(),
-        title: `${currentFormat.title} — ${section.title}`,
-        xp: res.newlyEarnedXp,
-        badgeName: res.newBadges[0]?.name,
-      });
-    }
-  }
+    const { snapshot, newlyEarnedXp, newBadges } = await recordFormatCompletion(gamification, sectionId, formatSlug);
+    setGamification(snapshot);
+    const hasEarnedPoints = newlyEarnedXp > 0;
+    if (!hasEarnedPoints) return;
+    const [firstNewBadge] = newBadges;
+    const rewardToast = {
+      id: Date.now(),
+      title: `${formatTitle} — ${sectionTitle}`,
+      xp: newlyEarnedXp,
+      badgeName: firstNewBadge?.name,
+    };
+    setToast(rewardToast);
+  };
+  return { isCompleted, claimPoints };
+}
+
+interface ConceptFootnoteProps {
+  readonly section: SectionNode;
+  readonly formatSlug: FormatSlug;
+  readonly concepts: readonly TexConceptItem[];
+}
+
+export function ConceptFootnote({ section, formatSlug, concepts }: ConceptFootnoteProps) {
+  const currentFormat = formatOf(formatSlug);
+  const { isCompleted, claimPoints } = useClaimFormatPoints(section, currentFormat);
+  const formatPointValue = formatPoints(section.id, formatSlug);
+  const accordionTitle = `${accordionTitlePrefix}${concepts.length}${accordionTitleSuffix}`;
+  const studyUrl = getSectionUrl(section, "pelajari");
+  const rootClassName = cn(container({ width: "5xl" }), s.root());
+  const conceptCards = concepts.map((concept) => <ConceptCard key={concept.id} concept={concept} />);
 
   return (
-    <section className={cn(container({ width: "5xl" }), s.root())}>
+    <section className={rootClassName}>
       <CompletionBanner
         currentFormat={currentFormat}
-        points={formatPoints(section.id, formatSlug)}
+        points={formatPointValue}
         isCompleted={isCompleted}
-        onClaimPoints={handleClaimPoints}
+        onClaimPoints={claimPoints}
       />
 
       <FormatNavBar section={section} formatSlug={formatSlug} />
@@ -77,38 +90,17 @@ export function ConceptFootnote({
             <AlmanacAccordionTrigger className="py-4">
               <div className={s.triggerLabel()}>
                 <PiBookBookmarkDuotone className="h-4 w-4 shrink-0 text-primary" />
-                <span>{footnote.accordionTitlePrefix}{concepts.length}{footnote.accordionTitleSuffix}</span>
+                <span>{accordionTitle}</span>
               </div>
             </AlmanacAccordionTrigger>
             <AlmanacAccordionContent>
               <div className={s.noteBar()}>
-                <p className="text-xs text-ink-muted">
-                  {footnote.accordionNote}
-                </p>
-                <AppLink href={getSectionUrl(section, "pelajari")} className={s.readMore()}>
-                  {footnote.readMoreLink}
+                <p className="text-xs text-ink-muted">{accordionNote}</p>
+                <AppLink href={studyUrl} className={s.readMore()}>
+                  {readMoreLink}
                 </AppLink>
               </div>
-              <div className={s.grid()}>
-                {concepts.map((item) => (
-                  <div key={item.id} className={surface({ variant: "canvas", radius: "2xl", padding: "sm" })}>
-                    <div className={s.cardHead()}>
-                      <span className={s.kind()}>{item.kind}</span>
-                      <span className={s.label()}>
-                        <RichMathText text={item.label} />
-                      </span>
-                    </div>
-                    {item.formula && (
-                      <div className={s.formula()}>
-                        <MathTex tex={item.formula} />
-                      </div>
-                    )}
-                    <p className={text({ size: "sm" })}>
-                      <RichMathText text={item.summary} />
-                    </p>
-                  </div>
-                ))}
-              </div>
+              <div className={s.grid()}>{conceptCards}</div>
             </AlmanacAccordionContent>
           </AlmanacAccordionItem>
         </AlmanacAccordion>

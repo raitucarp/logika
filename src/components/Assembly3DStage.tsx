@@ -16,14 +16,35 @@ import { StageChrome } from "./assembly3d/StageChrome";
 export type { AssemblyVariant };
 
 interface Assembly3DStageProps {
-  assembledSteps: number;
-  totalSteps: number;
-  variant: AssemblyVariant;
-  stageTitle?: string;
-  parts3d?: AssemblyPart3D[];
-  checkedSteps?: number[];
-  onToggleStep?: (stepNumber: number) => void;
+  readonly assembledSteps: number;
+  readonly totalSteps: number;
+  readonly variant: AssemblyVariant;
+  readonly stageTitle?: string;
+  readonly parts3d?: AssemblyPart3D[];
+  readonly checkedSteps?: number[];
+  readonly onToggleStep?: (stepNumber: number) => void;
 }
+
+const HOME_CAMERA_POSITION = [5.2, 4.4, 5.8] as const;
+const HOME_CAMERA_TARGET = [0, 0.25, 0] as const;
+const NO_CHECKED_STEPS: number[] = [];
+
+/** A ref that always holds the newest value, for the long-lived scene to read. */
+function useLatestRef<Value>(value: Value) {
+  const valueRef = useRef(value);
+  useEffect(() => {
+    valueRef.current = value;
+  }, [value]);
+  return valueRef;
+}
+
+type StudioPart = ReturnType<ReturnType<typeof createStudioScene>["collectParts"]>[number];
+
+/** The topic may rename a part (by step number) to suit its story. */
+const withTopicLabel = (labelOverrides: readonly AssemblyPart3D[]) => (studioPart: StudioPart) => {
+  const labelOverride = find(labelOverrides, { stepNumber: studioPart.stepNumber });
+  return labelOverride ? { ...studioPart, label: labelOverride.label } : studioPart;
+};
 
 export function Assembly3DStage({
   assembledSteps,
@@ -31,47 +52,40 @@ export function Assembly3DStage({
   variant,
   stageTitle,
   parts3d,
-  checkedSteps = [],
+  checkedSteps = NO_CHECKED_STEPS,
   onToggleStep,
 }: Assembly3DStageProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-  const [autoSpin, setAutoSpin] = useState(false);
-  const autoSpinRef = useRef(false);
+  const [isAutoSpinning, setAutoSpinning] = useState(false);
   const [hudText, setHudText] = useState(assembly3dCopy.hud.idleHint);
   const [holdingLabel, setHoldingLabel] = useState<string | null>(null);
   const [snapBanner, setSnapBanner] = useState<string | null>(null);
 
-  const checkedRef = useRef<number[]>(checkedSteps);
-  const onToggleRef = useRef(onToggleStep);
-  const parts3dRef = useRef(parts3d);
-
-  useEffect(() => { checkedRef.current = checkedSteps; }, [checkedSteps]);
-  useEffect(() => { onToggleRef.current = onToggleStep; }, [onToggleStep]);
-  useEffect(() => { parts3dRef.current = parts3d; }, [parts3d]);
-  useEffect(() => { autoSpinRef.current = autoSpin; }, [autoSpin]);
+  const checkedRef = useLatestRef<number[]>(checkedSteps);
+  const onToggleRef = useLatestRef(onToggleStep);
+  const parts3dRef = useLatestRef(parts3d);
+  const autoSpinRef = useLatestRef(isAutoSpinning);
 
   useEffect(() => {
-    const el = mountRef.current;
-    if (!el) return;
+    const { current: mountElement } = mountRef;
+    if (!mountElement) return;
 
-    const studio = createStudioScene(el, checkedRef);
-    cameraRef.current = studio.camera;
-    controlsRef.current = studio.controls;
+    const studio = createStudioScene(mountElement, checkedRef);
+    const { camera, controls, root, registerPart, collectParts } = studio;
+    cameraRef.current = camera;
+    controlsRef.current = controls;
     const pbr = createSharedPBRPack();
 
     const buildDiorama = DIORAMA_BUILDERS[variant];
-    buildDiorama(studio.root, pbr, studio.registerPart);
+    buildDiorama(root, pbr, registerPart);
 
-    const overrides = parts3dRef.current ?? [];
-    const parts = studio.collectParts().map((p) => {
-      const override = find(overrides, { stepNumber: p.stepNumber });
-      return override ? { ...p, label: override.label } : p;
-    });
+    const labelOverrides = parts3dRef.current ?? [];
+    const parts = collectParts().map(withTopicLabel(labelOverrides));
 
-    const detach = attachAssemblyController({
-      el,
+    const detachController = attachAssemblyController({
+      el: mountElement,
       ...studio,
       parts,
       pbr,
@@ -84,18 +98,22 @@ export function Assembly3DStage({
     });
 
     return () => {
-      detach();
+      detachController();
       studio.dispose(pbr);
     };
+    // The scene is built once per diorama; everything else reaches it through refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [variant]);
 
-  function resetCamera() {
-    if (cameraRef.current && controlsRef.current) {
-      cameraRef.current.position.set(5.2, 4.4, 5.8);
-      controlsRef.current.target.set(0, 0.25, 0);
-      controlsRef.current.update();
-    }
-  }
+  const resetCamera = () => {
+    const { current: camera } = cameraRef;
+    const { current: controls } = controlsRef;
+    if (!camera || !controls) return;
+    camera.position.set(...HOME_CAMERA_POSITION);
+    controls.target.set(...HOME_CAMERA_TARGET);
+    controls.update();
+  };
+  const toggleSpin = () => setAutoSpinning((wasSpinning) => !wasSpinning);
 
   return (
     <StageChrome
@@ -103,8 +121,8 @@ export function Assembly3DStage({
       stageTitle={stageTitle}
       assembledSteps={assembledSteps}
       totalSteps={totalSteps}
-      autoSpin={autoSpin}
-      onToggleSpin={() => setAutoSpin((s) => !s)}
+      autoSpin={isAutoSpinning}
+      onToggleSpin={toggleSpin}
       onResetCamera={resetCamera}
       snapBanner={snapBanner}
       holdingLabel={holdingLabel}
