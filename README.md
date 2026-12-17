@@ -43,8 +43,9 @@ Di beranda, pilihan "Semua Bab Terbit" menampilkan setiap bab sebagai satu rak y
 
 ## Gamifikasi
 
-- **Poin dan gelar**: setiap bentuk materi dan tantangan lab memberi poin, sedangkan permainan mencatat bintang di setiap babak. Dua belas gelar, dari Pengembara Kata sampai Begawan Logika di 35.000 poin.
-- **91 lencana dalam tujuh kelompok**: wilayah, teorema tonggak, teknik lintas bab, ekspedisi, tokoh, kebiasaan belajar, dan tiga lencana rahasia. Lencana mencakup seluruh isi Open Logic, bukan hanya bab yang sudah terbit, dan dinilai ulang setiap kali halaman dibuka sehingga kemajuan lama tetap dihitung.
+- **Poin yang dinamis**: nilai setiap bagian dihitung dari naskah `.tex`-nya (banyaknya definisi, teorema, bukti, contoh, rumus, dan kata) dan dari kedalaman babnya di pohon prasyarat. Bagian yang padat dan letaknya jauh di pohon bernilai lebih tinggi, tetapi setiap format tetap bernilai paling sedikit sebesar nilai dasarnya. Halaman tahap menampilkan nilai seluruh tahap dan setiap bab, sedangkan kartu bagian dan kartu format menampilkan nilainya sendiri.
+- **Bintang dan bonus**: setiap bintang terbaik di permainan topik menambah poin, sesuai nilai bagiannya. Bab dan tahap yang sudah dipahami atau dikuasai memberi bonus. Total poin selalu dihitung ulang dari kemajuan, sehingga kemajuan lama ikut terhitung. Profil memperlihatkan asal poin, dan cadangan kemajuan kini menyertakan bintang permainan. Dua belas gelar, dari Pengembara Kata sampai Begawan Logika di 35.000 poin.
+- **100 lencana dalam delapan kelompok**: wilayah, teorema tonggak, teknik lintas bab, ekspedisi, tokoh, kebiasaan belajar, bintang permainan (dari bintang pertama sampai rasi satu bab penuh, seperti Lintang Waluku dan Gubuk Penceng), dan tiga lencana rahasia. Lencana mencakup seluruh isi Open Logic, bukan hanya bab yang sudah terbit, dan dinilai ulang setiap kali halaman dibuka sehingga kemajuan lama tetap dihitung.
 - **Pohon Kemahiran**: setiap bab tampil sebagai medali pada pohon radial: gerbang di tengah, satu sektor per wilayah, dan cincin ke luar menurut kedalaman prasyarat. Jalur yang prasyaratnya terpenuhi menyala, pilihan antar-sistem bukti berkumpul di satu permata, dan di ponsel pohon tampil sebagai daftar.
 - **Graf kurikulum**: prasyarat 81 bab Open Logic dibaca dari rujukan silang `\olref` di naskah `.tex`, ditambah lapisan kurasi (nama Indonesia, bab opsional, empat sistem bukti sebagai "pilih satu", dan urutan baca buku ajar sebagai jalur ekspedisi). Isi tidak pernah dikunci; prasyarat hanya menjadi saran.
 
@@ -80,6 +81,7 @@ Buka `http://localhost:3000`.
 | `npm run check:lines` | Memastikan setiap berkas kode di bawah 150 baris |
 | `npm run build:world` | Menggambar ulang peta Benua Nalar dari `src/data/catalog/world.json` |
 | `node scripts/curriculum/build-curriculum.mjs` | Membangun ulang graf kurikulum dari naskah Open Logic di folder `OpenLogic/` (salinan lokal, tidak ikut repo) |
+| `node scripts/gamification/weigh-sections.mjs` | Menghitung ulang bobot poin setiap bagian dari naskah Open Logic, babak permainan, dan tantangan lab (jalankan setiap kali bagian baru terbit) |
 | `node scripts/brand/render-og.mjs` | Membuat gambar pratinjau sosial setiap bagian dari ilustrasi utamanya |
 
 Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub Pages lewat [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
