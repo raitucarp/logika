@@ -25,74 +25,49 @@ const tabs = {
 
 export const AlmanacAccordion = AccordionPrimitive.Root;
 
-export function AlmanacAccordionItem({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>) {
-  return (
-    <AccordionPrimitive.Item
-      className={cn(accordion.item(), className)}
-      {...props}
-    />
-  );
+type AccordionItemProps = React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>;
+type AccordionTriggerProps = React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>;
+type AccordionContentProps = React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>;
+type TabsListProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>;
+type TabsTriggerProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>;
+
+export function AlmanacAccordionItem({ className, ...itemProps }: AccordionItemProps) {
+  const itemClassName = cn(accordion.item(), className);
+  return <AccordionPrimitive.Item className={itemClassName} {...itemProps} />;
 }
 
-export function AlmanacAccordionTrigger({
-  className,
-  children,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>) {
+export function AlmanacAccordionTrigger({ className, children, ...triggerProps }: AccordionTriggerProps) {
+  const triggerClassName = cn(accordion.trigger(), className);
+  const chevronClassName = accordion.chevron();
   return (
     <AccordionPrimitive.Header className="flex">
-      <AccordionPrimitive.Trigger
-        className={cn(accordion.trigger(), className)}
-        {...props}
-      >
+      <AccordionPrimitive.Trigger className={triggerClassName} {...triggerProps}>
         <span>{children}</span>
-        <ChevronDown className={accordion.chevron()} />
+        <ChevronDown className={chevronClassName} />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );
 }
 
-export function AlmanacAccordionContent({
-  className,
-  children,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>) {
+export function AlmanacAccordionContent({ className, children, ...contentProps }: AccordionContentProps) {
+  const bodyClassName = cn(accordion.body(), className);
   return (
-    <AccordionPrimitive.Content className="overflow-hidden text-sm" {...props}>
-      <div className={cn(accordion.body(), className)}>
-        {children}
-      </div>
+    <AccordionPrimitive.Content className="overflow-hidden text-sm" {...contentProps}>
+      <div className={bodyClassName}>{children}</div>
     </AccordionPrimitive.Content>
   );
 }
 
 export const AlmanacTabs = TabsPrimitive.Root;
 
-export function AlmanacTabsList({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
-  return (
-    <TabsPrimitive.List
-      className={cn(tabs.list(), className)}
-      {...props}
-    />
-  );
+export function AlmanacTabsList({ className, ...listProps }: TabsListProps) {
+  const listClassName = cn(tabs.list(), className);
+  return <TabsPrimitive.List className={listClassName} {...listProps} />;
 }
 
-export function AlmanacTabsTrigger({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
-  return (
-    <TabsPrimitive.Trigger
-      className={cn(tabs.trigger(), className)}
-      {...props}
-    />
-  );
+export function AlmanacTabsTrigger({ className, ...triggerProps }: TabsTriggerProps) {
+  const triggerClassName = cn(tabs.trigger(), className);
+  return <TabsPrimitive.Trigger className={triggerClassName} {...triggerProps} />;
 }
 
 export const AlmanacTabsContent = TabsPrimitive.Content;

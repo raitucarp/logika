@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { clamp } from "lodash-es";
 import * as ProgressPrimitive from "@radix-ui/react-progress";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -13,12 +14,14 @@ export const almanacButtonVariants = button;
 export interface AlmanacButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     ButtonVariants {
-  asChild?: boolean;
+  readonly asChild?: boolean;
 }
 
-export function AlmanacButton({ className, variant, size, asChild = false, ...props }: AlmanacButtonProps) {
-  const Comp = asChild ? Slot : "button";
-  return <Comp className={cn(button({ variant, size }), className)} {...props} />;
+export function AlmanacButton({ className, variant, size, asChild = false, ...buttonProps }: AlmanacButtonProps) {
+  const ButtonElement = asChild ? Slot : "button";
+  const recipeClassName = button({ variant, size });
+  const buttonClassName = cn(recipeClassName, className);
+  return <ButtonElement className={buttonClassName} {...buttonProps} />;
 }
 
 const progressTrack = cva("relative w-full overflow-hidden rounded-full bg-elevated", {
@@ -33,21 +36,24 @@ const progressBar = cva("h-full w-full flex-1 rounded-full transition-transform 
   defaultVariants: { tone: "primary" },
 });
 
+const MIN_PERCENT = 0;
+const MAX_PERCENT = 100;
+
 export interface AlmanacProgressProps
   extends VariantProps<typeof progressTrack>,
     VariantProps<typeof progressBar> {
-  value?: number;
-  className?: string;
+  readonly value?: number;
+  readonly className?: string;
 }
 
-export function AlmanacProgress({ value = 0, className, size, tone }: AlmanacProgressProps) {
-  const clamped = Math.min(100, Math.max(0, value));
+export function AlmanacProgress({ value = MIN_PERCENT, className, size, tone }: AlmanacProgressProps) {
+  const clampedPercent = clamp(value, MIN_PERCENT, MAX_PERCENT);
+  const trackClassName = cn(progressTrack({ size }), className);
+  const barClassName = progressBar({ tone });
+  const barStyle = { transform: `translateX(-${MAX_PERCENT - clampedPercent}%)` };
   return (
-    <ProgressPrimitive.Root className={cn(progressTrack({ size }), className)} value={clamped}>
-      <ProgressPrimitive.Indicator
-        className={progressBar({ tone })}
-        style={{ transform: `translateX(-${100 - clamped}%)` }}
-      />
+    <ProgressPrimitive.Root className={trackClassName} value={clampedPercent}>
+      <ProgressPrimitive.Indicator className={barClassName} style={barStyle} />
     </ProgressPrimitive.Root>
   );
 }
