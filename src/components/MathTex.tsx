@@ -5,9 +5,9 @@ import katex from "katex";
 import { mathTex } from "./MathTex.styles";
 
 interface MathTexProps {
-  tex: string;
-  display?: boolean;
-  className?: string;
+  readonly tex: string;
+  readonly display?: boolean;
+  readonly className?: string;
 }
 
 const OPENLOGIC_MACROS: Record<string, string> = {
@@ -27,33 +27,25 @@ const OPENLOGIC_MACROS: Record<string, string> = {
   "\\len": "\\operatorname{len}",
 };
 
-export function MathTex({ tex, display = false, className = "" }: MathTexProps) {
-  const html = useMemo(() => {
+/** KaTeX's markup for the formula, or the source text if KaTeX cannot read it at all. */
+function useKatexMarkup(tex: string, isDisplay: boolean) {
+  return useMemo(() => {
+    const katexOptions = { displayMode: isDisplay, throwOnError: false, strict: false, macros: OPENLOGIC_MACROS };
     try {
-      return katex.renderToString(tex, {
-        displayMode: display,
-        throwOnError: false,
-        strict: false,
-        macros: OPENLOGIC_MACROS,
-      });
+      return katex.renderToString(tex, katexOptions);
     } catch {
       return tex;
     }
-  }, [tex, display]);
+  }, [tex, isDisplay]);
+}
 
-  if (display) {
-    return (
-      <div
-        className={mathTex({ display: true, className })}
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-    );
+export function MathTex({ tex, display: isDisplay = false, className = "" }: MathTexProps) {
+  const katexMarkup = useKatexMarkup(tex, isDisplay);
+  const innerMarkup = { __html: katexMarkup };
+  if (isDisplay) {
+    const blockClassName = mathTex({ display: true, className });
+    return <div className={blockClassName} dangerouslySetInnerHTML={innerMarkup} />;
   }
-
-  return (
-    <span
-      className={mathTex({ className })}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
+  const inlineClassName = mathTex({ className });
+  return <span className={inlineClassName} dangerouslySetInnerHTML={innerMarkup} />;
 }
