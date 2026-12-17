@@ -6,10 +6,10 @@ export type FontPresetId = "editorial" | "sastra" | "geometris" | "naskah";
 export type TextScaleId = "normal" | "nyaman" | "besar";
 
 export interface ThemeSettings {
-  mode: ColorMode;
-  palette: PaletteId;
-  font: FontPresetId;
-  textScale: TextScaleId;
+  readonly mode: ColorMode;
+  readonly palette: PaletteId;
+  readonly font: FontPresetId;
+  readonly textScale: TextScaleId;
 }
 
 export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
@@ -20,14 +20,14 @@ export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
 };
 
 export interface GamificationSnapshot {
-  hydrated: boolean;
-  totalXp: number;
-  streakDays: number;
-  lastActiveDate: string;
-  streakFreezeAvailable: number;
-  completedKeys: string[];
-  unlockedBadges: string[];
-  challengesSolved: string[];
+  readonly hydrated: boolean;
+  readonly totalXp: number;
+  readonly streakDays: number;
+  readonly lastActiveDate: string;
+  readonly streakFreezeAvailable: number;
+  readonly completedKeys: readonly string[];
+  readonly unlockedBadges: readonly string[];
+  readonly challengesSolved: readonly string[];
 }
 
 export const DEFAULT_GAMIFICATION: GamificationSnapshot = {
@@ -42,10 +42,10 @@ export const DEFAULT_GAMIFICATION: GamificationSnapshot = {
 };
 
 export interface XpToast {
-  id: number;
-  title: string;
-  xp: number;
-  badgeName?: string;
+  readonly id: number;
+  readonly title: string;
+  readonly xp: number;
+  readonly badgeName?: string;
 }
 
 export const themeSettingsAtom = atom<ThemeSettings>(DEFAULT_THEME_SETTINGS);

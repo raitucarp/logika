@@ -14,7 +14,7 @@ const RARITY_RANK = Object.fromEntries(RARITIES.map((r, i) => [r.id, i]));
 const STATE_RANK = { earned: 0, open: 1, waiting: 2 } as const;
 
 /** Every badge across OpenLogic, by category: earned first, then reachable now, then waiting for content. */
-export function BadgesGallery({ unlockedBadges }: { unlockedBadges: string[] }) {
+export function BadgesGallery({ unlockedBadges }: { unlockedBadges: readonly string[] }) {
   const [category, setCategory] = useState<string | null>(null);
   const [earnedOnly, setEarnedOnly] = useState(false);
   const earned = useMemo(() => new Set(unlockedBadges), [unlockedBadges]);

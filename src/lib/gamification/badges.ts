@@ -13,82 +13,60 @@ import kebiasaan from "@/data/gamification/badges/kebiasaan.json";
 import rahasia from "@/data/gamification/badges/rahasia.json";
 import bintang from "@/data/gamification/badges/bintang.json";
 import { evaluateBadgeRule, type BadgeContext, type BadgeRule } from "./badge-rules";
-import { ruleScope, type BadgeScope } from "./badge-scope";
+import { ruleScope } from "./badge-scope";
+import type { BadgeCategory, BadgeCategoryId, BadgeDefinition, Rarity, RawBadge } from "./badge-types";
 
-export type BadgeCategoryId =
-  | "wilayah"
-  | "teorema"
-  | "teknik"
-  | "ekspedisi"
-  | "tokoh"
-  | "kebiasaan"
-  | "bintang"
-  | "rahasia";
-export type RarityId = "umum" | "tak-biasa" | "langka" | "epik" | "legendaris";
+export * from "./badge-types";
 
-export interface BadgeCategory {
-  id: BadgeCategoryId;
-  name: string;
-  description: string;
-  fallbackImage?: string;
-}
+const { categories, rarities, fallbackImage: DEFAULT_FALLBACK_IMAGE } = meta;
+const BADGE_IMAGE_DIR = "/images/badges";
 
-export interface Rarity {
-  id: RarityId;
-  name: string;
-  maxEffort: number | null;
-}
-
-interface RawBadge {
-  id: string;
-  name: string;
-  description: string;
-  hidden?: boolean;
-  rule: unknown;
-}
-
-export interface BadgeDefinition {
-  id: string;
-  name: string;
-  description: string;
-  category: BadgeCategoryId;
-  rarity: Rarity;
-  hidden: boolean;
-  image: string;
-  /** Shown while `image` is not drawn yet: the category's own picture. */
-  fallbackImage: string;
-  scope: BadgeScope;
-  rule: BadgeRule;
-  check: (ctx: BadgeContext) => boolean;
-}
-
-export const BADGE_CATEGORIES = meta.categories as BadgeCategory[];
-export const RARITIES = meta.rarities as Rarity[];
+// JSON strings widen to `string`; badge-meta.json holds only the ids these unions name.
+export const BADGE_CATEGORIES = categories as BadgeCategory[];
+export const RARITIES = rarities as Rarity[];
 export const RARITY_BY_ID = keyBy(RARITIES, "id");
+const HIGHEST_RARITY = RARITIES[RARITIES.length - 1];
 
-const RAW: Record<BadgeCategoryId, RawBadge[]> = { wilayah, teorema, teknik, ekspedisi, tokoh, kebiasaan, bintang, rahasia };
+const RAW_BADGES_BY_CATEGORY: Readonly<Record<BadgeCategoryId, readonly RawBadge[]>> = {
+  wilayah,
+  teorema,
+  teknik,
+  ekspedisi,
+  tokoh,
+  kebiasaan,
+  bintang,
+  rahasia,
+};
 
-const rarityFor = (effort: number): Rarity =>
-  RARITIES.find((r) => r.maxEffort === null || effort <= r.maxEffort) ?? RARITIES[RARITIES.length - 1];
+const rarityFor = (effort: number): Rarity => {
+  const fitsRarity = ({ maxEffort }: Rarity) => maxEffort === null || effort <= maxEffort;
+  return RARITIES.find(fitsRarity) ?? HIGHEST_RARITY;
+};
 
-export const BADGE_DEFINITIONS: BadgeDefinition[] = flatMap(BADGE_CATEGORIES, (category) =>
-  RAW[category.id].map((raw) => {
-    const rule = raw.rule as BadgeRule;
+const badgeDefinitionOf =
+  (badgeCategory: BadgeCategory) =>
+  (rawBadge: RawBadge): BadgeDefinition => {
+    const { id: category, fallbackImage: categoryFallbackImage } = badgeCategory;
+    const { id, name, description, hidden: isHiddenInJson, rule: ruleInJson } = rawBadge;
+    // Rules come from JSON; evaluateBadgeRule and ruleScope treat an unknown rule type as never met.
+    const rule = ruleInJson as BadgeRule;
     const scope = ruleScope(rule);
-    return {
-      id: raw.id,
-      name: raw.name,
-      description: raw.description,
-      category: category.id,
-      rarity: rarityFor(scope.effort),
-      hidden: raw.hidden ?? false,
-      image: `/images/badges/${raw.id}.webp`,
-      fallbackImage: category.fallbackImage ?? meta.fallbackImage,
-      scope,
-      rule,
-      check: (ctx: BadgeContext) => evaluateBadgeRule(rule, ctx),
-    };
-  })
-);
+    const { effort } = scope;
+    const rarity = rarityFor(effort);
+    const hidden = isHiddenInJson ?? false;
+    const image = `${BADGE_IMAGE_DIR}/${id}.webp`;
+    const fallbackImage = categoryFallbackImage ?? DEFAULT_FALLBACK_IMAGE;
+    const check = (badgeContext: BadgeContext) => evaluateBadgeRule(rule, badgeContext);
+    return { id, name, description, category, rarity, hidden, image, fallbackImage, scope, rule, check };
+  };
+
+const definitionsOfCategory = (badgeCategory: BadgeCategory): BadgeDefinition[] => {
+  const { id } = badgeCategory;
+  const rawBadges = RAW_BADGES_BY_CATEGORY[id];
+  const toDefinition = badgeDefinitionOf(badgeCategory);
+  return rawBadges.map(toDefinition);
+};
+
+export const BADGE_DEFINITIONS: BadgeDefinition[] = flatMap(BADGE_CATEGORIES, definitionsOfCategory);
 
 export const BADGE_BY_ID = keyBy(BADGE_DEFINITIONS, "id");

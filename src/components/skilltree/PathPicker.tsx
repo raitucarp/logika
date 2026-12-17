@@ -10,7 +10,7 @@ import skilltreeCopy from "@/data/copy/skilltree.json";
 const { paths: t } = skilltreeCopy;
 
 /** Chapters of a path already understood, a choice counting once. */
-const understoodIn = (entries: string[], levels: Record<string, MasteryLevel>) =>
+const understoodIn = (entries: readonly string[], levels: Readonly<Record<string, MasteryLevel>>) =>
   entries.filter((e) => entriesLevel([membersOfEntry(e)], levels) >= 2).length;
 
 /** The seven textbook paths of OpenLogic, as filters that light their chapters on the tree. */

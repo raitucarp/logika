@@ -1,92 +1,74 @@
 import { match } from "ts-pattern";
-import type { GamificationSnapshot } from "@/store/atoms";
 import { FORMAT_SEQUENCE } from "@/data/catalog";
-import { CURRICULUM_NODES, NODES_BY_PART, LEARNING_PATHS, membersOfEntry } from "@/lib/curriculum/graph";
+import { isKeyOfFormat, isKeyOfSection } from "@/lib/completion-key";
+import { CURRICULUM_NODES, membersOfEntry } from "@/lib/curriculum/graph";
 import {
+  UNDERSTOOD_LEVEL,
   entriesLevel,
   nodeReady,
   sectionLevel,
-  type LearnerProgress,
+  type ChapterLevels,
   type MasteryLevel,
 } from "@/lib/curriculum/mastery";
-import { chapterPerfect, perfectGameCount, type GameStarsBySlug } from "./points-earned";
+import { allCoreChapters, coreChaptersOf, pathEntries } from "./badge-chapters";
+import type { BadgeContext, BadgeRule } from "./badge-rule-types";
+import { chapterPerfect, perfectGameCount } from "./points-earned";
 
-/**
- * Declarative badge unlock rules, stored in `data/gamification/badges/*.json`.
- * Add a new badge by writing a rule in JSON — no code change needed.
- * Chapters and sections are OpenLogic ids (`fol.com`, `sfr.set.rus`); `@group` means any member of a group.
- */
-export type BadgeRule =
-  | { type: "completedCount"; min: number }
-  | { type: "totalXp"; min: number }
-  | { type: "challengesSolved"; min: number }
-  | { type: "streak"; min: number }
-  | { type: "gameStars"; min: number }
-  | { type: "gamesPerfect"; min: number }
-  | { type: "chaptersPerfect"; chapters: string[] }
-  | { type: "secret"; flag: string }
-  | { type: "shortcut" }
-  | { type: "sectionFormats"; sectionId: string; min: number }
-  | { type: "sectionComplete"; sectionId: string }
-  | { type: "formatsAll"; formats: string[] }
-  | { type: "sectionsLevel"; sections: string[]; level: MasteryLevel }
-  | { type: "chaptersLevel"; chapters: string[]; level: MasteryLevel }
-  | { type: "partLevel"; part: string; level: MasteryLevel }
-  | { type: "allPartsLevel"; level: MasteryLevel }
-  | { type: "pathLevel"; path: string; level: MasteryLevel }
-  | { type: "anyOf"; rules: BadgeRule[] }
-  | { type: "allOf"; rules: BadgeRule[] };
+export * from "./badge-rule-types";
+export * from "./badge-chapters";
 
-/** Everything a rule can look at: the stored snapshot plus what is derived from it or kept elsewhere. */
-export interface BadgeContext {
-  snap: GamificationSnapshot;
-  progress: LearnerProgress;
-  gameStars: number;
-  games: GameStarsBySlug;
-  secrets: string[];
-}
+const FORMAT_COUNT = FORMAT_SEQUENCE.length;
 
-/** Required chapters of a part: optional side chapters do not count, unless the whole part is optional. */
-export const coreChaptersOf = (part: string) => {
-  const nodes = NODES_BY_PART[part] ?? [];
-  const core = nodes.filter((n) => !n.optional);
-  return (core.length > 0 ? core : nodes).map((n) => n.id);
+const countSectionCompletions = (completedKeys: readonly string[], sectionId: string): number =>
+  completedKeys.filter((completionKey) => isKeyOfSection(completionKey, sectionId)).length;
+
+const chaptersReachLevel = (entries: readonly string[], level: MasteryLevel, levels: ChapterLevels): boolean => {
+  if (entries.length === 0) return false;
+  const entryMembers = entries.map(membersOfEntry);
+  return entriesLevel(entryMembers, levels) >= level;
 };
 
-export const allCoreChapters = () => CURRICULUM_NODES.filter((n) => !n.optional).map((n) => n.id);
+export function evaluateBadgeRule(rule: BadgeRule, badgeContext: BadgeContext): boolean {
+  const { snapshot, progress, gameStars, games, secrets } = badgeContext;
+  const { completedKeys, totalXp, challengesSolved, streakDays } = snapshot;
+  const { levels } = progress;
+  const evaluateSubRule = (subRule: BadgeRule) => evaluateBadgeRule(subRule, badgeContext);
+  const isCompletedFormat = (formatSlug: string) =>
+    completedKeys.some((completionKey) => isKeyOfFormat(completionKey, formatSlug));
+  const isShortcutTaken = () =>
+    CURRICULUM_NODES.some(({ id }) => levels[id] >= UNDERSTOOD_LEVEL && !nodeReady(id, levels));
 
-export const pathEntries = (pathId: string) => LEARNING_PATHS.find((p) => p.id === pathId)?.chapters ?? [];
-
-const countSection = (snap: GamificationSnapshot, sectionId: string) =>
-  snap.completedKeys.filter((k) => k.startsWith(`${sectionId}:`)).length;
-
-const chaptersAt = (entries: string[], level: MasteryLevel, ctx: BadgeContext) =>
-  entries.length > 0 && entriesLevel(entries.map(membersOfEntry), ctx.progress.levels) >= level;
-
-export function evaluateBadgeRule(rule: BadgeRule, ctx: BadgeContext): boolean {
-  const { snap } = ctx;
   return match(rule)
-    .with({ type: "completedCount" }, (r) => snap.completedKeys.length >= r.min)
-    .with({ type: "totalXp" }, (r) => snap.totalXp >= r.min)
-    .with({ type: "challengesSolved" }, (r) => snap.challengesSolved.length >= r.min)
-    .with({ type: "streak" }, (r) => snap.streakDays >= r.min)
-    .with({ type: "gameStars" }, (r) => ctx.gameStars >= r.min)
-    .with({ type: "gamesPerfect" }, (r) => perfectGameCount(ctx.games) >= r.min)
-    .with({ type: "chaptersPerfect" }, (r) => r.chapters.every((id) => chapterPerfect(id, ctx.games)))
-    .with({ type: "secret" }, (r) => ctx.secrets.includes(r.flag))
-    .with({ type: "shortcut" }, () =>
-      CURRICULUM_NODES.some((n) => ctx.progress.levels[n.id] >= 2 && !nodeReady(n.id, ctx.progress.levels))
+    .with({ type: "completedCount" }, ({ min }) => completedKeys.length >= min)
+    .with({ type: "totalXp" }, ({ min }) => totalXp >= min)
+    .with({ type: "challengesSolved" }, ({ min }) => challengesSolved.length >= min)
+    .with({ type: "streak" }, ({ min }) => streakDays >= min)
+    .with({ type: "gameStars" }, ({ min }) => gameStars >= min)
+    .with({ type: "gamesPerfect" }, ({ min }) => perfectGameCount(games) >= min)
+    .with({ type: "chaptersPerfect" }, ({ chapters }) => chapters.every((chapterId) => chapterPerfect(chapterId, games)))
+    .with({ type: "secret" }, ({ flag }) => secrets.includes(flag))
+    .with({ type: "shortcut" }, isShortcutTaken)
+    .with({ type: "sectionFormats" }, ({ sectionId, min }) => countSectionCompletions(completedKeys, sectionId) >= min)
+    .with({ type: "sectionComplete" }, ({ sectionId }) => countSectionCompletions(completedKeys, sectionId) >= FORMAT_COUNT)
+    .with({ type: "formatsAll" }, ({ formats }) => formats.every(isCompletedFormat))
+    .with({ type: "sectionsLevel" }, ({ sections, level }) =>
+      sections.every((sectionId) => sectionLevel(sectionId, progress) >= level)
     )
-    .with({ type: "sectionFormats" }, (r) => countSection(snap, r.sectionId) >= r.min)
-    .with({ type: "sectionComplete" }, (r) => countSection(snap, r.sectionId) >= FORMAT_SEQUENCE.length)
-    .with({ type: "formatsAll" }, (r) => r.formats.every((f) => snap.completedKeys.some((k) => k.endsWith(`:${f}`))))
-    .with({ type: "sectionsLevel" }, (r) => r.sections.every((s) => sectionLevel(s, ctx.progress) >= r.level))
-    .with({ type: "chaptersLevel" }, (r) => chaptersAt(r.chapters, r.level, ctx))
-    .with({ type: "partLevel" }, (r) => chaptersAt(coreChaptersOf(r.part), r.level, ctx))
-    .with({ type: "allPartsLevel" }, (r) => chaptersAt(allCoreChapters(), r.level, ctx))
-    .with({ type: "pathLevel" }, (r) => chaptersAt(pathEntries(r.path), r.level, ctx))
-    .with({ type: "anyOf" }, (r) => r.rules.some((sub) => evaluateBadgeRule(sub, ctx)))
-    .with({ type: "allOf" }, (r) => r.rules.every((sub) => evaluateBadgeRule(sub, ctx)))
+    .with({ type: "chaptersLevel" }, ({ chapters, level }) => chaptersReachLevel(chapters, level, levels))
+    .with({ type: "partLevel" }, ({ part, level }) => {
+      const coreChapters = coreChaptersOf(part);
+      return chaptersReachLevel(coreChapters, level, levels);
+    })
+    .with({ type: "allPartsLevel" }, ({ level }) => {
+      const coreChapters = allCoreChapters();
+      return chaptersReachLevel(coreChapters, level, levels);
+    })
+    .with({ type: "pathLevel" }, ({ path, level }) => {
+      const pathChapters = pathEntries(path);
+      return chaptersReachLevel(pathChapters, level, levels);
+    })
+    .with({ type: "anyOf" }, ({ rules }) => rules.some(evaluateSubRule))
+    .with({ type: "allOf" }, ({ rules }) => rules.every(evaluateSubRule))
     // Rules come from JSON: an unknown type never unlocks anything instead of crashing the profile.
     .otherwise(() => false);
 }
