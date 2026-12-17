@@ -1,117 +1,88 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useCallback } from "react";
 import { Provider, useAtom, useSetAtom } from "jotai";
 import { AnimatePresence, motion } from "framer-motion";
 import { GiSparkles, GiMedal } from "react-icons/gi";
-import {
-  DEFAULT_THEME_SETTINGS,
-  gamificationAtom,
-  themeSettingsAtom,
-  xpToastAtom,
-  type ThemeSettings,
-} from "@/store/atoms";
-import { loadGamificationSnapshot } from "@/lib/gamification";
+import { gamificationAtom, themeSettingsAtom, xpToastAtom, type XpToast as XpToastState } from "@/store/atoms";
 import { iconTile } from "@/components/ui/recipes";
 import gamificationCopy from "@/data/copy/gamification.json";
 import { xpToast as s } from "./Providers.styles";
 import { GameStarsSync } from "./GameStarsSync";
+import {
+  useLoadedGamification,
+  useServiceWorker,
+  useStoredTheme,
+  useThemeOnDocument,
+  useToastTimeout,
+} from "./runtime-hooks";
 
-const THEME_STORAGE_KEY = "logika-theme-settings-v1";
+const { pointsSuffix, badgeUnlockedLabel } = gamificationCopy.toast;
+const TOAST_HIDDEN = { opacity: 0, y: 28, scale: 0.94 };
+const TOAST_SHOWN = { opacity: 1, y: 0, scale: 1 };
+const TOAST_LEAVING = { opacity: 0, y: 18, scale: 0.94 };
+const TOAST_SPRING = { type: "spring", stiffness: 320, damping: 24 } as const;
 
-function RuntimeHydrator({ children }: { children: React.ReactNode }) {
+/** The line naming a badge the reward unlocked, when it unlocked one. */
+function UnlockedBadgeLine({ badgeName }: { readonly badgeName?: string }) {
+  if (!badgeName) return null;
+  return (
+    <p className={s.badge()}>
+      {badgeUnlockedLabel} <strong>{badgeName}</strong>
+    </p>
+  );
+}
+
+/** The reward toast: points earned and any badge that came with them. */
+function XpToast({ toast }: { readonly toast: XpToastState }) {
+  const { xp, title, badgeName } = toast;
+  const rewardIcon = badgeName ? <GiMedal className="h-5 w-5" /> : <GiSparkles className="h-5 w-5" />;
+  const pointsLine = `+${xp} ${pointsSuffix}`;
+  return (
+    <motion.div
+      initial={TOAST_HIDDEN}
+      animate={TOAST_SHOWN}
+      exit={TOAST_LEAVING}
+      transition={TOAST_SPRING}
+      className={s.root()}
+    >
+      <div className={s.row()}>
+        <div className={iconTile({ tone: "gold" })}>{rewardIcon}</div>
+        <div>
+          <p className={s.kicker()}>{pointsLine}</p>
+          <p className={s.title()}>{title}</p>
+          <UnlockedBadgeLine badgeName={badgeName} />
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function RuntimeHydrator({ children }: { readonly children: React.ReactNode }) {
   const [theme, setTheme] = useAtom(themeSettingsAtom);
   const setGamification = useSetAtom(gamificationAtom);
   const [toast, setToast] = useAtom(xpToastAtom);
+  const clearToast = useCallback(() => setToast(null), [setToast]);
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(THEME_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<ThemeSettings>;
-        setTheme({ ...DEFAULT_THEME_SETTINGS, ...parsed });
-      }
-    } catch {
-      // ignore
-    }
-  }, [setTheme]);
+  useStoredTheme(setTheme);
+  useThemeOnDocument(theme);
+  useLoadedGamification(setGamification);
+  useServiceWorker();
+  useToastTimeout(toast, clearToast);
 
-  useEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute("data-mode", theme.mode);
-    root.setAttribute("data-palette", theme.palette);
-    root.setAttribute("data-font", theme.font);
-    if (theme.mode === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-    const scaleMap = { normal: "16px", nyaman: "17.5px", besar: "19px" };
-    root.style.fontSize = scaleMap[theme.textScale];
-
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(theme));
-    } catch {
-      // ignore
-    }
-  }, [theme]);
-
-  useEffect(() => {
-    loadGamificationSnapshot().then((snap) => setGamification(snap));
-  }, [setGamification]);
-
-  useEffect(() => {
-    if (!("serviceWorker" in navigator)) return;
-    // Only a built site gets the worker: in development a chunk keeps its name while its code changes, so a
-    // cached copy would hide edits. A worker left over from an earlier build is removed.
-    if (process.env.NODE_ENV === "production") navigator.serviceWorker.register("/sw.js").catch(() => {});
-    else navigator.serviceWorker.getRegistrations().then((all) => all.forEach((reg) => reg.unregister()));
-  }, []);
-
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), 4200);
-    return () => clearTimeout(t);
-  }, [toast, setToast]);
+  // AnimatePresence animates the exit of its direct child, so the toast itself must come and go here.
+  const shownToast = toast ? <XpToast key={toast.id} toast={toast} /> : null;
 
   return (
     <>
       {children}
       <GameStarsSync />
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            key={toast.id}
-            initial={{ opacity: 0, y: 28, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.94 }}
-            transition={{ type: "spring", stiffness: 320, damping: 24 }}
-            className={s.root()}
-          >
-            <div className={s.row()}>
-              <div className={iconTile({ tone: "gold" })}>
-                {toast.badgeName ? <GiMedal className="h-5 w-5" /> : <GiSparkles className="h-5 w-5" />}
-              </div>
-              <div>
-                <p className={s.kicker()}>
-                  +{toast.xp} {gamificationCopy.toast.pointsSuffix}
-                </p>
-                <p className={s.title()}>{toast.title}</p>
-                {toast.badgeName && (
-                  <p className={s.badge()}>
-                    {gamificationCopy.toast.badgeUnlockedLabel} <strong>{toast.badgeName}</strong>
-                  </p>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <AnimatePresence>{shownToast}</AnimatePresence>
     </>
   );
 }
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({ children }: { readonly children: React.ReactNode }) {
   return (
     <Provider>
       <RuntimeHydrator>{children}</RuntimeHydrator>

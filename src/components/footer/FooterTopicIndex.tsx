@@ -1,83 +1,137 @@
 import React from "react";
-import { fromPairs, partition } from "lodash-es";
-import { OPENLOGIC_PARTS, getLiveSections, getSectionUrl, type ChapterNode } from "@/data/catalog";
+import { fromPairs, isEmpty, partition } from "lodash-es";
+import {
+  OPENLOGIC_PARTS,
+  getLiveSections,
+  getSectionUrl,
+  type ChapterNode,
+  type PartNode,
+  type SectionNode,
+} from "@/data/catalog";
 import { AppLink } from "@/components/ui/primitives";
 import { container } from "@/components/ui/recipes";
 import navCopy from "@/data/copy/navigation.json";
 import { footerTopicIndex as s } from "./FooterTopicIndex.styles";
 
 const { footer } = navCopy;
+const { topicIndexHeading, soonCountSuffix, soonHeading, chapterPrefix, sectionCountSuffix } = footer;
 
-/** Every open topic in the footer, grouped by part, then chapter; numbered as on the home page. */
-export function FooterTopicIndex() {
-  const numbers: Record<string, number> = fromPairs(getLiveSections().map((sec, i) => [sec.id, i + 1]));
-  const liveParts = OPENLOGIC_PARTS.filter((part) => part.status === "live");
+type SectionNumbers = Readonly<Record<string, number>>;
 
+interface NumberedChapter {
+  readonly chapter: ChapterNode;
+  readonly chapterNumber: number;
+}
+
+const isLive = ({ status }: { readonly status: string }) => status === "live";
+
+const sectionNumberPair = ({ id }: SectionNode, sectionIndex: number): [string, number] => [id, sectionIndex + 1];
+
+const numberChapter = (chapter: ChapterNode, chapterIndex: number): NumberedChapter => ({
+  chapter,
+  chapterNumber: chapterIndex + 1,
+});
+
+interface ChapterColumnProps extends NumberedChapter {
+  readonly sectionNumbers: SectionNumbers;
+}
+
+function ChapterColumn({ chapter, chapterNumber, sectionNumbers }: ChapterColumnProps) {
+  const { title, sections } = chapter;
+  const liveSections = sections.filter(isLive);
+  const chapterLabel = `${chapterPrefix} ${chapterNumber} · ${liveSections.length} ${sectionCountSuffix}`;
+  const sectionItems = liveSections.map((section) => {
+    const { id, title: sectionTitle } = section;
+    const sectionUrl = getSectionUrl(section);
+    return (
+      <li key={id} className={s.item()}>
+        <span className={s.num()}>{sectionNumbers[id]}</span>
+        <AppLink href={sectionUrl} className={s.link()}>
+          {sectionTitle}
+        </AppLink>
+      </li>
+    );
+  });
   return (
-    <nav aria-label={footer.topicIndexHeading}>
-      <div className={s.parts()}>
-        {liveParts.map((part, i) => {
-          const numbered = part.chapters.map((chapter, i) => ({ chapter, no: i + 1 }));
-          const [open, soon] = partition(numbered, ({ chapter }) => chapter.status === "live");
-          return (
-            <section key={part.id} className={s.part()}>
-              {part.heroImage && (
-                <img src={part.heroImage} alt="" aria-hidden="true" loading="lazy" decoding="async" className={s.backdrop()} />
-              )}
-              <div className={container()}>
-                {/* The heading opens the first band, so the footer begins on the band, not a plain strip above it. */}
-                {i === 0 && <div className={s.heading()}>{footer.topicIndexHeading}</div>}
-                <AppLink href={`/${part.slug}/`} className={s.partTitle()}>
-                  {part.title}
-                </AppLink>
-                <div className={s.grid()}>
-                  {open.map(({ chapter, no }) => (
-                    <ChapterColumn key={chapter.id} chapter={chapter} no={no} numbers={numbers} />
-                  ))}
-                  {soon.length > 0 && (
-                    <div>
-                      <div className={s.chapterNo()}>
-                        {soon.length} {footer.soonCountSuffix}
-                      </div>
-                      <h3 className={s.chapterTitle()}>{footer.soonHeading}</h3>
-                      <ul className={s.list()}>
-                        {soon.map(({ chapter, no }) => (
-                          <li key={chapter.id} className={s.soonItem()}>
-                            {footer.chapterPrefix} {no} · {chapter.title}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </section>
-          );
-        })}
-      </div>
-    </nav>
+    <div>
+      <div className={s.chapterNo()}>{chapterLabel}</div>
+      <h3 className={s.chapterTitle()}>{title}</h3>
+      <ol className={s.list()}>{sectionItems}</ol>
+    </div>
   );
 }
 
-function ChapterColumn({ chapter, no, numbers }: { chapter: ChapterNode; no: number; numbers: Record<string, number> }) {
-  const sections = chapter.sections.filter((sec) => sec.status === "live");
-
+/** Chapters not open yet, listed by number and title without links; nothing when every chapter is open. */
+function SoonChapters({ soonChapters }: { readonly soonChapters: readonly NumberedChapter[] }) {
+  if (isEmpty(soonChapters)) return null;
+  const soonCountLabel = `${soonChapters.length} ${soonCountSuffix}`;
+  const soonItems = soonChapters.map(({ chapter: { id, title }, chapterNumber }) => (
+    <li key={id} className={s.soonItem()}>
+      {`${chapterPrefix} ${chapterNumber} · ${title}`}
+    </li>
+  ));
   return (
     <div>
-      <div className={s.chapterNo()}>
-        {footer.chapterPrefix} {no} · {sections.length} {footer.sectionCountSuffix}
-      </div>
-      <h3 className={s.chapterTitle()}>{chapter.title}</h3>
-      <ol className={s.list()}>
-        {sections.map((sec) => (
-          <li key={sec.id} className={s.item()}>
-            <span className={s.num()}>{numbers[sec.id]}</span>
-            <AppLink href={getSectionUrl(sec)} className={s.link()}>
-              {sec.title}
-            </AppLink>
-          </li>
-        ))}
-      </ol>
+      <div className={s.chapterNo()}>{soonCountLabel}</div>
+      <h3 className={s.chapterTitle()}>{soonHeading}</h3>
+      <ul className={s.list()}>{soonItems}</ul>
     </div>
+  );
+}
+
+/** The part's illustration behind its band, when it has one. */
+function PartBackdrop({ heroImage }: { readonly heroImage?: string }) {
+  if (!heroImage) return null;
+  return <img src={heroImage} alt="" aria-hidden="true" loading="lazy" decoding="async" className={s.backdrop()} />;
+}
+
+/** The index heading opens the first band, so the footer begins on the band, not a plain strip above it. */
+function IndexHeading({ isFirstBand }: { readonly isFirstBand: boolean }) {
+  if (!isFirstBand) return null;
+  return <div className={s.heading()}>{topicIndexHeading}</div>;
+}
+
+interface PartBandProps {
+  readonly part: PartNode;
+  readonly isFirstBand: boolean;
+  readonly sectionNumbers: SectionNumbers;
+}
+
+function PartBand({ part, isFirstBand, sectionNumbers }: PartBandProps) {
+  const { slug, title, heroImage, chapters } = part;
+  const partUrl = `/${slug}/`;
+  const numberedChapters = chapters.map(numberChapter);
+  const [openChapters, soonChapters] = partition(numberedChapters, ({ chapter }) => isLive(chapter));
+  const chapterColumns = openChapters.map(({ chapter, chapterNumber }) => (
+    <ChapterColumn key={chapter.id} chapter={chapter} chapterNumber={chapterNumber} sectionNumbers={sectionNumbers} />
+  ));
+  return (
+    <section className={s.part()}>
+      <PartBackdrop heroImage={heroImage} />
+      <div className={container()}>
+        <IndexHeading isFirstBand={isFirstBand} />
+        <AppLink href={partUrl} className={s.partTitle()}>
+          {title}
+        </AppLink>
+        <div className={s.grid()}>
+          {chapterColumns}
+          <SoonChapters soonChapters={soonChapters} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Every open topic in the footer, grouped by part, then chapter; numbered as on the home page. */
+export function FooterTopicIndex() {
+  const sectionNumbers: SectionNumbers = fromPairs(getLiveSections().map(sectionNumberPair));
+  const liveParts = OPENLOGIC_PARTS.filter(isLive);
+  const partBands = liveParts.map((part, partIndex) => (
+    <PartBand key={part.id} part={part} isFirstBand={partIndex === 0} sectionNumbers={sectionNumbers} />
+  ));
+  return (
+    <nav aria-label={topicIndexHeading}>
+      <div className={s.parts()}>{partBands}</div>
+    </nav>
   );
 }

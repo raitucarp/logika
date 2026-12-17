@@ -7,19 +7,33 @@ import { FooterTopicIndex } from "./footer/FooterTopicIndex";
 import { SupportQr } from "./SupportQr";
 import { siteFooter as s } from "./SiteFooter.styles";
 
+const { footer } = navCopy;
+
+const pageLinkItemOf = ({ href, label }: (typeof footer.pageLinks)[number]) => (
+  <li key={href}>
+    <AppLink href={href} className="hover:text-primary hover:underline">
+      {label}
+    </AppLink>
+  </li>
+);
+
 export function SiteFooter() {
-  const { footer } = navCopy;
+  const contentClassName = cn(container(), "mt-10 space-y-10");
+  const descriptionClassName = text({ className: "mt-2" });
+  const creatorClassName = text({ size: "sm", className: "mt-3" });
+  const supportCaptionClassName = text({ size: "sm" });
+  const pageLinkItems = footer.pageLinks.map(pageLinkItemOf);
 
   return (
     <footer className={s.root()}>
       {/* Full width, so each part's band and backdrop run edge to edge; its own content keeps the container. */}
       <FooterTopicIndex />
-      <div className={cn(container(), "mt-10 space-y-10")}>
+      <div className={contentClassName}>
         <div className={s.grid()}>
           <div>
             <div className="font-display text-xl font-bold">{footer.brandName}</div>
-            <p className={text({ className: "mt-2" })}>{footer.brandDescription}</p>
-            <p className={text({ size: "sm", className: "mt-3" })}>
+            <p className={descriptionClassName}>{footer.brandDescription}</p>
+            <p className={creatorClassName}>
               {footer.creatorPrefix} {footer.creatorName} (
               <AppLink href="/tentang/" className={s.accentLink({ kind: "inline" })}>
                 {footer.creatorHandle}
@@ -30,15 +44,7 @@ export function SiteFooter() {
 
           <div>
             <div className={s.columnHeading()}>{footer.pagesHeading}</div>
-            <ul className={s.links()}>
-              {footer.pageLinks.map((item) => (
-                <li key={item.href}>
-                  <AppLink href={item.href} className="hover:text-primary hover:underline">
-                    {item.label}
-                  </AppLink>
-                </li>
-              ))}
-            </ul>
+            <ul className={s.links()}>{pageLinkItems}</ul>
           </div>
 
           <div className="sm:col-span-2 lg:col-span-1">
@@ -46,7 +52,7 @@ export function SiteFooter() {
             <div className={s.support()}>
               <SupportQr />
               <div className="space-y-2">
-                <p className={text({ size: "sm" })}>{footer.supportCaption}</p>
+                <p className={supportCaptionClassName}>{footer.supportCaption}</p>
                 <a href={footer.supportUrl} target="_blank" rel="noreferrer" className={s.accentLink()}>
                   {footer.supportLinkLabel}
                 </a>

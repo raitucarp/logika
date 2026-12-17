@@ -11,31 +11,48 @@ import { ambientBackdrop as s } from "./AmbientBackdrop.styles";
  * 3. Smooth spring-interpolated mouse-follow spotlight aura that illuminates the grid.
  * 4. Hairline top scroll-progress indicator.
  */
-export function AmbientBackdrop() {
-  const mouseX = useMotionValue(-600);
-  const mouseY = useMotionValue(-600);
+const OFFSCREEN_POINTER = -600;
+const SPOTLIGHT_SPRING = { stiffness: 120, damping: 24, mass: 0.5 };
+const PROGRESS_SPRING = { stiffness: 180, damping: 30 };
+const SCROLL_RANGE = [0, 1];
+const TOP_ORB_DRIFT = [0, -140];
+const BOTTOM_ORB_DRIFT = [0, 120];
+const PASSIVE_LISTENER = { passive: true };
 
-  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 24, mass: 0.5 });
-  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 24, mass: 0.5 });
-
-  const { scrollYProgress } = useScroll();
-  const orbTopY = useTransform(scrollYProgress, [0, 1], [0, -140]);
-  const orbBottomY = useTransform(scrollYProgress, [0, 1], [0, 120]);
-  const progressScaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 30 });
+/** A spotlight position that eases after the pointer. */
+function usePointerSpotlight() {
+  const pointerX = useMotionValue(OFFSCREEN_POINTER);
+  const pointerY = useMotionValue(OFFSCREEN_POINTER);
+  const spotlightX = useSpring(pointerX, SPOTLIGHT_SPRING);
+  const spotlightY = useSpring(pointerY, SPOTLIGHT_SPRING);
 
   useEffect(() => {
-    const handleMove = (e: PointerEvent) => {
-      mouseX.set(e.clientX);
-      mouseY.set(e.clientY);
+    const handlePointerMove = ({ clientX, clientY }: PointerEvent) => {
+      pointerX.set(clientX);
+      pointerY.set(clientY);
     };
-    window.addEventListener("pointermove", handleMove, { passive: true });
-    return () => window.removeEventListener("pointermove", handleMove);
-  }, [mouseX, mouseY]);
+    window.addEventListener("pointermove", handlePointerMove, PASSIVE_LISTENER);
+    return () => window.removeEventListener("pointermove", handlePointerMove);
+  }, [pointerX, pointerY]);
+
+  return { spotlightX, spotlightY };
+}
+
+export function AmbientBackdrop() {
+  const { spotlightX, spotlightY } = usePointerSpotlight();
+  const { scrollYProgress } = useScroll();
+  const orbTopY = useTransform(scrollYProgress, SCROLL_RANGE, TOP_ORB_DRIFT);
+  const orbBottomY = useTransform(scrollYProgress, SCROLL_RANGE, BOTTOM_ORB_DRIFT);
+  const progressScaleX = useSpring(scrollYProgress, PROGRESS_SPRING);
+  const progressStyle = { scaleX: progressScaleX };
+  const topOrbStyle = { y: orbTopY };
+  const bottomOrbStyle = { y: orbBottomY };
+  const spotlightStyle = { left: spotlightX, top: spotlightY };
 
   return (
     <>
       {/* Ultra-slim Scroll Progress Hairline at very top */}
-      <motion.div aria-hidden="true" className={s.progress()} style={{ scaleX: progressScaleX }} />
+      <motion.div aria-hidden="true" className={s.progress()} style={progressStyle} />
 
       {/* Fixed Atmospheric Backdrop Layer */}
       <div aria-hidden="true" className={s.layer()}>
@@ -43,16 +60,16 @@ export function AmbientBackdrop() {
         <div className={s.grid()} />
 
         {/* 2. Scroll-Parallax Ambient Gradient Orbs */}
-        <motion.div style={{ y: orbTopY }} className={s.orb({ place: "top" })}>
+        <motion.div style={topOrbStyle} className={s.orb({ place: "top" })}>
           <div className={s.glow({ at: "topRight" })} />
           <div className={s.glow({ at: "topLeft" })} />
         </motion.div>
-        <motion.div style={{ y: orbBottomY }} className={s.orb({ place: "bottom" })}>
+        <motion.div style={bottomOrbStyle} className={s.orb({ place: "bottom" })}>
           <div className={s.glow({ at: "bottom" })} />
         </motion.div>
 
         {/* 3. Interactive Mouse-Follow Soft Spotlight Aura */}
-        <motion.div className={s.spotlight()} style={{ left: smoothX, top: smoothY }} />
+        <motion.div className={s.spotlight()} style={spotlightStyle} />
       </div>
     </>
   );

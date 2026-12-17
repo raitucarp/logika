@@ -14,29 +14,32 @@ import { gamificationAtom, xpToastAtom } from "@/store/atoms";
 export function GameStarsSync() {
   const [gamification, setGamification] = useAtom(gamificationAtom);
   const setToast = useSetAtom(xpToastAtom);
-  const latest = useRef(gamification);
+  const latestSnapshotRef = useRef(gamification);
 
   useEffect(() => {
-    latest.current = gamification;
+    latestSnapshotRef.current = gamification;
   }, [gamification]);
 
-  useEffect(
-    () =>
-      subscribeProgress(async () => {
-        if (!latest.current.hydrated) return;
-        const res = await refreshGamification(latest.current);
-        latest.current = res.snapshot;
-        setGamification(res.snapshot);
-        if (res.newlyEarnedXp <= 0 && res.newBadges.length === 0) return;
-        setToast({
-          id: Date.now(),
-          title: gamificationCopy.toast.starsTitle,
-          xp: res.newlyEarnedXp,
-          badgeName: res.newBadges[0]?.name,
-        });
-      }),
-    [setGamification, setToast],
-  );
+  useEffect(() => {
+    const recountAfterGameSave = async () => {
+      const { current: latestSnapshot } = latestSnapshotRef;
+      if (!latestSnapshot.hydrated) return;
+      const { snapshot, newlyEarnedXp, newBadges } = await refreshGamification(latestSnapshot);
+      latestSnapshotRef.current = snapshot;
+      setGamification(snapshot);
+      const [firstNewBadge] = newBadges;
+      const hasEarnedSomething = newlyEarnedXp > 0 || newBadges.length > 0;
+      if (!hasEarnedSomething) return;
+      const earnedToast = {
+        id: Date.now(),
+        title: gamificationCopy.toast.starsTitle,
+        xp: newlyEarnedXp,
+        badgeName: firstNewBadge?.name,
+      };
+      setToast(earnedToast);
+    };
+    return subscribeProgress(recountAfterGameSave);
+  }, [setGamification, setToast]);
 
   return null;
 }
