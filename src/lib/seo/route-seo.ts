@@ -2,105 +2,124 @@ import type { Metadata } from "next";
 import type { FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
 import type { TopicContent } from "@/data/topic-schema";
 import { FORMAT_SEQUENCE, getSectionUrl } from "@/data/catalog";
-import navCopy from "@/data/copy/navigation.json";
 import seoCopy from "@/data/copy/seo.json";
-import { buildPageMetadata } from "./page-metadata";
-import { breadcrumbJsonLd, faqJsonLd, learningResourceJsonLd, type Crumb } from "./json-ld";
+import { buildPageMetadata, type PageType } from "./page-metadata";
+import { breadcrumbJsonLd, faqJsonLd, learningResourceJsonLd } from "./json-ld";
+import {
+  HOME_CRUMB,
+  crumbOf,
+  formatCopy,
+  pageLinkOf,
+  partCopy,
+  partPath,
+  searchTitle,
+  sectionDescription,
+  slashed,
+} from "./route-seo-copy";
 import { markdownPathFor } from "./urls";
 
-/** Canonical paths always end with "/" because the export uses trailingSlash. */
-const slashed = (path: string) => (path.endsWith("/") ? path : `${path}/`);
-const home: Crumb = { name: navCopy.sectionPage.breadcrumbHome, path: "/" };
-const partPath = (part: PartNode) => `/${part.slug}/`;
-
-/**
- * Search titles and descriptions say what a page teaches, in plain words; how it is
- * presented (a story, a game) comes second. Pages without their own copy fall back to the catalog.
- */
-const seoPages = seoCopy.pages;
-const partCopy = (part: PartNode) => (seoPages.parts as Record<string, { title: string; description: string }>)[part.slug];
-const sectionDescription = (section: SectionNode) =>
-  (seoPages.sections as Record<string, string>)[section.slug] ?? section.summary;
-const formatCopy = (fmt: FormatDefinition) =>
-  (seoPages.formats as Record<string, { label: string; note: string }>)[fmt.slug] ?? { label: fmt.title, note: fmt.description };
-
-export function partSeo(part: PartNode): { metadata: Metadata; jsonLd: object[] } {
-  return {
-    metadata: buildPageMetadata({
-      title: partCopy(part)?.title ?? part.title,
-      description: partCopy(part)?.description ?? part.description,
-      path: partPath(part),
-      imageKey: part.slug,
-      imageAlt: part.realmName,
-    }),
-    jsonLd: [breadcrumbJsonLd([home, { name: part.title }])],
-  };
+export interface RouteSeo {
+  readonly metadata: Metadata;
+  readonly jsonLd: object[];
 }
 
-/** Shown title plus the textbook term in brackets, so searches for the term still find the page. */
-const searchTitle = (section: SectionNode) =>
-  section.formalTitle ? `${section.title} (${section.formalTitle})` : section.title;
+const { sectionTitleSuffix, formatTitleSeparator } = seoCopy.pages;
+const FAQ_FORMAT_SLUG = "faq";
 
-export function sectionSeo(part: PartNode, section: SectionNode, topic?: TopicContent) {
-  const path = slashed(getSectionUrl(section));
-  const description = sectionDescription(section);
-  const metadata = buildPageMetadata({
-    title: `${searchTitle(section)}${seoPages.sectionTitleSuffix}`,
-    description,
-    path,
-    imageKey: section.slug,
-    imageAlt: section.title,
-    markdownPath: topic ? markdownPathFor(path) : undefined,
-  });
-  const jsonLd = [
-    breadcrumbJsonLd([home, { name: part.title, path: partPath(part) }, { name: section.title }]),
-    learningResourceJsonLd({
-      name: section.title,
-      description,
-      path,
-      imageKey: section.slug,
-      teaches: topic?.concepts.map((c) => c.label),
-      isPartOf: { name: part.title, path: partPath(part) },
-      hasPart: FORMAT_SEQUENCE.map((f) => ({ name: formatCopy(f).label, path: slashed(getSectionUrl(section, f.slug)) })),
-      sourceUrl: topic?.githubUrl,
-    }),
-  ];
+const conceptLabelsOf = (topic: TopicContent | undefined) => topic?.concepts.map(({ label }) => label);
+
+const formatLinkOf = (section: SectionNode) => (formatDefinition: FormatDefinition) => {
+  const { slug } = formatDefinition;
+  const { label } = formatCopy(formatDefinition);
+  const formatUrl = getSectionUrl(section, slug);
+  const formatPath = slashed(formatUrl);
+  return pageLinkOf(label, formatPath);
+};
+
+export function partSeo(part: PartNode): RouteSeo {
+  const { slug, title: partTitle, description: partDescription, realmName } = part;
+  const ownCopy = partCopy(part);
+  const title = ownCopy?.title ?? partTitle;
+  const description = ownCopy?.description ?? partDescription;
+  const path = partPath(part);
+  const imageKey = slug;
+  const imageAlt = realmName;
+  const pageMetadataInput = { title, description, path, imageKey, imageAlt };
+  const metadata = buildPageMetadata(pageMetadataInput);
+  const partCrumb = crumbOf(partTitle);
+  const crumbs = [HOME_CRUMB, partCrumb];
+  const breadcrumbLd = breadcrumbJsonLd(crumbs);
+  const jsonLd = [breadcrumbLd];
   return { metadata, jsonLd };
 }
 
-export function formatSeo(part: PartNode, section: SectionNode, fmt: FormatDefinition, topic?: TopicContent) {
-  const path = slashed(getSectionUrl(section, fmt.slug));
-  const sectionPath = slashed(getSectionUrl(section));
-  const { label, note } = formatCopy(fmt);
-  const title = `${searchTitle(section)}${seoPages.formatTitleSeparator}${label}`;
+const partLinkOf = (part: PartNode) => {
+  const { title } = part;
+  const path = partPath(part);
+  return pageLinkOf(title, path);
+};
+
+export function sectionSeo(part: PartNode, section: SectionNode, topic?: TopicContent): RouteSeo {
+  const { slug, title: sectionTitle } = section;
+  const sectionUrl = getSectionUrl(section);
+  const path = slashed(sectionUrl);
+  const description = sectionDescription(section);
+  const title = `${searchTitle(section)}${sectionTitleSuffix}`;
+  const imageKey = slug;
+  const imageAlt = sectionTitle;
+  const markdownPath = topic ? markdownPathFor(path) : undefined;
+  const pageMetadataInput = { title, description, path, imageKey, imageAlt, markdownPath };
+  const metadata = buildPageMetadata(pageMetadataInput);
+  const partLink = partLinkOf(part);
+  const sectionCrumb = crumbOf(sectionTitle);
+  const crumbs = [HOME_CRUMB, partLink, sectionCrumb];
+  const name = sectionTitle;
+  const teaches = conceptLabelsOf(topic);
+  const isPartOf = partLink;
+  const hasPart = FORMAT_SEQUENCE.map(formatLinkOf(section));
+  const sourceUrl = topic?.githubUrl;
+  const learningResourceInput = { name, description, path, imageKey, teaches, isPartOf, hasPart, sourceUrl };
+  const breadcrumbLd = breadcrumbJsonLd(crumbs);
+  const learningResourceLd = learningResourceJsonLd(learningResourceInput);
+  const jsonLd = [breadcrumbLd, learningResourceLd];
+  return { metadata, jsonLd };
+}
+
+export function formatSeo(
+  part: PartNode,
+  section: SectionNode,
+  formatDefinition: FormatDefinition,
+  topic?: TopicContent
+): RouteSeo {
+  const { slug: sectionSlug, title: sectionTitle } = section;
+  const { slug: formatSlug } = formatDefinition;
+  const formatUrl = getSectionUrl(section, formatSlug);
+  const path = slashed(formatUrl);
+  const sectionUrl = getSectionUrl(section);
+  const sectionPath = slashed(sectionUrl);
+  const { label, note } = formatCopy(formatDefinition);
+  const title = `${searchTitle(section)}${formatTitleSeparator}${label}`;
   const description = `${sectionDescription(section)} ${note}`;
-  const metadata = buildPageMetadata({
-    title,
-    description,
-    path,
-    imageKey: section.slug,
-    imageAlt: section.title,
-    type: "article",
-    markdownPath: topic ? markdownPathFor(sectionPath) : undefined,
-  });
-  const jsonLd: object[] = [
-    breadcrumbJsonLd([
-      home,
-      { name: part.title, path: partPath(part) },
-      { name: section.title, path: sectionPath },
-      { name: label },
-    ]),
-    learningResourceJsonLd({
-      name: title,
-      description,
-      path,
-      imageKey: section.slug,
-      resourceType: label,
-      teaches: topic?.concepts.map((c) => c.label),
-      isPartOf: { name: section.title, path: sectionPath },
-      sourceUrl: topic?.githubUrl,
-    }),
-    ...(fmt.slug === "faq" && topic ? [faqJsonLd(topic.faq.items)] : []),
-  ];
+  const imageKey = sectionSlug;
+  const imageAlt = sectionTitle;
+  const type: PageType = "article";
+  const markdownPath = topic ? markdownPathFor(sectionPath) : undefined;
+  const pageMetadataInput = { title, description, path, imageKey, imageAlt, type, markdownPath };
+  const metadata = buildPageMetadata(pageMetadataInput);
+  const partLink = partLinkOf(part);
+  const sectionLink = pageLinkOf(sectionTitle, sectionPath);
+  const formatCrumb = crumbOf(label);
+  const crumbs = [HOME_CRUMB, partLink, sectionLink, formatCrumb];
+  const name = title;
+  const resourceType = label;
+  const teaches = conceptLabelsOf(topic);
+  const isPartOf = sectionLink;
+  const sourceUrl = topic?.githubUrl;
+  const learningResourceInput = { name, description, path, imageKey, resourceType, teaches, isPartOf, sourceUrl };
+  const isFaqPage = formatSlug === FAQ_FORMAT_SLUG;
+  const faqLd = isFaqPage && topic ? [faqJsonLd(topic.faq.items)] : [];
+  const breadcrumbLd = breadcrumbJsonLd(crumbs);
+  const learningResourceLd = learningResourceJsonLd(learningResourceInput);
+  const jsonLd = [breadcrumbLd, learningResourceLd, ...faqLd];
   return { metadata, jsonLd };
 }
