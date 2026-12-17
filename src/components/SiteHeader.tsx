@@ -2,11 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { useAtom } from "jotai";
-import { GiCompass, GiTreasureMap, GiTrophyCup, GiCampfire, GiSparkles } from "react-icons/gi";
-import { PiSunDuotone, PiMoonStarsDuotone, PiSlidersHorizontalDuotone, PiListBold } from "react-icons/pi";
-import { gamificationAtom, settingsDrawerOpenAtom, themeSettingsAtom } from "@/store/atoms";
+import { PiSlidersHorizontalDuotone, PiListBold } from "react-icons/pi";
+import { gamificationAtom, settingsDrawerOpenAtom, themeSettingsAtom, type ColorMode } from "@/store/atoms";
 import { getRankForXp } from "@/lib/gamification";
-import { AppLink } from "@/components/ui/primitives";
 import { container } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
 import navCopy from "@/data/copy/navigation.json";
@@ -14,105 +12,78 @@ import { siteHeader as s } from "./SiteHeader.styles";
 import { TopicJumpDropdown } from "./header/TopicJumpDropdown";
 import { MobileNavDrawer } from "./header/MobileNavDrawer";
 import { AppearanceDrawer } from "./header/AppearanceDrawer";
+import { BrandLink, HeaderNavLinks, HeaderStats, OtherModeIcon } from "./header/HeaderParts";
 
-export function SiteHeader({ currentSectionId }: { currentSectionId?: string }) {
-  const [theme, setTheme] = useAtom(themeSettingsAtom);
-  const [gamification] = useAtom(gamificationAtom);
-  const [drawerOpen, setDrawerOpen] = useAtom(settingsDrawerOpenAtom);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const rank = getRankForXp(gamification.totalXp);
+const { mobileMenuAria, themeToggleAria, appearanceAria, appearanceLabel } = navCopy.headerActions;
 
+const otherModeOf = (mode: ColorMode): ColorMode => (mode === "light" ? "dark" : "light");
+
+/** Escape closes whatever the header has open: the appearance drawer, the topic menu, the mobile menu. */
+function useEscapeClosesAll(isAnythingOpen: boolean, closeAll: () => void) {
   useEffect(() => {
-    if (!drawerOpen && !dropdownOpen && !mobileMenuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setDrawerOpen(false);
-        setDropdownOpen(false);
-        setMobileMenuOpen(false);
-      }
+    if (!isAnythingOpen) return;
+    const handleKeyDown = ({ key }: KeyboardEvent) => {
+      if (key === "Escape") closeAll();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [drawerOpen, dropdownOpen, mobileMenuOpen, setDrawerOpen]);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isAnythingOpen, closeAll]);
+}
+
+export function SiteHeader({ currentSectionId }: { readonly currentSectionId?: string }) {
+  const [theme, setTheme] = useAtom(themeSettingsAtom);
+  const [{ totalXp, streakDays }] = useAtom(gamificationAtom);
+  const [isDrawerOpen, setDrawerOpen] = useAtom(settingsDrawerOpenAtom);
+  const [isDropdownOpen, setDropdownOpen] = useState(false);
+  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { current: currentRank } = getRankForXp(totalXp);
+  const isAnythingOpen = isDrawerOpen || isDropdownOpen || isMobileMenuOpen;
+  const closeAll = React.useCallback(() => {
+    setDrawerOpen(false);
+    setDropdownOpen(false);
+    setMobileMenuOpen(false);
+  }, [setDrawerOpen]);
+  useEscapeClosesAll(isAnythingOpen, closeAll);
+
+  const openMobileMenu = () => setMobileMenuOpen(true);
+  const closeMobileMenu = () => setMobileMenuOpen(false);
+  const openDrawer = () => setDrawerOpen(true);
+  const toggleMode = () => setTheme((currentTheme) => ({ ...currentTheme, mode: otherModeOf(currentTheme.mode) }));
+  const barClassName = cn(container(), s.bar());
+  const mobileMenuClassName = s.control({ className: "lg:hidden" });
 
   return (
     <>
       <header className={s.root()}>
-        <div className={cn(container(), s.bar())}>
+        <div className={barClassName}>
           <div className={s.cluster()}>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              className={s.control({ className: "lg:hidden" })}
-              aria-label={navCopy.headerActions.mobileMenuAria}
-            >
+            <button type="button" onClick={openMobileMenu} className={mobileMenuClassName} aria-label={mobileMenuAria}>
               <PiListBold className="h-4 w-4" />
             </button>
-            <AppLink href="/" className={s.brand()}>
-              <span className={s.logoMark()}>
-                <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none">
-                  <circle cx="12.5" cy="16" r="7.5" stroke="currentColor" strokeWidth="2.2" />
-                  <circle cx="19.5" cy="16" r="7.5" stroke="rgba(255,255,255,0.75)" strokeWidth="2.2" />
-                </svg>
-              </span>
-              <div className="leading-tight whitespace-nowrap">
-                <span className={s.brandName()}>{navCopy.brand.name}</span>
-                <span className={s.tagline()}>{navCopy.brand.tagline}</span>
-              </div>
-            </AppLink>
+            <BrandLink />
           </div>
 
           <nav className={s.nav()}>
-            {navCopy.headerNav.map((item) => (
-              <AppLink key={item.href} href={item.href} className={s.navLink()}>
-                {item.icon === "map" && <GiTreasureMap className={s.navIcon({ icon: "map" })} />}
-                {item.icon === "compass" && <GiCompass className={s.navIcon({ icon: "compass" })} />}
-                {item.label}
-              </AppLink>
-            ))}
-            <TopicJumpDropdown open={dropdownOpen} setOpen={setDropdownOpen} currentSectionId={currentSectionId} />
+            <HeaderNavLinks />
+            <TopicJumpDropdown open={isDropdownOpen} setOpen={setDropdownOpen} currentSectionId={currentSectionId} />
           </nav>
 
           <div className={s.cluster()}>
-            <AppLink
-              href="/profil/"
-              className={s.stats()}
-              title={`${navCopy.headerActions.rankTitlePrefix}${rank.current.title}`}
-            >
-              <span className={s.stat({ kind: "points" })}>
-                <GiSparkles className={s.statIcon()} /> {gamification.totalXp} {navCopy.headerActions.pointsUnit}
-              </span>
-              <span className="opacity-30 hidden sm:inline">|</span>
-              <span className={s.stat({ kind: "streak" })}>
-                <GiCampfire className={s.statIcon()} /> {gamification.streakDays} {navCopy.headerActions.streakUnit}
-              </span>
-              <GiTrophyCup className={s.trophy()} />
-            </AppLink>
+            <HeaderStats rankTitle={currentRank.title} totalXp={totalXp} streakDays={streakDays} />
 
-            <button
-              type="button"
-              onClick={() => setTheme((t) => ({ ...t, mode: t.mode === "light" ? "dark" : "light" }))}
-              className={s.control()}
-              aria-label={navCopy.headerActions.themeToggleAria}
-            >
-              {theme.mode === "light" ? <PiMoonStarsDuotone className="h-4 w-4" /> : <PiSunDuotone className="h-4 w-4 text-gold" />}
+            <button type="button" onClick={toggleMode} className={s.control()} aria-label={themeToggleAria}>
+              <OtherModeIcon mode={theme.mode} />
             </button>
 
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              className={s.control({ shape: "label" })}
-              aria-label={navCopy.headerActions.appearanceAria}
-            >
+            <button type="button" onClick={openDrawer} className={s.control({ shape: "label" })} aria-label={appearanceAria}>
               <PiSlidersHorizontalDuotone className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{navCopy.headerActions.appearanceLabel}</span>
+              <span className="hidden sm:inline">{appearanceLabel}</span>
             </button>
           </div>
         </div>
       </header>
 
-      <MobileNavDrawer open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
+      <MobileNavDrawer open={isMobileMenuOpen} onClose={closeMobileMenu} />
       <AppearanceDrawer />
     </>
   );
