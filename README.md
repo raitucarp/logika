@@ -62,7 +62,7 @@ Di beranda, pilihan "Semua Bab Terbit" menampilkan setiap bab sebagai satu rak y
 
 ## Menjalankan secara lokal
 
-Butuh Node.js 20.9 atau lebih baru (alur terbit otomatis memakai Node.js 22).
+Butuh Node.js 20.9 atau lebih baru untuk menjalankan situs, dan Node.js 24.15 atau lebih baru untuk menjalankan test (alur terbit otomatis memakai Node.js 24).
 
 ```bash
 git clone https://github.com/raitucarp/logika.git
@@ -79,12 +79,23 @@ Buka `http://localhost:3000`.
 | `npm run build` | Ekspor statis ke folder `out/` |
 | `npm run lint` | Pemeriksaan ESLint |
 | `npm run check:lines` | Memastikan setiap berkas kode di bawah 150 baris |
+| `npm test` | Test unit dan snapshot (Vitest) untuk logika poin, lencana, kurikulum, SEO, dan teks LLM |
+| `npm run test:e2e` | Membangun situs, lalu test end-to-end di Chromium (Playwright): rute, permainan, diorama, gamifikasi, SEO |
+| `npm run test:e2e:baseline` | Membangun situs, lalu mengambil ulang gambar acuan diorama dari kode saat ini |
 | `npm run build:world` | Menggambar ulang peta Benua Nalar dari `src/data/catalog/world.json` |
 | `node scripts/curriculum/build-curriculum.mjs` | Membangun ulang graf kurikulum dari naskah Open Logic di folder `OpenLogic/` (salinan lokal, tidak ikut repo) |
 | `node scripts/gamification/weigh-sections.mjs` | Menghitung ulang bobot poin setiap bagian dari naskah Open Logic, babak permainan, dan tantangan lab (jalankan setiap kali bagian baru terbit) |
 | `node scripts/brand/render-og.mjs` | Membuat gambar pratinjau sosial setiap bagian dari ilustrasi utamanya |
 
 Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub Pages lewat [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+
+## Pengujian
+
+- **Test unit dan snapshot** (`tests/unit/`, Vitest) memeriksa perilaku logika di `src/lib`. Snapshot menyimpan contoh keluaran lengkap (llms.txt, metadata satu halaman, kelangkaan lencana) dan sidik jari keluaran sisanya (metadata 612 halaman format, nilai poin setiap bab), sehingga perubahan sekecil apa pun di mana pun ikut terdeteksi. Bila perubahan memang disengaja, perbarui snapshot dengan `npx vitest run -u`.
+- **Test end-to-end** (`tests/e2e/`, Playwright) membuka hasil `npm run build` di Chromium. Folder `out/` disajikan di port 3200 dengan cara yang sama seperti GitHub Pages, jadi yang diuji adalah situs yang benar-benar terbit. Untuk menguji server lain, misalnya server pengembangan, setel `E2E_BASE_URL`. Setiap halaman diperiksa agar tampil tanpa galat konsol atau permintaan gagal. Setiap permainan dan diorama diperiksa agar benar-benar tergambar, dan setiap diorama dibandingkan dengan gambar acuan (papan permainan tidak, karena bayangan awan di atasnya terus bergeser). Adegan 3D digambar dengan WebGL perangkat lunak, jadi dijalankan satu per satu (sekitar setengah jam untuk semuanya); untuk pemeriksaan halaman saja, jalankan `npx playwright test --project=halaman` setelah `npm run build`. Alur gamifikasi diperiksa dari menandai format selesai sampai memulihkan cadangan.
+- Gambar acuan disimpan lokal di `.e2e-baselines/` dan tidak ikut repo. Ambil acuannya dari kode sebelum perubahan (`npm run test:e2e:baseline`), lalu bandingkan setelahnya (`npm run test:e2e`).
+- Secara bawaan, test rute membuka satu format per bagian secara bergiliran. Untuk membuka ke-17 format di setiap bagian, setel `E2E_ALL_FORMATS=1` (PowerShell: `$env:E2E_ALL_FORMATS=1; npm run test:e2e`).
+- Alur terbit otomatis menjalankan `npm test` sebelum membangun situs.
 
 ## Struktur folder
 
@@ -109,6 +120,8 @@ src/
   store/            State global (Jotai)
 public/images/      Ilustrasi setiap bagian, lencana, dan gambar situs
 public/og/          Gambar pratinjau sosial per bagian
+tests/unit/         Test unit dan snapshot (Vitest)
+tests/e2e/          Test end-to-end di peramban (Playwright)
 scripts/            Pemeriksa panjang berkas, pembuat ikon/gambar OG, generator peta, dan pembangun graf kurikulum
 ```
 
