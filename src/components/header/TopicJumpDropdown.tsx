@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, type RefObject } from "react";
+import React, { useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PiCaretDownBold } from "react-icons/pi";
 import { match } from "ts-pattern";
 import { getAllSectionsForDropdown, getSectionUrl } from "@/data/catalog";
 import { AppLink } from "@/components/ui/primitives";
 import { pill } from "@/components/ui/recipes";
+import { useDismissOnOutside } from "@/components/ui/useDismissOnOutside";
 import { cn } from "@/lib/utils";
 import navCopy from "@/data/copy/navigation.json";
 import { topicJump as s } from "./TopicJumpDropdown.styles";
@@ -17,27 +18,6 @@ const MENU_SHOWN = { opacity: 1, y: 0, scale: 1 };
 const MENU_LEAVING = { opacity: 0, y: 6, scale: 0.98 };
 
 type DropdownItem = ReturnType<typeof getAllSectionsForDropdown>[number];
-
-/** Closes the menu on a press outside it or on Escape, while it is open. */
-function useDismissOnOutside(rootRef: RefObject<HTMLDivElement | null>, isOpen: boolean, close: () => void) {
-  useEffect(() => {
-    if (!isOpen) return;
-    const handlePointerDown = ({ target }: PointerEvent) => {
-      const { current: root } = rootRef;
-      const isOutside = root !== null && target instanceof Node && !root.contains(target);
-      if (isOutside) close();
-    };
-    const handleKeyDown = ({ key }: KeyboardEvent) => {
-      if (key === "Escape") close();
-    };
-    document.addEventListener("pointerdown", handlePointerDown);
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [rootRef, isOpen, close]);
-}
 
 const StatusBadge = ({ isLive }: { readonly isLive: boolean }) =>
   match(isLive)
