@@ -8,10 +8,13 @@ import pagesCopy from "@/data/copy/pages.json";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 
 const { profil } = pagesCopy;
+const { metadataTitle, metadataDescription, eyebrow: eyebrowText, heading } = profil;
+const mainClassName = container({ width: "6xl", pad: "page", className: "flex-1" });
+const eyebrowClassName = eyebrow({ layout: "text", tone: "gold", weight: "bold" });
 
 export const metadata: Metadata = buildPageMetadata({
-  title: profil.metadataTitle,
-  description: profil.metadataDescription,
+  title: metadataTitle,
+  description: metadataDescription,
   path: "/profil/",
 });
 
@@ -19,10 +22,10 @@ export default function ProfilePage() {
   return (
     <div className={pageShell()}>
       <SiteHeader />
-      <main className={container({ width: "6xl", pad: "page", className: "flex-1" })}>
+      <main className={mainClassName}>
         <header className="mb-8">
-          <span className={eyebrow({ layout: "text", tone: "gold", weight: "bold" })}>{profil.eyebrow}</span>
-          <h1 className="mt-2 font-display text-4xl font-bold sm:text-5xl">{profil.heading}</h1>
+          <span className={eyebrowClassName}>{eyebrowText}</span>
+          <h1 className="mt-2 font-display text-4xl font-bold sm:text-5xl">{heading}</h1>
         </header>
         <SkillTreeView />
       </main>

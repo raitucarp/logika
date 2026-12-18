@@ -10,14 +10,21 @@ import pagesCopy from "@/data/copy/pages.json";
 import siteCopy from "@/data/copy/site.json";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 
+const { titleDefault, description } = siteCopy;
+const { topicPartPrefix } = pagesCopy.home;
+/** The topic explorer opens on set theory, the first part of the book. */
+const INITIAL_TOPIC_SCOPE = "himpunan";
+
 export const metadata = buildPageMetadata({
-  title: siteCopy.titleDefault,
-  description: siteCopy.description,
+  title: titleDefault,
+  description,
   path: "/",
   absoluteTitle: true,
 });
 
 export default function HomePage() {
+  const topicScopes = buildTopicScopes();
+  const topicCards = buildTopicCards(topicPartPrefix);
   return (
     <div className={pageShell()}>
       <SiteHeader />
@@ -25,7 +32,7 @@ export default function HomePage() {
       <main className="flex-1">
         <HomeHero />
 
-        <TopicExplorer scopes={buildTopicScopes()} cards={buildTopicCards(pagesCopy.home.topicPartPrefix)} initialScope="himpunan" />
+        <TopicExplorer scopes={topicScopes} cards={topicCards} initialScope={INITIAL_TOPIC_SCOPE} />
 
         <HomePortalCards />
       </main>

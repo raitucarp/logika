@@ -8,13 +8,14 @@ import pagesCopy from "@/data/copy/pages.json";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import seoCopy from "@/data/copy/seo.json";
 
-const { peta } = pagesCopy;
+const { metadataTitle, metadataDescription } = pagesCopy.peta;
+const { mapImage } = seoCopy.og;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: peta.metadataTitle,
-  description: peta.metadataDescription,
+  title: metadataTitle,
+  description: metadataDescription,
   path: "/peta/",
-  imageKey: seoCopy.og.mapImage,
+  imageKey: mapImage,
 });
 
 /** Full-bleed: the map runs edge to edge, and the notes and atlas below use the full width too. */

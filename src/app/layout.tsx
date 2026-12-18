@@ -30,29 +30,24 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrai
 export const metadata = SITE_METADATA;
 export const viewport = SITE_VIEWPORT;
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const fontClasses = [
-    fraunces.variable,
-    jakarta.variable,
-    newsreader.variable,
-    syne.variable,
-    bricolage.variable,
-    cormorant.variable,
-    jetbrains.variable,
-  ].join(" ");
+/** Applies the saved mode, palette and font before the first paint, so a dark reader never sees a light flash. */
+const SAVED_THEME_SCRIPT = { __html: `(function(){try{var raw=localStorage.getItem('logika-theme-settings-v1');if(!raw)return;var t=JSON.parse(raw);var r=document.documentElement;if(t.mode){r.setAttribute('data-mode',t.mode);if(t.mode==='dark')r.classList.add('dark');}if(t.palette)r.setAttribute('data-palette',t.palette);if(t.font)r.setAttribute('data-font',t.font);}catch(e){}})();` };
 
+const FONT_CLASS_NAMES = [
+  fraunces.variable,
+  jakarta.variable,
+  newsreader.variable,
+  syne.variable,
+  bricolage.variable,
+  cormorant.variable,
+  jetbrains.variable,
+].join(" ");
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="id" className={fontClasses} suppressHydrationWarning>
+    <html lang="id" className={FONT_CLASS_NAMES} suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var raw=localStorage.getItem('logika-theme-settings-v1');if(!raw)return;var t=JSON.parse(raw);var r=document.documentElement;if(t.mode){r.setAttribute('data-mode',t.mode);if(t.mode==='dark')r.classList.add('dark');}if(t.palette)r.setAttribute('data-palette',t.palette);if(t.font)r.setAttribute('data-font',t.font);}catch(e){}})();`,
-          }}
-        />
+        <script dangerouslySetInnerHTML={SAVED_THEME_SCRIPT} />
       </head>
       <body className="antialiased selection:bg-amber-300/40">
         <JsonLd data={WEBSITE_JSON_LD} />

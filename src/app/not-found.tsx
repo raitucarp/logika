@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { uniq, words } from "lodash-es";
+import { match } from "ts-pattern";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { EmptySetSecret } from "@/components/errors/EmptySetSecret";
@@ -15,15 +16,39 @@ const copy = errorsCopy.notFound;
 
 export const metadata: Metadata = { title: copy.metaTitle, robots: { index: false, follow: true } };
 
-const HINTS: PageHint[] = getLiveSections().map((sec) => ({
-  title: sec.shortTitle || sec.title,
-  href: getSectionUrl(sec),
-  keys: uniq(words(`${sec.slug} ${sec.chapterSlug}`, /[a-z0-9]+/g)).filter((w) => w.length > 2),
-}));
+const SLUG_WORD = /[a-z0-9]+/g;
+/** Words this short ("di", "ke") say nothing about which page was meant. */
+const MIN_KEY_LENGTH = 3;
 
-type Variant = "primary" | "outline" | "ghost";
+const HINTS: PageHint[] = getLiveSections().map((section) => {
+  const { shortTitle, title, slug, chapterSlug } = section;
+  const slugWords = uniq(words(`${slug} ${chapterSlug}`, SLUG_WORD));
+  return {
+    title: shortTitle || title,
+    href: getSectionUrl(section),
+    keys: slugWords.filter((slugWord) => slugWord.length >= MIN_KEY_LENGTH),
+  };
+});
+
+type ActionVariant = "primary" | "outline" | "ghost";
+
+/** The copy names a button style; an unknown name falls back to the quiet outline. */
+const actionVariantOf = (variant: string): ActionVariant =>
+  match(variant)
+    .with("primary", "outline", "ghost", (knownVariant) => knownVariant)
+    .otherwise(() => "outline");
+
+const actionLinks = copy.actions.map(({ href, label, variant }) => {
+  const actionClassName = button({ variant: actionVariantOf(variant), size: "mdPadded" });
+  return (
+    <AppLink key={href} href={href} className={actionClassName}>
+      {label}
+    </AppLink>
+  );
+});
 
 export default function NotFound() {
+  const missingFormula = <MissingFormula prefix={copy.formulaPrefix} suffix={copy.formulaSuffix} />;
   return (
     <div className={pageShell()}>
       <SiteHeader />
@@ -31,7 +56,7 @@ export default function NotFound() {
         code={copy.code}
         glyph="∅"
         eyebrow={copy.eyebrow}
-        formula={<MissingFormula prefix={copy.formulaPrefix} suffix={copy.formulaSuffix} />}
+        formula={missingFormula}
         heading={copy.heading}
         lead={copy.lead}
         image={copy.image}
@@ -39,11 +64,7 @@ export default function NotFound() {
         proofHeading={copy.proofHeading}
         proof={copy.proof}
         proofConclusion={copy.proofConclusion}
-        actions={copy.actions.map((a) => (
-          <AppLink key={a.href} href={a.href} className={button({ variant: a.variant as Variant, size: "mdPadded" })}>
-            {a.label}
-          </AppLink>
-        ))}
+        actions={actionLinks}
       >
         <NearestPages heading={copy.suggestHeading} hints={HINTS} />
         <EmptySetSecret />

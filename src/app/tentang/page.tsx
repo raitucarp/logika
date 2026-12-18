@@ -13,32 +13,48 @@ import site from "@/data/copy/site.json";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { about as s } from "./page.styles";
 
+const { metadata: aboutMetadata, hero, creator, sourceCredit } = aboutCopy;
+const { name: brandName } = navCopy.brand;
+const SITE_HOST = new URL(site.baseUrl).host;
+const MAIN_CLASS_NAME = container({ width: "5xl", pad: "page", className: "flex-1 space-y-10" });
+const HERO_CLASS_NAME = surface({ padding: "xl", className: s.hero() });
+const LEAD_CLASS_NAME = text({ className: "sm:text-base" });
+const FRAME_CLASS_NAME = surface({ radius: "2xl", padding: "frame", clip: true });
+const CREDIT_CLASS_NAME = surface({ variant: "inset", padding: "lg", className: s.credit() });
+
 export const metadata: Metadata = buildPageMetadata({
-  title: aboutCopy.metadata.title,
-  description: aboutCopy.metadata.description,
+  title: aboutMetadata.title,
+  description: aboutMetadata.description,
   path: "/tentang/",
 });
 
-export default function AboutPage() {
-  const { hero, creator, sourceCredit } = aboutCopy;
+/** A link that leaves the site, opened in a new tab. */
+function ExternalLink({ href, label }: { readonly href: string; readonly label: string }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className={s.extLink()}>
+      {label}
+    </a>
+  );
+}
 
+export default function AboutPage() {
   return (
     <div className={pageShell()}>
       <SiteHeader />
-      <main className={container({ width: "5xl", pad: "page", className: "flex-1 space-y-10" })}>
-        <header className={surface({ padding: "xl", className: s.hero() })}>
+      <main className={MAIN_CLASS_NAME}>
+        <header className={HERO_CLASS_NAME}>
           <div className="space-y-4 lg:col-span-7">
             <span className={s.badge()}>
               <GiSparkles className="h-3.5 w-3.5" /> {hero.badge}
             </span>
             <h1 className={s.title()}>{hero.heading}</h1>
-            <p className={text({ className: "sm:text-base" })}>
-              <strong>{navCopy.brand.name}</strong> (<code>{new URL(site.baseUrl).host}</code>) {hero.leadPrefix}{" "}
+            <p className={LEAD_CLASS_NAME}>
+              <strong>{brandName}</strong> (<code>{SITE_HOST}</code>) {hero.leadPrefix}{" "}
               <strong>{creator.name}</strong> (<strong className="text-primary">{creator.handle}</strong>), {hero.leadSuffix}
             </p>
           </div>
           <div className="lg:col-span-5">
-            <div className={surface({ radius: "2xl", padding: "frame", clip: true })}>
+            <div className={FRAME_CLASS_NAME}>
               <img src={hero.image} alt={hero.imageAlt} className={s.heroImage()} />
             </div>
           </div>
@@ -46,7 +62,7 @@ export default function AboutPage() {
 
         <CreatorSupportGrid />
 
-        <section className={surface({ variant: "inset", padding: "lg", className: s.credit() })}>
+        <section className={CREDIT_CLASS_NAME}>
           <div className="space-y-2">
             <div className={s.creditBadge()}>
               <PiBookOpenTextDuotone className="h-4 w-4" /> {sourceCredit.badge}
@@ -54,17 +70,11 @@ export default function AboutPage() {
             <h3 className="font-display text-2xl font-bold">{sourceCredit.heading}</h3>
             <p className={text()}>
               {sourceCredit.bodyPrefix}{" "}
-              <a href={sourceCredit.openLogicUrl} target="_blank" rel="noreferrer" className={s.extLink()}>
-                {sourceCredit.openLogicLabel}
-              </a>{" "}
+              <ExternalLink href={sourceCredit.openLogicUrl} label={sourceCredit.openLogicLabel} />{" "}
               (
-              <a href={sourceCredit.repoUrl} target="_blank" rel="noreferrer" className={s.extLink()}>
-                {sourceCredit.repoLabel}
-              </a>
+              <ExternalLink href={sourceCredit.repoUrl} label={sourceCredit.repoLabel} />
               ) {sourceCredit.licensePrefix}{" "}
-              <a href={sourceCredit.licenseUrl} target="_blank" rel="noreferrer" className={s.extLink()}>
-                {sourceCredit.licenseLabel}
-              </a>
+              <ExternalLink href={sourceCredit.licenseUrl} label={sourceCredit.licenseLabel} />
               .
             </p>
           </div>
