@@ -13,16 +13,19 @@ export interface Candidate extends Box {
 }
 
 const PAD = 3;
-const overlaps = (a: Box, b: Box) => a.x0 < b.x1 + PAD && b.x0 < a.x1 + PAD && a.y0 < b.y1 + PAD && b.y0 < a.y1 + PAD;
+const overlaps = (first: Box, second: Box) =>
+  first.x0 < second.x1 + PAD && second.x0 < first.x1 + PAD && first.y0 < second.y1 + PAD && second.y0 < first.y1 + PAD;
+
+/** Keeps a candidate only when it clears everything already placed. */
+const placeIfClear = (placed: Box[], candidate: Box) =>
+  placed.some((placedBox) => overlaps(placedBox, candidate)) ? placed : [...placed, candidate];
 
 /** Greedy placement around fixed obstacles (the medallions); returns the ids that are shown. */
-export const placeLabels = (candidates: Candidate[], obstacles: Box[]): Set<string> =>
-  new Set(
-    sortBy(candidates, "priority")
-      .reduce<Box[]>((placed, c) => (placed.some((p) => overlaps(p, c)) ? placed : [...placed, c]), obstacles)
-      .slice(obstacles.length)
-      .map((b) => b.id)
-  );
+export const placeLabels = (candidates: Candidate[], obstacles: Box[]): Set<string> => {
+  const placedBoxes = sortBy(candidates, "priority").reduce<Box[]>(placeIfClear, obstacles);
+  const placedLabels = placedBoxes.slice(obstacles.length);
+  return new Set(placedLabels.map(({ id }) => id));
+};
 
 /** Rough width of a label in pixels: average glyph width times length, plus the pill's padding. */
 export const labelWidth = (text: string, glyph: number, padding: number) => text.length * glyph + padding;

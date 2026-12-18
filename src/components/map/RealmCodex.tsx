@@ -1,100 +1,56 @@
 "use client";
 
-import React, { forwardRef } from "react";
+import React, { createElement, forwardRef } from "react";
 import { useAtomValue } from "jotai";
-import { PiArrowRightBold, PiMapPinDuotone } from "react-icons/pi";
-import { AppLink } from "@/components/ui/primitives";
 import pagesCopy from "@/data/copy/pages.json";
 import { gamificationAtom } from "@/store/atoms";
-import { formatPointCount, partPotential } from "@/lib/gamification/points";
 import { realmIcon } from "./realm-icons";
-import { RealmQuestCard } from "./RealmQuestCard";
-import { liveSectionsOf, neighboursOf, realmProgress, type Realm } from "./world-data";
+import { CodexImage, CodexStats, LiveQuests, LockedNeighbours } from "./RealmCodexParts";
+import type { Realm } from "./world-data";
 import { realmCodex as s } from "./RealmCodex.styles";
 
 const c = pagesCopy.peta.codex;
 
+interface RealmCodexProps {
+  readonly realm: Realm;
+  readonly onPick: (id: string) => void;
+}
+
 /** The explorer's notes on the chosen realm: its land, its scope, and the quests (or the roads) it offers. */
-export const RealmCodex = forwardRef<HTMLElement, { realm: Realm; onPick: (id: string) => void }>(function RealmCodex(
-  { realm, onPick },
-  ref
-) {
+export const RealmCodex = forwardRef<HTMLElement, RealmCodexProps>(function RealmCodex({ realm, onPick }, ref) {
   const { completedKeys } = useAtomValue(gamificationAtom);
-  const { part } = realm;
-  const Icon = realmIcon(realm.icon);
-  const pct = Math.round(realmProgress(part, completedKeys) * 100);
-  const stats = [
-    [c.landscapeLabel, part.biome],
-    [c.scopeLabel, `${part.chapterCount} ${c.chapterUnit} · ${part.sectionCount} ${c.sectionUnit}`],
-    ...(realm.live ? [[c.progressLabel, `${pct}%`]] : []),
-    ...(partPotential(part) > 0
-      ? [[c.worthLabel, `${c.pointsPrefix} ${formatPointCount(partPotential(part))} ${c.pointsUnit}`]]
-      : []),
-  ];
+  const { id, icon, live: isLive, part } = realm;
+  const landmarkIcon = createElement(realmIcon(icon), { className: "h-6 w-6" });
+  const badgeLine = `${c.stagePrefix} ${part.order} · ${isLive ? c.liveBadge : c.lockedBadge}`;
+  const realmOffer = isLive ? (
+    <LiveQuests realm={realm} completedKeys={completedKeys} />
+  ) : (
+    <LockedNeighbours realmId={id} onPick={onPick} />
+  );
 
   return (
     <section ref={ref} id="catatan-wilayah" className={s.root()} aria-labelledby="codex-title">
       <div className={s.grid()}>
         <div className="space-y-5 lg:col-span-5">
-          {part.heroImage && <img src={part.heroImage} alt="" className={s.image()} loading="lazy" />}
+          <CodexImage heroImage={part.heroImage} />
           <div>
             <span className={s.eyebrow()}>{c.eyebrow}</span>
             <div className="mt-2 flex items-center gap-3">
-              <span className={s.icon({ live: realm.live })}>
-                <Icon className="h-6 w-6" />
-              </span>
+              <span className={s.icon({ live: isLive })}>{landmarkIcon}</span>
               <div>
-                <span className={s.badge({ live: realm.live })}>
-                  {c.stagePrefix} {part.order} · {realm.live ? c.liveBadge : c.lockedBadge}
-                </span>
-                <h2 id="codex-title" className={s.title()}>{part.realmName}</h2>
+                <span className={s.badge({ live: isLive })}>{badgeLine}</span>
+                <h2 id="codex-title" className={s.title()}>
+                  {part.realmName}
+                </h2>
               </div>
             </div>
             <p className={s.subject()}>{part.title}</p>
             <p className={s.body()}>{part.description}</p>
           </div>
-          <dl className={s.stats()}>
-            {stats.map(([label, value]) => (
-              <div key={label} className={s.stat()}>
-                <dt className={s.statLabel()}>{label}</dt>
-                <dd className={s.statValue()}>{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <CodexStats realm={realm} completedKeys={completedKeys} />
         </div>
 
-        <div className="lg:col-span-7">
-          {realm.live ? (
-            <>
-              <h3 className={s.heading()}>{c.questsHeading}</h3>
-              <div className={s.quests()}>
-                {liveSectionsOf(part).map((sec) => (
-                  <RealmQuestCard
-                    key={sec.id}
-                    sec={sec}
-                    fallbackImg={part.heroImage ?? ""}
-                    done={completedKeys.filter((k) => k.startsWith(`${sec.id}:`)).length}
-                  />
-                ))}
-              </div>
-              <AppLink href={`/${part.slug}/`} className={s.enter()}>
-                {c.enterPrefix} {part.title} <PiArrowRightBold className="h-4 w-4" />
-              </AppLink>
-            </>
-          ) : (
-            <>
-              <p className={s.locked()}>{c.lockedNote}</p>
-              <h3 className={s.heading()}>{c.neighboursHeading}</h3>
-              <div className={s.neighbours()}>
-                {neighboursOf(realm.id).map((n) => (
-                  <button key={n.id} type="button" onClick={() => onPick(n.id)} className={s.neighbour({ live: n.live })}>
-                    <PiMapPinDuotone className="h-4 w-4" /> {n.part.realmName}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
+        <div className="lg:col-span-7">{realmOffer}</div>
       </div>
     </section>
   );
