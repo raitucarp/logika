@@ -56,7 +56,7 @@ export interface TopicCards {
 }
 
 const TOPIC_CARDS: Record<string, TopicCards> = {
-  ekstensionalitas: ekstensionalitas,
+  ekstensionalitas,
   "himpunan-bagian": himpunanBagian,
   "himpunan-penting": himpunanPenting,
   "gabungan-dan-irisan": gabunganDanIrisan,
@@ -66,9 +66,9 @@ const TOPIC_CARDS: Record<string, TopicCards> = {
   "renungan-relasi": renunganRelasi,
   "sifat-khusus-relasi": sifatKhususRelasi,
   "relasi-ekuivalensi": relasiEkuivalensi,
-  urutan: urutan,
-  graf: graf,
-  pohon: pohon,
+  urutan,
+  graf,
+  pohon,
   "operasi-relasi": operasiRelasi,
   "dasar-fungsi": dasarFungsi,
   "jenis-fungsi": jenisFungsi,
@@ -81,7 +81,7 @@ const TOPIC_CARDS: Record<string, TopicCards> = {
   "fungsi-pemasangan": fungsiPemasangan,
   "pemasangan-alternatif": pemasanganAlternatif,
   "himpunan-tak-terbilang": himpunanTakTerbilang,
-  "reduksi": reduksi,
+  reduksi,
   "teorema-cantor": teoremaCantor,
   "sama-banyak": samaBanyak,
   "schroder-bernstein": schroderBernstein,

@@ -62,7 +62,7 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   "fungsi-pemasangan": FUNGSI_PEMASANGAN_TOPIC,
   "pemasangan-alternatif": PEMASANGAN_ALTERNATIF_TOPIC,
   "himpunan-tak-terbilang": HIMPUNAN_TAK_TERBILANG_TOPIC,
-  "reduksi": REDUKSI_TOPIC,
+  reduksi: REDUKSI_TOPIC,
   "teorema-cantor": TEOREMA_CANTOR_TOPIC,
   "sama-banyak": SAMA_BANYAK_TOPIC,
   "schroder-bernstein": SCHRODER_BERNSTEIN_TOPIC,

@@ -36,10 +36,15 @@ import musi from "./renungan-aritmetisasi.json";
 import sasando from "./barisan-cauchy.json";
 import limboto from "./potongan-dedekind.json";
 
-const GAMES: GameDefinition[] = [dermaga, candi, benteng, subak, cermin, jala, pasar, tikar, pendapa, rempah, undak, kerabat, tenun, beringin, saman, kincir, canting, lontara, suar, sagu, laci, garam, betang, kolintang, jalur, karbit, palang, korakora, begibung, teh, tongkonan, muncar, sandeq, musi, sasando, limboto] as GameDefinition[];
+/** One game per topic, in reading order. JSON widens the level and piece kinds to strings, hence the declared shape. */
+const GAMES: GameDefinition[] = [
+  dermaga, candi, benteng, subak, cermin, jala, pasar, tikar, pendapa, rempah, undak, kerabat,
+  tenun, beringin, saman, kincir, canting, lontara, suar, sagu, laci, garam, betang, kolintang,
+  jalur, karbit, palang, korakora, begibung, teh, tongkonan, muncar, sandeq, musi, sasando, limboto,
+] as GameDefinition[];
 
 export function getGameBySection(sectionSlug: string): GameDefinition | undefined {
-  return GAMES.find((game) => game.sectionSlug === sectionSlug);
+  return GAMES.find(({ sectionSlug: gameSectionSlug }) => gameSectionSlug === sectionSlug);
 }
 
 export type { GameDefinition, GameLevel } from "./types";

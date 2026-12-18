@@ -21,64 +21,79 @@ export interface PathwayGroup {
   slugs: FormatSlug[];
 }
 
+/*
+ * JSON imports widen string unions (a format slug, a status) to plain strings, so each catalog file is given its
+ * declared shape here once; the files are written by hand against these types and checked by the build's pages.
+ */
 export const FORMAT_SEQUENCE: FormatDefinition[] = formatsData as FormatDefinition[];
 /** Parts, chapters and topics; what each is worth in points lives in `lib/gamification/points`. */
 export const OPENLOGIC_PARTS: PartNode[] = partsData as PartNode[];
 export const PATHWAY_GROUPS: PathwayGroup[] = pathwaysData as PathwayGroup[];
 export const SEA_ROUTES: [string, string][] = mapRoutesData as [string, string][];
 
+const sectionsOfPart = ({ chapters }: PartNode) => flatMap(chapters, ({ sections }) => sections);
+
 export function getLiveSections(): SectionNode[] {
-  return flatMap(OPENLOGIC_PARTS, (part) => flatMap(part.chapters, (chap) => chap.sections)).filter(
-    (sec) => sec.status === "live"
-  );
+  const allSections = flatMap(OPENLOGIC_PARTS, sectionsOfPart);
+  return allSections.filter(({ status }) => status === "live");
 }
 
-export function getAllSectionsForDropdown(): {
+export interface DropdownSection {
   partTitle: string;
   chapterTitle: string;
   section: SectionNode;
-}[] {
-  return flatMap(OPENLOGIC_PARTS, (part) =>
-    flatMap(part.chapters, (chap) =>
-      chap.sections.map((section) => ({ partTitle: part.title, chapterTitle: chap.title, section }))
+}
+
+export function getAllSectionsForDropdown(): DropdownSection[] {
+  return flatMap(OPENLOGIC_PARTS, ({ title: partTitle, chapters }) =>
+    flatMap(chapters, ({ title: chapterTitle, sections }) =>
+      sections.map((section) => ({ partTitle, chapterTitle, section }))
     )
   );
 }
 
 export function getPartBySlug(slug: string): PartNode | undefined {
-  return OPENLOGIC_PARTS.find((p) => p.slug === slug);
+  return OPENLOGIC_PARTS.find(({ slug: partSlug }) => partSlug === slug);
 }
 
-export function getSectionBySlugs(
-  partSlug: string,
-  chapterSlug: string,
-  sectionSlug: string
-): { part: PartNode; chapter: ChapterNode; section: SectionNode } | undefined {
-  const part = OPENLOGIC_PARTS.find((p) => p.slug === partSlug);
+export interface FoundSection {
+  part: PartNode;
+  chapter: ChapterNode;
+  section: SectionNode;
+}
+
+export function getSectionBySlugs(partSlug: string, chapterSlug: string, sectionSlug: string): FoundSection | undefined {
+  const part = getPartBySlug(partSlug);
   if (!part) return undefined;
-  const chapter = part.chapters.find((c) => c.slug === chapterSlug);
+  const chapter = part.chapters.find(({ slug }) => slug === chapterSlug);
   if (!chapter) return undefined;
-  const section = chapter.sections.find((s) => s.slug === sectionSlug);
+  const section = chapter.sections.find(({ slug }) => slug === sectionSlug);
   if (!section) return undefined;
   return { part, chapter, section };
 }
 
 export function getFormatBySlug(slug: string): FormatDefinition | undefined {
-  return FORMAT_SEQUENCE.find((f) => f.slug === slug);
+  return FORMAT_SEQUENCE.find(({ slug: formatSlug }) => formatSlug === slug);
 }
 
-export function getAdjacentFormats(slug: FormatSlug): {
+export interface AdjacentFormats {
   prev: FormatDefinition | null;
   next: FormatDefinition | null;
-} {
-  const idx = FORMAT_SEQUENCE.findIndex((f) => f.slug === slug);
+}
+
+/** The formats before and after this one in reading order; null past either end or for an unknown slug. */
+export function getAdjacentFormats(slug: FormatSlug): AdjacentFormats {
+  const formatIndex = FORMAT_SEQUENCE.findIndex(({ slug: formatSlug }) => formatSlug === slug);
+  const isKnown = formatIndex >= 0;
+  const hasPrevious = formatIndex > 0;
+  const hasNext = isKnown && formatIndex < FORMAT_SEQUENCE.length - 1;
   return {
-    prev: idx > 0 ? FORMAT_SEQUENCE[idx - 1] : null,
-    next: idx >= 0 && idx < FORMAT_SEQUENCE.length - 1 ? FORMAT_SEQUENCE[idx + 1] : null,
+    prev: hasPrevious ? FORMAT_SEQUENCE[formatIndex - 1] : null,
+    next: hasNext ? FORMAT_SEQUENCE[formatIndex + 1] : null,
   };
 }
 
-export function getSectionUrl(sec: SectionNode, format?: FormatSlug): string {
-  const base = `/${sec.partSlug}/${sec.chapterSlug}/${sec.slug}`;
-  return format ? `${base}/${format}` : base;
+export function getSectionUrl({ partSlug, chapterSlug, slug }: SectionNode, format?: FormatSlug): string {
+  const sectionPath = `/${partSlug}/${chapterSlug}/${slug}`;
+  return format ? `${sectionPath}/${format}` : sectionPath;
 }
