@@ -8,38 +8,45 @@ import formatsUi from "@/data/copy/formats-ui.json";
 import { container, coverImage, eyebrow, heading, surface } from "@/components/ui/recipes";
 import { stream as s } from "./StreamFormat.styles";
 
-export function StreamOfConsciousnessFormat({ topic }: { topic: TopicContent }) {
-  const { streamOfConsciousness: soc } = topic;
-  const numerals = ["I", "II", "III", "IV"];
+const ui = formatsUi.stream;
+const ROMAN_NUMERALS = ["I", "II", "III", "IV"];
+
+/** One movement of the stream, headed by its roman numeral (or plain number past the fourth). */
+function StreamParagraph({ paragraph, idx }: { readonly paragraph: string; readonly idx: number }) {
+  const numeral = ROMAN_NUMERALS[idx] ?? idx + 1;
+  return (
+    <section className={surface({ ambient: true, padding: "xl", className: "space-y-4" })}>
+      <div className="flex items-center gap-3">
+        <span className={s.numeral()}>{numeral}</span>
+        <span className="h-px flex-1 bg-line" />
+      </div>
+      <p className="text-left sm:text-justify">
+        <RichMathText text={paragraph} />
+      </p>
+    </section>
+  );
+}
+
+export function StreamOfConsciousnessFormat({ topic }: { readonly topic: TopicContent }) {
+  const { title, subtitle, paragraphs } = topic.streamOfConsciousness;
+  const streamParagraphs = paragraphs.map((paragraph, idx) => <StreamParagraph key={idx} paragraph={paragraph} idx={idx} />);
 
   return (
     <article className={container({ width: "3xl", pad: "top" })}>
       <header className={s.header()}>
         <div>
           <span className={eyebrow({ tone: "secondary", size: "wide" })}>
-            <GiWaves className="h-4 w-4" /> {formatsUi.stream.eyebrow}
+            <GiWaves className="h-4 w-4" /> {ui.eyebrow}
           </span>
-          <h1 className={heading({ level: "page", className: "mt-3" })}>{soc.title}</h1>
-          <p className={s.subtitle()}>{soc.subtitle}</p>
+          <h1 className={heading({ level: "page", className: "mt-3" })}>{title}</h1>
+          <p className={s.subtitle()}>{subtitle}</p>
         </div>
         <div className={surface({ padding: "frame", clip: true })}>
-          <img src={formatsUi.stream.image} alt={formatsUi.stream.imageAlt} className={coverImage({ height: "banner", rounded: "2xl" })} />
+          <img src={ui.image} alt={ui.imageAlt} className={coverImage({ height: "banner", rounded: "2xl" })} />
         </div>
       </header>
 
-      <div className={s.paragraphs()}>
-        {soc.paragraphs.map((p, idx) => (
-          <section key={idx} className={surface({ ambient: true, padding: "xl", className: "space-y-4" })}>
-            <div className="flex items-center gap-3">
-              <span className={s.numeral()}>{numerals[idx] ?? idx + 1}</span>
-              <span className="h-px flex-1 bg-line" />
-            </div>
-            <p className="text-left sm:text-justify">
-              <RichMathText text={p} />
-            </p>
-          </section>
-        ))}
-      </div>
+      <div className={s.paragraphs()}>{streamParagraphs}</div>
     </article>
   );
 }

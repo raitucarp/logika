@@ -10,22 +10,55 @@ import { container, eyebrow, heading, surface, text } from "@/components/ui/reci
 import { getTopicModule } from "./topic-modules";
 import { remotionMath as s } from "./RemotionMathFormat.styles";
 
-export function RemotionMathFormat({ topic }: { topic: TopicContent }) {
+const ui = formatsUi.animation;
+/** Each scene lasts this many frames; a jump lands a little after its start, once the title is in. */
+const FRAMES_PER_SCENE = 110;
+const SCENE_LEAD_IN_FRAMES = 18;
+const SECONDS_PER_SCENE = 3.6;
+const PLAYER_STYLE = { width: "100%", aspectRatio: "16 / 9" };
+
+interface SceneButtonProps {
+  readonly label: string;
+  readonly idx: number;
+  readonly isActive: boolean;
+  readonly onJump: (idx: number) => void;
+}
+
+function SceneButton({ label, idx, isActive, onJump }: SceneButtonProps) {
+  const jumpHere = () => onJump(idx);
+  return (
+    <button type="button" onClick={jumpHere} className={s.scene({ active: isActive })}>
+      <div className="font-mono-code text-[11px] font-bold text-primary">
+        {ui.jumpPrefix} {idx + 1} · {idx * SECONDS_PER_SCENE}s
+      </div>
+      <div className="mt-1 text-xs font-semibold">
+        <RichMathText text={label} />
+      </div>
+    </button>
+  );
+}
+
+export function RemotionMathFormat({ topic }: { readonly topic: TopicContent }) {
+  const { slug, animation } = topic;
+  const { title, subtitle, scenes, sceneLabels, stageLabels } = animation;
   const playerRef = useRef<PlayerRef>(null);
   const [selectedScene, setSelectedScene] = useState(0);
 
-  const CompositionComponent = getTopicModule(topic.slug)?.Composition;
+  const CompositionComponent = getTopicModule(slug)?.Composition;
 
   function jumpToScene(idx: number) {
     setSelectedScene(idx);
     if (playerRef.current) {
-      playerRef.current.seekTo(idx * 110 + 18);
+      playerRef.current.seekTo(idx * FRAMES_PER_SCENE + SCENE_LEAD_IN_FRAMES);
       playerRef.current.play();
     }
   }
 
-  const ui = formatsUi.animation;
   if (!CompositionComponent) return null;
+  const inputProps = { scenes, sceneLabels, stageLabels };
+  const sceneButtons = sceneLabels.map((label, idx) => (
+    <SceneButton key={idx} label={label} idx={idx} isActive={selectedScene === idx} onJump={jumpToScene} />
+  ));
 
   return (
     <article className={container({ width: "5xl", pad: "topSm" })}>
@@ -33,9 +66,9 @@ export function RemotionMathFormat({ topic }: { topic: TopicContent }) {
         <span className={eyebrow()}>
           <GiFilmProjector className="h-4 w-4" /> {ui.eyebrow}
         </span>
-        <h1 className={heading({ level: "format", spacing: "normal" })}>{topic.animation.title}</h1>
+        <h1 className={heading({ level: "format", spacing: "normal" })}>{title}</h1>
         <p className={text({ leading: "none", className: "mt-2 sm:text-base" })}>
-          <RichMathText text={topic.animation.subtitle} />
+          <RichMathText text={subtitle} />
         </p>
       </header>
 
@@ -44,11 +77,7 @@ export function RemotionMathFormat({ topic }: { topic: TopicContent }) {
           <Player
             ref={playerRef}
             component={CompositionComponent}
-            inputProps={{
-              scenes: topic.animation.scenes,
-              sceneLabels: topic.animation.sceneLabels,
-              stageLabels: topic.animation.stageLabels,
-            }}
+            inputProps={inputProps}
             durationInFrames={330}
             compositionWidth={960}
             compositionHeight={540}
@@ -56,27 +85,11 @@ export function RemotionMathFormat({ topic }: { topic: TopicContent }) {
             controls
             loop
             acknowledgeRemotionLicense
-            style={{ width: "100%", aspectRatio: "16 / 9" }}
+            style={PLAYER_STYLE}
           />
         </div>
 
-        <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {topic.animation.sceneLabels.map((label, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => jumpToScene(idx)}
-              className={s.scene({ active: selectedScene === idx })}
-            >
-              <div className="font-mono-code text-[11px] font-bold text-primary">
-                {ui.jumpPrefix} {idx + 1} · {idx * 3.6}s
-              </div>
-              <div className="mt-1 text-xs font-semibold">
-                <RichMathText text={label} />
-              </div>
-            </button>
-          ))}
-        </div>
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">{sceneButtons}</div>
       </div>
     </article>
   );
