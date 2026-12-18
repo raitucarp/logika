@@ -11,33 +11,38 @@ import { useHeroScrollFallback } from "./useHeroScrollFallback";
  * CSS scroll timelines move them apart (see globals.css), with a small script standing in where
  * the browser has none. Hovering a label spotlights the element it names. */
 export function HeroParallax() {
-  const stage = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<HeroLabel | null>(null);
-  useHeroScrollFallback(stage);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [activeLabel, setActiveLabel] = useState<HeroLabel | null>(null);
+  useHeroScrollFallback(stageRef);
+  const layerArt = LAYERS.map((layer) => {
+    const { id } = layer;
+    return (
+      <div key={id} {...layerBox(layer)}>
+        <img
+          src={layerSrc(id)}
+          srcSet={layerSrcSet(id)}
+          sizes={LAYER_SIZES}
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          className={s.art({ tone: id })}
+        />
+      </div>
+    );
+  });
+  // Labels ride twin boxes above the art and its washes, moving exactly with their own layer.
+  const layerLabels = LAYERS.map((layer) => (
+    <div key={`${layer.id}-labels`} {...layerBox(layer)}>
+      <HeroLabels layer={layer.id} active={activeLabel} onHover={setActiveLabel} />
+    </div>
+  ));
   return (
-    <div ref={stage} className={s.stage()} aria-hidden="true">
-      {LAYERS.map((layer) => (
-        <div key={layer.id} {...layerBox(layer)}>
-          <img
-            src={layerSrc(layer.id)}
-            srcSet={layerSrcSet(layer.id)}
-            sizes={LAYER_SIZES}
-            alt=""
-            loading="eager"
-            fetchPriority="high"
-            className={s.art({ tone: layer.id })}
-          />
-        </div>
-      ))}
+    <div ref={stageRef} className={s.stage()} aria-hidden="true">
+      {layerArt}
       <div className={s.readingWash()} />
       <div className={s.floorFade()} />
-      <HeroSpotlight active={active} />
-      {/* Labels ride twin boxes above the art and its washes, moving exactly with their own layer. */}
-      {LAYERS.map((layer) => (
-        <div key={`${layer.id}-labels`} {...layerBox(layer)}>
-          <HeroLabels layer={layer.id} active={active} onHover={setActive} />
-        </div>
-      ))}
+      <HeroSpotlight active={activeLabel} />
+      {layerLabels}
     </div>
   );
 }

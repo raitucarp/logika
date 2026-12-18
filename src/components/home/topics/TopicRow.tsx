@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { match } from "ts-pattern";
 import { PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
 import pagesCopy from "@/data/copy/pages.json";
 import { TopicCard } from "./TopicCard";
@@ -8,83 +9,101 @@ import { topicRows as s } from "./TopicRows.styles";
 import type { TopicCardData, TopicScope } from "./topicData";
 import type { TopicLayout } from "./useTopicLayout";
 
-const copy = pagesCopy.home.topics;
+const { rowCount, rowSeeAll, rowPrev, rowNext } = pagesCopy.home.topics;
 /** How much of the visible track one arrow press slides. */
 const PAGE_SHARE = 0.85;
 /** Pixels of slack before an end counts as reached, so rounding never leaves an arrow lit. */
 const EDGE_SLACK = 4;
+const BOTH_ENDS_REACHED = { isAtStart: true, isAtEnd: true };
+
+type SlideDirection = -1 | 1;
 
 interface Props {
-  scope: TopicScope;
-  cards: TopicCardData[];
-  layout: TopicLayout;
-  onSeeAll: (key: string) => void;
+  readonly scope: TopicScope;
+  readonly cards: TopicCardData[];
+  readonly layout: TopicLayout;
+  readonly onSeeAll: (key: string) => void;
 }
 
-/** One chapter's shelf: its name, a way to open the whole chapter, and its sections sliding sideways. */
-export function TopicRow({ scope, cards, layout, onSeeAll }: Props) {
-  const track = useRef<HTMLDivElement>(null);
-  const [ends, setEnds] = useState({ start: true, end: true });
-
+/** Whether the track is scrolled to either end, kept current on scroll, resize and new content. */
+function useTrackEnds(trackRef: RefObject<HTMLDivElement | null>, cardCount: number, layout: TopicLayout) {
+  const [ends, setEnds] = useState(BOTH_ENDS_REACHED);
   const measure = useCallback(() => {
-    const el = track.current;
-    if (!el) return;
+    const { current: track } = trackRef;
+    if (!track) return;
+    const { scrollLeft, clientWidth, scrollWidth } = track;
     setEnds({
-      start: el.scrollLeft <= EDGE_SLACK,
-      end: el.scrollLeft + el.clientWidth >= el.scrollWidth - EDGE_SLACK,
+      isAtStart: scrollLeft <= EDGE_SLACK,
+      isAtEnd: scrollLeft + clientWidth >= scrollWidth - EDGE_SLACK,
     });
-  }, []);
+  }, [trackRef]);
 
   useEffect(() => {
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [measure, cards.length, layout]);
+  }, [measure, cardCount, layout]);
+  return { ...ends, measure };
+}
 
-  const slide = (dir: -1 | 1) => {
-    const el = track.current;
-    el?.scrollBy({ left: dir * el.clientWidth * PAGE_SHARE, behavior: "smooth" });
+interface ArrowProps {
+  readonly direction: SlideDirection;
+  readonly isDisabled: boolean;
+  readonly label: string;
+  readonly slide: (direction: SlideDirection) => void;
+}
+
+function SlideArrow({ direction, isDisabled, label, slide }: ArrowProps) {
+  const { side, Icon } = match(direction)
+    .with(-1, () => ({ side: "left" as const, Icon: PiCaretLeftBold }))
+    .with(1, () => ({ side: "right" as const, Icon: PiCaretRightBold }))
+    .exhaustive();
+  const handleSlide = () => slide(direction);
+  return (
+    <button type="button" className={s.arrow({ side })} onClick={handleSlide} disabled={isDisabled} aria-label={label}>
+      <Icon className="h-5 w-5" />
+    </button>
+  );
+}
+
+/** One chapter's shelf: its name, a way to open the whole chapter, and its sections sliding sideways. */
+export function TopicRow({ scope, cards, layout, onSeeAll }: Props) {
+  const { key, label, gate } = scope;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const { isAtStart, isAtEnd, measure } = useTrackEnds(trackRef, cards.length, layout);
+
+  const slide = (direction: SlideDirection) => {
+    const { current: track } = trackRef;
+    track?.scrollBy({ left: direction * track.clientWidth * PAGE_SHARE, behavior: "smooth" });
   };
+  const handleSeeAll = () => onSeeAll(key);
+  const metaLine = `${gate} · ${rowCount.replace("{n}", String(cards.length))}`;
+  const previousLabel = rowPrev.replace("{name}", label);
+  const nextLabel = rowNext.replace("{name}", label);
+  const isTight = layout === "rapat";
+  const cardItems = cards.map((card) => (
+    <div key={card.id} className={s.item({ layout })}>
+      <TopicCard card={card} layout={layout} />
+    </div>
+  ));
 
   return (
-    <section className={s.row()} aria-label={scope.label}>
+    <section className={s.row()} aria-label={label}>
       <div className={s.head()}>
         <div className={s.titleWrap()}>
-          <h3 className={s.title()}>{scope.label}</h3>
-          <span className={s.meta()}>
-            {scope.gate} · {copy.rowCount.replace("{n}", String(cards.length))}
-          </span>
+          <h3 className={s.title()}>{label}</h3>
+          <span className={s.meta()}>{metaLine}</span>
         </div>
-        <button type="button" className={s.seeAll()} onClick={() => onSeeAll(scope.key)}>
-          {copy.rowSeeAll}
+        <button type="button" className={s.seeAll()} onClick={handleSeeAll}>
+          {rowSeeAll}
         </button>
       </div>
       <div className={s.trackWrap()}>
-        <button
-          type="button"
-          className={s.arrow({ side: "left" })}
-          onClick={() => slide(-1)}
-          disabled={ends.start}
-          aria-label={copy.rowPrev.replace("{name}", scope.label)}
-        >
-          <PiCaretLeftBold className="h-5 w-5" />
-        </button>
-        <div ref={track} onScroll={measure} className={s.track({ tight: layout === "rapat" })}>
-          {cards.map((card) => (
-            <div key={card.id} className={s.item({ layout })}>
-              <TopicCard card={card} layout={layout} />
-            </div>
-          ))}
+        <SlideArrow direction={-1} isDisabled={isAtStart} label={previousLabel} slide={slide} />
+        <div ref={trackRef} onScroll={measure} className={s.track({ tight: isTight })}>
+          {cardItems}
         </div>
-        <button
-          type="button"
-          className={s.arrow({ side: "right" })}
-          onClick={() => slide(1)}
-          disabled={ends.end}
-          aria-label={copy.rowNext.replace("{name}", scope.label)}
-        >
-          <PiCaretRightBold className="h-5 w-5" />
-        </button>
+        <SlideArrow direction={1} isDisabled={isAtEnd} label={nextLabel} slide={slide} />
       </div>
     </section>
   );

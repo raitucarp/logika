@@ -3,29 +3,31 @@ import { useSyncExternalStore } from "react";
 export const TOPIC_LAYOUTS = ["ringkas", "standar", "penuh", "rapat"] as const;
 export type TopicLayout = (typeof TOPIC_LAYOUTS)[number];
 
-const KEY = "logika:topic-layout";
-const CHANGED = "logika:topic-layout-changed";
-const isLayout = (v: string | null): v is TopicLayout => TOPIC_LAYOUTS.includes(v as TopicLayout);
+const STORAGE_KEY = "logika:topic-layout";
+const CHANGED_EVENT = "logika:topic-layout-changed";
+const DEFAULT_LAYOUT: TopicLayout = "penuh";
+const isLayout = (value: string | null): value is TopicLayout => TOPIC_LAYOUTS.some((layout) => layout === value);
 
 const subscribe = (notify: () => void) => {
   window.addEventListener("storage", notify);
-  window.addEventListener(CHANGED, notify);
+  window.addEventListener(CHANGED_EVENT, notify);
   return () => {
     window.removeEventListener("storage", notify);
-    window.removeEventListener(CHANGED, notify);
+    window.removeEventListener(CHANGED_EVENT, notify);
   };
 };
-const read = (): TopicLayout => {
-  const saved = window.localStorage.getItem(KEY);
-  return isLayout(saved) ? saved : "penuh";
+const readSavedLayout = (): TopicLayout => {
+  const savedLayout = window.localStorage.getItem(STORAGE_KEY);
+  return isLayout(savedLayout) ? savedLayout : DEFAULT_LAYOUT;
 };
+const readServerLayout = (): TopicLayout => DEFAULT_LAYOUT;
 
 /** The reader's chosen card width on laptops, kept on this device between visits. */
 export const useTopicLayout = () => {
-  const layout = useSyncExternalStore(subscribe, read, () => "penuh" as TopicLayout);
-  const choose = (next: TopicLayout) => {
-    window.localStorage.setItem(KEY, next);
-    window.dispatchEvent(new Event(CHANGED));
+  const layout = useSyncExternalStore(subscribe, readSavedLayout, readServerLayout);
+  const choose = (nextLayout: TopicLayout) => {
+    window.localStorage.setItem(STORAGE_KEY, nextLayout);
+    window.dispatchEvent(new Event(CHANGED_EVENT));
   };
   return [layout, choose] as const;
 };

@@ -1,5 +1,6 @@
 import type React from "react";
-import { map, max, min } from "lodash-es";
+import type { CssVarStyle } from "@/lib/css-vars";
+import { clamp, map, max, min } from "lodash-es";
 import heroCopy from "@/data/copy/home-hero.json";
 import { heroArt as s } from "./HomeHero.styles";
 
@@ -30,9 +31,12 @@ export interface HeroLabel {
   phoneTo?: number[];
 }
 
-export const heroLabels = heroCopy.labels as HeroLabel[];
+export const heroLabels: HeroLabel[] = heroCopy.labels;
 type Family = keyof typeof heroCopy.families;
-export const familyColor = (family: string) => heroCopy.families[family as Family]?.color ?? "currentColor";
+const { families } = heroCopy;
+const isFamily = (family: string): family is Family => family in families;
+/** A concept family's colour; an unknown family takes the surrounding text colour. */
+export const familyColor = (family: string) => (isFamily(family) ? families[family].color : "currentColor");
 
 export const layerSrc = (id: string) => `/images/home/hero-${id}.webp`;
 export const layerSrcSet = (id: string) => `${layerSrc(id).replace(".webp", "-800.webp")} 800w, ${layerSrc(id)} 1584w`;
@@ -41,17 +45,22 @@ export const LAYER_SIZES = "(min-width: 1024px) 70vw, 140vw";
 /** Each element's cut-out (scripts/brand/render-hero-spots.mjs), boxed by its outline plus SPOT_PAD (% of the layer). */
 export const spotSrc = (id: string) => `/images/home/spot/${id}.webp`;
 const SPOT_PAD = 0.6;
-const pct = (v: number) => Math.min(100, Math.max(0, v));
+const toPercent = (value: number) => clamp(value, 0, 100);
 export const spotBox = ({ shape }: HeroLabel): React.CSSProperties => {
   const [xs, ys] = [map(shape, 0), map(shape, 1)];
-  const [l, t] = [pct((min(xs) ?? 0) - SPOT_PAD), pct((min(ys) ?? 0) - SPOT_PAD)];
-  const [r, b] = [pct((max(xs) ?? 100) + SPOT_PAD), pct((max(ys) ?? 100) + SPOT_PAD)];
-  return { left: `${l}%`, top: `${t}%`, width: `${r - l}%`, height: `${b - t}%` };
+  const left = toPercent((min(xs) ?? 0) - SPOT_PAD);
+  const top = toPercent((min(ys) ?? 0) - SPOT_PAD);
+  const right = toPercent((max(xs) ?? 100) + SPOT_PAD);
+  const bottom = toPercent((max(ys) ?? 100) + SPOT_PAD);
+  return { left: `${left}%`, top: `${top}%`, width: `${right - left}%`, height: `${bottom - top}%` };
 };
 
 /** Box props every copy of a layer shares (art, spotlight, labels), so all take the same place and motion. */
-export const layerBox = (layer: HeroLayer, extra = "") => ({
-  className: `${s.layer({ layer: layer.id })} ${extra}`.trim(),
-  "data-layer": layer.id,
-  style: { "--d": layer.depth } as React.CSSProperties,
-});
+export const layerBox = ({ id, depth }: HeroLayer, extraClassName = "") => {
+  const style: CssVarStyle = { "--d": depth };
+  return {
+    className: `${s.layer({ layer: id })} ${extraClassName}`.trim(),
+    "data-layer": id,
+    style,
+  };
+};

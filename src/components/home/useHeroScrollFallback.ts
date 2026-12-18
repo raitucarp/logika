@@ -1,46 +1,61 @@
 import { useEffect } from "react";
+import { clamp } from "lodash-es";
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+/** How far the headline rises (px) and how much it fades as the hero scrolls away. */
+const COPY_RISE_PX = 48;
+const COPY_FADE = 0.85;
+const PASSIVE = { passive: true } as const;
+
+const numberVar = (style: CSSStyleDeclaration, name: string) => parseFloat(style.getPropertyValue(name)) || 0;
+
+const needsScriptedScroll = () => {
+  const hasScrollTimelines = typeof CSS === "undefined" || CSS.supports("animation-timeline: view()");
+  const prefersLessMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return !hasScrollTimelines && !prefersLessMotion;
+};
+
+/** Moves each layer and the headline for how far (0–1) the hero has scrolled out of view. */
+function paintDepth(stage: HTMLElement, layers: readonly HTMLElement[], heroCopy: HTMLElement | null | undefined) {
+  const { top, height } = stage.getBoundingClientRect();
+  const stageStyle = getComputedStyle(stage);
+  const fall = numberVar(stageStyle, "--hero-fall");
+  const swell = numberVar(stageStyle, "--hero-swell");
+  const progress = clamp(-top / height, 0, 1);
+  layers.forEach(({ style }) => {
+    const nearness = numberVar(style, "--d");
+    style.translate = `0 ${((1 - nearness) * progress * fall).toFixed(1)}px`;
+    style.scale = String(1 + nearness * swell * progress);
+  });
+  if (!heroCopy) return;
+  heroCopy.style.translate = `0 ${(-COPY_RISE_PX * progress).toFixed(1)}px`;
+  heroCopy.style.opacity = String(1 - COPY_FADE * progress);
+}
 
 /**
  * For browsers without CSS scroll timelines (Firefox, older Safari): plays the hero's
  * scroll-driven depth animation (hero-depth in globals.css) in script, so the layers still part.
  * Browsers with scroll timelines, and readers who ask for less motion, skip it entirely.
  */
-export const useHeroScrollFallback = (stage: React.RefObject<HTMLDivElement | null>) =>
+export const useHeroScrollFallback = (stageRef: React.RefObject<HTMLDivElement | null>) =>
   useEffect(() => {
-    const el = stage.current;
-    const unsupported = typeof CSS !== "undefined" && !CSS.supports("animation-timeline: view()");
-    if (!el || !unsupported || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const layers = [...el.querySelectorAll<HTMLElement>(".hero-layer")];
-    const copy = el.parentElement?.querySelector<HTMLElement>(".hero-copy");
-    const state = { frame: 0 };
+    const { current: stage } = stageRef;
+    if (!stage || !needsScriptedScroll()) return;
+    const layers = [...stage.querySelectorAll<HTMLElement>(".hero-layer")];
+    const heroCopy = stage.parentElement?.querySelector<HTMLElement>(".hero-copy");
+    const pending = { frame: 0 };
     const paint = () => {
-      state.frame = 0;
-      const box = el.getBoundingClientRect();
-      const look = getComputedStyle(el);
-      const fall = parseFloat(look.getPropertyValue("--hero-fall")) || 0;
-      const swell = parseFloat(look.getPropertyValue("--hero-swell")) || 0;
-      const p = clamp01(-box.top / box.height);
-      layers.forEach((layer) => {
-        const d = parseFloat(layer.style.getPropertyValue("--d")) || 0;
-        layer.style.translate = `0 ${((1 - d) * p * fall).toFixed(1)}px`;
-        layer.style.scale = String(1 + d * swell * p);
-      });
-      if (copy) {
-        copy.style.translate = `0 ${(-48 * p).toFixed(1)}px`;
-        copy.style.opacity = String(1 - 0.85 * p);
-      }
+      pending.frame = 0;
+      paintDepth(stage, layers, heroCopy);
     };
-    const onScroll = () => {
-      state.frame = state.frame || requestAnimationFrame(paint);
+    const handleScrollOrResize = () => {
+      pending.frame = pending.frame || requestAnimationFrame(paint);
     };
     paint();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("scroll", handleScrollOrResize, PASSIVE);
+    window.addEventListener("resize", handleScrollOrResize, PASSIVE);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      cancelAnimationFrame(state.frame);
+      window.removeEventListener("scroll", handleScrollOrResize);
+      window.removeEventListener("resize", handleScrollOrResize);
+      cancelAnimationFrame(pending.frame);
     };
-  }, [stage]);
+  }, [stageRef]);

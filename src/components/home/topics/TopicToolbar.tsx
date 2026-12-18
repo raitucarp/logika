@@ -22,47 +22,69 @@ const ICONS: Record<TopicLayout, React.ComponentType<{ className?: string }>> = 
 };
 
 interface Props {
-  query: string;
-  onQuery: (q: string) => void;
-  layout: TopicLayout;
-  onLayout: (l: TopicLayout) => void;
-  count: number;
+  readonly query: string;
+  readonly onQuery: (query: string) => void;
+  readonly layout: TopicLayout;
+  readonly onLayout: (layout: TopicLayout) => void;
+  readonly count: number;
+}
+
+const EMPTY_QUERY = "";
+
+/** The clear button, shown only while there is something to clear. */
+function ClearSearch({ query, onQuery }: Pick<Props, "query" | "onQuery">) {
+  if (!query) return null;
+  const handleClear = () => onQuery(EMPTY_QUERY);
+  return (
+    <button type="button" onClick={handleClear} aria-label={copy.searchClear} className={s.clear()}>
+      <PiXBold className="h-3.5 w-3.5" />
+    </button>
+  );
+}
+
+interface LayoutOptionProps {
+  readonly option: TopicLayout;
+  readonly isChosen: boolean;
+  readonly onLayout: (layout: TopicLayout) => void;
+}
+
+function LayoutOption({ option, isChosen, onLayout }: LayoutOptionProps) {
+  const { [option]: LayoutIcon } = ICONS;
+  const handleChoose = () => onLayout(option);
+  return (
+    <button type="button" role="radio" aria-checked={isChosen} onClick={handleChoose} className={s.layout({ on: isChosen })}>
+      <LayoutIcon className="h-3.5 w-3.5" />
+      {copy.layouts[option]}
+    </button>
+  );
 }
 
 /** Search across the shown topics, and (on laptops) how wide the shelf should run. */
 export function TopicToolbar({ query, onQuery, layout, onLayout, count }: Props) {
+  const handleQueryChange = ({ target: { value } }: React.ChangeEvent<HTMLInputElement>) => onQuery(value);
+  const resultLine = copy.resultCount.replace("{n}", String(count));
+  const layoutOptions = TOPIC_LAYOUTS.map((option) => (
+    <LayoutOption key={option} option={option} isChosen={layout === option} onLayout={onLayout} />
+  ));
   return (
     <div className={s.root()}>
       <label className={s.search()}>
         <PiMagnifyingGlassBold className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
         <span className="sr-only">{copy.searchLabel}</span>
-        <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder={copy.searchPlaceholder} className={s.input()} />
-        {query && (
-          <button type="button" onClick={() => onQuery("")} aria-label={copy.searchClear} className={s.clear()}>
-            <PiXBold className="h-3.5 w-3.5" />
-          </button>
-        )}
+        <input
+          type="search"
+          value={query}
+          onChange={handleQueryChange}
+          placeholder={copy.searchPlaceholder}
+          className={s.input()}
+        />
+        <ClearSearch query={query} onQuery={onQuery} />
       </label>
       <span className={s.count()} aria-live="polite">
-        {copy.resultCount.replace("{n}", String(count))}
+        {resultLine}
       </span>
       <div role="radiogroup" aria-label={copy.layoutLabel} className={s.layouts()}>
-        {TOPIC_LAYOUTS.map((option) => {
-          const Icon = ICONS[option];
-          return (
-            <button
-              key={option}
-              type="button"
-              role="radio"
-              aria-checked={layout === option}
-              onClick={() => onLayout(option)}
-              className={s.layout({ on: layout === option })}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {copy.layouts[option]}
-            </button>
-          );
-        })}
+        {layoutOptions}
       </div>
     </div>
   );

@@ -6,21 +6,18 @@ import type { TopicCardData, TopicScope } from "./topicData";
 import type { TopicLayout } from "./useTopicLayout";
 
 interface Props {
-  scopes: TopicScope[];
-  cards: TopicCardData[];
-  layout: TopicLayout;
-  onSeeAll: (key: string) => void;
+  readonly scopes: TopicScope[];
+  readonly cards: TopicCardData[];
+  readonly layout: TopicLayout;
+  readonly onSeeAll: (key: string) => void;
 }
 
 /** Every published chapter in reading order, each as its own sideways shelf; chapters a search empties drop out. */
 export function TopicRows({ scopes, cards, layout, onSeeAll }: Props) {
-  const byChapter = groupBy(cards, "scope");
-  const rows = scopes.filter((sc) => byChapter[sc.key]?.length);
-  return (
-    <div className={s.list()}>
-      {rows.map((sc) => (
-        <TopicRow key={sc.key} scope={sc} cards={byChapter[sc.key]} layout={layout} onSeeAll={onSeeAll} />
-      ))}
-    </div>
-  );
+  const cardsByChapter = groupBy(cards, "scope");
+  const chaptersWithCards = scopes.filter(({ key }) => cardsByChapter[key]?.length);
+  const chapterRows = chaptersWithCards.map((scope) => (
+    <TopicRow key={scope.key} scope={scope} cards={cardsByChapter[scope.key]} layout={layout} onSeeAll={onSeeAll} />
+  ));
+  return <div className={s.list()}>{chapterRows}</div>;
 }

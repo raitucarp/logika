@@ -1,35 +1,50 @@
 import React, { useState } from "react";
+import type { CssVarStyle } from "@/lib/css-vars";
 import { heroSpot } from "./HomeHero.styles";
-import { familyColor, heroLabels, LAYERS, layerBox, spotBox, spotSrc, type HeroLabel } from "./heroLayers";
+import { familyColor, heroLabels, LAYERS, layerBox, spotBox, spotSrc, type HeroLabel, type HeroLayer } from "./heroLayers";
+
+interface SpotlightProps {
+  readonly active: HeroLabel | null;
+}
+
+/** The cut-outs of one layer's elements, the hovered one lit. */
+function LayerSpots({ layer, active }: SpotlightProps & { readonly layer: HeroLayer }) {
+  const spotSprites = heroLabels
+    .filter(({ layer: labelLayer }) => labelLayer === layer.id)
+    .map((label) => {
+      const { id, family } = label;
+      const spriteStyle: CssVarStyle = { ...spotBox(label), "--family": familyColor(family) };
+      const isLit = active?.id === id;
+      return (
+        <img
+          key={id}
+          src={spotSrc(id)}
+          alt=""
+          decoding="async"
+          className={heroSpot.sprite({ on: isLit })}
+          style={spriteStyle}
+        />
+      );
+    });
+  return <div {...layerBox(layer)}>{spotSprites}</div>;
+}
 
 /**
  * While a concept label is hovered, a veil dims the panorama and that element's own cut-out, glowing in
  * its family colour, sits above it. The cut-outs ride twin layer boxes, so their idle sway and scroll
  * travel match the art; they load on the first hover, then stay so each fades out as well as in.
  */
-export function HeroSpotlight({ active }: { active: HeroLabel | null }) {
-  const [armed, setArmed] = useState(false);
-  if (active && !armed) setArmed(true);
+export function HeroSpotlight({ active }: SpotlightProps) {
+  const [hasBeenHovered, setHasBeenHovered] = useState(false);
+  if (active && !hasBeenHovered) setHasBeenHovered(true);
+  const isVeiled = Boolean(active);
+  const layerSpots = hasBeenHovered
+    ? LAYERS.map((layer) => <LayerSpots key={`${layer.id}-spot`} layer={layer} active={active} />)
+    : null;
   return (
     <>
-      <div className={heroSpot.veil({ on: Boolean(active) })} />
-      {armed &&
-        LAYERS.map((layer) => (
-          <div key={`${layer.id}-spot`} {...layerBox(layer)}>
-            {heroLabels
-              .filter((label) => label.layer === layer.id)
-              .map((label) => (
-                <img
-                  key={label.id}
-                  src={spotSrc(label.id)}
-                  alt=""
-                  decoding="async"
-                  className={heroSpot.sprite({ on: active?.id === label.id })}
-                  style={{ ...spotBox(label), "--family": familyColor(label.family) } as React.CSSProperties}
-                />
-              ))}
-          </div>
-        ))}
+      <div className={heroSpot.veil({ on: isVeiled })} />
+      {layerSpots}
     </>
   );
 }

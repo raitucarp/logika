@@ -4,7 +4,9 @@ import pagesCopy from "@/data/copy/pages.json";
 import { sectionPotential } from "@/lib/gamification/points";
 
 const copy = pagesCopy.home.topics;
-const headings = copy.headings as Record<string, string>;
+const { gateWord, ordinals, headingSoon, headingLive, wholePart, chapterWord, allChapters } = copy;
+/** Hand-written shelf headings by chapter slug; chapters without one get a generic heading. */
+const headings: Record<string, string> = copy.headings;
 export const ALL_SCOPE = "semua";
 
 /** One choice in the chapter menu: a chapter, or a whole stage that has no chapters mapped yet. */
@@ -34,67 +36,91 @@ export interface TopicCardData {
   haystack: string;
 }
 
-export const foldText = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const gateOf = (part: PartNode) => `${copy.gateWord} ${copy.ordinals[part.order - 1] ?? part.order}`;
-const soonHeading = (name: string) => copy.headingSoon.replace("{name}", name);
-const liveHeading = (name: string) => copy.headingLive.replace("{name}", name);
+const COMBINING_MARK = /\p{M}/gu;
+export const foldText = (text: string) => text.normalize("NFD").replace(COMBINING_MARK, "").toLowerCase();
+const gateOf = ({ order }: PartNode) => `${gateWord} ${ordinals[order - 1] ?? order}`;
+const soonHeading = (name: string) => headingSoon.replace("{name}", name);
+const liveHeading = (name: string) => headingLive.replace("{name}", name);
 
-const scopesOf = (part: PartNode): TopicScope[] => {
-  const base = { gate: gateOf(part), group: `${gateOf(part)} · ${part.title}` };
-  if (!part.chapters.length) {
-    const live = part.status === "live";
-    return [{ ...base, key: part.slug, label: part.title, menuLabel: copy.wholePart, live, heading: soonHeading(part.realmName), description: part.description }];
-  }
-  return part.chapters.map((chap) => {
-    const live = chap.status === "live" && chap.sections.some((sec) => sec.status === "live");
-    const fallback = live ? liveHeading : soonHeading;
-    return {
-      ...base,
-      key: chap.slug,
-      label: `${copy.chapterWord} ${chap.title}`,
-      menuLabel: chap.title,
-      live,
-      heading: headings[chap.slug] ?? fallback(`${copy.chapterWord} ${chap.title}`),
-      description: chap.description,
-    };
-  });
+type ChapterNode = PartNode["chapters"][number];
+
+/** A stage with no chapters mapped yet is one choice of its own. */
+const wholePartScope = (part: PartNode): TopicScope => {
+  const { slug, title, status, realmName, description } = part;
+  const gate = gateOf(part);
+  return {
+    gate,
+    group: `${gate} · ${title}`,
+    key: slug,
+    label: title,
+    menuLabel: wholePart,
+    live: status === "live",
+    heading: soonHeading(realmName),
+    description,
+  };
 };
 
+/** A chapter is live once it is published and has at least one published topic. */
+const chapterScope = (part: PartNode) => (chapter: ChapterNode): TopicScope => {
+  const { slug, title, status, sections, description } = chapter;
+  const gate = gateOf(part);
+  const isLive = status === "live" && sections.some(({ status: sectionStatus }) => sectionStatus === "live");
+  const chapterName = `${chapterWord} ${title}`;
+  const genericHeading = isLive ? liveHeading : soonHeading;
+  return {
+    gate,
+    group: `${gate} · ${part.title}`,
+    key: slug,
+    label: chapterName,
+    menuLabel: title,
+    live: isLive,
+    heading: headings[slug] ?? genericHeading(chapterName),
+    description,
+  };
+};
+
+const scopesOf = (part: PartNode): TopicScope[] =>
+  part.chapters.length ? part.chapters.map(chapterScope(part)) : [wholePartScope(part)];
+
 export const buildTopicScopes = (): TopicScope[] => {
-  const first = OPENLOGIC_PARTS[0];
-  const all: TopicScope = {
+  const [firstPart] = OPENLOGIC_PARTS;
+  const allChaptersScope: TopicScope = {
     key: ALL_SCOPE,
-    label: copy.allChapters,
-    menuLabel: copy.allChapters,
-    gate: gateOf(first),
+    label: allChapters,
+    menuLabel: allChapters,
+    gate: gateOf(firstPart),
     group: "",
     live: true,
     heading: headings[ALL_SCOPE],
-    description: first.description,
+    description: firstPart.description,
   };
-  return [all, ...OPENLOGIC_PARTS.flatMap(scopesOf)];
+  return [allChaptersScope, ...OPENLOGIC_PARTS.flatMap(scopesOf)];
+};
+
+type SectionNode = ChapterNode["sections"][number];
+
+const topicCardOf = (chapter: ChapterNode, partPrefix: string) => (section: SectionNode): TopicCardData => {
+  const { id, title, formalTitle, term: plainTerm, originalTitle, summary, questName, heroImage } = section;
+  const term = formalTitle ?? plainTerm;
+  const sectionNumber = findIndex(chapter.sections, { id }) + 1;
+  const searchableText = [title, term, originalTitle, summary, questName, chapter.title].join(" ");
+  return {
+    id,
+    scope: chapter.slug,
+    href: getSectionUrl(section),
+    image: heroImage,
+    title,
+    term,
+    summary,
+    tag: `${partPrefix} ${sectionNumber} · ${questName}`,
+    points: sectionPotential(section),
+    haystack: foldText(searchableText),
+  };
 };
 
 export const buildTopicCards = (partPrefix: string): TopicCardData[] =>
-  OPENLOGIC_PARTS.flatMap((part) =>
-    part.chapters.flatMap((chap) =>
-      chap.sections
-        .filter((sec) => sec.status === "live")
-        .map((sec) => {
-          const term = sec.formalTitle ?? sec.term;
-          const n = findIndex(chap.sections, { id: sec.id }) + 1;
-          return {
-            id: sec.id,
-            scope: chap.slug,
-            href: getSectionUrl(sec),
-            image: sec.heroImage,
-            title: sec.title,
-            term,
-            summary: sec.summary,
-            tag: `${partPrefix} ${n} · ${sec.questName}`,
-            points: sectionPotential(sec),
-            haystack: foldText([sec.title, term, sec.originalTitle, sec.summary, sec.questName, chap.title].join(" ")),
-          };
-        })
+  OPENLOGIC_PARTS.flatMap(({ chapters }) =>
+    chapters.flatMap((chapter) =>
+      chapter.sections.filter(({ status }) => status === "live").map(topicCardOf(chapter, partPrefix))
     )
   );
