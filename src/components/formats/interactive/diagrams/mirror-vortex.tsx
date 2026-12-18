@@ -1,6 +1,7 @@
 import React from "react";
 import { times } from "lodash-es";
 import { match } from "ts-pattern";
+import type { DiagramStepProps } from "./diagram-step";
 
 const tint = (token: string, pct: number) => `color-mix(in srgb, var(${token}) ${pct}%, transparent)`;
 
@@ -17,11 +18,16 @@ function NestedShelf() {
 }
 
 function SelfMirror() {
+  const mirrors = times(4, (i) => {
+    const mirrorStroke = i % 2 === 0 ? "var(--accent-secondary)" : "var(--accent-gold)";
+    const mirrorFill = i === 0 ? tint("--accent-secondary", 10) : "none";
+    return (
+      <ellipse key={i} cx="60" cy="40" rx={26 * Math.pow(0.7, i)} ry={30 * Math.pow(0.7, i)} stroke={mirrorStroke} strokeWidth={2.1 - i * 0.3} fill={mirrorFill} />
+    );
+  });
   return (
     <>
-      {times(4, (i) => (
-        <ellipse key={i} cx="60" cy="40" rx={26 * Math.pow(0.7, i)} ry={30 * Math.pow(0.7, i)} stroke={i % 2 === 0 ? "var(--accent-secondary)" : "var(--accent-gold)"} strokeWidth={2.1 - i * 0.3} fill={i === 0 ? tint("--accent-secondary", 10) : "none"} />
-      ))}
+      {mirrors}
       <path d="M60 70 V78 M50 78 H70" stroke="var(--ink-secondary)" strokeWidth="1.6" />
       <text x="96" y="30" fill="var(--accent-primary)" fontSize="16" fontWeight="bold" stroke="none">?</text>
     </>
@@ -69,7 +75,7 @@ function FencedHarbor() {
   );
 }
 
-export function MirrorVortexDiagram({ stepNumber }: { stepNumber: number }) {
+export function MirrorVortexDiagram({ stepNumber }: DiagramStepProps) {
   return match(stepNumber)
     .with(1, () => <NestedShelf />)
     .with(2, () => <SelfMirror />)

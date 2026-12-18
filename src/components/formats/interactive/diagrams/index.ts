@@ -1,6 +1,7 @@
 /** Each assembly stage variant and the diagram that draws it, step by step. */
 import type { ComponentType } from "react";
 import type { AssemblyStageVariant } from "@/data/topic-schema";
+import type { DiagramStepProps } from "./diagram-step";
 import { SpiceTrayDiagram } from "./spice-tray";
 import { LotusNestDiagram } from "./lotus-nest";
 import { BambooBeadsDiagram } from "./bamboo-beads";
@@ -37,10 +38,6 @@ import { LimbotoGaugeDiagram } from "./limboto-gauge";
 import { TongkonanSquaresDiagram } from "./tongkonan-squares";
 import { KerinciBlendDiagram } from "./kerinci-blend";
 import { MuncarLedgerDiagram } from "./muncar-ledger";
-
-export interface DiagramStepProps {
-  readonly stepNumber: number;
-}
 
 export const ASSEMBLY_DIAGRAMS: Record<AssemblyStageVariant, ComponentType<DiagramStepProps>> = {
   "spice-tray": SpiceTrayDiagram,

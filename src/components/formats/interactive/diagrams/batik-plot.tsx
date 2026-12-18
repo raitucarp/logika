@@ -1,6 +1,7 @@
 import React from "react";
 import { includes, map, range, uniq } from "lodash-es";
 import { match } from "ts-pattern";
+import type { DiagramStepProps } from "./diagram-step";
 
 const WAX = "var(--accent-secondary)";
 const RED = "var(--accent-primary)";
@@ -17,30 +18,37 @@ const graph: [number, number][] = map(VALUES, (j, i): [number, number] => [i, j]
 const PRACTICE: [number, number][] = [[0, 0], [1, 2], [3, 0], [3, 1]];
 
 interface SheetProps {
-  x: number;
-  y: number;
-  cell: number;
-  cols?: number;
-  dots?: [number, number][];
-  bad?: number[];
+  readonly x: number;
+  readonly y: number;
+  readonly cell: number;
+  readonly cols?: number;
+  readonly dots?: [number, number][];
+  readonly bad?: number[];
 }
 
 /** A sheet of mori with charcoal lines (cols × 3 rows, first row at the bottom); dots are wax. */
 function Sheet({ x, y, cell, cols = 4, dots = [], bad = [] }: SheetProps) {
   const cx = (i: number) => x + i * cell + cell / 2;
   const cy = (j: number) => y + 3 * cell - j * cell - cell / 2;
+  const columnLines = map(range(1, cols), (k) => <path key={`v${k}`} d={`M${x + k * cell} ${y} V${y + 3 * cell}`} stroke={INK} strokeWidth="0.5" opacity={0.6} />);
+  const rowLines = map(range(1, 3), (k) => <path key={`h${k}`} d={`M${x} ${y + k * cell} H${x + cols * cell}`} stroke={INK} strokeWidth="0.5" opacity={0.6} />);
+  const waxDots = map(dots, ([i, j]) => {
+    const dotFill = includes(bad, i) ? RED : WAX;
+    return <circle key={`${i}-${j}`} cx={cx(i)} cy={cy(j)} r={cell * 0.28} fill={dotFill} stroke="none" />;
+  });
+  const badColumnMarks = map(bad, (i) => <path key={`b${i}`} d={`M${cx(i) - cell * 0.3} ${y + 3 * cell + 6} H${cx(i) + cell * 0.3}`} stroke={RED} strokeWidth="3" />);
   return (
     <g>
       <rect x={x - 2} y={y - 2} width={cols * cell + 4} height={3 * cell + 4} rx={1.5} fill={CLOTH} stroke={INK} strokeWidth="1.4" />
-      {map(range(1, cols), (k) => <path key={`v${k}`} d={`M${x + k * cell} ${y} V${y + 3 * cell}`} stroke={INK} strokeWidth="0.5" opacity={0.6} />)}
-      {map(range(1, 3), (k) => <path key={`h${k}`} d={`M${x} ${y + k * cell} H${x + cols * cell}`} stroke={INK} strokeWidth="0.5" opacity={0.6} />)}
-      {map(dots, ([i, j]) => <circle key={`${i}-${j}`} cx={cx(i)} cy={cy(j)} r={cell * 0.28} fill={includes(bad, i) ? RED : WAX} stroke="none" />)}
-      {map(bad, (i) => <path key={`b${i}`} d={`M${cx(i) - cell * 0.3} ${y + 3 * cell + 6} H${cx(i) + cell * 0.3}`} stroke={RED} strokeWidth="3" />)}
+      {columnLines}
+      {rowLines}
+      {waxDots}
+      {badColumnMarks}
     </g>
   );
 }
 
-function Pemidangan({ dots = [] }: { dots?: [number, number][] }) {
+function Pemidangan({ dots = [] }: { readonly dots?: [number, number][] }) {
   return (
     <>
       <path d="M30 78 V12 M90 78 V12 M26 12 H94" stroke={INK} strokeWidth="2.4" />
@@ -62,12 +70,13 @@ function Waxed() {
 }
 
 function LightTest() {
+  const lightBars = map(range(4), (i) => <path key={i} d={`M${38 + i * 12} 62 H${46 + i * 12}`} stroke={WAX} strokeWidth="3" />);
   return (
     <>
       <Pemidangan dots={graph} />
       <circle cx={60} cy={36} r={5} fill={GOLD} stroke="none" opacity={0.85} />
       <path d="M60 36 L38 20 M60 36 L82 20 M60 36 L38 52 M60 36 L82 52" stroke={GOLD} strokeWidth="1" opacity={0.6} />
-      {map(range(4), (i) => <path key={i} d={`M${38 + i * 12} 62 H${46 + i * 12}`} stroke={WAX} strokeWidth="3" />)}
+      {lightBars}
     </>
   );
 }
@@ -97,29 +106,32 @@ function CutStrips() {
 
 function DyeJars() {
   const hit = uniq(VALUES);
+  const hitLines = map(hit, (j) => <path key={j} d={`M${4} ${20 + 33 - j * 11 - 5.5} H${8 + 44}`} stroke={GOLD} strokeWidth="1" opacity={0.8} />);
+  const dyeJars = map(DYES, (dye, j) => {
+    const cx = 66 + j * 18;
+    const isOpen = includes(hit, j);
+    const jarLid = isOpen ? (
+      <ellipse cx={cx} cy={54} rx={7} ry={2.2} fill={dye} stroke={GOLD} strokeWidth="1.2" />
+    ) : (
+      <path d={`M${cx - 9} 52 H${cx + 9} M${cx} 52 V48`} stroke={INK} strokeWidth="2" />
+    );
+    return (
+      <g key={dye}>
+        <path d={`M${cx - 7} 54 Q${cx - 9} 74 ${cx} 76 Q${cx + 9} 74 ${cx + 7} 54 Z`} stroke={INK} strokeWidth="1.4" />
+        {jarLid}
+      </g>
+    );
+  });
   return (
     <>
       <Sheet x={8} y={20} cell={11} dots={graph} />
-      {map(hit, (j) => <path key={j} d={`M${4} ${20 + 33 - j * 11 - 5.5} H${8 + 44}`} stroke={GOLD} strokeWidth="1" opacity={0.8} />)}
-      {map(DYES, (dye, j) => {
-        const cx = 66 + j * 18;
-        const open = includes(hit, j);
-        return (
-          <g key={dye}>
-            <path d={`M${cx - 7} 54 Q${cx - 9} 74 ${cx} 76 Q${cx + 9} 74 ${cx + 7} 54 Z`} stroke={INK} strokeWidth="1.4" />
-            {open ? (
-              <ellipse cx={cx} cy={54} rx={7} ry={2.2} fill={dye} stroke={GOLD} strokeWidth="1.2" />
-            ) : (
-              <path d={`M${cx - 9} 52 H${cx + 9} M${cx} 52 V48`} stroke={INK} strokeWidth="2" />
-            )}
-          </g>
-        );
-      })}
+      {hitLines}
+      {dyeJars}
     </>
   );
 }
 
-export function BatikPlotDiagram({ stepNumber }: { stepNumber: number }) {
+export function BatikPlotDiagram({ stepNumber }: DiagramStepProps) {
   return match(stepNumber)
     .with(1, () => <Pemidangan />)
     .with(2, () => <Waxed />)

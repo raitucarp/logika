@@ -1,6 +1,7 @@
 import React from "react";
+import type { DiagramStepProps } from "./diagram-step";
 
-export function TwinPondsDiagram({ stepNumber }: { stepNumber: number }) {
+export function TwinPondsDiagram({ stepNumber }: DiagramStepProps) {
   if (stepNumber === 1) {
     return (
       <>

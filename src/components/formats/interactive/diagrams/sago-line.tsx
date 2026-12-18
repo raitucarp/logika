@@ -1,6 +1,7 @@
 import React from "react";
 import { map, range } from "lodash-es";
 import { match } from "ts-pattern";
+import type { DiagramStepProps } from "./diagram-step";
 
 const TEAL = "var(--accent-secondary)";
 const CORAL = "var(--accent-primary)";
@@ -15,7 +16,7 @@ const AY = [16, 32, 48, 64];
 const BY = [24, 40, 56];
 const CY = [32, 48];
 
-function Log({ x, y }: { x: number; y: number }) {
+function Log({ x, y }: { readonly x: number; readonly y: number }) {
   return (
     <g>
       <rect x={x - 10} y={y - 4} width={20} height={8} rx={2} fill={PITH} stroke={INK} strokeWidth="1.3" />
@@ -24,15 +25,17 @@ function Log({ x, y }: { x: number; y: number }) {
   );
 }
 
-function Trough({ x, y }: { x: number; y: number }) {
+function Trough({ x, y }: { readonly x: number; readonly y: number }) {
   return <path d={`M${x - 9} ${y - 3} Q${x} ${y + 6} ${x + 9} ${y - 3}`} stroke={TEAL} strokeWidth="1.8" />;
 }
 
-function Pot({ x, y, empty = false }: { x: number; y: number; empty?: boolean }) {
+function Pot({ x, y, isEmpty = false }: { readonly x: number; readonly y: number; readonly isEmpty?: boolean }) {
+  const potDash = isEmpty ? "2 2" : undefined;
+  const potMouth = !isEmpty ? <ellipse cx={x} cy={y - 3} rx={6} ry={1.8} fill="var(--bg-surface)" stroke={GOLD} strokeWidth="1" /> : null;
   return (
     <g>
-      <path d={`M${x - 6} ${y - 3} Q${x - 9} ${y + 7} ${x} ${y + 7} Q${x + 9} ${y + 7} ${x + 6} ${y - 3} Z`} stroke={INK} strokeWidth="1.4" strokeDasharray={empty ? "2 2" : undefined} />
-      {!empty && <ellipse cx={x} cy={y - 3} rx={6} ry={1.8} fill="var(--bg-surface)" stroke={GOLD} strokeWidth="1" />}
+      <path d={`M${x - 6} ${y - 3} Q${x - 9} ${y + 7} ${x} ${y + 7} Q${x + 9} ${y + 7} ${x + 6} ${y - 3} Z`} stroke={INK} strokeWidth="1.4" strokeDasharray={potDash} />
+      {potMouth}
     </g>
   );
 }
@@ -42,30 +45,37 @@ const link = (x1: number, y1: number, x2: number, y2: number, color: string, key
 );
 
 function Rack() {
+  const logs = map(AY, (y) => <Log key={y} x={60} y={y} />);
   return (
     <>
       <path d="M40 76 V10 M80 76 V10 M34 76 H86" stroke={INK} strokeWidth="2" />
-      {map(AY, (y) => <Log key={y} x={60} y={y} />)}
+      {logs}
     </>
   );
 }
 
 function Troughs() {
+  const logs = map(AY, (y) => <Log key={y} x={18} y={y} />);
+  const troughs = map(BY, (y) => <Trough key={y} x={78} y={y} />);
+  const forthLinks = map(F, (j, i) => link(30, AY[i], 68, BY[j], TEAL, `f${i}`));
   return (
     <>
-      {map(AY, (y) => <Log key={y} x={18} y={y} />)}
-      {map(BY, (y) => <Trough key={y} x={78} y={y} />)}
-      {map(F, (j, i) => link(30, AY[i], 68, BY[j], TEAL, `f${i}`))}
+      {logs}
+      {troughs}
+      {forthLinks}
     </>
   );
 }
 
 function Pots() {
+  const troughs = map(BY, (y) => <Trough key={y} x={30} y={y} />);
+  const pots = map(CY, (y) => <Pot key={y} x={90} y={y} />);
+  const potLinks = map(G, (k, j) => link(40, BY[j], 82, CY[k], CORAL, `g${j}`));
   return (
     <>
-      {map(BY, (y) => <Trough key={y} x={30} y={y} />)}
-      {map(CY, (y) => <Pot key={y} x={90} y={y} />)}
-      {map(G, (k, j) => link(40, BY[j], 82, CY[k], CORAL, `g${j}`))}
+      {troughs}
+      {pots}
+      {potLinks}
     </>
   );
 }
@@ -73,14 +83,19 @@ function Pots() {
 function Record() {
   const knots = [AY, BY, CY];
   const xs = [26, 60, 94];
+  const recordPosts = map(xs, (x) => <path key={x} d={`M${x} 8 V76`} stroke={INK} strokeWidth="1.8" />);
+  const firstLinks = map(F, (j, i) => link(26, AY[i], 60, BY[j], TEAL, `f${i}`));
+  const secondLinks = map(G, (k, j) => link(60, BY[j], 94, CY[k], CORAL, `g${j}`));
+  const compositeLinks = map(F, (j, i) => link(26, AY[i], 94, CY[G[j]], GOLD, `d${i}`, 14));
+  const knotDots = map(knots, (col, c) => map(col, (y) => <circle key={`${c}-${y}`} cx={xs[c]} cy={y} r={2.6} fill="var(--bg-surface)" stroke={INK} strokeWidth="1.2" />));
   return (
     <>
-      {map(xs, (x) => <path key={x} d={`M${x} 8 V76`} stroke={INK} strokeWidth="1.8" />)}
+      {recordPosts}
       <path d="M20 8 H100" stroke={INK} strokeWidth="2" />
-      {map(F, (j, i) => link(26, AY[i], 60, BY[j], TEAL, `f${i}`))}
-      {map(G, (k, j) => link(60, BY[j], 94, CY[k], CORAL, `g${j}`))}
-      {map(F, (j, i) => link(26, AY[i], 94, CY[G[j]], GOLD, `d${i}`, 14))}
-      {map(knots, (col, c) => map(col, (y) => <circle key={`${c}-${y}`} cx={xs[c]} cy={y} r={2.6} fill="var(--bg-surface)" stroke={INK} strokeWidth="1.2" />))}
+      {firstLinks}
+      {secondLinks}
+      {compositeLinks}
+      {knotDots}
     </>
   );
 }
@@ -88,6 +103,8 @@ function Record() {
 function Mats() {
   const bowls = (n: number, x0: number) =>
     map(range(n), (i) => <ellipse key={`${x0}-${i}`} cx={x0 + (i % 4) * 11} cy={34 + Math.floor(i / 4) * 14} rx={4} ry={2.6} fill={PITH} stroke={INK} strokeWidth="1.1" />);
+  const leftLegs = map(range(4), (i) => <path key={`l${i}`} d={`M${12 + i * 3} 56 V60`} stroke={INK} strokeWidth="1" />);
+  const rightLegs = map(range(3), (i) => <path key={`r${i}`} d={`M${70 + i * 3} 56 V60`} stroke={INK} strokeWidth="1" />);
   return (
     <>
       <rect x={6} y={22} width={50} height={40} rx={3} stroke={INK} strokeWidth="1.4" />
@@ -95,8 +112,8 @@ function Mats() {
       {bowls(8, 15)}
       {bowls(7, 73)}
       <circle cx={31} cy={72} r={3} fill={GOLD} stroke="none" />
-      {map(range(4), (i) => <path key={`l${i}`} d={`M${12 + i * 3} 56 V60`} stroke={INK} strokeWidth="1" />)}
-      {map(range(3), (i) => <path key={`r${i}`} d={`M${70 + i * 3} 56 V60`} stroke={INK} strokeWidth="1" />)}
+      {leftLegs}
+      {rightLegs}
     </>
   );
 }
@@ -104,18 +121,23 @@ function Mats() {
 function Families() {
   const ay = [30, 50];
   const by = [22, 40, 58];
+  const logs = map(ay, (y) => <Log key={y} x={16} y={y} />);
+  const troughs = map(by, (y) => <Trough key={y} x={60} y={y} />);
+  const pots = map(by, (y, k) => <Pot key={y} x={100} y={y} isEmpty={k === 2} />);
+  const logLinks = map(ay, (y, i) => link(28, y, 50, by[i], TEAL, `h${i}`));
+  const potLinks = map(by, (y) => link(70, y, 92, y, CORAL, `k${y}`));
   return (
     <>
-      {map(ay, (y) => <Log key={y} x={16} y={y} />)}
-      {map(by, (y) => <Trough key={y} x={60} y={y} />)}
-      {map(by, (y, k) => <Pot key={y} x={100} y={y} empty={k === 2} />)}
-      {map(ay, (y, i) => link(28, y, 50, by[i], TEAL, `h${i}`))}
-      {map(by, (y) => link(70, y, 92, y, CORAL, `k${y}`))}
+      {logs}
+      {troughs}
+      {pots}
+      {logLinks}
+      {potLinks}
     </>
   );
 }
 
-export function SagoLineDiagram({ stepNumber }: { stepNumber: number }) {
+export function SagoLineDiagram({ stepNumber }: DiagramStepProps) {
   return match(stepNumber)
     .with(1, () => <Rack />)
     .with(2, () => <Troughs />)

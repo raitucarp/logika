@@ -1,18 +1,23 @@
 import React from "react";
+import type { DiagramStepProps } from "./diagram-step";
 
-export function BambooBeadsDiagram({ stepNumber }: { stepNumber: number }) {
+export function BambooBeadsDiagram({ stepNumber }: DiagramStepProps) {
   if (stepNumber === 1) {
+    const beads = [24, 46, 68, 90].map((cx, i) => {
+      const beadFill = i === 0 ? "var(--accent-gold)" : "var(--accent-secondary)";
+      return (
+        <g key={cx}>
+          <ellipse cx={cx} cy="46" rx="8" ry="6" fill={beadFill} stroke="none" />
+          <text x={cx} y="68" textAnchor="middle" fill="var(--ink-secondary)" fontSize="9.5" fontWeight="bold" stroke="none">
+            {i}
+          </text>
+        </g>
+      );
+    });
     return (
       <>
         <line x1="14" y1="54" x2="106" y2="54" stroke="var(--border-strong)" strokeWidth="1.4" />
-        {[24, 46, 68, 90].map((cx, i) => (
-          <g key={cx}>
-            <ellipse cx={cx} cy="46" rx="8" ry="6" fill={i === 0 ? "var(--accent-gold)" : "var(--accent-secondary)"} stroke="none" />
-            <text x={cx} y="68" textAnchor="middle" fill="var(--ink-secondary)" fontSize="9.5" fontWeight="bold" stroke="none">
-              {i}
-            </text>
-          </g>
-        ))}
+        {beads}
         <path d="M98 46 H108 M104 42 L109 46 L104 50" stroke="var(--accent-primary)" strokeWidth="1.6" />
       </>
     );

@@ -1,6 +1,7 @@
 import React from "react";
 import { map, times } from "lodash-es";
 import { match } from "ts-pattern";
+import type { DiagramStepProps } from "./diagram-step";
 
 /** The ikat dyes of the three woe: indigo, noni red, turmeric. */
 const NILA = "#4a5bc4";
@@ -12,7 +13,7 @@ const INK = "var(--ink-secondary)";
 const tint = (color: string, pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
 
 /** A Ngada house: stone footing, plank walls with an ikat band, and a tall steep thatch roof; floor at (x, y). */
-function House({ x, y, dye, s = 1 }: { x: number; y: number; dye: string; s?: number }) {
+function House({ x, y, dye, s = 1 }: { readonly x: number; readonly y: number; readonly dye: string; readonly s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <path d="M-13 -11 L0 -34 L13 -11 Z" stroke={INK} strokeWidth="1.6" fill={tint("var(--accent-gold)", 14)} strokeLinejoin="round" />
@@ -23,7 +24,7 @@ function House({ x, y, dye, s = 1 }: { x: number; y: number; dye: string; s?: nu
   );
 }
 
-const Head = ({ d, color }: { d: string; color: string }) => <path d={d} stroke={color} strokeWidth="1.8" strokeLinejoin="round" />;
+const Head = ({ d, color }: { readonly d: string; readonly color: string }) => <path d={d} stroke={color} strokeWidth="1.8" strokeLinejoin="round" />;
 
 function LoopHouses() {
   return (
@@ -73,53 +74,58 @@ function KinMats() {
     { cx: 30, cy: 60, dye: MENGKUDU, n: 3 },
     { cx: 90, cy: 60, dye: KUNYIT, n: 2 },
   ];
-  return (
-    <>
-      {map(spreads, (m) => (
-        <g key={m.dye}>
-          <ellipse cx={m.cx} cy={m.cy + 4} rx="26" ry="14" stroke={m.dye} strokeWidth="1.8" fill={tint(m.dye, 18)} />
-          {times(m.n, (j) => (
-            <House key={j} x={m.cx + (j - (m.n - 1) / 2) * 11} y={m.cy + 8} dye={m.dye} s={0.42} />
-          ))}
-        </g>
-      ))}
-    </>
-  );
+  const kinMats = map(spreads, (m) => {
+    const matHouses = times(m.n, (j) => (
+      <House key={j} x={m.cx + (j - (m.n - 1) / 2) * 11} y={m.cy + 8} dye={m.dye} s={0.42} />
+    ));
+    return (
+      <g key={m.dye}>
+        <ellipse cx={m.cx} cy={m.cy + 4} rx="26" ry="14" stroke={m.dye} strokeWidth="1.8" fill={tint(m.dye, 18)} />
+        {matHouses}
+      </g>
+    );
+  });
+  return <>{kinMats}</>;
 }
 
 function NgadhuRow() {
+  const ngadhuPosts = map([[30, NILA], [60, MENGKUDU], [90, KUNYIT]] as const, ([x, dye]) => (
+    <g key={x}>
+      <path d={`M${x - 14} 30 Q${x} 14 ${x + 14} 30 Z`} stroke={INK} strokeWidth="1.6" fill={tint("var(--accent-gold)", 16)} />
+      <path d={`M${x} 30 V76`} stroke={INK} strokeWidth="2.4" />
+      <path d={`M${x - 4} 50 H${x + 4} M${x - 4} 54 H${x + 4}`} stroke={dye} strokeWidth="2.4" />
+    </g>
+  ));
   return (
     <>
       <path d="M8 76 H112" stroke={INK} strokeWidth="1.8" />
-      {map([[30, NILA], [60, MENGKUDU], [90, KUNYIT]] as const, ([x, dye]) => (
-        <g key={x}>
-          <path d={`M${x - 14} 30 Q${x} 14 ${x + 14} 30 Z`} stroke={INK} strokeWidth="1.6" fill={tint("var(--accent-gold)", 16)} />
-          <path d={`M${x} 30 V76`} stroke={INK} strokeWidth="2.4" />
-          <path d={`M${x - 4} 50 H${x + 4} M${x - 4} 54 H${x + 4}`} stroke={dye} strokeWidth="2.4" />
-        </g>
-      ))}
+      {ngadhuPosts}
     </>
   );
 }
 
 function WaterTurnJars() {
+  const jars = map([[28, NILA], [60, MENGKUDU], [92, KUNYIT]] as const, ([x, dye]) => {
+    const pourMarks = times(3, (j) => (
+      <path key={j} d={`M${x - 8 + j * 8} 74 V${62 - j * 4}`} stroke={INK} strokeWidth="1.4" />
+    ));
+    return (
+      <g key={x}>
+        <path d={`M${x - 6} 34 H${x + 6} L${x + 4} 40 Q${x + 16} 52 ${x + 10} 70 H${x - 10} Q${x - 16} 52 ${x - 4} 40 Z`} stroke={INK} strokeWidth="1.6" fill={tint("var(--accent-primary)", 10)} />
+        <path d={`M${x - 12} 52 H${x + 12}`} stroke={dye} strokeWidth="2.6" />
+        {pourMarks}
+      </g>
+    );
+  });
   return (
     <>
       <path d="M8 76 H112" stroke={INK} strokeWidth="1.8" />
-      {map([[28, NILA], [60, MENGKUDU], [92, KUNYIT]] as const, ([x, dye]) => (
-        <g key={x}>
-          <path d={`M${x - 6} 34 H${x + 6} L${x + 4} 40 Q${x + 16} 52 ${x + 10} 70 H${x - 10} Q${x - 16} 52 ${x - 4} 40 Z`} stroke={INK} strokeWidth="1.6" fill={tint("var(--accent-primary)", 10)} />
-          <path d={`M${x - 12} 52 H${x + 12}`} stroke={dye} strokeWidth="2.6" />
-          {times(3, (j) => (
-            <path key={j} d={`M${x - 8 + j * 8} 74 V${62 - j * 4}`} stroke={INK} strokeWidth="1.4" />
-          ))}
-        </g>
-      ))}
+      {jars}
     </>
   );
 }
 
-export function KinVillageDiagram({ stepNumber }: { stepNumber: number }) {
+export function KinVillageDiagram({ stepNumber }: DiagramStepProps) {
   return match(stepNumber)
     .with(1, () => <LoopHouses />)
     .with(2, () => <TwoWayTitian />)

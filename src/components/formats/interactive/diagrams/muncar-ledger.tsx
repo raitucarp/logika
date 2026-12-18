@@ -6,6 +6,7 @@ import {
   BOARD_SIZE, HARIS_LINE, HARIS_SLIPS, NATS, RABU_LINE, RABU_SLIP, RACK_BALANCES, plateNum,
 } from "@/components/assembly3d/sculpt-muncar-example";
 import { balanceOf } from "@/components/formats/labs/int-math";
+import type { DiagramStepProps } from "./diagram-step";
 
 const INK = "var(--ink-secondary)";
 const GOLD = "var(--accent-gold)";
@@ -19,16 +20,17 @@ const px = (m: number) => round(13 + m * STEP, 2);
 const py = (k: number) => round(72 - k * STEP, 2);
 const bx = (d: number) => 68 + (d - RACK_BALANCES[0]) * 5.9;
 
-function Num({ x, y, v, color = INK, size = 3.6 }: { x: number; y: number; v: string; color?: string; size?: number }) {
+function Num({ x, y, v, color = INK, size = 3.6 }: { readonly x: number; readonly y: number; readonly v: string; readonly color?: string; readonly size?: number }) {
   return <text x={x} y={y} textAnchor="middle" fontSize={size} fontWeight="bold" fill={color} stroke="none">{v}</text>;
 }
 
 /** Step 1 · the hall floor, its four columns, and the low table. */
 function Hall() {
+  const pillars = map([[4, 6], [114, 6], [4, 78], [114, 78]], ([x, y]) => <rect key={`${x}-${y}`} x={x - 1.5} y={y - 1.5} width={3} height={3} fill={IN} stroke="none" />);
   return (
     <>
       <rect x={2} y={4} width={116} height={78} rx={3} fill={FLOORTONE} stroke={INK} strokeWidth="0.6" />
-      {map([[4, 6], [114, 6], [4, 78], [114, 78]], ([x, y]) => <rect key={`${x}-${y}`} x={x - 1.5} y={y - 1.5} width={3} height={3} fill={IN} stroke="none" />)}
+      {pillars}
       <rect x={5} y={20} width={58} height={62} rx={1.5} fill="none" stroke={INK} strokeWidth="0.8" />
     </>
   );
@@ -37,15 +39,17 @@ function Hall() {
 /** Step 2 · the board ℕ²: a peg per slip, numbers 0 … 7 along both edges. */
 function Board() {
   const pegs = flatMap(NATS, (k) => map(NATS, (m) => ({ m, k })));
+  const boardPegs = map(pegs, ({ m, k }) => <circle key={`${m}-${k}`} cx={px(m)} cy={py(k)} r={0.9} fill={INK} stroke="none" />);
+  const axisNumbers = map(NATS, (n) => (
+    <g key={n}>
+      <Num x={px(n)} y={79.6} v={String(n)} color={IN} />
+      <Num x={8} y={py(n) + 1.3} v={String(n)} color={OUT} />
+    </g>
+  ));
   return (
     <>
-      {map(pegs, ({ m, k }) => <circle key={`${m}-${k}`} cx={px(m)} cy={py(k)} r={0.9} fill={INK} stroke="none" />)}
-      {map(NATS, (n) => (
-        <g key={n}>
-          <Num x={px(n)} y={79.6} v={String(n)} color={IN} />
-          <Num x={8} y={py(n) + 1.3} v={String(n)} color={OUT} />
-        </g>
-      ))}
+      {boardPegs}
+      {axisNumbers}
     </>
   );
 }
@@ -64,7 +68,7 @@ function Crates() {
 }
 
 /** A box as a line on the board: ring at its simplest slip, then on past the edge with an arrowhead. */
-function ClassLine({ line, color }: { line: IntSlip[]; color: string }) {
+function ClassLine({ line, color }: { readonly line: IntSlip[]; readonly color: string }) {
   const a = head(line);
   const b = last(line);
   if (!a || !b) return null;
@@ -89,34 +93,43 @@ function Ropes() {
   );
 }
 
+/** Out of the hall, into it, or balanced. */
+const balanceColorOf = (balance: number) =>
+  match(Math.sign(balance))
+    .with(-1, () => OUT)
+    .with(1, () => IN)
+    .otherwise(() => GOLD);
+
 /** Step 5 · Mbah Sumi's boxes −3 … +5 with the three slips filed. */
 function Boxes() {
   const filed = [...HARIS_SLIPS, RABU_SLIP];
-  return (
-    <>
-      {map(RACK_BALANCES, (d) => (
-        <g key={d}>
-          <rect x={bx(d) - 2.5} y={12} width={5} height={6} rx={0.6} fill="none" stroke={INK} strokeWidth="0.6" />
-          <Num x={bx(d)} y={24} v={plateNum(d)} color={d < 0 ? OUT : d > 0 ? IN : GOLD} size={3.4} />
-          {map(filter(filed, (s) => balanceOf(s) === d), (s, i) => <rect key={i} x={bx(d) - 2 + i * 0.8} y={9.5 - i * 1.6} width={4} height={2.4} fill="var(--bg-elevated)" stroke={INK} strokeWidth="0.3" />)}
-        </g>
-      ))}
-    </>
-  );
+  const rackBoxes = map(RACK_BALANCES, (d) => {
+    const balanceColor = balanceColorOf(d);
+    const filedSheets = map(filter(filed, (s) => balanceOf(s) === d), (s, i) => <rect key={i} x={bx(d) - 2 + i * 0.8} y={9.5 - i * 1.6} width={4} height={2.4} fill="var(--bg-elevated)" stroke={INK} strokeWidth="0.3" />);
+    return (
+      <g key={d}>
+        <rect x={bx(d) - 2.5} y={12} width={5} height={6} rx={0.6} fill="none" stroke={INK} strokeWidth="0.6" />
+        <Num x={bx(d)} y={24} v={plateNum(d)} color={balanceColor} size={3.4} />
+        {filedSheets}
+      </g>
+    );
+  });
+  return <>{rackBoxes}</>;
 }
 
 /** Step 6 · the gold rail along keluar = 0: n ↦ [n, 0]. */
 function Rail() {
+  const zeroPegs = map(NATS, (n) => <circle key={n} cx={px(n)} cy={py(0)} r={1.5} fill={GOLD} stroke="none" />);
   return (
     <>
       <path d={`M${px(0) - 2} ${py(0) + 2.6} H${px(BOARD_SIZE - 1) + 2}`} stroke={GOLD} strokeWidth="1.2" />
-      {map(NATS, (n) => <circle key={n} cx={px(n)} cy={py(0)} r={1.5} fill={GOLD} stroke="none" />)}
+      {zeroPegs}
       <Num x={38} y={16} v="n ↦ [n, 0]" color={GOLD} size={4.4} />
     </>
   );
 }
 
-export function MuncarLedgerDiagram({ stepNumber }: { stepNumber: number }) {
+export function MuncarLedgerDiagram({ stepNumber }: DiagramStepProps) {
   return match(stepNumber)
     .with(1, () => <Hall />)
     .with(2, () => <><Hall /><Board /></>)

@@ -1,6 +1,7 @@
 import React from "react";
+import type { DiagramStepProps } from "./diagram-step";
 
-export function LotusNestDiagram({ stepNumber }: { stepNumber: number }) {
+export function LotusNestDiagram({ stepNumber }: DiagramStepProps) {
   if (stepNumber === 1) {
     return (
       <>
@@ -34,27 +35,28 @@ export function LotusNestDiagram({ stepNumber }: { stepNumber: number }) {
       </>
     );
   }
+  const petals = [0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+    const rad = (deg * Math.PI) / 180;
+    const x = 60 + Math.cos(rad) * 23;
+    const y = 44 + Math.sin(rad) * 18;
+    return (
+      <ellipse
+        key={deg}
+        cx={x}
+        cy={y}
+        rx="8"
+        ry="4.5"
+        transform={`rotate(${deg} ${x} ${y})`}
+        stroke="var(--accent-primary)"
+        strokeWidth="1.6"
+        fill="color-mix(in srgb, var(--accent-primary) 16%, transparent)"
+      />
+    );
+  });
   return (
     <>
       <circle cx="60" cy="44" r="9" fill="var(--accent-gold)" stroke="none" />
-      {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
-        const rad = (deg * Math.PI) / 180;
-        const x = 60 + Math.cos(rad) * 23;
-        const y = 44 + Math.sin(rad) * 18;
-        return (
-          <ellipse
-            key={deg}
-            cx={x}
-            cy={y}
-            rx="8"
-            ry="4.5"
-            transform={`rotate(${deg} ${x} ${y})`}
-            stroke="var(--accent-primary)"
-            strokeWidth="1.6"
-            fill="color-mix(in srgb, var(--accent-primary) 16%, transparent)"
-          />
-        );
-      })}
+      {petals}
     </>
   );
 }

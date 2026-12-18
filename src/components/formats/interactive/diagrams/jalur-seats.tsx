@@ -3,6 +3,7 @@ import { filter, map, range, round } from "lodash-es";
 import { match } from "ts-pattern";
 import { clanHue, clanShape, markPath } from "@/components/formats/labs/pal-clans";
 import { jInverse, rowerAt } from "@/components/formats/labs/pal-math";
+import type { DiagramStepProps } from "./diagram-step";
 
 const INK = "var(--ink-secondary)";
 const GOLD = "var(--accent-gold)";
@@ -20,11 +21,11 @@ const POST_PITCH = 6;
 const sx = (s: number) => round(X0 + (s - 1) * PITCH + PITCH / 2, 2);
 const px = (k: number) => round(POST_X0 + (k - 1) * POST_PITCH, 2);
 
-function Num({ x, y, v, color = INK, size = 3.4 }: { x: number; y: number; v: number | string; color?: string; size?: number }) {
+function Num({ x, y, v, color = INK, size = 3.4 }: { readonly x: number; readonly y: number; readonly v: number | string; readonly color?: string; readonly size?: number }) {
   return <text x={x} y={y} textAnchor="middle" fontSize={size} fontWeight="bold" fill={color} stroke="none">{v}</text>;
 }
 
-function Mark({ x, y, n, r = 2.2 }: { x: number; y: number; n: number; r?: number }) {
+function Mark({ x, y, n, r = 2.2 }: { readonly x: number; readonly y: number; readonly n: number; readonly r?: number }) {
   return <path d={markPath(clanShape(n), r)} transform={`translate(${x} ${y})`} fill={clanHue(n)} fillRule="evenodd" stroke={INK} strokeWidth="0.4" />;
 }
 
@@ -45,44 +46,44 @@ function Hull() {
 
 /** Sixteen thwarts across the hull, numbered from the bow. */
 function Thwarts() {
-  return (
-    <>
-      {map(range(1, SEATS + 1), (s) => (
-        <g key={s}>
-          <path d={`M${sx(s)} ${HULL_Y - 4.5} V${HULL_Y + 4.5}`} stroke={INK} strokeWidth="0.7" />
-          <Num x={sx(s)} y={HULL_Y + 11} v={s} />
-        </g>
-      ))}
-    </>
-  );
+  const thwarts = map(range(1, SEATS + 1), (s) => (
+    <g key={s}>
+      <path d={`M${sx(s)} ${HULL_Y - 4.5} V${HULL_Y + 4.5}`} stroke={INK} strokeWidth="0.7" />
+      <Num x={sx(s)} y={HULL_Y + 11} v={s} />
+    </g>
+  ));
+  return <>{thwarts}</>;
 }
 
 /** The rowers of every seat whose clan is listed, each drawn as its clan's mark. */
-function Rowers({ clans }: { clans: number[] }) {
+function Rowers({ clans }: { readonly clans: number[] }) {
   const seats = filter(range(1, SEATS + 1), (s) => clans.includes(rowerAt(s).n));
-  return <>{map(seats, (s) => <Mark key={s} x={sx(s)} y={HULL_Y} n={rowerAt(s).n} />)}</>;
+  const rowers = map(seats, (s) => <Mark key={s} x={sx(s)} y={HULL_Y} n={rowerAt(s).n} />);
+  return <>{rowers}</>;
 }
 
 /** Ujang's test posts for j, one per seat: a mark where some 2ⁿ3ᵐ lands, a coral cross where none does. */
 function Posts() {
+  const posts = map(range(1, POSTS + 1), (k) => {
+    const p = jInverse(k);
+    const postMark = p ? <Mark x={px(k)} y={59} n={p.n} r={2} /> : <path d={`M${px(k) - 1.6} 57.4 l3.2 3.2 m0 -3.2 l-3.2 3.2`} stroke={RED} strokeWidth="0.9" />;
+    return (
+      <g key={k}>
+        <path d={`M${px(k)} 72 V62`} stroke={INK} strokeWidth="1" />
+        <Num x={px(k)} y={78} v={k} size={3} />
+        {postMark}
+      </g>
+    );
+  });
   return (
     <>
       <path d={`M4 72 H116`} stroke={INK} strokeWidth="0.8" />
-      {map(range(1, POSTS + 1), (k) => {
-        const p = jInverse(k);
-        return (
-          <g key={k}>
-            <path d={`M${px(k)} 72 V62`} stroke={INK} strokeWidth="1" />
-            <Num x={px(k)} y={78} v={k} size={3} />
-            {p ? <Mark x={px(k)} y={59} n={p.n} r={2} /> : <path d={`M${px(k) - 1.6} 57.4 l3.2 3.2 m0 -3.2 l-3.2 3.2`} stroke={RED} strokeWidth="0.9" />}
-          </g>
-        );
-      })}
+      {posts}
     </>
   );
 }
 
-export function JalurSeatsDiagram({ stepNumber }: { stepNumber: number }) {
+export function JalurSeatsDiagram({ stepNumber }: DiagramStepProps) {
   return match(stepNumber)
     .with(1, () => <Hull />)
     .with(2, () => <><Hull /><Thwarts /></>)
