@@ -22,6 +22,65 @@ const STARS = range(320).map((i) => ({
   bright: hash(i, 4) > 0.86,
 }));
 
+type Lane = (typeof CURRICULUM_LANES)[number];
+
+/** One realm on the rim: the border before it, its emblem in a glow and rings, and its name arched above. */
+function RealmEmblem({ lane, laneIndex }: { readonly lane: Lane; readonly laneIndex: number }) {
+  const { part } = lane;
+  const { from } = sectorOf(lane);
+  const seat = EMBLEM_SEATS[laneIndex];
+  const previousSeat = EMBLEM_SEATS[(laneIndex + EMBLEM_SEATS.length - 1) % EMBLEM_SEATS.length];
+  const borderReach = Math.min(seat.r, previousSeat.r) - EMBLEM;
+  const borderStart = polar(from, INNER_R - 90);
+  const borderEnd = polar(from, borderReach);
+  const { x, y } = polar(seat.angle, seat.r);
+  const arcId = `realm-arc-${part}`;
+  const arcPath = `M ${x - NAME_R} ${y} A ${NAME_R} ${NAME_R} 0 0 1 ${x + NAME_R} ${y}`;
+  const realmName = catalogPartOf(part)?.realmName ?? part;
+  return (
+    <g>
+      <line x1={borderStart.x} y1={borderStart.y} x2={borderEnd.x} y2={borderEnd.y} className={s.divider()} />
+      <circle cx={x} cy={y} r={EMBLEM + 14} className={s.emblemGlow()} />
+      <image
+        href={partEmblem(part)}
+        x={x - EMBLEM}
+        y={y - EMBLEM}
+        width={EMBLEM * 2}
+        height={EMBLEM * 2}
+        preserveAspectRatio="xMidYMid slice"
+        clipPath="url(#tree-emblem)"
+        className={s.emblem()}
+      />
+      <circle cx={x} cy={y} r={EMBLEM} className={s.emblemRing()} />
+      <circle cx={x} cy={y} r={EMBLEM + 6} className={s.emblemOuter()} />
+      <path id={arcId} d={arcPath} fill="none" />
+      <text className={s.realmName()}>
+        <textPath href={`#${arcId}`} startOffset="50%" textAnchor="middle">
+          {realmName}
+        </textPath>
+      </text>
+    </g>
+  );
+}
+
+/** Every fourth orbit ring is drawn stronger. */
+const MAJOR_RING_EVERY = 4;
+const starDots = STARS.map(({ x, y, r, bright: isBright }, starIndex) => (
+  <circle key={starIndex} cx={x} cy={y} r={r} className={s.star({ bright: isBright })} />
+));
+const orbitRings = RINGS.map((ringRadius, ringIndex) => (
+  <circle
+    key={ringRadius}
+    cx={CENTRE.x}
+    cy={CENTRE.y}
+    r={ringRadius}
+    className={s.ring({ major: ringIndex % MAJOR_RING_EVERY === 0 })}
+  />
+));
+const realmEmblems = CURRICULUM_LANES.map((lane, laneIndex) => (
+  <RealmEmblem key={lane.part} lane={lane} laneIndex={laneIndex} />
+));
+
 /** The night behind the tree: stars, orbit rings, realm borders and each realm's emblem on the rim. */
 export const TreeScene = memo(function TreeScene() {
   return (
@@ -37,45 +96,11 @@ export const TreeScene = memo(function TreeScene() {
         </clipPath>
       </defs>
       <circle cx={CENTRE.x} cy={CENTRE.y} r={OUTER_R + 120} fill="url(#tree-aura)" />
-      {STARS.map((st, i) => (
-        <circle key={i} cx={st.x} cy={st.y} r={st.r} className={s.star({ bright: st.bright })} />
-      ))}
-      {RINGS.map((r, i) => (
-        <circle key={r} cx={CENTRE.x} cy={CENTRE.y} r={r} className={s.ring({ major: i % 4 === 0 })} />
-      ))}
+      {starDots}
+      {orbitRings}
       <circle cx={CENTRE.x} cy={CENTRE.y} r={OUTER_R + 40} className={s.rim()} />
       <circle cx={CENTRE.x} cy={CENTRE.y} r={HUB_R + 40} className={s.ring({ major: true })} />
-      {CURRICULUM_LANES.map((lane, i) => {
-        const { from } = sectorOf(lane);
-        const seat = EMBLEM_SEATS[i];
-        const reach = Math.min(seat.r, EMBLEM_SEATS[(i + EMBLEM_SEATS.length - 1) % EMBLEM_SEATS.length].r) - EMBLEM;
-        const [a, b] = [polar(from, INNER_R - 90), polar(from, reach)];
-        const at = polar(seat.angle, seat.r);
-        return (
-          <g key={lane.part}>
-            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={s.divider()} />
-            <circle cx={at.x} cy={at.y} r={EMBLEM + 14} className={s.emblemGlow()} />
-            <image
-              href={partEmblem(lane.part)}
-              x={at.x - EMBLEM}
-              y={at.y - EMBLEM}
-              width={EMBLEM * 2}
-              height={EMBLEM * 2}
-              preserveAspectRatio="xMidYMid slice"
-              clipPath="url(#tree-emblem)"
-              className={s.emblem()}
-            />
-            <circle cx={at.x} cy={at.y} r={EMBLEM} className={s.emblemRing()} />
-            <circle cx={at.x} cy={at.y} r={EMBLEM + 6} className={s.emblemOuter()} />
-            <path id={`realm-arc-${lane.part}`} d={`M ${at.x - NAME_R} ${at.y} A ${NAME_R} ${NAME_R} 0 0 1 ${at.x + NAME_R} ${at.y}`} fill="none" />
-            <text className={s.realmName()}>
-              <textPath href={`#realm-arc-${lane.part}`} startOffset="50%" textAnchor="middle">
-                {catalogPartOf(lane.part)?.realmName ?? lane.part}
-              </textPath>
-            </text>
-          </g>
-        );
-      })}
+      {realmEmblems}
     </svg>
   );
 });

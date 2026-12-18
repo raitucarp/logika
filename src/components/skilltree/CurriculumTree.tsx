@@ -2,6 +2,7 @@
 
 import React, { useState, useSyncExternalStore } from "react";
 import { GiOakLeaf } from "react-icons/gi";
+import { match } from "ts-pattern";
 import { text } from "@/components/ui/recipes";
 import { CURRICULUM_SOURCE } from "@/lib/curriculum/graph";
 import skilltreeCopy from "@/data/copy/skilltree.json";
@@ -13,7 +14,30 @@ import { useCurriculumModel } from "./useCurriculumModel";
 import { curriculumTree as s } from "./CurriculumTree.styles";
 
 const { view, source } = skilltreeCopy;
-type Mode = "tree" | "list";
+const MODES = ["tree", "list"] as const;
+type Mode = (typeof MODES)[number];
+const SOURCE_CLASS_NAME = text({ size: "sm", tone: "muted", className: "mt-1" });
+
+const modeLabelOf = (mode: Mode) =>
+  match(mode)
+    .with("tree", () => view.treeTab)
+    .with("list", () => view.listTab)
+    .exhaustive();
+
+interface ModeOptionProps {
+  readonly option: Mode;
+  readonly isActive: boolean;
+  readonly choose: (mode: Mode) => void;
+}
+
+function ModeOption({ option, isActive, choose }: ModeOptionProps) {
+  const handleChoose = () => choose(option);
+  return (
+    <button type="button" onClick={handleChoose} aria-pressed={isActive} className={s.modeOption({ active: isActive })}>
+      {modeLabelOf(option)}
+    </button>
+  );
+}
 /** Below this width the list reads better than the canvas, so it is the first view there. */
 const NARROW = "(max-width: 767px)";
 
@@ -27,12 +51,20 @@ const serverNarrow = () => false;
 
 /** The skill tree: every OpenLogic chapter, its prerequisites, and the learner's standing in each. */
 export function CurriculumTree() {
-  const [picked, setMode] = useState<Mode | null>(null);
-  const narrow = useSyncExternalStore(subscribeNarrow, isNarrow, serverNarrow);
-  const mode: Mode = picked ?? (narrow ? "list" : "tree");
+  const [pickedMode, setMode] = useState<Mode | null>(null);
+  const isNarrowScreen = useSyncExternalStore(subscribeNarrow, isNarrow, serverNarrow);
+  const mode: Mode = pickedMode ?? (isNarrowScreen ? "list" : "tree");
   const [pathId, setPathId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const model = useCurriculumModel(pathId);
+  const { chapters, sections, references } = CURRICULUM_SOURCE;
+  const modeOptions = MODES.map((option) => (
+    <ModeOption key={option} option={option} isActive={mode === option} choose={setMode} />
+  ));
+  const chapterView = match(mode)
+    .with("tree", () => <TreeCanvas model={model} selectedId={selectedId} onSelect={setSelectedId} />)
+    .with("list", () => <TreeList model={model} selectedId={selectedId} onSelect={setSelectedId} />)
+    .exhaustive();
 
   return (
     <div className={s.root()}>
@@ -43,34 +75,18 @@ export function CurriculumTree() {
             <h2 className="font-display text-2xl font-bold">{view.heading}</h2>
           </div>
           <p className={text({ size: "md" })}>{view.subtitle}</p>
-          <p className={text({ size: "sm", tone: "muted", className: "mt-1" })}>
-            {source.lead} {CURRICULUM_SOURCE.chapters} {source.chapters}, {CURRICULUM_SOURCE.sections} {source.sections},{" "}
-            {CURRICULUM_SOURCE.references} {source.references}.
+          <p className={SOURCE_CLASS_NAME}>
+            {source.lead} {chapters} {source.chapters}, {sections} {source.sections},{" "}
+            {references} {source.references}.
           </p>
         </div>
-        <div className={s.modeSwitch()}>
-          {(["tree", "list"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => setMode(m)}
-              aria-pressed={mode === m}
-              className={s.modeOption({ active: mode === m })}
-            >
-              {m === "tree" ? view.treeTab : view.listTab}
-            </button>
-          ))}
-        </div>
+        <div className={s.modeSwitch()}>{modeOptions}</div>
       </div>
 
       <PathPicker value={pathId} levels={model.progress.levels} onChange={setPathId} />
       <TreeLegend counts={model.counts} />
 
-      {mode === "tree" ? (
-        <TreeCanvas model={model} selectedId={selectedId} onSelect={setSelectedId} />
-      ) : (
-        <TreeList model={model} selectedId={selectedId} onSelect={setSelectedId} />
-      )}
+      {chapterView}
     </div>
   );
 }

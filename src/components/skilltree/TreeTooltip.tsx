@@ -12,18 +12,32 @@ import { treeTooltip as s } from "./TreeTooltip.styles";
 
 const { tree, status: STATUS_LABEL, statusHint } = skilltreeCopy;
 
+/** Space between the medal's edge and the card, and the extra drop of a card hung below. */
+const MEDAL_GAP = 14;
+const BELOW_DROP = 26;
+
+interface TreeTooltipProps {
+  readonly id: string;
+  readonly status: NodeStatus;
+  readonly level: MasteryLevel;
+  readonly below: boolean;
+}
+
 /** The hover card of a game tree: it floats above the chapter and keeps its size at any zoom. */
-export function TreeTooltip({ id, status, level, below }: { id: string; status: NodeStatus; level: MasteryLevel; below: boolean }) {
+export function TreeTooltip({ id, status, level, below: isBelow }: TreeTooltipProps) {
   const node = NODE_BY_ID[id];
-  const c = nodeCentre(id);
-  const realm = catalogPartOf(node.part);
-  const gap = SIZE_R[nodeSize(node)] + 14;
+  const { part, name, title, sections } = node;
+  const { x, y } = nodeCentre(id);
+  const realm = catalogPartOf(part);
+  const gap = SIZE_R[nodeSize(node)] + MEDAL_GAP;
+  const cardStyle = { left: x, top: isBelow ? y + gap + BELOW_DROP : y - gap };
+  const topicsLine = `${PUBLISHED_SECTIONS[id]?.length ?? 0}/${sections.length} ${tree.tooltipTopics}`;
   return (
-    <div className={s.root({ below })} style={{ left: c.x, top: below ? c.y + gap + 26 : c.y - gap }} role="tooltip">
+    <div className={s.root({ below: isBelow })} style={cardStyle} role="tooltip">
       <div className={s.header()}>
-        <span className={s.realm()}>{realm?.realmName ?? node.part}</span>
-        <span className={s.name()}>{node.name}</span>
-        <span className={s.original()}>{node.title}</span>
+        <span className={s.realm()}>{realm?.realmName ?? part}</span>
+        <span className={s.name()}>{name}</span>
+        <span className={s.original()}>{title}</span>
       </div>
       <div className={s.body()}>
         <span className={s.row()}>
@@ -31,9 +45,7 @@ export function TreeTooltip({ id, status, level, below }: { id: string; status: 
           <MasteryPips level={level} />
         </span>
         <span className={s.text()}>{statusHint[status]}</span>
-        <span className={s.meta()}>
-          {PUBLISHED_SECTIONS[id]?.length ?? 0}/{node.sections.length} {tree.tooltipTopics}
-        </span>
+        <span className={s.meta()}>{topicsLine}</span>
         <span className={s.hint()}>{tree.tooltipHint}</span>
       </div>
     </div>

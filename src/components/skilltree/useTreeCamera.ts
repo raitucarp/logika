@@ -19,28 +19,35 @@ const SHEET_QUERY = "(max-width: 767px)";
  * The world map's camera, set up for the tree: it opens near the gate, reports how deep it is zoomed
  * (0 at the widest view, 1 at the deepest), and brings the chosen chapter into the part of the sky left uncovered.
  */
+/** Space kept between the sheet's top edge and the chosen chapter. */
+const SHEET_GAP = 8;
+
 export function useTreeCamera(selectedId: string | null) {
   const frame = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
   const { api, zoom, moving } = useMapCamera(frame, TREE_WORLD, FOCUS);
   const { wheelHint } = usePanZoomGestures(frame, api);
   const ready = zoom > 0;
-  const limits = zoomLimits(api.view(), TREE_WORLD);
-  const depth = ready ? (zoom * limits.min) / limits.max : 0;
-  const opened = useRef(false);
+  const { min: minZoom, max: maxZoom } = zoomLimits(api.view(), TREE_WORLD);
+  const depth = ready ? (zoom * minZoom) / maxZoom : 0;
+  const hasOpened = useRef(false);
 
   useEffect(() => {
-    if (!ready || opened.current) return;
-    opened.current = true;
-    api.flyTo(FOCUS.x, FOCUS.y, zoomLimits(api.view(), TREE_WORLD).max * OPENING_ZOOM);
+    if (!ready || hasOpened.current) return;
+    hasOpened.current = true;
+    const { max: deepestZoom } = zoomLimits(api.view(), TREE_WORLD);
+    api.flyTo(FOCUS.x, FOCUS.y, deepestZoom * OPENING_ZOOM);
   }, [api, ready]);
 
   useEffect(() => {
-    const sheet = selectedId && window.matchMedia(SHEET_QUERY).matches ? (panel.current?.offsetHeight ?? 0) + 8 : 0;
-    api.setInset(sheet);
+    const isSheetShown = Boolean(selectedId) && window.matchMedia(SHEET_QUERY).matches;
+    const sheetInset = isSheetShown ? (panel.current?.offsetHeight ?? 0) + SHEET_GAP : 0;
+    api.setInset(sheetInset);
     if (!selectedId) return;
-    const c = nodeCentre(selectedId);
-    api.flyTo(c.x, c.y, Math.max(api.cam().k, zoomLimits(api.view(), TREE_WORLD).max * CHOSEN_ZOOM));
+    const { x, y } = nodeCentre(selectedId);
+    const { max: deepestZoom } = zoomLimits(api.view(), TREE_WORLD);
+    const chosenZoom = Math.max(api.cam().k, deepestZoom * CHOSEN_ZOOM);
+    api.flyTo(x, y, chosenZoom);
   }, [api, selectedId]);
 
   return { frame, panel, api, moving, ready, depth, wheelHint };

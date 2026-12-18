@@ -6,14 +6,17 @@ export const TRACED_LEVEL = 1 satisfies MasteryLevel;
 export const UNDERSTOOD_LEVEL = 2 satisfies MasteryLevel;
 export const MASTERED_LEVEL = 3 satisfies MasteryLevel;
 
-export type NodeStatus =
-  | "belum-terbit"
-  | "belum-siap"
-  | "siap"
-  | "jalan-pintas"
-  | "dijejak"
-  | "dipahami"
-  | "dikuasai";
+/** Every status a chapter can show, from not yet published to mastered, in the order the legend lists them. */
+export const NODE_STATUSES = [
+  "belum-terbit",
+  "belum-siap",
+  "siap",
+  "jalan-pintas",
+  "dijejak",
+  "dipahami",
+  "dikuasai",
+] as const;
+export type NodeStatus = (typeof NODE_STATUSES)[number];
 
 export type ChapterLevels = Readonly<Record<string, MasteryLevel>>;
 

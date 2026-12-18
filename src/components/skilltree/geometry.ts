@@ -11,41 +11,61 @@ export const RING = 150;
 export const HUB_R = 150;
 /** Radius of a realm emblem. */
 export const EMBLEM = 60;
-const maxCol = max(CURRICULUM_NODES.map((n) => n.col)) ?? 0;
-const SLOTS = CURRICULUM_LANES.reduce((n, lane) => Math.max(n, lane.row + lane.rows), 0);
+const maxCol = max(CURRICULUM_NODES.map(({ col }) => col)) ?? 0;
+const SLOTS = max(CURRICULUM_LANES.map(({ row, rows }) => row + rows)) ?? 0;
 /** How far before its chapter a choice clause gathers its members. */
 const JUNCTION_GAP = 76;
 
 /** Angle of a row slot, starting at the top and going clockwise. */
 export const slotAngle = (slot: number) => (slot / SLOTS) * 2 * Math.PI - Math.PI / 2;
-const around = (a: number, r: number) => ({ x: r * Math.cos(a), y: r * Math.sin(a) });
-const apart = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot(p.x - q.x, p.y - q.y);
+type Point = { x: number; y: number };
+const around = (angle: number, radius: number): Point => ({ x: radius * Math.cos(angle), y: radius * Math.sin(angle) });
+const apart = (first: Point, second: Point) => Math.hypot(first.x - second.x, first.y - second.y);
 
 interface Seat {
   part: string;
   angle: number;
   r: number;
 }
-const NODE_POINTS = CURRICULUM_NODES.map((n) => around(slotAngle(n.row + 0.5), INNER_R + n.col * RING));
+const NODE_POINTS = CURRICULUM_NODES.map(({ row, col }) => around(slotAngle(row + 0.5), INNER_R + col * RING));
+/** Clearance an emblem keeps from a chapter, and from another emblem, before it settles. */
+const NODE_CLEARANCE = EMBLEM + 60;
+const SEAT_CLEARANCE = 2 * EMBLEM + 70;
+/** How far an emblem moves out per round, and how many rounds it gets. */
+const SETTLE_STEP = 20;
+const SETTLE_ROUNDS = 200;
+
+const lastColumnOf = (part: string) =>
+  max(CURRICULUM_NODES.filter(({ part: nodePart }) => nodePart === part).map(({ col }) => col)) ?? 0;
+
 /** Each emblem caps its realm's spoke, just past its last chapter. */
-const firstSeats: Seat[] = CURRICULUM_LANES.map((lane) => ({
-  part: lane.part,
-  angle: slotAngle(lane.row + lane.rows / 2),
-  r: INNER_R + ((max(CURRICULUM_NODES.filter((n) => n.part === lane.part).map((n) => n.col)) ?? 0) + 0.9) * RING + 30,
+const firstSeats: Seat[] = CURRICULUM_LANES.map(({ part, row, rows }) => ({
+  part,
+  angle: slotAngle(row + rows / 2),
+  r: INNER_R + (lastColumnOf(part) + 0.9) * RING + 30,
 }));
-/** Push an emblem outward while it sits on a chapter or on a nearer emblem, until all are clear. */
-const settle = (seats: Seat[], left: number): Seat[] => {
-  const next = seats.map((s, i) => {
-    const p = around(s.angle, s.r);
-    const onNode = NODE_POINTS.some((n) => apart(n, p) < EMBLEM + 60);
-    const onSeat = seats.some((o, j) => (o.r < s.r || (o.r === s.r && j < i)) && j !== i && apart(around(o.angle, o.r), p) < 2 * EMBLEM + 70);
-    return onNode || onSeat ? { ...s, r: s.r + 20 } : s;
+
+/** Whether another emblem, nearer in (or equally near and earlier), crowds this seat. */
+const isCrowdedBySeat = (seats: Seat[], seat: Seat, seatIndex: number, seatPoint: Point) =>
+  seats.some((other, otherIndex) => {
+    const isNearerIn = other.r < seat.r || (other.r === seat.r && otherIndex < seatIndex);
+    return isNearerIn && otherIndex !== seatIndex && apart(around(other.angle, other.r), seatPoint) < SEAT_CLEARANCE;
   });
-  return left === 0 || next.every((s, i) => s.r === seats[i].r) ? next : settle(next, left - 1);
+
+/** Push an emblem outward while it sits on a chapter or on a nearer emblem, until all are clear. */
+const settle = (seats: Seat[], roundsLeft: number): Seat[] => {
+  const nextSeats = seats.map((seat, seatIndex) => {
+    const seatPoint = around(seat.angle, seat.r);
+    const isOnNode = NODE_POINTS.some((nodePoint) => apart(nodePoint, seatPoint) < NODE_CLEARANCE);
+    const isOnSeat = isCrowdedBySeat(seats, seat, seatIndex, seatPoint);
+    return isOnNode || isOnSeat ? { ...seat, r: seat.r + SETTLE_STEP } : seat;
+  });
+  const hasSettled = nextSeats.every(({ r }, seatIndex) => r === seats[seatIndex].r);
+  return roundsLeft === 0 || hasSettled ? nextSeats : settle(nextSeats, roundsLeft - 1);
 };
-export const EMBLEM_SEATS = settle(firstSeats, 200);
+export const EMBLEM_SEATS = settle(firstSeats, SETTLE_ROUNDS);
 /** The edge of the tree: the farthest emblem. */
-export const OUTER_R = (max(EMBLEM_SEATS.map((s) => s.r)) ?? 0) + EMBLEM;
+export const OUTER_R = (max(EMBLEM_SEATS.map(({ r }) => r)) ?? 0) + EMBLEM;
 const MARGIN = 60;
 
 /** A wide sky: the camera may zoom in deeper than on the world map. */
@@ -97,24 +117,32 @@ export interface Junction {
 export function edgesOf(node: CurriculumNode): { edges: EdgeShape[]; junctions: Junction[] } {
   const target = nodeCentre(node.id);
   return node.prereqs.reduce<{ edges: EdgeShape[]; junctions: Junction[] }>(
-    (acc, clause, i) => {
-      if (clause.any.length === 1) {
-        const from = clause.any[0];
+    (shapes, clause, clauseIndex) => {
+      const { any: choices } = clause;
+      if (choices.length === 1) {
+        const [from] = choices;
         const edge = { key: `${from}>${node.id}`, from, to: node.id, d: arc(nodeCentre(from), target), clause };
-        return { ...acc, edges: [...acc.edges, edge] };
+        return { ...shapes, edges: [...shapes.edges, edge] };
       }
-      const at = polar(nodeAngle(node), nodeRadius(node) - JUNCTION_GAP);
-      const j = { key: `${node.id}#${i}`, to: node.id, ...at, clause };
-      const legs = clause.any.map((m) => ({ key: `${m}>${j.key}`, from: m, to: node.id, d: arc(nodeCentre(m), at), clause }));
-      const stub = { key: `${j.key}>`, from: j.key, to: node.id, d: `M ${at.x} ${at.y} L ${target.x} ${target.y}`, clause };
-      return { edges: [...acc.edges, ...legs, stub], junctions: [...acc.junctions, j] };
+      const junctionPoint = polar(nodeAngle(node), nodeRadius(node) - JUNCTION_GAP);
+      const junction = { key: `${node.id}#${clauseIndex}`, to: node.id, ...junctionPoint, clause };
+      const legs = choices.map((choiceId) => ({
+        key: `${choiceId}>${junction.key}`,
+        from: choiceId,
+        to: node.id,
+        d: arc(nodeCentre(choiceId), junctionPoint),
+        clause,
+      }));
+      const stubPath = `M ${junctionPoint.x} ${junctionPoint.y} L ${target.x} ${target.y}`;
+      const stub = { key: `${junction.key}>`, from: junction.key, to: node.id, d: stubPath, clause };
+      return { edges: [...shapes.edges, ...legs, stub], junctions: [...shapes.junctions, junction] };
     },
     { edges: [], junctions: [] }
   );
 }
 
 export const ALL_SHAPES = CURRICULUM_NODES.map(edgesOf);
-export const ALL_EDGES = ALL_SHAPES.flatMap((s) => s.edges);
-export const ALL_JUNCTIONS = ALL_SHAPES.flatMap((s) => s.junctions);
+export const ALL_EDGES = ALL_SHAPES.flatMap(({ edges }) => edges);
+export const ALL_JUNCTIONS = ALL_SHAPES.flatMap(({ junctions }) => junctions);
 /** The first chapters hang from the gate itself. */
-export const ROOT_NODES = CURRICULUM_NODES.filter((n) => n.prereqs.length === 0);
+export const ROOT_NODES = CURRICULUM_NODES.filter(({ prereqs }) => prereqs.length === 0);

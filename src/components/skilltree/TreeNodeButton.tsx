@@ -14,13 +14,40 @@ import { medal, medalFace, medalFrame, medalHalo, medalIcon, medalLabel, medalPi
 const { status: STATUS_LABEL } = skilltreeCopy;
 
 /** Three pips for the list rows and the inspector: dijejak, dipahami, dikuasai. */
-export const MasteryPips = ({ level }: { level: MasteryLevel }) => (
-  <span className="flex items-center gap-0.5" aria-hidden>
-    {range(1, 4).map((i) => (
-      <span key={i} className={masteryPip({ filled: level >= i })} />
-    ))}
-  </span>
-);
+const PIP_LEVELS = range(1, 4);
+
+export const MasteryPips = ({ level }: { readonly level: MasteryLevel }) => {
+  const pips = PIP_LEVELS.map((pipLevel) => <span key={pipLevel} className={masteryPip({ filled: level >= pipLevel })} />);
+  return (
+    <span className="flex items-center gap-0.5" aria-hidden>
+      {pips}
+    </span>
+  );
+};
+
+/** The three gem sockets on a medal, left off chapters not yet published. */
+function MedalPips({ level, isUnpublished }: { readonly level: MasteryLevel; readonly isUnpublished: boolean }) {
+  if (isUnpublished) return null;
+  const pips = PIP_LEVELS.map((pipLevel) => <span key={pipLevel} className={medalPip({ filled: level >= pipLevel })} />);
+  return (
+    <span className={medalPips()} aria-hidden>
+      {pips}
+    </span>
+  );
+}
+
+interface TreeNodeButtonProps {
+  readonly node: CurriculumNode;
+  readonly status: NodeStatus;
+  readonly level: MasteryLevel;
+  readonly dimmed: boolean;
+  readonly selected: boolean;
+  /** Whether the camera is close enough to name a medal of this size. */
+  readonly named: boolean;
+  readonly onSelect: (id: string) => void;
+  readonly onHover: (id: string | null) => void;
+  readonly onFocus: (id: string) => void;
+}
 
 /** One chapter on the canvas: a medallion with its realm's landmark, a halo by status and three gem sockets. */
 export const TreeNodeButton = memo(function TreeNodeButton({
@@ -33,52 +60,39 @@ export const TreeNodeButton = memo(function TreeNodeButton({
   onSelect,
   onHover,
   onFocus,
-}: {
-  node: CurriculumNode;
-  status: NodeStatus;
-  level: MasteryLevel;
-  dimmed: boolean;
-  selected: boolean;
-  /** Whether the camera is close enough to name a medal of this size. */
-  named: boolean;
-  onSelect: (id: string) => void;
-  onHover: (id: string | null) => void;
-  onFocus: (id: string) => void;
-}) {
+}: TreeNodeButtonProps) {
+  const { id, name, part, optional: isOptional } = node;
   const size = nodeSize(node);
   const r = SIZE_R[size];
-  const c = nodeCentre(node.id);
-  const unpublished = status === "belum-terbit";
+  const { x, y } = nodeCentre(id);
+  const isUnpublished = status === "belum-terbit";
+  const medalStyle = { left: x - r, top: y - r, width: r * 2, height: r * 2 };
+  const medalAria = `${name}, ${STATUS_LABEL[status]}`;
+  const realmIcon = createElement(partIcon(part), { className: medalIcon({ size }) });
+  const handleClick = () => onSelect(id);
+  const handleMouseEnter = () => onHover(id);
+  const clearHover = () => onHover(null);
+  const handleFocus = () => onFocus(id);
   return (
     <button
       type="button"
-      data-tree-node={node.id}
-      className={medal({ dimmed, faded: unpublished, selected })}
-      style={{ left: c.x - r, top: c.y - r, width: r * 2, height: r * 2 }}
+      data-tree-node={id}
+      className={medal({ dimmed, faded: isUnpublished, selected })}
+      style={medalStyle}
       aria-pressed={selected}
-      aria-label={`${node.name}, ${STATUS_LABEL[status]}`}
-      onClick={() => onSelect(node.id)}
-      onMouseEnter={() => onHover(node.id)}
-      onMouseLeave={() => onHover(null)}
-      onFocus={() => onFocus(node.id)}
-      onBlur={() => onHover(null)}
+      aria-label={medalAria}
+      onClick={handleClick}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={clearHover}
+      onFocus={handleFocus}
+      onBlur={clearHover}
     >
       <span className={medalHalo({ status })} />
-      <span className={medalFrame({ size, unpublished, selected })}>
-        <span className={medalFace({ status, optional: node.optional })}>
-          {createElement(partIcon(node.part), { className: medalIcon({ size }) })}
-        </span>
-        {!unpublished && (
-          <span className={medalPips()} aria-hidden>
-            {range(1, 4).map((i) => (
-              <span key={i} className={medalPip({ filled: level >= i })} />
-            ))}
-          </span>
-        )}
+      <span className={medalFrame({ size, unpublished: isUnpublished, selected })}>
+        <span className={medalFace({ status, optional: isOptional })}>{realmIcon}</span>
+        <MedalPips level={level} isUnpublished={isUnpublished} />
       </span>
-      <span className={medalLabel({ size, shown: named || selected })}>
-        {node.name}
-      </span>
+      <span className={medalLabel({ size, shown: named || selected })}>{name}</span>
     </button>
   );
 });
