@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { isEmpty, size } from "lodash-es";
 import type { ReflMembershipConfig } from "@/data/schema/reflections-lab";
 import { MathTex } from "@/components/MathTex";
+import { mathToneOn } from "@/components/MathTex.styles";
 import { RichMathText } from "@/components/RichMathText";
 import { surface, text } from "@/components/ui/recipes";
 import { toggleMember } from "./pairs-math";
@@ -49,7 +50,7 @@ export function ReflMembershipCard({ config }: { config: ReflMembershipConfig })
               onClick={() => setIds((prev) => toggleMember(prev, item.id))}
               className={lab.memberToggle({ active: ids.includes(item.id), shape: "mono", fill: "secondary" })}
             >
-              <MathTex tex={item.tex} />
+              <MathTex tone={mathToneOn(ids.includes(item.id))} tex={item.tex} />
             </motion.button>
           ))}
         </div>

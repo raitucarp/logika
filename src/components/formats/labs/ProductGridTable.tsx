@@ -58,7 +58,7 @@ export function ProductGridTable({ rows, rowSet, colSet, rowAxis, colAxis, colNa
     return (
       <React.Fragment key={`r-${rowSet[ri]}`}>
         <div className={s.head({ axis: rowAxis })}>
-          <MathTex tex={`${colName}_{${rowSet[ri]}}`} />
+          <MathTex tone="inherit" tex={`${colName}_{${rowSet[ri]}}`} />
         </div>
         {rowCells}
       </React.Fragment>

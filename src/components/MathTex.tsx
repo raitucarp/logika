@@ -2,11 +2,13 @@
 
 import React, { useMemo } from "react";
 import katex from "katex";
-import { mathTex } from "./MathTex.styles";
+import { mathTex, type MathTone } from "./MathTex.styles";
 
 interface MathTexProps {
   readonly tex: string;
   readonly display?: boolean;
+  /** `inherit` suits coloured surfaces, where the syntax colours would not be readable. */
+  readonly tone?: MathTone;
   readonly className?: string;
 }
 
@@ -39,13 +41,13 @@ function useKatexMarkup(tex: string, isDisplay: boolean) {
   }, [tex, isDisplay]);
 }
 
-export function MathTex({ tex, display: isDisplay = false, className = "" }: MathTexProps) {
+export function MathTex({ tex, display: isDisplay = false, tone = "syntax", className = "" }: MathTexProps) {
   const katexMarkup = useKatexMarkup(tex, isDisplay);
   const innerMarkup = { __html: katexMarkup };
   if (isDisplay) {
-    const blockClassName = mathTex({ display: true, className });
+    const blockClassName = mathTex({ tone, display: true, className });
     return <div className={blockClassName} dangerouslySetInnerHTML={innerMarkup} />;
   }
-  const inlineClassName = mathTex({ className });
+  const inlineClassName = mathTex({ tone, className });
   return <span className={inlineClassName} dangerouslySetInnerHTML={innerMarkup} />;
 }

@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { filter, includes, map, size, take, without } from "lodash-es";
 import type { RussellHarborConfig } from "@/data/schema/russell-lab";
 import { MathTex } from "@/components/MathTex";
+import { mathToneOn } from "@/components/MathTex.styles";
 import { RichMathText } from "@/components/RichMathText";
 import { surface, text } from "@/components/ui/recipes";
 import { lab } from "./lab.styles";
@@ -35,6 +36,7 @@ export function RussellHarborCard({ config }: { readonly config: RussellHarborCo
 
   const safeBadge = isProbeDone ? <span className={lab.badge({ tone: "solid" })}><RichMathText text={config.safeBadge} /></span> : null;
   const poolButtons = config.pool.map(({ id, tex }) => {
+    const isMember = includes(memberIds, id);
     const toggleShip = () => toggle(id);
     return (
       <motion.button
@@ -42,9 +44,9 @@ export function RussellHarborCard({ config }: { readonly config: RussellHarborCo
         type="button"
         whileTap={TAP_SHRINK}
         onClick={toggleShip}
-        className={lab.memberToggle({ active: includes(memberIds, id), shape: "mono", fill: "secondary" })}
+        className={lab.memberToggle({ active: isMember, shape: "mono", fill: "secondary" })}
       >
-        <MathTex tex={tex} />
+        <MathTex tone={mathToneOn(isMember)} tex={tex} />
       </motion.button>
     );
   });

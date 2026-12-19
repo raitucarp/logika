@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { match } from "ts-pattern";
 import type { ImportantSetsLabConfig } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
+import { mathToneOn } from "@/components/MathTex.styles";
 import { RichMathText } from "@/components/RichMathText";
 import { surface } from "@/components/ui/recipes";
 import { lab } from "./lab.styles";
@@ -35,7 +36,7 @@ export function NumberLayersCard({ config }: { readonly config: ImportantSetsLab
         onClick={pickSample}
         className={lab.toggle({ active: isActive, shape: "block", outlined: true })}
       >
-        <MathTex tex={tex} />
+        <MathTex tone={mathToneOn(isActive)} tex={tex} />
       </motion.button>
     );
   });

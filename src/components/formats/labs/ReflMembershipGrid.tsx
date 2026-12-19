@@ -3,6 +3,7 @@
 import React from "react";
 import type { ReflSetItem } from "@/data/schema/reflections-lab";
 import { MathTex } from "@/components/MathTex";
+import { mathToneOn } from "@/components/MathTex.styles";
 import { isMember } from "./refl-membership-math";
 import { refl as s } from "./ReflectionsLabs.styles";
 
@@ -24,7 +25,7 @@ export function ReflMembershipGrid({ fence, cornerTex }: { fence: ReflSetItem[];
             const member = isMember(x, y);
             return (
               <div key={`${x.id}-${y.id}`} className={s.gridCell({ member })}>
-                <MathTex tex={member ? "\\in" : "\\notin"} />
+                <MathTex tone={mathToneOn(member)} tex={member ? "\\in" : "\\notin"} />
               </div>
             );
           })}

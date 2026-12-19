@@ -6,6 +6,7 @@ import { CheckCircle2, XCircle } from "lucide-react";
 import { isEmpty, join, map, size } from "lodash-es";
 import type { ReflEncodingConfig } from "@/data/schema/reflections-lab";
 import { MathTex } from "@/components/MathTex";
+import { mathToneOn } from "@/components/MathTex.styles";
 import { RichMathText } from "@/components/RichMathText";
 import { surface, text } from "@/components/ui/recipes";
 import { toggleMember } from "./pairs-math";
@@ -60,7 +61,7 @@ export function ReflEncodingCard({ config }: { config: ReflEncodingConfig }) {
               onClick={() => setKeys((prev) => toggleMember(prev, p.key))}
               className={lab.memberToggle({ active: keys.includes(p.key), shape: "mono", fill: "secondary" })}
             >
-              <MathTex tex={`${p.n} < ${p.m}`} />
+              <MathTex tone={mathToneOn(keys.includes(p.key))} tex={`${p.n} < ${p.m}`} />
             </motion.button>
           ))}
         </div>
