@@ -8,9 +8,9 @@ import { addAll } from "@/lib/three-add";
 export type VortexMode = "idle" | "in" | "out" | "flip";
 
 export interface VortexRig {
-  orb: THREE.Mesh;
-  ringMat: THREE.MeshStandardMaterial;
-  swirl: THREE.Group;
+  readonly orb: THREE.Mesh;
+  readonly ringMat: THREE.MeshStandardMaterial;
+  readonly swirl: THREE.Group;
 }
 
 const INSIDE = new THREE.Vector3(0, 0, 0);
@@ -119,18 +119,18 @@ export function buildVortexScene(scene: THREE.Scene, root: THREE.Group, renderer
 
 /** Per-frame motion: the orb seeks its side of the ring; in "flip" it never settles. */
 export function stepVortex(rig: VortexRig, mode: VortexMode, elapsed: number) {
-  const flipInside = Math.sin(elapsed * 3.1) > 0;
+  const isFlippedInside = Math.sin(elapsed * 3.1) > 0;
   const target = match(mode)
     .with("in", () => INSIDE)
     .with("out", () => OUTSIDE)
     .with("idle", () => UNDECIDED)
-    .with("flip", () => (flipInside ? INSIDE : OUTSIDE))
+    .with("flip", () => (isFlippedInside ? INSIDE : OUTSIDE))
     .exhaustive();
   const tint = match(mode)
     .with("in", () => TEAL)
     .with("out", () => CORAL)
     .with("idle", () => GOLD)
-    .with("flip", () => (flipInside ? TEAL : CORAL))
+    .with("flip", () => (isFlippedInside ? TEAL : CORAL))
     .exhaustive();
   const bob = Math.sin(elapsed * 2.2) * 0.05;
   rig.orb.position.lerp(new THREE.Vector3(target.x, target.y + bob, target.z), mode === "flip" ? 0.2 : 0.09);

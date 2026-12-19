@@ -5,11 +5,12 @@ import { RichMathText } from "@/components/RichMathText";
 import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/ThreeStageCanvas";
 import { buildVortexScene, stepVortex, type VortexMode, type VortexRig } from "./russell-vortex-scene";
 import { lab } from "./lab.styles";
+import { listenToPointer } from "./pointer-listeners";
 
 interface RussellMirrorVortex3DProps {
-  mode: VortexMode;
-  hint: string;
-  tag: string;
+  readonly mode: VortexMode;
+  readonly hint: string;
+  readonly tag: string;
 }
 
 /** Two facing mirrors, a gold ring standing for R, and an orb "R" that tries to settle in or out of it. */
@@ -25,25 +26,22 @@ export function RussellMirrorVortex3D({ mode, hint, tag }: RussellMirrorVortex3D
     const { rig, dispose } = buildVortexScene(scene, root, renderer);
     rigRef.current = rig;
 
-    const onDown = (e: PointerEvent) => {
-      dragRef.current = { ...dragRef.current, active: true, lastX: e.clientX };
-      domElement.setPointerCapture(e.pointerId);
+    const onDown = ({ clientX, pointerId }: PointerEvent) => {
+      dragRef.current = { ...dragRef.current, active: true, lastX: clientX };
+      domElement.setPointerCapture(pointerId);
     };
-    const onMove = (e: PointerEvent) => {
+    const onMove = ({ clientX }: PointerEvent) => {
       if (!dragRef.current.active) return;
-      const yaw = dragRef.current.yaw + (e.clientX - dragRef.current.lastX) * 0.008;
-      dragRef.current = { ...dragRef.current, lastX: e.clientX, yaw: Math.max(-0.7, Math.min(0.7, yaw)) };
+      const yaw = dragRef.current.yaw + (clientX - dragRef.current.lastX) * 0.008;
+      dragRef.current = { ...dragRef.current, lastX: clientX, yaw: Math.max(-0.7, Math.min(0.7, yaw)) };
     };
-    const onUp = (e: PointerEvent) => {
+    const onUp = ({ pointerId }: PointerEvent) => {
       dragRef.current = { ...dragRef.current, active: false };
-      try { domElement.releasePointerCapture(e.pointerId); } catch { /* noop */ }
+      try { domElement.releasePointerCapture(pointerId); } catch { /* noop */ }
     };
-    const evs: [keyof HTMLElementEventMap, (e: PointerEvent) => void][] = [
-      ["pointerdown", onDown], ["pointermove", onMove], ["pointerup", onUp], ["pointercancel", onUp],
-    ];
-    evs.forEach(([ev, fn]) => domElement.addEventListener(ev, fn as EventListener));
+    const stopListening = listenToPointer(domElement, { pointerdown: onDown, pointermove: onMove, pointerup: onUp, pointercancel: onUp });
     return () => {
-      evs.forEach(([ev, fn]) => domElement.removeEventListener(ev, fn as EventListener));
+      stopListening();
       rigRef.current = null;
       dispose();
     };

@@ -9,9 +9,14 @@ import { surface, text } from "@/components/ui/recipes";
 import { lab } from "./lab.styles";
 import { binaryLoom as s } from "./BinaryLoomCard.styles";
 
-export function BinaryLoomCard({ config }: { config: ImportantSetsLabConfig }) {
+export function BinaryLoomCard({ config }: { readonly config: ImportantSetsLabConfig }) {
   const [bits, setBits] = useState<string[]>(["0", "1", "0"]);
 
+  const threadZero = () => setBits((prev) => (prev.length < 12 ? [...prev, "0"] : prev));
+  const threadOne = () => setBits((prev) => (prev.length < 12 ? [...prev, "1"] : prev));
+  const unthreadLast = () => setBits((prev) => prev.slice(0, -1));
+  const clearBits = () => setBits([]);
+  const weavingText = bits.length === 0 ? config.emptyStringLabel : bits.join("");
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -27,22 +32,22 @@ export function BinaryLoomCard({ config }: { config: ImportantSetsLabConfig }) {
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          onClick={() => setBits((prev) => (prev.length < 12 ? [...prev, "0"] : prev))}
+          onClick={threadZero}
           className={s.button({ tone: "primary" })}
         >
           {config.addZeroLabel}
         </button>
         <button
           type="button"
-          onClick={() => setBits((prev) => (prev.length < 12 ? [...prev, "1"] : prev))}
+          onClick={threadOne}
           className={s.button({ tone: "secondary" })}
         >
           {config.addOneLabel}
         </button>
-        <button type="button" onClick={() => setBits((prev) => prev.slice(0, -1))} className={s.button()}>
+        <button type="button" onClick={unthreadLast} className={s.button()}>
           {config.popLabel}
         </button>
-        <button type="button" onClick={() => setBits([])} className={s.button()}>
+        <button type="button" onClick={clearBits} className={s.button()}>
           <Trash2 className="h-3.5 w-3.5" /> {config.clearLabel}
         </button>
       </div>
@@ -52,7 +57,7 @@ export function BinaryLoomCard({ config }: { config: ImportantSetsLabConfig }) {
           <div className={lab.label({ size: "xs", caps: true })}>
             <RichMathText text={config.currentPrefix} />
           </div>
-          <div className={s.bits()}>{bits.length === 0 ? config.emptyStringLabel : bits.join("")}</div>
+          <div className={s.bits()}>{weavingText}</div>
         </div>
         <div className={s.length()}>
           <MathTex tex={`\\operatorname{len}(x) = ${bits.length}`} />

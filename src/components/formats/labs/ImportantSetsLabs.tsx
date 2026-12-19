@@ -11,16 +11,17 @@ export function ImportantSetsLabs({
   config,
   challenge,
 }: {
-  config?: ImportantSetsLabConfig;
-  challenge?: LabChallengeConfig;
+  readonly config?: ImportantSetsLabConfig;
+  readonly challenge?: LabChallengeConfig;
 }) {
   if (!config) return null;
 
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <NumberLayersCard config={config} />
       <BinaryLoomCard config={config} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

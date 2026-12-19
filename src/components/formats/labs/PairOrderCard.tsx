@@ -19,39 +19,56 @@ function SlotPicker({
   value,
   onPick,
 }: {
-  label: string;
-  slot: "first" | "second";
-  elements: string[];
-  value: string;
-  onPick: (v: string) => void;
+  readonly label: string;
+  readonly slot: "first" | "second";
+  readonly elements: string[];
+  readonly value: string;
+  readonly onPick: (v: string) => void;
 }) {
+  const elementButtons = elements.map((el) => {
+    const pickElement = () => onPick(el);
+    return (
+      <button
+        key={el}
+        type="button"
+        onClick={pickElement}
+        className={lab.toggle({ active: value === el, shape: "circle" })}
+      >
+        {el}
+      </button>
+    );
+  });
   return (
     <div className={s.pickRow()}>
       <span className={s.pickLabel({ slot })}>{label}</span>
-      {elements.map((el) => (
-        <button
-          key={el}
-          type="button"
-          onClick={() => onPick(el)}
-          className={lab.toggle({ active: value === el, shape: "circle" })}
-        >
-          {el}
-        </button>
-      ))}
+      {elementButtons}
     </div>
   );
 }
 
-export function PairOrderCard({ config }: { config: PairsLabPairConfig }) {
+export function PairOrderCard({ config }: { readonly config: PairsLabPairConfig }) {
   const [first, setFirst] = useState(config.elements[0]);
   const [second, setSecond] = useState(config.elements[1] ?? config.elements[0]);
-  const same = first === second;
+  const isSame = first === second;
 
   const unorderedTex = `${setTex(uniq([first, second]))} = ${setTex(uniq([second, first]))}`;
-  const orderedTex = `${pairTex(first, second)} ${same ? "=" : "\\neq"} ${pairTex(second, first)}`;
+  const orderedTex = `${pairTex(first, second)} ${isSame ? "=" : "\\neq"} ${pairTex(second, first)}`;
   const kTex = `${pairTex(first, second)} = ${kuratowskiTex(first, second)}`;
   const kSwapTex = `${pairTex(second, first)} = ${kuratowskiTex(second, first)}`;
 
+  const swapElements = () => {
+    setFirst(second);
+    setSecond(first);
+  };
+  const panelClass = s.panel({ verdict: isSame ? "equal" : "different" });
+  const verdictText = isSame ? config.equalVerdict : config.differentVerdict;
+  const swappedFormula = !isSame ? <div className={s.formula()}><MathTex tex={kSwapTex} /></div> : null;
+  const readFirstText = isSame ? config.sameElementNote : config.readFirstNote;
+  const readSecondNote = !isSame ? (
+    <p className={s.note()}>
+      <RichMathText text={config.readSecondNote} />
+    </p>
+  ) : null;
   return (
     <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
       <div>
@@ -69,10 +86,7 @@ export function PairOrderCard({ config }: { config: PairsLabPairConfig }) {
         <SlotPicker label={config.secondLabel} slot="second" elements={config.elements} value={second} onPick={setSecond} />
         <button
           type="button"
-          onClick={() => {
-            setFirst(second);
-            setSecond(first);
-          }}
+          onClick={swapElements}
           className={s.swap()}
         >
           <ArrowLeftRight className="h-3.5 w-3.5" /> {config.swapLabel}
@@ -87,10 +101,10 @@ export function PairOrderCard({ config }: { config: PairsLabPairConfig }) {
           </div>
           <div className={s.formula()}><MathTex tex={unorderedTex} /></div>
         </div>
-        <div className={s.panel({ verdict: same ? "equal" : "different" })}>
+        <div className={panelClass}>
           <div className={lab.headerRow()}>
             <span className={lab.label({ size: "xs", caps: true })}>{config.orderedLabel}</span>
-            <span className={s.verdict({ equal: same })}>{same ? config.equalVerdict : config.differentVerdict}</span>
+            <span className={s.verdict({ equal: isSame })}>{verdictText}</span>
           </div>
           <div className={s.formula()}><MathTex tex={orderedTex} /></div>
         </div>
@@ -106,15 +120,11 @@ export function PairOrderCard({ config }: { config: PairsLabPairConfig }) {
           secondLabel={config.boxSecondLabel}
         />
         <div className={s.formula()}><MathTex tex={kTex} /></div>
-        {!same && <div className={s.formula()}><MathTex tex={kSwapTex} /></div>}
+        {swappedFormula}
         <p className={s.note()}>
-          <RichMathText text={same ? config.sameElementNote : config.readFirstNote} />
+          <RichMathText text={readFirstText} />
         </p>
-        {!same && (
-          <p className={s.note()}>
-            <RichMathText text={config.readSecondNote} />
-          </p>
-        )}
+        {readSecondNote}
       </div>
     </section>
   );

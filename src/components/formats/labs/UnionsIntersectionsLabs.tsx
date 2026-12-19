@@ -11,16 +11,17 @@ export function UnionsIntersectionsLabs({
   config,
   challenge,
 }: {
-  config?: UnionsLabConfig;
-  challenge?: LabChallengeConfig;
+  readonly config?: UnionsLabConfig;
+  readonly challenge?: LabChallengeConfig;
 }) {
   if (!config) return null;
 
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <VennPlaygroundCard config={config} />
       <FamilyOpsCard config={config} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

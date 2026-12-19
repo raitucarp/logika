@@ -15,12 +15,12 @@ const FIRST_COLORS = [0xf06449, 0x14b8a6, 0xe0a930];
 const FIRST_HEX = ["#c2412b", "#0f766e", "#a8781c"];
 
 interface TupleCube3DProps {
-  words: string[][];
-  alphabet: string[];
-  activeKey: string;
-  hint: string;
-  inspectPrefix: string;
-  onSelect: (key: string) => void;
+  readonly words: string[][];
+  readonly alphabet: string[];
+  readonly activeKey: string;
+  readonly hint: string;
+  readonly inspectPrefix: string;
+  readonly onSelect: (key: string) => void;
 }
 
 /** First coordinate → x, second → z, third → y; missing coordinates sit on the centre plane. */
@@ -95,7 +95,7 @@ export function TupleCube3D({ words, alphabet, activeKey, hint, inspectPrefix, o
         camera,
         targets: map(nodes, "mesh"),
         state: orbitRef.current,
-        readKey: (obj) => (typeof obj.userData.wordKey === "string" ? (obj.userData.wordKey as string) : null),
+        readKey: ({ userData: { wordKey } }) => (typeof wordKey === "string" ? wordKey : null),
         onHover: setHoveredKey,
         onPick: (k) => onSelectRef.current(k),
       });
@@ -109,6 +109,11 @@ export function TupleCube3D({ words, alphabet, activeKey, hint, inspectPrefix, o
     root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
   }, []);
 
+  const hoverCaption = hoveredKey !== null ? (
+    <span className={lab.stageCaption({ tone: "amber" })}>
+      {inspectPrefix} {hoveredKey}
+    </span>
+  ) : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -122,11 +127,7 @@ export function TupleCube3D({ words, alphabet, activeKey, hint, inspectPrefix, o
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {hoveredKey !== null && (
-          <span className={lab.stageCaption({ tone: "amber" })}>
-            {inspectPrefix} {hoveredKey}
-          </span>
-        )}
+        {hoverCaption}
       </div>
     </div>
   );

@@ -10,11 +10,11 @@ import { lab } from "./lab.styles";
 import { tupleCube as s } from "./TupleCubeCard.styles";
 
 interface WordsLadderProps {
-  config: PairsLabCubeConfig;
-  alphabet: string[];
-  maxLength: number;
-  activeKey: string;
-  onPick: (length: number, key: string) => void;
+  readonly config: PairsLabCubeConfig;
+  readonly alphabet: string[];
+  readonly maxLength: number;
+  readonly activeKey: string;
+  readonly onPick: (length: number, key: string) => void;
 }
 
 /** A* = {∅} ∪ A ∪ A² ∪ …: one row per word length, up to the chosen power. */
@@ -24,6 +24,28 @@ export function WordsLadder({ config, alphabet, maxLength, activeKey, onPick }: 
     " \\cup "
   )} \\cup \\dots`;
 
+  const ladderRows = map(range(1, maxLength + 1), (k) => {
+    const wordButtons = map(wordsOfLength(alphabet, k), (w) => {
+      const key = join(w, "");
+      const pickWord = () => onPick(k, key);
+      return (
+        <button
+          key={key}
+          type="button"
+          onClick={pickWord}
+          className={s.word({ active: key === activeKey })}
+        >
+          {key}
+        </button>
+      );
+    });
+    return (
+      <div key={k} className={s.ladderRow()}>
+        <span className={s.ladderLength()}>{config.lengthPrefix} {k}</span>
+        {wordButtons}
+      </div>
+    );
+  });
   return (
     <div className={s.ladder()}>
       <div>
@@ -38,24 +60,7 @@ export function WordsLadder({ config, alphabet, maxLength, activeKey, onPick }: 
         <span className={s.ladderLength()}>{config.lengthPrefix} 0</span>
         <span className={s.word({ empty: true })}>{config.emptyWordLabel}</span>
       </div>
-      {map(range(1, maxLength + 1), (k) => (
-        <div key={k} className={s.ladderRow()}>
-          <span className={s.ladderLength()}>{config.lengthPrefix} {k}</span>
-          {map(wordsOfLength(alphabet, k), (w) => {
-            const key = join(w, "");
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onPick(k, key)}
-                className={s.word({ active: key === activeKey })}
-              >
-                {key}
-              </button>
-            );
-          })}
-        </div>
-      ))}
+      {ladderRows}
       <p className={s.more()}>
         <RichMathText text={config.moreSuffix} />
       </p>

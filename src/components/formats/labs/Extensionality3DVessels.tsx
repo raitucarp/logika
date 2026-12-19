@@ -7,6 +7,11 @@ import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/Thr
 import { makeLabelSprite } from "./three-label";
 import { lab } from "./lab.styles";
 
+/** Both vessels share one colour while their sets are equal, and part ways when they differ. */
+const EQUAL_LOOK = { color: 0x49b6c6, labelColor: "#1f5c6e" };
+const DIFFERENT_LOOK_A = { color: 0xf06449, labelColor: "#b83b2a" };
+const DIFFERENT_LOOK_B = { color: 0xebc163, labelColor: "#b58124" };
+
 const ITEM_COLORS: Record<string, number> = {
   "1": 0xf06449, "2": 0xebc163, "3": 0x49b6c6, "4": 0x60a5fa, "5": 0xc084fc, "6": 0xf472b6,
 };
@@ -18,14 +23,14 @@ function populateVessel(
   const nodes = items.map((id, i) => {
     const ang = (i / Math.max(1, items.length)) * Math.PI * 2 + angleOffset;
     const p = new THREE.Vector3(centerX + Math.cos(ang) * 0.92, -0.08 + i * 0.32, Math.sin(ang) * 0.92);
-    const matched = otherItems.includes(id);
+    const isMatched = otherItems.includes(id);
     const mesh = new THREE.Mesh(
       sphereGeo,
-      new THREE.MeshStandardMaterial({ color: ITEM_COLORS[id] ?? 0xffffff, emissive: matched ? 0x000000 : 0x7f1d1d, roughness: 0.25 })
+      new THREE.MeshStandardMaterial({ color: ITEM_COLORS[id] ?? 0xffffff, emissive: isMatched ? 0x000000 : 0x7f1d1d, roughness: 0.25 })
     );
     mesh.position.copy(p);
 
-    const sp = makeLabelSprite(getName(id), matched ? "#1e293b" : "#991b1b", "#ffffff");
+    const sp = makeLabelSprite(getName(id), isMatched ? "#1e293b" : "#991b1b", "#ffffff");
     sp.position.set(p.x, p.y + 0.48, p.z);
     sp.scale.set(1.15, 0.52, 1);
     return { id, p, mesh, sp };
@@ -41,11 +46,11 @@ export function Extensionality3DVessels({
   vesselPrefix,
   caption,
 }: {
-  uniqueA: string[];
-  uniqueB: string[];
-  getName: (id: string) => string;
-  vesselPrefix: string;
-  caption: string;
+  readonly uniqueA: string[];
+  readonly uniqueB: string[];
+  readonly getName: (id: string) => string;
+  readonly vesselPrefix: string;
+  readonly caption: string;
 }) {
   const handleSetup = useCallback(
     ({ scene, root }: ThreeStageContext) => {
@@ -70,8 +75,10 @@ export function Extensionality3DVessels({
         lbl.scale.set(1.5, 0.65, 1);
         root.add(lbl);
       };
-      addVessel(-2.05, isEqual ? 0x49b6c6 : 0xf06449, `${vesselPrefix} A`, isEqual ? "#1f5c6e" : "#b83b2a");
-      addVessel(2.05, isEqual ? 0x49b6c6 : 0xebc163, `${vesselPrefix} B`, isEqual ? "#1f5c6e" : "#b58124");
+      const lookA = isEqual ? EQUAL_LOOK : DIFFERENT_LOOK_A;
+      const lookB = isEqual ? EQUAL_LOOK : DIFFERENT_LOOK_B;
+      addVessel(-2.05, lookA.color, `${vesselPrefix} A`, lookA.labelColor);
+      addVessel(2.05, lookB.color, `${vesselPrefix} B`, lookB.labelColor);
 
       const sphereGeo = new THREE.OctahedronGeometry(0.26, 2);
       const posA = populateVessel(root, uniqueA, uniqueB, -2.1, 0.35, sphereGeo, getName);

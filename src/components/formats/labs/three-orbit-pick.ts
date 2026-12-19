@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { listenToPointer } from "./pointer-listeners";
 
 export interface OrbitState {
   rot: { x: number; y: number };
@@ -71,9 +72,5 @@ export function attachOrbitPick<T>({ domElement, camera, targets, state, readKey
     domElement.style.cursor = "grab";
   };
 
-  const evs: [keyof HTMLElementEventMap, (e: PointerEvent) => void][] = [
-    ["pointerdown", onDown], ["pointermove", onMove], ["pointerup", onUp], ["pointercancel", onCancel],
-  ];
-  evs.forEach(([ev, fn]) => domElement.addEventListener(ev, fn as EventListener));
-  return () => evs.forEach(([ev, fn]) => domElement.removeEventListener(ev, fn as EventListener));
+  return listenToPointer(domElement, { pointerdown: onDown, pointermove: onMove, pointerup: onUp, pointercancel: onCancel });
 }

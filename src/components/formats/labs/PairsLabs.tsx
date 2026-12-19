@@ -13,17 +13,18 @@ export function PairsLabs({
   config,
   challenge,
 }: {
-  config?: PairsLabConfig;
-  challenge?: LabChallengeConfig;
+  readonly config?: PairsLabConfig;
+  readonly challenge?: LabChallengeConfig;
 }) {
   if (!config) return null;
 
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <PairOrderCard config={config.pair} />
       <ProductGridCard config={config.product} />
       <TupleCubeCard config={config.cube} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

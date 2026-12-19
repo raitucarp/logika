@@ -9,7 +9,7 @@ import { lab } from "./lab.styles";
 
 const fmtSet = (arr: string[]) => (arr.length === 0 ? "\\emptyset" : `\\{${arr.join(", ")}\\}`);
 
-export function FamilyOpsCard({ config }: { config: UnionsLabConfig }) {
+export function FamilyOpsCard({ config }: { readonly config: UnionsLabConfig }) {
   const [box1, setBox1] = useState<string[]>(["a", "b"]);
   const [box2, setBox2] = useState<string[]>(["a", "d", "e"]);
   const [box3, setBox3] = useState<string[]>(["a", "d"]);
@@ -20,6 +20,34 @@ export function FamilyOpsCard({ config }: { config: UnionsLabConfig }) {
   const bigUnion = config.familyUniverse.filter((x) => box1.includes(x) || box2.includes(x) || box3.includes(x));
   const bigInter = config.familyUniverse.filter((x) => box1.includes(x) && box2.includes(x) && box3.includes(x));
 
+  const boxPanels = [
+    { name: "B₁", items: box1, set: setBox1 },
+    { name: "B₂", items: box2, set: setBox2 },
+    { name: "B₃", items: box3, set: setBox3 },
+  ].map(({ items, set, name }) => {
+    const memberToggles = config.familyUniverse.map((ch) => {
+      const isOn = items.includes(ch);
+      const toggleMember = () => toggleIn(set, ch);
+      return (
+        <button
+          key={ch}
+          type="button"
+          onClick={toggleMember}
+          className={lab.memberToggle({ active: isOn, shape: "letter", fill: "secondary" })}
+        >
+          {ch}
+        </button>
+      );
+    });
+    return (
+      <div key={name} className={surface({ variant: "canvas", radius: "2xl", padding: "sm", className: "space-y-2.5" })}>
+        <div className="text-xs font-bold">{config.boxPrefix} {name} {config.boxSuffix}</div>
+        <div className="flex flex-wrap gap-1.5">
+          {memberToggles}
+        </div>
+      </div>
+    );
+  });
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -30,30 +58,7 @@ export function FamilyOpsCard({ config }: { config: UnionsLabConfig }) {
       </div>
 
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        {[
-          { name: "B₁", items: box1, set: setBox1 },
-          { name: "B₂", items: box2, set: setBox2 },
-          { name: "B₃", items: box3, set: setBox3 },
-        ].map((box) => (
-          <div key={box.name} className={surface({ variant: "canvas", radius: "2xl", padding: "sm", className: "space-y-2.5" })}>
-            <div className="text-xs font-bold">{config.boxPrefix} {box.name} {config.boxSuffix}</div>
-            <div className="flex flex-wrap gap-1.5">
-              {config.familyUniverse.map((ch) => {
-                const on = box.items.includes(ch);
-                return (
-                  <button
-                    key={ch}
-                    type="button"
-                    onClick={() => toggleIn(box.set, ch)}
-                    className={lab.memberToggle({ active: on, shape: "letter", fill: "secondary" })}
-                  >
-                    {ch}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+        {boxPanels}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

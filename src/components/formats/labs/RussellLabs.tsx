@@ -13,17 +13,18 @@ export function RussellLabs({
   config,
   challenge,
 }: {
-  config?: RussellLabConfig;
-  challenge?: LabChallengeConfig;
+  readonly config?: RussellLabConfig;
+  readonly challenge?: LabChallengeConfig;
 }) {
   if (!config) return null;
 
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <RussellCatalogCard config={config.catalog} />
       <RussellMirrorCard config={config.mirror} />
       <RussellHarborCard config={config.harbor} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

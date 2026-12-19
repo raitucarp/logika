@@ -14,7 +14,13 @@ import { russell as s } from "./RussellLabs.styles";
 
 type Assumption = "in" | "out";
 
-export function RussellMirrorCard({ config }: { config: RussellMirrorConfig }) {
+const TAP_SHRINK = { scale: 0.95 };
+const ENTRY_FROM = { opacity: 0, x: -10 };
+const ENTRY_TO = { opacity: 1, x: 0 };
+const VERDICT_FROM = { opacity: 0, y: 10 };
+const VERDICT_TO = { opacity: 1, y: 0 };
+
+export function RussellMirrorCard({ config }: { readonly config: RussellMirrorConfig }) {
   const [assumption, setAssumption] = useState<Assumption | null>(null);
   const [step, setStep] = useState(0);
   const [explored, setExplored] = useState<Assumption[]>([]);
@@ -24,10 +30,10 @@ export function RussellMirrorCard({ config }: { config: RussellMirrorConfig }) {
     .with("out", () => config.chainOut)
     .with(null, () => [])
     .exhaustive();
-  const reachedEnd = assumption !== null && step >= size(chain) - 1;
-  const mode: VortexMode = match({ assumption, reachedEnd })
+  const hasReachedEnd = assumption !== null && step >= size(chain) - 1;
+  const mode: VortexMode = match({ assumption, hasReachedEnd })
     .with({ assumption: null }, () => "idle" as const)
-    .with({ reachedEnd: true }, () => "flip" as const)
+    .with({ hasReachedEnd: true }, () => "flip" as const)
     .with({ assumption: "in" }, () => "in" as const)
     .with({ assumption: "out" }, () => "out" as const)
     .exhaustive();
@@ -37,7 +43,7 @@ export function RussellMirrorCard({ config }: { config: RussellMirrorConfig }) {
     .with("out", () => config.outsideTag)
     .with("flip", () => config.flipTag)
     .exhaustive();
-  const solved = includes(explored, "in") && includes(explored, "out");
+  const isSolved = includes(explored, "in") && includes(explored, "out");
 
   function assume(next: Assumption) {
     setAssumption(next);
@@ -45,7 +51,7 @@ export function RussellMirrorCard({ config }: { config: RussellMirrorConfig }) {
   }
 
   function advance() {
-    if (assumption === null || reachedEnd) return;
+    if (assumption === null || hasReachedEnd) return;
     const nextStep = step + 1;
     setStep(nextStep);
     if (nextStep >= size(chain) - 1) setExplored((prev) => union(prev, [assumption]));
@@ -57,6 +63,48 @@ export function RussellMirrorCard({ config }: { config: RussellMirrorConfig }) {
     setExplored([]);
   }
 
+  const contradictionBadge = hasReachedEnd ? <span className={lab.badge({ tone: "solid" })}>{config.contradictionBadge}</span> : null;
+  const assumeButtons = (["in", "out"] as const).map((a) => {
+    const pickAssumption = () => assume(a);
+    const assumeLabel = a === "in" ? config.assumeInLabel : config.assumeOutLabel;
+    return (
+      <motion.button
+        key={a}
+        type="button"
+        whileTap={TAP_SHRINK}
+        onClick={pickAssumption}
+        className={lab.toggle({ active: assumption === a, shape: "block", outlined: true })}
+      >
+        <RichMathText text={assumeLabel} />
+      </motion.button>
+    );
+  });
+  const chainLines = take(chain, step + 1).map((line, idx) => (
+    <motion.li
+      key={`${assumption}-${idx}`}
+      initial={ENTRY_FROM}
+      animate={ENTRY_TO}
+      className={s.chainStep({ final: hasReachedEnd && idx === size(chain) - 1 })}
+    >
+      <span className={s.chainIndex()}>{idx + 1}</span>
+      <span><RichMathText text={line} /></span>
+    </motion.li>
+  ));
+  const reasoningChain = assumption === null ? (
+    <p className={s.note()}><RichMathText text={config.idleNote} /></p>
+  ) : (
+    <ol className={s.chain()}>
+      <AnimatePresence initial={false}>
+        {chainLines}
+      </AnimatePresence>
+    </ol>
+  );
+  const isNextDisabled = assumption === null || hasReachedEnd;
+  const verdictPanel = isSolved ? (
+    <motion.p initial={VERDICT_FROM} animate={VERDICT_TO} className={s.verdict()}>
+      <RichMathText text={config.verdict} />
+    </motion.p>
+  ) : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div className={lab.headerRow()}>
@@ -64,48 +112,20 @@ export function RussellMirrorCard({ config }: { config: RussellMirrorConfig }) {
           <span className={lab.eyebrow({ tone: "secondary" })}>{config.eyebrow}</span>
           <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
         </div>
-        {reachedEnd && <span className={lab.badge({ tone: "solid" })}>{config.contradictionBadge}</span>}
+        {contradictionBadge}
       </div>
       <p className={text({ size: "md" })}><RichMathText text={config.intro} /></p>
 
       <RussellMirrorVortex3D mode={mode} hint={config.stageHint} tag={tag} />
 
       <div className={s.choiceRow()}>
-        {(["in", "out"] as const).map((a) => (
-          <motion.button
-            key={a}
-            type="button"
-            whileTap={{ scale: 0.95 }}
-            onClick={() => assume(a)}
-            className={lab.toggle({ active: assumption === a, shape: "block", outlined: true })}
-          >
-            <RichMathText text={a === "in" ? config.assumeInLabel : config.assumeOutLabel} />
-          </motion.button>
-        ))}
+        {assumeButtons}
       </div>
 
-      {assumption === null ? (
-        <p className={s.note()}><RichMathText text={config.idleNote} /></p>
-      ) : (
-        <ol className={s.chain()}>
-          <AnimatePresence initial={false}>
-            {take(chain, step + 1).map((line, idx) => (
-              <motion.li
-                key={`${assumption}-${idx}`}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                className={s.chainStep({ final: reachedEnd && idx === size(chain) - 1 })}
-              >
-                <span className={s.chainIndex()}>{idx + 1}</span>
-                <span><RichMathText text={line} /></span>
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </ol>
-      )}
+      {reasoningChain}
 
       <div className={s.choiceRow()}>
-        <button type="button" onClick={advance} disabled={assumption === null || reachedEnd} className={lab.toggle({ active: !reachedEnd && assumption !== null, shape: "pill" })}>
+        <button type="button" onClick={advance} disabled={isNextDisabled} className={lab.toggle({ active: !hasReachedEnd && assumption !== null, shape: "pill" })}>
           {config.nextLabel}
         </button>
         <button type="button" onClick={reset} className={lab.toggle({ shape: "pill" })}>
@@ -116,11 +136,7 @@ export function RussellMirrorCard({ config }: { config: RussellMirrorConfig }) {
         </span>
       </div>
 
-      {solved && (
-        <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={s.verdict()}>
-          <RichMathText text={config.verdict} />
-        </motion.p>
-      )}
+      {verdictPanel}
     </section>
   );
 }

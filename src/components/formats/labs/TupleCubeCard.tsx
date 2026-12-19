@@ -14,7 +14,7 @@ import { tupleCube as s } from "./TupleCubeCard.styles";
 
 const POWERS = [1, 2, 3];
 
-export function TupleCubeCard({ config }: { config: PairsLabCubeConfig }) {
+export function TupleCubeCard({ config }: { readonly config: PairsLabCubeConfig }) {
   const [size, setSize] = useState(Math.min(2, config.alphabet.length));
   const [power, setPower] = useState(3);
   const [activeKey, setActiveKey] = useState("");
@@ -31,6 +31,23 @@ export function TupleCubeCard({ config }: { config: PairsLabCubeConfig }) {
     setActiveKey(key);
   };
 
+  const sizeButtons = range(1, config.alphabet.length + 1).map((n) => {
+    const chooseSize = () => setSize(n);
+    return (
+      <button key={n} type="button" onClick={chooseSize} className={lab.toggle({ active: size === n, shape: "circle" })}>
+        {n}
+      </button>
+    );
+  });
+  const powerButtons = POWERS.map((k) => {
+    const choosePower = () => setPower(k);
+    return (
+      <button key={k} type="button" onClick={choosePower} className={lab.toggle({ active: power === k, shape: "circle" })}>
+        {k}
+      </button>
+    );
+  });
+  const activeTupleTex = power < 3 ? flatTupleTex(active) : `${flatTupleTex(active)} = ${nestedTupleTex(active)}`;
   return (
     <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
       <div>
@@ -46,19 +63,11 @@ export function TupleCubeCard({ config }: { config: PairsLabCubeConfig }) {
       <div className={s.controls()}>
         <div className={s.controlGroup()}>
           <span className={lab.label()}>{config.sizeLabel}</span>
-          {range(1, config.alphabet.length + 1).map((n) => (
-            <button key={n} type="button" onClick={() => setSize(n)} className={lab.toggle({ active: size === n, shape: "circle" })}>
-              {n}
-            </button>
-          ))}
+          {sizeButtons}
         </div>
         <div className={s.controlGroup()}>
           <span className={lab.label()}>{config.powerLabel}</span>
-          {POWERS.map((k) => (
-            <button key={k} type="button" onClick={() => setPower(k)} className={lab.toggle({ active: power === k, shape: "circle" })}>
-              {k}
-            </button>
-          ))}
+          {powerButtons}
         </div>
         <span className={lab.badge({ tone: "selection" })}>
           <MathTex tex={`A = ${setTex(alphabet)}`} />
@@ -82,7 +91,7 @@ export function TupleCubeCard({ config }: { config: PairsLabCubeConfig }) {
         <div className={surface({ variant: "canvas", radius: "2xl", padding: "sm" })}>
           <div className={lab.label({ size: "xs", caps: true })}>{config.nestedLabel}</div>
           <div className={s.inspectValue()}>
-            <MathTex tex={power < 3 ? flatTupleTex(active) : `${flatTupleTex(active)} = ${nestedTupleTex(active)}`} />
+            <MathTex tex={activeTupleTex} />
           </div>
         </div>
         <div className={surface({ variant: "canvas", radius: "2xl", padding: "sm" })}>

@@ -15,16 +15,33 @@ function maskLabel(m: number, syms: string[]) {
   return items.length === 0 ? "∅" : `{${items.join(", ")}}`;
 }
 
+const TAP_SHRINK = { scale: 0.93 };
+
 export function SubsetsLabs({
   config,
   challenge,
 }: {
-  config?: SubsetsLabConfig;
-  challenge?: LabChallengeConfig;
+  readonly config?: SubsetsLabConfig;
+  readonly challenge?: LabChallengeConfig;
 }) {
   const [activeMask, setActiveMask] = useState(3);
   if (!config) return null;
 
+  const maskButtons = [0, 1, 2, 3, 4, 5, 6, 7].map((m) => {
+    const chooseMask = () => setActiveMask(m);
+    return (
+      <motion.button
+        key={m}
+        type="button"
+        whileTap={TAP_SHRINK}
+        onClick={chooseMask}
+        className={lab.toggle({ active: activeMask === m, shape: "tile" })}
+      >
+        {maskLabel(m, config.baseSymbols)}
+      </motion.button>
+    );
+  });
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
@@ -48,22 +65,12 @@ export function SubsetsLabs({
         <p className={text({ size: "sm", leading: "none" })}>{config.instruction}</p>
 
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((m) => (
-            <motion.button
-              key={m}
-              type="button"
-              whileTap={{ scale: 0.93 }}
-              onClick={() => setActiveMask(m)}
-              className={lab.toggle({ active: activeMask === m, shape: "tile" })}
-            >
-              {maskLabel(m, config.baseSymbols)}
-            </motion.button>
-          ))}
+          {maskButtons}
         </div>
       </section>
 
       <SubsetsPowerCard config={config} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

@@ -12,21 +12,23 @@ import { lab } from "./lab.styles";
 import { labChallenge as s } from "./LabChallengeCard.styles";
 
 export interface ChallengeOption {
-  id: string;
-  text: string;
-  ok: boolean;
+  readonly id: string;
+  readonly text: string;
+  readonly ok: boolean;
 }
 
 interface LabChallengeCardProps {
-  kicker: string;
-  title: React.ReactNode;
-  prompt?: React.ReactNode;
-  options: ChallengeOption[];
-  challengeId: string;
-  challengeTitle: string;
-  successNote: React.ReactNode;
-  wrongHint?: string;
+  readonly kicker: string;
+  readonly title: React.ReactNode;
+  readonly prompt?: React.ReactNode;
+  readonly options: ChallengeOption[];
+  readonly challengeId: string;
+  readonly challengeTitle: string;
+  readonly successNote: React.ReactNode;
+  readonly wrongHint?: string;
 }
+
+const TAP_SHRINK = { scale: 0.99 };
 
 export function LabChallengeCard({
   kicker,
@@ -42,7 +44,7 @@ export function LabChallengeCard({
   const setToast = useSetAtom(xpToastAtom);
   const [answer, setAnswer] = useState<string | null>(null);
   const toastIdRef = useRef(0);
-  const correctOpt = options.find((o) => o.ok);
+  const correctOpt = options.find(({ ok }) => ok);
   const renderRich = (node: React.ReactNode) =>
     typeof node === "string" ? <RichMathText text={node} /> : node;
 
@@ -62,38 +64,45 @@ export function LabChallengeCard({
     }
   }
 
+  const promptText = prompt ? <p className={text({ leading: "none" })}>{renderRich(prompt)}</p> : null;
+  const optionButtons = options.map((opt) => {
+    const selectOption = () => handleSelect(opt);
+    return (
+      <motion.button
+        key={opt.id}
+        type="button"
+        whileTap={TAP_SHRINK}
+        onClick={selectOption}
+        className={s.option({ selected: answer === opt.id, ok: opt.ok })}
+      >
+        <RichMathText text={opt.text} />
+      </motion.button>
+    );
+  });
+  const successPanel = correctOpt && answer === correctOpt.id ? (
+    <div className={s.success()}>
+      <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
+      <div>{renderRich(successNote)}</div>
+    </div>
+  ) : null;
+  const wrongHintText = wrongHint && answer && answer !== correctOpt?.id ? (
+    <p className="text-xs font-medium text-primary">
+      <RichMathText text={wrongHint} />
+    </p>
+  ) : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-4" })}>
       <span className={lab.eyebrow({ tone: "gold" })}>{kicker}</span>
       <h2 className={lab.title({ spaced: false })}>{renderRich(title)}</h2>
-      {prompt && <p className={text({ leading: "none" })}>{renderRich(prompt)}</p>}
+      {promptText}
 
       <div className="space-y-2.5">
-        {options.map((opt) => (
-          <motion.button
-            key={opt.id}
-            type="button"
-            whileTap={{ scale: 0.99 }}
-            onClick={() => handleSelect(opt)}
-            className={s.option({ selected: answer === opt.id, ok: opt.ok })}
-          >
-            <RichMathText text={opt.text} />
-          </motion.button>
-        ))}
+        {optionButtons}
       </div>
 
-      {correctOpt && answer === correctOpt.id && (
-        <div className={s.success()}>
-          <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
-          <div>{renderRich(successNote)}</div>
-        </div>
-      )}
+      {successPanel}
 
-      {wrongHint && answer && answer !== correctOpt?.id && (
-        <p className="text-xs font-medium text-primary">
-          <RichMathText text={wrongHint} />
-        </p>
-      )}
+      {wrongHintText}
     </section>
   );
 }

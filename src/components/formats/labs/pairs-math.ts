@@ -16,10 +16,10 @@ export const productRows = (setA: string[], setB: string[]) =>
 
 /** All words of exactly length k over the alphabet (A^k as sequences), in dictionary order. */
 export const wordsOfLength = (alphabet: string[], k: number): string[][] =>
-  reduce(
+  reduce<number, string[][]>(
     times(k),
-    (acc: string[][]) => flatMap(acc, (w) => map(alphabet, (c) => [...w, c])),
-    [[]] as string[][]
+    (shorterWords) => flatMap(shorterWords, (word) => map(alphabet, (letter) => [...word, letter])),
+    [[]]
   );
 
 /** Flat tuple ⟨x₁, …, xₖ⟩ (a single element is shown as itself). */
