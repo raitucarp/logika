@@ -6,10 +6,10 @@ import type { PalJalurConfig } from "@/data/schema/pairing-alt-lab";
 import type { JalurMode, JalurView } from "./pal-jalur-motion";
 
 interface JalurState {
-  mode: JalurMode;
-  seat: number;
-  called: number | null;
-  callId: number;
+  readonly mode: JalurMode;
+  readonly seat: number;
+  readonly called: number | null;
+  readonly callId: number;
 }
 
 /** The 3D jalur's state: which seating (h or j), the seat chosen on the slider, and the seat Sari last called. */

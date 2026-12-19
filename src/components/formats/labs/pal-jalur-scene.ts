@@ -4,11 +4,11 @@ import { makeTag, mesh, type PaiTag } from "./pai-cabinet-props";
 import { BEAM, GAP, addRiver, clanMats, makeHull, makeRower, seatX, std, type RowerMeshes } from "./pal-jalur-props";
 
 export interface SeatRig extends RowerMeshes {
-  seat: number;
-  hit: THREE.Mesh;
-  tag: PaiTag;
+  readonly seat: number;
+  readonly hit: THREE.Mesh;
+  readonly tag: PaiTag;
   /** A coral ring on a seat nobody is sent to (under j). */
-  hole: THREE.Mesh;
+  readonly hole: THREE.Mesh;
   /** What the seat shows now, so it is repainted only on change. */
   sig: string;
   /** Eased standing 0 (seated) → 1 (standing). */
@@ -16,18 +16,18 @@ export interface SeatRig extends RowerMeshes {
 }
 
 export interface Figure {
-  group: THREE.Group;
-  arm: THREE.Group;
+  readonly group: THREE.Group;
+  readonly arm: THREE.Group;
 }
 
 export interface JalurRig {
-  boat: THREE.Group;
-  seats: SeatRig[];
+  readonly boat: THREE.Group;
+  readonly seats: SeatRig[];
   /** The floating tag over the called seat. */
-  call: PaiTag;
+  readonly call: PaiTag;
   callSig: string;
-  sari: Figure;
-  ujang: Figure;
+  readonly sari: Figure;
+  readonly ujang: Figure;
   /** Until when Sari keeps beating fast after a call, and the last call seen. */
   beatUntil: number;
   lastCall: number;

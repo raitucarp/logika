@@ -10,11 +10,11 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface RedBank3DProps {
-  view: BankView;
-  labels: string[];
-  hint: string;
-  tag: string | null;
-  onPick: (n: number) => void;
+  readonly view: BankView;
+  readonly labels: string[];
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (n: number) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -42,7 +42,7 @@ export function RedBank3D({ view, labels, hint, tag, onPick }: RedBank3DProps) {
         camera,
         targets: map(rigRef.current.cannons, "hit"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.key === "number" ? (obj.userData.key as number) : null),
+        readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null),
         onHover: () => undefined,
         onPick: (key) => onPickRef.current(key),
       });
@@ -63,6 +63,7 @@ export function RedBank3D({ view, labels, hint, tag, onPick }: RedBank3DProps) {
     stepBank(rigRef.current, viewRef.current, elapsed);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -77,7 +78,7 @@ export function RedBank3D({ view, labels, hint, tag, onPick }: RedBank3DProps) {
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

@@ -10,14 +10,15 @@ import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
 /** Labs of the "sama-banyak" topic: the matching bench, the three trays of ≈, and the begibung in 3D. */
-export function EquinumerosityLabs({ config, challenge }: { config?: EquinumerosityLabConfig; challenge?: LabChallengeConfig }) {
+export function EquinumerosityLabs({ config, challenge }: { readonly config?: EquinumerosityLabConfig; readonly challenge?: LabChallengeConfig }) {
   if (!config) return null;
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <EquMatchCard config={config.match} />
       <EquTraysCard config={config.trays} />
       <EquFeast3DCard config={config.feast} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

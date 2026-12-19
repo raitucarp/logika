@@ -1,12 +1,12 @@
 import { findIndex, isInteger, isNumber, map, range, sortBy } from "lodash-es";
-import { match } from "ts-pattern";
+import { P, match } from "ts-pattern";
 import type { SbnFleet } from "@/data/schema/schroder-lab";
 import { decode, zigzag } from "./pai-math";
 
 /** A pair ⟨n, m⟩ of ℕ × ℕ. */
 export interface SbnPair {
-  n: number;
-  m: number;
+  readonly n: number;
+  readonly m: number;
 }
 
 /** A boat (equally, its home berth): a number, or a pair for ℕ × ℕ. */
@@ -18,7 +18,11 @@ export const isPair = (e: Elem): e is SbnPair => !isNumber(e);
 export const keyOf = (e: Elem) => (isPair(e) ? `${e.n},${e.m}` : String(e));
 
 /** How a boat is written on the stage: 3, −2, ⟨1, 2⟩. */
-export const nameOf = (e: Elem) => (isPair(e) ? `⟨${e.n},${e.m}⟩` : e < 0 ? `−${-e}` : String(e));
+export const nameOf = (e: Elem) =>
+  match(e)
+    .when(isPair, ({ n, m }) => `⟨${n},${m}⟩`)
+    .with(P.number.negative(), (n) => `−${-n}`)
+    .otherwise(String);
 
 /** The same, as KaTeX for readouts. */
 export const texOf = (e: Elem) => (isPair(e) ? `\\langle ${e.n}, ${e.m} \\rangle` : String(e));
@@ -28,19 +32,19 @@ export const sameElem = (a: Elem, b: Elem) => keyOf(a) === keyOf(b);
 const isNat = (e: Elem): e is number => !isPair(e) && isInteger(e) && e >= 0;
 
 /** Whether e is a boat of the fleet. */
-export const has = (fleet: SbnFleet, e: Elem): boolean =>
-  match(fleet.kind)
+export const has = ({ kind, size }: SbnFleet, e: Elem): boolean =>
+  match(kind)
     .with("pairs", () => isPair(e) && isInteger(e.n) && isInteger(e.m) && e.n >= 0 && e.m >= 0)
     .with("int", () => !isPair(e) && isInteger(e))
     .with("nat", () => isNat(e))
     .with("pos", () => isNat(e) && e >= 1)
     .with("evens", () => isNat(e) && e % 2 === 0)
-    .with("finite", () => isNat(e) && e >= 1 && e <= (fleet.size ?? 0))
+    .with("finite", () => isNat(e) && e >= 1 && e <= (size ?? 0))
     .exhaustive();
 
 /** The i-th boat (from 0) in the fleet's own listing: 0, 1, −1, 2, −2, … for ℤ, zig-zag order for ℕ × ℕ. */
-export const nth = (fleet: SbnFleet, i: number): Elem =>
-  match(fleet.kind)
+export const nth = ({ kind }: SbnFleet, i: number): Elem =>
+  match(kind)
     .with("pairs", () => decode(i))
     .with("int", () => (i % 2 === 1 ? (i + 1) / 2 : -i / 2))
     .with("nat", () => i)
@@ -49,16 +53,16 @@ export const nth = (fleet: SbnFleet, i: number): Elem =>
     .exhaustive();
 
 /** Where boat e stands in the fleet's listing (the inverse of `nth`); e must be a boat of the fleet. */
-export const indexOf = (fleet: SbnFleet, e: Elem): number =>
+export const indexOf = ({ kind }: SbnFleet, e: Elem): number =>
   isPair(e)
     ? zigzag(e)
-    : match(fleet.kind)
+    : match(kind)
         .with("int", () => (e > 0 ? 2 * e - 1 : -2 * e))
         .with("pos", "finite", () => e - 1)
         .with("evens", () => e / 2)
         .otherwise(() => e);
 
-export const isSmall = (fleet: SbnFleet) => fleet.kind === "finite";
+export const isSmall = ({ kind }: SbnFleet) => kind === "finite";
 
 /** How many boats are shown: the whole of a small fleet, else the first `window` of the listing. */
 export const shownCount = (fleet: SbnFleet, window: number) => (isSmall(fleet) ? (fleet.size ?? 0) : window);

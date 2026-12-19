@@ -4,8 +4,8 @@ import type { ZigOrderId } from "@/data/schema/zigzag-lab";
 
 /** A salt pan of the endless field: row n, column m, i.e. the pair ⟨n, m⟩. */
 export interface Pan {
-  n: number;
-  m: number;
+  readonly n: number;
+  readonly m: number;
 }
 
 /** Fills `{{key}}` slots of a JSON template. */
@@ -72,12 +72,12 @@ export const reachOf = (order: ZigOrderId, count: number) => {
 
 /** One diagonal passed on the way to pan ⟨n, m⟩: its index and how many pans it holds. */
 export interface DiagonalLeg {
-  d: number;
-  size: number;
+  readonly d: number;
+  readonly size: number;
 }
 
 /** The diagonals before pan ⟨n, m⟩ (each counted whole), so its number is their total plus n. */
-export const legsBefore = (pan: Pan): DiagonalLeg[] => map(range(pan.n + pan.m), (d) => ({ d, size: d + 1 }));
+export const legsBefore = ({ n, m }: Pan): DiagonalLeg[] => map(range(n + m), (d) => ({ d, size: d + 1 }));
 
 /** Walking from number k back to its pan: subtract 1, 2, 3, … pans per diagonal while k still has enough. */
 export const legsTo = (k: number): DiagonalLeg[] => map(range(diagonalOf(k)), (d) => ({ d, size: d + 1 }));
@@ -90,12 +90,12 @@ export const sourcePans = (diagonals = SOURCE_DIAGONALS) => walkOf("zigzag", tri
 
 /** A triple ⟨⟨n, m⟩, k⟩: the pair ⟨n, m⟩ labels a row of the big field, k a column. */
 export interface Triple {
-  pair: Pan;
-  k: number;
+  readonly pair: Pan;
+  readonly k: number;
 }
 
 /** Row of the big field that pair ⟨n, m⟩ labels (its own zig-zag number), and the triple's number. */
-export const tripleRow = (t: Triple) => zigCode(t.pair);
+export const tripleRow = ({ pair }: Triple) => zigCode(pair);
 export const tripleCode = (t: Triple) => zigCode({ n: tripleRow(t), m: t.k });
 
 /** Number → triple: undo the zig-zag twice. */
@@ -106,5 +106,5 @@ export const tripleOf = (code: number): Triple => {
 
 /** KaTeX/plain of a pan and a triple. */
 export const panTex = ({ n, m }: Pan) => `\\langle ${n}, ${m} \\rangle`;
-export const tripleTex = (t: Triple) => `\\langle ${panTex(t.pair)}, ${t.k} \\rangle`;
+export const tripleTex = ({ pair, k }: Triple) => `\\langle ${panTex(pair)}, ${k} \\rangle`;
 export const panText = ({ n, m }: Pan) => `⟨${n}, ${m}⟩`;

@@ -19,15 +19,15 @@ import { equ } from "./EquinumerosityLabs.styles";
  * circle run out together the two are "sama banyak"; a diner left without a plate, or plates left on the stack,
  * show they are not matched. The endless circle never runs out, and still every guest gets a plate.
  */
-export function EquFeast3DCard({ config }: { config: EquFeastConfig }) {
+export function EquFeast3DCard({ config }: { readonly config: EquFeastConfig }) {
   const feast = useEquFeast(config);
-  const { state, mode, endless, spec, max } = feast;
-  const done = !endless && state.laid >= max;
+  const { state, mode, isEndless, spec, max } = feast;
+  const isDone = !isEndless && state.laid >= max;
   const nameOf = (i: number) => spec.before[i] ?? "";
-  const status = match({ laid: state.laid, done, endless })
+  const status = match({ laid: state.laid, isDone, isEndless })
     .with({ laid: 0 }, () => config.idleLine)
-    .with({ endless: true }, ({ laid }) => fill(config.endlessLine, { n: numText(laid - 1), m: numText(feast.plateOf(laid - 1)) }))
-    .with({ done: false }, ({ laid }) => fill(config.layLine, { a: nameOf(laid - 1), k: laid }))
+    .with({ isEndless: true }, ({ laid }) => fill(config.endlessLine, { n: numText(laid - 1), m: numText(feast.plateOf(laid - 1)) }))
+    .with({ isDone: false }, ({ laid }) => fill(config.layLine, { a: nameOf(laid - 1), k: laid }))
     .when(() => spec.diners > spec.plates, () => fill(config.moreDinersLine, { a: nameOf(spec.plates) }))
     .when(() => spec.plates > spec.diners, () => config.morePlatesLine)
     .otherwise(() => config.matchLine);
@@ -36,10 +36,28 @@ export function EquFeast3DCard({ config }: { config: EquFeastConfig }) {
     picked === null
       ? null
       : fill(picked < state.laid ? config.pickedHas : config.pickedNone, {
-          a: endless ? numText(picked) : nameOf(picked),
+          a: isEndless ? numText(picked) : nameOf(picked),
           m: numText(feast.plateOf(picked)),
         });
 
+  const modeButtons = map(config.modes, ({ id, label }) => {
+    const pickThisMode = () => feast.pickMode(id);
+    return (
+      <button key={id} type="button" onClick={pickThisMode} className={lab.toggle({ active: id === mode?.id, outlined: true })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const feastView = { laid: state.laid, picked };
+  const isEven = spec.diners === spec.plates;
+  const statusTone = match({ isDone, isEven })
+    .with({ isDone: false }, () => "gold" as const)
+    .with({ isEven: true }, () => "ok" as const)
+    .otherwise(() => "warn" as const);
+  const statusClassName = equ.step({ tone: statusTone });
+  const verdictText = isEven ? config.verdictYes : config.verdictNo;
+  const verdictLine = isDone ? <p className={equ.verdict({ ok: isEven })}><RichMathText text={verdictText} /></p> : null;
+  const endlessNote = isEndless ? <p className={equ.note()}><RichMathText text={config.endlessNote} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -49,11 +67,7 @@ export function EquFeast3DCard({ config }: { config: EquFeastConfig }) {
       </div>
 
       <div className={equ.row()}>
-        {map(config.modes, (m) => (
-          <button key={m.id} type="button" onClick={() => feast.pickMode(m.id)} className={lab.toggle({ active: m.id === mode?.id, outlined: true })}>
-            <RichMathText text={m.label} />
-          </button>
-        ))}
+        {modeButtons}
       </div>
       <p className={equ.note()}><RichMathText text={mode?.note ?? ""} /></p>
 
@@ -69,12 +83,12 @@ export function EquFeast3DCard({ config }: { config: EquFeastConfig }) {
         </button>
       </div>
 
-      <EquFeast3D spec={spec} view={{ laid: state.laid, picked }} hint={config.stageHint} tag={tag} onPick={feast.pick} />
+      <EquFeast3D spec={spec} view={feastView} hint={config.stageHint} tag={tag} onPick={feast.pick} />
 
       <div className={equ.panel()}>
-        <p className={equ.step({ tone: done ? (spec.diners === spec.plates ? "ok" : "warn") : "gold" })}><RichMathText text={status} /></p>
-        {done && <p className={equ.verdict({ ok: spec.diners === spec.plates })}><RichMathText text={spec.diners === spec.plates ? config.verdictYes : config.verdictNo} /></p>}
-        {endless && <p className={equ.note()}><RichMathText text={config.endlessNote} /></p>}
+        <p className={statusClassName}><RichMathText text={status} /></p>
+        {verdictLine}
+        {endlessNote}
       </div>
     </section>
   );

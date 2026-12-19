@@ -10,11 +10,11 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface PalJalur3DProps {
-  seats: number;
-  view: JalurView;
-  hint: string;
-  tag: string | null;
-  onPick: (seat: number) => void;
+  readonly seats: number;
+  readonly view: JalurView;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (seat: number) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -39,7 +39,7 @@ export function PalJalur3D({ seats, view, hint, tag, onPick }: PalJalur3DProps) 
         camera,
         targets: map(rigRef.current.seats, "hit"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.key === "number" ? (obj.userData.key as number) : null),
+        readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null),
         onHover: () => undefined,
         onPick: (seat) => onPickRef.current(seat),
       });
@@ -60,6 +60,7 @@ export function PalJalur3D({ seats, view, hint, tag, onPick }: PalJalur3DProps) 
     stepJalur(rigRef.current, viewRef.current, elapsed);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -74,7 +75,7 @@ export function PalJalur3D({ seats, view, hint, tag, onPick }: PalJalur3DProps) 
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

@@ -6,13 +6,13 @@ import type { JalurRig, SeatRig } from "./pal-jalur-scene";
 export type JalurMode = "h" | "j";
 
 export interface JalurView {
-  mode: JalurMode;
+  readonly mode: JalurMode;
   /** The seat Sari called, or null. */
-  called: number | null;
+  readonly called: number | null;
   /** Grows by one with every call, so Sari drums even when the same seat is called twice. */
-  callId: number;
+  readonly callId: number;
   /** Text of the floating tag over an empty seat. */
-  emptyTag: string;
+  readonly emptyTag: string;
 }
 
 const EASE = 0.1;
@@ -20,7 +20,7 @@ const LIFT = 0.14;
 const EMPTY_BG = "#f6c9bd";
 const SEAT_BG = "#f6dd96";
 
-const pairText = (p: PalRower) => `⟨${p.n}, ${p.m}⟩`;
+const pairText = ({ n, m }: PalRower) => `⟨${n}, ${m}⟩`;
 
 /** Repaints a seat when the seating changes: the rower's clan colour and hat, or an empty seat with a coral ring. */
 function dress(r: SeatRig, mode: JalurMode) {
@@ -67,14 +67,14 @@ export function stepJalur(rig: JalurRig | null, view: JalurView, elapsed: number
     const up = view.called === r.seat && r.group.visible ? 1 : 0;
     r.s += (up - r.s) * EASE;
     r.group.position.y = -0.08 + r.s * LIFT;
-    forEach(r.legs, (leg) => {
-      leg.rotation.x = (-Math.PI / 2) * (1 - r.s);
+    forEach(r.legs, ({ rotation }) => {
+      rotation.x = (-Math.PI / 2) * (1 - r.s);
     });
     r.paddle.rotation.x = Math.sin(elapsed * 2.6 + r.seat * 0.15) * 0.5 * (1 - r.s);
     r.hole.scale.setScalar(view.called === r.seat ? 1.15 + 0.15 * Math.sin(elapsed * 6) : 1);
   });
-  const fast = elapsed < rig.beatUntil;
-  rig.sari.arm.rotation.x = -0.6 + Math.sin(elapsed * (fast ? 14 : 4)) * (fast ? 0.7 : 0.3);
+  const isFast = elapsed < rig.beatUntil;
+  rig.sari.arm.rotation.x = -0.6 + Math.sin(elapsed * (isFast ? 14 : 4)) * (isFast ? 0.7 : 0.3);
   rig.ujang.group.rotation.z = Math.sin(elapsed * 2.2) * 0.12;
   rig.ujang.arm.rotation.z = 1.6 + Math.sin(elapsed * 3.1) * 0.6;
   rig.ujang.group.position.y = 0.02 + Math.abs(Math.sin(elapsed * 2.2)) * 0.03;

@@ -5,41 +5,41 @@ import { apply, preimages } from "./sbn-rules";
 
 /** Two fleets and a one-to-one berthing each way: f takes Ternate's boats (A) to Tidore (B), g takes Tidore's to Ternate. */
 export interface SbnLink {
-  ternate: SbnFleet;
-  tidore: SbnFleet;
-  f: SbnRule;
-  g: SbnRule;
+  readonly ternate: SbnFleet;
+  readonly tidore: SbnFleet;
+  readonly f: SbnRule;
+  readonly g: SbnRule;
 }
 
 export type SbnSide = "ternate" | "tidore";
 
 /** A boat on a chain, and which island it belongs to. */
 export interface SbnNode {
-  side: SbnSide;
-  e: Elem;
+  readonly side: SbnSide;
+  readonly e: Elem;
 }
 
 /** Where a chain begins when followed back: at a Ternate boat, at a Tidore boat, nowhere (it cycles), or never. */
 export type SbnChainKind = "startTernate" | "startTidore" | "cycle" | "endless";
 
 export interface SbnTrace {
-  kind: SbnChainKind;
+  readonly kind: SbnChainKind;
   /** The boat itself, then the boat that berths on it, then the one before, …, back to the start (or `depth` steps). */
-  path: SbnNode[];
+  readonly path: SbnNode[];
 }
 
 /** The boat that berths on this one: a Tidore boat b with g(b) = a, or a Ternate boat a with f(a) = b. */
-export const parentOf = (link: SbnLink, node: SbnNode): SbnNode | null => {
-  const back = node.side === "ternate" ? preimages(link.g, link.tidore, node.e) : preimages(link.f, link.ternate, node.e);
+export const parentOf = ({ g, tidore, f, ternate }: SbnLink, { side, e }: SbnNode): SbnNode | null => {
+  const back = side === "ternate" ? preimages(g, tidore, e) : preimages(f, ternate, e);
   const p = head(back);
-  return p === undefined ? null : { side: node.side === "ternate" ? "tidore" : "ternate", e: p };
+  return p === undefined ? null : { side: side === "ternate" ? "tidore" : "ternate", e: p };
 };
 
 /** The boat this one berths on: f(a) for a Ternate boat, g(b) for a Tidore boat. */
-export const childOf = (link: SbnLink, node: SbnNode): SbnNode =>
-  node.side === "ternate" ? { side: "tidore", e: apply(link.f, node.e) } : { side: "ternate", e: apply(link.g, node.e) };
+export const childOf = ({ f, g }: SbnLink, { side, e }: SbnNode): SbnNode =>
+  side === "ternate" ? { side: "tidore", e: apply(f, e) } : { side: "ternate", e: apply(g, e) };
 
-const same = (x: SbnNode, y: SbnNode) => x.side === y.side && sameElem(x.e, y.e);
+const same = ({ side, e }: SbnNode, y: SbnNode) => side === y.side && sameElem(e, y.e);
 
 /**
  * Follows a boat's chain back across the strait. With f and g one-to-one each boat has at most one parent, so a
@@ -63,15 +63,16 @@ export const forward = (link: SbnLink, start: SbnNode, steps: number): SbnNode[]
 /** The berthing h : A → B built from f and g: a boat on a chain that starts at Tidore goes where g came from, every other boat goes by f. */
 export function hOf(link: SbnLink, a: Elem, depth: number) {
   const trace = traceBack(link, { side: "ternate", e: a }, depth);
-  const viaG = trace.kind === "startTidore";
-  const b = viaG ? head(preimages(link.g, link.tidore, a)) : apply(link.f, a);
-  return { a, b: b as Elem, viaG, kind: trace.kind };
+  const isViaG = trace.kind === "startTidore";
+  const origin = isViaG ? head(preimages(link.g, link.tidore, a)) : undefined;
+  return { a, b: origin ?? apply(link.f, a), isViaG, kind: trace.kind };
 }
 
 /** The Ternate boat that h sends to berth b (exact): g(b) if b's chain starts at Tidore, else the boat f sends there. */
 export function hBack(link: SbnLink, b: Elem, depth: number): Elem {
   const trace = traceBack(link, { side: "tidore", e: b }, depth);
-  return trace.kind === "startTidore" ? apply(link.g, b) : (head(preimages(link.f, link.ternate, b)) as Elem);
+  const origin = trace.kind === "startTidore" ? undefined : head(preimages(link.f, link.ternate, b));
+  return origin ?? apply(link.g, b);
 }
 
 /** The chain kind of every boat in a list. */

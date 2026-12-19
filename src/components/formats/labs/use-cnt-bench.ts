@@ -10,16 +10,16 @@ import { firstKeepers, keepersOf, randomKeepers, trapOf } from "./cnt-trap-math"
 export type CntBenchMode = "compare" | "trap";
 
 interface BenchState {
-  mode: CntBenchMode;
-  presetId: string;
+  readonly mode: CntBenchMode;
+  readonly presetId: string;
   /** Whether A and B were swapped (to test whether ⪯ turns round). */
-  swapped: boolean;
-  arrows: CntArrow[];
+  readonly isSwapped: boolean;
+  readonly arrows: CntArrow[];
   /** The member of A picked first; the next click on B draws (or rubs out) the arrow. */
-  picked: string | null;
-  n: number;
+  readonly picked: string | null;
+  readonly n: number;
   /** keepers[B] = the house given list B (a bitmask). */
-  keepers: number[];
+  readonly keepers: number[];
 }
 
 /** Babe Sanip's bench: arrows between two sets for comparing sizes, and Bang Jali's assignment of a house to every list. */
@@ -34,34 +34,34 @@ export function useCntBench(config: CntBenchConfig, houses: CntHouse[]) {
   const [state, setState] = useState<BenchState>(() => ({
     mode: "compare",
     presetId: presets[0]?.id ?? "",
-    swapped: false,
+    isSwapped: false,
     arrows: presets[0]?.arrows ?? [],
     picked: null,
     n: n0,
     keepers: startKeepers(n0),
   }));
   const preset: CntPairPreset | undefined = find(presets, { id: state.presetId }) ?? presets[0];
-  const a = useMemo(() => (state.swapped ? preset?.b : preset?.a) ?? [], [preset, state.swapped]);
-  const b = useMemo(() => (state.swapped ? preset?.a : preset?.b) ?? [], [preset, state.swapped]);
+  const a = useMemo(() => (state.isSwapped ? preset?.b : preset?.a) ?? [], [preset, state.isSwapped]);
+  const b = useMemo(() => (state.isSwapped ? preset?.a : preset?.b) ?? [], [preset, state.isSwapped]);
   const report = useMemo(() => compareOf(map(a, "id"), map(b, "id"), state.arrows), [a, b, state.arrows]);
   const trap = useMemo(() => trapOf(state.n, state.keepers), [state.n, state.keepers]);
-  const fixed = Boolean(preset?.infinite);
+  const isFixed = Boolean(preset?.infinite);
 
   const setMode = (mode: CntBenchMode) => setState((s) => ({ ...s, mode, picked: null }));
   const choose = (id: string) =>
-    setState((s) => ({ ...s, presetId: id, swapped: false, arrows: find(presets, { id })?.arrows ?? [], picked: null }));
-  const swap = () => setState((s) => ({ ...s, swapped: !s.swapped, arrows: reverseArrows(s.arrows), picked: null }));
+    setState((s) => ({ ...s, presetId: id, isSwapped: false, arrows: find(presets, { id })?.arrows ?? [], picked: null }));
+  const swap = () => setState((s) => ({ ...s, isSwapped: !s.isSwapped, arrows: reverseArrows(s.arrows), picked: null }));
   const clear = () => setState((s) => ({ ...s, arrows: [], picked: null }));
   const pickA = (id: string) => {
-    if (!fixed && includes(map(a, "id"), id)) setState((s) => ({ ...s, picked: s.picked === id ? null : id }));
+    if (!isFixed && includes(map(a, "id"), id)) setState((s) => ({ ...s, picked: s.picked === id ? null : id }));
   };
   const pickB = (id: string) =>
-    setState((s) => (s.picked === null || fixed ? s : { ...s, arrows: toggleArrow(s.arrows, s.picked, id), picked: null }));
+    setState((s) => (s.picked === null || isFixed ? s : { ...s, arrows: toggleArrow(s.arrows, s.picked, id), picked: null }));
 
   const setSize = (n: number) => setState((s) => ({ ...s, n, keepers: startKeepers(n) }));
   const setKeeper = (list: number, house: number) =>
     setState((s) => ({ ...s, keepers: map(s.keepers, (k, i) => (i === list ? house : k)) }));
   const shuffle = () => setState((s) => ({ ...s, keepers: randomKeepers(s.n) }));
 
-  return { state, preset, a, b, report, trap, fixed, setMode, choose, swap, clear, pickA, pickB, setSize, setKeeper, shuffle, hasExample: Boolean(find(config.trap.examples, { n: state.n })) };
+  return { state, preset, a, b, report, trap, isFixed, setMode, choose, swap, clear, pickA, pickB, setSize, setKeeper, shuffle, hasExample: Boolean(find(config.trap.examples, { n: state.n })) };
 }

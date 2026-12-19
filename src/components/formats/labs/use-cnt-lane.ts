@@ -7,13 +7,13 @@ import { emptyGrid, gridOf, nobodysList, toggleCell, type Grid } from "./cnt-mat
 import type { LaneView } from "./cnt-lane-motion";
 
 interface LaneState {
-  presetId: string | null;
-  grid: Grid;
-  picked: number | null;
-  visited: number;
-  tour: { id: number; doors: number[] } | null;
+  readonly presetId: string | null;
+  readonly grid: Grid;
+  readonly picked: number | null;
+  readonly visited: number;
+  readonly tour: { id: number; doors: number[] } | null;
   /** Walks so far; never reset, so every walk has a fresh id for the 3D stage. */
-  seq: number;
+  readonly seq: number;
 }
 
 /** The kampung lane: every house's list, the picked house, and how far Bang Jali has carried the list nobody holds. */
@@ -38,7 +38,7 @@ export function useCntLane(config: CntLaneConfig, names: CntNames) {
   const pick = (x: number) => setState((s) => ({ ...s, picked: s.picked === x ? null : x }));
   const toggle = (y: number) =>
     setState((s) => (s.picked === null ? s : { ...s, ...home, presetId: null, grid: toggleCell(s.grid, s.picked, y) }));
-  const walk = (s: LaneState, doors: number[]) => ({ seq: s.seq + 1, tour: { id: s.seq + 1, doors } });
+  const walk = ({ seq }: LaneState, doors: number[]) => ({ seq: seq + 1, tour: { id: seq + 1, doors } });
   const walkNext = () => setState((s) => (s.visited >= n ? s : { ...s, visited: s.visited + 1, ...walk(s, [s.visited]) }));
   const walkAll = () => setState((s) => (s.visited >= n ? s : { ...s, visited: n, ...walk(s, range(s.visited, n)) }));
   const reset = () => setState((s) => ({ ...s, ...home }));

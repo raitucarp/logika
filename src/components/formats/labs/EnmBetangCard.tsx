@@ -15,16 +15,16 @@ import { lab } from "./lab.styles";
 import { enm } from "./EnumerationLabs.styles";
 
 interface EnmBetangCardProps {
-  config: EnmBetangConfig;
-  rules: EnmRule[];
-  answers: EnmAnswersCopy;
-  dMin: number;
-  dMax: number;
+  readonly config: EnmBetangConfig;
+  readonly rules: EnmRule[];
+  readonly answers: EnmAnswersCopy;
+  readonly dMin: number;
+  readonly dMax: number;
 }
 
 /** Lab 3 · the longhouse in 3D: Tingang follows a calling order door by door, hopping across the staircase for the integers. */
 export function EnmBetangCard({ config, rules, answers, dMin, dMax }: EnmBetangCardProps) {
-  const choices = useMemo(() => filter(rules, (r) => includes(config.rules, r.id)), [rules, config.rules]);
+  const choices = useMemo(() => filter(rules, ({ id }) => includes(config.rules, id)), [rules, config.rules]);
   const [ruleId, setRuleId] = useState(choices[0]?.id ?? "identity");
   const [runId, setRunId] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -43,6 +43,21 @@ export function EnmBetangCard({ config, rules, answers, dMin, dMax }: EnmBetangC
     setRunId(0);
   };
 
+  const ruleButtons = map(choices, ({ id, label }) => {
+    const chooseRule = () => choose(id);
+    return (
+      <button key={id} type="button" onClick={chooseRule} className={lab.toggle({ active: id === ruleId })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const runOnce = () => setRunId((k) => k + 1);
+  const resetRun = () => setRunId(0);
+  const pickedTag = picked === null ? null : fillSlots(config.pickedTemplate, { x: picked });
+  const ruleLine = rule ? <div className={enm.rule()}><MathTex tex={rule.tex} /></div> : null;
+  const stopChips = map(run.stops, ({ n, x }) => <span key={n} className={enm.pathChip()}>{fillSlots(config.pathItem, { n, x })}</span>);
+  const runOffChip = run.isRunOff ? <span className={enm.pathChip({ tone: "gap" })}>…</span> : null;
+  const runNote = config.runNotes[ruleId] ? <p className={enm.note()}><RichMathText text={config.runNotes[ruleId] ?? ""} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -53,17 +68,13 @@ export function EnmBetangCard({ config, rules, answers, dMin, dMax }: EnmBetangC
 
       <div className={enm.row()}>
         <span className={lab.label()}>{config.rulesLabel}</span>
-        {map(choices, (r) => (
-          <button key={r.id} type="button" onClick={() => choose(r.id)} className={lab.toggle({ active: r.id === ruleId })}>
-            <RichMathText text={r.label} />
-          </button>
-        ))}
+        {ruleButtons}
       </div>
       <div className={enm.row()}>
-        <button type="button" onClick={() => setRunId((k) => k + 1)} className={lab.toggle({ outlined: true })}>
+        <button type="button" onClick={runOnce} className={lab.toggle({ outlined: true })}>
           <Play className="mr-1 inline h-3.5 w-3.5" />{config.playLabel}
         </button>
-        <button type="button" onClick={() => setRunId(0)} className={lab.toggle({ outlined: true })}>
+        <button type="button" onClick={resetRun} className={lab.toggle({ outlined: true })}>
           <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{config.resetLabel}
         </button>
       </div>
@@ -75,21 +86,21 @@ export function EnmBetangCard({ config, rules, answers, dMin, dMax }: EnmBetangC
         badges={badges}
         view={view}
         hint={config.stageHint}
-        tag={picked === null ? null : fillSlots(config.pickedTemplate, { x: picked })}
+        tag={pickedTag}
         onPick={setPicked}
       />
 
       <div className={enm.layout()}>
         <div className="space-y-2">
-          {rule && <div className={enm.rule()}><MathTex tex={rule.tex} /></div>}
+          {ruleLine}
           <span className={lab.label({ size: "xs", caps: true })}>{config.pathLabel}</span>
           <div className={enm.pathList()}>
-            {map(run.stops, (s) => <span key={s.n} className={enm.pathChip()}>{fillSlots(config.pathItem, { n: s.n, x: s.x })}</span>)}
-            {run.runOff && <span className={enm.pathChip({ tone: "gap" })}>…</span>}
+            {stopChips}
+            {runOffChip}
           </div>
         </div>
         <div className="space-y-2">
-          {config.runNotes[ruleId] && <p className={enm.note()}><RichMathText text={config.runNotes[ruleId] ?? ""} /></p>}
+          {runNote}
           <p className={enm.answer({ tone: answer?.tone ?? "idle" })}><RichMathText text={answer?.text ?? answers.idle} /></p>
         </div>
       </div>

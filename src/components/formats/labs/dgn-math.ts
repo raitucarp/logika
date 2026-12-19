@@ -44,25 +44,25 @@ export const randomBook = (rows: number, beats: number, rand: () => number): Boo
   map(range(rows), () => map(range(beats), (): Bit => (rand() < 0.5 ? 0 : 1)));
 
 /** Is n a member of the set row (sets of beats); rules for functions count as "never". */
-export const memberOf = (row: DgnRow, n: number): boolean =>
-  match(row.rule)
+export const memberOf = ({ rule, members, value }: DgnRow, n: number): boolean =>
+  match(rule)
     .with("all", () => true)
     .with("even", () => n % 2 === 0)
     .with("odd", () => n % 2 !== 0)
-    .with("list", () => includes(row.members ?? [], n))
-    .with("from", () => n >= (row.value ?? 0))
+    .with("list", () => includes(members ?? [], n))
+    .with("from", () => n >= (value ?? 0))
     .with("squares", () => Number.isInteger(Math.sqrt(n)))
-    .with("multiples", () => n % (row.value ?? 1) === 0)
+    .with("multiples", () => n % (value ?? 1) === 0)
     .otherwise(() => false);
 
 /** The value f_k(n) of a function row (strike counts); rules for sets count as 0. */
-export const valueOf = (row: DgnRow, n: number): number =>
-  match(row.rule)
+export const valueOf = ({ rule, value }: DgnRow, n: number): number =>
+  match(rule)
     .with("identity", () => n)
     .with("double", () => 2 * n)
     .with("square", () => n * n)
-    .with("constant", () => row.value ?? 1)
-    .with("shift", () => n + (row.value ?? 0))
+    .with("constant", () => value ?? 1)
+    .with("shift", () => n + (value ?? 0))
     .otherwise(() => 0);
 
 /** The numbers start, start + 1, … on the columns of the array. */
@@ -70,7 +70,7 @@ export const columns = (start: number, cols: number) => range(start, start + col
 
 /** Z̄ = {n : n ∉ Z_n} on the first `upTo` rows: row i is Z_{start + i}. */
 export const outSet = (rows: DgnRow[], start: number, upTo: number) =>
-  map(take(rows, upTo), (row, i) => ({ n: start + i, inside: !memberOf(row, start + i) }));
+  map(take(rows, upTo), (row, i) => ({ n: start + i, isInside: !memberOf(row, start + i) }));
 
 /** f̄(n) = f_n(n) + 1 on the first `upTo` rows. */
 export const outValues = (rows: DgnRow[], start: number, upTo: number) =>

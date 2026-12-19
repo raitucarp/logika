@@ -18,12 +18,12 @@ export const RIBBONS = [0xd9543a, 0x2f8f6a, 0x3b5fa8, 0xc08a2e, 0x8a3fa0, 0x1f8f
 export const houseX = (n: number, i: number) => (i - (n - 1) / 2) * GAP;
 
 export interface HouseParts {
-  group: THREE.Group;
-  wall: THREE.MeshStandardMaterial;
-  lantern: THREE.MeshStandardMaterial;
+  readonly group: THREE.Group;
+  readonly wall: THREE.MeshStandardMaterial;
+  readonly lantern: THREE.MeshStandardMaterial;
   /** The umbul-umbul raised when the house is on the list nobody holds. */
-  flag: THREE.Group;
-  hit: THREE.Mesh;
+  readonly flag: THREE.Group;
+  readonly hit: THREE.Mesh;
 }
 
 /** A tall bamboo pole with a long hanging banner (umbul-umbul), as raised for a Betawi wedding. Origin at its foot. */

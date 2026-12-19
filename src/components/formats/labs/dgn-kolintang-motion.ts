@@ -5,15 +5,15 @@ import type { BarRig, KolintangRig } from "./dgn-kolintang-scene";
 import { beatsText, type Bit, type Book } from "./dgn-math";
 
 export interface KolintangView {
-  book: Book;
+  readonly book: Book;
   /** Oma's tune on the song rows' beats: 1 − s_n(n). */
-  tune: Bit[];
+  readonly tune: Bit[];
   /** A new id plays the tune from the start; 0 means the mallet waits. */
-  playId: number;
+  readonly playId: number;
   /** The song row being compared with the tune (1-based), or null. */
-  picked: number | null;
+  readonly picked: number | null;
   /** Row tags: index 0 is Oma's row, k is song k. */
-  tags: string[];
+  readonly tags: string[];
 }
 
 /** Seconds per beat, and where in the beat the mallet strikes. */
@@ -25,13 +25,13 @@ function paintBook(rig: KolintangRig, view: KolintangView) {
   const sig = `${join(map(view.book, beatsText), "|")}#${join(view.tags, ",")}`;
   if (sig === rig.bookSig) return;
   rig.bookSig = sig;
-  forEach(rig.bars, (b) => b.mat.color.setHex(view.book[b.k - 1]?.[b.n - 1] === 1 ? WOOD.strike : WOOD.rest));
+  forEach(rig.bars, ({ mat, k, n }) => mat.color.setHex(view.book[k - 1]?.[n - 1] === 1 ? WOOD.strike : WOOD.rest));
   forEach(rig.rowTags, (t, k) => t.paint(view.tags[k] ?? ""));
 }
 
-const glow = (b: BarRig, hex: number, power: number) => {
-  b.mat.emissive.setHex(hex);
-  b.mat.emissiveIntensity += (power - b.mat.emissiveIntensity) * 0.25;
+const glow = ({ mat }: BarRig, hex: number, power: number) => {
+  mat.emissive.setHex(hex);
+  mat.emissiveIntensity += (power - mat.emissiveIntensity) * 0.25;
 };
 
 /** Where the mallet is at time t of the tune: it glides to Oma's bar n, then dips on a strike and stays up on a rest. */
@@ -60,19 +60,28 @@ export function stepKolintang(rig: KolintangRig | null, view: KolintangView, ela
   const pulse = 0.35 + 0.2 * Math.sin(elapsed * 3);
 
   forEach(rig.bars, (b) => {
-    const onDiag = b.k === b.n;
-    const state = match({ onDiag, clash: onDiag && view.picked === b.k && shown(b.k), reading: onDiag && reading(b.n) })
-      .with({ clash: true }, () => ({ hex: GLOW.clash, power: 0.9 }))
-      .with({ reading: true }, () => ({ hex: GLOW.diagonal, power: 1.2 }))
-      .with({ onDiag: true }, () => ({ hex: GLOW.diagonal, power: pulse }))
+    const isOnDiagonal = b.k === b.n;
+    const state = match({ isOnDiagonal, isClash: isOnDiagonal && view.picked === b.k && shown(b.k), isReading: isOnDiagonal && reading(b.n) })
+      .with({ isClash: true }, () => ({ hex: GLOW.clash, power: 0.9 }))
+      .with({ isReading: true }, () => ({ hex: GLOW.diagonal, power: 1.2 }))
+      .with({ isOnDiagonal: true }, () => ({ hex: GLOW.diagonal, power: pulse }))
       .otherwise(() => ({ hex: GLOW.diagonal, power: view.picked === b.k ? 0.12 : 0 }));
     glow(b, state.hex, state.power);
   });
 
   forEach(rig.oma, (b) => {
-    const played = b.n <= rig.songs && shown(b.n);
-    b.mat.color.setHex(played ? (view.tune[b.n - 1] === 1 ? WOOD.strike : WOOD.rest) : WOOD.ghost);
-    glow(b, played && view.picked === b.n ? GLOW.clash : GLOW.tune, played ? (view.picked === b.n ? 0.9 : 0.25) : 0);
+    const isPlayed = b.n <= rig.songs && shown(b.n);
+    const isPicked = view.picked === b.n;
+    const wood = match({ isPlayed, bit: view.tune[b.n - 1] })
+      .with({ isPlayed: false }, () => WOOD.ghost)
+      .with({ bit: 1 }, () => WOOD.strike)
+      .otherwise(() => WOOD.rest);
+    const power = match({ isPlayed, isPicked })
+      .with({ isPlayed: false }, () => 0)
+      .with({ isPicked: true }, () => 0.9)
+      .otherwise(() => 0.25);
+    b.mat.color.setHex(wood);
+    glow(b, isPlayed && isPicked ? GLOW.clash : GLOW.tune, power);
     const since = t - (b.n - 1 + STRIKE) * BEAT;
     const dip = view.tune[b.n - 1] === 1 && since >= 0 && since < 0.25 ? Math.sin((since / 0.25) * Math.PI) * 0.02 : 0;
     b.bar.position.y = BAR_Y - 0.06 - dip;

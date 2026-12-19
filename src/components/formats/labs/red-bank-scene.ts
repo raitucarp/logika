@@ -9,25 +9,25 @@ import { addAll } from "@/lib/three-add";
 const MIST = 3;
 
 export interface CannonRig {
-  n: number;
-  flash: THREE.Mesh;
-  puffs: THREE.Mesh[];
-  ring: THREE.Mesh;
-  hit: THREE.Mesh;
-  muzzleY: number;
+  readonly n: number;
+  readonly flash: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  readonly puffs: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>[];
+  readonly ring: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  readonly hit: THREE.Mesh;
+  readonly muzzleY: number;
 }
 
 export interface LampRig {
   /** Row of the record (count = the diagonal row) and place n − 1. */
-  row: number;
-  col: number;
-  bit: Bit;
-  mat: THREE.MeshStandardMaterial;
+  readonly row: number;
+  readonly col: number;
+  readonly bit: Bit;
+  readonly mat: THREE.MeshStandardMaterial;
 }
 
 export interface BankRig {
-  cannons: CannonRig[];
-  lamps: LampRig[];
+  readonly cannons: CannonRig[];
+  readonly lamps: LampRig[];
   lastShot: number;
   startAt: number;
 }

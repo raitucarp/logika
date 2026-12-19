@@ -9,33 +9,33 @@ const pairOf = (e: Elem) => (isPair(e) ? e : { n: Number.NaN, m: Number.NaN });
 const tidy = (x: number) => (x === 0 ? 0 : x);
 
 /** The berth across the strait that boat e takes under the rule. */
-export const apply = (rule: SbnRule, e: Elem): Elem =>
-  match(rule.kind)
+export const apply = ({ kind, k, table }: SbnRule, e: Elem): Elem =>
+  match(kind)
     .with("same", () => e)
-    .with("scale", () => tidy(num(e) * (rule.k ?? 1)))
-    .with("shift", () => num(e) + (rule.k ?? 0))
+    .with("scale", () => tidy(num(e) * (k ?? 1)))
+    .with("shift", () => num(e) + (k ?? 0))
     .with("negate", () => tidy(-num(e)))
-    .with("fold", () => (num(e) > 0 ? 2 * num(e) : (rule.k ?? 1) - 2 * num(e)))
+    .with("fold", () => (num(e) > 0 ? 2 * num(e) : (k ?? 1) - 2 * num(e)))
     .with("pairLeft", () => ({ n: num(e), m: 0 }))
     .with("pairDiag", () => ({ n: num(e), m: num(e) }))
     .with("primePower", () => 2 ** pairOf(e).n * 3 ** pairOf(e).m)
     .with("sumPair", () => pairOf(e).n + pairOf(e).m)
     .with("absPlus", () => Math.abs(num(e)) + 1)
     .with("halve", () => Math.floor(num(e) / 2))
-    .with("table", () => rule.table?.[num(e) - 1] ?? Number.NaN)
+    .with("table", () => table?.[num(e) - 1] ?? Number.NaN)
     .exhaustive();
 
 /** Exponent of prime p in x (x ≥ 1). */
 const power = (x: number, p: number): number => (x % p === 0 ? 1 + power(x / p, p) : 0);
 
 /** Every candidate boat that the rule could send to berth b (checked against the fleet afterwards). */
-const candidates = (rule: SbnRule, b: Elem): Elem[] =>
-  match(rule.kind)
+const candidates = ({ kind, k, table }: SbnRule, b: Elem): Elem[] =>
+  match(kind)
     .with("same", () => [b])
-    .with("scale", () => (num(b) % (rule.k ?? 1) === 0 ? [tidy(num(b) / (rule.k ?? 1))] : []))
-    .with("shift", () => [num(b) - (rule.k ?? 0)])
+    .with("scale", () => (num(b) % (k ?? 1) === 0 ? [tidy(num(b) / (k ?? 1))] : []))
+    .with("shift", () => [num(b) - (k ?? 0)])
     .with("negate", () => [tidy(-num(b))])
-    .with("fold", () => filter([num(b) / 2, tidy(((rule.k ?? 1) - num(b)) / 2)], isInteger))
+    .with("fold", () => filter([num(b) / 2, tidy(((k ?? 1) - num(b)) / 2)], isInteger))
     .with("pairLeft", () => (pairOf(b).m === 0 ? [pairOf(b).n] : []))
     .with("pairDiag", () => (pairOf(b).n === pairOf(b).m ? [pairOf(b).n] : []))
     .with("primePower", () => {
@@ -48,7 +48,7 @@ const candidates = (rule: SbnRule, b: Elem): Elem[] =>
     .with("sumPair", () => (num(b) >= 0 ? map(range(num(b) + 1), (i) => ({ n: i, m: num(b) - i })) : []))
     .with("absPlus", () => (num(b) >= 1 ? [num(b) - 1, tidy(1 - num(b))] : []))
     .with("halve", () => [2 * num(b), 2 * num(b) + 1])
-    .with("table", () => flatMap(rule.table ?? [], (t, i) => (t === num(b) ? [i + 1] : [])))
+    .with("table", () => flatMap(table ?? [], (t, i) => (t === num(b) ? [i + 1] : [])))
     .exhaustive();
 
 /** Every boat of `from` that the rule sends to berth b, exactly (no search). */

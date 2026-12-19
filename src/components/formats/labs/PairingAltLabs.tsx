@@ -10,15 +10,16 @@ import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
 /** Labs of the "pemasangan-alternatif" topic: seating the jalur clan by clan, splitting seats in two, and the 3D jalur with h and j. */
-export function PairingAltLabs({ config, challenge }: { config?: PairingAltLabConfig; challenge?: LabChallengeConfig }) {
+export function PairingAltLabs({ config, challenge }: { readonly config?: PairingAltLabConfig; readonly challenge?: LabChallengeConfig }) {
   if (!config) return null;
   const { names } = config;
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <PalBenchCard config={config.bench} names={names} />
       <PalSplitCard config={config.split} names={names} />
       <PalJalur3DCard config={config.jalur} names={names} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

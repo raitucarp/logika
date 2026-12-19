@@ -11,10 +11,10 @@ import { fitCamera, sizeLabels, worldCorners } from "./zig-three-fit";
 import { lab } from "./lab.styles";
 
 interface ZigTriples3DProps {
-  view: TriplesView;
-  hint: string;
-  tag: string | null;
-  onPick: (cell: { row: number; k: number }) => void;
+  readonly view: TriplesView;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (cell: { readonly row: number; readonly k: number }) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -27,8 +27,8 @@ const VIEW_DIR = new THREE.Vector3(0, 4.4, 5.2).normalize();
 /** Label glyph height in CSS pixels: a phone-width canvas, and anything wider. */
 const labelPx = (width: number) => (width < 520 ? 13 : 15);
 
-const readCell = (obj: THREE.Object3D) => {
-  const key = obj.userData.key;
+const readCell = ({ userData }: THREE.Object3D) => {
+  const key = userData.key;
   if (typeof key !== "string") return null;
   const [row, k] = map(split(key, ","), toNumber);
   return { row, k };
@@ -76,6 +76,7 @@ export function ZigTriples3D({ view, hint, tag, onPick }: ZigTriples3DProps) {
     sizeLabels(rig.labels, camera, domElement.clientHeight, labelPx(domElement.clientWidth));
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -90,7 +91,7 @@ export function ZigTriples3D({ view, hint, tag, onPick }: ZigTriples3DProps) {
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

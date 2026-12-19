@@ -36,26 +36,26 @@ export function secondTray(
   diners: EquItem[],
   plates: EquItem[],
   second: EquLink[],
-  overlap: { diner: string | null; plate: string | null }
+  overlap: { readonly diner: string | null; readonly plate: string | null }
 ) {
   const firstDiner = diners[0]?.id;
   const firstPlate = plates[0]?.id;
   const swap = (id: string, old: string | undefined, by: string | null) => (by !== null && id === old ? by : id);
-  const links = map(second, (l) => ({ from: swap(l.from, firstDiner, overlap.diner), to: swap(l.to, firstPlate, overlap.plate) }));
+  const links = map(second, ({ from, to }) => ({ from: swap(from, firstDiner, overlap.diner), to: swap(to, firstPlate, overlap.plate) }));
   return {
-    dinerIds: map(diners, (d) => swap(d.id, firstDiner, overlap.diner)),
-    plateIds: map(plates, (p) => swap(p.id, firstPlate, overlap.plate)),
+    dinerIds: map(diners, ({ id }) => swap(id, firstDiner, overlap.diner)),
+    plateIds: map(plates, ({ id }) => swap(id, firstPlate, overlap.plate)),
     links,
   };
 }
 
 /** The union h = f ∪ g as one map from A ∪ B to C ∪ D, and its verdict. */
 export function unionOf(
-  first: { dinerIds: string[]; plateIds: string[]; links: EquLink[] },
-  second: { dinerIds: string[]; plateIds: string[]; links: EquLink[] }
+  first: { readonly dinerIds: string[]; readonly plateIds: string[]; readonly links: EquLink[] },
+  second: { readonly dinerIds: string[]; readonly plateIds: string[]; readonly links: EquLink[] }
 ) {
   const left = uniq([...first.dinerIds, ...second.dinerIds]);
   const right = uniq([...first.plateIds, ...second.plateIds]);
-  const links = uniqBy([...first.links, ...second.links], (l) => `${l.from}|${l.to}`);
+  const links = uniqBy([...first.links, ...second.links], ({ from, to }) => `${from}|${to}`);
   return { left, right, links, report: judgeLinks(left, right, links) };
 }

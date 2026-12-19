@@ -7,16 +7,16 @@ import { mapReport, type MapReport } from "./fnb-function-math";
 export type CompareVerdict = "tooMany" | "missing" | "many" | "crowded" | "equal" | "smaller";
 
 export interface CompareReport {
-  report: MapReport;
+  readonly report: MapReport;
   /** Members of B that receive two arrows or more (the arrows are then not one-to-one). */
-  crowded: string[];
-  injective: boolean;
-  verdict: CompareVerdict;
+  readonly crowded: string[];
+  readonly isInjective: boolean;
+  readonly verdict: CompareVerdict;
 }
 
 /** Members of B hit by two arrows or more (from members of A). */
 export const crowdedOf = (a: string[], b: string[], arrows: CntArrow[]) => {
-  const hits = countBy(filter(arrows, (r) => a.includes(r.from)), "to");
+  const hits = countBy(filter(arrows, ({ from }) => a.includes(from)), "to");
   return filter(b, (y) => (hits[y] ?? 0) > 1);
 };
 
@@ -28,16 +28,16 @@ export const crowdedOf = (a: string[], b: string[], arrows: CntArrow[]) => {
 export function compareOf(a: string[], b: string[], arrows: CntArrow[]): CompareReport {
   const report = mapReport(a, b, arrows);
   const crowded = crowdedOf(a, b, arrows);
-  const injective = report.isFunction && isEmpty(crowded);
+  const isInjective = report.isFunction && isEmpty(crowded);
   const verdict = match({ report, crowded, sizes: [a.length, b.length] })
-    .when(({ sizes: [p, q] }) => p > q && !injective, () => "tooMany" as const)
+    .when(({ sizes: [p, q] }) => p > q && !isInjective, () => "tooMany" as const)
     .when(({ report: r }) => !isEmpty(r.many), () => "many" as const)
     .when(({ report: r }) => !isEmpty(r.missing), () => "missing" as const)
     .when(({ crowded: c }) => !isEmpty(c), () => "crowded" as const)
     .when(({ sizes: [p, q] }) => p === q, () => "equal" as const)
     .otherwise(() => "smaller" as const);
-  return { report, crowded, injective, verdict };
+  return { report, crowded, isInjective, verdict };
 }
 
 /** The arrows turned round: every arrow x → y becomes y → x (used when the bench swaps A and B). */
-export const reverseArrows = (arrows: CntArrow[]): CntArrow[] => map(arrows, (r) => ({ from: r.to, to: r.from }));
+export const reverseArrows = (arrows: CntArrow[]): CntArrow[] => map(arrows, ({ to, from }) => ({ from: to, to: from }));

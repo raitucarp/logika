@@ -20,9 +20,9 @@ const TAG_PX = 128;
 
 /** A small number tag that can be repainted (drawer codes, compartment codes, axis numbers); `aspect` = width / height. */
 export interface PaiTag {
-  sprite: THREE.Sprite;
-  aspect: number;
-  paint: (text: string, bg?: string) => void;
+  readonly sprite: THREE.Sprite;
+  readonly aspect: number;
+  readonly paint: (text: string, bg?: string) => void;
 }
 
 export function makeTag(bg: string, fg: string, aspect = 1.5): PaiTag {
@@ -57,7 +57,7 @@ export function makeTag(bg: string, fg: string, aspect = 1.5): PaiTag {
 }
 
 /** Sizes a tag so it is `height` scene units tall. */
-export const sizeTag = (tag: PaiTag, height: number) => tag.sprite.scale.set(height * tag.aspect, height, 1);
+export const sizeTag = ({ sprite, aspect }: PaiTag, height: number) => sprite.scale.set(height * aspect, height, 1);
 
 /** Dried herbs: a heap of small irregular lumps of one colour inside a box of width w. */
 export function herbHeap(color: number, w: number, d: number, seed: number, count = 7) {
@@ -76,11 +76,11 @@ export function herbHeap(color: number, w: number, d: number, seed: number, coun
 export const HERBS = [0xe8c14e, 0xd9c08f, 0xc0392b, 0x8a4b2a, 0x5f8f4e, 0xb88a4a];
 
 export interface DrawerMeshes {
-  group: THREE.Group;
-  front: THREE.Mesh;
-  frontMat: THREE.MeshStandardMaterial;
-  herbs: THREE.Group;
-  dividers: THREE.Group;
+  readonly group: THREE.Group;
+  readonly front: THREE.Mesh;
+  readonly frontMat: THREE.MeshStandardMaterial;
+  readonly herbs: THREE.Group;
+  readonly dividers: THREE.Group;
 }
 
 /** One drawer: a carved front with a brass ring pull and a paper slip, an open box behind it, herbs, and (hidden) the inner dividers. */

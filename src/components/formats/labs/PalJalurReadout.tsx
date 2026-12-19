@@ -12,10 +12,10 @@ import type { JalurMode } from "./pal-jalur-motion";
 import { pal } from "./PairingAltLabs.styles";
 
 interface PalJalurReadoutProps {
-  config: PalJalurConfig;
-  names: PalNames;
-  mode: JalurMode;
-  called: number | null;
+  readonly config: PalJalurConfig;
+  readonly names: PalNames;
+  readonly mode: JalurMode;
+  readonly called: number | null;
 }
 
 /** What Atuk Umar reads off the called seat under h (halve until odd) or under j (2s and 3s, or nobody). */
@@ -41,11 +41,13 @@ export function PalJalurReadout({ config, names, mode, called }: PalJalurReadout
       ? fill(config.hSummary, { total: config.seats })
       : fill(config.jSummary, { total: config.seats, used: size(held), count: size(empty), list: empty.join(", ") });
 
+  const formulaTex = mode === "h" ? names.formulaTex : names.jTex;
+  const stepClassName = pal.step({ tone: mode === "h" ? "gold" : "warn" });
   return (
     <div className={pal.steps()}>
-      <div className={pal.texBox()}><MathTex tex={mode === "h" ? names.formulaTex : names.jTex} /></div>
+      <div className={pal.texBox()}><MathTex tex={formulaTex} /></div>
       <div className={pal.step({ tone: main.tone })}><RichMathText text={main.text} /></div>
-      <div className={pal.step({ tone: mode === "h" ? "gold" : "warn" })}><RichMathText text={summary} /></div>
+      <div className={stepClassName}><RichMathText text={summary} /></div>
     </div>
   );
 }

@@ -10,15 +10,16 @@ import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
 /** Labs of the "himpunan-tak-terbilang" topic: Rio's songbook bench, the diagonal for sets and functions, and the 3D kolintang. */
-export function DiagonalLabs({ config, challenge }: { config?: DiagonalLabConfig; challenge?: LabChallengeConfig }) {
+export function DiagonalLabs({ config, challenge }: { readonly config?: DiagonalLabConfig; readonly challenge?: LabChallengeConfig }) {
   if (!config) return null;
   const { names, presets } = config;
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <DgnBenchCard config={config.bench} names={names} presets={presets} />
       <DgnSetsCard config={config.sets} names={names} />
       <DgnKolintangCard config={config.kolintang} names={names} presets={presets} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

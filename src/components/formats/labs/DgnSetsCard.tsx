@@ -13,9 +13,9 @@ import { lab } from "./lab.styles";
 import { dgn } from "./DiagonalLabs.styles";
 
 interface SetsState {
-  modeId: DgnSetsModeId;
-  asked: number;
-  picked: number | null;
+  readonly modeId: DgnSetsModeId;
+  readonly asked: number;
+  readonly picked: number | null;
 }
 
 /**
@@ -23,12 +23,12 @@ interface SetsState {
  * Z_1, Z_2, … gets Z̄ = {n : n ∉ Z_n} by asking each row about its own number. Two variants from the
  * problems: ℘(ℕ) counted from 0, and functions ℤ⁺ → ℤ⁺ with f̄(n) = f_n(n) + 1.
  */
-export function DgnSetsCard({ config, names }: { config: DgnSetsConfig; names: DgnNames }) {
+export function DgnSetsCard({ config, names }: { readonly config: DgnSetsConfig; readonly names: DgnNames }) {
   const [state, setState] = useState<SetsState>({ modeId: config.modes[0]?.id ?? "posInt", asked: 0, picked: null });
   const mode = find(config.modes, { id: state.modeId }) ?? config.modes[0];
   if (!mode) return null;
   const rows = size(mode.rows);
-  const values = mode.id === "fun";
+  const hasValues = mode.id === "fun";
 
   const choose = (modeId: DgnSetsModeId) => setState({ modeId, asked: 0, picked: null });
   const ask = () => setState((s) => ({ ...s, asked: Math.min(rows, s.asked + 1) }));
@@ -36,6 +36,14 @@ export function DgnSetsCard({ config, names }: { config: DgnSetsConfig; names: D
   const reset = () => setState((s) => ({ ...s, asked: 0, picked: null }));
   const pick = (k: number) => setState((s) => ({ ...s, picked: s.picked === k ? null : k }));
 
+  const modeTabs = map(config.modes, ({ id, label }) => {
+    const chooseThisMode = () => choose(id);
+    return (
+      <button key={id} type="button" onClick={chooseThisMode} className={lab.segmentItem({ active: id === state.modeId })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -45,17 +53,13 @@ export function DgnSetsCard({ config, names }: { config: DgnSetsConfig; names: D
       </div>
 
       <div className={lab.segment({ className: "w-fit flex-wrap" })}>
-        {map(config.modes, (m) => (
-          <button key={m.id} type="button" onClick={() => choose(m.id)} className={lab.segmentItem({ active: m.id === state.modeId })}>
-            <RichMathText text={m.label} />
-          </button>
-        ))}
+        {modeTabs}
       </div>
       <div className={dgn.texBox()}><MathTex tex={mode.ruleTex} /></div>
 
       <div className={dgn.layout()}>
         <div className={dgn.panel()}>
-          <DgnSetsArray mode={mode} values={values} asked={state.asked} picked={state.picked} onPick={pick} unknownMark={names.unknownMark} />
+          <DgnSetsArray mode={mode} hasValues={hasValues} asked={state.asked} picked={state.picked} onPick={pick} unknownMark={names.unknownMark} />
           <div className={dgn.row()}>
             <button type="button" onClick={ask} disabled={state.asked >= rows} className={lab.toggle({ active: true })}>
               <StepForward className="mr-1 inline h-3.5 w-3.5" /><RichMathText text={config.askLabel} />
@@ -68,7 +72,7 @@ export function DgnSetsCard({ config, names }: { config: DgnSetsConfig; names: D
             </button>
           </div>
         </div>
-        <DgnSetsReadout config={config} mode={mode} values={values} asked={state.asked} picked={state.picked} />
+        <DgnSetsReadout config={config} mode={mode} hasValues={hasValues} asked={state.asked} picked={state.picked} />
       </div>
     </section>
   );

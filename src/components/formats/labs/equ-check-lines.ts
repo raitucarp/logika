@@ -6,10 +6,10 @@ import { numText, type MatchReport, type RuleReport } from "./equ-math";
 export type CheckTone = "ok" | "fail" | "skip";
 
 export interface CheckLine {
-  id: "function" | "injective" | "surjective";
-  label: string;
-  tone: CheckTone;
-  text: string;
+  readonly id: "function" | "injective" | "surjective";
+  readonly label: string;
+  readonly tone: CheckTone;
+  readonly text: string;
 }
 
 const line = (id: CheckLine["id"], label: string, tone: CheckTone, text: string): CheckLine => ({ id, label, tone, text });
@@ -21,16 +21,16 @@ export function finiteChecks(c: EquMatchConfig, r: MatchReport, nameOf: (id: str
     .with({ doubled: [P.string, ...P.array()] }, ({ doubled }) => line("function", c.functionCheck.label, "fail", fill(c.functionCheck.failDouble, { a: nameOf(doubled[0]) })))
     .otherwise(() => line("function", c.functionCheck.label, "ok", c.functionCheck.ok));
   const skip = (id: CheckLine["id"], label: string) => line(id, label, "skip", c.skippedLine);
-  const inj = !r.isFunction
-    ? skip("injective", c.injectiveCheck.label)
-    : r.shared[0]
-      ? line("injective", c.injectiveCheck.label, "fail", fill(c.injectiveCheck.fail, { b: nameOf(r.shared[0].to), a: nameOf(r.shared[0].from), a2: nameOf(r.shared[0].from2) }))
-      : line("injective", c.injectiveCheck.label, "ok", c.injectiveCheck.ok);
-  const sur = !r.isFunction
-    ? skip("surjective", c.surjectiveCheck.label)
-    : r.idle[0]
-      ? line("surjective", c.surjectiveCheck.label, "fail", fill(c.surjectiveCheck.fail, { b: nameOf(r.idle[0]) }))
-      : line("surjective", c.surjectiveCheck.label, "ok", c.surjectiveCheck.ok);
+  const inj = match(r)
+    .with({ isFunction: false }, () => skip("injective", c.injectiveCheck.label))
+    .with({ shared: [P._, ...P.array()] }, ({ shared: [{ to, from, from2 }] }) =>
+      line("injective", c.injectiveCheck.label, "fail", fill(c.injectiveCheck.fail, { b: nameOf(to), a: nameOf(from), a2: nameOf(from2) }))
+    )
+    .otherwise(() => line("injective", c.injectiveCheck.label, "ok", c.injectiveCheck.ok));
+  const sur = match(r)
+    .with({ isFunction: false }, () => skip("surjective", c.surjectiveCheck.label))
+    .with({ idle: [P.string, ...P.array()] }, ({ idle: [b] }) => line("surjective", c.surjectiveCheck.label, "fail", fill(c.surjectiveCheck.fail, { b: nameOf(b) })))
+    .otherwise(() => line("surjective", c.surjectiveCheck.label, "ok", c.surjectiveCheck.ok));
   return [fn, inj, sur];
 }
 
@@ -39,15 +39,15 @@ export function ruleChecks(c: EquMatchConfig, r: RuleReport, rule: EquRule): Che
   const fn = r.outside
     ? line("function", c.functionCheck.label, "fail", fill(c.functionCheck.failOutside, { a: numText(r.outside.a), b: numText(r.outside.b) }))
     : line("function", c.functionCheck.label, "ok", c.functionCheck.ok);
-  const inj = !r.isFunction
-    ? line("injective", c.injectiveCheck.label, "skip", c.skippedLine)
-    : r.clash
-      ? line("injective", c.injectiveCheck.label, "fail", fill(c.injectiveCheck.fail, { b: numText(r.clash.b), a: numText(r.clash.a), a2: numText(r.clash.a2) }))
-      : line("injective", c.injectiveCheck.label, "ok", rule.injectiveWhy ?? c.injectiveCheck.ok);
-  const sur = !r.isFunction
-    ? line("surjective", c.surjectiveCheck.label, "skip", c.skippedLine)
-    : r.miss !== null
-      ? line("surjective", c.surjectiveCheck.label, "fail", fill(c.surjectiveCheck.fail, { b: numText(r.miss) }))
-      : line("surjective", c.surjectiveCheck.label, "ok", rule.surjectiveWhy ?? c.surjectiveCheck.ok);
+  const inj = match(r)
+    .with({ isFunction: false }, () => line("injective", c.injectiveCheck.label, "skip", c.skippedLine))
+    .with({ clash: P.nonNullable }, ({ clash: { a, a2, b } }) =>
+      line("injective", c.injectiveCheck.label, "fail", fill(c.injectiveCheck.fail, { b: numText(b), a: numText(a), a2: numText(a2) }))
+    )
+    .otherwise(() => line("injective", c.injectiveCheck.label, "ok", rule.injectiveWhy ?? c.injectiveCheck.ok));
+  const sur = match(r)
+    .with({ isFunction: false }, () => line("surjective", c.surjectiveCheck.label, "skip", c.skippedLine))
+    .with({ miss: P.number }, ({ miss }) => line("surjective", c.surjectiveCheck.label, "fail", fill(c.surjectiveCheck.fail, { b: numText(miss) })))
+    .otherwise(() => line("surjective", c.surjectiveCheck.label, "ok", rule.surjectiveWhy ?? c.surjectiveCheck.ok));
   return [fn, inj, sur];
 }

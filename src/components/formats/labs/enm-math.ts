@@ -43,6 +43,12 @@ export type EnmPosition =
 const found = (n: number): EnmPosition => ({ kind: "found", n });
 const missing: EnmPosition = { kind: "missing" };
 
+/** Odds then evens: an odd door has its turn, an even one waits behind all the odd ones. */
+const oddsEvensAt = (x: number): EnmPosition => {
+  if (x < 1) return missing;
+  return x % 2 !== 0 ? found((x + 1) / 2) : { kind: "late", k: x / 2 };
+};
+
 /** The first turn at which door x is called (computed exactly, not searched). */
 export const positionOf = (id: EnmRuleId, x: number): EnmPosition =>
   match(id)
@@ -53,7 +59,7 @@ export const positionOf = (id: EnmRuleId, x: number): EnmPosition =>
     .with("square", () => (isSquare(x) ? found(Math.sqrt(x)) : missing))
     .with("hop", () => found(x > 0 ? 2 * x : -2 * x + 1))
     .with("twice", () => (x >= 1 ? found(2 * x - 1) : missing))
-    .with("oddsEvens", (): EnmPosition => (x < 1 ? missing : x % 2 !== 0 ? found((x + 1) / 2) : { kind: "late", k: x / 2 }))
+    .with("oddsEvens", () => oddsEvensAt(x))
     .with("countdown", (): EnmPosition => (x >= 1 ? { kind: "noFirst" } : missing))
     .exhaustive();
 
@@ -69,16 +75,17 @@ const more: ListToken = { kind: "more" };
 
 /** The list as written on paper, `len` doors long: f(1), f(2), …; Bue Itak's two orders as he writes them. */
 export const listTokens = (id: EnmRuleId, len: number): ListToken[] => {
+  if (isFunctionRule(id)) return [...doors(map(range(1, len + 1), (n) => ruleValue(id, n))), more];
   const half = ceil(len / 2);
   return match(id)
     .with("oddsEvens", () => [...doors(map(range(1, half + 1), (k) => 2 * k - 1)), more, ...doors(map(range(1, half + 1), (k) => 2 * k)), more])
     .with("countdown", () => [more, ...doors(range(len, 0, -1))])
-    .otherwise((fid) => [...doors(map(range(1, len + 1), (n) => ruleValue(fid as EnmFunctionRuleId, n))), more]);
+    .exhaustive();
 };
 
 /** KaTeX of a written list, e.g. `2, 4, 6, \dots`. */
 export const listTex = (tokens: ListToken[]) =>
-  map(tokens, (t) => (t.kind === "more" ? "\\dots" : String(t.x))).join(", ");
+  map(tokens, (token) => (token.kind === "more" ? "\\dots" : String(token.x))).join(", ");
 
 /** Fills `{{slot}}` placeholders of a JSON template. */
 export const fillSlots = (template: string, slots: Record<string, string | number>) =>

@@ -17,11 +17,24 @@ import { red } from "./ReductionLabs.styles";
  * Lab 1 · Iman's firing sheet. Set → pattern: a set Z ⊆ ℤ⁺ is played on the cannons, cannon n fires iff
  * n ∈ Z, which is f(Z). Pattern → set: a pattern s is read back into Z = {n : s(n) = 1}, and f(Z) = s.
  */
-export function RedConverterCard({ config, names }: { config: RedConverterConfig; names: RedNames }) {
+export function RedConverterCard({ config, names }: { readonly config: RedConverterConfig; readonly names: RedNames }) {
   const conv = useRedConverter(config, names);
   const { state } = conv;
-  const setMode = state.mode === "set";
+  const isSetMode = state.mode === "set";
 
+  const showSets = () => conv.setMode("set");
+  const showPatterns = () => conv.setMode("pattern");
+  const modeTex = isSetMode ? names.fTex : names.inverseTex;
+  const presetsLabel = isSetMode ? config.setsLabel : config.patternsLabel;
+  const presetButtons = map(conv.presets, ({ id, label }) => {
+    const choosePreset = () => conv.choose(id);
+    return (
+      <button key={id} type="button" onClick={choosePreset} className={lab.toggle({ active: conv.preset?.id === id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const isInspectOn = state.inspect !== null && conv.bits[state.inspect - 1] === 1;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -32,19 +45,15 @@ export function RedConverterCard({ config, names }: { config: RedConverterConfig
 
       <div className={red.row()}>
         <div className={lab.segment()}>
-          <button type="button" onClick={() => conv.setMode("set")} className={lab.segmentItem({ active: setMode })}>{config.setModeLabel}</button>
-          <button type="button" onClick={() => conv.setMode("pattern")} className={lab.segmentItem({ active: !setMode })}>{config.patternModeLabel}</button>
+          <button type="button" onClick={showSets} className={lab.segmentItem({ active: isSetMode })}>{config.setModeLabel}</button>
+          <button type="button" onClick={showPatterns} className={lab.segmentItem({ active: !isSetMode })}>{config.patternModeLabel}</button>
         </div>
       </div>
-      <div className={red.texBox()}><MathTex tex={setMode ? names.fTex : names.inverseTex} /></div>
+      <div className={red.texBox()}><MathTex tex={modeTex} /></div>
 
       <div className={red.row()}>
-        <span className={lab.label()}>{setMode ? config.setsLabel : config.patternsLabel}</span>
-        {map(conv.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => conv.choose(p.id)} className={lab.toggle({ active: conv.preset?.id === p.id })}>
-            <RichMathText text={p.label} />
-          </button>
-        ))}
+        <span className={lab.label()}>{presetsLabel}</span>
+        {presetButtons}
         <span className={lab.toggle({ active: state.custom !== null, outlined: true, className: "cursor-default" })}>{config.customLabel}</span>
         <button type="button" onClick={conv.clear} className={lab.toggle({ outlined: true })}>
           <Eraser className="mr-1 inline h-3.5 w-3.5" />{config.clearLabel}
@@ -58,12 +67,12 @@ export function RedConverterCard({ config, names }: { config: RedConverterConfig
         config={config}
         mode={state.mode}
         preset={conv.preset}
-        custom={state.custom !== null}
+        isCustom={state.custom !== null}
         tex={conv.tex}
         bits={conv.bits}
-        finite={conv.finite}
+        isFiniteSet={conv.finite}
         inspect={state.inspect}
-        inspectOn={state.inspect !== null && conv.bits[state.inspect - 1] === 1}
+        isInspectOn={isInspectOn}
       />
     </section>
   );

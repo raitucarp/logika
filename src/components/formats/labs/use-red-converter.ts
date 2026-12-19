@@ -8,13 +8,13 @@ import { customRule, isFiniteSet, membersUpTo, patternOf, setTex, toggleMember }
 export type RedMode = "set" | "pattern";
 
 interface ConverterState {
-  mode: RedMode;
-  setId: string;
-  patternId: string;
+  readonly mode: RedMode;
+  readonly setId: string;
+  readonly patternId: string;
   /** Cannons switched on by hand; null while a named set or pattern is played. */
-  custom: number[] | null;
+  readonly custom: number[] | null;
   /** The cannon last clicked, whose reason is spelled out. */
-  inspect: number | null;
+  readonly inspect: number | null;
 }
 
 /** Iman's firing sheet: which set (or pattern) is played, whether it was toggled by hand, and which cannon is inspected. */

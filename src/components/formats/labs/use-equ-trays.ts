@@ -5,18 +5,18 @@ import type { EquLink, EquTrayTab, EquTraysConfig } from "@/data/schema/equinume
 import { setImage } from "./equ-tray-math";
 
 interface TraysState {
-  tab: EquTrayTab;
+  readonly tab: EquTrayTab;
   /** The learner's f : A → B and g : B → C (each diner, each plate, holds one cord in the pickers). */
-  f: EquLink[];
-  g: EquLink[];
-  flipped: boolean;
-  composed: boolean;
-  enumId: string;
-  empty: boolean;
-  sharedDiner: boolean;
-  sharedPlate: boolean;
+  readonly f: EquLink[];
+  readonly g: EquLink[];
+  readonly isFlipped: boolean;
+  readonly isComposed: boolean;
+  readonly enumId: string;
+  readonly isEmptyCase: boolean;
+  readonly hasSharedDiner: boolean;
+  readonly hasSharedPlate: boolean;
   /** Entries of the endless guest book checked so far. */
-  natDone: number;
+  readonly natDone: number;
 }
 
 /** The three trays: the tab in view, the maps the learner set, and each tab's switches. */
@@ -25,12 +25,12 @@ export function useEquTrays(config: EquTraysConfig) {
     tab: config.tabs[0]?.id ?? "refl",
     f: config.f,
     g: config.g,
-    flipped: false,
-    composed: false,
+    isFlipped: false,
+    isComposed: false,
     enumId: config.enumPresets[0]?.id ?? "",
-    empty: false,
-    sharedDiner: false,
-    sharedPlate: false,
+    isEmptyCase: false,
+    hasSharedDiner: false,
+    hasSharedPlate: false,
     natDone: 0,
   });
   const [state, setState] = useState<TraysState>(initial);
@@ -43,12 +43,12 @@ export function useEquTrays(config: EquTraysConfig) {
     setF: (from: string, to: string) => setState((s) => ({ ...s, f: setImage(s.f, from, to) })),
     setG: (from: string, to: string) => setState((s) => ({ ...s, g: setImage(s.g, from, to) })),
     resetMaps: () => patch({ f: config.f, g: config.g }),
-    toggleFlip: () => setState((s) => ({ ...s, flipped: !s.flipped })),
-    toggleCompose: () => setState((s) => ({ ...s, composed: !s.composed })),
-    pickEnum: (enumId: string) => patch({ enumId, empty: false }),
-    toggleEmpty: () => setState((s) => ({ ...s, empty: !s.empty })),
-    toggleSharedDiner: () => setState((s) => ({ ...s, sharedDiner: !s.sharedDiner })),
-    toggleSharedPlate: () => setState((s) => ({ ...s, sharedPlate: !s.sharedPlate })),
+    toggleFlip: () => setState((s) => ({ ...s, isFlipped: !s.isFlipped })),
+    toggleCompose: () => setState((s) => ({ ...s, isComposed: !s.isComposed })),
+    pickEnum: (enumId: string) => patch({ enumId, isEmptyCase: false }),
+    toggleEmpty: () => setState((s) => ({ ...s, isEmptyCase: !s.isEmptyCase })),
+    toggleSharedDiner: () => setState((s) => ({ ...s, hasSharedDiner: !s.hasSharedDiner })),
+    toggleSharedPlate: () => setState((s) => ({ ...s, hasSharedPlate: !s.hasSharedPlate })),
     natStep: () => setState((s) => ({ ...s, natDone: Math.min(total, s.natDone + 1) })),
     natRun: () => patch({ natDone: total }),
     natReset: () => patch({ natDone: 0 }),

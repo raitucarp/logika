@@ -10,15 +10,16 @@ import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
 /** Labs of the "schroder-bernstein" topic: the two-way berth planner, the 3D strait, and the optional back-and-forth chains. */
-export function SchroderLabs({ config, challenge }: { config?: SchroderLabConfig; challenge?: LabChallengeConfig }) {
+export function SchroderLabs({ config, challenge }: { readonly config?: SchroderLabConfig; readonly challenge?: LabChallengeConfig }) {
   if (!config) return null;
   const { names } = config;
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <SbnPlannerCard config={config.planner} names={names} />
       <SbnStrait3DCard config={config.strait} names={names} />
       <SbnChainsCard config={config.chains} names={names} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

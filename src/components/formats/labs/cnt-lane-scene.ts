@@ -5,25 +5,25 @@ import { makeScreenLabel } from "./zig-three-fit";
 import { GAP, LABEL_Z, LANE_Z, RIBBONS, houseX, makeHouse, makeRibbon, type HouseParts } from "./cnt-lane-props";
 
 export interface RibbonRig {
-  from: number;
-  to: number;
-  mesh: THREE.Mesh;
-  mat: THREE.MeshStandardMaterial;
+  readonly from: number;
+  readonly to: number;
+  readonly mesh: THREE.Mesh;
+  readonly mat: THREE.MeshStandardMaterial;
 }
 
 export interface LaneRig {
-  houses: (HouseParts & { x: number; s: number })[];
-  ribbons: RibbonRig[];
-  jali: THREE.Group;
+  readonly houses: (HouseParts & { x: number; s: number })[];
+  readonly ribbons: RibbonRig[];
+  readonly jali: THREE.Group;
   /** Where Bang Jali waits before his round, and where he is now. */
-  homeX: number;
+  readonly homeX: number;
   jaliX: number;
   /** One tag per door, shown over Bang Jali while he stands at it. */
-  tags: THREE.Sprite[];
+  readonly tags: THREE.Sprite[];
   /** Every screen label (house marks and Bang Jali's tags), sized in CSS pixels each frame. */
-  labels: THREE.Sprite[];
+  readonly labels: THREE.Sprite[];
   /** Box (in the kampung's own frame) holding houses, ribbons, figures and labels: what the camera must show. */
-  bounds: THREE.Box3;
+  readonly bounds: THREE.Box3;
   lastTour: number;
   startAt: number;
 }

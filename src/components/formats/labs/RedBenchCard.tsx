@@ -19,7 +19,7 @@ import { red } from "./ReductionLabs.styles";
  * into "proves non-enumerable" (a surjection onto a known non-enumerable set, or an injection out of one)
  * or "proves nothing" (the map runs the wrong way, or lacks the property it leans on).
  */
-export function RedBenchCard({ config }: { config: RedBenchConfig }) {
+export function RedBenchCard({ config }: { readonly config: RedBenchConfig }) {
   const bench = useRedBench(config.arguments);
   const { state, score, chosen } = bench;
   const drop = (bin: RedBinId) => (e: React.DragEvent) => {
@@ -31,10 +31,28 @@ export function RedBenchCard({ config }: { config: RedBenchConfig }) {
     e.preventDefault();
     bench.setHot(bin);
   };
-  const slip = (a: (typeof config.arguments)[number], placed: boolean) => (
-    <RedBenchSlip key={a.id} arg={a} chosen={state.chosen === a.id} right={placed ? bench.isRight(a) : null} onChoose={bench.choose} />
-  );
+  const slip = (a: (typeof config.arguments)[number], isPlaced: boolean) => {
+    const isSlipRight = isPlaced ? bench.isRight(a) : null;
+    return (
+      <RedBenchSlip key={a.id} arg={a} isChosen={state.chosen === a.id} isRight={isSlipRight} onChoose={bench.choose} />
+    );
+  };
 
+  const ruleLines = map(config.rulesTex, (tex) => <div key={tex} className={red.texBox()}><MathTex tex={tex} /></div>);
+  const traySlips = bench.tray.length === 0 ? <span className={lab.label()}>{config.trayEmpty}</span> : map(bench.tray, (a) => slip(a, false));
+  const binBoxes = map(config.bins, ({ id, label, note }) => {
+    const clearHot = () => bench.setHot(null);
+    const binSlips = map(bench.inBin(id), (a) => slip(a, true));
+    return (
+      <div key={id} onDragOver={over(id)} onDragLeave={clearHot} onDrop={drop(id)} className={red.bin({ tone: id, hot: state.hot === id })}>
+        <p className="text-sm font-bold text-ink"><RichMathText text={label} /></p>
+        <p className="text-xs text-ink-muted"><RichMathText text={note} /></p>
+        <div className={red.row()}>{binSlips}</div>
+      </div>
+    );
+  });
+  const chosenDetail = chosen ? <RedBenchDetail config={config} arg={chosen} bin={state.placed[chosen.id] ?? null} isRight={bench.isRight(chosen)} onPlace={bench.place} onReturn={bench.unplace} /> : null;
+  const scoreText = score.right === score.total ? config.allRightLine : fill(config.scoreLine, score);
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -45,35 +63,27 @@ export function RedBenchCard({ config }: { config: RedBenchConfig }) {
 
       <div className={red.note()}>
         <p className="mb-2 font-semibold text-ink"><RichMathText text={config.rulesTitle} /></p>
-        <div className="space-y-1">{map(config.rulesTex, (tex) => <div key={tex} className={red.texBox()}><MathTex tex={tex} /></div>)}</div>
+        <div className="space-y-1">{ruleLines}</div>
       </div>
 
       <div className="space-y-2">
         <span className={lab.label({ size: "xs", caps: true })}>{config.trayLabel}</span>
         <div className={red.tray()}>
-          {bench.tray.length === 0 ? <span className={lab.label()}>{config.trayEmpty}</span> : map(bench.tray, (a) => slip(a, false))}
+          {traySlips}
         </div>
         <p className={lab.label({ className: "text-center" })}>{config.dragHint}</p>
       </div>
 
       <div className={red.layout()}>
         <div className={red.bins()}>
-          {map(config.bins, (b) => (
-            <div key={b.id} onDragOver={over(b.id)} onDragLeave={() => bench.setHot(null)} onDrop={drop(b.id)} className={red.bin({ tone: b.id, hot: state.hot === b.id })}>
-              <p className="text-sm font-bold text-ink"><RichMathText text={b.label} /></p>
-              <p className="text-xs text-ink-muted"><RichMathText text={b.note} /></p>
-              <div className={red.row()}>{map(bench.inBin(b.id), (a) => slip(a, true))}</div>
-            </div>
-          ))}
+          {binBoxes}
         </div>
-        {chosen && (
-          <RedBenchDetail config={config} arg={chosen} bin={state.placed[chosen.id] ?? null} right={bench.isRight(chosen)} onPlace={bench.place} onReturn={bench.unplace} />
-        )}
+        {chosenDetail}
       </div>
 
       <div className={red.row()}>
         <p className={red.verdict({ ok: score.right === score.placed, className: "flex-1" })}>
-          <RichMathText text={score.right === score.total ? config.allRightLine : fill(config.scoreLine, score)} />
+          <RichMathText text={scoreText} />
         </p>
         <button type="button" onClick={bench.reset} className={lab.toggle({ outlined: true })}>
           <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{config.resetLabel}

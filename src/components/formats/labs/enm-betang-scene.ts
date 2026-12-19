@@ -8,27 +8,27 @@ import { arrivalsOf, runLength, timelineOf, type BetangLeg, type BetangRun } fro
 const MIST_DOORS = 12;
 
 export interface DoorRig {
-  x: number;
-  leafMat: THREE.MeshStandardMaterial;
-  lampMat: THREE.MeshStandardMaterial;
+  readonly x: number;
+  readonly leafMat: THREE.MeshStandardMaterial;
+  readonly lampMat: THREE.MeshStandardMaterial;
   /** The number plaque on the door (grows a little under the pointer). */
-  plaque: THREE.Sprite;
-  hit: THREE.Mesh;
+  readonly plaque: THREE.Sprite;
+  readonly hit: THREE.Mesh;
   /** Turn badge above the door, shown once Tingang has knocked (null if this run never reaches it). */
-  badge: THREE.Sprite | null;
+  readonly badge: THREE.Sprite | null;
 }
 
 export interface BetangRig {
-  doors: DoorRig[];
-  runner: THREE.Group;
-  legs: THREE.Group[];
-  timeline: BetangLeg[];
-  arrivals: Record<string, number>;
-  length: number;
+  readonly doors: DoorRig[];
+  readonly runner: THREE.Group;
+  readonly legs: THREE.Group[];
+  readonly timeline: BetangLeg[];
+  readonly arrivals: Record<string, number>;
+  readonly length: number;
   lastRun: number;
   startAt: number;
   /** Re-sizes the mist curtains at the frame edges to the camera's current aspect. */
-  sizeMist: (camera: THREE.PerspectiveCamera) => void;
+  readonly sizeMist: (camera: THREE.PerspectiveCamera) => void;
 }
 
 export const FOG = 0xd9ddd0;

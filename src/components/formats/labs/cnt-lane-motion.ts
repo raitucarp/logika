@@ -1,16 +1,17 @@
 import { forEach, indexOf } from "lodash-es";
+import { match } from "ts-pattern";
 import type { Grid, Members } from "./cnt-math";
 import type { LaneRig } from "./cnt-lane-scene";
 
 export interface LaneView {
-  grid: Grid;
+  readonly grid: Grid;
   /** The list nobody holds (Bang Jali's scroll). */
-  bar: Members;
-  picked: number | null;
+  readonly bar: Members;
+  readonly picked: number | null;
   /** Doors knocked so far (0 … n), in lane order. */
-  visited: number;
+  readonly visited: number;
   /** Bang Jali's last walk: a new id starts it; he knocks its doors one after another. */
-  tour: { id: number; doors: number[] } | null;
+  readonly tour: { id: number; doors: number[] } | null;
 }
 
 /** Seconds per door on a walk, how far beside the door Bang Jali stands, and how fast he and the props settle. */
@@ -41,30 +42,38 @@ export function stepLane(rig: LaneRig | null, view: LaneView, elapsed: number, h
   const { door, leg } = targetOf(view, elapsed - rig.startAt);
   const goalX = door === null ? rig.homeX : rig.houses[door].x + BESIDE;
   rig.jaliX += (goalX - rig.jaliX) * EASE;
-  const arrived = near(goalX, rig.jaliX);
+  const hasArrived = near(goalX, rig.jaliX);
   rig.jali.position.x = rig.jaliX;
-  rig.jali.position.y = arrived ? 0 : Math.abs(Math.sin(elapsed * 11)) * 0.025;
+  rig.jali.position.y = hasArrived ? 0 : Math.abs(Math.sin(elapsed * 11)) * 0.025;
   forEach(rig.tags, (tag, i) => {
-    tag.visible = arrived && door === i;
+    tag.visible = hasArrived && door === i;
   });
 
   forEach(rig.houses, (h, i) => {
     const step = view.tour ? indexOf(view.tour.doors, i) : -1;
-    const knocked = i < view.visited && (step < 0 || step < leg || (step === leg && arrived && door === i));
-    h.s += ((knocked && view.bar[i] ? 1 : 0) - h.s) * 0.1;
+    const isKnocked = i < view.visited && (step < 0 || step < leg || (step === leg && hasArrived && door === i));
+    h.s += ((isKnocked && view.bar[i] ? 1 : 0) - h.s) * 0.1;
     h.flag.scale.y = Math.max(0.001, h.s);
-    const self = view.grid[i]?.[i] ?? false;
-    h.lantern.emissiveIntensity += ((self ? 2.4 : 0) - h.lantern.emissiveIntensity) * 0.12;
-    h.lantern.color.setHex(self ? 0xd9543a : 0x6b5a50);
-    const glow = view.picked === i ? 0.45 : hovered === i ? 0.3 : 0;
-    h.wall.emissive.setHex(view.picked === i ? 0xc08a2e : 0x8a6a2a);
+    const isSelfListed = view.grid[i]?.[i] ?? false;
+    h.lantern.emissiveIntensity += ((isSelfListed ? 2.4 : 0) - h.lantern.emissiveIntensity) * 0.12;
+    h.lantern.color.setHex(isSelfListed ? 0xd9543a : 0x6b5a50);
+    const isPicked = view.picked === i;
+    const glow = match({ isPicked, isHovered: hovered === i })
+      .with({ isPicked: true }, () => 0.45)
+      .with({ isHovered: true }, () => 0.3)
+      .otherwise(() => 0);
+    h.wall.emissive.setHex(isPicked ? 0xc08a2e : 0x8a6a2a);
     h.wall.emissiveIntensity = glow;
   });
 
-  forEach(rig.ribbons, (r) => {
-    const on = view.grid[r.from]?.[r.to] ?? false;
-    const goal = !on ? 0 : view.picked === null ? 0.85 : view.picked === r.from ? 1 : 0.15;
-    r.mat.opacity += (goal - r.mat.opacity) * 0.15;
-    r.mesh.visible = r.mat.opacity > 0.02;
+  forEach(rig.ribbons, ({ from, to, mat, mesh }) => {
+    const isOn = view.grid[from]?.[to] ?? false;
+    const goal = match({ isOn, picked: view.picked })
+      .with({ isOn: false }, () => 0)
+      .with({ picked: null }, () => 0.85)
+      .with({ picked: from }, () => 1)
+      .otherwise(() => 0.15);
+    mat.opacity += (goal - mat.opacity) * 0.15;
+    mesh.visible = mat.opacity > 0.02;
   });
 }

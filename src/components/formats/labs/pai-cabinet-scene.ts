@@ -5,31 +5,31 @@ import { addShop } from "./pai-cabinet-shop";
 import { keyOf, zigzag } from "./pai-math";
 
 export interface DrawerRig {
-  key: string;
-  n: number;
-  m: number;
-  group: THREE.Group;
-  front: THREE.Mesh;
-  frontMat: THREE.MeshStandardMaterial;
-  herbs: THREE.Group;
-  dividers: THREE.Group;
-  tag: PaiTag;
+  readonly key: string;
+  readonly n: number;
+  readonly m: number;
+  readonly group: THREE.Group;
+  readonly front: THREE.Mesh;
+  readonly frontMat: THREE.MeshStandardMaterial;
+  readonly herbs: THREE.Group;
+  readonly dividers: THREE.Group;
+  readonly tag: PaiTag;
   /** Eased opening 0 (shut) → 1 (out). */
   s: number;
 }
 
 export interface CabinetRig {
-  size: number;
-  drawers: DrawerRig[];
-  rowTags: PaiTag[];
-  colTags: PaiTag[];
+  readonly size: number;
+  readonly drawers: DrawerRig[];
+  readonly rowTags: PaiTag[];
+  readonly colTags: PaiTag[];
   /** One tag per inner compartment, moved to whichever drawer is open. */
-  compTags: PaiTag[];
+  readonly compTags: PaiTag[];
   /** Leader lines from the compartment tags to their compartments. */
-  leaders: THREE.Line[];
+  readonly leaders: THREE.Line[];
   /** Signature of what the compartment tags show now. */
   compSig: string;
-  frontZ: number;
+  readonly frontZ: number;
   /** Height of every tag (scene units), set from the stage size so the text stays readable. */
   labelH: number;
 }

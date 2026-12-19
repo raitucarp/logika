@@ -1,4 +1,3 @@
-import * as THREE from "three";
 import { clamp, forEach, size as sizeOf } from "lodash-es";
 import { CELL_H, DEPTH, compartmentX, sizeTag } from "./pai-cabinet-props";
 import { LABEL_GAP, cabinetBox } from "./pai-cabinet-frame";
@@ -12,7 +11,7 @@ const SPREAD = 1.12;
 export function layoutLabels(rig: CabinetRig) {
   const h = rig.labelH;
   const box = cabinetBox(rig.size);
-  forEach(rig.drawers, (d) => sizeTag(d.tag, Math.min(h, CELL_H * 0.92)));
+  forEach(rig.drawers, ({ tag }) => sizeTag(tag, Math.min(h, CELL_H * 0.92)));
   forEach(rig.rowTags, (t, i) => {
     sizeTag(t, h);
     t.sprite.position.set(-box.half - GAP - (h * t.aspect) / 2, cellY(rig.size, i), DEPTH / 2);
@@ -40,7 +39,7 @@ export function layoutCompartments(rig: CabinetRig, host: DrawerRig) {
     const x = offset + (k - (count - 1) / 2) * step;
     t.sprite.position.set(x, rowY, 0.12);
     const line = rig.leaders[k];
-    const pos = line.geometry.getAttribute("position") as THREE.BufferAttribute;
+    const pos = line.geometry.getAttribute("position");
     pos.setXYZ(0, x, rowY - h / 2, 0.12);
     pos.setXYZ(1, compartmentX(k, count), -CELL_H * 0.05, -DEPTH * 0.45);
     pos.needsUpdate = true;

@@ -22,7 +22,7 @@ export const firstKeepers = (n: number) => times(2 ** n, (b) => b % n);
 /** The keepers of a JSON handing out over the houses `ids` (lists it leaves out go to the first house). */
 export const keepersOf = (ids: string[], given: CntKeeper[]) =>
   map(allLists(ids.length), (b) => {
-    const k = find(given, (g) => g.list.length === housesOf(b, ids.length).length && findIndex(ids, (id, y) => hasHouse(b, y) !== includes(g.list, id)) < 0);
+    const k = find(given, ({ list }) => list.length === housesOf(b, ids.length).length && findIndex(ids, (id, y) => hasHouse(b, y) !== includes(list, id)) < 0);
     return Math.max(0, indexOf(ids, k?.house ?? ids[0]));
   });
 
@@ -31,20 +31,20 @@ export const randomKeepers = (n: number, rnd: () => number = Math.random) => tim
 
 /** One reason a house is in D: the house x and a list B it keeps without being on it. */
 export interface TrapReason {
-  x: number;
-  list: number;
+  readonly x: number;
+  readonly list: number;
 }
 
 export interface Trap {
   /** D as a bitmask, and why each of its houses is in it (the first list found). */
-  d: number;
-  reasons: TrapReason[];
+  readonly d: number;
+  readonly reasons: TrapReason[];
   /** x = g(D). */
-  x: number;
+  readonly x: number;
   /** Whether x ∈ D (always true: x ∉ D would put x in D). */
-  xInD: boolean;
+  readonly isXInD: boolean;
   /** A list B ≠ D with g(B) = x and x ∉ B, or null (never null for a total g). */
-  clash: number | null;
+  readonly clash: number | null;
 }
 
 /** Works the hint of the problem through for keepers g (keepers[B] = the house keeping list B) on n houses. */
@@ -55,5 +55,5 @@ export function trapOf(n: number, keepers: number[]): Trap {
   const reasons = map(sortBy(uniq(map(outsiders, (b) => keepers[b]))), (x) => ({ x, list: find(outsiders, (b) => keepers[b] === x) ?? 0 }));
   const x = keepers[d];
   const clash = find(lists, (b) => b !== d && keepers[b] === x && !hasHouse(b, x)) ?? null;
-  return { d, reasons, x, xInD: hasHouse(d, x), clash };
+  return { d, reasons, x, isXInD: hasHouse(d, x), clash };
 }

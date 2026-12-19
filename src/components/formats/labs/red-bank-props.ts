@@ -10,7 +10,7 @@ export const FAR_Z = -2.7;
 export const LAMP_GAP = 0.2;
 export const BOARD_Y = 0.35;
 
-export const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
+export const mesh = <M extends THREE.Material>(geo: THREE.BufferGeometry, mat: M, x: number, y: number, z: number) => {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
   return m;
@@ -55,10 +55,10 @@ export function cannonMats() {
 }
 
 /** One log cannon on its cradle, pointing up over the river; returns its moving pieces (light, smoke, sound ring) and its click target. */
-export function makeCannon(mats: ReturnType<typeof cannonMats>, ghost = false) {
+export function makeCannon(mats: ReturnType<typeof cannonMats>, isGhost = false) {
   const group = new THREE.Group();
   const barrel = new THREE.Group();
-  const log = mesh(new THREE.CylinderGeometry(0.12, 0.13, LOG_LEN, 18), ghost ? mats.ghost : mats.log, 0, 0, 0);
+  const log = mesh(new THREE.CylinderGeometry(0.12, 0.13, LOG_LEN, 18), isGhost ? mats.ghost : mats.log, 0, 0, 0);
   log.rotation.x = Math.PI / 2;
   barrel.add(log, ...map([-0.35, 0, 0.35], (z) => mesh(new THREE.TorusGeometry(0.128, 0.014, 6, 20), mats.band, 0, 0, z)));
   barrel.rotation.x = TILT;

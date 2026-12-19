@@ -13,13 +13,13 @@ import { fitCamera, sizeLabels, worldCorners } from "./zig-three-fit";
 import { lab } from "./lab.styles";
 
 interface SbnStrait3DProps {
-  layout: StraitLayout;
-  states: Record<string, SbnBerthState>;
-  words: StraitWords;
-  view: StraitView;
-  hint: string;
-  tag: string | null;
-  onPick: (key: string) => void;
+  readonly layout: StraitLayout;
+  readonly states: Record<string, SbnBerthState>;
+  readonly words: StraitWords;
+  readonly view: StraitView;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (key: string) => void;
 }
 
 const STAGE_H = 440;
@@ -51,7 +51,7 @@ export function SbnStrait3D({ layout, states, words, view, hint, tag, onPick }: 
         camera,
         targets: map(rigRef.current.berths, "hit"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.key === "string" ? (obj.userData.key as string) : null),
+        readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "string" ? key : null),
         onHover: (key) => { hoverRef.current = key; },
         onPick: (key) => onPickRef.current(key),
       });
@@ -74,10 +74,11 @@ export function SbnStrait3D({ layout, states, words, view, hint, tag, onPick }: 
     if (!rig) return;
     fitCamera(camera, worldCorners(rig.bounds, root), VIEW_DIR);
     sizeLabels(rig.labels, camera, domElement.clientHeight, labelPx(domElement.clientWidth));
-    const lit = find(rig.berths, (b) => b.key === hoverRef.current || b.key === viewRef.current.picked);
+    const lit = find(rig.berths, ({ key }) => key === hoverRef.current || key === viewRef.current.picked);
     if (lit) lit.label.scale.multiplyScalar(HOVER_GROW);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className="space-y-2">
       <div className={lab.stageFrame()}>
@@ -95,7 +96,7 @@ export function SbnStrait3D({ layout, states, words, view, hint, tag, onPick }: 
       {/* Captions sit under the stage, so they never cover a label on it. */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

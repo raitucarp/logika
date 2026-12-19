@@ -15,7 +15,7 @@ type Tone = "ok" | "bad" | "info";
 
 const ICONS = { ok: CheckCircle2, bad: XCircle, info: Info } as const;
 
-function Check({ tone, label, detail }: { tone: Tone; label: string; detail: string }) {
+function Check({ tone, label, detail }: { readonly tone: Tone; readonly label: string; readonly detail: string }) {
   const Icon = ICONS[tone];
   return (
     <li className={enm.check({ tone })}>
@@ -29,7 +29,7 @@ function Check({ tone, label, detail }: { tone: Tone; label: string; detail: str
 }
 
 /** The three conditions of an enumeration of A, live, with a witness door when one fails; repetitions are only noted. */
-export function EnmBenchChecks({ copy, reading }: { copy: EnmChecksCopy; reading: EnmReading }) {
+export function EnmBenchChecks({ copy, reading }: { readonly copy: EnmChecksCopy; readonly reading: EnmReading }) {
   const into = reading.stray === null ? copy.intoOk : fillSlots(copy.intoBreak, { x: reading.stray.x, n: reading.stray.n ?? "?" });
   const cover = match(reading.cover)
     .with({ kind: "ok" }, () => copy.coverOk)
@@ -38,17 +38,23 @@ export function EnmBenchChecks({ copy, reading }: { copy: EnmChecksCopy; reading
     .with({ kind: "noFirst" }, () => copy.coverNoFirst)
     .exhaustive();
   const repeat = head(reading.repeats);
+  const firstTone = reading.isFirst ? "ok" : "bad";
+  const firstDetail = reading.isFirst ? copy.firstOk : copy.firstBreak;
+  const strayTone = reading.stray === null ? "ok" : "bad";
+  const coverTone = reading.cover.kind === "ok" ? "ok" : "bad";
+  const repeatDetail = repeat ? fillSlots(copy.repeatSome, { x: repeat.x, ns: join(repeat.ns, ", ") }) : copy.repeatNone;
+  const verdictText = reading.isOk ? copy.verdictOk : copy.verdictBad;
   return (
     <div className="space-y-2">
       <span className={lab.label({ size: "xs", caps: true })}>{copy.checksLabel}</span>
       <ul className={enm.checks()}>
-        <Check tone={reading.first ? "ok" : "bad"} label={copy.firstLabel} detail={reading.first ? copy.firstOk : copy.firstBreak} />
-        <Check tone={reading.stray === null ? "ok" : "bad"} label={copy.intoLabel} detail={into} />
-        <Check tone={reading.cover.kind === "ok" ? "ok" : "bad"} label={copy.coverLabel} detail={cover} />
-        <Check tone="info" label={copy.repeatLabel} detail={repeat ? fillSlots(copy.repeatSome, { x: repeat.x, ns: join(repeat.ns, ", ") }) : copy.repeatNone} />
+        <Check tone={firstTone} label={copy.firstLabel} detail={firstDetail} />
+        <Check tone={strayTone} label={copy.intoLabel} detail={into} />
+        <Check tone={coverTone} label={copy.coverLabel} detail={cover} />
+        <Check tone="info" label={copy.repeatLabel} detail={repeatDetail} />
       </ul>
-      <p className={enm.verdict({ ok: reading.ok })}>
-        <RichMathText text={reading.ok ? copy.verdictOk : copy.verdictBad} />
+      <p className={enm.verdict({ ok: reading.isOk })}>
+        <RichMathText text={verdictText} />
       </p>
     </div>
   );

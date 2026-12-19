@@ -3,11 +3,16 @@ import { filter, indexOf, map, reduce, take } from "lodash-es";
 /** One step of the construction: f(i) = x is either new (it becomes g(j)) or a repeat of g(j). */
 export interface DedupStep {
   /** Position in the redundant list f, from 1. */
-  i: number;
-  x: number;
-  kind: "new" | "repeat";
+  readonly i: number;
+  readonly x: number;
+  readonly kind: "new" | "repeat";
   /** Its position in the clean list g, from 1. */
-  j: number;
+  readonly j: number;
+}
+
+interface DedupWalk {
+  readonly g: number[];
+  readonly steps: DedupStep[];
 }
 
 /**
@@ -15,17 +20,17 @@ export interface DedupStep {
  * among g(1), …, g(k). Each f(i) is checked once, in order.
  */
 export function dedupSteps(values: number[]): DedupStep[] {
-  const out = reduce(
+  const { steps: allSteps } = reduce<number, DedupWalk>(
     values,
-    (acc, x, idx) => {
-      const seen = indexOf(acc.g, x);
+    ({ g, steps }, x, idx) => {
+      const seen = indexOf(g, x);
       const step: DedupStep =
-        seen >= 0 ? { i: idx + 1, x, kind: "repeat", j: seen + 1 } : { i: idx + 1, x, kind: "new", j: acc.g.length + 1 };
-      return { g: seen >= 0 ? acc.g : [...acc.g, x], steps: [...acc.steps, step] };
+        seen >= 0 ? { i: idx + 1, x, kind: "repeat", j: seen + 1 } : { i: idx + 1, x, kind: "new", j: g.length + 1 };
+      return { g: seen >= 0 ? g : [...g, x], steps: [...steps, step] };
     },
-    { g: [] as number[], steps: [] as DedupStep[] }
+    { g: [], steps: [] }
   );
-  return out.steps;
+  return allSteps;
 }
 
 /** The clean list g after the first `done` steps. */

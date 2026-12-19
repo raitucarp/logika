@@ -18,12 +18,22 @@ import { pai } from "./PairingLabs.styles";
  * triangular number at the head of the aisle and n steps down, and check it by counting along the
  * zig-zag. Decoding: from a code, the largest triangular number not above it gives the aisle, then n and m.
  */
-export function PaiBenchCard({ config, names }: { config: PaiBenchConfig; names: PaiNames }) {
+export function PaiBenchCard({ config, names }: { readonly config: PaiBenchConfig; readonly names: PaiNames }) {
   const bench = usePaiBench(config);
   const { state, decoded } = bench;
-  const encoding = state.mode === "encode";
-  const focus = encoding ? state.target : decoded;
+  const isEncoding = state.mode === "encode";
+  const focus = isEncoding ? state.target : decoded;
 
+  const showEncode = () => bench.setMode("encode");
+  const showDecode = () => bench.setMode("decode");
+  const showAllLabel = state.shouldShowAll ? config.hideAllLabel : config.showAllLabel;
+  const drawerTone = isEncoding ? encodeTone(state.target, state.count) : decodeTone(decoded);
+  const drawerLabel = isEncoding ? encodeLabel(state.target, state.count, state.shouldShowAll) : decodeLabel(decoded, state.shouldShowAll);
+  const modePanel = isEncoding ? (
+    <PaiEncodePanel config={config} names={names} target={state.target} count={state.count} limit={bench.countLimit} onCount={bench.setCount} />
+  ) : (
+    <PaiDecodePanel config={config} names={names} code={state.code} onCode={bench.setCode} />
+  );
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -34,11 +44,11 @@ export function PaiBenchCard({ config, names }: { config: PaiBenchConfig; names:
 
       <div className={pai.row()}>
         <div className={lab.segment()}>
-          <button type="button" onClick={() => bench.setMode("encode")} className={lab.segmentItem({ active: encoding })}>{config.encodeLabel}</button>
-          <button type="button" onClick={() => bench.setMode("decode")} className={lab.segmentItem({ active: !encoding })}>{config.decodeLabel}</button>
+          <button type="button" onClick={showEncode} className={lab.segmentItem({ active: isEncoding })}>{config.encodeLabel}</button>
+          <button type="button" onClick={showDecode} className={lab.segmentItem({ active: !isEncoding })}>{config.decodeLabel}</button>
         </div>
-        <button type="button" onClick={bench.toggleAll} className={lab.toggle({ active: state.showAll, outlined: true })}>
-          {state.showAll ? config.hideAllLabel : config.showAllLabel}
+        <button type="button" onClick={bench.toggleAll} className={lab.toggle({ active: state.shouldShowAll, outlined: true })}>
+          {showAllLabel}
         </button>
       </div>
       <div className={pai.texBox()}><MathTex tex={names.formulaTex} /></div>
@@ -49,19 +59,15 @@ export function PaiBenchCard({ config, names }: { config: PaiBenchConfig; names:
             rows={config.size}
             cols={config.size}
             names={names}
-            toneOf={encoding ? encodeTone(state.target, state.count) : decodeTone(decoded)}
-            labelOf={encoding ? encodeLabel(state.target, state.count, state.showAll) : decodeLabel(decoded, state.showAll)}
+            toneOf={drawerTone}
+            labelOf={drawerLabel}
             onPick={bench.pick}
             lit={focus}
           />
           <p className={lab.label({ className: "text-center" })}>{config.pickHint}</p>
         </div>
         <div className={pai.panel()}>
-          {encoding ? (
-            <PaiEncodePanel config={config} names={names} target={state.target} count={state.count} limit={bench.countLimit} onCount={bench.setCount} />
-          ) : (
-            <PaiDecodePanel config={config} names={names} code={state.code} onCode={bench.setCode} />
-          )}
+          {modePanel}
         </div>
       </div>
     </section>

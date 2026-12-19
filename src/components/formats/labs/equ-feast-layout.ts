@@ -2,16 +2,16 @@ import { map, range, reduce } from "lodash-es";
 
 /** A seat of the feast: where the diner sits (on the mat, y = 0), the angle round the trays, the plate, and the kobokan's spot. */
 export interface Seat {
-  x: number;
-  z: number;
+  readonly x: number;
+  readonly z: number;
   /** Polar angle round the centre and distance from it (Inaq Sinah walks just outside). */
-  angle: number;
-  radius: number;
+  readonly angle: number;
+  readonly radius: number;
   /** Rotation that turns a figure (modelled facing +z) towards the trays. */
-  facing: number;
-  plate: { x: number; z: number };
+  readonly facing: number;
+  readonly plate: { x: number; z: number };
   /** Right of the plate (Frege's knife, right of the plate): where Inaq Sinah sets the kobokan. */
-  bowl: { x: number; z: number };
+  readonly bowl: { x: number; z: number };
 }
 
 /** Gap between neighbours round a closed circle, the start and growth of the endless spiral, and its gap. */
@@ -63,4 +63,4 @@ export function spiralSeats(n: number): Seat[] {
 }
 
 /** Where the tray of kobokan waits: in front, outside a circle of n diners (or between the second and third turns of the spiral). */
-export const stackSpot = (endless: boolean, n: number) => ({ x: 0, z: endless ? SPIRAL_R0 + SPIRAL_GROW * 1.5 : circleRadius(n) + 0.85 });
+export const stackSpot = (isEndless: boolean, n: number) => ({ x: 0, z: isEndless ? SPIRAL_R0 + SPIRAL_GROW * 1.5 : circleRadius(n) + 0.85 });

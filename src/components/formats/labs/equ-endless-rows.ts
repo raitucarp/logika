@@ -20,13 +20,13 @@ export function endlessRows(preset: EquInfinitePreset, rule: EquRule, rep: RuleR
     left: map(xs, (x) => ({ id: String(x), text: numText(x) })),
     right: map(ys, (y) => ({ id: String(y), text: numText(y) })),
     links: map(filter(xs, onRow), (x) => ({ from: String(x), to: String(imageOf(x)) })),
-    stubs: map(filter(xs, (x) => !onRow(x)), (x) => ({ from: String(x), text: numText(imageOf(x)), leftward: imageOf(x) < lo })),
+    stubs: map(filter(xs, (x) => !onRow(x)), (x) => ({ from: String(x), text: numText(imageOf(x)), isLeftward: imageOf(x) < lo })),
     report: {
       missing: [],
       doubled: [],
       shared: rep.clash ? [{ to: String(rep.clash.b), from: String(rep.clash.a), from2: String(rep.clash.a2) }] : [],
       idle: rep.miss !== null ? [String(rep.miss)] : [],
     },
-    endless: { left: true, right: true, rightBefore: preset.to === "int" },
+    endless: { isLeft: true, isRight: true, isRightBefore: preset.to === "int" },
   };
 }

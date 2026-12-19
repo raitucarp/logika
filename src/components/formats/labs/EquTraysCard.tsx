@@ -20,7 +20,7 @@ import { equ } from "./EquinumerosityLabs.styles";
  * transitive; an enumeration of A pushed through f enumerates B; two disjoint trays merge; an endless guest book
  * cleaned of repeats pairs the guests with ℕ.
  */
-export function EquTraysCard({ config }: { config: EquTraysConfig }) {
+export function EquTraysCard({ config }: { readonly config: EquTraysConfig }) {
   const bench = useEquTrays(config);
   const tab = find(config.tabs, { id: bench.state.tab }) ?? config.tabs[0];
   const props = { config, bench };
@@ -33,6 +33,20 @@ export function EquTraysCard({ config }: { config: EquTraysConfig }) {
     .with("nat", () => <EquNatPanel {...props} />)
     .exhaustive();
 
+  const tabButtons = map(config.tabs, ({ id, label }) => {
+    const chooseTab = () => bench.setTab(id);
+    return (
+      <button key={id} type="button" onClick={chooseTab} className={lab.segmentItem({ active: id === tab?.id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const tabBody = tab ? (
+    <div className={equ.layout()}>
+      <p className={equ.note()}><RichMathText text={tab.intro} /></p>
+      <div className={equ.texBox({ className: "self-start" })}><MathTex tex={tab.claimTex} /></div>
+    </div>
+  ) : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -41,18 +55,9 @@ export function EquTraysCard({ config }: { config: EquTraysConfig }) {
         <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
       </div>
       <div className={lab.segment({ className: "w-fit flex-wrap" })}>
-        {map(config.tabs, (t) => (
-          <button key={t.id} type="button" onClick={() => bench.setTab(t.id)} className={lab.segmentItem({ active: t.id === tab?.id })}>
-            <RichMathText text={t.label} />
-          </button>
-        ))}
+        {tabButtons}
       </div>
-      {tab && (
-        <div className={equ.layout()}>
-          <p className={equ.note()}><RichMathText text={tab.intro} /></p>
-          <div className={equ.texBox({ className: "self-start" })}><MathTex tex={tab.claimTex} /></div>
-        </div>
-      )}
+      {tabBody}
       {panel}
     </section>
   );

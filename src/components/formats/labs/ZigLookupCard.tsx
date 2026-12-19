@@ -14,13 +14,26 @@ import { zig } from "./ZigzagLabs.styles";
 type Mode = "pan" | "number";
 
 /** Lab 2 · Nurul's tally book: from a pan to its number by walking the short diagonals, and from a number back to its pan. */
-export function ZigLookupCard({ config }: { config: ZigLookupConfig }) {
+export function ZigLookupCard({ config }: { readonly config: ZigLookupConfig }) {
   const [mode, setMode] = useState<Mode>("pan");
   const [pan, setPan] = useState<Pan>(config.start.pan);
   const [k, setK] = useState(config.start.k);
   const shown = mode === "pan" ? pan : zigPan(k);
   const code = mode === "pan" ? zigCode(pan) : k;
 
+  const showPan = () => setMode("pan");
+  const showNumber = () => setMode("number");
+  const changeRow = (n: number) => setPan({ ...pan, n });
+  const changeColumn = (m: number) => setPan({ ...pan, m });
+  const inputSteppers = mode === "pan" ? (
+    <>
+      <ZigStepper label={config.rowLabel} value={pan.n} max={config.maxIndex} onChange={changeRow} />
+      <ZigStepper label={config.columnLabel} value={pan.m} max={config.maxIndex} onChange={changeColumn} />
+    </>
+  ) : (
+    <ZigStepper label={config.numberLabel} value={k} max={config.maxNumber} onChange={setK} />
+  );
+  const walkBody = mode === "pan" ? <ZigPanWalk config={config} pan={pan} /> : <ZigNumberWalk config={config} k={k} />;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -30,23 +43,16 @@ export function ZigLookupCard({ config }: { config: ZigLookupConfig }) {
       </div>
 
       <div className={lab.segment({ className: "w-fit" })}>
-        <button type="button" onClick={() => setMode("pan")} className={lab.segmentItem({ active: mode === "pan" })}>{config.panModeLabel}</button>
-        <button type="button" onClick={() => setMode("number")} className={lab.segmentItem({ active: mode === "number" })}>{config.numberModeLabel}</button>
+        <button type="button" onClick={showPan} className={lab.segmentItem({ active: mode === "pan" })}>{config.panModeLabel}</button>
+        <button type="button" onClick={showNumber} className={lab.segmentItem({ active: mode === "number" })}>{config.numberModeLabel}</button>
       </div>
 
       <div className={zig.layout()}>
         <div className={zig.panel()}>
           <div className={zig.row()}>
-            {mode === "pan" ? (
-              <>
-                <ZigStepper label={config.rowLabel} value={pan.n} max={config.maxIndex} onChange={(n) => setPan({ ...pan, n })} />
-                <ZigStepper label={config.columnLabel} value={pan.m} max={config.maxIndex} onChange={(m) => setPan({ ...pan, m })} />
-              </>
-            ) : (
-              <ZigStepper label={config.numberLabel} value={k} max={config.maxNumber} onChange={setK} />
-            )}
+            {inputSteppers}
           </div>
-          {mode === "pan" ? <ZigPanWalk config={config} pan={pan} /> : <ZigNumberWalk config={config} k={k} />}
+          {walkBody}
           <div className={zig.verdict({ tone: "good" })}>
             <RichMathText text={fillSlots(config.roundTrip, { ...shown, k: code })} />
           </div>

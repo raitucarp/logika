@@ -8,51 +8,60 @@ import type { DedupStep } from "./enm-dedup-math";
 import { enm } from "./EnumerationLabs.styles";
 
 interface EnmDedupTableProps {
-  steps: DedupStep[];
-  done: number;
-  clean: number[];
+  readonly steps: DedupStep[];
+  readonly done: number;
+  readonly clean: number[];
   /** How many members g will have once every step is taken (cells reserved for them). */
-  total: number;
-  shift: boolean;
-  heads: { position: string; shift: string; raw: string; cleanRow: string };
+  readonly total: number;
+  readonly isShifted: boolean;
+  readonly heads: { position: string; shift: string; raw: string; cleanRow: string };
 }
 
-const rawTone = (s: DedupStep, done: number) =>
-  match({ seen: s.i <= done, now: s.i === done, kind: s.kind })
-    .with({ now: true }, () => "current" as const)
-    .with({ seen: false }, () => "pending" as const)
+const rawTone = ({ i, kind }: DedupStep, done: number) =>
+  match({ isSeen: i <= done, isNow: i === done, kind })
+    .with({ isNow: true }, () => "current" as const)
+    .with({ isSeen: false }, () => "pending" as const)
     .with({ kind: "new" }, () => "fresh" as const)
     .otherwise(() => "struck" as const);
 
-function Head({ tex }: { tex: string }) {
+function Head({ tex }: { readonly tex: string }) {
   return <span className={enm.rowHead()}><MathTex tex={tex} /></span>;
 }
 
 /** Tambi Ruhui's two rolls: the redundant list f with repeats struck out, and the clean list g growing under it. */
-export function EnmDedupTable({ steps, done, clean, total, shift, heads }: EnmDedupTableProps) {
-  const from = shift ? 0 : 1;
+export function EnmDedupTable({ steps, done, clean, total, isShifted, heads }: EnmDedupTableProps) {
+  const from = isShifted ? 0 : 1;
+  const indexCells = map(steps, ({ i }) => <span key={i} className={enm.cell({ tone: "index" })}>{i}</span>);
+  const rawCells = map(steps, (s) => <span key={s.i} className={enm.cell({ tone: rawTone(s, done) })}>{s.x}</span>);
+  const firstHead = isShifted ? heads.shift : heads.position;
+  const cleanIndexCells = map(range(total), (j) => <span key={j} className={enm.cell({ tone: "index" })}>{j + from}</span>);
+  const cleanCells = map(range(total), (j) => {
+    const cleanClassName = enm.cell({ tone: j < clean.length ? "fresh" : "empty" });
+    const cleanText = j < clean.length ? clean[j] : "·";
+    return (
+      <span key={j} className={cleanClassName}>{cleanText}</span>
+    );
+  });
   return (
     <div className={`${enm.table()} space-y-3`}>
       <div className="space-y-1">
         <div className={enm.tableRow()}>
           <Head tex={heads.position} />
-          {map(steps, (s) => <span key={s.i} className={enm.cell({ tone: "index" })}>{s.i}</span>)}
+          {indexCells}
         </div>
         <div className={enm.tableRow()}>
           <Head tex={heads.raw} />
-          {map(steps, (s) => <span key={s.i} className={enm.cell({ tone: rawTone(s, done) })}>{s.x}</span>)}
+          {rawCells}
         </div>
       </div>
       <div className="space-y-1">
         <div className={enm.tableRow()}>
-          <Head tex={shift ? heads.shift : heads.position} />
-          {map(range(total), (j) => <span key={j} className={enm.cell({ tone: "index" })}>{j + from}</span>)}
+          <Head tex={firstHead} />
+          {cleanIndexCells}
         </div>
         <div className={enm.tableRow()}>
           <Head tex={heads.cleanRow} />
-          {map(range(total), (j) => (
-            <span key={j} className={enm.cell({ tone: j < clean.length ? "fresh" : "empty" })}>{j < clean.length ? clean[j] : "·"}</span>
-          ))}
+          {cleanCells}
         </div>
       </div>
     </div>

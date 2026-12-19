@@ -9,10 +9,10 @@ import { fillSlots, numberIn, reachOf, type Pan } from "./zig-math";
 import { zig } from "./ZigzagLabs.styles";
 
 interface ZigBenchReadoutProps {
-  config: ZigBenchConfig;
-  order: ZigOrderCopy;
-  walk: Pan[];
-  pick: Pan;
+  readonly config: ZigBenchConfig;
+  readonly order: ZigOrderCopy;
+  readonly walk: Pan[];
+  readonly pick: Pan;
 }
 
 /** What the bench says: the fate of the chosen pan under this order, how far the rake got, and the order's verdict. */
@@ -24,16 +24,18 @@ export function ZigBenchReadout({ config, order, walk, pick }: ZigBenchReadoutPr
     .with(P.number.lt(steps), (v) => ({ tone: "good" as const, line: fillSlots(config.reachedTemplate, { ...pick, k: v }) }))
     .otherwise((v) => ({ tone: "wait" as const, line: fillSlots(config.laterTemplate, { ...pick, k: v, more: v - steps + 1 }) }));
   const reach = reachOf(order.id, steps);
-  const off = count(filter(walk, (p) => p.n >= config.size || p.m >= config.size));
+  const off = count(filter(walk, ({ n, m }) => n >= config.size || m >= config.size));
 
+  const offGridLine = off > 0 ? <p><RichMathText text={fillSlots(config.offGridTemplate, { count: off })} /></p> : null;
+  const verdictClassName = zig.verdict({ tone: order.enumerates ? "good" : "never" });
   return (
     <div className={zig.panel()}>
       <div className={zig.verdict({ tone: fate.tone })}><RichMathText text={fate.line} /></div>
       <div className={zig.readout()}>
         <p><RichMathText text={fillSlots(config.reachTemplate, { k: steps, ...reach })} /></p>
-        {off > 0 && <p><RichMathText text={fillSlots(config.offGridTemplate, { count: off })} /></p>}
+        {offGridLine}
       </div>
-      <div className={zig.verdict({ tone: order.enumerates ? "good" : "never" })}><RichMathText text={order.verdict} /></div>
+      <div className={verdictClassName}><RichMathText text={order.verdict} /></div>
     </div>
   );
 }

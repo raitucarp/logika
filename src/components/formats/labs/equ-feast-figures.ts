@@ -16,11 +16,11 @@ const standard = (color: number, opacity: number) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.75, transparent: opacity < 1, opacity, depthWrite: opacity >= 0.6 });
 
 export interface DinerParts {
-  group: THREE.Group;
+  readonly group: THREE.Group;
   /** The shirt, whose glow shows hover and choice. */
-  shirt: THREE.MeshStandardMaterial;
+  readonly shirt: THREE.MeshStandardMaterial;
   /** Invisible box used for clicking. */
-  hit: THREE.Mesh;
+  readonly hit: THREE.Mesh;
 }
 
 /**

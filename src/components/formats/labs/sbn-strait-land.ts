@@ -6,10 +6,10 @@ import { addAll } from "@/lib/three-add";
 
 /** Gamalama (Ternate) and Kiematubu (Tidore): where each cone stands, its radius and height. */
 export interface Peak {
-  x: number;
-  z: number;
-  r: number;
-  h: number;
+  readonly x: number;
+  readonly z: number;
+  readonly r: number;
+  readonly h: number;
 }
 
 /** A volcano: green lower slopes, a bare brown crown, a wisp of cloud at the top. */

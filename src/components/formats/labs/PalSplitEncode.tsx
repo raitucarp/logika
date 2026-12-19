@@ -12,24 +12,26 @@ import { lab } from "./lab.styles";
 import { pal } from "./PairingAltLabs.styles";
 
 interface StepperProps {
-  label: string;
-  range: PalRange;
-  value: number;
-  onChange: (v: number) => void;
-  back: string;
-  forward: string;
-  mark?: React.ReactNode;
+  readonly label: string;
+  readonly range: PalRange;
+  readonly value: number;
+  readonly onChange: (v: number) => void;
+  readonly back: string;
+  readonly forward: string;
+  readonly mark?: React.ReactNode;
 }
 
 function Stepper({ label, range, value, onChange, back, forward, mark }: StepperProps) {
+  const decrease = () => onChange(value - 1);
+  const increase = () => onChange(value + 1);
   return (
     <div className={pal.stepper()}>
       <span className={lab.label()}><RichMathText text={label} /></span>
-      <button type="button" aria-label={back} disabled={value <= range.min} onClick={() => onChange(value - 1)} className={lab.toggle({ shape: "circle", outlined: true })}>
+      <button type="button" aria-label={back} disabled={value <= range.min} onClick={decrease} className={lab.toggle({ shape: "circle", outlined: true })}>
         <Minus className="mx-auto h-4 w-4" />
       </button>
       <span className={pal.value()}>{value}</span>
-      <button type="button" aria-label={forward} disabled={value >= range.max} onClick={() => onChange(value + 1)} className={lab.toggle({ shape: "circle", outlined: true })}>
+      <button type="button" aria-label={forward} disabled={value >= range.max} onClick={increase} className={lab.toggle({ shape: "circle", outlined: true })}>
         <Plus className="mx-auto h-4 w-4" />
       </button>
       {mark}
@@ -38,12 +40,12 @@ function Stepper({ label, range, value, onChange, back, forward, mark }: Stepper
 }
 
 interface PalSplitEncodeProps {
-  config: PalSplitConfig;
-  names: PalNames;
-  n: number;
-  m: number;
-  onN: (n: number) => void;
-  onM: (m: number) => void;
+  readonly config: PalSplitConfig;
+  readonly names: PalNames;
+  readonly n: number;
+  readonly m: number;
+  readonly onN: (n: number) => void;
+  readonly onM: (m: number) => void;
 }
 
 /** Rower → seat: clan n gives the factor 2ⁿ, rower m the odd number 2m + 1; their product is the seat, minus one the code. */

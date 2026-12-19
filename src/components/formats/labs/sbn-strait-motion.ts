@@ -1,12 +1,11 @@
-import type * as THREE from "three";
 import { forEach, map, min } from "lodash-es";
 import type { StraitRig } from "./sbn-strait-scene";
 
 export interface StraitView {
   /** Whether both fleets have set out across the strait (false: every boat sails home). */
-  sailed: boolean;
+  readonly hasSailed: boolean;
   /** The clicked berth ("side:slot"), lit like a hovered one. */
-  picked: string | null;
+  readonly picked: string | null;
 }
 
 /** Seconds a crossing takes, and how a boat eases in and out of it. */
@@ -27,25 +26,25 @@ export function stepStrait(rig: StraitRig | null, view: StraitView, hover: strin
   rig.last = elapsed;
 
   forEach(rig.boats, (b, i) => {
-    const goal = view.sailed ? 1 + b.delay / CROSS : 0;
+    const goal = view.hasSailed ? 1 + b.delay / CROSS : 0;
     b.p = b.p + Math.sign(goal - b.p) * Math.min(Math.abs(goal - b.p), dt / CROSS);
     const t = ease(clamp01(b.p - b.delay / CROSS));
     const at = b.curve.getPoint(t);
     b.group.position.set(at.x, Math.sin(elapsed * 2.2 + i) * 0.012, at.z);
     b.group.rotation.z = Math.sin(elapsed * 1.7 + i * 0.7) * 0.04;
-    (b.line.material as THREE.LineDashedMaterial).opacity = 0.9 * clamp01(t * 3);
+    b.line.material.opacity = 0.9 * clamp01(t * 3);
   });
 
-  const arrived = view.sailed ? ease(clamp01((min(map(rig.boats, (b) => b.p - b.delay / CROSS)) ?? 1) * 1.2 - 0.2)) : 0;
-  forEach(rig.marks, (m, i) => {
+  const arrived = view.hasSailed ? ease(clamp01((min(map(rig.boats, ({ p, delay }) => p - delay / CROSS)) ?? 1) * 1.2 - 0.2)) : 0;
+  forEach(rig.marks, ({ scale, position }, i) => {
     const s = Math.max(0.001, arrived);
-    m.scale.setScalar(s);
-    m.position.y = Math.sin(elapsed * 2 + i) * 0.015;
+    scale.setScalar(s);
+    position.y = Math.sin(elapsed * 2 + i) * 0.015;
   });
 
-  forEach(rig.berths, (b) => {
-    const lit = b.key === hover || b.key === view.picked;
-    b.plank.emissiveIntensity += ((lit ? 0.85 : 0) - b.plank.emissiveIntensity) * 0.2;
+  forEach(rig.berths, ({ key, plank }) => {
+    const isLit = key === hover || key === view.picked;
+    plank.emissiveIntensity += ((isLit ? 0.85 : 0) - plank.emissiveIntensity) * 0.2;
   });
 
   rig.star.group.rotation.y = elapsed * 0.6;

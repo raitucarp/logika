@@ -22,7 +22,7 @@ const AHEAD = 4;
  * starts at Ternate, starts at Tidore, cycles, or goes back forever; h sends a boat by g backwards when its chain
  * starts at Tidore and by f otherwise, and h fills every Tidore berth exactly once.
  */
-export function SbnChainsCard({ config, names }: { config: SbnChainsConfig; names: SbnNames }) {
+export function SbnChainsCard({ config, names }: { readonly config: SbnChainsConfig; readonly names: SbnNames }) {
   const ch = useSbnChains(config, names);
   const { pair, pickedNode, trace } = ch;
   const lit = useMemo(
@@ -30,6 +30,19 @@ export function SbnChainsCard({ config, names }: { config: SbnChainsConfig; name
     [pickedNode, trace, ch.link]
   );
 
+  const routeButtons = map(names.routes, ({ id, label }) => {
+    const chooseThisRoute = () => ch.chooseRoute(id);
+    return (
+      <button key={id} type="button" onClick={chooseThisRoute} className={lab.toggle({ active: id === ch.route?.id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const routeNote = ch.route ? <p className={sbn.note()}><RichMathText text={ch.route.note} /></p> : null;
+  const legendItems = map(KINDS, (k) => (
+    <span key={k} className={sbn.legendItem()}><span className={sbn.swatch({ kind: k })} />{config.kinds[k]}</span>
+  ));
+  const mapCaptions = { ternate: <RichMathText text={fill(config.rowCaption, { name: names.ternate, set: pair.ternateTex })} />, tidore: <RichMathText text={fill(config.rowCaption, { name: names.tidore, set: pair.tidoreTex })} /> };
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -43,18 +56,12 @@ export function SbnChainsCard({ config, names }: { config: SbnChainsConfig; name
 
       <div className={sbn.row()}>
         <span className={lab.label()}>{config.routesLabel}</span>
-        {map(names.routes, (r) => (
-          <button key={r.id} type="button" onClick={() => ch.chooseRoute(r.id)} className={lab.toggle({ active: r.id === ch.route?.id })}>
-            <RichMathText text={r.label} />
-          </button>
-        ))}
+        {routeButtons}
       </div>
-      {ch.route && <p className={sbn.note()}><RichMathText text={ch.route.note} /></p>}
+      {routeNote}
 
       <div className={sbn.legend()}>
-        {map(KINDS, (k) => (
-          <span key={k} className={sbn.legendItem()}><span className={sbn.swatch({ kind: k })} />{config.kinds[k]}</span>
-        ))}
+        {legendItems}
       </div>
 
       <div className={sbn.layout()}>
@@ -65,7 +72,7 @@ export function SbnChainsCard({ config, names }: { config: SbnChainsConfig; name
           kinds={ch.kinds}
           lit={lit}
           picked={ch.picked}
-          captions={{ ternate: <RichMathText text={fill(config.rowCaption, { name: names.ternate, set: pair.ternateTex })} />, tidore: <RichMathText text={fill(config.rowCaption, { name: names.tidore, set: pair.tidoreTex })} /> }}
+          captions={mapCaptions}
           moreMark={names.moreMark}
           onPick={ch.pick}
         />

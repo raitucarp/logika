@@ -19,7 +19,7 @@ export const resizeGrid = (grid: Grid, n: number): Grid => times(n, (x) => times
 
 /** Puts house y on the list of house x, or takes it off. */
 export const toggleCell = (grid: Grid, x: number, y: number): Grid =>
-  map(grid, (row, i) => (i === x ? map(row, (v, j) => (j === y ? !v : v)) : row));
+  map(grid, (row, i) => (i === x ? map(row, (wasOn, j) => (j === y ? !wasOn : wasOn)) : row));
 
 /** The list nobody holds: y is on it iff y is not on its own list, A̅ = {y ∈ A | y ∉ g(y)}. */
 export const nobodysList = (grid: Grid): Members => map(grid, (row, y) => !row[y]);

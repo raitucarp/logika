@@ -17,10 +17,15 @@ import { pal } from "./PairingAltLabs.styles";
  * Lab 1 · Atuk Umar seats the jalur. Clan 0 takes every other empty seat from the bow, clan 1 every other
  * seat still empty, and so on; the source's array fills beside the canoe, row n holding the 2ⁿ × odd seats.
  */
-export function PalBenchCard({ config, names }: { config: PalBenchConfig; names: PalNames }) {
+export function PalBenchCard({ config, names }: { readonly config: PalBenchConfig; readonly names: PalNames }) {
   const bench = usePalBench(config);
   const { count, total, last, clan } = bench;
 
+  const countLess = () => bench.setCount(count - 1);
+  const changeCount = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => bench.setCount(Number(target.value));
+  const countMore = () => bench.setCount(count + 1);
+  const resetCount = () => bench.setCount(0);
+  const codeModeLabel = bench.isCodeMode ? config.seatModeLabel : config.codeModeLabel;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -37,11 +42,11 @@ export function PalBenchCard({ config, names }: { config: PalBenchConfig; names:
       <div className="space-y-2">
         <span className={lab.label({ size: "xs", caps: true })}>{config.countLabel}</span>
         <div className={pal.sliderRow()}>
-          <button type="button" aria-label={config.stepBackLabel} onClick={() => bench.setCount(count - 1)} className={lab.toggle({ shape: "circle", outlined: true })}>
+          <button type="button" aria-label={config.stepBackLabel} onClick={countLess} className={lab.toggle({ shape: "circle", outlined: true })}>
             <Minus className="mx-auto h-4 w-4" />
           </button>
-          <input type="range" min={0} max={total} value={count} onChange={(e) => bench.setCount(Number(e.target.value))} className={pal.slider()} aria-label={config.countLabel} />
-          <button type="button" aria-label={config.stepForwardLabel} onClick={() => bench.setCount(count + 1)} className={lab.toggle({ shape: "circle", outlined: true })}>
+          <input type="range" min={0} max={total} value={count} onChange={changeCount} className={pal.slider()} aria-label={config.countLabel} />
+          <button type="button" aria-label={config.stepForwardLabel} onClick={countMore} className={lab.toggle({ shape: "circle", outlined: true })}>
             <Plus className="mx-auto h-4 w-4" />
           </button>
         </div>
@@ -50,11 +55,11 @@ export function PalBenchCard({ config, names }: { config: PalBenchConfig; names:
           <button type="button" onClick={bench.nextClan} disabled={count >= total} className={lab.toggle({ active: true })}>
             <FastForward className="mr-1 inline h-3.5 w-3.5" />{config.clanLabel}
           </button>
-          <button type="button" onClick={() => bench.setCount(0)} className={lab.toggle({ outlined: true })}>
+          <button type="button" onClick={resetCount} className={lab.toggle({ outlined: true })}>
             <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{config.resetLabel}
           </button>
-          <button type="button" onClick={bench.toggleCode} className={lab.toggle({ active: bench.codeMode, outlined: true })}>
-            <Hash className="mr-1 inline h-3.5 w-3.5" />{bench.codeMode ? config.seatModeLabel : config.codeModeLabel}
+          <button type="button" onClick={bench.toggleCode} className={lab.toggle({ active: bench.isCodeMode, outlined: true })}>
+            <Hash className="mr-1 inline h-3.5 w-3.5" />{codeModeLabel}
           </button>
         </div>
       </div>
@@ -63,7 +68,7 @@ export function PalBenchCard({ config, names }: { config: PalBenchConfig; names:
       <div className={pal.layout()}>
         <div className={pal.panel()}>
           <span className={lab.label({ size: "xs", caps: true })}>{config.arrayTitle}</span>
-          <PalSourceArray config={config} names={names} bySeat={bench.bySeat} count={count} codeMode={bench.codeMode} lit={last?.n ?? clan} />
+          <PalSourceArray config={config} names={names} bySeat={bench.bySeat} count={count} isCodeMode={bench.isCodeMode} lit={last?.n ?? clan} />
         </div>
         <div className={pal.panel()}>
           <PalBenchReadout config={config} names={names} plan={bench.plan} count={count} last={last} clan={clan} upcoming={bench.upcoming} />

@@ -9,24 +9,24 @@ export const PITCH = 0.66;
 const PAN = 0.56;
 
 export interface TripleCellRig {
-  row: number;
-  k: number;
-  code: number;
-  heap: THREE.Mesh;
-  tag: THREE.Sprite;
-  hit: THREE.Mesh;
+  readonly row: number;
+  readonly k: number;
+  readonly code: number;
+  readonly heap: THREE.Mesh;
+  readonly tag: THREE.Sprite;
+  readonly hit: THREE.Mesh;
   /** Eased heap size 0 → 1. */
   s: number;
 }
 
 export interface TriplesRig {
-  cells: TripleCellRig[];
-  ring: THREE.Mesh;
-  rake: THREE.Group;
+  readonly cells: TripleCellRig[];
+  readonly ring: THREE.Mesh;
+  readonly rake: THREE.Group;
   /** Every screen label (row pairs, column k, heap numbers), sized in CSS pixels each frame. */
-  labels: THREE.Sprite[];
+  readonly labels: THREE.Sprite[];
   /** Box (in the field's own frame) holding the dikes, heaps, rake and labels: what the camera must show. */
-  bounds: THREE.Box3;
+  readonly bounds: THREE.Box3;
 }
 
 const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {

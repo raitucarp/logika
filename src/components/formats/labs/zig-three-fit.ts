@@ -41,7 +41,7 @@ export function fitCamera(camera: THREE.PerspectiveCamera, points: THREE.Vector3
 }
 
 /** A screen-sized label: a rounded tag whose width follows its text; its size is set in CSS pixels by `sizeLabels`. */
-export function makeScreenLabel(text: string, bg: string, fg = "#ffffff", onTop = true) {
+export function makeScreenLabel(text: string, bg: string, fg = "#ffffff", isOnTop = true) {
   const font = `bold ${Math.round(CANVAS_H * EM)}px system-ui, sans-serif`;
   const probe = document.createElement("canvas").getContext("2d");
   if (probe) probe.font = font;
@@ -63,7 +63,7 @@ export function makeScreenLabel(text: string, bg: string, fg = "#ffffff", onTop 
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, sizeAttenuation: false, depthTest: !onTop }));
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, sizeAttenuation: false, depthTest: !isOnTop }));
   sprite.userData.aspect = width / CANVAS_H;
   sprite.renderOrder = 5;
   return sprite;
@@ -74,7 +74,10 @@ export const labelHeight = (fov: number, heightPx: number, emPx: number) =>
   ((emPx / EM) * 2 * Math.tan(THREE.MathUtils.degToRad(fov / 2))) / Math.max(1, heightPx);
 
 /** Sizes one screen label to height `h` (see `labelHeight`), keeping its text's aspect. */
-export const sizeLabel = (s: THREE.Sprite, h: number) => s.scale.set(h * (s.userData.aspect as number), h, 1);
+export const sizeLabel = ({ scale, userData }: THREE.Sprite, h: number) => {
+  const { aspect }: { aspect?: number } = userData;
+  return scale.set(h * (aspect ?? 1), h, 1);
+};
 
 /** Sizes screen labels so their glyphs are `emPx` CSS pixels tall on a canvas `heightPx` CSS pixels high. */
 export function sizeLabels(labels: THREE.Sprite[], camera: THREE.PerspectiveCamera, heightPx: number, emPx: number) {

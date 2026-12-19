@@ -8,12 +8,12 @@ import { judgeLinks, judgeRule, layInOrder, toggleLink, type MatchReport, type R
 export type MatchMode = "finite" | "infinite";
 
 interface MatchState {
-  mode: MatchMode;
-  finiteId: string;
-  infiniteId: string;
-  ruleId: string;
-  links: EquLink[];
-  chosen: string | null;
+  readonly mode: MatchMode;
+  readonly finiteId: string;
+  readonly infiniteId: string;
+  readonly ruleId: string;
+  readonly links: EquLink[];
+  readonly chosen: string | null;
 }
 
 /** The matching bench: hand-laid links between finite rows, or a chosen rule between endless rows. */

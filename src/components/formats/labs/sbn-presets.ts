@@ -18,11 +18,11 @@ const EMPTY_PAIR: SbnPairPreset = {
 
 const SAME: SbnRuleOption = { id: "", label: "", rule: { kind: "same" }, why: "" };
 
-export const pairById = (names: SbnNames, id: string) => find(names.pairs, { id }) ?? head(names.pairs) ?? EMPTY_PAIR;
+export const pairById = ({ pairs }: SbnNames, id: string) => find(pairs, { id }) ?? head(pairs) ?? EMPTY_PAIR;
 
 export const optionById = (options: SbnRuleOption[], id: string) => find(options, { id }) ?? head(options) ?? SAME;
 
-export const routeById = (names: SbnNames, id: string): SbnRoute | undefined => find(names.routes, { id }) ?? head(names.routes);
+export const routeById = ({ routes }: SbnNames, id: string): SbnRoute | undefined => find(routes, { id }) ?? head(routes);
 
 /** A route's fleets and its two berthings, ready for the chain explorer and the 3D strait. */
 export function linkOf(names: SbnNames, route: SbnRoute | undefined) {

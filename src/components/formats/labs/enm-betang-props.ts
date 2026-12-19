@@ -36,7 +36,7 @@ export function addRiverside(scene: THREE.Scene, root: THREE.Group, fogColor: nu
 }
 
 /** A slab between two (y, z) points, running the whole length of the house. */
-function slab(length: number, mat: THREE.Material, a: { y: number; z: number }, b: { y: number; z: number }, thick: number) {
+function slab(length: number, mat: THREE.Material, a: { readonly y: number; readonly z: number }, b: { readonly y: number; readonly z: number }, thick: number) {
   const len = Math.hypot(b.y - a.y, b.z - a.z);
   const m = mesh(new THREE.BoxGeometry(length, thick, len), mat, 0, (a.y + b.y) / 2, (a.z + b.z) / 2);
   m.rotation.x = Math.atan2(a.y - b.y, b.z - a.z);
@@ -104,20 +104,20 @@ export function makeDoor(x: number) {
 }
 
 /** A small person: legs that swing, a body in a shirt or sarong colour, a head with dark or grey hair. */
-export function makePerson(shirt: number, hair: number, seated = false) {
+export function makePerson(shirt: number, hair: number, isSeated = false) {
   const g = new THREE.Group();
   const skin = std(0xb5835a);
   const legs = map([-1, 1], (s) => {
     const pivot = new THREE.Group();
     pivot.position.set(s * 0.035, 0.17, 0);
     pivot.add(mesh(new THREE.BoxGeometry(0.04, 0.17, 0.045), std(0x2b2b33), 0, -0.085, 0));
-    if (seated) pivot.rotation.x = -Math.PI / 2;
+    if (isSeated) pivot.rotation.x = -Math.PI / 2;
     g.add(pivot);
     return pivot;
   });
   g.add(mesh(new THREE.BoxGeometry(0.13, 0.17, 0.08), std(shirt), 0, 0.26, 0));
   g.add(mesh(new THREE.SphereGeometry(0.055, 14, 10), skin, 0, 0.4, 0));
   g.add(mesh(new THREE.SphereGeometry(0.058, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), std(hair), 0, 0.41, -0.005));
-  if (seated) g.position.y = -0.12;
+  if (isSeated) g.position.y = -0.12;
   return { group: g, legs };
 }

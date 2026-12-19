@@ -13,44 +13,49 @@ import { pai } from "./PairingLabs.styles";
 const SHOWN = 5;
 
 interface PaiTesterReadoutProps {
-  config: PaiTesterConfig;
-  rule: PaiRule | undefined;
-  report: ReturnType<typeof testRule>;
-  rows: number;
-  cols: number;
-  pairOf: (p: PaiDrawer) => string;
+  readonly config: PaiTesterConfig;
+  readonly rule: PaiRule | undefined;
+  readonly report: ReturnType<typeof testRule>;
+  readonly rows: number;
+  readonly cols: number;
+  readonly pairOf: (p: PaiDrawer) => string;
 }
 
 /** The tester's verdict on this cabinet, the clashing drawers, the unused numbers, and the verdict on all of ℕ × ℕ. */
 export function PaiTesterReadout({ config, rule, report, rows, cols, pairOf }: PaiTesterReadoutProps) {
-  const ok = isEmpty(report.clashes);
+  const isOk = isEmpty(report.clashes);
   const rest = size(report.clashes) - SHOWN;
   const gapText = report.gapCount === 0
     ? fill(config.gapNone, { max: report.top })
     : fill(config.gapLine, { max: report.top, count: report.gapCount, list: report.firstGaps.join(", ") });
 
+  const verdictText = fill(isOk ? config.verdictYes : config.verdictNo, { rows, cols, count: size(report.clashes) });
+  const noClashLine = isOk ? <p><RichMathText text={config.noClash} /></p> : null;
+  const clashLines = map(take(report.clashes, SHOWN), ({ a, b, code }) => (
+    <p key={`${a.n}-${a.m}-${b.n}-${b.m}`}>
+      <RichMathText text={fill(config.clashLine, { a: pairOf(a), b: pairOf(b), code })} />
+    </p>
+  ));
+  const restLine = rest > 0 ? <p className="text-ink-muted"><RichMathText text={fill(config.clashMore, { count: rest })} /></p> : null;
+  const ruleNote = rule ? (
+    <div className={pai.ruleNote()}>
+      <span className={lab.label({ size: "xs", caps: true })}>{config.allLabel}</span>
+      <p><RichMathText text={rule.verdictAll} /></p>
+    </div>
+  ) : null;
   return (
     <div className={pai.panel()}>
-      <div className={pai.verdict({ ok })}>
-        <RichMathText text={fill(ok ? config.verdictYes : config.verdictNo, { rows, cols, count: size(report.clashes) })} />
+      <div className={pai.verdict({ ok: isOk })}>
+        <RichMathText text={verdictText} />
       </div>
       <div className={pai.clashList()}>
         <span className={lab.label({ size: "xs", caps: true })}>{config.clashTitle}</span>
-        {ok && <p><RichMathText text={config.noClash} /></p>}
-        {map(take(report.clashes, SHOWN), (c) => (
-          <p key={`${c.a.n}-${c.a.m}-${c.b.n}-${c.b.m}`}>
-            <RichMathText text={fill(config.clashLine, { a: pairOf(c.a), b: pairOf(c.b), code: c.code })} />
-          </p>
-        ))}
-        {rest > 0 && <p className="text-ink-muted"><RichMathText text={fill(config.clashMore, { count: rest })} /></p>}
+        {noClashLine}
+        {clashLines}
+        {restLine}
       </div>
       <p className={pai.note()}><RichMathText text={gapText} /></p>
-      {rule && (
-        <div className={pai.ruleNote()}>
-          <span className={lab.label({ size: "xs", caps: true })}>{config.allLabel}</span>
-          <p><RichMathText text={rule.verdictAll} /></p>
-        </div>
-      )}
+      {ruleNote}
     </div>
   );
 }

@@ -11,12 +11,12 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface PaiCabinet3DProps {
-  size: number;
-  compartments: number;
-  view: CabinetView;
-  hint: string;
-  tag: string | null;
-  onPick: (key: string) => void;
+  readonly size: number;
+  readonly compartments: number;
+  readonly view: CabinetView;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (key: string) => void;
 }
 
 const STAGE_H = 440;
@@ -44,7 +44,7 @@ export function PaiCabinet3D({ size, compartments, view, hint, tag, onPick }: Pa
         camera,
         targets: map(rigRef.current.drawers, "front"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.key === "string" ? (obj.userData.key as string) : null),
+        readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "string" ? key : null),
         onHover: () => undefined,
         onPick: (key) => onPickRef.current(key),
       });
@@ -67,6 +67,7 @@ export function PaiCabinet3D({ size, compartments, view, hint, tag, onPick }: Pa
     stepCabinet(rigRef.current, viewRef.current, elapsed);
   }, [size]);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -81,7 +82,7 @@ export function PaiCabinet3D({ size, compartments, view, hint, tag, onPick }: Pa
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

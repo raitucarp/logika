@@ -64,8 +64,8 @@ export function makeKobokan() {
 }
 
 export interface BowlParts {
-  group: THREE.Group;
-  glow: THREE.MeshStandardMaterial;
+  readonly group: THREE.Group;
+  readonly glow: THREE.MeshStandardMaterial;
 }
 
 /** A kobokan set down at (x, z), with a glowing cord back to its diner at (dx, dz): one link of the matching. */
@@ -92,11 +92,11 @@ export function makeRing(color: number, radius = 0.22) {
 }
 
 /** Inaq Sinah's nampan of kobokan on a low woven stand (for the endless feast, a basket that never empties). */
-export function makeStack(x: number, z: number, count: number, basket: boolean) {
+export function makeStack(x: number, z: number, count: number, isBasket: boolean) {
   const g = new THREE.Group();
   const rattan = new THREE.MeshStandardMaterial({ color: 0xc9a35d, roughness: 0.8 });
   const r = 0.22;
-  g.add(basket ? mesh(new THREE.CylinderGeometry(r, r * 0.8, 0.12, 24, 1, true), rattan, 0, 0.06, 0) : mesh(new THREE.CylinderGeometry(r, r, 0.04, 24), rattan, 0, 0.02, 0));
+  g.add(isBasket ? mesh(new THREE.CylinderGeometry(r, r * 0.8, 0.12, 24, 1, true), rattan, 0, 0.06, 0) : mesh(new THREE.CylinderGeometry(r, r, 0.04, 24), rattan, 0, 0.02, 0));
   /** Seven bowls to a layer (one in the middle, six round it), each layer resting on the one below. */
   const bowls = map(range(count), (k) => {
     const layer = Math.floor(k / 7);
@@ -104,7 +104,7 @@ export function makeStack(x: number, z: number, count: number, basket: boolean) 
     const a = idx * (Math.PI / 3) + layer * (Math.PI / 6);
     const rr = idx === 0 ? 0 : 0.13;
     const bowl = makeKobokan();
-    bowl.position.set(rr * Math.cos(a), (basket ? 0.01 : 0.04) + layer * 0.05, rr * Math.sin(a));
+    bowl.position.set(rr * Math.cos(a), (isBasket ? 0.01 : 0.04) + layer * 0.05, rr * Math.sin(a));
     return bowl;
   });
   addAll(g, ...bowls);

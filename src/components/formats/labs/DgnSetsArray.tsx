@@ -9,23 +9,23 @@ import { columns, memberOf, valueOf } from "./dgn-math";
 import { dgn } from "./DiagonalLabs.styles";
 
 /** Ring of a cell: off the diagonal none; on it red when compared, teal when just asked, gold otherwise. */
-const diagMark = (onDiag: boolean, clash: boolean, current: boolean) =>
-  match({ onDiag, clash, current })
-    .with({ onDiag: false }, () => "none" as const)
-    .with({ clash: true }, () => "clash" as const)
-    .with({ current: true }, () => "asked" as const)
+const diagMark = (isOnDiagonal: boolean, isClash: boolean, isCurrent: boolean) =>
+  match({ isOnDiagonal, isClash, isCurrent })
+    .with({ isOnDiagonal: false }, () => "none" as const)
+    .with({ isClash: true }, () => "clash" as const)
+    .with({ isCurrent: true }, () => "asked" as const)
     .otherwise(() => "diagonal" as const);
 
 interface DgnSetsArrayProps {
-  mode: DgnSetsMode;
+  readonly mode: DgnSetsMode;
   /** Sets of beats (member cells) or strike counts (value cells). */
-  values: boolean;
+  readonly hasValues: boolean;
   /** How many diagonal questions are answered. */
-  asked: number;
+  readonly asked: number;
   /** The row number k being compared with the new row, or null. */
-  picked: number | null;
-  onPick: (k: number) => void;
-  unknownMark: string;
+  readonly picked: number | null;
+  readonly onPick: (k: number) => void;
+  readonly unknownMark: string;
 }
 
 /**
@@ -33,51 +33,74 @@ interface DgnSetsArrayProps {
  * for functions, the value f_k(j)). The diagonal is ringed in gold; the new row underneath is filled
  * by asking each row about its own number.
  */
-export function DgnSetsArray({ mode, values, asked, picked, onPick, unknownMark }: DgnSetsArrayProps) {
+export function DgnSetsArray({ mode, hasValues, asked, picked, onPick, unknownMark }: DgnSetsArrayProps) {
   const cols = columns(mode.start, mode.cols);
   const style = { gridTemplateColumns: `minmax(3rem, auto) repeat(${mode.cols}, minmax(2rem, 1fr))` };
   const answered = (k: number) => k - mode.start < asked;
 
+  const columnHeads = map(cols, (n) => <span key={`h${n}`} className={dgn.head({ lit: picked === n })}>{n}</span>);
+  const setRows = map(mode.rows, (row, i) => {
+    const k = mode.start + i;
+    const pickRow = () => onPick(k);
+    const rowCells = map(cols, (n) => {
+      const mark = diagMark(n === k, picked === k && answered(k), k - mode.start === asked - 1);
+      const isInside = hasValues || memberOf(row, n);
+      const { tone, cellText } = match({ hasValues, isInside })
+        .with({ hasValues: true }, () => ({ tone: "value" as const, cellText: valueOf(row, n) }))
+        .with({ isInside: true }, () => ({ tone: "member" as const, cellText: n }))
+        .otherwise(() => ({ tone: "gap" as const, cellText: "" }));
+      const cellClassName = dgn.cell({ tone, mark });
+      return (
+        <span key={`${k}-${n}`} className={cellClassName}>
+          {cellText}
+        </span>
+      );
+    });
+    return (
+      <React.Fragment key={`r${k}`}>
+        <button type="button" onClick={pickRow} className={dgn.rowLabel({ lit: picked === k, clickable: true })}>
+          <RichMathText text={row.label} />
+        </button>
+        {rowCells}
+      </React.Fragment>
+    );
+  });
+  const builtCells = map(cols, (n) => {
+    const isReady = answered(n);
+    const row = mode.rows[n - mode.start];
+    const isInside = isReady && row !== undefined && (hasValues || !memberOf(row, n));
+    const label = hasValues && row ? valueOf(row, n) + 1 : n;
+    const isBeyond = n - mode.start >= size(mode.rows);
+    const tone = match({ isReady, isInside })
+      .with({ isReady: false }, () => "later" as const)
+      .with({ isInside: true }, () => "member" as const)
+      .otherwise(() => "gap" as const);
+    const mark = match({ isReady, picked })
+      .with({ isReady: false }, () => "none" as const)
+      .with({ picked: n }, () => "clash" as const)
+      .otherwise(() => "asked" as const);
+    const builtClassName = dgn.cell({ tone, mark });
+    const builtText = match({ isReady, isInside, isBeyond })
+      .with({ isReady: true, isInside: true }, () => label)
+      .with({ isReady: false, isBeyond: true }, () => unknownMark)
+      .otherwise(() => "");
+    return (
+      <span key={`o${n}`} className={builtClassName}>
+        {builtText}
+      </span>
+    );
+  });
   return (
     <div className={dgn.book()}>
       <div className={dgn.grid()} style={style}>
         <span />
-        {map(cols, (n) => <span key={`h${n}`} className={dgn.head({ lit: picked === n })}>{n}</span>)}
-        {map(mode.rows, (row, i) => {
-          const k = mode.start + i;
-          return (
-            <React.Fragment key={`r${k}`}>
-              <button type="button" onClick={() => onPick(k)} className={dgn.rowLabel({ lit: picked === k, clickable: true })}>
-                <RichMathText text={row.label} />
-              </button>
-              {map(cols, (n) => {
-                const mark = diagMark(n === k, picked === k && answered(k), k - mode.start === asked - 1);
-                const inside = values || memberOf(row, n);
-                return (
-                  <span key={`${k}-${n}`} className={dgn.cell({ tone: values ? "value" : inside ? "member" : "gap", mark })}>
-                    {values ? valueOf(row, n) : inside ? n : ""}
-                  </span>
-                );
-              })}
-            </React.Fragment>
-          );
-        })}
+        {columnHeads}
+        {setRows}
       </div>
       <div className={dgn.tuneRow()}>
         <div className={dgn.grid()} style={style}>
           <span className={dgn.outLabel()}><RichMathText text={mode.outLabel} /></span>
-          {map(cols, (n) => {
-            const ready = answered(n);
-            const row = mode.rows[n - mode.start];
-            const inside = ready && row !== undefined && (values || !memberOf(row, n));
-            const label = values && row ? valueOf(row, n) + 1 : n;
-            const beyond = n - mode.start >= size(mode.rows);
-            return (
-              <span key={`o${n}`} className={dgn.cell({ tone: !ready ? "later" : inside ? "member" : "gap", mark: ready ? (picked === n ? "clash" : "asked") : "none" })}>
-                {ready ? (inside ? label : "") : beyond ? unknownMark : ""}
-              </span>
-            );
-          })}
+          {builtCells}
         </div>
       </div>
     </div>

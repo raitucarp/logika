@@ -8,8 +8,8 @@ import { displayed, inView } from "./sbn-math";
 import { linkOf, routeById } from "./sbn-presets";
 
 interface ChainsState {
-  routeId: string;
-  picked: { side: SbnSide; i: number } | null;
+  readonly routeId: string;
+  readonly picked: { side: SbnSide; i: number } | null;
 }
 
 /** The chain explorer: a route (two fleets, f and g), the kind of every boat's chain, the berthing h, and the picked boat's chain. */
@@ -28,7 +28,7 @@ export function useSbnChains(config: SbnChainsConfig, names: SbnNames) {
   const back = useMemo(
     () => map(boats.tidore, (b) => {
       const a = hBack(link, b, depth);
-      return { b, a, seen: inView(pair.ternate, pair.window, a) };
+      return { b, a, isSeen: inView(pair.ternate, pair.window, a) };
     }),
     [link, boats, depth, pair]
   );

@@ -14,18 +14,19 @@ import { codeBy, keyOf, testRule } from "./pai-math";
 import { lab } from "./lab.styles";
 import { pai } from "./PairingLabs.styles";
 
-function SizeSlider({ label, range, value, onChange }: { label: string; range: PaiRange; value: number; onChange: (v: number) => void }) {
+function SizeSlider({ label, range, value, onChange }: { readonly label: string; readonly range: PaiRange; readonly value: number; readonly onChange: (v: number) => void }) {
+  const changeValue = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => onChange(clamp(Number(target.value), range.min, range.max));
   return (
     <label className={pai.sliderRow()}>
       <span className={lab.label()}>{label}</span>
-      <input type="range" min={range.min} max={range.max} value={value} onChange={(e) => onChange(clamp(Number(e.target.value), range.min, range.max))} className={pai.slider()} />
+      <input type="range" min={range.min} max={range.max} value={value} onChange={changeValue} className={pai.slider()} />
       <span className={pai.value()}>{value}</span>
     </label>
   );
 }
 
 /** Lab 2 · the rule tester: a code rule is tried on a cabinet; two drawers with one code break it, as a pairing function must be injective. */
-export function PaiTesterCard({ config, names }: { config: PaiTesterConfig; names: PaiNames }) {
+export function PaiTesterCard({ config, names }: { readonly config: PaiTesterConfig; readonly names: PaiNames }) {
   const [ruleId, setRuleId] = useState(config.rules[0]?.id ?? "");
   const [rows, setRows] = useState(config.rows.start);
   const [cols, setCols] = useState(config.cols.start);
@@ -33,7 +34,7 @@ export function PaiTesterCard({ config, names }: { config: PaiTesterConfig; name
   const rule = find(config.rules, { id: ruleId }) ?? config.rules[0];
   const kind = rule?.kind ?? "zigzag";
   const report = useMemo(() => testRule(kind, rows, cols), [kind, rows, cols]);
-  const pairOf = (p: PaiDrawer) => fill(names.pairTemplate, { n: p.n, m: p.m });
+  const pairOf = ({ n, m }: PaiDrawer) => fill(names.pairTemplate, { n, m });
   const holders = focus === null ? [] : filter(report.coded, { code: focus });
 
   const choose = (id: string) => {
@@ -50,6 +51,23 @@ export function PaiTesterCard({ config, names }: { config: PaiTesterConfig; name
       .when(() => report.crowded.has(keyOf(p)), () => "clash" as const)
       .otherwise(() => "idle" as const);
 
+  const ruleButtons = map(config.rules, ({ id, label }) => {
+    const chooseRule = () => choose(id);
+    return (
+      <button key={id} type="button" onClick={chooseRule} className={lab.toggle({ active: id === rule?.id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const ruleNote = rule ? (
+    <div className={pai.ruleNote()}>
+      <div className={pai.texBox()}><MathTex tex={rule.tex} /></div>
+      <p><RichMathText text={rule.note} /></p>
+    </div>
+  ) : null;
+  const drawerLabel = (p: PaiDrawer) => String(codeBy(kind, p));
+  const toggleFocus = (p: PaiDrawer) => setFocus((f) => (f === codeBy(kind, p) ? null : codeBy(kind, p)));
+  const focusLine = focus !== null ? <p className={pai.note()}><RichMathText text={fill(config.focusLine, { code: focus, list: map(holders, pairOf).join(", ") })} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -60,18 +78,9 @@ export function PaiTesterCard({ config, names }: { config: PaiTesterConfig; name
 
       <div className={pai.row()}>
         <span className={lab.label()}>{config.rulesLabel}</span>
-        {map(config.rules, (r) => (
-          <button key={r.id} type="button" onClick={() => choose(r.id)} className={lab.toggle({ active: r.id === rule?.id })}>
-            <RichMathText text={r.label} />
-          </button>
-        ))}
+        {ruleButtons}
       </div>
-      {rule && (
-        <div className={pai.ruleNote()}>
-          <div className={pai.texBox()}><MathTex tex={rule.tex} /></div>
-          <p><RichMathText text={rule.note} /></p>
-        </div>
-      )}
+      {ruleNote}
 
       <div className={pai.layout()}>
         <div className={pai.panel()}>
@@ -82,13 +91,11 @@ export function PaiTesterCard({ config, names }: { config: PaiTesterConfig; name
             cols={cols}
             names={names}
             toneOf={toneOf}
-            labelOf={(p) => String(codeBy(kind, p))}
-            onPick={(p) => setFocus((f) => (f === codeBy(kind, p) ? null : codeBy(kind, p)))}
+            labelOf={drawerLabel}
+            onPick={toggleFocus}
           />
           <p className={lab.label({ className: "text-center" })}>{config.focusHint}</p>
-          {focus !== null && (
-            <p className={pai.note()}><RichMathText text={fill(config.focusLine, { code: focus, list: map(holders, pairOf).join(", ") })} /></p>
-          )}
+          {focusLine}
         </div>
         <PaiTesterReadout config={config} rule={rule} report={report} rows={rows} cols={cols} pairOf={pairOf} />
       </div>

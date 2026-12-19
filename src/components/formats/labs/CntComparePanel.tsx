@@ -32,29 +32,50 @@ function verdictLines(config: CntCompareConfig, bench: Bench) {
  * Babe Sanip's comparing bench: pick a member of A, then a member of B, to draw an arrow. An injection shows
  * A ⪯ B; swapping the sets tests whether ⪯ turns round; infinite sets come with fixed arrows and a told verdict.
  */
-export function CntComparePanel({ config, bench }: { config: CntCompareConfig; bench: Bench }) {
-  const { preset, state, fixed } = bench;
+export function CntComparePanel({ config, bench }: { readonly config: CntCompareConfig; readonly bench: Bench }) {
+  const { preset, state, isFixed } = bench;
   const told = preset?.infinite;
   const said = verdictLines(config, bench);
-  const aLabel = (state.swapped ? preset?.bLabel : preset?.aLabel) ?? "";
-  const bLabel = (state.swapped ? preset?.aLabel : preset?.bLabel) ?? "";
+  const aLabel = (state.isSwapped ? preset?.bLabel : preset?.aLabel) ?? "";
+  const bLabel = (state.isSwapped ? preset?.aLabel : preset?.bLabel) ?? "";
 
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const choosePreset = () => bench.choose(id);
+    return (
+      <button key={id} type="button" onClick={choosePreset} className={lab.toggle({ active: preset?.id === id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const pickHint = !isFixed ? <p className={lab.label({ className: "text-center" })}>{config.pickHint}</p> : null;
+  const verdictBody = told ? (
+    <>
+      <p className={cnt.step({ tone: "gold" })}><RichMathText text={told.rule} /></p>
+      <p className={cnt.verdict({ ok: true })}><RichMathText text={told.verdict} /></p>
+      <p className={cnt.note()}><RichMathText text={told.note} /></p>
+    </>
+  ) : (
+    map(said.lines, (line, i) => {
+      const lineClassName = i === 0 ? cnt.step({ tone: said.ok ? "ok" : "warn" }) : cnt.verdict({ ok: said.ok });
+      return (
+        <p key={i} className={lineClassName}>
+          <RichMathText text={line} />
+        </p>
+      );
+    })
+  );
   return (
     <div className={cnt.panel()}>
       <p className={lab.label()}><RichMathText text={config.hint} /></p>
       <div className={cnt.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => bench.choose(p.id)} className={lab.toggle({ active: preset?.id === p.id })}>
-            <RichMathText text={p.label} />
-          </button>
-        ))}
+        {presetButtons}
       </div>
       <div className={cnt.row()}>
-        <button type="button" onClick={bench.swap} disabled={fixed} className={lab.toggle({ active: state.swapped, outlined: true })}>
+        <button type="button" onClick={bench.swap} disabled={isFixed} className={lab.toggle({ active: state.isSwapped, outlined: true })}>
           <ArrowLeftRight className="mr-1 inline h-3.5 w-3.5" />{config.swapLabel}
         </button>
-        <button type="button" onClick={bench.clear} disabled={fixed} className={lab.toggle({ outlined: true })}>
+        <button type="button" onClick={bench.clear} disabled={isFixed} className={lab.toggle({ outlined: true })}>
           <Eraser className="mr-1 inline h-3.5 w-3.5" />{config.clearLabel}
         </button>
       </div>
@@ -70,26 +91,14 @@ export function CntComparePanel({ config, bench }: { config: CntCompareConfig; b
             crowded={bench.report.crowded}
             reached={bench.report.report.range}
             picked={state.picked}
-            fixed={fixed}
+            isFixed={isFixed}
             onPickA={bench.pickA}
             onPickB={bench.pickB}
           />
-          {!fixed && <p className={lab.label({ className: "text-center" })}>{config.pickHint}</p>}
+          {pickHint}
         </div>
         <div className={cnt.panel()}>
-          {told ? (
-            <>
-              <p className={cnt.step({ tone: "gold" })}><RichMathText text={told.rule} /></p>
-              <p className={cnt.verdict({ ok: true })}><RichMathText text={told.verdict} /></p>
-              <p className={cnt.note()}><RichMathText text={told.note} /></p>
-            </>
-          ) : (
-            map(said.lines, (line, i) => (
-              <p key={i} className={i === 0 ? cnt.step({ tone: said.ok ? "ok" : "warn" }) : cnt.verdict({ ok: said.ok })}>
-                <RichMathText text={line} />
-              </p>
-            ))
-          )}
+          {verdictBody}
           <p className={cnt.note()}><RichMathText text={config.propertiesNote} /></p>
         </div>
       </div>

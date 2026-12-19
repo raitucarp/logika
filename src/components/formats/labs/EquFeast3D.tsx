@@ -11,11 +11,11 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface EquFeast3DProps {
-  spec: FeastSpec;
-  view: Omit<FeastView, "hovered">;
-  hint: string;
-  tag: string | null;
-  onPick: (i: number) => void;
+  readonly spec: FeastSpec;
+  readonly view: Omit<FeastView, "hovered">;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (i: number) => void;
 }
 
 const STAGE_H = 440;
@@ -35,7 +35,7 @@ export function EquFeast3D({ spec, view, hint, tag, onPick }: EquFeast3DProps) {
   const onPickRef = useRef(onPick);
   useEffect(() => { viewRef.current = view; }, [view]);
   useEffect(() => { onPickRef.current = onPick; }, [onPick]);
-  const sig = `${spec.endless}|${spec.diners}|${spec.plates}|${join(spec.before, ",")}|${join(spec.after, ",")}`;
+  const sig = `${spec.isEndless}|${spec.diners}|${spec.plates}|${join(spec.before, ",")}|${join(spec.after, ",")}`;
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -45,7 +45,7 @@ export function EquFeast3D({ spec, view, hint, tag, onPick }: EquFeast3DProps) {
         camera,
         targets: map(rigRef.current.diners, "hit"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.key === "number" ? (obj.userData.key as number) : null),
+        readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null),
         onHover: (key) => { hoverRef.current = key; },
         onPick: (key) => onPickRef.current(key),
       });
@@ -69,6 +69,7 @@ export function EquFeast3D({ spec, view, hint, tag, onPick }: EquFeast3DProps) {
     if (rig) fitFeast(rig, root, camera, domElement.clientWidth, domElement.clientHeight);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -83,7 +84,7 @@ export function EquFeast3D({ spec, view, hint, tag, onPick }: EquFeast3DProps) {
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

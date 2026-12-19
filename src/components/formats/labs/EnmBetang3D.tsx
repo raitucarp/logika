@@ -12,14 +12,14 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface EnmBetang3DProps {
-  dMin: number;
-  dMax: number;
-  run: BetangRun;
-  badges: Record<string, string>;
-  view: BetangView;
-  hint: string;
-  tag: string | null;
-  onPick: (x: number) => void;
+  readonly dMin: number;
+  readonly dMax: number;
+  readonly run: BetangRun;
+  readonly badges: Record<string, string>;
+  readonly view: BetangView;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (x: number) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -38,7 +38,7 @@ export function EnmBetang3D({ dMin, dMax, run, badges, view, hint, tag, onPick }
   useEffect(() => { viewRef.current = view; }, [view]);
   useEffect(() => { onPickRef.current = onPick; }, [onPick]);
 
-  const sig = `${dMin}:${dMax}|${join(map(run.stops, (s) => `${s.n}>${s.x}`), ",")}|${run.runOff}|${join(map(toPairs(badges), (p) => join(p, "=")), ",")}`;
+  const sig = `${dMin}:${dMax}|${join(map(run.stops, ({ n, x }) => `${n}>${x}`), ",")}|${run.isRunOff}|${join(map(toPairs(badges), (p) => join(p, "=")), ",")}`;
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -48,7 +48,7 @@ export function EnmBetang3D({ dMin, dMax, run, badges, view, hint, tag, onPick }
         camera,
         targets: map(rigRef.current.doors, "hit"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.key === "number" ? (obj.userData.key as number) : null),
+        readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null),
         onHover: (key) => {
           hoverRef.current.door = key;
         },
@@ -74,6 +74,7 @@ export function EnmBetang3D({ dMin, dMax, run, badges, view, hint, tag, onPick }
     [dMin, dMax]
   );
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -88,7 +89,7 @@ export function EnmBetang3D({ dMin, dMax, run, badges, view, hint, tag, onPick }
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

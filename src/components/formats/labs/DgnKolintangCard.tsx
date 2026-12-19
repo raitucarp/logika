@@ -14,9 +14,9 @@ import { lab } from "./lab.styles";
 import { dgn } from "./DiagonalLabs.styles";
 
 interface DgnKolintangCardProps {
-  config: DgnKolintangConfig;
-  names: DgnNames;
-  presets: DgnPreset[];
+  readonly config: DgnKolintangConfig;
+  readonly names: DgnNames;
+  readonly presets: DgnPreset[];
 }
 
 const SUB = "₀₁₂₃₄₅₆₇₈₉";
@@ -48,6 +48,26 @@ export function DgnKolintangCard({ config, names, presets }: DgnKolintangCardPro
   };
   const tuneText = `${join(tune, " ")} ${names.moreMark}`;
 
+  const presetButtons = map(presets, ({ id, label }) => {
+    const openPreset = () => fresh(pageOf(id), id);
+    return (
+      <button key={id} type="button" onClick={openPreset} className={lab.toggle({ active: presetId === id })}>
+        {label}
+      </button>
+    );
+  });
+  const shuffleBook = () => fresh(randomBook(config.songs, config.beats, Math.random), null);
+  const playNext = () => setPlayId((k) => k + 1);
+  const stopPlaying = () => setPlayId(0);
+  const pickedTag = picked === null ? null : fillSlots(config.pickedTemplate, { k: picked });
+  const togglePicked = (k: number) => setPicked((p) => (p === k ? null : k));
+  const tuneLine = playId > 0 ? (
+    <p className={dgn.step({ tone: "done" })}>
+      <RichMathText text={fillSlots(config.tuneLine, { list: tuneText })} />
+    </p>
+  ) : null;
+  const differClassName = dgn.step({ tone: picked === null ? "idle" : "differ" });
+  const differText = picked === null ? config.idleLine : fillSlots(config.differLine, beatSlots(names, book, tune, picked, titles));
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -58,20 +78,16 @@ export function DgnKolintangCard({ config, names, presets }: DgnKolintangCardPro
 
       <div className={dgn.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(presets, (p) => (
-          <button key={p.id} type="button" onClick={() => fresh(pageOf(p.id), p.id)} className={lab.toggle({ active: presetId === p.id })}>
-            {p.label}
-          </button>
-        ))}
-        <button type="button" onClick={() => fresh(randomBook(config.songs, config.beats, Math.random), null)} className={lab.toggle({ outlined: true })}>
+        {presetButtons}
+        <button type="button" onClick={shuffleBook} className={lab.toggle({ outlined: true })}>
           <Dices className="mr-1 inline h-3.5 w-3.5" />{config.shuffleLabel}
         </button>
       </div>
       <div className={dgn.row()}>
-        <button type="button" onClick={() => setPlayId((k) => k + 1)} className={lab.toggle({ active: true })}>
+        <button type="button" onClick={playNext} className={lab.toggle({ active: true })}>
           <Play className="mr-1 inline h-3.5 w-3.5" />{config.playLabel}
         </button>
-        <button type="button" onClick={() => setPlayId(0)} className={lab.toggle({ outlined: true })}>
+        <button type="button" onClick={stopPlaying} className={lab.toggle({ outlined: true })}>
           <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{config.resetLabel}
         </button>
       </div>
@@ -81,18 +97,14 @@ export function DgnKolintangCard({ config, names, presets }: DgnKolintangCardPro
         beats={config.beats}
         view={view}
         hint={config.stageHint}
-        tag={picked === null ? null : fillSlots(config.pickedTemplate, { k: picked })}
-        onPick={(k) => setPicked((p) => (p === k ? null : k))}
+        tag={pickedTag}
+        onPick={togglePicked}
       />
 
       <div className={dgn.steps()}>
-        {playId > 0 && (
-          <p className={dgn.step({ tone: "done" })}>
-            <RichMathText text={fillSlots(config.tuneLine, { list: tuneText })} />
-          </p>
-        )}
-        <p className={dgn.step({ tone: picked === null ? "idle" : "differ" })}>
-          <RichMathText text={picked === null ? config.idleLine : fillSlots(config.differLine, beatSlots(names, book, tune, picked, titles))} />
+        {tuneLine}
+        <p className={differClassName}>
+          <RichMathText text={differText} />
         </p>
       </div>
     </section>

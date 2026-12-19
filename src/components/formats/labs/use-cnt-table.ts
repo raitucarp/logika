@@ -6,14 +6,14 @@ import type { CntNames, CntTableConfig } from "@/data/schema/cantor-lab";
 import { distinctLists, emptyGrid, gridOf, isSelfGrid, nobodysList, randomGrid, resizeGrid, selfGrid, toggleCell, type Grid } from "./cnt-math";
 
 interface TableState {
-  n: number;
-  grid: Grid;
+  readonly n: number;
+  readonly grid: Grid;
   /** The preset last chosen; null once a list is edited by hand or drawn at random. */
-  presetId: string | null;
+  readonly presetId: string | null;
   /** How many houses of the list nobody holds are decided so far (0 … n). */
-  built: number;
+  readonly built: number;
   /** The house whose list is compared with the list nobody holds. */
-  compare: number | null;
+  readonly compare: number | null;
 }
 
 /** Mpok Romlah's sheet: the kampung's size, every house's guest list, how far the list nobody holds is built, and the compared row. */
@@ -53,9 +53,9 @@ export function useCntTable(config: CntTableConfig, names: CntNames) {
     state,
     shorts,
     bar,
-    done: state.built >= state.n,
+    isDone: state.built >= state.n,
     held: distinctLists(state.grid),
-    self: isSelfGrid(state.grid),
+    isSelfListed: isSelfGrid(state.grid),
     setSize,
     choose,
     random,

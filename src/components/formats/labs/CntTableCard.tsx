@@ -19,11 +19,27 @@ import { cnt } from "./CantorLabs.styles";
  * A̅ = {x ∈ A | x ∉ g(x)}, is built house by house from the flipped diagonal, and every row differs from it at
  * its own house. The counter sets the n houses against the 2ⁿ possible lists; "only itself" is x ↦ {x}.
  */
-export function CntTableCard({ config, names }: { config: CntTableConfig; names: CntNames }) {
+export function CntTableCard({ config, names }: { readonly config: CntTableConfig; readonly names: CntNames }) {
   const t = useCntTable(config, names);
   const { state } = t;
   const houses = take(names.houses, state.n);
 
+  const sizeButtons = map(config.sizes, (n) => {
+    const chooseSize = () => t.setSize(n);
+    return (
+      <button key={n} type="button" onClick={chooseSize} className={lab.toggle({ active: state.n === n, outlined: true })}>
+        {fill(config.sizeLabel, { n })}
+      </button>
+    );
+  });
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const choosePreset = () => t.choose(id);
+    return (
+      <button key={id} type="button" onClick={choosePreset} className={lab.toggle({ active: state.presetId === id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -33,23 +49,15 @@ export function CntTableCard({ config, names }: { config: CntTableConfig; names:
       </div>
 
       <div className={cnt.row()}>
-        {map(config.sizes, (n) => (
-          <button key={n} type="button" onClick={() => t.setSize(n)} className={lab.toggle({ active: state.n === n, outlined: true })}>
-            {fill(config.sizeLabel, { n })}
-          </button>
-        ))}
+        {sizeButtons}
       </div>
       <div className={cnt.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => t.choose(p.id)} className={lab.toggle({ active: state.presetId === p.id })}>
-            <RichMathText text={p.label} />
-          </button>
-        ))}
+        {presetButtons}
         <button type="button" onClick={t.random} className={lab.toggle({ outlined: true })}>
           <Dices className="mr-1 inline h-3.5 w-3.5" />{config.randomLabel}
         </button>
-        <button type="button" onClick={t.onlySelf} className={lab.toggle({ active: t.self, outlined: true })}>
+        <button type="button" onClick={t.onlySelf} className={lab.toggle({ active: t.isSelfListed, outlined: true })}>
           <UserRound className="mr-1 inline h-3.5 w-3.5" />{config.selfLabel}
         </button>
         <button type="button" onClick={t.clear} className={lab.toggle({ outlined: true })}>
@@ -74,10 +82,10 @@ export function CntTableCard({ config, names }: { config: CntTableConfig; names:
           />
           <p className={lab.label()}><RichMathText text={`${config.toggleHint} ${config.diagonalHead}`} /></p>
           <div className={cnt.row()}>
-            <button type="button" onClick={t.buildNext} disabled={t.done} className={lab.toggle({ active: !t.done })}>
+            <button type="button" onClick={t.buildNext} disabled={t.isDone} className={lab.toggle({ active: !t.isDone })}>
               <ListChecks className="mr-1 inline h-3.5 w-3.5" />{config.buildNextLabel}
             </button>
-            <button type="button" onClick={t.buildAll} disabled={t.done} className={lab.toggle({ outlined: true })}>
+            <button type="button" onClick={t.buildAll} disabled={t.isDone} className={lab.toggle({ outlined: true })}>
               <Play className="mr-1 inline h-3.5 w-3.5" />{config.buildAllLabel}
             </button>
           </div>
@@ -90,7 +98,7 @@ export function CntTableCard({ config, names }: { config: CntTableConfig; names:
           built={state.built}
           compare={state.compare}
           held={t.held}
-          self={t.self}
+          isSelfListed={t.isSelfListed}
         />
       </div>
     </section>

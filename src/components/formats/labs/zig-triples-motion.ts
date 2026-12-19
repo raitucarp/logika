@@ -2,12 +2,12 @@ import { find, forEach } from "lodash-es";
 import { cellAt, PITCH, type TriplesRig } from "./zig-triples-scene";
 
 export interface TriplesView {
-  rows: number;
-  columns: number;
+  readonly rows: number;
+  readonly columns: number;
   /** Heaps raised so far: the triples numbered 0 … count − 1. */
-  count: number;
+  readonly count: number;
   /** The chosen triple's cell (row = its pair's number, k), or null when it lies outside the field shown. */
-  pick: { row: number; k: number } | null;
+  readonly pick: { row: number; k: number } | null;
 }
 
 const EASE = 0.14;
@@ -19,8 +19,8 @@ export function stepTriples(rig: TriplesRig | null, view: TriplesView, elapsed: 
     const target = c.code < view.count ? 1 : 0;
     c.s += (target - c.s) * EASE;
     c.heap.scale.setScalar(Math.max(0.001, c.s));
-    const picked = view.pick !== null && view.pick.row === c.row && view.pick.k === c.k;
-    c.tag.visible = c.s > 0.5 || picked;
+    const isPicked = view.pick !== null && view.pick.row === c.row && view.pick.k === c.k;
+    c.tag.visible = c.s > 0.5 || isPicked;
   });
 
   const { pick } = view;

@@ -6,17 +6,17 @@ import type { DgnBenchConfig, DgnNames, DgnPreset } from "@/data/schema/diagonal
 import { antiDiagonal, bookOf, prependTune, randomBook, toggleBeat, type Book } from "./dgn-math";
 
 interface BenchState {
-  book: Book;
+  readonly book: Book;
   /** Everyday names of the songs on the page ("" once a song is edited or shuffled). */
-  titles: string[];
+  readonly titles: string[];
   /** The preset on the page, or null once the learner edited or shuffled it. */
-  presetId: string | null;
+  readonly presetId: string | null;
   /** How many beats of Oma's tune are built (0 … songs). */
-  built: number;
+  readonly built: number;
   /** The song the learner compares with the tune (1-based), or null. */
-  picked: number | null;
+  readonly picked: number | null;
   /** How many times the tune was written on page one. */
-  added: number;
+  readonly added: number;
 }
 
 const pageOf = (preset: DgnPreset | undefined, beats: number, maxSongs: number): Book =>

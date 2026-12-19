@@ -17,10 +17,10 @@ export const FLEET = {
  * A kora-kora seen small: a long narrow hull with raised bow and stern posts, a gold (or white) trim, an
  * outrigger float on each side on two booms, and a pennant. Its bow points along +z; `ghost` makes it faint.
  */
-export function makeKoraKora(side: "ternate" | "tidore", ghost = false) {
+export function makeKoraKora(side: "ternate" | "tidore", isGhost = false) {
   const tone = FLEET[side];
   const g = new THREE.Group();
-  const opts = (color: number) => ({ color, roughness: 0.6, transparent: ghost, opacity: ghost ? 0.35 : 1, depthWrite: !ghost });
+  const opts = (color: number) => ({ color, roughness: 0.6, transparent: isGhost, opacity: isGhost ? 0.35 : 1, depthWrite: !isGhost });
   const hull = new THREE.MeshStandardMaterial(opts(tone.hull));
   const trim = new THREE.MeshStandardMaterial(opts(tone.trim));
   const wood = new THREE.MeshStandardMaterial(opts(0x6b4a2b));

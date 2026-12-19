@@ -19,11 +19,24 @@ import { pal } from "./PairingAltLabs.styles";
  * Lab 2 · splitting the jalur in two. Decoding: halve a seat until it is odd; the halvings count the clan n
  * and the odd end is 2m + 1. Encoding: 2ⁿ(2m + 1) − 1. Beside it, the zig-zag code of the same pair.
  */
-export function PalSplitCard({ config, names }: { config: PalSplitConfig; names: PalNames }) {
+export function PalSplitCard({ config, names }: { readonly config: PalSplitConfig; readonly names: PalNames }) {
   const split = usePalSplit(config);
-  const decoding = split.mode === "decode";
-  const pair = decoding ? rowerAt(split.seat) : { n: split.n, m: split.m };
+  const isDecoding = split.mode === "decode";
+  const pair = isDecoding ? rowerAt(split.seat) : { n: split.n, m: split.m };
 
+  const showDecode = () => split.switchTo("decode");
+  const showEncode = () => split.switchTo("encode");
+  const codeSwitchLabel = split.isCodeUsed ? config.seatSwitchLabel : config.codeSwitchLabel;
+  const codeSwitch = isDecoding ? (
+    <button type="button" onClick={split.toggleCode} className={lab.toggle({ active: split.isCodeUsed, outlined: true })}>
+      <Hash className="mr-1 inline h-3.5 w-3.5" />{codeSwitchLabel}
+    </button>
+  ) : null;
+  const modePanel = isDecoding ? (
+    <PalSplitDecode config={config} names={names} seat={split.seat} isCodeUsed={split.isCodeUsed} onSeat={split.setSeat} />
+  ) : (
+    <PalSplitEncode config={config} names={names} n={split.n} m={split.m} onN={split.setN} onM={split.setM} />
+  );
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -34,23 +47,15 @@ export function PalSplitCard({ config, names }: { config: PalSplitConfig; names:
 
       <div className={pal.row()}>
         <div className={lab.segment()}>
-          <button type="button" onClick={() => split.switchTo("decode")} className={lab.segmentItem({ active: decoding })}>{config.decodeLabel}</button>
-          <button type="button" onClick={() => split.switchTo("encode")} className={lab.segmentItem({ active: !decoding })}>{config.encodeLabel}</button>
+          <button type="button" onClick={showDecode} className={lab.segmentItem({ active: isDecoding })}>{config.decodeLabel}</button>
+          <button type="button" onClick={showEncode} className={lab.segmentItem({ active: !isDecoding })}>{config.encodeLabel}</button>
         </div>
-        {decoding && (
-          <button type="button" onClick={split.toggleCode} className={lab.toggle({ active: split.useCode, outlined: true })}>
-            <Hash className="mr-1 inline h-3.5 w-3.5" />{split.useCode ? config.seatSwitchLabel : config.codeSwitchLabel}
-          </button>
-        )}
+        {codeSwitch}
       </div>
       <div className={pal.texBox()}><MathTex tex={names.formulaTex} /></div>
 
       <div className={pal.panel()}>
-        {decoding ? (
-          <PalSplitDecode config={config} names={names} seat={split.seat} useCode={split.useCode} onSeat={split.setSeat} />
-        ) : (
-          <PalSplitEncode config={config} names={names} n={split.n} m={split.m} onN={split.setN} onM={split.setM} />
-        )}
+        {modePanel}
       </div>
 
       <div className={pal.note()}>

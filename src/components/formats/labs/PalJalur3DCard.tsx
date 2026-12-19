@@ -13,12 +13,17 @@ import { lab } from "./lab.styles";
 import { pal } from "./PairingAltLabs.styles";
 
 /** Lab 3 · the jalur in 3D: Sari calls a seat and its rower stands; under j = 2ⁿ3ᵐ many seats stay empty. */
-export function PalJalur3DCard({ config, names }: { config: PalJalurConfig; names: PalNames }) {
+export function PalJalur3DCard({ config, names }: { readonly config: PalJalurConfig; readonly names: PalNames }) {
   const jalur = usePalJalur(config);
   const { state } = jalur;
   const sitter = state.called === null ? null : sitterAt(state.mode, state.called);
   const tag = state.called === null ? null : `${config.calledPrefix} ${state.called} · ${sitter ? `⟨${sitter.n}, ${sitter.m}⟩` : config.emptyTag}`;
 
+  const showH = () => jalur.setMode("h");
+  const showJ = () => jalur.setMode("j");
+  const previousSeat = () => jalur.setSeat(state.seat - 1);
+  const changeSeat = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => jalur.setSeat(Number(target.value));
+  const nextSeat = () => jalur.setSeat(state.seat + 1);
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -29,10 +34,10 @@ export function PalJalur3DCard({ config, names }: { config: PalJalurConfig; name
 
       <div className={pal.row()}>
         <div className={lab.segment()}>
-          <button type="button" onClick={() => jalur.setMode("h")} className={lab.segmentItem({ active: state.mode === "h" })}>
+          <button type="button" onClick={showH} className={lab.segmentItem({ active: state.mode === "h" })}>
             <RichMathText text={config.hModeLabel} />
           </button>
-          <button type="button" onClick={() => jalur.setMode("j")} className={lab.segmentItem({ active: state.mode === "j" })}>
+          <button type="button" onClick={showJ} className={lab.segmentItem({ active: state.mode === "j" })}>
             <RichMathText text={config.jModeLabel} />
           </button>
         </div>
@@ -41,11 +46,11 @@ export function PalJalur3DCard({ config, names }: { config: PalJalurConfig; name
       <div className="space-y-2">
         <span className={lab.label({ size: "xs", caps: true })}>{config.seatLabel}</span>
         <div className={pal.sliderRow()}>
-          <button type="button" aria-label={config.stepBackLabel} onClick={() => jalur.setSeat(state.seat - 1)} className={lab.toggle({ shape: "circle", outlined: true })}>
+          <button type="button" aria-label={config.stepBackLabel} onClick={previousSeat} className={lab.toggle({ shape: "circle", outlined: true })}>
             <Minus className="mx-auto h-4 w-4" />
           </button>
-          <input type="range" min={1} max={config.seats} value={state.seat} onChange={(e) => jalur.setSeat(Number(e.target.value))} className={pal.slider()} aria-label={config.seatLabel} />
-          <button type="button" aria-label={config.stepForwardLabel} onClick={() => jalur.setSeat(state.seat + 1)} className={lab.toggle({ shape: "circle", outlined: true })}>
+          <input type="range" min={1} max={config.seats} value={state.seat} onChange={changeSeat} className={pal.slider()} aria-label={config.seatLabel} />
+          <button type="button" aria-label={config.stepForwardLabel} onClick={nextSeat} className={lab.toggle({ shape: "circle", outlined: true })}>
             <Plus className="mx-auto h-4 w-4" />
           </button>
         </div>

@@ -10,12 +10,12 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface DgnKolintang3DProps {
-  songs: number;
-  beats: number;
-  view: KolintangView;
-  hint: string;
-  tag: string | null;
-  onPick: (k: number) => void;
+  readonly songs: number;
+  readonly beats: number;
+  readonly view: KolintangView;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (k: number) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -40,7 +40,7 @@ export function DgnKolintang3D({ songs, beats, view, hint, tag, onPick }: DgnKol
         camera,
         targets: map(concat(rigRef.current.bars, rigRef.current.oma), "bar"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.row === "number" && obj.userData.row > 0 ? (obj.userData.row as number) : null),
+        readKey: ({ userData: { row } }: THREE.Object3D) => (typeof row === "number" && row > 0 ? row : null),
         onHover: () => undefined,
         onPick: (k) => onPickRef.current(k),
       });
@@ -61,6 +61,7 @@ export function DgnKolintang3D({ songs, beats, view, hint, tag, onPick }: DgnKol
     stepKolintang(rigRef.current, viewRef.current, elapsed);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -75,7 +76,7 @@ export function DgnKolintang3D({ songs, beats, view, hint, tag, onPick }: DgnKol
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

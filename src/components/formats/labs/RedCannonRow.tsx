@@ -6,29 +6,33 @@ import type { Bit } from "./red-math";
 import { red } from "./ReductionLabs.styles";
 
 interface RedCannonRowProps {
-  bits: Bit[];
-  cannonWord: string;
-  picked: number | null;
-  onPick: (n: number) => void;
+  readonly bits: Bit[];
+  readonly cannonWord: string;
+  readonly picked: number | null;
+  readonly onPick: (n: number) => void;
 }
 
 /** The row of numbered log cannons on the bank: cannon n puffs light and smoke iff s(n) = 1; the bit sits under its number. */
 export function RedCannonRow({ bits, cannonWord, picked, onPick }: RedCannonRowProps) {
+  const cannonButtons = map(bits, (b, i) => {
+    const n = i + 1;
+    const isOn = b === 1;
+    const pickCannon = () => onPick(n);
+    const logClassName = red.log({ tone: isOn ? "fire" : "silent", picked: picked === n });
+    const bitClassName = red.bit({ tone: isOn ? "one" : "zero" });
+    return (
+      <button key={n} type="button" aria-label={`${cannonWord} ${n}`} aria-pressed={isOn} onClick={pickCannon} className={red.cannonCol()}>
+        <span className={red.puff({ on: isOn })} />
+        <span className={logClassName} />
+        <span className={red.num({ on: isOn })}>{n}</span>
+        <span className={bitClassName}>{b}</span>
+      </button>
+    );
+  });
   return (
     <div className={red.bank()}>
       <div className={red.cannons()}>
-        {map(bits, (b, i) => {
-          const n = i + 1;
-          const on = b === 1;
-          return (
-            <button key={n} type="button" aria-label={`${cannonWord} ${n}`} aria-pressed={on} onClick={() => onPick(n)} className={red.cannonCol()}>
-              <span className={red.puff({ on })} />
-              <span className={red.log({ tone: on ? "fire" : "silent", picked: picked === n })} />
-              <span className={red.num({ on })}>{n}</span>
-              <span className={red.bit({ tone: on ? "one" : "zero" })}>{b}</span>
-            </button>
-          );
-        })}
+        {cannonButtons}
         <span className={red.more()}>…</span>
       </div>
     </div>

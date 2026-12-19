@@ -16,33 +16,33 @@ const MIST_GAP = 0.35;
 export type StraitSide = "ternate" | "tidore";
 
 export interface StraitBerthSpot {
-  side: StraitSide;
+  readonly side: StraitSide;
   /** Slot along the harbour; slots ≥ `shown` are berths beyond the view, in the mist. */
-  slot: number;
-  name: string;
-  x: number;
+  readonly slot: number;
+  readonly name: string;
+  readonly x: number;
   /** z of the harbour row, of a boat moored there, and of the berth's label. */
-  z: number;
-  moorZ: number;
-  labelZ: number;
-  beyond: boolean;
+  readonly z: number;
+  readonly moorZ: number;
+  readonly labelZ: number;
+  readonly isBeyond: boolean;
 }
 
 export interface StraitBoatPlan {
-  side: StraitSide;
-  name: string;
-  home: StraitBerthSpot;
-  target: StraitBerthSpot;
+  readonly side: StraitSide;
+  readonly name: string;
+  readonly home: StraitBerthSpot;
+  readonly target: StraitBerthSpot;
 }
 
 export interface StraitLayout {
-  berths: StraitBerthSpot[];
-  boats: StraitBoatPlan[];
+  readonly berths: StraitBerthSpot[];
+  readonly boats: StraitBoatPlan[];
   /** The x of the leftmost and rightmost berth of either harbour. */
-  left: number;
-  right: number;
+  readonly left: number;
+  readonly right: number;
   /** Slot of the "…" mark after each harbour's last berth, or −1 for a small fleet. */
-  more: { ternate: number; tidore: number };
+  readonly more: { ternate: number; tidore: number };
 }
 
 const sign = (side: StraitSide) => (side === "ternate" ? -1 : 1);
@@ -51,31 +51,31 @@ const sign = (side: StraitSide) => (side === "ternate" ? -1 : 1);
  * Places both harbours: Ternate's row at the back (−z), Tidore's at the front (+z), slot 0 on the left. A boat whose
  * berth lies beyond the view gets its own berth in the mist past the shown ones. `f` is Ternate's crossing, `g` Tidore's.
  */
-export function straitLayout(f: SbnCrossingView, g: SbnCrossingView, endless: { ternate: boolean; tidore: boolean }): StraitLayout {
+export function straitLayout(f: SbnCrossingView, g: SbnCrossingView, isEndless: Readonly<Record<StraitSide, boolean>>): StraitLayout {
   const shown = { ternate: g.berths.length, tidore: f.berths.length };
   const widest = max([shown.ternate, shown.tidore]) ?? 1;
   const x0 = (-(widest - 1) / 2) * GAP;
   const spot = (side: StraitSide, slot: number, name: string): StraitBerthSpot => {
-    const beyond = slot >= shown[side];
+    const isBeyond = slot >= shown[side];
     const s = sign(side);
     return {
       side,
       slot,
       name,
-      x: x0 + slot * GAP + (beyond ? MIST_GAP : 0),
+      x: x0 + slot * GAP + (isBeyond ? MIST_GAP : 0),
       z: s * ROW_Z,
       moorZ: s * (ROW_Z - MOOR),
       labelZ: s * (ROW_Z + LANE_NEAR + (slot % 2) * LANE_STEP),
-      beyond,
+      isBeyond,
     };
   };
-  const row = (side: StraitSide, v: SbnCrossingView) => map(v.berths, (b, i) => spot(side, i, nameOf(b.berth)));
+  const row = (side: StraitSide, { berths }: SbnCrossingView) => map(berths, ({ berth }, i) => spot(side, i, nameOf(berth)));
   const home = { ternate: row("ternate", g), tidore: row("tidore", f) };
 
-  const trips = (side: StraitSide, v: SbnCrossingView) => {
+  const trips = (side: StraitSide, { trips }: SbnCrossingView) => {
     const far: StraitSide = side === "ternate" ? "tidore" : "ternate";
-    const out = filter(v.trips, (t) => t.slot < 0);
-    return map(v.trips, (t, i): StraitBoatPlan => ({
+    const out = filter(trips, ({ slot }) => slot < 0);
+    return map(trips, (t, i): StraitBoatPlan => ({
       side,
       name: nameOf(t.boat),
       home: home[side][i],
@@ -83,18 +83,18 @@ export function straitLayout(f: SbnCrossingView, g: SbnCrossingView, endless: { 
     }));
   };
   const boats = [...trips("ternate", f), ...trips("tidore", g)];
-  const mist = filter(map(boats, "target"), "beyond");
+  const mist = filter(map(boats, "target"), "isBeyond");
   const extra = (side: StraitSide) => filter(mist, { side }).length;
   const berths = [...home.ternate, ...home.tidore, ...mist];
-  const more = (side: StraitSide) => (endless[side] ? shown[side] + extra(side) : -1);
+  const more = (side: StraitSide) => (isEndless[side] ? shown[side] + extra(side) : -1);
   const xs = map(berths, "x");
-  return { berths, boats, left: Math.min(...xs), right: Math.max(...xs) + (endless.ternate || endless.tidore ? GAP : 0), more: { ternate: more("ternate"), tidore: more("tidore") } };
+  return { berths, boats, left: Math.min(...xs), right: Math.max(...xs) + (isEndless.ternate || isEndless.tidore ? GAP : 0), more: { ternate: more("ternate"), tidore: more("tidore") } };
 }
 
 /** Where the "…" mark of a harbour stands (x of its slot, on the label lane). */
-export const moreSpot = (layout: StraitLayout, side: StraitSide) => {
-  const slot = layout.more[side];
-  const ref = layout.berths[0];
+export const moreSpot = ({ more, berths }: StraitLayout, side: StraitSide) => {
+  const slot = more[side];
+  const ref = berths[0];
   const x0 = ref ? ref.x - ref.slot * GAP : 0;
   return { x: x0 + slot * GAP + MIST_GAP, z: sign(side) * (ROW_Z + LANE_NEAR + (slot % 2) * LANE_STEP) };
 };

@@ -73,10 +73,10 @@ export function addMistCurtains(scene: THREE.Scene, camera: THREE.PerspectiveCam
     camera.add(m);
     return { side, m };
   });
-  return (cam: THREE.PerspectiveCamera) => {
-    const halfH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * -CURTAIN_Z;
-    const halfW = halfH * cam.aspect;
-    const w = halfW * (cam.aspect > 1.4 ? 0.34 : 0.2);
+  return ({ fov, aspect }: THREE.PerspectiveCamera) => {
+    const halfH = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * -CURTAIN_Z;
+    const halfW = halfH * aspect;
+    const w = halfW * (aspect > 1.4 ? 0.34 : 0.2);
     forEach(curtains, ({ side, m }) => {
       m.scale.set(w, halfH * 2.2, 1);
       m.position.set(side * (halfW - w / 2), 0, CURTAIN_Z);

@@ -28,10 +28,11 @@ export function fitFeast(rig: FeastRig, root: THREE.Group, camera: THREE.Perspec
   const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
   const tagH = (em * TAG_PER_EM) / pxPerUnit;
   const extents = flatMap(
-    filter(rig.labels, (s) => s.visible),
+    filter(rig.labels, ({ visible }) => visible),
     (s) => {
       const at = s.getWorldPosition(new THREE.Vector3());
-      const halfW = (tagH * (s.userData.aspect as number)) / 2;
+      const { aspect }: { aspect?: number } = s.userData;
+      const halfW = (tagH * (aspect ?? 1)) / 2;
       return map([[-1, -1], [1, -1], [-1, 1], [1, 1]], ([i, j]) => at.clone().addScaledVector(right, i * halfW).addScaledVector(up, (j * tagH) / 2));
     }
   );

@@ -14,7 +14,7 @@ import { lab } from "./lab.styles";
 import { zig } from "./ZigzagLabs.styles";
 
 /** Lab 1 · the raking bench: pick an order, step the rake, and see which pans of the endless field already have a tally number. */
-export function ZigBenchCard({ config }: { config: ZigBenchConfig }) {
+export function ZigBenchCard({ config }: { readonly config: ZigBenchConfig }) {
   const [orderId, setOrderId] = useState<ZigOrderId>(config.start.order);
   const [pick, setPick] = useState<Pan>(config.start.pick);
   const play = useZigPlay(config.maxSteps, config.start.steps);
@@ -26,6 +26,19 @@ export function ZigBenchCard({ config }: { config: ZigBenchConfig }) {
     play.setSteps(0);
   };
 
+  const orderButtons = map(config.orders, ({ id, label }) => {
+    const chooseOrder = () => choose(id);
+    return (
+      <button key={id} type="button" onClick={chooseOrder} className={lab.toggle({ active: id === order.id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const playIcon = play.isRunning ? <Pause className="mr-1 inline h-3.5 w-3.5" /> : <Play className="mr-1 inline h-3.5 w-3.5" />;
+  const playLabel = play.isRunning ? config.pauseLabel : config.playLabel;
+  const stepOnce = () => play.setSteps(play.steps + 1);
+  const restartSteps = () => play.setSteps(0);
+  const changeSteps = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => play.setSteps(Number(target.value));
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -36,23 +49,19 @@ export function ZigBenchCard({ config }: { config: ZigBenchConfig }) {
 
       <div className={zig.row()}>
         <span className={lab.label()}>{config.ordersLabel}</span>
-        {map(config.orders, (o) => (
-          <button key={o.id} type="button" onClick={() => choose(o.id)} className={lab.toggle({ active: o.id === order.id })}>
-            <RichMathText text={o.label} />
-          </button>
-        ))}
+        {orderButtons}
       </div>
       <p className={zig.note()}><RichMathText text={order.note} /></p>
 
       <div className={zig.row()}>
-        <button type="button" onClick={play.toggle} className={lab.toggle({ active: play.running, outlined: true })}>
-          {play.running ? <Pause className="mr-1 inline h-3.5 w-3.5" /> : <Play className="mr-1 inline h-3.5 w-3.5" />}
-          {play.running ? config.pauseLabel : config.playLabel}
+        <button type="button" onClick={play.toggle} className={lab.toggle({ active: play.isRunning, outlined: true })}>
+          {playIcon}
+          {playLabel}
         </button>
-        <button type="button" onClick={() => play.setSteps(play.steps + 1)} disabled={play.steps >= config.maxSteps} className={lab.toggle({ outlined: true })}>
+        <button type="button" onClick={stepOnce} disabled={play.steps >= config.maxSteps} className={lab.toggle({ outlined: true })}>
           <StepForward className="mr-1 inline h-3.5 w-3.5" />{config.stepLabel}
         </button>
-        <button type="button" onClick={() => play.setSteps(0)} className={lab.toggle({ outlined: true })}>
+        <button type="button" onClick={restartSteps} className={lab.toggle({ outlined: true })}>
           <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{config.resetLabel}
         </button>
         <span className={lab.badge({ tone: "selection" })}>{fillSlots(config.stepsTemplate, { k: play.steps })}</span>
@@ -62,7 +71,7 @@ export function ZigBenchCard({ config }: { config: ZigBenchConfig }) {
         min={0}
         max={config.maxSteps}
         value={play.steps}
-        onChange={(e) => play.setSteps(Number(e.target.value))}
+        onChange={changeSteps}
         className={zig.slider()}
         aria-label={fillSlots(config.stepsTemplate, { k: play.steps })}
       />

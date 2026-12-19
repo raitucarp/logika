@@ -8,7 +8,7 @@ import { RichMathText } from "@/components/RichMathText";
 import type { CheckLine, CheckTone } from "./equ-check-lines";
 import { equ } from "./EquinumerosityLabs.styles";
 
-const Icon = ({ tone }: { tone: CheckTone }) =>
+const Icon = ({ tone }: { readonly tone: CheckTone }) =>
   match(tone)
     .with("ok", () => <CheckCircle2 className={equ.checkIcon({ tone })} />)
     .with("fail", () => <XCircle className={equ.checkIcon({ tone })} />)
@@ -16,20 +16,23 @@ const Icon = ({ tone }: { tone: CheckTone }) =>
     .exhaustive();
 
 /** The bench's three checks and its verdict: a bijection shows "sama banyak", whatever the size of the rows. */
-export function EquMatchChecks({ lines, bijective, yes, no, note }: { lines: CheckLine[]; bijective: boolean; yes: string; no: string; note: string }) {
+export function EquMatchChecks({ lines, isBijective, yes, no, note }: { readonly lines: CheckLine[]; readonly isBijective: boolean; readonly yes: string; readonly no: string; readonly note: string }) {
+  const checkRows = map(lines, ({ id, tone, label, text }) => (
+    <div key={id} className={equ.check({ tone })}>
+      <Icon tone={tone} />
+      <span>
+        <span className={equ.checkLabel()}>{label}</span>
+        <RichMathText text={text} />
+      </span>
+    </div>
+  ));
+  const verdictText = isBijective ? yes : no;
+  const failNote = !isBijective ? <p className={equ.note()}><RichMathText text={note} /></p> : null;
   return (
     <div className={equ.panel()}>
-      {map(lines, (l) => (
-        <div key={l.id} className={equ.check({ tone: l.tone })}>
-          <Icon tone={l.tone} />
-          <span>
-            <span className={equ.checkLabel()}>{l.label}</span>
-            <RichMathText text={l.text} />
-          </span>
-        </div>
-      ))}
-      <p className={equ.verdict({ ok: bijective })}><RichMathText text={bijective ? yes : no} /></p>
-      {!bijective && <p className={equ.note()}><RichMathText text={note} /></p>}
+      {checkRows}
+      <p className={equ.verdict({ ok: isBijective })}><RichMathText text={verdictText} /></p>
+      {failNote}
     </div>
   );
 }

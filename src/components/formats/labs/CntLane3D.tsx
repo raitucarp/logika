@@ -11,12 +11,12 @@ import { fitCamera, sizeLabels, worldCorners } from "./zig-three-fit";
 import { lab } from "./lab.styles";
 
 interface CntLane3DProps {
-  marks: string[];
-  tags: string[];
-  view: LaneView;
-  hint: string;
-  tag: string | null;
-  onPick: (x: number) => void;
+  readonly marks: string[];
+  readonly tags: string[];
+  readonly view: LaneView;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (x: number) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -48,7 +48,7 @@ export function CntLane3D({ marks, tags, view, hint, tag, onPick }: CntLane3DPro
         camera,
         targets: map(rigRef.current.houses, "hit"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.key === "number" ? (obj.userData.key as number) : null),
+        readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null),
         onHover: (key) => { hoverRef.current = key; },
         onPick: (key) => onPickRef.current(key),
       });
@@ -73,6 +73,7 @@ export function CntLane3D({ marks, tags, view, hint, tag, onPick }: CntLane3DPro
     sizeLabels(rig.labels, camera, domElement.clientHeight, labelPx(domElement.clientWidth));
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -87,7 +88,7 @@ export function CntLane3D({ marks, tags, view, hint, tag, onPick }: CntLane3DPro
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

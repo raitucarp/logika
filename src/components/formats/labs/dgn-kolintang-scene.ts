@@ -5,19 +5,19 @@ import { BAR_Y, OMA_Z, addHall, beatX, makeBar, makeMallet, makeRowFrame, rowLif
 
 export interface BarRig {
   /** Song row k (1-based; 0 is Oma's row) and beat n (1-based). */
-  k: number;
-  n: number;
-  bar: THREE.Mesh;
-  mat: THREE.MeshStandardMaterial;
+  readonly k: number;
+  readonly n: number;
+  readonly bar: THREE.Mesh;
+  readonly mat: THREE.MeshStandardMaterial;
 }
 
 export interface KolintangRig {
-  songs: number;
-  beats: number;
-  bars: BarRig[];
-  oma: BarRig[];
-  rowTags: PaiTag[];
-  mallet: THREE.Group;
+  readonly songs: number;
+  readonly beats: number;
+  readonly bars: BarRig[];
+  readonly oma: BarRig[];
+  readonly rowTags: PaiTag[];
+  readonly mallet: THREE.Group;
   /** Signature of the page painted on the bars. */
   bookSig: string;
   lastPlay: number;

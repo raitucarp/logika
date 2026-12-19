@@ -9,13 +9,13 @@ import { topClan, type PalPlacement } from "./pal-math";
 import { pal } from "./PairingAltLabs.styles";
 
 interface PalBenchReadoutProps {
-  config: PalBenchConfig;
-  names: PalNames;
-  plan: PalPlacement[];
-  count: number;
-  last: PalPlacement | null;
-  clan: number | null;
-  upcoming: PalPlacement[];
+  readonly config: PalBenchConfig;
+  readonly names: PalNames;
+  readonly plan: PalPlacement[];
+  readonly count: number;
+  readonly last: PalPlacement | null;
+  readonly clan: number | null;
+  readonly upcoming: PalPlacement[];
 }
 
 /** What Atuk Umar says as the canoe fills: who just sat where, the clan's seats so far, the formula, and what comes next. */
@@ -23,36 +23,38 @@ export function PalBenchReadout({ config, names, plan, count, last, clan, upcomi
   const clanName = (n: number) => fill(names.clanTemplate, { n });
   const listOf = (ps: PalPlacement[]) => map(ps, "seat").join(", ");
 
+  const lastBody = last === null ? (
+    <div className={pal.step({ tone: "plain" })}><RichMathText text={config.startLine} /></div>
+  ) : (
+    <>
+      <div className={pal.step({ tone: "result" })}>
+        <RichMathText text={fill(config.placeLine, { pair: fill(names.pairTemplate, { n: last.n, m: last.m }), seat: last.seat, slot: last.slot, clan: clanName(last.n) })} />
+      </div>
+      <div className={pal.step({ tone: "gold" })}>
+        <RichMathText
+          text={fill(config.formulaLine, { n: last.n, m: last.m, pow: 2 ** last.n, odd: 2 * last.m + 1, seat: last.seat, code: last.seat - 1 })}
+        />
+      </div>
+      <div className={pal.step({ tone: "plain" })}>
+        <RichMathText
+          text={fill(config.clanLine, { clan: clanName(last.n), list: listOf(filter(plan, ({ n, order }) => n === last.n && order < count)), pow: 2 ** last.n })}
+        />
+      </div>
+    </>
+  );
+  const nextBody = clan !== null ? (
+    <div className={pal.step({ tone: "plain" })}>
+      <RichMathText text={fill(config.nextLine, { clan: clanName(clan), list: listOf(upcoming) })} />
+    </div>
+  ) : (
+    <div className={pal.step({ tone: "result" })}>
+      <RichMathText text={fill(config.doneLine, { total: config.seats, top: topClan(config.seats) })} />
+    </div>
+  );
   return (
     <div className={pal.steps()}>
-      {last === null ? (
-        <div className={pal.step({ tone: "plain" })}><RichMathText text={config.startLine} /></div>
-      ) : (
-        <>
-          <div className={pal.step({ tone: "result" })}>
-            <RichMathText text={fill(config.placeLine, { pair: fill(names.pairTemplate, { n: last.n, m: last.m }), seat: last.seat, slot: last.slot, clan: clanName(last.n) })} />
-          </div>
-          <div className={pal.step({ tone: "gold" })}>
-            <RichMathText
-              text={fill(config.formulaLine, { n: last.n, m: last.m, pow: 2 ** last.n, odd: 2 * last.m + 1, seat: last.seat, code: last.seat - 1 })}
-            />
-          </div>
-          <div className={pal.step({ tone: "plain" })}>
-            <RichMathText
-              text={fill(config.clanLine, { clan: clanName(last.n), list: listOf(filter(plan, (p) => p.n === last.n && p.order < count)), pow: 2 ** last.n })}
-            />
-          </div>
-        </>
-      )}
-      {clan !== null ? (
-        <div className={pal.step({ tone: "plain" })}>
-          <RichMathText text={fill(config.nextLine, { clan: clanName(clan), list: listOf(upcoming) })} />
-        </div>
-      ) : (
-        <div className={pal.step({ tone: "result" })}>
-          <RichMathText text={fill(config.doneLine, { total: config.seats, top: topClan(config.seats) })} />
-        </div>
-      )}
+      {lastBody}
+      {nextBody}
     </div>
   );
 }

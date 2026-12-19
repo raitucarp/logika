@@ -20,7 +20,7 @@ import { red } from "./ReductionLabs.styles";
  * patterns f(Z₁), f(Z₂), …; Kak Ros records them, and the diagonal pattern (n fires iff n ∉ Zₙ) differs
  * from every row, so no list of sets can be complete.
  */
-export function RedBank3DCard({ config, names }: { config: RedBankConfig; names: RedNames }) {
+export function RedBank3DCard({ config, names }: { readonly config: RedBankConfig; readonly names: RedNames }) {
   const bank = useRedBank(config, names);
   const { state, count, rows, diagBits } = bank;
   const labels = useMemo(
@@ -30,16 +30,29 @@ export function RedBank3DCard({ config, names }: { config: RedBankConfig; names:
   const diagSet = listTex(filter(range(1, count + 1), (n) => diagBits[n - 1] === 1), true);
   const last = state.recorded - 1;
   const status = match(state)
-    .with({ diag: true }, () => fill(config.diagonalLine, { pattern: patternText(diagBits), set: diagSet }))
-    .when((s) => s.recorded === 0, () => config.idleLine)
-    .when((s) => s.recorded >= count, () => config.readyLine)
+    .with({ isDiagonalShown: true }, () => fill(config.diagonalLine, { pattern: patternText(diagBits), set: diagSet }))
+    .when(({ recorded }) => recorded === 0, () => config.idleLine)
+    .when(({ recorded }) => recorded >= count, () => config.readyLine)
     .otherwise(() => fill(config.rowLine, { k: last + 1, name: bank.presets[last]?.name ?? "", pattern: patternText(rows[last] ?? []) }));
-  const played = state.diag ? diagBits : rows[last];
+  const played = state.isDiagonalShown ? diagBits : rows[last];
   const tag =
     state.picked === null || !played
       ? null
-      : fill(played[state.picked - 1] === 1 ? config.pickedFire : config.pickedSilent, { row: labels[state.diag ? count : last] });
+      : fill(played[state.picked - 1] === 1 ? config.pickedFire : config.pickedSilent, { row: labels[state.isDiagonalShown ? count : last] });
 
+  const pickedTag = tag === null ? null : `${config.pickedPrefix} ${state.picked} · ${tag}`;
+  const diagClassName = red.step({ tone: state.isDiagonalShown ? "ok" : "fire" });
+  const differItems = map(range(1, count + 1), (k) => (
+    <li key={k} className={red.step({ tone: "plain" })}>
+      <RichMathText text={fill(config.differLine, { k, a: rows[k - 1]?.[k - 1] ?? 0, b: diagBits[k - 1] ?? 0 })} />
+    </li>
+  ));
+  const differList = state.isDiagonalShown ? (
+    <ul className="space-y-1">
+      {differItems}
+    </ul>
+  ) : null;
+  const conclusionLine = state.isDiagonalShown ? <p className={red.verdict({ ok: true })}><RichMathText text={config.conclusion} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -63,22 +76,14 @@ export function RedBank3DCard({ config, names }: { config: RedBankConfig; names:
         </button>
       </div>
 
-      <RedBank3D view={bank.view} labels={labels} hint={config.stageHint} tag={tag === null ? null : `${config.pickedPrefix} ${state.picked} · ${tag}`} onPick={bank.pick} />
+      <RedBank3D view={bank.view} labels={labels} hint={config.stageHint} tag={pickedTag} onPick={bank.pick} />
 
       <div className={red.layout()}>
-        <RedBankLedger config={config} names={names} presets={bank.presets} rows={rows} diagBits={diagBits} recorded={state.recorded} diag={state.diag} onRow={bank.setRow} />
+        <RedBankLedger config={config} names={names} presets={bank.presets} rows={rows} diagBits={diagBits} recorded={state.recorded} isDiagonalShown={state.isDiagonalShown} onRow={bank.setRow} />
         <div className={red.panel()}>
-          <p className={red.step({ tone: state.diag ? "ok" : "fire" })}><RichMathText text={status} /></p>
-          {state.diag && (
-            <ul className="space-y-1">
-              {map(range(1, count + 1), (k) => (
-                <li key={k} className={red.step({ tone: "plain" })}>
-                  <RichMathText text={fill(config.differLine, { k, a: rows[k - 1]?.[k - 1] ?? 0, b: diagBits[k - 1] ?? 0 })} />
-                </li>
-              ))}
-            </ul>
-          )}
-          {state.diag && <p className={red.verdict({ ok: true })}><RichMathText text={config.conclusion} /></p>}
+          <p className={diagClassName}><RichMathText text={status} /></p>
+          {differList}
+          {conclusionLine}
         </div>
       </div>
     </section>

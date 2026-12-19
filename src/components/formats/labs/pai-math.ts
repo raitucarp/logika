@@ -44,9 +44,9 @@ export const encodeSteps = (p: PaiDrawer) => {
 };
 
 /** How a named drawer's herb is mentioned after it (empty for drawers without a name). */
-export const herbOf = (names: PaiNames, p: PaiDrawer) => {
-  const herb = find(names.herbs, { n: p.n, m: p.m });
-  return herb ? fill(names.herbTemplate, { name: herb.name }) : "";
+export const herbOf = ({ herbs, herbTemplate }: PaiNames, { n, m }: PaiDrawer) => {
+  const herb = find(herbs, { n, m });
+  return herb ? fill(herbTemplate, { name: herb.name }) : "";
 };
 
 /** A code of the inner compartment k of drawer ⟨n, m⟩: g(g(n, m), k), which encodes ℕ³. */
@@ -74,9 +74,9 @@ export const keyOf = ({ n, m }: PaiDrawer) => `${n}:${m}`;
 
 /** Two drawers that share one code (each later drawer of a shared code paired with the first). */
 export interface PaiClash {
-  a: PaiDrawer;
-  b: PaiDrawer;
-  code: number;
+  readonly a: PaiDrawer;
+  readonly b: PaiDrawer;
+  readonly code: number;
 }
 
 /** What a rule does on a cabinet: the codes, the drawers sharing a code, and the numbers no drawer takes. */
@@ -85,7 +85,7 @@ export const testRule = (kind: PaiRuleKind, rows: number, cols: number) => {
   const coded = map(drawers, (p) => ({ ...p, code: codeBy(kind, p) }));
   const shared = filter(values(groupBy(coded, "code")), (g) => size(g) > 1);
   const clashes: PaiClash[] = sortBy(
-    flatMap(shared, (g) => map(g.slice(1), (b) => ({ a: { n: g[0].n, m: g[0].m }, b: { n: b.n, m: b.m }, code: b.code }))),
+    flatMap(shared, (g) => map(g.slice(1), ({ n, m, code }) => ({ a: { n: g[0].n, m: g[0].m }, b: { n, m }, code }))),
     "code"
   );
   const top = max(map(coded, "code")) ?? 0;

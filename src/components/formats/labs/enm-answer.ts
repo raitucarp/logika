@@ -8,25 +8,25 @@ export type DoorTone = "called" | "stray" | "missed" | "idle";
 export type BadgeTone = "called" | "stray" | "late" | "unknown" | "none";
 
 export interface DoorView {
-  x: number;
-  tone: DoorTone;
-  badge: { text: string; tone: BadgeTone };
+  readonly x: number;
+  readonly tone: DoorTone;
+  readonly badge: { text: string; tone: BadgeTone };
 }
 
 /** How one door of the gallery looks under a calling order: lit with its turn(s), skipped, or waiting forever. */
 export function doorView(rule: EnmRuleId, target: EnmTargetId, x: number, copy: EnmAnswersCopy): DoorView {
-  const member = inTarget(target, x);
+  const isMemberCell = inTarget(target, x);
   const at = positionOf(rule, x);
   const turns = take(turnsOf(rule, x, SEARCH), 3);
   return match(at)
     .with({ kind: "found" }, ({ n }) => ({
       x,
-      tone: member ? ("called" as const) : ("stray" as const),
-      badge: { text: fillSlots(copy.turnBadge, { n: turns.length ? join(turns, ",") : n }), tone: member ? ("called" as const) : ("stray" as const) },
+      tone: isMemberCell ? ("called" as const) : ("stray" as const),
+      badge: { text: fillSlots(copy.turnBadge, { n: turns.length ? join(turns, ",") : n }), tone: isMemberCell ? ("called" as const) : ("stray" as const) },
     }))
-    .with({ kind: "late" }, ({ k }) => ({ x, tone: member ? ("missed" as const) : ("idle" as const), badge: { text: fillSlots(copy.lateBadge, { k }), tone: "late" as const } }))
-    .with({ kind: "noFirst" }, () => ({ x, tone: member ? ("missed" as const) : ("idle" as const), badge: { text: copy.unknownBadge, tone: "unknown" as const } }))
-    .with({ kind: "missing" }, () => ({ x, tone: member ? ("missed" as const) : ("idle" as const), badge: { text: "", tone: "none" as const } }))
+    .with({ kind: "late" }, ({ k }) => ({ x, tone: isMemberCell ? ("missed" as const) : ("idle" as const), badge: { text: fillSlots(copy.lateBadge, { k }), tone: "late" as const } }))
+    .with({ kind: "noFirst" }, () => ({ x, tone: isMemberCell ? ("missed" as const) : ("idle" as const), badge: { text: copy.unknownBadge, tone: "unknown" as const } }))
+    .with({ kind: "missing" }, () => ({ x, tone: isMemberCell ? ("missed" as const) : ("idle" as const), badge: { text: "", tone: "none" as const } }))
     .exhaustive();
 }
 
@@ -41,9 +41,9 @@ export function answerFor(rule: EnmRuleId, target: EnmTargetId, x: number, copy:
     .with({ kind: "noFirst" }, () => fillSlots(copy.noFirst, { x }))
     .with({ kind: "missing" }, () => fillSlots(copy.missing, { x }))
     .exhaustive();
-  const member = inTarget(target, x);
-  const text = member ? line : `${line} ${fillSlots(copy.outside, { x })}`;
-  const tone: AnswerTone = at.kind === "found" && member ? "found" : "bad";
+  const isMemberCell = inTarget(target, x);
+  const text = isMemberCell ? line : `${line} ${fillSlots(copy.outside, { x })}`;
+  const tone: AnswerTone = at.kind === "found" && isMemberCell ? "found" : "bad";
   return { text, tone };
 }
 

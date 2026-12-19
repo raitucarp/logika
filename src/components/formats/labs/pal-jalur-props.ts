@@ -58,11 +58,11 @@ function hatOf(shape: PalShape, mat: THREE.Material) {
 export const clanMats = () => map(range(CLANS), (n) => std(clanHue3D(n), 0.55));
 
 export interface RowerMeshes {
-  group: THREE.Group;
-  legs: THREE.Group[];
-  body: THREE.Mesh;
-  hats: THREE.Mesh[];
-  paddle: THREE.Group;
+  readonly group: THREE.Group;
+  readonly legs: THREE.Group[];
+  readonly body: THREE.Mesh;
+  readonly hats: THREE.Mesh[];
+  readonly paddle: THREE.Group;
 }
 
 /** A rower on a thwart, facing the bow: body, head, one hat per clan shape (only one shows), legs and a paddle. */
@@ -98,7 +98,7 @@ export function makeHull(length: number) {
       const x = -length / 2 + (i / 40) * length;
       return new THREE.Vector2(x, (w / 2) * Math.sqrt(Math.max(0, 1 - ((2 * x) / length) ** 4)));
     });
-    return new THREE.Shape([...pts, ...map([...pts].reverse(), (p) => new THREE.Vector2(p.x, -p.y))]);
+    return new THREE.Shape([...pts, ...map([...pts].reverse(), ({ x, y }) => new THREE.Vector2(x, -y))]);
   };
   const slab = (w: number, depth: number, mat: THREE.Material, y: number) => {
     const geo = new THREE.ExtrudeGeometry(outline(w), { depth, bevelEnabled: false });

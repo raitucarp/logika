@@ -11,34 +11,38 @@ import { red } from "./ReductionLabs.styles";
 export const SLIP_MIME = "text/plain";
 
 interface RedBenchSlipProps {
-  arg: RedArgument;
-  chosen: boolean;
+  readonly arg: RedArgument;
+  readonly isChosen: boolean;
   /** null while the slip is still on the tray. */
-  right: boolean | null;
-  onChoose: (id: string) => void;
+  readonly isRight: boolean | null;
+  readonly onChoose: (id: string) => void;
 }
 
 /** One slip on the bench: drag it into a bin, or click it to open it. Once placed it shows whether the bin was right. */
-export function RedBenchSlip({ arg, chosen, right, onChoose }: RedBenchSlipProps) {
-  const tone = match({ right, chosen })
-    .with({ right: null, chosen: true }, () => "chosen" as const)
-    .with({ right: null }, () => "idle" as const)
-    .with({ right: true }, () => "right" as const)
+export function RedBenchSlip({ arg, isChosen, isRight, onChoose }: RedBenchSlipProps) {
+  const tone = match({ isRight, isChosen })
+    .with({ isRight: null, isChosen: true }, () => "chosen" as const)
+    .with({ isRight: null }, () => "idle" as const)
+    .with({ isRight: true }, () => "right" as const)
     .otherwise(() => "wrong" as const);
-  const Mark = right ? CheckCircle2 : XCircle;
+  const Mark = isRight ? CheckCircle2 : XCircle;
+  const startDrag = ({ dataTransfer }: React.DragEvent<HTMLButtonElement>) => dataTransfer.setData(SLIP_MIME, arg.id);
+  const chooseSlip = () => onChoose(arg.id);
+  const slipMark = isRight !== null ? <Mark className={red.mark({ right: isRight })} /> : null;
+  const slipTag = arg.tag ? <span className={red.slipTag()}>{arg.tag}</span> : null;
   return (
     <button
       type="button"
       draggable
-      onDragStart={(e) => e.dataTransfer.setData(SLIP_MIME, arg.id)}
-      onClick={() => onChoose(arg.id)}
-      className={red.slip({ tone, ring: chosen && right !== null })}
+      onDragStart={startDrag}
+      onClick={chooseSlip}
+      className={red.slip({ tone, ring: isChosen && isRight !== null })}
     >
       <span className="flex items-center gap-1.5">
-        {right !== null && <Mark className={red.mark({ right })} />}
+        {slipMark}
         <span><RichMathText text={arg.title} /></span>
       </span>
-      {arg.tag && <span className={red.slipTag()}>{arg.tag}</span>}
+      {slipTag}
     </button>
   );
 }

@@ -45,10 +45,10 @@ export const strangerOf = (k: number) => peel(peel(k, 2).rest, 3).rest;
 
 /** One rower taking a seat while the canoe fills: `order` counts placements from 0. */
 export interface PalPlacement extends PalRower {
-  seat: number;
-  order: number;
+  readonly seat: number;
+  readonly order: number;
   /** Which empty seat (1st, 3rd, 5th, …) of those left when the clan began. */
-  slot: number;
+  readonly slot: number;
 }
 
 /** Clan n takes the 1st, 3rd, 5th, … of the seats still empty; the 2nd, 4th, … are left for the clans after it. */
@@ -67,7 +67,7 @@ export const fillPlan = (total: number): PalPlacement[] =>
 /** How many placements finish the clan of placement k (to jump a whole clan forward). */
 export const clanEnd = (plan: PalPlacement[], k: number) => {
   const clan = plan[k]?.n;
-  return clan === undefined ? size(plan) : size(takeWhile(plan, (p) => p.n <= clan));
+  return clan === undefined ? size(plan) : size(takeWhile(plan, ({ n }) => n <= clan));
 };
 
 /** Seats of clan n among 1 … total: every 2ⁿ × odd number. */

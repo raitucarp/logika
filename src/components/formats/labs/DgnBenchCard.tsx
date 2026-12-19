@@ -14,9 +14,9 @@ import { lab } from "./lab.styles";
 import { dgn } from "./DiagonalLabs.styles";
 
 interface DgnBenchCardProps {
-  config: DgnBenchConfig;
-  names: DgnNames;
-  presets: DgnPreset[];
+  readonly config: DgnBenchConfig;
+  readonly names: DgnNames;
+  readonly presets: DgnPreset[];
 }
 
 /**
@@ -29,6 +29,15 @@ export function DgnBenchCard({ config, names, presets }: DgnBenchCardProps) {
   const { state, tune } = bench;
   const rows = size(state.book);
 
+  const presetButtons = map(presets, ({ id, label }) => {
+    const chooseThisPreset = () => bench.choosePreset(id);
+    return (
+      <button key={id} type="button" onClick={chooseThisPreset} className={lab.toggle({ active: state.presetId === id })}>
+        {label}
+      </button>
+    );
+  });
+  const addClassName = lab.toggle({ outlined: true, className: bench.canAdd ? "" : "opacity-50" });
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -39,11 +48,7 @@ export function DgnBenchCard({ config, names, presets }: DgnBenchCardProps) {
 
       <div className={dgn.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(presets, (p) => (
-          <button key={p.id} type="button" onClick={() => bench.choosePreset(p.id)} className={lab.toggle({ active: state.presetId === p.id })}>
-            {p.label}
-          </button>
-        ))}
+        {presetButtons}
         <button type="button" onClick={bench.shuffle} className={lab.toggle({ outlined: true })}>
           <Dices className="mr-1 inline h-3.5 w-3.5" />{config.randomLabel}
         </button>
@@ -74,7 +79,7 @@ export function DgnBenchCard({ config, names, presets }: DgnBenchCardProps) {
             <button type="button" onClick={bench.resetTune} className={lab.toggle({ outlined: true })}>
               <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{config.resetTuneLabel}
             </button>
-            <button type="button" onClick={bench.addTune} disabled={!bench.canAdd} className={lab.toggle({ outlined: true, className: bench.canAdd ? "" : "opacity-50" })}>
+            <button type="button" onClick={bench.addTune} disabled={!bench.canAdd} className={addClassName}>
               <BookPlus className="mr-1 inline h-3.5 w-3.5" /><RichMathText text={config.addLabel} />
             </button>
           </div>

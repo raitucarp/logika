@@ -9,18 +9,18 @@ import { optionById, pairById } from "./sbn-presets";
 export type SbnDirection = "forth" | "back";
 
 interface PlannerState {
-  pairId: string;
-  forthId: string;
-  backId: string;
+  readonly pairId: string;
+  readonly forthId: string;
+  readonly backId: string;
   /** Hand-edited berth tables of a small fleet (null = the chosen option's own). */
-  forthTable: number[] | null;
-  backTable: number[] | null;
+  readonly forthTable: number[] | null;
+  readonly backTable: number[] | null;
 }
 
-const fresh = (pair: SbnPairPreset): PlannerState => ({
-  pairId: pair.id,
-  forthId: head(pair.forth)?.id ?? "",
-  backId: head(pair.back)?.id ?? "",
+const fresh = ({ id, forth, back }: SbnPairPreset): PlannerState => ({
+  pairId: id,
+  forthId: head(forth)?.id ?? "",
+  backId: head(back)?.id ?? "",
   forthTable: null,
   backTable: null,
 });
@@ -29,8 +29,8 @@ const fresh = (pair: SbnPairPreset): PlannerState => ({
 const withTable = (rule: SbnRule, table: number[] | null): SbnRule => (table ? { kind: "table", table } : rule);
 
 /** Moves boat i (from 0) of a small fleet to the next berth of a harbour of `to.size` berths. */
-const bump = (rule: SbnRule, i: number, to: SbnFleet) =>
-  map(rule.table ?? [], (t, j) => (j === i ? (t % (to.size ?? 1)) + 1 : t));
+const bump = ({ table }: SbnRule, i: number, { size }: SbnFleet) =>
+  map(table ?? [], (t, j) => (j === i ? (t % (size ?? 1)) + 1 : t));
 
 /** The berth planner: a pair of fleets, a berthing each way (picked, or edited by hand for small fleets), and both crossings. */
 export function useSbnPlanner(config: SbnPlannerConfig, names: SbnNames) {
@@ -61,9 +61,9 @@ export function useSbnPlanner(config: SbnPlannerConfig, names: SbnNames) {
     gOpt,
     fView,
     gView,
-    small: pair.ternate.kind === "finite" && pair.tidore.kind === "finite",
-    editedForth: state.forthTable !== null,
-    editedBack: state.backTable !== null,
+    isSmall: pair.ternate.kind === "finite" && pair.tidore.kind === "finite",
+    isForthEdited: state.forthTable !== null,
+    isBackEdited: state.backTable !== null,
     choosePair,
     choose,
     edit,

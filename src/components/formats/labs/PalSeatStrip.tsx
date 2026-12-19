@@ -11,16 +11,33 @@ import { PalClanMark } from "./PalClanMark";
 import { pal } from "./PairingAltLabs.styles";
 
 interface PalSeatStripProps {
-  config: PalBenchConfig;
-  names: PalNames;
-  bySeat: Record<string, PalPlacement>;
-  count: number;
+  readonly config: PalBenchConfig;
+  readonly names: PalNames;
+  readonly bySeat: Record<string, PalPlacement>;
+  readonly count: number;
   /** The clan being seated now, whose next seats are drawn dashed. */
-  clan: number | null;
+  readonly clan: number | null;
 }
 
 /** The jalur seen from above: seats 1, 2, 3, … from the bow; a seated rower shows the mark of their clan. */
 export function PalSeatStrip({ config, names, bySeat, count, clan }: PalSeatStripProps) {
+  const seatBoxes = map(range(1, config.seats + 1), (seat) => {
+    const p = bySeat[String(seat)];
+    const isSeated = Boolean(p) && p.order < count;
+    const tone = match({ isSeated, p })
+      .when(() => isSeated && p.order === count - 1, () => "current" as const)
+      .when(() => isSeated, () => "filled" as const)
+      .when(() => Boolean(p) && p.n === clan, () => "next" as const)
+      .otherwise(() => "empty" as const);
+    const title = isSeated ? `${seat} · ⟨${p.n}, ${p.m}⟩ · ${fill(names.clanTemplate, { n: p.n })}` : String(seat);
+    const seatMark = isSeated ? <PalClanMark n={p.n} size={14} /> : <span className="h-3.5" />;
+    return (
+      <div key={seat} className={pal.seat({ tone })} title={title}>
+        <span>{seat}</span>
+        {seatMark}
+      </div>
+    );
+  });
   return (
     <div className={pal.river()}>
       <div className={pal.hull()}>
@@ -29,22 +46,7 @@ export function PalSeatStrip({ config, names, bySeat, count, clan }: PalSeatStri
           <span><RichMathText text={config.canoeCaption} /></span>
         </div>
         <div className={pal.seats()}>
-          {map(range(1, config.seats + 1), (seat) => {
-            const p = bySeat[String(seat)];
-            const seated = Boolean(p) && p.order < count;
-            const tone = match({ seated, p })
-              .when(() => seated && p.order === count - 1, () => "current" as const)
-              .when(() => seated, () => "filled" as const)
-              .when(() => Boolean(p) && p.n === clan, () => "next" as const)
-              .otherwise(() => "empty" as const);
-            const title = seated ? `${seat} · ⟨${p.n}, ${p.m}⟩ · ${fill(names.clanTemplate, { n: p.n })}` : String(seat);
-            return (
-              <div key={seat} className={pal.seat({ tone })} title={title}>
-                <span>{seat}</span>
-                {seated ? <PalClanMark n={p.n} size={14} /> : <span className="h-3.5" />}
-              </div>
-            );
-          })}
+          {seatBoxes}
         </div>
       </div>
     </div>

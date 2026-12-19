@@ -10,15 +10,16 @@ import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
 /** Labs of the "reduksi" topic: Iman's firing sheet (set ⇄ pattern), Wak Dolah's direction bench, and the 3D Kapuas bank. */
-export function ReductionLabs({ config, challenge }: { config?: ReductionLabConfig; challenge?: LabChallengeConfig }) {
+export function ReductionLabs({ config, challenge }: { readonly config?: ReductionLabConfig; readonly challenge?: LabChallengeConfig }) {
   if (!config) return null;
   const { names } = config;
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <RedConverterCard config={config.converter} names={names} />
       <RedBenchCard config={config.bench} />
       <RedBank3DCard config={config.bank} names={names} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }
