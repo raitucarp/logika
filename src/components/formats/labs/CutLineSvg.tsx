@@ -7,6 +7,7 @@ import { approxReal } from "./cut-real";
 import { spreadLabels } from "./cut-mark-labels";
 import type { QSet } from "./cut-set";
 import { useCutWidth } from "./use-cut-width";
+import { wordInk } from "./word-ink";
 
 export type CutTone = "water" | "gold" | "coral" | "slate";
 export const TONE: Record<CutTone, string> = { water: "#2a9d8f", gold: "#d49a1f", coral: "#e0603f", slate: "#1f4f6b" };
@@ -84,7 +85,7 @@ export function CutLineSvg({ rows, marks }: { readonly rows: CutRow[]; readonly 
     });
     return (
       <g key={`row-${i}`}>
-        <text x={8} y={rowY(i) + 5} fontSize={15} fontWeight="bold" fill={TONE[tone]}>
+        <text x={8} y={rowY(i) + 5} fontSize={15} fontWeight="bold" fill={wordInk(TONE[tone])}>
           {name}
           {rowSub}
         </text>
@@ -100,7 +101,7 @@ export function CutLineSvg({ rows, marks }: { readonly rows: CutRow[]; readonly 
       <g key={`mark-${k}`}>
         <path d={`M${x} ${rowY(row) - 8} l-5 -8 h10 z`} fill={TONE[tone]} stroke="#3b2414" strokeWidth={0.8} />
         {pinStem}
-        <text x={lx} y={labelY} textAnchor="middle" fontSize={13} fontWeight="bold" fill={TONE[tone]} strokeWidth={4} paintOrder="stroke" className="stroke-[#f3ead8] dark:stroke-[#22201a]">
+        <text x={lx} y={labelY} textAnchor="middle" fontSize={13} fontWeight="bold" fill={wordInk(TONE[tone])} strokeWidth={4} paintOrder="stroke" className="stroke-[#f3ead8] dark:stroke-[#22201a]">
           {text}
         </text>
       </g>

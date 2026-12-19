@@ -1,5 +1,6 @@
 import React from "react";
 import { uniq } from "lodash-es";
+import { wordInk } from "./word-ink";
 
 interface KuratowskiBoxesSvgProps {
   readonly first: string;
@@ -46,14 +47,14 @@ export function KuratowskiBoxesSvg({ first, second, outerLabel, firstLabel, seco
   const secondBox = !isCollapsed ? (
     <g>
       <rect x="230" y="62" width="250" height="104" rx="20" fill="rgba(15,118,110,0.1)" stroke={TEAL} strokeWidth="2.5" />
-      <text x="355" y="54" textAnchor="middle" fill={TEAL} fontSize="12" fontWeight="bold">{secondLabel}</text>
+      <text x="355" y="54" textAnchor="middle" fill={wordInk(TEAL)} fontSize="12" fontWeight="bold">{secondLabel}</text>
       {secondTokens}
     </g>
   ) : null;
   return (
     <svg viewBox="0 0 520 200" className="h-auto max-h-52 w-full" role="img" aria-label={outerLabel}>
       <rect x="8" y="22" width="504" height="170" rx="26" fill="rgba(217,155,38,0.08)" stroke={GOLD} strokeWidth="2.5" />
-      <text x="28" y="16" fill={GOLD} fontSize="13" fontWeight="bold">{outerLabel}</text>
+      <text x="28" y="16" fill={wordInk(GOLD)} fontSize="13" fontWeight="bold">{outerLabel}</text>
 
       <rect
         x={firstBoxX}
@@ -65,7 +66,7 @@ export function KuratowskiBoxesSvg({ first, second, outerLabel, firstLabel, seco
         stroke={CORAL}
         strokeWidth="2.5"
       />
-      <text x={firstLabelX} y="54" textAnchor="middle" fill={CORAL} fontSize="12" fontWeight="bold">
+      <text x={firstLabelX} y="54" textAnchor="middle" fill={wordInk(CORAL)} fontSize="12" fontWeight="bold">
         {firstLabel}
       </text>
       <Token x={firstTokenX} y={114} label={first} fill={CORAL} />

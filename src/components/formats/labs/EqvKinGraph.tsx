@@ -6,6 +6,7 @@ import type { EquivalenceHouse } from "@/data/schema/equivalence-lab";
 import { GRAPH, arcPath, loopPath, namePlacement, nodePositions, type Pt } from "./prop-graph-geometry";
 import { hasArrow, type Arrow } from "./eqv-relation-math";
 import { eqv } from "./EquivalenceLabs.styles";
+import { wordInk } from "./word-ink";
 
 interface EqvKinGraphProps {
   readonly houses: EquivalenceHouse[];
@@ -111,7 +112,7 @@ export function EqvKinGraph({ houses, rel, colorOf, hot = [], ghosts = [], selec
           strokeWidth={roofStrokeWidth}
           strokeLinejoin="round"
         />
-        <text x={p.x} y={p.y + 10} textAnchor="middle" fontSize="15" fontWeight="700" fontStyle="italic" fill={color}>
+        <text x={p.x} y={p.y + 10} textAnchor="middle" fontSize="15" fontWeight="700" fontStyle="italic" fill={wordInk(color)}>
           {h.id}
         </text>
         <text x={name.x} y={name.y} textAnchor={name.anchor} fontSize="11" fontWeight="600" fill="var(--ink-muted)">

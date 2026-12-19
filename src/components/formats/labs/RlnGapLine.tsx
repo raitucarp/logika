@@ -5,6 +5,7 @@ import { clamp, map, round, slice, zip } from "lodash-es";
 import { match } from "ts-pattern";
 import { approx, decimalText, rulerWindow, shortText, sideOf, type Frac } from "./rln-gap-math";
 import { useBoxWidth } from "./use-rln-width";
+import { wordInk } from "./word-ink";
 
 const H = 176;
 const LINE_Y = 112;
@@ -59,7 +60,7 @@ function MarkerTag(props: MarkerProps) {
     .with(1, () => `${props.text} ▶`)
     .otherwise(() => props.text);
   return (
-    <text x={tagX} y={y} textAnchor="middle" fontSize={14} fontWeight="bold" fill={props.tone} strokeWidth={5} paintOrder="stroke" className="stroke-[#f4e7cf] dark:stroke-[#2b2118]">
+    <text x={tagX} y={y} textAnchor="middle" fontSize={14} fontWeight="bold" fill={wordInk(props.tone)} strokeWidth={5} paintOrder="stroke" className="stroke-[#f4e7cf] dark:stroke-[#2b2118]">
       {text}
     </text>
   );
@@ -107,7 +108,7 @@ export function RlnGapLine({ zoom, cand, next, words }: RlnGapLineProps) {
       </g>
     );
   });
-  const negativeLabel = zoom === 0 ? <text x={EDGE} y={H - 8} fontSize={13} fill={TONE.inside} fontWeight="bold">{words.negative}</text> : null;
+  const negativeLabel = zoom === 0 ? <text x={EDGE} y={H - 8} fontSize={13} fill={wordInk(TONE.inside)} fontWeight="bold">{words.negative}</text> : null;
   const markerPins = map(markers, (m) => <MarkerPin key={m.row} {...m} />);
   const markerTags = map(markers, (m) => <MarkerTag key={m.row} {...m} />);
   return (

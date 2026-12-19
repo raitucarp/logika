@@ -54,9 +54,9 @@ export function VennPlaygroundCard({ config }: { readonly config: UnionsLabConfi
   const circleBX = isDisjoint ? 385 : 345;
   const labelAX = isDisjoint ? 115 : 150;
   const labelBX = isDisjoint ? 405 : 375;
-  const overlapLabel = !isDisjoint ? <text x="280" y="46" textAnchor="middle" fill="#D99B26" fontSize="13" fontWeight="bold">A ∩ B</text> : null;
+  const overlapLabel = !isDisjoint ? <text x="280" y="46" textAnchor="middle" className="fill-[#6b4a10] dark:fill-[#d99b26]" fontSize="13" fontWeight="bold">A ∩ B</text> : null;
   const onlyInAText = diffAB.length ? diffAB.join(", ") : "—";
-  const overlapMembers = !isDisjoint ? <text x="280" y="116" textAnchor="middle" fill="#D99B26" fontSize="18" fontWeight="bold">{interAB.join(", ")}</text> : null;
+  const overlapMembers = !isDisjoint ? <text x="280" y="116" textAnchor="middle" className="fill-[#6b4a10] dark:fill-[#d99b26]" fontSize="18" fontWeight="bold">{interAB.join(", ")}</text> : null;
   const onlyInBText = diffBA.length ? diffBA.join(", ") : "—";
   const resultCards = [
     { label: config.cards.union, tex: `A \\cup B = ${fmtSet(unionAB)}` },
@@ -89,8 +89,8 @@ export function VennPlaygroundCard({ config }: { readonly config: UnionsLabConfi
         <svg viewBox="0 0 560 220" className="h-auto max-h-56 w-full">
           <circle cx={circleAX} cy="110" r="88" fill="rgba(240,100,73,0.18)" stroke="#F06449" strokeWidth="2.5" />
           <circle cx={circleBX} cy="110" r="88" fill="rgba(15,118,110,0.18)" stroke="#0f766e" strokeWidth="2.5" />
-          <text x={labelAX} y="46" fill="#F06449" fontSize="14" fontWeight="bold">A \ B</text>
-          <text x={labelBX} y="46" fill="#0f766e" fontSize="14" fontWeight="bold">B \ A</text>
+          <text x={labelAX} y="46" className="fill-[#b43a29] dark:fill-[#f06449]" fontSize="14" fontWeight="bold">A \ B</text>
+          <text x={labelBX} y="46" className="fill-[#0f766e] dark:fill-[#2dd4bf]" fontSize="14" fontWeight="bold">B \ A</text>
           {overlapLabel}
           <text x="175" y="116" textAnchor="middle" fill="currentColor" fontSize="18" fontWeight="bold">{onlyInAText}</text>
           {overlapMembers}

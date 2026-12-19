@@ -10,6 +10,7 @@ import { RichMathText } from "@/components/RichMathText";
 import { surface } from "@/components/ui/recipes";
 import { lab } from "./lab.styles";
 import { numberLayers as s } from "./NumberLayersCard.styles";
+import { wordInk } from "./word-ink";
 
 const TAP_SHRINK = { scale: 0.95 };
 
@@ -77,13 +78,13 @@ export function NumberLayersCard({ config }: { readonly config: ImportantSetsLab
         <div className={surface({ variant: "canvas", radius: "2xl", padding: "sm", className: "lg:col-span-7" })}>
           <svg viewBox="0 0 560 270" className="h-auto w-full">
             <rect x="14" y="14" width="532" height="242" rx="28" fill={realFill} stroke="#49B6C6" strokeWidth={realStrokeWidth} />
-            <text x="34" y="42" fill="#49B6C6" fontSize="16" fontWeight="bold">{ringById("inR")?.label}</text>
+            <text x="34" y="42" fill={wordInk("#49B6C6")} fontSize="16" fontWeight="bold">{ringById("inR")?.label}</text>
             <rect x="44" y="52" width="472" height="186" rx="24" fill={rationalFill} stroke="#EBC163" strokeWidth={rationalStrokeWidth} />
-            <text x="64" y="78" fill="#D99B26" fontSize="16" fontWeight="bold">{ringById("inQ")?.label}</text>
+            <text x="64" y="78" fill={wordInk("#D99B26")} fontSize="16" fontWeight="bold">{ringById("inQ")?.label}</text>
             <rect x="78" y="88" width="404" height="132" rx="20" fill={integerFill} stroke="#68B88A" strokeWidth={integerStrokeWidth} />
-            <text x="98" y="114" fill="#2E8B57" fontSize="16" fontWeight="bold">{ringById("inZ")?.label}</text>
+            <text x="98" y="114" fill={wordInk("#2E8B57")} fontSize="16" fontWeight="bold">{ringById("inZ")?.label}</text>
             <rect x="116" y="124" width="328" height="78" rx="16" fill={naturalFill} stroke="#F06449" strokeWidth={naturalStrokeWidth} />
-            <text x="136" y="150" fill="#F06449" fontSize="16" fontWeight="bold">{ringById("inN")?.label}</text>
+            <text x="136" y="150" fill={wordInk("#F06449")} fontSize="16" fontWeight="bold">{ringById("inN")?.label}</text>
             <circle cx={dotX} cy={168} r="22" className="fill-primary" />
             <text x={dotX} y="174" textAnchor="middle" fill="#ffffff" fontSize="15" fontWeight="bold">
               {pickedNum.label}

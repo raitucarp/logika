@@ -8,7 +8,7 @@ export const mapChrome = {
   cartouche: cva(
     `pointer-events-none absolute left-3 top-3 z-20 max-w-[min(23rem,calc(100%-5.5rem))] rounded-2xl px-4 py-3 sm:left-5 sm:top-5 sm:px-5 sm:py-4 ${parchment}`
   ),
-  eyebrow: cva("text-[12px] font-bold uppercase tracking-[0.2em] text-[#b58124]"),
+  eyebrow: cva("text-[12px] font-bold uppercase tracking-[0.2em] text-[#825d1a]"),
   title: cva("mt-0.5 font-display text-2xl font-bold leading-tight sm:text-3xl"),
   lead: cva("mt-2 hidden text-[13px] leading-relaxed text-[#3d3a33] sm:block"),
   rule: cva("mt-2 h-px w-full bg-linear-to-r from-[#b58124]/70 via-[#b58124]/25 to-transparent"),

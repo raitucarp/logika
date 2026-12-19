@@ -80,7 +80,7 @@ export const lab = {
     defaultVariants: { active: false, shape: "mono", fill: "data", tone: "soft" },
   }),
   setLabel: cva("text-xs font-bold uppercase tracking-wider", {
-    variants: { set: { setA: "text-[#F06449]", setB: "text-[#0f766e] dark:text-[#2dd4bf]" } },
+    variants: { set: { setA: "text-[#b43a29] dark:text-[#f06449]", setB: "text-[#0f766e] dark:text-[#2dd4bf]" } },
   }),
   /** Equal / different verdict banner. */
   resultBanner: cva("flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4", {

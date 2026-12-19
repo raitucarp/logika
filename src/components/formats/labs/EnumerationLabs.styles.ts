@@ -29,7 +29,7 @@ export const enm = {
         called: "border-[#8a5a2b] bg-[#946232] text-white shadow-[0_0_0_3px_rgba(235,193,99,0.45)]",
         stray: "border-primary bg-[#946232] text-white",
         missed: "border-dashed border-primary bg-[#6b4a2b]/40 text-ink",
-        idle: "border-[#8a5a2b]/40 bg-[#6b4a2b]/15 text-ink-muted",
+        idle: "border-[#8a5a2b]/40 bg-[#6b4a2b]/15 text-ink-soft",
       },
       picked: { true: "ring-4 ring-secondary ring-offset-1 ring-offset-canvas", false: "" },
     },
