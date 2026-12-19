@@ -14,6 +14,7 @@ const STATIC_PAGES: ReadonlyArray<readonly [path: string, changeFrequency: Frequ
   ["/", "weekly", 1.0],
   ["/peta/", "weekly", 0.9],
   ["/jelajah/", "weekly", 0.9],
+  ["/kamus/", "weekly", 0.8],
   ["/profil/", "monthly", 0.6],
   ["/tentang/", "monthly", 0.7],
 ];

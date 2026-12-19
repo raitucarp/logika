@@ -41,6 +41,10 @@ Setiap bagian juga punya permainan isometriknya sendiri dengan latar Nusantara, 
 
 Di beranda, pilihan "Semua Bab Terbit" menampilkan setiap bab sebagai satu rak yang bisa digeser ke samping; memilih satu bab menampilkan seluruh bagiannya dalam kisi.
 
+## Kamus Simbol
+
+Halaman [Kamus Simbol](https://logika.raitucarp.name/kamus/) mengumpulkan 58 simbol dan 47 istilah dari kelima bab yang sudah terbuka. Setiap simbol disertai cara baca, arti singkat, dan padanan Inggrisnya, dan setiap entri menunjuk ke bagian yang memperkenalkannya. Pencariannya menerima nama Indonesia, nama Inggris, atau simbolnya langsung (misalnya `∩`).
+
 ## Gamifikasi
 
 - **Poin yang dinamis**: nilai setiap bagian dihitung dari naskah `.tex`-nya (banyaknya definisi, teorema, bukti, contoh, rumus, dan kata) dan dari kedalaman babnya di pohon prasyarat. Bagian yang padat dan letaknya jauh di pohon bernilai lebih tinggi, tetapi setiap format tetap bernilai paling sedikit sebesar nilai dasarnya. Halaman tahap menampilkan nilai seluruh tahap dan setiap bab, sedangkan kartu bagian dan kartu format menampilkan nilainya sendiri.
@@ -80,7 +84,7 @@ Buka `http://localhost:3000`.
 | `npm run lint` | Pemeriksaan ESLint |
 | `npm run check:lines` | Memastikan setiap berkas kode di bawah 150 baris |
 | `npm test` | Test unit dan snapshot (Vitest) untuk logika poin, lencana, kurikulum, SEO, dan teks LLM |
-| `npm run test:e2e` | Membangun situs, lalu test end-to-end di Chromium (Playwright): rute, permainan, diorama, gamifikasi, SEO |
+| `npm run test:e2e` | Membangun situs, lalu test end-to-end di Chromium (Playwright): rute, permainan, diorama, gamifikasi, kamus, SEO |
 | `npm run test:e2e:baseline` | Membangun situs, lalu mengambil ulang gambar acuan diorama dari kode saat ini |
 | `npm run build:world` | Menggambar ulang peta Benua Nalar dari `src/data/catalog/world.json` |
 | `node scripts/curriculum/build-curriculum.mjs` | Membangun ulang graf kurikulum dari naskah Open Logic di folder `OpenLogic/` (salinan lokal, tidak ikut repo) |
@@ -101,12 +105,13 @@ Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub 
 
 ```
 src/
-  app/              Halaman dan rute (beranda, peta, jelajah, profil, tentang, materi)
+  app/              Halaman dan rute (beranda, peta, jelajah, kamus, profil, tentang, materi)
   components/
     formats/        Tampilan ke-17 bentuk materi
     games/          Permainan isometrik; engine/ berisi mesin three.js bersama
     assembly3d/     Diorama Panduan Rakit (three.js)
     home/           Beranda: panorama dan penjelajah topik
+    glossary/       Kamus Simbol: pencarian dan kartu entri
     profile/        Profil: lencana, gelar, dan pohon kemahiran
     ...             Komponen antarmuka lain (peta, footer, dll.)
   data/
@@ -115,6 +120,7 @@ src/
     games/          Babak dan teks setiap permainan
     curriculum/     Graf prasyarat bab hasil skrip + lapisan kurasinya
     gamification/   Lencana, gelar, dan metadatanya
+    glossary/       Simbol dan istilah Kamus Simbol, satu berkas per bab
     copy/           Seluruh teks antarmuka
   lib/              Utilitas, SEO, logika poin, dan penguasaan kurikulum
   store/            State global (Jotai)

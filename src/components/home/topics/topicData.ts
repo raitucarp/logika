@@ -1,6 +1,7 @@
 import { findIndex } from "lodash-es";
 import { getSectionUrl, OPENLOGIC_PARTS, type PartNode } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
+import { foldText } from "@/lib/fold-text";
 import { sectionPotential } from "@/lib/gamification/points";
 
 const copy = pagesCopy.home.topics;
@@ -36,8 +37,6 @@ export interface TopicCardData {
   haystack: string;
 }
 
-const COMBINING_MARK = /\p{M}/gu;
-export const foldText = (text: string) => text.normalize("NFD").replace(COMBINING_MARK, "").toLowerCase();
 const gateOf = ({ order }: PartNode) => `${gateWord} ${ordinals[order - 1] ?? order}`;
 const soonHeading = (name: string) => headingSoon.replace("{name}", name);
 const liveHeading = (name: string) => headingLive.replace("{name}", name);

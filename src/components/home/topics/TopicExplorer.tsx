@@ -4,11 +4,12 @@ import React, { useDeferredValue, useRef, useState } from "react";
 import { AppLink } from "@/components/ui/primitives";
 import { heading } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
+import { foldText } from "@/lib/fold-text";
 import { ScopeMenu } from "./ScopeMenu";
 import { TopicShelfBody } from "./TopicShelfBody";
 import { topics as s } from "./TopicExplorer.styles";
 import { TopicToolbar } from "./TopicToolbar";
-import { ALL_SCOPE, foldText, type TopicCardData, type TopicScope } from "./topicData";
+import { ALL_SCOPE, type TopicCardData, type TopicScope } from "./topicData";
 import { useTopicLayout } from "./useTopicLayout";
 
 const { topicsAllLink } = pagesCopy.home;

@@ -25,9 +25,10 @@ export const siteHeader = {
   /** The topic menu in it may shrink, so the bar never outgrows the screen. */
   nav: cva("hidden min-w-0 items-center gap-1.5 lg:flex"),
   navLink: cva(
-    "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+    "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 xl:px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-black/5 dark:hover:bg-white/5"
   ),
-  navIcon: cva("h-4 w-4 shrink-0", {
+  /** Small laptops have room for the words only. */
+  navIcon: cva("hidden h-4 w-4 shrink-0 xl:block", {
     variants: { icon: { map: "text-primary", compass: "text-secondary" } },
   }),
   stats: cva(

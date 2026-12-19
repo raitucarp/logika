@@ -2,7 +2,7 @@ import { FORMAT_SEQUENCE, OPENLOGIC_PARTS, getLiveSections, getSectionUrl, type 
 import type { SectionNode } from "@/data/catalog/types";
 import { getGameBySection } from "@/data/games";
 
-export const STATIC_PATHS = ["/", "/peta/", "/jelajah/", "/profil/", "/tentang/"];
+export const STATIC_PATHS = ["/", "/peta/", "/jelajah/", "/kamus/", "/profil/", "/tentang/"];
 
 export const LIVE_SECTIONS = getLiveSections();
 

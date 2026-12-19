@@ -91,6 +91,7 @@ export function normalizeInlineLatex(raw: string): string {
     .replace(/\\Pow\{([^}]+)\}/g, "℘($1)")
     .replace(/\\wp/g, "℘")
     .replace(/\\phi/g, "φ")
+    .replace(/\\psi/g, "ψ")
     .replace(/\\lnot|\\neg/g, "¬")
     .replace(/\\nmid/g, "∤")
     .replace(/\\preccurlyeq/g, "≼")
