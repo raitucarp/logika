@@ -1,7 +1,9 @@
 import React from "react";
 import { match } from "ts-pattern";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import pagesCopy from "@/data/copy/pages.json";
+import { SITE_ROUTES } from "@/data/routes";
 import { TopicCard } from "./TopicCard";
 import { TopicRows } from "./TopicRows";
 import { topics as s } from "./TopicExplorer.styles";
@@ -20,6 +22,35 @@ export const shelfViewOf = (scope: TopicScope, shownCount: number): ShelfView =>
     .with({ hasCards: true }, () => "grid" as const)
     .otherwise(() => "nothing" as const);
 
+/** A chapter not open yet: what it will hold, and where to look meanwhile. */
+const SoonNote = ({ scope }: { readonly scope: TopicScope }) => (
+  <div className={s.empty()}>
+    <p className={s.emptyTitle()}>{soonTitle}</p>
+    <p className={s.emptyBody()}>{scope.description}</p>
+    <AppLink href={SITE_ROUTES.catalog} className={s.emptyAction()}>
+      {soonCta}
+    </AppLink>
+  </div>
+);
+
+function TopicGrid({ shownCards, layout }: Pick<ShelfBodyProps, "shownCards" | "layout">) {
+  const topicCards = shownCards.map((card) => <TopicCard key={card.id} card={card} layout={layout} />);
+  return <div className={s.grid({ layout })}>{topicCards}</div>;
+}
+
+/** No topic holds every searched word; one press clears the search. */
+function NothingFound({ query, clearQuery }: Pick<ShelfBodyProps, "query" | "clearQuery">) {
+  const nothingFoundLine = emptyTemplate.replace("{q}", query.trim());
+  return (
+    <div className={s.empty()}>
+      <p className={s.emptyBody()}>{nothingFoundLine}</p>
+      <button type={BUTTON_TYPE} onClick={clearQuery} className={s.emptyAction()}>
+        {searchClear}
+      </button>
+    </div>
+  );
+}
+
 interface ShelfBodyProps {
   readonly scope: TopicScope;
   readonly scopes: TopicScope[];
@@ -32,30 +63,9 @@ interface ShelfBodyProps {
 
 export function TopicShelfBody({ scope, scopes, shownCards, layout, query, openChapter, clearQuery }: ShelfBodyProps) {
   return match(shelfViewOf(scope, shownCards.length))
-    .with("soon", () => (
-      <div className={s.empty()}>
-        <p className={s.emptyTitle()}>{soonTitle}</p>
-        <p className={s.emptyBody()}>{scope.description}</p>
-        <AppLink href="/jelajah/" className={s.emptyAction()}>
-          {soonCta}
-        </AppLink>
-      </div>
-    ))
+    .with("soon", () => <SoonNote scope={scope} />)
     .with("rows", () => <TopicRows scopes={scopes} cards={shownCards} layout={layout} onSeeAll={openChapter} />)
-    .with("grid", () => {
-      const topicCards = shownCards.map((card) => <TopicCard key={card.id} card={card} layout={layout} />);
-      return <div className={s.grid({ layout })}>{topicCards}</div>;
-    })
-    .with("nothing", () => {
-      const nothingFoundLine = emptyTemplate.replace("{q}", query.trim());
-      return (
-        <div className={s.empty()}>
-          <p className={s.emptyBody()}>{nothingFoundLine}</p>
-          <button type="button" onClick={clearQuery} className={s.emptyAction()}>
-            {searchClear}
-          </button>
-        </div>
-      );
-    })
+    .with("grid", () => <TopicGrid shownCards={shownCards} layout={layout} />)
+    .with("nothing", () => <NothingFound query={query} clearQuery={clearQuery} />)
     .exhaustive();
 }

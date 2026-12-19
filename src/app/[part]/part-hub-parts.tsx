@@ -9,22 +9,32 @@ import { partHub as s } from "./page.styles";
 const { part: partCopy } = pagesCopy;
 const { stagePrefix, partPointsPrefix, sectionPointsPrefix, sectionPointsUnit, chapterPrefix, liveLabel, soonLabel } =
   partCopy;
-const HERO_CLASS_NAME = surface({ ambient: true, radius: "hero", padding: "lg", className: s.hero() });
-const CHAPTER_CLASS_NAME = surface({ padding: "lg", className: "space-y-5" });
-const STAGE_CLASS_NAME = eyebrow({ layout: "text", weight: "bold" });
+const CLASS_NAMES = {
+  hero: surface({ ambient: true, radius: "hero", padding: "lg", className: s.hero() }),
+  heroCopy: "space-y-3 lg:col-span-7",
+  heroMedia: "lg:col-span-5",
+  heroTitle: "font-display text-4xl font-bold sm:text-5xl",
+  heroDescription: text({ size: "base" }),
+  stage: eyebrow({ layout: "text", weight: "bold" }),
+  points: pill({ tone: "gold" }),
+  chapter: surface({ padding: "lg", className: "space-y-5" }),
+  chapterTitle: "mt-0.5 font-display text-2xl font-bold",
+  chapterStatus: "text-xs font-semibold text-ink-muted",
+  chapterDescription: text({ leading: "none" }),
+} as const;
 
 /** The points the whole part can still give, when it gives any. */
 function PartPoints({ part }: { readonly part: PartNode }) {
   const potential = partPotential(part);
   if (potential <= 0) return null;
   const pointsLine = `${partPointsPrefix} ${formatPointCount(potential)} ${sectionPointsUnit}`;
-  return <p className={pill({ tone: "gold" })}>{pointsLine}</p>;
+  return <p className={CLASS_NAMES.points}>{pointsLine}</p>;
 }
 
 function PartHeroImage({ heroImage, title }: { readonly heroImage?: string; readonly title: string }) {
   if (!heroImage) return null;
   return (
-    <div className="lg:col-span-5">
+    <div className={CLASS_NAMES.heroMedia}>
       <img src={heroImage} alt={title} className={s.heroImage()} />
     </div>
   );
@@ -35,11 +45,11 @@ export function PartHero({ part }: { readonly part: PartNode }) {
   const { order, realmName, title, description, heroImage } = part;
   const stageLine = `${stagePrefix} ${String(order).padStart(2, "0")} · ${realmName}`;
   return (
-    <header className={HERO_CLASS_NAME}>
-      <div className="space-y-3 lg:col-span-7">
-        <span className={STAGE_CLASS_NAME}>{stageLine}</span>
-        <h1 className="font-display text-4xl font-bold sm:text-5xl">{title}</h1>
-        <p className={text({ size: "base" })}>{description}</p>
+    <header className={CLASS_NAMES.hero}>
+      <div className={CLASS_NAMES.heroCopy}>
+        <span className={CLASS_NAMES.stage}>{stageLine}</span>
+        <h1 className={CLASS_NAMES.heroTitle}>{title}</h1>
+        <p className={CLASS_NAMES.heroDescription}>{description}</p>
         <PartPoints part={part} />
       </div>
       <PartHeroImage heroImage={heroImage} title={title} />
@@ -67,21 +77,26 @@ function ChapterSections({ chapter: { sections }, fallbackImg }: Omit<ChapterPan
   return <div className={s.sectionGrid()}>{sectionCards}</div>;
 }
 
-/** One chapter of the part: its number, title, status, description and topic cards. */
-export function ChapterPanel({ chapter, chapterNumber, fallbackImg }: ChapterPanelProps) {
+/** The chapter's number and title beside its status and points. */
+function ChapterHead({ chapter, chapterNumber }: Omit<ChapterPanelProps, "fallbackImg">) {
   const chapterLabel = `${chapterPrefix} ${chapterNumber}`;
   const statusLine = chapterStatusLineOf(chapter);
   return (
-    <section className={CHAPTER_CLASS_NAME}>
-      <div className={s.chapterHead()}>
-        <div>
-          <span className={s.chapterLabel()}>{chapterLabel}</span>
-          <h2 className="mt-0.5 font-display text-2xl font-bold">{chapter.title}</h2>
-        </div>
-        <span className="text-xs font-semibold text-ink-muted">{statusLine}</span>
+    <div className={s.chapterHead()}>
+      <div>
+        <span className={s.chapterLabel()}>{chapterLabel}</span>
+        <h2 className={CLASS_NAMES.chapterTitle}>{chapter.title}</h2>
       </div>
-      <p className={text({ leading: "none" })}>{chapter.description}</p>
-      <ChapterSections chapter={chapter} fallbackImg={fallbackImg} />
-    </section>
+      <span className={CLASS_NAMES.chapterStatus}>{statusLine}</span>
+    </div>
   );
 }
+
+/** One chapter of the part: its number, title, status, description and topic cards. */
+export const ChapterPanel = ({ chapter, chapterNumber, fallbackImg }: ChapterPanelProps) => (
+  <section className={CLASS_NAMES.chapter}>
+    <ChapterHead chapter={chapter} chapterNumber={chapterNumber} />
+    <p className={CLASS_NAMES.chapterDescription}>{chapter.description}</p>
+    <ChapterSections chapter={chapter} fallbackImg={fallbackImg} />
+  </section>
+);

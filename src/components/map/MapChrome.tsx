@@ -8,6 +8,8 @@ import {
   PiMinusBold,
   PiPlusBold,
 } from "react-icons/pi";
+import type { IconType } from "react-icons";
+import { BUTTON_TYPE, ICON_SIZES, IS_HIDDEN_FROM_READERS, KEEPS_MAP_STILL } from "@/components/ui/attributes";
 import pagesCopy from "@/data/copy/pages.json";
 import type { CameraApi } from "./useMapCamera";
 import { mapChrome as s } from "./MapChrome.styles";
@@ -40,21 +42,26 @@ function useFrameFullscreen(frame: FrameRef) {
   return { canFullscreen, isFullscreen, toggleFullscreen };
 }
 
+interface ControlButtonProps {
+  readonly label: string;
+  readonly Icon: IconType;
+  readonly iconClassName?: string;
+  readonly onPress: () => void;
+}
+
+const ControlButton = ({ label, Icon, iconClassName = ICON_SIZES.md, onPress }: ControlButtonProps) => (
+  <button type={BUTTON_TYPE} className={s.control()} onClick={onPress} aria-label={label}>
+    <Icon className={iconClassName} />
+  </button>
+);
+
 /** The fullscreen button, where the browser allows it: enter or leave, by the current state. */
 function FullscreenButton({ frame }: { readonly frame: FrameRef }) {
   const { canFullscreen, isFullscreen, toggleFullscreen } = useFrameFullscreen(frame);
   if (!canFullscreen) return null;
   const fullscreenAria = isFullscreen ? m.exitFullscreenAria : m.fullscreenAria;
-  const fullscreenIcon = isFullscreen ? (
-    <PiArrowsInSimpleBold className="h-4 w-4" />
-  ) : (
-    <PiArrowsOutSimpleBold className="h-4 w-4" />
-  );
-  return (
-    <button type="button" className={s.control()} onClick={toggleFullscreen} aria-label={fullscreenAria}>
-      {fullscreenIcon}
-    </button>
-  );
+  const FullscreenIcon = isFullscreen ? PiArrowsInSimpleBold : PiArrowsOutSimpleBold;
+  return <ControlButton label={fullscreenAria} Icon={FullscreenIcon} onPress={toggleFullscreen} />;
 }
 
 interface MapChromeProps {
@@ -62,45 +69,57 @@ interface MapChromeProps {
   readonly frame: FrameRef;
 }
 
-/** Title cartouche, zoom and fullscreen controls, and the legend: everything printed over the map. */
-export const MapChrome = memo(function MapChrome({ api, frame }: MapChromeProps) {
+const MapCartouche = () => (
+  <header className={s.cartouche()}>
+    <span className={s.eyebrow()}>{peta.eyebrow}</span>
+    <h1 className={s.title()}>{peta.heading}</h1>
+    <div className={s.rule()} />
+    <p className={s.lead()}>{peta.lead}</p>
+  </header>
+);
+
+/** Zoom in, zoom out, back to the first view, and fullscreen. */
+function MapControls({ api, frame }: MapChromeProps) {
   const zoomIn = () => api.zoomBy(ZOOM_STEP);
   const zoomOut = () => api.zoomBy(1 / ZOOM_STEP);
   const resetView = () => api.reset();
 
   return (
+    <div className={s.controls()} {...KEEPS_MAP_STILL}>
+      <ControlButton label={m.zoomInAria} Icon={PiPlusBold} onPress={zoomIn} />
+      <ControlButton label={m.zoomOutAria} Icon={PiMinusBold} onPress={zoomOut} />
+      <ControlButton label={m.resetAria} Icon={PiCompassRoseDuotone} iconClassName={ICON_SIZES.lg} onPress={resetView} />
+      <FullscreenButton frame={frame} />
+    </div>
+  );
+}
+
+interface LegendRowProps {
+  readonly label: string;
+  readonly markClassName: string;
+}
+
+const LegendRow = ({ label, markClassName }: LegendRowProps) => (
+  <span className={s.legendRow()}>
+    <span className={markClassName} /> {label}
+  </span>
+);
+
+const MapLegend = () => (
+  <div className={s.legend()} aria-hidden={IS_HIDDEN_FROM_READERS}>
+    <LegendRow label={m.legendLive} markClassName={s.legendLive()} />
+    <LegendRow label={m.legendLocked} markClassName={s.legendLocked()} />
+    <LegendRow label={m.legendRoute} markClassName={s.legendRoute()} />
+  </div>
+);
+
+/** Title cartouche, zoom and fullscreen controls, and the legend: everything printed over the map. */
+export const MapChrome = memo(function MapChrome({ api, frame }: MapChromeProps) {
+  return (
     <>
-      <header className={s.cartouche()}>
-        <span className={s.eyebrow()}>{peta.eyebrow}</span>
-        <h1 className={s.title()}>{peta.heading}</h1>
-        <div className={s.rule()} />
-        <p className={s.lead()}>{peta.lead}</p>
-      </header>
-
-      <div className={s.controls()} data-map-ui>
-        <button type="button" className={s.control()} onClick={zoomIn} aria-label={m.zoomInAria}>
-          <PiPlusBold className="h-4 w-4" />
-        </button>
-        <button type="button" className={s.control()} onClick={zoomOut} aria-label={m.zoomOutAria}>
-          <PiMinusBold className="h-4 w-4" />
-        </button>
-        <button type="button" className={s.control()} onClick={resetView} aria-label={m.resetAria}>
-          <PiCompassRoseDuotone className="h-5 w-5" />
-        </button>
-        <FullscreenButton frame={frame} />
-      </div>
-
-      <div className={s.legend()} aria-hidden="true">
-        <span className={s.legendRow()}>
-          <span className={s.legendLive()} /> {m.legendLive}
-        </span>
-        <span className={s.legendRow()}>
-          <span className={s.legendLocked()} /> {m.legendLocked}
-        </span>
-        <span className={s.legendRow()}>
-          <span className={s.legendRoute()} /> {m.legendRoute}
-        </span>
-      </div>
+      <MapCartouche />
+      <MapControls api={api} frame={frame} />
+      <MapLegend />
     </>
   );
 });

@@ -8,6 +8,10 @@ import { GameOverlay } from "./GameOverlay";
 import { GameViewport } from "./GameViewport";
 import { useGamePlay } from "./use-game-play";
 
+const ROOT_CLASS_NAME = "space-y-6";
+const SCROLL_TO_BOARD = { behavior: "smooth", block: "center" } as const;
+const SCROLL_TO_TOP = { top: 0, behavior: "smooth" } as const;
+
 interface IsoGameShellProps {
   readonly game: GameDefinition;
 }
@@ -22,12 +26,12 @@ export function IsoGameShell({ game }: IsoGameShellProps) {
 
   const selectLevel = (nextIndex: number) => {
     chooseLevel(nextIndex);
-    boardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    boardRef.current?.scrollIntoView(SCROLL_TO_BOARD);
   };
   const selectNextLevel = () => selectLevel(levelIndex + 1);
   const returnToMenu = () => {
     showBriefing();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(SCROLL_TO_TOP);
   };
 
   const hudProps = { objective: level.objective, levelNumber, levelCount, items: hudItems, toast };
@@ -40,7 +44,7 @@ export function IsoGameShell({ game }: IsoGameShellProps) {
   );
 
   return (
-    <div className="space-y-6">
+    <div className={ROOT_CLASS_NAME}>
       <GameIntro game={game} progress={progress} currentIndex={levelIndex} onSelect={selectLevel} />
       <div ref={boardRef}>
         <GameViewport {...viewportProps}>{boardCover}</GameViewport>

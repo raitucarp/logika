@@ -4,6 +4,7 @@ import React, { useDeferredValue, useRef, useState } from "react";
 import { AppLink } from "@/components/ui/primitives";
 import { heading } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
+import { SITE_ROUTES } from "@/data/routes";
 import { foldText } from "@/lib/fold-text";
 import { ScopeMenu } from "./ScopeMenu";
 import { TopicShelfBody } from "./TopicShelfBody";
@@ -40,6 +41,32 @@ function LiveToolbar({ isLive, ...toolbarProps }: React.ComponentProps<typeof To
   return <TopicToolbar {...toolbarProps} />;
 }
 
+interface ShelfHeaderProps {
+  readonly scopes: TopicScope[];
+  readonly scope: TopicScope;
+  readonly onPick: (key: string) => void;
+}
+
+/** Which chapter the shelf shows, the menu to change it, and a link to the whole catalog. */
+function ShelfHeader({ scopes, scope, onPick }: ShelfHeaderProps) {
+  const { gate, heading: scopeHeading } = scope;
+  const gateLine = `${gate} ·`;
+  return (
+    <div className={s.header()}>
+      <div>
+        <div className={s.eyebrow()}>
+          <span>{gateLine}</span>
+          <ScopeMenu scopes={scopes} current={scope} onPick={onPick} />
+        </div>
+        <h2 className={HEADING_CLASS_NAME}>{scopeHeading}</h2>
+      </div>
+      <AppLink href={SITE_ROUTES.catalog} className={s.allLink()}>
+        {topicsAllLink}
+      </AppLink>
+    </div>
+  );
+}
+
 /** The topic shelf: pick a chapter from any stage, search within it, and set how wide it runs. */
 export function TopicExplorer({ scopes, cards, initialScope }: Props) {
   const [scopeKey, setScopeKey] = useState(initialScope);
@@ -47,32 +74,19 @@ export function TopicExplorer({ scopes, cards, initialScope }: Props) {
   const [layout, setLayout] = useTopicLayout();
   const shelfRef = useRef<HTMLElement>(null);
   const { scope, shownCards } = useShownTopics(scopes, cards, scopeKey, query);
-  const { gate, heading: scopeHeading, live: isLive } = scope;
 
   const openChapter = (key: string) => {
     setScopeKey(key);
     shelfRef.current?.scrollIntoView(SCROLL_TO_SHELF);
   };
   const clearQuery = () => setQuery("");
-  const gateLine = `${gate} ·`;
 
   return (
     <section ref={shelfRef} className={s.section({ layout })}>
-      <div className={s.header()}>
-        <div>
-          <div className={s.eyebrow()}>
-            <span>{gateLine}</span>
-            <ScopeMenu scopes={scopes} current={scope} onPick={setScopeKey} />
-          </div>
-          <h2 className={HEADING_CLASS_NAME}>{scopeHeading}</h2>
-        </div>
-        <AppLink href="/jelajah/" className={s.allLink()}>
-          {topicsAllLink}
-        </AppLink>
-      </div>
+      <ShelfHeader scopes={scopes} scope={scope} onPick={setScopeKey} />
 
       <LiveToolbar
-        isLive={isLive}
+        isLive={scope.live}
         query={query}
         onQuery={setQuery}
         layout={layout}

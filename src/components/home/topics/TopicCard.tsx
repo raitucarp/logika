@@ -1,6 +1,7 @@
 import React from "react";
 import { GiSparkles } from "react-icons/gi";
 import { PiArrowRightBold } from "react-icons/pi";
+import { ICON_SIZES, IS_HIDDEN_FROM_READERS, LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { coverImage, imageScrim, pill, surface } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
@@ -26,32 +27,45 @@ interface TopicCardProps {
   readonly layout: TopicLayout;
 }
 
-/** A topic's card: everyday title, the textbook's term beneath it, and a clear way in. */
-export function TopicCard({ card: { href, image, title, tag, term, summary, points }, layout }: TopicCardProps) {
+const TopicMedia = ({ card: { image, title, tag }, layout }: TopicCardProps) => (
+  <div className={s.media({ layout })}>
+    <img src={image} alt={title} loading={LAZY_LOADING} className={COVER_CLASS_NAME} />
+    <div className={imageScrim()} />
+    <span className={TAG_CLASS_NAME}>{tag}</span>
+  </div>
+);
+
+const TopicWords = ({ card: { title, term, summary }, layout }: TopicCardProps) => (
+  <div>
+    <h3 className={s.title({ layout })}>{title}</h3>
+    <TextbookTerm term={term} />
+    <p className={s.summary({ layout })}>{summary}</p>
+  </div>
+);
+
+/** The way in, beside the points the topic can give. */
+function TopicFooter({ points }: Pick<TopicCardData, "points">) {
   const pointsLine = `${pointsPrefix} ${formatPointCount(points)} ${pointsUnit}`;
   return (
-    <AppLink href={href} className={CARD_CLASS_NAME}>
-      <div className={s.media({ layout })}>
-        <img src={image} alt={title} loading="lazy" className={COVER_CLASS_NAME} />
-        <div className={imageScrim()} />
-        <span className={TAG_CLASS_NAME}>{tag}</span>
-      </div>
-      <div className={s.body({ layout })}>
-        <div>
-          <h3 className={s.title({ layout })}>{title}</h3>
-          <TextbookTerm term={term} />
-          <p className={s.summary({ layout })}>{summary}</p>
-        </div>
-        <div className={s.footer()}>
-          <span className={s.cta()}>
-            {topicCardCta} <PiArrowRightBold className="h-3.5 w-3.5" />
-          </span>
-          <span className={s.points()}>
-            <GiSparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            {pointsLine}
-          </span>
-        </div>
-      </div>
-    </AppLink>
+    <div className={s.footer()}>
+      <span className={s.cta()}>
+        {topicCardCta} <PiArrowRightBold className={ICON_SIZES.sm} />
+      </span>
+      <span className={s.points()}>
+        <GiSparkles className={ICON_SIZES.sm} aria-hidden={IS_HIDDEN_FROM_READERS} />
+        {pointsLine}
+      </span>
+    </div>
   );
 }
+
+/** A topic's card: everyday title, the textbook's term beneath it, and a clear way in. */
+export const TopicCard = ({ card, layout }: TopicCardProps) => (
+  <AppLink href={card.href} className={CARD_CLASS_NAME}>
+    <TopicMedia card={card} layout={layout} />
+    <div className={s.body({ layout })}>
+      <TopicWords card={card} layout={layout} />
+      <TopicFooter points={card.points} />
+    </div>
+  </AppLink>
+);

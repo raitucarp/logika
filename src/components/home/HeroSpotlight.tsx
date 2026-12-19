@@ -1,7 +1,10 @@
 import React, { useState } from "react";
+import { DECORATIVE_ALT } from "@/components/ui/attributes";
 import type { CssVarStyle } from "@/lib/css-vars";
 import { heroSpot } from "./HomeHero.styles";
 import { familyColor, heroLabels, LAYERS, layerBox, spotBox, spotSrc, type HeroLabel, type HeroLayer } from "./heroLayers";
+
+const CUT_OUT_DECODING = "async";
 
 interface SpotlightProps {
   readonly active: HeroLabel | null;
@@ -19,8 +22,8 @@ function LayerSpots({ layer, active }: SpotlightProps & { readonly layer: HeroLa
         <img
           key={id}
           src={spotSrc(id)}
-          alt=""
-          decoding="async"
+          alt={DECORATIVE_ALT}
+          decoding={CUT_OUT_DECODING}
           className={heroSpot.sprite({ on: isLit })}
           style={spriteStyle}
         />
@@ -39,7 +42,7 @@ export function HeroSpotlight({ active }: SpotlightProps) {
   if (active && !hasBeenHovered) setHasBeenHovered(true);
   const isVeiled = Boolean(active);
   const layerSpots = hasBeenHovered
-    ? LAYERS.map((layer) => <LayerSpots key={`${layer.id}-spot`} layer={layer} active={active} />)
+    ? LAYERS.map((layer) => <LayerSpots key={layer.id} layer={layer} active={active} />)
     : null;
   return (
     <>

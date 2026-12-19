@@ -13,6 +13,8 @@ const subscribeHash = (onChange: () => void) => {
 };
 const readHash = () => window.location.hash;
 const noHash = () => "";
+/** Scrolled to, the map stops below the sticky header. */
+const MAP_CLASS_NAME = "scroll-mt-16";
 const SCROLL_TO_TOP = { behavior: "smooth", block: "start" } as const;
 
 /**
@@ -50,7 +52,7 @@ export function PetaExperience() {
 
   return (
     <>
-      <section ref={mapRef} className="scroll-mt-16">
+      <section ref={mapRef} className={MAP_CLASS_NAME}>
         <WorldMap
           selectedId={selectedId}
           flight={flight}

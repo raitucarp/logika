@@ -2,6 +2,7 @@
 
 import React, { useSyncExternalStore } from "react";
 import { match } from "ts-pattern";
+import { IN_TAB_ORDER } from "@/components/ui/attributes";
 import type { GameDefinition } from "@/data/games/types";
 import gamesCopy from "@/data/copy/games.json";
 import type { GameEvent, StagePointer } from "./engine/types";
@@ -12,6 +13,9 @@ import { supportsWebGl } from "./web-gl-support";
 const { canvasLabel, loading: loadingText, noWebgl: noWebGlText } = gamesCopy;
 /** Keys that confirm a move: holding them down must not confirm again and again. */
 const CONFIRM_KEYS: readonly string[] = [" ", "Enter"];
+
+/** The canvas reads the keyboard itself, so screen readers hand every key to it. */
+const CANVAS_HOST = { tabIndex: IN_TAB_ORDER, role: "application", "aria-label": canvasLabel } as const;
 
 interface GameViewportProps {
   readonly game: GameDefinition;
@@ -60,9 +64,7 @@ export function GameViewport({ game, levelIndex, runId, isActive, onEvent, child
       <div
         ref={hostRef}
         className={viewportStyles.host()}
-        tabIndex={0}
-        role="application"
-        aria-label={canvasLabel}
+        {...CANVAS_HOST}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

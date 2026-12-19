@@ -3,11 +3,11 @@ import { NEW_TAB_LINK } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { text } from "@/components/ui/recipes";
 import navCopy from "@/data/copy/navigation.json";
+import { SITE_ROUTES } from "@/data/routes";
 import { SupportQr } from "../SupportQr";
 import { siteFooter as s } from "../SiteFooter.styles";
 
 const { footer } = navCopy;
-const ABOUT_URL = "/tentang/";
 const CLASS_NAMES = {
   brandName: "font-display text-xl font-bold",
   description: text({ className: "mt-2" }),
@@ -22,7 +22,7 @@ const CLASS_NAMES = {
 const CreatorLine = () => (
   <p className={CLASS_NAMES.creator}>
     {footer.creatorPrefix} {footer.creatorName} (
-    <AppLink href={ABOUT_URL} className={CLASS_NAMES.creatorLink}>
+    <AppLink href={SITE_ROUTES.about} className={CLASS_NAMES.creatorLink}>
       {footer.creatorHandle}
     </AppLink>
     ) {footer.creatorRole}

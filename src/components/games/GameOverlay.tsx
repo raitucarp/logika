@@ -8,6 +8,8 @@ import { BriefingCard, LostCard, WonCard } from "./GameOverlayCards";
 import { overlay as overlayStyles } from "./IsoGameShell.styles";
 
 const { levelLabel } = gamesCopy;
+/** The card covers only the board; the rest of the page stays in reach, so the dialog is not modal. */
+const CARD_DIALOG = { role: "dialog", "aria-modal": "false" } as const;
 
 export type OverlayState =
   | { readonly kind: "briefing" }
@@ -36,7 +38,7 @@ export function GameOverlay({ state, level, levelNumber, onPlay, onNext, onMenu 
 
   return (
     <div className={overlayStyles.scrim()}>
-      <div className={overlayStyles.card()} role="dialog" aria-modal="false" aria-label={kicker}>
+      <div className={overlayStyles.card()} {...CARD_DIALOG} aria-label={kicker}>
         <div className={overlayStyles.kicker()}>{kicker}</div>
         {card}
       </div>

@@ -1,54 +1,110 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
-import { PiCheckBold, PiShuffleBold } from "react-icons/pi";
+import { GiLightBulb, GiSparkles } from "react-icons/gi";
+import { PiCheckBold, PiQuotesDuotone } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { text } from "@/components/ui/recipes";
+import { ICON_SIZES } from "@/components/ui/attributes";
+import { coverImage, surface, text } from "@/components/ui/recipes";
+import formatsUi from "@/data/copy/formats-ui.json";
 import { landing as s } from "../LandingFormat.styles";
+import { QuickDemoSwap } from "./QuickDemoSwap";
 
 type Landing = TopicContent["landing"];
 type Takeaway = Landing["takeaways"][number];
-type QuickDemo = NonNullable<Landing["quickDemo"]>;
 
-const SWAP_TAP = { scale: 0.95 };
+const { summaryHeading, storyKicker } = formatsUi.landing;
+const CLASS_NAMES = {
+  heroCopy: "space-y-3.5 lg:col-span-7",
+  heroLead: text({ className: "sm:text-base" }),
+  heroMedia: "lg:col-span-5",
+  heroFrame: surface({ radius: "2xl", padding: "frame", clip: true }),
+  heroImage: coverImage({ height: "lg", rounded: "xl" }),
+  summary: surface({ ambient: true, padding: "compact" }),
+  summaryHead: "mb-4 flex items-center gap-2",
+  summaryIcon: "h-4 w-4 text-gold",
+  summaryTitle: "font-display text-xl font-bold",
+  takeawayBody: "min-w-0",
+  takeawayTitle: "text-xs font-semibold leading-snug",
+  takeawayDetail: text({ size: "sm", className: "mt-1" }),
+  story: surface({ variant: "inset", padding: "compact", className: "space-y-4" }),
+  storyTitle: "mt-1 font-display text-xl font-bold",
+  storyBody: text({ className: "mt-2 whitespace-pre-line" }),
+} as const;
+/** The picture fades in and settles upward once the page is ready. */
+const HERO_MOTION = {
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.38 },
+} as const;
 
-export function TakeawayItem({ takeaway: { title, detail } }: { readonly takeaway: Takeaway }) {
-  return (
-    <li className={s.takeaway()}>
-      <span className={s.check()}>
-        <PiCheckBold className="h-3 w-3" />
+/** The page's headline beside its picture. */
+export const LandingHero = ({ landing: { eyebrow, headline, subheadline, heroImage } }: { readonly landing: Landing }) => (
+  <header className={s.hero()}>
+    <div className={CLASS_NAMES.heroCopy}>
+      <span className={s.kicker()}>
+        <GiSparkles className={ICON_SIZES.sm} /> {eyebrow}
       </span>
-      <div className="min-w-0">
-        <div className="text-xs font-semibold leading-snug">
-          <RichMathText text={title} />
-        </div>
-        <p className={text({ size: "sm", className: "mt-1" })}>
-          <RichMathText text={detail} />
-        </p>
+      <h1 className={s.headline()}>{headline}</h1>
+      <p className={CLASS_NAMES.heroLead}>{subheadline}</p>
+    </div>
+    <motion.div {...HERO_MOTION} className={CLASS_NAMES.heroMedia}>
+      <div className={CLASS_NAMES.heroFrame}>
+        <img src={heroImage} alt={headline} className={CLASS_NAMES.heroImage} />
       </div>
-    </li>
+    </motion.div>
+  </header>
+);
+
+const TakeawayItem = ({ takeaway: { title, detail } }: { readonly takeaway: Takeaway }) => (
+  <li className={s.takeaway()}>
+    <span className={s.check()}>
+      <PiCheckBold className={ICON_SIZES.xs} />
+    </span>
+    <div className={CLASS_NAMES.takeawayBody}>
+      <div className={CLASS_NAMES.takeawayTitle}>
+        <RichMathText text={title} />
+      </div>
+      <p className={CLASS_NAMES.takeawayDetail}>
+        <RichMathText text={detail} />
+      </p>
+    </div>
+  </li>
+);
+
+/** The few things to carry away from the topic. */
+export function TakeawaySummary({ takeaways }: Pick<Landing, "takeaways">) {
+  const takeawayItems = takeaways.map((takeaway, idx) => <TakeawayItem key={idx} takeaway={takeaway} />);
+  return (
+    <section className={CLASS_NAMES.summary}>
+      <div className={CLASS_NAMES.summaryHead}>
+        <GiLightBulb className={CLASS_NAMES.summaryIcon} />
+        <h2 className={CLASS_NAMES.summaryTitle}>{summaryHeading}</h2>
+      </div>
+      <ul className={s.takeaways()}>{takeawayItems}</ul>
+    </section>
   );
 }
 
-/** A formula the reader can flip to its swapped form and back, when the topic has one. */
-export function QuickDemoSwap({ quickDemo }: { readonly quickDemo?: QuickDemo }) {
-  const [isSwapped, setIsSwapped] = useState(false);
-  if (!quickDemo) return null;
-  const { initialTex, swappedTex, swapLabel } = quickDemo;
-  const demoTex = isSwapped ? swappedTex : initialTex;
-  const toggleSwap = () => setIsSwapped((wasSwapped) => !wasSwapped);
-  return (
-    <div className={s.demo()}>
-      <div className="text-xs sm:text-sm">
-        <MathTex tex={demoTex} />
-      </div>
-      <motion.button type="button" whileTap={SWAP_TAP} onClick={toggleSwap} className={s.swap()}>
-        <PiShuffleBold className="h-3.5 w-3.5" />
-        {swapLabel}
-      </motion.button>
-    </div>
-  );
+interface OpeningStoryProps {
+  readonly anecdote: Landing["openingAnecdote"];
+  readonly quickDemo: Landing["quickDemo"];
 }
+
+/** A short story that leads into the topic, with a formula to play with when there is one. */
+export const OpeningStory = ({ anecdote, quickDemo }: OpeningStoryProps) => (
+  <section className={CLASS_NAMES.story}>
+    <div>
+      <div className={s.storyKicker()}>
+        <PiQuotesDuotone className={ICON_SIZES.sm} /> {storyKicker}
+      </div>
+      <h3 className={CLASS_NAMES.storyTitle}>{anecdote.title}</h3>
+      <p className={CLASS_NAMES.storyBody}>
+        <RichMathText text={anecdote.body} />
+      </p>
+    </div>
+    <QuickDemoSwap quickDemo={quickDemo} />
+  </section>
+);

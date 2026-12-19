@@ -3,6 +3,7 @@
 import React from "react";
 import { compact } from "lodash-es";
 import { PiArrowRightBold, PiMapPinDuotone } from "react-icons/pi";
+import { BUTTON_TYPE, DECORATIVE_ALT, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import pagesCopy from "@/data/copy/pages.json";
 import { formatPointCount, partPotential } from "@/lib/gamification/points";
@@ -39,15 +40,15 @@ export function CodexStats({ realm, completedKeys }: { readonly realm: Realm; re
 
 export function CodexImage({ heroImage }: { readonly heroImage?: string }) {
   if (!heroImage) return null;
-  return <img src={heroImage} alt="" className={s.image()} loading="lazy" />;
+  return <img src={heroImage} alt={DECORATIVE_ALT} className={s.image()} loading={LAZY_LOADING} />;
 }
 
 /** An open realm's quests, each with how many formats are done, and the way into its part. */
 export function LiveQuests({ realm: { part }, completedKeys }: { readonly realm: Realm; readonly completedKeys: readonly string[] }) {
-  const { heroImage, slug, title } = part;
+  const { heroImage: fallbackImage = "", slug, title } = part;
   const questCards = liveSectionsOf(part).map((section) => {
     const doneCount = completedKeys.filter((completionKey) => completionKey.startsWith(`${section.id}:`)).length;
-    return <RealmQuestCard key={section.id} sec={section} fallbackImg={heroImage ?? ""} done={doneCount} />;
+    return <RealmQuestCard key={section.id} sec={section} fallbackImg={fallbackImage} done={doneCount} />;
   });
   const partUrl = `/${slug}/`;
   return (
@@ -55,7 +56,7 @@ export function LiveQuests({ realm: { part }, completedKeys }: { readonly realm:
       <h3 className={s.heading()}>{c.questsHeading}</h3>
       <div className={s.quests()}>{questCards}</div>
       <AppLink href={partUrl} className={s.enter()}>
-        {c.enterPrefix} {title} <PiArrowRightBold className="h-4 w-4" />
+        {c.enterPrefix} {title} <PiArrowRightBold className={ICON_SIZES.md} />
       </AppLink>
     </>
   );
@@ -66,8 +67,8 @@ export function LockedNeighbours({ realmId, onPick }: { readonly realmId: string
   const neighbourButtons = neighboursOf(realmId).map(({ id, live: isLive, part }) => {
     const handlePick = () => onPick(id);
     return (
-      <button key={id} type="button" onClick={handlePick} className={s.neighbour({ live: isLive })}>
-        <PiMapPinDuotone className="h-4 w-4" /> {part.realmName}
+      <button key={id} type={BUTTON_TYPE} onClick={handlePick} className={s.neighbour({ live: isLive })}>
+        <PiMapPinDuotone className={ICON_SIZES.md} /> {part.realmName}
       </button>
     );
   });

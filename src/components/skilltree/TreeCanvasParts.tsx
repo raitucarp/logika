@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useCallback, useState, type RefObject } from "react";
+import type { IconType } from "react-icons";
 import { PiArrowsOutSimpleBold, PiMinusBold, PiPlusBold, PiXBold } from "react-icons/pi";
+import { BUTTON_TYPE, ICON_SIZES, KEEPS_MAP_STILL } from "@/components/ui/attributes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { ChapterDetail } from "./ChapterDetail";
 import { TreeTooltip } from "./TreeTooltip";
@@ -50,22 +52,28 @@ export function HoverCard({ hoveredId, selectedId, isBelow, model: { status, pro
   return <TreeTooltip id={hoveredId} status={status[hoveredId]} level={progress.levels[hoveredId]} below={isBelow} />;
 }
 
+interface ZoomButtonProps {
+  readonly label: string;
+  readonly Icon: IconType;
+  readonly onPress: () => void;
+}
+
+const ZoomButton = ({ label, Icon, onPress }: ZoomButtonProps) => (
+  <button type={BUTTON_TYPE} className={s.tool()} aria-label={label} onClick={onPress}>
+    <Icon className={ICON_SIZES.md} />
+  </button>
+);
+
 /** Zoom in, zoom out and show the whole tree. */
 export function ZoomToolbar({ api }: { readonly api: CameraApi }) {
   const zoomIn = () => api.zoomBy(ZOOM_STEP);
   const zoomOut = () => api.zoomBy(1 / ZOOM_STEP);
   const resetView = () => api.reset();
   return (
-    <div data-map-ui className={s.toolbar()}>
-      <button type="button" className={s.tool()} aria-label={tree.zoomInAria} onClick={zoomIn}>
-        <PiPlusBold className="h-4 w-4" />
-      </button>
-      <button type="button" className={s.tool()} aria-label={tree.zoomOutAria} onClick={zoomOut}>
-        <PiMinusBold className="h-4 w-4" />
-      </button>
-      <button type="button" className={s.tool()} aria-label={tree.resetAria} onClick={resetView}>
-        <PiArrowsOutSimpleBold className="h-4 w-4" />
-      </button>
+    <div {...KEEPS_MAP_STILL} className={s.toolbar()}>
+      <ZoomButton label={tree.zoomInAria} Icon={PiPlusBold} onPress={zoomIn} />
+      <ZoomButton label={tree.zoomOutAria} Icon={PiMinusBold} onPress={zoomOut} />
+      <ZoomButton label={tree.resetAria} Icon={PiArrowsOutSimpleBold} onPress={resetView} />
     </div>
   );
 }
@@ -82,9 +90,9 @@ export function DetailPanel({ panelRef, selectedId, model, onSelect }: DetailPan
   if (!selectedId) return null;
   const close = () => onSelect(null);
   return (
-    <aside ref={panelRef} data-map-ui className={s.panel()}>
-      <button type="button" className={s.close()} aria-label={inspector.closeAria} onClick={close}>
-        <PiXBold className="h-3.5 w-3.5" />
+    <aside ref={panelRef} {...KEEPS_MAP_STILL} className={s.panel()}>
+      <button type={BUTTON_TYPE} className={s.close()} aria-label={inspector.closeAria} onClick={close}>
+        <PiXBold className={ICON_SIZES.sm} />
       </button>
       <ChapterDetail id={selectedId} model={model} onSelect={onSelect} />
     </aside>

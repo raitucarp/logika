@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { match } from "ts-pattern";
 import { PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
+import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import pagesCopy from "@/data/copy/pages.json";
 import { TopicCard } from "./TopicCard";
 import { topicRows as s } from "./TopicRows.styles";
@@ -17,6 +18,8 @@ const EDGE_SLACK = 4;
 const BOTH_ENDS_REACHED = { isAtStart: true, isAtEnd: true };
 
 type SlideDirection = -1 | 1;
+const SLIDE_BACK = -1;
+const SLIDE_ON = 1;
 
 interface Props {
   readonly scope: TopicScope;
@@ -55,20 +58,43 @@ interface ArrowProps {
 
 function SlideArrow({ direction, isDisabled, label, slide }: ArrowProps) {
   const { side, Icon } = match(direction)
-    .with(-1, () => ({ side: "left" as const, Icon: PiCaretLeftBold }))
-    .with(1, () => ({ side: "right" as const, Icon: PiCaretRightBold }))
+    .with(SLIDE_BACK, () => ({ side: "left" as const, Icon: PiCaretLeftBold }))
+    .with(SLIDE_ON, () => ({ side: "right" as const, Icon: PiCaretRightBold }))
     .exhaustive();
   const handleSlide = () => slide(direction);
   return (
-    <button type="button" className={s.arrow({ side })} onClick={handleSlide} disabled={isDisabled} aria-label={label}>
-      <Icon className="h-5 w-5" />
+    <button type={BUTTON_TYPE} className={s.arrow({ side })} onClick={handleSlide} disabled={isDisabled} aria-label={label}>
+      <Icon className={ICON_SIZES.lg} />
     </button>
+  );
+}
+
+interface RowHeadProps {
+  readonly scope: TopicScope;
+  readonly cardCount: number;
+  readonly onSeeAll: (key: string) => void;
+}
+
+/** The chapter's name and size, with a button that opens the whole chapter. */
+function RowHead({ scope: { key, label, gate }, cardCount, onSeeAll }: RowHeadProps) {
+  const metaLine = `${gate} · ${rowCount.replace("{n}", String(cardCount))}`;
+  const handleSeeAll = () => onSeeAll(key);
+  return (
+    <div className={s.head()}>
+      <div className={s.titleWrap()}>
+        <h3 className={s.title()}>{label}</h3>
+        <span className={s.meta()}>{metaLine}</span>
+      </div>
+      <button type={BUTTON_TYPE} className={s.seeAll()} onClick={handleSeeAll}>
+        {rowSeeAll}
+      </button>
+    </div>
   );
 }
 
 /** One chapter's shelf: its name, a way to open the whole chapter, and its sections sliding sideways. */
 export function TopicRow({ scope, cards, layout, onSeeAll }: Props) {
-  const { key, label, gate } = scope;
+  const { label } = scope;
   const trackRef = useRef<HTMLDivElement>(null);
   const { isAtStart, isAtEnd, measure } = useTrackEnds(trackRef, cards.length, layout);
 
@@ -76,8 +102,6 @@ export function TopicRow({ scope, cards, layout, onSeeAll }: Props) {
     const { current: track } = trackRef;
     track?.scrollBy({ left: direction * track.clientWidth * PAGE_SHARE, behavior: "smooth" });
   };
-  const handleSeeAll = () => onSeeAll(key);
-  const metaLine = `${gate} · ${rowCount.replace("{n}", String(cards.length))}`;
   const previousLabel = rowPrev.replace("{name}", label);
   const nextLabel = rowNext.replace("{name}", label);
   const isTight = layout === "rapat";
@@ -89,21 +113,13 @@ export function TopicRow({ scope, cards, layout, onSeeAll }: Props) {
 
   return (
     <section className={s.row()} aria-label={label}>
-      <div className={s.head()}>
-        <div className={s.titleWrap()}>
-          <h3 className={s.title()}>{label}</h3>
-          <span className={s.meta()}>{metaLine}</span>
-        </div>
-        <button type="button" className={s.seeAll()} onClick={handleSeeAll}>
-          {rowSeeAll}
-        </button>
-      </div>
+      <RowHead scope={scope} cardCount={cards.length} onSeeAll={onSeeAll} />
       <div className={s.trackWrap()}>
-        <SlideArrow direction={-1} isDisabled={isAtStart} label={previousLabel} slide={slide} />
+        <SlideArrow direction={SLIDE_BACK} isDisabled={isAtStart} label={previousLabel} slide={slide} />
         <div ref={trackRef} onScroll={measure} className={s.track({ tight: isTight })}>
           {cardItems}
         </div>
-        <SlideArrow direction={1} isDisabled={isAtEnd} label={nextLabel} slide={slide} />
+        <SlideArrow direction={SLIDE_ON} isDisabled={isAtEnd} label={nextLabel} slide={slide} />
       </div>
     </section>
   );

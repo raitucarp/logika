@@ -3,6 +3,7 @@
 import React from "react";
 import gamesCopy from "@/data/copy/games.json";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE, POLITE_UPDATES, STATUS_ROLE } from "@/components/ui/attributes";
 import type { HudItem, ToastTone } from "./engine/types";
 import { hud as hudStyles } from "./IsoGameShell.styles";
 
@@ -32,36 +33,53 @@ const HudChip = ({ label, value, tone = "default" }: HudItem) => (
 );
 
 const ToastBanner = ({ text, tone }: GameToast) => (
-  <div className={hudStyles.toast({ tone })} role="status">
+  <div className={hudStyles.toast({ tone })} role={STATUS_ROLE}>
     <RichMathText text={text} />
   </div>
 );
 
-export function GameHud({ objective, levelNumber, levelCount, items, toast, onRestart, onMenu }: GameHudProps) {
+type GoalBarProps = Pick<GameHudProps, "objective" | "levelNumber" | "levelCount" | "items">;
+
+/** The level's goal, and what the game counts while it is played. */
+function GoalBar({ objective, levelNumber, levelCount, items }: GoalBarProps) {
   const hudChips = items.map((item) => <HudChip key={item.label} {...item} />);
+  return (
+    <div className={hudStyles.bar()}>
+      <div className={hudStyles.objective()}>
+        <span className={hudStyles.objectiveLabel()}>
+          {levelLabel} {levelNumber}/{levelCount}
+        </span>
+        <RichMathText text={objective} />
+      </div>
+      <div className={hudStyles.chips()} aria-live={POLITE_UPDATES}>
+        {hudChips}
+      </div>
+    </div>
+  );
+}
+
+interface HudButtonProps {
+  readonly label: string;
+  readonly onPress: () => void;
+}
+
+const HudButton = ({ label, onPress }: HudButtonProps) => (
+  <button type={BUTTON_TYPE} className={hudStyles.action()} onClick={onPress}>
+    {label}
+  </button>
+);
+
+/** Everything printed over a level in play: the goal, a passing message, and the way out. */
+export function GameHud({ toast, onRestart, onMenu, ...goal }: GameHudProps) {
   const toastBanner = toast && <ToastBanner key={toast.id} {...toast} />;
 
   return (
     <>
-      <div className={hudStyles.bar()}>
-        <div className={hudStyles.objective()}>
-          <span className={hudStyles.objectiveLabel()}>
-            {levelLabel} {levelNumber}/{levelCount}
-          </span>
-          <RichMathText text={objective} />
-        </div>
-        <div className={hudStyles.chips()} aria-live="polite">
-          {hudChips}
-        </div>
-      </div>
+      <GoalBar {...goal} />
       {toastBanner}
       <div className={hudStyles.actions()}>
-        <button type="button" className={hudStyles.action()} onClick={onMenu}>
-          {menuButton}
-        </button>
-        <button type="button" className={hudStyles.action()} onClick={onRestart}>
-          {restartButton}
-        </button>
+        <HudButton label={menuButton} onPress={onMenu} />
+        <HudButton label={restartButton} onPress={onRestart} />
       </div>
     </>
   );

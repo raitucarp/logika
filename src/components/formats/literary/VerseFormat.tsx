@@ -4,19 +4,35 @@ import React, { useState } from "react";
 import { GiScrollUnfurled } from "react-icons/gi";
 import type { TopicContent } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { container, coverImage, heading, surface, text } from "@/components/ui/recipes";
 import { verse as s } from "./VerseFormat.styles";
 
 const ui = formatsUi.verse;
+const CLASS_NAMES = {
+  root: container({ width: "3xl", pad: "top" }),
+  scroll: surface({ ambient: true, radius: "hero", className: "p-7 sm:p-12" }),
+  bannerFrame: "mb-8 overflow-hidden rounded-2xl",
+  banner: coverImage({ height: "banner" }),
+  emblem: "mx-auto mb-3 h-7 w-7 text-gold",
+  title: heading({ level: "format", spacing: "normal" }),
+  subtitle: text({ tone: "muted", leading: "none", className: "mt-2" }),
+  verses: "mt-8 space-y-6",
+  verse: "space-y-2",
+  verseRow: "flex items-start gap-4",
+  verseText: "font-literary text-xl leading-[1.9]",
+  gloss: text({ tone: "muted", size: "sm", className: "ml-12" }),
+} as const;
 
-type VerseItem = TopicContent["verse"]["verses"][number];
+type Verse = TopicContent["verse"];
+type VerseItem = Verse["verses"][number];
 
 function Gloss({ isShown, gloss }: { readonly isShown: boolean; readonly gloss: string }) {
   if (!isShown) return null;
   return (
-    <p className={text({ tone: "muted", size: "sm", className: "ml-12" })}>
+    <p className={CLASS_NAMES.gloss}>
       <em>{ui.glossPrefix}</em> <RichMathText text={gloss} />
     </p>
   );
@@ -24,10 +40,10 @@ function Gloss({ isShown, gloss }: { readonly isShown: boolean; readonly gloss: 
 
 function VerseLine({ item: { number, text: verseText, gloss }, isGlossShown }: { readonly item: VerseItem; readonly isGlossShown: boolean }) {
   return (
-    <li className="space-y-2">
-      <div className="flex items-start gap-4">
+    <li className={CLASS_NAMES.verse}>
+      <div className={CLASS_NAMES.verseRow}>
         <span className={s.number()}>{number}</span>
-        <p className="font-literary text-xl leading-[1.9]">
+        <p className={CLASS_NAMES.verseText}>
           <RichMathText text={verseText} />
         </p>
       </div>
@@ -36,34 +52,47 @@ function VerseLine({ item: { number, text: verseText, gloss }, isGlossShown }: {
   );
 }
 
-export function VerseFormat({ topic }: { readonly topic: TopicContent }) {
-  const { slug, verse } = topic;
+const VerseBanner = ({ ornamentImage }: { readonly ornamentImage: string }) => (
+  <div className={CLASS_NAMES.bannerFrame}>
+    <img src={ornamentImage} alt={ui.imageAlt} className={CLASS_NAMES.banner} />
+  </div>
+);
+
+interface VerseHeaderProps {
+  readonly verse: Verse;
+  readonly glossLabel: string;
+  readonly onToggleGloss: () => void;
+}
+
+/** The title and opening words, with a button that shows or hides every gloss. */
+const VerseHeader = ({ verse: { surahTitle, subtitle, invocation }, glossLabel, onToggleGloss }: VerseHeaderProps) => (
+  <header className={s.header()}>
+    <GiScrollUnfurled className={CLASS_NAMES.emblem} />
+    <div className={s.kicker()}>{ui.kicker}</div>
+    <h1 className={CLASS_NAMES.title}>{surahTitle}</h1>
+    <p className={CLASS_NAMES.subtitle}>{subtitle}</p>
+    <p className={s.invocation()}>“{invocation}”</p>
+    <button type={BUTTON_TYPE} onClick={onToggleGloss} className={s.toggle()}>
+      {glossLabel}
+    </button>
+  </header>
+);
+
+/** The topic in numbered verses, each with a gloss the reader can ask for. */
+export function VerseFormat({ topic: { slug, verse } }: { readonly topic: TopicContent }) {
   const ornamentImage = topicOrnament(slug, "ayat");
-  const { surahTitle, subtitle, invocation, verses, closingReflection } = verse;
+  const { verses, closingReflection } = verse;
   const [isGlossShown, setIsGlossShown] = useState(false);
   const toggleGloss = () => setIsGlossShown((wasShown) => !wasShown);
   const glossLabel = isGlossShown ? ui.hideGlossLabel : ui.showGlossLabel;
   const verseLines = verses.map((item) => <VerseLine key={item.number} item={item} isGlossShown={isGlossShown} />);
 
   return (
-    <article className={container({ width: "3xl", pad: "top" })}>
-      <div className={surface({ ambient: true, radius: "hero", className: "p-7 sm:p-12" })}>
-        <div className="mb-8 overflow-hidden rounded-2xl">
-          <img src={ornamentImage} alt={ui.imageAlt} className={coverImage({ height: "banner" })} />
-        </div>
-        <header className={s.header()}>
-          <GiScrollUnfurled className="mx-auto mb-3 h-7 w-7 text-gold" />
-          <div className={s.kicker()}>{ui.kicker}</div>
-          <h1 className={heading({ level: "format", spacing: "normal" })}>{surahTitle}</h1>
-          <p className={text({ tone: "muted", leading: "none", className: "mt-2" })}>{subtitle}</p>
-          <p className={s.invocation()}>“{invocation}”</p>
-          <button type="button" onClick={toggleGloss} className={s.toggle()}>
-            {glossLabel}
-          </button>
-        </header>
-
-        <ol className="mt-8 space-y-6">{verseLines}</ol>
-
+    <article className={CLASS_NAMES.root}>
+      <div className={CLASS_NAMES.scroll}>
+        <VerseBanner ornamentImage={ornamentImage} />
+        <VerseHeader verse={verse} glossLabel={glossLabel} onToggleGloss={toggleGloss} />
+        <ol className={CLASS_NAMES.verses}>{verseLines}</ol>
         <footer className={s.footer()}>{closingReflection}</footer>
       </div>
     </article>

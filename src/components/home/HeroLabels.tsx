@@ -6,6 +6,12 @@ import { familyColor, heroLabels, type HeroLabel } from "./heroLayers";
 
 type LabelState = "idle" | "on" | "off";
 
+/** The drawing is a single point that its lines spill out of. */
+const LEADER_CANVAS = { width: "1", height: "1", overflow: "visible" } as const;
+const LEADER_START = { x1: "0", y1: "0" } as const;
+const PHONE_LINE_CLASS_NAME = s.line({ at: "phone" });
+const LAPTOP_LINE_CLASS_NAME = s.line({ at: "laptop" });
+
 /** Offsets as CSS variables for one screen size: `p` for phones, `l` for laptops (the styles switch at lg). */
 const offsetVars = (screen: "p" | "l", [dx, dy]: number[]): CssVarStyle => ({
   [`--${screen}x`]: `${dx}px`,
@@ -43,11 +49,21 @@ interface LabelTagProps extends Omit<Props, "layer"> {
   readonly label: HeroLabel;
 }
 
+/** The faint line from the element to its tag, one for each screen size. */
+function LeaderLines({ to, phoneTo, state }: Pick<HeroLabel, "to" | "phoneTo"> & { readonly state: LabelState }) {
+  const [phoneX, phoneY] = phoneTo ?? to;
+  const [laptopX, laptopY] = to;
+  return (
+    <svg className={s.leader({ state })} {...LEADER_CANVAS}>
+      <line className={PHONE_LINE_CLASS_NAME} {...LEADER_START} x2={phoneX} y2={phoneY} />
+      <line className={LAPTOP_LINE_CLASS_NAME} {...LEADER_START} x2={laptopX} y2={laptopY} />
+    </svg>
+  );
+}
+
 function LabelTag({ label, active, onHover }: LabelTagProps) {
   const { id, at: [x, y], to, phoneTo, family, text } = label;
   const state = stateOf(id, active);
-  const [phoneX, phoneY] = phoneTo ?? to;
-  const [laptopX, laptopY] = to;
   const hasPhoneSpot = Boolean(phoneTo);
   const tagStyle: CssVarStyle = {
     left: `${x}%`,
@@ -65,10 +81,7 @@ function LabelTag({ label, active, onHover }: LabelTagProps) {
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
     >
-      <svg className={s.leader({ state })} width="1" height="1" overflow="visible">
-        <line className={s.line({ at: "phone" })} x1="0" y1="0" x2={phoneX} y2={phoneY} />
-        <line className={s.line({ at: "laptop" })} x1="0" y1="0" x2={laptopX} y2={laptopY} />
-      </svg>
+      <LeaderLines to={to} phoneTo={phoneTo} state={state} />
       <span className={s.dot({ state })} />
       <span className={s.text({ state })}>{text}</span>
     </span>

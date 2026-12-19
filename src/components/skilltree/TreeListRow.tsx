@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { NODE_BY_ID, type CurriculumNode } from "@/lib/curriculum/graph";
 import { clauseMet, type MasteryLevel } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
@@ -12,6 +13,8 @@ import { treeList as s } from "./TreeList.styles";
 
 const { status: STATUS_LABEL } = skilltreeCopy;
 const CHOICE_SEPARATOR = " / ";
+const ROOT_CLASS_NAME = "space-y-1.5";
+const STANDING_CLASS_NAME = "flex shrink-0 items-center gap-2";
 
 type ChapterLevels = Record<string, MasteryLevel>;
 
@@ -22,8 +25,9 @@ function RequiredPrereqs({ node, levels }: { readonly node: CurriculumNode; read
   const clauseTags = requiredClauses.map((clause) => {
     const { any: choices } = clause;
     const choiceNames = choices.map((choiceId) => NODE_BY_ID[choiceId].name).join(CHOICE_SEPARATOR);
+    const isMet = clauseMet(clause, levels);
     return (
-      <span key={choices.join("|")} className={s.need({ met: clauseMet(clause, levels) })}>
+      <span key={choiceNames} className={s.need({ met: isMet })}>
         {choiceNames}
       </span>
     );
@@ -48,10 +52,24 @@ function OpenDetail({ node, model, selectedId, onSelect }: RowProps) {
   );
 }
 
+/** The chapter's name beside its status and pips. */
+function RowHead({ node: { id, name }, model }: Pick<RowProps, "node" | "model">) {
+  const status = model.status[id];
+  return (
+    <div className={s.rowHead()}>
+      <span className={s.rowName()}>{name}</span>
+      <span className={STANDING_CLASS_NAME}>
+        <span className={statusChip({ status })}>{STATUS_LABEL[status]}</span>
+        <MasteryPips level={model.progress.levels[id]} />
+      </span>
+    </div>
+  );
+}
+
 /** One chapter in the list: its name, status, pips and requirements; pressing it opens or closes its details. */
 export function TreeListRow(props: RowProps) {
   const { node, model, selectedId, onSelect } = props;
-  const { id, name, optional: isOptional } = node;
+  const { id, optional: isOptional } = node;
   const { status: statusById, progress, pathChapters } = model;
   const status = statusById[id];
   const isOpen = selectedId === id;
@@ -59,15 +77,9 @@ export function TreeListRow(props: RowProps) {
   const toggle = () => onSelect(isOpen ? null : id);
   const rowClassName = statusCard({ status, className: s.row({ dimmed: isDimmed, optional: isOptional }) });
   return (
-    <div className="space-y-1.5">
-      <button type="button" aria-expanded={isOpen} onClick={toggle} className={rowClassName}>
-        <div className={s.rowHead()}>
-          <span className={s.rowName()}>{name}</span>
-          <span className="flex shrink-0 items-center gap-2">
-            <span className={statusChip({ status })}>{STATUS_LABEL[status]}</span>
-            <MasteryPips level={progress.levels[id]} />
-          </span>
-        </div>
+    <div className={ROOT_CLASS_NAME}>
+      <button type={BUTTON_TYPE} aria-expanded={isOpen} onClick={toggle} className={rowClassName}>
+        <RowHead node={node} model={model} />
         <RequiredPrereqs node={node} levels={progress.levels} />
       </button>
       <OpenDetail {...props} />

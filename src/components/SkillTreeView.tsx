@@ -6,6 +6,7 @@ import { PiDownloadSimpleBold, PiUploadSimpleBold } from "react-icons/pi";
 import { gamificationAtom } from "@/store/atoms";
 import { exportProgressJson, importProgressJson } from "@/lib/gamification";
 import { CurriculumTree } from "@/components/skilltree/CurriculumTree";
+import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { AlmanacButton } from "@/components/ui/primitives";
 import { surface, text } from "@/components/ui/recipes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
@@ -18,6 +19,18 @@ const { backupTitle, backupDescription, exportLabel, importLabel, importSuccess,
 const BACKUP_FILE_PREFIX = "logika-progres-";
 const ISO_DATE_LENGTH = 10;
 const JSON_BLOB_OPTIONS = { type: "application/json" };
+const CLASS_NAMES = {
+  root: "space-y-10",
+  tree: surface({ padding: "md" }),
+  backup: surface({ variant: "inset", padding: "base", className: s.backup() }),
+  backupTitle: "font-display text-lg font-bold",
+  backupDescription: text({ size: "sm", leading: "none", className: "mt-1" }),
+  backupActions: "flex shrink-0 items-center gap-2.5",
+  importStatus: text({ tone: "secondary", size: "sm", weight: "semibold", leading: "none", className: "mt-2" }),
+} as const;
+const EXPORT_BUTTON = { type: BUTTON_TYPE, variant: "outline", size: "sm" } as const;
+/** The file picker itself is hidden; its label is styled as the button. */
+const IMPORT_INPUT = { type: "file", accept: "application/json", className: "hidden" } as const;
 
 /** Saves the progress backup as a dated JSON file. */
 async function downloadBackup() {
@@ -54,43 +67,43 @@ function useBackupImport() {
 /** The result of the last restore, once there is one. */
 function ImportStatusLine({ importStatus }: { readonly importStatus: string }) {
   if (!importStatus) return null;
-  const statusClassName = text({ tone: "secondary", size: "sm", weight: "semibold", leading: "none", className: "mt-2" });
-  return <p className={statusClassName}>{importStatus}</p>;
+  return <p className={CLASS_NAMES.importStatus}>{importStatus}</p>;
 }
 
+/** Progress lives in this browser only, so it can be saved to a file and restored from one. */
+function BackupPanel() {
+  const { importStatus, handleImport } = useBackupImport();
+  return (
+    <div className={CLASS_NAMES.backup}>
+      <div>
+        <h3 className={CLASS_NAMES.backupTitle}>{backupTitle}</h3>
+        <p className={CLASS_NAMES.backupDescription}>{backupDescription}</p>
+        <ImportStatusLine importStatus={importStatus} />
+      </div>
+      <div className={CLASS_NAMES.backupActions}>
+        <AlmanacButton {...EXPORT_BUTTON} onClick={downloadBackup}>
+          <PiDownloadSimpleBold className={ICON_SIZES.sm} /> {exportLabel}
+        </AlmanacButton>
+        <label className={s.importLabel()}>
+          <PiUploadSimpleBold className={ICON_SIZES.sm} /> {importLabel}
+          <input {...IMPORT_INPUT} onChange={handleImport} />
+        </label>
+      </div>
+    </div>
+  );
+}
+
+/** The profile page: rank, the skill tree, the badges, and the backup of it all. */
 export function SkillTreeView() {
   const [gamification] = useAtom(gamificationAtom);
-  const { importStatus, handleImport } = useBackupImport();
-  const treeClassName = surface({ padding: "md" });
-  const backupClassName = surface({ variant: "inset", padding: "base", className: s.backup() });
-  const descriptionClassName = text({ size: "sm", leading: "none", className: "mt-1" });
-
   return (
-    <div className="space-y-10">
+    <div className={CLASS_NAMES.root}>
       <RankBanner gamification={gamification} />
-
-      <div className={treeClassName}>
+      <div className={CLASS_NAMES.tree}>
         <CurriculumTree />
       </div>
-
       <BadgesGallery unlockedBadges={gamification.unlockedBadges} />
-
-      <div className={backupClassName}>
-        <div>
-          <h3 className="font-display text-lg font-bold">{backupTitle}</h3>
-          <p className={descriptionClassName}>{backupDescription}</p>
-          <ImportStatusLine importStatus={importStatus} />
-        </div>
-        <div className="flex shrink-0 items-center gap-2.5">
-          <AlmanacButton type="button" variant="outline" size="sm" onClick={downloadBackup}>
-            <PiDownloadSimpleBold className="h-3.5 w-3.5" /> {exportLabel}
-          </AlmanacButton>
-          <label className={s.importLabel()}>
-            <PiUploadSimpleBold className="h-3.5 w-3.5" /> {importLabel}
-            <input type="file" accept="application/json" onChange={handleImport} className="hidden" />
-          </label>
-        </div>
-      </div>
+      <BackupPanel />
     </div>
   );
 }

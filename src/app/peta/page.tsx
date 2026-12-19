@@ -1,32 +1,30 @@
 import React from "react";
 import type { Metadata } from "next";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
+import { PageFrame } from "@/components/PageFrame";
 import { PetaExperience } from "@/components/map/PetaExperience";
-import { pageShell } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
+import { SITE_ROUTES } from "@/data/routes";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import seoCopy from "@/data/copy/seo.json";
 
 const { metadataTitle, metadataDescription } = pagesCopy.peta;
 const { mapImage } = seoCopy.og;
+const MAIN_CLASS_NAME = "flex-1";
 
 export const metadata: Metadata = buildPageMetadata({
   title: metadataTitle,
   description: metadataDescription,
-  path: "/peta/",
+  path: SITE_ROUTES.map,
   imageKey: mapImage,
 });
 
 /** Full-bleed: the map runs edge to edge, and the notes and atlas below use the full width too. */
 export default function WorldMapPage() {
   return (
-    <div className={pageShell()}>
-      <SiteHeader />
-      <main className="flex-1">
+    <PageFrame>
+      <main className={MAIN_CLASS_NAME}>
         <PetaExperience />
       </main>
-      <SiteFooter />
-    </div>
+    </PageFrame>
   );
 }

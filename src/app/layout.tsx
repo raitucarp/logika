@@ -43,17 +43,23 @@ const FONT_CLASS_NAMES = [
   jetbrains.variable,
 ].join(" ");
 
+const DOCUMENT_LANGUAGE = "id";
+/** The theme script sets attributes on <html> before React starts, so React must accept the difference. */
+const ACCEPTS_EARLY_THEME = true;
+const BODY_CLASS_NAME = "antialiased selection:bg-amber-300/40";
+const CONTENT_CLASS_NAME = "relative z-10";
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="id" className={FONT_CLASS_NAMES} suppressHydrationWarning>
+    <html lang={DOCUMENT_LANGUAGE} className={FONT_CLASS_NAMES} suppressHydrationWarning={ACCEPTS_EARLY_THEME}>
       <head>
         <script dangerouslySetInnerHTML={SAVED_THEME_SCRIPT} />
       </head>
-      <body className="antialiased selection:bg-amber-300/40">
+      <body className={BODY_CLASS_NAME}>
         <JsonLd data={WEBSITE_JSON_LD} />
         <Providers>
           <AmbientBackdrop />
-          <div className="relative z-10">{children}</div>
+          <div className={CONTENT_CLASS_NAME}>{children}</div>
         </Providers>
       </body>
     </html>

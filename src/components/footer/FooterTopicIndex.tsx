@@ -8,6 +8,7 @@ import {
   type PartNode,
   type SectionNode,
 } from "@/data/catalog";
+import { DECORATIVE_ALT } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { container } from "@/components/ui/recipes";
 import navCopy from "@/data/copy/navigation.json";
@@ -17,7 +18,6 @@ const { footer } = navCopy;
 const { topicIndexHeading, soonCountSuffix, soonHeading, chapterPrefix, sectionCountSuffix } = footer;
 
 /** The backdrop only decorates, so readers skip it and it loads when near. */
-const DECORATIVE_ALT = "";
 const BACKDROP_IMAGE = { "aria-hidden": true, loading: "lazy", decoding: "async" } as const;
 
 type SectionNumbers = Readonly<Record<string, number>>;

@@ -2,12 +2,20 @@
 
 import React from "react";
 import { GiPathDistance } from "react-icons/gi";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { chip } from "@/components/ui/recipes";
 import { LEARNING_PATHS, membersOfEntry } from "@/lib/curriculum/graph";
 import { UNDERSTOOD_LEVEL, entriesLevel, type MasteryLevel } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 
 const { paths: t } = skilltreeCopy;
+const CLASS_NAMES = {
+  root: "space-y-2",
+  label: "flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink-muted",
+  labelIcon: "h-4 w-4 text-gold",
+  chips: "flex flex-wrap gap-1.5",
+  progress: "text-xs text-ink-muted",
+} as const;
 
 type ChapterLevels = Readonly<Record<string, MasteryLevel>>;
 type LearningPath = (typeof LEARNING_PATHS)[number];
@@ -22,7 +30,7 @@ function ChosenPathProgress({ chosenPath, levels }: { readonly chosenPath?: Lear
   const { book, chapters } = chosenPath;
   const progressLine = `${understoodIn(chapters, levels)}/${chapters.length}`;
   return (
-    <p className="text-xs text-ink-muted">
+    <p className={CLASS_NAMES.progress}>
       {t.bookPrefix} <em>{book}</em> · {progressLine}{" "}
       {t.progressSuffix}
     </p>
@@ -35,27 +43,35 @@ interface PathPickerProps {
   readonly onChange: (id: string | null) => void;
 }
 
+interface PathChipProps {
+  readonly name: string;
+  readonly isChosen: boolean;
+  readonly onChoose: () => void;
+}
+
+const PathChip = ({ name, isChosen, onChoose }: PathChipProps) => (
+  <button type={BUTTON_TYPE} className={chip({ active: isChosen })} onClick={onChoose}>
+    {name}
+  </button>
+);
+
 /** The seven textbook paths of OpenLogic, as filters that light their chapters on the tree. */
 export function PathPicker({ value, levels, onChange }: PathPickerProps) {
   const chosenPath = LEARNING_PATHS.find(({ id }) => id === value);
   const chooseFree = () => onChange(null);
+  const isFree = value === null;
   const pathChips = LEARNING_PATHS.map(({ id, name }) => {
     const handleChoose = () => onChange(id);
-    return (
-      <button key={id} type="button" className={chip({ active: value === id })} onClick={handleChoose}>
-        {name}
-      </button>
-    );
+    const isChosen = value === id;
+    return <PathChip key={id} name={name} isChosen={isChosen} onChoose={handleChoose} />;
   });
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink-muted">
-        <GiPathDistance className="h-4 w-4 text-gold" /> {t.label}
+    <div className={CLASS_NAMES.root}>
+      <div className={CLASS_NAMES.label}>
+        <GiPathDistance className={CLASS_NAMES.labelIcon} /> {t.label}
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        <button type="button" className={chip({ active: value === null })} onClick={chooseFree}>
-          {t.free}
-        </button>
+      <div className={CLASS_NAMES.chips}>
+        <PathChip name={t.free} isChosen={isFree} onChoose={chooseFree} />
         {pathChips}
       </div>
       <ChosenPathProgress chosenPath={chosenPath} levels={levels} />

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { match } from "ts-pattern";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import gamesCopy from "@/data/copy/games.json";
 import type { GameDefinition } from "@/data/games/types";
 import { isUnlocked, type GameProgress } from "./game-progress";
@@ -42,7 +43,7 @@ function LevelButton({ levelIndex, name, stars, levelState, onSelect }: LevelBut
   const handleSelect = () => onSelect(levelIndex);
 
   return (
-    <button type="button" disabled={isLocked} title={hint} onClick={handleSelect} className={buttonClass}>
+    <button type={BUTTON_TYPE} disabled={isLocked} title={hint} onClick={handleSelect} className={buttonClass}>
       <span>
         {levelNumber}. {name}
       </span>

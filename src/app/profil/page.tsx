@@ -1,35 +1,41 @@
 import React from "react";
 import type { Metadata } from "next";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
+import { PageFrame } from "@/components/PageFrame";
 import { SkillTreeView } from "@/components/SkillTreeView";
-import { container, eyebrow, pageShell } from "@/components/ui/recipes";
+import { container, eyebrow } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
+import { SITE_ROUTES } from "@/data/routes";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 
 const { profil } = pagesCopy;
 const { metadataTitle, metadataDescription, eyebrow: eyebrowText, heading } = profil;
-const mainClassName = container({ width: "6xl", pad: "page", className: "flex-1" });
-const eyebrowClassName = eyebrow({ layout: "text", tone: "gold", weight: "bold" });
+const CLASS_NAMES = {
+  main: container({ width: "6xl", pad: "page", className: "flex-1" }),
+  heading: "mb-8",
+  eyebrow: eyebrow({ layout: "text", tone: "gold", weight: "bold" }),
+  title: "mt-2 font-display text-4xl font-bold sm:text-5xl",
+} as const;
 
 export const metadata: Metadata = buildPageMetadata({
   title: metadataTitle,
   description: metadataDescription,
-  path: "/profil/",
+  path: SITE_ROUTES.profile,
 });
+
+const ProfileHeading = () => (
+  <header className={CLASS_NAMES.heading}>
+    <span className={CLASS_NAMES.eyebrow}>{eyebrowText}</span>
+    <h1 className={CLASS_NAMES.title}>{heading}</h1>
+  </header>
+);
 
 export default function ProfilePage() {
   return (
-    <div className={pageShell()}>
-      <SiteHeader />
-      <main className={mainClassName}>
-        <header className="mb-8">
-          <span className={eyebrowClassName}>{eyebrowText}</span>
-          <h1 className="mt-2 font-display text-4xl font-bold sm:text-5xl">{heading}</h1>
-        </header>
+    <PageFrame>
+      <main className={CLASS_NAMES.main}>
+        <ProfileHeading />
         <SkillTreeView />
       </main>
-      <SiteFooter />
-    </div>
+    </PageFrame>
   );
 }

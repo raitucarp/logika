@@ -1,44 +1,63 @@
 import React from "react";
 import { GiTreasureMap, GiSparkles } from "react-icons/gi";
 import { PiArrowRightBold } from "react-icons/pi";
+import { ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { button, heading, pill, text } from "@/components/ui/recipes";
 import { getLiveSections, getSectionUrl } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
+import { SITE_ROUTES } from "@/data/routes";
 import { cn } from "@/lib/utils";
 import { HeroParallax } from "./HeroParallax";
 import { homeHero as s } from "./HomeHero.styles";
 
-/** The home page's opening: the question, two ways in, and the whole archipelago of logic behind it. */
 const { heroBadge, heroTitlePrefix, heroTitleHighlight, heroTitleSuffix, heroLead, primaryCta, secondaryCta } =
   pagesCopy.home;
-const BADGE_CLASS_NAME = cn(pill({ tone: "primary", size: "lg" }), "gap-2");
-const PRIMARY_CTA_CLASS_NAME = button({ variant: "hero", size: "lg" });
-const SECONDARY_CTA_CLASS_NAME = button({ variant: "outline", size: "lg" });
+const CLASS_NAMES = {
+  badge: cn(pill({ tone: "primary", size: "lg" }), "gap-2"),
+  title: heading({ level: "hero" }),
+  highlight: "gradient-ink-text",
+  lead: text({ size: "lead" }),
+  startLink: button({ variant: "hero", size: "lg" }),
+  mapLink: button({ variant: "outline", size: "lg" }),
+  mapIcon: "h-4 w-4 text-secondary",
+} as const;
 
-export function HomeHero() {
+const HeroTitle = () => (
+  <h1 className={CLASS_NAMES.title}>
+    {heroTitlePrefix} <span className={CLASS_NAMES.highlight}>{heroTitleHighlight}</span>
+    {heroTitleSuffix}
+  </h1>
+);
+
+/** Two ways in: the first topic of the book, or the adventure map. */
+function HeroLinks() {
   const [firstSection] = getLiveSections();
   const firstLandingUrl = getSectionUrl(firstSection, "landing");
+  return (
+    <div className={s.ctas()}>
+      <AppLink href={firstLandingUrl} className={CLASS_NAMES.startLink}>
+        {primaryCta} <PiArrowRightBold className={ICON_SIZES.md} />
+      </AppLink>
+      <AppLink href={SITE_ROUTES.map} className={CLASS_NAMES.mapLink}>
+        <GiTreasureMap className={CLASS_NAMES.mapIcon} /> {secondaryCta}
+      </AppLink>
+    </div>
+  );
+}
+
+/** The home page's opening: the question, two ways in, and the whole archipelago of logic behind it. */
+export function HomeHero() {
   return (
     <section className={s.section()}>
       <div className={s.grid()}>
         <div className={s.copy()}>
-          <span className={BADGE_CLASS_NAME}>
-            <GiSparkles className="h-3.5 w-3.5" /> {heroBadge}
+          <span className={CLASS_NAMES.badge}>
+            <GiSparkles className={ICON_SIZES.sm} /> {heroBadge}
           </span>
-          <h1 className={heading({ level: "hero" })}>
-            {heroTitlePrefix} <span className="gradient-ink-text">{heroTitleHighlight}</span>
-            {heroTitleSuffix}
-          </h1>
-          <p className={text({ size: "lead" })}>{heroLead}</p>
-          <div className={s.ctas()}>
-            <AppLink href={firstLandingUrl} className={PRIMARY_CTA_CLASS_NAME}>
-              {primaryCta} <PiArrowRightBold className="h-4 w-4" />
-            </AppLink>
-            <AppLink href="/peta/" className={SECONDARY_CTA_CLASS_NAME}>
-              <GiTreasureMap className="h-4 w-4 text-secondary" /> {secondaryCta}
-            </AppLink>
-          </div>
+          <HeroTitle />
+          <p className={CLASS_NAMES.lead}>{heroLead}</p>
+          <HeroLinks />
         </div>
       </div>
       <HeroParallax />

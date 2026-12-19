@@ -1,10 +1,9 @@
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
+import { PageFrame } from "@/components/PageFrame";
 import { OPENLOGIC_PARTS, getPartBySlug } from "@/data/catalog";
-import { container, pageShell } from "@/components/ui/recipes";
+import { container } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { partSeo } from "@/lib/seo/route-seo";
@@ -15,6 +14,7 @@ interface PartRouteProps {
 }
 
 const MAIN_CLASS_NAME = container({ width: "6xl", pad: "toc", className: "flex-1 space-y-10" });
+const CHAPTERS_CLASS_NAME = "space-y-8";
 
 export function generateStaticParams() {
   return OPENLOGIC_PARTS.filter(({ status }) => status === "live").map(({ slug }) => ({ part: slug }));
@@ -33,19 +33,18 @@ export default async function PartHubPage({ params }: PartRouteProps) {
 
   const fallbackImg = part.heroImage || pagesCopy.part.fallbackImage;
   const { jsonLd } = partSeo(part);
-  const chapterPanels = part.chapters.map((chapter, chapterIndex) => (
-    <ChapterPanel key={chapter.id} chapter={chapter} chapterNumber={chapterIndex + 1} fallbackImg={fallbackImg} />
-  ));
+  const chapterPanels = part.chapters.map((chapter, chapterIndex) => {
+    const chapterNumber = chapterIndex + 1;
+    return <ChapterPanel key={chapter.id} chapter={chapter} chapterNumber={chapterNumber} fallbackImg={fallbackImg} />;
+  });
 
   return (
-    <div className={pageShell()}>
-      <SiteHeader />
+    <PageFrame>
       <JsonLd data={jsonLd} />
       <main className={MAIN_CLASS_NAME}>
         <PartHero part={part} />
-        <div className="space-y-8">{chapterPanels}</div>
+        <div className={CHAPTERS_CLASS_NAME}>{chapterPanels}</div>
       </main>
-      <SiteFooter />
-    </div>
+    </PageFrame>
   );
 }

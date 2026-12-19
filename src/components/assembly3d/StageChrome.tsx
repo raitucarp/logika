@@ -2,11 +2,18 @@
 
 import type { RefObject } from "react";
 import { PiArrowsClockwiseBold, PiCrosshairBold, PiHandGrabbingDuotone, PiSparkleFill } from "react-icons/pi";
+import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { STAGE_TITLES, type AssemblyVariant } from "./types";
 import { stageChrome as s } from "./StageChrome.styles";
 
 const { assembly: ui } = formatsUi;
+const CLASS_NAMES = {
+  snapIcon: "h-3.5 w-3.5 text-amber-300",
+  tools: "flex items-center gap-1.5",
+  stage: "relative",
+  hudIcon: "h-4 w-4 shrink-0 text-primary",
+} as const;
 
 interface StageChromeProps {
   readonly variant: AssemblyVariant;
@@ -26,59 +33,69 @@ function SnapBanner({ snapBanner }: Pick<StageChromeProps, "snapBanner">) {
   if (!snapBanner) return null;
   return (
     <div className={s.snapBanner()}>
-      <PiSparkleFill className="h-3.5 w-3.5 text-amber-300" />
+      <PiSparkleFill className={CLASS_NAMES.snapIcon} />
       {snapBanner}
     </div>
   );
 }
 
-export function StageChrome({
-  variant,
-  stageTitle,
-  assembledSteps,
-  totalSteps,
-  isAutoSpinning,
-  onToggleSpin,
-  onResetCamera,
-  snapBanner,
-  holdingLabel,
-  hudText,
-  mountRef,
-}: StageChromeProps) {
+type StageTitleProps = Pick<StageChromeProps, "variant" | "stageTitle" | "assembledSteps" | "totalSteps">;
+
+/** The object's name, with how many of its parts are in place. */
+function StageTitle({ variant, stageTitle, assembledSteps, totalSteps }: StageTitleProps) {
   const title = stageTitle ?? STAGE_TITLES[variant];
-  const spinLabel = isAutoSpinning ? ui.stageSpinOn : ui.stageSpinOff;
-  const spinButtonClass = s.toolButton({ active: isAutoSpinning });
-  const isHolding = Boolean(holdingLabel);
-  const hudClass = s.hud({ holding: isHolding });
   return (
-    <div className={s.frame()}>
-      <div className={s.toolbar()}>
-        <div className={s.title()}>
-          <PiHandGrabbingDuotone className="h-4 w-4" />
-          <span>{title}</span>
-          <span className={s.counter()}>
-            {assembledSteps}/{totalSteps} {ui.stageAssembledSuffix}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <button type="button" onClick={onResetCamera} className={s.toolButton()}>
-            <PiCrosshairBold className="h-3.5 w-3.5" /> {ui.stageResetCamera}
-          </button>
-          <button type="button" onClick={onToggleSpin} className={spinButtonClass}>
-            <PiArrowsClockwiseBold className="h-3.5 w-3.5" /> {spinLabel}
-          </button>
-        </div>
-      </div>
-
-      <div className="relative">
-        <div ref={mountRef} className={s.mount()} />
-        <SnapBanner snapBanner={snapBanner} />
-        <div className={hudClass}>
-          <PiHandGrabbingDuotone className="h-4 w-4 shrink-0 text-primary" />
-          <span>{hudText}</span>
-        </div>
-      </div>
+    <div className={s.title()}>
+      <PiHandGrabbingDuotone className={ICON_SIZES.md} />
+      <span>{title}</span>
+      <span className={s.counter()}>
+        {assembledSteps}/{totalSteps} {ui.stageAssembledSuffix}
+      </span>
     </div>
   );
 }
+
+type CameraToolsProps = Pick<StageChromeProps, "isAutoSpinning" | "onToggleSpin" | "onResetCamera">;
+
+/** Back to the first view, and a slow turn on or off. */
+function CameraTools({ isAutoSpinning, onToggleSpin, onResetCamera }: CameraToolsProps) {
+  const spinLabel = isAutoSpinning ? ui.stageSpinOn : ui.stageSpinOff;
+  const spinButtonClass = s.toolButton({ active: isAutoSpinning });
+  return (
+    <div className={CLASS_NAMES.tools}>
+      <button type={BUTTON_TYPE} onClick={onResetCamera} className={s.toolButton()}>
+        <PiCrosshairBold className={ICON_SIZES.sm} /> {ui.stageResetCamera}
+      </button>
+      <button type={BUTTON_TYPE} onClick={onToggleSpin} className={spinButtonClass}>
+        <PiArrowsClockwiseBold className={ICON_SIZES.sm} /> {spinLabel}
+      </button>
+    </div>
+  );
+}
+
+/** What to do next, or which part is in hand. */
+function StageHint({ holdingLabel, hudText }: Pick<StageChromeProps, "holdingLabel" | "hudText">) {
+  const isHolding = Boolean(holdingLabel);
+  return (
+    <div className={s.hud({ holding: isHolding })}>
+      <PiHandGrabbingDuotone className={CLASS_NAMES.hudIcon} />
+      <span>{hudText}</span>
+    </div>
+  );
+}
+
+/** The frame around a 3D assembly: its title and camera tools above, its messages over the scene. */
+export const StageChrome = ({ snapBanner, holdingLabel, hudText, mountRef, ...toolbar }: StageChromeProps) => (
+  <div className={s.frame()}>
+    <div className={s.toolbar()}>
+      <StageTitle {...toolbar} />
+      <CameraTools {...toolbar} />
+    </div>
+
+    <div className={CLASS_NAMES.stage}>
+      <div ref={mountRef} className={s.mount()} />
+      <SnapBanner snapBanner={snapBanner} />
+      <StageHint holdingLabel={holdingLabel} hudText={hudText} />
+    </div>
+  </div>
+);

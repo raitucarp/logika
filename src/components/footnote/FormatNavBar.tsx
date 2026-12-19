@@ -11,10 +11,10 @@ import {
 import { P, match } from "ts-pattern";
 import { AppLink } from "@/components/ui/primitives";
 import navCopy from "@/data/copy/navigation.json";
+import { SITE_ROUTES } from "@/data/routes";
 import { formatNav as s } from "./FormatNavBar.styles";
 
 const { prevLabel, topicPageLabel, tocLabel, nextLabel, topicDoneLabel, backToMapLabel } = navCopy.formatNav;
-const MAP_URL = "/peta/";
 const SECONDARY_ARROW_CLASS_NAME = s.arrow({ tone: "secondary" });
 const CARD_TEXT_CLASS_NAME = "min-w-0";
 const TOC_LABEL_CLASS_NAME = "text-xs font-semibold";
@@ -93,7 +93,7 @@ export function FormatNavBar({ section, formatSlug }: FormatNavBarProps) {
       icon: <PiArrowRightBold className={s.arrow()} />,
     }))
     .otherwise(() => ({
-      href: MAP_URL,
+      href: SITE_ROUTES.map,
       kicker: topicDoneLabel,
       title: backToMapLabel,
       icon: <PiArrowRightBold className={SECONDARY_ARROW_CLASS_NAME} />,

@@ -6,6 +6,7 @@ import { GiFilmProjector } from "react-icons/gi";
 import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { container, eyebrow, heading, surface, text } from "@/components/ui/recipes";
 import { getTopicModule } from "./topic-modules";
 import { remotionMath as s } from "./RemotionMathFormat.styles";
@@ -15,7 +16,40 @@ const ui = formatsUi.animation;
 const FRAMES_PER_SCENE = 110;
 const SCENE_LEAD_IN_FRAMES = 18;
 const SECONDS_PER_SCENE = 3.6;
-const PLAYER_STYLE = { width: "100%", aspectRatio: "16 / 9" };
+const PLAYER_SETTINGS = {
+  durationInFrames: 330,
+  compositionWidth: 960,
+  compositionHeight: 540,
+  fps: 30,
+  controls: true,
+  loop: true,
+  acknowledgeRemotionLicense: true,
+  style: { width: "100%", aspectRatio: "16 / 9" },
+} as const;
+const CLASS_NAMES = {
+  root: container({ width: "5xl", pad: "topSm" }),
+  header: "mb-6",
+  eyebrow: eyebrow(),
+  title: heading({ level: "format", spacing: "normal" }),
+  subtitle: text({ leading: "none", className: "mt-2 sm:text-base" }),
+  stage: surface({ clip: true, className: "p-3 sm:p-5" }),
+  player: "rounded-2xl overflow-hidden shadow-lg",
+  scenes: "mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3",
+  sceneTime: "font-mono-code text-[11px] font-bold text-primary",
+  sceneLabel: "mt-1 text-xs font-semibold",
+} as const;
+
+const AnimationHeader = ({ animation: { title, subtitle } }: Pick<TopicContent, "animation">) => (
+  <header className={CLASS_NAMES.header}>
+    <span className={CLASS_NAMES.eyebrow}>
+      <GiFilmProjector className={ICON_SIZES.md} /> {ui.eyebrow}
+    </span>
+    <h1 className={CLASS_NAMES.title}>{title}</h1>
+    <p className={CLASS_NAMES.subtitle}>
+      <RichMathText text={subtitle} />
+    </p>
+  </header>
+);
 
 interface SceneButtonProps {
   readonly label: string;
@@ -27,11 +61,11 @@ interface SceneButtonProps {
 function SceneButton({ label, idx, isActive, onJump }: SceneButtonProps) {
   const jumpHere = () => onJump(idx);
   return (
-    <button type="button" onClick={jumpHere} className={s.scene({ active: isActive })}>
-      <div className="font-mono-code text-[11px] font-bold text-primary">
+    <button type={BUTTON_TYPE} onClick={jumpHere} className={s.scene({ active: isActive })}>
+      <div className={CLASS_NAMES.sceneTime}>
         {ui.jumpPrefix} {idx + 1} · {idx * SECONDS_PER_SCENE}s
       </div>
-      <div className="mt-1 text-xs font-semibold">
+      <div className={CLASS_NAMES.sceneLabel}>
         <RichMathText text={label} />
       </div>
     </button>
@@ -40,7 +74,7 @@ function SceneButton({ label, idx, isActive, onJump }: SceneButtonProps) {
 
 export function RemotionMathFormat({ topic }: { readonly topic: TopicContent }) {
   const { slug, animation } = topic;
-  const { title, subtitle, scenes, sceneLabels, stageLabels } = animation;
+  const { scenes, sceneLabels, stageLabels } = animation;
   const playerRef = useRef<PlayerRef>(null);
   const [selectedScene, setSelectedScene] = useState(0);
 
@@ -61,35 +95,20 @@ export function RemotionMathFormat({ topic }: { readonly topic: TopicContent }) 
   ));
 
   return (
-    <article className={container({ width: "5xl", pad: "topSm" })}>
-      <header className="mb-6">
-        <span className={eyebrow()}>
-          <GiFilmProjector className="h-4 w-4" /> {ui.eyebrow}
-        </span>
-        <h1 className={heading({ level: "format", spacing: "normal" })}>{title}</h1>
-        <p className={text({ leading: "none", className: "mt-2 sm:text-base" })}>
-          <RichMathText text={subtitle} />
-        </p>
-      </header>
+    <article className={CLASS_NAMES.root}>
+      <AnimationHeader animation={animation} />
 
-      <div className={surface({ clip: true, className: "p-3 sm:p-5" })}>
-        <div className="rounded-2xl overflow-hidden shadow-lg">
+      <div className={CLASS_NAMES.stage}>
+        <div className={CLASS_NAMES.player}>
           <Player
             ref={playerRef}
             component={CompositionComponent}
             inputProps={inputProps}
-            durationInFrames={330}
-            compositionWidth={960}
-            compositionHeight={540}
-            fps={30}
-            controls
-            loop
-            acknowledgeRemotionLicense
-            style={PLAYER_STYLE}
+            {...PLAYER_SETTINGS}
           />
         </div>
 
-        <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">{sceneButtons}</div>
+        <div className={CLASS_NAMES.scenes}>{sceneButtons}</div>
       </div>
     </article>
   );

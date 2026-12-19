@@ -9,36 +9,52 @@ import { surface, text } from "@/components/ui/recipes";
 import { storyMapping as s } from "./StoryMappingSection.styles";
 
 const ui = formatsUi.storyMapping;
+const CLASS_NAMES = {
+  root: surface({ padding: "lg", className: "mt-16 font-sans" }),
+  title: "font-display text-2xl font-bold",
+  lead: text({ leading: "none", className: "mt-2" }),
+  cards: "mt-6 space-y-4",
+  card: surface({ variant: "canvas", radius: "2xl", className: "space-y-3 p-5" }),
+  ideaLabel: s.label({ tone: "secondary" }),
+  explanation: text({ size: "sm", className: "sm:text-sm" }),
+} as const;
+/** The formula stands on a line of its own. */
+const IS_DISPLAY_FORMULA = true;
 
 function MappingFormula({ formula }: { readonly formula?: string }) {
   if (!formula) return null;
   return (
     <div className={s.formula()}>
-      <MathTex tex={formula} display />
+      <MathTex tex={formula} display={IS_DISPLAY_FORMULA} />
     </div>
   );
 }
 
+interface PairSideProps {
+  readonly label: string;
+  readonly labelClassName: string;
+  readonly value: string;
+}
+
+const PairSide = ({ label, labelClassName, value }: PairSideProps) => (
+  <div>
+    <div className={labelClassName}>{label}</div>
+    <div className={s.value()}>
+      <RichMathText text={value} />
+    </div>
+  </div>
+);
+
 /** One element of the story beside the idea it stands for. */
 function MappingCard({ mapping: { storyElement, texConcept, formula, explanation } }: { readonly mapping: ShortStoryMapping }) {
   return (
-    <div className={surface({ variant: "canvas", radius: "2xl", className: "space-y-3 p-5" })}>
+    <div className={CLASS_NAMES.card}>
       <div className={s.pair()}>
-        <div>
-          <div className={s.label()}>{ui.storyLabel}</div>
-          <div className={s.value()}>
-            <RichMathText text={storyElement} />
-          </div>
-        </div>
-        <div>
-          <div className={s.label({ tone: "secondary" })}>{ui.ideaLabel}</div>
-          <div className={s.value()}>
-            <RichMathText text={texConcept} />
-          </div>
-        </div>
+        <PairSide label={ui.storyLabel} labelClassName={s.label()} value={storyElement} />
+        <PairSide label={ui.ideaLabel} labelClassName={CLASS_NAMES.ideaLabel} value={texConcept} />
       </div>
       <MappingFormula formula={formula} />
-      <p className={text({ size: "sm", className: "sm:text-sm" })}>
+      <p className={CLASS_NAMES.explanation}>
         <RichMathText text={explanation} />
       </p>
     </div>
@@ -50,16 +66,17 @@ interface StoryMappingSectionProps {
   readonly mappings: readonly ShortStoryMapping[];
 }
 
+/** What the story's people, places and things stand for in the topic. */
 export function StoryMappingSection({ topicTitle, mappings }: StoryMappingSectionProps) {
   const mappingCards = mappings.map((mapping, i) => <MappingCard key={i} mapping={mapping} />);
   return (
-    <section className={surface({ padding: "lg", className: "mt-16 font-sans" })}>
-      <h2 className="font-display text-2xl font-bold">{ui.heading}</h2>
-      <p className={text({ leading: "none", className: "mt-2" })}>
+    <section className={CLASS_NAMES.root}>
+      <h2 className={CLASS_NAMES.title}>{ui.heading}</h2>
+      <p className={CLASS_NAMES.lead}>
         {ui.leadPrefix} {topicTitle}.
       </p>
 
-      <div className="mt-6 space-y-4">{mappingCards}</div>
+      <div className={CLASS_NAMES.cards}>{mappingCards}</div>
     </section>
   );
 }

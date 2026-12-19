@@ -3,6 +3,7 @@
 import React from "react";
 import { GiOpenBook } from "react-icons/gi";
 import type { ShortStoryIntermezzo, TopicContent } from "@/data/topic-schema";
+import { ICON_SIZES } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { container, coverImage, heading, surface } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
@@ -12,7 +13,14 @@ import { shortStory as s } from "./ShortStoryFormat.styles";
 
 const ui = formatsUi.shortStory;
 const WORDS_PER_MINUTE = 185;
-const INTERMEZZO_IMAGE_CLASS_NAME = cn(coverImage({ rounded: "2xl" }), "h-60 sm:h-72");
+const CLASS_NAMES = {
+  root: "relative",
+  story: container({ width: "3xl", pad: "top" }),
+  title: heading({ level: "page", className: "mt-4" }),
+  intermezzo: "my-10 py-3",
+  intermezzoFrame: surface({ clip: true, className: "p-2.5" }),
+  intermezzoImage: cn(coverImage({ rounded: "2xl" }), "h-60 sm:h-72"),
+} as const;
 
 const readingMinutesOf = (paragraphs: readonly string[]) => {
   const wordCount = paragraphs.join(" ").split(/\s+/).filter(Boolean).length;
@@ -24,9 +32,9 @@ function Intermezzo({ intermezzo }: { readonly intermezzo?: ShortStoryIntermezzo
   if (!intermezzo) return null;
   const { image, caption, quote } = intermezzo;
   return (
-    <figure className="my-10 py-3">
-      <div className={surface({ clip: true, className: "p-2.5" })}>
-        <img src={image} alt={caption} className={INTERMEZZO_IMAGE_CLASS_NAME} />
+    <figure className={CLASS_NAMES.intermezzo}>
+      <div className={CLASS_NAMES.intermezzoFrame}>
+        <img src={image} alt={caption} className={CLASS_NAMES.intermezzoImage} />
       </div>
       <blockquote className={s.quote()}>“{quote}”</blockquote>
       <figcaption className={s.caption()}>{caption}</figcaption>
@@ -34,42 +42,59 @@ function Intermezzo({ intermezzo }: { readonly intermezzo?: ShortStoryIntermezzo
   );
 }
 
+type ShortStory = TopicContent["shortStory"];
+
+interface StoryHeaderProps {
+  readonly story: ShortStory;
+  readonly totalMinutes: number;
+}
+
+/** How long the story takes, its title, and where it happens. */
+const StoryHeader = ({ story: { title, subtitle, setting }, totalMinutes }: StoryHeaderProps) => (
+  <header className={s.header()}>
+    <span className={s.badge()}>
+      <GiOpenBook className={ICON_SIZES.sm} /> {ui.badgePrefix}
+      {totalMinutes}
+      {ui.badgeSuffix}
+    </span>
+    <h1 className={CLASS_NAMES.title}>{title}</h1>
+    <p className={s.subtitle()}>{subtitle}</p>
+    <p className={s.setting()}>
+      {ui.settingPrefix} {setting}
+    </p>
+  </header>
+);
+
+/** The story itself, with its pictures between the paragraphs they follow. */
+function StoryProse({ story: { paragraphs, intermezzos } }: Pick<StoryHeaderProps, "story">) {
+  const intermezzoByParagraph = new Map(intermezzos.map((intermezzo) => [intermezzo.afterParagraphIndex, intermezzo]));
+  const storyParagraphs = paragraphs.map((paragraph, idx) => {
+    const isOpening = idx === 0;
+    return (
+      <React.Fragment key={idx}>
+        <p className={s.para({ dropcap: isOpening })}>{paragraph}</p>
+        <Intermezzo intermezzo={intermezzoByParagraph.get(idx)} />
+      </React.Fragment>
+    );
+  });
+  return <div className={s.prose()}>{storyParagraphs}</div>;
+}
+
+/** The topic as a short story, with a reading bar on top and a key to its symbols at the end. */
 export function ShortStoryFormat({ topic }: { readonly topic: TopicContent }) {
   const { title: topicTitle, shortStory } = topic;
-  const { paragraphs, intermezzos, bgImage, title, subtitle, setting, mappings } = shortStory;
+  const { paragraphs, bgImage, mappings } = shortStory;
   const scrollPercent = useScrollPercent();
   const totalMinutes = readingMinutesOf(paragraphs);
-  const intermezzoByParagraph = new Map(intermezzos.map((intermezzo) => [intermezzo.afterParagraphIndex, intermezzo]));
   const backdropStyle = { backgroundImage: `url('${bgImage}')` };
-  const storyParagraphs = paragraphs.map((paragraph, idx) => (
-    <React.Fragment key={idx}>
-      <p className={s.para({ dropcap: idx === 0 })}>{paragraph}</p>
-      <Intermezzo intermezzo={intermezzoByParagraph.get(idx)} />
-    </React.Fragment>
-  ));
 
   return (
-    <div className="relative">
+    <div className={CLASS_NAMES.root}>
       <ShortStoryBar scrollPercent={scrollPercent} totalMinutes={totalMinutes} />
-
       <div className={s.backdrop()} style={backdropStyle} />
-
-      <article className={container({ width: "3xl", pad: "top" })}>
-        <header className={s.header()}>
-          <span className={s.badge()}>
-            <GiOpenBook className="h-3.5 w-3.5" /> {ui.badgePrefix}
-            {totalMinutes}
-            {ui.badgeSuffix}
-          </span>
-          <h1 className={heading({ level: "page", className: "mt-4" })}>{title}</h1>
-          <p className={s.subtitle()}>{subtitle}</p>
-          <p className={s.setting()}>
-            {ui.settingPrefix} {setting}
-          </p>
-        </header>
-
-        <div className={s.prose()}>{storyParagraphs}</div>
-
+      <article className={CLASS_NAMES.story}>
+        <StoryHeader story={shortStory} totalMinutes={totalMinutes} />
+        <StoryProse story={shortStory} />
         <StoryMappingSection topicTitle={topicTitle} mappings={mappings} />
       </article>
     </div>

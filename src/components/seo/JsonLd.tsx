@@ -1,5 +1,6 @@
 const OPENING_ANGLE = /</g;
 const ESCAPED_OPENING_ANGLE = "\\u003c";
+const SCRIPT_TYPE = "application/ld+json";
 
 interface JsonLdProps {
   readonly data: object | readonly object[];
@@ -9,5 +10,5 @@ interface JsonLdProps {
 export function JsonLd({ data }: JsonLdProps) {
   const structuredDataJson = JSON.stringify(data).replace(OPENING_ANGLE, ESCAPED_OPENING_ANGLE);
   const scriptContent = { __html: structuredDataJson };
-  return <script type="application/ld+json" dangerouslySetInnerHTML={scriptContent} />;
+  return <script type={SCRIPT_TYPE} dangerouslySetInnerHTML={scriptContent} />;
 }

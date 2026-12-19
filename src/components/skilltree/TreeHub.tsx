@@ -3,6 +3,7 @@
 import React from "react";
 import { useReducedMotion } from "framer-motion";
 import { range } from "lodash-es";
+import { DECORATIVE_ALT, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { CURRICULUM_NODES } from "@/lib/curriculum/graph";
 import { CENTRE, HUB_R } from "./geometry";
@@ -18,6 +19,14 @@ const LONG_TICK = 14;
 const SHORT_TICK = 7;
 const HUB_STYLE = { left: CENTRE.x - MID, top: CENTRE.y - MID, width: BOX, height: BOX };
 const FRAME_STYLE = { inset: MID - HUB_R + 10 };
+
+const HUB_IMAGE = "/images/badges/begawan-openlogic.webp";
+
+/** The plain rim, then two rings of ticks: a fine one turning clockwise, a coarse one turning back. */
+const RIM = { cx: MID, cy: MID, r: MID - 4 } as const;
+const OUTER_RING = { r: MID - 10, ticks: 72 } as const;
+const INNER_RING = { r: HUB_R + 4, ticks: 36, reverse: true } as const;
+const TURN = { attributeName: "transform", type: "rotate", repeatCount: "indefinite" } as const;
 
 const roundTenth = (value: number) => Math.round(value * 10) / 10;
 /** A point at this distance from the hub's middle, in this direction (radians), to a tenth of a pixel. */
@@ -39,7 +48,7 @@ function RingSpin({ turn: isTurning, reverse: isReversed = false }: Pick<RuneRin
   const from = `${isReversed ? 360 : 0} ${MID} ${MID}`;
   const to = `${isReversed ? 0 : 360} ${MID} ${MID}`;
   const duration = isReversed ? "160s" : "120s";
-  return <animateTransform attributeName="transform" type="rotate" from={from} to={to} dur={duration} repeatCount="indefinite" />;
+  return <animateTransform {...TURN} from={from} to={to} dur={duration} />;
 }
 
 /** A ring of rune ticks that turns slowly around the gate. */
@@ -59,31 +68,43 @@ const RuneRing = ({ r, ticks, turn, reverse }: RuneRingProps) => {
   );
 };
 
-/** The gate at the centre of the tree, where every first chapter starts, with the learner's tally. */
-export function TreeHub({ model: { counts } }: { readonly model: CurriculumModel }) {
-  const turn = !useReducedMotion();
-  const understood = (counts.dipahami ?? 0) + (counts.dikuasai ?? 0);
+interface TreeHubProps {
+  readonly model: CurriculumModel;
+}
+
+/** How many chapters are understood, mastered and ready to start, under the gate's name. */
+function HubPlaque({ counts }: Pick<CurriculumModel, "counts">) {
+  const { dipahami = 0, dikuasai = 0, siap = 0 } = counts;
+  const understood = dipahami + dikuasai;
   return (
-    <div className={s.root()} style={HUB_STYLE} aria-hidden>
+    <div className={s.plaque()}>
+      <span className={s.title()}>{tree.hubTitle}</span>
+      <span className={s.stat()}>
+        <b className={s.figure()}>{understood}</b>/{CURRICULUM_NODES.length} {tree.hubUnderstood}
+        {" · "}
+        <b className={s.figure()}>{dikuasai}</b> {tree.hubMastered}
+        {" · "}
+        <b className={s.figure()}>{siap}</b> {tree.hubReady}
+      </span>
+    </div>
+  );
+}
+
+/** The gate at the centre of the tree, where every first chapter starts, with the learner's tally. */
+export function TreeHub({ model: { counts } }: TreeHubProps) {
+  const turn = !useReducedMotion();
+  return (
+    <div className={s.root()} style={HUB_STYLE} aria-hidden={IS_HIDDEN_FROM_READERS}>
       <div className={s.aura()} />
       <svg width={BOX} height={BOX} className={s.svg()}>
-        <circle cx={MID} cy={MID} r={MID - 4} className={s.outer()} />
-        <RuneRing r={MID - 10} ticks={72} turn={turn} />
-        <RuneRing r={HUB_R + 4} ticks={36} turn={turn} reverse />
+        <circle {...RIM} className={s.outer()} />
+        <RuneRing {...OUTER_RING} turn={turn} />
+        <RuneRing {...INNER_RING} turn={turn} />
       </svg>
       <div className={s.frame()} style={FRAME_STYLE}>
-        <img src="/images/badges/begawan-openlogic.webp" alt="" className={s.image()} />
+        <img src={HUB_IMAGE} alt={DECORATIVE_ALT} className={s.image()} />
       </div>
-      <div className={s.plaque()}>
-        <span className={s.title()}>{tree.hubTitle}</span>
-        <span className={s.stat()}>
-          <b className={s.figure()}>{understood}</b>/{CURRICULUM_NODES.length} {tree.hubUnderstood}
-          {" · "}
-          <b className={s.figure()}>{counts.dikuasai ?? 0}</b> {tree.hubMastered}
-          {" · "}
-          <b className={s.figure()}>{counts.siap ?? 0}</b> {tree.hubReady}
-        </span>
-      </div>
+      <HubPlaque counts={counts} />
     </div>
   );
 }

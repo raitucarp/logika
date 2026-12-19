@@ -2,19 +2,21 @@ import React from "react";
 import type { Metadata } from "next";
 import { uniq, words } from "lodash-es";
 import { match } from "ts-pattern";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
+import { PageFrame } from "@/components/PageFrame";
 import { EmptySetSecret } from "@/components/errors/EmptySetSecret";
 import { ErrorScene } from "@/components/errors/ErrorScene";
 import { MissingFormula, NearestPages, type PageHint } from "@/components/errors/MissingPath";
 import { AppLink } from "@/components/ui/primitives";
-import { button, pageShell } from "@/components/ui/recipes";
+import { button } from "@/components/ui/recipes";
 import { getLiveSections, getSectionUrl } from "@/data/catalog";
 import errorsCopy from "@/data/copy/errors.json";
 
 const copy = errorsCopy.notFound;
 
 export const metadata: Metadata = { title: copy.metaTitle, robots: { index: false, follow: true } };
+
+/** The empty set stands in for the middle digit: 4∅4. */
+const EMPTY_SET_GLYPH = "∅";
 
 const SLUG_WORD = /[a-z0-9]+/g;
 /** Words this short ("di", "ke") say nothing about which page was meant. */
@@ -50,11 +52,10 @@ const actionLinks = copy.actions.map(({ href, label, variant }) => {
 export default function NotFound() {
   const missingFormula = <MissingFormula prefix={copy.formulaPrefix} suffix={copy.formulaSuffix} />;
   return (
-    <div className={pageShell()}>
-      <SiteHeader />
+    <PageFrame>
       <ErrorScene
         code={copy.code}
-        glyph="∅"
+        glyph={EMPTY_SET_GLYPH}
         eyebrow={copy.eyebrow}
         formula={missingFormula}
         heading={copy.heading}
@@ -69,7 +70,6 @@ export default function NotFound() {
         <NearestPages heading={copy.suggestHeading} hints={HINTS} />
         <EmptySetSecret />
       </ErrorScene>
-      <SiteFooter />
-    </div>
+    </PageFrame>
   );
 }

@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { fromPairs } from "lodash-es";
 import { useAtomValue } from "jotai";
+import { IN_TAB_ORDER, KEEPS_MAP_STILL, STATUS_ROLE } from "@/components/ui/attributes";
 import pagesCopy from "@/data/copy/pages.json";
 import { gamificationAtom } from "@/store/atoms";
 import { zoomLimits } from "./camera-math";
@@ -13,14 +14,12 @@ import { MapRealmCard } from "./MapRealmCard";
 import { useMapCamera } from "./useMapCamera";
 import { usePanZoomGestures } from "./usePanZoomGestures";
 import { FIRST_REALM, REALMS, REALMS_BY_ID, WORLD, WORLD_PLACEHOLDER, realmProgress } from "./world-data";
+import { WorldTerrain } from "./WorldTerrain";
 import { worldMap as s } from "./WorldMap.styles";
 import { realmCard } from "./MapRealmCard.styles";
 
 const m = pagesCopy.peta.map;
 const FOCUS = { x: FIRST_REALM.x, y: FIRST_REALM.y };
-const TERRAIN_RASTER = "/images/site/benua-nalar.webp";
-const TERRAIN_VECTOR = "/images/site/benua-nalar.svg";
-
 const WORLD_STYLE = { width: WORLD.w, height: WORLD.h, backgroundImage: `url(${WORLD_PLACEHOLDER})` };
 /** A realm card wider than this share of the map pushes the camera's aim above it. */
 const WIDE_CARD_SHARE = 0.4;
@@ -106,23 +105,13 @@ export function WorldMap({ selectedId, flight, onSelect, onCodex }: WorldMapProp
 
   const k = zoom * zoomLimits(api.view(), WORLD).min;
   const selected = REALMS_BY_ID[selectedId] ?? FIRST_REALM;
+  const { [selected.id]: selectedProgress = 0 } = progress;
   const wheelHintText = wheelHint ? m.wheelHint : "";
 
   return (
-    <div ref={frame} tabIndex={0} aria-label={m.frameAria} className={s.frame()}>
+    <div ref={frame} tabIndex={IN_TAB_ORDER} aria-label={m.frameAria} className={s.frame()}>
       <div className={s.world({ ready, moving })} style={WORLD_STYLE}>
-        {/* Decorative: every realm on it is also a button below. The raster scales smoothly
-            while the map moves; the vector version sharpens it once the map is still. */}
-        <img src={TERRAIN_RASTER} alt="" width={WORLD.w} height={WORLD.h} draggable={false} className={s.terrain()} />
-        <img
-          src={TERRAIN_VECTOR}
-          alt=""
-          width={WORLD.w}
-          height={WORLD.h}
-          draggable={false}
-          loading="lazy"
-          className={s.terrain({ resting: !moving })}
-        />
+        <WorldTerrain isMoving={moving} />
         <MapProvinces selectedId={selectedId} hoveredId={hovered} onSelect={select} onHover={setHovered} />
       </div>
       <div className={s.vignette()} />
@@ -136,10 +125,10 @@ export function WorldMap({ selectedId, flight, onSelect, onCodex }: WorldMapProp
         onHover={setHovered}
       />
       <MapChrome api={api} frame={frame} />
-      <div ref={cardSlot} data-map-ui className={realmCard.slot()}>
-        <MapRealmCard realm={selected} progress={progress[selected.id] ?? 0} onCodex={onCodex} />
+      <div ref={cardSlot} {...KEEPS_MAP_STILL} className={realmCard.slot()}>
+        <MapRealmCard realm={selected} progress={selectedProgress} onCodex={onCodex} />
       </div>
-      <div className={s.hint({ shown: wheelHint })} role="status">
+      <div className={s.hint({ shown: wheelHint })} role={STATUS_ROLE}>
         {wheelHintText}
       </div>
     </div>

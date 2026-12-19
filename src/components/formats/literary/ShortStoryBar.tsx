@@ -6,10 +6,17 @@ import { PiClockDuotone } from "react-icons/pi";
 import { themeSettingsAtom } from "@/store/atoms";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { FONTS, SCALES, type ScalePreset } from "@/components/header/presets";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { container } from "@/components/ui/recipes";
 import { shortStory as s } from "./ShortStoryFormat.styles";
 
 const ui = formatsUi.shortStory;
+const CLASS_NAMES = {
+  controls: "flex items-center gap-2",
+  barInner: container({ width: "3xl", className: s.barInner() }),
+  clock: "h-3.5 w-3.5 text-primary",
+  progressTrack: "h-1 w-full bg-black/5 dark:bg-white/5",
+} as const;
 /** From this share of the page on, the story counts as read. */
 const DONE_PERCENT = 95;
 
@@ -42,13 +49,13 @@ function ReadingControls() {
   const scaleButtons = SCALES.map(({ id, compactLabel }: ScalePreset) => {
     const chooseScale = () => setTheme((settings) => ({ ...settings, textScale: id }));
     return (
-      <button key={id} type="button" onClick={chooseScale} className={s.scale({ active: theme.textScale === id })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseScale} className={s.scale({ active: theme.textScale === id })}>
         {compactLabel}
       </button>
     );
   });
   return (
-    <div className="flex items-center gap-2">
+    <div className={CLASS_NAMES.controls}>
       <select aria-label={ui.fontSelectAria} value={theme.font} onChange={changeFont} className={s.select()}>
         {fontOptions}
       </select>
@@ -65,16 +72,16 @@ export function ShortStoryBar({ scrollPercent, totalMinutes }: { readonly scroll
   const progressStyle = { width: `${scrollPercent}%` };
   return (
     <div className={s.bar()}>
-      <div className={container({ width: "3xl", className: s.barInner() })}>
+      <div className={CLASS_NAMES.barInner}>
         <div className={s.status()}>
-          <PiClockDuotone className="h-3.5 w-3.5 text-primary" />
+          <PiClockDuotone className={CLASS_NAMES.clock} />
           <span>
             {timeLeft} ({scrollPercent}%)
           </span>
         </div>
         <ReadingControls />
       </div>
-      <div className="h-1 w-full bg-black/5 dark:bg-white/5">
+      <div className={CLASS_NAMES.progressTrack}>
         <div className={s.progress()} style={progressStyle} />
       </div>
     </div>

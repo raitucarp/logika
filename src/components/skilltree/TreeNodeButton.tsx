@@ -2,6 +2,7 @@
 
 import React, { createElement, memo } from "react";
 import { range } from "lodash-es";
+import { BUTTON_TYPE, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import type { CurriculumNode } from "@/lib/curriculum/graph";
 import type { MasteryLevel, NodeStatus } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
@@ -15,11 +16,12 @@ const { status: STATUS_LABEL } = skilltreeCopy;
 
 /** Three pips for the list rows and the inspector: dijejak, dipahami, dikuasai. */
 const PIP_LEVELS = range(1, 4);
+const PIPS_CLASS_NAME = "flex items-center gap-0.5";
 
 export const MasteryPips = ({ level }: { readonly level: MasteryLevel }) => {
   const pips = PIP_LEVELS.map((pipLevel) => <span key={pipLevel} className={masteryPip({ filled: level >= pipLevel })} />);
   return (
-    <span className="flex items-center gap-0.5" aria-hidden>
+    <span className={PIPS_CLASS_NAME} aria-hidden={IS_HIDDEN_FROM_READERS}>
       {pips}
     </span>
   );
@@ -30,7 +32,7 @@ function MedalPips({ level, isUnpublished }: { readonly level: MasteryLevel; rea
   if (isUnpublished) return null;
   const pips = PIP_LEVELS.map((pipLevel) => <span key={pipLevel} className={medalPip({ filled: level >= pipLevel })} />);
   return (
-    <span className={medalPips()} aria-hidden>
+    <span className={medalPips()} aria-hidden={IS_HIDDEN_FROM_READERS}>
       {pips}
     </span>
   );
@@ -75,7 +77,7 @@ export const TreeNodeButton = memo(function TreeNodeButton({
   const handleFocus = () => onFocus(id);
   return (
     <button
-      type="button"
+      type={BUTTON_TYPE}
       data-tree-node={id}
       className={medal({ dimmed, faded: isUnpublished, selected })}
       style={medalStyle}

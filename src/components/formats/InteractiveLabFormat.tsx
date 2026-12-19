@@ -5,30 +5,41 @@ import { Gamepad2 } from "lucide-react";
 import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
+import { ICON_SIZES } from "@/components/ui/attributes";
 import { container, eyebrow, heading, text } from "@/components/ui/recipes";
 import { getTopicModule } from "./topic-modules";
 
 const ui = formatsUi.interactive;
+const CLASS_NAMES = {
+  root: container({ width: "5xl", pad: "top" }),
+  header: "mb-10",
+  eyebrow: eyebrow(),
+  title: heading({ level: "format", spacing: "normal" }),
+  intro: text({ size: "base", className: "mt-3 max-w-3xl" }),
+} as const;
+
+const LabsHeader = ({ topic: { title, interactive } }: { readonly topic: TopicContent }) => (
+  <header className={CLASS_NAMES.header}>
+    <span className={CLASS_NAMES.eyebrow}>
+      <Gamepad2 className={ICON_SIZES.md} /> {ui.eyebrow}
+    </span>
+    <h1 className={CLASS_NAMES.title}>
+      {title} {ui.titleSuffix}
+    </h1>
+    <p className={CLASS_NAMES.intro}>
+      <RichMathText text={interactive.intro} />
+    </p>
+  </header>
+);
 
 export function InteractiveLabFormat({ topic }: { readonly topic: TopicContent }) {
-  const { slug, title, interactive } = topic;
+  const { slug, interactive } = topic;
   const topicLabs = getTopicModule(slug)?.Labs;
   const labs = topicLabs ? createElement(topicLabs, { interactive }) : null;
 
   return (
-    <article className={container({ width: "5xl", pad: "top" })}>
-      <header className="mb-10">
-        <span className={eyebrow()}>
-          <Gamepad2 className="h-4 w-4" /> {ui.eyebrow}
-        </span>
-        <h1 className={heading({ level: "format", spacing: "normal" })}>
-          {title} {ui.titleSuffix}
-        </h1>
-        <p className={text({ size: "base", className: "mt-3 max-w-3xl" })}>
-          <RichMathText text={interactive.intro} />
-        </p>
-      </header>
-
+    <article className={CLASS_NAMES.root}>
+      <LabsHeader topic={topic} />
       {labs}
     </article>
   );

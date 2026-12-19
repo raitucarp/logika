@@ -9,13 +9,13 @@ import type { ColorMode } from "@/store/atoms";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import navCopy from "@/data/copy/navigation.json";
+import { SITE_ROUTES } from "@/data/routes";
 import { siteHeader as s } from "../SiteHeader.styles";
 
 const { brand, headerNav, headerActions } = navCopy;
 const { rankTitlePrefix, pointsUnit, streakUnit } = headerActions;
 
 const HOME_URL = "/";
-const PROFILE_URL = "/profil/";
 const CLASS_NAMES = {
   mapIcon: s.navIcon({ icon: "map" }),
   compassIcon: s.navIcon({ icon: "compass" }),
@@ -88,7 +88,7 @@ export function HeaderStats({ rankTitle, totalXp, streakDays }: HeaderStatsProps
   const pointsLine = `${formatPointCount(totalXp)} ${pointsUnit}`;
   const streakLine = `${streakDays} ${streakUnit}`;
   return (
-    <AppLink href={PROFILE_URL} className={s.stats()} title={rankHint}>
+    <AppLink href={SITE_ROUTES.profile} className={s.stats()} title={rankHint}>
       <span className={CLASS_NAMES.points}>
         <GiSparkles className={s.statIcon()} /> {pointsLine}
       </span>

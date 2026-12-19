@@ -9,6 +9,24 @@ export const NEW_TAB_LINK = { target: "_blank", rel: "noreferrer" } as const;
 /** Marks, lines and pictures that only decorate are skipped by screen readers. */
 export const IS_HIDDEN_FROM_READERS = true;
 
+/** A picture that only decorates has an empty text alternative, so screen readers pass over it. */
+export const DECORATIVE_ALT = "";
+
+/** Text meant for screen readers only. */
+export const READERS_ONLY = "sr-only";
+
+/** A region whose changes are read out once the reader pauses. */
+export const POLITE_UPDATES = "polite";
+
+/** Puts an element that is not a control in the keyboard's tab order. */
+export const IN_TAB_ORDER = 0;
+
+/** Reads its text out when it appears or changes, without stopping what is being read. */
+export const STATUS_ROLE = "status";
+
+/** Controls laid over a map: pressing or dragging on them does not move the map beneath. */
+export const KEEPS_MAP_STILL = { "data-map-ui": true } as const;
+
 /** Pictures below the first screen load when the reader comes near them. */
 export const LAZY_LOADING = "lazy";
 
