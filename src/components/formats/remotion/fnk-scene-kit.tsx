@@ -2,112 +2,113 @@
 
 import React from "react";
 import { find, map } from "lodash-es";
-import { TONE_HEX, type SceneTone } from "./prop-scene-kit";
+import { ArrowheadMarker } from "./ArrowheadMarker";
+import { TONE_HEX } from "./prop-scene-kit-parts";
+import { type PanelNode, type MappingPanelProps, ARROW_TONES, IS_DANCER, GAP, R, PanelOval, GrowingArrow } from "./fnk-scene-kit-parts";
 
-export const FNK_VIEW = "0 0 880 330";
+const PANEL_DOT = {
+  ringCircle: { r: R + 7, fill: "none", strokeWidth: "3", strokeDasharray: "6 4" },
+  disc: { r: R, fill: "#13202e", strokeWidth: "3" },
+  nodeText: { textAnchor: "middle", fill: TONE_HEX.base, fontSize: "17", fontWeight: "bold" },
+} as const;
 
-/** A dot of one side of a mapping picture; `slot` is its row (may be fractional while it slides). */
-export interface PanelNode {
-  readonly id: string;
-  readonly label: string;
-  readonly slot: number;
-  readonly opacity?: number;
-  /** Coloured ring around the dot (coral = empty mat, gold = shared mat). */
-  readonly ring?: SceneTone;
-  readonly ringP?: number;
+/** One dot of the picture with its symbol, ringed when the scene points at it. */
+function PanelDot({
+  node,
+  cx,
+  cy,
+  isDancer = false,
+}: {
+  readonly node: PanelNode;
+  readonly cx: number;
+  readonly cy: number;
+  readonly isDancer?: boolean;
+}) {
+  const { label, ring, ringP = 1, opacity = 1 } = node;
+  const nodeRing = ring ? <circle cx={cx} cy={cy} {...PANEL_DOT.ringCircle} stroke={TONE_HEX[ring]} opacity={ringP} /> : null;
+  const nodeStroke = isDancer ? TONE_HEX.teal : TONE_HEX.gold;
+  const nodeFontStyle = isDancer ? "italic" : "normal";
+  const nodeTextY = cy + 6;
+  return (
+    <g opacity={opacity}>
+      {nodeRing}
+      <circle cx={cx} cy={cy} {...PANEL_DOT.disc} stroke={nodeStroke} />
+      <text x={cx} y={nodeTextY} {...PANEL_DOT.nodeText} fontStyle={nodeFontStyle}>
+        {label}
+      </text>
+    </g>
+  );
 }
 
-export interface PanelArrow {
-  readonly from: string;
-  readonly to: string;
-  /** Drawing progress 0 → 1. */
-  readonly p: number;
-  readonly tone?: SceneTone;
-}
-
-interface MappingPanelProps {
-  readonly uid: string;
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly left: PanelNode[];
-  readonly right: PanelNode[];
-  /** How many rows the right oval spans (shrinks when mats are rolled away). */
-  readonly rightSpan: number;
-  readonly arrows: PanelArrow[];
-  readonly title?: string;
-  readonly leftLabel?: string;
-  readonly rightLabel?: string;
-  /** Distance between rows. */
-  readonly gap?: number;
-}
-
-const ARROW_TONES: SceneTone[] = ["base", "gold", "teal", "coral"];
-const GAP = 46;
-const R = 16;
+const MAPPING_PANEL = {
+  titleText: { textAnchor: "middle", fill: TONE_HEX.gold, fontSize: "19", fontWeight: "bold" },
+  leftText: { textAnchor: "middle", fill: TONE_HEX.teal, fontSize: "15", fontWeight: "bold" },
+  rightText: { textAnchor: "middle", fill: TONE_HEX.gold, fontSize: "15", fontWeight: "bold" },
+} as const;
 
 /** Two ovals like the pictures of the lesson, dancers on the left and mats on the right, joined by arrows. */
-export function MappingPanel({ uid, x, y, width, left, right, rightSpan, arrows, title, leftLabel, rightLabel, gap = GAP }: MappingPanelProps) {
+export function MappingPanel({
+  uid,
+  x,
+  y,
+  width,
+  left,
+  right,
+  rightSpan,
+  arrows,
+  title,
+  leftLabel,
+  rightLabel,
+  gap = GAP,
+}: MappingPanelProps) {
   const lx = x + 44;
   const rx = x + width - 44;
   const rowY = (slot: number) => y + 56 + slot * gap;
-  const oval = (cx: number, span: number, stroke: string) => (
-    <ellipse cx={cx} cy={rowY((span - 1) / 2)} rx={36} ry={Math.max(0, span - 1) * gap / 2 + 28} stroke={stroke} strokeWidth="2.5" fill="none" opacity={0.7} />
-  );
-  const arrowHeads = map(ARROW_TONES, (tone) => (
-    <marker key={tone} id={`${uid}-${tone}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 z" fill={TONE_HEX[tone]} />
-    </marker>
-  ));
-  const panelTitle = title ? <text x={x + width / 2} y={y - 12} textAnchor="middle" fill={TONE_HEX.gold} fontSize="19" fontWeight="bold">{title}</text> : null;
-  const leftCaption = leftLabel ? <text x={lx} y={y + 14} textAnchor="middle" fill={TONE_HEX.teal} fontSize="15" fontWeight="bold">{leftLabel}</text> : null;
-  const rightCaption = rightLabel ? <text x={rx} y={y + 14} textAnchor="middle" fill={TONE_HEX.gold} fontSize="15" fontWeight="bold">{rightLabel}</text> : null;
+  const arrowHeads = map(ARROW_TONES, (tone) => {
+    const arrowheadId = `${uid}-${tone}`;
+    return <ArrowheadMarker key={tone} id={arrowheadId} color={TONE_HEX[tone]} />;
+  });
+  const titleText = { x: x + width / 2, y: y - 12 };
+  const panelTitle = title ? (
+    <text {...titleText} {...MAPPING_PANEL.titleText}>
+      {title}
+    </text>
+  ) : null;
+  const leftTextY = y + 14;
+  const leftCaption = leftLabel ? (
+    <text x={lx} y={leftTextY} {...MAPPING_PANEL.leftText}>
+      {leftLabel}
+    </text>
+  ) : null;
+  const rightTextY = y + 14;
+  const rightCaption = rightLabel ? (
+    <text x={rx} y={rightTextY} {...MAPPING_PANEL.rightText}>
+      {rightLabel}
+    </text>
+  ) : null;
   const panelArrows = map(arrows, (a) => {
     const from = find(left, { id: a.from });
     const to = find(right, { id: a.to });
     if (!from || !to) return null;
-    const [y1, y2] = [rowY(from.slot), rowY(to.slot)];
+    const arrowKey = `${a.from}-${a.to}`;
     const tone = a.tone ?? "base";
-    const arrowWidth = tone === "base" ? 2.6 : 3.6;
-    const arrowHead = a.p > 0.96 ? `url(#${uid}-${tone})` : undefined;
     return (
-      <path
-        key={`${a.from}-${a.to}`}
-        d={`M${lx + R + 2} ${y1} C${lx + 70} ${y1} ${rx - 70} ${y2} ${rx - R - 6} ${y2}`}
-        pathLength={1}
-        fill="none"
-        stroke={TONE_HEX[tone]}
-        strokeWidth={arrowWidth}
-        strokeDasharray="1"
-        strokeDashoffset={1 - a.p}
-        markerEnd={arrowHead}
-      />
+      <GrowingArrow key={arrowKey} uid={uid} startX={lx} endX={rx} startY={rowY(from.slot)} endY={rowY(to.slot)} p={a.p} tone={tone} />
     );
   });
-  const panelNodes = map([...map(left, (n) => ({ n, cx: lx })), ...map(right, (n) => ({ n, cx: rx }))], ({ n, cx }) => {
-    const nodeRing = n.ring ? <circle cx={cx} cy={rowY(n.slot)} r={R + 7} fill="none" stroke={TONE_HEX[n.ring]} strokeWidth="3" strokeDasharray="6 4" opacity={n.ringP ?? 1} /> : null;
-    const nodeStroke = cx === lx ? TONE_HEX.teal : TONE_HEX.gold;
-    const nodeFontStyle = cx === lx ? "italic" : "normal";
-    return (
-      <g key={`${cx}-${n.id}`} opacity={n.opacity ?? 1}>
-        {nodeRing}
-        <circle cx={cx} cy={rowY(n.slot)} r={R} fill="#13202e" stroke={nodeStroke} strokeWidth="3" />
-        <text x={cx} y={rowY(n.slot) + 6} textAnchor="middle" fill={TONE_HEX.base} fontSize="17" fontWeight="bold" fontStyle={nodeFontStyle}>{n.label}</text>
-      </g>
-    );
-  });
+  const dancers = map(left, (node) => <PanelDot key={node.id} node={node} cx={lx} cy={rowY(node.slot)} isDancer={IS_DANCER} />);
+  const mats = map(right, (node) => <PanelDot key={node.id} node={node} cx={rx} cy={rowY(node.slot)} />);
   return (
     <g>
-      <defs>
-        {arrowHeads}
-      </defs>
+      <defs>{arrowHeads}</defs>
       {panelTitle}
       {leftCaption}
       {rightCaption}
-      {oval(lx, left.length, TONE_HEX.teal)}
-      {oval(rx, rightSpan, TONE_HEX.gold)}
+      <PanelOval cx={lx} span={left.length} gap={gap} rowY={rowY} stroke={TONE_HEX.teal} />
+      <PanelOval cx={rx} span={rightSpan} gap={gap} rowY={rowY} stroke={TONE_HEX.gold} />
       {panelArrows}
-      {panelNodes}
+      {dancers}
+      {mats}
     </g>
   );
 }

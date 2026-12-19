@@ -10,11 +10,28 @@ import { TwoEncodingsScene } from "./refl-scene-encodings";
 import { MembershipBagScene } from "./refl-scene-membership";
 import { SentenceScene } from "./refl-scene-sentence";
 import type { CssVarStyle } from "@/lib/css-vars";
+import { DARK_STAGE, FRAMES_PER_ACT, HEADER_TONES, actNumberAt } from "./stage-kit";
 
-const SCENE_FRAMES = 110;
-
-const STAGE_STYLE: React.CSSProperties = { backgroundColor: "#0e141d", color: "#F6F0E4", fontFamily: "Georgia, serif", padding: "32px 42px", display: "flex", flexDirection: "column", justifyContent: "space-between" };
-const ACT_STYLE: CssVarStyle = { position: "relative", flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, "--bg-elevated": "#13202e", "--border-hairline": "rgba(148,163,184,0.22)" };
+const STAGE_STYLE: React.CSSProperties = {
+  backgroundColor: "#0e141d",
+  color: "#F6F0E4",
+  fontFamily: "Georgia, serif",
+  padding: "32px 42px",
+  display: "flex",
+  flexDirection: "column",
+  justifyContent: "space-between",
+};
+const ACT_STYLE: CssVarStyle = {
+  position: "relative",
+  flex: 1,
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 8,
+  "--bg-elevated": "#13202e",
+  "--border-hairline": "rgba(148,163,184,0.22)",
+};
 const HEADING_STYLE: React.CSSProperties = { fontSize: 19, color: "#EBC163" };
 const CAPTION_STYLE: React.CSSProperties = { fontSize: 18, textAlign: "center", color: "rgba(246,240,228,0.9)" };
 
@@ -24,8 +41,8 @@ const CAPTION_STYLE: React.CSSProperties = { fontSize: 18, textAlign: "center", 
  */
 export function ReflectionsComposition({ scenes, sceneLabels, stageLabels: t = {} }: CompositionProps) {
   const frame = useCurrentFrame();
-  const sceneIdx = Math.min(2, Math.floor(frame / SCENE_FRAMES));
-  const local = frame - sceneIdx * SCENE_FRAMES;
+  const sceneIdx = actNumberAt(frame) - 1;
+  const local = frame - sceneIdx * FRAMES_PER_ACT;
   const active = pickScene(scenes, sceneLabels, sceneIdx);
   const props = { frame: local, active, t };
 
@@ -42,8 +59,8 @@ export function ReflectionsComposition({ scenes, sceneLabels, stageLabels: t = {
   return (
     <AbsoluteFill style={STAGE_STYLE}>
       <StageBackdropSvg />
-      <StageHeader badge={active.badge} formulaTag={active.formulaTag} badgeColor="#EBC163" tagColor="#49B6C6" tagBorder="rgba(73,182,198,0.3)" />
-      <div className="dark" style={ACT_STYLE}>
+      <StageHeader badge={active.badge} formulaTag={active.formulaTag} {...HEADER_TONES.gold} />
+      <div className={DARK_STAGE} style={ACT_STYLE}>
         {headingBlock}
         {body}
         <div style={CAPTION_STYLE}>

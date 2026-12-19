@@ -3,9 +3,10 @@
 import React from "react";
 import { filter, indexOf, map, size, some, split } from "lodash-es";
 import { match } from "ts-pattern";
-import { grow } from "./prop-scene-kit";
+import { grow } from "./prop-scene-kit-parts";
 import { Stamp } from "./fng-scene-kit";
-import { HUE, PTL_VIEW, WallSvg, exampleOf, list } from "./ptl-scene-kit";
+import { WallSvg } from "./ptl-scene-wall";
+import { HUE, PTL_VIEW, exampleOf, list } from "./ptl-scene-kit-parts";
 import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const CELL = 30;
@@ -19,6 +20,8 @@ const pairOf = (raw: string) => {
   const [x, y] = split(raw, ">");
   return { x: x ?? "", y: y ?? "" };
 };
+
+const RELATION_SCENE_VERDICT = { y: 300 } as const;
 
 /** Babak 3: three walls read column by column. At most one dot: a partial function. Two dots: none. No empty column: total. */
 export function RelationScene({ frame, t }: ActProps) {
@@ -52,6 +55,7 @@ export function RelationScene({ frame, t }: ActProps) {
         .with({ isClashing: true }, () => "warn" as const)
         .otherwise(() => undefined),
     }));
+    const verdict = { x: X[k] + (signals.length * CELL) / 2, p: grow(frame, at, at + 8) };
     return (
       <g key={title ?? k}>
         <WallSvg
@@ -66,7 +70,7 @@ export function RelationScene({ frame, t }: ActProps) {
           entries={wallEntries}
           colMark={markOf}
         />
-        <Stamp x={X[k] + (signals.length * CELL) / 2} y={300} text={stamp} color={color} p={grow(frame, at, at + 8)} />
+        <Stamp {...verdict} {...RELATION_SCENE_VERDICT} text={stamp} color={color} />
       </g>
     );
   });

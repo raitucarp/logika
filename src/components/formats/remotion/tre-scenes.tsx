@@ -1,68 +1,19 @@
 "use client";
 
 import React from "react";
-import { filter, findLastIndex, includes, join, map, some, split } from "lodash-es";
+import { filter, findLastIndex, includes, join, map, some } from "lodash-es";
 import { match } from "ts-pattern";
-import { grow } from "./prop-scene-kit";
-import { SKETCH_HEX, Stamp, TreeSketch, type SketchEdge, type SketchNode, type SketchTone } from "./tre-scene-kit";
-import { FULL_SIZE, type ActProps, type StageLabels } from "./stage-kit";
+import { grow } from "./prop-scene-kit-parts";
+import { SKETCH_HEX, Stamp, TreeSketch, type SketchEdge, type SketchTone } from "./tre-scene-kit";
+import { FULL_SIZE, type ActProps } from "./stage-kit";
+import { TRE_VIEW, EDGES, BRANCHES, labelsOf, sketch } from "./tre-scenes-parts";
 
-export const TRE_VIEW = "0 0 880 330";
-
-/** The tree of the section's picture: root r, children a and b, and c, d, e above a. */
-const SPOTS = (cx: number) => [
-  { x: cx, y: 292 },
-  { x: cx - 70, y: 196 },
-  { x: cx + 100, y: 196 },
-  { x: cx - 160, y: 92 },
-  { x: cx - 70, y: 92 },
-  { x: cx + 20, y: 92 },
-];
-const EDGES: [number, number][] = [[0, 1], [0, 2], [1, 3], [1, 4], [1, 5]];
-const BRANCHES = [[0, 1, 3], [0, 1, 4], [0, 1, 5], [0, 2]];
-/** Frame at which each knot starts to appear: the root, then its children, then a's children. */
-const APPEAR = [0, 10, 10, 20, 20, 20];
-
-const labelsOf = ({ nodes }: StageLabels) => split(nodes ?? "r,a,b,c,d,e", ",");
-
-function sketch(cx: number, labels: string[], nodeP: (i: number) => number, tone: (i: number) => SketchTone, glow: (i: number) => number) {
-  return map(SPOTS(cx), ({ x, y }, i): SketchNode => ({ id: String(i), x, y, label: labels[i] ?? "", p: nodeP(i), tone: tone(i), glow: glow(i) }));
-}
-
-/** Babak 1: the tree grows from its root; the knots below d line up as a chain; the three demands are stamped. */
-export function DefinitionScene({ frame, t }: ActProps) {
-  const labels = labelsOf(t);
-  const chainP = grow(frame, 36, 48);
-  const onChain = (i: number) => includes([0, 1, 4], i);
-  const nodes = sketch(
-    250,
-    labels,
-    (i) => grow(frame, APPEAR[i], APPEAR[i] + 8),
-    (i) => (chainP > 0.5 && onChain(i) ? "gold" : "teal"),
-    (i) =>
-      match(i)
-        .with(4, () => chainP)
-        .with(0, () => grow(frame, 72, 80))
-        .otherwise(() => 0)
-  );
-  const edges = map(EDGES, ([u, v], k): SketchEdge => ({
-    from: String(u),
-    to: String(v),
-    p: grow(frame, 6 + k * 4, 16 + k * 4),
-    tone: chainP > 0.5 && onChain(u) && onChain(v) ? "gold" : "teal",
-  }));
-  return (
-    <svg viewBox={TRE_VIEW} style={FULL_SIZE}>
-      <TreeSketch nodes={nodes} edges={edges} />
-      <text x={250} y={36} textAnchor="middle" fill={SKETCH_HEX.gold} fontSize="20" fontWeight="bold" opacity={grow(frame, 44, 56)}>
-        {t.chainTag}
-      </text>
-      <Stamp x={520} y={110} width={320} text={t.partialStamp} tone="teal" p={grow(frame, 60, 70)} />
-      <Stamp x={520} y={170} width={320} text={t.rootStamp} tone="gold" p={grow(frame, 72, 82)} />
-      <Stamp x={520} y={230} width={320} text={t.chainStamp} tone="coral" p={grow(frame, 84, 94)} />
-    </svg>
-  );
-}
+const BRANCH_SCENE = {
+  successorText: { x: 260, y: 36, textAnchor: "middle", fill: SKETCH_HEX.coral, fontSize: "20", fontWeight: "bold" },
+  countText: { x: 660, y: 150, textAnchor: "middle", fill: SKETCH_HEX.gold, fontSize: "44", fontWeight: "bold" },
+  branchText: { x: 660, y: 196, textAnchor: "middle", fill: SKETCH_HEX.base, fontSize: "19", fontStyle: "italic" },
+  branchStamp: { x: 500, y: 262, width: 320, tone: "gold" },
+} as const;
 
 /** Babak 2: a's successors light up, then every branch (maximal chain) is traced and counted. */
 export function BranchScene({ frame, t }: ActProps) {
@@ -82,30 +33,40 @@ export function BranchScene({ frame, t }: ActProps) {
         .with({ isLit: true }, (): SketchTone => "gold")
         .with({ isKid: true }, (): SketchTone => "coral")
         .otherwise((): SketchTone => "teal"),
-    (i) => (i === 1 && current < 0 ? kidsP : 0)
+    (i) => (i === 1 && current < 0 ? kidsP : 0),
   );
-  const edges = map(EDGES, ([u, v]): SketchEdge => ({
-    from: String(u),
-    to: String(v),
-    p: 1,
-    tone: match({ isLit: includes(branch, u) && includes(branch, v), isSeen: some(done, (b) => includes(b, v)) })
-      .with({ isLit: true }, (): SketchTone => "gold")
-      .with({ isSeen: true }, (): SketchTone => "base")
-      .otherwise((): SketchTone => "teal"),
-  }));
+  const edges = map(
+    EDGES,
+    ([u, v]): SketchEdge => ({
+      from: String(u),
+      to: String(v),
+      p: 1,
+      tone: match({ isLit: includes(branch, u) && includes(branch, v), isSeen: some(done, (b) => includes(b, v)) })
+        .with({ isLit: true }, (): SketchTone => "gold")
+        .with({ isSeen: true }, (): SketchTone => "base")
+        .otherwise((): SketchTone => "teal"),
+    }),
+  );
+  const successorTextOpacity = kidsP * (1 - grow(frame, 34, 40));
+  const countTextOpacity = grow(frame, 34, 40);
+  const branchTextOpacity = grow(frame, 38, 46);
+  const branchStampP = grow(frame, 96, 106);
   return (
     <svg viewBox={TRE_VIEW} style={FULL_SIZE}>
       <TreeSketch nodes={nodes} edges={edges} />
-      <text x={260} y={36} textAnchor="middle" fill={SKETCH_HEX.coral} fontSize="20" fontWeight="bold" opacity={kidsP * (1 - grow(frame, 34, 40))}>
+      <text {...BRANCH_SCENE.successorText} opacity={successorTextOpacity}>
         {t.successorTag}
       </text>
-      <text x={660} y={150} textAnchor="middle" fill={SKETCH_HEX.gold} fontSize="44" fontWeight="bold" opacity={grow(frame, 34, 40)}>
+      <text {...BRANCH_SCENE.countText} opacity={countTextOpacity}>
         {`${t.branchCountPrefix ?? ""} ${current + 1}`}
       </text>
-      <text x={660} y={196} textAnchor="middle" fill={SKETCH_HEX.base} fontSize="19" fontStyle="italic" opacity={grow(frame, 38, 46)}>
-        {join(map(branch, (i) => labels[i]), " – ")}
+      <text {...BRANCH_SCENE.branchText} opacity={branchTextOpacity}>
+        {join(
+          map(branch, (i) => labels[i]),
+          " – ",
+        )}
       </text>
-      <Stamp x={500} y={262} width={320} text={t.branchStamp} tone="gold" p={grow(frame, 96, 106)} />
+      <Stamp {...BRANCH_SCENE.branchStamp} text={t.branchStamp} p={branchStampP} />
     </svg>
   );
 }

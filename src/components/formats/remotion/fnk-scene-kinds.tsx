@@ -2,9 +2,10 @@
 
 import React from "react";
 import { filter, includes, map, split, take } from "lodash-es";
-import { grow, type SceneTone } from "./prop-scene-kit";
+import { grow, type SceneTone } from "./prop-scene-kit-parts";
 import { Stamp } from "./tre-scene-kit";
-import { FNK_VIEW, MappingPanel, column, type PanelArrow } from "./fnk-scene-kit";
+import { MappingPanel, column } from "./fnk-scene-kit";
+import { FNK_VIEW, type PanelArrow } from "./fnk-scene-kit-parts";
 import { FULL_SIZE, type ActProps, type StageLabels } from "./stage-kit";
 
 const PANEL_W = 250;
@@ -25,6 +26,8 @@ interface KindPanel {
   readonly to: number[];
   readonly tone: SceneTone;
 }
+
+const KINDS_SCENE_VERDICT = { y: 300, width: PANEL_W - 50 } as const;
 
 /**
  * Babak 1: three rows of the story. k (mat 5 wet): no empty mat, Ilyas and Zaki share; g (Salim ill):
@@ -54,10 +57,12 @@ export function KindsScene({ frame, t }: ActProps) {
       const ring: SceneTone = includes(hit, n.id) ? "teal" : "coral";
       return { ...n, ring, ringP };
     });
+    const mappingUid = `fnk-kind-${i}`;
+    const verdict = { x: panelX(i) + 25, p: grow(frame, 76 + i * 8, 88 + i * 8) };
     return (
       <g key={panel.title ?? i}>
         <MappingPanel
-          uid={`fnk-kind-${i}`}
+          uid={mappingUid}
           x={panelX(i)}
           y={PANEL_Y}
           width={PANEL_W}
@@ -70,7 +75,7 @@ export function KindsScene({ frame, t }: ActProps) {
           rightLabel={t.codomainLabel}
           gap={ROW_GAP}
         />
-        <Stamp x={panelX(i) + 25} y={300} width={PANEL_W - 50} text={panel.stamp} tone={panel.tone} p={grow(frame, 76 + i * 8, 88 + i * 8)} />
+        <Stamp {...verdict} {...KINDS_SCENE_VERDICT} text={panel.stamp} tone={panel.tone} />
       </g>
     );
   });

@@ -13,8 +13,10 @@ const PALETTE: StagePalette = {
   elevated: "#1b3340",
   caption: "rgba(243,234,216,0.9)",
 };
-const ForthCrossScene = (props: ActProps) => <CrossScene {...props} dir="forth" />;
-const BackCrossScene = (props: ActProps) => <CrossScene {...props} dir="back" />;
+const FORTH = "forth";
+const BACK = "back";
+const ForthCrossScene = (props: ActProps) => <CrossScene {...props} dir={FORTH} />;
+const BackCrossScene = (props: ActProps) => <CrossScene {...props} dir={BACK} />;
 const ACTS = [ForthCrossScene, BackCrossScene, StarScene] as const;
 
 /**

@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
-import { grow } from "./prop-scene-kit";
+import { grow } from "./prop-scene-kit-parts";
 import { Stamp } from "./fng-scene-kit";
-import { ENM_VIEW, GallerySvg, HUE, MistDefs, RunnerSvg, doorX, type DoorState } from "./enm-scene-kit";
+import { MistDefs, RunnerSvg } from "./enm-scene-kit";
+import { GallerySvg } from "./enm-scene-gallery";
+import { ENM_VIEW, HUE, doorX, type DoorState } from "./enm-scene-kit-parts";
 import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const CELL = 56;
@@ -17,6 +19,12 @@ const EVEN_FROM = 74;
 const EVEN_STEP = 3;
 
 const fill = (template: string | undefined, slot: string, v: number) => (template ?? `{{${slot}}}`).replace(`{{${slot}}}`, String(v));
+
+const BUE_SCENE = {
+  countdownText: { x: X + 13 * CELL, y: ROWS[0] - 93, textAnchor: "end", fill: HUE.warn, fontSize: "16", fontWeight: "bold" },
+  noFirstStamp: { x: 700, y: ROWS[0] + 36, color: HUE.warn },
+  lateStamp: { x: 700, y: ROWS[1] + 40, color: HUE.warn },
+} as const;
 
 /**
  * Babak 2: Bue Itak's two orders. Top, counting down from "the last door": every door gets only a question
@@ -39,17 +47,26 @@ export function BueScene({ frame, t }: ActProps) {
   /** Bue Itak's runner never finds the last door: he drifts right into the mist. */
   const seekX = doorX(X, CELL, FROM, 0) + grow(frame, 10, 90) * (TO + 1) * CELL;
   const oddAt = Math.max(1, Math.min(11, 2 * Math.floor((frame - ODD_FROM) / ODD_STEP) - 1));
-  const oddRunner = frame >= ODD_FROM && frame < EVEN_FROM ? <RunnerSvg x={doorX(X, CELL, FROM, oddAt) + 20} y={ROWS[1]} /> : null;
+  const oddStandX = doorX(X, CELL, FROM, oddAt) + 20;
+  const oddRunner = frame >= ODD_FROM && frame < EVEN_FROM ? <RunnerSvg x={oddStandX} y={ROWS[1]} /> : null;
+  const seekerGroupOpacity = 1 - grow(frame, 80, 92);
+  const countdownTextOpacity = grow(frame, 20, 28);
+  const noFirstStampP = grow(frame, 50, 58);
+  const lateStampP = grow(frame, 98, 106);
   return (
     <svg viewBox={ENM_VIEW} style={FULL_SIZE}>
       <MistDefs />
       <GallerySvg x={X} y={ROWS[0]} cell={CELL} from={FROM} to={TO} stateOf={countdown} title={t.rowCountdown} />
       <GallerySvg x={X} y={ROWS[1]} cell={CELL} from={FROM} to={TO} stateOf={oddsEvens} title={t.rowOddsEvens} />
-      <g opacity={1 - grow(frame, 80, 92)}><RunnerSvg x={seekX} y={ROWS[0]} /></g>
+      <g opacity={seekerGroupOpacity}>
+        <RunnerSvg x={seekX} y={ROWS[0]} />
+      </g>
       {oddRunner}
-      <text x={X + 13 * CELL} y={ROWS[0] - 93} textAnchor="end" fill={HUE.warn} fontSize="16" fontWeight="bold" opacity={grow(frame, 20, 28)}>{t.countdownList}</text>
-      <Stamp x={700} y={ROWS[0] + 36} text={t.noFirstStamp} color={HUE.warn} p={grow(frame, 50, 58)} />
-      <Stamp x={700} y={ROWS[1] + 40} text={t.lateStamp} color={HUE.warn} p={grow(frame, 98, 106)} />
+      <text {...BUE_SCENE.countdownText} opacity={countdownTextOpacity}>
+        {t.countdownList}
+      </text>
+      <Stamp {...BUE_SCENE.noFirstStamp} text={t.noFirstStamp} p={noFirstStampP} />
+      <Stamp {...BUE_SCENE.lateStamp} text={t.lateStamp} p={lateStampP} />
     </svg>
   );
 }

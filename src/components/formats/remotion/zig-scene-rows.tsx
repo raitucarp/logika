@@ -2,7 +2,7 @@
 
 import React from "react";
 import { map, range } from "lodash-es";
-import { grow } from "./prop-scene-kit";
+import { grow } from "./prop-scene-kit-parts";
 import { FieldSvg, type PanLook } from "./zig-field";
 import { HUE, RakeSvg, TrailSvg, ZIG_VIEW } from "./zig-scene-kit";
 import { FULL_SIZE, type ActProps } from "./stage-kit";

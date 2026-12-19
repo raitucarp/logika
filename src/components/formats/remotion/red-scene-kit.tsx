@@ -40,45 +40,91 @@ export function exampleOf(t: StageLabels) {
 
 const SUBS = "₀₁₂₃₄₅₆₇₈₉";
 /** Z with a subscript index, e.g. Z₃. */
-export const zName = (k: number) => `Z${join(map(String(k), (d) => SUBS[toNumber(d)]), "")}`;
+export const zName = (k: number) =>
+  `Z${join(
+    map(String(k), (d) => SUBS[toNumber(d)]),
+    "",
+  )}`;
 
 /** A plain-text set listing for the stage, e.g. {1, 3, 4, …}. */
-export const plainSet = (members: number[], hasMore: boolean) => (members.length === 0 && !hasMore ? "∅" : `{${join(members, ", ")}${hasMore ? ", …" : ""}}`);
+export const plainSet = (members: number[], hasMore: boolean) =>
+  members.length === 0 && !hasMore ? "∅" : `{${join(members, ", ")}${hasMore ? ", …" : ""}}`;
+
+const CANNON_SVG = {
+  blast: { fill: "none", stroke: HUE.gold, strokeWidth: "2" },
+  smoke: { fill: "#D8DDE6" },
+  log: { width: 30, height: 14, rx: 6, fill: HUE.log, strokeWidth: "2" },
+  band: { width: 3, height: 14, fill: HUE.band },
+  numberText: { textAnchor: "middle", fontSize: "14", fontWeight: "bold" },
+} as const;
 
 /** One log cannon seen from the bank, pointing up over the river; `fire` (0 … 1) is the light, smoke and sound ring of a blast. */
 export function CannonSvg({ x, y, n, fire }: { readonly x: number; readonly y: number; readonly n: number; readonly fire: number }) {
-  const blastRing = fire > 0 ? <circle cx={x + 10} cy={y - 22} r={round(8 + (1 - fire) * 18, 2)} fill="none" stroke={HUE.gold} strokeWidth="2" opacity={round(fire * 0.8, 2)} /> : null;
-  const flame = fire > 0 ? <circle cx={x + 10} cy={y - 22} r={round(6 + fire * 6, 2)} fill={HUE.fire} opacity={round(fire, 2)} /> : null;
-  const smokePuff = fire > 0 ? <circle cx={x + 16} cy={y - 36 + fire * 8} r={round(5 + (1 - fire) * 6, 2)} fill="#D8DDE6" opacity={round(fire * 0.5, 2)} /> : null;
+  const blast = { cx: x + 10, cy: y - 22, r: round(8 + (1 - fire) * 18, 2), opacity: round(fire * 0.8, 2) };
+  const blastRing = fire > 0 ? <circle {...blast} {...CANNON_SVG.blast} /> : null;
+  const blaze = { cx: x + 10, cy: y - 22, r: round(6 + fire * 6, 2), opacity: round(fire, 2) };
+  const flame = fire > 0 ? <circle {...blaze} fill={HUE.fire} /> : null;
+  const smoke = { cx: x + 16, cy: y - 36 + fire * 8, r: round(5 + (1 - fire) * 6, 2), opacity: round(fire * 0.5, 2) };
+  const smokePuff = fire > 0 ? <circle {...smoke} {...CANNON_SVG.smoke} /> : null;
   const muzzleStroke = fire > 0 ? HUE.fire : "#4A3A2A";
   const numberFill = fire > 0 ? HUE.gold : HUE.muted;
+  const barrelTransform = `rotate(-28 ${x} ${y})`;
+  const log = { x: x - 14, y: y - 7 };
+  const backBand = { x: x - 4, y: y - 7 };
+  const frontBand = { x: x + 7, y: y - 7 };
+  const numberTextY = y + 24;
   return (
     <g>
       {blastRing}
       {flame}
       {smokePuff}
-      <g transform={`rotate(-28 ${x} ${y})`}>
-        <rect x={x - 14} y={y - 7} width={30} height={14} rx={6} fill={HUE.log} stroke={muzzleStroke} strokeWidth="2" />
-        <rect x={x - 4} y={y - 7} width={3} height={14} fill={HUE.band} />
-        <rect x={x + 7} y={y - 7} width={3} height={14} fill={HUE.band} />
+      <g transform={barrelTransform}>
+        <rect {...log} {...CANNON_SVG.log} stroke={muzzleStroke} />
+        <rect {...backBand} {...CANNON_SVG.band} />
+        <rect {...frontBand} {...CANNON_SVG.band} />
       </g>
-      <text x={x} y={y + 24} textAnchor="middle" fill={numberFill} fontSize="14" fontWeight="bold">{n}</text>
+      <text x={x} y={numberTextY} {...CANNON_SVG.numberText} fill={numberFill}>
+        {n}
+      </text>
     </g>
   );
 }
 
+const BIT_SVG = {
+  box: { height: 26, rx: 6 },
+  bitText: { textAnchor: "middle", fontSize: "16", fontWeight: "bold" },
+} as const;
+
 /** One place of a pattern: a 0 or 1 in a little cell, its tone telling what it is. */
-export function BitSvg({ x, y, bit, tone = "plain", opacity = 1, w = 36 }: { readonly x: number; readonly y: number; readonly bit: Bit; readonly tone?: "plain" | "teal" | "warn"; readonly opacity?: number; readonly w?: number }) {
+export function BitSvg({
+  x,
+  y,
+  bit,
+  tone = "plain",
+  opacity = 1,
+  w = 36,
+}: {
+  readonly x: number;
+  readonly y: number;
+  readonly bit: Bit;
+  readonly tone?: "plain" | "teal" | "warn";
+  readonly opacity?: number;
+  readonly w?: number;
+}) {
   const fill = match({ tone, bit })
     .with({ tone: "teal" }, () => HUE.teal)
     .with({ tone: "warn" }, () => HUE.warn)
     .with({ bit: 1 }, () => HUE.gold)
     .otherwise(() => HUE.zero);
   const bitTextFill = bit === 1 || tone !== "plain" ? HUE.night : HUE.ink;
+  const placeOpacity = round(opacity, 2);
+  const bitText = { x: x + w / 2, y: y + 18 };
   return (
-    <g opacity={round(opacity, 2)}>
-      <rect x={x} y={y} width={w} height={26} rx={6} fill={fill} />
-      <text x={x + w / 2} y={y + 18} textAnchor="middle" fill={bitTextFill} fontSize="16" fontWeight="bold">{bit}</text>
+    <g opacity={placeOpacity}>
+      <rect x={x} y={y} width={w} {...BIT_SVG.box} fill={fill} />
+      <text {...bitText} {...BIT_SVG.bitText} fill={bitTextFill}>
+        {bit}
+      </text>
     </g>
   );
 }

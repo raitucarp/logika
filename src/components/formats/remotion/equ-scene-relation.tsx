@@ -1,46 +1,113 @@
 "use client";
 
 import React from "react";
-import { join, map, range, round, split, toNumber } from "lodash-es";
-import { grow } from "./prop-scene-kit";
+import { map } from "lodash-es";
+import { grow } from "./prop-scene-kit-parts";
 import { EQU_VIEW, HUE } from "./equ-scene-kit";
-import { FULL_SIZE, type ActProps } from "./stage-kit";
+import { FULL_SIZE, type ActProps, type StageLabels } from "./stage-kit";
+import { Column, Cords } from "./equ-scene-relation-parts";
 
-const ROWS = 4;
-const rowY = (i: number) => 92 + i * 42;
-const SUBS = "₀₁₂₃₄₅₆₇₈₉";
-/** A member name with a subscript index, e.g. t₃. */
-const named = (prefix: string, i: number) => `${prefix}${join(map(split(String(i), ""), (d) => SUBS[toNumber(d)]), "")}`;
+const RELATION_SCENE = {
+  arrowhead: { viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" },
+  arrowTip: { d: "M0 0 L10 5 L0 10 z" },
+  reflTitle: { x: 150, y: 30, textAnchor: "middle", fill: HUE.ink, fontSize: "18", fontWeight: "bold" },
+  reflLeft: { x: 70 },
+  reflRight: { x: 230 },
+  reflCords: { x1: 70, x2: 230 },
+  reflText: { x: 150, y: 292, textAnchor: "middle", fill: HUE.teal, fontSize: "16", fontWeight: "bold" },
+  symTitle: { x: 440, y: 30, textAnchor: "middle", fill: HUE.ink, fontSize: "18", fontWeight: "bold" },
+  symLeft: { x: 360 },
+  symRight: { x: 520 },
+  forthCords: { x1: 360, x2: 520 },
+  backCords: { x1: 520, x2: 360 },
+  symText: { x: 440, y: 292, textAnchor: "middle", fill: HUE.teal, fontSize: "16", fontWeight: "bold" },
+  transTitle: { x: 730, y: 30, textAnchor: "middle", fill: HUE.ink, fontSize: "18", fontWeight: "bold" },
+  transLeft: { x: 620 },
+  transMiddle: { x: 730 },
+  transRight: { x: 840 },
+  firstCords: { x1: 620, x2: 730 },
+  secondCords: { x1: 730, x2: 840 },
+  chainCords: { x1: 620, x2: 840, isGold: true },
+  transText: { x: 730, y: 292, textAnchor: "middle", fill: HUE.gold, fontSize: "16", fontWeight: "bold" },
+} as const;
 
-function Column({ x, prefix, caption, opacity = 1 }: { readonly x: number; readonly prefix: string; readonly caption: string; readonly opacity?: number }) {
-  const slots = map(range(ROWS), (i) => (
-    <g key={i}>
-      <rect x={x - 22} y={rowY(i) - 14} width={44} height={28} rx={14} fill="rgba(246,240,228,0.14)" stroke={HUE.muted} />
-      <text x={x} y={rowY(i) + 6} textAnchor="middle" fill={HUE.ink} fontSize="16" fontWeight="bold">{named(prefix, i + 1)}</text>
-    </g>
-  ));
+interface ReflexivePanelProps {
+  readonly frame: number;
+  readonly tp: string;
+  readonly t: StageLabels;
+}
+
+/** A ≈ A: everyone is tied to themself. */
+function ReflexivePanel({ frame, tp, t }: ReflexivePanelProps) {
+  const reflGroupOpacity = grow(frame, 2, 10);
+  const reflCordsOpacity = grow(frame, 8, 26);
+  const reflTextOpacity = grow(frame, 22, 30);
   return (
-    <g opacity={round(opacity, 2)}>
-      <text x={x} y={66} textAnchor="middle" fill={HUE.gold} fontSize="17" fontWeight="bold">{caption}</text>
-      {slots}
+    <g opacity={reflGroupOpacity}>
+      <text {...RELATION_SCENE.reflTitle}>{t.reflTitle}</text>
+      <Column {...RELATION_SCENE.reflLeft} prefix={tp} caption={t.guestsName} />
+      <Column {...RELATION_SCENE.reflRight} prefix={tp} caption={t.guestsName} />
+      <Cords {...RELATION_SCENE.reflCords} opacity={reflCordsOpacity} />
+      <text {...RELATION_SCENE.reflText} opacity={reflTextOpacity}>
+        {t.reflLine}
+      </text>
     </g>
   );
 }
 
-/** Cords from column x1 to column x2, row i to row i, arrowheads at the x2 end. */
-function Cords({ x1, x2, opacity, isGold = false }: { readonly x1: number; readonly x2: number; readonly opacity: number; readonly isGold?: boolean }) {
-  if (opacity <= 0) return null;
-  const dir = x2 > x1 ? 1 : -1;
-  const cords = map(range(ROWS), (i) => {
-    const cordColor = isGold ? HUE.gold : HUE.teal;
-    const cordHead = `url(#${isGold ? "equArrowGold" : "equArrow"})`;
-    return (
-      <line key={i} x1={x1 + dir * 24} y1={rowY(i)} x2={x2 - dir * 28} y2={rowY(i)} stroke={cordColor} strokeWidth="2.5" markerEnd={cordHead} />
-    );
-  });
+interface SymmetricPanelProps {
+  readonly frame: number;
+  readonly tp: string;
+  readonly pp: string;
+  readonly t: StageLabels;
+}
+
+/** A ≈ B gives B ≈ A: the cords turn round. */
+function SymmetricPanel({ frame, tp, pp, t }: SymmetricPanelProps) {
+  const flip = grow(frame, 56, 66);
+  const symGroupOpacity = grow(frame, 32, 40);
+  const forthCordsOpacity = grow(frame, 38, 50) * (1 - flip);
   return (
-    <g opacity={round(opacity, 2)}>
-      {cords}
+    <g opacity={symGroupOpacity}>
+      <text {...RELATION_SCENE.symTitle}>{t.symTitle}</text>
+      <Column {...RELATION_SCENE.symLeft} prefix={tp} caption={t.guestsName} />
+      <Column {...RELATION_SCENE.symRight} prefix={pp} caption={t.platesName} />
+      <Cords {...RELATION_SCENE.forthCords} opacity={forthCordsOpacity} />
+      <Cords {...RELATION_SCENE.backCords} opacity={flip} />
+      <text {...RELATION_SCENE.symText} opacity={flip}>
+        {t.symLine}
+      </text>
+    </g>
+  );
+}
+
+interface TransitivePanelProps {
+  readonly frame: number;
+  readonly tp: string;
+  readonly pp: string;
+  readonly t: StageLabels;
+}
+
+/** A ≈ B and B ≈ C give A ≈ C: two cords become one. */
+function TransitivePanel({ frame, tp, pp, t }: TransitivePanelProps) {
+  const kp = t.bowlPrefix ?? "k";
+  const chain = grow(frame, 86, 96);
+  const transGroupOpacity = grow(frame, 68, 76);
+  const transMiddleOpacity = 1 - chain * 0.75;
+  const firstCordsOpacity = grow(frame, 72, 80) * (1 - chain);
+  const secondCordsOpacity = grow(frame, 76, 84) * (1 - chain);
+  return (
+    <g opacity={transGroupOpacity}>
+      <text {...RELATION_SCENE.transTitle}>{t.transTitle}</text>
+      <Column {...RELATION_SCENE.transLeft} prefix={tp} caption={t.guestsName} />
+      <Column {...RELATION_SCENE.transMiddle} prefix={pp} caption={t.platesName} opacity={transMiddleOpacity} />
+      <Column {...RELATION_SCENE.transRight} prefix={kp} caption={t.bowlsName} />
+      <Cords {...RELATION_SCENE.firstCords} opacity={firstCordsOpacity} />
+      <Cords {...RELATION_SCENE.secondCords} opacity={secondCordsOpacity} />
+      <Cords {...RELATION_SCENE.chainCords} opacity={chain} />
+      <text {...RELATION_SCENE.transText} opacity={chain}>
+        {t.transLine}
+      </text>
     </g>
   );
 }
@@ -52,44 +119,25 @@ function Cords({ x1, x2, opacity, isGold = false }: { readonly x1: number; reado
 export function RelationScene({ frame, t }: ActProps) {
   const tp = t.guestPrefix ?? "t";
   const pp = t.platePrefix ?? "p";
-  const kp = t.bowlPrefix ?? "k";
-  const flip = grow(frame, 56, 66);
-  const chain = grow(frame, 86, 96);
-  const arrowHeads = map([["equArrow", HUE.teal], ["equArrowGold", HUE.gold]], ([id, fill]) => (
-    <marker key={id} id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 z" fill={fill} />
-    </marker>
-  ));
+
+  const arrowHeads = map(
+    [
+      ["equArrow", HUE.teal],
+      ["equArrowGold", HUE.gold],
+    ],
+    ([id, fill]) => (
+      <marker key={id} id={id} {...RELATION_SCENE.arrowhead}>
+        <path {...RELATION_SCENE.arrowTip} fill={fill} />
+      </marker>
+    ),
+  );
+
   return (
     <svg viewBox={EQU_VIEW} style={FULL_SIZE}>
-      <defs>
-        {arrowHeads}
-      </defs>
-      <g opacity={grow(frame, 2, 10)}>
-        <text x={150} y={30} textAnchor="middle" fill={HUE.ink} fontSize="18" fontWeight="bold">{t.reflTitle}</text>
-        <Column x={70} prefix={tp} caption={t.guestsName} />
-        <Column x={230} prefix={tp} caption={t.guestsName} />
-        <Cords x1={70} x2={230} opacity={grow(frame, 8, 26)} />
-        <text x={150} y={292} textAnchor="middle" fill={HUE.teal} fontSize="16" fontWeight="bold" opacity={grow(frame, 22, 30)}>{t.reflLine}</text>
-      </g>
-      <g opacity={grow(frame, 32, 40)}>
-        <text x={440} y={30} textAnchor="middle" fill={HUE.ink} fontSize="18" fontWeight="bold">{t.symTitle}</text>
-        <Column x={360} prefix={tp} caption={t.guestsName} />
-        <Column x={520} prefix={pp} caption={t.platesName} />
-        <Cords x1={360} x2={520} opacity={grow(frame, 38, 50) * (1 - flip)} />
-        <Cords x1={520} x2={360} opacity={flip} />
-        <text x={440} y={292} textAnchor="middle" fill={HUE.teal} fontSize="16" fontWeight="bold" opacity={flip}>{t.symLine}</text>
-      </g>
-      <g opacity={grow(frame, 68, 76)}>
-        <text x={730} y={30} textAnchor="middle" fill={HUE.ink} fontSize="18" fontWeight="bold">{t.transTitle}</text>
-        <Column x={620} prefix={tp} caption={t.guestsName} />
-        <Column x={730} prefix={pp} caption={t.platesName} opacity={1 - chain * 0.75} />
-        <Column x={840} prefix={kp} caption={t.bowlsName} />
-        <Cords x1={620} x2={730} opacity={grow(frame, 72, 80) * (1 - chain)} />
-        <Cords x1={730} x2={840} opacity={grow(frame, 76, 84) * (1 - chain)} />
-        <Cords x1={620} x2={840} opacity={chain} isGold />
-        <text x={730} y={292} textAnchor="middle" fill={HUE.gold} fontSize="16" fontWeight="bold" opacity={chain}>{t.transLine}</text>
-      </g>
+      <defs>{arrowHeads}</defs>
+      <ReflexivePanel frame={frame} tp={tp} t={t} />
+      <SymmetricPanel frame={frame} tp={tp} pp={pp} t={t} />
+      <TransitivePanel frame={frame} tp={tp} pp={pp} t={t} />
     </svg>
   );
 }

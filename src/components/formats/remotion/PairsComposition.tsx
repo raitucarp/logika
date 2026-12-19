@@ -10,8 +10,7 @@ import { PairsOrderScene } from "./PairsOrderScene";
 import { PairsGridScene } from "./PairsGridScene";
 import { PairsWordsScene } from "./PairsWordsScene";
 import type { CssVarStyle } from "@/lib/css-vars";
-
-const SCENE_FRAMES = 110;
+import { DARK_STAGE, FRAMES_PER_ACT, HEADER_TONES, actNumberAt } from "./stage-kit";
 
 const STAGE_STYLE: React.CSSProperties = {
   backgroundColor: "#0d161f",
@@ -22,7 +21,14 @@ const STAGE_STYLE: React.CSSProperties = {
   flexDirection: "column",
   justifyContent: "space-between",
 };
-const ACT_STYLE: React.CSSProperties = { position: "relative", flex: 1, display: "flex", alignItems: "center", justifyContent: "center", minHeight: 0 };
+const ACT_STYLE: React.CSSProperties = {
+  position: "relative",
+  flex: 1,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  minHeight: 0,
+};
 const CAPTION_STYLE: CssVarStyle = {
   position: "relative",
   textAlign: "center",
@@ -39,8 +45,8 @@ const HEADING_STYLE: React.CSSProperties = { fontSize: 15, color: "#EBC163", mar
  */
 export function PairsComposition({ scenes, sceneLabels, stageLabels: t = {} }: CompositionProps) {
   const frame = useCurrentFrame();
-  const sceneIdx = Math.min(2, Math.floor(frame / SCENE_FRAMES));
-  const local = frame - sceneIdx * SCENE_FRAMES;
+  const sceneIdx = actNumberAt(frame) - 1;
+  const local = frame - sceneIdx * FRAMES_PER_ACT;
   const active = pickScene(scenes, sceneLabels, sceneIdx);
 
   const headingBlock = active.heading ? (
@@ -49,23 +55,20 @@ export function PairsComposition({ scenes, sceneLabels, stageLabels: t = {} }: C
     </div>
   ) : null;
   return (
-    <AbsoluteFill
-      style={STAGE_STYLE}
-    >
+    <AbsoluteFill style={STAGE_STYLE}>
       <StageBackdropSvg />
-      <StageHeader badge={active.badge} formulaTag={active.formulaTag} badgeColor="#F06449" tagColor="#EBC163" tagBorder="rgba(235,193,99,0.3)" />
+      <StageHeader badge={active.badge} formulaTag={active.formulaTag} {...HEADER_TONES.coral} />
 
       <div style={ACT_STYLE}>
         {match(sceneIdx)
           .with(0, () => <PairsOrderScene frame={local} t={t} />)
           .with(1, () => <PairsGridScene frame={local} t={t} />)
-          .otherwise(() => <PairsWordsScene frame={local} t={t} ladder={active.items ?? []} />)}
+          .otherwise(() => (
+            <PairsWordsScene frame={local} t={t} ladder={active.items ?? []} />
+          ))}
       </div>
 
-      <div
-        className="dark"
-        style={CAPTION_STYLE}
-      >
+      <div className={DARK_STAGE} style={CAPTION_STYLE}>
         {headingBlock}
         <RichMathText text={active.caption} />
       </div>

@@ -14,6 +14,26 @@ const SLOTS = [
 
 const OVERLAY_STYLE: React.CSSProperties = { position: "absolute", inset: 0, width: 860, height: 330 };
 
+const MEMBERSHIP_BAG_SCENE = {
+  bagRing: { cx: BAG.cx, cy: BAG.cy + 62, fill: "none" },
+  itemChip: { color: TEAL, size: 18 },
+  overlay: { viewBox: "0 0 860 330", style: OVERLAY_STYLE },
+  bagOval: {
+    cx: BAG.cx,
+    cy: BAG.cy,
+    rx: BAG.rx,
+    ry: BAG.ry,
+    fill: "rgba(201,163,93,0.12)",
+    stroke: "#C9A35D",
+    strokeWidth: "4",
+    strokeDasharray: "14 6",
+  },
+  bagText: { x: BAG.cx, y: 40, color: GOLD, size: 22 },
+  ruleText: { x: 170, y: 36, color: TEAL, size: 20 },
+  selfChip: { y: BAG.cy + 62, color: CORAL, size: 20 },
+  verdictStamp: { x: 190, y: 250 },
+} as const;
+
 /** Babak 2: collecting every ⟨x, y⟩ with x ∈ y forces the bag to hold a pair about itself. */
 export function MembershipBagScene({ frame, active, t }: ReflSceneProps) {
   const items = active.items ?? [];
@@ -24,38 +44,36 @@ export function MembershipBagScene({ frame, active, t }: ReflSceneProps) {
 
   const bagRings = times(5, (i) => {
     const ringStroke = i % 2 === 0 ? CORAL : GOLD;
-    return (
-      <ellipse
-        key={i}
-        cx={BAG.cx}
-        cy={BAG.cy + 62}
-        rx={BAG.rx * 0.4 * Math.pow(0.68, i)}
-        ry={BAG.ry * 0.22 * Math.pow(0.68, i)}
-        fill="none"
-        stroke={ringStroke}
-        strokeWidth={2.6 - i * 0.35}
-        opacity={echoes * (1 - i * 0.15)}
-      />
-    );
+    const bagRing = {
+      rx: BAG.rx * 0.4 * Math.pow(0.68, i),
+      ry: BAG.ry * 0.22 * Math.pow(0.68, i),
+      strokeWidth: 2.6 - i * 0.35,
+      opacity: echoes * (1 - i * 0.15),
+    };
+    return <ellipse key={i} {...MEMBERSHIP_BAG_SCENE.bagRing} {...bagRing} stroke={ringStroke} />;
   });
   const itemChips = map(items, (item, i) => {
     const slot = SLOTS[i % SLOTS.length];
     const x = flyIn(6 + i * 14, slot.x);
     const chipOpacity = x < 0 ? 0 : 1;
-    return <Chip key={item} text={item} x={x} y={slot.y} color={TEAL} opacity={chipOpacity} size={18} />;
+    return <Chip key={item} text={item} x={x} y={slot.y} {...MEMBERSHIP_BAG_SCENE.itemChip} opacity={chipOpacity} />;
   });
   const selfOpacity = selfX < 0 ? 0 : 1;
+  const bagTextText = t.bagLabel ?? "";
+  const ruleTextText = t.ruleLabel ?? "";
+  const selfChipText = t.selfPair ?? "";
+  const verdictStampText = t.verdict2 ?? "";
   return (
     <div style={STAGE}>
-      <svg viewBox="0 0 860 330" style={OVERLAY_STYLE}>
-        <ellipse cx={BAG.cx} cy={BAG.cy} rx={BAG.rx} ry={BAG.ry} fill="rgba(201,163,93,0.12)" stroke="#C9A35D" strokeWidth="4" strokeDasharray="14 6" />
+      <svg {...MEMBERSHIP_BAG_SCENE.overlay}>
+        <ellipse {...MEMBERSHIP_BAG_SCENE.bagOval} />
         {bagRings}
       </svg>
-      <Label text={t.bagLabel ?? ""} x={BAG.cx} y={40} color={GOLD} size={22} />
-      <Label text={t.ruleLabel ?? ""} x={170} y={36} color={TEAL} size={20} />
+      <Label text={bagTextText} {...MEMBERSHIP_BAG_SCENE.bagText} />
+      <Label text={ruleTextText} {...MEMBERSHIP_BAG_SCENE.ruleText} />
       {itemChips}
-      <Chip text={t.selfPair ?? ""} x={selfX} y={BAG.cy + 62} color={CORAL} opacity={selfOpacity} size={20} />
-      <Stamp text={t.verdict2 ?? ""} x={190} y={250} amount={stamp} />
+      <Chip text={selfChipText} x={selfX} {...MEMBERSHIP_BAG_SCENE.selfChip} opacity={selfOpacity} />
+      <Stamp text={verdictStampText} {...MEMBERSHIP_BAG_SCENE.verdictStamp} amount={stamp} />
     </div>
   );
 }

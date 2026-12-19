@@ -2,16 +2,35 @@
 
 import React from "react";
 import { map } from "lodash-es";
-import { grow } from "./prop-scene-kit";
+import { grow } from "./prop-scene-kit-parts";
+import { BoatSvg, Harbours, TagSvg } from "./sbn-scene-kit";
 import {
-  BoatSvg, EMPTY_TERNATE, EMPTY_TIDORE, HUE, Harbours, ROW, SBN_VIEW, TERNATE, TIDORE, TagSvg, ade, hamid, sailAt, slotX, ternateX, tidoreX, writeNum,
-} from "./sbn-scene-kit";
+  EMPTY_TERNATE,
+  EMPTY_TIDORE,
+  HUE,
+  ROW,
+  SBN_VIEW,
+  TERNATE,
+  TIDORE,
+  ade,
+  hamid,
+  sailAt,
+  slotX,
+  ternateX,
+  tidoreX,
+  writeNum,
+} from "./sbn-scene-kit-parts";
 import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 /** Frames: when the first boat leaves, the gap between boats, how long a crossing takes. */
 const START = 14;
 const STAGGER = 5;
 const CROSS = 34;
+
+const CROSS_SCENE = {
+  titleText: { x: 24, y: 30, fill: HUE.gold, fontSize: "19", fontWeight: "bold" },
+  resultText: { x: slotX(3), y: 178, textAnchor: "middle", fill: HUE.gold, fontSize: "22", fontWeight: "bold" },
+} as const;
 
 /**
  * Babak 1 (forth) and Babak 2 (back): one fleet crosses the strait to the other's berths. Kapita Hamid's f(n) = n
@@ -22,8 +41,18 @@ const CROSS = 34;
 export function CrossScene({ frame, t, dir }: ActProps & { dir: "forth" | "back" }) {
   const isForth = dir === "forth";
   const boats = isForth
-    ? map(TERNATE, (n) => ({ n, from: { x: ternateX(n), y: ROW.ternate }, to: { x: tidoreX(hamid(n)), y: ROW.tidore }, isBeyond: hamid(n) > 3 }))
-    : map(TIDORE, (z) => ({ n: z, from: { x: tidoreX(z), y: ROW.tidore }, to: { x: ternateX(ade(z)), y: ROW.ternate }, isBeyond: ade(z) > 7 }));
+    ? map(TERNATE, (n) => ({
+        n,
+        from: { x: ternateX(n), y: ROW.ternate },
+        to: { x: tidoreX(hamid(n)), y: ROW.tidore },
+        isBeyond: hamid(n) > 3,
+      }))
+    : map(TIDORE, (z) => ({
+        n: z,
+        from: { x: tidoreX(z), y: ROW.tidore },
+        to: { x: ternateX(ade(z)), y: ROW.ternate },
+        isBeyond: ade(z) > 7,
+      }));
   const tag = grow(frame, 70, 80);
   const empty = isForth ? EMPTY_TIDORE : EMPTY_TERNATE;
   const emptyX = (v: number) => (isForth ? tidoreX(v) : ternateX(v));
@@ -40,18 +69,20 @@ export function CrossScene({ frame, t, dir }: ActProps & { dir: "forth" | "back"
   });
   const emptyTags = map(empty, (v) => {
     const tagY = isForth ? ROW.tidore - 24 : ROW.ternate + 34;
-    return (
-      <TagSvg key={v} x={emptyX(v)} y={tagY} text={t.emptyTag} color={HUE.ternate} opacity={tag} />
-    );
+    return <TagSvg key={v} x={emptyX(v)} y={tagY} text={t.emptyTag} color={HUE.ternate} opacity={tag} />;
   });
   const sceneResult = isForth ? t.forthResult : t.backResult;
+  const titleTextOpacity = grow(frame, 0, 10);
+  const resultTextOpacity = grow(frame, 86, 96);
   return (
     <svg viewBox={SBN_VIEW} style={FULL_SIZE}>
-      <text x={24} y={30} fill={HUE.gold} fontSize="19" fontWeight="bold" opacity={grow(frame, 0, 10)}>{sceneTitle}</text>
+      <text {...CROSS_SCENE.titleText} opacity={titleTextOpacity}>
+        {sceneTitle}
+      </text>
       <Harbours t={t} emptyTernate={emptyTernate} emptyTidore={emptyTidore} fade={tag} />
       {fleet}
       {emptyTags}
-      <text x={slotX(3)} y={178} textAnchor="middle" fill={HUE.gold} fontSize="22" fontWeight="bold" opacity={grow(frame, 86, 96)}>
+      <text {...CROSS_SCENE.resultText} opacity={resultTextOpacity}>
         {sceneResult}
       </text>
     </svg>

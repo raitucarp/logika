@@ -4,6 +4,7 @@ import React from "react";
 import type { AnimationSceneData } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import type { CssVarStyle } from "@/lib/css-vars";
+import { DARK_STAGE } from "./stage-kit";
 
 export interface CompositionProps extends Record<string, unknown> {
   readonly scenes: AnimationSceneData[];
@@ -62,7 +63,7 @@ export function StageHeader({
   };
   return (
     <div
-      className="dark"
+      className={DARK_STAGE}
       style={HEADER_STYLE}
     >
       <div style={badgeStyle}>
@@ -77,6 +78,8 @@ export function StageHeader({
   );
 }
 
+const SUPERSCRIPT = { baselineShift: "super", fontSize: "0.72em" } as const;
+
 export function SvgMathText({ text }: { readonly text: string }) {
   const parts = text.split(/([A-Za-z𝔹ℕℤℚℝ]\^[ωn*+\d]+|[A-Za-z𝔹]\*)/gu);
   const mathParts = parts.map((part, idx) => {
@@ -85,7 +88,7 @@ export function SvgMathText({ text }: { readonly text: string }) {
       return (
         <React.Fragment key={idx}>
           {sup[1]}
-          <tspan baselineShift="super" fontSize="0.72em">{sup[2]}</tspan>
+          <tspan {...SUPERSCRIPT}>{sup[2]}</tspan>
         </React.Fragment>
       );
     }
@@ -94,7 +97,7 @@ export function SvgMathText({ text }: { readonly text: string }) {
       return (
         <React.Fragment key={idx}>
           {star[1]}
-          <tspan baselineShift="super" fontSize="0.72em">*</tspan>
+          <tspan {...SUPERSCRIPT}>*</tspan>
         </React.Fragment>
       );
     }

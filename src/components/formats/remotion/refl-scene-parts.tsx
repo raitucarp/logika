@@ -4,6 +4,7 @@ import React from "react";
 import type { AnimationSceneData } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import type { StageLabels } from "./stage-kit";
+import { STAGE_INK } from "./stage-kit";
 
 export interface ReflSceneProps {
   readonly frame: number;
@@ -13,10 +14,10 @@ export interface ReflSceneProps {
 
 export const STAGE: React.CSSProperties = { position: "relative", width: 860, height: 330 };
 export const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-export const CORAL = "#F06449";
-export const TEAL = "#49B6C6";
-export const GOLD = "#EBC163";
-export const CREAM = "#F6F0E4";
+export const CORAL = STAGE_INK.coral;
+export const TEAL = STAGE_INK.teal;
+export const GOLD = STAGE_INK.gold;
+export const CREAM = STAGE_INK.cream;
 
 interface ChipProps {
   readonly text: string;

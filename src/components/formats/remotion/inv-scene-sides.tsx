@@ -2,9 +2,10 @@
 
 import React from "react";
 import { difference, includes, map, split } from "lodash-es";
-import { grow, type SceneTone } from "./prop-scene-kit";
+import { grow, type SceneTone } from "./prop-scene-kit-parts";
 import { Stamp } from "./tre-scene-kit";
-import { INV_VIEW, TwoWayPanel, arrowsOf, listOf, rows } from "./inv-scene-kit";
+import { TwoWayPanel, arrowsOf, listOf, rows } from "./inv-scene-kit";
+import { INV_VIEW } from "./inv-scene-kit-parts";
 import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 interface SidePanel {
@@ -24,6 +25,11 @@ const PANEL_Y = 40;
 
 /** Targets of the "a>b" pairs of a stage label. */
 const targets = (spec: string | undefined) => map(split(spec ?? "", ","), (pair) => split(pair, ">")[1]);
+
+const SIDES_SCENE = {
+  sidePanel: { y: PANEL_Y, width: PANEL_W, gap: 40 },
+  verdict: { y: 300, width: PANEL_W - 40 },
+} as const;
 
 /**
  * Babak 2: on the left an injective table (one spelling no sign reaches): its way back g sends that spelling
@@ -62,23 +68,25 @@ export function SidesScene({ frame, t }: ActProps) {
     const right = map(rows(p.spellings), (n) => ({ ...n, ring: includes(reached, n.id) ? undefined : p.ringTone, ringP: ring }));
     const left = map(rows(p.signs), (n) => ({ ...n, ring: includes(leftOut, n.id) ? p.ringTone : undefined, ringP: grow(frame, 66, 74) }));
     const stampTone = i === 0 ? "gold" : "teal";
+    const sidePanel = {
+      uid: `inv-side-${p.key}`,
+      x: p.x,
+      forth: arrowsOf(p.forth, frame, 2 + i * 6),
+      back: arrowsOf(p.back, frame, 36 + i * 6, 5),
+    };
+    const verdict = { x: p.x + 20, p: grow(frame, 78 + i * 8, 90 + i * 8) };
     return (
       <g key={p.key}>
         <TwoWayPanel
-          uid={`inv-side-${p.key}`}
-          x={p.x}
-          y={PANEL_Y}
-          width={PANEL_W}
+          {...sidePanel}
+          {...SIDES_SCENE.sidePanel}
           left={left}
           right={right}
-          forth={arrowsOf(p.forth, frame, 2 + i * 6)}
-          back={arrowsOf(p.back, frame, 36 + i * 6, 5)}
           title={p.title}
           leftLabel={t.signsLabel}
           rightLabel={t.spellingsLabel}
-          gap={40}
         />
-        <Stamp x={p.x + 20} y={300} width={PANEL_W - 40} text={p.stamp} tone={stampTone} p={grow(frame, 78 + i * 8, 90 + i * 8)} />
+        <Stamp {...verdict} {...SIDES_SCENE.verdict} text={p.stamp} tone={stampTone} />
       </g>
     );
   });

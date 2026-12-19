@@ -2,9 +2,10 @@
 
 import React from "react";
 import { map, take } from "lodash-es";
-import { TONE_HEX, grow, type SceneTone } from "./prop-scene-kit";
+import { TONE_HEX, grow, type SceneTone } from "./prop-scene-kit-parts";
 import { Stamp } from "./tre-scene-kit";
-import { FNK_VIEW, MappingPanel, column, type PanelArrow, type PanelNode } from "./fnk-scene-kit";
+import { MappingPanel, column } from "./fnk-scene-kit";
+import { FNK_VIEW, type PanelArrow, type PanelNode } from "./fnk-scene-kit-parts";
 import { ROW_GAP, dancersOf, matsOf } from "./fnk-scene-kinds";
 import { FULL_SIZE, type ActProps } from "./stage-kit";
 
@@ -39,6 +40,13 @@ function rolledMats(panel: RollPanel, roll: number): PanelNode[] {
   });
 }
 
+const ROLLUP_SCENE = {
+  beforeText: { y: PANEL_Y - 12, textAnchor: "middle", fill: TONE_HEX.gold, fontSize: "19", fontWeight: "bold" },
+  afterText: { y: PANEL_Y - 12, textAnchor: "middle", fill: TONE_HEX.gold, fontSize: "19", fontWeight: "bold" },
+  verdict: { y: 300, width: PANEL_W - 60 },
+  rolledText: { x: 440, y: 190, textAnchor: "middle", fill: TONE_HEX.coral, fontSize: "15", fontWeight: "bold" },
+} as const;
+
 /**
  * Babak 3: every function induces a surjection. Left, g (Salim ill): mat 5 is rolled up and g′ onto
  * ran g is a bijection, since g was injective. Right, h (Rasyid late): mat 1 is rolled up and h′ is
@@ -48,8 +56,28 @@ export function RollupScene({ frame, t }: ActProps) {
   const dancers = dancersOf(t);
   const mats = matsOf(t);
   const panels: RollPanel[] = [
-    { x: 60, dancers: take(dancers, 4), mats, to: [0, 1, 2, 3], empty: 4, before: t.rollLeftBefore, after: t.rollLeftAfter, stamp: t.rollLeftStamp, stampTone: "gold" },
-    { x: 520, dancers, mats, to: [1, 1, 2, 3, 4], empty: 0, before: t.rollRightBefore, after: t.rollRightAfter, stamp: t.rollRightStamp, stampTone: "teal" },
+    {
+      x: 60,
+      dancers: take(dancers, 4),
+      mats,
+      to: [0, 1, 2, 3],
+      empty: 4,
+      before: t.rollLeftBefore,
+      after: t.rollLeftAfter,
+      stamp: t.rollLeftStamp,
+      stampTone: "gold",
+    },
+    {
+      x: 520,
+      dancers,
+      mats,
+      to: [1, 1, 2, 3, 4],
+      empty: 0,
+      before: t.rollRightBefore,
+      after: t.rollRightAfter,
+      stamp: t.rollRightStamp,
+      stampTone: "teal",
+    },
   ];
   const roll = grow(frame, 40, 66);
   const rollPanels = map(panels, (panel, i) => {
@@ -62,12 +90,19 @@ export function RollupScene({ frame, t }: ActProps) {
     const right = map(rolledMats(panel, roll), (n) => ({ ...n, ringP: grow(frame, 24, 34) }));
     const tagX = panel.x + PANEL_W / 2;
     const rightLabel = roll > 0.5 ? t.rangeLabel : t.codomainLabel;
+    const beforeTextOpacity = 1 - roll;
+    const mappingUid = `fnk-roll-${i}`;
+    const verdict = { x: panel.x + 30, p: grow(frame, 72 + i * 10, 84 + i * 10) };
     return (
       <g key={panel.x}>
-        <text x={tagX} y={PANEL_Y - 12} textAnchor="middle" fill={TONE_HEX.gold} fontSize="19" fontWeight="bold" opacity={1 - roll}>{panel.before}</text>
-        <text x={tagX} y={PANEL_Y - 12} textAnchor="middle" fill={TONE_HEX.gold} fontSize="19" fontWeight="bold" opacity={roll}>{panel.after}</text>
+        <text x={tagX} {...ROLLUP_SCENE.beforeText} opacity={beforeTextOpacity}>
+          {panel.before}
+        </text>
+        <text x={tagX} {...ROLLUP_SCENE.afterText} opacity={roll}>
+          {panel.after}
+        </text>
         <MappingPanel
-          uid={`fnk-roll-${i}`}
+          uid={mappingUid}
           x={panel.x}
           y={PANEL_Y}
           width={PANEL_W}
@@ -79,14 +114,17 @@ export function RollupScene({ frame, t }: ActProps) {
           rightLabel={rightLabel}
           gap={ROW_GAP}
         />
-        <Stamp x={panel.x + 30} y={300} width={PANEL_W - 60} text={panel.stamp} tone={panel.stampTone} p={grow(frame, 72 + i * 10, 84 + i * 10)} />
+        <Stamp {...verdict} {...ROLLUP_SCENE.verdict} text={panel.stamp} tone={panel.stampTone} />
       </g>
     );
   });
+  const rolledTextOpacity = grow(frame, 30, 40) * (1 - grow(frame, 60, 70));
   return (
     <svg viewBox={FNK_VIEW} style={FULL_SIZE}>
       {rollPanels}
-      <text x={440} y={190} textAnchor="middle" fill={TONE_HEX.coral} fontSize="15" fontWeight="bold" opacity={grow(frame, 30, 40) * (1 - grow(frame, 60, 70))}>{t.rolledTag}</text>
+      <text {...ROLLUP_SCENE.rolledText} opacity={rolledTextOpacity}>
+        {t.rolledTag}
+      </text>
     </svg>
   );
 }

@@ -3,8 +3,9 @@
 import React from "react";
 import { join, map, round } from "lodash-es";
 import { match } from "ts-pattern";
-import { grow } from "./prop-scene-kit";
-import { ARF_VIEW, Card, HUE, Line, MUSI, RaftSvg, River } from "./arf-scene-kit";
+import { grow } from "./prop-scene-kit-parts";
+import { Card, Line } from "./arf-scene-kit";
+import { ARF_VIEW, HUE, MUSI, RaftSvg, River } from "./arf-scene-kit-parts";
 import { encodePair, natN, type ArfNode } from "../labs/arf-sets";
 import type { ArfPairDef } from "@/data/schema/arith-reflections-lab";
 import { FULL_SIZE, type ActProps } from "./stage-kit";
@@ -27,6 +28,25 @@ const DECK = 252;
 /** How far the deck goes down once −1 + 3 = 2 is loaded. */
 const LOAD = 10;
 
+const TWINS_SCENE = {
+  river: { y: DECK + 14 },
+  uluName: { x: ULU_X, y: 28, size: 18, color: MUSI.ulu },
+  ilirName: { x: ILIR_X, y: 28, size: 18, color: MUSI.ilir },
+  uluRule: { x: ULU_X, y: 56, size: 15, color: HUE.muted },
+  ilirRule: { x: ILIR_X, y: 56, size: 15, color: HUE.muted },
+  uluSet: { x: ULU_X, y: 92, w: 300, text: pairSet("kuratowski"), color: HUE.gold },
+  ilirSet: { x: ILIR_X, y: 92, w: 300, text: pairSet("swapped"), color: HUE.gold },
+  unequal: { x: 440, y: 100, text: "≠", size: 38, color: HUE.out },
+  differText: { x: 440, y: 132, size: 15, color: HUE.out },
+  aliasText: { x: 440, y: 170, size: 15, color: HUE.gold },
+  uluSum: { x: ULU_X, y: 150, w: 150, border: MUSI.ulu },
+  ilirSum: { x: ILIR_X, y: 150, w: 150, border: MUSI.ilir },
+  uluRaft: { x: ULU_X, who: "ulu" },
+  ilirRaft: { x: ILIR_X, who: "ilir" },
+  levelLine: { x1: ULU_X - 100, x2: ILIR_X + 100, stroke: HUE.gold, strokeWidth: "3", strokeDasharray: "10 7" },
+  levelText: { x: 440, size: 16, color: HUE.gold },
+} as const;
+
 /**
  * Babak 2: across the Musi, Tukang Ulu builds −1 from ordinary pairs ⟨0, 1⟩ = {{0}, {0, 1}} and Tukang Ilir from
  * mirrored pairs ‖0, 1‖ = {{1}, {0, 1}}; the two sets differ, and Ilir's −1 is the very set Ulu calls 1. Then the
@@ -40,25 +60,36 @@ export function TwinsScene({ frame, t }: ActProps) {
   const sink = grow(frame, 58, 78);
   const level = grow(frame, 74, 84);
   const deck = round(DECK + sink * LOAD + Math.sin(frame / 8) * 1.5, 2);
+  const uluName = { text: t.uluName ?? "", opacity: grow(frame, 0, 10) } as const;
+  const ilirName = { text: t.ilirName ?? "", opacity: grow(frame, 0, 10) } as const;
+  const uluRule = { text: t.uluRule ?? "", opacity: grow(frame, 4, 14) } as const;
+  const ilirRule = { text: t.ilirRule ?? "", opacity: grow(frame, 4, 14) } as const;
+  const differTextText = t.differLine ?? "";
+  const aliasTextText = t.aliasLine ?? "";
+  const uluSumText = t.sumLine ?? "";
+  const ilirSumText = t.sumLine ?? "";
+  const levelMarkOpacity = round(level, 2);
+  const levelLine = { y1: deck - 4, y2: deck - 4 };
+  const levelText = { y: deck - 14, text: t.sameLevel ?? "" } as const;
   return (
     <svg viewBox={ARF_VIEW} style={FULL_SIZE}>
-      <River y={DECK + 14} frame={frame} />
-      <Line x={ULU_X} y={28} text={t.uluName ?? ""} size={18} color={MUSI.ulu} opacity={grow(frame, 0, 10)} />
-      <Line x={ILIR_X} y={28} text={t.ilirName ?? ""} size={18} color={MUSI.ilir} opacity={grow(frame, 0, 10)} />
-      <Line x={ULU_X} y={56} text={t.uluRule ?? ""} size={15} color={HUE.muted} opacity={grow(frame, 4, 14)} />
-      <Line x={ILIR_X} y={56} text={t.ilirRule ?? ""} size={15} color={HUE.muted} opacity={grow(frame, 4, 14)} />
-      <Card x={ULU_X} y={92} w={300} text={pairSet("kuratowski")} color={HUE.gold} opacity={sets} />
-      <Card x={ILIR_X} y={92} w={300} text={pairSet("swapped")} color={HUE.gold} opacity={sets} />
-      <Line x={440} y={100} text="≠" size={38} color={HUE.out} opacity={differ} />
-      <Line x={440} y={132} text={t.differLine ?? ""} size={15} color={HUE.out} opacity={differ} />
-      <Line x={440} y={170} text={t.aliasLine ?? ""} size={15} color={HUE.gold} opacity={alias} />
-      <Card x={ULU_X} y={150} w={150} text={t.sumLine ?? ""} border={MUSI.ulu} opacity={sum} />
-      <Card x={ILIR_X} y={150} w={150} text={t.sumLine ?? ""} border={MUSI.ilir} opacity={sum} />
-      <RaftSvg x={ULU_X} y={deck} who="ulu" glow={level} />
-      <RaftSvg x={ILIR_X} y={deck} who="ilir" glow={level} />
-      <g opacity={round(level, 2)}>
-        <line x1={ULU_X - 100} y1={deck - 4} x2={ILIR_X + 100} y2={deck - 4} stroke={HUE.gold} strokeWidth="3" strokeDasharray="10 7" />
-        <Line x={440} y={deck - 14} text={t.sameLevel ?? ""} size={16} color={HUE.gold} />
+      <River {...TWINS_SCENE.river} frame={frame} />
+      <Line {...TWINS_SCENE.uluName} {...uluName} />
+      <Line {...TWINS_SCENE.ilirName} {...ilirName} />
+      <Line {...TWINS_SCENE.uluRule} {...uluRule} />
+      <Line {...TWINS_SCENE.ilirRule} {...ilirRule} />
+      <Card {...TWINS_SCENE.uluSet} opacity={sets} />
+      <Card {...TWINS_SCENE.ilirSet} opacity={sets} />
+      <Line {...TWINS_SCENE.unequal} opacity={differ} />
+      <Line {...TWINS_SCENE.differText} text={differTextText} opacity={differ} />
+      <Line {...TWINS_SCENE.aliasText} text={aliasTextText} opacity={alias} />
+      <Card {...TWINS_SCENE.uluSum} text={uluSumText} opacity={sum} />
+      <Card {...TWINS_SCENE.ilirSum} text={ilirSumText} opacity={sum} />
+      <RaftSvg {...TWINS_SCENE.uluRaft} y={deck} glow={level} />
+      <RaftSvg {...TWINS_SCENE.ilirRaft} y={deck} glow={level} />
+      <g opacity={levelMarkOpacity}>
+        <line {...TWINS_SCENE.levelLine} {...levelLine} />
+        <Line {...TWINS_SCENE.levelText} {...levelText} />
       </g>
     </svg>
   );

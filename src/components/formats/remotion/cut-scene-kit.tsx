@@ -39,12 +39,34 @@ export interface PostSpec {
 /** Screen y of a value on a post. */
 export const postY = ({ yLo, lo, hi, yHi }: PostSpec, v: number) => round(yLo + ((v - lo) / (hi - lo)) * (yHi - yLo), 2);
 
+const FLOOD_WATER = {
+  body: { width: 140, fill: HUE.water, opacity: 0.35 },
+  surface: { fill: "none", stroke: HUE.wet, strokeWidth: 2.5 },
+} as const;
+
+/** The water round a post, from its surface at `surfaceY` down past the post's foot. */
+function FloodWaterBody({ x, surfaceY, footY }: { readonly x: number; readonly surfaceY: number; readonly footY: number }) {
+  const body = { x: x - 70, y: surfaceY, height: Math.max(0, footY + 14 - surfaceY) };
+  return <rect {...body} {...FLOOD_WATER.body} />;
+}
+
+/** The rippled surface line, drawn over the post's notches. */
+function FloodWaterSurface({ x, surfaceY }: { readonly x: number; readonly surfaceY: number }) {
+  const ripplePath = `M${x - 70} ${surfaceY} q17.5 -4 35 0 t35 0 t35 0 t35 0`;
+  return <path d={ripplePath} {...FLOOD_WATER.surface} />;
+}
+
+const POST_SVG = {
+  tickText: { fontSize: 14, fontWeight: "bold" },
+  post: { width: 18, rx: 3, fill: HUE.face, stroke: HUE.wood, strokeWidth: 3 },
+} as const;
+
 /** A gauge post with its notches; the water stands to `level`, and every notch under it glows. */
 export function PostSvg(s: PostSpec) {
   const side = s.side ?? -1;
   const ks = range(Math.ceil(s.lo * s.d), Math.floor(s.hi * s.d) + 1);
   const wy = s.level === null ? null : postY(s, Math.max(s.lo - 0.05, Math.min(s.hi + 0.05, s.level)));
-  const waterBody = wy !== null ? <rect x={s.x - 70} y={wy} width={140} height={Math.max(0, s.yLo + 14 - wy)} fill={HUE.water} opacity={0.35} /> : null;
+  const waterBody = wy !== null ? <FloodWaterBody x={s.x} surfaceY={wy} footY={s.yLo} /> : null;
   const gradations = map(ks, (k) => {
     const v = k / s.d;
     const y = postY(s, v);
@@ -56,37 +78,66 @@ export function PostSvg(s: PostSpec) {
     const labelAnchor = side < 0 ? "end" : "start";
     const labelFill = isWet ? HUE.wet : HUE.ink;
     const labelText = s.isUnreduced && k % s.d !== 0 ? `${k}/${s.d}` : fracText(frac(k, s.d));
+    const tickText = { x: s.x + side * 16, y: y + 5 };
     const tickLabel = isLabelled ? (
-      <text x={s.x + side * 16} y={y + 5} textAnchor={labelAnchor} fontSize={14} fontWeight="bold" fill={labelFill}>
+      <text {...tickText} textAnchor={labelAnchor} {...POST_SVG.tickText} fill={labelFill}>
         {labelText}
       </text>
     ) : null;
+    const notchX1 = s.x - 8;
     return (
       <g key={k}>
-        <line x1={s.x - 8} y1={y} x2={tickEnd} y2={y} stroke={tickStroke} strokeWidth={tickWidth} />
+        <line x1={notchX1} y1={y} x2={tickEnd} y2={y} stroke={tickStroke} strokeWidth={tickWidth} />
         {tickLabel}
       </g>
     );
   });
-  const waterLine = wy !== null ? <path d={`M${s.x - 70} ${wy} q17.5 -4 35 0 t35 0 t35 0 t35 0`} fill="none" stroke={HUE.wet} strokeWidth={2.5} /> : null;
+  const waterLine = wy !== null ? <FloodWaterSurface x={s.x} surfaceY={wy} /> : null;
+  const post = { x: s.x - 9, y: s.yHi - 16, height: s.yLo - s.yHi + 32 };
   return (
     <g>
       {waterBody}
-      <rect x={s.x - 9} y={s.yHi - 16} width={18} height={s.yLo - s.yHi + 32} rx={3} fill={HUE.face} stroke={HUE.wood} strokeWidth={3} />
+      <rect {...post} {...POST_SVG.post} />
       {gradations}
       {waterLine}
     </g>
   );
 }
 
+const FLOOD_RIBBON = {
+  band: { width: 28, height: 6, rx: 2 },
+  leader: { fill: "none", strokeWidth: 1.5, strokeDasharray: "4 3" },
+  ribbonName: { fontSize: 14, fontWeight: "bold" },
+} as const;
+
 /** A ribbon tied round the post at a flood's height y, its name at height `ly` (default y) with a leader line. */
-export function FloodRibbon({ x, y, ly, text, tone, opacity = 1 }: { readonly x: number; readonly y: number; readonly ly?: number; readonly text: string; readonly tone: string; readonly opacity?: number }) {
+export function FloodRibbon({
+  x,
+  y,
+  ly,
+  text,
+  tone,
+  opacity = 1,
+}: {
+  readonly x: number;
+  readonly y: number;
+  readonly ly?: number;
+  readonly text: string;
+  readonly tone: string;
+  readonly opacity?: number;
+}) {
   const at = ly ?? y;
+  const ribbonOpacity = round(opacity, 2);
+  const band = { x: x - 14, y: y - 3 };
+  const leaderPath = `M${x + 14} ${y} L${x + 40} ${y} L${x + 60} ${at}`;
+  const ribbonName = { x: x + 66, y: at + 5 };
   return (
-    <g opacity={round(opacity, 2)}>
-      <rect x={x - 14} y={y - 3} width={28} height={6} rx={2} fill={tone} />
-      <path d={`M${x + 14} ${y} L${x + 40} ${y} L${x + 60} ${at}`} fill="none" stroke={tone} strokeWidth={1.5} strokeDasharray="4 3" />
-      <text x={x + 66} y={at + 5} fontSize={14} fontWeight="bold" fill={tone}>{text}</text>
+    <g opacity={ribbonOpacity}>
+      <rect {...band} {...FLOOD_RIBBON.band} fill={tone} />
+      <path d={leaderPath} {...FLOOD_RIBBON.leader} stroke={tone} />
+      <text {...ribbonName} {...FLOOD_RIBBON.ribbonName} fill={tone}>
+        {text}
+      </text>
     </g>
   );
 }

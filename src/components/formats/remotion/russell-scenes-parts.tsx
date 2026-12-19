@@ -1,0 +1,136 @@
+"use client";
+
+import React from "react";
+import { interpolate } from "remotion";
+import { clamp, times } from "lodash-es";
+import type { AnimationSceneData } from "@/data/topic-schema";
+import { RichMathText } from "@/components/RichMathText";
+import type { StageLabels } from "./stage-kit";
+
+export interface RussellSceneProps {
+  readonly frame: number;
+  readonly active: AnimationSceneData;
+  readonly t: StageLabels;
+}
+
+export const STAGE: React.CSSProperties = { position: "relative", width: 860, height: 330 };
+
+export const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+
+export function Chip({
+  text,
+  x,
+  y,
+  color,
+  opacity = 1,
+}: {
+  readonly text: string;
+  readonly x: number;
+  readonly y: number;
+  readonly color: string;
+  readonly opacity?: number;
+}) {
+  const chipStyle: React.CSSProperties = {
+    position: "absolute",
+    left: x,
+    top: y,
+    transform: "translate(-50%, -50%)",
+    opacity,
+    padding: "8px 16px",
+    borderRadius: 999,
+    border: `2px solid ${color}`,
+    background: "rgba(15,23,42,0.85)",
+    fontSize: 22,
+    fontWeight: 700,
+    whiteSpace: "nowrap",
+  };
+  return (
+    <div style={chipStyle}>
+      <RichMathText text={text} />
+    </div>
+  );
+}
+
+export function Label({
+  text,
+  x,
+  y,
+  color = "#F6F0E4",
+  size = 22,
+}: {
+  readonly text: string;
+  readonly x: number;
+  readonly y: number;
+  readonly color?: string;
+  readonly size?: number;
+}) {
+  const labelStyle: React.CSSProperties = {
+    position: "absolute",
+    left: x,
+    top: y,
+    transform: "translateX(-50%)",
+    color,
+    fontSize: size,
+    fontWeight: 700,
+    whiteSpace: "nowrap",
+  };
+  return (
+    <div style={labelStyle}>
+      <RichMathText text={text} />
+    </div>
+  );
+}
+
+const FRAME_STYLE: React.CSSProperties = {
+  position: "absolute",
+  left: 30,
+  top: 50,
+  width: 360,
+  height: 230,
+  borderRadius: 32,
+  border: "3px solid #49B6C6",
+  background: "rgba(73,182,198,0.10)",
+};
+
+const MIRROR_SVG_STYLE: React.CSSProperties = { position: "absolute", left: 440, top: 0, width: 400, height: 330 };
+
+const NESTED_MIRROR_SCENE = {
+  nestedChip: { color: "#EBC163" },
+  mirrorRing: { cy: 170, fill: "none" },
+  nestedText: { x: 210, y: 12, color: "#49B6C6" },
+  mirrorCanvas: { viewBox: "0 0 400 330", style: MIRROR_SVG_STYLE },
+  mirrorText: { x: 640, y: 8, color: "#F06449" },
+  questionText: { x: 640, y: 150, size: 26 },
+} as const;
+
+/** Babak 1: sets hold sets; a mirror set seems to hold itself. */
+export function NestedMirrorScene({ frame, active, t }: RussellSceneProps) {
+  const chips = active.items ?? [];
+  const mirrorChips = chips.map((chip, i) => {
+    const nestedChip = { x: 110 + (i % 2) * 170, y: 110 + Math.floor(i / 2) * 90, opacity: clamp((frame - 8 - i * 14) / 12, 0, 1) };
+    return <Chip key={chip} text={chip} {...nestedChip} {...NESTED_MIRROR_SCENE.nestedChip} />;
+  });
+  const mirrorRings = times(7, (i) => {
+    const ringStroke = i % 2 === 0 ? "#F06449" : "#EBC163";
+    const mirrorRing = {
+      cx: 200 + Math.sin(frame / 18 + i) * i * 3,
+      r: 130 * Math.pow(0.74, i),
+      strokeWidth: 3 - i * 0.3,
+      opacity: interpolate(frame, [30 + i * 6, 44 + i * 6], [0, 1 - i * 0.1], CLAMP),
+    };
+    return <circle key={i} {...mirrorRing} {...NESTED_MIRROR_SCENE.mirrorRing} stroke={ringStroke} />;
+  });
+  const nestedTextText = t.nestedTitle ?? "";
+  const mirrorTextText = t.mirrorSet ?? "";
+  const questionTextText = t.selfQuestion ?? "";
+  return (
+    <div style={STAGE}>
+      <div style={FRAME_STYLE} />
+      <Label text={nestedTextText} {...NESTED_MIRROR_SCENE.nestedText} />
+      {mirrorChips}
+      <svg {...NESTED_MIRROR_SCENE.mirrorCanvas}>{mirrorRings}</svg>
+      <Label text={mirrorTextText} {...NESTED_MIRROR_SCENE.mirrorText} />
+      <Label text={questionTextText} {...NESTED_MIRROR_SCENE.questionText} />
+    </div>
+  );
+}

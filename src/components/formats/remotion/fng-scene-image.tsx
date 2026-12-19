@@ -3,14 +3,17 @@
 import React from "react";
 import { filter, includes, indexOf, map, uniq } from "lodash-es";
 import { match } from "ts-pattern";
-import { grow } from "./prop-scene-kit";
-import { ClothSvg, FNG_VIEW, HUE, exampleOf, list } from "./fng-scene-kit";
+import { grow } from "./prop-scene-kit-parts";
+import { ClothSvg } from "./fng-scene-cloth";
+import { FNG_VIEW, HUE, exampleOf, list } from "./fng-scene-kit-parts";
 import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const X = 120;
 const Y = 40;
 const CELL = 50;
 const TAG_X = 420;
+
+const IMAGE_SCENE_GUIDE = { x2: X - 14, stroke: HUE.gold, strokeWidth: "2.5", strokeDasharray: "6 4" } as const;
 
 /** Babak 3: choose C, keep only its dots (f↾C), light the rows they reach (f[C]); then C grows into A and f[A] is the range. */
 export function ImageScene({ frame, t }: ActProps) {
@@ -41,45 +44,31 @@ export function ImageScene({ frame, t }: ActProps) {
   ];
 
   const clothTitle = isWhole ? t.wholeTitle : t.subsetTitle;
-  const clothDots = map(dots, (d) => ({ ...d, p: inC(d.x) ? 1 : 1 - cut * 0.6, tone: inC(d.x) || cut < 0.5 ? ("wax" as const) : ("ghost" as const) }));
-  const keptGuides = map(
-    kept,
-    ({ x, y }) => (
-      <line
-        key={`ray-${x}`}
-        x1={colX(x)}
-        y1={rowY(y)}
-        x2={X - 14}
-        y2={rowY(y)}
-        stroke={HUE.gold}
-        strokeWidth="2.5"
-        strokeDasharray="6 4"
-        opacity={light * 0.85}
-      />
-    )
-  );
+  const clothDots = map(dots, (d) => ({
+    ...d,
+    p: inC(d.x) ? 1 : 1 - cut * 0.6,
+    tone: inC(d.x) || cut < 0.5 ? ("wax" as const) : ("ghost" as const),
+  }));
+  const keptGuides = map(kept, ({ x, y }) => {
+    const guideKey = `ray-${x}`;
+    const guideOpacity = light * 0.85;
+    return <line key={guideKey} x1={colX(x)} y1={rowY(y)} {...IMAGE_SCENE_GUIDE} y2={rowY(y)} opacity={guideOpacity} />;
+  });
   const resultLines = map(lines, ({ color, p, text }, i) => {
     const lineSize = i < 3 ? 21 : 16;
     const lineWeight = i < 3 ? "bold" : "normal";
+    const resultLineKey = `tag-${i}`;
+    const resultLineY = 88 + i * 52;
     return (
-      <text key={`tag-${i}`} x={TAG_X} y={88 + i * 52} fill={color} fontSize={lineSize} fontWeight={lineWeight} opacity={p}>
+      <text key={resultLineKey} x={TAG_X} y={resultLineY} fill={color} fontSize={lineSize} fontWeight={lineWeight} opacity={p}>
         {text}
       </text>
     );
   });
+  const rowFill = (r: string) => (light > 0.5 && includes(hit, r) ? HUE.gold : HUE.brown);
   return (
     <svg viewBox={FNG_VIEW} style={FULL_SIZE}>
-      <ClothSvg
-        x={X}
-        y={Y}
-        cell={CELL}
-        cols={cols}
-        rows={rows}
-        title={clothTitle}
-        dots={clothDots}
-        colFill={colFill}
-        rowFill={(r) => (light > 0.5 && includes(hit, r) ? HUE.gold : HUE.brown)}
-      />
+      <ClothSvg x={X} y={Y} cell={CELL} cols={cols} rows={rows} title={clothTitle} dots={clothDots} colFill={colFill} rowFill={rowFill} />
       {keptGuides}
       {resultLines}
     </svg>

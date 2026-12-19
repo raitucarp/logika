@@ -5,9 +5,10 @@ import { map, range } from "lodash-es";
 import { match } from "ts-pattern";
 import type { FnkNatFunctionId } from "@/data/schema/function-kinds-lab";
 import { natWindow } from "@/components/formats/labs/fnk-nat-math";
-import { TONE_HEX, grow, type SceneTone } from "./prop-scene-kit";
+import { ArrowheadMarker } from "./ArrowheadMarker";
+import { TONE_HEX, grow, type SceneTone } from "./prop-scene-kit-parts";
 import { Stamp } from "./tre-scene-kit";
-import { FNK_VIEW } from "./fnk-scene-kit";
+import { FNK_VIEW } from "./fnk-scene-kit-parts";
 import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const N = 6;
@@ -25,6 +26,17 @@ interface StripProps {
   readonly start: number;
 }
 
+const NAT_STRIP = {
+  arrowLine: { stroke: TONE_HEX.base, strokeWidth: "2.4" },
+  sourceDisc: { r: R, fill: "#13202e", stroke: TONE_HEX.teal, strokeWidth: "2.6" },
+  sourceText: { textAnchor: "middle", fill: TONE_HEX.base, fontSize: "15", fontWeight: "bold" },
+  ringCircle: { r: R + 6, fill: "none", strokeWidth: "3", strokeDasharray: "5 3" },
+  targetDisc: { r: R, fill: "#13202e", stroke: TONE_HEX.gold, strokeWidth: "2.6" },
+  targetText: { textAnchor: "middle", fill: TONE_HEX.base, fontSize: "15", fontWeight: "bold" },
+  titleText: { fill: TONE_HEX.gold, fontSize: "17", fontWeight: "bold" },
+  verdict: { width: 168 },
+} as const;
+
 /** f on the window 0 … 5: arguments on top, values below; nobody-reaches values ringed coral, collisions gold. */
 function NatStrip({ id, x, y, title, stamp, stampTone, frame, start }: StripProps) {
   const win = natWindow(id, N);
@@ -38,42 +50,53 @@ function NatStrip({ id, x, y, title, stamp, stampTone, frame, start }: StripProp
     const sx = xAt(x);
     const arrowDash = isInside ? undefined : "5 4";
     const arrowHead = p > 0.96 ? `url(#${uid})` : undefined;
-    return (
-      <path key={x} d={`M${sx} ${top + R + 2} L${sx + (end.x - sx) * p} ${top + R + 2 + (end.y - top - R - 2) * p}`} stroke={TONE_HEX.base} strokeWidth="2.4" strokeDasharray={arrowDash} markerEnd={arrowHead} />
-    );
+    const arrowLinePath = `M${sx} ${top + R + 2} L${sx + (end.x - sx) * p} ${top + R + 2 + (end.y - top - R - 2) * p}`;
+    return <path key={x} d={arrowLinePath} {...NAT_STRIP.arrowLine} strokeDasharray={arrowDash} markerEnd={arrowHead} />;
   });
-  const sourceDots = map(range(N), (n) => (
-    <g key={n}>
-      <circle cx={xAt(n)} cy={top} r={R} fill="#13202e" stroke={TONE_HEX.teal} strokeWidth="2.6" />
-      <text x={xAt(n)} y={top + 5} textAnchor="middle" fill={TONE_HEX.base} fontSize="15" fontWeight="bold">{n}</text>
-    </g>
-  ));
-  const targetDots = map(win.values, (v) => {
-    const ring = match(v)
-      .with({ status: "miss" }, (): SceneTone => "coral")
-      .when(({ inWindow }) => inWindow.length > 1, (): SceneTone => "gold")
-      .otherwise(() => null);
-    const targetRing = ring ? <circle cx={xAt(v.y)} cy={bottom} r={R + 6} fill="none" stroke={TONE_HEX[ring]} strokeWidth="3" strokeDasharray="5 3" opacity={ringP} /> : null;
+  const sourceDots = map(range(N), (n) => {
+    const sourceTextY = top + 5;
     return (
-      <g key={v.y}>
-        {targetRing}
-        <circle cx={xAt(v.y)} cy={bottom} r={R} fill="#13202e" stroke={TONE_HEX.gold} strokeWidth="2.6" />
-        <text x={xAt(v.y)} y={bottom + 5} textAnchor="middle" fill={TONE_HEX.base} fontSize="15" fontWeight="bold">{v.y}</text>
+      <g key={n}>
+        <circle cx={xAt(n)} cy={top} {...NAT_STRIP.sourceDisc} />
+        <text x={xAt(n)} y={sourceTextY} {...NAT_STRIP.sourceText}>
+          {n}
+        </text>
       </g>
     );
   });
+  const targetDots = map(win.values, (v) => {
+    const ring = match(v)
+      .with({ status: "miss" }, (): SceneTone => "coral")
+      .when(
+        ({ inWindow }) => inWindow.length > 1,
+        (): SceneTone => "gold",
+      )
+      .otherwise(() => null);
+    const targetRing = ring ? <circle cx={xAt(v.y)} cy={bottom} {...NAT_STRIP.ringCircle} stroke={TONE_HEX[ring]} opacity={ringP} /> : null;
+    const targetTextY = bottom + 5;
+    return (
+      <g key={v.y}>
+        {targetRing}
+        <circle cx={xAt(v.y)} cy={bottom} {...NAT_STRIP.targetDisc} />
+        <text x={xAt(v.y)} y={targetTextY} {...NAT_STRIP.targetText}>
+          {v.y}
+        </text>
+      </g>
+    );
+  });
+  const verdict = { x: x + 196, y: y - 6, p: grow(frame, start + 44, start + 54) };
   return (
     <g>
       <defs>
-        <marker id={uid} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill={TONE_HEX.base} />
-        </marker>
+        <ArrowheadMarker id={uid} color={TONE_HEX.base} />
       </defs>
-      <text x={x} y={y} fill={TONE_HEX.gold} fontSize="17" fontWeight="bold">{title}</text>
+      <text x={x} y={y} {...NAT_STRIP.titleText}>
+        {title}
+      </text>
       {stripArrows}
       {sourceDots}
       {targetDots}
-      <Stamp x={x + 196} y={y - 6} width={168} text={stamp} tone={stampTone} p={grow(frame, start + 44, start + 54)} />
+      <Stamp {...verdict} {...NAT_STRIP.verdict} text={stamp} tone={stampTone} />
     </g>
   );
 }

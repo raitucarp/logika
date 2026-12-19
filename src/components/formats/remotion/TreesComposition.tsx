@@ -3,7 +3,8 @@
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
 import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { BranchScene, DefinitionScene } from "./tre-scenes";
+import { BranchScene } from "./tre-scenes";
+import { DefinitionScene } from "./tre-scenes-parts";
 import { KonigScene } from "./tre-scene-konig";
 
 const PALETTE: StagePalette = { background: "#0f1a14" };

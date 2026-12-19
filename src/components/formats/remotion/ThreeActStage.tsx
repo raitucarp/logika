@@ -6,7 +6,7 @@ import type { CssVarStyle } from "@/lib/css-vars";
 import { RichMathText } from "@/components/RichMathText";
 import { StageBackdropSvg } from "./StageBackdropSvg";
 import { StageHeader, pickScene, type CompositionProps } from "./StageHeader";
-import { FRAMES_PER_ACT, actNumberAt, type ActProps } from "./stage-kit";
+import { DARK_STAGE, FRAMES_PER_ACT, actNumberAt, type ActProps } from "./stage-kit";
 
 const HEADING_STYLE: CSSProperties = { fontSize: 19, color: "#EBC163" };
 const ACT_STYLE: CSSProperties = { width: "100%", flex: 1, minHeight: 0 };
@@ -72,7 +72,7 @@ export function ThreeActStage({ scenes, sceneLabels, stageLabels = {}, palette, 
     <AbsoluteFill style={stageStyleOf(palette)}>
       <StageBackdropSvg />
       <StageHeader badge={badge} formulaTag={formulaTag} badgeColor={palette.badge} tagColor={tag} tagBorder={tagBorder} />
-      <div className="dark" style={actAreaStyleOf(palette)}>
+      <div className={DARK_STAGE} style={actAreaStyleOf(palette)}>
         <ActHeading heading={heading} />
         <div style={ACT_STYLE}>{act}</div>
         <div style={captionStyle}>

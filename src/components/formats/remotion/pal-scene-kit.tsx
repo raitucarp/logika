@@ -32,9 +32,12 @@ export function exampleOf(t: StageLabels) {
   return { seats: num(t.seats, 16), askSeat: num(t.askSeat, 52), jSeats: num(t.jSeats, 18) };
 }
 
+const MARK_SVG_EMBLEM = { fillRule: "evenodd", stroke: "rgba(0,0,0,0.5)", strokeWidth: "1.2" } as const;
+
 /** A clan's mark (shape + colour) centred on (x, y). */
 export function MarkSvg({ x, y, n, r = 9 }: { readonly x: number; readonly y: number; readonly n: number; readonly r?: number }) {
-  return <path d={markPath(clanShape(n), r)} transform={`translate(${round(x, 2)} ${round(y, 2)})`} fill={clanHue(n)} fillRule="evenodd" stroke="rgba(0,0,0,0.5)" strokeWidth="1.2" />;
+  const emblemTransform = `translate(${round(x, 2)} ${round(y, 2)})`;
+  return <path d={markPath(clanShape(n), r)} transform={emblemTransform} fill={clanHue(n)} {...MARK_SVG_EMBLEM} />;
 }
 
 export type SeatTone = "empty" | "next" | "filled" | "current" | "hole";
@@ -62,28 +65,47 @@ interface HullSvgProps {
   readonly bowLabel?: string;
 }
 
+const HULL_SVG = {
+  bowText: { fill: HUE.muted, fontSize: "13" },
+  seatMark: { r: 8 },
+  seatBox: { rx: "5", strokeWidth: "2" },
+  seatText: { textAnchor: "middle", fill: HUE.dark, fontSize: "13", fontWeight: "bold" },
+  hull: { fill: HUE.hull, stroke: HUE.rim, strokeWidth: "3" },
+} as const;
+
 /** The jalur from above: a long hull, its numbered seats from the bow, and each seated rower's clan mark. */
 export function HullSvg({ x, y, cell, seats, cellOf, bowLabel }: HullSvgProps) {
   const w = seats * cell;
   const h = cell + 22;
-  const bowCaption = bowLabel ? <text x={x - 30} y={y - 8} fill={HUE.muted} fontSize="13">{bowLabel}</text> : null;
+  const bowText = { x: x - 30, y: y - 8 };
+  const bowCaption = bowLabel ? (
+    <text {...bowText} {...HULL_SVG.bowText}>
+      {bowLabel}
+    </text>
+  ) : null;
   const seatCells = map(range(1, seats + 1), (seat) => {
     const c = cellOf(seat);
     const cx = x + (seat - 1) * cell;
     const seatStroke = c.tone === "next" ? HUE.gold : HUE.edge;
     const seatDash = c.tone === "next" ? "4 3" : undefined;
-    const clanMark = c.clan !== null ? <MarkSvg x={cx + cell / 2} y={y + 11 + cell * 0.68} n={c.clan} r={8} /> : null;
+    const seatMark = { x: cx + cell / 2, y: y + 11 + cell * 0.68 };
+    const clanMark = c.clan !== null ? <MarkSvg {...seatMark} n={c.clan} {...HULL_SVG.seatMark} /> : null;
+    const seatBox = { x: cx + 2, y: y + 11, width: cell - 4, height: cell };
+    const seatText = { x: cx + cell / 2, y: y + 27 };
     return (
       <g key={seat}>
-        <rect x={cx + 2} y={y + 11} width={cell - 4} height={cell} rx="5" fill={seatFill(c.tone)} stroke={seatStroke} strokeWidth="2" strokeDasharray={seatDash} />
-        <text x={cx + cell / 2} y={y + 27} textAnchor="middle" fill={HUE.dark} fontSize="13" fontWeight="bold">{seat}</text>
+        <rect {...seatBox} {...HULL_SVG.seatBox} fill={seatFill(c.tone)} stroke={seatStroke} strokeDasharray={seatDash} />
+        <text {...seatText} {...HULL_SVG.seatText}>
+          {seat}
+        </text>
         {clanMark}
       </g>
     );
   });
+  const hullPath = `M${x - 34} ${y + h / 2} Q${x} ${y - 6} ${x + 20} ${y} H${x + w - 20} Q${x + w} ${y - 6} ${x + w + 26} ${y + h / 2} Q${x + w} ${y + h + 6} ${x + w - 20} ${y + h} H${x + 20} Q${x} ${y + h + 6} ${x - 34} ${y + h / 2} Z`;
   return (
     <g>
-      <path d={`M${x - 34} ${y + h / 2} Q${x} ${y - 6} ${x + 20} ${y} H${x + w - 20} Q${x + w} ${y - 6} ${x + w + 26} ${y + h / 2} Q${x + w} ${y + h + 6} ${x + w - 20} ${y + h} H${x + 20} Q${x} ${y + h + 6} ${x - 34} ${y + h / 2} Z`} fill={HUE.hull} stroke={HUE.rim} strokeWidth="3" />
+      <path d={hullPath} {...HULL_SVG.hull} />
       {bowCaption}
       {seatCells}
     </g>

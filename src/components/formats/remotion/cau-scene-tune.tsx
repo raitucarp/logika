@@ -2,7 +2,7 @@
 
 import React from "react";
 import { map, range, round } from "lodash-es";
-import { grow } from "./prop-scene-kit";
+import { grow } from "./prop-scene-kit-parts";
 import { CAU_VIEW, HUE, PlotFrame, SasandoString, Tag, decimalText } from "./cau-scene-kit";
 import { decimalsOf } from "@/components/formats/labs/cau-seq";
 import { toNum } from "@/components/formats/labs/cau-rat";
@@ -21,6 +21,36 @@ type Panel = typeof LEFT;
 const xOf = ({ x0, x1 }: Panel, n: number) => x0 + (n * (x1 - x0)) / LAST;
 const yOf = ({ lo, hi }: Panel, v: number) => Y1 - ((v - lo) / (hi - lo)) * (Y1 - Y0);
 
+const TUNE_SCENE = {
+  cutLine: { y1: Y0 - 8, y2: Y1 + 8, stroke: HUE.gold, strokeWidth: 2, strokeDasharray: "5 4" },
+  cutText: { y: Y1 + 44, size: 14, color: HUE.gold },
+  decimalLabel: { size: 14 },
+  leftDot: { r: 6, fill: HUE.gold },
+  rightDot: { r: 6, fill: HUE.coral, strokeWidth: 2 },
+  stevinText: { x: (LEFT.x0 + LEFT.x1) / 2, y: 20, size: 16, color: HUE.gold },
+  wobbleText: { x: (RIGHT.x0 + RIGHT.x1) / 2, y: 20, size: 16, color: HUE.coral },
+  settlingString: { x0: LEFT.x0, x1: LEFT.x1, y: 44 },
+  shakingString: { x0: RIGHT.x0, x1: RIGHT.x1, y: 44, amp: 6, color: HUE.coral },
+  leftBand: {
+    y: round(yOf(LEFT, 1.5), 2),
+    height: round(yOf(LEFT, 1.4) - yOf(LEFT, 1.5), 2),
+    fill: HUE.green,
+    fillOpacity: 0.22,
+    stroke: HUE.green,
+    strokeDasharray: "6 4",
+  },
+  rightBand: {
+    y: round(yOf(RIGHT, 1.05), 2),
+    height: round(yOf(RIGHT, 0.95) - yOf(RIGHT, 1.05), 2),
+    fill: HUE.coral,
+    fillOpacity: 0.2,
+    stroke: HUE.coral,
+    strokeDasharray: "6 4",
+  },
+  bandText: { x: (LEFT.x0 + LEFT.x1) / 2, y: Y0 + 6, size: 15, color: HUE.green },
+  wobbleBandText: { x: (RIGHT.x0 + RIGHT.x1) / 2, y: round(yOf(RIGHT, 0.5), 2), size: 15, color: HUE.coral },
+} as const;
+
 /**
  * Babak 1: two ways of turning a peg. Bapa Lodo's tunings 1; 1,4; 1,41; … appear one per turn and, once ε = 1/10
  * is named, everything beyond ℓ = 0 fits in the green band; Om Dami's 0, 1, 0, 1, … never fits in any band
@@ -33,47 +63,61 @@ export function TuneScene({ frame, t }: ActProps) {
   const wobble = map(range(0, LAST + 1), (n) => n % 2);
   const cut = (p: Panel) => round(xOf(p, 0.5), 2);
 
-  const cutLines = map([LEFT, RIGHT], (p) => (
-    <g key={p.x0}>
-      <line x1={cut(p)} x2={cut(p)} y1={Y0 - 8} y2={Y1 + 8} stroke={HUE.gold} strokeWidth={2} strokeDasharray="5 4" />
-      <Tag x={cut(p)} y={Y1 + 44} text={t.ellTag ?? ""} size={14} color={HUE.gold} />
-    </g>
-  ));
+  const cutLines = map([LEFT, RIGHT], (p) => {
+    const cutTextText = t.ellTag ?? "";
+    return (
+      <g key={p.x0}>
+        <line x1={cut(p)} x2={cut(p)} {...TUNE_SCENE.cutLine} />
+        <Tag x={cut(p)} {...TUNE_SCENE.cutText} text={cutTextText} />
+      </g>
+    );
+  });
   const termDots = map(range(0, LAST + 1), (n) => {
     const on = grow(frame, appear(n), appear(n) + 4);
     const decimalTagX = xOf(LEFT, n) + (n === 0 ? 0 : 6);
     const decimalTagY = yOf(LEFT, values[n]) + (n === 0 ? -22 : 24 + n * 15);
-    const decimalTag = n < 4 ? <Tag x={decimalTagX} y={decimalTagY} text={decimalText(n)} size={14} /> : null;
+    const decimalTag = n < 4 ? <Tag x={decimalTagX} y={decimalTagY} text={decimalText(n)} {...TUNE_SCENE.decimalLabel} /> : null;
     const dotStroke = band > 0.5 && n > 0 ? HUE.ink : "none";
+    const termGroupOpacity = round(on, 2);
+    const leftDot = { cx: round(xOf(LEFT, n), 2), cy: round(yOf(LEFT, values[n]), 2) };
+    const rightDot = { cx: round(xOf(RIGHT, n), 2), cy: round(yOf(RIGHT, wobble[n]), 2) };
     return (
-      <g key={n} opacity={round(on, 2)}>
-        <circle cx={round(xOf(LEFT, n), 2)} cy={round(yOf(LEFT, values[n]), 2)} r={6} fill={HUE.gold} />
+      <g key={n} opacity={termGroupOpacity}>
+        <circle {...leftDot} {...TUNE_SCENE.leftDot} />
         {decimalTag}
-        <circle cx={round(xOf(RIGHT, n), 2)} cy={round(yOf(RIGHT, wobble[n]), 2)} r={6} fill={HUE.coral}
-          stroke={dotStroke} strokeWidth={2} />
+        <circle {...rightDot} {...TUNE_SCENE.rightDot} stroke={dotStroke} />
       </g>
     );
   });
+  const stevinTextText = t.stevinTitle ?? "";
+  const wobbleTextText = t.wobbleTitle ?? "";
+  const settlingStringAmp = 6 * settle + 0.4;
+  const bandGroupOpacity = round(band, 2);
+  const leftBandWidth = round(LEFT.x1 + 12 - cut(LEFT), 2);
+  const rightBandWidth = round(RIGHT.x1 + 12 - cut(RIGHT), 2);
+  const tagGroupOpacity = round(grow(frame, BAND_AT + 12, BAND_AT + 20), 2);
+  const bandTextText = t.bandTag ?? "";
+  const wobbleBandTextText = t.wobbleTag ?? "";
   return (
     <svg viewBox={CAU_VIEW} style={FULL_SIZE}>
       <PlotFrame x0={LEFT.x0} x1={LEFT.x1} y0={Y0} y1={Y1} last={LAST} />
       <PlotFrame x0={RIGHT.x0} x1={RIGHT.x1} y0={Y0} y1={Y1} last={LAST} />
-      <Tag x={(LEFT.x0 + LEFT.x1) / 2} y={20} text={t.stevinTitle ?? ""} size={16} color={HUE.gold} />
-      <Tag x={(RIGHT.x0 + RIGHT.x1) / 2} y={20} text={t.wobbleTitle ?? ""} size={16} color={HUE.coral} />
-      <SasandoString x0={LEFT.x0} x1={LEFT.x1} y={44} amp={6 * settle + 0.4} frame={frame} />
-      <SasandoString x0={RIGHT.x0} x1={RIGHT.x1} y={44} amp={6} frame={frame} color={HUE.coral} />
+      <Tag {...TUNE_SCENE.stevinText} text={stevinTextText} />
+      <Tag {...TUNE_SCENE.wobbleText} text={wobbleTextText} />
+      <SasandoString {...TUNE_SCENE.settlingString} amp={settlingStringAmp} frame={frame} />
+      <SasandoString {...TUNE_SCENE.shakingString} frame={frame} />
 
-      <g opacity={round(band, 2)}>
-        <rect x={cut(LEFT)} width={round(LEFT.x1 + 12 - cut(LEFT), 2)} y={round(yOf(LEFT, 1.5), 2)} height={round(yOf(LEFT, 1.4) - yOf(LEFT, 1.5), 2)} fill={HUE.green} fillOpacity={0.22} stroke={HUE.green} strokeDasharray="6 4" />
-        <rect x={cut(RIGHT)} width={round(RIGHT.x1 + 12 - cut(RIGHT), 2)} y={round(yOf(RIGHT, 1.05), 2)} height={round(yOf(RIGHT, 0.95) - yOf(RIGHT, 1.05), 2)} fill={HUE.coral} fillOpacity={0.2} stroke={HUE.coral} strokeDasharray="6 4" />
+      <g opacity={bandGroupOpacity}>
+        <rect x={cut(LEFT)} width={leftBandWidth} {...TUNE_SCENE.leftBand} />
+        <rect x={cut(RIGHT)} width={rightBandWidth} {...TUNE_SCENE.rightBand} />
         {cutLines}
       </g>
 
       {termDots}
 
-      <g opacity={round(grow(frame, BAND_AT + 12, BAND_AT + 20), 2)}>
-        <Tag x={(LEFT.x0 + LEFT.x1) / 2} y={Y0 + 6} text={t.bandTag ?? ""} size={15} color={HUE.green} />
-        <Tag x={(RIGHT.x0 + RIGHT.x1) / 2} y={round(yOf(RIGHT, 0.5), 2)} text={t.wobbleTag ?? ""} size={15} color={HUE.coral} />
+      <g opacity={tagGroupOpacity}>
+        <Tag {...TUNE_SCENE.bandText} text={bandTextText} />
+        <Tag {...TUNE_SCENE.wobbleBandText} text={wobbleBandTextText} />
       </g>
     </svg>
   );
