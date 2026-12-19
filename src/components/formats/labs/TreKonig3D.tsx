@@ -12,13 +12,13 @@ import { attachOrbitPick, createOrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface TreKonig3DProps {
-  knots: KonigKnot[];
+  readonly knots: KonigKnot[];
   /** Short marks drawn beside the knots the player may pick. */
-  marks: Record<string, string>;
-  tones: Record<string, KnotTone>;
-  hint: string;
-  tag: string | null;
-  onPick: (id: string) => void;
+  readonly marks: Record<string, string>;
+  readonly tones: Record<string, KnotTone>;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (id: string) => void;
 }
 
 /** How far above the horizon the camera looks down on the banyan (radians), and how fast it re-frames. */
@@ -67,7 +67,7 @@ export function TreKonig3D({ knots, marks, tones, hint, tag, onPick }: TreKonig3
         camera,
         targets: targetsRef.current,
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.knotId === "string" ? (obj.userData.knotId as string) : null),
+        readKey: ({ userData: { knotId } }: THREE.Object3D) => (typeof knotId === "string" ? knotId : null),
         onHover: () => undefined,
         onPick: (id) => onPickRef.current(id),
       });
@@ -90,15 +90,16 @@ export function TreKonig3D({ knots, marks, tones, hint, tag, onPick }: TreKonig3
     if (rig && canopy) {
       const goal = new THREE.Vector3(-rig.frame.cx, -rig.frame.cy, -rig.frame.cz);
       const dist = frameDistance(rig.frame, BANYAN_STAGE.fov, camera.aspect);
-      const snap = distRef.current === 0;
-      canopy.position.lerp(goal, snap ? 1 : EASE);
-      distRef.current = snap ? dist : distRef.current + (dist - distRef.current) * EASE;
+      const shouldSnap = distRef.current === 0;
+      canopy.position.lerp(goal, shouldSnap ? 1 : EASE);
+      distRef.current = shouldSnap ? dist : distRef.current + (dist - distRef.current) * EASE;
       camera.position.set(0, Math.sin(ELEVATION) * distRef.current, Math.cos(ELEVATION) * distRef.current);
       camera.lookAt(0, 0, 0);
     }
     paintBanyan(rig, tonesRef.current, elapsed);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -110,7 +111,7 @@ export function TreKonig3D({ knots, marks, tones, hint, tag, onPick }: TreKonig3
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

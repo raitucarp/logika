@@ -15,8 +15,10 @@ import { ReflWildChain } from "./ReflWildChain";
 import { lab } from "./lab.styles";
 import { refl as s } from "./ReflectionsLabs.styles";
 
+const TAP_SHRINK = { scale: 0.94 };
+
 /** Experiment 2: membership inside a given set A is a fine set; membership among ALL sets is not. */
-export function ReflMembershipCard({ config }: { config: ReflMembershipConfig }) {
+export function ReflMembershipCard({ config }: { readonly config: ReflMembershipConfig }) {
   const [ids, setIds] = useState<string[]>(config.defaultIds);
   const [wildStep, setWildStep] = useState(0);
 
@@ -28,6 +30,26 @@ export function ReflMembershipCard({ config }: { config: ReflMembershipConfig })
     setWildStep(0);
   }
 
+  const memberButtons = config.universe.map(({ id, tex }) => {
+    const toggleThisMember = () => setIds((prev) => toggleMember(prev, id));
+    return (
+      <motion.button
+        key={id}
+        type="button"
+        whileTap={TAP_SHRINK}
+        onClick={toggleThisMember}
+        className={lab.memberToggle({ active: ids.includes(id), shape: "mono", fill: "secondary" })}
+      >
+        <MathTex tone={mathToneOn(ids.includes(id))} tex={tex} />
+      </motion.button>
+    );
+  });
+  const fencePanel = isEmpty(fence) ? (
+    <p className={s.note()}><RichMathText text={config.emptyFenceNote} /></p>
+  ) : (
+    <ReflMembershipGrid fence={fence} cornerTex={config.gridCornerTex} />
+  );
+  const showNextStep = () => setWildStep((n) => n + 1);
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div className={lab.headerRow()}>
@@ -42,28 +64,14 @@ export function ReflMembershipCard({ config }: { config: ReflMembershipConfig })
       <div className="space-y-2">
         <div className={lab.label({ size: "xs", caps: true })}><RichMathText text={config.fenceLabel} /></div>
         <div className={s.pickRow()}>
-          {config.universe.map((item) => (
-            <motion.button
-              key={item.id}
-              type="button"
-              whileTap={{ scale: 0.94 }}
-              onClick={() => setIds((prev) => toggleMember(prev, item.id))}
-              className={lab.memberToggle({ active: ids.includes(item.id), shape: "mono", fill: "secondary" })}
-            >
-              <MathTex tone={mathToneOn(ids.includes(item.id))} tex={item.tex} />
-            </motion.button>
-          ))}
+          {memberButtons}
         </div>
       </div>
 
       <div className={s.layout()}>
         <div className="space-y-2">
           <div className={lab.label({ size: "xs", caps: true })}><RichMathText text={config.gridTitle} /></div>
-          {isEmpty(fence) ? (
-            <p className={s.note()}><RichMathText text={config.emptyFenceNote} /></p>
-          ) : (
-            <ReflMembershipGrid fence={fence} cornerTex={config.gridCornerTex} />
-          )}
+          {fencePanel}
         </div>
         <div className="space-y-2">
           <div className={lab.headerRow()}>
@@ -75,7 +83,7 @@ export function ReflMembershipCard({ config }: { config: ReflMembershipConfig })
         </div>
       </div>
 
-      <ReflWildChain config={config} step={wildStep} onAdvance={() => setWildStep((n) => n + 1)} />
+      <ReflWildChain config={config} step={wildStep} onAdvance={showNextStep} />
 
       <button type="button" onClick={reset} className={lab.toggle({ shape: "pill" })}>{config.resetLabel}</button>
     </section>

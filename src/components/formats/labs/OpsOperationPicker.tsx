@@ -10,51 +10,64 @@ import { prop } from "./PropertiesLabs.styles";
 import { ops } from "./OperationsLabs.styles";
 
 interface OpsOperationPickerProps {
-  config: OpsBenchConfig;
-  members: OpsMember[];
-  active: OpsOperationId;
-  b: string[];
-  c: string[];
-  onPick: (id: OpsOperationId) => void;
-  onToggleB: (id: string) => void;
-  onToggleC: (id: string) => void;
+  readonly config: OpsBenchConfig;
+  readonly members: OpsMember[];
+  readonly active: OpsOperationId;
+  readonly b: string[];
+  readonly c: string[];
+  readonly onPick: (id: OpsOperationId) => void;
+  readonly onToggleB: (id: string) => void;
+  readonly onToggleC: (id: string) => void;
 }
 
-function MemberChips({ label, members, chosen, onToggle }: { label: string; members: OpsMember[]; chosen: string[]; onToggle: (id: string) => void }) {
+function MemberChips({ label, members, chosen, onToggle }: { readonly label: string; readonly members: OpsMember[]; readonly chosen: string[]; readonly onToggle: (id: string) => void }) {
+  const memberButtons = map(members, ({ id, name }) => {
+    const toggleMember = () => onToggle(id);
+    return (
+      <button
+        key={id}
+        type="button"
+        title={name}
+        onClick={toggleMember}
+        className={lab.memberToggle({ active: includes(chosen, id), shape: "letter", fill: "secondary", tone: "ink" })}
+      >
+        {id}
+      </button>
+    );
+  });
   return (
     <div className={prop.row({ tight: true })}>
       <span className={lab.label()}><RichMathText text={label} /></span>
-      {map(members, (m) => (
-        <button
-          key={m.id}
-          type="button"
-          title={m.name}
-          onClick={() => onToggle(m.id)}
-          className={lab.memberToggle({ active: includes(chosen, m.id), shape: "letter", fill: "secondary", tone: "ink" })}
-        >
-          {m.id}
-        </button>
-      ))}
+      {memberButtons}
     </div>
   );
 }
 
+const TAP_SHRINK = { scale: 0.95 };
+
 /** The operation buttons of the bench, the member chips choosing B or C, and the chosen definition. */
 export function OpsOperationPicker({ config, members, active, b, c, onPick, onToggleB, onToggleC }: OpsOperationPickerProps) {
-  const current = config.operations.find((o) => o.id === active);
+  const current = config.operations.find(({ id }) => id === active);
+  const operationButtons = map(config.operations, ({ id, label }) => {
+    const pickOperation = () => onPick(id);
+    return (
+      <motion.button key={id} type="button" whileTap={TAP_SHRINK} onClick={pickOperation} className={ops.opChip({ active: id === active })}>
+        <RichMathText text={label} />
+      </motion.button>
+    );
+  });
+  const restrictChips = active === "restrict" ? <MemberChips label={config.restrictSetLabel} members={members} chosen={b} onToggle={onToggleB} /> : null;
+  const imageChips = active === "image" ? <MemberChips label={config.imageSetLabel} members={members} chosen={c} onToggle={onToggleC} /> : null;
+  const definitionNote = current ? <p className={prop.note()}><RichMathText text={current.definition} /></p> : null;
   return (
     <div className={prop.panel()}>
       <span className={lab.label()}>{config.operationsLabel}</span>
       <div className={ops.opGrid()}>
-        {map(config.operations, (o) => (
-          <motion.button key={o.id} type="button" whileTap={{ scale: 0.95 }} onClick={() => onPick(o.id)} className={ops.opChip({ active: o.id === active })}>
-            <RichMathText text={o.label} />
-          </motion.button>
-        ))}
+        {operationButtons}
       </div>
-      {active === "restrict" && <MemberChips label={config.restrictSetLabel} members={members} chosen={b} onToggle={onToggleB} />}
-      {active === "image" && <MemberChips label={config.imageSetLabel} members={members} chosen={c} onToggle={onToggleC} />}
-      {current && <p className={prop.note()}><RichMathText text={current.definition} /></p>}
+      {restrictChips}
+      {imageChips}
+      {definitionNote}
     </div>
   );
 }

@@ -5,20 +5,20 @@ import { flatMap, join, map } from "lodash-es";
 import type { EquivalenceHouse } from "@/data/schema/equivalence-lab";
 import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/ThreeStageCanvas";
 import { buildVillageScene, type VillageRig } from "./eqv-village-scene";
-import { stepVillage } from "./eqv-village-motion";
+import { stepVillage, type VillageFrame } from "./eqv-village-motion";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface EqvVillage3DProps {
-  houses: EquivalenceHouse[];
+  readonly houses: EquivalenceHouse[];
   /** Kin groups when the relation is an equivalence, else `null`. */
-  classes: string[][] | null;
+  readonly classes: string[][] | null;
   /** Members of [focus]_R, or `null`. */
-  lit: string[] | null;
-  focus: string | null;
-  gathered: boolean;
-  hint: string;
-  onPick: (id: string) => void;
+  readonly lit: string[] | null;
+  readonly focus: string | null;
+  readonly isGathered: boolean;
+  readonly hint: string;
+  readonly onPick: (id: string) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -27,14 +27,14 @@ const initialOrbit = (): OrbitState => ({
 });
 
 /** The kin village in 3D: click a house to light up its set; gathered houses stand on their kin mats. */
-export function EqvVillage3D({ houses, classes, lit, focus, gathered, hint, onPick }: EqvVillage3DProps) {
+export function EqvVillage3D({ houses, classes, lit, focus, isGathered, hint, onPick }: EqvVillage3DProps) {
   const orbitRef = useRef(initialOrbit());
   const rigRef = useRef<VillageRig | null>(null);
-  const frameRef = useRef({ gathered, lit: lit ? new Set(lit) : null, focus, hovered: null as string | null });
+  const frameRef = useRef<VillageFrame>({ isGathered, lit: lit ? new Set(lit) : null, focus, hovered: null });
   const onPickRef = useRef(onPick);
   useEffect(() => {
-    frameRef.current = { ...frameRef.current, gathered, lit: lit ? new Set(lit) : null, focus };
-  }, [gathered, lit, focus]);
+    frameRef.current = { ...frameRef.current, isGathered, lit: lit ? new Set(lit) : null, focus };
+  }, [isGathered, lit, focus]);
   useEffect(() => { onPickRef.current = onPick; }, [onPick]);
 
   const classKey = classes ? join(map(classes, (c) => join(c, "")), "|") : "none";
@@ -49,7 +49,7 @@ export function EqvVillage3D({ houses, classes, lit, focus, gathered, hint, onPi
         camera,
         targets: flatMap(rig.houses, "hits"),
         state: orbitRef.current,
-        readKey: (obj) => (typeof obj.userData.houseId === "string" ? (obj.userData.houseId as string) : null),
+        readKey: ({ userData: { houseId } }) => (typeof houseId === "string" ? houseId : null),
         onHover: (id) => { frameRef.current = { ...frameRef.current, hovered: id }; },
         onPick: (id) => onPickRef.current(id),
       });

@@ -6,23 +6,23 @@ import { converse, fillTemplate, pairsTex, product, routes, type Pair } from "./
 
 export interface LoomReadout {
   /** The note explaining the mode. */
-  note: string;
+  readonly note: string;
   /** KaTeX of the woven result, or `null` in the base mode. */
-  resultTex: string | null;
+  readonly resultTex: string | null;
   /** One sentence per rope flipped or per route joined (from the picked post only, if any). */
-  lines: string[];
+  readonly lines: string[];
 }
 
 interface ReadoutInput {
-  config: OpsLoomConfig;
-  names: OpsRelationNames;
-  domain: string[];
-  r: Pair[];
-  s: Pair[];
-  picked: string | null;
+  readonly config: OpsLoomConfig;
+  readonly names: OpsRelationNames;
+  readonly domain: string[];
+  readonly r: Pair[];
+  readonly s: Pair[];
+  readonly picked: string | null;
 }
 
-const fromPicked = <T extends { x: string }>(list: T[], picked: string | null) => filter(list, (w) => picked === null || w.x === picked);
+const fromPicked = <T extends { x: string }>(list: T[], picked: string | null) => filter(list, ({ x }) => picked === null || x === picked);
 
 function productReadout({ config, names, domain, r, s, picked }: ReadoutInput, order: "rs" | "sr"): LoomReadout {
   const [first, second] = order === "rs" ? [r, s] : [s, r];
@@ -31,8 +31,8 @@ function productReadout({ config, names, domain, r, s, picked }: ReadoutInput, o
   return {
     note: order === "rs" ? config.productRSNote : config.productSRNote,
     resultTex: `${tex} = ${pairsTex(product(domain, first, second))}`,
-    lines: map(fromPicked(routes(first, second), picked), (w) =>
-      fillTemplate(config.routeTemplate, { x: w.x, y: w.y, z: w.z, first: firstName, second: secondName })
+    lines: map(fromPicked(routes(first, second), picked), ({ x, y, z }) =>
+      fillTemplate(config.routeTemplate, { x, y, z, first: firstName, second: secondName })
     ),
   };
 }

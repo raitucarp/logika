@@ -8,27 +8,27 @@ import { makeNgadaHouse, makeNgadhu, makeTerracedPlaza } from "./eqv-village-pro
 import { addAll } from "@/lib/three-add";
 
 export interface VillageHouse {
-  id: string;
-  group: THREE.Group;
+  readonly id: string;
+  readonly group: THREE.Group;
   /** The woe's ikat band and door cloth: coloured by kin group, glows when lit. */
-  ikat: THREE.MeshStandardMaterial;
-  lamp: THREE.MeshStandardMaterial;
-  base: THREE.Color;
-  ring: THREE.Vector3;
-  cluster: THREE.Vector3;
-  hits: THREE.Mesh[];
+  readonly ikat: THREE.MeshStandardMaterial;
+  readonly lamp: THREE.MeshStandardMaterial;
+  readonly base: THREE.Color;
+  readonly ring: THREE.Vector3;
+  readonly cluster: THREE.Vector3;
+  readonly hits: THREE.Mesh[];
 }
 
 export interface VillageMat {
-  mesh: THREE.Mesh;
-  mat: THREE.MeshStandardMaterial;
+  readonly mesh: THREE.Mesh;
+  readonly mat: THREE.MeshStandardMaterial;
   /** The group's ngadhu, grown with the cloth (absent for a one-house group, whose house stands in the middle). */
-  ngadhu: THREE.Group | null;
+  readonly ngadhu: THREE.Group | null;
 }
 
 export interface VillageRig {
-  houses: VillageHouse[];
-  mats: VillageMat[];
+  readonly houses: VillageHouse[];
+  readonly mats: VillageMat[];
 }
 
 function addLights(scene: THREE.Scene) {
@@ -63,14 +63,14 @@ export function buildVillageScene(scene: THREE.Scene, root: THREE.Group, houses:
   root.add(makeTerracedPlaza());
   const spots = classes ? clusterSpots(classes) : {};
   const rig: VillageRig = {
-    houses: map(houses, (h, i) => {
-      const hex = classes ? classHex(classIndexOf(classes, h.id)) : NEUTRAL_HEX;
-      const built = makeNgadaHouse(h.id, hex);
+    houses: map(houses, ({ id }, i) => {
+      const hex = classes ? classHex(classIndexOf(classes, id)) : NEUTRAL_HEX;
+      const built = makeNgadaHouse(id, hex);
       const ring = ringSpot(i, size(houses));
       built.group.position.copy(ring);
       built.group.lookAt(0, 0, 0);
       root.add(built.group);
-      return { id: h.id, ...built, base: new THREE.Color(hex), ring, cluster: spots[h.id] ?? ring };
+      return { id, ...built, base: new THREE.Color(hex), ring, cluster: spots[id] ?? ring };
     }),
     mats: classes ? times(size(classes), (k) => makeMat(k, size(classes), size(classes[k]))) : [],
   };

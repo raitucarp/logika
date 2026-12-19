@@ -14,8 +14,8 @@ export type EqvWitness =
   | { kind: "chain"; x: string; y: string; z: string };
 
 export interface EqvVerdict {
-  id: EquivalencePropertyId;
-  witness: EqvWitness | null;
+  readonly id: EquivalencePropertyId;
+  readonly witness: EqvWitness | null;
 }
 
 export const toArrows = (links: EquivalenceLink[]): Arrow[] => map(links, (l): Arrow => [l[0], l[1]]);
@@ -94,11 +94,11 @@ export const quotient = (domain: string[], rel: Arrow[]) =>
 export const classIndexOf = (classes: string[][], x: string) => findIndex(classes, (c) => includes(c, x));
 
 export interface PartitionReport {
-  cover: boolean;
-  disjoint: boolean;
-  nonEmpty: boolean;
+  readonly isCovering: boolean;
+  readonly isDisjoint: boolean;
+  readonly isNonEmpty: boolean;
   /** Two houses whose sets overlap without being equal. */
-  overlap: Arrow | null;
+  readonly overlap: Arrow | null;
 }
 
 /** Do the sets [x]_R cut A into tidy pieces (cover everything, never overlap, never empty)? */
@@ -112,9 +112,9 @@ export function partitionReport(domain: string[], rel: Arrow[]): PartitionReport
     }
   );
   return {
-    cover: every(domain, (x) => some(sets, (s) => includes(s, x))),
-    disjoint: clash === undefined,
-    nonEmpty: every(sets, (s) => !isEmpty(s)),
+    isCovering: every(domain, (x) => some(sets, (s) => includes(s, x))),
+    isDisjoint: clash === undefined,
+    isNonEmpty: every(sets, (s) => !isEmpty(s)),
     overlap: clash ?? null,
   };
 }

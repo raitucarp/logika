@@ -3,10 +3,10 @@ import type { ReflSetItem } from "@/data/schema/reflections-lab";
 import { pairTex } from "./pairs-math";
 
 /** x ∈ y, read straight from the data: y lists the ids of its members. */
-export const isMember = (x: ReflSetItem, y: ReflSetItem) => includes(y.members, x.id);
+export const isMember = ({ id }: ReflSetItem, { members }: ReflSetItem) => includes(members, id);
 
 /** The universe items switched on, kept in universe order. */
-export const fenceItems = (universe: ReflSetItem[], ids: string[]) => universe.filter((u) => includes(ids, u.id));
+export const fenceItems = (universe: ReflSetItem[], ids: string[]) => universe.filter(({ id }) => includes(ids, id));
 
 /** E_A = {⟨x, y⟩ ∈ A × A | x ∈ y}: sifted from A × A, so it always exists. */
 export const membershipPairs = (fence: ReflSetItem[]) =>

@@ -7,13 +7,13 @@ import { arrowIn, arrowTone, type GraphFocus } from "./prop-witness";
 
 /** One possible arrow ⟨x, y⟩ of the market: drawn when it is in R, or as a ghost when a badge misses it. */
 export interface Ribbon {
-  key: string;
-  x: string;
-  y: string;
-  present: boolean;
-  group: THREE.Group;
-  tube: THREE.Mesh;
-  mat: THREE.MeshStandardMaterial;
+  readonly key: string;
+  readonly x: string;
+  readonly y: string;
+  readonly isPresent: boolean;
+  readonly group: THREE.Group;
+  readonly tube: THREE.Mesh;
+  readonly mat: THREE.MeshStandardMaterial;
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -44,7 +44,7 @@ function loopCurve(top: THREE.Vector3) {
   return new THREE.CatmullRomCurve3([at(0.05, 0.02, -0.12), at(0.3, 0.6, -0.22), at(0.75, 0.62, 0), at(0.7, 0.18, 0.2), at(0.28, -0.08, 0.14)]);
 }
 
-function makeRibbon(x: string, y: string, present: boolean, from: THREE.Vector3, to: THREE.Vector3): Ribbon {
+function makeRibbon(x: string, y: string, isPresent: boolean, from: THREE.Vector3, to: THREE.Vector3): Ribbon {
   const curve = x === y ? loopCurve(from) : arcCurve(from, to);
   const mat = new THREE.MeshStandardMaterial({ color: COLORS.idle, roughness: 0.35, metalness: 0.15, transparent: true });
   const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.035, 10, false), mat);
@@ -54,8 +54,8 @@ function makeRibbon(x: string, y: string, present: boolean, from: THREE.Vector3,
   head.quaternion.setFromUnitVectors(UP, curve.getTangentAt(0.96).normalize());
   const group = new THREE.Group();
   group.add(tube, head);
-  group.visible = present;
-  return { key: ribbonKey(x, y), x, y, present, group, tube, mat };
+  group.visible = isPresent;
+  return { key: ribbonKey(x, y), x, y, isPresent, group, tube, mat };
 }
 
 /** Builds every ordered pair of stalls once; `tops` maps stall id → roof-top anchor. */
@@ -63,31 +63,31 @@ export function buildRibbons(ids: string[], tops: Record<string, THREE.Vector3>,
   return flatMap(ids, (x) => map(ids, (y) => makeRibbon(x, y, hasArrow(rel, x, y), tops[x], tops[y])));
 }
 
-type Paint = { color: THREE.Color; opacity: number; glow: number; visible: boolean };
+type Paint = { color: THREE.Color; opacity: number; glow: number; isVisible: boolean };
 
 /** Per-frame colouring: spotlight the witnesses of the focused badge and the hovered ribbon. */
 export function paintRibbons(ribbons: Ribbon[], focus: GraphFocus | null, hovered: string | null, elapsed: number) {
   const pulse = 0.5 + 0.5 * Math.sin(elapsed * 5);
-  forEach(ribbons, (r) => {
-    const paint: Paint = r.present
-      ? match(arrowTone(focus, r.x, r.y))
-          .with("idle", () => ({ color: COLORS.idle, opacity: 1, glow: 0.12, visible: true }))
-          .with("support", () => ({ color: COLORS.support, opacity: 1, glow: 0.35, visible: true }))
-          .with("witness", () => ({ color: COLORS.witness, opacity: 1, glow: 0.35 + pulse * 0.5, visible: true }))
-          .with("dim", () => ({ color: COLORS.dim, opacity: 0.25, glow: 0, visible: true }))
+  forEach(ribbons, ({ isPresent, x, y, key, group, mat }) => {
+    const paint: Paint = isPresent
+      ? match(arrowTone(focus, x, y))
+          .with("idle", () => ({ color: COLORS.idle, opacity: 1, glow: 0.12, isVisible: true }))
+          .with("support", () => ({ color: COLORS.support, opacity: 1, glow: 0.35, isVisible: true }))
+          .with("witness", () => ({ color: COLORS.witness, opacity: 1, glow: 0.35 + pulse * 0.5, isVisible: true }))
+          .with("dim", () => ({ color: COLORS.dim, opacity: 0.25, glow: 0, isVisible: true }))
           .exhaustive()
       : {
           color: COLORS.ghost,
           opacity: 0.25 + pulse * 0.35,
           glow: 0.4,
-          visible: focus !== null && arrowIn(focus.missing, r.x, r.y),
+          isVisible: focus !== null && arrowIn(focus.missing, x, y),
         };
-    const lit = hovered === r.key;
-    r.group.visible = paint.visible;
-    r.mat.color.copy(paint.color);
-    r.mat.emissive.copy(paint.color);
-    r.mat.emissiveIntensity = lit ? 0.9 : paint.glow;
-    r.mat.opacity = paint.opacity;
-    r.mat.depthWrite = paint.opacity > 0.9;
+    const isLit = hovered === key;
+    group.visible = paint.isVisible;
+    mat.color.copy(paint.color);
+    mat.emissive.copy(paint.color);
+    mat.emissiveIntensity = isLit ? 0.9 : paint.glow;
+    mat.opacity = paint.opacity;
+    mat.depthWrite = paint.opacity > 0.9;
   });
 }

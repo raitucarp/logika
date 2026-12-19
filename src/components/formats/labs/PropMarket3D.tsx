@@ -12,11 +12,11 @@ import { attachOrbitPick, createOrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface PropMarket3DProps {
-  stalls: PropertiesStall[];
-  rel: PropertiesArrow[];
-  focus: GraphFocus | null;
-  hint: string;
-  inspectPrefix: string;
+  readonly stalls: PropertiesStall[];
+  readonly rel: PropertiesArrow[];
+  readonly focus: GraphFocus | null;
+  readonly hint: string;
+  readonly inspectPrefix: string;
 }
 
 /** The market square in 3D: arrows are ribbons arching between stall roofs, loops are petals on a roof. */
@@ -38,9 +38,9 @@ export function PropMarket3D({ stalls, rel, focus, hint, inspectPrefix }: PropMa
       const detach = attachOrbitPick<string>({
         domElement,
         camera,
-        targets: map(filter(ribbons, "present"), "tube"),
+        targets: map(filter(ribbons, "isPresent"), "tube"),
         state: orbitRef.current,
-        readKey: (obj) => (typeof obj.userData.ribbonKey === "string" ? (obj.userData.ribbonKey as string) : null),
+        readKey: ({ userData: { ribbonKey } }) => (typeof ribbonKey === "string" ? ribbonKey : null),
         onHover: (key) => {
           hoverRef.current = key;
           setHovered(key);
@@ -67,6 +67,11 @@ export function PropMarket3D({ stalls, rel, focus, hint, inspectPrefix }: PropMa
 
   const [hx, hy] = hovered ? hovered.split(">") : [];
 
+  const hoverCaption = hovered !== null ? (
+    <span className={lab.stageCaption({ tone: "amber" })}>
+      {inspectPrefix} <MathTex tex={`\\langle ${hx}, ${hy} \\rangle \\in R`} />
+    </span>
+  ) : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -81,11 +86,7 @@ export function PropMarket3D({ stalls, rel, focus, hint, inspectPrefix }: PropMa
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {hovered !== null && (
-          <span className={lab.stageCaption({ tone: "amber" })}>
-            {inspectPrefix} <MathTex tex={`\\langle ${hx}, ${hy} \\rangle \\in R`} />
-          </span>
-        )}
+        {hoverCaption}
       </div>
     </div>
   );

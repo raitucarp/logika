@@ -11,15 +11,17 @@ import { ReflPendapa3D } from "./ReflPendapa3D";
 import { lab } from "./lab.styles";
 import { refl as s } from "./ReflectionsLabs.styles";
 
-function TileButton({ tile, tag, disabled, onClick }: { tile: ReflTile; tag: string; disabled?: boolean; onClick: () => void }) {
+const TAP_SHRINK = { scale: 0.94 };
+
+function TileButton({ tile, tag, isDisabled, onClick }: { readonly tile: ReflTile; readonly tag: string; readonly isDisabled?: boolean; readonly onClick: () => void }) {
   return (
     <motion.button
       type="button"
       layout
-      whileTap={{ scale: 0.94 }}
-      disabled={disabled}
+      whileTap={TAP_SHRINK}
+      disabled={isDisabled}
       onClick={onClick}
-      className={s.tile({ kind: tile.kind, disabled: Boolean(disabled) })}
+      className={s.tile({ kind: tile.kind, disabled: Boolean(isDisabled) })}
     >
       <RichMathText text={tile.label} />
       <span className={s.tileTag({ kind: tile.kind })}>{tag}</span>
@@ -27,14 +29,41 @@ function TileButton({ tile, tag, disabled, onClick }: { tile: ReflTile; tag: str
   );
 }
 
+const VERDICT_FROM = { opacity: 0, y: 8 };
+const VERDICT_TO = { opacity: 1, y: 0 };
+
 /** Experiment 3: names in a row say nothing until a predicate claims they stand in a relation. */
-export function ReflSentenceCard({ config }: { config: ReflSentenceConfig }) {
+export function ReflSentenceCard({ config }: { readonly config: ReflSentenceConfig }) {
   const [ids, setIds] = useState<string[]>([]);
   const row = rowTiles(config.tiles, ids);
   const status = rowStatus(row);
-  const full = size(ids) >= config.maxTiles;
-  const tagFor = (tile: ReflTile) => (tile.kind === "name" ? config.nameTag : config.predicateTag);
+  const isFull = size(ids) >= config.maxTiles;
+  const tagFor = ({ kind }: ReflTile) => (kind === "name" ? config.nameTag : config.predicateTag);
 
+  const statusClassName = lab.badge({ tone: status === "sentence" ? "solid" : "hint" });
+  const dropSlot = (slot: number) => setIds((prev) => dropAt(prev, slot));
+  const placedTiles = row.map((tile, i) => {
+    const dropTile = () => setIds((prev) => dropAt(prev, i));
+    return (
+      <TileButton key={`${tile.id}-${i}`} tile={tile} tag={tagFor(tile)} onClick={dropTile} />
+    );
+  });
+  const emptyNote = size(row) === 0 ? <span className={s.hint()}><RichMathText text={config.emptyRow} /></span> : null;
+  const supplyTiles = config.tiles.map((tile) => {
+    const addTile = () => setIds((prev) => [...prev, tile.id]);
+    return (
+      <TileButton key={tile.id} tile={tile} tag={tagFor(tile)} isDisabled={isFull} onClick={addTile} />
+    );
+  });
+  const presetButtons = config.presets.map(({ tileIds, id, label }) => {
+    const loadPreset = () => setIds(tileIds);
+    return (
+      <button key={id} type="button" onClick={loadPreset} className={lab.toggle({ shape: "pill" })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const clearRow = () => setIds([]);
   return (
     <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
       <div className={lab.headerRow()}>
@@ -42,7 +71,7 @@ export function ReflSentenceCard({ config }: { config: ReflSentenceConfig }) {
           <span className={lab.eyebrow({ tone: "gold" })}>{config.eyebrow}</span>
           <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
         </div>
-        <span className={lab.badge({ tone: status === "sentence" ? "solid" : "hint" })}>
+        <span className={statusClassName}>
           <RichMathText text={config.statusTags[status]} />
         </span>
       </div>
@@ -54,18 +83,16 @@ export function ReflSentenceCard({ config }: { config: ReflSentenceConfig }) {
         status={status}
         hint={config.stageHint}
         tag={config.statusTags[status]}
-        onRemove={(slot) => setIds((prev) => dropAt(prev, slot))}
+        onRemove={dropSlot}
       />
 
       <div className="space-y-2">
         <div className={lab.label({ size: "xs", caps: true })}>{config.rowLabel}</div>
         <div className={s.row({ status })}>
           <AnimatePresence initial={false}>
-            {row.map((tile, i) => (
-              <TileButton key={`${tile.id}-${i}`} tile={tile} tag={tagFor(tile)} onClick={() => setIds((prev) => dropAt(prev, i))} />
-            ))}
+            {placedTiles}
           </AnimatePresence>
-          {size(row) === 0 && <span className={s.hint()}><RichMathText text={config.emptyRow} /></span>}
+          {emptyNote}
         </div>
         <p className={s.hint()}><RichMathText text={config.removeHint} /></p>
       </div>
@@ -73,27 +100,21 @@ export function ReflSentenceCard({ config }: { config: ReflSentenceConfig }) {
       <div className="space-y-2">
         <div className={lab.label({ size: "xs", caps: true })}>{config.paletteLabel}</div>
         <div className={s.pickRow()}>
-          {config.tiles.map((tile) => (
-            <TileButton key={tile.id} tile={tile} tag={tagFor(tile)} disabled={full} onClick={() => setIds((prev) => [...prev, tile.id])} />
-          ))}
+          {supplyTiles}
         </div>
       </div>
 
       <div className="space-y-2">
         <div className={lab.label({ size: "xs", caps: true })}>{config.presetLabel}</div>
         <div className={s.choiceRow()}>
-          {config.presets.map((preset) => (
-            <button key={preset.id} type="button" onClick={() => setIds(preset.tileIds)} className={lab.toggle({ shape: "pill" })}>
-              <RichMathText text={preset.label} />
-            </button>
-          ))}
-          <button type="button" onClick={() => setIds([])} className={lab.toggle({ shape: "pill" })}>
+          {presetButtons}
+          <button type="button" onClick={clearRow} className={lab.toggle({ shape: "pill" })}>
             {config.clearLabel}
           </button>
         </div>
       </div>
 
-      <motion.p key={status} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={s.status({ status })}>
+      <motion.p key={status} initial={VERDICT_FROM} animate={VERDICT_TO} className={s.status({ status })}>
         <RichMathText text={config.verdicts[status]} />
       </motion.p>
     </section>

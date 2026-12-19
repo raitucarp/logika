@@ -12,9 +12,9 @@ const PRED_HEX = { body: 0xd9a43a, label: "#8a5a10" };
 const CORAL = 0xd9543a;
 
 export interface TileRig {
-  tiles: THREE.Mesh[];
-  arcMat: THREE.MeshStandardMaterial | null;
-  lantern: PendapaLantern;
+  readonly tiles: THREE.Mesh[];
+  readonly arcMat: THREE.MeshStandardMaterial | null;
+  readonly lantern: PendapaLantern;
 }
 
 const slotX = (i: number, n: number) => (i - (n - 1) / 2) * SPACING;
@@ -22,19 +22,19 @@ const slotX = (i: number, n: number) => (i - (n - 1) / 2) * SPACING;
 /** Wooden word blocks on the table; each keeps its row position in `userData.slot` for picking. */
 function makeTiles(row: ReflTile[], status: ReflRowStatus) {
   const geo = new THREE.BoxGeometry(0.92, TILE_H, 0.18);
-  return map(row, (tile, i) => {
-    const hex = tile.kind === "name" ? NAME_HEX : PRED_HEX;
-    const strayPredicate = status === "broken" && tile.kind === "predicate";
+  return map(row, ({ kind, spriteText }, i) => {
+    const hex = kind === "name" ? NAME_HEX : PRED_HEX;
+    const isStrayPredicate = status === "broken" && kind === "predicate";
     const body = new THREE.Mesh(
       geo,
       new THREE.MeshPhysicalMaterial({
         color: hex.body, roughness: 0.4, clearcoat: 0.6,
-        emissive: strayPredicate ? CORAL : 0x000000, emissiveIntensity: strayPredicate ? 0.45 : 0,
+        emissive: isStrayPredicate ? CORAL : 0x000000, emissiveIntensity: isStrayPredicate ? 0.45 : 0,
       })
     );
     body.position.set(slotX(i, row.length), TABLE_TOP + TILE_H / 2, 0);
     body.userData.slot = i;
-    const label = makeFitLabel(tile.spriteText, hex.label);
+    const label = makeFitLabel(spriteText, hex.label);
     label.position.set(0, 0.02, 0.2);
     body.add(label);
     return body;
@@ -77,10 +77,10 @@ export function stepRow(rig: TileRig, status: ReflRowStatus, elapsed: number) {
   rig.lantern.bulbMat.emissive.lerp(new THREE.Color(color), 0.1);
   rig.lantern.bulbMat.emissiveIntensity += (glow - rig.lantern.bulbMat.emissiveIntensity) * 0.08;
   rig.lantern.light.intensity += (glow * 1.4 - rig.lantern.light.intensity) * 0.08;
-  forEach(rig.tiles, (tile, i) => {
+  forEach(rig.tiles, ({ position, rotation }, i) => {
     const drift = status === "names" ? Math.sin(elapsed * 1.6 + i * 1.3) * 0.07 : 0;
-    tile.position.y += (TABLE_TOP + TILE_H / 2 + Math.max(0, drift) - tile.position.y) * 0.12;
-    tile.rotation.z += ((status === "names" ? drift * 0.6 : 0) - tile.rotation.z) * 0.12;
+    position.y += (TABLE_TOP + TILE_H / 2 + Math.max(0, drift) - position.y) * 0.12;
+    rotation.z += ((status === "names" ? drift * 0.6 : 0) - rotation.z) * 0.12;
   });
   if (rig.arcMat) rig.arcMat.emissiveIntensity = 0.7 + Math.sin(elapsed * 3) * 0.3;
 }

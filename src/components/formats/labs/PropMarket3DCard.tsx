@@ -20,10 +20,10 @@ import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 
 interface PropMarket3DCardProps {
-  config: PropertiesMarketConfig;
-  stalls: PropertiesStall[];
-  badges: PropertiesBadgeCopy[];
-  copy: PropertiesGraphCopy;
+  readonly config: PropertiesMarketConfig;
+  readonly stalls: PropertiesStall[];
+  readonly badges: PropertiesBadgeCopy[];
+  readonly copy: PropertiesGraphCopy;
 }
 
 /** Lab 3: everyday market relations as 3D ribbons; pick a badge to light up its witnesses. */
@@ -34,9 +34,17 @@ export function PropMarket3DCard({ config, stalls, badges, copy }: PropMarket3DC
 
   const relation = find(config.relations, { id: relationId }) ?? config.relations[0];
   const verdicts = useMemo(() => badgeReport(domain, relation.arrows), [domain, relation]);
-  const focusVerdict = find(verdicts, (v) => v.id === focused);
+  const focusVerdict = find(verdicts, ({ id }) => id === focused);
   const focus = useMemo(() => (focusVerdict ? focusFor(focusVerdict.witness) : null), [focusVerdict]);
 
+  const relationButtons = map(config.relations, ({ id, label }) => {
+    const chooseRelation = () => setRelationId(id);
+    return (
+      <button key={id} type="button" onClick={chooseRelation} className={lab.toggle({ active: id === relation.id, shape: "pill" })}>
+        {label}
+      </button>
+    );
+  });
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -47,11 +55,7 @@ export function PropMarket3DCard({ config, stalls, badges, copy }: PropMarket3DC
 
       <div className={prop.row()}>
         <span className={lab.label()}>{config.relationsLabel}</span>
-        {map(config.relations, (r) => (
-          <button key={r.id} type="button" onClick={() => setRelationId(r.id)} className={lab.toggle({ active: r.id === relation.id, shape: "pill" })}>
-            {r.label}
-          </button>
-        ))}
+        {relationButtons}
       </div>
       <p className={prop.note()}><RichMathText text={relation.note} /></p>
 

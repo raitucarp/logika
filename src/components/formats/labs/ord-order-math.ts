@@ -19,16 +19,16 @@ export const classNeeds = (id: OrderClassId): RelationPropertyId[] =>
     .exhaustive();
 
 export interface ClassVerdict {
-  id: OrderClassId;
+  readonly id: OrderClassId;
   /** The first demanded property the relation lacks, or `null` when it is this kind of order. */
-  failed: RelationPropertyId | null;
-  witness: Witness | null;
+  readonly failed: RelationPropertyId | null;
+  readonly witness: Witness | null;
 }
 
 /** Checks the demands in order and stops at the first one that breaks. */
 export function classVerdict(id: OrderClassId, domain: string[], rel: PropertiesArrow[]): ClassVerdict {
   const checks = map(classNeeds(id), (p) => ({ p, w: findWitness(p, domain, rel) }));
-  const broken = find(checks, (c) => c.w !== null);
+  const broken = find(checks, ({ w }) => w !== null);
   return broken ? { id, failed: broken.p, witness: broken.w } : { id, failed: null, witness: null };
 }
 
@@ -41,7 +41,7 @@ export const failureNote = (copy: OrdersPropertyCopy | undefined, w: Witness | n
     ? ""
     : fillSlots(w.kind === "loop" && copy.loopBreakNote ? copy.loopBreakNote : copy.breakNote, witnessSlots(w));
 
-export const toTuples = (arrows: OrdersArrow[]): PropertiesArrow[] => map(arrows, (a): PropertiesArrow => [a.from, a.to]);
+export const toTuples = (arrows: OrdersArrow[]): PropertiesArrow[] => map(arrows, ({ from, to }): PropertiesArrow => [from, to]);
 
 const inDomainOrder = (domain: string[], rel: PropertiesArrow[]) =>
   sortBy(rel, ([a, b]) => indexOf(domain, a) * domain.length + indexOf(domain, b));

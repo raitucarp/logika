@@ -22,19 +22,20 @@ import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 import { ord } from "./OrdersLabs.styles";
 
-function StoneList({ label, nodes, none, tone }: { label: string; nodes: PosetNode[]; none: string; tone: "above" | "below" | "apart" }) {
+function StoneList({ label, nodes, none, tone }: { readonly label: string; readonly nodes: PosetNode[]; readonly none: string; readonly tone: "above" | "below" | "apart" }) {
+  const stoneChips = isEmpty(nodes) ? <span className={lab.label()}>{none}</span> : map(nodes, ({ id, text }) => <span key={id} className={ord.stoneChip()}>{text}</span>);
   return (
     <div className={ord.stoneList({ tone })}>
       <span className={lab.label({ size: "xs", caps: true })}>{label}</span>
       <div className={ord.stoneChips()}>
-        {isEmpty(nodes) ? <span className={lab.label()}>{none}</span> : map(nodes, (n) => <span key={n.id} className={ord.stoneChip()}>{n.text}</span>)}
+        {stoneChips}
       </div>
     </div>
   );
 }
 
 /** Lab 3: a stepped sanctuary in 3D; a linear order is one staircase, a partial order branches. */
-export function OrdTerrace3DCard({ config }: { config: OrdersTerraceConfig }) {
+export function OrdTerrace3DCard({ config }: { readonly config: OrdersTerraceConfig }) {
   const [sanctuaryId, setSanctuaryId] = useState(config.sanctuaries[0]?.id ?? "");
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -53,6 +54,25 @@ export function OrdTerrace3DCard({ config }: { config: OrdersTerraceConfig }) {
   };
   const pick = (id: string) => setSelected((prev) => (prev === id ? null : id));
 
+  const sanctuaryButtons = map(config.sanctuaries, ({ id, label }) => {
+    const chooseSanctuary = () => choose(id);
+    return (
+      <button key={id} type="button" onClick={chooseSanctuary} className={lab.toggle({ active: id === sanctuary.id, shape: "pill" })}>
+        {label}
+      </button>
+    );
+  });
+  const pickedTag = picked ? `${config.selectedPrefix} ${picked.text}` : null;
+  const gapClassName = prop.detail({ tone: gap ? "breaks" : "holds" });
+  const stonePanel = picked ? (
+    <div className={ord.stoneLists()}>
+      <StoneList label={config.aboveLabel} nodes={strictlyAbove(poset, picked.id)} none={config.noneLabel} tone="above" />
+      <StoneList label={config.belowLabel} nodes={strictlyBelow(poset, picked.id)} none={config.noneLabel} tone="below" />
+      <StoneList label={config.incomparableLabel} nodes={incomparableWith(poset, picked.id)} none={config.noneLabel} tone="apart" />
+    </div>
+  ) : (
+    <p className={prop.detail({ tone: "idle" })}><RichMathText text={config.pickPrompt} /></p>
+  );
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -63,11 +83,7 @@ export function OrdTerrace3DCard({ config }: { config: OrdersTerraceConfig }) {
 
       <div className={prop.row()}>
         <span className={lab.label()}>{config.sanctuariesLabel}</span>
-        {map(config.sanctuaries, (s) => (
-          <button key={s.id} type="button" onClick={() => choose(s.id)} className={lab.toggle({ active: s.id === sanctuary.id, shape: "pill" })}>
-            {s.label}
-          </button>
-        ))}
+        {sanctuaryButtons}
       </div>
       <p className={prop.note()}><RichMathText text={sanctuary.note} /></p>
 
@@ -77,20 +93,12 @@ export function OrdTerrace3DCard({ config }: { config: OrdersTerraceConfig }) {
         lines={lines}
         tones={tones}
         hint={config.stageHint}
-        tag={picked ? `${config.selectedPrefix} ${picked.text}` : null}
+        tag={pickedTag}
         onPick={pick}
       />
 
-      <p className={prop.detail({ tone: gap ? "breaks" : "holds" })}><RichMathText text={verdict} /></p>
-      {picked ? (
-        <div className={ord.stoneLists()}>
-          <StoneList label={config.aboveLabel} nodes={strictlyAbove(poset, picked.id)} none={config.noneLabel} tone="above" />
-          <StoneList label={config.belowLabel} nodes={strictlyBelow(poset, picked.id)} none={config.noneLabel} tone="below" />
-          <StoneList label={config.incomparableLabel} nodes={incomparableWith(poset, picked.id)} none={config.noneLabel} tone="apart" />
-        </div>
-      ) : (
-        <p className={prop.detail({ tone: "idle" })}><RichMathText text={config.pickPrompt} /></p>
-      )}
+      <p className={gapClassName}><RichMathText text={verdict} /></p>
+      {stonePanel}
     </section>
   );
 }

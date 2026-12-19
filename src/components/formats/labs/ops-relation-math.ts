@@ -5,7 +5,7 @@ import type { PropertiesArrow } from "@/data/schema/properties-lab";
 /** Inside the labs a pair ⟨x, y⟩ is a two-item tuple, like the arrow-graph components expect. */
 export type Pair = PropertiesArrow;
 
-export const toPairs = (arrows: OpsArrow[]): Pair[] => map(arrows, (a): Pair => [a.from, a.to]);
+export const toPairs = (arrows: OpsArrow[]): Pair[] => map(arrows, ({ from, to }): Pair => [from, to]);
 
 export const pairKey = ([x, y]: Pair) => `${x}>${y}`;
 
@@ -37,9 +37,9 @@ export const image = (domain: string[], rel: Pair[], c: string[]): string[] => s
 
 /** One way a relative product earns a pair: ⟨x, y⟩ ∈ first and ⟨y, z⟩ ∈ second. */
 export interface Route {
-  x: string;
-  y: string;
-  z: string;
+  readonly x: string;
+  readonly y: string;
+  readonly z: string;
 }
 
 /** Every x → y → z walk that takes one arrow of `first` and then one arrow of `second`. */

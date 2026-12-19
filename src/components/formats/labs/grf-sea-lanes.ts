@@ -8,11 +8,11 @@ import { addAll } from "@/lib/three-add";
 
 /** One sea lane ⟨from, to⟩: a wake ribbon on the water, an arrow-head and a boat sailing it. */
 export interface Lane {
-  edge: GraphEdge;
-  curve: THREE.Curve<THREE.Vector3>;
-  mat: THREE.MeshStandardMaterial;
-  boat: THREE.Group;
-  offset: number;
+  readonly edge: GraphEdge;
+  readonly curve: THREE.Curve<THREE.Vector3>;
+  readonly mat: THREE.MeshStandardMaterial;
+  readonly boat: THREE.Group;
+  readonly offset: number;
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -77,27 +77,27 @@ export function buildLanes(root: THREE.Group, edges: GraphEdge[], anchors: Recor
 }
 
 export const anchorMap = (rigs: { id: string; anchor: THREE.Vector3 }[]) =>
-  fromPairs(map(rigs, (r) => [r.id, r.anchor])) as Record<string, THREE.Vector3>;
+  fromPairs(map(rigs, ({ id, anchor }): [string, THREE.Vector3] => [id, anchor]));
 
 /** Per frame: boats sail their lanes; lanes take the out / in / loop colours of the picked island. */
 export function stepLanes(lanes: Lane[], picked: string | null, elapsed: number) {
   const pulse = 0.5 + 0.5 * Math.sin(elapsed * 4);
-  forEach(lanes, (l) => {
-    const t = (elapsed * 0.09 + l.offset) % 1;
-    const p = l.curve.getPointAt(t);
-    const tan = l.curve.getTangentAt(t);
-    l.boat.position.set(p.x, p.y - 0.02 + Math.sin(elapsed * 3 + l.offset * 9) * 0.006, p.z);
-    l.boat.rotation.y = Math.atan2(-tan.z, tan.x);
-    const tone = laneTone(picked, l.edge);
+  forEach(lanes, ({ offset, curve, boat, edge, mat }) => {
+    const t = (elapsed * 0.09 + offset) % 1;
+    const p = curve.getPointAt(t);
+    const tan = curve.getTangentAt(t);
+    boat.position.set(p.x, p.y - 0.02 + Math.sin(elapsed * 3 + offset * 9) * 0.006, p.z);
+    boat.rotation.y = Math.atan2(-tan.z, tan.x);
+    const tone = laneTone(picked, edge);
     const paint = match(tone)
       .with("dim", () => ({ opacity: 0.22, glow: 0 }))
       .with("idle", () => ({ opacity: 0.95, glow: 0.12 }))
       .otherwise(() => ({ opacity: 1, glow: 0.35 + pulse * 0.4 }));
-    l.mat.color.copy(COLORS[tone]);
-    l.mat.emissive.copy(COLORS[tone]);
-    l.mat.emissiveIntensity = paint.glow;
-    l.mat.opacity = paint.opacity;
-    l.mat.depthWrite = paint.opacity > 0.9;
-    l.boat.visible = tone !== "dim";
+    mat.color.copy(COLORS[tone]);
+    mat.emissive.copy(COLORS[tone]);
+    mat.emissiveIntensity = paint.glow;
+    mat.opacity = paint.opacity;
+    mat.depthWrite = paint.opacity > 0.9;
+    boat.visible = tone !== "dim";
   });
 }

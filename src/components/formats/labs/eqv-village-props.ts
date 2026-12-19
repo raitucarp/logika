@@ -45,7 +45,7 @@ export function makeNgadaHouse(id: string, hex: string) {
   const tag = makeLabelSprite(id, "#1e293b", "#ffffff");
   tag.scale.set(0.42, 0.21, 1);
   tag.position.y = 1.2;
-  forEach([walls, roof, finial, band], (m) => { m.userData.houseId = id; });
+  forEach([walls, roof, finial, band], ({ userData }) => { userData.houseId = id; });
   g.add(footing, walls, band, cloth, roof, finial, tag);
   return { group: g, ikat, lamp, hits: [walls, roof, finial, band] };
 }

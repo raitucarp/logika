@@ -10,14 +10,15 @@ import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
 /** Labs of the "pohon" topic: tree checker, successor & branch explorer, 3D banyan for Kőnig's lemma. */
-export function TreesLabs({ config, challenge }: { config?: TreesLabConfig; challenge?: LabChallengeConfig }) {
+export function TreesLabs({ config, challenge }: { readonly config?: TreesLabConfig; readonly challenge?: LabChallengeConfig }) {
   if (!config) return null;
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <TreCheckerCard config={config.checker} />
       <TreBranchCard config={config.explorer} />
       <TreKonig3DCard config={config.konig} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

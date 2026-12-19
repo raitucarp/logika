@@ -18,7 +18,7 @@ import { ops } from "./OperationsLabs.styles";
 const MODES: LoomMode[] = ["base", "converse", "productRS", "productSR"];
 
 /** Lab 3: the workshop loom in 3D. Flipping turns every R head round; joining ties two ropes into one gold rope. */
-export function OpsLoom3DCard({ config, members, names }: { config: OpsLoomConfig; members: OpsMember[]; names: OpsRelationNames }) {
+export function OpsLoom3DCard({ config, members, names }: { readonly config: OpsLoomConfig; readonly members: OpsMember[]; readonly names: OpsRelationNames }) {
   const [patternId, setPatternId] = useState(config.patterns[0]?.id ?? "");
   const [mode, setMode] = useState<LoomMode>("base");
   const [picked, setPicked] = useState<string | null>(null);
@@ -33,9 +33,9 @@ export function OpsLoom3DCard({ config, members, names }: { config: OpsLoomConfi
   const modeLabel = (m: LoomMode) =>
     ({ base: config.baseLabel, converse: config.converseLabel, productRS: config.productRSLabel, productSR: config.productSRLabel })[m];
 
-  const idleNote = match({ base: mode === "base", empty: isEmpty(readout.lines) })
-    .with({ base: true }, () => config.pickPrompt)
-    .with({ empty: true }, () => config.noRoutes)
+  const idleNote = match({ isBaseMode: mode === "base", isEmptyReadout: isEmpty(readout.lines) })
+    .with({ isBaseMode: true }, () => config.pickPrompt)
+    .with({ isEmptyReadout: true }, () => config.noRoutes)
     .otherwise(() => null);
 
   const choose = (id: string) => {
@@ -43,6 +43,33 @@ export function OpsLoom3DCard({ config, members, names }: { config: OpsLoomConfi
     setPicked(null);
   };
 
+  const patternButtons = map(config.patterns, ({ id, label }) => {
+    const choosePattern = () => choose(id);
+    return (
+      <button key={id} type="button" onClick={choosePattern} className={lab.toggle({ active: id === pattern.id, shape: "pill" })}>
+        {label}
+      </button>
+    );
+  });
+  const modeButtons = map(MODES, (m) => {
+    const chooseMode = () => setMode(m);
+    return (
+      <button key={m} type="button" onClick={chooseMode} className={lab.toggle({ active: m === mode, shape: "pill" })}>
+        <RichMathText text={modeLabel(m)} />
+      </button>
+    );
+  });
+  const pickedTag = pickedName ? `${config.pickedPrefix} ${pickedName}` : null;
+  const togglePicked = (id: string) => setPicked((prev) => (prev === id ? null : id));
+  const resultLine = readout.resultTex ? <div><MathTex tex={readout.resultTex} /></div> : null;
+  const readoutLines = map(readout.lines, (line) => <div key={line}><RichMathText text={line} /></div>);
+  const readoutPanel = idleNote !== null ? (
+    <p className={prop.detail({ tone: "idle" })}><RichMathText text={idleNote} /></p>
+  ) : (
+    <div className={ops.routeList()}>
+      {readoutLines}
+    </div>
+  );
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -53,21 +80,13 @@ export function OpsLoom3DCard({ config, members, names }: { config: OpsLoomConfi
 
       <div className={prop.row()}>
         <span className={lab.label()}>{config.patternsLabel}</span>
-        {map(config.patterns, (p) => (
-          <button key={p.id} type="button" onClick={() => choose(p.id)} className={lab.toggle({ active: p.id === pattern.id, shape: "pill" })}>
-            {p.label}
-          </button>
-        ))}
+        {patternButtons}
       </div>
       <p className={prop.note()}><RichMathText text={pattern.note} /></p>
 
       <div className={prop.row()}>
         <span className={lab.label()}>{config.modesLabel}</span>
-        {map(MODES, (m) => (
-          <button key={m} type="button" onClick={() => setMode(m)} className={lab.toggle({ active: m === mode, shape: "pill" })}>
-            <RichMathText text={modeLabel(m)} />
-          </button>
-        ))}
+        {modeButtons}
       </div>
 
       <OpsLoom3D
@@ -76,8 +95,8 @@ export function OpsLoom3DCard({ config, members, names }: { config: OpsLoomConfi
         s={s}
         view={view}
         hint={config.stageHint}
-        tag={pickedName ? `${config.pickedPrefix} ${pickedName}` : null}
-        onPick={(id) => setPicked((prev) => (prev === id ? null : id))}
+        tag={pickedTag}
+        onPick={togglePicked}
       />
 
       <div className={prop.layout()}>
@@ -86,18 +105,12 @@ export function OpsLoom3DCard({ config, members, names }: { config: OpsLoomConfi
           <div className={ops.texStack()}>
             <div><MathTex tex={`${names.first} = ${pairsTex(r)}`} /></div>
             <div><MathTex tex={`${names.second} = ${pairsTex(s)}`} /></div>
-            {readout.resultTex && <div><MathTex tex={readout.resultTex} /></div>}
+            {resultLine}
           </div>
         </div>
         <div className={prop.panel()}>
           <span className={lab.label()}>{config.routesLabel}</span>
-          {idleNote !== null ? (
-            <p className={prop.detail({ tone: "idle" })}><RichMathText text={idleNote} /></p>
-          ) : (
-            <div className={ops.routeList()}>
-              {map(readout.lines, (line) => <div key={line}><RichMathText text={line} /></div>)}
-            </div>
-          )}
+          {readoutPanel}
         </div>
       </div>
     </section>

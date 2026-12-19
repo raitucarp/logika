@@ -13,8 +13,14 @@ import { classTex, fillSlots } from "./eqv-format";
 import { lab } from "./lab.styles";
 import { eqv } from "./EquivalenceLabs.styles";
 
+interface RemainderVerdict {
+  readonly tone: "idle" | "same" | "different";
+  readonly lines: string[];
+  readonly note: string;
+}
+
 /** Lab 2: "same remainder on division by n" sorts a window of ℕ into exactly n bins. */
-export function EqvRemainderCard({ config }: { config: EquivalenceRemainderConfig }) {
+export function EqvRemainderCard({ config }: { readonly config: EquivalenceRemainderConfig }) {
   const [n, setN] = useState(config.startN);
   const [picked, setPicked] = useState<number[]>([]);
   const bins = remainderBins(config.windowSize, n);
@@ -31,18 +37,25 @@ export function EqvRemainderCard({ config }: { config: EquivalenceRemainderConfi
   const classOfTex = (x: number) => classTex(x, [...bins[remainder(x, n)], "\\dots"], String(n));
 
   const verdict = match(picked)
+    .returnType<RemainderVerdict>()
     .with([P.number, P.number], ([x, y]) => {
-      const same = sameRemainder(x, y, n);
+      const isSame = sameRemainder(x, y, n);
       const slots = { x, y, n, r: remainder(x, n), s: remainder(y, n) };
       return {
-        tone: same ? ("same" as const) : ("different" as const),
+        tone: isSame ? "same" : "different",
         lines: [congruenceTex(x, y, n), differenceTex(x, y, n), classOfTex(x), classOfTex(y)],
-        note: fillSlots(same ? config.sameNote : config.differentNote, slots),
+        note: fillSlots(isSame ? config.sameNote : config.differentNote, slots),
       };
     })
-    .with([P.number], ([x]) => ({ tone: "idle" as const, lines: [classOfTex(x)], note: config.pickHint }))
-    .otherwise(() => ({ tone: "idle" as const, lines: [] as string[], note: config.pickHint }));
+    .with([P.number], ([x]) => ({ tone: "idle", lines: [classOfTex(x)], note: config.pickHint }))
+    .otherwise(() => ({ tone: "idle", lines: [], note: config.pickHint }));
 
+  const cycleBadge = cycle ? <span className={lab.badge({ tone: "hint" })}>{cycle.label}</span> : null;
+  const changeN = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => setN(Number(target.value));
+  const verdictLines = map(verdict.lines, (tex) => (
+    <div key={tex} className={eqv.relationBox()}><MathTex tex={tex} /></div>
+  ));
+  const clearPicked = () => setPicked([]);
   return (
     <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
       <div className={lab.headerRow()}>
@@ -51,7 +64,7 @@ export function EqvRemainderCard({ config }: { config: EquivalenceRemainderConfi
           <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
           <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
         </div>
-        {cycle && <span className={lab.badge({ tone: "hint" })}>{cycle.label}</span>}
+        {cycleBadge}
       </div>
 
       <div className={eqv.sliderRow()}>
@@ -61,7 +74,7 @@ export function EqvRemainderCard({ config }: { config: EquivalenceRemainderConfi
           min={config.minN}
           max={config.maxN}
           value={n}
-          onChange={(e) => setN(Number(e.target.value))}
+          onChange={changeN}
           className={eqv.slider()}
           aria-label={config.sliderLabel}
         />
@@ -73,9 +86,7 @@ export function EqvRemainderCard({ config }: { config: EquivalenceRemainderConfi
       <EqvRemainderBins bins={bins} n={n} binPrefix={config.binPrefix} binNames={cycle?.binNames ?? []} picked={picked} onPick={pick} />
 
       <div className={eqv.verdict({ tone: verdict.tone })}>
-        {map(verdict.lines, (tex) => (
-          <div key={tex} className={eqv.relationBox()}><MathTex tex={tex} /></div>
-        ))}
+        {verdictLines}
         <p><RichMathText text={verdict.note} /></p>
       </div>
 
@@ -84,7 +95,7 @@ export function EqvRemainderCard({ config }: { config: EquivalenceRemainderConfi
           <MathTex tex={`\\left| \\mathbb{N} / {\\equiv_{${n}}} \\right| = ${n}`} />{" "}
           <RichMathText text={fillSlots(config.countNote, { n })} />
         </p>
-        <button type="button" onClick={() => setPicked([])} className={lab.toggle({ shape: "pill", outlined: true })}>
+        <button type="button" onClick={clearPicked} className={lab.toggle({ shape: "pill", outlined: true })}>
           {config.resetLabel}
         </button>
       </div>

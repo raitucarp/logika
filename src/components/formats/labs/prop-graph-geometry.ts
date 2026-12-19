@@ -1,21 +1,21 @@
 import { times } from "lodash-es";
 
 export interface Pt {
-  x: number;
-  y: number;
+  readonly x: number;
+  readonly y: number;
 }
 
 /** Shared frame of every arrow-graph drawing (SVG user units). */
 export const GRAPH = { width: 340, height: 296, cx: 170, cy: 150, ring: 96, node: 21, bend: 22, loop: 40 };
 
-const add = (a: Pt, b: Pt): Pt => ({ x: a.x + b.x, y: a.y + b.y });
-const sub = (a: Pt, b: Pt): Pt => ({ x: a.x - b.x, y: a.y - b.y });
-const scale = (a: Pt, k: number): Pt => ({ x: a.x * k, y: a.y * k });
-const unit = (a: Pt): Pt => {
-  const len = Math.hypot(a.x, a.y) || 1;
-  return { x: a.x / len, y: a.y / len };
+const add = ({ x, y }: Pt, b: Pt): Pt => ({ x: x + b.x, y: y + b.y });
+const sub = ({ x, y }: Pt, b: Pt): Pt => ({ x: x - b.x, y: y - b.y });
+const scale = ({ x, y }: Pt, k: number): Pt => ({ x: x * k, y: y * k });
+const unit = ({ x, y }: Pt): Pt => {
+  const len = Math.hypot(x, y) || 1;
+  return { x: x / len, y: y / len };
 };
-const fmt = (p: Pt) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+const fmt = ({ x, y }: Pt) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
 /** Stalls sit on a circle; clockwise from the top-left: four stalls form a square, three a triangle. */
 export const nodePositions = (count: number): Pt[] =>
@@ -43,9 +43,9 @@ export function arcMid(p: Pt, q: Pt): Pt {
   return add(scale(add(p, q), 0.5), scale({ x: d.y, y: -d.x }, GRAPH.bend / 2));
 }
 
-const rotate = (v: Pt, a: number): Pt => ({
-  x: v.x * Math.cos(a) - v.y * Math.sin(a),
-  y: v.x * Math.sin(a) + v.y * Math.cos(a),
+const rotate = ({ x, y }: Pt, a: number): Pt => ({
+  x: x * Math.cos(a) - y * Math.sin(a),
+  y: x * Math.sin(a) + y * Math.cos(a),
 });
 
 /** Unit vector from the centre of the ring out through a stall. */

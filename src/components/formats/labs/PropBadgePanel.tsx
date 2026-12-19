@@ -10,56 +10,75 @@ import { verdictNote } from "./prop-witness";
 import { prop } from "./PropertiesLabs.styles";
 
 interface PropBadgePanelProps {
-  badges: PropertiesBadgeCopy[];
-  verdicts: BadgeVerdict[];
-  copy: PropertiesGraphCopy;
-  focused: RelationPropertyId | null;
-  onFocus: (id: RelationPropertyId | null) => void;
+  readonly badges: PropertiesBadgeCopy[];
+  readonly verdicts: BadgeVerdict[];
+  readonly copy: PropertiesGraphCopy;
+  readonly focused: RelationPropertyId | null;
+  readonly onFocus: (id: RelationPropertyId | null) => void;
+}
+
+const TAP_SHRINK = { scale: 0.95 };
+const ENTRY_FROM = { opacity: 0, y: 6 };
+const ENTRY_TO = { opacity: 1, y: 0 };
+
+interface PropBadgeDetailProps {
+  readonly badge: PropBadgePanelProps["badges"][number];
+  readonly witness: PropBadgePanelProps["verdicts"][number]["witness"];
+}
+
+/** What the focused property asks for, and the pair that keeps or breaks it. */
+function PropBadgeDetail({ badge, witness }: PropBadgeDetailProps) {
+  const { id, name, definition } = badge;
+  const detailClassName = prop.detail({ tone: witness === null ? "holds" : "breaks" });
+  const outcomeText = verdictNote(badge, witness);
+  return (
+    <motion.div key={`${id}-${witness?.kind ?? "ok"}`} initial={ENTRY_FROM} animate={ENTRY_TO} className={detailClassName}>
+      <div className={prop.detailTitle()}>{name}</div>
+      <p><RichMathText text={definition} /></p>
+      <p>
+        <RichMathText text={outcomeText} />
+      </p>
+    </motion.div>
+  );
 }
 
 /** The seven badges of a relation: lit when earned; pick one to read why it holds or breaks. */
 export function PropBadgePanel({ badges, verdicts, copy, focused, onFocus }: PropBadgePanelProps) {
-  const focusedBadge = find(badges, (b) => b.id === focused);
-  const focusedVerdict = find(verdicts, (v) => v.id === focused);
+  const focusedBadge = find(badges, ({ id }) => id === focused);
+  const focusedVerdict = find(verdicts, ({ id }) => id === focused);
   const earnedOf = (id: RelationPropertyId) => find(verdicts, { id })?.witness === null;
 
+  const badgeButtons = map(badges, ({ id, short, name }) => {
+    const isEarned = earnedOf(id);
+    const toggleFocus = () => onFocus(focused === id ? null : id);
+    const stateTag = isEarned ? copy.holdsTag : copy.breaksTag;
+    return (
+      <motion.button
+        key={id}
+        type="button"
+        whileTap={TAP_SHRINK}
+        onClick={toggleFocus}
+        className={prop.badge({ earned: isEarned, focused: focused === id })}
+      >
+        <span className={prop.badgeShort({ earned: isEarned })}>{short}</span>
+        <span className={prop.badgeName()}>{name}</span>
+        <span className={prop.badgeState({ earned: isEarned })}>{stateTag}</span>
+      </motion.button>
+    );
+  });
+  const isDetailShown = focusedBadge && focusedVerdict;
+  const detailPanel = isDetailShown ? (
+    <PropBadgeDetail badge={focusedBadge} witness={focusedVerdict.witness} />
+  ) : (
+    <p className={prop.detail({ tone: "idle" })}><RichMathText text={copy.focusPrompt} /></p>
+  );
   return (
     <div className={prop.panel()}>
       <div className={prop.badgeGrid()}>
-        {map(badges, (b) => {
-          const earned = earnedOf(b.id);
-          return (
-            <motion.button
-              key={b.id}
-              type="button"
-              whileTap={{ scale: 0.95 }}
-              onClick={() => onFocus(focused === b.id ? null : b.id)}
-              className={prop.badge({ earned, focused: focused === b.id })}
-            >
-              <span className={prop.badgeShort({ earned })}>{b.short}</span>
-              <span className={prop.badgeName()}>{b.name}</span>
-              <span className={prop.badgeState({ earned })}>{earned ? copy.holdsTag : copy.breaksTag}</span>
-            </motion.button>
-          );
-        })}
+        {badgeButtons}
       </div>
 
-      {focusedBadge && focusedVerdict ? (
-        <motion.div
-          key={`${focusedBadge.id}-${focusedVerdict.witness?.kind ?? "ok"}`}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={prop.detail({ tone: focusedVerdict.witness === null ? "holds" : "breaks" })}
-        >
-          <div className={prop.detailTitle()}>{focusedBadge.name}</div>
-          <p><RichMathText text={focusedBadge.definition} /></p>
-          <p>
-            <RichMathText text={verdictNote(focusedBadge, focusedVerdict.witness)} />
-          </p>
-        </motion.div>
-      ) : (
-        <p className={prop.detail({ tone: "idle" })}><RichMathText text={copy.focusPrompt} /></p>
-      )}
+      {detailPanel}
     </div>
   );
 }

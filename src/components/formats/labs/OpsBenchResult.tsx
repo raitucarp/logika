@@ -14,10 +14,10 @@ import { prop } from "./PropertiesLabs.styles";
 import { ops } from "./OperationsLabs.styles";
 
 interface OpsBenchResultProps {
-  config: OpsBenchConfig;
-  members: OpsMember[];
-  operation: OpsOperationCopy;
-  outcome: BenchOutcome;
+  readonly config: OpsBenchConfig;
+  readonly members: OpsMember[];
+  readonly operation: OpsOperationCopy;
+  readonly outcome: BenchOutcome;
 }
 
 /** Right side of the bench: the result as arrows (and as a grid), its listing, and where each output came from. */
@@ -26,52 +26,61 @@ export function OpsBenchResult({ config, members, operation, outcome }: OpsBench
   const [cell, setCell] = useState<GridCell>(null);
   const ids = map(members, "id");
   const chosen = find(outcome.items, { key: picked ?? "" });
-  const focus = chosen?.pair ? { present: [chosen.pair], missing: [], holds: false } : outcome.focus;
+  const focus = chosen?.pair ? { present: [chosen.pair], missing: [], isHolding: false } : outcome.focus;
   const onKeys = map(outcome.drawn, ([x, y]) => cellKey(ids.indexOf(x), ids.indexOf(y)));
   const hasCut = operation.id === "restrict" && !isEmpty(outcome.focus?.missing);
 
+  const texRows = map(outcome.texLines, (tex) => (
+    <div key={tex}><MathTex tex={tex} /></div>
+  ));
+  const cutNote = hasCut ? <p className={prop.note()}><RichMathText text={config.cutNote} /></p> : null;
+  const gridPanel = outcome.isRelation ? (
+    <div className={prop.panel()}>
+      <span className={lab.label({ size: "xs", caps: true })}>{config.gridLabel}</span>
+      <RelSetPairGrid labels={ids} onKeys={onKeys} cornerLabel={config.gridCorner} focus={cell} density="dense" onFocus={setCell} />
+    </div>
+  ) : null;
+  const itemButtons = map(outcome.items, ({ key, lines, tex }) => {
+    const togglePicked = () => setPicked(picked === key ? null : key);
+    const itemLines = map(lines, (line) => (
+      <RichMathText key={line} text={line} />
+    ));
+    return (
+      <button
+        key={key}
+        type="button"
+        onClick={togglePicked}
+        className={ops.item({ active: picked === key })}
+      >
+        <span className={ops.itemTex()}><MathTex tex={tex} /></span>
+        <span className={ops.itemLines()}>
+          {itemLines}
+        </span>
+      </button>
+    );
+  });
+  const resultItems = outcome.isEmptyResult ? (
+    <p className={prop.detail({ tone: "idle" })}><RichMathText text={operation.emptyNote} /></p>
+  ) : (
+    <div className={ops.items()}>
+      {itemButtons}
+    </div>
+  );
   return (
     <div className={prop.panel()}>
       <span className={lab.label()}>{config.resultLabel}</span>
       <div className={prop.graphFrame()}>
         <PropArrowGraph stalls={members} rel={outcome.drawn} focus={focus} />
         <div className={ops.texStack()}>
-          {map(outcome.texLines, (tex) => (
-            <div key={tex}><MathTex tex={tex} /></div>
-          ))}
+          {texRows}
         </div>
       </div>
-      {hasCut && <p className={prop.note()}><RichMathText text={config.cutNote} /></p>}
+      {cutNote}
 
-      {outcome.isRelation && (
-        <div className={prop.panel()}>
-          <span className={lab.label({ size: "xs", caps: true })}>{config.gridLabel}</span>
-          <RelSetPairGrid labels={ids} onKeys={onKeys} cornerLabel={config.gridCorner} focus={cell} density="dense" onFocus={setCell} />
-        </div>
-      )}
+      {gridPanel}
 
       <span className={lab.label()}>{config.producersLabel}</span>
-      {outcome.empty ? (
-        <p className={prop.detail({ tone: "idle" })}><RichMathText text={operation.emptyNote} /></p>
-      ) : (
-        <div className={ops.items()}>
-          {map(outcome.items, (item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setPicked(picked === item.key ? null : item.key)}
-              className={ops.item({ active: picked === item.key })}
-            >
-              <span className={ops.itemTex()}><MathTex tex={item.tex} /></span>
-              <span className={ops.itemLines()}>
-                {map(item.lines, (line) => (
-                  <RichMathText key={line} text={line} />
-                ))}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
+      {resultItems}
     </div>
   );
 }

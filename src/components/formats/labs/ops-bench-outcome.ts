@@ -18,35 +18,35 @@ import {
 
 /** One output of an operation and the sentences saying which input arrows produced it. */
 export interface BenchItem {
-  key: string;
+  readonly key: string;
   /** KaTeX of the output: a pair or a member. */
-  tex: string;
+  readonly tex: string;
   /** The output pair, for spotlighting it on the result graph (absent for members of R[C]). */
-  pair: Pair | null;
-  lines: string[];
+  readonly pair: Pair | null;
+  readonly lines: string[];
 }
 
 export interface BenchOutcome {
   /** The arrows drawn on the result graph. */
-  drawn: Pair[];
+  readonly drawn: Pair[];
   /** Spotlight on the result graph (ghosts for cut arrows, witnesses for R[C]). */
-  focus: GraphFocus | null;
+  readonly focus: GraphFocus | null;
   /** True when the outcome is a relation (shown on the grid too), false for the set R[C]. */
-  isRelation: boolean;
+  readonly isRelation: boolean;
   /** KaTeX lines: the chosen subset (if any) and the result. */
-  texLines: string[];
-  items: BenchItem[];
-  empty: boolean;
+  readonly texLines: string[];
+  readonly items: BenchItem[];
+  readonly isEmptyResult: boolean;
 }
 
 interface BenchInput {
-  domain: string[];
+  readonly domain: string[];
   /** KaTeX names of the subsets chosen for restriction and application. */
-  setTex: { restrict: string; image: string };
-  r: Pair[];
-  s: Pair[];
-  b: string[];
-  c: string[];
+  readonly setTex: { restrict: string; image: string };
+  readonly r: Pair[];
+  readonly s: Pair[];
+  readonly b: string[];
+  readonly c: string[];
 }
 
 const pairTex = ([x, y]: Pair) => `\\langle ${x}, ${y} \\rangle`;
@@ -66,9 +66,9 @@ function productOutcome(copy: OpsOperationCopy, { domain }: BenchInput, first: P
       key: pairKey(pair),
       tex: pairTex(pair),
       pair,
-      lines: map(via, (r) => fillTemplate(copy.whyTemplate, { x: r.x, y: r.y, z: r.z })),
+      lines: map(via, ({ x, y, z }) => fillTemplate(copy.whyTemplate, { x, y, z })),
     })),
-    empty: isEmpty(drawn),
+    isEmptyResult: isEmpty(drawn),
   };
 }
 
@@ -84,7 +84,7 @@ export function benchOutcome(id: OpsOperationId, copy: OpsOperationCopy, input: 
         isRelation: true,
         texLines: [`${copy.resultTex} = ${pairsTex(drawn)}`],
         items: pairItems(drawn, ([y, x]) => fillTemplate(copy.whyTemplate, { x, y })),
-        empty: isEmpty(drawn),
+        isEmptyResult: isEmpty(drawn),
       };
     })
     .with("restrict", () => {
@@ -92,11 +92,11 @@ export function benchOutcome(id: OpsOperationId, copy: OpsOperationCopy, input: 
       const cut = restrictCut(r, b);
       return {
         drawn,
-        focus: isEmpty(cut) ? null : { present: [], missing: cut, holds: true },
+        focus: isEmpty(cut) ? null : { present: [], missing: cut, isHolding: true },
         isRelation: true,
         texLines: [`${setTex.restrict} = ${membersTex(b)}`, `${copy.resultTex} = ${pairsTex(drawn)}`],
         items: pairItems(drawn, ([x, y]) => fillTemplate(copy.whyTemplate, { x, y })),
-        empty: isEmpty(drawn),
+        isEmptyResult: isEmpty(drawn),
       };
     })
     .with("image", () => {
@@ -104,7 +104,7 @@ export function benchOutcome(id: OpsOperationId, copy: OpsOperationCopy, input: 
       const found = image(domain, r, c);
       return {
         drawn: r,
-        focus: { present: used, missing: [], holds: false },
+        focus: { present: used, missing: [], isHolding: false },
         isRelation: false,
         texLines: [`${setTex.image} = ${membersTex(c)}`, `${copy.resultTex} = ${membersTex(found)}`],
         items: map(found, (y) => ({
@@ -116,7 +116,7 @@ export function benchOutcome(id: OpsOperationId, copy: OpsOperationCopy, input: 
             ([x]) => fillTemplate(copy.whyTemplate, { x, y })
           ),
         })),
-        empty: isEmpty(found),
+        isEmptyResult: isEmpty(found),
       };
     })
     .with("productRS", () => productOutcome(copy, input, r, s))

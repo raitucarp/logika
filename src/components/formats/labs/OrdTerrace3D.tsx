@@ -11,13 +11,13 @@ import { attachOrbitPick, createOrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface OrdTerrace3DProps {
-  sceneKey: string;
-  layers: PosetNode[][];
-  lines: [string, string][];
-  tones: TerraceTones;
-  hint: string;
-  tag: string | null;
-  onPick: (id: string) => void;
+  readonly sceneKey: string;
+  readonly layers: PosetNode[][];
+  readonly lines: [string, string][];
+  readonly tones: TerraceTones;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (id: string) => void;
 }
 
 /** The punden berundak in 3D: one stupa per member, higher tiers for higher members, stairways for direct steps. */
@@ -38,7 +38,7 @@ export function OrdTerrace3D({ sceneKey, layers, lines, tones, hint, tag, onPick
         camera,
         targets: map(rig.stones, "body"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.stoneId === "string" ? (obj.userData.stoneId as string) : null),
+        readKey: ({ userData: { stoneId } }: THREE.Object3D) => (typeof stoneId === "string" ? stoneId : null),
         onHover: () => undefined,
         onPick: (id) => onPickRef.current(id),
       });
@@ -58,6 +58,7 @@ export function OrdTerrace3D({ sceneKey, layers, lines, tones, hint, tag, onPick
     paintTerrace(rigRef.current, tonesRef.current, elapsed);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -72,7 +73,7 @@ export function OrdTerrace3D({ sceneKey, layers, lines, tones, hint, tag, onPick
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

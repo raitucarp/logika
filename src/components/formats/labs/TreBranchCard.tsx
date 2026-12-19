@@ -16,7 +16,7 @@ import { prop } from "./PropertiesLabs.styles";
 import { tre } from "./TreesLabs.styles";
 
 /** Lab 2: pick a knot to see its ancestors, parent, successors and descendants, and trace every branch. */
-export function TreBranchCard({ config }: { config: TreesExplorerConfig }) {
+export function TreBranchCard({ config }: { readonly config: TreesExplorerConfig }) {
   const [shapeId, setShapeId] = useState(config.shapes[0]?.id ?? "");
   const [picked, setPicked] = useState<string | null>(null);
   const [traced, setTraced] = useState<string[]>([]);
@@ -35,16 +35,16 @@ export function TreBranchCard({ config }: { config: TreesExplorerConfig }) {
   const shownBranches = picked ? filter(branches, (b) => includes(b, picked)) : branches;
 
   const toneOf = (id: string): ExplorerTone =>
-    match({ me: id === picked, kid: includes(kids, id), up: includes(above, id), down: includes(chain, id) })
-      .with({ me: true }, (): ExplorerTone => "picked")
-      .with({ kid: true }, (): ExplorerTone => "child")
-      .with({ up: true }, (): ExplorerTone => "descendant")
-      .with({ down: true }, (): ExplorerTone => "ancestor")
+    match({ isPicked: id === picked, isChild: includes(kids, id), isDescendant: includes(above, id), isAncestor: includes(chain, id) })
+      .with({ isPicked: true }, (): ExplorerTone => "picked")
+      .with({ isChild: true }, (): ExplorerTone => "child")
+      .with({ isDescendant: true }, (): ExplorerTone => "descendant")
+      .with({ isAncestor: true }, (): ExplorerTone => "ancestor")
       .otherwise((): ExplorerTone => "idle");
 
-  const kindNote = match({ root: picked === rootOf(shape), leaf: isEmpty(kids) })
-    .with({ root: true }, () => config.rootNote)
-    .with({ leaf: true }, () => fillTemplate(config.leafNote, { x: nameOf(picked ?? "") }))
+  const kindNote = match({ isRoot: picked === rootOf(shape), isLeaf: isEmpty(kids) })
+    .with({ isRoot: true }, () => config.rootNote)
+    .with({ isLeaf: true }, () => fillTemplate(config.leafNote, { x: nameOf(picked ?? "") }))
     .otherwise(() => config.innerNote);
 
   const chooseShape = (id: string) => {
@@ -58,6 +58,45 @@ export function TreBranchCard({ config }: { config: TreesExplorerConfig }) {
   };
   const trace = (b: string[]) => setTraced((prev) => (isEqual(prev, b) ? [] : b));
 
+  const shapeButtons = map(config.shapes, ({ id, label }) => {
+    const chooseThisShape = () => chooseShape(id);
+    return (
+      <button key={id} type="button" onClick={chooseThisShape} className={lab.toggle({ active: id === shapeCfg.id, shape: "pill" })}>
+        {label}
+      </button>
+    );
+  });
+  const chainLabels = map(chain, labelOf);
+  const parentLabels = parent ? [labelOf(parent)] : [];
+  const childLabels = map(kids, labelOf);
+  const ancestorLabels = map(above, labelOf);
+  const pickedPanel = picked ? (
+    <>
+      <p className={prop.detail({ tone: "holds" })}>
+        <strong>{config.selectedPrefix} {nameOf(picked)}.</strong> <RichMathText text={kindNote} />
+      </p>
+      <div className={tre.lists()}>
+        <TreKnotList label={config.ancestorsLabel} labels={chainLabels} none={config.noneLabel} tone="ancestors" />
+        <TreKnotList label={config.parentLabel} labels={parentLabels} none={config.noneLabel} tone="parent" />
+        <TreKnotList label={config.childrenLabel} labels={childLabels} none={config.noneLabel} tone="children" />
+        <TreKnotList label={config.descendantsLabel} labels={ancestorLabels} none={config.noneLabel} tone="descendants" />
+      </div>
+      <div className={prop.relationBox()}>
+        <MathTex tex={fillTemplate(config.throughCountTex, { x: labelOf(picked), n: String(shownBranches.length) })} />
+      </div>
+    </>
+  ) : (
+    <p className={prop.detail({ tone: "idle" })}><RichMathText text={config.pickPrompt} /></p>
+  );
+  const branchesLabel = picked ? config.branchesLabel : config.allBranchesLabel;
+  const branchChips = map(shownBranches, (b) => {
+    const traceBranch = () => trace(b);
+    return (
+      <button key={join(b, ">")} type="button" onClick={traceBranch} className={tre.branchChip({ active: isEqual(traced, b) })}>
+        {join(map(b, labelOf), " – ")}
+      </button>
+    );
+  });
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -68,11 +107,7 @@ export function TreBranchCard({ config }: { config: TreesExplorerConfig }) {
 
       <div className={prop.row()}>
         <span className={lab.label()}>{config.shapesLabel}</span>
-        {map(config.shapes, (s) => (
-          <button key={s.id} type="button" onClick={() => chooseShape(s.id)} className={lab.toggle({ active: s.id === shapeCfg.id, shape: "pill" })}>
-            {s.label}
-          </button>
-        ))}
+        {shapeButtons}
       </div>
       <p className={prop.note()}><RichMathText text={shapeCfg.note} /></p>
 
@@ -85,31 +120,10 @@ export function TreBranchCard({ config }: { config: TreesExplorerConfig }) {
           <p className={prop.graphHint()}><RichMathText text={fillTemplate(config.branchingNote, { k: String(maxBranching(shape)) })} /></p>
         </div>
         <div className={prop.panel()}>
-          {picked ? (
-            <>
-              <p className={prop.detail({ tone: "holds" })}>
-                <strong>{config.selectedPrefix} {nameOf(picked)}.</strong> <RichMathText text={kindNote} />
-              </p>
-              <div className={tre.lists()}>
-                <TreKnotList label={config.ancestorsLabel} labels={map(chain, labelOf)} none={config.noneLabel} tone="ancestors" />
-                <TreKnotList label={config.parentLabel} labels={parent ? [labelOf(parent)] : []} none={config.noneLabel} tone="parent" />
-                <TreKnotList label={config.childrenLabel} labels={map(kids, labelOf)} none={config.noneLabel} tone="children" />
-                <TreKnotList label={config.descendantsLabel} labels={map(above, labelOf)} none={config.noneLabel} tone="descendants" />
-              </div>
-              <div className={prop.relationBox()}>
-                <MathTex tex={fillTemplate(config.throughCountTex, { x: labelOf(picked), n: String(shownBranches.length) })} />
-              </div>
-            </>
-          ) : (
-            <p className={prop.detail({ tone: "idle" })}><RichMathText text={config.pickPrompt} /></p>
-          )}
-          <span className={lab.label()}>{picked ? config.branchesLabel : config.allBranchesLabel}</span>
+          {pickedPanel}
+          <span className={lab.label()}>{branchesLabel}</span>
           <div className={tre.chips()}>
-            {map(shownBranches, (b) => (
-              <button key={join(b, ">")} type="button" onClick={() => trace(b)} className={tre.branchChip({ active: isEqual(traced, b) })}>
-                {join(map(b, labelOf), " – ")}
-              </button>
-            ))}
+            {branchChips}
           </div>
         </div>
       </div>

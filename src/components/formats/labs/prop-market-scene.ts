@@ -64,7 +64,7 @@ function makeStall(i: number) {
   roof.rotation.y = Math.PI / 4;
   roof.scale.set(1, 1, 0.78);
   g.add(counter, ...poles, roof);
-  forEach(g.children, (c) => { c.castShadow = true; });
+  forEach(g.children, (part) => { part.castShadow = true; });
   return g;
 }
 
@@ -73,16 +73,16 @@ export function buildMarketScene(scene: THREE.Scene, root: THREE.Group, stalls: 
   addLights(scene);
   root.add(makeSquare());
   const anchors = map(stalls, (_, i) => stallAnchor(i, stalls.length));
-  forEach(stalls, (s, i) => {
+  forEach(stalls, ({ id }, i) => {
     const stall = makeStall(i);
     stall.position.copy(anchors[i]);
     stall.lookAt(0, 0, 0);
-    const tag = makeLabelSprite(s.id, LABEL_HEX[i % LABEL_HEX.length], "#ffffff");
+    const tag = makeLabelSprite(id, LABEL_HEX[i % LABEL_HEX.length], "#ffffff");
     tag.scale.set(0.62, 0.31, 1);
     tag.position.set(anchors[i].x * 1.22, 0.5, anchors[i].z * 1.22);
     root.add(stall, tag);
   });
-  const tops = fromPairs(map(stalls, (s, i) => [s.id, anchors[i].clone().setY(ROOF_TOP)]));
+  const tops = fromPairs(map(stalls, ({ id }, i) => [id, anchors[i].clone().setY(ROOF_TOP)]));
   const ribbons = buildRibbons(map(stalls, "id"), tops, rel);
   addAll(root, ...map(ribbons, "group"));
   return ribbons;

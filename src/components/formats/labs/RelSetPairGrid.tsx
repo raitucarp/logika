@@ -9,13 +9,13 @@ export type GridCell = { i: number; j: number } | null;
 
 interface RelSetPairGridProps {
   /** Labels of A; rows and columns both run over this same list. */
-  labels: string[];
-  onKeys: string[];
-  cornerLabel: string;
-  focus: GridCell;
-  density?: "roomy" | "dense";
-  onFocus: (cell: GridCell) => void;
-  onToggle?: (i: number, j: number) => void;
+  readonly labels: string[];
+  readonly onKeys: string[];
+  readonly cornerLabel: string;
+  readonly focus: GridCell;
+  readonly density?: "roomy" | "dense";
+  readonly onFocus: (cell: GridCell) => void;
+  readonly onToggle?: (i: number, j: number) => void;
 }
 
 /**
@@ -26,43 +26,55 @@ interface RelSetPairGridProps {
 export function RelSetPairGrid({ labels, onKeys, cornerLabel, focus, density = "roomy", onFocus, onToggle }: RelSetPairGridProps) {
   const n = labels.length;
   const minCol = density === "roomy" ? "3.4rem" : "1.6rem";
+  const gridStyle: React.CSSProperties = { gridTemplateColumns: `minmax(2.2rem, auto) repeat(${n}, minmax(${minCol}, 1fr))` };
+  const clearFocus = () => onFocus(null);
+  const columnHeads = map(labels, (y) => (
+    <div key={`h-${y}`} className={s.head()}>{y}</div>
+  ));
+  const gridRows = map(range(n), (i) => {
+    const rowCells = map(range(n), (j) => {
+      const isOn = includes(onKeys, cellKey(i, j));
+      const hoverCell = () => onFocus({ i, j });
+      const focusCell = () => onFocus({ i, j });
+      const clickCell = () => (onToggle ? onToggle(i, j) : onFocus({ i, j }));
+      const cellStyle: React.CSSProperties = { transitionDelay: `${(i + j) * 22}ms` };
+      const cellMark = density === "roomy" ? `⟨${labels[i]}, ${labels[j]}⟩` : <span className={s.dot({ on: isOn })} />;
+      return (
+        <button
+          key={cellKey(i, j)}
+          type="button"
+          title={`⟨${labels[i]}, ${labels[j]}⟩`}
+          onMouseEnter={hoverCell}
+          onFocus={focusCell}
+          onClick={clickCell}
+          style={cellStyle}
+          className={s.cell({
+            on: isOn,
+            diagonal: i === j,
+            focus: focus?.i === i && focus?.j === j,
+            density,
+          })}
+        >
+          {cellMark}
+        </button>
+      );
+    });
+    return (
+      <React.Fragment key={`r-${labels[i]}`}>
+        <div className={s.head()}>{labels[i]}</div>
+        {rowCells}
+      </React.Fragment>
+    );
+  });
   return (
     <div
       className={s.grid()}
-      style={{ gridTemplateColumns: `minmax(2.2rem, auto) repeat(${n}, minmax(${minCol}, 1fr))` }}
-      onMouseLeave={() => onFocus(null)}
+      style={gridStyle}
+      onMouseLeave={clearFocus}
     >
       <div className={s.corner()}>{cornerLabel}</div>
-      {map(labels, (y) => (
-        <div key={`h-${y}`} className={s.head()}>{y}</div>
-      ))}
-      {map(range(n), (i) => (
-        <React.Fragment key={`r-${labels[i]}`}>
-          <div className={s.head()}>{labels[i]}</div>
-          {map(range(n), (j) => {
-            const on = includes(onKeys, cellKey(i, j));
-            return (
-              <button
-                key={cellKey(i, j)}
-                type="button"
-                title={`⟨${labels[i]}, ${labels[j]}⟩`}
-                onMouseEnter={() => onFocus({ i, j })}
-                onFocus={() => onFocus({ i, j })}
-                onClick={() => (onToggle ? onToggle(i, j) : onFocus({ i, j }))}
-                style={{ transitionDelay: `${(i + j) * 22}ms` }}
-                className={s.cell({
-                  on,
-                  diagonal: i === j,
-                  focus: focus?.i === i && focus?.j === j,
-                  density,
-                })}
-              >
-                {density === "roomy" ? `⟨${labels[i]}, ${labels[j]}⟩` : <span className={s.dot({ on })} />}
-              </button>
-            );
-          })}
-        </React.Fragment>
-      ))}
+      {columnHeads}
+      {gridRows}
     </div>
   );
 }

@@ -14,17 +14,18 @@ export function ReflectionsLabs({
   config,
   challenge,
 }: {
-  config?: ReflectionsLabConfig;
-  challenge?: LabChallengeConfig;
+  readonly config?: ReflectionsLabConfig;
+  readonly challenge?: LabChallengeConfig;
 }) {
   if (!config) return null;
 
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <ReflEncodingCard config={config.encodings} />
       <ReflMembershipCard config={config.membership} />
       <ReflSentenceCard config={config.sentence} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

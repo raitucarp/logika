@@ -10,7 +10,7 @@ export const rowTiles = (tiles: ReflTile[], ids: string[]) => compact(map(ids, (
  * names stand in a relation. A row of names alone is a list; a predicate out of place is a fragment.
  */
 export const rowStatus = (row: ReflTile[]): ReflRowStatus => {
-  const signature = join(map(row, (t) => (t.kind === "name" ? "n" : "p")), "");
+  const signature = join(map(row, ({ kind }) => (kind === "name" ? "n" : "p")), "");
   return match(signature)
     .with("", () => "empty" as const)
     .with("npn", () => "sentence" as const)

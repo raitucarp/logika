@@ -7,7 +7,7 @@ export type Leq = (x: string, y: string) => boolean;
 
 export function orderOf(links: TreesLink[]): Leq {
   const reach = (x: string, y: string, seen: string[]): boolean =>
-    x === y || some(filter(links, { from: x }), (l) => !includes(seen, l.to) && reach(l.to, y, [...seen, l.to]));
+    x === y || some(filter(links, { from: x }), ({ to }) => !includes(seen, to) && reach(to, y, [...seen, to]));
   return (x, y) => reach(x, y, [x]);
 }
 
@@ -20,17 +20,17 @@ export type TreeWitness =
 export type ConditionStatus = "holds" | "breaks" | "pending";
 
 export interface ConditionVerdict {
-  id: TreeConditionId;
-  status: ConditionStatus;
-  witness: TreeWitness | null;
+  readonly id: TreeConditionId;
+  readonly status: ConditionStatus;
+  readonly witness: TreeWitness | null;
 }
 
 export interface TreeReport {
-  verdicts: ConditionVerdict[];
-  leq: Leq;
+  readonly verdicts: ConditionVerdict[];
+  readonly leq: Leq;
   /** The least knot, once the root demand holds. */
-  root: string | null;
-  isTree: boolean;
+  readonly root: string | null;
+  readonly isTree: boolean;
 }
 
 export const CONDITION_ORDER: TreeConditionId[] = ["partial", "root", "chain"];
@@ -72,20 +72,20 @@ const WITNESSES: Record<TreeConditionId, (ids: string[], leq: Leq) => TreeWitnes
 export function treeReport(ids: string[], links: TreesLink[]): TreeReport {
   const leq = orderOf(links);
   const verdicts = CONDITION_ORDER.reduce<ConditionVerdict[]>((acc, id) => {
-    const blocked = some(acc, (v) => v.status !== "holds");
-    const witness = blocked ? null : WITNESSES[id](ids, leq);
-    const status = match({ blocked, broken: witness !== null })
-      .with({ blocked: true }, (): ConditionStatus => "pending")
-      .with({ broken: true }, (): ConditionStatus => "breaks")
+    const isBlocked = some(acc, ({ status }) => status !== "holds");
+    const witness = isBlocked ? null : WITNESSES[id](ids, leq);
+    const status = match({ isBlocked, isBroken: witness !== null })
+      .with({ isBlocked: true }, (): ConditionStatus => "pending")
+      .with({ isBroken: true }, (): ConditionStatus => "breaks")
       .otherwise((): ConditionStatus => "holds");
     return [...acc, { id, status, witness }];
   }, []);
-  const rootFound = some(verdicts, { id: "root", status: "holds" });
+  const isRootFound = some(verdicts, { id: "root", status: "holds" });
   return {
     verdicts,
     leq,
-    root: rootFound ? (minimalKnots(ids, leq)[0] ?? null) : null,
-    isTree: !some(verdicts, (v) => v.status !== "holds"),
+    root: isRootFound ? (minimalKnots(ids, leq)[0] ?? null) : null,
+    isTree: !some(verdicts, ({ status }) => status !== "holds"),
   };
 }
 
@@ -93,16 +93,16 @@ export function treeReport(ids: string[], links: TreesLink[]): TreeReport {
 export const orderSize = (ids: string[], leq: Leq) => filter(flatMap(ids, (x) => map(ids, (y) => leq(x, y)))).length;
 
 /** A drawn line u → v is only a shortcut when some z sits strictly between: u < z < v. */
-export const isShortcut = (ids: string[], leq: Leq, l: TreesLink) =>
-  some(ids, (z) => z !== l.from && z !== l.to && leq(l.from, z) && leq(z, l.to) && !leq(z, l.from) && !leq(l.to, z));
+export const isShortcut = (ids: string[], leq: Leq, { from, to }: TreesLink) =>
+  some(ids, (z) => z !== from && z !== to && leq(from, z) && leq(z, to) && !leq(z, from) && !leq(to, z));
 
-export const sameLink = (a: TreesLink, b: TreesLink) => a.from === b.from && a.to === b.to;
+export const sameLink = ({ from, to }: TreesLink, b: TreesLink) => from === b.from && to === b.to;
 
 /** Adds the line from x up to y if absent, removes it if present; keeps the list in knot order. */
 export function toggleLink(ids: string[], links: TreesLink[], x: string, y: string): TreesLink[] {
-  const hit = some(links, { from: x, to: y });
-  const next = hit ? reject(links, { from: x, to: y }) : [...links, { from: x, to: y }];
-  return sortBy(next, (l) => indexOf(ids, l.from) * ids.length + indexOf(ids, l.to));
+  const isHit = some(links, { from: x, to: y });
+  const next = isHit ? reject(links, { from: x, to: y }) : [...links, { from: x, to: y }];
+  return sortBy(next, ({ from, to }) => indexOf(ids, from) * ids.length + indexOf(ids, to));
 }
 
 /** Knots and lines that take part in a counter-example, for highlighting. */
@@ -111,12 +111,12 @@ export function witnessFocus(w: TreeWitness | null, leq: Leq, links: TreesLink[]
     .with(null, () => ({ knots: [], lines: [] }))
     .with({ kind: "cycle" }, ({ x, y }) => {
       const sameLoop = (a: string) => leq(x, a) && leq(a, x);
-      return { knots: [x, y], lines: filter(links, (l) => sameLoop(l.from) && sameLoop(l.to)) };
+      return { knots: [x, y], lines: filter(links, ({ from, to }) => sameLoop(from) && sameLoop(to)) };
     })
     .with({ kind: "twoRoots" }, ({ x, y }) => ({ knots: [x, y], lines: [] }))
     .with({ kind: "twoAncestors" }, ({ x, y, z }) => ({
       knots: [x, y, z],
-      lines: filter(links, (l) => (leq(y, l.from) || leq(z, l.from)) && leq(l.to, x)),
+      lines: filter(links, ({ from, to }) => (leq(y, from) || leq(z, from)) && leq(to, x)),
     }))
     .exhaustive();
 }

@@ -14,7 +14,7 @@ import { relSet as s } from "./RelSetLabs.styles";
 const windowTex = (n: number) => (n <= 3 ? `\\{${range(n).join(", ")}\\}` : `\\{0, 1, \\dots, ${n - 1}\\}`);
 
 /** Experiment 2 · a rule on a window of ℕ dyes exactly the cells it holds for: rule ↔ set of pairs. */
-export function RelSetRuleCard({ config }: { config: RelSetRuleConfig }) {
+export function RelSetRuleCard({ config }: { readonly config: RelSetRuleConfig }) {
   const [ruleId, setRuleId] = useState<RelSetRuleId>(config.rules[0]?.id ?? "lt");
   const [n, setN] = useState(config.windowSizes[1] ?? config.windowSizes[0] ?? 6);
   const [focus, setFocus] = useState<GridCell>(null);
@@ -22,9 +22,9 @@ export function RelSetRuleCard({ config }: { config: RelSetRuleConfig }) {
   const rule = find(config.rules, { id: ruleId }) ?? config.rules[0];
   const labels = map(range(n), String);
   const keys = relationKeys(n, ruleTest(rule.id));
-  const holds = focus !== null && keys.includes(cellKey(focus.i, focus.j));
+  const isHolding = focus !== null && keys.includes(cellKey(focus.i, focus.j));
   const readoutTex = focus
-    ? fillTex(holds ? config.holdsTemplate : config.failsTemplate, {
+    ? fillTex(isHolding ? config.holdsTemplate : config.failsTemplate, {
         claim: fillTex(rule.instanceTex, { n: labels[focus.i], m: labels[focus.j] }),
         n: labels[focus.i],
         m: labels[focus.j],
@@ -33,6 +33,26 @@ export function RelSetRuleCard({ config }: { config: RelSetRuleConfig }) {
     : null;
   const iffTex = fillTex(config.iffTemplate, { claim: fillTex(rule.instanceTex, { n: "n", m: "m" }), R: rule.symbolTex });
 
+  const ruleButtons = map(config.rules, ({ id, label }) => {
+    const chooseRule = () => setRuleId(id);
+    return (
+      <button key={id} type="button" onClick={chooseRule} className={lab.toggle({ active: id === rule.id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const sizeButtons = map(config.windowSizes, (k) => {
+    const chooseSize = () => setN(k);
+    return (
+      <button key={k} type="button" onClick={chooseSize} className={lab.toggle({ active: n === k, shape: "circle" })}>
+        {k}
+      </button>
+    );
+  });
+  const gridDensity = n > 6 ? "dense" : "roomy";
+  const focusTone = isHolding ? "member" : "outsider";
+  const readoutClassName = s.readout({ tone: readoutTex === null ? "idle" : focusTone });
+  const readoutBody = readoutTex === null ? <RichMathText text={config.pickPrompt} /> : <MathTex tex={readoutTex} />;
   return (
     <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
       <div>
@@ -42,21 +62,13 @@ export function RelSetRuleCard({ config }: { config: RelSetRuleConfig }) {
       </div>
 
       <div className={s.controlGroup()}>
-        {map(config.rules, (r) => (
-          <button key={r.id} type="button" onClick={() => setRuleId(r.id)} className={lab.toggle({ active: r.id === rule.id })}>
-            <RichMathText text={r.label} />
-          </button>
-        ))}
+        {ruleButtons}
       </div>
 
       <div className={s.controls()}>
         <div className={s.controlGroup()}>
           <span className={lab.label()}>{config.windowLabel}</span>
-          {map(config.windowSizes, (k) => (
-            <button key={k} type="button" onClick={() => setN(k)} className={lab.toggle({ active: n === k, shape: "circle" })}>
-              {k}
-            </button>
-          ))}
+          {sizeButtons}
         </div>
         <span className={lab.badge({ tone: "selection" })}><MathTex tex={`W = ${windowTex(n)}`} /></span>
       </div>
@@ -69,12 +81,12 @@ export function RelSetRuleCard({ config }: { config: RelSetRuleConfig }) {
           onKeys={keys}
           cornerLabel={config.cornerLabel}
           focus={focus}
-          density={n > 6 ? "dense" : "roomy"}
+          density={gridDensity}
           onFocus={setFocus}
         />
         <div className={s.panel()}>
-          <div className={s.readout({ tone: readoutTex === null ? "idle" : holds ? "member" : "outsider" })}>
-            {readoutTex === null ? <RichMathText text={config.pickPrompt} /> : <MathTex tex={readoutTex} />}
+          <div className={readoutClassName}>
+            {readoutBody}
           </div>
           <div className="space-y-1.5">
             <div className={lab.label({ size: "xs", caps: true })}>{config.iffLabel}</div>

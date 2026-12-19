@@ -17,10 +17,10 @@ import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 
 interface OpsBenchCardProps {
-  config: OpsBenchConfig;
-  members: OpsMember[];
-  names: OpsRelationNames;
-  copy: PropertiesGraphCopy;
+  readonly config: OpsBenchConfig;
+  readonly members: OpsMember[];
+  readonly names: OpsRelationNames;
+  readonly copy: PropertiesGraphCopy;
 }
 
 type Editing = "r" | "s";
@@ -57,6 +57,28 @@ export function OpsBenchCard({ config, members, names, copy }: OpsBenchCardProps
 
   const toggleIn = (list: string[], id: string) => sortMembers(domain, xor(list, [id]));
 
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const loadThisPreset = () => loadPreset(id);
+    return (
+      <button key={id} type="button" onClick={loadThisPreset} className={lab.toggle({ active: presetId === id, shape: "pill" })}>
+        {label}
+      </button>
+    );
+  });
+  const clearActive = () => { setPresetId(null); active.replace([]); };
+  const presetNote = preset ? <p className={prop.note()}><RichMathText text={preset.note} /></p> : null;
+  const editTabs = map(["r", "s"] as const, (key) => {
+    const chooseEditing = () => setEditing(key);
+    const editLabel = key === "r" ? config.editRLabel : config.editSLabel;
+    return (
+      <button key={key} type="button" onClick={chooseEditing} className={lab.segmentItem({ active: editing === key })}>
+        <RichMathText text={editLabel} />
+      </button>
+    );
+  });
+  const graphHint = selectedName ? `${copy.selectedPrefix} ${selectedName}${copy.selectedSuffix}` : copy.pickHint;
+  const toggleB = (id: string) => setB(toggleIn(b, id));
+  const toggleC = (id: string) => setC(toggleIn(c, id));
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -67,33 +89,25 @@ export function OpsBenchCard({ config, members, names, copy }: OpsBenchCardProps
 
       <div className={prop.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => loadPreset(p.id)} className={lab.toggle({ active: presetId === p.id, shape: "pill" })}>
-            {p.label}
-          </button>
-        ))}
-        <button type="button" onClick={() => { setPresetId(null); active.replace([]); }} className={lab.toggle({ shape: "pill", outlined: true })}>
+        {presetButtons}
+        <button type="button" onClick={clearActive} className={lab.toggle({ shape: "pill", outlined: true })}>
           {copy.clearLabel}
         </button>
       </div>
-      {preset && <p className={prop.note()}><RichMathText text={preset.note} /></p>}
+      {presetNote}
 
       <div className={prop.layout()}>
         <div className={prop.panel()}>
           <div className={prop.row()}>
             <span className={lab.label()}>{config.editLabel}</span>
             <div className={lab.segment()}>
-              {map(["r", "s"] as const, (key) => (
-                <button key={key} type="button" onClick={() => setEditing(key)} className={lab.segmentItem({ active: editing === key })}>
-                  <RichMathText text={key === "r" ? config.editRLabel : config.editSLabel} />
-                </button>
-              ))}
+              {editTabs}
             </div>
           </div>
           <div className={prop.graphFrame()}>
             <PropArrowGraph stalls={members} rel={active.rel} selected={active.selected} onNodeClick={draw} />
             <p className={prop.graphHint()}>
-              {selectedName ? `${copy.selectedPrefix} ${selectedName}${copy.selectedSuffix}` : copy.pickHint}
+              {graphHint}
             </p>
             <div className={prop.relationBox()}>
               <div><MathTex tex={`${names.first} = ${pairsTex(r.rel)}`} /></div>
@@ -107,8 +121,8 @@ export function OpsBenchCard({ config, members, names, copy }: OpsBenchCardProps
             b={b}
             c={c}
             onPick={setOpId}
-            onToggleB={(id) => setB(toggleIn(b, id))}
-            onToggleC={(id) => setC(toggleIn(c, id))}
+            onToggleB={toggleB}
+            onToggleC={toggleC}
           />
         </div>
         <OpsBenchResult key={operation.id} config={config} members={members} operation={operation} outcome={outcome} />

@@ -20,8 +20,12 @@ import { refl as s } from "./ReflectionsLabs.styles";
 
 type Pick = "r" | "s" | null;
 
+const TAP_SHRINK = { scale: 0.94 };
+const VERDICT_FROM = { opacity: 0, y: 8 };
+const VERDICT_TO = { opacity: 1, y: 0 };
+
 /** Experiment 1: the same order on ℕ, encoded with ⟨·,·⟩ and with ‖·,·‖, gives two different sets. */
-export function ReflEncodingCard({ config }: { config: ReflEncodingConfig }) {
+export function ReflEncodingCard({ config }: { readonly config: ReflEncodingConfig }) {
   const all = useMemo(() => orderPairs(config.numbers), [config.numbers]);
   const [keys, setKeys] = useState<string[]>(config.defaultPairs);
   const [pick, setPick] = useState<Pick>(null);
@@ -29,16 +33,48 @@ export function ReflEncodingCard({ config }: { config: ReflEncodingConfig }) {
   const pairs = pickPairs(all, keys);
   const rKeys = kuratowskiKeys(pairs);
   const sKeys = swappedKeys(pairs);
-  const equal = sameFamily(rKeys, sKeys);
+  const isEqual = sameFamily(rKeys, sKeys);
   const shared = size(sharedMembers(rKeys, sKeys));
-  const readingTex = isEmpty(pairs) ? "\\emptyset" : join(map(pairs, (p) => `${p.n} < ${p.m}`), ",\\; ");
-  const verdictTex = `R ${equal ? "=" : "\\neq"} S`;
+  const readingTex = isEmpty(pairs) ? "\\emptyset" : join(map(pairs, ({ n, m }) => `${n} < ${m}`), ",\\; ");
+  const verdictTex = `R ${isEqual ? "=" : "\\neq"} S`;
 
   function reset() {
     setKeys(config.defaultPairs);
     setPick(null);
   }
 
+  const pairButtons = all.map(({ key, n, m }) => {
+    const togglePair = () => setKeys((prev) => toggleMember(prev, key));
+    return (
+      <motion.button
+        key={key}
+        type="button"
+        whileTap={TAP_SHRINK}
+        onClick={togglePair}
+        className={lab.memberToggle({ active: keys.includes(key), shape: "mono", fill: "secondary" })}
+      >
+        <MathTex tone={mathToneOn(keys.includes(key))} tex={`${n} < ${m}`} />
+      </motion.button>
+    );
+  });
+  const crossRead = { prefix: config.crossReadPrefix, verdict: config.crossReadVerdict, tex: crossReadTex };
+  const readingNote = isEmpty(pairs) ? config.emptyNote : config.sameReadingNote;
+  const equalityIcon = isEqual ? <CheckCircle2 className={lab.resultIcon({ isEqual: true })} /> : <XCircle className={lab.resultIcon()} />;
+  const equalityBanner = isEqual ? config.equalBanner : config.differentBanner;
+  const codeButtons = (["r", "s"] as const).map((code) => {
+    const chooseCode = () => setPick(code);
+    const codeLabel = code === "r" ? config.chooseRLabel : config.chooseSLabel;
+    return (
+      <button key={code} type="button" onClick={chooseCode} className={lab.toggle({ active: pick === code, shape: "block", outlined: true })}>
+        <RichMathText text={codeLabel} />
+      </button>
+    );
+  });
+  const verdictLine = pick ? (
+    <motion.p key={pick} initial={VERDICT_FROM} animate={VERDICT_TO} className={s.verdict()}>
+      <RichMathText text={config.chooseVerdict} />
+    </motion.p>
+  ) : null;
   return (
     <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
       <div className={lab.headerRow()}>
@@ -53,17 +89,7 @@ export function ReflEncodingCard({ config }: { config: ReflEncodingConfig }) {
       <div className="space-y-2">
         <div className={lab.label({ size: "xs", caps: true })}><RichMathText text={config.pickLabel} /></div>
         <div className={s.pickRow()}>
-          {all.map((p) => (
-            <motion.button
-              key={p.key}
-              type="button"
-              whileTap={{ scale: 0.94 }}
-              onClick={() => setKeys((prev) => toggleMember(prev, p.key))}
-              className={lab.memberToggle({ active: keys.includes(p.key), shape: "mono", fill: "secondary" })}
-            >
-              <MathTex tone={mathToneOn(keys.includes(p.key))} tex={`${p.n} < ${p.m}`} />
-            </motion.button>
-          ))}
+          {pairButtons}
         </div>
       </div>
 
@@ -75,7 +101,7 @@ export function ReflEncodingCard({ config }: { config: ReflEncodingConfig }) {
           decodeHint={config.kuratowskiDecodeHint}
           pairs={pairs}
           rowTex={kuratowskiRowTex}
-          crossRead={{ prefix: config.crossReadPrefix, verdict: config.crossReadVerdict, tex: crossReadTex }}
+          crossRead={crossRead}
         />
         <ReflEncodingColumn
           code="s"
@@ -90,14 +116,14 @@ export function ReflEncodingCard({ config }: { config: ReflEncodingConfig }) {
       <div className="space-y-2">
         <div className={lab.label({ size: "xs", caps: true })}>{config.readingTitle}</div>
         <div className={s.formula()}><MathTex tex={readingTex} /></div>
-        <p className={s.hint()}><RichMathText text={isEmpty(pairs) ? config.emptyNote : config.sameReadingNote} /></p>
+        <p className={s.hint()}><RichMathText text={readingNote} /></p>
       </div>
 
-      <div className={lab.resultBanner({ isEqual: equal })}>
+      <div className={lab.resultBanner({ isEqual })}>
         <div className="flex items-center gap-2.5">
-          {equal ? <CheckCircle2 className={lab.resultIcon({ isEqual: true })} /> : <XCircle className={lab.resultIcon()} />}
+          {equalityIcon}
           <span className={text({ size: "sm", tone: "ink", weight: "semibold" })}>
-            <RichMathText text={equal ? config.equalBanner : config.differentBanner} />
+            <RichMathText text={equalityBanner} />
           </span>
         </div>
         <span className={lab.badge({ tone: "selection" })}><MathTex tex={verdictTex} /></span>
@@ -111,18 +137,10 @@ export function ReflEncodingCard({ config }: { config: ReflEncodingConfig }) {
       <div className="space-y-3">
         <p className={text({ size: "md", tone: "ink", weight: "semibold" })}><RichMathText text={config.choosePrompt} /></p>
         <div className={s.choiceRow()}>
-          {(["r", "s"] as const).map((code) => (
-            <button key={code} type="button" onClick={() => setPick(code)} className={lab.toggle({ active: pick === code, shape: "block", outlined: true })}>
-              <RichMathText text={code === "r" ? config.chooseRLabel : config.chooseSLabel} />
-            </button>
-          ))}
+          {codeButtons}
           <button type="button" onClick={reset} className={lab.toggle({ shape: "pill" })}>{config.resetLabel}</button>
         </div>
-        {pick && (
-          <motion.p key={pick} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={s.verdict()}>
-            <RichMathText text={config.chooseVerdict} />
-          </motion.p>
-        )}
+        {verdictLine}
       </div>
     </section>
   );

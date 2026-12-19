@@ -10,59 +10,71 @@ import { lab } from "./lab.styles";
 import { refl as s } from "./ReflectionsLabs.styles";
 
 interface ReflWildChainProps {
-  config: ReflMembershipConfig;
-  step: number;
-  onAdvance: () => void;
+  readonly config: ReflMembershipConfig;
+  readonly step: number;
+  readonly onAdvance: () => void;
 }
+
+const CHIP_FROM = { opacity: 0, scale: 0.85 };
+const CHIP_TO = { opacity: 1, scale: 1 };
+const STEP_FROM = { opacity: 0, x: -10 };
+const STEP_TO = { opacity: 1, x: 0 };
+const VERDICT_FROM = { opacity: 0, y: 10 };
+const VERDICT_TO = { opacity: 1, y: 0 };
 
 /** "Without a fence": collecting every ⟨x, y⟩ with x ∈ y forces the collection to hold pairs about itself. */
 export function ReflWildChain({ config, step, onAdvance }: ReflWildChainProps) {
   const total = size(config.wildSteps);
-  const done = step >= total;
+  const isDone = step >= total;
   const shown = take(config.wildSteps, step);
 
+  const doneBadge = isDone ? <span className={lab.badge({ tone: "solid" })}><RichMathText text={config.wildBadge} /></span> : null;
+  const ledgerChips = shown.map(({ tex }, idx) => (
+    <motion.span
+      key={tex}
+      initial={CHIP_FROM}
+      animate={CHIP_TO}
+      className={s.ledgerChip({ final: isDone && idx === total - 1 })}
+    >
+      <MathTex tex={tex} />
+    </motion.span>
+  ));
+  const chainSteps = shown.map(({ text }, idx) => (
+    <motion.li key={text} initial={STEP_FROM} animate={STEP_TO} className={s.chainStep({ final: idx === total - 1 })}>
+      <span className={s.chainIndex()}>{idx + 1}</span>
+      <span><RichMathText text={text} /></span>
+    </motion.li>
+  ));
+  const advanceLabel = step === 0 ? config.wildStartLabel : config.wildNextLabel;
+  const verdictLine = isDone ? (
+    <motion.p initial={VERDICT_FROM} animate={VERDICT_TO} className={s.verdict()}>
+      <RichMathText text={config.wildVerdict} />
+    </motion.p>
+  ) : null;
   return (
     <div className="space-y-3">
       <div className={lab.headerRow()}>
         <div className={lab.label({ size: "xs", caps: true })}><RichMathText text={config.wildTitle} /></div>
-        {done && <span className={lab.badge({ tone: "solid" })}><RichMathText text={config.wildBadge} /></span>}
+        {doneBadge}
       </div>
       <p className={s.hint()}><RichMathText text={config.wildIntro} /></p>
       <div className={s.formula()}><MathTex tex={config.wildFormulaTex} /></div>
 
       <div className={s.ledger()}>
         <AnimatePresence initial={false}>
-          {shown.map((w, idx) => (
-            <motion.span
-              key={w.tex}
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className={s.ledgerChip({ final: done && idx === total - 1 })}
-            >
-              <MathTex tex={w.tex} />
-            </motion.span>
-          ))}
+          {ledgerChips}
         </AnimatePresence>
       </div>
 
       <ol className={s.chain()}>
-        {shown.map((w, idx) => (
-          <motion.li key={w.text} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className={s.chainStep({ final: idx === total - 1 })}>
-            <span className={s.chainIndex()}>{idx + 1}</span>
-            <span><RichMathText text={w.text} /></span>
-          </motion.li>
-        ))}
+        {chainSteps}
       </ol>
 
-      <button type="button" onClick={onAdvance} disabled={done} className={lab.toggle({ active: !done, shape: "pill" })}>
-        <RichMathText text={step === 0 ? config.wildStartLabel : config.wildNextLabel} />
+      <button type="button" onClick={onAdvance} disabled={isDone} className={lab.toggle({ active: !isDone, shape: "pill" })}>
+        <RichMathText text={advanceLabel} />
       </button>
 
-      {done && (
-        <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={s.verdict()}>
-          <RichMathText text={config.wildVerdict} />
-        </motion.p>
-      )}
+      {verdictLine}
     </div>
   );
 }

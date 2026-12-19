@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { compact, filter, flatMap, forEach, map, times } from "lodash-es";
+import { castArray, compact, filter, flatMap, forEach, map, times } from "lodash-es";
 import type { KonigKnot } from "./tre-konig-math";
 import { GROUND, TRUNK, banyanLayout, frameOf, type BanyanFrame } from "./tre-banyan-layout";
 import { makeMarkSprite } from "./tre-banyan-label";
@@ -8,24 +8,24 @@ import { addAll } from "@/lib/three-add";
 export const BARK = new THREE.Color(0x7a5a3c);
 
 export interface KnotRig {
-  id: string;
-  mat: THREE.MeshStandardMaterial;
-  body: THREE.Mesh;
+  readonly id: string;
+  readonly mat: THREE.MeshStandardMaterial;
+  readonly body: THREE.Mesh;
 }
 
 export interface TwigRig {
   /** The child the twig leads up to. */
-  id: string;
-  mat: THREE.MeshStandardMaterial;
+  readonly id: string;
+  readonly mat: THREE.MeshStandardMaterial;
 }
 
 export interface BanyanRig {
-  knots: KnotRig[];
-  twigs: TwigRig[];
+  readonly knots: KnotRig[];
+  readonly twigs: TwigRig[];
   /** Knots the player may click (children of the tip, or the fan's first knots). */
-  targets: THREE.Object3D[];
+  readonly targets: THREE.Object3D[];
   /** What the camera should keep in view, in canopy coordinates. */
-  frame: BanyanFrame;
+  readonly frame: BanyanFrame;
 }
 
 export function addBanyanLights(scene: THREE.Scene) {
@@ -60,14 +60,17 @@ function makeFoot() {
   return [ground, trunk, ...roots];
 }
 
+const disposeMaterial = (material: THREE.Material) => {
+  if ("map" in material && material.map instanceof THREE.Texture) material.map.dispose();
+  material.dispose();
+};
+
 /** Disposes everything inside the canopy (each rebuild makes fresh geometry, materials and labels). */
 export function clearCanopy(canopy: THREE.Group) {
-  const meshes = flatMap(canopy.children, (c) => [c, ...c.children]) as THREE.Mesh[];
-  forEach(meshes, (m) => {
-    if (!(m instanceof THREE.Sprite)) m.geometry?.dispose();
-    const mat = m.material as THREE.MeshStandardMaterial | undefined;
-    mat?.map?.dispose();
-    mat?.dispose();
+  const parts = flatMap(canopy.children, (part) => [part, ...part.children]);
+  forEach(parts, (part) => {
+    if (part instanceof THREE.Mesh) part.geometry.dispose();
+    if (part instanceof THREE.Mesh || part instanceof THREE.Sprite) forEach(castArray(part.material), disposeMaterial);
   });
   canopy.clear();
 }
@@ -79,32 +82,32 @@ export function fillCanopy(canopy: THREE.Group, knots: KonigKnot[], marks: Recor
   addAll(canopy, ...makeFoot());
 
   const twigs = compact(
-    map(knots, (k) => {
-      if (k.parent === null) return null;
+    map(knots, ({ parent, id, depth }) => {
+      if (parent === null) return null;
       const mat = new THREE.MeshStandardMaterial({ color: BARK.clone(), roughness: 0.85 });
-      canopy.add(makeTwig(vec(k.parent), vec(k.id), Math.max(0.035, 0.11 * 0.9 ** k.depth), mat));
-      return { id: k.id, mat };
+      canopy.add(makeTwig(vec(parent), vec(id), Math.max(0.035, 0.11 * 0.9 ** depth), mat));
+      return { id, mat };
     })
   );
-  const knotRigs = map(knots, (k) => {
+  const knotRigs = map(knots, ({ isChoice, id }) => {
     const mat = new THREE.MeshStandardMaterial({ color: BARK.clone(), roughness: 0.6 });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(k.choice ? 0.2 : 0.14, 20, 14), mat);
-    body.position.copy(vec(k.id));
-    body.userData.knotId = k.id;
+    const body = new THREE.Mesh(new THREE.SphereGeometry(isChoice ? 0.2 : 0.14, 20, 14), mat);
+    body.position.copy(vec(id));
+    body.userData.knotId = id;
     body.castShadow = true;
     canopy.add(body);
-    const mark = marks[k.id];
+    const mark = marks[id];
     if (mark !== undefined) {
       const sprite = makeMarkSprite(mark);
-      sprite.position.copy(vec(k.id));
+      sprite.position.copy(vec(id));
       canopy.add(sprite);
     }
-    return { id: k.id, mat, body };
+    return { id, mat, body };
   });
   return {
     knots: knotRigs,
     twigs,
-    targets: map(filter(knotRigs, (r) => marks[r.id] !== undefined), "body"),
+    targets: map(filter(knotRigs, ({ id }) => marks[id] !== undefined), "body"),
     frame: frameOf(knots, spots),
   };
 }

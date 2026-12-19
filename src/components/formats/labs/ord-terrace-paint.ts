@@ -8,8 +8,8 @@ export type StoneTone = "idle" | "picked" | "above" | "below" | "apart";
 export type StairTone = "idle" | "lit" | "dim";
 
 export interface TerraceTones {
-  stones: Record<string, StoneTone>;
-  stairs: Record<string, StairTone>;
+  readonly stones: Record<string, StoneTone>;
+  readonly stairs: Record<string, StairTone>;
 }
 
 export const stairKey = (from: string, to: string) => `${from}>${to}`;
@@ -30,7 +30,7 @@ export function terraceTones(p: Poset, selected: string | null): TerraceTones {
       .with(null, () => "idle" as const)
       .otherwise((s) => (p.leq(s, u) || p.leq(v, s) ? ("lit" as const) : ("dim" as const)));
   return {
-    stones: fromPairs(map(p.nodes, (n) => [n.id, stoneTone(n.id)])),
+    stones: fromPairs(map(p.nodes, ({ id }) => [id, stoneTone(id)])),
     stairs: fromPairs(map(covers(p), ([u, v]) => [stairKey(u, v), stairTone(u, v)])),
   };
 }
@@ -52,19 +52,19 @@ const STAIR_COLORS: Record<StairTone, THREE.Color> = {
 /** Eases every stone and stairway towards its colour; the picked stone glows with a slow pulse. */
 export function paintTerrace(rig: TerraceRig | null, tones: TerraceTones, elapsed: number) {
   if (!rig) return;
-  forEach(rig.stones, (s) => {
-    const tone = tones.stones[s.id] ?? "idle";
-    s.mat.color.lerp(STONE_COLORS[tone], 0.18);
-    s.mat.emissive.copy(STONE_COLORS[tone]);
-    s.mat.emissiveIntensity = match(tone)
+  forEach(rig.stones, ({ id, mat }) => {
+    const tone = tones.stones[id] ?? "idle";
+    mat.color.lerp(STONE_COLORS[tone], 0.18);
+    mat.emissive.copy(STONE_COLORS[tone]);
+    mat.emissiveIntensity = match(tone)
       .with("picked", () => 0.35 + Math.sin(elapsed * 3) * 0.15)
       .with("above", "below", () => 0.18)
       .otherwise(() => 0);
   });
-  forEach(rig.stairs, (st) => {
-    const tone = tones.stairs[stairKey(st.from, st.to)] ?? "idle";
-    st.mat.color.lerp(STAIR_COLORS[tone], 0.18);
-    st.mat.emissive.copy(STAIR_COLORS[tone]);
-    st.mat.emissiveIntensity = tone === "lit" ? 0.3 : 0;
+  forEach(rig.stairs, ({ from, to, mat }) => {
+    const tone = tones.stairs[stairKey(from, to)] ?? "idle";
+    mat.color.lerp(STAIR_COLORS[tone], 0.18);
+    mat.emissive.copy(STAIR_COLORS[tone]);
+    mat.emissiveIntensity = tone === "lit" ? 0.3 : 0;
   });
 }

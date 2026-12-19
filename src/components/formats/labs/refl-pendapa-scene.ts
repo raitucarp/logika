@@ -3,8 +3,8 @@ import { flatMap, forEach } from "lodash-es";
 import { addAll } from "@/lib/three-add";
 
 export interface PendapaLantern {
-  bulbMat: THREE.MeshStandardMaterial;
-  light: THREE.PointLight;
+  readonly bulbMat: THREE.MeshStandardMaterial;
+  readonly light: THREE.PointLight;
 }
 
 /** Table top height: tiles stand on it. */

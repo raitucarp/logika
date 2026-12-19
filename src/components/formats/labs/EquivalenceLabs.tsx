@@ -14,11 +14,12 @@ export function EquivalenceLabs({
   config,
   challenge,
 }: {
-  config?: EquivalenceLabConfig;
-  challenge?: LabChallengeConfig;
+  readonly config?: EquivalenceLabConfig;
+  readonly challenge?: LabChallengeConfig;
 }) {
   if (!config) return null;
 
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <EqvCloserCard
@@ -30,7 +31,7 @@ export function EquivalenceLabs({
       />
       <EqvRemainderCard config={config.remainder} />
       <EqvVillage3DCard config={config.village} houses={config.houses} classCopy={config.classes} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

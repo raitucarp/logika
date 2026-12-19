@@ -9,12 +9,12 @@ import { lab } from "./lab.styles";
 
 interface RelSetMat3DProps {
   /** Row/column labels (the same set on both axes). */
-  labels: string[];
-  raisedKeys: string[];
-  missKey: string | null;
-  hint: string;
-  onHover: (key: string | null) => void;
-  onPick: (key: string) => void;
+  readonly labels: string[];
+  readonly raisedKeys: string[];
+  readonly missKey: string | null;
+  readonly hint: string;
+  readonly onHover: (key: string | null) => void;
+  readonly onPick: (key: string) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -45,7 +45,7 @@ export function RelSetMat3D({ labels, raisedKeys, missKey, hint, onHover, onPick
         camera,
         targets: map(rig.tiles, "mesh"),
         state: orbitRef.current,
-        readKey: (obj) => (typeof obj.userData.key === "string" ? (obj.userData.key as string) : null),
+        readKey: ({ userData: { key } }) => (typeof key === "string" ? key : null),
         onHover: (k) => {
           hoverRef.current = k;
           onHoverRef.current(k);

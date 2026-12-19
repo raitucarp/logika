@@ -15,7 +15,7 @@ import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 
 /** Lab 1: draw lines of descent between seven knots and check, demand by demand, whether they form a tree. */
-export function TreCheckerCard({ config }: { config: TreesCheckerConfig }) {
+export function TreCheckerCard({ config }: { readonly config: TreesCheckerConfig }) {
   const ids = useMemo(() => map(config.nodes, "id"), [config.nodes]);
   const [links, setLinks] = useState(config.startLinks);
   const [selected, setSelected] = useState<string | null>(null);
@@ -28,7 +28,7 @@ export function TreCheckerCard({ config }: { config: TreesCheckerConfig }) {
   const earned = countBy(report.verdicts, { status: "holds" }).true ?? 0;
   const preset = find(config.presets, { id: presetId ?? "" });
   const selectedName = find(config.nodes, { id: selected ?? "" })?.name;
-  const branchCount = branchesOf({ nodes: map(config.nodes, (n) => ({ id: n.id, label: n.id, name: n.name })), links: reject(links, (l) => isShortcut(ids, report.leq, l)) }).length;
+  const branchCount = branchesOf({ nodes: map(config.nodes, ({ id, name }) => ({ id, label: id, name })), links: reject(links, (l) => isShortcut(ids, report.leq, l)) }).length;
   const verdict = report.isTree
     ? fillTemplate(config.treeVerdict, { r: report.root ?? "", n: String(branchCount) })
     : config.notTreeVerdict;
@@ -59,6 +59,19 @@ export function TreCheckerCard({ config }: { config: TreesCheckerConfig }) {
     setLinks([]);
   };
 
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const loadThisPreset = () => loadPreset(id);
+    return (
+      <button key={id} type="button" onClick={loadThisPreset} className={lab.toggle({ active: presetId === id, shape: "pill" })}>
+        {label}
+      </button>
+    );
+  });
+  const presetNote = preset ? <p className={prop.note()}><RichMathText text={preset.note} /></p> : null;
+  const treeRoot = report.isTree ? report.root : null;
+  const graphHint = selectedName ? `${config.selectedPrefix} ${selectedName}${config.selectedSuffix}` : config.pickHint;
+  const shortcutNote = !isEmpty(shortcuts) ? <p className={prop.note()}><RichMathText text={config.shortcutNote} /></p> : null;
+  const verdictClassName = prop.detail({ tone: report.isTree ? "holds" : "breaks" });
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div className={lab.headerRow()}>
@@ -72,16 +85,12 @@ export function TreCheckerCard({ config }: { config: TreesCheckerConfig }) {
 
       <div className={prop.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => loadPreset(p.id)} className={lab.toggle({ active: presetId === p.id, shape: "pill" })}>
-            {p.label}
-          </button>
-        ))}
+        {presetButtons}
         <button type="button" onClick={clear} className={lab.toggle({ shape: "pill", outlined: true })}>
           {config.clearLabel}
         </button>
       </div>
-      {preset && <p className={prop.note()}><RichMathText text={preset.note} /></p>}
+      {presetNote}
 
       <div className={prop.layout()}>
         <div className={prop.graphFrame()}>
@@ -92,22 +101,22 @@ export function TreCheckerCard({ config }: { config: TreesCheckerConfig }) {
             witnessKnots={focus.knots}
             witnessLines={focus.lines}
             shortcuts={shortcuts}
-            root={report.isTree ? report.root : null}
+            root={treeRoot}
             onNodeClick={clickKnot}
           />
           <p className={prop.graphHint()}>
-            {selectedName ? `${config.selectedPrefix} ${selectedName}${config.selectedSuffix}` : config.pickHint}
+            {graphHint}
           </p>
           <div className={prop.relationBox()}>
             <MathTex tex={fillTemplate(config.orderCountTex, { n: String(orderSize(ids, report.leq)) })} />
           </div>
           <p className={prop.graphHint()}><RichMathText text={config.orderNote} /></p>
-          {!isEmpty(shortcuts) && <p className={prop.note()}><RichMathText text={config.shortcutNote} /></p>}
+          {shortcutNote}
         </div>
         <div className={prop.panel()}>
           <span className={lab.label()}>{config.conditionsLabel}</span>
           <TreCheckList config={config} verdicts={report.verdicts} root={report.root} />
-          <p className={prop.detail({ tone: report.isTree ? "holds" : "breaks" })}><RichMathText text={verdict} /></p>
+          <p className={verdictClassName}><RichMathText text={verdict} /></p>
         </div>
       </div>
     </section>

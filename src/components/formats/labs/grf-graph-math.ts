@@ -5,33 +5,33 @@ import type { GraphEdge, GraphHarbor } from "@/data/schema/graphs-lab";
 /** Stable key of an edge, also used for 3D picking: "1>2". */
 export const edgeKey = ({ from, to }: GraphEdge) => `${from}>${to}`;
 
-export const sameEdge = (a: GraphEdge, b: GraphEdge) => a.from === b.from && a.to === b.to;
+export const sameEdge = ({ from, to }: GraphEdge, b: GraphEdge) => from === b.from && to === b.to;
 
 export const hasEdge = (edges: GraphEdge[], from: string, to: string) =>
   some(edges, (e) => e.from === from && e.to === to);
 
 /** Lists edges row by row in the order of the harbours (⟨1,1⟩, ⟨1,2⟩, …, ⟨2,1⟩, …). */
 export const sortEdges = (order: string[], edges: GraphEdge[]) =>
-  sortBy(edges, (e) => indexOf(order, e.from) * order.length + indexOf(order, e.to));
+  sortBy(edges, ({ from, to }) => indexOf(order, from) * order.length + indexOf(order, to));
 
 /** Adds ⟨from, to⟩ if absent, removes it if present. */
 export const toggleEdge = (order: string[], edges: GraphEdge[], from: string, to: string): GraphEdge[] =>
   sortEdges(order, hasEdge(edges, from, to) ? reject(edges, { from, to }) : [...edges, { from, to }]);
 
 /** Arrows leaving v (its loop included). */
-export const outEdges = (edges: GraphEdge[], v: string) => filter(edges, (e) => e.from === v);
+export const outEdges = (edges: GraphEdge[], v: string) => filter(edges, ({ from }) => from === v);
 
 /** Arrows arriving at v (its loop included). */
-export const inEdges = (edges: GraphEdge[], v: string) => filter(edges, (e) => e.to === v);
+export const inEdges = (edges: GraphEdge[], v: string) => filter(edges, ({ to }) => to === v);
 
-export const loopsOf = (edges: GraphEdge[]) => filter(edges, (e) => e.from === e.to);
+export const loopsOf = (edges: GraphEdge[]) => filter(edges, ({ from, to }) => from === to);
 
 /** Vertices that no arrow touches: what a graph can have and a bare relation cannot show. */
 export const isolatedOf = (vertices: string[], edges: GraphEdge[]) =>
-  reject(vertices, (v) => some(edges, (e) => e.from === v || e.to === v));
+  reject(vertices, (v) => some(edges, ({ from, to }) => from === v || to === v));
 
 /** Can v leave V without breaking E ⊆ V²? Only when no arrow touches it. */
-export const canDrop = (edges: GraphEdge[], v: string) => !some(edges, (e) => e.from === v || e.to === v);
+export const canDrop = (edges: GraphEdge[], v: string) => !some(edges, ({ from, to }) => from === v || to === v);
 
 /** Toggles a harbour in V, keeping the harbour order; refuses (returns null) when E ⊆ V² would break. */
 export const toggleVertex = (order: string[], vertices: string[], edges: GraphEdge[], v: string): string[] | null =>
@@ -42,8 +42,8 @@ export const toggleVertex = (order: string[], vertices: string[], edges: GraphEd
 
 /** How far an attempt is from a target edge set. */
 export interface EdgeDiff {
-  missing: GraphEdge[];
-  extra: GraphEdge[];
+  readonly missing: GraphEdge[];
+  readonly extra: GraphEdge[];
 }
 
 export const diffEdges = (target: GraphEdge[], attempt: GraphEdge[]): EdgeDiff => ({
@@ -59,25 +59,25 @@ export const sameEdges = (a: GraphEdge[], b: GraphEdge[]) => {
 /** Colour role of an arrow while one harbour is picked. */
 export type LaneTone = "idle" | "out" | "in" | "loop" | "dim";
 
-export const laneTone = (picked: string | null, e: GraphEdge): LaneTone =>
+export const laneTone = (picked: string | null, { from, to }: GraphEdge): LaneTone =>
   match(picked)
     .with(null, () => "idle" as const)
     .otherwise((v) =>
-      match({ out: e.from === v, inn: e.to === v })
-        .with({ out: true, inn: true }, () => "loop" as const)
-        .with({ out: true }, () => "out" as const)
-        .with({ inn: true }, () => "in" as const)
+      match({ isOutgoing: from === v, isIncoming: to === v })
+        .with({ isOutgoing: true, isIncoming: true }, () => "loop" as const)
+        .with({ isOutgoing: true }, () => "out" as const)
+        .with({ isIncoming: true }, () => "in" as const)
         .otherwise(() => "dim" as const)
     );
 
 /** Cell keys "i-j" (row i = from, column j = to) of the edges, over the listed vertices. */
 export const edgesToKeys = (vertices: string[], edges: GraphEdge[]) =>
   map(
-    filter(edges, (e) => includes(vertices, e.from) && includes(vertices, e.to)),
-    (e) => `${indexOf(vertices, e.from)}-${indexOf(vertices, e.to)}`
+    filter(edges, ({ from, to }) => includes(vertices, from) && includes(vertices, to)),
+    ({ from, to }) => `${indexOf(vertices, from)}-${indexOf(vertices, to)}`
   );
 
-export const pairTex = (e: GraphEdge) => `\\langle ${e.from}, ${e.to} \\rangle`;
+export const pairTex = ({ from, to }: GraphEdge) => `\\langle ${from}, ${to} \\rangle`;
 
 const setTex = (items: string[]) => (isEmpty(items) ? "\\emptyset" : `\\{${join(items, ", ")}\\}`);
 

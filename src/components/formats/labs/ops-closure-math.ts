@@ -6,10 +6,10 @@ import { hasPair, minus, product, sortPairs, type Pair, type Route } from "./ops
 
 /** One row of the stepper: Rⁿ, the pairs it adds to the running union, and that union so far. */
 export interface PowerStep {
-  n: number;
-  power: Pair[];
-  fresh: Pair[];
-  union: Pair[];
+  readonly n: number;
+  readonly power: Pair[];
+  readonly fresh: Pair[];
+  readonly union: Pair[];
 }
 
 const MAX_STEPS = 12;
@@ -21,18 +21,18 @@ const MAX_STEPS = 12;
  */
 export function powerSteps(domain: string[], rel: Pair[]): PowerStep[] {
   const first: PowerStep = { n: 1, power: sortPairs(domain, rel), fresh: sortPairs(domain, rel), union: sortPairs(domain, rel) };
-  const grow = (steps: PowerStep[]): PowerStep[] => {
-    const prev = last(steps) as PowerStep;
-    if (isEmpty(prev.fresh) || steps.length >= MAX_STEPS) return steps;
-    const power = product(domain, prev.power, rel);
-    const fresh = minus(power, prev.union);
-    return grow([...steps, { n: prev.n + 1, power, fresh, union: sortPairs(domain, [...prev.union, ...fresh]) }]);
+  const grow = (steps: PowerStep[], latest: PowerStep): PowerStep[] => {
+    if (isEmpty(latest.fresh) || steps.length >= MAX_STEPS) return steps;
+    const power = product(domain, latest.power, rel);
+    const fresh = minus(power, latest.union);
+    const next: PowerStep = { n: latest.n + 1, power, fresh, union: sortPairs(domain, [...latest.union, ...fresh]) };
+    return grow([...steps, next], next);
   };
-  return grow([first]);
+  return grow([first], first);
 }
 
 /** R⁺ = ⋃ Rⁿ for n ≥ 1. */
-export const transitiveClosure = (domain: string[], rel: Pair[]): Pair[] => (last(powerSteps(domain, rel)) as PowerStep).union;
+export const transitiveClosure = (domain: string[], rel: Pair[]): Pair[] => last(powerSteps(domain, rel))?.union ?? [];
 
 /** A chain x → y → z of the relation whose shortcut ⟨x, z⟩ is missing, or `null` when it is transitive. */
 export function brokenChain(domain: string[], rel: Pair[]): Route | null {
@@ -56,17 +56,17 @@ export function pullVerdict(domain: string[], rel: Pair[], closure: Pair[], pull
 
 /** The step where the union stopped growing (the first row with nothing fresh), if it has been reached. */
 export const stopStep = (steps: PowerStep[], shown: number): PowerStep | undefined =>
-  find(steps.slice(0, shown), (s) => isEmpty(s.fresh));
+  find(steps.slice(0, shown), ({ fresh }) => isEmpty(fresh));
 
 /** Spotlight of the stepper graph: a pulled thread's verdict, else the pairs the latest power added, else all lit. */
-export const closureFocus = (verdict: PullVerdict | null, stopped: boolean, latest: PowerStep): GraphFocus | null =>
-  match({ verdict, stopped, first: latest.n === 1 })
-    .with({ verdict: { kind: "breaks" } }, ({ verdict: v }) => ({
-      present: [[v.chain.x, v.chain.y], [v.chain.y, v.chain.z]] as Pair[],
-      missing: [v.pair],
-      holds: false,
+export const closureFocus = (verdict: PullVerdict | null, hasStopped: boolean, { n, fresh }: PowerStep): GraphFocus | null =>
+  match({ verdict, hasStopped, isFirst: n === 1 })
+    .with({ verdict: { kind: "breaks" } }, ({ verdict: { chain: { x, y, z }, pair } }): GraphFocus => ({
+      present: [[x, y], [y, z]],
+      missing: [pair],
+      isHolding: false,
     }))
-    .with({ verdict: { kind: "own" } }, ({ verdict: v }) => ({ present: [v.pair], missing: [], holds: false }))
-    .with({ stopped: true }, () => ({ present: [], missing: [], holds: true }))
-    .with({ first: true }, () => null)
-    .otherwise(() => ({ present: latest.fresh, missing: [], holds: false }));
+    .with({ verdict: { kind: "own" } }, ({ verdict: { pair } }) => ({ present: [pair], missing: [], isHolding: false }))
+    .with({ hasStopped: true }, () => ({ present: [], missing: [], isHolding: true }))
+    .with({ isFirst: true }, () => null)
+    .otherwise(() => ({ present: fresh, missing: [], isHolding: false }));

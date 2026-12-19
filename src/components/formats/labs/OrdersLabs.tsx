@@ -10,8 +10,9 @@ import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
 /** Labs of the "urutan" topic: order classifier, Hasse-diagram explorer, 3D stepped sanctuary. */
-export function OrdersLabs({ config, challenge }: { config?: OrdersLabConfig; challenge?: LabChallengeConfig }) {
+export function OrdersLabs({ config, challenge }: { readonly config?: OrdersLabConfig; readonly challenge?: LabChallengeConfig }) {
   if (!config) return null;
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <OrdClassifierCard
@@ -23,7 +24,7 @@ export function OrdersLabs({ config, challenge }: { config?: OrdersLabConfig; ch
       />
       <OrdHasseCard config={config.hasse} />
       <OrdTerrace3DCard config={config.terrace} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

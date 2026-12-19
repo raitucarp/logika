@@ -10,15 +10,15 @@ const MAT_TOP = 0;
 const LIFT = 3.6;
 
 export interface MatTile {
-  key: string;
-  diagonal: boolean;
-  mesh: THREE.Mesh;
+  readonly key: string;
+  readonly isDiagonal: boolean;
+  readonly mesh: THREE.Mesh;
   h: number;
 }
 
 export interface MatRig {
-  tiles: MatTile[];
-  mats: Record<"flat" | "raised" | "diagonal" | "hover" | "miss", THREE.MeshPhysicalMaterial>;
+  readonly tiles: MatTile[];
+  readonly mats: Record<"flat" | "raised" | "diagonal" | "hover" | "miss", THREE.MeshPhysicalMaterial>;
 }
 
 /** Pandan-leaf weave: alternating over/under strands drawn on a small canvas. */
@@ -31,11 +31,12 @@ function weaveTexture() {
     ctx.fillRect(0, 0, 128, 128);
     forEach(range(8), (r) =>
       forEach(range(8), (c) => {
-        const over = (r + c) % 2 === 0;
-        ctx.fillStyle = over ? "#d9bd80" : "#b38f52";
+        const isOver = (r + c) % 2 === 0;
+        ctx.fillStyle = isOver ? "#d9bd80" : "#b38f52";
         ctx.fillRect(c * 16 + 1, r * 16 + 1, 14, 14);
         ctx.fillStyle = "rgba(90,60,20,0.25)";
-        ctx.fillRect(over ? c * 16 + 1 : c * 16 + 7, over ? r * 16 + 7 : r * 16 + 1, over ? 14 : 2, over ? 2 : 14);
+        if (isOver) ctx.fillRect(c * 16 + 1, r * 16 + 7, 14, 2);
+        else ctx.fillRect(c * 16 + 7, r * 16 + 1, 2, 14);
       })
     );
   }
@@ -87,7 +88,7 @@ export function buildMatScene(scene: THREE.Scene, root: THREE.Group, labels: str
       mesh.position.set(offset(count, j), MAT_TOP + TILE_H / 2, offset(count, i));
       mesh.userData.key = cellKey(i, j);
       root.add(mesh);
-      return { key: cellKey(i, j), diagonal: i === j, mesh, h: 0 };
+      return { key: cellKey(i, j), isDiagonal: i === j, mesh, h: 0 };
     })
   );
 
@@ -108,13 +109,17 @@ export function buildMatScene(scene: THREE.Scene, root: THREE.Group, labels: str
 
 /** Ease every tile toward raised (in the relation) or flat, and dye it for its state. */
 export function stepMat(rig: MatRig, raised: Set<string>, hover: string | null, miss: string | null) {
-  forEach(rig.tiles, (t) => {
-    const on = raised.has(t.key);
-    t.h += ((on ? 1 : 0) - t.h) * 0.14;
-    const sy = 1 + t.h * LIFT;
-    t.mesh.scale.y = sy;
-    t.mesh.position.y = MAT_TOP + (TILE_H * sy) / 2;
-    const dye = on ? (t.diagonal ? rig.mats.diagonal : rig.mats.raised) : rig.mats.flat;
-    t.mesh.material = t.key === miss ? rig.mats.miss : t.key === hover ? rig.mats.hover : dye;
+  forEach(rig.tiles, (tile) => {
+    const { key, mesh, isDiagonal } = tile;
+    const isOn = raised.has(key);
+    const restHeight = isOn ? 1 : 0;
+    tile.h += (restHeight - tile.h) * 0.14;
+    const sy = 1 + tile.h * LIFT;
+    mesh.scale.y = sy;
+    mesh.position.y = MAT_TOP + (TILE_H * sy) / 2;
+    const raisedDye = isDiagonal ? rig.mats.diagonal : rig.mats.raised;
+    const dye = isOn ? raisedDye : rig.mats.flat;
+    const restingDye = key === hover ? rig.mats.hover : dye;
+    mesh.material = key === miss ? rig.mats.miss : restingDye;
   });
 }

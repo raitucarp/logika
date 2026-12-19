@@ -13,17 +13,18 @@ export function RelationSetLabs({
   config,
   challenge,
 }: {
-  config?: RelationSetLabConfig;
-  challenge?: LabChallengeConfig;
+  readonly config?: RelationSetLabConfig;
+  readonly challenge?: LabChallengeConfig;
 }) {
   if (!config) return null;
 
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <RelSetGridCard config={config.grid} />
       <RelSetRuleCard config={config.rule} />
       <RelSetMatCard config={config.mat} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

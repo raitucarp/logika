@@ -11,12 +11,12 @@ import { attachOrbitPick, createOrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface ReflPendapa3DProps {
-  row: ReflTile[];
-  rowKey: string;
-  status: ReflRowStatus;
-  hint: string;
-  tag: string;
-  onRemove: (slot: number) => void;
+  readonly row: ReflTile[];
+  readonly rowKey: string;
+  readonly status: ReflRowStatus;
+  readonly hint: string;
+  readonly tag: string;
+  readonly onRemove: (slot: number) => void;
 }
 
 /** The pendapa table: word blocks in a row, a lantern that lights only for a real sentence. */
@@ -38,7 +38,7 @@ export function ReflPendapa3D({ row, rowKey, status, hint, tag, onRemove }: Refl
         camera,
         targets: rig.tiles,
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.slot === "number" ? (obj.userData.slot as number) : null),
+        readKey: ({ userData: { slot } }: THREE.Object3D) => (typeof slot === "number" ? slot : null),
         onHover: () => undefined,
         onPick: (slot) => onRemoveRef.current(slot),
       });

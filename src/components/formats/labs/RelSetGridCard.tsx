@@ -18,20 +18,20 @@ const withinSize = (keys: string[], n: number) =>
   filter(keys, (k) => Math.max(...map(k.split("-"), Number)) < n);
 
 /** Experiment 1 · dye the cells of A × A by hand or by preset and read the relation as a set of pairs. */
-export function RelSetGridCard({ config }: { config: RelSetGridConfig }) {
+export function RelSetGridCard({ config }: { readonly config: RelSetGridConfig }) {
   const [n, setN] = useState(Math.min(4, config.elements.length));
   const [mode, setMode] = useState<Mode>("less");
   const [custom, setCustom] = useState<string[]>([]);
   const [focus, setFocus] = useState<GridCell>(null);
 
   const labels = take(config.elements, n);
-  const preset = find(config.presets, (p) => p.id === mode);
+  const preset = find(config.presets, ({ id }) => id === mode);
   const keys = preset ? relationKeys(n, presetTest(preset.id)) : withinSize(custom, n);
   const symbol = preset ? preset.symbolTex : config.customSymbolTex;
-  const matched = preset ? undefined : find(config.presets, (p) => sameRelation(keys, relationKeys(n, presetTest(p.id))));
-  const focusIn = focus !== null && keys.includes(cellKey(focus.i, focus.j));
+  const matched = preset ? undefined : find(config.presets, ({ id }) => sameRelation(keys, relationKeys(n, presetTest(id))));
+  const isFocusInside = focus !== null && keys.includes(cellKey(focus.i, focus.j));
   const readoutTex = focus
-    ? fillTex(focusIn ? config.inTemplate : config.outTemplate, { x: labels[focus.i], y: labels[focus.j], R: symbol })
+    ? fillTex(isFocusInside ? config.inTemplate : config.outTemplate, { x: labels[focus.i], y: labels[focus.j], R: symbol })
     : null;
 
   const toggle = (i: number, j: number) => {
@@ -43,6 +43,33 @@ export function RelSetGridCard({ config }: { config: RelSetGridConfig }) {
     setMode("custom");
   };
 
+  const sizeButtons = map(range(1, config.elements.length + 1), (k) => {
+    const chooseSize = () => setN(k);
+    return (
+      <button key={k} type="button" onClick={chooseSize} className={lab.toggle({ active: n === k, shape: "circle" })}>
+        {k}
+      </button>
+    );
+  });
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const choosePreset = () => setMode(id);
+    return (
+      <button key={id} type="button" onClick={choosePreset} className={lab.toggle({ active: mode === id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const chooseCustom = () => setMode("custom");
+  const focusTone = isFocusInside ? "member" : "outsider";
+  const readoutClassName = s.readout({ tone: readoutTex === null ? "idle" : focusTone });
+  const readoutBody = readoutTex === null ? <RichMathText text={config.pickPrompt} /> : <MathTex tex={readoutTex} />;
+  const ruleLine = preset ? <div className={s.formula()}><MathTex tex={preset.ruleTex} /></div> : null;
+  const modeNote = preset ? preset.note : config.customNote;
+  const matchLine = matched ? (
+    <p className={s.match()}>
+      {config.matchPrefix} <RichMathText text={matched.label} />
+    </p>
+  ) : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -54,11 +81,7 @@ export function RelSetGridCard({ config }: { config: RelSetGridConfig }) {
       <div className={s.controls()}>
         <div className={s.controlGroup()}>
           <span className={lab.label()}>{config.sizeLabel}</span>
-          {map(range(1, config.elements.length + 1), (k) => (
-            <button key={k} type="button" onClick={() => setN(k)} className={lab.toggle({ active: n === k, shape: "circle" })}>
-              {k}
-            </button>
-          ))}
+          {sizeButtons}
         </div>
         <span className={lab.badge({ tone: "selection" })}><MathTex tex={`A = ${setTex(labels)}`} /></span>
       </div>
@@ -66,12 +89,8 @@ export function RelSetGridCard({ config }: { config: RelSetGridConfig }) {
       <div className="space-y-2">
         <div className={lab.label({ size: "xs", caps: true })}>{config.presetsLabel}</div>
         <div className={s.controlGroup()}>
-          {map(config.presets, (p) => (
-            <button key={p.id} type="button" onClick={() => setMode(p.id)} className={lab.toggle({ active: mode === p.id })}>
-              <RichMathText text={p.label} />
-            </button>
-          ))}
-          <button type="button" onClick={() => setMode("custom")} className={lab.toggle({ active: mode === "custom" })}>
+          {presetButtons}
+          <button type="button" onClick={chooseCustom} className={lab.toggle({ active: mode === "custom" })}>
             {config.customLabel}
           </button>
           <button type="button" onClick={clear} className={lab.toggle({ shape: "pill", outlined: true })}>
@@ -83,16 +102,12 @@ export function RelSetGridCard({ config }: { config: RelSetGridConfig }) {
       <div className={s.layout()}>
         <RelSetPairGrid labels={labels} onKeys={keys} cornerLabel={config.cornerLabel} focus={focus} onFocus={setFocus} onToggle={toggle} />
         <div className={s.panel()}>
-          <div className={s.readout({ tone: readoutTex === null ? "idle" : focusIn ? "member" : "outsider" })}>
-            {readoutTex === null ? <RichMathText text={config.pickPrompt} /> : <MathTex tex={readoutTex} />}
+          <div className={readoutClassName}>
+            {readoutBody}
           </div>
-          {preset && <div className={s.formula()}><MathTex tex={preset.ruleTex} /></div>}
-          <p className={s.note()}><RichMathText text={preset ? preset.note : config.customNote} /></p>
-          {matched && (
-            <p className={s.match()}>
-              {config.matchPrefix} <RichMathText text={matched.label} />
-            </p>
-          )}
+          {ruleLine}
+          <p className={s.note()}><RichMathText text={modeNote} /></p>
+          {matchLine}
         </div>
       </div>
 

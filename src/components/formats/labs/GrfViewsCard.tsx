@@ -16,14 +16,14 @@ import { lab } from "./lab.styles";
 import { grf } from "./GraphsLabs.styles";
 
 interface GrfViewsCardProps {
-  config: GraphViewsConfig;
-  harbors: GraphHarbor[];
-  draw: GraphDrawCopy;
+  readonly config: GraphViewsConfig;
+  readonly harbors: GraphHarbor[];
+  readonly draw: GraphDrawCopy;
 }
 
 /** Lab 1: one graph ⟨V, E⟩ shown three ways at once; editing any face updates the other two. */
 export function GrfViewsCard({ config, harbors, draw }: GrfViewsCardProps) {
-  const mapHarbors = useMemo(() => filter(harbors, (h) => includes(config.harbors, h.id)), [harbors, config.harbors]);
+  const mapHarbors = useMemo(() => filter(harbors, ({ id }) => includes(config.harbors, id)), [harbors, config.harbors]);
   const order = useMemo(() => map(mapHarbors, "id"), [mapHarbors]);
   const [vertices, setVertices] = useState<string[]>(config.startVertices);
   const { edges, selected, clickNode, toggle, replace } = useGrfEdges(order, config.startEdges);
@@ -48,6 +48,23 @@ export function GrfViewsCard({ config, harbors, draw }: GrfViewsCardProps) {
   };
   const onCell = (cell: GridCell) => setFocus(cell ? { from: vertices[cell.i], to: vertices[cell.j] } : null);
 
+  const harborButtons = map(mapHarbors, ({ id, name }) => {
+    const flipThisHarbor = () => flipHarbor(id);
+    return (
+      <button key={id} type="button" onClick={flipThisHarbor} className={grf.harborToggle({ on: includes(vertices, id) })}>
+        {id} · {name}
+      </button>
+    );
+  });
+  const clearEdges = () => replace([]);
+  const blockedNote = blocked !== null ? <p className={grf.warn()}><RichMathText text={fillTex(config.blockedTemplate, { v: harborName(harbors, blocked) })} /></p> : null;
+  const isolatedNote = !isEmpty(isolated) ? <p className={grf.gold()}><RichMathText text={fillTex(config.isolatedTemplate, { list: join(isolated, ", ") })} /></p> : null;
+  const toggleCell = (i: number, j: number) => toggle(vertices[i], vertices[j]);
+  const drawHint = selected ? fillTex(draw.selectedTemplate, { v: harborName(harbors, selected) }) : draw.pickHint;
+  const isFocusDrawn = focus !== null && hasEdge(edges, focus.from, focus.to);
+  const focusTone = isFocusDrawn ? "member" : "outsider";
+  const readoutClassName = grf.readout({ tone: readout === null ? "idle" : focusTone });
+  const readoutBody = readout === null ? <RichMathText text={config.focusPrompt} /> : <MathTex tex={readout} />;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -58,17 +75,13 @@ export function GrfViewsCard({ config, harbors, draw }: GrfViewsCardProps) {
 
       <div className={grf.row()}>
         <span className={lab.label()}>{config.harborsLabel}</span>
-        {map(mapHarbors, (h) => (
-          <button key={h.id} type="button" onClick={() => flipHarbor(h.id)} className={grf.harborToggle({ on: includes(vertices, h.id) })}>
-            {h.id} · {h.name}
-          </button>
-        ))}
-        <button type="button" onClick={() => replace([])} className={lab.toggle({ shape: "pill", outlined: true })}>
+        {harborButtons}
+        <button type="button" onClick={clearEdges} className={lab.toggle({ shape: "pill", outlined: true })}>
           {draw.clearLabel}
         </button>
       </div>
-      {blocked !== null && <p className={grf.warn()}><RichMathText text={fillTex(config.blockedTemplate, { v: harborName(harbors, blocked) })} /></p>}
-      {!isEmpty(isolated) && <p className={grf.gold()}><RichMathText text={fillTex(config.isolatedTemplate, { list: join(isolated, ", ") })} /></p>}
+      {blockedNote}
+      {isolatedNote}
 
       <div className={grf.views()}>
         <GrfPairList config={config} vertices={vertices} edges={edges} focus={focus} onFocus={setFocus} onToggle={toggle} />
@@ -80,7 +93,7 @@ export function GrfViewsCard({ config, harbors, draw }: GrfViewsCardProps) {
             cornerLabel={config.cornerLabel}
             focus={gridFocus}
             onFocus={onCell}
-            onToggle={(i, j) => toggle(vertices[i], vertices[j])}
+            onToggle={toggleCell}
           />
         </div>
         <div className={grf.frame()}>
@@ -96,13 +109,13 @@ export function GrfViewsCard({ config, harbors, draw }: GrfViewsCardProps) {
             onEdgeHover={setFocus}
           />
           <p className={grf.hint()}>
-            {selected ? fillTex(draw.selectedTemplate, { v: harborName(harbors, selected) }) : draw.pickHint}
+            {drawHint}
           </p>
         </div>
       </div>
 
-      <div className={grf.readout({ tone: readout === null ? "idle" : focus && hasEdge(edges, focus.from, focus.to) ? "member" : "outsider" })}>
-        {readout === null ? <RichMathText text={config.focusPrompt} /> : <MathTex tex={readout} />}
+      <div className={readoutClassName}>
+        {readoutBody}
       </div>
       <p className={grf.note()}><RichMathText text={config.syncNote} /></p>
     </section>

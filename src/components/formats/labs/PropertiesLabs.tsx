@@ -13,18 +13,19 @@ export function PropertiesLabs({
   config,
   challenge,
 }: {
-  config?: PropertiesLabConfig;
-  challenge?: LabChallengeConfig;
+  readonly config?: PropertiesLabConfig;
+  readonly challenge?: LabChallengeConfig;
 }) {
   if (!config) return null;
   const shared = { stalls: config.stalls, badges: config.badges, copy: config.graph };
 
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <PropBadgeCheckerCard config={config.checker} {...shared} />
       <PropTargetCard config={config.target} {...shared} />
       <PropMarket3DCard config={config.market} {...shared} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

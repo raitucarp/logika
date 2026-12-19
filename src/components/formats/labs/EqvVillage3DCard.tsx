@@ -16,16 +16,16 @@ import { lab } from "./lab.styles";
 import { eqv } from "./EquivalenceLabs.styles";
 
 interface EqvVillage3DCardProps {
-  config: EquivalenceVillageConfig;
-  houses: EquivalenceHouse[];
-  classCopy: EquivalenceClassCopy;
+  readonly config: EquivalenceVillageConfig;
+  readonly houses: EquivalenceHouse[];
+  readonly classCopy: EquivalenceClassCopy;
 }
 
 /** Lab 3: houses gather into kin groups in 3D; the groups cover the village and never overlap. */
 export function EqvVillage3DCard({ config, houses, classCopy }: EqvVillage3DCardProps) {
   const domain = useMemo(() => map(houses, "id"), [houses]);
   const [relationId, setRelationId] = useState(config.relations[0]?.id ?? "");
-  const [gathered, setGathered] = useState(false);
+  const [isGathered, setGathered] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
 
   const relation = find(config.relations, { id: relationId }) ?? config.relations[0];
@@ -34,9 +34,9 @@ export function EqvVillage3DCard({ config, houses, classCopy }: EqvVillage3DCard
   const lit = useMemo(() => (focus ? classOf(domain, rel, focus) : null), [domain, rel, focus]);
   const report = partitionReport(domain, rel);
   const checks = [
-    { id: "cover", ok: report.cover, label: config.coverCheck },
-    { id: "disjoint", ok: report.disjoint, label: config.disjointCheck },
-    { id: "nonEmpty", ok: report.nonEmpty, label: config.nonEmptyCheck },
+    { id: "cover", isOk: report.isCovering, label: config.coverCheck },
+    { id: "disjoint", isOk: report.isDisjoint, label: config.disjointCheck },
+    { id: "nonEmpty", isOk: report.isNonEmpty, label: config.nonEmptyCheck },
   ];
   const verdict = match({ classes, overlap: report.overlap })
     .with({ classes: P.nonNullable }, () => config.partitionNote)
@@ -44,6 +44,29 @@ export function EqvVillage3DCard({ config, houses, classCopy }: EqvVillage3DCard
     .otherwise(() => config.gapNote);
   const pick = (id: string) => setFocus((prev) => (prev === id ? null : id));
 
+  const toggleGathered = () => setGathered((wasGathered) => !wasGathered);
+  const gatherButtonLabel = isGathered ? config.scatterLabel : config.gatherLabel;
+  const relationButtons = map(config.relations, ({ id, label }) => {
+    const chooseRelation = () => setRelationId(id);
+    return (
+      <button key={id} type="button" onClick={chooseRelation} className={lab.toggle({ active: id === relation.id, shape: "pill" })}>
+        {label}
+      </button>
+    );
+  });
+  const pickReadout = focus && lit ? <MathTex tex={classTex(focus, lit)} /> : <RichMathText text={config.pickPrompt} />;
+  const checkRows = map(checks, ({ isOk, id, label }) => {
+    const checkIcon = isOk ? <CheckCircle2 className={eqv.checkMark({ ok: true })} /> : <XCircle className={eqv.checkMark()} />;
+    return (
+      <li key={id} className={eqv.checkItem({ ok: isOk })}>
+        <span className={eqv.checkName()}>
+          {checkIcon}
+          <RichMathText text={label} />
+        </span>
+      </li>
+    );
+  });
+  const verdictClassName = classes ? eqv.success() : eqv.warn();
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div className={lab.headerRow()}>
@@ -52,40 +75,29 @@ export function EqvVillage3DCard({ config, houses, classCopy }: EqvVillage3DCard
           <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
           <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
         </div>
-        <button type="button" onClick={() => setGathered((g) => !g)} className={lab.toggle({ shape: "pill", active: !gathered })}>
-          {gathered ? config.scatterLabel : config.gatherLabel}
+        <button type="button" onClick={toggleGathered} className={lab.toggle({ shape: "pill", active: !isGathered })}>
+          {gatherButtonLabel}
         </button>
       </div>
 
       <div className={eqv.row()}>
         <span className={lab.label()}>{config.relationsLabel}</span>
-        {map(config.relations, (r) => (
-          <button key={r.id} type="button" onClick={() => setRelationId(r.id)} className={lab.toggle({ active: r.id === relation.id, shape: "pill" })}>
-            {r.label}
-          </button>
-        ))}
+        {relationButtons}
       </div>
       <p className={eqv.note()}><RichMathText text={relation.note} /></p>
 
-      <EqvVillage3D houses={houses} classes={classes} lit={lit} focus={focus} gathered={gathered} hint={config.stageHint} onPick={pick} />
+      <EqvVillage3D houses={houses} classes={classes} lit={lit} focus={focus} isGathered={isGathered} hint={config.stageHint} onPick={pick} />
 
       <div className={eqv.layout()}>
         <div className={eqv.panel()}>
           <div className={eqv.relationBox()}>
-            {focus && lit ? <MathTex tex={classTex(focus, lit)} /> : <RichMathText text={config.pickPrompt} />}
+            {pickReadout}
           </div>
           <span className={lab.label()}>{config.partitionLabel}</span>
           <ul className={eqv.panel()}>
-            {map(checks, (c) => (
-              <li key={c.id} className={eqv.checkItem({ ok: c.ok })}>
-                <span className={eqv.checkName()}>
-                  {c.ok ? <CheckCircle2 className={eqv.checkMark({ ok: true })} /> : <XCircle className={eqv.checkMark()} />}
-                  <RichMathText text={c.label} />
-                </span>
-              </li>
-            ))}
+            {checkRows}
           </ul>
-          <p className={classes ? eqv.success() : eqv.warn()}>
+          <p className={verdictClassName}>
             <RichMathText text={verdict} />
           </p>
         </div>

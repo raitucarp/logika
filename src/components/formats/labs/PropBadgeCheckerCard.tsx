@@ -21,10 +21,10 @@ import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 
 interface PropBadgeCheckerCardProps {
-  config: PropertiesCheckerConfig;
-  stalls: PropertiesStall[];
-  badges: PropertiesBadgeCopy[];
-  copy: PropertiesGraphCopy;
+  readonly config: PropertiesCheckerConfig;
+  readonly stalls: PropertiesStall[];
+  readonly badges: PropertiesBadgeCopy[];
+  readonly copy: PropertiesGraphCopy;
 }
 
 /** Lab 1: draw arrows between stalls and watch the seven badges light up or break. */
@@ -35,8 +35,8 @@ export function PropBadgeCheckerCard({ config, stalls, badges, copy }: PropBadge
   const [presetId, setPresetId] = useState<string | null>(null);
 
   const verdicts = badgeReport(domain, rel);
-  const focusVerdict = find(verdicts, (v) => v.id === focused);
-  const earned = countBy(verdicts, (v) => v.witness === null).true ?? 0;
+  const focusVerdict = find(verdicts, ({ id }) => id === focused);
+  const earned = countBy(verdicts, ({ witness }) => witness === null).true ?? 0;
   const preset = find(config.presets, { id: presetId ?? "" });
 
   const loadPreset = (id: string) => {
@@ -58,6 +58,17 @@ export function PropBadgeCheckerCard({ config, stalls, badges, copy }: PropBadge
 
   const selectedName = find(stalls, { id: selected ?? "" })?.name;
 
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const loadThisPreset = () => loadPreset(id);
+    return (
+      <button key={id} type="button" onClick={loadThisPreset} className={lab.toggle({ active: presetId === id, shape: "pill" })}>
+        {label}
+      </button>
+    );
+  });
+  const presetNote = preset ? <p className={prop.note()}><RichMathText text={preset.note} /></p> : null;
+  const graphFocus = focusVerdict ? focusFor(focusVerdict.witness) : null;
+  const graphHint = selectedName ? `${copy.selectedPrefix} ${selectedName}${copy.selectedSuffix}` : copy.pickHint;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div className={lab.headerRow()}>
@@ -71,16 +82,12 @@ export function PropBadgeCheckerCard({ config, stalls, badges, copy }: PropBadge
 
       <div className={prop.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => loadPreset(p.id)} className={lab.toggle({ active: presetId === p.id, shape: "pill" })}>
-            {p.label}
-          </button>
-        ))}
+        {presetButtons}
         <button type="button" onClick={clear} className={lab.toggle({ shape: "pill", outlined: true })}>
           {copy.clearLabel}
         </button>
       </div>
-      {preset && <p className={prop.note()}><RichMathText text={preset.note} /></p>}
+      {presetNote}
 
       <div className={prop.layout()}>
         <div className={prop.graphFrame()}>
@@ -88,11 +95,11 @@ export function PropBadgeCheckerCard({ config, stalls, badges, copy }: PropBadge
             stalls={stalls}
             rel={rel}
             selected={selected}
-            focus={focusVerdict ? focusFor(focusVerdict.witness) : null}
+            focus={graphFocus}
             onNodeClick={draw}
           />
           <p className={prop.graphHint()}>
-            {selectedName ? `${copy.selectedPrefix} ${selectedName}${copy.selectedSuffix}` : copy.pickHint}
+            {graphHint}
           </p>
           <div className={prop.relationBox()}>
             <span className={lab.label({ size: "xs", caps: true })}>{copy.relationLabel}</span>{" "}

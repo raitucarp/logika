@@ -2,11 +2,11 @@ import { filter, map, max, min, reduce } from "lodash-es";
 import type { KonigKnot } from "./tre-konig-math";
 
 export interface BanyanSpot {
-  x: number;
-  y: number;
-  z: number;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
   /** Direction (radians, around the vertical) the twig grew in; children fan out around it. */
-  az: number;
+  readonly az: number;
 }
 
 const RISE = 0.72;
@@ -17,15 +17,15 @@ const FAN = 1.9;
 export const TRUNK = 0.6;
 export const GROUND = 0.85;
 
-const childSpot = (p: BanyanSpot, k: KonigKnot): BanyanSpot => {
-  const alone = k.siblings <= 1;
-  const offset = alone ? 0 : TWIST + (k.index - (k.siblings - 1) / 2) * (FAN / (k.siblings - 1));
+const childSpot = (p: BanyanSpot, { siblings, index, depth }: KonigKnot): BanyanSpot => {
+  const isAlone = siblings <= 1;
+  const offset = isAlone ? 0 : TWIST + (index - (siblings - 1) / 2) * (FAN / (siblings - 1));
   /** The root's children share the full circle (at slightly different heights); deeper ones fan out around their parent. */
-  const first = k.depth === 1;
-  const az = first ? (k.index * 2 * Math.PI) / Math.max(1, k.siblings) + 0.4 : p.az + offset;
-  const rise = RISE * (first ? 1 + 0.12 * k.index : 1);
+  const isFirst = depth === 1;
+  const az = isFirst ? (index * 2 * Math.PI) / Math.max(1, siblings) + 0.4 : p.az + offset;
+  const rise = RISE * (isFirst ? 1 + 0.12 * index : 1);
   /** A lone child (a chain) climbs nearly straight up. */
-  const reach = REACH * (alone && !first ? 0.3 : 1);
+  const reach = REACH * (isAlone && !isFirst ? 0.3 : 1);
   return { x: p.x + Math.cos(az) * reach, y: p.y + rise, z: p.z + Math.sin(az) * reach, az };
 };
 
@@ -43,11 +43,11 @@ export function banyanLayout(knots: KonigKnot[]): Record<string, BanyanSpot> {
 
 /** What the camera must keep in view: a centre, a horizontal radius around it and a half-height. */
 export interface BanyanFrame {
-  cx: number;
-  cy: number;
-  cz: number;
-  radius: number;
-  halfHeight: number;
+  readonly cx: number;
+  readonly cy: number;
+  readonly cz: number;
+  readonly radius: number;
+  readonly halfHeight: number;
 }
 
 /** Room left above a knot for its label, in tree units. */
@@ -59,18 +59,18 @@ const LABEL_ROOM = 0.45;
  */
 export function frameOf(knots: KonigKnot[], spots: Record<string, BanyanSpot>, window = 7): BanyanFrame {
   const deepest = max(map(knots, "depth")) ?? 0;
-  const shown = filter(knots, (k) => k.depth >= deepest - window);
-  const withRoot = deepest - window <= 0;
-  const ground = withRoot ? map([[GROUND, 0], [-GROUND, 0], [0, GROUND], [0, -GROUND]], ([x, z]) => ({ x, y: -TRUNK, z })) : [];
-  const pts = [...map(shown, (k) => spots[k.id]), ...ground];
+  const shown = filter(knots, ({ depth }) => depth >= deepest - window);
+  const hasRoot = deepest - window <= 0;
+  const ground = hasRoot ? map([[GROUND, 0], [-GROUND, 0], [0, GROUND], [0, -GROUND]], ([x, z]) => ({ x, y: -TRUNK, z })) : [];
+  const pts = [...map(shown, ({ id }) => spots[id]), ...ground];
   const xs = map(pts, "x");
-  const ys = [...map(pts, "y"), ...map(shown, (k) => spots[k.id].y + LABEL_ROOM)];
+  const ys = [...map(pts, "y"), ...map(shown, ({ id }) => spots[id].y + LABEL_ROOM)];
   const zs = map(pts, "z");
   const mid = (v: number[]) => ((min(v) ?? 0) + (max(v) ?? 0)) / 2;
   const cx = mid(xs);
   const cz = mid(zs);
   const cy = mid(ys);
-  const radius = max(map(pts, (p) => Math.hypot(p.x - cx, p.z - cz))) ?? 1;
+  const radius = max(map(pts, ({ x, z }) => Math.hypot(x - cx, z - cz))) ?? 1;
   return { cx, cy, cz, radius: radius + 0.25, halfHeight: ((max(ys) ?? 0) - (min(ys) ?? 0)) / 2 + 0.15 };
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import { find, map, size } from "lodash-es";
 import type {
@@ -17,63 +17,57 @@ import { surface, text } from "@/components/ui/recipes";
 import { EqvKinGraph } from "./EqvKinGraph";
 import { EqvClosurePanel } from "./EqvClosurePanel";
 import { EqvClassList } from "./EqvClassList";
-import { classIndexOf, closeBy, equivalenceClosure, quotient, toArrows, verdicts, type Arrow } from "./eqv-relation-math";
-import { fillSlots, relationTex, witnessArrows } from "./eqv-format";
+import { classIndexOf, closeBy, equivalenceClosure } from "./eqv-relation-math";
+import { fillSlots, relationTex } from "./eqv-format";
 import { classHex } from "./eqv-palette";
-import { useEqvRelation } from "./use-eqv-relation";
+import { useEqvCloser } from "./use-eqv-closer";
 import { lab } from "./lab.styles";
 import { eqv } from "./EquivalenceLabs.styles";
 
 interface EqvCloserCardProps {
-  config: EquivalenceCloserConfig;
-  houses: EquivalenceHouse[];
-  properties: EquivalencePropertyCopy[];
-  graph: EquivalenceGraphCopy;
-  classCopy: EquivalenceClassCopy;
+  readonly config: EquivalenceCloserConfig;
+  readonly houses: EquivalenceHouse[];
+  readonly properties: EquivalencePropertyCopy[];
+  readonly graph: EquivalenceGraphCopy;
+  readonly classCopy: EquivalenceClassCopy;
 }
+
+const ENTRY_FROM = { opacity: 0, y: 6 };
+const ENTRY_TO = { opacity: 1, y: 0 };
 
 /** Lab 1: draw kin links between houses, let the lab close them, and watch the kin groups appear. */
 export function EqvCloserCard({ config, houses, properties, graph, classCopy }: EqvCloserCardProps) {
-  const domain = useMemo(() => map(houses, "id"), [houses]);
-  const startRel = useMemo(() => toArrows(config.startLinks), [config.startLinks]);
-  const { rel, selected, clickNode, replace } = useEqvRelation(domain, startRel);
-  const [presetId, setPresetId] = useState<string | null>(null);
-  const [focused, setFocused] = useState<EquivalencePropertyId | null>(null);
-  const [added, setAdded] = useState<number | null>(null);
-
-  const report = verdicts(domain, rel);
-  const isEqv = report.every((v) => v.witness === null);
-  const classes = isEqv ? quotient(domain, rel) : null;
-  const focus = witnessArrows(focused ? find(report, { id: focused })?.witness ?? null : null);
+  const { rel, selected, presetId, focused, setFocused, added, report, isEqv, classes, focus, apply, loadPreset, clear, draw, domain } =
+    useEqvCloser(config, houses);
   const preset = find(config.presets, { id: presetId ?? "" });
   const selectedName = find(houses, { id: selected ?? "" })?.name;
   const colorOf = (id: string) => classHex(classes ? classIndexOf(classes, id) : -1);
 
-  const apply = (next: Arrow[]) => {
-    setAdded(size(next) - size(rel));
-    replace(next);
-  };
-
-  const loadPreset = (id: string) => {
-    const next = find(config.presets, { id });
-    if (!next) return;
-    setPresetId(id);
-    setAdded(null);
-    replace(toArrows(next.links));
-  };
-
-  const clear = () => {
-    setPresetId(null);
-    setAdded(null);
-    replace([]);
-  };
-
-  const draw = (id: string) => {
-    setPresetId(null);
-    setAdded(null);
-    clickNode(id);
-  };
-
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const loadThisPreset = () => loadPreset(id);
+    return (
+      <button key={id} type="button" onClick={loadThisPreset} className={lab.toggle({ active: presetId === id, shape: "pill" })}>
+        {label}
+      </button>
+    );
+  });
+  const presetNote = preset ? <p className={eqv.note()}><RichMathText text={preset.note} /></p> : null;
+  const graphHint = selectedName ? `${graph.selectedPrefix} ${selectedName}${graph.selectedSuffix}` : graph.pickHint;
+  const closeProperty = (id: EquivalencePropertyId) => apply(closeBy(id, domain, rel));
+  const closeAll = () => apply(equivalenceClosure(domain, rel));
+  const closeAllButton = !isEqv ? (
+    <button type="button" onClick={closeAll} className={lab.toggle({ shape: "pill", active: true })}>
+      {config.closeAllLabel}
+    </button>
+  ) : null;
+  const addedCount = added ?? 0;
+  const addedText = addedCount > 0 ? fillSlots(config.addedNote, { count: addedCount }) : config.nothingAddedNote;
+  const addedLine = added !== null ? (
+    <motion.p key={`${added}-${size(rel)}`} initial={ENTRY_FROM} animate={ENTRY_TO} className={eqv.graphHint()}>
+      <RichMathText text={addedText} />
+    </motion.p>
+  ) : null;
+  const equivalenceNote = isEqv ? <p className={eqv.success()}><RichMathText text={config.equivalenceNote} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div className={lab.headerRow()}>
@@ -87,22 +81,18 @@ export function EqvCloserCard({ config, houses, properties, graph, classCopy }: 
 
       <div className={eqv.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => loadPreset(p.id)} className={lab.toggle({ active: presetId === p.id, shape: "pill" })}>
-            {p.label}
-          </button>
-        ))}
+        {presetButtons}
         <button type="button" onClick={clear} className={lab.toggle({ shape: "pill", outlined: true })}>
           {graph.clearLabel}
         </button>
       </div>
-      {preset && <p className={eqv.note()}><RichMathText text={preset.note} /></p>}
+      {presetNote}
 
       <div className={eqv.layout()}>
         <div className={eqv.graphFrame()}>
           <EqvKinGraph houses={houses} rel={rel} colorOf={colorOf} hot={focus.hot} ghosts={focus.ghosts} selected={selected} onNodeClick={draw} />
           <p className={eqv.graphHint()}>
-            {selectedName ? `${graph.selectedPrefix} ${selectedName}${graph.selectedSuffix}` : graph.pickHint}
+            {graphHint}
           </p>
           <div className={eqv.relationBox()}>
             <span className={lab.label({ size: "xs", caps: true })}>{graph.relationLabel}</span>{" "}
@@ -117,19 +107,11 @@ export function EqvCloserCard({ config, houses, properties, graph, classCopy }: 
             copy={graph}
             focused={focused}
             onFocus={setFocused}
-            onClose={(id) => apply(closeBy(id, domain, rel))}
+            onClose={closeProperty}
           />
-          {!isEqv && (
-            <button type="button" onClick={() => apply(equivalenceClosure(domain, rel))} className={lab.toggle({ shape: "pill", active: true })}>
-              {config.closeAllLabel}
-            </button>
-          )}
-          {added !== null && (
-            <motion.p key={`${added}-${size(rel)}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={eqv.graphHint()}>
-              <RichMathText text={added > 0 ? fillSlots(config.addedNote, { count: added }) : config.nothingAddedNote} />
-            </motion.p>
-          )}
-          {isEqv && <p className={eqv.success()}><RichMathText text={config.equivalenceNote} /></p>}
+          {closeAllButton}
+          {addedLine}
+          {equivalenceNote}
         </div>
       </div>
 

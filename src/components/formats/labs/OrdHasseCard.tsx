@@ -16,14 +16,14 @@ import { ord } from "./OrdersLabs.styles";
 type Tone = "idle" | "comparable" | "incomparable" | "same";
 
 interface Reading {
-  tone: Tone;
-  tag?: string;
-  note: string;
-  formula?: string;
+  readonly tone: Tone;
+  readonly tag?: string;
+  readonly note: string;
+  readonly formula?: string;
 }
 
 /** What the two picks say about each other, in the current (strict or non-strict) mode. */
-function readPicks(config: OrdersHasseConfig, poset: Poset, posetCfg: OrdersHasseConfig["posets"][number], strict: boolean, picks: string[]): Reading {
+function readPicks(config: OrdersHasseConfig, poset: Poset, posetCfg: OrdersHasseConfig["posets"][number], isStrict: boolean, picks: string[]): Reading {
   const texOf = (id: string) => find(poset.nodes, { id })?.tex ?? id;
   const slots = (x: string, y: string) => ({ x: texOf(x), y: texOf(y) });
   return match(picks)
@@ -34,8 +34,8 @@ function readPicks(config: OrdersHasseConfig, poset: Poset, posetCfg: OrdersHass
         .with("same", () => ({
           tone: "same" as const,
           tag: config.sameTag,
-          note: fillTemplate(strict ? config.sameStrictNote : config.sameNonStrictNote, slots(x, x)),
-          formula: strict ? undefined : fillTemplate(posetCfg.holdsTex, slots(x, x)),
+          note: fillTemplate(isStrict ? config.sameStrictNote : config.sameNonStrictNote, slots(x, x)),
+          formula: isStrict ? undefined : fillTemplate(posetCfg.holdsTex, slots(x, x)),
         }))
         .with("incomparable", () => ({
           tone: "incomparable" as const,
@@ -49,7 +49,7 @@ function readPicks(config: OrdersHasseConfig, poset: Poset, posetCfg: OrdersHass
             tone: "comparable" as const,
             tag: config.comparableTag,
             note: fillTemplate(config.comparableNote, slots(lo, hi)),
-            formula: fillTemplate(strict ? posetCfg.strictHoldsTex : posetCfg.holdsTex, slots(lo, hi)),
+            formula: fillTemplate(isStrict ? posetCfg.strictHoldsTex : posetCfg.holdsTex, slots(lo, hi)),
           };
         })
     )
@@ -57,17 +57,17 @@ function readPicks(config: OrdersHasseConfig, poset: Poset, posetCfg: OrdersHass
 }
 
 /** Lab 2: Hasse diagrams of ⊆ and "divides"; pick two members to see whether they compare. */
-export function OrdHasseCard({ config }: { config: OrdersHasseConfig }) {
+export function OrdHasseCard({ config }: { readonly config: OrdersHasseConfig }) {
   const [posetId, setPosetId] = useState(config.posets[0]?.id ?? "");
-  const [strict, setStrict] = useState(false);
+  const [isStrict, setStrict] = useState(false);
   const [picks, setPicks] = useState<string[]>([]);
 
   const posetCfg = find(config.posets, { id: posetId }) ?? config.posets[0];
   const poset = useMemo(() => posetFrom(posetCfg.source), [posetCfg]);
   const layers = useMemo(() => levels(poset), [poset]);
   const lines = useMemo(() => covers(poset), [poset]);
-  const reading = readPicks(config, poset, posetCfg, strict, picks);
-  const count = String(pairCount(poset, strict));
+  const reading = readPicks(config, poset, posetCfg, isStrict, picks);
+  const count = String(pairCount(poset, isStrict));
 
   const choosePoset = (id: string) => {
     setPosetId(id);
@@ -75,6 +75,26 @@ export function OrdHasseCard({ config }: { config: OrdersHasseConfig }) {
   };
   const pick = (id: string) => setPicks((prev) => (prev.length >= 2 ? [id] : [...prev, id]));
 
+  const posetButtons = map(config.posets, ({ id, label }) => {
+    const chooseThisPoset = () => choosePoset(id);
+    return (
+      <button key={id} type="button" onClick={chooseThisPoset} className={lab.toggle({ active: id === posetCfg.id, shape: "pill" })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const pairCountTex = fillTemplate(isStrict ? config.strictPairCountTex : config.pairCountTex, { n: count });
+  const chooseLoose = () => setStrict(false);
+  const chooseStrict = () => setStrict(true);
+  const strictnessNote = isStrict ? config.strictNote : config.nonStrictNote;
+  const verdictTag = reading.tag && reading.tone !== "idle" ? <span className={ord.verdictTag({ tone: reading.tone })}>{reading.tag}</span> : null;
+  const readingFormula = reading.formula ? <div className={ord.formula()}><MathTex tex={reading.formula} /></div> : null;
+  const clearPicks = () => setPicks([]);
+  const clearButton = picks.length > 0 ? (
+    <button type="button" onClick={clearPicks} className={lab.toggle({ shape: "pill", outlined: true })}>
+      {config.clearLabel}
+    </button>
+  ) : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -85,40 +105,32 @@ export function OrdHasseCard({ config }: { config: OrdersHasseConfig }) {
 
       <div className={prop.row()}>
         <span className={lab.label()}>{config.posetsLabel}</span>
-        {map(config.posets, (p) => (
-          <button key={p.id} type="button" onClick={() => choosePoset(p.id)} className={lab.toggle({ active: p.id === posetCfg.id, shape: "pill" })}>
-            <RichMathText text={p.label} />
-          </button>
-        ))}
+        {posetButtons}
       </div>
       <p className={prop.note()}><RichMathText text={posetCfg.note} /></p>
 
       <div className={prop.layout()}>
         <div className={ord.hasseFrame()}>
-          <OrdHasseSvg poset={poset} layers={layers} lines={lines} strict={strict} picks={picks} onPick={pick} />
+          <OrdHasseSvg poset={poset} layers={layers} lines={lines} isStrict={isStrict} picks={picks} onPick={pick} />
           <div className={prop.relationBox()}>
-            <MathTex tex={fillTemplate(strict ? config.strictPairCountTex : config.pairCountTex, { n: count })} />
+            <MathTex tex={pairCountTex} />
           </div>
         </div>
         <div className={prop.panel()}>
           <div className={prop.row()}>
             <span className={lab.label()}>{config.modeLabel}</span>
             <div className={lab.segment()}>
-              <button type="button" onClick={() => setStrict(false)} className={lab.segmentItem({ active: !strict })}>{config.nonStrictLabel}</button>
-              <button type="button" onClick={() => setStrict(true)} className={lab.segmentItem({ active: strict })}>{config.strictLabel}</button>
+              <button type="button" onClick={chooseLoose} className={lab.segmentItem({ active: !isStrict })}>{config.nonStrictLabel}</button>
+              <button type="button" onClick={chooseStrict} className={lab.segmentItem({ active: isStrict })}>{config.strictLabel}</button>
             </div>
           </div>
-          <p className={prop.note()}><RichMathText text={strict ? config.strictNote : config.nonStrictNote} /></p>
+          <p className={prop.note()}><RichMathText text={strictnessNote} /></p>
           <div className={ord.verdict({ tone: reading.tone })}>
-            {reading.tag && reading.tone !== "idle" && <span className={ord.verdictTag({ tone: reading.tone })}>{reading.tag}</span>}
+            {verdictTag}
             <p><RichMathText text={reading.note} /></p>
-            {reading.formula && <div className={ord.formula()}><MathTex tex={reading.formula} /></div>}
+            {readingFormula}
           </div>
-          {picks.length > 0 && (
-            <button type="button" onClick={() => setPicks([])} className={lab.toggle({ shape: "pill", outlined: true })}>
-              {config.clearLabel}
-            </button>
-          )}
+          {clearButton}
         </div>
       </div>
     </section>

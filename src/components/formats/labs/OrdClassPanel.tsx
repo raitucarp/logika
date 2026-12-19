@@ -11,64 +11,86 @@ import { prop } from "./PropertiesLabs.styles";
 import { ord } from "./OrdersLabs.styles";
 
 interface OrdClassPanelProps {
-  classes: OrdersClassCopy[];
-  properties: OrdersPropertyCopy[];
-  verdicts: ClassVerdict[];
-  copy: PropertiesGraphCopy;
-  failPrefix: string;
-  focused: OrderClassId | null;
-  onFocus: (id: OrderClassId | null) => void;
+  readonly classes: OrdersClassCopy[];
+  readonly properties: OrdersPropertyCopy[];
+  readonly verdicts: ClassVerdict[];
+  readonly copy: PropertiesGraphCopy;
+  readonly failPrefix: string;
+  readonly focused: OrderClassId | null;
+  readonly onFocus: (id: OrderClassId | null) => void;
+}
+
+const TAP_SHRINK = { scale: 0.95 };
+const ENTRY_FROM = { opacity: 0, y: 6 };
+const ENTRY_TO = { opacity: 1, y: 0 };
+
+interface OrdClassDetailProps {
+  readonly orderClass: OrdClassPanelProps["classes"][number];
+  readonly verdict: OrdClassPanelProps["verdicts"][number];
+  readonly failedProp: OrdClassPanelProps["properties"][number] | undefined;
+  readonly failPrefix: string;
+}
+
+/** What the focused kind of order asks for, and how this relation fares. */
+function OrdClassDetail({ orderClass, verdict: { failed, witness }, failedProp, failPrefix }: OrdClassDetailProps) {
+  const { id, name, definition, holdsNote } = orderClass;
+  const isHolding = failed === null;
+  const detailClassName = prop.detail({ tone: isHolding ? "holds" : "breaks" });
+  const outcomeNote = isHolding ? (
+    <p><RichMathText text={holdsNote} /></p>
+  ) : (
+    <p>
+      <span className={ord.failLine()}>{failPrefix} {failedProp?.name}.</span>{" "}
+      <RichMathText text={failureNote(failedProp, witness)} />
+    </p>
+  );
+  return (
+    <motion.div key={`${id}-${failed ?? "ok"}`} initial={ENTRY_FROM} animate={ENTRY_TO} className={detailClassName}>
+      <div className={prop.detailTitle()}>{name}</div>
+      <p><RichMathText text={definition} /></p>
+      {outcomeNote}
+    </motion.div>
+  );
 }
 
 /** The five kinds of order as chips; pick one to read its definition and the first condition that fails. */
 export function OrdClassPanel({ classes, properties, verdicts, copy, failPrefix, focused, onFocus }: OrdClassPanelProps) {
-  const focusedClass = find(classes, (c) => c.id === focused);
-  const focusedVerdict = find(verdicts, (v) => v.id === focused);
-  const failedProp = find(properties, (p) => p.id === focusedVerdict?.failed);
+  const focusedClass = find(classes, ({ id }) => id === focused);
+  const focusedVerdict = find(verdicts, ({ id }) => id === focused);
+  const failedProp = find(properties, ({ id }) => id === focusedVerdict?.failed);
   const earnedOf = (id: OrderClassId) => find(verdicts, { id })?.failed === null;
 
+  const classButtons = map(classes, ({ id, short, name }) => {
+    const isEarned = earnedOf(id);
+    const toggleFocus = () => onFocus(focused === id ? null : id);
+    const stateTag = isEarned ? copy.holdsTag : copy.breaksTag;
+    return (
+      <motion.button
+        key={id}
+        type="button"
+        whileTap={TAP_SHRINK}
+        onClick={toggleFocus}
+        className={ord.classChip({ earned: isEarned, focused: focused === id })}
+      >
+        <span className={prop.badgeShort({ earned: isEarned })}>{short}</span>
+        <span className={prop.badgeName()}>{name}</span>
+        <span className={prop.badgeState({ earned: isEarned })}>{stateTag}</span>
+      </motion.button>
+    );
+  });
+  const isDetailShown = focusedClass && focusedVerdict;
+  const detailPanel = isDetailShown ? (
+    <OrdClassDetail orderClass={focusedClass} verdict={focusedVerdict} failedProp={failedProp} failPrefix={failPrefix} />
+  ) : (
+    <p className={prop.detail({ tone: "idle" })}><RichMathText text={copy.focusPrompt} /></p>
+  );
   return (
     <div className={prop.panel()}>
       <div className={ord.classGrid()}>
-        {map(classes, (c) => {
-          const earned = earnedOf(c.id);
-          return (
-            <motion.button
-              key={c.id}
-              type="button"
-              whileTap={{ scale: 0.95 }}
-              onClick={() => onFocus(focused === c.id ? null : c.id)}
-              className={ord.classChip({ earned, focused: focused === c.id })}
-            >
-              <span className={prop.badgeShort({ earned })}>{c.short}</span>
-              <span className={prop.badgeName()}>{c.name}</span>
-              <span className={prop.badgeState({ earned })}>{earned ? copy.holdsTag : copy.breaksTag}</span>
-            </motion.button>
-          );
-        })}
+        {classButtons}
       </div>
 
-      {focusedClass && focusedVerdict ? (
-        <motion.div
-          key={`${focusedClass.id}-${focusedVerdict.failed ?? "ok"}`}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={prop.detail({ tone: focusedVerdict.failed === null ? "holds" : "breaks" })}
-        >
-          <div className={prop.detailTitle()}>{focusedClass.name}</div>
-          <p><RichMathText text={focusedClass.definition} /></p>
-          {focusedVerdict.failed === null ? (
-            <p><RichMathText text={focusedClass.holdsNote} /></p>
-          ) : (
-            <p>
-              <span className={ord.failLine()}>{failPrefix} {failedProp?.name}.</span>{" "}
-              <RichMathText text={failureNote(failedProp, focusedVerdict.witness)} />
-            </p>
-          )}
-        </motion.div>
-      ) : (
-        <p className={prop.detail({ tone: "idle" })}><RichMathText text={copy.focusPrompt} /></p>
-      )}
+      {detailPanel}
     </div>
   );
 }

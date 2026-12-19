@@ -57,7 +57,7 @@ export const keysToPairTex = (keys: string[], labels: string[]) =>
 /** All subsets of the base set, smallest first (∅, {a}, {b}, …, {a, b, c}). */
 export const subsetsOf = (base: string[]): string[][] =>
   sortBy(
-    reduce(base, (acc: string[][], x) => [...acc, ...map(acc, (s) => [...s, x])], [[]] as string[][]),
+    reduce<string, string[][]>(base, (smaller, x) => [...smaller, ...map(smaller, (subset) => [...subset, x])], [[]]),
     [(s) => s.length, (s) => join(map(s, (x) => base.indexOf(x)), "")]
   );
 

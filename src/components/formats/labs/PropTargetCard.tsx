@@ -24,11 +24,14 @@ import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 
 interface PropTargetCardProps {
-  config: PropertiesTargetConfig;
-  stalls: PropertiesStall[];
-  badges: PropertiesBadgeCopy[];
-  copy: PropertiesGraphCopy;
+  readonly config: PropertiesTargetConfig;
+  readonly stalls: PropertiesStall[];
+  readonly badges: PropertiesBadgeCopy[];
+  readonly copy: PropertiesGraphCopy;
 }
+
+const ENTRY_FROM = { opacity: 0, y: 8 };
+const ENTRY_TO = { opacity: 1, y: 0 };
 
 /** Lab 2: customers order a relation with a given mix of badges; build one (or prove it cannot exist). */
 export function PropTargetCard({ config, stalls, badges, copy }: PropTargetCardProps) {
@@ -36,11 +39,11 @@ export function PropTargetCard({ config, stalls, badges, copy }: PropTargetCardP
   const { rel, selected, clickNode, replace } = usePropRelation(domain, []);
   const [targetId, setTargetId] = useState(config.targets[0]?.id ?? "");
   const [solved, setSolved] = useState<string[]>([]);
-  const [claimed, setClaimed] = useState(false);
+  const [hasClaimed, setClaimed] = useState(false);
 
   const target = find(config.targets, { id: targetId }) ?? config.targets[0];
   const checks = targetChecks(target, domain, rel);
-  const met = !target.impossible && targetMet(checks);
+  const isMet = !target.impossible && targetMet(checks);
   const isSolved = includes(solved, target.id);
   const selectedName = find(stalls, { id: selected ?? "" })?.name;
 
@@ -68,12 +71,32 @@ export function PropTargetCard({ config, stalls, badges, copy }: PropTargetCardP
     if (target.impossible) setSolved((prev) => union(prev, [target.id]));
   };
 
-  const verdict = match({ met, claimed, impossible: Boolean(target.impossible) })
-    .with({ claimed: true, impossible: true }, () => ({ tone: "success" as const, text: target.successNote }))
-    .with({ claimed: true, impossible: false }, () => ({ tone: "warn" as const, text: config.notImpossibleNote }))
-    .with({ met: true }, () => ({ tone: "success" as const, text: target.successNote }))
+  const verdict = match({ isMet, hasClaimed, isImpossible: Boolean(target.impossible) })
+    .with({ hasClaimed: true, isImpossible: true }, () => ({ tone: "success" as const, text: target.successNote }))
+    .with({ hasClaimed: true, isImpossible: false }, () => ({ tone: "warn" as const, text: config.notImpossibleNote }))
+    .with({ isMet: true }, () => ({ tone: "success" as const, text: target.successNote }))
     .otherwise(() => null);
 
+  const targetButtons = map(config.targets, ({ id, label }, i) => {
+    const pickThisTarget = () => pickTarget(id);
+    const solvedMark = includes(solved, id) ? <CheckCircle2 className={prop.tabMark()} /> : null;
+    return (
+      <button key={id} type="button" onClick={pickThisTarget} className={lab.toggle({ active: id === target.id, shape: "pill" })}>
+        <span className={prop.row({ tight: true })}>
+          {i + 1}. {label}
+          {solvedMark}
+        </span>
+      </button>
+    );
+  });
+  const graphHint = selectedName ? `${copy.selectedPrefix} ${selectedName}${copy.selectedSuffix}` : copy.pickHint;
+  const clearRelation = () => replace([]);
+  const solvedBadge = isSolved ? <span className={lab.badge({ tone: "solid" })}>{config.solvedBadge}</span> : null;
+  const verdictLine = verdict ? (
+    <motion.p key={`${target.id}-${verdict.tone}`} initial={ENTRY_FROM} animate={ENTRY_TO} className={prop[verdict.tone]()}>
+      <RichMathText text={verdict.text} />
+    </motion.p>
+  ) : null;
   return (
     <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
       <div className={lab.headerRow()}>
@@ -88,14 +111,7 @@ export function PropTargetCard({ config, stalls, badges, copy }: PropTargetCardP
       </div>
 
       <div className={prop.row()}>
-        {map(config.targets, (t, i) => (
-          <button key={t.id} type="button" onClick={() => pickTarget(t.id)} className={lab.toggle({ active: t.id === target.id, shape: "pill" })}>
-            <span className={prop.row({ tight: true })}>
-              {i + 1}. {t.label}
-              {includes(solved, t.id) && <CheckCircle2 className={prop.tabMark()} />}
-            </span>
-          </button>
-        ))}
+        {targetButtons}
       </div>
 
       <div className={prop.brief()}><RichMathText text={target.brief} /></div>
@@ -104,7 +120,7 @@ export function PropTargetCard({ config, stalls, badges, copy }: PropTargetCardP
         <div className={prop.graphFrame()}>
           <PropArrowGraph stalls={stalls} rel={rel} selected={selected} onNodeClick={draw} />
           <p className={prop.graphHint()}>
-            {selectedName ? `${copy.selectedPrefix} ${selectedName}${copy.selectedSuffix}` : copy.pickHint}
+            {graphHint}
           </p>
           <div className={prop.relationBox()}><MathTex tex={relationTex(rel)} /></div>
         </div>
@@ -114,16 +130,12 @@ export function PropTargetCard({ config, stalls, badges, copy }: PropTargetCardP
             <button type="button" onClick={claimImpossible} className={lab.toggle({ shape: "pill", outlined: true })}>
               {config.impossibleLabel}
             </button>
-            <button type="button" onClick={() => replace([])} className={lab.toggle({ shape: "pill" })}>
+            <button type="button" onClick={clearRelation} className={lab.toggle({ shape: "pill" })}>
               {copy.clearLabel}
             </button>
-            {isSolved && <span className={lab.badge({ tone: "solid" })}>{config.solvedBadge}</span>}
+            {solvedBadge}
           </div>
-          {verdict && (
-            <motion.p key={`${target.id}-${verdict.tone}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={prop[verdict.tone]()}>
-              <RichMathText text={verdict.text} />
-            </motion.p>
-          )}
+          {verdictLine}
         </div>
       </div>
     </section>

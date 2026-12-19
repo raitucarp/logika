@@ -9,43 +9,54 @@ import { classHex, classTint } from "./eqv-palette";
 import { eqv } from "./EquivalenceLabs.styles";
 
 interface EqvRemainderBinsProps {
-  bins: number[][];
-  n: number;
-  binPrefix: string;
+  readonly bins: number[][];
+  readonly n: number;
+  readonly binPrefix: string;
   /** Everyday names of the remainders (empty when this n has none). */
-  binNames: string[];
-  picked: number[];
-  onPick: (x: number) => void;
+  readonly binNames: string[];
+  readonly picked: number[];
+  readonly onPick: (x: number) => void;
 }
 
 /** n bins side by side; every number of the window drops into the bin of its remainder. */
 export function EqvRemainderBins({ bins, n, binPrefix, binNames, picked, onPick }: EqvRemainderBinsProps) {
   const litBin = (r: number) => some(picked, (p) => remainder(p, n) === r);
 
-  return (
-    <div className={eqv.binGrid()} style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
-      {map(bins, (members, r) => (
-        <div key={r} className={eqv.bin()} style={{ borderColor: classHex(r), background: classTint(r, litBin(r) ? 16 : 6) }}>
-          <span className={eqv.binHead()} style={{ color: classHex(r) }}>
-            {binPrefix} <MathTex tex={`[${r}]_{${n}}`} />
-          </span>
-          {get(binNames, r) && <span className={eqv.binName()}>{binNames[r]}</span>}
-          <div className={eqv.binBody()}>
-            {map(members, (x) => (
-              <motion.button
-                key={x}
-                layout
-                layoutId={`eqv-num-${x}`}
-                type="button"
-                onClick={() => onPick(x)}
-                className={eqv.number({ picked: includes(picked, x), lit: litBin(r) && !includes(picked, x) })}
-              >
-                {x}
-              </motion.button>
-            ))}
-          </div>
+  const gridStyle: React.CSSProperties = { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` };
+  const binColumns = map(bins, (members, r) => {
+    const binStyle: React.CSSProperties = { borderColor: classHex(r), background: classTint(r, litBin(r) ? 16 : 6) };
+    const labelStyle: React.CSSProperties = { color: classHex(r) };
+    const binNameTag = get(binNames, r) ? <span className={eqv.binName()}>{binNames[r]}</span> : null;
+    const numberButtons = map(members, (x) => {
+      const pickNumber = () => onPick(x);
+      return (
+        <motion.button
+          key={x}
+          layout
+          layoutId={`eqv-num-${x}`}
+          type="button"
+          onClick={pickNumber}
+          className={eqv.number({ picked: includes(picked, x), lit: litBin(r) && !includes(picked, x) })}
+        >
+          {x}
+        </motion.button>
+      );
+    });
+    return (
+      <div key={r} className={eqv.bin()} style={binStyle}>
+        <span className={eqv.binHead()} style={labelStyle}>
+          {binPrefix} <MathTex tex={`[${r}]_{${n}}`} />
+        </span>
+        {binNameTag}
+        <div className={eqv.binBody()}>
+          {numberButtons}
         </div>
-      ))}
+      </div>
+    );
+  });
+  return (
+    <div className={eqv.binGrid()} style={gridStyle}>
+      {binColumns}
     </div>
   );
 }

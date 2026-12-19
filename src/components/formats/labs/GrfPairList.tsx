@@ -11,12 +11,12 @@ import { lab } from "./lab.styles";
 import { grf } from "./GraphsLabs.styles";
 
 interface GrfPairListProps {
-  config: GraphViewsConfig;
-  vertices: string[];
-  edges: GraphEdge[];
-  focus: GraphEdge | null;
-  onFocus: (edge: GraphEdge | null) => void;
-  onToggle: (from: string, to: string) => void;
+  readonly config: GraphViewsConfig;
+  readonly vertices: string[];
+  readonly edges: GraphEdge[];
+  readonly focus: GraphEdge | null;
+  readonly onFocus: (edge: GraphEdge | null) => void;
+  readonly onToggle: (from: string, to: string) => void;
 }
 
 /** First face of the graph: V and E written as sets; chips remove a pair, the picker adds one. */
@@ -31,35 +31,47 @@ export function GrfPairList({ config, vertices, edges, focus, onFocus, onToggle 
     onToggle(from, to);
   };
 
-  const picker = (value: string, set: (v: string) => void, label: string) => (
-    <select aria-label={label} value={value} onChange={(e) => set(e.target.value)} className={grf.select()}>
-      {map(vertices, (v) => (
-        <option key={v} value={v}>{v}</option>
-      ))}
-    </select>
-  );
+  const picker = (value: string, set: (v: string) => void, label: string) => {
+    const chooseEnd = ({ target }: React.ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => set(target.value);
+    const vertexOptions = map(vertices, (v) => (
+      <option key={v} value={v}>{v}</option>
+    ));
+    return (
+      <select aria-label={label} value={value} onChange={chooseEnd} className={grf.select()}>
+        {vertexOptions}
+      </select>
+    );
+  };
 
+  const clearFocus = () => onFocus(null);
+  const emptyNote = isEmpty(edges) ? <span className={lab.label({ size: "xs" })}>{config.emptyPairs}</span> : null;
+  const pairChips = map(edges, (e) => {
+    const hoverPair = () => onFocus(e);
+    const focusPair = () => onFocus(e);
+    const removePair = () => onToggle(e.from, e.to);
+    return (
+      <button
+        key={edgeKey(e)}
+        type="button"
+        title={config.removeLabel}
+        onMouseEnter={hoverPair}
+        onFocus={focusPair}
+        onClick={removePair}
+        className={grf.chip({ lit: focus !== null && sameEdge(focus, e) })}
+      >
+        <MathTex tex={pairTex(e)} />
+        <X className={grf.chipX()} />
+      </button>
+    );
+  });
   return (
     <div className={grf.frame()}>
       <div className={grf.frameTitle()}>{config.pairsLabel}</div>
       <div className={grf.setBox()}><MathTex tex={vertexSetTex(vertices)} /></div>
-      <div className={grf.chips()} onMouseLeave={() => onFocus(null)}>
+      <div className={grf.chips()} onMouseLeave={clearFocus}>
         <MathTex tex="E = \{" />
-        {isEmpty(edges) && <span className={lab.label({ size: "xs" })}>{config.emptyPairs}</span>}
-        {map(edges, (e) => (
-          <button
-            key={edgeKey(e)}
-            type="button"
-            title={config.removeLabel}
-            onMouseEnter={() => onFocus(e)}
-            onFocus={() => onFocus(e)}
-            onClick={() => onToggle(e.from, e.to)}
-            className={grf.chip({ lit: focus !== null && sameEdge(focus, e) })}
-          >
-            <MathTex tex={pairTex(e)} />
-            <X className={grf.chipX()} />
-          </button>
-        ))}
+        {emptyNote}
+        {pairChips}
         <MathTex tex="\}" />
       </div>
       <div className={grf.row()}>

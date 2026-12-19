@@ -10,9 +10,9 @@ import { edgeSetTex, edgesToKeys, vertexSetTex } from "./grf-graph-math";
 import { grf } from "./GraphsLabs.styles";
 
 interface GivenProps {
-  mission: GraphMission;
-  harbors: GraphHarbor[];
-  config: GraphMissionsConfig;
+  readonly mission: GraphMission;
+  readonly harbors: GraphHarbor[];
+  readonly config: GraphMissionsConfig;
 }
 
 /** What the mission hands over: the old map (read missions) or the sets V and E (draw missions). */
@@ -34,31 +34,35 @@ export function GrfMissionGiven({ mission, harbors, config }: GivenProps) {
 }
 
 interface AttemptProps extends GivenProps {
-  attempt: GraphEdge[];
-  selected: string | null;
-  hint: string;
-  onToggle: (from: string, to: string) => void;
-  onNodeClick: (id: string) => void;
+  readonly attempt: GraphEdge[];
+  readonly selected: string | null;
+  readonly hint: string;
+  readonly onToggle: (from: string, to: string) => void;
+  readonly onNodeClick: (id: string) => void;
 }
 
 /** Where the player answers: the V × V grid (read missions) or a blank harbour map (draw missions). */
 export function GrfMissionAttempt({ mission, harbors, config, attempt, selected, hint, onToggle, onNodeClick }: AttemptProps) {
   const vs = mission.vertices;
   return match(mission.mode)
-    .with("read", () => (
-      <div className={grf.frame()}>
-        <div className={grf.frameTitle()}>{config.yourGridLabel}</div>
-        <RelSetPairGrid
-          labels={vs}
-          onKeys={edgesToKeys(vs, attempt)}
-          cornerLabel={config.cornerLabel}
-          focus={null}
-          onFocus={() => undefined}
-          onToggle={(i, j) => onToggle(vs[i], vs[j])}
-        />
-        <div className={grf.setBox()}><MathTex tex={edgeSetTex(attempt)} /></div>
-      </div>
-    ))
+    .with("read", () => {
+      const ignoreFocus = () => undefined;
+      const toggleCell = (i: number, j: number) => onToggle(vs[i], vs[j]);
+      return (
+        <div className={grf.frame()}>
+          <div className={grf.frameTitle()}>{config.yourGridLabel}</div>
+          <RelSetPairGrid
+            labels={vs}
+            onKeys={edgesToKeys(vs, attempt)}
+            cornerLabel={config.cornerLabel}
+            focus={null}
+            onFocus={ignoreFocus}
+            onToggle={toggleCell}
+          />
+          <div className={grf.setBox()}><MathTex tex={edgeSetTex(attempt)} /></div>
+        </div>
+      );
+    })
     .otherwise(() => (
       <div className={grf.frame()}>
         <div className={grf.frameTitle()}>{config.yourDrawingLabel}</div>

@@ -10,20 +10,20 @@ const WIDTH = 5.0;
 export const STONE_BASE = new THREE.Color(0x9a958c);
 
 export interface StoneRig {
-  id: string;
-  mat: THREE.MeshStandardMaterial;
-  body: THREE.Mesh;
+  readonly id: string;
+  readonly mat: THREE.MeshStandardMaterial;
+  readonly body: THREE.Mesh;
 }
 
 export interface StairRig {
-  from: string;
-  to: string;
-  mat: THREE.MeshStandardMaterial;
+  readonly from: string;
+  readonly to: string;
+  readonly mat: THREE.MeshStandardMaterial;
 }
 
 export interface TerraceRig {
-  stones: StoneRig[];
-  stairs: StairRig[];
+  readonly stones: StoneRig[];
+  readonly stairs: StairRig[];
 }
 
 const front = (r: number, count: number) => (count * DEPTH) / 2 - r * DEPTH;
@@ -72,7 +72,7 @@ function makeStone(id: string, label: string, mat: THREE.MeshStandardMaterial) {
   body.userData.stoneId = id;
   const finial = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.2, 10), mat);
   finial.position.y = 0.48;
-  forEach([base, body, finial], (m) => { m.castShadow = true; });
+  forEach([base, body, finial], (part) => { part.castShadow = true; });
   const tag = makeLabelSprite(label, "#2b2a28", "#f6f0e4");
   tag.scale.set(0.62, 0.31, 1);
   tag.position.y = 0.82;

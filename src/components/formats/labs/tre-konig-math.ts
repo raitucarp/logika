@@ -5,16 +5,16 @@ import { flatMap, reduce, sum, times } from "lodash-es";
  * knot (so the tree is a subtree of ℕ*): "" is the root, "31" the first child of its third child.
  */
 export interface KonigKnot {
-  id: string;
-  parent: string | null;
-  depth: number;
+  readonly id: string;
+  readonly parent: string | null;
+  readonly depth: number;
   /** Position among its siblings and how many siblings there are (for the layout). */
-  index: number;
-  siblings: number;
+  readonly index: number;
+  readonly siblings: number;
   /** `Infinity` when infinitely many knots lie above it. */
-  descendants: number;
+  readonly descendants: number;
   /** Whether the knot is a child of the current tip (the ones the player chooses from). */
-  choice: boolean;
+  readonly isChoice: boolean;
 }
 
 /** Murmur's final mix, so neighbouring strings give unrelated low bits. */
@@ -45,10 +45,10 @@ const finiteKids = (s: string, h: number) => (h === 0 ? 0 : 1 + (hash(`${s}f`) %
 const finiteCount = (s: string, h: number): number =>
   sum(times(finiteKids(s, h), (i) => 1 + finiteCount(kid(s, i), h - 1)));
 
-const finiteBush = (s: string, h: number, parent: string, depth: number, index: number, siblings: number, choice: boolean): KonigKnot[] => {
+const finiteBush = (s: string, h: number, parent: string, depth: number, index: number, siblings: number, isChoice: boolean): KonigKnot[] => {
   const kids = finiteKids(s, h);
   return [
-    { id: s, parent, depth, index, siblings, descendants: finiteCount(s, h), choice },
+    { id: s, parent, depth, index, siblings, descendants: finiteCount(s, h), isChoice },
     ...flatMap(times(kids), (i) => finiteBush(kid(s, i), h - 1, s, depth + 1, i, kids, false)),
   ];
 };
@@ -65,7 +65,7 @@ export function konigVisible(steps: number): KonigKnot[] {
   const walk = (s: string, depth: number, parent: string | null, index: number, siblings: number): KonigKnot[] => {
     const spec = infiniteSpec(s);
     const isTip = depth === steps;
-    const self: KonigKnot = { id: s, parent, depth, index, siblings, descendants: Infinity, choice: depth === steps + 1 };
+    const self: KonigKnot = { id: s, parent, depth, index, siblings, descendants: Infinity, isChoice: depth === steps + 1 };
     if (depth > steps) return [self];
     const kids = flatMap(times(spec.count), (i) =>
       i === spec.infinite
@@ -82,7 +82,7 @@ export function konigVisible(steps: number): KonigKnot[] {
  * Infinite, but every branch is finite: the root is not finitely branching. Only the first `shown` are built.
  */
 export function fanVisible(shown: number): KonigKnot[] {
-  const root: KonigKnot = { id: "", parent: null, depth: 0, index: 0, siblings: 1, descendants: Infinity, choice: false };
+  const root: KonigKnot = { id: "", parent: null, depth: 0, index: 0, siblings: 1, descendants: Infinity, isChoice: false };
   const chains = flatMap(times(shown), (k) => {
     const n = k + 1;
     return times(n, (j) => ({
@@ -92,7 +92,7 @@ export function fanVisible(shown: number): KonigKnot[] {
       index: j === 0 ? k : 0,
       siblings: j === 0 ? shown : 1,
       descendants: n - 1 - j,
-      choice: j === 0,
+      isChoice: j === 0,
     }));
   });
   return [root, ...chains];

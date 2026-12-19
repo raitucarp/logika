@@ -8,10 +8,10 @@ const RING = 1.55;
 const POST_H = 1.62;
 
 export interface PostRig {
-  id: string;
-  base: THREE.Vector3;
-  hit: THREE.Mesh;
-  haloMat: THREE.MeshBasicMaterial;
+  readonly id: string;
+  readonly base: THREE.Vector3;
+  readonly hit: THREE.Mesh;
+  readonly haloMat: THREE.MeshBasicMaterial;
 }
 
 function addLights(scene: THREE.Scene) {
@@ -82,9 +82,9 @@ export function buildLoomScene(scene: THREE.Scene, root: THREE.Group, members: O
     root.add(g);
     return { id: members[i].id, base, hit: shaft, haloMat };
   });
-  forEach(posts, (p) => { p.hit.updateMatrixWorld(); });
+  forEach(posts, ({ hit }) => { hit.updateMatrixWorld(); });
   return posts;
 }
 
 /** The point on a post where a rope of the given level ties on. */
-export const tiePoint = (post: PostRig, level: TieLevel) => post.base.clone().setY(TIE_HEIGHT[level]);
+export const tiePoint = ({ base }: PostRig, level: TieLevel) => base.clone().setY(TIE_HEIGHT[level]);

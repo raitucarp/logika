@@ -11,11 +11,11 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface GrfArchipelago3DProps {
-  harbors: GraphHarbor[];
-  edges: GraphEdge[];
-  picked: string | null;
-  hint: string;
-  onPick: (id: string) => void;
+  readonly harbors: GraphHarbor[];
+  readonly edges: GraphEdge[];
+  readonly picked: string | null;
+  readonly hint: string;
+  readonly onPick: (id: string) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -47,7 +47,7 @@ export function GrfArchipelago3D({ harbors, edges, picked, hint, onPick }: GrfAr
         camera,
         targets: flatMap(islands, "hits"),
         state: orbitRef.current,
-        readKey: (obj) => (typeof obj.userData.harborId === "string" ? (obj.userData.harborId as string) : null),
+        readKey: ({ userData: { harborId } }) => (typeof harborId === "string" ? harborId : null),
         onHover: (id) => { hoverRef.current = id; },
         onPick: (id) => onPickRef.current(id),
       });
@@ -67,11 +67,12 @@ export function GrfArchipelago3D({ harbors, edges, picked, hint, onPick }: GrfAr
     root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
     stepLanes(lanesRef.current, pickedRef.current, elapsed);
     const pulse = 0.5 + 0.5 * Math.sin(elapsed * 4);
-    forEach(islandsRef.current, (isl) => {
-      const isPicked = pickedRef.current === isl.id;
-      const isHover = hoverRef.current === isl.id;
-      isl.haloMat.color.set(isPicked ? 0xe6be5c : 0xffffff);
-      isl.haloMat.opacity = isPicked ? 0.55 + pulse * 0.4 : isHover ? 0.6 : 0;
+    forEach(islandsRef.current, ({ id, haloMat }) => {
+      const isPicked = pickedRef.current === id;
+      const isHover = hoverRef.current === id;
+      haloMat.color.set(isPicked ? 0xe6be5c : 0xffffff);
+      const hoverOpacity = isHover ? 0.6 : 0;
+      haloMat.opacity = isPicked ? 0.55 + pulse * 0.4 : hoverOpacity;
     });
   }, []);
 

@@ -10,14 +10,20 @@ export const fillSlots = (template: string, slots: Record<string, string | numbe
 /** The houses a witness names, for the `{{x}}` / `{{y}}` / `{{z}}` slots of a break note. */
 export const witnessSlots = (w: EqvWitness): Record<string, string> => ({ ...w });
 
+interface HouseSpotlight {
+  readonly hot: Arrow[];
+  readonly ghosts: Arrow[];
+}
+
 /** Pairs of a counter-example: those present (`hot`) and the missing ones that would repair it (`ghosts`). */
-export const witnessArrows = (w: EqvWitness | null): { hot: Arrow[]; ghosts: Arrow[] } =>
+export const witnessArrows = (w: EqvWitness | null): HouseSpotlight =>
   w === null
     ? { hot: [], ghosts: [] }
     : match(w)
-        .with({ kind: "missingLoop" }, ({ x }) => ({ hot: [], ghosts: [[x, x] as Arrow] }))
-        .with({ kind: "oneWay" }, ({ x, y }) => ({ hot: [[x, y] as Arrow], ghosts: [[y, x] as Arrow] }))
-        .with({ kind: "chain" }, ({ x, y, z }) => ({ hot: [[x, y], [y, z]] as Arrow[], ghosts: [[x, z] as Arrow] }))
+        .returnType<HouseSpotlight>()
+        .with({ kind: "missingLoop" }, ({ x }) => ({ hot: [], ghosts: [[x, x]] }))
+        .with({ kind: "oneWay" }, ({ x, y }) => ({ hot: [[x, y]], ghosts: [[y, x]] }))
+        .with({ kind: "chain" }, ({ x, y, z }) => ({ hot: [[x, y], [y, z]], ghosts: [[x, z]] }))
         .exhaustive();
 
 /** KaTeX listing of a relation, e.g. `R = \{ \langle a, b \rangle \}`. */
@@ -39,9 +45,9 @@ export const quotientTex = (classes: string[][]) =>
 
 /** "Same trait" relation: ⟨x, y⟩ ∈ R exactly when both households share the fact. */
 export const relationFromTrait = (houses: EquivalenceHouse[], trait: string): Arrow[] =>
-  flatMap(houses, (x) =>
-    flatMap(houses, (y): Arrow[] => (get(x.traits, trait) === get(y.traits, trait) ? [[x.id, y.id]] : []))
+  flatMap(houses, ({ traits, id }) =>
+    flatMap(houses, (y): Arrow[] => (get(traits, trait) === get(y.traits, trait) ? [[id, y.id]] : []))
   );
 
-export const villageRelation = (houses: EquivalenceHouse[], relation: EquivalenceVillageRelation): Arrow[] =>
-  relation.trait ? relationFromTrait(houses, relation.trait) : toArrows(relation.links ?? []);
+export const villageRelation = (houses: EquivalenceHouse[], { trait, links }: EquivalenceVillageRelation): Arrow[] =>
+  trait ? relationFromTrait(houses, trait) : toArrows(links ?? []);

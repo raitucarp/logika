@@ -14,8 +14,8 @@ export type Witness =
   | { kind: "chain"; x: string; y: string; z: string };
 
 export interface BadgeVerdict {
-  id: RelationPropertyId;
-  witness: Witness | null;
+  readonly id: RelationPropertyId;
+  readonly witness: Witness | null;
 }
 
 export const hasArrow = (rel: PropertiesArrow[], x: string, y: string) =>

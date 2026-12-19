@@ -9,11 +9,11 @@ const FLAG_COLORS = [0xd9543a, 0x1f8f8a, 0xe0a930, 0x6b5bb5, 0xc2478a];
 
 /** One harbour island: what the pointer can hit, and the halo that shows hover / pick. */
 export interface IslandRig {
-  id: string;
-  anchor: THREE.Vector3;
-  hits: THREE.Mesh[];
-  halo: THREE.Mesh;
-  haloMat: THREE.MeshBasicMaterial;
+  readonly id: string;
+  readonly anchor: THREE.Vector3;
+  readonly hits: THREE.Mesh[];
+  readonly halo: THREE.Mesh;
+  readonly haloMat: THREE.MeshBasicMaterial;
 }
 
 /** Same ring rule as the 2D map: clockwise from the back-left. */
@@ -72,7 +72,7 @@ function makeIsland(i: number) {
   const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.1), new THREE.MeshStandardMaterial({ color: FLAG_COLORS[i % FLAG_COLORS.length], side: THREE.DoubleSide }));
   flag.position.set(-0.1, 0.53, 0.1);
   g.add(sand, hill, trunk, crown, jetty, pole, flag);
-  forEach(g.children, (c) => { c.castShadow = true; });
+  forEach(g.children, (part) => { part.castShadow = true; });
   return { group: g, hits: [sand, hill] };
 }
 
@@ -102,18 +102,18 @@ function makeNamePlate(text: string) {
 export function buildIslands(scene: THREE.Scene, root: THREE.Group, harbors: GraphHarbor[]): IslandRig[] {
   addLights(scene);
   root.add(makeSea());
-  return map(harbors, (h, i) => {
+  return map(harbors, ({ id, name }, i) => {
     const anchor = islandAnchor(i, harbors.length);
     const { group, hits } = makeIsland(i);
     group.position.copy(anchor);
-    forEach(hits, (m) => { m.userData.harborId = h.id; });
+    forEach(hits, ({ userData }) => { userData.harborId = id; });
     const haloMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide });
     const halo = new THREE.Mesh(new THREE.RingGeometry(ISLAND_RADIUS + 0.06, ISLAND_RADIUS + 0.16, 40), haloMat);
     halo.rotation.x = -Math.PI / 2;
     halo.position.set(anchor.x, 0.012, anchor.z);
-    const plate = makeNamePlate(`${h.id} · ${h.name}`);
+    const plate = makeNamePlate(`${id} · ${name}`);
     plate.position.set(anchor.x, 0.95, anchor.z);
     root.add(group, halo, plate);
-    return { id: h.id, anchor, hits, halo, haloMat };
+    return { id, anchor, hits, halo, haloMat };
   });
 }

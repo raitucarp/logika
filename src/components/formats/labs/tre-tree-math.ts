@@ -5,8 +5,8 @@ import type { TreesLink, TreesShapeSource } from "@/data/schema/trees-lab";
 /** A finite tree given by its knots and the lines from each parent up to its children (the successors). */
 export interface TreeShape {
   /** `label` is drawn inside the knot (short), `name` is used in the lists beside the drawing. */
-  nodes: { id: string; label: string; name: string }[];
-  links: TreesLink[];
+  readonly nodes: { id: string; label: string; name: string }[];
+  readonly links: TreesLink[];
 }
 
 /** Every 0/1 string of length at most `depth`, ordered by extension; the empty string is the root. */
@@ -23,13 +23,13 @@ export function binaryShape(depth: number, emptyLabel: string): TreeShape {
 
 export const shapeFrom = (source: TreesShapeSource, emptyLabel: string): TreeShape =>
   match(source)
-    .with({ kind: "links" }, ({ nodes, links }) => ({ nodes: map(nodes, (n) => ({ id: n.id, label: n.id, name: n.name })), links }))
+    .with({ kind: "links" }, ({ nodes, links }) => ({ nodes: map(nodes, ({ id, name }) => ({ id, label: id, name })), links }))
     .with({ kind: "binary" }, ({ depth }) => binaryShape(depth, emptyLabel))
     .exhaustive();
 
-export const childrenOf = (t: TreeShape, x: string) => map(filter(t.links, { from: x }), "to");
-export const parentOf = (t: TreeShape, x: string) => find(t.links, { to: x })?.from ?? null;
-export const rootOf = (t: TreeShape) => find(t.nodes, (n) => parentOf(t, n.id) === null)?.id ?? "";
+export const childrenOf = ({ links }: TreeShape, x: string) => map(filter(links, { from: x }), "to");
+export const parentOf = ({ links }: TreeShape, x: string) => find(links, { to: x })?.from ?? null;
+export const rootOf = (t: TreeShape) => find(t.nodes, ({ id }) => parentOf(t, id) === null)?.id ?? "";
 
 /** The chain {y : y ≤ x}, listed from the root up to x itself. */
 export function ancestorsOf(t: TreeShape, x: string): string[] {
@@ -46,16 +46,16 @@ export const descendantsOf = (t: TreeShape, x: string): string[] =>
 
 /** In a finite tree the branches (maximal chains) run from the root to a knot with no successor. */
 export const branchesOf = (t: TreeShape): string[][] =>
-  map(filter(t.nodes, (n) => isEmpty(childrenOf(t, n.id))), (leaf) => ancestorsOf(t, leaf.id));
+  map(filter(t.nodes, ({ id }) => isEmpty(childrenOf(t, id))), ({ id }) => ancestorsOf(t, id));
 
 export const branchesThrough = (t: TreeShape, x: string) => filter(branchesOf(t), (b) => includes(b, x));
 
-export const maxBranching = (t: TreeShape) => max(map(t.nodes, (n) => childrenOf(t, n.id).length)) ?? 0;
+export const maxBranching = (t: TreeShape) => max(map(t.nodes, ({ id }) => childrenOf(t, id).length)) ?? 0;
 
 export interface TreeSpot {
   /** Horizontal slot: leaves get 0, 1, 2… from left to right; a parent sits above the middle of its children. */
-  slot: number;
-  depth: number;
+  readonly slot: number;
+  readonly depth: number;
 }
 
 /** Classic tidy layout: leaves in depth-first order, each inner knot centred over its children. */
@@ -65,7 +65,7 @@ export function treeLayout(t: TreeShape): { spots: Record<string, TreeSpot>; slo
     if (isEmpty(kids)) return { spots: [[x, { slot: next, depth }]], next: next + 1 };
     const done = reduce(
       kids,
-      (acc: { spots: [string, TreeSpot][]; next: number; mine: number[] }, k) => {
+      (acc: { readonly spots: [string, TreeSpot][]; readonly next: number; readonly mine: number[] }, k) => {
         const sub = place(k, depth + 1, acc.next);
         return { spots: [...acc.spots, ...sub.spots], next: sub.next, mine: [...acc.mine, sub.spots[0][1].slot] };
       },
@@ -79,6 +79,6 @@ export function treeLayout(t: TreeShape): { spots: Record<string, TreeSpot>; slo
 }
 
 /** True when the picked knot lies on the line from u up to v of a highlighted branch. */
-export const onBranch = (branch: string[], l: TreesLink) => includes(branch, l.from) && includes(branch, l.to);
+export const onBranch = (branch: string[], { from, to }: TreesLink) => includes(branch, from) && includes(branch, to);
 
 export const anyBranchUses = (branches: string[][], l: TreesLink) => some(branches, (b) => onBranch(b, l));

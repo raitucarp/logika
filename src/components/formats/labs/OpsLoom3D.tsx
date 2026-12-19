@@ -13,13 +13,13 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface OpsLoom3DProps {
-  members: OpsMember[];
-  r: Pair[];
-  s: Pair[];
-  view: LoomView;
-  hint: string;
-  tag: string | null;
-  onPick: (id: string) => void;
+  readonly members: OpsMember[];
+  readonly r: Pair[];
+  readonly s: Pair[];
+  readonly view: LoomView;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (id: string) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -47,7 +47,7 @@ export function OpsLoom3D({ members, r, s, view, hint, tag, onPick }: OpsLoom3DP
         camera,
         targets: map(posts, "hit"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.postId === "string" ? (obj.userData.postId as string) : null),
+        readKey: ({ userData: { postId } }: THREE.Object3D) => (typeof postId === "string" ? postId : null),
         onHover: () => undefined,
         onPick: (id) => onPickRef.current(id),
       });
@@ -67,6 +67,7 @@ export function OpsLoom3D({ members, r, s, view, hint, tag, onPick }: OpsLoom3DP
     stepLoom(rigRef.current, viewRef.current, elapsed);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -81,7 +82,7 @@ export function OpsLoom3D({ members, r, s, view, hint, tag, onPick }: OpsLoom3DP
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

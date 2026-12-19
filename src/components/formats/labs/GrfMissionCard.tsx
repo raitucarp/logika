@@ -13,9 +13,9 @@ import { lab } from "./lab.styles";
 import { grf } from "./GraphsLabs.styles";
 
 interface GrfMissionCardProps {
-  config: GraphMissionsConfig;
-  harbors: GraphHarbor[];
-  draw: GraphDrawCopy;
+  readonly config: GraphMissionsConfig;
+  readonly harbors: GraphHarbor[];
+  readonly draw: GraphDrawCopy;
 }
 
 /** Lab 2: read E off an old harbour map, or draw the map of a given E (the ≤ exercise included). */
@@ -27,8 +27,8 @@ export function GrfMissionCard({ config, harbors, draw }: GrfMissionCardProps) {
   const mission = find(config.missions, { id: missionId }) ?? config.missions[0];
   const attempt = attempts[mission.id] ?? [];
   const missionHarbors = map(mission.vertices, (id) => find(harbors, { id }) ?? { id, name: id });
-  const solvedIds = map(filter(config.missions, (m) => sameEdges(m.edges, attempts[m.id] ?? [])), "id");
-  const solved = includes(solvedIds, mission.id);
+  const solvedIds = map(filter(config.missions, ({ edges, id }) => sameEdges(edges, attempts[id] ?? [])), "id");
+  const isSolved = includes(solvedIds, mission.id);
   const diff = diffEdges(mission.edges, attempt);
 
   const save = (next: GraphEdge[]) => setAttempts((prev) => ({ ...prev, [mission.id]: next }));
@@ -43,6 +43,33 @@ export function GrfMissionCard({ config, harbors, draw }: GrfMissionCardProps) {
     setSelected(null);
   };
 
+  const missionButtons = map(config.missions, ({ id, label }) => {
+    const pickMission = () => pick(id);
+    const solvedMark = includes(solvedIds, id) ? <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" /> : null;
+    return (
+      <button key={id} type="button" onClick={pickMission} className={lab.toggle({ active: id === mission.id, shape: "pill" })}>
+        {solvedMark}
+        {label}
+      </button>
+    );
+  });
+  const clearEdges = () => save([]);
+  const drawHint = selected ? fillTex(draw.selectedTemplate, { v: harborName(harbors, selected) }) : draw.pickHint;
+  const missingNote = !isEmpty(diff.missing) ? <p className={grf.feedback()}>{fillTex(config.missingTemplate, { n: String(size(diff.missing)) })}</p> : null;
+  const extraNote = !isEmpty(diff.extra) ? <p className={grf.feedback()}>{fillTex(config.extraTemplate, { n: String(size(diff.extra)) })}</p> : null;
+  const missionFeedback = isSolved ? (
+    <div className={grf.success()}>
+      <span className={lab.badge({ tone: "solid", className: "mr-2" })}>{config.solvedBadge}</span>
+      <RichMathText text={mission.successNote} />
+    </div>
+  ) : (
+    !isEmpty(attempt) && (
+      <div className="space-y-1">
+        {missingNote}
+        {extraNote}
+      </div>
+    )
+  );
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div className={lab.headerRow()}>
@@ -55,13 +82,8 @@ export function GrfMissionCard({ config, harbors, draw }: GrfMissionCardProps) {
       </div>
 
       <div className={grf.row()}>
-        {map(config.missions, (m) => (
-          <button key={m.id} type="button" onClick={() => pick(m.id)} className={lab.toggle({ active: m.id === mission.id, shape: "pill" })}>
-            {includes(solvedIds, m.id) && <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />}
-            {m.label}
-          </button>
-        ))}
-        <button type="button" onClick={() => save([])} className={lab.toggle({ shape: "pill", outlined: true })}>
+        {missionButtons}
+        <button type="button" onClick={clearEdges} className={lab.toggle({ shape: "pill", outlined: true })}>
           {config.resetLabel}
         </button>
       </div>
@@ -77,23 +99,11 @@ export function GrfMissionCard({ config, harbors, draw }: GrfMissionCardProps) {
           selected={selected}
           onToggle={toggle}
           onNodeClick={clickNode}
-          hint={selected ? fillTex(draw.selectedTemplate, { v: harborName(harbors, selected) }) : draw.pickHint}
+          hint={drawHint}
         />
       </div>
 
-      {solved ? (
-        <div className={grf.success()}>
-          <span className={lab.badge({ tone: "solid", className: "mr-2" })}>{config.solvedBadge}</span>
-          <RichMathText text={mission.successNote} />
-        </div>
-      ) : (
-        !isEmpty(attempt) && (
-          <div className="space-y-1">
-            {!isEmpty(diff.missing) && <p className={grf.feedback()}>{fillTex(config.missingTemplate, { n: String(size(diff.missing)) })}</p>}
-            {!isEmpty(diff.extra) && <p className={grf.feedback()}>{fillTex(config.extraTemplate, { n: String(size(diff.extra)) })}</p>}
-          </div>
-        )
-      )}
+      {missionFeedback}
     </section>
   );
 }
