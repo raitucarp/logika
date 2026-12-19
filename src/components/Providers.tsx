@@ -4,6 +4,7 @@ import React, { useCallback } from "react";
 import { Provider, useAtom, useSetAtom } from "jotai";
 import { AnimatePresence, motion } from "framer-motion";
 import { GiSparkles, GiMedal } from "react-icons/gi";
+import { formatPointCount } from "@/lib/gamification/points";
 import { gamificationAtom, themeSettingsAtom, xpToastAtom, type XpToast as XpToastState } from "@/store/atoms";
 import { iconTile } from "@/components/ui/recipes";
 import gamificationCopy from "@/data/copy/gamification.json";
@@ -37,7 +38,7 @@ function UnlockedBadgeLine({ badgeName }: { readonly badgeName?: string }) {
 function XpToast({ toast }: { readonly toast: XpToastState }) {
   const { xp, title, badgeName } = toast;
   const rewardIcon = badgeName ? <GiMedal className="h-5 w-5" /> : <GiSparkles className="h-5 w-5" />;
-  const pointsLine = `+${xp} ${pointsSuffix}`;
+  const pointsLine = `+${formatPointCount(xp)} ${pointsSuffix}`;
   return (
     <motion.div
       initial={TOAST_HIDDEN}

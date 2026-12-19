@@ -50,6 +50,7 @@ export function RankBanner({ gamification }: { readonly gamification: Gamificati
   const rankLine = `${rankBanner.rankPrefix} ${currentRank.emblem} · ${currentRank.title}`;
   const nextLine = `${rankBanner.nextPrefix} ${nextRank ? nextRank.title : rankBanner.maxRankTitle}`;
   const progressLine = `${progressPct}%`;
+  const totalPoints = formatPointCount(totalXp);
   const bannerClassName = surface({ ambient: true, padding: "lg", className: s.layout() });
   const streakIcon = <GiCampfire className={s.statIcon({ tone: "primary" })} />;
   const freezeIcon = <GiShieldEchoes className={s.statIcon({ tone: "secondary" })} />;
@@ -63,7 +64,7 @@ export function RankBanner({ gamification }: { readonly gamification: Gamificati
         </div>
 
         <div className="flex items-baseline gap-3">
-          <span className={heading({ level: "display" })}>{totalXp}</span>
+          <span className={heading({ level: "display" })}>{totalPoints}</span>
           <span className={s.pointsLabel()}>{rankBanner.totalPointsLabel}</span>
         </div>
         <PointsBreakdown gamification={gamification} />

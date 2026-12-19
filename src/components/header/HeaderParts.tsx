@@ -4,6 +4,7 @@ import React from "react";
 import { match } from "ts-pattern";
 import { GiCompass, GiTreasureMap, GiTrophyCup, GiCampfire, GiSparkles } from "react-icons/gi";
 import { PiSunDuotone, PiMoonStarsDuotone } from "react-icons/pi";
+import { formatPointCount } from "@/lib/gamification/points";
 import type { ColorMode } from "@/store/atoms";
 import { AppLink } from "@/components/ui/primitives";
 import navCopy from "@/data/copy/navigation.json";
@@ -57,7 +58,7 @@ interface HeaderStatsProps {
 /** Points and streak, linking to the profile; the rank shows on hover. */
 export function HeaderStats({ rankTitle, totalXp, streakDays }: HeaderStatsProps) {
   const rankHint = `${rankTitlePrefix}${rankTitle}`;
-  const pointsLine = `${totalXp} ${pointsUnit}`;
+  const pointsLine = `${formatPointCount(totalXp)} ${pointsUnit}`;
   const streakLine = `${streakDays} ${streakUnit}`;
   return (
     <AppLink href="/profil/" className={s.stats()} title={rankHint}>
