@@ -17,16 +17,22 @@ const TRAY = "#9b6a3f";
 export const CELL = { plain: "#f4ead6", known: "#ecd39a", hint: "#bcd3b0", current: "#e0a94a", good: "#a9cf9a", bad: "#e8a08e" };
 export type CellLook = keyof typeof CELL;
 
+interface ShownState {
+  text: string;
+  look: CellLook;
+}
+
 function makeCell(id: string, at: THREE.Vector3, plan: Plan, palette: GamePalette) {
+  const { cs } = plan;
   const group = pickable(new THREE.Group(), { cell: id });
   group.position.copy(at);
-  const tile = makeBlock(plan.cs - 0.07, 0.1, plan.cs - 0.07, { color: CELL.plain, halftone: 0.2 }, 0.04);
+  const tile = makeBlock(cs - 0.07, 0.1, cs - 0.07, { color: CELL.plain, halftone: 0.2 }, 0.04);
   const style = { color: palette.ink, size: SIZE.cell };
   const text = label(" ", style);
   text.position.y = 0.16;
   text.visible = false;
   group.add(tile, text);
-  const shown = { text: "", look: "plain" as CellLook };
+  const shown: ShownState = { text: "", look: "plain" };
   return {
     id,
     group,
@@ -39,7 +45,7 @@ function makeCell(id: string, at: THREE.Vector3, plan: Plan, palette: GamePalett
     setLook: (look: CellLook) => {
       if (look === shown.look) return;
       shown.look = look;
-      (tile.material as THREE.MeshStandardMaterial).color.set(CELL[look]);
+      tile.material.color.set(CELL[look]);
     },
   };
 }
@@ -47,30 +53,33 @@ function makeCell(id: string, at: THREE.Vector3, plan: Plan, palette: GamePalett
 export type Cell = ReturnType<typeof makeCell>;
 
 export function makeTray(spec: TraySpec, rows: string[][], plan: Plan, palette: GamePalette, labels: Labels) {
+  const { nila, paper, ink } = palette;
+  const { cellX, cellZ, trayZ1, trayZ0, trayW, trayX0, headX, headZ } = plan;
+  const { kind } = spec;
   const group = new THREE.Group();
   const cells = flatMap(rows, (row, r) =>
-    map(row, (id, c) => makeCell(id, new THREE.Vector3(plan.cellX(c), 0, plan.cellZ(r)), plan, palette))
+    map(row, (id, c) => makeCell(id, new THREE.Vector3(cellX(c), 0, cellZ(r)), plan, palette))
   );
-  const depth = plan.trayZ1 - plan.trayZ0;
-  const base = makeBlock(plan.trayW + 0.2, 0.06, depth + 0.1, { color: TRAY, halftone: 0.35, hasGrid: false }, 0.05);
-  base.position.set(plan.trayX0 + plan.trayW / 2, -0.04, plan.trayZ0 + depth / 2);
-  const headStyle = { color: palette.nila, size: SIZE.head };
+  const depth = trayZ1 - trayZ0;
+  const base = makeBlock(trayW + 0.2, 0.06, depth + 0.1, { color: TRAY, halftone: 0.35, hasGrid: false }, 0.05);
+  base.position.set(trayX0 + trayW / 2, -0.04, trayZ0 + depth / 2);
+  const headStyle = { color: nila, size: SIZE.head };
   const rowHeads = map(range(rows.length), (r) => {
-    const s = label(String(r), headStyle);
-    s.position.set(plan.headX, 0.1, plan.cellZ(r));
-    return s;
+    const sprite = label(String(r), headStyle);
+    sprite.position.set(headX, 0.1, cellZ(r));
+    return sprite;
   });
-  const cols = spec.kind === "biner" ? 0 : spec.cols;
+  const cols = kind === "biner" ? 0 : spec.cols;
   const colHeads = map(range(cols), (c) => {
-    const s = label(String(spec.kind === "pecahan" ? c + 1 : c), headStyle);
-    s.position.set(plan.cellX(c), 0.1, plan.headZ);
-    return s;
+    const sprite = label(String(kind === "pecahan" ? c + 1 : c), headStyle);
+    sprite.position.set(cellX(c), 0.1, headZ);
+    return sprite;
   });
-  const corner = label(labels.corner[spec.kind], { color: palette.paper, background: palette.nila, border: palette.ink, size: SIZE.head });
+  const corner = label(labels.corner[kind], { color: paper, background: nila, border: ink, size: SIZE.head });
   corner.position.copy(plan.corner);
   group.add(base, ...map(cells, "group"), ...rowHeads, ...colHeads, corner);
   scaleText(group, plan.k);
-  const byId = new Map(map(cells, (c) => [c.id, c]));
+  const byId = new Map(map(cells, (cell) => [cell.id, cell]));
   return { group, cells, byId };
 }
 

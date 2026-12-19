@@ -16,78 +16,82 @@ import { PANEL_Y, TEXT } from "./layout";
 export type Tone = "head" | "line" | "done" | "bad" | "button" | "muted";
 
 export interface Cell {
-  text: string;
-  tone: Tone;
-  data?: Record<string, unknown>;
+  readonly text: string;
+  readonly tone: Tone;
+  readonly data?: Record<string, unknown>;
 }
 
 export type Row = Cell[];
 
-const disposeSprite = (s: THREE.Sprite) => {
-  s.removeFromParent();
-  s.material.map?.dispose();
-  s.material.dispose();
+const disposeSprite = (sprite: THREE.Sprite) => {
+  sprite.removeFromParent();
+  sprite.material.map?.dispose();
+  sprite.material.dispose();
 };
 
 /** Rounded paper rectangle of w × h world units. */
-function makeBackdrop(w: number, h: number, palette: GamePalette) {
+function makeBackdrop(width: number, height: number, palette: GamePalette) {
+  const { paperDeep, ink } = palette;
   const px = 90;
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(8, Math.ceil(w * px));
-  canvas.height = Math.max(8, Math.ceil(h * px));
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    ctx.fillStyle = palette.paperDeep;
-    ctx.strokeStyle = palette.ink;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.roundRect(4, 4, canvas.width - 8, canvas.height - 8, 22);
-    ctx.fill();
-    ctx.stroke();
+  canvas.width = Math.max(8, Math.ceil(width * px));
+  canvas.height = Math.max(8, Math.ceil(height * px));
+  const context = canvas.getContext("2d");
+  if (context) {
+    context.fillStyle = paperDeep;
+    context.strokeStyle = ink;
+    context.lineWidth = 5;
+    context.beginPath();
+    context.roundRect(4, 4, canvas.width - 8, canvas.height - 8, 22);
+    context.fill();
+    context.stroke();
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 0.94, depthTest: false, depthWrite: false }));
-  s.scale.set(w, h, 1);
-  s.renderOrder = 6;
-  return s;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 0.94, depthTest: false, depthWrite: false }));
+  sprite.scale.set(width, height, 1);
+  sprite.renderOrder = 6;
+  return sprite;
 }
 
+interface BoardState { ui: number; isShown: boolean; sx: number; sy: number; key: string; rows: THREE.Sprite[][]; backdrop: THREE.Sprite | null; w: number; h: number }
+
 export function createBoard(root: THREE.Group, palette: GamePalette) {
+  const { paper, nila, ink, inkSoft, sage, soga, gold } = palette;
   const group = new THREE.Group();
   root.add(group);
-  const st = { ui: 1, shown: true, sx: 0, sy: 0, key: "", rows: [] as THREE.Sprite[][], backdrop: null as THREE.Sprite | null, w: 0, h: 0 };
+  const st: BoardState = { ui: 1, isShown: true, sx: 0, sy: 0, key: "", rows: [], backdrop: null, w: 0, h: 0 };
 
-  const sprite = (c: Cell) => {
-    const look = match(c.tone)
-      .with("head", () => ({ color: palette.paper, background: palette.nila, border: palette.ink, size: TEXT.head }))
-      .with("line", () => ({ color: palette.ink, background: palette.paper, border: palette.inkSoft, size: TEXT.line }))
-      .with("done", () => ({ color: palette.paper, background: palette.sage, border: palette.ink, size: TEXT.line }))
-      .with("bad", () => ({ color: palette.paper, background: palette.soga, border: palette.ink, size: TEXT.line }))
-      .with("button", () => ({ color: palette.ink, background: palette.gold, border: palette.ink, size: TEXT.button }))
-      .with("muted", () => ({ color: palette.inkSoft, background: palette.paper, border: palette.inkSoft, size: TEXT.line }))
+  const sprite = ({ tone, text, data }: Cell) => {
+    const look = match(tone)
+      .with("head", () => ({ color: paper, background: nila, border: ink, size: TEXT.head }))
+      .with("line", () => ({ color: ink, background: paper, border: inkSoft, size: TEXT.line }))
+      .with("done", () => ({ color: paper, background: sage, border: ink, size: TEXT.line }))
+      .with("bad", () => ({ color: paper, background: soga, border: ink, size: TEXT.line }))
+      .with("button", () => ({ color: ink, background: gold, border: ink, size: TEXT.button }))
+      .with("muted", () => ({ color: inkSoft, background: paper, border: inkSoft, size: TEXT.line }))
       .exhaustive();
-    const s = makeTextSprite(c.text, { ...look, size: look.size * st.ui });
-    s.material.depthTest = false;
-    s.renderOrder = 7;
-    s.visible = st.shown;
-    return c.data ? pickable(s, c.data) : s;
+    const sprite = makeTextSprite(text, { ...look, size: look.size * st.ui });
+    sprite.material.depthTest = false;
+    sprite.renderOrder = 7;
+    sprite.visible = st.isShown;
+    return data ? pickable(sprite, data) : sprite;
   };
 
   /** Puts every sign (and the backdrop) in place below the top-left corner. */
   const layout = () => {
     const [pad, cellGap, rowGap] = map([0.16, 0.12, 0.07], (k) => k * st.ui);
-    const heights = map(st.rows, (r) => max(map(r, (s) => s.scale.y)) ?? 0);
-    const widths = map(st.rows, (r) => sumBy(r, (s) => s.scale.x) + cellGap * Math.max(0, r.length - 1));
+    const heights = map(st.rows, (row) => max(map(row, ({ scale }) => scale.y)) ?? 0);
+    const widths = map(st.rows, (row) => sumBy(row, ({ scale }) => scale.x) + cellGap * Math.max(0, row.length - 1));
     st.w = (max(widths) ?? 0) + 2 * pad;
     st.h = sum(heights) + rowGap * Math.max(0, st.rows.length - 1) + 2 * pad;
-    st.rows.reduce((top, r, i) => {
-      const cy = top - heights[i] / 2;
-      r.reduce((left, s) => {
-        s.position.copy(fromScreen(left + s.scale.x / 2, cy, PANEL_Y));
-        return left + s.scale.x + cellGap;
+    st.rows.reduce((top, row, index) => {
+      const cy = top - heights[index] / 2;
+      row.reduce((left, { position, scale }) => {
+        position.copy(fromScreen(left + scale.x / 2, cy, PANEL_Y));
+        return left + scale.x + cellGap;
       }, st.sx + pad);
-      return top - heights[i] - rowGap;
+      return top - heights[index] - rowGap;
     }, st.sy - pad);
     if (st.backdrop) disposeSprite(st.backdrop);
     st.backdrop = st.rows.length ? makeBackdrop(st.w, st.h, palette) : null;
@@ -109,7 +113,7 @@ export function createBoard(root: THREE.Group, palette: GamePalette) {
     if (key === st.key) return;
     st.key = key;
     forEach(flatMap(st.rows), disposeSprite);
-    st.rows = map(rows, (r) => map(r, sprite));
+    st.rows = map(rows, (row) => map(row, sprite));
     const all = flatMap(st.rows);
     if (all.length) group.add(...all);
     layout();
@@ -117,16 +121,16 @@ export function createBoard(root: THREE.Group, palette: GamePalette) {
 
   /** New text scale: the signs grow or shrink in place and the panel is laid out again. */
   const setUi = (ui: number) => {
-    forEach(flatMap(st.rows), (s) => s.scale.multiplyScalar(ui / st.ui));
+    forEach(flatMap(st.rows), ({ scale }) => scale.multiplyScalar(ui / st.ui));
     st.ui = ui;
     layout();
   };
 
   /** Shows or hides the panel (hidden signs cannot be clicked either). */
-  const setShown = (on: boolean) => {
-    st.shown = group.visible = on;
-    forEach(flatMap(st.rows), (s) => {
-      s.visible = on;
+  const setShown = (isOn: boolean) => {
+    st.isShown = group.visible = isOn;
+    forEach(flatMap(st.rows), (sprite) => {
+      sprite.visible = isOn;
     });
   };
 

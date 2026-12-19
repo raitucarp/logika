@@ -5,13 +5,16 @@ import type { Cell, Cmp, Rule, Spec, ToolKind } from "./types";
 /** Pure loom logic: which crossings a rule or a tool covers, inspections and stars. */
 
 export const cellKey = ([i, j]: Cell) => `${i},${j}`;
-export const keyCell = (key: string): Cell => map(key.split(","), Number) as Cell;
-export const sameCell = (a: Cell | null, b: Cell | null) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
+export const keyCell = (key: string): Cell => {
+  const [i, j] = map(key.split(","), Number);
+  return [i, j];
+};
+export const sameCell = (cell: Cell | null, otherCell: Cell | null) => !!cell && !!otherCell && cell[0] === otherCell[0] && cell[1] === otherCell[1];
 
 /** Every crossing of the loom A × A, row by row. */
-export const allCells = (n: number): Cell[] => flatMap(range(n), (i) => map(range(n), (j): Cell => [i, j]));
+export const allCells = (n: number): Cell[] => flatMap(range(n), (index) => map(range(n), (step): Cell => [index, step]));
 
-const num = (spec: Spec, i: number) => Number(spec.members[i]);
+const num = ({ members }: Spec, index: number) => Number(members[index]);
 
 const compare = (v: number, { op, k }: Cmp) =>
   match(op)
@@ -22,7 +25,7 @@ const compare = (v: number, { op, k }: Cmp) =>
     .with("=", () => v === k)
     .exhaustive();
 
-const isSubset = (spec: Spec, i: number, j: number) => every(spec.sets?.[i] ?? [], (m) => includes(spec.sets?.[j] ?? [], m));
+const isSubset = ({ sets }: Spec, index: number, j: number) => every(sets?.[index] ?? [], (m) => includes(sets?.[j] ?? [], m));
 
 /** Does x R y hold, for x = members[i] (row) and y = members[j] (column)? */
 export const holds = (spec: Spec, rule: Rule, [i, j]: Cell): boolean =>
@@ -45,13 +48,13 @@ export const holds = (spec: Spec, rule: Rule, [i, j]: Cell): boolean =>
     .with({ y: P.nonNullable }, ({ y }) => compare(num(spec, j), y))
     .with({ xy: P.nonNullable }, ({ xy }) => compare(num(spec, i) * num(spec, j), xy))
     .with({ sum: P.nonNullable }, ({ sum }) => compare(num(spec, i) + num(spec, j), sum))
-    .with({ or: P.array() }, ({ or }) => some(or, (r) => holds(spec, r, [i, j])))
-    .with({ and: P.array() }, ({ and }) => every(and, (r) => holds(spec, r, [i, j])))
+    .with({ or: P.array() }, ({ or }) => some(or, (rule) => holds(spec, rule, [i, j])))
+    .with({ and: P.array() }, ({ and }) => every(and, (rule) => holds(spec, rule, [i, j])))
     .exhaustive();
 
 /** The relation as a set of crossings (keys), i.e. R ⊆ A². */
 export const cellsOf = (spec: Spec, rule: Rule) => map(
-  allCells(spec.members.length).filter((c) => holds(spec, rule, c)),
+  allCells(spec.members.length).filter((cell) => holds(spec, rule, cell)),
   cellKey
 );
 
@@ -73,7 +76,7 @@ export const toolCells = (kind: ToolKind, n: number, at: Cell | null): Cell[] =>
 export const isPattern = (kind: ToolKind) => includes(["id", "lt", "gt", "all"], kind);
 
 /** Order crossings the way an inspector walks the mat: row by row, then column. */
-const inOrder = (keys: string[]) => sortBy(keys, (k) => keyCell(k)[0] * 100 + keyCell(k)[1]);
+const inOrder = (keys: string[]) => sortBy(keys, (key) => keyCell(key)[0] * 100 + keyCell(key)[1]);
 
 /** What a delivered mat gets wrong: dyed crossings outside R, and crossings of R left plain. */
 export const inspect = (dyed: string[], wanted: string[]) => ({
@@ -84,12 +87,12 @@ export const inspect = (dyed: string[], wanted: string[]) => ({
 export const sameRelation = (a: string[], b: string[]) => isEqual(sortBy(a), sortBy(b));
 
 /** First crossing where two relations disagree (for explaining a wrong reading of a mat). */
-export const firstDifference = (spec: Spec, a: Rule, b: Rule) =>
-  find(allCells(spec.members.length), (c) => holds(spec, a, c) !== holds(spec, b, c)) ?? null;
+export const firstDifference = (spec: Spec, rule: Rule, otherRule: Rule) =>
+  find(allCells(spec.members.length), (cell) => holds(spec, rule, cell) !== holds(spec, otherRule, cell)) ?? null;
 
 /** Three stars: no failed inspection within par time; two: at most one failure; else one. */
 export const starsFor = (failed: number, elapsed: number, par: number): 1 | 2 | 3 =>
-  match({ failed, fast: elapsed <= par })
-    .with({ failed: 0, fast: true }, () => 3 as const)
+  match({ failed, isFast: elapsed <= par })
+    .with({ failed: 0, isFast: true }, () => 3 as const)
     .when(({ failed: f }) => f <= 1, () => 2 as const)
     .otherwise(() => 1 as const);

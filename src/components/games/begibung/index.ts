@@ -26,8 +26,8 @@ import type { Labels, Spec } from "./types";
  * come from mistakes, counts given in to and failed rules.
  */
 export const begibungGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
+  const { spec } = level;
+  const life = { isAlive: true };
   const tween = createTweener(stage);
   const scene = buildScene(stage, labels);
   const state = createState(spec);
@@ -38,7 +38,7 @@ export const begibungGame: GameModule<Spec, Labels> = ({ stage, level, labels, e
     scene.place(plan);
     refresh();
   });
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, onStep: () => layout.refit(), alive: () => life.alive });
+  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, onStep: () => layout.refit(), alive: () => life.isAlive });
   const linking = createLinking(labels, state, flow, scene);
   const decide = createDecide(labels, state, flow, scene, linking);
   const aturan = createAturan(labels, state, flow, scene);
@@ -48,16 +48,16 @@ export const begibungGame: GameModule<Spec, Labels> = ({ stage, level, labels, e
 
   flow.openStep(0);
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     layout.fit();
-    scene.tick(dt, elapsed, state.offerLeft !== null || state.busy);
-    flow.tickOffers(dt);
-    view.tick(dt, state);
+    scene.tick(deltaSeconds, elapsed, state.offerLeft !== null || state.isBusy);
+    flow.tickOffers(deltaSeconds);
+    view.tick(deltaSeconds, state);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

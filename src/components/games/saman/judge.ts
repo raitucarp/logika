@@ -8,83 +8,84 @@ import type { Labels } from "./types";
 /** Judging a formation on the clap (or on Tolak), and the teaching message of each verdict. */
 
 export type Verdict =
-  | { kind: "ok" }
-  | { kind: "refused" }
-  | { kind: "wrongRefuse" }
-  | { kind: "missedRefuse" }
-  | { kind: "noRefuse" }
-  | { kind: "unplaced"; who: string[] }
-  | { kind: "broken"; empty: string[]; shared: string[] }
-  | { kind: "unshown"; empty: string[]; shared: string[] }
-  | { kind: "calls"; left: number };
+  | { readonly kind: "ok" }
+  | { readonly kind: "refused" }
+  | { readonly kind: "wrongRefuse" }
+  | { readonly kind: "missedRefuse" }
+  | { readonly kind: "noRefuse" }
+  | { readonly kind: "unplaced"; readonly who: string[] }
+  | { readonly kind: "broken"; readonly empty: string[]; readonly shared: string[] }
+  | { readonly kind: "unshown"; readonly empty: string[]; readonly shared: string[] }
+  | { readonly kind: "calls"; readonly left: number };
 
 export interface Judged extends Seating {
-  marks: string[];
-  answered: number;
+  readonly marks: string[];
+  readonly answered: number;
 }
 
 /** The verdict when the bar ends or the player claps (Tepuk). */
-export function judgeClap(info: RoundInfo, s: Judged): Verdict {
-  const f = formationIn(info, s);
-  const r = info.spec;
-  if (!canBeDone(info, s)) return { kind: "missedRefuse" };
-  return match(r.kind)
+export function judgeClap(info: RoundInfo, judged: Judged): Verdict {
+  const formation = formationIn(info, judged);
+  const { spec } = info;
+  if (!canBeDone(info, judged)) return { kind: "missedRefuse" };
+  return match(spec.kind)
     .with("saksi", (): Verdict => {
-      const left = unshown(f, s.marks);
+      const left = unshown(formation, judged.marks);
       return left.empty.length || left.shared.length ? { kind: "unshown", ...left } : { kind: "ok" };
     })
-    .with("balik", (): Verdict => (s.answered < f.mats.length ? { kind: "calls", left: f.mats.length - s.answered } : { kind: "ok" }))
+    .with("balik", (): Verdict => (judged.answered < formation.mats.length ? { kind: "calls", left: formation.mats.length - judged.answered } : { kind: "ok" }))
     .with("atur", (): Verdict => {
-      const c = r.contract ?? "bijektif";
-      const who = unplaced(f);
+      const contract = spec.contract ?? "bijektif";
+      const who = unplaced(formation);
       if (who.length) return { kind: "unplaced", who };
-      if (meets(c, f)) return { kind: "ok" };
-      const care = caresAbout(c);
-      return { kind: "broken", empty: care.empty ? emptyMats(f) : [], shared: care.shared ? sharedMats(f) : [] };
+      if (meets(contract, formation)) return { kind: "ok" };
+      const care = caresAbout(contract);
+      return { kind: "broken", empty: care.isEmptyCase ? emptyMats(formation) : [], shared: care.isShared ? sharedMats(formation) : [] };
     })
     .exhaustive();
 }
 
 /** The verdict of Tolak: right only when the contract cannot be kept. */
-export function judgeRefuse(info: RoundInfo, s: Judged): Verdict {
+export function judgeRefuse(info: RoundInfo, judged: Judged): Verdict {
   if (info.spec.kind === "saksi") return { kind: "noRefuse" };
-  return canBeDone(info, s) ? { kind: "wrongRefuse" } : { kind: "refused" };
+  return canBeDone(info, judged) ? { kind: "wrongRefuse" } : { kind: "refused" };
 }
 
 /** Mats a verdict lights up as witnesses. */
-export const witnessesOf = (v: Verdict) => (v.kind === "broken" || v.kind === "unshown" ? [...v.empty, ...v.shared] : []);
+export const witnessesOf = (verdict: Verdict) => (verdict.kind === "broken" || verdict.kind === "unshown" ? [...verdict.empty, ...verdict.shared] : []);
 
 /** Is the verdict a mistake (costs semangat)? Unfinished work is only late. */
-export const isMistake = (v: Verdict) => v.kind === "wrongRefuse" || v.kind === "missedRefuse" || v.kind === "broken" || v.kind === "unshown";
+export const isMistake = ({ kind }: Verdict) => kind === "wrongRefuse" || kind === "missedRefuse" || kind === "broken" || kind === "unshown";
 
-const flawText = (info: RoundInfo, labels: Labels, f: Formation, v: { empty: string[]; shared: string[] }, keys: [string, string]) =>
+const flawText = (info: RoundInfo, labels: Labels, formation: Formation, { empty, shared }: { readonly empty: string[]; readonly shared: string[] }, keys: [string, string]) =>
   join(
     compact([
-      v.empty[0] ? fill(keys[0], { mat: info.name(v.empty[0]) }) : null,
-      v.shared[0] ? fill(keys[1], { mat: info.name(v.shared[0]), who: whoOn(info, labels, f, v.shared[0]) }) : null,
+      empty[0] ? fill(keys[0], { mat: info.name(empty[0]) }) : null,
+      shared[0] ? fill(keys[1], { mat: info.name(shared[0]), who: whoOn(info, labels, formation, shared[0]) }) : null,
     ]),
     " "
   );
 
 /** The toast that explains a verdict by the concept behind it. */
-export function verdictText(info: RoundInfo, labels: Labels, s: Judged, v: Verdict): string {
-  const f = formationIn(info, s);
-  const r = info.spec;
-  return match(v)
+export function verdictText(info: RoundInfo, labels: Labels, judged: Judged, verdict: Verdict): string {
+  const { okSaksi, okSaksiNone, okBalik, refused, missedRefuse, wrongRefuse, noRefuse, unplaced, brokenEmpty, brokenShared, unshownEmpty, unshownShared, callsLeft } = labels;
+  const formation = formationIn(info, judged);
+  const { spec, name } = info;
+  return match(verdict)
     .with({ kind: "ok" }, () =>
-      match(r.kind)
-        .with("atur", () => fill(contractOk(labels, r.contract ?? "bijektif"), { n: f.dancers.length, m: f.mats.length }))
-        .with("saksi", () => (emptyMats(f).length || sharedMats(f).length ? labels.okSaksi : labels.okSaksiNone))
-        .with("balik", () => labels.okBalik)
+      match(spec.kind)
+        .with("atur", () => fill(contractOk(labels, spec.contract ?? "bijektif"), { n: formation.dancers.length, m: formation.mats.length }))
+        .with("saksi", () => (emptyMats(formation).length || sharedMats(formation).length ? okSaksi : okSaksiNone))
+        .with("balik", () => okBalik)
         .exhaustive()
     )
-    .with({ kind: "refused" }, () => fill(labels.refused, { why: whyImpossible(info, labels, f) }))
-    .with({ kind: "missedRefuse" }, () => fill(labels.missedRefuse, { why: whyImpossible(info, labels, f) }))
-    .with({ kind: "wrongRefuse" }, () => fill(labels.wrongRefuse, { how: howPossible(info, labels, f) }))
-    .with({ kind: "noRefuse" }, () => labels.noRefuse)
-    .with({ kind: "unplaced" }, ({ who }) => fill(labels.unplaced, { who: listText(labels, map(who, info.name)) }))
-    .with({ kind: "broken" }, (b) => flawText(info, labels, f, b, [labels.brokenEmpty, labels.brokenShared]))
-    .with({ kind: "unshown" }, (u) => flawText(info, labels, f, u, [labels.unshownEmpty, labels.unshownShared]))
-    .with({ kind: "calls" }, ({ left }) => fill(labels.callsLeft, { n: left }))
+    .with({ kind: "refused" }, () => fill(refused, { why: whyImpossible(info, labels, formation) }))
+    .with({ kind: "missedRefuse" }, () => fill(missedRefuse, { why: whyImpossible(info, labels, formation) }))
+    .with({ kind: "wrongRefuse" }, () => fill(wrongRefuse, { how: howPossible(info, labels, formation) }))
+    .with({ kind: "noRefuse" }, () => noRefuse)
+    .with({ kind: "unplaced" }, ({ who }) => fill(unplaced, { who: listText(labels, map(who, name)) }))
+    .with({ kind: "broken" }, (b) => flawText(info, labels, formation, b, [brokenEmpty, brokenShared]))
+    .with({ kind: "unshown" }, (u) => flawText(info, labels, formation, u, [unshownEmpty, unshownShared]))
+    .with({ kind: "calls" }, ({ left }) => fill(callsLeft, { n: left }))
     .exhaustive();
 }

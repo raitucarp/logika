@@ -1,18 +1,19 @@
 import { every, find, includes, replace, reduce, repeat, some, sortBy, toPairs, uniq } from "lodash-es";
 import { match, P } from "ts-pattern";
+import { toStars } from "../engine";
 import type { NumberClass, NumberDomain, TowerSpec, UnitKind } from "./types";
 
 /** Pure rules of Benteng Bilangan: which tower's set contains which wanderer. */
 
 export interface UnitLike {
-  kind: UnitKind;
-  label: string;
+  readonly kind: UnitKind;
+  readonly label: string;
 }
 
 export interface NumberInfo {
-  cls: NumberClass;
+  readonly cls: NumberClass;
   /** Simplified value when the written form hides it (√9 → "3", 4/2 → "2"), else null. */
-  value: string | null;
+  readonly value: string | null;
 }
 
 export const EMPTY_WORD = "Λ";
@@ -26,10 +27,10 @@ const intClass = (n: number): NumberClass =>
     .with(1, () => "pos" as const)
     .otherwise(() => "neg" as const);
 
-const asInt = (n: number, hidden: boolean): NumberInfo => ({ cls: intClass(n), value: hidden ? formatInt(n) : null });
+const asInt = (n: number, isHidden: boolean): NumberInfo => ({ cls: intClass(n), value: isHidden ? formatInt(n) : null });
 
-const fromRatio = (n: number, hidden: boolean): NumberInfo =>
-  Number.isInteger(n) ? asInt(n, hidden) : { cls: "frac", value: null };
+const fromRatio = (n: number, isHidden: boolean): NumberInfo =>
+  Number.isInteger(n) ? asInt(n, isHidden) : { cls: "frac", value: null };
 
 /** Classify a written number: "7", "−3", "1/2", "0,75", "√2", "√9", "π". */
 export function parseNumber(raw: string): NumberInfo {
@@ -71,36 +72,38 @@ export const streamLetters = (pattern: string) => uniq([...pattern.replace(/^\?/
 export const streamPreview = (pattern: string, beads: string[]) =>
   `${pattern.startsWith("?") ? beads.slice(0, 6).join("") : repeat(pattern, 6).slice(0, 6)}…`;
 
-const fitsAlphabet = (letters: string[], alphabet: string) => every(letters, (c) => alphabet.includes(c));
+const fitsAlphabet = (letters: string[], alphabet: string) => every(letters, (letter) => alphabet.includes(letter));
 
 /** Does the tower's set contain the wanderer? (Λ belongs to every A*.) */
 export function accepts(tower: TowerSpec, unit: UnitLike): boolean {
+  const { kind, label } = unit;
   return match(tower)
-    .with({ kind: "number" }, (t) => unit.kind === "number" && includes(DOMAIN_CLASSES[t.domain], parseNumber(unit.label).cls))
-    .with({ kind: "word" }, (t) => {
-      const letters = wordLetters(unit.label);
-      return unit.kind === "word" && fitsAlphabet(letters, t.alphabet) && letters.length <= (t.maxLen ?? Infinity);
+    .with({ kind: "number" }, ({ domain }) => kind === "number" && includes(DOMAIN_CLASSES[domain], parseNumber(label).cls))
+    .with({ kind: "word" }, ({ alphabet, maxLen }) => {
+      const letters = wordLetters(label);
+      return kind === "word" && fitsAlphabet(letters, alphabet) && letters.length <= (maxLen ?? Infinity);
     })
-    .with({ kind: "stream" }, (t) => unit.kind === "stream" && fitsAlphabet(streamLetters(unit.label), t.alphabet))
+    .with({ kind: "stream" }, ({ alphabet }) => kind === "stream" && fitsAlphabet(streamLetters(label), alphabet))
     .exhaustive();
 }
 
 export type LeakReason =
-  | { key: "leakUnguarded" | "leakOverwhelmed" | "leakBusy" | "leakKind" | "leakFinite" | "leakWordInNet"; glyph: string }
-  | { key: "leakZero" | "leakNeg" | "leakFrac" | "leakIrr"; glyph: string }
-  | { key: "leakLetter" | "leakStreamLetter"; glyph: string; letter: string }
-  | { key: "leakLong"; glyph: string; len: number; max: number };
+  | { readonly key: "leakUnguarded" | "leakOverwhelmed" | "leakBusy" | "leakKind" | "leakFinite" | "leakWordInNet"; readonly glyph: string }
+  | { readonly key: "leakZero" | "leakNeg" | "leakFrac" | "leakIrr"; readonly glyph: string }
+  | { readonly key: "leakLetter" | "leakStreamLetter"; readonly glyph: string; readonly letter: string }
+  | { readonly key: "leakLong"; readonly glyph: string; readonly len: number; readonly max: number };
 
 const CLASS_KEY = { zero: "leakZero", pos: "leakKind", neg: "leakNeg", frac: "leakFrac", irr: "leakIrr" } as const;
 
 /** Why a refusing tower could not touch the wanderer — the concept behind the mistake. */
 function refusal(tower: TowerSpec, unit: UnitLike): LeakReason {
-  const glyph = tower.glyph;
-  const stray = (letters: string[], alphabet: string) => find(letters, (c) => !alphabet.includes(c)) ?? "";
-  return match([tower, unit.kind] as const)
-    .with([{ kind: "number" }, "number"], () => ({ key: CLASS_KEY[parseNumber(unit.label).cls], glyph }))
+  const { kind, label } = unit;
+  const { glyph } = tower;
+  const stray = (letters: string[], alphabet: string) => find(letters, (letter) => !alphabet.includes(letter)) ?? "";
+  return match([tower, kind] as const)
+    .with([{ kind: "number" }, "number"], () => ({ key: CLASS_KEY[parseNumber(label).cls], glyph }))
     .with([{ kind: "word" }, "word"], ([t]) => {
-      const letters = wordLetters(unit.label);
+      const letters = wordLetters(label);
       const letter = stray(letters, t.alphabet);
       return letter
         ? { key: "leakLetter" as const, glyph, letter }
@@ -111,28 +114,25 @@ function refusal(tower: TowerSpec, unit: UnitLike): LeakReason {
     .with([{ kind: "stream" }, "stream"], ([t]) => ({
       key: "leakStreamLetter" as const,
       glyph,
-      letter: stray(streamLetters(unit.label), t.alphabet),
+      letter: stray(streamLetters(label), t.alphabet),
     }))
     .with([P._, P._], () => ({ key: "leakKind" as const, glyph }))
     .exhaustive();
 }
 
 /** Same family first (number ↔ number), then strings ↔ sequences, then the rest. */
-const kinship = (tower: TowerSpec, unit: UnitLike) =>
-  match({ same: tower.kind === unit.kind, strings: tower.kind !== "number" && unit.kind !== "number" })
-    .with({ same: true }, () => 0)
-    .with({ strings: true }, () => 1)
+const kinship = (tower: TowerSpec, { kind }: UnitLike) =>
+  match({ isSame: tower.kind === kind, isStrings: tower.kind !== "number" && kind !== "number" })
+    .with({ isSame: true }, () => 0)
+    .with({ isStrings: true }, () => 1)
     .otherwise(() => 2);
 
 /** Explain a leak from the towers that saw the wanderer pass. */
 export function explainLeak(unit: UnitLike, seen: TowerSpec[]): LeakReason {
-  const welcoming = find(seen, (t) => accepts(t, unit));
-  return match({ first: sortBy(seen, (t) => kinship(t, unit))[0], welcoming })
+  const welcoming = find(seen, (tower) => accepts(tower, unit));
+  return match({ first: sortBy(seen, (tower) => kinship(tower, unit))[0], welcoming })
     .with({ first: undefined }, () => ({ key: "leakUnguarded" as const, glyph: "" }))
-    .with({ welcoming: P.nonNullable }, ({ welcoming: t }) => ({
-      key: unit.kind === "stream" ? ("leakBusy" as const) : ("leakOverwhelmed" as const),
-      glyph: t.glyph,
-    }))
+    .with({ welcoming: P.nonNullable }, ({ welcoming: { glyph } }) => ({ key: unit.kind === "stream" ? ("leakBusy" as const) : ("leakOverwhelmed" as const), glyph }))
     .otherwise(({ first }) => refusal(first, unit));
 }
 
@@ -141,7 +141,6 @@ export const fill = (template: string, params: Record<string, string | number>) 
   reduce(toPairs(params), (text, [k, v]) => replace(text, new RegExp(`\\{${k}\\}`, "g"), String(v)), template);
 
 /** One star for winning, one for keeping every life, one for thrift. */
-export const starsFor = (livesLost: number, coins: number, starCoins: number) =>
-  (1 + (livesLost === 0 ? 1 : 0) + (coins >= starCoins ? 1 : 0)) as 1 | 2 | 3;
+export const starsFor = (livesLost: number, coins: number, starCoins: number) => toStars(1 + (livesLost === 0 ? 1 : 0) + (coins >= starCoins ? 1 : 0));
 
-export const anyAccepts = (towers: TowerSpec[], unit: UnitLike) => some(towers, (t) => accepts(t, unit));
+export const anyAccepts = (towers: TowerSpec[], unit: UnitLike) => some(towers, (tower) => accepts(tower, unit));

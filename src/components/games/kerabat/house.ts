@@ -18,31 +18,35 @@ const PAVING = "#cbbd9c";
 export const SIGN_Y = 3.0;
 
 export interface HouseView {
-  plot: number;
-  group: THREE.Group;
-  body: THREE.Group;
-  title: THREE.Sprite;
+  readonly plot: number;
+  readonly group: THREE.Group;
+  readonly body: THREE.Group;
+  readonly title: THREE.Sprite;
   /** Show the house (with its class sign) or the bare plot. */
-  set: (title: string | null) => void;
+  readonly set: (title: string | null) => void;
 }
 
 function makeStake(n: number, palette: GamePalette, ui: number, tagY: number) {
+  const { ink, paper, inkSoft } = palette;
   const stake = new THREE.Group();
   const post = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.55, 6), makeRisoMaterial({ color: "#8a5a36" })));
   post.position.y = 0.27;
-  const tag = sign(String(n), { color: palette.ink, background: palette.paper, border: palette.inkSoft, size: txt(SIZE.stake, ui) }, 6);
+  const tag = sign(String(n), { color: ink, background: paper, border: inkSoft, size: txt(SIZE.stake, ui) }, 6);
   tag.position.y = tagY;
   stake.add(post, tag);
   return stake;
 }
 
 export function buildHouses(layout: Layout, palette: GamePalette, tween: Tweener, ui: number): HouseView[] {
+  const { to } = tween;
+  const { paper } = palette;
+  const { plots, plot, stakeY, stakeAt, signAt } = layout;
   const parts = makeParts();
   const size = txt(SIZE.title, ui);
-  return map(Array.from({ length: layout.plots }), (_, i) => {
-    const ink = woeInk(palette, i);
-    const group = pickable(new THREE.Group(), { plot: i });
-    group.position.copy(layout.plot(i));
+  return map(Array.from({ length: plots }), (_, index) => {
+    const ink = woeInk(palette, index);
+    const group = pickable(new THREE.Group(), { plot: index });
+    group.position.copy(plot(index));
     const pad = makeBlock(2.3, 0.05, 1.55, { color: PAVING, halftone: 0.35, hasGrid: true }, 0.05);
     pad.rotation.y = STREET_YAW;
     const body = new THREE.Group();
@@ -54,35 +58,35 @@ export function buildHouses(layout: Layout, palette: GamePalette, tween: Tweener
     bhaga.position.copy(at(-1.25, 0.6));
     bhaga.rotation.y = STREET_YAW;
     body.add(sao, ngadhu, bhaga);
-    const stake = makeStake(i + 1, palette, ui, layout.stakeY);
-    stake.position.copy(layout.stakeAt);
+    const stake = makeStake(index + 1, palette, ui, stakeY);
+    stake.position.copy(stakeAt);
     const yard = hitBox(3.0, 0.06, 1.1);
     yard.rotation.y = STREET_YAW;
     yard.position.add(at(0, 1.45));
-    const title = sign(" ", { color: palette.paper, background: ink, size });
-    title.position.copy(layout.signAt);
+    const title = sign(" ", { color: paper, background: ink, size });
+    title.position.copy(signAt);
     const hit = hitBox(2.4, 2.6, 1.5);
     hit.rotation.y = STREET_YAW;
     group.add(pad, body, stake, title, hit, yard);
-    const seen = { title: "", built: false };
+    const seen = { title: "", isBuilt: false };
 
     const set = (text: string | null) => {
-      const built = text !== null;
-      if (text && text !== seen.title) retext(title, text, { color: palette.paper, background: ink, border: palette.ink, size });
+      const isBuilt = text !== null;
+      if (text && text !== seen.title) retext(title, text, { color: paper, background: ink, border: palette.ink, size });
       seen.title = text ?? "";
-      title.visible = built;
-      if (built === seen.built) return;
-      seen.built = built;
-      if (built) {
+      title.visible = isBuilt;
+      if (isBuilt === seen.isBuilt) return;
+      seen.isBuilt = isBuilt;
+      if (isBuilt) {
         body.visible = true;
         body.scale.y = 0.01;
-        void tween.to(body.scale, { y: 1 }, 0.45, EASE.outBack);
+        void to(body.scale, { y: 1 }, 0.45, EASE.outBack);
         return;
       }
-      void tween.to(body.scale, { y: 0.01 }, 0.3, EASE.inOutCubic).then(() => {
-        body.visible = seen.built;
+      void to(body.scale, { y: 0.01 }, 0.3, EASE.inOutCubic).then(() => {
+        body.visible = seen.isBuilt;
       });
     };
-    return { plot: i, group, body, title, set };
+    return { plot: index, group, body, title, set };
   });
 }

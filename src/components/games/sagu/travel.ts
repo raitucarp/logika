@@ -20,25 +20,30 @@ import { itemText } from "./text";
 export const WORK_SECONDS = 1.1;
 
 export interface Carried {
-  from: string;
-  value: string | null;
-  jam: string | null;
+  readonly from: string;
+  readonly value: string | null;
+  readonly jam: string | null;
   /** The value that reached the jammed station. */
-  at: string;
+  readonly at: string;
 }
 
-export function createTravel(f: Flow) {
-  const { scene, tween, labels, stations, stage } = f;
-  const plan = scene.plan;
+interface BoxState {
+  value: string;
+  jam: string | null;
+}
+
+export function createTravel(flow: Flow) {
+  const { scene, tween, labels, stations, stage, world } = flow;
+  const { plan } = scene;
   const queues: Record<string, Promise<void>> = {};
 
   /** Runs `work` when the station is free, holding it meanwhile. */
   const turn = async (id: string, work: () => Promise<void>) => {
-    const prev = queues[id] ?? Promise.resolve();
-    const gate = { open: () => undefined as void };
+    const previous = queues[id] ?? Promise.resolve();
+    const gate: { open: () => void } = { open: () => undefined };
     const done = new Promise<void>((resolve) => (gate.open = resolve));
-    queues[id] = prev.then(() => done);
-    await prev;
+    queues[id] = previous.then(() => done);
+    await previous;
     await work();
     gate.open();
   };
@@ -57,10 +62,10 @@ export function createTravel(f: Flow) {
     return { group, restyle };
   };
 
-  const walk = async (obj: THREE.Object3D, pts: THREE.Vector3[]) => {
+  const walk = async ({ position }: THREE.Object3D, pts: THREE.Vector3[]) => {
     const seconds = legSeconds(pts);
-    const total = reduce(tail(pts), (s, p, i) => s + p.distanceTo(pts[i]), 0) || 1;
-    await reduce(tail(pts), (prev: Promise<void>, p, i) => prev.then(() => tween.to(obj.position, { x: p.x, y: p.y, z: p.z }, (seconds * p.distanceTo(pts[i])) / total)), Promise.resolve());
+    const total = reduce(tail(pts), (s, point, index) => s + point.distanceTo(pts[index]), 0) || 1;
+    await reduce(tail(pts), (previous: Promise<void>, point, index) => previous.then(() => tween.to(position, { x: point.x, y: point.y, z: point.z }, (seconds * point.distanceTo(pts[index])) / total)), Promise.resolve());
   };
 
   /** Carries one batch along a line; `potOf` names the pot its final value lands in (null: the house). */
@@ -72,31 +77,31 @@ export function createTravel(f: Flow) {
     const start = [new THREE.Vector3(startPoint(plan).x, 0.02, 0), startPoint(plan)];
     const result = await reduce(
       route,
-      async (accP: Promise<{ value: string; jam: string | null; path: THREE.Vector3[] }>, id) => {
+      async (accP: Promise<{ readonly value: string; readonly jam: string | null; readonly path: THREE.Vector3[] }>, id) => {
         const acc = await accP;
         if (acc.jam) return acc;
         const path = stationPath(plan, id);
         await walk(token.group, legPoints(acc.path, path));
-        const st = stations[id];
-        const box = { value: acc.value, jam: null as string | null };
+        const station = stations[id];
+        const box: BoxState = { value: acc.value, jam: null };
         await turn(id, async () => {
           scene.stations[id]?.bump();
-          if (!st || !inDomain(st, acc.value)) {
+          if (!station || !inDomain(station, acc.value)) {
             box.jam = id;
             return;
           }
           scene.stations[id]?.setBusy(true);
           await tween.wait(WORK_SECONDS);
           scene.stations[id]?.setBusy(false);
-          box.value = applyStation(st, acc.value) ?? acc.value;
+          box.value = applyStation(station, acc.value) ?? acc.value;
           token.restyle(box.value);
         });
         return { value: box.value, jam: box.jam, path };
       },
-      Promise.resolve({ value: x, jam: null as string | null, path: start })
+      Promise.resolve({ value: x, jam: null, path: start })
     );
     if (result.jam) {
-      floatText(stage, f.world(token.group.position.clone().setY(1.3)), labels.floatJam, stage.palette.soga);
+      floatText(stage, world(token.group.position.clone().setY(1.3)), labels.floatJam, stage.palette.soga);
       await tween.to(token.group.position, { y: -0.9 }, 0.8);
       dropObject(token.group);
       return { from: x, value: null, jam: result.jam, at: result.value };
@@ -109,7 +114,7 @@ export function createTravel(f: Flow) {
 
   /** Carries every batch of an order, a little apart. */
   const carryAll = (xs: string[], route: string[], potOf: (v: string) => string | null) =>
-    Promise.all(map(xs, (x, i) => carry(x, route, i * 0.7, potOf)));
+    Promise.all(map(xs, (x, index) => carry(x, route, index * 0.7, potOf)));
 
   return { carry, carryAll };
 }

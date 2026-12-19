@@ -10,12 +10,12 @@ import type { Labels, Spec } from "./types";
 /** Player intents: hover, aim, cast, type coordinates, switch nets, size the hold. */
 
 interface ControllerDeps {
-  spec: Spec;
-  labels: Labels;
-  state: SessionState;
-  scene: Scene;
-  out: Outcomes;
-  cast: () => Promise<void>;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly state: SessionState;
+  readonly scene: Scene;
+  readonly out: Outcomes;
+  readonly cast: () => Promise<void>;
 }
 
 export function createController({ spec, labels, state, scene, out, cast }: ControllerDeps) {
@@ -26,10 +26,10 @@ export function createController({ spec, labels, state, scene, out, cast }: Cont
     scene.cursor.sync(state);
     const focus = state.hover ?? state.aim;
     scene.marks.focus(focus);
-    const sweepFlat = state.sweep && k === 2;
-    scene.ropes.highlight(focus?.[0] ?? null, sweepFlat ? null : (focus?.[1] ?? null), state.sweep || !focus ? null : (focus[2] ?? 0));
-    scene.axes.highlight(focus?.[0] ?? null, sweepFlat ? null : (focus?.[1] ?? null));
-    scene.shore.dock.setTool(state.sweep, state.sweeps);
+    const isSweepFlat = state.isSweep && k === 2;
+    scene.ropes.highlight(focus?.[0] ?? null, isSweepFlat ? null : (focus?.[1] ?? null), state.isSweep || !focus ? null : (focus[2] ?? 0));
+    scene.axes.highlight(focus?.[0] ?? null, isSweepFlat ? null : (focus?.[1] ?? null));
+    scene.shore.dock.setTool(state.isSweep, state.sweeps);
     out.hud();
   };
 
@@ -37,7 +37,7 @@ export function createController({ spec, labels, state, scene, out, cast }: Cont
   const explainOnce = (key: string, text: string | undefined) => {
     if (key === state.hoverKey) return;
     state.hoverKey = key;
-    if (text && !state.busy) out.toast(text, "info");
+    if (text && !state.isBusy) out.toast(text, "info");
   };
 
   const hover = (cell: Cell | null) => {
@@ -55,7 +55,7 @@ export function createController({ spec, labels, state, scene, out, cast }: Cont
   };
 
   const aimAt = (cell: Cell) => {
-    if (state.done) return;
+    if (state.isDone) return;
     state.typed = [];
     if (sameCell(cell, state.aim)) {
       void cast();
@@ -64,14 +64,14 @@ export function createController({ spec, labels, state, scene, out, cast }: Cont
     state.aim = cell;
     const why = state.why.get(cellKey(cell));
     if (why) out.toast(why, "info");
-    else if (!state.hinted) out.toast(fill(labels.aimFirst, { pair: pairText(TEX, spec, cell) }), "info");
-    state.hinted = true;
+    else if (!state.isHinted) out.toast(fill(labels.aimFirst, { pair: pairText(TEX, spec, cell) }), "info");
+    state.isHinted = true;
     refresh();
   };
 
   const moveAim = (d: number, delta: number) => {
     const from = state.aim ?? origin;
-    const next = from.map((v, i) => (i === d ? clamp(v + delta, 0, spec.axes[i].length - 1) : v));
+    const next = from.map((v, index) => (index === d ? clamp(v + delta, 0, spec.axes[index].length - 1) : v));
     if (inBounds(spec, next) && !sameCell(next, state.aim)) aimAt(next);
   };
 
@@ -81,19 +81,19 @@ export function createController({ spec, labels, state, scene, out, cast }: Cont
   };
 
   const toggleSweep = () =>
-    match({ has: !!spec.sweeps, left: state.sweeps, on: state.sweep, busy: state.busy })
-      .with({ has: false }, { busy: true }, () => undefined)
-      .with({ on: false, left: 0 }, () => out.toast(labels.noSweeps, "info"))
+    match({ isHas: !!spec.sweeps, left: state.sweeps, isOn: state.isSweep, isBusy: state.isBusy })
+      .with({ isHas: false }, { isBusy: true }, () => undefined)
+      .with({ isOn: false, left: 0 }, () => out.toast(labels.noSweeps, "info"))
       .otherwise(() => {
-        state.sweep = !state.sweep;
+        state.isSweep = !state.isSweep;
         const line = lineText(TEX, spec, state.aim ?? state.hover ?? origin);
-        out.toast(state.sweep ? fill(labels.toolOn, { line }) : labels.toolOff, "info");
+        out.toast(state.isSweep ? fill(labels.toolOn, { line }) : labels.toolOff, "info");
         refresh();
       });
 
   const adjustHold = (delta: number) => {
     if (!spec.hold) return;
-    if (state.holdLocked) return out.toast(labels.holdFixed, "info");
+    if (state.isHoldLocked) return out.toast(labels.holdFixed, "info");
     state.hold = clamp(state.hold + delta, 0, spec.hold.max);
     scene.shore.dock.setHold(state.hold, false);
     out.toast(fill(labels.holdSet, { n: state.hold }), "info");

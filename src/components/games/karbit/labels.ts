@@ -5,43 +5,43 @@ import type { SourceKind } from "./types";
 /** Wording that depends on what a volley plays. */
 export interface SourceWords {
   /** Board title while this kind of volley waits or plays. */
-  title: string;
+  readonly title: string;
   /** Board line under the label: the firing rule. */
-  sub: string;
+  readonly sub: string;
   /** Why cannon {n} had to fire (shown when it stayed silent). */
-  fire: string;
+  readonly fire: string;
   /** Why cannon {n} had to stay silent (shown when it fired). */
-  silent: string;
+  readonly silent: string;
   /** Said when the volley is clean; {bits} is the recorded pattern. */
-  done: string;
+  readonly done: string;
 }
 
 export interface Labels {
-  hudRound: string;
-  hudKarbit: string;
-  hudBlemish: string;
-  hudTempo: string;
-  tempoNormal: string;
-  tempoSlow: string;
-  startSign: string;
-  againSign: string;
-  tempoSign: string;
-  dotsSign: string;
-  undefinedValue: string;
-  subDigits: string;
-  headRecord: string;
-  headSent: string;
-  listTitle: string;
-  judgeTitle: string;
-  introSalvo: string;
-  sources: Record<SourceKind, SourceWords>;
-  retry: string;
-  slowOn: string;
-  slowOff: string;
-  floatFire: string;
-  floatMiss: string;
-  floatWrong: string;
-  floatOk: string;
-  winNote: string;
-  loseKarbit: string;
+  readonly hudRound: string;
+  readonly hudKarbit: string;
+  readonly hudBlemish: string;
+  readonly hudTempo: string;
+  readonly tempoNormal: string;
+  readonly tempoSlow: string;
+  readonly startSign: string;
+  readonly againSign: string;
+  readonly tempoSign: string;
+  readonly dotsSign: string;
+  readonly undefinedValue: string;
+  readonly subDigits: string;
+  readonly headRecord: string;
+  readonly headSent: string;
+  readonly listTitle: string;
+  readonly judgeTitle: string;
+  readonly introSalvo: string;
+  readonly sources: Record<SourceKind, SourceWords>;
+  readonly retry: string;
+  readonly slowOn: string;
+  readonly slowOff: string;
+  readonly floatFire: string;
+  readonly floatMiss: string;
+  readonly floatWrong: string;
+  readonly floatOk: string;
+  readonly winNote: string;
+  readonly loseKarbit: string;
 }

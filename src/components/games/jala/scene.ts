@@ -36,17 +36,17 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const marks = createMarks(root, layout, palette, labels, fit, signs);
   const cursor = createCursor(root, spec, layout, palette, fit);
 
-  const corners = flatMap(range(layers), (k) => [
-    new THREE.Vector3(-0.6, layerY(k), -0.6),
-    new THREE.Vector3(cols - 0.4, layerY(k), -0.6),
-    new THREE.Vector3(-0.6, layerY(k), rows - 0.4),
-    new THREE.Vector3(cols - 0.4, layerY(k), rows - 0.4),
+  const corners = flatMap(range(layers), (index) => [
+    new THREE.Vector3(-0.6, layerY(index), -0.6),
+    new THREE.Vector3(cols - 0.4, layerY(index), -0.6),
+    new THREE.Vector3(-0.6, layerY(index), rows - 0.4),
+    new THREE.Vector3(cols - 0.4, layerY(index), rows - 0.4),
   ]);
   const boatPoints = [layout.boatHome.clone().setY(0.8), layout.boatHome.clone().add(new THREE.Vector3(0.6, 0, 0.6))];
   boat.sailTo(layout.boatHome);
 
   /** Sizes the text for a fit and picks the board placement the camera shows largest. */
-  const compose = (next: TextFit, w: number, h: number): Plan => {
+  const compose = (next: TextFit, width: number, height: number): Plan => {
     Object.assign(fit, next);
     fitText(root, fit);
     axes.placeNames();
@@ -54,18 +54,18 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     marks.sync();
     const net = screenBox([...corners, ...boatPoints], signs);
     const plans = boardPlans(net, shore.parts);
-    return minBy(plans, (p) => frameView(p.box, w, h).seen) ?? plans[0];
+    return minBy(plans, ({ box }) => frameView(box, width, height).seen) ?? plans[0];
   };
 
-  const arrange = (w: number, h: number) => {
+  const arrange = (width: number, height: number) => {
     // Off phones, body text (0.3 units at base) is drawn at the floor; larger signs keep their lead, smaller ones rise to it.
     const sized = (floor: number) => ({ k: floor / 0.3, floor });
-    const shown = (floor: number) => floor * frameView(compose(sized(floor), w, h).box, w, h).ppu;
+    const shown = (floor: number) => floor * frameView(compose(sized(floor), width, height).box, width, height).ppu;
     const phone = layers > 1 ? PHONE_DEEP_FIT : PHONE_FIT;
-    const plan = compose(isPhone(w, h) ? phone : sized(floorFor(w, h, shown)), w, h);
+    const plan = compose(isPhone(width, height) ? phone : sized(floorFor(width, height, shown)), width, height);
     shore.place(plan);
     // Readings capped to fit between neighbours would drop under the target size here: show fewer, larger ones.
-    marks.spread(READING_CAP * frameView(plan.box, w, h).ppu < MIN_SPRITE_PX);
+    marks.spread(READING_CAP * frameView(plan.box, width, height).ppu < MIN_SPRITE_PX);
     return plan.box;
   };
 

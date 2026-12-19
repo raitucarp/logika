@@ -7,28 +7,35 @@ import { dropSprite, textSprite } from "./sprites";
 import { pairUni } from "./text";
 import type { Cell, Spec } from "./types";
 
+interface SignState {
+  sprite: THREE.Sprite | null;
+  key: string;
+}
+
 /**
  * Pointer feedback on the mat: a ring under the crossing in focus and a sign
  * spelling it as an ordered pair ⟨x, y⟩ (row first, then column).
  */
 export function createCursor(root: THREE.Group, spec: Spec, layout: Layout, palette: GamePalette, text: TextSizes) {
-  const ring = makeMarker(palette.ink, 0.42);
+  const { ink, paper } = palette;
+  const { cellPos } = layout;
+  const ring = makeMarker(ink, 0.42);
   ring.visible = false;
   root.add(ring);
-  const sign = { sprite: null as THREE.Sprite | null, key: "" };
+  const sign: SignState = { sprite: null, key: "" };
 
-  const sync = (c: Cell | null) => {
-    ring.visible = !!c;
-    if (c) ring.position.copy(layout.cellPos(c)).setY(MAT_Y + 0.06);
-    const key = c ? cellKey(c) : "";
+  const sync = (cell: Cell | null) => {
+    ring.visible = !!cell;
+    if (cell) ring.position.copy(cellPos(cell)).setY(MAT_Y + 0.06);
+    const key = cell ? cellKey(cell) : "";
     if (key === sign.key) return;
     if (sign.sprite) dropSprite(sign.sprite);
     sign.key = key;
-    sign.sprite = c ? textSprite(pairUni(spec, c), { color: palette.paper, background: palette.ink, size: text.cursor }) : null;
-    if (!sign.sprite || !c) return;
+    sign.sprite = cell ? textSprite(pairUni(spec, cell), { color: paper, background: ink, size: text.cursor }) : null;
+    if (!sign.sprite || !cell) return;
     sign.sprite.material.depthTest = false;
     sign.sprite.renderOrder = 9;
-    sign.sprite.position.copy(layout.cellPos(c)).setY(MAT_Y + 0.85);
+    sign.sprite.position.copy(cellPos(cell)).setY(MAT_Y + 0.85);
     root.add(sign.sprite);
   };
 

@@ -25,58 +25,67 @@ const HALF_UP = Math.sqrt(6) / 4;
 export type Status = "none" | "ok" | "bad";
 
 /** Height of the centre of a badge `h` high above its cabinet's base (before any lift). */
-export const badgeY = (h: number) => BADGE_FOOT + h * HALF_UP;
+export const badgeY = (height: number) => BADGE_FOOT + height * HALF_UP;
 
 /** A table row: text height, where the line starts (right of the plate's left edge, `lineDown` below it), its widest room. */
 export interface Row {
-  height: number;
-  lineAt: number;
-  lineDown: number;
-  lineMax: number;
+  readonly height: number;
+  readonly lineAt: number;
+  readonly lineDown: number;
+  readonly lineMax: number;
 }
 
-const front = (s: THREE.Sprite, order: number) => {
-  s.material.depthTest = false;
-  s.renderOrder = order;
-  return s;
+const front = (sprite: THREE.Sprite, order: number) => {
+  sprite.material.depthTest = false;
+  sprite.renderOrder = order;
+  return sprite;
 };
 
 /** Scales a sprite of natural scale `base` to be `h` high (natural when `h` is 0), times `k`. */
-const sized = (s: THREE.Sprite, base: THREE.Vector3, h: number, k = 1) => s.scale.copy(base).multiplyScalar((h > 0 ? h / base.y : 1) * k);
+const sized = ({ scale }: THREE.Sprite, base: THREE.Vector3, height: number, k = 1) => scale.copy(base).multiplyScalar((height > 0 ? height / base.y : 1) * k);
+
+interface PlaqueMode {
+  row: Row | null;
+  badge: number;
+  lift: number;
+  isSelected: boolean;
+}
 
 export function makePlaque(spec: CabinetSpec, color: string, palette: GamePalette) {
-  const locked = !spec.rule;
+  const { ink, paper, inkSoft, sage, soga, paperDeep } = palette;
+  const { rule, id, name } = spec;
+  const isLocked = !rule;
   const group = new THREE.Group();
-  const look = { color: palette.ink, background: palette.paper, border: color, size: SIGN_SIZE };
-  const sign = front(pickable(makeTextSprite(spec.sign, look), { sign: spec.id }), 8);
-  const badge = front(pickable(makeTextSprite(spec.name, look), { sign: spec.id }), 8);
+  const look = { color: ink, background: paper, border: color, size: SIGN_SIZE };
+  const sign = front(pickable(makeTextSprite(spec.sign, look), { sign: id }), 8);
+  const badge = front(pickable(makeTextSprite(name, look), { sign: id }), 8);
   badge.visible = false;
   group.add(sign);
   const base = { sign: sign.scale.clone(), badge: badge.scale.clone(), line: new THREE.Vector3() };
-  const tone: Record<Status, string> = { none: palette.inkSoft, ok: palette.sage, bad: palette.soga };
-  const mode = { row: null as Row | null, badge: 0, lift: 0, selected: false };
-  const line = { sprite: null as THREE.Sprite | null, text: "", status: "none" as Status, reserved: 0 };
+  const tone: Record<Status, string> = { none: inkSoft, ok: sage, bad: soga };
+  const mode: PlaqueMode = { row: null, badge: 0, lift: 0, isSelected: false };
+  const line: { sprite: THREE.Sprite | null; text: string; status: Status; reserved: number } = { sprite: null, text: "", status: "none", reserved: 0 };
 
   const place = () => {
-    const k = mode.selected ? PICKED : 1;
-    const row = mode.row;
+    const k = mode.isSelected ? PICKED : 1;
+    const { row } = mode;
     // In the table the plate keeps its size (it would grow into the line column); the badge grows instead.
     sized(sign, base.sign, row?.height ?? 0, row ? 1 : k);
     sized(badge, base.badge, mode.badge, k);
     badge.position.y = badgeY(badge.scale.y) + mode.lift;
     badge.visible = mode.badge > 0;
-    const s = line.sprite;
+    const { sprite } = line;
     if (!row) {
-      sign.position.set(0, locked ? LINE_Y + 0.06 : SIGN_Y, 0);
-      if (s) sized(s, base.line, 0);
-      s?.position.set(0, LINE_Y, 0);
+      sign.position.set(0, isLocked ? LINE_Y + 0.06 : SIGN_Y, 0);
+      if (sprite) sized(sprite, base.line, 0);
+      sprite?.position.set(0, LINE_Y, 0);
       return;
     }
     sign.position.copy(screenOffset(sign.scale.x / 2, 0));
-    if (!s) return;
-    const w = (base.line.x * row.height) / base.line.y;
-    sized(s, base.line, row.height, Math.min(1, row.lineMax / w));
-    s.position.copy(screenOffset(row.lineAt + s.scale.x / 2, -row.lineDown));
+    if (!sprite) return;
+    const width = (base.line.x * row.height) / base.line.y;
+    sized(sprite, base.line, row.height, Math.min(1, row.lineMax / width));
+    sprite.position.copy(screenOffset(row.lineAt + sprite.scale.x / 2, -row.lineDown));
   };
 
   const drawLine = () => {
@@ -85,8 +94,8 @@ export function makePlaque(spec: CabinetSpec, color: string, palette: GamePalett
       line.sprite.material.map?.dispose();
       line.sprite.material.dispose();
     }
-    const look = { color: palette.ink, background: palette.paperDeep, border: tone[line.status], size: LINE_SIZE };
-    const sprite = front(pickable(makeTextSprite(line.text, look), { sign: spec.id }), 7);
+    const look = { color: ink, background: paperDeep, border: tone[line.status], size: LINE_SIZE };
+    const sprite = front(pickable(makeTextSprite(line.text, look), { sign: id }), 7);
     base.line.copy(sprite.scale);
     group.add(sprite);
     line.sprite = sprite;
@@ -97,12 +106,12 @@ export function makePlaque(spec: CabinetSpec, color: string, palette: GamePalett
     group,
     badge,
     /** Width of the plate shown `h` high. */
-    plateWidth: (h: number) => (base.sign.x * h) / base.sign.y,
+    plateWidth: (height: number) => (base.sign.x * height) / base.sign.y,
     /** Width of the current line shown `h` high, or of the reserved one if wider (0 for a plain cabinet). */
-    lineWidth: (h: number) => (line.sprite ? Math.max(base.line.x / base.line.y, line.reserved) * h : 0),
+    lineWidth: (height: number) => (line.sprite ? Math.max(base.line.x / base.line.y, line.reserved) * height : 0),
     /** Keeps room in the table for a line that will appear later (e.g. the right answer). */
     reserve: (text: string) => {
-      if (locked) return;
+      if (isLocked) return;
       const probe = makeTextSprite(text, { size: 1 });
       line.reserved = probe.scale.x;
       probe.material.map?.dispose();
@@ -119,17 +128,17 @@ export function makePlaque(spec: CabinetSpec, color: string, palette: GamePalett
       place();
     },
     setLine: (text: string) => {
-      if (locked || text === line.text) return;
+      if (isLocked || text === line.text) return;
       line.text = text;
       drawLine();
     },
-    setStatus: (s: Status) => {
-      if (s === line.status) return;
-      line.status = s;
-      if (!locked && line.text) drawLine();
+    setStatus: (status: Status) => {
+      if (status === line.status) return;
+      line.status = status;
+      if (!isLocked && line.text) drawLine();
     },
-    setSelected: (on: boolean) => {
-      mode.selected = on;
+    setSelected: (isOn: boolean) => {
+      mode.isSelected = isOn;
       place();
     },
   };

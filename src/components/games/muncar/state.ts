@@ -1,4 +1,5 @@
 import { filter } from "lodash-es";
+import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
 import { initialBoard, padDone, type Board } from "./board";
 import type { Checked, Tally } from "./checks";
@@ -8,37 +9,37 @@ import type { Labels, Slip, Spec } from "./types";
 
 /** What a pointer (or the keyboard) can point at. */
 export interface Target {
-  tile?: Slip;
-  plaque?: string;
-  shed?: number;
-  far?: number;
+  readonly tile?: Slip;
+  readonly plaque?: string;
+  readonly shed?: number;
+  readonly far?: number;
 }
 
 /** A thing picked for a check: a slip, or a bare shed number (not a slip at all). */
 export interface CheckItem {
-  slip: Slip | null;
-  n?: number;
+  readonly slip: Slip | null;
+  readonly n?: number;
   /** Where the answer floats up (slip position, or the shed). */
-  at: Slip;
+  readonly at: Slip;
 }
 
 export interface SessionState {
   board: Board;
   /** Boards before each action, for undo. */
   history: Board[];
-  tally: Tally;
+  readonly tally: Tally;
   trust: number;
   /** Check mode, with the first item once picked. */
-  checking: { first: CheckItem | null } | null;
+  checking: { readonly first: CheckItem | null } | null;
   log: Checked[];
   /** The shed crate waiting to be written as a slip. */
   shedPick: number | null;
   hover: Target | null;
   /** Taught once per level. */
-  told: { keep: boolean; undo: boolean };
-  bellWarned: boolean;
-  busy: boolean;
-  done: boolean;
+  readonly told: { shouldKeep: boolean; canUndo: boolean };
+  isBellWarned: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
 export function createState(spec: Spec): SessionState {
@@ -51,32 +52,37 @@ export function createState(spec: Spec): SessionState {
     log: [],
     shedPick: null,
     hover: null,
-    told: { keep: false, undo: false },
-    bellWarned: false,
-    busy: false,
-    done: false,
+    told: { shouldKeep: false, canUndo: false },
+    isBellWarned: false,
+    isBusy: false,
+    isDone: false,
   };
 }
 
 /** Pads with an honest crate and far stalls filled, out of all of them. */
 export function padsCount(spec: Spec, board: Board) {
   const pads = spec.pads ?? [];
-  return { done: filter(pads, (p) => padDone(board, p)).length + board.filled.length, total: pads.length + (spec.far ?? []).length };
+  return { done: filter(pads, (slip) => padDone(board, slip)).length + board.filled.length, total: pads.length + (spec.far ?? []).length };
 }
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+  const { hudLoaded, hudPads, hudMoves, hudInk, hudChecks, hudTrust } = labels;
+  const { crates, par, limit } = spec;
   const { tally, board } = state;
   const goal = spec.goal === "quay"
-    ? { label: labels.hudLoaded, value: `${board.loaded.length}/${spec.crates.length + (spec.shed ?? []).length}`, tone: "default" as const }
+    ? { label: hudLoaded, value: `${board.loaded.length}/${crates.length + (spec.shed ?? []).length}`, tone: "default" as const }
     : (() => {
         const c = padsCount(spec, board);
-        return { label: labels.hudPads, value: `${c.done}/${c.total}`, tone: c.done === c.total ? ("good" as const) : ("default" as const) };
+        return { label: hudPads, value: `${c.done}/${c.total}`, tone: c.done === c.total ? ("good" as const) : ("default" as const) };
       })();
   return [
     goal,
-    { label: labels.hudMoves, value: `${tally.moves}/${spec.par}`, tone: tally.moves > spec.par ? "warn" : tally.moves > spec.limit - 10 ? "bad" : "default" },
-    { label: labels.hudInk, value: `${tally.ink}/${spec.ink}`, tone: tally.ink > spec.ink ? "warn" : "default" },
-    { label: labels.hudChecks, value: `${tally.checks}/${spec.checks}`, tone: tally.checks > spec.checks ? "warn" : "default" },
-    { label: labels.hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
+    { label: hudMoves, value: `${tally.moves}/${par}`, tone: match(tally)
+      .when(() => tally.moves > par, () => "warn" as const)
+      .when(() => tally.moves > limit - 10, () => "bad" as const)
+      .otherwise(() => "default" as const) },
+    { label: hudInk, value: `${tally.ink}/${spec.ink}`, tone: tally.ink > spec.ink ? "warn" : "default" },
+    { label: hudChecks, value: `${tally.checks}/${spec.checks}`, tone: tally.checks > spec.checks ? "warn" : "default" },
+    { label: hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
   ];
 }

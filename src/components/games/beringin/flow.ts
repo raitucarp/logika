@@ -7,14 +7,18 @@ import { fill } from "./text";
 import type { Labels, Spec } from "./types";
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly alive: () => boolean;
+}
+
+interface FlowRun {
+  phases: Phase[];
 }
 
 /**
@@ -22,9 +26,9 @@ export interface FlowDeps {
  * tasks; then the climb). The flow owns the blessings, faults, HUD and panel
  * refresh, and how the level ends; each phase only plays its own part.
  */
-export function createFlow(d: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit } = d;
-  const run = { phases: [] as Phase[] };
+export function createFlow(deps: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, emit, alive } = deps;
+  const run: FlowRun = { phases: [] };
   const phase = () => run.phases[state.step];
   const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
 
@@ -34,26 +38,26 @@ export function createFlow(d: FlowDeps) {
     ...(state.waste > 0 ? [{ label: labels.hudWaste, value: String(state.waste), tone: "warn" as const }] : []),
   ];
 
-  const ringFor = (t: Target | null) => {
-    const r = t && !state.done ? phase()?.ring(t) : null;
+  const ringFor = (target: Target | null) => {
+    const r = target && !state.isDone ? phase()?.ring(target) : null;
     scene.markAt(r?.at ?? null, r?.size ?? 1);
-    scene.panel.highlight(t?.button ?? null);
+    scene.panel.highlight(target?.button ?? null);
   };
 
   const changed = () => {
     emit({ type: "hud", items: hudItems() });
-    const p = phase();
-    if (!p) return;
-    scene.panel.show(p.panel());
-    p.sync();
+    const currentPhase = phase();
+    if (!currentPhase) return;
+    scene.panel.show(currentPhase.panel());
+    currentPhase.sync();
     ringFor(state.hover);
   };
 
   const lose = (reason: string) => {
-    if (state.done) return;
-    Object.assign(state, { done: true, busy: true });
+    if (state.isDone) return;
+    Object.assign(state, { isDone: true, isBusy: true });
     changed();
-    void tween.wait(1.1).then(() => d.alive() && emit({ type: "lose", reason }));
+    void tween.wait(1.1).then(() => alive() && emit({ type: "lose", reason }));
   };
 
   const penalize = (why: string) => {
@@ -71,7 +75,7 @@ export function createFlow(d: FlowDeps) {
   };
 
   const win = () => {
-    state.done = true;
+    state.isDone = true;
     const faults = state.mistakes + state.waste;
     const stars = starsFor(faults, spec.stars);
     emit({ type: "win", stars, note: fill(labels.winNote, { mistakes: state.mistakes, waste: state.waste }) });
@@ -79,12 +83,12 @@ export function createFlow(d: FlowDeps) {
 
   /** The phase is complete: a short pause, then the next phase or the win. */
   const finish = () => {
-    if (state.done) return;
-    state.busy = true;
+    if (state.isDone) return;
+    state.isBusy = true;
     changed();
     void tween.wait(1.3).then(() => {
-      if (!d.alive() || state.done) return;
-      state.busy = false;
+      if (!alive() || state.isDone) return;
+      state.isBusy = false;
       if (state.step + 1 >= run.phases.length) return win();
       state.step += 1;
       phase().enter();
@@ -92,17 +96,17 @@ export function createFlow(d: FlowDeps) {
     });
   };
 
-  const ctx: Ctx = { stage, tween, spec, labels, scene, state, emit, toast, penalize, waste, changed, finish, lose, alive: d.alive };
+  const context: Ctx = { stage, tween, spec, labels, scene, state, emit, toast, penalize, waste, changed, finish, lose, alive };
 
   /** Opens the phase in play: fresh, or resumed after the alaman was rebuilt. */
-  const start = (phases: Phase[], fresh: boolean) => {
+  const start = (phases: Phase[], isFresh: boolean) => {
     run.phases = phases;
-    if (fresh) phase()?.enter();
+    if (isFresh) phase()?.enter();
     else phase()?.resume();
     changed();
   };
 
-  return { ctx, start, phase, changed, ringFor, toast };
+  return { ctx: context, start, phase, changed, ringFor, toast };
 }
 
 export type Flow = ReturnType<typeof createFlow>;

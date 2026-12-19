@@ -19,46 +19,47 @@ export type PanelRow = THREE.Sprite[];
 const BADGE_GAP = 0.14;
 
 /** Screen width of a row at its sprites' current size. */
-export const rowWidth = (row: PanelRow) => sumBy(row, (s) => s.scale.x) + BADGE_GAP * row[0].scale.y * (row.length - 1);
+export const rowWidth = (row: PanelRow) => sumBy(row, ({ scale }) => scale.x) + BADGE_GAP * row[0].scale.y * (row.length - 1);
 
 /** Puts a row's top-left corner at a screen point (sprites at world height `y`). */
 export const placeRow = (row: PanelRow, sx: number, sy: number, y: number) =>
   reduce(
     row,
-    (x, s) => {
-      s.position.copy(fromScreen(x + s.scale.x / 2, sy - s.scale.y / 2, y));
-      return x + s.scale.x + BADGE_GAP * s.scale.y;
+    (x, { position, scale }) => {
+      position.copy(fromScreen(x + scale.x / 2, sy - scale.y / 2, y));
+      return x + scale.x + BADGE_GAP * scale.y;
     },
     sx
   );
 
 /** Crop keys in the order the plots first appear on the map; a plot's badge is its key's position + 1. */
-export const cropKeys = (spec: Spec) => uniq(map(cropTiles(spec), (t) => cellAt(spec, t)));
+export const cropKeys = (spec: Spec) => uniq(map(cropTiles(spec), (tile) => cellAt(spec, tile)));
 
 export const badgeNumber = (spec: Spec, key: string) => `${indexOf(cropKeys(spec), key) + 1}`;
 
-export const makeBadge = (text: string, crop: CropSpec, palette: GamePalette) =>
+export const makeBadge = (text: string, { dry }: CropSpec, { ink, paper, soga, sage }: GamePalette) =>
   makeTextSprite(text, {
-    color: palette.ink,
-    background: palette.paper,
-    border: crop.dry ? palette.soga : palette.sage,
+    color: ink,
+    background: paper,
+    border: dry ? soga : sage,
     size: 0.5,
   });
 
 export function createLegend(spec: Spec, labels: Labels, palette: GamePalette) {
+  const { ink, paper, soga, sage } = palette;
   const group = new THREE.Group();
   const rows = map(cropKeys(spec), (key) => {
     const crop = spec.crops[key];
     const badge = makeBadge(badgeNumber(spec, key), crop, palette);
     const text = makeTextSprite(fill(labels.legendRow, { crop: cropName(crop.kind, labels), tag: cropTag(crop, spec, labels) }), {
-      color: palette.ink,
-      background: palette.paper,
-      border: crop.dry ? palette.soga : palette.sage,
+      color: ink,
+      background: paper,
+      border: crop.dry ? soga : sage,
       size: 0.5,
     });
-    forEach([badge, text], (s) => {
-      s.material.depthTest = false;
-      s.renderOrder = 6;
+    forEach([badge, text], (sprite) => {
+      sprite.material.depthTest = false;
+      sprite.renderOrder = 6;
     });
     group.add(badge, text);
     return [badge, text];

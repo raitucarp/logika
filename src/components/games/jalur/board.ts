@@ -17,52 +17,54 @@ const WOOD = "#7a4a2a";
 const BOARD = "#2f3a3a";
 
 export function makeBoard(palette: GamePalette) {
+  const { water, gold, soga, paper, ink } = palette;
   const group = new THREE.Group();
   const board = makeBlock(1, 1, 0.12, { color: BOARD, halftone: 0.3 }, 0.04);
   const frame = makeBlock(1, 0.14, 0.3, { color: WOOD, halftone: 0.4 }, 0.04);
-  const track = makeBlock(1, 0.05, 0.04, { color: palette.water, halftone: 0.2 }, 0.01);
+  const track = makeBlock(1, 0.05, 0.04, { color: water, halftone: 0.2 }, 0.01);
   track.position.set(0, 0.22, 0.08);
-  const ours = makeBlock(0.26, 0.07, 0.08, { color: palette.gold, halftone: 0.2 }, 0.02);
+  const ours = makeBlock(0.26, 0.07, 0.08, { color: gold, halftone: 0.2 }, 0.02);
   ours.position.set(0, 0.2, 0.12);
-  const rival = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 10), makeRisoMaterial({ color: palette.soga, halftone: 0.2 }));
+  const rival = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 10), makeRisoMaterial({ color: soga, halftone: 0.2 }));
   rival.position.set(0, 0.3, 0.12);
-  const post = makeBlock(0.05, 0.3, 0.05, { color: palette.paper, halftone: 0.2 }, 0.01);
+  const post = makeBlock(0.05, 0.3, 0.05, { color: paper, halftone: 0.2 }, 0.01);
   post.position.set(0, 0.12, 0.1);
   const sari = makeSari(palette);
   const styles = [
-    { color: palette.paper, size: SIZE.sub },
-    { color: palette.ink, background: palette.paper, border: palette.gold, size: SIZE.big },
-    { color: palette.paper, background: palette.soga, border: palette.ink, size: SIZE.title },
+    { color: paper, size: SIZE.sub },
+    { color: ink, background: paper, border: gold, size: SIZE.big },
+    { color: paper, background: soga, border: ink, size: SIZE.title },
   ];
-  const lines = map(styles, (s) => label(" ", s));
+  const lines = map(styles, (style) => label(" ", style));
   group.add(board, frame, track, ours, rival, post, sari, ...lines);
   const shown = ["", "", ""];
   const life = { width: 2, hit: 9 };
 
   const place = (plan: Plan, parent: THREE.Object3D) => {
-    group.position.copy(plan.desk);
-    board.scale.set(plan.deskW, plan.boardH, 1);
-    frame.scale.x = plan.deskW + 0.1;
-    life.width = plan.deskW - 0.5;
+    const { desk, deskW, boardH, lineY } = plan;
+    group.position.copy(desk);
+    board.scale.set(deskW, boardH, 1);
+    frame.scale.x = deskW + 0.1;
+    life.width = deskW - 0.5;
     track.scale.x = life.width;
     post.position.x = life.width / 2 + 0.06;
-    lines.forEach((l, i) => l.position.set(0, plan.lineY[i], 0.12));
-    sari.position.set(plan.deskW / 2 + 0.55, 0, 0.3);
+    lines.forEach(({ position }, index) => position.set(0, lineY[index], 0.12));
+    sari.position.set(deskW / 2 + 0.55, 0, 0.3);
     parent.add(group);
     scaleText(group, plan.k);
   };
 
   /** Lines bottom to top: what to do, the rower or number, who calls. */
   const setText = (texts: string[]) =>
-    texts.forEach((t, i) => {
-      if (t === shown[i]) return;
-      shown[i] = t;
-      retext(lines[i], t, styles[i]);
+    texts.forEach((text, index) => {
+      if (text === shown[index]) return;
+      shown[index] = text;
+      retext(lines[index], text, styles[index]);
     });
 
   /** Course covered by our jalur and by the rival (null hides the race strip or the rival). */
   const setCourse = (p: number | null, r: number | null) => {
-    [track, ours, post].forEach((o) => (o.visible = p !== null));
+    [track, ours, post].forEach((mesh) => (mesh.visible = p !== null));
     rival.visible = p !== null && r !== null;
     ours.position.x = (clamp(p ?? 0, 0, 1) - 0.5) * life.width;
     rival.position.x = (clamp(r ?? 0, 0, 1) - 0.5) * life.width;
@@ -71,8 +73,8 @@ export function makeBoard(palette: GamePalette) {
   /** Sari strikes the drum. */
   const strike = () => (life.hit = 0);
 
-  const tick = (dt: number, elapsed: number) => {
-    life.hit += dt;
+  const tick = (deltaSeconds: number, elapsed: number) => {
+    life.hit += deltaSeconds;
     sari.rotation.y = -0.5 + Math.sin(elapsed * 0.8) * 0.15;
     sari.position.y = Math.max(0, Math.sin(Math.min(life.hit * 10, Math.PI))) * 0.06;
   };

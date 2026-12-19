@@ -1,4 +1,4 @@
-import { match } from "ts-pattern";
+import { P, match } from "ts-pattern";
 import type { IsoStage, StagePointer } from "../engine";
 import type { Aturan } from "./aturan";
 import type { Count } from "./count";
@@ -8,20 +8,20 @@ import type { ButtonId, KeyId } from "./panel-plan";
 import type { SessionState, Target } from "./state";
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (fn: () => unknown) => () => {
-  fn();
+const handled = (action: () => unknown) => () => {
+  action();
   return true;
 };
 
-const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.button === b.button && a.key === b.key && a.card === b.card && a.item?.row === b.item?.row && a.item?.id === b.item?.id;
+const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.button === otherTarget.button && target.key === otherTarget.key && target.card === otherTarget.card && target.item?.row === otherTarget.item?.row && target.item?.id === otherTarget.item?.id;
 
 interface Actions {
-  linking: Linking;
-  decide: Decide;
-  aturan: Aturan;
-  count: Count;
-  endless: () => boolean;
+  readonly linking: Linking;
+  readonly decide: Decide;
+  readonly aturan: Aturan;
+  readonly count: Count;
+  readonly endless: () => boolean;
 }
 
 /**
@@ -29,56 +29,57 @@ interface Actions {
  * the digits and "-" type a position, Backspace deletes, Enter answers a
  * check (or checks the upper row while choosing). Escape clears a selection.
  */
-export function createInput(stage: IsoStage, state: SessionState, a: Actions, onHover: () => void) {
-  const targetAt = (p: StagePointer): Target | null => {
-    const hit = stage.pick(p.clientX, p.clientY);
+export function createInput(stage: IsoStage, state: SessionState, actions: Actions, onHover: () => void) {
+  const { count, endless, aturan, decide, linking } = actions;
+  const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
+    const hit = stage.pick(clientX, clientY);
     if (!hit || !hit.visible || !hit.userData.pick) return null;
-    const d = hit.userData;
-    return { item: d.item, button: d.button, key: d.key, card: d.card };
+    const { userData } = hit;
+    return { item: userData.item, button: userData.button, key: userData.key, card: userData.card };
   };
 
   const pressButton = (id: ButtonId) =>
     match(id)
-      .with("count", () => void a.count.press())
-      .with("serve", () => (a.endless() ? a.aturan.serve() : a.decide.press("serve")))
-      .with("uneven", "flip", "chain", (b) => a.decide.press(b))
+      .with("count", () => void count.press())
+      .with("serve", () => (endless() ? aturan.serve() : decide.press("serve")))
+      .with("uneven", "flip", "chain", (b) => decide.press(b))
       .exhaustive();
 
-  const tap = (t: Target | null) =>
-    match(t ?? {})
-      .when((x) => !!x.button, (x) => pressButton(x.button as ButtonId))
-      .when((x) => !!x.key, (x) => a.aturan.pressKey(x.key as KeyId))
-      .when((x) => typeof x.card === "number", (x) => a.aturan.clickCard(x.card ?? 0))
-      .when((x) => !!x.item, (x) => {
-        const it = x.item;
-        if (it) return a.endless() ? a.aturan.clickItem(it.row, it.id) : a.linking.clickItem(it);
+  const tap = (target: Target | null) =>
+    match(target ?? {})
+      .with({ button: P.string }, ({ button }) => pressButton(button))
+      .with({ key: P.string }, ({ key }) => aturan.pressKey(key))
+      .when(({ card }) => typeof card === "number", ({ card }) => aturan.clickCard(card ?? 0))
+      .when(({ item }) => !!item, (otherTarget) => {
+        const { item } = otherTarget;
+        if (item) return endless() ? aturan.clickItem(item.row, item.id) : linking.clickItem(item);
       })
       .otherwise(() => {
         state.selected = null;
         onHover();
       });
 
-  const onPointer = (p: StagePointer) => {
-    if (state.done) return;
-    const t = targetAt(p);
-    match(p.kind)
+  const onPointer = (pointer: StagePointer) => {
+    if (state.isDone) return;
+    const target = targetAt(pointer);
+    match(pointer.kind)
       .with("move", () => {
-        if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
-        state.hover = t;
+        if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
+        state.hover = target;
         onHover();
       })
-      .with("down", () => tap(t))
+      .with("down", () => tap(target))
       .with("up", () => undefined)
       .exhaustive();
   };
 
   const onKey = (key: string) => {
-    if (state.done || !a.endless()) return key === "Escape" ? handled(() => tap(null))() : false;
+    if (state.isDone || !endless()) return key === "Escape" ? handled(() => tap(null))() : false;
     return match(key)
-      .when((k) => /^[0-9]$/.test(k), (k) => handled(() => a.aturan.pressKey(k as KeyId))())
-      .with("-", "−", handled(() => a.aturan.pressKey("minus")))
-      .with("Backspace", handled(() => a.aturan.pressKey("back")))
-      .with("Enter", handled(() => a.aturan.pressKey("a")))
+      .when((pressedKey) => /^[0-9]$/.test(pressedKey), (pressedKey) => handled(() => aturan.pressKey(pressedKey as KeyId))())
+      .with("-", "−", handled(() => aturan.pressKey("minus")))
+      .with("Backspace", handled(() => aturan.pressKey("back")))
+      .with("Enter", handled(() => aturan.pressKey("a")))
       .otherwise(() => false);
   };
 

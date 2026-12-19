@@ -18,83 +18,83 @@ export type Who = "babe" | "romlah" | "jali" | "warga";
  * exactly k houses are on their own lists.
  */
 export type Clue =
-  | { kind: "undang"; x: number; y: number; v: boolean }
-  | { kind: "daftar"; x: number }
-  | { kind: "jumlah"; x: number; k: number }
-  | { kind: "sama"; x: number; y: number }
-  | { kind: "jika"; a: number; va: boolean; b: number; vb: boolean }
-  | { kind: "satu"; a: number; b: number }
-  | { kind: "diri"; k: number };
+  | { readonly kind: "undang"; readonly x: number; readonly y: number; readonly v: boolean }
+  | { readonly kind: "daftar"; readonly x: number }
+  | { readonly kind: "jumlah"; readonly x: number; readonly k: number }
+  | { readonly kind: "sama"; readonly x: number; readonly y: number }
+  | { readonly kind: "jika"; readonly a: number; readonly va: boolean; readonly b: number; readonly vb: boolean }
+  | { readonly kind: "satu"; readonly a: number; readonly b: number }
+  | { readonly kind: "diri"; readonly k: number };
 
 /** A clue card on the board: spoken by someone, open from the start or sealed (opening it costs). */
-export type ClueCard = Clue & { who: Who; sealed?: boolean };
+export type ClueCard = Clue & { readonly who: Who; readonly sealed?: boolean };
 
 interface StepBase {
   /** The line read when the step opens (defaults to the step's intro). */
-  call?: string;
+  readonly call?: string;
 }
 
 /** Decide house by house: on its own list (the diagonal) or in Ā, the list nobody holds. */
 export interface TebakStep extends StepBase {
-  kind: "tebak";
-  clues?: ClueCard[];
+  readonly kind: "tebak";
+  readonly clues?: ClueCard[];
 }
 
 /** Mpok Romlah claims house x holds Ā; the player shows where the two lists surely differ. */
 export interface TudingStep extends StepBase {
-  kind: "tuding";
+  readonly kind: "tuding";
   /** The house claimed (an index, or −1 for a far house named by `far`). */
-  x: number;
+  readonly x: number;
   /** A far house of the endless kampung, e.g. "1000". */
-  far?: string;
+  readonly far?: string;
 }
 
 /** Edit g(x) freely and try to make it equal to Ā. */
 export interface CobaStep extends StepBase {
-  kind: "coba";
-  x: number;
+  readonly kind: "coba";
+  readonly x: number;
 }
 
 /** Every house invites only itself: write x on g(x) for every house. */
 export interface DiriStep extends StepBase {
-  kind: "diri";
+  readonly kind: "diri";
 }
 
 /** All 2ⁿ possible lists lie on the table: hand each house its list, then find Ā among the unheld. */
 export interface HitungStep extends StepBase {
-  kind: "hitung";
+  readonly kind: "hitung";
 }
 
 /** Mpok Romlah gives every possible list a house (`give[i]` for the i-th list); trap her with D and g(D). */
 export interface JebakStep extends StepBase {
-  kind: "jebak";
-  give: number[];
+  readonly kind: "jebak";
+  readonly give: number[];
 }
 
 /** A riddle with answer plaques (texts in the JSON). */
 export interface PilihStep extends StepBase {
-  kind: "pilih";
-  sign: string;
-  options: string[];
-  answer: number;
+  readonly kind: "pilih";
+  readonly sign: string;
+  readonly options: string[];
+  readonly answer: number;
   /** Why each option is right or wrong. */
-  why: string[];
+  readonly why: string[];
 }
 
 export type Step = TebakStep | TudingStep | CobaStep | DiriStep | HitungStep | JebakStep | PilihStep;
 
 export interface Spec {
   /** One short tag per house (a letter or a number), shown on the board. */
-  tags: string[];
+  readonly tags: string[];
   /** The guest lists: `lists[x]` holds the houses on g(x). */
-  lists: number[][];
+  readonly lists: number[][];
   /** Lists visible from the start. */
-  open?: number[];
+  readonly open?: number[];
   /** The kampung goes on without end (rows and columns trail off). */
-  endless?: boolean;
+  readonly endless?: boolean;
   /** Babe Sanip's trust: every mistake costs one; the level is lost at zero. */
-  trust: number;
+  readonly trust: number;
   /** Highest blemish for three and for two stars. */
-  stars?: [number, number];
-  steps: Step[];
+  readonly stars?: [number, number];
+  readonly steps: Step[];
 }

@@ -12,35 +12,35 @@ import type { Pair, Spec } from "./types";
 export type ChartTry = "added" | "again" | "reverse" | "absent";
 
 /** The harbour master's verdict on a lane the player draws from a to b. */
-export const chartTry = (spec: Spec, charted: Pair[], p: Pair): ChartTry =>
-  match({ listed: hasPair(spec.lanes, p), drawn: hasPair(charted, p), back: !isLoop(p) && hasPair(spec.lanes, flip(p)) })
-    .with({ drawn: true }, () => "again" as const)
-    .with({ listed: true }, () => "added" as const)
-    .with({ back: true }, () => "reverse" as const)
+export const chartTry = ({ lanes }: Spec, charted: Pair[], pair: Pair): ChartTry =>
+  match({ isListed: hasPair(lanes, pair), isDrawn: hasPair(charted, pair), isBack: !isLoop(pair) && hasPair(lanes, flip(pair)) })
+    .with({ isDrawn: true }, () => "again" as const)
+    .with({ isListed: true }, () => "added" as const)
+    .with({ isBack: true }, () => "reverse" as const)
     .otherwise(() => "absent" as const);
 
-export const chartDone = (spec: Spec, charted: Pair[]) => every(spec.lanes, (p) => hasPair(charted, p));
+export const chartDone = ({ lanes }: Spec, charted: Pair[]) => every(lanes, (pair) => hasPair(charted, pair));
 
 /** Lanes drawn at the start of a level. */
-export const startChart = (spec: Spec): Pair[] => (spec.chart ? [...(spec.chart.known ?? [])] : [...spec.lanes]);
+export const startChart = ({ chart, lanes }: Spec): Pair[] => (chart ? [...(chart.known ?? [])] : [...lanes]);
 
 export type WriteFault = "reverse" | "loop" | "absent" | "missing" | "vertex";
 
 export interface WriteError {
-  fault: WriteFault;
-  card?: number;
-  harbour?: string;
+  readonly fault: WriteFault;
+  readonly card?: number;
+  readonly harbour?: string;
 }
 
 /** Why a ticked card is wrong (it is not in E), or why an unticked one is missing. */
-const cardFault = (spec: Spec, p: Pair, ticked: boolean): WriteFault | null => {
-  const inE = hasPair(spec.lanes, p);
-  return match({ inE, ticked, loop: isLoop(p), back: hasPair(spec.lanes, flip(p)) })
-    .with({ inE: true, ticked: true }, () => null)
-    .with({ inE: false, ticked: false }, () => null)
-    .with({ inE: true }, () => "missing" as const)
-    .with({ loop: true }, () => "loop" as const)
-    .with({ back: true }, () => "reverse" as const)
+const cardFault = ({ lanes }: Spec, pair: Pair, isTicked: boolean): WriteFault | null => {
+  const isInSet = hasPair(lanes, pair);
+  return match({ isInSet, isTicked, isLoop: isLoop(pair), isBack: hasPair(lanes, flip(pair)) })
+    .with({ isInSet: true, isTicked: true }, () => null)
+    .with({ isInSet: false, isTicked: false }, () => null)
+    .with({ isInSet: true }, () => "missing" as const)
+    .with({ isLoop: true }, () => "loop" as const)
+    .with({ isBack: true }, () => "reverse" as const)
     .otherwise(() => "absent" as const);
 };
 
@@ -48,14 +48,14 @@ const cardFault = (spec: Spec, p: Pair, ticked: boolean): WriteFault | null => {
 export function writeErrors(spec: Spec, ticks: boolean[], vDraft: string[]): WriteError[] {
   const cards = spec.write?.cards ?? [];
   const pairs = compact(
-    map(cards, (p, i): WriteError | null => {
-      const fault = cardFault(spec, p, !!ticks[i]);
-      return fault ? { fault, card: i } : null;
+    map(cards, (pair, index): WriteError | null => {
+      const fault = cardFault(spec, pair, !!ticks[index]);
+      return fault ? { fault, card: index } : null;
     })
   );
   const harbours = map(difference(map(spec.harbours, "id"), vDraft), (h): WriteError => ({ fault: "vertex", harbour: h }));
   return [...pairs, ...harbours];
 }
 
-export const startTicks = (spec: Spec) => map(spec.write?.cards ?? [], (p) => hasPair(spec.write?.draft ?? [], p));
-export const startV = (spec: Spec) => difference(map(spec.harbours, "id"), spec.write?.missing ?? []);
+export const startTicks = ({ write }: Spec) => map(write?.cards ?? [], (pair) => hasPair(write?.draft ?? [], pair));
+export const startV = ({ harbours, write }: Spec) => difference(map(harbours, "id"), write?.missing ?? []);

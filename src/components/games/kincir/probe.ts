@@ -14,64 +14,64 @@ import type { ProbeRound } from "./types";
  * mill follows, or say whether two differently geared mills are the same
  * function. Testing a sack twice costs nothing; each new sack is one test.
  */
-export function createProbe(f: Flow) {
-  const { labels, scene, state, toast, changed, stage } = f;
+export function createProbe(flow: Flow) {
+  const { labels, scene, state, toast, changed, stage, idle, penalize, finishRound, alive } = flow;
 
   /** The values each house gives a sack. */
-  const outputs = (s: string): string[] =>
-    match(f.round())
-      .with({ kind: "probe" }, (r) => [probeValue(r, s)])
-      .with({ kind: "compare" }, (r) => [r.a[s] ?? "", r.b[s] ?? ""])
+  const outputs = (text: string): string[] =>
+    match(flow.round())
+      .with({ kind: "probe" }, (probeRound) => [probeValue(probeRound, text)])
+      .with({ kind: "compare" }, ({ a, b }) => [a[text] ?? "", b[text] ?? ""])
       .otherwise(() => []);
 
-  const resultText = (s: string) =>
-    match(f.round())
-      .with({ kind: "compare" }, (r) => fill(r.a[s] === r.b[s] ? labels.testSame : labels.testDiffer, { x: s, a: r.a[s] ?? "", b: r.b[s] ?? "" }))
-      .otherwise(() => fill(labels.testProbe, { x: s, v: outputs(s)[0] ?? "" }));
+  const resultText = (text: string) =>
+    match(flow.round())
+      .with({ kind: "compare" }, ({ a, b }) => fill(a[text] === b[text] ? labels.testSame : labels.testDiffer, { x: text, a: a[text] ?? "", b: b[text] ?? "" }))
+      .otherwise(() => fill(labels.testProbe, { x: text, v: outputs(text)[0] ?? "" }));
 
-  const test = async (s: string) => {
-    const r = f.round();
-    if (!f.idle() || r.kind === "build" || !includes(r.sacks, s)) return;
-    const bin = scene.held.bins[s];
+  const test = async (text: string) => {
+    const round = flow.round();
+    if (!idle() || round.kind === "build" || !includes(round.sacks, text)) return;
+    const bin = scene.held.bins[text];
     bin?.bump();
-    if (includes(state.tested, s)) return toast(fill(labels.testedAgain, { result: resultText(s) }), "info");
-    Object.assign(state, { busy: true, steps: state.steps + 1 });
+    if (includes(state.tested, text)) return toast(fill(labels.testedAgain, { result: resultText(text) }), "info");
+    Object.assign(state, { isBusy: true, steps: state.steps + 1 });
     changed();
     const from = bin?.group.position.clone().setY(scene.plan.mill.loft + 0.5) ?? new THREE.Vector3();
     await Promise.all(
-      map(scene.held.houses, (h) => {
-        const p = h.group.position;
-        return scene.fly([from, new THREE.Vector3(from.x * 0.5 + p.x * 0.5, 2.4, 0), p.clone().setY(1.5)], 0.9);
+      map(scene.held.houses, ({ group }) => {
+        const { position } = group;
+        return scene.fly([from, new THREE.Vector3(from.x * 0.5 + position.x * 0.5, 2.4, 0), position.clone().setY(1.5)], 0.9);
       })
     );
-    if (!f.alive()) return;
-    const values = outputs(s);
-    scene.held.houses.forEach((h, i) => {
-      h.bump();
-      floatText(stage, h.group.localToWorld(h.spout.clone()), values[i] ?? "", stage.palette.ink);
+    if (!alive()) return;
+    const values = outputs(text);
+    scene.held.houses.forEach(({ bump, group, spout }, index) => {
+      bump();
+      floatText(stage, group.localToWorld(spout.clone()), values[index] ?? "", stage.palette.ink);
     });
-    Object.assign(state, { busy: false, tested: [...state.tested, s] });
-    toast(resultText(s), "info");
+    Object.assign(state, { isBusy: false, tested: [...state.tested, text] });
+    toast(resultText(text), "info");
     changed();
   };
 
   /** Other option cards that say the same thing as the right one, in other words. */
-  const twins = (r: ProbeRound, i: number) => filter(r.options, (o, j) => j !== i && optionRight(r, j));
+  const twins = (probeRound: ProbeRound, index: number) => filter(probeRound.options, (option, optionIndex) => optionIndex !== index && optionRight(probeRound, optionIndex));
 
-  const answer = (i: number) => {
-    const r = f.round();
-    if (!f.idle() || r.kind !== "probe" || !r.options[i]) return;
-    if (!optionRight(r, i)) return f.penalize(optionText(labels, r, i, state.tested));
-    const same = twins(r, i);
+  const answer = (index: number) => {
+    const round = flow.round();
+    if (!idle() || round.kind !== "probe" || !round.options[index]) return;
+    if (!optionRight(round, index)) return penalize(optionText(labels, round, index, state.tested));
+    const same = twins(round, index);
     const twin = same.length ? ` ${fill(labels.twinNote, { list: join(map(same, "text"), labels.listJoin) })}` : "";
-    f.finishRound(`${r.done}${twin}`);
+    finishRound(`${round.done}${twin}`);
   };
 
-  const verdict = (saySame: boolean) => {
-    const r = f.round();
-    if (!f.idle() || r.kind !== "compare") return;
-    if (saySame === sameMills(r)) return f.finishRound(r.done);
-    f.penalize(compareText(labels, r, saySame));
+  const verdict = (shouldSaySame: boolean) => {
+    const round = flow.round();
+    if (!idle() || round.kind !== "compare") return;
+    if (shouldSaySame === sameMills(round)) return finishRound(round.done);
+    penalize(compareText(labels, round, shouldSaySame));
   };
 
   return { test, answer, verdict };

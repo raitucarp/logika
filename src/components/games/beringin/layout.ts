@@ -29,6 +29,6 @@ export function addressPos(base: Base, addr: string) {
     .with("binary", () => ({ span: 8.4, arity: 2, mid: 0.5 }))
     .with("nat", () => ({ span: 10.2, arity: 3, mid: 2 }))
     .exhaustive();
-  const x = sum(map(addr.split(""), (ch, i) => (Number(ch) - mid) * (span / arity ** (i + 1))));
+  const x = sum(map(addr.split(""), (ch, index) => (Number(ch) - mid) * (span / arity ** (index + 1))));
   return new THREE.Vector3(x, ROOT_Y + addr.length * 1.2, 0);
 }

@@ -13,8 +13,8 @@ import { hitBox } from "./sprites";
 const SHIRT = "#1f1d22";
 const SKIN = "#c99a74";
 
-const part = (geo: THREE.BufferGeometry, color: string, y: number, halftone = 0.3) => {
-  const mesh = shadowed(new THREE.Mesh(geo, makeRisoMaterial({ color, halftone })));
+const part = (geometry: THREE.BufferGeometry, color: string, y: number, halftone = 0.3) => {
+  const mesh = shadowed(new THREE.Mesh(geometry, makeRisoMaterial({ color, halftone })));
   mesh.position.y = y;
   return mesh;
 };
@@ -44,12 +44,12 @@ export function makeDancer(id: string, color: string, gold: string) {
     id,
     group,
     /** Sway (radians), clap (0 apart … 1 together) and whether the dancer is picked up. */
-    pose: (lean: number, clap: number, lifted: boolean, dt: number) => {
-      life.want = lifted ? 0.18 : 0;
-      life.lift += (life.want - life.lift) * (1 - Math.exp(-dt * 12));
+    pose: (lean: number, clap: number, isLifted: boolean, deltaSeconds: number) => {
+      life.want = isLifted ? 0.18 : 0;
+      life.lift += (life.want - life.lift) * (1 - Math.exp(-deltaSeconds * 12));
       body.rotation.z = lean;
       body.position.y = life.lift;
-      hands.forEach((hand, i) => (hand.position.x = (i === 0 ? -1 : 1) * (0.04 + 0.1 * (1 - clap))));
+      hands.forEach(({ position }, index) => (position.x = (index === 0 ? -1 : 1) * (0.04 + 0.1 * (1 - clap))));
     },
   };
 }

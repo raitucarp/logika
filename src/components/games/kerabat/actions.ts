@@ -16,29 +16,29 @@ import { HOUSE_CAP, type Labels, type Spec } from "./types";
  */
 
 export interface ActionDeps {
-  stage: IsoStage;
-  spec: Spec;
-  labels: Labels;
-  state: SessionState;
-  reasons: Reasons;
-  toast: (text: string, tone: "good" | "bad" | "info") => void;
-  penalize: (why: string) => void;
+  readonly stage: IsoStage;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly state: SessionState;
+  readonly reasons: Reasons;
+  readonly toast: (text: string, tone: "good" | "bad" | "info") => void;
+  readonly penalize: (why: string) => void;
   /** A villager left the gate (news may arrive, the festival may be over). */
-  housed: () => void;
+  readonly housed: () => void;
   /** Anything changed: redraw, update the HUD, look for stuck states. */
-  changed: () => void;
+  readonly changed: () => void;
 }
 
 type Refusal = "same" | "alone" | "full" | "roof" | "labor" | "go";
 
 const REFUSE = { alone: "refuseAlone", full: "refuseFull", roof: "refuseRoof", labor: "refuseLabor" } as const;
 
-export function createActions(d: ActionDeps) {
-  const { spec, labels, state } = d;
+export function createActions(actionDeps: ActionDeps) {
+  const { spec, labels, state, stage, toast, penalize, reasons, changed, housed } = actionDeps;
 
   const refuse = (text: string) => {
-    shake(d.stage, 0.05, 0.2);
-    d.toast(text, "bad");
+    shake(stage, 0.05, 0.2);
+    toast(text, "bad");
   };
 
   /** A strict level judges every move on the spot. */
@@ -47,7 +47,7 @@ export function createActions(d: ActionDeps) {
     const err = placeError(relationNow(spec, state), state.houses, id, plot);
     if (!err) return false;
     const home = err.kind === "known" ? houseName(labels, state.houses[err.plot] ?? []) : "";
-    d.penalize(explainPlace(labels, d.reasons, id, err, home));
+    penalize(explainPlace(labels, reasons, id, err, home));
     return true;
   };
 
@@ -55,47 +55,47 @@ export function createActions(d: ActionDeps) {
     const from = homeOf(state.houses, id);
     const target = state.houses[plot];
     const outcome: Refusal = match({
-      same: from === plot,
-      alone: from >= 0 && !target && state.houses[from]?.length === 1,
-      full: !!target && target.length >= HOUSE_CAP,
-      roof: !target && state.roofs <= 0,
-      labor: from >= 0 && state.labor <= 0,
+      isSame: from === plot,
+      isAlone: from >= 0 && !target && state.houses[from]?.length === 1,
+      isFull: !!target && target.length >= HOUSE_CAP,
+      isRoof: !target && state.roofs <= 0,
+      isLabor: from >= 0 && state.labor <= 0,
     })
-      .with({ same: true }, () => "same" as const)
-      .with({ alone: true }, () => "alone" as const)
-      .with({ full: true }, () => "full" as const)
-      .with({ roof: true }, () => "roof" as const)
-      .with({ labor: true }, () => "labor" as const)
+      .with({ isSame: true }, () => "same" as const)
+      .with({ isAlone: true }, () => "alone" as const)
+      .with({ isFull: true }, () => "full" as const)
+      .with({ isRoof: true }, () => "roof" as const)
+      .with({ isLabor: true }, () => "labor" as const)
       .otherwise(() => "go" as const);
     if (outcome === "same") {
       state.sel = null;
-      return d.changed();
+      return changed();
     }
     if (outcome !== "go") return refuse(fill(labels[REFUSE[outcome]], { x: id }));
     if (strictError(id, plot)) return;
-    const houses = map(state.houses, (m, h) => (h === from && m ? without(m, id) : m));
+    const houses = map(state.houses, (house, h) => (h === from && house ? without(house, id) : house));
     houses[plot] = [...(houses[plot] ?? []), id];
-    const emptied = from >= 0 && houses[from]?.length === 0;
+    const isEmptied = from >= 0 && houses[from]?.length === 0;
     const left = from >= 0 ? (state.houses[from] ?? []) : [];
-    if (emptied) houses[from] = null;
+    if (isEmptied) houses[from] = null;
     Object.assign(state, {
       houses,
       gate: from < 0 ? without(state.gate, id) : state.gate,
-      roofs: state.roofs - (target ? 0 : 1) + (emptied ? 1 : 0),
+      roofs: state.roofs - (target ? 0 : 1) + (isEmptied ? 1 : 0),
       labor: state.labor - (from >= 0 ? 1 : 0),
       moves: state.moves + (from >= 0 ? 1 : 0),
       placed: state.placed + (from < 0 ? 1 : 0),
       sel: null,
     });
     const name = houseName(labels, houses[plot] ?? []);
-    const text = match({ emptied, from: from >= 0, built: !target })
-      .with({ emptied: true }, () => fill(labels.toastEmptied, { x: id, house: houseName(labels, left) }))
-      .with({ built: true }, () => fill(labels.toastBuilt, { x: id, house: name }))
-      .with({ from: true }, () => fill(labels.toastMoved, { x: id, house: name }))
+    const text = match({ isEmptied, isFrom: from >= 0, isBuilt: !target })
+      .with({ isEmptied: true }, () => fill(labels.toastEmptied, { x: id, house: houseName(labels, left) }))
+      .with({ isBuilt: true }, () => fill(labels.toastBuilt, { x: id, house: name }))
+      .with({ isFrom: true }, () => fill(labels.toastMoved, { x: id, house: name }))
       .otherwise(() => fill(labels.toastPlaced, { x: id, house: name }));
-    d.toast(text, "info");
-    if (from < 0) d.housed();
-    d.changed();
+    toast(text, "info");
+    if (from < 0) housed();
+    changed();
   };
 
   /** The family of house `p` moves in with house `q`: [x] = [y], so their classes become one. */
@@ -105,10 +105,13 @@ export function createActions(d: ActionDeps) {
     if (a.length + b.length > HOUSE_CAP) return refuse(fill(labels.refuseFull, { x: a[0] }));
     if (state.labor < a.length) return refuse(fill(labels.refuseMerge, { n: a.length }));
     if (strictError(a[0], q)) return;
-    const houses = map(state.houses, (m, h) => (h === q ? [...b, ...a] : h === p ? null : m));
+    const houses = map(state.houses, (house, h) => match(h)
+      .when(() => h === q, () => [...b, ...a])
+      .when(() => h === p, () => null)
+      .otherwise(() => house));
     Object.assign(state, { houses, roofs: state.roofs + 1, labor: state.labor - a.length, moves: state.moves + a.length, sel: null });
-    d.toast(fill(labels.toastMerged, { x: houseName(labels, a), y: houseName(labels, b), n: a.length }), "good");
-    d.changed();
+    toast(fill(labels.toastMerged, { x: houseName(labels, a), y: houseName(labels, b), n: a.length }), "good");
+    changed();
   };
 
   return { moveTo, merge };

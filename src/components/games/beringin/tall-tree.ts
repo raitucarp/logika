@@ -10,78 +10,80 @@ import { depthOf, kidsOf, rootOf, type Tree } from "./tree";
  */
 
 export interface Node {
-  id: string;
-  col: number;
-  depth: number;
-  text: string;
+  readonly id: string;
+  readonly col: number;
+  readonly depth: number;
+  readonly text: string;
 }
 
 /** Column scale and tiers so that no row needs more than `limit` tiers. */
 export function rowsOf(nodes: Node[], lh: number, limit: number) {
   const byDepth = values(groupBy(nodes, "depth"));
   const tiersAt = (s: number): Record<string, number> =>
-    fromPairs(flatMap(byDepth, (row) => map(tiersOf(map(row, (n) => ({ x: n.col * s, w: labelW(n.text, lh) })), GAP), (t, i) => [row[i].id, t])));
+    fromPairs(flatMap(byDepth, (row) => map(tiersOf(map(row, ({ col, text }) => ({ x: col * s, w: labelW(text, lh) })), GAP), (t, index) => [row[index].id, t])));
   const fits = (s: number) => {
-    const t = tiersAt(s);
-    return every(nodes, (n) => t[n.id] < limit);
+    const tiers = tiersAt(s);
+    return every(nodes, ({ id }) => tiers[id] < limit);
   };
   const gaps = flatMap(byDepth, (row) => {
     const xs = sortBy(map(row, "col"));
-    return xs.slice(1).map((x, i) => x - xs[i]);
+    return xs.slice(1).map((x, index) => x - xs[index]);
   });
   const least = Math.max(0.01, min(gaps) ?? 1);
   const lo = (2 * BUD + GAP) / least;
-  const widest = max(map(nodes, (n) => labelW(n.text, lh))) ?? 1;
+  const widest = max(map(nodes, ({ text }) => labelW(text, lh))) ?? 1;
   const s = nodes.length === 0 || fits(lo) ? lo : smallestScale(lo, (widest + GAP) / least + lo, fits);
   return { s, tiers: tiersAt(s) };
 }
 
 interface Shape {
-  x: Record<string, number>;
+  readonly x: Record<string, number>;
   /** Left and right ends of the subtree on each level below its top. */
-  l: number[];
-  r: number[];
+  readonly l: number[];
+  readonly r: number[];
 }
 
-const shifted = (s: Shape, by: number): Shape => ({ x: mapValues(s.x, (x) => x + by), l: map(s.l, (x) => x + by), r: map(s.r, (x) => x + by) });
+const shifted = (shape: Shape, by: number): Shape => ({ x: mapValues(shape.x, (x) => x + by), l: map(shape.l, (x) => x + by), r: map(shape.r, (x) => x + by) });
 
 /** Subtrees side by side as close as their outlines allow, each parent centred over its children. */
-export function packTree(t: Tree, half: (id: string) => number): Record<string, number> {
+export function packTree(tree: Tree, half: (id: string) => number): Record<string, number> {
   const place = (id: string): Shape => {
     const own = half(id);
-    const kids = map(kidsOf(t, id), place);
+    const kids = map(kidsOf(tree, id), place);
     if (!kids.length) return { x: { [id]: 0 }, l: [-own], r: [own] };
-    const row = reduce(kids.slice(1), (acc, k) => {
-      const by = max(map(range(Math.min(acc.r.length, k.l.length)), (d) => acc.r[d] - k.l[d])) ?? 0;
-      const m = shifted(k, by);
-      const deep = range(Math.max(acc.l.length, m.l.length));
-      return { x: { ...acc.x, ...m.x }, l: map(deep, (d) => min([acc.l[d], m.l[d]].filter(isNumber)) ?? 0), r: map(deep, (d) => max([acc.r[d], m.r[d]].filter(isNumber)) ?? 0) };
+    const row = reduce(kids.slice(1), (acc, shape) => {
+      const { l } = acc;
+      const by = max(map(range(Math.min(acc.r.length, shape.l.length)), (d) => acc.r[d] - shape.l[d])) ?? 0;
+      const currentShape = shifted(shape, by);
+      const deep = range(Math.max(l.length, currentShape.l.length));
+      return { x: { ...acc.x, ...currentShape.x }, l: map(deep, (d) => min([l[d], currentShape.l[d]].filter(isNumber)) ?? 0), r: map(deep, (d) => max([acc.r[d], currentShape.r[d]].filter(isNumber)) ?? 0) };
     }, kids[0]);
-    const ids = kidsOf(t, id);
+    const ids = kidsOf(tree, id);
     const mid = (row.x[ids[0]] + row.x[last(ids) ?? ids[0]]) / 2;
-    const c = shifted(row, -mid);
-    return { x: { ...c.x, [id]: 0 }, l: [-own, ...c.l], r: [own, ...c.r] };
+    const otherShape = shifted(row, -mid);
+    return { x: { ...otherShape.x, [id]: 0 }, l: [-own, ...otherShape.l], r: [own, ...otherShape.r] };
   };
-  const all = place(rootOf(t));
+  const all = place(rootOf(tree));
   return shifted(all, -((min(all.l) ?? 0) + (max(all.r) ?? 0)) / 2).x;
 }
 
 const packs = new Map<string, { x: Record<string, number>; tiers: Record<string, number> }>();
 
 /** Packed knot columns of a tarombo whose crowded rows may stack names in up to `limit` tiers (remembered per shape). */
-export function familyRows(t: Tree, lh: number, limit: number, tagged: string[]) {
-  const key = JSON.stringify([t.parent, t.label, lh, limit, tagged]);
+export function familyRows(tree: Tree, lh: number, limit: number, tagged: string[]) {
+  const { parent, label, ids } = tree;
+  const key = JSON.stringify([parent, label, lh, limit, tagged]);
   const known = packs.get(key);
   if (known) return known;
-  const w = (id: string) => labelW(t.label[id] ?? id, lh);
-  const rows = values(groupBy(t.ids, (id) => depthOf(t, id)));
-  const at = (phi: number) => packTree(t, (id) => Math.max(BUD, (phi * w(id)) / 2) + GAP / 2);
+  const w = (id: string) => labelW(label[id] ?? id, lh);
+  const rows = values(groupBy(ids, (id) => depthOf(tree, id)));
+  const at = (phi: number) => packTree(tree, (id) => Math.max(BUD, (phi * w(id)) / 2) + GAP / 2);
   const tiersFor = (x: Record<string, number>): Record<string, number> =>
-    fromPairs(flatMap(rows, (row) => map(tiersOf(map(row, (id) => ({ x: x[id], w: w(id), h: tagged.includes(id) ? 2 : 1 })), GAP * 0.9), (k, i) => [row[i], k])));
+    fromPairs(flatMap(rows, (row) => map(tiersOf(map(row, (id) => ({ x: x[id], w: w(id), h: tagged.includes(id) ? 2 : 1 })), GAP * 0.9), (k, index) => [row[index], k])));
   const top = Math.max(limit, tagged.length ? 2 : 1);
   const ok = (phi: number) => {
-    const k = tiersFor(at(phi));
-    return every(t.ids, (id) => k[id] + (tagged.includes(id) ? 2 : 1) <= top);
+    const tiers = tiersFor(at(phi));
+    return every(ids, (id) => tiers[id] + (tagged.includes(id) ? 2 : 1) <= top);
   };
   const phi = ok(0.3) ? 0.3 : smallestScale(0.3, 1.05, ok);
   const x = at(phi);
@@ -90,8 +92,8 @@ export function familyRows(t: Tree, lh: number, limit: number, tagged: string[])
   return out;
 }
 
-export const meets = (a: Rect, b: Rect, pad: number) => a.x0 < b.x1 + pad && b.x0 < a.x1 + pad && a.y0 < b.y1 + pad && b.y0 < a.y1 + pad;
+export const meets = ({ x0, x1, y0, y1 }: Rect, otherRect: Rect, pad: number) => x0 < otherRect.x1 + pad && otherRect.x0 < x1 + pad && y0 < otherRect.y1 + pad && otherRect.y0 < y1 + pad;
 
 /** True when two text rects, or a text rect and a solid one, overlap (solid pairs may touch). */
 export const clash = (rects: Rect[], pad = 0.02) =>
-  some(rects, (a, i) => some(rects.slice(i + 1), (b) => (a.text || b.text) && meets(a, b, pad)));
+  some(rects, (rect, index) => some(rects.slice(index + 1), (candidateRect) => (rect.hasText || candidateRect.hasText) && meets(rect, candidateRect, pad)));

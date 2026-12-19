@@ -23,15 +23,29 @@ import { addAll } from "@/lib/three-add";
 export const SITE_TURN = Math.PI / 4;
 const PLUM = "#6b3a5a";
 
+interface SceneLayer {
+  plan: Plan | null;
+  info: RoundInfo | null;
+  scenery: ReturnType<typeof buildScenery> | null;
+  rows: THREE.Group;
+  dancers: Map<string, Dancer>;
+  names: Map<string, THREE.Sprite>;
+  mats: Map<string, Mat>;
+  sashes: Map<string, Sash>;
+  dots: THREE.Sprite[];
+}
+
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+  const { dotsSign } = labels;
+  const { rounds } = spec;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
   root.add(site);
   const inks = [palette.soga, palette.nila, palette.gold, palette.sage, palette.clay, PLUM, palette.ink];
-  const colorOf = (ids: string[], shift: number) => fromPairs(map(ids, (id, i) => [id, inks[(i + shift) % inks.length]]));
-  const dancerInk = colorOf(uniq(flatMap(spec.rounds, (r) => r.dancers)), 0);
-  const matInk = colorOf(uniq(flatMap(spec.rounds, (r) => r.mats)), 1);
+  const colorOf = (ids: string[], shift: number) => fromPairs(map(ids, (id, index) => [id, inks[(index + shift) % inks.length]]));
+  const dancerInk = colorOf(uniq(flatMap(rounds, ({ dancers }) => dancers)), 0);
+  const matInk = colorOf(uniq(flatMap(rounds, ({ mats }) => mats)), 1);
   const board = makeBoard(labels, palette);
   const hover = makeMarker(palette.ink, 0.55);
   const select = makeMarker(palette.gold, 0.5);
@@ -40,16 +54,16 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const nameOpts = { color: palette.ink, background: palette.paper, border: palette.ink, size: SIZE.name };
   const dotsOpts = { color: palette.ink, size: SIZE.dots };
 
-  const layer = {
-    plan: null as Plan | null,
-    info: null as RoundInfo | null,
-    scenery: null as ReturnType<typeof buildScenery> | null,
+  const layer: SceneLayer = {
+    plan: null,
+    info: null,
+    scenery: null,
     rows: new THREE.Group(),
     dancers: new Map<string, Dancer>(),
     names: new Map<string, THREE.Sprite>(),
     mats: new Map<string, Mat>(),
     sashes: new Map<string, Sash>(),
-    dots: [] as THREE.Sprite[],
+    dots: [],
   };
   site.add(layer.rows);
 
@@ -61,14 +75,14 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     const { plan, info } = layer;
     if (!plan || !info) return;
     const { dancers, mats } = info.spec;
-    dancers.forEach((id, i) => {
-      layer.dancers.get(id)?.group.position.copy(plan.dancer(i, dancers.length));
-      layer.names.get(id)?.position.set(0, plan.nameY(i), 0);
+    dancers.forEach((id, index) => {
+      layer.dancers.get(id)?.group.position.copy(plan.dancer(index, dancers.length));
+      layer.names.get(id)?.position.set(0, plan.nameY(index), 0);
     });
-    mats.forEach((id, j) => {
+    mats.forEach((id, index) => {
       const m = layer.mats.get(id);
-      m?.group.position.copy(plan.mat(j, mats.length));
-      m?.tag.position.set(0, 0.05, plan.labelDz(j));
+      m?.group.position.copy(plan.mat(index, mats.length));
+      m?.tag.position.set(0, 0.05, plan.labelDz(index));
       m?.chip.position.set(0, plan.chipY, 0);
     });
     const [d, m] = layer.dots;
@@ -80,27 +94,28 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
 
   const setRound = (info: RoundInfo) => {
-    layer.sashes.forEach((s) => s.drop());
+    const { spec } = info;
+    layer.sashes.forEach(({ drop }) => drop());
     dropObject(layer.rows);
     const rows = new THREE.Group();
-    const dancers = map(info.spec.dancers, (id) => makeDancer(id, dancerInk[id] ?? palette.soga, palette.gold));
-    const names = map(dancers, (d) => {
-      const n = label(info.label(d.id), nameOpts);
-      d.group.add(n);
-      return [d.id, n] as const;
+    const dancers = map(spec.dancers, (id) => makeDancer(id, dancerInk[id] ?? palette.soga, palette.gold));
+    const names = map(dancers, ({ id, group }) => {
+      const sprite = label(info.label(id), nameOpts);
+      group.add(sprite);
+      return [id, sprite] as const;
     });
-    const mats = map(info.spec.mats, (id) => makeMat(id, info.label(id), matInk[id] ?? palette.nila, palette));
-    const dots = info.spec.endless ? [label(labels.dotsSign, dotsOpts), label(labels.dotsSign, dotsOpts)] : [];
+    const mats = map(spec.mats, (id) => makeMat(id, info.label(id), matInk[id] ?? palette.nila, palette));
+    const dots = spec.endless ? [label(dotsSign, dotsOpts), label(dotsSign, dotsOpts)] : [];
     addAll(rows, ...map(dancers, "group"), ...map(mats, "group"), ...dots);
     site.add(rows);
     Object.assign(layer, {
       info,
       rows,
       dots,
-      dancers: new Map(map(dancers, (d) => [d.id, d])),
+      dancers: new Map(map(dancers, (dancer) => [dancer.id, dancer])),
       names: new Map(names),
-      mats: new Map(map(mats, (m) => [m.id, m])),
-      sashes: new Map(map(dancers, (d) => [d.id, makeSash(rows)])),
+      mats: new Map(map(mats, (mat) => [mat.id, mat])),
+      sashes: new Map(map(dancers, ({ id }) => [id, makeSash(rows)])),
     });
     placeRows();
   };
@@ -108,15 +123,15 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const place = (plan: Plan) => {
     layer.plan = plan;
     if (layer.scenery) dropObject(layer.scenery.group);
-    layer.scenery = buildScenery(plan.scenery, palette, matInk[spec.rounds[0]?.mats[0] ?? ""] ?? palette.nila);
+    layer.scenery = buildScenery(plan.scenery, palette, matInk[rounds[0]?.mats[0] ?? ""] ?? palette.nila);
     site.add(layer.scenery.group);
     board.place(plan, site);
     placeRows();
   };
 
-  const tick = (dt: number, elapsed: number) => {
+  const tick = (deltaSeconds: number, elapsed: number) => {
     layer.scenery?.tick(elapsed);
-    board.tick(dt, elapsed);
+    board.tick(deltaSeconds, elapsed);
   };
 
   return { site, board, hover, select, layer, dancerInk, dancerPos, matPos, setRound, place, tick };

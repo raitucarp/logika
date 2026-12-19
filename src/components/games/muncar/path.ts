@@ -10,17 +10,18 @@ import type { Dir, Slip, Spec } from "./types";
  * first. Walking never pushes; it returns the steps, or null.
  */
 
-const key = (s: Slip) => `${s[0]},${s[1]}`;
+const key = (slip: Slip) => `${slip[0]},${slip[1]}`;
 
 export function walkPath(spec: Spec, board: Board, goal: Slip): Dir[] | null {
-  const open = (s: Slip) => walkable(spec, s) && !crateAt(board, s) && !pillarAt(spec, s) && !machineAt(spec, s);
+  const { wahyu } = board;
+  const open = (slip: Slip) => walkable(spec, slip) && !crateAt(board, slip) && !pillarAt(spec, slip) && !machineAt(spec, slip);
   if (!open(goal)) return null;
-  const seen = new Map<string, { from: Slip | null; dir: Dir | null }>([[key(board.wahyu), { from: null, dir: null }]]);
+  const seen = new Map<string, { from: Slip | null; dir: Dir | null }>([[key(wahyu), { from: null, dir: null }]]);
   const grow = (frontier: Slip[], left: number): boolean => {
     if (frontier.length === 0 || left <= 0) return false;
-    if (find(frontier, (s) => sameSlip(s, goal))) return true;
-    const next = flatMap(frontier, (s) =>
-      map(DIRS, (d) => ({ s, d, n: step(s, d) })).filter(({ n }) => open(n) && !seen.has(key(n)))
+    if (find(frontier, (slip) => sameSlip(slip, goal))) return true;
+    const next = flatMap(frontier, (slip) =>
+      map(DIRS, (direction) => ({ s: slip, d: direction, n: step(slip, direction) })).filter(({ n }) => open(n) && !seen.has(key(n)))
     ).filter(({ n }) => {
       if (seen.has(key(n))) return false;
       return !!seen.set(key(n), { from: null, dir: null });
@@ -28,9 +29,9 @@ export function walkPath(spec: Spec, board: Board, goal: Slip): Dir[] | null {
     next.forEach(({ s, d, n }) => seen.set(key(n), { from: s, dir: d }));
     return grow(map(next, "n"), left - 1);
   };
-  if (!grow([board.wahyu], 200)) return null;
-  const back = (s: Slip, acc: Dir[]): Dir[] => {
-    const link = seen.get(key(s));
+  if (!grow([wahyu], 200)) return null;
+  const back = (slip: Slip, acc: Dir[]): Dir[] => {
+    const link = seen.get(key(slip));
     return link?.from && link.dir ? back(link.from, [link.dir, ...acc]) : acc;
   };
   return back(goal, []);
@@ -38,6 +39,7 @@ export function walkPath(spec: Spec, board: Board, goal: Slip): Dir[] | null {
 
 /** The step from Wahyu to a neighbouring tile, if it is one. */
 export function stepTo(board: Board, tile: Slip): Dir | null {
-  const d: Dir = [tile[0] - board.wahyu[0], tile[1] - board.wahyu[1]];
-  return Math.max(Math.abs(d[0]), Math.abs(d[1])) === 1 ? d : null;
+  const { wahyu } = board;
+  const direction: Dir = [tile[0] - wahyu[0], tile[1] - wahyu[1]];
+  return Math.max(Math.abs(direction[0]), Math.abs(direction[1])) === 1 ? direction : null;
 }

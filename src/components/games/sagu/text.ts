@@ -9,10 +9,10 @@ import type { Labels, Order } from "./types";
 export const fill = (template: string, vars: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
 
-export const listOf = (labels: Labels, items: string[]) => (items.length ? join(items, labels.listJoin) : labels.none);
+export const listOf = ({ listJoin, none }: Labels, items: string[]) => (items.length ? join(items, listJoin) : none);
 
 /** A value as the player reads it ("3 sempe" for numbers). */
-export const itemText = (labels: Labels, v: string) => (isNumber(v) ? fill(labels.numUnit, { x: v }) : v);
+export const itemText = ({ numUnit }: Labels, v: string) => (isNumber(v) ? fill(numUnit, { x: v }) : v);
 
 export const nameOf = (stations: Stations, id: string) => stations[id]?.name ?? id;
 
@@ -28,31 +28,32 @@ export const clock = (seconds: number) => {
 };
 
 /** The batches of an order. */
-export const fromOf = (o: Order) => (o.kind === "make" ? [o.from] : o.from);
+export const fromOf = ({ kind, from }: Order) => (kind === "make" ? [from] : from);
 
 /** The card title of an order. */
-export function titleOf(labels: Labels, stations: Stations, o: Order, pots: boolean): string {
-  return match(o)
-    .with({ kind: "make" }, (m) => {
-      const want = wantOf(stations, m);
-      if (m.title) return m.title;
-      if (m.target && want !== null) return fill(labels.targetTitle, { x: itemText(labels, m.from), y: itemText(labels, want) });
-      return m.laid && pots ? fill(labels.potTitle, { x: itemText(labels, m.from) }) : chainText(stations, m.chain);
+export function titleOf(labels: Labels, stations: Stations, order: Order, hasPots: boolean): string {
+  return match(order)
+    .with({ kind: "make" }, (makeOrder) => {
+      const { title, target, from, laid, chain } = makeOrder;
+      const want = wantOf(stations, makeOrder);
+      if (title) return title;
+      if (target && want !== null) return fill(labels.targetTitle, { x: itemText(labels, from), y: itemText(labels, want) });
+      return laid && hasPots ? fill(labels.potTitle, { x: itemText(labels, from) }) : chainText(stations, chain);
     })
-    .with({ kind: "line" }, (l) => l.title ?? labels.lineTitle)
-    .with({ kind: "claim" }, (c) => c.title ?? labels.claimTitle)
+    .with({ kind: "line" }, ({ title }) => title ?? labels.lineTitle)
+    .with({ kind: "claim" }, ({ title }) => title ?? labels.claimTitle)
     .exhaustive();
 }
 
 /** The batch's path, value by value, up to where it would jam ("batang ↦ empulur ↦ tepung"). */
 export function traceText(labels: Labels, stations: Stations, route: string[], x: string) {
-  const r = runRoute(stations, route, x);
-  const path = join(map([x, ...map(r.steps.filter((s) => s.to !== null), "to")], (v) => itemText(labels, v ?? "")), " ↦ ");
-  return r.jam ? fill(labels.traceJam, { path, st: nameOf(stations, r.jam) }) : path;
+  const runResult = runRoute(stations, route, x);
+  const path = join(map([x, ...map(runResult.steps.filter(({ to }) => to !== null), "to")], (v) => itemText(labels, v ?? "")), " ↦ ");
+  return runResult.jam ? fill(labels.traceJam, { path, st: nameOf(stations, runResult.jam) }) : path;
 }
 
 /** The daerah asal of a station, for notes ("tepung, ikan" or "bilangan asli"). */
 export const domainText = (labels: Labels, stations: Stations, id: string) => {
-  const st = stations[id];
-  return st?.arith ? labels.naturals : listOf(labels, map(Object.keys(st?.map ?? {}), (v) => itemText(labels, v)));
+  const station = stations[id];
+  return station?.arith ? labels.naturals : listOf(labels, map(Object.keys(station?.map ?? {}), (key) => itemText(labels, key)));
 };

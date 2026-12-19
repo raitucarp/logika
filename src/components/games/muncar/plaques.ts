@@ -16,44 +16,56 @@ import { addAll } from "@/lib/three-add";
  */
 
 export interface PlaqueItem {
-  id: string;
-  text: string;
-  lit?: boolean;
+  readonly id: string;
+  readonly text: string;
+  readonly isLit?: boolean;
 }
 
 const LIFT = 0.22;
 
 function makePlaque(item: PlaqueItem, spot: Plan["plaques"][number], plan: Plan, palette: GamePalette) {
+  const { gold, paperDeep } = palette;
+  const { plaqueH } = plan;
+  const { isCentre, sx, sy } = spot;
+  const { id, isLit } = item;
   const sign = label(item.text, { color: palette.ink, size: 0.3 }, plan.k);
-  const w = sign.scale.x + 0.3;
-  const group = pickable(new THREE.Group(), { plaque: item.id });
-  group.position.copy(worldAtScreen(spot.centre ? spot.sx : spot.sx - w / 2, spot.sy - SY * LIFT, 0));
+  const width = sign.scale.x + 0.3;
+  const group = pickable(new THREE.Group(), { plaque: id });
+  group.position.copy(worldAtScreen(isCentre ? sx : sx - width / 2, sy - SY * LIFT, 0));
   group.rotation.y = Math.PI / 4;
-  const raft = makeBlock(w, 0.14, plan.plaqueH / 0.82, { color: item.lit ? palette.gold : palette.paperDeep, halftone: 0.3 }, 0.06);
+  const raft = makeBlock(width, 0.14, plaqueH / 0.82, { color: isLit ? gold : paperDeep, halftone: 0.3 }, 0.06);
   raft.position.y = 0.02;
   sign.position.y = LIFT;
-  addAll(group, raft, sign, hitBox(w + 0.1, 0.5, plan.plaqueH / 0.82 + 0.1));
+  addAll(group, raft, sign, hitBox(width + 0.1, 0.5, plaqueH / 0.82 + 0.1));
   const life = { press: 9 };
   return {
-    id: item.id,
+    id,
     group,
     press: () => (life.press = 0),
-    tick: (dt: number, elapsed: number) => {
-      life.press += dt;
-      raft.position.y = 0.02 - Math.sin(Math.min(life.press * 10, Math.PI)) * 0.08 + Math.sin(elapsed * 1.5 + spot.sy * 3) * 0.015;
+    tick: (deltaSeconds: number, elapsed: number) => {
+      life.press += deltaSeconds;
+      raft.position.y = 0.02 - Math.sin(Math.min(life.press * 10, Math.PI)) * 0.08 + Math.sin(elapsed * 1.5 + sy * 3) * 0.015;
     },
   };
 }
 
+interface PlaquesLife {
+  key: string;
+  plan: Plan | null;
+  items: PlaqueItem[];
+  list: ReturnType<typeof makePlaque>[];
+  group: THREE.Group | null;
+}
+
 export function createPlaques(parent: THREE.Object3D, palette: GamePalette) {
-  const life = { key: "", plan: null as Plan | null, items: [] as PlaqueItem[], list: [] as ReturnType<typeof makePlaque>[], group: null as THREE.Group | null };
+  const life: PlaquesLife = { key: "", plan: null, items: [], list: [], group: null };
 
   const rebuild = () => {
     if (life.group) dropObject(life.group);
-    const plan = life.plan;
+    const { plan } = life;
     if (!plan) return;
     const group = new THREE.Group();
-    life.list = map(life.items, (it, i) => makePlaque(it, plan.plaques[i] ?? plan.plaques[0], plan, palette));
+    life.list = map(life.items, (plaqueItem, index) => makePlaque(plaqueItem, plan.plaques[index] ?? plan.plaques[0], plan, palette));
     addAll(group, ...map(life.list, "group"));
     parent.add(group);
     life.group = group;
@@ -72,9 +84,9 @@ export function createPlaques(parent: THREE.Object3D, palette: GamePalette) {
     rebuild();
   };
 
-  const press = (id: string) => life.list.find((p) => p.id === id)?.press();
+  const press = (id: string) => life.list.find((entry) => entry.id === id)?.press();
   const ids = () => map(life.items, "id");
-  const tick = (dt: number, elapsed: number) => life.list.forEach((p) => p.tick(dt, elapsed));
+  const tick = (deltaSeconds: number, elapsed: number) => life.list.forEach(({ tick }) => tick(deltaSeconds, elapsed));
   return { show, place, press, ids, tick };
 }
 

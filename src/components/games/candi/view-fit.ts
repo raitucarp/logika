@@ -9,15 +9,15 @@ import { BAG_STEP, LOOK, bagTop, project, type Anchor, type Proj } from "./frami
  */
 
 export interface Canvas {
-  w: number;
-  h: number;
+  readonly w: number;
+  readonly h: number;
 }
 
 export interface Box {
-  sx0: number;
-  sx1: number;
-  sy0: number;
-  sy1: number;
+  readonly sx0: number;
+  readonly sx1: number;
+  readonly sy0: number;
+  readonly sy1: number;
 }
 
 /** Canvases narrower than this (width / height) get a turned courtyard. */
@@ -30,16 +30,16 @@ const BUTTONS_PX = { w: 240, h: 56 };
 const EDGE_PX = 6;
 
 /** HUD band (top) and button band (bottom) in CSS px; landscape buttons are a corner box instead. */
-export const bandsPx = (c: Canvas) =>
-  c.w / c.h < PORTRAIT_ASPECT ? { top: c.w < 500 ? 108 : 84, bottom: 52 } : { top: 96, bottom: 0 };
+export const bandsPx = ({ w, h }: Canvas) =>
+  w / h < PORTRAIT_ASPECT ? { top: w < 500 ? 108 : 84, bottom: 52 } : { top: 96, bottom: 0 };
 
 /** Glyph size (CSS px) of in-world text: grows with the view, at least 12, capped by the canvas height. */
-export const textPx = (c: Canvas, ppu: number) => clamp(ppu * 0.32, 12, clamp(0.026 * c.h, 12, 18));
+export const textPx = ({ h }: Canvas, ppu: number) => clamp(ppu * 0.32, 12, clamp(0.026 * h, 12, 18));
 
 /** Bag scale that keeps its relics apart once their number tags are `h` tall. */
-export const bagGrow = (h: number) => Math.max(1, (h * 1.35) / BAG_STEP);
+export const bagGrow = (height: number) => Math.max(1, (height * 1.35) / BAG_STEP);
 
-function frameBox(proj: Proj, cols: number, rows: number, anchors: Anchor[], h: number): Box {
+function frameBox(proj: Proj, cols: number, rows: number, anchors: Anchor[], height: number): Box {
   const corners = map(
     [
       [0.5, 0.5],
@@ -49,8 +49,8 @@ function frameBox(proj: Proj, cols: number, rows: number, anchors: Anchor[], h: 
     ],
     ([x, z]) => project(proj, x, 0, z)
   );
-  const tops = map(anchors, (a) => project(proj, a.x, LOOK[a.kind].y, a.z).sy + h / 2);
-  const bags = map(anchors, (a) => project(proj, a.x, bagTop(bagGrow(h)), a.z).sy);
+  const tops = map(anchors, ({ x, kind, z }) => project(proj, x, LOOK[kind].y, z).sy + height / 2);
+  const bags = map(anchors, ({ x, z }) => project(proj, x, bagTop(bagGrow(height)), z).sy);
   return {
     sx0: min(map(corners, "sx")) ?? 0,
     sx1: max(map(corners, "sx")) ?? 1,
@@ -60,36 +60,37 @@ function frameBox(proj: Proj, cols: number, rows: number, anchors: Anchor[], h: 
 }
 
 export interface View {
-  proj: Proj;
+  readonly proj: Proj;
   /** Ground point under the screen centre and the half height to hand the stage. */
-  center: { x: number; z: number };
-  halfHeight: number;
+  readonly center: { readonly x: number; readonly z: number };
+  readonly halfHeight: number;
   /** Screen centre and visible half height (courtyard units), CSS px per unit. */
-  sx: number;
-  sy: number;
-  half: number;
-  ppu: number;
+  readonly sx: number;
+  readonly sy: number;
+  readonly half: number;
+  readonly ppu: number;
   /** Label sprite height (courtyard units). */
-  h: number;
+  readonly h: number;
   /** Where labels may go, and the landscape button box they must avoid. */
-  band: Box;
-  buttons: Box[];
+  readonly band: Box;
+  readonly buttons: Box[];
 }
 
-export function solveView(proj: Proj, cols: number, rows: number, anchors: Anchor[], c: Canvas): View {
-  const aspect = c.w / c.h;
-  const bands = bandsPx(c);
-  const usable = (c.h - bands.top - bands.bottom) / c.h;
+export function solveView(proj: Proj, cols: number, rows: number, anchors: Anchor[], canvas: Canvas): View {
+  const { w, h } = canvas;
+  const aspect = w / h;
+  const bands = bandsPx(canvas);
+  const usable = (h - bands.top - bands.bottom) / h;
   const step = (ppu: number) => {
-    const h = (textPx(c, ppu) * 1.5) / ppu;
-    const box = frameBox(proj, cols, rows, anchors, h);
+    const height = (textPx(canvas, ppu) * 1.5) / ppu;
+    const box = frameBox(proj, cols, rows, anchors, height);
     const half = Math.max((box.sx1 - box.sx0 + 2 * MARGIN) / 2 / aspect, (box.sy1 - box.sy0 + 2 * MARGIN) / 2 / usable);
-    return { h, box, half, ppu: c.h / (2 * half) };
+    return { h: height, box, half, ppu: h / (2 * half) };
   };
-  const fit = reduce(range(6), (acc) => step(acc.ppu), step(40));
+  const fit = reduce(range(6), ({ ppu }) => step(ppu), step(40));
   const { half, ppu, box } = fit;
   const sx = (box.sx0 + box.sx1) / 2;
-  const sy = (box.sy0 + box.sy1) / 2 + (half * (bands.top - bands.bottom)) / c.h;
+  const sy = (box.sy0 + box.sy1) / 2 + (half * (bands.top - bands.bottom)) / h;
   const right = sx + half * aspect;
   const bottom = sy - half;
   return {
@@ -112,8 +113,9 @@ export function solveView(proj: Proj, cols: number, rows: number, anchors: Ancho
 }
 
 /** Projection for a canvas: the diamond when wide, else the turn that shows the courtyard largest. */
-export function pickView(cols: number, rows: number, anchors: Anchor[], c: Canvas): View {
-  if (c.w / c.h >= PORTRAIT_ASPECT) return solveView("iso", cols, rows, anchors, c);
-  const views = map([0, 1] as const, (t) => solveView(t, cols, rows, anchors, c));
+export function pickView(cols: number, rows: number, anchors: Anchor[], canvas: Canvas): View {
+  const { w, h } = canvas;
+  if (w / h >= PORTRAIT_ASPECT) return solveView("iso", cols, rows, anchors, canvas);
+  const views = map([0, 1] as const, (t) => solveView(t, cols, rows, anchors, canvas));
   return minBy(views, "half") ?? views[0];
 }

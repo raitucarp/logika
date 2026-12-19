@@ -16,8 +16,8 @@ const num = (f: (n: number) => number) => (id: string) => (isInt(id) ? idOf(f(in
 const pair = (f: (n: number, m: number) => string | null) => (id: string) => (isPair(id) ? f(...pairOf(id)) : null);
 const sub = (f: (members: number[]) => string | null) => (id: string) => {
   if (!isSub(id)) return null;
-  const s = subOf(id);
-  return s.endless ? null : f(s.members);
+  const sub = subOf(id);
+  return sub.isEndless ? null : f(sub.members);
 };
 
 /** The smallest member is written first even in an endless set ("{1,3,5,…}" → 1). */
@@ -43,7 +43,9 @@ export function apply(rule: RuleKey, id: string): string | null {
     .with("abs", () => num(Math.abs)(id))
     .with("abs1", () => num((n) => Math.abs(n) + 1)(id))
     .with("zigPos", () => num((n) => (n > 0 ? 2 * n : 3 - 2 * n))(id))
-    .with("zPair", () => (isInt(id) ? (intOf(id) >= 0 ? `${intOf(id)},0` : `0,${-intOf(id)}`) : null))
+    .with("zPair", () => match(id)
+      .when(() => isInt(id), () => intOf(id) >= 0 ? `${intOf(id)},0` : `0,${-intOf(id)}`)
+      .otherwise(() => null))
     .with("zPairBad", () => (isInt(id) ? `${Math.abs(intOf(id))},0` : null))
     .with("single", () => (isInt(id) ? subId([intOf(id)]) : null))
     .with("empty", () => "{}")
@@ -58,16 +60,16 @@ export function apply(rule: RuleKey, id: string): string | null {
 
 /** One drawn boat sailed by a rule: its berth, or null when the rule finds it none. */
 export interface Voyage {
-  from: string;
-  to: string | null;
+  readonly from: string;
+  readonly to: string | null;
 }
 
 export interface Sailing {
-  voyages: Voyage[];
+  readonly voyages: Voyage[];
   /** Boats with no berth on the other island. */
-  lost: string[];
+  readonly lost: string[];
   /** Berths that two or more boats were sent to, with the boats. */
-  clashes: { to: string; from: string[] }[];
+  readonly clashes: { readonly to: string; readonly from: string[] }[];
 }
 
 /** Sail every drawn boat by a rule into the berths of `kind`. */
@@ -76,8 +78,8 @@ export function sail(rule: RuleKey, boats: string[], kind: SetKind): Sailing {
     const to = apply(rule, from);
     return { from, to: to !== null && member(kind, to) ? to : null };
   });
-  const lost = map(voyages.filter((v) => v.to === null), "from");
-  const groups = groupBy(voyages.filter((v) => v.to !== null), "to");
+  const lost = map(voyages.filter(({ to }) => to === null), "from");
+  const groups = groupBy(voyages.filter(({ to }) => to !== null), "to");
   const clashes = map(
     Object.keys(groups).filter((to) => groups[to].length > 1),
     (to) => ({ to, from: map(groups[to], "from") })

@@ -16,48 +16,48 @@ export type Prop = (typeof PROPS)[number];
 
 export interface StallSpec {
   /** Single letter, also the in-world name, e.g. "a". */
-  id: string;
-  kind: TokenKind;
+  readonly id: string;
+  readonly kind: TokenKind;
   /** Tile of the stall's raft on the water. */
-  at: Tile;
+  readonly at: Tile;
 }
 
 export interface ContractSpec {
-  merchant: string;
+  readonly merchant: string;
   /** Badges the relation must have (true) or must not have (false). */
-  badges: Partial<Record<Prop, boolean>>;
+  readonly badges: Partial<Record<Prop, boolean>>;
   /** Ribbons on the spool: the most player ribbons on the water at once. */
-  budget: number;
+  readonly budget: number;
   /** Fewest ribbons that fulfil the contract (three stars need it). */
-  par: number;
+  readonly par: number;
   /** Gold guild ribbons that cannot be removed (not counted against the budget). */
-  fixed?: Edge[];
+  readonly fixed?: Edge[];
   /** Ribbons a previous merchant left on the water (removable, counted). */
-  start?: Edge[];
+  readonly start?: Edge[];
   /** Ribbons the harbour master forbids. */
-  banned?: Edge[];
+  readonly banned?: Edge[];
   /** The merchant pays only for the thriftiest network: exactly `par` ribbons. */
-  exact?: boolean;
+  readonly exact?: boolean;
   /** No relation can meet it: the right move is to reject it. */
-  impossible?: boolean;
+  readonly impossible?: boolean;
   /** Why rejecting it is right (impossible contracts). */
-  why?: string;
+  readonly why?: string;
   /** Why it can be met after all (shown when it is rejected wrongly). */
-  hint?: string;
+  readonly hint?: string;
 }
 
 export interface Spec {
   /** Water basin `[cols, rows]`; stalls stand on its tiles. */
-  size: Tile;
-  stalls: StallSpec[];
+  readonly size: Tile;
+  readonly stalls: StallSpec[];
   /** Merchants come one after another with their contracts. */
-  contracts: ContractSpec[];
+  readonly contracts: ContractSpec[];
   /** Stamp ink: every failed inspection or wrong rejection costs one. */
-  checks: number;
+  readonly checks: number;
   /** Show faint ribbons for the obligations of demanded badges. */
-  hints?: boolean;
+  readonly hints?: boolean;
   /** Seconds before sunset closes the market (optional). */
-  time?: number;
+  readonly time?: number;
 }
 
 export type BadgeKind = "name" | "glyph" | "def" | "fail" | "deny";
@@ -67,46 +67,46 @@ type BadgeKeys<K extends BadgeKind> = Record<`${K}${Capitalize<Prop>}`, string>;
 export type BadgeLabels = BadgeKeys<"name"> & BadgeKeys<"glyph"> & BadgeKeys<"def"> & BadgeKeys<"fail"> & BadgeKeys<"deny">;
 
 export interface Labels extends BadgeLabels {
-  hudRibbons: string;
-  hudChecks: string;
-  hudContract: string;
-  hudThrift: string;
-  hudTime: string;
-  hudFrom: string;
-  none: string;
-  checkSign: string;
-  rejectSign: string;
-  contractHead: string;
-  exactLine: string;
-  bannedLine: string;
-  tagMust: string;
-  tagMustNot: string;
-  stampPass: string;
-  stampFail: string;
-  bannedMark: string;
-  listJoin: string;
-  partJoin: string;
-  introMust: string;
-  introNot: string;
-  toastIntro: string;
-  toastFrom: string;
-  toastAdd: string;
-  toastAddLoop: string;
-  toastRemove: string;
-  toastFixed: string;
-  toastBanned: string;
-  toastNoRibbon: string;
-  toastUndoEmpty: string;
-  toastPass: string;
-  toastExact: string;
-  asymLoop: string;
-  transLoop: string;
-  rejectRight: string;
-  rejectWrong: string;
-  floatPass: string;
-  floatFail: string;
-  floatReject: string;
-  winNote: string;
-  loseChecks: string;
-  loseTime: string;
+  readonly hudRibbons: string;
+  readonly hudChecks: string;
+  readonly hudContract: string;
+  readonly hudThrift: string;
+  readonly hudTime: string;
+  readonly hudFrom: string;
+  readonly none: string;
+  readonly checkSign: string;
+  readonly rejectSign: string;
+  readonly contractHead: string;
+  readonly exactLine: string;
+  readonly bannedLine: string;
+  readonly tagMust: string;
+  readonly tagMustNot: string;
+  readonly stampPass: string;
+  readonly stampFail: string;
+  readonly bannedMark: string;
+  readonly listJoin: string;
+  readonly partJoin: string;
+  readonly introMust: string;
+  readonly introNot: string;
+  readonly toastIntro: string;
+  readonly toastFrom: string;
+  readonly toastAdd: string;
+  readonly toastAddLoop: string;
+  readonly toastRemove: string;
+  readonly toastFixed: string;
+  readonly toastBanned: string;
+  readonly toastNoRibbon: string;
+  readonly toastUndoEmpty: string;
+  readonly toastPass: string;
+  readonly toastExact: string;
+  readonly asymLoop: string;
+  readonly transLoop: string;
+  readonly rejectRight: string;
+  readonly rejectWrong: string;
+  readonly floatPass: string;
+  readonly floatFail: string;
+  readonly floatReject: string;
+  readonly winNote: string;
+  readonly loseChecks: string;
+  readonly loseTime: string;
 }

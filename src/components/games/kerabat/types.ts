@@ -12,49 +12,49 @@ export type Pair = [string, string];
  * arrives once that many villagers have been housed.
  */
 export interface Testimony {
-  a: string;
-  b: string;
-  kin: boolean;
-  after?: number;
+  readonly a: string;
+  readonly b: string;
+  readonly kin: boolean;
+  readonly after?: number;
 }
 
 /** A grouping proposed by a village clerk: one list of members per house. */
 export interface Proposal {
-  by: string;
-  houses: string[][];
+  readonly by: string;
+  readonly houses: string[][];
 }
 
 export interface Spec {
   /** The set A, in the order the villagers queue at the gate (numbers as strings in festival levels). */
-  villagers: string[];
+  readonly villagers: string[];
   /** Kinship testimonies that generate the relation (kin levels). */
-  testimonies?: Testimony[];
+  readonly testimonies?: Testimony[];
   /** Festival levels: the relation is "same remainder when divided by n". */
-  modulus?: number;
+  readonly modulus?: number;
   /** House plots across the village plaza (at most 5). */
-  plots: number;
+  readonly plots: number;
   /** Roofs in the thatcher's stack: every new house takes one. */
-  roofs: number;
+  readonly roofs: number;
   /** Labour: moves of villagers who already live in a house. */
-  labor: number;
+  readonly labor: number;
   /** Moves for three stars. */
-  par: number;
+  readonly par: number;
   /** Betel offerings: failed councils, wrong strikes and wrong judgements each cost one. */
-  chances: number;
+  readonly chances: number;
   /** Every placement is judged at once (the rule is fully known). */
-  strict?: boolean;
+  readonly strict?: boolean;
   /** Before building, the player names the number of classes |A/R|. */
-  declare?: boolean;
+  readonly declare?: boolean;
   /** Villagers already at the gate when the level opens (default: all). */
-  queue?: number;
+  readonly queue?: number;
   /** Seconds between later arrivals. */
-  arrive?: number;
+  readonly arrive?: number;
   /** The level is lost when more villagers wait at the gate. */
-  gateCap?: number;
+  readonly gateCap?: number;
   /** Seconds before dusk. */
-  time?: number;
+  readonly time?: number;
   /** Audit levels: groupings to approve or to fault. */
-  proposals?: Proposal[];
+  readonly proposals?: Proposal[];
 }
 
 /** Longest row of villagers in front of one house. */

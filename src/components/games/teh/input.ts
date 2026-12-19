@@ -12,8 +12,8 @@ import type { Pair, Spec } from "./types";
 const PICK_Y = 0.2;
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (fn: () => unknown) => () => {
-  fn();
+const handled = (action: () => unknown) => () => {
+  action();
   return true;
 };
 
@@ -24,24 +24,25 @@ const handled = (fn: () => unknown) => () => {
  * window, Enter or Space sends the trolley, Escape clears the aim.
  */
 export function createInput(stage: IsoStage, spec: Spec, state: SessionState, scene: Scene, play: Play) {
+  const { aimAt, send, tell } = play;
   const pointAt = (x: number, y: number): Pair | null => {
     const hit = stage.pickGround(x, y, PICK_Y);
     if (!hit) return null;
     const local = scene.toSite(hit);
-    const p: Pair = [Math.round(local.x / GX) || 0, Math.round(-local.z / GZ) || 0];
-    return inWindow(spec, p) ? p : null;
+    const pair: Pair = [Math.round(local.x / GX) || 0, Math.round(-local.z / GZ) || 0];
+    return inWindow(spec, pair) ? pair : null;
   };
 
-  const onPointer = (e: StagePointer) => {
-    if (state.done) return;
-    const p = pointAt(e.clientX, e.clientY);
-    match(e.kind)
-      .with("move", () => play.aimAt(p, "move"))
+  const onPointer = ({ clientX, clientY, kind }: StagePointer) => {
+    if (state.isDone) return;
+    const point = pointAt(clientX, clientY);
+    match(kind)
+      .with("move", () => aimAt(point, "move"))
       .with("down", () => {
-        if (!p) return play.aimAt(null, "tap");
-        if (isEqual(p, state.aim)) return void play.send(p);
-        play.aimAt(p, "tap");
-        play.tell(p);
+        if (!point) return aimAt(null, "tap");
+        if (isEqual(point, state.aim)) return void send(point);
+        aimAt(point, "tap");
+        tell(point);
       })
       .with("up", () => undefined)
       .exhaustive();
@@ -49,19 +50,19 @@ export function createInput(stage: IsoStage, spec: Spec, state: SessionState, sc
 
   const move = (da: number, db: number) => {
     const from = state.aim ?? [1, 1];
-    const p: Pair = [clamp(from[0] + da, spec.window.a[0], spec.window.a[1]), clamp(from[1] + db, spec.window.b[0], spec.window.b[1])];
-    play.aimAt(p, "key");
+    const pair: Pair = [clamp(from[0] + da, spec.window.a[0], spec.window.a[1]), clamp(from[1] + db, spec.window.b[0], spec.window.b[1])];
+    aimAt(pair, "key");
   };
 
   const onKey = (key: string) => {
-    if (state.done) return false;
+    if (state.isDone) return false;
     return match(key)
       .with("ArrowLeft", handled(() => move(-1, 0)))
       .with("ArrowRight", handled(() => move(1, 0)))
       .with("ArrowUp", handled(() => move(0, 1)))
       .with("ArrowDown", handled(() => move(0, -1)))
-      .with("Enter", " ", handled(() => state.aim && play.send(state.aim)))
-      .with("Escape", handled(() => play.aimAt(null, "key")))
+      .with("Enter", " ", handled(() => state.aim && send(state.aim)))
+      .with("Escape", handled(() => aimAt(null, "key")))
       .otherwise(() => false);
   };
 

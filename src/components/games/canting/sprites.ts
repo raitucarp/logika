@@ -6,28 +6,29 @@ import type { TextSpriteOptions } from "../engine/text-sprite";
 
 /** A camera-facing label drawn over the scene (never hidden behind the cloth or the bamboo). */
 export function label(text: string, opts: TextSpriteOptions) {
-  const s = makeTextSprite(text, opts);
-  s.material.depthTest = false;
-  s.renderOrder = 7;
-  s.userData.base = s.scale.clone();
-  return s;
+  const sprite = makeTextSprite(text, opts);
+  sprite.material.depthTest = false;
+  sprite.renderOrder = 7;
+  sprite.userData.base = sprite.scale.clone();
+  return sprite;
 }
 
 /** Replace a sprite's text (and look) while keeping its place in the scene. */
 export function retext(sprite: THREE.Sprite, text: string, opts: TextSpriteOptions) {
+  const { scale, userData } = sprite;
   const fresh = makeTextSprite(text, opts);
   sprite.material.map?.dispose();
   sprite.material.dispose();
   sprite.material = fresh.material;
   sprite.material.depthTest = false;
-  sprite.scale.copy(fresh.scale);
-  sprite.userData.base = fresh.scale.clone();
+  scale.copy(fresh.scale);
+  userData.base = fresh.scale.clone();
 }
 
 /** Remove an object and free what it owns (sprites, meshes). */
-export function dropObject(obj: THREE.Object3D) {
-  obj.removeFromParent();
-  obj.traverse((child) => {
+export function dropObject(node: THREE.Object3D) {
+  node.removeFromParent();
+  node.traverse((child) => {
     if (child instanceof THREE.Sprite) {
       child.material.map?.dispose();
       child.material.dispose();
@@ -35,15 +36,15 @@ export function dropObject(obj: THREE.Object3D) {
     if (child instanceof THREE.Mesh || child instanceof THREE.LineSegments) {
       child.geometry.dispose();
       const mats: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
-      mats.forEach((m) => m.dispose());
+      mats.forEach((material) => material.dispose());
     }
   });
 }
 
 /** Invisible but raycastable box centred on its position (the picker skips only `visible = false`); ignored by the framer. */
-export function hitBox(w: number, h: number, d: number) {
+export function hitBox(width: number, height: number, depth: number) {
   const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
+    new THREE.BoxGeometry(width, height, depth),
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
   );
   mesh.userData.noFrame = true;

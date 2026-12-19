@@ -15,57 +15,59 @@ import type { Labels, Spec } from "./types";
  * phones). Call `fit()` every frame; it only acts when the canvas changes.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (t) => measure(t, size))) ?? 0;
+const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
 
-function dimsOf(spec: Spec, labels: Labels, ex: Expanded): Dims {
-  const w = spec.cannons;
+function dimsOf(spec: Spec, labels: Labels, expanded: Expanded): Dims {
+  const { rounds, lists } = expanded;
+  const { headRecord, headSent } = labels;
+  const width = spec.cannons;
   const start = spec.start ?? 1;
-  const salvos = flatMap(ex.rounds, (r) => (r.kind === "salvo" ? [r] : []));
+  const salvos = flatMap(rounds, (round) => (round.kind === "salvo" ? [round] : []));
   const heads = [
-    labels.headRecord,
-    labels.headSent,
-    ...flatMap(ex.lists, (l) => [l.diagHead, ...map(l.rows, (_, i) => listHead(labels, l, i))]),
+    headRecord,
+    headSent,
+    ...flatMap(lists, (daftarStep) => [daftarStep.diagHead, ...map(daftarStep.rows, (_, index) => listHead(labels, daftarStep, index))]),
   ];
-  const values = compact(flatMap(salvos, (r) => map(r.want, (_, i) => valueText(labels, r.source, i))));
-  const lines = flatMap(ex.rounds, (r) => {
-    const t = boardText(labels, r, ex.lists);
+  const values = compact(flatMap(salvos, ({ want, source }) => map(want, (_, index) => valueText(labels, source, index))));
+  const lines = flatMap(rounds, (round) => {
+    const t = boardText(labels, round, lists);
     return [measure(t.title, SIZE.title), measure(t.big, SIZE.big), measure(t.sub, SIZE.sub)];
   });
   return {
-    w,
-    rows: max(map(salvos, (r) => gridHeight(r.grid, ex.lists))) ?? 1,
+    w: width,
+    rows: max(map(salvos, ({ grid }) => gridHeight(grid, lists))) ?? 1,
     head: widest(heads, SIZE.head),
-    num: Math.max(measure(String(start + w - 1), SIZE.num), measure(String(start + w - 1), SIZE.head)),
+    num: Math.max(measure(String(start + width - 1), SIZE.num), measure(String(start + width - 1), SIZE.head)),
     val: values.length > 0 ? widest(values, SIZE.val) : 0,
     board: max(lines) ?? 0,
-    planks: map(ex.rounds, (r) => map(plankTexts(labels, r), (texts) => widest(texts, SIZE.button))),
+    planks: map(rounds, (round) => map(plankTexts(labels, round), (texts) => widest(texts, SIZE.button))),
   };
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(dims: Dims, beside: boolean, w: number, h: number, px: number) {
-  const tight = isTall(w, h);
+function settle(dims: Dims, isBeside: boolean, width: number, height: number, px: number) {
+  const isTight = isTall(width, height);
   const step = (k: number, left: number): { plan: Plan; text: number } => {
-    const plan = makePlan(dims, { k, beside, compact: tight });
-    const ppu = viewFor(plan.box, w, h).ppu;
+    const plan = makePlan(dims, { k, isBeside, isCompact: isTight });
+    const ppu = viewFor(plan.box, width, height).ppu;
     const need = (px * 1.5) / (MIN_SIZE * ppu);
     return left <= 0 || need <= k ? { plan, text: (MIN_SIZE * k * ppu) / 1.5 } : step(Math.max(k, need * 1.04), left - 1);
   };
   return step(1, 24);
 }
 
-export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, ex: Expanded, place: (plan: Plan) => void) {
+export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, expanded: Expanded, place: (plan: Plan) => void) {
   const seen = { w: 0, h: 0 };
-  const dims = dimsOf(spec, labels, ex);
+  const dims = dimsOf(spec, labels, expanded);
   const fit = () => {
     const { clientWidth: w, clientHeight: h } = stage.canvas;
     if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1)) return;
     Object.assign(seen, { w, h });
-    const tall = isTall(w, h);
-    const px = tall && w < 500 ? 12 : 14;
-    const tries = map(tall ? [false] : [true, false], (beside) => settle(dims, beside, w, h, px));
+    const isCurrentlyTall = isTall(w, h);
+    const px = isCurrentlyTall && w < 500 ? 12 : 14;
+    const tries = map(isCurrentlyTall ? [false] : [true, false], (isBeside) => settle(dims, isBeside, w, h, px));
     // Prefer the first arrangement whose text is large enough, else the one with the largest text.
-    const plan = (find(tries, (t) => t.text >= px - 0.05) ?? maxBy(tries, "text") ?? tries[0]).plan;
+    const plan = (find(tries, ({ text }) => text >= px - 0.05) ?? maxBy(tries, "text") ?? tries[0]).plan;
     place(plan);
     applyView(stage, viewFor(plan.box, w, h), w, h);
   };

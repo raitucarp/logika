@@ -18,14 +18,14 @@ type Cell = [number, number, boolean];
 /** Cells a clue shows on the board when it is open. */
 export const cellsOf = (clue: Clue, truth: Matrix): Cell[] =>
   match(clue)
-    .with({ kind: "undang" }, (c): Cell[] => [[c.x, c.y, c.v]])
+    .with({ kind: "undang" }, ({ x, y, v }): Cell[] => [[x, y, v]])
     .with({ kind: "daftar" }, (c) => map(range(truth.length), (y): Cell => [c.x, y, !!truth[c.x]?.[y]]))
     .otherwise(() => []);
 
 /** The board's knowledge: open lists plus the cells of open clues. */
 export function knownFrom(truth: Matrix, open: number[], clues: Clue[]): Known {
   const n = truth.length;
-  const cells = [...flatMap(open, (x) => cellsOf({ kind: "daftar", x }, truth)), ...flatMap(clues, (c) => cellsOf(c, truth))];
+  const cells = [...flatMap(open, (x) => cellsOf({ kind: "daftar", x }, truth)), ...flatMap(clues, (clue) => cellsOf(clue, truth))];
   return map(range(n), (x) => map(range(n), (y) => (some(cells, ([a, b]) => a === x && b === y) ? !!truth[x]?.[y] : null)));
 }
 
@@ -33,16 +33,16 @@ export function knownFrom(truth: Matrix, open: number[], clues: Clue[]): Known {
 function groupsOf(n: number, clues: Clue[]) {
   return reduce(
     clues,
-    (g: number[], c) => (c.kind === "sama" ? map(g, (v) => (v === g[c.y] ? g[c.x] : v)) : g),
+    (clue: number[], otherClue) => (otherClue.kind === "sama" ? map(clue, (v) => (v === clue[otherClue.y] ? clue[otherClue.x] : v)) : clue),
     range(n)
   );
 }
 
-const riddleHolds = (c: Clue, d: boolean[]) =>
-  match(c)
-    .with({ kind: "jika" }, (r) => d[r.a] !== r.va || d[r.b] === r.vb)
-    .with({ kind: "satu" }, (r) => d[r.a] !== d[r.b])
-    .with({ kind: "diri" }, (r) => sumBy(d, (v) => (v ? 1 : 0)) === r.k)
+const riddleHolds = (clue: Clue, d: boolean[]) =>
+  match(clue)
+    .with({ kind: "jika" }, ({ a, va, b, vb }) => d[a] !== va || d[b] === vb)
+    .with({ kind: "satu" }, ({ a, b }) => d[a] !== d[b])
+    .with({ kind: "diri" }, (r) => sumBy(d, (isV) => (isV ? 1 : 0)) === r.k)
     .otherwise(() => true);
 
 /** Can the houses of one group share a single list that fits d, the known cells and the counts? */
@@ -52,24 +52,24 @@ function groupFits(members: number[], n: number, known: Known, clues: Clue[], d:
     ...map(members, (x): Cell => [x, x, d[x]]),
   ];
   const byCol = groupBy(facts, ([, y]) => y);
-  if (some(values(byCol), (fs) => uniq(map(fs, ([, , v]) => v)).length > 1)) return false;
+  if (some(values(byCol), (fs) => uniq(map(fs, ([, , isV]) => isV)).length > 1)) return false;
   const sure = filter(values(byCol), (fs) => fs[0][2]).length;
   const open = n - values(byCol).length;
-  const counts = map(filter(clues, (c) => c.kind === "jumlah" && includes(members, c.x)), (c) => (c.kind === "jumlah" ? c.k : 0));
-  return every(counts, (k) => k >= sure && k <= sure + open);
+  const counts = map(filter(clues, (clue) => clue.kind === "jumlah" && includes(members, clue.x)), (clue) => (clue.kind === "jumlah" ? clue.k : 0));
+  return every(counts, (count) => count >= sure && count <= sure + open);
 }
 
 /** Every diagonal that fits the clues, the known cells and the houses already decided. */
 export function feasible(n: number, clues: Clue[], known: Known, fixed: (boolean | null)[]): boolean[][] {
   const groups = groupsOf(n, clues);
-  const members = map(uniq(groups), (g) => filter(range(n), (x) => groups[x] === g));
-  const all = map(range(2 ** n), (mask) => map(range(n), (i) => ((mask >> i) & 1) === 1));
+  const members = map(uniq(groups), (group) => filter(range(n), (x) => groups[x] === group));
+  const all = map(range(2 ** n), (mask) => map(range(n), (index) => ((mask >> index) & 1) === 1));
   return filter(
     all,
     (d) =>
       every(range(n), (x) => fixed[x] === null || fixed[x] === undefined || fixed[x] === d[x]) &&
-      every(clues, (c) => riddleHolds(c, d)) &&
-      every(members, (ms) => groupFits(ms, n, known, clues, d))
+      every(clues, (clue) => riddleHolds(clue, d)) &&
+      every(members, (member) => groupFits(member, n, known, clues, d))
   );
 }
 
@@ -80,7 +80,7 @@ export function forced(n: number, clues: Clue[], known: Known, fixed: (boolean |
 }
 
 /** Clues open to the player: the free ones and the opened seals. */
-export const openClues = (cards: ClueCard[], opened: number[]) => filter(cards, (c, i) => !c.sealed || includes(opened, i));
+export const openClues = (cards: ClueCard[], opened: number[]) => filter(cards, (clueCard, index) => !clueCard.sealed || includes(opened, index));
 
 /** Does this set of open clues settle the whole diagonal (to the truth)? */
 export function settles(truth: Matrix, open: number[], clues: Clue[]) {
@@ -91,8 +91,8 @@ export function settles(truth: Matrix, open: number[], clues: Clue[]) {
 
 /** The fewest seals that settle the diagonal (the par of a step). */
 export function parOf(truth: Matrix, open: number[], cards: ClueCard[]) {
-  const sealed = filter(range(cards.length), (i) => !!cards[i]?.sealed);
-  const picks = map(range(2 ** sealed.length), (mask) => filter(sealed, (_, j) => ((mask >> j) & 1) === 1));
-  const good = filter(picks, (p) => settles(truth, open, openClues(cards, p)));
+  const sealed = filter(range(cards.length), (index) => !!cards[index]?.sealed);
+  const picks = map(range(2 ** sealed.length), (mask) => filter(sealed, (_, index) => ((mask >> index) & 1) === 1));
+  const good = filter(picks, (pick) => settles(truth, open, openClues(cards, pick)));
   return good.length === 0 ? sealed.length : Math.min(...map(good, "length"));
 }

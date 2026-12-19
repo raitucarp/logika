@@ -18,26 +18,26 @@ const mat = (color: string, halftone = 0.35) => makeRisoMaterial({ color, halfto
 const POST = new THREE.CylinderGeometry(0.05, 0.06, 0.7, 6);
 
 /** Stilts under a deck of size w × d (top at y = 0). */
-export function stilts(w: number, d: number) {
-  const m = mat(COLORS.wood);
-  return map([-1, 1, -1, 1], (sx, i) => {
-    const p = shadowed(new THREE.Mesh(POST, m));
-    p.position.set((sx * (w - 0.15)) / 2, -0.42, ((i < 2 ? -1 : 1) * (d - 0.15)) / 2);
-    return p;
+export function stilts(width: number, depth: number) {
+  const material = mat(COLORS.wood);
+  return map([-1, 1, -1, 1], (sx, index) => {
+    const mesh = shadowed(new THREE.Mesh(POST, material));
+    mesh.position.set((sx * (width - 0.15)) / 2, -0.42, ((index < 2 ? -1 : 1) * (depth - 0.15)) / 2);
+    return mesh;
   });
 }
 
 /** A gable roof of sago thatch, ridge along x. */
-export function gableRoof(w: number, d: number, h: number, color = COLORS.thatch) {
+export function gableRoof(width: number, depth: number, height: number, color = COLORS.thatch) {
   const shape = new THREE.Shape();
-  shape.moveTo(-d / 2 - 0.08, 0);
-  shape.lineTo(0, h);
-  shape.lineTo(d / 2 + 0.08, 0);
-  shape.lineTo(-d / 2 - 0.08, 0);
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: w + 0.16, bevelEnabled: false });
-  geo.translate(0, 0, -(w + 0.16) / 2);
-  geo.rotateY(Math.PI / 2);
-  return shadowed(new THREE.Mesh(geo, mat(color, 0.55)));
+  shape.moveTo(-depth / 2 - 0.08, 0);
+  shape.lineTo(0, height);
+  shape.lineTo(depth / 2 + 0.08, 0);
+  shape.lineTo(-depth / 2 - 0.08, 0);
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: width + 0.16, bevelEnabled: false });
+  geometry.translate(0, 0, -(width + 0.16) / 2);
+  geometry.rotateY(Math.PI / 2);
+  return shadowed(new THREE.Mesh(geometry, mat(color, 0.55)));
 }
 
 function prop(look: StationLook, palette: GamePalette): { base: THREE.Object3D[]; work: THREE.Object3D } {
@@ -61,10 +61,10 @@ function prop(look: StationLook, palette: GamePalette): { base: THREE.Object3D[]
       return [trough];
     })
     .with("pot", "broth", (l) => {
-      const stones = times(3, (i) => {
-        const s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.07), mat(palette.inkSoft));
-        s.position.set(Math.cos(i * 2.1) * 0.16, 0.04, Math.sin(i * 2.1) * 0.16);
-        return s;
+      const stones = times(3, (index) => {
+        const mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.07), mat(palette.inkSoft));
+        mesh.position.set(Math.cos(index * 2.1) * 0.16, 0.04, Math.sin(index * 2.1) * 0.16);
+        return mesh;
       });
       const pot = makeBowl(0.22, l === "broth" ? COLORS.broth : COLORS.papeda);
       pot.position.y = 0.08;
@@ -81,10 +81,10 @@ function prop(look: StationLook, palette: GamePalette): { base: THREE.Object3D[]
       return [forna];
     })
     .with("plus", "double", (l) => {
-      const stacks = times(l === "double" ? 2 : 1, (i) => {
-        const s = makeItem("stack");
-        s.position.x = l === "double" ? (i - 0.5) * 0.36 : -0.15;
-        return s;
+      const stacks = times(l === "double" ? 2 : 1, (index) => {
+        const item = makeItem("stack");
+        item.position.x = l === "double" ? (index - 0.5) * 0.36 : -0.15;
+        return item;
       });
       const extra = makeBowl(0.16, COLORS.papeda);
       work.add(extra);
@@ -106,21 +106,23 @@ function prop(look: StationLook, palette: GamePalette): { base: THREE.Object3D[]
 }
 
 /** The hut and its prop on a deck (top at y = 0), facing +z. */
-export function buildHut(look: StationLook, palette: GamePalette, deck: { w: number; d: number }) {
+export function buildHut(look: StationLook, palette: GamePalette, deck: { readonly w: number; readonly d: number }) {
+  const { d } = deck;
+  const { clay, ink } = palette;
   const group = new THREE.Group();
-  const floor = makeBlock(deck.w, 0.1, deck.d, { color: COLORS.woodLight, halftone: 0.35, hasGrid: true, gridColor: COLORS.wood }, 0.05);
+  const floor = makeBlock(deck.w, 0.1, d, { color: COLORS.woodLight, halftone: 0.35, hasGrid: true, gridColor: COLORS.wood }, 0.05);
   floor.position.y = -0.1;
-  const sealed = look === "sealed";
-  const walls = makeBlock(0.95, 0.55, 0.62, { color: sealed ? palette.clay : "#c9a26b", halftone: 0.4 }, 0.05);
+  const isSealed = look === "sealed";
+  const walls = makeBlock(0.95, 0.55, 0.62, { color: isSealed ? clay : "#c9a26b", halftone: 0.4 }, 0.05);
   walls.position.z = -0.2;
   const roof = gableRoof(0.95, 0.62, 0.42);
   roof.position.set(0, 0.55, -0.2);
-  const door = makeBlock(0.3, 0.42, 0.04, { color: sealed ? palette.ink : COLORS.wood, halftone: 0.3 }, 0.02);
-  door.position.set(sealed ? 0 : -0.25, 0, 0.12);
-  const { base, work } = prop(sealed ? "sealed" : look, palette);
+  const door = makeBlock(0.3, 0.42, 0.04, { color: isSealed ? ink : COLORS.wood, halftone: 0.3 }, 0.02);
+  door.position.set(isSealed ? 0 : -0.25, 0, 0.12);
+  const { base, work } = prop(isSealed ? "sealed" : look, palette);
   const propGroup = new THREE.Group();
   propGroup.add(...base, work);
   propGroup.position.set(0.22, 0, 0.3);
-  group.add(floor, walls, roof, door, propGroup, ...stilts(deck.w, deck.d));
+  group.add(floor, walls, roof, door, propGroup, ...stilts(deck.w, d));
   return { group: shadowed(group), work };
 }

@@ -10,15 +10,16 @@ import { hitVolume, retext, sign, SIZE, txt } from "./sprites";
 const WOOD = "#8a5a36";
 const STONE = "#9d927d";
 
-const label = (text: string, palette: GamePalette, bg: string, size: number) =>
-  sign(text, { color: palette.paper, background: bg, border: palette.ink, size });
+const label = (text: string, { paper, ink }: GamePalette, bg: string, size: number) =>
+  sign(text, { color: paper, background: bg, border: ink, size });
 
 /** Phones: the props shrink around their (unchanged) signs, positions included. */
 export function shrinkProps(group: THREE.Group, f: number) {
-  group.children.forEach((c) => {
-    if (c instanceof THREE.Sprite) return;
-    c.scale.multiplyScalar(f);
-    c.position.multiplyScalar(f);
+  group.children.forEach((child) => {
+    const { scale, position } = child;
+    if (child instanceof THREE.Sprite) return;
+    scale.multiplyScalar(f);
+    position.multiplyScalar(f);
   });
 }
 
@@ -42,6 +43,7 @@ export function makeGate(text: string, palette: GamePalette, ui: number, tagY: n
 
 /** Ebu Lalu's council seat: a thatched shelter, the elder, and the drum that sounds for every council. */
 export function makeElder(text: string, palette: GamePalette, ui: number, tagY: number) {
+  const { paper, ink, gold, nila } = palette;
   const group = pickable(new THREE.Group(), { action: "check" });
   const floor = makeBlock(1.1, 0.14, 1.1, { color: WOOD, halftone: 0.4 }, 0.05);
   const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.9, 0.8, 4), makeRisoMaterial({ color: "#9a7442", halftone: 0.5 })));
@@ -51,42 +53,43 @@ export function makeElder(text: string, palette: GamePalette, ui: number, tagY: 
   const postMat = makeRisoMaterial({ color: WOOD });
   const posts = flatMap([-0.44, 0.44], (x) =>
     map([-0.44, 0.44], (z) => {
-      const p = shadowed(new THREE.Mesh(postGeo, postMat));
-      p.position.set(x, 0.65, z);
-      return p;
+      const mesh = shadowed(new THREE.Mesh(postGeo, postMat));
+      mesh.position.set(x, 0.65, z);
+      return mesh;
     })
   );
-  const elder = makeFigure(palette.paper, palette.ink);
+  const elder = makeFigure(paper, ink);
   elder.scale.setScalar(0.75);
   elder.position.set(-0.15, 0.14, -0.1);
-  const drum = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 10), makeRisoMaterial({ color: palette.gold, halftone: 0.3 })));
+  const drum = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 10), makeRisoMaterial({ color: gold, halftone: 0.3 })));
   drum.position.set(0.3, 0.75, 0.3);
-  const tag = label(text, palette, palette.nila, txt(SIZE.elder, ui));
+  const tag = label(text, palette, nila, txt(SIZE.elder, ui));
   tag.position.y = tagY;
   group.add(floor, roof, elder, drum, tag, hitVolume(0.65, 2.0), ...posts);
-  const setSign = (t: string) => retext(tag, t, { color: palette.paper, background: palette.nila, border: palette.ink, size: txt(SIZE.elder, ui) });
+  const setSign = (text: string) => retext(tag, text, { color: paper, background: nila, border: ink, size: txt(SIZE.elder, ui) });
   return { group, drum, elder, setSign };
 }
 
 /** The news crier with his flag; the sign says after how many more housings the next news comes. */
 export function makeMessenger(palette: GamePalette, ui: number, tagY: number) {
+  const { clay, gold, paper, ink } = palette;
   const group = pickable(new THREE.Group(), { action: "kabar" });
-  const figure = makeFigure(palette.clay, palette.gold);
+  const figure = makeFigure(clay, gold);
   figure.scale.setScalar(0.66);
   const pole = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 6), makeRisoMaterial({ color: WOOD })));
   pole.position.set(0.22, 0.6, 0);
-  const flag = makeBlock(0.34, 0.22, 0.02, { color: palette.gold, halftone: 0.3 }, 0.01);
+  const flag = makeBlock(0.34, 0.22, 0.02, { color: gold, halftone: 0.3 }, 0.01);
   flag.position.set(0.4, 0.98, 0);
-  const tag = label(" ", palette, palette.gold, txt(SIZE.news, ui));
+  const tag = label(" ", palette, gold, txt(SIZE.news, ui));
   tag.position.y = tagY;
   group.add(figure, pole, flag, tag, hitVolume(0.45, 1.4));
   const seen = { text: "" };
   const setNews = (text: string | null) => {
     // The picker ignores only meshes that are themselves hidden, so hide every part.
-    group.traverse((o) => (o.visible = text !== null));
+    group.traverse((node) => (node.visible = text !== null));
     if (!text || text === seen.text) return;
     seen.text = text;
-    retext(tag, text, { color: palette.paper, background: palette.gold, border: palette.ink, size: txt(SIZE.news, ui) });
+    retext(tag, text, { color: paper, background: gold, border: ink, size: txt(SIZE.news, ui) });
   };
   return { group, figure, flag, setNews };
 }

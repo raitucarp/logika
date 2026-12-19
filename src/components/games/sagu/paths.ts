@@ -13,25 +13,27 @@ import type { Plan } from "./plan";
 
 const v = (x: number, z: number, y = 0.02) => new THREE.Vector3(x, y, z);
 
-const frontZ = (plan: Plan) => max(Object.values(plan.spots).map((s) => s.z)) ?? 0;
+const frontZ = ({ spots }: Plan) => max(Object.values(spots).map(({ z }) => z)) ?? 0;
 
 /** From the walkway (z = 0) to a station's stand. */
 export function stationPath(plan: Plan, id: string): THREE.Vector3[] {
-  const s = plan.spots[id];
-  if (!s) return [v(0, 0)];
-  const standZ = s.z + STAND_DZ;
-  const alley = s.x + plan.dx / 2;
-  return s.z >= frontZ(plan) - 0.01 ? [v(s.x, 0), v(s.x, standZ)] : [v(alley, 0), v(alley, standZ), v(s.x, standZ)];
+  const { spots, dx } = plan;
+  const spot = spots[id];
+  if (!spot) return [v(0, 0)];
+  const standZ = spot.z + STAND_DZ;
+  const alley = spot.x + dx / 2;
+  return spot.z >= frontZ(plan) - 0.01 ? [v(spot.x, 0), v(spot.x, standZ)] : [v(alley, 0), v(alley, standZ), v(spot.x, standZ)];
 }
 
 /** Where batches wait before they leave. */
-export const startPoint = (plan: Plan) => (plan.tall ? v(plan.spine.x0, 0) : v(plan.jetty.x + 0.2, plan.jetty.z - 0.1));
+export const startPoint = ({ isTall, spine, jetty }: Plan) => (isTall ? v(spine.x0, 0) : v(jetty.x + 0.2, jetty.z - 0.1));
 
 /** From the walkway to the end: a pot, or the Ondofolo's door. */
 export function endPath(plan: Plan, pot: string | null): THREE.Vector3[] {
-  const p = pot ? plan.potSpots[pot] : null;
-  if (p) return plan.tall ? [v(p.x, 0), v(p.x, p.z - 0.05, 0.12)] : [v(plan.spine.x1, 0), v(p.x - 0.1, p.z, 0.12)];
-  return [v(plan.spine.x1, 0), v(plan.house.x - 0.1, plan.house.z + 0.4)];
+  const { potSpots, isTall, spine, house } = plan;
+  const spot = pot ? potSpots[pot] : null;
+  if (spot) return isTall ? [v(spot.x, 0), v(spot.x, spot.z - 0.05, 0.12)] : [v(spine.x1, 0), v(spot.x - 0.1, spot.z, 0.12)];
+  return [v(spine.x1, 0), v(house.x - 0.1, house.z + 0.4)];
 }
 
 /** Points from one place (its own path from the walkway, reversed) to the next. */
@@ -41,11 +43,11 @@ export const legPoints = (fromPath: THREE.Vector3[], toPath: THREE.Vector3[]) =>
 export function journey(plan: Plan, route: string[], pot: string | null): THREE.Vector3[][] {
   const start = [v(startPoint(plan).x, 0), startPoint(plan)];
   const stops = [start, ...route.map((id) => stationPath(plan, id)), endPath(plan, pot)];
-  return flatMap(tail(stops), (to, i) => [legPoints(stops[i], to)]);
+  return flatMap(tail(stops), (to, index) => [legPoints(stops[index], to)]);
 }
 
 export const pathLength = (pts: THREE.Vector3[]) =>
-  reduce(tail(pts), (sum, p, i) => sum + p.distanceTo(pts[i]), 0);
+  reduce(tail(pts), (sum, point, index) => sum + point.distanceTo(pts[index]), 0);
 
 /** Seconds a leg takes: a calm walk, never too quick nor too slow. */
 export const legSeconds = (pts: THREE.Vector3[]) => Math.min(1.5, Math.max(0.6, pathLength(pts) / 3.5));

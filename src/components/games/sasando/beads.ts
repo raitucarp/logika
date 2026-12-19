@@ -28,60 +28,65 @@ const GEOS: Record<Shape, THREE.BufferGeometry> = {
 export const toneColor = (palette: GamePalette, tone: Tone) => palette[tone];
 
 export function makeBeads(plan: Plan, palette: GamePalette) {
+  const { soga, gold } = palette;
+  const { W, xs, dx } = plan;
   const group = new THREE.Group();
-  const mats = times(MAX_TRACKS, () => makeRisoMaterial({ color: palette.soga, halftone: 0.25, roughness: 0.5 }));
+  const mats = times(MAX_TRACKS, () => makeRisoMaterial({ color: soga, halftone: 0.25, roughness: 0.5 }));
   const beads = times(MAX_TRACKS, (t) =>
-    times(plan.W, (n) => {
-      const m = shadowed(new THREE.Mesh(GEOS.ball, mats[t]), true, false);
-      m.position.set(plan.xs(n), 0, 0.12);
-      m.visible = false;
-      return { mesh: m, value: 0 };
+    times(W, (n) => {
+      const mesh = shadowed(new THREE.Mesh(GEOS.ball, mats[t]), true, false);
+      mesh.position.set(xs(n), 0, 0.12);
+      mesh.visible = false;
+      return { mesh, value: 0 };
     })
   );
-  const beatMat = new THREE.MeshBasicMaterial({ color: palette.gold });
-  const beats = times(plan.W, (n) => {
-    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 6), beatMat);
-    b.position.set(plan.xs(n), 0, 0.1);
-    b.visible = false;
-    return b;
+  const beatMat = new THREE.MeshBasicMaterial({ color: gold });
+  const beats = times(W, (n) => {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 6), beatMat);
+    mesh.position.set(xs(n), 0, 0.1);
+    mesh.visible = false;
+    return mesh;
   });
-  addAll(group, ...beads.flat().map((b) => b.mesh), ...beats);
-  const life = { tracks: 0, beats: false };
+  addAll(group, ...beads.flat().map(({ mesh }) => mesh), ...beats);
+  const life = { tracks: 0, isBeating: false };
 
-  const setTracks = (tracks: Track[], beatsOn: boolean) => {
+  const setTracks = (tracks: Track[], isBeatingOn: boolean) => {
     life.tracks = Math.min(tracks.length, MAX_TRACKS);
-    life.beats = beatsOn && tracks.length >= 2;
+    life.isBeating = isBeatingOn && tracks.length >= 2;
     beads.forEach((row, t) => {
-      const tr = tracks[t];
-      if (tr) mats[t].color.set(toneColor(palette, tr.tone));
-      row.forEach((b, n) => {
-        const v = tr?.values[n] ?? null;
-        b.mesh.visible = !!v;
-        if (!tr || !v) return;
-        b.mesh.geometry = GEOS[tr.shape];
-        b.value = toNum(v);
-        const spread = tracks.length >= 3 ? (t - (tracks.length - 1) / 2) * Math.min(0.12, plan.dx / 5) : 0;
-        b.mesh.position.x = plan.xs(n) + spread;
+      const track = tracks[t];
+      if (track) mats[t].color.set(toneColor(palette, track.tone));
+      row.forEach((entry, index) => {
+        const { mesh } = entry;
+        const value = track?.values[index] ?? null;
+        mesh.visible = !!value;
+        if (!track || !value) return;
+        mesh.geometry = GEOS[track.shape];
+        entry.value = toNum(value);
+        const spread = tracks.length >= 3 ? (t - (tracks.length - 1) / 2) * Math.min(0.12, dx / 5) : 0;
+        mesh.position.x = xs(index) + spread;
       });
     });
-    beats.forEach((b, n) => (b.visible = life.beats && beads[0][n].mesh.visible && beads[1][n].mesh.visible));
+    beats.forEach((beat, index) => (beat.visible = life.isBeating && beads[0][index].mesh.visible && beads[1][index].mesh.visible));
   };
 
   /** Follows the (animated) window; beads outside it rest on the rail and fade. */
   const place = (yOf: (v: number) => number, inside: (v: number) => boolean, elapsed: number) => {
     beads.forEach((row) =>
-      row.forEach((b, n) => {
-        if (!b.mesh.visible) return;
-        b.mesh.position.y = yOf(b.value);
-        b.mesh.scale.setScalar((inside(b.value) ? 1 : 0.6) * (1 + 0.06 * Math.sin(elapsed * 3 + n)));
+      row.forEach((entry, index) => {
+        const { mesh } = entry;
+        if (!mesh.visible) return;
+        mesh.position.y = yOf(entry.value);
+        mesh.scale.setScalar((inside(entry.value) ? 1 : 0.6) * (1 + 0.06 * Math.sin(elapsed * 3 + index)));
       })
     );
-    beats.forEach((b, n) => {
-      if (!b.visible) return;
-      const y0 = yOf(beads[0][n].value);
-      const y1 = yOf(beads[1][n].value);
-      b.position.y = (y0 + y1) / 2;
-      b.scale.y = Math.max(0.001, Math.abs(y1 - y0));
+    beats.forEach((beat, index) => {
+      const { position, scale } = beat;
+      if (!beat.visible) return;
+      const y0 = yOf(beads[0][index].value);
+      const y1 = yOf(beads[1][index].value);
+      position.y = (y0 + y1) / 2;
+      scale.y = Math.max(0.001, Math.abs(y1 - y0));
     });
   };
 

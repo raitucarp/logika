@@ -14,14 +14,14 @@ import type { Labels, Spec } from "./types";
 
 /** Width ratio of an engine text sprite (64 px bold font, 28.8 px padding each side, 96 px tall). */
 function measurer() {
-  const ctx = document.createElement("canvas").getContext("2d");
-  if (ctx) ctx.font = "700 64px 'Plus Jakarta Sans', system-ui, sans-serif";
-  return (text: string) => Math.ceil((ctx ? ctx.measureText(text).width : 38.4 * text.length) + 57.6) / 96;
+  const context = document.createElement("canvas").getContext("2d");
+  if (context) context.font = "700 64px 'Plus Jakarta Sans', system-ui, sans-serif";
+  return (text: string) => Math.ceil((context ? context.measureText(text).width : 38.4 * text.length) + 57.6) / 96;
 }
 
 /** Ground points under the board and rack planks: the yard is laid around them. */
 const groundSpots = (plan: Plan) =>
-  flatMap([plan.board, plan.rackPlank], (r) => [-1, 1].map((s) => fromScreen(r.cx + (s * r.w) / 2, r.cy - r.h / 2, GROUND_TOP)));
+  flatMap([plan.board, plan.rackPlank], (rect) => [-1, 1].map((s) => fromScreen(rect.cx + (s * rect.w) / 2, rect.cy - rect.h / 2, GROUND_TOP)));
 
 /**
  * Builds the whole weaving yard of one level for a screen shape (`form`) and

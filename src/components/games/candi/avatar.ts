@@ -15,7 +15,7 @@ const STEP_SECONDS = 0.17;
  * down; the numbers match keys 1–9).
  */
 export function makeAvatar(stage: IsoStage, tween: Tweener) {
-  const { palette } = stage;
+  const { palette, root } = stage;
   const holder = new THREE.Group();
   const body = makeFigure(palette.nila, palette.soga);
   const sack = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), makeRisoMaterial({ color: WOVEN, halftone: 0.55 }));
@@ -24,14 +24,14 @@ export function makeAvatar(stage: IsoStage, tween: Tweener) {
   body.add(sack);
   holder.add(body);
   const bag = new THREE.Group();
-  stage.root.add(holder, bag);
+  root.add(holder, bag);
 
-  const face = (dir: Coord) => {
-    body.rotation.y = Math.atan2(dir.x, dir.z);
+  const face = (direction: Coord) => {
+    body.rotation.y = Math.atan2(direction.x, direction.z);
   };
 
   return {
-    place: (c: Coord) => holder.position.set(c.x, 0, c.z),
+    place: ({ x, z }: Coord) => holder.position.set(x, 0, z),
     move: async (to: Coord) => {
       face({ x: to.x - holder.position.x, z: to.z - holder.position.z });
       const hop = tween
@@ -48,15 +48,15 @@ export function makeAvatar(stage: IsoStage, tween: Tweener) {
     },
     showBag: (items: ItemKey[]) => {
       [...bag.children].forEach(disposeObject);
-      map(items, (key, i) => {
-        const slot = pickable(new THREE.Group(), { bagIndex: i });
+      map(items, (key, index) => {
+        const slot = pickable(new THREE.Group(), { bagIndex: index });
         const mesh = makeItemMesh(key, palette);
         mesh.scale.setScalar(0.55);
-        const tag = makeTextSprite(String(i + 1), { size: 0.16, color: palette.ink, background: palette.paper, border: palette.gold });
+        const tag = makeTextSprite(String(index + 1), { size: 0.16, color: palette.ink, background: palette.paper, border: palette.gold });
         tag.position.y = -0.08;
         tag.userData.look = "tag";
         slot.add(mesh, tag);
-        slot.position.copy(SCREEN_RIGHT).multiplyScalar((i - (items.length - 1) / 2) * 0.38);
+        slot.position.copy(SCREEN_RIGHT).multiplyScalar((index - (items.length - 1) / 2) * 0.38);
         return slot;
       }).forEach((slot) => bag.add(slot));
     },
@@ -67,9 +67,9 @@ export function makeAvatar(stage: IsoStage, tween: Tweener) {
       bag.scale.setScalar(grow);
       bag.rotation.y = -(bag.parent?.rotation.y ?? 0);
       bag.position.set(holder.position.x, holder.position.y + 1.5 + Math.sin(elapsed * 2.4) * 0.04, holder.position.z);
-      bag.children.forEach((slot, i) => {
-        const mesh = slot.children[0];
-        if (mesh) mesh.rotation.y = elapsed * 0.9 + i;
+      bag.children.forEach(({ children }, index) => {
+        const mesh = children[0];
+        if (mesh) mesh.rotation.y = elapsed * 0.9 + index;
       });
     },
   };

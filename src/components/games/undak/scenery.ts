@@ -15,10 +15,11 @@ import { addAll } from "@/lib/three-add";
 const GRASS = "#b7c48c";
 const PAVING = "#d8c8a4";
 
-export function buildScenery(palette: GamePalette, ground: Ground, trees: boolean) {
+export function buildScenery(palette: GamePalette, ground: Ground, hasTrees: boolean) {
+  const { clay, sage } = palette;
   const group = new THREE.Group();
   const [x0, x1, z0, z1] = ground.hill;
-  const plinth = makeBlock(x1 - x0 + 0.2, 0.5, z1 - z0 + 0.2, { color: palette.clay, halftone: 0.45 }, 0.15);
+  const plinth = makeBlock(x1 - x0 + 0.2, 0.5, z1 - z0 + 0.2, { color: clay, halftone: 0.45 }, 0.15);
   plinth.position.set((x0 + x1) / 2, -0.95, (z0 + z1) / 2);
   const hill = makeBlock(x1 - x0, 0.5, z1 - z0, { color: GRASS, halftone: 0.4 }, 0.12);
   hill.position.set((x0 + x1) / 2, -0.5, (z0 + z1) / 2);
@@ -26,7 +27,7 @@ export function buildScenery(palette: GamePalette, ground: Ground, trees: boolea
   const yard = makeBlock(y1 - y0, 0.06, w1 - w0, { color: PAVING, halftone: 0.3, hasGrid: true }, 0.05);
   yard.position.set((y0 + y1) / 2, -0.04, (w0 + w1) / 2);
   group.add(plinth, hill, yard);
-  if (trees) {
+  if (hasTrees) {
     const spots = [
       [x0 + 0.6, z0 + 0.7, 1.3],
       [x1 - 0.6, z0 + 0.6, 1.4],
@@ -35,9 +36,9 @@ export function buildScenery(palette: GamePalette, ground: Ground, trees: boolea
     ];
     addAll(group, 
       ...map(spots, ([x, z, h]) => {
-        const t = makeTree(palette.sage, palette.clay, h);
-        t.position.set(x, 0, z);
-        return t;
+        const tree = makeTree(sage, clay, h);
+        tree.position.set(x, 0, z);
+        return tree;
       })
     );
   }

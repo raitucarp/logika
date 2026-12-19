@@ -15,96 +15,102 @@ import type { Labels, Row } from "./types";
  * Nur's questions are answered by clicking the partner.
  */
 export function createLinking(labels: Labels, state: SessionState, flow: Flow, scene: Scene) {
-  const { toast, mistake, good, finish, idle, sync } = flow;
+  const { where, layer, palette } = scene;
+  const { floatOk, chainDone, chainOnly, notAdjacent, chainFirst, alreadyLinked, ownWrong, doubled, chainWrong, floatCut, cutDone, askIdle, askWrong, askOk, askCall, locked } = labels;
+  const { toast, mistake, good, finish, idle, sync, floatAt } = flow;
   const lstep = () => flow.step() as LinkStep;
   const rows = (): Row[] => lstep().rows;
-  const name = (e: End) => itemName(labels, rows()[e.row], e.id);
-  const spotId = (s: Spot) => find(rows()[s.row].items, (i) => (i.of ?? i.id) === s.member)?.id ?? s.member;
-  const spotName = (s: Spot) => name({ row: s.row, id: spotId(s) });
-  const at = (e: End) => scene.where({ item: e });
-  const hop = (e: End) => scene.layer.rows[e.row]?.byId.get(e.id)?.hop();
+  const name = ({ row, id }: End) => itemName(labels, rows()[row], id);
+  const spotId = ({ row, member }: Spot) => find(rows()[row].items, ({ of, id }) => (of ?? id) === member)?.id ?? member;
+  const spotName = (spot: Spot) => name({ row: spot.row, id: spotId(spot) });
+  const at = (end: End) => where({ item: end });
+  const hop = ({ row, id }: End) => layer.rows[row]?.byId.get(id)?.hop();
   /** Ropes of the item on the boards in play (straight ropes once chained). */
-  const ropesOf = (e: End) =>
-    filter(state.links, (l) => (l.up === e.row ? l.a === e.id : l.lo === e.row && l.b === e.id) && (state.chained ? l.lo - l.up === 2 : l.lo - l.up === 1));
+  const ropesOf = ({ row, id }: End) =>
+    filter(state.links, ({ up, a, lo, b }) => (up === row ? a === id : lo === row && b === id) && (state.chained ? lo - up === 2 : lo - up === 1));
 
   const allChained = () => {
     const tops = rows()[0].items;
-    return every(tops, (i) => some(state.links, { up: 0, lo: 2, a: i.id }));
+    return every(tops, ({ id }) => some(state.links, { up: 0, lo: 2, a: id }));
   };
 
-  const tie = (p: End, q: End) => {
-    const s = lstep();
-    const r = attempt(s, state.links, p, q, state.chained);
-    const [wa, , wc] = wordsOf(labels, s);
-    const bad = (why: string) => mistake(why, { keys: [keyOf(p), keyOf(q)], tone: "bad" }, at(q));
-    match(r)
-      .with({ kind: "ok" }, (o) => {
-        state.links = [...state.links, o.link];
+  const tie = (end: End, otherEnd: End) => {
+    const { row } = end;
+    const linkStep = lstep();
+    const currentAttempt = attempt(linkStep, state.links, end, otherEnd, state.chained);
+    const [wa, , wc] = wordsOf(labels, linkStep);
+    const bad = (why: string) => mistake(why, { keys: [keyOf(end), keyOf(otherEnd)], tone: "bad" }, at(otherEnd));
+    match(currentAttempt)
+      .with({ kind: "ok" }, ({ link }) => {
+        state.links = [...state.links, link];
         state.selected = null;
-        [p, q].forEach(hop);
-        good(at(q), labels.floatOk, { keys: [keyOf(p), keyOf(q)], tone: "good" });
-        if (s.kind === "rantai" && state.chained && allChained()) void finish(s.done ?? fill(labels.chainDone, { wa, wc }), null, at(q));
+        [end, otherEnd].forEach(hop);
+        good(at(otherEnd), floatOk, { keys: [keyOf(end), keyOf(otherEnd)], tone: "good" });
+        if (linkStep.kind === "rantai" && state.chained && allChained()) void finish(linkStep.done ?? fill(chainDone, { wa, wc }), null, at(otherEnd));
       })
       .with({ kind: "baris" }, () => {
-        state.selected = q;
-        toast(state.chained ? fill(labels.chainOnly, { wa, wc }) : labels.notAdjacent, "info");
+        state.selected = otherEnd;
+        toast(state.chained ? fill(chainOnly, { wa, wc }) : notAdjacent, "info");
         sync();
       })
-      .with({ kind: "belumSambung" }, () => toast(fill(labels.chainFirst, { wa, wc }), "info"))
-      .with({ kind: "sudah" }, () => toast(labels.alreadyLinked, "info"))
-      .with({ kind: "bukanSendiri" }, (o) => bad(fill(labels.ownWrong, { a: name({ row: 0, id: o.a }), b: name({ row: 1, id: o.b }) })))
+      .with({ kind: "belumSambung" }, () => toast(fill(chainFirst, { wa, wc }), "info"))
+      .with({ kind: "sudah" }, () => toast(alreadyLinked, "info"))
+      .with({ kind: "bukanSendiri" }, ({ a, b }) => bad(fill(ownWrong, { a: name({ row: 0, id: a }), b: name({ row: 1, id: b }) })))
       .with({ kind: "ganda" }, (o) => {
-        const other = o.spot.row === Math.min(p.row, q.row) ? Math.max(p.row, q.row) : Math.min(p.row, q.row);
-        bad(fill(labels.doubled, { x: spotName(o.spot), other: name({ row: other, id: o.other }) }));
+        const { spot } = o;
+        const other = spot.row === Math.min(row, otherEnd.row) ? Math.max(row, otherEnd.row) : Math.min(row, otherEnd.row);
+        bad(fill(doubled, { x: spotName(spot), other: name({ row: other, id: o.other }) }));
       })
-      .with({ kind: "salahRantai" }, (o) =>
-        bad(fill(labels.chainWrong, { a: name({ row: 0, id: o.a }), mid: name({ row: 1, id: o.mid }), end: name({ row: 2, id: o.end }), b: name({ row: 2, id: o.b }) }))
+      .with({ kind: "salahRantai" }, ({ a, mid, end, b }) =>
+        bad(fill(chainWrong, { a: name({ row: 0, id: a }), mid: name({ row: 1, id: mid }), end: name({ row: 2, id: end }), b: name({ row: 2, id: b }) }))
       )
       .exhaustive();
   };
 
-  const untie = (e: End) => {
-    const mine = ropesOf(e);
+  const untie = (end: End) => {
+    const mine = ropesOf(end);
     state.selected = null;
-    const loose = filter(mine, (l) => !l.locked);
-    if (mine.length > loose.length) toast(fill(labels.locked, { x: name(e) }), "info");
+    const loose = filter(mine, ({ isLocked }) => !isLocked);
+    if (mine.length > loose.length) toast(fill(locked, { x: name(end) }), "info");
     if (loose.length > 0) {
-      state.links = filter(state.links, (l) => !loose.includes(l));
-      flow.floatAt(at(e), labels.floatCut, scene.palette.inkSoft);
-      toast(fill(labels.cutDone, { x: name(e) }), "info");
+      state.links = filter(state.links, (link) => !loose.includes(link));
+      floatAt(at(end), floatCut, palette.inkSoft);
+      toast(fill(cutDone, { x: name(end) }), "info");
     }
     sync();
   };
 
   /** Baiq Nur asked for the partner of an item; the click must name it. */
-  const answerAsk = (e: End, ask: string) => {
-    const s = lstep();
+  const answerAsk = (end: End, ask: string) => {
+    const { row, id } = end;
+    const linkStep = lstep();
     const askRow = some(rows()[1].items, { id: ask }) ? 1 : 0;
     const asked = { row: askRow, id: ask };
-    const link = find(state.links, (l: Link) => (askRow === 1 ? l.b === ask : l.a === ask));
+    const link = find(state.links, ({ b, a }: Link) => (askRow === 1 ? b === ask : a === ask));
     const partner = link ? { row: 1 - askRow, id: askRow === 1 ? link.a : link.b } : null;
-    if (e.row === askRow || !partner) return toast(fill(labels.askIdle, { x: name(asked), w: wordsOf(labels, s)[1 - askRow] }), "info");
-    if (e.id !== partner.id) return mistake(fill(labels.askWrong, { x: name(asked), y: name(partner), z: name(e) }), { keys: [keyOf(e)], tone: "bad" }, at(e));
+    if (row === askRow || !partner) return toast(fill(askIdle, { x: name(asked), w: wordsOf(labels, linkStep)[1 - askRow] }), "info");
+    if (id !== partner.id) return mistake(fill(askWrong, { x: name(asked), y: name(partner), z: name(end) }), { keys: [keyOf(end)], tone: "bad" }, at(end));
     const next = (state.asking ?? 0) + 1;
-    const asks = s.kind === "pasang" ? (s.asks ?? []) : [];
-    const text = fill(labels.askOk, { x: name(asked), y: name(partner) });
-    if (next >= asks.length) return void finish(s.kind === "pasang" && s.done ? s.done : text, { keys: [keyOf(e), keyOf(asked)], tone: "good" }, at(e));
+    const asks = linkStep.kind === "pasang" ? (linkStep.asks ?? []) : [];
+    const text = fill(askOk, { x: name(asked), y: name(partner) });
+    if (next >= asks.length) return void finish(linkStep.kind === "pasang" && linkStep.done ? linkStep.done : text, { keys: [keyOf(end), keyOf(asked)], tone: "good" }, at(end));
     state.asking = next;
-    good(at(e), labels.floatOk, { keys: [keyOf(e), keyOf(asked)], tone: "good" });
-    toast(`${text} ${fill(labels.askCall, { x: name({ row: some(rows()[1].items, { id: asks[next] }) ? 1 : 0, id: asks[next] }) })}`, "info");
+    good(at(end), floatOk, { keys: [keyOf(end), keyOf(asked)], tone: "good" });
+    toast(`${text} ${fill(askCall, { x: name({ row: some(rows()[1].items, { id: asks[next] }) ? 1 : 0, id: asks[next] }) })}`, "info");
   };
 
-  const clickItem = (e: End) => {
+  const clickItem = (end: End) => {
+    const { row, id } = end;
     if (!idle()) return;
-    const s = lstep();
-    if (state.asking !== null && s.kind === "pasang") return answerAsk(e, (s.asks ?? [])[state.asking]);
+    const linkStep = lstep();
+    if (state.asking !== null && linkStep.kind === "pasang") return answerAsk(end, (linkStep.asks ?? [])[state.asking]);
     const sel = state.selected;
-    if (sel && sel.row === e.row && sel.id === e.id) return untie(e);
-    if (!sel || sel.row === e.row) {
-      state.selected = e;
+    if (sel && sel.row === row && sel.id === id) return untie(end);
+    if (!sel || sel.row === row) {
+      state.selected = end;
       return sync();
     }
-    tie(sel, e);
+    tie(sel, end);
   };
 
   return { clickItem, name, spotName };

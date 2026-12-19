@@ -22,41 +22,43 @@ const SIZES: Record<CanvasKind, { board: number; sign: number; label: number; ta
 };
 const GAP = 0.3;
 
-const width = (b: ScreenBox) => b.sx1 - b.sx0;
-const height = (b: ScreenBox) => b.sy1 - b.sy0;
+const width = ({ sx1, sx0 }: ScreenBox) => sx1 - sx0;
+const height = ({ sy1, sy0 }: ScreenBox) => sy1 - sy0;
 
 /** Slides a group along the ground until its screen box's top-left corner sits at (sx, sy). */
-const placeAt = (o: THREE.Object3D, sx: number, sy: number) => {
-  const box = screenBox([o]);
+const placeAt = (node: THREE.Object3D, sx: number, sy: number) => {
+  const { position } = node;
+  const box = screenBox([node]);
   const step = groundAt(sx - box.sx0, sy - box.sy1);
-  o.position.x += step.x;
-  o.position.z += step.z;
+  position.x += step.x;
+  position.z += step.z;
 };
 
 export function createLayout(scene: Scene, refresh: () => void) {
+  const { mode, stalls, ribbons, spool, merchant, scenery, marketBox } = scene;
   const movers = [scene.board.group, scene.inspector.group, scene.reject.group];
-  const home = map(movers, (o) => o.position.clone());
+  const home = map(movers, ({ position }) => position.clone());
 
   const setUi = (kind: CanvasKind) => {
     const size = SIZES[kind];
-    const portrait = kind !== "wide";
-    scene.mode.portrait = portrait;
+    const isPortrait = kind !== "wide";
+    mode.isPortrait = isPortrait;
     scene.board.setUi(size.board);
     scene.inspector.setUi(size.sign);
     scene.reject.setUi(size.sign);
-    scene.stalls.forEach((s) => s.setUi(size.label));
-    scene.ribbons.setUi(size.tag);
-    [scene.spool.group, scene.merchant.group, ...scene.scenery.decor].forEach((o) => (o.visible = !portrait));
+    stalls.forEach(({ setUi }) => setUi(size.label));
+    ribbons.setUi(size.tag);
+    [spool.group, merchant.group, ...scenery.decor].forEach((group) => (group.visible = !isPortrait));
     refresh();
   };
 
   /** Applies the layout for the canvas's orientation (hit volumes move with their groups). */
   const arrange = (kind: CanvasKind) => {
-    forEach(movers, (o, i) => o.position.copy(home[i]));
+    forEach(movers, ({ position }, index) => position.copy(home[index]));
     setUi(kind);
     if (kind === "wide") return;
-    const market = scene.marketBox();
-    const [board, inspector, reject] = map(movers, (o) => screenBox([o]));
+    const market = marketBox();
+    const [board, inspector, reject] = map(movers, (mover) => screenBox([mover]));
     // The stalls stay put; both rows are centred on the same axis.
     const axis = market.sx0 + (width(market) + GAP + width(inspector)) / 2;
     const left = axis - (width(board) + GAP + width(reject)) / 2;

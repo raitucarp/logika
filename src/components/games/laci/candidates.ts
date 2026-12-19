@@ -24,8 +24,11 @@ export const RULE_SAFE: Record<RuleKey, boolean> = { jumlah: false, kali: false,
 
 /** Two pairs of the tray that the rule sends to one drawer (the smallest such drawer), or null. */
 export function witness(rule: RuleKey, tray: TraySpec): { a: string; b: string; code: number } | null {
-  const cells = flatMap(trayRows(tray), (row) => map(row, (id) => ({ id, code: ruleCode(rule, ...(nums(id) as [number, number])) })));
+  const cells = flatMap(trayRows(tray), (row) => map(row, (id) => {
+    const [n, m] = nums(id);
+    return { id, code: ruleCode(rule, n, m) };
+  }));
   const groups = filter(groupBy(cells, "code"), (g) => g.length > 1);
-  const first = sortBy(groups, (g) => g[0].code)[0];
+  const first = sortBy(groups, (group) => group[0].code)[0];
   return first ? { a: first[0].id, b: first[1].id, code: first[0].code } : null;
 }

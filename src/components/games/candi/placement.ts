@@ -11,63 +11,63 @@ import type { Box } from "./view-fit";
  */
 
 export interface Tag {
-  sx: number;
-  sy: number;
-  w: number;
-  h: number;
+  readonly sx: number;
+  readonly sy: number;
+  readonly w: number;
+  readonly h: number;
   /** Lower ranks are placed first and keep their spot. */
-  rank: number;
+  readonly rank: number;
 }
 
 export interface Shift {
-  dx: number;
-  dy: number;
+  readonly dx: number;
+  readonly dy: number;
 }
 
 const GAP = 0.04;
-const HOP_Y = map(range(-10, 11), (i) => i / 10);
-const HOP_X = map(range(-4, 5), (i) => i * 0.3);
+const HOP_Y = map(range(-10, 11), (index) => index / 10);
+const HOP_X = map(range(-4, 5), (index) => index * 0.3);
 /** Candidate hops, nearest first. */
 const HOPS: Shift[] = sortBy(
   flatMap(HOP_X, (dx) => map(HOP_Y, (dy) => ({ dx, dy }))),
-  (s) => Math.abs(s.dx) * 0.8 + Math.abs(s.dy)
+  ({ dx, dy }) => Math.abs(dx) * 0.8 + Math.abs(dy)
 );
 
 interface Rect {
-  x0: number;
-  x1: number;
-  y0: number;
-  y1: number;
+  readonly x0: number;
+  readonly x1: number;
+  readonly y0: number;
+  readonly y1: number;
 }
 
-const rectOf = (t: Tag, s: Shift): Rect => ({
-  x0: t.sx + s.dx - t.w / 2,
-  x1: t.sx + s.dx + t.w / 2,
-  y0: t.sy + s.dy - t.h / 2,
-  y1: t.sy + s.dy + t.h / 2,
+const rectOf = ({ sx, w, sy, h }: Tag, { dx, dy }: Shift): Rect => ({
+  x0: sx + dx - w / 2,
+  x1: sx + dx + w / 2,
+  y0: sy + dy - h / 2,
+  y1: sy + dy + h / 2,
 });
 
-const hits = (a: Rect, b: Rect) => a.x0 < b.x1 + GAP && b.x0 < a.x1 + GAP && a.y0 < b.y1 + GAP && b.y0 < a.y1 + GAP;
+const hits = ({ x0, x1, y0, y1 }: Rect, otherRect: Rect) => x0 < otherRect.x1 + GAP && otherRect.x0 < x1 + GAP && y0 < otherRect.y1 + GAP && otherRect.y0 < y1 + GAP;
 
-const inside = (r: Rect, band: Box) => r.x0 >= band.sx0 - 1e-6 && r.x1 <= band.sx1 + 1e-6 && r.y0 >= band.sy0 && r.y1 <= band.sy1;
+const inside = ({ x0, x1, y0, y1 }: Rect, { sx0, sx1, sy0, sy1 }: Box) => x0 >= sx0 - 1e-6 && x1 <= sx1 + 1e-6 && y0 >= sy0 && y1 <= sy1;
 
 /** Shifts for every tag (same order as given) that avoid overlaps where the band allows. */
 export function place(tags: Tag[], band: Box, blocked: Box[] = []): Shift[] {
-  const order = sortBy(range(tags.length), (i) => tags[i].rank);
+  const order = sortBy(range(tags.length), (index) => tags[index].rank);
   const done = reduce(
     order,
-    (acc, i) => {
-      const t = tags[i];
-      const base = clampShift(t.sx, t.w / 2, band.sx0, band.sx1);
-      const tries = map(HOPS, (h) => ({ dx: base + h.dx, dy: h.dy }));
-      const free = (s: Shift) => {
-        const r = rectOf(t, s);
-        return inside(r, band) && !acc.rects.some((o) => hits(r, o));
+    ({ rects, shifts }: { readonly rects: Rect[]; readonly shifts: Record<number, Shift> }, index) => {
+      const tag = tags[index];
+      const base = clampShift(tag.sx, tag.w / 2, band.sx0, band.sx1);
+      const tries = map(HOPS, ({ dx, dy }) => ({ dx: base + dx, dy }));
+      const free = (shift: Shift) => {
+        const rect = rectOf(tag, shift);
+        return inside(rect, band) && !rects.some((candidateRect) => hits(rect, candidateRect));
       };
       const pick = find(tries, free) ?? tries[0];
-      return { rects: [...acc.rects, rectOf(t, pick)], shifts: { ...acc.shifts, [i]: pick } };
+      return { rects: [...rects, rectOf(tag, pick)], shifts: { ...shifts, [index]: pick } };
     },
-    { rects: map(blocked, (b): Rect => ({ x0: b.sx0, x1: b.sx1, y0: b.sy0, y1: b.sy1 })), shifts: {} as Record<number, Shift> }
+    { rects: map(blocked, ({ sx0, sx1, sy0, sy1 }): Rect => ({ x0: sx0, x1: sx1, y0: sy0, y1: sy1 })), shifts: {} }
   );
-  return map(tags, (_, i) => done.shifts[i] ?? { dx: 0, dy: 0 });
+  return map(tags, (_, index) => done.shifts[index] ?? { dx: 0, dy: 0 });
 }

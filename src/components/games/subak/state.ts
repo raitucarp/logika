@@ -14,12 +14,12 @@ export interface SessionState {
   pressAt: Tile | null;
   hover: Tile | null;
   cursor: Tile;
-  keyboard: boolean;
+  isUsingKeyboard: boolean;
   moves: number;
   flowsUsed: number;
   lastHappy: number | null;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
 export const createState = (spec: Spec): SessionState => ({
@@ -28,25 +28,25 @@ export const createState = (spec: Spec): SessionState => ({
   pressAt: null,
   hover: null,
   cursor: [0, 0],
-  keyboard: false,
+  isUsingKeyboard: false,
   moves: 0,
   flowsUsed: 0,
   lastHappy: null,
-  busy: false,
-  done: false,
+  isBusy: false,
+  isDone: false,
 });
 
-export const springOf = (state: SessionState, id: string) => find(state.springs, (s) => s.id === id);
+export const springOf = (state: SessionState, id: string) => find(state.springs, (springState) => springState.id === id);
 
 export const withSpringAt = (springs: SpringState[], id: string, at: Tile) =>
-  map(springs, (s) => (s.id === id ? { ...s, at } : s));
+  map(springs, (springState) => (springState.id === id ? { ...springState, at } : springState));
 
 export const withGateToggled = (springs: SpringState[], id: string) =>
-  map(springs, (s) => (s.id === id ? { ...s, open: !s.open } : s));
+  map(springs, (springState) => (springState.id === id ? { ...springState, open: !springState.open } : springState));
 
 /** Movable springs still waiting in the tray. */
 export const unplaced = (spec: Spec, state: SessionState) =>
-  filter(state.springs, (s) => !s.at && !sourceById(spec, s.id)?.fixed);
+  filter(state.springs, ({ at, id }) => !at && !sourceById(spec, id)?.fixed);
 
 export const moveCursor = (spec: Spec, [x, z]: Tile, dx: number, dz: number): Tile => {
   const { cols, rows } = boardSize(spec);
@@ -54,17 +54,19 @@ export const moveCursor = (spec: Spec, [x, z]: Tile, dx: number, dz: number): Ti
 };
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const left = spec.flows - state.flowsUsed;
+  const { hudFlows, hudMoves, hudHappy, hudIndex } = labels;
+  const { flows, parMoves, indexed } = spec;
+  const left = flows - state.flowsUsed;
   const base: HudItem[] = [
-    { label: labels.hudFlows, value: `${left}`, tone: left <= 1 ? "warn" : "default" },
-    { label: labels.hudMoves, value: `${state.moves}/${spec.parMoves}`, tone: state.moves > spec.parMoves ? "warn" : "default" },
+    { label: hudFlows, value: `${left}`, tone: left <= 1 ? "warn" : "default" },
+    { label: hudMoves, value: `${state.moves}/${parMoves}`, tone: state.moves > parMoves ? "warn" : "default" },
     {
-      label: labels.hudHappy,
+      label: hudHappy,
       value: state.lastHappy === null ? "–" : `${state.lastHappy}/${cropTiles(spec).length}`,
       tone: state.lastHappy === null ? "default" : "bad",
     },
   ];
-  return spec.indexed
-    ? [...base, { label: labels.hudIndex, value: `I = ${indexText(openIndex(spec, state.springs), labels)}` }]
+  return indexed
+    ? [...base, { label: hudIndex, value: `I = ${indexText(openIndex(spec, state.springs), labels)}` }]
     : base;
 }

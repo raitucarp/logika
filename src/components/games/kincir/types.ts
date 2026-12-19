@@ -11,15 +11,15 @@ export type ChuteSpec = [string, string];
 
 interface RoundBase {
   /** Short card title on the order board. */
-  title: string;
+  readonly title: string;
   /** The definition on the card (a formula, a method, a list), one short line each. */
-  lines: string[];
+  readonly lines: string[];
   /** The bins on the loft, one sack each: the domain (or the test sacks). */
-  sacks: string[];
+  readonly sacks: string[];
   /** Shown after a wrong run, a wrong answer or a wrong refusal (what the card really asks). */
-  hint: string;
+  readonly hint: string;
   /** Said when the order is done (built, rightly refused, or answered). */
-  done: string;
+  readonly done: string;
 }
 
 /**
@@ -28,43 +28,43 @@ interface RoundBase {
  * all of them (default), or any one of them (`choose`).
  */
 export interface BuildRound extends RoundBase {
-  kind: "build";
+  readonly kind: "build";
   /** The bakul row: the codomain. */
-  baskets: string[];
-  want: Record<string, string[]>;
-  choose?: boolean;
+  readonly baskets: string[];
+  readonly want: Record<string, string[]>;
+  readonly choose?: boolean;
   /** Every basket must get rice (range = codomain). */
-  full?: boolean;
+  readonly full?: boolean;
   /** Baskets that must stay empty. */
-  empty?: string[];
+  readonly empty?: string[];
   /** Chutes already laid when the card arrives (Utuh's work). */
-  start?: ChuteSpec[];
+  readonly start?: ChuteSpec[];
 }
 
 /** A sealed mill: test sacks, then pick the option card that tells what it does. */
 export interface ProbeRound extends RoundBase {
-  kind: "probe";
+  readonly kind: "probe";
   /** Each option stands for a rule: its value for every test sack. */
-  options: { text: string; values: Record<string, string> }[];
+  readonly options: { readonly text: string; readonly values: Record<string, string> }[];
   /** Index of the option the mill really follows (options with the same values are right too). */
-  truth: number;
+  readonly truth: number;
 }
 
 /** Two sealed mills with different gears: the same function, or not? */
 export interface CompareRound extends RoundBase {
-  kind: "compare";
-  a: Record<string, string>;
-  b: Record<string, string>;
+  readonly kind: "compare";
+  readonly a: Record<string, string>;
+  readonly b: Record<string, string>;
 }
 
 export type Round = BuildRound | ProbeRound | CompareRound;
 
 export interface Spec {
-  rounds: Round[];
+  readonly rounds: Round[];
   /** Acil Galuh's patience: every mistake costs one; the level is lost when none is left. */
-  patience: number;
+  readonly patience: number;
   /** Seconds before the market closes (optional). */
-  time?: number;
+  readonly time?: number;
   /** Steps over par still allowed for three and for two stars (default `[2, 4]`). */
-  slack?: [number, number];
+  readonly slack?: [number, number];
 }

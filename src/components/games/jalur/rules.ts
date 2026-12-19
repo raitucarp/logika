@@ -39,10 +39,10 @@ export const seatOf = (rule: Rule, n: number, m: number) =>
 export function rowerAt(rule: Rule, s: number): Pair | null {
   if (!(s >= 1) || !Number.isInteger(s)) return null;
   const n = v2(s);
-  const o = oddOf(s);
+  const odd = oddOf(s);
   return match(rule)
-    .with("lompat", (): Pair => [n, (o - 1) / 2])
-    .with("duatiga", (): Pair | null => (o === 3 ** v3(o) ? [n, v3(o)] : null))
+    .with("lompat", (): Pair => [n, (odd - 1) / 2])
+    .with("duatiga", (): Pair | null => (odd === 3 ** v3(odd) ? [n, v3(odd)] : null))
     .exhaustive();
 }
 
@@ -57,11 +57,11 @@ export type SeatVerdict = "ok" | "taken" | "skip" | "owned" | "none";
  * rower); under the skip rule an empty seat with more halvings than the
  * clan is a seat to skip, kept for a later clan.
  */
-export function judgeSeat(rule: Rule, formula: boolean, id: string, s: number, occupied: boolean): SeatVerdict {
+export function judgeSeat(rule: Rule, isFormula: boolean, id: string, s: number, isOccupied: boolean): SeatVerdict {
   const [n, m] = parse(id);
-  if (occupied) return "taken";
+  if (isOccupied) return "taken";
   if (s === seatOf(rule, n, m)) return "ok";
-  if (rule === "lompat" && !formula && v2(s) > n) return "skip";
+  if (rule === "lompat" && !isFormula && v2(s) > n) return "skip";
   return rowerAt(rule, s) ? "owned" : "none";
 }
 
@@ -95,12 +95,16 @@ export function judgeNumber(rule: Rule, count: Count, id: string, v: number): Nu
 export const DRIFT = 0.55;
 
 /** The jalur drifts slowly inside the stretch of the open call; only an answer completes it. */
-export function drift(p: number, call: number, calls: number, quick: number, dt: number) {
+export function drift(p: number, call: number, calls: number, quick: number, deltaSeconds: number) {
   const cap = (call + DRIFT) / calls;
-  return p >= cap ? p : Math.min(cap, p + (DRIFT / calls / quick) * dt);
+  return p >= cap ? p : Math.min(cap, p + (DRIFT / calls / quick) * deltaSeconds);
 }
 
 /** Blemishes: each mistake counts twice, each slow answer once, a race over par once. */
-export const blemishOf = (s: { mistakes: number; slow: number; over: number }) => 2 * s.mistakes + s.slow + s.over;
+export const blemishOf = ({ mistakes, slow, over }: { readonly mistakes: number; readonly slow: number; readonly over: number }) => 2 * mistakes + slow + over;
 
-export const starsFor = (blemish: number): 1 | 2 | 3 => (blemish === 0 ? 3 : blemish <= 3 ? 2 : 1);
+export const starsFor = (blemish: number): 1 | 2 | 3 => match(blemish)
+  .returnType<1 | 2 | 3>()
+  .when(() => blemish === 0, () => 3)
+  .when(() => blemish <= 3, () => 2)
+  .otherwise(() => 1);

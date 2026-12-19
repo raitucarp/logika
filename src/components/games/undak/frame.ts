@@ -15,12 +15,12 @@ const S2 = Math.SQRT2;
 const S6 = Math.sqrt(6);
 
 interface ScreenPoint {
-  sx: number;
-  sy: number;
+  readonly sx: number;
+  readonly sy: number;
 }
 
 /** Screen offset of a world point for the true-isometric camera (x right, y up). */
-const toScreen = (p: THREE.Vector3): ScreenPoint => ({ sx: (p.x - p.z) / S2, sy: (2 * p.y - p.x - p.z) / S6 });
+const toScreen = ({ x, z, y }: THREE.Vector3): ScreenPoint => ({ sx: (x - z) / S2, sy: (2 * y - x - z) / S6 });
 
 /** Ground point (y = 0) shown at a screen offset. */
 const groundAt = (sx: number, sy: number) => ({ x: (S2 * sx - S6 * sy) / 2, z: (-S2 * sx - S6 * sy) / 2 });
@@ -29,35 +29,35 @@ const boxCorners = (box: THREE.Box3) =>
   flatMap([box.min.x, box.max.x], (x) => flatMap([box.min.y, box.max.y], (y) => map([box.min.z, box.max.z], (z) => new THREE.Vector3(x, y, z))));
 
 /** Screen points covering one object: a sprite's rectangle or the corners of a mesh's box. */
-const pointsOf = (o: THREE.Object3D): ScreenPoint[] => {
-  if (o instanceof THREE.Sprite) {
-    const c = toScreen(o.getWorldPosition(new THREE.Vector3()));
-    const s = o.getWorldScale(new THREE.Vector3());
+const pointsOf = (node: THREE.Object3D): ScreenPoint[] => {
+  if (node instanceof THREE.Sprite) {
+    const point = toScreen(node.getWorldPosition(new THREE.Vector3()));
+    const otherPoint = node.getWorldScale(new THREE.Vector3());
     return [
-      { sx: c.sx - s.x / 2, sy: c.sy - s.y / 2 },
-      { sx: c.sx + s.x / 2, sy: c.sy + s.y / 2 },
+      { sx: point.sx - otherPoint.x / 2, sy: point.sy - otherPoint.y / 2 },
+      { sx: point.sx + otherPoint.x / 2, sy: point.sy + otherPoint.y / 2 },
     ];
   }
-  if (!(o instanceof THREE.Mesh)) return [];
+  if (!(node instanceof THREE.Mesh)) return [];
   // The geometry's own box carried by the mesh's matrix: tight even for meshes of the turned site.
-  if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-  const box = o.geometry.boundingBox ?? new THREE.Box3();
-  return map(boxCorners(box), (p) => toScreen(p.applyMatrix4(o.matrixWorld)));
+  if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+  const box = node.geometry.boundingBox ?? new THREE.Box3();
+  return map(boxCorners(box), (boxCorner) => toScreen(boxCorner.applyMatrix4(node.matrixWorld)));
 };
 
 /** The object and its visible descendants (skipping hit volumes flagged `noFrame`). */
-const shown = (o: THREE.Object3D): THREE.Object3D[] => (o.visible && !o.userData.noFrame ? [o, ...flatMap(o.children, shown)] : []);
+const shown = (node: THREE.Object3D): THREE.Object3D[] => (node.visible && !node.userData.noFrame ? [node, ...flatMap(node.children, shown)] : []);
 
 export interface ScreenBox {
-  sx0: number;
-  sx1: number;
-  sy0: number;
-  sy1: number;
+  readonly sx0: number;
+  readonly sx1: number;
+  readonly sy0: number;
+  readonly sy1: number;
 }
 
 /** Screen box of everything visible under `roots` plus extra world points. */
 export function screenBox(roots: THREE.Object3D[], extra: THREE.Vector3[]): ScreenBox {
-  roots.forEach((r) => r.updateMatrixWorld(true));
+  roots.forEach((root) => root.updateMatrixWorld(true));
   const all = [...flatMap(flatMap(roots, shown), pointsOf), ...map(extra, toScreen)];
   return {
     sx0: min(map(all, "sx")) ?? -5,
@@ -73,27 +73,29 @@ export function screenBox(roots: THREE.Object3D[], extra: THREE.Vector3[]): Scre
  * the button band of a `cw` × `ch` canvas.
  */
 export function viewFor(box: ScreenBox, cw: number, ch: number) {
+  const { sx1, sx0, sy1, sy0 } = box;
   const aspect = cw / ch;
-  const portrait = aspect < PORTRAIT_ASPECT;
+  const isPortrait = aspect < PORTRAIT_ASPECT;
   const bands = bandsOf(cw, ch);
   const [top, bottom] = [bands.top / ch, bands.bottom / ch];
-  const halfW = (box.sx1 - box.sx0) / 2 + MARGIN;
-  const halfH = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - top - bottom) / 2;
-  const half = portrait ? Math.max(halfW / 1.25, (halfH * aspect) / 1.25) : Math.max(halfH, halfW / aspect);
-  const shown = portrait ? (half * 1.25) / aspect : half;
-  const centerSy = (box.sy0 + box.sy1) / 2 + shown * (top - bottom);
-  return { center: groundAt((box.sx0 + box.sx1) / 2, centerSy), half };
+  const halfW = (sx1 - sx0) / 2 + MARGIN;
+  const halfH = (sy1 - sy0 + 2 * MARGIN) / (1 - top - bottom) / 2;
+  const half = isPortrait ? Math.max(halfW / 1.25, (halfH * aspect) / 1.25) : Math.max(halfH, halfW / aspect);
+  const shown = isPortrait ? (half * 1.25) / aspect : half;
+  const centerSy = (sy0 + sy1) / 2 + shown * (top - bottom);
+  return { center: groundAt((sx0 + sx1) / 2, centerSy), half };
 }
 
 /** Keeps the stage framed on the box; call `fit()` every frame (it only acts when the canvas size changes), `refit` after a new layout. */
 export function createFramer(stage: IsoStage, first: ScreenBox) {
+  const { canvas, setView } = stage;
   const seen = { size: "", box: first };
   const fit = () => {
-    const [cw, ch] = [Math.max(1, stage.canvas.clientWidth), Math.max(1, stage.canvas.clientHeight)];
+    const [cw, ch] = [Math.max(1, canvas.clientWidth), Math.max(1, canvas.clientHeight)];
     if (`${cw}x${ch}` === seen.size) return;
     seen.size = `${cw}x${ch}`;
     const view = viewFor(seen.box, cw, ch);
-    stage.setView(view.center, view.half);
+    setView(view.center, view.half);
   };
   const refit = (box: ScreenBox) => {
     seen.box = box;

@@ -1,4 +1,5 @@
 import { find, map, reduce } from "lodash-es";
+import { match } from "ts-pattern";
 import { addQ, cmpQ, mulQ, numQ, parseQ, q, showQ, subQ, ZERO, type Q } from "./q";
 
 /**
@@ -10,55 +11,63 @@ import { addQ, cmpQ, mulQ, numQ, parseQ, q, showQ, subQ, ZERO, type Q } from "./
  */
 
 export interface Surd {
-  a: Q;
-  b: Q;
-  n: number;
+  readonly a: Q;
+  readonly b: Q;
+  readonly n: number;
 }
 
-export const rat = (a: Q): Surd => ({ a, b: ZERO, n: 1 });
-export const isRat = (v: Surd) => v.b.n === 0;
+export const rat = (rational: Q): Surd => ({ a: rational, b: ZERO, n: 1 });
+export const isRat = ({ b }: Surd) => b.n === 0;
 
 /** Exact sign of x + y√n. */
-export function signOf(x: Q, y: Q, n: number): number {
-  const sx = Math.sign(x.n);
-  const sy = Math.sign(y.n);
+export function signOf(rational: Q, otherRational: Q, n: number): number {
+  const sx = Math.sign(rational.n);
+  const sy = Math.sign(otherRational.n);
   if (sy === 0 || sx === sy) return sx || sy;
   if (sx === 0) return sy;
-  const c = cmpQ(mulQ(x, x), mulQ(mulQ(y, y), q(n)));
-  return c === 0 ? 0 : c > 0 ? sx : sy;
+  const c = cmpQ(mulQ(rational, rational), mulQ(mulQ(otherRational, otherRational), q(n)));
+  return match(c)
+    .when(() => c === 0, () => 0)
+    .when(() => c > 0, () => sx)
+    .otherwise(() => sy);
 }
 
 /** The radicand two heights share (a fraction takes the other's). */
-const radicand = (u: Surd, v: Surd) => (isRat(u) ? v.n : u.n);
-const mixed = (u: Surd, v: Surd) => !isRat(u) && !isRat(v) && u.n !== v.n;
+const radicand = (surd: Surd, { n }: Surd) => (isRat(surd) ? n : surd.n);
+const mixed = (surd: Surd, otherSurd: Surd) => !isRat(surd) && !isRat(otherSurd) && surd.n !== otherSurd.n;
 
-export const numSurd = (v: Surd) => numQ(v.a) + numQ(v.b) * Math.sqrt(v.n);
+export const numSurd = ({ a, b, n }: Surd) => numQ(a) + numQ(b) * Math.sqrt(n);
 
 /** Compare two heights: −1, 0 or 1 (different radicands never meet in the levels; they fall back to decimals). */
-export function cmpSurd(u: Surd, v: Surd): number {
-  if (mixed(u, v)) return Math.sign(numSurd(u) - numSurd(v));
-  return signOf(subQ(u.a, v.a), subQ(u.b, v.b), radicand(u, v));
+export function cmpSurd(surd: Surd, otherSurd: Surd): number {
+  const { a, b } = surd;
+  if (mixed(surd, otherSurd)) return Math.sign(numSurd(surd) - numSurd(otherSurd));
+  return signOf(subQ(a, otherSurd.a), subQ(b, otherSurd.b), radicand(surd, otherSurd));
 }
 
-export const eqSurd = (u: Surd, v: Surd) => cmpSurd(u, v) === 0;
+export const eqSurd = (surd: Surd, otherSurd: Surd) => cmpSurd(surd, otherSurd) === 0;
 
 /** Is the mark q below the water line v (submerged)? */
-export const below = (x: Q, v: Surd) => cmpSurd(rat(x), v) < 0;
+export const below = (rational: Q, surd: Surd) => cmpSurd(rat(rational), surd) < 0;
 
-export function addSurd(u: Surd, v: Surd): Surd {
-  if (mixed(u, v)) throw new Error("limboto: heights with different radicands cannot be added here");
-  const b = addQ(u.b, v.b);
-  return { a: addQ(u.a, v.a), b, n: b.n === 0 ? 1 : radicand(u, v) };
+export function addSurd(surd: Surd, otherSurd: Surd): Surd {
+  const { b, a } = surd;
+  if (mixed(surd, otherSurd)) throw new Error("limboto: heights with different radicands cannot be added here");
+  const rational = addQ(b, otherSurd.b);
+  return { a: addQ(a, otherSurd.a), b: rational, n: rational.n === 0 ? 1 : radicand(surd, otherSurd) };
 }
 
-export const maxSurd = (vs: Surd[]) => reduce(vs, (m: Surd | null, v) => (m === null || cmpSurd(v, m) > 0 ? v : m), null);
+export const maxSurd = (vs: Surd[]) => reduce(vs, (surd: Surd | null, otherSurd) => (surd === null || cmpSurd(otherSurd, surd) > 0 ? otherSurd : surd), null);
 
 /** One term of a height: "3/2", "-1", "√2", "2√2", "1/2√3". */
-function term(t: string): Surd {
-  const [coef, root] = t.split("√");
-  if (root === undefined) return rat(parseQ(t));
-  const b = coef === "" || coef === "+" ? q(1) : coef === "-" ? q(-1) : parseQ(coef);
-  return { a: ZERO, b, n: Number(root) };
+function term(text: string): Surd {
+  const [coef, root] = text.split("√");
+  if (root === undefined) return rat(parseQ(text));
+  const rational = match(coef)
+    .when(() => coef === "" || coef === "+", () => q(1))
+    .when(() => coef === "-", () => q(-1))
+    .otherwise(() => parseQ(coef));
+  return { a: ZERO, b: rational, n: Number(root) };
 }
 
 /** Reads a height from the level data: "7/5", "√2", "√2+1/2", "2√2-1". */
@@ -68,16 +77,17 @@ export function parseSurd(text: string): Surd {
 }
 
 /** A height as written in the world: "5/4", "√2", "√2 + 1/2", "2√2 − 1". */
-export function showSurd(v: Surd): string {
-  if (isRat(v)) return showQ(v.a);
-  const root = `${v.b.n === v.b.d ? "" : showQ(v.b)}√${v.n}`;
-  if (v.a.n === 0) return root;
-  return `${root} ${v.a.n < 0 ? "−" : "+"} ${showQ(q(Math.abs(v.a.n), v.a.d))}`;
+export function showSurd(surd: Surd): string {
+  const { a, b, n } = surd;
+  if (isRat(surd)) return showQ(a);
+  const root = `${b.n === b.d ? "" : showQ(b)}√${n}`;
+  if (a.n === 0) return root;
+  return `${root} ${a.n < 0 ? "−" : "+"} ${showQ(q(Math.abs(a.n), a.d))}`;
 }
 
 /** The lowest multiple of the step s at or above v: the first mark of that grid not below the water line. */
-export function markAtOrAbove(v: Surd, s: Q): Q {
-  const k = Math.ceil(numSurd(v) / numQ(s));
-  const tries = map([k - 1, k, k + 1], (i) => mulQ(q(i), s));
-  return find(tries, (m) => !below(m, v)) ?? tries[2];
+export function markAtOrAbove(surd: Surd, rational: Q): Q {
+  const k = Math.ceil(numSurd(surd) / numQ(rational));
+  const tries = map([k - 1, k, k + 1], (index) => mulQ(q(index), rational));
+  return find(tries, (candidateRational) => !below(candidateRational, surd)) ?? tries[2];
 }

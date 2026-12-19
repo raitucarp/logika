@@ -28,15 +28,15 @@ export const windowOf = (set: SetKey, count: number): number[] =>
   match(set)
     .with("zpos", () => range(1, count + 1))
     .with("nat", () => range(count))
-    .with("even", () => map(range(count), (i) => 2 * i))
-    .with("odd", () => map(range(count), (i) => 2 * i + 1))
+    .with("even", () => map(range(count), (index) => 2 * index))
+    .with("odd", () => map(range(count), (index) => 2 * index + 1))
     .with("int", () => range(-Math.floor(count / 2), Math.floor(count / 2) + 1))
     .exhaustive();
 
 interface Rule {
-  f: (n: number) => number;
+  readonly f: (n: number) => number;
   /** Numbers that might be sent to y (checked again with f). */
-  pre: (y: number) => number[];
+  readonly pre: (y: number) => number[];
 }
 
 const isEven = (n: number) => n % 2 === 0;
@@ -51,7 +51,10 @@ export const RULES: Record<RuleKey, Rule> = {
   duaTambah2: { f: (n) => 2 * n + 2, pre: (y) => [(y - 2) / 2] },
   separuh: { f: (n) => Math.floor(n / 2), pre: (y) => [2 * y, 2 * y + 1] },
   selang: { f: (n) => (isEven(n) ? n / 2 : (1 - n) / 2), pre: (y) => [y > 0 ? 2 * y : 1 - 2 * y] },
-  selangKeliru: { f: (n) => (isEven(n) ? n / 2 : -(n + 1) / 2), pre: (y) => [y > 0 ? 2 * y : y < 0 ? -2 * y - 1 : 0] },
+  selangKeliru: { f: (n) => (isEven(n) ? n / 2 : -(n + 1) / 2), pre: (y) => [match(y)
+    .when(() => y > 0, () => 2 * y)
+    .when(() => y < 0, () => -2 * y - 1)
+    .otherwise(() => 0)] },
   negatif: { f: (n) => -n, pre: (y) => [-y] },
 };
 
@@ -62,10 +65,10 @@ export const RULES: Record<RuleKey, Rule> = {
  * (not onto), "ganda" when several are (not one to one).
  */
 export type Probe =
-  | { kind: "ok"; n: number }
-  | { kind: "keluar"; n: number }
-  | { kind: "kosong" }
-  | { kind: "ganda"; ns: number[] };
+  | { readonly kind: "ok"; readonly n: number }
+  | { readonly kind: "keluar"; readonly n: number }
+  | { readonly kind: "kosong" }
+  | { readonly kind: "ganda"; readonly ns: number[] };
 
 export function forward(rule: RuleKey, to: SetKey, x: number): Probe {
   const y = RULES[rule].f(x);
@@ -89,4 +92,4 @@ export function probeAt(rule: RuleKey, sets: [SetKey, SetKey], side: "top" | "bo
 }
 
 /** The answer a check expects: the partner, or "gagal" when the rule gives no single partner there. */
-export const answerOf = (p: Probe): number | "gagal" => (p.kind === "ok" ? p.n : "gagal");
+export const answerOf = (probe: Probe): number | "gagal" => (probe.kind === "ok" ? probe.n : "gagal");

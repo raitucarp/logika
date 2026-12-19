@@ -14,50 +14,55 @@ import { createState, type SessionState } from "./state";
 import type { Labels, Spec } from "./types";
 
 /** The canvas shape; a tall canvas stays tall a little past the line, so a resize hovering on it does not rebuild over and over. */
-const shapeNow = (stage: IsoStage, was: Shape | null = null) => {
-  const { clientWidth: w, clientHeight: h } = stage.canvas;
+const shapeNow = ({ canvas }: IsoStage, was: Shape | null = null) => {
+  const { clientWidth: w, clientHeight: h } = canvas;
   return w > 0 && h > 0 ? shapeOf(w, h, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
 };
 
 interface Session {
-  dispose: () => void;
-  busy: () => boolean;
-  onPointer: (p: StagePointer) => void;
-  onKey: (key: string) => boolean;
+  readonly dispose: () => void;
+  readonly busy: () => boolean;
+  readonly onPointer: (pointer: StagePointer) => void;
+  readonly onKey: (key: string) => boolean;
 }
 
 /** One build of the field (for one canvas shape) playing the shared session state; `fresh` is false after a rebuild. */
-function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>, state: SessionState, shape: Shape, fresh: boolean): Session {
-  const spec = level.spec;
-  const life = { alive: true };
+function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>, state: SessionState, shape: Shape, isFresh: boolean): Session {
+  const { spec } = level;
+  const life = { isAlive: true };
   const plan = bestPlan(spec, labels, shape, measure);
   const tween = createTweener(stage);
   const scene = buildScene(stage, plan, spec, labels, measure);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, alive: () => life.alive });
+  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, alive: () => life.isAlive });
   const rake = createRake(flow);
   const ask = createAsk(flow);
-  const ctl = createController(flow, rake, ask);
-  const input = createInput(stage, flow, ctl, rake, ask);
+  const controller = createController(flow, rake, ask);
+  const input = createInput(stage, flow, controller, rake, ask);
   const framer = createFramer(stage, plan.box);
   framer.fit();
-  if (fresh) flow.openRound(0);
+  if (isFresh) flow.openRound(0);
   else flow.resume();
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     framer.fit();
-    scene.tick(dt, elapsed);
+    scene.tick(deltaSeconds, elapsed);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },
-    busy: () => state.busy || state.done || state.drawing,
+    busy: () => state.isBusy || state.isDone || state.isDrawing,
     onPointer: input.onPointer,
     onKey: input.onKey,
   };
+}
+
+interface GaramGameHeld {
+  shape: Shape;
+  session: Session | null;
 }
 
 /**
@@ -76,7 +81,7 @@ function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>,
 export const garamGame: GameModule<Spec, Labels> = (game) => {
   const { stage, level } = game;
   const state = createState(level.spec);
-  const held = { shape: shapeNow(stage), session: null as Session | null };
+  const held: GaramGameHeld = { shape: shapeNow(stage), session: null };
   held.session = startSession(game, state, held.shape, true);
   const stopWatch = stage.onFrame(() => {
     const shape = shapeNow(stage, held.shape);
@@ -93,7 +98,7 @@ export const garamGame: GameModule<Spec, Labels> = (game) => {
       stopWatch();
       held.session?.dispose();
     },
-    onPointer: (p) => held.session?.onPointer(p),
-    onKey: (k) => held.session?.onKey(k) ?? false,
+    onPointer: (pointer) => held.session?.onPointer(pointer),
+    onKey: (key) => held.session?.onKey(key) ?? false,
   };
 };

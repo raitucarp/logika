@@ -6,15 +6,15 @@ import type { Labels, Spec } from "./types";
 /** Shared session state (kept when the mill is rebuilt for a turned screen), what the pointer can reach, and the HUD. */
 
 export interface Target {
-  sack?: string;
-  basket?: string;
-  chute?: string;
-  button?: string;
-  house?: number;
+  readonly sack?: string;
+  readonly basket?: string;
+  readonly chute?: string;
+  readonly button?: string;
+  readonly house?: number;
 }
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.sack === b.sack && a.basket === b.basket && a.chute === b.chute && a.button === b.button && a.house === b.house;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.sack === otherTarget.sack && target.basket === otherTarget.basket && target.chute === otherTarget.chute && target.button === otherTarget.button && target.house === otherTarget.house;
 
 export interface SessionState {
   round: number;
@@ -33,11 +33,11 @@ export interface SessionState {
   mistakes: number;
   hover: Target | null;
   time: number | null;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
-export const createState = (spec: Spec): SessionState => ({
+export const createState = ({ patience, time }: Spec): SessionState => ({
   round: 0,
   layout: [],
   chosen: null,
@@ -45,12 +45,12 @@ export const createState = (spec: Spec): SessionState => ({
   steps: 0,
   par: 0,
   over: 0,
-  patience: spec.patience,
+  patience,
   mistakes: 0,
   hover: null,
-  time: spec.time ?? null,
-  busy: false,
-  done: false,
+  time: time ?? null,
+  isBusy: false,
+  isDone: false,
 });
 
 export const clock = (seconds: number) => {
@@ -59,11 +59,12 @@ export const clock = (seconds: number) => {
 };
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const tests = spec.rounds[state.round]?.kind !== "build";
+  const { rounds } = spec;
+  const hasTests = rounds[state.round]?.kind !== "build";
   return compact([
     { label: labels.hudPatience, value: `${state.patience}/${spec.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
-    { label: labels.hudOrder, value: `${Math.min(state.round + 1, spec.rounds.length)}/${spec.rounds.length}` },
-    { label: tests ? labels.hudTests : labels.hudSteps, value: `${state.steps}/${state.par}`, tone: state.steps > state.par ? "warn" : "default" },
+    { label: labels.hudOrder, value: `${Math.min(state.round + 1, rounds.length)}/${rounds.length}` },
+    { label: hasTests ? labels.hudTests : labels.hudSteps, value: `${state.steps}/${state.par}`, tone: state.steps > state.par ? "warn" : "default" },
     state.time !== null ? { label: labels.hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" } : null,
   ] satisfies (HudItem | null)[]);
 }

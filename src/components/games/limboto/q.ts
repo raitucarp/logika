@@ -6,8 +6,8 @@
  */
 
 export interface Q {
-  n: number;
-  d: number;
+  readonly n: number;
+  readonly d: number;
 }
 
 const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
@@ -27,12 +27,12 @@ export function parseQ(text: string): Q {
   return q(Number(a), b === undefined ? 1 : Number(b));
 }
 
-export const addQ = (x: Q, y: Q) => q(x.n * y.d + y.n * x.d, x.d * y.d);
-export const subQ = (x: Q, y: Q) => q(x.n * y.d - y.n * x.d, x.d * y.d);
-export const mulQ = (x: Q, y: Q) => q(x.n * y.n, x.d * y.d);
-export const cmpQ = (x: Q, y: Q) => Math.sign(x.n * y.d - y.n * x.d);
-export const eqQ = (x: Q, y: Q) => x.n === y.n && x.d === y.d;
-export const numQ = (x: Q) => x.n / x.d;
+export const addQ = ({ n, d }: Q, otherRational: Q) => q(n * otherRational.d + otherRational.n * d, d * otherRational.d);
+export const subQ = ({ n, d }: Q, otherRational: Q) => q(n * otherRational.d - otherRational.n * d, d * otherRational.d);
+export const mulQ = ({ n, d }: Q, otherRational: Q) => q(n * otherRational.n, d * otherRational.d);
+export const cmpQ = ({ n, d }: Q, otherRational: Q) => Math.sign(n * otherRational.d - otherRational.n * d);
+export const eqQ = ({ n, d }: Q, otherRational: Q) => n === otherRational.n && d === otherRational.d;
+export const numQ = ({ n, d }: Q) => n / d;
 
 /** A fraction as written on the post: "3/2", "−1/2", "2". */
-export const showQ = (x: Q) => `${x.n < 0 ? "−" : ""}${Math.abs(x.n)}${x.d === 1 ? "" : `/${x.d}`}`;
+export const showQ = ({ n, d }: Q) => `${n < 0 ? "−" : ""}${Math.abs(n)}${d === 1 ? "" : `/${d}`}`;

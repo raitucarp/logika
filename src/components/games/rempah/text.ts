@@ -17,49 +17,50 @@ export const pairText = ([a, b]: Pair) => `⟨${a}, ${b}⟩`;
 /** ⟨a, b⟩ as inline math for toasts. */
 export const pairMath = ([a, b]: Pair) => `$\\langle ${a}, ${b} \\rangle$`;
 
-export const pathText = (labels: Labels, path: string[]) => join(path, labels.pathJoin);
+export const pathText = ({ pathJoin }: Labels, path: string[]) => join(path, pathJoin);
 
-const pairVars = (p: Pair) => ({ a: p[0], b: p[1], p: pairMath(p), q: pairMath([p[1], p[0]]) });
+const pairVars = (pair: Pair) => ({ a: pair[0], b: pair[1], p: pairMath(pair), q: pairMath([pair[1], pair[0]]) });
 
-export const orderVars = (labels: Labels, o: OrderSpec) => ({ goods: goodsName(labels, o.goods), to: o.to });
+export const orderVars = (labels: Labels, { goods, to }: OrderSpec) => ({ goods: goodsName(labels, goods), to });
 
 /** Why the ship cannot sail from a to b (or circle a when a = b). */
-export const blockText = (labels: Labels, block: SailBlock, p: Pair, spec: Spec) => {
-  const season = spec.seasons?.find((s) => s.pair[0] === p[0] && s.pair[1] === p[1]);
-  const vars = { ...pairVars(p), d: season?.closes ?? season?.opens ?? 0 };
+export const blockText = ({ sailNoLane, sailReverse, sailClosed, sailNotYet, sailLoopNone }: Labels, block: SailBlock, pair: Pair, { seasons }: Spec) => {
+  const season = seasons?.find((season) => season.pair[0] === pair[0] && season.pair[1] === pair[1]);
+  const vars = { ...pairVars(pair), d: season?.closes ?? season?.opens ?? 0 };
   return match(block)
-    .with("noLane", () => fill(labels.sailNoLane, vars))
-    .with("reverse", () => fill(labels.sailReverse, vars))
-    .with("closed", () => fill(labels.sailClosed, vars))
-    .with("notYet", () => fill(labels.sailNotYet, vars))
-    .with("loopNone", () => fill(labels.sailLoopNone, vars))
+    .with("noLane", () => fill(sailNoLane, vars))
+    .with("reverse", () => fill(sailReverse, vars))
+    .with("closed", () => fill(sailClosed, vars))
+    .with("notYet", () => fill(sailNotYet, vars))
+    .with("loopNone", () => fill(sailLoopNone, vars))
     .exhaustive();
 };
 
 /** The harbour master's word on a lane drawn on the chart. */
-export const chartText = (labels: Labels, verdict: ChartTry, p: Pair) =>
+export const chartText = ({ chartLoop, chartAdded, chartAgain, chartReverse, chartAbsent }: Labels, verdict: ChartTry, pair: Pair) =>
   match(verdict)
-    .with("added", () => fill(p[0] === p[1] ? labels.chartLoop : labels.chartAdded, pairVars(p)))
-    .with("again", () => fill(labels.chartAgain, pairVars(p)))
-    .with("reverse", () => fill(labels.chartReverse, pairVars(p)))
-    .with("absent", () => fill(labels.chartAbsent, pairVars(p)))
+    .with("added", () => fill(pair[0] === pair[1] ? chartLoop : chartAdded, pairVars(pair)))
+    .with("again", () => fill(chartAgain, pairVars(pair)))
+    .with("reverse", () => fill(chartReverse, pairVars(pair)))
+    .with("absent", () => fill(chartAbsent, pairVars(pair)))
     .exhaustive();
 
 /** The harbour master's word on the first mistake of a submitted ledger page. */
-export const writeText = (labels: Labels, spec: Spec, e: WriteError) => {
-  const p = spec.write?.cards[e.card ?? -1] ?? (["", ""] as Pair);
-  const vars = { ...pairVars(p), h: e.harbour ?? "" };
-  return match(e.fault)
-    .with("reverse", () => fill(labels.writeReverse, vars))
-    .with("loop", () => fill(labels.writeLoop, vars))
-    .with("absent", () => fill(labels.writeAbsent, vars))
-    .with("missing", () => fill(labels.writeMissing, vars))
-    .with("vertex", () => fill(labels.writeVertex, vars))
+export const writeText = ({ writeReverse, writeLoop, writeAbsent, writeMissing, writeVertex }: Labels, { write }: Spec, writeError: WriteError) => {
+  const { harbour, fault } = writeError;
+  const card = write?.cards[writeError.card ?? -1] ?? (["", ""]);
+  const vars = { ...pairVars(card), h: harbour ?? "" };
+  return match(fault)
+    .with("reverse", () => fill(writeReverse, vars))
+    .with("loop", () => fill(writeLoop, vars))
+    .with("absent", () => fill(writeAbsent, vars))
+    .with("missing", () => fill(writeMissing, vars))
+    .with("vertex", () => fill(writeVertex, vars))
     .exhaustive();
 };
 
 /** "V = {Banda, Ambon, …}" for the ledger panel, split over two lines when long. */
-export const vLines = (labels: Labels, ids: string[]) =>
+export const vLines = ({ ledgerVHead, ledgerVTail, ledgerV }: Labels, ids: string[]) =>
   ids.length > 4
-    ? [fill(labels.ledgerVHead, { list: join(ids.slice(0, 3), ", ") }), fill(labels.ledgerVTail, { list: join(ids.slice(3), ", ") })]
-    : [fill(labels.ledgerV, { list: join(ids, ", ") })];
+    ? [fill(ledgerVHead, { list: join(ids.slice(0, 3), ", ") }), fill(ledgerVTail, { list: join(ids.slice(3), ", ") })]
+    : [fill(ledgerV, { list: join(ids, ", ") })];

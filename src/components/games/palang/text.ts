@@ -17,53 +17,55 @@ export const setText = (labels: Labels, tags: string[], s: number[]) =>
   s.length === 0 ? labels.emptySet : fill(labels.setText, { items: map(s, (x) => tagOf(tags, x)).join(", ") });
 
 /** "∈" / "∉" and "ada di" / "tidak ada di". */
-const sign = (labels: Labels, v: boolean) => (v ? labels.in : labels.notIn);
-const word = (labels: Labels, v: boolean) => (v ? labels.inWord : labels.notInWord);
+const sign = (labels: Labels, isV: boolean) => (isV ? labels.in : labels.notIn);
+const word = ({ inWord, notInWord }: Labels, isV: boolean) => (isV ? inWord : notInWord);
 
 /** Everything a clue's sentence may name. */
-function clueVars(labels: Labels, tags: string[], truth: Matrix, c: ClueCard) {
+function clueVars(labels: Labels, tags: string[], truth: Matrix, clueCard: ClueCard) {
   const t = (x: number) => tagOf(tags, x);
-  return match(c)
-    .with({ kind: "undang" }, (x) => ({ h: t(x.x), h2: t(x.y), not: !x.v }))
-    .with({ kind: "daftar" }, (x) => ({ h: t(x.x), set: setText(labels, tags, rowSet(truth, x.x)), not: false }))
-    .with({ kind: "jumlah" }, (x) => ({ h: t(x.x), k: x.k, not: false }))
-    .with({ kind: "sama" }, (x) => ({ h: t(x.x), h2: t(x.y), not: false }))
-    .with({ kind: "jika" }, (x) => ({
-      h: t(x.a),
-      h2: t(x.b),
-      in1: sign(labels, x.va),
-      in2: sign(labels, x.vb),
-      word1: word(labels, x.va),
-      word2: word(labels, x.vb),
-      not: false,
+  return match(clueCard)
+    .with({ kind: "undang" }, ({ x, y, v }) => ({ h: t(x), h2: t(y), isNegated: !v }))
+    .with({ kind: "daftar" }, ({ x }) => ({ h: t(x), set: setText(labels, tags, rowSet(truth, x)), isNegated: false }))
+    .with({ kind: "jumlah" }, ({ x, k }) => ({ h: t(x), k, isNegated: false }))
+    .with({ kind: "sama" }, ({ x, y }) => ({ h: t(x), h2: t(y), isNegated: false }))
+    .with({ kind: "jika" }, ({ a, b, va, vb }) => ({
+      h: t(a),
+      h2: t(b),
+      in1: sign(labels, va),
+      in2: sign(labels, vb),
+      word1: word(labels, va),
+      word2: word(labels, vb),
+      isNegated: false,
     }))
-    .with({ kind: "satu" }, (x) => ({ h: t(x.a), h2: t(x.b), not: false }))
-    .with({ kind: "diri" }, (x) => ({ k: x.k, not: false }))
+    .with({ kind: "satu" }, ({ a, b }) => ({ h: t(a), h2: t(b), isNegated: false }))
+    .with({ kind: "diri" }, ({ k }) => ({ k, isNegated: false }))
     .exhaustive();
 }
 
 /** The fact a clue states, as written on its plaque. */
-export function clueFact(labels: Labels, tags: string[], truth: Matrix, c: ClueCard) {
-  const words = labels.clues[c.kind];
-  const { not, ...vars } = clueVars(labels, tags, truth, c);
-  return fill(not ? (words.signNot ?? words.sign) : words.sign, vars);
+export function clueFact(labels: Labels, tags: string[], truth: Matrix, clueCard: ClueCard) {
+  const words = labels.clues[clueCard.kind];
+  const { isNegated, ...vars } = clueVars(labels, tags, truth, clueCard);
+  return fill(isNegated ? (words.signNot ?? words.sign) : words.sign, vars);
 }
 
 /** A clue plaque: the sealed face, or the speaker and the fact. */
-export function clueText(labels: Labels, tags: string[], truth: Matrix, c: ClueCard, open: boolean) {
-  if (c.sealed && !open) return c.kind === "daftar" ? fill(labels.sealList, { h: tagOf(tags, c.x) }) : labels.who[c.who].seal;
-  return fill(labels.clueSign, { who: labels.who[c.who].short, fact: clueFact(labels, tags, truth, c) });
+export function clueText(labels: Labels, tags: string[], truth: Matrix, clueCard: ClueCard, isOpen: boolean) {
+  const { who } = labels;
+  if (clueCard.sealed && !isOpen) return clueCard.kind === "daftar" ? fill(labels.sealList, { h: tagOf(tags, clueCard.x) }) : who[clueCard.who].seal;
+  return fill(labels.clueSign, { who: who[clueCard.who].short, fact: clueFact(labels, tags, truth, clueCard) });
 }
 
 /** What the speaker says when the clue is read (a toast). */
-export function clueSay(labels: Labels, tags: string[], truth: Matrix, c: ClueCard) {
-  const words = labels.clues[c.kind];
-  const { not, ...vars } = clueVars(labels, tags, truth, c);
-  return fill(not ? (words.sayNot ?? words.say) : words.say, { ...vars, who: labels.who[c.who].full });
+export function clueSay(labels: Labels, tags: string[], truth: Matrix, clueCard: ClueCard) {
+  const { clues, who } = labels;
+  const words = clues[clueCard.kind];
+  const { isNegated, ...vars } = clueVars(labels, tags, truth, clueCard);
+  return fill(isNegated ? (words.sayNot ?? words.say) : words.say, { ...vars, who: who[clueCard.who].full });
 }
 
 /** "B ∈ g(B)" or "B ∉ g(B)" in a sentence. */
-export const ownFact = (labels: Labels, h: string, on: boolean) => fill(on ? labels.ownIn : labels.ownOut, { h });
+export const ownFact = ({ ownIn, ownOut }: Labels, h: string, isOn: boolean) => fill(isOn ? ownIn : ownOut, { h });
 
 /** "B ∈ Ā" or "B ∉ Ā" in a sentence. */
-export const abarFact = (labels: Labels, h: string, inside: boolean) => fill(inside ? labels.abarIn : labels.abarOut, { h });
+export const abarFact = ({ abarIn, abarOut }: Labels, h: string, isInside: boolean) => fill(isInside ? abarIn : abarOut, { h });

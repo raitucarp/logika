@@ -35,10 +35,10 @@ export function buildScene(stage: IsoStage, plan: Plan) {
   /** World position of a door (for bursts and floating words). */
   const doorWorld = (door: number) => site.localToWorld(doors.doorPos(door));
 
-  const tick = (dt: number, elapsed: number) => {
-    scenery.tick(dt, elapsed);
-    body.tick(dt, elapsed);
-    doors.tick(dt);
+  const tick = (deltaSeconds: number, elapsed: number) => {
+    scenery.tick(deltaSeconds, elapsed);
+    body.tick(deltaSeconds, elapsed);
+    doors.tick(deltaSeconds);
   };
 
   return {

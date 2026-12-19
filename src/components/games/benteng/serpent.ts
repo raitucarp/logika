@@ -19,30 +19,33 @@ const SPACING = 0.34;
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
 
 export interface SerpentView {
-  group: THREE.Group;
-  update: (unit: Unit, elapsed: number) => void;
+  readonly group: THREE.Group;
+  readonly update: (unit: Unit, elapsed: number) => void;
 }
 
 export function makeSerpentView(unit: Unit, path: PathGeo, palette: GamePalette, kit: BeadKit): SerpentView {
+  const { make, geometry, material } = kit;
+  const { night, paper, nila } = palette;
+  const { label, beads } = unit;
   const group = new THREE.Group();
   const head = new THREE.Group();
-  const skull = makeBlock(0.42, 0.3, 0.42, { color: palette.night, halftone: 0.3 }, 0.12);
+  const skull = makeBlock(0.42, 0.3, 0.42, { color: night, halftone: 0.3 }, 0.12);
   skull.position.y = 0.16;
   const eyes = map([-0.1, 0.1], (dx) => {
-    const eye = kit.make("1", 0.5);
+    const eye = make("1", 0.5);
     eye.rotation.z = Math.PI / 2;
     eye.position.set(dx, 0.4, 0.2);
     return eye;
   });
-  const sign = makeTextSprite(streamPreview(unit.label, unit.beads), { background: palette.paper, border: palette.nila, size: 0.4 });
+  const sign = makeTextSprite(streamPreview(label, beads), { background: paper, border: nila, size: 0.4 });
   sign.position.y = 0.95;
   head.add(skull, ...eyes, markText(sign));
   shadowed(head, true, false);
   group.add(head);
 
-  const byLetter = toPairs(groupBy(range(unit.beads.length), (k) => unit.beads[k]));
+  const byLetter = toPairs(groupBy(range(beads.length), (k) => beads[k]));
   const bodies = map(byLetter, ([letter, indices]) => {
-    const mesh = new THREE.InstancedMesh(kit.geometry(letter), kit.material(letter), indices.length);
+    const mesh = new THREE.InstancedMesh(geometry(letter), material(letter), indices.length);
     mesh.castShadow = true;
     mesh.frustumCulled = false;
     group.add(mesh);
@@ -54,16 +57,16 @@ export function makeSerpentView(unit: Unit, path: PathGeo, palette: GamePalette,
   const turn = new THREE.Quaternion();
   const size = new THREE.Vector3(1.25, 1.25, 1.25);
 
-  const update = (u: Unit, elapsed: number) => {
-    const at = path.at(u.s);
+  const update = (unit: Unit, elapsed: number) => {
+    const at = path.at(unit.s);
     head.position.set(at.x, 0.05 + Math.sin(elapsed * 3) * 0.04, at.z);
     sign.visible = at.x >= SEA_EDGE;
     bodies.forEach(({ mesh, indices }) => {
-      forEach(indices, (k, slot) => {
-        const s = u.s - (k + 1) * SPACING;
-        const p = path.at(s);
-        spot.set(p.x, 0.32 + Math.sin(elapsed * 4 - k * 0.6) * 0.06, p.z);
-        turn.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, elapsed + k * 0.4);
+      forEach(indices, (index, slot) => {
+        const s = unit.s - (index + 1) * SPACING;
+        const tile = path.at(s);
+        spot.set(tile.x, 0.32 + Math.sin(elapsed * 4 - index * 0.6) * 0.06, tile.z);
+        turn.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, elapsed + index * 0.4);
         mesh.setMatrixAt(slot, s < 0 ? HIDDEN : matrix.compose(spot, turn, size));
       });
       mesh.instanceMatrix.needsUpdate = true;

@@ -20,19 +20,19 @@ import type { Labels, Spec } from "./types";
  */
 
 interface ControllerDeps {
-  spec: Spec;
-  labels: Labels;
-  state: SessionState;
-  reasons: Reasons;
-  out: Outcome;
-  flow: Flow;
-  audit: Audit;
-  actions: Actions;
-  refresh: () => void;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly state: SessionState;
+  readonly reasons: Reasons;
+  readonly out: Outcome;
+  readonly flow: Flow;
+  readonly audit: Audit;
+  readonly actions: Actions;
+  readonly refresh: () => void;
 }
 
 export function createController({ spec, labels, state, reasons, out, flow, audit, actions, refresh }: ControllerDeps) {
-  const idle = () => !state.busy && !state.done;
+  const idle = () => !state.isBusy && !state.isDone;
 
   const select = (sel: SessionState["sel"]) => {
     state.sel = sel;
@@ -49,7 +49,7 @@ export function createController({ spec, labels, state, reasons, out, flow, audi
     if (state.phase === "audit") return audit.judgeFig(key);
     if (state.phase === "declare") return declareFirst();
     const home = homeOf(state.houses, key);
-    const sel = state.sel;
+    const { sel } = state;
     if (sel?.fig && sel.fig !== key && home >= 0) return actions.moveTo(sel.fig, home);
     if (sel?.plot !== undefined && home >= 0 && home !== sel.plot) return actions.merge(sel.plot, home);
     if (sel?.fig === key) return deselect();
@@ -61,7 +61,7 @@ export function createController({ spec, labels, state, reasons, out, flow, audi
   const tapPlot = (plot: number) => {
     if (state.phase === "audit") return audit.judgePlot(plot);
     if (state.phase === "declare") return declareFirst();
-    const sel = state.sel;
+    const { sel } = state;
     const house = state.houses[plot];
     if (sel?.fig) return actions.moveTo(sel.fig, plot);
     if (sel?.plot === plot) return deselect();
@@ -71,35 +71,35 @@ export function createController({ spec, labels, state, reasons, out, flow, audi
     out.toast(fill(labels.pickHouse, { house: houseName(labels, house) }), "info");
   };
 
-  const note = (t: Target) => {
-    const text = noteOf(spec, labels, reasons, state, t);
+  const note = (target: Target) => {
+    const text = noteOf(spec, labels, reasons, state, target);
     if (text) out.toast(text, "info");
   };
 
   /** One click (or key) on whatever is under it. */
-  const tap = (t: Target | null) => {
+  const tap = (target: Target | null) => {
     if (!idle()) return;
-    match(t ?? {})
+    match(target ?? {})
       .with({ fig: P.string }, ({ fig }) => tapFig(fig))
       .with({ plot: P.number }, ({ plot }) => tapPlot(plot))
       .with({ line: P.number }, ({ line }) => (state.phase === "place" && line >= 0 ? flow.strike(line) : note({ line })))
       .with({ declare: P.number }, ({ declare }) => flow.declare(declare))
       .with({ action: "check" }, () => (state.phase === "audit" ? audit.approve() : flow.check()))
       .when(
-        (x) => x.rope !== undefined || x.action !== undefined,
-        (x) => note(x)
+        ({ rope, action }) => rope !== undefined || action !== undefined,
+        (otherTarget) => note(otherTarget)
       )
       .otherwise(deselect);
   };
 
   /** Hover moves the marker; resting on something new explains it. */
-  const hoverAt = (t: Target | null) => {
-    const key = targetKey(t);
+  const hoverAt = (target: Target | null) => {
+    const key = targetKey(target);
     if (key === state.hoverKey) return;
     state.hoverKey = key;
-    state.hover = t;
+    state.hover = target;
     refresh();
-    if (t && idle()) note(t);
+    if (target && idle()) note(target);
   };
 
   /** Keyboard: take the next villager at the gate in hand. */

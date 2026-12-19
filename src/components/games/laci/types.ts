@@ -19,55 +19,55 @@ export type RuleKey = "jumlah" | "kali" | "duatiga" | "zigzag";
 
 /** The counter tray: pairs (rows n, columns m), fractions (numerator, denominator) or strings by length. */
 export interface TraySpec {
-  kind: "pasangan" | "pecahan" | "biner";
+  readonly kind: "pasangan" | "pecahan" | "biner";
   /** Rows: n, numerators, or lengths 0 … rows − 1. */
-  rows: number;
+  readonly rows: number;
   /** Columns (ignored for strings: a row of length ℓ has 2^ℓ cells). */
-  cols: number;
+  readonly cols: number;
   /** Cells show their codes from the start (a lookup table). */
-  known?: boolean;
+  readonly known?: boolean;
 }
 
 /** A delivery: items arrive one at a time and each must be put in a drawer. */
 export interface TataStep {
-  kind: "tata";
-  items: string[];
-  call?: string;
+  readonly kind: "tata";
+  readonly items: string[];
+  readonly call?: string;
 }
 
 /** An order from Bu Darmi: an item (open its drawer) or a code (pick its item on the tray). */
 export interface PesanStep {
-  kind: "pesan";
-  ask?: string;
-  code?: number;
-  call?: string;
+  readonly kind: "pesan";
+  readonly ask?: string;
+  readonly code?: number;
+  readonly call?: string;
 }
 
 /** A candidate rule to test: send pairs through it until two share a drawer, or declare it safe. */
 export interface UjiStep {
-  kind: "uji";
-  rule: RuleKey;
+  readonly kind: "uji";
+  readonly rule: RuleKey;
   /** Sends that are free of blemish. */
-  par: number;
-  call?: string;
+  readonly par: number;
+  readonly call?: string;
 }
 
 export type Step = TataStep | PesanStep | UjiStep;
 
 export interface Spec {
-  scheme: Scheme;
+  readonly scheme: Scheme;
   /** Bu Darmi's trust: every mistake costs one; the level is lost at zero. */
-  trust: number;
+  readonly trust: number;
   /** Seconds an order may take before Bu Darmi grows impatient (a blemish). */
-  patience: number;
-  tray?: TraySpec;
+  readonly patience: number;
+  readonly tray?: TraySpec;
   /** "zigzag": every drawer shows its zig-zag pair; "tutup": drawers stay closed until opened right. */
-  rack?: "kosong" | "zigzag" | "tutup";
+  readonly rack?: "kosong" | "zigzag" | "tutup";
   /** Drawers 0 … prefill − 1 start filled by the zig-zag rule. */
-  prefill?: number;
+  readonly prefill?: number;
   /** Light up the short diagonal of the pair being placed. */
-  hint?: boolean;
+  readonly hint?: boolean;
   /** Line under a delivery on the desk (defaults to the scheme's line). */
-  tataHint?: string;
-  steps: Step[];
+  readonly tataHint?: string;
+  readonly steps: Step[];
 }

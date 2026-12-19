@@ -10,16 +10,24 @@ import type { Labels } from "./types";
 
 const FAULT = "#e8c3b6";
 
+interface ShownState {
+  readonly chips: Record<string, string>;
+  faults: string[];
+  marks: string[];
+}
+
 export function createClothMarks(build: ClothBuild, palette: GamePalette, labels: Labels) {
+  const { statusOk, statusBad } = labels;
+  const { paper, sage, soga, ink, inkSoft, gold } = palette;
   const { look, strips, colLabels, rowLabels, chips } = build;
   const { rows } = look.cloth;
-  const shown = { chips: {} as Record<string, string>, faults: [] as string[], marks: [] as string[] };
+  const shown: ShownState = { chips: {}, faults: [], marks: [] };
 
-  const chipLook = (s: Status) =>
-    match(s)
-      .with("ok", () => ({ mark: ` ${labels.statusOk}`, color: palette.paper, background: palette.sage }))
-      .with("bad", () => ({ mark: ` ${labels.statusBad}`, color: palette.paper, background: palette.soga }))
-      .with("open", () => ({ mark: "", color: palette.ink, background: palette.paper }))
+  const chipLook = (status: Status) =>
+    match(status)
+      .with("ok", () => ({ mark: ` ${statusOk}`, color: paper, background: sage }))
+      .with("bad", () => ({ mark: ` ${statusBad}`, color: paper, background: soga }))
+      .with("open", () => ({ mark: "", color: ink, background: paper }))
       .exhaustive();
 
   const setChips = (status: Record<string, Status>) =>
@@ -28,12 +36,12 @@ export function createClothMarks(build: ClothBuild, palette: GamePalette, labels
       const text = `${look.counts?.[row] ?? 0}${l.mark}`;
       if (shown.chips[row] === `${text}${l.background}`) return;
       shown.chips[row] = `${text}${l.background}`;
-      retext(sprite, text, { color: l.color, background: l.background, border: palette.ink, size: look.size.chip });
+      retext(sprite, text, { color: l.color, background: l.background, border: ink, size: look.size.chip });
     });
 
   const setFaults = (found: string[]) => {
     difference(found, shown.faults).forEach((col) => {
-      retext(colLabels[col], `${col} ${labels.statusBad}`, { color: palette.paper, background: palette.soga, border: palette.ink, size: look.size.label });
+      retext(colLabels[col], `${col} ${statusBad}`, { color: paper, background: soga, border: ink, size: look.size.label });
       strips[col]?.material.color.set(FAULT);
     });
     shown.faults = found;
@@ -43,9 +51,9 @@ export function createClothMarks(build: ClothBuild, palette: GamePalette, labels
     if (marked.join() === shown.marks.join()) return;
     shown.marks = marked;
     rows.forEach((row) => {
-      const color = rowLabels[row].userData.color as string | undefined;
-      const on = includes(marked, row);
-      retext(rowLabels[row], on ? `${row} ${labels.statusOk}` : row, { color: palette.paper, background: color ?? palette.inkSoft, border: on ? palette.gold : palette.ink, size: look.size.label });
+      const color: string | undefined = rowLabels[row].userData.color;
+      const isOn = includes(marked, row);
+      retext(rowLabels[row], isOn ? `${row} ${statusOk}` : row, { color: paper, background: color ?? inkSoft, border: isOn ? gold : ink, size: look.size.label });
     });
   };
 

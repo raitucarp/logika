@@ -15,34 +15,36 @@ import { hitBox, label, retext } from "./sprites";
 const ANDESITE = "#8e8a82";
 
 export interface StoneView {
-  id: string;
-  group: THREE.Group;
+  readonly id: string;
+  readonly group: THREE.Group;
   /** Where the stone should rest (site frame). */
-  home: THREE.Vector3;
-  setHeld: (on: boolean) => void;
-  setTag: (text: string | null) => void;
-  tick: (dt: number, elapsed: number) => void;
+  readonly home: THREE.Vector3;
+  readonly setHeld: (isOn: boolean) => void;
+  readonly setTag: (text: string | null) => void;
+  readonly tick: (deltaSeconds: number, elapsed: number) => void;
 }
 
 export function makeStone(id: string, text: string, color: string, palette: GamePalette, view: Look): StoneView {
+  const { plan } = view;
+  const { ink, paper, nila } = palette;
   const group = pickable(new THREE.Group(), { stone: id });
   const body = new THREE.Group();
   const block = makeBlock(0.5, 0.3, 0.5, { color: ANDESITE, halftone: 0.45 }, 0.07);
   const cap = makeBlock(0.38, 0.06, 0.38, { color, halftone: 0.25 }, 0.04);
   cap.position.y = 0.34;
   body.add(block, cap);
-  body.scale.setScalar(view.plan.grid.body);
-  const nameLook = { color: palette.ink, background: palette.paper, border: color, size: view.plan.size };
+  body.scale.setScalar(plan.grid.body);
+  const nameLook = { color: ink, background: paper, border: color, size: plan.size };
   const name = label(text, nameLook);
-  name.position.y = view.plan.grid.labelY;
-  const ring = makeMarker(palette.nila, 0.4);
+  name.position.y = plan.grid.labelY;
+  const ring = makeMarker(nila, 0.4);
   ring.visible = false;
-  ring.scale.setScalar(view.plan.grid.body);
-  const b = view.plan.grid.body;
+  ring.scale.setScalar(plan.grid.body);
+  const b = plan.grid.body;
   group.add(body, name, ring, hitBox(STONE_HIT.w * b, STONE_HIT.h * b, STONE_HIT.d * b));
 
   const home = new THREE.Vector3();
-  const look = { held: false, tagText: "" };
+  const look = { isHeld: false, tagText: "" };
 
   /** The comparison sign joins the name ("a ▼"): there is no room above it. */
   const setTag = (tagText: string | null) => {
@@ -55,19 +57,19 @@ export function makeStone(id: string, text: string, color: string, palette: Game
     id,
     group,
     home,
-    setHeld: (on) => {
-      look.held = on;
-      ring.visible = on;
+    setHeld: (isOn) => {
+      look.isHeld = isOn;
+      ring.visible = isOn;
     },
     setTag,
-    tick: (dt, elapsed) => {
-      const k = 1 - Math.exp(-dt * 9);
-      const lift = look.held ? 0.32 + Math.sin(elapsed * 4) * 0.05 : 0;
+    tick: (deltaSeconds, elapsed) => {
+      const k = 1 - Math.exp(-deltaSeconds * 9);
+      const lift = look.isHeld ? 0.32 + Math.sin(elapsed * 4) * 0.05 : 0;
       group.position.x += (home.x - group.position.x) * k;
       group.position.z += (home.z - group.position.z) * k;
       group.position.y += (home.y + lift - group.position.y) * k;
       ring.position.y = 0.03 - lift;
-      body.rotation.y = look.held ? Math.sin(elapsed * 2.2) * 0.25 : body.rotation.y * (1 - k);
+      body.rotation.y = look.isHeld ? Math.sin(elapsed * 2.2) * 0.25 : body.rotation.y * (1 - k);
     },
   };
 }

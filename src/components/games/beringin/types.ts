@@ -7,72 +7,72 @@ export type { Labels } from "./labels";
 
 /** One knot of the tarombo: a person (or an address) with its true parent. */
 export interface KnotSpec {
-  id: string;
+  readonly id: string;
   /** In-world label (Unicode). Defaults to the id. */
-  label?: string;
+  readonly label?: string;
   /** The knot it grows from (null: the root, standing on the soil). */
-  parent: string | null;
+  readonly parent: string | null;
   /** Prune levels: extra twigs fused into this knot, from these knots. */
-  extra?: string[];
+  readonly extra?: string[];
   /** Prune levels: an aerial root of this (non-root) knot reaching the soil. */
-  ground?: boolean;
+  readonly ground?: boolean;
 }
 
 /** Grow levels: graft every seed onto its parent; the card says who the parent is, or only the ancestors. */
 export interface GrowSpec {
-  cards: "parent" | "ancestors";
+  readonly cards: "parent" | "ancestors";
 }
 
 /** Address trees: {0,1}* ("binary") or ℕ* ("nat", shown up to three successors and "…"). */
 export type Base = "binary" | "nat";
 
 export interface SproutSpec {
-  base: Base;
+  readonly base: Base;
   /** Deepest address shown (deeper growth is hinted with "…"). */
-  depth: number;
+  readonly depth: number;
   /** Addresses (without the leading "s") the young banyan must carry. */
-  orders: string[];
+  readonly orders: string[];
   /** Twigs the player may grow. */
-  budget: number;
+  readonly budget: number;
   /** Panel names of some addresses, e.g. `{ "12": "Raja Pahala" }`. */
-  names?: Record<string, string>;
+  readonly names?: Record<string, string>;
 }
 
 export type TaskSpec =
-  | { kind: "successors" | "parent" | "below"; of: string }
-  | { kind: "branches" }
-  | { kind: "choose"; prompt: string[]; options: string[]; answer: number; notes: string[] };
+  | { readonly kind: "successors" | "parent" | "below"; readonly of: string }
+  | { readonly kind: "branches" }
+  | { readonly kind: "choose"; readonly prompt: string[]; readonly options: string[]; readonly answer: number; readonly notes: string[] };
 
 /** A child seen from Bonar's knot: its symbol, the size of its subtree (or "cut"), and whether fog hides that size. */
 export type KidSpec = [string, number | "inf" | "cut"] | [string, number | "inf" | "cut", "fog"];
 
 export interface StepSpec {
-  kids: KidSpec[];
+  readonly kids: KidSpec[];
 }
 
 export interface ClimbRound {
   /** "konig": climb every step; "wide": infinitely many children, all finite; "finite": a finite tree. */
-  kind: "konig" | "wide" | "finite";
-  base: Base;
-  steps: StepSpec[];
+  readonly kind: "konig" | "wide" | "finite";
+  readonly base: Base;
+  readonly steps: StepSpec[];
 }
 
 export interface ClimbSpec {
-  rounds: ClimbRound[];
-  lanterns: number;
+  readonly rounds: ClimbRound[];
+  readonly lanterns: number;
 }
 
 export interface Spec {
   /** The tarombo of grow, prune and task levels (address levels grow their own). */
-  knots?: KnotSpec[];
-  grow?: GrowSpec;
-  sprout?: SproutSpec;
+  readonly knots?: KnotSpec[];
+  readonly grow?: GrowSpec;
+  readonly sprout?: SproutSpec;
   /** Prune the wild growth first (extra twigs and aerial roots in `knots`). */
-  prune?: boolean;
-  tasks?: TaskSpec[];
-  climb?: ClimbSpec;
+  readonly prune?: boolean;
+  readonly tasks?: TaskSpec[];
+  readonly climb?: ClimbSpec;
   /** Ompung's blessings: every mistake costs one; the level is lost when they run out. */
-  blessings: number;
+  readonly blessings: number;
   /** Most faults for three and for two stars (default `[0, 1]`). */
-  stars?: [number, number];
+  readonly stars?: [number, number];
 }

@@ -1,4 +1,5 @@
 import { find, flatMap } from "lodash-es";
+import { toStars } from "../engine";
 import { matches, sameSlip } from "./slips";
 import type { Slip, Spec } from "./types";
 
@@ -12,40 +13,40 @@ import type { Slip, Spec } from "./types";
 export type How = "computed" | "again" | "reflexive" | "symmetric" | "transitive";
 
 export interface Checked {
-  p: Slip;
-  q: Slip;
-  ok: boolean;
+  readonly p: Slip;
+  readonly q: Slip;
+  readonly isOk: boolean;
 }
 
 export interface Verdict {
-  ok: boolean;
-  how: How;
+  readonly isOk: boolean;
+  readonly how: How;
   /** a + d and c + b. */
-  left: number;
-  right: number;
+  readonly left: number;
+  readonly right: number;
   /** The middle slip of a chain (transitive). */
-  via?: Slip;
+  readonly via?: Slip;
 }
 
-const known = (log: Checked[], p: Slip, q: Slip) =>
-  find(log, (c) => (sameSlip(c.p, p) && sameSlip(c.q, q)) || (sameSlip(c.p, q) && sameSlip(c.q, p)));
+const known = (log: Checked[], slip: Slip, otherSlip: Slip) =>
+  find(log, ({ p, q }) => (sameSlip(p, slip) && sameSlip(q, otherSlip)) || (sameSlip(p, otherSlip) && sameSlip(q, slip)));
 
-const linked = (log: Checked[], p: Slip, q: Slip) => known(log, p, q)?.ok === true;
+const linked = (log: Checked[], slip: Slip, otherSlip: Slip) => known(log, slip, otherSlip)?.isOk === true;
 
-export function check(log: Checked[], p: Slip, q: Slip): Verdict {
-  const sums = { left: p[0] + q[1], right: q[0] + p[1] };
-  const ok = matches(p, q);
-  if (sameSlip(p, q)) return { ok, how: "reflexive", ...sums };
-  const before = find(log, (c) => sameSlip(c.p, p) && sameSlip(c.q, q));
-  if (before) return { ok, how: "again", ...sums };
-  if (known(log, p, q)) return { ok, how: "symmetric", ...sums };
-  const mid = find(flatMap(log, (c) => [c.p, c.q]), (r) => !sameSlip(r, p) && !sameSlip(r, q) && linked(log, p, r) && linked(log, r, q));
-  if (ok && mid) return { ok, how: "transitive", via: mid, ...sums };
-  return { ok, how: "computed", ...sums };
+export function check(log: Checked[], slip: Slip, otherSlip: Slip): Verdict {
+  const sums = { left: slip[0] + otherSlip[1], right: otherSlip[0] + slip[1] };
+  const isOk = matches(slip, otherSlip);
+  if (sameSlip(slip, otherSlip)) return { isOk, how: "reflexive", ...sums };
+  const before = find(log, ({ p, q }) => sameSlip(p, slip) && sameSlip(q, otherSlip));
+  if (before) return { isOk, how: "again", ...sums };
+  if (known(log, slip, otherSlip)) return { isOk, how: "symmetric", ...sums };
+  const mid = find(flatMap(log, ({ p, q }) => [p, q]), (candidateSlip) => !sameSlip(candidateSlip, slip) && !sameSlip(candidateSlip, otherSlip) && linked(log, slip, candidateSlip) && linked(log, candidateSlip, otherSlip));
+  if (isOk && mid) return { isOk, how: "transitive", via: mid, ...sums };
+  return { isOk, how: "computed", ...sums };
 }
 
 /** Only checks that needed the sums count against Mbah Sumi's free checks. */
-export const costs = (v: Verdict) => v.how === "computed";
+export const costs = ({ how }: Verdict) => how === "computed";
 
 export interface Tally {
   moves: number;
@@ -57,7 +58,7 @@ export interface Tally {
 }
 
 /** Care: no mistake, no correction beyond need, no check beyond the free ones. */
-export const careful = (spec: Spec, t: Tally) => t.mistakes === 0 && t.ink <= spec.ink && t.checks <= spec.checks;
+export const careful = ({ ink, checks }: Spec, tally: Tally) => tally.mistakes === 0 && tally.ink <= ink && tally.checks <= checks;
 
 /** One star for winning, one for care, one for staying within the target moves. */
-export const starsFor = (spec: Spec, t: Tally): 1 | 2 | 3 => (1 + (careful(spec, t) ? 1 : 0) + (t.moves <= spec.par ? 1 : 0)) as 1 | 2 | 3;
+export const starsFor = (spec: Spec, tally: Tally): 1 | 2 | 3 => toStars(1 + (careful(spec, tally) ? 1 : 0) + (tally.moves <= spec.par ? 1 : 0));

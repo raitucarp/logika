@@ -13,11 +13,11 @@ import { addAll } from "@/lib/three-add";
  */
 
 export interface Bounds {
-  x0: number;
-  x1: number;
+  readonly x0: number;
+  readonly x1: number;
   /** Behind the boat (the shoreline) and in front of the lowest plank. */
-  zTop: number;
-  zLow: number;
+  readonly zTop: number;
+  readonly zLow: number;
 }
 
 const SAND = "#ddc99d";
@@ -32,11 +32,11 @@ function palm(palette: GamePalette, lean: number) {
   const leafMat = makeRisoMaterial({ color: palette.sage, halftone: 0.45 });
   const leafGeo = new THREE.ConeGeometry(0.13, 1.1, 4);
   leafGeo.scale(1, 1, 0.25);
-  const leaves = map(range(6), (i) => {
+  const leaves = map(range(6), (index) => {
     const leaf = new THREE.Mesh(leafGeo, leafMat);
-    const a = (i / 6) * Math.PI * 2;
-    leaf.position.set(lean * 0.3 + Math.cos(a) * 0.38, 1.95, Math.sin(a) * 0.38);
-    leaf.rotation.set(Math.sin(a) * 1.2, -a, -Math.cos(a) * 1.2, "YXZ");
+    const angle = (index / 6) * Math.PI * 2;
+    leaf.position.set(lean * 0.3 + Math.cos(angle) * 0.38, 1.95, Math.sin(angle) * 0.38);
+    leaf.rotation.set(Math.sin(angle) * 1.2, -angle, -Math.cos(angle) * 1.2, "YXZ");
     return leaf;
   });
   addAll(group, trunk, ...leaves);
@@ -44,10 +44,11 @@ function palm(palette: GamePalette, lean: number) {
 }
 
 function farBoat(palette: GamePalette, ink: string) {
+  const { paper } = palette;
   const group = new THREE.Group();
-  const hull = makeBlock(1.1, 0.1, 0.16, { color: palette.paper, halftone: 0.3 }, 0.05);
+  const hull = makeBlock(1.1, 0.1, 0.16, { color: paper, halftone: 0.3 }, 0.05);
   const floats = makeBlock(0.9, 0.04, 0.6, { color: ink, halftone: 0.3, transparent: true, opacity: 0.6 }, 0.02);
-  const sailMat = makeRisoMaterial({ color: palette.paper, halftone: 0.2 });
+  const sailMat = makeRisoMaterial({ color: paper, halftone: 0.2 });
   sailMat.side = THREE.DoubleSide;
   const sail = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.9), sailMat);
   sail.position.set(0, 0.55, 0);
@@ -68,48 +69,50 @@ function flag(palette: GamePalette, ink: string) {
   return group;
 }
 
-export function buildScenery(b: Bounds, palette: GamePalette) {
+export function buildScenery(bounds: Bounds, palette: GamePalette) {
+  const { nila, water, soga, gold, sage, paperDeep, inkSoft } = palette;
+  const { x1, x0, zLow, zTop } = bounds;
   const group = new THREE.Group();
-  const w = b.x1 - b.x0;
-  const cx = (b.x0 + b.x1) / 2;
-  const sand = makeBlock(w + 14, 0.3, b.zLow - b.zTop + 10, { color: SAND, halftone: 0.3 }, 0.2);
-  sand.position.set(cx, -0.31, (b.zTop + b.zLow) / 2 + 3);
-  const wet = makeBlock(w + 14, 0.3, 0.9, { color: WET, halftone: 0.35 }, 0.1);
-  wet.position.set(cx, -0.34, b.zTop - 2.4);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(w + 40, 30), makeWaterMaterial(palette.nila, palette.water, 1));
+  const width = x1 - x0;
+  const cx = (x0 + x1) / 2;
+  const sand = makeBlock(width + 14, 0.3, zLow - zTop + 10, { color: SAND, halftone: 0.3 }, 0.2);
+  sand.position.set(cx, -0.31, (zTop + zLow) / 2 + 3);
+  const wet = makeBlock(width + 14, 0.3, 0.9, { color: WET, halftone: 0.35 }, 0.1);
+  wet.position.set(cx, -0.34, zTop - 2.4);
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(width + 40, 30), makeWaterMaterial(nila, water, 1));
   sea.rotation.x = -Math.PI / 2;
-  sea.position.set(cx, -0.1, b.zTop - 17);
-  const boats = map([palette.soga, palette.gold, palette.sage], (ink, i) => {
-    const fb = farBoat(palette, ink);
-    fb.position.set(b.x0 + (w * (i + 0.5)) / 3, -0.05, b.zTop - 4 - i * 1.6);
-    return fb;
+  sea.position.set(cx, -0.1, zTop - 17);
+  const boats = map([soga, gold, sage], (ink, index) => {
+    const group = farBoat(palette, ink);
+    group.position.set(x0 + (width * (index + 0.5)) / 3, -0.05, zTop - 4 - index * 1.6);
+    return group;
   });
-  const palms = map([b.x0 - 0.2, b.x0 - 1.4, b.x1 + 0.2, b.x1 + 1.4], (x, i) => {
-    const p = palm(palette, i % 2 ? 1 : -1);
-    p.position.set(x, 0, b.zTop - 0.6 + (i % 2) * (b.zLow - b.zTop) * 0.45);
-    return p;
+  const palms = map([x0 - 0.2, x0 - 1.4, x1 + 0.2, x1 + 1.4], (x, index) => {
+    const group = palm(palette, index % 2 ? 1 : -1);
+    group.position.set(x, 0, zTop - 0.6 + (index % 2) * (zLow - zTop) * 0.45);
+    return group;
   });
-  const flags = map([palette.soga, palette.gold, palette.nila], (ink, i) => {
-    const f = flag(palette, ink);
-    f.position.set(b.x1 + 0.9, 0, b.zTop + 0.8 + i * 0.9);
-    return f;
+  const flags = map([soga, gold, nila], (ink, index) => {
+    const group = flag(palette, ink);
+    group.position.set(x1 + 0.9, 0, zTop + 0.8 + index * 0.9);
+    return group;
   });
-  const ramli = makeFigure(palette.soga, palette.paperDeep);
-  ramli.position.set(b.x0 + 0.9, 0, b.zTop + 0.2);
-  const indah = makeFigure(palette.nila, palette.gold);
-  indah.position.set(b.x0 + 0.8, 0, (b.zTop + b.zLow) / 2 + 0.6);
-  const haruna = makeFigure(palette.inkSoft, palette.ink);
-  haruna.position.set(b.x1 + 0.3, 0, (b.zTop + b.zLow) / 2 + 1);
-  [ramli, indah, haruna].forEach((f) => {
-    f.scale.setScalar(0.9);
-    f.traverse((o) => (o.castShadow = false));
+  const ramli = makeFigure(soga, paperDeep);
+  ramli.position.set(x0 + 0.9, 0, zTop + 0.2);
+  const indah = makeFigure(nila, gold);
+  indah.position.set(x0 + 0.8, 0, (zTop + zLow) / 2 + 0.6);
+  const haruna = makeFigure(inkSoft, palette.ink);
+  haruna.position.set(x1 + 0.3, 0, (zTop + zLow) / 2 + 1);
+  [ramli, indah, haruna].forEach((group) => {
+    group.scale.setScalar(0.9);
+    group.traverse((node) => (node.castShadow = false));
   });
   addAll(group, sand, wet, sea, ...boats, ...palms, ...flags, ramli, indah, haruna);
 
   const tick = (elapsed: number) => {
-    boats.forEach((fb, i) => {
-      fb.position.x = b.x0 + (w * (i + 0.5)) / 3 + Math.sin(elapsed * 0.15 + i * 2) * 1.2;
-      fb.rotation.z = Math.sin(elapsed * 1.3 + i) * 0.05;
+    boats.forEach(({ position, rotation }, index) => {
+      position.x = x0 + (width * (index + 0.5)) / 3 + Math.sin(elapsed * 0.15 + index * 2) * 1.2;
+      rotation.z = Math.sin(elapsed * 1.3 + index) * 0.05;
     });
     ramli.rotation.y = 0.8 + Math.sin(elapsed * 0.5) * 0.3;
     indah.rotation.y = 1.8 + Math.sin(elapsed * 0.6 + 1) * 0.25;

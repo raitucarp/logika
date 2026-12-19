@@ -14,62 +14,63 @@ import type { Rel, RoundSpec } from "./types";
 export type SlipKind = "rule" | "card" | "law" | "diag" | "decoy";
 
 export interface Slip {
-  kind: SlipKind;
+  readonly kind: SlipKind;
   /** `[x, y]` for rule, diag and decoy slips; `[x, x]` for a card. */
-  pair: [string, string];
-  rel: Rel;
+  readonly pair: [string, string];
+  readonly rel: Rel;
   /** Law slips: the line itself. */
-  line?: string;
+  readonly line?: string;
 }
 
 export interface RoundInfo {
-  spec: RoundSpec;
-  order: Order;
-  par: number | null;
-  impossible: boolean;
-  slips: Slip[];
-  basket: Slip[];
-  label: (id: string) => string;
-  glyph: (rel: Rel) => string;
+  readonly spec: RoundSpec;
+  readonly order: Order;
+  readonly par: number | null;
+  readonly isImpossible: boolean;
+  readonly slips: Slip[];
+  readonly basket: Slip[];
+  readonly label: (id: string) => string;
+  readonly glyph: (rel: Rel) => string;
 }
 
-const lontarOf = (r: RoundSpec): Slip[] =>
-  match(r.relation)
-    .with("list", () => map(r.rules ?? [], ([x, rel, y]): Slip => ({ kind: x === y ? "diag" : "rule", pair: [x, y], rel })))
-    .with("cards", () => map(r.stones, (s): Slip => ({ kind: "card", pair: [s.id, s.id], rel: "<" })))
-    .otherwise(() => map(r.law ?? [], (line): Slip => ({ kind: "law", pair: ["", ""], rel: "≤", line })));
+const lontarOf = (round: RoundSpec): Slip[] =>
+  match(round.relation)
+    .with("list", () => map(round.rules ?? [], ([x, rel, y]): Slip => ({ kind: x === y ? "diag" : "rule", pair: [x, y], rel })))
+    .with("cards", () => map(round.stones, ({ id }): Slip => ({ kind: "card", pair: [id, id], rel: "<" })))
+    .otherwise(() => map(round.law ?? [], (line): Slip => ({ kind: "law", pair: ["", ""], rel: "≤", line })));
 
 /** Close rounds: every x ≤ x plus the decoys, shuffled the same way every time. */
-const basketOf = (r: RoundSpec): Slip[] =>
-  r.ledger !== "close"
+const basketOf = (round: RoundSpec): Slip[] =>
+  round.ledger !== "close"
     ? []
     : sortBy(
         [
-          ...map(r.stones, (s): Slip => ({ kind: "diag", pair: [s.id, s.id], rel: "≤" })),
-          ...map(r.decoys ?? [], (pair): Slip => ({ kind: "decoy", pair, rel: "≤" })),
+          ...map(round.stones, ({ id }): Slip => ({ kind: "diag", pair: [id, id], rel: "≤" })),
+          ...map(round.decoys ?? [], (pair): Slip => ({ kind: "decoy", pair, rel: "≤" })),
         ],
-        (s) => `${s.pair[1]}${s.pair[0]}`
+        ({ pair }) => `${pair[1]}${pair[0]}`
       );
 
-export function roundInfo(r: RoundSpec): RoundInfo {
-  const order = makeOrder(map(r.stones, "id"), r.kind, edgesOf(r));
-  const [strict, loose] = r.glyphs ?? ["<", "≤"];
+export function roundInfo(round: RoundSpec): RoundInfo {
+  const { kind, glyphs, width } = round;
+  const order = makeOrder(map(round.stones, "id"), kind, edgesOf(round));
+  const [strict, loose] = glyphs ?? ["<", "≤"];
   return {
-    spec: r,
+    spec: round,
     order,
-    par: minHeight(order, r.width),
-    impossible: impossible(order),
-    slips: lontarOf(r),
-    basket: basketOf(r),
-    label: (id) => find(r.stones, { id })?.label ?? id,
+    par: minHeight(order, width),
+    isImpossible: impossible(order),
+    slips: lontarOf(round),
+    basket: basketOf(round),
+    label: (id) => find(round.stones, { id })?.label ?? id,
     glyph: (rel) => (rel === "<" ? strict : loose),
   };
 }
 
 /** Diagonal slips still on the lontar (strip rounds). */
-export const unburned = (info: RoundInfo, burned: number[]) =>
-  filter(map(info.slips, (s, i) => ({ s, i })), ({ s, i }) => s.kind === "diag" && !burned.includes(i));
+export const unburned = ({ slips }: RoundInfo, burned: number[]) =>
+  filter(map(slips, (slip, index) => ({ s: slip, i: index })), ({ s, i }) => s.kind === "diag" && !burned.includes(i));
 
 /** Diagonal slips still in the basket (close rounds). */
 export const unadded = (info: RoundInfo, added: number[]) =>
-  filter(map(info.basket, (s, i) => ({ s, i })), ({ s, i }) => s.kind === "diag" && !added.includes(i));
+  filter(map(info.basket, (slip, index) => ({ s: slip, i: index })), ({ s, i }) => s.kind === "diag" && !added.includes(i));

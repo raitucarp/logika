@@ -20,60 +20,63 @@ import { addAll } from "@/lib/three-add";
 export type KidState = "open" | "fog" | "cut" | "dead";
 
 export interface KidLook {
-  label: string;
-  chip: string;
-  state: KidState;
+  readonly label: string;
+  readonly chip: string;
+  readonly state: KidState;
 }
 
 export interface KidRow {
-  group: THREE.Group;
-  knots: (KnotView | null)[];
-  twigs: TwigView[];
-  spots: THREE.Vector3[];
+  readonly group: THREE.Group;
+  readonly knots: (KnotView | null)[];
+  readonly twigs: TwigView[];
+  readonly spots: THREE.Vector3[];
 }
 
 const STUMP = "#8f8577";
 
-export const kidSpot = (look: ClimbLook, cur: THREE.Vector3, i: number, n: number) => new THREE.Vector3(cur.x + (i - (n - 1) / 2) * look.dx, cur.y + look.dy, 0);
+export const kidSpot = ({ dx, dy }: ClimbLook, { x, y }: THREE.Vector3, index: number, n: number) => new THREE.Vector3(x + (index - (n - 1) / 2) * dx, y + dy, 0);
 
-export function buildKids(look: ClimbLook, cur: THREE.Vector3, kids: KidLook[], wide: boolean, palette: GamePalette, ui: number): KidRow {
+export function buildKids(look: ClimbLook, current: THREE.Vector3, kids: KidLook[], isWide: boolean, palette: GamePalette, ui: number): KidRow {
+  const { ink, paperDeep, inkSoft, paper, nila } = palette;
+  const { nameY, lift, dy } = look;
   const group = new THREE.Group();
-  const n = kids.length + (wide ? 1 : 0);
-  const spots = map(kids, (_, i) => kidSpot(look, cur, i, n));
-  const twigs = map(spots, (s, i) => {
-    const cut = kids[i].state === "cut";
-    const end = cut ? cur.clone().lerp(s, 0.45) : s.clone().setY(s.y - 0.2);
-    return makeTwig(`kid${i}`, cur.clone().setY(cur.y + 0.1), end, { radius: 0.07 });
+  const n = kids.length + (isWide ? 1 : 0);
+  const spots = map(kids, (_, index) => kidSpot(look, current, index, n));
+  const twigs = map(spots, (spot, index) => {
+    const isCut = kids[index].state === "cut";
+    const end = isCut ? current.clone().lerp(spot, 0.45) : spot.clone().setY(spot.y - 0.2);
+    return makeTwig(`kid${index}`, current.clone().setY(current.y + 0.1), end, { radius: 0.07 });
   });
-  const knots = map(kids, (k, i) => {
-    if (k.state === "cut") return null;
-    const name = look.nameY + look.lift(i, n);
-    const view = makeKnot(`kid${i}`, k.label, spots[i], palette, ui, { kid: i }, { name, tag: name + look.chip });
-    view.setDim(k.state === "dead");
-    const tone = match(k.state)
-      .with("fog", () => ({ color: palette.ink, background: palette.paperDeep, border: palette.inkSoft }))
-      .with("dead", () => ({ color: palette.paper, background: palette.inkSoft, border: palette.ink }))
-      .otherwise(() => ({ color: palette.paper, background: palette.nila, border: palette.ink }));
-    const chip = pickable(label(k.chip, { ...tone, size: TEXT.chip * ui }), k.state === "fog" ? { reveal: i } : { kid: i });
+  const knots = map(kids, (kidLook, index) => {
+    const { state } = kidLook;
+    if (state === "cut") return null;
+    const name = nameY + lift(index, n);
+    const view = makeKnot(`kid${index}`, kidLook.label, spots[index], palette, ui, { kid: index }, { name, tag: name + look.chip });
+    view.setDim(state === "dead");
+    const tone = match(state)
+      .with("fog", () => ({ color: ink, background: paperDeep, border: inkSoft }))
+      .with("dead", () => ({ color: paper, background: inkSoft, border: ink }))
+      .otherwise(() => ({ color: paper, background: nila, border: ink }));
+    const chip = pickable(label(kidLook.chip, { ...tone, size: TEXT.chip * ui }), state === "fog" ? { reveal: index } : { kid: index });
     chip.position.set(0, name + look.chip, 0);
     view.group.add(chip);
     group.add(view.group);
     return view;
   });
   const stubs = map(
-    filter(range(kids.length), (i) => kids[i].state !== "cut"),
-    (i) => makeTwig(`stub${i}`, spots[i].clone().setY(spots[i].y + 0.95), spots[i].clone().add(new THREE.Vector3(i % 2 ? 0.3 : -0.3, 1.7, 0)), { radius: 0.05 })
+    filter(range(kids.length), (index) => kids[index].state !== "cut"),
+    (index) => makeTwig(`stub${index}`, spots[index].clone().setY(spots[index].y + 0.95), spots[index].clone().add(new THREE.Vector3(index % 2 ? 0.3 : -0.3, 1.7, 0)), { radius: 0.05 })
   );
   const stumps = map(
-    filter(range(kids.length), (i) => kids[i].state === "cut"),
-    (i) => {
-      const s = label(kids[i].chip, { color: palette.paper, background: STUMP, border: palette.ink, size: TEXT.chip * ui });
-      s.position.copy(cur.clone().lerp(spots[i], 0.55)).setY(cur.y + look.dy * 0.55 + 0.35);
-      return s;
+    filter(range(kids.length), (index) => kids[index].state === "cut"),
+    (index) => {
+      const sprite = label(kids[index].chip, { color: paper, background: STUMP, border: ink, size: TEXT.chip * ui });
+      sprite.position.copy(current.clone().lerp(spots[index], 0.55)).setY(current.y + dy * 0.55 + 0.35);
+      return sprite;
     }
   );
-  const dots = wide ? [label("…", { color: palette.inkSoft, background: palette.paper, size: TEXT.title * ui })] : [];
-  dots.forEach((d) => d.position.copy(kidSpot(look, cur, kids.length, n)));
+  const dots = isWide ? [label("…", { color: inkSoft, background: paper, size: TEXT.title * ui })] : [];
+  dots.forEach(({ position }) => position.copy(kidSpot(look, current, kids.length, n)));
   addAll(group, ...map([...twigs, ...stubs], "group"), ...stumps, ...dots);
   return { group, knots, twigs: [...twigs, ...stubs], spots };
 }
@@ -82,15 +85,16 @@ export const dropRow = (row: KidRow | null) => row && dropObject(row.group);
 
 /** Drifting bands of mist above the row of children. */
 export function makeFog(palette: GamePalette, look: ClimbLook) {
-  const width = look.fogWidth;
+  const { fogWidth, dy, fog } = look;
+  const width = fogWidth;
   const group = new THREE.Group();
-  const bands = map([0, 1, 2], (i) => {
-    const mat = makeRisoMaterial({ color: palette.paper, transparent: true, opacity: 0.82 - i * 0.12, halftone: 0.15 });
-    const band = new THREE.Mesh(new THREE.BoxGeometry(width - i * 0.6, 0.55, 0.05), mat);
-    band.position.set(0, CLIMB.y + look.dy + look.fog + i * 0.42, 0.4 - i * 0.2);
+  const bands = map([0, 1, 2], (index) => {
+    const material = makeRisoMaterial({ color: palette.paper, transparent: true, opacity: 0.82 - index * 0.12, halftone: 0.15 });
+    const band = new THREE.Mesh(new THREE.BoxGeometry(width - index * 0.6, 0.55, 0.05), material);
+    band.position.set(0, CLIMB.y + dy + fog + index * 0.42, 0.4 - index * 0.2);
     band.userData.noFrame = true;
     return band;
   });
   addAll(group, ...bands);
-  return { group, tick: (elapsed: number) => bands.forEach((b, i) => (b.position.x = Math.sin(elapsed * 0.3 + i * 1.7) * 0.35)) };
+  return { group, tick: (elapsed: number) => bands.forEach(({ position }, index) => (position.x = Math.sin(elapsed * 0.3 + index * 1.7) * 0.35)) };
 }

@@ -11,22 +11,23 @@ import type { Pan } from "./types";
  */
 
 export interface Goal {
-  goal?: number;
-  flags?: Pan[];
+  readonly goal?: number;
+  readonly flags?: Pan[];
 }
 
 const BUDGET = 40000;
 
-function search(c: StepContext, g: Goal, pans: Pan[], left: { nodes: number }): boolean {
-  if (goalMet(c.path, g.goal, g.flags)) return true;
+function search(stepContext: StepContext, goal: Goal, pans: Pan[], left: { nodes: number }): boolean {
+  if (goalMet(stepContext.path, goal.goal, goal.flags)) return true;
   left.nodes -= 1;
   if (left.nodes <= 0) return false;
-  return some(legalSteps(c, pans), (p) => search({ ...c, path: [...c.path, p] }, g, pans, left));
+  return some(legalSteps(stepContext, pans), (pan) => search({ ...stepContext, path: [...stepContext.path, pan] }, goal, pans, left));
 }
 
 /** Can the goal still be reached without undoing anything? */
-export function solvable(c: StepContext, g: Goal) {
-  return search(c, g, windowPans(c.rows, c.cols), { nodes: BUDGET });
+export function solvable(stepContext: StepContext, goal: Goal) {
+  const { rows, cols } = stepContext;
+  return search(stepContext, goal, windowPans(rows, cols), { nodes: BUDGET });
 }
 
 /**
@@ -34,15 +35,16 @@ export function solvable(c: StepContext, g: Goal) {
  * Hasan's endless round the safe step walks on along the lane, and past
  * the last visible pan, off the edge.
  */
-export function hintStep(c: StepContext, g: Goal): Pan | null {
-  const pans = windowPans(c.rows, c.cols);
-  if (c.trap) {
-    const ghost = edgeGhost(c.lanes, c.rows, c.cols);
-    if (judgeStep(c, ghost).kind === "trap") return ghost;
-    const [n, m] = headOf(c.path);
-    const next: Pan = c.lanes === "cols" ? [n + 1, m] : [n, m + 1];
-    return judgeStep(c, next).kind === "ok" ? next : null;
+export function hintStep(stepContext: StepContext, goal: Goal): Pan | null {
+  const { rows, cols, trap } = stepContext;
+  const pans = windowPans(rows, cols);
+  if (trap) {
+    const ghost = edgeGhost(stepContext.lanes, rows, cols);
+    if (judgeStep(stepContext, ghost).kind === "trap") return ghost;
+    const [n, m] = headOf(stepContext.path);
+    const next: Pan = stepContext.lanes === "cols" ? [n + 1, m] : [n, m + 1];
+    return judgeStep(stepContext, next).kind === "ok" ? next : null;
   }
   const left = { nodes: BUDGET };
-  return find(legalSteps(c, pans), (p) => search({ ...c, path: [...c.path, p] }, g, pans, left)) ?? null;
+  return find(legalSteps(stepContext, pans), (pan) => search({ ...stepContext, path: [...stepContext.path, pan] }, goal, pans, left)) ?? null;
 }

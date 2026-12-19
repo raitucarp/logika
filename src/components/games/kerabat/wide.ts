@@ -11,10 +11,11 @@ import type { Labels, Spec } from "./types";
  * corners at the left, with the gate queue running right from the stair.
  */
 export function makeWideLayout(spec: Spec, labels: Labels, ui: number, measure: Measure): Layout {
+  const { plots } = spec;
   const stacks = serviceStacks(spec, labels, ui, measure);
-  const m = metricsOf(spec, labels, ui, measure, 0);
-  const housesW = spec.plots * m.cell;
-  const cellH = m.signTop - m.cellBottom;
+  const metrics = metricsOf(spec, labels, ui, measure, 0);
+  const housesW = plots * metrics.cell;
+  const cellH = metrics.signTop - metrics.cellBottom;
   const board = boardGrid(spec, labels, ui, measure, Infinity, cellH);
   const left = -housesW / 2;
   const boardX = housesW / 2 + 2 * ROW_GAP + board.width / 2;
@@ -23,15 +24,15 @@ export function makeWideLayout(spec: Spec, labels: Labels, ui: number, measure: 
   const corner = stacks.width + 0.2;
   const service = stacks.place([left + corner / 2, left + 1.5 * corner], frontTop);
   const qLeft = left + 2 * corner + GAP;
-  const queue = queueOf(m, qLeft + m.nameW / 2, 1, right - qLeft, frontTop);
+  const queue = queueOf(metrics, qLeft + metrics.nameW / 2, 1, right - qLeft, frontTop);
   const plan: Plan = {
-    plot: (i) => ({ sx: (i - (spec.plots - 1) / 2) * m.cell, sy: -m.signTop }),
+    plot: (index) => ({ sx: (index - (plots - 1) / 2) * metrics.cell, sy: -metrics.signTop }),
     board: { sx: boardX, sy: -board.height - board.base },
     grid: board.grid,
     service,
     queue,
     box: { sx0: left, sx1: right, sy0: Math.min(queue.bottom, service.bottom), sy1: 0 },
-    hill: true,
+    isHill: true,
   };
-  return layoutOf(spec, m, plan, stacks);
+  return layoutOf(spec, metrics, plan, stacks);
 }

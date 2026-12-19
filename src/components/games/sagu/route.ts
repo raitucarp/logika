@@ -6,6 +6,11 @@ import { journey } from "./paths";
 import type { Plan } from "./plan";
 import type { Station } from "./station";
 
+interface RouteViewHeld {
+  key: string;
+  strips: THREE.Object3D[];
+}
+
 /**
  * The chosen order's line drawn on the walkway: a gold strip from the jetty
  * through each station in visiting order to the house (or the pot), and on
@@ -13,16 +18,17 @@ import type { Station } from "./station";
  * twice). The first click is step 1: the innermost function of g ∘ f.
  */
 export function createRouteView(plan: Plan, palette: GamePalette, stations: Record<string, Station>) {
+  const { gold } = palette;
   const group = new THREE.Group();
-  const mat = makeRisoMaterial({ color: palette.gold, emissive: palette.gold, emissiveIntensity: 0.35, halftone: 0.1 });
-  const held = { key: "", strips: [] as THREE.Object3D[] };
+  const material = makeRisoMaterial({ color: gold, emissive: gold, emissiveIntensity: 0.35, halftone: 0.1 });
+  const held: RouteViewHeld = { key: "", strips: [] };
 
-  const strip = (a: THREE.Vector3, b: THREE.Vector3) => {
-    const len = a.distanceTo(b);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.02, len + 0.12), mat);
-    m.position.copy(a).add(b).multiplyScalar(0.5).setY(0.03);
-    m.lookAt(new THREE.Vector3(b.x, 0.03, b.z));
-    return m;
+  const strip = (point: THREE.Vector3, otherPoint: THREE.Vector3) => {
+    const length = point.distanceTo(otherPoint);
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.02, length + 0.12), material);
+    mesh.position.copy(point).add(otherPoint).multiplyScalar(0.5).setY(0.03);
+    mesh.lookAt(new THREE.Vector3(otherPoint.x, 0.03, otherPoint.z));
+    return mesh;
   };
 
   /** Draws the line (route in visiting order; pot when the end is known). */
@@ -30,16 +36,16 @@ export function createRouteView(plan: Plan, palette: GamePalette, stations: Reco
     const key = join([...route, pot ?? ""], "|");
     if (key === held.key) return;
     held.key = key;
-    held.strips.forEach((m) => {
-      m.removeFromParent();
-      if (m instanceof THREE.Mesh) m.geometry.dispose();
+    held.strips.forEach((strip) => {
+      strip.removeFromParent();
+      if (strip instanceof THREE.Mesh) strip.geometry.dispose();
     });
     const legs = route.length ? journey(plan, route, pot) : [];
-    held.strips = flatMap(legs, (pts) => flatMap(tail(pts), (p, i) => (p.distanceTo(pts[i]) > 0.01 ? [strip(pts[i], p)] : [])));
+    held.strips = flatMap(legs, (pts) => flatMap(tail(pts), (point, index) => (point.distanceTo(pts[index]) > 0.01 ? [strip(pts[index], point)] : [])));
     if (held.strips.length) group.add(...held.strips);
-    forEach(stations, (st, id) => {
-      const steps = flatMap(route, (r, i) => (r === id ? [String(i + 1)] : []));
-      st.setChip(join(steps, " · "));
+    forEach(stations, ({ setChip }, id) => {
+      const steps = flatMap(route, (r, index) => (r === id ? [String(index + 1)] : []));
+      setChip(join(steps, " · "));
     });
   };
 

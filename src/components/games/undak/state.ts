@@ -11,12 +11,12 @@ export type Phase = "strip" | "build" | "close" | "settled";
 
 /** What a pointer (or the keyboard) can point at. */
 export interface Target {
-  stone?: string;
-  terrace?: number;
-  slip?: number;
-  basket?: number;
-  action?: "gong";
-  elder?: boolean;
+  readonly stone?: string;
+  readonly terrace?: number;
+  readonly slip?: number;
+  readonly basket?: number;
+  readonly action?: "gong";
+  readonly elder?: boolean;
 }
 
 export interface SessionState {
@@ -38,13 +38,13 @@ export interface SessionState {
   built: number;
   low: number;
   time: number | null;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
-export const phaseFor = (info: RoundInfo): Phase => (info.spec.ledger === "strip" ? "strip" : "build");
+export const phaseFor = ({ spec }: RoundInfo): Phase => (spec.ledger === "strip" ? "strip" : "build");
 
-export const createState = (spec: Spec, first: RoundInfo): SessionState => ({
+export const createState = ({ blessings, time }: Spec, first: RoundInfo): SessionState => ({
   round: 0,
   phase: phaseFor(first),
   placed: {},
@@ -53,41 +53,43 @@ export const createState = (spec: Spec, first: RoundInfo): SessionState => ({
   burned: [],
   added: [],
   hover: null,
-  blessings: spec.blessings,
+  blessings,
   mistakes: 0,
   built: 0,
   low: 0,
-  time: spec.time ?? null,
-  busy: false,
-  done: false,
+  time: time ?? null,
+  isBusy: false,
+  isDone: false,
 });
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.stone === b.stone && a.terrace === b.terrace && a.slip === b.slip && a.basket === b.basket && a.action === b.action && a.elder === b.elder;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.stone === otherTarget.stone && target.terrace === otherTarget.terrace && target.slip === otherTarget.slip && target.basket === otherTarget.basket && target.action === otherTarget.action && target.elder === otherTarget.elder;
 
 export const clock = (seconds: number) => {
   const s = Math.max(0, Math.ceil(seconds));
   return `${Math.floor(s / 60)}:${padStart(String(s % 60), 2, "0")}`;
 };
 
-const phaseLabel = (labels: Labels, phase: Phase) =>
+const phaseLabel = ({ phaseStrip, phaseBuild, phaseClose, phaseDone }: Labels, phase: Phase) =>
   match(phase)
-    .with("strip", () => labels.phaseStrip)
-    .with("build", () => labels.phaseBuild)
-    .with("close", () => labels.phaseClose)
-    .with("settled", () => labels.phaseDone)
+    .with("strip", () => phaseStrip)
+    .with("build", () => phaseBuild)
+    .with("close", () => phaseClose)
+    .with("settled", () => phaseDone)
     .exhaustive();
 
 export function hudItems(spec: Spec, info: RoundInfo, state: SessionState, labels: Labels): HudItem[] {
-  const h = heightOf(state.placed);
-  const par = info.par;
+  const { hudBless, hudHeight, none, hudStones, hudRound, hudPhase, hudTime, hudHold } = labels;
+  const { rounds } = spec;
+  const height = heightOf(state.placed);
+  const { par, label } = info;
   return compact([
-    { label: labels.hudBless, value: `${state.blessings}/${spec.blessings}`, tone: state.blessings <= 1 ? "bad" : "default" },
-    { label: labels.hudHeight, value: `${h}/${par ?? labels.none}`, tone: par !== null && h > par ? "warn" : "default" },
-    { label: labels.hudStones, value: `${keys(state.placed).length}/${info.spec.stones.length}` },
-    spec.rounds.length > 1 ? { label: labels.hudRound, value: `${state.round + 1}/${spec.rounds.length}` } : null,
-    info.spec.ledger ? { label: labels.hudPhase, value: phaseLabel(labels, state.phase) } : null,
-    state.time !== null ? { label: labels.hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" } : null,
-    { label: labels.hudHold, value: state.held ? info.label(state.held) : labels.none, tone: state.held ? "good" : "default" },
+    { label: hudBless, value: `${state.blessings}/${spec.blessings}`, tone: state.blessings <= 1 ? "bad" : "default" },
+    { label: hudHeight, value: `${height}/${par ?? none}`, tone: par !== null && height > par ? "warn" : "default" },
+    { label: hudStones, value: `${keys(state.placed).length}/${info.spec.stones.length}` },
+    rounds.length > 1 ? { label: hudRound, value: `${state.round + 1}/${rounds.length}` } : null,
+    info.spec.ledger ? { label: hudPhase, value: phaseLabel(labels, state.phase) } : null,
+    state.time !== null ? { label: hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" } : null,
+    { label: hudHold, value: state.held ? label(state.held) : none, tone: state.held ? "good" : "default" },
   ] satisfies (HudItem | null)[]);
 }

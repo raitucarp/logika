@@ -6,7 +6,8 @@ import { makeCard, type CardText } from "./card";
 import { screenBox } from "./frame";
 import { extentsOf, FLOOR, SITE_TURN, TOOL_DX } from "./layout";
 import type { OrderInfo } from "./order";
-import { makePegboard, type Pegboard } from "./pegboard";
+import { makePegboard } from "./pegboard";
+import type { SceneLayer } from "./scene-layer";
 import { orderPieces, spotsFor, type Wide } from "./place";
 import type { PortraitPlan } from "./plan";
 import { buildScenery } from "./scenery";
@@ -22,6 +23,7 @@ import type { Labels, Spec } from "./types";
  * the portrait plan (larger text, card above the bench, stations below).
  */
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+  const { antarSign, uraiSign, ferrySign, rackSign } = labels;
   const { palette, root } = stage;
   const ext = extentsOf(spec);
   const site = new THREE.Group();
@@ -29,8 +31,8 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   root.add(site);
 
   const card = makeCard(palette, ext.w, ext.d);
-  const antar = makeButton(labels.antarSign, palette.sage, palette, { action: "antar" });
-  const urai = makeButton(labels.uraiSign, palette.clay, palette, { action: "urai" });
+  const antar = makeButton(antarSign, palette.sage, palette, { action: "antar" });
+  const urai = makeButton(uraiSign, palette.clay, palette, { action: "urai" });
   const signOpts = { color: palette.paper, background: palette.ink, border: palette.gold, size: 0.32 };
   const aOpts = { color: palette.paper, background: palette.nila, border: palette.ink, size: 0.28 };
   const benchSign = label(" ", signOpts);
@@ -39,16 +41,16 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   hover.visible = false;
   site.add(card.group, antar.group, urai.group, benchSign, aSign, hover);
 
-  const layer = {
-    plan: null as PortraitPlan | null,
-    wide: { k: 1, toolDx: TOOL_DX, toolX0: 0 } as Wide,
+  const layer: SceneLayer = {
+    plan: null,
+    wide: { k: 1, toolDx: TOOL_DX, toolX0: 0 },
     spots: spotsFor(ext, null, { k: 1, toolDx: TOOL_DX, toolX0: 0 }),
-    scenery: null as ReturnType<typeof buildScenery> | null,
+    scenery: null,
     rack: new THREE.Group(),
     boardKey: "",
-    bench: null as Pegboard | null,
+    bench: null,
     group: new THREE.Group(),
-    stations: [] as Piece[],
+    stations: [],
     spools: new Map<string, Piece>(),
   };
   site.add(layer.group);
@@ -58,7 +60,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const setOrder = (info: OrderInfo, text: CardText) => {
     if (info.boardKey !== layer.boardKey || !layer.bench) {
       if (layer.bench) dropObject(layer.bench.group);
-      layer.bench = makePegboard(info.board, palette, { scale: layer.plan?.sb ?? 1, interactive: true, labelSize: 0.34 });
+      layer.bench = makePegboard(info.board, palette, { scale: layer.plan?.sb ?? 1, isInteractive: true, labelSize: 0.34 });
       scaleText(layer.bench.group, k());
       site.add(layer.bench.group);
       layer.boardKey = info.boardKey;
@@ -78,10 +80,10 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     aSign.visible = a !== null;
     if (a !== null && a !== shown.a) retext(aSign, a, aOpts);
     Object.assign(shown, { bench, a: a ?? shown.a });
-    const pair = !!layer.plan && a !== null;
+    const isPair = !!layer.plan && a !== null;
     const total = benchSign.scale.x + 0.2 + aSign.scale.x;
-    benchSign.position.x = pair ? -total / 2 + benchSign.scale.x / 2 : 0;
-    aSign.position.x = pair ? total / 2 - aSign.scale.x / 2 : 0;
+    benchSign.position.x = isPair ? -total / 2 + benchSign.scale.x / 2 : 0;
+    aSign.position.x = isPair ? total / 2 - aSign.scale.x / 2 : 0;
   };
 
   /** Switches the arrangement (`null`: wide screens, laid out by `wide`); the next `setOrder` rebuilds the per-order pieces. */
@@ -89,9 +91,9 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     const at = spotsFor(ext, plan, wide);
     Object.assign(layer, { plan, wide, spots: at, boardKey: "" });
     if (layer.scenery) dropObject(layer.scenery.group);
-    layer.scenery = buildScenery(at.scenery, palette, labels.ferrySign, !plan);
+    layer.scenery = buildScenery(at.scenery, palette, ferrySign, !plan);
     dropObject(layer.rack);
-    layer.rack = makeRack(at.rackSize.w, at.rackSize.d, at.rackSign, labels.rackSign, palette);
+    layer.rack = makeRack(at.rackSize.w, at.rackSize.d, at.rackSign, rackSign, palette);
     layer.rack.position.set(at.rack.x, FLOOR, at.rack.z);
     site.add(layer.scenery.group, layer.rack);
     card.group.position.set(at.card.x, FLOOR, at.card.z);
@@ -107,27 +109,27 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   /** Room the widest board, the tallest card and the longest tool row need (wide screens); the sign row on phones. */
   const reach = () => {
     site.updateMatrixWorld(true);
-    const z = layer.spots.signZ;
+    const { signZ } = layer.spots;
     const last = layer.spots.tool(ext.tools - 1);
     const local = layer.plan
-      ? [new THREE.Vector3(0, 1, z - (0.2 * k()) / 0.577), new THREE.Vector3(0, 1, z + (0.2 * k()) / 0.577)]
+      ? [new THREE.Vector3(0, 1, signZ - (0.2 * k()) / 0.577), new THREE.Vector3(0, 1, signZ + (0.2 * k()) / 0.577)]
       : [
           new THREE.Vector3(-ext.w / 2, 0, -ext.d / 2),
           new THREE.Vector3(ext.w / 2, 0, ext.d / 2),
-          new THREE.Vector3(0, layer.spots.signY[0] + 0.25, z),
+          new THREE.Vector3(0, layer.spots.signY[0] + 0.25, signZ),
           new THREE.Vector3(ext.cardX, FLOOR + 2.95, ext.cardZ - ext.d * 0.31 - 0.1),
           new THREE.Vector3(last.x + 0.7, FLOOR + 1.35, last.z + 0.5),
         ];
-    return map(local, (v) => site.localToWorld(v));
+    return map(local, (point) => site.localToWorld(point));
   };
   const frameBox = () => screenBox(root, reach());
 
   const pieces = () => [...layer.stations, ...layer.spools.values(), antar, urai];
-  const tick = (dt: number, elapsed: number) => {
+  const tick = (deltaSeconds: number, elapsed: number) => {
     layer.scenery?.tick(elapsed);
     card.tick(elapsed);
     layer.bench?.tick(elapsed);
-    pieces().forEach((p) => p.tick(dt, elapsed));
+    pieces().forEach(({ tick }) => tick(deltaSeconds, elapsed));
   };
 
   return { site, ext, card, antar, urai, hover, layer, setMode, setOrder, setSigns, frameBox, tick, bench: () => layer.bench };

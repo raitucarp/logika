@@ -12,24 +12,24 @@ const CLOSED = new THREE.Color("#a39b8c");
  * Join warehouse `second` into `first`: legal only when their signs pick out
  * the same set (extensionality), however differently they are worded.
  */
-export function mergeDepots(w: World, first: number, second: number) {
-  const { labels, tw, stage } = w;
-  const a = w.depots[hostOf(w.depots, first)];
-  const b = w.depots[hostOf(w.depots, second)];
-  if (a === b) return;
-  if (!sameSet(a.set, b.set)) {
-    const why = mismatch(b.set, a.set);
-    return mistake(w, fill(labels.mergeBad, { item: nameOf(labels)(why.item), a: a.sign, b: b.sign }), doorOf(b).setY(1.6));
+export function mergeDepots(world: World, first: number, second: number) {
+  const { labels, tw, stage, depots } = world;
+  const depot = depots[hostOf(depots, first)];
+  const currentDepot = depots[hostOf(depots, second)];
+  if (depot === currentDepot) return;
+  if (!sameSet(depot.set, currentDepot.set)) {
+    const why = mismatch(currentDepot.set, depot.set);
+    return mistake(world, fill(labels.mergeBad, { item: nameOf(labels)(why.item), a: depot.sign, b: currentDepot.sign }), doorOf(currentDepot).setY(1.6));
   }
-  b.host = a.index;
-  a.signs = [...a.signs, ...b.signs];
-  b.signs = [];
-  placeSigns(w, true);
-  tw.to(b.body.material.color, { r: CLOSED.r, g: CLOSED.g, b: CLOSED.b }, 0.6);
-  tw.to(b.group.scale, { y: 0.9 * b.group.scale.x }, 0.4, EASE.outBounce);
-  burst(stage, doorOf(a).setY(1.4), stage.palette.gold, 26);
-  burst(stage, doorOf(b).setY(1.0), stage.palette.paper, 12);
-  toast(w, fill(labels.mergeOk, { a: a.sign, b: b.sign }), "good");
-  emitHud(w);
-  checkEnd(w);
+  currentDepot.host = depot.index;
+  depot.signs = [...depot.signs, ...currentDepot.signs];
+  currentDepot.signs = [];
+  placeSigns(world, true);
+  tw.to(currentDepot.body.material.color, { r: CLOSED.r, g: CLOSED.g, b: CLOSED.b }, 0.6);
+  tw.to(currentDepot.group.scale, { y: 0.9 * currentDepot.group.scale.x }, 0.4, EASE.outBounce);
+  burst(stage, doorOf(depot).setY(1.4), stage.palette.gold, 26);
+  burst(stage, doorOf(currentDepot).setY(1.0), stage.palette.paper, 12);
+  toast(world, fill(labels.mergeOk, { a: depot.sign, b: currentDepot.sign }), "good");
+  emitHud(world);
+  checkEnd(world);
 }

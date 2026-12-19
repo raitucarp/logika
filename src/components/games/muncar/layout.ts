@@ -13,27 +13,29 @@ import type { Labels, Spec } from "./types";
  * diagonals collide. Call `fit()` every frame; it acts only on resize.
  */
 
-const widest = (texts: string[]) => max(map(texts, (t) => measure(t, TEXT))) ?? 0;
+const widest = (texts: string[]) => max(map(texts, (text) => measure(text, TEXT))) ?? 0;
 
 function dimsOf(spec: Spec, labels: Labels): Dims {
-  const big = slipText(labels, [spec.cols + 8, spec.rows + 8]);
+  const { choicePair, choiceFlip, choiceBare, inkedText, farSign, plaqueUndo, plaqueCheck, plaqueChecking, shedSign } = labels;
+  const { cols, rows, far } = spec;
+  const big = slipText(labels, [cols + 8, rows + 8]);
   const shed = spec.shed ?? [];
-  const choices = flatMap(shed, (n) => map([labels.choicePair, labels.choiceFlip, labels.choiceBare], (t) => fill(t, { n })));
+  const choices = flatMap(shed, (n) => map([choicePair, choiceFlip, choiceBare], (t) => fill(t, { n })));
   return {
-    crate: widest([fill(labels.inkedText, { s: big })]),
-    far: map(spec.far ?? [], (f) => measure(`${fill(labels.farSign, { s: slipText(labels, f) })} ✓`, TEXT)),
-    plaque: widest([labels.plaqueUndo, labels.plaqueCheck, labels.plaqueChecking, ...choices]),
-    shed: shed.length ? widest([labels.shedSign]) : 0,
+    crate: widest([fill(inkedText, { s: big })]),
+    far: map(far ?? [], (slip) => measure(`${fill(farSign, { s: slipText(labels, slip) })} ✓`, TEXT)),
+    plaque: widest([plaqueUndo, plaqueCheck, plaqueChecking, ...choices]),
+    shed: shed.length ? widest([shedSign]) : 0,
   };
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(spec: Spec, dims: Dims, w: number, h: number, px: number): Plan {
-  const tall = isTall(w, h);
+function settle(spec: Spec, dims: Dims, width: number, height: number, px: number): Plan {
+  const isCurrentlyTall = isTall(width, height);
   return reduce(
     range(6),
-    (plan: Plan) => makePlan(spec, dims, clamp((1.5 * px) / (TEXT * pxPerUnit(plan.box, w, h)), 0.9, 2.4), tall),
-    makePlan(spec, dims, 1, tall)
+    ({ box }: Plan) => makePlan(spec, dims, clamp((1.5 * px) / (TEXT * pxPerUnit(box, width, height)), 0.9, 2.4), isCurrentlyTall),
+    makePlan(spec, dims, 1, isCurrentlyTall)
   );
 }
 

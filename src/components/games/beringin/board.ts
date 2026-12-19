@@ -31,13 +31,20 @@ export const aerialPath = (at: THREE.Vector3): [THREE.Vector3, THREE.Vector3, Tw
   { bend: -0.25, radius: 0.05 },
 ];
 
+interface ExtrasState {
+  dots: THREE.Sprite[];
+  fading: TwigView[];
+}
+
 export function createBoard(palette: GamePalette, plan: Plan) {
-  const ui = plan.ui;
+  const { signAt, shown, nameY, tagY, ghostY } = plan;
+  const { paper, ink, inkSoft } = palette;
+  const { ui } = plan;
   const group = new THREE.Group();
   const knots = new Map<string, KnotView>();
   const twigs = new Map<string, TwigView>();
   const ghosts = new Map<string, GhostView>();
-  const extras = { dots: [] as THREE.Sprite[], fading: [] as TwigView[] };
+  const extras: ExtrasState = { dots: [], fading: [] };
 
   const soil = pickable(new THREE.Group(), { soil: true });
   const mound = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.7, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), makeRisoMaterial({ color: SOIL, halftone: 0.5 })));
@@ -52,66 +59,66 @@ export function createBoard(palette: GamePalette, plan: Plan) {
     soil.visible = text !== null;
     soil.userData.pick = text !== null;
     soil.position.set(x, 0, 0);
-    soil.children.filter((c) => c instanceof THREE.Sprite).forEach(dropObject);
+    soil.children.filter((child) => child instanceof THREE.Sprite).forEach(dropObject);
     if (!text) return;
-    const sign = label(text, { color: palette.paper, background: SOIL, border: palette.ink, size: TEXT.tag * ui });
-    sign.position.copy(plan.signAt);
+    const sign = label(text, { color: paper, background: SOIL, border: ink, size: TEXT.tag * ui });
+    sign.position.copy(signAt);
     soil.add(sign);
   };
 
   const addKnot = (id: string, text: string, at: THREE.Vector3) => {
-    const k = makeKnot(id, plan.shown(id, text), at, palette, ui, { knot: id }, { name: plan.nameY(id), tag: plan.tagY(id) });
-    knots.set(id, k);
-    group.add(k.group);
-    return k;
+    const knot = makeKnot(id, shown(id, text), at, palette, ui, { knot: id }, { name: nameY(id), tag: tagY(id) });
+    knots.set(id, knot);
+    group.add(knot.group);
+    return knot;
   };
 
-  const addTwig = (key: string, [a, b, shape]: [THREE.Vector3, THREE.Vector3, TwigShape], pick = false) => {
-    const t = makeTwig(key, a, b, { ...shape, pick });
-    twigs.set(key, t);
-    group.add(t.group);
-    return t;
+  const addTwig = (key: string, [a, b, shape]: [THREE.Vector3, THREE.Vector3, TwigShape], isPick = false) => {
+    const twig = makeTwig(key, a, b, { ...shape, pick: isPick });
+    twigs.set(key, twig);
+    group.add(twig.group);
+    return twig;
   };
 
   const removeTwig = (key: string, how: "cut" | "wither") => {
-    const t = twigs.get(key);
+    const twigView = twigs.get(key);
     twigs.delete(key);
-    if (t) extras.fading = [...extras.fading, t];
-    return t ? t.fall(how).then(() => void (extras.fading = extras.fading.filter((f) => f !== t))) : Promise.resolve();
+    if (twigView) extras.fading = [...extras.fading, twigView];
+    return twigView ? twigView.fall(how).then(() => void (extras.fading = extras.fading.filter((candidateTwigView) => candidateTwigView !== twigView))) : Promise.resolve();
   };
 
   /** A twig that grows and at once withers (illegal growth). */
   const wither = (path: [THREE.Vector3, THREE.Vector3, TwigShape]) => {
-    const t = makeTwig("wither", ...path);
-    group.add(t.group);
-    extras.fading = [...extras.fading, t];
-    return new Promise<void>((resolve) => setTimeout(resolve, 380)).then(() => t.fall("wither")).then(() => void (extras.fading = extras.fading.filter((f) => f !== t)));
+    const twig = makeTwig("wither", ...path);
+    group.add(twig.group);
+    extras.fading = [...extras.fading, twig];
+    return new Promise<void>((resolve) => setTimeout(resolve, 380)).then(() => twig.fall("wither")).then(() => void (extras.fading = extras.fading.filter((twigView) => twigView !== twig)));
   };
 
-  const setGhosts = (list: { id: string; text: string; at: THREE.Vector3 }[]) => {
-    ghosts.forEach((g) => dropObject(g.group));
+  const setGhosts = (list: { readonly id: string; readonly text: string; readonly at: THREE.Vector3 }[]) => {
+    ghosts.forEach(({ group }) => dropObject(group));
     ghosts.clear();
-    list.forEach((g) => {
-      const view = makeGhost(g.id, g.text, g.at, palette, ui, plan.ghostY(g.id));
-      ghosts.set(g.id, view);
+    list.forEach(({ id, text, at }) => {
+      const view = makeGhost(id, text, at, palette, ui, ghostY(id));
+      ghosts.set(id, view);
       group.add(view.group);
     });
   };
 
   const setDots = (points: THREE.Vector3[]) => {
     extras.dots.forEach(dropObject);
-    extras.dots = map(points, (p) => {
-      const s = label("…", { color: palette.inkSoft, background: palette.paper, size: TEXT.knot * ui });
-      s.position.copy(p);
-      group.add(s);
-      return s;
+    extras.dots = map(points, (point) => {
+      const sprite = label("…", { color: inkSoft, background: paper, size: TEXT.knot * ui });
+      sprite.position.copy(point);
+      group.add(sprite);
+      return sprite;
     });
   };
 
-  const tick = (dt: number, elapsed: number) => {
-    knots.forEach((k) => k.tick(dt, elapsed));
-    twigs.forEach((t) => t.tick(dt));
-    extras.fading.forEach((t) => t.tick(dt));
+  const tick = (deltaSeconds: number, elapsed: number) => {
+    knots.forEach(({ tick }) => tick(deltaSeconds, elapsed));
+    twigs.forEach(({ tick }) => tick(deltaSeconds));
+    extras.fading.forEach(({ tick }) => tick(deltaSeconds));
   };
 
   return { group, knots, twigs, ghosts, soil, showSoil, addKnot, addTwig, removeTwig, wither, setGhosts, setDots, tick };

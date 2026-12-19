@@ -41,11 +41,12 @@ export function makeKedai(palette: GamePalette) {
 
 /** A ketek: a long narrow boat with a small canopy and an outboard pole. */
 export function makeKetek(color: string, palette: GamePalette) {
+  const { paper, ink } = palette;
   const group = new THREE.Group();
   const hull = makeBlock(1.1, 0.16, 0.32, { color, halftone: 0.35 }, 0.08);
-  const canopy = makeBlock(0.45, 0.06, 0.36, { color: palette.paper, halftone: 0.3 }, 0.02);
+  const canopy = makeBlock(0.45, 0.06, 0.36, { color: paper, halftone: 0.3 }, 0.02);
   canopy.position.set(0.05, 0.42, 0);
-  const pole = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), makeRisoMaterial({ color: palette.ink })));
+  const pole = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), makeRisoMaterial({ color: ink })));
   pole.rotation.z = 1.1;
   pole.position.set(-0.7, 0.12, 0);
   return addAll(group, hull, canopy, pole);

@@ -1,4 +1,5 @@
 import { map, times } from "lodash-es";
+import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
 import type { Outcome } from "./laws";
 import type { Stamp, Tally } from "./rules";
@@ -8,9 +9,9 @@ import type { Labels, Spec } from "./types";
 
 /** What a pointer (or the keyboard) can point at: a cargo crate, a witness slot or a plaque. */
 export interface Target {
-  cargo?: number;
-  slot?: number;
-  plaque?: string;
+  readonly cargo?: number;
+  readonly slot?: number;
+  readonly plaque?: string;
 }
 
 export interface SessionState extends Tally {
@@ -23,13 +24,13 @@ export interface SessionState extends Tally {
   result: Outcome | null;
   /** Plaques Haruna turned down in this check (they turn grey). */
   tried: number[];
-  stamps: (Stamp | null)[];
+  readonly stamps: (Stamp | null)[];
   patience: number;
   hover: Target | null;
   /** A crate or slot lit for a moment after a move. */
   flash: Target | null;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
 export function createState(spec: Spec): SessionState {
@@ -43,28 +44,33 @@ export function createState(spec: Spec): SessionState {
     patience: spec.patience,
     hover: null,
     flash: null,
-    busy: false,
-    done: false,
+    isBusy: false,
+    isDone: false,
     wrongWitness: 0,
     wrongReason: 0,
     looks: 0,
   };
 }
 
-export const sameTarget = (x: Target | null, y: Target | null) =>
-  !!x && !!y && x.cargo === y.cargo && x.slot === y.slot && x.plaque === y.plaque;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.cargo === otherTarget.cargo && target.slot === otherTarget.slot && target.plaque === otherTarget.plaque;
 
 /** "✓ ✓ ✗ · ·": the checks so far. */
-export const progressText = (labels: Labels, state: SessionState) =>
-  map(state.stamps, (s) => (s === "ok" ? labels.progressOk : s === "fail" ? labels.progressFail : labels.progressTodo)).join(" ");
+export const progressText = ({ progressOk, progressFail, progressTodo }: Labels, { stamps }: SessionState) =>
+  map(stamps, (stamp) => match(stamp)
+    .with("ok", () => progressOk)
+    .with("fail", () => progressFail)
+    .otherwise(() => progressTodo)).join(" ");
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const n = spec.steps.length;
+  const { hudCheck, hudPatience, hudLooks, hudMistakes } = labels;
+  const { steps, freeLooks } = spec;
+  const n = steps.length;
   const mistakes = state.wrongWitness + state.wrongReason;
   return [
-    { label: labels.hudCheck, value: `${Math.min(state.step + 1, n)}/${n} · ${progressText(labels, state)}` },
-    { label: labels.hudPatience, value: `${state.patience}/${spec.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
-    { label: labels.hudLooks, value: `${state.looks}/${spec.freeLooks}`, tone: state.looks > spec.freeLooks ? "warn" : "default" },
-    { label: labels.hudMistakes, value: String(mistakes), tone: mistakes === 0 ? "good" : "warn" },
+    { label: hudCheck, value: `${Math.min(state.step + 1, n)}/${n} · ${progressText(labels, state)}` },
+    { label: hudPatience, value: `${state.patience}/${spec.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
+    { label: hudLooks, value: `${state.looks}/${freeLooks}`, tone: state.looks > freeLooks ? "warn" : "default" },
+    { label: hudMistakes, value: String(mistakes), tone: mistakes === 0 ? "good" : "warn" },
   ];
 }

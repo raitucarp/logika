@@ -27,8 +27,9 @@ export const fixtureSignY = (s: number) => 1.35 * BODY + (s / 2 + 0.05) / K;
 export const fixtureDrop = (s: number) => K * fixtureSignY(s) + Q * 0.3;
 
 /** `yardAvail`: how wide the yard rows may grow. */
-export function pundenAt(m: Measures, room: Room, s: number, yardAvail: number) {
-  const sx = Math.max(1, m.stone * s + 0.14);
+export function pundenAt(measures: Measures, room: Room, s: number, yardAvail: number) {
+  const { stone, sign } = measures;
+  const sx = Math.max(1, stone * s + 0.14);
   // A terrace step must hold one row of text.
   const depth = Math.max(0.8, (s + 0.12 - K * RISE) / Q);
   // Stones grow to fill their slot and their step (labels set the slot width).
@@ -36,7 +37,7 @@ export function pundenAt(m: Measures, room: Room, s: number, yardAvail: number) 
   const length = Math.max(room.width, 2) * sx + 0.6;
   const labelY = 0.4 * body + 0.06 + (s / 2 + 0.03) / K;
   const stand = (k: number) => k * RISE + 0.06;
-  const signW = m.sign * s;
+  const signW = sign * s;
   const [left, right] = [-length / 2 - 0.08 - signW, length / 2];
   // The comparison sign joins the name, so the held stone's name is the highest text.
   const top = screenY(stand(room.terraces) + LIFT + labelY, -(room.terraces - 1) * depth) + s / 2;

@@ -8,6 +8,10 @@ import type { SessionState } from "./state";
 import { fill, pairText } from "./text";
 import type { Labels, Pair, Spec } from "./types";
 
+interface SeenState {
+  cargo: string[];
+}
+
 /**
  * Keeps the diorama in step with the session state: the lanes on the chart,
  * the ledger board (E to draw, the page to correct, or the reference), the
@@ -15,19 +19,24 @@ import type { Labels, Pair, Spec } from "./types";
  * selected harbour and the hover marker with its sign.
  */
 export function createView(spec: Spec, labels: Labels, scene: Scene) {
-  const rows = createRows(spec, labels, scene.mode);
-  const seen = { cargo: [] as string[] };
-  const pv = (p: Pair) => ({ a: p[0], b: p[1], p: pairText(p) });
+  const { mode, anchorOf, setHoverTag, harbours, lanes, ledger, orders, ship } = scene;
+  const { tagCloses, noteCloses, tagOpens, noteOpens, hoverLoop, hoverSail, hoverNoLane, hoverTo, hoverFrom } = labels;
+  const rows = createRows(spec, labels, mode);
+  const seen: SeenState = { cargo: [] };
+  const pv = (pair: Pair) => ({ a: pair[0], b: pair[1], p: pairText(pair) });
 
   const laneDraws = (state: SessionState): LaneDraw[] => {
-    const day = state.voyage.day;
-    const shown = state.phase === "chart" ? state.charted : filter(spec.lanes, (p) => !closedOn(spec, p, day));
+    const { day } = state.voyage;
+    const shown = state.phase === "chart" ? state.charted : filter(spec.lanes, (pair) => !closedOn(spec, pair, day));
     return map(shown, (pair): LaneDraw => {
-      const s = seasonOf(spec, pair);
-      const look = waitingOn(spec, pair, day) ? "ghost" : s ? "season" : "plain";
-      const sign = match({ closes: s?.closes, opens: s?.opens })
-        .with({ closes: P.number }, ({ closes: d }) => ({ text: fill(labels.tagCloses, { d }), note: fill(labels.noteCloses, { ...pv(pair), d }) }))
-        .with({ opens: P.number }, ({ opens: d }) => ({ text: fill(labels.tagOpens, { d }), note: fill(labels.noteOpens, { ...pv(pair), d }) }))
+      const season = seasonOf(spec, pair);
+      const look = match(spec)
+        .when(() => waitingOn(spec, pair, day), () => "ghost" as const)
+        .when(() => season, () => "season" as const)
+        .otherwise(() => "plain" as const);
+      const sign = match({ closes: season?.closes, opens: season?.opens })
+        .with({ closes: P.number }, ({ closes: d }) => ({ text: fill(tagCloses, { d }), note: fill(noteCloses, { ...pv(pair), d }) }))
+        .with({ opens: P.number }, ({ opens: d }) => ({ text: fill(tagOpens, { d }), note: fill(noteOpens, { ...pv(pair), d }) }))
         .otherwise(() => undefined);
       return { pair, look, sign };
     });
@@ -35,37 +44,43 @@ export function createView(spec: Spec, labels: Labels, scene: Scene) {
 
   const syncHover = (state: SessionState) => {
     const id = state.hover?.harbour ?? null;
-    const at = state.hover && !state.done ? (id ? scene.anchorOf(id) : null) : null;
+    const at = match(state)
+      .when(() => state.hover && !state.isDone, () => id ? anchorOf(id) : null)
+      .otherwise(() => null);
     scene.hover.visible = !!at;
     if (at) scene.hover.position.set(at.x, 0.1, at.z);
-    const v = state.voyage;
-    const tag = !id || state.done || state.busy
+    const { voyage } = state;
+    const tag = !id || state.isDone || state.isBusy
       ? null
       : match(state.phase)
           .with("voyage", () => {
-            const open = blockOf(spec, v.at, id, v.day) === null;
-            return { text: open ? (id === v.at ? labels.hoverLoop : labels.hoverSail) : labels.hoverNoLane, good: open };
+            const isOpen = blockOf(spec, voyage.at, id, voyage.day) === null;
+            return { text: match(isOpen)
+              .when(() => isOpen, () => id === voyage.at ? hoverLoop : hoverSail)
+              .otherwise(() => hoverNoLane), isGood: isOpen };
           })
-          .with("chart", () => ({ text: state.from ? fill(labels.hoverTo, { a: state.from, b: id }) : fill(labels.hoverFrom, { a: id }), good: true }))
+          .with("chart", () => ({ text: state.from ? fill(hoverTo, { a: state.from, b: id }) : fill(hoverFrom, { a: id }), isGood: true }))
           .with("write", () => null)
           .exhaustive();
-    scene.setHoverTag(tag ? id : null, tag?.text ?? "", tag?.good ?? true);
+    setHoverTag(tag ? id : null, tag?.text ?? "", tag?.isGood ?? true);
   };
 
   const sync = (state: SessionState) => {
-    scene.harbours.forEach((h, id) => {
-      h.setSelected(state.from === id && !state.done);
-      h.setV(state.phase === "write" ? (includes(state.vDraft, id) ? "in" : "out") : "hide");
+    harbours.forEach(({ setSelected, setV }, id) => {
+      setSelected(state.from === id && !state.isDone);
+      setV(match(state.phase)
+        .with("write", () => includes(state.vDraft, id) ? "in" : "out")
+        .otherwise(() => "hide" as const));
     });
-    scene.lanes.sync(laneDraws(state));
-    scene.ledger.sync(rows.ledgerRows(state));
-    scene.orders.sync(rows.orderRows(state));
+    lanes.sync(laneDraws(state));
+    ledger.sync(rows.ledgerRows(state));
+    orders.sync(rows.orderRows(state));
     const shown = rows.shown(state);
-    scene.ledger.setShown(shown.ledger);
-    scene.orders.setShown(shown.orders);
+    ledger.setShown(shown.isLedger);
+    orders.setShown(shown.isOrders);
     if (!isEqual(seen.cargo, state.voyage.cargo)) {
       seen.cargo = [...state.voyage.cargo];
-      scene.ship.setCargo(state.voyage.cargo);
+      ship.setCargo(state.voyage.cargo);
     }
     syncHover(state);
   };

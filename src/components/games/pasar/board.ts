@@ -25,20 +25,29 @@ const BOTTOM = 0.2;
 const WOOD = "#7a4f2e";
 
 export interface BoardState {
-  head: string;
-  notes: string[];
-  demands: Record<Prop, Demand>;
-  stamps: Partial<Record<Prop, Stamp>>;
+  readonly head: string;
+  readonly notes: string[];
+  readonly demands: Record<Prop, Demand>;
+  readonly stamps: Partial<Record<Prop, Stamp>>;
+}
+
+interface BoardHeld {
+  sprites: THREE.Sprite[];
+  key: string;
+  rows: Partial<Record<Prop, THREE.Sprite>>;
+  hover: Prop | null;
 }
 
 export function buildBoard(labels: Labels, palette: GamePalette, base: THREE.Vector3) {
+  const { sage, soga, nila, clay, paperDeep, inkSoft, paper, gold } = palette;
+  const { stampPass, stampFail, tagMust, tagMustNot } = labels;
   const group = new THREE.Group();
   group.position.copy(base);
   const rowH = 0.46;
   const width = (rowH * WIDTH_PX) / ROW_PX;
   const step = (rowH * Math.sqrt(6)) / 2;
   /** Height of slot i (0 = top row), so the rows stack straight up on screen. */
-  const slotY = (i: number) => BOTTOM + (SLOTS - i - 0.5) * step;
+  const slotY = (index: number) => BOTTOM + (SLOTS - index - 0.5) * step;
   const backing = new THREE.Sprite(new THREE.SpriteMaterial({ color: WOOD, depthTest: false, depthWrite: false }));
   backing.scale.set(width + 0.18, SLOTS * rowH + 0.18, 1);
   backing.position.y = slotY((SLOTS - 1) / 2);
@@ -51,47 +60,47 @@ export function buildBoard(labels: Labels, palette: GamePalette, base: THREE.Vec
   });
   group.add(backing, ...legs);
   const style = (fill: string, ink = palette.ink): RowStyle => ({ width: WIDTH_PX, fill, ink });
-  const held = { sprites: [] as THREE.Sprite[], key: "", rows: {} as Partial<Record<Prop, THREE.Sprite>>, hover: null as Prop | null };
+  const held: BoardHeld = { sprites: [], key: "", rows: {}, hover: null };
 
-  const tagOf = (d: Demand, s: Stamp) => {
-    const mark = match(s)
-      .with("pass", () => ` ${labels.stampPass}`)
-      .with("fail", () => ` ${labels.stampFail}`)
+  const tagOf = (demand: Demand, stamp: Stamp) => {
+    const mark = match(stamp)
+      .with("pass", () => ` ${stampPass}`)
+      .with("fail", () => ` ${stampFail}`)
       .with("none", () => "")
       .exhaustive();
-    const fill = match(s)
-      .with("pass", () => palette.sage)
-      .with("fail", () => palette.soga)
-      .with("none", () => (d === "must" ? palette.nila : palette.clay))
+    const fill = match(stamp)
+      .with("pass", () => sage)
+      .with("fail", () => soga)
+      .with("none", () => (demand === "must" ? nila : clay))
       .exhaustive();
-    return { tag: d === "idle" ? "" : `${d === "must" ? labels.tagMust : labels.tagMustNot}${mark}`, tagFill: fill };
+    return { tag: demand === "idle" ? "" : `${demand === "must" ? tagMust : tagMustNot}${mark}`, tagFill: fill };
   };
 
-  const rowOf = (prop: Prop, d: Demand, s: Stamp) => {
-    const idle = d === "idle";
-    const face = match(d)
-      .with("must", () => palette.nila)
-      .with("not", () => palette.soga)
-      .with("idle", () => palette.paperDeep)
+  const rowOf = (prop: Prop, demand: Demand, stamp: Stamp) => {
+    const isIdle = demand === "idle";
+    const face = match(demand)
+      .with("must", () => nila)
+      .with("not", () => soga)
+      .with("idle", () => paperDeep)
       .exhaustive();
-    const row = { sides: SIDES[prop], glyph: badge(labels, "glyph", prop), name: badge(labels, "name", prop), face, glyphInk: idle ? palette.inkSoft : palette.paper, tagInk: palette.paper, ...tagOf(d, s) };
-    return pickable(badgeSprite(row, style(idle ? palette.paperDeep : palette.paper, idle ? palette.inkSoft : palette.ink), rowH), { badge: prop });
+    const row = { sides: SIDES[prop], glyph: badge(labels, "glyph", prop), name: badge(labels, "name", prop), face, glyphInk: isIdle ? inkSoft : paper, tagInk: paper, ...tagOf(demand, stamp) };
+    return pickable(badgeSprite(row, style(isIdle ? paperDeep : paper, isIdle ? inkSoft : palette.ink), rowH), { badge: prop });
   };
 
-  const set = (b: BoardState) => {
-    const key = JSON.stringify(b);
+  const set = (boardState: BoardState) => {
+    const key = JSON.stringify(boardState);
     if (key === held.key) return;
     held.key = key;
-    forEach(held.sprites, (s) => {
-      s.removeFromParent();
-      disposeSprite(s);
+    forEach(held.sprites, (sprite) => {
+      sprite.removeFromParent();
+      disposeSprite(sprite);
     });
-    const head = lineSprite(b.head, style(palette.soga, palette.paper), rowH);
-    const notes = map(b.notes.slice(0, 1), (n) => lineSprite(n, style(palette.gold), rowH));
-    const rows = map(PROPS, (p) => rowOf(p, b.demands[p], b.stamps[p] ?? "none"));
-    forEach([head, ...notes], (s, i) => (s.position.y = slotY(i)));
-    forEach(rows, (s, i) => (s.position.y = slotY(SLOTS - PROPS.length + i)));
-    held.rows = fromPairs(map(PROPS, (p, i) => [p, rows[i]]));
+    const head = lineSprite(boardState.head, style(soga, paper), rowH);
+    const notes = map(boardState.notes.slice(0, 1), (note) => lineSprite(note, style(gold), rowH));
+    const rows = map(PROPS, (p) => rowOf(p, boardState.demands[p], boardState.stamps[p] ?? "none"));
+    forEach([head, ...notes], ({ position }, index) => (position.y = slotY(index)));
+    forEach(rows, ({ position }, index) => (position.y = slotY(SLOTS - PROPS.length + index)));
+    held.rows = fromPairs(map(PROPS, (p, index) => [p, rows[index]]));
     held.sprites = [head, ...notes, ...rows];
     addAll(group, ...held.sprites);
     setHover(held.hover);

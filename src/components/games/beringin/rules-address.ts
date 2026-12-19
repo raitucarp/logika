@@ -33,7 +33,7 @@ export const prefixes = (addr: string) => map(range(addr.length + 1), (n) => add
 export const closureOf = (orders: string[]) => uniq(flatMap(orders, prefixes));
 
 /** A twig toward `addr` is useful when addr ⊑ some order. */
-export const useful = (orders: string[], addr: string) => some(orders, (o) => o.startsWith(addr));
+export const useful = (orders: string[], addr: string) => some(orders, (order) => order.startsWith(addr));
 
 export const minTwigs = (orders: string[]) => closureOf(orders).length - 1;
 

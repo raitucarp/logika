@@ -16,17 +16,18 @@ import type { GamePalette } from "../engine";
 const SKIN = "#c99a74";
 const BLACK = "#24221f";
 
-const part = (geo: THREE.BufferGeometry, color: string, y: number, halftone = 0.3) => {
-  const m = shadowed(new THREE.Mesh(geo, makeRisoMaterial({ color, halftone })));
-  m.position.y = y;
-  return m;
+const part = (geometry: THREE.BufferGeometry, color: string, y: number, halftone = 0.3) => {
+  const mesh = shadowed(new THREE.Mesh(geometry, makeRisoMaterial({ color, halftone })));
+  mesh.position.y = y;
+  return mesh;
 };
 
 export function makeBabe(palette: GamePalette) {
+  const { paper, soga } = palette;
   const group = new THREE.Group();
   const kain = part(new THREE.CylinderGeometry(0.13, 0.17, 0.46, 12), "#5d6b4c", 0.23, 0.5);
-  const koko = part(new THREE.CapsuleGeometry(0.16, 0.22, 6, 12), palette.paper, 0.63, 0.35);
-  const sash = part(new THREE.BoxGeometry(0.08, 0.36, 0.3), palette.soga, 0.66, 0.4);
+  const koko = part(new THREE.CapsuleGeometry(0.16, 0.22, 6, 12), paper, 0.63, 0.35);
+  const sash = part(new THREE.BoxGeometry(0.08, 0.36, 0.3), soga, 0.66, 0.4);
   sash.position.x = 0.1;
   sash.rotation.z = 0.5;
   const head = part(new THREE.SphereGeometry(0.135, 16, 12), SKIN, 0.96, 0.2);
@@ -38,26 +39,28 @@ export function makeBabe(palette: GamePalette) {
 }
 
 export function makeRomlah(palette: GamePalette) {
+  const { sage, paper, soga } = palette;
   const group = new THREE.Group();
   const kain = part(new THREE.ConeGeometry(0.2, 0.56, 14), "#9b6a3c", 0.28, 0.5);
   const kebaya = part(new THREE.CapsuleGeometry(0.15, 0.2, 6, 12), "#f3d7d7", 0.64, 0.3);
   const head = part(new THREE.SphereGeometry(0.13, 16, 12), SKIN, 0.95, 0.2);
-  const scarf = part(new THREE.SphereGeometry(0.15, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), palette.sage, 0.97, 0.3);
-  const lists = part(new THREE.BoxGeometry(0.2, 0.08, 0.15), palette.paper, 0.62, 0.1);
+  const scarf = part(new THREE.SphereGeometry(0.15, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), sage, 0.97, 0.3);
+  const lists = part(new THREE.BoxGeometry(0.2, 0.08, 0.15), paper, 0.62, 0.1);
   lists.position.z = 0.2;
-  const ribbon = part(new THREE.BoxGeometry(0.21, 0.02, 0.04), palette.soga, 0.67, 0.1);
+  const ribbon = part(new THREE.BoxGeometry(0.21, 0.02, 0.04), soga, 0.67, 0.1);
   ribbon.position.z = 0.2;
   group.add(kain, kebaya, head, scarf, lists, ribbon);
   return group;
 }
 
 export function makeJali(palette: GamePalette) {
+  const { soga } = palette;
   const group = new THREE.Group();
   const legs = part(new THREE.CylinderGeometry(0.13, 0.16, 0.46, 12), BLACK, 0.23, 0.3);
   const pangsi = part(new THREE.CapsuleGeometry(0.17, 0.22, 6, 12), BLACK, 0.64, 0.3);
-  const sash = part(new THREE.CylinderGeometry(0.19, 0.19, 0.07, 14), palette.soga, 0.48, 0.3);
+  const sash = part(new THREE.CylinderGeometry(0.19, 0.19, 0.07, 14), soga, 0.48, 0.3);
   const head = part(new THREE.SphereGeometry(0.135, 16, 12), SKIN, 0.98, 0.2);
-  const ikat = part(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 14), palette.soga, 1.04, 0.3);
+  const ikat = part(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 14), soga, 1.04, 0.3);
   const golok = part(new THREE.BoxGeometry(0.04, 0.3, 0.07), "#cfc8b8", 0.42, 0.1);
   golok.position.set(0.21, 0.42, 0.04);
   golok.rotation.z = 0.3;
@@ -67,15 +70,16 @@ export function makeJali(palette: GamePalette) {
 
 /** An ondel-ondel: a tall woven body in a bright cloth, a big painted face and a crown of kembang kelapa. */
 export function makeOndel(face: string, cloth: string, palette: GamePalette) {
+  const { gold, soga } = palette;
   const group = new THREE.Group();
   const body = part(new THREE.ConeGeometry(0.42, 1.5, 16), cloth, 0.75, 0.45);
-  const shawl = part(new THREE.CylinderGeometry(0.26, 0.36, 0.22, 16), palette.gold, 1.38, 0.4);
+  const shawl = part(new THREE.CylinderGeometry(0.26, 0.36, 0.22, 16), gold, 1.38, 0.4);
   const head = part(new THREE.SphereGeometry(0.3, 16, 12), face, 1.72, 0.25);
-  const crown = map([-0.14, 0, 0.14], (x, i) => {
-    const c = part(new THREE.ConeGeometry(0.07, 0.42, 8), i === 1 ? palette.soga : palette.gold, 2.12, 0.3);
-    c.position.x = x;
-    c.rotation.z = -x * 1.6;
-    return c;
+  const crown = map([-0.14, 0, 0.14], (x, index) => {
+    const mesh = part(new THREE.ConeGeometry(0.07, 0.42, 8), index === 1 ? soga : gold, 2.12, 0.3);
+    mesh.position.x = x;
+    mesh.rotation.z = -x * 1.6;
+    return mesh;
   });
   group.add(body, shawl, head, ...crown);
   return group;

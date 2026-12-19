@@ -30,28 +30,28 @@ export function bandsOf(cw: number, ch: number) {
 const fontCap = (cw: number, ch: number) => (isPortrait(cw, ch) ? Math.min(16, Math.max(12.5, (12.5 * cw) / 341)) : Math.min(17, Math.max(12.5, (12.5 * cw) / 960)));
 
 export interface Look {
-  plan: Plan;
+  readonly plan: Plan;
 }
 
-export function fitPlan(m: Measures, room: Room, cw: number, ch: number): Plan {
+export function fitPlan(measures: Measures, room: Room, cw: number, ch: number): Plan {
   const bands = bandsOf(cw, ch);
   const usable = ch - bands.top - bands.bottom;
   const build = isPortrait(cw, ch) ? tallAt : wideAt;
-  const planFor = (font: number, ppu: number) => build(m, room, (1.5 * font) / ppu, cw / ppu - 2 * MARGIN);
-  const fits = ({ font, ppu }: { font: number; ppu: number }) => {
-    const b = planFor(font, ppu).box;
-    return Math.min(cw / (b.sx1 - b.sx0 + 2 * MARGIN), usable / (b.sy1 - b.sy0 + 2 * MARGIN)) >= ppu;
+  const planFor = (font: number, ppu: number) => build(measures, room, (1.5 * font) / ppu, cw / ppu - 2 * MARGIN);
+  const fits = ({ font, ppu }: { readonly font: number; readonly ppu: number }) => {
+    const box = planFor(font, ppu).box;
+    return Math.min(cw / (box.sx1 - box.sx0 + 2 * MARGIN), usable / (box.sy1 - box.sy0 + 2 * MARGIN)) >= ppu;
   };
   const cap = fontCap(cw, ch);
-  const fonts = map(range(0, Math.floor((cap - 10) * 2) + 1), (i) => cap - i / 2);
+  const fonts = map(range(0, Math.floor((cap - 10) * 2) + 1), (index) => cap - index / 2);
   const tries = flatMap(fonts, (font) => map(range(Math.round(ch / 4), 14, -1), (ppu) => ({ font, ppu })));
   const best = find(tries, fits) ?? { font: 10, ppu: 15 };
   return planFor(best.font, best.ppu);
 }
 
-export function lookFor(m: Measures, room: Room, width: number, height: number): Look {
+export function lookFor(measures: Measures, room: Room, width: number, height: number): Look {
   const [cw, ch] = width > 0 && height > 0 ? [width, height] : [FALLBACK.cw, FALLBACK.ch];
-  const plan = fitPlan(m, room, cw, ch);
+  const plan = fitPlan(measures, room, cw, ch);
   return { plan };
 }
 

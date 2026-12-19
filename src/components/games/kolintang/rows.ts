@@ -37,16 +37,17 @@ const nameStyles = (palette: GamePalette) => ({
   ghost: { color: palette.inkSoft, size: SIZE.name },
 });
 
-function makeBar(j: number, plan: Plan, palette: GamePalette, pick: boolean) {
+function makeBar(j: number, plan: Plan, palette: GamePalette, isPick: boolean) {
+  const { cellX, cw, rd } = plan;
   const group = new THREE.Group();
-  group.position.x = plan.cellX(j);
-  const bar = makeBlock(plan.cw * 0.78, BAR.high, plan.rd * 0.42, { color: BAR_LOOK.off.color, halftone: 0.3 }, 0.04);
+  group.position.x = cellX(j);
+  const bar = makeBlock(cw * 0.78, BAR.high, rd * 0.42, { color: BAR_LOOK.off.color, halftone: 0.3 }, 0.04);
   const style = { color: palette.ink, size: SIZE.cell };
   const text = label(" ", style);
   text.position.y = TEXT_Y;
   text.visible = false;
   group.add(bar, text);
-  if (pick) group.add(pickable(hitBox(plan.cw, 0.7, plan.rd * 0.9), { beat: j }));
+  if (isPick) group.add(pickable(hitBox(cw, 0.7, rd * 0.9), { beat: j }));
   const shown = { text: "", look: "" };
   const life = { hop: 9, base: 0 };
   return {
@@ -57,14 +58,14 @@ function makeBar(j: number, plan: Plan, palette: GamePalette, pick: boolean) {
       shown.text = t;
       if (look === shown.look) return;
       shown.look = look;
-      (bar.material as THREE.MeshStandardMaterial).color.set(BAR_LOOK[look].color);
+      bar.material.color.set(BAR_LOOK[look].color);
       bar.scale.y = BAR_LOOK[look].h;
     },
     hop: () => (life.hop = 0),
-    tick: (dt: number, lift: number) => {
-      life.hop += dt;
+    tick: (deltaSeconds: number, lift: number) => {
+      life.hop += deltaSeconds;
       const hop = Math.sin(Math.min(life.hop * 7, Math.PI)) * 0.16;
-      life.base += (lift - life.base) * (1 - Math.exp(-dt * 10));
+      life.base += (lift - life.base) * (1 - Math.exp(-deltaSeconds * 10));
       bar.position.y = hop + life.base;
     },
   };
@@ -72,20 +73,27 @@ function makeBar(j: number, plan: Plan, palette: GamePalette, pick: boolean) {
 
 export type Bar = ReturnType<typeof makeBar>;
 
+interface ShownState {
+  name: string;
+  look: NameLook | "";
+  body: BodyLook | "";
+}
+
 /** A row at depth z: kind "card" (Rio's cards and the faded row) or "counter". */
-export function makeRow(z: number, plan: Plan, palette: GamePalette, tail: string, pick: boolean) {
+export function makeRow(z: number, plan: Plan, palette: GamePalette, tail: string, isPick: boolean) {
+  const { N, cw, rd, rowsX, nameX, tailX } = plan;
   const group = new THREE.Group();
   group.position.z = z;
-  const body = makeBlock(plan.N * plan.cw + 0.14, 0.08, plan.rd * 0.74, { color: BODY.plain, halftone: 0.35 }, 0.05);
-  body.position.set(plan.rowsX, -0.06, 0);
+  const body = makeBlock(N * cw + 0.14, 0.08, rd * 0.74, { color: BODY.plain, halftone: 0.35 }, 0.05);
+  body.position.set(rowsX, -0.06, 0);
   const styles = nameStyles(palette);
   const name = label(" ", styles.plain);
-  name.position.set(plan.nameX, TEXT_Y, 0);
+  name.position.set(nameX, TEXT_Y, 0);
   const dots = label(tail, { color: palette.inkSoft, size: SIZE.tail });
-  dots.position.set(plan.tailX, TEXT_Y - 0.08, 0);
-  const bars = map(range(plan.N), (j) => makeBar(j, plan, palette, pick));
+  dots.position.set(tailX, TEXT_Y - 0.08, 0);
+  const bars = map(range(N), (index) => makeBar(index, plan, palette, isPick));
   group.add(body, name, dots, ...map(bars, "group"));
-  const shown = { name: "", look: "" as NameLook | "", body: "" as BodyLook | "" };
+  const shown: ShownState = { name: "", look: "", body: "" };
   return {
     group,
     bars,
@@ -97,9 +105,9 @@ export function makeRow(z: number, plan: Plan, palette: GamePalette, tail: strin
     setBody: (look: BodyLook) => {
       if (look === shown.body) return;
       shown.body = look;
-      (body.material as THREE.MeshStandardMaterial).color.set(BODY[look]);
+      body.material.color.set(BODY[look]);
     },
-    setTail: (on: boolean) => (dots.visible = on),
+    setTail: (isOn: boolean) => (dots.visible = isOn),
   };
 }
 

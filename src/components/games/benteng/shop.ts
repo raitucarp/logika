@@ -35,17 +35,17 @@ const DEPTH_SHOWN = LIFT / Math.SQRT2;
 const BEVEL_GROWTH = 1.1;
 
 export interface ShopItem {
-  group: THREE.Group;
-  tag: THREE.Sprite;
-  spec: TowerSpec;
+  readonly group: THREE.Group;
+  readonly tag: THREE.Sprite;
+  readonly spec: TowerSpec;
 }
 
 export interface Shop {
-  items: ShopItem[];
-  select: (index: number | null) => void;
-  refresh: (coins: number) => void;
+  readonly items: ShopItem[];
+  readonly select: (index: number | null) => void;
+  readonly refresh: (coins: number) => void;
   /** Lays the shop out for a look (in portrait the cards go under `above`) and returns its screen box. */
-  layout: (look: Look, above: ScreenBox) => ScreenBox;
+  readonly layout: (look: Look, above: ScreenBox) => ScreenBox;
 }
 
 export const towerName = (spec: TowerSpec, labels: Labels) =>
@@ -59,77 +59,78 @@ export const towerName = (spec: TowerSpec, labels: Labels) =>
   );
 
 export function buildShop(root: THREE.Object3D, towers: TowerSpec[], palette: GamePalette, kit: BeadKit, labels: Labels): Shop {
+  const { clay, ink, inkSoft, paper, gold } = palette;
   const width = towers.length * STEP + 0.4;
-  const pier = makeBlock(width, 0.18, 1.3, { color: palette.clay, halftone: 0.45, ink: palette.ink }, 0.1);
+  const pier = makeBlock(width, 0.18, 1.3, { color: clay, halftone: 0.45, ink }, 0.1);
   pier.position.set(0.6 + ((towers.length - 1) * STEP) / 2, DECK_Y - 0.18, PIER_Z);
-  const posts = map(towers, (_, i) => {
-    const post = makeBlock(0.16, 0.7, 0.16, { color: palette.inkSoft }, 0.04);
-    post.position.set(0.6 + i * STEP - STEP / 2 + 0.05, -0.85, PIER_Z + 0.5);
+  const posts = map(towers, (_, index) => {
+    const post = makeBlock(0.16, 0.7, 0.16, { color: inkSoft }, 0.04);
+    post.position.set(0.6 + index * STEP - STEP / 2 + 0.05, -0.85, PIER_Z + 0.5);
     return post;
   });
   root.add(pier, ...posts);
 
   const tagOf = (text: string, y: number, size: number) => {
-    const tag = makeTextSprite(text, { background: palette.paper, border: palette.ink, size });
+    const tag = makeTextSprite(text, { background: paper, border: ink, size });
     tag.position.y = y;
     return markText(tag);
   };
-  const cards = map(towers, (spec, i) => {
+  const cards = map(towers, (spec, index) => {
     const model = makeTowerModel(spec, palette, kit, false);
     model.group.scale.setScalar(0.72);
-    const group = pickable(new THREE.Group(), { shop: i });
+    const group = pickable(new THREE.Group(), { shop: index });
     const y = model.muzzle * 0.72 + 0.42;
-    const tag = tagOf(fill(labels.shopTag, { key: i + 1, glyph: spec.glyph, cost: spec.cost }), y, PIER_TAG);
+    const tag = tagOf(fill(labels.shopTag, { key: index + 1, glyph: spec.glyph, cost: spec.cost }), y, PIER_TAG);
     const touch = tagOf(fill(labels.shopTagTouch, { glyph: spec.glyph, cost: spec.cost }), y, TOUCH_TAG);
     touch.material.depthTest = false;
-    const deck = makeBlock(1, DECK_H, 1, { color: palette.clay, halftone: 0.45, ink: palette.ink }, 0.08);
+    const deck = makeBlock(1, DECK_H, 1, { color: clay, halftone: 0.45, ink }, 0.08);
     deck.castShadow = false;
     deck.rotation.y = Math.PI / 4;
     deck.position.y = -DECK_H;
     group.add(model.group, tag, touch, deck);
     root.add(group);
-    return { item: { group, tag, spec }, touch, deck, home: new THREE.Vector3(0.6 + i * STEP, DECK_Y, PIER_Z) };
+    return { item: { group, tag, spec }, touch, deck, home: new THREE.Vector3(0.6 + index * STEP, DECK_Y, PIER_Z) };
   });
   const items = map(cards, "item");
 
-  const marker = makeMarker(palette.gold, 0.6);
+  const marker = makeMarker(gold, 0.6);
   marker.visible = false;
   root.add(marker);
-  const chosen = { index: null as number | null };
+  const chosen: { index: number | null } = { index: null };
   const select = (index: number | null) => {
     chosen.index = index;
     marker.visible = index !== null;
     if (index !== null) marker.position.copy(items[index].group.position).setY(items[index].group.position.y + 0.03);
   };
 
-  const layout = (look: Look, above: ScreenBox): ScreenBox => {
-    [pier, ...posts].forEach((o) => (o.visible = !look.portrait));
-    cards.forEach((c) => {
-      Object.assign(c.item.tag, { visible: !look.portrait });
-      Object.assign(c.touch, { visible: look.portrait });
-      c.deck.visible = false;
-      c.item.group.position.set(0, 0, 0);
-      restyle(c.item.group, look.text);
+  const layout = (look: Look, { sx0, sx1, sy0 }: ScreenBox): ScreenBox => {
+    [pier, ...posts].forEach((mesh) => (mesh.visible = !look.isPortrait));
+    cards.forEach(({ item, touch, deck }) => {
+      Object.assign(item.tag, { visible: !look.isPortrait });
+      Object.assign(touch, { visible: look.isPortrait });
+      deck.visible = false;
+      item.group.position.set(0, 0, 0);
+      restyle(item.group, look.text);
     });
-    if (!look.portrait) {
-      cards.forEach((c) => c.item.group.position.copy(c.home));
+    if (!look.isPortrait) {
+      cards.forEach(({ item, home }) => item.group.position.copy(home));
       select(chosen.index);
       return screenBox([pier, ...map(items, "group")]);
     }
-    const sizes = map(cards, (c) => screenBox([c.item.group]));
-    const cw = (max(map(sizes, (b) => b.sx1 - b.sx0)) ?? 1) + GAP;
+    const sizes = map(cards, ({ item }) => screenBox([item.group]));
+    const cw = (max(map(sizes, ({ sx1, sx0 }) => sx1 - sx0)) ?? 1) + GAP;
     const up = max(map(sizes, "sy1")) ?? 1;
     const down = DECK_SCREEN / 2 + DECK_H * LIFT;
     const cols = Math.min(CARD_COLS, cards.length);
-    const midX = (above.sx0 + above.sx1) / 2;
-    cards.forEach((c, i) => {
-      const row = Math.floor(i / cols);
+    const midX = (sx0 + sx1) / 2;
+    cards.forEach(({ item, deck }, index) => {
+      const row = Math.floor(index / cols);
       const inRow = Math.min(cols, cards.length - row * cols);
-      const sx = midX + ((i % cols) - (inRow - 1) / 2) * cw;
-      const sy = above.sy0 - GAP - up - row * (up + down + GAP);
-      c.item.group.position.copy(fromScreen(sx, sy, CARD_Y));
-      c.deck.scale.set((cw - GAP) / BEVEL_GROWTH, 1, DECK_SCREEN / DEPTH_SHOWN / BEVEL_GROWTH);
-      c.deck.visible = true;
+      const sx = midX + ((index % cols) - (inRow - 1) / 2) * cw;
+      const sy = sy0 - GAP - up - row * (up + down + GAP);
+      item.group.position.copy(fromScreen(sx, sy, CARD_Y));
+      deck.scale.set((cw - GAP) / BEVEL_GROWTH, 1, DECK_SCREEN / DEPTH_SHOWN / BEVEL_GROWTH);
+      deck.visible = true;
     });
     select(chosen.index);
     return screenBox(map(items, "group"));
@@ -139,8 +140,8 @@ export function buildShop(root: THREE.Object3D, towers: TowerSpec[], palette: Ga
     items,
     select,
     refresh: (coins) =>
-      cards.forEach((c) => {
-        c.item.tag.material.opacity = c.touch.material.opacity = coins >= c.item.spec.cost ? 1 : 0.45;
+      cards.forEach(({ item, touch }) => {
+        item.tag.material.opacity = touch.material.opacity = coins >= item.spec.cost ? 1 : 0.45;
       }),
     layout,
   };

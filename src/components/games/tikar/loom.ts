@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { forEach, map, range } from "lodash-es";
-import { makeBlock, makeRisoMaterial, pickable, shadowed } from "../engine";
+import { makeBlock, makeRisoMaterial, pickable, shadowed, baseScaleOf } from "../engine";
 import type { GamePalette } from "../engine";
 import { BEAM, fromScreen, MAT_Y, toScreen, type Layout, type TextSizes } from "./layout";
 import type { Plan } from "./panels";
@@ -29,6 +29,10 @@ export const COL_INK = "#1f5c6e";
 const FLOAT = 1.6;
 
 export function buildLoom(spec: Spec, layout: Layout, labels: Labels, palette: GamePalette, text: TextSizes, plan: Plan) {
+  const { plate, rows, cols } = plan;
+  const { paper } = palette;
+  const { rowsSign, rowsNote, colsSign, colsNote } = labels;
+  const { members, name } = spec;
   const { n } = layout;
   const mid = (n - 1) / 2;
   const group = new THREE.Group();
@@ -38,8 +42,8 @@ export function buildLoom(spec: Spec, layout: Layout, labels: Labels, palette: G
   bed.position.set(mid, MAT_Y - 0.36, mid);
   group.add(bed);
 
-  const roller = (len: number, color: string) =>
-    shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, len, 14), makeRisoMaterial({ color, halftone: 0.35 })));
+  const roller = (length: number, color: string) =>
+    shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, length, 14), makeRisoMaterial({ color, halftone: 0.35 })));
   const rowBeam = roller(n + 0.7, ROW_INK);
   rowBeam.rotation.x = Math.PI / 2;
   rowBeam.position.set(BEAM + 0.25, MAT_Y, mid);
@@ -65,21 +69,21 @@ export function buildLoom(spec: Spec, layout: Layout, labels: Labels, palette: G
   const threadMat = (color: string) => makeRisoMaterial({ color, halftone: 0.25 });
   const weftMat = threadMat("#c98a6a");
   const warpMat = threadMat("#6f8f99");
-  forEach(range(n), (i) => {
+  forEach(range(n), (index) => {
     const weft = new THREE.Mesh(new THREE.BoxGeometry(n + 0.7, 0.03, 0.1), weftMat);
-    weft.position.set(mid - 0.35, MAT_Y - 0.06, i);
+    weft.position.set(mid - 0.35, MAT_Y - 0.06, index);
     const warp = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, n + 0.7), warpMat);
-    warp.position.set(i, MAT_Y - 0.07, mid - 0.35);
+    warp.position.set(index, MAT_Y - 0.07, mid - 0.35);
     group.add(weft, warp);
   });
 
-  const plateOpts = (ink: string) => ({ color: palette.ink, background: palette.paper, border: ink, size: plan.plate });
+  const plateOpts = (ink: string) => ({ color: palette.ink, background: paper, border: ink, size: plate });
   const plates = (axis: "row" | "col", ink: string) =>
-    map(spec.members, (m, i) => {
-      const s = tightSprite(m, plateOpts(ink), plateTilt(axis));
-      const at = toScreen(...plateSpot(axis, i, s.scale.x - (plan.plate * 4) / 74));
-      s.position.copy(fromScreen(at.sx, at.sy, FLOAT));
-      return s;
+    map(members, (member, index) => {
+      const sprite = tightSprite(member, plateOpts(ink), plateTilt(axis));
+      const at = toScreen(...plateSpot(axis, index, sprite.scale.x - (plate * 4) / 74));
+      sprite.position.copy(fromScreen(at.sx, at.sy, FLOAT));
+      return sprite;
     });
   const rowSigns = plates("row", ROW_INK);
   const colSigns = plates("col", COL_INK);
@@ -87,17 +91,17 @@ export function buildLoom(spec: Spec, layout: Layout, labels: Labels, palette: G
 
   /** An axis name, one sign per line of the plan (the parts of the name when it is too long for the beam). */
   const names = (label: string, ink: string, note: string, spots: Plan["rows"]) => {
-    const full = fill(label, { a: spec.name });
+    const full = fill(label, { a: name });
     const lines = spots.length > 1 ? nameLines(full) : [full];
-    return map(spots, (r, i) => {
-      const s = pickable(textSprite(lines[i] ?? "", { color: palette.paper, background: ink, border: palette.ink, size: text.name }), { note });
-      s.material.rotation = r.rot ?? 0;
-      s.position.copy(fromScreen(r.cx, r.cy, FLOAT));
-      return s;
+    return map(spots, ({ rot, cx, cy }, index) => {
+      const sprite = pickable(textSprite(lines[index] ?? "", { color: paper, background: ink, border: palette.ink, size: text.name }), { note });
+      sprite.material.rotation = rot ?? 0;
+      sprite.position.copy(fromScreen(cx, cy, FLOAT));
+      return sprite;
     });
   };
-  const rowsName = names(labels.rowsSign, ROW_INK, labels.rowsNote, plan.rows);
-  const colsName = names(labels.colsSign, COL_INK, labels.colsNote, plan.cols);
+  const rowsName = names(rowsSign, ROW_INK, rowsNote, rows);
+  const colsName = names(colsSign, COL_INK, colsNote, cols);
   addAll(group, ...rowsName, ...colsName);
 
   const shuttle = shadowed(new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.42, 4, 10), makeRisoMaterial({ color: "#6b4630" })));
@@ -108,8 +112,8 @@ export function buildLoom(spec: Spec, layout: Layout, labels: Labels, palette: G
   /** Enlarge the row and column plates of the crossing under the pointer (a little: neighbouring plates sit close). */
   const grow = 1.12;
   const highlight = (row: number | null, col: number | null) => {
-    forEach(rowSigns, (s, i) => s.scale.copy(s.userData.base as THREE.Vector3).multiplyScalar(i === row ? grow : 1));
-    forEach(colSigns, (s, j) => s.scale.copy(s.userData.base as THREE.Vector3).multiplyScalar(j === col ? grow : 1));
+    forEach(rowSigns, (sign, index) => sign.scale.copy(baseScaleOf(sign)).multiplyScalar(index === row ? grow : 1));
+    forEach(colSigns, (sign, index) => sign.scale.copy(baseScaleOf(sign)).multiplyScalar(index === col ? grow : 1));
   };
 
   const notes = [...rowsName, ...colsName];

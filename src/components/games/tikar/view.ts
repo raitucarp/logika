@@ -13,14 +13,14 @@ export function createView(spec: Spec, state: SessionState, scene: Scene) {
   const ghost = () => {
     const focus = state.hover ?? state.cursor;
     const kind = state.preview ?? (state.tool === "dot" ? null : state.tool);
-    const weaving = orderOf(spec, state).kind === "weave";
-    if (!kind || !weaving || state.done || (!isPattern(kind) && !focus)) return new Set<string>();
+    const isWeaving = orderOf(spec, state).kind === "weave";
+    if (!kind || !isWeaving || state.isDone || (!isPattern(kind) && !focus)) return new Set<string>();
     return new Set(map(toolCells(kind, n, focus), cellKey));
   };
 
   const refresh = () => {
     const focus = state.hover ?? state.cursor;
-    scene.mat.sync(state.dyed, ghost(), state.locked);
+    scene.mat.sync(state.dyed, ghost(), state.isLocked);
     scene.cursor.sync(focus);
     scene.loom.highlight(focus?.[0] ?? null, focus?.[1] ?? null);
     // Re-drawing plaque textures is costly: only when the tool or its uses changed.

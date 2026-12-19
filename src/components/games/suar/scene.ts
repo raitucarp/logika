@@ -21,15 +21,17 @@ import type { Labels, Spec } from "./types";
  * the boat the lamp will answer.
  */
 export function buildScene(stage: IsoStage, plan: Plan, spec: Spec, labels: Labels, state: SessionState) {
+  const { lanes, lamps } = spec;
+  const { ui, desk, deskAt, dxLane, approach } = plan;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
   root.add(site);
 
-  const scenery = buildScenery(plan, palette, spec.lanes);
-  const panel = makePanel(palette, plan.ui, plan.desk);
-  panel.group.position.set(plan.deskAt.x, plan.deskAt.y, plan.deskAt.z);
-  const book = plan.desk.grid ? makeBook(spec, labels, palette, plan.desk, plan.desk.grid) : null;
+  const scenery = buildScenery(plan, palette, lanes);
+  const panel = makePanel(palette, ui, desk);
+  panel.group.position.set(deskAt.x, deskAt.y, deskAt.z);
+  const book = desk.grid ? makeBook(spec, labels, palette, desk, desk.grid) : null;
   if (book) panel.group.add(book.group);
   const ring = makeMarker(palette.paper, 0.6);
   ring.visible = false;
@@ -37,32 +39,33 @@ export function buildScene(stage: IsoStage, plan: Plan, spec: Spec, labels: Labe
   chosen.visible = false;
   site.add(scenery.group, panel.group, ring, chosen);
 
-  const laneX = (lane: number) => rowX(lane, spec.lanes, plan.dxLane);
+  const laneX = (lane: number) => rowX(lane, lanes, dxLane);
   /** A lantern shows its signal's colour (Koh Ahong's reverse question: a plain lantern). */
-  const lampOf = (b: Boat) => (b.spec.reverse ? LAMP_ON : (spec.lamps?.[b.spec.signal] ?? LAMP_ON));
+  const lampOf = ({ spec }: Boat) => (spec.reverse ? LAMP_ON : (lamps?.[spec.signal] ?? LAMP_ON));
   const meshes = new Map<number, BoatMesh>();
 
   /** Boats appear and vanish with the state; each is posed from its own progress. */
   const syncBoats = (boats: Boat[]) => {
     const ids = map(boats, "id");
-    meshes.forEach((m, id) => {
+    meshes.forEach(({ group }, id) => {
       if (includes(ids, id)) return;
-      dropObject(m.group);
+      dropObject(group);
       meshes.delete(id);
     });
-    forEach(boats, (b) => {
-      const made = meshes.get(b.id);
-      const mesh = made ?? makeBoat(b.id, { hull: b.spec.reverse ? "#9b3324" : palette.nila, tag: boatTag(spec, labels, b.spec), reverse: !!b.spec.reverse, lamp: lampOf(b) }, palette, plan.ui);
+    forEach(boats, (boat) => {
+      const { id, lane } = boat;
+      const made = meshes.get(id);
+      const mesh = made ?? makeBoat(id, { hull: boat.spec.reverse ? "#9b3324" : palette.nila, tag: boatTag(spec, labels, boat.spec), reverse: !!boat.spec.reverse, lamp: lampOf(boat) }, palette, ui);
       if (!made) {
-        meshes.set(b.id, mesh);
+        meshes.set(id, mesh);
         site.add(mesh.group);
       }
-      const p = poseOf(b, laneX(b.lane), plan.approach);
-      mesh.group.position.set(p.x, p.y, p.z);
-      mesh.group.rotation.set(0, p.yaw, p.tilt);
-      mesh.group.scale.setScalar(p.scale);
-      mesh.tag.visible = b.phase !== "leaving";
-      mesh.setLit(b.phase !== "leaving");
+      const pose = poseOf(boat, laneX(lane), approach);
+      mesh.group.position.set(pose.x, pose.y, pose.z);
+      mesh.group.rotation.set(0, pose.yaw, pose.tilt);
+      mesh.group.scale.setScalar(pose.scale);
+      mesh.tag.visible = boat.phase !== "leaving";
+      mesh.setLit(boat.phase !== "leaving");
     });
   };
 
@@ -73,18 +76,18 @@ export function buildScene(stage: IsoStage, plan: Plan, spec: Spec, labels: Labe
     if (mesh) marker.position.set(mesh.group.position.x, 0.04, mesh.group.position.z);
   };
 
-  const tick = (dt: number, elapsed: number) => {
-    const aiming = !!state.flash && state.clock - state.flash.at < 1.8;
-    if (state.flash && aiming) {
+  const tick = (deltaSeconds: number, elapsed: number) => {
+    const isAiming = !!state.flash && state.clock - state.flash.at < 1.8;
+    if (state.flash && isAiming) {
       const at = scenery.light.group.position;
-      scenery.light.answer(laneX(state.flash.lane) - at.x, -at.z, state.flash.lit);
+      scenery.light.answer(laneX(state.flash.lane) - at.x, -at.z, state.flash.isLit);
     }
-    scenery.tick(dt, elapsed, aiming);
-    meshes.forEach((m) => m.tick(elapsed));
+    scenery.tick(deltaSeconds, elapsed, isAiming);
+    meshes.forEach(({ tick }) => tick(elapsed));
     chosen.rotation.z = elapsed * 0.8;
   };
 
-  const hovered = (b: Boat | null) => meshes.forEach((m, id) => m.setHot(!!b && id === b.id));
+  const hovered = (boat: Boat | null) => meshes.forEach(({ setHot }, id) => setHot(!!boat && id === boat.id));
 
   return { site, plan, palette, scenery, panel, book, ring, chosen, syncBoats, markBoat, hovered, tick, laneX };
 }

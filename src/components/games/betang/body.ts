@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { map, times } from "lodash-es";
+import { match } from "ts-pattern";
 import { makeBlock, makeFigure, makeMarker, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { WOOD, WOOD_LIGHT } from "./door-kit";
@@ -23,25 +24,26 @@ function makeRoof(length: number) {
   shape.lineTo(1.55, 0);
   shape.lineTo(0, 1.25);
   shape.lineTo(-1.55, 0);
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
-  geo.rotateY(Math.PI / 2);
-  geo.translate(-length / 2, 0, 0);
-  return shadowed(new THREE.Mesh(geo, makeRisoMaterial({ color: THATCH, halftone: 0.55, ink: ROOF })));
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
+  geometry.rotateY(Math.PI / 2);
+  geometry.translate(-length / 2, 0, 0);
+  return shadowed(new THREE.Mesh(geometry, makeRisoMaterial({ color: THATCH, halftone: 0.55, ink: ROOF })));
 }
 
 /** A carved hornbill (burung tingang) on a post: body, white-tipped tail, casque and long beak. */
 function makeHornbill(palette: GamePalette) {
+  const { ink, paper, gold, soga } = palette;
   const bird = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), makeRisoMaterial({ color: palette.ink, halftone: 0.3 }));
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), makeRisoMaterial({ color: ink, halftone: 0.3 }));
   body.scale.set(1.3, 0.9, 0.8);
-  const tail = makeBlock(0.34, 0.05, 0.14, { color: palette.paper, halftone: 0.2 }, 0.02);
+  const tail = makeBlock(0.34, 0.05, 0.14, { color: paper, halftone: 0.2 }, 0.02);
   tail.position.set(-0.28, 0.02, 0);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), makeRisoMaterial({ color: palette.ink }));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), makeRisoMaterial({ color: ink }));
   head.position.set(0.18, 0.15, 0);
-  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 8), makeRisoMaterial({ color: palette.gold }));
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 8), makeRisoMaterial({ color: gold }));
   beak.rotation.z = -Math.PI / 2.3;
   beak.position.set(0.36, 0.12, 0);
-  const casque = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.2, 8), makeRisoMaterial({ color: palette.soga }));
+  const casque = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.2, 8), makeRisoMaterial({ color: soga }));
   casque.rotation.z = -Math.PI / 2.8;
   casque.position.set(0.3, 0.23, 0);
   bird.add(body, tail, head, beak, casque);
@@ -55,11 +57,11 @@ function makeStair(palette: GamePalette) {
   const log = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, Math.hypot(HOUSE.floor, run) + 0.2, 9), makeRisoMaterial({ color: WOOD_LIGHT, halftone: 0.4 })));
   log.rotation.x = -Math.atan2(run, HOUSE.floor);
   log.position.set(0, HOUSE.floor / 2, HOUSE.depth + run / 2);
-  const notches = times(4, (i) => {
-    const n = makeBlock(0.26, 0.04, 0.1, { color: WOOD, halftone: 0.3 }, 0.01);
-    const k = (i + 0.6) / 4.4;
-    n.position.set(0, HOUSE.floor * (1 - k) + 0.02, HOUSE.depth + run * k);
-    return n;
+  const notches = times(4, (index) => {
+    const block = makeBlock(0.26, 0.04, 0.1, { color: WOOD, halftone: 0.3 }, 0.01);
+    const k = (index + 0.6) / 4.4;
+    block.position.set(0, HOUSE.floor * (1 - k) + 0.02, HOUSE.depth + run * k);
+    return block;
   });
   const post = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, HOUSE.floor + 1.5, 8), makeRisoMaterial({ color: WOOD, halftone: 0.35 })));
   post.position.set(-0.45, (HOUSE.floor + 1.5) / 2, HOUSE.depth - 0.05);
@@ -72,8 +74,10 @@ function makeStair(palette: GamePalette) {
 }
 
 export function buildBody(plan: Plan, palette: GamePalette) {
+  const { nila, gold } = palette;
+  const { doors, dx } = plan;
   const group = new THREE.Group();
-  const length = (plan.doors + 30) * plan.dx;
+  const length = (doors + 30) * dx;
   const wall = makeBlock(length, HOUSE.door + 0.85, 0.2, { color: WOOD, halftone: 0.4 }, 0.04);
   wall.position.set(0, HOUSE.floor, -0.12);
   const floor = makeBlock(length, 0.1, HOUSE.depth + 0.3, { color: WOOD_LIGHT, halftone: 0.35, hasGrid: true, gridColor: WOOD }, 0.03);
@@ -83,14 +87,14 @@ export function buildBody(plan: Plan, palette: GamePalette) {
   const under = makeBlock(length, HOUSE.floor, 1.6, { color: "#3c2a1c", halftone: 0.2 }, 0.02);
   under.position.set(0, 0, -1.1);
   const stair = makeStair(palette);
-  const tingang = makeFigure(palette.nila, palette.gold);
+  const tingang = makeFigure(nila, gold);
   tingang.scale.setScalar(0.82);
   tingang.position.set(0, HOUSE.floor, 0.5);
   tingang.rotation.y = Math.PI;
-  const here = makeMarker(palette.gold, 0.32);
+  const here = makeMarker(gold, 0.32);
   here.position.set(0, HOUSE.floor + 0.02, 0.45);
   group.add(wall, floor, roof, under, stair, tingang, here);
-  map([wall, floor, roof, under], (m) => (m.userData.noFrame = true));
+  map([wall, floor, roof, under], ({ userData }) => (userData.noFrame = true));
   const life = { walk: 0, knock: 9, face: Math.PI };
 
   return {
@@ -98,15 +102,18 @@ export function buildBody(plan: Plan, palette: GamePalette) {
     stair,
     tingang,
     /** Moves the stair with the row (door 0 sits at its head). */
-    place: (scroll: number) => (stair.position.x = (0 - scroll) * plan.dx),
+    place: (scroll: number) => (stair.position.x = (0 - scroll) * dx),
     /** Tingang faces the way he walks (or the door), and knocks. */
-    face: (dir: number) => (life.face = dir > 0 ? Math.PI / 2 : dir < 0 ? -Math.PI / 2 : Math.PI),
-    walking: (on: boolean) => (life.walk = on ? 1 : 0),
+    face: (direction: number) => (life.face = match(direction)
+      .when(() => direction > 0, () => Math.PI / 2)
+      .when(() => direction < 0, () => -Math.PI / 2)
+      .otherwise(() => Math.PI)),
+    walking: (isOn: boolean) => (life.walk = isOn ? 1 : 0),
     knock: () => (life.knock = 0),
-    tick: (dt: number, elapsed: number) => {
-      life.knock += dt;
+    tick: (deltaSeconds: number, elapsed: number) => {
+      life.knock += deltaSeconds;
       const lean = Math.sin(Math.min(life.knock * 10, Math.PI)) * 0.35 * Math.exp(-life.knock * 3);
-      tingang.rotation.y += (life.face - tingang.rotation.y) * (1 - Math.exp(-dt * 12));
+      tingang.rotation.y += (life.face - tingang.rotation.y) * (1 - Math.exp(-deltaSeconds * 12));
       tingang.rotation.x = -lean;
       tingang.position.y = HOUSE.floor + life.walk * Math.abs(Math.sin(elapsed * 14)) * 0.06;
       here.rotation.z = elapsed * 0.8;

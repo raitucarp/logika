@@ -1,4 +1,5 @@
 import { every, filter, flatMap, includes, map, reduce, some, sortBy, sumBy, uniq, uniqBy } from "lodash-es";
+import { match } from "ts-pattern";
 import { impossible, need, type Order } from "./rules";
 
 /**
@@ -9,49 +10,53 @@ import { impossible, need, type Order } from "./rules";
  */
 
 interface Unit {
-  members: string[];
-  below: number[];
+  readonly members: string[];
+  readonly below: number[];
 }
 
 /** Tie classes (only a preorder ties different stones) with the units that must stand lower. */
-export function unitsOf(o: Order): Unit[] {
+export function unitsOf(order: Order): Unit[] {
+  const { ids } = order;
   const classes = uniqBy(
-    map(o.ids, (x) => sortBy(filter(o.ids, (y) => y === x || need(o, x, y) === "tie"))),
+    map(ids, (x) => sortBy(filter(ids, (y) => y === x || need(order, x, y) === "tie"))),
     (c) => c.join("|")
   );
   return map(classes, (c) => ({
     members: c,
     below: filter(
-      map(classes, (_, j) => j),
-      (j) => some2(classes[j], c, (v, u) => need(o, v, u) === "below")
+      map(classes, (_, index) => index),
+      (j) => some2(classes[j], c, (v, u) => need(order, v, u) === "below")
     ),
   }));
 }
 
 const some2 = (as: string[], bs: string[], f: (a: string, b: string) => boolean) => some(as, (a) => some(bs, (b) => f(a, b)));
 
-const bit = (i: number) => 1 << i;
+const bit = (index: number) => 1 << index;
 
 /** Every non-empty choice of available units whose stones fit one terrace. */
 function choices(units: Unit[], avail: number[], width: number): number[] {
   const subsets = reduce(avail, (acc: number[][], u) => [...acc, ...map(acc, (s) => [...s, u])], [[]]);
-  const fitting = filter(subsets, (s) => s.length > 0 && sumBy(s, (u) => units[u].members.length) <= width);
+  const fitting = filter(subsets, (subset) => subset.length > 0 && sumBy(subset, (u) => units[u].members.length) <= width);
   return map(fitting, (s) => reduce(s, (mask, u) => mask | bit(u), 0));
 }
 
 /** Fewest terraces that hold every stone, or null when no punden can satisfy the rules. */
-export function minHeight(o: Order, width: number): number | null {
-  if (impossible(o)) return null;
-  const units = unitsOf(o);
+export function minHeight(order: Order, width: number): number | null {
+  if (impossible(order)) return null;
+  const units = unitsOf(order);
   const full = bit(units.length) - 1;
   const next = (mask: number) => {
     const avail = filter(
-      map(units, (_, i) => i),
-      (i) => !(mask & bit(i)) && every(units[i].below, (j) => !!(mask & bit(j)))
+      map(units, (_, index) => index),
+      (index) => !(mask & bit(index)) && every(units[index].below, (j) => !!(mask & bit(j)))
     );
-    return map(choices(units, avail, width), (c) => mask | c);
+    return map(choices(units, avail, width), (choice) => mask | choice);
   };
   const go = (frontier: number[], depth: number): number | null =>
-    includes(frontier, full) ? depth : depth > o.ids.length || frontier.length === 0 ? null : go(uniq(flatMap(frontier, next)), depth + 1);
+    match(frontier)
+      .when(() => includes(frontier, full), () => depth)
+      .when(() => depth > order.ids.length || frontier.length === 0, () => null)
+      .otherwise(() => go(uniq(flatMap(frontier, next)), depth + 1));
   return go([0], 0);
 }

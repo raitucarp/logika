@@ -38,12 +38,12 @@ export const PLAN = {
 };
 
 export interface Plan {
-  wide: boolean;
-  count: number;
+  readonly isWide: boolean;
+  readonly count: number;
   /** Text factor (1 on phones). */
-  f: number;
+  readonly f: number;
   /** Widest sign line at f = 1. */
-  longest: number;
+  readonly longest: number;
 }
 
 /** Local z of the ground point shown at screen height `sy`. */
@@ -64,21 +64,22 @@ export function depotRow(count: number) {
   const scale = Math.min(1, (cell - 0.1) / DEPOT_W);
   return {
     scale,
-    x: (i: number) => PLAN.left + cell * (i + 0.5),
+    x: (index: number) => PLAN.left + cell * (index + 0.5),
     z: -PLAN.rise / C - 0.5 * scale,
     top: PLAN.rise + Math.max(2.4 * scale, 2.0 * scale + PLAN.size.badge / 2),
   };
 }
 
 /** The sign board: its left edge, width and screen bottom/top, and the screen height of line `j` (0 = top). */
-export function board(p: Plan) {
-  const line = PLAN.size.sign * p.f;
+export function board(plan: Plan) {
+  const { f, count, isWide, longest } = plan;
+  const line = PLAN.size.sign * f;
   const pitch = line + PLAN.lineGap;
-  const height = (p.count - 1) * pitch + line + 2 * PLAN.pad;
-  const bottom = p.wide ? -C * PLAN.standZ : depotRow(p.count).top + PLAN.gap;
+  const height = (count - 1) * pitch + line + 2 * PLAN.pad;
+  const bottom = isWide ? -C * PLAN.standZ : depotRow(count).top + PLAN.gap;
   return {
-    x0: p.wide ? PLAN.right + PLAN.side : PLAN.left - 0.1,
-    width: p.wide ? p.longest * p.f + PLAN.indent + 2 * PLAN.pad : PLAN.right - PLAN.left + 0.2,
+    x0: isWide ? PLAN.right + PLAN.side : PLAN.left - 0.1,
+    width: isWide ? longest * f + PLAN.indent + 2 * PLAN.pad : PLAN.right - PLAN.left + 0.2,
     bottom,
     top: bottom + height,
     lineY: (j: number) => bottom + height - PLAN.pad - line / 2 - j * pitch,
@@ -86,17 +87,18 @@ export function board(p: Plan) {
 }
 
 /** Screen box of everything the player needs, for the camera. */
-export function planBox(p: Plan) {
-  const b = board(p);
+export function planBox(plan: Plan) {
+  const { isWide: isCurrentlyWide, f, count } = plan;
+  const b = board(plan);
   return {
     sx0: PLAN.left,
-    sx1: p.wide ? b.x0 + b.width : PLAN.right,
-    sy0: PLAN.boatLabelY - (PLAN.size.boat * p.f) / 2,
-    sy1: Math.max(b.top, depotRow(p.count).top),
+    sx1: isCurrentlyWide ? b.x0 + b.width : PLAN.right,
+    sy0: PLAN.boatLabelY - (PLAN.size.boat * f) / 2,
+    sy1: Math.max(b.top, depotRow(count).top),
   };
 }
 
-type Placement = { position: [number, number, number]; scale: [number, number, number] };
+type Placement = { readonly position: [number, number, number]; readonly scale: [number, number, number] };
 
 /** Carries the deck and belt (built along x at LANE_Z) onto the squeezed lane. */
 export const pierPlacement: Placement = {
@@ -105,8 +107,8 @@ export const pierPlacement: Placement = {
 };
 
 /** Stretches the quay (built x −1.5…12.3, z −5.05…1.15) under the row and the sign board. */
-export function shorePlacement(p: Plan): Placement {
-  const box = planBox(p);
+export function shorePlacement(plan: Plan): Placement {
+  const box = planBox(plan);
   const front = -1.85;
   const back = zAtScreen(box.sy1 + 0.6);
   const sx = (box.sx1 - box.sx0 + 1.2) / 13.8;

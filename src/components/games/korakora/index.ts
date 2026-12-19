@@ -27,9 +27,9 @@ import type { Labels, Spec } from "./types";
  * two injections into a bijection. Stars come from mistakes and wasted moves.
  */
 export const korakoraGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
-  const alive = () => life.alive;
+  const { spec } = level;
+  const life = { isAlive: true };
+  const alive = () => life.isAlive;
   const tween = createTweener(stage);
   const scene = buildScene(stage, spec, labels);
   const state = createState(spec);
@@ -51,14 +51,14 @@ export const korakoraGame: GameModule<Spec, Labels> = ({ stage, level, labels, e
   layout.fit();
   flow.openStep(0);
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     layout.fit();
-    scene.tick(dt, elapsed);
+    scene.tick(deltaSeconds, elapsed);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

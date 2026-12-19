@@ -19,7 +19,18 @@ import type { Labels, Spec } from "./types";
 
 export const SITE_TURN = Math.PI / 4;
 
+interface LayerState {
+  plan: Plan | null;
+  step: number;
+  boatIndex: number;
+  boat: Boat | null;
+  desk: Desk | null;
+  plaques: Plaques | null;
+  scenery: ReturnType<typeof buildScenery> | null;
+}
+
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+  const { boats, steps } = spec;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
@@ -28,40 +39,40 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   hover.visible = false;
   site.add(hover);
 
-  const layer = {
-    plan: null as Plan | null,
+  const layer: LayerState = {
+    plan: null,
     step: 0,
     boatIndex: -1,
-    boat: null as Boat | null,
-    desk: null as Desk | null,
-    plaques: null as Plaques | null,
-    scenery: null as ReturnType<typeof buildScenery> | null,
+    boat: null,
+    desk: null,
+    plaques: null,
+    scenery: null,
   };
 
   const showBoat = (index: number) => {
-    const plan = layer.plan;
+    const { plan } = layer;
     if (!plan || (index === layer.boatIndex && layer.boat)) return;
     if (layer.boat) dropObject(layer.boat.group);
-    const boat = spec.boats[index] ?? spec.boats[0];
+    const boat = boats[index] ?? boats[0];
     layer.boat = makeBoat(boat, cargoTexts(labels, boat), plan, palette);
     layer.boatIndex = index;
     site.add(layer.boat.group);
   };
 
-  const showStep = (i: number) => {
-    layer.step = i;
-    const plan = layer.plan;
+  const showStep = (index: number) => {
+    layer.step = index;
+    const { plan } = layer;
     if (layer.plaques) dropObject(layer.plaques.group);
     layer.plaques = null;
     if (!plan) return;
-    const step = spec.steps[i] ?? spec.steps[0];
+    const step = steps[index] ?? steps[0];
     showBoat(step.boat ?? 0);
-    layer.plaques = makePlaques(plaquesOf(labels, step), plan.plaques[i] ?? [], plan, palette);
+    layer.plaques = makePlaques(plaquesOf(labels, step), plan.plaques[index] ?? [], plan, palette);
     site.add(layer.plaques.group);
   };
 
   const place = (plan: Plan) => {
-    [layer.boat?.group, layer.desk?.group, layer.scenery?.group].forEach((g) => g && dropObject(g));
+    [layer.boat?.group, layer.desk?.group, layer.scenery?.group].forEach((group) => group && dropObject(group));
     Object.assign(layer, { plan, boat: null, boatIndex: -1 });
     layer.scenery = buildScenery(plan.scenery, palette);
     layer.desk = makeDesk(plan, palette);
@@ -70,16 +81,16 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
 
   /** A site point in world space (for effects added to the stage root). */
-  const world = (p: THREE.Vector3) => site.localToWorld(p.clone());
+  const world = (point: THREE.Vector3) => site.localToWorld(point.clone());
 
-  const tick = (dt: number, elapsed: number) => {
+  const tick = (deltaSeconds: number, elapsed: number) => {
     layer.scenery?.tick(elapsed);
     layer.boat?.tick(elapsed);
     layer.desk?.tick(elapsed);
-    layer.plaques?.tick(dt);
+    layer.plaques?.tick(deltaSeconds);
   };
 
-  return { site, hover, layer, palette, place, showStep, world, tick, boatOf: () => boatOf(spec, spec.steps[layer.step] ?? spec.steps[0]) };
+  return { site, hover, layer, palette, place, showStep, world, tick, boatOf: () => boatOf(spec, steps[layer.step] ?? steps[0]) };
 }
 
 export type Scene = ReturnType<typeof buildScene>;

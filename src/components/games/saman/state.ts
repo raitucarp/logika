@@ -7,15 +7,15 @@ import type { Labels, Spec } from "./types";
 
 /** What a pointer (or the keyboard) can point at. */
 export interface Target {
-  dancer?: string;
-  mat?: string;
-  button?: "tepuk" | "tolak";
+  readonly dancer?: string;
+  readonly mat?: string;
+  readonly button?: "tepuk" | "tolak";
 }
 
 /** Mats and dancers lit after a judgement: the witnesses of a broken contract. */
 export interface Flash {
-  mats: string[];
-  tone: "bad" | "good";
+  readonly mats: string[];
+  readonly tone: "bad" | "good";
 }
 
 export interface SessionState extends Seating {
@@ -36,11 +36,11 @@ export interface SessionState extends Seating {
   /** Beats elapsed in the current bar (fractional). */
   beat: number;
   flash: Flash | null;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
-export const createState = (spec: Spec): SessionState => ({
+export const createState = ({ spirit }: Spec): SessionState => ({
   round: 0,
   assign: {},
   rolled: [],
@@ -53,23 +53,24 @@ export const createState = (spec: Spec): SessionState => ({
   extra: 0,
   mistakes: 0,
   late: 0,
-  spirit: spec.spirit,
+  spirit,
   beat: 0,
   flash: null,
-  busy: false,
-  done: false,
+  isBusy: false,
+  isDone: false,
 });
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.dancer === b.dancer && a.mat === b.mat && a.button === b.button;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.dancer === otherTarget.dancer && target.mat === otherTarget.mat && target.button === otherTarget.button;
 
 export function hudItems(spec: Spec, info: RoundInfo, state: SessionState, labels: Labels): HudItem[] {
-  const par = state.par;
+  const { hudRound, hudSpirit, hudMoves, hudBeats } = labels;
+  const { par } = state;
   const left = Math.max(0, info.spec.beats - Math.floor(state.beat));
   return compact([
-    { label: labels.hudRound, value: `${state.round + 1}/${spec.rounds.length}` },
-    { label: labels.hudSpirit, value: `${state.spirit}/${spec.spirit}`, tone: state.spirit <= 1 ? "bad" : "default" },
-    info.spec.kind !== "atur" ? null : { label: labels.hudMoves, value: `${state.moves}/${par}`, tone: state.moves > par ? "warn" : "default" },
-    { label: labels.hudBeats, value: String(left), tone: left <= 3 ? "warn" : "default" },
+    { label: hudRound, value: `${state.round + 1}/${spec.rounds.length}` },
+    { label: hudSpirit, value: `${state.spirit}/${spec.spirit}`, tone: state.spirit <= 1 ? "bad" : "default" },
+    info.spec.kind !== "atur" ? null : { label: hudMoves, value: `${state.moves}/${par}`, tone: state.moves > par ? "warn" : "default" },
+    { label: hudBeats, value: String(left), tone: left <= 3 ? "warn" : "default" },
   ] satisfies (HudItem | null)[]);
 }

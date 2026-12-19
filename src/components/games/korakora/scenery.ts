@@ -13,11 +13,11 @@ import type { GamePalette } from "../engine";
  */
 
 export interface Bounds {
-  x0: number;
-  x1: number;
+  readonly x0: number;
+  readonly x1: number;
   /** Ternate's quay edge and Tidore's quay edge. */
-  zA: number;
-  zB: number;
+  readonly zA: number;
+  readonly zB: number;
 }
 
 const SAND = "#d8c49a";
@@ -45,43 +45,45 @@ function house(palette: GamePalette) {
   return group;
 }
 
-export function buildScenery(b: Bounds, palette: GamePalette) {
+export function buildScenery(bounds: Bounds, palette: GamePalette) {
+  const { nila, paper, sage, soga, gold, inkSoft, clay } = palette;
+  const { x1, x0, zB, zA } = bounds;
   const group = new THREE.Group();
-  const w = b.x1 - b.x0;
-  const cx = (b.x0 + b.x1) / 2;
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(w + 30, b.zB - b.zA + 30), makeWaterMaterial(palette.nila, palette.water, 1));
+  const width = x1 - x0;
+  const cx = (x0 + x1) / 2;
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(width + 30, zB - zA + 30), makeWaterMaterial(nila, palette.water, 1));
   water.rotation.x = -Math.PI / 2;
-  water.position.set(cx, -0.06, (b.zA + b.zB) / 2);
+  water.position.set(cx, -0.06, (zA + zB) / 2);
   water.receiveShadow = true;
-  const shoreA = makeBlock(w + 4, 0.3, 4, { color: GRASS, halftone: 0.4 }, 0.2);
-  shoreA.position.set(cx, -0.2, b.zA - 2.5);
-  const shoreB = makeBlock(w + 4, 0.25, 6, { color: SAND, halftone: 0.35, hasGrid: true, gridColor: "#bca57a" }, 0.2);
-  shoreB.position.set(cx, -0.2, b.zB + 3.5);
+  const shoreA = makeBlock(width + 4, 0.3, 4, { color: GRASS, halftone: 0.4 }, 0.2);
+  shoreA.position.set(cx, -0.2, zA - 2.5);
+  const shoreB = makeBlock(width + 4, 0.25, 6, { color: SAND, halftone: 0.35, hasGrid: true, gridColor: "#bca57a" }, 0.2);
+  shoreB.position.set(cx, -0.2, zB + 3.5);
   const gamalama = volcano(3.2, 2.2, palette);
-  gamalama.position.set(cx + w * 0.18, -0.1, b.zA - 3.6);
-  const plume = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), makeRisoMaterial({ color: palette.paper, halftone: 0.2, transparent: true, opacity: 0.6 }));
+  gamalama.position.set(cx + width * 0.18, -0.1, zA - 3.6);
+  const plume = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), makeRisoMaterial({ color: paper, halftone: 0.2, transparent: true, opacity: 0.6 }));
   plume.position.set(gamalama.position.x, 3.5, gamalama.position.z);
   const kiematubu = volcano(3.6, 2, palette);
-  kiematubu.position.set(b.x1 + 2.4, -0.1, b.zB + 2.5);
-  const maitara = shadowed(new THREE.Mesh(new THREE.ConeGeometry(1, 0.8, 14), makeRisoMaterial({ color: palette.sage, halftone: 0.45 })));
-  maitara.position.set(b.x0 - 1.6, 0.25, (b.zA + b.zB) / 2);
-  const trees = map([b.x0 + 0.6, b.x0 + 2.2, b.x1 - 0.8, cx - 1.4], (x, i) => {
-    const t = makeTree(palette.sage, "#5e3720", 1.3 + (i % 2) * 0.3);
-    t.position.set(x, -0.05, b.zA - 1.9 - (i % 2) * 0.5);
-    return t;
+  kiematubu.position.set(x1 + 2.4, -0.1, zB + 2.5);
+  const maitara = shadowed(new THREE.Mesh(new THREE.ConeGeometry(1, 0.8, 14), makeRisoMaterial({ color: sage, halftone: 0.45 })));
+  maitara.position.set(x0 - 1.6, 0.25, (zA + zB) / 2);
+  const trees = map([x0 + 0.6, x0 + 2.2, x1 - 0.8, cx - 1.4], (x, index) => {
+    const tree = makeTree(sage, "#5e3720", 1.3 + (index % 2) * 0.3);
+    tree.position.set(x, -0.05, zA - 1.9 - (index % 2) * 0.5);
+    return tree;
   });
-  const houses = map([b.x0 + 1.4, b.x1 - 1.8], (x) => {
-    const h = house(palette);
-    h.position.set(x, -0.05, b.zA - 2.4);
-    return h;
+  const houses = map([x0 + 1.4, x1 - 1.8], (x) => {
+    const group = house(palette);
+    group.position.set(x, -0.05, zA - 2.4);
+    return group;
   });
-  const hamid = makeFigure(palette.soga, palette.gold);
-  hamid.position.set(b.x0 + 0.9, 0.05, b.zA - 0.7);
-  const ade = makeFigure(palette.nila, palette.paper);
-  ade.position.set(b.x1 - 0.9, 0.05, b.zB + 0.8);
-  const yusuf = makeFigure(palette.inkSoft, palette.clay);
-  yusuf.position.set(b.x0 + 0.8, 0.05, b.zB + 1.6);
-  [hamid, ade, yusuf].forEach((f) => f.scale.setScalar(0.85));
+  const hamid = makeFigure(soga, gold);
+  hamid.position.set(x0 + 0.9, 0.05, zA - 0.7);
+  const ade = makeFigure(nila, paper);
+  ade.position.set(x1 - 0.9, 0.05, zB + 0.8);
+  const yusuf = makeFigure(inkSoft, clay);
+  yusuf.position.set(x0 + 0.8, 0.05, zB + 1.6);
+  [hamid, ade, yusuf].forEach(({ scale }) => scale.setScalar(0.85));
   group.add(water, shoreA, shoreB, gamalama, plume, kiematubu, maitara, ...trees, ...houses, hamid, ade, yusuf);
 
   const tick = (elapsed: number) => {

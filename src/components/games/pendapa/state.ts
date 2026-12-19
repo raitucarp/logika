@@ -6,13 +6,13 @@ import type { Labels, Spec, Station } from "./types";
 
 /** What a pointer or the keyboard cursor can point at. */
 export interface Target {
-  token?: string;
-  basket?: BasketId;
-  station?: Station;
-  tile?: string;
-  slot?: number;
-  gong?: boolean;
-  grand?: boolean;
+  readonly token?: string;
+  readonly basket?: BasketId;
+  readonly station?: Station;
+  readonly tile?: string;
+  readonly slot?: number;
+  readonly gong?: boolean;
+  readonly grand?: boolean;
 }
 
 /** Mutable session state (kept in the session closure). */
@@ -34,13 +34,13 @@ export interface SessionState {
   /** Hover explanations wait until this time, so feedback toasts stay readable. */
   quietUntil: number;
   seen: string[];
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
-export const createState = (spec: Spec): SessionState => ({
+export const createState = ({ trust }: Spec): SessionState => ({
   task: 0,
-  trust: spec.trust,
+  trust,
   mistakes: 0,
   elapsed: 0,
   holding: null,
@@ -52,30 +52,32 @@ export const createState = (spec: Spec): SessionState => ({
   cursor: -1,
   quietUntil: 0,
   seen: [],
-  busy: false,
-  done: false,
+  isBusy: false,
+  isDone: false,
 });
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a &&
-  !!b &&
-  a.token === b.token &&
-  a.basket === b.basket &&
-  a.station === b.station &&
-  a.tile === b.tile &&
-  a.slot === b.slot &&
-  a.gong === b.gong &&
-  a.grand === b.grand;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target &&
+  !!otherTarget &&
+  target.token === otherTarget.token &&
+  target.basket === otherTarget.basket &&
+  target.station === otherTarget.station &&
+  target.tile === otherTarget.tile &&
+  target.slot === otherTarget.slot &&
+  target.gong === otherTarget.gong &&
+  target.grand === otherTarget.grand;
 
-export const timeLeft = (spec: Spec, state: SessionState) => Math.max(0, ceil(spec.seconds - state.elapsed));
+export const timeLeft = ({ seconds }: Spec, { elapsed }: SessionState) => Math.max(0, ceil(seconds - elapsed));
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+  const { hudTask, hudTrust, hudTime, seconds, hudHolding, none } = labels;
+  const { tasks } = spec;
   const left = timeLeft(spec, state);
-  const packs = some(spec.tasks, { kind: "pack" });
+  const hasPacks = some(tasks, { kind: "pack" });
   return compact<HudItem>([
-    { label: labels.hudTask, value: `${Math.min(state.task + 1, spec.tasks.length)}/${spec.tasks.length}` },
-    { label: labels.hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
-    { label: labels.hudTime, value: `${left} ${labels.seconds}`, tone: left <= 20 ? "warn" : "default" },
-    packs ? { label: labels.hudHolding, value: state.holding ? nameOf(spec, state.holding) : labels.none } : null,
+    { label: hudTask, value: `${Math.min(state.task + 1, tasks.length)}/${tasks.length}` },
+    { label: hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
+    { label: hudTime, value: `${left} ${seconds}`, tone: left <= 20 ? "warn" : "default" },
+    hasPacks ? { label: hudHolding, value: state.holding ? nameOf(spec, state.holding) : none } : null,
   ]);
 }

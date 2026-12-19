@@ -9,29 +9,29 @@ import type { ClimbRound, Labels } from "./types";
 
 /** Wording of the climb: chips over the children, hover notes, and the papan. */
 
-const countOf = (k: Kid) => (typeof k.count === "number" ? k.count : 0);
+const countOf = ({ count }: Kid) => (typeof count === "number" ? count : 0);
 
-export const climbChip = (labels: Labels, k: Kid, s: KidState) =>
-  match(s)
+export const climbChip = (labels: Labels, kid: Kid, kidState: KidState) =>
+  match(kidState)
     .with("cut", () => labels.chipCut)
     .with("fog", () => labels.chipFog)
-    .with("dead", () => fill(labels.chipDead, { n: countOf(k) }))
-    .otherwise(() => (k.count === "inf" ? labels.chipInf : fill(labels.chipCount, { n: countOf(k) })));
+    .with("dead", () => fill(labels.chipDead, { n: countOf(kid) }))
+    .otherwise(() => (kid.count === "inf" ? labels.chipInf : fill(labels.chipCount, { n: countOf(kid) })));
 
 /** Hover note of a child (or its fog chip, or the declare button). */
-export function climbNote(labels: Labels, t: Target, kids: Kid[], forcedAt: number, lit: number[], lanterns: number): string | null {
-  const kidNote = (i: number) => {
-    const k = kids[i];
-    if (!k) return null;
-    const shown = !k.fog || includes(lit, i);
-    return match({ cut: k.count === "cut", shown, inf: k.count === "inf", forced: forcedAt === i })
-      .with({ cut: true }, () => labels.noteCut)
-      .with({ shown: false, forced: true }, () => labels.noteForced)
-      .with({ shown: false }, () => fill(labels.noteFog, { n: lanterns }))
-      .with({ inf: true }, () => labels.noteInf)
-      .otherwise(() => fill(labels.noteFinite, { n: countOf(k) }));
+export function climbNote(labels: Labels, target: Target, kids: Kid[], forcedAt: number, lit: number[], lanterns: number): string | null {
+  const kidNote = (index: number) => {
+    const kid = kids[index];
+    if (!kid) return null;
+    const isShown = !kid.isFog || includes(lit, index);
+    return match({ isCut: kid.count === "cut", isShown, isInf: kid.count === "inf", isForced: forcedAt === index })
+      .with({ isCut: true }, () => labels.noteCut)
+      .with({ isShown: false, isForced: true }, () => labels.noteForced)
+      .with({ isShown: false }, () => fill(labels.noteFog, { n: lanterns }))
+      .with({ isInf: true }, () => labels.noteInf)
+      .otherwise(() => fill(labels.noteFinite, { n: countOf(kid) }));
   };
-  return match(t)
+  return match(target)
     .with({ kid: P.number }, ({ kid }) => kidNote(kid))
     .with({ reveal: P.number }, ({ reveal }) => (forcedAt === reveal ? labels.noteForced : fill(labels.noteLantern, { n: lanterns })))
     .with({ button: "declare" }, () => labels.noteDeclare)
@@ -39,12 +39,13 @@ export function climbNote(labels: Labels, t: Target, kids: Kid[], forcedAt: numb
 }
 
 export function climbPanel(labels: Labels, round: ClimbRound, at: string, lanterns: number): PanelContent {
-  const here = match(round.kind)
+  const { kind } = round;
+  const here = match(kind)
     .with("konig", () => labels.hereKonig)
     .with("wide", () => labels.hereWide)
     .with("finite", () => fill(labels.hereFinite, { n: finiteSize(round) }))
     .exhaustive();
-  const title = match(round.kind)
+  const title = match(kind)
     .with("konig", () => (round.base === "binary" ? labels.climbBinary : labels.climbKonig))
     .with("wide", () => labels.climbWide)
     .with("finite", () => labels.climbFinite)

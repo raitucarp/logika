@@ -22,24 +22,30 @@ const UPW = Math.sqrt(6) / 2;
  * lane pairs a row.
  */
 export interface BoardMode {
-  tall: boolean;
+  isTall: boolean;
   perRow: number;
   pageRows: number;
 }
 
+interface HoverTagState {
+  sprite: THREE.Sprite | null;
+  key: string;
+}
+
 /** Builds the whole diorama of one level and returns the handles the session drives. */
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+  const { start, write, seasons } = spec;
   const { palette, root } = stage;
   const ui = { v: 1 };
-  const mode: BoardMode = { tall: false, perRow: 2, pageRows: Infinity };
+  const mode: BoardMode = { isTall: false, perRow: 2, pageRows: Infinity };
   const layout = layoutOf(spec);
   const scenery = buildScenery(layout, palette);
   root.add(scenery.group);
   const harbours = new Map(
-    map(spec.harbours, (h): [string, HarbourView] => {
-      const view = makeHarbour(h, labels, palette);
+    map(spec.harbours, (harbour): [string, HarbourView] => {
+      const view = makeHarbour(harbour, labels, palette);
       root.add(view.group);
-      return [h.id, view];
+      return [harbour.id, view];
     })
   );
   const anchorOf = (id: string) => tileOf(spec, id);
@@ -52,7 +58,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
   const lanes = createLanes(root, palette, anchorOf, signAt);
   const ship = makeShip(palette);
-  ship.moor(anchorOf(spec.start));
+  ship.moor(anchorOf(start));
   root.add(ship.group);
   const ledger = createBoard(root, palette);
   const orders = createBoard(root, palette);
@@ -60,17 +66,17 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const hover = makeMarker(palette.ink, 0.62);
   hover.visible = false;
   root.add(hover);
-  const hoverTag = { sprite: null as THREE.Sprite | null, key: "" };
+  const hoverTag: HoverTagState = { sprite: null, key: "" };
   /** World height just over a harbour's shown signs (or its roof). */
   const topOf = (id: string) => {
-    const h = harbours.get(id);
-    const tops = map(filter([...(h?.signs() ?? []), ...(h?.flags ?? [])], "visible"), (s) => s.position.y + (s.scale.y / 2) * UPW);
+    const harbourView = harbours.get(id);
+    const tops = map(filter([...(harbourView?.signs() ?? []), ...(harbourView?.flags ?? [])], "visible"), ({ position, scale }) => position.y + (scale.y / 2) * UPW);
     return Math.max(0.76, max(tops) ?? 0) + 0.03 * ui.v * UPW;
   };
 
   /** A small sign above the hovered harbour (what a click there would do). */
-  const setHoverTag = (id: string | null, text: string, good: boolean) => {
-    const key = id ? `${id}|${text}|${good}` : "";
+  const setHoverTag = (id: string | null, text: string, isGood: boolean) => {
+    const key = id ? `${id}|${text}|${isGood}` : "";
     if (key === hoverTag.key) return;
     hoverTag.key = key;
     if (hoverTag.sprite) {
@@ -80,31 +86,31 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
       hoverTag.sprite = null;
     }
     if (!id) return;
-    const s = makeTextSprite(text, { color: palette.paper, background: good ? palette.sage : palette.soga, border: palette.ink, size: TEXT.hover * ui.v });
-    s.material.depthTest = false;
-    s.renderOrder = 8;
-    s.position.copy(anchorOf(id)).setY(topOf(id) + (TEXT.hover / 2) * ui.v * UPW);
-    root.add(s);
-    hoverTag.sprite = s;
+    const sprite = makeTextSprite(text, { color: palette.paper, background: isGood ? palette.sage : palette.soga, border: palette.ink, size: TEXT.hover * ui.v });
+    sprite.material.depthTest = false;
+    sprite.renderOrder = 8;
+    sprite.position.copy(anchorOf(id)).setY(topOf(id) + (TEXT.hover / 2) * ui.v * UPW);
+    root.add(sprite);
+    hoverTag.sprite = sprite;
   };
 
   /** The sea part of the frame (only the playable items are framed; scenery may be cropped). */
-  const seaBox = () => unionBox([...map([...harbours.values()], (h) => harbourBox(h, ui.v, !!spec.write, !mode.tall)), ...map([...spots.values()], "box")]);
+  const seaBox = () => unionBox([...map([...harbours.values()], (harbourView) => harbourBox(harbourView, ui.v, !!write, !mode.isTall)), ...map([...spots.values()], "box")]);
 
-  const seasonSigns = map(spec.seasons ?? [], ({ pair }) => ({ key: pairKey(pair), at: map(ALONG, (t) => toScreen(curveOf(pair).getPoint(t).setY(0.42))) }));
+  const seasonSigns = map(seasons ?? [], ({ pair }) => ({ key: pairKey(pair), at: map(ALONG, (t) => toScreen(curveOf(pair).getPoint(t).setY(0.42))) }));
 
   /** New text scale for every sign (in place; the hover sign comes back at the next hover). */
   const setUi = (v: number) => {
     ui.v = v;
-    const placed = placeSigns([...harbours.values()], v, mode.tall, !!spec.write, seasonSigns);
+    const placed = placeSigns([...harbours.values()], v, mode.isTall, !!write, seasonSigns);
     forEach(placed, (spot) => spots.set(spot.key, spot));
-    forEach([ledger, orders, lanes], (b) => b.setUi(v));
+    forEach([ledger, orders, lanes], ({ setUi }) => setUi(v));
     setHoverTag(null, "", true);
   };
 
-  const tick = (dt: number, elapsed: number) => {
-    [...harbours.values()].forEach((h, i) => h.tick(elapsed, i));
-    lanes.tick(dt);
+  const tick = (deltaSeconds: number, elapsed: number) => {
+    [...harbours.values()].forEach(({ tick }, index) => tick(elapsed, index));
+    lanes.tick(deltaSeconds);
     ship.tick(elapsed);
     scenery.tick(elapsed);
   };

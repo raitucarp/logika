@@ -19,9 +19,9 @@ export function buildShore(spec: Spec, labels: Labels, palette: GamePalette) {
   const board = buildBoard(spec, labels, palette);
   const dock = buildDock(spec, labels, palette);
   const sprites = [...board.sprites, ...dock.sprites];
-  forEach(sprites, (s) => group.add(s));
+  forEach(sprites, (sprite) => group.add(sprite));
 
-  const place = (plan: Plan) => forEach(plan.spots, (p) => p.sprite.position.copy(fromScreen(p.sx, p.sy, FLOAT_Y)));
+  const place = ({ spots }: Plan) => forEach(spots, ({ sprite, sx, sy }) => sprite.position.copy(fromScreen(sx, sy, FLOAT_Y)));
 
   const parts = { title: board.title, lines: map(board.lines, "sprite"), tools: dock.rows };
   return { group, board, dock, sprites, parts, place };

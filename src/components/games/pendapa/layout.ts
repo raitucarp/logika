@@ -15,7 +15,7 @@ import type { Spec, Station } from "./types";
 export const FLOOR = 7;
 
 /** World point at depth r, sideways h, height y. */
-export const at = (r: number, h: number, y = 0) => new THREE.Vector3((r + h) / 2, y, (r - h) / 2);
+export const at = (r: number, height: number, y = 0) => new THREE.Vector3((r + height) / 2, y, (r - height) / 2);
 
 /** Rotation that makes a group's local x run left-to-right on screen and local z toward the viewer. */
 export const FACE = Math.PI / 4;
@@ -39,7 +39,7 @@ export const plaqueYs = (ui: number) => {
 
 /** Where every part of the diorama stands; one set for wide canvases, one built per level for portrait. */
 export interface Spots {
-  portrait: boolean;
+  isPortrait: boolean;
   gong: THREE.Vector3;
   /** Where the gong's sign hangs; on wide canvases sentence tasks show the elders' question there instead. */
   gongSignY: number;
@@ -54,28 +54,28 @@ export interface Spots {
   /** Spots for sentence tiles (up to twelve). */
   tiles: THREE.Vector3[];
   /** Tray position of token i of n. */
-  tray: (i: number, n: number) => THREE.Vector3;
+  tray: (index: number, n: number) => THREE.Vector3;
   station: Record<Station, THREE.Vector3>;
   /** The floor's centre and its size relative to the 7 × 7 pendapa. */
-  floor: { center: THREE.Vector3; scale: number };
+  floor: { readonly center: THREE.Vector3; readonly scale: number };
 }
 
 export const WIDE: Spots = {
-  portrait: false,
+  isPortrait: false,
   gong: at(2, 0),
   gongSignY: 1.9,
   // The grand chest and the bench take the gong's place at the back when the level has no gong.
   grand: at(2, 0),
   grandSignY: 1.35,
-  slots: map([-2.8, 0, 2.8], (h) => at(3.4, h)),
+  slots: map([-2.8, 0, 2.8], (height) => at(3.4, height)),
   mat: at(6.6, 0),
   board: at(11.35, 0, 0.95),
   courierHome: at(10.8, 1.4),
   courierWork: at(8, 1.5),
   // Four rows of three between the slots and the tray.
-  tiles: flatMap([4.8, 6, 7.2, 8.4], (r) => map([-3, 0, 3], (h) => at(r, h))),
+  tiles: flatMap([4.8, 6, 7.2, 8.4], (r) => map([-3, 0, 3], (height) => at(r, height))),
   // Up to four tokens, centred in front of the mat.
-  tray: (i, count) => at(9.6, (i - (count - 1) / 2) * 1.8),
+  tray: (index, count) => at(9.6, (index - (count - 1) / 2) * 1.8),
   station: {
     kiri: at(5.4, -6),
     kanan: at(5.4, 6),
@@ -88,5 +88,5 @@ export const WIDE: Spots = {
 };
 
 /** The wide layout of a level: a level with a gong keeps the chest and the bench in front of it. */
-export const wideSpots = (spec: Spec): Spots =>
-  some(spec.tasks, { kind: "argue" }) ? { ...WIDE, grand: at(3.8, 0), station: { ...WIDE.station, both: at(4.2, 0) } } : WIDE;
+export const wideSpots = ({ tasks }: Spec): Spots =>
+  some(tasks, { kind: "argue" }) ? { ...WIDE, grand: at(3.8, 0), station: { ...WIDE.station, both: at(4.2, 0) } } : WIDE;

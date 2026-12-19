@@ -10,11 +10,11 @@ export const COOLDOWN = 0.8;
 export const DIE_SECONDS = 0.25;
 export const DRAIN_SECONDS = 3;
 
-export const isAlive = (u: Unit) => u.dying < 0 && !u.gone;
-const isFinite = (u: Unit) => u.kind !== "stream";
+export const isAlive = ({ dying, isGone }: Unit) => dying < 0 && !isGone;
+const isCountable = ({ kind }: Unit) => kind !== "stream";
 
-const inRange = (state: SimState, tower: Tower) =>
-  filter(state.units, (u) => isAlive(u) && distance(tower.tile, state.path.at(u.s)) <= RANGE);
+const inRange = (state: SimState, { tile }: Tower) =>
+  filter(state.units, (unit) => isAlive(unit) && distance(tile, state.path.at(unit.s)) <= RANGE);
 
 const loseLife = (state: SimState, unit: Unit): SimEvent => {
   const seen = compact(map(unit.seen, (id) => find(state.towers, { id })?.spec));
@@ -26,26 +26,27 @@ const loseLife = (state: SimState, unit: Unit): SimEvent => {
 };
 
 /** Move wanderers; finite ones that reach the gate leak, serpents gnaw at it forever. */
-export function moveUnits(state: SimState, dt: number): SimEvent[] {
-  return flatMap(state.units, (u): SimEvent[] => {
-    if (u.dying >= 0) {
-      u.dying += dt;
-      u.gone = u.gone || u.dying >= DIE_SECONDS;
+export function moveUnits(state: SimState, deltaSeconds: number): SimEvent[] {
+  const { path } = state;
+  return flatMap(state.units, (unit): SimEvent[] => {
+    if (unit.dying >= 0) {
+      unit.dying += deltaSeconds;
+      unit.isGone = unit.isGone || unit.dying >= DIE_SECONDS;
       return [];
     }
-    if (u.gone || u.heldBy !== null) return [];
-    u.s = Math.min(state.path.length, u.s + u.speed * dt);
-    if (u.s < state.path.length) return [];
-    return match(isFinite(u))
+    if (unit.isGone || unit.heldBy !== null) return [];
+    unit.s = Math.min(path.length, unit.s + unit.speed * deltaSeconds);
+    if (unit.s < path.length) return [];
+    return match(isCountable(unit))
       .with(true, () => {
-        u.gone = true;
-        return [loseLife(state, u)];
+        unit.isGone = true;
+        return [loseLife(state, unit)];
       })
       .with(false, () => {
-        u.drain += dt;
-        if (u.drain < DRAIN_SECONDS) return [];
-        u.drain -= DRAIN_SECONDS;
-        return [loseLife(state, u)];
+        unit.drain += deltaSeconds;
+        if (unit.drain < DRAIN_SECONDS) return [];
+        unit.drain -= DRAIN_SECONDS;
+        return [loseLife(state, unit)];
       })
       .exhaustive();
   });
@@ -53,16 +54,16 @@ export function moveUnits(state: SimState, dt: number): SimEvent[] {
 
 /** Note first sightings; a tower whose set lacks the wanderer shows "∉". */
 const sight = (tower: Tower, near: Unit[]): SimEvent[] =>
-  flatMap(filter(near, (u) => !includes(u.seen, tower.id)), (u): SimEvent[] => {
-    u.seen = [...u.seen, tower.id];
-    return accepts(tower.spec, u) ? [] : [{ type: "refuse", tower, unit: u }];
+  flatMap(filter(near, ({ seen }) => !includes(seen, tower.id)), (unit): SimEvent[] => {
+    unit.seen = [...unit.seen, tower.id];
+    return accepts(tower.spec, unit) ? [] : [{ type: "refuse", tower, unit }];
   });
 
 const shoot = (state: SimState, tower: Tower, near: Unit[]): SimEvent[] => {
   if (tower.cooldown > 0) return [];
   // Rarest first: a wanderer few towers can catch outranks one any tower could take.
-  const catchers = (u: Unit) => filter(state.towers, (t) => accepts(t.spec, u)).length;
-  const target = maxBy(filter(near, (u) => isFinite(u) && accepts(tower.spec, u)), (u) => u.s - catchers(u) * 100);
+  const catchers = (unit: Unit) => filter(state.towers, ({ spec }) => accepts(spec, unit)).length;
+  const target = maxBy(filter(near, (unit) => isCountable(unit) && accepts(tower.spec, unit)), (unit) => unit.s - catchers(unit) * 100);
   if (!target) return [];
   tower.cooldown = COOLDOWN;
   target.hp -= 1;
@@ -75,18 +76,19 @@ const shoot = (state: SimState, tower: Tower, near: Unit[]): SimEvent[] => {
 
 /** A net holds at most one infinite sequence whose letters all belong to its alphabet. */
 const hold = (state: SimState, tower: Tower, near: Unit[]): SimEvent[] => {
-  if (find(state.units, (u) => u.heldBy === tower.id && !u.gone)) return [];
-  const target = find(near, (u) => u.kind === "stream" && u.heldBy === null && accepts(tower.spec, u));
+  const { id, spec } = tower;
+  if (find(state.units, ({ heldBy, isGone }) => heldBy === id && !isGone)) return [];
+  const target = find(near, (unit) => unit.kind === "stream" && unit.heldBy === null && accepts(spec, unit));
   if (!target) return [];
-  target.heldBy = tower.id;
+  target.heldBy = id;
   target.drain = 0;
   state.coins += state.spec.bounty;
   return [{ type: "hold", tower, unit: target }];
 };
 
-export function towersAct(state: SimState, dt: number): SimEvent[] {
+export function towersAct(state: SimState, deltaSeconds: number): SimEvent[] {
   return flatMap(state.towers, (tower) => {
-    tower.cooldown = Math.max(0, tower.cooldown - dt);
+    tower.cooldown = Math.max(0, tower.cooldown - deltaSeconds);
     const near = inRange(state, tower);
     const seen = sight(tower, near);
     const acted = match(tower.spec.kind)
@@ -96,4 +98,4 @@ export function towersAct(state: SimState, dt: number): SimEvent[] {
   });
 }
 
-export const finiteLeft = (state: SimState) => filter(state.units, (u) => isFinite(u) && !u.gone).length;
+export const finiteLeft = (state: SimState) => filter(state.units, (unit) => isCountable(unit) && !unit.isGone).length;

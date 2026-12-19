@@ -9,7 +9,7 @@ import { createLaying } from "./lay";
 import { createLayout } from "./layout";
 import { createMarks } from "./marks";
 import { createPairing } from "./parity";
-import { FLOOR, type FloorPlan } from "./plan";
+import { FLOOR } from "./plan";
 import type { Corner } from "./rules";
 import { buildScene } from "./scene";
 import { createState } from "./state";
@@ -33,9 +33,9 @@ import type { Labels, Spec } from "./types";
  * from mistakes, measuring cuts beyond need, and wasted moves.
  */
 export const tongkonanGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
-  const alive = () => life.alive;
+  const { spec } = level;
+  const life = { isAlive: true };
+  const alive = () => life.isAlive;
   const tween = createTweener(stage);
   const scene = buildScene(stage, labels);
   const state = createState(spec);
@@ -48,8 +48,8 @@ export const tongkonanGame: GameModule<Spec, Labels> = ({ stage, level, labels, 
     return new THREE.Vector3(at.x, 0.3, at.z);
   };
   const waitAt = () => {
-    const plan = scene.layer.plan;
-    const w = plan?.zone === "floor" ? (plan as FloorPlan).wait : { x: 0, z: 0 };
+    const { plan } = scene.layer;
+    const w = plan?.zone === "floor" ? plan.wait : { x: 0, z: 0 };
     return new THREE.Vector3(w.x, 0.3, w.z);
   };
   const markAt = (id: string) => scene.layer.ruler?.marks.get(id)?.group.position.clone().setY(0.9) ?? null;
@@ -69,15 +69,15 @@ export const tongkonanGame: GameModule<Spec, Labels> = ({ stage, level, labels, 
   flow.openStep(0);
   layout.fit();
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     layout.fit();
     view.tick(state);
-    scene.tick(dt, elapsed);
+    scene.tick(deltaSeconds, elapsed);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
       scene.textures.dispose();

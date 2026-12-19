@@ -17,32 +17,32 @@ import type { SessionState } from "./state";
 const v = (id: string) => valueOf(parseFrac(id));
 
 /** x of a number in the window. */
-export const xIn = (plan: RulerPlan, lo: number, hi: number, value: number) => -plan.L / 2 + (plan.L * (value - lo)) / (hi - lo);
+export const xIn = ({ L }: RulerPlan, lo: number, hi: number, value: number) => -L / 2 + (L * (value - lo)) / (hi - lo);
 
 /** The number under an x of the beam. */
-export const valueAt = (plan: RulerPlan, lo: number, hi: number, x: number) => lo + ((x + plan.L / 2) / plan.L) * (hi - lo);
+export const valueAt = ({ L }: RulerPlan, lo: number, hi: number, x: number) => lo + ((x + L / 2) / L) * (hi - lo);
 
-export function syncRuler(scene: Scene, state: SessionState, gapText: string, narrow = false) {
-  const plan = scene.layer.plan;
-  const ruler = scene.layer.ruler;
+export function syncRuler(scene: Scene, state: SessionState, gapText: string, isNarrow = false) {
+  const { layer } = scene;
+  const { plan, ruler } = layer;
   if (!ruler || plan?.zone !== "ruler") return;
-  const p = plan as RulerPlan;
+  const p: RulerPlan = plan;
   const sorted = sortBy(state.marks, v);
   const xs = map(sorted, (id) => xIn(p, state.lo, state.hi, v(id)));
   ruler.keepOnly(sorted);
-  const h = state.done || state.busy ? null : state.hover;
-  sorted.forEach((id, i) => {
-    const x = xs[i];
-    const left = i > 0 ? x - xs[i - 1] : 2;
-    const right = i < xs.length - 1 ? xs[i + 1] - x : 2;
-    const width = clamp(Math.min(left, right) * (narrow ? 0.4 : 1) - 0.06, 0.25, 1.4);
+  const target = state.isDone || state.isBusy ? null : state.hover;
+  sorted.forEach((id, index) => {
+    const x = xs[index];
+    const left = index > 0 ? x - xs[index - 1] : 2;
+    const right = index < xs.length - 1 ? xs[index + 1] - x : 2;
+    const width = clamp(Math.min(left, right) * (isNarrow ? 0.4 : 1) - 0.06, 0.25, 1.4);
     const flash = state.flash && includes(state.flash.ids, id) ? state.flash.tone : null;
     const m = ruler.mark(id, shownFrac(id));
-    m.set({ x, row: (i % 2) as 0 | 1, width, peg: state.pegs[id] ?? null, flag: state.flag === id, ring: h?.mark === id ? "hot" : flash });
+    m.set({ x, row: index % 2 === 0 ? 0 : 1, width, peg: state.pegs[id] ?? null, hasFlag: state.flag === id, ring: target?.mark === id ? "hot" : flash });
     m.setAlpha(Math.abs(x) <= p.L / 2 + 0.05 ? 1 : 0);
   });
   const g = xIn(p, state.lo, state.hi, gapValue(state.gap));
-  const inside = Math.abs(g) <= p.L / 2;
-  ruler.setGold(state.gold && inside ? g : null, gapText);
-  ruler.setCord(state.cord && inside ? g : null);
+  const isInside = Math.abs(g) <= p.L / 2;
+  ruler.setGold(state.isGolden && isInside ? g : null, gapText);
+  ruler.setCord(state.hasCord && isInside ? g : null);
 }

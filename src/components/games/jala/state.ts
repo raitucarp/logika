@@ -11,7 +11,7 @@ export interface SessionState {
   aim: Cell | null;
   /** Coordinates typed on the keyboard so far, first coordinate first. */
   typed: string[];
-  sweep: boolean;
+  isSweep: boolean;
   nets: number;
   sweeps: number;
   used: number;
@@ -19,13 +19,13 @@ export interface SessionState {
   remaining: School[];
   caught: number;
   /** Explanations of what happened at each cast crossing (re-shown on hover). */
-  why: Map<string, string>;
+  readonly why: Map<string, string>;
   hold: number;
-  holdLocked: boolean;
+  isHoldLocked: boolean;
   tide: number | null;
-  busy: boolean;
-  done: boolean;
-  hinted: boolean;
+  isBusy: boolean;
+  isDone: boolean;
+  isHinted: boolean;
   /** Last thing the pointer hovered (to toast explanations once per change). */
   hoverKey: string;
 }
@@ -34,7 +34,7 @@ export const createState = (spec: Spec): SessionState => ({
   hover: null,
   aim: null,
   typed: [],
-  sweep: false,
+  isSweep: false,
   nets: spec.nets,
   sweeps: spec.sweeps ?? 0,
   used: 0,
@@ -43,11 +43,11 @@ export const createState = (spec: Spec): SessionState => ({
   caught: 0,
   why: new Map(),
   hold: spec.hold?.start ?? 0,
-  holdLocked: false,
+  isHoldLocked: false,
   tide: spec.tide ?? null,
-  busy: false,
-  done: false,
-  hinted: false,
+  isBusy: false,
+  isDone: false,
+  isHinted: false,
   hoverKey: "",
 });
 
@@ -59,26 +59,27 @@ export const clock = (seconds: number) => {
   return `${Math.floor(s / 60)}:${padStart(String(s % 60), 2, "0")}`;
 };
 
-const aimText = (spec: Spec, state: SessionState, labels: Labels) =>
-  match({ typed: state.typed.length > 0, aim: state.aim })
-    .with({ typed: true }, () => `${UNI.lt}${join([...state.typed, "…"], ", ")}${UNI.rt}`)
-    .with({ aim: P.nonNullable }, ({ aim }) => (state.sweep ? lineText(UNI, spec, aim) : pairText(UNI, spec, aim)))
-    .otherwise(() => labels.none);
+const aimText = (spec: Spec, state: SessionState, { none }: Labels) =>
+  match({ isTyped: state.typed.length > 0, aim: state.aim })
+    .with({ isTyped: true }, () => `${UNI.lt}${join([...state.typed, "…"], ", ")}${UNI.rt}`)
+    .with({ aim: P.nonNullable }, ({ aim }) => (state.isSweep ? lineText(UNI, spec, aim) : pairText(UNI, spec, aim)))
+    .otherwise(() => none);
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+  const { hudNets, hudSweeps, hudFish, hudHold, hudHoldOpen, hudTide, hudAim } = labels;
   const total = totalSchools(spec);
   return compact([
-    { label: labels.hudNets, value: `${state.nets}`, tone: state.nets <= 1 ? "warn" : "default" },
-    spec.sweeps ? { label: labels.hudSweeps, value: `${state.sweeps}`, tone: state.sweep ? "good" : "default" } : null,
-    { label: labels.hudFish, value: `${state.caught}/${total}`, tone: state.caught === total ? "good" : "default" },
+    { label: hudNets, value: `${state.nets}`, tone: state.nets <= 1 ? "warn" : "default" },
+    spec.sweeps ? { label: hudSweeps, value: `${state.sweeps}`, tone: state.isSweep ? "good" : "default" } : null,
+    { label: hudFish, value: `${state.caught}/${total}`, tone: state.caught === total ? "good" : "default" },
     spec.hold
       ? {
-          label: labels.hudHold,
-          value: state.holdLocked ? `${state.caught}/${state.hold}` : fill(labels.hudHoldOpen, { n: state.hold }),
-          tone: state.holdLocked && state.caught >= state.hold ? "warn" : "default",
+          label: hudHold,
+          value: state.isHoldLocked ? `${state.caught}/${state.hold}` : fill(hudHoldOpen, { n: state.hold }),
+          tone: state.isHoldLocked && state.caught >= state.hold ? "warn" : "default",
         }
       : null,
-    state.tide !== null ? { label: labels.hudTide, value: clock(state.tide), tone: state.tide <= 20 ? "bad" : "default" } : null,
-    state.aim || state.typed.length > 0 ? { label: labels.hudAim, value: aimText(spec, state, labels) } : null,
+    state.tide !== null ? { label: hudTide, value: clock(state.tide), tone: state.tide <= 20 ? "bad" : "default" } : null,
+    state.aim || state.typed.length > 0 ? { label: hudAim, value: aimText(spec, state, labels) } : null,
   ] satisfies (HudItem | null)[]);
 }

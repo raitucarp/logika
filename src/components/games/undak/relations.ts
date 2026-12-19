@@ -8,12 +8,12 @@ import type { Relation, RoundSpec, StoneSpec } from "./types";
  */
 
 export interface Edge {
-  x: string;
-  y: string;
-  strict: boolean;
+  readonly x: string;
+  readonly y: string;
+  readonly isStrict: boolean;
 }
 
-export const valueOf = (s: StoneSpec) => s.value ?? s.id;
+export const valueOf = ({ value, id }: StoneSpec) => value ?? id;
 
 /** The non-strict comparison a computed relation reads off two values. */
 export function lessEq(relation: Relation, a: string, b: string): boolean {
@@ -28,18 +28,18 @@ export function lessEq(relation: Relation, a: string, b: string): boolean {
 
 /** Cards say exactly which stones lie below; in a linear staircase every other stone lies above. */
 const cardEdges = (stones: StoneSpec[]): Edge[] =>
-  flatMap(stones, (s) =>
+  flatMap(stones, ({ id, card }) =>
     map(
-      filter(stones, (o) => o.id !== s.id),
-      (o): Edge => (includes(s.card ?? [], o.id) ? { x: o.id, y: s.id, strict: true } : { x: s.id, y: o.id, strict: true })
+      filter(stones, (stoneSpec) => stoneSpec.id !== id),
+      (stoneSpec): Edge => (includes(card ?? [], stoneSpec.id) ? { x: stoneSpec.id, y: id, isStrict: true } : { x: id, y: stoneSpec.id, isStrict: true })
     )
   );
 
 const computedEdges = (relation: Relation, stones: StoneSpec[]): Edge[] =>
-  flatMap(stones, (s) =>
+  flatMap(stones, (stone) =>
     map(
-      filter(stones, (o) => o.id !== s.id && lessEq(relation, valueOf(s), valueOf(o))),
-      (o): Edge => ({ x: s.id, y: o.id, strict: false })
+      filter(stones, (stoneSpec) => stoneSpec.id !== stone.id && lessEq(relation, valueOf(stone), valueOf(stoneSpec))),
+      ({ id }): Edge => ({ x: stone.id, y: id, isStrict: false })
     )
   );
 
@@ -49,7 +49,7 @@ export function edgesOf(round: RoundSpec): Edge[] {
     .with("list", () =>
       map(
         filter(round.rules ?? [], ([x, rel, y]) => x !== y || rel === "<"),
-        ([x, rel, y]): Edge => ({ x, y, strict: rel === "<" })
+        ([x, rel, y]): Edge => ({ x, y, isStrict: rel === "<" })
       )
     )
     .with("cards", () => cardEdges(round.stones))

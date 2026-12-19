@@ -5,7 +5,7 @@ import { burst } from "../engine";
 import { twigPath } from "./board";
 import { branchMiss, selectMiss, type Miss } from "./rules";
 import { kept, type Ctx, type Phase, type Target } from "./state";
-import { taskIntro, taskOk, taskPrompt, type MissKey } from "./task-text";
+import { taskIntro, taskOk, taskPrompt } from "./task-text";
 import { fill, listOf, nameOf, wrap } from "./text";
 import { branchesOf, type Tree } from "./tree";
 import type { TaskSpec } from "./types";
@@ -16,10 +16,10 @@ import type { TaskSpec } from "./types";
  * or on every branch (a maximal chain) one string at a time; or answer a
  * question on the papan. A wrong lantern string costs a blessing.
  */
-export function tasksPhase(ctx: Ctx, tasks: TaskSpec[], posOf: (id: string) => THREE.Vector3): Phase {
-  const { labels, scene, state } = ctx;
-  const board = scene.board;
-  const st = kept(state, "tasks", () => ({ i: 0, picked: [] as string[], found: [] as string[][] }));
+export function tasksPhase(context: Ctx, tasks: TaskSpec[], posOf: (id: string) => THREE.Vector3): Phase {
+  const { labels, scene, state, finish, toast, changed, penalize, stage } = context;
+  const { board } = scene;
+  const st = kept<{ i: number; picked: string[]; found: string[][] }>(state, "tasks", () => ({ i: 0, picked: [], found: [] }));
   const task = () => tasks[st.i];
   const tree = (): Tree => state.tree;
   const name = (id: string | undefined) => nameOf(tree(), id);
@@ -27,67 +27,70 @@ export function tasksPhase(ctx: Ctx, tasks: TaskSpec[], posOf: (id: string) => T
 
   /** Every knot and twig of the current tarombo stands on the board (a fresh tree, or what pruning left). */
   const showTree = () => {
-    const t = tree();
-    t.ids.forEach((id) => board.knots.has(id) || board.addKnot(id, name(id), posOf(id)));
-    t.ids.forEach((id) => {
-      const p = t.parent[id];
+    const currentTree = tree();
+    currentTree.ids.forEach((id) => board.knots.has(id) || board.addKnot(id, name(id), posOf(id)));
+    currentTree.ids.forEach((id) => {
+      const p = currentTree.parent[id];
       const key = `${p ?? "~"}>${id}`;
       if (!board.twigs.has(key)) board.addTwig(key, twigPath(p ? posOf(p) : null, posOf(id)));
     });
-    board.twigs.forEach((tw) => tw.lock());
+    board.twigs.forEach(({ lock }) => lock());
     st.found.forEach(tagBranch);
   };
 
   /** The number of a found branch hangs on the bud of its leaf. */
-  function tagBranch(branch: string[], i: number) {
+  function tagBranch(branch: string[], index: number) {
     const leaf = last(branch.filter((id) => !branch.some((o) => tree().parent[o] === id)));
-    if (leaf) board.knots.get(leaf)?.setTag(String(i + 1));
+    if (leaf) board.knots.get(leaf)?.setTag(String(index + 1));
   }
 
-  const missText = (m: Miss) => fill(labels[m.why as MissKey], { x: name(m.x), y: name(m.y), z: name(m.z) });
+  const missText = ({ why, x, y, z }: Miss) => fill(labels[why], { x: name(x), y: name(y), z: name(z) });
 
   const next = () => {
     Object.assign(st, { i: st.i + 1, picked: [] });
-    if (st.i >= tasks.length) return ctx.finish();
-    ctx.toast(taskIntro(labels, task(), name), "info");
-    ctx.changed();
+    if (st.i >= tasks.length) return finish();
+    toast(taskIntro(labels, task(), name), "info");
+    changed();
   };
 
   const hang = () => {
-    const t = task();
-    if (!t || t.kind === "choose") return;
-    if (st.picked.length === 0) return ctx.toast(labels.pickFirst, "info");
-    const miss = t.kind === "branches" ? branchMiss(tree(), st.picked, st.found) : selectMiss(tree(), t, st.picked);
-    if (miss) return ctx.penalize(missText(miss));
-    st.picked.forEach((id) => burst(ctx.stage, scene.site.localToWorld(posOf(id).clone()), ctx.stage.palette.gold, 6));
-    if (t.kind !== "branches") {
-      ctx.toast(taskOk(labels, t, name), "good");
+    const taskSpec = task();
+    if (!taskSpec || taskSpec.kind === "choose") return;
+    if (st.picked.length === 0) return toast(labels.pickFirst, "info");
+    const miss = taskSpec.kind === "branches" ? branchMiss(tree(), st.picked, st.found) : selectMiss(tree(), taskSpec, st.picked);
+    if (miss) return penalize(missText(miss));
+    st.picked.forEach((id) => burst(stage, scene.site.localToWorld(posOf(id).clone()), stage.palette.gold, 6));
+    if (taskSpec.kind !== "branches") {
+      toast(taskOk(labels, taskSpec, name), "good");
       return next();
     }
     st.found = [...st.found, [...st.picked]];
     tagBranch(st.picked, st.found.length - 1);
     st.picked = [];
     if (st.found.length < total()) {
-      ctx.toast(fill(labels.okBranch, { n: st.found.length, total: total() }), "good");
-      return ctx.changed();
+      toast(fill(labels.okBranch, { n: st.found.length, total: total() }), "good");
+      return changed();
     }
-    ctx.toast(fill(labels.branchesDone, { n: total() }), "good");
+    toast(fill(labels.branchesDone, { n: total() }), "good");
     next();
   };
 
-  const choose = (i: number) => {
-    const t = task();
-    if (!t || t.kind !== "choose" || !t.options[i]) return;
-    if (i !== t.answer) return ctx.penalize(t.notes[i] ?? "");
-    ctx.toast(t.notes[i] ?? "", "good");
+  const choose = (index: number) => {
+    const taskSpec = task();
+    if (!taskSpec || taskSpec.kind !== "choose" || !taskSpec.options[index]) return;
+    if (index !== taskSpec.answer) return penalize(taskSpec.notes[index] ?? "");
+    toast(taskSpec.notes[index] ?? "", "good");
     next();
   };
 
   const toggle = (id: string) => {
-    const t = task();
-    if (!t || t.kind === "choose") return ctx.toast(labels.chooseOnBoard, "info");
-    st.picked = includes(st.picked, id) ? without(st.picked, id) : t.kind === "parent" ? [id] : [...st.picked, id];
-    ctx.changed();
+    const taskSpec = task();
+    if (!taskSpec || taskSpec.kind === "choose") return toast(labels.chooseOnBoard, "info");
+    st.picked = match(st)
+      .when(() => includes(st.picked, id), () => without(st.picked, id))
+      .when(() => taskSpec.kind === "parent", () => [id])
+      .otherwise(() => [...st.picked, id]);
+    changed();
   };
 
   const button = (id: string) =>
@@ -95,14 +98,14 @@ export function tasksPhase(ctx: Ctx, tasks: TaskSpec[], posOf: (id: string) => T
       .with("hang", hang)
       .with("clear", () => {
         st.picked = [];
-        ctx.changed();
+        changed();
       })
       .otherwise((b) => choose(Number(b.replace("opt", ""))));
 
   const buttons = () => {
-    const t = task();
-    if (!t) return [];
-    if (t.kind === "choose") return map(t.options, (text, i) => ({ id: `opt${i}`, text: `${i + 1}. ${text}`, tone: "plain" as const }));
+    const taskSpec = task();
+    if (!taskSpec) return [];
+    if (taskSpec.kind === "choose") return map(taskSpec.options, (text, index) => ({ id: `opt${index}`, text: `${index + 1}. ${text}`, tone: "plain" as const }));
     return [
       { id: "hang", text: labels.btnHang },
       { id: "clear", text: labels.btnClear, tone: "plain" as const },
@@ -112,17 +115,17 @@ export function tasksPhase(ctx: Ctx, tasks: TaskSpec[], posOf: (id: string) => T
   return {
     enter: () => {
       showTree();
-      if (task()) ctx.toast(taskIntro(labels, task(), name), "info");
+      if (task()) toast(taskIntro(labels, task(), name), "info");
     },
     resume: showTree,
-    tap: (t: Target | null) => {
-      if (state.busy || state.done) return;
-      match(t ?? {})
+    tap: (target: Target | null) => {
+      if (state.isBusy || state.isDone) return;
+      match(target ?? {})
         .with({ button: P.string }, ({ button: b }) => button(b))
         .with({ knot: P.string }, ({ knot }) => toggle(knot))
         .otherwise(() => undefined);
     },
-    note: (t) => (t.button?.startsWith("opt") ? null : t.button === "hang" ? labels.noteHang : null),
+    note: ({ button }) => (button === "hang" ? labels.noteHang : null),
     key: (k) =>
       match(k)
         .with("Enter", () => (hang(), true))
@@ -139,7 +142,7 @@ export function tasksPhase(ctx: Ctx, tasks: TaskSpec[], posOf: (id: string) => T
       lines: [...taskPrompt(labels, task(), name), ...(st.picked.length ? wrap(fill(labels.litList, { list: listOf(tree(), st.picked, labels.listJoin) })) : [])],
       buttons: buttons(),
     }),
-    sync: () => board.knots.forEach((k, id) => k.setLit(includes(st.picked, id))),
-    ring: (t) => (t.knot ? { at: posOf(t.knot), size: 1 } : null),
+    sync: () => board.knots.forEach(({ setLit }, id) => setLit(includes(st.picked, id))),
+    ring: ({ knot }) => (knot ? { at: posOf(knot), size: 1 } : null),
   };
 }

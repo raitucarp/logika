@@ -15,66 +15,68 @@ import { unheldCount } from "./words";
  * counting and trapping, or answers a riddle.
  */
 export function createCards(spec: Spec, labels: Labels, state: SessionState, flow: Flow, scene: Scene) {
-  const { mistake, good, finish, toast } = flow;
-  const n = spec.tags.length;
-  const t = (x: number) => tagOf(spec.tags, x);
-  const set = (s: number[]) => setText(labels, spec.tags, s);
-  const card = (i: number) => set(subsets(n)[i] ?? []);
-  const at = (m: number) => scene.where({ plaque: m }) ?? scene.cellAt(-1);
+  const { where, cellAt, layer } = scene;
+  const { tags } = spec;
+  const { mistake, good, finish, toast, reveal, idle } = flow;
+  const n = tags.length;
+  const t = (x: number) => tagOf(tags, x);
+  const set = (s: number[]) => setText(labels, tags, s);
+  const card = (index: number) => set(subsets(n)[index] ?? []);
+  const at = (m: number) => where({ plaque: m }) ?? cellAt(-1);
   const lit = (m: number, tone: "good" | "bad") => ({ cells: [], plaques: [m], tone });
   const wrong = (m: number, why: string) => {
     state.tried = [...state.tried, m];
     mistake(why, at(m), lit(m, "bad"));
   };
 
-  const clue = (s: TebakStep, i: number, m: number) => {
-    const c = (s.clues ?? [])[i];
-    if (!c) return;
-    toast(clueSay(labels, spec.tags, state.truth, c), "info");
-    if (!c.sealed || includes(state.opened, i)) return;
-    state.opened = [...state.opened, i];
-    const cells = cellsOf(c, state.truth);
-    state.known = map(state.known, (row, x) => map(row, (k, y) => (cells.some(([a, b]) => a === x && b === y) ? !!state.truth[x]?.[y] : k)));
+  const clue = ({ clues }: TebakStep, index: number, m: number) => {
+    const clue = (clues ?? [])[index];
+    if (!clue) return;
+    toast(clueSay(labels, tags, state.truth, clue), "info");
+    if (!clue.sealed || includes(state.opened, index)) return;
+    state.opened = [...state.opened, index];
+    const cells = cellsOf(clue, state.truth);
+    state.known = map(state.known, (row, x) => map(row, (isKnown, y) => (cells.some(([a, b]) => a === x && b === y) ? !!state.truth[x]?.[y] : isKnown)));
     good(at(m), labels.sealOpened, lit(m, "good"));
   };
 
-  const answer = (s: TudingStep, a: Answer, m: number) => {
-    const x = s.x;
-    const h = tagOf(spec.tags, x, s.far);
-    const on = x >= 0 && onOwn(state.truth, x);
-    const vars = { h, far: s.far ?? "", fact: ownFact(labels, h, on), abar: abarFact(labels, h, !on) };
+  const answer = (tudingStep: TudingStep, answer: Answer, m: number) => {
+    const { far, x } = tudingStep;
+    const tag = tagOf(tags, x, far);
+    const isOn = x >= 0 && onOwn(state.truth, x);
+    const vars = { h: tag, far: far ?? "", fact: ownFact(labels, tag, isOn), abar: abarFact(labels, tag, !isOn) };
     const right = (text: string) => {
-      state.unmasked = true;
-      finish(text, x >= 0 ? scene.cellAt(-1, x) : at(m));
+      state.isUnmasked = true;
+      finish(text, x >= 0 ? cellAt(-1, x) : at(m));
     };
-    match(a)
+    match(answer)
       .with({ kind: "far" }, () => right(fill(labels.tudingFar, vars)))
       .with({ kind: "none" }, () => wrong(m, fill(labels.tudingNone, vars)))
       .with({ kind: "at" }, ({ y }) => {
         if (y === x) return right(fill(labels.tudingOk, vars));
         const seen = seenAt(state.known, state.diag, x, y);
-        const v = { ...vars, h2: t(y), member: fill(state.known[x]?.[y] ? labels.memberIn : labels.memberOut, { h, h2: t(y) }), abar2: abarFact(labels, t(y), state.diag[y] === false) };
+        const v = { ...vars, h2: t(y), member: fill(state.known[x]?.[y] ? labels.memberIn : labels.memberOut, { h: tag, h2: t(y) }), abar2: abarFact(labels, t(y), state.diag[y] === false) };
         if (seen === "differ") return right(fill(labels.tudingOk, vars));
         wrong(m, fill(seen === "agree" ? labels.tudingAgree : labels.tudingUnknown, v));
       })
       .exhaustive();
   };
 
-  const mustahil = (s: CobaStep, m: number) => {
-    const others = filter(mismatches(state.truth, s.x), (y) => y !== s.x);
-    if (others.length > 0) return toast(fill(labels.cobaEarly, { h: t(s.x), list: map(others, t).join(", ") }), "info");
-    const on = onOwn(state.truth, s.x);
-    const text = fill(labels.cobaDone, { h: t(s.x), fact: ownFact(labels, t(s.x), on), abar: abarFact(labels, t(s.x), !on) });
-    flow.reveal();
+  const mustahil = (cobaStep: CobaStep, m: number) => {
+    const others = filter(mismatches(state.truth, cobaStep.x), (y) => y !== cobaStep.x);
+    if (others.length > 0) return toast(fill(labels.cobaEarly, { h: t(cobaStep.x), list: map(others, t).join(", ") }), "info");
+    const isOn = onOwn(state.truth, cobaStep.x);
+    const text = fill(labels.cobaDone, { h: t(cobaStep.x), fact: ownFact(labels, t(cobaStep.x), isOn), abar: abarFact(labels, t(cobaStep.x), !isOn) });
+    reveal();
     finish(text, at(m), lit(m, "good"));
   };
 
-  const hitung = (_: HitungStep, i: number, m: number) => {
+  const hitung = (_: HitungStep, index: number, m: number) => {
     if (state.phase === "kartu") {
       const want = rowSet(state.truth, state.turn);
-      const vars = { h: t(state.turn), set: set(want), card: card(i) };
-      if (i !== subsetIndex(n, want)) return mistake(fill(labels.hitungWrong, vars), at(m), lit(m, "bad"));
-      Object.assign(state, { handed: [...state.handed, i], turn: state.turn + 1 });
+      const vars = { h: t(state.turn), set: set(want), card: card(index) };
+      if (index !== subsetIndex(n, want)) return mistake(fill(labels.hitungWrong, vars), at(m), lit(m, "bad"));
+      Object.assign(state, { handed: [...state.handed, index], turn: state.turn + 1 });
       toast(fill(labels.hitungOk, vars), "good");
       if (state.turn >= n) {
         state.phase = "sisa";
@@ -83,49 +85,49 @@ export function createCards(spec: Spec, labels: Labels, state: SessionState, flo
       return good(at(m), labels.floatOk, lit(m, "good"));
     }
     const abar = abarOf(state.truth);
-    const who = map(filter(map(state.handed, (c, h) => (c === i ? h : -1)), (h) => h >= 0), t).join(", ");
-    if (includes(state.handed, i)) return toast(fill(labels.hitungHeld, { card: card(i), who }), "info");
-    if (i !== subsetIndex(n, abar)) return wrong(m, fill(labels.hitungNotAbar, { card: card(i), set: set(abar) }));
+    const who = map(filter(map(state.handed, (c, h) => (c === index ? h : -1)), (height) => height >= 0), t).join(", ");
+    if (includes(state.handed, index)) return toast(fill(labels.hitungHeld, { card: card(index), who }), "info");
+    if (index !== subsetIndex(n, abar)) return wrong(m, fill(labels.hitungNotAbar, { card: card(index), set: set(abar) }));
     finish(fill(labels.hitungDone, { set: set(abar), r: n, n: 2 ** n }), at(m), lit(m, "good"));
   };
 
-  const jebak = (s: JebakStep, i: number, m: number) => {
-    const trap = trapOf(n, s.give);
-    const vars = { card: card(i), h: t(s.give[i] ?? 0), set: set(trap.d), h2: t(trap.x) };
+  const jebak = ({ give }: JebakStep, index: number, m: number) => {
+    const trap = trapOf(n, give);
+    const vars = { card: card(index), h: t(give[index] ?? 0), set: set(trap.d), h2: t(trap.x) };
     match(state.phase)
       .with("d", () => {
-        if (includes(state.fed, i)) return toast(fill(labels.jebakFedAlready, vars), "info");
-        if (!feedsD(n, s.give, i)) return mistake(fill(labels.jebakNoFeed, vars), at(m), lit(m, "bad"));
-        Object.assign(state, { fed: [...state.fed, i], dSet: sortBy(uniq([...state.dSet, s.give[i] ?? 0])) });
+        if (includes(state.fed, index)) return toast(fill(labels.jebakFedAlready, vars), "info");
+        if (!feedsD(n, give, index)) return mistake(fill(labels.jebakNoFeed, vars), at(m), lit(m, "bad"));
+        Object.assign(state, { fed: [...state.fed, index], dSet: sortBy(uniq([...state.dSet, give[index] ?? 0])) });
         toast(fill(labels.jebakFeed, vars), "good");
-        const all = every(subsets(n), (_, j) => !feedsD(n, s.give, j) || includes(state.fed, j));
-        if (all) {
+        const isEverything = every(subsets(n), (_, subsetIndex) => !feedsD(n, give, subsetIndex) || includes(state.fed, subsetIndex));
+        if (isEverything) {
           Object.assign(state, { phase: "x", tried: [] });
           toast(fill(labels.jebakDDone, vars), "info");
         }
         good(at(m), labels.floatOk, lit(m, "good"));
       })
       .with("x", () => {
-        if (i !== trap.di) return wrong(m, fill(labels.jebakNotD, vars));
+        if (index !== trap.di) return wrong(m, fill(labels.jebakNotD, vars));
         Object.assign(state, { phase: "kembar", tried: [] });
         toast(fill(labels.jebakX, vars), "good");
         good(at(m), labels.floatOk, lit(m, "good"));
       })
       .otherwise(() => {
-        if (i === trap.di) return toast(fill(labels.jebakSelf, vars), "info");
-        if (!includes(trap.twins, i)) return wrong(m, fill(labels.jebakNotTwin, vars));
+        if (index === trap.di) return toast(fill(labels.jebakSelf, vars), "info");
+        if (!includes(trap.twins, index)) return wrong(m, fill(labels.jebakNotTwin, vars));
         finish(fill(labels.jebakTwin, vars), at(m), lit(m, "good"));
       });
   };
 
-  const pilih = (s: PilihStep, i: number, m: number) =>
-    i === s.answer ? finish(s.why[i] ?? "", at(m), lit(m, "good")) : wrong(m, fill(labels.pilihWrong, { why: s.why[i] ?? "" }));
+  const pilih = ({ answer, why }: PilihStep, index: number, m: number) =>
+    index === answer ? finish(why[index] ?? "", at(m), lit(m, "good")) : wrong(m, fill(labels.pilihWrong, { why: why[index] ?? "" }));
 
   const choose = (m: number) => {
-    const o: Option | undefined = state.options[m];
-    if (!flow.idle() || !o || includes(state.tried, m)) return;
-    scene.layer.board?.plaques.plaques[m]?.strike();
-    match([flow.step(), o] as const)
+    const option: Option | undefined = state.options[m];
+    if (!idle() || !option || includes(state.tried, m)) return;
+    layer.board?.plaques.plaques[m]?.strike();
+    match([flow.step(), option] as const)
       .with([{ kind: "tebak" }, { kind: "clue" }], ([s, x]) => clue(s, x.i, m))
       .with([{ kind: "tuding" }, { kind: "answer" }], ([s, x]) => answer(s, x.a, m))
       .with([{ kind: "coba" }, { kind: "mustahil" }], ([s]) => mustahil(s, m))

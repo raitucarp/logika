@@ -13,8 +13,8 @@ export const LANE = {
 
 /** Scenery and labels that the layout moves or resizes. */
 export interface Scene {
-  pier: THREE.Object3D;
-  shore: THREE.Object3D;
-  boatSign: THREE.Sprite;
-  board: THREE.Object3D;
+  readonly pier: THREE.Object3D;
+  readonly shore: THREE.Object3D;
+  readonly boatSign: THREE.Sprite;
+  readonly board: THREE.Object3D;
 }

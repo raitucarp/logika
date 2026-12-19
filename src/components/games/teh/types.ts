@@ -15,30 +15,30 @@ export type Pair = [number, number];
 /** Depati Ali's order: the strength the delivered bush must have. */
 export type Order =
   /** One blend: any bush of the same strength (on the same rail) will do. */
-  | { kind: "takar"; pair: Pair; say?: string }
+  | { readonly kind: "takar"; readonly pair: Pair; readonly say?: string }
   /** The sum of two blends, [a, b] + [c, d] = [ad + bc, bd]. */
-  | { kind: "tambah"; x: Pair; y: Pair; say?: string }
+  | { readonly kind: "tambah"; readonly x: Pair; readonly y: Pair; readonly say?: string }
   /** The product of two blends, [a, b] × [c, d] = [ac, bd]. */
-  | { kind: "kali"; x: Pair; y: Pair; say?: string }
+  | { readonly kind: "kali"; readonly x: Pair; readonly y: Pair; readonly say?: string }
   /** Any strength from `lo` up to `hi` (both included). */
-  | { kind: "antara"; lo: Pair; hi: Pair; say?: string }
+  | { readonly kind: "antara"; readonly lo: Pair; readonly hi: Pair; readonly say?: string }
   /** A whole-number strength n, which is the blend [n, 1]. */
-  | { kind: "utuh"; n: number; say?: string };
+  | { readonly kind: "utuh"; readonly n: number; readonly say?: string };
 
 export type OrderKind = Order["kind"];
 
 export interface Spec {
   /** The drawn window of the garden, inclusive: leaves a ∈ [a0, a1], water b ∈ [b0, b1] (b0 ≤ 0 ≤ b1). */
-  window: { a: Pair; b: Pair };
+  readonly window: { readonly a: Pair; readonly b: Pair };
   /** Bushes ready to pick; every other bush in the window is still young. */
-  ripe: Pair[];
+  readonly ripe: Pair[];
   /** Boulders standing at lattice points; a rail stops in front of them. */
-  rocks?: Pair[];
+  readonly rocks?: Pair[];
   /** Rails laid on an earlier day: one bush on each line. */
-  rails?: Pair[];
+  readonly rails?: Pair[];
   /** Depati Ali's patience: each wrong bush costs one; the level is lost at zero. */
-  patience: number;
+  readonly patience: number;
   /** Fewest new rails that serve every order (checked by the scratch solver). */
-  par: number;
-  orders: Order[];
+  readonly par: number;
+  readonly orders: Order[];
 }

@@ -16,7 +16,7 @@ export const SPRING_STYLES = [
 
 export type SpringStyle = (typeof SPRING_STYLES)[number];
 
-export const styleAt = (i: number): SpringStyle => SPRING_STYLES[i % SPRING_STYLES.length];
+export const styleAt = (index: number): SpringStyle => SPRING_STYLES[index % SPRING_STYLES.length];
 
 const shapeCode = (shape: ReachShape) =>
   match(shape)
@@ -29,7 +29,7 @@ const shapeCode = (shape: ReachShape) =>
  * Spreading irrigation water: animated ripples like the engine's water, but
  * clipped tile by tile around the spring so `uRadius` makes it flow outward.
  */
-export function makeFlowMaterial(color: string, shallow: string, origin: Tile, shape: ReachShape, time: { value: number }) {
+export function makeFlowMaterial(color: string, shallow: string, origin: Tile, shape: ReachShape, time: { readonly value: number }) {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -80,28 +80,28 @@ type TopY = (tile: Tile) => number;
 /** One merged sheet of water quads covering `tiles` (lifted per spring so overlaps layer). */
 export function waterSheet(tiles: Tile[], topY: TopY, lift: number) {
   const parts = map(tiles, ([x, z]) => {
-    const g = new THREE.PlaneGeometry(0.9, 0.9);
-    g.rotateX(-Math.PI / 2);
-    g.translate(x, topY([x, z]) + lift, z);
-    return g;
+    const planeGeometry = new THREE.PlaneGeometry(0.9, 0.9);
+    planeGeometry.rotateX(-Math.PI / 2);
+    planeGeometry.translate(x, topY([x, z]) + lift, z);
+    return planeGeometry;
   });
   const merged = parts.length > 0 ? mergeGeometries(parts) : new THREE.BufferGeometry();
-  parts.forEach((g) => g.dispose());
+  parts.forEach((planeGeometry) => planeGeometry.dispose());
   return merged;
 }
 
 /** Merged polygon outlines (circle, square, triangle…) marking a spring's reach. */
 export function reachRings(tiles: Tile[], topY: TopY, style: SpringStyle, radius: number, lift: number) {
   const parts = map(tiles, ([x, z]) => {
-    const g = new THREE.RingGeometry(Math.max(0.04, radius - 0.055), radius, style.sides, 1, style.turn);
-    g.rotateX(-Math.PI / 2);
-    g.translate(x, topY([x, z]) + lift, z);
-    return g;
+    const ringGeometry = new THREE.RingGeometry(Math.max(0.04, radius - 0.055), radius, style.sides, 1, style.turn);
+    ringGeometry.rotateX(-Math.PI / 2);
+    ringGeometry.translate(x, topY([x, z]) + lift, z);
+    return ringGeometry;
   });
   const merged = parts.length > 0 ? mergeGeometries(parts) : new THREE.BufferGeometry();
-  parts.forEach((g) => g.dispose());
+  parts.forEach((ringGeometry) => ringGeometry.dispose());
   return merged;
 }
 
 /** Outline size for the i-th spring: nested so overlapping reaches stay readable. */
-export const ringRadius = (i: number) => Math.max(0.12, 0.44 - i * 0.065);
+export const ringRadius = (index: number) => Math.max(0.12, 0.44 - index * 0.065);

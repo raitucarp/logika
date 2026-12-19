@@ -13,10 +13,10 @@ import { addAll } from "@/lib/three-add";
  */
 
 export interface Bounds {
-  x0: number;
-  x1: number;
+  readonly x0: number;
+  readonly x1: number;
   /** Depth of the front edge of the plaques. */
-  z1: number;
+  readonly z1: number;
 }
 
 const GRASS = "#c2b278";
@@ -32,11 +32,11 @@ function lontar(height: number) {
   const fanGeo = new THREE.CircleGeometry(0.75, 9, -1.1, 2.2);
   const fanMat = makeRisoMaterial({ color: FROND, halftone: 0.5 });
   fanMat.side = THREE.DoubleSide;
-  const fans = times(7, (i) => {
-    const f = new THREE.Mesh(fanGeo, fanMat);
-    f.position.y = height;
-    f.rotation.set(-0.5 - (i % 2) * 0.35, (i / 7) * Math.PI * 2, 0, "YXZ");
-    return f;
+  const fans = times(7, (index) => {
+    const mesh = new THREE.Mesh(fanGeo, fanMat);
+    mesh.position.y = height;
+    mesh.rotation.set(-0.5 - (index % 2) * 0.35, (index / 7) * Math.PI * 2, 0, "YXZ");
+    return mesh;
   });
   return shadowed(addAll(new THREE.Group(), trunk, ...fans));
 }
@@ -55,47 +55,49 @@ function sasando(palette: GamePalette) {
 }
 
 /** Rote's ti'i langga: a lontar-leaf hat with a horn on top. */
-function person(body: string, hat: string, horn: boolean) {
-  const f = makeFigure(body, hat);
-  if (horn) {
-    const h = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 8), mat(hat, 0.3));
-    h.position.y = 1.28;
-    addAll(f, h);
+function person(body: string, hat: string, hasHorn: boolean) {
+  const figure = makeFigure(body, hat);
+  if (hasHorn) {
+    const mesh = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 8), mat(hat, 0.3));
+    mesh.position.y = 1.28;
+    addAll(figure, mesh);
   }
-  return f;
+  return figure;
 }
 
-export function buildScenery(b: Bounds, palette: GamePalette) {
+export function buildScenery(bounds: Bounds, palette: GamePalette) {
+  const { nila, water, soga, gold, inkSoft, clay } = palette;
+  const { x1, x0, z1 } = bounds;
   const group = new THREE.Group();
-  const w = b.x1 - b.x0;
-  const cx = (b.x0 + b.x1) / 2;
-  const ground = makeBlock(w + 16, 0.3, b.z1 + 14, { color: GRASS, halftone: 0.5 }, 0.2);
-  ground.position.set(cx, -0.42, (b.z1 - 6) / 2);
-  const floor = makeBlock(w + 1.6, 0.12, b.z1 + 2.2, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#8a6038" }, 0.06);
-  floor.position.set(cx, -0.16, (b.z1 - 1.6) / 2);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(w + 40, 16), makeWaterMaterial(palette.nila, palette.water, 1));
+  const width = x1 - x0;
+  const cx = (x0 + x1) / 2;
+  const ground = makeBlock(width + 16, 0.3, z1 + 14, { color: GRASS, halftone: 0.5 }, 0.2);
+  ground.position.set(cx, -0.42, (z1 - 6) / 2);
+  const floor = makeBlock(width + 1.6, 0.12, z1 + 2.2, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#8a6038" }, 0.06);
+  floor.position.set(cx, -0.16, (z1 - 1.6) / 2);
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(width + 40, 16), makeWaterMaterial(nila, water, 1));
   sea.rotation.x = -Math.PI / 2;
   sea.position.set(cx, -0.2, -13.5);
-  const palms = map([[b.x0 - 1.4, -2.2, 3.4], [b.x0 + 1, -4.6, 4.2], [b.x1 + 1.2, -2.8, 3.8], [b.x1 - 1.8, -5.2, 4.6], [cx + 0.4, -6.2, 4]], ([x, z, h]) => {
-    const p = lontar(h);
-    p.position.set(x, -0.27, z);
-    return p;
+  const palms = map([[x0 - 1.4, -2.2, 3.4], [x0 + 1, -4.6, 4.2], [x1 + 1.2, -2.8, 3.8], [x1 - 1.8, -5.2, 4.6], [cx + 0.4, -6.2, 4]], ([x, z, h]) => {
+    const group = lontar(h);
+    group.position.set(x, -0.27, z);
+    return group;
   });
   const inst = sasando(palette);
-  inst.position.set(b.x0 - 0.9, -0.1, 0.6);
-  const lodo = person(palette.soga, "#d8b866", true);
-  lodo.position.set(b.x0 - 0.7, -0.1, -0.5);
-  const ita = person(palette.nila, palette.gold, false);
-  ita.position.set(b.x1 + 0.6, -0.1, 0.4);
-  const dami = person(palette.inkSoft, palette.clay, false);
-  dami.position.set(b.x1 + 0.7, -0.1, b.z1 - 0.4);
-  [lodo, ita, dami].forEach((f) => f.scale.setScalar(1.4));
+  inst.position.set(x0 - 0.9, -0.1, 0.6);
+  const lodo = person(soga, "#d8b866", true);
+  lodo.position.set(x0 - 0.7, -0.1, -0.5);
+  const ita = person(nila, gold, false);
+  ita.position.set(x1 + 0.6, -0.1, 0.4);
+  const dami = person(inkSoft, clay, false);
+  dami.position.set(x1 + 0.7, -0.1, z1 - 0.4);
+  [lodo, ita, dami].forEach(({ scale }) => scale.setScalar(1.4));
   inst.scale.setScalar(1.3);
   addAll(group, ground, floor, sea, ...palms, inst, lodo, ita, dami);
-  group.traverse((o) => (o.userData.noFrame = true));
+  group.traverse(({ userData }) => (userData.noFrame = true));
 
   const tick = (elapsed: number) => {
-    palms.forEach((p, i) => (p.rotation.z = Math.sin(elapsed * 0.6 + i) * 0.02));
+    palms.forEach(({ rotation }, index) => (rotation.z = Math.sin(elapsed * 0.6 + index) * 0.02));
     lodo.rotation.y = 0.5 + Math.sin(elapsed * 0.5) * 0.25;
     ita.rotation.y = -0.6 + Math.sin(elapsed * 0.6 + 1) * 0.3;
     dami.rotation.y = -0.9 + Math.sin(elapsed * 0.4 + 2) * 0.2;

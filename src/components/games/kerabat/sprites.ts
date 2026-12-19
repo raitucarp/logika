@@ -28,19 +28,19 @@ export const txt = (base: number, ui: number) => (ui > 1 ? Math.max(base, PHONE_
 
 /** World width of a sign with this text and height. */
 export function textWidth(text: string, size: number) {
-  const s = makeTextSprite(text, { size, background: "#000" });
-  const width = s.scale.x;
-  s.material.map?.dispose();
-  s.material.dispose();
+  const sprite = makeTextSprite(text, { size, background: "#000" });
+  const width = sprite.scale.x;
+  sprite.material.map?.dispose();
+  sprite.material.dispose();
   return width;
 }
 
 /** A label drawn on top of the scene (never hidden behind roofs or figures). */
 export function sign(text: string, opts: TextSpriteOptions, order = 7) {
-  const s = makeTextSprite(text, opts);
-  s.material.depthTest = false;
-  s.renderOrder = order;
-  return s;
+  const sprite = makeTextSprite(text, opts);
+  sprite.material.depthTest = false;
+  sprite.renderOrder = order;
+  return sprite;
 }
 
 export function dropSprite(sprite: THREE.Sprite) {
@@ -60,9 +60,9 @@ export function retext(sprite: THREE.Sprite, text: string, opts: TextSpriteOptio
 }
 
 /** Remove an object and free what it owns (sprites, meshes). */
-export function dropObject(obj: THREE.Object3D) {
-  obj.removeFromParent();
-  obj.traverse((child) => {
+export function dropObject(node: THREE.Object3D) {
+  node.removeFromParent();
+  node.traverse((child) => {
     if (child instanceof THREE.Sprite) {
       child.material.map?.dispose();
       child.material.dispose();
@@ -70,7 +70,7 @@ export function dropObject(obj: THREE.Object3D) {
     if (child instanceof THREE.Mesh) {
       child.geometry.dispose();
       const mats: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
-      mats.forEach((m) => m.dispose());
+      mats.forEach((material) => material.dispose());
     }
   });
 }
@@ -86,9 +86,9 @@ export function hitVolume(radius: number, height: number) {
 }
 
 /** Invisible raycastable box, base at y = 0. */
-export function hitBox(w: number, h: number, d: number) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), HIDDEN());
-  mesh.position.y = h / 2;
+export function hitBox(width: number, height: number, depth: number) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), HIDDEN());
+  mesh.position.y = height / 2;
   mesh.userData.noFrame = true;
   return mesh;
 }

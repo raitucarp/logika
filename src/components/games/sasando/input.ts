@@ -8,23 +8,23 @@ import { sameTarget, type SessionState, type Target } from "./state";
 import type { Tuning } from "./tuning";
 
 /** Is the object and every ancestor visible? (The picker only checks the hit mesh itself.) */
-const shownChain = (o: THREE.Object3D | null): boolean => !o || (o.visible && shownChain(o.parent));
+const shownChain = (node: THREE.Object3D | null): boolean => !node || (node.visible && shownChain(node.parent));
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (fn: () => unknown) => {
-  fn();
+const handled = (action: () => unknown) => {
+  action();
   return true;
 };
 
 export interface InputDeps {
-  stage: IsoStage;
-  state: SessionState;
-  flow: Flow;
-  tuning: Tuning;
-  choosing: Choosing;
-  bisect: Bisect;
-  plaqueIds: () => string[];
-  press: (id: string) => void;
+  readonly stage: IsoStage;
+  readonly state: SessionState;
+  readonly flow: Flow;
+  readonly tuning: Tuning;
+  readonly choosing: Choosing;
+  readonly bisect: Bisect;
+  readonly plaqueIds: () => string[];
+  readonly press: (id: string) => void;
 }
 
 /**
@@ -34,19 +34,19 @@ export interface InputDeps {
  * order; in the digit steps 0–9 strike a digit; Space turns the peg; the
  * arrows move the gate; Enter listens, locks, pairs or lets the pegs meet.
  */
-export function createInput(d: InputDeps) {
-  const { stage, state, flow, tuning, choosing, bisect } = d;
+export function createInput(deps: InputDeps) {
+  const { stage, state, flow, tuning, choosing, bisect, plaqueIds } = deps;
 
-  const targetAt = (p: StagePointer): Target | null => {
-    const hit = stage.pick(p.clientX, p.clientY);
+  const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
+    const hit = stage.pick(clientX, clientY);
     if (!hit || !shownChain(hit)) return null;
-    const u = hit.userData;
-    if (typeof u.plaque === "string") return { plaque: u.plaque };
-    return typeof u.turn === "number" ? { turn: u.turn } : null;
+    const { userData } = hit;
+    if (typeof userData.plaque === "string") return { plaque: userData.plaque };
+    return typeof userData.turn === "number" ? { turn: userData.turn } : null;
   };
 
   const plaque = (id: string) => {
-    d.press(id);
+    deps.press(id);
     match(flow.step())
       .with({ kind: "settle" }, () => match(id).with("turn", tuning.turn).with("listen", tuning.listen).with("never", tuning.never).otherwise(() => undefined))
       .with({ kind: "digits" }, () => (id === "lock" ? tuning.lock() : tuning.strike(Number(id.slice(1)))))
@@ -60,22 +60,22 @@ export function createInput(d: InputDeps) {
     flow.sync();
   };
 
-  const tap = (t: Target | null) => {
-    if (!t) return;
-    if (t.plaque) return plaque(t.plaque);
-    if (t.turn !== undefined) tapString(t.turn);
+  const tap = (target: Target | null) => {
+    if (!target) return;
+    if (target.plaque) return plaque(target.plaque);
+    if (target.turn !== undefined) tapString(target.turn);
   };
 
-  const onPointer = (p: StagePointer) => {
-    if (state.done) return;
-    const t = targetAt(p);
-    match(p.kind)
+  const onPointer = (pointer: StagePointer) => {
+    if (state.isDone) return;
+    const target = targetAt(pointer);
+    match(pointer.kind)
       .with("move", () => {
-        if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
-        state.hover = t;
+        if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
+        state.hover = target;
         flow.sync();
       })
-      .with("down", () => tap(t))
+      .with("down", () => tap(target))
       .with("up", () => undefined)
       .exhaustive();
   };
@@ -90,11 +90,11 @@ export function createInput(d: InputDeps) {
       .otherwise(() => undefined);
 
   const onKey = (key: string) => {
-    if (state.done) return false;
+    if (state.isDone) return false;
     const kind = flow.step().kind;
     return match(key)
-      .when((k) => kind === "digits" && /^[0-9]$/.test(k), (k) => handled(() => plaque(`d${k}`)))
-      .when((k) => /^[1-9]$/.test(k) && Number(k) <= d.plaqueIds().length, (k) => handled(() => plaque(d.plaqueIds()[Number(k) - 1])))
+      .when((pressedKey) => kind === "digits" && /^[0-9]$/.test(pressedKey), (pressedKey) => handled(() => plaque(`d${pressedKey}`)))
+      .when((pressedKey) => /^[1-9]$/.test(pressedKey) && Number(pressedKey) <= plaqueIds().length, (pressedKey) => handled(() => plaque(plaqueIds()[Number(pressedKey) - 1])))
       .with(" ", () => handled(() => (kind === "settle" ? plaque("turn") : undefined)))
       .with("ArrowLeft", () => handled(() => tuning.moveGate(-1)))
       .with("ArrowRight", () => handled(() => tuning.moveGate(1)))

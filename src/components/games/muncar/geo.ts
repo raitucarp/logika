@@ -26,12 +26,12 @@ export const groundAt = (sx: number, sy: number) => ({ x: (S2 * sx - S6 * sy) / 
 
 /** World point at height y that shows at a screen offset. */
 export function worldAtScreen(sx: number, sy: number, y: number) {
-  const g = groundAt(sx, sy - SY * y);
-  return new THREE.Vector3(g.x, y, g.z);
+  const ground = groundAt(sx, sy - SY * y);
+  return new THREE.Vector3(ground.x, y, ground.z);
 }
 
 /** The whole tile under a ground point. */
-export const slipAt = (p: THREE.Vector3): Slip => [Math.round(-p.z), Math.round(-p.x)];
+export const slipAt = ({ z, x }: THREE.Vector3): Slip => [Math.round(-z), Math.round(-x)];
 
 /** Screen units between the centres of neighbouring diagonals (classes one apart). */
 export const LANE_GAP = 1 / S2;

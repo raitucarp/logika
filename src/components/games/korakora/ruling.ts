@@ -17,62 +17,66 @@ import type { Card, Labels, RuleStep, Spec } from "./types";
  * "Impossible" is right only where the level says so (Cantor's theorem).
  */
 export function createRuling(spec: Spec, labels: Labels, state: SessionState, flow: Flow, tween: Tweener) {
+  const { wait } = tween;
+  const { ruleClash, ruleLost, triedCard, ruleGood, exploreNote, claimRuleWrong } = labels;
   const { toast, mistake, finish, idle, sync } = flow;
 
-  const failText = (s: RuleStep, card: Card, lost: string[], clash: { to: string; from: string[] } | undefined) => {
-    const vars = sideVars(labels, spec, s.side);
+  const failText = (ruleStep: RuleStep, { why }: Card, lost: string[], clash: { readonly to: string; readonly from: string[] } | undefined) => {
+    const vars = sideVars(labels, spec, ruleStep.side);
     const head = clash
-      ? fill(labels.ruleClash, { ...vars, x: say(labels, clash.from[0]), y: say(labels, clash.from[1]), berth: say(labels, clash.to) })
-      : fill(labels.ruleLost, { ...vars, boat: say(labels, lost[0] ?? "") });
-    return `${head} ${card.why}`;
+      ? fill(ruleClash, { ...vars, x: say(labels, clash.from[0]), y: say(labels, clash.from[1]), berth: say(labels, clash.to) })
+      : fill(ruleLost, { ...vars, boat: say(labels, lost[0] ?? "") });
+    return `${head} ${why}`;
   };
 
-  const choose = async (s: RuleStep, i: number) => {
-    const card = s.cards[i];
+  const choose = async (ruleStep: RuleStep, index: number) => {
+    const { cards, explore } = ruleStep;
+    const card = cards[index];
     if (!card) return;
-    if (includes(state.tried, i)) return toast(labels.triedCard, "info");
-    const boats = fleetOf(spec, sourceIsle(s.side)).items;
-    const result = sail(card.rule, boats, fleetOf(spec, berthIsle(s.side)).kind);
-    Object.assign(state, { busy: true, selected: null, flash: null, tried: [...state.tried, i] });
+    if (includes(state.tried, index)) return toast(triedCard, "info");
+    const boats = fleetOf(spec, sourceIsle(ruleStep.side)).items;
+    const result = sail(card.rule, boats, fleetOf(spec, berthIsle(ruleStep.side)).kind);
+    Object.assign(state, { isBusy: true, selected: null, flash: null, tried: [...state.tried, index] });
     await reduce(
       result.voyages,
-      (chain, v) =>
+      (chain, { to, from }) =>
         chain.then(async () => {
-          if (v.to !== null) state.moor = { ...state.moor, [s.side]: { ...state.moor[s.side], [v.from]: v.to } };
-          else state.lost = { ...state.lost, [s.side]: [...state.lost[s.side], v.from] };
+          if (to !== null) state.moor = { ...state.moor, [ruleStep.side]: { ...state.moor[ruleStep.side], [from]: to } };
+          else state.lost = { ...state.lost, [ruleStep.side]: [...state.lost[ruleStep.side], from] };
           sync();
-          await tween.wait(0.14);
+          await wait(0.14);
         }),
       Promise.resolve()
     );
-    const drawn = fleetOf(spec, berthIsle(s.side)).items;
-    const clash = find(result.clashes, (c) => includes(drawn, c.to)) ?? result.clashes[0];
+    const drawn = fleetOf(spec, berthIsle(ruleStep.side)).items;
+    const clash = find(result.clashes, ({ to }) => includes(drawn, to)) ?? result.clashes[0];
     if (!clash && result.lost.length === 0) {
-      state.busy = false;
-      return void finish(fill(labels.ruleGood, { why: card.why }), null, null, 3);
+      state.isBusy = false;
+      return void finish(fill(ruleGood, { why: card.why }), null, null, 3);
     }
     const ids = clash ? [clash.to] : [];
-    const flash = { a: berthIsle(s.side) === "a" ? ids : [], b: berthIsle(s.side) === "b" ? ids : [], tone: "bad" as const };
-    const text = failText(s, card, result.lost, clash);
-    if (s.explore) {
+    const flash = { a: berthIsle(ruleStep.side) === "a" ? ids : [], b: berthIsle(ruleStep.side) === "b" ? ids : [], tone: "bad" as const };
+    const text = failText(ruleStep, card, result.lost, clash);
+    if (explore) {
       state.flash = flash;
-      toast(`${text} ${labels.exploreNote}`, "info");
+      toast(`${text} ${exploreNote}`, "info");
     } else mistake(text, flash, null);
-    await tween.wait(2.2);
-    if (state.done) return;
-    Object.assign(state, { busy: false, flash: null, moor: { ...state.moor, [s.side]: {} }, lost: { ...state.lost, [s.side]: [] } });
+    await wait(2.2);
+    if (state.isDone) return;
+    Object.assign(state, { isBusy: false, flash: null, moor: { ...state.moor, [ruleStep.side]: {} }, lost: { ...state.lost, [ruleStep.side]: [] } });
     sync();
   };
 
-  const claim = (s: RuleStep) => {
-    if (s.impossible) return void finish(s.claimWhy ?? "", null, null, 3);
-    mistake(fill(labels.claimRuleWrong, sideVars(labels, spec, s.side)), null, null);
+  const claim = (ruleStep: RuleStep) => {
+    const { impossible, claimWhy } = ruleStep;
+    if (impossible) return void finish(claimWhy ?? "", null, null, 3);
+    mistake(fill(claimRuleWrong, sideVars(labels, spec, ruleStep.side)), null, null);
   };
 
-  const guard = <T extends unknown[]>(fn: (s: RuleStep, ...args: T) => unknown) => (...args: T) => {
-    const s = flow.step();
-    if (!idle() || s.kind !== "rule") return;
-    void fn(s, ...args);
+  const guard = <T extends unknown[]>(action: (ruleStep: RuleStep, ...args: T) => unknown) => (...args: T) => {
+    const step = flow.step();
+    if (!idle() || step.kind !== "rule") return;
+    void action(step, ...args);
   };
 
   return { choose: guard(choose), claim: guard(claim) };

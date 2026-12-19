@@ -8,11 +8,11 @@ export type Stamp = "none" | "pass" | "fail";
 
 /** What a pointer (or the keyboard) can point at. */
 export interface Target {
-  stall?: string;
-  edge?: string;
-  ghost?: string;
-  badge?: Prop;
-  action?: "check" | "reject";
+  readonly stall?: string;
+  readonly edge?: string;
+  readonly ghost?: string;
+  readonly badge?: Prop;
+  readonly action?: "check" | "reject";
 }
 
 export interface SessionState {
@@ -28,39 +28,39 @@ export interface SessionState {
   checksLeft: number;
   mistakes: number;
   /** Every contract so far met with its fewest ribbons. */
-  thrifty: boolean;
+  isThrifty: boolean;
   laidTotal: number;
-  parTotal: number;
+  readonly parTotal: number;
   /** Stamps of the last inspection per badge, and why a badge failed (shown again on hover). */
   stamps: Partial<Record<Prop, Stamp>>;
   reasons: Partial<Record<Prop, string>>;
   time: number | null;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
-export const createState = (spec: Spec): SessionState => ({
+export const createState = ({ contracts, checks, time }: Spec): SessionState => ({
   contract: 0,
-  laid: [...(spec.contracts[0]?.start ?? [])],
+  laid: [...(contracts[0]?.start ?? [])],
   history: [],
   from: null,
   hover: null,
-  checksLeft: spec.checks,
+  checksLeft: checks,
   mistakes: 0,
-  thrifty: true,
+  isThrifty: true,
   laidTotal: 0,
   parTotal: 0,
   stamps: {},
   reasons: {},
-  time: spec.time ?? null,
-  busy: false,
-  done: false,
+  time: time ?? null,
+  isBusy: false,
+  isDone: false,
 });
 
-export const contractOf = (spec: Spec, state: SessionState): ContractSpec => spec.contracts[state.contract] ?? spec.contracts[0];
+export const contractOf = ({ contracts }: Spec, { contract }: SessionState): ContractSpec => contracts[contract] ?? contracts[0];
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.stall === b.stall && a.edge === b.edge && a.ghost === b.ghost && a.badge === b.badge && a.action === b.action;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.stall === otherTarget.stall && target.edge === otherTarget.edge && target.ghost === otherTarget.ghost && target.badge === otherTarget.badge && target.action === otherTarget.action;
 
 export const clock = (seconds: number) => {
   const s = Math.max(0, Math.ceil(seconds));
@@ -68,14 +68,16 @@ export const clock = (seconds: number) => {
 };
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const c = contractOf(spec, state);
-  const left = c.budget - state.laid.length;
+  const { hudRibbons, hudChecks, hudThrift, hudContract, hudTime, hudFrom, none } = labels;
+  const { checks, contracts } = spec;
+  const contract = contractOf(spec, state);
+  const left = contract.budget - state.laid.length;
   return compact([
-    { label: labels.hudRibbons, value: `${left}/${c.budget}`, tone: left === 0 ? "warn" : "default" },
-    { label: labels.hudChecks, value: `${state.checksLeft}/${spec.checks}`, tone: state.checksLeft <= 1 ? "bad" : "default" },
-    { label: labels.hudThrift, value: `${state.laid.length}/${c.par}`, tone: state.laid.length > c.par ? "warn" : "good" },
-    spec.contracts.length > 1 ? { label: labels.hudContract, value: `${state.contract + 1}/${spec.contracts.length}` } : null,
-    state.time !== null ? { label: labels.hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" } : null,
-    { label: labels.hudFrom, value: state.from ?? labels.none, tone: state.from ? "good" : "default" },
+    { label: hudRibbons, value: `${left}/${contract.budget}`, tone: left === 0 ? "warn" : "default" },
+    { label: hudChecks, value: `${state.checksLeft}/${checks}`, tone: state.checksLeft <= 1 ? "bad" : "default" },
+    { label: hudThrift, value: `${state.laid.length}/${contract.par}`, tone: state.laid.length > contract.par ? "warn" : "good" },
+    contracts.length > 1 ? { label: hudContract, value: `${state.contract + 1}/${contracts.length}` } : null,
+    state.time !== null ? { label: hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" } : null,
+    { label: hudFrom, value: state.from ?? none, tone: state.from ? "good" : "default" },
   ] satisfies (HudItem | null)[]);
 }

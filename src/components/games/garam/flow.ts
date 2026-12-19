@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { match } from "ts-pattern";
 import { burst, floatText, shake } from "../engine";
 import type { GameEvent, IsoStage, Tweener } from "../engine";
 import { zigPrefix } from "./order";
@@ -10,14 +11,14 @@ import { createView } from "./view";
 import type { Labels, Spec } from "./types";
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly alive: () => boolean;
 }
 
 /**
@@ -26,15 +27,18 @@ export interface FlowDeps {
  * board refresh, and how a round and the level end; raking lives in
  * rake.ts and questions in ask.ts.
  */
-export function createFlow(d: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit } = d;
+export function createFlow(deps: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, emit, alive } = deps;
   const { palette } = stage;
   const round = () => spec.rounds[state.round] ?? spec.rounds[0];
   const view = createView(scene, spec, labels, state, round);
   // Hover notes wait while the last action's feedback is still worth reading (the shell shows one toast at a time).
   const quiet = { until: 0 };
   const toast = (text: string, tone: "good" | "bad" | "info") => {
-    quiet.until = Date.now() + (tone === "bad" ? 4500 : tone === "good" ? 3000 : 1800);
+    quiet.until = Date.now() + match(tone)
+      .with("bad", () => 4500)
+      .with("good", () => 3000)
+      .otherwise(() => 1800);
     emit({ type: "toast", text, tone });
   };
   const note = (text: string) => Date.now() >= quiet.until && emit({ type: "toast", text, tone: "info" });
@@ -42,22 +46,22 @@ export function createFlow(d: FlowDeps) {
     emit({ type: "hud", items: hudItems(spec, state, labels) });
     view.sync();
   };
-  const idle = () => !state.busy && !state.done;
+  const idle = () => !state.isBusy && !state.isDone;
   /** A point of the site (local), in world space (for bursts and floating text). */
   const world = (local: THREE.Vector3) => scene.site.localToWorld(local.clone());
   const boardTop = () => world(new THREE.Vector3(scene.plan.boardAt.x, (scene.plan.board.h + 0.5) * scene.plan.ui, scene.plan.boardAt.z));
   const headPoint = () => scene.panPoint(headOf(state.path));
 
   const lose = (reason: string) => {
-    if (state.done) return;
-    Object.assign(state, { done: true, busy: true, drawing: false });
+    if (state.isDone) return;
+    Object.assign(state, { isDone: true, isBusy: true, isDrawing: false });
     changed();
-    void tween.wait(1.1).then(() => d.alive() && emit({ type: "lose", reason }));
+    void tween.wait(1.1).then(() => alive() && emit({ type: "lose", reason }));
   };
 
   /** A mistake explained by the concept: costs a little of Mas Hasan's patience. */
   const penalize = (why: string) => {
-    Object.assign(state, { mistakes: state.mistakes + 1, patience: state.patience - 1, drawing: false });
+    Object.assign(state, { mistakes: state.mistakes + 1, patience: state.patience - 1, isDrawing: false });
     shake(stage, 0.1, 0.3);
     floatText(stage, boardTop(), labels.floatWrong, palette.soga);
     toast(why, "bad");
@@ -66,13 +70,13 @@ export function createFlow(d: FlowDeps) {
   };
 
   /** Puts a round on the board; a fresh raking round wipes the tally back to ⟨0, 0⟩. */
-  const openRound = (i: number) => {
-    const r = spec.rounds[i];
-    const path = r.kind === "rake" && r.fresh ? zigPrefix(1) : state.path;
-    const lanes = r.kind === "rake" ? (r.lanes ?? null) : state.lanes;
-    Object.assign(state, { round: i, path, lanes, base: path.length, hint: null, busy: false, drawing: false });
+  const openRound = (index: number) => {
+    const round = spec.rounds[index];
+    const path = round.kind === "rake" && round.fresh ? zigPrefix(1) : state.path;
+    const lanes = round.kind === "rake" ? (round.lanes ?? null) : state.lanes;
+    Object.assign(state, { round: index, path, lanes, base: path.length, hint: null, isBusy: false, isDrawing: false });
     scene.walker.place(headPoint());
-    toast(fill(labels.cardIntro, { title: r.title, n: i + 1, total: spec.rounds.length }), "info");
+    toast(fill(labels.cardIntro, { title: round.title, n: index + 1, total: spec.rounds.length }), "info");
     changed();
   };
 
@@ -83,7 +87,7 @@ export function createFlow(d: FlowDeps) {
   };
 
   const win = () => {
-    state.done = true;
+    state.isDone = true;
     changed();
     const stars = starsFor(costOf(state.mistakes, state.undos, state.hints), spec.slack);
     emit({ type: "win", stars, note: fill(labels.winNote, { mistakes: state.mistakes, undos: state.undos, hints: state.hints }) });
@@ -91,8 +95,8 @@ export function createFlow(d: FlowDeps) {
 
   /** The round is done: praise, a short pause, then the next round or the win. */
   const finishRound = (text: string, tone: "good" | "info" = "good") => {
-    if (state.done) return;
-    Object.assign(state, { busy: true, drawing: false, hint: null });
+    if (state.isDone) return;
+    Object.assign(state, { isBusy: true, isDrawing: false, hint: null });
     if (tone === "good") {
       burst(stage, boardTop(), palette.gold, 26);
       floatText(stage, boardTop(), labels.floatDone, palette.sage);
@@ -100,13 +104,13 @@ export function createFlow(d: FlowDeps) {
     toast(text, tone);
     changed();
     void tween.wait(tone === "good" ? 1.8 : 2.6).then(() => {
-      if (!d.alive() || state.done) return;
+      if (!alive() || state.isDone) return;
       if (state.round + 1 >= spec.rounds.length) return win();
       openRound(state.round + 1);
     });
   };
 
-  return { stage, tween, spec, labels, scene, state, alive: d.alive, round, toast, note, changed, idle, world, headPoint, lose, penalize, openRound, resume, finishRound, view };
+  return { stage, tween, spec, labels, scene, state, alive, round, toast, note, changed, idle, world, headPoint, lose, penalize, openRound, resume, finishRound, view };
 }
 
 export type Flow = ReturnType<typeof createFlow>;

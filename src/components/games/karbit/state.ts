@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
 import { blemishOf } from "./rules";
 import { none } from "./rounds";
@@ -14,9 +15,9 @@ export type Phase = "siap" | "hitung" | "salvo" | "timbang" | "jeda" | "selesai"
 
 /** What a pointer (or the keyboard) points at: a plank or a cannon. */
 export interface Target {
-  button?: "start" | "tempo" | "option";
-  option?: number;
-  cannon?: number;
+  readonly button?: "start" | "tempo" | "option";
+  readonly option?: number;
+  readonly cannon?: number;
 }
 
 export interface SessionState {
@@ -27,13 +28,13 @@ export interface SessionState {
   fired: boolean[];
   judged: boolean[];
   /** The current volley is clean and recorded. */
-  solved: boolean;
+  isSolved: boolean;
   /** Errors in the current volley (a clean replay is needed when > 0). */
   errors: number;
   /** Options already chosen wrongly in the current judgement. */
   struck: number[];
   hover: Target | null;
-  slow: boolean;
+  isSlow: boolean;
   karbit: number;
   misfires: number;
   misses: number;
@@ -47,11 +48,11 @@ export function createState(spec: Spec): SessionState {
     beat: 0,
     fired: none(spec.cannons),
     judged: none(spec.cannons),
-    solved: false,
+    isSolved: false,
     errors: 0,
     struck: [],
     hover: null,
-    slow: false,
+    isSlow: false,
     karbit: spec.karbit,
     misfires: 0,
     misses: 0,
@@ -60,18 +61,24 @@ export function createState(spec: Spec): SessionState {
 }
 
 /** Clears the cannons for a fresh volley. */
-export const resetVolley = (state: SessionState, w: number) =>
-  Object.assign(state, { fired: none(w), judged: none(w), errors: 0, solved: false });
+export const resetVolley = (state: SessionState, width: number) =>
+  Object.assign(state, { fired: none(width), judged: none(width), errors: 0, isSolved: false });
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.button === b.button && a.option === b.option && a.cannon === b.cannon;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.button === otherTarget.button && target.option === otherTarget.option && target.cannon === otherTarget.cannon;
 
 export function hudItems(spec: Spec, rounds: number, state: SessionState, labels: Labels): HudItem[] {
+  const { hudRound, hudKarbit, hudBlemish, hudTempo, tempoSlow, tempoNormal } = labels;
+  const { stars } = spec;
   const blemish = blemishOf(state);
   return [
-    { label: labels.hudRound, value: `${Math.min(state.round + 1, rounds)}/${rounds}` },
-    { label: labels.hudKarbit, value: `${state.karbit}/${spec.karbit}`, tone: state.karbit <= 2 ? "bad" : "default" },
-    { label: labels.hudBlemish, value: String(blemish), tone: blemish <= spec.stars[0] ? "good" : blemish <= spec.stars[1] ? "warn" : "bad" },
-    { label: labels.hudTempo, value: state.slow ? labels.tempoSlow : labels.tempoNormal },
+    { label: hudRound, value: `${Math.min(state.round + 1, rounds)}/${rounds}` },
+    { label: hudKarbit, value: `${state.karbit}/${spec.karbit}`, tone: state.karbit <= 2 ? "bad" : "default" },
+    { label: hudBlemish, value: String(blemish), tone: match(blemish)
+      .returnType<HudItem["tone"]>()
+      .when(() => blemish <= stars[0], () => "good")
+      .when(() => blemish <= stars[1], () => "warn")
+      .otherwise(() => "bad") },
+    { label: hudTempo, value: state.isSlow ? tempoSlow : tempoNormal },
   ];
 }

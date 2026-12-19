@@ -1,4 +1,5 @@
 import { reduce } from "lodash-es";
+import { match } from "ts-pattern";
 
 /**
  * Where things stand, in the site's own frame: the site group is turned 45°
@@ -21,13 +22,19 @@ export const TALL_ASPECT = 1.1;
 
 export type Shape = "phone" | "tablet" | "wide";
 
-export const shapeOf = (w: number, h: number, tallUntil = TALL_ASPECT): Shape =>
-  w / h >= tallUntil ? "wide" : w < 500 ? "phone" : "tablet";
+export const shapeOf = (width: number, height: number, tallUntil = TALL_ASPECT): Shape =>
+  match(width)
+    .when(() => width / height >= tallUntil, () => "wide" as const)
+    .when(() => width < 500, () => "phone" as const)
+    .otherwise(() => "tablet" as const);
 
 /** Shares of the canvas taken by the HUD chips (top) and the overlay buttons (bottom). */
-export const bandsOf = (w: number, h: number) => {
-  const top = w / h >= TALL_ASPECT ? Math.max(96, 0.16 * h) : w < 500 ? 110 : 86;
-  return { top: top / h, bottom: 54 / h };
+export const bandsOf = (width: number, height: number) => {
+  const top = match(width)
+    .when(() => width / height >= TALL_ASPECT, () => Math.max(96, 0.16 * height))
+    .when(() => width < 500, () => 110)
+    .otherwise(() => 86);
+  return { top: top / height, bottom: 54 / height };
 };
 
 /** The canvas each shape is planned on and the letter size (CSS px) wanted there. */
@@ -42,10 +49,10 @@ export const DOORS: Record<Shape, number> = { phone: 7, tablet: 9, wide: 11 };
 export const RIBBON: Record<Shape, number> = { phone: 7, tablet: 10, wide: 12 };
 
 export interface ScreenBox {
-  sx0: number;
-  sx1: number;
-  sy0: number;
-  sy1: number;
+  readonly sx0: number;
+  readonly sx1: number;
+  readonly sy0: number;
+  readonly sy1: number;
 }
 
 /** Screen offset of a site point (x across, y up the screen). */
@@ -61,16 +68,16 @@ export const yFor = (z: number, sy: number) => (sy + 0.5774 * z) / 0.8165;
 export const flowRows = (widths: number[], maxW: number, gap: number): number[][] =>
   reduce(
     widths,
-    (rows: { items: number[]; w: number }[], w, i) => {
+    (rows: { readonly items: number[]; readonly w: number }[], width, index) => {
       const last = rows[rows.length - 1];
-      if (last && last.w + gap + w <= maxW) return [...rows.slice(0, -1), { items: [...last.items, i], w: last.w + gap + w }];
-      return [...rows, { items: [i], w }];
+      if (last && last.w + gap + width <= maxW) return [...rows.slice(0, -1), { items: [...last.items, index], w: last.w + gap + width }];
+      return [...rows, { items: [index], w: width }];
     },
     []
-  ).map((r) => r.items);
+  ).map(({ items }) => items);
 
 /** Centres of items of the given widths laid in one row centred on 0. */
 export const rowCentres = (widths: number[], gap: number) => {
-  const total = widths.reduce((s, w) => s + w, 0) + gap * Math.max(0, widths.length - 1);
-  return widths.map((w, i) => -total / 2 + widths.slice(0, i).reduce((s, v) => s + v + gap, 0) + w / 2);
+  const total = widths.reduce((width, w) => width + w, 0) + gap * Math.max(0, widths.length - 1);
+  return widths.map((width, index) => -total / 2 + widths.slice(0, index).reduce((width, v) => width + v + gap, 0) + width / 2);
 };

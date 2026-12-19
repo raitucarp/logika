@@ -4,7 +4,7 @@ import { burst, shake } from "../engine";
 import { floatWord } from "./fx";
 import type { GameEvent, IsoStage, Tweener } from "../engine";
 import { blemishOf, COUNT_IN, starsFor } from "./rules";
-import type { Expanded, TimbangRound } from "./rounds";
+import type { Expanded } from "./rounds";
 import type { Scene } from "./scene";
 import { hudItems, resetVolley, type SessionState } from "./state";
 import { fill, introText } from "./text";
@@ -13,17 +13,17 @@ import type { Labels, Spec } from "./types";
 import { createVolley } from "./volley";
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  ex: Expanded;
-  scene: Scene;
-  state: SessionState;
-  toaster: Toaster;
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly ex: Expanded;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly toaster: Toaster;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
 /**
@@ -32,18 +32,18 @@ export interface FlowDeps {
  * ends: lost when the carbide runs out, won after the last round with stars
  * from the blemishes.
  */
-export function createFlow(d: FlowDeps) {
-  const { stage, tween, spec, labels, ex, scene, state, toaster, emit } = d;
+export function createFlow(deps: FlowDeps) {
+  const { stage, tween, spec, labels, ex, scene, state, toaster, emit, refresh, alive } = deps;
   const { palette } = stage;
   const round = () => ex.rounds[state.round] ?? ex.rounds[0];
   const hud = () => emit({ type: "hud", items: hudItems(spec, ex.rounds.length, state, labels) });
   const sync = () => {
     hud();
-    d.refresh();
+    refresh();
   };
   const boardTop = () => {
-    const p = scene.layer.plan;
-    return scene.world(p ? new THREE.Vector3(p.boardX, p.boardH + 0.3, p.boardZ) : new THREE.Vector3());
+    const { plan } = scene.layer;
+    return scene.world(plan ? new THREE.Vector3(plan.boardX, plan.boardH + 0.3, plan.boardZ) : new THREE.Vector3());
   };
 
   const lose = async (why: string) => {
@@ -51,7 +51,7 @@ export function createFlow(d: FlowDeps) {
     state.phase = "selesai";
     sync();
     await tween.wait(1.8);
-    if (d.alive()) emit({ type: "lose", reason: fill(labels.loseKarbit, { why }) });
+    if (alive()) emit({ type: "lose", reason: fill(labels.loseKarbit, { why }) });
   };
 
   /** A mistake burns one carbide and says why. */
@@ -62,12 +62,12 @@ export function createFlow(d: FlowDeps) {
     if (state.karbit <= 0) void lose(why);
   };
 
-  const openRound = (i: number) => {
-    const r = ex.rounds[i];
+  const openRound = (index: number) => {
+    const round = ex.rounds[index];
     resetVolley(state, spec.cannons);
-    Object.assign(state, { round: i, struck: [], beat: -COUNT_IN, phase: r.kind === "timbang" ? "timbang" : "siap" });
+    Object.assign(state, { round: index, struck: [], beat: -COUNT_IN, phase: round.kind === "timbang" ? "timbang" : "siap" });
     sync();
-    const intro = introText(labels, r);
+    const intro = introText(labels, round);
     if (intro) toaster.later(intro, "info");
   };
 
@@ -80,12 +80,13 @@ export function createFlow(d: FlowDeps) {
 
   const next = () => (state.round + 1 < ex.rounds.length ? openRound(state.round + 1) : win());
 
-  const volley = createVolley(d, { sync, spend, next });
+  const volley = createVolley(deps, { sync, spend, next });
 
   /** A plank in a judgement: a wrong answer is greyed out and explained; the right one moves on. */
   const choose = async (k: number) => {
     if (state.phase !== "timbang") return;
-    const option = (round() as TimbangRound).step.options[k];
+    const judged = round();
+    const option = judged.kind === "timbang" ? judged.step.options[k] : undefined;
     if (!option || includes(state.struck, k)) return;
     if (!option.correct) {
       Object.assign(state, { wrongJudge: state.wrongJudge + 1, struck: [...state.struck, k] });
@@ -98,13 +99,13 @@ export function createFlow(d: FlowDeps) {
     floatWord(stage, boardTop(), labels.floatOk, palette.sage, scene.layer.plan?.k ?? 1);
     sync();
     await tween.wait(1.8);
-    if (d.alive() && state.phase === "jeda") next();
+    if (alive() && state.phase === "jeda") next();
   };
 
   const toggleSlow = () => {
     if (state.phase === "selesai") return;
-    state.slow = !state.slow;
-    toaster.say(state.slow ? labels.slowOn : labels.slowOff, "info");
+    state.isSlow = !state.isSlow;
+    toaster.say(state.isSlow ? labels.slowOn : labels.slowOff, "info");
     sync();
   };
 

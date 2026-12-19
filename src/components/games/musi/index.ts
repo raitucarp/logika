@@ -25,9 +25,9 @@ import type { Labels, Spec } from "./types";
  * close some levels. Stars come from desyncs, wrong answers and extra moves.
  */
 export const musiGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
-  const alive = () => life.alive;
+  const { spec } = level;
+  const life = { isAlive: true };
+  const alive = () => life.isAlive;
   const tween = createTweener(stage);
   const scene = buildScene(stage, spec, labels);
   const state = createState(spec);
@@ -36,7 +36,7 @@ export const musiGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit 
   const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive });
   const actions = createActions(spec, labels, state, flow);
   const plaqueIds = () => map(scene.layer.plaques?.plaques ?? [], "id");
-  const press = (id: string) => scene.layer.plaques?.plaques.find((p) => p.id === id)?.press();
+  const press = (id: string) => scene.layer.plaques?.plaques.find((plaque) => plaque.id === id)?.press();
   const input = createInput({ stage, state, flow, actions, plaqueIds, press, onHover: () => view.syncMarkers(state) });
   const layout = createLayout(stage, spec, labels, (plan) => {
     scene.place(plan);
@@ -47,14 +47,14 @@ export const musiGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit 
   flow.sync();
   flow.intro();
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     layout.fit();
-    scene.tick(dt, elapsed);
+    scene.tick(deltaSeconds, elapsed);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

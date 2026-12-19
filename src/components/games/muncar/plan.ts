@@ -22,38 +22,40 @@ export const PLAQUE_ROWS = 3;
 
 /** Widths (at text scale 1) of the texts that need room. */
 export interface Dims {
-  crate: number;
-  far: number[];
-  plaque: number;
-  shed: number;
+  readonly crate: number;
+  readonly far: number[];
+  readonly plaque: number;
+  readonly shed: number;
 }
 
 const WALK_BOTTOM = -3 / Math.sqrt(6);
 const EDGE_SLOPE = 1 / Math.sqrt(3);
 
 /** World height at which a label of screen height h sits just above a point whose top shows `rise` above it. */
-export const labelY = (rise: number, h: number) => (rise + 0.08 + h / 2) / SY;
+export const labelY = (rise: number, height: number) => (rise + 0.08 + height / 2) / SY;
 
-export function makePlan(spec: Spec, d: Dims, k: number, tall = false) {
+export function makePlan(spec: Spec, dimensions: Dims, k: number, isTall = false) {
+  const { cols, rows } = spec;
   const text = TEXT * k;
   const crateLabelY = labelY(0.74, text);
-  const top = screenOf([spec.cols - 1, spec.rows - 1]).sy + SY * crateLabelY + text / 2;
-  const corners = map([[-1.5, -1.5], [spec.cols - 0.5, -1.5], [spec.cols - 0.5, spec.rows - 0.5], [-1.5, spec.rows - 0.5]] as Slip[], (s) => screenOf(s));
+  const top = screenOf([cols - 1, rows - 1]).sy + SY * crateLabelY + text / 2;
+  const cornerSlips: Slip[] = [[-1.5, -1.5], [cols - 0.5, -1.5], [cols - 0.5, rows - 0.5], [-1.5, rows - 0.5]];
+  const corners = map(cornerSlips, (slip) => screenOf(slip));
 
-  const far = map(spec.far ?? [], (f) => {
-    const exit = laneExit(spec, balance(f)) ?? [0, 0];
-    return { at: [exit[0] + 1.6, exit[1] + 1.6] as Slip, y: labelY(0.9, text) };
+  const far = map(spec.far ?? [], (slip): { at: Slip; y: number } => {
+    const exit = laneExit(spec, balance(slip)) ?? [0, 0];
+    return { at: [exit[0] + 1.6, exit[1] + 1.6], y: labelY(0.9, text) };
   });
-  const farBoxes = map(far, (f, i) => {
-    const s = screenOf(f.at, f.y);
-    return { sx0: s.sx - (d.far[i] * k) / 2, sx1: s.sx + (d.far[i] * k) / 2, sy1: s.sy + text / 2 };
+  const farBoxes = map(far, (entry, index) => {
+    const screen = screenOf(entry.at, entry.y);
+    return { sx0: screen.sx - (dimensions.far[index] * k) / 2, sx1: screen.sx + (dimensions.far[index] * k) / 2, sy1: screen.sy + text / 2 };
   });
 
-  const shed = map(spec.shed ?? [], (_, i) => [0.8 + 1.3 * i, -2.9] as Slip);
+  const shed = map(spec.shed ?? [], (_, index): Slip => [0.8 + 1.3 * index, -2.9]);
   const shedSign: Slip = [0.8 + 1.3 * shed.length, -2.9];
-  const shedBoxes = map([...shed, ...(shed.length ? [shedSign] : [])], (s) => {
-    const p = screenOf(s);
-    return { sx0: p.sx - 0.6, sx1: p.sx + Math.max(0.6, (d.shed * k) / 2), sy0: p.sy - 0.4, sy1: p.sy + 0.9 + text };
+  const shedBoxes = map([...shed, ...(shed.length ? [shedSign] : [])], (slip) => {
+    const screen = screenOf(slip);
+    return { sx0: screen.sx - 0.6, sx1: screen.sx + Math.max(0.6, (dimensions.shed * k) / 2), sy0: screen.sy - 0.4, sy1: screen.sy + 0.9 + text };
   });
 
   const plaqueH = text * 1.1 + 0.16;
@@ -61,17 +63,17 @@ export function makePlan(spec: Spec, d: Dims, k: number, tall = false) {
   const base = WALK_BOTTOM - 0.1;
   const columnTop = base + PLAQUE_ROWS * rowH;
   const right = Math.min(-0.6, -(columnTop - WALK_BOTTOM) / EDGE_SLOPE - 0.2);
-  const plaqueW = d.plaque * k + 0.4;
+  const plaqueW = dimensions.plaque * k + 0.4;
   // Tall canvases have room below the quay: two centred rows there instead of the corner column.
-  const gridX = (i: number) => (i === 2 ? 0 : (i - 0.5) * (plaqueW + 0.2));
-  const gridY = (i: number) => base - 0.2 - plaqueH / 2 - (i === 2 ? rowH : 0);
-  const plaques = map(range(PLAQUE_ROWS), (i) =>
-    tall ? { sx: gridX(i), sy: gridY(i), centre: true } : { sx: right, sy: base + (i + 0.5) * rowH, centre: false }
+  const gridX = (index: number) => (index === 2 ? 0 : (index - 0.5) * (plaqueW + 0.2));
+  const gridY = (index: number) => base - 0.2 - plaqueH / 2 - (index === 2 ? rowH : 0);
+  const plaques = map(range(PLAQUE_ROWS), (index) =>
+    isTall ? { sx: gridX(index), sy: gridY(index), isCentre: true } : { sx: right, sy: base + (index + 0.5) * rowH, isCentre: false }
   );
-  const plaqueXs = tall ? [-plaqueW - 0.1, plaqueW + 0.1] : [right - plaqueW];
-  const plaqueLow = tall ? gridY(2) - plaqueH / 2 - 0.05 : base;
+  const plaqueXs = isTall ? [-plaqueW - 0.1, plaqueW + 0.1] : [right - plaqueW];
+  const plaqueLow = isTall ? gridY(2) - plaqueH / 2 - 0.05 : base;
 
-  const xs = [...map(corners, "sx"), ...plaqueXs, ...map(farBoxes, "sx0"), ...map(farBoxes, "sx1"), ...flatMap(shedBoxes, (b) => [b.sx0, b.sx1])];
+  const xs = [...map(corners, "sx"), ...plaqueXs, ...map(farBoxes, "sx0"), ...map(farBoxes, "sx1"), ...flatMap(shedBoxes, ({ sx0, sx1 }) => [sx0, sx1])];
   const box: ScreenBox = {
     sx0: min(xs) ?? -4,
     sx1: max(xs) ?? 4,

@@ -11,44 +11,49 @@ import { fill } from "./text";
  * A row of names says nothing; a predicate tile is what turns names into a
  * statement, which the elders then weigh as an answer.
  */
-export function createArgue(ctx: Ctx, out: Outcome, tasks: Tasks) {
-  const { spec, labels, state, stage, scene } = ctx;
+export function createArgue(context: Ctx, out: Outcome, tasks: Tasks) {
+  const { current, placeTiles, advance } = tasks;
+  const { toast, mistake, cheer } = out;
+  const { spec, labels, state, stage, scene } = context;
   const tiles = spec.tiles ?? [];
-  const idle = () => !state.busy && !state.done && tasks.current()?.kind === "argue";
+  const idle = () => !state.isBusy && !state.isDone && current()?.kind === "argue";
   const textOf = (id: string | null) => find(tiles, { id: id ?? "" })?.text ?? "";
 
   const tapTile = (id: string) => {
     if (!idle()) return;
     const at = state.slots.indexOf(id);
     const free = state.slots.indexOf(null);
-    if (at < 0 && free < 0) return out.toast(labels.toastSlotsFull);
-    state.slots = map(state.slots, (s, i) => (i === at ? null : at < 0 && i === free ? id : s));
-    tasks.placeTiles();
+    if (at < 0 && free < 0) return toast(labels.toastSlotsFull);
+    state.slots = map(state.slots, (slot, index) => match(index)
+      .when(() => index === at, () => null)
+      .when(() => at < 0 && index === free, () => id)
+      .otherwise(() => slot));
+    placeTiles();
   };
 
-  const tapSlot = (i: number) => {
-    if (!idle() || !state.slots[i]) return;
-    state.slots = map(state.slots, (s, j) => (j === i ? null : s));
-    tasks.placeTiles();
+  const tapSlot = (index: number) => {
+    if (!idle() || !state.slots[index]) return;
+    state.slots = map(state.slots, (slot, slotIndex) => (slotIndex === index ? null : slot));
+    placeTiles();
   };
 
   const tapGong = () => {
-    const t = tasks.current();
-    if (state.busy || state.done) return;
-    if (t?.kind !== "argue") return out.toast(labels.toastNotNow);
+    const task = current();
+    if (state.isBusy || state.isDone) return;
+    if (task?.kind !== "argue") return toast(labels.toastNotNow);
     scene.gong?.strike();
     const said = join(map(state.slots, textOf), "  ");
-    const verdict = judgeSentence(tiles, state.slots, t.accept);
-    const why = t.why?.[sentenceKey(state.slots)];
+    const verdict = judgeSentence(tiles, state.slots, task.accept);
+    const why = task.why?.[sentenceKey(state.slots)];
     match(verdict)
-      .with("short", () => out.toast(labels.argueShort))
-      .with("noPred", () => void out.mistake(fill(labels.argueNoPred, { said })))
-      .with("manyPred", () => void out.mistake(fill(labels.argueManyPred, { said })))
-      .with("wrong", () => void out.mistake(why ?? fill(labels.argueWrong, { said })))
+      .with("short", () => toast(labels.argueShort))
+      .with("noPred", () => void mistake(fill(labels.argueNoPred, { said })))
+      .with("manyPred", () => void mistake(fill(labels.argueManyPred, { said })))
+      .with("wrong", () => void mistake(why ?? fill(labels.argueWrong, { said })))
       .with("ok", () => {
-        out.cheer(t.ok, scene.spots.slots[1].clone().setY(0.6));
-        scene.spots.slots.forEach((p) => burst(stage, p.clone().setY(0.4), stage.palette.sage, 8));
-        void tasks.advance();
+        cheer(task.ok, scene.spots.slots[1].clone().setY(0.6));
+        scene.spots.slots.forEach((slot) => burst(stage, slot.clone().setY(0.4), stage.palette.sage, 8));
+        void advance();
       })
       .exhaustive();
   };

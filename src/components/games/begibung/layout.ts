@@ -17,80 +17,83 @@ import type { Labels, Row, SetKey, Step } from "./types";
  * `refit()` when a new step opens.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (t) => measure(t, size))) ?? 0;
+const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
 
 /** Members of an endless row shown at once (ℤ is centred on 0, so its count is odd). */
-export const windowFor = (set: SetKey, tall: boolean) => (tall ? (set === "int" ? 3 : 4) : 7);
+export const windowFor = (set: SetKey, isTall: boolean) => match(isTall).when(() => isTall, () => set === "int" ? 3 : 4).otherwise(() => 7);
 
 export function buttonsOf(step: Step): ButtonId[] {
   return match(step)
-    .with({ kind: "pasang" }, (s) => compact<ButtonId>(["count", s.flip ? "flip" : null, s.rows.some((r) => r.endless) ? null : "uneven", "serve"]))
-    .with({ kind: "rantai" }, (s) => compact<ButtonId>(["count", s.chained ? null : "chain"]))
+    .with({ kind: "pasang" }, (pasangStep) => compact<ButtonId>(["count", pasangStep.flip ? "flip" : null, pasangStep.rows.some(({ endless }) => endless) ? null : "uneven", "serve"]))
+    .with({ kind: "rantai" }, ({ chained }) => compact<ButtonId>(["count", chained ? null : "chain"]))
     .with({ kind: "aturan" }, (): ButtonId[] => ["count", "serve"])
     .exhaustive();
 }
 
 function finiteDims(row: Row, labels: Labels): RowDims {
-  const breaks = range(1, Math.max(1, row.items.length)).filter((i) => (row.items[i].group ?? 0) !== (row.items[i - 1].group ?? 0));
+  const { emptyRow, dots } = labels;
+  const { items, kind, endless, sign } = row;
+  const breaks = range(1, Math.max(1, items.length)).filter((index) => (items[index].group ?? 0) !== (items[index - 1].group ?? 0));
   return {
-    kind: row.kind,
-    n: row.items.length,
-    endless: !!row.endless,
-    twoWays: false,
-    far: false,
+    kind,
+    n: items.length,
+    endless: !!endless,
+    hasTwoWays: false,
+    isFar: false,
     breaks,
-    itemW: widest(map(row.items, "text"), SIZE.item),
+    itemW: widest(map(items, "text"), SIZE.item),
     farW: 0,
-    signW: measure(row.sign, SIZE.sign),
-    emptyW: measure(labels.emptyRow, SIZE.item),
-    dotsW: measure(labels.dots, SIZE.dots),
+    signW: measure(sign, SIZE.sign),
+    emptyW: measure(emptyRow, SIZE.item),
+    dotsW: measure(dots, SIZE.dots),
   };
 }
 
-function dimsOf(step: Step, labels: Labels, tall: boolean): { rows: RowDims[]; panel: PanelDims } {
+function dimsOf(step: Step, labels: Labels, isTall: boolean): { rows: RowDims[]; panel: PanelDims } {
+  const { dots, rules, kindWord, keyAnswer, keyFail, keyProbe, keyMinus, keyBack } = labels;
   const buttons = map(buttonsOf(step), (id) => ({ id, w: measure(buttonText(labels, id), SIZE.button) }));
-  if (step.kind !== "aturan") return { rows: map(step.rows, (r: Row) => finiteDims(r, labels)), panel: { cards: [], keypad: null, buttons } };
-  const rows = map(step.rows, (r): RowDims => ({
-    kind: r.kind,
-    n: windowFor(r.set, tall),
+  if (step.kind !== "aturan") return { rows: map(step.rows, (row: Row) => finiteDims(row, labels)), panel: { cards: [], keypad: null, buttons } };
+  const rows = map(step.rows, ({ kind, set, sign }): RowDims => ({
+    kind,
+    n: windowFor(set, isTall),
     endless: true,
-    twoWays: twoWays(r.set),
-    far: true,
+    hasTwoWays: twoWays(set),
+    isFar: true,
     breaks: [],
-    itemW: widest(map(windowOf(r.set, windowFor(r.set, tall) + 2), num), SIZE.item),
+    itemW: widest(map(windowOf(set, windowFor(set, isTall) + 2), num), SIZE.item),
     farW: measure("−999", SIZE.item),
-    signW: measure(r.sign, SIZE.sign),
+    signW: measure(sign, SIZE.sign),
     emptyW: 0,
-    dotsW: measure(labels.dots, SIZE.dots),
+    dotsW: measure(dots, SIZE.dots),
   }));
-  const cards = map(step.cards, (c) => {
-    const w = labels.rules[c.rule];
-    return { w: Math.max(measure(w.sign, SIZE.card), w.sub ? measure(w.sub, SIZE.sub) : 0), two: !!w.sub };
+  const cards = map(step.cards, (card) => {
+    const rule = rules[card.rule];
+    return { w: Math.max(measure(rule.sign, SIZE.card), rule.sub ? measure(rule.sub, SIZE.sub) : 0), hasTwo: !!rule.sub };
   });
-  const words = map(step.rows, (r) => labels.kindWord[r.kind]);
-  const actions = [labels.keyAnswer, labels.keyFail, ...map(words, (w) => labels.keyProbe.replace("{w}", w))];
-  const keypad = { digitW: widest(["0", labels.keyMinus, labels.keyBack], SIZE.key), actionW: widest(actions, SIZE.key), dispW: measure("−999", SIZE.key) };
+  const words = map(step.rows, ({ kind }) => kindWord[kind]);
+  const actions = [keyAnswer, keyFail, ...map(words, (word) => keyProbe.replace("{w}", word))];
+  const keypad = { digitW: widest(["0", keyMinus, keyBack], SIZE.key), actionW: widest(actions, SIZE.key), dispW: measure("−999", SIZE.key) };
   return { rows, panel: { cards, keypad, buttons } };
 }
 
-export function makePlan(step: Step, labels: Labels, k: number, tall: boolean) {
-  const d = dimsOf(step, labels, tall);
-  const rows = planRows(d.rows, k, tall);
-  const pair = sum(take(orderBy(map(d.panel.cards, "w"), [], ["desc"]), 2)) * k + 1.1;
-  const panel = planPanel(d.panel, k, tall, rows.bottom - 0.3, Math.max(rowsWidth(rows), tall ? 5.5 : 9, pair));
+export function makePlan(step: Step, labels: Labels, k: number, isCurrentlyTall: boolean) {
+  const dims = dimsOf(step, labels, isCurrentlyTall);
+  const rows = planRows(dims.rows, k, isCurrentlyTall);
+  const pair = sum(take(orderBy(map(dims.panel.cards, "w"), [], ["desc"]), 2)) * k + 1.1;
+  const panel = planPanel(dims.panel, k, isCurrentlyTall, rows.bottom - 0.3, Math.max(rowsWidth(rows), isCurrentlyTall ? 5.5 : 9, pair));
   const box: ScreenBox = { sx0: Math.min(rows.x0, panel.x0), sx1: Math.max(rows.x1, panel.x1), sy0: panel.bottom, sy1: rows.top };
   const lastZ = (panel.bottom - SY * 0.1) / -SZ;
   const scenery = { x0: box.sx0 - 1.4, x1: box.sx1 + 1.4, z0: (rows.rows[0]?.z ?? 0) - 1.6, z1: lastZ + 1 };
-  return { k, tall, step, rows, panel, box, scenery };
+  return { k, isTall: isCurrentlyTall, step, rows, panel, box, scenery };
 }
 
 export type Plan = ReturnType<typeof makePlan>;
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(step: Step, labels: Labels, tall: boolean, w: number, h: number, px: number) {
+function settle(step: Step, labels: Labels, isTall: boolean, width: number, height: number, px: number) {
   const go = (k: number, left: number): { plan: Plan; text: number } => {
-    const plan = makePlan(step, labels, k, tall);
-    const ppu = viewFor(plan.box, w, h).ppu;
+    const plan = makePlan(step, labels, k, isTall);
+    const ppu = viewFor(plan.box, width, height).ppu;
     const need = (px * 1.5) / (MIN_SIZE * ppu);
     return left <= 0 || need <= k ? { plan, text: (MIN_SIZE * k * ppu) / 1.5 } : go(Math.max(k, need * 1.04), left - 1);
   };
@@ -99,13 +102,13 @@ function settle(step: Step, labels: Labels, tall: boolean, w: number, h: number,
 
 export function createLayout(stage: IsoStage, labels: Labels, step: () => Step, place: (plan: Plan) => void) {
   const seen = { w: 0, h: 0 };
-  const fit = (force = false) => {
+  const fit = (isForced = false) => {
     const { clientWidth: w, clientHeight: h } = stage.canvas;
-    if (w <= 0 || h <= 0 || (!force && Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1)) return;
+    if (w <= 0 || h <= 0 || (!isForced && Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1)) return;
     Object.assign(seen, { w, h });
-    const tall = isTall(w, h);
-    const px = tall && w < 500 ? 12 : 14;
-    const best = settle(step(), labels, tall, w, h, px);
+    const isCurrentlyTall = isTall(w, h);
+    const px = isCurrentlyTall && w < 500 ? 12 : 14;
+    const best = settle(step(), labels, isCurrentlyTall, w, h, px);
     place(best.plan);
     applyView(stage, viewFor(best.plan.box, w, h), w, h);
   };

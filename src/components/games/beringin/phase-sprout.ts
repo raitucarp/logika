@@ -13,23 +13,24 @@ import type { SproutSpec } from "./types";
  * must carry Ompung's orders, and since a twig only grows from a grown knot
  * the result is closed under ⊑. Twigs toward no order are wasted.
  */
-export function sproutPhase(ctx: Ctx, sp: SproutSpec): Phase {
-  const { labels, scene, state } = ctx;
-  const board = scene.board;
+export function sproutPhase(context: Ctx, sp: SproutSpec): Phase {
+  const { orders, depth, budget, names } = sp;
+  const { labels, scene, state, stage, toast, finish, lose, changed } = context;
+  const { board } = scene;
   const st = kept(state, "sprout", () => ({ grown: [""], used: 0 }));
   const at = (addr: string) => scene.plan.addrAt(addr);
   const lab = (addr: string) => addrLabel(sp.base, addr);
-  const done = () => sp.orders.every((o) => st.grown.includes(o));
+  const done = () => orders.every((order) => st.grown.includes(order));
 
   /** "…" above the deepest knots, and (ℕ*) right of the third successor: growth never ends. */
   const dots = () =>
     flatMap(st.grown, (a) => [
-      ...(a.length >= sp.depth ? [scene.plan.dotAt(a, false)] : []),
-      ...(sp.base === "nat" && a.length < sp.depth ? [scene.plan.dotAt(a, true)] : []),
+      ...(a.length >= depth ? [scene.plan.dotAt(a, false)] : []),
+      ...(sp.base === "nat" && a.length < depth ? [scene.plan.dotAt(a, true)] : []),
     ]);
 
   const refreshBuds = () => {
-    board.setGhosts(map(budsOf(sp.base, sp.depth, st.grown), (b) => ({ id: idOf(b), text: lab(b), at: at(b) })));
+    board.setGhosts(map(budsOf(sp.base, depth, st.grown), (b) => ({ id: idOf(b), text: lab(b), at: at(b) })));
     board.setDots(dots());
     state.tree = addressTree(sp.base, st.grown);
   };
@@ -47,30 +48,30 @@ export function sproutPhase(ctx: Ctx, sp: SproutSpec): Phase {
     draw(addr);
     refreshBuds();
     const vars = { s: lab(addr), p: lab(parent) };
-    if (useful(sp.orders, addr)) {
-      burst(ctx.stage, scene.site.localToWorld(at(addr)), ctx.stage.palette.sage, 10);
-      ctx.toast(fill(sp.orders.includes(addr) ? labels.sproutOrder : labels.sproutOk, vars), "good");
-    } else ctx.waste(fill(labels.sproutWaste, vars));
+    if (useful(orders, addr)) {
+      burst(stage, scene.site.localToWorld(at(addr)), stage.palette.sage, 10);
+      toast(fill(orders.includes(addr) ? labels.sproutOrder : labels.sproutOk, vars), "good");
+    } else context.waste(fill(labels.sproutWaste, vars));
     if (done()) {
-      ctx.toast(labels.sproutDone, "good");
+      toast(labels.sproutDone, "good");
       board.setGhosts([]);
-      return ctx.finish();
+      return finish();
     }
-    if (st.used >= sp.budget) ctx.lose(labels.loseBudget);
-    ctx.changed();
+    if (st.used >= budget) lose(labels.loseBudget);
+    changed();
   };
 
   const knotNote = (id: string) => fill(labels.noteAddress, { s: lab(addrOf(id)), line: map(prefixes(addrOf(id)), lab).join(" ⊑ ") });
 
-  const tap = (t: Target | null) => {
-    if (state.busy || state.done) return;
-    match(t ?? {})
+  const tap = (target: Target | null) => {
+    if (state.isBusy || state.isDone) return;
+    match(target ?? {})
       .with({ ghost: P.string }, ({ ghost }) => grow(addrOf(ghost)))
-      .with({ knot: P.string }, ({ knot }) => ctx.toast(knotNote(knot), "info"))
+      .with({ knot: P.string }, ({ knot }) => toast(knotNote(knot), "info"))
       .otherwise(() => undefined);
   };
 
-  const orderLine = (o: string) => `${lab(o)}${sp.names?.[o] ? ` · ${sp.names[o]}` : ""}${st.grown.includes(o) ? " ✓" : ""}`;
+  const orderLine = (o: string) => `${lab(o)}${names?.[o] ? ` · ${names[o]}` : ""}${st.grown.includes(o) ? " ✓" : ""}`;
 
   return {
     resume: () => {
@@ -80,27 +81,27 @@ export function sproutPhase(ctx: Ctx, sp: SproutSpec): Phase {
     enter: () => {
       draw("");
       refreshBuds();
-      ctx.toast(fill(sp.base === "binary" ? labels.sproutIntroBinary : labels.sproutIntroNat, { n: sp.budget }), "info");
+      toast(fill(sp.base === "binary" ? labels.sproutIntroBinary : labels.sproutIntroNat, { n: budget }), "info");
     },
     tap,
-    note: (t) =>
-      match(t)
+    note: (target) =>
+      match(target)
         .with({ ghost: P.string }, ({ ghost }) => fill(labels.noteBud, { s: lab(addrOf(ghost)), p: lab(addrOf(ghost).slice(0, -1)) }))
         .with({ knot: P.string }, ({ knot }) => knotNote(knot))
         .otherwise(() => null),
     key: () => false,
     hud: () => [
-      { label: labels.hudTwigs, value: `${st.used}/${sp.budget}`, tone: sp.budget - st.used <= 1 ? "warn" : "default" },
-      { label: labels.hudOrders, value: `${filter(sp.orders, (o) => st.grown.includes(o)).length}/${sp.orders.length}` },
+      { label: labels.hudTwigs, value: `${st.used}/${budget}`, tone: budget - st.used <= 1 ? "warn" : "default" },
+      { label: labels.hudOrders, value: `${filter(orders, (order) => st.grown.includes(order)).length}/${orders.length}` },
     ],
     panel: () => ({
       title: labels.panelSprout,
-      lines: [...map(sp.orders, orderLine), fill(labels.sproutLeft, { n: sp.budget - st.used, min: minTwigs(sp.orders) })],
+      lines: [...map(orders, orderLine), fill(labels.sproutLeft, { n: budget - st.used, min: minTwigs(orders) })],
       buttons: [],
     }),
-    sync: () => board.ghosts.forEach((g, id) => g.setHot(state.hover?.ghost === id)),
-    ring: (t) =>
-      match(t)
+    sync: () => board.ghosts.forEach(({ setHot }, id) => setHot(state.hover?.ghost === id)),
+    ring: (target) =>
+      match(target)
         .with({ ghost: P.string }, ({ ghost }) => ({ at: at(addrOf(ghost)), size: 0.9 }))
         .with({ knot: P.string }, ({ knot }) => ({ at: at(addrOf(knot)), size: 0.9 }))
         .otherwise(() => null),

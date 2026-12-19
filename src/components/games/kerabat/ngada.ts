@@ -16,12 +16,12 @@ const WOOD = "#8a5a36";
 const STONE = "#a79c88";
 
 /** Ikat colours of the kin groups: indigo, noni red, turmeric, then two more. */
-export const woeInk = (palette: GamePalette, i: number) => ["#24477a", "#9e2b25", "#d39a1c", palette.sage, palette.clay][i % 5];
+export const woeInk = ({ sage, clay }: GamePalette, index: number) => ["#24477a", "#9e2b25", "#d39a1c", sage, clay][index % 5];
 
 export interface NgadaParts {
-  roof: THREE.ConeGeometry;
-  thatch: THREE.Material;
-  wood: THREE.Material;
+  readonly roof: THREE.ConeGeometry;
+  readonly thatch: THREE.Material;
+  readonly wood: THREE.Material;
 }
 
 export const makeParts = (): NgadaParts => ({
@@ -31,13 +31,13 @@ export const makeParts = (): NgadaParts => ({
 });
 
 /** A hipped thatch roof: a four-sided cone stretched along x. */
-function roofOf(parts: NgadaParts, w: number, d: number, h: number) {
+function roofOf(parts: NgadaParts, width: number, depth: number, height: number) {
   const roof = shadowed(new THREE.Mesh(parts.roof, parts.thatch));
   roof.rotation.y = Math.PI / 4;
   roof.position.y = 0.5;
   // Rotate the square base edge-on first, then stretch it into a rectangle.
   const holder = new THREE.Group();
-  holder.scale.set(w / Math.SQRT2, h, d / Math.SQRT2);
+  holder.scale.set(width / Math.SQRT2, height, depth / Math.SQRT2);
   holder.add(roof);
   return holder;
 }

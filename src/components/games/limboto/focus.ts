@@ -14,18 +14,19 @@ import type { Spec } from "./types";
  * on the canal, or the flood rope.
  */
 
-export const gridOf = (spec: Spec): Q[] => map(spec.grid, parseQ);
+export const gridOf = ({ grid }: Spec): Q[] => map(grid, parseQ);
 
-const baseCentre = (spec: Spec) => numQ(addQ(parseQ(spec.base), mulQ(q(4), parseQ(spec.grid[0]))));
+const baseCentre = ({ base, grid }: Spec) => numQ(addQ(parseQ(base), mulQ(q(4), parseQ(grid[0]))));
 
 export function focusOf(spec: Spec, state: SessionState, post: string): number {
-  const step = spec.steps[state.step] ?? spec.steps[0];
+  const { steps } = spec;
+  const step = steps[state.step] ?? steps[0];
   const level = (id: string) => numSurd(state.levels[id]);
   return match(step)
-    .with({ kind: "higher" }, (s) => (s.basin === post ? (numSurd(parseSurd(s.ask)) + level(post)) / 2 : level(post)))
-    .with({ kind: "judge" }, (s) => (s.focus ? numSurd(parseSurd(s.focus)) : baseCentre(spec)))
-    .with({ kind: "compare" }, (s) => (level(s.left) + level(s.right)) / 2)
-    .with({ kind: "sum" }, (s) => (s.c === post ? numSurd(parseSurd(s.ask)) : level(post)))
+    .with({ kind: "higher" }, ({ basin, ask }) => (basin === post ? (numSurd(parseSurd(ask)) + level(post)) / 2 : level(post)))
+    .with({ kind: "judge" }, ({ focus }) => (focus ? numSurd(parseSurd(focus)) : baseCentre(spec)))
+    .with({ kind: "compare" }, ({ left, right }) => (level(left) + level(right)) / 2)
+    .with({ kind: "sum" }, ({ c, ask }) => (c === post ? numSurd(parseSurd(ask)) : level(post)))
     .with({ kind: "rope" }, () => (state.rope ? numSurd(state.rope) : level(post)))
     .with({ kind: "fill" }, () => level(post))
     .exhaustive();

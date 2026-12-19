@@ -13,10 +13,10 @@ import { makeInen } from "./people";
  */
 
 export interface Bounds {
-  x0: number;
-  x1: number;
-  z0: number;
-  z1: number;
+  readonly x0: number;
+  readonly x1: number;
+  readonly z0: number;
+  readonly z1: number;
 }
 
 const GRASS = "#b5c38a";
@@ -26,17 +26,18 @@ const ROOF = "#4b3426";
 const PINE = "#5f7f5a";
 
 function longHouse(palette: GamePalette) {
+  const { clay, soga } = palette;
   const group = new THREE.Group();
   const stiltGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.55, 6);
   const stiltMat = makeRisoMaterial({ color: WOOD });
   const stilts = map([-0.9, -0.3, 0.3, 0.9], (x) => {
-    const s = shadowed(new THREE.Mesh(stiltGeo, stiltMat));
-    s.position.set(x, 0.27, 0);
-    return s;
+    const mesh = shadowed(new THREE.Mesh(stiltGeo, stiltMat));
+    mesh.position.set(x, 0.27, 0);
+    return mesh;
   });
-  const body = makeBlock(2.1, 0.5, 0.8, { color: palette.clay, halftone: 0.4 }, 0.04);
+  const body = makeBlock(2.1, 0.5, 0.8, { color: clay, halftone: 0.4 }, 0.04);
   body.position.y = 0.55;
-  const carving = makeBlock(2.14, 0.08, 0.84, { color: palette.soga, halftone: 0.2 }, 0.02);
+  const carving = makeBlock(2.14, 0.08, 0.84, { color: soga, halftone: 0.2 }, 0.02);
   carving.position.y = 0.9;
   const prism = new THREE.CylinderGeometry(0.6, 0.6, 2.3, 3, 1).rotateZ(Math.PI / 2).rotateX(Math.PI / 2 + Math.PI);
   const roof = shadowed(new THREE.Mesh(prism, makeRisoMaterial({ color: ROOF, halftone: 0.6 })));
@@ -46,30 +47,32 @@ function longHouse(palette: GamePalette) {
 }
 
 function coffeeShrub(palette: GamePalette) {
+  const { sage, soga } = palette;
   const group = new THREE.Group();
-  const bush = shadowed(new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), makeRisoMaterial({ color: palette.sage, halftone: 0.5 })));
+  const bush = shadowed(new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), makeRisoMaterial({ color: sage, halftone: 0.5 })));
   bush.position.y = 0.28;
   const cherryGeo = new THREE.SphereGeometry(0.05, 8, 6);
-  const cherryMat = makeRisoMaterial({ color: palette.soga, halftone: 0.2 });
+  const cherryMat = makeRisoMaterial({ color: soga, halftone: 0.2 });
   const cherries = map([0, 2.1, 4.2], (a) => {
-    const c = new THREE.Mesh(cherryGeo, cherryMat);
-    c.position.set(Math.cos(a) * 0.27, 0.32, Math.sin(a) * 0.27);
-    return c;
+    const mesh = new THREE.Mesh(cherryGeo, cherryMat);
+    mesh.position.set(Math.cos(a) * 0.27, 0.32, Math.sin(a) * 0.27);
+    return mesh;
   });
   group.add(bush, ...cherries);
   return group;
 }
 
-export function buildScenery(b: Bounds, palette: GamePalette, matColor: string) {
+export function buildScenery(bounds: Bounds, palette: GamePalette, matColor: string) {
+  const { nila, water, clay } = palette;
   const group = new THREE.Group();
-  const { x0, x1, z0, z1 } = b;
+  const { x0, x1, z0, z1 } = bounds;
   const cx = (x0 + x1) / 2;
   const lakeZ = z0 - 1.6;
   const meadow = makeBlock(x1 - x0 + 4, 0.5, z1 - lakeZ + 1, { color: GRASS, halftone: 0.4 }, 0.15);
   meadow.position.set(cx, -0.66, (lakeZ + z1 + 1) / 2);
   const stage = makeBlock(x1 - x0, 0.16, z1 - z0, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: WOOD }, 0.08);
   stage.position.set(cx, -0.16, (z0 + z1) / 2);
-  const lake = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 30, 16), makeWaterMaterial(palette.nila, palette.water, 0.95));
+  const lake = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 30, 16), makeWaterMaterial(nila, water, 0.95));
   lake.rotation.x = -Math.PI / 2;
   lake.position.set(cx, -0.3, lakeZ - 8);
   const house = longHouse(palette);
@@ -82,9 +85,9 @@ export function buildScenery(b: Bounds, palette: GamePalette, matColor: string) 
       [cx + 0.6, z0 - 1.2, 1.5],
     ],
     ([x, z, h]) => {
-      const t = makeTree(PINE, palette.clay, h);
-      t.position.set(x, -0.16, z);
-      return t;
+      const tree = makeTree(PINE, clay, h);
+      tree.position.set(x, -0.16, z);
+      return tree;
     }
   );
   const shrubs = map(
@@ -94,15 +97,15 @@ export function buildScenery(b: Bounds, palette: GamePalette, matColor: string) 
       [x0 - 0.9, (z0 + z1) / 2],
     ],
     ([x, z]) => {
-      const s = coffeeShrub(palette);
-      s.position.set(x, -0.16, z);
-      return s;
+      const group = coffeeShrub(palette);
+      group.position.set(x, -0.16, z);
+      return group;
     }
   );
   const inen = makeInen(palette, matColor);
   inen.position.set(x0 + 0.5, 0, z1 - 0.9);
   group.add(meadow, stage, lake, house, inen, ...pines, ...shrubs);
-  group.traverse((o) => (o.userData.noFrame = true));
+  group.traverse(({ userData }) => (userData.noFrame = true));
 
   const tick = (elapsed: number) => {
     inen.rotation.y = 0.5 + Math.sin(elapsed * 0.7) * 0.25;

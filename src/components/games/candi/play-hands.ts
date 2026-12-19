@@ -15,72 +15,76 @@ const without = (bag: ItemKey[], index: number) => {
 };
 
 /** Offer bag slot `index` to the altar or tray underfoot. */
-function offer(ctx: Ctx, altar: AltarState, index: number) {
-  const { state, labels, stage } = ctx;
+function offer(context: Ctx, altar: AltarState, index: number) {
+  const { rule, set, isLocked } = altar;
+  const { state, labels, stage } = context;
   const key = state.bag[index];
-  if (altar.rule !== "kuasa" && altar.items.length) return toast(ctx, labels.placeFull, "info");
+  if (rule !== "kuasa" && altar.items.length) return toast(context, labels.placeFull, "info");
   const verdict =
-    altar.rule === "kuasa" ? trayVerdict(altar.items, altar.set, key, altar.locked) : altarVerdict(altar.rule, altar.set, key);
-  const scope = altar.rule === "kuasa" ? "tray" : verdict.ok ? `altar-${altar.rule}` : "altar";
-  const text = verdictText(labels, scope, verdict, { set: altar.set, bag: state.bag, offered: key });
-  if (!verdict.ok) return isMistake(verdict.why) ? mistake(ctx, text, altar) : toast(ctx, text, "info");
+    rule === "kuasa" ? trayVerdict(altar.items, set, key, isLocked) : altarVerdict(rule, set, key);
+  const scope = match(rule)
+    .when(() => rule === "kuasa", () => "tray")
+    .when(() => verdict.isOk, () => `altar-${rule}`)
+    .otherwise(() => "altar");
+  const text = verdictText(labels, scope, verdict, { set, bag: state.bag, offered: key });
+  if (!verdict.isOk) return isMistake(verdict.why) ? mistake(context, text, altar) : toast(context, text, "info");
   altar.items = [...altar.items, key];
-  setBag(ctx, without(state.bag, index));
+  setBag(context, without(state.bag, index));
   state.moves += 1;
   floatText(stage, above(altar, 1.5), "✓", stage.palette.sage);
-  if (altar.rule !== "kuasa") toast(ctx, text, "good");
+  if (rule !== "kuasa") toast(context, text, "good");
 }
 
 /**
  * Set a relic down (Space/E, keys 1–9 or a click on the bag): onto an altar,
  * back into its spring, or onto the floor on a little mat.
  */
-export function act(ctx: Ctx, index?: number) {
-  const { state, world, labels, stage } = ctx;
-  if (state.done || state.busy) return;
+export function act(context: Ctx, index?: number) {
+  const { state, world, labels, stage } = context;
+  if (state.isDone || state.isBusy) return;
   const slot = index ?? state.bag.length - 1;
   const key = state.bag[slot];
-  if (key === undefined) return toast(ctx, labels.nothingToDrop, "info");
+  if (key === undefined) return toast(context, labels.nothingToDrop, "info");
   const spring = world.springAt(state.pos);
-  match({ altar: world.altarAt(state.pos), home: spring === key, busyTile: Boolean(world.floorAt(state.pos) || spring) })
-    .with({ altar: P.nonNullable }, ({ altar }) => offer(ctx, altar, slot))
-    .with({ home: true }, () => {
-      setBag(ctx, without(state.bag, slot));
+  match({ altar: world.altarAt(state.pos), isHome: spring === key, isBusyTile: Boolean(world.floorAt(state.pos) || spring) })
+    .with({ altar: P.nonNullable }, ({ altar }) => offer(context, altar, slot))
+    .with({ isHome: true }, () => {
+      setBag(context, without(state.bag, slot));
       state.moves += 1;
       floatText(stage, above(state.pos, 1.9), `− ${itemName(labels, key)}`, stage.palette.inkSoft);
     })
-    .with({ busyTile: true }, () => toast(ctx, labels.placeFull, "info"))
+    .with({ isBusyTile: true }, () => toast(context, labels.placeFull, "info"))
     .otherwise(() => {
-      setBag(ctx, without(state.bag, slot));
+      setBag(context, without(state.bag, slot));
       world.putFloor(state.pos, key, true);
       state.moves += 1;
     });
-  refreshAltars(ctx);
-  if (!state.done) emitHud(ctx);
+  refreshAltars(context);
+  if (!state.isDone) emitHud(context);
 }
 
 /** Take back (Q): the last relic on the altar/tray underfoot, or a floor item. */
-export function take(ctx: Ctx) {
-  const { state, world, labels } = ctx;
-  if (state.done || state.busy) return;
+export function take(context: Ctx) {
+  const { state, world, labels } = context;
+  if (state.isDone || state.isBusy) return;
   const altar = world.altarAt(state.pos);
   const onAltar = last(altar?.items ?? []);
   const floorItem = world.floorAt(state.pos);
   const lift = (key: ItemKey, remove: () => void) => {
-    if (includes(state.bag, key)) return gain(ctx, key, state.pos);
+    if (includes(state.bag, key)) return gain(context, key, state.pos);
     remove();
-    gain(ctx, key, state.pos);
+    gain(context, key, state.pos);
     state.moves += 1;
   };
   match({ altar, onAltar, floorItem })
-    .with({ altar: { locked: true }, onAltar: P.string }, () => toast(ctx, labels["no.tray.locked"], "info"))
+    .with({ altar: { isLocked: true }, onAltar: P.string }, () => toast(context, labels["no.tray.locked"], "info"))
     .with({ altar: P.nonNullable, onAltar: P.string }, ({ altar: a, onAltar: key }) =>
       lift(key, () => {
         a.items = a.items.slice(0, -1);
       })
     )
     .with({ floorItem: P.nonNullable }, ({ floorItem: f }) => lift(f.key, () => world.takeFloor(state.pos)))
-    .otherwise(() => toast(ctx, labels.nothingToTake, "info"));
-  refreshAltars(ctx);
-  emitHud(ctx);
+    .otherwise(() => toast(context, labels.nothingToTake, "info"));
+  refreshAltars(context);
+  emitHud(context);
 }

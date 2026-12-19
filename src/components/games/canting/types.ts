@@ -16,22 +16,22 @@ export type PairSpec = [string, string];
 
 export interface MemberSpec {
   /** Key and in-world label (Unicode), e.g. "J" or "nila". */
-  id: string;
+  readonly id: string;
   /** Full name for notes and toasts, e.g. "Jlamprang" or "biru nila". */
-  name: string;
+  readonly name: string;
   /** Swatch colour of a row (members of the daerah kawan only). */
-  color?: string;
+  readonly color?: string;
 }
 
 export interface ClothSpec {
   /** Columns (members of A), left to right. */
-  cols: string[];
+  readonly cols: string[];
   /** Rows (members of B), bottom to top. */
-  rows: string[];
+  readonly rows: string[];
   /** Dots already on the cloth: fixed pattern dots (paint) or the cloth to inspect. */
-  dots?: PairSpec[];
+  readonly dots?: PairSpec[];
   /** Sign above the gawangan, e.g. "f : A → B". */
-  sign?: string;
+  readonly sign?: string;
 }
 
 /**
@@ -39,76 +39,76 @@ export interface ClothSpec {
  * (daerah hasil) of f, or a restriction f↾C given as its pairs.
  */
 export type ClueSpec =
-  | { kind: "value"; col: string; row: string }
-  | { kind: "image"; cols: string[]; rows: string[] }
-  | { kind: "range"; rows: string[] }
-  | { kind: "restrict"; pairs: PairSpec[] };
+  | { readonly kind: "value"; readonly col: string; readonly row: string }
+  | { readonly kind: "image"; readonly cols: string[]; readonly rows: string[] }
+  | { readonly kind: "range"; readonly rows: string[] }
+  | { readonly kind: "restrict"; readonly pairs: PairSpec[] };
 
 export interface OptionSpec {
-  text: string;
-  correct?: boolean;
+  readonly text: string;
+  readonly correct?: boolean;
   /** Why this answer is right or wrong (toast). */
-  why: string;
+  readonly why: string;
 }
 
 export type Speaker = "darsih" | "laras" | "liong";
 
 interface StepBase {
-  who: Speaker;
+  readonly who: Speaker;
   /** Short panel title. */
-  title: string;
+  readonly title: string;
   /** What the speaker asks (toast when the step opens). */
-  intro: string;
+  readonly intro: string;
   /** Added to the explanation of a mistake in this step. */
-  hint: string;
+  readonly hint: string;
 }
 
 /** Paint the cloth so it is the graph of a function that meets every clue, then dye it. */
 export interface PaintStep extends StepBase {
-  kind: "paint";
-  cloth: ClothSpec;
+  readonly kind: "paint";
+  readonly cloth: ClothSpec;
   /** Dots each row must hold, by row id (rows left out show no number). */
-  counts?: Record<string, number>;
-  clues?: ClueSpec[];
+  readonly counts?: Record<string, number>;
+  readonly clues?: ClueSpec[];
 }
 
 /** Babah Liong's cloth: accept it, or reject it by clicking every faulty column. */
 export interface InspectStep extends StepBase {
-  kind: "inspect";
-  cloth: ClothSpec;
+  readonly kind: "inspect";
+  readonly cloth: ClothSpec;
 }
 
 /** Cut the painted cloth down to the columns `keep` (the restriction f↾C). */
 export interface CutStep extends StepBase {
-  kind: "cut";
-  keep: string[];
+  readonly kind: "cut";
+  readonly keep: string[];
 }
 
 /** Mark the rows of f[C] for the columns still on the cloth (all columns: the range). */
 export interface ImageStep extends StepBase {
-  kind: "image";
+  readonly kind: "image";
 }
 
 /** A question about the cloth; `twin` hangs a second gawangan with the same dots and these rows. */
 export interface AskStep extends StepBase {
-  kind: "ask";
-  question: string;
-  options: OptionSpec[];
-  twin?: { rows: string[]; sign?: string };
+  readonly kind: "ask";
+  readonly question: string;
+  readonly options: OptionSpec[];
+  readonly twin?: { readonly rows: string[]; readonly sign?: string };
 }
 
 export type StepSpec = PaintStep | InspectStep | CutStep | ImageStep | AskStep;
 
 export interface Spec {
-  domain: MemberSpec[];
-  codomain: MemberSpec[];
-  steps: StepSpec[];
+  readonly domain: MemberSpec[];
+  readonly codomain: MemberSpec[];
+  readonly steps: StepSpec[];
   /** Wax for the whole level: every dot uses one. */
-  wax: number;
+  readonly wax: number;
   /** How often the canting may be lifted (a dot scraped off). */
-  lifts: number;
+  readonly lifts: number;
   /** Mistakes the level forgives; the level is lost when they are used up. */
-  chances: number;
+  readonly chances: number;
   /** Most faults (lifts + 2 per mistake) for three and for two stars (default `[0, 2]`). */
-  stars?: [number, number];
+  readonly stars?: [number, number];
 }

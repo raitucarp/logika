@@ -1,4 +1,5 @@
 import { includes } from "lodash-es";
+import { match } from "ts-pattern";
 import type { Boarding } from "./boarding";
 import type { CellLook } from "./bank";
 import { LABEL_LOOK } from "./canoe";
@@ -8,6 +9,9 @@ import { clanOf, occupant, waiting, type SessionState } from "./state";
 import { boardText, pairText } from "./text";
 import type { Labels, Spec } from "./types";
 
+/** The tool each working key of the pad stands for. */
+const TOOL_OF_KEY: Record<string, string | undefined> = { half: "bagi2", third: "bagi3", plus: "tambah1", empty: "kosong" };
+
 /**
  * Keeps the river bank in step with the session state: seat numbers,
  * rowers and their pairs in the window of the jalur, rings on lit seats,
@@ -15,25 +19,29 @@ import type { Labels, Spec } from "./types";
  * Sari's board with the race strip, and the hover ring.
  */
 export function createView(scene: Scene, spec: Spec, labels: Labels, boarding: Boarding) {
-  const { palette } = scene;
-  const flashColor = (state: SessionState) => (state.flash?.tone === "bad" ? palette.soga : palette.sage);
+  const { race, tools } = spec;
+  const { palette, layer, where, board } = scene;
+  const flashColor = ({ flash }: SessionState) => (flash?.tone === "bad" ? palette.soga : palette.sage);
 
   const syncCanoe = (state: SessionState) => {
-    const canoe = scene.layer.canoe;
+    const { canoe } = layer;
     if (!canoe) return;
     canoe.prev.setEnabled(state.offset > 0);
     canoe.setFirst(state.offset === 0);
     const hint = boarding.hintSeat();
-    canoe.seats.forEach((seat, i) => {
-      const s = state.offset + i + 1;
+    canoe.seats.forEach(({ setNumber, setRower, setItem, setRing }, index) => {
+      const s = state.offset + index + 1;
       const id = occupant(spec, state, s);
-      const mine = state.explicit[s] !== undefined;
-      const shown = id !== null && (state.phase === "naik" || includes(state.known, s));
-      seat.setNumber(String(s));
-      seat.setRower(id === null ? null : clanColor(palette, clanOf(id)));
-      seat.setItem(shown && id ? pairText(labels, id) : "", mine ? LABEL_LOOK.naik : LABEL_LOOK.ikut);
-      const lit = state.flash && includes(state.flash.seats, s);
-      seat.setRing(lit ? flashColor(state) : hint === s ? palette.gold : null);
+      const isMine = state.explicit[s] !== undefined;
+      const isShown = id !== null && (state.phase === "naik" || includes(state.known, s));
+      setNumber(String(s));
+      setRower(id === null ? null : clanColor(palette, clanOf(id)));
+      setItem(isShown && id ? pairText(labels, id) : "", isMine ? LABEL_LOOK.naik : LABEL_LOOK.ikut);
+      const isLit = state.flash && includes(state.flash.seats, s);
+      setRing(match(isLit)
+        .when(() => isLit, () => flashColor(state))
+        .when(() => hint === s, () => palette.gold)
+        .otherwise(() => null));
     });
   };
 
@@ -45,52 +53,55 @@ export function createView(scene: Scene, spec: Spec, labels: Labels, boarding: B
 
   const syncBank = (state: SessionState) => {
     const queue = waiting(spec, state);
-    scene.layer.bank?.cells.forEach((cell) => {
-      const seat = state.cellSeat[cell.id];
-      cell.setText(seat === undefined ? "" : String(seat));
-      cell.setLook(cellLook(state, cell.id));
-      cell.setWaiting(includes(queue, cell.id));
+    layer.bank?.cells.forEach(({ id, setText, setLook, setWaiting }) => {
+      const seat = state.cellSeat[id];
+      setText(seat === undefined ? "" : String(seat));
+      setLook(cellLook(state, id));
+      setWaiting(includes(queue, id));
     });
   };
 
   const syncKeys = (state: SessionState) => {
-    const call = state.phase === "pacu" ? spec.race?.calls[state.call] : undefined;
-    const typing = !state.done && (state.phase === "naik" || call !== undefined);
-    const working = !state.done && call?.at !== undefined;
-    const tall = !!scene.layer.plan?.tall;
-    scene.layer.keypad?.keys.forEach((key) => {
-      const id = key.def.id;
-      const tool = ({ half: "bagi2", third: "bagi3", plus: "tambah1", empty: "kosong" } as Record<string, string>)[id];
-      const page = id === "prev" || id === "next";
-      key.group.visible = page ? tall : tool === undefined || includes(spec.tools, tool);
-      const on = page ? id === "next" || state.offset > 0 : id === "comma" || tool !== undefined ? working : typing;
-      key.setEnabled(on && !state.done && (id !== "plus" || call?.count === "kode"));
-      key.setHot(state.hover?.key === id && !state.done);
+    const call = state.phase === "pacu" ? race?.calls[state.call] : undefined;
+    const isTyping = !state.isDone && (state.phase === "naik" || call !== undefined);
+    const isWorking = !state.isDone && call?.at !== undefined;
+    const isTall = !!layer.plan?.isTall;
+    layer.keypad?.keys.forEach(({ def, group, setEnabled, setHot }) => {
+      const { id } = def;
+      const tool = TOOL_OF_KEY[id];
+      const isPage = id === "prev" || id === "next";
+      group.visible = isPage ? isTall : tool === undefined || includes(tools, tool);
+      const isOn = match(isPage)
+        .when(() => isPage, () => id === "next" || state.offset > 0)
+        .when(() => id === "comma" || tool !== undefined, () => isWorking)
+        .otherwise(() => isTyping);
+      setEnabled(isOn && !state.isDone && (id !== "plus" || call?.count === "kode"));
+      setHot(state.hover?.key === id && !state.isDone);
     });
   };
 
   const syncMarkers = (state: SessionState) => {
-    const at = state.hover && !state.done && state.hover.key === undefined ? scene.where(state.hover) : null;
+    const at = state.hover && !state.isDone && state.hover.key === undefined ? where(state.hover) : null;
     scene.hover.visible = !!at;
     if (at) scene.hover.position.set(at.x, Math.max(0.06, at.y), at.z);
-    scene.hover.scale.setScalar(state.hover?.cell ? (scene.layer.plan?.cs ?? 0.8) * 1.1 : 1);
+    scene.hover.scale.setScalar(state.hover?.cell ? (layer.plan?.cs ?? 0.8) * 1.1 : 1);
     syncKeys(state);
   };
 
   const sync = (state: SessionState) => {
     syncCanoe(state);
     syncBank(state);
-    const text = boardText(labels, spec, { phase: state.phase, item: state.item, call: state.call, typed: state.typed, work: state.work, time: state.raceTime, tall: !!scene.layer.plan?.tall });
-    scene.board.setText([text.sub, text.big, text.title]);
-    const racing = (spec.race?.calls.length ?? 0) > 0 && state.phase !== "naik";
-    scene.board.setCourse(racing ? state.progress : null, spec.race?.rival ? state.rival : null);
+    const text = boardText(labels, spec, { phase: state.phase, item: state.item, call: state.call, typed: state.typed, work: state.work, time: state.raceTime, isTall: !!layer.plan?.isTall });
+    board.setText([text.sub, text.big, text.title]);
+    const isRacing = (race?.calls.length ?? 0) > 0 && state.phase !== "naik";
+    board.setCourse(isRacing ? state.progress : null, race?.rival ? state.rival : null);
     syncMarkers(state);
   };
 
   /** Every frame: the race strip and the rowers' strokes. */
-  const tick = (dt: number, state: SessionState, stroke: number) => {
-    if (state.phase !== "naik") scene.board.setCourse((spec.race?.calls.length ?? 0) > 0 ? state.progress : null, spec.race?.rival ? state.rival : null);
-    scene.layer.canoe?.seats.forEach((seat) => seat.pose(dt, stroke));
+  const tick = (deltaSeconds: number, state: SessionState, stroke: number) => {
+    if (state.phase !== "naik") board.setCourse((race?.calls.length ?? 0) > 0 ? state.progress : null, race?.rival ? state.rival : null);
+    layer.canoe?.seats.forEach(({ pose }) => pose(deltaSeconds, stroke));
   };
 
   return { sync, syncMarkers, tick };

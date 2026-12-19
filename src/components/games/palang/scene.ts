@@ -22,21 +22,22 @@ import type { Labels } from "./types";
 export const SITE_TURN = Math.PI / 4;
 
 function makeBoard(plan: Plan, labels: Labels, stage: IsoStage, plaqueCount: number) {
+  const { N, rowZ, ghostZ, endless, counterZ, cw, rd, cellX } = plan;
   const { palette } = stage;
   const group = new THREE.Group();
   const header = makeHeader(plan, palette, labels.corner, labels.tail);
-  const rows = map(range(plan.N), (i) => makeRow(i, plan.rowZ(i), plan, palette, labels.tail));
-  const ghost = makeRow(-2, plan.ghostZ, plan, palette, labels.tail);
-  ghost.group.visible = plan.endless;
-  const counter = makeRow(-1, plan.counterZ, plan, palette, labels.tail);
-  const plates = map(range(plan.N), (i) => {
-    const plate = makeBlock(plan.cw * 0.94, 0.03, plan.rd * 0.7, { color: "#e7c66f", halftone: 0.2 }, 0.03);
-    plate.position.set(plan.cellX(i), -0.02, plan.rowZ(i));
+  const rows = map(range(N), (index) => makeRow(index, rowZ(index), plan, palette, labels.tail));
+  const ghost = makeRow(-2, ghostZ, plan, palette, labels.tail);
+  ghost.group.visible = endless;
+  const counter = makeRow(-1, counterZ, plan, palette, labels.tail);
+  const plates = map(range(N), (index) => {
+    const plate = makeBlock(cw * 0.94, 0.03, rd * 0.7, { color: "#e7c66f", halftone: 0.2 }, 0.03);
+    plate.position.set(cellX(index), -0.02, rowZ(index));
     return plate;
   });
-  const lane = new THREE.Mesh(new THREE.PlaneGeometry(plan.cw * 0.9, 1), makePulseMaterial(palette.gold));
+  const lane = new THREE.Mesh(new THREE.PlaneGeometry(cw * 0.9, 1), makePulseMaterial(palette.gold));
   lane.rotation.x = -Math.PI / 2;
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(plan.cw * 0.4, plan.cw * 0.4, 1.5, 20, 1, true), makeBeamMaterial(palette.gold));
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(cw * 0.4, cw * 0.4, 1.5, 20, 1, true), makeBeamMaterial(palette.gold));
   const plaques = makePlaques(plaqueCount, plan, palette);
   group.add(header.group, ...plates, lane, beam, ...map([...rows, ghost, counter], "group"), plaques.group);
   scaleText(group, plan.k);
@@ -52,21 +53,27 @@ function makeBoard(plan: Plan, labels: Labels, stage: IsoStage, plaqueCount: num
     setLane: (x: number | null) => {
       lane.visible = beam.visible = x !== null;
       if (x === null) return;
-      const z0 = plan.rowZ(x);
-      lane.scale.y = plan.counterZ - z0;
-      lane.position.set(plan.cellX(x), 0.012, (plan.counterZ + z0) / 2);
-      beam.position.set(plan.cellX(x), 0.75, z0);
+      const z0 = rowZ(x);
+      lane.scale.y = counterZ - z0;
+      lane.position.set(cellX(x), 0.012, (counterZ + z0) / 2);
+      beam.position.set(cellX(x), 0.75, z0);
     },
     /** Rows of lists shown (the trap shows only D). */
-    setRows: (on: boolean) => {
-      rows.forEach((r) => (r.group.visible = on));
-      plates.forEach((p) => (p.visible = on));
-      ghost.group.visible = on && plan.endless;
+    setRows: (isOn: boolean) => {
+      rows.forEach(({ group }) => (group.visible = isOn));
+      plates.forEach((plate) => (plate.visible = isOn));
+      ghost.group.visible = isOn && endless;
     },
   };
 }
 
 export type Board = ReturnType<typeof makeBoard>;
+
+interface LayerState {
+  plan: Plan | null;
+  board: Board | null;
+  scenery: ReturnType<typeof buildScenery> | null;
+}
 
 export function buildScene(stage: IsoStage, labels: Labels, plaqueCount: number) {
   const { palette, root } = stage;
@@ -76,10 +83,10 @@ export function buildScene(stage: IsoStage, labels: Labels, plaqueCount: number)
   const hover = makeMarker(palette.ink, 0.5);
   hover.visible = false;
   site.add(hover);
-  const layer = { plan: null as Plan | null, board: null as Board | null, scenery: null as ReturnType<typeof buildScenery> | null };
+  const layer: LayerState = { plan: null, board: null, scenery: null };
 
   const place = (plan: Plan) => {
-    [layer.board?.group, layer.scenery?.group].forEach((g) => g && dropObject(g));
+    [layer.board?.group, layer.scenery?.group].forEach((group) => group && dropObject(group));
     const board = makeBoard(plan, labels, stage, plaqueCount);
     const scenery = buildScenery(plan.scenery, palette);
     site.add(scenery.group, board.group);
@@ -88,22 +95,23 @@ export function buildScene(stage: IsoStage, labels: Labels, plaqueCount: number)
 
   /** A cell's place: list rows 0 … N − 1, −1 for Ā / D. */
   const cellAt = (r: number, j = 0): THREE.Vector3 => {
-    const plan = layer.plan;
+    const { plan } = layer;
     if (!plan) return new THREE.Vector3();
     return new THREE.Vector3(plan.cellX(j), 0.4, r < 0 ? plan.counterZ : plan.rowZ(r));
   };
 
   /** Where a target stands (site frame), for the hover ring. */
-  const where = (t: Target): THREE.Vector3 | null => {
-    const plan = layer.plan;
+  const where = (target: Target): THREE.Vector3 | null => {
+    const { plaque, row } = target;
+    const { plan } = layer;
     if (!plan) return null;
-    if (t.plaque !== undefined) return new THREE.Vector3(plan.plaqueX(t.plaque), 0, plan.plaqueZ(t.plaque));
-    if (t.row !== undefined && t.col !== undefined) return cellAt(t.row, t.col).setY(0);
+    if (plaque !== undefined) return new THREE.Vector3(plan.plaqueX(plaque), 0, plan.plaqueZ(plaque));
+    if (row !== undefined && target.col !== undefined) return cellAt(row, target.col).setY(0);
     return null;
   };
 
   /** A site point in world space (for effects added to the stage root). */
-  const world = (p: THREE.Vector3) => site.localToWorld(p.clone());
+  const world = (point: THREE.Vector3) => site.localToWorld(point.clone());
 
   const rows = (): Row[] => layer.board?.rows ?? [];
 

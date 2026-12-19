@@ -9,19 +9,19 @@ import type { Labels, Spec } from "./types";
 
 /** Shared session context handed to every part of the flow. */
 export interface Ctx {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: SceneHandles;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: SceneHandles;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly alive: () => boolean;
 }
 
 /** Feedback, mistakes, flying boxes, and how a level ends. */
-export function createOutcome(ctx: Ctx) {
-  const { stage, tween, spec, labels, state, emit, alive } = ctx;
+export function createOutcome(context: Ctx) {
+  const { stage, tween, spec, labels, state, emit, alive } = context;
   const { palette } = stage;
   const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
 
@@ -31,8 +31,8 @@ export function createOutcome(ctx: Ctx) {
   };
 
   const lose = (reason: string) => {
-    if (state.done) return;
-    state.done = true;
+    if (state.isDone) return;
+    state.isDone = true;
     hud();
     emit({ type: "lose", reason });
   };
@@ -44,7 +44,7 @@ export function createOutcome(ctx: Ctx) {
     toast(why, "bad");
     hud();
     if (state.trust > 0) return;
-    state.done = true;
+    state.isDone = true;
     await tween.wait(1.4);
     if (alive()) emit({ type: "lose", reason: fill(labels.loseTrust, { why }) });
   };
@@ -65,21 +65,21 @@ export function createOutcome(ctx: Ctx) {
     await tween.to(box.position, { x: to.x, y: to.y, z: to.z }, 0.3, EASE.inOutCubic);
     box.removeFromParent();
     box.geometry.dispose();
-    (box.material as THREE.Material).dispose();
+    box.material.dispose();
   };
 
   /** The endless demands of the chest of all memberships, rising one after another. */
   const chain = async (texts: string[], at: THREE.Vector3) => {
-    await texts.reduce(async (prev, t, i) => {
-      await prev;
+    await texts.reduce(async (previous, t, index) => {
+      await previous;
       if (!alive()) return;
-      floatText(stage, at.clone().setY(at.y + i * 0.25), t, palette.night);
+      floatText(stage, at.clone().setY(at.y + index * 0.25), t, palette.night);
       await tween.wait(0.35);
     }, Promise.resolve());
   };
 
   const win = async (at: THREE.Vector3) => {
-    state.done = true;
+    state.isDone = true;
     hud();
     burst(stage, at, palette.gold, 30);
     await tween.wait(0.9);

@@ -16,9 +16,9 @@ import type { KnotSpec } from "./types";
  * exactly one parent each; a cut that leaves a knot without a way down to
  * the root is refused and costs a blessing.
  */
-export function prunePhase(ctx: Ctx, knots: KnotSpec[], tree: Tree, pos: Record<string, THREE.Vector3>): Phase {
-  const { labels, scene, state } = ctx;
-  const board = scene.board;
+export function prunePhase(context: Ctx, knots: KnotSpec[], tree: Tree, position: Record<string, THREE.Vector3>): Phase {
+  const { labels, scene, state, penalize, stage, toast, finish, changed } = context;
+  const { board } = scene;
   const ids = map(knots, "id");
   const root = rootOf(tree);
   const wild = linksOf(knots);
@@ -26,11 +26,11 @@ export function prunePhase(ctx: Ctx, knots: KnotSpec[], tree: Tree, pos: Record<
   const name = (id: string | null) => (id === null ? labels.soil : nameOf(tree, id));
 
   /** Twig shapes follow the twig's place among all the wild links, so a rebuilt banyan looks the same. */
-  const pathOf = (l: Link, i = findIndex(wild, { key: l.key })) =>
-    match({ soil: l.from === null, main: l.from === tree.parent[l.to] })
-      .with({ soil: true }, () => (l.to === root ? twigPath(null, pos[l.to]) : aerialPath(pos[l.to])))
-      .with({ main: true }, () => twigPath(pos[l.from ?? root], pos[l.to]))
-      .otherwise(() => twigPath(pos[l.from ?? root], pos[l.to], i % 2 ? 0.55 : -0.55));
+  const pathOf = (link: Link, index = findIndex(wild, { key: link.key })) =>
+    match({ soil: link.from === null, isMain: link.from === tree.parent[link.to] })
+      .with({ soil: true }, () => (link.to === root ? twigPath(null, position[link.to]) : aerialPath(position[link.to])))
+      .with({ isMain: true }, () => twigPath(position[link.from ?? root], position[link.to]))
+      .otherwise(() => twigPath(position[link.from ?? root], position[link.to], index % 2 ? 0.55 : -0.55));
 
   const goodText = (kind: CutKind) =>
     match(kind)
@@ -46,53 +46,53 @@ export function prunePhase(ctx: Ctx, knots: KnotSpec[], tree: Tree, pos: Record<
       .otherwise(() => labels.whyOrphan);
 
   const cut = (key: string) => {
-    const v = cutVerdict(st.links, ids, key);
-    const vars = { x: name(v.knot), y: name(v.via), r: name(root) };
-    if (!v.ok) return ctx.penalize(fill(badText(v.kind), vars));
+    const currentCutVerdict = cutVerdict(st.links, ids, key);
+    const vars = { x: name(currentCutVerdict.knot), y: name(currentCutVerdict.via), r: name(root) };
+    if (!currentCutVerdict.isOk) return penalize(fill(badText(currentCutVerdict.kind), vars));
     const link = find(st.links, { key });
     st.links = reject(st.links, { key });
     st.cuts += 1;
     void board.removeTwig(key, "cut");
-    if (link) burst(ctx.stage, scene.site.localToWorld(pos[link.to].clone()), ctx.stage.palette.gold, 8);
-    ctx.toast(fill(goodText(v.kind), vars), "good");
+    if (link) burst(stage, scene.site.localToWorld(position[link.to].clone()), stage.palette.gold, 8);
+    toast(fill(goodText(currentCutVerdict.kind), vars), "good");
     if (isTree(st.links, ids)) {
       state.tree = { ...tree, parent: parentsOf(st.links, ids) };
-      ctx.toast(labels.pruneDone, "good");
-      return ctx.finish();
+      toast(labels.pruneDone, "good");
+      return finish();
     }
-    ctx.changed();
+    changed();
   };
 
   const draw = () => {
-    ids.forEach((id) => board.addKnot(id, name(id), pos[id]));
-    st.links.forEach((l) => board.addTwig(l.key, pathOf(l), true));
+    ids.forEach((id) => board.addKnot(id, name(id), position[id]));
+    st.links.forEach((link) => board.addTwig(link.key, pathOf(link), true));
   };
 
   const knotNote = (id: string) => {
-    const from = map(filter(st.links, { to: id }), (l) => name(l.from));
+    const from = map(filter(st.links, { to: id }), ({ from }) => name(from));
     return fill(from.length === 1 ? labels.noteHangsOne : labels.noteHangsMany, { x: name(id), list: from.join(labels.listJoin), n: from.length });
   };
 
   const twigNote = (key: string) => {
-    const l = find(st.links, { key });
-    return l ? fill(l.from === null ? labels.noteRootTwig : labels.noteTwig, { x: name(l.from), y: name(l.to) }) : null;
+    const link = find(st.links, { key });
+    return link ? fill(link.from === null ? labels.noteRootTwig : labels.noteTwig, { x: name(link.from), y: name(link.to) }) : null;
   };
 
   return {
     enter: () => {
       draw();
-      ctx.toast(labels.pruneIntro, "info");
+      toast(labels.pruneIntro, "info");
     },
     resume: draw,
-    tap: (t: Target | null) => {
-      if (state.busy || state.done) return;
-      match(t ?? {})
+    tap: (target: Target | null) => {
+      if (state.isBusy || state.isDone) return;
+      match(target ?? {})
         .with({ twig: P.string }, ({ twig }) => cut(twig))
-        .with({ knot: P.string }, ({ knot }) => ctx.toast(knotNote(knot), "info"))
+        .with({ knot: P.string }, ({ knot }) => toast(knotNote(knot), "info"))
         .otherwise(() => undefined);
     },
-    note: (t) =>
-      match(t)
+    note: (target) =>
+      match(target)
         .with({ twig: P.string }, ({ twig }) => twigNote(twig))
         .with({ knot: P.string }, ({ knot }) => knotNote(knot))
         .otherwise(() => null),
@@ -102,7 +102,7 @@ export function prunePhase(ctx: Ctx, knots: KnotSpec[], tree: Tree, pos: Record<
       { label: labels.hudWild, value: String(excess(st.links, ids)), tone: "warn" },
     ],
     panel: () => ({ title: labels.panelPrune, lines: [...wrap(labels.pruneHelp), fill(labels.pruneLeft, { n: excess(st.links, ids) })], buttons: [] }),
-    sync: () => board.twigs.forEach((tw, key) => tw.setHot(state.hover?.twig === key)),
-    ring: (t) => (t.knot && pos[t.knot] ? { at: pos[t.knot], size: 1 } : null),
+    sync: () => board.twigs.forEach(({ setHot }, key) => setHot(state.hover?.twig === key)),
+    ring: ({ knot }) => (knot && position[knot] ? { at: position[knot], size: 1 } : null),
   };
 }

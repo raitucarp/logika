@@ -8,11 +8,11 @@ import type { Scene } from "./scene";
 import { sameTarget, type SessionState, type Target } from "./state";
 
 /** Is the object and every ancestor visible? (The picker only checks the hit mesh itself.) */
-const shownChain = (o: THREE.Object3D | null): boolean => !o || (o.visible && shownChain(o.parent));
+const shownChain = (node: THREE.Object3D | null): boolean => !node || (node.visible && shownChain(node.parent));
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (fn: () => unknown) => () => {
-  fn();
+const handled = (action: () => unknown) => () => {
+  action();
   return true;
 };
 
@@ -22,36 +22,37 @@ const handled = (fn: () => unknown) => () => {
  * press the planks in order, Escape and Backspace empty the slots.
  */
 export function createInput(stage: IsoStage, state: SessionState, flow: Flow, scene: Scene, actions: Actions, onHover: () => void) {
-  const targetAt = (p: StagePointer): Target | null => {
-    const hit = stage.pick(p.clientX, p.clientY);
+  const { accuse, card, pickCargo, clearSlot, clearAll } = actions;
+  const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
+    const hit = stage.pick(clientX, clientY);
     if (!hit || !shownChain(hit)) return null;
-    const u = hit.userData;
-    return typeof u.cargo === "number" || typeof u.slot === "number" || typeof u.plaque === "string" ? { cargo: u.cargo, slot: u.slot, plaque: u.plaque } : null;
+    const { userData } = hit;
+    return typeof userData.cargo === "number" || typeof userData.slot === "number" || typeof userData.plaque === "string" ? { cargo: userData.cargo, slot: userData.slot, plaque: userData.plaque } : null;
   };
 
   const plaque = (id: string) =>
     match(id)
       .with("look", () => actions.look())
-      .with("accuse", () => actions.accuse())
-      .otherwise(() => actions.card(Number(id.slice(5))));
+      .with("accuse", () => accuse())
+      .otherwise(() => card(Number(id.slice(5))));
 
-  const tap = (t: Target | null) => {
-    if (!t) return;
-    if (t.plaque) return plaque(t.plaque);
-    if (t.cargo !== undefined) return actions.pickCargo(t.cargo);
-    if (t.slot !== undefined) return state.slots[t.slot] === null ? flow.sync() : actions.clearSlot(t.slot);
+  const tap = (target: Target | null) => {
+    if (!target) return;
+    if (target.plaque) return plaque(target.plaque);
+    if (target.cargo !== undefined) return pickCargo(target.cargo);
+    if (target.slot !== undefined) return state.slots[target.slot] === null ? flow.sync() : clearSlot(target.slot);
   };
 
-  const onPointer = (p: StagePointer) => {
-    if (state.done) return;
-    const t = targetAt(p);
-    match(p.kind)
+  const onPointer = (pointer: StagePointer) => {
+    if (state.isDone) return;
+    const target = targetAt(pointer);
+    match(pointer.kind)
       .with("move", () => {
-        if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
-        state.hover = t;
+        if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
+        state.hover = target;
         onHover();
       })
-      .with("down", () => tap(t))
+      .with("down", () => tap(target))
       .with("up", () => undefined)
       .exhaustive();
   };
@@ -59,10 +60,10 @@ export function createInput(stage: IsoStage, state: SessionState, flow: Flow, sc
   const ids = () => map(scene.layer.plaques?.plaques ?? [], "id");
 
   const onKey = (key: string) => {
-    if (state.done) return false;
+    if (state.isDone) return false;
     return match(key)
-      .when((k) => /^[1-9]$/.test(k) && Number(k) <= ids().length, (k) => handled(() => plaque(ids()[Number(k) - 1]))())
-      .with("Escape", "Backspace", handled(() => actions.clearAll()))
+      .when((pressedKey) => /^[1-9]$/.test(pressedKey) && Number(pressedKey) <= ids().length, (pressedKey) => handled(() => plaque(ids()[Number(pressedKey) - 1]))())
+      .with("Escape", "Backspace", handled(() => clearAll()))
       .otherwise(() => false);
   };
 

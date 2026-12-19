@@ -7,8 +7,8 @@ import type { Flow } from "./flow";
 import { activeRuns, type Target } from "./state";
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (fn: () => unknown) => {
-  fn();
+const handled = (action: () => unknown) => {
+  action();
   return true;
 };
 
@@ -20,41 +20,43 @@ const LETTERS = "abcdefghijklmnopqrs";
  * the pot of that name, else pots top to bottom), Enter sends,
  * Backspace clears, T refuses (or says "Tidak"), Y says "Ya".
  */
-export function createInput(stage: IsoStage, f: Flow, ctl: Controller, act: Actions) {
-  const { state, spec } = f;
-  const targetAt = (p: StagePointer): Target | null => {
-    const d = stage.pick(p.clientX, p.clientY)?.userData;
-    return d ? { station: d.station, tab: d.tab, button: d.button, pot: d.pot, house: d.house } : null;
+export function createInput(stage: IsoStage, flow: Flow, controller: Controller, act: Actions) {
+  const { choose, send, clear, answer, refuse, pot, addStation } = act;
+  const { hoverAt, tap } = controller;
+  const { state, spec, scene, hasPots } = flow;
+  const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
+    const userData = stage.pick(clientX, clientY)?.userData;
+    return userData ? { station: userData.station, tab: userData.tab, button: userData.button, pot: userData.pot, house: userData.house } : null;
   };
 
-  const onPointer = (p: StagePointer) => {
-    if (state.done) return;
-    const t = targetAt(p);
-    match(p.kind)
-      .with("move", () => ctl.hoverAt(t))
-      .with("down", () => ctl.tap(t))
+  const onPointer = (pointer: StagePointer) => {
+    if (state.isDone) return;
+    const target = targetAt(pointer);
+    match(pointer.kind)
+      .with("move", () => hoverAt(target))
+      .with("down", () => tap(target))
       .with("up", () => undefined)
       .exhaustive();
   };
 
   const onKey = (key: string): boolean => {
-    if (state.done) return false;
-    const run = f.run();
-    const o = run ? spec.orders[run.index] : null;
-    const laidPot = !!o && o.kind === "make" && !!o.laid && f.pots;
-    const claim = o?.kind === "claim";
+    if (state.isDone) return false;
+    const run = flow.run();
+    const order = run ? spec.orders[run.index] : null;
+    const isLaidPot = !!order && order.kind === "make" && !!order.laid && hasPots;
+    const isClaim = order?.kind === "claim";
     const letter = key.length === 1 ? LETTERS.indexOf(key.toLowerCase()) : -1;
     const tab = /^[1-3]$/.test(key) ? activeRuns(state)[Number(key) - 1] : undefined;
-    const pots = keys(f.scene.pots);
+    const pots = keys(scene.pots);
     return match(key.toLowerCase())
-      .when(() => !!tab, () => handled(() => act.choose(tab?.index ?? 0)))
-      .with("enter", () => handled(() => void act.send()))
-      .with("backspace", "delete", () => handled(act.clear))
-      .with("y", () => (claim ? handled(() => act.answer(true)) : false))
-      .with("t", () => handled(() => (claim ? act.answer(false) : act.refuse())))
-      .when(() => laidPot && pots.includes(key.toLowerCase()), () => handled(() => act.pot(key.toLowerCase())))
-      .when(() => laidPot && letter >= 0 && letter < pots.length, () => handled(() => act.pot(pots[letter])))
-      .when(() => !laidPot && letter >= 0 && letter < spec.stations.length, () => handled(() => act.addStation(spec.stations[letter].id)))
+      .when(() => !!tab, () => handled(() => choose(tab?.index ?? 0)))
+      .with("enter", () => handled(() => void send()))
+      .with("backspace", "delete", () => handled(clear))
+      .with("y", () => (isClaim ? handled(() => answer(true)) : false))
+      .with("t", () => handled(() => (isClaim ? answer(false) : refuse())))
+      .when(() => isLaidPot && pots.includes(key.toLowerCase()), () => handled(() => pot(key.toLowerCase())))
+      .when(() => isLaidPot && letter >= 0 && letter < pots.length, () => handled(() => pot(pots[letter])))
+      .when(() => !isLaidPot && letter >= 0 && letter < spec.stations.length, () => handled(() => addStation(spec.stations[letter].id)))
       .otherwise(() => false);
   };
 

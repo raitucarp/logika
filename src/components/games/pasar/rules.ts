@@ -8,30 +8,30 @@ import { PROPS, type ContractSpec, type Edge, type Prop } from "./types";
  */
 
 export const edgeKey = ([x, y]: Edge) => `${x}>${y}`;
-export const sameEdge = (a: Edge, b: Edge) => a[0] === b[0] && a[1] === b[1];
-export const hasEdge = (edges: Edge[], e: Edge) => some(edges, (f) => sameEdge(f, e));
+export const sameEdge = (edge: Edge, otherEdge: Edge) => edge[0] === otherEdge[0] && edge[1] === otherEdge[1];
+export const hasEdge = (edges: Edge[], edge: Edge) => some(edges, (candidateEdge) => sameEdge(candidateEdge, edge));
 
 /** A counter-example: the stalls that break a badge (z only for transitivity). */
 export interface Witness {
-  x: string;
-  y: string;
-  z?: string;
+  readonly x: string;
+  readonly y: string;
+  readonly z?: string;
 }
 
 export interface BadgeResult {
-  prop: Prop;
+  readonly prop: Prop;
   /** The contract wants the badge (true) or forbids it (false). */
-  want: boolean;
-  ok: boolean;
-  witness: Witness | null;
+  readonly isWanted: boolean;
+  readonly isOk: boolean;
+  readonly witness: Witness | null;
 }
 
 export interface Verdict {
-  results: BadgeResult[];
+  readonly results: BadgeResult[];
   /** Player ribbons on the water (gold guild ribbons excluded). */
-  laid: number;
-  thrifty: boolean;
-  ok: boolean;
+  readonly laid: number;
+  readonly isThrifty: boolean;
+  readonly isOk: boolean;
 }
 
 const pairsOf = (ids: string[]): Edge[] => flatMap(ids, (x) => map(ids, (y): Edge => [x, y]));
@@ -58,20 +58,21 @@ export function witness(prop: Prop, ids: string[], edges: Edge[]): Witness | nul
 export const holds = (prop: Prop, ids: string[], edges: Edge[]) => witness(prop, ids, edges) === null;
 
 /** The badges a contract names, in board order. */
-export const demanded = (c: ContractSpec) => filter(PROPS, (p) => c.badges[p] !== undefined);
+export const demanded = ({ badges }: ContractSpec) => filter(PROPS, (p) => badges[p] !== undefined);
 
 /** Every ribbon on the water: gold guild ribbons plus the player's. */
-export const allEdges = (c: ContractSpec, laid: Edge[]) => [...(c.fixed ?? []), ...laid];
+export const allEdges = ({ fixed }: ContractSpec, laid: Edge[]) => [...(fixed ?? []), ...laid];
 
-export function inspect(ids: string[], c: ContractSpec, laid: Edge[]): Verdict {
-  const edges = allEdges(c, laid);
-  const results = map(demanded(c), (prop): BadgeResult => {
-    const w = witness(prop, ids, edges);
-    const want = !!c.badges[prop];
-    return { prop, want, ok: (w === null) === want, witness: w };
+export function inspect(ids: string[], contract: ContractSpec, laid: Edge[]): Verdict {
+  const { badges, exact, par } = contract;
+  const edges = allEdges(contract, laid);
+  const results = map(demanded(contract), (prop): BadgeResult => {
+    const currentWitness = witness(prop, ids, edges);
+    const isWanted = !!badges[prop];
+    return { prop, isWanted, isOk: (currentWitness === null) === isWanted, witness: currentWitness };
   });
-  const thrifty = !c.exact || laid.length <= c.par;
-  return { results, laid: laid.length, thrifty, ok: every(results, "ok") && thrifty };
+  const isThrifty = !exact || laid.length <= par;
+  return { results, laid: laid.length, isThrifty, isOk: every(results, "isOk") && isThrifty };
 }
 
 /**
@@ -79,12 +80,13 @@ export function inspect(ids: string[], c: ContractSpec, laid: Edge[]): Verdict {
  * missing reverses (symmetric) and missing shortcuts x→z of chains x→y→z
  * (transitive). Laying one may oblige the next.
  */
-export function obligations(ids: string[], c: ContractSpec, laid: Edge[]): Edge[] {
-  const edges = allEdges(c, laid);
+export function obligations(ids: string[], contract: ContractSpec, laid: Edge[]): Edge[] {
+  const { badges } = contract;
+  const edges = allEdges(contract, laid);
   const R = (x: string, y: string) => hasEdge(edges, [x, y]);
-  const loops = c.badges.reflexive ? map(filter(ids, (x) => !R(x, x)), (x): Edge => [x, x]) : [];
-  const reverses = c.badges.symmetric ? map(filter(edges, ([x, y]) => !R(y, x)), ([x, y]): Edge => [y, x]) : [];
-  const chains = c.badges.transitive
+  const loops = badges.reflexive ? map(filter(ids, (x) => !R(x, x)), (x): Edge => [x, x]) : [];
+  const reverses = badges.symmetric ? map(filter(edges, ([x, y]) => !R(y, x)), ([x, y]): Edge => [y, x]) : [];
+  const chains = badges.transitive
     ? map(
         filter(triplesOf(ids), ({ x, y, z }) => R(x, y) && R(y, z) && !R(x, z)),
         ({ x, z }): Edge => [x, z]
@@ -93,14 +95,14 @@ export function obligations(ids: string[], c: ContractSpec, laid: Edge[]): Edge[
   return uniqBy([...loops, ...reverses, ...chains], edgeKey);
 }
 
-export const isFixed = (c: ContractSpec, e: Edge) => hasEdge(c.fixed ?? [], e);
-export const isBanned = (c: ContractSpec, e: Edge) => hasEdge(c.banned ?? [], e);
+export const isFixed = ({ fixed }: ContractSpec, edge: Edge) => hasEdge(fixed ?? [], edge);
+export const isBanned = ({ banned }: ContractSpec, edge: Edge) => hasEdge(banned ?? [], edge);
 export const isLoop = ([x, y]: Edge) => x === y;
-export const involves = (e: Edge, id: string) => includes(e, id);
+export const involves = (edge: Edge, id: string) => includes(edge, id);
 
 /** Three stars: no mistakes and every contract met with its fewest ribbons; two: at most one mistake. */
-export const starsFor = (mistakes: number, thrifty: boolean): 1 | 2 | 3 =>
-  match({ clean: mistakes === 0, thrifty, few: mistakes <= 1 })
-    .with({ clean: true, thrifty: true }, () => 3 as const)
-    .with({ few: true }, () => 2 as const)
+export const starsFor = (mistakes: number, isThrifty: boolean): 1 | 2 | 3 =>
+  match({ isClean: mistakes === 0, isThrifty, isFew: mistakes <= 1 })
+    .with({ isClean: true, isThrifty: true }, () => 3 as const)
+    .with({ isFew: true }, () => 2 as const)
     .otherwise(() => 1 as const);

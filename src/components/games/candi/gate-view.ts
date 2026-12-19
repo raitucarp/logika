@@ -10,18 +10,19 @@ const PILLAR = "#9b917f";
 
 /** Each gate rule has its own ink *and* emblem shape (colour-blind safe). */
 export function gateStyle(rule: GateRule, palette: GamePalette) {
+  const { nila, gold, soga, sage } = palette;
   return match(rule)
-    .with("bagian", () => ({ color: palette.nila, emblem: () => new THREE.TorusGeometry(0.12, 0.045, 8, 20) }))
-    .with("kunci", () => ({ color: palette.gold, emblem: () => new THREE.BoxGeometry(0.2, 0.2, 0.08) }))
-    .with("sejati", () => ({ color: palette.soga, emblem: () => new THREE.ConeGeometry(0.15, 0.22, 3) }))
-    .with("kembar", () => ({ color: palette.sage, emblem: () => new THREE.OctahedronGeometry(0.14) }))
+    .with("bagian", () => ({ color: nila, emblem: () => new THREE.TorusGeometry(0.12, 0.045, 8, 20) }))
+    .with("kunci", () => ({ color: gold, emblem: () => new THREE.BoxGeometry(0.2, 0.2, 0.08) }))
+    .with("sejati", () => ({ color: soga, emblem: () => new THREE.ConeGeometry(0.15, 0.22, 3) }))
+    .with("kembar", () => ({ color: sage, emblem: () => new THREE.OctahedronGeometry(0.14) }))
     .exhaustive();
 }
 
 export interface GateView {
-  group: THREE.Group;
-  open: (tween: Tweener) => Promise<void>;
-  bump: () => void;
+  readonly group: THREE.Group;
+  readonly open: (tween: Tweener) => Promise<void>;
+  readonly bump: () => void;
 }
 
 /**
@@ -31,7 +32,7 @@ export interface GateView {
  */
 export function makeGate(
   at: Coord,
-  alongZ: boolean,
+  isAlongZ: boolean,
   rule: GateRule,
   set: ItemKey[],
   labels: CandiLabels,
@@ -41,9 +42,9 @@ export function makeGate(
   const frame = new THREE.Group();
   const stone = { color: PILLAR, halftone: 0.42 };
   const pillars = [-0.42, 0.42].map((x) => {
-    const p = makeBlock(0.2, 1.22, 0.3, stone, 0.04);
-    p.position.x = x;
-    return p;
+    const block = makeBlock(0.2, 1.22, 0.3, stone, 0.04);
+    block.position.x = x;
+    return block;
   });
   const lintel = makeBlock(1.1, 0.2, 0.34, stone, 0.05);
   lintel.position.y = 1.22;
@@ -57,7 +58,7 @@ export function makeGate(
     return leaf;
   });
   frame.add(...pillars, lintel, emblem, ...leaves);
-  frame.rotation.y = alongZ ? Math.PI / 2 : 0;
+  frame.rotation.y = isAlongZ ? Math.PI / 2 : 0;
   const group = new THREE.Group();
   group.position.set(at.x, 0, at.z);
   const sign = labelSprite(fill(labels[`sign.${rule}`] ?? "", { G: setText(labels, set) }), palette, style.color, 0.27, "gate");
@@ -67,10 +68,10 @@ export function makeGate(
 
   return {
     group,
-    open: async (tween) => {
-      void tween.to(emblem.rotation, { y: Math.PI * 2 }, 0.8, EASE.outCubic);
+    open: async ({ to }) => {
+      void to(emblem.rotation, { y: Math.PI * 2 }, 0.8, EASE.outCubic);
       await Promise.all(
-        leaves.map((leaf, i) => tween.to(leaf.position, { y: -1.08, x: (i ? 1 : -1) * 0.34 }, 0.45, EASE.inOutCubic))
+        leaves.map(({ position }, index) => to(position, { y: -1.08, x: (index ? 1 : -1) * 0.34 }, 0.45, EASE.inOutCubic))
       );
       leaves.forEach((leaf) => (leaf.visible = false));
       emblemMat.emissiveIntensity = 0.9;

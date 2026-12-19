@@ -13,29 +13,29 @@ export type Ink = "soga" | "ink" | "nila" | "gold" | "sage" | "clay" | "paper";
 
 export interface PegSpec {
   /** Unique key (also the in-world label unless `label` is given), e.g. "a" or "-1". */
-  id: string;
+  readonly id: string;
   /** In-world label (Unicode), e.g. "−1". */
-  label?: string;
+  readonly label?: string;
   /** Full name for hover notes, e.g. "Ajibata". */
-  name?: string;
+  readonly name?: string;
 }
 
 export interface SpoolSpec {
   /** Short name on the rack and in formulas, e.g. "P", "Q", "S", "Id". */
-  id: string;
-  ink: Ink;
+  readonly id: string;
+  readonly ink: Ink;
   /** What the spool stands for (hover note), e.g. "kapal pagi". */
-  note: string;
-  pairs?: PairSpec[];
+  readonly note: string;
+  readonly pairs?: PairSpec[];
   /** The identity relation Id on the board's pegs (pairs are computed). */
-  identity?: boolean;
+  readonly identity?: boolean;
 }
 
 export interface BoardSpec {
   /** "ring": pegs around the board (the four jetties); "row": a numbered peg row. */
-  layout: "ring" | "row";
-  pegs: PegSpec[];
-  spools: SpoolSpec[];
+  readonly layout: "ring" | "row";
+  readonly pegs: PegSpec[];
+  readonly spools: SpoolSpec[];
 }
 
 /**
@@ -46,42 +46,42 @@ export type ToolCode = string;
 
 export interface TargetSpec {
   /** The relation the customer wants (a set of threads)... */
-  pairs?: PairSpec[];
+  readonly pairs?: PairSpec[];
   /** ...or a set of pegs (an application R[A]). */
-  set?: string[];
+  readonly set?: string[];
 }
 
 export interface OrderSpec {
-  customer: string;
+  readonly customer: string;
   /** Short card title. */
-  title: string;
+  readonly title: string;
   /** The customer's request in words (intro and hover note). */
-  ask: string;
+  readonly ask: string;
   /** Key of the level's board. */
-  board: string;
+  readonly board: string;
   /** Spools on the rack (default: every spool of the board). */
-  spools?: string[];
+  readonly spools?: string[];
   /** Spool already on the workbench when the order starts (default: an empty bench). */
-  start?: string;
-  tools: ToolCode[];
+  readonly start?: string;
+  readonly tools: ToolCode[];
   /** "closure": splice powers Rⁿ⁺¹ = Rⁿ | R onto a cloth that keeps their union. */
-  mode?: "craft" | "closure";
-  target: TargetSpec;
+  readonly mode?: "craft" | "closure";
+  readonly target: TargetSpec;
   /** Unicode formula of the order (shown on the card when the level gives hints). */
-  formula: string;
+  readonly formula: string;
   /** Shown when a wrong product is delivered. */
-  hint: string;
+  readonly hint: string;
   /** Tool uses of the thriftiest recipe (three stars need it). */
-  par: number;
+  readonly par: number;
 }
 
 export interface Spec {
-  boards: Record<string, BoardSpec>;
-  orders: OrderSpec[];
+  readonly boards: Record<string, BoardSpec>;
+  readonly orders: OrderSpec[];
   /** Thread budget: every tool use costs one, every mistake two. */
-  threads: number;
+  readonly threads: number;
   /** Show the formula of every order on its card. */
-  hints?: boolean;
+  readonly hints?: boolean;
   /** Seconds before the workshop closes (optional). */
-  time?: number;
+  readonly time?: number;
 }

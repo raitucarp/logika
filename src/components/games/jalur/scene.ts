@@ -20,7 +20,16 @@ import type { Labels, Spec } from "./types";
 
 export const SITE_TURN = Math.PI / 4;
 
+interface LayerState {
+  plan: Plan | null;
+  canoe: Canoe | null;
+  bank: Bank | null;
+  keypad: Keypad | null;
+  scenery: ReturnType<typeof buildScenery> | null;
+}
+
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+  const { guest, race, table } = spec;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
@@ -29,22 +38,22 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const hover = makeMarker(palette.ink, 0.5);
   hover.visible = false;
   site.add(hover);
-  const showOther = !!spec.guest || spec.race?.rival !== undefined;
+  const shouldShowOther = !!guest || race?.rival !== undefined;
 
-  const layer = {
-    plan: null as Plan | null,
-    canoe: null as Canoe | null,
-    bank: null as Bank | null,
-    keypad: null as Keypad | null,
-    scenery: null as ReturnType<typeof buildScenery> | null,
+  const layer: LayerState = {
+    plan: null,
+    canoe: null,
+    bank: null,
+    keypad: null,
+    scenery: null,
   };
 
   const place = (plan: Plan) => {
-    [layer.canoe?.group, layer.bank?.group, layer.keypad?.group, layer.scenery?.group].forEach((g) => g && dropObject(g));
+    [layer.canoe?.group, layer.bank?.group, layer.keypad?.group, layer.scenery?.group].forEach((group) => group && dropObject(group));
     const canoe = makeCanoe(plan, palette, labels);
-    const bank = plan.bank ? makeBank(spec.table.rows, spec.table.cols, plan, palette, labels) : null;
+    const bank = plan.isBank ? makeBank(table.rows, table.cols, plan, palette, labels) : null;
     const keypad = makeKeypad(plan, palette, labels);
-    const scenery = buildScenery(plan.scenery, palette, showOther);
+    const scenery = buildScenery(plan.scenery, palette, shouldShowOther);
     site.add(scenery.group, canoe.group, keypad.group);
     if (bank) site.add(bank.group);
     board.place(plan, site);
@@ -52,26 +61,26 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
 
   /** Where a target stands (site frame), for the hover ring and floating text. */
-  const where = (t: Target): THREE.Vector3 | null => {
-    const plan = layer.plan;
+  const where = ({ slot, cell, key, button }: Target): THREE.Vector3 | null => {
+    const { plan } = layer;
     if (!plan) return null;
-    if (t.slot !== undefined) return new THREE.Vector3(plan.slotX(t.slot), 0.4, JALUR_Z + 0.65);
-    if (t.cell !== undefined) return layer.bank?.byId.get(t.cell)?.group.position.clone() ?? null;
-    if (t.key !== undefined) return layer.keypad?.byId.get(t.key)?.group.position.clone() ?? null;
-    if (t.button) return new THREE.Vector3((t.button === "prev" ? -1 : 1) * plan.pageX, 0.3, JALUR_Z + 0.6);
+    if (slot !== undefined) return new THREE.Vector3(plan.slotX(slot), 0.4, JALUR_Z + 0.65);
+    if (cell !== undefined) return layer.bank?.byId.get(cell)?.group.position.clone() ?? null;
+    if (key !== undefined) return layer.keypad?.byId.get(key)?.group.position.clone() ?? null;
+    if (button) return new THREE.Vector3((button === "prev" ? -1 : 1) * plan.pageX, 0.3, JALUR_Z + 0.6);
     return null;
   };
 
   /** A site point in world space (for effects added to the stage root). */
-  const world = (p: THREE.Vector3) => site.localToWorld(p.clone());
+  const world = (point: THREE.Vector3) => site.localToWorld(point.clone());
 
   /** `travel`: distance rowed; `beat`: rowing pace 0 … 1; `lead`: rival course minus ours. */
-  const tick = (dt: number, elapsed: number, travel: number, beat: number, lead: number | null) => {
+  const tick = (deltaSeconds: number, elapsed: number, travel: number, beat: number, lead: number | null) => {
     layer.scenery?.tick(elapsed, travel, lead);
     layer.canoe?.tick(elapsed, beat);
     layer.bank?.tick(elapsed);
-    layer.keypad?.tick(dt);
-    board.tick(dt, elapsed);
+    layer.keypad?.tick(deltaSeconds);
+    board.tick(deltaSeconds, elapsed);
   };
 
   return { site, board, hover, layer, palette, where, world, place, tick };

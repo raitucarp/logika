@@ -14,18 +14,18 @@ export type GateRule = "bagian" | "kunci" | "sejati" | "kembar";
 export type AltarRule = "anggota" | "bagian" | "anggota-bagian" | "kuasa";
 
 export interface GateSpec {
-  rule: GateRule;
-  set: ItemKey[];
+  readonly rule: GateRule;
+  readonly set: ItemKey[];
 }
 
 export interface AltarSpec {
-  rule: AltarRule;
+  readonly rule: AltarRule;
   /** Carved set A (for trays: the base set whose subsets are laid out). */
-  set: ItemKey[];
+  readonly set: ItemKey[];
   /** Relics already lying on a tray at the start. */
-  fill?: ItemKey[];
+  readonly fill?: ItemKey[];
   /** Carved-in-stone tray: its contents cannot change. */
-  locked?: boolean;
+  readonly locked?: boolean;
 }
 
 /**
@@ -35,15 +35,15 @@ export interface AltarSpec {
  * order (row by row, left to right).
  */
 export interface CandiSpec {
-  map: string[];
-  items: ItemKey[];
-  springs: TokenKind[];
-  gates: GateSpec[];
-  altars: AltarSpec[];
+  readonly map: string[];
+  readonly items: ItemKey[];
+  readonly springs: TokenKind[];
+  readonly gates: GateSpec[];
+  readonly altars: AltarSpec[];
   /** Moves (steps + placing/taking) of a tidy solution, for stars. */
-  par: number;
+  readonly par: number;
   /** Torches = mistakes allowed before the level is lost. */
-  torches: number;
+  readonly torches: number;
 }
 
 /**
@@ -51,26 +51,26 @@ export interface CandiSpec {
  * are looked up dynamically, hence the index signature.
  */
 export interface CandiLabels extends Record<string, string> {
-  hudMoves: string;
-  hudTorches: string;
-  hudBag: string;
-  hudTrays: string;
-  bagEmpty: string;
-  exitSign: string;
-  exitOpen: string;
-  exitClosed: string;
-  spring: string;
-  alreadyHave: string;
-  placeFull: string;
-  nothingToTake: string;
-  nothingToDrop: string;
-  winNote: string;
-  loseTorches: string;
-  traysDone: string;
-  hintElemVsSet: string;
+  readonly hudMoves: string;
+  readonly hudTorches: string;
+  readonly hudBag: string;
+  readonly hudTrays: string;
+  readonly bagEmpty: string;
+  readonly exitSign: string;
+  readonly exitOpen: string;
+  readonly exitClosed: string;
+  readonly spring: string;
+  readonly alreadyHave: string;
+  readonly placeFull: string;
+  readonly nothingToTake: string;
+  readonly nothingToDrop: string;
+  readonly winNote: string;
+  readonly loseTorches: string;
+  readonly traysDone: string;
+  readonly hintElemVsSet: string;
 }
 
 export interface Coord {
-  x: number;
-  z: number;
+  readonly x: number;
+  readonly z: number;
 }

@@ -16,19 +16,19 @@ import type { Book, Labels, Spec, Step } from "./types";
  * every frame; it only acts when the canvas size changes.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (t) => measure(t, size))) ?? 0;
+const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
 
-const lanes = (book: Book) => range(book.size);
+const lanes = ({ size }: Book) => range(size);
 
 /** Every text a plaque may carry in this step. */
 function plaqueTexts(labels: Labels, book: Book, step: Step): string[] {
   const counter = cantorCounter(book);
   return match(step)
     .with({ kind: "susun" }, () =>
-      flatMap(lanes(book), (i) => map(choiceValues(book, diag(book, i), posOf(book, i)), (v) => optionText(labels, book, { kind: "value", v }, posOf(book, i))))
+      flatMap(lanes(book), (lane) => map(choiceValues(book, diag(book, lane), posOf(book, lane)), (choiceValue) => optionText(labels, book, { kind: "value", v: choiceValue }, posOf(book, lane))))
     )
-    .with({ kind: "nilai" }, (s) => map(choiceValues(book, s.d, s.k), (v) => optionText(labels, book, { kind: "value", v }, posOf(book, s.k - 1))))
-    .with({ kind: "tanya" }, (s) => map(answersFor(book, counter, s.k, !!s.bluff), (a) => answerLabel(labels, book.mode, a)))
+    .with({ kind: "nilai" }, (nilaiStep) => map(choiceValues(book, nilaiStep.d, nilaiStep.k), (choiceValue) => optionText(labels, book, { kind: "value", v: choiceValue }, posOf(book, nilaiStep.k - 1))))
+    .with({ kind: "tanya" }, (tanyaStep) => map(answersFor(book, counter, tanyaStep.k, !!tanyaStep.bluff), (answer) => answerLabel(labels, book.mode, answer)))
     .with({ kind: "balik" }, () => [labels.optDone])
     .with({ kind: "tambah" }, () => [])
     .exhaustive();
@@ -39,33 +39,34 @@ function signTexts(labels: Labels, book: Book, step: Step): string[] {
   const { mode } = book;
   const counter = counterName(labels, mode);
   return match(step)
-    .with({ kind: "susun" }, () => [labels.signWait, ...map(lanes(book), (i) => fill(labels.signSusun, laneVars(labels, book, i, 0, 0)))])
-    .with({ kind: "balik" }, (s) => [fill(labels.signBalik, { counter, t: s.tokens })])
-    .with({ kind: "tanya" }, (s) => [fill(labels.signTanya, laneVars(labels, book, s.k - 1, 0, 0))])
-    .with({ kind: "nilai" }, (s) => [fill(labels.signNilai, laneVars(labels, book, s.k - 1, 0, 0))])
+    .with({ kind: "susun" }, () => [labels.signWait, ...map(lanes(book), (lane) => fill(labels.signSusun, laneVars(labels, book, lane, 0, 0)))])
+    .with({ kind: "balik" }, ({ tokens }) => [fill(labels.signBalik, { counter, t: tokens })])
+    .with({ kind: "tanya" }, ({ k }) => [fill(labels.signTanya, laneVars(labels, book, k - 1, 0, 0))])
+    .with({ kind: "nilai" }, ({ k }) => [fill(labels.signNilai, laneVars(labels, book, k - 1, 0, 0))])
     .with({ kind: "tambah" }, () => [labels.signTambah])
     .exhaustive();
 }
 
 function dimsOf(spec: Spec, labels: Labels): Dims {
+  const { steps } = spec;
   const books = booksByStep(spec);
   const all = [spec.book, ...books];
-  const cards = flatMap(all, (b) => map(lanes(b), (i) => cardName(labels, b.mode, i + 1)));
+  const cards = flatMap(all, (book) => map(lanes(book), (lane) => cardName(labels, book.mode, lane + 1)));
   const names = [
     ...flatMap(cards, (name) => [name, fill(labels.nameBeaten, { name }), fill(labels.nameSame, { name })]),
-    ...flatMap(all, (b) => [counterName(labels, b.mode), labels.modes[b.mode].corner]),
+    ...flatMap(all, ({ mode }) => [counterName(labels, mode), labels.modes[mode].corner]),
   ];
-  const bluffs = compact(map(spec.steps, (s, n) => (s.kind === "tanya" && s.bluff ? fill(labels.bluffName, { card: cardName(labels, books[n].mode, s.k) }) : null)));
-  const cells = flatMap(all, (b) => [
-    ...flatMap(b.cards, (card) => map(card, (v, j) => cellText(labels, b.mode, v, posOf(b, j)))),
-    ...map(cantorCounter(b), (v, j) => cellText(labels, b.mode, v ?? 0, posOf(b, j))),
+  const bluffs = compact(map(steps, (step, index) => (step.kind === "tanya" && step.bluff ? fill(labels.bluffName, { card: cardName(labels, books[index].mode, step.k) }) : null)));
+  const cells = flatMap(all, (book) => [
+    ...flatMap(book.cards, (card) => map(card, (v, index) => cellText(labels, book.mode, v, posOf(book, index)))),
+    ...map(cantorCounter(book), (v, index) => cellText(labels, book.mode, v ?? 0, posOf(book, index))),
   ]);
   return {
     name: widest([...names, ...bluffs, labels.dotsDown], SIZE.name),
     cell: widest([...cells, labels.unknownCell, labels.backCell], SIZE.cell),
-    head: widest(flatMap(all, (b) => map(lanes(b), (i) => String(posOf(b, i)))), SIZE.head),
-    plaque: widest(flatMap(spec.steps, (s, n) => plaqueTexts(labels, books[n], s)), SIZE.plaque),
-    sign: widest(flatMap(spec.steps, (s, n) => signTexts(labels, books[n], s)), SIZE.sign),
+    head: widest(flatMap(all, (book) => map(lanes(book), (lane) => String(posOf(book, lane)))), SIZE.head),
+    plaque: widest(flatMap(steps, (step, index) => plaqueTexts(labels, books[index], step)), SIZE.plaque),
+    sign: widest(flatMap(steps, (step, index) => signTexts(labels, books[index], step)), SIZE.sign),
     size: max(map(all, "size")) ?? 4,
     plaques: plaqueCount(spec, labels),
   };
@@ -74,14 +75,14 @@ function dimsOf(spec: Spec, labels: Labels): Dims {
 /** The most plaques any step shows at once. */
 export function plaqueCount(spec: Spec, labels: Labels) {
   const books = booksByStep(spec);
-  return max(map(spec.steps, (s, n) => plaqueTexts(labels, books[n], s).length / (s.kind === "susun" ? books[n].size : 1))) ?? 3;
+  return max(map(spec.steps, (step, index) => plaqueTexts(labels, books[index], step).length / (step.kind === "susun" ? books[index].size : 1))) ?? 3;
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(dims: Dims, tall: boolean, w: number, h: number, px: number) {
+function settle(dims: Dims, isTall: boolean, width: number, height: number, px: number) {
   const step = (k: number, left: number): Plan => {
-    const plan = makePlan(dims, { tall, k });
-    const ppu = viewFor(plan.box, w, h).ppu;
+    const plan = makePlan(dims, { isTall, k });
+    const ppu = viewFor(plan.box, width, height).ppu;
     const need = (px * 1.5) / (MIN_SIZE * ppu);
     return left <= 0 || need <= k ? plan : step(Math.max(k, need * 1.04), left - 1);
   };
@@ -95,8 +96,8 @@ export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, place:
     const { clientWidth: w, clientHeight: h } = stage.canvas;
     if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1)) return;
     Object.assign(seen, { w, h });
-    const tall = isTall(w, h);
-    const plan = settle(dims, tall, w, h, tall && w < 500 ? 12 : 14);
+    const isCurrentlyTall = isTall(w, h);
+    const plan = settle(dims, isCurrentlyTall, w, h, isCurrentlyTall && w < 500 ? 12 : 14);
     place(plan);
     applyView(stage, viewFor(plan.box, w, h), w, h);
   };

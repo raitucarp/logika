@@ -12,8 +12,9 @@ import type { Labels, Spec } from "./types";
 
 /** Player actions on the punden: hold a stone, set it on a terrace, take it back, read slips, and hover notes. */
 export function createController(stage: IsoStage, spec: Spec, labels: Labels, state: SessionState, scene: Scene, flow: Flow, refresh: () => void) {
-  const { toast, sync, info } = flow;
-  const idle = () => !state.busy && !state.done;
+  const { needStrip, needClose, holdStuck, lift, listJoin, placeOk, placeTie, placeShare, full, pickFirst, needBuild, gongNote } = labels;
+  const { toast, sync, info, penalize, finishBuild, burn, carve } = flow;
+  const idle = () => !state.isBusy && !state.isDone;
 
   const deselect = () => {
     if (!state.held) return;
@@ -24,21 +25,21 @@ export function createController(stage: IsoStage, spec: Spec, labels: Labels, st
   /** Building happens only once the lontar is read as a strict order and before the diagonals are carved. */
   const canBuild = () => {
     if (state.phase === "build") return true;
-    toast(state.phase === "strip" ? labels.needStrip : labels.needClose, "info");
+    toast(state.phase === "strip" ? needStrip : needClose, "info");
     return false;
   };
 
   const hold = (id: string) => {
-    const r = info();
+    const round = info();
     state.held = id;
-    const stuck = spec.hints && openTerraces(r.order, id, omit(state.placed, id), r.spec.terraces, r.spec.width).length === 0;
-    toast(fill(stuck ? labels.holdStuck : labels.hold, { x: r.label(id) }), "info");
+    const isStuck = spec.hints && openTerraces(round.order, id, omit(state.placed, id), round.spec.terraces, round.spec.width).length === 0;
+    toast(fill(isStuck ? holdStuck : labels.hold, { x: round.label(id) }), "info");
     sync();
   };
 
   const toYard = (id: string) => {
     Object.assign(state, { placed: omit(state.placed, id), slots: omit(state.slots, id), held: null });
-    toast(fill(labels.lift, { x: info().label(id) }), "info");
+    toast(fill(lift, { x: info().label(id) }), "info");
     sync();
   };
 
@@ -51,57 +52,57 @@ export function createController(stage: IsoStage, spec: Spec, labels: Labels, st
   };
 
   const placed = (x: string, k: number, others: Record<string, number>) => {
-    const r = info();
-    const mates = filter(keys(others), (y) => others[y] === k);
-    const list = join(map(mates, r.label), labels.listJoin);
-    const tied = some(mates, (y) => need(r.order, x, y) === "tie");
-    const template = match({ alone: mates.length === 0, tied })
-      .with({ alone: true }, () => labels.placeOk)
-      .with({ tied: true }, () => labels.placeTie)
-      .otherwise(() => labels.placeShare);
-    toast(fill(template, { x: r.label(x), k, list }), "good");
+    const round = info();
+    const mates = filter(keys(others), (key) => others[key] === k);
+    const list = join(map(mates, round.label), listJoin);
+    const isTied = some(mates, (mate) => need(round.order, x, mate) === "tie");
+    const template = match({ isAlone: mates.length === 0, isTied })
+      .with({ isAlone: true }, () => placeOk)
+      .with({ isTied: true }, () => placeTie)
+      .otherwise(() => placeShare);
+    toast(fill(template, { x: round.label(x), k, list }), "good");
   };
 
   /** Set the held stone on terrace k: refused (with the reason) when it breaks a rule. */
   const place = (x: string, k: number) => {
-    const r = info();
+    const round = info();
     const others = omit(state.placed, x);
-    if (k < 1 || k > r.spec.terraces) return;
+    if (k < 1 || k > round.spec.terraces) return;
     if (state.placed[x] === k) return deselect();
-    if ((loads(others)[k] ?? 0) >= r.spec.width) return toast(fill(labels.full, { k, w: r.spec.width }), "info");
-    const clash = conflictAt(r.order, x, k, others);
-    if (clash) return flow.penalize(explainConflict(r, labels, clash, k));
-    const slot = freeSlot(others, state.slots, k, r.spec.width) ?? 0;
+    if ((loads(others)[k] ?? 0) >= round.spec.width) return toast(fill(full, { k, w: round.spec.width }), "info");
+    const clash = conflictAt(round.order, x, k, others);
+    if (clash) return penalize(explainConflict(round, labels, clash, k));
+    const slot = freeSlot(others, state.slots, k, round.spec.width) ?? 0;
     Object.assign(state, { placed: { ...others, [x]: k }, slots: { ...omit(state.slots, x), [x]: slot }, held: null });
     placed(x, k, others);
     const view = scene.layer.stones.get(x);
     if (view) burst(stage, view.group.getWorldPosition(new THREE.Vector3()).setY(view.home.y + 0.6), stage.palette.sage, 6);
     sync();
-    if (keys(state.placed).length === r.spec.stones.length) flow.finishBuild();
+    if (keys(state.placed).length === round.spec.stones.length) finishBuild();
   };
 
   const tapTerrace = (k: number) => {
     if (!idle() || !canBuild()) return;
-    if (!state.held) return toast(labels.pickFirst, "info");
+    if (!state.held) return toast(pickFirst, "info");
     place(state.held, k);
   };
 
-  const slipTap = (i: number) => {
-    const slip = info().slips[i];
-    if (slip && state.phase === "strip") flow.burn(i);
+  const slipTap = (index: number) => {
+    const slip = info().slips[index];
+    if (slip && state.phase === "strip") burn(index);
     else if (slip) toast(slipNote(info(), labels, slip), "info");
   };
 
-  const basketTap = (i: number) =>
-    match({ phase: state.phase, carved: includes(state.added, i) })
-      .with({ carved: true }, () => toast(slipNote(info(), labels, info().basket[i]), "info"))
-      .with({ phase: "close" }, () => flow.carve(i))
-      .otherwise(() => toast(labels.needBuild, "info"));
+  const basketTap = (index: number) =>
+    match({ phase: state.phase, isCarved: includes(state.added, index) })
+      .with({ isCarved: true }, () => toast(slipNote(info(), labels, info().basket[index]), "info"))
+      .with({ phase: "close" }, () => carve(index))
+      .otherwise(() => toast(needBuild, "info"));
 
   /** One click (or key) on whatever is under it. */
-  const tap = (t: Target | null) => {
-    if (state.done) return;
-    match(t ?? {})
+  const tap = (target: Target | null) => {
+    if (state.isDone) return;
+    match(target ?? {})
       .with({ stone: P.string }, ({ stone }) => tapStone(stone))
       .with({ terrace: P.number }, ({ terrace }) => tapTerrace(terrace))
       .with({ slip: P.number }, ({ slip }) => slipTap(slip))
@@ -112,20 +113,20 @@ export function createController(stage: IsoStage, spec: Spec, labels: Labels, st
   };
 
   /** The long explanation of whatever the pointer reaches (slip, gong, elder, or a stone compared with the one in hand). */
-  const noteFor = (t: Target): string | null =>
-    match(t)
+  const noteFor = (target: Target): string | null =>
+    match(target)
       .with({ slip: P.number }, ({ slip }) => (info().slips[slip] ? slipNote(info(), labels, info().slips[slip]) : null))
       .with({ basket: P.number }, ({ basket }) => (info().basket[basket] ? slipNote(info(), labels, info().basket[basket]) : null))
-      .with({ action: "gong" }, () => labels.gongNote)
+      .with({ action: "gong" }, () => gongNote)
       .with({ elder: true }, () => kindDef(labels, shownKind(info(), state.phase)))
       .with({ stone: P.string }, ({ stone }) => (state.held && state.held !== stone ? relNote(info(), labels, state.held, stone) : null))
       .otherwise(() => null);
 
-  const hoverAt = (t: Target | null) => {
-    if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
-    state.hover = t;
+  const hoverAt = (target: Target | null) => {
+    if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
+    state.hover = target;
     refresh();
-    const note = t && !state.busy && !state.done ? noteFor(t) : null;
+    const note = target && !state.isBusy && !state.isDone ? noteFor(target) : null;
     if (note) toast(note, "info");
   };
 

@@ -19,18 +19,19 @@ import type { Spec } from "./types";
  * puts them (papan beside the banyan, or in front on tall canvases).
  */
 export function buildScene(stage: IsoStage, spec: Spec, plan: Plan, tween: Tweener) {
+  const { shown, tray, panelAt } = plan;
   const { palette, root } = stage;
-  const ui = plan.ui;
+  const { ui } = plan;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
   root.add(site);
 
   const board = createBoard(palette, plan);
-  const tree = plan.tree;
-  const seeds = spec.grow && tree ? makeSeedTray(map(sortedNames(tree, tree.ids), (id) => ({ id, text: plan.shown(id, tree.label[id] ?? id) })), palette, ui, plan.tray) : null;
+  const { tree } = plan;
+  const seeds = spec.grow && tree ? makeSeedTray(map(sortedNames(tree, tree.ids), (id) => ({ id, text: shown(id, tree.label[id] ?? id) })), palette, ui, tray) : null;
   const climb = spec.climb ? createClimbView(palette, ui, tween, plan.climb) : null;
   const panel = makePanel(palette, ui, plan.panel);
-  panel.group.position.copy(plan.panelAt);
+  panel.group.position.copy(panelAt);
   const { x0, x1, z1, props } = plan.scenery;
   const scenery = buildScenery(x0, x1, z1, palette, props);
   const ring = makeMarker(palette.ink, 0.5);
@@ -51,10 +52,10 @@ export function buildScene(stage: IsoStage, spec: Spec, plan: Plan, tween: Tween
     if (climb) site.add(climb.group);
   };
 
-  const tick = (dt: number, elapsed: number) => {
-    board.tick(dt, elapsed);
-    seeds?.tick(dt, elapsed);
-    climb?.tick(dt, elapsed);
+  const tick = (deltaSeconds: number, elapsed: number) => {
+    board.tick(deltaSeconds, elapsed);
+    seeds?.tick(deltaSeconds, elapsed);
+    climb?.tick(deltaSeconds, elapsed);
   };
 
   return { site, plan, board, seeds, climb, panel, markAt, showClimb, tick };

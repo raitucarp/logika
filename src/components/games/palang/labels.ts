@@ -8,11 +8,11 @@
 
 /** Words of one kind of clue: the fact on its plaque and the sentence its speaker says. */
 export interface ClueWords {
-  sign: string;
-  say: string;
+  readonly sign: string;
+  readonly say: string;
   /** "undang" and "jika": the negated forms. */
-  signNot?: string;
-  sayNot?: string;
+  readonly signNot?: string;
+  readonly sayNot?: string;
 }
 
 /** HUD chips and floating words. */
@@ -53,6 +53,6 @@ type EndKeys = "winNote" | "loseTrust";
 
 export type Labels = Record<HudKeys | BoardKeys | SignKeys | PlaqueKeys | IntroKeys | TebakKeys | MoveKeys | EndKeys, string> & {
   /** Short speaker names on plaques and full names in sentences. */
-  who: Record<"babe" | "romlah" | "jali" | "warga", { short: string; full: string; seal: string }>;
-  clues: Record<"undang" | "daftar" | "jumlah" | "sama" | "jika" | "satu" | "diri", ClueWords>;
+  readonly who: Record<"babe" | "romlah" | "jali" | "warga", { readonly short: string; readonly full: string; readonly seal: string }>;
+  readonly clues: Record<"undang" | "daftar" | "jumlah" | "sama" | "jika" | "satu" | "diri", ClueWords>;
 };

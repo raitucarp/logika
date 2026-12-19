@@ -31,28 +31,30 @@ function volcano(palette: GamePalette) {
  * under it and Nek Saniah on the deck.
  */
 function factory(palette: GamePalette) {
+  const { inkSoft, paperDeep, soga, nila, clay } = palette;
   const deck = makeBlock(1.5, 0.12, 1.2, { color: "#8a6a48", halftone: 0.4 }, 0.04);
   deck.position.set(0, -0.12, 0);
-  const turntable = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.06, 24), makeRisoMaterial({ color: palette.inkSoft, halftone: 0.3, metalness: 0.3 })));
+  const turntable = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.06, 24), makeRisoMaterial({ color: inkSoft, halftone: 0.3, metalness: 0.3 })));
   turntable.position.set(0, 0.03, 0);
-  const house = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.4, 16), makeRisoMaterial({ color: palette.paperDeep, halftone: 0.3 })));
+  const house = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.4, 16), makeRisoMaterial({ color: paperDeep, halftone: 0.3 })));
   house.position.set(0, 0.26, 0);
   const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.24, 16), makeRisoMaterial({ color: ROOF, halftone: 0.4 })));
   roof.position.set(0, 0.58, 0);
-  const chimney = makeBlock(0.08, 0.36, 0.08, { color: palette.soga, halftone: 0.4 }, 0.02);
+  const chimney = makeBlock(0.08, 0.36, 0.08, { color: soga, halftone: 0.4 }, 0.02);
   chimney.position.set(0.12, 0.5, -0.08);
-  const saniah = makeFigure(palette.nila, palette.clay);
+  const saniah = makeFigure(nila, clay);
   saniah.scale.setScalar(0.62);
   saniah.position.set(-0.55, 0, 0.32);
   return { group: addAll(new THREE.Group(), deck, turntable, house, roof, chimney, saniah), saniah };
 }
 
 export function buildScenery(spec: Spec, palette: GamePalette) {
+  const { paper, sage } = palette;
   const [a0, a1] = spec.window.a;
   const [, b1] = spec.window.b;
   const mountain = volcano(palette);
   mountain.position.set(((a0 + a1) / 2) * GX - 2, -0.3, -(b1 + 6) * GZ);
-  const plume = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 10), makeRisoMaterial({ color: palette.paper, halftone: 0.2, transparent: true, opacity: 0.6 }));
+  const plume = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 10), makeRisoMaterial({ color: paper, halftone: 0.2, transparent: true, opacity: 0.6 }));
   plume.position.set(mountain.position.x, 4.6, mountain.position.z);
   const spots: [number, number][] = [
     [a0 - 1.8, -1.2],
@@ -60,10 +62,10 @@ export function buildScenery(spec: Spec, palette: GamePalette) {
     [a1 + 1.8, -1.6],
     [a1 + 2.1, -(b1 + 0.2) * GZ],
   ];
-  const trees = map(spots, ([x, zz], i) => {
-    const t = makeTree(i % 2 ? palette.sage : "#5f8a4c", BARK, 1.5 + (i % 2) * 0.4);
-    t.position.set(x * GX, -0.15, zz);
-    return t;
+  const trees = map(spots, ([x, zz], index) => {
+    const tree = makeTree(index % 2 ? sage : "#5f8a4c", BARK, 1.5 + (index % 2) * 0.4);
+    tree.position.set(x * GX, -0.15, zz);
+    return tree;
   });
   const works = factory(palette);
   const group = addAll(new THREE.Group(), mountain, plume, ...trees, works.group);

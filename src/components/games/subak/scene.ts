@@ -14,16 +14,19 @@ import type { Labels, Spec } from "./types";
 /** Builds the whole diorama of one level and returns the handles the session animates. */
 
 export interface CropView {
-  at: Tile;
-  group: THREE.Group;
+  readonly at: Tile;
+  readonly group: THREE.Group;
   /** Numbered badge keyed to the legend. */
-  badge: THREE.Sprite;
+  readonly badge: THREE.Sprite;
 }
 
 export const TRAY_X = -1.75;
 export const tileKey = ([x, z]: Tile) => `${x},${z}`;
 
 export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palette: GamePalette) {
+  const { paper, soga, ink } = palette;
+  const { flowButton, disjointSign } = labels;
+  const { sources, disjoint } = spec;
   const { rows } = boardSize(spec);
   const terrain = buildTerrain(spec, palette);
   root.add(terrain.group);
@@ -43,37 +46,37 @@ export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palett
     })
   );
 
-  const waiting = filter(spec.sources, (s) => !s.at);
+  const waiting = filter(sources, ({ at }) => !at);
   const traySlot = (id: string) => {
-    const i = findIndex(waiting, (s) => s.id === id);
-    return new THREE.Vector3(TRAY_X, BANK_TOP + 0.29, i);
+    const index = findIndex(waiting, (source) => source.id === id);
+    return new THREE.Vector3(TRAY_X, BANK_TOP + 0.29, index);
   };
-  const pedestals = map(waiting, (s) => {
+  const pedestals = map(waiting, ({ id }) => {
     const pedestal = makePedestal(palette);
-    pedestal.position.copy(traySlot(s.id)).setY(BANK_TOP + 0.08);
+    pedestal.position.copy(traySlot(id)).setY(BANK_TOP + 0.08);
     root.add(pedestal);
     return pedestal;
   });
 
   const shrines = new Map(
-    map(spec.sources, (s, i): [string, Shrine] => {
-      const shrine = makeShrine(s, styleAt(i), palette);
+    map(sources, (source, index): [string, Shrine] => {
+      const shrine = makeShrine(source, styleAt(index), palette);
       root.add(shrine.group);
-      return [s.id, shrine];
+      return [source.id, shrine];
     })
   );
 
-  const button = makeFlowButton(labels.flowButton, palette);
+  const button = makeFlowButton(flowButton, palette);
   button.group.position.set(TRAY_X, BANK_TOP + 0.12, rows - 1 + 0.2);
   root.add(button.group);
 
   // Disjointness signs live in the panel, drawn over whatever scenery lies behind it.
-  const signs = map(spec.disjoint ?? [], (pair) => {
-    const names = map(pair, (id) => spec.sources.find((s) => s.id === id)?.name ?? id);
-    const sign = makeTextSprite(fill(labels.disjointSign, { a: names[0], b: names[1] }), {
-      color: palette.paper,
-      background: palette.soga,
-      border: palette.ink,
+  const signs = map(disjoint ?? [], (pair) => {
+    const names = map(pair, (id) => sources.find((source) => source.id === id)?.name ?? id);
+    const sign = makeTextSprite(fill(disjointSign, { a: names[0], b: names[1] }), {
+      color: paper,
+      background: soga,
+      border: ink,
       size: 0.4,
     });
     sign.material.depthTest = false;
@@ -84,7 +87,7 @@ export function buildScene(root: THREE.Group, spec: Spec, labels: Labels, palett
   const legend = createLegend(spec, labels, palette);
   root.add(legend.group);
 
-  const hover = makeMarker(palette.ink, 0.47);
+  const hover = makeMarker(ink, 0.47);
   hover.visible = false;
   root.add(hover);
 

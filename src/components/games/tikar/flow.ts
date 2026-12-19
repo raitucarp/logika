@@ -11,45 +11,45 @@ import type { Labels, Spec } from "./types";
 /** Inspections, order changes and how a level ends. */
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
-export function createFlow(d: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit } = d;
+export function createFlow(deps: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
   const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
   const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
   const center = () => new THREE.Vector3((spec.members.length - 1) / 2, 0.6, (spec.members.length - 1) / 2);
 
   const lose = (reason: string) => {
-    if (state.done) return;
-    state.done = true;
+    if (state.isDone) return;
+    state.isDone = true;
     hud();
     emit({ type: "lose", reason });
   };
 
   const win = () => {
-    state.done = true;
+    state.isDone = true;
     const stars = starsFor(state.failed, state.elapsed, spec.par);
     emit({ type: "win", stars, note: fill(labels.winNote, { failed: state.failed, time: clock(state.elapsed) }) });
   };
 
   const openOrder = (ix: number) => {
     const order = spec.orders[ix];
-    Object.assign(state, { orderIx: ix, dyed: startingMat(spec, order), locked: order.kind === "decode", tool: "dot", preview: null, wrong: [] });
+    Object.assign(state, { orderIx: ix, dyed: startingMat(spec, order), isLocked: order.kind === "decode", tool: "dot", preview: null, wrong: [] });
     state.why.clear();
     scene.mat.clearMarks();
     scene.board.show(order);
     scene.rack.showChoices(order.kind === "decode" ? order : null, []);
-    state.busy = false;
-    d.refresh();
+    state.isBusy = false;
+    refresh();
     hud();
     toast(order.say, "info");
     checkStuck();
@@ -57,7 +57,7 @@ export function createFlow(d: FlowDeps) {
 
   const finishOrder = async () => {
     const order = orderOf(spec, state);
-    state.busy = true;
+    state.isBusy = true;
     state.why.clear();
     scene.mat.clearMarks();
     scene.mat.ripple();
@@ -65,7 +65,7 @@ export function createFlow(d: FlowDeps) {
     toast(order.done, "good");
     hud();
     await tween.wait(0.9);
-    if (!d.alive() || state.done) return;
+    if (!alive() || state.isDone) return;
     if (state.orderIx + 1 >= spec.orders.length) win();
     else openOrder(state.orderIx + 1);
   };
@@ -83,7 +83,7 @@ export function createFlow(d: FlowDeps) {
   /** Ring the kentongan: the customer inspects the mat crossing by crossing. */
   const deliver = () => {
     const order = orderOf(spec, state);
-    if (state.busy || state.done) return;
+    if (state.isBusy || state.isDone) return;
     if (order.kind === "decode") return toast(labels.pickChoice, "info");
     scene.rack.ring();
     const { extra, missing } = inspect([...state.dyed], cellsOf(spec, order.rule));
@@ -104,14 +104,14 @@ export function createFlow(d: FlowDeps) {
   };
 
   /** Pick a reading of the old mat on the loom. */
-  const choose = (idx: number) => {
+  const choose = (index: number) => {
     const order = orderOf(spec, state);
-    if (state.busy || state.done || order.kind !== "decode" || !order.choices[idx]) return;
-    const choice = order.choices[idx];
+    if (state.isBusy || state.isDone || order.kind !== "decode" || !order.choices[index]) return;
+    const choice = order.choices[index];
     const why = explainChoice(spec, order, labels, choice);
-    if (includes(state.wrong, idx)) return toast(why, "info");
+    if (includes(state.wrong, index)) return toast(why, "info");
     if (sameRelation(cellsOf(spec, choice.rule), cellsOf(spec, order.rule))) return void finishOrder();
-    state.wrong = [...state.wrong, idx];
+    state.wrong = [...state.wrong, index];
     scene.rack.showChoices(order, state.wrong);
     fail(why);
   };
@@ -119,7 +119,7 @@ export function createFlow(d: FlowDeps) {
   /** Out of dye and stamps while crossings of the order are still plain: the mat cannot be finished. */
   const checkStuck = () => {
     const order = orderOf(spec, state);
-    if (order.kind !== "weave" || sumBy(values(state.uses), (u) => u ?? 0) > 0) return;
+    if (order.kind !== "weave" || sumBy(values(state.uses), (use) => use ?? 0) > 0) return;
     const { missing } = inspect([...state.dyed], cellsOf(spec, order.rule));
     const miss = head(missing);
     if (miss) lose(fill(labels.loseDye, { why: explainMissing(spec, order, labels, keyCell(miss)) }));

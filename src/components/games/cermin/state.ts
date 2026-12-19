@@ -6,11 +6,11 @@ import type { Labels, Spec } from "./types";
 
 /** What a pointer or the keyboard cursor can point at. */
 export interface Target {
-  cab?: string;
-  sign?: string;
-  item?: string;
-  spot?: number;
-  action?: "check" | "declare";
+  readonly cab?: string;
+  readonly sign?: string;
+  readonly item?: string;
+  readonly spot?: number;
+  readonly action?: "check" | "declare";
 }
 
 /** Mutable session state (kept in the session closure). */
@@ -31,8 +31,8 @@ export interface SessionState {
   reasons: Record<string, string>;
   /** Cabinets still playing their shatter animation. */
   fading: string[];
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
 export const createState = (spec: Spec): SessionState => ({
@@ -48,18 +48,20 @@ export const createState = (spec: Spec): SessionState => ({
   status: {},
   reasons: {},
   fading: [],
-  busy: false,
-  done: false,
+  isBusy: false,
+  isDone: false,
 });
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.cab === b.cab && a.sign === b.sign && a.item === b.item && a.spot === b.spot && a.action === b.action;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.cab === otherTarget.cab && target.sign === otherTarget.sign && target.item === otherTarget.item && target.spot === otherTarget.spot && target.action === otherTarget.action;
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+  const { hudChecks, hudMoves, hudFixed, none, hudEditing } = labels;
+  const { checks, parMoves } = spec;
   return [
-    { label: labels.hudChecks, value: `${state.checksLeft}/${spec.checks}`, tone: state.checksLeft <= 1 ? "bad" : "default" },
-    { label: labels.hudMoves, value: `${state.moves}/${spec.parMoves}`, tone: state.moves > spec.parMoves ? "warn" : "default" },
-    { label: labels.hudFixed, value: state.lastFixed ?? labels.none, tone: state.lastFixed ? "warn" : "default" },
-    { label: labels.hudEditing, value: state.selected ? nameOf(spec, state.selected) : labels.none },
+    { label: hudChecks, value: `${state.checksLeft}/${checks}`, tone: state.checksLeft <= 1 ? "bad" : "default" },
+    { label: hudMoves, value: `${state.moves}/${parMoves}`, tone: state.moves > parMoves ? "warn" : "default" },
+    { label: hudFixed, value: state.lastFixed ?? none, tone: state.lastFixed ? "warn" : "default" },
+    { label: hudEditing, value: state.selected ? nameOf(spec, state.selected) : none },
   ];
 }

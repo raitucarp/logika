@@ -23,11 +23,11 @@ import type { Labels, Spec } from "./types";
  * call each mat and the one dancer on it must answer.
  */
 export const samanGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
-  const alive = () => life.alive;
+  const { spec } = level;
+  const life = { isAlive: true };
+  const alive = () => life.isAlive;
   const tween = createTweener(stage);
-  const infos = map(spec.rounds, (r, i) => roundInfo(spec, r, i));
+  const infos = map(spec.rounds, (round, index) => roundInfo(spec, round, index));
   const scene = buildScene(stage, spec, labels);
   const state = createState(spec);
   const view = createView(labels, scene, stage.palette, () => infos[state.round] ?? infos[0]);
@@ -43,16 +43,16 @@ export const samanGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
   flow.openRound(0);
   layout.fit(state.round);
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     layout.fit(state.round);
-    scene.tick(dt, elapsed);
-    flow.tickBeat(dt);
-    view.tick(dt, state);
+    scene.tick(deltaSeconds, elapsed);
+    flow.tickBeat(deltaSeconds);
+    view.tick(deltaSeconds, state);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

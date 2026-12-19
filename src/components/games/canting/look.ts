@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 /**
  * Shared measures of the batik workshop. The site group is turned 45° so
  * local x runs straight across the screen, local y up it (foreshortened to
@@ -28,13 +29,19 @@ export const TALL_ASPECT = 1.1;
 
 export type Shape = "phone" | "tablet" | "wide";
 
-export const shapeOf = (w: number, h: number, tallUntil = TALL_ASPECT): Shape =>
-  w / h >= tallUntil ? "wide" : w < 500 ? "phone" : "tablet";
+export const shapeOf = (width: number, height: number, tallUntil = TALL_ASPECT): Shape =>
+  match(width)
+    .when(() => width / height >= tallUntil, () => "wide" as const)
+    .when(() => width < 500, () => "phone" as const)
+    .otherwise(() => "tablet" as const);
 
 /** Shares of the canvas taken by the HUD chips (top) and the overlay buttons (bottom), from their pixel sizes. */
-export const bandsOf = (w: number, h: number) => {
-  const top = w / h >= TALL_ASPECT ? Math.max(96, 0.16 * h) : w < 500 ? 110 : 86;
-  return { top: top / h, bottom: 54 / h };
+export const bandsOf = (width: number, height: number) => {
+  const top = match(width)
+    .when(() => width / height >= TALL_ASPECT, () => Math.max(96, 0.16 * height))
+    .when(() => width < 500, () => 110)
+    .otherwise(() => 86);
+  return { top: top / height, bottom: 54 / height };
 };
 
 /** The canvas each shape is planned on and the letter size (CSS px) its smallest text must reach there. */
@@ -48,10 +55,10 @@ export const REFERENCE: Record<Shape, { w: number; h: number; px: number }> = {
 export const letterPx = (size: number, ppu: number) => (2 / 3) * size * ppu;
 
 export interface ScreenBox {
-  sx0: number;
-  sx1: number;
-  sy0: number;
-  sy1: number;
+  readonly sx0: number;
+  readonly sx1: number;
+  readonly sy0: number;
+  readonly sy1: number;
 }
 
 /** Screen point of a site-local point (the site stands at the world origin). */
@@ -65,6 +72,6 @@ const pen: { ctx: CanvasRenderingContext2D | null | undefined } = { ctx: undefin
 export function textWidth(text: string, size: number) {
   if (pen.ctx === undefined) pen.ctx = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
   if (pen.ctx) pen.ctx.font = FONT;
-  const w = pen.ctx ? pen.ctx.measureText(text).width : 64 * text.length * 0.6;
-  return (size * Math.ceil(w + 64 * 0.9)) / Math.ceil(64 * 1.5);
+  const width = pen.ctx ? pen.ctx.measureText(text).width : 64 * text.length * 0.6;
+  return (size * Math.ceil(width + 64 * 0.9)) / Math.ceil(64 * 1.5);
 }

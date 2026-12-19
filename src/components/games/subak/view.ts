@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { forEach, map } from "lodash-es";
-import { makePulseMaterial } from "../engine";
+import { match } from "ts-pattern";
+import { makePulseMaterial, baseScaleOf } from "../engine";
 import type { IsoStage } from "../engine";
 import { canPlace, reachOf, sameTile, type Tile } from "./rules";
 import { tileKey, type SceneHandles } from "./scene";
@@ -16,74 +17,79 @@ const HOVER_GROW = 1.4;
  * the hover/cursor markers and the enlarged badge of the hovered plot.
  */
 export function createView(stage: IsoStage, spec: Spec, scene: SceneHandles) {
-  const { palette } = stage;
-  const { topY } = scene.terrain;
+  const { terrain, traySlot, shrines, crops } = scene;
+  const { sources } = spec;
+  const { palette, root } = stage;
+  const { topY } = terrain;
   const layer = (material: THREE.Material, order: number) => {
     const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
     mesh.renderOrder = order;
     mesh.visible = false;
-    stage.root.add(mesh);
+    root.add(mesh);
     return mesh;
   };
-  const layers = map(spec.sources, (s, i) => ({
-    id: s.id,
-    index: i,
-    outline: layer(new THREE.MeshBasicMaterial({ color: styleAt(i).color, transparent: true, opacity: 0.85, depthWrite: false }), 3),
-    preview: layer(makePulseMaterial(styleAt(i).color), 4),
+  const layers = map(sources, ({ id }, index) => ({
+    id,
+    index,
+    outline: layer(new THREE.MeshBasicMaterial({ color: styleAt(index).color, transparent: true, opacity: 0.85, depthWrite: false }), 3),
+    preview: layer(makePulseMaterial(styleAt(index).color), 4),
     keys: { outline: "", preview: "" },
     target: new THREE.Vector3(),
   }));
 
   const rebuild = (mesh: THREE.Mesh, index: number, at: Tile) => {
     mesh.geometry.dispose();
-    mesh.geometry = reachRings(reachOf(spec, spec.sources[index], at), topY, styleAt(index), ringRadius(index), 0.025 + index * 0.004);
+    mesh.geometry = reachRings(reachOf(spec, sources[index], at), topY, styleAt(index), ringRadius(index), 0.025 + index * 0.004);
   };
-  const tilePos = (t: Tile) => new THREE.Vector3(t[0], topY(t), t[1]);
+  const tilePos = (tile: Tile) => new THREE.Vector3(tile[0], topY(tile), tile[1]);
 
   const sync = (state: SessionState) => {
-    forEach(layers, (l) => {
-      const spring = springOf(state, l.id);
+    forEach(layers, (layer) => {
+      const { id, keys, index, target } = layer;
+      const spring = springOf(state, id);
       if (!spring) return;
-      const held = state.held === l.id;
-      const outlineKey = spring.at && spring.open && !held ? tileKey(spring.at) : "";
-      if (outlineKey && outlineKey !== l.keys.outline && spring.at) rebuild(l.outline, l.index, spring.at);
-      l.keys.outline = outlineKey || l.keys.outline;
-      l.outline.visible = !!outlineKey;
-      const previewAt = held ? (state.hover ?? spring.at) : null;
+      const isHeld = state.held === id;
+      const outlineKey = spring.at && spring.open && !isHeld ? tileKey(spring.at) : "";
+      if (outlineKey && outlineKey !== keys.outline && spring.at) rebuild(layer.outline, index, spring.at);
+      keys.outline = outlineKey || keys.outline;
+      layer.outline.visible = !!outlineKey;
+      const previewAt = isHeld ? (state.hover ?? spring.at) : null;
       const previewKey = previewAt ? tileKey(previewAt) : "";
-      if (previewAt && previewKey !== l.keys.preview) rebuild(l.preview, l.index, previewAt);
-      l.keys.preview = previewKey || l.keys.preview;
-      l.preview.visible = !!previewAt;
-      const spot = held ? previewAt : spring.at;
-      l.target.copy(spot ? tilePos(spot) : scene.traySlot(l.id)).add(new THREE.Vector3(0, held ? 0.4 : 0, 0));
-      scene.shrines.get(l.id)?.setOpen(spring.open);
+      if (previewAt && previewKey !== keys.preview) rebuild(layer.preview, index, previewAt);
+      keys.preview = previewKey || keys.preview;
+      layer.preview.visible = !!previewAt;
+      const spot = isHeld ? previewAt : spring.at;
+      target.copy(spot ? tilePos(spot) : traySlot(id)).add(new THREE.Vector3(0, isHeld ? 0.4 : 0, 0));
+      shrines.get(id)?.setOpen(spring.open);
     });
 
-    const hover = state.hover;
+    const { hover } = state;
     scene.hover.visible = !!hover;
     if (hover) {
       scene.hover.position.copy(tilePos(hover)).setY(topY(hover) + 0.03);
-      const ok = !state.held || canPlace(spec, state.springs, state.held, hover) || sameTile(springOf(state, state.held)?.at ?? null, hover);
-      (scene.hover.material as THREE.ShaderMaterial).uniforms.uColor.value.set(state.held ? (ok ? palette.sage : palette.soga) : palette.ink);
+      const isOk = !state.held || canPlace(spec, state.springs, state.held, hover) || sameTile(springOf(state, state.held)?.at ?? null, hover);
+      scene.hover.material.uniforms.uColor.value.set(match(state)
+        .when(() => state.held, () => isOk ? palette.sage : palette.soga)
+        .otherwise(() => palette.ink));
     }
-    scene.crops.forEach((c) => {
-      const big = !!hover && sameTile(hover, c.at);
-      c.badge.scale.copy(c.badge.userData.base as THREE.Vector3).multiplyScalar(big ? HOVER_GROW : 1);
-      c.badge.renderOrder = big ? 7 : 5;
+    crops.forEach(({ at, badge }) => {
+      const isBig = !!hover && sameTile(hover, at);
+      badge.scale.copy(baseScaleOf(badge)).multiplyScalar(isBig ? HOVER_GROW : 1);
+      badge.renderOrder = isBig ? 7 : 5;
     });
   };
 
   /** Eases shrines toward their targets and lets a lifted spring bob. */
-  const tick = (dt: number, elapsed: number, state: SessionState) =>
-    forEach(layers, (l) => {
-      const group = scene.shrines.get(l.id)?.group;
+  const tick = (deltaSeconds: number, elapsed: number, state: SessionState) =>
+    forEach(layers, ({ id, target }) => {
+      const group = shrines.get(id)?.group;
       if (!group) return;
-      const bob = state.held === l.id ? Math.sin(elapsed * 5) * 0.06 : 0;
-      group.position.lerp(l.target.clone().setY(l.target.y + bob), Math.min(1, dt * 12));
+      const bob = state.held === id ? Math.sin(elapsed * 5) * 0.06 : 0;
+      group.position.lerp(target.clone().setY(target.y + bob), Math.min(1, deltaSeconds * 12));
     });
 
   /** Snap shrines to their targets (first frame of a level). */
-  const snap = () => forEach(layers, (l) => scene.shrines.get(l.id)?.group.position.copy(l.target));
+  const snap = () => forEach(layers, ({ id, target }) => shrines.get(id)?.group.position.copy(target));
 
   return { sync, tick, snap };
 }

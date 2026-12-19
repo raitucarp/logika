@@ -10,31 +10,31 @@ import type { SeqDef, Str } from "./types";
  * known for every later turn at once.
  */
 
-const P = (s: string) => parse(s);
+const P = (text: string) => parse(text);
 
-export function valueAt(def: SeqDef, n: number): Q {
-  return match(def)
-    .with({ kind: "const" }, (d) => P(d.a))
-    .with({ kind: "inv" }, (d) => add(P(d.a), div(P(d.b), pow(q(n + 1), d.p ?? 1))))
-    .with({ kind: "alt" }, (d) => add(P(d.a), div(P(d.b), q(n % 2 === 0 ? n + 1 : -(n + 1)))))
-    .with({ kind: "geo" }, (d) => add(P(d.a), mul(P(d.b), pow(P(d.q), n))))
-    .with({ kind: "flip" }, (d) => P(n % 2 === 0 ? d.a : d.b))
-    .with({ kind: "dec" }, (d) => {
+export function valueAt(definition: SeqDef, n: number): Q {
+  return match(definition)
+    .with({ kind: "const" }, ({ a }) => P(a))
+    .with({ kind: "inv" }, ({ a, b, p }) => add(P(a), div(P(b), pow(q(n + 1), p ?? 1))))
+    .with({ kind: "alt" }, ({ a, b }) => add(P(a), div(P(b), q(n % 2 === 0 ? n + 1 : -(n + 1)))))
+    .with({ kind: "geo" }, ({ a, b, q }) => add(P(a), mul(P(b), pow(P(q), n))))
+    .with({ kind: "flip" }, ({ a, b }) => P(n % 2 === 0 ? a : b))
+    .with({ kind: "dec" }, ({ r, up }) => {
       const scale = BigInt(10) ** BigInt(n);
-      return q(isqrt(BigInt(d.r) * scale * scale) + BigInt(d.up ? 1 : 0), scale);
+      return q(isqrt(BigInt(r) * scale * scale) + BigInt(up ? 1 : 0), scale);
     })
     .exhaustive();
 }
 
 /** A string's pitch at turn n (its wrong first turns, if any, come first). */
-export const strAt = (s: Str, n: number): Q => (s.first && n < s.first.length ? P(s.first[n]) : valueAt(s.seq, n));
+export const strAt = ({ first, seq }: Str, n: number): Q => (first && n < first.length ? P(first[n]) : valueAt(seq, n));
 
 /** The note a tuning settles on, as a float (for judging equal notes only); NaN when it never settles. */
-export function limitOf(def: SeqDef): number {
-  return match(def)
-    .with({ kind: "dec" }, (d) => Math.sqrt(d.r))
-    .with({ kind: "flip" }, (d) => (cmp(P(d.a), P(d.b)) === 0 ? toNum(P(d.a)) : NaN))
-    .otherwise((d) => toNum(P(d.a)));
+export function limitOf(definition: SeqDef): number {
+  return match(definition)
+    .with({ kind: "dec" }, ({ r }) => Math.sqrt(r))
+    .with({ kind: "flip" }, ({ a, b }) => (cmp(P(a), P(b)) === 0 ? toNum(P(a)) : NaN))
+    .otherwise(({ a }) => toNum(P(a)));
 }
 
 /** Two notes are one when their difference tends to 0. */
@@ -45,40 +45,40 @@ export const sameNote = (x: number, y: number) => Math.abs(x - y) < 1e-9;
  * turn? `sup` is the least bound on |f(m) − f(n)| for m, n > ℓ and `hit`
  * says whether some pair reaches it (then it must stay below ε).
  */
-export function settlesAfter(def: SeqDef, eps: Q, l: number): boolean {
-  const ok = (sup: Q, hit: boolean) => (hit ? lt(sup, eps) : le(sup, eps));
-  return match(def)
+export function settlesAfter(definition: SeqDef, eps: Q, l: number): boolean {
+  const ok = (sup: Q, isHit: boolean) => (isHit ? lt(sup, eps) : le(sup, eps));
+  return match(definition)
     .with({ kind: "const" }, () => true)
-    .with({ kind: "inv" }, (d) => ok(div(abs(P(d.b)), pow(q(l + 2), d.p ?? 1)), false))
-    .with({ kind: "alt" }, (d) => ok(mul(abs(P(d.b)), add(q(1, l + 2), q(1, l + 3))), true))
+    .with({ kind: "inv" }, ({ b, p }) => ok(div(abs(P(b)), pow(q(l + 2), p ?? 1)), false))
+    .with({ kind: "alt" }, ({ b }) => ok(mul(abs(P(b)), add(q(1, l + 2), q(1, l + 3))), true))
     .with({ kind: "geo" }, (d) => {
-      const r = P(d.q);
-      const far = mul(abs(P(d.b)), pow(abs(r), l + 1));
-      return lt(r, q(0)) ? ok(mul(far, add(q(1), abs(r))), true) : ok(far, false);
+      const rational = P(d.q);
+      const far = mul(abs(P(d.b)), pow(abs(rational), l + 1));
+      return lt(rational, q(0)) ? ok(mul(far, add(q(1), abs(rational))), true) : ok(far, false);
     })
-    .with({ kind: "flip" }, (d) => ok(abs(sub(P(d.a), P(d.b))), true))
-    .with({ kind: "dec" }, (d) => {
+    .with({ kind: "flip" }, ({ a, b }) => ok(abs(sub(P(a), P(b))), true))
+    .with({ kind: "dec" }, ({ up, r }) => {
       // Later turns lie in [f(ℓ+1), √r) (from above: in (√r, f(ℓ+1)]): the gap stays below |√r − f(ℓ+1)|.
-      const next = valueAt(def, l + 1);
-      if (!d.up) return le(q(d.r), mul(add(next, eps), add(next, eps)));
+      const next = valueAt(definition, l + 1);
+      if (!up) return le(q(r), mul(add(next, eps), add(next, eps)));
       const edge = sub(next, eps);
-      return cmp(edge, q(0)) <= 0 || le(mul(edge, edge), q(d.r));
+      return cmp(edge, q(0)) <= 0 || le(mul(edge, edge), q(r));
     })
     .exhaustive();
 }
 
 /** The earliest gate that works, or null when the tuning never settles within ε. */
-export const firstGate = (def: SeqDef, eps: Q, upTo = 400): number | null =>
-  find(range(0, upTo), (l) => settlesAfter(def, eps, l)) ?? null;
+export const firstGate = (definition: SeqDef, eps: Q, upTo = 400): number | null =>
+  find(range(0, upTo), (l) => settlesAfter(definition, eps, l)) ?? null;
 
 /**
  * A pair of turns after ℓ whose pitches differ by at least ε: the concrete
  * proof that the gate is too early. Neighbours for swinging tunings; for
  * creeping ones the first turn after the gate against a far enough turn.
  */
-export function witness(def: SeqDef, eps: Q, l: number): [number, number] | null {
-  if (settlesAfter(def, eps, l)) return null;
+export function witness(definition: SeqDef, eps: Q, l: number): [number, number] | null {
+  if (settlesAfter(definition, eps, l)) return null;
   const m = l + 1;
-  const far = find(range(l + 2, l + 4000), (n) => !lt(abs(sub(valueAt(def, m), valueAt(def, n))), eps));
+  const far = find(range(l + 2, l + 4000), (n) => !lt(abs(sub(valueAt(definition, m), valueAt(definition, n))), eps));
   return far === undefined ? null : [m, far];
 }

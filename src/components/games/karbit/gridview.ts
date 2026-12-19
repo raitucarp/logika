@@ -14,62 +14,68 @@ import type { Labels } from "./types";
 export type Look = "on" | "off" | "blank" | "bad";
 
 export interface CellView {
-  text: string;
-  look: Look;
+  readonly text: string;
+  readonly look: Look;
   /** A diagonal cell (row k, place k) of a list. */
-  ring: boolean;
+  readonly hasRing: boolean;
 }
 
 export interface RowView {
-  head: string;
-  cells: CellView[];
+  readonly head: string;
+  readonly cells: CellView[];
   /** The row being fired now. */
-  current: boolean;
+  readonly isCurrent: boolean;
 }
 
 /** The volley in play: what fired, what is judged, and whether it is already clean. */
 export interface Live {
-  fired: boolean[];
-  judged: boolean[];
-  solved: boolean;
+  readonly fired: boolean[];
+  readonly judged: boolean[];
+  readonly isSolved: boolean;
 }
 
 const solvedCells = (bits: boolean[], ring = -1): CellView[] =>
-  map(bits, (b, i) => ({ text: b ? "1" : "0", look: b ? "on" : "off", ring: i === ring }));
+  map(bits, (isOtherTrue, index) => ({ text: isOtherTrue ? "1" : "0", look: isOtherTrue ? "on" : "off", hasRing: index === ring }));
 
-const blankCells = (w: number, ring = -1): CellView[] => times(w, (i) => ({ text: "", look: "blank", ring: i === ring }));
+const blankCells = (width: number, ring = -1): CellView[] => times(width, (index) => ({ text: "", look: "blank", hasRing: index === ring }));
 
 /** A row as it is being fired: fired cannons read 1, judged silent ones 0; mistakes show as "bad". */
 const liveCells = (want: boolean[], live: Live, ring = -1): CellView[] =>
-  map(want, (b, i): CellView => {
-    const at = { ring: i === ring };
-    if (live.fired[i]) return { text: "1", look: b ? "on" : "bad", ...at };
-    if (live.judged[i]) return { text: "0", look: b ? "bad" : "off", ...at };
+  map(want, (isOtherTrue, index): CellView => {
+    const at = { hasRing: index === ring };
+    if (live.fired[index]) return { text: "1", look: isOtherTrue ? "on" : "bad", ...at };
+    if (live.judged[index]) return { text: "0", look: isOtherTrue ? "bad" : "off", ...at };
     return { text: "", look: "blank", ...at };
   });
 
-export function gridRows(ex: Expanded, labels: Labels, w: number, start: number, at: number, live: Live): RowView[] {
-  const gi = gridRoundOf(ex.rounds, at);
-  const round = ex.rounds[gi];
+export function gridRows(expanded: Expanded, labels: Labels, width: number, start: number, at: number, live: Live): RowView[] {
+  const { headRecord, headSent } = labels;
+  const { rounds, lists } = expanded;
+  const gi = gridRoundOf(rounds, at);
+  const round = rounds[gi];
   if (!round || round.kind !== "salvo") return [];
-  const playing = gi === at && !live.solved;
-  const record = (bits: boolean[], ring = -1) => (playing ? liveCells(bits, live, ring) : solvedCells(bits, ring));
+  const isPlaying = gi === at && !live.isSolved;
+  const record = (bits: boolean[], ring = -1) => (isPlaying ? liveCells(bits, live, ring) : solvedCells(bits, ring));
   return match(round.grid)
-    .with({ mode: "satu" }, () => [{ head: labels.headRecord, cells: record(round.want), current: true }])
-    .with({ mode: "pola" }, (g) => [
-      { head: labels.headSent, cells: solvedCells(ruleBits(g.rule, w, start)), current: false },
-      { head: labels.headRecord, cells: record(round.want), current: true },
+    .with({ mode: "satu" }, () => [{ head: headRecord, cells: record(round.want), isCurrent: true }])
+    .with({ mode: "pola" }, ({ rule }) => [
+      { head: headSent, cells: solvedCells(ruleBits(rule, width, start)), isCurrent: false },
+      { head: headRecord, cells: record(round.want), isCurrent: true },
     ])
     .with({ mode: "daftar" }, (g) => {
-      const list = ex.lists[g.list];
-      const diagonal = g.row === null;
-      const rows = map(list?.rows ?? [], (row, k): RowView => {
-        const bits = ruleBits(row.rule, w, start);
-        const ring = diagonal ? k : -1;
-        const cells = k === g.row ? record(bits) : diagonal || k < (g.row ?? 0) ? solvedCells(bits, ring) : blankCells(w, ring);
-        return { head: listHead(labels, list, k), cells, current: k === g.row };
+      const { row } = g;
+      const list = lists[g.list];
+      const isDiagonal = row === null;
+      const rows = map(list?.rows ?? [], ({ rule }, index): RowView => {
+        const bits = ruleBits(rule, width, start);
+        const ring = isDiagonal ? index : -1;
+        const cells = match(index)
+          .when(() => index === row, () => record(bits))
+          .when(() => isDiagonal || index < (row ?? 0), () => solvedCells(bits, ring))
+          .otherwise(() => blankCells(width, ring));
+        return { head: listHead(labels, list, index), cells, isCurrent: index === row };
       });
-      const flip = { head: list?.diagHead ?? "", cells: diagonal ? record(round.want) : blankCells(w), current: diagonal };
+      const flip = { head: list?.diagHead ?? "", cells: isDiagonal ? record(round.want) : blankCells(width), isCurrent: isDiagonal };
       return [...rows, flip];
     })
     .exhaustive();

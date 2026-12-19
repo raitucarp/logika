@@ -17,62 +17,64 @@ import type { Labels } from "./types";
  * or the letter's rows and texts change.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (t) => measure(t, size))) ?? 0;
+const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
 
 /** Width of an entry chip at text scale 1 (measured, then freed). */
 function chipWidth(glyph: string | undefined, text: string) {
-  const s = makeGlyphChip(glyph, text, SIZE.entry, { color: "#000", background: "#fff", border: "#000" });
-  s.material.map?.dispose();
-  s.material.dispose();
-  return s.scale.x;
+  const glyphChip = makeGlyphChip(glyph, text, SIZE.entry, { color: "#000", background: "#fff", border: "#000" });
+  glyphChip.material.map?.dispose();
+  glyphChip.material.dispose();
+  return glyphChip.scale.x;
 }
 
-function dimsOf(labels: Labels, r: RoundInfo): Dims {
-  const text = deskText(r, labels);
+function dimsOf(labels: Labels, round: RoundInfo): Dims {
+  const { spec, name, glyph } = round;
+  const { emptyEntry, ujiSign, mustahilSign } = labels;
+  const text = deskText(round, labels);
   return {
-    name: widest(map(r.spec.signs, r.name), SIZE.name),
-    spell: widest(map(r.spec.spellings, r.name), SIZE.spell),
-    entry: Math.max(chipWidth(undefined, labels.emptyEntry), max(map(r.spec.signs, (x) => chipWidth(r.glyph(x), r.name(x)))) ?? 0),
+    name: widest(map(spec.signs, name), SIZE.name),
+    spell: widest(map(spec.spellings, name), SIZE.spell),
+    entry: Math.max(chipWidth(undefined, emptyEntry), max(map(spec.signs, (sign) => chipWidth(glyph(sign), name(sign)))) ?? 0),
     board: Math.max(widest([text.title], SIZE.title), widest([text.sub, text.line], SIZE.line)),
-    button: widest([labels.ujiSign, labels.mustahilSign], SIZE.button),
-    signs: r.spec.signs.length,
-    spellings: r.spec.spellings.length,
-    shift: r.spec.shift ?? 0,
-    endless: r.spec.endless ?? "none",
+    button: widest([ujiSign, mustahilSign], SIZE.button),
+    signs: spec.signs.length,
+    spellings: spec.spellings.length,
+    shift: spec.shift ?? 0,
+    endless: spec.endless ?? "none",
   };
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(dims: Dims, choice: PlanChoice, w: number, h: number, px: number): { plan: Plan; ppu: number } {
+function settle(dims: Dims, choice: PlanChoice, width: number, height: number, px: number): { plan: Plan; ppu: number } {
   const step = (k: number, left: number): { plan: Plan; ppu: number } => {
     const plan = makePlan(dims, { ...choice, k });
-    const ppu = viewFor(plan.box, w, h).ppu;
+    const ppu = viewFor(plan.box, width, height).ppu;
     const need = (px * 1.5) / (MIN_SIZE * ppu);
     return left <= 0 || need <= k ? { plan, ppu } : step(Math.max(k, need * 1.04), left - 1);
   };
   return step(1, 8);
 }
 
-const keyOf = (d: Dims) => JSON.stringify(d);
+const keyOf = (dimensions: Dims) => JSON.stringify(dimensions);
 
 export function createLayout(stage: IsoStage, labels: Labels, infos: RoundInfo[], place: (plan: Plan) => void) {
   const seen = { w: 0, h: 0, key: "" };
-  const dims = map(infos, (r) => dimsOf(labels, r));
+  const dims = map(infos, (round) => dimsOf(labels, round));
   const fit = (round: number) => {
     const { clientWidth: w, clientHeight: h } = stage.canvas;
-    const d = dims[round] ?? dims[0];
-    const key = keyOf(d);
+    const dim = dims[round] ?? dims[0];
+    const key = keyOf(dim);
     if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1 && key === seen.key)) return;
     Object.assign(seen, { w, h, key });
-    const tall = isTall(w, h);
-    const px = tall && w < 500 ? 12 : 14;
-    const choices: PlanChoice[] = tall
-      ? [{ k: 1, stagger: true, below: true }]
+    const isCurrentlyTall = isTall(w, h);
+    const px = isCurrentlyTall && w < 500 ? 12 : 14;
+    const choices: PlanChoice[] = isCurrentlyTall
+      ? [{ k: 1, isStagger: true, isBelow: true }]
       : [
-          { k: 1, stagger: false, below: false },
-          { k: 1, stagger: false, below: true },
+          { k: 1, isStagger: false, isBelow: false },
+          { k: 1, isStagger: false, isBelow: true },
         ];
-    const best = maxBy(map(choices, (c) => settle(d, c, w, h, px)), "ppu") ?? settle(d, choices[0], w, h, px);
+    const best = maxBy(map(choices, (planChoice) => settle(dim, planChoice, w, h, px)), "ppu") ?? settle(dim, choices[0], w, h, px);
     place(best.plan);
     applyView(stage, viewFor(best.plan.box, w, h), w, h);
   };

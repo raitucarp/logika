@@ -14,41 +14,43 @@ import { PROPS, type Labels, type Prop, type Spec } from "./types";
  * last stamps (and the hovered badge row), the spool and the hover marker.
  */
 export function createView(spec: Spec, labels: Labels, scene: Scene) {
-  const ids = map(spec.stalls, "id");
+  const { inspector, reject, board, ribbons, spool } = scene;
+  const { stalls, contracts, hints } = spec;
+  const ids = map(stalls, "id");
 
-  const where = (t: Target): THREE.Vector3 | null =>
-    match(t)
+  const where = (target: Target): THREE.Vector3 | null =>
+    match(target)
       .with({ stall: P.string }, ({ stall }) => scene.stalls.get(stall)?.group.position.clone() ?? null)
-      .with({ action: "check" }, () => scene.inspector.group.position.clone())
-      .with({ action: "reject" }, () => scene.reject.group.position.clone())
+      .with({ action: "check" }, () => inspector.group.position.clone())
+      .with({ action: "reject" }, () => reject.group.position.clone())
       .otherwise(() => null);
 
   /** The board rebuilds its rows only when the contract or the stamps change. */
   const syncBoard = (state: SessionState) => {
-    const c = contractOf(spec, state);
-    const demand = (p: Prop): Demand =>
-      match(c.badges[p])
+    const contract = contractOf(spec, state);
+    const demand = (prop: Prop): Demand =>
+      match(contract.badges[prop])
         .with(true, () => "must" as const)
         .with(false, () => "not" as const)
         .otherwise(() => "idle" as const);
-    scene.board.set({
-      head: fill(labels.contractHead, { merchant: c.merchant, i: state.contract + 1, n: spec.contracts.length }),
-      notes: boardNotes(labels, c),
+    board.set({
+      head: fill(labels.contractHead, { merchant: contract.merchant, i: state.contract + 1, n: contracts.length }),
+      notes: boardNotes(labels, contract),
       demands: fromPairs(map(PROPS, (p) => [p, demand(p)])) as Record<Prop, Demand>,
       stamps: state.stamps,
     });
-    scene.board.setHover(state.hover?.badge ?? null);
+    board.setHover(state.hover?.badge ?? null);
   };
 
   const sync = (state: SessionState) => {
-    const c = contractOf(spec, state);
-    scene.stalls.forEach((s, id) => s.setSelected(state.from === id && !state.done));
-    const ghosts = spec.hints && !state.done && !c.impossible ? obligations(ids, c, state.laid) : [];
-    scene.ribbons.sync({ laid: state.laid, fixed: c.fixed ?? [], ghosts, banned: c.banned ?? [], contract: state.contract });
+    const contract = contractOf(spec, state);
+    scene.stalls.forEach(({ setSelected }, id) => setSelected(state.from === id && !state.isDone));
+    const ghosts = hints && !state.isDone && !contract.impossible ? obligations(ids, contract, state.laid) : [];
+    ribbons.sync({ laid: state.laid, fixed: contract.fixed ?? [], ghosts, banned: contract.banned ?? [], contract: state.contract });
     syncBoard(state);
-    scene.spool.setLeft(c.budget - state.laid.length);
+    spool.setLeft(contract.budget - state.laid.length);
     const at = state.hover ? where(state.hover) : null;
-    scene.hover.visible = !!at && !state.done;
+    scene.hover.visible = !!at && !state.isDone;
     if (at) scene.hover.position.set(at.x, at.y + (state.hover?.action ? 0.2 : 0.07), at.z);
     scene.hover.scale.setScalar(state.hover?.stall ? 1.35 : 1);
   };

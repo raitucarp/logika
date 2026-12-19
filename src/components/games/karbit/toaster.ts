@@ -12,16 +12,23 @@ const SHELL_SECONDS = 2;
 const holdFor = (text: string) => clamp(text.length / 14, 2.2, 9);
 
 interface Toast {
-  text: string;
-  tone: ToastTone;
+  readonly text: string;
+  readonly tone: ToastTone;
 }
 
-export function createToaster(emit: (e: GameEvent) => void) {
-  const now = { toast: null as Toast | null, left: 0, next: 0, queue: [] as Toast[] };
+interface ToasterNow {
+  toast: Toast | null;
+  left: number;
+  next: number;
+  queue: Toast[];
+}
 
-  const show = (t: Toast) => {
-    emit({ type: "toast", text: t.text, tone: t.tone });
-    Object.assign(now, { toast: t, left: holdFor(t.text), next: SHELL_SECONDS });
+export function createToaster(emit: (gameEvent: GameEvent) => void) {
+  const now: ToasterNow = { toast: null, left: 0, next: 0, queue: [] };
+
+  const show = (toast: Toast) => {
+    emit({ type: "toast", text: toast.text, tone: toast.tone });
+    Object.assign(now, { toast, left: holdFor(toast.text), next: SHELL_SECONDS });
   };
 
   const say = (text: string, tone: ToastTone) => {
@@ -34,10 +41,10 @@ export function createToaster(emit: (e: GameEvent) => void) {
     now.queue = [...now.queue, { text, tone }];
   };
 
-  const tick = (dt: number) => {
+  const tick = (deltaSeconds: number) => {
     if (now.left <= 0) return;
-    now.left -= dt;
-    now.next -= dt;
+    now.left -= deltaSeconds;
+    now.next -= deltaSeconds;
     const [head, ...rest] = now.queue;
     if (now.left <= 0 && head) {
       now.queue = rest;

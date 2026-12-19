@@ -2,68 +2,68 @@ import type { BankId, Build } from "./types";
 
 /** Game-wide wording keys of "Kedai Tepian Musi" (values live in the game JSON `labels`). */
 export interface Labels {
-  hudStop: string;
-  hudAsk: string;
-  hudMoves: string;
-  hudDesync: string;
-  hudTranslate: string;
-  hudCheck: string;
-  hudPatience: string;
+  readonly hudStop: string;
+  readonly hudAsk: string;
+  readonly hudMoves: string;
+  readonly hudDesync: string;
+  readonly hudTranslate: string;
+  readonly hudCheck: string;
+  readonly hudPatience: string;
   /** Bank names, and "{bank} · {set}" on each bank's sign. */
-  bank: Record<BankId, string>;
-  bankSign: string;
+  readonly bank: Record<BankId, string>;
+  readonly bankSign: string;
   /** The set each build makes, for the bank sign. */
-  buildSet: Record<Build, string>;
+  readonly buildSet: Record<Build, string>;
   /** Records on the rafts: "[{a}, {b}]", "{p : p < {x}}" and so on. */
-  slipText: string;
-  fracText: string;
-  cutText: string;
+  readonly slipText: string;
+  readonly fracText: string;
+  readonly cutText: string;
   /** A slip's own pair written as a set: "⟨{a}, {b}⟩ = {{{a}}, {{a}, {b}}}", and with the rival pairs ‖a, b‖. */
-  pairSet: string;
-  pairSetAlt: string;
+  readonly pairSet: string;
+  readonly pairSetAlt: string;
   /** Lamps of the real level: "∈ potongan √{s}", "< {root}…". */
-  cutIn: string;
-  cutOut: string;
-  decBelow: string;
-  decAbove: string;
+  readonly cutIn: string;
+  readonly cutOut: string;
+  readonly decBelow: string;
+  readonly decAbove: string;
   /** Goal signs. */
-  goal: Record<"eq" | "le" | "ge", string>;
-  goalBest: string;
-  goalDone: string;
+  readonly goal: Record<"eq" | "le" | "ge", string>;
+  readonly goalBest: string;
+  readonly goalDone: string;
   /** Automatic plaques. */
-  translatePlaque: string;
-  forgetPlaque: string;
-  claimPlaque: string;
-  repeatPlaque: string;
+  readonly translatePlaque: string;
+  readonly forgetPlaque: string;
+  readonly claimPlaque: string;
+  readonly repeatPlaque: string;
   /** Toasts. */
-  introRoute: string;
-  introPlain: string;
-  introAsk: string;
-  raftInfo: Record<Build, string>;
-  plainInfo: string;
-  full: string;
-  fullHint: string;
-  raw: string;
-  none: string;
-  translated: string;
-  translateIdle: string;
-  translatePlain: string;
-  tidyIdle: string;
-  forgetLocked: string;
-  forgetDone: string;
-  forgetIdle: string;
-  verifiedNow: string;
-  stopDone: string;
-  claimLow: string;
-  claimHigh: string;
-  claimGood: string;
-  claimNot: string;
-  claimGrid: string;
-  askWrong: string;
+  readonly introRoute: string;
+  readonly introPlain: string;
+  readonly introAsk: string;
+  readonly raftInfo: Record<Build, string>;
+  readonly plainInfo: string;
+  readonly full: string;
+  readonly fullHint: string;
+  readonly raw: string;
+  readonly none: string;
+  readonly translated: string;
+  readonly translateIdle: string;
+  readonly translatePlain: string;
+  readonly tidyIdle: string;
+  readonly forgetLocked: string;
+  readonly forgetDone: string;
+  readonly forgetIdle: string;
+  readonly verifiedNow: string;
+  readonly stopDone: string;
+  readonly claimLow: string;
+  readonly claimHigh: string;
+  readonly claimGood: string;
+  readonly claimNot: string;
+  readonly claimGrid: string;
+  readonly askWrong: string;
   /** Floating marks. */
-  floatDesync: string;
-  floatSame: string;
-  floatNotSame: string;
-  winNote: string;
-  lose: string;
+  readonly floatDesync: string;
+  readonly floatSame: string;
+  readonly floatNotSame: string;
+  readonly winNote: string;
+  readonly lose: string;
 }

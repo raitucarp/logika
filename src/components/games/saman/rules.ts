@@ -10,10 +10,10 @@ import type { Assign, Contract, RoundKind } from "./types";
  */
 
 export interface Formation {
-  dancers: string[];
+  readonly dancers: string[];
   /** Unrolled mats: the codomain. */
-  mats: string[];
-  assign: Assign;
+  readonly mats: string[];
+  readonly assign: Assign;
 }
 
 export const formationOf = (dancers: string[], mats: string[], rolled: string[], assign: Assign): Formation => ({
@@ -23,36 +23,36 @@ export const formationOf = (dancers: string[], mats: string[], rolled: string[],
 });
 
 /** Dancers whose sashes end on mat m (its preimage). */
-export const onMat = (f: Formation, m: string) => filter(f.dancers, (d) => f.assign[d] === m);
+export const onMat = (formation: Formation, m: string) => filter(formation.dancers, (dancer) => formation.assign[dancer] === m);
 /** Dancers not yet on an unrolled mat (f is not yet a function into the mats). */
-export const unplaced = (f: Formation) => filter(f.dancers, (d) => !includes(f.mats, f.assign[d]));
+export const unplaced = (formation: Formation) => filter(formation.dancers, (dancer) => !includes(formation.mats, formation.assign[dancer]));
 /** Witnesses that f is not surjective: mats nobody lands on. */
-export const emptyMats = (f: Formation) => filter(f.mats, (m) => onMat(f, m).length === 0);
+export const emptyMats = (formation: Formation) => filter(formation.mats, (mat) => onMat(formation, mat).length === 0);
 /** Witnesses that f is not injective: mats two or more dancers share. */
-export const sharedMats = (f: Formation) => filter(f.mats, (m) => onMat(f, m).length >= 2);
+export const sharedMats = (formation: Formation) => filter(formation.mats, (mat) => onMat(formation, mat).length >= 2);
 
-export const isSurjective = (f: Formation) => emptyMats(f).length === 0;
-export const isInjective = (f: Formation) => sharedMats(f).length === 0;
-export const isBijective = (f: Formation) => unplaced(f).length === 0 && isSurjective(f) && isInjective(f);
+export const isSurjective = (formation: Formation) => emptyMats(formation).length === 0;
+export const isInjective = (formation: Formation) => sharedMats(formation).length === 0;
+export const isBijective = (formation: Formation) => unplaced(formation).length === 0 && isSurjective(formation) && isInjective(formation);
 
 /** Does a complete formation keep the contract? */
-export const meets = (c: Contract, f: Formation) =>
-  match(c)
-    .with("surjektif", () => isSurjective(f))
-    .with("injektif", () => isInjective(f))
-    .with("bijektif", () => isSurjective(f) && isInjective(f))
+export const meets = (contract: Contract, formation: Formation) =>
+  match(contract)
+    .with("surjektif", () => isSurjective(formation))
+    .with("injektif", () => isInjective(formation))
+    .with("bijektif", () => isSurjective(formation) && isInjective(formation))
     .exhaustive();
 
 /** Which witnesses the contract cares about (an injective formation may leave mats empty). */
-export const caresAbout = (c: Contract) => ({ empty: c !== "injektif", shared: c !== "surjektif" });
+export const caresAbout = (contract: Contract) => ({ isEmptyCase: contract !== "injektif", isShared: contract !== "surjektif" });
 
 export interface Moves {
-  kind: RoundKind;
-  contract?: Contract;
-  gulung: boolean;
-  kunci: boolean;
+  readonly kind: RoundKind;
+  readonly contract?: Contract;
+  readonly gulung: boolean;
+  readonly kunci: boolean;
   /** Every mat of the round, rolled ones included. */
-  all: string[];
+  readonly all: string[];
 }
 
 /**
@@ -62,20 +62,21 @@ export interface Moves {
  * dancers: rolling the empty mats always yields a surjection onto the
  * range, but no mat ever separates two dancers who share it.
  */
-export function possible(m: Moves, f: Formation): boolean {
-  const n = f.dancers.length;
-  const room = m.gulung ? m.all.length : f.mats.length;
-  return match(m.kind)
+export function possible(moves: Moves, formation: Formation): boolean {
+  const { gulung, all, kind, contract, kunci } = moves;
+  const n = formation.dancers.length;
+  const room = gulung ? all.length : formation.mats.length;
+  return match(kind)
     .with("saksi", () => true)
-    .with("balik", () => isBijective(f))
+    .with("balik", () => isBijective(formation))
     .with("atur", () =>
-      match({ c: m.contract ?? "bijektif", kunci: m.kunci, gulung: m.gulung })
+      match({ c: contract ?? "bijektif", kunci, gulung })
         .with({ kunci: true, gulung: true, c: "surjektif" }, () => true)
-        .with({ kunci: true, gulung: true }, () => isInjective(f))
-        .with({ kunci: true }, ({ c }) => unplaced(f).length === 0 && meets(c, f))
-        .with({ c: "surjektif" }, () => n >= (m.gulung ? 1 : f.mats.length))
+        .with({ kunci: true, gulung: true }, () => isInjective(formation))
+        .with({ kunci: true }, ({ c }) => unplaced(formation).length === 0 && meets(c, formation))
+        .with({ c: "surjektif" }, () => n >= (gulung ? 1 : formation.mats.length))
         .with({ c: "injektif" }, () => n <= room)
-        .with({ c: "bijektif" }, () => (m.gulung ? n <= room && n >= 1 : n === f.mats.length))
+        .with({ c: "bijektif" }, () => (gulung ? n <= room && n >= 1 : n === formation.mats.length))
         .exhaustive()
     )
     .exhaustive();
@@ -88,38 +89,39 @@ export function possible(m: Moves, f: Formation): boolean {
  * and leftover empty mats are filled or rolled; when empty mats run out,
  * rolled ones are unrolled first.
  */
-export function fewestMoves(m: Moves, f: Formation): number {
-  const u = unplaced(f).length;
-  const e = emptyMats(f).length;
-  const need = u + sumBy(f.mats, (mat) => Math.max(0, onMat(f, mat).length - 1));
-  if (m.kind !== "atur") return 0;
-  return match({ c: m.contract ?? "bijektif", kunci: m.kunci })
+export function fewestMoves(moves: Moves, formation: Formation): number {
+  const { kind, contract, kunci, gulung } = moves;
+  const u = unplaced(formation).length;
+  const e = emptyMats(formation).length;
+  const need = u + sumBy(formation.mats, (mat) => Math.max(0, onMat(formation, mat).length - 1));
+  if (kind !== "atur") return 0;
+  return match({ c: contract ?? "bijektif", kunci })
     .with({ kunci: true, c: "injektif" }, () => 0)
-    .with({ kunci: true }, () => (m.gulung ? e : 0))
-    .with({ c: "surjektif" }, () => u + Math.max(0, e - u) + (u > 0 && f.mats.length === 0 ? 1 : 0))
+    .with({ kunci: true }, () => (gulung ? e : 0))
+    .with({ c: "surjektif" }, () => u + Math.max(0, e - u) + (u > 0 && formation.mats.length === 0 ? 1 : 0))
     .with({ c: "injektif" }, () => need + Math.max(0, need - e))
     .with({ c: "bijektif" }, () => (need <= e ? e : 2 * need - e))
     .exhaustive();
 }
 
 /** A mat that proves a flaw: empty (not surjective) or shared (not injective). */
-export const isWitness = (f: Formation, m: string) => includes(emptyMats(f), m) || includes(sharedMats(f), m);
+export const isWitness = (formation: Formation, m: string) => includes(emptyMats(formation), m) || includes(sharedMats(formation), m);
 
 /** Flaws of a chant's formation that the marks have not yet shown. */
-export function unshown(f: Formation, marks: string[]) {
-  const empty = emptyMats(f);
-  const shared = sharedMats(f);
+export function unshown(formation: Formation, marks: string[]) {
+  const empty = emptyMats(formation);
+  const shared = sharedMats(formation);
   return {
-    empty: empty.length > 0 && !some(marks, (m) => includes(empty, m)) ? empty : [],
-    shared: shared.length > 0 && !some(marks, (m) => includes(shared, m)) ? shared : [],
+    empty: empty.length > 0 && !some(marks, (mark) => includes(empty, mark)) ? empty : [],
+    shared: shared.length > 0 && !some(marks, (mark) => includes(shared, mark)) ? shared : [],
   };
 }
 
-export const allShown = (f: Formation, marks: string[]) => every(unshown(f, marks), (list) => list.length === 0);
+export const allShown = (formation: Formation, marks: string[]) => every(unshown(formation, marks), (list) => list.length === 0);
 
 /** Stars from waste: moves beyond par, late bars, and two for every mistake. */
 export const starsFor = (extra: number, late: number, mistakes: number): 1 | 2 | 3 =>
   match(extra + late + 2 * mistakes)
-    .when((w) => w <= 1, () => 3 as const)
-    .when((w) => w <= 4, () => 2 as const)
+    .when((width) => width <= 1, () => 3 as const)
+    .when((width) => width <= 4, () => 2 as const)
     .otherwise(() => 1 as const);

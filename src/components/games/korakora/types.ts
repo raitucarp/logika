@@ -30,82 +30,82 @@ export type RuleKey =
   | "single" | "empty" | "card" | "least" | "bin";
 
 export interface FleetSpec {
-  kind: SetKind;
+  readonly kind: SetKind;
   /** The drawn boats of the island, which are also the names of its berths, in quay order. */
-  items: string[];
+  readonly items: string[];
   /** Boat lengths 1–3 (default 1). */
-  size?: number[];
+  readonly size?: number[];
   /** Berth lengths 1–3 (default 3): a boat fits when its length is at most the berth's. */
-  berth?: number[];
+  readonly berth?: number[];
   /** Fading ghost slots before and after the drawn items: the fleet goes on without end. */
-  lead?: number;
-  trail?: number;
+  readonly lead?: number;
+  readonly trail?: number;
   /** The set's symbol on the island sign, e.g. "ℕ × ℕ". */
-  set: string;
+  readonly set: string;
 }
 
 /** The player berths boats by hand. `count` (an endless fleet): only the first boats. */
 export interface PlanStep {
-  kind: "plan";
-  side: Side;
+  readonly kind: "plan";
+  readonly side: Side;
   /** Moorings already made when the step opens (source, berth), perhaps with a collision. */
-  preset?: [string, string][];
-  count?: number;
+  readonly preset?: [string, string][];
+  readonly count?: number;
   /** Show the "impossible" plaque. */
-  claim?: boolean;
+  readonly claim?: boolean;
   /** Fewest moves that finish the step (checked by the scratch solver). */
-  par: number;
-  say?: string;
+  readonly par: number;
+  readonly say?: string;
 }
 
 /** A rule card: the rule, its sign, and why it works or fails for these fleets. */
 export interface Card {
-  rule: RuleKey;
-  sign: string;
-  why: string;
+  readonly rule: RuleKey;
+  readonly sign: string;
+  readonly why: string;
 }
 
 /** The player gives a rule for an endless fleet; the game sails the drawn boats by it. */
 export interface RuleStep {
-  kind: "rule";
-  side: Side;
-  cards: Card[];
+  readonly kind: "rule";
+  readonly side: Side;
+  readonly cards: Card[];
   /** Show the "impossible" plaque; `impossible`: it is the right answer (with `claimWhy`). */
-  claim?: boolean;
-  impossible?: boolean;
-  claimWhy?: string;
+  readonly claim?: boolean;
+  readonly impossible?: boolean;
+  readonly claimWhy?: string;
   /** Failed cards are explorations here, not mistakes. */
-  explore?: boolean;
-  say?: string;
+  readonly explore?: boolean;
+  readonly say?: string;
 }
 
 export type Verdict = "eq" | "less" | "more";
 
 /** The player names the verdict; `win` is said when it is right. */
 export interface PutusStep {
-  kind: "putus";
-  answer: Verdict;
-  win: string;
-  say?: string;
+  readonly kind: "putus";
+  readonly answer: Verdict;
+  readonly win: string;
+  readonly say?: string;
 }
 
 /** Bonus: follow each asked Ternate boat's chain back across the strait and choose its partner. */
 export interface ChainStep {
-  kind: "chain";
-  asks: string[];
-  say?: string;
+  readonly kind: "chain";
+  readonly asks: string[];
+  readonly say?: string;
 }
 
 export type Step = PlanStep | RuleStep | PutusStep | ChainStep;
 
 export interface Spec {
-  a: FleetSpec;
-  b: FleetSpec;
+  readonly a: FleetSpec;
+  readonly b: FleetSpec;
   /** Nona Ade's patience: every mistake costs one; the level is lost at zero. */
-  trust: number;
+  readonly trust: number;
   /** Wasted moves forgiven before stars drop. */
-  slack?: number;
+  readonly slack?: number;
   /** Plans already sailed when the level opens (the bonus). */
-  fixed?: Partial<Record<Side, RuleKey>>;
-  steps: Step[];
+  readonly fixed?: Partial<Record<Side, RuleKey>>;
+  readonly steps: Step[];
 }

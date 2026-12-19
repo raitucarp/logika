@@ -12,6 +12,15 @@ import { dropObject, label } from "./sprites";
 import type { Labels, Spec } from "./types";
 import { addAll } from "@/lib/three-add";
 
+interface SceneLayer {
+  plan: Plan | null;
+  built: THREE.Object3D[];
+  pieces: Pieces | null;
+  shed: ShedView | null;
+  scenery: ReturnType<typeof buildScenery> | null;
+  readonly crates: Map<string, CrateMesh>;
+}
+
 /**
  * Builds the hall for one level: scenery, floor, fixed pieces, the shed,
  * the plaques, Wahyu, the hover ring, the glowing strip that shows a whole
@@ -39,18 +48,18 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   addAll(site, wahyu, hover, lane, hint);
   const plaques = createPlaques(site, palette);
 
-  const layer = {
-    plan: null as Plan | null,
-    built: [] as THREE.Object3D[],
-    pieces: null as Pieces | null,
-    shed: null as ShedView | null,
-    scenery: null as ReturnType<typeof buildScenery> | null,
+  const layer: SceneLayer = {
+    plan: null,
+    built: [],
+    pieces: null,
+    shed: null,
+    scenery: null,
     crates: new Map<string, CrateMesh>(),
   };
 
   const place = (plan: Plan) => {
     layer.built.forEach(dropObject);
-    layer.crates.forEach((c) => dropObject(c.group));
+    layer.crates.forEach(({ group }) => dropObject(group));
     layer.crates.clear();
     const scenery = buildScenery(spec, palette);
     const floor = buildFloor(spec, labels, palette, plan.k);
@@ -63,12 +72,12 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
 
   /** A site point in world space (for effects added to the stage root). */
-  const world = (p: THREE.Vector3) => site.localToWorld(p.clone());
+  const world = (point: THREE.Vector3) => site.localToWorld(point.clone());
 
-  const tick = (dt: number, elapsed: number) => {
+  const tick = (deltaSeconds: number, elapsed: number) => {
     layer.scenery?.tick(elapsed);
-    layer.shed?.tick(dt, elapsed);
-    plaques.tick(dt, elapsed);
+    layer.shed?.tick(deltaSeconds, elapsed);
+    plaques.tick(deltaSeconds, elapsed);
   };
 
   return { site, wahyu, hover, lane, hint, plaques, layer, palette, place, world, tick };

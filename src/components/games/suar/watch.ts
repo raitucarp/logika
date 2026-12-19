@@ -15,19 +15,19 @@ import type { Pair } from "./types";
  * leaves accordingly. A lit right answer is written in the log: a pair of
  * the graph of f.
  */
-export function createWatch(f: Flow) {
-  const { labels, scene, state, truth, spec } = f;
-  const { palette } = f.stage;
-  const pointOf = (b: Boat, y: number) => scene.site.localToWorld(new THREE.Vector3(scene.laneX(b.lane), y, 0));
+export function createWatch(flow: Flow) {
+  const { labels, scene, state, truth, spec, stage, idle, toast, changed, mistake } = flow;
+  const { palette } = stage;
+  const pointOf = ({ lane }: Boat, y: number) => scene.site.localToWorld(new THREE.Vector3(scene.laneX(lane), y, 0));
 
   const select = (id: number) => {
-    if (!f.idle()) return;
-    const b = find(state.boats, { id });
-    if (!b || b.phase === "leaving") return;
-    if (b.phase === "sailing") return f.toast(fill(labels.notArrived, { x: b.spec.signal }), "info");
+    if (!idle()) return;
+    const boat = find(state.boats, { id });
+    if (!boat || boat.phase === "leaving") return;
+    if (boat.phase === "sailing") return toast(fill(labels.notArrived, { x: boat.spec.signal }), "info");
     state.selected = id;
-    f.toast(fill(labels.selected, { x: b.spec.signal }), "info");
-    f.changed();
+    toast(fill(labels.selected, { x: boat.spec.signal }), "info");
+    changed();
   };
 
   /** The next waiting boat (by channel), for Tab and the arrow keys. */
@@ -40,15 +40,15 @@ export function createWatch(f: Flow) {
 
   /** Why g(y) has no value: no signal is answered y, or several are. */
   const whyNoG = (y: string) => {
-    const from = filter(keys(truth), (x) => truth[x] === y);
+    const from = filter(keys(truth), (key) => truth[key] === y);
     return from.length ? fill(labels.whyManySources, { y, list: listOf(labels, from) }) : fill(labels.whyNoSource, { y });
   };
 
-  const message = (b: Boat, v: Verdict, want: string | null, got: string | null) => {
-    const s = b.spec.signal;
-    const why = spec.why?.[s] ?? "";
-    const vars = { x: s, y: s, want: want ?? "", got: got ?? "", why: b.spec.reverse ? whyNoG(s) : why };
-    return match([v, !!b.spec.reverse, got !== null] as const)
+  const message = (boat: Boat, verdict: Verdict, want: string | null, got: string | null) => {
+    const { signal } = boat.spec;
+    const why = spec.why?.[signal] ?? "";
+    const vars = { x: signal, y: signal, want: want ?? "", got: got ?? "", why: boat.spec.reverse ? whyNoG(signal) : why };
+    return match([verdict, !!boat.spec.reverse, got !== null] as const)
       .with(["right", false, true], () => fill(labels.rightReply, { ...vars, y: got ?? "" }))
       .with(["right", false, false], () => fill(labels.rightDark, vars))
       .with(["right", true, true], () => fill(labels.rightReverse, { ...vars, x: got ?? "" }))
@@ -64,38 +64,41 @@ export function createWatch(f: Flow) {
   };
 
   /** Sends a boat away with its outcome (and the lamp's beam at its channel). */
-  const release = (b: Boat, outcome: Outcome, given: string | null) => {
-    Object.assign(b, { phase: "leaving", t: 0, outcome, given });
-    state.flash = { lane: b.lane, lit: given !== null, at: state.clock };
-    if (state.selected === b.id) state.selected = null;
+  const release = (boat: Boat, outcome: Outcome, given: string | null) => {
+    const { lane, id } = boat;
+    Object.assign(boat, { phase: "leaving", t: 0, outcome, given });
+    state.flash = { lane, isLit: given !== null, at: state.clock };
+    if (state.selected === id) state.selected = null;
   };
 
   /** The lamp answers the current boat with `got` (a value of the dial, or null: keep dark). */
   const answer = (got: string | null) => {
-    if (!f.idle() || state.phase !== "watch") return;
-    const b = current(state);
-    if (!b) return f.toast(labels.noBoat, "info");
-    const want = wanted(truth, b.spec.signal, b.spec.reverse);
-    const v = judge(want, got);
-    const outcome = match(v)
+    if (!idle() || state.phase !== "watch") return;
+    const boat = current(state);
+    if (!boat) return toast(labels.noBoat, "info");
+    const want = wanted(truth, boat.spec.signal, boat.spec.reverse);
+    const verdict = judge(want, got);
+    const outcome = match(verdict)
       .with("right", (): Outcome => (got === null ? "anchor" : "safe"))
       .with("dark", (): Outcome => "back")
       .otherwise((): Outcome => "aground");
-    release(b, outcome, got);
-    const text = message(b, v, want, got);
-    if (v !== "right") return f.mistake(text, pointOf(b, 1.4), outcome === "aground");
-    const pair: Pair | null = got === null ? null : b.spec.reverse ? [got, b.spec.signal] : [b.spec.signal, got];
-    if (pair) state.lit = [...filter(state.lit, (p) => p[0] !== pair[0] || p[1] !== pair[1]), pair];
-    burst(f.stage, pointOf(b, 0.8), pair ? palette.gold : palette.paper, pair ? 26 : 12);
-    floatText(f.stage, pointOf(b, 1.5), pair ? pairText(labels, pair) : labels.floatDark, pair ? palette.gold : palette.paper);
-    f.toast(text, "good");
-    f.changed();
+    release(boat, outcome, got);
+    const text = message(boat, verdict, want, got);
+    if (verdict !== "right") return mistake(text, pointOf(boat, 1.4), outcome === "aground");
+    const { reverse, signal } = boat.spec;
+    const pairWith = (seen: string): Pair => (reverse ? [seen, signal] : [signal, seen]);
+    const pair = got === null ? null : pairWith(got);
+    if (pair) state.lit = [...filter(state.lit, (candidatePair) => candidatePair[0] !== pair[0] || candidatePair[1] !== pair[1]), pair];
+    burst(stage, pointOf(boat, 0.8), pair ? palette.gold : palette.paper, pair ? 26 : 12);
+    floatText(stage, pointOf(boat, 1.5), pair ? pairText(labels, pair) : labels.floatDark, pair ? palette.gold : palette.paper);
+    toast(text, "good");
+    changed();
   };
 
   /** Storm: a boat left waiting too long is driven onto the rocks. */
-  const drift = (b: Boat) => {
-    release(b, "aground", null);
-    f.mistake(fill(labels.driftAground, { x: b.spec.signal }), pointOf(b, 1.4), true);
+  const drift = (boat: Boat) => {
+    release(boat, "aground", null);
+    mistake(fill(labels.driftAground, { x: boat.spec.signal }), pointOf(boat, 1.4), true);
   };
 
   return { select, cycle, answer, drift };

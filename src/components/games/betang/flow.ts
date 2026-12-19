@@ -12,14 +12,14 @@ import { starsFor } from "./verdict";
 import type { Labels, Spec } from "./types";
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly alive: () => boolean;
 }
 
 /**
@@ -28,8 +28,8 @@ export interface FlowDeps {
  * refresh, the sliding door row, and how a round and the level end; the
  * actions live in edit.ts, run.ts and answer.ts.
  */
-export function createFlow(d: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit } = d;
+export function createFlow(deps: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, emit, alive } = deps;
   const { palette } = stage;
   const { plan } = scene;
   const round = () => roundOf(spec, state);
@@ -47,14 +47,14 @@ export function createFlow(d: FlowDeps) {
 
   const syncHover = () => {
     scene.doors.hot(state.hover?.door ?? null);
-    scene.board.highlight((u) => sameTarget(state.hover, { tile: u.tile as string, slot: u.slot as number, start: u.start as boolean, btn: u.btn as string, opt: u.opt as number, chip: u.chip as number }));
+    scene.board.highlight(({ tile, slot, start, btn, opt, chip }) => sameTarget(state.hover, { tile, slot, start, btn, opt, chip }));
   };
   const sync = () => {
-    const r = round();
-    const cell = r.kind === "program" ? controlRows(r, labels, plan.t, plan.board.innerW, measure).slotW : 0;
-    scene.board.showHead(headOf(r, state, labels, plan.shape));
-    scene.board.showRibbon(ribbonOf(r, state, labels, plan.ribbon));
-    scene.board.showControls(controlsOf(r, state, labels, cell));
+    const currentRound = round();
+    const cell = currentRound.kind === "program" ? controlRows(currentRound, labels, plan.t, plan.board.innerW, measure).slotW : 0;
+    scene.board.showHead(headOf(currentRound, state, labels, plan.shape));
+    scene.board.showRibbon(ribbonOf(currentRound, state, labels, plan.ribbon));
+    scene.board.showControls(controlsOf(currentRound, state, labels, cell));
     scene.doors.setTarget(houseTarget(spec, state));
     scene.doors.setCalled(new Set(state.called));
     syncHover();
@@ -63,30 +63,30 @@ export function createFlow(d: FlowDeps) {
     emit({ type: "hud", items: hudItems(spec, state, labels) });
     sync();
   };
-  const idle = () => !state.busy && !state.done;
+  const idle = () => !state.isBusy && !state.isDone;
 
   /** The door row slides so that `door` stands behind Tingang. */
-  const cam = { scroll: state.focus };
+  const camera = { scroll: state.focus };
   const glide = async (door: number, seconds: number) => {
-    const from = cam.scroll;
+    const from = camera.scroll;
     scene.body.face(Math.sign(door - from));
     scene.body.walking(door !== from);
-    await tween.to(cam, { scroll: door }, seconds, EASE.inOutCubic);
+    await tween.to(camera, { scroll: door }, seconds, EASE.inOutCubic);
     scene.body.walking(false);
     scene.body.face(0);
     state.focus = door;
   };
   const jump = (door: number) => {
-    cam.scroll = door;
+    camera.scroll = door;
     state.focus = door;
   };
-  const tick = () => scene.doors.scroll() !== cam.scroll && scene.scrollTo(cam.scroll);
+  const tick = () => scene.doors.scroll() !== camera.scroll && scene.scrollTo(camera.scroll);
 
   const lose = (reason: string) => {
-    if (state.done) return;
-    Object.assign(state, { done: true, busy: true });
+    if (state.isDone) return;
+    Object.assign(state, { isDone: true, isBusy: true });
     changed();
-    void tween.wait(1.1).then(() => d.alive() && emit({ type: "lose", reason }));
+    void tween.wait(1.1).then(() => alive() && emit({ type: "lose", reason }));
   };
 
   /** A mistake explained by the concept: one pelita goes out. */
@@ -99,12 +99,12 @@ export function createFlow(d: FlowDeps) {
     if (state.lamps <= 0) lose(fill(labels.loseLamps, { why }));
   };
 
-  const openRound = (i: number) => {
-    const r = spec.rounds[i];
-    Object.assign(state, { round: i, phase: r.kind === "judge" ? "judge" : "edit", program: [], start: 0, chips: [], tail: "wait", turns: {}, called: [], ask: null, passed: null, repeats: null, fails: 0, busy: false });
-    const first = r.kind === "program" ? r.starts[0] : undefined;
+  const openRound = (index: number) => {
+    const round = spec.rounds[index];
+    Object.assign(state, { round: index, phase: round.kind === "judge" ? "judge" : "edit", program: [], start: 0, chips: [], tail: "wait", turns: {}, called: [], ask: null, passed: null, repeats: null, fails: 0, isBusy: false });
+    const first = round.kind === "program" ? round.starts[0] : undefined;
     jump(typeof first === "number" ? first : 0);
-    toast(fill(labels.roundIntro, { title: r.title, n: i + 1, total: spec.rounds.length }), "info");
+    toast(fill(labels.roundIntro, { title: round.title, n: index + 1, total: spec.rounds.length }), "info");
     changed();
   };
 
@@ -115,30 +115,30 @@ export function createFlow(d: FlowDeps) {
   };
 
   const win = () => {
-    state.done = true;
+    state.isDone = true;
     changed();
     emit({ type: "win", stars: starsFor(state.mistakes, state.over), note: fill(labels.winNote, { mistakes: state.mistakes, over: state.over }) });
   };
 
   /** The round is done: a word (if any), a pause long enough to read `read`, then the next round or the win. */
-  const finishRound = (text: string | null, good = true, read = text) => {
-    if (state.done) return;
-    state.busy = true;
-    if (good) {
+  const finishRound = (text: string | null, isGood = true, read = text) => {
+    if (state.isDone) return;
+    state.isBusy = true;
+    if (isGood) {
       burst(stage, scene.doorWorld(state.focus), palette.gold, 26);
       floatText(stage, scene.doorWorld(state.focus).add(new THREE.Vector3(0, 0.6, 0)), labels.floatDone, palette.sage);
     }
-    if (text) toast(text, good ? "good" : "bad");
+    if (text) toast(text, isGood ? "good" : "bad");
     changed();
     const pause = Math.min(5.5, 1.6 + (read?.length ?? 0) * 0.02);
     void tween.wait(pause).then(() => {
-      if (!d.alive() || state.done) return;
+      if (!alive() || state.isDone) return;
       if (state.round + 1 >= spec.rounds.length) return win();
       openRound(state.round + 1);
     });
   };
 
-  return { stage, tween, spec, labels, scene, state, alive: d.alive, round, program, tiles, startValue, toast, note, changed, syncHover, idle, glide, jump, tick, lose, penalize, openRound, resume, finishRound };
+  return { stage, tween, spec, labels, scene, state, alive, round, program, tiles, startValue, toast, note, changed, syncHover, idle, glide, jump, tick, lose, penalize, openRound, resume, finishRound };
 }
 
 export type Flow = ReturnType<typeof createFlow>;

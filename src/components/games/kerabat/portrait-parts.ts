@@ -27,19 +27,21 @@ const PLAQUE_D = 1.0;
  * grey look marks them), so the grid never widens.
  */
 export function boardGrid(spec: Spec, labels: Labels, ui: number, measure: Measure, room: number, tallest = Infinity) {
+  const { ruleLine, ruleTitle, boardTitle, newsFooter } = labels;
+  const { testimonies, modulus } = spec;
   const [head, line, foot] = [txt(SIZE.head, ui), txt(SIZE.line, ui), txt(SIZE.footer, ui)];
-  const tests = spec.testimonies ?? [];
-  const lines = spec.modulus
-    ? [fill(labels.ruleLine, { n: spec.modulus })]
-    : map(tests, (t) => lineOf(labels, t));
-  const later = filter(tests, (t) => (t.after ?? 0) > 0).length;
+  const tests = testimonies ?? [];
+  const lines = modulus
+    ? [fill(ruleLine, { n: modulus })]
+    : map(tests, (testimony) => lineOf(labels, testimony));
+  const later = filter(tests, ({ after }) => (after ?? 0) > 0).length;
   const widths = [
-    measure(spec.modulus ? labels.ruleTitle : labels.boardTitle, head),
-    ...map(lines, (t) => measure(t, line)),
-    ...(later ? [measure(fill(labels.newsFooter, { n: later }), foot)] : []),
+    measure(modulus ? ruleTitle : boardTitle, head),
+    ...map(lines, (eachLine) => measure(eachLine, line)),
+    ...(later ? [measure(fill(newsFooter, { n: later }), foot)] : []),
   ];
   const pitch = (max(widths) ?? 1) + GAP;
-  const cells = 1 + (spec.modulus ? 1 : tests.length);
+  const cells = 1 + (modulus ? 1 : tests.length);
   const row = Math.max(head, line, foot) + 0.06;
   const heightOf = (cols: number) => Math.ceil(cells / cols) * row + 0.12;
   // As many columns as fit across, or (beside the houses) as few as keep the board no taller than `tallest`.
@@ -52,28 +54,25 @@ export function boardGrid(spec: Spec, labels: Labels, ui: number, measure: Measu
 
 type Item = "roof" | "elder" | "news" | "gate";
 
-interface Spot {
-  sx: number;
-  sy: number;
-}
-
 /** The thatcher (with the roof plaques under his sign), the elder, the crier and the stair, stacked in free cells. */
 export function serviceStacks(spec: Spec, labels: Labels, ui: number, measure: Measure) {
+  const { gateSign, approveSign, checkSign, newsSign, roofSign } = labels;
+  const { testimonies, declare, villagers } = spec;
   const sizes = { gate: txt(SIZE.gate, ui), elder: txt(SIZE.elder, ui), news: txt(SIZE.news, ui), roof: txt(SIZE.roof, ui) };
   const plaqueH = txt(SIZE.plaque, ui);
   const step = Math.max(plaqueH, ...Object.values(sizes)) + 0.07;
   const plaqueW = measure("6", plaqueH) + GAP;
-  const news = some(spec.testimonies ?? [], (t) => (t.after ?? 0) > 0);
-  const choices = spec.declare ? Math.min(spec.villagers.length, 6) : 0;
+  const hasNews = some(testimonies ?? [], ({ after }) => (after ?? 0) > 0);
+  const choices = declare ? Math.min(villagers.length, 6) : 0;
   const rowsOf = (item: Item) => (item === "roof" ? 1 + Math.ceil(choices / 3) : 1);
   const width = Math.max(
-    measure(labels.gateSign, sizes.gate),
-    measure(isAudit(spec) ? labels.approveSign : labels.checkSign, sizes.elder),
-    news ? measure(fill(labels.newsSign, { n: 9 }), sizes.news) : 0,
-    measure(fill(labels.roofSign, { n: 9 }), sizes.roof),
+    measure(gateSign, sizes.gate),
+    measure(isAudit(spec) ? approveSign : checkSign, sizes.elder),
+    hasNews ? measure(fill(newsSign, { n: 9 }), sizes.news) : 0,
+    measure(fill(roofSign, { n: 9 }), sizes.roof),
     3 * plaqueW
   );
-  const items: Item[] = ["roof", "elder", ...(news ? (["news"] as const) : []), "gate"];
+  const items: Item[] = ["roof", "elder", ...(hasNews ? (["news"] as const) : []), "gate"];
 
   /** Plaque k under the thatcher's sign, in rows of three (local to the thatcher). */
   const plaque = (k: number) => {
@@ -84,19 +83,20 @@ export function serviceStacks(spec: Spec, labels: Labels, ui: number, measure: M
   /** Stacks the items from `top` down in the free cells (centred at `cells`); one cell takes all, three split them. */
   const place = (cells: number[], top: number) => {
     const groups = match(cells.length)
+      .returnType<Item[][]>()
       .with(1, () => [items])
       .with(2, () => [items.slice(0, 2), items.slice(2)])
-      .otherwise(() => [["roof"], ["elder"], items.slice(2)] as Item[][]);
+      .otherwise(() => [["roof"], ["elder"], items.slice(2)]);
     const xs = cells.slice(-groups.length);
     const spots = flatMap(zip(groups, xs), ([group = [], sx = 0]) => {
-      const starts = map(group, (_, k) => sumBy(group.slice(0, k), rowsOf));
-      return map(group, (item, k) => {
-        const tag = top - step / 2 - starts[k] * step;
+      const starts = map(group, (_, index) => sumBy(group.slice(0, index), rowsOf));
+      return map(group, (item, index) => {
+        const tag = top - step / 2 - starts[index] * step;
         const last = tag - (rowsOf(item) - 1) * step - step / 2;
-        return { item, spot: { sx, sy: tag - RISE * TAGS[item] } as Spot, bottom: Math.min(last, tag - RISE * TAGS[item] - FRONT) };
+        return { item, spot: { sx, sy: tag - RISE * TAGS[item] }, bottom: Math.min(last, tag - RISE * TAGS[item] - FRONT) };
       });
     });
-    const spotOf = (item: Item) => spots.find((s) => s.item === item)?.spot ?? spots[spots.length - 1].spot;
+    const spotOf = (item: Item) => spots.find((spot) => spot.item === item)?.spot ?? spots[spots.length - 1].spot;
     return { gate: spotOf("gate"), roof: spotOf("roof"), news: spotOf("news"), elder: spotOf("elder"), bottom: min(map(spots, "bottom")) ?? top };
   };
 

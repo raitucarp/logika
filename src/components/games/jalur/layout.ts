@@ -16,7 +16,7 @@ import type { Call, Labels, Spec } from "./types";
  * px (12 on phones). Call `fit()` every frame; it only acts on a new size.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (t) => measure(t, size))) ?? 0;
+const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
 
 /** The longest halving work a call can show on the board. */
 function fullWork(spec: Spec, call: Call) {
@@ -28,46 +28,49 @@ function fullWork(spec: Spec, call: Call) {
 
 /** Every board the level may show, at its own sizes. */
 function deskWidth(spec: Spec, labels: Labels) {
-  const base: BoardView = { phase: "naik", item: 0, call: 0, typed: "", work: [], time: 999, tall: false };
+  const { board, race } = spec;
+  const base: BoardView = { phase: "naik", item: 0, call: 0, typed: "", work: [], time: 999, isTall: false };
   const views: BoardView[] = [
-    ...flatMap(range(spec.board?.rowers.length ?? 0), (item) => [{ ...base, item }, { ...base, item, typed: "99999" }]),
-    ...flatMap(spec.race?.calls ?? [], (c, call) => [
+    ...flatMap(range(board?.rowers.length ?? 0), (item) => [{ ...base, item }, { ...base, item, typed: "99999" }]),
+    ...flatMap(race?.calls ?? [], (otherCall, call) => [
       { ...base, phase: "pacu" as const, call },
-      { ...base, phase: "pacu" as const, call, tall: true },
-      { ...base, phase: "pacu" as const, call, typed: c.at === undefined ? "99999" : "0,000" },
-      { ...base, phase: "pacu" as const, call, work: fullWork(spec, c) },
+      { ...base, phase: "pacu" as const, call, isTall: true },
+      { ...base, phase: "pacu" as const, call, typed: otherCall.at === undefined ? "99999" : "0,000" },
+      { ...base, phase: "pacu" as const, call, work: fullWork(spec, otherCall) },
     ]),
     { ...base, phase: "selesai" },
   ];
-  const all = flatMap(views, (v) => {
-    const t = boardText(labels, spec, v);
+  const all = flatMap(views, (boardView) => {
+    const t = boardText(labels, spec, boardView);
     return [measure(t.title, SIZE.title), measure(t.big, SIZE.big), measure(t.sub, SIZE.sub)];
   });
   return max(all) ?? 0;
 }
 
 function dimsOf(spec: Spec, labels: Labels): Dims {
-  const small = map(KEYS.filter((k) => k.id !== "empty"), (k) => keyText(labels, k.id));
+  const { pairText, corner, pagePrev, pageNext, keyEmpty } = labels;
+  const { table } = spec;
+  const small = map(KEYS.filter(({ id }) => id !== "empty"), ({ id }) => keyText(labels, id));
   return {
-    item: measure(fill(labels.pairText, { n: "0", m: "00" }), SIZE.item),
+    item: measure(fill(pairText, { n: "0", m: "00" }), SIZE.item),
     num: measure("000", SIZE.num),
     cell: measure("000", SIZE.cell),
     head: measure("0", SIZE.head),
-    corner: measure(labels.corner, SIZE.head),
+    corner: measure(corner, SIZE.head),
     desk: deskWidth(spec, labels),
-    arrow: widest([labels.pagePrev, labels.pageNext], SIZE.arrow),
+    arrow: widest([pagePrev, pageNext], SIZE.arrow),
     key: widest(small, SIZE.key),
-    wideKey: measure(labels.keyEmpty, SIZE.key),
-    rows: spec.table.rows,
-    cols: spec.table.cols,
+    wideKey: measure(keyEmpty, SIZE.key),
+    rows: table.rows,
+    cols: table.cols,
   };
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(dims: Dims, choice: { tall: boolean; w: number }, w: number, h: number, px: number) {
+function settle(dims: Dims, choice: { readonly isTall: boolean; readonly w: number }, width: number, height: number, px: number) {
   const step = (k: number, left: number): { plan: Plan; text: number } => {
     const plan = makePlan(dims, { ...choice, k });
-    const ppu = viewFor(plan.box, w, h).ppu;
+    const ppu = viewFor(plan.box, width, height).ppu;
     const need = (px * 1.5) / (MIN_SIZE * ppu);
     return left <= 0 || need <= k ? { plan, text: (MIN_SIZE * k * ppu) / 1.5 } : step(Math.max(k, need * 1.04), left - 1);
   };
@@ -81,12 +84,12 @@ export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, place:
     const { clientWidth: w, clientHeight: h } = stage.canvas;
     if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1)) return;
     Object.assign(seen, { w, h });
-    const tall = isTall(w, h);
-    const px = tall && w < 500 ? 12 : 14;
+    const isCurrentlyTall = isTall(w, h);
+    const px = isCurrentlyTall && w < 500 ? 12 : 14;
     // The widest window whose text is large enough without blowing the text scale up (the boats would look tiny).
-    const tries = map(tall ? [8, 6, 5, 4, 3] : [10], (win) => settle(dims, { tall, w: win }, w, h, px));
-    const ok = filter(tries, (t) => t.text >= px - 0.05);
-    const plan = (find(ok, (t) => t.plan.k <= 1.35) ?? minBy(ok, (t) => t.plan.k) ?? maxBy(tries, "text") ?? tries[0]).plan;
+    const tries = map(isCurrentlyTall ? [8, 6, 5, 4, 3] : [10], (win) => settle(dims, { isTall: isCurrentlyTall, w: win }, w, h, px));
+    const ok = filter(tries, ({ text }) => text >= px - 0.05);
+    const plan = (find(ok, ({ plan }) => plan.k <= 1.35) ?? minBy(ok, ({ plan }) => plan.k) ?? maxBy(tries, "text") ?? tries[0]).plan;
     place(plan);
     applyView(stage, viewFor(plan.box, w, h), w, h);
   };

@@ -6,28 +6,28 @@ import type { Labels, Spec } from "./types";
 /** Dusk and the stream of villagers: an overflowing gate or nightfall ends the level. */
 
 export interface TimerDeps {
-  spec: Spec;
-  labels: Labels;
-  state: SessionState;
-  out: Outcome;
-  refresh: () => void;
-  changed: () => void;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly state: SessionState;
+  readonly out: Outcome;
+  readonly refresh: () => void;
+  readonly changed: () => void;
 }
 
 export function createTimers({ spec, labels, state, out, refresh, changed }: TimerDeps) {
-  const clock = (dt: number) => {
+  const clock = (deltaSeconds: number) => {
     if (state.time === null) return false;
     const before = floor(state.time);
-    state.time = Math.max(0, state.time - dt);
+    state.time = Math.max(0, state.time - deltaSeconds);
     if (floor(state.time) !== before) refresh();
     if (state.time > 0) return false;
     out.lose(labels.loseTime);
     return true;
   };
 
-  const arrivals = (dt: number) => {
+  const arrivals = (deltaSeconds: number) => {
     if (!spec.arrive || !state.pending.length || state.phase !== "place") return;
-    state.arriveIn -= dt;
+    state.arriveIn -= deltaSeconds;
     if (state.arriveIn > 0) return;
     const [next, ...rest] = state.pending;
     Object.assign(state, { gate: [...state.gate, next], pending: rest, arriveIn: spec.arrive });
@@ -35,9 +35,9 @@ export function createTimers({ spec, labels, state, out, refresh, changed }: Tim
     changed();
   };
 
-  const tick = (dt: number) => {
-    if (state.done || clock(dt)) return;
-    arrivals(dt);
+  const tick = (deltaSeconds: number) => {
+    if (state.isDone || clock(deltaSeconds)) return;
+    arrivals(deltaSeconds);
   };
 
   return { tick };

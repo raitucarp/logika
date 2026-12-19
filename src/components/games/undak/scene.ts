@@ -21,11 +21,18 @@ import type { Labels, Spec } from "./types";
  * (wide or tall composition, label size); a new look means a new scene.
  */
 
-const INKS = (p: GamePalette) => [p.soga, p.nila, p.gold, p.sage, p.clay, p.ink];
+const INKS = ({ soga, nila, gold, sage, clay, ink }: GamePalette) => [soga, nila, gold, sage, clay, ink];
+
+interface LayerState {
+  group: THREE.Group<THREE.Object3DEventMap>;
+  terraces: TerraceView[];
+  stones: Map<string, StoneView>;
+}
 
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, look: Look) {
+  const { plan } = look;
   const { palette, root } = stage;
-  const grid = look.plan.grid;
+  const { grid } = plan;
   const ext = extentsOf(spec, grid);
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
@@ -36,36 +43,36 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, look: Lo
   hover.visible = false;
   site.add(scenery.group, lontar.group, basket.group, gong.group, elder.group, hover);
 
-  const layer = { group: new THREE.Group(), terraces: [] as TerraceView[], stones: new Map<string, StoneView>() };
+  const layer: LayerState = { group: new THREE.Group(), terraces: [], stones: new Map<string, StoneView>() };
 
   /** Fresh terraces and stones for a round, resting in the yard. */
-  const setRound = (info: RoundInfo) => {
+  const setRound = ({ spec, label }: RoundInfo) => {
     dropObject(layer.group);
     const group = new THREE.Group();
-    const built = buildTerraces(info.spec.terraces, info.spec.width, ext, palette, (k) => fill(labels.terraceSign, { k }), look);
+    const built = buildTerraces(spec.terraces, spec.width, ext, palette, (terrace) => fill(labels.terraceSign, { k: terrace }), look);
     const inks = INKS(palette);
-    const stones = map(info.spec.stones, (s, i) => {
-      const view = makeStone(s.id, info.label(s.id), inks[i % inks.length], palette, look);
-      const spot = yardSpot(grid, i, info.spec.stones.length);
+    const stones = map(spec.stones, ({ id }, index) => {
+      const view = makeStone(id, label(id), inks[index % inks.length], palette, look);
+      const spot = yardSpot(grid, index, spec.stones.length);
       view.home.set(spot.x, 0.06, spot.z);
       view.group.position.copy(view.home);
       group.add(view.group);
-      return [s.id, view] as const;
+      return [id, view] as const;
     });
     group.add(built.group);
     site.add(group);
     Object.assign(layer, { group, terraces: built.terraces, stones: new Map(stones) });
-    basket.group.visible = info.spec.ledger === "close";
+    basket.group.visible = spec.ledger === "close";
   };
 
   /** Stones fall into the yard one after another (called after framing, which wants them at rest). */
-  const dropIn = () => [...layer.stones.values()].forEach((s, i) => (s.group.position.y = 2.2 + i * 0.25));
+  const dropIn = () => [...layer.stones.values()].forEach(({ group }, index) => (group.position.y = 2.2 + index * 0.25));
   /** Stones jump to where they belong (after a new look rebuilt the scene). */
-  const settle = () => layer.stones.forEach((s) => s.group.position.copy(s.home));
+  const settle = () => layer.stones.forEach(({ group, home }) => group.position.copy(home));
 
   /** Only the playable pieces and the planned composition are framed; scenery may be cropped. */
   const frameBox = () => {
-    const box = look.plan.box;
+    const { box } = plan;
     site.updateMatrixWorld(true);
     const corners = map(
       [
@@ -77,9 +84,9 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, look: Lo
     return screenBox([layer.group, lontar.group, basket.group, gong.group, elder.group], corners);
   };
 
-  const tick = (dt: number, elapsed: number) => {
-    gong.tick(dt);
-    layer.stones.forEach((s) => s.tick(dt, elapsed));
+  const tick = (deltaSeconds: number, elapsed: number) => {
+    gong.tick(deltaSeconds);
+    layer.stones.forEach(({ tick }) => tick(deltaSeconds, elapsed));
     elder.figure.rotation.y = Math.sin(elapsed * 0.7) * 0.25;
   };
 

@@ -1,4 +1,5 @@
 import { compact, fromPairs, map, range } from "lodash-es";
+import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
 import { blemishOf, codeOf, itemAt } from "./rules";
 import type { Labels, Spec } from "./types";
@@ -7,16 +8,16 @@ import type { Labels, Spec } from "./types";
 
 /** What a pointer (or the keyboard) can point at: a visible drawer slot, a tray cell or a button. */
 export interface Target {
-  slot?: number;
-  cell?: string;
-  button?: "prev" | "next" | "aman";
+  readonly slot?: number;
+  readonly cell?: string;
+  readonly button?: "prev" | "next" | "aman";
 }
 
 /** Drawers and cells lit after a move. */
 export interface Flash {
-  drawers: number[];
-  cells: string[];
-  tone: "good" | "bad";
+  readonly drawers: number[];
+  readonly cells: string[];
+  readonly tone: "good" | "bad";
 }
 
 export interface SessionState {
@@ -44,15 +45,15 @@ export interface SessionState {
   slow: number;
   gaps: number;
   extra: number;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
 /** The rack before the first step: drawers 0 … prefill − 1 filled by the zig-zag rule. */
 function prefilled(spec: Spec) {
   const codes = range(spec.prefill ?? 0);
-  const placed = fromPairs(map(codes, (c) => [c, [itemAt("zigzag", c) ?? ""]]));
-  const cells = fromPairs(map(codes, (c) => [itemAt("zigzag", c) ?? "", c]));
+  const placed = fromPairs(map(codes, (code) => [code, [itemAt("zigzag", code) ?? ""]]));
+  const cells = fromPairs(map(codes, (code) => [itemAt("zigzag", code) ?? "", code]));
   return { placed, cells };
 }
 
@@ -75,8 +76,8 @@ export function createState(spec: Spec): SessionState {
     slow: 0,
     gaps: 0,
     extra: 0,
-    busy: false,
-    done: false,
+    isBusy: false,
+    isDone: false,
   };
 }
 
@@ -90,20 +91,30 @@ export function knownCells(spec: Spec, cells: string[]) {
   })));
 }
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.slot === b.slot && a.cell === b.cell && a.button === b.button;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.slot === otherTarget.slot && target.cell === otherTarget.cell && target.button === otherTarget.button;
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const step = spec.steps[state.step];
+  const { hudStep, hudTrust, hudBlemish, hudLeft, hudGaps, hudSent, hudPatience } = labels;
+  const { steps, scheme } = spec;
+  const step = steps[state.step];
   const blemish = blemishOf(state);
   const timer = state.timer === null ? null : Math.ceil(state.timer);
   return compact([
-    { label: labels.hudStep, value: `${Math.min(state.step + 1, spec.steps.length)}/${spec.steps.length}` },
-    { label: labels.hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
-    { label: labels.hudBlemish, value: String(blemish), tone: blemish === 0 ? "good" : blemish <= 3 ? "warn" : "bad" },
-    step?.kind === "tata" ? { label: labels.hudLeft, value: String(step.items.length - state.item) } : null,
-    spec.scheme === "bebas" ? { label: labels.hudGaps, value: String(state.gaps), tone: state.gaps > 0 ? "warn" : "default" } : null,
-    step?.kind === "uji" ? { label: labels.hudSent, value: `${state.sent.length}/${step.par}`, tone: state.sent.length > step.par ? "warn" : "default" } : null,
-    timer === null ? null : { label: labels.hudPatience, value: String(timer), tone: timer <= 0 ? "bad" : timer <= 8 ? "warn" : "default" },
+    { label: hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
+    { label: hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
+    { label: hudBlemish, value: String(blemish), tone: match(blemish)
+      .returnType<"good" | "bad" | "default" | "warn" | undefined>()
+      .when(() => blemish === 0, () => "good")
+      .when(() => blemish <= 3, () => "warn")
+      .otherwise(() => "bad") },
+    step?.kind === "tata" ? { label: hudLeft, value: String(step.items.length - state.item) } : null,
+    scheme === "bebas" ? { label: hudGaps, value: String(state.gaps), tone: state.gaps > 0 ? "warn" : "default" } : null,
+    step?.kind === "uji" ? { label: hudSent, value: `${state.sent.length}/${step.par}`, tone: state.sent.length > step.par ? "warn" : "default" } : null,
+    timer === null ? null : { label: hudPatience, value: String(timer), tone: match(timer)
+      .returnType<"good" | "bad" | "default" | "warn" | undefined>()
+      .when(() => timer <= 0, () => "bad")
+      .when(() => timer <= 8, () => "warn")
+      .otherwise(() => "default") },
   ] satisfies (HudItem | null)[]);
 }

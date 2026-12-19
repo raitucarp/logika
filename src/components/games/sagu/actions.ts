@@ -13,96 +13,99 @@ import type { Travel } from "./travel";
  * visiting order), clear it, send it, refuse it, pick the pot a laid line
  * ends in, or answer Nelson's question about a laid line.
  */
-export function createActions(f: Flow, travel: Travel) {
-  const { spec, labels, stations, state, toast, changed } = f;
-  const judge = createJudge(f);
-  const orderOf = (r: OrderRun): Order => spec.orders[r.index];
+export function createActions(flow: Flow, travel: Travel) {
+  const { spec, labels, stations, state, toast, changed, title, autoChoose, hasPots, alive } = flow;
+  const judge = createJudge(flow);
+  const orderOf = ({ index }: OrderRun): Order => spec.orders[index];
   /** The chosen order if it waits on the board. */
   const open = () => {
-    const r = f.run();
-    return r && r.status === "open" && !state.done ? r : null;
+    const orderRun = flow.run();
+    return orderRun && orderRun.status === "open" && !state.isDone ? orderRun : null;
   };
-  const isLaid = (o: Order) => o.kind === "claim" || (o.kind === "make" && !!o.laid);
+  const isLaid = (order: Order) => order.kind === "claim" || (order.kind === "make" && !!order.laid);
 
   const choose = (index: number) => {
-    const r = state.runs[index];
-    if (!r || state.done || (r.status !== "open" && r.status !== "moving")) return;
-    if (r.status === "moving") return toast(labels.busyOrder, "info");
+    const run = state.runs[index];
+    if (!run || state.isDone || (run.status !== "open" && run.status !== "moving")) return;
+    if (run.status === "moving") return toast(labels.busyOrder, "info");
     state.chosen = index;
-    toast(fill(labels.chose, { n: index + 1, title: f.title(r) }), "info");
+    toast(fill(labels.chose, { n: index + 1, title: title(run) }), "info");
     changed();
   };
 
   const addStation = (id: string) => {
-    const r = open();
+    const orderRun = open();
     scene().stations[id]?.bump();
-    if (!r) return toast(f.run()?.status === "moving" ? labels.busyOrder : labels.needOrder, "info");
-    const o = orderOf(r);
-    if (isLaid(o)) return toast(o.kind === "claim" ? labels.lockedClaim : f.pots ? labels.locked : labels.lockedLaid, "info");
+    if (!orderRun) return toast(flow.run()?.status === "moving" ? labels.busyOrder : labels.needOrder, "info");
+    const order = orderOf(orderRun);
+    if (isLaid(order)) return toast(match(order)
+      .when(() => order.kind === "claim", () => labels.lockedClaim)
+      .when(() => hasPots, () => labels.locked)
+      .otherwise(() => labels.lockedLaid), "info");
     const most = spec.maxRoute ?? 3;
-    if (r.route.length >= most) return toast(fill(labels.full, { n: most }), "info");
-    r.route = [...r.route, id];
-    const rt = routeText(stations, r.route);
+    if (orderRun.route.length >= most) return toast(fill(labels.full, { n: most }), "info");
+    orderRun.route = [...orderRun.route, id];
+    const rt = routeText(stations, orderRun.route);
     const name = stations[id]?.name ?? id;
     toast(
-      spec.trace && o.kind === "make" ? fill(labels.addedTrace, { r: rt, trace: traceText(labels, stations, r.route, o.from) }) : fill(labels.added, { name, r: rt }),
+      spec.trace && order.kind === "make" ? fill(labels.addedTrace, { r: rt, trace: traceText(labels, stations, orderRun.route, order.from) }) : fill(labels.added, { name, r: rt }),
       "info"
     );
     changed();
   };
 
   const clear = () => {
-    const r = open();
-    if (!r || isLaid(orderOf(r))) return;
-    r.route = [];
-    toast(fill(labels.cleared, { n: r.index + 1 }), "info");
+    const orderRun = open();
+    if (!orderRun || isLaid(orderOf(orderRun))) return;
+    orderRun.route = [];
+    toast(fill(labels.cleared, { n: orderRun.index + 1 }), "info");
     changed();
   };
 
   /** Sends the chosen order's batches along its line (and judges what arrives). */
   const send = async (pick: string | null = null) => {
-    const r = open();
-    if (!r) return;
-    const o = orderOf(r);
-    const route = isLaid(o) && o.kind !== "line" ? routeOf(o.chain) : r.route;
+    const orderRun = open();
+    if (!orderRun) return;
+    const order = orderOf(orderRun);
+    const route = isLaid(order) && order.kind !== "line" ? routeOf(order.chain) : orderRun.route;
     if (!route.length) return toast(labels.emptyRoute, "info");
-    if (o.kind === "make" && o.laid && f.pots && pick === null) return toast(labels.locked, "info");
-    r.status = "moving";
-    if (o.kind !== "make") state.pots = Object.fromEntries((spec.pots ?? []).map((p) => [p, []]));
-    toast(fill(labels.sent, { n: r.index + 1, r: routeText(stations, route) }), "info");
-    f.autoChoose();
+    if (order.kind === "make" && order.laid && hasPots && pick === null) return toast(labels.locked, "info");
+    orderRun.status = "moving";
+    if (order.kind !== "make") state.pots = Object.fromEntries((spec.pots ?? []).map((pot) => [pot, []]));
+    toast(fill(labels.sent, { n: orderRun.index + 1, r: routeText(stations, route) }), "info");
+    autoChoose();
     changed();
     state.moving += 1;
-    const potOf = (v: string) => (f.pots && includes(spec.pots ?? [], v) ? v : null);
-    const outs = await travel.carryAll(o.kind === "make" ? [o.from] : o.from, route, potOf);
+    const potOf = (v: string) => (hasPots && includes(spec.pots ?? [], v) ? v : null);
+    const outs = await travel.carryAll(order.kind === "make" ? [order.from] : order.from, route, potOf);
     state.moving -= 1;
-    if (!f.alive() || state.done) return;
-    judge.outcome(r, route, outs, pick);
+    if (!alive() || state.isDone) return;
+    judge.outcome(orderRun, route, outs, pick);
   };
 
   const refuse = () => {
-    const r = open();
-    if (r) judge.refuse(r);
+    const orderRun = open();
+    if (orderRun) judge.refuse(orderRun);
   };
 
   /** Nelson's question: will the laid line keep the need? The line then runs to show the truth. */
-  const answer = (yes: boolean) => {
-    const r = open();
-    if (!r || orderOf(r).kind !== "claim") return;
-    judge.claim(r, yes);
+  const answer = (isYes: boolean) => {
+    const orderRun = open();
+    if (!orderRun || orderOf(orderRun).kind !== "claim") return;
+    judge.claim(orderRun, isYes);
     void send();
   };
 
   const pot = (p: string) => {
-    const r = open();
+    const orderRun = open();
     scene().pots[p]?.bump();
-    const o = r ? orderOf(r) : null;
-    if (!r || !o || o.kind !== "make" || !o.laid) return toast(fill(labels.notePot, { p, list: potList(p) }) + " " + labels.potNoOrder, "info");
+    const order = orderRun ? orderOf(orderRun) : null;
+    if (!orderRun || !order || order.kind !== "make" || !order.laid) return toast(fill(labels.notePot, { p, list: potList(p) }) + " " + labels.potNoOrder, "info");
     void send(p);
   };
 
   const potList = (p: string) => (state.pots[p]?.length ? state.pots[p].map((x) => itemText(labels, x)).join(labels.listJoin) : labels.none);
-  const scene = () => f.scene;
+  const scene = () => flow.scene;
 
   const button = (id: string) =>
     match(id)

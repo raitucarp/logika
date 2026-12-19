@@ -23,24 +23,25 @@ import { addAll } from "@/lib/three-add";
 export const SITE_TURN = Math.PI / 4;
 
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, plan: ShapedPlan) {
+  const { spots, k, potSpots, panelAt } = plan;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
   root.add(site);
 
   const scenery = buildScenery(plan, palette);
-  const stations = fromPairs(map(spec.stations, (st) => [st.id, makeStation(st, labels, palette, plan)]));
-  forEach(stations, (st, id) => st.group.position.set(plan.spots[id].x, 0, plan.spots[id].z));
+  const stations = fromPairs(map(spec.stations, (station) => [station.id, makeStation(station, labels, palette, plan)]));
+  forEach(stations, ({ group }, id) => group.position.set(spots[id].x, 0, spots[id].z));
   const jetty = makeJetty(palette);
   jetty.group.position.set(plan.jetty.x, 0, plan.jetty.z);
   const hasPots = !!spec.pots?.length;
   // With pots the dishes go to the pots, and the house would stand in their place.
-  const house = hasPots ? null : makeHouse(labels, palette, plan.k);
+  const house = hasPots ? null : makeHouse(labels, palette, k);
   house?.group.position.set(plan.house.x, 0, plan.house.z);
-  const pots = fromPairs(map(spec.pots ?? [], (p) => [p, makePot(p, labels, palette, plan)]));
-  forEach(pots, (pot, p) => pot.group.position.set(plan.potSpots[p].x, 0, plan.potSpots[p].z));
-  const panel = makePanel(palette, plan.k, plan.panel);
-  panel.group.position.set(plan.panelAt.x, plan.panelAt.y, plan.panelAt.z);
+  const pots = fromPairs(map(spec.pots ?? [], (pot) => [pot, makePot(pot, labels, palette, plan)]));
+  forEach(pots, ({ group }, p) => group.position.set(potSpots[p].x, 0, potSpots[p].z));
+  const panel = makePanel(palette, k, plan.panel);
+  panel.group.position.set(panelAt.x, panelAt.y, panelAt.z);
   const route = createRouteView(plan, palette, stations);
   const ring = makeMarker(palette.ink, 0.62);
   ring.visible = false;
@@ -58,9 +59,9 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, plan: Sh
     waiting.userData.key = key;
     [...waiting.children].forEach(dropObject);
     if (values.length === 0) return;
-    addAll(waiting, ...map(values, (v, i) => {
-      const item = makeItem(lookOf(v));
-      item.position.set(at.x - 0.15 + (i % 2) * 0.32, at.y, at.z - 0.25 + Math.floor(i / 2) * 0.32);
+    addAll(waiting, ...map(values, (value, index) => {
+      const item = makeItem(lookOf(value));
+      item.position.set(at.x - 0.15 + (index % 2) * 0.32, at.y, at.z - 0.25 + Math.floor(index / 2) * 0.32);
       return item;
     }));
   };
@@ -72,16 +73,16 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, plan: Sh
     ring.scale.setScalar(scale);
   };
 
-  const tick = (dt: number, elapsed: number) => {
-    scenery.tick(dt, elapsed);
-    forEach(stations, (st) => st.tick(dt, elapsed));
-    forEach(pots, (p) => p.tick(dt));
+  const tick = (deltaSeconds: number, elapsed: number) => {
+    scenery.tick(deltaSeconds, elapsed);
+    forEach(stations, ({ tick }) => tick(deltaSeconds, elapsed));
+    forEach(pots, ({ tick }) => tick(deltaSeconds));
     waiting.position.y = Math.sin(elapsed * 2) * 0.02;
     if (house) house.chief.rotation.y = Math.sin(elapsed * 0.5) * 0.4;
     jetty.nelson.rotation.y = Math.sin(elapsed * 1.1) * 0.6;
   };
 
-  const stationAt = mapValues(plan.spots, (s) => new THREE.Vector3(s.x, 0, s.z));
+  const stationAt = mapValues(spots, ({ x, z }) => new THREE.Vector3(x, 0, z));
   return { site, plan, palette, stations, pots, house, jetty, panel, route, tokens, stationAt, lookOf, showWaiting, markAt, tick };
 }
 

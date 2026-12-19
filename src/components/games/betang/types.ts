@@ -9,43 +9,43 @@ export type { Labels } from "./labels";
 
 /** The families invited in a round (a set of doors, possibly endless). */
 export type Target =
-  | { kind: "from"; from: number }
-  | { kind: "all"; except?: number[] }
-  | { kind: "step"; from: number; step: number }
-  | { kind: "square"; both?: boolean }
-  | { kind: "mult"; of: number[] }
-  | { kind: "set"; items: number[] };
+  | { readonly kind: "from"; readonly from: number }
+  | { readonly kind: "all"; readonly except?: number[] }
+  | { readonly kind: "step"; readonly from: number; readonly step: number }
+  | { readonly kind: "square"; readonly both?: boolean }
+  | { readonly kind: "mult"; readonly of: number[] }
+  | { readonly kind: "set"; readonly items: number[] };
 
 /** A ready calling list f(1), f(2), … kept by Tambi Ruhui (or proposed by Bue Itak). */
 export type ListRule =
-  | { kind: "linear"; a: number; b: number }
-  | { kind: "restart" }
-  | { kind: "cycle"; items: number[] };
+  | { readonly kind: "linear"; readonly a: number; readonly b: number }
+  | { readonly kind: "restart" }
+  | { readonly kind: "cycle"; readonly items: number[] };
 
 export interface ListSpec {
   /** Short name used in tiles and notes, e.g. "hulu". */
-  name: string;
-  rule: ListRule;
+  readonly name: string;
+  readonly rule: ListRule;
 }
 
 export type TileKind = "knock" | "right" | "left" | "cross" | "odd" | "take" | "drain";
 
 /** One instruction tile of Tingang's calling program. */
 export interface TileSpec {
-  id: string;
-  kind: TileKind;
+  readonly id: string;
+  readonly kind: TileKind;
   /** Text on the tile. */
-  text: string;
+  readonly text: string;
   /** Hover explanation. */
-  note: string;
+  readonly note: string;
   /** Doors to walk (right, left). */
-  n?: number;
+  readonly n?: number;
   /** List key (take, drain). */
-  list?: string;
+  readonly list?: string;
   /** Take: skip doors already called (the next value not yet called). */
-  fresh?: boolean;
+  readonly fresh?: boolean;
   /** Take: a door that is not invited is replaced by the chosen door (swap) or leaves the turn empty (hush). */
-  miss?: "swap" | "hush";
+  readonly miss?: "swap" | "hush";
 }
 
 /** A start value: a door, or Bue Itak's "last door". */
@@ -53,58 +53,58 @@ export type Start = number | "last";
 
 /** Compose a calling program, run it, then answer Tambi Ruhui's questions. */
 export interface ProgramRound {
-  kind: "program";
-  title: string;
+  readonly kind: "program";
+  readonly title: string;
   /** Short board lines: who is invited, what the tiles do. */
-  lines: string[];
-  target: Target;
+  readonly lines: string[];
+  readonly target: Target;
   /** Choices for the start door (or the stand-in door of swap tiles); empty when the program needs none. */
-  starts: Start[];
+  readonly starts: Start[];
   /** Text of the start tile, `{d}` is the chosen door (default `labels.startTile`). */
-  startText?: string;
-  tiles: TileSpec[];
+  readonly startText?: string;
+  readonly tiles: TileSpec[];
   /** Program slots on the board. */
-  slots: number;
+  readonly slots: number;
   /** Fewest tiles that solve the round. */
-  par: number;
-  lists?: Record<string, ListSpec>;
+  readonly par: number;
+  readonly lists?: Record<string, ListSpec>;
   /** Every family must be called exactly once. */
-  once?: boolean;
+  readonly once?: boolean;
   /** Repeats are unavoidable here and cost no star. */
-  repeatsOk?: boolean;
+  readonly repeatsOk?: boolean;
   /** Doors Tambi Ruhui asks about after a good run: "at which turn?". */
-  ask?: number[];
+  readonly ask?: number[];
   /** A solving program (checked by the solver; used to tell when `askHint` fits). */
-  solution: { start: Start | null; tiles: string[] };
+  readonly solution: { readonly start: Start | null; readonly tiles: string[] };
   /** Shown after a failed run (what the round really asks). */
-  hint: string;
+  readonly hint: string;
   /** Said when the run succeeds. */
-  done: string;
+  readonly done: string;
   /** Explains the answer for the standard program; `{x}` door, `{n}` turn. */
-  askHint?: string;
+  readonly askHint?: string;
 }
 
 /** Bue Itak proposes a calling order; the player says whether it is a valid list. */
 export interface JudgeRound {
-  kind: "judge";
-  title: string;
+  readonly kind: "judge";
+  readonly title: string;
   /** The proposal, one short line each. */
-  lines: string[];
+  readonly lines: string[];
   /** The list as Bue Itak would call it (shown in the roll-call ribbon). */
-  calls: string[];
+  readonly calls: string[];
   /** Number of the first turn in the ribbon (default 1). */
-  turnFrom?: number;
+  readonly turnFrom?: number;
   /** The proposed list is finite and ends after `calls` (default: it goes on). */
-  finite?: boolean;
-  valid: boolean;
+  readonly finite?: boolean;
+  readonly valid: boolean;
   /** Why (shown after the verdict, right or wrong). */
-  why: string;
+  readonly why: string;
 }
 
 export type Round = ProgramRound | JudgeRound;
 
 export interface Spec {
-  rounds: Round[];
+  readonly rounds: Round[];
   /** Pelita (oil lamps): every mistake blows one out; the level is lost when none is left. */
-  lamps: number;
+  readonly lamps: number;
 }

@@ -21,23 +21,23 @@ const NARROW = 500;
 const FOOT_PX = 52;
 
 /** Free bands (CSS px) at the top and bottom of a canvas. */
-export const bandsFor = (w: number, h: number) =>
-  w / h < PORTRAIT_ASPECT ? { top: w < NARROW ? 108 : 84, bottom: FOOT_PX } : { top: Math.round(0.16 * h), bottom: FOOT_PX };
+export const bandsFor = (width: number, height: number) =>
+  width / height < PORTRAIT_ASPECT ? { top: width < NARROW ? 108 : 84, bottom: FOOT_PX } : { top: Math.round(0.16 * height), bottom: FOOT_PX };
 
 export interface ScreenPoint {
-  sx: number;
-  sy: number;
+  readonly sx: number;
+  readonly sy: number;
 }
 
 export interface ScreenBox {
-  sx0: number;
-  sx1: number;
-  sy0: number;
-  sy1: number;
+  readonly sx0: number;
+  readonly sx1: number;
+  readonly sy0: number;
+  readonly sy1: number;
 }
 
 /** Screen offset of a world point (x right, y up). */
-export const toScreen = (p: THREE.Vector3): ScreenPoint => ({ sx: (p.x - p.z) / S2, sy: (2 * p.y - p.x - p.z) / S6 });
+export const toScreen = ({ x, z, y }: THREE.Vector3): ScreenPoint => ({ sx: (x - z) / S2, sy: (2 * y - x - z) / S6 });
 
 /** World vector that moves a point `dx` right and `dy` up on screen (without moving it in depth). */
 export const screenOffset = (dx: number, dy: number) => new THREE.Vector3(dx / S2, (dy * S6) / 2, -dx / S2);
@@ -46,12 +46,12 @@ export const screenOffset = (dx: number, dy: number) => new THREE.Vector3(dx / S
 export const groundAt = (sx: number, sy: number): TileCoord => ({ x: (S2 * sx - S6 * sy) / 2, z: (-S2 * sx - S6 * sy) / 2 });
 
 /** Screen rectangle of a sprite (its world position and scale). */
-export const spriteRect = (s: THREE.Sprite): ScreenPoint[] => {
-  const c = toScreen(s.getWorldPosition(new THREE.Vector3()));
-  const k = s.getWorldScale(new THREE.Vector3());
+export const spriteRect = (sprite: THREE.Sprite): ScreenPoint[] => {
+  const point = toScreen(sprite.getWorldPosition(new THREE.Vector3()));
+  const otherPoint = sprite.getWorldScale(new THREE.Vector3());
   return [
-    { sx: c.sx - k.x / 2, sy: c.sy - k.y / 2 },
-    { sx: c.sx + k.x / 2, sy: c.sy + k.y / 2 },
+    { sx: point.sx - otherPoint.x / 2, sy: point.sy - otherPoint.y / 2 },
+    { sx: point.sx + otherPoint.x / 2, sy: point.sy + otherPoint.y / 2 },
   ];
 };
 
@@ -59,19 +59,22 @@ const boxCorners = (box: THREE.Box3) =>
   flatMap([box.min.x, box.max.x], (x) => flatMap([box.min.y, box.max.y], (y) => map([box.min.z, box.max.z], (z) => new THREE.Vector3(x, y, z))));
 
 /** Corners of a mesh's own bounding box, placed in the world (tight for flat or turned meshes). */
-const meshPoints = (m: THREE.Mesh) => {
-  if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-  const box = m.geometry.boundingBox ?? new THREE.Box3();
-  return map(boxCorners(box), (p) => toScreen(p.applyMatrix4(m.matrixWorld)));
+const meshPoints = (mesh: THREE.Mesh) => {
+  if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+  const box = mesh.geometry.boundingBox ?? new THREE.Box3();
+  return map(boxCorners(box), (boxCorner) => toScreen(boxCorner.applyMatrix4(mesh.matrixWorld)));
 };
 
-const pointsOf = (o: THREE.Object3D): ScreenPoint[] => (o instanceof THREE.Sprite ? spriteRect(o) : o instanceof THREE.Mesh ? meshPoints(o) : []);
+const pointsOf = (node: THREE.Object3D): ScreenPoint[] => {
+  if (node instanceof THREE.Sprite) return spriteRect(node);
+  return node instanceof THREE.Mesh ? meshPoints(node) : [];
+};
 
-const shown = (o: THREE.Object3D): THREE.Object3D[] => (o.visible ? [o, ...flatMap(o.children, shown)] : []);
+const shown = (node: THREE.Object3D): THREE.Object3D[] => (node.visible ? [node, ...flatMap(node.children, shown)] : []);
 
 /** Screen box of everything visible under `roots` plus extra screen points. */
 export function screenBox(roots: THREE.Object3D[], extra: ScreenPoint[] = []): ScreenBox {
-  roots.forEach((r) => r.updateWorldMatrix(true, true));
+  roots.forEach((root) => root.updateWorldMatrix(true, true));
   const all = [...flatMap(flatMap(roots, shown), pointsOf), ...extra];
   return {
     sx0: min(map(all, "sx")) ?? -5,
@@ -81,11 +84,11 @@ export function screenBox(roots: THREE.Object3D[], extra: ScreenPoint[] = []): S
   };
 }
 
-export const unionBox = (a: ScreenBox, b: ScreenBox): ScreenBox => ({
-  sx0: Math.min(a.sx0, b.sx0),
-  sx1: Math.max(a.sx1, b.sx1),
-  sy0: Math.min(a.sy0, b.sy0),
-  sy1: Math.max(a.sy1, b.sy1),
+export const unionBox = ({ sx0, sx1, sy0, sy1 }: ScreenBox, otherBox: ScreenBox): ScreenBox => ({
+  sx0: Math.min(sx0, otherBox.sx0),
+  sx1: Math.max(sx1, otherBox.sx1),
+  sy0: Math.min(sy0, otherBox.sy0),
+  sy1: Math.max(sy1, otherBox.sy1),
 });
 
 /**
@@ -93,12 +96,13 @@ export const unionBox = (a: ScreenBox, b: ScreenBox): ScreenBox => ({
  * for `stage.setView`, the pixels per screen unit, and the screen rectangle
  * the canvas really shows (`hh` above and below `mid`, `hh × aspect` across).
  */
-export function viewFor(box: ScreenBox, w: number, h: number) {
-  const { top, bottom } = bandsFor(w, h);
-  const aspect = w / h;
-  const ppu = Math.min(w / (box.sx1 - box.sx0 + 2 * MARGIN), (h - top - bottom) / (box.sy1 - box.sy0 + 2 * MARGIN));
-  const hh = h / (2 * ppu);
-  const mid = { sx: (box.sx0 + box.sx1) / 2, sy: (box.sy0 + box.sy1) / 2 + (top - bottom) / (2 * ppu) };
+export function viewFor(box: ScreenBox, width: number, height: number) {
+  const { sx1, sx0, sy1, sy0 } = box;
+  const { top, bottom } = bandsFor(width, height);
+  const aspect = width / height;
+  const ppu = Math.min(width / (sx1 - sx0 + 2 * MARGIN), (height - top - bottom) / (sy1 - sy0 + 2 * MARGIN));
+  const hh = height / (2 * ppu);
+  const mid = { sx: (sx0 + sx1) / 2, sy: (sy0 + sy1) / 2 + (top - bottom) / (2 * ppu) };
   const widen = aspect < PORTRAIT_ASPECT ? WIDEN / aspect : 1;
   return { center: groundAt(mid.sx, mid.sy), half: hh / widen, hh, mid, ppu };
 }
@@ -110,13 +114,14 @@ export type View = ReturnType<typeof viewFor>;
  * every frame), so turning a phone or resizing a window re-lays the hall.
  */
 export function createFramer(stage: IsoStage, arrange: (width: number, height: number) => void) {
+  const { canvas } = stage;
   const seen = { w: 0, h: 0 };
   const fit = () => {
-    const w = stage.canvas.clientWidth;
-    const h = stage.canvas.clientHeight;
-    if (w < 1 || h < 1 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1)) return;
-    Object.assign(seen, { w, h });
-    arrange(w, h);
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (width < 1 || height < 1 || (Math.abs(width - seen.w) < 1 && Math.abs(height - seen.h) < 1)) return;
+    Object.assign(seen, { w: width, h: height });
+    arrange(width, height);
   };
   return { fit };
 }

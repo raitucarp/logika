@@ -12,57 +12,57 @@ import { askOptions } from "./verdict";
  * the verdict on Bue Itak's proposals. A wrong answer costs a lamp and is
  * explained; the round then goes on.
  */
-export function createAnswer(f: Flow) {
-  const { labels, state } = f;
+export function createAnswer(flow: Flow) {
+  const { labels, state, finishRound, jump, changed, idle, penalize, toast } = flow;
 
-  const startAsk = (i: number) => {
-    const r = f.program();
-    const door = r?.ask?.[i];
-    if (!r || door === undefined || !state.passed) return f.finishRound(null);
-    const tiles = tilesOf(r, state.passed.tiles);
-    const answer = firstTurn(r, state.passed.start, tiles, door);
-    if (answer === null) return f.finishRound(null);
-    Object.assign(state, { phase: "ask", busy: false, ask: { i, door, answer, options: askOptions(answer, door) } });
-    f.jump(door);
-    f.changed();
+  const startAsk = (index: number) => {
+    const programRound = flow.program();
+    const door = programRound?.ask?.[index];
+    if (!programRound || door === undefined || !state.passed) return finishRound(null);
+    const tiles = tilesOf(programRound, state.passed.tiles);
+    const answer = firstTurn(programRound, state.passed.start, tiles, door);
+    if (answer === null) return finishRound(null);
+    Object.assign(state, { phase: "ask", isBusy: false, ask: { i: index, door, answer, options: askOptions(answer, door) } });
+    jump(door);
+    changed();
   };
 
   /** The hint of the round, when the player's list is the standard one (it gives the same answer). */
   const hintFor = (door: number, answer: number) => {
-    const r = f.program();
-    if (!r?.askHint) return "";
-    const standard = firstTurn(r, r.solution.start, tilesOf(r, r.solution.tiles), door);
-    return standard === answer ? ` ${fill(r.askHint, { x: doorText(door), n: answer })}` : "";
+    const programRound = flow.program();
+    if (!programRound?.askHint) return "";
+    const standard = firstTurn(programRound, programRound.solution.start, tilesOf(programRound, programRound.solution.tiles), door);
+    return standard === answer ? ` ${fill(programRound.askHint, { x: doorText(door), n: answer })}` : "";
   };
 
   const pick = (k: number) => {
-    const q = state.ask;
-    const r = f.program();
-    if (!q || !r || !f.idle() || state.phase !== "ask" || q.options[k] === undefined) return;
-    const right = q.options[k] === q.answer;
-    const vars = { x: doorText(q.door), n: q.answer, w: q.options[k] ?? "" };
-    const text = `${fill(right ? labels.askRight : labels.askWrong, vars)}${hintFor(q.door, q.answer)}`;
-    const last = q.i + 1 >= (r.ask?.length ?? 0);
-    if (!right) {
-      f.penalize(text);
-      if (state.done) return;
+    const { ask } = state;
+    const programRound = flow.program();
+    if (!ask || !programRound || !idle() || state.phase !== "ask" || ask.options[k] === undefined) return;
+    const isRight = ask.options[k] === ask.answer;
+    const vars = { x: doorText(ask.door), n: ask.answer, w: ask.options[k] ?? "" };
+    const text = `${fill(isRight ? labels.askRight : labels.askWrong, vars)}${hintFor(ask.door, ask.answer)}`;
+    const isLast = ask.i + 1 >= (programRound.ask?.length ?? 0);
+    if (!isRight) {
+      penalize(text);
+      if (state.isDone) return;
     }
-    if (!last) {
-      if (right) f.toast(text, "good");
-      return startAsk(q.i + 1);
+    if (!isLast) {
+      if (isRight) toast(text, "good");
+      return startAsk(ask.i + 1);
     }
     state.ask = null;
-    f.finishRound(right ? text : null, right, text);
+    finishRound(isRight ? text : null, isRight, text);
   };
 
-  const judge = (saysValid: boolean) => {
-    const r = f.round();
-    if (r.kind !== "judge" || !f.idle()) return;
-    const right = saysValid === r.valid;
-    const text = fill(right ? labels.judgeRight : labels.judgeWrong, { verdict: r.valid ? labels.verdictValid : labels.verdictInvalid, why: r.why });
-    if (right) return f.finishRound(text);
-    f.penalize(text);
-    if (!state.done) f.finishRound(null, false, text);
+  const judge = (hasSaidValid: boolean) => {
+    const round = flow.round();
+    if (round.kind !== "judge" || !idle()) return;
+    const isRight = hasSaidValid === round.valid;
+    const text = fill(isRight ? labels.judgeRight : labels.judgeWrong, { verdict: round.valid ? labels.verdictValid : labels.verdictInvalid, why: round.why });
+    if (isRight) return finishRound(text);
+    penalize(text);
+    if (!state.isDone) finishRound(null, false, text);
   };
 
   return { startAsk, pick, judge };

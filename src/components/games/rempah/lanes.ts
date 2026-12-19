@@ -19,44 +19,45 @@ const LOOP_ARC = Math.PI * 1.7;
 const LOOP_START = Math.PI * 0.35;
 
 /** The course of a lane from a to b on the water (around the island for a loop). */
-export function laneCurve(a: THREE.Vector3, b: THREE.Vector3): THREE.Curve<THREE.Vector3> {
-  if (a.distanceTo(b) < 0.01) {
-    const pts = times(25, (i) => {
-      const t = LOOP_START + (LOOP_ARC * i) / 24;
-      return new THREE.Vector3(a.x + Math.cos(t) * LOOP_R, LANE_Y, a.z + Math.sin(t) * LOOP_R);
+export function laneCurve(point: THREE.Vector3, otherPoint: THREE.Vector3): THREE.Curve<THREE.Vector3> {
+  if (point.distanceTo(otherPoint) < 0.01) {
+    const pts = times(25, (index) => {
+      const t = LOOP_START + (LOOP_ARC * index) / 24;
+      return new THREE.Vector3(point.x + Math.cos(t) * LOOP_R, LANE_Y, point.z + Math.sin(t) * LOOP_R);
     });
     return new THREE.CatmullRomCurve3(pts);
   }
-  const flat = b.clone().sub(a).setY(0);
-  const len = flat.length();
-  const dir = flat.normalize();
-  const side = new THREE.Vector3(-dir.z, 0, dir.x);
-  const start = a.clone().addScaledVector(dir, ISLAND_R + 0.1).addScaledVector(side, 0.14).setY(LANE_Y);
-  const end = b.clone().addScaledVector(dir, -(ISLAND_R + 0.18)).addScaledVector(side, 0.14).setY(LANE_Y);
-  const mid = start.clone().lerp(end, 0.5).addScaledVector(side, 0.12 + len * 0.05);
+  const flat = otherPoint.clone().sub(point).setY(0);
+  const length = flat.length();
+  const direction = flat.normalize();
+  const side = new THREE.Vector3(-direction.z, 0, direction.x);
+  const start = point.clone().addScaledVector(direction, ISLAND_R + 0.1).addScaledVector(side, 0.14).setY(LANE_Y);
+  const end = otherPoint.clone().addScaledVector(direction, -(ISLAND_R + 0.18)).addScaledVector(side, 0.14).setY(LANE_Y);
+  const mid = start.clone().lerp(end, 0.5).addScaledVector(side, 0.12 + length * 0.05);
   return new THREE.QuadraticBezierCurve3(start, mid, end);
 }
 
 export type LaneLook = "plain" | "season" | "ghost";
 
 export interface LaneDraw {
-  pair: Pair;
-  look: LaneLook;
+  readonly pair: Pair;
+  readonly look: LaneLook;
   /** Sign beside a seasonal lane, explained on hover. */
-  sign?: { text: string; note: string };
+  readonly sign?: { readonly text: string; readonly note: string };
 }
 
 /** Where a season sign hangs over its lane. */
 type SignAt = (pair: Pair) => THREE.Vector3;
 
 export function createLanes(root: THREE.Group, palette: GamePalette, anchorOf: (id: string) => THREE.Vector3, signAt: SignAt) {
+  const { paper, gold, paperDeep, ink } = palette;
   const group = new THREE.Group();
   root.add(group);
   const head = new THREE.ConeGeometry(0.1, 0.26, 8);
   const mats: Record<LaneLook, THREE.Material> = {
-    plain: makeRisoMaterial({ color: palette.paper, emissive: palette.paper, emissiveIntensity: 0.35, halftone: 0.1 }),
-    season: makeRisoMaterial({ color: palette.gold, emissive: palette.gold, emissiveIntensity: 0.35, metalness: 0.2, halftone: 0.1 }),
-    ghost: new THREE.MeshBasicMaterial({ color: palette.paperDeep, transparent: true, opacity: 0.3, depthWrite: false }),
+    plain: makeRisoMaterial({ color: paper, emissive: paper, emissiveIntensity: 0.35, halftone: 0.1 }),
+    season: makeRisoMaterial({ color: gold, emissive: gold, emissiveIntensity: 0.35, metalness: 0.2, halftone: 0.1 }),
+    ghost: new THREE.MeshBasicMaterial({ color: paperDeep, transparent: true, opacity: 0.3, depthWrite: false }),
   };
   const seen = { ui: 1, key: "", keys: new Set<string>() };
   const growing = new Set<{ geo: THREE.BufferGeometry; tips: THREE.Object3D[]; t: number }>();
@@ -68,25 +69,25 @@ export function createLanes(root: THREE.Group, palette: GamePalette, anchorOf: (
     return tip;
   };
 
-  const lane = (d: LaneDraw, grow: boolean) => {
+  const lane = ({ pair, look, sign }: LaneDraw, shouldGrow: boolean) => {
     const holder = new THREE.Group();
-    const curve = laneCurve(anchorOf(d.pair[0]), anchorOf(d.pair[1]));
-    const geo = new THREE.TubeGeometry(curve, 40, 0.032, 6, false);
-    const rope = new THREE.Mesh(geo, mats[d.look]);
-    const tips = [chevron(mats[d.look], curve, 0.5), chevron(mats[d.look], curve, 0.97)];
+    const curve = laneCurve(anchorOf(pair[0]), anchorOf(pair[1]));
+    const geometry = new THREE.TubeGeometry(curve, 40, 0.032, 6, false);
+    const rope = new THREE.Mesh(geometry, mats[look]);
+    const tips = [chevron(mats[look], curve, 0.5), chevron(mats[look], curve, 0.97)];
     holder.add(rope, ...tips);
-    if (d.sign) {
-      const s = pickable(makeTextSprite(d.sign.text, { color: palette.ink, background: palette.gold, border: palette.ink, size: TEXT.sign * seen.ui }), { note: d.sign.note, pair: d.pair });
-      s.position.copy(signAt(d.pair));
-      s.renderOrder = 6;
-      holder.add(s);
+    if (sign) {
+      const sprite = pickable(makeTextSprite(sign.text, { color: ink, background: gold, border: ink, size: TEXT.sign * seen.ui }), { note: sign.note, pair });
+      sprite.position.copy(signAt(pair));
+      sprite.renderOrder = 6;
+      holder.add(sprite);
     }
-    if (grow) {
-      geo.setDrawRange(0, 0);
-      forEach(tips, (t) => {
-        t.visible = false;
+    if (shouldGrow) {
+      geometry.setDrawRange(0, 0);
+      forEach(tips, (tip) => {
+        tip.visible = false;
       });
-      growing.add({ geo, tips, t: 0 });
+      growing.add({ geo: geometry, tips, t: 0 });
     }
     return holder;
   };
@@ -95,11 +96,11 @@ export function createLanes(root: THREE.Group, palette: GamePalette, anchorOf: (
     growing.clear();
     forEach([...group.children], (child) => {
       child.removeFromParent();
-      child.traverse((o) => {
-        if (o instanceof THREE.Mesh && o.geometry !== head) o.geometry.dispose();
-        if (o instanceof THREE.Sprite) {
-          o.material.map?.dispose();
-          o.material.dispose();
+      child.traverse((node) => {
+        if (node instanceof THREE.Mesh && node.geometry !== head) node.geometry.dispose();
+        if (node instanceof THREE.Sprite) {
+          node.material.map?.dispose();
+          node.material.dispose();
         }
       });
     });
@@ -109,32 +110,34 @@ export function createLanes(root: THREE.Group, palette: GamePalette, anchorOf: (
   const sync = (draws: LaneDraw[]) => {
     const key = JSON.stringify(draws);
     if (key === seen.key) return;
-    const fresh = seen.key === "";
+    const isFresh = seen.key === "";
     clear();
-    const built = map(draws, (d) => lane(d, !fresh && !seen.keys.has(pairKey(d.pair))));
+    const built = map(draws, (laneDraw) => lane(laneDraw, !isFresh && !seen.keys.has(pairKey(laneDraw.pair))));
     if (built.length) group.add(...built);
-    Object.assign(seen, { key, keys: new Set(map(draws, (d) => pairKey(d.pair))) });
+    Object.assign(seen, { key, keys: new Set(map(draws, ({ pair }) => pairKey(pair))) });
   };
 
   /** New text scale: the season signs grow or shrink in place (and move to their new spots). */
   const setUi = (ui: number) => {
-    group.traverse((o) => {
-      if (!(o instanceof THREE.Sprite)) return;
-      o.scale.multiplyScalar(ui / seen.ui);
-      o.position.copy(signAt(o.userData.pair as Pair));
+    group.traverse((node) => {
+      const { scale, position, userData } = node;
+      if (!(node instanceof THREE.Sprite)) return;
+      scale.multiplyScalar(ui / seen.ui);
+      position.copy(signAt(userData.pair));
     });
     seen.ui = ui;
   };
 
-  const tick = (dt: number) =>
-    growing.forEach((g) => {
-      g.t = Math.min(1, g.t + dt / 0.4);
-      g.geo.setDrawRange(0, Math.floor((g.geo.index?.count ?? 0) * g.t));
-      if (g.t < 1) return;
-      forEach(g.tips, (t) => {
-        t.visible = true;
+  const tick = (deltaSeconds: number) =>
+    growing.forEach((entry) => {
+      const { geo, tips } = entry;
+      entry.t = Math.min(1, entry.t + deltaSeconds / 0.4);
+      geo.setDrawRange(0, Math.floor((geo.index?.count ?? 0) * entry.t));
+      if (entry.t < 1) return;
+      forEach(tips, (tip) => {
+        tip.visible = true;
       });
-      growing.delete(g);
+      growing.delete(entry);
     });
 
   return { sync, setUi, tick, group };

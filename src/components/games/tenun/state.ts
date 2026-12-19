@@ -8,12 +8,12 @@ import type { Labels, Spec } from "./types";
 
 /** What a pointer (or the keyboard) can point at. */
 export interface Target {
-  peg?: string;
-  tool?: number;
-  spool?: string;
-  thread?: string;
-  action?: "antar" | "urai";
-  card?: boolean;
+  readonly peg?: string;
+  readonly tool?: number;
+  readonly spool?: string;
+  readonly thread?: string;
+  readonly action?: "antar" | "urai";
+  readonly card?: boolean;
 }
 
 export interface SessionState {
@@ -30,27 +30,27 @@ export interface SessionState {
   mistakes: number;
   hover: Target | null;
   time: number | null;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
-export const createState = (spec: Spec, first: OrderInfo): SessionState => ({
+export const createState = ({ threads, time }: Spec, first: OrderInfo): SessionState => ({
   order: 0,
   work: startWork(first),
   history: [],
   marked: [],
   uses: 0,
   totalUses: 0,
-  threads: spec.threads,
+  threads,
   mistakes: 0,
   hover: null,
-  time: spec.time ?? null,
-  busy: false,
-  done: false,
+  time: time ?? null,
+  isBusy: false,
+  isDone: false,
 });
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.peg === b.peg && a.tool === b.tool && a.spool === b.spool && a.thread === b.thread && a.action === b.action && a.card === b.card;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.peg === otherTarget.peg && target.tool === otherTarget.tool && target.spool === otherTarget.spool && target.thread === otherTarget.thread && target.action === otherTarget.action && target.card === otherTarget.card;
 
 export const clock = (seconds: number) => {
   const s = Math.max(0, Math.ceil(seconds));
@@ -58,11 +58,12 @@ export const clock = (seconds: number) => {
 };
 
 export function hudItems(spec: Spec, info: OrderInfo, state: SessionState, labels: Labels): HudItem[] {
-  const par = info.spec.par;
+  const { hudThreads, hudOrder, hudUses, hudTime } = labels;
+  const { par } = info.spec;
   return compact([
-    { label: labels.hudThreads, value: `${state.threads}/${spec.threads}`, tone: state.threads <= 2 ? "bad" : "default" },
-    { label: labels.hudOrder, value: `${state.order + 1}/${spec.orders.length}` },
-    { label: labels.hudUses, value: `${state.uses}/${par}`, tone: state.uses > par ? "warn" : "default" },
-    state.time !== null ? { label: labels.hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" } : null,
+    { label: hudThreads, value: `${state.threads}/${spec.threads}`, tone: state.threads <= 2 ? "bad" : "default" },
+    { label: hudOrder, value: `${state.order + 1}/${spec.orders.length}` },
+    { label: hudUses, value: `${state.uses}/${par}`, tone: state.uses > par ? "warn" : "default" },
+    state.time !== null ? { label: hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" } : null,
   ] satisfies (HudItem | null)[]);
 }

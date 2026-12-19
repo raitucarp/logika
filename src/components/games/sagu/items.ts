@@ -29,17 +29,17 @@ export const COLORS = {
 
 const mat = (color: string, halftone = 0.35) => makeRisoMaterial({ color, halftone, roughness: 0.75 });
 
-const mesh = (geo: THREE.BufferGeometry, color: string, y: number, halftone?: number) => {
-  const m = new THREE.Mesh(geo, mat(color, halftone));
-  m.position.y = y;
-  return m;
+const mesh = (geometry: THREE.BufferGeometry, color: string, y: number, halftone?: number) => {
+  const mesh = new THREE.Mesh(geometry, mat(color, halftone));
+  mesh.position.y = y;
+  return mesh;
 };
 
 /** A clay sempe (bowl), open at the top, with an optional filling. */
 export function makeBowl(radius: number, fillColor: string | null, clay = COLORS.clay) {
   const group = new THREE.Group();
   const wall = mesh(new THREE.CylinderGeometry(radius, radius * 0.62, radius * 0.7, 14, 1, true), clay, radius * 0.35, 0.45);
-  (wall.material as THREE.Material).side = THREE.DoubleSide;
+  wall.material.side = THREE.DoubleSide;
   const base = mesh(new THREE.CylinderGeometry(radius * 0.62, radius * 0.62, 0.03, 14), clay, 0.015);
   group.add(wall, base);
   if (fillColor) group.add(mesh(new THREE.CylinderGeometry(radius * 0.92, radius * 0.92, 0.04, 14), fillColor, radius * 0.6, 0.15));
@@ -65,11 +65,11 @@ function parts(look: ItemLook): THREE.Object3D[] {
     .with("bowl", () => [makeBowl(0.24, COLORS.papeda)])
     .with("broth", () => [makeBowl(0.24, COLORS.broth)])
     .with("slab", () =>
-      times(3, (i) => {
-        const s = makeBlock(0.34, 0.06, 0.22, { color: i % 2 ? "#d9b98a" : "#cfa874", halftone: 0.4 }, 0.03);
-        s.position.y = i * 0.07;
-        s.rotation.y = i * 0.25;
-        return s;
+      times(3, (index) => {
+        const block = makeBlock(0.34, 0.06, 0.22, { color: index % 2 ? "#d9b98a" : "#cfa874", halftone: 0.4 }, 0.03);
+        block.position.y = index * 0.07;
+        block.rotation.y = index * 0.25;
+        return block;
       })
     )
     .with("fish", "grill", (l) => {
@@ -88,10 +88,10 @@ function parts(look: ItemLook): THREE.Object3D[] {
       return [bag, strap];
     })
     .with("stack", () =>
-      times(3, (i) => {
-        const b = makeBowl(0.18, i === 2 ? COLORS.papeda : null);
-        b.position.y = i * 0.08;
-        return b;
+      times(3, (index) => {
+        const bowl = makeBowl(0.18, index === 2 ? COLORS.papeda : null);
+        bowl.position.y = index * 0.08;
+        return bowl;
       })
     )
     .exhaustive();

@@ -9,95 +9,95 @@ export type NumberTest = "sempurna" | "genap" | "ganjil" | "prima" | "semua";
 /** The property φ of a set-builder sign {x | φ(x)}. */
 export interface Where {
   /** Every listed tag must hold (items of the level's universe). */
-  tags?: string[];
+  readonly tags?: string[];
   /** Number property, checked on the whole numbers from `min` to `max`. */
-  number?: NumberTest;
-  min?: number;
-  max?: number;
+  readonly number?: NumberTest;
+  readonly min?: number;
+  readonly max?: number;
 }
 
 /** A warehouse: either a roster sign {a, b} (`items`) or a set-builder sign (`where`). */
 export interface DepotSpec {
-  items?: string[];
-  where?: Where;
+  readonly items?: string[];
+  readonly where?: Where;
   /** Sign text as written (required for set-builder signs). */
-  sign?: string;
+  readonly sign?: string;
 }
 
 export interface Spec {
   /** Items that set-builder signs choose from. */
-  universe?: string[];
-  depots: DepotSpec[];
+  readonly universe?: string[];
+  readonly depots: DepotSpec[];
   /** Crate contents exactly as written: order and repeats kept. */
-  crates: string[][];
-  lives: number;
+  readonly crates: string[][];
+  readonly lives: number;
   /** Seconds for the time star. */
-  par: number;
+  readonly par: number;
   /** Belt speed in tiles per second; 0 = calm queue that waits. */
-  belt: number;
+  readonly belt: number;
   /** Seconds between arrivals on a moving belt. */
-  every: number;
+  readonly every: number;
   /** Warehouses may be joined (two signs, one set). */
-  merge?: boolean;
+  readonly merge?: boolean;
   /** Optional opening tip. */
-  hint?: string;
+  readonly hint?: string;
 }
 
 /** In-world wording (flat keys; item names use `item-<kind>`). */
 export interface Labels extends Record<string, string> {
-  hudCrates: string;
-  hudLives: string;
-  hudTime: string;
-  hudTwins: string;
-  hudCrate: string;
-  none: string;
-  emptySet: string;
-  emptyCrate: string;
-  okEmpty: string;
-  okRepeat: string;
-  okBuilder: string;
-  okOrder: string;
-  okPlain: string;
-  okReturn: string;
-  badReturn: string;
-  wrongExtra: string;
-  wrongMissing: string;
-  lost: string;
-  blockedTwin: string;
-  mergeOk: string;
-  mergeBad: string;
-  pickCrateFirst: string;
-  pickDepot: string;
-  callEmpty: string;
-  loseLives: string;
-  winNote: string;
-  boat: string;
+  readonly hudCrates: string;
+  readonly hudLives: string;
+  readonly hudTime: string;
+  readonly hudTwins: string;
+  readonly hudCrate: string;
+  readonly none: string;
+  readonly emptySet: string;
+  readonly emptyCrate: string;
+  readonly okEmpty: string;
+  readonly okRepeat: string;
+  readonly okBuilder: string;
+  readonly okOrder: string;
+  readonly okPlain: string;
+  readonly okReturn: string;
+  readonly badReturn: string;
+  readonly wrongExtra: string;
+  readonly wrongMissing: string;
+  readonly lost: string;
+  readonly blockedTwin: string;
+  readonly mergeOk: string;
+  readonly mergeBad: string;
+  readonly pickCrateFirst: string;
+  readonly pickDepot: string;
+  readonly callEmpty: string;
+  readonly loseLives: string;
+  readonly winNote: string;
+  readonly boat: string;
 }
 
 export interface Depot {
-  index: number;
-  spec: DepotSpec;
+  readonly index: number;
+  readonly spec: DepotSpec;
   /** Canonical extension: sorted, without repeats. */
-  set: string[];
-  sign: string;
-  group: THREE.Group;
+  readonly set: string[];
+  readonly sign: string;
+  readonly group: THREE.Group;
   /** Its lines on the sign board (more than one once others join it). */
   signs: THREE.Sprite[];
-  body: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  readonly body: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
   /** Number tag on the roof ridge. */
-  badge: THREE.Sprite;
+  readonly badge: THREE.Sprite;
   /** Index of the warehouse this one was joined into (itself if not joined). */
   host: number;
 }
 
 export interface Crate {
-  id: number;
-  items: string[];
-  group: THREE.Group;
+  readonly id: number;
+  readonly items: string[];
+  readonly group: THREE.Group;
   x: number;
-  busy: boolean;
+  isBusy: boolean;
   /** The numbers of a crate of numbers, as large rows over the lid. */
-  rows: THREE.Object3D | null;
+  readonly rows: THREE.Object3D | null;
 }
 
 export interface PlayState {
@@ -110,22 +110,22 @@ export interface PlayState {
   selected: number | null;
   pickedDepot: number | null;
   hovered: THREE.Object3D | null;
-  over: boolean;
+  isOver: boolean;
 }
 
 export interface World {
-  stage: IsoStage;
-  tw: Tweener;
-  spec: Spec;
-  labels: Labels;
-  emit: (event: GameEvent) => void;
-  depots: Depot[];
+  readonly stage: IsoStage;
+  readonly tw: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly emit: (event: GameEvent) => void;
+  readonly depots: Depot[];
   crates: Crate[];
-  boat: THREE.Group;
+  readonly boat: THREE.Group;
   /** Layout in use for the canvas (see `plan.ts`). */
   plan: Plan;
-  scene: Scene;
-  state: PlayState;
-  markers: { hover: THREE.Mesh; select: THREE.Mesh; depot: THREE.Mesh };
-  tag: { sprite: THREE.Sprite | null; owner: number | null };
+  readonly scene: Scene;
+  readonly state: PlayState;
+  readonly markers: { readonly hover: THREE.Mesh; readonly select: THREE.Mesh; readonly depot: THREE.Mesh };
+  readonly tag: { sprite: THREE.Sprite | null; owner: number | null };
 }

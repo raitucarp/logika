@@ -13,31 +13,31 @@ import type { IsoStage } from "../engine";
 const SKY = "#101827";
 
 export function nightFall(stage: IsoStage) {
-  const scene = stage.scene;
-  const lights = filter(scene.children, (c): c is THREE.Light => c instanceof THREE.Light);
-  const saved = map(lights, (l) => ({ light: l, color: l.color.clone(), intensity: l.intensity, ground: l instanceof THREE.HemisphereLight ? l.groundColor.clone() : null }));
+  const { scene } = stage;
+  const lights = filter(scene.children, (child): child is THREE.Light => child instanceof THREE.Light);
+  const saved = map(lights, (light) => ({ light, color: light.color.clone(), intensity: light.intensity, ground: light instanceof THREE.HemisphereLight ? light.groundColor.clone() : null }));
   const background = scene.background instanceof THREE.Color ? scene.background.clone() : null;
 
   scene.background = new THREE.Color(SKY);
-  forEach(lights, (l) =>
-    match(l)
+  forEach(lights, (light) =>
+    match(light)
       .when(
-        (x): x is THREE.HemisphereLight => x instanceof THREE.HemisphereLight,
-        (h) => {
-          h.color.set("#b9c8e6");
-          h.groundColor.set("#5a4a52");
-          h.intensity = 0.95;
+        (otherLight): otherLight is THREE.HemisphereLight => otherLight instanceof THREE.HemisphereLight,
+        (hemisphereLight) => {
+          hemisphereLight.color.set("#b9c8e6");
+          hemisphereLight.groundColor.set("#5a4a52");
+          hemisphereLight.intensity = 0.95;
         }
       )
       .when(
-        (x) => x instanceof THREE.DirectionalLight && x.castShadow,
-        (d) => {
-          d.color.set("#dfe6ff");
-          d.intensity = 1.7;
+        (otherLight) => otherLight instanceof THREE.DirectionalLight && otherLight.castShadow,
+        (otherLight) => {
+          otherLight.color.set("#dfe6ff");
+          otherLight.intensity = 1.7;
         }
       )
-      .otherwise((r) => {
-        r.intensity = 0.9;
+      .otherwise((otherLight) => {
+        otherLight.intensity = 0.9;
       })
   );
 

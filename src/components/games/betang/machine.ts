@@ -14,21 +14,21 @@ import type { ListSpec, ProgramRound, Start, TileSpec } from "./types";
 export type Call = number | null;
 
 export interface RunOut {
-  calls: Call[];
+  readonly calls: Call[];
   /** A fresh take found nothing new: the list is finite and ends here. */
-  ended: boolean;
+  hasEnded: boolean;
   /** The list a drain tile got stuck in. */
   drained: string | null;
   /** Tingang's door after each of the first instructions (to animate a program that never knocks). */
-  trail: number[];
+  readonly trail: number[];
 }
 
 interface Machine extends RunOut {
   p: number;
   odd: number;
   pc: number;
-  cur: Record<string, number>;
-  seen: Set<number>;
+  readonly cur: Record<string, number>;
+  readonly seen: Set<number>;
   /** The list a drain tile is emptying (the body never runs again). */
   drain: string | null;
 }
@@ -38,80 +38,86 @@ const SEARCH = 1500;
 const TRAIL = 40;
 
 /** One turn of the list (the machine's own state, so it grows in place). */
-const call = (m: Machine, x: Call) => {
-  m.calls.push(x);
+const call = (machine: Machine, x: Call) => {
+  const { calls, seen } = machine;
+  calls.push(x);
   if (x === null) return;
-  m.seen.add(x);
-  m.p = x;
+  seen.add(x);
+  machine.p = x;
 };
 
 /** The next entry of a list (the next one not yet called, for fresh takes); null when none is left. */
-function nextOf(m: Machine, key: string, list: ListSpec, fresh: boolean): number | null {
-  const at = m.cur[key] ?? 1;
-  const n = fresh ? find(range(at, at + SEARCH), (k) => !m.seen.has(listAt(list.rule, k))) : at;
+function nextOf(machine: Machine, key: string, list: ListSpec, isFresh: boolean): number | null {
+  const { rule } = list;
+  const { cur, seen } = machine;
+  const at = cur[key] ?? 1;
+  const n = isFresh ? find(range(at, at + SEARCH), (index) => !seen.has(listAt(rule, index))) : at;
   if (n === undefined) return null;
-  m.cur[key] = n + 1;
-  return listAt(list.rule, n);
+  cur[key] = n + 1;
+  return listAt(rule, n);
 }
 
-function take(m: Machine, r: ProgramRound, tile: TileSpec, stand: number | null) {
+function take(machine: Machine, programRound: ProgramRound, tile: TileSpec, stand: number | null) {
+  const { fresh, miss } = tile;
   const key = tile.list ?? "";
-  const list = r.lists?.[key];
+  const list = programRound.lists?.[key];
   if (!list) return;
-  const door = nextOf(m, key, list, !!tile.fresh);
-  if (door === null) return void (m.ended = true);
-  m.p = door;
-  if (!tile.miss || member(r.target, door)) return call(m, door);
-  if (tile.miss === "hush" || stand === null) return call(m, null);
-  call(m, stand);
+  const door = nextOf(machine, key, list, !!fresh);
+  if (door === null) return void (machine.hasEnded = true);
+  machine.p = door;
+  if (!miss || member(programRound.target, door)) return call(machine, door);
+  if (miss === "hush" || stand === null) return call(machine, null);
+  call(machine, stand);
 }
 
-function exec(m: Machine, r: ProgramRound, tile: TileSpec, stand: number | null) {
-  match(tile.kind)
-    .with("knock", () => call(m, m.p))
-    .with("right", () => (m.p += tile.n ?? 1))
-    .with("left", () => (m.p -= tile.n ?? 1))
-    .with("cross", () => (m.p = m.p === 0 ? 0 : -m.p))
+function exec(machine: Machine, programRound: ProgramRound, tile: TileSpec, stand: number | null) {
+  const { kind, n, list } = tile;
+  match(kind)
+    .with("knock", () => call(machine, machine.p))
+    .with("right", () => (machine.p += n ?? 1))
+    .with("left", () => (machine.p -= n ?? 1))
+    .with("cross", () => (machine.p = machine.p === 0 ? 0 : -machine.p))
     .with("odd", () => {
-      m.p += 2 * m.odd + 1;
-      m.odd += 1;
+      machine.p += 2 * machine.odd + 1;
+      machine.odd += 1;
     })
-    .with("take", () => take(m, r, tile, stand))
-    .with("drain", () => (m.drain = tile.list ?? null))
+    .with("take", () => take(machine, programRound, tile, stand))
+    .with("drain", () => (machine.drain = list ?? null))
     .exhaustive();
 }
 
 /** Runs the program until `turns` turns are called (or it ends, or it keeps walking without calling). */
-export function runProgram(r: ProgramRound, start: Start | null, tiles: TileSpec[], turns: number): RunOut {
+export function runProgram(programRound: ProgramRound, start: Start | null, tiles: TileSpec[], turns: number): RunOut {
   const door = typeof start === "number" ? start : 0;
   const init: Machine = {
-    calls: [], ended: false, drained: null, trail: [], p: door, odd: 0, pc: 0, cur: {}, seen: new Set(), drain: null,
+    calls: [], hasEnded: false, drained: null, trail: [], p: door, odd: 0, pc: 0, cur: {}, seen: new Set(), drain: null,
   };
   if (!tiles.length) return init;
-  const m = transform(
+  const machine = transform(
     range(turns * OPS_PER_TURN + 40),
-    (acc: Machine, i: number) => {
+    (acc: Machine, index: number) => {
+      const { trail, calls } = acc;
       if (acc.drain) {
-        const list = r.lists?.[acc.drain];
+        const list = programRound.lists?.[acc.drain];
         const next = list ? nextOf(acc, acc.drain, list, false) : null;
         acc.drained = acc.drain;
         call(acc, next);
       } else {
         const tile = tiles[acc.pc];
         acc.pc = (acc.pc + 1) % tiles.length;
-        if (tile) exec(acc, r, tile, door);
+        if (tile) exec(acc, programRound, tile, door);
       }
-      if (i < TRAIL) acc.trail.push(acc.p);
-      return acc.calls.length < turns && !acc.ended;
+      if (index < TRAIL) trail.push(acc.p);
+      return calls.length < turns && !acc.hasEnded;
     },
     init
   );
-  return { calls: m.calls, ended: m.ended, drained: m.drained, trail: m.trail };
+  return { calls: machine.calls, hasEnded: machine.hasEnded, drained: machine.drained, trail: machine.trail };
 }
 
 /** The first turn (from 1) at which door x is called, if it is called within `limit` turns. */
-export function firstTurn(r: ProgramRound, start: Start | null, tiles: TileSpec[], x: number, limit = 1200): number | null {
-  const { calls } = runProgram(r, start, tiles, limit);
-  const i = calls.indexOf(x);
-  return i >= 0 ? i + 1 : null;
+export function firstTurn(programRound: ProgramRound, start: Start | null, tiles: TileSpec[], x: number, limit = 1200): number | null {
+  const { calls } = runProgram(programRound, start, tiles, limit);
+  const index = calls.indexOf(x);
+  return index >= 0 ? index + 1 : null;
 }

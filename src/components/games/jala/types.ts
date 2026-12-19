@@ -18,118 +18,118 @@ export type ClueForm = "pair" | "set" | "wk" | "partial" | "nested" | "word";
 
 export interface ClueSpec {
   /** Coordinates as labels, first coordinate first, e.g. ["1", "3"] or ["b", "a", "c"]. */
-  at: string[];
-  clue: ClueForm;
+  readonly at: string[];
+  readonly clue: ClueForm;
   /** `wk`: write the two inner sets in the other order, {{b, a}, {a}}. */
-  flip?: boolean;
+  readonly flip?: boolean;
   /** `partial` / `word`: index of the coordinate written as "?". */
-  hide?: number;
+  readonly hide?: number;
 }
 
 export interface SchoolSpec extends ClueSpec {
-  fish: FishKind;
+  readonly fish: FishKind;
 }
 
 export interface HoldSpec {
   /** Crates in the hold when the level opens. */
-  start: number;
-  max: number;
+  readonly start: number;
+  readonly max: number;
 }
 
 export interface Spec {
   /** Coordinate sets: [A = posts (1st), B = bridge spans (2nd), C = depth layers (3rd, optional)]. */
-  axes: string[][];
+  readonly axes: string[][];
   /** In-world names of those sets, e.g. ["A", "B"] or ["A", "A", "A"]. */
-  names: string[];
-  schools?: SchoolSpec[];
+  readonly names: string[];
+  readonly schools?: SchoolSpec[];
   /** Reefs: a single net cast there tears (one extra net lost). */
-  hazards?: ClueSpec[];
+  readonly hazards?: ClueSpec[];
   /** Every crossing holds a school (the whole product A × B, or A³). */
-  fillAll?: boolean;
+  readonly fillAll?: boolean;
   /** In-world board line shown when `fillAll` is set. */
-  banner?: string;
-  nets: number;
+  readonly banner?: string;
+  readonly nets: number;
   /** Sweep nets: catch a whole line, every crossing that shares all coordinates but the last. */
-  sweeps?: number;
+  readonly sweeps?: number;
   /** The player sets the hold size before the first cast; too small and the catch spills. */
-  hold?: HoldSpec;
+  readonly hold?: HoldSpec;
   /** Seconds before the tide turns (optional). */
-  tide?: number;
+  readonly tide?: number;
   /** Nets used for three stars (and no torn net) and for two stars. */
-  par: [number, number];
+  readonly par: [number, number];
 }
 
 export interface Labels {
-  hudNets: string;
-  hudSweeps: string;
-  hudFish: string;
-  hudHold: string;
-  hudHoldOpen: string;
-  hudTide: string;
-  hudAim: string;
-  none: string;
-  axisLetter1: string;
-  axisLetter2: string;
-  axisLetter3: string;
-  postsSign: string;
-  spansSign: string;
-  layersSign: string;
-  layerSign: string;
-  boardTitle: string;
-  boardLine: string;
-  hazardName: string;
-  doneMark: string;
-  reefMark: string;
-  fishKerapu: string;
-  fishTongkol: string;
-  fishKakap: string;
-  fishBandeng: string;
-  fishCakalang: string;
-  fishTenggiri: string;
-  holdSign: string;
-  holdMinus: string;
-  holdPlus: string;
-  sweepSign: string;
-  sweepSignOn: string;
-  aimHint: string;
-  aimFirst: string;
-  catchPair: string;
-  catchSet: string;
-  catchSetSame: string;
-  catchWk: string;
-  catchPartial: string;
-  catchNested: string;
-  catchWord: string;
-  catchFill: string;
-  miss: string;
-  missWhy: string;
-  missSwap: string;
-  tear: string;
-  tearSwap: string;
-  tearWhy: string;
-  sweepEmpty: string;
-  sweepTear: string;
-  already: string;
-  noNets: string;
-  noSweeps: string;
-  holdLocked: string;
-  holdSet: string;
-  holdFixed: string;
-  notInAxis: string;
-  toolOn: string;
-  toolOff: string;
-  notePair: string;
-  notePair3: string;
-  noteSet: string;
-  noteSetSame: string;
-  noteWk: string;
-  notePartial: string;
-  noteNested: string;
-  noteWord: string;
-  noteFill: string;
-  winNote: string;
-  winHoldOver: string;
-  loseNets: string;
-  loseTide: string;
-  loseHold: string;
+  readonly hudNets: string;
+  readonly hudSweeps: string;
+  readonly hudFish: string;
+  readonly hudHold: string;
+  readonly hudHoldOpen: string;
+  readonly hudTide: string;
+  readonly hudAim: string;
+  readonly none: string;
+  readonly axisLetter1: string;
+  readonly axisLetter2: string;
+  readonly axisLetter3: string;
+  readonly postsSign: string;
+  readonly spansSign: string;
+  readonly layersSign: string;
+  readonly layerSign: string;
+  readonly boardTitle: string;
+  readonly boardLine: string;
+  readonly hazardName: string;
+  readonly doneMark: string;
+  readonly reefMark: string;
+  readonly fishKerapu: string;
+  readonly fishTongkol: string;
+  readonly fishKakap: string;
+  readonly fishBandeng: string;
+  readonly fishCakalang: string;
+  readonly fishTenggiri: string;
+  readonly holdSign: string;
+  readonly holdMinus: string;
+  readonly holdPlus: string;
+  readonly sweepSign: string;
+  readonly sweepSignOn: string;
+  readonly aimHint: string;
+  readonly aimFirst: string;
+  readonly catchPair: string;
+  readonly catchSet: string;
+  readonly catchSetSame: string;
+  readonly catchWk: string;
+  readonly catchPartial: string;
+  readonly catchNested: string;
+  readonly catchWord: string;
+  readonly catchFill: string;
+  readonly miss: string;
+  readonly missWhy: string;
+  readonly missSwap: string;
+  readonly tear: string;
+  readonly tearSwap: string;
+  readonly tearWhy: string;
+  readonly sweepEmpty: string;
+  readonly sweepTear: string;
+  readonly already: string;
+  readonly noNets: string;
+  readonly noSweeps: string;
+  readonly holdLocked: string;
+  readonly holdSet: string;
+  readonly holdFixed: string;
+  readonly notInAxis: string;
+  readonly toolOn: string;
+  readonly toolOff: string;
+  readonly notePair: string;
+  readonly notePair3: string;
+  readonly noteSet: string;
+  readonly noteSetSame: string;
+  readonly noteWk: string;
+  readonly notePartial: string;
+  readonly noteNested: string;
+  readonly noteWord: string;
+  readonly noteFill: string;
+  readonly winNote: string;
+  readonly winHoldOver: string;
+  readonly loseNets: string;
+  readonly loseTide: string;
+  readonly loseHold: string;
 }

@@ -10,21 +10,21 @@ export type ItemKind = "tamu" | "piring" | "kobokan" | "dulang" | "tudung" | "ti
 
 /** One thing in a finite row. `of` names the member it stands for (repeats in a list share it). */
 export interface Item {
-  id: string;
-  text: string;
-  of?: string;
+  readonly id: string;
+  readonly text: string;
+  readonly of?: string;
   /** Tray the item belongs to (two trays side by side are drawn apart). */
-  group?: number;
+  readonly group?: number;
   /** A woman (kerudung); men wear a sapuk head cloth. */
-  she?: boolean;
+  readonly she?: boolean;
 }
 
 /** A finite row; `endless` rows are the visible start of a row that goes on (fading, "…"). */
 export interface Row {
-  kind: ItemKind;
-  sign: string;
-  items: Item[];
-  endless?: boolean;
+  readonly kind: ItemKind;
+  readonly sign: string;
+  readonly items: Item[];
+  readonly endless?: boolean;
 }
 
 /** A link written as [id in the upper row, id in the lower row]. */
@@ -38,17 +38,17 @@ export type Pair = [string, string];
  * stay (two trays joined).
  */
 export interface PasangStep {
-  kind: "pasang";
-  rows: [Row, Row];
-  given?: Pair[];
-  lock?: boolean;
-  carry?: boolean;
-  own?: boolean;
-  flip?: boolean;
-  asks?: string[];
-  call?: string;
+  readonly kind: "pasang";
+  readonly rows: [Row, Row];
+  readonly given?: Pair[];
+  readonly lock?: boolean;
+  readonly carry?: boolean;
+  readonly own?: boolean;
+  readonly flip?: boolean;
+  readonly asks?: string[];
+  readonly call?: string;
   /** Toast when the step is done (defaults to the general one). */
-  done?: string;
+  readonly done?: string;
 }
 
 /**
@@ -58,14 +58,14 @@ export interface PasangStep {
  * boards are given and the step starts at the straight links.
  */
 export interface RantaiStep {
-  kind: "rantai";
-  rows: [Row, Row, Row];
-  given?: Pair[];
-  lock?: boolean;
-  list?: boolean;
-  chained?: boolean;
-  call?: string;
-  done?: string;
+  readonly kind: "rantai";
+  readonly rows: [Row, Row, Row];
+  readonly given?: Pair[];
+  readonly lock?: boolean;
+  readonly list?: boolean;
+  readonly chained?: boolean;
+  readonly call?: string;
+  readonly done?: string;
 }
 
 /** Endless sets of whole numbers. */
@@ -86,39 +86,39 @@ export type RuleKey =
   | "negatif";
 
 export interface SetRow {
-  set: SetKey;
-  kind: ItemKind;
-  sign: string;
+  readonly set: SetKey;
+  readonly kind: ItemKind;
+  readonly sign: string;
 }
 
 /** A position Amaq Jamil or Baiq Nur names: its partner must be typed (or the rule declared failed). */
 export interface Check {
-  side: "top" | "bottom";
-  n: number;
-  who: "amaq" | "nur";
+  readonly side: "top" | "bottom";
+  readonly n: number;
+  readonly who: "amaq" | "nur";
 }
 
 /** A rule card; `why` is the general reason told when the rule holds. */
 export interface Card {
-  rule: RuleKey;
-  why?: string;
+  readonly rule: RuleKey;
+  readonly why?: string;
 }
 
 /** Endless rows: pick a rule card, check positions on the keypad, Sajikan, then answer the checks. */
 export interface AturanStep {
-  kind: "aturan";
-  rows: [SetRow, SetRow];
-  cards: Card[];
-  checks: Check[];
-  call?: string;
+  readonly kind: "aturan";
+  readonly rows: [SetRow, SetRow];
+  readonly cards: Card[];
+  readonly checks: Check[];
+  readonly call?: string;
 }
 
 export type Step = PasangStep | RantaiStep | AturanStep;
 
 export interface Spec {
   /** Inaq Sinah's patience: every mistake costs one; the level is lost at zero. */
-  patience: number;
+  readonly patience: number;
   /** Seconds of play at which Amaq Jamil offers to count. */
-  tempt?: number[];
-  steps: Step[];
+  readonly tempt?: number[];
+  readonly steps: Step[];
 }

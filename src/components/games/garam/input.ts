@@ -11,14 +11,17 @@ import type { Target } from "./state";
 import type { Pan } from "./types";
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (fn: () => unknown) => {
-  fn();
+const handled = (action: () => unknown) => {
+  action();
   return true;
 };
 
 /** Index along one axis of the field: inside the window, the faded strip past it (open fields), or nothing. */
-const indexOf = (v: number, inner: number, outer: number, count: number, open: boolean) =>
-  v >= inner && v < outer ? Math.floor((v - inner) / PITCH) : open && v >= outer && v < outer + GHOST + 0.1 ? count : null;
+const indexOf = (v: number, inner: number, outer: number, count: number, isOpen: boolean) =>
+  match(v)
+    .when(() => v >= inner && v < outer, () => Math.floor((v - inner) / PITCH))
+    .when(() => isOpen && v >= outer && v < outer + GHOST + 0.1, () => count)
+    .otherwise(() => null);
 
 /**
  * Maps pointer and keyboard input to the controller. Pressing on a pan
@@ -27,66 +30,70 @@ const indexOf = (v: number, inner: number, outer: number, count: number, open: b
  * and crossing back onto the previous pan undoes. Keys: arrows step,
  * Backspace undoes, H asks for a hint, 1–9 pick a lane system or an answer.
  */
-export function createInput(stage: IsoStage, f: Flow, ctl: Controller, rake: Rake, ask: Ask) {
-  const { state, scene } = f;
-  const fr = scene.plan.frame;
-  const e = edgesOf(fr);
+export function createInput(stage: IsoStage, flow: Flow, controller: Controller, rake: Rake, ask: Ask) {
+  const { step, undo, choose } = rake;
+  const { hoverAt, tap } = controller;
+  const { pickGround, pick } = stage;
+  const { state, scene, view } = flow;
+  const { frame } = scene.plan;
+  const edges = edgesOf(frame);
   const drag = { last: "" };
 
   /** The pan under the pointer; `precise` asks for the pan's middle only (for drawing). */
-  const panAt = (p: StagePointer, precise: boolean): Pan | null => {
-    const g = stage.pickGround(p.clientX, p.clientY, 0);
-    if (!g) return null;
-    const local = scene.site.worldToLocal(g.clone());
-    const m = indexOf(local.x, e.left, e.right, fr.cols, scene.plan.open);
-    const n = indexOf(local.z, e.top, e.bottom, fr.rows, scene.plan.open);
-    if (m === null || n === null) return null;
-    const centre = scene.panPoint([n, m]);
-    const near = Math.max(Math.abs(local.x - centre.x), Math.abs(local.z - centre.z)) <= (n >= fr.rows || m >= fr.cols ? 0.24 : 0.3);
-    return !precise || near ? [n, m] : null;
+  const panAt = ({ clientX, clientY }: StagePointer, isPrecise: boolean): Pan | null => {
+    const point = pickGround(clientX, clientY, 0);
+    if (!point) return null;
+    const local = scene.site.worldToLocal(point.clone());
+    const index = indexOf(local.x, edges.left, edges.right, frame.cols, scene.plan.isOpen);
+    const foundIndex = indexOf(local.z, edges.top, edges.bottom, frame.rows, scene.plan.isOpen);
+    if (index === null || foundIndex === null) return null;
+    const centre = scene.panPoint([foundIndex, index]);
+    const isNear = Math.max(Math.abs(local.x - centre.x), Math.abs(local.z - centre.z)) <= (foundIndex >= frame.rows || index >= frame.cols ? 0.24 : 0.3);
+    return !isPrecise || isNear ? [foundIndex, index] : null;
   };
 
-  const targetAt = (p: StagePointer, precise: boolean): Target | null => {
-    const button = stage.pick(p.clientX, p.clientY, [scene.panel.group])?.userData.button as string | undefined;
+  const targetAt = (pointer: StagePointer, isPrecise: boolean): Target | null => {
+    const { clientX, clientY } = pointer;
+    const button: string | undefined = pick(clientX, clientY, [scene.panel.group])?.userData.button;
     if (button) return { button };
-    const pan = panAt(p, precise);
+    const pan = panAt(pointer, isPrecise);
     return pan ? { pan: keyOf(pan) } : null;
   };
 
-  const onPointer = (p: StagePointer) => {
-    if (state.done) return;
-    match(p.kind)
+  const onPointer = (pointer: StagePointer) => {
+    if (state.isDone) return;
+    match(pointer.kind)
       .with("move", () => {
-        ctl.hoverAt(targetAt(p, false));
-        const pan = state.drawing ? panAt(p, true) : null;
+        hoverAt(targetAt(pointer, false));
+        const pan = state.isDrawing ? panAt(pointer, true) : null;
         if (!pan || keyOf(pan) === drag.last) return;
         drag.last = keyOf(pan);
-        rake.step(pan, false);
+        step(pan, false);
       })
       .with("down", () => {
-        const t = targetAt(p, false);
-        drag.last = t?.pan ?? "";
-        state.drawing = f.round().kind === "rake" && !!t?.pan;
-        ctl.tap(t);
+        const target = targetAt(pointer, false);
+        drag.last = target?.pan ?? "";
+        state.isDrawing = flow.round().kind === "rake" && !!target?.pan;
+        tap(target);
       })
       .with("up", () => {
-        state.drawing = false;
+        state.isDrawing = false;
       })
       .exhaustive();
   };
 
   const arrow = (dn: number, dm: number) => {
     const [n, m] = headOf(state.path);
-    rake.step([n + dn, m + dm], true);
+    step([n + dn, m + dm], true);
   };
 
   const onKey = (key: string): boolean => {
-    if (state.done) return false;
-    const r = f.round();
+    if (state.isDone) return false;
+    const round = flow.round();
     const digit = /^[1-9]$/.test(key) ? Number(key) - 1 : -1;
     return match(key)
-      .with("Backspace", "Delete", () => handled(rake.undo))
-      .with("h", "H", () => handled(() => (r.kind === "rake" ? rake.hint() : ask.hint())))
+      .with("Backspace", "Delete", () => handled(undo))
+      .with("h", "H", () => handled(() => (round.kind === "rake" ? rake.hint() : ask.hint())))
       .with("ArrowRight", () => handled(() => arrow(0, 1)))
       .with("ArrowLeft", () => handled(() => arrow(0, -1)))
       .with("ArrowDown", () => handled(() => arrow(1, 0)))
@@ -95,9 +102,9 @@ export function createInput(stage: IsoStage, f: Flow, ctl: Controller, rake: Rak
         () => digit >= 0,
         () =>
           handled(() => {
-            if (r.kind === "ask") return ask.answer(digit);
-            const lane = f.view.choosing(r) ? r.choose?.[digit] : undefined;
-            if (lane) rake.choose(lane);
+            if (round.kind === "ask") return ask.answer(digit);
+            const lane = view.choosing(round) ? round.choose?.[digit] : undefined;
+            if (lane) choose(lane);
           })
       )
       .otherwise(() => false);

@@ -18,24 +18,25 @@ import { dropObject, sign, SIZE, txt } from "./sprites";
 export type LineTone = "plain" | "mine" | "clash" | "struck";
 
 export interface BoardLine {
-  i: number;
-  text: string;
-  tone: LineTone;
+  readonly i: number;
+  readonly text: string;
+  readonly tone: LineTone;
 }
 
 export const BASE_Y = 0.3;
 
 export function buildBoard(root: THREE.Group, layout: Layout, palette: GamePalette, title: string, ui: number) {
-  const { grid } = layout;
+  const { paper, nila, ink, inkSoft, soga, paperDeep, gold } = palette;
+  const { grid, board } = layout;
   const height = grid.h;
   const width = grid.cols * grid.pitch + 0.25;
   const group = new THREE.Group();
-  group.position.copy(layout.board);
+  group.position.copy(board);
   const wood = makeRisoMaterial({ color: "#8a5a36" });
   const posts = map([-width / 2 - 0.05, width / 2 + 0.05], (s) => {
-    const p = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, BASE_Y + height, 6), wood));
-    p.position.copy(at(s, -0.05, (BASE_Y + height) / 2));
-    return p;
+    const mesh = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, BASE_Y + height, 6), wood));
+    mesh.position.copy(at(s, -0.05, (BASE_Y + height) / 2));
+    return mesh;
   });
   const panel = makeBlock(width, height, 0.08, { color: "#c79a64", halftone: 0.4 }, 0.03);
   panel.rotation.y = STREET_YAW;
@@ -46,7 +47,7 @@ export function buildBoard(root: THREE.Group, layout: Layout, palette: GamePalet
     const screen = RISE * top - 0.06 - grid.row / 2 - Math.floor(j / grid.cols) * grid.row;
     return at(((j % grid.cols) - (grid.cols - 1) / 2) * grid.pitch, 0, (screen + SINK * 0.15) / RISE);
   };
-  const head = sign(title, { color: palette.paper, background: palette.nila, border: palette.ink, size: txt(SIZE.head, ui) });
+  const head = sign(title, { color: paper, background: nila, border: ink, size: txt(SIZE.head, ui) });
   head.position.copy(cell(0).add(at(0, 0.15)));
   group.add(panel, head, ...posts);
   root.add(group);
@@ -57,10 +58,10 @@ export function buildBoard(root: THREE.Group, layout: Layout, palette: GamePalet
 
   const look = (tone: LineTone) =>
     match(tone)
-      .with("plain", () => ({ color: palette.ink, background: palette.paper, border: palette.inkSoft }))
-      .with("mine", () => ({ color: palette.paper, background: palette.nila, border: palette.ink }))
-      .with("clash", () => ({ color: palette.paper, background: palette.soga, border: palette.ink }))
-      .with("struck", () => ({ color: palette.inkSoft, background: palette.paperDeep, border: palette.paperDeep }))
+      .with("plain", () => ({ color: ink, background: paper, border: inkSoft }))
+      .with("mine", () => ({ color: paper, background: nila, border: ink }))
+      .with("clash", () => ({ color: paper, background: soga, border: ink }))
+      .with("struck", () => ({ color: inkSoft, background: paperDeep, border: paperDeep }))
       .exhaustive();
 
   const sync = (items: BoardLine[], footer: string | null) => {
@@ -68,16 +69,17 @@ export function buildBoard(root: THREE.Group, layout: Layout, palette: GamePalet
     if (key === seen.key) return;
     seen.key = key;
     forEach([...lines.children], dropObject);
-    const sprites = map(items, (it, k) => {
-      const holder = pickable(new THREE.Group(), { line: it.i });
-      const s = sign(it.text, { ...look(it.tone), size: txt(SIZE.line, ui) });
+    const sprites = map(items, (boardLine, index) => {
+      const { i, tone } = boardLine;
+      const holder = pickable(new THREE.Group(), { line: i });
+      const sprite = sign(boardLine.text, { ...look(tone), size: txt(SIZE.line, ui) });
       // The pill itself is the click target: a wider hit volume would reach over the neighbouring lines.
-      holder.add(s);
-      holder.position.copy(cell(k + 1));
+      holder.add(sprite);
+      holder.position.copy(cell(index + 1));
       return holder;
     });
-    const tail = footer ? [sign(footer, { color: palette.paper, background: palette.gold, border: palette.ink, size: txt(SIZE.footer, ui) })] : [];
-    forEach(tail, (s) => s.position.copy(cell(items.length + 1)));
+    const tail = footer ? [sign(footer, { color: paper, background: gold, border: ink, size: txt(SIZE.footer, ui) })] : [];
+    forEach(tail, ({ position }) => position.copy(cell(items.length + 1)));
     if (sprites.length + tail.length) lines.add(...sprites, ...tail);
   };
 

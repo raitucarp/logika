@@ -26,20 +26,20 @@ export const jettyOf = (n: number) => 0.5 + 0.28 * n;
 /** Widths of the level's texts at text scale 1. */
 export interface Dims {
   /** Widest boat, berth or tag label. */
-  label: number;
+  readonly label: number;
   /** Widest island sign. */
-  island: number;
+  readonly island: number;
   /** Plaque widths of every step (one list per step). */
-  plaques: number[][];
-  arrow: number;
+  readonly plaques: number[][];
+  readonly arrow: number;
 }
 
 export interface PlanChoice {
-  k: number;
-  tall: boolean;
+  readonly k: number;
+  readonly isTall: boolean;
   /** Visible slots, and whether the page buttons show (fewer slots than the fleets need). */
-  w: number;
-  paged: boolean;
+  readonly w: number;
+  readonly isPaged: boolean;
 }
 
 /** Depth at which a point at height y shows at screen height sy. */
@@ -47,22 +47,23 @@ const zAt = (y: number, sy: number) => (SY * y - sy) / SZ;
 
 /** Plaques of one step laid in rows no wider than `room`: centre x of each and its row. */
 function wrap(widths: number[], room: number, gap: number) {
-  const rows = reduce(widths, (acc: number[][], w) => {
+  const rows = reduce(widths, (acc: number[][], width) => {
     const last = acc[acc.length - 1];
-    const used = last ? last.reduce((s, i) => s + widths[i] + gap, 0) : Infinity;
-    return last && used + w <= room ? [...acc.slice(0, -1), [...last, acc.flat().length]] : [...acc, [acc.flat().length]];
+    const used = last ? last.reduce((s, index) => s + widths[index] + gap, 0) : Infinity;
+    return last && used + width <= room ? [...acc.slice(0, -1), [...last, acc.flat().length]] : [...acc, [acc.flat().length]];
   }, []);
   return flatMap(rows, (row, r) => {
-    const total = row.reduce((s, i) => s + widths[i], 0) + gap * (row.length - 1);
-    return map(row, (i, j) => ({ x: -total / 2 + row.slice(0, j).reduce((s, q) => s + widths[q] + gap, 0) + widths[i] / 2, row: r }));
+    const total = row.reduce((s, index) => s + widths[index], 0) + gap * (row.length - 1);
+    return map(row, (index, position) => ({ x: -total / 2 + row.slice(0, position).reduce((s, q) => s + widths[q] + gap, 0) + widths[index] / 2, row: r }));
   });
 }
 
-export function makePlan(d: Dims, c: PlanChoice) {
-  const { k, w: W, paged } = c;
-  const dx = Math.max(1.05, d.label * k + 0.24);
+export function makePlan(dimensions: Dims, planChoice: PlanChoice) {
+  const { label, arrow, island } = dimensions;
+  const { k, w: W, isPaged, isTall } = planChoice;
+  const dx = Math.max(1.05, label * k + 0.24);
   const half = (W * dx) / 2;
-  const slotX = (i: number) => (i - (W - 1) / 2) * dx;
+  const slotX = (index: number) => (index - (W - 1) / 2) * dx;
   const u = Math.max(0.66, SIZE.label * k + 0.32);
   const yL = LABEL_Y;
 
@@ -80,26 +81,26 @@ export function makePlan(d: Dims, c: PlanChoice) {
   const isleB = { y: 0.3, z: zAt(0.3, isleBsy) };
 
   const plaqueH = SIZE.plaque * k + 0.3;
-  const room = Math.max(2 * half, (max(flatMap(d.plaques)) ?? 0) * k + 0.4);
-  const plaques = map(d.plaques, (ws) => map(wrap(map(ws, (w) => w * k + 0.4), room, 0.25), (p) => ({ x: p.x, z: zAt(0.34, isleBsy - 1.15 * u - p.row * (plaqueH + 0.2)) })));
-  const plaqueRows = max(map(d.plaques, (ws) => (max(map(wrap(map(ws, (w) => w * k + 0.4), room, 0.25), "row")) ?? -1) + 1)) ?? 0;
+  const room = Math.max(2 * half, (max(flatMap(dimensions.plaques)) ?? 0) * k + 0.4);
+  const plaques = map(dimensions.plaques, (plaque) => map(wrap(map(plaque, (width) => width * k + 0.4), room, 0.25), ({ x, row }) => ({ x, z: zAt(0.34, isleBsy - 1.15 * u - row * (plaqueH + 0.2)) })));
+  const plaqueRows = max(map(dimensions.plaques, (plaque) => (max(map(wrap(map(plaque, (width) => width * k + 0.4), room, 0.25), "row")) ?? -1) + 1)) ?? 0;
   const plaqueLow = isleBsy - 1.15 * u - Math.max(0, plaqueRows - 1) * (plaqueH + 0.2) - plaqueH / 2 - 0.15;
 
-  const pageW = Math.max(0.8, d.arrow * k + 0.35);
+  const pageW = Math.max(0.8, arrow * k + 0.35);
   // Wide canvases: rafts on the strait at both ends; tall ones: beside Tidore's island sign (no extra width).
-  const pageX = c.tall ? (d.island * k) / 2 + 0.35 + pageW / 2 : half + 0.25 + pageW / 2;
-  const pageZ = c.tall ? isleB.z : (waitA + waitB) / 2;
+  const pageX = isTall ? (island * k) / 2 + 0.35 + pageW / 2 : half + 0.25 + pageW / 2;
+  const pageZ = isTall ? isleB.z : (waitA + waitB) / 2;
 
   const box = (): ScreenBox => {
-    const xs = [-(paged ? pageX + pageW / 2 : half), paged ? pageX + pageW / 2 : half, (-d.island * k) / 2 - 0.2, (d.island * k) / 2 + 0.2, -room / 2, room / 2];
+    const xs = [-(isPaged ? pageX + pageW / 2 : half), isPaged ? pageX + pageW / 2 : half, (-island * k) / 2 - 0.2, (island * k) / 2 + 0.2, -room / 2, room / 2];
     const top = SY * isleA.y - SZ * isleA.z + (SIZE.island * k) / 2 + 0.1;
     const bottom = plaqueRows > 0 ? plaqueLow : isleBsy - (SIZE.island * k) / 2 - 0.15;
     return { sx0: min(xs) ?? -5, sx1: max(xs) ?? 5, sy0: bottom, sy1: top };
   };
-  const b = box();
-  const scenery = { x0: Math.min(b.sx0, -half) - 2.5, x1: Math.max(b.sx1, half) + 2.5, zA: 0, zB: quayB };
+  const otherBox = box();
+  const scenery = { x0: Math.min(otherBox.sx0, -half) - 2.5, x1: Math.max(otherBox.sx1, half) + 2.5, zA: 0, zB: quayB };
 
-  return { k, W, paged, dx, half, slotX, u, waitA, waitB, quayB, signA, isleA, signB, isleB, plaques, plaqueH, pageW, pageX, pageZ, box: b, scenery };
+  return { k, W, isPaged, dx, half, slotX, u, waitA, waitB, quayB, signA, isleA, signB, isleB, plaques, plaqueH, pageW, pageX, pageZ, box: otherBox, scenery };
 }
 
 export type Plan = ReturnType<typeof makePlan>;

@@ -29,8 +29,8 @@ export const isSub = (id: string) => id.startsWith("{") && id.endsWith("}");
 /** The members written in a set id, and whether it goes on without end. */
 export function subOf(id: string) {
   const inner = compact(map(split(id.slice(1, -1), ","), trim));
-  const endless = includes(inner, "…");
-  return { members: map(inner.filter((x) => x !== "…"), toNumber), endless };
+  const isEndless = includes(inner, "…");
+  return { members: map(inner.filter((x) => x !== "…"), toNumber), isEndless };
 }
 
 export const subId = (members: number[]) => `{${members.join(",")}}`;

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { map, max } from "lodash-es";
 import { match } from "ts-pattern";
-import { makeBlock, makeRisoMaterial, pickable, shadowed } from "../engine";
+import { makeBlock, makeRisoMaterial, pickable, shadowed, baseScaleOf } from "../engine";
 import type { GamePalette } from "../engine";
 import type { BoardSpots } from "./boards";
 import { dropObject, label } from "./sprites";
@@ -18,42 +18,50 @@ const LEAF = "#e2cf9a";
 export type SlipStyle = "plain" | "burned" | "carved" | "law";
 
 export interface SlipItem {
-  text: string;
-  style: SlipStyle;
-  pick: Record<string, unknown>;
+  readonly text: string;
+  readonly style: SlipStyle;
+  readonly pick: Record<string, unknown>;
 }
 
 function slipSprite(item: SlipItem, palette: GamePalette, size: number) {
-  const look = match(item.style)
-    .with("plain", () => ({ color: palette.ink, background: palette.paper, border: palette.inkSoft }))
-    .with("burned", () => ({ color: palette.inkSoft, background: palette.paperDeep, border: palette.paperDeep }))
-    .with("carved", () => ({ color: palette.ink, background: palette.paper, border: palette.gold }))
-    .with("law", () => ({ color: palette.paper, background: palette.nila, border: palette.ink }))
+  const { ink, paper, inkSoft, paperDeep, gold, nila } = palette;
+  const { style, pick } = item;
+  const look = match(style)
+    .with("plain", () => ({ color: ink, background: paper, border: inkSoft }))
+    .with("burned", () => ({ color: inkSoft, background: paperDeep, border: paperDeep }))
+    .with("carved", () => ({ color: ink, background: paper, border: gold }))
+    .with("law", () => ({ color: paper, background: nila, border: ink }))
     .exhaustive();
-  return pickable(label(item.text, { ...look, size }), item.pick);
+  return pickable(label(item.text, { ...look, size }), pick);
+}
+
+interface SlipStackHeld {
+  key: string;
+  sprites: THREE.Sprite[];
 }
 
 /** A rebuildable stack of slip sprites under `parent`, placed by `spot`. */
 function slipStack(parent: THREE.Group, palette: GamePalette, size: number, spot: BoardSpots["spot"]) {
-  const held = { key: "", sprites: [] as THREE.Sprite[] };
+  const held: SlipStackHeld = { key: "", sprites: [] };
   const set = (items: SlipItem[]) => {
-    const key = JSON.stringify(map(items, (i) => [i.text, i.style]));
+    const key = JSON.stringify(map(items, ({ text, style }) => [text, style]));
     if (key === held.key) return;
     held.key = key;
     held.sprites.forEach(dropObject);
     const sprites = map(items, (item) => slipSprite(item, palette, size));
-    const widest = max(map(sprites, (s) => s.scale.x)) ?? 0;
-    held.sprites = map(sprites, (s, i) => {
-      const p = spot(i, items.length, widest);
-      s.position.set(p.x, p.y, 0.12);
-      s.userData.base = s.scale.clone();
-      parent.add(s);
-      return s;
+    const widest = max(map(sprites, ({ scale }) => scale.x)) ?? 0;
+    held.sprites = map(sprites, (sprite, index) => {
+      const { position, userData, scale } = sprite;
+      const p = spot(index, items.length, widest);
+      position.set(p.x, p.y, 0.12);
+      userData.base = scale.clone();
+      parent.add(sprite);
+      return sprite;
     });
   };
   /** The hovered slip grows a little. */
-  const highlight = (i: number | null) =>
-    held.sprites.forEach((s, j) => s.scale.copy(s.userData.base as THREE.Vector3).multiplyScalar(i === j ? 1.15 : 1));
+  const highlight = (index: number | null) =>
+    held.sprites.forEach((sprite, spriteIndex) => sprite.scale.copy(baseScaleOf(sprite)).multiplyScalar(index === spriteIndex ? 1.15 : 1));
   return { set, highlight };
 }
 
@@ -66,9 +74,9 @@ function makeBoard(at: BoardSpots, color: string, title: THREE.Sprite) {
   const postGeo = new THREE.CylinderGeometry(0.05, 0.06, tall, 6);
   const postMat = makeRisoMaterial({ color: WOOD });
   const posts = map([-1, 1], (side) => {
-    const p = shadowed(new THREE.Mesh(postGeo, postMat));
-    p.position.set(at.plank.x + (side * at.plank.w) / 2, tall / 2, -0.02);
-    return p;
+    const mesh = shadowed(new THREE.Mesh(postGeo, postMat));
+    mesh.position.set(at.plank.x + (side * at.plank.w) / 2, tall / 2, -0.02);
+    return mesh;
   });
   title.position.set(at.title.x, at.title.y, at.title.z);
   group.add(plank, title, ...posts);
@@ -76,7 +84,8 @@ function makeBoard(at: BoardSpots, color: string, title: THREE.Sprite) {
 }
 
 export function makeLontar(at: BoardSpots, palette: GamePalette, sign: string, size: number) {
-  const title = label(sign, { color: palette.paper, background: palette.soga, border: palette.ink, size });
+  const { paper, soga, ink } = palette;
+  const title = label(sign, { color: paper, background: soga, border: ink, size });
   const group = makeBoard(at, LEAF, title);
   const stack = slipStack(group, palette, size, at.spot);
   return { group, title, setSlips: stack.set, highlight: stack.highlight };
@@ -84,8 +93,9 @@ export function makeLontar(at: BoardSpots, palette: GamePalette, sign: string, s
 
 /** The basket of slips to carve (close rounds): a second plank. */
 export function makeBasket(at: BoardSpots, palette: GamePalette, sign: string, size: number) {
-  const title = label(sign, { color: palette.paper, background: palette.gold, border: palette.ink, size });
-  const group = makeBoard(at, palette.paperDeep, title);
+  const { paper, gold, ink, paperDeep } = palette;
+  const title = label(sign, { color: paper, background: gold, border: ink, size });
+  const group = makeBoard(at, paperDeep, title);
   const stack = slipStack(group, palette, size, at.spot);
   return { group, setSlips: stack.set, highlight: stack.highlight };
 }

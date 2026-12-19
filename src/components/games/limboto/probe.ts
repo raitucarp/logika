@@ -15,55 +15,59 @@ import type { CompareStep, HigherStep, Labels, Spec, SumStep } from "./types";
  * (α + β = {p + q}); in a flood season a click ties the rope at that mark.
  */
 export function createProbe(spec: Spec, labels: Labels, state: SessionState, flow: Flow) {
+  const { idle, higherDry, higherLow, cmpPick, cmpNotWet, cmpBothWet, sumPick, sumNotA, sumRest, ropeTied } = labels;
   const { toast, mistake, finish, sync } = flow;
-  const good = (m: Q) => ({ marks: [m], tone: "good" as const });
-  const bad = (m: Q) => ({ marks: [m], tone: "bad" as const });
+  const good = (rational: Q) => ({ marks: [rational], tone: "good" as const });
+  const bad = (rational: Q) => ({ marks: [rational], tone: "bad" as const });
 
-  const higher = (s: HigherStep, post: string, m: Q) => {
-    if (post !== s.basin) return toast(labels.idle, "info");
-    const vars = { mark: showQ(m), ask: say(s.ask) };
-    if (!below(m, state.levels[post])) return mistake(fill(labels.higherDry, vars), bad(m), post);
-    if (cmpQ(m, parseQ(s.ask)) <= 0) return mistake(fill(labels.higherLow, vars), bad(m), post);
-    void finish(fill(s.done, vars), good(m), post);
+  const higher = (higherStep: HigherStep, post: string, rational: Q) => {
+    const { basin, ask, done } = higherStep;
+    if (post !== basin) return toast(idle, "info");
+    const vars = { mark: showQ(rational), ask: say(ask) };
+    if (!below(rational, state.levels[post])) return mistake(fill(higherDry, vars), bad(rational), post);
+    if (cmpQ(rational, parseQ(ask)) <= 0) return mistake(fill(higherLow, vars), bad(rational), post);
+    void finish(fill(done, vars), good(rational), post);
   };
 
-  const compare = (s: CompareStep, post: string, m: Q) => {
-    if (state.phase !== "witness") return toast(labels.cmpPick, "info");
-    const [hi, lo] = cmpSurd(state.levels[s.left], state.levels[s.right]) > 0 ? [s.left, s.right] : [s.right, s.left];
-    const vars = { mark: showQ(m), hi: nameOf(spec, hi), lo: nameOf(spec, lo) };
-    if (!below(m, state.levels[hi])) return mistake(fill(labels.cmpNotWet, vars), bad(m), hi);
-    if (below(m, state.levels[lo])) return mistake(fill(labels.cmpBothWet, vars), bad(m), lo);
-    void finish(fill(s.done, vars), good(m), post);
+  const compare = (compareStep: CompareStep, post: string, rational: Q) => {
+    const { left, right, done } = compareStep;
+    if (state.phase !== "witness") return toast(cmpPick, "info");
+    const [hi, lo] = cmpSurd(state.levels[left], state.levels[right]) > 0 ? [left, right] : [right, left];
+    const vars = { mark: showQ(rational), hi: nameOf(spec, hi), lo: nameOf(spec, lo) };
+    if (!below(rational, state.levels[hi])) return mistake(fill(cmpNotWet, vars), bad(rational), hi);
+    if (below(rational, state.levels[lo])) return mistake(fill(cmpBothWet, vars), bad(rational), lo);
+    void finish(fill(done, vars), good(rational), post);
   };
 
-  const sum = (s: SumStep, post: string, m: Q) => {
-    if (post === s.c) return toast(fill(labels.sumPick, { a: nameOf(spec, s.a), b: nameOf(spec, s.b) }), "info");
-    const other = post === s.a ? s.b : s.a;
-    const rest = subQ(parseQ(s.ask), m);
-    const vars = { mark: showQ(m), rest: showQ(rest), ask: say(s.ask), here: nameOf(spec, post), there: nameOf(spec, other) };
-    if (!below(m, state.levels[post])) return mistake(fill(labels.sumNotA, vars), bad(m), post);
-    if (!below(rest, state.levels[other])) return mistake(fill(labels.sumRest, vars), { marks: [m, rest], tone: "bad" }, other);
-    void finish(fill(s.done, vars), { marks: [m, rest], tone: "good" }, s.c);
+  const sum = (sumStep: SumStep, post: string, rational: Q) => {
+    const { c, a, b, ask, done } = sumStep;
+    if (post === c) return toast(fill(sumPick, { a: nameOf(spec, a), b: nameOf(spec, b) }), "info");
+    const other = post === a ? b : a;
+    const rest = subQ(parseQ(ask), rational);
+    const vars = { mark: showQ(rational), rest: showQ(rest), ask: say(ask), here: nameOf(spec, post), there: nameOf(spec, other) };
+    if (!below(rational, state.levels[post])) return mistake(fill(sumNotA, vars), bad(rational), post);
+    if (!below(rest, state.levels[other])) return mistake(fill(sumRest, vars), { marks: [rational, rest], tone: "bad" }, other);
+    void finish(fill(done, vars), { marks: [rational, rest], tone: "good" }, c);
   };
 
-  const rope = (post: string, basin: string, m: Q) => {
-    if (post !== basin) return toast(labels.idle, "info");
-    state.rope = rat(m);
-    toast(fill(labels.ropeTied, { v: showQ(m) }), "info");
+  const rope = (post: string, basin: string, rational: Q) => {
+    if (post !== basin) return toast(idle, "info");
+    state.rope = rat(rational);
+    toast(fill(ropeTied, { v: showQ(rational) }), "info");
     sync();
   };
 
   /** A click on the i-th visible mark of a post. */
-  const click = (post: string, i: number) => {
+  const click = (post: string, index: number) => {
     if (!flow.idle()) return;
-    const m = windowFor(spec, state, post)[i];
-    if (!m) return;
+    const rational = windowFor(spec, state, post)[index];
+    if (!rational) return;
     match(flow.step())
-      .with({ kind: "higher" }, (s) => higher(s, post, m))
-      .with({ kind: "compare" }, (s) => compare(s, post, m))
-      .with({ kind: "sum" }, (s) => sum(s, post, m))
-      .with({ kind: "rope" }, (s) => rope(post, s.basin, m))
-      .otherwise(() => toast(labels.idle, "info"));
+      .with({ kind: "higher" }, (higherStep) => higher(higherStep, post, rational))
+      .with({ kind: "compare" }, (compareStep) => compare(compareStep, post, rational))
+      .with({ kind: "sum" }, (sumStep) => sum(sumStep, post, rational))
+      .with({ kind: "rope" }, ({ basin }) => rope(post, basin, rational))
+      .otherwise(() => toast(idle, "info"));
   };
 
   return { click };

@@ -22,9 +22,9 @@ import type { Labels, Spec } from "./types";
  * bushes and from new rails beyond the fewest.
  */
 export const tehGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
-  const alive = () => life.alive;
+  const { spec } = level;
+  const life = { isAlive: true };
+  const alive = () => life.isAlive;
   const tween = createTweener(stage);
   const scene = buildScene(stage, spec, labels);
   const state = createState(spec);
@@ -41,15 +41,15 @@ export const tehGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }
   layout.fit();
   void flow.openOrder(0);
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     layout.fit();
-    scene.tick(dt, elapsed);
+    scene.tick(deltaSeconds, elapsed);
     view.tick(state, elapsed);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

@@ -13,109 +13,121 @@ import type { Labels } from "./types";
 export const fill = (template: string, vars: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
 
-export const toolName = (labels: Labels, kind: ToolKind) => labels[`tool${upperFirst(kind) as Capitalize<ToolKind>}`];
-export const toolNote = (labels: Labels, kind: ToolKind) => labels[`note${upperFirst(kind) as Capitalize<ToolKind>}`];
+export const toolName = (labels: Labels, kind: ToolKind) => labels[`tool${upperFirst(kind)}`];
+export const toolNote = (labels: Labels, kind: ToolKind) => labels[`note${upperFirst(kind)}`];
 
 /** ⟨x, y⟩ with the pegs' in-world labels (math notation). */
-export const pairText = (info: OrderInfo, [x, y]: Pair) => `⟨${info.label(x)},${info.label(y)}⟩`;
+export const pairText = ({ label }: OrderInfo, [x, y]: Pair) => `⟨${label(x)},${label(y)}⟩`;
 /** Pair keys in board order (by first, then second peg). */
-const ordered = (info: OrderInfo, keys: string[]) => sortBy(keys, (k) => map(pairOf(k), (v) => String(info.pegs.indexOf(v)).padStart(3, "0")).join(""));
-const keysText = (info: OrderInfo, labels: Labels, keys: string[]) => join(map(ordered(info, keys), (k) => pairText(info, pairOf(k))), labels.listJoin);
+const ordered = ({ pegs }: OrderInfo, keys: string[]) => sortBy(keys, (key) => map(pairOf(key), (v) => String(pegs.indexOf(v)).padStart(3, "0")).join(""));
+const keysText = (info: OrderInfo, { listJoin }: Labels, keys: string[]) => join(map(ordered(info, keys), (k) => pairText(info, pairOf(k))), listJoin);
 const pegsText = (info: OrderInfo, ids: string[]) => setText(inBoardOrder(info, ids), info.label);
 
 /** Splits a list of pair texts into rows of three. */
 const rowsOf = (items: string[], sep: string) => map(chunk(items, 3), (r) => join(r, sep));
 
 export const aText = (info: OrderInfo, a: string[]) => pegsText(info, a);
-export const chainText = (info: OrderInfo, chain: string[]) => join(map(chain, info.label), "→");
+export const chainText = ({ label }: OrderInfo, chain: string[]) => join(map(chain, label), "→");
 
 /** The sign over the workbench: the formula of what it holds and how much. */
-export function benchText(info: OrderInfo, labels: Labels, w: Work) {
-  if (!w.loaded) return labels.benchEmpty;
-  if (w.set) return fill(labels.benchSet, { expr: w.expr, set: pegsText(info, w.set) });
-  return fill(labels.benchSign, { expr: w.expr, count: fill(labels.countThreads, { n: w.rel.length }) });
+export function benchText(info: OrderInfo, labels: Labels, work: Work) {
+  const { isLoaded, set, expr, rel } = work;
+  const { benchEmpty, benchSet, benchSign, countThreads } = labels;
+  if (!isLoaded) return benchEmpty;
+  if (set) return fill(benchSet, { expr, set: pegsText(info, set) });
+  return fill(benchSign, { expr, count: fill(countThreads, { n: rel.length }) });
 }
 
 /** The order card: title, formula on hint levels, and the wanted threads (listed when few). */
-export function cardText(info: OrderInfo, labels: Labels, hints: boolean): CardText {
-  const o = info.spec;
-  const want = info.target.rel ?? [];
-  const rows = info.target.set
-    ? [fill(labels.cardSet, { set: pegsText(info, info.target.set) })]
-    : want.length <= 6
-      ? rowsOf(map(ordered(info, want), (k) => pairText(info, pairOf(k))), labels.listJoin)
-      : [fill(labels.countThreads, { n: want.length })];
-  return { title: fill(labels.cardTitle, { customer: o.customer, title: o.title }), who: fill(labels.cardWho, { customer: o.customer }), what: o.title, formula: hints ? o.formula : null, rows };
+export function cardText(info: OrderInfo, labels: Labels, hasHints: boolean): CardText {
+  const { cardSet, listJoin, countThreads, cardTitle, cardWho } = labels;
+  const { target, spec } = info;
+  const want = target.rel ?? [];
+  const wantRows = () =>
+    want.length <= 6
+      ? rowsOf(map(ordered(info, want), (k) => pairText(info, pairOf(k))), listJoin)
+      : [fill(countThreads, { n: want.length })];
+  const rows = target.set ? [fill(cardSet, { set: pegsText(info, target.set) })] : wantRows();
+  return { title: fill(cardTitle, { customer: spec.customer, title: spec.title }), who: fill(cardWho, { customer: spec.customer }), what: spec.title, formula: hasHints ? spec.formula : null, rows };
 }
 
-const cutText = (info: OrderInfo, labels: Labels, a: string[], [x, y]: Pair) =>
-  fill(labels.cutText, { x: info.label(x), y: info.label(y), out: join(map(filter(x === y ? [x] : [x, y], (v) => !includes(a, v)), info.label), labels.listJoin) });
+const cutText = ({ label }: OrderInfo, { cutText, listJoin }: Labels, a: string[], [x, y]: Pair) =>
+  fill(cutText, { x: label(x), y: label(y), out: join(map(filter(x === y ? [x] : [x, y], (v) => !includes(a, v)), label), listJoin) });
 
 /** The teaching toast after a tool was used. */
 export function noteText(info: OrderInfo, labels: Labels, note: Note, a: string[]) {
-  const L = info.label;
+  const { doneBalikTwice, doneBalik, doneSambungNone, linkText, doneSambung, listJoin, donePangkasNone, donePangkas, doneSorot, doneSorotNone, doneGabung, doneBuang, doneBuangNone, donePowerEmpty, donePowerNone, donePower, doneId, doneIdNone } = labels;
+  const { label, spec } = info;
+  const L = label;
   return match(note)
-    .with({ kind: "balik" }, (n) => (n.twice ? labels.doneBalikTwice : fill(labels.doneBalik, { n: n.n })))
+    .with({ kind: "balik" }, ({ isTwice, n }) => (isTwice ? doneBalikTwice : fill(doneBalik, { n })))
     .with({ kind: "sambung" }, (n) => {
-      if (n.count === 0) return fill(labels.doneSambungNone, { s: n.spool });
-      const links = map(n.links, ([x, y, z]) => fill(labels.linkText, { x: L(x), y: L(y), z: L(z) }));
-      return fill(labels.doneSambung, { links: join(links, labels.listJoin) + (n.count > n.links.length ? "…" : ""), n: n.count });
+      const { count, spool } = n;
+      if (count === 0) return fill(doneSambungNone, { s: spool });
+      const links = map(n.links, ([x, y, z]) => fill(linkText, { x: L(x), y: L(y), z: L(z) }));
+      return fill(doneSambung, { links: join(links, listJoin) + (count > n.links.length ? "…" : ""), n: count });
     })
-    .with({ kind: "pangkas" }, (n) =>
-      n.cut.length === 0 ? labels.donePangkasNone : fill(labels.donePangkas, { cut: join(map(take(n.cut, 3), (p) => cutText(info, labels, a, p)), labels.listJoin) })
+    .with({ kind: "pangkas" }, ({ cut }) =>
+      cut.length === 0 ? donePangkasNone : fill(donePangkas, { cut: join(map(take(cut, 3), (pair) => cutText(info, labels, a, pair)), listJoin) })
     )
-    .with({ kind: "sorot" }, (n) => fill(n.set.length ? labels.doneSorot : labels.doneSorotNone, { a: aText(info, a), set: pegsText(info, n.set) }))
-    .with({ kind: "gabung" }, (n) => fill(labels.doneGabung, { s: n.spool, n: n.added }))
-    .with({ kind: "buang" }, (n) =>
-      n.removed.length ? fill(labels.doneBuang, { s: n.spool, list: join(map(n.removed, (p) => pairText(info, p)), labels.listJoin) }) : fill(labels.doneBuangNone, { s: n.spool })
+    .with({ kind: "sorot" }, ({ set }) => fill(set.length ? doneSorot : doneSorotNone, { a: aText(info, a), set: pegsText(info, set) }))
+    .with({ kind: "gabung" }, ({ spool, added }) => fill(doneGabung, { s: spool, n: added }))
+    .with({ kind: "buang" }, ({ removed, spool }) =>
+      removed.length ? fill(doneBuang, { s: spool, list: join(map(removed, (pair) => pairText(info, pair)), listJoin) }) : fill(doneBuangNone, { s: spool })
     )
-    .with({ kind: "power" }, (n) => {
-      const pow = `${info.spec.start ?? ""}${sup(n.n)}`;
-      if (n.empty) return fill(labels.donePowerEmpty, { pow, n: n.n });
-      if (n.fresh.length === 0) return fill(labels.donePowerNone, { pow });
-      return fill(labels.donePower, { pow, n: n.fresh.length, list: keysText(info, labels, take(n.fresh, 4)) + (n.fresh.length > 4 ? "…" : "") });
+    .with({ kind: "power" }, ({ n, isEmptyCase, fresh }) => {
+      const pow = `${spec.start ?? ""}${sup(n)}`;
+      if (isEmptyCase) return fill(donePowerEmpty, { pow, n });
+      if (fresh.length === 0) return fill(donePowerNone, { pow });
+      return fill(donePower, { pow, n: fresh.length, list: keysText(info, labels, take(fresh, 4)) + (fresh.length > 4 ? "…" : "") });
     })
-    .with({ kind: "id" }, (n) => (n.added ? labels.doneId : labels.doneIdNone))
+    .with({ kind: "id" }, ({ added }) => (added ? doneId : doneIdNone))
     .exhaustive();
 }
 
 /** Why a delivered product does not match the card (the concept behind the mismatch). */
-export function verdictText(info: OrderInfo, labels: Labels, v: Verdict) {
-  const why = match(v)
+export function verdictText(info: OrderInfo, labels: Labels, verdict: Verdict) {
+  const { wrongEmpty, wantSet, wantRel, wrongChain, wrongMiss, wrongExtra, wrongSwap, wrongNotation, wrongNeedId } = labels;
+  const { target, spec } = info;
+  const why = match(verdict)
     .with({ kind: "ok" }, () => "")
-    .with({ kind: "empty" }, () => labels.wrongEmpty)
-    .with({ kind: "wantSet" }, () => labels.wantSet)
-    .with({ kind: "wantRel" }, () => labels.wantRel)
+    .with({ kind: "empty" }, () => wrongEmpty)
+    .with({ kind: "wantSet" }, () => wantSet)
+    .with({ kind: "wantRel" }, () => wantRel)
     .with({ kind: "wrong" }, (d) => {
-      const list = (ks: string[]) => (info.target.set ? pegsText(info, ks) : keysText(info, labels, take(ks, 4)) + (ks.length > 4 ? "…" : ""));
-      const chain = d.chain ? fill(labels.wrongChain, { pair: pairText(info, [d.chain[0], d.chain[d.chain.length - 1]]), chain: chainText(info, d.chain), n: d.chain.length - 1 }) : null;
+      const { miss, extra, isSwapped, hasNotation, isIdNeeded } = d;
+      const list = (ks: string[]) => (target.set ? pegsText(info, ks) : keysText(info, labels, take(ks, 4)) + (ks.length > 4 ? "…" : ""));
+      const chain = d.chain ? fill(wrongChain, { pair: pairText(info, [d.chain[0], d.chain[d.chain.length - 1]]), chain: chainText(info, d.chain), n: d.chain.length - 1 }) : null;
       return join(
         compact([
-          d.miss.length ? fill(labels.wrongMiss, { list: list(d.miss) }) : null,
-          d.extra.length ? fill(labels.wrongExtra, { list: list(d.extra) }) : null,
-          d.swapped ? labels.wrongSwap : null,
-          d.notation ? labels.wrongNotation : null,
-          d.needId ? labels.wrongNeedId : null,
+          miss.length ? fill(wrongMiss, { list: list(miss) }) : null,
+          extra.length ? fill(wrongExtra, { list: list(extra) }) : null,
+          isSwapped ? wrongSwap : null,
+          hasNotation ? wrongNotation : null,
+          isIdNeeded ? wrongNeedId : null,
           chain,
         ]),
         " "
       );
     })
     .exhaustive();
-  return `${why} ${info.spec.hint}`.trim();
+  return `${why} ${spec.hint}`.trim();
 }
 
 /** Hover note of a bench thread: its jetties, and on the cloth the chain it was spliced from. */
-export function threadNote(info: OrderInfo, labels: Labels, w: Work, key: string) {
+export function threadNote(info: OrderInfo, labels: Labels, work: Work, key: string) {
+  const { noteChain, noteThread } = labels;
+  const { isClosure, name } = info;
   const [x, y] = pairOf(key);
-  const chain = info.closure ? w.chains[key] : undefined;
-  if (chain && chain.length > 2) return fill(labels.noteChain, { pair: pairText(info, [x, y]), chain: chainText(info, chain), n: chain.length - 1 });
-  return fill(labels.noteThread, { pair: pairText(info, [x, y]), from: info.name(x), to: info.name(y) });
+  const chain = isClosure ? work.chains[key] : undefined;
+  if (chain && chain.length > 2) return fill(noteChain, { pair: pairText(info, [x, y]), chain: chainText(info, chain), n: chain.length - 1 });
+  return fill(noteThread, { pair: pairText(info, [x, y]), from: name(x), to: name(y) });
 }
 
 /** Hover note of a spool on the rack. */
 export function spoolNote(info: OrderInfo, labels: Labels, id: string) {
-  const s = info.spools[id];
-  const pairs = s ? keysText(info, labels, s.rel) : "";
-  return fill(pairs ? labels.noteSpool : labels.noteSpoolEmpty, { s: id, note: s?.note ?? "", pairs });
+  const { noteSpool, noteSpoolEmpty } = labels;
+  const spool = info.spools[id];
+  const pairs = spool ? keysText(info, labels, spool.rel) : "";
+  return fill(pairs ? noteSpool : noteSpoolEmpty, { s: id, note: spool?.note ?? "", pairs });
 }

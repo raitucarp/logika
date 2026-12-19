@@ -6,11 +6,11 @@ import type { TextSpriteOptions } from "../engine/text-sprite";
 
 /** A camera-facing label drawn over the scene (never hidden behind wood or roof). */
 export function label(text: string, opts: TextSpriteOptions) {
-  const s = makeTextSprite(text, opts);
-  s.material.depthTest = false;
-  s.renderOrder = 7;
-  s.userData.base = s.scale.clone();
-  return s;
+  const sprite = makeTextSprite(text, opts);
+  sprite.material.depthTest = false;
+  sprite.renderOrder = 7;
+  sprite.userData.base = sprite.scale.clone();
+  return sprite;
 }
 
 const widths = new Map<string, number>();
@@ -20,11 +20,11 @@ export function measure(text: string, size: number) {
   const key = `${size}|${text}`;
   const known = widths.get(key);
   if (known !== undefined) return known;
-  const s = makeTextSprite(text, { size });
-  s.material.map?.dispose();
-  s.material.dispose();
-  widths.set(key, s.scale.x);
-  return s.scale.x;
+  const sprite = makeTextSprite(text, { size });
+  sprite.material.map?.dispose();
+  sprite.material.dispose();
+  widths.set(key, sprite.scale.x);
+  return sprite.scale.x;
 }
 
 export type Measure = typeof measure;
@@ -39,16 +39,16 @@ export function createLabelCache() {
     const key = `${look}|${text}`;
     const hit = cache.get(key);
     if (hit) return hit;
-    const s = makeTextSprite(text, opts);
-    s.material.depthTest = false;
-    const made = { material: s.material, scale: s.scale.clone() };
+    const sprite = makeTextSprite(text, opts);
+    sprite.material.depthTest = false;
+    const made = { material: sprite.material, scale: sprite.scale.clone() };
     cache.set(key, made);
     return made;
   };
   /** Shows `text` in the given look on an existing sprite. */
   const apply = (sprite: THREE.Sprite, text: string, look: string, opts: TextSpriteOptions) => {
     const { material, scale } = get(text, look, opts);
-    const opacity = sprite.material.opacity;
+    const { opacity } = sprite.material;
     sprite.material = material;
     sprite.scale.copy(scale);
     sprite.userData.base = scale.clone();
@@ -67,9 +67,9 @@ export function createLabelCache() {
 export type LabelCache = ReturnType<typeof createLabelCache>;
 
 /** Remove an object and free what it owns (sprites, meshes). */
-export function dropObject(obj: THREE.Object3D) {
-  obj.removeFromParent();
-  obj.traverse((child) => {
+export function dropObject(node: THREE.Object3D) {
+  node.removeFromParent();
+  node.traverse((child) => {
     if (child instanceof THREE.Sprite) {
       child.material.map?.dispose();
       child.material.dispose();
@@ -77,17 +77,17 @@ export function dropObject(obj: THREE.Object3D) {
     if (child instanceof THREE.Mesh) {
       child.geometry.dispose();
       const mats: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
-      mats.forEach((m) => m.dispose());
+      mats.forEach((material) => material.dispose());
     }
   });
 }
 
 /** Invisible but raycastable box (the picker skips only `visible = false`). */
-export function hitBox(w: number, h: number, d: number) {
+export function hitBox(width: number, height: number, depth: number) {
   const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
+    new THREE.BoxGeometry(width, height, depth),
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
   );
-  mesh.position.y = h / 2;
+  mesh.position.y = height / 2;
   return mesh;
 }

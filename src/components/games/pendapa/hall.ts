@@ -16,11 +16,12 @@ const WOOD = "#8a5a36";
 const SAKA_H = 2.3;
 
 function pillar(x: number, z: number, palette: GamePalette) {
+  const { inkSoft, soga } = palette;
   const group = new THREE.Group();
-  const umpak = makeBlock(0.5, 0.22, 0.5, { color: palette.inkSoft, halftone: 0.45 }, 0.08);
+  const umpak = makeBlock(0.5, 0.22, 0.5, { color: inkSoft, halftone: 0.45 }, 0.08);
   const saka = makeBlock(0.26, SAKA_H, 0.26, { color: WOOD, halftone: 0.35 }, 0.04);
   saka.position.y = 0.2;
-  const cap = makeBlock(0.42, 0.14, 0.42, { color: palette.soga, halftone: 0.3 }, 0.04);
+  const cap = makeBlock(0.42, 0.14, 0.42, { color: soga, halftone: 0.3 }, 0.04);
   cap.position.y = SAKA_H + 0.12;
   group.add(umpak, saka, cap);
   group.position.set(x, 0, z);
@@ -28,22 +29,24 @@ function pillar(x: number, z: number, palette: GamePalette) {
 }
 
 function beams(palette: GamePalette) {
+  const { soga } = palette;
   const e = FLOOR - 0.8;
-  const back = makeBlock(e + 0.3, 0.16, 0.2, { color: palette.soga, halftone: 0.3 }, 0.04);
+  const back = makeBlock(e + 0.3, 0.16, 0.2, { color: soga, halftone: 0.3 }, 0.04);
   back.position.set((e - 0.4) / 2, SAKA_H + 0.06, -0.2);
-  const side = makeBlock(0.2, 0.16, e + 0.3, { color: palette.soga, halftone: 0.3 }, 0.04);
+  const side = makeBlock(0.2, 0.16, e + 0.3, { color: soga, halftone: 0.3 }, 0.04);
   side.position.set(-0.2, SAKA_H + 0.06, (e - 0.4) / 2);
   return [back, side];
 }
 
 function gate(palette: GamePalette) {
+  const { clay, soga } = palette;
   const group = new THREE.Group();
-  const posts = [-1.15, 1.15].map((h) => {
-    const p = makeBlock(0.3, 1.22, 0.3, { color: palette.clay, halftone: 0.4 }, 0.05);
-    p.position.copy(at(GATE_R, h, -0.62));
-    return p;
+  const posts = [-1.15, 1.15].map((height) => {
+    const block = makeBlock(0.3, 1.22, 0.3, { color: clay, halftone: 0.4 }, 0.05);
+    block.position.copy(at(GATE_R, height, -0.62));
+    return block;
   });
-  const lintel = makeBlock(2.7, 0.16, 0.34, { color: palette.soga, halftone: 0.3 }, 0.04);
+  const lintel = makeBlock(2.7, 0.16, 0.34, { color: soga, halftone: 0.3 }, 0.04);
   lintel.rotation.y = FACE;
   lintel.position.copy(at(GATE_R, 0, 0.6));
   group.add(...posts, lintel);
@@ -52,15 +55,16 @@ function gate(palette: GamePalette) {
 
 /** The gong on its frame: striking it speaks the sentence laid in the slots. */
 export function makeGong(labels: Labels, palette: GamePalette) {
+  const { soga, nila, paper } = palette;
   const group = pickable(new THREE.Group(), { gong: true });
   const frame = new THREE.Group();
   frame.rotation.y = FACE;
   const posts = [-0.5, 0.5].map((x) => {
-    const p = makeBlock(0.12, 1.0, 0.12, { color: WOOD, halftone: 0.35 }, 0.03);
-    p.position.x = x;
-    return p;
+    const block = makeBlock(0.12, 1.0, 0.12, { color: WOOD, halftone: 0.35 }, 0.03);
+    block.position.x = x;
+    return block;
   });
-  const bar = makeBlock(1.2, 0.12, 0.14, { color: palette.soga, halftone: 0.3 }, 0.03);
+  const bar = makeBlock(1.2, 0.12, 0.14, { color: soga, halftone: 0.3 }, 0.03);
   bar.position.y = 1.0;
   const gold = makeRisoMaterial({ color: palette.gold, metalness: 0.55, roughness: 0.35, halftone: 0.2 });
   const disc = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.07, 28), gold));
@@ -73,7 +77,7 @@ export function makeGong(labels: Labels, palette: GamePalette) {
   const hit = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.4, 0.8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
   hit.position.y = 0.7;
   frame.add(...posts, bar, swing, hit);
-  const sign = signSprite(labels.gongSign, palette, palette.nila, palette.paper, TEXT.sign);
+  const sign = signSprite(labels.gongSign, palette, nila, paper, TEXT.sign);
   sign.position.y = WIDE.gongSignY;
   group.add(frame, sign);
   const ring = { t: 9 };
@@ -81,8 +85,8 @@ export function makeGong(labels: Labels, palette: GamePalette) {
     group,
     sign,
     strike: () => (ring.t = 0),
-    tick: (dt: number) => {
-      ring.t += dt;
+    tick: (deltaSeconds: number) => {
+      ring.t += deltaSeconds;
       swing.rotation.x = Math.sin(ring.t * 14) * Math.exp(-ring.t * 3) * 0.35;
     },
   };
@@ -90,8 +94,9 @@ export function makeGong(labels: Labels, palette: GamePalette) {
 
 /** The hall: its floor (moved and grown in portrait), the woven mat, and scenery that portrait drops. */
 export function buildPendapa(palette: GamePalette) {
+  const { clay, sage } = palette;
   const group = new THREE.Group();
-  const floor = makeBoard(FLOOR, FLOOR, TEAK, palette.clay);
+  const floor = makeBoard(FLOOR, FLOOR, TEAK, clay);
   const scenery = new THREE.Group();
   const e = FLOOR - 0.8;
   scenery.add(pillar(-0.2, -0.2, palette), pillar(-0.2, e, palette), pillar(e, -0.2, palette), ...beams(palette));
@@ -100,21 +105,21 @@ export function buildPendapa(palette: GamePalette) {
     [3.6, -1.6],
   ];
   treeSpots.forEach(([x, z]) => {
-    const pot = makeBlock(0.55, 0.95, 0.55, { color: palette.clay, halftone: 0.4 }, 0.08);
+    const pot = makeBlock(0.55, 0.95, 0.55, { color: clay, halftone: 0.4 }, 0.08);
     pot.position.set(x, -0.9, z);
-    const tree = makeTree(palette.sage, palette.clay, 2.0);
+    const tree = makeTree(sage, clay, 2.0);
     tree.position.set(x, 0.05, z);
     scenery.add(pot, tree);
   });
-  const mat = makeBlock(2.9, 0.04, 1.7, { color: "#d8b77c", halftone: 0.45 }, 0.08);
-  mat.rotation.y = FACE;
+  const material = makeBlock(2.9, 0.04, 1.7, { color: "#d8b77c", halftone: 0.45 }, 0.08);
+  material.rotation.y = FACE;
   scenery.add(gate(palette));
-  group.add(floor, scenery, mat);
+  group.add(floor, scenery, material);
   /** Puts the floor's centre at `center`, grown by `scale` (1 = the 7 × 7 pendapa). */
   const placeFloor = (center: THREE.Vector3, scale: number) => {
     const mid = (FLOOR - 1) / 2;
     floor.scale.set(scale, 1, scale);
     floor.position.set(center.x - mid * scale, 0, center.z - mid * scale);
   };
-  return { group, scenery, mat, placeFloor };
+  return { group, scenery, mat: material, placeFloor };
 }

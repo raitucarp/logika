@@ -23,6 +23,13 @@ import type { Labels, Spec } from "./types";
 
 export const SITE_TURN = Math.PI / 4;
 
+interface LayerState {
+  plan: Plan | null;
+  axes: THREE.Group | null;
+  board: Board | null;
+  text: BoardText;
+}
+
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const { palette, root } = stage;
   const site = new THREE.Group();
@@ -38,11 +45,11 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   hover.visible = false;
   addAll(site, scenery.group, garden.group, rails.group, lines.group, trolley.group, tags.group, hover);
 
-  const layer = {
-    plan: null as Plan | null,
-    axes: null as THREE.Group | null,
-    board: null as Board | null,
-    text: { title: labels.boardTitle, order: "", next: "" } as BoardText,
+  const layer: LayerState = {
+    plan: null,
+    axes: null,
+    board: null,
+    text: { title: labels.boardTitle, order: "", next: "" },
   };
 
   const place = (plan: Plan) => {
@@ -61,15 +68,15 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
 
   /** A site point in world space (for effects added to the stage root). */
-  const world = (p: THREE.Vector3) => site.localToWorld(p.clone());
+  const world = (point: THREE.Vector3) => site.localToWorld(point.clone());
   /** A world point in the site frame (for picking on the slope). */
-  const toSite = (p: THREE.Vector3) => site.worldToLocal(p.clone());
+  const toSite = (point: THREE.Vector3) => site.worldToLocal(point.clone());
 
-  const tick = (dt: number, elapsed: number) => {
+  const tick = (deltaSeconds: number, elapsed: number) => {
     scenery.tick(elapsed);
-    rails.tick(dt);
+    rails.tick(deltaSeconds);
     trolley.tick(elapsed);
-    layer.board?.tick(dt, elapsed);
+    layer.board?.tick(deltaSeconds, elapsed);
   };
 
   return { site, palette, garden, rails, lines, trolley, tags, hover, layer, place, setBoard, world, toSite, tick };

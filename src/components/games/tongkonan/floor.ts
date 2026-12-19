@@ -39,12 +39,13 @@ function bar(color: string) {
 }
 
 export function makeFloorZone(plan: FloorPlan, palette: GamePalette, textures: Textures) {
+  const { soga, sage, ink, nila, paper } = palette;
   const group = new THREE.Group();
   const F = FLOOR;
   const deck = makeBlock(F + 0.36, 0.25, F + 0.36, { color: DECK, halftone: 0.35 }, 0.08);
   deck.position.y = -0.3;
   const sills = makeSills(F);
-  const corners = makeCornerMarks(F, palette.soga);
+  const corners = makeCornerMarks(F, soga);
   const topMat = makeRisoMaterial({ color: "#ffffff", halftone: 0.12 });
   const top = new THREE.Mesh(new THREE.PlaneGeometry(F, F), topMat);
   top.rotation.x = -Math.PI / 2;
@@ -54,68 +55,71 @@ export function makeFloorZone(plan: FloorPlan, palette: GamePalette, textures: T
   holder.add(hitBox(F, 0.05, F));
 
   const overlap = flat(palette.gold, 0.5, 0.215);
-  const bare = [flat(palette.sage, 0.55, 0.012), flat(palette.sage, 0.55, 0.012)];
-  const lines = [bar(palette.ink), bar(palette.ink)];
+  const bare = [flat(sage, 0.55, 0.012), flat(sage, 0.55, 0.012)];
+  const lines = [bar(ink), bar(ink)];
   lines[1].rotation.y = Math.PI / 2;
-  const rings = { overlap: makeMarker(palette.gold, 0.5), bare: makeMarker(palette.nila, 0.5), hover: makeMarker(palette.ink, 0.5) };
+  const rings = { overlap: makeMarker(palette.gold, 0.5), bare: makeMarker(nila, 0.5), hover: makeMarker(ink, 0.5) };
   rings.overlap.position.y = 0.23;
   rings.bare.position.y = 0.03;
   rings.hover.position.y = 0.24;
-  Object.values(rings).forEach((r) => (r.visible = false));
-  const ghostMat = new THREE.MeshBasicMaterial({ color: palette.soga, transparent: true, opacity: 0.28, depthWrite: false });
+  Object.values(rings).forEach((mesh) => (mesh.visible = false));
+  const ghostMat = new THREE.MeshBasicMaterial({ color: soga, transparent: true, opacity: 0.28, depthWrite: false });
   const ghost = new THREE.Mesh(new THREE.BoxGeometry(1, 0.1, 1), ghostMat);
   ghost.position.y = 0.05;
   ghost.visible = false;
 
-  const style = (border: string) => ({ color: palette.ink, background: palette.paper, border, size: SIZE.sign });
-  const signs = [label(" ", style(palette.soga)), label(" ", style(palette.gold))];
-  signs.forEach((s, i) => {
-    s.scale.multiplyScalar(plan.k);
-    s.userData.k = plan.k;
-    s.position.set(0, plan.signs[i].y, plan.signs[i].z);
+  const style = (border: string) => ({ color: ink, background: paper, border, size: SIZE.sign });
+  const signs = [label(" ", style(soga)), label(" ", style(palette.gold))];
+  signs.forEach(({ scale, userData, position }, index) => {
+    scale.multiplyScalar(plan.k);
+    userData.k = plan.k;
+    position.set(0, plan.signs[index].y, plan.signs[index].z);
   });
   const board = addAll(new THREE.Group(), deck, ...sills, ...corners.marks, top, holder, overlap, ...bare, ...lines, rings.overlap, rings.bare, rings.hover, ghost);
   addAll(group, board, ...signs);
 
   const shown = { tiles: "", signs: ["", ""] };
   /** Floor tiles: `m` per side, drawn plain or as dominoes. */
-  const setTiles = (m: number, pairs: boolean) => {
-    const key = `${m}|${pairs}`;
+  const setTiles = (m: number, hasPairs: boolean) => {
+    const key = `${m}|${hasPairs}`;
     if (key === shown.tiles) return;
     shown.tiles = key;
-    topMat.map = textures.get(m, { base: TILE, alt: TILE_ALT, line: TILE_LINE, pairs, odd: palette.soga });
+    topMat.map = textures.get(m, { base: TILE, alt: TILE_ALT, line: TILE_LINE, hasPairs, odd: soga });
     topMat.needsUpdate = true;
   };
-  const setSign = (i: 0 | 1, text: string | null) => {
-    signs[i].visible = text !== null;
-    if (text === null || text === shown.signs[i]) return;
-    shown.signs[i] = text;
-    retext(signs[i], text, style(i === 0 ? palette.soga : palette.gold));
+  const setSign = (index: 0 | 1, text: string | null) => {
+    signs[index].visible = text !== null;
+    if (text === null || text === shown.signs[index]) return;
+    shown.signs[index] = text;
+    retext(signs[index], text, style(index === 0 ? soga : palette.gold));
   };
   /** Place a unit overlay (a flat plane) as a square of side `s` centred at (x, z). */
   const square = (mesh: THREE.Object3D, s: number | null, x = 0, z = 0) => {
+    const { scale, position } = mesh;
     mesh.visible = s !== null && s > 0;
     if (s !== null && s > 0) {
-      mesh.scale.set(s, s, 1);
-      mesh.position.x = x;
-      mesh.position.z = z;
+      scale.set(s, s, 1);
+      position.x = x;
+      position.z = z;
     }
   };
   /** A ring around a square of side `s` (or hidden). */
-  const ring = (r: THREE.Mesh, s: number | null, x = 0, z = 0) => {
-    r.visible = s !== null && s > 0;
+  const ring = (mesh: THREE.Mesh, s: number | null, x = 0, z = 0) => {
+    const { scale, position } = mesh;
+    mesh.visible = s !== null && s > 0;
     if (s !== null && s > 0) {
-      r.scale.setScalar(Math.max(0.3, s * 0.72) / 0.5);
-      r.position.x = x;
-      r.position.z = z;
+      scale.setScalar(Math.max(0.3, s * 0.72) / 0.5);
+      position.x = x;
+      position.z = z;
     }
   };
   /** Halving lines through the middle of a square of side `s` centred at (x, z), at height y. */
   const setLines = (s: number | null, x = 0, z = 0, y = 0.02) =>
-    lines.forEach((l) => {
-      l.visible = s !== null;
-      l.scale.x = s ?? 1;
-      l.position.set(x, y, z);
+    lines.forEach((line) => {
+      const { scale, position } = line;
+      line.visible = s !== null;
+      scale.x = s ?? 1;
+      position.set(x, y, z);
     });
   const setGhost = (s: number | null, x = 0, z = 0) => {
     ghost.visible = s !== null;

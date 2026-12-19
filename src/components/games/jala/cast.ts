@@ -13,50 +13,50 @@ import type { Labels, Spec } from "./types";
 /** Casting: check resources, sail the boat over, throw the net and judge what it brings up. */
 
 interface CastDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  layout: Layout;
-  state: SessionState;
-  out: Outcomes;
-  boat: { group: THREE.Group; sailTo: (p: THREE.Vector3) => number };
-  marked: (c: Cell) => boolean;
-  alive: () => boolean;
-  refresh: () => void;
-  onHoldLocked: () => void;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly layout: Layout;
+  readonly state: SessionState;
+  readonly out: Outcomes;
+  readonly boat: { readonly group: THREE.Group; readonly sailTo: (point: THREE.Vector3) => number };
+  readonly marked: (cell: Cell) => boolean;
+  readonly alive: () => boolean;
+  readonly refresh: () => void;
+  readonly onHoldLocked: () => void;
 }
 
 /** Where the boat stops to fish a crossing: just in front of it, so the net drops beside the hull. */
-const berth = (layout: Layout, c: Cell) => new THREE.Vector3(c[1] + 0.2, 0, c[0] + 0.5);
+const berth = (layout: Layout, cell: Cell) => new THREE.Vector3(cell[1] + 0.2, 0, cell[0] + 0.5);
 
-export function createCaster(d: CastDeps) {
-  const { stage, tween, spec, labels, layout, state, out } = d;
+export function createCaster(castDeps: CastDeps) {
+  const { stage, tween, spec, labels, layout, state, out, boat, marked, onHoldLocked, refresh, alive } = castDeps;
 
-  const single = async (c: Cell) => {
-    const net = await castNet(stage, tween, d.boat.group.position, layout.cellPos(c));
-    if (!d.alive()) return;
-    const reef = hazardAt(spec, c);
-    const school = schoolAt(state.remaining, c);
+  const single = async (cell: Cell) => {
+    const net = await castNet(stage, tween, boat.group.position, layout.cellPos(cell));
+    if (!alive()) return;
+    const reef = hazardAt(spec, cell);
+    const school = schoolAt(state.remaining, cell);
     match({ reef, school })
-      .with({ reef: P.nonNullable }, ({ reef: r }) => out.tear(c, r))
+      .with({ reef: P.nonNullable }, ({ reef: r }) => out.tear(cell, r))
       .with({ school: P.nonNullable }, ({ school: s }) => out.toast(out.catchSchool(s), "good"))
-      .otherwise(() => out.miss(c));
+      .otherwise(() => out.miss(cell));
     await net.haul();
   };
 
   const sweep = async (c: Cell) => {
     const net = await sweepNet(stage, tween, layout, c);
-    if (!d.alive()) return;
+    if (!alive()) return;
     const line = lineOf(spec, c);
     const reefCell = find(line, (cell) => !!hazardAt(spec, cell));
     const reefClue = reefCell ? hazardAt(spec, reefCell) : undefined;
-    const caught = filter(state.remaining, (s) => some(line, (cell) => isEqual(cell, s.cell)));
+    const caught = filter(state.remaining, (school) => some(line, (cell) => isEqual(cell, school.cell)));
     const name = lineText(TEX, spec, c);
     if (reefCell && reefClue) out.tear(reefCell, reefClue);
-    forEach(caught, (s, i) => out.catchSchool(s, i * 0.12));
-    match({ reef: !!reefClue, n: caught.length })
-      .with({ reef: true }, () => out.toast(fill(labels.sweepTear, { line: name }), "bad"))
+    forEach(caught, (school, index) => out.catchSchool(school, index * 0.12));
+    match({ isReef: !!reefClue, n: caught.length })
+      .with({ isReef: true }, () => out.toast(fill(labels.sweepTear, { line: name }), "bad"))
       .with({ n: 0 }, () => out.toast(fill(labels.sweepEmpty, { line: name }), "info"))
       .otherwise(({ n }) => out.toast(fill(labels.catchFill, { n, line: name }), "good"));
     await tween.wait(0.2 + caught.length * 0.12);
@@ -65,41 +65,41 @@ export function createCaster(d: CastDeps) {
 
   /** Validate the cast; returns a toast text when it cannot happen (nothing is spent then). */
   const refusal = (c: Cell | null) =>
-    match({ c, sweep: state.sweep, marked: !!c && d.marked(c) })
+    match({ c, isSweep: state.isSweep, isMarked: !!c && marked(c) })
       .with({ c: P.nullish }, () => labels.aimHint)
-      .with({ sweep: true }, () => (state.sweeps < 1 ? labels.noSweeps : ""))
-      .with({ marked: true }, ({ c: cell }) => fill(labels.already, { pair: cell ? pairText(TEX, spec, cell) : "" }))
+      .with({ isSweep: true }, () => (state.sweeps < 1 ? labels.noSweeps : ""))
+      .with({ isMarked: true }, ({ c: cell }) => fill(labels.already, { pair: cell ? pairText(TEX, spec, cell) : "" }))
       .otherwise(() => (state.nets < 1 ? labels.noNets : ""));
 
   const cast = async () => {
-    if (state.busy || state.done) return;
-    const c = state.aim;
-    const why = refusal(c);
-    if (why || !c) {
+    if (state.isBusy || state.isDone) return;
+    const { aim } = state;
+    const why = refusal(aim);
+    if (why || !aim) {
       out.toast(why, "info");
       return;
     }
-    if (spec.hold && !state.holdLocked) {
-      state.holdLocked = true;
-      d.onHoldLocked();
+    if (spec.hold && !state.isHoldLocked) {
+      state.isHoldLocked = true;
+      onHoldLocked();
     }
-    const sweeping = state.sweep;
+    const isSweeping = state.isSweep;
     Object.assign(state, {
-      busy: true,
+      isBusy: true,
       used: state.used + 1,
-      nets: state.nets - (sweeping ? 0 : 1),
-      sweeps: state.sweeps - (sweeping ? 1 : 0),
+      nets: state.nets - (isSweeping ? 0 : 1),
+      sweeps: state.sweeps - (isSweeping ? 1 : 0),
     });
     out.hud();
-    d.refresh();
-    await tween.wait(d.boat.sailTo(berth(layout, c)) + 0.05);
-    if (!d.alive()) return;
-    await (sweeping ? sweep(c) : single(c));
-    if (!d.alive()) return;
-    state.busy = false;
-    if (sweeping && state.sweeps < 1) state.sweep = false;
-    d.boat.sailTo(layout.boatHome);
-    d.refresh();
+    refresh();
+    await tween.wait(boat.sailTo(berth(layout, aim)) + 0.05);
+    if (!alive()) return;
+    await (isSweeping ? sweep(aim) : single(aim));
+    if (!alive()) return;
+    state.isBusy = false;
+    if (isSweeping && state.sweeps < 1) state.isSweep = false;
+    boat.sailTo(layout.boatHome);
+    refresh();
     await out.settle();
   };
 

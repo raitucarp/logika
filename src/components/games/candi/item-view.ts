@@ -13,15 +13,15 @@ const MAT = "#d8c39a";
 export const asKind = (key: string): TokenKind => (includes(TOKEN_KINDS, key) ? (key as TokenKind) : "pala");
 
 /** Free GPU resources of an object that leaves the scene mid-level. */
-export function disposeObject(obj: THREE.Object3D) {
-  obj.removeFromParent();
-  obj.traverse((child) => {
+export function disposeObject(node: THREE.Object3D) {
+  node.removeFromParent();
+  node.traverse((child) => {
     if (child instanceof THREE.Mesh || child instanceof THREE.Sprite) {
       child.geometry.dispose();
       const mats: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
-      mats.forEach((m) => {
-        if (m instanceof THREE.SpriteMaterial) m.map?.dispose();
-        m.dispose();
+      mats.forEach((material) => {
+        if (material instanceof THREE.SpriteMaterial) material.map?.dispose();
+        material.dispose();
       });
     }
   });
@@ -38,12 +38,12 @@ function makePouch(key: ItemKey, palette: GamePalette) {
   tie.position.y = 0.33;
   group.add(sack, tie);
   const contents = pouchContents(key);
-  map(contents, (kind, i) => {
+  map(contents, (kind, index) => {
     const mini = makeToken(asKind(kind));
-    const a = (i / Math.max(1, contents.length)) * Math.PI * 2;
-    const r = contents.length > 1 ? 0.09 : 0;
+    const angle = (index / Math.max(1, contents.length)) * Math.PI * 2;
+    const radius = contents.length > 1 ? 0.09 : 0;
     mini.scale.setScalar(0.45);
-    mini.position.set(Math.cos(a) * r, 0.34, Math.sin(a) * r);
+    mini.position.set(Math.cos(angle) * radius, 0.34, Math.sin(angle) * radius);
     return mini;
   }).forEach((mini) => group.add(mini));
   return shadowed(group);
@@ -56,7 +56,8 @@ export function makeItemMesh(key: ItemKey, palette: GamePalette): THREE.Object3D
 
 /** In-world label; `look` tells the portrait layout how to size and place it. */
 export function labelSprite(text: string, palette: GamePalette, border = palette.inkSoft, size = 0.24, look: LookKind = "floor") {
-  const sprite = makeTextSprite(text, { background: palette.paper, border, color: palette.ink, size });
+  const { paper, ink } = palette;
+  const sprite = makeTextSprite(text, { background: paper, border, color: ink, size });
   sprite.userData.look = look;
   return sprite;
 }
@@ -65,17 +66,17 @@ export function labelSprite(text: string, palette: GamePalette, border = palette
  * An item lying on a tile, with its name above. Items the player set down
  * rest on a small woven mat and are not picked up again automatically.
  */
-export function makeFloorItem(key: ItemKey, labels: CandiLabels, palette: GamePalette, dropped: boolean) {
+export function makeFloorItem(key: ItemKey, labels: CandiLabels, palette: GamePalette, isDropped: boolean) {
   const group = new THREE.Group();
   group.add(makeItemMesh(key, palette));
   const label = labelSprite(itemName(labels, key), palette);
   label.position.y = isPouch(key) ? 0.78 : 0.66;
   group.add(label);
-  if (dropped) {
-    const mat = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.025, 18), makeRisoMaterial({ color: MAT, halftone: 0.6 }));
-    mat.position.y = 0.012;
-    mat.receiveShadow = true;
-    group.add(mat);
+  if (isDropped) {
+    const material = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.025, 18), makeRisoMaterial({ color: MAT, halftone: 0.6 }));
+    material.position.y = 0.012;
+    material.receiveShadow = true;
+    group.add(material);
   }
   return group;
 }

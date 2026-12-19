@@ -1,4 +1,5 @@
 import { compact, flatMap, map, uniqWith } from "lodash-es";
+import { match } from "ts-pattern";
 import { edgesOf, GHOST, PAN, type FieldFrame } from "./layout";
 import { samePan } from "./order";
 import { inWindow } from "./rules";
@@ -15,36 +16,40 @@ import type { Labels, Pan, Spec } from "./types";
 export type Measure = (text: string, size: number) => number;
 
 export interface FlagSign {
-  pan: Pan;
-  text: string;
-  x: number;
-  y: number;
-  z: number;
-  w: number;
+  readonly pan: Pan;
+  readonly text: string;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly w: number;
 }
 
 /** Every stake of the level (questions and raking rounds). */
-export const flagsOf = (spec: Spec): Pan[] =>
+export const flagsOf = ({ rounds }: Spec): Pan[] =>
   uniqWith(
-    flatMap(spec.rounds, (r) => (r.kind === "ask" ? compact([r.flag]) : (r.flags ?? []))),
+    flatMap(rounds, (round) => (round.kind === "ask" ? compact([round.flag]) : (round.flags ?? []))),
     samePan
   );
 
-export function flagSign(spec: Spec, labels: Labels, f: FieldFrame, measure: Measure, size: number, pan: Pan): FlagSign | null {
-  if (inWindow(f.rows, f.cols, pan)) return null;
-  const e = edgesOf(f);
+export function flagSign(spec: Spec, labels: Labels, fieldFrame: FieldFrame, measure: Measure, size: number, pan: Pan): FlagSign | null {
+  const { rows, cols } = fieldFrame;
+  if (inWindow(rows, cols, pan)) return null;
+  const edges = edgesOf(fieldFrame);
   const [n, m] = pan;
-  const right = m >= f.cols;
-  const below = n >= f.rows;
-  const further = m > f.cols || n > f.rows;
-  const template = right && below ? labels.flagCorner : right ? labels.flagRight : labels.flagDown;
-  const text = further ? fill(template, { pan: panName(spec, labels, pan) }) : "";
-  const w = text ? measure(text, size) : 0;
+  const isRight = m >= cols;
+  const isBelow = n >= rows;
+  const isFurther = m > cols || n > rows;
+  const template = match(isRight)
+    .when(() => isRight && isBelow, () => labels.flagCorner)
+    .when(() => isRight, () => labels.flagRight)
+    .otherwise(() => labels.flagDown);
+  const text = isFurther ? fill(template, { pan: panName(spec, labels, pan) }) : "";
+  const width = text ? measure(text, size) : 0;
   const strip = (1 - PAN + GHOST) / 2;
-  const x = right ? e.right + strip : f.x(m);
-  const z = below ? e.bottom + strip : f.z(n);
-  return { pan, text, x, y: 0.75, z, w };
+  const x = isRight ? edges.right + strip : fieldFrame.x(m);
+  const z = isBelow ? edges.bottom + strip : fieldFrame.z(n);
+  return { pan, text, x, y: 0.75, z, w: width };
 }
 
-export const flagSigns = (spec: Spec, labels: Labels, f: FieldFrame, measure: Measure, size: number) =>
-  compact(map(flagsOf(spec), (p) => flagSign(spec, labels, f, measure, size, p)));
+export const flagSigns = (spec: Spec, labels: Labels, fieldFrame: FieldFrame, measure: Measure, size: number) =>
+  compact(map(flagsOf(spec), (pan) => flagSign(spec, labels, fieldFrame, measure, size, pan)));

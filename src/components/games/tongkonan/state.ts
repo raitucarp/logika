@@ -1,4 +1,5 @@
 import { compact } from "lodash-es";
+import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
 import type { GapPoint } from "./frac";
 import type { Peg } from "./mark";
@@ -11,14 +12,14 @@ export type Tool = "below" | "above" | "test" | "flag";
 
 /** What a pointer (or the keyboard cursor) points at. */
 export interface Target {
-  plaque?: string;
+  readonly plaque?: string;
   /** The floor quarter under the pointer (laying) and the piece under it (cutting). */
-  corner?: Corner;
-  region?: Region;
-  floor?: boolean;
-  panel?: boolean;
-  mark?: string;
-  beam?: number;
+  readonly corner?: Corner;
+  readonly region?: Region;
+  readonly floor?: boolean;
+  readonly panel?: boolean;
+  readonly mark?: string;
+  readonly beam?: number;
 }
 
 export interface SessionState {
@@ -27,11 +28,11 @@ export interface SessionState {
   claim: Claim;
   placed: Corner[];
   /** The tile counts are on the sign. */
-  revealed: boolean;
+  isRevealed: boolean;
   /** Descent: the overlap and a bare corner picked for the next cut; the next claim guessed. */
-  pickO: boolean;
+  isPickingO: boolean;
   pickB: Corner | null;
-  guessed: boolean;
+  isGuessed: boolean;
   descents: number;
   need: number;
   /** Pairing: which claim, and what the pairing showed for floor and panel. */
@@ -48,26 +49,26 @@ export interface SessionState {
   pegs: Record<string, Peg>;
   flag: string | null;
   rounds: number;
-  gold: boolean;
-  cord: boolean;
+  isGolden: boolean;
+  hasCord: boolean;
   tool: Tool;
   hover: Target | null;
-  flash: { ids: string[]; tone: "good" | "bad" } | null;
+  flash: { readonly ids: string[]; readonly tone: "good" | "bad" } | null;
   trust: number;
   mistakes: number;
   /** Measuring cuts of this step and their par; extra = cuts over par and wasted moves, all steps. */
   cuts: number;
   par: number;
   extra: number;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
-export const zoneOf = (spec: Spec, i: number): Zone => {
-  const s: Step | undefined = spec.steps[i];
-  if (!s) return "floor";
-  if (s.kind === "choice") return i > 0 ? zoneOf(spec, i - 1) : "ruler";
-  return s.kind === "sort" || s.kind === "least" || s.kind === "fill" ? "ruler" : "floor";
+export const zoneOf = (spec: Spec, index: number): Zone => {
+  const step: Step | undefined = spec.steps[index];
+  if (!step) return "floor";
+  if (step.kind === "choice") return index > 0 ? zoneOf(spec, index - 1) : "ruler";
+  return step.kind === "sort" || step.kind === "least" || step.kind === "fill" ? "ruler" : "floor";
 };
 
 export function createState(spec: Spec): SessionState {
@@ -76,10 +77,10 @@ export function createState(spec: Spec): SessionState {
     zone: zoneOf(spec, 0),
     claim: { m: 3, n: 2 },
     placed: [],
-    revealed: false,
-    pickO: false,
+    isRevealed: false,
+    isPickingO: false,
     pickB: null,
-    guessed: false,
+    isGuessed: false,
     descents: 0,
     need: 0,
     claimIdx: 0,
@@ -93,8 +94,8 @@ export function createState(spec: Spec): SessionState {
     pegs: {},
     flag: null,
     rounds: 0,
-    gold: false,
-    cord: false,
+    isGolden: false,
+    hasCord: false,
     tool: "test",
     hover: null,
     flash: null,
@@ -103,28 +104,34 @@ export function createState(spec: Spec): SessionState {
     cuts: 0,
     par: 0,
     extra: 0,
-    busy: false,
-    done: false,
+    isBusy: false,
+    isDone: false,
   };
 }
 
 /** A region as one comparable word (a bare corner keeps its corner). */
-const regionKey = (r: Region | undefined) => (r === undefined ? "" : r.kind === "bare" ? `bare${r.corner}` : r.kind);
+const regionKey = (region: Region | undefined) =>
+  match(region)
+    .with(undefined, () => "")
+    .with({ kind: "bare" }, ({ corner }) => `bare${corner}`)
+    .otherwise(({ kind }) => kind);
 
-export const sameTarget = (x: Target | null, y: Target | null) =>
-  !!x && !!y && x.plaque === y.plaque && x.corner === y.corner && x.floor === y.floor && x.panel === y.panel &&
-  x.mark === y.mark && regionKey(x.region) === regionKey(y.region) && (x.beam === undefined) === (y.beam === undefined);
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.plaque === otherTarget.plaque && target.corner === otherTarget.corner && target.floor === otherTarget.floor && target.panel === otherTarget.panel &&
+  target.mark === otherTarget.mark && regionKey(target.region) === regionKey(otherTarget.region) && (target.beam === undefined) === (otherTarget.beam === undefined);
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const step = spec.steps[state.step] ?? spec.steps[0];
-  const ruler = step.kind === "sort" || step.kind === "least";
+  const { hudStep, hudTrust, hudMistakes, hudCuts, hudDescent, hudClaim, hudRound } = labels;
+  const { steps } = spec;
+  const step = steps[state.step] ?? steps[0];
+  const hasRuler = step.kind === "sort" || step.kind === "least";
   return compact([
-    { label: labels.hudStep, value: `${Math.min(state.step + 1, spec.steps.length)}/${spec.steps.length}` },
-    { label: labels.hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
-    { label: labels.hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
-    ruler ? { label: labels.hudCuts, value: `${state.cuts}/${state.par}`, tone: state.cuts > state.par ? "warn" : "default" } : null,
-    step.kind === "descend" ? { label: labels.hudDescent, value: `${state.descents}/${state.need}` } : null,
-    step.kind === "parity" ? { label: labels.hudClaim, value: `${Math.min(state.claimIdx + 1, step.claims.length)}/${step.claims.length}` } : null,
-    step.kind === "least" && step.set.kind === "root2" ? { label: labels.hudRound, value: `${state.rounds}/${step.rounds}` } : null,
+    { label: hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
+    { label: hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
+    { label: hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
+    hasRuler ? { label: hudCuts, value: `${state.cuts}/${state.par}`, tone: state.cuts > state.par ? "warn" : "default" } : null,
+    step.kind === "descend" ? { label: hudDescent, value: `${state.descents}/${state.need}` } : null,
+    step.kind === "parity" ? { label: hudClaim, value: `${Math.min(state.claimIdx + 1, step.claims.length)}/${step.claims.length}` } : null,
+    step.kind === "least" && step.set.kind === "root2" ? { label: hudRound, value: `${state.rounds}/${step.rounds}` } : null,
   ] satisfies (HudItem | null)[]);
 }

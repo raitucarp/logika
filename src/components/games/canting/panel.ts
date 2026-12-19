@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { map } from "lodash-es";
 import { match } from "ts-pattern";
-import { makeBlock, makeRisoMaterial, pickable, shadowed } from "../engine";
+import { makeBlock, makeRisoMaterial, pickable, shadowed, baseScaleOf } from "../engine";
 import type { GamePalette } from "../engine";
 import type { ButtonTone, PanelContent } from "./content";
 import type { PanelLook } from "./plan";
@@ -17,48 +17,56 @@ import { addAll } from "@/lib/three-add";
 const TEAK = "#8a5a36";
 const BOARD = "#efe2c4";
 
+interface PanelHeld {
+  key: string;
+  sprites: THREE.Sprite[];
+  buttons: { readonly id: string; readonly sprite: THREE.Sprite }[];
+}
+
 export function makePanel(palette: GamePalette, look: PanelLook) {
-  const { w, h, pad, size } = look;
+  const { soga, paper, nila, ink } = palette;
+  const { w, h, pad, size, at, row, btnStep } = look;
   const group = new THREE.Group();
-  group.position.set(look.at.x, look.at.y, look.at.z);
+  group.position.set(at.x, at.y, at.z);
   const board = makeBlock(w, h, 0.1, { color: BOARD, halftone: 0.3 }, 0.05);
   board.position.set(0, 0, -0.05);
-  const band = makeBlock(w + 0.12, 0.12, 0.14, { color: palette.soga, halftone: 0.35 }, 0.03);
+  const band = makeBlock(w + 0.12, 0.12, 0.14, { color: soga, halftone: 0.35 }, 0.03);
   band.position.set(0, h, -0.05);
-  const legGeo = new THREE.CylinderGeometry(0.06, 0.07, look.at.y + h * 0.4, 7);
+  const legGeo = new THREE.CylinderGeometry(0.06, 0.07, at.y + h * 0.4, 7);
   const legMat = makeRisoMaterial({ color: TEAK });
   const legs = map([-1, 1], (side) => {
     const leg = shadowed(new THREE.Mesh(legGeo, legMat));
-    leg.position.set((side * (w - 0.3)) / 2, (h * 0.4 - look.at.y) / 2, -0.14);
+    leg.position.set((side * (w - 0.3)) / 2, (h * 0.4 - at.y) / 2, -0.14);
     return leg;
   });
   group.add(board, band, ...legs);
-  const held = { key: "", sprites: [] as THREE.Sprite[], buttons: [] as { id: string; sprite: THREE.Sprite }[] };
+  const held: PanelHeld = { key: "", sprites: [], buttons: [] };
 
-  const tone = (t: ButtonTone) =>
-    match(t)
-      .with("main", () => ({ color: palette.paper, background: palette.nila, border: palette.ink }))
-      .with("plain", () => ({ color: palette.ink, background: palette.paper, border: palette.soga }))
+  const tone = (buttonTone: ButtonTone) =>
+    match(buttonTone)
+      .with("main", () => ({ color: paper, background: nila, border: ink }))
+      .with("plain", () => ({ color: ink, background: paper, border: soga }))
       .exhaustive();
 
-  const show = (c: PanelContent) => {
-    const key = JSON.stringify(c);
+  const show = (panelContent: PanelContent) => {
+    const key = JSON.stringify(panelContent);
     if (key === held.key) return;
     held.key = key;
     held.sprites.forEach(dropObject);
-    const title = label(c.title, { color: palette.paper, background: palette.soga, border: palette.ink, size: size.title });
+    const title = label(panelContent.title, { color: paper, background: soga, border: ink, size: size.title });
     title.position.set(0, h - pad - size.title / 2, 0.12);
     const top = h - pad - size.title - 0.14 * (size.line / 0.28);
-    const lines = map(c.lines, (line, i) => {
-      const s = label(line.text, { color: palette.ink, size: size.line });
-      s.position.set(-w / 2 + pad + s.scale.x / 2, top - (i + 0.5) * look.row, 0.12);
-      return line.clue === undefined ? s : pickable(s, { kind: "clue", index: line.clue });
+    const lines = map(panelContent.lines, ({ text, clue }, index) => {
+      const sprite = label(text, { color: ink, size: size.line });
+      sprite.position.set(-w / 2 + pad + sprite.scale.x / 2, top - (index + 0.5) * row, 0.12);
+      return clue === undefined ? sprite : pickable(sprite, { kind: "clue", index: clue });
     });
-    const btnTop = top - c.lines.length * look.row - 0.16 * (size.line / 0.28);
-    const buttons = map(c.buttons, (b, i) => {
-      const s = pickable(label(b.text, { ...tone(b.tone), size: size.button }), { kind: "button", id: b.id });
-      s.position.set(0, btnTop - (i + 0.5) * look.btnStep, 0.14);
-      return { id: b.id, sprite: s };
+    const btnTop = top - panelContent.lines.length * row - 0.16 * (size.line / 0.28);
+    const buttons = map(panelContent.buttons, (button, index) => {
+      const { text, id } = button;
+      const sprite = pickable(label(text, { ...tone(button.tone), size: size.button }), { kind: "button", id });
+      sprite.position.set(0, btnTop - (index + 0.5) * btnStep, 0.14);
+      return { id, sprite };
     });
     held.sprites = [title, ...lines, ...map(buttons, "sprite")];
     held.buttons = buttons;
@@ -67,13 +75,14 @@ export function makePanel(palette: GamePalette, look: PanelLook) {
 
   /** The hovered button grows a little. */
   const highlight = (id: string | null) =>
-    held.buttons.forEach((b) => b.sprite.scale.copy(b.sprite.userData.base as THREE.Vector3).multiplyScalar(b.id === id ? 1.08 : 1));
+    held.buttons.forEach((button) => button.sprite.scale.copy(baseScaleOf(button.sprite)).multiplyScalar(button.id === id ? 1.08 : 1));
 
   /** A button that pulses (the cloth looks ready to dye). */
   const pulse = (id: string | null, elapsed: number) =>
-    held.buttons.forEach((b) => {
-      if (b.id !== id) return;
-      b.sprite.scale.copy(b.sprite.userData.base as THREE.Vector3).multiplyScalar(1 + 0.05 * Math.sin(elapsed * 5));
+    held.buttons.forEach((button) => {
+      const { sprite } = button;
+      if (button.id !== id) return;
+      sprite.scale.copy(baseScaleOf(sprite)).multiplyScalar(1 + 0.05 * Math.sin(elapsed * 5));
     });
 
   return { group, show, highlight, pulse };

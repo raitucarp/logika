@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { compact, find, flatMap, map } from "lodash-es";
+import { match } from "ts-pattern";
 import type { Rope } from "./ropes";
 import type { Scene } from "./scene";
 import { forward } from "./sets";
@@ -15,12 +16,12 @@ import type { AturanStep, Step } from "./types";
  * rope of the position being checked.
  */
 
-const anchor = (scene: Scene, row: number, id: string, toward: "up" | "down") => scene.layer.rows[row]?.byId.get(id)?.anchor(toward) ?? null;
+const anchor = ({ layer }: Scene, row: number, id: string, toward: "up" | "down") => layer.rows[row]?.byId.get(id)?.anchor(toward) ?? null;
 
-function ghostPoint(scene: Scene, row: number, right: boolean) {
-  const rp = scene.layer.plan?.rows.rows[row];
-  const cell = find(rp?.cells ?? [], { kind: "ghost", i: right ? 1 : -1 });
-  return rp && cell ? new THREE.Vector3(cell.x, 0.12, rp.z - 0.3) : null;
+function ghostPoint(scene: Scene, row: number, isRight: boolean) {
+  const rowPlan = scene.layer.plan?.rows.rows[row];
+  const cell = find(rowPlan?.cells ?? [], { kind: "ghost", i: isRight ? 1 : -1 });
+  return rowPlan && cell ? new THREE.Vector3(cell.x, 0.12, rowPlan.z - 0.3) : null;
 }
 
 function farPoint(scene: Scene, row: number, n: number, toward: "up" | "down") {
@@ -33,15 +34,21 @@ function farPoint(scene: Scene, row: number, n: number, toward: "up" | "down") {
 function finiteRopes(step: Exclude<Step, AturanStep>, state: SessionState, scene: Scene): Rope[] {
   const sel = state.selected;
   return compact(
-    map(state.links, (l) => {
-      const from = anchor(scene, l.up, l.a, "down");
-      const to = anchor(scene, l.lo, l.b, "up");
+    map(state.links, ({ up, a, lo, b, isLocked }) => {
+      const from = anchor(scene, up, a, "down");
+      const to = anchor(scene, lo, b, "up");
       if (!from || !to) return null;
-      const straight = l.lo - l.up === 2;
-      const hot = !!sel && ((sel.row === l.up && sel.id === l.a) || (sel.row === l.lo && sel.id === l.b));
-      const tone = l.locked ? "locked" : straight ? "chain" : state.chained ? "faint" : hot ? "hot" : "plain";
-      const arrow = step.kind === "pasang" && state.flipped ? "from" : "to";
-      return { from, to, tone: state.chained && !straight ? "faint" : tone, arrow } satisfies Rope;
+      const isStraight = lo - up === 2;
+      const isHot = !!sel && ((sel.row === up && sel.id === a) || (sel.row === lo && sel.id === b));
+      const tone = match(isLocked)
+        .returnType<Rope["tone"]>()
+        .when(() => isLocked, () => "locked")
+        .when(() => isStraight, () => "chain")
+        .when(() => state.chained, () => "faint")
+        .when(() => isHot, () => "hot")
+        .otherwise(() => "plain");
+      const arrow = step.kind === "pasang" && state.isFlipped ? "from" : "to";
+      return { from, to, tone: state.chained && !isStraight ? "faint" : tone, arrow } satisfies Rope;
     })
   );
 }
@@ -52,14 +59,14 @@ function ruleRopes(step: AturanStep, state: SessionState, scene: Scene): Rope[] 
   const top = scene.layer.rows[0];
   const stub = (from: THREE.Vector3): Rope => ({ from, to: from.clone().add(new THREE.Vector3(0, 0.05, 0.7)), tone: "bad", arrow: "to" });
   const shown = flatMap(top?.slots ?? [], (slot): Rope[] => {
-    const p = forward(card.rule, step.rows[1].set, Number(slot.id));
+    const probe = forward(card.rule, step.rows[1].set, Number(slot.id));
     const from = slot.anchor("down");
-    if (p.kind !== "ok") return [stub(from)];
-    const near = anchor(scene, 1, String(p.n), "up");
-    const to = near ?? ghostPoint(scene, 1, p.n > 0);
+    if (probe.kind !== "ok") return [stub(from)];
+    const near = anchor(scene, 1, String(probe.n), "up");
+    const to = near ?? ghostPoint(scene, 1, probe.n > 0);
     return to ? [{ from, to, tone: near ? "plain" : "faint", arrow: "to" }] : [];
   });
-  const far = state.far;
+  const { far } = state;
   const probe = far?.probe ?? null;
   const other = probe && (probe.kind === "ok" || probe.kind === "keluar") ? probe.n : null;
   if (!far || !probe || other === null) return shown;

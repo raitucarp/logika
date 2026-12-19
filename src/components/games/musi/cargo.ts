@@ -14,9 +14,9 @@ const MAX = 8;
 const PEMPEK = "#c9934a";
 const BON = "#f3ead8";
 
-function spot(i: number, side: -1 | 1) {
-  const col = i % 4;
-  const row = Math.floor(i / 4);
+function spot(index: number, side: -1 | 1) {
+  const col = index % 4;
+  const row = Math.floor(index / 4);
   return { x: side * (0.14 + col * 0.18), z: 0.2 + row * 0.24 };
 }
 
@@ -27,10 +27,10 @@ export function makeCargo() {
   const bonGeo = new THREE.BoxGeometry(0.13, 0.03, 0.18);
   const pempekMat = makeRisoMaterial({ color: PEMPEK, halftone: 0.35 });
   const bonMat = makeRisoMaterial({ color: BON, halftone: 0.25, ink: "#b83b2a" });
-  const make = (geo: THREE.BufferGeometry, mat: THREE.Material, side: -1 | 1) =>
-    times(MAX, (i) => {
-      const mesh = shadowed(new THREE.Mesh(geo, mat));
-      const at = spot(i, side);
+  const make = (geometry: THREE.BufferGeometry, material: THREE.Material, side: -1 | 1) =>
+    times(MAX, (index) => {
+      const mesh = shadowed(new THREE.Mesh(geometry, material));
+      const at = spot(index, side);
       mesh.position.set(at.x, 0.24, at.z);
       mesh.scale.setScalar(0.001);
       mesh.visible = false;
@@ -43,16 +43,17 @@ export function makeCargo() {
   addAll(group, ...pempek, ...bons);
 
   /** Show `a` pempek and `b` bon slips (each capped at eight); `shown` false hides the load. */
-  const set = (a: number, b: number, shown: boolean) => {
-    pempek.forEach((m, i) => (m.userData.goal = shown && i < a ? 1 : 0));
-    bons.forEach((m, i) => (m.userData.goal = shown && i < b ? 1 : 0));
+  const set = (a: number, b: number, isShown: boolean) => {
+    pempek.forEach(({ userData }, index) => (userData.goal = isShown && index < a ? 1 : 0));
+    bons.forEach(({ userData }, index) => (userData.goal = isShown && index < b ? 1 : 0));
   };
 
-  const tick = (dt: number) =>
-    [...pempek, ...bons].forEach((m) => {
-      const s = m.scale.x + (m.userData.goal - m.scale.x) * (1 - Math.exp(-dt * 10));
-      m.scale.setScalar(Math.max(0.001, s));
-      m.visible = s > 0.02;
+  const tick = (deltaSeconds: number) =>
+    [...pempek, ...bons].forEach((mesh) => {
+      const { scale, userData } = mesh;
+      const s = scale.x + (userData.goal - scale.x) * (1 - Math.exp(-deltaSeconds * 10));
+      scale.setScalar(Math.max(0.001, s));
+      mesh.visible = s > 0.02;
     });
 
   return { group, set, tick };

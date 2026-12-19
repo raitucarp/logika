@@ -17,40 +17,41 @@ import type { Labels, Spec } from "./types";
 export type Measure = (text: string, size: number) => number;
 
 export interface Grid {
-  headW: number;
-  colW: number;
-  w: number;
-  stagger: boolean;
+  readonly headW: number;
+  readonly colW: number;
+  readonly w: number;
+  readonly isStagger: boolean;
 }
 
 export interface Desk {
-  w: number;
+  readonly w: number;
   h: number;
-  lines: number;
-  notes: number;
-  grid: Grid | null;
-  replies: number;
-  btnRows: number;
+  readonly lines: number;
+  readonly notes: number;
+  readonly grid: Grid | null;
+  readonly replies: number;
+  readonly btnRows: number;
 }
 
 export interface Plan {
-  shape: Shape;
-  ui: number;
-  approach: number;
-  dxLane: number;
-  half: number;
-  desk: Desk;
-  deskAt: { x: number; y: number; z: number };
-  box: ScreenBox;
-  px: number;
+  readonly shape: Shape;
+  readonly ui: number;
+  readonly approach: number;
+  readonly dxLane: number;
+  readonly half: number;
+  readonly desk: Desk;
+  readonly deskAt: { readonly x: number; readonly y: number; readonly z: number };
+  readonly box: ScreenBox;
+  readonly px: number;
 }
 
 /** Heights of the desk's parts (desk units, measured up from the board's foot). */
-export const deskRows = (d: Desk) => {
+export const deskRows = ({ notes, btnRows, grid, replies }: Desk) => {
   const foot = PANEL.pad * 0.6;
-  const bottom = foot + Math.max(d.notes ? d.notes * PANEL.row + PANEL.btn : 0, d.btnRows * PANEL.btn);
-  const headH = d.grid ? (d.grid.stagger ? PANEL.row * 1.7 : PANEL.row) : 0;
-  const gridTop = d.grid ? bottom + PANEL.row * (d.replies + 1) + headH : bottom;
+  const bottom = foot + Math.max(notes ? notes * PANEL.row + PANEL.btn : 0, btnRows * PANEL.btn);
+  const headRows = grid?.isStagger ? 1.7 : 1;
+  const headH = grid ? PANEL.row * headRows : 0;
+  const gridTop = grid ? bottom + PANEL.row * (replies + 1) + headH : bottom;
   return { foot, bottom, headH, gridTop, statusY: bottom + PANEL.row / 2 };
 };
 
@@ -61,39 +62,40 @@ const buttonSets = (spec: Spec, labels: Labels): PanelButton[][] => [
   ...(some(spec.boats, "reverse") ? [dialOf(spec, labels, true)] : []),
 ];
 
-export function arrangePlan(spec: Spec, labels: Labels, measure: Measure, shape: Shape, ui: number, btnRows: number, stagger: boolean): Plan {
-  const widest = (texts: string[], size: number) => max(map(texts, (t) => measure(t, size))) ?? 0;
-  const rowW = (bs: PanelButton[]) => sum(map(bs, (b) => measure(b.text, TEXT.button))) + PANEL.gap * (bs.length - 1);
-  const tall = shape !== "wide";
-  const approach = tall ? APPROACH.tall : APPROACH.wide;
-  const tagW = widest(map(spec.boats, (b) => boatTag(spec, labels, b)), TEXT.item) * ui;
+export function arrangePlan(spec: Spec, labels: Labels, measure: Measure, shape: Shape, ui: number, btnRows: number, isStagger: boolean): Plan {
+  const { lanes, signals, replies, rule, title, notes } = spec;
+  const widest = (texts: string[], size: number) => max(map(texts, (text) => measure(text, size))) ?? 0;
+  const rowW = (bs: PanelButton[]) => sum(map(bs, ({ text }) => measure(text, TEXT.button))) + PANEL.gap * (bs.length - 1);
+  const isTall = shape !== "wide";
+  const approach = isTall ? APPROACH.tall : APPROACH.wide;
+  const tagW = widest(map(spec.boats, (boat) => boatTag(spec, labels, boat)), TEXT.item) * ui;
   const dxLane = Math.max(1.3, tagW + 0.3);
-  const half = ((spec.lanes - 1) / 2) * dxLane + Math.max(tagW / 2, 0.7);
+  const half = ((lanes - 1) / 2) * dxLane + Math.max(tagW / 2, 0.7);
 
-  const sigW = widest(spec.signals, TEXT.item) + 0.1;
+  const sigW = widest(signals, TEXT.item) + 0.1;
   const grid = ruleMode(spec)
     ? null
     : (() => {
-        const headW = widest(spec.replies, TEXT.item) + 0.14;
-        const colW = Math.max(PANEL.cell + 0.16, stagger ? sigW / 2 + 0.06 : sigW);
-        return { headW, colW, w: headW + spec.signals.length * colW, stagger };
+        const headW = widest(replies, TEXT.item) + 0.14;
+        const colW = Math.max(PANEL.cell + 0.16, isStagger ? sigW / 2 + 0.06 : sigW);
+        return { headW, colW, w: headW + signals.length * colW, isStagger };
       })();
   const btnW = max(flatMap(buttonSets(spec, labels), (set) => map(chunk(set, Math.ceil(set.length / btnRows)), rowW))) ?? 0;
-  const lines = spec.rule?.length ?? 0;
-  const w =
-    Math.max(widest([spec.title], TEXT.title) + 0.3, widest([...(spec.rule ?? []), ...(spec.notes ?? [])], TEXT.line), grid?.w ?? 0, btnW) + 0.5;
-  const desk: Desk = { w, h: 0, lines, notes: spec.notes?.length ?? 0, grid, replies: spec.replies.length, btnRows };
+  const lines = rule?.length ?? 0;
+  const width =
+    Math.max(widest([title], TEXT.title) + 0.3, widest([...(rule ?? []), ...(notes ?? [])], TEXT.line), grid?.w ?? 0, btnW) + 0.5;
+  const desk: Desk = { w: width, h: 0, lines, notes: notes?.length ?? 0, grid, replies: replies.length, btnRows };
   desk.h = deskRows(desk).gridTop + lines * PANEL.row + PANEL.pad;
 
   const top = screenOf(0, TAG_Y, 0).sy + (TEXT.item * ui) / 2;
   const bottom = screenOf(0, -0.1, approach + 0.55).sy;
   const reach = (desk.h + 0.4) * ui;
-  const deskAt = tall
+  const deskAt = isTall
     ? { x: 0, y: 0, z: zFor(reach, bottom - 0.3) }
-    : { x: half + 0.6 + (w * ui) / 2, y: 0, z: zFor(reach / 2, (top + bottom) / 2) };
+    : { x: half + 0.6 + (width * ui) / 2, y: 0, z: zFor(reach / 2, (top + bottom) / 2) };
   const box = {
-    sx0: Math.min(-half, deskAt.x - (w * ui) / 2),
-    sx1: Math.max(half, deskAt.x + (w * ui) / 2),
+    sx0: Math.min(-half, deskAt.x - (width * ui) / 2),
+    sx1: Math.max(half, deskAt.x + (width * ui) / 2),
     sy0: Math.min(bottom, screenOf(0, 0, deskAt.z).sy),
     sy1: Math.max(top, screenOf(0, reach, deskAt.z).sy),
   };
@@ -110,12 +112,12 @@ export function bestPlan(spec: Spec, labels: Labels, shape: Shape, measure: Meas
   const mine = known.get(spec) ?? {};
   const cached = mine[shape];
   if (cached) return cached;
-  const tried = flatMap(SCALES, (u) => flatMap([1, 2], (rows) => map([false, true], (st) => arrangePlan(spec, labels, measure, shape, u, rows, st))));
+  const tried = flatMap(SCALES, (u) => flatMap([1, 2], (rows) => map([false, true], (isStone) => arrangePlan(spec, labels, measure, shape, u, rows, isStone))));
   const target = REFERENCE[shape].px;
-  const plenty = filter(tried, (p) => p.px >= target);
+  const plenty = filter(tried, ({ px }) => px >= target);
   // Enough letters: keep the biggest pieces (the least text scale), straight rows first, then the larger letters.
-  const penalty = (p: Plan) => (p.desk.btnRows - 1) * 0.05 + (p.desk.grid?.stagger ? 0.05 : 0);
-  const plan = plenty.length ? (maxBy(plenty, (p) => -p.ui - penalty(p) + p.px * 0.001) ?? plenty[0]) : (maxBy(tried, "px") ?? tried[0]);
+  const penalty = ({ desk }: Plan) => (desk.btnRows - 1) * 0.05 + (desk.grid?.isStagger ? 0.05 : 0);
+  const plan = plenty.length ? (maxBy(plenty, (plan) => -plan.ui - penalty(plan) + plan.px * 0.001) ?? plenty[0]) : (maxBy(tried, "px") ?? tried[0]);
   known.set(spec, { ...mine, [shape]: plan });
   return plan;
 }

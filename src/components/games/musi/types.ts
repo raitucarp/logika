@@ -23,18 +23,18 @@ export type Build = "slip" | "slipAlt" | "signed" | "frac" | "lowest" | "cut" | 
 export type Rep = readonly [number, number];
 
 export interface BankSpec {
-  build: Build;
+  readonly build: Build;
   /** Most the raft can carry: a + b for slips, the larger of |p| and q for "frac". */
-  cap?: number;
+  readonly cap?: number;
   /** The record the raft starts with (it must name the level's start value). */
-  start?: [number, number];
+  readonly start?: [number, number];
 }
 
 /** A lever of the shared panel: `sign` is its plaque text, `why` the counterpart told on its first use. */
-export type MoveSpec = { sign: string; why: string } & (
-  | { op: "add" | "mul"; by: [number, number] }
-  | { op: "neg" | "ringkas" }
-  | { op: "pempek"; n: number }
+export type MoveSpec = { readonly sign: string; readonly why: string } & (
+  | { readonly op: "add" | "mul"; readonly by: [number, number] }
+  | { readonly op: "neg" | "ringkas" }
+  | { readonly op: "pempek"; readonly n: number }
 );
 
 /**
@@ -44,43 +44,43 @@ export type MoveSpec = { sign: string; why: string } & (
  * plainest record).
  */
 export type Stop =
-  | { kind: "eq" | "le" | "ge"; value: [number, number]; ilir?: [number, number]; ulu?: [number, number]; say?: string }
-  | { kind: "best"; exp: number; say?: string };
+  | { readonly kind: "eq" | "le" | "ge"; readonly value: [number, number]; readonly ilir?: [number, number]; readonly ulu?: [number, number]; readonly say?: string }
+  | { readonly kind: "best"; readonly exp: number; readonly say?: string };
 
 /** A closing question at the kedai; `answer` is the index of the right option. */
 export interface Ask {
-  q: string;
+  readonly q: string;
   /** Short form of the question for the in-world plaque (clicking it repeats `q`). */
-  sign: string;
-  options: string[];
-  answer: number;
+  readonly sign: string;
+  readonly options: string[];
+  readonly answer: number;
   /** Said when right. */
-  win: string;
+  readonly win: string;
   /** Said when wrong (why the right option is right). */
-  why: string;
+  readonly why: string;
   /** Play the identity check 0 = [0, 0] at both rafts when answered. */
-  zero?: boolean;
+  readonly zero?: boolean;
 }
 
 export interface Spec {
   /** Start value of both banks. */
-  start: [number, number];
-  ilir: BankSpec;
-  ulu: BankSpec;
-  moves: MoveSpec[];
+  readonly start: [number, number];
+  readonly ilir: BankSpec;
+  readonly ulu: BankSpec;
+  readonly moves: MoveSpec[];
   /** "verify": the number-only view unlocks once every lever (not "ringkas") was used in the built view; "open": from the start. */
-  forget?: "verify" | "open";
+  readonly forget?: "verify" | "open";
   /** The real both banks hold (its square, e.g. 2 for √2), for "cut"/"decimal" banks. */
-  square?: number;
+  readonly square?: number;
   /** Show each raft's sample pair as a set (the rival pairs). */
-  showSets?: boolean;
-  stops: Stop[];
+  readonly showSets?: boolean;
+  readonly stops: Stop[];
   /** Fewest moves for the whole route (checked by the scratch solver). */
-  par: number;
+  readonly par: number;
   /** Desyncs and wrong answers allowed before Pak Kemas closes the kedai. */
-  patience: number;
+  readonly patience: number;
   /** Extra moves forgiven before stars drop. */
-  slack?: number;
-  asks?: Ask[];
-  say?: string;
+  readonly slack?: number;
+  readonly asks?: Ask[];
+  readonly say?: string;
 }

@@ -20,36 +20,38 @@ const NODE = "#9c7e3c";
 const CORD = "#7a2418";
 
 export function makeRulerZone(plan: RulerPlan, palette: GamePalette, dots: string) {
+  const { inkSoft, ink } = palette;
+  const { L } = plan;
   const group = new THREE.Group();
-  const span = plan.L + 0.9;
+  const span = L + 0.9;
   const beam = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, span, 14), makeRisoMaterial({ color: BAMBOO, halftone: 0.3 })));
   beam.rotation.z = Math.PI / 2;
   beam.position.y = BEAM_Y;
-  const nodes = map(range(-Math.floor(span / 2.4), Math.floor(span / 2.4) + 1), (i) => {
-    const n = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.112, 0.05, 14), makeRisoMaterial({ color: NODE, halftone: 0.3 }));
-    n.rotation.z = Math.PI / 2;
-    n.position.set(i * 1.2 + 0.6, BEAM_Y, 0);
-    return n;
+  const nodes = map(range(-Math.floor(span / 2.4), Math.floor(span / 2.4) + 1), (index) => {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.112, 0.05, 14), makeRisoMaterial({ color: NODE, halftone: 0.3 }));
+    mesh.rotation.z = Math.PI / 2;
+    mesh.position.set(index * 1.2 + 0.6, BEAM_Y, 0);
+    return mesh;
   });
   const trestles = map([-1, 1], (s) => {
-    const t = makeBlock(0.16, BEAM_Y - 0.08, 0.7, { color: "#5e3d24", halftone: 0.35 }, 0.04);
-    t.position.set((s * plan.L) / 3, 0, 0);
-    return t;
+    const block = makeBlock(0.16, BEAM_Y - 0.08, 0.7, { color: "#5e3d24", halftone: 0.35 }, 0.04);
+    block.position.set((s * L) / 3, 0, 0);
+    return block;
   });
   const beamHit = pickable(new THREE.Group(), { beam: true });
-  const hb = hitBox(plan.L, 0.5, 0.7);
-  hb.position.y = BEAM_Y - 0.05;
-  beamHit.add(hb);
+  const otherMesh = hitBox(L, 0.5, 0.7);
+  otherMesh.position.y = BEAM_Y - 0.05;
+  beamHit.add(otherMesh);
   const ends = map([-1, 1], (s) => {
-    const d = label(dots, { color: palette.inkSoft, size: SIZE.mark });
-    d.scale.multiplyScalar(plan.k);
-    d.position.set(s * plan.ends, BEAM_Y + 0.1, 0);
-    return d;
+    const sprite = label(dots, { color: inkSoft, size: SIZE.mark });
+    sprite.scale.multiplyScalar(plan.k);
+    sprite.position.set(s * plan.ends, BEAM_Y + 0.1, 0);
+    return sprite;
   });
 
   const goldPeg = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, PEG_TOP - BEAM_Y + 0.1, 16), makeRisoMaterial({ color: palette.gold, halftone: 0.15, emissive: palette.gold, emissiveIntensity: 0.25 })));
   goldPeg.position.y = (PEG_TOP + BEAM_Y) / 2 + 0.05;
-  const goldStyle = { color: palette.ink, background: palette.gold, border: palette.ink, size: SIZE.mark };
+  const goldStyle = { color: ink, background: palette.gold, border: ink, size: SIZE.mark };
   const goldSign = label(" ", goldStyle);
   goldSign.scale.multiplyScalar(plan.k);
   goldSign.userData.k = plan.k;
@@ -70,16 +72,16 @@ export function makeRulerZone(plan: RulerPlan, palette: GamePalette, dots: strin
   const mark = (id: string, text: string) => {
     const hit = marks.get(id);
     if (hit) return hit;
-    const m = makeMark(id, text, plan, palette);
-    markGroup.add(m.group);
-    marks.set(id, m);
-    return m;
+    const mark = makeMark(id, text, plan, palette);
+    markGroup.add(mark.group);
+    marks.set(id, mark);
+    return mark;
   };
   /** Hide (and later free) marks that are no longer drawn. */
   const keepOnly = (ids: string[]) =>
-    marks.forEach((m, id) => {
+    marks.forEach(({ group }, id) => {
       if (ids.includes(id)) return;
-      dropObject(m.group);
+      dropObject(group);
       marks.delete(id);
     });
   const setGold = (x: number | null, text: string) => {

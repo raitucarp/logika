@@ -15,14 +15,15 @@ const EARTH = "#c9a77a";
 const GRASS = "#8fa86a";
 
 function makeJukung(palette: GamePalette, load: TokenKind[]) {
+  const { clay, paper } = palette;
   const group = new THREE.Group();
   const hull = makeBlock(1.9, 0.22, 0.5, { color: "#5b3a22", halftone: 0.35 }, 0.2);
-  const items = map(load, (kind, i) => {
-    const t = makeToken(kind);
-    t.position.set(-0.5 + i * 0.45, 0.2, 0);
-    return t;
+  const items = map(load, (kind, index) => {
+    const token = makeToken(kind);
+    token.position.set(-0.5 + index * 0.45, 0.2, 0);
+    return token;
   });
-  const rower = makeFigure(palette.clay, palette.paper);
+  const rower = makeFigure(clay, paper);
   rower.scale.setScalar(0.7);
   rower.position.set(0.7, 0.12, 0);
   group.add(hull, ...items, rower);
@@ -30,14 +31,16 @@ function makeJukung(palette: GamePalette, load: TokenKind[]) {
 }
 
 export function buildScenery(plan: Plan, palette: GamePalette) {
+  const { nila, sage, clay, soga, paper, ink } = palette;
+  const { board } = plan;
   const group = new THREE.Group();
-  const half = plan.board.w / 2;
-  const zb = plan.board.z;
+  const half = board.w / 2;
+  const zb = board.z;
   const yard = makeBlock(half * 2 + 16, 0.3, zb + 6.5, { color: EARTH, halftone: 0.3 }, 0.1);
   yard.position.set(0, -0.3, (zb + 6.5) / 2 - 3.2);
   const verge = makeBlock(half * 2 + 16, 0.25, 1.2, { color: GRASS, halftone: 0.45 }, 0.1);
   verge.position.set(0, -0.27, -3.6);
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), makeWaterMaterial(palette.nila, palette.water, 0.95));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), makeWaterMaterial(nila, palette.water, 0.95));
   water.rotation.x = -Math.PI / 2;
   water.position.set(0, -0.45, -24);
   const boats = [makeJukung(palette, ["pala", "kunyit", "mangga"]), makeJukung(palette, ["rambutan", "manggis"])];
@@ -45,7 +48,7 @@ export function buildScenery(plan: Plan, palette: GamePalette) {
     [-half * 0.4, -6.5],
     [half * 0.7, -9.5],
   ];
-  boats.forEach((b, i) => b.position.set(spots[i][0], -0.45, spots[i][1]));
+  boats.forEach(({ position }, index) => position.set(spots[index][0], -0.45, spots[index][1]));
   const trees = map(
     [
       [-half - 3.2, -2.2, 1.8],
@@ -57,30 +60,30 @@ export function buildScenery(plan: Plan, palette: GamePalette) {
       [half + 1.5, -14, 2.0],
     ],
     ([x, z, h]) => {
-      const t = makeTree(palette.sage, palette.clay, h);
-      t.position.set(x, z < -10 ? -0.45 : 0, z);
-      return t;
+      const tree = makeTree(sage, clay, h);
+      tree.position.set(x, z < -10 ? -0.45 : 0, z);
+      return tree;
     }
   );
-  const tambi = makeFigure(palette.soga, palette.paper);
+  const tambi = makeFigure(soga, paper);
   tambi.position.set(-half - 0.75, 0, zb - 0.2);
   tambi.rotation.y = 0.6;
-  const bue = makeFigure(palette.clay, palette.ink);
+  const bue = makeFigure(clay, ink);
   bue.position.set(half + 0.75, 0, zb - 0.2);
   bue.rotation.y = -0.6;
-  const reeds = times(6, (i) => {
-    const r = makeBlock(0.06, 0.5 + (i % 3) * 0.15, 0.06, { color: GRASS, halftone: 0.4 }, 0.01);
-    r.position.set(-half - 1.6 + i * 0.25, -0.2, -3.9);
-    return r;
+  const reeds = times(6, (index) => {
+    const block = makeBlock(0.06, 0.5 + (index % 3) * 0.15, 0.06, { color: GRASS, halftone: 0.4 }, 0.01);
+    block.position.set(-half - 1.6 + index * 0.25, -0.2, -3.9);
+    return block;
   });
   group.add(yard, verge, water, ...boats, ...trees, tambi, bue, ...reeds);
-  group.traverse((o) => (o.userData.noFrame = true));
+  group.traverse(({ userData }) => (userData.noFrame = true));
 
   const tick = (_dt: number, elapsed: number) => {
-    boats.forEach((b, i) => {
-      b.position.y = -0.45 + Math.sin(elapsed * 1.2 + i) * 0.04;
-      b.rotation.z = Math.sin(elapsed * 0.9 + i * 2) * 0.03;
-      b.position.x = spots[i][0] + Math.sin(elapsed * 0.12 + i * 3) * 1.6;
+    boats.forEach(({ position, rotation }, index) => {
+      position.y = -0.45 + Math.sin(elapsed * 1.2 + index) * 0.04;
+      rotation.z = Math.sin(elapsed * 0.9 + index * 2) * 0.03;
+      position.x = spots[index][0] + Math.sin(elapsed * 0.12 + index * 3) * 1.6;
     });
     tambi.rotation.y = 0.6 + Math.sin(elapsed * 0.7) * 0.15;
     bue.rotation.y = -0.6 + Math.sin(elapsed * 0.5 + 1) * 0.25;

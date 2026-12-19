@@ -8,40 +8,44 @@ import type { Cell, Choice, DecodeOrder, Labels, Order, Spec, ToolKind, WeaveOrd
 export const fill = (template: string, vars: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
 
-const texOf = (spec: Spec, i: number) => spec.tex?.[i] ?? spec.members[i];
+const texOf = ({ tex, members }: Spec, index: number) => tex?.[index] ?? members[index];
 
 export const pairTex = (spec: Spec, [i, j]: Cell) => `\\langle ${texOf(spec, i)}, ${texOf(spec, j)} \\rangle`;
-export const pairUni = (spec: Spec, [i, j]: Cell) => `⟨${spec.members[i]}, ${spec.members[j]}⟩`;
+export const pairUni = ({ members }: Spec, [i, j]: Cell) => `⟨${members[i]}, ${members[j]}⟩`;
 
 /** Placeholders every message about crossing ⟨x, y⟩ of an order may use. */
-const varsFor = (spec: Spec, order: WeaveOrder, [i, j]: Cell) => ({
+const varsFor = (spec: Spec, { name, test }: WeaveOrder, [i, j]: Cell) => ({
   pair: pairTex(spec, [i, j]),
   swap: pairTex(spec, [j, i]),
   x: texOf(spec, i),
   y: texOf(spec, j),
-  name: order.name,
-  test: fill(order.test, { x: texOf(spec, i), y: texOf(spec, j) }),
+  name,
+  test: fill(test, { x: texOf(spec, i), y: texOf(spec, j) }),
 });
 
 /** Why a dyed crossing does not belong to the ordered relation. */
 export function explainExtra(spec: Spec, order: WeaveOrder, labels: Labels, [i, j]: Cell) {
+  const { whySwap, whyExtra } = labels;
+  const { rule, diagNote } = order;
   const vars = varsFor(spec, order, [i, j]);
-  return match({ swapped: i !== j && holds(spec, order.rule, [j, i]), diag: i === j && !!order.diagNote })
-    .with({ swapped: true }, () => fill(labels.whySwap, vars))
-    .with({ diag: true }, () => `${fill(labels.whyExtra, vars)} ${order.diagNote ?? ""}`)
-    .otherwise(() => fill(labels.whyExtra, vars));
+  return match({ isSwapped: i !== j && holds(spec, rule, [j, i]), isDiagonalShown: i === j && !!diagNote })
+    .with({ isSwapped: true }, () => fill(whySwap, vars))
+    .with({ isDiagonalShown: true }, () => `${fill(whyExtra, vars)} ${diagNote ?? ""}`)
+    .otherwise(() => fill(whyExtra, vars));
 }
 
 /** Why a plain crossing still needs dye. */
-export const explainMissing = (spec: Spec, order: WeaveOrder, labels: Labels, c: Cell) =>
-  fill(labels.whyMissing, varsFor(spec, order, c));
+export const explainMissing = (spec: Spec, order: WeaveOrder, { whyMissing }: Labels, cell: Cell) =>
+  fill(whyMissing, varsFor(spec, order, cell));
 
 /** Why a reading of an old mat is wrong: the first crossing where mat and reading disagree. */
 export function explainChoice(spec: Spec, order: DecodeOrder, labels: Labels, choice: Choice) {
-  const c = firstDifference(spec, choice.rule, order.rule);
-  if (!c) return "";
-  const vars = { choice: choice.tex, pair: pairTex(spec, c) };
-  return holds(spec, choice.rule, c) ? fill(labels.whyChoiceExtra, vars) : fill(labels.whyChoiceMissing, vars);
+  const { rule, tex } = choice;
+  const { whyChoiceExtra, whyChoiceMissing } = labels;
+  const cell = firstDifference(spec, rule, order.rule);
+  if (!cell) return "";
+  const vars = { choice: tex, pair: pairTex(spec, cell) };
+  return holds(spec, rule, cell) ? fill(whyChoiceExtra, vars) : fill(whyChoiceMissing, vars);
 }
 
 /** Label keys of each tool: plaque (with {n} uses), short name, explanation. */
@@ -57,12 +61,12 @@ export const toolWords = (kind: ToolKind, labels: Labels) =>
     .exhaustive();
 
 /** Lines of the order board: who ordered, then the rule. */
-export const boardLines = (o: Order, labels: Labels) => [fill(o.kind === "decode" ? labels.boardDecode : labels.boardTitle, { customer: o.customer }), ...o.sign];
+export const boardLines = ({ kind, customer, sign }: Order, { boardDecode, boardTitle }: Labels) => [fill(kind === "decode" ? boardDecode : boardTitle, { customer }), ...sign];
 
-export const toolText = (kind: ToolKind, n: number, spec: Spec, labels: Labels) => fill(toolWords(kind, labels).plaque, { n, a: spec.name });
+export const toolText = (kind: ToolKind, n: number, { name }: Spec, labels: Labels) => fill(toolWords(kind, labels).plaque, { n, a: name });
 
-export const choiceText = (sign: string, idx: number, wrong: boolean, labels: Labels) =>
-  fill(wrong ? labels.choiceWrong : labels.choiceSign, { n: idx + 1, sign });
+export const choiceText = (sign: string, index: number, isWrong: boolean, { choiceWrong, choiceSign }: Labels) =>
+  fill(isWrong ? choiceWrong : choiceSign, { n: index + 1, sign });
 
 /** An axis name broken into its parts (on phones each part is its own line). */
 export const nameLines = (text: string) => text.split(" · ");

@@ -12,77 +12,77 @@ import { buildTerrain } from "./terrain";
 import type { AltarRule, CandiLabels, CandiSpec, Coord, GateRule, ItemKey } from "./types";
 
 export interface GateState extends Coord {
-  rule: GateRule;
-  set: ItemKey[];
-  open: boolean;
-  view: GateView;
+  readonly rule: GateRule;
+  readonly set: ItemKey[];
+  isOpen: boolean;
+  readonly view: GateView;
 }
 
 export interface AltarState extends Coord {
-  rule: AltarRule;
-  set: ItemKey[];
+  readonly rule: AltarRule;
+  readonly set: ItemKey[];
   items: ItemKey[];
-  locked: boolean;
-  view: AltarView;
+  readonly isLocked: boolean;
+  readonly view: AltarView;
 }
 
 export interface FloorItem {
-  key: ItemKey;
+  readonly key: ItemKey;
   /** Set down by the player: stays until taken back on purpose. */
-  dropped: boolean;
-  object: THREE.Object3D;
+  readonly isDropped: boolean;
+  readonly object: THREE.Object3D;
 }
 
 /** Builds the whole level diorama from its spec and keeps lookups by tile. */
 export function buildWorld(stage: IsoStage, spec: CandiSpec, labels: CandiLabels) {
-  const { palette } = stage;
+  const { palette, root } = stage;
   const grid = parseGrid(spec.map);
   const flicker = buildTerrain(stage, grid);
   /** Fixtures send clicks on their tall meshes to their own tile, not to the floor behind them. */
   const add = <T extends { group: THREE.Object3D }>(view: T) => {
     const { x, z } = view.group.position;
-    stage.root.add(pickable(view.group, { tile: { x, z } }));
+    root.add(pickable(view.group, { tile: { x, z } }));
     return view;
   };
 
-  const gates: GateState[] = map(grid.marks("G"), (c, i) => {
-    const g = spec.gates[i] ?? { rule: "bagian" as const, set: [] };
-    const set = map(g.set, canonical);
-    const alongZ = grid.isWall({ x: c.x, z: c.z - 1 }) || grid.isWall({ x: c.x, z: c.z + 1 });
-    return { x: c.x, z: c.z, rule: g.rule, set, open: false, view: add(makeGate(c, alongZ, g.rule, set, labels, palette)) };
+  const gates: GateState[] = map(grid.marks("G"), (cell, index) => {
+    const gate = spec.gates[index] ?? { rule: "bagian" as const, set: [] };
+    const set = map(gate.set, canonical);
+    const isAlongZ = grid.isWall({ x: cell.x, z: cell.z - 1 }) || grid.isWall({ x: cell.x, z: cell.z + 1 });
+    return { x: cell.x, z: cell.z, rule: gate.rule, set, isOpen: false, view: add(makeGate(cell, isAlongZ, gate.rule, set, labels, palette)) };
   });
 
-  const altars: AltarState[] = map(grid.marks("A"), (c, i) => {
-    const a = spec.altars[i] ?? { rule: "kuasa" as const, set: [] };
-    const set = map(a.set, canonical);
-    const locked = a.locked ?? false;
-    const view = add(makeAltar(c, a.rule, set, locked, labels, palette));
-    return { x: c.x, z: c.z, rule: a.rule, set, items: map(a.fill ?? [], canonical), locked, view };
+  const altars: AltarState[] = map(grid.marks("A"), (cell, index) => {
+    const altar = spec.altars[index] ?? { rule: "kuasa" as const, set: [] };
+    const set = map(altar.set, canonical);
+    const isLocked = altar.locked ?? false;
+    const view = add(makeAltar(cell, altar.rule, set, isLocked, labels, palette));
+    return { x: cell.x, z: cell.z, rule: altar.rule, set, items: map(altar.fill ?? [], canonical), isLocked, view };
   });
 
   const springCells = grid.marks("o");
-  const springKind = (i: number): TokenKind => spec.springs[i] ?? "pala";
-  const springs = new Map<string, TokenKind>(map(springCells, (c, i) => [tileKey(c), springKind(i)] as const));
-  const springViews = map(springCells, (c, i) => add(makeSpring(c, springKind(i), labels, palette)));
+  const springKind = (index: number): TokenKind => spec.springs[index] ?? "pala";
+  const springs = new Map<string, TokenKind>(map(springCells, (cell, index) => [tileKey(cell), springKind(index)] as const));
+  const springViews = map(springCells, (cell, index) => add(makeSpring(cell, springKind(index), labels, palette)));
 
   const floor = new Map<string, FloorItem>();
-  const putFloor = (c: Coord, key: ItemKey, dropped: boolean) => {
-    const object = makeFloorItem(key, labels, palette, dropped);
-    object.position.set(c.x, 0, c.z);
-    stage.root.add(pickable(object, { tile: { x: c.x, z: c.z } }));
-    floor.set(tileKey(c), { key, dropped, object });
+  const putFloor = (coord: Coord, key: ItemKey, isDropped: boolean) => {
+    const object = makeFloorItem(key, labels, palette, isDropped);
+    object.position.set(coord.x, 0, coord.z);
+    root.add(pickable(object, { tile: { x: coord.x, z: coord.z } }));
+    floor.set(tileKey(coord), { key, isDropped, object });
   };
-  const takeFloor = (c: Coord) => {
-    const item = floor.get(tileKey(c));
+  const takeFloor = (coord: Coord) => {
+    const item = floor.get(tileKey(coord));
     if (!item) return undefined;
-    floor.delete(tileKey(c));
+    floor.delete(tileKey(coord));
     disposeObject(item.object);
     return item.key;
   };
-  grid.marks("r").forEach((c, i) => putFloor(c, canonical(spec.items[i] ?? "pala"), false));
+  grid.marks("r").forEach((cell, index) => putFloor(cell, canonical(spec.items[index] ?? "pala"), false));
 
   const exit = grid.exit ? add(makeExit(grid.exit, labels, palette)) : undefined;
-  const same = (c: Coord) => (o: Coord) => o.x === c.x && o.z === c.z;
+  const same = (coord: Coord) => ({ x, z }: Coord) => x === coord.x && z === coord.z;
 
   return {
     grid,
@@ -93,14 +93,14 @@ export function buildWorld(stage: IsoStage, spec: CandiSpec, labels: CandiLabels
     exit,
     frame: (elapsed: number) => {
       flicker(elapsed);
-      springViews.forEach((v) => v.frame(elapsed));
+      springViews.forEach(({ frame }) => frame(elapsed));
     },
     putFloor,
     takeFloor,
-    gateAt: (c: Coord) => find(gates, same(c)),
-    altarAt: (c: Coord) => find(altars, same(c)),
-    springAt: (c: Coord) => springs.get(tileKey(c)),
-    floorAt: (c: Coord) => floor.get(tileKey(c)),
+    gateAt: (coord: Coord) => find(gates, same(coord)),
+    altarAt: (coord: Coord) => find(altars, same(coord)),
+    springAt: (coord: Coord) => springs.get(tileKey(coord)),
+    floorAt: (coord: Coord) => floor.get(tileKey(coord)),
   };
 }
 

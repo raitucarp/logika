@@ -1,4 +1,5 @@
 import { every, map } from "lodash-es";
+import { match } from "ts-pattern";
 import { isConstructive, judge, SLOT_KEYS, type Outcome } from "./laws";
 import { parseEl } from "./numbers";
 import type { BoatSpec, Card, Step } from "./types";
@@ -23,13 +24,13 @@ export function testSlots(boat: BoatSpec, step: Step, slots: (string | null)[]):
 }
 
 /** A witness is accepted when it hits: it breaks the law, or it is the asked member. */
-export const accepted = (o: Outcome) => o.status === "hit";
+export const accepted = ({ status }: Outcome) => status === "hit";
 
 /** The stamp an accepted witness gives. */
-export const witnessStamp = (step: Step): Stamp => (isConstructive(step.law) ? "ok" : "fail");
+export const witnessStamp = ({ law }: Step): Stamp => (isConstructive(law) ? "ok" : "fail");
 
 /** The stamp an accepted reason gives. */
-export const cardStamp = (card: Card): Stamp => (card.fail ? "fail" : "ok");
+export const cardStamp = ({ fail }: Card): Stamp => (fail ? "fail" : "ok");
 
 export interface Tally {
   wrongWitness: number;
@@ -37,6 +38,10 @@ export interface Tally {
   looks: number;
 }
 
-export const blemishOf = (t: Tally, freeLooks: number) => 2 * (t.wrongWitness + t.wrongReason) + Math.max(0, t.looks - freeLooks);
+export const blemishOf = ({ wrongWitness, wrongReason, looks }: Tally, freeLooks: number) => 2 * (wrongWitness + wrongReason) + Math.max(0, looks - freeLooks);
 
-export const starsFor = (blemish: number): 1 | 2 | 3 => (blemish === 0 ? 3 : blemish <= 3 ? 2 : 1);
+export const starsFor = (blemish: number): 1 | 2 | 3 => match(blemish)
+  .returnType<1 | 2 | 3>()
+  .when(() => blemish === 0, () => 3)
+  .when(() => blemish <= 3, () => 2)
+  .otherwise(() => 1);

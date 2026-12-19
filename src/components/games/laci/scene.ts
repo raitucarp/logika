@@ -19,6 +19,13 @@ import type { Target } from "./state";
 
 export const SITE_TURN = Math.PI / 4;
 
+interface LayerState {
+  plan: Plan | null;
+  rack: Rack | null;
+  tray: Tray | null;
+  scenery: ReturnType<typeof buildScenery> | null;
+}
+
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const { palette, root } = stage;
   const site = new THREE.Group();
@@ -30,15 +37,15 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   hover.visible = false;
   site.add(hover);
 
-  const layer = {
-    plan: null as Plan | null,
-    rack: null as Rack | null,
-    tray: null as Tray | null,
-    scenery: null as ReturnType<typeof buildScenery> | null,
+  const layer: LayerState = {
+    plan: null,
+    rack: null,
+    tray: null,
+    scenery: null,
   };
 
   const place = (plan: Plan) => {
-    [layer.rack?.group, layer.tray?.group, layer.scenery?.group].forEach((g) => g && dropObject(g));
+    [layer.rack?.group, layer.tray?.group, layer.scenery?.group].forEach((group) => group && dropObject(group));
     const rack = makeRack(plan, palette, labels);
     const tray = spec.tray ? makeTray(spec.tray, rows, plan, palette, labels) : null;
     const scenery = buildScenery(plan.scenery, palette);
@@ -49,22 +56,22 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
 
   /** Where a target stands (site frame), for the hover ring and floating text. */
-  const where = (t: Target): THREE.Vector3 | null => {
-    const plan = layer.plan;
+  const where = ({ slot, cell, button }: Target): THREE.Vector3 | null => {
+    const { plan } = layer;
     if (!plan) return null;
-    if (t.slot !== undefined) return new THREE.Vector3(plan.slotX(t.slot), 0, RACK_Z + 0.75);
-    if (t.cell !== undefined) return layer.tray?.byId.get(t.cell)?.group.position.clone() ?? null;
-    if (t.button === "aman") return plan.aman.clone();
-    if (t.button) return new THREE.Vector3((t.button === "prev" ? -1 : 1) * plan.pageX, 0, RACK_Z + 0.6);
+    if (slot !== undefined) return new THREE.Vector3(plan.slotX(slot), 0, RACK_Z + 0.75);
+    if (cell !== undefined) return layer.tray?.byId.get(cell)?.group.position.clone() ?? null;
+    if (button === "aman") return plan.aman.clone();
+    if (button) return new THREE.Vector3((button === "prev" ? -1 : 1) * plan.pageX, 0, RACK_Z + 0.6);
     return null;
   };
 
   /** A site point in world space (for effects added to the stage root). */
-  const world = (p: THREE.Vector3) => site.localToWorld(p.clone());
+  const world = (point: THREE.Vector3) => site.localToWorld(point.clone());
 
-  const tick = (dt: number, elapsed: number) => {
+  const tick = (deltaSeconds: number, elapsed: number) => {
     layer.scenery?.tick(elapsed);
-    desk.tick(dt, elapsed);
+    desk.tick(deltaSeconds, elapsed);
   };
 
   return { site, desk, hover, layer, rows, palette, where, world, place, tick };

@@ -6,8 +6,8 @@ import { sameTarget, type SessionState, type Target } from "./state";
 import type { Verdict } from "./verdict";
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (fn: () => unknown) => () => {
-  fn();
+const handled = (action: () => unknown) => () => {
+  action();
   return true;
 };
 
@@ -20,42 +20,44 @@ const CARD_KEYS = "asdfghjkl";
  * puts a picked piece down.
  */
 export function createInput(stage: IsoStage, state: SessionState, flow: Flow, actions: Actions, verdict: Verdict, onHover: () => void) {
-  const targetAt = (p: StagePointer): Target | null => {
-    const data = stage.pick(p.clientX, p.clientY)?.userData;
+  const { test, refuse } = verdict;
+  const { pickSign, pickCard, deselect } = actions;
+  const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
+    const data = stage.pick(clientX, clientY)?.userData;
     return data ? { sign: data.sign, card: data.card, button: data.button } : null;
   };
 
-  const tap = (t: Target | null) =>
-    match(t ?? {})
-      .with({ button: "uji" }, () => void verdict.test())
-      .with({ button: "mustahil" }, () => verdict.refuse())
-      .when((x) => typeof x.sign === "string", (x) => actions.pickSign(x.sign ?? ""))
-      .when((x) => typeof x.card === "string", (x) => actions.pickCard(x.card ?? ""))
+  const tap = (target: Target | null) =>
+    match(target ?? {})
+      .with({ button: "uji" }, () => void test())
+      .with({ button: "mustahil" }, () => refuse())
+      .when(({ sign }) => typeof sign === "string", ({ sign }) => pickSign(sign ?? ""))
+      .when(({ card }) => typeof card === "string", ({ card }) => pickCard(card ?? ""))
       .otherwise(() => undefined);
 
-  const onPointer = (p: StagePointer) => {
-    if (state.done) return;
-    const t = targetAt(p);
-    match(p.kind)
+  const onPointer = (pointer: StagePointer) => {
+    if (state.isDone) return;
+    const target = targetAt(pointer);
+    match(pointer.kind)
       .with("move", () => {
-        if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
-        state.hover = t;
+        if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
+        state.hover = target;
         onHover();
       })
-      .with("down", () => tap(t))
+      .with("down", () => tap(target))
       .with("up", () => undefined)
       .exhaustive();
   };
 
   const onKey = (key: string) => {
-    if (state.done) return false;
-    const r = flow.info().spec;
+    if (state.isDone) return false;
+    const spec = flow.info().spec;
     return match(key)
-      .when((k) => /^[1-9]$/.test(k) && Number(k) <= r.signs.length, (k) => handled(() => actions.pickSign(r.signs[Number(k) - 1]))())
-      .when((k) => CARD_KEYS.indexOf(k) >= 0 && CARD_KEYS.indexOf(k) < r.spellings.length, (k) => handled(() => actions.pickCard(r.spellings[CARD_KEYS.indexOf(k)]))())
-      .with(" ", "Enter", handled(() => void verdict.test()))
-      .with("Backspace", handled(() => verdict.refuse()))
-      .with("Escape", handled(() => actions.deselect()))
+      .when((pressedKey) => /^[1-9]$/.test(pressedKey) && Number(pressedKey) <= spec.signs.length, (pressedKey) => handled(() => pickSign(spec.signs[Number(pressedKey) - 1]))())
+      .when((pressedKey) => CARD_KEYS.indexOf(pressedKey) >= 0 && CARD_KEYS.indexOf(pressedKey) < spec.spellings.length, (pressedKey) => handled(() => pickCard(spec.spellings[CARD_KEYS.indexOf(pressedKey)]))())
+      .with(" ", "Enter", handled(() => void test()))
+      .with("Backspace", handled(() => refuse()))
+      .with("Escape", handled(() => deselect()))
       .otherwise(() => false);
   };
 

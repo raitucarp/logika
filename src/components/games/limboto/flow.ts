@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { reduce } from "lodash-es";
+import { match } from "ts-pattern";
 import { burst, floatText, shake } from "../engine";
 import type { GameEvent, IsoStage, Tweener } from "../engine";
 import { addSurd, parseSurd, showSurd } from "./surd";
@@ -10,29 +11,29 @@ import { fill, introText } from "./text";
 import type { Labels, RopeStep, Spec, Step } from "./types";
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
 /** Steps one after another, the flood seasons' days, the patience that mistakes cost, and how a level ends. */
-export function createFlow(d: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit } = d;
+export function createFlow(deps: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
   const { palette } = stage;
   const step = (): Step => spec.steps[state.step] ?? spec.steps[0];
   const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
   const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
   const sync = () => {
     hud();
-    d.refresh();
+    refresh();
   };
-  const idle = () => !state.busy && !state.done;
+  const idle = () => !state.isBusy && !state.isDone;
   /** The top of a post (or the middle of the walkway) in world space, for effects. */
   const atPost = (id: string | null) => {
     const post = id ? scene.postOf(id) : null;
@@ -41,44 +42,48 @@ export function createFlow(d: FlowDeps) {
   };
 
   const lose = async (reason: string) => {
-    if (state.done) return;
-    state.done = true;
+    if (state.isDone) return;
+    state.isDone = true;
     sync();
     await tween.wait(1.8);
-    if (d.alive()) emit({ type: "lose", reason });
+    if (alive()) emit({ type: "lose", reason });
   };
 
   /** A flood season: each day the water stands at its height and leaves a stain. */
-  const season = async (s: RopeStep) => {
-    state.busy = true;
+  const season = async (ropeStep: RopeStep) => {
+    const { days, basin, limit, endless } = ropeStep;
+    state.isBusy = true;
     await reduce(
-      s.days,
-      (chain, day, i) =>
+      days,
+      (chain, day, index) =>
         chain.then(async () => {
-          if (!d.alive() || state.done) return;
-          state.levels = { ...state.levels, [s.basin]: parseSurd(day) };
+          if (!alive() || state.isDone) return;
+          state.levels = { ...state.levels, [basin]: parseSurd(day) };
           state.stains = [...state.stains, parseSurd(day)];
-          toast(fill(labels.dayToast, { n: i + 1, v: showSurd(parseSurd(day)) }), "info");
+          toast(fill(labels.dayToast, { n: index + 1, v: showSurd(parseSurd(day)) }), "info");
           sync();
           await tween.wait(1.3);
         }),
       Promise.resolve()
     );
-    if (!d.alive() || state.done) return;
-    state.busy = false;
-    const more = s.limit ? `${labels.dayLimit} ` : s.endless ? `${labels.dayEndless} ` : "";
-    toast(`${more}${introText(labels, spec, s)}`, "info");
+    if (!alive() || state.isDone) return;
+    state.isBusy = false;
+    const more = match(limit)
+      .when(() => limit, () => `${labels.dayLimit} `)
+      .when(() => endless, () => `${labels.dayEndless} `)
+      .otherwise(() => "");
+    toast(`${more}${introText(labels, spec, ropeStep)}`, "info");
     sync();
   };
 
-  const openStep = (i: number) => {
-    const s = spec.steps[i];
-    const levels = withSet(state.levels, s.set);
-    const sum = s.kind === "sum" ? { [s.c]: addSurd(levels[s.a], levels[s.b]) } : {};
-    Object.assign(state, { step: i, levels: { ...levels, ...sum }, zoom: 0, phase: "pick", rope: null, stains: [], flash: null, moves: 0, busy: false });
+  const openStep = (index: number) => {
+    const step = spec.steps[index];
+    const levels = withSet(state.levels, step.set);
+    const sum = step.kind === "sum" ? { [step.c]: addSurd(levels[step.a], levels[step.b]) } : {};
+    Object.assign(state, { step: index, levels: { ...levels, ...sum }, zoom: 0, phase: "pick", rope: null, stains: [], flash: null, moves: 0, isBusy: false });
     sync();
-    if (s.kind === "rope") return void season(s);
-    toast(introText(labels, spec, s), "info");
+    if (step.kind === "rope") return void season(step);
+    toast(introText(labels, spec, step), "info");
   };
 
   /** A mistake: Nenek Hadija's patience drops, and the concept says why. */
@@ -92,7 +97,7 @@ export function createFlow(d: FlowDeps) {
   };
 
   const win = () => {
-    state.done = true;
+    state.isDone = true;
     sync();
     const stars = starsFor(blemishOf(state));
     emit({ type: "win", stars, note: fill(labels.winNote, { mistakes: state.mistakes, spills: state.spills, wasted: state.wasted }) });
@@ -101,15 +106,15 @@ export function createFlow(d: FlowDeps) {
   /** The step is done: celebrate, then the next step opens or the level is won. */
   const finish = async (text: string, flash: Flash | null, post: string | null) => {
     const pause = Math.min(6, Math.max(2.4, 1 + text.length * 0.045));
-    Object.assign(state, { busy: true, flash });
+    Object.assign(state, { isBusy: true, flash });
     burst(stage, atPost(post), palette.gold, 26);
     floatText(stage, atPost(post), labels.floatOk, palette.sage);
     toast(text, "good");
     sync();
-    const more = state.step + 1 < spec.steps.length;
-    await tween.wait(more ? pause : 1.4);
-    if (!d.alive() || state.done) return;
-    if (more) return openStep(state.step + 1);
+    const hasMore = state.step + 1 < spec.steps.length;
+    await tween.wait(hasMore ? pause : 1.4);
+    if (!alive() || state.isDone) return;
+    if (hasMore) return openStep(state.step + 1);
     win();
   };
 

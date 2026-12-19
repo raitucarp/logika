@@ -10,62 +10,66 @@ export const fill = (template: string, vars: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
 
 /** A number in subscript digits (from the labels, e.g. "₁₂"). */
-export const subscript = (labels: Labels, n: number) =>
-  join(map(split(String(n), ""), (d) => labels.subDigits[Number(d)] ?? d), "");
+export const subscript = ({ subDigits }: Labels, n: number) =>
+  join(map(split(String(n), ""), (character) => subDigits[Number(character)] ?? character), "");
 
 /** "0 1 0 1" for a pattern. */
-export const bitsText = (bits: boolean[]) => join(map(bits, (b) => (b ? "1" : "0")), " ");
+export const bitsText = (bits: boolean[]) => join(map(bits, (isOtherTrue) => (isOtherTrue ? "1" : "0")), " ");
 
 /** Head of list row r, e.g. "Z₃". */
 export const listHead = (labels: Labels, list: DaftarStep | undefined, r: number) =>
   fill(list?.head ?? "{i}", { i: subscript(labels, r + 1) });
 
 /** The value written above cannon i (functions and partial functions), or null. */
-export const valueText = (labels: Labels, source: PlaySource, i: number): string | null =>
+export const valueText = ({ undefinedValue }: Labels, source: PlaySource, index: number): string | null =>
   match(source)
-    .with({ kind: "nilai" }, (s) => String(s.values[i] ?? 0))
-    .with({ kind: "parsial" }, (s) => {
-      const v = s.values[i];
-      return v === null || v === undefined ? labels.undefinedValue : String(v);
+    .with({ kind: "nilai" }, ({ values }) => String(values[index] ?? 0))
+    .with({ kind: "parsial" }, ({ values }) => {
+      const value = values[index];
+      return value === null || value === undefined ? undefinedValue : String(value);
     })
     .otherwise(() => null);
 
 /** The board: title, the label in large type, and the rule or question under it. */
 export function boardText(labels: Labels, round: Round, lists: DaftarStep[]) {
+  const { judgeTitle, sources, listTitle } = labels;
   return match(round)
-    .with({ kind: "timbang" }, (r) => ({ title: labels.judgeTitle, big: r.step.claim, sub: r.step.ask }))
-    .with({ kind: "salvo" }, (r) => {
-      const words = labels.sources[r.source.kind];
-      const list = r.grid.mode === "daftar" ? lists[r.grid.list] : undefined;
-      const title = r.listRow === undefined ? words.title : fill(labels.listTitle, { i: r.listRow + 1, head: listHead(labels, list, r.listRow) });
-      return { title, big: r.label, sub: words.sub };
+    .with({ kind: "timbang" }, ({ step }) => ({ title: judgeTitle, big: step.claim, sub: step.ask }))
+    .with({ kind: "salvo" }, (salvoRound) => {
+      const { source, listRow, label } = salvoRound;
+      const words = sources[source.kind];
+      const list = salvoRound.grid.mode === "daftar" ? lists[salvoRound.grid.list] : undefined;
+      const title = listRow === undefined ? words.title : fill(listTitle, { i: listRow + 1, head: listHead(labels, list, listRow) });
+      return { title, big: label, sub: words.sub };
     })
     .exhaustive();
 }
 
 /** Why cannon j had to fire (it stayed silent) or stay silent (it fired). */
 export function whyText(labels: Labels, round: SalvoRound, lists: DaftarStep[], j: number, start: number) {
-  const words = labels.sources[round.source.kind];
+  const { source, want } = round;
+  const words = labels.sources[source.kind];
   const list = round.grid.mode === "daftar" ? lists[round.grid.list] : undefined;
   const vars = {
     n: start + j,
-    v: valueText(labels, round.source, j) ?? "",
+    v: valueText(labels, source, j) ?? "",
     head: listHead(labels, list, j),
     diag: list?.diagHead ?? "",
   };
-  return fill(round.want[j] ? words.fire : words.silent, vars);
+  return fill(want[j] ? words.fire : words.silent, vars);
 }
 
 /** Said when a volley is clean. */
 export function doneText(labels: Labels, round: SalvoRound, lists: DaftarStep[]) {
+  const { listRow, source, want, label } = round;
   const list = round.grid.mode === "daftar" ? lists[round.grid.list] : undefined;
-  const head = round.listRow === undefined ? (list?.diagHead ?? "") : listHead(labels, list, round.listRow);
-  return fill(labels.sources[round.source.kind].done, { bits: bitsText(round.want), head, label: round.label });
+  const head = listRow === undefined ? (list?.diagHead ?? "") : listHead(labels, list, listRow);
+  return fill(labels.sources[source.kind].done, { bits: bitsText(want), head, label });
 }
 
 /** The line read when a round opens. */
-export const introText = (labels: Labels, round: Round) =>
+export const introText = ({ introSalvo }: Labels, round: Round) =>
   match(round)
-    .with({ kind: "timbang" }, (r) => r.step.call ?? null)
-    .with({ kind: "salvo" }, (r) => r.call ?? (r.listRow === undefined ? fill(labels.introSalvo, { label: r.label }) : null))
+    .with({ kind: "timbang" }, ({ step }) => step.call ?? null)
+    .with({ kind: "salvo" }, ({ call, listRow, label }) => call ?? (listRow === undefined ? fill(introSalvo, { label }) : null))
     .exhaustive();

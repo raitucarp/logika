@@ -13,63 +13,63 @@ import type { World } from "./types";
  * boat). Keyboard: arrows choose a crate, 1–9 a warehouse, 0 the boat,
  * Space calls the next crate, Esc cancels.
  */
-export function createInput(w: World) {
-  const { state, labels } = w;
-  const selectedCrate = () => find(w.crates, (c) => c.id === state.selected && !c.busy);
+export function createInput(world: World) {
+  const { state, labels, depots, spec, stage } = world;
+  const selectedCrate = () => find(world.crates, ({ id, isBusy }) => id === state.selected && !isBusy);
 
   const select = (id: number | null) => {
     state.selected = id;
     state.pickedDepot = null;
-    emitHud(w);
+    emitHud(world);
   };
 
   const onDepot = (index: number) => {
     const crate = selectedCrate();
-    const host = hostOf(w.depots, index);
-    match({ crate, merge: Boolean(w.spec.merge), picked: state.pickedDepot })
-      .with({ crate: P.nonNullable }, ({ crate: c }) => deliver(w, c, host))
-      .with({ merge: false }, () => toast(w, labels.pickCrateFirst, "info"))
+    const host = hostOf(depots, index);
+    match({ crate, merge: Boolean(spec.merge), picked: state.pickedDepot })
+      .with({ crate: P.nonNullable }, ({ crate: c }) => deliver(world, c, host))
+      .with({ merge: false }, () => toast(world, labels.pickCrateFirst, "info"))
       .with({ picked: P.nullish }, () => {
         state.pickedDepot = host;
-        toast(w, fill(labels.pickDepot, { n: host + 1 }), "info");
+        toast(world, fill(labels.pickDepot, { n: host + 1 }), "info");
       })
       .with({ picked: host }, () => (state.pickedDepot = null))
       .otherwise(({ picked }) => {
         state.pickedDepot = null;
-        mergeDepots(w, picked ?? host, host);
+        mergeDepots(world, picked ?? host, host);
       });
   };
 
   const onBoat = () => {
     const crate = selectedCrate();
-    if (crate) giveBack(w, crate);
-    else callNext(w);
+    if (crate) giveBack(world, crate);
+    else callNext(world);
   };
 
   /** Step through the crates from the front of the belt backwards. */
-  const cycle = (dir: 1 | -1) => {
+  const cycle = (direction: 1 | -1) => {
     const order = sortBy(
-      w.crates.filter((c) => !c.busy),
-      (c) => -c.x
+      world.crates.filter(({ isBusy }) => !isBusy),
+      ({ x }) => -x
     );
     if (order.length === 0) return;
-    const at = findIndex(order, (c) => c.id === state.selected);
-    const next = at < 0 ? 0 : (at + dir + order.length) % order.length;
+    const at = findIndex(order, ({ id }) => id === state.selected);
+    const next = at < 0 ? 0 : (at + direction + order.length) % order.length;
     select(order[next].id);
   };
 
-  const onPointer = (p: StagePointer) => {
-    if (state.over) return;
-    const hit = w.stage.pick(p.clientX, p.clientY);
-    if (p.kind === "move") {
+  const onPointer = ({ clientX, clientY, kind }: StagePointer) => {
+    if (state.isOver) return;
+    const hit = stage.pick(clientX, clientY);
+    if (kind === "move") {
       state.hovered = hit;
       return;
     }
-    if (p.kind !== "down") return;
+    if (kind !== "down") return;
     const data = hit?.userData ?? {};
-    match(data.role as string | undefined)
-      .with("crate", () => select(state.selected === data.id ? null : (data.id as number)))
-      .with("depot", () => onDepot(data.index as number))
+    match(data.role)
+      .with("crate", () => select(state.selected === data.id ? null : data.id))
+      .with("depot", () => onDepot(data.index))
       .with("boat", onBoat)
       .otherwise(() => select(null));
   };
@@ -81,16 +81,16 @@ export function createInput(w: World) {
   };
 
   const onKey = (key: string): boolean => {
-    if (state.over) return false;
+    if (state.isOver) return false;
     return match(key)
       .with("ArrowRight", "ArrowDown", () => handled(() => cycle(1)))
       .with("ArrowLeft", "ArrowUp", () => handled(() => cycle(-1)))
       .with("0", "k", "K", () => handled(onBoat))
-      .with(" ", () => handled(() => callNext(w)))
+      .with(" ", () => handled(() => callNext(world)))
       .with("Escape", () => handled(() => select(null)))
       .when(
-        (k) => /^[1-9]$/.test(k) && Number(k) <= w.depots.length,
-        (k) => handled(() => onDepot(Number(k) - 1))
+        (pressedKey) => /^[1-9]$/.test(pressedKey) && Number(pressedKey) <= depots.length,
+        (pressedKey) => handled(() => onDepot(Number(pressedKey) - 1))
       )
       .otherwise(() => false);
   };

@@ -12,41 +12,44 @@ import type { Labels, PaintStep, Spec } from "./types";
  * be the graph of a function (every column one dot) meeting every clue.
  */
 export function paintStep(spec: Spec, labels: Labels, state: SessionState, flow: Flow, step: PaintStep) {
+  const { counts, clues, hint } = step;
+  const { toast, changed, lose, penalize, finish } = flow;
+  const { toastNoLift, toastNoWax, toastLifted, toastTaken, loseWax, toastAllFilled, loseStuck, dyed } = labels;
   const cloth = () => clothOf(spec, state.step);
-  const filled = () => every(cloth().cols, (c) => (state.dots[c] ?? []).length === 1);
+  const filled = () => every(cloth().cols, (col) => (state.dots[col] ?? []).length === 1);
 
   const lift = (col: string, row: string) => {
-    if (includes(state.fixed, keyOf(col, row))) return flow.toast(fill(labels.noteFixed, { x: col, y: row }), "info");
-    if (state.lifts <= 0) return flow.toast(labels.toastNoLift, "info");
-    if (state.wax <= 0) return flow.toast(labels.toastNoWax, "info");
+    if (includes(state.fixed, keyOf(col, row))) return toast(fill(labels.noteFixed, { x: col, y: row }), "info");
+    if (state.lifts <= 0) return toast(toastNoLift, "info");
+    if (state.wax <= 0) return toast(toastNoWax, "info");
     state.dots = { ...state.dots, [col]: without(state.dots[col] ?? [], row) };
     Object.assign(state, { lifts: state.lifts - 1, liftsUsed: state.liftsUsed + 1 });
-    flow.toast(fill(labels.toastLifted, { x: col, y: row, n: state.lifts }), "info");
-    flow.changed();
+    toast(fill(toastLifted, { x: col, y: row, n: state.lifts }), "info");
+    changed();
   };
 
   const place = (col: string, row: string) => {
     const held = state.dots[col] ?? [];
-    if (held.length) return flow.toast(fill(labels.toastTaken, { x: col, y: held[0] }), "info");
-    if (state.wax <= 0) return flow.lose(labels.loseWax);
+    if (held.length) return toast(fill(toastTaken, { x: col, y: held[0] }), "info");
+    if (state.wax <= 0) return lose(loseWax);
     state.dots = { ...state.dots, [col]: [row] };
     state.wax -= 1;
-    flow.changed();
-    if (filled()) return flow.toast(labels.toastAllFilled, "info");
-    if (state.wax <= 0) flow.lose(labels.loseWax);
+    changed();
+    if (filled()) return toast(toastAllFilled, "info");
+    if (state.wax <= 0) lose(loseWax);
   };
 
   const tapCell = (col: string, row: string) => (includes(state.dots[col] ?? [], row) ? lift(col, row) : place(col, row));
 
   const dye = () => {
-    const c = cloth();
-    const v = judge(c.cols, c.rows, state.dots, step.counts ?? {}, step.clues ?? []);
-    const why = `${verdictText(labels, { ...c, dots: state.dots }, step.clues ?? [], v)} ${step.hint}`.trim();
+    const clothSpec = cloth();
+    const verdict = judge(clothSpec.cols, clothSpec.rows, state.dots, counts ?? {}, clues ?? []);
+    const why = `${verdictText(labels, { ...clothSpec, dots: state.dots }, clues ?? [], verdict)} ${hint}`.trim();
     // A full cloth that can no longer change (no lift left, or no wax to dot again) cannot be mended.
-    if (v.kind !== "ok" && filled() && (state.lifts <= 0 || state.wax <= 0)) return flow.lose(fill(labels.loseStuck, { why }));
-    if (v.kind !== "ok") return flow.penalize(why);
-    state.dyed = true;
-    flow.finish(fill(labels.dyed, { graph: graphText({ ...c, dots: state.dots }), n: pairsOf(c.cols, state.dots).length }));
+    if (verdict.kind !== "ok" && filled() && (state.lifts <= 0 || state.wax <= 0)) return lose(fill(loseStuck, { why }));
+    if (verdict.kind !== "ok") return penalize(why);
+    state.isDyed = true;
+    finish(fill(dyed, { graph: graphText({ ...clothSpec, dots: state.dots }), n: pairsOf(clothSpec.cols, state.dots).length }));
   };
 
   return { tapCell, dye, ready: filled };

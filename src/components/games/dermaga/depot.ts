@@ -14,12 +14,12 @@ const FRONT_Z = DEPOT_Z + BODY.d / 2;
 /** The number badge rides the roof ridge. */
 const BADGE = { size: 0.34, at: new THREE.Vector3(0, 1.75, DEPOT_Z) };
 
-const roofColor = (palette: GamePalette, index: number) => [palette.soga, palette.nila, palette.sage, palette.gold][index % 4];
+const roofColor = ({ soga, nila, sage, gold }: GamePalette, index: number) => [soga, nila, sage, gold][index % 4];
 
 function makeRoof(color: string) {
-  const geo = new THREE.CylinderGeometry(0.98, 0.98, BODY.d + 0.25, 3);
-  geo.rotateX(-Math.PI / 2);
-  const roof = shadowed(new THREE.Mesh(geo, makeRisoMaterial({ color, halftone: 0.4 })));
+  const geometry = new THREE.CylinderGeometry(0.98, 0.98, BODY.d + 0.25, 3);
+  geometry.rotateX(-Math.PI / 2);
+  const roof = shadowed(new THREE.Mesh(geometry, makeRisoMaterial({ color, halftone: 0.4 })));
   roof.scale.y = 0.45;
   roof.position.y = BODY.h + 0.04 + 0.49 * 0.45;
   return roof;
@@ -27,7 +27,8 @@ function makeRoof(color: string) {
 
 /** Sign text for the sign board (drawn over everything). */
 export function makeSign(text: string, palette: GamePalette, border: string) {
-  const sign = makeTextSprite(text, { size: 0.3, color: palette.ink, background: palette.paper, border });
+  const { ink, paper } = palette;
+  const sign = makeTextSprite(text, { size: 0.3, color: ink, background: paper, border });
   sign.material.depthTest = false;
   sign.renderOrder = 8;
   return sign;
@@ -48,9 +49,9 @@ function makeLedge(items: readonly string[], palette: GamePalette) {
 export function makeDepot(
   spec: DepotSpec,
   index: number,
-  ctx: { labels: Labels; universe: readonly string[]; palette: GamePalette }
+  context: { readonly labels: Labels; readonly universe: readonly string[]; readonly palette: GamePalette }
 ): Depot {
-  const { palette } = ctx;
+  const { palette, labels, universe } = context;
   const color = roofColor(palette, index);
   const group = pickable(new THREE.Group(), { role: "depot", index });
   const floor = makeBlock(1.9, 0.08, 1.8, { color: "#cbbb9b", halftone: 0.3 }, 0.05);
@@ -64,7 +65,7 @@ export function makeDepot(
   const badge = makeTextSprite(String(index + 1), { size: BADGE.size, color: palette.paper, background: color, border: palette.paper });
   badge.material.depthTest = false;
   badge.position.copy(BADGE.at);
-  const sign = signOf(spec, ctx.labels);
+  const sign = signOf(spec, labels);
   // A sign on the board answers clicks for its warehouse.
   const signSprite = pickable(makeSign(`${index + 1} · ${sign}`, palette, color), { role: "depot", index });
   // Shelves of numbers would be too small to read; the sign already lists them.
@@ -74,7 +75,7 @@ export function makeDepot(
   return {
     index,
     spec,
-    set: extensionOf(spec, ctx.universe),
+    set: extensionOf(spec, universe),
     sign,
     group,
     signs: [signSprite],
@@ -85,13 +86,14 @@ export function makeDepot(
 }
 
 /** Put a warehouse at `x, z` (root-local) at `scale`, its badge at text factor `f`; joined ones stay squat. */
-export function placeDepot(depot: Depot, at: { x: number; z: number; scale: number }, f: number) {
-  const { group, badge } = depot;
+export function placeDepot(depot: Depot, at: { readonly x: number; readonly z: number; readonly scale: number }, f: number) {
+  const { scale } = at;
+  const { group, badge, index } = depot;
   group.position.set(at.x, 0, at.z);
-  group.scale.set(at.scale, at.scale * (depot.host === depot.index ? 1 : 0.9), at.scale);
-  sizeText(badge, (PLAN.size.badge * f) / at.scale);
+  group.scale.set(scale, scale * (depot.host === index ? 1 : 0.9), scale);
+  sizeText(badge, (PLAN.size.badge * f) / scale);
 }
 
 /** Door position (root-local) where delivered crates disappear. */
-export const doorOf = (depot: Depot) =>
-  new THREE.Vector3(0, 0.1, FRONT_Z + 0.25).multiplyScalar(depot.group.scale.x).add(depot.group.position);
+export const doorOf = ({ group }: Depot) =>
+  new THREE.Vector3(0, 0.1, FRONT_Z + 0.25).multiplyScalar(group.scale.x).add(group.position);

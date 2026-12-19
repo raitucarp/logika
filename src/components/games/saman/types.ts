@@ -21,39 +21,39 @@ export type RoundKind = "atur" | "saksi" | "balik";
 export type Assign = Record<string, string>;
 
 export interface RoundSpec {
-  kind: RoundKind;
+  readonly kind: RoundKind;
   /** The contract of an "atur" round. */
-  contract?: Contract;
+  readonly contract?: Contract;
   /** Aman Sabri's call, read out when the round opens. */
-  call: string;
+  readonly call: string;
   /** The chant that set the formation (Unicode, on the board), e.g. "x ↦ x + 1". */
-  rule?: string;
+  readonly rule?: string;
   /** Dancers kneeling in the saf, left to right (the domain). */
-  dancers: string[];
+  readonly dancers: string[];
   /** Mats in the front row, left to right (rolled ones included). */
-  mats: string[];
+  readonly mats: string[];
   /** Starting formation; "keep" carries the previous round's for the dancers and mats still here. */
-  start?: Assign | "keep";
+  readonly start?: Assign | "keep";
   /** Mats rolled up at the start (default: carried by "keep", otherwise none). */
-  rolled?: string[];
+  readonly rolled?: string[];
   /** Inen Fatimah lets the player roll and unroll empty mats (each costs a move). */
-  gulung?: boolean;
+  readonly gulung?: boolean;
   /** The sashes are tied: dancers cannot move. */
-  kunci?: boolean;
+  readonly kunci?: boolean;
   /** Both rows go on past what is shown (the saf of ℕ). */
-  endless?: boolean;
+  readonly endless?: boolean;
   /** Beats in the bar; the formation is judged on the last one. */
-  beats: number;
+  readonly beats: number;
 }
 
 export interface Spec {
   /** Tempo of Aman Sabri's chant (beats per minute). */
-  bpm: number;
+  readonly bpm: number;
   /** Semangat: each mistake costs one; the level is lost at zero. */
-  spirit: number;
+  readonly spirit: number;
   /** Display names of dancers and mats by id (ids not listed show as they are, e.g. "0"). */
-  names: Record<string, string>;
+  readonly names: Record<string, string>;
   /** Short in-world labels by id (e.g. "0" for "penari 0"); dancers without one show their name and their initial on the chips. */
-  tags?: Record<string, string>;
-  rounds: RoundSpec[];
+  readonly tags?: Record<string, string>;
+  readonly rounds: RoundSpec[];
 }

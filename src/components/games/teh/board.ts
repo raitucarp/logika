@@ -12,17 +12,18 @@ import { label, retext } from "./sprites";
  */
 
 export interface BoardText {
-  title: string;
-  order: string;
-  next: string;
+  readonly title: string;
+  readonly order: string;
+  readonly next: string;
 }
 
 export function buildBoard(plan: Plan, text: BoardText, palette: GamePalette) {
-  const k = plan.k;
+  const { paper, nila, ink, gold, inkSoft, paperDeep, soga } = palette;
+  const { k } = plan;
   const look = {
-    title: { color: palette.paper, background: palette.nila, border: palette.ink, size: SIZE.title * k },
-    order: { color: palette.ink, background: palette.paper, border: palette.gold, size: SIZE.order * k },
-    next: { color: palette.inkSoft, background: palette.paperDeep, size: SIZE.next * k },
+    title: { color: paper, background: nila, border: ink, size: SIZE.title * k },
+    order: { color: ink, background: paper, border: gold, size: SIZE.order * k },
+    next: { color: inkSoft, background: paperDeep, size: SIZE.next * k },
   };
   const title = label(text.title, look.title);
   const order = label(text.order, look.order);
@@ -31,26 +32,26 @@ export function buildBoard(plan: Plan, text: BoardText, palette: GamePalette) {
   title.position.set(board.title.x, board.title.y, board.title.z);
   order.position.set(board.order.x, board.order.y, board.order.z);
   next.position.set(board.next.x, board.next.y, board.next.z);
-  const width = board.width;
+  const { width } = board;
   const plinth = makeBlock(width + 0.6, 0.25, 1, { color: "#a8b07a", halftone: 0.35 }, 0.12);
   plinth.position.set(board.next.x, -0.25, board.next.z);
   const post = makeBlock(0.12, 0.5, 0.12, { color: "#7a5634", halftone: 0.4 }, 0.02);
   post.position.set(board.next.x, 0, board.next.z - 0.2);
-  const ali = makeFigure(palette.soga, palette.ink);
+  const ali = makeFigure(soga, ink);
   ali.scale.setScalar(0.7);
   ali.position.set(board.next.x - width / 2, 0, board.next.z + 0.25);
   const group = addAll(new THREE.Group(), plinth, post, ali, title, order, next);
 
-  const set = (t: BoardText) => {
-    retext(title, t.title, look.title);
-    retext(order, t.order, look.order);
-    retext(next, t.next, look.next);
+  const set = (boardText: BoardText) => {
+    retext(title, boardText.title, look.title);
+    retext(order, boardText.order, look.order);
+    retext(next, boardText.next, look.next);
   };
 
   /** A little nod while waiting; a shake of the head after a wrong bush. */
   const mood = { shake: 0 };
-  const tick = (dt: number, elapsed: number) => {
-    mood.shake = Math.max(0, mood.shake - dt);
+  const tick = (deltaSeconds: number, elapsed: number) => {
+    mood.shake = Math.max(0, mood.shake - deltaSeconds);
     ali.rotation.y = 0.4 + Math.sin(elapsed * 0.6) * 0.2 + Math.sin(elapsed * 30) * mood.shake * 0.5;
   };
   const frown = () => {

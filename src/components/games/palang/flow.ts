@@ -12,23 +12,23 @@ import { introText, optionsFor } from "./words";
 import type { Labels, Spec, Step } from "./types";
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
-const seen = (m: Matrix) => map(m, (row) => map(row, (v): boolean | null => v));
-const ownOf = (m: Matrix) => map(m, (row, x) => !!row[x]);
+const seen = (matrix: Matrix) => map(matrix, (row) => map(row, (isV): boolean | null => isV));
+const ownOf = (matrix: Matrix) => map(matrix, (row, x) => !!row[x]);
 
 /** Steps one after another, Babe Sanip's trust that mistakes cost, and how a level ends. */
-export function createFlow(d: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit } = d;
+export function createFlow(deps: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
   const { palette } = stage;
   const n = spec.tags.length;
   const base = () => matrixOf(spec.lists, n);
@@ -38,10 +38,10 @@ export function createFlow(d: FlowDeps) {
   const sync = () => {
     state.options = optionsFor(spec, state, step());
     hud();
-    d.refresh();
+    refresh();
   };
-  const idle = () => !state.busy && !state.done;
-  const floatAt = (p: THREE.Vector3, text: string, color: string) => floatText(stage, scene.world(p.clone().setY(1.1)), text, color);
+  const idle = () => !state.isBusy && !state.isDone;
+  const floatAt = (point: THREE.Vector3, text: string, color: string) => floatText(stage, scene.world(point.clone().setY(1.1)), text, color);
 
   /** The whole table shown as it truly is (trying, counting). */
   const reveal = () => {
@@ -49,21 +49,21 @@ export function createFlow(d: FlowDeps) {
     Object.assign(state, { truth: m, known: seen(m), diag: ownOf(m) });
   };
 
-  const setup = (s: Step) =>
-    match(s)
-      .with({ kind: "tebak" }, (x) => {
+  const setup = (step: Step) =>
+    match(step)
+      .with({ kind: "tebak" }, (tebakStep) => {
         const m = base();
-        const clues = x.clues ?? [];
+        const clues = tebakStep.clues ?? [];
         const open = spec.open ?? [];
         Object.assign(state, { truth: m, known: knownFrom(m, open, openClues(clues, [])), diag: map(range(n), () => null), par: parOf(m, open, clues) });
       })
-      .with({ kind: "tuding" }, (x) => {
+      .with({ kind: "tuding" }, (tudingStep) => {
         const own = ownOf(state.truth);
-        Object.assign(state, { diag: map(state.diag, (v, i) => v ?? own[i]), claim: x.x });
+        Object.assign(state, { diag: map(state.diag, (isV, index) => isV ?? own[index]), claim: tudingStep.x });
       })
-      .with({ kind: "coba" }, (x) => {
+      .with({ kind: "coba" }, (cobaStep) => {
         reveal();
-        state.claim = x.x;
+        state.claim = cobaStep.x;
       })
       .with({ kind: "diri" }, () => {
         const empty = map(range(n), () => map(range(n), () => false));
@@ -77,24 +77,24 @@ export function createFlow(d: FlowDeps) {
       .with({ kind: "pilih" }, () => undefined)
       .exhaustive();
 
-  const openStep = (i: number) => {
-    const s = spec.steps[i];
-    Object.assign(state, { step: i, phase: "main", opened: [], tried: [], flash: null, busy: false, claim: null, unmasked: false });
-    setup(s);
+  const openStep = (index: number) => {
+    const step = spec.steps[index];
+    Object.assign(state, { step: index, phase: "main", opened: [], tried: [], flash: null, isBusy: false, claim: null, isUnmasked: false });
+    setup(step);
     sync();
-    toast(introText(labels, spec, s), "info");
+    toast(introText(labels, spec, step), "info");
   };
 
   const lose = async (reason: string) => {
-    if (state.done) return;
-    state.done = true;
+    if (state.isDone) return;
+    state.isDone = true;
     sync();
     await tween.wait(1.8);
-    if (d.alive()) emit({ type: "lose", reason });
+    if (alive()) emit({ type: "lose", reason });
   };
 
   const win = () => {
-    state.done = true;
+    state.isDone = true;
     sync();
     const note = fill(labels.winNote, { m: state.mistakes, g: state.guesses, e: state.extra });
     emit({ type: "win", stars: starsFor(blemishOf(state), spec.stars), note });
@@ -102,7 +102,7 @@ export function createFlow(d: FlowDeps) {
 
   const next = async (pause: number) => {
     await tween.wait(pause);
-    if (!d.alive() || state.done) return;
+    if (!alive() || state.isDone) return;
     if (state.step + 1 < spec.steps.length) return openStep(state.step + 1);
     win();
   };
@@ -126,7 +126,7 @@ export function createFlow(d: FlowDeps) {
 
   /** The step is done: celebrate, then the next step opens or the level is won. */
   const finish = (text: string, at: THREE.Vector3, flash: Flash | null = null) => {
-    Object.assign(state, { busy: true, flash });
+    Object.assign(state, { isBusy: true, flash });
     burst(stage, scene.world(at.clone().setY(0.6)), palette.gold, 24);
     toast(text, "good");
     sync();

@@ -4,7 +4,7 @@ import { canStand } from "./play-move";
 import type { Ctx } from "./play-core";
 import type { Coord } from "./types";
 
-export type KeyAction = { kind: "move"; dir: Coord } | { kind: "act"; index?: number } | { kind: "take" };
+export type KeyAction = { readonly kind: "move"; readonly dir: Coord } | { readonly kind: "act"; readonly index?: number } | { readonly kind: "take" };
 
 /**
  * Keys → actions. Arrows/WASD follow the screen diagonals of the isometric
@@ -22,19 +22,19 @@ export const keyAction = (key: string): KeyAction | null =>
     .with(P.string.regex(/^[1-9]$/), (k) => ({ kind: "act" as const, index: Number(k) - 1 }))
     .otherwise(() => null);
 
-const same = (a: Coord, b: Coord) => a.x === b.x && a.z === b.z;
+const same = ({ x, z }: Coord, otherCoord: Coord) => x === otherCoord.x && z === otherCoord.z;
 
 /**
  * Walking route for a clicked tile. Prefers paths that do not cross relics,
  * springs or the exit (so a click never grabs things by surprise); a closed gate may only
  * be the destination, where it gets tested.
  */
-export function routeTo(ctx: Ctx, target: Coord): Coord[] {
-  const { world, state } = ctx;
+export function routeTo(context: Ctx, target: Coord): Coord[] {
+  const { world, state } = context;
   if (world.grid.isSolid(target) || same(target, state.pos)) return [];
-  const isGoal = (c: Coord) => same(c, target);
-  const closedGoal = (c: Coord) => isGoal(c) && Boolean(world.gateAt(c));
-  const quiet = (c: Coord) => isGoal(c) || (!world.floorAt(c) && !world.springAt(c) && world.grid.at(c) !== "X");
-  const careful = findPath(state.pos, target, (c) => closedGoal(c) || (canStand(ctx, c) && quiet(c)));
-  return careful.length ? careful : findPath(state.pos, target, (c) => closedGoal(c) || canStand(ctx, c));
+  const isGoal = (coord: Coord) => same(coord, target);
+  const closedGoal = (coord: Coord) => isGoal(coord) && Boolean(world.gateAt(coord));
+  const quiet = (coord: Coord) => isGoal(coord) || (!world.floorAt(coord) && !world.springAt(coord) && world.grid.at(coord) !== "X");
+  const careful = findPath(state.pos, target, (coord) => closedGoal(coord) || (canStand(context, coord) && quiet(coord)));
+  return careful.length ? careful : findPath(state.pos, target, (coord) => closedGoal(coord) || canStand(context, coord));
 }

@@ -24,33 +24,35 @@ const PHONE_UI = 1.8;
 const WIDE_UI = 1.4;
 
 /** Builds the whole village of one level (wide or portrait arrangement) and returns the handles the session drives. */
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, tween: Tweener, portrait: boolean) {
+export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, tween: Tweener, isPortrait: boolean) {
+  const { gateSign, approveSign, checkSign, roofSign, ruleTitle, boardTitle } = labels;
+  const { villagers, declare, modulus } = spec;
   const { palette, root } = stage;
-  const ui = portrait ? PHONE_UI : WIDE_UI;
-  const layout = (portrait ? makePhoneLayout : makeWideLayout)(spec, labels, ui, textWidth);
+  const ui = isPortrait ? PHONE_UI : WIDE_UI;
+  const layout = (isPortrait ? makePhoneLayout : makeWideLayout)(spec, labels, ui, textWidth);
   // The scenery is backdrop only: it may be cropped and never sets the framing.
   const scenery = buildScenery(layout, palette);
   scenery.userData.noFrame = true;
   root.add(scenery);
   const houses = buildHouses(layout, palette, tween, ui);
-  forEach(houses, (h) => root.add(h.group));
+  forEach(houses, ({ group }) => root.add(group));
 
-  const gate = makeGate(labels.gateSign, palette, ui, layout.tags.gate);
+  const gate = makeGate(gateSign, palette, ui, layout.tags.gate);
   gate.group.position.copy(layout.gate);
-  const elder = makeElder(isAudit(spec) ? labels.approveSign : labels.checkSign, palette, ui, layout.tags.elder);
+  const elder = makeElder(isAudit(spec) ? approveSign : checkSign, palette, ui, layout.tags.elder);
   elder.group.position.copy(layout.elder);
-  const choices = Math.min(spec.villagers.length, 6);
+  const choices = Math.min(villagers.length, 6);
   const place = { tagY: layout.tags.roof, plaque: layout.plaque };
-  const carpenter = makeCarpenter(palette, Math.max(spec.roofs, spec.declare ? choices : 0), spec.declare ? choices : 0, labels.roofSign, ui, place);
+  const carpenter = makeCarpenter(palette, Math.max(spec.roofs, declare ? choices : 0), declare ? choices : 0, roofSign, ui, place);
   carpenter.group.position.copy(layout.carpenter);
   const messenger = makeMessenger(palette, ui, layout.tags.news);
   messenger.group.position.copy(layout.messenger);
   const fixtures = [gate.group, elder.group, carpenter.group, messenger.group];
-  forEach(fixtures, (g) => shrinkProps(g, layout.props));
+  forEach(fixtures, (fixture) => shrinkProps(fixture, layout.props));
   addAll(root, ...fixtures);
 
-  const board = buildBoard(root, layout, palette, spec.modulus ? labels.ruleTitle : labels.boardTitle, ui);
-  const figures = createFigures(root, palette, tween, ui, layout.gate, spec.villagers);
+  const board = buildBoard(root, layout, palette, modulus ? ruleTitle : boardTitle, ui);
+  const figures = createFigures(root, palette, tween, ui, layout.gate, villagers);
   const ropes = createRopes(root, palette);
   const hover = makeMarker(palette.ink, 0.5);
   const select = makeMarker(palette.nila, 0.62);
@@ -59,11 +61,11 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, tween: T
   root.add(hover, select);
 
   // Frame the whole composition (it holds every tag the yards and the queue can show) with every house and plaque out.
-  forEach(houses, (h) => (h.body.visible = h.title.visible = true));
-  forEach(carpenter.plaques, (p) => (p.visible = true));
+  forEach(houses, ({ body, title }) => (body.visible = title.visible = true));
+  forEach(carpenter.plaques, (plaque) => (plaque.visible = true));
   const box = unionBox(screenBox(root, [], true), layout.box);
-  forEach(houses, (h) => (h.body.visible = h.title.visible = false));
-  forEach(carpenter.plaques, (p) => (p.visible = false));
+  forEach(houses, ({ body, title }) => (body.visible = title.visible = false));
+  forEach(carpenter.plaques, (plaque) => (plaque.visible = false));
 
   const tick = (elapsed: number) => {
     figures.tick(elapsed);

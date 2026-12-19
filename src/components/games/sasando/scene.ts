@@ -36,44 +36,56 @@ interface Layer {
   scenery: ReturnType<typeof buildScenery> | null;
 }
 
+interface ViewState {
+  step: number;
+  pic: Picture | null;
+  lo: number;
+  hi: number;
+  toLo: number;
+  toHi: number;
+  looks: StringLook[];
+  plaqueLook: (id: string) => PlaqueLook;
+}
+
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
   addAll(root, site);
   const layer: Layer = { plan: null, board: null, rows: null, beads: null, marks: null, notes: null, plaques: null, scenery: null };
-  const view = { step: 0, pic: null as Picture | null, lo: 0, hi: 1, toLo: 0, toHi: 1, looks: [] as StringLook[], plaqueLook: (() => "plain") as (id: string) => PlaqueLook };
+  const view: ViewState = { step: 0, pic: null, lo: 0, hi: 1, toLo: 0, toHi: 1, looks: [], plaqueLook: (() => "plain") };
 
-  const showStep = (i: number) => {
-    view.step = i;
+  const showStep = (index: number) => {
+    view.step = index;
     if (layer.plaques) dropObject(layer.plaques.group);
     layer.plaques = null;
-    const plan = layer.plan;
+    const { plan } = layer;
     if (!plan) return;
-    layer.plaques = makePlaques(plaquesOf(labels, spec.steps[i]), plan.plaques[i] ?? [], plan, palette);
+    layer.plaques = makePlaques(plaquesOf(labels, spec.steps[index]), plan.plaques[index] ?? [], plan, palette);
     addAll(site, layer.plaques.group);
-    layer.plaques.plaques.forEach((p) => p.setLook(view.plaqueLook(p.id)));
+    layer.plaques.plaques.forEach(({ setLook, id }) => setLook(view.plaqueLook(id)));
   };
 
   const apply = (pic: Picture) => {
-    const first = !view.pic;
+    const { ruler, rowTop, rowBottom, legend } = pic;
+    const isFirst = !view.pic;
     view.pic = pic;
-    Object.assign(view, { toLo: pic.lo, toHi: pic.hi }, first ? { lo: pic.lo, hi: pic.hi } : {});
-    layer.rows?.setRuler(pic.ruler);
-    layer.rows?.setRows(pic.rowTop, pic.rowBottom);
-    layer.beads?.setTracks(pic.tracks, pic.beats);
+    Object.assign(view, { toLo: pic.lo, toHi: pic.hi }, isFirst ? { lo: pic.lo, hi: pic.hi } : {});
+    layer.rows?.setRuler(ruler);
+    layer.rows?.setRows(rowTop, rowBottom);
+    layer.beads?.setTracks(pic.tracks, pic.isBeating);
     layer.marks?.set(pic);
-    layer.notes?.set(pic.legend);
+    layer.notes?.set(legend);
   };
 
   const setLooks = (looks: StringLook[], plaqueLook: (id: string) => PlaqueLook) => {
     Object.assign(view, { looks, plaqueLook });
-    looks.forEach((l, n) => layer.board?.setLook(n, l));
-    layer.plaques?.plaques.forEach((p) => p.setLook(plaqueLook(p.id)));
+    looks.forEach((stringLook, index) => layer.board?.setLook(index, stringLook));
+    layer.plaques?.plaques.forEach(({ setLook, id }) => setLook(plaqueLook(id)));
   };
 
   const place = (plan: Plan) => {
-    [layer.board, layer.rows, layer.beads, layer.marks, layer.notes, layer.scenery].forEach((g) => g && dropObject(g.group));
+    [layer.board, layer.rows, layer.beads, layer.marks, layer.notes, layer.scenery].forEach((entry) => entry && dropObject(entry.group));
     const fresh = {
       plan,
       board: makeBoard(plan, palette),
@@ -92,7 +104,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
 
   /** Height on the frame of a pitch in the current window (pitches outside rest on the rails). */
   const yOf = (v: number) => {
-    const plan = layer.plan;
+    const { plan } = layer;
     if (!plan) return 0;
     const t = (v - view.lo) / Math.max(1e-12, view.hi - view.lo);
     return plan.yB + clamp(t, -0.03, 1.03) * (plan.yT - plan.yB);
@@ -101,25 +113,25 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
 
   /** A site point at a string (or the frame's centre) half way up, for effects. */
   const spot = (turn: number | null) => {
-    const plan = layer.plan;
+    const { plan } = layer;
     if (!plan) return new THREE.Vector3();
     return new THREE.Vector3(turn === null ? 0 : plan.xs(turn), (plan.yB + plan.yT) / 2, 0.3);
   };
-  const world = (p: THREE.Vector3) => site.localToWorld(p.clone());
+  const world = (point: THREE.Vector3) => site.localToWorld(point.clone());
 
-  const tick = (dt: number, elapsed: number) => {
-    const ease = 1 - Math.exp(-dt * 5);
+  const tick = (deltaSeconds: number, elapsed: number) => {
+    const ease = 1 - Math.exp(-deltaSeconds * 5);
     view.lo += (view.toLo - view.lo) * ease;
     view.hi += (view.toHi - view.hi) * ease;
     layer.rows?.place(yOf, inside);
     layer.beads?.place(yOf, inside, elapsed);
     layer.marks?.place(yOf);
-    layer.plaques?.tick(dt);
+    layer.plaques?.tick(deltaSeconds);
     layer.scenery?.tick(elapsed);
   };
 
-  const plaqueIds = () => layer.plaques?.plaques.map((p) => p.id) ?? [];
-  const pressPlaque = (id: string) => layer.plaques?.plaques.find((p) => p.id === id)?.press();
+  const plaqueIds = () => layer.plaques?.plaques.map(({ id }) => id) ?? [];
+  const pressPlaque = (id: string) => layer.plaques?.plaques.find((plaque) => plaque.id === id)?.press();
 
   return { site, layer, palette, place, showStep, apply, setLooks, spot, world, tick, plaqueIds, pressPlaque };
 }

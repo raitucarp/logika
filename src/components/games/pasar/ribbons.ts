@@ -22,38 +22,40 @@ const LOOP_R = 0.47;
 const LOOP_ARC = Math.PI * 1.72;
 
 /** Arc from stall a to stall b, bowed to the right of its direction. */
-export function curveOf(a: THREE.Vector3, b: THREE.Vector3) {
-  const flat = b.clone().sub(a).setY(0);
-  const len = flat.length();
-  const dir = flat.normalize();
-  const side = new THREE.Vector3(-dir.z, 0, dir.x);
-  const start = a.clone().addScaledVector(side, 0.12).addScaledVector(dir, 0.2);
-  const end = b.clone().addScaledVector(side, 0.12).addScaledVector(dir, -0.24);
+export function curveOf(point: THREE.Vector3, otherPoint: THREE.Vector3) {
+  const flat = otherPoint.clone().sub(point).setY(0);
+  const length = flat.length();
+  const direction = flat.normalize();
+  const side = new THREE.Vector3(-direction.z, 0, direction.x);
+  const start = point.clone().addScaledVector(side, 0.12).addScaledVector(direction, 0.2);
+  const end = otherPoint.clone().addScaledVector(side, 0.12).addScaledVector(direction, -0.24);
   const mid = start
     .clone()
     .lerp(end, 0.5)
-    .addScaledVector(side, 0.22 + len * 0.05)
-    .setY(ANCHOR_Y + 0.4 + len * 0.12);
+    .addScaledVector(side, 0.22 + length * 0.05)
+    .setY(ANCHOR_Y + 0.4 + length * 0.12);
   return new THREE.QuadraticBezierCurve3(start, mid, end);
 }
 
 export interface RibbonSet {
-  laid: Edge[];
-  fixed: Edge[];
-  ghosts: Edge[];
-  banned: Edge[];
-  contract: number;
+  readonly laid: Edge[];
+  readonly fixed: Edge[];
+  readonly ghosts: Edge[];
+  readonly banned: Edge[];
+  readonly contract: number;
 }
 
-export function createRibbons(root: THREE.Group, spec: Spec, palette: GamePalette, colorOf: (id: string) => string, bannedText: (e: Edge) => string, blocked: () => ScreenBox[]) {
+export function createRibbons(root: THREE.Group, spec: Spec, palette: GamePalette, colorOf: (id: string) => string, bannedText: (edge: Edge) => string, blocked: () => ScreenBox[]) {
+  const { inkSoft, paper, soga, ink } = palette;
+  const { stalls } = spec;
   const group = new THREE.Group();
   root.add(group);
   const head = new THREE.ConeGeometry(0.08, 0.22, 8);
-  const inks = new Map(map(spec.stalls, (s) => [s.id, makeRisoMaterial({ color: colorOf(s.id), emissive: colorOf(s.id), emissiveIntensity: 0.3, halftone: 0.15 })] as const));
+  const inks = new Map(map(stalls, ({ id }) => [id, makeRisoMaterial({ color: colorOf(id), emissive: colorOf(id), emissiveIntensity: 0.3, halftone: 0.15 })] as const));
   const gold = makeRisoMaterial({ color: palette.gold, emissive: palette.gold, emissiveIntensity: 0.4, metalness: 0.3, halftone: 0.1 });
-  const ghost = new THREE.MeshBasicMaterial({ color: palette.inkSoft, transparent: true, opacity: 0.34, depthWrite: false });
+  const ghost = new THREE.MeshBasicMaterial({ color: inkSoft, transparent: true, opacity: 0.34, depthWrite: false });
   const anchorOf = (id: string) => {
-    const at = spec.stalls.find((s) => s.id === id)?.at ?? [0, 0];
+    const at = stalls.find((stall) => stall.id === id)?.at ?? [0, 0];
     return new THREE.Vector3(at[0], ANCHOR_Y, at[1]);
   };
   const seen = { key: "", keys: new Set<string>(), contract: -1, ui: 1 };
@@ -66,46 +68,46 @@ export function createRibbons(root: THREE.Group, spec: Spec, palette: GamePalett
     return tip;
   };
 
-  const ribbon = (e: Edge, material: THREE.Material, radius: number, data: Record<string, unknown>, grow: boolean) => {
+  const ribbon = (edge: Edge, material: THREE.Material, radius: number, data: Record<string, unknown>, shouldGrow: boolean) => {
     const holder = pickable(new THREE.Group(), data);
-    const [x, y] = e;
-    const loop = x === y;
-    const curve = loop ? null : curveOf(anchorOf(x), anchorOf(y));
-    const geo = loop ? new THREE.TorusGeometry(LOOP_R, radius, 6, 40, LOOP_ARC) : new THREE.TubeGeometry(curve ?? undefined, 36, radius, 6, false);
-    const tube = new THREE.Mesh(geo, material);
+    const [x, y] = edge;
+    const isLoop = x === y;
+    const curve = isLoop ? null : curveOf(anchorOf(x), anchorOf(y));
+    const geometry = isLoop ? new THREE.TorusGeometry(LOOP_R, radius, 6, 40, LOOP_ARC) : new THREE.TubeGeometry(curve ?? undefined, 36, radius, 6, false);
+    const tube = new THREE.Mesh(geometry, material);
     const base = anchorOf(x).setY(LOOP_Y);
-    const tip = loop
+    const tip = isLoop
       ? tipAt(material, base.clone().add(new THREE.Vector3(Math.cos(LOOP_ARC), 0, -Math.sin(LOOP_ARC)).multiplyScalar(LOOP_R)), new THREE.Vector3(-Math.sin(LOOP_ARC), 0, -Math.cos(LOOP_ARC)))
       : tipAt(material, curve?.getPoint(1) ?? base, curve?.getTangent(1) ?? UP.clone());
-    if (loop) {
+    if (isLoop) {
       tube.rotation.x = -Math.PI / 2;
       tube.position.copy(base);
     }
     holder.add(tube, tip);
-    if (grow) {
-      geo.setDrawRange(0, 0);
+    if (shouldGrow) {
+      geometry.setDrawRange(0, 0);
       tip.visible = false;
-      growing.add({ geo, tip, t: 0 });
+      growing.add({ geo: geometry, tip, t: 0 });
     }
     return holder;
   };
 
-  const tag = (e: Edge): TagSpot => {
-    const sprite = makeTextSprite(bannedText(e), { color: palette.paper, background: palette.soga, border: palette.ink, size: 0.4 * seen.ui });
+  const tag = (edge: Edge): TagSpot => {
+    const sprite = makeTextSprite(bannedText(edge), { color: paper, background: soga, border: ink, size: 0.4 * seen.ui });
     sprite.renderOrder = 6;
     sprite.material.depthTest = false;
-    return { sprite, path: e[0] === e[1] ? null : curveOf(anchorOf(e[0]), anchorOf(e[1])), at: anchorOf(e[0]).setY(LOOP_Y + 0.1) };
+    return { sprite, path: edge[0] === edge[1] ? null : curveOf(anchorOf(edge[0]), anchorOf(edge[1])), at: anchorOf(edge[0]).setY(LOOP_Y + 0.1) };
   };
 
   const clear = () => {
     growing.clear();
     forEach([...group.children], (child) => {
       child.removeFromParent();
-      child.traverse((o) => {
-        if (o instanceof THREE.Mesh && o.geometry !== head) o.geometry.dispose();
-        if (o instanceof THREE.Sprite) {
-          o.material.map?.dispose();
-          o.material.dispose();
+      child.traverse((node) => {
+        if (node instanceof THREE.Mesh && node.geometry !== head) node.geometry.dispose();
+        if (node instanceof THREE.Sprite) {
+          node.material.map?.dispose();
+          node.material.dispose();
         }
       });
     });
@@ -115,25 +117,26 @@ export function createRibbons(root: THREE.Group, spec: Spec, palette: GamePalett
   const sync = (set: RibbonSet) => {
     const key = JSON.stringify(set);
     if (key === seen.key) return;
-    const fresh = set.contract !== seen.contract;
-    const before = fresh ? new Set<string>() : seen.keys;
+    const isFresh = set.contract !== seen.contract;
+    const before = isFresh ? new Set<string>() : seen.keys;
     clear();
-    const laid = map(set.laid, (e) => ribbon(e, inks.get(e[0]) ?? gold, 0.03, { edge: edgeKey(e) }, !before.has(edgeKey(e))));
-    const fixed = map(set.fixed, (e) => ribbon(e, gold, 0.042, { edge: edgeKey(e) }, fresh));
-    const ghosts = map(set.ghosts, (e) => ribbon(e, ghost, 0.024, { ghost: edgeKey(e) }, false));
+    const laid = map(set.laid, (edge) => ribbon(edge, inks.get(edge[0]) ?? gold, 0.03, { edge: edgeKey(edge) }, !before.has(edgeKey(edge))));
+    const fixed = map(set.fixed, (edge) => ribbon(edge, gold, 0.042, { edge: edgeKey(edge) }, isFresh));
+    const ghosts = map(set.ghosts, (edge) => ribbon(edge, ghost, 0.024, { ghost: edgeKey(edge) }, false));
     const tags = spreadTags(map(set.banned, tag), blocked());
     const all = [...fixed, ...laid, ...ghosts, ...tags];
     if (all.length) group.add(...all);
     Object.assign(seen, { key, keys: new Set(map(set.laid, edgeKey)), contract: set.contract });
   };
 
-  const tick = (dt: number) =>
-    growing.forEach((g) => {
-      g.t = Math.min(1, g.t + dt / 0.35);
-      g.geo.setDrawRange(0, Math.floor((g.geo.index?.count ?? 0) * g.t));
-      if (g.t < 1) return;
-      g.tip.visible = true;
-      growing.delete(g);
+  const tick = (deltaSeconds: number) =>
+    growing.forEach((entry) => {
+      const { geo, tip } = entry;
+      entry.t = Math.min(1, entry.t + deltaSeconds / 0.35);
+      geo.setDrawRange(0, Math.floor((geo.index?.count ?? 0) * entry.t));
+      if (entry.t < 1) return;
+      tip.visible = true;
+      growing.delete(entry);
     });
 
   /** Banned-ribbon tags grow on portrait phones; they are redrawn on the next sync. */

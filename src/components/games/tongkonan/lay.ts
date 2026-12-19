@@ -16,30 +16,32 @@ import type { Labels } from "./types";
  * panels hold as many tiles as the floor, m² = 2n².
  */
 export function createLaying(labels: Labels, state: SessionState, flow: Flow, panels: Panels, at: (c: Corner | null) => THREE.Vector3) {
+  const { idle, waste, good, mistake, finish } = flow;
+  const { lifted, floatOk, notOpposite, laid, verdictWrong, verdictRight } = labels;
   const corner = (c: Corner) => {
-    if (!flow.idle() || flow.step().kind !== "lay") return;
+    if (!idle() || flow.step().kind !== "lay") return;
     if (includes(state.placed, c)) {
       state.placed = without(state.placed, c);
-      return flow.waste(labels.lifted);
+      return waste(lifted);
     }
     if (state.placed.length === 0) {
       state.placed = [c];
-      return flow.good(at(c), labels.floatOk);
+      return good(at(c), floatOk);
     }
     if (c !== opposite(state.placed[0])) {
       panels.b.bump();
-      return flow.mistake(labels.notOpposite, at(c));
+      return mistake(notOpposite, at(c));
     }
     state.placed = [...state.placed, c];
-    void flow.finish(fill(labels.laid, claimVars(state.claim)), at(null));
+    void finish(fill(laid, claimVars(state.claim)), at(null));
   };
 
-  const verdict = (v: Verdict) => {
-    if (!flow.idle() || flow.step().kind !== "compare") return;
+  const verdict = (verdict: Verdict) => {
+    if (!idle() || flow.step().kind !== "compare") return;
     const right = verdictOf(state.claim);
-    if (v !== right) return flow.mistake(fill(labels.verdictWrong[v], claimVars(state.claim)), at(null));
-    state.revealed = true;
-    void flow.finish(fill(labels.verdictRight[right], claimVars(state.claim)), at(null), 3.2);
+    if (verdict !== right) return mistake(fill(verdictWrong[verdict], claimVars(state.claim)), at(null));
+    state.isRevealed = true;
+    void finish(fill(verdictRight[right], claimVars(state.claim)), at(null), 3.2);
   };
 
   return { corner, verdict };

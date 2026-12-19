@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 /**
  * Where things stand, in the site's own frame: the site group is turned 45°
  * so local x runs straight across the screen, y up, and +z toward the
@@ -33,13 +34,19 @@ export const TALL_ASPECT = 1.1;
 
 export type Shape = "phone" | "tablet" | "wide";
 
-export const shapeOf = (w: number, h: number, tallUntil = TALL_ASPECT): Shape =>
-  w / h >= tallUntil ? "wide" : w < 500 ? "phone" : "tablet";
+export const shapeOf = (width: number, height: number, tallUntil = TALL_ASPECT): Shape =>
+  match(width)
+    .when(() => width / height >= tallUntil, () => "wide" as const)
+    .when(() => width < 500, () => "phone" as const)
+    .otherwise(() => "tablet" as const);
 
 /** Shares of the canvas taken by the HUD chips (top) and the overlay buttons (bottom). */
-export const bandsOf = (w: number, h: number) => {
-  const top = w / h >= TALL_ASPECT ? Math.max(96, 0.16 * h) : w < 500 ? 110 : 86;
-  return { top: top / h, bottom: 54 / h };
+export const bandsOf = (width: number, height: number) => {
+  const top = match(width)
+    .when(() => width / height >= TALL_ASPECT, () => Math.max(96, 0.16 * height))
+    .when(() => width < 500, () => 110)
+    .otherwise(() => 86);
+  return { top: top / height, bottom: 54 / height };
 };
 
 /** The canvas each shape is planned on and the letter size (CSS px) wanted there. */
@@ -50,10 +57,10 @@ export const REFERENCE: Record<Shape, { w: number; h: number; px: number }> = {
 };
 
 export interface ScreenBox {
-  sx0: number;
-  sx1: number;
-  sy0: number;
-  sy1: number;
+  readonly sx0: number;
+  readonly sx1: number;
+  readonly sy0: number;
+  readonly sy1: number;
 }
 
 /** Screen offset of a site point (x across, y up the screen). */
@@ -64,10 +71,10 @@ export const zFor = (y: number, sy: number) => (0.8165 * y - sy) / 0.5774;
 
 /** The field's frame: the site position of pan ⟨n, m⟩ (centred on the window). */
 export interface FieldFrame {
-  rows: number;
-  cols: number;
-  x: (m: number) => number;
-  z: (n: number) => number;
+  readonly rows: number;
+  readonly cols: number;
+  readonly x: (m: number) => number;
+  readonly z: (n: number) => number;
 }
 
 export const fieldFrame = (rows: number, cols: number): FieldFrame => ({
@@ -78,9 +85,9 @@ export const fieldFrame = (rows: number, cols: number): FieldFrame => ({
 });
 
 /** Site edges of the window: left and top inner edges, right and bottom outer edges. */
-export const edgesOf = (f: FieldFrame) => ({
-  left: f.x(0) - PITCH / 2,
-  top: f.z(0) - PITCH / 2,
-  right: f.x(f.cols - 1) + PITCH / 2,
-  bottom: f.z(f.rows - 1) + PITCH / 2,
+export const edgesOf = ({ x, z, cols, rows }: FieldFrame) => ({
+  left: x(0) - PITCH / 2,
+  top: z(0) - PITCH / 2,
+  right: x(cols - 1) + PITCH / 2,
+  bottom: z(rows - 1) + PITCH / 2,
 });

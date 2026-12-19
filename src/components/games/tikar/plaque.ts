@@ -10,10 +10,10 @@ import { retext, textSprite } from "./sprites";
  */
 
 export interface Plaque {
-  group: THREE.Group;
-  sprite: THREE.Sprite;
-  hit: THREE.Sprite;
-  set: (text: string, opts: TextSpriteOptions) => void;
+  readonly group: THREE.Group;
+  readonly sprite: THREE.Sprite;
+  readonly hit: THREE.Sprite;
+  readonly set: (text: string, opts: TextSpriteOptions) => void;
 }
 
 const PAD_X = 0.35;
@@ -30,8 +30,8 @@ export function makePlaque(text: string, opts: TextSpriteOptions, data: Record<s
     group,
     sprite,
     hit,
-    set: (t, o) => {
-      retext(sprite, t, o);
+    set: (text, textSpriteOptions) => {
+      retext(sprite, text, textSpriteOptions);
       fitHit();
     },
   };

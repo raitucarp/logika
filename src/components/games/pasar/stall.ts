@@ -23,14 +23,14 @@ const LABEL_GAP = 0.7;
 const BODY = { side: 0.66, below: 0.45, above: 0.86 };
 
 export interface StallView {
-  id: string;
-  group: THREE.Group;
-  setSelected: (on: boolean) => void;
+  readonly id: string;
+  readonly group: THREE.Group;
+  readonly setSelected: (isOn: boolean) => void;
   /** Screen boxes of the stall's body and of its letter, for tags to keep clear of. */
-  blockers: () => ScreenBox[];
+  readonly blockers: () => ScreenBox[];
   /** Grows the letter (portrait phones). */
-  setUi: (ui: number) => void;
-  tick: (elapsed: number, index: number) => void;
+  readonly setUi: (ui: number) => void;
+  readonly tick: (elapsed: number, index: number) => void;
 }
 
 /** Invisible but raycastable volume (the picker skips only `visible = false`). */
@@ -45,7 +45,9 @@ export const hitVolume = (radius: number, height: number) => {
 };
 
 export function makeStall(spec: StallSpec, color: string, palette: GamePalette): StallView {
-  const group = pickable(new THREE.Group(), { stall: spec.id });
+  const { ink, paper, nila } = palette;
+  const { id, at } = spec;
+  const group = pickable(new THREE.Group(), { stall: id });
   const deck = new THREE.Group();
   const raft = makeBlock(0.9, 0.12, 0.9, { color: WOOD, halftone: 0.4 }, 0.05);
   raft.position.y = -0.04;
@@ -71,7 +73,7 @@ export function makeStall(spec: StallSpec, color: string, palette: GamePalette):
   token.position.y = 0.08;
   deck.add(raft, roof, token, ...posts);
 
-  const label = makeTextSprite(spec.id, { color: palette.ink, background: palette.paper, border: color, size: 0.42 });
+  const label = makeTextSprite(id, { color: ink, background: paper, border: color, size: 0.42 });
   const labelSize = label.scale.clone();
   const setUi = (ui: number) => {
     label.scale.set(labelSize.x * ui, labelSize.y * ui, 1);
@@ -81,21 +83,21 @@ export function makeStall(spec: StallSpec, color: string, palette: GamePalette):
   setUi(1);
   label.renderOrder = 7;
   label.material.depthTest = false;
-  const ring = makeMarker(palette.nila, 0.62);
+  const ring = makeMarker(nila, 0.62);
   ring.position.y = 0.06;
   ring.visible = false;
   group.add(deck, label, ring, hitVolume(0.58, 1.75));
-  group.position.set(spec.at[0], 0, spec.at[1]);
+  group.position.set(at[0], 0, at[1]);
 
   return {
-    id: spec.id,
+    id,
     group,
-    setSelected: (on) => (ring.visible = on),
+    setSelected: (isOn) => (ring.visible = isOn),
     setUi,
     blockers: () => [boxAround(group.position, BODY.side, BODY.below, BODY.above), screenBox([label])],
-    tick: (elapsed, i) => {
-      deck.position.y = Math.sin(elapsed * 1.6 + i * 1.7) * 0.025;
-      deck.rotation.z = Math.sin(elapsed * 1.1 + i) * 0.015;
+    tick: (elapsed, index) => {
+      deck.position.y = Math.sin(elapsed * 1.6 + index * 1.7) * 0.025;
+      deck.rotation.z = Math.sin(elapsed * 1.1 + index) * 0.015;
     },
   };
 }

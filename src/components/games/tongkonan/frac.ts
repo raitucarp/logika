@@ -1,4 +1,5 @@
 import { find, range } from "lodash-es";
+import { match } from "ts-pattern";
 
 /**
  * Exact fractions on the bamboo ruler, kept as BigInt pairs so squares of
@@ -8,12 +9,12 @@ import { find, range } from "lodash-es";
  */
 
 export interface Frac {
-  p: bigint;
+  readonly p: bigint;
   /** Always positive. */
-  q: bigint;
+  readonly q: bigint;
 }
 
-export type GapPoint = { kind: "root2" } | { kind: "frac"; at: Frac };
+export type GapPoint = { readonly kind: "root2" } | { readonly kind: "frac"; readonly at: Frac };
 
 /** "7/5", "-3/2" or "2" (claims keep their unreduced form, e.g. "12/8"). */
 export function parseFrac(id: string): Frac {
@@ -21,17 +22,20 @@ export function parseFrac(id: string): Frac {
   return { p: BigInt(a.trim()), q: BigInt((b ?? "1").trim()) };
 }
 
-export const idOf = (f: Frac) => (f.q === 1n ? `${f.p}` : `${f.p}/${f.q}`);
+export const idOf = ({ q, p }: Frac) => (q === 1n ? `${p}` : `${p}/${q}`);
 
 /** The id as written on the ruler (with a true minus sign). */
 export const shownFrac = (id: string) => id.replace("-", "−");
 
-export const cmp = (a: Frac, b: Frac) => {
-  const d = a.p * b.q - b.p * a.q;
-  return d > 0n ? 1 : d < 0n ? -1 : 0;
+export const cmp = ({ p, q }: Frac, otherFraction: Frac) => {
+  const d = p * otherFraction.q - otherFraction.p * q;
+  return match(d)
+    .when(() => d > 0n, () => 1)
+    .when(() => d < 0n, () => -1)
+    .otherwise(() => 0);
 };
 
-export const valueOf = (f: Frac) => Number(f.p) / Number(f.q);
+export const valueOf = ({ p, q }: Frac) => Number(p) / Number(q);
 
 /** ⌊a / b⌋ for b > 0 (BigInt division truncates toward zero). */
 const floorDiv = (a: bigint, b: bigint) => (a >= 0n ? a / b : -((-a + b - 1n) / b));
@@ -46,12 +50,12 @@ export function isqrt(n: bigint): bigint {
 }
 
 /** Is the fraction below the gap point? (For √2: p² < 2q² or p < 0.) */
-export const isBelow = (g: GapPoint, f: Frac) =>
-  g.kind === "root2" ? f.p < 0n || f.p * f.p < 2n * f.q * f.q : cmp(f, g.at) < 0;
+export const isBelow = (gapPoint: GapPoint, fraction: Frac) =>
+  gapPoint.kind === "root2" ? fraction.p < 0n || fraction.p * fraction.p < 2n * fraction.q * fraction.q : cmp(fraction, gapPoint.at) < 0;
 
 /** The smallest numerator p with p/q above the point (strictly). */
-const firstAbove = (g: GapPoint, q: bigint) =>
-  g.kind === "root2" ? isqrt(2n * q * q) + 1n : floorDiv(g.at.p * q, g.at.q) + 1n;
+const firstAbove = (gapPoint: GapPoint, q: bigint) =>
+  gapPoint.kind === "root2" ? isqrt(2n * q * q) + 1n : floorDiv(gapPoint.at.p * q, gapPoint.at.q) + 1n;
 
 /** Largest denominator searched for the simplest fraction between two points. */
 const SEARCH = 20000;
@@ -62,12 +66,12 @@ const SEARCH = 20000;
  * (the rationals are dense), so the search only stops early if the points
  * are absurdly close.
  */
-export function simplestBetween(lo: GapPoint, hi: GapPoint): Frac | null {
-  const q = find(range(1, SEARCH), (k) => isBelow(hi, { p: firstAbove(lo, BigInt(k)), q: BigInt(k) }));
-  return q === undefined ? null : { p: firstAbove(lo, BigInt(q)), q: BigInt(q) };
+export function simplestBetween(gapPoint: GapPoint, otherGapPoint: GapPoint): Frac | null {
+  const q = find(range(1, SEARCH), (index) => isBelow(otherGapPoint, { p: firstAbove(gapPoint, BigInt(index)), q: BigInt(index) }));
+  return q === undefined ? null : { p: firstAbove(gapPoint, BigInt(q)), q: BigInt(q) };
 }
 
-export const point = (f: Frac): GapPoint => ({ kind: "frac", at: f });
+export const point = (fraction: Frac): GapPoint => ({ kind: "frac", at: fraction });
 
 /** p² and 2q², the tile counts of the measuring test (as text, exact). */
-export const squares = (f: Frac) => ({ sq: f.p * f.p, twice: 2n * f.q * f.q });
+export const squares = ({ p, q }: Frac) => ({ sq: p * p, twice: 2n * q * q });

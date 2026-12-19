@@ -29,19 +29,19 @@ function land([x0, x1, z0, z1]: Box, color: string) {
   return block;
 }
 
-function tree(palette: GamePalette, x: number, z: number, h: number) {
-  const t = makeTree(palette.sage, "#7a5236", h);
-  t.position.set(x, LAND_TOP, z);
-  t.rotation.y = x * 1.3 + z;
-  return t;
+function tree(palette: GamePalette, x: number, z: number, height: number) {
+  const group = makeTree(palette.sage, "#7a5236", height);
+  group.position.set(x, LAND_TOP, z);
+  group.rotation.y = x * 1.3 + z;
+  return group;
 }
 
 function rock(palette: GamePalette, x: number, z: number, s: number) {
-  const r = shadowed(new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), makeRisoMaterial({ color: palette.inkSoft, halftone: 0.5 })));
-  r.position.set(x, SEA_TOP + 0.05, z);
-  r.scale.set(s * 1.3, s * 0.7, s);
-  r.rotation.set(x, z, 0);
-  return r;
+  const mesh = shadowed(new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), makeRisoMaterial({ color: palette.inkSoft, halftone: 0.5 })));
+  mesh.position.set(x, SEA_TOP + 0.05, z);
+  mesh.scale.set(s * 1.3, s * 0.7, s);
+  mesh.rotation.set(x, z, 0);
+  return mesh;
 }
 
 /** Builds the scenery. */
@@ -61,7 +61,7 @@ export function buildBay(layout: Layout, palette: GamePalette) {
     tree(palette, -2.9, rows * 0.55, 1.1),
     tree(palette, cols + 1.9, -1.25, 1.2),
   ];
-  forEach(trees, (t) => group.add(t));
+  forEach(trees, (tree) => group.add(tree));
   group.add(rock(palette, cols + 1.7, 1.0, 0.8), rock(palette, -1.7, rows + 0.4, 0.7));
   return { group };
 }

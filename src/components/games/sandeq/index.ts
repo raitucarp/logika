@@ -21,14 +21,14 @@ import type { Labels, Spec } from "./types";
  * Stars come from wrong witnesses, wrong reasons and Indah's calculations.
  */
 export const sandeqGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
+  const { spec } = level;
+  const life = { isAlive: true };
   const tween = createTweener(stage);
   const scene = buildScene(stage, spec, labels);
   const state = createState(spec);
   const view = createView(spec, labels, scene);
   const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.alive });
+  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.isAlive });
   const actions = createActions(spec, labels, state, flow, scene, view);
   const input = createInput(stage, state, flow, scene, actions, () => view.syncMarkers(state));
   const layout = createLayout(stage, spec, labels, (plan) => {
@@ -39,14 +39,14 @@ export const sandeqGame: GameModule<Spec, Labels> = ({ stage, level, labels, emi
   layout.fit();
   void flow.openStep(0);
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     layout.fit();
-    scene.tick(dt, elapsed);
+    scene.tick(deltaSeconds, elapsed);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

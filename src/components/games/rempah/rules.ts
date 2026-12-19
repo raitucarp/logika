@@ -8,30 +8,30 @@ import type { Pair, SeasonSpec, Spec } from "./types";
  */
 
 export const pairKey = ([a, b]: Pair) => `${a}>${b}`;
-export const samePair = (p: Pair, q: Pair) => p[0] === q[0] && p[1] === q[1];
-export const hasPair = (list: Pair[], p: Pair) => some(list, (q) => samePair(q, p));
+export const samePair = (pair: Pair, otherPair: Pair) => pair[0] === otherPair[0] && pair[1] === otherPair[1];
+export const hasPair = (list: Pair[], pair: Pair) => some(list, (candidatePair) => samePair(candidatePair, pair));
 export const flip = ([a, b]: Pair): Pair => [b, a];
 export const isLoop = ([a, b]: Pair) => a === b;
 
-export const seasonOf = (spec: Spec, p: Pair): SeasonSpec | undefined => find(spec.seasons ?? [], (s) => samePair(s.pair, p));
+export const seasonOf = ({ seasons }: Spec, pair: Pair): SeasonSpec | undefined => find(seasons ?? [], (season) => samePair(season.pair, pair));
 
 /** The monsoon has already closed the lane on this day. */
-export const closedOn = (spec: Spec, p: Pair, day: number) => {
-  const closes = seasonOf(spec, p)?.closes;
+export const closedOn = (spec: Spec, pair: Pair, day: number) => {
+  const closes = seasonOf(spec, pair)?.closes;
   return closes !== undefined && day >= closes;
 };
 
 /** The lane is still waiting for its season on this day. */
-export const waitingOn = (spec: Spec, p: Pair, day: number) => {
-  const opens = seasonOf(spec, p)?.opens;
+export const waitingOn = (spec: Spec, pair: Pair, day: number) => {
+  const opens = seasonOf(spec, pair)?.opens;
   return opens !== undefined && day < opens;
 };
 
 /** A ship leaving on `day` may sail ⟨a, b⟩. */
-export const openOn = (spec: Spec, p: Pair, day: number) => hasPair(spec.lanes, p) && !closedOn(spec, p, day) && !waitingOn(spec, p, day);
+export const openOn = (spec: Spec, pair: Pair, day: number) => hasPair(spec.lanes, pair) && !closedOn(spec, pair, day) && !waitingOn(spec, pair, day);
 
 /** The lane can still be sailed on `day` or later. */
-export const usableFrom = (spec: Spec, p: Pair, day: number) => hasPair(spec.lanes, p) && !closedOn(spec, p, day);
+export const usableFrom = (spec: Spec, pair: Pair, day: number) => hasPair(spec.lanes, pair) && !closedOn(spec, pair, day);
 
 /**
  * Shortest route from `from` to `to` along lanes still usable from `day`
@@ -62,23 +62,24 @@ export const reaches = (spec: Spec, from: string, to: string, day: number) => pa
 export type SailBlock = "noLane" | "reverse" | "closed" | "notYet" | "loopNone";
 
 export function blockOf(spec: Spec, at: string, to: string, day: number): SailBlock | null {
-  const p: Pair = [at, to];
-  return match({ open: openOn(spec, p, day), lane: hasPair(spec.lanes, p), back: hasPair(spec.lanes, flip(p)), loop: isLoop(p) })
-    .with({ open: true }, () => null)
-    .with({ lane: true }, () => (closedOn(spec, p, day) ? ("closed" as const) : ("notYet" as const)))
-    .with({ loop: true }, () => "loopNone" as const)
-    .with({ back: true }, () => "reverse" as const)
-    .with({ lane: P.boolean }, () => "noLane" as const)
+  const { lanes } = spec;
+  const pair: Pair = [at, to];
+  return match({ isOpen: openOn(spec, pair, day), isLane: hasPair(lanes, pair), isBack: hasPair(lanes, flip(pair)), isLoop: isLoop(pair) })
+    .with({ isOpen: true }, () => null)
+    .with({ isLane: true }, () => (closedOn(spec, pair, day) ? ("closed" as const) : ("notYet" as const)))
+    .with({ isLoop: true }, () => "loopNone" as const)
+    .with({ isBack: true }, () => "reverse" as const)
+    .with({ isLane: P.boolean }, () => "noLane" as const)
     .exhaustive();
 }
 
 /** Lanes whose season changes when the day becomes `day`. */
-export const closingAt = (spec: Spec, day: number) => map(filter(spec.seasons ?? [], (s) => s.closes === day), "pair");
-export const openingAt = (spec: Spec, day: number) => map(filter(spec.seasons ?? [], (s) => s.opens === day), "pair");
+export const closingAt = ({ seasons }: Spec, day: number) => map(filter(seasons ?? [], ({ closes }) => closes === day), "pair");
+export const openingAt = ({ seasons }: Spec, day: number) => map(filter(seasons ?? [], ({ opens }) => opens === day), "pair");
 
 /** Three stars: no mistakes and the shortest voyage; two: at most one mistake and close to it. */
 export const starsFor = (mistakes: number, days: number, par: number): 1 | 2 | 3 =>
-  match({ clean: mistakes === 0, short: days <= par, near: days <= par + 2, few: mistakes <= 1 })
-    .with({ clean: true, short: true }, () => 3 as const)
-    .with({ few: true, near: true }, () => 2 as const)
+  match({ isClean: mistakes === 0, isShort: days <= par, isNear: days <= par + 2, isFew: mistakes <= 1 })
+    .with({ isClean: true, isShort: true }, () => 3 as const)
+    .with({ isFew: true, isNear: true }, () => 2 as const)
     .otherwise(() => 1 as const);

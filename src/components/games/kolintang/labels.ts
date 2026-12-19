@@ -44,5 +44,5 @@ type MoveKeys =
 type EndKeys = "winNote" | "losePatience" | "loseTokens";
 
 export type Labels = Record<HudKeys | SignKeys | IntroKeys | MoveKeys | EndKeys, string> & {
-  modes: Record<"biner" | "himpunan" | "fungsi", ModeWords>;
+  readonly modes: Record<"biner" | "himpunan" | "fungsi", ModeWords>;
 };

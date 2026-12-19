@@ -1,5 +1,6 @@
-import { clamp, every, filter, find, includes, isEqual, map, sortBy, uniq, uniqBy } from "lodash-es";
+import { every, filter, find, includes, isEqual, map, sortBy, uniq, uniqBy } from "lodash-es";
 import { match } from "ts-pattern";
+import { toStars } from "../engine";
 import type { ArchiveSpec, Coding, ObjectSpec, Pair, Spec, Station, TileSpec } from "./types";
 
 /**
@@ -18,15 +19,15 @@ export const normBox = (sets: string[][]): Box =>
   uniqBy(
     sortBy(
       map(
-        filter(sets, (s) => s.length > 0),
-        (s) => sortBy(uniq(s))
+        filter(sets, (set) => set.length > 0),
+        (set) => sortBy(uniq(set))
       ),
       key
     ),
     key
   );
 
-export const sameBox = (a: Box, b: Box) => isEqual(normBox(a), normBox(b));
+export const sameBox = (box: Box, b: Box) => isEqual(normBox(box), normBox(b));
 
 export const encode = (coding: Coding, [a, b]: Pair): Box =>
   normBox(match(coding).with("kiri", () => [[a], [a, b]]).with("kanan", () => [[b], [a, b]]).exhaustive());
@@ -46,19 +47,20 @@ export function decode(box: Box, coding: Coding): Pair | null {
     .otherwise(() => null);
 }
 
-export const objectById = (spec: Spec, id: string): ObjectSpec | undefined => find(spec.objects, { id });
+export const objectById = ({ objects }: Spec, id: string): ObjectSpec | undefined => find(objects, { id });
 
 /** Does a stand in the archive's relation to b? */
 export function holds(spec: Spec, archive: ArchiveSpec, [a, b]: Pair) {
+  const { over, rel } = archive;
   const [x, y] = [objectById(spec, a), objectById(spec, b)];
-  const inside = every([a, b], (id) => !archive.over || includes(archive.over, id));
-  const fact = match(archive.rel)
+  const isInside = every([a, b], (id) => !over || includes(over, id));
+  const isFact = match(rel)
     .with("lt", () => (x?.value ?? NaN) < (y?.value ?? NaN))
     .with("le", () => (x?.value ?? NaN) <= (y?.value ?? NaN))
     .with("in", () => includes(y?.members ?? [], a))
     .with(undefined, () => true)
     .exhaustive();
-  return inside && fact;
+  return isInside && isFact;
 }
 
 /** Is this box a member of the archive kept by the scribe with this coding? */
@@ -70,12 +72,12 @@ export function inArchive(spec: Spec, coding: Coding, box: Box) {
 
 /** Where an unlabelled box belongs: one archive, both, or neither. */
 export function sortDest(spec: Spec, box: Box): Station {
-  const kiri = inArchive(spec, "kiri", box);
-  const kanan = inArchive(spec, "kanan", box);
-  return match({ kiri, kanan })
-    .with({ kiri: true, kanan: true }, (): Station => "both")
-    .with({ kiri: true }, (): Station => "kiri")
-    .with({ kanan: true }, (): Station => "kanan")
+  const isLeftTrue = inArchive(spec, "kiri", box);
+  const isRightTrue = inArchive(spec, "kanan", box);
+  return match({ isLeftTrue, isRightTrue })
+    .with({ isLeftTrue: true, isRightTrue: true }, (): Station => "both")
+    .with({ isLeftTrue: true }, (): Station => "kiri")
+    .with({ isRightTrue: true }, (): Station => "kanan")
     .otherwise((): Station => "tolak");
 }
 
@@ -86,8 +88,8 @@ export type SentenceVerdict = "short" | "noPred" | "manyPred" | "ok" | "wrong";
  * (something with empty places); a row of names says nothing at all.
  */
 export function judgeSentence(tiles: TileSpec[], slots: (string | null)[], accept: string[][]): SentenceVerdict {
-  if (includes(slots, null)) return "short";
-  const ids = slots as string[];
+  const ids = slots.filter((slot) => slot !== null);
+  if (ids.length < slots.length) return "short";
   const preds = filter(ids, (id) => find(tiles, { id })?.kind === "pred").length;
   return match(preds)
     .with(0, (): SentenceVerdict => "noPred")
@@ -99,4 +101,4 @@ export const sentenceKey = (slots: (string | null)[]) => slots.join(",");
 
 /** Three stars: no mistakes and within the par time; each lapse costs one star. */
 export const starsFor = (mistakes: number, elapsed: number, par: number) =>
-  clamp(3 - mistakes - (elapsed > par ? 1 : 0), 1, 3) as 1 | 2 | 3;
+  toStars(3 - mistakes - (elapsed > par ? 1 : 0));

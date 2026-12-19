@@ -5,33 +5,34 @@ import { sameTarget, type SessionState, type Target } from "./state";
 
 /** Maps pointer and keyboard input to the phase in play, with hover rings and hover notes. */
 export function createInput(stage: IsoStage, state: SessionState, flow: Flow) {
-  const targetAt = (p: StagePointer): Target | null => {
-    const d = stage.pick(p.clientX, p.clientY)?.userData;
-    return d
-      ? { knot: d.knot, seed: d.seed, ghost: d.ghost, twig: d.twig, soil: d.soil, button: d.button, kid: d.kid, reveal: d.reveal }
+  const { phase, ringFor, toast } = flow;
+  const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
+    const userData = stage.pick(clientX, clientY)?.userData;
+    return userData
+      ? { knot: userData.knot, seed: userData.seed, ghost: userData.ghost, twig: userData.twig, soil: userData.soil, button: userData.button, kid: userData.kid, reveal: userData.reveal }
       : null;
   };
 
-  const hoverAt = (t: Target | null) => {
-    if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
-    state.hover = t;
-    flow.phase()?.sync();
-    flow.ringFor(t);
-    const note = t && !state.busy && !state.done ? flow.phase()?.note(t) : null;
-    if (note) flow.toast(note, "info");
+  const hoverAt = (target: Target | null) => {
+    if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
+    state.hover = target;
+    phase()?.sync();
+    ringFor(target);
+    const note = target && !state.isBusy && !state.isDone ? phase()?.note(target) : null;
+    if (note) toast(note, "info");
   };
 
-  const onPointer = (p: StagePointer) => {
-    if (state.done) return;
-    const t = targetAt(p);
-    match(p.kind)
-      .with("move", () => hoverAt(t))
-      .with("down", () => flow.phase()?.tap(t))
+  const onPointer = (pointer: StagePointer) => {
+    if (state.isDone) return;
+    const target = targetAt(pointer);
+    match(pointer.kind)
+      .with("move", () => hoverAt(target))
+      .with("down", () => phase()?.tap(target))
       .with("up", () => undefined)
       .exhaustive();
   };
 
-  const onKey = (key: string) => (state.done ? false : (flow.phase()?.key(key) ?? false));
+  const onKey = (key: string) => (state.isDone ? false : (phase()?.key(key) ?? false));
 
   return { onPointer, onKey };
 }

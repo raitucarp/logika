@@ -12,15 +12,15 @@ import { fill, writeText } from "./text";
 import type { Labels, Pair, Phase, Spec } from "./types";
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
 const PHASES: Phase[] = ["chart", "write", "voyage"];
@@ -34,8 +34,8 @@ export function createFlow(deps: FlowDeps) {
   const above = (o: THREE.Object3D | THREE.Vector3, y: number) => (o instanceof THREE.Vector3 ? o : o.position).clone().setY(y);
 
   const lose = async (reason: string, wait = 0.8) => {
-    if (state.done) return;
-    state.done = true;
+    if (state.isDone) return;
+    state.isDone = true;
     hud();
     refresh();
     await tween.wait(wait);
@@ -43,19 +43,19 @@ export function createFlow(deps: FlowDeps) {
   };
 
   const win = async () => {
-    if (state.done) return;
-    state.done = true;
-    const v = state.voyage;
+    if (state.isDone) return;
+    state.isDone = true;
+    const { voyage } = state;
     hud();
     refresh();
-    scene.harbours.forEach((h) => burst(stage, above(h.group, 1.0), palette.gold, 10));
+    scene.harbours.forEach(({ group }) => burst(stage, above(group, 1.0), palette.gold, 10));
     await tween.wait(0.6);
-    if (alive()) emit({ type: "win", stars: starsFor(state.mistakes, v.day, spec.par), note: fill(labels.winNote, { days: v.day, par: spec.par, mistakes: state.mistakes }) });
+    if (alive()) emit({ type: "win", stars: starsFor(state.mistakes, voyage.day, spec.par), note: fill(labels.winNote, { days: voyage.day, par: spec.par, mistakes: state.mistakes }) });
   };
 
   /** A mistake always costs stars; ledger and report mistakes also cost the harbour master's patience. */
-  const penalize = async (why: string, costly: boolean) => {
-    Object.assign(state, { mistakes: state.mistakes + 1, warnings: state.warnings - (costly ? 1 : 0) });
+  const penalize = async (why: string, isCostly: boolean) => {
+    Object.assign(state, { mistakes: state.mistakes + 1, warnings: state.warnings - (isCostly ? 1 : 0) });
     shake(stage, 0.08, 0.28);
     toast(why, "bad");
     hud();
@@ -80,21 +80,21 @@ export function createFlow(deps: FlowDeps) {
 
   /** The current task is done: a short pause, then the next one (the voyage always comes last). */
   const nextPhase = async (message: string) => {
-    state.busy = true;
+    state.isBusy = true;
     toast(message, "good");
     hud();
     refresh();
     await tween.wait(1.1);
     if (!alive()) return;
     const next = PHASES.slice(indexOf(PHASES, state.phase) + 1).find(later) ?? "voyage";
-    Object.assign(state, { phase: next, from: null, flagged: null, busy: false });
+    Object.assign(state, { phase: next, from: null, flagged: null, isBusy: false });
     hud();
     refresh();
     intro();
   };
 
   /** A freshly drawn lane: a splash where it starts. */
-  const drew = (p: Pair) => burst(stage, above(scene.anchorOf(p[0]), 0.5), palette.paper, 8);
+  const drew = (pair: Pair) => burst(stage, above(scene.anchorOf(pair[0]), 0.5), palette.paper, 8);
 
   const submit = async () => {
     const errors = writeErrors(spec, state.ticks, state.vDraft);

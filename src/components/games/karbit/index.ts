@@ -26,19 +26,19 @@ import type { Labels, Spec } from "./types";
  * cannons and wrong judgements; slow tempo never costs a star.
  */
 export const karbitGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
-  const alive = () => life.alive;
+  const { spec } = level;
+  const life = { isAlive: true };
+  const alive = () => life.isAlive;
   const tween = createTweener(stage);
   const toaster = createToaster(emit);
-  const ex = expandSteps(spec);
-  const scene = buildScene(stage, spec, labels, maxPlanksOf(labels, ex.rounds));
+  const expanded = expandSteps(spec);
+  const scene = buildScene(stage, spec, labels, maxPlanksOf(labels, expanded.rounds));
   const state = createState(spec);
-  const view = createView(spec, labels, ex, scene);
+  const view = createView(spec, labels, expanded, scene);
   const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, ex, scene, state, toaster, emit, refresh, alive });
+  const flow = createFlow({ stage, tween, spec, labels, ex: expanded, scene, state, toaster, emit, refresh, alive });
   const input = createInput(stage, state, flow, () => view.syncMarkers(state));
-  const layout = createLayout(stage, spec, labels, ex, (plan) => {
+  const layout = createLayout(stage, spec, labels, expanded, (plan) => {
     scene.place(plan);
     refresh();
   });
@@ -46,16 +46,16 @@ export const karbitGame: GameModule<Spec, Labels> = ({ stage, level, labels, emi
   layout.fit();
   flow.openRound(0);
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     layout.fit();
-    flow.tickBeat(dt);
-    toaster.tick(dt);
-    view.tick(dt, elapsed, state);
+    flow.tickBeat(deltaSeconds);
+    toaster.tick(deltaSeconds);
+    view.tick(deltaSeconds, elapsed, state);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
       scene.smoke.clear();

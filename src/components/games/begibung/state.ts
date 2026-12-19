@@ -1,4 +1,5 @@
 import { compact, findIndex, map, some } from "lodash-es";
+import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
 import type { ButtonId, KeyId } from "./panel-plan";
 import type { End, Link } from "./rules";
@@ -9,24 +10,24 @@ import type { Labels, Spec, Step } from "./types";
 
 /** What a pointer (or the keyboard) can point at. */
 export interface Target {
-  item?: End;
-  button?: ButtonId;
-  key?: KeyId;
-  card?: number;
+  readonly item?: End;
+  readonly button?: ButtonId;
+  readonly key?: KeyId;
+  readonly card?: number;
 }
 
 /** Items lit after a move ("row:id" keys), good or bad. */
 export interface Flash {
-  keys: string[];
-  tone: "good" | "bad";
+  readonly keys: string[];
+  readonly tone: "good" | "bad";
 }
 
 /** What the far slots of an endless step show: a position and what the rule says there. */
 export interface Far {
-  side: "top" | "bottom";
-  n: number;
+  readonly side: "top" | "bottom";
+  readonly n: number;
   /** Null while a check waits for the player's answer. */
-  probe: Probe | null;
+  readonly probe: Probe | null;
 }
 
 export interface SessionState {
@@ -35,7 +36,7 @@ export interface SessionState {
   /** Links of the steps already done (a later step may carry them). */
   history: Link[];
   selected: End | null;
-  flipped: boolean;
+  isFlipped: boolean;
   /** Three rows: the boards are joined and the straight links are drawn. */
   chained: boolean;
   /** Index of Baiq Nur's question after serving (null: none yet). */
@@ -57,11 +58,11 @@ export interface SessionState {
   clock: number;
   offerLeft: number | null;
   offersDone: number;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
-export const keyOf = (e: End) => `${e.row}:${e.id}`;
+export const keyOf = ({ row, id }: End) => `${row}:${id}`;
 
 export function createState(spec: Spec): SessionState {
   return {
@@ -69,7 +70,7 @@ export function createState(spec: Spec): SessionState {
     links: [],
     history: [],
     selected: null,
-    flipped: false,
+    isFlipped: false,
     chained: false,
     asking: null,
     card: null,
@@ -87,30 +88,36 @@ export function createState(spec: Spec): SessionState {
     clock: 0,
     offerLeft: null,
     offersDone: 0,
-    busy: false,
-    done: false,
+    isBusy: false,
+    isDone: false,
   };
 }
 
 /** Links a step starts with: its given links (locked when the step says so) and, when carried, earlier ones. */
 export function startLinks(step: Step, history: Link[]): Link[] {
   if (step.kind === "aturan") return [];
-  const rowOf = (id: string) => findIndex(step.rows, (r) => some(r.items, { id }));
-  const given = map(step.given ?? [], ([a, b]): Link => ({ up: rowOf(a), lo: rowOf(a) + 1, a, b, locked: !!step.lock }));
+  const rowOf = (id: string) => findIndex(step.rows, ({ items }) => some(items, { id }));
+  const given = map(step.given ?? [], ([a, b]): Link => ({ up: rowOf(a), lo: rowOf(a) + 1, a, b, isLocked: !!step.lock }));
   if (step.kind !== "pasang" || !step.carry) return given;
   const inRow = (r: number, id: string) => some(step.rows[r].items, { id });
-  const carried = history.filter((l) => inRow(0, l.a) && inRow(1, l.b)).map((l) => ({ ...l, up: 0, lo: 1, locked: true }));
+  const carried = history.filter(({ a, b }) => inRow(0, a) && inRow(1, b)).map((link) => ({ ...link, up: 0, lo: 1, isLocked: true }));
   return [...given, ...carried];
 }
 
-export const blemishOf = (s: SessionState) => s.mistakes + s.yielded + s.broken;
+export const blemishOf = ({ mistakes, yielded, broken }: SessionState) => mistakes + yielded + broken;
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+  const { hudStep, hudPatience, hudBlemish, hudResist } = labels;
+  const { steps, tempt } = spec;
   const blemish = blemishOf(state);
   return compact([
-    { label: labels.hudStep, value: `${Math.min(state.step + 1, spec.steps.length)}/${spec.steps.length}` },
-    { label: labels.hudPatience, value: `${state.patience}/${spec.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
-    { label: labels.hudBlemish, value: String(blemish), tone: blemish === 0 ? "good" : blemish <= 2 ? "warn" : "bad" },
-    (spec.tempt ?? []).length > 0 ? { label: labels.hudResist, value: `${state.resisted}/${(spec.tempt ?? []).length}`, tone: "default" } : null,
+    { label: hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
+    { label: hudPatience, value: `${state.patience}/${spec.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
+    { label: hudBlemish, value: String(blemish), tone: match(blemish)
+      .returnType<HudItem["tone"]>()
+      .when(() => blemish === 0, () => "good")
+      .when(() => blemish <= 2, () => "warn")
+      .otherwise(() => "bad") },
+    (tempt ?? []).length > 0 ? { label: hudResist, value: `${state.resisted}/${(tempt ?? []).length}`, tone: "default" } : null,
   ] satisfies (HudItem | null)[]);
 }

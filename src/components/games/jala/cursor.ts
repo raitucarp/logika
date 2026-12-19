@@ -17,30 +17,37 @@ import type { Spec } from "./types";
  */
 
 export interface CursorState {
-  hover: Cell | null;
-  aim: Cell | null;
-  sweep: boolean;
+  readonly hover: Cell | null;
+  readonly aim: Cell | null;
+  readonly isSweep: boolean;
+}
+
+interface SignState {
+  sprite: THREE.Sprite | null;
+  key: string;
 }
 
 export function createCursor(root: THREE.Group, spec: Spec, layout: Layout, palette: GamePalette, fit: TextFit) {
-  const hoverRing = makeMarker(palette.ink, 0.36);
-  const aimRing = makeMarker(palette.gold, 0.46);
-  const lineRings = map(range(Math.max(layout.cols, layout.layers)), () => makeMarker(palette.gold, 0.3));
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1, 16, 1, true), makeBeamMaterial(palette.gold));
-  forEach([hoverRing, aimRing, beam, ...lineRings], (m) => {
-    m.visible = false;
-    root.add(m);
+  const { ink, gold, paper } = palette;
+  const { cols, layers, cellPos, gap } = layout;
+  const hoverRing = makeMarker(ink, 0.36);
+  const aimRing = makeMarker(gold, 0.46);
+  const lineRings = map(range(Math.max(cols, layers)), () => makeMarker(gold, 0.3));
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1, 16, 1, true), makeBeamMaterial(gold));
+  forEach([hoverRing, aimRing, beam, ...lineRings], (entry) => {
+    entry.visible = false;
+    root.add(entry);
   });
-  const sign = { sprite: null as THREE.Sprite | null, key: "" };
+  const sign: SignState = { sprite: null, key: "" };
 
-  const at = (m: THREE.Object3D, c: Cell, lift = 0.06) => m.position.copy(layout.cellPos(c)).setY(layout.cellPos(c).y + lift);
+  const at = ({ position }: THREE.Object3D, cell: Cell, lift = 0.06) => position.copy(cellPos(cell)).setY(cellPos(cell).y + lift);
 
   const showSign = (c: Cell | null) => {
     const key = c ? c.join(",") : "";
     if (key === sign.key) return;
     if (sign.sprite) dropSprite(sign.sprite);
     sign.key = key;
-    sign.sprite = c ? textSprite(pairText(UNI, spec, c), { color: palette.paper, background: palette.ink, size: 0.34 }) : null;
+    sign.sprite = c ? textSprite(pairText(UNI, spec, c), { color: paper, background: ink, size: 0.34 }) : null;
     if (sign.sprite && c) {
       sign.sprite.material.depthTest = false;
       sign.sprite.renderOrder = 9;
@@ -51,22 +58,22 @@ export function createCursor(root: THREE.Group, spec: Spec, layout: Layout, pale
     }
   };
 
-  const sync = (s: CursorState) => {
-    hoverRing.visible = !!s.hover && !sameCell(s.hover, s.aim);
-    if (s.hover) at(hoverRing, s.hover, 0.07);
-    aimRing.visible = !!s.aim;
-    if (s.aim) at(aimRing, s.aim, 0.08);
-    showSign(s.hover ?? s.aim);
+  const sync = (cursorState: CursorState) => {
+    hoverRing.visible = !!cursorState.hover && !sameCell(cursorState.hover, cursorState.aim);
+    if (cursorState.hover) at(hoverRing, cursorState.hover, 0.07);
+    aimRing.visible = !!cursorState.aim;
+    if (cursorState.aim) at(aimRing, cursorState.aim, 0.08);
+    showSign(cursorState.hover ?? cursorState.aim);
 
-    const focus = s.sweep ? (s.hover ?? s.aim) : null;
+    const focus = cursorState.isSweep ? (cursorState.hover ?? cursorState.aim) : null;
     const line = focus ? lineOf(spec, focus) : [];
-    forEach(lineRings, (r, i) => {
-      r.visible = i < line.length;
-      if (line[i]) at(r, line[i], 0.09);
+    forEach(lineRings, (lineRing, index) => {
+      lineRing.visible = index < line.length;
+      if (line[index]) at(lineRing, line[index], 0.09);
     });
-    beam.visible = !!focus && layout.layers > 1;
-    if (focus && layout.layers > 1) {
-      const depth = layout.gap * (layout.layers - 1) + 0.6;
+    beam.visible = !!focus && layers > 1;
+    if (focus && layers > 1) {
+      const depth = gap * (layers - 1) + 0.6;
       beam.scale.y = depth;
       beam.position.set(focus[1], -depth / 2 + 0.3, focus[0]);
     }

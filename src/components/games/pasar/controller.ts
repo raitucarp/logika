@@ -9,13 +9,13 @@ import type { View } from "./view";
 import type { Edge, Labels, Prop, Spec } from "./types";
 
 interface ControllerDeps {
-  stage: IsoStage;
-  spec: Spec;
-  labels: Labels;
-  state: SessionState;
-  view: View;
-  emit: (e: GameEvent) => void;
-  flow: { check: () => unknown; reject: () => unknown };
+  readonly stage: IsoStage;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly state: SessionState;
+  readonly view: View;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly flow: { readonly check: () => unknown; readonly reject: () => unknown };
 }
 
 /** Player actions: pick a stall, lay or roll up ribbons, undo, read badges, call the inspector, reject a contract. */
@@ -23,7 +23,7 @@ export function createController({ stage, spec, labels, state, view, emit, flow 
   const toast = (text: string, tone: "good" | "bad" | "info" = "info") => emit({ type: "toast", text, tone });
   const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
   const refresh = () => view.sync(state);
-  const idle = () => !state.busy && !state.done;
+  const idle = () => !state.isBusy && !state.isDone;
   const contract = () => contractOf(spec, state);
 
   /** Any change on the water wipes the stamps of the last inspection. */
@@ -33,31 +33,31 @@ export function createController({ stage, spec, labels, state, view, emit, flow 
     refresh();
   };
 
-  const vars = (e: Edge) => ({ e: arrow(e), x: e[0], y: e[1], left: contract().budget - state.laid.length });
+  const vars = (edge: Edge) => ({ e: arrow(edge), x: edge[0], y: edge[1], left: contract().budget - state.laid.length });
 
-  const toggle = (e: Edge) => {
-    const c = contract();
-    const on = hasEdge(state.laid, e);
-    const outcome = match({ fixed: isFixed(c, e), on, banned: isBanned(c, e), full: state.laid.length >= c.budget })
-      .with({ fixed: true }, () => "fixed" as const)
-      .with({ on: true }, () => "remove" as const)
-      .with({ banned: true }, () => "banned" as const)
-      .with({ full: true }, () => "full" as const)
+  const toggle = (edge: Edge) => {
+    const contractSpec = contract();
+    const isOn = hasEdge(state.laid, edge);
+    const outcome = match({ isFixed: isFixed(contractSpec, edge), isOn, isBanned: isBanned(contractSpec, edge), isFull: state.laid.length >= contractSpec.budget })
+      .with({ isFixed: true }, () => "fixed" as const)
+      .with({ isOn: true }, () => "remove" as const)
+      .with({ isBanned: true }, () => "banned" as const)
+      .with({ isFull: true }, () => "full" as const)
       .otherwise(() => "add" as const);
     match(outcome)
-      .with("fixed", () => toast(fill(labels.toastFixed, vars(e))))
-      .with("banned", () => toast(fill(labels.toastBanned, vars(e)), "bad"))
+      .with("fixed", () => toast(fill(labels.toastFixed, vars(edge))))
+      .with("banned", () => toast(fill(labels.toastBanned, vars(edge)), "bad"))
       .with("full", () => {
         shake(stage, 0.06, 0.25);
-        toast(fill(labels.toastNoRibbon, vars(e)), "bad");
+        toast(fill(labels.toastNoRibbon, vars(edge)), "bad");
       })
       .with("remove", () => {
-        Object.assign(state, { laid: reject(state.laid, (f) => sameEdge(f, e)), history: reject(state.history, (f) => sameEdge(f, e)) });
-        toast(fill(labels.toastRemove, vars(e)));
+        Object.assign(state, { laid: reject(state.laid, (candidateEdge) => sameEdge(candidateEdge, edge)), history: reject(state.history, (candidateEdge) => sameEdge(candidateEdge, edge)) });
+        toast(fill(labels.toastRemove, vars(edge)));
       })
       .with("add", () => {
-        Object.assign(state, { laid: [...state.laid, e], history: [...state.history, e] });
-        toast(fill(e[0] === e[1] ? labels.toastAddLoop : labels.toastAdd, vars(e)), "good");
+        Object.assign(state, { laid: [...state.laid, edge], history: [...state.history, edge] });
+        toast(fill(edge[0] === edge[1] ? labels.toastAddLoop : labels.toastAdd, vars(edge)), "good");
       })
       .exhaustive();
     if (outcome === "add" || outcome === "remove") changed();
@@ -66,7 +66,7 @@ export function createController({ stage, spec, labels, state, view, emit, flow 
   /** First click picks where a ribbon starts; the second lays (or rolls up) the ribbon to that stall. */
   const tapStall = (id: string) => {
     if (!idle()) return;
-    const from = state.from;
+    const { from } = state;
     state.from = from ? null : id;
     if (from) toggle([from, id]);
     else toast(fill(labels.toastFrom, { x: id }));
@@ -74,13 +74,13 @@ export function createController({ stage, spec, labels, state, view, emit, flow 
     refresh();
   };
 
-  const edgeOf = (key: string): Edge | undefined => find([...(contract().fixed ?? []), ...state.laid], (e) => edgeKey(e) === key);
+  const edgeOf = (key: string): Edge | undefined => find([...(contract().fixed ?? []), ...state.laid], (edge) => edgeKey(edge) === key);
 
   const tapEdge = (key: string) => {
-    const e = edgeOf(key);
-    if (!idle() || !e) return;
+    const edge = edgeOf(key);
+    if (!idle() || !edge) return;
     state.from = null;
-    toggle(e);
+    toggle(edge);
   };
 
   const tapGhost = (key: string) => {
@@ -91,10 +91,10 @@ export function createController({ stage, spec, labels, state, view, emit, flow 
   };
 
   const undo = () => {
-    const e = last(state.history);
+    const edge = last(state.history);
     if (!idle()) return;
-    if (!e) return toast(labels.toastUndoEmpty);
-    toggle(e);
+    if (!edge) return toast(labels.toastUndoEmpty);
+    toggle(edge);
   };
 
   const explainBadge = (prop: Prop) => toast(state.reasons[prop] ?? badge(labels, "def", prop), state.reasons[prop] ? "bad" : "info");
@@ -107,9 +107,9 @@ export function createController({ stage, spec, labels, state, view, emit, flow 
   };
 
   /** One click (or key) on whatever is under it. */
-  const tap = (t: Target | null) => {
-    if (state.done) return;
-    match(t ?? {})
+  const tap = (target: Target | null) => {
+    if (state.isDone) return;
+    match(target ?? {})
       .with({ stall: P.string }, ({ stall }) => tapStall(stall))
       .with({ edge: P.string }, ({ edge }) => tapEdge(edge))
       .with({ ghost: P.string }, ({ ghost }) => tapGhost(ghost))
@@ -120,12 +120,12 @@ export function createController({ stage, spec, labels, state, view, emit, flow 
   };
 
   /** Hover moves the marker; reaching a badge explains it (or repeats why it failed). */
-  const hoverAt = (t: Target | null) => {
-    if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
+  const hoverAt = (target: Target | null) => {
+    if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
     const before = state.hover?.badge;
-    state.hover = t;
+    state.hover = target;
     refresh();
-    if (t?.badge && t.badge !== before && !state.busy) explainBadge(t.badge);
+    if (target?.badge && target.badge !== before && !state.isBusy) explainBadge(target.badge);
   };
 
   return { tap, tapStall, hoverAt, undo, deselect, hud, refresh };

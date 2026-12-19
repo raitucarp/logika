@@ -9,89 +9,89 @@ export type FamilyRef = "*";
 /** A set built from spring regions: a spring id, ∪, ∩ or ∖. */
 export type SetExpr =
   | string
-  | { union: SetExpr[] | FamilyRef }
-  | { inter: SetExpr[] | FamilyRef }
-  | { diff: [SetExpr, SetExpr] };
+  | { readonly union: SetExpr[] | FamilyRef }
+  | { readonly inter: SetExpr[] | FamilyRef }
+  | { readonly diff: [SetExpr, SetExpr] };
 
 export type ReachShape = "diamond" | "square" | "cross";
 
 export type CropKind = "padi" | "jagung" | "kacang" | "cabai" | "pura";
 
 export interface SourceSpec {
-  id: string;
+  readonly id: string;
   /** In-world name (Unicode, e.g. "A", "A₁"). */
-  name: string;
+  readonly name: string;
   /** KaTeX name for explanations (defaults to `name`). */
-  tex?: string;
-  radius: number;
-  shape?: ReachShape;
+  readonly tex?: string;
+  readonly radius: number;
+  readonly shape?: ReachShape;
   /** Starting tile `[x, z]`; movable springs without it wait in the tray. */
-  at?: [number, number];
-  fixed?: boolean;
+  readonly at?: [number, number];
+  readonly fixed?: boolean;
   /** Has a sluice gate the player can open or close (fixed springs only). */
-  gate?: boolean;
-  open?: boolean;
+  readonly gate?: boolean;
+  readonly open?: boolean;
 }
 
 export interface CropSpec {
-  kind: CropKind;
+  readonly kind: CropKind;
   /** Plot is happy when `x ∈ need` (or `x ∉ need` when `dry`). */
-  need: SetExpr;
-  dry?: boolean;
+  readonly need: SetExpr;
+  readonly dry?: boolean;
 }
 
 export interface Spec {
   /** Rows of tiles: "." free plot, "t" tree, "x" rock, other chars = keys of `crops`. */
-  map: string[];
-  crops: Record<string, CropSpec>;
-  sources: SourceSpec[];
+  readonly map: string[];
+  readonly crops: Record<string, CropSpec>;
+  readonly sources: SourceSpec[];
   /** How many times the water may be released before the season ends. */
-  flows: number;
+  readonly flows: number;
   /** Moves allowed for three stars (together with a first-try harvest). */
-  parMoves: number;
+  readonly parMoves: number;
   /** Pairs of springs whose regions must not meet anywhere: A ∩ B = ∅. */
-  disjoint?: [string, string][];
+  readonly disjoint?: [string, string][];
   /** Name of the family of springs, e.g. "M" (Unicode) and "\\mathcal{M}" (KaTeX). */
-  familyName?: string;
-  familyTex?: string;
+  readonly familyName?: string;
+  readonly familyTex?: string;
   /** Show the index set I of open gates in the HUD. */
-  indexed?: boolean;
+  readonly indexed?: boolean;
 }
 
 export interface Labels {
-  hudFlows: string;
-  hudMoves: string;
-  hudHappy: string;
-  hudIndex: string;
-  flowButton: string;
-  disjointSign: string;
+  readonly hudFlows: string;
+  readonly hudMoves: string;
+  readonly hudHappy: string;
+  readonly hudIndex: string;
+  readonly flowButton: string;
+  readonly disjointSign: string;
   /** Portrait legend row next to a plot badge, e.g. "Jagung ∈ A∪B". */
-  legendRow: string;
-  and: string;
-  noWater: string;
-  emptyIndex: string;
-  opIn: string;
-  opUnion: string;
-  opInter: string;
-  opDiff: string;
-  opNotIn: string;
-  bigUnion: string;
-  bigInter: string;
-  cropPadi: string;
-  cropJagung: string;
-  cropKacang: string;
-  cropCabai: string;
-  cropPura: string;
-  toastPlaced: string;
-  toastBlocked: string;
-  toastFixed: string;
-  toastGateOpen: string;
-  toastGateClosed: string;
-  toastUnplaced: string;
-  whyMissing: string;
-  whyWet: string;
-  whyDisjoint: string;
-  winNote: string;
-  winNoteFirst: string;
-  loseReason: string;
+  readonly legendRow: string;
+  readonly and: string;
+  readonly noWater: string;
+  readonly emptyIndex: string;
+  readonly opIn: string;
+  readonly opUnion: string;
+  readonly opInter: string;
+  readonly opDiff: string;
+  readonly opNotIn: string;
+  readonly bigUnion: string;
+  readonly bigInter: string;
+  readonly cropPadi: string;
+  readonly cropJagung: string;
+  readonly cropKacang: string;
+  readonly cropCabai: string;
+  readonly cropPura: string;
+  readonly toastPlaced: string;
+  readonly toastBlocked: string;
+  readonly toastFixed: string;
+  readonly toastGateOpen: string;
+  readonly toastGateClosed: string;
+  readonly toastUnplaced: string;
+  readonly whyMissing: string;
+  readonly whyWet: string;
+  readonly whyDisjoint: string;
+  readonly winNote: string;
+  readonly winNoteFirst: string;
+  readonly loseReason: string;
 }

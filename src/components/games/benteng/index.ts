@@ -14,6 +14,11 @@ import { createTowersView } from "./towers-view";
 import type { Labels, Spec } from "./types";
 import { createUnitsView } from "./units-view";
 
+interface HudState {
+  last: HudItem[];
+  coins: number;
+}
+
 /**
  * Benteng Bilangan — tower defence where every tower is a set. ℕ, ℤ, ℚ, ℝ
  * towers catch only their own members, alphabet looms catch finite strings
@@ -21,7 +26,7 @@ import { createUnitsView } from "./units-view";
  */
 export const bentengGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
   const state = createSim(level.spec);
-  const ui: UiState = { pick: null, fast: false, paused: false };
+  const ui: UiState = { pick: null, isFast: false, isPaused: false };
   const kit = createBeadKit(stage.palette);
   const look = lookFor(false);
   const island = buildIsland(stage.root, level.spec, state.path, stage.palette);
@@ -33,7 +38,7 @@ export const bentengGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
   const framer = createFramer({ stage, spec: level.spec, path: state.path, shop, look, island });
   framer.fit();
 
-  const hud = { last: [] as HudItem[], coins: -1 };
+  const hud: HudState = { last: [], coins: -1 };
   const refreshHud = () => {
     const items = hudItems(state, ui, labels);
     if (state.coins !== hud.coins) shop.refresh(state.coins);
@@ -44,13 +49,13 @@ export const bentengGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
   };
   const input = createInput({ stage, state, ui, shop, pads, towers, labels, emit, changed: refreshHud });
 
-  const stopFrame = stage.onFrame((dt, elapsed) => {
+  const stopFrame = stage.onFrame((deltaSeconds, elapsed) => {
     framer.fit();
-    const steps = match({ halted: ui.paused || state.status !== "play", fast: ui.fast })
-      .with({ halted: true }, () => 0)
-      .with({ fast: true }, () => 2)
+    const steps = match({ isHalted: ui.isPaused || state.status !== "play", isFast: ui.isFast })
+      .with({ isHalted: true }, () => 0)
+      .with({ isFast: true }, () => 2)
       .otherwise(() => 1);
-    const events = flatMap(times(steps), () => step(state, dt));
+    const events = flatMap(times(steps), () => step(state, deltaSeconds));
     units.sync(state.units, elapsed);
     events.forEach(handle);
     towers.idle(elapsed);

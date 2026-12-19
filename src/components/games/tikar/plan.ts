@@ -13,18 +13,18 @@ import { boundsOf, boxOf, cornersOf, point, rect, type Rect } from "./shapes";
  */
 
 export interface TextRatios {
-  members: number[];
+  readonly members: number[];
   /** Widest cursor sign ⟨x, y⟩. */
-  pair: number;
+  readonly pair: number;
   /** Lines of each order's board. */
-  board: number[][];
+  readonly board: number[][];
   /** Axis names: one line, and the same split into lines. */
-  rows: { one: number; split: number[] };
-  cols: { one: number; split: number[] };
+  readonly rows: { readonly one: number; readonly split: number[] };
+  readonly cols: { readonly one: number; readonly split: number[] };
   /** Every plaque a rack slot may show (tools and readings). */
-  slots: number[];
-  slotCount: number;
-  bell: number;
+  readonly slots: number[];
+  readonly slotCount: number;
+  readonly bell: number;
 }
 
 /** Glyph height over sprite height (64 px font on a 96 px tall canvas). */
@@ -39,12 +39,12 @@ const ROW_SPACING = Math.SQRT1_2;
 const PLATE_IN = BEAM + 0.25 - 0.18;
 const TILT = Math.PI / 6;
 
-const pill = (cx: number, cy: number, ratio: number, u: number, rot = 0) => rect(cx, cy, (ratio - PILL.w) * u, PILL.h * u, rot);
+const pill = (cx: number, cy: number, ratio: number, u: number, rotation = 0) => rect(cx, cy, (ratio - PILL.w) * u, PILL.h * u, rotation);
 
 /** Ground point of the centre of a plate `len` long; it lies along its row (or column) beyond the beam. */
-export const plateSpot = (axis: "row" | "col", i: number, len: number): [number, number, number] => {
-  const out = PLATE_IN - (len / 2 + 0.04) / UNIT;
-  return axis === "row" ? [out, MAT_Y, i] : [i, MAT_Y, out];
+export const plateSpot = (axis: "row" | "col", index: number, length: number): [number, number, number] => {
+  const out = PLATE_IN - (length / 2 + 0.04) / UNIT;
+  return axis === "row" ? [out, MAT_Y, index] : [index, MAT_Y, out];
 };
 /** Screen turn of row plates and column plates (they read along their row or column). */
 export const plateTilt = (axis: "row" | "col") => (axis === "row" ? -TILT : TILT);
@@ -64,26 +64,27 @@ const loomOutline = memoize((n: number) => {
     return point(s.sx, s.sy);
   };
   const [lo, hi] = [-0.99, n - 0.01];
-  const steps = map(range(13), (k) => lo + ((hi - lo) * k) / 12);
-  const bed = flatMap([-0.44, -0.12], (y) => flatMap(steps, (s) => [at(s, y, lo), at(s, y, hi), at(lo, y, s), at(hi, y, s)]));
+  const steps = map(range(13), (index) => lo + ((hi - lo) * index) / 12);
+  const bed = flatMap([-0.44, -0.12], (y) => flatMap(steps, (step) => [at(step, y, lo), at(step, y, hi), at(lo, y, step), at(hi, y, step)]));
   const [mid, half] = [(n - 1) / 2, (n + 0.7) / 2];
-  const along = map(range(13), (k) => mid - half + (2 * half * k) / 12);
+  const along = map(range(13), (index) => mid - half + (2 * half * index) / 12);
   const beams = flatMap([-0.07, 0.19], (y) => flatMap(along, (s) => [at(BEAM + 0.25, y, s), at(s, y, BEAM + 0.25)]));
   const posts = [at(BEAM + 0.25, 0.21, -0.6), at(BEAM + 0.25, 0.21, n - 0.4), at(n - 0.4, 0.21, BEAM + 0.25)];
   return [...bed, ...beams, ...posts];
 });
 
 /** The loom on screen: its outline, the plates, and the cursor signs over the first row and column. */
-export function loomRects(n: number, t: TextRatios, u: number) {
+export function loomRects(n: number, textRatios: TextRatios, u: number) {
+  const { members, pair } = textRatios;
   const p = plateSize(u);
   const plates = (axis: "row" | "col") =>
-    map(range(n), (i) => {
-      const len = (tightRatio(t.members[i]) - TIGHT.padW) * p;
-      const s = toScreen(...plateSpot(axis, i, len));
-      return rect(s.sx, s.sy, len, TIGHT.pill * p, plateTilt(axis));
+    map(range(n), (index) => {
+      const length = (tightRatio(members[index]) - TIGHT.padW) * p;
+      const s = toScreen(...plateSpot(axis, index, length));
+      return rect(s.sx, s.sy, length, TIGHT.pill * p, plateTilt(axis));
     });
-  const cursors = flatMap(range(n), (i) =>
-    map([toScreen(i, MAT_Y + 0.85, 0), toScreen(0, MAT_Y + 0.85, i)], (s) => pill(s.sx, s.sy, t.pair, u))
+  const cursors = flatMap(range(n), (index) =>
+    map([toScreen(index, MAT_Y + 0.85, 0), toScreen(0, MAT_Y + 0.85, index)], ({ sx, sy }) => pill(sx, sy, pair, u))
   );
   return { outline: loomOutline(n), rowPlates: plates("row"), colPlates: plates("col"), cursors };
 }
@@ -93,29 +94,30 @@ export function loomRects(n: number, t: TextRatios, u: number) {
  * beam (unless `split`), else its parts stacked, which are shorter and slide
  * further from the loom's top corner.
  */
-function axisName(n: number, name: TextRatios["rows"], plates: Rect[], u: number, axis: "row" | "col", slide: number, split: boolean) {
+function axisName(n: number, name: TextRatios["rows"], plates: Rect[], u: number, axis: "row" | "col", slide: number, isSplit: boolean) {
+  const { one, split } = name;
   const beamLen = (n + 0.7) * UNIT;
-  const lines = !split && (name.one - PILL.w) * u <= beamLen + 0.4 ? [name.one] : name.split;
-  const rot = axis === "row" ? TILT : -TILT;
-  const nrm = { x: -Math.sin(rot), y: Math.cos(rot) };
+  const lines = !isSplit && (one - PILL.w) * u <= beamLen + 0.4 ? [one] : split;
+  const rotation = axis === "row" ? TILT : -TILT;
+  const nrm = { x: -Math.sin(rotation), y: Math.cos(rotation) };
   // Centred on the beam, then slid toward its outer end so the inner end keeps low, clear of the board.
-  const len = (max(lines) ?? 1) * u;
-  const along = (n - 1) / 2 + (slide * Math.max(0, beamLen - len)) / 2 / UNIT;
+  const length = (max(lines) ?? 1) * u;
+  const along = (n - 1) / 2 + (slide * Math.max(0, beamLen - length)) / 2 / UNIT;
   const mid = axis === "row" ? toScreen(BEAM + 0.25, MAT_Y, along) : toScreen(along, MAT_Y, BEAM + 0.25);
-  const reach = (r: Rect) => max(map(cornersOf(r), (p) => (p.x - mid.sx) * nrm.x + (p.y - mid.sy) * nrm.y)) ?? 0;
+  const reach = (rect: Rect) => max(map(cornersOf(rect), ({ x, y }) => (x - mid.sx) * nrm.x + (y - mid.sy) * nrm.y)) ?? 0;
   const base = Math.max(0.3, max(map(plates, reach)) ?? 0) + 0.12 * u;
-  const h = PILL.h * u;
-  return map(lines, (ratio, k) => {
-    const d = base + (lines.length - 1 - k) * (h + 0.06 * u) + h / 2;
-    return pill(mid.sx + nrm.x * d, mid.sy + nrm.y * d, ratio, u, rot);
+  const height = PILL.h * u;
+  return map(lines, (ratio, index) => {
+    const d = base + (lines.length - 1 - index) * (height + 0.06 * u) + height / 2;
+    return pill(mid.sx + nrm.x * d, mid.sy + nrm.y * d, ratio, u, rotation);
   });
 }
 
 /** The loom with its plates, names and hover signs, and the obstacles the panels must keep clear of. */
-export function loomPart(n: number, t: TextRatios, u: number, slide: number, split = false) {
-  const loom = loomRects(n, t, u);
-  const rows = axisName(n, t.rows, loom.rowPlates, u, "row", slide, split);
-  const cols = axisName(n, t.cols, loom.colPlates, u, "col", slide, split);
+export function loomPart(n: number, textRatios: TextRatios, u: number, slide: number, isCurrentlySplit = false) {
+  const loom = loomRects(n, textRatios, u);
+  const rows = axisName(n, textRatios.rows, loom.rowPlates, u, "row", slide, isCurrentlySplit);
+  const cols = axisName(n, textRatios.cols, loom.colPlates, u, "col", slide, isCurrentlySplit);
   const solid = [...loom.outline, ...loom.rowPlates, ...loom.colPlates, ...loom.cursors, ...rows, ...cols];
   return { u, loom, rows, cols, solid, bounds: boxOf(map(solid, boundsOf)) };
 }

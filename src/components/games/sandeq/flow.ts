@@ -8,23 +8,23 @@ import { boatOf, fill, introText } from "./text";
 import type { Labels, Spec, Step } from "./types";
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
 /** Seconds a toast stays readable (as the shell times it). */
 const readSeconds = (text: string) => Math.min(7, Math.max(2.2, 0.9 + text.length * 0.055));
 
 /** Checks one after another, Haruna's patience that mistakes cost, and how a level ends. */
-export function createFlow(d: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit } = d;
+export function createFlow(deps: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
   const { palette } = stage;
   const said = { count: 0 };
   const step = (): Step => spec.steps[state.step] ?? spec.steps[0];
@@ -35,31 +35,31 @@ export function createFlow(d: FlowDeps) {
   const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
   const sync = () => {
     hud();
-    d.refresh();
+    refresh();
   };
-  const idle = () => !state.busy && !state.done;
-  const floatAt = (p: THREE.Vector3 | null, text: string, color: string) =>
-    floatText(stage, scene.world((p ?? new THREE.Vector3()).clone().setY(1.4)), text, color);
+  const idle = () => !state.isBusy && !state.isDone;
+  const floatAt = (point: THREE.Vector3 | null, text: string, color: string) =>
+    floatText(stage, scene.world((point ?? new THREE.Vector3()).clone().setY(1.4)), text, color);
 
   const lose = async (reason: string) => {
-    if (state.done) return;
-    state.done = true;
+    if (state.isDone) return;
+    state.isDone = true;
     sync();
     await tween.wait(1.8);
-    if (d.alive()) emit({ type: "lose", reason });
+    if (alive()) emit({ type: "lose", reason });
   };
 
   /** Opens a check; its intro waits until the last explanation has been read. */
-  const openStep = async (i: number, quietFor = 0) => {
-    const s = spec.steps[i];
-    Object.assign(state, { step: i, slots: [null, null, null], cursor: 0, result: null, tried: [], flash: null, busy: false });
+  const openStep = async (index: number, quietFor = 0) => {
+    const step = spec.steps[index];
+    Object.assign(state, { step: index, slots: [null, null, null], cursor: 0, result: null, tried: [], flash: null, isBusy: false });
     scene.layer.desk?.setStamp(null, true);
     sync();
-    const moved = i > 0 && (s.boat ?? 0) !== (spec.steps[i - 1].boat ?? 0);
-    const text = moved ? `${fill(labels.newBoat, { name: boatOf(spec, s).name })} ${introText(labels, s)}` : introText(labels, s);
+    const hasMoved = index > 0 && (step.boat ?? 0) !== (spec.steps[index - 1].boat ?? 0);
+    const text = hasMoved ? `${fill(labels.newBoat, { name: boatOf(spec, step).name })} ${introText(labels, step)}` : introText(labels, step);
     const mark = said.count;
     if (quietFor > 0) await tween.wait(quietFor);
-    if (d.alive() && !state.done && state.step === i && said.count === mark) toast(text, "info");
+    if (alive() && !state.isDone && state.step === index && said.count === mark) toast(text, "info");
   };
 
   /** A wrong witness or a wrong reason: Haruna's patience drops, and the concept says why. */
@@ -75,7 +75,7 @@ export function createFlow(d: FlowDeps) {
   };
 
   const win = () => {
-    state.done = true;
+    state.isDone = true;
     sync();
     const stars = starsFor(blemishOf(state, spec.freeLooks));
     const note = fill(labels.winNote, { wrongWitness: state.wrongWitness, wrongReason: state.wrongReason, looks: state.looks, free: spec.freeLooks });
@@ -84,8 +84,8 @@ export function createFlow(d: FlowDeps) {
 
   /** The check is settled: the stamp lands, the reason is read, then the next check opens or the level is won. */
   const finish = async (stamp: Stamp, text: string, at: THREE.Vector3 | null) => {
-    const desk = scene.layer.desk;
-    Object.assign(state, { busy: true });
+    const { desk } = scene.layer;
+    Object.assign(state, { isBusy: true });
     state.stamps[state.step] = stamp;
     desk?.setStamp(stamp === "ok" ? labels.stampOk : labels.stampFail, stamp === "ok");
     if (desk) {
@@ -98,10 +98,10 @@ export function createFlow(d: FlowDeps) {
     toast(text, "good");
     sync();
     const read = readSeconds(text);
-    const more = state.step + 1 < spec.steps.length;
-    await tween.wait(more ? 2 : Math.min(read, 4.5));
-    if (!d.alive() || state.done) return;
-    if (more) return openStep(state.step + 1, Math.max(0, read - 2));
+    const hasMore = state.step + 1 < spec.steps.length;
+    await tween.wait(hasMore ? 2 : Math.min(read, 4.5));
+    if (!alive() || state.isDone) return;
+    if (hasMore) return openStep(state.step + 1, Math.max(0, read - 2));
     win();
   };
 

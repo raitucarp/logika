@@ -15,23 +15,26 @@ import type { Labels, Spec } from "./types";
  */
 
 export interface BoardLine {
-  sprite: THREE.Sprite;
+  readonly sprite: THREE.Sprite;
   /** Longer explanation (KaTeX) shown when the line is hovered. */
-  note: string;
+  readonly note: string;
   /** School id for school lines. */
-  school?: number;
-  text: string;
+  readonly school?: number;
+  readonly text: string;
 }
 
 export function buildBoard(spec: Spec, labels: Labels, palette: GamePalette) {
+  const { paper, ink, sage, soga } = palette;
+  const { boardTitle, noteFill, hazardName, doneMark } = labels;
+  const { fillAll, banner, hazards } = spec;
   const style = {
-    title: { color: palette.paper, background: palette.ink, border: palette.ink, size: 0.3 },
-    school: { color: palette.ink, background: palette.paper, border: palette.sage, size: 0.3 },
-    hazard: { color: palette.ink, background: "#f2dcd2", border: palette.soga, size: 0.3 },
-    done: { color: palette.paper, background: palette.sage, border: palette.ink, size: 0.3 },
+    title: { color: paper, background: ink, border: ink, size: 0.3 },
+    school: { color: ink, background: paper, border: sage, size: 0.3 },
+    hazard: { color: ink, background: "#f2dcd2", border: soga, size: 0.3 },
+    done: { color: paper, background: sage, border: ink, size: 0.3 },
   } satisfies Record<string, TextSpriteOptions>;
 
-  const title = textSprite(labels.boardTitle, style.title);
+  const title = textSprite(boardTitle, style.title);
   const line = (text: string, note: string, look: TextSpriteOptions, school?: number): BoardLine => ({
     sprite: pickable(textSprite(text, look), { boardNote: note }),
     note,
@@ -39,23 +42,23 @@ export function buildBoard(spec: Spec, labels: Labels, palette: GamePalette) {
     text,
   });
 
-  const schoolLines = spec.fillAll
-    ? [line(spec.banner ?? "", labels.noteFill, style.school)]
-    : map(schoolsOf(spec), (s) =>
-        s.clue
-          ? line(fill(labels.boardLine, { fish: fishName(s.fish, labels), clue: clueText(UNI, spec, s.clue) }), clueNote(spec, s.clue, labels), style.school, s.id)
+  const schoolLines = fillAll
+    ? [line(banner ?? "", noteFill, style.school)]
+    : map(schoolsOf(spec), ({ clue, fish, id }) =>
+        clue
+          ? line(fill(labels.boardLine, { fish: fishName(fish, labels), clue: clueText(UNI, spec, clue) }), clueNote(spec, clue, labels), style.school, id)
           : line("", "", style.school)
       );
-  const hazardLines = map(spec.hazards ?? [], (h) =>
-    line(fill(labels.boardLine, { fish: labels.hazardName, clue: clueText(UNI, spec, h) }), clueNote(spec, h, labels), style.hazard)
+  const hazardLines = map(hazards ?? [], (clue) =>
+    line(fill(labels.boardLine, { fish: hazardName, clue: clueText(UNI, spec, clue) }), clueNote(spec, clue, labels), style.hazard)
   );
   const lines = [...schoolLines, ...hazardLines];
 
   /** Tick off a caught school's line. */
   const markDone = (school: number) =>
     lines
-      .filter((l) => l.school === school)
-      .forEach((l) => retext(l.sprite, `${labels.doneMark} ${l.text}`, style.done));
+      .filter((boardLine) => boardLine.school === school)
+      .forEach(({ sprite, text }) => retext(sprite, `${doneMark} ${text}`, style.done));
 
   return { title, lines, sprites: [title, ...map(lines, "sprite")], markDone };
 }

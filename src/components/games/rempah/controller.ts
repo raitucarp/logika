@@ -8,12 +8,12 @@ import type { Flow } from "./flow";
 import type { Labels, Pair, Spec } from "./types";
 
 interface ControllerDeps {
-  spec: Spec;
-  labels: Labels;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  flow: () => Flow;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly flow: () => Flow;
 }
 
 /**
@@ -24,7 +24,7 @@ interface ControllerDeps {
 export function createController({ spec, labels, state, emit, refresh, flow }: ControllerDeps) {
   const toast = (text: string, tone: "good" | "bad" | "info" = "info") => emit({ type: "toast", text, tone });
   const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
-  const idle = () => !state.busy && !state.done;
+  const idle = () => !state.isBusy && !state.isDone;
   const changed = () => {
     hud();
     refresh();
@@ -32,32 +32,32 @@ export function createController({ spec, labels, state, emit, refresh, flow }: C
 
   /** First harbour: where the lane starts; second: where it points. The same one twice draws a circuit. */
   const chartTap = (id: string) => {
-    const from = state.from;
+    const { from } = state;
     if (!from) {
       state.from = id;
       toast(fill(labels.chartFrom, { a: id }));
       return changed();
     }
-    const p: Pair = [from, id];
+    const pair: Pair = [from, id];
     state.from = null;
-    const verdict = chartTry(spec, state.charted, p);
+    const verdict = chartTry(spec, state.charted, pair);
     match(verdict)
       .with("added", () => {
-        state.charted = [...state.charted, p];
-        toast(chartText(labels, verdict, p), "good");
-        flow().drew(p);
+        state.charted = [...state.charted, pair];
+        toast(chartText(labels, verdict, pair), "good");
+        flow().drew(pair);
         if (chartDone(spec, state.charted)) void flow().nextPhase(labels.chartDone);
       })
-      .with("again", () => toast(chartText(labels, verdict, p)))
-      .with("reverse", "absent", () => void flow().penalize(chartText(labels, verdict, p), true))
+      .with("again", () => toast(chartText(labels, verdict, pair)))
+      .with("reverse", "absent", () => void flow().penalize(chartText(labels, verdict, pair), true))
       .exhaustive();
     changed();
   };
 
   const toggleV = (id: string) => {
-    const on = includes(state.vDraft, id);
-    state.vDraft = on ? without(state.vDraft, id) : [...state.vDraft, id];
-    toast(fill(on ? labels.vRemoved : labels.vAdded, { a: id }), on ? "info" : "good");
+    const isOn = includes(state.vDraft, id);
+    state.vDraft = isOn ? without(state.vDraft, id) : [...state.vDraft, id];
+    toast(fill(isOn ? labels.vRemoved : labels.vAdded, { a: id }), isOn ? "info" : "good");
     changed();
   };
 
@@ -70,9 +70,9 @@ export function createController({ spec, labels, state, emit, refresh, flow }: C
       .exhaustive();
   };
 
-  const tapCard = (i: number) => {
+  const tapCard = (index: number) => {
     if (!idle() || state.phase !== "write") return;
-    state.ticks = map(state.ticks, (t, j) => (j === i ? !t : t));
+    state.ticks = map(state.ticks, (isTrue, tickIndex) => (tickIndex === index ? !isTrue : isTrue));
     state.flagged = null;
     changed();
   };
@@ -84,9 +84,9 @@ export function createController({ spec, labels, state, emit, refresh, flow }: C
   };
 
   /** One click (or key) on whatever is under it. */
-  const tap = (t: Target | null) => {
-    if (state.done) return;
-    match(t ?? {})
+  const tap = (target: Target | null) => {
+    if (state.isDone) return;
+    match(target ?? {})
       .with({ harbour: P.string }, ({ harbour }) => tapHarbour(harbour))
       .with({ card: P.number }, ({ card }) => tapCard(card))
       .with({ report: P.number }, ({ report }) => idle() && flow().report(report))
@@ -100,18 +100,18 @@ export function createController({ spec, labels, state, emit, refresh, flow }: C
   };
 
   /** Hover moves the marker; reaching a sign explains it once. */
-  const hoverAt = (t: Target | null) => {
-    if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
+  const hoverAt = (target: Target | null) => {
+    if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
     const before = state.hover?.note;
-    state.hover = t;
+    state.hover = target;
     refresh();
-    if (t?.note && t.note !== before && !state.busy) toast(t.note);
+    if (target?.note && target.note !== before && !state.isBusy) toast(target.note);
   };
 
   /** Keyboard: the n-th harbour. */
   const tapIndex = (n: number) => {
-    const h = spec.harbours[n];
-    if (h) tapHarbour(h.id);
+    const harbour = spec.harbours[n];
+    if (harbour) tapHarbour(harbour.id);
   };
 
   return { tap, tapIndex, hoverAt, deselect, hud };

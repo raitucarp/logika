@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import * as THREE from "three";
 import { makeBlock, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
@@ -20,10 +21,22 @@ const FISH = "#9fb0b8";
 
 export type CrateLook = "plain" | "inked" | "filed";
 
-const tubColour = (origin: Origin, palette: GamePalette) =>
-  origin === "hall" ? palette.nila : origin === "shed" ? palette.gold : palette.clay;
+const tubColour = (origin: Origin, { nila, gold, clay }: GamePalette) =>
+  match(origin)
+    .with("hall", () => nila)
+    .with("shed", () => gold)
+    .otherwise(() => clay);
+
+interface CrateLife {
+  text: string;
+  look: CrateLook;
+  readonly seed: number;
+  pop: number;
+  isGone: boolean;
+}
 
 export function makeCrate(id: string, origin: Origin, palette: GamePalette, k: number, labelY: number) {
+  const { soga, paper, sage } = palette;
   const group = pickable(new THREE.Group(), { crate: id });
   const body = new THREE.Group();
   const tub = makeBlock(0.72, CRATE_TOP - 0.08, 0.72, { color: tubColour(origin, palette), halftone: 0.35 }, 0.07);
@@ -31,47 +44,50 @@ export function makeCrate(id: string, origin: Origin, palette: GamePalette, k: n
   ice.position.y = CRATE_TOP - 0.1;
   const fishGeo = new THREE.SphereGeometry(0.1, 10, 8);
   const fishMat = makeRisoMaterial({ color: FISH, halftone: 0.25, metalness: 0.3, roughness: 0.4 });
-  const fish = [0.12, -0.12].map((x, i) => {
-    const f = new THREE.Mesh(fishGeo, fishMat);
-    f.scale.set(0.55, 0.45, 2);
-    f.position.set(x, CRATE_TOP, i ? 0.04 : -0.04);
-    f.rotation.y = i ? 0.5 : -0.4;
-    return f;
+  const fish = [0.12, -0.12].map((x, index) => {
+    const mesh = new THREE.Mesh(fishGeo, fishMat);
+    mesh.scale.set(0.55, 0.45, 2);
+    mesh.position.set(x, CRATE_TOP, index ? 0.04 : -0.04);
+    mesh.rotation.y = index ? 0.5 : -0.4;
+    return mesh;
   });
-  const strap = makeBlock(0.16, CRATE_TOP - 0.06, 0.78, { color: palette.soga, halftone: 0.2 }, 0.02);
+  const strap = makeBlock(0.16, CRATE_TOP - 0.06, 0.78, { color: soga, halftone: 0.2 }, 0.02);
   strap.rotation.y = Math.PI / 4;
   strap.visible = false;
   addAll(body, tub, ice, ...fish, strap);
   shadowed(body);
-  const style = { color: palette.ink, background: palette.paper, border: tubColour(origin, palette), size: 0.3 };
+  const style = { color: palette.ink, background: paper, border: tubColour(origin, palette), size: 0.3 };
   const tag = label(" ", style, k);
   tag.position.y = labelY;
   addAll(group, body, tag, hitBox(0.9, 1.1, 0.9));
-  const life = { text: "", look: "plain" as CrateLook, seed: Math.random() * 6, pop: 0, gone: false };
+  const life: CrateLife = { text: "", look: "plain", seed: Math.random() * 6, pop: 0, isGone: false };
   body.scale.setScalar(0.01);
 
   const setText = (text: string, look: CrateLook) => {
     if (text === life.text && look === life.look) return;
     Object.assign(life, { text, look });
-    const border = look === "inked" ? palette.soga : look === "filed" ? palette.sage : tubColour(origin, palette);
-    retext(tag, text, { ...style, border, color: look === "inked" ? palette.soga : palette.ink });
+    const border = match(look)
+      .with("inked", () => soga)
+      .with("filed", () => sage)
+      .otherwise(() => tubColour(origin, palette));
+    retext(tag, text, { ...style, border, color: look === "inked" ? soga : palette.ink });
     strap.visible = look === "inked";
   };
 
   /** Move toward the target; pop in when new, shrink when gone. */
-  const tick = (dt: number, elapsed: number, target: THREE.Vector3) => {
-    const f = 1 - Math.exp(-dt * 12);
+  const tick = (deltaSeconds: number, elapsed: number, target: THREE.Vector3) => {
+    const f = 1 - Math.exp(-deltaSeconds * 12);
     group.position.lerp(target, f);
-    life.pop = Math.min(1, life.pop + dt * 3);
-    const grow = life.gone ? Math.max(0.01, body.scale.x - dt * 3) : 0.01 + 0.99 * (1 - (1 - life.pop) ** 3);
+    life.pop = Math.min(1, life.pop + deltaSeconds * 3);
+    const grow = life.isGone ? Math.max(0.01, body.scale.x - deltaSeconds * 3) : 0.01 + 0.99 * (1 - (1 - life.pop) ** 3);
     body.scale.setScalar(grow);
-    tag.visible = !life.gone;
+    tag.visible = !life.isGone;
     body.position.y = (life.look === "filed" ? 0 : Math.sin(elapsed * 2 + life.seed) * 0.015) + Math.sin(Math.min(1, life.pop) * Math.PI) * 0.35;
-    return life.gone && grow <= 0.02;
+    return life.isGone && grow <= 0.02;
   };
 
-  const stay = () => Object.assign(life, { gone: false, pop: 0 });
-  return { id, group, setText, tick, stay, leave: () => (life.gone = true), isGone: () => life.gone };
+  const stay = () => Object.assign(life, { isGone: false, pop: 0 });
+  return { id, group, setText, tick, stay, leave: () => (life.isGone = true), isGone: () => life.isGone };
 }
 
 export type CrateMesh = ReturnType<typeof makeCrate>;

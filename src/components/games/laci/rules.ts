@@ -22,9 +22,9 @@ export const diagonalOf = (c: number) => Math.floor((Math.sqrt(8 * c + 1) - 1) /
 
 /** Decoding: the pair whose code is c. */
 export function unpair(c: number): [number, number] {
-  const s = diagonalOf(c);
-  const n = c - tri(s);
-  return [n, s - n];
+  const diagonal = diagonalOf(c);
+  const n = c - tri(diagonal);
+  return [n, diagonal - n];
 }
 
 export const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
@@ -46,9 +46,9 @@ export const binCode = (bits: string) => 2 ** bits.length - 1 + (bits.length > 0
 
 /** The string id stored in drawer c under the length-then-dictionary rule. */
 export function binAt(c: number) {
-  const len = Math.floor(Math.log2(c + 1));
-  const v = c - (2 ** len - 1);
-  return len === 0 ? "_" : v.toString(2).padStart(len, "0");
+  const length = Math.floor(Math.log2(c + 1));
+  const v = c - (2 ** length - 1);
+  return length === 0 ? "_" : v.toString(2).padStart(length, "0");
 }
 
 /** The drawer an item belongs in under the scheme's rule (null: no drawer, e.g. a fraction over 0). */
@@ -86,10 +86,11 @@ export const sameNumber = (x: string, y: string) => {
 
 /** Cells of the tray, row by row (ids are items of the tray's kind). */
 export function trayRows(tray: TraySpec): string[][] {
-  return match(tray.kind)
-    .with("biner", () => map(range(tray.rows), (len) => map(range(2 ** len), (v) => (len === 0 ? "_" : v.toString(2).padStart(len, "0")))))
-    .with("pecahan", () => map(range(tray.rows), (p) => map(range(tray.cols), (q) => `${p}/${q + 1}`)))
-    .with("pasangan", () => map(range(tray.rows), (n) => map(range(tray.cols), (m) => `${n},${m}`)))
+  const { kind, rows, cols } = tray;
+  return match(kind)
+    .with("biner", () => map(range(rows), (length) => map(range(2 ** length), (v) => (length === 0 ? "_" : v.toString(2).padStart(length, "0")))))
+    .with("pecahan", () => map(range(rows), (p) => map(range(cols), (q) => `${p}/${q + 1}`)))
+    .with("pasangan", () => map(range(rows), (n) => map(range(cols), (m) => `${n},${m}`)))
     .exhaustive();
 }
 
@@ -103,7 +104,7 @@ export function answerSteps(scheme: Scheme, c: number, cells: string[]): string[
   return match(scheme)
     .with("pecahan", () => {
       const item = itemAt("pecahan", c);
-      return [item ? filter(cells, (x) => sameNumber(x, item)) : []];
+      return [item ? filter(cells, (cell) => sameNumber(cell, item)) : []];
     })
     .with("biner", () => [[binAt(c)]])
     .with("tripel", () => [[`${a},${k}`], [unpair(a).join(",")]])
@@ -113,18 +114,22 @@ export function answerSteps(scheme: Scheme, c: number, cells: string[]): string[
 
 /** Empty drawers below the highest filled one. */
 export function gapsOf(placed: Record<number, string[]>) {
-  const used = filter(keys(placed), (k) => size(placed[toNumber(k)]) > 0);
+  const used = filter(keys(placed), (key) => size(placed[toNumber(key)]) > 0);
   const top = max(map(used, toNumber));
   return top === undefined ? 0 : top + 1 - used.length;
 }
 
 /** The drawer where an item was put by hand (free placement), or null. */
 export const drawerOf = (placed: Record<number, string[]>, id: string) => {
-  const k = find(keys(placed), (c) => (placed[toNumber(c)] ?? []).includes(id));
+  const k = find(keys(placed), (key) => (placed[toNumber(key)] ?? []).includes(id));
   return k === undefined ? null : toNumber(k);
 };
 
 /** Blemishes: each mistake counts twice, each slow order, gap and extra send once. */
-export const blemishOf = (s: { mistakes: number; slow: number; gaps: number; extra: number }) => 2 * s.mistakes + s.slow + s.gaps + s.extra;
+export const blemishOf = ({ mistakes, slow, gaps, extra }: { readonly mistakes: number; readonly slow: number; readonly gaps: number; readonly extra: number }) => 2 * mistakes + slow + gaps + extra;
 
-export const starsFor = (blemish: number): 1 | 2 | 3 => (blemish === 0 ? 3 : blemish <= 3 ? 2 : 1);
+export const starsFor = (blemish: number): 1 | 2 | 3 => match(blemish)
+  .returnType<1 | 2 | 3>()
+  .when(() => blemish === 0, () => 3)
+  .when(() => blemish <= 3, () => 2)
+  .otherwise(() => 1);

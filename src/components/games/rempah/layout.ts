@@ -34,7 +34,7 @@ export function layoutOf(spec: Spec) {
 
 export type Layout = ReturnType<typeof layoutOf>;
 
-export const tileOf = (spec: Spec, id: string) => {
-  const at = spec.harbours.find((h) => h.id === id)?.at ?? [0, 0];
+export const tileOf = ({ harbours }: Spec, id: string) => {
+  const at = harbours.find((harbour) => harbour.id === id)?.at ?? [0, 0];
   return new THREE.Vector3(at[0], 0, at[1]);
 };

@@ -20,94 +20,101 @@ const dotGeo = new THREE.SphereGeometry(0.2, 16, 10);
 const ringGeo = new THREE.TorusGeometry(0.25, 0.035, 6, 24);
 
 export interface Glow {
-  kind: "cell" | "col" | "row";
-  col?: string;
-  row?: string;
+  readonly kind: "cell" | "col" | "row";
+  readonly col?: string;
+  readonly row?: string;
+}
+
+interface ShownState {
+  cut: string[];
+  isDyed: boolean;
 }
 
 export function createClothView(build: ClothBuild, palette: GamePalette, labels: Labels, tween: Tweener) {
+  const { to } = tween;
+  const { ink, gold, nila } = palette;
   const { look, strips, colLabels, group } = build;
   const { cols, rows } = look.cloth;
   const { cw, ch } = look;
   const waxMat = makeRisoMaterial({ color: WAX, halftone: 0.2, emissive: "#6b4a10", emissiveIntensity: 0.25 });
-  const ringMat = makeRisoMaterial({ color: palette.ink, halftone: 0 });
+  const ringMat = makeRisoMaterial({ color: ink, halftone: 0 });
   const dots = new Map<string, THREE.Group>();
-  const shown = { cut: [] as string[], dyed: false };
+  const shown: ShownState = { cut: [], isDyed: false };
   const marks = createClothMarks(build, palette, labels);
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), makePulseMaterial(palette.gold));
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), makePulseMaterial(gold));
   glow.visible = false;
   glow.userData.noFrame = true;
   group.add(glow);
 
   const at = (col: string, row: string) => new THREE.Vector3((cols.indexOf(col) + 0.5) * cw, (rows.indexOf(row) + 0.5) * ch, 0.07);
 
-  const makeDot = (col: string, row: string, fixed: boolean) => {
-    const g = new THREE.Group();
+  const makeDot = (col: string, row: string, isFixed: boolean) => {
+    const group = new THREE.Group();
     const drop = new THREE.Mesh(dotGeo, waxMat);
     drop.scale.set(1, 1, 0.45);
     drop.castShadow = true;
-    g.add(drop);
-    if (fixed) g.add(new THREE.Mesh(ringGeo, ringMat));
-    g.position.copy(at(col, row));
-    g.scale.setScalar(cw);
-    strips[col]?.group.add(g);
-    g.position.x -= cols.indexOf(col) * cw;
-    return g;
+    group.add(drop);
+    if (isFixed) group.add(new THREE.Mesh(ringGeo, ringMat));
+    group.position.copy(at(col, row));
+    group.scale.setScalar(cw);
+    strips[col]?.group.add(group);
+    group.position.x -= cols.indexOf(col) * cw;
+    return group;
   };
 
-  const setDots = (d: Dots, fixed: string[], animate: boolean) => {
-    const want = pairsOf(cols, d).map(([c, r]) => keyOf(c, r));
-    difference([...dots.keys()], want).forEach((k) => {
-      const g = dots.get(k);
-      dots.delete(k);
-      if (!g) return;
-      if (!animate) return void g.removeFromParent();
-      void tween.to(g.scale, { x: 0.01, y: 0.01, z: 0.01 }, 0.22).then(() => g.removeFromParent());
+  const setDots = (otherDots: Dots, fixed: string[], shouldAnimate: boolean) => {
+    const want = pairsOf(cols, otherDots).map(([c, r]) => keyOf(c, r));
+    difference([...dots.keys()], want).forEach((key) => {
+      const group = dots.get(key);
+      dots.delete(key);
+      if (!group) return;
+      if (!shouldAnimate) return void group.removeFromParent();
+      void to(group.scale, { x: 0.01, y: 0.01, z: 0.01 }, 0.22).then(() => group.removeFromParent());
     });
-    difference(want, [...dots.keys()]).forEach((k) => {
-      const [c, r] = k.split("|");
-      const g = makeDot(c, r, includes(fixed, k));
-      dots.set(k, g);
-      if (!animate) return;
-      g.scale.setScalar(0.01);
-      void tween.to(g.scale, { x: cw, y: cw, z: cw }, 0.3, EASE.outBack);
+    difference(want, [...dots.keys()]).forEach((character) => {
+      const [c, r] = character.split("|");
+      const dot = makeDot(c, r, includes(fixed, character));
+      dots.set(character, dot);
+      if (!shouldAnimate) return;
+      dot.scale.setScalar(0.01);
+      void to(dot.scale, { x: cw, y: cw, z: cw }, 0.3, EASE.outBack);
     });
   };
 
-  const setCut = (cut: string[], animate: boolean) => {
+  const setCut = (cut: string[], shouldAnimate: boolean) => {
     difference(cut, shown.cut).forEach((col) => {
-      const s = strips[col];
+      const strip = strips[col];
       colLabels[col].visible = false;
-      if (!s) return;
+      if (!strip) return;
       // The picker skips only hidden meshes (not hidden parents), so every piece of the strip is hidden.
-      const hide = () => s.group.traverse((o) => void (o.visible = false));
-      if (!animate) return hide();
-      void tween.to(s.group.position, { y: -0.9 }, 0.45, EASE.inOutCubic).then(hide);
+      const hide = () => strip.group.traverse((node) => void (node.visible = false));
+      if (!shouldAnimate) return hide();
+      void to(strip.group.position, { y: -0.9 }, 0.45, EASE.inOutCubic).then(hide);
     });
     shown.cut = cut;
   };
 
   /** The dye bath: the mori takes the dye, the wax resists it and stays pale. */
-  const setDyed = (dyed: boolean, animate: boolean) => {
-    if (dyed === shown.dyed) return;
-    shown.dyed = dyed;
-    const cloth = new THREE.Color(dyed ? palette.nila : MORI);
-    const wax = new THREE.Color(dyed ? MORI : WAX);
+  const setDyed = (isDyed: boolean, shouldAnimate: boolean) => {
+    if (isDyed === shown.isDyed) return;
+    shown.isDyed = isDyed;
+    const cloth = new THREE.Color(isDyed ? nila : MORI);
+    const wax = new THREE.Color(isDyed ? MORI : WAX);
     keys(strips).forEach((col) => {
-      const m = strips[col].material.color;
-      if (animate) void tween.to(m, { r: cloth.r, g: cloth.g, b: cloth.b }, 0.9, EASE.inOutCubic);
-      else m.copy(cloth);
+      const { color } = strips[col].material;
+      if (shouldAnimate) void to(color, { r: cloth.r, g: cloth.g, b: cloth.b }, 0.9, EASE.inOutCubic);
+      else color.copy(cloth);
     });
-    if (animate) void tween.to(waxMat.color, { r: wax.r, g: wax.g, b: wax.b }, 0.9);
+    if (shouldAnimate) void to(waxMat.color, { r: wax.r, g: wax.g, b: wax.b }, 0.9);
     else waxMat.color.copy(wax);
   };
 
-  const setGlow = (g: Glow | null) => {
-    glow.visible = !!g;
-    if (!g) return;
-    const c = g.col ? cols.indexOf(g.col) : 0;
-    const r = g.row ? rows.indexOf(g.row) : 0;
-    const [w, h, x, y] = match(g.kind)
+  const setGlow = (otherGlow: Glow | null) => {
+    glow.visible = !!otherGlow;
+    if (!otherGlow) return;
+    const c = otherGlow.col ? cols.indexOf(otherGlow.col) : 0;
+    const r = otherGlow.row ? rows.indexOf(otherGlow.row) : 0;
+    const [w, h, x, y] = match(otherGlow.kind)
       .with("cell", () => [cw, ch, (c + 0.5) * cw, (r + 0.5) * ch])
       .with("col", () => [cw, rows.length * ch, (c + 0.5) * cw, (rows.length * ch) / 2])
       .with("row", () => [cols.length * cw, ch, (cols.length * cw) / 2, (r + 0.5) * ch])

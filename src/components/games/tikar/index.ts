@@ -12,8 +12,8 @@ import { createState, orderOf, timeLeft, type SessionState } from "./state";
 import type { Labels, Spec } from "./types";
 
 /** Screen shape of the canvas (wide until it has a size). */
-const formNow = (stage: IsoStage) => {
-  const [w, h] = [stage.canvas.clientWidth, stage.canvas.clientHeight];
+const formNow = ({ canvas }: IsoStage) => {
+  const [w, h] = [canvas.clientWidth, canvas.clientHeight];
   return w > 0 && h > 0 ? formOf(w, h) : "wide";
 };
 
@@ -29,37 +29,37 @@ const formNow = (stage: IsoStage) => {
  * tablet portrait, wide) the yard is rebuilt for it, keeping the session.
  */
 export const tikarGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
+  const { spec } = level;
+  const life = { isAlive: true };
   const tween = createTweener(stage);
   const scene = buildScene(stage, spec, labels, tween, formNow(stage));
   const state = createState(spec);
-  const ctl = createController({ spec, labels, state, scene, tween, flow: () => flow });
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh: ctl.refresh, alive: () => life.alive });
-  const input = createInput(stage, spec, state, scene, ctl, flow);
+  const controller = createController({ spec, labels, state, scene, tween, flow: () => flow });
+  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh: controller.refresh, alive: () => life.isAlive });
+  const input = createInput(stage, spec, state, scene, controller, flow);
   const framer = { current: createFramer(stage, scene.box) };
 
   /** Rebuild the yard for the canvas' new shape; the session state carries over (the scene object is shared). */
-  const relayout = (s: SessionState) => {
+  const relayout = (state: SessionState) => {
     stage.clearRoot();
     Object.assign(scene, buildScene(stage, spec, labels, tween, formNow(stage)));
     framer.current = createFramer(stage, scene.box);
-    const order = orderOf(spec, s);
+    const order = orderOf(spec, state);
     scene.board.show(order);
-    scene.rack.showChoices(order.kind === "decode" ? order : null, s.wrong);
-    scene.rack.setTools(s.tool, s.uses);
+    scene.rack.showChoices(order.kind === "decode" ? order : null, state.wrong);
+    scene.rack.setTools(state.tool, state.uses);
     // Inspection flags: an explained crossing that is dyed was wrong, a plain one is missing.
-    forEach([...s.why.keys()], (key) => scene.mat.mark(keyCell(key), s.dyed.has(key) ? "wrong" : "miss"));
-    ctl.refresh();
+    forEach([...state.why.keys()], (key) => scene.mat.mark(keyCell(key), state.dyed.has(key) ? "wrong" : "miss"));
+    controller.refresh();
   };
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     if (stage.canvas.clientWidth > 0 && stage.canvas.clientHeight > 0 && formNow(stage) !== scene.form) relayout(state);
     framer.current.fit();
     scene.loom.shuttle.position.y = 0.28 + Math.sin(elapsed * 3) * 0.03;
-    if (state.done) return;
+    if (state.isDone) return;
     const before = floor(timeLeft(spec, state));
-    state.elapsed += dt;
+    state.elapsed += deltaSeconds;
     if (floor(timeLeft(spec, state)) !== before) flow.hud();
     if (timeLeft(spec, state) <= 0) flow.lose(labels.loseTime);
   });
@@ -68,7 +68,7 @@ export const tikarGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { match } from "ts-pattern";
 import { valueOf } from "./builds";
 import { BANKS, canForget, canTranslate } from "./rules";
@@ -12,62 +13,64 @@ import type { BankId, Labels, Spec } from "./types";
  * phase (locked tools turn grey) and the hover ring.
  */
 export function createView(spec: Spec, labels: Labels, scene: Scene) {
-  const { palette } = scene;
+  const { stops } = spec;
+  const { palette, layer, raftAt, showPhase } = scene;
 
   /** Bundles and stones a raft carries: [a, b] on a slip raft, one kind by the sign on Ulu's raft. */
   const loadOf = (bank: BankId, state: SessionState): [number, number] => {
     const build = spec[bank].build;
     const rep = state.core.reps[bank];
     return match(build)
-      .with("slip", "slipAlt", () => [rep[0], rep[1]] as [number, number])
-      .with("signed", () => [Math.max(rep[0], 0), Math.max(-rep[0], 0)] as [number, number])
-      .otherwise(() => [0, 0] as [number, number]);
+      .returnType<[number, number]>()
+      .with("slip", "slipAlt", () => [rep[0], rep[1]])
+      .with("signed", () => [Math.max(rep[0], 0), Math.max(-rep[0], 0)])
+      .otherwise(() => [0, 0]);
   };
 
   const syncBank = (bank: BankId, state: SessionState) => {
-    const row = scene.layer.rows?.[bank];
+    const row = layer.rows?.[bank];
     if (!row) return;
     const build = spec[bank].build;
     const rep = state.core.reps[bank];
-    const plain = state.core.plain;
-    row.setRecord(repText(labels, build, rep, plain));
+    const { isPlain } = state.core;
+    row.setRecord(repText(labels, build, rep, isPlain));
     row.setSide(subText(labels, spec, bank, state.core));
-    const stop = spec.stops[state.stop];
-    row.setGoal(goalText(labels, spec, bank, stop, plain), !stop);
+    const stop = stops[state.stop];
+    row.setGoal(goalText(labels, spec, bank, stop, isPlain), !stop);
     const [a, b] = loadOf(bank, state);
-    row.cargo.set(a, b, !plain && valueOf(build, rep)[1] === 1);
+    row.cargo.set(a, b, !isPlain && valueOf(build, rep)[1] === 1);
   };
 
   const plaqueLook = (id: string, state: SessionState) => {
-    if (state.hover === id && !state.done) return "hot" as const;
-    const step = spec.stops[state.stop];
-    const off = match(id)
+    if (state.hover === id && !state.isDone) return "hot" as const;
+    const step = stops[state.stop];
+    const isOff = match(id)
       .with("forget", () => !canForget(spec, state.core))
       .with("tr", () => !canTranslate(spec, state.core))
       .with("claim", () => step?.kind !== "best")
       .otherwise(() => false);
-    return off ? ("used" as const) : ("plain" as const);
+    return isOff ? ("used" as const) : ("plain" as const);
   };
 
   const syncMarkers = (state: SessionState) => {
-    const h = state.done ? null : state.hover;
-    const plaque = h ? scene.layer.plaques?.plaques.find((p) => p.id === h) : undefined;
-    const raft = h?.startsWith("raft:") ? scene.raftAt(h.slice(5) as BankId) : null;
-    const pos = plaque?.group.position ?? raft;
-    scene.hover.visible = !!pos;
-    if (pos) scene.hover.position.set(pos.x, 0.05, pos.z + (raft ? 0.75 : 0));
+    const h = state.isDone ? null : state.hover;
+    const plaque = h ? layer.plaques?.plaques.find(({ id }) => id === h) : undefined;
+    const raft = h?.startsWith("raft:") ? raftAt(h.slice(5) as BankId) : null;
+    const position = plaque?.group.position ?? raft;
+    scene.hover.visible = !!position;
+    if (position) scene.hover.position.set(position.x, 0.05, position.z + (raft ? 0.75 : 0));
     scene.hover.scale.setScalar(raft ? 2 : 1);
-    scene.layer.plaques?.plaques.forEach((p) => p.setLook(plaqueLook(p.id, state)));
+    layer.plaques?.plaques.forEach(({ setLook, id }) => setLook(plaqueLook(id, state)));
   };
 
   const sync = (state: SessionState) => {
-    if (!scene.layer.plan) return;
+    if (!layer.plan) return;
     const phase = phaseOf(spec, state);
-    if (scene.layer.phase !== phase) scene.showPhase(phase);
-    BANKS.forEach((b) => syncBank(b, state));
-    const bad = state.flash?.tone === "bad";
-    const mat = scene.layer.rope?.material;
-    if (mat && "color" in mat) (mat.color as { set: (c: string) => void }).set(bad ? palette.soga : palette.sage);
+    if (layer.phase !== phase) showPhase(phase);
+    BANKS.forEach((bankId) => syncBank(bankId, state));
+    const isBad = state.flash?.tone === "bad";
+    const material = layer.rope?.material;
+    if (material && "color" in material && material.color instanceof THREE.Color) material.color.set(isBad ? palette.soga : palette.sage);
     syncMarkers(state);
   };
 

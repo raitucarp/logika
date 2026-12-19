@@ -10,26 +10,26 @@ import { sameTarget, type SessionState, type Target } from "./state";
 import type { Labels, Spec } from "./types";
 
 /** Is the object and every ancestor visible? (The picker only checks the hit mesh itself.) */
-const shownChain = (o: THREE.Object3D | null): boolean => !o || (o.visible && shownChain(o.parent));
+const shownChain = (node: THREE.Object3D | null): boolean => !node || (node.visible && shownChain(node.parent));
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (fn: () => unknown) => () => {
-  fn();
+const handled = (action: () => unknown) => () => {
+  action();
   return true;
 };
 
 export interface InputDeps {
-  stage: IsoStage;
-  spec: Spec;
-  labels: Labels;
-  state: SessionState;
-  flow: Flow;
-  berthing: Berthing;
-  ruling: Ruling;
-  judging: Judging;
-  width: () => number;
-  plaqueIds: () => string[];
-  onHover: () => void;
+  readonly stage: IsoStage;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly state: SessionState;
+  readonly flow: Flow;
+  readonly berthing: Berthing;
+  readonly ruling: Ruling;
+  readonly judging: Judging;
+  readonly width: () => number;
+  readonly plaqueIds: () => string[];
+  readonly onHover: () => void;
 }
 
 /**
@@ -37,20 +37,20 @@ export interface InputDeps {
  * the window of slots, Escape drops the selected boat, and the digits 1–9
  * press the plaques in order (rule cards, verdicts, chain buttons).
  */
-export function createInput(d: InputDeps) {
-  const { stage, spec, labels, state, flow, berthing, ruling, judging } = d;
+export function createInput(deps: InputDeps) {
+  const { stage, spec, labels, state, flow, berthing, ruling, judging, width, onHover, plaqueIds } = deps;
 
-  const targetAt = (p: StagePointer): Target | null => {
-    const hit = stage.pick(p.clientX, p.clientY);
+  const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
+    const hit = stage.pick(clientX, clientY);
     if (!hit || !shownChain(hit)) return null;
-    const u = hit.userData;
-    return u.boat || u.berth || u.plaque || u.page ? { boat: u.boat, berth: u.berth, plaque: u.plaque, page: u.page } : null;
+    const { userData } = hit;
+    return userData.boat || userData.berth || userData.plaque || userData.page ? { boat: userData.boat, berth: userData.berth, plaque: userData.plaque, page: userData.page } : null;
   };
 
-  const page = (dir: -1 | 1) => {
-    if (state.done) return;
-    const max = Math.max(0, totalSlots(spec) - d.width());
-    state.offset = Math.min(max, Math.max(0, state.offset + dir * Math.max(1, d.width() - 1)));
+  const page = (direction: -1 | 1) => {
+    if (state.isDone) return;
+    const max = Math.max(0, totalSlots(spec) - width());
+    state.offset = Math.min(max, Math.max(0, state.offset + direction * Math.max(1, width() - 1)));
     flow.sync();
   };
 
@@ -60,34 +60,34 @@ export function createInput(d: InputDeps) {
       .with({ kind: "rule" }, () => (id === "claim" ? ruling.claim() : ruling.choose(Number(id.slice(5)))))
       .otherwise(() => judging.press(id));
 
-  const tap = (t: Target | null) => {
-    if (!t) return;
-    if (t.page) return page(t.page);
-    if (t.plaque) return plaque(t.plaque);
+  const tap = (target: Target | null) => {
+    if (!target) return;
+    if (target.page) return page(target.page);
+    if (target.plaque) return plaque(target.plaque);
     const step = flow.step();
     if (step.kind !== "plan") return flow.idle() ? flow.toast(labels.boatIdle, "info") : undefined;
-    if (t.boat) return berthing.clickBoat(t.boat.isle, t.boat.id);
-    if (t.berth?.id) return berthing.clickBerth(t.berth.isle, t.berth.id);
+    if (target.boat) return berthing.clickBoat(target.boat.isle, target.boat.id);
+    if (target.berth?.id) return berthing.clickBerth(target.berth.isle, target.berth.id);
   };
 
-  const onPointer = (p: StagePointer) => {
-    if (state.done) return;
-    const t = targetAt(p);
-    match(p.kind)
+  const onPointer = (pointer: StagePointer) => {
+    if (state.isDone) return;
+    const target = targetAt(pointer);
+    match(pointer.kind)
       .with("move", () => {
-        if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
-        state.hover = t;
-        d.onHover();
+        if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
+        state.hover = target;
+        onHover();
       })
-      .with("down", () => tap(t))
+      .with("down", () => tap(target))
       .with("up", () => undefined)
       .exhaustive();
   };
 
   const onKey = (key: string) => {
-    if (state.done) return false;
+    if (state.isDone) return false;
     return match(key)
-      .when((k) => /^[1-9]$/.test(k) && Number(k) <= d.plaqueIds().length, (k) => handled(() => plaque(d.plaqueIds()[Number(k) - 1]))())
+      .when((pressedKey) => /^[1-9]$/.test(pressedKey) && Number(pressedKey) <= plaqueIds().length, (pressedKey) => handled(() => plaque(plaqueIds()[Number(pressedKey) - 1]))())
       .with("ArrowLeft", handled(() => page(-1)))
       .with("ArrowRight", handled(() => page(1)))
       .with("Escape", handled(() => {

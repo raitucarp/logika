@@ -20,9 +20,9 @@ import type { Labels, Spec } from "./types";
  * products A × B and A³ are harvested with sweep nets and a hold sized n·m.
  */
 export const jalaGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
-  const alive = () => life.alive;
+  const { spec } = level;
+  const life = { isAlive: true };
+  const alive = () => life.isAlive;
   const tween = createTweener(stage);
   const scene = buildScene(stage, spec, labels);
   const state = createState(spec);
@@ -38,7 +38,7 @@ export const jalaGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit 
     markDone: scene.shore.board.markDone,
     emit,
   });
-  const refresh = () => ctl.refresh();
+  const refresh = () => controller.refresh();
   const caster = createCaster({
     stage,
     tween,
@@ -51,27 +51,27 @@ export const jalaGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit 
     marked: scene.marks.has,
     alive,
     refresh,
-    onHoldLocked: () => ctl.holdLocked(),
+    onHoldLocked: () => controller.holdLocked(),
   });
-  const ctl = createController({ spec, labels, state, scene, out, cast: caster.cast });
-  const input = createInput(stage, spec, state, scene, ctl, () => void caster.cast());
+  const controller = createController({ spec, labels, state, scene, out, cast: caster.cast });
+  const input = createInput(stage, spec, state, scene, controller, () => void caster.cast());
   const framer = createFramer(stage, scene.arrange);
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     framer.fit();
-    scene.boat.tick(dt, elapsed);
-    if (state.tide === null || state.done) return;
+    scene.boat.tick(deltaSeconds, elapsed);
+    if (state.tide === null || state.isDone) return;
     const before = floor(state.tide);
-    state.tide = Math.max(0, state.tide - dt);
+    state.tide = Math.max(0, state.tide - deltaSeconds);
     if (floor(state.tide) !== before) out.hud();
     if (state.tide <= 0) out.lose(labels.loseTide);
   });
   framer.fit();
-  ctl.refresh();
+  controller.refresh();
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

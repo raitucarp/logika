@@ -8,8 +8,7 @@ import { RichMathText } from "@/components/RichMathText";
 import type { GameLevel } from "@/data/games/types";
 import { overlay as overlayStyles } from "./IsoGameShell.styles";
 
-const { playLevelButton, retryButton, nextLevelButton, menuButton } = gamesCopy;
-const { finishedBadge, wonTitle, lostTitle, insightHeading, objectivePrefix, starsLabel } = gamesCopy;
+const { playLevelButton, retryButton, nextLevelButton, menuButton, finishedBadge, wonTitle, lostTitle, insightHeading, objectivePrefix, starsLabel } = gamesCopy;
 const MAX_STARS = 3;
 
 interface CardActions {

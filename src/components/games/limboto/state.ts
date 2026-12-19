@@ -9,14 +9,14 @@ import type { Labels, Spec } from "./types";
 
 /** What a pointer (or the keyboard) can point at: a mark on a post, or a plaque. */
 export interface Target {
-  mark?: { post: string; i: number };
-  plaque?: string;
+  readonly mark?: { readonly post: string; readonly i: number };
+  readonly plaque?: string;
 }
 
 /** Marks lit after a move (by value, on every post that shows them). */
 export interface Flash {
-  marks: Q[];
-  tone: "good" | "bad";
+  readonly marks: Q[];
+  readonly tone: "good" | "bad";
 }
 
 export interface SessionState {
@@ -37,8 +37,8 @@ export interface SessionState {
   spills: number;
   moves: number;
   wasted: number;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
 export function createState(spec: Spec): SessionState {
@@ -57,22 +57,24 @@ export function createState(spec: Spec): SessionState {
     spills: 0,
     moves: 0,
     wasted: 0,
-    busy: false,
-    done: false,
+    isBusy: false,
+    isDone: false,
   };
 }
 
-export const sameTarget = (x: Target | null, y: Target | null) =>
-  !!x && !!y && x.plaque === y.plaque && x.mark?.post === y.mark?.post && x.mark?.i === y.mark?.i;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.plaque === otherTarget.plaque && target.mark?.post === otherTarget.mark?.post && target.mark?.i === otherTarget.mark?.i;
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const step = spec.steps[state.step] ?? spec.steps[0];
-  const fills = some(spec.steps, { kind: "fill" });
+  const { hudStep, hudTrust, hudMistakes, hudSpill, hudMoves } = labels;
+  const { steps } = spec;
+  const step = steps[state.step] ?? steps[0];
+  const isFilling = some(steps, { kind: "fill" });
   return compact([
-    { label: labels.hudStep, value: `${Math.min(state.step + 1, spec.steps.length)}/${spec.steps.length}` },
-    { label: labels.hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
-    { label: labels.hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
-    fills ? { label: labels.hudSpill, value: String(state.spills), tone: state.spills === 0 ? "good" : "warn" } : null,
-    step.kind === "fill" ? { label: labels.hudMoves, value: `${state.moves}/${step.par}`, tone: state.moves > step.par ? "warn" : "default" } : null,
+    { label: hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
+    { label: hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
+    { label: hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
+    isFilling ? { label: hudSpill, value: String(state.spills), tone: state.spills === 0 ? "good" : "warn" } : null,
+    step.kind === "fill" ? { label: hudMoves, value: `${state.moves}/${step.par}`, tone: state.moves > step.par ? "warn" : "default" } : null,
   ] satisfies (HudItem | null)[]);
 }

@@ -25,13 +25,13 @@ export const setText = (ids: string[]) => `{${join(ids, ", ")}}`;
 export const pairText = ([x, y]: PairSpec) => `⟨${x}, ${y}⟩`;
 export const pairsText = (pairs: PairSpec[]) => setText(map(pairs, pairText));
 
-export const nameOf = (spec: Spec, id: string) => find(spec.domain, { id })?.name ?? find(spec.codomain, { id })?.name ?? id;
+export const nameOf = ({ domain, codomain }: Spec, id: string) => find(domain, { id })?.name ?? find(codomain, { id })?.name ?? id;
 
-export const whoOf = (labels: Labels, who: Speaker) =>
+export const whoOf = ({ whoDarsih, whoLaras, whoLiong }: Labels, who: Speaker) =>
   match(who)
-    .with("darsih", () => labels.whoDarsih)
-    .with("laras", () => labels.whoLaras)
-    .with("liong", () => labels.whoLiong)
+    .with("darsih", () => whoDarsih)
+    .with("laras", () => whoLaras)
+    .with("liong", () => whoLiong)
     .exhaustive();
 
 const restrictCols = (pairs: PairSpec[]) => uniq(map(pairs, 0));
@@ -39,40 +39,40 @@ const restrictCols = (pairs: PairSpec[]) => uniq(map(pairs, 0));
 /** A clue as a short in-world line. */
 export const clueText = (labels: Labels, clue: ClueSpec) =>
   match(clue)
-    .with({ kind: "value" }, (c) => fill(labels.clueValue, { x: c.col, y: c.row }))
-    .with({ kind: "image" }, (c) => fill(labels.clueImage, { set: setText(c.cols), rows: setText(c.rows) }))
-    .with({ kind: "range" }, (c) => fill(labels.clueRange, { rows: setText(c.rows) }))
-    .with({ kind: "restrict" }, (c) => fill(labels.clueRestrict, { set: setText(restrictCols(c.pairs)), pairs: pairsText(c.pairs) }))
+    .with({ kind: "value" }, ({ col, row }) => fill(labels.clueValue, { x: col, y: row }))
+    .with({ kind: "image" }, ({ cols, rows }) => fill(labels.clueImage, { set: setText(cols), rows: setText(rows) }))
+    .with({ kind: "range" }, ({ rows }) => fill(labels.clueRange, { rows: setText(rows) }))
+    .with({ kind: "restrict" }, ({ pairs }) => fill(labels.clueRestrict, { set: setText(restrictCols(pairs)), pairs: pairsText(pairs) }))
     .exhaustive();
 
 /** What a clue asks, in a sentence (hover note). */
 export const clueNote = (labels: Labels, spec: Spec, clue: ClueSpec) =>
   match(clue)
-    .with({ kind: "value" }, (c) => fill(labels.noteValue, { x: c.col, y: c.row, name: nameOf(spec, c.col) }))
-    .with({ kind: "image" }, (c) => fill(labels.noteImage, { set: setText(c.cols), rows: setText(c.rows) }))
-    .with({ kind: "range" }, (c) => fill(labels.noteRange, { rows: setText(c.rows) }))
-    .with({ kind: "restrict" }, (c) => fill(labels.noteRestrict, { set: setText(restrictCols(c.pairs)), pairs: pairsText(c.pairs) }))
+    .with({ kind: "value" }, ({ col, row }) => fill(labels.noteValue, { x: col, y: row, name: nameOf(spec, col) }))
+    .with({ kind: "image" }, ({ cols, rows }) => fill(labels.noteImage, { set: setText(cols), rows: setText(rows) }))
+    .with({ kind: "range" }, ({ rows }) => fill(labels.noteRange, { rows: setText(rows) }))
+    .with({ kind: "restrict" }, ({ pairs }) => fill(labels.noteRestrict, { set: setText(restrictCols(pairs)), pairs: pairsText(pairs) }))
     .exhaustive();
 
 export interface ClothText {
-  cols: string[];
-  rows: string[];
-  dots: Dots;
+  readonly cols: string[];
+  readonly rows: string[];
+  readonly dots: Dots;
 }
 
 /** Why a dyed cloth failed (the concept behind the first broken rule). */
-export function verdictText(labels: Labels, cloth: ClothText, clues: ClueSpec[], v: Verdict) {
+export function verdictText(labels: Labels, cloth: ClothText, clues: ClueSpec[], verdict: Verdict) {
   const image = (cols: string[]) => setText(imageOf(cloth.dots, cols, cloth.rows));
-  return match(v)
+  return match(verdict)
     .with({ kind: "ok" }, () => "")
-    .with({ kind: "empty" }, (e) => fill(labels.wrongEmpty, { cols: join(e.cols, labels.listJoin) }))
-    .with({ kind: "count" }, (e) => fill(labels.wrongCount, { y: e.row, have: e.have, want: e.want }))
-    .with({ kind: "clue" }, (e) =>
-      match(clues[e.index])
-        .with({ kind: "value" }, (c) => fill(labels.wrongValue, { x: c.col, y: c.row }))
-        .with({ kind: "image" }, (c) => fill(labels.wrongImage, { set: setText(c.cols), rows: setText(c.rows), have: image(c.cols) }))
-        .with({ kind: "range" }, (c) => fill(labels.wrongRange, { rows: setText(c.rows), have: image(cloth.cols) }))
-        .with({ kind: "restrict" }, (c) => fill(labels.wrongRestrict, { set: setText(restrictCols(c.pairs)), pairs: pairsText(c.pairs) }))
+    .with({ kind: "empty" }, ({ cols }) => fill(labels.wrongEmpty, { cols: join(cols, labels.listJoin) }))
+    .with({ kind: "count" }, ({ row, have, want }) => fill(labels.wrongCount, { y: row, have, want }))
+    .with({ kind: "clue" }, ({ index }) =>
+      match(clues[index])
+        .with({ kind: "value" }, ({ col, row }) => fill(labels.wrongValue, { x: col, y: row }))
+        .with({ kind: "image" }, ({ cols, rows }) => fill(labels.wrongImage, { set: setText(cols), rows: setText(rows), have: image(cols) }))
+        .with({ kind: "range" }, ({ rows }) => fill(labels.wrongRange, { rows: setText(rows), have: image(cloth.cols) }))
+        .with({ kind: "restrict" }, ({ pairs }) => fill(labels.wrongRestrict, { set: setText(restrictCols(pairs)), pairs: pairsText(pairs) }))
         .otherwise(() => "")
     )
     .exhaustive();

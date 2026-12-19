@@ -10,48 +10,48 @@ import { fixtureSignY, K, Q } from "./punden";
  */
 
 export interface Box {
-  sx0: number;
-  sx1: number;
-  sy0: number;
-  sy1: number;
+  readonly sx0: number;
+  readonly sx1: number;
+  readonly sy0: number;
+  readonly sy1: number;
 }
 
 /** A slip board: left edge, width, rows, its depth, and the screen y of its bottom, first slip row and title. */
 export interface Board {
-  left: number;
-  width: number;
-  rows: number;
-  z: number;
-  bottom: number;
-  gridTop: number;
-  titleY: number;
+  readonly left: number;
+  readonly width: number;
+  readonly rows: number;
+  readonly z: number;
+  readonly bottom: number;
+  readonly gridTop: number;
+  readonly titleY: number;
 }
 
 export interface Fixture {
-  x: number;
-  z: number;
+  readonly x: number;
+  readonly z: number;
 }
 
 /** Hill area and yard paving (x0, x1, z0, z1) in the site frame. */
 export interface Ground {
-  hill: [number, number, number, number];
-  yard: [number, number, number, number];
+  readonly hill: [number, number, number, number];
+  readonly yard: [number, number, number, number];
 }
 
 export interface Plan {
-  size: number;
-  pitch: number;
-  grid: Grid;
-  signX: number;
-  lontar: Board;
-  basket: Board | null;
-  gong: Fixture;
-  elder: Fixture;
-  signY: number;
-  box: Box;
-  ground: Ground;
+  readonly size: number;
+  readonly pitch: number;
+  readonly grid: Grid;
+  readonly signX: number;
+  readonly lontar: Board;
+  readonly basket: Board | null;
+  readonly gong: Fixture;
+  readonly elder: Fixture;
+  readonly signY: number;
+  readonly box: Box;
+  readonly ground: Ground;
   /** Wide canvases have room for trees beside the hill. */
-  trees: boolean;
+  readonly hasTrees: boolean;
 }
 
 const CELL_PAD = 0.12;
@@ -63,11 +63,11 @@ export const columnsOf = (n: number, cell: number, width: number) => Math.max(1,
 
 /** Rows a board `width` wide needs in its fullest round. */
 export const rowsOf = (packs: Pack[], s: number, width: number) =>
-  max(map(packs, (p) => Math.ceil(p.n / columnsOf(p.n, p.w * s + CELL_PAD, width)))) ?? 0;
+  max(map(packs, ({ n, w }) => Math.ceil(n / columnsOf(n, w * s + CELL_PAD, width)))) ?? 0;
 
 /** Board widths worth trying: whole columns of some round, never narrower than the title. */
 export const widthsOf = (packs: Pack[], s: number, title: number) =>
-  map(flatMap(packs, (p) => map(range(1, p.n + 1), (c) => c * (p.w * s + CELL_PAD))), (w) => Math.max(w, title * s));
+  map(flatMap(packs, ({ n, w }) => map(range(1, n + 1), (c) => c * (w * s + CELL_PAD))), (width) => Math.max(width, title * s));
 
 /** A board whose top edge shows at screen y `top`; its plank's foot stands 0.25 above the ground unless `z` is given. */
 export function boardAt(s: number, left: number, width: number, rows: number, top: number, z?: number): Board {

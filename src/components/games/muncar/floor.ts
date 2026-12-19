@@ -31,10 +31,10 @@ export function buildFloor(spec: Spec, labels: Labels, palette: GamePalette, k: 
   walkA.position.copy(worldOf([(cols - 2) / 2, -1], -0.1));
   const walkB = shadowed(new THREE.Mesh(new THREE.BoxGeometry(rows, 0.12, 1), plankMat), false, true);
   walkB.position.copy(worldOf([-1, (rows - 1) / 2], -0.1));
-  const posts = map([[-1.5, -1.5], [cols - 0.5, -1.5], [-1.5, rows - 0.5], [cols / 2, -1.5], [-1.5, rows / 2]] as const, (s) => {
-    const p = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 6), plankMat));
-    p.position.copy(worldOf(s, -0.3));
-    return p;
+  const posts = map([[-1.5, -1.5], [cols - 0.5, -1.5], [-1.5, rows - 0.5], [cols / 2, -1.5], [-1.5, rows / 2]] as const, (entry) => {
+    const mesh = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 6), plankMat));
+    mesh.position.copy(worldOf(entry, -0.3));
+    return mesh;
   });
 
   const ghostMat = makeRisoMaterial({ color: CONCRETE, halftone: 0.2, hasGrid: true, gridColor: "#8f8676", transparent: true, opacity: 0.4 });
@@ -46,10 +46,10 @@ export function buildFloor(spec: Spec, labels: Labels, palette: GamePalette, k: 
   ghostB.receiveShadow = true;
 
   const dots = map([[cols + 1, rows / 2], [cols / 2, rows + 1], [cols + 1, rows + 1]] as const, (s) => {
-    const d = label(labels.dots, { color: palette.inkSoft, size: 0.42 }, k);
-    d.position.copy(worldOf(s, 0.3));
-    d.material.opacity = 0.75;
-    return d;
+    const sprite = label(labels.dots, { color: palette.inkSoft, size: 0.42 }, k);
+    sprite.position.copy(worldOf(s, 0.3));
+    sprite.material.opacity = 0.75;
+    return sprite;
   });
 
   addAll(group, slab, walkA, walkB, ...posts, ghostA, ghostB, ...dots);

@@ -25,14 +25,14 @@ import type { Labels, Spec } from "./types";
  * echoes Russell. Stars come from mistakes, guesses and extra seals.
  */
 export const palangGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
+  const { spec } = level;
+  const life = { isAlive: true };
   const tween = createTweener(stage);
   const scene = buildScene(stage, labels, plaqueCount(spec));
   const state = createState(spec);
   const view = createView(spec, labels, scene);
   const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.alive });
+  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.isAlive });
   const actions = createActions(spec, labels, state, flow, scene);
   const cards = createCards(spec, labels, state, flow, scene);
   const input = createInput(stage, spec, state, actions, cards, () => view.syncMarkers(state));
@@ -44,15 +44,15 @@ export const palangGame: GameModule<Spec, Labels> = ({ stage, level, labels, emi
   layout.fit();
   flow.openStep(0);
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     layout.fit();
     scene.tick(elapsed);
-    view.tick(dt, state);
+    view.tick(deltaSeconds, state);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

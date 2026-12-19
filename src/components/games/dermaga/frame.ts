@@ -1,4 +1,5 @@
 import { range, reduce } from "lodash-es";
+import { match } from "ts-pattern";
 import type { TileCoord } from "../engine";
 import { PLAN, planBox, type Plan } from "./plan";
 
@@ -16,7 +17,9 @@ const groundAt = (sx: number, sy: number): TileCoord => ({ x: (S2 * sx - S6 * sy
 
 /** Canvas px kept free for the title and HUD chips on top and the two buttons at the bottom. */
 const bands = (width: number, height: number) => ({
-  top: width / height < TALL_ASPECT ? (width < 500 ? 0.22 * height : 84) : Math.max(96, 0.16 * height),
+  top: match(width)
+    .when(() => width / height < TALL_ASPECT, () => width < 500 ? 0.22 * height : 84)
+    .otherwise(() => Math.max(96, 0.16 * height)),
   foot: width < 500 ? 0.11 * height : 52,
 });
 
@@ -34,8 +37,8 @@ export function viewFor(width: number, height: number, count: number, longest: n
     const box = planBox(plan);
     return Math.min(width / (box.sx1 - box.sx0 + 2 * MARGIN), (height - band.top - band.foot) / (box.sy1 - box.sy0 + 2 * MARGIN));
   };
-  const first: Plan = { wide: aspect >= TALL_ASPECT, count, f: 1, longest };
-  const plan = reduce(range(6), (p) => ({ ...p, f: Math.min(1, SIGN_MAX_PX / ((PLAN.size.sign * 2) / 3) / pxPerUnit(p)) }), first);
+  const first: Plan = { isWide: aspect >= TALL_ASPECT, count, f: 1, longest };
+  const plan = reduce(range(6), (plan) => ({ ...plan, f: Math.min(1, SIGN_MAX_PX / ((PLAN.size.sign * 2) / 3) / pxPerUnit(plan)) }), first);
   const px = pxPerUnit(plan);
   const box = planBox(plan);
   const halfV = height / (2 * px);

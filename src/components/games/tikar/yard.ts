@@ -9,6 +9,7 @@ import { GROUND_TOP } from "./layout";
  * under the planks), with a rinsing stream along its front-left edge.
  */
 export function buildYard(n: number, palette: GamePalette, spots: THREE.Vector3[]) {
+  const { nila, water } = palette;
   const group = new THREE.Group();
   const xs = [-1.6, n + 0.2, ...map(spots, "x")];
   const zs = [-1.6, n + 0.2, ...map(spots, "z")];
@@ -18,7 +19,7 @@ export function buildYard(n: number, palette: GamePalette, spots: THREE.Vector3[
   ground.position.set((x0 + x1) / 2, GROUND_TOP - 0.5, (z0 + z1) / 2);
   const bank = makeBlock(x1 - x0, 0.3, 1.1, { color: "#b9a77d", halftone: 0.4 }, 0.12);
   bank.position.set((x0 + x1) / 2, GROUND_TOP - 0.62, z1 + 0.55);
-  const stream = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 - 0.3, 0.12, 0.8), makeWaterMaterial(palette.nila, palette.water, 1));
+  const stream = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 - 0.3, 0.12, 0.8), makeWaterMaterial(nila, water, 1));
   stream.position.set((x0 + x1) / 2, GROUND_TOP - 0.3, z1 + 0.55);
   group.add(ground, bank, stream);
   return group;

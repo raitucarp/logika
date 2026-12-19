@@ -35,98 +35,101 @@ const PAD = 0.12;
 type Rect = Record<"x0" | "x1" | "y0" | "y1", number>;
 
 interface Label {
-  rect: Rect;
-  badge?: boolean;
+  readonly rect: Rect;
+  readonly isBadge?: boolean;
   /** Screen shift to the slot just under the thing (tags only). */
-  under?: number;
+  readonly under?: number;
   /** Raises the label by `up` screen units. */
-  lift: (up: number) => void;
+  readonly lift: (up: number) => void;
 }
 
-const rectAt = (c: THREE.Vector3, s: THREE.Vector3): Rect => {
-  const p = toScreen(c);
-  return { x0: p.sx - s.x / 2, x1: p.sx + s.x / 2, y0: p.sy - s.y / 2, y1: p.sy + s.y / 2 };
+const rectAt = (point: THREE.Vector3, otherPoint: THREE.Vector3): Rect => {
+  const p = toScreen(point);
+  return { x0: p.sx - otherPoint.x / 2, x1: p.sx + otherPoint.x / 2, y0: p.sy - otherPoint.y / 2, y1: p.sy + otherPoint.y / 2 };
 };
-const hits = (a: Rect, b: Rect) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-const raised = (r: Rect, up: number): Rect => ({ ...r, y0: r.y0 + up, y1: r.y1 + up });
-const meshesUnder = (o: THREE.Object3D): THREE.Object3D[] => [...(o instanceof THREE.Mesh ? [o] : []), ...flatMap(o.children, meshesUnder)];
-const asBox = (r: Rect): ScreenBox => ({ sx0: r.x0, sx1: r.x1, sy0: r.y0, sy1: r.y1 });
+const hits = ({ x0, x1, y0, y1 }: Rect, otherRect: Rect) => x0 < otherRect.x1 && otherRect.x0 < x1 && y0 < otherRect.y1 && otherRect.y0 < y1;
+const raised = (rect: Rect, up: number): Rect => ({ ...rect, y0: rect.y0 + up, y1: rect.y1 + up });
+const meshesUnder = (node: THREE.Object3D): THREE.Object3D[] => [...(node instanceof THREE.Mesh ? [node] : []), ...flatMap(node.children, meshesUnder)];
+const asBox = ({ x0, x1, y0, y1 }: Rect): ScreenBox => ({ sx0: x0, sx1: x1, sy0: y0, sy1: y1 });
 
 /** Screen lift that clears `r` of every rect in `taken`, stepping just above each one it still covers. */
-const clearLift = (r: Rect, taken: Rect[], pad: number, up = 0, tries = 16): number => {
-  const hit = taken.find((t) => hits(raised(r, up), t));
-  return !hit || tries === 0 ? up : clearLift(r, taken, pad, hit.y1 + pad - r.y0, tries - 1);
+const clearLift = (rect: Rect, taken: Rect[], pad: number, up = 0, tries = 16): number => {
+  const hit = taken.find((candidateRect) => hits(raised(rect, up), candidateRect));
+  return !hit || tries === 0 ? up : clearLift(rect, taken, pad, hit.y1 + pad - rect.y0, tries - 1);
 };
 
 export function createRoom(spec: Spec, scene: SceneHandles) {
+  const { anchorOf, lamp, stone, hall } = scene;
+  const { cabinets, spots, items } = spec;
   const cabs = [...scene.cabinets.values()];
   const stand = ([x, z]: Tile) => new THREE.Vector3(x, standY(spec, [x, z]), z);
-  const homes = uniqBy([...map(spec.cabinets, "at"), ...(spec.spots ?? [])], (t) => t.join(","));
+  const homes = uniqBy([...map(cabinets, "at"), ...(spots ?? [])], (tile) => tile.join(","));
   /** The highest point of every cord a cabinet might pull (fruit ends sit above their tags). */
   const peaks = () => {
-    const anchors = [...map(homes, (t) => stand(t).setY(stand(t).y + CROWN_Y)), ...map(spec.items, (it) => scene.anchorOf(it.id))];
-    return flatMap(anchors.slice(0, homes.length), (a) => map(anchors.filter((b) => b.distanceTo(a) > 0.01), (b) => toScreen(cordCurve(a, b).getPoint(0.5))));
+    const anchors = [...map(homes, (tile) => stand(tile).setY(stand(tile).y + CROWN_Y)), ...map(items, ({ id }) => anchorOf(id))];
+    return flatMap(anchors.slice(0, homes.length), (anchor) => map(anchors.filter((point) => point.distanceTo(anchor) > 0.01), (point) => toScreen(cordCurve(anchor, point).getPoint(0.5))));
   };
-  const tags: { tag: Tag; group: THREE.Object3D }[] = [...scene.items.values(), scene.lamp, scene.stone];
+  const tags: { tag: Tag; group: THREE.Object3D }[] = [...scene.items.values(), lamp, stone];
   /** Fruits, lamp, stone and pedestals never move: measure their meshes once. */
   const still = once(() => screenBox(flatMap([...map(tags, "group"), ...map(scene.spots, "group")], meshesUnder)));
-  const state = { badges: [] as Rect[] };
+  const state: { badges: Rect[] } = { badges: [] };
 
   const floorRects = (h: number) =>
-    map(scene.hall.texts, (m) => {
-      const height = (m.geometry as THREE.PlaneGeometry).parameters.height;
-      m.scale.setScalar(h > 0 ? h / (height * FLAT) : 1);
-      const b = screenBox([m]);
-      return { x0: b.sx0, x1: b.sx1, y0: b.sy0, y1: b.sy1 };
+    map(hall.texts, (text) => {
+      const { height } = text.geometry.parameters;
+      text.scale.setScalar(h > 0 ? h / (height * FLAT) : 1);
+      const box = screenBox([text]);
+      return { x0: box.sx0, x1: box.sx1, y0: box.sy0, y1: box.sy1 };
     });
 
   /** Sets every room label `h` high and spreads them (0: everything as built), keeping things' hearts `clear` if asked. */
-  const size = (h: number, clear = false) => {
-    const floor = floorRects(h);
+  const size = (height: number, isClear = false) => {
+    const floor = floorRects(height);
     const tagLabels = map(tags, ({ tag, group }): Label => {
-      fitTag(tag, h);
-      const under = -(STEP * tag.foot + h + FOOTPRINT + PAD * h);
-      return { rect: rectAt(group.position.clone().setY(tag.sprite.position.y), tag.sprite.scale), under, lift: (up) => fitTag(tag, h, up * UP) };
+      fitTag(tag, height);
+      const under = -(STEP * tag.foot + height + FOOTPRINT + PAD * height);
+      return { rect: rectAt(group.position.clone().setY(tag.sprite.position.y), tag.sprite.scale), under, lift: (up) => fitTag(tag, height, up * UP) };
     });
-    const badgeLabels = map(cabs, (c, i): Label => {
-      c.plaque.setBadge(h);
-      const home = stand(spec.cabinets[i].at);
-      const rect = rectAt(home.setY(home.y + c.plaque.badge.position.y), c.plaque.badge.scale);
-      return { rect, badge: true, lift: (up) => c.plaque.setBadge(h, up * UP) };
+    const badgeLabels = map(cabs, ({ plaque }, index): Label => {
+      plaque.setBadge(height);
+      const home = stand(cabinets[index].at);
+      const rect = rectAt(home.setY(home.y + plaque.badge.position.y), plaque.badge.scale);
+      return { rect, isBadge: true, lift: (up) => plaque.setBadge(height, up * UP) };
     });
     state.badges = [];
-    if (h <= 0) return;
+    if (height <= 0) return;
     // Where there is room, the heart of every cabinet and fruit stays clear, so a tap there reaches the thing itself.
-    const cores = clear
+    const cores = isClear
       ? [
-          ...map(spec.cabinets, (c) => rectAt(stand(c.at).setY(stand(c.at).y + 0.7), new THREE.Vector3(CORE, 3 * CORE, 1))),
-          ...map(spec.items, ({ at: [x, z] }) => rectAt(new THREE.Vector3(x, 0.2, z), new THREE.Vector3(CORE, CORE, 1))),
+          ...map(cabinets, ({ at }) => rectAt(stand(at).setY(stand(at).y + 0.7), new THREE.Vector3(CORE, 3 * CORE, 1))),
+          ...map(items, ({ at: [x, z] }) => rectAt(new THREE.Vector3(x, 0.2, z), new THREE.Vector3(CORE, CORE, 1))),
         ]
       : [];
     const placed = reduce(
-      sortBy([...tagLabels, ...badgeLabels], (l) => l.rect.y0),
-      (acc, l) => {
-        const free = (up: number) => !acc.taken.some((t) => hits(raised(l.rect, up), t));
-        const r = raised(l.rect, free(0) || l.under === undefined || !free(l.under) ? clearLift(l.rect, acc.taken, PAD * h) : l.under);
-        l.lift(r.y0 - l.rect.y0);
-        return { taken: [...acc.taken, r], badges: l.badge ? [...acc.badges, r] : acc.badges };
+      sortBy([...tagLabels, ...badgeLabels], ({ rect }) => rect.y0),
+      ({ taken, badges }: { readonly taken: Rect[]; readonly badges: Rect[] }, label) => {
+        const { under, isBadge } = label;
+        const free = (up: number) => !taken.some((rect) => hits(raised(label.rect, up), rect));
+        const currentRect = raised(label.rect, free(0) || under === undefined || !free(under) ? clearLift(label.rect, taken, PAD * height) : under);
+        label.lift(currentRect.y0 - label.rect.y0);
+        return { taken: [...taken, currentRect], badges: isBadge ? [...badges, currentRect] : badges };
       },
-      { taken: [...floor, ...cores], badges: [] as Rect[] }
+      { taken: [...floor, ...cores], badges: [] }
     );
     state.badges = placed.badges;
   };
 
   /** Screen box of every place a cabinet may stand (pedestals included), with room for a badge above it there. */
   const homeBoxes = (): ScreenBox[] => {
-    const width = max(map(cabs, (c) => c.plaque.badge.scale.x)) ?? 0;
+    const width = max(map(cabs, ({ plaque }) => plaque.badge.scale.x)) ?? 0;
     const height = cabs[0]?.plaque.badge.scale.y ?? 0;
-    return map(homes, (t) => {
-      const p = stand(t);
-      const badge = toScreen(p.clone().setY(p.y + badgeY(height)));
+    return map(homes, (tile) => {
+      const point = stand(tile);
+      const badge = toScreen(point.clone().setY(point.y + badgeY(height)));
       return screenBox(
         [],
         [
-          ...flatMap([-HALF, HALF], (dx) => flatMap([-HALF, HALF], (dz) => map([p.y, p.y + CROWN_Y], (y) => toScreen(new THREE.Vector3(p.x + dx, y, p.z + dz))))),
+          ...flatMap([-HALF, HALF], (dx) => flatMap([-HALF, HALF], (dz) => map([point.y, point.y + CROWN_Y], (y) => toScreen(new THREE.Vector3(point.x + dx, y, point.z + dz))))),
           { sx: badge.sx - width / 2, sy: badge.sy - height / 2 },
           { sx: badge.sx + width / 2, sy: badge.sy + height / 2 },
         ]
@@ -136,9 +139,9 @@ export function createRoom(spec: Spec, scene: SceneHandles) {
 
   /** Screen box of the playable things and their labels. */
   const box = (): ScreenBox => {
-    const words = [...map(tags, ({ tag }) => tag.sprite), ...scene.hall.texts];
+    const words = [...map(tags, ({ tag }) => tag.sprite), ...hall.texts];
     const moving = reduce([...homeBoxes(), still()], unionBox, screenBox(words, peaks()));
-    return reduce(state.badges, (b, r) => unionBox(b, asBox(r)), moving);
+    return reduce(state.badges, (badge, rect) => unionBox(badge, asBox(rect)), moving);
   };
 
   return { size, box, homeBoxes };

@@ -1,4 +1,5 @@
 import { compact, includes, uniq } from "lodash-es";
+import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
 import type { KeyId } from "./keypad";
 import { blemishOf, pairId, parse, rowerAt } from "./rules";
@@ -9,17 +10,17 @@ import type { Labels, Spec } from "./types";
 
 /** What a pointer (or the keyboard) can point at: a seat of the window, a bank cell, a key or a page button. */
 export interface Target {
-  slot?: number;
-  cell?: string;
-  key?: KeyId;
-  button?: "prev" | "next";
+  readonly slot?: number;
+  readonly cell?: string;
+  readonly key?: KeyId;
+  readonly button?: "prev" | "next";
 }
 
 /** Seats and cells lit after a move. */
 export interface Flash {
-  seats: number[];
-  cells: string[];
-  tone: "good" | "bad";
+  readonly seats: number[];
+  readonly cells: string[];
+  readonly tone: "good" | "bad";
 }
 
 export type Phase = "naik" | "pacu" | "selesai";
@@ -35,7 +36,7 @@ export interface SessionState {
   /** Clans that keep boarding for ever by the skip rule (every seat of theirs is filled). */
   fullClans: number[];
   /** Every rower of every clan is seated (the race). */
-  allFull: boolean;
+  isAllFull: boolean;
   /** Seats whose rower's pair shows on the hull during the race. */
   known: number[];
   /** Bank cell → the seat number written on it. */
@@ -53,26 +54,27 @@ export interface SessionState {
   travel: number;
   /** Rowing pace for the animation (0 idle … 1 surging). */
   beat: number;
-  rivalWarned: boolean;
+  isRivalWarned: boolean;
   hover: Target | null;
   flash: Flash | null;
   spirit: number;
   mistakes: number;
   slow: number;
   over: number;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
 export function createState(spec: Spec): SessionState {
-  const boarding = (spec.board?.rowers.length ?? 0) > 0;
+  const { board, preset } = spec;
+  const isBoarding = (board?.rowers.length ?? 0) > 0;
   return {
-    phase: boarding ? "naik" : "pacu",
+    phase: isBoarding ? "naik" : "pacu",
     item: 0,
     call: 0,
     explicit: {},
-    fullClans: uniq(spec.preset ?? []),
-    allFull: !boarding,
+    fullClans: uniq(preset ?? []),
+    isAllFull: !isBoarding,
     known: [],
     cellSeat: {},
     offset: 0,
@@ -84,53 +86,63 @@ export function createState(spec: Spec): SessionState {
     rival: 0,
     travel: 0,
     beat: 0,
-    rivalWarned: false,
+    isRivalWarned: false,
     hover: null,
     flash: null,
     spirit: spec.spirit,
     mistakes: 0,
     slow: 0,
     over: 0,
-    busy: false,
-    done: false,
+    isBusy: false,
+    isDone: false,
   };
 }
 
 /** Who sits in a seat right now: a rower boarded here, or one of a clan that keeps boarding by the rule. */
 export function occupant(spec: Spec, state: SessionState, seat: number): string | null {
+  const { rule } = spec;
   const id = state.explicit[seat];
   if (id) return id;
-  const p = rowerAt(spec.rule, seat);
-  if (!p) return null;
-  if (state.allFull || (spec.rule === "lompat" && includes(state.fullClans, p[0]))) return pairId(...p);
+  const rower = rowerAt(rule, seat);
+  if (!rower) return null;
+  if (state.isAllFull || (rule === "lompat" && includes(state.fullClans, rower[0]))) return pairId(...rower);
   return null;
 }
 
 /** Rowers still waiting on the bank (boarding rowers not seated yet). */
-export const waiting = (spec: Spec, state: SessionState) =>
-  state.phase === "naik" ? (spec.board?.rowers ?? []).slice(state.item) : [];
+export const waiting = ({ board }: Spec, { phase, item }: SessionState) => (phase === "naik" ? (board?.rowers ?? []).slice(item) : []);
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.slot === b.slot && a.cell === b.cell && a.key === b.key && a.button === b.button;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.slot === otherTarget.slot && target.cell === otherTarget.cell && target.key === otherTarget.key && target.button === otherTarget.button;
 
 /** The clan of a rower id. */
 export const clanOf = (id: string) => parse(id)[0];
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+  const { percent, hudBoard, hudCall, hudSpirit, hudBlemish, hudTime, seconds, hudCourse, hudRival, hudBeat } = labels;
+  const { board, race } = spec;
   const blemish = blemishOf(state);
-  const rowers = spec.board?.rowers.length ?? 0;
-  const calls = spec.race?.calls.length ?? 0;
-  const racing = state.phase !== "naik" && calls > 0;
+  const rowers = board?.rowers.length ?? 0;
+  const calls = race?.calls.length ?? 0;
+  const isRacing = state.phase !== "naik" && calls > 0;
   const timer = state.timer === null ? null : Math.ceil(state.timer);
-  const pct = (p: number) => fill(labels.percent, { p: Math.round(Math.min(1, p) * 100) });
+  const pct = (p: number) => fill(percent, { p: Math.round(Math.min(1, p) * 100) });
   return compact([
-    state.phase === "naik" ? { label: labels.hudBoard, value: `${Math.min(state.item + 1, rowers)}/${rowers}` } : null,
-    racing ? { label: labels.hudCall, value: `${Math.min(state.call + 1, calls)}/${calls}` } : null,
-    { label: labels.hudSpirit, value: `${state.spirit}/${spec.spirit}`, tone: state.spirit <= 1 ? "bad" : "default" },
-    { label: labels.hudBlemish, value: String(blemish), tone: blemish === 0 ? "good" : blemish <= 3 ? "warn" : "bad" },
-    racing ? { label: labels.hudTime, value: fill(labels.seconds, { t: Math.floor(state.raceTime) }), tone: state.raceTime > (spec.race?.par ?? 0) ? "warn" : "default" } : null,
-    racing ? { label: labels.hudCourse, value: pct(state.progress) } : null,
-    racing && spec.race?.rival ? { label: labels.hudRival, value: pct(state.rival), tone: state.rival > state.progress ? "bad" : "default" } : null,
-    timer === null ? null : { label: labels.hudBeat, value: String(timer), tone: timer <= 0 ? "bad" : timer <= 4 ? "warn" : "default" },
+    state.phase === "naik" ? { label: hudBoard, value: `${Math.min(state.item + 1, rowers)}/${rowers}` } : null,
+    isRacing ? { label: hudCall, value: `${Math.min(state.call + 1, calls)}/${calls}` } : null,
+    { label: hudSpirit, value: `${state.spirit}/${spec.spirit}`, tone: state.spirit <= 1 ? "bad" : "default" },
+    { label: hudBlemish, value: String(blemish), tone: match(blemish)
+      .returnType<"good" | "bad" | "default" | "warn" | undefined>()
+      .when(() => blemish === 0, () => "good")
+      .when(() => blemish <= 3, () => "warn")
+      .otherwise(() => "bad") },
+    isRacing ? { label: hudTime, value: fill(seconds, { t: Math.floor(state.raceTime) }), tone: state.raceTime > (race?.par ?? 0) ? "warn" : "default" } : null,
+    isRacing ? { label: hudCourse, value: pct(state.progress) } : null,
+    isRacing && race?.rival ? { label: hudRival, value: pct(state.rival), tone: state.rival > state.progress ? "bad" : "default" } : null,
+    timer === null ? null : { label: hudBeat, value: String(timer), tone: match(timer)
+      .returnType<"good" | "bad" | "default" | "warn" | undefined>()
+      .when(() => timer <= 0, () => "bad")
+      .when(() => timer <= 4, () => "warn")
+      .otherwise(() => "default") },
   ] satisfies (HudItem | null)[]);
 }

@@ -15,13 +15,14 @@ export const CRATE_H = 0.46;
  * the lid, in the same order and rows as the tiles below them.
  */
 function makeRows(items: string[], palette: GamePalette) {
+  const { ink, paper, gold } = palette;
   const group = new THREE.Group();
   const rows = chunk(items, gridColumns(items.length));
-  rows.forEach((row, j) => {
-    const sprite = makeTextSprite(row.join(" "), { size: PLAN.size.numeral, color: palette.ink, background: palette.paper, border: palette.gold });
+  rows.forEach((row, index) => {
+    const sprite = makeTextSprite(row.join(" "), { size: PLAN.size.numeral, color: ink, background: paper, border: gold });
     sprite.material.depthTest = false;
     sprite.renderOrder = 7;
-    sprite.position.y = (0.5 + (rows.length - 1 - j) * (PLAN.size.numeral + 0.02)) / E;
+    sprite.position.y = (0.5 + (rows.length - 1 - index) * (PLAN.size.numeral + 0.02)) / E;
     group.add(sprite);
   });
   return group;
@@ -29,7 +30,7 @@ function makeRows(items: string[], palette: GamePalette) {
 
 /** Text factor of the layout (smaller numerals on large canvases). */
 export function sizeCrateText(crate: Crate, f: number) {
-  crate.rows?.children.forEach((row) => sizeText(row as THREE.Sprite, PLAN.size.numeral * f));
+  crate.rows?.children.forEach((row) => row instanceof THREE.Sprite && sizeText(row, PLAN.size.numeral * f));
 }
 
 /** Wooden crate (peti) with its elements standing on the lid in the written order. */
@@ -44,19 +45,20 @@ export function makeCrate(id: number, items: string[], palette: GamePalette): Cr
   lid.position.y = CRATE_H + 0.03;
   const rows = some(items, isNumeral) ? makeRows(items, palette) : null;
   group.add(box, bandA, bandB, lid, ...(rows ? [rows] : []));
-  return { id, items, group, x: 0, busy: false, rows };
+  return { id, items, group, x: 0, isBusy: false, rows };
 }
 
+const disposeMaterial = (material: THREE.Material) => {
+  if ("map" in material && material.map instanceof THREE.Texture) material.map.dispose();
+  material.dispose();
+};
+
 /** Free GPU resources of an object that leaves the scene before the level ends. */
-export function disposeObject(obj: THREE.Object3D) {
-  obj.removeFromParent();
-  obj.traverse((child) => {
-    const mesh = child as THREE.Mesh;
+export function disposeObject(node: THREE.Object3D) {
+  node.removeFromParent();
+  node.traverse((child) => {
     // Sprites share one geometry across the whole scene: keep it.
-    if (!(child instanceof THREE.Sprite)) mesh.geometry?.dispose();
-    castArray(mesh.material ?? []).forEach((material) => {
-      (material as THREE.MeshBasicMaterial).map?.dispose();
-      material.dispose();
-    });
+    if (child instanceof THREE.Mesh) child.geometry.dispose();
+    if (child instanceof THREE.Mesh || child instanceof THREE.Sprite) castArray(child.material).forEach(disposeMaterial);
   });
 }

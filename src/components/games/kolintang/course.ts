@@ -9,7 +9,7 @@ import type { Book, Spec, Step } from "./types";
  */
 
 /** The counter-card Cantor's rule composes against a book: the opposite of the diagonal. */
-export const cantorCounter = (book: Book): Counter => map(range(book.size), (i) => cantor(book.mode, diag(book, i)));
+export const cantorCounter = (book: Book): Counter => map(range(book.size), (index) => cantor(book.mode, diag(book, index)));
 
 /** The book each step is played on (a `tambah` step shows the book after the insertion). */
 export function booksByStep(spec: Spec): Book[] {

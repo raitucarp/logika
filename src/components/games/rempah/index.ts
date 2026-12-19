@@ -22,38 +22,38 @@ import type { Labels, Spec } from "./types";
  * the stars.
  */
 export const rempahGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
+  const { spec } = level;
+  const life = { isAlive: true };
   const tween = createTweener(stage);
   const scene = buildScene(stage, spec, labels);
   const state = createState(spec);
   const view = createView(spec, labels, scene);
   const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.alive });
-  const ctl = createController({ spec, labels, state, emit, refresh, flow: () => flow });
-  const input = createInput(stage, state, ctl, flow);
+  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.isAlive });
+  const controller = createController({ spec, labels, state, emit, refresh, flow: () => flow });
+  const input = createInput(stage, state, controller, flow);
 
   // Text size, panels and camera follow the canvas size (portrait or wide, phone or desktop).
   const fit = createFit(stage, spec, scene, view, state);
   fit.fit();
   refresh();
-  ctl.hud();
+  controller.hud();
   flow.intro();
 
   // Harbours rise from the sea one after another when the level opens.
-  [...scene.harbours.values()].forEach((h, i) => {
-    h.group.scale.setScalar(0.01);
-    void tween.wait(i * 0.08).then(() => tween.to(h.group.scale, { x: 1, y: 1, z: 1 }, 0.45, EASE.outBack));
+  [...scene.harbours.values()].forEach(({ group }, index) => {
+    group.scale.setScalar(0.01);
+    void tween.wait(index * 0.08).then(() => tween.to(group.scale, { x: 1, y: 1, z: 1 }, 0.45, EASE.outBack));
   });
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     fit.fit();
-    scene.tick(dt, elapsed);
+    scene.tick(deltaSeconds, elapsed);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

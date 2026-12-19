@@ -25,9 +25,9 @@ import type { Labels, Spec } from "./types";
  * come from mistakes, slow orders, gaps and extra test sends.
  */
 export const laciGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
-  const alive = () => life.alive;
+  const { spec } = level;
+  const life = { isAlive: true };
+  const alive = () => life.isAlive;
   const tween = createTweener(stage);
   const scene = buildScene(stage, spec, labels);
   const state = createState(spec);
@@ -40,7 +40,8 @@ export const laciGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit 
   const width = () => scene.layer.plan?.W ?? 10;
   const input = createInput(stage, state, actions, picks, width, () => view.syncMarkers(state));
   const layout = createLayout(stage, spec, labels, scene.rows, (plan) => {
-    state.offset = Math.floor(state.offset / plan.W) * plan.W;
+    const { W } = plan;
+    state.offset = Math.floor(state.offset / W) * W;
     scene.place(plan);
     refresh();
   });
@@ -48,16 +49,16 @@ export const laciGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit 
   layout.fit();
   flow.openStep(0);
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     layout.fit();
-    scene.tick(dt, elapsed);
-    flow.tickWait(dt);
-    view.tick(dt, state);
+    scene.tick(deltaSeconds, elapsed);
+    flow.tickWait(deltaSeconds);
+    view.tick(deltaSeconds, state);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

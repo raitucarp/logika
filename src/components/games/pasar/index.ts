@@ -22,17 +22,17 @@ import type { Labels, Spec } from "./types";
  * meet.
  */
 export const pasarGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
-  const alive = () => life.alive;
+  const { spec } = level;
+  const life = { isAlive: true };
+  const alive = () => life.isAlive;
   const tween = createTweener(stage);
   const scene = buildScene(stage, spec, labels);
   const state = createState(spec);
   const view = createView(spec, labels, scene);
   const refresh = () => view.sync(state);
   const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive });
-  const ctl = createController({ stage, spec, labels, state, view, emit, flow });
-  const input = createInput(stage, spec, state, ctl);
+  const controller = createController({ stage, spec, labels, state, view, emit, flow });
+  const input = createInput(stage, spec, state, controller);
 
   refresh();
   // Portrait phones get their own layout; turning the canvas re-arranges and re-frames the market.
@@ -42,28 +42,28 @@ export const pasarGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
     return scene.frameBox(kind !== "wide");
   });
   framer.fit();
-  ctl.hud();
+  controller.hud();
   flow.intro();
 
   // Stalls float in one after another when the level opens.
-  [...scene.stalls.values()].forEach((s, i) => {
-    s.group.scale.setScalar(0.01);
-    void tween.wait(i * 0.1).then(() => tween.to(s.group.scale, { x: 1, y: 1, z: 1 }, 0.45, EASE.outBack));
+  [...scene.stalls.values()].forEach(({ group }, index) => {
+    group.scale.setScalar(0.01);
+    void tween.wait(index * 0.1).then(() => tween.to(group.scale, { x: 1, y: 1, z: 1 }, 0.45, EASE.outBack));
   });
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     framer.fit();
-    scene.tick(dt, elapsed);
-    if (state.time === null || state.done) return;
+    scene.tick(deltaSeconds, elapsed);
+    if (state.time === null || state.isDone) return;
     const before = floor(state.time);
-    state.time = Math.max(0, state.time - dt);
-    if (floor(state.time) !== before) ctl.hud();
+    state.time = Math.max(0, state.time - deltaSeconds);
+    if (floor(state.time) !== before) controller.hud();
     if (state.time <= 0) void flow.lose(labels.loseTime, 0.6);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

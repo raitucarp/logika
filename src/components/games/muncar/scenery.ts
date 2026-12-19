@@ -24,9 +24,9 @@ function slerek(colours: string[], palette: GamePalette) {
   const bowGeo = new THREE.ConeGeometry(0.12, 1.0, 6);
   const bowMat = makeRisoMaterial({ color: colours[2], halftone: 0.3 });
   const bows = map([1.45, -1.45], (z) => {
-    const b = shadowed(new THREE.Mesh(bowGeo, bowMat));
-    b.position.set(0, 0.7, z);
-    return b;
+    const mesh = shadowed(new THREE.Mesh(bowGeo, bowMat));
+    mesh.position.set(0, 0.7, z);
+    return mesh;
   });
   const mast = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.3, 6), makeRisoMaterial({ color: palette.ink })));
   mast.position.y = 0.95;
@@ -35,51 +35,52 @@ function slerek(colours: string[], palette: GamePalette) {
 }
 
 export function buildScenery(spec: Spec, palette: GamePalette) {
+  const { nila, soga, gold, paper, clay, paperDeep, sage } = palette;
   const { cols, rows } = spec;
   const group = new THREE.Group();
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), makeWaterMaterial(palette.nila, palette.water, 1));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), makeWaterMaterial(nila, palette.water, 1));
   water.rotation.x = -Math.PI / 2;
   water.position.copy(worldOf([cols / 2 - 6, rows / 2 - 6], -0.32));
 
   const boats = map(
     [
-      { at: [-4.2, rows * 0.45], turn: 0, colours: [palette.soga, palette.gold, palette.nila] },
-      { at: [cols * 0.75, -4.6], turn: Math.PI / 2, colours: [palette.nila, palette.paper, palette.soga] },
+      { at: [-4.2, rows * 0.45], turn: 0, colours: [soga, gold, nila] },
+      { at: [cols * 0.75, -4.6], turn: Math.PI / 2, colours: [nila, paper, soga] },
     ] as const,
-    (b) => {
-      const boat = slerek([...b.colours], palette);
-      boat.position.copy(worldOf(b.at, -0.25));
-      boat.rotation.y = b.turn;
+    ({ colours, at, turn }) => {
+      const boat = slerek([...colours], palette);
+      boat.position.copy(worldOf(at, -0.25));
+      boat.rotation.y = turn;
       return boat;
     }
   );
 
   const desk = makeBlock(0.7, 0.45, 0.5, { color: "#7b4a2c", halftone: 0.35 }, 0.04);
   desk.position.copy(worldOf([-2.3, rows - 2.6], -0.3));
-  const ledger = makeBlock(0.36, 0.05, 0.26, { color: palette.paper, halftone: 0.15 }, 0.02);
+  const ledger = makeBlock(0.36, 0.05, 0.26, { color: paper, halftone: 0.15 }, 0.02);
   ledger.position.copy(worldOf([-2.3, rows - 2.6], 0.17));
-  const sumi = makeFigure(palette.clay, palette.paperDeep);
+  const sumi = makeFigure(clay, paperDeep);
   sumi.position.copy(worldOf([-2.9, rows - 2.2], -0.3));
-  const haris = makeFigure(palette.ink, palette.gold);
+  const haris = makeFigure(palette.ink, gold);
   haris.position.copy(worldOf([cols - 1.2, -2.5], -0.25));
-  const baskets = map([0, 1, 2], (i) => {
-    const b = makeBlock(0.5, 0.3, 0.5, { color: BASKET, halftone: 0.35 }, 0.05);
-    b.position.copy(worldOf([-2.4 - (i % 2) * 0.1, rows - 1.4 + (i % 2) * 0.1], -0.3 + i * 0.3));
-    return b;
+  const baskets = map([0, 1, 2], (index) => {
+    const block = makeBlock(0.5, 0.3, 0.5, { color: BASKET, halftone: 0.35 }, 0.05);
+    block.position.copy(worldOf([-2.4 - (index % 2) * 0.1, rows - 1.4 + (index % 2) * 0.1], -0.3 + index * 0.3));
+    return block;
   });
   const deck = makeBlock(2.4, 0.15, 2.2, { color: "#9c7048", halftone: 0.35 }, 0.06);
   deck.position.copy(worldOf([-2.6, rows - 2.2], -0.42));
-  const palms = map([[cols + 3.5, -1.5], [-1.5, rows + 3.5], [cols + 3.2, rows + 1], [cols + 1, rows + 3.2]] as const, (s, i) => {
-    const t = makeTree(palette.sage, "#5e3720", 1.6 + (i % 2) * 0.4);
-    t.position.copy(worldOf(s));
-    return t;
+  const palms = map([[cols + 3.5, -1.5], [-1.5, rows + 3.5], [cols + 3.2, rows + 1], [cols + 1, rows + 3.2]] as const, (entry, index) => {
+    const tree = makeTree(sage, "#5e3720", 1.6 + (index % 2) * 0.4);
+    tree.position.copy(worldOf(entry));
+    return tree;
   });
   addAll(group, water, ...boats, deck, desk, ledger, sumi, haris, ...baskets, ...palms);
 
   const tick = (elapsed: number) => {
-    boats.forEach((b, i) => {
-      b.position.y = -0.25 + Math.sin(elapsed * 1.2 + i * 2) * 0.05;
-      b.rotation.z = Math.sin(elapsed * 0.9 + i) * 0.03;
+    boats.forEach(({ position, rotation }, index) => {
+      position.y = -0.25 + Math.sin(elapsed * 1.2 + index * 2) * 0.05;
+      rotation.z = Math.sin(elapsed * 0.9 + index) * 0.03;
     });
     sumi.rotation.y = 0.8 + Math.sin(elapsed * 0.5) * 0.3;
     haris.rotation.y = 2.4 + Math.sin(elapsed * 0.7 + 1) * 0.4;

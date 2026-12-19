@@ -9,10 +9,10 @@ import type { GamePalette } from "../engine/types";
  * without colour.
  */
 export interface BeadKit {
-  geometry: (letter: string) => THREE.BufferGeometry;
-  material: (letter: string) => THREE.Material;
-  make: (letter: string, scale?: number) => THREE.Mesh;
-  dispose: () => void;
+  readonly geometry: (letter: string) => THREE.BufferGeometry;
+  readonly material: (letter: string) => THREE.Material;
+  readonly make: (letter: string, scale?: number) => THREE.Mesh;
+  readonly dispose: () => void;
 }
 
 const geometryOf = (letter: string): THREE.BufferGeometry =>
@@ -24,14 +24,14 @@ const geometryOf = (letter: string): THREE.BufferGeometry =>
     .with("c", () => new THREE.ConeGeometry(0.085, 0.18, 10))
     .otherwise(() => new THREE.OctahedronGeometry(0.09));
 
-const colorOf = (letter: string, palette: GamePalette) =>
+const colorOf = (letter: string, { nila, gold, soga, sage, clay, inkSoft }: GamePalette) =>
   match(letter)
-    .with("0", () => palette.nila)
-    .with("1", () => palette.gold)
-    .with("a", () => palette.soga)
-    .with("b", () => palette.sage)
-    .with("c", () => palette.clay)
-    .otherwise(() => palette.inkSoft);
+    .with("0", () => nila)
+    .with("1", () => gold)
+    .with("a", () => soga)
+    .with("b", () => sage)
+    .with("c", () => clay)
+    .otherwise(() => inkSoft);
 
 export function createBeadKit(palette: GamePalette): BeadKit {
   const geometries = new Map<string, THREE.BufferGeometry>();
@@ -59,8 +59,8 @@ export function createBeadKit(palette: GamePalette): BeadKit {
     material,
     make,
     dispose: () => {
-      geometries.forEach((g) => g.dispose());
-      materials.forEach((m) => m.dispose());
+      geometries.forEach((geometry) => geometry.dispose());
+      materials.forEach((material) => material.dispose());
     },
   };
 }

@@ -16,53 +16,55 @@ import type { Labels } from "./types";
  * or the round's rows and texts change.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (t) => measure(t, size))) ?? 0;
+const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
 
-function dimsOf(labels: Labels, r: RoundInfo): Dims {
-  const f = { dancers: r.spec.dancers, mats: r.spec.mats, assign: {} };
-  const texts = map(r.spec.kind === "balik" ? range(r.spec.mats.length + 1) : [0], (i) => boardText(r, labels, f, i));
+function dimsOf(labels: Labels, round: RoundInfo): Dims {
+  const { spec, label } = round;
+  const { tepukSign, tolakSign } = labels;
+  const f = { dancers: spec.dancers, mats: spec.mats, assign: {} };
+  const texts = map(spec.kind === "balik" ? range(spec.mats.length + 1) : [0], (index) => boardText(round, labels, f, index));
   return {
-    name: widest(map(r.spec.dancers, r.label), SIZE.name),
-    mat: widest(map(r.spec.mats, r.label), SIZE.mat),
-    board: Math.max(widest(map(texts, "title"), SIZE.title), widest(flatMap(texts, (t) => [t.sub, t.count]), SIZE.line)),
-    button: widest([labels.tepukSign, labels.tolakSign], SIZE.button),
-    dancers: r.spec.dancers.length,
-    mats: r.spec.mats.length,
-    endless: !!r.spec.endless,
+    name: widest(map(spec.dancers, label), SIZE.name),
+    mat: widest(map(spec.mats, label), SIZE.mat),
+    board: Math.max(widest(map(texts, "title"), SIZE.title), widest(flatMap(texts, ({ sub, count }) => [sub, count]), SIZE.line)),
+    button: widest([tepukSign, tolakSign], SIZE.button),
+    dancers: spec.dancers.length,
+    mats: spec.mats.length,
+    endless: !!spec.endless,
   };
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(dims: Dims, choice: PlanChoice, w: number, h: number, px: number): { plan: Plan; ppu: number } {
+function settle(dims: Dims, choice: PlanChoice, width: number, height: number, px: number): { plan: Plan; ppu: number } {
   const step = (k: number, left: number): { plan: Plan; ppu: number } => {
     const plan = makePlan(dims, { ...choice, k });
-    const ppu = viewFor(plan.box, w, h).ppu;
+    const ppu = viewFor(plan.box, width, height).ppu;
     const need = (px * 1.5) / (MIN_SIZE * ppu);
     return left <= 0 || need <= k * 1.01 ? { plan, ppu } : step(Math.max(k, need * 1.04), left - 1);
   };
   return step(1, 6);
 }
 
-const keyOf = (d: Dims) => JSON.stringify(d);
+const keyOf = (dimensions: Dims) => JSON.stringify(dimensions);
 
 export function createLayout(stage: IsoStage, labels: Labels, infos: RoundInfo[], place: (plan: Plan) => void) {
   const seen = { w: 0, h: 0, key: "" };
-  const dims = map(infos, (r) => dimsOf(labels, r));
+  const dims = map(infos, (round) => dimsOf(labels, round));
   const fit = (round: number) => {
     const { clientWidth: w, clientHeight: h } = stage.canvas;
-    const d = dims[round] ?? dims[0];
-    const key = keyOf(d);
+    const dim = dims[round] ?? dims[0];
+    const key = keyOf(dim);
     if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1 && key === seen.key)) return;
     Object.assign(seen, { w, h, key });
-    const tall = isTall(w, h);
-    const px = tall && w < 500 ? 12 : 14;
-    const choices: PlanChoice[] = tall
-      ? [{ k: 1, stagger: true, below: true }]
+    const isCurrentlyTall = isTall(w, h);
+    const px = isCurrentlyTall && w < 500 ? 12 : 14;
+    const choices: PlanChoice[] = isCurrentlyTall
+      ? [{ k: 1, isStagger: true, isBelow: true }]
       : [
-          { k: 1, stagger: false, below: false },
-          { k: 1, stagger: false, below: true },
+          { k: 1, isStagger: false, isBelow: false },
+          { k: 1, isStagger: false, isBelow: true },
         ];
-    const best = maxBy(map(choices, (c) => settle(d, c, w, h, px)), "ppu") ?? settle(d, choices[0], w, h, px);
+    const best = maxBy(map(choices, (planChoice) => settle(dim, planChoice, w, h, px)), "ppu") ?? settle(dim, choices[0], w, h, px);
     place(best.plan);
     applyView(stage, viewFor(best.plan.box, w, h), w, h);
   };

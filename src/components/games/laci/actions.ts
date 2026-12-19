@@ -24,35 +24,38 @@ export function contentAt(spec: Spec, state: SessionState, code: number) {
  * opened for Bu Darmi. The page buttons move the window of drawers.
  */
 export function createActions(spec: Spec, labels: Labels, state: SessionState, flow: Flow, scene: Scene) {
+  const { layer, where } = scene;
+  const { merge, floatOk, gapsInfo, tataDone, collide, wrongTata, okAsk, wrongAskEmpty, wrongAsk, drawerIdleCode, drawerIdleUji } = labels;
+  const { scheme } = spec;
   const { toast, mistake, good, finish, idle, sync } = flow;
   const name = (id: string) => itemText(labels, id);
-  const why = (id: string) => whyText(labels, spec.scheme, id, state.placed);
+  const why = (id: string) => whyText(labels, scheme, id, state.placed);
 
-  const put = (step: TataStep, id: string, code: number, slot: number) => {
+  const put = ({ items }: TataStep, id: string, code: number, slot: number) => {
     const inside = state.placed[code] ?? [];
     state.placed = { ...state.placed, [code]: [...inside, id] };
-    if (spec.scheme !== "tripel") state.cellCodes = { ...state.cellCodes, [id]: code };
-    if (spec.scheme === "bebas") state.gaps = gapsOf(state.placed);
-    if (inside.length > 0) toast(fill(labels.merge, { item: name(id), low: name(inside[0]), d: code }), "good");
-    scene.layer.rack?.slots[slot]?.hop();
+    if (scheme !== "tripel") state.cellCodes = { ...state.cellCodes, [id]: code };
+    if (scheme === "bebas") state.gaps = gapsOf(state.placed);
+    if (inside.length > 0) toast(fill(merge, { item: name(id), low: name(inside[0]), d: code }), "good");
+    layer.rack?.slots[slot]?.hop();
     state.item += 1;
     const flash = { drawers: [code], cells: [id], tone: "good" as const };
-    if (state.item < step.items.length) return good(scene.where({ slot }), fill(labels.floatOk, { d: code }), flash);
-    const gaps = spec.scheme === "bebas" && state.gaps > 0 ? fill(labels.gapsInfo, { gaps: state.gaps }) : "";
-    void finish(`${labels.tataDone}${gaps ? ` ${gaps}` : ""}`, flash, scene.where({ slot }));
+    if (state.item < items.length) return good(where({ slot }), fill(floatOk, { d: code }), flash);
+    const gaps = scheme === "bebas" && state.gaps > 0 ? fill(gapsInfo, { gaps: state.gaps }) : "";
+    void finish(`${tataDone}${gaps ? ` ${gaps}` : ""}`, flash, where({ slot }));
   };
 
   const place = (step: TataStep, code: number, slot: number) => {
     const id = step.items[state.item];
     if (id === undefined) return;
-    const at = scene.where({ slot });
+    const at = where({ slot });
     const inside = state.placed[code] ?? [];
-    if (spec.scheme === "bebas" && inside.length > 0) {
-      const text = fill(labels.collide, { d: code, other: name(inside[0]), item: name(id) });
+    if (scheme === "bebas" && inside.length > 0) {
+      const text = fill(collide, { d: code, other: name(inside[0]), item: name(id) });
       return mistake(text, { drawers: [code], cells: [id, inside[0]], tone: "bad" }, at);
     }
-    if (spec.scheme !== "bebas" && code !== codeOf(spec.scheme, id)) {
-      const text = fill(labels.wrongTata, { item: name(id), d: code, why: why(id) });
+    if (scheme !== "bebas" && code !== codeOf(scheme, id)) {
+      const text = fill(wrongTata, { item: name(id), d: code, why: why(id) });
       return mistake(text, { drawers: [code], cells: [id], tone: "bad" }, at);
     }
     put(step, id, code, slot);
@@ -60,33 +63,33 @@ export function createActions(spec: Spec, labels: Labels, state: SessionState, f
 
   /** Bu Darmi asked for an item: the opened drawer must hold it. */
   const open = (ask: string, code: number, slot: number) => {
-    const at = scene.where({ slot });
-    const target = spec.scheme === "bebas" ? drawerOf(state.placed, ask) : codeOf(spec.scheme, ask);
+    const at = where({ slot });
+    const target = scheme === "bebas" ? drawerOf(state.placed, ask) : codeOf(scheme, ask);
     if (code === target) {
       state.opened = [...state.opened, code];
-      scene.layer.rack?.slots[slot]?.hop();
-      const text = fill(labels.okAsk, { item: name(ask), d: code, why: why(ask) });
+      layer.rack?.slots[slot]?.hop();
+      const text = fill(okAsk, { item: name(ask), d: code, why: why(ask) });
       return void finish(text, { drawers: [code], cells: [ask], tone: "good" }, at);
     }
     const other = contentAt(spec, state, code);
     const vars = { d: code, other: other === null ? "" : name(other), item: name(ask), why: why(ask) };
-    mistake(fill(other === null ? labels.wrongAskEmpty : labels.wrongAsk, vars), { drawers: [code], cells: [], tone: "bad" }, at);
+    mistake(fill(other === null ? wrongAskEmpty : wrongAsk, vars), { drawers: [code], cells: [], tone: "bad" }, at);
   };
 
   const clickSlot = (slot: number) => {
     if (!idle()) return;
     const code = state.offset + slot;
     match(flow.step())
-      .with({ kind: "tata" }, (s) => place(s, code, slot))
-      .with({ kind: "pesan" }, (s) => (s.ask !== undefined ? open(s.ask, code, slot) : toast(labels.drawerIdleCode, "info")))
-      .with({ kind: "uji" }, () => toast(labels.drawerIdleUji, "info"))
+      .with({ kind: "tata" }, (tataStep) => place(tataStep, code, slot))
+      .with({ kind: "pesan" }, ({ ask }) => (ask !== undefined ? open(ask, code, slot) : toast(drawerIdleCode, "info")))
+      .with({ kind: "uji" }, () => toast(drawerIdleUji, "info"))
       .exhaustive();
   };
 
-  const page = (dir: -1 | 1) => {
-    if (state.done) return;
-    const w = scene.layer.plan?.W ?? 10;
-    state.offset = Math.max(0, state.offset + dir * w);
+  const page = (direction: -1 | 1) => {
+    if (state.isDone) return;
+    const width = layer.plan?.W ?? 10;
+    state.offset = Math.max(0, state.offset + direction * width);
     sync();
   };
 

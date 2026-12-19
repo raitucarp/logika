@@ -17,49 +17,57 @@ import { addAll } from "@/lib/three-add";
 
 export type PlaqueLook = "plain" | "hot" | "used";
 
-function makePlaque(item: PlaqueItem, at: { x: number; z: number }, plan: Plan, palette: GamePalette) {
-  const group = pickable(new THREE.Group(), { plaque: item.id });
+interface PlaqueLife {
+  press: number;
+  look: PlaqueLook;
+}
+
+function makePlaque(item: PlaqueItem, at: { readonly x: number; readonly z: number }, plan: Plan, palette: GamePalette) {
+  const { paper, ink, paperDeep, clay, gold, nila, inkSoft } = palette;
+  const { plaqueD } = plan;
+  const { id, tone, text } = item;
+  const group = pickable(new THREE.Group(), { plaque: id });
   group.position.set(at.x, 0, at.z);
-  const question = item.tone === "question";
-  const sign = label(item.text, { color: question ? palette.paper : palette.ink, size: SIZE.plaque });
+  const isQuestion = tone === "question";
+  const sign = label(text, { color: isQuestion ? paper : ink, size: SIZE.plaque });
   sign.scale.multiplyScalar(plan.k);
-  const w = sign.scale.x + 0.3;
-  const color = match(item.tone)
-    .with("lever", () => palette.paperDeep)
-    .with("tool", () => palette.clay)
-    .with("answer", () => palette.gold)
-    .with("question", () => palette.nila)
+  const width = sign.scale.x + 0.3;
+  const color = match(tone)
+    .with("lever", () => paperDeep)
+    .with("tool", () => clay)
+    .with("answer", () => gold)
+    .with("question", () => nila)
     .exhaustive();
-  const block = makeBlock(w, 0.16, plan.plaqueD, { color, halftone: 0.3 }, 0.06);
+  const block = makeBlock(width, 0.16, plaqueD, { color, halftone: 0.3 }, 0.06);
   sign.position.y = 0.3;
-  addAll(group, block, sign, hitBox(w + 0.1, 0.3, plan.plaqueD + 0.16));
-  const life = { press: 9, look: "plain" as PlaqueLook };
-  const mat = block.material as THREE.MeshStandardMaterial;
+  addAll(group, block, sign, hitBox(width + 0.1, 0.3, plaqueD + 0.16));
+  const life: PlaqueLife = { press: 9, look: "plain" };
+  const material: THREE.MeshStandardMaterial = block.material;
   return {
-    id: item.id,
+    id,
     group,
     setLook: (look: PlaqueLook) => {
       if (look === life.look) return;
       life.look = look;
-      mat.color.set(look === "used" ? palette.inkSoft : color);
+      material.color.set(look === "used" ? inkSoft : color);
       sign.material.opacity = look === "used" ? 0.5 : 1;
     },
     press: () => (life.press = 0),
-    tick: (dt: number) => {
-      life.press += dt;
+    tick: (deltaSeconds: number) => {
+      life.press += deltaSeconds;
       const down = Math.sin(Math.min(life.press * 10, Math.PI)) * 0.08 + (life.look === "hot" ? 0.04 : 0);
-      block.position.y += (-down - block.position.y) * (1 - Math.exp(-dt * 18));
+      block.position.y += (-down - block.position.y) * (1 - Math.exp(-deltaSeconds * 18));
     },
   };
 }
 
 export type Plaque = ReturnType<typeof makePlaque>;
 
-export function makePlaques(items: PlaqueItem[], spots: { x: number; z: number }[], plan: Plan, palette: GamePalette) {
+export function makePlaques(items: PlaqueItem[], spots: { readonly x: number; readonly z: number }[], plan: Plan, palette: GamePalette) {
   const group = new THREE.Group();
-  const plaques = map(items, (it, i) => makePlaque(it, spots[i] ?? { x: 0, z: 0 }, plan, palette));
+  const plaques = map(items, (plaqueItem, index) => makePlaque(plaqueItem, spots[index] ?? { x: 0, z: 0 }, plan, palette));
   addAll(group, ...map(plaques, "group"));
-  return { group, plaques, tick: (dt: number) => plaques.forEach((p) => p.tick(dt)) };
+  return { group, plaques, tick: (deltaSeconds: number) => plaques.forEach(({ tick }) => tick(deltaSeconds)) };
 }
 
 export type Plaques = ReturnType<typeof makePlaques>;

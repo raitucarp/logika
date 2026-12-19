@@ -4,11 +4,11 @@ import type { TextSpriteOptions } from "../engine/text-sprite";
 /** How a mark label looks: dry, wet (with a wave), asked by Om Ilyas, lit right or wrong, under the pointer. */
 export type MarkLook = "dry" | "wet" | "ask" | "good" | "bad" | "hot";
 
-export const looks = (p: GamePalette): Record<MarkLook, TextSpriteOptions> => ({
-  dry: { color: p.ink, background: p.paper, border: p.inkSoft },
-  wet: { color: p.paper, background: p.nila, border: p.nila },
-  ask: { color: p.ink, background: p.gold, border: p.ink },
-  good: { color: p.ink, background: p.sage, border: p.ink },
-  bad: { color: p.paper, background: p.soga, border: p.ink },
-  hot: { color: p.ink, background: p.paperDeep, border: p.ink },
+export const looks = (palette: GamePalette): Record<MarkLook, TextSpriteOptions> => ({
+  dry: { color: palette.ink, background: palette.paper, border: palette.inkSoft },
+  wet: { color: palette.paper, background: palette.nila, border: palette.nila },
+  ask: { color: palette.ink, background: palette.gold, border: palette.ink },
+  good: { color: palette.ink, background: palette.sage, border: palette.ink },
+  bad: { color: palette.paper, background: palette.soga, border: palette.ink },
+  hot: { color: palette.ink, background: palette.paperDeep, border: palette.ink },
 });

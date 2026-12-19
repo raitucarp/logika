@@ -6,37 +6,37 @@ import { parseFrac, valueOf } from "./frac";
 import type { Laying } from "./lay";
 import type { Marks } from "./marks";
 import type { Pairing } from "./parity";
-import { bareCorners, CORNERS, type Corner, type Verdict } from "./rules";
+import { bareCorners, CORNERS, type Verdict } from "./rules";
 import type { Scene } from "./scene";
 import { sameTarget, type SessionState, type Target, type Tool } from "./state";
 import type { Labels } from "./types";
 
 export interface ActionDeps {
-  labels: Labels;
-  state: SessionState;
-  flow: Flow;
-  scene: Scene;
-  laying: Laying;
-  descent: Descent;
-  pairing: Pairing;
-  marks: Marks;
-  onHover: () => void;
+  readonly labels: Labels;
+  readonly state: SessionState;
+  readonly flow: Flow;
+  readonly scene: Scene;
+  readonly laying: Laying;
+  readonly descent: Descent;
+  readonly pairing: Pairing;
+  readonly marks: Marks;
+  readonly onHover: () => void;
 }
 
 /** Routes a tapped target, a pressed plaque, a digit key or a cursor step to the right action. */
-export function createActions(d: ActionDeps) {
-  const { labels, state, flow, scene, laying, descent, pairing, marks } = d;
+export function createActions(actionDeps: ActionDeps) {
+  const { labels, state, flow, scene, laying, descent, pairing, marks, onHover } = actionDeps;
   const kind = () => flow.step().kind;
 
-  const choose = (i: number) => {
-    const s = flow.step();
-    if (!flow.idle() || s.kind !== "choice") return;
-    if (i === s.answer) return void flow.finish(s.win, null, 3.2);
-    flow.mistake(s.why[i] || labels.choiceWrong, null);
+  const choose = (index: number) => {
+    const step = flow.step();
+    if (!flow.idle() || step.kind !== "choice") return;
+    if (index === step.answer) return void flow.finish(step.win, null, 3.2);
+    flow.mistake(step.why[index] || labels.choiceWrong, null);
   };
 
   const plaque = (id: string) => {
-    scene.layer.plaques?.plaques.find((p) => p.id === id)?.press();
+    scene.layer.plaques?.plaques.find((plaque) => plaque.id === id)?.press();
     const cut = id.indexOf(":");
     const head = id.slice(0, cut);
     const rest = id.slice(cut + 1);
@@ -44,22 +44,25 @@ export function createActions(d: ActionDeps) {
       .with("verdict", () => laying.verdict(rest as Verdict))
       .with("pick", () => descent.plaque(rest === "overlap" ? "overlap" : "bare", bareCorners(state.placed)[0] ?? 1))
       .with("guess", () => descent.guess(rest))
-      .with("par", () => (rest === "floor" ? pairing.floor() : rest === "panel" ? pairing.panel() : pairing.halve()))
+      .with("par", () => match(rest)
+        .with("floor", () => pairing.floor())
+        .with("panel", () => pairing.panel())
+        .otherwise(() => pairing.halve()))
       .with("tool", () => marks.setTool(rest as Tool))
       .with("opt", () => choose(Number(rest)))
       .with("fill", () => marks.gold(null))
       .otherwise(() => undefined);
   };
 
-  const tap = (t: Target | null) => {
-    if (!t) return;
-    if (t.plaque) return plaque(t.plaque);
-    if (t.corner !== undefined) return laying.corner(t.corner);
-    if (t.region) return descent.pick(t.region);
-    if (t.panel) return pairing.panel();
-    if (t.floor) return pairing.floor();
-    if (t.mark) return marks.click(t.mark);
-    if (t.beam !== undefined) return marks.gold(t.beam);
+  const tap = (target: Target | null) => {
+    if (!target) return;
+    if (target.plaque) return plaque(target.plaque);
+    if (target.corner !== undefined) return laying.corner(target.corner);
+    if (target.region) return descent.pick(target.region);
+    if (target.panel) return pairing.panel();
+    if (target.floor) return pairing.floor();
+    if (target.mark) return marks.click(target.mark);
+    if (target.beam !== undefined) return marks.gold(target.beam);
   };
 
   /** Digits press the plaques in order; while laying, 1–4 are the corners. */
@@ -70,22 +73,24 @@ export function createActions(d: ActionDeps) {
       return true;
     }
     if (kind() !== "lay" || n > 4) return false;
-    laying.corner((n - 1) as Corner);
+    laying.corner(CORNERS[n - 1]);
     return true;
   };
 
   /** The arrow keys walk over what the step lets the player touch. */
-  const cursor = (dir: 1 | -1) => {
+  const cursor = (direction: 1 | -1) => {
     const options: Target[] = match(kind())
       .with("lay", () => map(CORNERS, (c) => ({ corner: c })))
-      .with("descend", () => [{ region: { kind: "overlap" as const } }, ...map(bareCorners(state.placed), (c) => ({ region: { kind: "bare" as const, corner: c } }))])
+      .with("descend", () => [{ region: { kind: "overlap" as const } }, ...map(bareCorners(state.placed), (bareCorner) => ({ region: { kind: "bare" as const, corner: bareCorner } }))])
       .with("parity", () => [{ floor: true }, { panel: true }])
       .with(P.union("sort", "least", "fill"), () => map(sortBy(state.marks, (id) => valueOf(parseFrac(id))), (id) => ({ mark: id })))
       .otherwise(() => []);
     if (options.length === 0) return;
-    const i = findIndex(options, (o) => sameTarget(o, state.hover));
-    state.hover = options[i < 0 ? (dir > 0 ? 0 : options.length - 1) : (i + dir + options.length) % options.length];
-    d.onHover();
+    const index = findIndex(options, (target) => sameTarget(target, state.hover));
+    state.hover = options[match(index)
+      .when(() => index < 0, () => direction > 0 ? 0 : options.length - 1)
+      .otherwise(() => (index + direction + options.length) % options.length)];
+    onHover();
   };
 
   return { kind, tap, digit, cursor, plaque };

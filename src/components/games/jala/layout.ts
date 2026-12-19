@@ -26,24 +26,25 @@ export const fromScreen = (sx: number, sy: number, y: number) =>
 export const liftFor = (dy: number) => (dy * S6) / 2;
 
 export interface Layout {
-  rows: number;
-  cols: number;
-  layers: number;
-  gap: number;
-  layerY: (k: number) => number;
-  cellPos: (c: Cell) => THREE.Vector3;
+  readonly rows: number;
+  readonly cols: number;
+  readonly layers: number;
+  readonly gap: number;
+  readonly layerY: (k: number) => number;
+  readonly cellPos: (cell: Cell) => THREE.Vector3;
   /** Height of the bridge deck and of the post signs. */
-  deckY: number;
-  postX: number;
-  bridgeZ: number;
+  readonly deckY: number;
+  readonly postX: number;
+  readonly bridgeZ: number;
   /** Where the boat waits between casts. */
-  boatHome: THREE.Vector3;
+  readonly boatHome: THREE.Vector3;
 }
 
 export function makeLayout(spec: Spec): Layout {
-  const rows = spec.axes[0].length;
-  const cols = spec.axes[1].length;
-  const layers = spec.axes[2]?.length ?? 1;
+  const { axes } = spec;
+  const rows = axes[0].length;
+  const cols = axes[1].length;
+  const layers = axes[2]?.length ?? 1;
   const gap = layers > 1 ? Math.max((rows + cols) / 2 + 0.7, cols + 0.3, rows + 0.3) : 0;
   const layerY = (k: number) => -k * gap;
   return {

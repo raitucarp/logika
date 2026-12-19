@@ -12,40 +12,40 @@ export const TOOL_KINDS = ["balik", "sambung", "pangkas", "sorot", "gabung", "bu
 export type ToolKind = (typeof TOOL_KINDS)[number];
 
 export interface Tool {
-  kind: ToolKind;
+  readonly kind: ToolKind;
   /** Second spool of a binary tool (sambung, gabung, buang). */
-  spool?: string;
+  readonly spool?: string;
 }
 
 export interface Spool {
-  id: string;
-  ink: Ink;
-  note: string;
-  rel: Rel;
+  readonly id: string;
+  readonly ink: Ink;
+  readonly note: string;
+  readonly rel: Rel;
 }
 
 export interface Target {
-  rel: Rel | null;
-  set: string[] | null;
+  readonly rel: Rel | null;
+  readonly set: string[] | null;
 }
 
 export interface OrderInfo {
-  index: number;
-  spec: OrderSpec;
-  boardKey: string;
-  board: BoardSpec;
-  pegs: string[];
-  spools: Record<string, Spool>;
+  readonly index: number;
+  readonly spec: OrderSpec;
+  readonly boardKey: string;
+  readonly board: BoardSpec;
+  readonly pegs: string[];
+  readonly spools: Record<string, Spool>;
   /** Spools on the rack (loadable). */
-  rack: string[];
-  tools: Tool[];
-  target: Target;
-  closure: boolean;
+  readonly rack: string[];
+  readonly tools: Tool[];
+  readonly target: Target;
+  readonly isClosure: boolean;
   /** The order uses a peg set A (Memangkas or Menyorot). */
-  usesA: boolean;
+  readonly isUsingA: boolean;
   /** Ids to in-world labels and to full names. */
-  label: (id: string) => string;
-  name: (id: string) => string;
+  readonly label: (id: string) => string;
+  readonly name: (id: string) => string;
 }
 
 export const parseTool = (code: ToolCode): Tool => {
@@ -54,42 +54,44 @@ export const parseTool = (code: ToolCode): Tool => {
   return spool ? { kind: known, spool } : { kind: known };
 };
 
-const spoolRel = (pegs: string[], s: BoardSpec["spools"][number]) => (s.identity ? identity(pegs) : rel(s.pairs ?? []));
+const spoolRel = (pegs: string[], spool: BoardSpec["spools"][number]) => (spool.identity ? identity(pegs) : rel(spool.pairs ?? []));
 
-const pegOf = (board: BoardSpec, id: string): PegSpec | undefined => find(board.pegs, { id });
+const pegOf = ({ pegs }: BoardSpec, id: string): PegSpec | undefined => find(pegs, { id });
 
-export function orderInfo(spec: Spec, o: OrderSpec, index: number): OrderInfo {
-  const board = spec.boards[o.board] ?? spec.boards[Object.keys(spec.boards)[0]];
+export function orderInfo(spec: Spec, order: OrderSpec, index: number): OrderInfo {
+  const { target, mode } = order;
+  const { boards } = spec;
+  const board = boards[order.board] ?? boards[Object.keys(boards)[0]];
   const pegs = map(board.pegs, "id");
-  const spools = fromPairs(map(board.spools, (s) => [s.id, { id: s.id, ink: s.ink, note: s.note, rel: spoolRel(pegs, s) }]));
-  const tools = map(o.tools, parseTool);
+  const spools = fromPairs(map(board.spools, (spool) => [spool.id, { id: spool.id, ink: spool.ink, note: spool.note, rel: spoolRel(pegs, spool) }]));
+  const tools = map(order.tools, parseTool);
   return {
     index,
-    spec: o,
-    boardKey: o.board,
+    spec: order,
+    boardKey: order.board,
     board,
     pegs,
     spools,
-    rack: o.spools ?? map(reject(board.spools, "identity"), "id"),
+    rack: order.spools ?? map(reject(board.spools, "identity"), "id"),
     tools,
-    target: { rel: o.target.pairs ? rel(o.target.pairs) : null, set: o.target.set ?? null },
-    closure: o.mode === "closure",
-    usesA: some(tools, (t) => includes(["pangkas", "sorot"], t.kind)),
+    target: { rel: target.pairs ? rel(target.pairs) : null, set: target.set ?? null },
+    isClosure: mode === "closure",
+    isUsingA: some(tools, ({ kind }) => includes(["pangkas", "sorot"], kind)),
     label: (id) => pegOf(board, id)?.label ?? id,
     name: (id) => pegOf(board, id)?.name ?? pegOf(board, id)?.label ?? id,
   };
 }
 
 /** Glyph of a tool station (math notation), e.g. "⁻¹", "| Q", "↾A", "[A]", "∪ Id", "∖ Q". */
-export const toolGlyph = (t: Tool) =>
-  match(t.kind)
+export const toolGlyph = ({ kind, spool }: Tool) =>
+  match(kind)
     .with("balik", () => "⁻¹")
-    .with("sambung", () => `| ${t.spool ?? ""}`)
+    .with("sambung", () => `| ${spool ?? ""}`)
     .with("pangkas", () => "↾A")
     .with("sorot", () => "[A]")
-    .with("gabung", () => `∪ ${t.spool ?? ""}`)
-    .with("buang", () => `∖ ${t.spool ?? ""}`)
+    .with("gabung", () => `∪ ${spool ?? ""}`)
+    .with("buang", () => `∖ ${spool ?? ""}`)
     .exhaustive();
 
 /** Pegs sorted in board order (for readable lists). */
-export const inBoardOrder = (info: OrderInfo, ids: string[]) => filter(info.pegs, (p) => includes(ids, p));
+export const inBoardOrder = ({ pegs }: OrderInfo, ids: string[]) => filter(pegs, (peg) => includes(ids, peg));

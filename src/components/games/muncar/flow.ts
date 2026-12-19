@@ -9,35 +9,35 @@ import { fill } from "./text";
 import type { Labels, Slip, Spec } from "./types";
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
 /** Toasts, the HUD, Mbah Sumi's patience, the auction bell, and how a level ends. */
-export function createFlow(d: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit } = d;
+export function createFlow(deps: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
   const { palette } = stage;
   const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
   const sync = () => {
     emit({ type: "hud", items: hudItems(spec, state, labels) });
-    d.refresh();
+    refresh();
   };
-  const idle = () => !state.busy && !state.done;
-  const at = (s: Slip, y = 1.2) => scene.world(worldOf(s, y));
+  const idle = () => !state.isBusy && !state.isDone;
+  const at = (slip: Slip, y = 1.2) => scene.world(worldOf(slip, y));
 
   const lose = async (reason: string) => {
-    if (state.done) return;
-    state.done = true;
+    if (state.isDone) return;
+    state.isDone = true;
     sync();
     await tween.wait(1.8);
-    if (d.alive()) emit({ type: "lose", reason });
+    if (alive()) emit({ type: "lose", reason });
   };
 
   /** A mistake: Mbah Sumi's patience drops, and the rule says why. */
@@ -54,23 +54,23 @@ export function createFlow(d: FlowDeps) {
   const celebrate = (where: Slip) => burst(stage, at(where, 0.8), palette.gold, 24);
 
   const win = async () => {
-    state.done = true;
+    state.isDone = true;
     sync();
     await tween.wait(1.3);
-    if (!d.alive()) return;
-    const t = state.tally;
-    const note = fill(labels.winNote, { moves: t.moves, par: spec.par, ink: t.ink, need: spec.ink, mistakes: t.mistakes, checks: t.checks, free: spec.checks });
-    emit({ type: "win", stars: starsFor(spec, t), note });
+    if (!alive()) return;
+    const { tally } = state;
+    const note = fill(labels.winNote, { moves: tally.moves, par: spec.par, ink: tally.ink, need: spec.ink, mistakes: tally.mistakes, checks: tally.checks, free: spec.checks });
+    emit({ type: "win", stars: starsFor(spec, tally), note });
   };
 
   /** After every counted action: the bell, then the win. */
   const settle = () => {
     sync();
-    if (state.done) return;
+    if (state.isDone) return;
     if (solved(spec, state.board)) return void win();
     if (state.tally.moves > spec.limit) return void lose(labels.loseBell);
-    if (state.tally.moves >= spec.limit - 10 && !state.bellWarned) {
-      state.bellWarned = true;
+    if (state.tally.moves >= spec.limit - 10 && !state.isBellWarned) {
+      state.isBellWarned = true;
       toast(fill(labels.bellSoon, { left: spec.limit - state.tally.moves }), "info");
     }
   };

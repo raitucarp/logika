@@ -8,13 +8,13 @@ import type { Labels, Spec, Step } from "./types";
 
 /** What a pointer (or the keyboard) can point at: a string of the frame (a turn) or a plaque. */
 export interface Target {
-  turn?: number;
-  plaque?: string;
+  readonly turn?: number;
+  readonly plaque?: string;
 }
 
 export interface Strike {
-  d: number;
-  low: boolean;
+  readonly d: number;
+  readonly isLow: boolean;
 }
 
 export interface SessionState {
@@ -40,11 +40,12 @@ export interface SessionState {
   hover: Target | null;
   patience: number;
   mistakes: number;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
 export function createState(spec: Spec): SessionState {
+  const { steps } = spec;
   const fresh: SessionState = {
     step: 0,
     shown: 0,
@@ -59,40 +60,42 @@ export function createState(spec: Spec): SessionState {
     settled: [],
     f: [],
     g: [],
-    turns: map(spec.steps, () => 0),
+    turns: map(steps, () => 0),
     hover: null,
     patience: spec.patience,
     mistakes: 0,
-    busy: false,
-    done: false,
+    isBusy: false,
+    isDone: false,
   };
-  return { ...fresh, ...stepStart(spec.steps[0]) };
+  return { ...fresh, ...stepStart(steps[0]) };
 }
 
 /** The fresh per-step part of the state when a step opens. */
 export function stepStart(step: Step): Partial<SessionState> {
-  const base: Partial<SessionState> = { gate: null, witness: null, strikes: [], cand: null, left: null, right: null, picks: [], settled: [], busy: false };
+  const base: Partial<SessionState> = { gate: null, witness: null, strikes: [], cand: null, left: null, right: null, picks: [], settled: [], isBusy: false };
   return match(step)
-    .with({ kind: "settle" }, (s) => ({ ...base, shown: s.show }))
-    .with({ kind: "digits" }, (s) => ({ ...base, locked: [q(isqrt(BigInt(s.r)))] }))
-    .with({ kind: "bisect" }, (s) => ({ ...base, f: [parse(s.p)], g: [parse(s.q)] }))
+    .with({ kind: "settle" }, ({ show }) => ({ ...base, shown: show }))
+    .with({ kind: "digits" }, ({ r }) => ({ ...base, locked: [q(isqrt(BigInt(r)))] }))
+    .with({ kind: "bisect" }, ({ p, q }) => ({ ...base, f: [parse(p)], g: [parse(q)] }))
     .otherwise(() => base);
 }
 
-export const sameTarget = (x: Target | null, y: Target | null) => x?.turn === y?.turn && x?.plaque === y?.plaque;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) => target?.turn === otherTarget?.turn && target?.plaque === otherTarget?.plaque;
 
 /** Par of a step that counts turns (null for the steps without turns). */
 export const parOf = (step: Step): number | null =>
   step.kind === "settle" || step.kind === "digits" || step.kind === "bisect" ? step.par : null;
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const step = spec.steps[state.step] ?? spec.steps[0];
+  const { hudStep, hudTurns, hudMistakes, hudPatience } = labels;
+  const { steps } = spec;
+  const step = steps[state.step] ?? steps[0];
   const par = parOf(step);
   const used = state.turns[state.step] ?? 0;
   return compact([
-    { label: labels.hudStep, value: `${Math.min(state.step + 1, spec.steps.length)}/${spec.steps.length}` },
-    par === null ? null : { label: labels.hudTurns, value: `${used}/${par}`, tone: used > par ? "warn" : "default" },
-    { label: labels.hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
-    { label: labels.hudPatience, value: `${state.patience}/${spec.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
+    { label: hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
+    par === null ? null : { label: hudTurns, value: `${used}/${par}`, tone: used > par ? "warn" : "default" },
+    { label: hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
+    { label: hudPatience, value: `${state.patience}/${spec.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
   ] satisfies (HudItem | null)[]);
 }

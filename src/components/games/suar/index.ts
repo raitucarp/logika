@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import { createTweener } from "../engine";
 import type { GameContext, GameModule, IsoStage, StagePointer } from "../engine";
 import { createController } from "./controller";
@@ -18,52 +19,60 @@ import { createWatch } from "./watch";
 import type { Labels, Spec } from "./types";
 
 /** The canvas shape; a tall canvas stays tall a little past the line, so a resize hovering on it does not rebuild over and over. */
-const shapeNow = (stage: IsoStage, was: Shape | null = null) => {
-  const { clientWidth: w, clientHeight: h } = stage.canvas;
+const shapeNow = ({ canvas }: IsoStage, was: Shape | null = null) => {
+  const { clientWidth: w, clientHeight: h } = canvas;
   return w > 0 && h > 0 ? shapeOf(w, h, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
 };
 
 interface Session {
-  dispose: () => void;
-  onPointer: (p: StagePointer) => void;
-  onKey: (key: string) => boolean;
+  readonly dispose: () => void;
+  readonly onPointer: (pointer: StagePointer) => void;
+  readonly onKey: (key: string) => boolean;
 }
 
 /** One build of the night (for one canvas shape) playing the shared session state; `fresh` is false after a rebuild. */
-function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>, state: SessionState, shape: Shape, fresh: boolean): Session {
-  const spec = level.spec;
-  const life = { alive: true };
+function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>, state: SessionState, shape: Shape, isFresh: boolean): Session {
+  const { spec } = level;
+  const life = { isAlive: true };
   const plan = bestPlan(spec, labels, shape, measure);
   const tween = createTweener(stage);
   const scene = buildScene(stage, plan, spec, labels, state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, alive: () => life.alive });
+  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, alive: () => life.isAlive });
   const edit = createEdit(flow);
   const watch = createWatch(flow);
   const fleet = createFleet(flow, watch);
-  const ctl = createController(flow, edit, watch);
-  const input = createInput(stage, flow, ctl, edit, watch);
+  const controller = createController(flow, edit, watch);
+  const input = createInput(stage, flow, controller, edit, watch);
   const framer = createFramer(stage, plan.box);
   framer.fit();
-  const intro = state.phase === "edit" ? labels.editIntro : spec.rule ? labels.ruleIntro : fill(labels.watchIntro, { list: domText(spec, labels, pairsOf(flow.truth)) });
-  if (fresh) flow.toast(intro, "info");
+  const intro = match(state)
+    .when(() => state.phase === "edit", () => labels.editIntro)
+    .when(() => spec.rule, () => labels.ruleIntro)
+    .otherwise(() => fill(labels.watchIntro, { list: domText(spec, labels, pairsOf(flow.truth)) }));
+  if (isFresh) flow.toast(intro, "info");
   flow.changed();
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     framer.fit();
-    fleet.advance(dt);
+    fleet.advance(deltaSeconds);
     flow.view.frame();
-    scene.tick(dt, elapsed);
+    scene.tick(deltaSeconds, elapsed);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },
     onPointer: input.onPointer,
     onKey: input.onKey,
   };
+}
+
+interface SuarGameHeld {
+  shape: Shape;
+  session: Session | null;
 }
 
 /**
@@ -83,11 +92,11 @@ export const suarGame: GameModule<Spec, Labels> = (game) => {
   const { stage, level } = game;
   const state = createState(level.spec);
   const restore = nightFall(stage);
-  const held = { shape: shapeNow(stage), session: null as Session | null };
+  const held: SuarGameHeld = { shape: shapeNow(stage), session: null };
   held.session = startSession(game, state, held.shape, true);
   const stopWatch = stage.onFrame(() => {
     const shape = shapeNow(stage, held.shape);
-    if (shape === held.shape || state.done) return;
+    if (shape === held.shape || state.isDone) return;
     held.session?.dispose();
     stage.clearRoot();
     state.hover = null;
@@ -101,7 +110,7 @@ export const suarGame: GameModule<Spec, Labels> = (game) => {
       held.session?.dispose();
       restore();
     },
-    onPointer: (p) => held.session?.onPointer(p),
-    onKey: (k) => held.session?.onKey(k) ?? false,
+    onPointer: (pointer) => held.session?.onPointer(pointer),
+    onKey: (key) => held.session?.onKey(key) ?? false,
   };
 };

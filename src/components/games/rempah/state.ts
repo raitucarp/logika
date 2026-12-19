@@ -9,14 +9,14 @@ import type { Goods, Labels, Pair, Phase, Spec } from "./types";
 
 /** What a pointer (or the keyboard) can point at. */
 export interface Target {
-  harbour?: string;
-  card?: number;
-  report?: number;
-  submit?: boolean;
+  readonly harbour?: string;
+  readonly card?: number;
+  readonly report?: number;
+  readonly submit?: boolean;
   /** Sheet a board tab turns to (tall canvases: the ledger pages, then the orders). */
-  tab?: number;
+  readonly tab?: number;
   /** A sign that explains itself on hover. */
-  note?: string;
+  readonly note?: string;
 }
 
 export interface SessionState {
@@ -35,12 +35,15 @@ export interface SessionState {
   flagged: number | null;
   hover: Target | null;
   /** The sheet picked with a tab, in the task it was picked in (other tasks show their own sheet first). */
-  tab: { phase: Phase; sheet: number } | null;
-  busy: boolean;
-  done: boolean;
+  tab: { readonly phase: Phase; readonly sheet: number } | null;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
-export const firstPhase = (spec: Spec): Phase => (spec.chart ? "chart" : spec.write ? "write" : "voyage");
+export const firstPhase = ({ chart, write }: Spec): Phase => match(chart)
+  .when(() => chart, () => "chart" as const)
+  .when(() => write, () => "write" as const)
+  .otherwise(() => "voyage" as const);
 
 export const createState = (spec: Spec): SessionState => ({
   phase: firstPhase(spec),
@@ -54,42 +57,44 @@ export const createState = (spec: Spec): SessionState => ({
   flagged: null,
   hover: null,
   tab: null,
-  busy: false,
-  done: false,
+  isBusy: false,
+  isDone: false,
 });
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.harbour === b.harbour && a.card === b.card && a.report === b.report && a.submit === b.submit && a.tab === b.tab && a.note === b.note;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.harbour === otherTarget.harbour && target.card === otherTarget.card && target.report === otherTarget.report && target.submit === otherTarget.submit && target.tab === otherTarget.tab && target.note === otherTarget.note;
 
-export const goodsName = (labels: Labels, g: Goods) => labels[`goods${upperFirst(g) as Capitalize<Goods>}`];
+export const goodsName = (labels: Labels, goods: Goods) => labels[`goods${upperFirst(goods)}`];
 
-const phaseName = (labels: Labels, phase: Phase) =>
+const phaseName = ({ phaseChart, phaseWrite, phaseVoyage }: Labels, phase: Phase) =>
   match(phase)
-    .with("chart", () => labels.phaseChart)
-    .with("write", () => labels.phaseWrite)
-    .with("voyage", () => labels.phaseVoyage)
+    .with("chart", () => phaseChart)
+    .with("write", () => phaseWrite)
+    .with("voyage", () => phaseVoyage)
     .exhaustive();
 
 /** HUD chips: the task, then what that task counts. */
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const v = state.voyage;
-  const settled = spec.orders.length - pending(spec, v).length;
-  const warn: HudItem = { label: labels.hudWarnings, value: `${state.warnings}/${spec.warnings}`, tone: state.warnings <= 1 ? "bad" : "default" };
-  const phase: HudItem = { label: labels.hudPhase, value: phaseName(labels, state.phase) };
+  const { hudWarnings, hudPhase, hudCharted, hudFrom, none, hudDay, hudWater, hudOrders, hudCargo, hudPar } = labels;
+  const { orders, lanes, deadline, water, par } = spec;
+  const { voyage } = state;
+  const settled = orders.length - pending(spec, voyage).length;
+  const warn: HudItem = { label: hudWarnings, value: `${state.warnings}/${spec.warnings}`, tone: state.warnings <= 1 ? "bad" : "default" };
+  const phase: HudItem = { label: hudPhase, value: phaseName(labels, state.phase) };
   const rest = match(state.phase)
     .with("chart", () => [
-      { label: labels.hudCharted, value: `${state.charted.length}/${spec.lanes.length}`, tone: "good" as const },
-      { label: labels.hudFrom, value: state.from ?? labels.none, tone: state.from ? ("good" as const) : ("default" as const) },
+      { label: hudCharted, value: `${state.charted.length}/${lanes.length}`, tone: "good" as const },
+      { label: hudFrom, value: state.from ?? none, tone: state.from ? ("good" as const) : ("default" as const) },
       warn,
     ])
     .with("write", () => [warn])
     .with("voyage", () =>
       compact([
-        { label: labels.hudDay, value: `${v.day}/${spec.deadline}`, tone: v.day >= spec.deadline - 1 ? ("warn" as const) : ("default" as const) },
-        { label: labels.hudWater, value: `${v.water}/${spec.water}`, tone: v.water <= 1 ? ("bad" as const) : ("default" as const) },
-        { label: labels.hudOrders, value: `${settled}/${spec.orders.length}`, tone: "good" as const },
-        { label: labels.hudCargo, value: v.cargo.length ? join(map(v.cargo, (g) => goodsName(labels, g)), ", ") : labels.none },
-        { label: labels.hudPar, value: String(spec.par) },
+        { label: hudDay, value: `${voyage.day}/${deadline}`, tone: voyage.day >= deadline - 1 ? ("warn" as const) : ("default" as const) },
+        { label: hudWater, value: `${voyage.water}/${water}`, tone: voyage.water <= 1 ? ("bad" as const) : ("default" as const) },
+        { label: hudOrders, value: `${settled}/${orders.length}`, tone: "good" as const },
+        { label: hudCargo, value: voyage.cargo.length ? join(map(voyage.cargo, (g) => goodsName(labels, g)), ", ") : none },
+        { label: hudPar, value: String(par) },
       ])
     )
     .exhaustive();

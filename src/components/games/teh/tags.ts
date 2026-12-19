@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { match } from "ts-pattern";
 import type { GamePalette } from "../engine";
 import { addAll } from "@/lib/three-add";
 import { SIZE, SY, SZ } from "./plan";
@@ -12,27 +13,38 @@ import { label, retext } from "./sprites";
 
 export type HoverTone = "new" | "old" | "no";
 
+interface LastState {
+  hover: string;
+  tone: HoverTone;
+  lo: string;
+  hi: string;
+}
+
 export function buildTags(palette: GamePalette) {
+  const { ink, paper, sage, gold, soga, nila } = palette;
   const scale = { k: 1 };
   const hoverLook = (tone: HoverTone) => ({
-    color: palette.ink,
-    background: palette.paper,
-    border: tone === "old" ? palette.sage : tone === "new" ? palette.gold : palette.soga,
+    color: ink,
+    background: paper,
+    border: match(tone)
+      .with("old", () => sage)
+      .with("new", () => gold)
+      .otherwise(() => soga),
     size: SIZE.hover * scale.k,
   });
-  const boundLook = (color: string) => ({ color: palette.paper, background: color, border: palette.ink, size: SIZE.bound * scale.k });
+  const boundLook = (color: string) => ({ color: paper, background: color, border: ink, size: SIZE.bound * scale.k });
   const hover = label(" ", hoverLook("new"));
-  const lo = label(" ", boundLook(palette.nila));
-  const hi = label(" ", boundLook(palette.soga));
-  [hover, lo, hi].forEach((s) => {
-    s.visible = false;
+  const otherSprite = label(" ", boundLook(nila));
+  const hi = label(" ", boundLook(soga));
+  [hover, otherSprite, hi].forEach((sprite) => {
+    sprite.visible = false;
   });
   hover.renderOrder = 9;
-  const group = addAll(new THREE.Group(), lo, hi, hover);
-  const last = { hover: "", tone: "new" as HoverTone, lo: "", hi: "" };
+  const group = addAll(new THREE.Group(), otherSprite, hi, hover);
+  const last: LastState = { hover: "", tone: "new", lo: "", hi: "" };
 
   /** The tag over a bush at site point (x, z), or none. */
-  const showHover = (at: { x: number; z: number } | null, text: string, tone: HoverTone) => {
+  const showHover = (at: { readonly x: number; readonly z: number } | null, text: string, tone: HoverTone) => {
     hover.visible = !!at;
     if (!at) return;
     if (text !== last.hover || tone !== last.tone) retext(hover, text, hoverLook(tone));
@@ -40,7 +52,7 @@ export function buildTags(palette: GamePalette) {
     hover.position.set(at.x, 0.62 + (SIZE.hover * scale.k) / 2, at.z);
   };
 
-  const showBound = (sprite: THREE.Sprite, key: "lo" | "hi", color: string, at: { x: number; z: number } | null, text: string) => {
+  const showBound = (sprite: THREE.Sprite, key: "lo" | "hi", color: string, at: { readonly x: number; readonly z: number } | null, text: string) => {
     sprite.visible = !!at;
     if (!at) return;
     if (text !== last[key]) retext(sprite, text, boundLook(color));
@@ -50,18 +62,18 @@ export function buildTags(palette: GamePalette) {
 
   /** Lifts the tag that shows higher on screen until the two tags no longer overlap. */
   const separate = () => {
-    const sy = (s: THREE.Sprite) => SY * s.position.y - SZ * s.position.z;
-    const [low, high] = sy(lo) <= sy(hi) ? [lo, hi] : [hi, lo];
-    const apart = Math.abs(lo.position.x - hi.position.x) >= (lo.scale.x + hi.scale.x) / 2 + 0.05;
+    const sy = ({ position }: THREE.Sprite) => SY * position.y - SZ * position.z;
+    const [low, high] = sy(otherSprite) <= sy(hi) ? [otherSprite, hi] : [hi, otherSprite];
+    const isApart = Math.abs(otherSprite.position.x - hi.position.x) >= (otherSprite.scale.x + hi.scale.x) / 2 + 0.05;
     const gap = sy(high) - sy(low);
     const need = (low.scale.y + high.scale.y) / 2 + 0.05;
-    if (!apart && gap < need) high.position.y += (need - gap) / SY;
+    if (!isApart && gap < need) high.position.y += (need - gap) / SY;
   };
 
   /** The names of the bound lines (null hides them). */
-  const showBounds = (b: { lo: { x: number; z: number }; hi: { x: number; z: number }; loText: string; hiText: string } | null) => {
-    showBound(lo, "lo", palette.nila, b?.lo ?? null, b?.loText ?? "");
-    showBound(hi, "hi", palette.soga, b?.hi ?? null, b?.hiText ?? "");
+  const showBounds = (b: { readonly lo: { readonly x: number; readonly z: number }; readonly hi: { readonly x: number; readonly z: number }; readonly loText: string; readonly hiText: string } | null) => {
+    showBound(otherSprite, "lo", nila, b?.lo ?? null, b?.loText ?? "");
+    showBound(hi, "hi", soga, b?.hi ?? null, b?.hiText ?? "");
     if (b) separate();
   };
 

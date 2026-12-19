@@ -7,50 +7,50 @@ import type { Target } from "./state";
 import { fill, listOf, startValue } from "./text";
 
 /** The hover note of whatever the pointer reaches: pieces, steps, buttons, ribbon chips, doors and the stair. */
-export function createNotes(f: Flow) {
-  const { labels, state, spec } = f;
+export function createNotes(flow: Flow) {
+  const { labels, state, spec } = flow;
 
   const doorNote = (door: number) => {
     const target = houseTarget(spec, state);
-    const invited = !!target && member(target, door);
+    const isInvited = !!target && member(target, door);
     const turn = state.turns[door];
     const called = turn !== undefined ? fill(labels.doorCalled, { n: turn }) : labels.doorUncalled;
-    return fill(labels.noteDoor, { x: doorText(door), state: `${invited ? labels.doorInvited : labels.doorNot}, ${called}` });
+    return fill(labels.noteDoor, { x: doorText(door), state: `${isInvited ? labels.doorInvited : labels.doorNot}, ${called}` });
   };
 
-  const chipNote = (i: number) => {
-    const r = f.round();
-    if (r.kind === "judge") {
-      const call = r.calls[i];
-      return call === undefined ? null : fill(labels.noteChipJudge, { n: (r.turnFrom ?? 1) + i, x: call });
+  const chipNote = (index: number) => {
+    const round = flow.round();
+    if (round.kind === "judge") {
+      const call = round.calls[index];
+      return call === undefined ? null : fill(labels.noteChipJudge, { n: (round.turnFrom ?? 1) + index, x: call });
     }
-    const chip = state.chips[i];
+    const chip = state.chips[index];
     if (!chip) return null;
-    if (chip.door === null) return fill(labels.noteChipHush, { n: i + 1 });
-    return fill(labels.noteChip, { n: i + 1, x: doorText(chip.door), xm: chip.door });
+    if (chip.door === null) return fill(labels.noteChipHush, { n: index + 1 });
+    return fill(labels.noteChip, { n: index + 1, x: doorText(chip.door), xm: chip.door });
   };
 
-  const slotNote = (i: number) => {
-    const tile = find(f.program()?.tiles ?? [], { id: state.program[i] });
-    return tile ? fill(labels.noteSlot, { i: i + 1, note: tile.note }) : fill(labels.noteSlotEmpty, { i: i + 1 });
+  const slotNote = (index: number) => {
+    const tile = find(flow.program()?.tiles ?? [], { id: state.program[index] });
+    return tile ? fill(labels.noteSlot, { i: index + 1, note: tile.note }) : fill(labels.noteSlotEmpty, { i: index + 1 });
   };
 
   const startNote = () => {
-    const r = f.program();
-    if (!r) return null;
-    const list = listOf(labels, map(r.starts, (s) => (s === "last" ? labels.sayLast : startValue(labels, s))));
-    return fill(r.startText ? labels.noteStand : labels.noteStart, { list });
+    const programRound = flow.program();
+    if (!programRound) return null;
+    const list = listOf(labels, map(programRound.starts, (start) => (start === "last" ? labels.sayLast : startValue(labels, start))));
+    return fill(programRound.startText ? labels.noteStand : labels.noteStart, { list });
   };
 
   const optionNote = (k: number) => {
-    const q = state.ask;
-    return q && q.options[k] !== undefined ? fill(labels.noteOption, { x: doorText(q.door), n: q.options[k] }) : null;
+    const { ask } = state;
+    return ask && ask.options[k] !== undefined ? fill(labels.noteOption, { x: doorText(ask.door), n: ask.options[k] }) : null;
   };
 
-  const noteFor = (t: Target): string | null =>
-    match(t)
+  const noteFor = (target: Target): string | null =>
+    match(target)
       .with({ tile: P.string }, ({ tile }) => {
-        const piece = find(f.program()?.tiles ?? [], { id: tile });
+        const piece = find(flow.program()?.tiles ?? [], { id: tile });
         return piece ? fill(labels.noteTile, { note: piece.note }) : null;
       })
       .with({ slot: P.number }, ({ slot }) => slotNote(slot))

@@ -6,38 +6,39 @@ import type { TextSpriteOptions } from "../engine/text-sprite";
 
 /** A camera-facing label drawn over the scene (never hidden behind crates). */
 export function label(text: string, opts: TextSpriteOptions, k = 1) {
-  const s = makeTextSprite(text, opts);
-  s.material.depthTest = false;
-  s.renderOrder = 7;
-  s.userData.base = s.scale.clone();
-  s.userData.k = k;
-  s.scale.multiplyScalar(k);
-  return s;
+  const sprite = makeTextSprite(text, opts);
+  sprite.material.depthTest = false;
+  sprite.renderOrder = 7;
+  sprite.userData.base = sprite.scale.clone();
+  sprite.userData.k = k;
+  sprite.scale.multiplyScalar(k);
+  return sprite;
 }
 
 /** Width of a label at size `size` (measured, then freed). */
 export function measure(text: string, size: number) {
-  const s = makeTextSprite(text, { size });
-  s.material.map?.dispose();
-  s.material.dispose();
-  return s.scale.x;
+  const sprite = makeTextSprite(text, { size });
+  sprite.material.map?.dispose();
+  sprite.material.dispose();
+  return sprite.scale.x;
 }
 
 /** Replace a sprite's text (and look) while keeping its place and text scale. */
 export function retext(sprite: THREE.Sprite, text: string, opts: TextSpriteOptions) {
+  const { userData, scale } = sprite;
   const fresh = makeTextSprite(text, opts);
   sprite.material.map?.dispose();
   sprite.material.dispose();
   sprite.material = fresh.material;
   sprite.material.depthTest = false;
-  sprite.userData.base = fresh.scale.clone();
-  sprite.scale.copy(fresh.scale).multiplyScalar(typeof sprite.userData.k === "number" ? sprite.userData.k : 1);
+  userData.base = fresh.scale.clone();
+  scale.copy(fresh.scale).multiplyScalar(typeof userData.k === "number" ? userData.k : 1);
 }
 
 /** Remove an object and free what it owns (sprites, meshes). */
-export function dropObject(obj: THREE.Object3D) {
-  obj.removeFromParent();
-  obj.traverse((child) => {
+export function dropObject(node: THREE.Object3D) {
+  node.removeFromParent();
+  node.traverse((child) => {
     if (child instanceof THREE.Sprite) {
       child.material.map?.dispose();
       child.material.dispose();
@@ -45,17 +46,17 @@ export function dropObject(obj: THREE.Object3D) {
     if (child instanceof THREE.Mesh) {
       child.geometry.dispose();
       const mats: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
-      mats.forEach((m) => m.dispose());
+      mats.forEach((material) => material.dispose());
     }
   });
 }
 
 /** Invisible but raycastable box (the picker skips only `visible = false`). */
-export function hitBox(w: number, h: number, d: number) {
+export function hitBox(width: number, height: number, depth: number) {
   const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
+    new THREE.BoxGeometry(width, height, depth),
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
   );
-  mesh.position.y = h / 2;
+  mesh.position.y = height / 2;
   return mesh;
 }

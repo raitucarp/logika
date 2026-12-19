@@ -11,27 +11,28 @@ import type { Labels, Spec, Step } from "./types";
 export const fill = (template: string, vars: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
 
-export const claimVars = (c: Claim) => ({
-  m: c.m,
-  n: c.n,
-  o: overlapArea(c),
-  b: bareArea(c),
-  os: 2 * c.n - c.m,
-  bs: c.m - c.n,
-  mm: c.m * c.m,
-  nn: c.n * c.n,
-  nn2: 2 * c.n * c.n,
-  r: c.m / 2,
+export const claimVars = (claim: Claim) => ({
+  m: claim.m,
+  n: claim.n,
+  o: overlapArea(claim),
+  b: bareArea(claim),
+  os: 2 * claim.n - claim.m,
+  bs: claim.m - claim.n,
+  mm: claim.m * claim.m,
+  nn: claim.n * claim.n,
+  nn2: 2 * claim.n * claim.n,
+  r: claim.m / 2,
 });
 
-export const claimSign = (labels: Labels, c: Claim) => fill(labels.claimSign, claimVars(c));
-export const countSign = (labels: Labels, c: Claim) => fill(labels.countSign, claimVars(c));
+export const claimSign = ({ claimSign }: Labels, claim: Claim) => fill(claimSign, claimVars(claim));
+export const countSign = ({ countSign }: Labels, claim: Claim) => fill(countSign, claimVars(claim));
 
 /** Three claims to guess from before a cut: the right one, its flip, and a near miss. */
-export function guesses(c: Claim): string[] {
-  const o = 2 * c.n - c.m;
-  const b = c.m - c.n;
-  const all = uniq([`${o}/${b}`, `${b}/${o}`, `${c.n}/${b}`, `${b}/${c.n}`]);
+export function guesses(claim: Claim): string[] {
+  const { n, m } = claim;
+  const o = 2 * n - m;
+  const b = m - n;
+  const all = uniq([`${o}/${b}`, `${b}/${o}`, `${n}/${b}`, `${b}/${n}`]);
   return sortBy(take(all, 3), (id) => {
     const [p, q] = id.split("/").map(Number);
     return p / q;
@@ -41,38 +42,40 @@ export function guesses(c: Claim): string[] {
 const tools = (labels: Labels, ids: ("below" | "above" | "test" | "flag")[]) => map(ids, (t) => ({ id: `tool:${t}`, text: labels.tool[t] }));
 
 /** The plaques a step shows in a given state. */
-export function plaquesOf(labels: Labels, step: Step, state: Pick<SessionState, "claim" | "guessed">): PlaqueItem[] {
+export function plaquesOf(labels: Labels, step: Step, state: Pick<SessionState, "claim" | "isGuessed">): PlaqueItem[] {
+  const { guessPlaque, pickOverlap, pickBare, pairFloor, pairPanel, halve, goldPlaque } = labels;
   return match(step)
     .with({ kind: "lay" }, () => [])
-    .with({ kind: "compare" }, () => map(VERDICTS, (v) => ({ id: `verdict:${v}`, text: labels.verdict[v] })))
-    .with({ kind: "descend" }, (s) =>
-      s.predict && !state.guessed && !atBottom(state.claim)
-        ? map(guesses(state.claim), (id) => ({ id: `guess:${id}`, text: fill(labels.guessPlaque, { claim: id }) }))
+    .with({ kind: "compare" }, () => map(VERDICTS, (verdict) => ({ id: `verdict:${verdict}`, text: labels.verdict[verdict] })))
+    .with({ kind: "descend" }, ({ predict }) =>
+      predict && !state.isGuessed && !atBottom(state.claim)
+        ? map(guesses(state.claim), (id) => ({ id: `guess:${id}`, text: fill(guessPlaque, { claim: id }) }))
         : [
-            { id: "pick:overlap", text: labels.pickOverlap },
-            { id: "pick:bare", text: labels.pickBare },
+            { id: "pick:overlap", text: pickOverlap },
+            { id: "pick:bare", text: pickBare },
           ]
     )
     .with({ kind: "parity" }, () => [
-      { id: "par:floor", text: labels.pairFloor },
-      { id: "par:panel", text: labels.pairPanel },
-      { id: "par:halve", text: labels.halve },
+      { id: "par:floor", text: pairFloor },
+      { id: "par:panel", text: pairPanel },
+      { id: "par:halve", text: halve },
     ])
     .with({ kind: "sort" }, () => tools(labels, ["below", "above", "test"]))
     .with({ kind: "least" }, () => tools(labels, ["flag", "test"]))
-    .with({ kind: "choice" }, (s) => map(s.options, (text, i) => ({ id: `opt:${i}`, text })))
-    .with({ kind: "fill" }, () => [{ id: "fill:gold", text: labels.goldPlaque }])
+    .with({ kind: "choice" }, ({ options }) => map(options, (text, index) => ({ id: `opt:${index}`, text })))
+    .with({ kind: "fill" }, () => [{ id: "fill:gold", text: goldPlaque }])
     .exhaustive();
 }
 
 /** Every plaque set the level may show (for the layout), with the claim each descent passes. */
 export function allPlaqueSets(labels: Labels, spec: Spec): { step: number; items: PlaqueItem[] }[] {
-  const claims = spec.steps.reduce((acc: Claim[], s, i) => [...acc, s.kind === "lay" ? parseClaim(s.claim) : (acc[i - 1] ?? { m: 3, n: 2 })], []);
-  const chain = (c: Claim, left: number): Claim[] => (atBottom(c) || left <= 0 ? [c] : [c, ...chain(nextClaim(c), left - 1)]);
-  return flatMap(spec.steps, (s, i) =>
-    s.kind === "descend"
-      ? flatMap(chain(claims[i], 30), (c) => map([false, true], (guessed) => ({ step: i, items: plaquesOf(labels, s, { claim: c, guessed }) })))
-      : [{ step: i, items: plaquesOf(labels, s, { claim: claims[i], guessed: false }) }]
+  const { steps } = spec;
+  const claims = steps.reduce((acc: Claim[], step, index) => [...acc, step.kind === "lay" ? parseClaim(step.claim) : (acc[index - 1] ?? { m: 3, n: 2 })], []);
+  const chain = (claim: Claim, left: number): Claim[] => (atBottom(claim) || left <= 0 ? [claim] : [claim, ...chain(nextClaim(claim), left - 1)]);
+  return flatMap(steps, (step, index) =>
+    step.kind === "descend"
+      ? flatMap(chain(claims[index], 30), (claim) => map([false, true], (isGuessed) => ({ step: index, items: plaquesOf(labels, step, { claim, isGuessed }) })))
+      : [{ step: index, items: plaquesOf(labels, step, { claim: claims[index], isGuessed: false }) }]
   );
 }
 

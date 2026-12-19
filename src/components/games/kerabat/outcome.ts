@@ -10,39 +10,39 @@ import type { Labels, Spec } from "./types";
 /** Toasts, mistakes and how a level ends (short waits so the result comes quickly). */
 
 export interface OutcomeDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
-export function createOutcome(d: OutcomeDeps) {
-  const { stage, tween, spec, labels, scene, state } = d;
-  const toast = (text: string, tone: "good" | "bad" | "info") => d.emit({ type: "toast", text, tone });
+export function createOutcome(outcomeDeps: OutcomeDeps) {
+  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = outcomeDeps;
+  const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
 
   const end = async (event: GameEvent, wait: number) => {
-    state.done = true;
+    state.isDone = true;
     state.sel = null;
-    d.refresh();
+    refresh();
     await tween.wait(wait);
-    if (d.alive()) d.emit(event);
+    if (alive()) emit(event);
   };
 
   const lose = (reason: string, wait = 0.8) => {
-    if (state.done) return;
+    if (state.isDone) return;
     shake(stage, 0.12, 0.35);
     void end({ type: "lose", reason }, wait);
   };
 
   const win = () => {
-    if (state.done) return;
-    scene.houses.forEach((h, i) => {
-      if (state.houses[i]) burst(stage, h.group.position.clone().setY(1.9), stage.palette.gold, 16);
+    if (state.isDone) return;
+    scene.houses.forEach(({ group }, index) => {
+      if (state.houses[index]) burst(stage, group.position.clone().setY(1.9), stage.palette.gold, 16);
     });
     const stars = starsFor(state.mistakes, state.moves, spec.par);
     void end({ type: "win", stars, note: fill(labels.winNote, { mistakes: state.mistakes, moves: state.moves, par: spec.par }) }, 0.9);
@@ -54,7 +54,7 @@ export function createOutcome(d: OutcomeDeps) {
     state.why.set("elder", why);
     shake(stage, 0.1, 0.3);
     toast(why, "bad");
-    d.refresh();
+    refresh();
     if (state.chances <= 0) lose(fill(labels.loseChances, { why }), 1.1);
   };
 

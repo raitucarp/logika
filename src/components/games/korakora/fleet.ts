@@ -19,24 +19,28 @@ import type { Isle, Spec } from "./types";
 export const keyOf = (isle: Isle, id: string) => `${isle}:${id}`;
 
 export interface Pose {
-  x: number;
-  z: number;
-  look: BoatLook;
+  readonly x: number;
+  readonly z: number;
+  readonly look: BoatLook;
   /** Sail toward the pose and vanish there (a berth beyond the drawn quay). */
-  exit?: boolean;
+  readonly isExit?: boolean;
 }
 
 export function makeFleet(spec: Spec, plan: Plan, palette: GamePalette) {
+  const { ink, paper, inkSoft } = palette;
+  const { W } = plan;
+  const { a, b } = spec;
   const group = new THREE.Group();
   const boats = new Map<string, Boat>();
   const tags = new Map<string, THREE.Sprite>();
   const poses = new Map<string, Pose | null>();
-  (["a", "b"] as Isle[]).forEach((isle) => {
-    const fleet = isle === "a" ? spec.a : spec.b;
+  const isles: Isle[] = ["a", "b"];
+  isles.forEach((isle) => {
+    const fleet = isle === "a" ? a : b;
     fleet.items.forEach((id) => {
       const boat = makeBoat(isle, id, sizeOf(fleet, id), palette, plan.k);
       boat.group.visible = false;
-      const tag = label(" ", { color: palette.ink, background: palette.paper, border: palette.inkSoft, size: SIZE.label });
+      const tag = label(" ", { color: ink, background: paper, border: inkSoft, size: SIZE.label });
       tag.scale.multiplyScalar(plan.k);
       tag.userData.k = plan.k;
       tag.visible = false;
@@ -47,10 +51,10 @@ export function makeFleet(spec: Spec, plan: Plan, palette: GamePalette) {
   });
   const ghostMat = makeRisoMaterial({ color: "#6e3b1f", halftone: 0.3, transparent: true, opacity: 0.3 });
   const ghostGeo = new THREE.BoxGeometry(0.26, 0.1, hullOf(1));
-  const ghosts = { a: map(range(plan.W), () => new THREE.Mesh(ghostGeo, ghostMat)), b: map(range(plan.W), () => new THREE.Mesh(ghostGeo, ghostMat)) };
-  [...ghosts.a, ...ghosts.b].forEach((g) => {
-    g.visible = false;
-    group.add(g);
+  const ghosts = { a: map(range(W), () => new THREE.Mesh(ghostGeo, ghostMat)), b: map(range(W), () => new THREE.Mesh(ghostGeo, ghostMat)) };
+  [...ghosts.a, ...ghosts.b].forEach((mesh) => {
+    mesh.visible = false;
+    group.add(mesh);
   });
 
   /** Pose a boat (null hides it). A hidden boat appears at its pose instead of gliding there. */
@@ -61,11 +65,11 @@ export function makeFleet(spec: Spec, plan: Plan, palette: GamePalette) {
     poses.set(key, pose);
     if (!pose) return void (boat.group.visible = false);
     boat.setLook(pose.look);
-    if (!boat.group.visible && !pose.exit) {
+    if (!boat.group.visible && !pose.isExit) {
       boat.group.position.set(pose.x, 0, pose.z);
       boat.group.visible = true;
     }
-    if (!was && pose.exit) boat.group.visible = false;
+    if (!was && pose.isExit) boat.group.visible = false;
   };
 
   const setText = (key: string, text: string) => boats.get(key)?.setText(text);
@@ -78,28 +82,29 @@ export function makeFleet(spec: Spec, plan: Plan, palette: GamePalette) {
     if (text === null) return;
     if (tag.userData.text !== text) {
       tag.userData.text = text;
-      retext(tag, text, { color: palette.ink, background: palette.paper, border: palette.inkSoft, size: SIZE.label });
+      retext(tag, text, { color: ink, background: paper, border: inkSoft, size: SIZE.label });
     }
     tag.position.set(x, LABEL_Y - 0.15, z);
   };
 
   const setGhost = (isle: Isle, slot: number, x: number | null, z: number) => {
-    const g = ghosts[isle][slot];
-    if (!g) return;
-    g.visible = x !== null;
-    g.position.set(x ?? 0, 0, z);
+    const mesh = ghosts[isle][slot];
+    if (!mesh) return;
+    mesh.visible = x !== null;
+    mesh.position.set(x ?? 0, 0, z);
   };
 
-  const tick = (dt: number, elapsed: number) =>
+  const tick = (deltaSeconds: number, elapsed: number) =>
     boats.forEach((boat, key) => {
+      const { group } = boat;
       const pose = poses.get(key);
       boat.pose(elapsed);
-      if (!pose || !boat.group.visible) return;
-      const p = boat.group.position;
-      const ease = 1 - Math.exp(-dt * 2.6);
-      p.x += (pose.x - p.x) * ease;
-      p.z += (pose.z - p.z) * ease;
-      if (pose.exit && Math.hypot(pose.x - p.x, pose.z - p.z) < 0.25) boat.group.visible = false;
+      if (!pose || !group.visible) return;
+      const { position } = group;
+      const ease = 1 - Math.exp(-deltaSeconds * 2.6);
+      position.x += (pose.x - position.x) * ease;
+      position.z += (pose.z - position.z) * ease;
+      if (pose.isExit && Math.hypot(pose.x - position.x, pose.z - position.z) < 0.25) group.visible = false;
     });
 
   return { group, boats, setPose, setText, setTag, setGhost, tick };

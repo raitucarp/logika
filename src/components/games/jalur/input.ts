@@ -9,8 +9,8 @@ import { sameTarget, type SessionState, type Target } from "./state";
 import type { Labels } from "./types";
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (fn: () => unknown) => () => {
-  fn();
+const handled = (action: () => unknown) => () => {
+  action();
   return true;
 };
 
@@ -20,18 +20,18 @@ const handled = (fn: () => unknown) => () => {
  * confirms, H halves, T divides by three, + adds one, K answers "empty
  * seat", the arrow keys (and the page keys or rafts) turn the jalur's page.
  */
-export function createInput(stage: IsoStage, state: SessionState, labels: Labels, deps: { flow: Flow; boarding: Boarding; calls: Calls; scene: Scene; onHover: () => void }) {
-  const { flow, boarding, calls } = deps;
-  const targetAt = (p: StagePointer): Target | null => {
-    const hit = stage.pick(p.clientX, p.clientY);
+export function createInput(stage: IsoStage, state: SessionState, labels: Labels, deps: { readonly flow: Flow; readonly boarding: Boarding; readonly calls: Calls; readonly scene: Scene; readonly onHover: () => void }) {
+  const { flow, boarding, calls, scene, onHover } = deps;
+  const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
+    const hit = stage.pick(clientX, clientY);
     // Hidden keys (helpers this level does not use) are not targets.
     if (!hit || !hit.visible) return null;
     return { slot: hit.userData.slot, cell: hit.userData.cell, key: hit.userData.key, button: hit.userData.button };
   };
 
-  const page = (dir: -1 | 1) => {
-    if (state.done) return;
-    turnPage(state, deps.scene, dir);
+  const page = (direction: -1 | 1) => {
+    if (state.isDone) return;
+    turnPage(state, scene, direction);
     flow.sync();
   };
 
@@ -41,27 +41,27 @@ export function createInput(stage: IsoStage, state: SessionState, labels: Labels
     boarding.seatAt(state.offset + slot + 1);
   };
 
-  const tap = (t: Target | null) =>
-    match(t ?? {})
+  const tap = (target: Target | null) =>
+    match(target ?? {})
       .with({ button: "prev" }, () => page(-1))
       .with({ button: "next" }, () => page(1))
       .with({ key: "prev" }, () => page(-1))
       .with({ key: "next" }, () => page(1))
-      .when((x) => typeof x.slot === "number", (x) => clickSeat(x.slot ?? 0))
-      .when((x) => typeof x.cell === "string", (x) => calls.pickCell(x.cell ?? ""))
-      .when((x) => typeof x.key === "string", (x) => calls.key(x.key ?? "ok"))
+      .when(({ slot }) => typeof slot === "number", ({ slot }) => clickSeat(slot ?? 0))
+      .when(({ cell }) => typeof cell === "string", ({ cell }) => calls.pickCell(cell ?? ""))
+      .when(({ key }) => typeof key === "string", ({ key }) => calls.key(key ?? "ok"))
       .otherwise(() => undefined);
 
-  const onPointer = (p: StagePointer) => {
-    if (state.done) return;
-    const t = targetAt(p);
-    match(p.kind)
+  const onPointer = (pointer: StagePointer) => {
+    if (state.isDone) return;
+    const target = targetAt(pointer);
+    match(pointer.kind)
       .with("move", () => {
-        if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
-        state.hover = t;
-        deps.onHover();
+        if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
+        state.hover = target;
+        onHover();
       })
-      .with("down", () => tap(t))
+      .with("down", () => tap(target))
       .with("up", () => undefined)
       .exhaustive();
   };
@@ -69,9 +69,9 @@ export function createInput(stage: IsoStage, state: SessionState, labels: Labels
   const press = (id: KeyId) => handled(() => calls.key(id));
 
   const onKey = (key: string) => {
-    if (state.done) return false;
+    if (state.isDone) return false;
     return match(key.toLowerCase())
-      .when((k) => /^[0-9]$/.test(k), (k) => press(k as KeyId)())
+      .when((pressedKey) => /^[0-9]$/.test(pressedKey), (pressedKey) => press(pressedKey as KeyId)())
       .with(",", ".", press("comma"))
       .with("backspace", press("back"))
       .with("enter", press("ok"))

@@ -13,22 +13,22 @@ export const hasGlyph = (key: string | undefined): key is string => !!key && key
 const FONT = "'Plus Jakarta Sans', system-ui, sans-serif";
 
 /** Strokes of a glyph (or the sign's name) into a square of side `s` at (x, y). */
-function drawGlyph(c: Pen, key: string | undefined, text: string, x: number, y: number, s: number, ink: string) {
-  c.save();
-  c.translate(x, y);
-  c.strokeStyle = c.fillStyle = ink;
-  c.lineCap = c.lineJoin = "round";
+function drawGlyph(pen: Pen, key: string | undefined, text: string, x: number, y: number, s: number, ink: string) {
+  pen.save();
+  pen.translate(x, y);
+  pen.strokeStyle = pen.fillStyle = ink;
+  pen.lineCap = pen.lineJoin = "round";
   if (hasGlyph(key)) {
-    c.scale(s / 100, s / 100);
-    c.lineWidth = 9;
-    GLYPHS[key].forEach((stroke) => stroke(c));
+    pen.scale(s / 100, s / 100);
+    pen.lineWidth = 9;
+    GLYPHS[key].forEach((stroke) => stroke(pen));
   } else {
-    c.font = `800 ${Math.round(s * (text.length > 2 ? 0.42 : 0.62))}px ${FONT}`;
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillText(text, s / 2, s / 2 + s * 0.04);
+    pen.font = `800 ${Math.round(s * (text.length > 2 ? 0.42 : 0.62))}px ${FONT}`;
+    pen.textAlign = "center";
+    pen.textBaseline = "middle";
+    pen.fillText(text, s / 2, s / 2 + s * 0.04);
   }
-  c.restore();
+  pen.restore();
 }
 
 function spriteOf(canvas: HTMLCanvasElement, height: number) {
@@ -41,32 +41,32 @@ function spriteOf(canvas: HTMLCanvasElement, height: number) {
   return sprite;
 }
 
-function paper(c: Pen, w: number, h: number, fill: string, border: string, r: number) {
-  c.fillStyle = fill;
-  c.strokeStyle = border;
-  c.lineWidth = 7;
-  c.beginPath();
-  c.roundRect(5, 5, w - 10, h - 10, r);
-  c.fill();
-  c.stroke();
+function paper(pen: Pen, width: number, height: number, fill: string, border: string, row: number) {
+  pen.fillStyle = fill;
+  pen.strokeStyle = border;
+  pen.lineWidth = 7;
+  pen.beginPath();
+  pen.roundRect(5, 5, width - 10, height - 10, row);
+  pen.fill();
+  pen.stroke();
 }
 
 /** A sign's tile: its glyph on palm-leaf paper, framed in the sign's own ink. */
-export function makeGlyphTile(key: string | undefined, text: string, size: number, look: { paper: string; ink: string; frame: string }) {
+export function makeGlyphTile(key: string | undefined, text: string, size: number, look: { readonly paper: string; readonly ink: string; readonly frame: string }) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 160;
-  const c = canvas.getContext("2d");
-  if (c) {
-    paper(c, 160, 160, look.paper, look.frame, 26);
-    drawGlyph(c, key, text, 22, 22, 116, look.ink);
+  const context = canvas.getContext("2d");
+  if (context) {
+    paper(context, 160, 160, look.paper, look.frame, 26);
+    drawGlyph(context, key, text, 22, 22, 116, look.ink);
   }
   return spriteOf(canvas, size);
 }
 
 export interface ChipLook {
-  color: string;
-  background: string;
-  border: string;
+  readonly color: string;
+  readonly background: string;
+  readonly border: string;
 }
 
 /**
@@ -74,8 +74,9 @@ export interface ChipLook {
  * (letters are 2/3 of its height). No glyph key: only the text.
  */
 export function makeGlyphChip(key: string | undefined, text: string, size: number, look: ChipLook) {
+  const { background, border, color } = look;
   const fontPx = 64;
-  const h = Math.round(fontPx * 1.5);
+  const height = Math.round(fontPx * 1.5);
   const font = `700 ${fontPx}px ${FONT}`;
   const probe = document.createElement("canvas").getContext("2d");
   if (probe) probe.font = font;
@@ -83,16 +84,16 @@ export function makeGlyphChip(key: string | undefined, text: string, size: numbe
   const glyphW = hasGlyph(key) ? 70 : 0;
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil(textW + glyphW + fontPx * 0.9);
-  canvas.height = h;
-  const c = canvas.getContext("2d");
-  if (c) {
-    paper(c, canvas.width, h, look.background, look.border, h / 2.4);
-    if (glyphW) drawGlyph(c, key, text, fontPx * 0.42, (h - 62) / 2, 62, look.color);
-    c.font = font;
-    c.fillStyle = look.color;
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillText(text, (canvas.width + glyphW) / 2, h / 2 + 3);
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (context) {
+    paper(context, canvas.width, height, background, border, height / 2.4);
+    if (glyphW) drawGlyph(context, key, text, fontPx * 0.42, (height - 62) / 2, 62, color);
+    context.font = font;
+    context.fillStyle = color;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(text, (canvas.width + glyphW) / 2, height / 2 + 3);
   }
   return spriteOf(canvas, size);
 }

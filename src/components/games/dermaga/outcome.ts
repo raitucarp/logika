@@ -5,14 +5,14 @@ import type { HudItem } from "../engine";
 import { fill, formatTime, rosterText, starsFor, twinsLeft } from "./rules";
 import type { Crate, World } from "./types";
 
-export function emitHud(w: World) {
-  const { state, labels, spec } = w;
-  const selected = find(w.crates, (c) => c.id === state.selected);
-  const twins = twinsLeft(w.depots);
+export function emitHud(world: World) {
+  const { state, labels, spec, depots, emit } = world;
+  const selected = find(world.crates, ({ id }) => id === state.selected);
+  const twins = twinsLeft(depots);
   const twinItems: HudItem[] = spec.merge
     ? [{ label: labels.hudTwins, value: String(twins), tone: twins > 0 ? "warn" : "good" }]
     : [];
-  w.emit({
+  emit({
     type: "hud",
     items: [
       { label: labels.hudCrates, value: `${state.resolved}/${spec.crates.length}` },
@@ -25,36 +25,37 @@ export function emitHud(w: World) {
 }
 
 /** Take a crate off the belt (it is about to fly somewhere). */
-export function takeCrate(w: World, crate: Crate) {
-  w.crates = w.crates.filter((c) => c !== crate);
-  crate.busy = true;
-  if (w.state.selected === crate.id) w.state.selected = null;
+export function takeCrate(world: World, crate: Crate) {
+  const { state } = world;
+  world.crates = world.crates.filter((candidateCrate) => candidateCrate !== crate);
+  crate.isBusy = true;
+  if (state.selected === crate.id) state.selected = null;
 }
 
 /** A concept mistake: costs a life, shakes the harbour and explains why. */
-export function mistake(w: World, text: string, at?: THREE.Vector3) {
-  const { state } = w;
-  if (state.over) return;
+export function mistake(world: World, text: string, at?: THREE.Vector3) {
+  const { state, stage, emit, labels } = world;
+  if (state.isOver) return;
   state.mistakes += 1;
   state.lives -= 1;
-  shake(w.stage, 0.14, 0.32);
-  if (at) floatText(w.stage, at, "✗", w.stage.palette.soga);
-  w.emit({ type: "toast", text, tone: "bad" });
-  emitHud(w);
+  shake(stage, 0.14, 0.32);
+  if (at) floatText(stage, at, "✗", stage.palette.soga);
+  emit({ type: "toast", text, tone: "bad" });
+  emitHud(world);
   if (state.lives <= 0) {
-    state.over = true;
-    w.emit({ type: "lose", reason: w.labels.loseLives });
+    state.isOver = true;
+    emit({ type: "lose", reason: labels.loseLives });
   }
 }
 
-export const toast = (w: World, text: string, tone: "good" | "bad" | "info") => w.emit({ type: "toast", text, tone });
+export const toast = ({ emit }: World, text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
 
 /** Win once every crate is handled and no two warehouses still hold the same set. */
-export function checkEnd(w: World) {
-  const { state, spec } = w;
-  if (state.over || state.resolved < spec.crates.length || twinsLeft(w.depots) > 0) return;
-  state.over = true;
+export function checkEnd(world: World) {
+  const { state, spec, depots, labels, tw, emit } = world;
+  if (state.isOver || state.resolved < spec.crates.length || twinsLeft(depots) > 0) return;
+  state.isOver = true;
   const stars = starsFor(state.mistakes, state.time, spec.par);
-  const note = fill(w.labels.winNote, { m: state.mistakes, t: formatTime(state.time) });
-  w.tw.wait(0.9).then(() => w.emit({ type: "win", stars, note }));
+  const note = fill(labels.winNote, { m: state.mistakes, t: formatTime(state.time) });
+  tw.wait(0.9).then(() => emit({ type: "win", stars, note }));
 }

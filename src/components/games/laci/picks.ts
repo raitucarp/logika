@@ -17,75 +17,78 @@ import type { Labels, Spec, UjiStep } from "./types";
  * is no pairing function, and Aman declares that it never collides.
  */
 export function createPicks(spec: Spec, labels: Labels, state: SessionState, flow: Flow, scene: Scene) {
-  const { toast, mistake, good, finish, idle } = flow;
+  const { rows, where, layer, palette, desk } = scene;
+  const { wrongCode, partCode, floatOk, okCode, sentAlready, floatCrash, ujiCrash, rules, cellIdleTata, cellIdleAsk, ujiSafe, ujiWrongSafe } = labels;
+  const { scheme } = spec;
+  const { toast, mistake, good, finish, idle, floatAt } = flow;
   const name = (id: string) => itemText(labels, id);
-  const cells = flatMap(scene.rows);
-  const cellCode = (id: string) => codeOf(trayScheme(spec.scheme), id);
+  const cells = flatMap(rows);
+  const cellCode = (id: string) => codeOf(trayScheme(scheme), id);
 
   const decode = (code: number, id: string) => {
-    const steps = answerSteps(spec.scheme, code, cells);
-    const answer = itemAt(spec.scheme, code) ?? "";
-    const at = scene.where({ cell: id });
+    const steps = answerSteps(scheme, code, cells);
+    const answer = itemAt(scheme, code) ?? "";
+    const at = where({ cell: id });
     const part = state.chain;
     if (!includes(steps[part] ?? [], id)) {
-      const vars = { cell: name(id), cellCode: cellCode(id) ?? "", why: decodeText(labels, spec.scheme, code, part, answer) };
-      return mistake(fill(labels.wrongCode, vars), { drawers: [], cells: [id], tone: "bad" }, at);
+      const vars = { cell: name(id), cellCode: cellCode(id) ?? "", why: decodeText(labels, scheme, code, part, answer) };
+      return mistake(fill(wrongCode, vars), { drawers: [], cells: [id], tone: "bad" }, at);
     }
     state.cellCodes = { ...state.cellCodes, [id]: cellCode(id) ?? code };
     state.chain += 1;
     const flash = { drawers: [], cells: [id], tone: "good" as const };
     if (state.chain < steps.length) {
       const [a, k] = unpair(code);
-      toast(fill(labels.partCode, { code, a, k, why: decodeText(labels, spec.scheme, code, 0, answer) }), "good");
-      return good(at, fill(labels.floatOk, { d: code }), flash);
+      toast(fill(partCode, { code, a, k, why: decodeText(labels, scheme, code, 0, answer) }), "good");
+      return good(at, fill(floatOk, { d: code }), flash);
     }
-    const text = fill(labels.okCode, { code, item: name(answer), why: decodeText(labels, spec.scheme, code, part, answer) });
+    const text = fill(okCode, { code, item: name(answer), why: decodeText(labels, scheme, code, part, answer) });
     void finish(text, flash, at);
   };
 
-  const send = (step: UjiStep, id: string) => {
-    if (includes(state.sent, id)) return toast(fill(labels.sentAlready, { item: name(id), d: state.cellCodes[id] ?? "" }), "info");
+  const send = ({ rule, par }: UjiStep, id: string) => {
+    if (includes(state.sent, id)) return toast(fill(sentAlready, { item: name(id), d: state.cellCodes[id] ?? "" }), "info");
     const [n, m] = nums(id);
-    const code = ruleCode(step.rule, n, m);
+    const code = ruleCode(rule, n, m);
     const inside = state.placed[code] ?? [];
-    const w = scene.layer.plan?.W ?? 10;
+    const width = layer.plan?.W ?? 10;
     Object.assign(state, {
       sent: [...state.sent, id],
       cellCodes: { ...state.cellCodes, [id]: code },
       placed: { ...state.placed, [code]: [...inside, id] },
-      offset: Math.floor(code / w) * w,
+      offset: Math.floor(code / width) * width,
     });
     const slot = code - state.offset;
-    scene.layer.rack?.slots[slot]?.hop();
-    const at = scene.where({ slot });
-    if (inside.length === 0) return good(at, fill(labels.floatOk, { d: code }), { drawers: [code], cells: [id], tone: "good" });
-    state.extra += Math.max(0, state.sent.length - step.par);
-    flow.floatAt(at, labels.floatCrash, scene.palette.soga);
-    const text = fill(labels.ujiCrash, { d: code, a: name(inside[0]), b: name(id), verdict: labels.rules[step.rule].verdict });
+    layer.rack?.slots[slot]?.hop();
+    const at = where({ slot });
+    if (inside.length === 0) return good(at, fill(floatOk, { d: code }), { drawers: [code], cells: [id], tone: "good" });
+    state.extra += Math.max(0, state.sent.length - par);
+    floatAt(at, floatCrash, palette.soga);
+    const text = fill(ujiCrash, { d: code, a: name(inside[0]), b: name(id), verdict: rules[rule].verdict });
     void finish(text, { drawers: [code], cells: [inside[0], id], tone: "bad" }, at);
   };
 
   const clickCell = (id: string) => {
     if (!idle()) return;
     match(flow.step())
-      .with({ kind: "tata" }, () => toast(labels.cellIdleTata, "info"))
-      .with({ kind: "pesan" }, (s) => (s.code === undefined ? toast(labels.cellIdleAsk, "info") : decode(s.code, id)))
-      .with({ kind: "uji" }, (s) => send(s, id))
+      .with({ kind: "tata" }, () => toast(cellIdleTata, "info"))
+      .with({ kind: "pesan" }, ({ code }) => (code === undefined ? toast(cellIdleAsk, "info") : decode(code, id)))
+      .with({ kind: "uji" }, (ujiStep) => send(ujiStep, id))
       .exhaustive();
   };
 
   const aman = () => {
     const step = flow.step();
     if (!idle() || step.kind !== "uji") return;
-    scene.desk.aman.bump();
-    const verdict = labels.rules[step.rule].verdict;
+    desk.aman.bump();
+    const verdict = rules[step.rule].verdict;
     if (RULE_SAFE[step.rule]) {
       state.extra += Math.max(0, state.sent.length - step.par);
-      return void finish(fill(labels.ujiSafe, { verdict }), null, scene.layer.plan?.aman ?? null);
+      return void finish(fill(ujiSafe, { verdict }), null, layer.plan?.aman ?? null);
     }
     const wit = spec.tray ? witness(step.rule, spec.tray) : null;
     const vars = { a: wit ? name(wit.a) : "", b: wit ? name(wit.b) : "", d: wit?.code ?? "", verdict };
-    mistake(fill(labels.ujiWrongSafe, vars), { drawers: [], cells: wit ? [wit.a, wit.b] : [], tone: "bad" }, scene.layer.plan?.aman ?? null);
+    mistake(fill(ujiWrongSafe, vars), { drawers: [], cells: wit ? [wit.a, wit.b] : [], tone: "bad" }, layer.plan?.aman ?? null);
   };
 
   return { clickCell, aman };

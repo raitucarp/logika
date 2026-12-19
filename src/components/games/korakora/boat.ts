@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { match } from "ts-pattern";
 import { makeBlock, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { hullOf, LABEL_Y, SIZE } from "./plan";
@@ -33,47 +34,54 @@ function flagGeometry(isle: Isle) {
   return new THREE.ShapeGeometry(shape);
 }
 
+interface BoatLife {
+  text: string;
+  look: BoatLook;
+  readonly seed: number;
+}
+
 export function makeBoat(isle: Isle, id: string, size: number, palette: GamePalette, k: number) {
-  const len = hullOf(size);
-  const dir = isle === "a" ? 1 : -1;
+  const { soga, nila, ink, paper, gold } = palette;
+  const length = hullOf(size);
+  const direction = isle === "a" ? 1 : -1;
   const group = pickable(new THREE.Group(), { boat: { isle, id }, pickFirst: true });
   const body = new THREE.Group();
-  const colour = isle === "a" ? palette.soga : palette.nila;
-  const hull = makeBlock(0.28, 0.14, len, { color: WOOD, halftone: 0.4 }, 0.1);
+  const colour = isle === "a" ? soga : nila;
+  const hull = makeBlock(0.28, 0.14, length, { color: WOOD, halftone: 0.4 }, 0.1);
   hull.position.y = -0.05;
-  const band = makeBlock(0.3, 0.04, len * 0.9, { color: colour, halftone: 0.3 }, 0.02);
+  const band = makeBlock(0.3, 0.04, length * 0.9, { color: colour, halftone: 0.3 }, 0.02);
   band.position.y = 0.08;
   const prowGeo = new THREE.CylinderGeometry(0.02, 0.04, 0.42, 6);
   const prowMat = makeRisoMaterial({ color: WOOD, halftone: 0.4 });
   const prows = [1, -1].map((e) => {
-    const p = new THREE.Mesh(prowGeo, prowMat);
-    p.position.set(0, 0.2, (e * len) / 2);
-    p.rotation.x = e * 0.5;
-    return p;
+    const mesh = new THREE.Mesh(prowGeo, prowMat);
+    mesh.position.set(0, 0.2, (e * length) / 2);
+    mesh.rotation.x = e * 0.5;
+    return mesh;
   });
   const bamboo = makeRisoMaterial({ color: BAMBOO, halftone: 0.3 });
   const floats = [1, -1].map((e) => {
-    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, len * 0.75, 6), bamboo);
-    f.rotation.x = Math.PI / 2;
-    f.position.set(e * 0.25, 0.02, 0);
-    return f;
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, length * 0.75, 6), bamboo);
+    mesh.rotation.x = Math.PI / 2;
+    mesh.position.set(e * 0.25, 0.02, 0);
+    return mesh;
   });
-  const crew = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, len * 0.55), makeRisoMaterial({ color: CREW, halftone: 0.3 }));
+  const crew = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, length * 0.55), makeRisoMaterial({ color: CREW, halftone: 0.3 }));
   crew.position.y = 0.17;
   const flag = new THREE.Mesh(flagGeometry(isle), makeRisoMaterial({ color: colour, halftone: 0.2, emissive: colour, emissiveIntensity: 0.15 }));
-  (flag.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+  flag.material.side = THREE.DoubleSide;
   // The flag flies from the top of the stern prow.
-  flag.position.set(0, 0.42, (-dir * len) / 2 - dir * 0.1);
-  flag.rotation.y = (dir * Math.PI) / 2;
+  flag.position.set(0, 0.42, (-direction * length) / 2 - direction * 0.1);
+  flag.rotation.y = (direction * Math.PI) / 2;
   body.add(hull, band, ...prows, ...floats, crew, flag);
   shadowed(body);
-  const style = { color: palette.ink, background: palette.paper, border: colour, size: SIZE.label };
+  const style = { color: ink, background: paper, border: colour, size: SIZE.label };
   const name = label(" ", style);
   name.position.y = LABEL_Y;
   name.scale.multiplyScalar(k);
   name.userData.k = k;
-  group.add(body, name, hitBox(0.7, 1.0, len + 0.3));
-  const life = { text: "", look: "idle" as BoatLook, seed: Math.random() * 6 };
+  group.add(body, name, hitBox(0.7, 1.0, length + 0.3));
+  const life: BoatLife = { text: "", look: "idle", seed: Math.random() * 6 };
 
   const setText = (text: string) => {
     if (text === life.text) return;
@@ -84,8 +92,11 @@ export function makeBoat(isle: Isle, id: string, size: number, palette: GamePale
   const setLook = (look: BoatLook) => {
     if (look === life.look) return;
     life.look = look;
-    const band3 = band.material as THREE.MeshStandardMaterial;
-    band3.color.set(look === "bad" ? palette.soga : look === "selected" ? palette.gold : colour);
+    const band3: THREE.MeshStandardMaterial = band.material;
+    band3.color.set(match(look)
+      .with("bad", () => soga)
+      .with("selected", () => gold)
+      .otherwise(() => colour));
     const fade = look === "dim" ? 0.55 : 1;
     name.material.opacity = fade;
   };
@@ -97,7 +108,7 @@ export function makeBoat(isle: Isle, id: string, size: number, palette: GamePale
     body.rotation.z = Math.sin(elapsed * 1.1 + life.seed) * 0.03;
   };
 
-  return { group, isle, id, len, setText, setLook, pose };
+  return { group, isle, id, len: length, setText, setLook, pose };
 }
 
 export type Boat = ReturnType<typeof makeBoat>;

@@ -9,8 +9,7 @@ import type { GameToast } from "./GameHud";
 import type { OverlayState } from "./GameOverlay";
 import * as gameProgress from "./game-progress";
 
-const { commitProgress, firstOpenLevelIndex, getProgressSnapshot } = gameProgress;
-const { getServerProgress, subscribeProgress, withResult } = gameProgress;
+const { commitProgress, firstOpenLevelIndex, getProgressSnapshot, getServerProgress, subscribeProgress, withResult } = gameProgress;
 
 const BRIEFING: OverlayState = { kind: "briefing" };
 const NO_HUD_ITEMS: readonly HudItem[] = [];

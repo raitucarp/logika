@@ -9,25 +9,26 @@ import { heightAt, K } from "./punden";
  */
 
 export interface BoardSpots {
-  plank: { x: number; y: number; w: number; h: number };
-  title: { x: number; y: number; z: number };
+  readonly plank: { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
+  readonly title: { readonly x: number; readonly y: number; readonly z: number };
   /** Where slip i of n goes; `widest` is the widest of the slips shown. */
-  spot: (i: number, n: number, widest: number) => { x: number; y: number };
+  readonly spot: (index: number, n: number, widest: number) => { readonly x: number; readonly y: number };
 }
 
 /** Slips sit 0.12 in front of the plank. */
 export function boardSpots(plan: Plan, board: Board): BoardSpots {
+  const { titleY, bottom, left, width, gridTop } = board;
   const zs = board.z + 0.12;
-  const top = board.titleY + plan.size / 2 + 0.08;
-  const h = (top - board.bottom) / K;
+  const top = titleY + plan.size / 2 + 0.08;
+  const height = (top - bottom) / K;
   return {
-    plank: { x: board.left + board.width / 2, y: heightAt((top + board.bottom) / 2, board.z) - h / 2, w: board.width + 0.2, h },
-    title: { x: board.left + board.width / 2, y: heightAt(board.titleY, zs), z: 0.12 },
-    spot: (i, n, widest) => {
+    plank: { x: left + width / 2, y: heightAt((top + bottom) / 2, board.z) - height / 2, w: width + 0.2, h: height },
+    title: { x: left + width / 2, y: heightAt(titleY, zs), z: 0.12 },
+    spot: (index, n, widest) => {
       const cell = widest + 0.12;
-      const cols = columnsOf(n, cell, board.width);
-      const x0 = board.left + (board.width - cols * cell) / 2;
-      return { x: x0 + ((i % cols) + 0.5) * cell, y: heightAt(board.gridTop - (floor(i / cols) + 0.5) * plan.pitch, zs) };
+      const cols = columnsOf(n, cell, width);
+      const x0 = left + (width - cols * cell) / 2;
+      return { x: x0 + ((index % cols) + 0.5) * cell, y: heightAt(gridTop - (floor(index / cols) + 0.5) * plan.pitch, zs) };
     },
   };
 }

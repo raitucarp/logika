@@ -8,10 +8,10 @@ const DECK = { x0: -0.8, x1: 11.2, z0: 1.2, strips: 5, strip: 0.54 };
 
 const placeInstances = (mesh: THREE.InstancedMesh, positions: [number, number, number][]) => {
   const dummy = new THREE.Object3D();
-  positions.forEach(([x, y, z], i) => {
+  positions.forEach(([x, y, z], index) => {
     dummy.position.set(x, y, z);
     dummy.updateMatrix();
-    mesh.setMatrixAt(i, dummy.matrix);
+    mesh.setMatrixAt(index, dummy.matrix);
   });
   mesh.instanceMatrix.needsUpdate = true;
   return shadowed(mesh);
@@ -27,11 +27,11 @@ function makeWater(palette: GamePalette) {
 function makeDeck(palette: GamePalette) {
   const group = new THREE.Group();
   const width = DECK.x1 - DECK.x0;
-  const geo = new THREE.BoxGeometry(width, 0.1, DECK.strip - 0.05);
+  const geometry = new THREE.BoxGeometry(width, 0.1, DECK.strip - 0.05);
   const tones = [palette.clay, "#b86c40", "#d08a5a"];
-  times(DECK.strips, (i) => {
-    const plank = shadowed(new THREE.Mesh(geo, makeRisoMaterial({ color: tones[i % 3], halftone: 0.36 })), false, true);
-    plank.position.set(DECK.x0 + width / 2, -0.05, DECK.z0 + DECK.strip * (i + 0.5));
+  times(DECK.strips, (index) => {
+    const plank = shadowed(new THREE.Mesh(geometry, makeRisoMaterial({ color: tones[index % 3], halftone: 0.36 })), false, true);
+    plank.position.set(DECK.x0 + width / 2, -0.05, DECK.z0 + DECK.strip * (index + 0.5));
     group.add(plank);
   });
   const ramp = makeBlock(1.25, 0.08, 1.05, { color: tones[1], halftone: 0.3 }, 0.03);
@@ -43,18 +43,19 @@ function makeDeck(palette: GamePalette) {
     9
   );
   const front = DECK.z0 + DECK.strip * DECK.strips;
-  placeInstances(posts, times(9, (i) => [DECK.x0 + 0.2 + i * 1.45, -0.6, front - 0.08] as [number, number, number]));
+  placeInstances(posts, times(9, (index) => [DECK.x0 + 0.2 + index * 1.45, -0.6, front - 0.08]));
   group.add(ramp, posts);
   return group;
 }
 
 /** Conveyor: two rails and a row of rollers that carry the crates. */
 function makeBelt(palette: GamePalette) {
+  const { inkSoft, soga } = palette;
   const group = new THREE.Group();
   const length = LANE_END - LANE_START + 0.5;
   const railGeo = new THREE.BoxGeometry(length, 0.12, 0.08);
   [-0.56, 0.56].forEach((dz) => {
-    const rail = shadowed(new THREE.Mesh(railGeo, makeRisoMaterial({ color: palette.inkSoft, halftone: 0.2 })));
+    const rail = shadowed(new THREE.Mesh(railGeo, makeRisoMaterial({ color: inkSoft, halftone: 0.2 })));
     rail.position.set(LANE_START + length / 2 - 0.25, 0.06, LANE_Z + dz);
     group.add(rail);
   });
@@ -62,9 +63,9 @@ function makeBelt(palette: GamePalette) {
   rollerGeo.rotateX(Math.PI / 2);
   const count = 16;
   const rollers = new THREE.InstancedMesh(rollerGeo, makeRisoMaterial({ color: "#9aa3a8", metalness: 0.4, roughness: 0.5 }), count);
-  placeInstances(rollers, times(count, (i) => [LANE_START + (i * length) / count, 0.06, LANE_Z] as [number, number, number]));
+  placeInstances(rollers, times(count, (index) => [LANE_START + (index * length) / count, 0.06, LANE_Z]));
   // Red paint where the belt ends: crates past it drop into the sea.
-  const edge = makeBlock(0.22, 0.02, 1.1, { color: palette.soga, halftone: 0.3 }, 0.02);
+  const edge = makeBlock(0.22, 0.02, 1.1, { color: soga, halftone: 0.3 }, 0.02);
   edge.position.set(LANE_END + 0.1, 0, LANE_Z);
   group.add(rollers, edge);
   return group;

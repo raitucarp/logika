@@ -16,25 +16,26 @@ export const WOOD = "#7a4b2a";
 export const WOOD_LIGHT = "#b98a5a";
 
 export interface Slot {
-  group: THREE.Group;
-  hinge: THREE.Group;
-  panel: THREE.Mesh;
-  motif: THREE.Mesh;
-  lamp: THREE.Mesh;
-  tag: THREE.Sprite;
+  readonly group: THREE.Group;
+  readonly hinge: THREE.Group;
+  readonly panel: THREE.Mesh;
+  readonly motif: THREE.Mesh;
+  readonly lamp: THREE.Mesh;
+  readonly tag: THREE.Sprite;
   door: number | null;
   look: string;
 }
 
 export function makeDoorKit(plan: Plan, palette: GamePalette) {
+  const { soga, gold, inkSoft, paper, ink } = palette;
   const { dx, t } = plan;
   const doorW = Math.min(0.62, dx * 0.56);
   const mats = {
-    invited: makeRisoMaterial({ color: palette.soga, halftone: 0.4 }),
+    invited: makeRisoMaterial({ color: soga, halftone: 0.4 }),
     plain: makeRisoMaterial({ color: WOOD_LIGHT, halftone: 0.4 }),
-    motif: makeRisoMaterial({ color: palette.gold, halftone: 0.2 }),
-    lampOff: makeRisoMaterial({ color: palette.inkSoft, halftone: 0.2 }),
-    lampOn: makeRisoMaterial({ color: palette.gold, emissive: palette.gold, emissiveIntensity: 1.3 }),
+    motif: makeRisoMaterial({ color: gold, halftone: 0.2 }),
+    lampOff: makeRisoMaterial({ color: inkSoft, halftone: 0.2 }),
+    lampOn: makeRisoMaterial({ color: gold, emissive: gold, emissiveIntensity: 1.3 }),
   };
   const frame = makeBlock(doorW + 0.14, HOUSE.door + 0.08, 0.1, { color: WOOD, halftone: 0.3 }, 0.03);
   const panelGeo = new THREE.BoxGeometry(doorW, HOUSE.door - 0.04, 0.06);
@@ -45,14 +46,14 @@ export function makeDoorKit(plan: Plan, palette: GamePalette) {
   const blank = new THREE.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false });
   const tagY = HOUSE.floor + HOUSE.door + 0.1 + t / 2 / 0.8165;
   const looks = {
-    invited: { color: palette.paper, background: palette.ink, border: palette.gold, size: t },
-    plain: { color: palette.ink, size: t },
+    invited: { color: paper, background: ink, border: gold, size: t },
+    plain: { color: ink, size: t },
   };
 
   const makeSlot = (k: number): Slot => {
-    const g = pickable(new THREE.Group(), { doorSlot: k });
-    const f = frame.clone();
-    f.position.set(0, HOUSE.floor - 0.02, 0.02);
+    const group = pickable(new THREE.Group(), { doorSlot: k });
+    const mesh = frame.clone();
+    mesh.position.set(0, HOUSE.floor - 0.02, 0.02);
     const hinge = new THREE.Group();
     hinge.position.set(-doorW / 2, HOUSE.floor + HOUSE.door / 2, 0.09);
     const panel = shadowed(new THREE.Mesh(panelGeo, mats.plain));
@@ -64,21 +65,21 @@ export function makeDoorKit(plan: Plan, palette: GamePalette) {
     const lamp = new THREE.Mesh(lampGeo, mats.lampOff);
     lamp.position.set(doorW / 2 + 0.16, HOUSE.floor + HOUSE.door * 0.72, 0.18);
     const posts = map([HOUSE.depth - 0.12, -0.25], (z) => {
-      const p = shadowed(new THREE.Mesh(postGeo, postMat));
-      p.position.set(0, HOUSE.floor / 2, z);
-      return p;
+      const otherMesh = shadowed(new THREE.Mesh(postGeo, postMat));
+      otherMesh.position.set(0, HOUSE.floor / 2, z);
+      return otherMesh;
     });
     const tag = pickable(new THREE.Sprite(blank), { doorSlot: k });
     tag.renderOrder = 7;
     tag.position.set(0, tagY, 0.05);
     const hit = hitBox(dx * 0.9, HOUSE.door + 0.5, 0.5);
     hit.position.y += HOUSE.floor;
-    g.add(f, hinge, lamp, ...posts, tag, hit);
-    return { group: g, hinge, panel, motif, lamp, tag, door: null, look: "" };
+    group.add(mesh, hinge, lamp, ...posts, tag, hit);
+    return { group, hinge, panel, motif, lamp, tag, door: null, look: "" };
   };
 
   const dispose = () => {
-    [panelGeo, motifGeo, lampGeo, postGeo].forEach((g) => g.dispose());
+    [panelGeo, motifGeo, lampGeo, postGeo].forEach((entry) => entry.dispose());
     blank.dispose();
   };
   return { mats, looks, makeSlot, dispose };

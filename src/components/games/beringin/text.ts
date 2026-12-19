@@ -7,25 +7,25 @@ import type { Tree } from "./tree";
 export const fill = (template: string, vars: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
 
-export const nameOf = (t: Tree, id: string | null | undefined) => (id ? (t.label[id] ?? id) : "");
+export const nameOf = ({ label }: Tree, id: string | null | undefined) => (id ? (label[id] ?? id) : "");
 
 /**
  * Name tags on phones: the given name without its title ("Raja Sihol" → "Sihol"),
  * titles listed in `honorifics`. People whose short names would be the same keep
  * their full names. The papan, toasts and verdicts always use full names.
  */
-export function shortNames(t: Tree, honorifics: string): Record<string, string> {
+export function shortNames(tree: Tree, honorifics: string): Record<string, string> {
   const titles = honorifics.split(" ").filter(Boolean);
   const cut = (name: string) => {
     const [first, ...rest] = name.split(" ");
     return rest.length && titles.includes(first) ? rest.join(" ") : name;
   };
-  const short = fromPairs(map(t.ids, (id) => [id, cut(nameOf(t, id))]));
+  const short = fromPairs(map(tree.ids, (id) => [id, cut(nameOf(tree, id))]));
   const counts = countBy(Object.values(short));
-  return mapValues(short, (s, id) => (counts[s] > 1 ? nameOf(t, id) : s));
+  return mapValues(short, (s, id) => (counts[s] > 1 ? nameOf(tree, id) : s));
 }
 
-export const listOf = (t: Tree, ids: string[], joiner: string) => join(map(ids, (id) => nameOf(t, id)), joiner);
+export const listOf = (tree: Tree, ids: string[], joiner: string) => join(map(ids, (id) => nameOf(tree, id)), joiner);
 
 /** Breaks a sentence into panel lines of at most `max` characters (words never split). */
 export const wrap = (text: string, max = 34): string[] =>

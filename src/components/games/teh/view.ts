@@ -15,44 +15,46 @@ import type { Labels, Pair, Spec } from "./types";
  * ring, and the bound lines of a range order with their names.
  */
 export function createView(spec: Spec, labels: Labels, scene: Scene) {
+  const { lines, tags, garden } = scene;
+  const { hoverOld, hoverNew, hoverYoung, hoverPicked, hoverBlocked, hoverRock, hoverRavine, hoverFactory, boundLo, boundHi } = labels;
   const points = bushes(spec);
 
-  const hoverText = (state: SessionState, p: Pair): { text: string; tone: HoverTone } => {
-    const t = (template: string) => fill(template, { p: pairText(labels, p) });
-    return match(statusOf(spec, state, p))
-      .with("open", () => (railed(state.rails, p) ? { text: t(labels.hoverOld), tone: "old" as const } : { text: t(labels.hoverNew), tone: "new" as const }))
-      .with("young", () => ({ text: t(labels.hoverYoung), tone: "no" as const }))
-      .with("picked", () => ({ text: t(labels.hoverPicked), tone: "no" as const }))
-      .with("blocked", () => ({ text: t(labels.hoverBlocked), tone: "no" as const }))
-      .with("rock", () => ({ text: t(labels.hoverRock), tone: "no" as const }))
-      .with("ravine", () => ({ text: t(labels.hoverRavine), tone: "no" as const }))
-      .with("factory", "outside", () => ({ text: t(labels.hoverFactory), tone: "no" as const }))
+  const hoverText = (state: SessionState, pair: Pair): { text: string; tone: HoverTone } => {
+    const t = (template: string) => fill(template, { p: pairText(labels, pair) });
+    return match(statusOf(spec, state, pair))
+      .with("open", () => (railed(state.rails, pair) ? { text: t(hoverOld), tone: "old" as const } : { text: t(hoverNew), tone: "new" as const }))
+      .with("young", () => ({ text: t(hoverYoung), tone: "no" as const }))
+      .with("picked", () => ({ text: t(hoverPicked), tone: "no" as const }))
+      .with("blocked", () => ({ text: t(hoverBlocked), tone: "no" as const }))
+      .with("rock", () => ({ text: t(hoverRock), tone: "no" as const }))
+      .with("ravine", () => ({ text: t(hoverRavine), tone: "no" as const }))
+      .with("factory", "outside", () => ({ text: t(hoverFactory), tone: "no" as const }))
       .exhaustive();
   };
 
   const syncAim = (state: SessionState) => {
-    const p = state.done ? null : state.aim;
-    const status = p ? statusOf(spec, state, p) : "outside";
-    const onSlope = !!p && p[1] !== 0 && status !== "rock" && status !== "outside";
-    const line = onSlope && p ? lineOf(p) : null;
-    scene.lines.aim(line, line ? filter(points, (q) => same(q, line)) : []);
-    scene.hover.visible = !!p && status !== "outside";
-    if (p) scene.hover.position.set(posOf(p).x, 0.04, posOf(p).z);
-    const tag = p && status !== "outside" ? hoverText(state, p) : null;
-    scene.tags.showHover(p && tag ? posOf(p) : null, tag?.text ?? "", tag?.tone ?? "no");
+    const pair = state.isDone ? null : state.aim;
+    const status = pair ? statusOf(spec, state, pair) : "outside";
+    const isOnSlope = !!pair && pair[1] !== 0 && status !== "rock" && status !== "outside";
+    const line = isOnSlope && pair ? lineOf(pair) : null;
+    lines.aim(line, line ? filter(points, (candidatePair) => same(candidatePair, line)) : []);
+    scene.hover.visible = !!pair && status !== "outside";
+    if (pair) scene.hover.position.set(posOf(pair).x, 0.04, posOf(pair).z);
+    const tag = pair && status !== "outside" ? hoverText(state, pair) : null;
+    tags.showHover(pair && tag ? posOf(pair) : null, tag?.text ?? "", tag?.tone ?? "no");
   };
 
   const syncBounds = (state: SessionState) => {
     const order = spec.orders[state.order];
-    const b = order && order.kind === "antara" && !state.done ? { lo: lineOf(order.lo), hi: lineOf(order.hi) } : null;
-    scene.lines.bounds(b);
-    scene.tags.showBounds(
+    const b = order && order.kind === "antara" && !state.isDone ? { lo: lineOf(order.lo), hi: lineOf(order.hi) } : null;
+    lines.bounds(b);
+    tags.showBounds(
       b && order.kind === "antara"
         ? {
-            lo: scene.lines.tagAt(b.lo, 0.5),
-            hi: scene.lines.tagAt(b.hi, 0.9),
-            loText: fill(labels.boundLo, { p: pairText(labels, order.lo) }),
-            hiText: fill(labels.boundHi, { p: pairText(labels, order.hi) }),
+            lo: lines.tagAt(b.lo, 0.5),
+            hi: lines.tagAt(b.hi, 0.9),
+            loText: fill(boundLo, { p: pairText(labels, order.lo) }),
+            hiText: fill(boundHi, { p: pairText(labels, order.hi) }),
           }
         : null
     );
@@ -65,7 +67,7 @@ export function createView(spec: Spec, labels: Labels, scene: Scene) {
   };
 
   /** Every frame: the bushes (picked ones as stumps, ripe tips swaying). */
-  const tick = (state: SessionState, elapsed: number) => scene.garden.looks(scene.garden.lookOf(state.picked), elapsed);
+  const tick = ({ picked }: SessionState, elapsed: number) => garden.looks(garden.lookOf(picked), elapsed);
 
   return { sync, tick };
 }

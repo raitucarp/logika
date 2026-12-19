@@ -14,101 +14,108 @@ import type { BankId, Labels, Spec } from "./types";
  * real level, the answers at the kedai, and a raft explaining its record.
  */
 export function createActions(spec: Spec, labels: Labels, state: SessionState, flow: Flow) {
-  const bankName = (b: BankId) => labels.bank[b];
+  const { reach, toast, sync, floatAt, palette, fault, answered, askNow } = flow;
+  const { stopDone, tidyIdle, verifiedNow, fullHint, full, raw, none, translatePlain, translateIdle, slipText, translated, forgetIdle, forgetLocked, forgetDone, claimNot, claimGood, floatNotSame, floatSame, askWrong, plainInfo } = labels;
+  const { stops, asks } = spec;
+  const bankName = (bankId: BankId) => labels.bank[bankId];
   /** Levers whose counterpart has been told already. */
   const told = new Set<number>();
   const stopText = () => {
-    const stop = spec.stops[state.stop];
-    const text = BANKS.map((b) => repText(labels, spec[b].build, state.core.reps[b], state.core.plain));
-    return stop?.say ?? fill(labels.stopDone, { ilir: text[0], ulu: text[1] });
+    const stop = stops[state.stop];
+    const text = BANKS.map((bankId) => repText(labels, spec[bankId].build, state.core.reps[bankId], state.core.isPlain));
+    return stop?.say ?? fill(stopDone, { ilir: text[0], ulu: text[1] });
   };
 
   /** After an accepted move: stops reached in a row (the lever's own note, if any, comes first). */
   const settle = (say: string | null) => {
     const next = advance(spec, state.stop, valueNow(spec, state.core));
-    if (next > state.stop) return void flow.reach(next, say ? `${say} ${stopText()}` : stopText());
-    if (say) flow.toast(say, "info");
-    flow.sync();
+    if (next > state.stop) return void reach(next, say ? `${say} ${stopText()}` : stopText());
+    if (say) toast(say, "info");
+    sync();
   };
 
-  const lever = (i: number) => {
-    const m = spec.moves[i];
+  const lever = (index: number) => {
+    const move = spec.moves[index];
     const before = state.core;
-    const out = press(spec, before, i);
+    const out = press(spec, before, index);
     match(out)
       .with({ kind: "ok" }, (o) => {
-        const tidied = m.op === "ringkas" && !some(BANKS, (b) => canTidy(spec[b].build, before.reps[b]));
+        const isTidied = move.op === "ringkas" && !some(BANKS, (bankId) => canTidy(spec[bankId].build, before.reps[bankId]));
         Object.assign(state, { core: o.core, moves: state.moves + 1, flash: { bank: "both", tone: "good" } });
-        BANKS.forEach((b) => {
-          flow.floatAt(b, m.sign, flow.palette.sage);
-          if (!tidied) flow.rows()?.[b].hop();
+        BANKS.forEach((bankId) => {
+          floatAt(bankId, move.sign, palette.sage);
+          if (!isTidied) flow.rows()?.[bankId].hop();
         });
-        const unlocked = spec.forget === "verify" && !verified(spec, before) && verified(spec, o.core);
-        const fresh = !told.has(i);
-        told.add(i);
-        const say = tidied ? labels.tidyIdle : unlocked ? `${m.why} ${labels.verifiedNow}` : fresh ? m.why : null;
+        const isUnlocked = spec.forget === "verify" && !verified(spec, before) && verified(spec, o.core);
+        const isFresh = !told.has(index);
+        told.add(index);
+        const say = match(isTidied)
+          .when(() => isTidied, () => tidyIdle)
+          .when(() => isUnlocked, () => `${move.why} ${verifiedNow}`)
+          .when(() => isFresh, () => move.why)
+          .otherwise(() => null);
         settle(say);
       })
-      .with({ kind: "full" }, (o) => {
-        const cap = spec[o.bank].cap ?? 0;
-        const vars = { bank: bankName(o.bank), rep: repText(labels, spec[o.bank].build, o.rep, false), load: loadOf(spec[o.bank].build, o.rep), cap };
-        const hint = spec.moves.some((x) => x.op === "ringkas") ? ` ${labels.fullHint}` : "";
-        flow.fault("desync", fill(labels.full, vars) + hint, o.bank);
+      .with({ kind: "full" }, ({ bank, rep }) => {
+        const cap = spec[bank].cap ?? 0;
+        const vars = { bank: bankName(bank), rep: repText(labels, spec[bank].build, rep, false), load: loadOf(spec[bank].build, rep), cap };
+        const hint = spec.moves.some((moveSpec) => moveSpec.op === "ringkas") ? ` ${fullHint}` : "";
+        fault("desync", fill(full, vars) + hint, bank);
       })
-      .with({ kind: "raw" }, (o) => flow.fault("desync", fill(labels.raw, { bank: bankName(o.bank), n: pempekN(spec) }), o.bank))
-      .with({ kind: "none" }, (o) => flow.fault("desync", fill(labels.none, { bank: bankName(o.bank) }), o.bank))
+      .with({ kind: "raw" }, ({ bank }) => fault("desync", fill(raw, { bank: bankName(bank), n: pempekN(spec) }), bank))
+      .with({ kind: "none" }, ({ bank }) => fault("desync", fill(none, { bank: bankName(bank) }), bank))
       .exhaustive();
   };
 
   const booth = () => {
     const n = pempekN(spec);
-    if (state.core.plain) return flow.toast(fill(labels.translatePlain, { n }), "info");
-    if (!canTranslate(spec, state.core)) return flow.toast(fill(labels.translateIdle, { n }), "info");
+    if (state.core.isPlain) return toast(fill(translatePlain, { n }), "info");
+    if (!canTranslate(spec, state.core)) return toast(fill(translateIdle, { n }), "info");
     Object.assign(state, { core: translate(state.core), moves: state.moves + 1, translations: state.translations + 1 });
-    flow.floatAt("ilir", fill(labels.slipText, { a: n, b: 0 }), flow.palette.gold);
-    flow.toast(fill(labels.translated, { n }), "good");
-    flow.sync();
+    floatAt("ilir", fill(slipText, { a: n, b: 0 }), palette.gold);
+    toast(fill(translated, { n }), "good");
+    sync();
   };
 
   const glasses = () => {
-    if (state.core.plain) return flow.toast(labels.forgetIdle, "info");
+    if (state.core.isPlain) return toast(forgetIdle, "info");
     if (!canForget(spec, state.core)) {
-      const left = toVerify(spec).filter((i) => !state.core.used.includes(i)).map((i) => spec.moves[i].sign);
-      return flow.toast(fill(labels.forgetLocked, { left: left.join(", ") }), "info");
+      const left = toVerify(spec).filter((index) => !state.core.used.includes(index)).map((index) => spec.moves[index].sign);
+      return toast(fill(forgetLocked, { left: left.join(", ") }), "info");
     }
     state.core = forget(spec, state.core);
-    flow.toast(labels.forgetDone, "good");
-    flow.sync();
+    toast(forgetDone, "good");
+    sync();
   };
 
   const claim = () => {
-    const stop = spec.stops[state.stop];
-    if (stop?.kind !== "best") return flow.toast(labels.claimNot, "info");
+    const stop = stops[state.stop];
+    if (stop?.kind !== "best") return toast(claimNot, "info");
     state.moves += 1;
     const verdict = claimText(spec, labels, stop, valueNow(spec, state.core));
-    if (verdict.right) return void flow.reach(state.stop + 1, stop.say ?? labels.claimGood);
-    flow.fault("wrong", verdict.text, null);
+    if (verdict.isRight) return void reach(state.stop + 1, stop.say ?? claimGood);
+    fault("wrong", verdict.text, null);
   };
 
   const answer = (j: number) => {
-    const ask = spec.asks?.[state.ask];
+    const ask = asks?.[state.ask];
     if (!ask) return;
     if (ask.zero) {
-      flow.floatAt("ilir", labels.floatNotSame, flow.palette.soga);
-      flow.floatAt("ulu", labels.floatSame, flow.palette.sage);
+      floatAt("ilir", floatNotSame, palette.soga);
+      floatAt("ulu", floatSame, palette.sage);
     }
-    if (j === ask.answer) return void flow.answered(ask.win);
-    flow.fault("wrong", fill(labels.askWrong, { why: ask.why }), null);
+    if (j === ask.answer) return void answered(ask.win);
+    fault("wrong", fill(askWrong, { why: ask.why }), null);
   };
 
   const raftInfo = (bank: BankId) => {
     const build = spec[bank].build;
     const rep = state.core.reps[bank];
     const vars = { bank: bankName(bank), a: rep[0], b: rep[1], rep: repText(labels, build, rep, false), value: repText(labels, build, rep, true) };
-    flow.toast(fill(state.core.plain ? labels.plainInfo : labels.raftInfo[build], vars), "info");
+    toast(fill(state.core.isPlain ? plainInfo : labels.raftInfo[build], vars), "info");
   };
 
-  return { lever, booth, glasses, claim, answer, repeat: () => flow.askNow(), raftInfo };
+  return { lever, booth, glasses, claim, answer, repeat: () => askNow(), raftInfo };
 }
 
 export type Actions = ReturnType<typeof createActions>;

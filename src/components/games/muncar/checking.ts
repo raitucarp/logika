@@ -18,55 +18,64 @@ import type { Labels, Spec } from "./types";
  * it cannot be checked until it is written as one.
  */
 export function createChecking(stage: IsoStage, spec: Spec, labels: Labels, state: SessionState, flow: Flow, plan: () => Plan | null) {
+  const { idle, toast, sync, at } = flow;
+  const { tally } = state;
+  const { checkStart, checkBare, checkYes, checkNo, checkAgain, checkReflexive, checkSymmetric, checkTransitive, checkOver, checkFloatYes, checkFloatNo, checkSecond } = labels;
+  const { palette } = stage;
   const toggle = () => {
-    if (!flow.idle()) return;
+    if (!idle()) return;
     state.checking = state.checking ? null : { first: null };
     state.shedPick = null;
-    if (state.checking) flow.toast(labels.checkStart, "info");
-    flow.sync();
+    if (state.checking) toast(checkStart, "info");
+    sync();
   };
 
   /** The thing under a tap, as a check item. */
-  const itemOf = (t: Target): CheckItem | null => {
-    if (t.shed !== undefined) return { slip: null, n: (spec.shed ?? [])[t.shed], at: plan()?.shed[t.shed] ?? [0, 0] };
-    if (t.far !== undefined) return { slip: (spec.far ?? [])[t.far], at: plan()?.far[t.far]?.at ?? [0, 0] };
-    if (!t.tile) return null;
-    const crate = crateAt(state.board, t.tile);
+  const itemOf = (target: Target): CheckItem | null => {
+    const { far, tile } = target;
+    if (target.shed !== undefined) return { slip: null, n: (spec.shed ?? [])[target.shed], at: plan()?.shed[target.shed] ?? [0, 0] };
+    if (far !== undefined) return { slip: (spec.far ?? [])[far], at: plan()?.far[far]?.at ?? [0, 0] };
+    if (!tile) return null;
+    const crate = crateAt(state.board, tile);
     if (crate) return { slip: crate.at, at: crate.at };
-    return inWindow(spec, t.tile) ? { slip: t.tile, at: t.tile } : null;
+    return inWindow(spec, tile) ? { slip: tile, at: tile } : null;
   };
 
   const answer = (first: CheckItem, second: CheckItem) => {
+    const { slip } = first;
     state.checking = null;
-    const bare = first.slip === null ? first : second.slip === null ? second : null;
-    if (bare || !first.slip || !second.slip) return flow.toast(fill(labels.checkBare, { n: bare?.n ?? 0, r: slipTex(labels, [bare?.n ?? 0, 0]) }), "info");
-    const v = check(state.log, first.slip, second.slip);
-    state.log = [...state.log, { p: first.slip, q: second.slip, ok: v.ok }];
-    if (costs(v)) state.tally.checks += 1;
-    const vars = { ...pairVars(labels, first.slip, second.slip), r: v.via ? slipTex(labels, v.via) : "" };
-    const base = match(v.how)
-      .with("computed", () => (v.ok ? labels.checkYes : labels.checkNo))
-      .with("again", () => labels.checkAgain)
-      .with("reflexive", () => labels.checkReflexive)
-      .with("symmetric", () => labels.checkSymmetric)
-      .with("transitive", () => labels.checkTransitive)
+    const bare = match(slip)
+      .when(() => slip === null, () => first)
+      .when(() => second.slip === null, () => second)
+      .otherwise(() => null);
+    if (bare || !slip || !second.slip) return toast(fill(checkBare, { n: bare?.n ?? 0, r: slipTex(labels, [bare?.n ?? 0, 0]) }), "info");
+    const verdict = check(state.log, slip, second.slip);
+    state.log = [...state.log, { p: slip, q: second.slip, isOk: verdict.isOk }];
+    if (costs(verdict)) tally.checks += 1;
+    const vars = { ...pairVars(labels, slip, second.slip), r: verdict.via ? slipTex(labels, verdict.via) : "" };
+    const base = match(verdict.how)
+      .with("computed", () => (verdict.isOk ? checkYes : checkNo))
+      .with("again", () => checkAgain)
+      .with("reflexive", () => checkReflexive)
+      .with("symmetric", () => checkSymmetric)
+      .with("transitive", () => checkTransitive)
       .exhaustive();
-    const over = costs(v) && state.tally.checks > spec.checks ? ` ${labels.checkOver}` : "";
-    const sums = fill(v.ok ? labels.checkFloatYes : labels.checkFloatNo, { l: v.left, r: v.right });
-    floatText(stage, flow.at(second.at, 1.4), sums, v.ok ? stage.palette.sage : stage.palette.soga);
-    flow.toast(`${fill(base, { ...vars, ok: v.ok ? "\\sim" : "\\not\\sim" })}${over}`, v.ok ? "good" : "info");
+    const over = costs(verdict) && tally.checks > spec.checks ? ` ${checkOver}` : "";
+    const sums = fill(verdict.isOk ? checkFloatYes : checkFloatNo, { l: verdict.left, r: verdict.right });
+    floatText(stage, at(second.at, 1.4), sums, verdict.isOk ? palette.sage : palette.soga);
+    toast(`${fill(base, { ...vars, ok: verdict.isOk ? "\\sim" : "\\not\\sim" })}${over}`, verdict.isOk ? "good" : "info");
   };
 
   /** A tap while checking: the first item, then the second (which answers). */
-  const pick = (t: Target) => {
-    const item = itemOf(t);
+  const pick = (target: Target) => {
+    const item = itemOf(target);
     if (!state.checking || !item) return;
-    const first = state.checking.first;
+    const { first } = state.checking;
     if (!first) {
       state.checking = { first: item };
-      flow.toast(labels.checkSecond, "info");
+      toast(checkSecond, "info");
     } else answer(first, item);
-    flow.sync();
+    sync();
   };
 
   return { toggle, pick };

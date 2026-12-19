@@ -13,26 +13,28 @@ import type { Labels, Spec } from "./types";
  */
 
 export function buildDock(spec: Spec, labels: Labels, palette: GamePalette) {
+  const { ink, paper, gold, clay } = palette;
+  const { sweepSign, holdMinus, holdPlus, sweepSignOn } = labels;
   const style = {
-    tool: { color: palette.ink, background: palette.paper, border: palette.gold, size: 0.3 },
-    toolOn: { color: palette.paper, background: palette.gold, border: palette.ink, size: 0.3 },
-    hold: { color: palette.ink, background: palette.paper, border: palette.clay, size: 0.3 },
-    button: { color: palette.paper, background: palette.clay, border: palette.ink, size: 0.36 },
+    tool: { color: ink, background: paper, border: gold, size: 0.3 },
+    toolOn: { color: paper, background: gold, border: ink, size: 0.3 },
+    hold: { color: ink, background: paper, border: clay, size: 0.3 },
+    button: { color: paper, background: clay, border: ink, size: 0.36 },
   } satisfies Record<string, TextSpriteOptions>;
 
-  const toolSign = spec.sweeps ? pickable(textSprite(fill(labels.sweepSign, { n: spec.sweeps }), style.tool), { ui: "tool" }) : null;
+  const toolSign = spec.sweeps ? pickable(textSprite(fill(sweepSign, { n: spec.sweeps }), style.tool), { ui: "tool" }) : null;
   const holdSign = spec.hold ? textSprite(fill(labels.holdSign, { n: spec.hold.start }), style.hold) : null;
-  const minus = spec.hold ? pickable(textSprite(labels.holdMinus, style.button), { ui: "holdMinus" }) : null;
-  const plus = spec.hold ? pickable(textSprite(labels.holdPlus, style.button), { ui: "holdPlus" }) : null;
+  const minus = spec.hold ? pickable(textSprite(holdMinus, style.button), { ui: "holdMinus" }) : null;
+  const plus = spec.hold ? pickable(textSprite(holdPlus, style.button), { ui: "holdPlus" }) : null;
 
   /** Room a re-worded sign needs: the base width of its widest wording (read by `plan.ts`). */
   const roomFor = (sign: THREE.Sprite | null, texts: string[], look: TextSpriteOptions) => {
     if (!sign) return;
-    const probes = map(texts, (t) => makeTextSprite(t, look));
-    sign.userData.room = max(map(probes, (p) => p.scale.x));
+    const probes = map(texts, (text) => makeTextSprite(text, look));
+    sign.userData.room = max(map(probes, ({ scale }) => scale.x));
     forEach(probes, dropSprite);
   };
-  roomFor(toolSign, [fill(labels.sweepSign, { n: spec.sweeps ?? 0 }), fill(labels.sweepSignOn, { n: spec.sweeps ?? 0 })], style.tool);
+  roomFor(toolSign, [fill(sweepSign, { n: spec.sweeps ?? 0 }), fill(sweepSignOn, { n: spec.sweeps ?? 0 })], style.tool);
   roomFor(holdSign, [fill(labels.holdSign, { n: spec.hold?.max ?? 0 })], style.hold);
 
   /** Sign rows under the board: the sweep sign alone, then "−  Palka  +". */
@@ -40,15 +42,15 @@ export function buildDock(spec: Spec, labels: Labels, palette: GamePalette) {
 
   const shown = { tool: `false:${spec.sweeps ?? 0}` };
   /** Re-word the sweep sign only when its state really changed (it is called on every refresh). */
-  const setTool = (on: boolean, n: number) => {
-    const key = `${on}:${n}`;
+  const setTool = (isOn: boolean, n: number) => {
+    const key = `${isOn}:${n}`;
     if (!toolSign || key === shown.tool) return;
     shown.tool = key;
-    retext(toolSign, fill(on ? labels.sweepSignOn : labels.sweepSign, { n }), on ? style.toolOn : style.tool);
+    retext(toolSign, fill(isOn ? sweepSignOn : sweepSign, { n }), isOn ? style.toolOn : style.tool);
   };
-  const setHold = (n: number, locked: boolean) => {
+  const setHold = (n: number, isLocked: boolean) => {
     if (holdSign) retext(holdSign, fill(labels.holdSign, { n }), style.hold);
-    forEach(compact([minus, plus]), (b) => (b.visible = !locked));
+    forEach(compact([minus, plus]), (sprite) => (sprite.visible = !isLocked));
   };
 
   return { rows, setTool, setHold, sprites: compact([toolSign, minus, holdSign, plus]) };

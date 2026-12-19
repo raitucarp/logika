@@ -20,76 +20,84 @@ import type { Labels } from "./types";
 const HANDS = new THREE.Vector3(0, 0.52, 0.22);
 
 export function createView(labels: Labels, scene: Scene, palette: GamePalette, info: () => RoundInfo) {
-  const ringOf = (state: SessionState, r: RoundInfo, m: string, called: string | undefined): string | null => {
-    if (state.flash && includes(state.flash.mats, m)) return state.flash.tone === "bad" ? palette.soga : palette.sage;
-    if (called === m && !state.done) return palette.gold;
-    return includes(state.marks, m) ? palette.nila : r.spec.kind === "atur" && state.selected && !includes(state.rolled, m) ? palette.paperDeep : null;
+  const { soga, sage, gold, nila, paperDeep } = palette;
+  const { dancerPos, matPos, board, select, layer, dancerInk } = scene;
+  const ringOf = (state: SessionState, { spec }: RoundInfo, m: string, called: string | undefined): string | null => {
+    if (state.flash && includes(state.flash.mats, m)) return state.flash.tone === "bad" ? soga : sage;
+    if (called === m && !state.isDone) return gold;
+    return match(state)
+      .when(() => includes(state.marks, m), () => nila)
+      .when(() => spec.kind === "atur" && state.selected && !includes(state.rolled, m), () => paperDeep)
+      .otherwise(() => null);
   };
 
-  const where = (t: Target): THREE.Vector3 | null =>
-    match(t)
-      .with({ dancer: P.string }, ({ dancer }) => scene.dancerPos(dancer))
-      .with({ mat: P.string }, ({ mat }) => scene.matPos(mat))
-      .with({ button: "tepuk" }, () => scene.board.tepuk.group.position)
-      .with({ button: "tolak" }, () => scene.board.tolak.group.position)
+  const where = (target: Target): THREE.Vector3 | null =>
+    match(target)
+      .with({ dancer: P.string }, ({ dancer }) => dancerPos(dancer))
+      .with({ mat: P.string }, ({ mat }) => matPos(mat))
+      .with({ button: "tepuk" }, () => board.tepuk.group.position)
+      .with({ button: "tolak" }, () => board.tolak.group.position)
       .otherwise(() => null);
 
   const syncMarkers = (state: SessionState) => {
-    const h = state.hover && !state.done ? where(state.hover) : null;
-    scene.hover.visible = !!h;
-    if (h) scene.hover.position.set(h.x, 0.04, h.z);
-    scene.hover.scale.setScalar(state.hover?.button ? 1.4 : state.hover?.mat ? 1.15 : 1);
-    const s = state.selected ? scene.dancerPos(state.selected) : null;
-    scene.select.visible = !!s;
-    if (s) scene.select.position.set(s.x, 0.03, s.z);
-    scene.board.tepuk.setHot(state.hover?.button === "tepuk");
-    scene.board.tolak.setHot(state.hover?.button === "tolak");
+    const point = state.hover && !state.isDone ? where(state.hover) : null;
+    scene.hover.visible = !!point;
+    if (point) scene.hover.position.set(point.x, 0.04, point.z);
+    scene.hover.scale.setScalar(match(state)
+      .when(() => state.hover?.button, () => 1.4)
+      .when(() => state.hover?.mat, () => 1.15)
+      .otherwise(() => 1));
+    const otherPoint = state.selected ? dancerPos(state.selected) : null;
+    select.visible = !!otherPoint;
+    if (otherPoint) select.position.set(otherPoint.x, 0.03, otherPoint.z);
+    board.tepuk.setHot(state.hover?.button === "tepuk");
+    board.tolak.setHot(state.hover?.button === "tolak");
   };
 
   const sync = (state: SessionState) => {
-    const r = info();
-    const f = formationIn(r, state);
-    const called = r.spec.kind === "balik" ? f.mats[state.answered] : undefined;
-    const answered = r.spec.kind === "balik" ? f.mats.slice(0, state.answered) : [];
-    r.spec.mats.forEach((m) => {
-      const mat = scene.layer.mats.get(m);
-      const who = onMat({ ...f, mats: r.spec.mats }, m);
-      mat?.setRolled(includes(state.rolled, m));
-      mat?.setChip(join(map(who, r.tag), " "));
-      mat?.setRing(ringOf(state, r, m, called));
+    const round = info();
+    const formation = formationIn(round, state);
+    const called = round.spec.kind === "balik" ? formation.mats[state.answered] : undefined;
+    const answered = round.spec.kind === "balik" ? formation.mats.slice(0, state.answered) : [];
+    round.spec.mats.forEach((eachMat) => {
+      const mat = layer.mats.get(eachMat);
+      const who = onMat({ ...formation, mats: round.spec.mats }, eachMat);
+      mat?.setRolled(includes(state.rolled, eachMat));
+      mat?.setChip(join(map(who, round.tag), " "));
+      mat?.setRing(ringOf(state, round, eachMat, called));
     });
-    r.spec.dancers.forEach((d) => {
-      const m = state.assign[d];
-      const from = scene.dancerPos(d);
-      const to = m ? scene.matPos(m) : null;
-      const sash = scene.layer.sashes.get(d);
+    round.spec.dancers.forEach((dancer) => {
+      const m = state.assign[dancer];
+      const from = dancerPos(dancer);
+      const to = m ? matPos(m) : null;
+      const sash = layer.sashes.get(dancer);
       if (!from || !to || !sash) return sash?.set(null);
-      const crowd = onMat({ ...f, mats: r.spec.mats }, m);
-      const spread = (indexOf(crowd, d) - (crowd.length - 1) / 2) * 0.24;
+      const crowd = onMat({ ...formation, mats: round.spec.mats }, m);
+      const spread = (indexOf(crowd, dancer) - (crowd.length - 1) / 2) * 0.24;
       sash.set({
         from: from.clone().add(HANDS),
         to: to.clone().add(new THREE.Vector3(spread, 0.08, 0)),
-        color: scene.dancerInk[d] ?? palette.soga,
-        bold: state.selected === d || includes(answered, m),
+        color: dancerInk[dancer] ?? soga,
+        isBold: state.selected === dancer || includes(answered, m),
       });
     });
-    const text = boardText(r, labels, f, state.answered);
-    scene.board.setText([text.title, text.sub, text.count]);
+    const text = boardText(round, labels, formation, state.answered);
+    board.setText([text.title, text.sub, text.count]);
     syncMarkers(state);
   };
 
   const seen = { beat: -1 };
   /** Sway and claps from the chant's beat; the board strip fills over the bar. */
-  const tick = (dt: number, state: SessionState) => {
-    const r = info();
-    const beat = state.beat;
+  const tick = (deltaSeconds: number, state: SessionState) => {
+    const round = info();
+    const { beat } = state;
     const whole = Math.floor(beat);
-    scene.board.setBar(beat / r.spec.beats, whole !== seen.beat);
+    board.setBar(beat / round.spec.beats, whole !== seen.beat);
     seen.beat = whole;
     const clap = Math.max(0, 1 - (beat - whole) * 4);
-    r.spec.dancers.forEach((d, i) => {
-      const lean = Math.sin(beat * Math.PI) * 0.12 * (i % 2 ? 1 : -1);
-      scene.layer.dancers.get(d)?.pose(state.done ? 0 : lean, clap, state.selected === d, dt);
+    round.spec.dancers.forEach((dancer, index) => {
+      const lean = Math.sin(beat * Math.PI) * 0.12 * (index % 2 ? 1 : -1);
+      layer.dancers.get(dancer)?.pose(state.isDone ? 0 : lean, clap, state.selected === dancer, deltaSeconds);
     });
   };
 

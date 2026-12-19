@@ -1,4 +1,5 @@
 import { map, toPairs } from "lodash-es";
+import { match } from "ts-pattern";
 import { isInjective, isSurjective } from "./rules";
 import { itemText } from "./text";
 import type { Labels, StationSpec } from "./types";
@@ -28,7 +29,10 @@ export const PANEL = { pad: 0.2, tab: 0.44, row: 0.38, btn: 0.52, gap: 0.14 };
 export type Shape = "phone" | "tablet" | "wide";
 
 export const TALL = 1.1;
-export const shapeOf = (w: number, h: number, tallUntil = TALL): Shape => (w / h >= tallUntil ? "wide" : w < 500 ? "phone" : "tablet");
+export const shapeOf = (width: number, height: number, tallUntil = TALL): Shape => match(width)
+  .when(() => width / height >= tallUntil, () => "wide" as const)
+  .when(() => width < 500, () => "phone" as const)
+  .otherwise(() => "tablet" as const);
 
 /** The canvas each shape is planned on and the letter size (CSS px) wanted there. */
 export const REFERENCE: Record<Shape, { w: number; h: number; px: number }> = {
@@ -38,17 +42,21 @@ export const REFERENCE: Record<Shape, { w: number; h: number; px: number }> = {
 };
 
 /** The kind of a sealed station, read from its (hidden) table. */
-export const badgeOf = (labels: Labels, st: StationSpec) => {
-  const [inj, surj] = [isInjective(st), isSurjective(st)];
-  return inj && surj ? labels.badgeBoth : inj ? labels.badgeInj : surj ? labels.badgeSurj : labels.badgeNone;
+export const badgeOf = (labels: Labels, station: StationSpec) => {
+  const [isCurrentlyInjective, isCurrentlySurjective] = [isInjective(station), isSurjective(station)];
+  return match(isCurrentlyInjective)
+    .when(() => isCurrentlyInjective && isCurrentlySurjective, () => labels.badgeBoth)
+    .when(() => isCurrentlyInjective, () => labels.badgeInj)
+    .when(() => isCurrentlySurjective, () => labels.badgeSurj)
+    .otherwise(() => labels.badgeNone);
 };
 
 /** Lines under a station's name: its kind (sealed), its own lines, or its table. */
-export const signLines = (labels: Labels, st: StationSpec) =>
-  st.sealed ? [badgeOf(labels, st)] : (st.sign ?? map(toPairs(st.map ?? {}), ([x, y]) => `${itemText(labels, x)} ↦ ${itemText(labels, y)}`));
+export const signLines = (labels: Labels, station: StationSpec) =>
+  station.sealed ? [badgeOf(labels, station)] : (station.sign ?? map(toPairs(station.map ?? {}), ([x, y]) => `${itemText(labels, x)} ↦ ${itemText(labels, y)}`));
 
 /** Centre heights of stacked sprites (listed top to bottom) whose bottom is at `base`, `gap` apart on screen. */
 export function stackY(base: number, heights: number[], gap: number, sy: number) {
-  const below = (i: number) => heights.slice(i + 1).reduce((s, h) => s + h + gap, 0);
-  return map(heights, (h, i) => base + (below(i) + h / 2) / sy);
+  const below = (index: number) => heights.slice(index + 1).reduce((height, h) => height + h + gap, 0);
+  return map(heights, (height, index) => base + (below(index) + height / 2) / sy);
 }

@@ -15,10 +15,10 @@ import type { Textures } from "./textures";
  */
 
 export interface PanelPose {
-  x: number;
-  y: number;
-  z: number;
-  s: number;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly s: number;
 }
 
 const LOOKS = {
@@ -26,6 +26,12 @@ const LOOKS = {
   b: { body: "#221c19", base: "#2f2925", line: "#d9c08a", carve: "#e8c45a" },
 };
 export const THICK = 0.1;
+
+interface PanelLife {
+  target: PanelPose | null;
+  tiles: string;
+  bump: number;
+}
 
 function makePanel(id: "a" | "b", palette: GamePalette, textures: Textures) {
   const look = LOOKS[id];
@@ -37,46 +43,46 @@ function makePanel(id: "a" | "b", palette: GamePalette, textures: Textures) {
   top.rotation.x = -Math.PI / 2;
   top.position.y = THICK + 0.002;
   const lineMat = new THREE.MeshBasicMaterial({ color: palette.gold });
-  const lines = [0, 1].map((i) => {
-    const l = new THREE.Mesh(new THREE.BoxGeometry(1, 0.02, 0.035), lineMat);
-    l.position.y = THICK + 0.012;
-    l.rotation.y = (i * Math.PI) / 2;
-    l.visible = false;
-    return l;
+  const lines = [0, 1].map((index) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 0.02, 0.035), lineMat);
+    mesh.position.y = THICK + 0.012;
+    mesh.rotation.y = (index * Math.PI) / 2;
+    mesh.visible = false;
+    return mesh;
   });
   addAll(group, body, top, ...lines, hitBox(1, 0.25, 1));
   group.visible = false;
   const now = { x: 0, y: 0, z: 0, s: 1 };
-  const life = { target: null as PanelPose | null, tiles: "", bump: 0 };
+  const life: PanelLife = { target: null, tiles: "", bump: 0 };
 
-  const setTiles = (n: number, pairs: boolean) => {
-    const key = `${n}|${pairs}`;
+  const setTiles = (n: number, hasPairs: boolean) => {
+    const key = `${n}|${hasPairs}`;
     if (key === life.tiles) return;
     life.tiles = key;
-    topMat.map = textures.get(n, { base: look.base, line: look.line, carve: look.carve, pairs, odd: palette.gold });
+    topMat.map = textures.get(n, { base: look.base, line: look.line, carve: look.carve, hasPairs, odd: palette.gold });
     topMat.needsUpdate = true;
   };
   /** Glide to a pose (or vanish); `snap` jumps there at once. */
-  const setPose = (pose: PanelPose | null, snap = false) => {
-    const was = group.visible;
+  const setPose = (pose: PanelPose | null, shouldSnap = false) => {
+    const wasPresent = group.visible;
     life.target = pose;
     group.visible = pose !== null;
-    if (pose && (snap || !was)) Object.assign(now, pose);
+    if (pose && (shouldSnap || !wasPresent)) Object.assign(now, pose);
   };
-  const setLines = (on: boolean) => lines.forEach((l) => (l.visible = on));
+  const setLines = (isOn: boolean) => lines.forEach((line) => (line.visible = isOn));
   /** A short hop (a refused corner). */
   const bump = () => (life.bump = 0.45);
 
-  const tick = (dt: number) => {
-    const t = life.target;
-    if (!t) return;
-    const a = 1 - Math.exp(-dt * 9);
-    now.x += (t.x - now.x) * a;
-    now.y += (t.y - now.y) * a;
-    now.z += (t.z - now.z) * a;
-    now.s += (t.s - now.s) * a;
-    life.bump = Math.max(0, life.bump - dt);
-    const lift = Math.hypot(t.x - now.x, t.z - now.z) > 0.05 ? 0.35 : 0;
+  const tick = (deltaSeconds: number) => {
+    const { target } = life;
+    if (!target) return;
+    const a = 1 - Math.exp(-deltaSeconds * 9);
+    now.x += (target.x - now.x) * a;
+    now.y += (target.y - now.y) * a;
+    now.z += (target.z - now.z) * a;
+    now.s += (target.s - now.s) * a;
+    life.bump = Math.max(0, life.bump - deltaSeconds);
+    const lift = Math.hypot(target.x - now.x, target.z - now.z) > 0.05 ? 0.35 : 0;
     group.position.set(now.x, now.y + lift + Math.sin(life.bump * 14) * life.bump * 0.6, now.z);
     group.scale.set(now.s, 1, now.s);
   };
@@ -86,10 +92,10 @@ function makePanel(id: "a" | "b", palette: GamePalette, textures: Textures) {
 export type Panel = ReturnType<typeof makePanel>;
 
 export function makePanels(palette: GamePalette, textures: Textures) {
-  const a = makePanel("a", palette, textures);
+  const panel = makePanel("a", palette, textures);
   const b = makePanel("b", palette, textures);
-  const group = addAll(new THREE.Group(), a.group, b.group);
-  return { group, a, b, tick: (dt: number) => [a, b].forEach((p) => p.tick(dt)) };
+  const group = addAll(new THREE.Group(), panel.group, b.group);
+  return { group, a: panel, b, tick: (deltaSeconds: number) => [panel, b].forEach(({ tick }) => tick(deltaSeconds)) };
 }
 
 export type Panels = ReturnType<typeof makePanels>;

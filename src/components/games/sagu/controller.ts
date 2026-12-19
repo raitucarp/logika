@@ -6,26 +6,27 @@ import { sameTarget, type Target } from "./state";
 import { domainText, fill } from "./text";
 
 /** Clicks on whatever is under the pointer, and the hover notes that explain each piece. */
-export function createController(f: Flow, act: Actions) {
-  const { labels, state, stations } = f;
+export function createController(flow: Flow, act: Actions) {
+  const { choose, addStation, potList } = act;
+  const { labels, state, stations, toast, title, view } = flow;
 
-  const tap = (t: Target | null) => {
-    if (state.done) return;
-    match(t ?? {})
+  const tap = (target: Target | null) => {
+    if (state.isDone) return;
+    match(target ?? {})
       .with({ button: P.string }, ({ button }) => act.button(button))
-      .with({ tab: P.number }, ({ tab }) => act.choose(tab))
-      .with({ station: P.string }, ({ station }) => act.addStation(station))
+      .with({ tab: P.number }, ({ tab }) => choose(tab))
+      .with({ station: P.string }, ({ station }) => addStation(station))
       .with({ pot: P.string }, ({ pot }) => act.pot(pot))
-      .with({ house: true }, () => f.toast(labels.noteHouse, "info"))
+      .with({ house: true }, () => toast(labels.noteHouse, "info"))
       .otherwise(() => undefined);
   };
 
   const stationNote = (id: string) => {
-    const st = stations[id];
-    if (!st) return null;
-    return st.sealed
-      ? fill(labels.noteSealed, { name: st.name, badge: badgeOf(labels, st) })
-      : fill(labels.noteStation, { name: st.name, note: st.note, dom: domainText(labels, stations, id) });
+    const station = stations[id];
+    if (!station) return null;
+    return station.sealed
+      ? fill(labels.noteSealed, { name: station.name, badge: badgeOf(labels, station) })
+      : fill(labels.noteStation, { name: station.name, note: station.note, dom: domainText(labels, stations, id) });
   };
 
   const buttonNote = (id: string) =>
@@ -37,24 +38,24 @@ export function createController(f: Flow, act: Actions) {
       .with("no", () => labels.noteNo)
       .otherwise(() => null);
 
-  const noteFor = (t: Target): string | null =>
-    match(t)
+  const noteFor = (target: Target): string | null =>
+    match(target)
       .with({ station: P.string }, ({ station }) => stationNote(station))
-      .with({ pot: P.string }, ({ pot }) => fill(labels.notePot, { p: pot, list: act.potList(pot) }))
+      .with({ pot: P.string }, ({ pot }) => fill(labels.notePot, { p: pot, list: potList(pot) }))
       .with({ tab: P.number }, ({ tab }) => {
-        const r = state.runs[tab];
-        return r ? fill(labels.noteTab, { n: tab + 1, title: f.title(r) }) : null;
+        const run = state.runs[tab];
+        return run ? fill(labels.noteTab, { n: tab + 1, title: title(run) }) : null;
       })
       .with({ button: P.string }, ({ button }) => buttonNote(button))
       .with({ house: true }, () => labels.noteHouse)
       .otherwise(() => null);
 
-  const hoverAt = (t: Target | null) => {
-    if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
-    state.hover = t;
-    f.view.syncHover();
-    const note = t && !state.done ? noteFor(t) : null;
-    if (note) f.note(note);
+  const hoverAt = (target: Target | null) => {
+    if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
+    state.hover = target;
+    view.syncHover();
+    const note = target && !state.isDone ? noteFor(target) : null;
+    if (note) flow.note(note);
   };
 
   return { tap, hoverAt };

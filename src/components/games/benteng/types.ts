@@ -10,49 +10,49 @@ export type NumberClass = "zero" | "pos" | "neg" | "frac" | "irr";
 export type UnitKind = "number" | "word" | "stream";
 
 interface TowerBase {
-  id: string;
+  readonly id: string;
   /** In-world glyph (Unicode, no KaTeX), e.g. "ℕ", "{a,b}*", "𝔹^ω". */
-  glyph: string;
-  cost: number;
+  readonly glyph: string;
+  readonly cost: number;
 }
 
 export type TowerSpec =
-  | (TowerBase & { kind: "number"; domain: NumberDomain })
-  | (TowerBase & { kind: "word"; alphabet: string; maxLen?: number })
-  | (TowerBase & { kind: "stream"; alphabet: string });
+  | (TowerBase & { readonly kind: "number"; readonly domain: NumberDomain })
+  | (TowerBase & { readonly kind: "word"; readonly alphabet: string; readonly maxLen?: number })
+  | (TowerBase & { readonly kind: "stream"; readonly alphabet: string });
 
 export interface WaveSpec {
-  kind: UnitKind;
+  readonly kind: UnitKind;
   /** number: "−3", "1/2", "0,75", "√2", "π"; word: "ab", "Λ"; stream: repeating pattern "01" or random "?01". */
-  units: string[];
+  readonly units: string[];
   /** Seconds between two wanderers. */
-  gap: number;
+  readonly gap: number;
   /** Tiles per second. */
-  speed: number;
-  hp?: number;
+  readonly speed: number;
+  readonly hp?: number;
   /** Optional teaching toast when the wave starts. */
-  toast?: string;
+  readonly toast?: string;
 }
 
 export interface Spec {
-  coins: number;
-  lives: number;
+  readonly coins: number;
+  readonly lives: number;
   /** Coins earned per captured wanderer. */
-  bounty: number;
+  readonly bounty: number;
   /** Seconds before the first wave (Space skips). */
-  prep: number;
+  readonly prep: number;
   /** Seconds between waves once the path is clear. */
-  breather: number;
+  readonly breather: number;
   /** Seconds to hold out after the last wave has arrived (infinite sequences never end). */
-  survive?: number;
+  readonly survive?: number;
   /** Coins left needed for the coin star. */
-  starCoins: number;
+  readonly starCoins: number;
   /** Waypoints in tile coordinates; the first lies in the sea, the last is the gate. */
-  path: [number, number][];
+  readonly path: [number, number][];
   /** Stone build tiles. */
-  pads: [number, number][];
-  towers: TowerSpec[];
-  waves: WaveSpec[];
+  readonly pads: [number, number][];
+  readonly towers: TowerSpec[];
+  readonly waves: WaveSpec[];
 }
 
 export type LabelKey =

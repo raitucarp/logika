@@ -14,10 +14,10 @@ import { addAll } from "@/lib/three-add";
  */
 
 export interface Bounds {
-  x0: number;
-  x1: number;
+  readonly x0: number;
+  readonly x1: number;
   /** Depth of the near edge of the plaque walkway. */
-  zFront: number;
+  readonly zFront: number;
 }
 
 const PLANK = "#a77c52";
@@ -50,60 +50,63 @@ function fishCage(palette: GamePalette) {
 }
 
 function boat(palette: GamePalette) {
+  const { soga, gold } = palette;
   const group = new THREE.Group();
   const hull = makeBlock(1.5, 0.22, 0.42, { color: "#6e4a2e", halftone: 0.4 }, 0.15);
-  const arfan = makeFigure(palette.soga, palette.gold);
+  const arfan = makeFigure(soga, gold);
   arfan.scale.setScalar(0.8);
   arfan.position.set(0.2, 0.2, 0);
   return addAll(group, hull, arfan);
 }
 
-export function buildScenery(b: Bounds, palette: GamePalette) {
+export function buildScenery(bounds: Bounds, palette: GamePalette) {
+  const { nila, sage, paper, inkSoft, clay } = palette;
+  const { x1, x0, zFront } = bounds;
   const group = new THREE.Group();
-  const w = b.x1 - b.x0;
-  const cx = (b.x0 + b.x1) / 2;
-  const lake = new THREE.Mesh(new THREE.PlaneGeometry(w + 40, 40).rotateX(-Math.PI / 2), makeWaterMaterial(palette.nila, palette.water, 1));
+  const width = x1 - x0;
+  const cx = (x0 + x1) / 2;
+  const lake = new THREE.Mesh(new THREE.PlaneGeometry(width + 40, 40).rotateX(-Math.PI / 2), makeWaterMaterial(nila, palette.water, 1));
   lake.position.set(cx, -0.14, -6);
   lake.receiveShadow = true;
-  const walk = makeBlock(w - 2, 0.12, 1.5, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#8c6642" }, 0.05);
+  const walk = makeBlock(width - 2, 0.12, 1.5, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#8c6642" }, 0.05);
   walk.position.set(cx, -0.12, 0);
-  const near = makeBlock(w - 1, 0.12, Math.max(1, b.zFront - 1.3), { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#8c6642" }, 0.05);
-  near.position.set(cx, -0.14, (b.zFront + 1.3) / 2);
-  const cages = map([b.x0 + 1.6, cx - 1.2, b.x1 - 2.4], (x, i) => {
-    const c = fishCage(palette);
-    c.position.set(x, -0.1, -2.3 - (i % 2) * 0.8);
-    return c;
+  const near = makeBlock(width - 1, 0.12, Math.max(1, zFront - 1.3), { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#8c6642" }, 0.05);
+  near.position.set(cx, -0.14, (zFront + 1.3) / 2);
+  const cages = map([x0 + 1.6, cx - 1.2, x1 - 2.4], (x, index) => {
+    const group = fishCage(palette);
+    group.position.set(x, -0.1, -2.3 - (index % 2) * 0.8);
+    return group;
   });
-  const houses = map([b.x0 + 0.8, cx + 1.8, b.x1 - 0.6], (x, i) => {
-    const h = stiltHouse(palette);
-    h.position.set(x, -0.1, -5 - (i % 2) * 0.9);
-    h.rotation.y = (i - 1) * 0.15;
-    return h;
+  const houses = map([x0 + 0.8, cx + 1.8, x1 - 0.6], (x, index) => {
+    const group = stiltHouse(palette);
+    group.position.set(x, -0.1, -5 - (index % 2) * 0.9);
+    group.rotation.y = (index - 1) * 0.15;
+    return group;
   });
-  const hills = map([[b.x0 - 1, 3.4, 3], [cx + 2, 4.2, 3.6], [b.x1 + 2, 3, 2.6]], ([x, h, r]) => {
-    const hill = new THREE.Mesh(new THREE.ConeGeometry(r, h, 16), makeRisoMaterial({ color: palette.sage, halftone: 0.5 }));
+  const hills = map([[x0 - 1, 3.4, 3], [cx + 2, 4.2, 3.6], [x1 + 2, 3, 2.6]], ([x, h, r]) => {
+    const hill = new THREE.Mesh(new THREE.ConeGeometry(r, h, 16), makeRisoMaterial({ color: sage, halftone: 0.5 }));
     hill.position.set(x, h / 2 - 0.2, -10);
     return hill;
   });
-  const trees = map([b.x0 + 0.3, b.x1 - 1.2, cx - 3], (x, i) => {
-    const t = makeTree(palette.sage, "#5e3720", 1.2 + (i % 2) * 0.3);
-    t.position.set(x, -0.1, -6.6);
-    return t;
+  const trees = map([x0 + 0.3, x1 - 1.2, cx - 3], (x, index) => {
+    const tree = makeTree(sage, "#5e3720", 1.2 + (index % 2) * 0.3);
+    tree.position.set(x, -0.1, -6.6);
+    return tree;
   });
   const skiff = boat(palette);
-  skiff.position.set(b.x1 - 1.2, -0.08, -1.4);
+  skiff.position.set(x1 - 1.2, -0.08, -1.4);
   skiff.rotation.y = 0.5;
-  const hadija = makeFigure(palette.nila, palette.paper);
-  hadija.position.set(b.x0 + 2.1, 0, 0.3);
-  const ilyas = makeFigure(palette.inkSoft, palette.clay);
-  ilyas.position.set(b.x1 - 1.4, -0.05, (b.zFront + 1.3) / 2);
-  [hadija, ilyas].forEach((f) => f.scale.setScalar(0.85));
+  const hadija = makeFigure(nila, paper);
+  hadija.position.set(x0 + 2.1, 0, 0.3);
+  const ilyas = makeFigure(inkSoft, clay);
+  ilyas.position.set(x1 - 1.4, -0.05, (zFront + 1.3) / 2);
+  [hadija, ilyas].forEach(({ scale }) => scale.setScalar(0.85));
   addAll(group, lake, walk, near, ...cages, ...houses, ...hills, ...trees, skiff, hadija, ilyas);
 
   const tick = (elapsed: number) => {
-    cages.forEach((c, i) => {
-      c.position.y = -0.1 + Math.sin(elapsed * 1.1 + i * 1.7) * 0.03;
-      c.rotation.y = Math.sin(elapsed * 0.3 + i) * 0.05;
+    cages.forEach(({ position, rotation }, index) => {
+      position.y = -0.1 + Math.sin(elapsed * 1.1 + index * 1.7) * 0.03;
+      rotation.y = Math.sin(elapsed * 0.3 + index) * 0.05;
     });
     skiff.position.y = -0.08 + Math.sin(elapsed * 1.3) * 0.03;
     skiff.rotation.z = Math.sin(elapsed * 0.9) * 0.04;

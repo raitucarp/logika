@@ -13,26 +13,28 @@ import type { Labels, Spec } from "./types";
  * canvas size changes.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (t) => measure(t, size))) ?? 0;
+const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
 
 function dimsOf(spec: Spec, labels: Labels): Dims {
+  const { axisLeaves, axisWater, ravineSign, boardTitle, boardDone } = labels;
+  const { orders } = spec;
   const nums = map([...range(spec.window.a[0], spec.window.a[1] + 1), ...range(spec.window.b[0], spec.window.b[1] + 1)], num);
   return {
     axisNum: widest(nums, SIZE.axis),
-    leaves: widest([labels.axisLeaves], SIZE.sign),
-    water: widest([labels.axisWater], SIZE.sign),
-    ravine: widest([labels.ravineSign], SIZE.sign),
-    title: widest([labels.boardTitle], SIZE.title),
-    order: widest([...map(spec.orders, (o) => orderText(labels, o)), labels.boardDone], SIZE.order),
-    next: widest(map(range(0, spec.orders.length + 1), (i) => nextText(labels, spec.orders, i)), SIZE.next),
+    leaves: widest([axisLeaves], SIZE.sign),
+    water: widest([axisWater], SIZE.sign),
+    ravine: widest([ravineSign], SIZE.sign),
+    title: widest([boardTitle], SIZE.title),
+    order: widest([...map(orders, (order) => orderText(labels, order)), boardDone], SIZE.order),
+    next: widest(map(range(0, orders.length + 1), (index) => nextText(labels, orders, index)), SIZE.next),
   };
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(spec: Spec, dims: Dims, tall: boolean, w: number, h: number, px: number): Plan {
+function settle(spec: Spec, dims: Dims, isTall: boolean, width: number, height: number, px: number): Plan {
   const step = (k: number, left: number): Plan => {
-    const plan = makePlan(spec, dims, k, tall);
-    const ppu = viewFor(plan.box, w, h).ppu;
+    const plan = makePlan(spec, dims, k, isTall);
+    const ppu = viewFor(plan.box, width, height).ppu;
     const need = (px * 1.5) / (MIN_SIZE * ppu);
     return left <= 0 || need <= k ? plan : step(Math.max(k, need * 1.04), left - 1);
   };
@@ -46,8 +48,8 @@ export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, place:
     const { clientWidth: w, clientHeight: h } = stage.canvas;
     if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1)) return;
     Object.assign(seen, { w, h });
-    const tall = isTall(w, h);
-    const plan = settle(spec, dims, tall, w, h, tall && w < 500 ? 12 : 14);
+    const isCurrentlyTall = isTall(w, h);
+    const plan = settle(spec, dims, isCurrentlyTall, w, h, isCurrentlyTall && w < 500 ? 12 : 14);
     place(plan);
     applyView(stage, viewFor(plan.box, w, h), w, h);
   };

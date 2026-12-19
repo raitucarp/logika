@@ -19,7 +19,18 @@ import { addAll } from "@/lib/three-add";
 
 export const SITE_TURN = Math.PI / 4;
 
+interface LayerState {
+  plan: Plan | null;
+  phase: number;
+  rows: Record<BankId, BankRow> | null;
+  plaques: Plaques | null;
+  rest: THREE.Group | null;
+  rope: THREE.Mesh | null;
+  scenery: ReturnType<typeof buildScenery> | null;
+}
+
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+  const { bankSign, buildSet } = labels;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
@@ -28,45 +39,47 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   hover.visible = false;
   site.add(hover);
 
-  const layer = {
-    plan: null as Plan | null,
+  const layer: LayerState = {
+    plan: null,
     phase: 0,
-    rows: null as Record<BankId, BankRow> | null,
-    plaques: null as Plaques | null,
-    rest: null as THREE.Group | null,
-    rope: null as THREE.Mesh | null,
-    scenery: null as ReturnType<typeof buildScenery> | null,
+    rows: null,
+    plaques: null,
+    rest: null,
+    rope: null,
+    scenery: null,
   };
 
-  const showPhase = (i: number) => {
-    layer.phase = i;
+  const showPhase = (index: number) => {
+    layer.phase = index;
     if (layer.plaques) dropObject(layer.plaques.group);
     layer.plaques = null;
-    const plan = layer.plan;
+    const { plan } = layer;
     if (!plan) return;
-    const plaques = makePlaques(plaquesOf(labels, spec, i), plan.plaques[i] ?? [], plan, palette);
+    const plaques = makePlaques(plaquesOf(labels, spec, index), plan.plaques[index] ?? [], plan, palette);
     site.add(plaques.group);
     layer.plaques = plaques;
   };
 
   const bankSigns = (plan: Plan) => {
+    const { signI, signU } = plan;
     const group = new THREE.Group();
-    const signs = [
-      { bank: "ilir" as BankId, at: plan.signI, border: palette.soga },
-      { bank: "ulu" as BankId, at: plan.signU, border: palette.nila },
-    ].map((s) => {
-      const text = fill(labels.bankSign, { bank: labels.bank[s.bank], set: labels.buildSet[spec[s.bank].build] });
-      const sprite = label(text, { color: palette.ink, background: palette.paper, border: s.border, size: SIZE.bank });
+    const banks: { bank: BankId; at: typeof signI; border: string }[] = [
+      { bank: "ilir", at: signI, border: palette.soga },
+      { bank: "ulu", at: signU, border: palette.nila },
+    ];
+    const signs = banks.map(({ bank, border, at }) => {
+      const text = fill(bankSign, { bank: labels.bank[bank], set: buildSet[spec[bank].build] });
+      const sprite = label(text, { color: palette.ink, background: palette.paper, border, size: SIZE.bank });
       sprite.scale.multiplyScalar(plan.k);
-      sprite.position.set(0, s.at.y, s.at.z);
+      sprite.position.set(0, at.y, at.z);
       return sprite;
     });
     return addAll(group, ...signs);
   };
 
-  const makeRope = (plan: Plan) => {
-    const z0 = plan.zI + DECK.d / 2;
-    const z1 = plan.zU - DECK.d / 2;
+  const makeRope = ({ zI, zU }: Plan) => {
+    const z0 = zI + DECK.d / 2;
+    const z1 = zU - DECK.d / 2;
     const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, z1 - z0, 8), makeRisoMaterial({ color: palette.sage, halftone: 0.2 }));
     rope.rotation.x = Math.PI / 2;
     rope.position.set(0, 0.75, (z0 + z1) / 2);
@@ -75,7 +88,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
 
   const place = (plan: Plan) => {
-    [layer.rows?.ilir.row, layer.rows?.ulu.row, layer.rest, layer.rope, layer.scenery?.group].forEach((g) => g && dropObject(g));
+    [layer.rows?.ilir.row, layer.rows?.ulu.row, layer.rest, layer.rope, layer.scenery?.group].forEach((entry) => entry && dropObject(entry));
     const rows = { ilir: makeBankRow("ilir", plan, palette), ulu: makeBankRow("ulu", plan, palette) };
     const rest = bankSigns(plan);
     const rope = makeRope(plan);
@@ -86,16 +99,16 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
 
   /** A site point in world space (for effects added to the stage root). */
-  const world = (p: THREE.Vector3) => site.localToWorld(p.clone());
+  const world = (point: THREE.Vector3) => site.localToWorld(point.clone());
 
   /** Where a raft floats (site frame). */
   const raftAt = (bank: BankId) => new THREE.Vector3(0, 0, bank === "ilir" ? (layer.plan?.zI ?? 0) : (layer.plan?.zU ?? 0));
 
-  const tick = (dt: number, elapsed: number) => {
+  const tick = (deltaSeconds: number, elapsed: number) => {
     layer.scenery?.tick(elapsed);
-    layer.rows?.ilir.tick(dt, elapsed);
-    layer.rows?.ulu.tick(dt, elapsed);
-    layer.plaques?.tick(dt);
+    layer.rows?.ilir.tick(deltaSeconds, elapsed);
+    layer.rows?.ulu.tick(deltaSeconds, elapsed);
+    layer.plaques?.tick(deltaSeconds);
   };
 
   return { site, hover, layer, palette, place, showPhase, world, raftAt, tick };

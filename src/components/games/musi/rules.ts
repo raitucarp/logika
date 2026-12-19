@@ -17,108 +17,116 @@ import type { BankId, MoveSpec, Rep, Spec, Stop } from "./types";
 export const BANKS: BankId[] = ["ilir", "ulu"];
 
 export interface Core {
-  reps: Record<BankId, Rep>;
+  readonly reps: Record<BankId, Rep>;
   /** The number-only view ("forgetting the builds"). */
-  plain: boolean;
+  readonly isPlain: boolean;
   /** The waiting pempek has been translated for the banks without ℕ. */
-  translated: boolean;
+  readonly isTranslated: boolean;
   /** Levers already used in the built view (sorted). */
-  used: number[];
+  readonly used: number[];
 }
 
 export function initCore(spec: Spec): Core {
-  const start = (b: BankId): Rep => spec[b].start ?? canonical(spec[b].build, spec.start);
-  return { reps: { ilir: start("ilir"), ulu: start("ulu") }, plain: false, translated: false, used: [] };
+  const start = (bankId: BankId): Rep => spec[bankId].start ?? canonical(spec[bankId].build, spec.start);
+  return { reps: { ilir: start("ilir"), ulu: start("ulu") }, isPlain: false, isTranslated: false, used: [] };
 }
 
 /** The number both rafts float at (read from Ilir: they always agree). */
-export const valueNow = (spec: Spec, core: Core): Q => valueOf(spec.ilir.build, core.reps.ilir);
+export const valueNow = ({ ilir }: Spec, { reps }: Core): Q => valueOf(ilir.build, reps.ilir);
 
-export const opOf = (m: MoveSpec): Op =>
-  match(m)
-    .with({ op: "pempek" }, (x) => ({ op: "add" as const, by: [x.n, 1] as Q }))
-    .with({ op: "add" }, (x) => ({ op: "add" as const, by: x.by as Q }))
-    .with({ op: "mul" }, (x) => ({ op: "mul" as const, by: x.by as Q }))
-    .with({ op: "neg" }, () => ({ op: "neg" as const }))
-    .with({ op: "ringkas" }, () => ({ op: "ringkas" as const }))
+export const opOf = (move: MoveSpec) =>
+  match(move)
+    .returnType<Op>()
+    .with({ op: "pempek" }, ({ n }) => ({ op: "add", by: [n, 1] }))
+    .with({ op: "add" }, ({ by }) => ({ op: "add", by }))
+    .with({ op: "mul" }, ({ by }) => ({ op: "mul", by }))
+    .with({ op: "neg" }, () => ({ op: "neg" }))
+    .with({ op: "ringkas" }, () => ({ op: "ringkas" }))
     .exhaustive();
 
 /** Banks that need the pempek translated before they can take it. */
-export const needsTranslation = (spec: Spec) => filter(BANKS, (b) => !holdsNat(spec[b].build));
+export const needsTranslation = (spec: Spec) => filter(BANKS, (bankId) => !holdsNat(spec[bankId].build));
 
 export type Outcome =
-  | { kind: "ok"; core: Core }
-  | { kind: "full"; bank: BankId; rep: Rep }
-  | { kind: "raw"; bank: BankId }
-  | { kind: "none"; bank: BankId };
+  | { readonly kind: "ok"; readonly core: Core }
+  | { readonly kind: "full"; readonly bank: BankId; readonly rep: Rep }
+  | { readonly kind: "raw"; readonly bank: BankId }
+  | { readonly kind: "none"; readonly bank: BankId };
 
 /** Press lever i. */
-export function press(spec: Spec, core: Core, i: number): Outcome {
-  const m = spec.moves[i];
-  const raw = m.op === "pempek" && !core.plain && !core.translated ? needsTranslation(spec)[0] : undefined;
+export function press(spec: Spec, core: Core, index: number): Outcome {
+  const { isPlain, isTranslated, reps, used } = core;
+  const move = spec.moves[index];
+  const raw = move.op === "pempek" && !isPlain && !isTranslated ? needsTranslation(spec)[0] : undefined;
   if (raw) return { kind: "raw", bank: raw };
-  const op = opOf(m);
-  const next = map(BANKS, (b) => {
-    const build = spec[b].build;
-    const rep = core.plain ? canonical(build, valueApply(valueOf(build, core.reps[b]), op)) : applyOp(build, core.reps[b], op);
-    return { b, rep, full: !!rep && !core.plain && spec[b].cap !== undefined && loadOf(build, rep) > (spec[b].cap ?? 0) };
+  const operation = opOf(move);
+  const next = map(BANKS, (bankId) => {
+    const build = spec[bankId].build;
+    const rep = isPlain ? canonical(build, valueApply(valueOf(build, reps[bankId]), operation)) : applyOp(build, reps[bankId], operation);
+    return { b: bankId, rep, isFull: !!rep && !isPlain && spec[bankId].cap !== undefined && loadOf(build, rep) > (spec[bankId].cap ?? 0) };
   });
-  const none = find(next, (n) => !n.rep);
-  if (none) return { kind: "none", bank: none.b };
-  const full = find(next, "full");
+  const [{ rep: ilir }, { rep: ulu }] = next;
+  if (!ilir) return { kind: "none", bank: "ilir" };
+  if (!ulu) return { kind: "none", bank: "ulu" };
+  const full = find(next, "isFull");
   if (full?.rep) return { kind: "full", bank: full.b, rep: full.rep };
-  const track = !core.plain && m.op !== "ringkas";
+  const hasTrack = !isPlain && move.op !== "ringkas";
   return {
     kind: "ok",
     core: {
-      reps: { ilir: next[0].rep as Rep, ulu: next[1].rep as Rep },
-      plain: core.plain,
-      translated: m.op === "pempek" ? false : core.translated,
-      used: track ? sortBy(union(core.used, [i])) : core.used,
+      reps: { ilir, ulu },
+      isPlain,
+      isTranslated: move.op === "pempek" ? false : isTranslated,
+      used: hasTrack ? sortBy(union(used, [index])) : used,
     },
   };
 }
 
 /** Is there anything to translate right now? */
-export const canTranslate = (spec: Spec, core: Core) =>
-  !core.plain && !core.translated && needsTranslation(spec).length > 0 && spec.moves.some((m) => m.op === "pempek");
+export const canTranslate = (spec: Spec, { isPlain, isTranslated }: Core) =>
+  !isPlain && !isTranslated && needsTranslation(spec).length > 0 && spec.moves.some((move) => move.op === "pempek");
 
-export const translate = (core: Core): Core => ({ ...core, translated: true });
+export const translate = (core: Core): Core => ({ ...core, isTranslated: true });
 
 /** Levers that must be tried in the built view before the number-only view opens. */
-export const toVerify = (spec: Spec) => filter(range(spec.moves.length), (i) => spec.moves[i].op !== "ringkas");
+export const toVerify = (spec: Spec) => filter(range(spec.moves.length), (index) => spec.moves[index].op !== "ringkas");
 
-export const verified = (spec: Spec, core: Core) => every(toVerify(spec), (i) => core.used.includes(i));
+export const verified = (spec: Spec, { used }: Core) => every(toVerify(spec), (index) => used.includes(index));
 
 export const canForget = (spec: Spec, core: Core) =>
-  !core.plain && (spec.forget === "open" || (spec.forget === "verify" && verified(spec, core)));
+  !core.isPlain && (spec.forget === "open" || (spec.forget === "verify" && verified(spec, core)));
 
 /** Forget the builds: both rafts keep only their numbers (plainest records). */
 export const forget = (spec: Spec, core: Core): Core => {
-  const v = valueNow(spec, core);
-  return { ...core, plain: true, translated: false, reps: { ilir: canonical(spec.ilir.build, v), ulu: canonical(spec.ulu.build, v) } };
+  const { ilir, ulu } = spec;
+  const value = valueNow(spec, core);
+  return { ...core, isPlain: true, isTranslated: false, reps: { ilir: canonical(ilir.build, value), ulu: canonical(ulu.build, value) } };
 };
 
 /** The value a stop asks for ("best": the highest mark below the level's real). */
-export const stopValue = (spec: Spec, stop: Stop): Q => (stop.kind === "best" ? bestMark(spec.square ?? 2, stop.exp) : (stop.value as Q));
+export const stopValue = ({ square }: Spec, stop: Stop): Q => (stop.kind === "best" ? bestMark(square ?? 2, stop.exp) : stop.value);
 
 /** Is the stop reached at value v? ("best" stops are only reached by a claim.) */
-export const stopMet = (spec: Spec, stop: Stop, v: Q) =>
+export const stopMet = (spec: Spec, stop: Stop, rational: Q) =>
   match(stop.kind)
-    .with("eq", () => qeq(v, stopValue(spec, stop)))
-    .with("le", () => qcmp(v, stopValue(spec, stop)) <= 0)
-    .with("ge", () => qcmp(v, stopValue(spec, stop)) >= 0)
+    .with("eq", () => qeq(rational, stopValue(spec, stop)))
+    .with("le", () => qcmp(rational, stopValue(spec, stop)) <= 0)
+    .with("ge", () => qcmp(rational, stopValue(spec, stop)) >= 0)
     .with("best", () => false)
     .exhaustive();
 
 /** Index of the first stop not yet met, starting at `from`. */
-export const advance = (spec: Spec, from: number, v: Q): number =>
-  from < spec.stops.length && stopMet(spec, spec.stops[from], v) ? advance(spec, from + 1, v) : from;
+export const advance = (spec: Spec, from: number, rational: Q): number =>
+  from < spec.stops.length && stopMet(spec, spec.stops[from], rational) ? advance(spec, from + 1, rational) : from;
 
 /** Does a claim at value v finish the "best" stop? */
-export const claimRight = (spec: Spec, stop: Stop, v: Q) => stop.kind === "best" && qeq(v, stopValue(spec, stop));
+export const claimRight = (spec: Spec, stop: Stop, rational: Q) => stop.kind === "best" && qeq(rational, stopValue(spec, stop));
 
-export const blemishOf = (s: { faults: number; moves: number; par: number; slack: number }) =>
-  2 * s.faults + Math.max(0, s.moves - s.par - s.slack);
+export const blemishOf = ({ faults, moves, par, slack }: { readonly faults: number; readonly moves: number; readonly par: number; readonly slack: number }) =>
+  2 * faults + Math.max(0, moves - par - slack);
 
-export const starsFor = (blemish: number): 1 | 2 | 3 => (blemish === 0 ? 3 : blemish <= 3 ? 2 : 1);
+export const starsFor = (blemish: number): 1 | 2 | 3 => match(blemish)
+  .returnType<1 | 2 | 3>()
+  .when(() => blemish === 0, () => 3)
+  .when(() => blemish <= 3, () => 2)
+  .otherwise(() => 1);

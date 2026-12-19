@@ -19,77 +19,77 @@ export type Clause = "ok" | "empty" | "whole" | "gap" | "top";
  * the marks with q² < n (or ≤ with `le`), plus every negative mark with `neg`.
  */
 export type MarkSetSpec =
-  | { kind: "below"; at: Val }
-  | { kind: "upto"; at: Val }
-  | { kind: "none" }
-  | { kind: "all" }
-  | { kind: "hole"; at: Val; gap: Val }
-  | { kind: "band"; lo: Val; at: Val }
-  | { kind: "plus"; at: Val; extra: Val }
-  | { kind: "square"; n: number; neg?: boolean; le?: boolean };
+  | { readonly kind: "below"; readonly at: Val }
+  | { readonly kind: "upto"; readonly at: Val }
+  | { readonly kind: "none" }
+  | { readonly kind: "all" }
+  | { readonly kind: "hole"; readonly at: Val; readonly gap: Val }
+  | { readonly kind: "band"; readonly lo: Val; readonly at: Val }
+  | { readonly kind: "plus"; readonly at: Val; readonly extra: Val }
+  | { readonly kind: "square"; readonly n: number; readonly neg?: boolean; readonly le?: boolean };
 
 /** Levers of a fill step: rain (or pumping out, a negative `by`), a sluice gate with its sill at a mark, pouring one basin into another, a rule valve. */
 export type Tool =
-  | { kind: "rain"; basin: string; by: Val }
-  | { kind: "gate"; basin: string; at: Val }
-  | { kind: "pour"; from: string; to: string }
-  | { kind: "valve"; basin: string; rule: MarkSetSpec; sign: string };
+  | { readonly kind: "rain"; readonly basin: string; readonly by: Val }
+  | { readonly kind: "gate"; readonly basin: string; readonly at: Val }
+  | { readonly kind: "pour"; readonly from: string; readonly to: string }
+  | { readonly kind: "valve"; readonly basin: string; readonly rule: MarkSetSpec; readonly sign: string };
 
 interface StepBase {
   /** A line of the story read when the step opens. */
-  say?: string;
+  readonly say?: string;
   /** Water heights set when the step opens. */
-  set?: Record<string, Val>;
+  readonly set?: Record<string, Val>;
 }
 
 /** Bring basins to target heights with the levers. `explore`: tries cost nothing; `claim`: a plaque for "no lever can". */
 export interface FillStep extends StepBase {
-  kind: "fill";
-  targets: Record<string, Val>;
-  tools: Tool[];
-  par: number;
-  explore?: boolean;
-  claim?: string;
-  impossible?: boolean;
-  done: string;
+  readonly kind: "fill";
+  readonly targets: Record<string, Val>;
+  readonly tools: Tool[];
+  readonly par: number;
+  readonly explore?: boolean;
+  readonly claim?: string;
+  readonly impossible?: boolean;
+  readonly done: string;
 }
 
 /** Om Ilyas points at a wet mark; the player clicks a higher wet mark. */
 export interface HigherStep extends StepBase {
-  kind: "higher";
-  basin: string;
-  ask: Val;
-  done: string;
+  readonly kind: "higher";
+  readonly basin: string;
+  readonly ask: Val;
+  readonly done: string;
 }
 
 /** A proposed set of marks, drawn on the post in chalk: a cut, or which clause it breaks? */
 export interface JudgeStep extends StepBase {
-  kind: "judge";
-  basin: string;
-  show: MarkSetSpec;
-  text: string;
-  why: string;
+  readonly kind: "judge";
+  readonly basin: string;
+  readonly show: MarkSetSpec;
+  readonly text: string;
+  readonly why: string;
   /** Where deeper zooms look (default: the middle of the base window). */
-  focus?: Val;
+  readonly focus?: Val;
 }
 
 /** Which basin stands higher (more wet marks), and a mark wet in it but dry in the other. */
 export interface CompareStep extends StepBase {
-  kind: "compare";
-  left: string;
-  right: string;
-  done: string;
+  readonly kind: "compare";
+  readonly left: string;
+  readonly right: string;
+  readonly done: string;
 }
 
 /** The canal c holds a + b: split Om Ilyas's mark into a wet mark of a plus a wet mark of b. */
 export interface SumStep extends StepBase {
-  kind: "sum";
-  a: string;
-  b: string;
-  c: string;
-  ask: Val;
-  claim: string;
-  done: string;
+  readonly kind: "sum";
+  readonly a: string;
+  readonly b: string;
+  readonly c: string;
+  readonly ask: Val;
+  readonly claim: string;
+  readonly done: string;
 }
 
 /**
@@ -99,32 +99,32 @@ export interface SumStep extends StepBase {
  * `rule` plaque ties the rope there.
  */
 export interface RopeStep extends StepBase {
-  kind: "rope";
-  basin: string;
-  days: Val[];
-  endless?: boolean;
-  limit?: Val;
-  rule?: string;
-  claim: string;
-  done: string;
+  readonly kind: "rope";
+  readonly basin: string;
+  readonly days: Val[];
+  readonly endless?: boolean;
+  readonly limit?: Val;
+  readonly rule?: string;
+  readonly claim: string;
+  readonly done: string;
 }
 
 export type Step = FillStep | HigherStep | JudgeStep | CompareStep | SumStep | RopeStep;
 
 export interface Basin {
-  id: string;
+  readonly id: string;
   /** Name in the toasts; `sign` (shorter, optional) is painted under the post and on the plaques. */
-  name: string;
-  sign?: string;
-  start: Val;
+  readonly name: string;
+  readonly sign?: string;
+  readonly start: Val;
 }
 
 export interface Spec {
-  basins: Basin[];
+  readonly basins: Basin[];
   /** Mark spacing at each zoom, coarse to fine; zoom 0 shows nine marks from `base`. */
-  grid: Val[];
-  base: Val;
+  readonly grid: Val[];
+  readonly base: Val;
   /** Nenek Hadija's patience: every mistake costs one; the level is lost at zero. */
-  trust: number;
-  steps: Step[];
+  readonly trust: number;
+  readonly steps: Step[];
 }

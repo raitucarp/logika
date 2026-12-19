@@ -10,25 +10,25 @@ import { domText, fill, listOf } from "./text";
  * function; a total night needs a reply for every signal; then tonight's
  * message); a book that passes opens the watch.
  */
-export function createEdit(f: Flow) {
-  const { labels, spec, state } = f;
+export function createEdit(flow: Flow) {
+  const { labels, spec, state, idle, toast, changed, mistake, deskTop } = flow;
 
   const toggle = (x: string, y: string) => {
-    if (!f.idle()) return;
-    if (state.phase !== "edit") return f.toast(labels.bookLocked, "info");
-    const adding = !hasPair(state.book, [x, y]);
+    if (!idle()) return;
+    if (state.phase !== "edit") return toast(labels.bookLocked, "info");
+    const isAdding = !hasPair(state.book, [x, y]);
     Object.assign(state, { book: togglePair(state.book, [x, y]), edits: state.edits + 1 });
     const replies = repliesOf(state.book, x);
-    const two = adding && replies.length > 1;
-    f.toast(
-      two ? fill(labels.inkedTwo, { x, list: listOf(labels, replies) }) : fill(adding ? labels.inked : labels.erased, { x, y }),
-      two ? "bad" : "info"
+    const hasTwo = isAdding && replies.length > 1;
+    toast(
+      hasTwo ? fill(labels.inkedTwo, { x, list: listOf(labels, replies) }) : fill(isAdding ? labels.inked : labels.erased, { x, y }),
+      hasTwo ? "bad" : "info"
     );
-    f.changed();
+    changed();
   };
 
-  const why = (v: BookVerdict) =>
-    match(v)
+  const why = (bookVerdict: BookVerdict) =>
+    match(bookVerdict)
       .with({ kind: "ok" }, () => "")
       .with({ kind: "double" }, ({ signal, replies }) => fill(labels.bookDouble, { x: signal, list: listOf(labels, replies) }))
       .with({ kind: "gap" }, ({ signals }) => fill(labels.bookGap, { list: listOf(labels, signals) }))
@@ -38,12 +38,12 @@ export function createEdit(f: Flow) {
       .exhaustive();
 
   const close = () => {
-    if (!f.idle() || state.phase !== "edit") return;
-    const v = judgeBook(spec, state.book);
-    if (v.kind !== "ok") return f.mistake(why(v), f.deskTop(), false);
+    if (!idle() || state.phase !== "edit") return;
+    const bookVerdict = judgeBook(spec, state.book);
+    if (bookVerdict.kind !== "ok") return mistake(why(bookVerdict), deskTop(), false);
     Object.assign(state, { phase: "watch", over: state.over + Math.max(0, state.edits - state.par), nextIn: 0.8 });
-    f.toast(fill(labels.watchIntro, { list: domText(spec, labels, state.book) }), "good");
-    f.changed();
+    toast(fill(labels.watchIntro, { list: domText(spec, labels, state.book) }), "good");
+    changed();
   };
 
   return { toggle, close };

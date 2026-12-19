@@ -12,14 +12,14 @@ export type { Labels, SourceWords } from "./labels";
  * (repeating when shorter than the row).
  */
 export type Rule =
-  | { kind: "daftar"; items: number[] }
-  | { kind: "kelipatan"; k: number; r?: number }
-  | { kind: "mulai"; k: number }
-  | { kind: "semua" }
-  | { kind: "kosong" }
-  | { kind: "kuadrat" }
-  | { kind: "prima" }
-  | { kind: "bit"; bits: string };
+  | { readonly kind: "daftar"; readonly items: number[] }
+  | { readonly kind: "kelipatan"; readonly k: number; readonly r?: number }
+  | { readonly kind: "mulai"; readonly k: number }
+  | { readonly kind: "semua" }
+  | { readonly kind: "kosong" }
+  | { readonly kind: "kuadrat" }
+  | { readonly kind: "prima" }
+  | { readonly kind: "bit"; readonly bits: string };
 
 /**
  * What a volley plays. "himpunan": cannon n fires iff n ∈ Z (the map f).
@@ -29,51 +29,51 @@ export type Rule =
  * "pasangan": a set of pairs; fire n iff ⟨1, n⟩ is in it.
  */
 export type Source =
-  | { kind: "himpunan"; rule: Rule }
-  | { kind: "pola"; rule: Rule }
-  | { kind: "nilai"; values: number[] }
-  | { kind: "parsial"; values: (number | null)[] }
-  | { kind: "pasangan"; pairs: [number, number][] };
+  | { readonly kind: "himpunan"; readonly rule: Rule }
+  | { readonly kind: "pola"; readonly rule: Rule }
+  | { readonly kind: "nilai"; readonly values: number[] }
+  | { readonly kind: "parsial"; readonly values: (number | null)[] }
+  | { readonly kind: "pasangan"; readonly pairs: [number, number][] };
 
 /** The diagonal volley: fire n iff row n of the list is silent at n. */
-export type PlaySource = Source | { kind: "diagonal" };
+export type PlaySource = Source | { readonly kind: "diagonal" };
 
 export type SourceKind = PlaySource["kind"];
 
 /** One volley along the row. */
 export interface SalvoStep {
-  kind: "salvo";
-  source: Source;
+  readonly kind: "salvo";
+  readonly source: Source;
   /** The set, pattern or function in large type on the board (Unicode). */
-  label: string;
-  call?: string;
+  readonly label: string;
+  readonly call?: string;
   /** Rings mark the cannons that should fire (tutorial). */
-  hint?: boolean;
+  readonly hint?: boolean;
 }
 
 export interface Option {
   /** Short answer on a plank. */
-  text: string;
-  correct: boolean;
+  readonly text: string;
+  readonly correct: boolean;
   /** Why this answer is right or wrong (a toast). */
-  why: string;
+  readonly why: string;
 }
 
 /** Wak Dolah proposes something; the player chooses a plank. */
 export interface TimbangStep {
-  kind: "timbang";
+  readonly kind: "timbang";
   /** The proposal in large type (Unicode). */
-  claim: string;
+  readonly claim: string;
   /** The question under it. */
-  ask: string;
-  call?: string;
-  options: Option[];
+  readonly ask: string;
+  readonly call?: string;
+  readonly options: Option[];
 }
 
 export interface ListRow {
-  rule: Rule;
+  readonly rule: Rule;
   /** The row in large type while it is fired. */
-  label: string;
+  readonly label: string;
 }
 
 /**
@@ -82,31 +82,31 @@ export interface ListRow {
  * then the player fires the flipped diagonal that no row produced.
  */
 export interface DaftarStep {
-  kind: "daftar";
+  readonly kind: "daftar";
   /** Row head template, e.g. "Z{i}" (i becomes a subscript). */
-  head: string;
+  readonly head: string;
   /** Head of the diagonal row, e.g. "Z̄". */
-  diagHead: string;
+  readonly diagHead: string;
   /** The diagonal volley in large type. */
-  diagLabel: string;
-  rows: ListRow[];
-  fire: boolean;
-  call?: string;
-  diagCall?: string;
+  readonly diagLabel: string;
+  readonly rows: ListRow[];
+  readonly fire: boolean;
+  readonly call?: string;
+  readonly diagCall?: string;
 }
 
 export type Step = SalvoStep | TimbangStep | DaftarStep;
 
 export interface Spec {
   /** Cannons in the visible row (the row goes on without end). */
-  cannons: number;
+  readonly cannons: number;
   /** Number of the first cannon: 1 for ℤ⁺, 0 for ℕ. */
-  start?: 0 | 1;
+  readonly start?: 0 | 1;
   /** Beats per minute of Iman's walk (slow mode walks slower). */
-  bpm: number;
+  readonly bpm: number;
   /** Carbide in the drum: every mistake burns one; the level is lost at zero. */
-  karbit: number;
+  readonly karbit: number;
   /** Most blemishes for three and for two stars. */
-  stars: [number, number];
-  steps: Step[];
+  readonly stars: [number, number];
+  readonly steps: Step[];
 }

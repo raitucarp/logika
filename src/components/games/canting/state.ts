@@ -7,15 +7,15 @@ import type { ClothSpec, Spec, StepSpec } from "./types";
 export type TargetKind = "cell" | "col" | "row" | "chip" | "clue" | "button";
 
 export interface Target {
-  kind: TargetKind;
-  col?: string;
-  row?: string;
-  index?: number;
-  id?: string;
+  readonly kind: TargetKind;
+  readonly col?: string;
+  readonly row?: string;
+  readonly index?: number;
+  readonly id?: string;
 }
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.kind === b.kind && a.col === b.col && a.row === b.row && a.index === b.index && a.id === b.id;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.kind === otherTarget.kind && target.col === otherTarget.col && target.row === otherTarget.row && target.index === otherTarget.index && target.id === otherTarget.id;
 
 export interface SessionState {
   step: number;
@@ -31,18 +31,18 @@ export interface SessionState {
   marked: string[];
   found: string[];
   /** The painted cloth went through the dye bath. */
-  dyed: boolean;
+  isDyed: boolean;
   /** Keyboard cursor on the cloth (column and row index). */
-  cursor: { c: number; r: number };
+  cursor: { readonly c: number; readonly r: number };
   hover: Target | null;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
-export const createState = (spec: Spec): SessionState => ({
+export const createState = ({ wax, lifts }: Spec): SessionState => ({
   step: 0,
-  wax: spec.wax,
-  lifts: spec.lifts,
+  wax,
+  lifts,
   liftsUsed: 0,
   mistakes: 0,
   dots: {},
@@ -50,11 +50,11 @@ export const createState = (spec: Spec): SessionState => ({
   cut: [],
   marked: [],
   found: [],
-  dyed: false,
+  isDyed: false,
   cursor: { c: 0, r: 0 },
   hover: null,
-  busy: false,
-  done: false,
+  isBusy: false,
+  isDone: false,
 });
 
 export const keyOf = (col: string, row: string) => `${col}|${row}`;
@@ -62,9 +62,9 @@ export const keyOf = (col: string, row: string) => `${col}|${row}`;
 /** The cloth on the main gawangan during a step: the latest one hung at or before it. */
 export function clothOf(spec: Spec, step: number): ClothSpec {
   const steps = spec.steps.slice(0, step + 1);
-  const hung = findLast(steps, (s): s is Extract<StepSpec, { cloth: ClothSpec }> => "cloth" in s);
+  const hung = findLast(steps, (step): step is Extract<StepSpec, { cloth: ClothSpec }> => "cloth" in step);
   return hung?.cloth ?? { cols: [], rows: [] };
 }
 
 /** Columns still on the cloth (not cut away). */
-export const colsLeft = (cloth: ClothSpec, state: SessionState) => cloth.cols.filter((c) => !state.cut.includes(c));
+export const colsLeft = ({ cols }: ClothSpec, state: SessionState) => cols.filter((col) => !state.cut.includes(col));

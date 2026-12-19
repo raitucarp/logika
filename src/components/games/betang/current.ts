@@ -4,20 +4,20 @@ import type { ProgramRound, Spec, Start, TileSpec } from "./types";
 
 /** What is in play, read from the spec and the session state. */
 
-export const roundOf = (spec: Spec, state: SessionState) => spec.rounds[state.round] ?? spec.rounds[0];
+export const roundOf = ({ rounds }: Spec, { round }: SessionState) => rounds[round] ?? rounds[0];
 
 export const programOf = (spec: Spec, state: SessionState): ProgramRound | null => {
-  const r = roundOf(spec, state);
-  return r.kind === "program" ? r : null;
+  const round = roundOf(spec, state);
+  return round.kind === "program" ? round : null;
 };
 
 /** The pieces in the program row, in order. */
-export const tilesOf = (r: ProgramRound | null, ids: string[]): TileSpec[] =>
+export const tilesOf = (programRound: ProgramRound | null, ids: string[]): TileSpec[] =>
   reduce(
     ids,
     (acc: TileSpec[], id) => {
-      const t = find(r?.tiles ?? [], { id });
-      return t ? [...acc, t] : acc;
+      const tile = find(programRound?.tiles ?? [], { id });
+      return tile ? [...acc, tile] : acc;
     },
     []
   );
@@ -27,6 +27,7 @@ export const startOf = (spec: Spec, state: SessionState): Start | null => progra
 
 /** The invited doors the house shows: this round's, or (for a proposal) the nearest program round's. */
 export function houseTarget(spec: Spec, state: SessionState) {
-  const programs = filter(spec.rounds.slice(0, state.round + 1), (r): r is ProgramRound => r.kind === "program");
-  return (findLast(programs) ?? find(spec.rounds, (r): r is ProgramRound => r.kind === "program"))?.target ?? null;
+  const { rounds } = spec;
+  const programs = filter(rounds.slice(0, state.round + 1), (round): round is ProgramRound => round.kind === "program");
+  return (findLast(programs) ?? find(rounds, (round): round is ProgramRound => round.kind === "program"))?.target ?? null;
 }

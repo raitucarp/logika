@@ -7,25 +7,25 @@
  */
 
 export type Pen = CanvasRenderingContext2D;
-export type Stroke = (c: Pen) => void;
+export type Stroke = (pen: Pen) => void;
 
-const line = (pts: number[][], close = false): Stroke => (c) => {
-  c.beginPath();
-  pts.forEach(([x, y], i) => (i === 0 ? c.moveTo(x, y) : c.lineTo(x, y)));
-  if (close) c.closePath();
-  c.stroke();
+const line = (pts: number[][], isClose = false): Stroke => (context) => {
+  context.beginPath();
+  pts.forEach(([x, y], index) => (index === 0 ? context.moveTo(x, y) : context.lineTo(x, y)));
+  if (isClose) context.closePath();
+  context.stroke();
 };
-const dot = (x: number, y: number, r = 8): Stroke => (c) => {
-  c.beginPath();
-  c.arc(x, y, r, 0, Math.PI * 2);
-  c.fill();
+const dot = (x: number, y: number, r = 8): Stroke => (context) => {
+  context.beginPath();
+  context.arc(x, y, r, 0, Math.PI * 2);
+  context.fill();
 };
-const arc = (x: number, y: number, r: number, a0: number, a1: number): Stroke => (c) => {
-  c.beginPath();
-  c.arc(x, y, r, a0, a1);
-  c.stroke();
+const arc = (x: number, y: number, r: number, a0: number, a1: number): Stroke => (context) => {
+  context.beginPath();
+  context.arc(x, y, r, a0, a1);
+  context.stroke();
 };
-const PI = Math.PI;
+const { PI } = Math;
 const RHOMB = [
   [50, 14],
   [84, 50],

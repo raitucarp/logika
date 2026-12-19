@@ -25,9 +25,9 @@ import type { Labels, Spec } from "./types";
  * the union of a season. Stars come from mistakes, spills and wasted levers.
  */
 export const limbotoGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
-  const alive = () => life.alive;
+  const { spec } = level;
+  const life = { isAlive: true };
+  const alive = () => life.isAlive;
   const tween = createTweener(stage);
   const scene = buildScene(stage, spec, labels);
   const state = createState(spec);
@@ -38,7 +38,7 @@ export const limbotoGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
   const probe = createProbe(spec, labels, state, flow);
   const verdicts = createVerdicts(spec, labels, state, flow);
   const plaqueIds = () => map(scene.layer.plaques?.plaques ?? [], "id");
-  const pressPlaque = (id: string) => scene.layer.plaques?.plaques.find((p) => p.id === id)?.press();
+  const pressPlaque = (id: string) => scene.layer.plaques?.plaques.find((plaque) => plaque.id === id)?.press();
   const input = createInput({ stage, spec, labels, state, flow, acts, probe, verdicts, plaqueIds, pressPlaque, onHover: () => view.syncMarkers(state) });
   const layout = createLayout(stage, spec, labels, (plan) => {
     state.count = plan.count;
@@ -49,14 +49,14 @@ export const limbotoGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
   layout.fit();
   flow.openStep(0);
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     layout.fit();
-    scene.tick(dt, elapsed);
+    scene.tick(deltaSeconds, elapsed);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

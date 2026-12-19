@@ -11,7 +11,7 @@ import type { IsoStage } from "../engine/types";
  */
 
 export interface Look {
-  portrait: boolean;
+  isPortrait: boolean;
   /** Multiplier for every text sprite. */
   text: number;
   /** World height of the sign over each pad (see `planSigns`); empty until the first layout. */
@@ -25,17 +25,17 @@ const TEXT_RANGE = [0.8, 2.6] as const;
 const SMALLEST = 0.38;
 
 /** Target glyph size in CSS px: a little over 12 on phones, growing with the canvas up to 16. */
-export const readablePx = (w: number, h: number) => clamp(Math.min(w, h) / 42, 12.4, 16);
+export const readablePx = (width: number, height: number) => clamp(Math.min(width, height) / 42, 12.4, 16);
 
 /** Multiplier that brings the smallest text to `px` CSS px at `perUnit` CSS px per world unit. */
 export const textFor = (perUnit: number, px: number) => clamp((px * 1.5) / (SMALLEST * perUnit), ...TEXT_RANGE);
 
-export const lookFor = (portrait: boolean): Look => ({ portrait, text: 1, signY: [] });
+export const lookFor = (isPortrait: boolean): Look => ({ isPortrait, text: 1, signY: [] });
 
 interface TextBase {
-  sx: number;
-  sy: number;
-  y: number;
+  readonly sx: number;
+  readonly sy: number;
+  readonly y: number;
 }
 
 /** Remember a text sprite's own size and height so a new look can rescale it (its bottom edge stays put). */
@@ -45,29 +45,31 @@ export function markText<T extends THREE.Sprite>(sprite: T): T {
 }
 
 /** Height of a marked text sprite under the text multiplier `k`. */
-export const textY = (sprite: THREE.Object3D, k: number) => {
-  const base = sprite.userData.text as TextBase | undefined;
-  return base ? base.y + (base.sy / 2) * (k - 1) : sprite.position.y;
+export const textY = ({ userData, position }: THREE.Object3D, k: number) => {
+  const base: TextBase | undefined = userData.text;
+  return base ? base.y + (base.sy / 2) * (k - 1) : position.y;
 };
 
 /** Apply the text multiplier to every marked sprite under `obj`. */
-export const restyle = (obj: THREE.Object3D, k: number) =>
-  obj.traverse((o) => {
-    const base = o.userData.text as TextBase | undefined;
+export const restyle = (node: THREE.Object3D, k: number) =>
+  node.traverse((otherNode) => {
+    const { userData, scale, position } = otherNode;
+    const base: TextBase | undefined = userData.text;
     if (!base) return;
-    o.scale.set(base.sx * k, base.sy * k, 1);
-    o.position.y = textY(o, k);
+    scale.set(base.sx * k, base.sy * k, 1);
+    position.y = textY(otherNode, k);
   });
 
 /** Text that rises and fades above a point ("+10", "∉ ℕ"), sized for the current look. */
 export function riseText(stage: IsoStage, look: Look, at: THREE.Vector3, text: string, color: string) {
+  const { root, onFrame } = stage;
   const sprite = makeTextSprite(text, { color, size: 0.5 * Math.min(look.text, 1.5) });
   sprite.position.copy(at);
-  stage.root.add(sprite);
+  root.add(sprite);
   const life = { t: 0 };
-  const stop = stage.onFrame((dt) => {
-    life.t += dt;
-    sprite.position.y += dt * 0.9;
+  const stop = onFrame((deltaSeconds) => {
+    life.t += deltaSeconds;
+    sprite.position.y += deltaSeconds * 0.9;
     sprite.material.opacity = Math.max(0, 1 - life.t / 1.2);
     if (life.t < 1.2) return;
     stop();

@@ -4,8 +4,8 @@ import type { Flow } from "./flow";
 import { sameTarget, type SessionState, type Target } from "./state";
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (fn: () => unknown) => () => {
-  fn();
+const handled = (action: () => unknown) => () => {
+  action();
   return true;
 };
 
@@ -16,33 +16,34 @@ const handled = (fn: () => unknown) => () => {
  * or an answer (keys 1–3). T switches the tempo at any time.
  */
 export function createInput(stage: IsoStage, state: SessionState, flow: Flow, onHover: () => void) {
-  const targetAt = (p: StagePointer): Target | null => {
-    const hit = stage.pick(p.clientX, p.clientY);
+  const { toggleSlow, playing, shot, begin, choose } = flow;
+  const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
+    const hit = stage.pick(clientX, clientY);
     // Hidden planks keep their hit boxes; a hidden plank is not a target.
     if (!hit || !hit.visible) return null;
     return { button: hit.userData.button, option: hit.userData.option, cannon: hit.userData.cannon };
   };
 
-  const press = (t: Target | null) => {
-    if (t?.button === "tempo") return flow.toggleSlow();
-    if (flow.playing()) return flow.shot();
-    match(t ?? {})
-      .with({ button: "start" }, () => flow.begin())
-      .with({ button: "option", option: P.number }, (x) => flow.choose(x.option))
+  const press = (target: Target | null) => {
+    if (target?.button === "tempo") return toggleSlow();
+    if (playing()) return shot();
+    match(target ?? {})
+      .with({ button: "start" }, () => begin())
+      .with({ button: "option", option: P.number }, ({ option }) => choose(option))
       .otherwise(() => undefined);
   };
 
-  const onPointer = (p: StagePointer) => {
+  const onPointer = (pointer: StagePointer) => {
     if (state.phase === "selesai") return;
-    const t = targetAt(p);
-    match(p.kind)
+    const target = targetAt(pointer);
+    match(pointer.kind)
       .with("move", () => {
-        const plank = t?.button ? t : null;
+        const plank = target?.button ? target : null;
         if (sameTarget(plank, state.hover) || (!plank && !state.hover)) return;
         state.hover = plank;
         onHover();
       })
-      .with("down", () => press(t))
+      .with("down", () => press(target))
       .with("up", () => undefined)
       .exhaustive();
   };
@@ -50,9 +51,9 @@ export function createInput(stage: IsoStage, state: SessionState, flow: Flow, on
   const onKey = (key: string) => {
     if (state.phase === "selesai") return false;
     return match(key)
-      .with(" ", "Enter", handled(() => (flow.playing() ? flow.shot() : flow.begin())))
-      .with("t", "T", handled(() => flow.toggleSlow()))
-      .when((k) => /^[1-9]$/.test(k), (k) => handled(() => flow.choose(Number(k) - 1))())
+      .with(" ", "Enter", handled(() => (playing() ? shot() : begin())))
+      .with("t", "T", handled(() => toggleSlow()))
+      .when((pressedKey) => /^[1-9]$/.test(pressedKey), (pressedKey) => handled(() => choose(Number(pressedKey) - 1))())
       .otherwise(() => false);
   };
 

@@ -6,18 +6,18 @@ import type { TextSpriteOptions } from "../engine/text-sprite";
 
 /** A camera-facing label drawn over the scene (never hidden behind a bush). */
 export function label(text: string, opts: TextSpriteOptions) {
-  const s = makeTextSprite(text, opts);
-  s.material.depthTest = false;
-  s.renderOrder = 7;
-  return s;
+  const sprite = makeTextSprite(text, opts);
+  sprite.material.depthTest = false;
+  sprite.renderOrder = 7;
+  return sprite;
 }
 
 /** Width of a label at size `size` (measured, then freed). */
 export function measure(text: string, size: number) {
-  const s = makeTextSprite(text, { size });
-  s.material.map?.dispose();
-  s.material.dispose();
-  return s.scale.x;
+  const sprite = makeTextSprite(text, { size });
+  sprite.material.map?.dispose();
+  sprite.material.dispose();
+  return sprite.scale.x;
 }
 
 /** Replace a sprite's text (and look) while keeping its place in the scene. */
@@ -31,9 +31,9 @@ export function retext(sprite: THREE.Sprite, text: string, opts: TextSpriteOptio
 }
 
 /** Remove an object and free what it owns (sprites, meshes). */
-export function dropObject(obj: THREE.Object3D) {
-  obj.removeFromParent();
-  obj.traverse((child) => {
+export function dropObject(node: THREE.Object3D) {
+  node.removeFromParent();
+  node.traverse((child) => {
     if (child instanceof THREE.Sprite) {
       child.material.map?.dispose();
       child.material.dispose();
@@ -41,7 +41,7 @@ export function dropObject(obj: THREE.Object3D) {
     if (child instanceof THREE.Mesh) {
       child.geometry.dispose();
       const mats: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
-      mats.forEach((m) => m.dispose());
+      mats.forEach((material) => material.dispose());
     }
   });
 }

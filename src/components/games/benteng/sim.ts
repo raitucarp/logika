@@ -1,25 +1,25 @@
-import { filter, find, map, partition, reject, sample, some, times } from "lodash-es";
+import { map, partition, reject, sample, times } from "lodash-es";
 import { match } from "ts-pattern";
 import { finiteLeft, moveUnits, towersAct } from "./combat";
 import { buildPath } from "./path";
 import type { Pending, SimEvent, SimState, Unit } from "./sim-types";
 import type { Spec } from "./types";
 
-/** Wave flow, building and selling around the combat rules (no rendering here). */
+/** Wave flow around the combat rules (no rendering here). */
 
-export const REFUND = 0.6;
 const SERPENT_BEADS = 96;
 
 export function createSim(spec: Spec): SimState {
+  const { path, prep } = spec;
   return {
     spec,
-    path: buildPath(spec.path),
+    path: buildPath(path),
     time: 0,
     coins: spec.coins,
     lives: spec.lives,
     livesLost: 0,
     wave: 0,
-    countdown: spec.prep,
+    countdown: prep,
     queue: [],
     units: [],
     towers: [],
@@ -34,115 +34,88 @@ export function createSim(spec: Spec): SimState {
 const beadsOf = (pattern: string) =>
   pattern.startsWith("?")
     ? times(SERPENT_BEADS, () => sample([...pattern.slice(1)]) ?? "0")
-    : times(SERPENT_BEADS, (i) => pattern[i % pattern.length]);
+    : times(SERPENT_BEADS, (index) => pattern[index % pattern.length]);
 
-const makeUnit = (state: SimState, p: Pending): Unit => ({
+const makeUnit = (state: SimState, { wave, label }: Pending): Unit => ({
   id: state.nextId++,
-  kind: p.wave.kind,
-  label: p.label,
+  kind: wave.kind,
+  label,
   s: 0,
-  speed: p.wave.speed,
-  hp: p.wave.hp ?? 1,
-  maxHp: p.wave.hp ?? 1,
+  speed: wave.speed,
+  hp: wave.hp ?? 1,
+  maxHp: wave.hp ?? 1,
   dying: -1,
   seen: [],
   heldBy: null,
   drain: 0,
-  beads: p.wave.kind === "stream" ? beadsOf(p.label) : [],
-  gone: false,
+  beads: wave.kind === "stream" ? beadsOf(label) : [],
+  isGone: false,
 });
 
 const pathClear = (state: SimState) => state.queue.length === 0 && finiteLeft(state) === 0;
 
-function advanceWaves(state: SimState, dt: number): SimEvent[] {
-  const waves = state.spec.waves;
+function advanceWaves(state: SimState, deltaSeconds: number): SimEvent[] {
+  const { spec } = state;
+  const { waves } = spec;
   if (state.wave >= waves.length || !pathClear(state)) return [];
-  state.countdown -= dt;
+  state.countdown -= deltaSeconds;
   if (state.countdown > 0) return [];
   const wave = waves[state.wave];
-  state.queue = map(wave.units, (label, i) => ({ at: state.time + i * wave.gap, wave, label }));
-  state.countdown = state.spec.breather;
+  state.queue = map(wave.units, (label, index) => ({ at: state.time + index * wave.gap, wave, label }));
+  state.countdown = spec.breather;
   state.wave += 1;
   return [{ type: "wave", index: state.wave, toast: wave.toast }];
 }
 
 function spawn(state: SimState): SimEvent[] {
-  const [due, later] = partition(state.queue, (p) => p.at <= state.time);
+  const [due, later] = partition(state.queue, ({ at }) => at <= state.time);
   state.queue = later;
-  const fresh = map(due, (p) => makeUnit(state, p));
-  state.units = [...reject(state.units, "gone"), ...fresh];
+  const fresh = map(due, (pending) => makeUnit(state, pending));
+  state.units = [...reject(state.units, "isGone"), ...fresh];
   return map(fresh, (unit): SimEvent => ({ type: "spawn", unit }));
 }
 
-function holdOut(state: SimState, dt: number): SimEvent[] {
-  const allArrived = state.wave >= state.spec.waves.length && state.queue.length === 0;
-  if (!allArrived || state.spec.survive === undefined) return [];
-  const started = state.survive === null;
-  state.survive = Math.max(0, (state.survive ?? state.spec.survive) - (started ? 0 : dt));
-  return started ? [{ type: "survive" }] : [];
+function holdOut(state: SimState, deltaSeconds: number): SimEvent[] {
+  const { spec } = state;
+  const hasAllArrived = state.wave >= spec.waves.length && state.queue.length === 0;
+  if (!hasAllArrived || spec.survive === undefined) return [];
+  const hasStarted = state.survive === null;
+  state.survive = Math.max(0, (state.survive ?? spec.survive) - (hasStarted ? 0 : deltaSeconds));
+  return hasStarted ? [{ type: "survive" }] : [];
 }
 
 function settle(state: SimState): SimEvent[] {
-  const done = state.wave >= state.spec.waves.length && pathClear(state) && (state.survive ?? 0) <= 0;
-  return match({ lost: state.lives <= 0, done: done && (state.spec.survive === undefined || state.survive !== null) })
-    .with({ lost: true }, () => {
+  const { spec } = state;
+  const isDone = state.wave >= spec.waves.length && pathClear(state) && (state.survive ?? 0) <= 0;
+  return match({ isLost: state.lives <= 0, isDone: isDone && (spec.survive === undefined || state.survive !== null) })
+    .with({ isLost: true }, () => {
       state.status = "lost";
-      return [{ type: "end" as const, won: false }];
+      return [{ type: "end" as const, isWon: false }];
     })
-    .with({ done: true }, () => {
+    .with({ isDone: true }, () => {
       state.status = "won";
-      return [{ type: "end" as const, won: true }];
+      return [{ type: "end" as const, isWon: true }];
     })
     .otherwise(() => []);
 }
 
 /** Advance the level by `dt` seconds and report what happened. */
-export function step(state: SimState, dt: number): SimEvent[] {
+export function step(state: SimState, deltaSeconds: number): SimEvent[] {
   if (state.status !== "play") return [];
-  state.time += dt;
+  state.time += deltaSeconds;
   return [
-    ...advanceWaves(state, dt),
+    ...advanceWaves(state, deltaSeconds),
     ...spawn(state),
-    ...holdOut(state, dt),
-    ...moveUnits(state, dt),
-    ...towersAct(state, dt),
+    ...holdOut(state, deltaSeconds),
+    ...moveUnits(state, deltaSeconds),
+    ...towersAct(state, deltaSeconds),
     ...settle(state),
   ];
 }
 
 /** Space: call the next wave now (only while the path is clear). */
 export function callWave(state: SimState) {
-  const ready = state.status === "play" && state.wave < state.spec.waves.length && pathClear(state);
-  if (ready) state.countdown = 0;
-  return ready;
-}
-
-export type BuildResult = "built" | "poor" | "occupied";
-
-export function build(state: SimState, towerIndex: number, pad: number): BuildResult {
-  const spec = state.spec.towers[towerIndex];
-  const [x, z] = state.spec.pads[pad];
-  return match({ occupied: some(state.towers, { pad }), poor: state.coins < spec.cost })
-    .with({ occupied: true }, () => "occupied" as const)
-    .with({ poor: true }, () => "poor" as const)
-    .otherwise(() => {
-      state.coins -= spec.cost;
-      state.towers = [...state.towers, { id: state.nextId++, spec, pad, tile: { x, z }, cooldown: 0 }];
-      return "built" as const;
-    });
-}
-
-export const refundOf = (cost: number) => Math.floor(cost * REFUND);
-
-/** Sell the tower on `pad`; a serpent it held swims on. Returns the refund. */
-export function sell(state: SimState, pad: number): number {
-  const tower = find(state.towers, { pad });
-  if (!tower) return 0;
-  filter(state.units, { heldBy: tower.id }).forEach((u) => {
-    u.heldBy = null;
-  });
-  state.towers = reject(state.towers, { pad });
-  const refund = refundOf(tower.spec.cost);
-  state.coins += refund;
-  return refund;
+  const isReady = state.status === "play" && state.wave < state.spec.waves.length && pathClear(state);
+  if (isReady) state.countdown = 0;
+  return isReady;
 }

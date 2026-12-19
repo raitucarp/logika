@@ -12,13 +12,13 @@ import { isqrt, norm, showDigits, type Q } from "./numbers";
 const PLACES = 6;
 
 /** Is x in the cut of √s? */
-export const cutHas = (s: number, x: Q) => x[0] < 0 || x[0] * x[0] < s * x[1] * x[1];
+export const cutHas = (s: number, rational: Q) => rational[0] < 0 || rational[0] * rational[0] < s * rational[1] * rational[1];
 
 /** The expansion of √s cut after k places, as a whole count of 10^-k. */
 export const rootUnits = (s: number, k: number) => isqrt(s * 10 ** (2 * k));
 
 /** Is x below √s by comparing decimal digits (x must end within six places)? */
-export const decimalBelow = (s: number, x: Q) => Math.round((x[0] * 10 ** PLACES) / x[1]) <= rootUnits(s, PLACES);
+export const decimalBelow = (s: number, rational: Q) => Math.round((rational[0] * 10 ** PLACES) / rational[1]) <= rootUnits(s, PLACES);
 
 /** The first digits of √s, e.g. "1,41421". */
 export const rootText = (s: number, k = 5) => showDigits(rootUnits(s, k), k);

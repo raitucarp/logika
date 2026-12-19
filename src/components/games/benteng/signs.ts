@@ -21,32 +21,33 @@ const STEP_ROOM = 1.12;
 
 export interface SignPlan {
   /** World height of each pad's sign centre. */
-  y: number[];
+  readonly y: number[];
   /** Screen box of each pad's sign. */
-  boxes: ScreenBox[];
+  readonly boxes: ScreenBox[];
 }
 
-const overlaps = (a: ScreenBox, b: ScreenBox) => a.sx0 < b.sx1 && b.sx0 < a.sx1 && a.sy0 < b.sy1 && b.sy0 < a.sy1;
+const overlaps = ({ sx0, sx1, sy0, sy1 }: ScreenBox, otherBox: ScreenBox) => sx0 < otherBox.sx1 && otherBox.sx0 < sx1 && sy0 < otherBox.sy1 && otherBox.sy0 < sy1;
 
 export function planSigns(spec: Spec, k: number): SignPlan {
-  const h = SIGN_SIZE * k;
-  const chars = max(map(spec.towers, (t) => [...t.glyph].length)) ?? 1;
-  const w = (h * (chars * EM + 0.9)) / 1.5;
+  const { pads } = spec;
+  const height = SIGN_SIZE * k;
+  const chars = max(map(spec.towers, (tower) => [...tower.glyph].length)) ?? 1;
+  const width = (height * (chars * EM + 0.9)) / 1.5;
   const base = (max(map(spec.towers, muzzleOf)) ?? 1.1) + SIGN_GAP + (SIGN_SIZE / 2) * (k - 1);
   const boxAt = ([x, z]: [number, number], y: number): ScreenBox => {
     const c = toScreen(new THREE.Vector3(x, y, z));
-    return { sx0: c.sx - w / 2, sx1: c.sx + w / 2, sy0: c.sy - h / 2, sy1: c.sy + h / 2 };
+    return { sx0: c.sx - width / 2, sx1: c.sx + width / 2, sy0: c.sy - height / 2, sy1: c.sy + height / 2 };
   };
-  const heights = map(range(STEPS), (s) => base + (s * h * STEP_ROOM) / LIFT);
-  const frontFirst = sortBy(range(spec.pads.length), (i) => -(spec.pads[i][0] + spec.pads[i][1]));
+  const heights = map(range(STEPS), (s) => base + (s * height * STEP_ROOM) / LIFT);
+  const frontFirst = sortBy(range(pads.length), (index) => -(pads[index][0] + pads[index][1]));
   const hung = reduce(
     frontFirst,
-    (done, i) => {
-      const clear = (y: number) => !some(done, (d) => overlaps(boxAt(spec.pads[i], y), d.box));
+    (done: { readonly i: number; readonly y: number; readonly box: ScreenBox }[], index) => {
+      const clear = (y: number) => !some(done, ({ box }) => overlaps(boxAt(pads[index], y), box));
       const y = find(heights, clear) ?? base;
-      return [...done, { i, y, box: boxAt(spec.pads[i], y) }];
+      return [...done, { i: index, y, box: boxAt(pads[index], y) }];
     },
-    [] as { i: number; y: number; box: ScreenBox }[]
+    []
   );
   const byPad = sortBy(hung, "i");
   return { y: map(byPad, "y"), boxes: map(byPad, "box") };

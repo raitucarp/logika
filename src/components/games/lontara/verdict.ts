@@ -17,46 +17,48 @@ import type { Labels } from "./types";
  * inverse (a spelling is never reached), or no other one to give.
  */
 export function createVerdict(labels: Labels, state: SessionState, flow: Flow, scene: Scene, trips: Trips, alive: () => boolean) {
+  const { desk } = scene;
+  const { missingEntry, okCompare, failHopeless } = labels;
   const { toast, sync, info, idle, spill, finish } = flow;
 
   const test = async () => {
     if (!idle()) return;
-    scene.desk.uji.bump();
-    const r = info();
-    const t = r.table;
-    const miss = missing(t, state.dict);
+    desk.uji.bump();
+    const round = info();
+    const { table } = round;
+    const miss = missing(table, state.dict);
     if (miss.length > 0) {
       Object.assign(state, { selected: null, flash: { signs: [], cards: miss, tone: "bad" } });
       sync();
-      return toast(fill(labels.missingEntry, { spell: r.name(miss[0]) }), "info");
+      return toast(fill(missingEntry, { spell: round.name(miss[0]) }), "info");
     }
-    Object.assign(state, { busy: true, selected: null, flash: null });
+    Object.assign(state, { isBusy: true, selected: null, flash: null });
     sync();
-    await trips.play(r, state.dict);
-    if (!alive() || state.done) return;
-    state.busy = false;
-    const kind = r.demand.kind;
-    if (passes(t, r.demand, state.dict, state.before)) {
-      const same = r.spec.compare && sameDict(t, state.dict, state.passed) ? labels.okCompare : null;
-      const text = join(compact([okText(r, labels), tripText(r, labels, state.dict), same]), " ");
-      return finish(text, { signs: t.signs, cards: t.spellings, tone: "good" });
+    await trips.play(round, state.dict);
+    if (!alive() || state.isDone) return;
+    state.isBusy = false;
+    const { kind } = round.demand;
+    if (passes(table, round.demand, state.dict, state.before)) {
+      const same = round.spec.compare && sameDict(table, state.dict, state.passed) ? okCompare : null;
+      const text = join(compact([okText(round, labels), tripText(round, labels, state.dict), same]), " ");
+      return finish(text, { signs: table.signs, cards: table.spellings, tone: "good" });
     }
-    const hopeless = canBeDone(r, state.before) ? null : fill(labels.failHopeless, { why: whyImpossible(r, labels) });
+    const hopeless = canBeDone(round, state.before) ? null : fill(failHopeless, { why: whyImpossible(round, labels) });
     const flash = {
-      signs: kind === "kanan" ? [] : leftFails(t, state.dict),
-      cards: kind === "kiri" ? [] : rightFails(t, state.dict),
+      signs: kind === "kanan" ? [] : leftFails(table, state.dict),
+      cards: kind === "kiri" ? [] : rightFails(table, state.dict),
       tone: "bad" as const,
     };
-    spill(join(compact([failText(r, labels, state.dict), hopeless]), " "), flash, "wasted");
+    spill(join(compact([failText(round, labels, state.dict), hopeless]), " "), flash, "wasted");
   };
 
   const refuse = () => {
     if (!idle()) return;
-    scene.desk.mustahil.bump();
-    const r = info();
-    if (canBeDone(r, state.before)) return spill(howPossible(r, labels, state.before), null, "mistakes");
-    const cards = r.demand.lain ? [] : witnesses(r.table, r.demand.kind);
-    void finish(whyImpossible(r, labels), { signs: signsOf(r.table, cards), cards, tone: "bad" });
+    desk.mustahil.bump();
+    const round = info();
+    if (canBeDone(round, state.before)) return spill(howPossible(round, labels, state.before), null, "mistakes");
+    const cards = round.demand.lain ? [] : witnesses(round.table, round.demand.kind);
+    void finish(whyImpossible(round, labels), { signs: signsOf(round.table, cards), cards, tone: "bad" });
   };
 
   return { test, refuse };

@@ -21,13 +21,13 @@ export type Tool = "bagi2" | "bagi3" | "tambah1" | "kosong";
 
 /** Boarding: rowers ("n,m") arrive one by one and the player seats each of them. */
 export interface BoardSpec {
-  rowers: string[];
+  readonly rowers: string[];
   /** Explain seats by the formula (rowers may come in any order) instead of by the skip rule. */
-  formula?: boolean;
+  readonly formula?: boolean;
   /** The first `hint` rowers get a ring on their seat. */
-  hint?: number;
+  readonly hint?: number;
   /** What Atuk Umar says as the boarding starts. */
-  say?: string;
+  readonly say?: string;
 }
 
 /**
@@ -36,35 +36,35 @@ export interface BoardSpec {
  * who sits there. `rule` other than the level's rule means the guest jalur.
  */
 export interface Call {
-  who?: string;
-  at?: number;
-  count?: Count;
-  rule?: Rule;
-  say?: string;
+  readonly who?: string;
+  readonly at?: number;
+  readonly count?: Count;
+  readonly rule?: Rule;
+  readonly say?: string;
 }
 
 export interface RaceSpec {
-  calls: Call[];
+  readonly calls: Call[];
   /** Seconds a call may take before the rowers lose the beat (a slow answer). */
-  quick: number;
+  readonly quick: number;
   /** Race seconds of a clean, quick finish. */
-  par: number;
+  readonly par: number;
   /** Seconds the rival jalur needs for the course; it wins if it gets there first. */
-  rival?: number;
+  readonly rival?: number;
 }
 
 export interface Spec {
-  rule: Rule;
+  readonly rule: Rule;
   /** Spirit of the crew: every mistake costs one; the level is lost at zero. */
-  spirit: number;
+  readonly spirit: number;
   /** The bank where the clans wait: clans 0 … rows − 1, rowers 0 … cols − 1. */
-  table: { rows: number; cols: number };
+  readonly table: { readonly rows: number; readonly cols: number };
   /** Clans already seated when the level starts (skip rule). */
-  preset?: number[];
-  board?: BoardSpec;
-  race?: RaceSpec;
+  readonly preset?: number[];
+  readonly board?: BoardSpec;
+  readonly race?: RaceSpec;
   /** Helper keys shown on the keypad. */
-  tools: Tool[];
+  readonly tools: Tool[];
   /** Show the guest jalur on the river (it carries the calls with another rule). */
-  guest?: boolean;
+  readonly guest?: boolean;
 }

@@ -1,4 +1,5 @@
 import { filter, find, flatMap, isEqual, map, some, uniq } from "lodash-es";
+import { match } from "ts-pattern";
 import type { Item, PasangStep, RantaiStep, Row } from "./types";
 
 /**
@@ -11,34 +12,35 @@ import type { Item, PasangStep, RantaiStep, Row } from "./types";
  */
 
 export interface Link {
-  up: number;
-  lo: number;
-  a: string;
-  b: string;
-  locked?: boolean;
+  readonly up: number;
+  readonly lo: number;
+  readonly a: string;
+  readonly b: string;
+  readonly isLocked?: boolean;
 }
 
 /** A member of a row (row index and member name). */
 export interface Spot {
-  row: number;
-  member: string;
+  readonly row: number;
+  readonly member: string;
 }
 
 export type LinkStep = PasangStep | RantaiStep;
 
-export const itemOf = (row: Row, id: string): Item | undefined => find(row.items, { id });
+export const itemOf = ({ items }: Row, id: string): Item | undefined => find(items, { id });
 export const memberOf = (row: Row, id: string) => itemOf(row, id)?.of ?? id;
-export const membersOf = (row: Row) => uniq(map(row.items, (i) => i.of ?? i.id));
+export const membersOf = ({ items }: Row) => uniq(map(items, ({ of, id }) => of ?? id));
 
 /** True when the lower row of board (up, lo) may take several links (a list names a member many times). */
 export const manyBelow = (step: LinkStep, up: number, lo: number) => step.kind === "rantai" && !!step.list && up === 0 && lo >= 1;
 
-const onBoard = (links: Link[], up: number, lo: number) => filter(links, (l) => l.up === up && l.lo === lo);
+const onBoard = (links: Link[], up: number, lo: number) => filter(links, (link) => link.up === up && link.lo === lo);
 
 /** How many links of board (up, lo) touch a member of row `row`. */
-export function degree(rows: Row[], links: Link[], up: number, lo: number, s: Spot) {
-  return filter(onBoard(links, up, lo), (l) =>
-    s.row === up ? memberOf(rows[up], l.a) === s.member : s.row === lo && memberOf(rows[lo], l.b) === s.member
+export function degree(rows: Row[], links: Link[], up: number, lo: number, spot: Spot) {
+  const { row, member } = spot;
+  return filter(onBoard(links, up, lo), ({ a, b }) =>
+    row === up ? memberOf(rows[up], a) === member : row === lo && memberOf(rows[lo], b) === member
   ).length;
 }
 
@@ -46,31 +48,31 @@ export function degree(rows: Row[], links: Link[], up: number, lo: number, s: Sp
 export function flawsOf(step: LinkStep, links: Link[], up: number, lo: number) {
   const rows: Row[] = step.rows;
   const spots = flatMap([up, lo], (row) => map(membersOf(rows[row]), (member): Spot => ({ row, member })));
-  const many = manyBelow(step, up, lo);
-  const ganda = filter(spots, (s) => degree(rows, links, up, lo, s) > 1 && !(many && s.row === lo));
-  const lepas = filter(spots, (s) => degree(rows, links, up, lo, s) === 0);
+  const isMany = manyBelow(step, up, lo);
+  const ganda = filter(spots, (spot) => degree(rows, links, up, lo, spot) > 1 && !(isMany && spot.row === lo));
+  const lepas = filter(spots, (spot) => degree(rows, links, up, lo, spot) === 0);
   return { ganda, lepas };
 }
 
 /** What stops a board from being served: a doubled member first, then a loose one. */
 export function serveFlaw(step: LinkStep, links: Link[], up: number, lo: number): { kind: "ganda" | "lepas"; spot: Spot } | null {
-  const f = flawsOf(step, links, up, lo);
-  if (f.ganda.length > 0) return { kind: "ganda", spot: f.ganda[0] };
-  return f.lepas.length > 0 ? { kind: "lepas", spot: f.lepas[0] } : null;
+  const flaws = flawsOf(step, links, up, lo);
+  if (flaws.ganda.length > 0) return { kind: "ganda", spot: flaws.ganda[0] };
+  return flaws.lepas.length > 0 ? { kind: "lepas", spot: flaws.lepas[0] } : null;
 }
 
 export type Uneven =
-  | { kind: "ok"; full: number; left: Spot }
-  | { kind: "ganda"; spot: Spot }
-  | { kind: "belum" }
-  | { kind: "lengkap" };
+  | { readonly kind: "ok"; readonly full: number; readonly left: Spot }
+  | { readonly kind: "ganda"; readonly spot: Spot }
+  | { readonly kind: "belum" }
+  | { readonly kind: "lengkap" };
 
 /** Whether "Tak sama" is proved: no doubles, one row used up, the other with a member left over. */
 export function unevenOf(step: PasangStep, links: Link[]): Uneven {
-  const f = flawsOf(step, links, 0, 1);
-  if (f.ganda.length > 0) return { kind: "ganda", spot: f.ganda[0] };
-  const top = filter(f.lepas, { row: 0 });
-  const bottom = filter(f.lepas, { row: 1 });
+  const flaws = flawsOf(step, links, 0, 1);
+  if (flaws.ganda.length > 0) return { kind: "ganda", spot: flaws.ganda[0] };
+  const top = filter(flaws.lepas, { row: 0 });
+  const bottom = filter(flaws.lepas, { row: 1 });
   if (top.length === 0 && bottom.length === 0) return { kind: "lengkap" };
   if (top.length > 0 && bottom.length > 0) return { kind: "belum" };
   return top.length > 0 ? { kind: "ok", full: 1, left: top[0] } : { kind: "ok", full: 0, left: bottom[0] };
@@ -85,45 +87,51 @@ export function composeOf(links: Link[], a: string): { mid: string; end: string 
 
 /** The other end of an item's link on a two-row board. */
 export function partnerOf(links: Link[], row: number, id: string) {
-  const l = find(links, (x) => (row === x.up ? x.a === id : x.b === id));
-  return l ? (row === l.up ? l.b : l.a) : null;
+  const link = find(links, ({ up, a, b }) => (row === up ? a === id : b === id));
+  if (!link) return null;
+  return row === link.up ? link.b : link.a;
 }
 
 export type Attempt =
-  | { kind: "ok"; link: Link }
-  | { kind: "baris" }
-  | { kind: "belumSambung" }
-  | { kind: "sudah" }
-  | { kind: "bukanSendiri"; up: number; a: string; b: string }
-  | { kind: "ganda"; spot: Spot; id: string; other: string }
-  | { kind: "salahRantai"; a: string; mid: string; end: string; b: string };
+  | { readonly kind: "ok"; readonly link: Link }
+  | { readonly kind: "baris" }
+  | { readonly kind: "belumSambung" }
+  | { readonly kind: "sudah" }
+  | { readonly kind: "bukanSendiri"; readonly up: number; readonly a: string; readonly b: string }
+  | { readonly kind: "ganda"; readonly spot: Spot; readonly id: string; readonly other: string }
+  | { readonly kind: "salahRantai"; readonly a: string; readonly mid: string; readonly end: string; readonly b: string };
 
 export interface End {
-  row: number;
-  id: string;
+  readonly row: number;
+  readonly id: string;
 }
 
 /** Checks a new link between two items; `chained` means the straight top-to-bottom links are being drawn. */
-export function attempt(step: LinkStep, links: Link[], p: End, q: End, chained: boolean): Attempt {
-  const [hi, low] = p.row < q.row ? [p, q] : [q, p];
+export function attempt(step: LinkStep, links: Link[], end: End, otherEnd: End, isChained: boolean): Attempt {
+  const [hi, low] = end.row < otherEnd.row ? [end, otherEnd] : [otherEnd, end];
   const gap = low.row - hi.row;
-  if (chained ? gap !== 2 : gap !== 1) return gap === 2 && !chained ? { kind: "belumSambung" } : { kind: "baris" };
+  if (isChained ? gap !== 2 : gap !== 1) return gap === 2 && !isChained ? { kind: "belumSambung" } : { kind: "baris" };
   const link: Link = { up: hi.row, lo: low.row, a: hi.id, b: low.id };
-  if (some(links, (l) => isEqual({ up: l.up, lo: l.lo, a: l.a, b: l.b }, link))) return { kind: "sudah" };
+  if (some(links, ({ up, lo, a, b }) => isEqual({ up, lo, a, b }, link))) return { kind: "sudah" };
   const rows: Row[] = step.rows;
   if (step.kind === "pasang" && step.own && memberOf(rows[0], hi.id) !== memberOf(rows[1], low.id))
     return { kind: "bukanSendiri", up: 0, a: hi.id, b: low.id };
   const top = { row: hi.row, member: memberOf(rows[hi.row], hi.id) };
   const bottom = { row: low.row, member: memberOf(rows[low.row], low.id) };
-  const taken = (s: Spot, id: string) => {
-    const other = find(onBoard(links, hi.row, low.row), (l) => (s.row === hi.row ? memberOf(rows[hi.row], l.a) : memberOf(rows[low.row], l.b)) === s.member);
-    return other ? { kind: "ganda" as const, spot: s, id, other: s.row === hi.row ? other.b : other.a } : null;
+  const taken = (spot: Spot, id: string) => {
+    const { row, member } = spot;
+    const other = find(onBoard(links, hi.row, low.row), ({ a, b }) => (row === hi.row ? memberOf(rows[hi.row], a) : memberOf(rows[low.row], b)) === member);
+    return other ? { kind: "ganda" as const, spot, id, other: row === hi.row ? other.b : other.a } : null;
   };
-  const via = chained ? composeOf(links, hi.id) : null;
+  const via = isChained ? composeOf(links, hi.id) : null;
   if (via && via.end !== low.id) return { kind: "salahRantai", a: hi.id, mid: via.mid, end: via.end, b: low.id };
   const clash = taken(top, hi.id) ?? (manyBelow(step, hi.row, low.row) ? null : taken(bottom, low.id));
   return clash ?? { kind: "ok", link };
 }
 
 /** Blemishes: mistakes, counts given in to, and committed rules that failed. */
-export const starsFor = (blemish: number): 1 | 2 | 3 => (blemish === 0 ? 3 : blemish <= 2 ? 2 : 1);
+export const starsFor = (blemish: number) => match(blemish)
+  .returnType<1 | 2 | 3>()
+  .when(() => blemish === 0, () => 3)
+  .when(() => blemish <= 2, () => 2)
+  .otherwise(() => 1);

@@ -15,29 +15,30 @@ import { setText, sizedLabel } from "./ruler-rows";
 const SLATE = "#e9d9b0";
 
 export function makeNoteboard(plan: Plan, palette: GamePalette) {
-  const { legend: L } = plan;
+  const { legend: L, rowY, isTall } = plan;
   const group = new THREE.Group();
-  const bottomY = plan.rowY(L.top - L.h);
-  const slate = makeBlock(L.w, plan.rowY(L.h), 0.08, { color: SLATE, halftone: 0.3 }, 0.05);
+  const bottomY = rowY(L.top - L.h);
+  const slate = makeBlock(L.w, rowY(L.h), 0.08, { color: SLATE, halftone: 0.3 }, 0.05);
   slate.position.set(L.x0 + L.w / 2, bottomY, -0.04);
-  const legs = times(2, (i) => {
+  const legs = times(2, (index) => {
     const leg = makeBlock(0.07, bottomY, 0.07, { color: "#7b4a2c", halftone: 0.3 }, 0.02);
-    leg.position.set(L.x0 + (i === 0 ? 0.25 : L.w - 0.25), 0, -0.06);
+    leg.position.set(L.x0 + (index === 0 ? 0.25 : L.w - 0.25), 0, -0.06);
     return leg;
   });
   const style = { color: palette.ink, size: SIZE.legend };
   const rows = Math.max(1, Math.round((L.h - 0.3) / L.lh));
-  const lines = times(rows, (i) => {
-    const s = sizedLabel("", style, plan.k);
-    s.position.set(L.x0 + 0.25, plan.rowY(L.top - 0.15 - L.lh * (i + 0.5)), 0.06);
-    return s;
+  const lines = times(rows, (index) => {
+    const sprite = sizedLabel("", style, plan.k);
+    sprite.position.set(L.x0 + 0.25, rowY(L.top - 0.15 - L.lh * (index + 0.5)), 0.06);
+    return sprite;
   });
-  addAll(group, slate, ...(plan.tall ? [] : legs), ...lines);
+  addAll(group, slate, ...(isTall ? [] : legs), ...lines);
 
   const set = (texts: string[]) =>
-    lines.forEach((s, i) => {
-      setText(s, texts[i] ?? "", style);
-      s.position.x = L.x0 + 0.25 + s.scale.x / 2;
+    lines.forEach((line, index) => {
+      const { position, scale } = line;
+      setText(line, texts[index] ?? "", style);
+      position.x = L.x0 + 0.25 + scale.x / 2;
     });
 
   return { group, set };

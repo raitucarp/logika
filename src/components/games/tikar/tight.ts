@@ -13,6 +13,7 @@ const HEIGHT = 74;
 const PAD = 14;
 
 export function tightSprite(text: string, opts: TextSpriteOptions, tilt = 0) {
+  const { background, border, color } = opts;
   const size = opts.size ?? 0.42;
   const font = `700 ${FONT_PX}px ${opts.font ?? "'Plus Jakarta Sans', system-ui, sans-serif"}`;
   const measure = document.createElement("canvas").getContext("2d");
@@ -21,28 +22,28 @@ export function tightSprite(text: string, opts: TextSpriteOptions, tilt = 0) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil(textWidth + 2 * PAD);
   canvas.height = HEIGHT;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    if (opts.background) {
-      ctx.fillStyle = opts.background;
-      ctx.beginPath();
-      ctx.roundRect(2, 2, canvas.width - 4, HEIGHT - 4, (HEIGHT - 4) / 2.4);
-      ctx.fill();
-      if (opts.border) {
-        ctx.strokeStyle = opts.border;
-        ctx.lineWidth = 5;
-        ctx.stroke();
+  const context = canvas.getContext("2d");
+  if (context) {
+    if (background) {
+      context.fillStyle = background;
+      context.beginPath();
+      context.roundRect(2, 2, canvas.width - 4, HEIGHT - 4, (HEIGHT - 4) / 2.4);
+      context.fill();
+      if (border) {
+        context.strokeStyle = border;
+        context.lineWidth = 5;
+        context.stroke();
       }
     }
-    ctx.font = font;
-    ctx.fillStyle = opts.color ?? "#181c26";
-    ctx.strokeStyle = ctx.fillStyle;
-    ctx.lineWidth = 2.5;
-    ctx.lineJoin = "round";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.strokeText(text, canvas.width / 2, HEIGHT / 2 + 3);
-    ctx.fillText(text, canvas.width / 2, HEIGHT / 2 + 3);
+    context.font = font;
+    context.fillStyle = color ?? "#181c26";
+    context.strokeStyle = context.fillStyle;
+    context.lineWidth = 2.5;
+    context.lineJoin = "round";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.strokeText(text, canvas.width / 2, HEIGHT / 2 + 3);
+    context.fillText(text, canvas.width / 2, HEIGHT / 2 + 3);
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;

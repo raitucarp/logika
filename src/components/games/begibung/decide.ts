@@ -17,59 +17,61 @@ import type { Labels, PasangStep, RantaiStep } from "./types";
  * and the message names the member that breaks it.
  */
 export function createDecide(labels: Labels, state: SessionState, flow: Flow, scene: Scene, linking: Linking) {
+  const { spotName, name } = linking;
+  const { flipFirst, serveDouble, serveLoose, askCall, serveEmpty, serveOk, unevenOk, unevenGanda, unevenBelum, unevenLengkap, flipBack, flipDouble, flipLoose, flipOk, chainBoardFlaw, chainOk } = labels;
   const { toast, mistake, finish, idle, sync } = flow;
-  const spotKey = (s: Spot, step: PasangStep | RantaiStep) => {
-    const item = step.rows[s.row].items.find((i) => (i.of ?? i.id) === s.member);
-    return `${s.row}:${item?.id ?? s.member}`;
+  const spotKey = ({ row, member }: Spot, step: PasangStep | RantaiStep) => {
+    const item = step.rows[row].items.find(({ of, id }) => (of ?? id) === member);
+    return `${row}:${item?.id ?? member}`;
   };
   const centre = () => scene.layer.panel?.button("serve")?.group.position.clone() ?? null;
 
   const serve = (step: PasangStep) => {
+    const { flip, asks, done } = step;
     const [wa, wb] = wordsOf(labels, step);
-    if (step.flip && !state.flipped) return toast(fill(labels.flipFirst, { wb }), "info");
+    if (flip && !state.isFlipped) return toast(fill(flipFirst, { wb }), "info");
     const flaw = serveFlaw(step, state.links, 0, 1);
     if (flaw) {
-      const text = flaw.kind === "ganda" ? labels.serveDouble : labels.serveLoose;
-      return mistake(fill(text, { x: linking.spotName(flaw.spot) }), { keys: [spotKey(flaw.spot, step)], tone: "bad" }, centre());
+      const text = flaw.kind === "ganda" ? serveDouble : serveLoose;
+      return mistake(fill(text, { x: spotName(flaw.spot) }), { keys: [spotKey(flaw.spot, step)], tone: "bad" }, centre());
     }
-    const empty = every(step.rows, (r) => r.items.length === 0);
-    if ((step.asks ?? []).length > 0) {
+    const isEmptyCase = every(step.rows, ({ items }) => items.length === 0);
+    if ((asks ?? []).length > 0) {
       state.asking = 0;
-      const ask = (step.asks ?? [])[0];
+      const ask = (asks ?? [])[0];
       const row = some(step.rows[1].items, { id: ask }) ? 1 : 0;
-      toast(fill(labels.askCall, { x: linking.name({ row, id: ask }) }), "info");
+      toast(fill(askCall, { x: name({ row, id: ask }) }), "info");
       return sync();
     }
-    void finish(step.done ?? (empty ? labels.serveEmpty : fill(labels.serveOk, { wa, wb })), null, centre());
+    void finish(done ?? (isEmptyCase ? serveEmpty : fill(serveOk, { wa, wb })), null, centre());
   };
 
   const uneven = (step: PasangStep) => {
     const [wa, wb] = wordsOf(labels, step);
-    const u = unevenOf(step, state.links);
-    match(u)
-      .with({ kind: "ok" }, (o) => {
-        const text = step.done ?? fill(labels.unevenOk, { wfull: wordsOf(labels, step)[o.full], x: linking.spotName(o.left) });
-        void finish(text, { keys: [spotKey(o.left, step)], tone: "good" }, centre());
+    const uneven = unevenOf(step, state.links);
+    match(uneven)
+      .with({ kind: "ok" }, ({ full, left }) => {
+        const text = step.done ?? fill(unevenOk, { wfull: wordsOf(labels, step)[full], x: spotName(left) });
+        void finish(text, { keys: [spotKey(left, step)], tone: "good" }, centre());
       })
-      .with({ kind: "ganda" }, (o) => mistake(fill(labels.unevenGanda, { x: linking.spotName(o.spot) }), { keys: [spotKey(o.spot, step)], tone: "bad" }, centre()))
-      .with({ kind: "belum" }, () => mistake(fill(labels.unevenBelum, { wa, wb }), null, centre()))
-      .with({ kind: "lengkap" }, () => mistake(labels.unevenLengkap, null, centre()))
+      .with({ kind: "ganda" }, ({ spot }) => mistake(fill(unevenGanda, { x: spotName(spot) }), { keys: [spotKey(spot, step)], tone: "bad" }, centre()))
+      .with({ kind: "belum" }, () => mistake(fill(unevenBelum, { wa, wb }), null, centre()))
+      .with({ kind: "lengkap" }, () => mistake(unevenLengkap, null, centre()))
       .exhaustive();
   };
 
   const flip = (step: PasangStep) => {
     const [wa, wb] = wordsOf(labels, step);
-    state.flipped = !state.flipped;
+    state.isFlipped = !state.isFlipped;
     state.selected = null;
-    if (!state.flipped) return void (toast(fill(labels.flipBack, { wa, wb }), "info"), sync());
-    const f = flawsOf(step, state.links, 0, 1);
-    const double = filter(f.ganda, { row: 1 })[0];
-    const loose = filter(f.lepas, { row: 1 })[0];
-    const text = double
-      ? fill(labels.flipDouble, { x: linking.spotName(double), wa })
-      : loose
-        ? fill(labels.flipLoose, { x: linking.spotName(loose) })
-        : fill(labels.flipOk, { wa, wb });
+    if (!state.isFlipped) return void (toast(fill(flipBack, { wa, wb }), "info"), sync());
+    const flaws = flawsOf(step, state.links, 0, 1);
+    const double = filter(flaws.ganda, { row: 1 })[0];
+    const loose = filter(flaws.lepas, { row: 1 })[0];
+    const text = match(double)
+      .when(() => double, () => fill(flipDouble, { x: spotName(double), wa }))
+      .when(() => loose, () => fill(flipLoose, { x: spotName(loose) }))
+      .otherwise(() => fill(flipOk, { wa, wb }));
     state.flash = double || loose ? { keys: [spotKey(double ?? loose, step)], tone: "bad" } : null;
     toast(text, double || loose ? "bad" : "good");
     sync();
@@ -83,12 +85,12 @@ export function createDecide(labels: Labels, state: SessionState, flow: Flow, sc
     });
     if (flaws.length > 0) {
       const { up, f } = flaws[0];
-      const why = fill(f.kind === "ganda" ? labels.serveDouble : labels.serveLoose, { x: linking.spotName(f.spot) });
-      return mistake(fill(labels.chainBoardFlaw, { wa: words[up], wb: words[up + 1], why }), { keys: [spotKey(f.spot, step)], tone: "bad" }, centre());
+      const why = fill(f.kind === "ganda" ? serveDouble : serveLoose, { x: spotName(f.spot) });
+      return mistake(fill(chainBoardFlaw, { wa: words[up], wb: words[up + 1], why }), { keys: [spotKey(f.spot, step)], tone: "bad" }, centre());
     }
     state.chained = true;
     state.selected = null;
-    toast(fill(labels.chainOk, { wa: words[0], wb: words[1], wc: words[2] }), "good");
+    toast(fill(chainOk, { wa: words[0], wb: words[1], wc: words[2] }), "good");
     sync();
   };
 

@@ -16,33 +16,33 @@ import type { Labels, Spec } from "./types";
  */
 
 export interface AuditDeps {
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  out: Outcome;
-  reasons: Reasons;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly out: Outcome;
+  readonly reasons: Reasons;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
 export function createAudit({ tween, spec, labels, scene, state, out, reasons, refresh, alive }: AuditDeps) {
   const proposals = spec.proposals ?? [];
   const judged = () => topIssues(issuesOf(spec.villagers, state.houses, relationNow(spec, state)));
-  const idle = () => !state.busy && !state.done && state.phase === "audit";
+  const idle = () => !state.isBusy && !state.isDone && state.phase === "audit";
 
   const intro = () => out.toast(fill(labels.auditIntro, { by: proposals[state.proposal]?.by ?? "" }), "info");
 
   const next = async () => {
-    state.busy = true;
+    state.isBusy = true;
     state.sel = null;
     refresh();
     await tween.wait(1.6);
-    if (!alive() || state.done) return;
+    if (!alive() || state.isDone) return;
     const ix = state.proposal + 1;
     if (ix >= proposals.length) return out.win();
-    Object.assign(state, proposalState(spec, ix), { proposal: ix, busy: false });
+    Object.assign(state, proposalState(spec, ix), { proposal: ix, isBusy: false });
     state.why.clear();
     refresh();
     intro();
@@ -71,7 +71,7 @@ export function createAudit({ tween, spec, labels, scene, state, out, reasons, r
     if (!idle()) return;
     const id = idOf(key);
     const f = judged();
-    const hit = f.ids.has(id) ? find(f.top, (i) => i.ids.includes(id)) : undefined;
+    const hit = f.ids.has(id) ? find(f.top, ({ ids }) => ids.includes(id)) : undefined;
     if (hit) return right(explainIssue(labels, reasons, hit), scene.figures.positionOf(key));
     out.penalize(fill(labels.auditWrongFig, { x: id }));
   };
@@ -83,7 +83,7 @@ export function createAudit({ tween, spec, labels, scene, state, out, reasons, r
     if (!members) return out.toast(labels.auditNoHouse, "info");
     const f = judged();
     // A house counts when the flaw sits in it, or when it holds part of a family kept apart.
-    const hit = find(f.top, (i) => i.house === plot || (i.kind === "split" && some(members, (m) => i.ids.includes(m))));
+    const hit = find(f.top, ({ house, kind, ids }) => house === plot || (kind === "split" && some(members, (member) => ids.includes(member))));
     if (hit) return right(explainIssue(labels, reasons, hit), scene.layout.plot(plot));
     out.penalize(fill(labels.auditWrongHouse, { house: members.length ? houseName(labels, members) : labels.emptyHouse }));
   };

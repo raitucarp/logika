@@ -15,56 +15,60 @@ import type { Labels } from "./types";
  * desk. `tick` lifts the picked sign and lets the tiles breathe.
  */
 export function createView(labels: Labels, scene: Scene, palette: GamePalette, info: () => RoundInfo) {
-  const flashed = (state: SessionState, kind: "signs" | "cards", id: string) =>
-    state.flash && includes(state.flash[kind], id) ? (state.flash.tone === "bad" ? palette.soga : palette.sage) : null;
+  const { soga, sage, gold, paperDeep } = palette;
+  const { signPos, cardPos, desk, layer, signInk } = scene;
+  const flashed = ({ flash }: SessionState, kind: "signs" | "cards", id: string) => {
+    if (!flash || !includes(flash[kind], id)) return null;
+    return flash.tone === "bad" ? soga : sage;
+  };
 
-  const where = (t: Target): THREE.Vector3 | null =>
-    match(t)
-      .with({ sign: P.string }, ({ sign }) => scene.signPos(sign))
-      .with({ card: P.string }, ({ card }) => scene.cardPos(card))
-      .with({ button: "uji" }, () => scene.desk.uji.group.position)
-      .with({ button: "mustahil" }, () => scene.desk.mustahil.group.position)
+  const where = (target: Target): THREE.Vector3 | null =>
+    match(target)
+      .with({ sign: P.string }, ({ sign }) => signPos(sign))
+      .with({ card: P.string }, ({ card }) => cardPos(card))
+      .with({ button: "uji" }, () => desk.uji.group.position)
+      .with({ button: "mustahil" }, () => desk.mustahil.group.position)
       .otherwise(() => null);
 
   const syncMarkers = (state: SessionState) => {
-    const h = state.hover && !state.done ? where(state.hover) : null;
-    scene.hover.visible = !!h;
-    if (h) scene.hover.position.set(h.x, 0.05, h.z);
+    const point = state.hover && !state.isDone ? where(state.hover) : null;
+    scene.hover.visible = !!point;
+    if (point) scene.hover.position.set(point.x, 0.05, point.z);
     scene.hover.scale.setScalar(state.hover?.button ? 1.4 : 1);
-    scene.desk.uji.setHot(state.hover?.button === "uji");
-    scene.desk.mustahil.setHot(state.hover?.button === "mustahil");
+    desk.uji.setHot(state.hover?.button === "uji");
+    desk.mustahil.setHot(state.hover?.button === "mustahil");
   };
 
   const sync = (state: SessionState) => {
-    const r = info();
-    const t = r.table;
+    const round = info();
+    const { table } = round;
     const sel = state.selected;
-    t.signs.forEach((x) => {
-      const ring = sel?.sign === x ? palette.gold : flashed(state, "signs", x);
-      scene.layer.signs.get(x)?.setRing(ring);
-      const from = scene.signPos(x);
-      const to = scene.cardPos(t.f[x] ?? "");
-      scene.layer.fCords.get(x)?.set(from && to ? { from, to, color: scene.signInk[x] ?? palette.ink } : null);
+    table.signs.forEach((sign) => {
+      const ring = sel?.sign === sign ? gold : flashed(state, "signs", sign);
+      layer.signs.get(sign)?.setRing(ring);
+      const from = signPos(sign);
+      const to = cardPos(table.f[sign] ?? "");
+      layer.fCords.get(sign)?.set(from && to ? { from, to, color: signInk[sign] ?? palette.ink } : null);
     });
-    t.spellings.forEach((y) => {
-      const card = scene.layer.cards.get(y);
-      const x = state.dict[y];
-      const ring = sel?.card === y ? palette.gold : flashed(state, "cards", y);
-      card?.setRing(ring ?? (sel?.sign ? palette.paperDeep : null));
-      card?.setEntry(x ? { glyph: r.glyph(x), text: r.name(x), filled: true } : { glyph: undefined, text: labels.emptyEntry, filled: false });
-      const from = scene.cardPos(y);
-      const to = x ? scene.signPos(x) : null;
-      scene.layer.gCords.get(y)?.set(from && to ? { from, to, color: palette.gold, bold: sel?.card === y } : null);
+    table.spellings.forEach((spelling) => {
+      const card = layer.cards.get(spelling);
+      const x = state.dict[spelling];
+      const ring = sel?.card === spelling ? gold : flashed(state, "cards", spelling);
+      card?.setRing(ring ?? (sel?.sign ? paperDeep : null));
+      card?.setEntry(x ? { glyph: round.glyph(x), text: round.name(x), isFilled: true } : { glyph: undefined, text: labels.emptyEntry, isFilled: false });
+      const from = cardPos(spelling);
+      const to = x ? signPos(x) : null;
+      layer.gCords.get(spelling)?.set(from && to ? { from, to, color: gold, isBold: sel?.card === spelling } : null);
     });
-    const text = deskText(r, labels);
-    scene.desk.setText([text.title, text.sub, text.line]);
+    const text = deskText(round, labels);
+    desk.setText([text.title, text.sub, text.line]);
     syncMarkers(state);
   };
 
-  const tick = (dt: number, elapsed: number, state: SessionState) => {
-    const plan = scene.layer.plan;
+  const tick = (deltaSeconds: number, elapsed: number, state: SessionState) => {
+    const { plan } = layer;
     if (!plan) return;
-    info().table.signs.forEach((x) => scene.layer.signs.get(x)?.pose(state.selected?.sign === x, plan.glyphY, dt, elapsed));
+    info().table.signs.forEach((sign) => layer.signs.get(sign)?.pose(state.selected?.sign === sign, plan.glyphY, deltaSeconds, elapsed));
   };
 
   return { sync, syncMarkers, tick };

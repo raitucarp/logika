@@ -10,55 +10,55 @@ import { fill, introText } from "./text";
 import type { Labels, Spec, Step, TambahStep } from "./types";
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
 /** Steps one after another, Oma Tine's patience that mistakes cost, Rio's insertions, and how a level ends. */
-export function createFlow(d: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit } = d;
+export function createFlow(deps: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
   const { palette } = stage;
   const step = (): Step => spec.steps[state.step] ?? spec.steps[0];
   const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
   const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
   const sync = () => {
     hud();
-    d.refresh();
+    refresh();
   };
-  const idle = () => !state.busy && !state.done;
-  const floatAt = (p: THREE.Vector3, text: string, color: string) => floatText(stage, scene.world(p.clone().setY(1.2)), text, color);
+  const idle = () => !state.isBusy && !state.isDone;
+  const floatAt = (point: THREE.Vector3, text: string, color: string) => floatText(stage, scene.world(point.clone().setY(1.2)), text, color);
 
   /** The plaques of a step: values for the lane, answers to Rio, or "done" while flipping. */
-  const optionsFor = (s: Step): Option[] => {
+  const optionsFor = (step: Step): Option[] => {
     const { book, counter, lane } = state;
-    return match(s)
+    return match(step)
       .with({ kind: "susun" }, () =>
-        lane < book.size ? map(choiceValues(book, diag(book, lane), posOf(book, lane)), (v): Option => ({ kind: "value", v })) : []
+        lane < book.size ? map(choiceValues(book, diag(book, lane), posOf(book, lane)), (choiceValue): Option => ({ kind: "value", v: choiceValue })) : []
       )
-      .with({ kind: "nilai" }, (x) => map(choiceValues(book, x.d, x.k), (v): Option => ({ kind: "value", v })))
-      .with({ kind: "tanya" }, (x) => map(answersFor(book, counter, x.k, !!x.bluff), (a): Option => ({ kind: "answer", a })))
+      .with({ kind: "nilai" }, (nilaiStep) => map(choiceValues(book, nilaiStep.d, nilaiStep.k), (choiceValue): Option => ({ kind: "value", v: choiceValue })))
+      .with({ kind: "tanya" }, (tanyaStep) => map(answersFor(book, counter, tanyaStep.k, !!tanyaStep.bluff), (answer): Option => ({ kind: "answer", a: answer })))
       .with({ kind: "balik" }, (): Option[] => [{ kind: "done" }])
       .with({ kind: "tambah" }, (): Option[] => [])
       .exhaustive();
   };
 
   const lose = async (reason: string) => {
-    if (state.done) return;
-    state.done = true;
+    if (state.isDone) return;
+    state.isDone = true;
     sync();
     await tween.wait(1.8);
-    if (d.alive()) emit({ type: "lose", reason });
+    if (alive()) emit({ type: "lose", reason });
   };
 
   const win = () => {
-    state.done = true;
+    state.isDone = true;
     sync();
     const note = fill(labels.winNote, { mistakes: state.mistakes, wasted: state.wasted });
     emit({ type: "win", stars: starsFor(blemishOf(state), spec.stars), note });
@@ -66,43 +66,43 @@ export function createFlow(d: FlowDeps) {
 
   const next = async (pause: number) => {
     await tween.wait(pause);
-    if (!d.alive() || state.done) return;
+    if (!alive() || state.isDone) return;
     if (state.step + 1 < spec.steps.length) return openStep(state.step + 1);
     win();
   };
 
   /** Rio slips the finished counter-card into his book; the cards below move down and the duel starts again. */
-  const insert = async (s: TambahStep) => {
-    state.busy = true;
+  const insert = async ({ at }: TambahStep) => {
+    state.isBusy = true;
     await tween.wait(2);
-    if (!d.alive() || state.done) return;
-    const row = Math.max(0, s.at - 1);
-    Object.assign(state, { book: insertCard(state.book, state.counter, s.at), fresh: row, counter: emptyCounter(state.book) });
+    if (!alive() || state.isDone) return;
+    const row = Math.max(0, at - 1);
+    Object.assign(state, { book: insertCard(state.book, state.counter, at), fresh: row, counter: emptyCounter(state.book) });
     burst(stage, scene.world(scene.rowAt(row, 0)), palette.gold, 28);
-    toast(fill(labels.tambahDone, { at: s.at }), "info");
+    toast(fill(labels.tambahDone, { at }), "info");
     sync();
     void next(2.4);
   };
 
-  function openStep(i: number) {
-    const s = spec.steps[i];
-    const book = s.book ?? state.book;
+  function openStep(index: number) {
+    const step = spec.steps[index];
+    const book = step.book ?? state.book;
     Object.assign(state, {
-      step: i,
+      step: index,
       book,
       lane: 0,
       survived: null,
       tried: [],
       flash: null,
-      busy: false,
-      ...(s.book ? { counter: emptyCounter(book), fresh: null } : {}),
-      ...(s.kind === "susun" ? { counter: emptyCounter(book) } : {}),
-      ...(s.kind === "balik" ? { counter: [...s.from], tokens: s.tokens } : {}),
+      isBusy: false,
+      ...(step.book ? { counter: emptyCounter(book), fresh: null } : {}),
+      ...(step.kind === "susun" ? { counter: emptyCounter(book) } : {}),
+      ...(step.kind === "balik" ? { counter: [...step.from], tokens: step.tokens } : {}),
     });
-    state.options = optionsFor(s);
+    state.options = optionsFor(step);
     sync();
-    toast(introText(labels, book, s), "info");
-    if (s.kind === "tambah") void insert(s);
+    toast(introText(labels, book, step), "info");
+    if (step.kind === "tambah") void insert(step);
   }
 
   /** A mistake: Oma Tine's patience shrinks, and the concept says why. */
@@ -124,7 +124,7 @@ export function createFlow(d: FlowDeps) {
 
   /** The step is done: celebrate, then the next step opens or the level is won. */
   const finish = (text: string, at: THREE.Vector3) => {
-    Object.assign(state, { busy: true, options: [] });
+    Object.assign(state, { isBusy: true, options: [] });
     burst(stage, scene.world(at.clone().setY(0.6)), palette.gold, 24);
     toast(text, "good");
     sync();

@@ -10,36 +10,36 @@ import type { Dir, Slip } from "./types";
  */
 
 /** The index of a slip's class (its diagonal): equal exactly for matching slips. */
-export const balance = (s: Slip) => s[0] - s[1];
+export const balance = (slip: Slip) => slip[0] - slip[1];
 
 /** ⟨a, b⟩ ∼ ⟨c, d⟩ iff a + d = c + b. */
-export const matches = (p: Slip, q: Slip) => p[0] + q[1] === q[0] + p[1];
+export const matches = (slip: Slip, otherSlip: Slip) => slip[0] + otherSlip[1] === otherSlip[0] + slip[1];
 
-export const sameSlip = (p: Slip, q: Slip) => p[0] === q[0] && p[1] === q[1];
+export const sameSlip = (slip: Slip, otherSlip: Slip) => slip[0] === otherSlip[0] && slip[1] === otherSlip[1];
 
-export const addSlips = (p: Slip, q: Slip): Slip => [p[0] + q[0], p[1] + q[1]];
+export const addSlips = (slip: Slip, otherSlip: Slip): Slip => [slip[0] + otherSlip[0], slip[1] + otherSlip[1]];
 
-export const mulSlips = (p: Slip, q: Slip): Slip => [p[0] * q[0] + p[1] * q[1], p[0] * q[1] + p[1] * q[0]];
+export const mulSlips = (slip: Slip, otherSlip: Slip): Slip => [slip[0] * otherSlip[0] + slip[1] * otherSlip[1], slip[0] * otherSlip[1] + slip[1] * otherSlip[0]];
 
 /** [a, b] ≤ [c, d] iff a + d ≤ b + c. */
-export const atMost = (p: Slip, q: Slip) => p[0] + q[1] <= p[1] + q[0];
+export const atMost = (slip: Slip, otherSlip: Slip) => slip[0] + otherSlip[1] <= slip[1] + otherSlip[0];
 
 /** n ↦ n_ℤ = ⟨n, 0⟩. */
 export const embed = (n: number): Slip => [n, 0];
 
-export const step = (s: Slip, d: Dir): Slip => [s[0] + d[0], s[1] + d[1]];
+export const step = (slip: Slip, direction: Dir): Slip => [slip[0] + direction[0], slip[1] + direction[1]];
 
 /** A push along the diagonal adds (or takes) one crate on both sides: the class stays. */
-export const keepsClass = (d: Dir) => d[0] === d[1];
+export const keepsClass = (direction: Dir) => direction[0] === direction[1];
 
 /** How far a push moves the class index (0 along the diagonal). */
-export const shiftOf = (d: Dir) => d[0] - d[1];
+export const shiftOf = (direction: Dir) => direction[0] - direction[1];
 
 /** Both numbers are natural numbers (no slip can record a negative count). */
-export const natural = (s: Slip) => s[0] >= 0 && s[1] >= 0;
+export const natural = (slip: Slip) => slip[0] >= 0 && slip[1] >= 0;
 
 /** The slip of a class with a given index in lowest terms: ⟨n, 0⟩ or ⟨0, n⟩ (the quay). */
 export const lowest = (index: number): Slip => (index >= 0 ? [index, 0] : [0, -index]);
 
 /** Lies on the quay edge of the hall (lowest terms). */
-export const onQuay = (s: Slip) => s[0] === 0 || s[1] === 0;
+export const onQuay = (slip: Slip) => slip[0] === 0 || slip[1] === 0;

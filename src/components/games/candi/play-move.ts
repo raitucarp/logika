@@ -7,36 +7,37 @@ import type { Coord, ItemKey } from "./types";
 import type { GateState } from "./world";
 
 /** Can the pilgrim stand here right now? (Closed gates must be tested first.) */
-export const canStand = (ctx: Ctx, c: Coord) => {
-  const gate = ctx.world.gateAt(c);
-  return !ctx.world.grid.isSolid(c) && (!gate || gate.open);
+export const canStand = ({ world }: Ctx, coord: Coord) => {
+  const gate = world.gateAt(coord);
+  return !world.grid.isSolid(coord) && (!gate || gate.isOpen);
 };
 
 /** Put a relic into the bag unless the bag already holds it (sets have no twins). */
-export function gain(ctx: Ctx, key: ItemKey, at: Coord) {
-  const { stage, labels, state } = ctx;
+export function gain(context: Ctx, key: ItemKey, at: Coord) {
+  const { stage, labels, state } = context;
   if (includes(state.bag, key)) {
     floatText(stage, above(at, 1.9), fill(labels.alreadyHave, { x: itemName(labels, key) }), stage.palette.inkSoft);
     return false;
   }
-  setBag(ctx, [...state.bag, key]);
+  setBag(context, [...state.bag, key]);
   floatText(stage, above(at, 1.9), `+ ${itemName(labels, key)}`, stage.palette.sage);
   return true;
 }
 
 /** Test the bag against a closed gate; open it or explain the refusal. */
-async function passGate(ctx: Ctx, gate: GateState) {
-  const { state, labels, stage, tween, avatar } = ctx;
-  const verdict = gateVerdict(gate.rule, state.bag, gate.set);
-  const text = verdictText(labels, gate.rule, verdict, { set: gate.set, bag: state.bag });
-  if (!verdict.ok) {
+async function passGate(context: Ctx, gate: GateState) {
+  const { rule, set } = gate;
+  const { state, labels, stage, tween, avatar } = context;
+  const verdict = gateVerdict(rule, state.bag, set);
+  const text = verdictText(labels, rule, verdict, { set, bag: state.bag });
+  if (!verdict.isOk) {
     gate.view.bump();
     await avatar.nudge(gate);
-    mistake(ctx, text, gate);
+    mistake(context, text, gate);
     return false;
   }
-  gate.open = true;
-  toast(ctx, text, "good");
+  gate.isOpen = true;
+  toast(context, text, "good");
   floatText(stage, above(gate, 2.2), "✓", stage.palette.sage);
   burst(stage, above(gate, 1.3), stage.palette.gold, 18);
   await gate.view.open(tween);
@@ -44,33 +45,33 @@ async function passGate(ctx: Ctx, gate: GateState) {
 }
 
 /** Things that happen on arrival: pick up relics, draw from springs, exit. */
-function arrive(ctx: Ctx) {
-  const { world, state, labels } = ctx;
-  const c = state.pos;
-  const item = world.floorAt(c);
-  if (item && !item.dropped && !includes(state.bag, item.key)) world.takeFloor(c);
-  if (item && !item.dropped) gain(ctx, item.key, c);
-  const spring = world.springAt(c);
-  if (spring) gain(ctx, spring, c);
-  if (world.grid.at(c) !== "X") return;
-  if (state.exitOpen) win(ctx);
-  else toast(ctx, labels.exitClosed, "info");
+function arrive(context: Ctx) {
+  const { world, state, labels } = context;
+  const { pos } = state;
+  const item = world.floorAt(pos);
+  if (item && !item.isDropped && !includes(state.bag, item.key)) world.takeFloor(pos);
+  if (item && !item.isDropped) gain(context, item.key, pos);
+  const spring = world.springAt(pos);
+  if (spring) gain(context, spring, pos);
+  if (world.grid.at(pos) !== "X") return;
+  if (state.isExitOpen) win(context);
+  else toast(context, labels.exitClosed, "info");
 }
 
 /** One step onto an adjacent tile. Resolves `true` if the pilgrim moved. */
-export async function tryStep(ctx: Ctx, target: Coord): Promise<boolean> {
-  const { state, world, avatar } = ctx;
-  if (state.done || state.busy || world.grid.isSolid(target)) return false;
+export async function tryStep(context: Ctx, target: Coord): Promise<boolean> {
+  const { state, world, avatar } = context;
+  if (state.isDone || state.isBusy || world.grid.isSolid(target)) return false;
   const gate = world.gateAt(target);
-  state.busy = true;
-  const passed = !gate || gate.open || (await passGate(ctx, gate));
-  if (passed && !state.done) {
+  state.isBusy = true;
+  const hasPassed = !gate || gate.isOpen || (await passGate(context, gate));
+  if (hasPassed && !state.isDone) {
     state.moves += 1;
     await avatar.move(target);
     state.pos = target;
-    arrive(ctx);
+    arrive(context);
   }
-  state.busy = false;
-  if (!state.done || passed) emitHud(ctx);
-  return passed && !state.done;
+  state.isBusy = false;
+  if (!state.isDone || hasPassed) emitHud(context);
+  return hasPassed && !state.isDone;
 }

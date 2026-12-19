@@ -8,40 +8,42 @@ import { sameTarget, type Target } from "./state";
 import { fill, listOf, sackText } from "./text";
 
 /** Player actions (a click or a key on whatever is under the pointer) and the hover notes that explain each piece. */
-export function createController(f: Flow, build: Build, probe: Probe) {
-  const { labels, state } = f;
+export function createController(flow: Flow, build: Build, probe: Probe) {
+  const { verdict, answer, test } = probe;
+  const { run, refuse, pickSack, pickBasket, liftChute, letGo } = build;
+  const { labels, state, toast, view } = flow;
 
   /** One click: build cards lay chutes, sealed mills take test sacks, the board answers. */
-  const tap = (t: Target | null) => {
-    if (state.done) return;
-    const kind = f.round().kind;
-    match(t ?? {})
-      .with({ button: "run" }, () => void build.run())
-      .with({ button: "refuse" }, () => build.refuse())
-      .with({ button: "same" }, () => probe.verdict(true))
-      .with({ button: "diff" }, () => probe.verdict(false))
-      .with({ button: P.string }, ({ button }) => probe.answer(Number(button.replace("opt", ""))))
-      .with({ sack: P.string }, ({ sack }) => (kind === "build" ? build.pickSack(sack) : void probe.test(sack)))
-      .with({ basket: P.string }, ({ basket }) => build.pickBasket(basket))
-      .with({ chute: P.string }, ({ chute }) => build.liftChute(chute))
-      .with({ house: P.number }, () => f.toast(kind === "compare" ? labels.noteMills : labels.noteHouse, "info"))
-      .otherwise(() => (kind === "build" && state.chosen ? build.letGo() : undefined));
+  const tap = (target: Target | null) => {
+    if (state.isDone) return;
+    const kind = flow.round().kind;
+    match(target ?? {})
+      .with({ button: "run" }, () => void run())
+      .with({ button: "refuse" }, () => refuse())
+      .with({ button: "same" }, () => verdict(true))
+      .with({ button: "diff" }, () => verdict(false))
+      .with({ button: P.string }, ({ button }) => answer(Number(button.replace("opt", ""))))
+      .with({ sack: P.string }, ({ sack }) => (kind === "build" ? pickSack(sack) : void test(sack)))
+      .with({ basket: P.string }, ({ basket }) => pickBasket(basket))
+      .with({ chute: P.string }, ({ chute }) => liftChute(chute))
+      .with({ house: P.number }, () => toast(kind === "compare" ? labels.noteMills : labels.noteHouse, "info"))
+      .otherwise(() => (kind === "build" && state.chosen ? letGo() : undefined));
   };
 
-  const sackNote = (s: string) => {
-    const r = f.round();
-    if (r.kind !== "build") return includes(state.tested, s) ? fill(labels.noteTested, { tag: sackText(r, labels, s, true) }) : fill(labels.noteTest, { x: s });
-    const outs = outOf(state.layout, s);
+  const sackNote = (text: string) => {
+    const round = flow.round();
+    if (round.kind !== "build") return includes(state.tested, text) ? fill(labels.noteTested, { tag: sackText(round, labels, text, true) }) : fill(labels.noteTest, { x: text });
+    const outs = outOf(state.layout, text);
     return match(outs.length)
-      .with(0, () => fill(labels.noteSackNone, { x: s }))
-      .with(1, () => fill(labels.noteSackOne, { x: s, y: outs[0] }))
-      .otherwise(() => fill(labels.noteSackSplit, { x: s, list: listOf(labels, outs) }));
+      .with(0, () => fill(labels.noteSackNone, { x: text }))
+      .with(1, () => fill(labels.noteSackOne, { x: text, y: outs[0] }))
+      .otherwise(() => fill(labels.noteSackSplit, { x: text, list: listOf(labels, outs) }));
   };
 
   const basketNote = (b: string) => {
-    const r = f.round();
+    const round = flow.round();
     const from = map(filter(state.layout, ([, y]) => y === b), 0);
-    const keep = r.kind === "build" && includes(r.empty ?? [], b) ? ` ${labels.noteKeepEmpty}` : "";
+    const keep = round.kind === "build" && includes(round.empty ?? [], b) ? ` ${labels.noteKeepEmpty}` : "";
     return (from.length ? fill(labels.noteBasket, { y: b, list: listOf(labels, from) }) : fill(labels.noteBasketEmpty, { y: b })) + keep;
   };
 
@@ -54,24 +56,24 @@ export function createController(f: Flow, build: Build, probe: Probe) {
       .otherwise(() => labels.noteOption);
 
   /** The long explanation of whatever the pointer reaches. */
-  const noteFor = (t: Target): string | null =>
-    match(t)
+  const noteFor = (target: Target): string | null =>
+    match(target)
       .with({ sack: P.string }, ({ sack }) => sackNote(sack))
       .with({ basket: P.string }, ({ basket }) => basketNote(basket))
       .with({ chute: P.string }, ({ chute }) => {
-        const c = find(state.layout, (x) => JSON.stringify(x) === chute);
-        return c ? fill(labels.noteChute, { x: c[0], y: c[1] }) : null;
+        const chuteSpec = find(state.layout, (candidateChuteSpec) => JSON.stringify(candidateChuteSpec) === chute);
+        return chuteSpec ? fill(labels.noteChute, { x: chuteSpec[0], y: chuteSpec[1] }) : null;
       })
       .with({ button: P.string }, ({ button }) => buttonNote(button))
-      .with({ house: P.number }, () => (f.round().kind === "compare" ? labels.noteMills : labels.noteHouse))
+      .with({ house: P.number }, () => (flow.round().kind === "compare" ? labels.noteMills : labels.noteHouse))
       .otherwise(() => null);
 
-  const hoverAt = (t: Target | null) => {
-    if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
-    state.hover = t;
-    f.view.syncHover();
-    const note = t && !state.busy && !state.done ? noteFor(t) : null;
-    if (note) f.note(note);
+  const hoverAt = (target: Target | null) => {
+    if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
+    state.hover = target;
+    view.syncHover();
+    const note = target && !state.isBusy && !state.isDone ? noteFor(target) : null;
+    if (note) flow.note(note);
   };
 
   return { tap, hoverAt };

@@ -1,4 +1,5 @@
 import { find, flatMap, map, maxBy, range } from "lodash-es";
+import { match } from "ts-pattern";
 import type { Plan } from "./panels";
 import { GLYPH, loomPart, TIGHT, type TextRatios } from "./plan";
 import { arrangeTall } from "./tall";
@@ -14,13 +15,13 @@ export type Form = "phone" | "tablet" | "wide";
 
 interface FormSpec {
   /** Reference canvas, CSS px. */
-  width: number;
-  height: number;
+  readonly width: number;
+  readonly height: number;
   /** Bands kept free, CSS px. */
-  top: number;
-  bottom: number;
+  readonly top: number;
+  readonly bottom: number;
   /** Smallest glyph height wanted on the reference canvas, CSS px. */
-  minPx: number;
+  readonly minPx: number;
 }
 
 export const FORMS: Record<Form, FormSpec> = {
@@ -33,13 +34,16 @@ export const FORMS: Record<Form, FormSpec> = {
 export const MARGIN = 0.2;
 
 export const formOf = (width: number, height: number): Form =>
-  width / Math.max(1, height) >= 1.1 ? "wide" : width < 500 ? "phone" : "tablet";
+  match(width)
+    .when(() => width / Math.max(1, height) >= 1.1, () => "wide" as const)
+    .when(() => width < 500, () => "phone" as const)
+    .otherwise(() => "tablet" as const);
 
 /** Shares of the canvas height under the HUD chips and above the buttons. */
 export const bandsOf = (width: number, height: number) => {
-  const f = FORMS[formOf(width, height)];
+  const form = FORMS[formOf(width, height)];
   const h = Math.max(1, height);
-  return { hud: f.top / h, foot: f.bottom / h };
+  return { hud: form.top / h, foot: form.bottom / h };
 };
 
 /** CSS px of the smallest glyphs of a plan framed on a `width × height` canvas. */
@@ -52,24 +56,24 @@ export function fontPx({ box, u, plate }: Plan, width: number, height: number) {
 }
 
 /** Best arrangement at text size `u` (name slides and line breaks; panel anchors on wide screens). */
-function bestAt(form: Form, n: number, t: TextRatios, u: number): Plan {
+function bestAt(form: Form, n: number, textRatios: TextRatios, u: number): Plan {
   const { width, height } = FORMS[form];
-  const parts = flatMap([0, 1], (slide) => map([false, true], (split) => loomPart(n, t, u, slide, split)));
+  const parts = flatMap([0, 1], (slide) => map([false, true], (isSplit) => loomPart(n, textRatios, u, slide, isSplit)));
   const plans =
     form === "wide"
-      ? flatMap(parts, (p) => flatMap(ANCHORS, (a) => map(ANCHORS, (b) => arrangeWide(p, t, [a, b]))))
-      : map(parts, (p) => arrangeTall(p, t));
-  return maxBy(plans, (p) => fontPx(p, width, height)) as Plan;
+      ? flatMap(parts, (part) => flatMap(ANCHORS, (anchor) => map(ANCHORS, (otherAnchor) => arrangeWide(part, textRatios, [anchor, otherAnchor]))))
+      : map(parts, (part) => arrangeTall(part, textRatios));
+  return maxBy(plans, (plan) => fontPx(plan, width, height)) ?? plans[0];
 }
 
 /** The arrangement with the smallest text that still reaches the form's glyph height (coarse, then fine steps). */
-export function solve(form: Form, n: number, t: TextRatios): Plan {
+export function solve(form: Form, n: number, textRatios: TextRatios): Plan {
   const { width, height, minPx } = FORMS[form];
-  const px = (p: Plan) => fontPx(p, width, height);
-  const coarse = map(range(4, 31), (c) => bestAt(form, n, t, c / 20));
+  const px = (plan: Plan) => fontPx(plan, width, height);
+  const coarse = map(range(4, 31), (c) => bestAt(form, n, textRatios, c / 20));
   // Out of reach (very wide plates): settle just under the best the canvas allows.
-  const goal = Math.min(minPx, px(maxBy(coarse, px) as Plan) - 0.15);
-  const hit = find(coarse, (p) => px(p) >= goal) as Plan;
-  const fine = map(range(4, -1, -1), (k) => (hit.u <= 0.2 ? hit : bestAt(form, n, t, hit.u - k / 100)));
-  return find(fine, (p) => px(p) >= goal) ?? hit;
+  const goal = Math.min(minPx, px(maxBy(coarse, px) ?? coarse[0]) - 0.15);
+  const hit = find(coarse, (plan) => px(plan) >= goal) ?? coarse[0];
+  const fine = map(range(4, -1, -1), (index) => (hit.u <= 0.2 ? hit : bestAt(form, n, textRatios, hit.u - index / 100)));
+  return find(fine, (plan) => px(plan) >= goal) ?? hit;
 }

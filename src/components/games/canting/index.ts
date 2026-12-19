@@ -12,10 +12,15 @@ import { syncHover } from "./view";
 import type { Labels, Spec } from "./types";
 
 /** The canvas shape; a tall canvas stays tall a little past the line, so a resize hovering on it does not rebuild over and over. */
-const shapeNow = (stage: IsoStage, was: Shape | null = null) => {
-  const { clientWidth: w, clientHeight: h } = stage.canvas;
+const shapeNow = ({ canvas }: IsoStage, was: Shape | null = null) => {
+  const { clientWidth: w, clientHeight: h } = canvas;
   return w > 0 && h > 0 ? shapeOf(w, h, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
 };
+
+interface CantingGameHeld {
+  shape: Shape;
+  scene: Scene | null;
+}
 
 /**
  * "Canting Satu Titik": a logic-painting puzzle in a batik tulis workshop
@@ -31,50 +36,49 @@ const shapeNow = (stage: IsoStage, was: Shape | null = null) => {
  * laid out afresh around the same session state.
  */
 export const cantingGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
+  const { spec } = level;
   const state = createState(spec);
-  const life = { alive: true };
+  const life = { isAlive: true };
   const tween = createTweener(stage);
   const framer = createFramer(stage);
-  const held = { shape: shapeNow(stage), scene: null as Scene | null };
+  const held: CantingGameHeld = { shape: shapeNow(stage), scene: null };
 
-  const build = (jump: boolean) => {
+  const build = (isJump: boolean) => {
     stage.clearRoot();
     const plan = planFor(spec, labels, state, held.shape);
-    held.scene = buildScene(stage, spec, labels, plan, tween);
-    framer.aim(plan.box, jump);
+    const builtScene = buildScene(stage, spec, labels, plan, tween);
+    held.scene = builtScene;
+    framer.aim(plan.box, isJump);
+    return builtScene;
   };
-  const scene = () => {
-    if (!held.scene) build(true);
-    return held.scene as Scene;
-  };
+  const scene = () => held.scene ?? build(true);
 
-  const flow = createFlow({ stage, tween, spec, labels, state, emit, scene, rebuild: () => build(false), alive: () => life.alive });
-  const ctl = createController(spec, labels, state, flow);
-  const input = createInput(stage, spec, state, ctl, () => syncHover(scene(), spec, state), (text) => flow.toast(text, "info"));
+  const flow = createFlow({ stage, tween, spec, labels, state, emit, scene, rebuild: () => build(false), alive: () => life.isAlive });
+  const controller = createController(spec, labels, state, flow);
+  const input = createInput(stage, spec, state, controller, () => syncHover(scene(), spec, state), (text) => flow.toast(text, "info"));
 
   flow.enter();
   build(true);
   flow.changed(false);
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     const shape = shapeNow(stage, held.shape);
-    if (shape !== held.shape && !state.busy) {
+    if (shape !== held.shape && !state.isBusy) {
       Object.assign(held, { shape });
       state.hover = null;
       build(true);
       flow.changed(false);
     }
-    framer.fit(dt);
+    framer.fit(deltaSeconds);
     const s = scene();
-    s.tick(dt, elapsed);
-    if (ctl.ready()) s.panel.pulse("celup", elapsed);
+    s.tick(deltaSeconds, elapsed);
+    if (controller.ready()) s.panel.pulse("celup", elapsed);
     else s.panel.highlight(state.hover?.kind === "button" ? (state.hover.id ?? null) : null);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

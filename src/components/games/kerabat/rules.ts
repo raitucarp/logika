@@ -16,27 +16,28 @@ export type IssueKind = "gate" | "overlap" | "empty" | "split" | "mixed";
 
 /** What breaks the partition: who (a, b), which house, and every villager it involves. */
 export interface Issue {
-  kind: IssueKind;
-  a: string;
-  b: string;
-  house: number;
-  ids: string[];
+  readonly kind: IssueKind;
+  readonly a: string;
+  readonly b: string;
+  readonly house: number;
+  readonly ids: string[];
 }
 
 const issue = (kind: IssueKind, a = "", b = "", house = -1, ids: string[] = []): Issue => ({ kind, a, b, house, ids });
 
 interface Built {
-  m: string[];
-  h: number;
+  readonly m: string[];
+  readonly h: number;
 }
 
-export const builtOf = (houses: Houses): Built[] => compact(map(houses, (m, h) => (m ? { m, h } : null)));
+export const builtOf = (houses: Houses): Built[] => compact(map(houses, (house, h) => (house ? { m: house, h } : null)));
 
 /** Plot of the house a villager lives in (first one found), or -1. */
-export const homeOf = (houses: Houses, id: string) => findIndex(houses, (m) => !!m && m.includes(id));
+export const homeOf = (houses: Houses, id: string) => findIndex(houses, (house) => !!house && house.includes(id));
 
 /** Every flaw, most basic first: uncovered, doubled, empty, kin apart, strangers together. */
 export function issuesOf(ids: string[], houses: Houses, rel: Relation): Issue[] {
+  const { classes, same } = rel;
   const built = builtOf(houses);
   const homes = (id: string) => uniq(map(filter(built, ({ m }) => m.includes(id)), "h"));
   const gate = map(
@@ -52,7 +53,7 @@ export function issuesOf(ids: string[], houses: Houses, rel: Relation): Issue[] 
     ({ h }) => issue("empty", "", "", h)
   );
   const split = compact(
-    map(rel.classes, (cls) => {
+    map(classes, (cls) => {
       const housed = filter(cls, (id) => homes(id).length > 0);
       const a = housed[0] ?? "";
       const b = find(housed, (id) => homes(id)[0] !== homes(a)[0]);
@@ -61,7 +62,7 @@ export function issuesOf(ids: string[], houses: Houses, rel: Relation): Issue[] 
   );
   const mixed = compact(
     map(built, ({ m, h }) => {
-      const b = find(m, (x) => !rel.same(x, m[0]));
+      const b = find(m, (x) => !same(x, m[0]));
       return b ? issue("mixed", m[0], b, h, uniq(m)) : null;
     })
   );
@@ -71,27 +72,28 @@ export function issuesOf(ids: string[], houses: Houses, rel: Relation): Issue[] 
 /** The flaws of the most basic kind present: what an inspector should point at first. */
 export function topIssues(issues: Issue[]) {
   const kind = issues[0]?.kind;
-  const top = filter(issues, (i) => i.kind === kind);
+  const top = filter(issues, (issue) => issue.kind === kind);
   return { kind, top, ids: new Set(flatMap(top, "ids")), houses: new Set(map(top, "house")) };
 }
 
-export type PlaceError = { kind: "stranger"; other: string } | { kind: "known"; other: string; plot: number } | null;
+export type PlaceError = { readonly kind: "stranger"; readonly other: string } | { readonly kind: "known"; readonly other: string; readonly plot: number } | null;
 
 /** Judges moving `id` to `plot` at once (strict levels): a stranger in that house, or kin already living elsewhere. */
 export function placeError(rel: Relation, houses: Houses, id: string, plot: number): PlaceError {
+  const { same } = rel;
   const members = houses[plot];
   if (members) {
-    const other = find(members, (m) => m !== id && !rel.same(m, id));
+    const other = find(members, (member) => member !== id && !same(member, id));
     return other ? { kind: "stranger", other } : null;
   }
-  const kin = find(builtOf(houses), ({ m }) => some(m, (x) => x !== id && rel.same(x, id)));
-  const other = kin ? find(kin.m, (x) => x !== id && rel.same(x, id)) : undefined;
+  const kin = find(builtOf(houses), ({ m }) => some(m, (x) => x !== id && same(x, id)));
+  const other = kin ? find(kin.m, (x) => x !== id && same(x, id)) : undefined;
   return kin && other ? { kind: "known", other, plot: kin.h } : null;
 }
 
 /** Three stars: no mistake and no more moves than par; two: at most one mistake. */
 export const starsFor = (mistakes: number, moves: number, par: number): 1 | 2 | 3 =>
-  match({ clean: mistakes === 0 && moves <= par, few: mistakes <= 1 })
-    .with({ clean: true }, () => 3 as const)
-    .with({ few: true }, () => 2 as const)
+  match({ isClean: mistakes === 0 && moves <= par, isFew: mistakes <= 1 })
+    .with({ isClean: true }, () => 3 as const)
+    .with({ isFew: true }, () => 2 as const)
     .otherwise(() => 1 as const);

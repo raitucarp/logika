@@ -20,12 +20,12 @@ export const removed = (world: World, cab: string): World => ({
 export const moved = (world: World, cab: string, to: Tile): World => ({ ...world, pos: { ...world.pos, [cab]: to } });
 
 /** Empty pedestals (no cabinet standing on them). */
-export const freeSpots = (spec: Spec, world: World) =>
-  reject(spec.spots ?? [], (s) => some(spec.cabinets, (c) => exists(world, c.id) && sameTile(world.pos[c.id], s)));
+export const freeSpots = ({ spots, cabinets }: Spec, world: World) =>
+  reject(spots ?? [], (tile) => some(cabinets, ({ id }) => exists(world, id) && sameTile(world.pos[id], tile)));
 
 /** Three stars: no mistakes within the move target; two: at most one mistake. */
 export const starsFor = (mistakes: number, moves: number, par: number): 1 | 2 | 3 =>
-  match({ clean: mistakes === 0, tidy: moves <= par, few: mistakes <= 1 })
-    .with({ clean: true, tidy: true }, () => 3 as const)
-    .with({ few: true }, () => 2 as const)
+  match({ isClean: mistakes === 0, isTidy: moves <= par, isFew: mistakes <= 1 })
+    .with({ isClean: true, isTidy: true }, () => 3 as const)
+    .with({ isFew: true }, () => 2 as const)
     .otherwise(() => 1 as const);

@@ -9,17 +9,17 @@ import type { Isle, Labels, Side, Spec } from "./types";
 
 /** What a pointer (or the keyboard) can point at: a boat, a berth, a plaque or a page button. */
 export interface Target {
-  boat?: { isle: Isle; id: string };
-  berth?: { isle: Isle; id: string };
-  plaque?: string;
-  page?: -1 | 1;
+  readonly boat?: { readonly isle: Isle; readonly id: string };
+  readonly berth?: { readonly isle: Isle; readonly id: string };
+  readonly plaque?: string;
+  readonly page?: -1 | 1;
 }
 
 /** Berths lit after a move, per island. */
 export interface Flash {
-  a: string[];
-  b: string[];
-  tone: "good" | "bad";
+  readonly a: string[];
+  readonly b: string[];
+  readonly tone: "good" | "bad";
 }
 
 export interface SessionState {
@@ -31,7 +31,7 @@ export interface SessionState {
   /** The boat waiting for a berth click. */
   selected: string | null;
   /** A boat bumping into a berth for a moment (a refused move). */
-  bump: { boat: string; berth: string } | null;
+  bump: { readonly boat: string; readonly berth: string } | null;
   /** First visible slot. */
   offset: number;
   hover: Target | null;
@@ -45,8 +45,8 @@ export interface SessionState {
   mistakes: number;
   moves: number;
   wasted: number;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
 /** Moorings of the fixed plans (the bonus): every drawn boat sails by its rule. */
@@ -55,9 +55,9 @@ function fixedMoor(spec: Spec, side: Side) {
   if (!rule) return {};
   const other = fleetOf(spec, side === "ab" ? "b" : "a").kind;
   const boats = fleetOf(spec, sourceIsle(side)).items;
-  return Object.fromEntries(compact(boats.map((x) => {
-    const to = apply(rule, x);
-    return to !== null && member(other, to) ? [x, to] : null;
+  return Object.fromEntries(compact(boats.map((boat) => {
+    const to = apply(rule, boat);
+    return to !== null && member(other, to) ? [boat, to] : null;
   })));
 }
 
@@ -78,26 +78,28 @@ export function createState(spec: Spec): SessionState {
     mistakes: 0,
     moves: 0,
     wasted: 0,
-    busy: false,
-    done: false,
+    isBusy: false,
+    isDone: false,
   };
 }
 
-export const sameTarget = (x: Target | null, y: Target | null) =>
-  !!x && !!y && x.plaque === y.plaque && x.page === y.page &&
-  x.boat?.id === y.boat?.id && x.boat?.isle === y.boat?.isle &&
-  x.berth?.id === y.berth?.id && x.berth?.isle === y.berth?.isle;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.plaque === otherTarget.plaque && target.page === otherTarget.page &&
+  target.boat?.id === otherTarget.boat?.id && target.boat?.isle === otherTarget.boat?.isle &&
+  target.berth?.id === otherTarget.berth?.id && target.berth?.isle === otherTarget.berth?.isle;
 
 /** Copy of the moorings (so a refused rule can be rolled back). */
-export const cloneMoor = (m: SessionState["moor"]) => mapValues(m, (x) => ({ ...x })) as SessionState["moor"];
+export const cloneMoor = (m: SessionState["moor"]) => mapValues(m, (entry) => ({ ...entry }));
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const step = spec.steps[state.step] ?? spec.steps[0];
+  const { hudStep, hudTrust, hudMistakes, hudMoves, hudChain } = labels;
+  const { steps } = spec;
+  const step = steps[state.step] ?? steps[0];
   return compact([
-    { label: labels.hudStep, value: `${Math.min(state.step + 1, spec.steps.length)}/${spec.steps.length}` },
-    { label: labels.hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
-    { label: labels.hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
-    step.kind === "plan" ? { label: labels.hudMoves, value: `${state.moves}/${step.par}`, tone: state.moves > step.par ? "warn" : "default" } : null,
-    step.kind === "chain" ? { label: labels.hudChain, value: `${Math.min(state.ask + 1, step.asks.length)}/${step.asks.length}` } : null,
+    { label: hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
+    { label: hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
+    { label: hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
+    step.kind === "plan" ? { label: hudMoves, value: `${state.moves}/${step.par}`, tone: state.moves > step.par ? "warn" : "default" } : null,
+    step.kind === "chain" ? { label: hudChain, value: `${Math.min(state.ask + 1, step.asks.length)}/${step.asks.length}` } : null,
   ] satisfies (HudItem | null)[]);
 }

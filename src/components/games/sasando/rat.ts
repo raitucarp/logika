@@ -1,4 +1,5 @@
 import { padStart, trimEnd } from "lodash-es";
+import { match } from "ts-pattern";
 
 /**
  * Exact rational numbers on BigInt, the only numbers the tuning workshop
@@ -7,8 +8,8 @@ import { padStart, trimEnd } from "lodash-es";
  */
 
 export interface Q {
-  n: bigint;
-  d: bigint;
+  readonly n: bigint;
+  readonly d: bigint;
 }
 
 const babs = (x: bigint) => (x < BigInt(0) ? -x : x);
@@ -31,32 +32,35 @@ export function parse(text: string): Q {
   }
   if (!t.includes(".")) return q(BigInt(t));
   const [whole, frac] = t.split(".");
-  const neg = whole.startsWith("-");
+  const isNegative = whole.startsWith("-");
   const scale = BigInt(10) ** BigInt(frac.length);
   const body = babs(BigInt(whole)) * scale + BigInt(frac);
-  return q(neg ? -body : body, scale);
+  return q(isNegative ? -body : body, scale);
 }
 
 export const ZERO = q(0);
-export const add = (a: Q, b: Q) => q(a.n * b.d + b.n * a.d, a.d * b.d);
-export const sub = (a: Q, b: Q) => q(a.n * b.d - b.n * a.d, a.d * b.d);
-export const mul = (a: Q, b: Q) => q(a.n * b.n, a.d * b.d);
-export const div = (a: Q, b: Q) => q(a.n * b.d, a.d * b.n);
-export const neg = (a: Q) => q(-a.n, a.d);
-export const abs = (a: Q) => q(babs(a.n), a.d);
-export const cmp = (a: Q, b: Q) => {
-  const x = a.n * b.d - b.n * a.d;
-  return x > BigInt(0) ? 1 : x < BigInt(0) ? -1 : 0;
+export const add = ({ n, d }: Q, otherRational: Q) => q(n * otherRational.d + otherRational.n * d, d * otherRational.d);
+export const sub = ({ n, d }: Q, otherRational: Q) => q(n * otherRational.d - otherRational.n * d, d * otherRational.d);
+export const mul = ({ n, d }: Q, otherRational: Q) => q(n * otherRational.n, d * otherRational.d);
+export const div = ({ n, d }: Q, otherRational: Q) => q(n * otherRational.d, d * otherRational.n);
+export const neg = ({ n, d }: Q) => q(-n, d);
+export const abs = ({ n, d }: Q) => q(babs(n), d);
+export const cmp = ({ n, d }: Q, otherRational: Q) => {
+  const x = n * otherRational.d - otherRational.n * d;
+  return match(x)
+    .when(() => x > BigInt(0), () => 1)
+    .when(() => x < BigInt(0), () => -1)
+    .otherwise(() => 0);
 };
-export const lt = (a: Q, b: Q) => cmp(a, b) < 0;
-export const le = (a: Q, b: Q) => cmp(a, b) <= 0;
-export const eq = (a: Q, b: Q) => cmp(a, b) === 0;
-export const half = (a: Q, b: Q) => div(add(a, b), q(2));
-export const pow = (a: Q, k: number): Q => (k <= 0 ? q(1) : mul(a, pow(a, k - 1)));
-export const sign = (a: Q) => cmp(a, ZERO);
+export const lt = (rational: Q, otherRational: Q) => cmp(rational, otherRational) < 0;
+export const le = (rational: Q, otherRational: Q) => cmp(rational, otherRational) <= 0;
+export const eq = (rational: Q, otherRational: Q) => cmp(rational, otherRational) === 0;
+export const half = (rational: Q, otherRational: Q) => div(add(rational, otherRational), q(2));
+export const pow = (rational: Q, k: number): Q => (k <= 0 ? q(1) : mul(rational, pow(rational, k - 1)));
+export const sign = (rational: Q) => cmp(rational, ZERO);
 
 /** A float for drawing only. */
-export const toNum = (a: Q) => Number(a.n) / Number(a.d);
+export const toNum = ({ n, d }: Q) => Number(n) / Number(d);
 
 /** Integer square root (floor) of a non-negative BigInt, by Newton's method. */
 export function isqrt(v: bigint): bigint {
@@ -69,19 +73,19 @@ export function isqrt(v: bigint): bigint {
 }
 
 /** Does the decimal expansion of `a` end (denominator built of 2s and 5s only)? */
-function decimalPlaces(a: Q): number | null {
+function decimalPlaces(rational: Q): number | null {
   const strip = (d: bigint, p: bigint, k: number): [bigint, number] => (d % p === BigInt(0) ? strip(d / p, p, k + 1) : [d, k]);
-  const [d2, twos] = strip(a.d, BigInt(2), 0);
+  const [d2, twos] = strip(rational.d, BigInt(2), 0);
   const [rest, fives] = strip(d2, BigInt(5), 0);
   return rest === BigInt(1) ? Math.max(twos, fives) : null;
 }
 
 export interface FmtOptions {
-  style: "frac" | "dec";
+  readonly style: "frac" | "dec";
   /** Decimal mark ("," in Indonesian). */
-  mark: string;
+  readonly mark: string;
   /** Longest exact decimal; longer or endless ones are rounded to 4 places and marked “≈”. */
-  maxPlaces?: number;
+  readonly maxPlaces?: number;
 }
 
 const MINUS = "−";
@@ -95,12 +99,14 @@ function decimal(n: bigint, d: bigint, places: number, mark: string) {
 }
 
 /** Writes a rational for in-world labels: "3/2", "−1/4", "1,414", "≈1,3889", "2". */
-export function fmt(a: Q, o: FmtOptions): string {
-  const sgn = a.n < BigInt(0) ? MINUS : "";
-  const n = babs(a.n);
-  if (a.d === BigInt(1)) return `${sgn}${n}`;
-  if (o.style === "frac") return `${sgn}${n}/${a.d}`;
-  const places = decimalPlaces(a);
-  if (places !== null && places <= (o.maxPlaces ?? 7)) return sgn + decimal(n, a.d, places, o.mark);
-  return `≈${sgn}${decimal(n, a.d, 4, o.mark)}`;
+export function fmt(rational: Q, fmtOptions: FmtOptions): string {
+  const { style, maxPlaces, mark } = fmtOptions;
+  const { d } = rational;
+  const sgn = rational.n < BigInt(0) ? MINUS : "";
+  const n = babs(rational.n);
+  if (d === BigInt(1)) return `${sgn}${n}`;
+  if (style === "frac") return `${sgn}${n}/${d}`;
+  const places = decimalPlaces(rational);
+  if (places !== null && places <= (maxPlaces ?? 7)) return sgn + decimal(n, d, places, mark);
+  return `≈${sgn}${decimal(n, d, 4, mark)}`;
 }

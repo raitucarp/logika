@@ -23,26 +23,31 @@ import type { Labels, Spec } from "./types";
  * same session state.
  */
 
-const isPortrait = (stage: IsoStage) => {
-  const { clientWidth: w, clientHeight: h } = stage.canvas;
+const isPortrait = ({ canvas }: IsoStage) => {
+  const { clientWidth: w, clientHeight: h } = canvas;
   return w > 0 && h > 0 && w / h < PORTRAIT;
 };
 
-export const kerabatGame: GameModule<Spec, Labels> = (ctx) => {
-  const { stage } = ctx;
-  const state = createState(ctx.level.spec);
-  const now = { portrait: isPortrait(stage), session: null as GameSession | null };
-  now.session = createSession(ctx, state, now.portrait, true);
+interface KerabatGameNow {
+  isPortrait: boolean;
+  session: GameSession | null;
+}
+
+export const kerabatGame: GameModule<Spec, Labels> = (context) => {
+  const { stage, level } = context;
+  const state = createState(level.spec);
+  const now: KerabatGameNow = { isPortrait: isPortrait(stage), session: null };
+  now.session = createSession(context, state, now.isPortrait, true);
 
   const stopWatch = stage.onFrame(() => {
-    const portrait = isPortrait(stage);
+    const isCurrentlyPortrait = isPortrait(stage);
     // Wait out a council in progress, and leave a finished level as it is (its result is on its way).
-    if (portrait === now.portrait || !stage.canvas.clientHeight || state.busy || state.done) return;
-    now.portrait = portrait;
+    if (isCurrentlyPortrait === now.isPortrait || !stage.canvas.clientHeight || state.isBusy || state.isDone) return;
+    now.isPortrait = isCurrentlyPortrait;
     now.session?.dispose();
     stage.clearRoot();
     Object.assign(state, { hover: null, hoverKey: "" });
-    now.session = createSession(ctx, state, portrait, false);
+    now.session = createSession(context, state, isCurrentlyPortrait, false);
   });
 
   return {
@@ -50,7 +55,7 @@ export const kerabatGame: GameModule<Spec, Labels> = (ctx) => {
       stopWatch();
       now.session?.dispose();
     },
-    onPointer: (p) => now.session?.onPointer?.(p),
+    onPointer: (pointer) => now.session?.onPointer?.(pointer),
     onKey: (key) => now.session?.onKey?.(key) ?? false,
   };
 };

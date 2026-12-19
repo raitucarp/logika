@@ -23,6 +23,11 @@ function makeGaru() {
   return group;
 }
 
+interface WalkerLife {
+  queue: THREE.Vector3[];
+  t: number;
+}
+
 export function createWalker(palette: GamePalette, scale: number) {
   const group = new THREE.Group();
   const body = makeFigure(palette.nila, "#e8d9a8");
@@ -30,26 +35,26 @@ export function createWalker(palette: GamePalette, scale: number) {
   const garu = makeGaru();
   garu.scale.setScalar(scale);
   group.add(body, garu);
-  const life = { queue: [] as THREE.Vector3[], t: 0 };
+  const life: WalkerLife = { queue: [], t: 0 };
 
   /** Walk through the points (the first is where the walk starts). */
   const walk = (points: THREE.Vector3[]) => {
-    life.queue = map(points.slice(1), (p) => p.clone());
+    life.queue = map(points.slice(1), (point) => point.clone());
     if (!life.queue.length && points[0]) group.position.copy(points[0]);
   };
-  const place = (p: THREE.Vector3) => {
+  const place = (point: THREE.Vector3) => {
     life.queue = [];
-    group.position.copy(p);
+    group.position.copy(point);
   };
   const moving = () => life.queue.length > 0;
 
-  const tick = (dt: number) => {
-    life.t += dt;
+  const tick = (deltaSeconds: number) => {
+    life.t += deltaSeconds;
     const next = life.queue[0];
     if (next) {
       const to = next.clone().sub(group.position);
       const dist = to.length();
-      const stepLen = SPEED * dt * (1 + life.queue.length * 0.25);
+      const stepLen = SPEED * deltaSeconds * (1 + life.queue.length * 0.25);
       if (dist > 1e-3) group.rotation.y = Math.atan2(to.x, to.z);
       if (dist <= stepLen) {
         group.position.copy(next);

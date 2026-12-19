@@ -9,50 +9,50 @@ import { fill, introText } from "./text";
 import type { Labels, Spec, Step } from "./types";
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
 /** Steps one after another, the patience that mistakes cost, and how a level ends. */
-export function createFlow(d: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit } = d;
+export function createFlow(deps: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
   const { palette } = stage;
   const step = (): Step => spec.steps[state.step] ?? spec.steps[0];
   const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
   const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
   const sync = () => {
     hud();
-    d.refresh();
+    refresh();
   };
-  const idle = () => !state.busy && !state.done;
-  const floatAt = (p: THREE.Vector3 | null, text: string, color: string) =>
-    floatText(stage, scene.world((p ?? new THREE.Vector3()).clone().setY(1.3)), text, color);
+  const idle = () => !state.isBusy && !state.isDone;
+  const floatAt = (point: THREE.Vector3 | null, text: string, color: string) =>
+    floatText(stage, scene.world((point ?? new THREE.Vector3()).clone().setY(1.3)), text, color);
 
   const lose = async (reason: string) => {
-    if (state.done) return;
-    state.done = true;
+    if (state.isDone) return;
+    state.isDone = true;
     sync();
     await tween.wait(1.8);
-    if (d.alive()) emit({ type: "lose", reason });
+    if (alive()) emit({ type: "lose", reason });
   };
 
-  const openStep = (i: number) => {
-    const s = spec.steps[i];
-    Object.assign(state, { step: i, selected: null, bump: null, flash: null, tried: [], ask: 0, links: [], moves: 0, busy: false, offset: 0 });
-    if (s.kind === "plan") state.moor = { ...state.moor, [s.side]: fromPairs(s.preset ?? []) };
-    if (s.kind === "plan" || s.kind === "rule") state.lost = { ...state.lost, [s.side]: [] };
-    if (s.kind === "rule") state.moor = { ...state.moor, [s.side]: {} };
-    if (s.kind === "chain") state.links = [{ isle: "a", id: s.asks[0] }];
-    if (s.kind === "chain") state.flash = { a: [s.asks[0]], b: [], tone: "good" };
+  const openStep = (index: number) => {
+    const step = spec.steps[index];
+    Object.assign(state, { step: index, selected: null, bump: null, flash: null, tried: [], ask: 0, links: [], moves: 0, isBusy: false, offset: 0 });
+    if (step.kind === "plan") state.moor = { ...state.moor, [step.side]: fromPairs(step.preset ?? []) };
+    if (step.kind === "plan" || step.kind === "rule") state.lost = { ...state.lost, [step.side]: [] };
+    if (step.kind === "rule") state.moor = { ...state.moor, [step.side]: {} };
+    if (step.kind === "chain") state.links = [{ isle: "a", id: step.asks[0] }];
+    if (step.kind === "chain") state.flash = { a: [step.asks[0]], b: [], tone: "good" };
     sync();
-    toast(introText(labels, spec, s), "info");
+    toast(introText(labels, spec, step), "info");
   };
 
   /** A mistake: Nona Ade's patience drops, and the concept says why. */
@@ -66,7 +66,7 @@ export function createFlow(d: FlowDeps) {
   };
 
   const win = () => {
-    state.done = true;
+    state.isDone = true;
     sync();
     const wasted = Math.max(0, state.wasted - (spec.slack ?? 0));
     const stars = starsFor(blemishOf({ mistakes: state.mistakes, wasted }));
@@ -75,14 +75,14 @@ export function createFlow(d: FlowDeps) {
 
   /** The step is done: celebrate, then the next step opens or the level is won. */
   const finish = async (text: string | null, flash: Flash | null, at: THREE.Vector3 | null, pause = 1.8) => {
-    Object.assign(state, { busy: true, flash, selected: null });
+    Object.assign(state, { isBusy: true, flash, selected: null });
     burst(stage, scene.world((at ?? new THREE.Vector3()).clone().setY(0.8)), palette.gold, 26);
     if (text) toast(text, "good");
     sync();
-    const more = state.step + 1 < spec.steps.length;
-    await tween.wait(more ? pause : 1.2);
-    if (!d.alive() || state.done) return;
-    if (more) return openStep(state.step + 1);
+    const hasMore = state.step + 1 < spec.steps.length;
+    await tween.wait(hasMore ? pause : 1.2);
+    if (!alive() || state.isDone) return;
+    if (hasMore) return openStep(state.step + 1);
     win();
   };
 

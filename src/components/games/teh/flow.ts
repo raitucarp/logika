@@ -9,30 +9,30 @@ import type { Labels, Order, Pair, Spec } from "./types";
 import { posOf } from "./plan";
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
 /** Orders one after another, the patience that wrong bushes cost, and how a level ends. */
-export function createFlow(d: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit } = d;
+export function createFlow(deps: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
   const { palette } = stage;
   const order = (): Order => spec.orders[Math.min(state.order, spec.orders.length - 1)];
   const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
   const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
   const sync = () => {
     hud();
-    d.refresh();
+    refresh();
   };
-  const at = (p: Pair, y: number) => {
-    const { x, z } = posOf(p);
+  const at = (pair: Pair, y: number) => {
+    const { x, z } = posOf(pair);
     return scene.world(new THREE.Vector3(x, y, z));
   };
   const board = () =>
@@ -43,29 +43,29 @@ export function createFlow(d: FlowDeps) {
     });
 
   const lose = async (reason: string) => {
-    if (state.done) return;
-    state.done = true;
+    if (state.isDone) return;
+    state.isDone = true;
     sync();
     await tween.wait(1.6);
-    if (d.alive()) emit({ type: "lose", reason });
+    if (alive()) emit({ type: "lose", reason });
   };
 
   /** Seconds the last explanation stays readable before the next order's line replaces it. */
   const pace = { hold: 0 };
 
   /** Opens an order at once (board, HUD); its spoken line waits until the last check could be read. */
-  const openOrder = async (i: number) => {
-    Object.assign(state, { order: i, busy: false });
+  const openOrder = async (index: number) => {
+    Object.assign(state, { order: index, isBusy: false });
     board();
     sync();
     if (candidates(spec, order(), state.picked).length === 0) return lose(labels.loseStuck);
     if (pace.hold > 0) await tween.wait(pace.hold);
     pace.hold = 0;
-    if (d.alive() && !state.done && state.order === i) toast(introText(labels, order()), "info");
+    if (alive() && !state.isDone && state.order === index) toast(introText(labels, order()), "info");
   };
 
   const win = () => {
-    state.done = true;
+    state.isDone = true;
     board();
     sync();
     const stars = starsFor(blemishOf(state.mistakes, state.aims, spec.par));
@@ -73,22 +73,22 @@ export function createFlow(d: FlowDeps) {
   };
 
   /** A right bush: it is picked, the order is served, the next one opens (or the level is won). */
-  const serve = (bush: Pair, fresh: boolean, why: string) => {
+  const serve = (bush: Pair, isFresh: boolean, why: string) => {
     state.picked = [...state.picked, keyOf(bush)];
-    if (!fresh) state.reused += 1;
+    if (!isFresh) state.reused += 1;
     burst(stage, at(bush, 0.6), palette.gold, 26);
-    floatText(stage, at(bush, 1.1), fresh ? labels.floatGood : labels.floatReuse, palette.sage);
-    const text = `${why} ${fresh ? labels.newRailNote : labels.reuseNote}`;
+    floatText(stage, at(bush, 1.1), isFresh ? labels.floatGood : labels.floatReuse, palette.sage);
+    const text = `${why} ${isFresh ? labels.newRailNote : labels.reuseNote}`;
     pace.hold = Math.min(4, Math.max(1.5, text.length * 0.03));
     toast(text, "good");
     sync();
   };
 
   const next = async () => {
-    const more = state.order + 1 < spec.orders.length;
-    await tween.wait(more ? 0.5 : 0.9);
-    if (!d.alive() || state.done) return;
-    if (more) return void openOrder(state.order + 1);
+    const hasMore = state.order + 1 < spec.orders.length;
+    await tween.wait(hasMore ? 0.5 : 0.9);
+    if (!alive() || state.isDone) return;
+    if (hasMore) return void openOrder(state.order + 1);
     state.order = spec.orders.length;
     win();
   };
@@ -104,7 +104,7 @@ export function createFlow(d: FlowDeps) {
     if (state.patience <= 0) void lose(fill(labels.losePatience, { why }));
   };
 
-  return { order, toast, hud, sync, redraw: d.refresh, openOrder, serve, next, wrong, lose };
+  return { order, toast, hud, sync, redraw: refresh, openOrder, serve, next, wrong, lose };
 }
 
 export type Flow = ReturnType<typeof createFlow>;

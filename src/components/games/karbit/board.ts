@@ -18,22 +18,28 @@ const WOOD = "#7a4a2a";
 const SHEET = "#2f3a3a";
 export type PlankLook = "plain" | "hot" | "struck";
 
+interface ShownState {
+  text: string;
+  look: PlankLook;
+}
+
 function makePlank(palette: GamePalette) {
+  const { clay, ink, paper, nila, inkSoft, paperDeep } = palette;
   const group = new THREE.Group();
   const body = new THREE.Group();
-  const block = makeBlock(1, PLANK.h, PLANK.d, { color: palette.clay, halftone: 0.35 }, 0.06);
+  const block = makeBlock(1, PLANK.h, PLANK.d, { color: clay, halftone: 0.35 }, 0.06);
   body.add(block);
   const styles = {
-    plain: { color: palette.ink, background: palette.paper, border: palette.ink, size: SIZE.button },
-    hot: { color: palette.paper, background: palette.nila, border: palette.ink, size: SIZE.button },
-    struck: { color: palette.inkSoft, background: palette.paperDeep, border: palette.inkSoft, size: SIZE.button },
+    plain: { color: ink, background: paper, border: ink, size: SIZE.button },
+    hot: { color: paper, background: nila, border: ink, size: SIZE.button },
+    struck: { color: inkSoft, background: paperDeep, border: inkSoft, size: SIZE.button },
   };
   const sign = label(" ", styles.plain);
   // Low, so it never reaches over the plank behind it on screen; the label is picked too.
   const hit = hitBox(1, PLANK.h + 0.2, PLANK.d + 0.3);
   group.add(body, sign, hit);
-  const shown = { text: "", look: "plain" as PlankLook };
-  const life = { t: 9, hot: false };
+  const shown: ShownState = { text: "", look: "plain" };
+  const life = { t: 9, isHot: false };
   return {
     group,
     place: (spot: PlankSpot, plY: number) => {
@@ -46,76 +52,82 @@ function makePlank(palette: GamePalette) {
       if (text === shown.text && look === shown.look) return;
       Object.assign(shown, { text, look });
       retext(sign, text, styles[look]);
-      (block.material as THREE.MeshStandardMaterial).color.set(look === "struck" ? palette.inkSoft : palette.clay);
+      block.material.color.set(look === "struck" ? inkSoft : clay);
     },
     bump: () => (life.t = 0),
-    setHot: (on: boolean) => (life.hot = on),
-    tick: (dt: number) => {
-      life.t += dt;
+    setHot: (isOn: boolean) => (life.isHot = isOn),
+    tick: (deltaSeconds: number) => {
+      life.t += deltaSeconds;
       const hop = Math.sin(Math.min(life.t * 9, Math.PI)) * 0.1 * Math.exp(-life.t * 2);
-      body.position.y += (hop + (life.hot ? 0.05 : 0) - body.position.y) * (1 - Math.exp(-dt * 14));
+      body.position.y += (hop + (life.isHot ? 0.05 : 0) - body.position.y) * (1 - Math.exp(-deltaSeconds * 14));
     },
   };
 }
 
 export type Plank = ReturnType<typeof makePlank>;
 
+interface LayoutState {
+  plan: Plan | null;
+}
+
 export function makeBoard(palette: GamePalette, maxPlanks: number) {
+  const { paper, ink, gold, soga } = palette;
   const group = new THREE.Group();
   const sheet = makeBlock(1, 1, 0.12, { color: SHEET, halftone: 0.3 }, 0.04);
   const frame = makeBlock(1, 0.14, 0.3, { color: WOOD, halftone: 0.4 }, 0.04);
   const dolah = makeDolah(palette);
   const styles = [
-    { color: palette.paper, size: SIZE.sub },
-    { color: palette.ink, background: palette.paper, border: palette.gold, size: SIZE.big },
-    { color: palette.paper, background: palette.soga, border: palette.ink, size: SIZE.title },
+    { color: paper, size: SIZE.sub },
+    { color: ink, background: paper, border: gold, size: SIZE.big },
+    { color: paper, background: soga, border: ink, size: SIZE.title },
   ];
-  const lines = map(styles, (s) => label(" ", s));
+  const lines = map(styles, (style) => label(" ", style));
   group.add(sheet, frame, dolah, ...lines);
   const planks = map(range(maxPlanks), () => makePlank(palette));
-  const holders = map(planks, (p, i) => pickable(new THREE.Group(), { plank: i }).add(p.group));
+  const holders = map(planks, ({ group }, index) => pickable(new THREE.Group(), { plank: index }).add(group));
   const shown = ["", "", ""];
-  const layout = { plan: null as Plan | null };
+  const layout: LayoutState = { plan: null };
 
   const place = (plan: Plan, parent: THREE.Object3D) => {
+    const { boardX, boardZ, boardW, boardH, lineY } = plan;
     layout.plan = plan;
-    group.position.set(plan.boardX, 0, plan.boardZ);
-    sheet.scale.set(plan.boardW, plan.boardH, 1);
-    frame.scale.x = plan.boardW + 0.1;
-    lines.forEach((l, i) => {
-      l.visible = i < plan.lineY.length;
-      l.position.set(0, plan.lineY[i] ?? 0, 0.12);
+    group.position.set(boardX, 0, boardZ);
+    sheet.scale.set(boardW, boardH, 1);
+    frame.scale.x = boardW + 0.1;
+    lines.forEach((line, index) => {
+      line.visible = index < lineY.length;
+      line.position.set(0, lineY[index] ?? 0, 0.12);
     });
-    dolah.position.set(plan.boardW / 2 + 0.45, 0, 0.3);
+    dolah.position.set(boardW / 2 + 0.45, 0, 0.3);
     parent.add(group, ...holders);
-    [group, ...holders].forEach((g) => scaleText(g, plan.k));
+    [group, ...holders].forEach((group) => scaleText(group, plan.k));
   };
 
   /** Lines bottom to top: the rule or question, the label, the title. */
   const setText = (texts: string[]) =>
-    texts.forEach((t, i) => {
-      if (t === shown[i]) return;
-      shown[i] = t;
-      retext(lines[i], t, styles[i]);
+    texts.forEach((text, index) => {
+      if (text === shown[index]) return;
+      shown[index] = text;
+      retext(lines[index], text, styles[index]);
     });
 
   /** Shows the planks of a round (spots from the plan) with their texts and looks. */
-  const setPlanks = (spots: PlankSpot[], items: ({ text: string; look: PlankLook; target: Target } | null)[]) =>
-    planks.forEach((p, i) => {
-      const item = items[i];
-      const spot = spots[i];
-      holders[i].visible = !!item && !!spot;
+  const setPlanks = (spots: PlankSpot[], items: ({ readonly text: string; readonly look: PlankLook; readonly target: Target } | null)[]) =>
+    planks.forEach(({ place, set }, index) => {
+      const item = items[index];
+      const spot = spots[index];
+      holders[index].visible = !!item && !!spot;
       if (!item || !spot || !layout.plan) return;
-      holders[i].userData = { pick: true, plank: i, ...item.target };
-      p.place(spot, layout.plan.plY);
-      p.set(item.text, item.look);
+      holders[index].userData = { pick: true, plank: index, ...item.target };
+      place(spot, layout.plan.plY);
+      set(item.text, item.look);
     });
 
-  const tick = (dt: number, elapsed: number, hover: number | null) => {
+  const tick = (deltaSeconds: number, elapsed: number, hover: number | null) => {
     dolah.rotation.y = -0.5 + Math.sin(elapsed * 0.7) * 0.2;
-    planks.forEach((p, i) => {
-      p.setHot(hover === i);
-      p.tick(dt);
+    planks.forEach(({ setHot, tick }, index) => {
+      setHot(hover === index);
+      tick(deltaSeconds);
     });
   };
 

@@ -1,4 +1,5 @@
 import { filter, flatMap, map, max, uniq } from "lodash-es";
+import { P, match } from "ts-pattern";
 import type { IsoStage } from "../engine";
 import { shownFrac } from "./frac";
 import { applyView, isTall, viewFor } from "./frame";
@@ -18,28 +19,38 @@ import type { Labels, Spec } from "./types";
  * size or the zone changes.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (t) => measure(t, size))) ?? 0;
+const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
 
 /**
  * Claims the floor shows in the level: laid claims (with their descents when
  * `descents`) and paired claims with their halvings. Panels only wait beside
  * the floor before they are laid, so their room needs no descents.
  */
-function floorClaims(spec: Spec, descents: boolean): Claim[] {
-  const down = (c: Claim, left: number): Claim[] => (!descents || atBottom(c) || left <= 0 ? [c] : [c, ...down(nextClaim(c), left - 1)]);
-  const halves = (c: Claim, left: number): Claim[] => (c.m % 2 || c.n % 2 || left <= 0 ? [c] : [c, ...halves(halve(c), left - 1)]);
-  return flatMap(spec.steps, (s) => (s.kind === "lay" ? down(parseClaim(s.claim), 30) : s.kind === "parity" ? flatMap(s.claims, (c) => halves(parseClaim(c), 10)) : []));
+function floorClaims(spec: Spec, hasDescents: boolean): Claim[] {
+  const down = (claim: Claim, left: number): Claim[] => (!hasDescents || atBottom(claim) || left <= 0 ? [claim] : [claim, ...down(nextClaim(claim), left - 1)]);
+  const halves = (claim: Claim, left: number): Claim[] => (claim.m % 2 || claim.n % 2 || left <= 0 ? [claim] : [claim, ...halves(halve(claim), left - 1)]);
+  return flatMap(spec.steps, (step) =>
+    match(step)
+      .with({ kind: "lay" }, ({ claim }) => down(parseClaim(claim), 30))
+      .with({ kind: "parity" }, ({ claims }) => flatMap(claims, (claim) => halves(parseClaim(claim), 10)))
+      .otherwise(() => [])
+  );
 }
 
 function dimsOf(spec: Spec, labels: Labels): Dims {
   const claims = floorClaims(spec, true);
   const sets = allPlaqueSets(labels, spec);
-  const widths = (zone: "floor" | "ruler") => map(filter(sets, (s) => zoneOf(spec, s.step) === zone), (s) => map(s.items, (it) => measure(it.text, SIZE.plaque)));
-  const windows = flatMap(spec.steps, (s) => (s.kind === "least" ? idealWindows(s) : s.kind === "sort" || s.kind === "fill" ? [{ lo: s.lo, hi: s.hi, marks: s.marks }] : []));
+  const widths = (zone: "floor" | "ruler") => map(filter(sets, ({ step }) => zoneOf(spec, step) === zone), (set) => map(set.items, ({ text }) => measure(text, SIZE.plaque)));
+  const windows = flatMap(spec.steps, (step) =>
+    match(step)
+      .with({ kind: "least" }, idealWindows)
+      .with({ kind: P.union("sort", "fill") }, ({ lo, hi, marks }) => [{ lo, hi, marks }])
+      .otherwise(() => [])
+  );
   const markWidth = (id: string) => measure(shownFrac(id), SIZE.mark);
   return {
-    sign: widest([...map(claims, (c) => claimSign(labels, c)), ...map(claims, (c) => countSign(labels, c))], SIZE.sign),
-    panel: FLOOR * (max(map(floorClaims(spec, false), (c) => c.n / c.m)) ?? 0.7),
+    sign: widest([...map(claims, (claim) => claimSign(labels, claim)), ...map(claims, (claim) => countSign(labels, claim))], SIZE.sign),
+    panel: FLOOR * (max(map(floorClaims(spec, false), ({ n, m }) => n / m)) ?? 0.7),
     plaques: { floor: widths("floor"), ruler: widths("ruler") },
     ruler: (k: number) => rulerNeed(windows, markWidth, k),
     gold: measure(labels.root2, SIZE.mark),
@@ -47,10 +58,10 @@ function dimsOf(spec: Spec, labels: Labels): Dims {
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(make: (k: number) => Plan, w: number, h: number, px: number) {
+function settle(make: (k: number) => Plan, width: number, height: number, px: number) {
   const step = (k: number, left: number): Plan => {
     const plan = make(k);
-    const ppu = viewFor(plan.box, w, h).ppu;
+    const ppu = viewFor(plan.box, width, height).ppu;
     const need = (px * 1.5) / (MIN_SIZE * ppu);
     return left <= 0 || need <= k ? plan : step(Math.max(k, need * 1.04), left - 1);
   };
@@ -64,9 +75,9 @@ export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, state:
     const { clientWidth: w, clientHeight: h } = stage.canvas;
     if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1 && seen.zone === state.zone)) return false;
     Object.assign(seen, { w, h, zone: state.zone });
-    const tall = isTall(w, h);
-    const px = tall && w < 500 ? 12 : 14;
-    const plan = settle((k) => (state.zone === "floor" ? floorPlan(dims, k, tall) : rulerPlan(dims, k, tall)), w, h, px);
+    const isCurrentlyTall = isTall(w, h);
+    const px = isCurrentlyTall && w < 500 ? 12 : 14;
+    const plan = settle((k) => (state.zone === "floor" ? floorPlan(dims, k, isCurrentlyTall) : rulerPlan(dims, k, isCurrentlyTall)), w, h, px);
     place(plan);
     applyView(stage, viewFor(plan.box, w, h), w, h);
     return true;

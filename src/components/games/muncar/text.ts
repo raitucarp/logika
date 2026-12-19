@@ -7,22 +7,22 @@ export const fill = (template: string, vars: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
 
 /** A slip on a sign: ⟨2,4⟩. */
-export const slipText = (labels: Labels, s: Slip) => fill(labels.slipText, { a: s[0], b: s[1] });
+export const slipText = ({ slipText }: Labels, slip: Slip) => fill(slipText, { a: slip[0], b: slip[1] });
 
 /** A slip inside KaTeX: \langle 2, 4 \rangle. */
-export const slipTex = (labels: Labels, s: Slip) => fill(labels.slipTex, { a: s[0], b: s[1] });
+export const slipTex = ({ slipTex }: Labels, slip: Slip) => fill(slipTex, { a: slip[0], b: slip[1] });
 
 /** The KaTeX names of two slips and their sums a + d and c + b, for the templates. */
-export function pairVars(labels: Labels, p: Slip, q: Slip) {
+export function pairVars(labels: Labels, slip: Slip, otherSlip: Slip) {
   return {
-    p: slipTex(labels, p),
-    q: slipTex(labels, q),
-    a: p[0],
-    b: p[1],
-    c: q[0],
-    d: q[1],
-    ad: p[0] + q[1],
-    cb: q[0] + p[1],
-    bc: p[1] + q[0],
+    p: slipTex(labels, slip),
+    q: slipTex(labels, otherSlip),
+    a: slip[0],
+    b: slip[1],
+    c: otherSlip[0],
+    d: otherSlip[1],
+    ad: slip[0] + otherSlip[1],
+    cb: otherSlip[0] + slip[1],
+    bc: slip[1] + otherSlip[0],
   };
 }

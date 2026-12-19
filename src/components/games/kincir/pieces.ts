@@ -18,24 +18,25 @@ export const RICE = "#f3ecd8";
 const WOVEN = "#c8964a";
 
 export interface Piece {
-  group: THREE.Group;
-  bump: () => void;
-  setHot: (on: boolean) => void;
-  tick: (dt: number) => void;
+  readonly group: THREE.Group;
+  readonly bump: () => void;
+  readonly setHot: (isOn: boolean) => void;
+  readonly tick: (deltaSeconds: number) => void;
 }
 
 /** Shared bounce and hover lift for a piece whose visible body is `body`. */
 function bouncy(group: THREE.Group, body: THREE.Object3D): Piece {
-  const life = { t: 9, hot: false };
+  const { position } = body;
+  const life = { t: 9, isHot: false };
   return {
     group,
     bump: () => (life.t = 0),
-    setHot: (on) => (life.hot = on),
-    tick: (dt) => {
-      life.t += dt;
+    setHot: (isOn) => (life.isHot = isOn),
+    tick: (deltaSeconds) => {
+      life.t += deltaSeconds;
       const hop = Math.sin(Math.min(life.t * 9, Math.PI)) * 0.14 * Math.exp(-life.t * 2);
-      const lift = life.hot ? 0.06 : 0;
-      body.position.y += (hop + lift - body.position.y) * (1 - Math.exp(-dt * 14));
+      const lift = life.isHot ? 0.06 : 0;
+      position.y += (hop + lift - position.y) * (1 - Math.exp(-deltaSeconds * 14));
     },
   };
 }
@@ -56,26 +57,29 @@ export function makeSack(palette: GamePalette) {
 
 /** A bin (wooden hopper) on the loft with its sack and name tag. */
 export function makeBin(id: string, palette: GamePalette, mill: Mill, labelY: number, labelSize: number) {
+  const { loft } = mill;
+  const { ink, paper, soga } = palette;
   const group = pickable(new THREE.Group(), { sack: id });
   const body = new THREE.Group();
   const hopper = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.24, BIN_H, 4), makeRisoMaterial({ color: WOOD_LIGHT, halftone: 0.35 })));
   hopper.rotation.y = Math.PI / 4;
-  hopper.position.y = mill.loft + BIN_H / 2;
+  hopper.position.y = loft + BIN_H / 2;
   const sack = makeSack(palette);
   sack.position.y = sackY(mill);
   body.add(hopper, sack);
-  const opts = { color: palette.ink, background: palette.paper, border: palette.soga, size: labelSize };
+  const opts = { color: ink, background: paper, border: soga, size: labelSize };
   const tag = pickable(label(id, opts), { sack: id });
   tag.position.y = labelY;
   tag.userData.text = id;
   const hit = hitBox(0.98, BIN_H + 0.7, 0.98);
-  hit.position.y += mill.loft;
+  hit.position.y += loft;
   group.add(body, tag, hit);
   return { ...bouncy(group, body), sack, tag, opts };
 }
 
 /** A woven bakul on the mill floor, its rice mound hidden until it fills, its tag in front. */
 export function makeBasket(id: string, palette: GamePalette, labelY: number, labelZ: number, labelSize: number) {
+  const { paper, nila, ink } = palette;
   const group = pickable(new THREE.Group(), { basket: id });
   const body = new THREE.Group();
   const weave = makeRisoMaterial({ color: WOVEN, halftone: 0.55 });
@@ -92,7 +96,7 @@ export function makeBasket(id: string, palette: GamePalette, labelY: number, lab
   mound.position.y = 0.3;
   mound.scale.set(1, 0.001, 1);
   body.add(wall, floor, rim, mound);
-  const tag = pickable(label(id, { color: palette.paper, background: palette.nila, border: palette.ink, size: labelSize }), { basket: id });
+  const tag = pickable(label(id, { color: paper, background: nila, border: ink, size: labelSize }), { basket: id });
   tag.position.set(0, labelY, labelZ);
   group.add(body, tag, hitBox(1, 0.9, 1));
   return { ...bouncy(group, body), mound, tag };
@@ -100,10 +104,11 @@ export function makeBasket(id: string, palette: GamePalette, labelY: number, lab
 
 /** A sealed mill house: shut doors, a pointed roof, a spout in front and its name sign. */
 export function makeHouse(index: number, sign: string, palette: GamePalette, signSize: number) {
+  const { clay, soga, paper, ink, gold } = palette;
   const group = pickable(new THREE.Group(), { house: index });
   const body = new THREE.Group();
-  const walls = makeBlock(1.4, 0.95, 1.0, { color: index === 1 ? palette.clay : WOOD_LIGHT, halftone: 0.4 }, 0.06);
-  const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(1.12, 0.62, 4), makeRisoMaterial({ color: palette.soga, halftone: 0.35 })));
+  const walls = makeBlock(1.4, 0.95, 1.0, { color: index === 1 ? clay : WOOD_LIGHT, halftone: 0.4 }, 0.06);
+  const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(1.12, 0.62, 4), makeRisoMaterial({ color: soga, halftone: 0.35 })));
   roof.rotation.y = Math.PI / 4;
   roof.position.y = 1.3;
   const door = makeBlock(0.5, 0.6, 0.06, { color: WOOD, halftone: 0.3 }, 0.03);
@@ -111,7 +116,7 @@ export function makeHouse(index: number, sign: string, palette: GamePalette, sig
   const spout = makeBlock(0.3, 0.12, 0.45, { color: WOOD, halftone: 0.3 }, 0.03);
   spout.position.set(0.45, 0.35, 0.62);
   body.add(walls, roof, door, spout);
-  const tag = pickable(label(sign, { color: palette.paper, background: palette.ink, border: palette.gold, size: signSize }), { house: index });
+  const tag = pickable(label(sign, { color: paper, background: ink, border: gold, size: signSize }), { house: index });
   tag.position.set(0, 1.8, 0.3);
   group.add(body, tag, hitBox(1.5, 1.7, 1.2));
   return { ...bouncy(group, body), tag, spout: new THREE.Vector3(0.45, 0.5, 0.85) };

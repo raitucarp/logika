@@ -16,43 +16,43 @@ import type { JudgeRound, Labels, ProgramRound, Round } from "./types";
 export type Tone = "main" | "plain" | "tile" | "slot" | "empty" | "start" | "chip" | "repeat" | "bad" | "wait" | "turn" | "tail";
 
 export interface Item {
-  text: string;
-  tone: Tone;
-  pick?: Target;
+  readonly text: string;
+  readonly tone: Tone;
+  readonly pick?: Target;
   /** Width of the cell the item sits in (program slots are all as wide as the widest piece). */
-  cell?: number;
+  readonly cell?: number;
 }
 
 export interface Head {
-  title: string;
-  lines: string[];
+  readonly title: string;
+  readonly lines: string[];
 }
 
 export interface Ribbon {
-  turns: Item[];
-  chips: Item[];
-  tail: Item | null;
+  readonly turns: Item[];
+  readonly chips: Item[];
+  readonly tail: Item | null;
 }
 
 /** Controls in groups; each group is flowed into rows of its own. */
 export interface Controls {
-  groups: { items: Item[] }[];
+  readonly groups: { readonly items: Item[] }[];
 }
 
-export function headOf(r: Round, state: SessionState, labels: Labels, shape: Shape): Head {
+export function headOf(round: Round, state: SessionState, labels: Labels, shape: Shape): Head {
   if (state.phase === "ask" && state.ask) return { title: labels.askTitle, lines: [fill(labels.askLine, { x: doorText(state.ask.door) })] };
-  return { title: r.title, lines: roundLines(r, shape) };
+  return { title: round.title, lines: roundLines(round, shape) };
 }
 
-const turnItems = (from: number, count: number): Item[] => map(range(count), (i) => ({ text: String(from + i), tone: "turn", pick: { chip: i } }));
+const turnItems = (from: number, count: number): Item[] => map(range(count), (index) => ({ text: String(from + index), tone: "turn", pick: { chip: index } }));
 
 function programRibbon(state: SessionState, labels: Labels, count: number): Ribbon {
   if (!state.chips.length) {
-    const chips = map(range(count), (i): Item => ({ text: labels.ribbonWait, tone: "wait", pick: { chip: i } }));
+    const chips = map(range(count), (index): Item => ({ text: labels.ribbonWait, tone: "wait", pick: { chip: index } }));
     return { turns: turnItems(1, count), chips, tail: null };
   }
   const shown = take(state.chips, count);
-  const chips = map(shown, (c, i): Item => ({ text: c.door === null ? labels.chipHush : doorText(c.door), tone: c.mark === "plain" ? "chip" : c.mark, pick: { chip: i } }));
+  const chips = map(shown, ({ door, mark }, index): Item => ({ text: door === null ? labels.chipHush : doorText(door), tone: mark === "plain" ? "chip" : mark, pick: { chip: index } }));
   const tail = match(state.tail)
     .with("more", () => labels.ribbonMore)
     .with("end", () => labels.ribbonEnd)
@@ -60,24 +60,26 @@ function programRibbon(state: SessionState, labels: Labels, count: number): Ribb
   return { turns: turnItems(1, shown.length), chips, tail: tail ? { text: tail, tone: "tail" } : null };
 }
 
-function judgeRibbon(r: JudgeRound, labels: Labels, count: number): Ribbon {
-  if (!r.calls.length) return { turns: [], chips: [], tail: { text: labels.ribbonEmpty, tone: "tail" } };
-  const shown = take(r.calls, count);
-  const chips = map(shown, (c, i): Item => ({ text: c, tone: "chip", pick: { chip: i } }));
-  const tail = r.finite ? labels.ribbonEnd : labels.ribbonMore;
-  return { turns: turnItems(r.turnFrom ?? 1, shown.length), chips, tail: { text: tail, tone: "tail" } };
+function judgeRibbon(judgeRound: JudgeRound, labels: Labels, count: number): Ribbon {
+  const { calls, finite, turnFrom } = judgeRound;
+  if (!calls.length) return { turns: [], chips: [], tail: { text: labels.ribbonEmpty, tone: "tail" } };
+  const shown = take(calls, count);
+  const chips = map(shown, (c, index): Item => ({ text: c, tone: "chip", pick: { chip: index } }));
+  const tail = finite ? labels.ribbonEnd : labels.ribbonMore;
+  return { turns: turnItems(turnFrom ?? 1, shown.length), chips, tail: { text: tail, tone: "tail" } };
 }
 
-export const ribbonOf = (r: Round, state: SessionState, labels: Labels, count: number): Ribbon =>
-  r.kind === "judge" ? judgeRibbon(r, labels, count) : programRibbon(state, labels, count);
+export const ribbonOf = (round: Round, state: SessionState, labels: Labels, count: number): Ribbon =>
+  round.kind === "judge" ? judgeRibbon(round, labels, count) : programRibbon(state, labels, count);
 
-function programControls(r: ProgramRound, state: SessionState, labels: Labels, cell: number): Controls {
-  const start: Item[] = r.starts.length ? [{ text: startTileText(labels, r, r.starts[state.start] ?? r.starts[0]), tone: "start", pick: { start: true } }] : [];
-  const slots = map(range(r.slots), (i): Item => {
-    const tile = find(r.tiles, { id: state.program[i] });
-    return tile ? { text: tile.text, tone: "slot", pick: { slot: i }, cell } : { text: labels.slotEmpty, tone: "empty", pick: { slot: i }, cell };
+function programControls(programRound: ProgramRound, state: SessionState, labels: Labels, cell: number): Controls {
+  const { starts } = programRound;
+  const start: Item[] = starts.length ? [{ text: startTileText(labels, programRound, starts[state.start] ?? starts[0]), tone: "start", pick: { start: true } }] : [];
+  const slots = map(range(programRound.slots), (index): Item => {
+    const tile = find(programRound.tiles, { id: state.program[index] });
+    return tile ? { text: tile.text, tone: "slot", pick: { slot: index }, cell } : { text: labels.slotEmpty, tone: "empty", pick: { slot: index }, cell };
   });
-  const tiles = map(r.tiles, (x): Item => ({ text: x.text, tone: "tile", pick: { tile: x.id } }));
+  const tiles = map(programRound.tiles, ({ text, id }): Item => ({ text, tone: "tile", pick: { tile: id } }));
   const buttons: Item[] = [
     { text: labels.btnRun, tone: "main", pick: { btn: "run" } },
     { text: labels.btnClear, tone: "plain", pick: { btn: "clear" } },
@@ -85,8 +87,8 @@ function programControls(r: ProgramRound, state: SessionState, labels: Labels, c
   return { groups: [{ items: [...start, ...slots] }, { items: [...tiles, ...buttons] }] };
 }
 
-export function controlsOf(r: Round, state: SessionState, labels: Labels, cell: number): Controls {
-  if (r.kind === "judge")
+export function controlsOf(round: Round, state: SessionState, labels: Labels, cell: number): Controls {
+  if (round.kind === "judge")
     return {
       groups: [{ items: [
         { text: labels.btnValid, tone: "main", pick: { btn: "valid" } },
@@ -94,6 +96,6 @@ export function controlsOf(r: Round, state: SessionState, labels: Labels, cell: 
       ] }],
     };
   if (state.phase === "ask" && state.ask)
-    return { groups: [{ items: map(state.ask.options, (n, i): Item => ({ text: fill(labels.askOption, { n }), tone: "main", pick: { opt: i } })) }] };
-  return programControls(r, state, labels, cell);
+    return { groups: [{ items: map(state.ask.options, (option, index): Item => ({ text: fill(labels.askOption, { n: option }), tone: "main", pick: { opt: index } })) }] };
+  return programControls(round, state, labels, cell);
 }

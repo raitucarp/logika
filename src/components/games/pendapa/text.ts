@@ -1,7 +1,7 @@
 import { join, map, sortBy } from "lodash-es";
 import { match } from "ts-pattern";
 import { decode, holds, normBox, objectById, type Box } from "./rules";
-import type { Coding, Labels, Pair, Spec, Station, TaskSpec } from "./types";
+import { CODINGS, type Coding, type Labels, type Pair, type Spec, type Station, type TaskSpec } from "./types";
 
 /** Turns pendapa state into in-world Unicode text and toast wording. */
 
@@ -12,50 +12,51 @@ export const fill = (template: string, vars: Record<string, string | number>) =>
 export const nameOf = (spec: Spec, id: string) => objectById(spec, id)?.name ?? id;
 
 /** The abstract message "(a, b)": first a, then b. */
-export const msgText = (spec: Spec, [a, b]: Pair, labels: Labels) => fill(labels.msgPair, { a: nameOf(spec, a), b: nameOf(spec, b) });
+export const msgText = (spec: Spec, [a, b]: Pair, { msgPair }: Labels) => fill(msgPair, { a: nameOf(spec, a), b: nameOf(spec, b) });
 
 /** The code a scribe writes: ⟨a, b⟩ for Kiri, ‖a, b‖ for Kanan. */
-export const codeText = (spec: Spec, coding: Coding, [a, b]: Pair, labels: Labels) =>
-  fill(coding === "kiri" ? labels.kiriPair : labels.kananPair, { a: nameOf(spec, a), b: nameOf(spec, b) });
+export const codeText = (spec: Spec, coding: Coding, [a, b]: Pair, { kiriPair, kananPair }: Labels) =>
+  fill(coding === "kiri" ? kiriPair : kananPair, { a: nameOf(spec, a), b: nameOf(spec, b) });
 
 /** A box written out as a set of sets, smaller baskets first, e.g. "{{3}, {1, 3}}". */
-export const boxText = (spec: Spec, box: Box, labels: Labels) => {
+export const boxText = (spec: Spec, box: Box, { emptySet }: Labels) => {
   const n = sortBy(normBox(box), "length");
-  return n.length === 0 ? labels.emptySet : `{${join(map(n, (s) => `{${join(map(s, (id) => nameOf(spec, id)), ", ")}}`), ", ")}}`;
+  return n.length === 0 ? emptySet : `{${join(map(n, (s) => `{${join(map(s, (id) => nameOf(spec, id)), ", ")}}`), ", ")}}`;
 };
 
-export const scribeName = (coding: Coding, labels: Labels) => (coding === "kiri" ? labels.kiriName : labels.kananName);
+export const scribeName = (coding: Coding, { kiriName, kananName }: Labels) => (coding === "kiri" ? kiriName : kananName);
 
-export const scribeRule = (coding: Coding, labels: Labels) => (coding === "kiri" ? labels.kiriRule : labels.kananRule);
+export const scribeRule = (coding: Coding, { kiriRule, kananRule }: Labels) => (coding === "kiri" ? kiriRule : kananRule);
 
-const relSymbol = (spec: Spec, coding: Coding, labels: Labels) =>
-  match(spec.archives[coding]?.rel)
-    .with("lt", () => labels.relLt)
-    .with("le", () => labels.relLe)
-    .with("in", () => labels.relIn)
+const relSymbol = ({ archives }: Spec, coding: Coding, { relLt, relLe, relIn }: Labels) =>
+  match(archives[coding]?.rel)
+    .with("lt", () => relLt)
+    .with("le", () => relLe)
+    .with("in", () => relIn)
     .otherwise(() => "");
 
 /** How a scribe reads a box, with the verdict of its archive: "(0, 2): 0 < 2 ✓". */
 export function readingText(spec: Spec, coding: Coding, box: Box, labels: Labels) {
+  const { notCode, yes, no } = labels;
   const pair = decode(box, coding);
   const archive = spec.archives[coding];
-  if (!pair) return labels.notCode;
+  if (!pair) return notCode;
   const msg = msgText(spec, pair, labels);
   if (!archive?.rel) return msg;
-  const mark = holds(spec, archive, pair) ? labels.yes : labels.no;
+  const mark = holds(spec, archive, pair) ? yes : no;
   return `${msg}: ${nameOf(spec, pair[0])} ${relSymbol(spec, coding, labels)} ${nameOf(spec, pair[1])} ${mark}`;
 }
 
 /** Name of a destination as said in toasts. */
-export const destText = (spec: Spec, dest: Station, labels: Labels) =>
+export const destText = ({ archives }: Spec, dest: Station, labels: Labels) =>
   match(dest)
-    .with("kiri", "kanan", (c) => `${scribeName(c, labels)} (${spec.archives[c]?.name ?? ""})`)
+    .with("kiri", "kanan", (c) => `${scribeName(c, labels)} (${archives[c]?.name ?? ""})`)
     .with("both", () => labels.destBoth)
     .otherwise(() => labels.destTolak);
 
 /** Explains, for a misrouted box, how each scribe reads it. */
 export function sortWhy(spec: Spec, box: Box, dest: Station, labels: Labels) {
-  const reads = map(["kiri", "kanan"] as Coding[], (c) => (spec.archives[c] ? `${scribeName(c, labels)}: ${readingText(spec, c, box, labels)}` : ""));
+  const reads = map(CODINGS, (coding) => (spec.archives[coding] ? `${scribeName(coding, labels)}: ${readingText(spec, coding, box, labels)}` : ""));
   return fill(labels.sortWrong, {
     box: boxText(spec, box, labels),
     reads: join(reads.filter(Boolean), "; "),
@@ -64,11 +65,11 @@ export function sortWhy(spec: Spec, box: Box, dest: Station, labels: Labels) {
 }
 
 /** What the order board says for a task. */
-export const promptOf = (spec: Spec, t: TaskSpec, labels: Labels) =>
-  match(t)
-    .with({ kind: "pack" }, (p) => fill(labels.promptPack, { msg: msgText(spec, p.pair, labels), scribe: scribeName(p.to, labels) }))
-    .with({ kind: "unpack" }, (u) => fill(labels.promptUnpack, { scribe: scribeName(u.from, labels) }))
+export const promptOf = (spec: Spec, task: TaskSpec, labels: Labels) =>
+  match(task)
+    .with({ kind: "pack" }, ({ pair, to }) => fill(labels.promptPack, { msg: msgText(spec, pair, labels), scribe: scribeName(to, labels) }))
+    .with({ kind: "unpack" }, ({ from }) => fill(labels.promptUnpack, { scribe: scribeName(from, labels) }))
     .with({ kind: "sort" }, () => labels.promptSort)
-    .with({ kind: "judge" }, (j) => fill(labels.promptJudge, { text: j.text }))
-    .with({ kind: "argue" }, (a) => a.ask)
+    .with({ kind: "judge" }, ({ text }) => fill(labels.promptJudge, { text }))
+    .with({ kind: "argue" }, ({ ask }) => ask)
     .exhaustive();

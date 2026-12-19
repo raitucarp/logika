@@ -21,48 +21,48 @@ export type Kind = (typeof KINDS)[number];
 
 export interface StoneSpec {
   /** Short unique key (also the default in-world label). */
-  id: string;
+  readonly id: string;
   /** In-world label (Unicode), e.g. "{a,b}", "12", "01", "Λ". */
-  label?: string;
+  readonly label?: string;
   /** Value the computed relations read: letters of a set, a number, a string. Defaults to `id`. */
-  value?: string;
+  readonly value?: string;
   /** Cards rounds: ids of the stones that lie below this one in the staircase. */
-  card?: string[];
+  readonly card?: string[];
 }
 
 export interface RoundSpec {
   /** Elder who brings the round. */
-  elder: string;
-  kind: Kind;
-  relation: Relation;
-  stones: StoneSpec[];
+  readonly elder: string;
+  readonly kind: Kind;
+  readonly relation: Relation;
+  readonly stones: StoneSpec[];
   /** Explicit slips (relation "list"). */
-  rules?: RuleSpec[];
+  readonly rules?: RuleSpec[];
   /** Lontar lines for computed relations (Unicode), with their hover note. */
-  law?: string[];
-  lawNote?: string;
+  readonly law?: string[];
+  readonly lawNote?: string;
   /** Most stones one terrace can hold. */
-  width: number;
+  readonly width: number;
   /** Terraces standing for this round (the most the player may use). */
-  terraces: number;
+  readonly terraces: number;
   /** "strip": burn the x ≤ x slips first (R ∖ Id); "close": add them after building (R ∪ Id). */
-  ledger?: "strip" | "close";
+  readonly ledger?: "strip" | "close";
   /** In-world glyphs for the strict and the non-strict comparison (default `["<", "≤"]`). */
-  glyphs?: [string, string];
+  readonly glyphs?: [string, string];
   /** Close rounds: wrong slips offered in the basket, `[x, y]` meaning x ≤ y. */
-  decoys?: [string, string][];
+  readonly decoys?: [string, string][];
   /** Why striking the gong is right (rounds no punden can satisfy). */
-  why?: string;
+  readonly why?: string;
   /** Why the round can be built after all (shown when the gong is struck wrongly). */
-  hint?: string;
+  readonly hint?: string;
 }
 
 export interface Spec {
-  rounds: RoundSpec[];
+  readonly rounds: RoundSpec[];
   /** Elders' blessings: every refused stone, wrong slip or wrong gong costs one. */
-  blessings: number;
+  readonly blessings: number;
   /** Show which terraces accept the stone in hand and how placed stones compare with it. */
-  hints?: boolean;
+  readonly hints?: boolean;
   /** Seconds before sunset (optional). */
-  time?: number;
+  readonly time?: number;
 }

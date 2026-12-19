@@ -19,41 +19,41 @@ import type { Labels, Spec } from "./types";
  * {x ∈ A | x ∉ x} by carrying it out of hall A.
  */
 export const cerminGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
+  const { spec } = level;
+  const life = { isAlive: true };
   const tween = createTweener(stage);
   const scene = buildScene(stage.root, spec, labels, stage.palette);
   const state = createState(spec);
   const view = createView(spec, labels, scene);
   const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.alive });
-  const ctl = createController({ spec, labels, state, scene, view, tween, emit, flow });
-  const input = createInput(stage, spec, state, ctl);
+  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.isAlive });
+  const controller = createController({ spec, labels, state, scene, view, tween, emit, flow });
+  const input = createInput(stage, spec, state, controller);
 
   refresh();
   // Portrait phones get their own layout (plates in a table above the hall); resizing re-lays and re-frames it.
   const layout = createLayout(stage, spec, labels, scene);
-  const framer = createFramer(stage, (w, h) => {
-    layout.arrange(w, h);
+  const framer = createFramer(stage, (width, height) => {
+    layout.arrange(width, height);
     scene.cords.invalidate();
     refresh();
   });
   framer.fit();
-  ctl.hud();
+  controller.hud();
   const stopTick = stage.onFrame((_, elapsed) => {
     framer.fit();
     scene.tick(elapsed);
   });
 
   // Cabinets rise from the floor one after another when the level opens.
-  [...scene.cabinets.values()].forEach((c, i) => {
-    c.group.scale.set(1, 0.01, 1);
-    void tween.wait(i * 0.08).then(() => tween.to(c.group.scale, { y: 1 }, 0.45, EASE.outBack));
+  [...scene.cabinets.values()].forEach(({ group }, index) => {
+    group.scale.set(1, 0.01, 1);
+    void tween.wait(index * 0.08).then(() => tween.to(group.scale, { y: 1 }, 0.45, EASE.outBack));
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

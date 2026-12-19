@@ -14,7 +14,7 @@ export const panOf = (key: string): Pan => {
   const [n, m] = map(key.split(","), Number);
   return [n ?? 0, m ?? 0];
 };
-export const samePan = (a: Pan | null | undefined, b: Pan | null | undefined) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
+export const samePan = (pan: Pan | null | undefined, otherPan: Pan | null | undefined) => !!pan && !!otherPan && pan[0] === otherPan[0] && pan[1] === otherPan[1];
 
 /** The triangular number d(d + 1)/2. */
 export const tri = (d: number) => (d * (d + 1)) / 2;
@@ -25,7 +25,10 @@ export const zigNumber = ([n, m]: Pan) => tri(n + m) + n;
 /** The pan that gets zig-zag number k. */
 export function zigPan(k: number): Pan {
   const guess = Math.floor((Math.sqrt(8 * k + 1) - 1) / 2);
-  const d = tri(guess + 1) <= k ? guess + 1 : tri(guess) > k ? guess - 1 : guess;
+  const d = match(guess)
+    .when(() => tri(guess + 1) <= k, () => guess + 1)
+    .when(() => tri(guess) > k, () => guess - 1)
+    .otherwise(() => guess);
   const n = k - tri(d);
   return [n, d - n];
 }
@@ -59,7 +62,7 @@ export const windowPans = (rows: number, cols: number): Pan[] => flatMap(range(r
 
 /** The pans of lane k inside the window. */
 export const lanePans = (lanes: Lanes, k: number, rows: number, cols: number) =>
-  filter(windowPans(rows, cols), (p) => laneOf(lanes, p) === k);
+  filter(windowPans(rows, cols), (pan) => laneOf(lanes, pan) === k);
 
 /** The pan just past the window's edge along an endless lane 0 (where the row or column walks on). */
 export const edgeGhost = (lanes: Lanes, rows: number, cols: number): Pan => (lanes === "cols" ? [rows, 0] : [0, cols]);

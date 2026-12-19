@@ -12,14 +12,14 @@ import type { Labels, Pair, Spec } from "./types";
 /** What stands at a lattice point of the window, as far as the trolley is concerned. */
 export type Status = "outside" | "factory" | "ravine" | "rock" | "young" | "picked" | "blocked" | "open";
 
-export function statusOf(spec: Spec, state: SessionState, p: Pair): Status {
-  if (!inWindow(spec, p)) return "outside";
-  if (p[0] === 0 && p[1] === 0) return "factory";
-  if (p[1] === 0) return "ravine";
-  if (isRock(spec, p)) return "rock";
-  if (includes(state.picked, keyOf(p))) return "picked";
-  if (!isRipe(spec, p)) return "young";
-  return blocker(spec, p) ? "blocked" : "open";
+export function statusOf(spec: Spec, state: SessionState, pair: Pair): Status {
+  if (!inWindow(spec, pair)) return "outside";
+  if (pair[0] === 0 && pair[1] === 0) return "factory";
+  if (pair[1] === 0) return "ravine";
+  if (isRock(spec, pair)) return "rock";
+  if (includes(state.picked, keyOf(pair))) return "picked";
+  if (!isRipe(spec, pair)) return "young";
+  return blocker(spec, pair) ? "blocked" : "open";
 }
 
 /**
@@ -29,57 +29,60 @@ export function statusOf(spec: Spec, state: SessionState, p: Pair): Status {
  * trolley out, and Nek Saniah checks the bush by products before picking.
  */
 export function createPlay(spec: Spec, labels: Labels, state: SessionState, flow: Flow, scene: Scene, tween: Tweener) {
-  const aimAt = (p: Pair | null, by: SessionState["aimBy"]) => {
-    if (isEqual(p, state.aim) && by === state.aimBy) return;
-    Object.assign(state, { aim: p, aimBy: by });
-    flow.redraw();
+  const { trolley } = scene;
+  const { redraw, toast, sync, serve, wrong, next } = flow;
+  const { factory, ravine, rock, young, blocked, tapAgain, busy } = labels;
+  const aimAt = (pair: Pair | null, by: SessionState["aimBy"]) => {
+    if (isEqual(pair, state.aim) && by === state.aimBy) return;
+    Object.assign(state, { aim: pair, aimBy: by });
+    redraw();
   };
 
-  const info = (p: Pair, status: Exclude<Status, "open">) => {
-    const vars = { p: pairText(labels, p), rock: pairText(labels, blocker(spec, p) ?? p) };
+  const info = (pair: Pair, status: Exclude<Status, "open">) => {
+    const vars = { p: pairText(labels, pair), rock: pairText(labels, blocker(spec, pair) ?? pair) };
     const text = match(status)
       .with("outside", () => "")
-      .with("factory", () => labels.factory)
-      .with("ravine", () => labels.ravine)
-      .with("rock", () => labels.rock)
-      .with("young", () => labels.young)
+      .with("factory", () => factory)
+      .with("ravine", () => ravine)
+      .with("rock", () => rock)
+      .with("young", () => young)
       .with("picked", () => labels.picked)
-      .with("blocked", () => labels.blocked)
+      .with("blocked", () => blocked)
       .exhaustive();
-    if (text) flow.toast(fill(text, vars), "info");
+    if (text) toast(fill(text, vars), "info");
   };
 
   /** After a first tap: say how to send, or why this point cannot be sent to. */
-  const tell = (p: Pair) => {
-    const status = statusOf(spec, state, p);
-    if (status === "open") flow.toast(fill(labels.tapAgain, { p: pairText(labels, p) }), "info");
-    else info(p, status);
+  const tell = (pair: Pair) => {
+    const status = statusOf(spec, state, pair);
+    if (status === "open") toast(fill(tapAgain, { p: pairText(labels, pair) }), "info");
+    else info(pair, status);
   };
 
-  const send = async (p: Pair) => {
-    if (state.done) return;
-    if (state.busy) return flow.toast(labels.busy, "info");
-    const status = statusOf(spec, state, p);
-    if (status !== "open") return info(p, status);
-    const fresh = !railed(state.rails, p);
+  const send = async (pair: Pair) => {
+    if (state.isDone) return;
+    if (state.isBusy) return toast(busy, "info");
+    const status = statusOf(spec, state, pair);
+    if (status !== "open") return info(pair, status);
+    const isFresh = !railed(state.rails, pair);
     const order = flow.order();
     Object.assign(state, {
-      busy: true,
-      aims: state.aims + (fresh ? 1 : 0),
-      rails: fresh ? [...state.rails, keyOf(lineOf(p))] : state.rails,
+      isBusy: true,
+      aims: state.aims + (isFresh ? 1 : 0),
+      rails: isFresh ? [...state.rails, keyOf(lineOf(pair))] : state.rails,
     });
-    flow.sync();
-    await tween.wait(fresh ? 0.45 : 0.1);
-    await scene.trolley.go(tween, p);
-    if (state.done) return;
-    const check = explain(labels, order, p);
-    if (check.ok) flow.serve(p, fresh, check.text);
-    else flow.wrong(p, check.text);
-    await scene.trolley.back(tween, check.ok);
-    if (state.done) return;
-    if (check.ok) return flow.next();
-    state.busy = false;
-    flow.sync();
+    sync();
+    await tween.wait(isFresh ? 0.45 : 0.1);
+    await trolley.go(tween, pair);
+    if (state.isDone) return;
+    const check = explain(labels, order, pair);
+    if (check.isOk) serve(pair, isFresh, check.text);
+    else wrong(pair, check.text);
+    await trolley.back(tween, check.isOk);
+    if (state.isDone) return;
+    if (check.isOk) return next();
+    state.isBusy = false;
+    sync();
   };
 
   return { aimAt, send, tell };

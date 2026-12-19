@@ -12,7 +12,7 @@ import type { Labels } from "./types";
  * written counts toward the letter's par.
  */
 export function createActions(labels: Labels, state: SessionState, flow: Flow, scene: Scene) {
-  const { toast, sync, info, idle } = flow;
+  const { toast, sync, info, idle, floatAt } = flow;
 
   const deselect = () => {
     state.selected = null;
@@ -20,10 +20,10 @@ export function createActions(labels: Labels, state: SessionState, flow: Flow, s
   };
 
   const write = (y: string, x: string) => {
-    const r = info();
+    const round = info();
     if (state.dict[y] === x) return deselect();
     Object.assign(state, { dict: { ...state.dict, [y]: x }, entries: state.entries + 1, selected: null, flash: null });
-    flow.floatAt(fill(labels.floatEntry, { spell: r.name(y), sign: r.name(x) }), scene.cardPos(y));
+    floatAt(fill(labels.floatEntry, { spell: round.name(y), sign: round.name(x) }), scene.cardPos(y));
     sync();
   };
 

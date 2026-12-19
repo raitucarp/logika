@@ -25,9 +25,9 @@ import type { Labels, Spec } from "./types";
  * answers and the race time.
  */
 export const jalurGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
-  const alive = () => life.alive;
+  const { spec } = level;
+  const life = { isAlive: true };
+  const alive = () => life.isAlive;
   const tween = createTweener(stage);
   const scene = buildScene(stage, spec, labels);
   const state = createState(spec);
@@ -40,7 +40,8 @@ export const jalurGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
   const calls = createCalls(spec, labels, state, flow, scene, boarding);
   const input = createInput(stage, state, labels, { flow, boarding, calls, scene, onHover: () => view.syncMarkers(state) });
   const layout = createLayout(stage, spec, labels, (plan) => {
-    state.offset = Math.floor(state.offset / plan.W) * plan.W;
+    const { W } = plan;
+    state.offset = Math.floor(state.offset / W) * W;
     scene.place(plan);
     refresh();
   });
@@ -51,17 +52,17 @@ export const jalurGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
     flow.sync();
   } else flow.openCall(0, `${labels.raceStart} `);
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     layout.fit();
-    flow.tick(dt);
+    flow.tick(deltaSeconds);
     const lead = spec.race?.rival && state.phase !== "naik" ? state.rival - state.progress : null;
-    scene.tick(dt, elapsed, state.travel, state.beat, lead);
-    view.tick(dt, state, flow.life.stroke);
+    scene.tick(deltaSeconds, elapsed, state.travel, state.beat, lead);
+    view.tick(deltaSeconds, state, flow.life.stroke);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

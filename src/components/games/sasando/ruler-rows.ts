@@ -17,66 +17,70 @@ const MAX_TICKS = 12;
 
 /** A label at text scale k whose text can change later. */
 export function sizedLabel(text: string, opts: TextSpriteOptions, k: number) {
-  const s = label(text || " ", opts);
-  s.userData.k = k;
-  s.userData.text = text;
-  s.scale.multiplyScalar(k);
-  return s;
+  const sprite = label(text || " ", opts);
+  sprite.userData.k = k;
+  sprite.userData.text = text;
+  sprite.scale.multiplyScalar(k);
+  return sprite;
 }
 
 /** Redraws a pooled label only when its text changed; hides it when empty. */
-export function setText(s: THREE.Sprite, text: string, opts: TextSpriteOptions) {
-  s.visible = text !== "";
-  if (text === "" || s.userData.text === text) return;
-  s.userData.text = text;
-  retext(s, text, opts);
+export function setText(sprite: THREE.Sprite, text: string, opts: TextSpriteOptions) {
+  const { userData } = sprite;
+  sprite.visible = text !== "";
+  if (text === "" || userData.text === text) return;
+  userData.text = text;
+  retext(sprite, text, opts);
 }
 
 export function makeRulerRows(plan: Plan, palette: GamePalette) {
+  const { ink, paper } = palette;
+  const { xL, rulerX, W, xs, rowY, isStagger, topRows, bottomRows } = plan;
   const group = new THREE.Group();
-  const rulerStyle = { color: palette.ink, size: SIZE.ruler };
-  const rowStyle = { color: palette.ink, size: SIZE.row, background: palette.paper };
+  const rulerStyle = { color: ink, size: SIZE.ruler };
+  const rowStyle = { color: ink, size: SIZE.row, background: paper };
   const tickGeo = new THREE.BoxGeometry(0.16, 0.025, 0.03);
-  const tickMat = new THREE.MeshBasicMaterial({ color: palette.ink });
+  const tickMat = new THREE.MeshBasicMaterial({ color: ink });
   const ticks = times(MAX_TICKS, () => {
     const mark = new THREE.Mesh(tickGeo, tickMat);
-    mark.position.x = plan.xL - 0.06;
+    mark.position.x = xL - 0.06;
     const text = sizedLabel("", rulerStyle, plan.k);
-    text.position.x = plan.rulerX;
+    text.position.x = rulerX;
     return { mark, text, value: 0 };
   });
   const row = (subs: number[]) =>
-    times(subs.length ? plan.W : 0, (n) => {
-      const s = sizedLabel("", rowStyle, plan.k);
-      s.position.set(plan.xs(n), plan.rowY(subs[plan.stagger ? n % 2 : 0] ?? 0), 0.08);
-      return s;
+    times(subs.length ? W : 0, (n) => {
+      const sprite = sizedLabel("", rowStyle, plan.k);
+      sprite.position.set(xs(n), rowY(subs[isStagger ? n % 2 : 0] ?? 0), 0.08);
+      return sprite;
     });
-  const top = row(plan.topRows);
-  const bottom = row(plan.bottomRows);
-  addAll(group, ...ticks.flatMap((t) => [t.mark, t.text]), ...top, ...bottom);
+  const top = row(topRows);
+  const bottom = row(bottomRows);
+  addAll(group, ...ticks.flatMap(({ mark, text }) => [mark, text]), ...top, ...bottom);
 
-  const setRuler = (marks: { value: number; text: string }[]) =>
-    ticks.forEach((t, i) => {
-      const m = marks[i];
-      t.mark.visible = !!m;
-      setText(t.text, m?.text ?? "", rulerStyle);
-      t.value = m?.value ?? 0;
+  const setRuler = (marks: { readonly value: number; readonly text: string }[]) =>
+    ticks.forEach((tick, index) => {
+      const mark = marks[index];
+      tick.mark.visible = !!mark;
+      setText(tick.text, mark?.text ?? "", rulerStyle);
+      tick.value = mark?.value ?? 0;
     });
 
   const setRows = (a: string[], b: string[]) => {
-    top.forEach((s, n) => setText(s, a[n] ?? "", rowStyle));
-    bottom.forEach((s, n) => setText(s, plan.bottomRows.length ? (b[n] ?? "") : "", rowStyle));
+    top.forEach((sprite, index) => setText(sprite, a[index] ?? "", rowStyle));
+    bottom.forEach((sprite, index) => setText(sprite, bottomRows.length ? (b[index] ?? "") : "", rowStyle));
   };
 
   /** Follows the (animated) window: `yOf` maps a pitch to a height on the frame. */
   const place = (yOf: (v: number) => number, inside: (v: number) => boolean) =>
-    ticks.forEach((t) => {
-      const y = yOf(t.value);
-      t.mark.position.y = y;
-      t.text.position.y = y;
-      const show = t.mark.visible && inside(t.value);
-      t.text.material.opacity = show ? 1 : 0;
-      t.mark.scale.setScalar(show ? 1 : 0.001);
+    ticks.forEach((tick) => {
+      const { mark } = tick;
+      const y = yOf(tick.value);
+      mark.position.y = y;
+      tick.text.position.y = y;
+      const isShown = mark.visible && inside(tick.value);
+      tick.text.material.opacity = isShown ? 1 : 0;
+      mark.scale.setScalar(isShown ? 1 : 0.001);
     });
 
   return { group, setRuler, setRows, place };

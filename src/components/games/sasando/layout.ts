@@ -16,29 +16,30 @@ import type { Labels, Spec } from "./types";
  * phones). Call `fit()` every frame; it only acts when the canvas size changes.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts.filter(Boolean)), (t) => measure(t, size))) ?? 0;
+const widest = (texts: string[], size: number) => max(map(uniq(texts.filter(Boolean)), (text) => measure(text, size))) ?? 0;
 
 export function dimsOf(spec: Spec, labels: Labels): Dims {
-  const pics = flatMap(spec.steps, (s) => map(samplesOf(spec, s), (st) => pictureOf(labels, s, st)));
-  const W = max(map(spec.steps, "turns")) ?? 6;
+  const { steps } = spec;
+  const pics = flatMap(steps, (step) => map(samplesOf(spec, step), (state) => pictureOf(labels, step, state)));
+  const W = max(map(steps, "turns")) ?? 6;
   return {
     W,
-    row: widest(flatMap(pics, (p) => [...p.rowTop, ...p.rowBottom]), SIZE.row),
-    ruler: widest(flatMap(pics, (p) => map(p.ruler, "text")), SIZE.ruler),
-    index: widest(map(Array.from({ length: W }), (_, n) => String(n)), SIZE.index),
-    line: widest(flatMap(pics, (p) => [...map(p.lines, "text"), p.slab?.text ?? ""]), SIZE.line),
+    row: widest(flatMap(pics, ({ rowTop, rowBottom }) => [...rowTop, ...rowBottom]), SIZE.row),
+    ruler: widest(flatMap(pics, ({ ruler }) => map(ruler, "text")), SIZE.ruler),
+    index: widest(map(Array.from({ length: W }), (_, index) => String(index)), SIZE.index),
+    line: widest(flatMap(pics, ({ lines, slab }) => [...map(lines, "text"), slab?.text ?? ""]), SIZE.line),
     legend: widest(flatMap(pics, "legend"), SIZE.legend),
-    legendRows: max(map(pics, (p) => p.legend.length)) ?? 1,
-    plaques: map(spec.steps, (s) => map(plaquesOf(labels, s), (p) => ({ w: measure(p.text, SIZE.plaque), brk: !!p.brk }))),
-    bottom: some(pics, (p) => p.rowBottom.length > 0),
+    legendRows: max(map(pics, ({ legend }) => legend.length)) ?? 1,
+    plaques: map(steps, (step) => map(plaquesOf(labels, step), ({ text, isBreak }) => ({ w: measure(text, SIZE.plaque), isBreak: !!isBreak }))),
+    isBottom: some(pics, ({ rowBottom }) => rowBottom.length > 0),
   };
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(dims: Dims, choice: { tall: boolean; subs: 0 | 1 | 2 }, w: number, h: number, px: number) {
+function settle(dims: Dims, choice: { readonly isTall: boolean; readonly subs: 0 | 1 | 2 }, width: number, height: number, px: number) {
   const step = (k: number, left: number): { plan: Plan; text: number } => {
     const plan = makePlan(dims, { ...choice, k });
-    const ppu = viewFor(plan.box, w, h).ppu;
+    const ppu = viewFor(plan.box, width, height).ppu;
     const need = (px * 1.5) / (MIN_SIZE * ppu);
     return left <= 0 || need <= k ? { plan, text: (MIN_SIZE * k * ppu) / 1.5 } : step(Math.max(k, need * 1.04), left - 1);
   };
@@ -51,11 +52,11 @@ export function createLayout(stage: IsoStage, dims: Dims, place: (plan: Plan) =>
     const { clientWidth: w, clientHeight: h } = stage.canvas;
     if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1)) return;
     Object.assign(seen, { w, h });
-    const tall = isTall(w, h);
-    const px = tall && w < 500 ? 12 : 14;
-    const tries = map(tall ? ([1, 2, 0] as const) : ([1, 2] as const), (subs) => settle(dims, { tall, subs }, w, h, px));
+    const isCurrentlyTall = isTall(w, h);
+    const px = isCurrentlyTall && w < 500 ? 12 : 14;
+    const tries = map(isCurrentlyTall ? ([1, 2, 0] as const) : ([1, 2] as const), (subs) => settle(dims, { isTall: isCurrentlyTall, subs }, w, h, px));
     // Of the arrangements that reach the size, the one that needs the least enlarging (the first on a tie).
-    const plan = (minBy(filter(tries, (t) => t.text >= px - 0.05), "plan.k") ?? maxBy(tries, "text") ?? tries[0]).plan;
+    const plan = (minBy(filter(tries, ({ text }) => text >= px - 0.05), "plan.k") ?? maxBy(tries, "text") ?? tries[0]).plan;
     place(plan);
     applyView(stage, viewFor(plan.box, w, h), w, h);
   };

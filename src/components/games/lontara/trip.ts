@@ -19,83 +19,87 @@ import { addAll } from "@/lib/three-add";
 type Curve = THREE.Curve<THREE.Vector3>;
 
 interface Traveller {
-  legs: Curve[];
+  readonly legs: Curve[];
   /** Where it should land (for the hop or the red mark). */
-  land: () => void;
+  readonly land: () => void;
 }
 
 const LEG = 0.5;
 const STAGGER = 0.14;
 
 export function createTrips(stage: IsoStage, scene: Scene, labels: Labels, alive: () => boolean) {
-  const { palette } = stage;
-  const pos = (kind: "sign" | "card", id: string | undefined) => (id ? (kind === "sign" ? scene.signPos(id) : scene.cardPos(id)) : null);
-  const markWrong = (p: THREE.Vector3 | null) => {
-    if (!p) return;
-    floatText(stage, scene.site.localToWorld(p.clone().setY(1.3)), labels.floatWrong, palette.soga);
+  const { signPos, cardPos, site, layer } = scene;
+  const { palette, onFrame } = stage;
+  const position = (kind: "sign" | "card", id: string | undefined) => {
+    if (!id) return null;
+    return kind === "sign" ? signPos(id) : cardPos(id);
+  };
+  const markWrong = (point: THREE.Vector3 | null) => {
+    if (!point) return;
+    floatText(stage, site.localToWorld(point.clone().setY(1.3)), labels.floatWrong, palette.soga);
   };
 
-  const leftTravellers = (info: RoundInfo, g: Dict): Traveller[] =>
-    map(info.table.signs, (x) => {
-      const y = info.table.f[x];
-      const z = g[y];
-      const [px, py, pz] = [pos("sign", x), pos("card", y), pos("sign", z)];
+  const leftTravellers = ({ table }: RoundInfo, dict: Dict): Traveller[] =>
+    map(table.signs, (sign) => {
+      const y = table.f[sign];
+      const z = dict[y];
+      const [px, py, pz] = [position("sign", sign), position("card", y), position("sign", z)];
       const legs = compact([px && py ? fCurve(px, py) : null, py && pz ? gCurve(py, pz) : null]);
-      return { legs, land: () => (z === x ? scene.layer.signs.get(x)?.hop() : markWrong(pz ?? py)) };
+      return { legs, land: () => (z === sign ? layer.signs.get(sign)?.hop() : markWrong(pz ?? py)) };
     });
 
-  const rightTravellers = (info: RoundInfo, g: Dict): Traveller[] =>
-    map(info.table.spellings, (y) => {
-      const x = g[y];
-      const w = x ? info.table.f[x] : undefined;
-      const [py, px, pw] = [pos("card", y), pos("sign", x), pos("card", w)];
+  const rightTravellers = ({ table }: RoundInfo, dict: Dict): Traveller[] =>
+    map(table.spellings, (spelling) => {
+      const x = dict[spelling];
+      const w = x ? table.f[x] : undefined;
+      const [py, px, pw] = [position("card", spelling), position("sign", x), position("card", w)];
       const legs = compact([py && px ? gCurve(py, px) : null, px && pw ? fCurve(px, pw) : null]);
-      return { legs, land: () => (w === y ? scene.layer.signs.get(x ?? "")?.hop() : markWrong(pw ?? px ?? py)) };
+      return { legs, land: () => (w === spelling ? layer.signs.get(x ?? "")?.hop() : markWrong(pw ?? px ?? py)) };
     });
 
   /** Runs every traveller (staggered) and resolves when the last one lands. */
   const run = (travellers: Traveller[]) =>
     new Promise<void>((resolve) => {
-      const geo = new THREE.SphereGeometry(0.1, 12, 10);
-      const mat = makeRisoMaterial({ color: palette.gold, halftone: 0.15, roughness: 0.3 });
-      const beads = map(travellers, () => new THREE.Mesh(geo, mat));
-      beads.forEach((b) => (b.visible = false));
-      addAll(scene.site, ...beads);
+      const geometry = new THREE.SphereGeometry(0.1, 12, 10);
+      const material = makeRisoMaterial({ color: palette.gold, halftone: 0.15, roughness: 0.3 });
+      const beads = map(travellers, () => new THREE.Mesh(geometry, material));
+      beads.forEach((bead) => (bead.visible = false));
+      addAll(site, ...beads);
       const landed = new Set<number>();
       const clock = { t: 0 };
       const finish = () => {
         stop();
-        beads.forEach((b) => b.removeFromParent());
-        geo.dispose();
-        mat.dispose();
+        beads.forEach((bead) => bead.removeFromParent());
+        geometry.dispose();
+        material.dispose();
         resolve();
       };
-      const stop = stage.onFrame((dt) => {
+      const stop = onFrame((deltaSeconds) => {
         if (!alive()) return finish();
-        clock.t += dt;
-        travellers.forEach((tr, i) => {
-          const local = clock.t - i * STAGGER;
-          const total = tr.legs.length * LEG;
-          const bead = beads[i];
-          bead.visible = local > 0 && local < total && tr.legs.length > 0;
-          if (local >= total && !landed.has(i)) {
-            landed.add(i);
-            tr.land();
+        clock.t += deltaSeconds;
+        travellers.forEach(({ legs, land }, index) => {
+          const local = clock.t - index * STAGGER;
+          const total = legs.length * LEG;
+          const bead = beads[index];
+          bead.visible = local > 0 && local < total && legs.length > 0;
+          if (local >= total && !landed.has(index)) {
+            landed.add(index);
+            land();
           }
           if (!bead.visible) return;
-          const leg = Math.min(tr.legs.length - 1, Math.floor(local / LEG));
+          const leg = Math.min(legs.length - 1, Math.floor(local / LEG));
           const u = Math.min(1, (local - leg * LEG) / LEG);
-          bead.position.copy(tr.legs[leg].getPoint(u));
+          bead.position.copy(legs[leg].getPoint(u));
         });
         if (landed.size === travellers.length) finish();
       });
     });
 
   /** Plays the trips the letter asks for. */
-  const play = async (info: RoundInfo, g: Dict) => {
-    const kind = info.demand.kind;
-    if (kind !== "kanan") await run(leftTravellers(info, g));
-    if (kind !== "kiri" && alive()) await run(rightTravellers(info, g));
+  const play = async (info: RoundInfo, dict: Dict) => {
+    const { kind } = info.demand;
+    if (kind !== "kanan") await run(leftTravellers(info, dict));
+    if (kind !== "kiri" && alive()) await run(rightTravellers(info, dict));
   };
 
   return { play };

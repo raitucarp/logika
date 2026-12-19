@@ -19,51 +19,58 @@ import { dropObject, hitBox, label, scaleText } from "./sprites";
 const WOOD = "#8a5a36";
 
 export interface CardText {
-  title: string;
+  readonly title: string;
   /** The title in two lines (customer, then the order). */
-  who: string;
-  what: string;
-  formula: string | null;
+  readonly who: string;
+  readonly what: string;
+  readonly formula: string | null;
   /** Rows of the pair list (or a single count line). */
-  rows: string[];
+  readonly rows: string[];
+}
+
+interface CardHeld {
+  layer: THREE.Group<THREE.Object3DEventMap>;
+  board: Pegboard | null;
 }
 
 export function makeCard(palette: GamePalette, maxW: number, maxD: number) {
+  const { soga, ink, nila, paper, paperDeep } = palette;
   const group = pickable(new THREE.Group(), { card: true });
   const tableW = maxW * CARD_SCALE + 0.4;
   const tableD = maxD * CARD_SCALE + 0.4;
   const table = makeBlock(tableW, 0.42, tableD, { color: WOOD, halftone: 0.4 }, 0.08);
-  const customer = makeFigure(palette.soga, palette.ink);
+  const customer = makeFigure(soga, ink);
   customer.position.set(tableW / 2 + 0.35, 0, -tableD / 2 + 0.3);
   const hit = hitBox(tableW, 1.4, tableD);
   group.add(table, customer, hit);
-  const held = { layer: new THREE.Group(), board: null as Pegboard | null };
+  const held: CardHeld = { layer: new THREE.Group(), board: null };
   group.add(held.layer);
 
-  const setOrder = (info: OrderInfo, text: CardText, plan: PortraitPlan | null, k: number) => {
+  const setOrder = (info: OrderInfo, { who, what, title, formula, rows }: CardText, plan: PortraitPlan | null, k: number) => {
+    const { target } = info;
     dropObject(held.layer);
     const layer = new THREE.Group();
-    const board = makePegboard(info.board, palette, { scale: CARD_SCALE, interactive: false, labelSize: 0.28, stagger: !!plan });
+    const board = makePegboard(info.board, palette, { scale: CARD_SCALE, isInteractive: false, labelSize: 0.28, isStagger: !!plan });
     board.group.position.y = 0.72;
-    const look = { color: palette.nila };
-    board.setThreads(map(info.target.rel ?? [], (key) => ({ key, look })));
-    board.setGlow(info.target.set);
+    const look = { color: nila };
+    board.setThreads(map(target.rel ?? [], (key) => ({ key, look })));
+    board.setGlow(target.set);
     const back = -(boardSize(info.board).d * CARD_SCALE) / 2 - 0.1;
-    const titleOpts = { color: palette.paper, background: palette.soga, border: palette.ink, size: 0.3 };
-    const titles = map(plan?.split ? [text.who, text.what] : [text.title], (t) => ({ text: t, opts: titleOpts }));
+    const titleOpts = { color: paper, background: soga, border: ink, size: 0.3 };
+    const titles = map(plan?.isSplit ? [who, what] : [title], (character) => ({ text: character, opts: titleOpts }));
     const col = [
-      ...(text.formula ? [{ text: text.formula, opts: { color: palette.ink, background: palette.paper, border: palette.nila, size: 0.32 } }] : []),
-      ...map(text.rows, (row) => ({ text: row, opts: { color: palette.ink, background: palette.paperDeep, size: 0.28 } })),
+      ...(formula ? [{ text: formula, opts: { color: ink, background: paper, border: nila, size: 0.32 } }] : []),
+      ...map(rows, (row) => ({ text: row, opts: { color: ink, background: paperDeep, size: 0.28 } })),
     ];
     const lines = [...titles, ...col];
     const spots = plan
-      ? [...map(titles, (_, j) => plan.card.titleAt(j)), ...map(col, (_, i) => plan.card.colAt(i, col.length))]
-      : map(lines, (_, i) => ({ x: 0, y: 1.55 + (lines.length - 1 - i) * 0.38 * k, z: back }));
-    lines.forEach((l, i) => {
-      const s = label(l.text, l.opts);
-      s.position.set(spots[i].x, spots[i].y, spots[i].z);
-      pickable(s, { card: true });
-      layer.add(s);
+      ? [...map(titles, (_, index) => plan.card.titleAt(index)), ...map(col, (_, index) => plan.card.colAt(index, col.length))]
+      : map(lines, (_, index) => ({ x: 0, y: 1.55 + (lines.length - 1 - index) * 0.38 * k, z: back }));
+    lines.forEach(({ text, opts }, index) => {
+      const sprite = label(text, opts);
+      sprite.position.set(spots[index].x, spots[index].y, spots[index].z);
+      pickable(sprite, { card: true });
+      layer.add(sprite);
     });
     layer.add(board.group);
     scaleText(layer, k);

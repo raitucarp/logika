@@ -11,62 +11,63 @@ import type { Spot } from "./layout";
  */
 
 export interface ThreadLook {
-  color: string;
+  readonly color: string;
   /** Thicker and glowing (the latest power on the cloth). */
-  bold?: boolean;
+  readonly isBold?: boolean;
   /** Pick data for hover notes (bench threads). */
-  pick?: Record<string, unknown>;
+  readonly pick?: Record<string, unknown>;
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
 
-function archCurve(a: Spot, b: Spot, top: number, scale: number) {
-  const p0 = new THREE.Vector3(a.x, top, a.z);
-  const p2 = new THREE.Vector3(b.x, top, b.z);
-  const dir = p2.clone().sub(p0);
-  const len = dir.length();
+function archCurve(spot: Spot, otherSpot: Spot, top: number, scale: number) {
+  const point = new THREE.Vector3(spot.x, top, spot.z);
+  const otherPoint = new THREE.Vector3(otherSpot.x, top, otherSpot.z);
+  const direction = otherPoint.clone().sub(point);
+  const length = direction.length();
   // Lean to the right of the direction of travel (seen from above).
-  const side = new THREE.Vector3(-dir.z, 0, dir.x).normalize().multiplyScalar(0.26 * scale);
-  const mid = p0.clone().add(p2).multiplyScalar(0.5).add(side).setY(top + (0.3 + 0.16 * len) * Math.min(1, scale + 0.2));
-  return new THREE.QuadraticBezierCurve3(p0, mid, p2);
+  const side = new THREE.Vector3(-direction.z, 0, direction.x).normalize().multiplyScalar(0.26 * scale);
+  const mid = point.clone().add(otherPoint).multiplyScalar(0.5).add(side).setY(top + (0.3 + 0.16 * length) * Math.min(1, scale + 0.2));
+  return new THREE.QuadraticBezierCurve3(point, mid, otherPoint);
 }
 
-function loopCurve(a: Spot, top: number, out: THREE.Vector3, scale: number) {
-  const r = 0.22 * scale;
-  const c = new THREE.Vector3(a.x, top + r * 0.9, a.z).addScaledVector(out, r * 0.85);
-  const pts = Array.from({ length: 9 }, (_, i) => {
-    const t = -Math.PI / 2 + (i / 9) * Math.PI * 2;
-    return c.clone().addScaledVector(out, Math.cos(t) * r).addScaledVector(UP, Math.sin(t) * r);
+function loopCurve(spot: Spot, top: number, out: THREE.Vector3, scale: number) {
+  const radius = 0.22 * scale;
+  const point = new THREE.Vector3(spot.x, top + radius * 0.9, spot.z).addScaledVector(out, radius * 0.85);
+  const pts = Array.from({ length: 9 }, (_, index) => {
+    const t = -Math.PI / 2 + (index / 9) * Math.PI * 2;
+    return point.clone().addScaledVector(out, Math.cos(t) * radius).addScaledVector(UP, Math.sin(t) * radius);
   });
   return new THREE.CatmullRomCurve3(pts, true);
 }
 
 /** Builds one thread (from peg spot a to b; `out` points away from the board centre for loops). */
-export function makeThread(a: Spot, b: Spot, loop: boolean, out: THREE.Vector3, look: ThreadLook, top: number, scale = 1) {
+export function makeThread(spot: Spot, otherSpot: Spot, isLoop: boolean, out: THREE.Vector3, look: ThreadLook, top: number, scale = 1) {
+  const { isBold, color, pick } = look;
   const group = new THREE.Group();
-  const curve = loop ? loopCurve(a, top, out, scale) : archCurve(a, b, top, scale);
-  const radius = (look.bold ? 0.045 : 0.03) * Math.max(scale, 0.7);
-  const mat = makeRisoMaterial({
-    color: look.color,
+  const curve = isLoop ? loopCurve(spot, top, out, scale) : archCurve(spot, otherSpot, top, scale);
+  const radius = (isBold ? 0.045 : 0.03) * Math.max(scale, 0.7);
+  const material = makeRisoMaterial({
+    color,
     halftone: 0.15,
     roughness: 0.55,
-    emissive: look.bold ? look.color : undefined,
-    emissiveIntensity: look.bold ? 0.45 : 0,
+    emissive: isBold ? color : undefined,
+    emissiveIntensity: isBold ? 0.45 : 0,
   });
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, loop ? 18 : 22, radius, 6, loop), mat);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, isLoop ? 18 : 22, radius, 6, isLoop), material);
   tube.castShadow = true;
-  const at = loop ? 0.25 : 0.8;
-  const head = new THREE.Mesh(new THREE.ConeGeometry(radius * 3.2, radius * 7.5, 8), mat);
+  const at = isLoop ? 0.25 : 0.8;
+  const head = new THREE.Mesh(new THREE.ConeGeometry(radius * 3.2, radius * 7.5, 8), material);
   head.position.copy(curve.getPointAt(at));
   head.quaternion.setFromUnitVectors(UP, curve.getTangentAt(at).normalize());
-  const knot = new THREE.Mesh(new THREE.SphereGeometry(radius * 2.2, 10, 8), mat);
-  knot.position.copy(curve.getPointAt(loop ? 0.75 : 0.04));
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(radius * 2.2, 10, 8), material);
+  knot.position.copy(curve.getPointAt(isLoop ? 0.75 : 0.04));
   group.add(tube, head, knot);
-  if (look.pick) {
+  if (pick) {
     const ghost = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
-    const hit = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.12, 5, loop), ghost);
+    const hit = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.12, 5, isLoop), ghost);
     hit.userData.noFrame = true;
-    group.add(pickable(hit, look.pick));
+    group.add(pickable(hit, pick));
   }
-  return { group, mat };
+  return { group, mat: material };
 }

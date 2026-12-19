@@ -11,22 +11,22 @@ export const ROW_PX = 64;
 const FONT = "'Plus Jakarta Sans', system-ui, sans-serif";
 
 export interface RowStyle {
-  width: number;
+  readonly width: number;
   /** Background of the row strip. */
-  fill: string;
-  ink: string;
+  readonly fill: string;
+  readonly ink: string;
 }
 
 export interface BadgeRow {
-  sides: number;
-  glyph: string;
-  name: string;
-  face: string;
-  glyphInk: string;
+  readonly sides: number;
+  readonly glyph: string;
+  readonly name: string;
+  readonly face: string;
+  readonly glyphInk: string;
   /** Tag pill at the right ("harus ✓"); empty for badges the contract ignores. */
-  tag: string;
-  tagFill: string;
-  tagInk: string;
+  readonly tag: string;
+  readonly tagFill: string;
+  readonly tagInk: string;
 }
 
 const canvasOf = (width: number) => {
@@ -36,29 +36,29 @@ const canvasOf = (width: number) => {
   return { canvas, ctx: canvas.getContext("2d") };
 };
 
-const strip = (ctx: CanvasRenderingContext2D, style: RowStyle) => {
-  ctx.fillStyle = style.fill;
-  ctx.beginPath();
-  ctx.roundRect(3, 3, style.width - 6, ROW_PX - 6, 14);
-  ctx.fill();
+const strip = (context: CanvasRenderingContext2D, style: RowStyle) => {
+  context.fillStyle = style.fill;
+  context.beginPath();
+  context.roundRect(3, 3, style.width - 6, ROW_PX - 6, 14);
+  context.fill();
 };
 
-const text = (ctx: CanvasRenderingContext2D, value: string, x: number, px: number, color: string, align: CanvasTextAlign = "left") => {
-  ctx.font = `700 ${px}px ${FONT}`;
-  ctx.fillStyle = color;
-  ctx.textAlign = align;
-  ctx.textBaseline = "middle";
-  ctx.fillText(value, x, ROW_PX / 2 + 2);
+const text = (context: CanvasRenderingContext2D, value: string, x: number, px: number, color: string, align: CanvasTextAlign = "left") => {
+  context.font = `700 ${px}px ${FONT}`;
+  context.fillStyle = color;
+  context.textAlign = align;
+  context.textBaseline = "middle";
+  context.fillText(value, x, ROW_PX / 2 + 2);
 };
 
 /** Regular polygon with `sides` corners (a circle when there are many). */
-const polygon = (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, sides: number) => {
-  ctx.beginPath();
-  times(sides, (i) => {
-    const a = -Math.PI / 2 + (i / sides) * Math.PI * 2;
-    ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+const polygon = (context: CanvasRenderingContext2D, cx: number, cy: number, radius: number, sides: number) => {
+  context.beginPath();
+  times(sides, (index) => {
+    const angle = -Math.PI / 2 + (index / sides) * Math.PI * 2;
+    context.lineTo(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
   });
-  ctx.closePath();
+  context.closePath();
 };
 
 const toSprite = (canvas: HTMLCanvasElement, worldHeight: number) => {
@@ -83,31 +83,33 @@ export function lineSprite(value: string, style: RowStyle, worldHeight: number, 
 
 /** A badge row: shape icon with glyph, name, and the contract's tag pill. */
 export function badgeSprite(row: BadgeRow, style: RowStyle, worldHeight: number) {
+  const { ink } = style;
+  const { sides, face, glyph, glyphInk, name, tag, tagFill, tagInk } = row;
   const { canvas, ctx } = canvasOf(style.width);
   if (ctx) {
     strip(ctx, style);
-    polygon(ctx, 38, ROW_PX / 2, 25, row.sides);
-    ctx.fillStyle = row.face;
+    polygon(ctx, 38, ROW_PX / 2, 25, sides);
+    ctx.fillStyle = face;
     ctx.fill();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = style.ink;
+    ctx.strokeStyle = ink;
     ctx.stroke();
-    text(ctx, row.glyph, 38, 40, row.glyphInk, "center");
-    text(ctx, row.name, 76, 42, style.ink);
-    if (row.tag) {
+    text(ctx, glyph, 38, 40, glyphInk, "center");
+    text(ctx, name, 76, 42, ink);
+    if (tag) {
       ctx.font = `700 40px ${FONT}`;
-      const w = ctx.measureText(row.tag).width + 28;
-      ctx.fillStyle = row.tagFill;
+      const width = ctx.measureText(tag).width + 28;
+      ctx.fillStyle = tagFill;
       ctx.beginPath();
-      ctx.roundRect(style.width - w - 10, 8, w, ROW_PX - 16, 22);
+      ctx.roundRect(style.width - width - 10, 8, width, ROW_PX - 16, 22);
       ctx.fill();
-      text(ctx, row.tag, style.width - 10 - w / 2, 40, row.tagInk, "center");
+      text(ctx, tag, style.width - 10 - width / 2, 40, tagInk, "center");
     }
   }
   return toSprite(canvas, worldHeight);
 }
 
-export const disposeSprite = (s: THREE.Sprite) => {
-  s.material.map?.dispose();
-  s.material.dispose();
+export const disposeSprite = (sprite: THREE.Sprite) => {
+  sprite.material.map?.dispose();
+  sprite.material.dispose();
 };

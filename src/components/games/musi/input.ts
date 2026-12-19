@@ -7,22 +7,22 @@ import type { SessionState } from "./state";
 import type { BankId } from "./types";
 
 /** Is the object and every ancestor visible? (The picker only checks the hit mesh itself.) */
-const shownChain = (o: THREE.Object3D | null): boolean => !o || (o.visible && shownChain(o.parent));
+const shownChain = (node: THREE.Object3D | null): boolean => !node || (node.visible && shownChain(node.parent));
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (fn: () => unknown) => () => {
-  fn();
+const handled = (action: () => unknown) => () => {
+  action();
   return true;
 };
 
 export interface InputDeps {
-  stage: IsoStage;
-  state: SessionState;
-  flow: Flow;
-  actions: Actions;
-  plaqueIds: () => string[];
-  press: (id: string) => void;
-  onHover: () => void;
+  readonly stage: IsoStage;
+  readonly state: SessionState;
+  readonly flow: Flow;
+  readonly actions: Actions;
+  readonly plaqueIds: () => string[];
+  readonly press: (id: string) => void;
+  readonly onHover: () => void;
 }
 
 /**
@@ -30,19 +30,22 @@ export interface InputDeps {
  * that lever (or uses that tool, or gives that answer); a click on a raft
  * explains its record. The digits 1–9 press the plaques in order.
  */
-export function createInput(d: InputDeps) {
-  const { stage, state, flow, actions } = d;
+export function createInput(deps: InputDeps) {
+  const { stage, state, flow, actions, onHover, plaqueIds } = deps;
 
-  const targetAt = (p: StagePointer): string | null => {
-    const hit = stage.pick(p.clientX, p.clientY);
+  const targetAt = ({ clientX, clientY }: StagePointer): string | null => {
+    const hit = stage.pick(clientX, clientY);
     if (!hit || !shownChain(hit)) return null;
-    const u = hit.userData;
-    return typeof u.plaque === "string" ? u.plaque : typeof u.raft === "string" ? `raft:${u.raft}` : null;
+    const { userData } = hit;
+    return match(userData)
+      .when(() => typeof userData.plaque === "string", () => userData.plaque)
+      .when(() => typeof userData.raft === "string", () => `raft:${userData.raft}`)
+      .otherwise(() => null);
   };
 
   const plaque = (id: string) => {
     if (!flow.idle()) return;
-    d.press(id);
+    deps.press(id);
     const [kind, arg] = id.split(":");
     match(kind)
       .with("move", () => actions.lever(Number(arg)))
@@ -54,31 +57,31 @@ export function createInput(d: InputDeps) {
       .otherwise(() => undefined);
   };
 
-  const tap = (t: string | null) => {
-    if (!t) return;
-    if (t.startsWith("raft:")) return flow.idle() ? actions.raftInfo(t.slice(5) as BankId) : undefined;
-    plaque(t);
+  const tap = (text: string | null) => {
+    if (!text) return;
+    if (text.startsWith("raft:")) return flow.idle() ? actions.raftInfo(text.slice(5) as BankId) : undefined;
+    plaque(text);
   };
 
-  const onPointer = (p: StagePointer) => {
-    if (state.done) return;
-    const t = targetAt(p);
-    match(p.kind)
+  const onPointer = (pointer: StagePointer) => {
+    if (state.isDone) return;
+    const target = targetAt(pointer);
+    match(pointer.kind)
       .with("move", () => {
-        if (t === state.hover) return;
-        state.hover = t;
-        d.onHover();
+        if (target === state.hover) return;
+        state.hover = target;
+        onHover();
       })
-      .with("down", () => tap(t))
+      .with("down", () => tap(target))
       .with("up", () => undefined)
       .exhaustive();
   };
 
   const onKey = (key: string) => {
-    if (state.done) return false;
-    const ids = d.plaqueIds();
+    if (state.isDone) return false;
+    const ids = plaqueIds();
     return match(key)
-      .when((k) => /^[1-9]$/.test(k) && Number(k) <= ids.length, (k) => handled(() => plaque(ids[Number(k) - 1]))())
+      .when((pressedKey) => /^[1-9]$/.test(pressedKey) && Number(pressedKey) <= ids.length, (pressedKey) => handled(() => plaque(ids[Number(pressedKey) - 1]))())
       .otherwise(() => false);
   };
 

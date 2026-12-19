@@ -76,3 +76,6 @@ export function makeTextSprite(text: string, options: TextSpriteOptions = {}) {
   sprite.renderOrder = 5;
   return sprite;
 }
+
+/** The size a label was drawn at, which its maker keeps in `userData.base`; hover effects scale from it. */
+export const baseScaleOf = ({ userData }: THREE.Object3D): THREE.Vector3 => userData.base;

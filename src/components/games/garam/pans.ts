@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { match } from "ts-pattern";
 import { makeRisoMaterial, makeWaterMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { PAN } from "./layout";
@@ -19,17 +20,18 @@ export const SALT = "#f7f4ec";
 export const BRINE_Y = -0.035;
 
 export function makePanKit(palette: GamePalette) {
+  const { gold, soga } = palette;
   return {
     plane: new THREE.PlaneGeometry(PAN, PAN),
     brine: makeWaterMaterial("#2f7f86", "#7fbcb4", 1),
-    lane: makeWaterMaterial(palette.gold, "#f2dc9a", 1),
+    lane: makeWaterMaterial(gold, "#f2dc9a", 1),
     crust: makeRisoMaterial({ color: "#eef0ea", halftone: 0.3, roughness: 0.9 }),
     cone: new THREE.ConeGeometry(0.2, 0.26, 12).translate(0, 0.13, 0),
     salt: makeRisoMaterial({ color: SALT, halftone: 0.2, roughness: 0.95 }),
     pole: new THREE.CylinderGeometry(0.025, 0.03, 0.62, 6),
     cloth: new THREE.BoxGeometry(0.26, 0.16, 0.02),
     wood: makeRisoMaterial({ color: "#6b4426" }),
-    red: makeRisoMaterial({ color: palette.soga, halftone: 0.25 }),
+    red: makeRisoMaterial({ color: soga, halftone: 0.25 }),
   };
 }
 
@@ -37,33 +39,47 @@ export type PanKit = ReturnType<typeof makePanKit>;
 
 /** Mas Hasan's stake: a pole with a red cloth, origin at its foot. */
 export function makeStake(kit: PanKit) {
+  const { wood, red } = kit;
   const flag = new THREE.Group();
-  const pole = shadowed(new THREE.Mesh(kit.pole, kit.wood));
+  const pole = shadowed(new THREE.Mesh(kit.pole, wood));
   pole.position.y = 0.31;
-  const cloth = shadowed(new THREE.Mesh(kit.cloth, kit.red));
+  const cloth = shadowed(new THREE.Mesh(kit.cloth, red));
   cloth.position.set(0.14, 0.52, 0);
   flag.add(pole, cloth);
   return flag;
 }
 
 export interface PanPiece {
-  pan: Pan;
-  group: THREE.Group;
-  brine: THREE.Mesh;
-  setNumber: (k: number | null) => void;
-  setClue: (text: string | null) => void;
-  setLane: (on: boolean) => void;
-  setFlag: (on: boolean) => void;
-  tick: (dt: number) => void;
+  readonly pan: Pan;
+  readonly group: THREE.Group;
+  readonly brine: THREE.Mesh;
+  readonly setNumber: (k: number | null) => void;
+  readonly setClue: (text: string | null) => void;
+  readonly setLane: (isOn: boolean) => void;
+  readonly setFlag: (isOn: boolean) => void;
+  readonly tick: (deltaSeconds: number) => void;
+}
+
+interface PanPieceHeld {
+  number: number | null;
+  num: THREE.Sprite | null;
+  clueText: string | null;
+  clue: THREE.Sprite | null;
+  grow: number;
+  h: number;
+  t: number;
+  isLane: boolean;
 }
 
 export function makePanPiece(pan: Pan, key: string, kit: PanKit, palette: GamePalette, numSize: number): PanPiece {
+  const { ink, paper, nila } = palette;
+  const { plane, cone, salt, crust, lane } = kit;
   const group = new THREE.Group();
-  const brine = pickable(new THREE.Mesh<THREE.PlaneGeometry, THREE.Material>(kit.plane, kit.brine), { pan: key });
+  const brine = pickable(new THREE.Mesh<THREE.PlaneGeometry, THREE.Material>(plane, kit.brine), { pan: key });
   brine.rotation.x = -Math.PI / 2;
   brine.position.y = BRINE_Y;
   brine.receiveShadow = true;
-  const heap = shadowed(new THREE.Mesh(kit.cone, kit.salt));
+  const heap = shadowed(new THREE.Mesh(cone, salt));
   heap.position.set(0.2, BRINE_Y, -0.2);
   heap.scale.set(1, 0.001, 1);
   heap.visible = false;
@@ -71,9 +87,12 @@ export function makePanPiece(pan: Pan, key: string, kit: PanKit, palette: GamePa
   flag.position.set(-0.3, 0, -0.3);
   flag.visible = false;
   group.add(brine, heap, flag);
-  const held = { number: null as number | null, num: null as THREE.Sprite | null, clueText: null as string | null, clue: null as THREE.Sprite | null, grow: 0, h: 0, t: 9, lane: false };
+  const held: PanPieceHeld = { number: null, num: null, clueText: null, clue: null, grow: 0, h: 0, t: 9, isLane: false };
   /** Raked: white crust; in the lane being raked: gold water; otherwise brine. */
-  const paint = () => (brine.material = held.number !== null ? kit.crust : held.lane ? kit.lane : kit.brine);
+  const paint = () => (brine.material = match(held)
+    .when(() => held.number !== null, () => crust)
+    .when(() => held.isLane, () => lane)
+    .otherwise(() => kit.brine));
 
   const setNumber = (k: number | null) => {
     if (k === held.number) return;
@@ -88,10 +107,10 @@ export function makePanPiece(pan: Pan, key: string, kit: PanKit, palette: GamePa
       return heap.scale.set(1, 0.001, 1);
     }
     held.t = 0;
-    const s = label(String(k), { color: palette.ink, background: palette.paper, border: palette.ink, size: numSize });
-    s.position.y = NUM_Y;
-    held.num = s;
-    group.add(s);
+    const sprite = label(String(k), { color: ink, background: paper, border: ink, size: numSize });
+    sprite.position.y = NUM_Y;
+    held.num = sprite;
+    group.add(sprite);
   };
 
   const setClue = (text: string | null) => {
@@ -100,16 +119,16 @@ export function makePanPiece(pan: Pan, key: string, kit: PanKit, palette: GamePa
     held.clue = null;
     held.clueText = text;
     if (text === null) return;
-    const s = label(text, { color: palette.nila, size: numSize });
-    s.position.y = 0.16;
-    held.clue = s;
-    group.add(s);
+    const sprite = label(text, { color: nila, size: numSize });
+    sprite.position.y = 0.16;
+    held.clue = sprite;
+    group.add(sprite);
   };
 
-  const tick = (dt: number) => {
-    held.t += dt;
+  const tick = (deltaSeconds: number) => {
+    held.t += deltaSeconds;
     const pop = Math.sin(Math.min(held.t * 7, Math.PI)) * 0.35 * Math.exp(-held.t * 3);
-    held.h += (held.grow - held.h) * (1 - Math.exp(-dt * 9));
+    held.h += (held.grow - held.h) * (1 - Math.exp(-deltaSeconds * 9));
     heap.scale.set(1 + pop * 0.4, Math.max(0.001, held.h * (1 + pop)), 1 + pop * 0.4);
   };
 
@@ -119,11 +138,11 @@ export function makePanPiece(pan: Pan, key: string, kit: PanKit, palette: GamePa
     brine,
     setNumber,
     setClue,
-    setLane: (on) => {
-      held.lane = on;
+    setLane: (isOn) => {
+      held.isLane = isOn;
       paint();
     },
-    setFlag: (on) => (flag.visible = on),
+    setFlag: (isOn) => (flag.visible = isOn),
     tick,
   };
 }

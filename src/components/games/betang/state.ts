@@ -5,25 +5,25 @@ import type { Labels, Spec } from "./types";
 /** Shared session state (kept when the betang is rebuilt for a turned screen), what the pointer can reach, and the HUD. */
 
 export interface Target {
-  tile?: string;
-  slot?: number;
-  start?: boolean;
-  btn?: string;
-  opt?: number;
-  chip?: number;
-  door?: number;
-  stair?: boolean;
+  readonly tile?: string;
+  readonly slot?: number;
+  readonly start?: boolean;
+  readonly btn?: string;
+  readonly opt?: number;
+  readonly chip?: number;
+  readonly door?: number;
+  readonly stair?: boolean;
 }
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.tile === b.tile && a.slot === b.slot && a.start === b.start && a.btn === b.btn && a.opt === b.opt && a.chip === b.chip && a.door === b.door && a.stair === b.stair;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.tile === otherTarget.tile && target.slot === otherTarget.slot && target.start === otherTarget.start && target.btn === otherTarget.btn && target.opt === otherTarget.opt && target.chip === otherTarget.chip && target.door === otherTarget.door && target.stair === otherTarget.stair;
 
 export type Phase = "edit" | "run" | "ask" | "judge";
 
 /** A chip of the roll-call ribbon: the door called at that turn (null: nobody), and how it is marked. */
 export interface Chip {
-  door: number | null;
-  mark: "plain" | "repeat" | "bad";
+  readonly door: number | null;
+  readonly mark: "plain" | "repeat" | "bad";
 }
 
 export interface SessionState {
@@ -42,9 +42,9 @@ export interface SessionState {
   /** Doors called so far in the run (their doors stand open). */
   called: number[];
   /** Question being asked after a good run. */
-  ask: { i: number; options: number[]; answer: number; door: number } | null;
+  ask: { readonly i: number; readonly options: number[]; readonly answer: number; readonly door: number } | null;
   /** The program that passed (asked about). */
-  passed: { start: number | "last" | null; tiles: string[] } | null;
+  passed: { readonly start: number | "last" | null; readonly tiles: string[] } | null;
   /** Failed runs in this round (the round's hint joins the second one). */
   fails: number;
   /** Repeats among the shown turns of the last good run. */
@@ -55,11 +55,11 @@ export interface SessionState {
   mistakes: number;
   over: number;
   hover: Target | null;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
-export const createState = (spec: Spec): SessionState => ({
+export const createState = ({ lamps }: Spec): SessionState => ({
   round: 0,
   phase: "edit",
   program: [],
@@ -73,20 +73,21 @@ export const createState = (spec: Spec): SessionState => ({
   fails: 0,
   repeats: null,
   focus: 0,
-  lamps: spec.lamps,
+  lamps,
   mistakes: 0,
   over: 0,
   hover: null,
-  busy: false,
-  done: false,
+  isBusy: false,
+  isDone: false,
 });
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const r = spec.rounds[state.round];
-  const program = r?.kind === "program" ? r : null;
+  const { rounds } = spec;
+  const round = rounds[state.round];
+  const program = round?.kind === "program" ? round : null;
   return compact([
     { label: labels.hudLamps, value: `${state.lamps}/${spec.lamps}`, tone: state.lamps <= 1 ? "bad" : "default" },
-    { label: labels.hudRound, value: `${Math.min(state.round + 1, spec.rounds.length)}/${spec.rounds.length}` },
+    { label: labels.hudRound, value: `${Math.min(state.round + 1, rounds.length)}/${rounds.length}` },
     program ? { label: labels.hudPieces, value: `${state.program.length}/${program.par}`, tone: state.program.length > program.par ? "warn" : "default" } : null,
     program && state.repeats !== null ? { label: labels.hudRepeats, value: String(state.repeats), tone: state.repeats > 0 && !program.repeatsOk ? "warn" : "default" } : null,
   ] satisfies (HudItem | null)[]);

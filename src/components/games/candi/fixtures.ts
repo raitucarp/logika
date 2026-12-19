@@ -9,15 +9,16 @@ const BASIN = "#8f8a7c";
 
 /** Endless relic spring: a stone basin with its relic hovering above. */
 export function makeSpring(at: Coord, kind: TokenKind, labels: CandiLabels, palette: GamePalette) {
+  const { nila, water } = palette;
   const group = new THREE.Group();
   group.position.set(at.x, 0, at.z);
   const basin = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.2, 18), makeRisoMaterial({ color: BASIN })));
   basin.position.y = 0.1;
-  const pool = new THREE.Mesh(new THREE.CircleGeometry(0.27, 18).rotateX(-Math.PI / 2), makeWaterMaterial(palette.nila, palette.water, 1));
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(0.27, 18).rotateX(-Math.PI / 2), makeWaterMaterial(nila, water, 1));
   pool.position.y = 0.205;
   const relic = makeToken(kind);
   relic.position.y = 0.42;
-  const sign = labelSprite(fill(labels.spring, { x: itemName(labels, kind) }), palette, palette.nila, 0.22, "spring");
+  const sign = labelSprite(fill(labels.spring, { x: itemName(labels, kind) }), palette, nila, 0.22, "spring");
   sign.position.y = 1.0;
   group.add(basin, pool, relic, sign);
   return {
@@ -38,9 +39,9 @@ export function makeExit(at: Coord, labels: CandiLabels, palette: GamePalette) {
   group.position.set(at.x, 0, at.z);
   const gold = { color: palette.gold, halftone: 0.35 };
   const pillars = [-0.42, 0.42].map((x) => {
-    const p = makeBlock(0.16, 1.1, 0.16, gold, 0.04);
-    p.position.set(x, 0, -0.38);
-    return p;
+    const block = makeBlock(0.16, 1.1, 0.16, gold, 0.04);
+    block.position.set(x, 0, -0.38);
+    return block;
   });
   const lintel = makeBlock(1.0, 0.14, 0.2, gold, 0.04);
   lintel.position.set(0, 1.1, -0.38);
@@ -58,10 +59,10 @@ export function makeExit(at: Coord, labels: CandiLabels, palette: GamePalette) {
   marker.visible = false;
   return {
     group,
-    setOpen: (open: boolean, tween: Tweener) => {
-      beam.visible = open;
-      marker.visible = open;
-      void tween.to(slab.position, { y: open ? -0.22 : 0 }, 0.5, EASE.inOutCubic);
+    setOpen: (isOpen: boolean, { to }: Tweener) => {
+      beam.visible = isOpen;
+      marker.visible = isOpen;
+      void to(slab.position, { y: isOpen ? -0.22 : 0 }, 0.5, EASE.inOutCubic);
     },
   };
 }

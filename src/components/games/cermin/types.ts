@@ -12,116 +12,116 @@ export type Tile = [number, number];
  * Cabinets carry the tag `"lemari"`.
  */
 export type Pred =
-  | { tag: string }
-  | { self: true }
-  | { holds: string }
-  | { heldBy: string }
-  | { empty: true }
-  | { is: string[] }
-  | { not: Pred }
-  | { and: Pred[] }
-  | { or: Pred[] };
+  | { readonly tag: string }
+  | { readonly self: true }
+  | { readonly holds: string }
+  | { readonly heldBy: string }
+  | { readonly empty: true }
+  | { readonly is: string[] }
+  | { readonly not: Pred }
+  | { readonly and: Pred[] }
+  | { readonly or: Pred[] };
 
 /** A cabinet's rule: it holds exactly the things x with φ(x) (only those inside the hall when `inHall`). */
 export interface RuleSpec {
-  pred: Pred;
-  inHall?: boolean;
+  readonly pred: Pred;
+  readonly inHall?: boolean;
 }
 
 export interface CabinetSpec {
-  id: string;
+  readonly id: string;
   /** In-world name (Unicode), e.g. "K". */
-  name: string;
+  readonly name: string;
   /** KaTeX name for explanations (defaults to `name`). */
-  tex?: string;
+  readonly tex?: string;
   /** Plaque above the cabinet, name included, e.g. "K = {x | x rempah}". */
-  sign: string;
-  at: Tile;
+  readonly sign: string;
+  readonly at: Tile;
   /** Without a rule the cabinet is a plain one whose contents are fixed. */
-  rule?: RuleSpec;
+  readonly rule?: RuleSpec;
   /** Starting catalogue cords (ids of things the cabinet holds). */
-  contents?: string[];
+  readonly contents?: string[];
   /** Can be carried to an empty pedestal. */
-  movable?: boolean;
+  readonly movable?: boolean;
   /** Paradoxical only where it stands: declaring it impossible gives a hint instead. */
-  rescue?: boolean;
+  readonly rescue?: boolean;
 }
 
 export interface ItemSpec {
-  id: string;
-  kind: TokenKind;
+  readonly id: string;
+  readonly kind: TokenKind;
   /** In-world name, also used in explanations. */
-  name: string;
-  tags: string[];
-  at: Tile;
+  readonly name: string;
+  readonly tags: string[];
+  readonly at: Tile;
 }
 
 export interface HallSpec {
   /** Unicode and KaTeX name of the hall, e.g. "A". */
-  name: string;
+  readonly name: string;
   /** Inclusive tile corners of the carpeted hall. */
-  from: Tile;
-  to: Tile;
+  readonly from: Tile;
+  readonly to: Tile;
 }
 
 export interface Spec {
   /** Floor tiles `[cols, rows]`. */
-  size: Tile;
-  cabinets: CabinetSpec[];
-  items: ItemSpec[];
-  hall?: HallSpec;
+  readonly size: Tile;
+  readonly cabinets: CabinetSpec[];
+  readonly items: ItemSpec[];
+  readonly hall?: HallSpec;
   /** Empty pedestals movable cabinets may be carried to. */
-  spots?: Tile[];
+  readonly spots?: Tile[];
   /** Tile of the consistency lamp and of the "impossible" stone. */
-  lamp: Tile;
-  stone: Tile;
+  readonly lamp: Tile;
+  readonly stone: Tile;
   /** Lamp oil: every failed check or wrong "impossible" costs one. */
-  checks: number;
+  readonly checks: number;
   /** Moves allowed for three stars (together with no mistakes). */
-  parMoves: number;
+  readonly parMoves: number;
 }
 
 export interface Labels {
-  hudChecks: string;
-  hudMoves: string;
-  hudFixed: string;
-  hudEditing: string;
-  none: string;
-  emptySet: string;
-  or: string;
-  checkSign: string;
-  stoneSign: string;
-  hallSign: string;
-  serambiSign: string;
-  okMark: string;
-  badMark: string;
-  goneMark: string;
-  whereHall: string;
-  whereOut: string;
-  toastSelect: string;
-  toastLocked: string;
-  toastPickFirst: string;
-  toastAdd: string;
-  toastRemove: string;
-  toastSelfIn: string;
-  toastSelfOut: string;
-  toastMoved: string;
-  toastNotMovable: string;
-  toastStoneNeedPick: string;
-  toastDeclared: string;
-  toastDeclareWrong: string;
-  toastDeclarePlain: string;
-  toastRescue: string;
-  whyMissing: string;
-  whyExtra: string;
-  whyMissingSelf: string;
-  whyExtraSelf: string;
-  whyOutside: string;
-  whyParadoxIn: string;
-  whyParadoxOut: string;
-  floatParadoxIn: string;
-  floatParadoxOut: string;
-  winNote: string;
-  winNoteFirst: string;
-  loseReason: string;
+  readonly hudChecks: string;
+  readonly hudMoves: string;
+  readonly hudFixed: string;
+  readonly hudEditing: string;
+  readonly none: string;
+  readonly emptySet: string;
+  readonly or: string;
+  readonly checkSign: string;
+  readonly stoneSign: string;
+  readonly hallSign: string;
+  readonly serambiSign: string;
+  readonly okMark: string;
+  readonly badMark: string;
+  readonly goneMark: string;
+  readonly whereHall: string;
+  readonly whereOut: string;
+  readonly toastSelect: string;
+  readonly toastLocked: string;
+  readonly toastPickFirst: string;
+  readonly toastAdd: string;
+  readonly toastRemove: string;
+  readonly toastSelfIn: string;
+  readonly toastSelfOut: string;
+  readonly toastMoved: string;
+  readonly toastNotMovable: string;
+  readonly toastStoneNeedPick: string;
+  readonly toastDeclared: string;
+  readonly toastDeclareWrong: string;
+  readonly toastDeclarePlain: string;
+  readonly toastRescue: string;
+  readonly whyMissing: string;
+  readonly whyExtra: string;
+  readonly whyMissingSelf: string;
+  readonly whyExtraSelf: string;
+  readonly whyOutside: string;
+  readonly whyParadoxIn: string;
+  readonly whyParadoxOut: string;
+  readonly floatParadoxIn: string;
+  readonly floatParadoxOut: string;
+  readonly winNote: string;
+  readonly winNoteFirst: string;
+  readonly loseReason: string;
 }

@@ -1,5 +1,6 @@
 import type * as THREE from "three";
 import { flatMap, map, max, min } from "lodash-es";
+import { match } from "ts-pattern";
 import type { IsoStage } from "../engine";
 import { groundAt, toScreen } from "./layout";
 
@@ -16,20 +17,23 @@ const MARGIN = 0.15;
 const FOOT_PX = 52;
 
 /** HUD band height in CSS px for a canvas size. */
-const hudPx = (w: number, h: number) => (w < 500 ? 108 : w / h < TALL ? 84 : 96);
+const hudPx = (width: number, height: number) => match(width)
+  .when(() => width < 500, () => 108)
+  .when(() => width / height < TALL, () => 84)
+  .otherwise(() => 96);
 
 export interface Box {
-  sx0: number;
-  sx1: number;
-  sy0: number;
-  sy1: number;
+  readonly sx0: number;
+  readonly sx1: number;
+  readonly sy0: number;
+  readonly sy1: number;
 }
 
 export function screenBox(points: THREE.Vector3[], sprites: THREE.Sprite[]): Box {
-  const pts = map(points, (p) => toScreen(p.x, p.y, p.z));
-  const spr = flatMap(sprites, (s) => {
-    const c = toScreen(s.position.x, s.position.y, s.position.z);
-    const [hw, hh] = [s.scale.x / 2, s.scale.y / 2];
+  const pts = map(points, ({ x, y, z }) => toScreen(x, y, z));
+  const spr = flatMap(sprites, ({ position, scale }) => {
+    const c = toScreen(position.x, position.y, position.z);
+    const [hw, hh] = [scale.x / 2, scale.y / 2];
     return [
       { sx: c.sx - hw, sy: c.sy - hh },
       { sx: c.sx + hw, sy: c.sy + hh },
@@ -49,28 +53,30 @@ export function screenBox(points: THREE.Vector3[], sprites: THREE.Sprite[]): Box
  * canvas centre, the half height to hand to the stage, the half height the
  * camera really shows (`seen`, screen units) and the CSS px per unit.
  */
-export function frameView(box: Box, w: number, h: number) {
-  const aspect = w / h;
-  const [hud, foot] = [hudPx(w, h) / h, FOOT_PX / h];
-  const halfW = (box.sx1 - box.sx0) / 2 + MARGIN;
-  const halfH = (box.sy1 - box.sy0 + 2 * MARGIN) / (1 - hud - foot) / 2;
+export function frameView(box: Box, width: number, height: number) {
+  const { sx1, sx0, sy1, sy0 } = box;
+  const aspect = width / height;
+  const [hud, foot] = [hudPx(width, height) / height, FOOT_PX / height];
+  const halfW = (sx1 - sx0) / 2 + MARGIN;
+  const halfH = (sy1 - sy0 + 2 * MARGIN) / (1 - hud - foot) / 2;
   const seen = Math.max(halfH, halfW / aspect);
-  const sx = (box.sx0 + box.sx1) / 2;
+  const sx = (sx0 + sx1) / 2;
   // The box sits centred between the HUD band and the buttons.
-  const sy = (box.sy0 + box.sy1) / 2 + seen * (hud - foot);
+  const sy = (sy0 + sy1) / 2 + seen * (hud - foot);
   const half = aspect < TALL ? (seen * aspect) / 1.25 : seen;
-  return { sx, sy, seen, half, ppu: h / (2 * seen), center: groundAt(sx, sy) };
+  return { sx, sy, seen, half, ppu: height / (2 * seen), center: groundAt(sx, sy) };
 }
 
 /** Keeps the stage framed; call `fit()` every frame (it only re-arranges and re-frames when the canvas size changes). */
-export function createFramer(stage: IsoStage, arrange: (w: number, h: number) => Box) {
+export function createFramer(stage: IsoStage, arrange: (width: number, height: number) => Box) {
+  const { canvas, setView } = stage;
   const seen = { w: 0, h: 0 };
   const fit = () => {
-    const { clientWidth: w, clientHeight: h } = stage.canvas;
+    const { clientWidth: w, clientHeight: h } = canvas;
     if (w < 1 || h < 1 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1)) return;
     Object.assign(seen, { w, h });
     const view = frameView(arrange(w, h), w, h);
-    stage.setView({ x: view.center.x, z: view.center.z }, view.half);
+    setView({ x: view.center.x, z: view.center.z }, view.half);
   };
   return { fit };
 }

@@ -45,12 +45,12 @@ export const project = (proj: Proj, x: number, y: number, z: number) =>
     .exhaustive();
 
 /** Grid step that moves one way on screen: keys follow the screen in the turned views. */
-export const turnStep = (proj: Proj, dir: { x: number; z: number }) => (proj === 1 ? { x: -dir.z, z: dir.x } : dir);
+export const turnStep = (proj: Proj, direction: { readonly x: number; readonly z: number }) => (proj === 1 ? { x: -direction.z, z: direction.x } : direction);
 
 export interface Anchor {
-  x: number;
-  z: number;
-  kind: LookKind;
+  readonly x: number;
+  readonly z: number;
+  readonly kind: LookKind;
 }
 
 /**
@@ -68,7 +68,7 @@ export function anchorsOf(rows: string[], trays: boolean[]): Anchor[] {
       .with("X", () => "exit" as const)
       .with("A", () => altarKind(c))
       .otherwise(() => "floor" as const);
-  return map(filter(cells, (c) => !includes(SOLID, c.ch)), (c) => ({ x: c.x, z: c.z, kind: kindOf(c) }));
+  return map(filter(cells, ({ ch }) => !includes(SOLID, ch)), (cell) => ({ x: cell.x, z: cell.z, kind: kindOf(cell) }));
 }
 
 /** Courtyards with more trays than this name the relics on tray labels by one letter. */

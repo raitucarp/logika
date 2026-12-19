@@ -14,28 +14,29 @@ import { label } from "./sprites";
  */
 
 export interface Bounds {
-  x0: number;
-  x1: number;
-  z0: number;
-  z1: number;
+  readonly x0: number;
+  readonly x1: number;
+  readonly z0: number;
+  readonly z1: number;
   /** Where Uli stands along the back edge. */
-  uliX: number;
+  readonly uliX: number;
 }
 
 const DECK = "#c8a476";
 const WOOD = "#8a5a36";
 const HULL = "#e9e2d2";
 
-function ferry(palette: GamePalette, name: string, tagged: boolean) {
+function ferry(palette: GamePalette, name: string, hasTag: boolean) {
+  const { soga, nila, paper } = palette;
   const group = new THREE.Group();
   const hull = makeBlock(2.2, 0.34, 0.8, { color: HULL, halftone: 0.35 }, 0.3);
-  const stripe = makeBlock(2.24, 0.08, 0.84, { color: palette.soga, halftone: 0.2 }, 0.04);
+  const stripe = makeBlock(2.24, 0.08, 0.84, { color: soga, halftone: 0.2 }, 0.04);
   stripe.position.y = 0.26;
-  const cabin = makeBlock(1.1, 0.42, 0.6, { color: palette.nila, halftone: 0.35 }, 0.08);
+  const cabin = makeBlock(1.1, 0.42, 0.6, { color: nila, halftone: 0.35 }, 0.08);
   cabin.position.set(-0.2, 0.36, 0);
-  const tag = label(name, { color: palette.paper, background: palette.nila, size: 0.26 });
+  const tag = label(name, { color: paper, background: nila, size: 0.26 });
   tag.position.y = 1.15;
-  tag.visible = tagged;
+  tag.visible = hasTag;
   group.add(hull, stripe, cabin, tag);
   return group;
 }
@@ -50,16 +51,17 @@ function post(palette: GamePalette) {
   return group;
 }
 
-export function buildScenery(b: Bounds, palette: GamePalette, ferryName: string, tagged: boolean) {
+export function buildScenery(bounds: Bounds, palette: GamePalette, ferryName: string, hasTag: boolean) {
+  const { nila, sage, clay, soga, paper, gold } = palette;
   const group = new THREE.Group();
   group.userData.noFrame = true;
-  const { x0, x1, z0, z1 } = b;
+  const { x0, x1, z0, z1, uliX } = bounds;
   const deck = makeBlock(x1 - x0, 0.3, z1 - z0, { color: DECK, halftone: 0.35, hasGrid: true, gridColor: WOOD }, 0.1);
   deck.position.set((x0 + x1) / 2, -0.62, (z0 + z1) / 2);
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), makeWaterMaterial(palette.nila, palette.water, 0.95));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), makeWaterMaterial(nila, palette.water, 0.95));
   water.rotation.x = -Math.PI / 2;
   water.position.set((x0 + x1) / 2, -0.7, z0 - 8);
-  const boat = ferry(palette, ferryName, tagged);
+  const boat = ferry(palette, ferryName, hasTag);
   boat.position.set(x0 + 2.4, -0.62, z0 - 2.2);
   const posts = map(
     [
@@ -67,9 +69,9 @@ export function buildScenery(b: Bounds, palette: GamePalette, ferryName: string,
       [x1 - 0.3, z0 + 0.3],
     ],
     ([x, z]) => {
-      const p = post(palette);
-      p.position.set(x, FLOOR, z);
-      return p;
+      const group = post(palette);
+      group.position.set(x, FLOOR, z);
+      return group;
     }
   );
   const trees = map(
@@ -79,18 +81,18 @@ export function buildScenery(b: Bounds, palette: GamePalette, ferryName: string,
       [x0 - 0.9, z0 - 0.2, 1.45],
     ],
     ([x, z, h]) => {
-      const t = makeTree(palette.sage, palette.clay, h);
-      t.position.set(x, -0.7, z);
-      return t;
+      const tree = makeTree(sage, clay, h);
+      tree.position.set(x, -0.7, z);
+      return tree;
     }
   );
-  const ompung = makeFigure(palette.soga, palette.paper);
+  const ompung = makeFigure(soga, paper);
   ompung.position.set(x0 + 0.25, FLOOR, z1 - 1.6);
-  const uli = makeFigure(palette.nila, palette.gold);
+  const uli = makeFigure(nila, gold);
   uli.scale.setScalar(0.82);
-  uli.position.set(b.uliX, FLOOR, z0 + 0.65);
+  uli.position.set(uliX, FLOOR, z0 + 0.65);
   group.add(deck, water, boat, ompung, uli, ...posts, ...trees);
-  group.traverse((o) => (o.userData.noFrame = true));
+  group.traverse(({ userData }) => (userData.noFrame = true));
 
   const tick = (elapsed: number) => {
     boat.position.y = -0.62 + Math.sin(elapsed * 1.3) * 0.05;

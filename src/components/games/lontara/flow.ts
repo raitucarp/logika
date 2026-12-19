@@ -10,48 +10,48 @@ import { fill, introText } from "./text";
 import type { Labels, Spec } from "./types";
 
 export interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: Scene;
-  state: SessionState;
-  infos: RoundInfo[];
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: Scene;
+  readonly state: SessionState;
+  readonly infos: RoundInfo[];
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
 /** Letters one after another, the tide, the ink that mistakes spill, and how a level ends. */
-export function createFlow(d: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, infos, emit } = d;
+export function createFlow(deps: FlowDeps) {
+  const { stage, tween, spec, labels, scene, state, infos, emit, refresh, alive } = deps;
   const { palette } = stage;
   const info = () => infos[state.round] ?? infos[0];
   const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
   const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
   const sync = () => {
     hud();
-    d.refresh();
+    refresh();
   };
-  const idle = () => !state.busy && !state.done;
+  const idle = () => !state.isBusy && !state.isDone;
   const deskTop = () => scene.site.localToWorld(scene.desk.group.position.clone().setY(1.9));
 
   const lose = async (reason: string, wait = 1.4) => {
-    if (state.done) return;
-    state.done = true;
+    if (state.isDone) return;
+    state.isDone = true;
     sync();
     await tween.wait(wait);
-    if (d.alive()) emit({ type: "lose", reason });
+    if (alive()) emit({ type: "lose", reason });
   };
 
-  const openRound = (i: number) => {
-    const r = infos[i];
-    const dict = dictFor(r.spec, state.dict);
-    const fewest = canBeDone(r, dict) ? par(r.table, r.demand, dict) : 0;
-    Object.assign(state, { round: i, dict, before: { ...dict }, par: fewest, entries: 0, selected: null, hover: null, flash: null, busy: false, tide: spec.tide ?? null });
-    scene.setRound(r);
+  const openRound = (index: number) => {
+    const info = infos[index];
+    const dict = dictFor(info.spec, state.dict);
+    const fewest = canBeDone(info, dict) ? par(info.table, info.demand, dict) : 0;
+    Object.assign(state, { round: index, dict, before: { ...dict }, par: fewest, entries: 0, selected: null, hover: null, flash: null, isBusy: false, tide: spec.tide ?? null });
+    scene.setRound(info);
     sync();
-    toast(introText(r, labels), "info");
+    toast(introText(info, labels), "info");
   };
 
   /** A drop of ink is spilled: a failed test, a wrong verdict or a missed tide. */
@@ -65,7 +65,7 @@ export function createFlow(d: FlowDeps) {
   };
 
   const win = () => {
-    state.done = true;
+    state.isDone = true;
     sync();
     emit({
       type: "win",
@@ -76,24 +76,24 @@ export function createFlow(d: FlowDeps) {
 
   /** The letter is done: celebrate, keep its dictionary, then the next letter comes or the level is won. */
   const finish = async (text: string, flash: Flash) => {
-    Object.assign(state, { busy: true, selected: null, passed: { ...state.dict }, extra: state.extra + Math.max(0, state.entries - state.par), flash });
+    Object.assign(state, { isBusy: true, selected: null, passed: { ...state.dict }, extra: state.extra + Math.max(0, state.entries - state.par), flash });
     burst(stage, deskTop(), palette.gold, 26);
     floatText(stage, deskTop(), labels.floatDone, palette.sage);
     toast(text, "good");
     sync();
-    const more = state.round + 1 < infos.length;
-    await tween.wait(more ? 2.2 : 1.2);
-    if (!d.alive() || state.done) return;
-    if (more) return openRound(state.round + 1);
+    const hasMore = state.round + 1 < infos.length;
+    await tween.wait(hasMore ? 2.2 : 1.2);
+    if (!alive() || state.isDone) return;
+    if (hasMore) return openRound(state.round + 1);
     win();
   };
 
   /** The tide turns on letters in a hurry: when it runs out a drop is spilled and the tide comes round again. */
-  const tickTide = (dt: number) => {
+  const tickTide = (deltaSeconds: number) => {
     if (state.tide === null || !spec.tide) return scene.desk.setTide(null);
     if (!idle()) return;
     const before = ceil(state.tide);
-    state.tide = Math.max(0, state.tide - dt);
+    state.tide = Math.max(0, state.tide - deltaSeconds);
     scene.desk.setTide(state.tide / spec.tide);
     if (ceil(state.tide) !== before) hud();
     if (state.tide > 0) return;
@@ -102,7 +102,7 @@ export function createFlow(d: FlowDeps) {
   };
 
   /** Where floating text about a piece rises (site frame → world). */
-  const floatAt = (text: string, p: THREE.Vector3 | null) => floatText(stage, scene.site.localToWorld((p ?? new THREE.Vector3()).clone().setY(1.3)), text, palette.sage);
+  const floatAt = (text: string, point: THREE.Vector3 | null) => floatText(stage, scene.site.localToWorld((point ?? new THREE.Vector3()).clone().setY(1.3)), text, palette.sage);
 
   return { toast, hud, sync, info, idle, openRound, spill, finish, lose, tickTide, floatAt };
 }

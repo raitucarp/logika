@@ -5,6 +5,7 @@
 
 /** The two scribes and their mirror-image filing codes. */
 export type Coding = "kiri" | "kanan";
+export const CODINGS: Coding[] = ["kiri", "kanan"];
 
 /** Places a box (or a proposal) can be sent to. */
 export type Station = Coding | "both" | "tolak" | "terima";
@@ -13,64 +14,64 @@ export type Station = Coding | "both" | "tolak" | "terima";
 export type Rel = "lt" | "le" | "in";
 
 export interface ObjectSpec {
-  id: string;
+  readonly id: string;
   /** In-world name (Unicode), e.g. "2" or "A". */
-  name: string;
-  look: "kepeng" | "bakul" | "pala";
+  readonly name: string;
+  readonly look: "kepeng" | "bakul" | "pala";
   /** Number value (for < and ≤). */
-  value?: number;
+  readonly value?: number;
   /** Ids of the things this object holds (for ∈). */
-  members?: string[];
+  readonly members?: string[];
   /** Hover explanation, e.g. "A = {pala}". */
-  note?: string;
+  readonly note?: string;
 }
 
 export interface ArchiveSpec {
   /** Unicode name of the archive set, e.g. "R". */
-  name: string;
+  readonly name: string;
   /** Plaque on the chest, e.g. "R = {⟨n,m⟩ | n < m}". */
-  sign: string;
+  readonly sign: string;
   /** What the archive keeps; without it the archive keeps any message. */
-  rel?: Rel;
+  readonly rel?: Rel;
   /** Objects the relation is restricted to. */
-  over?: string[];
+  readonly over?: string[];
 }
 
 export interface TileSpec {
-  id: string;
+  readonly id: string;
   /** Unicode text; predicates show their empty places, e.g. "_ ∈ _". */
-  text: string;
-  kind: "name" | "pred";
-  note?: string;
+  readonly text: string;
+  readonly kind: "name" | "pred";
+  readonly note?: string;
 }
 
 export type Pair = [string, string];
 
 export type TaskSpec =
-  | { kind: "pack"; pair: Pair; to: Coding }
-  | { kind: "unpack"; pair: Pair; from: Coding }
-  | { kind: "sort"; box: string[][] }
-  | { kind: "judge"; text: string; verdict: "terima" | "tolak"; why: string; chain?: string[] }
-  | { kind: "argue"; ask: string; accept: string[][]; ok: string; why?: Record<string, string> };
+  | { readonly kind: "pack"; readonly pair: Pair; readonly to: Coding }
+  | { readonly kind: "unpack"; readonly pair: Pair; readonly from: Coding }
+  | { readonly kind: "sort"; readonly box: string[][] }
+  | { readonly kind: "judge"; readonly text: string; readonly verdict: "terima" | "tolak"; readonly why: string; readonly chain?: string[] }
+  | { readonly kind: "argue"; readonly ask: string; readonly accept: string[][]; readonly ok: string; readonly why?: Record<string, string> };
 
 export type TaskKind = TaskSpec["kind"];
 
 export interface Spec {
   /** Tokens on the tray (packing and reading). */
-  objects: ObjectSpec[];
-  archives: Partial<Record<Coding, ArchiveSpec>>;
+  readonly objects: ObjectSpec[];
+  readonly archives: Partial<Record<Coding, ArchiveSpec>>;
   /** Show the "R & S" bench for boxes both archives keep. */
-  bench?: boolean;
+  readonly bench?: boolean;
   /** Show the ornate "chest of all memberships". */
-  grand?: boolean;
-  tiles?: TileSpec[];
-  tasks: TaskSpec[];
+  readonly grand?: boolean;
+  readonly tiles?: TileSpec[];
+  readonly tasks: TaskSpec[];
   /** Mistakes allowed before the elders lose trust. */
-  trust: number;
+  readonly trust: number;
   /** Incense: seconds before the session ends. */
-  seconds: number;
+  readonly seconds: number;
   /** Finish within this many seconds (and without mistakes) for three stars. */
-  parSeconds: number;
+  readonly parSeconds: number;
 }
 
 export type { Labels } from "./labels";

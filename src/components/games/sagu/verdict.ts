@@ -13,33 +13,40 @@ import type { Labels, MakeOrder, Need } from "./types";
  */
 
 /** Why a make order's composition is not defined for its batch ("" when it is). */
-export function undefinedWhy(labels: Labels, stations: Stations, o: MakeOrder) {
-  const r = runRoute(stations, routeOf(o.chain), o.from);
-  if (!r.jam) return "";
-  const vars = { st: nameOf(stations, r.jam), dom: domainText(labels, stations, r.jam), chain: chainText(stations, o.chain), x: itemText(labels, o.from) };
-  const first = r.steps.length === 1;
-  return fill(first ? labels.whyUndefinedFirst : labels.whyUndefined, { ...vars, v: itemText(labels, r.steps[r.steps.length - 1]?.from ?? o.from) });
+export function undefinedWhy(labels: Labels, stations: Stations, makeOrder: MakeOrder) {
+  const { chain, from } = makeOrder;
+  const runResult = runRoute(stations, routeOf(chain), from);
+  if (!runResult.jam) return "";
+  const vars = { st: nameOf(stations, runResult.jam), dom: domainText(labels, stations, runResult.jam), chain: chainText(stations, chain), x: itemText(labels, from) };
+  const isFirst = runResult.steps.length === 1;
+  return fill(isFirst ? labels.whyUndefinedFirst : labels.whyUndefined, { ...vars, v: itemText(labels, runResult.steps[runResult.steps.length - 1]?.from ?? from) });
 }
 
 /** A jam explained: the batch's value is not in the station's daerah asal. */
-export function jamWhy(labels: Labels, stations: Stations, c: Carried, first: boolean) {
-  const vars = { st: nameOf(stations, c.jam ?? ""), dom: domainText(labels, stations, c.jam ?? ""), v: itemText(labels, c.at) };
-  return fill(first ? labels.jamFirst : labels.jamWhy, vars);
+export function jamWhy(labels: Labels, stations: Stations, carried: Carried, isCurrentlyFirst: boolean) {
+  const vars = { st: nameOf(stations, carried.jam ?? ""), dom: domainText(labels, stations, carried.jam ?? ""), v: itemText(labels, carried.at) };
+  return fill(isCurrentlyFirst ? labels.jamFirst : labels.jamWhy, vars);
 }
 
 /** Nelson's mistake: the line was laid in the written order (left to right). */
-export const nelsonWhy = (labels: Labels, stations: Stations, o: MakeOrder, route: string[]) =>
-  o.chain.length > 1 && isEqual(route, o.chain)
-    ? ` ${fill(labels.nelsonWhy, { chain: chainText(stations, o.chain), first: nameOf(stations, o.chain[o.chain.length - 1]), last: nameOf(stations, o.chain[0]) })}`
+export const nelsonWhy = ({ nelsonWhy }: Labels, stations: Stations, { chain }: MakeOrder, route: string[]) =>
+  chain.length > 1 && isEqual(route, chain)
+    ? ` ${fill(nelsonWhy, { chain: chainText(stations, chain), first: nameOf(stations, chain[chain.length - 1]), last: nameOf(stations, chain[0]) })}`
     : "";
 
 /** Why a two-station line keeps (or breaks) a need, read from the kinds of its stations. */
-export function kindWhy(labels: Labels, stations: Stations, route: string[], need: Need, ok: boolean) {
+export function kindWhy(labels: Labels, stations: Stations, route: string[], need: Need, isOk: boolean) {
   const [f, g] = map(route, (id) => stations[id]);
   if (route.length !== 2 || !f || !g) return "";
   const vars = { f: f.name, g: g.name };
-  const sep = ok ? (isInjective(f) && isInjective(g) ? labels.whyBothInj : "") : !isInjective(f) ? labels.whyFInj : labels.whyGInj;
-  const cov = ok ? (isSurjective(f) && isSurjective(g) ? labels.whyBothSurj : "") : !isSurjective(g) ? labels.whyGSurj : labels.whyFSurj;
+  const sep = match(isOk)
+    .when(() => isOk, () => isInjective(f) && isInjective(g) ? labels.whyBothInj : "")
+    .when(() => !isInjective(f), () => labels.whyFInj)
+    .otherwise(() => labels.whyGInj);
+  const cov = match(isOk)
+    .when(() => isOk, () => isSurjective(f) && isSurjective(g) ? labels.whyBothSurj : "")
+    .when(() => !isSurjective(g), () => labels.whyGSurj)
+    .otherwise(() => labels.whyFSurj);
   return fill(
     match(need)
       .with("separate", () => sep)
@@ -52,15 +59,15 @@ export function kindWhy(labels: Labels, stations: Stations, route: string[], nee
 
 /** The verdict on a line order's pots (null when the need is kept). */
 export function lineFault(labels: Labels, stations: Stations, route: string[], need: Need, pots: string[], outs: Carried[]): string | null {
-  const jammed = find(outs, (c) => c.jam !== null);
+  const jammed = find(outs, ({ jam }) => jam !== null);
   if (jammed) return jamWhy(labels, stations, jammed, jammed.at === jammed.from);
-  const stray = find(outs, (c) => !includes(pots, c.value));
+  const stray = find(outs, ({ value }) => !includes(pots, value));
   if (stray) return fill(labels.lineNotPot, { v: itemText(labels, stray.value ?? ""), pots: listOf(labels, pots) });
   const counts = countBy(outs, "value");
-  const merged = find(keys(counts), (p) => counts[p] > 1);
-  const missing = difference(pots, uniq(map(outs, (c) => c.value ?? "")));
+  const merged = find(keys(counts), (key) => counts[key] > 1);
+  const missing = difference(pots, uniq(map(outs, ({ value }) => value ?? "")));
   const why = kindWhy(labels, stations, route, need, false);
-  if (merged && need !== "cover") return fill(labels.lineMerged, { list: listOf(labels, map(filter(outs, (c) => c.value === merged), "from")), pot: merged, why });
+  if (merged && need !== "cover") return fill(labels.lineMerged, { list: listOf(labels, map(filter(outs, ({ value }) => value === merged), "from")), pot: merged, why });
   if (missing.length && need !== "separate") return fill(labels.lineMissing, { list: listOf(labels, missing), why });
   return null;
 }

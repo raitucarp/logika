@@ -16,28 +16,31 @@ import { wordsOf } from "./words";
  * glowing Hitung button while Amaq Jamil offers) and the hover ring.
  */
 export function createView(labels: Labels, scene: Scene) {
-  const { palette } = scene;
+  const { farAsk, crossMark, listJoin, skipMark } = labels;
+  const { palette, layer, where, ropes } = scene;
 
-  const partnerText = (p: Probe | null, buffer: string) =>
-    p === null
-      ? buffer === "" ? labels.farAsk : buffer
-      : match(p)
-          .with({ kind: "ok" }, (q) => num(q.n))
-          .with({ kind: "keluar" }, (q) => `${num(q.n)} ${labels.crossMark}`)
-          .with({ kind: "kosong" }, () => labels.crossMark)
-          .with({ kind: "ganda" }, (q) => join(map(q.ns, num), labels.listJoin))
-          .exhaustive();
+  const partnerText = (probe: Probe | null, buffer: string) =>
+    match(probe)
+      .with(null, () => (buffer === "" ? farAsk : buffer))
+      .with({ kind: "ok" }, ({ n }) => num(n))
+      .with({ kind: "keluar" }, ({ n }) => `${num(n)} ${crossMark}`)
+      .with({ kind: "kosong" }, () => crossMark)
+      .with({ kind: "ganda" }, ({ ns }) => join(map(ns, num), listJoin))
+      .exhaustive();
 
   /** Which number each row's far slot shows (null: hidden), and which visible items are lit. */
-  const farState = (step: Step, state: SessionState) => {
-    const far = state.far;
-    if (step.kind !== "aturan" || !far) return { texts: [null, null] as (string | null)[], lit: [] as string[] };
+  const farState = ({ kind }: Step, state: SessionState) => {
+    const { far } = state;
+    if (kind !== "aturan" || !far) return { texts: [null, null], lit: [] };
     const asked = far.side === "top" ? 0 : 1;
-    const seen = (row: number, n: number) => !!scene.layer.rows[row]?.byId.get(String(n));
-    const p = far.probe;
-    const other = p?.kind === "ok" ? p.n : null;
+    const seen = (row: number, n: number) => !!layer.rows[row]?.byId.get(String(n));
+    const { probe } = far;
+    const other = probe?.kind === "ok" ? probe.n : null;
     const texts = [0, 1].map((row) =>
-      row === asked ? (seen(row, far.n) ? null : num(far.n)) : other !== null && seen(row, other) ? null : partnerText(p, state.buffer)
+      match(row)
+        .when(() => row === asked, () => seen(row, far.n) ? null : num(far.n))
+        .when(() => other !== null && seen(row, other), () => null)
+        .otherwise(() => partnerText(probe, state.buffer))
     );
     return { texts, lit: [`${asked}:${far.n}`, ...(other !== null ? [`${1 - asked}:${other}`] : [])] };
   };
@@ -51,49 +54,55 @@ export function createView(labels: Labels, scene: Scene) {
     if (includes(lit, key)) return palette.gold;
     const card = step.kind === "aturan" && state.card !== null ? step.cards[state.card] : null;
     if (!card || step.kind !== "aturan") return null;
-    const p = row === 0 ? forward(card.rule, step.rows[1].set, Number(id)) : backward(card.rule, step.rows[0].set, Number(id));
-    return p.kind === "ok" ? null : palette.soga;
+    const probe = row === 0 ? forward(card.rule, step.rows[1].set, Number(id)) : backward(card.rule, step.rows[0].set, Number(id));
+    return probe.kind === "ok" ? null : palette.soga;
   };
 
   /** ↺ on a repeated list entry whose member already has a rope through another entry. */
   const skipped = (step: Step, state: SessionState, row: number, id: string) => {
     if (step.kind === "aturan" || row !== 0) return false;
-    const r = step.rows[0];
-    const m = memberOf(r, id);
-    return !!r.items.find((i) => i.id === id)?.of && some(state.links, (l) => l.up === 0 && l.a !== id && memberOf(r, l.a) === m);
+    const currentRow = step.rows[0];
+    const member = memberOf(currentRow, id);
+    return !!currentRow.items.find((item) => item.id === id)?.of && some(state.links, ({ up, a }) => up === 0 && a !== id && memberOf(currentRow, a) === member);
   };
 
   const syncMarkers = (state: SessionState) => {
-    const at = state.hover && !state.done ? scene.where(state.hover) : null;
+    const at = state.hover && !state.isDone ? where(state.hover) : null;
     scene.hover.visible = !!at;
     if (at) scene.hover.position.set(at.x, 0.05, at.z);
-    scene.layer.panel?.buttons.forEach((b) => b.setHot(state.hover?.button === b.id));
-    scene.layer.panel?.keys.forEach((k) => k.setHot(state.hover?.key === k.id));
-    scene.layer.panel?.cards.forEach((c, i) => c.setHot(state.hover?.card === i));
+    layer.panel?.buttons.forEach(({ setHot, id }) => setHot(state.hover?.button === id));
+    layer.panel?.keys.forEach(({ setHot, id }) => setHot(state.hover?.key === id));
+    layer.panel?.cards.forEach(({ setHot }, index) => setHot(state.hover?.card === index));
   };
 
   const sync = (step: Step, state: SessionState) => {
     const f = farState(step, state);
-    scene.layer.rows.forEach((rv, row) => {
-      rv.slots.forEach((slot) => {
-        slot.setRing(ring(step, state, row, slot.id, f.lit));
-        slot.setMark(skipped(step, state, row, slot.id) ? labels.skipMark : null);
+    layer.rows.forEach((rv, row) => {
+      rv.slots.forEach(({ setRing, id, setMark }) => {
+        setRing(ring(step, state, row, id, f.lit));
+        setMark(skipped(step, state, row, id) ? skipMark : null);
       });
       const text = f.texts[row] ?? null;
       if (rv.far) rv.far.group.visible = text !== null;
       if (rv.far && text !== null) rv.far.setText(text);
     });
-    scene.ropes.set(ropesFor(step, state, scene));
-    const words = wordsOf(labels, step) as [string, string];
-    const panel = scene.layer.panel;
-    panel?.cards.forEach((c, i) => c.setLook(includes(state.crossed, i) ? "crossed" : state.card === i ? "on" : "plain"));
-    panel?.keys.forEach((k) => k.setText(keyText(labels, k.id, words, state.checking !== null, state.buffer)));
+    ropes.set(ropesFor(step, state, scene));
+    const words = wordsOf(labels, step);
+    const { panel } = layer;
+    panel?.cards.forEach(({ setLook }, index) => {
+      const look = match(state)
+        .when(() => includes(state.crossed, index), () => "crossed" as const)
+        .when(() => state.card === index, () => "on" as const)
+        .otherwise(() => "plain" as const);
+      setLook(look);
+    });
+    panel?.keys.forEach(({ setText, id }) => setText(keyText(labels, id, words, state.checking !== null, state.buffer)));
     panel?.button("count")?.setGlow(state.offerLeft !== null);
     syncMarkers(state);
   };
 
-  const tick = (dt: number, state: SessionState) =>
-    scene.layer.rows.forEach((rv, row) => rv.slots.forEach((s) => s.pose(state.hover?.item?.row === row && state.hover.item.id === s.id && !state.done, dt)));
+  const tick = (deltaSeconds: number, state: SessionState) =>
+    layer.rows.forEach(({ slots }, row) => slots.forEach(({ pose, id }) => pose(state.hover?.item?.row === row && state.hover.item.id === id && !state.isDone, deltaSeconds)));
 
   return { sync, syncMarkers, tick };
 }

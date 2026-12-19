@@ -14,12 +14,13 @@ import { hitBox, label, retext } from "./sprites";
 const WOOD = "#8a5a36";
 
 /** Body scale, sign height and click volume of a fixture `w` wide. */
-function fixtureLook(look: Look, w: number) {
-  const plan = look.plan;
-  return { body: BODY, signY: plan.signY, hit: hitBox(w * BODY, plan.signY + plan.size / 2 / K, 0.3) };
+function fixtureLook(look: Look, width: number) {
+  const { plan } = look;
+  return { body: BODY, signY: plan.signY, hit: hitBox(width * BODY, plan.signY + plan.size / 2 / K, 0.3) };
 }
 
 export function makeGong(sign: string, palette: GamePalette, look: Look) {
+  const { soga, gold, ink, paper } = palette;
   const group = pickable(new THREE.Group(), { action: "gong" });
   const fit = fixtureLook(look, 1.3);
   const rig = new THREE.Group();
@@ -27,21 +28,21 @@ export function makeGong(sign: string, palette: GamePalette, look: Look) {
   const postGeo = new THREE.CylinderGeometry(0.05, 0.06, 1.35, 6);
   const postMat = makeRisoMaterial({ color: WOOD });
   const posts = map([-0.5, 0.5], (x) => {
-    const p = shadowed(new THREE.Mesh(postGeo, postMat));
-    p.position.set(x, 0.675, 0);
-    return p;
+    const mesh = shadowed(new THREE.Mesh(postGeo, postMat));
+    mesh.position.set(x, 0.675, 0);
+    return mesh;
   });
-  const bar = makeBlock(1.18, 0.1, 0.12, { color: palette.soga, halftone: 0.3 }, 0.03);
+  const bar = makeBlock(1.18, 0.1, 0.12, { color: soga, halftone: 0.3 }, 0.03);
   bar.position.y = 1.3;
   const disk = new THREE.Group();
-  const plate = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.05, 28), makeRisoMaterial({ color: palette.gold, metalness: 0.45, halftone: 0.2 })));
+  const plate = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.05, 28), makeRisoMaterial({ color: gold, metalness: 0.45, halftone: 0.2 })));
   plate.rotation.x = Math.PI / 2;
-  const boss = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), makeRisoMaterial({ color: palette.gold, metalness: 0.5 })));
+  const boss = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), makeRisoMaterial({ color: gold, metalness: 0.5 })));
   boss.position.z = 0.04;
   disk.add(plate, boss);
   disk.position.y = 0.8;
-  const base = makeBlock(1.25, 0.08, 0.4, { color: palette.ink, halftone: 0.4 }, 0.03);
-  const tag = label(sign, { color: palette.paper, background: palette.soga, border: palette.ink, size: look.plan.size });
+  const base = makeBlock(1.25, 0.08, 0.4, { color: ink, halftone: 0.4 }, 0.03);
+  const tag = label(sign, { color: paper, background: soga, border: ink, size: look.plan.size });
   tag.position.y = fit.signY;
   rig.add(base, bar, disk, ...posts);
   group.add(rig, tag, fit.hit);
@@ -50,25 +51,26 @@ export function makeGong(sign: string, palette: GamePalette, look: Look) {
   return {
     group,
     strike: () => (swing.t = 0),
-    tick: (dt: number) => {
-      swing.t += dt;
+    tick: (deltaSeconds: number) => {
+      swing.t += deltaSeconds;
       disk.rotation.x = Math.sin(swing.t * 14) * 0.35 * Math.exp(-swing.t * 3);
     },
   };
 }
 
 export function makeElder(palette: GamePalette, look: Look) {
+  const { soga, nila, gold, paper, ink } = palette;
   const group = pickable(new THREE.Group(), { elder: true });
   const fit = fixtureLook(look, 0.7);
   const rig = new THREE.Group();
   rig.scale.setScalar(fit.body);
-  const mat = makeBlock(0.7, 0.05, 0.55, { color: palette.soga, halftone: 0.35 }, 0.03);
-  const figure = makeFigure(palette.nila, palette.gold);
+  const material = makeBlock(0.7, 0.05, 0.55, { color: soga, halftone: 0.35 }, 0.03);
+  const figure = makeFigure(nila, gold);
   figure.position.y = 0.05;
-  const opts = { color: palette.paper, background: palette.nila, border: palette.ink, size: look.plan.size };
+  const opts = { color: paper, background: nila, border: ink, size: look.plan.size };
   const tag = label(" ", opts);
   tag.position.y = fit.signY;
-  rig.add(mat, figure);
+  rig.add(material, figure);
   group.add(rig, tag, fit.hit);
   const seen = { text: "" };
   return {

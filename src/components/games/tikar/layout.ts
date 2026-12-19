@@ -34,14 +34,14 @@ export const onPlank = (sx: number, sy: number, base: number) => fromScreen(sx, 
 
 /** World heights of the text sprites (a sprite is `size` tall and the glyphs two thirds of it). */
 export interface TextSizes {
-  plate: number;
-  name: number;
-  title: number;
-  line: number;
-  tool: number;
-  bell: number;
-  cursor: number;
-  mark: number;
+  readonly plate: number;
+  readonly name: number;
+  readonly title: number;
+  readonly line: number;
+  readonly tool: number;
+  readonly bell: number;
+  readonly cursor: number;
+  readonly mark: number;
 }
 
 /** One size for every text. */
@@ -55,8 +55,8 @@ export const GROUND_TOP = -0.18;
 export const BEAM = -1.0;
 
 export interface Layout {
-  n: number;
-  cellPos: (c: Cell) => THREE.Vector3;
+  readonly n: number;
+  readonly cellPos: (cell: Cell) => THREE.Vector3;
 }
 
 export const makeLayout = (n: number): Layout => ({ n, cellPos: ([i, j]) => new THREE.Vector3(j, MAT_Y, i) });

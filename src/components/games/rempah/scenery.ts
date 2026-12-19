@@ -22,15 +22,16 @@ const slab = (x0: number, x1: number, z0: number, z1: number, color: string, hal
 };
 
 function makeVolcano(palette: GamePalette) {
+  const { sage, inkSoft, paperDeep } = palette;
   const group = new THREE.Group();
-  const cone = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 1.15, 1.7, 10), makeRisoMaterial({ color: palette.sage, halftone: 0.5 })));
+  const cone = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 1.15, 1.7, 10), makeRisoMaterial({ color: sage, halftone: 0.5 })));
   cone.position.y = 0.85;
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.42, 0.42, 10), makeRisoMaterial({ color: palette.inkSoft, halftone: 0.5 }));
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.42, 0.42, 10), makeRisoMaterial({ color: inkSoft, halftone: 0.5 }));
   cap.position.y = 1.55;
-  const smokeMat = makeRisoMaterial({ color: palette.paperDeep, transparent: true, opacity: 0.85, halftone: 0.2 });
-  const puffs = times(3, (i) => {
-    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.18 + i * 0.06, 10, 8), smokeMat);
-    puff.position.set(i * 0.12, 1.9 + i * 0.28, -i * 0.08);
+  const smokeMat = makeRisoMaterial({ color: paperDeep, transparent: true, opacity: 0.85, halftone: 0.2 });
+  const puffs = times(3, (index) => {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.18 + index * 0.06, 10, 8), smokeMat);
+    puff.position.set(index * 0.12, 1.9 + index * 0.28, -index * 0.08);
     return puff;
   });
   group.add(cone, cap, ...puffs);
@@ -38,12 +39,13 @@ function makeVolcano(palette: GamePalette) {
 }
 
 function makeQuay(layout: Layout, palette: GamePalette) {
+  const { clay, ink } = palette;
   const { sea, land, rows } = layout;
   const group = new THREE.Group();
-  const deck = makeBlock(land.x1 - sea.x1, 0.16, sea.z1 - sea.z0 + 0.6, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: palette.clay }, 0.04);
+  const deck = makeBlock(land.x1 - sea.x1, 0.16, sea.z1 - sea.z0 + 0.6, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: clay }, 0.04);
   deck.position.set((sea.x1 + land.x1) / 2, -0.1, (sea.z0 + sea.z1) / 2 + 0.3);
   const postGeo = new THREE.CylinderGeometry(0.06, 0.07, 0.42, 8);
-  const postMat = makeRisoMaterial({ color: palette.ink, halftone: 0.3 });
+  const postMat = makeRisoMaterial({ color: ink, halftone: 0.3 });
   const posts = map([0.4, rows * 0.5, rows - 0.3], (z) => {
     const post = shadowed(new THREE.Mesh(postGeo, postMat));
     post.position.set(sea.x1 + 0.2, 0.18, z);
@@ -54,11 +56,12 @@ function makeQuay(layout: Layout, palette: GamePalette) {
 }
 
 export function buildScenery(layout: Layout, palette: GamePalette) {
+  const { clay, nila, sage } = palette;
   const { sea, land } = layout;
   const group = new THREE.Group();
-  const plinth = makeBlock(land.x1 - land.x0 + 0.2, 0.5, sea.z1 - land.z0 + 1.0, { color: palette.clay, halftone: 0.45 }, 0.15);
+  const plinth = makeBlock(land.x1 - land.x0 + 0.2, 0.5, sea.z1 - land.z0 + 1.0, { color: clay, halftone: 0.45 }, 0.15);
   plinth.position.set((land.x0 + land.x1) / 2, -1.1, (land.z0 + sea.z1 + 0.6) / 2);
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(sea.x1 - sea.x0, sea.z1 - sea.z0 + 0.6), makeWaterMaterial(palette.nila, palette.water, 0.94));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(sea.x1 - sea.x0, sea.z1 - sea.z0 + 0.6), makeWaterMaterial(nila, palette.water, 0.94));
   water.rotation.x = -Math.PI / 2;
   water.position.set((sea.x0 + sea.x1) / 2, SEA_Y, (sea.z0 + sea.z1 + 0.6) / 2);
   water.receiveShadow = true;
@@ -76,9 +79,9 @@ export function buildScenery(layout: Layout, palette: GamePalette) {
       [land.x1 - 0.5, land.z0 + 0.5, 1.2],
     ],
     ([x, z, h]) => {
-      const t = makeTree(palette.sage, palette.clay, h);
-      t.position.set(x, 0.04, z);
-      return t;
+      const tree = makeTree(sage, clay, h);
+      tree.position.set(x, 0.04, z);
+      return tree;
     }
   );
   const rockMat = makeRisoMaterial({ color: ROCK, halftone: 0.5 });
@@ -88,17 +91,17 @@ export function buildScenery(layout: Layout, palette: GamePalette) {
       [sea.x1 - 0.4, sea.z0 + 0.3],
       [(sea.x0 + sea.x1) / 2, sea.z1 + 0.05],
     ],
-    ([x, z], i) => {
-      const rock = shadowed(new THREE.Mesh(new THREE.DodecahedronGeometry(0.16 + i * 0.03), rockMat));
+    ([x, z], index) => {
+      const rock = shadowed(new THREE.Mesh(new THREE.DodecahedronGeometry(0.16 + index * 0.03), rockMat));
       rock.position.set(x, SEA_Y + 0.05, z);
       return rock;
     }
   );
   group.add(plinth, water, back, left, volcano.group, makeQuay(layout, palette), ...trees, ...rocks);
   const tick = (elapsed: number) =>
-    volcano.puffs.forEach((p, i) => {
-      p.position.y = 1.9 + i * 0.28 + Math.sin(elapsed * 0.8 + i) * 0.05;
-      p.scale.setScalar(1 + Math.sin(elapsed * 0.6 + i * 2) * 0.08);
+    volcano.puffs.forEach(({ position, scale }, index) => {
+      position.y = 1.9 + index * 0.28 + Math.sin(elapsed * 0.8 + index) * 0.05;
+      scale.setScalar(1 + Math.sin(elapsed * 0.6 + index * 2) * 0.08);
     });
   return { group, tick };
 }

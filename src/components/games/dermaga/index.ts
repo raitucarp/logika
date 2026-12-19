@@ -21,28 +21,28 @@ import type { Labels, Spec, World } from "./types";
  * worded signs name the same set.
  */
 export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
+  const { spec } = level;
   const { palette } = stage;
-  const tw = createTweener(stage);
+  const tweener = createTweener(stage);
   const boat = buildBoat(palette, labels.boat);
-  const ctx = { labels, universe: spec.universe ?? [], palette };
-  const depots = spec.depots.map((d, i) => makeDepot(d, i, ctx));
+  const context = { labels, universe: spec.universe ?? [], palette };
+  const depots = spec.depots.map((depot, index) => makeDepot(depot, index, context));
   const markers = makeMarkers(palette);
   const scenery = buildScenery(palette);
   const board = makeSignBoard();
   stage.root.add(scenery.group, board, boat.group, markers.hover, markers.select, markers.depot);
-  depots.forEach((d) => stage.root.add(d.group));
+  depots.forEach(({ group }) => stage.root.add(group));
 
-  const w: World = {
+  const world: World = {
     stage,
-    tw,
+    tw: tweener,
     spec,
     labels,
     emit,
     depots,
     crates: [],
     boat: boat.group,
-    plan: { wide: true, count: depots.length, f: 1, longest: 0 },
+    plan: { isWide: true, count: depots.length, f: 1, longest: 0 },
     scene: { pier: scenery.pier, shore: scenery.shore, boatSign: boat.sign, board },
     markers,
     tag: { sprite: null, owner: null },
@@ -56,12 +56,12 @@ export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
       selected: null,
       pickedDepot: null,
       hovered: null,
-      over: false,
+      isOver: false,
     },
   };
 
   // Lay out for the canvas size, again whenever it changes (turning a phone, resizing a window).
-  const longest = longestSign(w);
+  const longest = longestSign(world);
   const seen = { width: 0, height: 0 };
   const fitView = () => {
     const { clientWidth, clientHeight } = stage.canvas;
@@ -70,31 +70,31 @@ export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
     if (Math.abs(width - seen.width) < 1 && Math.abs(height - seen.height) < 1) return;
     Object.assign(seen, { width, height });
     const { plan, center, half } = viewFor(width, height, depots.length, longest);
-    arrange(w, plan);
+    arrange(world, plan);
     stage.setView(center, half);
   };
   fitView();
 
-  const unsubscribe = stage.onFrame((dt, elapsed) => {
+  const unsubscribe = stage.onFrame((deltaSeconds, elapsed) => {
     fitView();
     boat.update(elapsed);
-    if (!w.state.over) {
-      const before = floor(w.state.time);
-      w.state.time += dt;
-      updateBelt(w, dt, elapsed);
-      if (floor(w.state.time) !== before) emitHud(w);
+    if (!world.state.isOver) {
+      const before = floor(world.state.time);
+      world.state.time += deltaSeconds;
+      updateBelt(world, deltaSeconds, elapsed);
+      if (floor(world.state.time) !== before) emitHud(world);
     }
-    updateMarkers(w);
+    updateMarkers(world);
   });
 
-  emitHud(w);
-  if (spec.hint) toast(w, spec.hint, "info");
-  const input = createInput(w);
+  emitHud(world);
+  if (spec.hint) toast(world, spec.hint, "info");
+  const input = createInput(world);
 
   return {
     dispose: () => {
       unsubscribe();
-      tw.dispose();
+      tweener.dispose();
       stage.root.rotation.y = 0;
     },
     onPointer: input.onPointer,

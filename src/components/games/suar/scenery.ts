@@ -19,32 +19,33 @@ const PLANK = "#8a6240";
 
 /** Rounded granite boulders sharing one geometry, three tones. */
 function makeBoulders(spots: [number, number, number, number][]) {
-  const geo = new THREE.DodecahedronGeometry(0.5, 1);
+  const geometry = new THREE.DodecahedronGeometry(0.5, 1);
   const mats = map(GRANITE, (color) => makeRisoMaterial({ color, halftone: 0.45, roughness: 0.95 }));
   return map(spots, ([x, z, s, tone]) => {
-    const b = shadowed(new THREE.Mesh(geo, mats[tone % mats.length]));
-    b.position.set(x, s * 0.18, z);
-    b.scale.set(s * 1.15, s * 0.8, s);
-    b.rotation.y = x * 1.7 + z;
-    return b;
+    const mesh = shadowed(new THREE.Mesh(geometry, mats[tone % mats.length]));
+    mesh.position.set(x, s * 0.18, z);
+    mesh.scale.set(s * 1.15, s * 0.8, s);
+    mesh.rotation.y = x * 1.7 + z;
+    return mesh;
   });
 }
 
 export function buildScenery(plan: Plan, palette: GamePalette, lanes: number) {
+  const { night, nila, sage, clay, paperDeep } = palette;
   const group = new THREE.Group();
   const { half, dxLane, approach, deskAt, desk, ui } = plan;
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(90, 70), makeWaterMaterial(palette.night, palette.nila, 1));
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(90, 70), makeWaterMaterial(night, nila, 1));
   sea.rotation.x = -Math.PI / 2;
   sea.position.set(0, -0.06, 0);
 
   // Rocks at the answer line, between and beside the channels; more along the outer edges and round the island.
-  const lineRocks = map(range(lanes + 1), (k): [number, number, number, number] => [(k - lanes / 2) * dxLane, -0.55, 0.62, k]);
+  const lineRocks = map(range(lanes + 1), (index): [number, number, number, number] => [(index - lanes / 2) * dxLane, -0.55, 0.62, index]);
   // On wide canvases the desk's jetty takes the right-hand edge.
   const edges = flatMap(plan.shape === "wide" ? [-1] : [-1, 1], (side): [number, number, number, number][] => [
     [side * (half + 0.45), approach * 0.45, 0.8, 1],
     [side * (half + 0.7), approach + 0.2, 1.0, 2],
   ]);
-  const island = map(range(7), (i): [number, number, number, number] => [-half - 0.6 + i * ((2 * half + 1.2) / 6), -1.45 - (i % 2) * 0.35, 1.1 + (i % 3) * 0.25, i]);
+  const island = map(range(7), (index): [number, number, number, number] => [-half - 0.6 + index * ((2 * half + 1.2) / 6), -1.45 - (index % 2) * 0.35, 1.1 + (index % 3) * 0.25, index]);
   const boulders = makeBoulders([...lineRocks, ...edges, ...island]);
 
   const sand = makeBlock(2 * half + 4.5, 0.2, 3.2, { color: SAND, halftone: 0.3 }, 0.6);
@@ -58,9 +59,9 @@ export function buildScenery(plan: Plan, palette: GamePalette, lanes: number) {
       [-half - 1.4, -3.4, 1.4],
     ],
     ([x, z, h]) => {
-      const t = makeTree(palette.sage, palette.clay, h);
-      t.position.set(x, 0, z);
-      return t;
+      const tree = makeTree(sage, clay, h);
+      tree.position.set(x, 0, z);
+      return tree;
     }
   );
 
@@ -68,12 +69,12 @@ export function buildScenery(plan: Plan, palette: GamePalette, lanes: number) {
   const deskW = desk.w * ui;
   const jetty = makeBlock(deskW + 0.9, 0.16, 1.3, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#5b3a22" }, 0.05);
   jetty.position.set(deskAt.x, -0.08, deskAt.z + 0.2);
-  const darwis = makeFigure(palette.nila, palette.paperDeep);
+  const darwis = makeFigure(nila, paperDeep);
   darwis.position.set(deskAt.x - deskW / 2 - 0.25, 0.08, deskAt.z + 0.45);
 
   group.add(sea, ...boulders, sand, light.group, ...trees, jetty, darwis);
-  const tick = (dt: number, elapsed: number, aiming: boolean) => {
-    light.tick(dt, elapsed, aiming);
+  const tick = (deltaSeconds: number, elapsed: number, isAiming: boolean) => {
+    light.tick(deltaSeconds, elapsed, isAiming);
     darwis.rotation.y = 0.4 + Math.sin(elapsed * 0.6) * 0.3;
   };
   return { group, light, tick };

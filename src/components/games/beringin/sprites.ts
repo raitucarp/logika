@@ -6,16 +6,16 @@ import type { TextSpriteOptions } from "../engine/text-sprite";
 
 /** A camera-facing label drawn over the scene (never hidden behind wood or leaves). */
 export function label(text: string, opts: TextSpriteOptions) {
-  const s = makeTextSprite(text, opts);
-  s.material.depthTest = false;
-  s.renderOrder = 7;
-  return s;
+  const sprite = makeTextSprite(text, opts);
+  sprite.material.depthTest = false;
+  sprite.renderOrder = 7;
+  return sprite;
 }
 
 /** Remove an object and free what it owns (sprites, meshes). */
-export function dropObject(obj: THREE.Object3D) {
-  obj.removeFromParent();
-  obj.traverse((child) => {
+export function dropObject(node: THREE.Object3D) {
+  node.removeFromParent();
+  node.traverse((child) => {
     if (child instanceof THREE.Sprite) {
       child.material.map?.dispose();
       child.material.dispose();
@@ -23,7 +23,7 @@ export function dropObject(obj: THREE.Object3D) {
     if (child instanceof THREE.Mesh) {
       child.geometry.dispose();
       const mats: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
-      mats.forEach((m) => m.dispose());
+      mats.forEach((material) => material.dispose());
     }
   });
 }
@@ -35,10 +35,10 @@ export function hitMesh(geometry: THREE.BufferGeometry) {
   return mesh;
 }
 
-export const hitBall = (r: number) => hitMesh(new THREE.SphereGeometry(r, 10, 8));
+export const hitBall = (radius: number) => hitMesh(new THREE.SphereGeometry(radius, 10, 8));
 
-export function hitBox(w: number, h: number, d: number) {
-  const mesh = hitMesh(new THREE.BoxGeometry(w, h, d));
-  mesh.position.y = h / 2;
+export function hitBox(width: number, height: number, depth: number) {
+  const mesh = hitMesh(new THREE.BoxGeometry(width, height, depth));
+  mesh.position.y = height / 2;
   return mesh;
 }

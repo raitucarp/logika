@@ -13,14 +13,14 @@ export type Dir = readonly [number, number];
 
 /** A crate in the hall at the start: its slip is where it stands. */
 export interface CrateSpec {
-  id: string;
-  at: Slip;
+  readonly id: string;
+  readonly at: Slip;
 }
 
 /** A device on the floor: a crate pushed into it is multiplied by `by` and lands at the product. */
 export interface MachineSpec {
-  at: Slip;
-  by: Slip;
+  readonly at: Slip;
+  readonly by: Slip;
 }
 
 /**
@@ -32,33 +32,33 @@ export type Goal = "pads" | "quay";
 
 export interface Spec {
   /** The visible window of the hall: masuk 0…cols−1, keluar 0…rows−1 (the hall goes on beyond). */
-  cols: number;
-  rows: number;
+  readonly cols: number;
+  readonly rows: number;
   /** Where Wahyu starts (−1 means the quay walkway, outside the slips). */
-  wahyu: Slip;
-  crates: CrateSpec[];
+  readonly wahyu: Slip;
+  readonly crates: CrateSpec[];
   /** Stall pads on the floor. */
-  pads?: Slip[];
+  readonly pads?: Slip[];
   /** Stalls far beyond the window, each at the end of its own diagonal aisle. */
-  far?: Slip[];
+  readonly far?: Slip[];
   /** Hall pillars: nobody stands or pushes there. */
-  pillars?: Slip[];
-  machines?: MachineSpec[];
+  readonly pillars?: Slip[];
+  readonly machines?: MachineSpec[];
   /** Crates of the natural-number shed: bare numbers waiting to be written as slips. */
-  shed?: number[];
+  readonly shed?: number[];
   /** Pushing a crate into another adds the two slips. */
-  merge?: boolean;
-  goal: Goal;
+  readonly merge?: boolean;
+  readonly goal: Goal;
   /** Moves for the efficiency star (the solver's fewest at the fewest corrections, plus slack). */
-  par: number;
+  readonly par: number;
   /** The auction bell: more moves than this and the level is lost. */
-  limit: number;
+  readonly limit: number;
   /** Mbah Sumi's patience: each mistake costs one. */
-  trust: number;
+  readonly trust: number;
   /** Checks Mbah Sumi does for free (derived checks never count). */
-  checks: number;
+  readonly checks: number;
   /** Corrections (balance-changing pushes) the level truly needs. */
-  ink: number;
+  readonly ink: number;
   /** Words said when the level opens. */
-  say?: string;
+  readonly say?: string;
 }

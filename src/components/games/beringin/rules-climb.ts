@@ -10,20 +10,20 @@ import type { ClimbRound, KidSpec } from "./types";
  */
 
 export interface Kid {
-  sym: string;
-  count: number | "inf" | "cut";
-  fog: boolean;
+  readonly sym: string;
+  readonly count: number | "inf" | "cut";
+  readonly isFog: boolean;
 }
 
-export const kidOf = ([sym, count, fog]: KidSpec): Kid => ({ sym, count, fog: fog === "fog" });
+export const kidOf = ([sym, count, fog]: KidSpec): Kid => ({ sym, count, isFog: fog === "fog" });
 
 /** Is kid i's count visible (never fogged, or lit by a lantern)? */
-export const shown = (kid: Kid, i: number, lit: number[]) => !kid.fog || lit.includes(i);
+export const shown = ({ isFog }: Kid, index: number, lit: number[]) => !isFog || lit.includes(index);
 
 /** Index of a kid that must be ∞ because every other living kid is shown finite, or -1. */
 export function forced(kids: Kid[], lit: number[]) {
   const open = filter(
-    map(kids, (k, i) => ({ k, i })),
+    map(kids, (kid, index) => ({ k: kid, i: index })),
     ({ k, i }) => k.count !== "cut" && !(shown(k, i, lit) && k.count !== "inf")
   );
   return open.length === 1 ? open[0].i : -1;
@@ -32,24 +32,24 @@ export function forced(kids: Kid[], lit: number[]) {
 export const infIndex = (kids: Kid[]) => findIndex(kids, { count: "inf" });
 
 /** Lanterns a careful climber may need in the worst case: per step, all fogged kids but one (none when ∞ shows). */
-export const worstLanterns = (round: ClimbRound) =>
-  round.kind !== "konig"
+export const worstLanterns = ({ kind, steps }: ClimbRound) =>
+  kind !== "konig"
     ? 0
-    : sumBy(round.steps, (s) => {
-        const kids = map(s.kids, kidOf);
+    : sumBy(steps, (step) => {
+        const kids = map(step.kids, kidOf);
         const inf = kids[infIndex(kids)];
-        const fogged = filter(kids, (k) => k.fog && k.count !== "cut").length;
-        return inf && !inf.fog ? 0 : Math.max(0, fogged - 1);
+        const fogged = filter(kids, ({ isFog, count }) => isFog && count !== "cut").length;
+        return inf && !inf.isFog ? 0 : Math.max(0, fogged - 1);
       });
 
 /** A konig step has exactly one ∞ child (never cut); a wide or finite round has none. */
-export const roundSound = (round: ClimbRound) =>
-  every(round.steps, (s) => {
-    const kids = map(s.kids, kidOf);
+export const roundSound = ({ steps, kind }: ClimbRound) =>
+  every(steps, (step) => {
+    const kids = map(step.kids, kidOf);
     const infs = filter(kids, { count: "inf" }).length;
-    return round.kind === "konig" ? infs === 1 : infs === 0;
+    return kind === "konig" ? infs === 1 : infs === 0;
   });
 
 /** Size of a finite round's tree: the root plus every child's subtree. */
-export const finiteSize = (round: ClimbRound) =>
-  1 + sumBy(round.steps[0]?.kids ?? [], ([, c]) => (typeof c === "number" ? c : 0));
+export const finiteSize = ({ steps }: ClimbRound) =>
+  1 + sumBy(steps[0]?.kids ?? [], ([, c]) => (typeof c === "number" ? c : 0));

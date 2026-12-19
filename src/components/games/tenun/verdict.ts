@@ -11,49 +11,51 @@ import type { Work } from "./work";
  */
 
 export type Verdict =
-  | { kind: "ok" }
-  | { kind: "empty" }
-  | { kind: "wantSet" }
-  | { kind: "wantRel" }
+  | { readonly kind: "ok" }
+  | { readonly kind: "empty" }
+  | { readonly kind: "wantSet" }
+  | { readonly kind: "wantRel" }
   | {
-      kind: "wrong";
-      miss: string[];
-      extra: string[];
+      readonly kind: "wrong";
+      readonly miss: string[];
+      readonly extra: string[];
       /** The splice (R | S) was wanted the other way round. */
-      swapped: boolean;
+      readonly isSwapped: boolean;
       /** Id loops added to an R⁺ order. */
-      notation: boolean;
+      readonly hasNotation: boolean;
       /** Only the Id loops of R* are missing. */
-      needId: boolean;
+      readonly isIdNeeded: boolean;
       /** Closure: the chain behind the first missing pair. */
-      chain: string[] | null;
+      readonly chain: string[] | null;
     };
 
-export function judge(info: OrderInfo, w: Work): Verdict {
-  const { rel: want, set: wantSet } = info.target;
-  if (!w.loaded) return { kind: "empty" };
+export function judge(info: OrderInfo, work: Work): Verdict {
+  const { isLoaded, set, rel, isIdDone } = work;
+  const { target, spec, isClosure } = info;
+  const { rel: want, set: wantSet } = target;
+  if (!isLoaded) return { kind: "empty" };
   if (wantSet) {
-    if (w.set === null) return { kind: "wantSet" };
-    if (sameSet(w.set, wantSet)) return { kind: "ok" };
-    const d = diff(w.set, wantSet);
-    return { kind: "wrong", ...d, swapped: false, notation: false, needId: false, chain: null };
+    if (set === null) return { kind: "wantSet" };
+    if (sameSet(set, wantSet)) return { kind: "ok" };
+    const d = diff(set, wantSet);
+    return { kind: "wrong", ...d, isSwapped: false, hasNotation: false, isIdNeeded: false, chain: null };
   }
-  if (w.set !== null) return { kind: "wantRel" };
-  if (sameRel(w.rel, want ?? [])) return { kind: "ok" };
-  const d = diff(w.rel, want ?? []);
-  const last = w.last;
-  const swapped =
+  if (set !== null) return { kind: "wantRel" };
+  if (sameRel(rel, want ?? [])) return { kind: "ok" };
+  const d = diff(rel, want ?? []);
+  const { last } = work;
+  const isSwapped =
     !!last && last.kind === "sambung" && sameRel(compose(info.spools[last.spool ?? ""]?.rel ?? [], last.before), want ?? []);
   const loopsOnly = (ks: string[]) => !isEmpty(ks) && every(ks, isLoop);
-  const base = info.spools[info.spec.start ?? ""]?.rel ?? [];
-  const chains = info.closure ? closureChains(base) : {};
+  const base = info.spools[spec.start ?? ""]?.rel ?? [];
+  const chains = isClosure ? closureChains(base) : {};
   const first = find(d.miss, (k) => k in chains);
   return {
     kind: "wrong",
     ...d,
-    swapped,
-    notation: info.closure && loopsOnly(d.extra) && w.idDone,
-    needId: info.closure && loopsOnly(d.miss) && isEmpty(d.extra),
+    isSwapped,
+    hasNotation: isClosure && loopsOnly(d.extra) && isIdDone,
+    isIdNeeded: isClosure && loopsOnly(d.miss) && isEmpty(d.extra),
     chain: first ? chains[first] : null,
   };
 }

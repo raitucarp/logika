@@ -1,4 +1,5 @@
 import { includes, sumBy } from "lodash-es";
+import { match } from "ts-pattern";
 
 /**
  * Pure rules of the floor. Ambe Tandi claims the diagonal of a unit panel
@@ -16,13 +17,13 @@ import { includes, sumBy } from "lodash-es";
 /** Corners: 0 back-left, 1 back-right, 2 front-right, 3 front-left. */
 export type Corner = 0 | 1 | 2 | 3;
 export const CORNERS: Corner[] = [0, 1, 2, 3];
-export const opposite = (c: Corner) => ((c + 2) % 4) as Corner;
+export const opposite = (c: Corner): Corner => CORNERS[(c + 2) % 4];
 export const isLeft = (c: Corner) => c === 0 || c === 3;
 export const isBack = (c: Corner) => c === 0 || c === 1;
 
 export interface Claim {
-  m: number;
-  n: number;
+  readonly m: number;
+  readonly n: number;
 }
 
 export function parseClaim(id: string): Claim {
@@ -32,45 +33,57 @@ export function parseClaim(id: string): Claim {
 
 export const overlapSide = ({ m, n }: Claim) => 2 * n - m;
 export const bareSide = ({ m, n }: Claim) => m - n;
-export const overlapArea = (c: Claim) => overlapSide(c) ** 2;
+export const overlapArea = (claim: Claim) => overlapSide(claim) ** 2;
 /** Both bare corners together. */
-export const bareArea = (c: Claim) => 2 * bareSide(c) ** 2;
+export const bareArea = (claim: Claim) => 2 * bareSide(claim) ** 2;
 
 /** "more": the overlap is larger (the claim is too short); "less": the bare corners are larger (too long). */
 export type Verdict = "more" | "same" | "less";
 export const VERDICTS: Verdict[] = ["more", "same", "less"];
-export function verdictOf(c: Claim): Verdict {
-  const d = overlapArea(c) - bareArea(c);
-  return d > 0 ? "more" : d < 0 ? "less" : "same";
+export function verdictOf(claim: Claim): Verdict {
+  const d = overlapArea(claim) - bareArea(claim);
+  return match(d)
+    .when(() => d > 0, () => "more" as const)
+    .when(() => d < 0, () => "less" as const)
+    .otherwise(() => "same" as const);
 }
 
 /** The cut: the overlap square becomes the floor, a bare corner the panel. */
-export const nextClaim = (c: Claim): Claim => ({ m: overlapSide(c), n: bareSide(c) });
+export const nextClaim = (claim: Claim): Claim => ({ m: overlapSide(claim), n: bareSide(claim) });
 
 /** The descent stops when the panel is as large as the floor (no bare corner is left). */
-export const atBottom = (c: Claim) => c.m === c.n;
+export const atBottom = ({ m, n }: Claim) => m === n;
 
 /** Number of cuts from a claim down to the bottom. */
-export const cutsToBottom = (c: Claim, limit = 30): number => (atBottom(c) || limit <= 0 ? 0 : 1 + cutsToBottom(nextClaim(c), limit - 1));
+export const cutsToBottom = (claim: Claim, limit = 30): number => (atBottom(claim) || limit <= 0 ? 0 : 1 + cutsToBottom(nextClaim(claim), limit - 1));
 
 /** The corner whose quarter holds a tile point. */
 export const quadrant = (u: number, v: number, m: number): Corner => {
-  const left = u < m / 2;
-  const back = v < m / 2;
-  return back ? (left ? 0 : 1) : left ? 3 : 2;
+  const isLeft = u < m / 2;
+  const isBack = v < m / 2;
+  return match(isBack)
+    .returnType<Corner>()
+    .when(() => isBack, () => isLeft ? 0 : 1)
+    .when(() => isLeft, () => 3)
+    .otherwise(() => 2);
 };
 
 /** Does a panel in corner `c` cover the tile point? */
 export const covers = ({ m, n }: Claim, c: Corner, u: number, v: number) =>
   (isLeft(c) ? u < n : u > m - n) && (isBack(c) ? v < n : v > m - n);
 
-export type Region = { kind: "overlap" } | { kind: "bare"; corner: Corner } | { kind: "single" } | { kind: "out" };
+export type Region = { readonly kind: "overlap" } | { readonly kind: "bare"; readonly corner: Corner } | { readonly kind: "single" } | { readonly kind: "out" };
 
 /** What lies under a tile point once panels are laid: covered twice, bare, or covered once. */
-export function regionAt(c: Claim, placed: Corner[], u: number, v: number): Region {
-  if (u < 0 || v < 0 || u > c.m || v > c.m) return { kind: "out" };
-  const count = sumBy(placed, (corner) => (covers(c, corner, u, v) ? 1 : 0));
-  return count >= 2 ? { kind: "overlap" } : count === 0 ? { kind: "bare", corner: quadrant(u, v, c.m) } : { kind: "single" };
+export function regionAt(claim: Claim, placed: Corner[], u: number, v: number): Region {
+  const { m } = claim;
+  if (u < 0 || v < 0 || u > m || v > m) return { kind: "out" };
+  const count = sumBy(placed, (corner) => (covers(claim, corner, u, v) ? 1 : 0));
+  return match(count)
+    .returnType<Region>()
+    .when(() => count >= 2, () => ({ kind: "overlap" }))
+    .when(() => count === 0, () => ({ kind: "bare", corner: quadrant(u, v, m) }))
+    .otherwise(() => ({ kind: "single" }));
 }
 
 /** Both panels lie in opposite corners. */
@@ -78,15 +91,19 @@ export const laidOpposite = (placed: Corner[]) => placed.length === 2 && placed[
 
 /** The bare corners of a laid floor. */
 export const bareCorners = (placed: Corner[]): Corner[] =>
-  laidOpposite(placed) ? ([0, 1, 2, 3] as Corner[]).filter((c) => !includes(placed, c)) : [];
+  laidOpposite(placed) ? CORNERS.filter((c) => !includes(placed, c)) : [];
 
 export type Parity = "unknown" | "odd" | "even";
 export const parityOf = (x: number): Parity => (x % 2 === 0 ? "even" : "odd");
 
 /** Halving a claim whose floor and panel are both even. */
-export const halve = (c: Claim): Claim => ({ m: c.m / 2, n: c.n / 2 });
+export const halve = ({ m, n }: Claim): Claim => ({ m: m / 2, n: n / 2 });
 
 /** Blemishes: a mistake counts twice, an extra cut or a wasted move once. */
-export const blemishOf = (s: { mistakes: number; extra: number }) => 2 * s.mistakes + s.extra;
+export const blemishOf = ({ mistakes, extra }: { readonly mistakes: number; readonly extra: number }) => 2 * mistakes + extra;
 
-export const starsFor = (blemish: number): 1 | 2 | 3 => (blemish === 0 ? 3 : blemish <= 3 ? 2 : 1);
+export const starsFor = (blemish: number): 1 | 2 | 3 => match(blemish)
+  .returnType<1 | 2 | 3>()
+  .when(() => blemish === 0, () => 3)
+  .when(() => blemish <= 3, () => 2)
+  .otherwise(() => 1);

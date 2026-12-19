@@ -15,49 +15,54 @@ import { createTravel } from "./travel";
 import type { Labels, Spec } from "./types";
 
 /** The canvas shape; a tall canvas stays tall a little past the line, so a resize hovering on it does not rebuild over and over. */
-const shapeNow = (stage: IsoStage, was: Shape | null = null) => {
-  const { clientWidth: w, clientHeight: h } = stage.canvas;
+const shapeNow = ({ canvas }: IsoStage, was: Shape | null = null) => {
+  const { clientWidth: w, clientHeight: h } = canvas;
   return w > 0 && h > 0 ? shapeOf(w, h, TALL + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
 };
 
 interface Session {
-  dispose: () => void;
-  onPointer: (p: StagePointer) => void;
-  onKey: (key: string) => boolean;
+  readonly dispose: () => void;
+  readonly onPointer: (pointer: StagePointer) => void;
+  readonly onKey: (key: string) => boolean;
 }
 
 /** One build of the village (for one canvas shape) playing the shared session state. */
 function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>, state: SessionState, shape: Shape): Session {
-  const spec = level.spec;
-  const life = { alive: true };
+  const { spec } = level;
+  const life = { isAlive: true };
   const stations = stationsOf(spec);
   const plan = bestPlan(spec, stations, labels, shape, measure);
   const tween = createTweener(stage);
   const scene = buildScene(stage, spec, labels, plan);
-  const flow = createFlow({ stage, tween, spec, labels, stations, scene, state, emit, alive: () => life.alive });
+  const flow = createFlow({ stage, tween, spec, labels, stations, scene, state, emit, alive: () => life.isAlive });
   const travel = createTravel(flow);
   const actions = createActions(flow, travel);
-  const ctl = createController(flow, actions);
-  const input = createInput(stage, flow, ctl, actions);
+  const controller = createController(flow, actions);
+  const input = createInput(stage, flow, controller, actions);
   const framer = createFramer(stage, plan.box);
   framer.fit();
   flow.changed();
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     framer.fit();
-    scene.tick(dt, elapsed);
-    flow.tick(dt);
+    scene.tick(deltaSeconds, elapsed);
+    flow.tick(deltaSeconds);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },
     onPointer: input.onPointer,
     onKey: input.onKey,
   };
+}
+
+interface SaguGameHeld {
+  shape: Shape;
+  session: Session | null;
 }
 
 /**
@@ -77,11 +82,11 @@ function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>,
 export const saguGame: GameModule<Spec, Labels> = (game) => {
   const { stage, level } = game;
   const state = createState(level.spec);
-  const held = { shape: shapeNow(stage), session: null as Session | null };
+  const held: SaguGameHeld = { shape: shapeNow(stage), session: null };
   held.session = startSession(game, state, held.shape);
   const stopWatch = stage.onFrame(() => {
     const shape = shapeNow(stage, held.shape);
-    if (shape === held.shape || state.moving > 0 || state.done) return;
+    if (shape === held.shape || state.moving > 0 || state.isDone) return;
     held.session?.dispose();
     stage.clearRoot();
     state.hover = null;
@@ -94,7 +99,7 @@ export const saguGame: GameModule<Spec, Labels> = (game) => {
       stopWatch();
       held.session?.dispose();
     },
-    onPointer: (p) => held.session?.onPointer(p),
-    onKey: (k) => held.session?.onKey(k) ?? false,
+    onPointer: (pointer) => held.session?.onPointer(pointer),
+    onKey: (key) => held.session?.onKey(key) ?? false,
   };
 };

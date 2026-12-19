@@ -6,8 +6,8 @@ import { clothOf, sameTarget, type SessionState, type Target } from "./state";
 import type { Spec } from "./types";
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (fn: () => unknown) => () => {
-  fn();
+const handled = (action: () => unknown) => () => {
+  action();
   return true;
 };
 
@@ -16,28 +16,29 @@ const handled = (fn: () => unknown) => () => {
  * canting over the cloth, Space dots (or picks the column or row), Enter
  * presses the papan's main button, 1–9 answer a question.
  */
-export function createInput(stage: IsoStage, spec: Spec, state: SessionState, ctl: Controller, hovered: () => void, toast: (text: string) => void) {
-  const targetAt = (p: StagePointer): Target | null => {
-    const d = stage.pick(p.clientX, p.clientY)?.userData;
-    return d?.kind ? { kind: d.kind, col: d.col, row: d.row, index: d.index, id: d.id } : null;
+export function createInput(stage: IsoStage, spec: Spec, state: SessionState, controller: Controller, hovered: () => void, toast: (text: string) => void) {
+  const { tap, main } = controller;
+  const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
+    const userData = stage.pick(clientX, clientY)?.userData;
+    return userData?.kind ? { kind: userData.kind, col: userData.col, row: userData.row, index: userData.index, id: userData.id } : null;
   };
 
-  const hoverAt = (t: Target | null) => {
-    if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
-    state.hover = t;
+  const hoverAt = (target: Target | null) => {
+    if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
+    state.hover = target;
     hovered();
-    const note = t && !state.busy && !state.done ? ctl.note(t) : null;
+    const note = target && !state.isBusy && !state.isDone ? controller.note(target) : null;
     if (note) toast(note);
   };
 
-  const onPointer = (p: StagePointer) => {
-    if (state.done) return;
-    const t = targetAt(p);
-    match(p.kind)
-      .with("move", () => hoverAt(t))
+  const onPointer = (pointer: StagePointer) => {
+    if (state.isDone) return;
+    const target = targetAt(pointer);
+    match(pointer.kind)
+      .with("move", () => hoverAt(target))
       .with("down", () => {
-        hoverAt(t);
-        ctl.tap(t);
+        hoverAt(target);
+        tap(target);
       })
       .with("up", () => undefined)
       .exhaustive();
@@ -59,15 +60,15 @@ export function createInput(stage: IsoStage, spec: Spec, state: SessionState, ct
   };
 
   const onKey = (key: string) => {
-    if (state.done) return false;
+    if (state.isDone) return false;
     return match(key)
       .with("ArrowLeft", handled(() => move(-1, 0)))
       .with("ArrowRight", handled(() => move(1, 0)))
       .with("ArrowUp", handled(() => move(0, 1)))
       .with("ArrowDown", handled(() => move(0, -1)))
-      .with(" ", handled(() => ctl.tap(atCursor())))
-      .with("Enter", handled(() => ctl.main()))
-      .when((k) => /^[1-9]$/.test(k), (k) => handled(() => ctl.tap({ kind: "button", id: `opt${Number(k) - 1}` }))())
+      .with(" ", handled(() => tap(atCursor())))
+      .with("Enter", handled(() => main()))
+      .when((pressedKey) => /^[1-9]$/.test(pressedKey), (pressedKey) => handled(() => tap({ kind: "button", id: `opt${Number(pressedKey) - 1}` }))())
       .otherwise(() => false);
   };
 

@@ -11,23 +11,24 @@ import type { Labels, Spec } from "./types";
  * the gold ring under the boat the lamp answers and the hover ring.
  */
 export function createView(scene: Scene, spec: Spec, labels: Labels, state: SessionState) {
+  const { panel, syncBoats, markBoat, ring, chosen, hovered } = scene;
   const hoverBoat = () => (state.hover?.boat !== undefined ? (find(state.boats, { id: state.hover.boat }) ?? null) : null);
 
   /** Desk and book; call after every change. */
   const sync = () => {
     const boat = current(state);
-    scene.panel.show(panelOf(spec, labels, state.phase, !!boat?.spec.reverse));
+    panel.show(panelOf(spec, labels, state.phase, !!boat?.spec.reverse));
     scene.book?.sync(state.book, state.lit, state.phase === "edit" ? (state.hover?.cell ?? null) : null);
-    scene.panel.highlight(state.hover?.button ?? null);
+    panel.highlight(state.hover?.button ?? null);
   };
 
   /** Boats and rings; call every frame (boats move). */
   const frame = () => {
-    scene.syncBoats(state.boats);
-    const hover = state.done ? null : hoverBoat();
-    scene.markBoat(scene.ring, hover);
-    scene.markBoat(scene.chosen, state.done || state.phase !== "watch" ? null : current(state));
-    scene.hovered(hover);
+    syncBoats(state.boats);
+    const hover = state.isDone ? null : hoverBoat();
+    markBoat(ring, hover);
+    markBoat(chosen, state.isDone || state.phase !== "watch" ? null : current(state));
+    hovered(hover);
   };
 
   return { sync, frame };

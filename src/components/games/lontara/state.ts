@@ -6,16 +6,16 @@ import type { Dict, Labels, Spec } from "./types";
 
 /** What a pointer (or the keyboard) can point at. */
 export interface Target {
-  sign?: string;
-  card?: string;
-  button?: "uji" | "mustahil";
+  readonly sign?: string;
+  readonly card?: string;
+  readonly button?: "uji" | "mustahil";
 }
 
 /** Signs and spellings lit after a test or a verdict. */
 export interface Flash {
-  signs: string[];
-  cards: string[];
-  tone: "bad" | "good";
+  readonly signs: string[];
+  readonly cards: string[];
+  readonly tone: "bad" | "good";
 }
 
 export interface SessionState {
@@ -27,25 +27,25 @@ export interface SessionState {
   /** The dictionary the previous letter passed with (for comparing left and right inverses). */
   passed: Dict;
   /** A picked sign or spelling waiting for its partner. */
-  selected: { sign?: string; card?: string } | null;
+  selected: { readonly sign?: string; readonly card?: string } | null;
   hover: Target | null;
   /** Entries written in this letter, the fewest that do it, and entries beyond par in finished letters. */
   entries: number;
   par: number;
   extra: number;
   /** Failed tests, wrong verdicts and missed tides. */
-  wasted: number;
-  mistakes: number;
-  late: number;
+  readonly wasted: number;
+  readonly mistakes: number;
+  readonly late: number;
   ink: number;
   /** Seconds before the tide turns (null: no hurry). */
   tide: number | null;
   flash: Flash | null;
-  busy: boolean;
-  done: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
-export const createState = (spec: Spec): SessionState => ({
+export const createState = ({ ink, tide }: Spec): SessionState => ({
   round: 0,
   dict: {},
   before: {},
@@ -58,22 +58,23 @@ export const createState = (spec: Spec): SessionState => ({
   wasted: 0,
   mistakes: 0,
   late: 0,
-  ink: spec.ink,
-  tide: spec.tide ?? null,
+  ink,
+  tide: tide ?? null,
   flash: null,
-  busy: false,
-  done: false,
+  isBusy: false,
+  isDone: false,
 });
 
-export const sameTarget = (a: Target | null, b: Target | null) =>
-  !!a && !!b && a.sign === b.sign && a.card === b.card && a.button === b.button;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.sign === otherTarget.sign && target.card === otherTarget.card && target.button === otherTarget.button;
 
 export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+  const { hudRound, hudInk, hudEntries, hudTide } = labels;
   const tide = state.tide === null ? null : Math.ceil(state.tide);
   return compact([
-    { label: labels.hudRound, value: `${state.round + 1}/${spec.rounds.length}` },
-    { label: labels.hudInk, value: `${state.ink}/${spec.ink}`, tone: state.ink <= 1 ? "bad" : "default" },
-    { label: labels.hudEntries, value: `${state.entries}/${state.par}`, tone: state.entries > state.par ? "warn" : "default" },
-    tide === null ? null : { label: labels.hudTide, value: String(tide), tone: tide <= 10 ? "warn" : "default" },
+    { label: hudRound, value: `${state.round + 1}/${spec.rounds.length}` },
+    { label: hudInk, value: `${state.ink}/${spec.ink}`, tone: state.ink <= 1 ? "bad" : "default" },
+    { label: hudEntries, value: `${state.entries}/${state.par}`, tone: state.entries > state.par ? "warn" : "default" },
+    tide === null ? null : { label: hudTide, value: String(tide), tone: tide <= 10 ? "warn" : "default" },
   ] satisfies (HudItem | null)[]);
 }

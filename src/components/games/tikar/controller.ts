@@ -13,19 +13,19 @@ import type { Cell, Labels, Spec, ToolKind } from "./types";
 /** Player intents: hover, pick a tool, dye or unpick a crossing, move the keyboard cursor. */
 
 interface ControllerDeps {
-  spec: Spec;
-  labels: Labels;
-  state: SessionState;
-  scene: Scene;
-  tween: Tweener;
-  flow: () => Flow;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly state: SessionState;
+  readonly scene: Scene;
+  readonly tween: Tweener;
+  readonly flow: () => Flow;
 }
 
 export interface PickData {
-  tool?: ToolKind;
-  choice?: number;
-  deliver?: boolean;
-  note?: string;
+  readonly tool?: ToolKind;
+  readonly choice?: number;
+  readonly deliver?: boolean;
+  readonly note?: string;
 }
 
 export function createController({ spec, labels, state, scene, tween, flow }: ControllerDeps) {
@@ -37,32 +37,32 @@ export function createController({ spec, labels, state, scene, tween, flow }: Co
   const explainOnce = (key: string, text: string | undefined) => {
     if (key === state.hoverKey) return;
     state.hoverKey = key;
-    if (text && !state.busy && !state.done) flow().toast(text, "info");
+    if (text && !state.isBusy && !state.isDone) flow().toast(text, "info");
   };
 
-  const hoverCell = (c: Cell | null) => {
-    explainOnce(c ? cellKey(c) : "", c ? state.why.get(cellKey(c)) : undefined);
-    if (sameCell(c, state.hover) && !state.preview) return;
-    Object.assign(state, { hover: c, preview: null });
+  const hoverCell = (cell: Cell | null) => {
+    explainOnce(cell ? cellKey(cell) : "", cell ? state.why.get(cellKey(cell)) : undefined);
+    if (sameCell(cell, state.hover) && !state.preview) return;
+    Object.assign(state, { hover: cell, preview: null });
     refresh();
   };
 
   const hoverThing = (data: PickData) => {
     const order = orderOf(spec, state);
     const text = match(data)
-      .when((x) => x.choice !== undefined, (x) => (order.kind === "decode" ? order.choices[x.choice ?? 0]?.tex : undefined))
-      .when((x) => !!x.note, (x) => x.note)
+      .when(({ choice }) => choice !== undefined, ({ choice }) => (order.kind === "decode" ? order.choices[choice ?? 0]?.tex : undefined))
+      .when(({ note }) => !!note, ({ note }) => note)
       .otherwise(() => undefined);
     const key = `${data.tool ?? ""}|${data.choice ?? ""}|${data.note ?? ""}`;
-    const same = key === state.hoverKey && !state.hover;
+    const isSame = key === state.hoverKey && !state.hover;
     explainOnce(key, text && data.choice !== undefined ? `$${text}$` : text);
-    if (same) return;
+    if (isSame) return;
     Object.assign(state, { hover: null, preview: data.tool && weaving() ? data.tool : null });
     refresh();
   };
 
   const selectTool = (kind: ToolKind) => {
-    if (state.done || state.busy || !weaving()) return;
+    if (state.isDone || state.isBusy || !weaving()) return;
     if ((state.uses[kind] ?? 0) <= 0) return flow().toast(fill(labels.noUses, { name: toolWords(kind, labels).name }), "info");
     state.tool = state.tool === kind ? "dot" : kind;
     flow().toast(toolWords(state.tool, labels).note, "info");
@@ -71,30 +71,30 @@ export function createController({ spec, labels, state, scene, tween, flow }: Co
   };
 
   const glide = ([i, j]: Cell) => {
-    const s = scene.loom.shuttle;
-    void tween.to(s.position, { x: j, z: i }, 0.22, EASE.outCubic);
+    const { shuttle } = scene.loom;
+    void tween.to(shuttle.position, { x: j, z: i }, 0.22, EASE.outCubic);
   };
 
-  const dot = (c: Cell) => {
-    const key = cellKey(c);
+  const dot = (cell: Cell) => {
+    const key = cellKey(cell);
     if (state.dyed.has(key)) {
       state.dyed.delete(key);
-      return flow().toast(fill(labels.unpicked, { pair: pairTex(spec, c) }), "info");
+      return flow().toast(fill(labels.unpicked, { pair: pairTex(spec, cell) }), "info");
     }
     if ((state.uses.dot ?? 0) <= 0) return flow().toast(labels.noDye, "bad");
     state.uses = { ...state.uses, dot: (state.uses.dot ?? 0) - 1 };
     state.dyed.add(key);
-    const [x, y] = map(c, (i) => spec.tex?.[i] ?? spec.members[i]);
-    if (!state.hinted) flow().toast(fill(labels.firstDot, { pair: pairTex(spec, c), x, y, name: orderOf(spec, state).name }), "info");
-    state.hinted = true;
+    const [x, y] = map(cell, (index) => spec.tex?.[index] ?? spec.members[index]);
+    if (!state.isHinted) flow().toast(fill(labels.firstDot, { pair: pairTex(spec, cell), x, y, name: orderOf(spec, state).name }), "info");
+    state.isHinted = true;
   };
 
-  const stamp = (kind: ToolKind, c: Cell) => {
-    const cells = toolCells(kind, n, c);
-    forEach(cells, (x) => {
-      state.dyed.add(cellKey(x));
-      state.why.delete(cellKey(x));
-      scene.mat.unmark(cellKey(x));
+  const stamp = (kind: ToolKind, cell: Cell) => {
+    const cells = toolCells(kind, n, cell);
+    forEach(cells, (otherCell) => {
+      state.dyed.add(cellKey(otherCell));
+      state.why.delete(cellKey(otherCell));
+      scene.mat.unmark(cellKey(otherCell));
     });
     state.uses = { ...state.uses, [kind]: (state.uses[kind] ?? 0) - 1 };
     Object.assign(state, { tool: "dot", preview: null });
@@ -102,14 +102,14 @@ export function createController({ spec, labels, state, scene, tween, flow }: Co
   };
 
   /** Use the active tool on a crossing. */
-  const applyAt = (c: Cell) => {
-    if (state.done || state.busy) return;
+  const applyAt = (cell: Cell) => {
+    if (state.isDone || state.isBusy) return;
     if (!weaving()) return flow().toast(labels.locked, "info");
-    scene.mat.unmark(cellKey(c));
-    state.why.delete(cellKey(c));
-    if (state.tool === "dot") dot(c);
-    else stamp(state.tool, c);
-    glide(c);
+    scene.mat.unmark(cellKey(cell));
+    state.why.delete(cellKey(cell));
+    if (state.tool === "dot") dot(cell);
+    else stamp(state.tool, cell);
+    glide(cell);
     refresh();
     flow().hud();
     flow().checkStuck();

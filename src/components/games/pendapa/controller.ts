@@ -9,28 +9,28 @@ import type { Tasks } from "./tasks";
 import type { Labels } from "./types";
 
 interface Deps {
-  ctx: Ctx;
-  out: Outcome;
-  tasks: Tasks;
-  courier: ReturnType<typeof createCourier>;
-  argue: ReturnType<typeof createArgue>;
+  readonly ctx: Ctx;
+  readonly out: Outcome;
+  readonly tasks: Tasks;
+  readonly courier: ReturnType<typeof createCourier>;
+  readonly argue: ReturnType<typeof createArgue>;
 }
 
-const stationNote = (labels: Labels) => ({
-  kiri: labels.hoverKiri,
-  kanan: labels.hoverKanan,
-  both: labels.hoverBench,
-  tolak: labels.hoverTolak,
-  terima: labels.hoverTerima,
+const stationNote = ({ hoverKiri, hoverKanan, hoverBench, hoverTolak, hoverTerima }: Labels) => ({
+  kiri: hoverKiri,
+  kanan: hoverKanan,
+  both: hoverBench,
+  tolak: hoverTolak,
+  terima: hoverTerima,
 });
 
 /** Routes clicks to the right action and shows hover help (long explanations live here, not in toasts). */
 export function createController({ ctx, out, tasks, courier, argue }: Deps) {
   const { spec, labels, scene, state } = ctx;
 
-  const tap = (t: Target | null) => {
-    if (state.done) return;
-    match(t ?? {})
+  const tap = (target: Target | null) => {
+    if (state.isDone) return;
+    match(target ?? {})
       .with({ token: P.string }, ({ token }) => courier.tapToken(token))
       .with({ basket: P.string }, ({ basket }) => courier.tapBasket(basket))
       .with({ station: P.string }, ({ station }) => courier.tapStation(station))
@@ -40,8 +40,8 @@ export function createController({ ctx, out, tasks, courier, argue }: Deps) {
       .otherwise(() => undefined);
   };
 
-  const noteOf = (t: Target): string | null =>
-    match(t)
+  const noteOf = (target: Target): string | null =>
+    match(target)
       .with({ token: P.string }, ({ token }) => objectById(spec, token)?.note ?? null)
       .with({ basket: P.string }, ({ basket }) => (basket === "small" ? labels.hoverSmall : labels.hoverBig))
       .with({ station: P.string }, ({ station }) => stationNote(labels)[station])
@@ -50,9 +50,9 @@ export function createController({ ctx, out, tasks, courier, argue }: Deps) {
       .with({ grand: true }, () => labels.hoverGrand)
       .otherwise(() => null);
 
-  const where = (t: Target): THREE.Vector3 | null =>
-    match(t)
-      .with({ token: P.string }, ({ token }) => scene.tray.find((x) => x.group.userData.token === token)?.group.position ?? null)
+  const where = (target: Target): THREE.Vector3 | null =>
+    match(target)
+      .with({ token: P.string }, ({ token }) => scene.tray.find(({ group }) => group.userData.token === token)?.group.position ?? null)
       .with({ basket: P.string }, () => scene.spots.mat)
       .with({ station: P.string }, ({ station }) => scene.spots.station[station])
       .with({ tile: P.string }, ({ tile }) => scene.tiles.get(tile)?.group.position ?? null)
@@ -63,19 +63,19 @@ export function createController({ ctx, out, tasks, courier, argue }: Deps) {
 
   const placeMarker = () => {
     const at = state.hover ? where(state.hover) : null;
-    scene.hover.visible = !!at && !state.done;
+    scene.hover.visible = !!at && !state.isDone;
     if (at) scene.hover.position.set(at.x, 0.1, at.z);
-    const big = !!state.hover?.station || !!state.hover?.basket || !!state.hover?.grand;
-    scene.hover.scale.setScalar(big ? 1.7 : 1);
+    const isBig = !!state.hover?.station || !!state.hover?.basket || !!state.hover?.grand;
+    scene.hover.scale.setScalar(isBig ? 1.7 : 1);
   };
 
   /** Hover moves the marker; reaching something new explains it (unless feedback is still showing). */
-  const hoverAt = (t: Target | null) => {
-    if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
-    state.hover = t;
+  const hoverAt = (target: Target | null) => {
+    if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
+    state.hover = target;
     placeMarker();
-    const note = t ? noteOf(t) : null;
-    if (note && !state.busy && state.elapsed >= state.quietUntil) {
+    const note = target ? noteOf(target) : null;
+    if (note && !state.isBusy && state.elapsed >= state.quietUntil) {
       out.toast(note);
       state.quietUntil = state.elapsed + 0.6;
     }

@@ -7,8 +7,8 @@
 export type Cell = [number, number];
 
 export interface Cmp {
-  op: "<" | "<=" | ">" | ">=" | "=";
-  k: number;
+  readonly op: "<" | "<=" | ">" | ">=" | "=";
+  readonly k: number;
 }
 
 /**
@@ -18,14 +18,14 @@ export interface Cmp {
  * members' numeric values with a constant.
  */
 export type Rule =
-  | { rel: "lt" | "gt" | "eq" | "le" | "ge" | "ne" | "all" | "none" | "sub" }
-  | { pairs: [string, string][] }
-  | { x: Cmp }
-  | { y: Cmp }
-  | { xy: Cmp }
-  | { sum: Cmp }
-  | { or: Rule[] }
-  | { and: Rule[] };
+  | { readonly rel: "lt" | "gt" | "eq" | "le" | "ge" | "ne" | "all" | "none" | "sub" }
+  | { readonly pairs: [string, string][] }
+  | { readonly x: Cmp }
+  | { readonly y: Cmp }
+  | { readonly xy: Cmp }
+  | { readonly sum: Cmp }
+  | { readonly or: Rule[] }
+  | { readonly and: Rule[] };
 
 /**
  * Loom tools: `dot` dyes one crossing (one drop of dye); `row` dyes a whole
@@ -35,68 +35,68 @@ export type Rule =
 export type ToolKind = "dot" | "row" | "col" | "id" | "lt" | "gt" | "all";
 
 export interface ToolSpec {
-  kind: ToolKind;
+  readonly kind: ToolKind;
   /** Drops of dye (for `dot`) or stamp charges. */
-  uses: number;
+  readonly uses: number;
 }
 
 interface OrderBase {
   /** In-world name of the customer, e.g. "Pak Lurah". */
-  customer: string;
+  readonly customer: string;
   /** Lines of the order board (Unicode), e.g. ["L = {⟨x,y⟩ ∈ A² | x < y}"]. */
-  sign: string[];
+  readonly sign: string[];
   /** Toast when the order opens (and when the board is hovered); may hold KaTeX. */
-  say: string;
+  readonly say: string;
   /** Toast when the order is finished; may hold KaTeX. */
-  done: string;
+  readonly done: string;
   /** The mat the customer wants (weave) or the old mat on the loom (decode). */
-  rule: Rule;
+  readonly rule: Rule;
   /** KaTeX name of the relation used in explanations, e.g. "L". */
-  name: string;
+  readonly name: string;
   /** Body and hat colours of the customer figure. */
-  look?: [string, string];
+  readonly look?: [string, string];
 }
 
 export interface WeaveOrder extends OrderBase {
-  kind: "weave";
+  readonly kind: "weave";
   /** KaTeX test for one crossing with `{x}` and `{y}`, e.g. "{x} < {y}". */
-  test: string;
+  readonly test: string;
   /** Extra sentence when a diagonal crossing ⟨x, x⟩ was dyed by mistake. */
-  diagNote?: string;
+  readonly diagNote?: string;
 }
 
 export interface Choice {
   /** Plaque text (Unicode). */
-  sign: string;
+  readonly sign: string;
   /** KaTeX version for explanations. */
-  tex: string;
-  rule: Rule;
+  readonly tex: string;
+  readonly rule: Rule;
 }
 
 export interface DecodeOrder extends OrderBase {
-  kind: "decode";
-  choices: Choice[];
+  readonly kind: "decode";
+  readonly choices: Choice[];
 }
 
 export type Order = WeaveOrder | DecodeOrder;
 
 export interface Spec {
   /** In-world name of the set, e.g. "A". */
-  name: string;
+  readonly name: string;
   /** Members of A in increasing order (Unicode, also used by `pairs`). */
-  members: string[];
+  readonly members: string[];
   /** KaTeX versions of the members (defaults to `members`). */
-  tex?: string[];
+  readonly tex?: string[];
   /** Members as sets, for the `sub` rule (℘ of a set). */
-  sets?: string[][];
-  orders: Order[];
-  tools: ToolSpec[];
+  readonly sets?: string[][];
+  readonly orders: Order[];
+  readonly tools: ToolSpec[];
   /** Inspections that may fail: the level is lost when they run out. */
-  chances: number;
+  readonly chances: number;
   /** Seconds before the market closes. */
-  time: number;
+  readonly time: number;
   /** Seconds for three stars (together with no failed inspection). */
-  par: number;
+  readonly par: number;
 }
 
 export type { Labels } from "./labels";

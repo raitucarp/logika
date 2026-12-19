@@ -16,22 +16,23 @@ import type { Pair } from "./types";
 const PARK = new THREE.Vector3(0.58, 0, 0.32);
 
 export function buildTrolley(palette: GamePalette) {
+  const { ink, soga, gold } = palette;
   const group = new THREE.Group();
   const body = makeBlock(0.42, 0.16, 0.28, { color: "#8a5a34", halftone: 0.4 }, 0.04);
   body.position.y = 0.08;
   const wheelGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.04, 12);
-  const wheelMat = makeRisoMaterial({ color: palette.ink, halftone: 0.2 });
+  const wheelMat = makeRisoMaterial({ color: ink, halftone: 0.2 });
   const wheels = map([[-0.13, -0.15], [0.13, -0.15], [-0.13, 0.15], [0.13, 0.15]], ([x, z]) => {
-    const w = shadowed(new THREE.Mesh(wheelGeo, wheelMat));
-    w.rotation.x = Math.PI / 2;
-    w.position.set(x, 0.06, z);
-    return w;
+    const mesh = shadowed(new THREE.Mesh(wheelGeo, wheelMat));
+    mesh.rotation.x = Math.PI / 2;
+    mesh.position.set(x, 0.06, z);
+    return mesh;
   });
   const leaves = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 8), makeRisoMaterial({ color: "#4f8a3f", halftone: 0.35 })));
   leaves.scale.set(1.2, 0.55, 0.8);
   leaves.position.set(0.06, 0.28, 0);
   leaves.visible = false;
-  const rido = makeFigure(palette.soga, palette.gold);
+  const rido = makeFigure(soga, gold);
   rido.scale.setScalar(0.5);
   rido.position.set(-0.1, 0.18, 0);
   addAll(group, body, ...wheels, leaves, rido);
@@ -49,15 +50,15 @@ export function buildTrolley(palette: GamePalette) {
   };
 
   /** Rolls onto the turntable, then runs out along the rail to the bush. */
-  const go = async (tween: Tweener, p: Pair) => {
-    const { x, z } = posOf(p);
+  const go = async (tween: Tweener, pair: Pair) => {
+    const { x, z } = posOf(pair);
     await move(tween, new THREE.Vector3());
     await move(tween, new THREE.Vector3(x, 0, z));
   };
 
   /** Comes back through the turntable to its parking place, loaded or empty. */
-  const back = async (tween: Tweener, loaded: boolean) => {
-    leaves.visible = loaded;
+  const back = async (tween: Tweener, isLoaded: boolean) => {
+    leaves.visible = isLoaded;
     await move(tween, new THREE.Vector3());
     await move(tween, PARK);
     leaves.visible = false;

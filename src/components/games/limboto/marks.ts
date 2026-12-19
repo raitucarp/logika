@@ -14,19 +14,19 @@ import type { Clause, MarkSetSpec } from "./types";
  */
 
 const isSquare = (n: number) => Number.isInteger(Math.sqrt(n));
-const sq = (x: Q) => mulQ(x, x);
+const sq = (rational: Q) => mulQ(rational, rational);
 
 /** Is the mark q in the set? */
-export function has(set: MarkSetSpec, x: Q): boolean {
+export function has(set: MarkSetSpec, rational: Q): boolean {
   return match(set)
-    .with({ kind: "below" }, (s) => below(x, parseSurd(s.at)))
-    .with({ kind: "upto" }, (s) => cmpQ(x, parseQ(s.at)) <= 0)
+    .with({ kind: "below" }, ({ at }) => below(rational, parseSurd(at)))
+    .with({ kind: "upto" }, ({ at }) => cmpQ(rational, parseQ(at)) <= 0)
     .with({ kind: "none" }, () => false)
     .with({ kind: "all" }, () => true)
-    .with({ kind: "hole" }, (s) => below(x, parseSurd(s.at)) && !eqQ(x, parseQ(s.gap)))
-    .with({ kind: "band" }, (s) => cmpQ(parseQ(s.lo), x) < 0 && below(x, parseSurd(s.at)))
-    .with({ kind: "plus" }, (s) => below(x, parseSurd(s.at)) || eqQ(x, parseQ(s.extra)))
-    .with({ kind: "square" }, (s) => (s.neg === true && x.n < 0) || cmpQ(sq(x), q(s.n)) < (s.le ? 1 : 0))
+    .with({ kind: "hole" }, ({ at, gap }) => below(rational, parseSurd(at)) && !eqQ(rational, parseQ(gap)))
+    .with({ kind: "band" }, ({ lo, at }) => cmpQ(parseQ(lo), rational) < 0 && below(rational, parseSurd(at)))
+    .with({ kind: "plus" }, ({ at, extra }) => below(rational, parseSurd(at)) || eqQ(rational, parseQ(extra)))
+    .with({ kind: "square" }, ({ neg, n, le }) => (neg === true && rational.n < 0) || cmpQ(sq(rational), q(n)) < (le ? 1 : 0))
     .exhaustive();
 }
 
@@ -38,20 +38,23 @@ export function clauseOf(set: MarkSetSpec): Clause {
     .with({ kind: "none" }, () => "empty" as const)
     .with({ kind: "all" }, () => "whole" as const)
     .with({ kind: "hole" }, { kind: "band" }, { kind: "plus" }, () => "gap" as const)
-    .with({ kind: "square" }, (s) => (!s.neg ? "gap" : isSquare(s.n) && s.le ? "top" : "ok"))
+    .with({ kind: "square" }, ({ neg, n, le }) => match(neg)
+      .when(() => !neg, () => "gap" as const)
+      .when(() => isSquare(n) && le, () => "top" as const)
+      .otherwise(() => "ok" as const))
     .exhaustive();
 }
 
 /** The height of a cut (call only when `clauseOf` says "ok"). */
 export function valueOf(set: MarkSetSpec): Surd {
   return match(set)
-    .with({ kind: "square" }, (s) => (isSquare(s.n) ? rat(q(Math.sqrt(s.n))) : { a: q(0), b: q(1), n: s.n }))
-    .with({ kind: "below" }, (s) => parseSurd(s.at))
+    .with({ kind: "square" }, ({ n }) => (isSquare(n) ? rat(q(Math.sqrt(n))) : { a: q(0), b: q(1), n }))
+    .with({ kind: "below" }, ({ at }) => parseSurd(at))
     .otherwise(() => rat(q(0)));
 }
 
 /** The mark of the grid step s nearest to a height (only for centring a window). */
-const nearest = (v: number, s: Q) => mulQ(q(Math.round(v / numQ(s))), s);
+const nearest = (v: number, rational: Q) => mulQ(q(Math.round(v / numQ(rational))), rational);
 
 /**
  * The marks a post shows (nine on wide screens, five on tall ones): at zoom 0
@@ -59,9 +62,9 @@ const nearest = (v: number, s: Q) => mulQ(q(Math.round(v / numQ(s))), s);
  * window centred on `focus` with the zoom's step.
  */
 export function windowOf(grid: Q[], zoom: number, base: Q, focus: number, count = 9): Q[] {
-  const s = grid[Math.min(zoom, grid.length - 1)];
-  const from = zoom === 0 && count === 9 ? base : addQ(nearest(focus, s), mulQ(q(-Math.floor(count / 2)), s));
-  return map(range(count), (i) => addQ(from, mulQ(q(i), s)));
+  const rational = grid[Math.min(zoom, grid.length - 1)];
+  const from = zoom === 0 && count === 9 ? base : addQ(nearest(focus, rational), mulQ(q(-Math.floor(count / 2)), rational));
+  return map(range(count), (index) => addQ(from, mulQ(q(index), rational)));
 }
 
 /**
@@ -69,9 +72,9 @@ export function windowOf(grid: Q[], zoom: number, base: Q, focus: number, count 
  * the coarsest grid of the level that has one, then from finer tenths, so the
  * player can find it on the post; null when lo ≥ hi.
  */
-export function witness(lo: Surd, hi: Surd, grid: Q[]): Q | null {
-  if (cmpSurd(lo, hi) >= 0) return null;
-  const steps = [...grid, ...flatMap(range(1, 7), (k) => [q(1, 10 ** k), q(1, 2 ** (k + 4))])];
-  const hits = map(steps, (s) => markAtOrAbove(lo, s));
-  return find(hits, (m) => below(m, hi)) ?? null;
+export function witness(surd: Surd, otherSurd: Surd, grid: Q[]): Q | null {
+  if (cmpSurd(surd, otherSurd) >= 0) return null;
+  const steps = [...grid, ...flatMap(range(1, 7), (index) => [q(1, 10 ** index), q(1, 2 ** (index + 4))])];
+  const hits = map(steps, (rational) => markAtOrAbove(surd, rational));
+  return find(hits, (rational) => below(rational, otherSurd)) ?? null;
 }

@@ -16,10 +16,10 @@ import type { Labels, Spec } from "./types";
  */
 
 export interface ShapedPlan extends Plan {
-  shape: Shape;
+  readonly shape: Shape;
   /** CSS px of the smallest letters on the reference canvas. */
-  px: number;
-  ppu: number;
+  readonly px: number;
+  readonly ppu: number;
 }
 
 const WEIGHT: Record<SignMode, number> = { roof: 1, wall: 0.85, name: 0.5 };
@@ -32,22 +32,22 @@ export function bestPlan(spec: Spec, stations: Stations, labels: Labels, shape: 
   if (cached) return cached;
   const ref = REFERENCE[shape];
   const n = spec.stations.length;
-  const tall = shape !== "wide";
+  const isTall = shape !== "wide";
   // Names alone are enough only where the signs are not the puzzle (no sealed huts, no tables to chain).
   const signs: SignMode[] = some(spec.stations, "sealed") || spec.pots?.length ? ["roof", "wall"] : ["roof", "wall", "name"];
   const colsList = uniq(map(range(1, n + 1), (rowsWanted) => Math.ceil(n / rowsWanted)));
   const choices: PlanChoice[] = flatMap(SCALES, (k) =>
     flatMap(colsList, (cols) =>
-      flatMap(signs, (sign) => map(tall ? [false] : [true, false], (beside) => ({ k, cols, sign, beside, tall })))
+      flatMap(signs, (sign) => map(isTall ? [false] : [true, false], (isBeside) => ({ k, cols, sign, isBeside, isTall })))
     )
   );
-  const tried = map(choices, (c): ShapedPlan => {
-    const plan = makePlan(spec, stations, labels, measure, c);
+  const tried = map(choices, (planChoice): ShapedPlan => {
+    const plan = makePlan(spec, stations, labels, measure, planChoice);
     const ppu = viewFor(plan.box, ref.w, ref.h).ppu;
-    return { ...plan, shape, ppu, px: (2 / 3) * MIN_SIZE * c.k * ppu };
+    return { ...plan, shape, ppu, px: (2 / 3) * MIN_SIZE * planChoice.k * ppu };
   });
-  const plenty = filter(tried, (p) => p.px >= ref.px);
-  const plan = plenty.length ? (maxBy(plenty, (p) => p.ppu * WEIGHT[p.sign]) ?? plenty[0]) : (maxBy(tried, "px") ?? tried[0]);
+  const plenty = filter(tried, ({ px }) => px >= ref.px);
+  const plan = plenty.length ? (maxBy(plenty, ({ ppu, sign }) => ppu * WEIGHT[sign]) ?? plenty[0]) : (maxBy(tried, "px") ?? tried[0]);
   known.set(spec, { ...mine, [shape]: plan });
   return plan;
 }

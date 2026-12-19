@@ -36,8 +36,13 @@ function basket(id: BasketId, radius: number, x: number) {
 
 /** The current text scale, and whether the layout is the portrait one. */
 interface Look {
-  ui: number;
-  spots: { portrait: boolean };
+  readonly ui: number;
+  readonly spots: { readonly isPortrait: boolean };
+}
+
+interface SpritesState {
+  label: THREE.Sprite | null;
+  tag: THREE.Sprite | null;
 }
 
 /**
@@ -46,8 +51,9 @@ interface Look {
  * the label keeps clear of the gong or the chest behind the crate.
  */
 export function makeCrate(objects: ObjectSpec[], palette: GamePalette, look: Look) {
+  const { ink, paper, paperDeep } = palette;
   const ui = () => look.ui;
-  const flat = () => look.spots.portrait;
+  const flat = () => look.spots.isPortrait;
   // On phones the crate's small print is written as large as the other names.
   const fine = () => (flat() ? TEXT.small : TEXT.tiny);
   const group = new THREE.Group();
@@ -56,21 +62,21 @@ export function makeCrate(objects: ObjectSpec[], palette: GamePalette, look: Loo
   const small = basket("small", 0.34, -0.62);
   const big = basket("big", 0.52, 0.5);
   group.add(floor, small.group, big.group);
-  const sprites = { label: null as THREE.Sprite | null, tag: null as THREE.Sprite | null };
-  const byId = (id: string) => objects.find((o) => o.id === id);
+  const sprites: SpritesState = { label: null, tag: null };
+  const byId = (id: string) => objects.find((object) => object.id === id);
 
-  const clear = (content: THREE.Group) =>
-    [...content.children].forEach((c) => {
-      c.removeFromParent();
-      c.traverse((o) => o instanceof THREE.Sprite && disposeSprite(o));
+  const clear = ({ children }: THREE.Group) =>
+    [...children].forEach((child) => {
+      child.removeFromParent();
+      child.traverse((node) => node instanceof THREE.Sprite && disposeSprite(node));
     });
 
   const fillBasket = (content: THREE.Group, ids: string[], spread: number) => {
     clear(content);
-    compact(map(ids, byId)).forEach((obj, i, all) => {
-      const t = makeObjectToken(obj, palette, ui(), 0.85, 0.5 + (flat() ? 0 : i * 0.42 * ui()), fine());
-      t.group.position.x = all.length > 1 ? (i - 0.5) * spread : 0;
-      content.add(t.group);
+    compact(map(ids, byId)).forEach((obj, index, all) => {
+      const objectToken = makeObjectToken(obj, palette, ui(), 0.85, 0.5 + (flat() ? 0 : index * 0.42 * ui()), fine());
+      objectToken.group.position.x = all.length > 1 ? (index - 0.5) * spread : 0;
+      content.add(objectToken.group);
     });
   };
 
@@ -83,12 +89,12 @@ export function makeCrate(objects: ObjectSpec[], palette: GamePalette, look: Loo
     sprites[slot] = null;
     if (!text) return;
     const base = slot === "label" ? TEXT.sign : fine();
-    const s = sized(makeTextSprite(text, { color: palette.ink, background: bg, border: palette.ink, size: base * ui() }), base);
-    s.position.set(0, y, z);
-    s.material.depthTest = false;
-    s.renderOrder = 9;
-    group.add(s);
-    sprites[slot] = s;
+    const sprite = sized(makeTextSprite(text, { color: ink, background: bg, border: ink, size: base * ui() }), base);
+    sprite.position.set(0, y, z);
+    sprite.material.depthTest = false;
+    sprite.renderOrder = 9;
+    group.add(sprite);
+    sprites[slot] = sprite;
   };
 
   const shown = { key: "" };
@@ -103,8 +109,8 @@ export function makeCrate(objects: ObjectSpec[], palette: GamePalette, look: Loo
       shown.key = key;
       fillBasket(small.content, smallIds, 0);
       fillBasket(big.content, bigIds, flat() ? 0.8 : 0.42 * ui());
-      sprite("label", label, flat() ? 1.3 : 1.0 + 0.62 * ui(), 0, palette.paper);
-      sprite("tag", tag, 0.3, 0.6, palette.paperDeep);
+      sprite("label", label, flat() ? 1.3 : 1.0 + 0.62 * ui(), 0, paper);
+      sprite("tag", tag, 0.3, 0.6, paperDeep);
     },
     hide: () => {
       group.visible = false;

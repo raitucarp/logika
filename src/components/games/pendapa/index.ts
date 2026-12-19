@@ -22,49 +22,49 @@ import type { Labels, Spec } from "./types";
  * a burning incense stick and the elders' limited trust.
  */
 export const pendapaGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const spec = level.spec;
-  const life = { alive: true };
+  const { spec } = level;
+  const life = { isAlive: true };
   const tween = createTweener(stage);
-  const portrait = stage.canvas.clientWidth / Math.max(1, stage.canvas.clientHeight) < 1.1;
-  const scene = buildScene(stage, spec, labels, portrait);
+  const isPortrait = stage.canvas.clientWidth / Math.max(1, stage.canvas.clientHeight) < 1.1;
+  const scene = buildScene(stage, spec, labels, isPortrait);
   const state = createState(spec);
-  const ctx: Ctx = { stage, tween, spec, labels, scene, state, emit, alive: () => life.alive };
-  const out = createOutcome(ctx);
-  const tasks = createTasks(ctx, out);
-  const courier = createCourier(ctx, out, tasks);
-  const argue = createArgue(ctx, out, tasks);
-  const ctl = createController({ ctx, out, tasks, courier, argue });
-  const input = createInput(stage, scene, state, tasks, ctl);
+  const context: Ctx = { stage, tween, spec, labels, scene, state, emit, alive: () => life.isAlive };
+  const out = createOutcome(context);
+  const tasks = createTasks(context, out);
+  const courier = createCourier(context, out, tasks);
+  const argue = createArgue(context, out, tasks);
+  const controller = createController({ ctx: context, out, tasks, courier, argue });
+  const input = createInput(stage, scene, state, tasks, controller);
 
   tasks.start(0);
   // Turning the phone re-lays the pendapa out (and resizes its text); each layout is framed once.
   const boxes = new Map<boolean, Bounds>();
-  const framer = createFramer(stage, (tall) => {
-    if (tall !== scene.spots.portrait) {
-      scene.relayout(tall);
+  const framer = createFramer(stage, (isTall) => {
+    if (isTall !== scene.spots.isPortrait) {
+      scene.relayout(isTall);
       tasks.placeTiles();
       tasks.refresh();
-      ctl.placeMarker();
+      controller.placeMarker();
     }
-    const box = boxes.get(tall) ?? scene.frameBounds();
-    boxes.set(tall, box);
+    const box = boxes.get(isTall) ?? scene.frameBounds();
+    boxes.set(isTall, box);
     return box;
   }, scene.finestText);
   framer.fit();
 
-  const stopTick = stage.onFrame((dt, elapsed) => {
+  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
     framer.fit();
-    scene.tick(dt, elapsed);
-    if (state.done) return;
+    scene.tick(deltaSeconds, elapsed);
+    if (state.isDone) return;
     const before = floor(state.elapsed);
-    state.elapsed += dt;
+    state.elapsed += deltaSeconds;
     if (floor(state.elapsed) !== before) out.hud();
     if (state.elapsed >= spec.seconds) out.lose(labels.loseTime);
   });
 
   return {
     dispose: () => {
-      life.alive = false;
+      life.isAlive = false;
       stopTick();
       tween.dispose();
     },

@@ -6,11 +6,11 @@ import type { Lanes, Pan, Spec } from "./types";
 
 export interface Target {
   /** A pan of the field (inside the window or beyond its edge), keyed `"n,m"`. */
-  pan?: string;
-  button?: string;
+  readonly pan?: string;
+  readonly button?: string;
 }
 
-export const sameTarget = (a: Target | null, b: Target | null) => !!a && !!b && a.pan === b.pan && a.button === b.button;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) => !!target && !!otherTarget && target.pan === otherTarget.pan && target.button === otherTarget.button;
 
 export interface SessionState {
   round: number;
@@ -28,32 +28,33 @@ export interface SessionState {
   /** The pan a hint points at. */
   hint: Pan | null;
   /** The pointer is held down and drawing. */
-  drawing: boolean;
-  busy: boolean;
-  done: boolean;
+  isDrawing: boolean;
+  isBusy: boolean;
+  isDone: boolean;
 }
 
-export const createState = (spec: Spec): SessionState => ({
+export const createState = ({ preset, patience }: Spec): SessionState => ({
   round: 0,
-  path: zigPrefix(Math.max(1, spec.preset ?? 1)),
+  path: zigPrefix(Math.max(1, preset ?? 1)),
   base: 0,
   lanes: null,
   mistakes: 0,
   undos: 0,
   hints: 0,
-  patience: spec.patience,
+  patience,
   hover: null,
   hint: null,
-  drawing: false,
-  busy: false,
-  done: false,
+  isDrawing: false,
+  isBusy: false,
+  isDone: false,
 });
 
 export function hudItems(spec: Spec, state: SessionState, labels: Record<string, string>): HudItem[] {
+  const { rounds, offset } = spec;
   return [
     { label: labels.hudPatience, value: `${state.patience}/${spec.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
-    { label: labels.hudRound, value: `${Math.min(state.round + 1, spec.rounds.length)}/${spec.rounds.length}` },
-    { label: labels.hudNext, value: String((spec.offset ?? 0) + state.path.length) },
+    { label: labels.hudRound, value: `${Math.min(state.round + 1, rounds.length)}/${rounds.length}` },
+    { label: labels.hudNext, value: String((offset ?? 0) + state.path.length) },
     { label: labels.hudUndo, value: String(state.undos), tone: state.undos > 0 ? "warn" : "default" },
     { label: labels.hudHint, value: String(state.hints), tone: state.hints > 0 ? "warn" : "default" },
   ];

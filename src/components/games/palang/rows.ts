@@ -37,13 +37,14 @@ const nameStyles = (palette: GamePalette) => ({
 });
 
 function makeSlip(row: number, j: number, plan: Plan, palette: GamePalette) {
+  const { cellX, cw, rd } = plan;
   const group = new THREE.Group();
-  group.position.x = plan.cellX(j);
-  const slip = makeBlock(plan.cw * 0.74, 0.16, plan.rd * 0.52, { color: SLIP.out.color, halftone: 0.28 }, 0.04);
+  group.position.x = cellX(j);
+  const slip = makeBlock(cw * 0.74, 0.16, rd * 0.52, { color: SLIP.out.color, halftone: 0.28 }, 0.04);
   const style = { color: palette.ink, size: SIZE.cell };
   const text = label(" ", style);
   text.position.y = TEXT_Y;
-  group.add(slip, text, pickable(hitBox(plan.cw, 0.2, plan.rd * 0.9), { row, col: j }));
+  group.add(slip, text, pickable(hitBox(cw, 0.2, rd * 0.9), { row, col: j }));
   const shown = { text: "", look: "" };
   const life = { hop: 9, lift: 0 };
   return {
@@ -54,14 +55,14 @@ function makeSlip(row: number, j: number, plan: Plan, palette: GamePalette) {
       shown.text = t;
       if (look === shown.look) return;
       shown.look = look;
-      (slip.material as THREE.MeshStandardMaterial).color.set(SLIP[look].color);
+      slip.material.color.set(SLIP[look].color);
       slip.scale.y = SLIP[look].h;
     },
     hop: () => (life.hop = 0),
-    tick: (dt: number, lift: number) => {
-      life.hop += dt;
+    tick: (deltaSeconds: number, lift: number) => {
+      life.hop += deltaSeconds;
       const hop = Math.sin(Math.min(life.hop * 7, Math.PI)) * 0.18;
-      life.lift += (lift - life.lift) * (1 - Math.exp(-dt * 10));
+      life.lift += (lift - life.lift) * (1 - Math.exp(-deltaSeconds * 10));
       slip.position.y = hop + life.lift;
     },
   };
@@ -69,21 +70,28 @@ function makeSlip(row: number, j: number, plan: Plan, palette: GamePalette) {
 
 export type Slip = ReturnType<typeof makeSlip>;
 
+interface ShownState {
+  name: string;
+  look: NameLook | "";
+  body: BenchLook | "";
+}
+
 /** A row at depth z: list `row` (0 … N − 1), or −1 for Ā / D, or −2 for the faded row of the endless kampung. */
 export function makeRow(row: number, z: number, plan: Plan, palette: GamePalette, tail: string) {
+  const { N, cw, rd, rowsX, nameX, tailX, endless } = plan;
   const group = new THREE.Group();
   group.position.z = z;
-  const body = makeBlock(plan.N * plan.cw + 0.14, 0.08, plan.rd * 0.74, { color: BENCH.plain, halftone: 0.35 }, 0.05);
-  body.position.set(plan.rowsX, -0.06, 0);
+  const body = makeBlock(N * cw + 0.14, 0.08, rd * 0.74, { color: BENCH.plain, halftone: 0.35 }, 0.05);
+  body.position.set(rowsX, -0.06, 0);
   const styles = nameStyles(palette);
   const name = label(" ", styles.plain);
-  name.position.set(plan.nameX, TEXT_Y, 0);
+  name.position.set(nameX, TEXT_Y, 0);
   const dots = label(tail, { color: palette.inkSoft, size: SIZE.tail });
-  dots.position.set(plan.tailX, TEXT_Y - 0.08, 0);
-  dots.visible = plan.endless;
-  const slips = map(range(plan.N), (j) => makeSlip(row, j, plan, palette));
+  dots.position.set(tailX, TEXT_Y - 0.08, 0);
+  dots.visible = endless;
+  const slips = map(range(N), (index) => makeSlip(row, index, plan, palette));
   group.add(body, name, dots, ...map(slips, "group"));
-  const shown = { name: "", look: "" as NameLook | "", body: "" as BenchLook | "" };
+  const shown: ShownState = { name: "", look: "", body: "" };
   return {
     group,
     slips,
@@ -95,7 +103,7 @@ export function makeRow(row: number, z: number, plan: Plan, palette: GamePalette
     setBody: (look: BenchLook) => {
       if (look === shown.body) return;
       shown.body = look;
-      (body.material as THREE.MeshStandardMaterial).color.set(BENCH[look]);
+      body.material.color.set(BENCH[look]);
     },
   };
 }

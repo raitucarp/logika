@@ -21,7 +21,16 @@ import type { Labels, Spec } from "./types";
 
 export const SITE_TURN = Math.PI / 4;
 
+interface LayerState {
+  plan: Plan | null;
+  cannons: Cannon[];
+  ghost: THREE.Group | null;
+  grid: Grid | null;
+  scenery: ReturnType<typeof buildScenery> | null;
+}
+
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, maxPlanks: number) {
+  const { dotsSign } = labels;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
@@ -35,24 +44,24 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, maxPlank
   site.add(iman.group, cursor, hover);
   const smoke = createSmoke(root);
 
-  const layer = {
-    plan: null as Plan | null,
-    cannons: [] as Cannon[],
-    ghost: null as THREE.Group | null,
-    grid: null as Grid | null,
-    scenery: null as ReturnType<typeof buildScenery> | null,
+  const layer: LayerState = {
+    plan: null,
+    cannons: [],
+    ghost: null,
+    grid: null,
+    scenery: null,
   };
 
   const place = (plan: Plan) => {
-    [layer.ghost, layer.grid?.group, layer.scenery?.group, ...map(layer.cannons, "group")].forEach((g) => g && dropObject(g));
-    const cannons = map(range(plan.w), (i) => makeCannon(i, plan, palette));
-    const ghost = makeGhost(palette, plan, labels.dotsSign);
-    const grid = makeGrid(plan, palette, labels.dotsSign);
+    [layer.ghost, layer.grid?.group, layer.scenery?.group, ...map(layer.cannons, "group")].forEach((group) => group && dropObject(group));
+    const cannons = map(range(plan.w), (index) => makeCannon(index, plan, palette));
+    const ghost = makeGhost(palette, plan, dotsSign);
+    const grid = makeGrid(plan, palette, dotsSign);
     const scenery = buildScenery(plan, palette);
     site.add(scenery.group, ghost, grid.group, ...map(cannons, "group"));
-    [ghost, ...map(cannons, "group")].forEach((g) => scaleText(g, plan.k));
+    [ghost, ...map(cannons, "group")].forEach((group) => scaleText(group, plan.k));
     grid.setColumns(start);
-    cannons.forEach((c, i) => c.setNumber(String(start + i), false));
+    cannons.forEach(({ setNumber }, index) => setNumber(String(start + index), false));
     board.place(plan, site);
     Object.assign(layer, { plan, cannons, ghost, grid, scenery });
   };
@@ -61,7 +70,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, maxPlank
   const walkX = (b: number) => (layer.plan ? layer.plan.slotX((b < 0 ? b / 2 : b) - 0.5) : 0);
 
   const setWalk = (b: number, step: number) => {
-    const plan = layer.plan;
+    const { plan } = layer;
     if (!plan) return;
     iman.group.position.set(walkX(b), Math.abs(Math.sin(step * Math.PI)) * 0.05, plan.imanZ);
     iman.group.scale.setScalar(0.8 * plan.cg);
@@ -72,11 +81,11 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, maxPlank
   };
 
   /** A site point in world space (for effects added to the stage root). */
-  const world = (p: THREE.Vector3) => site.localToWorld(p.clone());
+  const world = (point: THREE.Vector3) => site.localToWorld(point.clone());
 
-  const tick = (dt: number, elapsed: number) => {
+  const tick = (deltaSeconds: number, elapsed: number) => {
     layer.scenery?.tick(elapsed);
-    smoke.tick(dt);
+    smoke.tick(deltaSeconds);
     iman.flame.scale.setScalar(1 + Math.sin(elapsed * 11) * 0.18);
   };
 

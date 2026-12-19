@@ -14,13 +14,14 @@ import { ancestorsOf, between, rootOf, sortedNames, type Tree } from "./tree";
  * must be grafted onto exactly its parent, the knot right below it with no
  * one in between. Wrong growth withers and costs a blessing.
  */
-export function growPhase(ctx: Ctx, tree: Tree, pos: Record<string, THREE.Vector3>): Phase {
-  const { labels, scene, state, spec } = ctx;
-  const board = scene.board;
+export function growPhase(context: Ctx, tree: Tree, position: Record<string, THREE.Vector3>): Phase {
+  const { ids, parent } = tree;
+  const { labels, scene, state, spec, stage, toast, finish, penalize, changed } = context;
+  const { board } = scene;
   const cards = spec.grow?.cards ?? "parent";
-  const st = kept(state, "grow", () => ({ grown: [] as string[], held: null as string | null }));
+  const st = kept<{ grown: string[]; held: string | null }>(state, "grow", () => ({ grown: [], held: null }));
   /** Tray order: by name, so the tray never gives the generations away. */
-  const seeds = sortedNames(tree, tree.ids);
+  const seeds = sortedNames(tree, ids);
   const name = (id: string | null | undefined) => nameOf(tree, id);
   const root = rootOf(tree);
   const { card, roster } = growText(labels, tree, cards);
@@ -40,20 +41,20 @@ export function growPhase(ctx: Ctx, tree: Tree, pos: Record<string, THREE.Vector
 
   /** A grown seed on the banyan, with its twig down to its parent (or the soil). */
   const draw = (seed: string) => {
-    const target = tree.parent[seed];
-    board.addKnot(seed, name(seed), pos[seed]);
-    board.addTwig(`${target ?? "~"}>${seed}`, twigPath(target ? pos[target] : null, pos[seed]));
+    const target = parent[seed];
+    board.addKnot(seed, name(seed), position[seed]);
+    board.addTwig(`${target ?? "~"}>${seed}`, twigPath(target ? position[target] : null, position[seed]));
   };
 
   const grow = (seed: string, target: string | null) => {
-    const at = pos[seed];
+    const at = position[seed];
     st.grown = [...st.grown, seed];
     draw(seed);
-    burst(ctx.stage, scene.site.localToWorld(at.clone()), ctx.stage.palette.sage, 10);
-    if (st.grown.length < seeds.length) return ctx.toast(fill(target ? labels.graftOk : labels.rootOk, { x: name(seed), y: name(target) }), "good");
-    ctx.toast(labels.growDone, "good");
+    burst(stage, scene.site.localToWorld(at.clone()), stage.palette.sage, 10);
+    if (st.grown.length < seeds.length) return toast(fill(target ? labels.graftOk : labels.rootOk, { x: name(seed), y: name(target) }), "good");
+    toast(labels.growDone, "good");
     board.showSoil(null);
-    ctx.finish();
+    finish();
   };
 
   const graft = (seed: string, target: string | null) => {
@@ -61,46 +62,46 @@ export function growPhase(ctx: Ctx, tree: Tree, pos: Record<string, THREE.Vector
     st.held = null;
     if (verdict === "ok" || verdict === "root") grow(seed, target);
     else {
-      const from = target ? pos[target] : new THREE.Vector3(pos[root].x + 0.6, 0, 0.1);
+      const from = target ? position[target] : new THREE.Vector3(position[root].x + 0.6, 0, 0.1);
       void board.wither([from.clone().setY(from.y + 0.1), from.clone().add(new THREE.Vector3(0.7, 1.0, 0)), { radius: 0.06 }]);
-      ctx.penalize(why(verdict, seed, target));
+      penalize(why(verdict, seed, target));
     }
-    ctx.changed();
+    changed();
   };
 
   const hold = (seed: string) => {
     if (st.grown.includes(seed)) return; // planted seeds are on the tree, never in hand again
     st.held = st.held === seed ? null : seed;
-    if (st.held) ctx.toast(fill(labels.hold, { x: name(seed) }), "info");
-    ctx.changed();
+    if (st.held) toast(fill(labels.hold, { x: name(seed) }), "info");
+    changed();
   };
 
-  const tap = (t: Target | null) => {
-    if (state.busy || state.done) return;
-    match(t ?? {})
+  const tap = (target: Target | null) => {
+    if (state.isBusy || state.isDone) return;
+    match(target ?? {})
       .with({ seed: P.string }, ({ seed }) => hold(seed))
-      .with({ knot: P.string }, ({ knot }) => (st.held ? graft(st.held, knot) : ctx.toast(lineNote(knot), "info")))
-      .with({ soil: true }, () => (st.held ? graft(st.held, null) : ctx.toast(labels.noteSoil, "info")))
+      .with({ knot: P.string }, ({ knot }) => (st.held ? graft(st.held, knot) : toast(lineNote(knot), "info")))
+      .with({ soil: true }, () => (st.held ? graft(st.held, null) : toast(labels.noteSoil, "info")))
       .otherwise(() => {
         st.held = null;
-        ctx.changed();
+        changed();
       });
   };
 
-  const left = () => seeds.filter((s) => !st.grown.includes(s));
+  const left = () => seeds.filter((seed) => !st.grown.includes(seed));
 
   return {
     enter: () => {
-      board.showSoil(labels.soilSign, pos[root].x);
-      ctx.toast(cards === "parent" ? labels.growIntro : labels.growIntroAncestors, "info");
+      board.showSoil(labels.soilSign, position[root].x);
+      toast(cards === "parent" ? labels.growIntro : labels.growIntroAncestors, "info");
     },
     resume: () => {
       st.grown.forEach(draw);
-      board.showSoil(labels.soilSign, pos[root].x);
+      board.showSoil(labels.soilSign, position[root].x);
     },
     tap,
-    note: (t) =>
-      match(t)
+    note: (target) =>
+      match(target)
         .with({ seed: P.string }, ({ seed }) => `${name(seed)}: ${card(seed).join(" ")}`)
         .with({ soil: true }, () => labels.noteSoil)
         .otherwise(() => null),
@@ -123,11 +124,11 @@ export function growPhase(ctx: Ctx, tree: Tree, pos: Record<string, THREE.Vector
       buttons: [],
     }),
     sync: () => scene.seeds?.sync(st.held, st.grown),
-    ring: (t) =>
-      match(t)
+    ring: (target) =>
+      match(target)
         .with({ seed: P.string }, ({ seed }) => ({ at: scene.plan.tray.at(seeds.indexOf(seed)).setY(0.3), size: 1 }))
-        .with({ knot: P.string }, ({ knot }) => (pos[knot] ? { at: pos[knot], size: 1 } : null))
-        .with({ soil: true }, () => ({ at: new THREE.Vector3(pos[root].x, 0.3, 0), size: 1.6 }))
+        .with({ knot: P.string }, ({ knot }) => (position[knot] ? { at: position[knot], size: 1 } : null))
+        .with({ soil: true }, () => ({ at: new THREE.Vector3(position[root].x, 0.3, 0), size: 1.6 }))
         .otherwise(() => null),
   };
 }

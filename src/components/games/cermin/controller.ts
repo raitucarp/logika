@@ -11,14 +11,14 @@ import type { View } from "./view";
 import type { Labels, Spec } from "./types";
 
 interface ControllerDeps {
-  spec: Spec;
-  labels: Labels;
-  state: SessionState;
-  scene: SceneHandles;
-  view: View;
-  tween: Tweener;
-  emit: (e: GameEvent) => void;
-  flow: { check: () => Promise<void>; declare: (id: string) => unknown };
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly state: SessionState;
+  readonly scene: SceneHandles;
+  readonly view: View;
+  readonly tween: Tweener;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly flow: { readonly check: () => Promise<void>; readonly declare: (id: string) => unknown };
 }
 
 /** Player actions: pick a cabinet to edit, pull or cut cords, carry cabinets, light the lamp, use the stone. */
@@ -26,7 +26,7 @@ export function createController({ spec, labels, state, scene, view, tween, emit
   const toast = (text: string, tone: "good" | "bad" | "info" = "info") => emit({ type: "toast", text, tone });
   const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
   const refresh = () => view.sync(state);
-  const idle = () => !state.busy && !state.done;
+  const idle = () => !state.isBusy && !state.isDone;
   const setOf = (id: string) => setText(spec, liveContents(state.world, id), labels);
 
   /** Any change to the hall wipes the verdicts of the last check. */
@@ -55,13 +55,13 @@ export function createController({ spec, labels, state, scene, view, tween, emit
   const toggleCord = (cab: string, x: string) => {
     state.world = toggled(state.world, cab, x);
     state.moves += 1;
-    const on = has(state.world, cab, x);
-    const template = match({ self: cab === x, on })
-      .with({ self: true, on: true }, () => labels.toastSelfIn)
+    const isOn = has(state.world, cab, x);
+    const template = match({ self: cab === x, isOn })
+      .with({ self: true, isOn: true }, () => labels.toastSelfIn)
       .with({ self: true }, () => labels.toastSelfOut)
-      .with({ on: true }, () => labels.toastAdd)
+      .with({ isOn: true }, () => labels.toastAdd)
       .otherwise(() => labels.toastRemove);
-    toast(fill(template, { ...varsFor(spec, cab, x), set: setOf(cab) }), on ? "good" : "info");
+    toast(fill(template, { ...varsFor(spec, cab, x), set: setOf(cab) }), isOn ? "good" : "info");
     changed();
   };
 
@@ -77,7 +77,7 @@ export function createController({ spec, labels, state, scene, view, tween, emit
     const to = spec.spots?.[index];
     if (!idle() || !id || !to) return;
     if (!cabinetById(spec, id)?.movable) return toast(fill(labels.toastNotMovable, varsFor(spec, id)));
-    if (!freeSpots(spec, state.world).some((s) => sameTile(s, to))) return;
+    if (!freeSpots(spec, state.world).some((tile) => sameTile(tile, to))) return;
     state.world = moved(state.world, id, to);
     state.moves += 1;
     const group = scene.cabinets.get(id)?.group;
@@ -98,9 +98,9 @@ export function createController({ spec, labels, state, scene, view, tween, emit
       .exhaustive();
 
   /** One click (or Space on the keyboard cursor) on whatever is under it. */
-  const tap = (t: Target | null) => {
-    if (state.done) return;
-    match(t ?? {})
+  const tap = (target: Target | null) => {
+    if (state.isDone) return;
+    match(target ?? {})
       .with({ sign: P.string }, ({ sign }) => tapSign(sign))
       .with({ cab: P.string }, ({ cab }) => tapThing(cab))
       .with({ item: P.string }, ({ item }) => tapThing(item))
@@ -110,14 +110,14 @@ export function createController({ spec, labels, state, scene, view, tween, emit
   };
 
   /** Hover moves the marker; reaching a cabinet that failed the last check repeats why. */
-  const hoverAt = (t: Target | null) => {
-    if (sameTarget(t, state.hover) || (!t && !state.hover)) return;
+  const hoverAt = (target: Target | null) => {
+    if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
     const before = state.hover?.cab ?? state.hover?.sign;
-    const id = t?.cab ?? t?.sign;
-    state.hover = t;
+    const id = target?.cab ?? target?.sign;
+    state.hover = target;
     refresh();
     const why = id && id !== before ? state.reasons[id] : undefined;
-    if (why && !state.busy) toast(why, "bad");
+    if (why && !state.isBusy) toast(why, "bad");
   };
 
   return { tap, tapSign, hoverAt, select, hud, refresh };

@@ -10,26 +10,33 @@ const SCREEN_RIGHT = new THREE.Vector3(1, 0, -1).normalize();
 const UP = 2 / Math.sqrt(6);
 
 interface Base {
-  w: number;
-  h: number;
-  at: THREE.Vector3;
+  readonly w: number;
+  readonly h: number;
+  readonly at: THREE.Vector3;
 }
 
-const lookOf = (o: THREE.Object3D): LookKind => (o.userData.look as LookKind | undefined) ?? "floor";
+const lookOf = ({ userData }: THREE.Object3D): LookKind => userData.look ?? "floor";
 
 /** Labelled sprites under `o` (the bag tags included). */
-const labelled = (o: THREE.Object3D): THREE.Sprite[] => [
-  ...(o instanceof THREE.Sprite && o.userData.look ? [o] : []),
-  ...flatMap(o.children, labelled),
+const labelled = (node: THREE.Object3D): THREE.Sprite[] => [
+  ...(node instanceof THREE.Sprite && node.userData.look ? [node] : []),
+  ...flatMap(node.children, labelled),
 ];
 
 /** Size and spot a label was built with, recorded on first sight. */
-const baseOf = (s: THREE.Sprite): Base => {
-  s.userData.base ??= { w: s.scale.x, h: s.scale.y, at: s.position.clone() };
-  return s.userData.base as Base;
+const baseOf = ({ userData, scale, position }: THREE.Sprite): Base => {
+  userData.base ??= { w: scale.x, h: scale.y, at: position.clone() };
+  return userData.base;
 };
 
-const toScreen = (p: THREE.Vector3) => ({ sx: (p.x - p.z) / Math.SQRT2, sy: (2 * p.y - p.x - p.z) / Math.sqrt(6) });
+const toScreen = ({ x, z, y }: THREE.Vector3) => ({ sx: (x - z) / Math.SQRT2, sy: (2 * y - x - z) / Math.sqrt(6) });
+
+interface LookMode {
+  size: string;
+  view: View | null;
+  key: string;
+  floating: THREE.Sprite[];
+}
 
 /**
  * Keeps the courtyard laid out for the canvas: the isometric diamond on wide
@@ -39,44 +46,46 @@ const toScreen = (p: THREE.Vector3) => ({ sx: (p.x - p.z) / Math.SQRT2, sy: (2 *
  * works when the canvas size or the set of labels changes.
  */
 export function createLook(stage: IsoStage, board: THREE.Group, grid: Grid, rows: string[], trays: boolean[]) {
+  const { canvas, setView } = stage;
   const anchors = anchorsOf(rows, trays);
-  const short = shortTrays(trays.filter(Boolean).length);
-  const mode = { size: "", view: null as View | null, key: "", floating: [] as THREE.Sprite[] };
+  const isShort = shortTrays(trays.filter(Boolean).length);
+  const mode: LookMode = { size: "", view: null, key: "", floating: [] };
 
   const fit = () => {
-    const w = stage.canvas.clientWidth;
-    const h = stage.canvas.clientHeight;
-    const size = `${w}x${h}`;
-    if (w < 1 || h < 1 || size === mode.size) return;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const size = `${width}x${height}`;
+    if (width < 1 || height < 1 || size === mode.size) return;
     mode.size = size;
-    const view = pickView(grid.cols, grid.rows, anchors, { w, h });
+    const view = pickView(grid.cols, grid.rows, anchors, { w: width, h: height });
     mode.view = view;
     board.rotation.y = projAngle(view.proj);
-    stage.setView(view.center, view.halfHeight);
+    setView(view.center, view.halfHeight);
   };
 
-  const layout = (sprites: THREE.Sprite[], view: View) => {
-    const grow = bagGrow(view.h);
-    sprites.forEach((s) => {
-      const base = baseOf(s);
-      const k = (lookOf(s) === "tag" ? view.h / grow : view.h) / base.h;
-      s.scale.set(base.w * k, base.h * k, 1);
-      s.material.depthTest = false;
-      s.visible = lookOf(s) !== "tray" || Boolean(s.userData.short) === short;
+  const layout = (sprites: THREE.Sprite[], { h, band, buttons }: View) => {
+    const grow = bagGrow(h);
+    sprites.forEach((sprite) => {
+      const { scale, userData } = sprite;
+      const base = baseOf(sprite);
+      const k = (lookOf(sprite) === "tag" ? h / grow : h) / base.h;
+      scale.set(base.w * k, base.h * k, 1);
+      sprite.material.depthTest = false;
+      sprite.visible = lookOf(sprite) !== "tray" || Boolean(userData.short) === isShort;
     });
-    const floating = sprites.filter((s) => s.visible && lookOf(s) !== "tag");
+    const floating = sprites.filter((sprite) => sprite.visible && lookOf(sprite) !== "tag");
     mode.floating = floating;
-    const anchorsAt = map(floating, (s) =>
-      (s.parent ?? board).localToWorld(new THREE.Vector3(baseOf(s).at.x, LOOK[lookOf(s)].y, baseOf(s).at.z))
+    const anchorsAt = map(floating, (sprite) =>
+      (sprite.parent ?? board).localToWorld(new THREE.Vector3(baseOf(sprite).at.x, LOOK[lookOf(sprite)].y, baseOf(sprite).at.z))
     );
-    const tags = map(floating, (s, i) => ({ ...toScreen(anchorsAt[i]), w: s.scale.x, h: s.scale.y, rank: LOOK[lookOf(s)].rank }));
-    const shifts = place(tags, view.band, view.buttons);
-    floating.forEach((s, i) => {
-      const tile = board.worldToLocal(anchorsAt[i].clone());
-      Object.assign(s.userData, { pick: true, tile: { x: Math.round(tile.x), z: Math.round(tile.z) } });
-      const spot = anchorsAt[i].clone().addScaledVector(SCREEN_RIGHT, shifts[i].dx);
-      spot.y += shifts[i].dy / UP;
-      s.position.copy((s.parent ?? board).worldToLocal(spot));
+    const tags = map(floating, (sprite, index) => ({ ...toScreen(anchorsAt[index]), w: sprite.scale.x, h: sprite.scale.y, rank: LOOK[lookOf(sprite)].rank }));
+    const shifts = place(tags, band, buttons);
+    floating.forEach(({ userData, position, parent }, index) => {
+      const tile = board.worldToLocal(anchorsAt[index].clone());
+      Object.assign(userData, { pick: true, tile: { x: Math.round(tile.x), z: Math.round(tile.z) } });
+      const spot = anchorsAt[index].clone().addScaledVector(SCREEN_RIGHT, shifts[index].dx);
+      spot.y += shifts[index].dy / UP;
+      position.copy((parent ?? board).worldToLocal(spot));
     });
   };
 
@@ -84,7 +93,7 @@ export function createLook(stage: IsoStage, board: THREE.Group, grid: Grid, rows
     /** Current projection (`null` before the canvas has a size). */
     proj: (): Proj | null => mode.view?.proj ?? null,
     /** Labels drawn on top of the courtyard: clicks try them before any mesh. */
-    labels: () => mode.floating.filter((s) => s.parent),
+    labels: () => mode.floating.filter(({ parent }) => parent),
     /** Scale of the pilgrim's floating bag. */
     bagScale: () => (mode.view ? bagGrow(mode.view.h) : 1),
     frame: () => {

@@ -14,26 +14,28 @@ import type { Labels, Spec } from "./types";
  * rings, the hover ring, and (every frame) Iman's walk with the beat ring
  * and the pulse of the number of the cannon whose beat it is.
  */
-export function createView(spec: Spec, labels: Labels, ex: Expanded, scene: Scene) {
-  const w = spec.cannons;
+export function createView(spec: Spec, labels: Labels, expanded: Expanded, scene: Scene) {
+  const { layer, board, setWalk } = scene;
+  const { rounds, lists } = expanded;
+  const width = spec.cannons;
   const start = spec.start ?? 1;
-  const round = (state: SessionState) => ex.rounds[state.round] ?? ex.rounds[0];
+  const round = ({ round }: SessionState) => rounds[round] ?? rounds[0];
   const walk = { beat: -COUNT_IN, hot: -1 };
-  const playing = (state: SessionState) => state.phase === "hitung" || state.phase === "salvo";
+  const playing = ({ phase }: SessionState) => phase === "hitung" || phase === "salvo";
 
   const syncCannons = (state: SessionState) => {
-    const r = round(state);
-    const shown = ex.rounds[gridRoundOf(ex.rounds, state.round)];
-    scene.layer.cannons.forEach((c, i) => {
-      c.setValue(shown?.kind === "salvo" ? valueText(labels, shown.source, i) : null);
-      c.setHint(r.kind === "salvo" && r.hint && r.want[i] && !state.fired[i] && !state.solved);
+    const currentRound = round(state);
+    const shown = rounds[gridRoundOf(rounds, state.round)];
+    layer.cannons.forEach(({ setValue, setHint }, index) => {
+      setValue(shown?.kind === "salvo" ? valueText(labels, shown.source, index) : null);
+      setHint(currentRound.kind === "salvo" && currentRound.hint && currentRound.want[index] && !state.fired[index] && !state.isSolved);
     });
   };
 
   const syncMarkers = (state: SessionState) => {
-    const plan = scene.layer.plan;
+    const { plan } = layer;
     const items = plankItems(labels, round(state), state);
-    const hot = state.hover?.button ? findIndex(items, (it) => !!it && it.target.button === state.hover?.button && it.target.option === state.hover?.option) : -1;
+    const hot = state.hover?.button ? findIndex(items, (plankItem) => !!plankItem && plankItem.target.button === state.hover?.button && plankItem.target.option === state.hover?.option) : -1;
     walk.hot = state.phase === "selesai" ? -1 : hot;
     const spot = plan && hot >= 0 ? plan.planks[state.round]?.[hot] : undefined;
     scene.hover.visible = !!spot;
@@ -41,29 +43,29 @@ export function createView(spec: Spec, labels: Labels, ex: Expanded, scene: Scen
       scene.hover.position.set(spot.x, 0.04, spot.z);
       scene.hover.scale.set(spot.w / 1.1, 1, 1);
     }
-    if (plan) scene.board.setPlanks(plan.planks[state.round] ?? [], items);
+    if (plan) board.setPlanks(plan.planks[state.round] ?? [], items);
   };
 
   const sync = (state: SessionState) => {
-    const t = boardText(labels, round(state), ex.lists);
-    scene.board.setText([t.sub, t.big, t.title]);
-    scene.layer.grid?.setRows(gridRows(ex, labels, w, start, state.round, state));
+    const t = boardText(labels, round(state), lists);
+    board.setText([t.sub, t.big, t.title]);
+    layer.grid?.setRows(gridRows(expanded, labels, width, start, state.round, state));
     syncCannons(state);
     syncMarkers(state);
   };
 
-  const tick = (dt: number, elapsed: number, state: SessionState) => {
-    const on = playing(state);
-    walk.beat = on ? state.beat : walk.beat + (-COUNT_IN - walk.beat) * (1 - Math.exp(-dt * 2.5));
-    scene.setWalk(walk.beat, walk.beat);
-    const active = on ? Math.floor(state.beat) : -1;
-    const pulse = on ? Math.max(0, 1 - (state.beat - Math.floor(state.beat)) * 3) : 0;
-    scene.layer.cannons.forEach((c, i) => {
-      c.setNumber(String(start + i), i === active);
-      c.tick(dt, i === active ? pulse : 0);
+  const tick = (deltaSeconds: number, elapsed: number, state: SessionState) => {
+    const isOn = playing(state);
+    walk.beat = isOn ? state.beat : walk.beat + (-COUNT_IN - walk.beat) * (1 - Math.exp(-deltaSeconds * 2.5));
+    setWalk(walk.beat, walk.beat);
+    const active = isOn ? Math.floor(state.beat) : -1;
+    const pulse = isOn ? Math.max(0, 1 - (state.beat - Math.floor(state.beat)) * 3) : 0;
+    layer.cannons.forEach(({ setNumber, tick }, index) => {
+      setNumber(String(start + index), index === active);
+      tick(deltaSeconds, index === active ? pulse : 0);
     });
-    scene.tick(dt, elapsed);
-    scene.board.tick(dt, elapsed, walk.hot >= 0 ? walk.hot : null);
+    scene.tick(deltaSeconds, elapsed);
+    board.tick(deltaSeconds, elapsed, walk.hot >= 0 ? walk.hot : null);
   };
 
   return { sync, syncMarkers, tick };

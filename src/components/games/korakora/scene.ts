@@ -19,7 +19,20 @@ import type { Labels, Spec } from "./types";
 
 export const SITE_TURN = Math.PI / 4;
 
+interface LayerState {
+  plan: Plan | null;
+  step: number;
+  harbours: { readonly a: Harbour; readonly b: Harbour } | null;
+  fleet: Fleet | null;
+  plaques: Plaques | null;
+  pages: { readonly prev: ReturnType<typeof makePage>; readonly next: ReturnType<typeof makePage> } | null;
+  rest: THREE.Group | null;
+  scenery: ReturnType<typeof buildScenery> | null;
+}
+
 export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+  const { islandSign, islandA, islandB, pagePrev, pageNext } = labels;
+  const { steps, a, b } = spec;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
@@ -28,38 +41,40 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   hover.visible = false;
   site.add(hover);
 
-  const layer = {
-    plan: null as Plan | null,
+  const layer: LayerState = {
+    plan: null,
     step: 0,
-    harbours: null as { a: Harbour; b: Harbour } | null,
-    fleet: null as Fleet | null,
-    plaques: null as Plaques | null,
-    pages: null as { prev: ReturnType<typeof makePage>; next: ReturnType<typeof makePage> } | null,
-    rest: null as THREE.Group | null,
-    scenery: null as ReturnType<typeof buildScenery> | null,
+    harbours: null,
+    fleet: null,
+    plaques: null,
+    pages: null,
+    rest: null,
+    scenery: null,
   };
 
-  const showStep = (i: number) => {
-    layer.step = i;
-    const plan = layer.plan;
+  const showStep = (index: number) => {
+    layer.step = index;
+    const { plan } = layer;
     if (layer.plaques) dropObject(layer.plaques.group);
     layer.plaques = null;
     if (!plan) return;
-    const plaques = makePlaques(plaquesOf(labels, spec, spec.steps[i]), plan.plaques[i] ?? [], plan, palette);
+    const plaques = makePlaques(plaquesOf(labels, spec, steps[index]), plan.plaques[index] ?? [], plan, palette);
     site.add(plaques.group);
     layer.plaques = plaques;
   };
 
   const islandSigns = (plan: Plan) => {
+    const { isleA, isleB } = plan;
     const group = new THREE.Group();
     const signs = [
-      { text: fill(labels.islandSign, { island: labels.islandA, set: spec.a.set }), at: plan.isleA, border: palette.soga },
-      { text: fill(labels.islandSign, { island: labels.islandB, set: spec.b.set }), at: plan.isleB, border: palette.nila },
+      { text: fill(islandSign, { island: islandA, set: a.set }), at: isleA, border: palette.soga },
+      { text: fill(islandSign, { island: islandB, set: b.set }), at: isleB, border: palette.nila },
     ];
-    signs.forEach((s) => {
-      const sprite = label(s.text, { color: palette.ink, background: palette.paper, border: s.border, size: SIZE.island });
+    signs.forEach((sign) => {
+      const { border, at } = sign;
+      const sprite = label(sign.text, { color: palette.ink, background: palette.paper, border, size: SIZE.island });
       sprite.scale.multiplyScalar(plan.k);
-      sprite.position.set(0, s.at.y, s.at.z);
+      sprite.position.set(0, at.y, at.z);
       group.add(sprite);
     });
     return group;
@@ -67,13 +82,13 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
 
   const place = (plan: Plan) => {
     [layer.harbours?.a.group, layer.harbours?.b.group, layer.fleet?.group, layer.rest, layer.scenery?.group, layer.pages?.prev.group, layer.pages?.next.group].forEach(
-      (g) => g && dropObject(g)
+      (group) => group && dropObject(group)
     );
     const harbours = { a: makeHarbour("a", plan, palette), b: makeHarbour("b", plan, palette) };
     const fleet = makeFleet(spec, plan, palette);
     const rest = islandSigns(plan);
     const scenery = buildScenery(plan.scenery, palette);
-    const pages = plan.paged ? { prev: makePage(-1, labels.pagePrev, plan, palette), next: makePage(1, labels.pageNext, plan, palette) } : null;
+    const pages = plan.isPaged ? { prev: makePage(-1, pagePrev, plan, palette), next: makePage(1, pageNext, plan, palette) } : null;
     site.add(scenery.group, harbours.a.group, harbours.b.group, fleet.group, rest);
     if (pages) site.add(pages.prev.group, pages.next.group);
     Object.assign(layer, { plan, harbours, fleet, rest, scenery, pages });
@@ -81,12 +96,12 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
 
   /** A site point in world space (for effects added to the stage root). */
-  const world = (p: THREE.Vector3) => site.localToWorld(p.clone());
+  const world = (point: THREE.Vector3) => site.localToWorld(point.clone());
 
-  const tick = (dt: number, elapsed: number) => {
+  const tick = (deltaSeconds: number, elapsed: number) => {
     layer.scenery?.tick(elapsed);
-    layer.fleet?.tick(dt, elapsed);
-    layer.plaques?.tick(dt);
+    layer.fleet?.tick(deltaSeconds, elapsed);
+    layer.plaques?.tick(deltaSeconds);
   };
 
   return { site, hover, layer, palette, place, showStep, world, tick };

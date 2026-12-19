@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { baseScaleOf } from "../engine";
 
 /**
  * In-world text sizing. Every text sprite keeps its unscaled size in
@@ -18,20 +19,21 @@ export const PHONE_FIT: TextFit = { k: 1.3, floor: 0.44 };
 export const PHONE_DEEP_FIT: TextFit = { k: 1.3, floor: 0.7 };
 
 /** Growth of text `size` units tall under a fit, never past `cap`. */
-export const grown = (size: number, fit: TextFit, cap = Infinity) =>
-  Math.min(Math.max(fit.k, fit.floor / size), cap / size);
+export const grown = (size: number, { k, floor }: TextFit, cap = Infinity) =>
+  Math.min(Math.max(k, floor / size), cap / size);
 
 /** Growth of one sprite under a fit, hover boost excluded. */
-export const growth = (s: THREE.Sprite, fit: TextFit) => {
-  const base = s.userData.base as THREE.Vector3 | undefined;
-  return base ? grown(base.y, fit, (s.userData.cap as number | undefined) ?? Infinity) : 1;
+export const growth = ({ userData }: THREE.Sprite, fit: TextFit) => {
+  const base: THREE.Vector3 | undefined = userData.base;
+  return base ? grown(base.y, fit, userData.cap ?? Infinity) : 1;
 };
 
 /** Size every text sprite under `obj` (itself included) for the fit. */
-export function fitText(obj: THREE.Object3D, fit: TextFit) {
-  obj.traverse((o) => {
-    if (!(o instanceof THREE.Sprite) || !o.userData.base) return;
-    const boost = (o.userData.boost as number | undefined) ?? 1;
-    o.scale.copy(o.userData.base as THREE.Vector3).multiplyScalar(growth(o, fit) * boost);
+export function fitText(node: THREE.Object3D, fit: TextFit) {
+  node.traverse((otherNode) => {
+    const { userData, scale } = otherNode;
+    if (!(otherNode instanceof THREE.Sprite) || !userData.base) return;
+    const boost: number = userData.boost ?? 1;
+    scale.copy(baseScaleOf(otherNode)).multiplyScalar(growth(otherNode, fit) * boost);
   });
 }

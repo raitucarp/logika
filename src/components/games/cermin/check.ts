@@ -12,15 +12,15 @@ import { branchText, explainResult, fill, setText, varsFor } from "./text";
 import type { Labels, Spec } from "./types";
 
 interface FlowDeps {
-  stage: IsoStage;
-  tween: Tweener;
-  spec: Spec;
-  labels: Labels;
-  scene: SceneHandles;
-  state: SessionState;
-  emit: (e: GameEvent) => void;
-  refresh: () => void;
-  alive: () => boolean;
+  readonly stage: IsoStage;
+  readonly tween: Tweener;
+  readonly spec: Spec;
+  readonly labels: Labels;
+  readonly scene: SceneHandles;
+  readonly state: SessionState;
+  readonly emit: (gameEvent: GameEvent) => void;
+  readonly refresh: () => void;
+  readonly alive: () => boolean;
 }
 
 /** Lighting the lamp (checking every rule) and declaring a cabinet impossible. */
@@ -29,7 +29,7 @@ export function createFlow({ stage, tween, spec, labels, scene, state, emit, ref
   const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
   const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
   const crown = (id: string, lift = 0.3) => {
-    const home = scene.cabinets.get(id)?.group.userData.home as THREE.Vector3 | undefined;
+    const home: THREE.Vector3 | undefined = scene.cabinets.get(id)?.group.userData.home;
     return (home?.clone() ?? new THREE.Vector3()).setY((home?.y ?? 0) + CROWN_Y + lift);
   };
 
@@ -41,7 +41,7 @@ export function createFlow({ stage, tween, spec, labels, scene, state, emit, ref
     hud();
     refresh();
     if (state.checksLeft > 0) return;
-    state.done = true;
+    state.isDone = true;
     await tween.wait(1.6);
     if (alive()) emit({ type: "lose", reason: fill(labels.loseReason, { why }) });
   };
@@ -50,11 +50,11 @@ export function createFlow({ stage, tween, spec, labels, scene, state, emit, ref
   const flicker = async (id: string) => {
     const ring = scene.cabinets.get(id)?.ring;
     const c = varsFor(spec, id).c;
-    await times(4).reduce(async (prev, i) => {
-      await prev;
+    await times(4).reduce(async (previous, index) => {
+      await previous;
       if (!alive() || !ring) return;
-      ring.visible = i % 2 === 0;
-      floatText(stage, crown(id, 0.9), fill(i % 2 === 0 ? labels.floatParadoxIn : labels.floatParadoxOut, { c }), palette.soga);
+      ring.visible = index % 2 === 0;
+      floatText(stage, crown(id, 0.9), fill(index % 2 === 0 ? labels.floatParadoxIn : labels.floatParadoxOut, { c }), palette.soga);
       await tween.wait(0.55);
     }, Promise.resolve());
     refresh();
@@ -62,7 +62,7 @@ export function createFlow({ stage, tween, spec, labels, scene, state, emit, ref
 
   const win = async () => {
     scene.cabinets.forEach((_, id) => burst(stage, crown(id), palette.gold, 16));
-    state.done = true;
+    state.isDone = true;
     await tween.wait(1.3);
     if (!alive()) return;
     const stars = starsFor(state.mistakes, state.moves, spec.parMoves);
@@ -71,35 +71,35 @@ export function createFlow({ stage, tween, spec, labels, scene, state, emit, ref
   };
 
   const check = async () => {
-    if (state.busy || state.done) return;
-    Object.assign(state, { busy: true, selected: null, checksUsed: state.checksUsed + 1 });
+    if (state.isBusy || state.isDone) return;
+    Object.assign(state, { isBusy: true, selected: null, checksUsed: state.checksUsed + 1 });
     hud();
     refresh();
     await tween.to(scene.lamp.glow, { boost: 0.9 }, 0.25);
     await tween.to(scene.lamp.glow, { boost: 0 }, 0.35);
     if (!alive()) return;
-    const ev = evaluate(spec, state.world);
-    const bad = filter(ev.results, (r) => !r.ok);
+    const gameEvent = evaluate(spec, state.world);
+    const bad = filter(gameEvent.results, ({ isOk }) => !isOk);
     Object.assign(state, {
-      status: fromPairs(map(ev.results, (r): [string, Status] => [r.id, r.ok ? "ok" : "bad"])),
-      reasons: fromPairs(map(bad, (r) => [r.id, explainResult(spec, state.world, labels, r)])),
-      lastFixed: `${ev.fixed}/${ev.total}`,
+      status: fromPairs(map(gameEvent.results, ({ id, isOk }): [string, Status] => [id, isOk ? "ok" : "bad"])),
+      reasons: fromPairs(map(bad, (cabinetResult) => [cabinetResult.id, explainResult(spec, state.world, labels, cabinetResult)])),
+      lastFixed: `${gameEvent.fixed}/${gameEvent.total}`,
     });
     hud();
     refresh();
-    ev.results.forEach((r) => (r.ok ? burst(stage, crown(r.id), palette.sage, 10) : floatText(stage, crown(r.id, 0.6), labels.badMark, palette.soga)));
-    if (ev.win) return win();
-    const paradox = find(bad, "paradox");
+    gameEvent.results.forEach(({ isOk, id }) => (isOk ? burst(stage, crown(id), palette.sage, 10) : floatText(stage, crown(id, 0.6), labels.badMark, palette.soga)));
+    if (gameEvent.isWin) return win();
+    const paradox = find(bad, "isParadox");
     if (paradox) await flicker(paradox.id);
     if (!alive()) return;
     const first = paradox ?? bad[0];
     await penalize(first ? (state.reasons[first.id] ?? "") : "");
-    state.busy = state.done;
+    state.isBusy = state.isDone;
   };
 
   const vanish = async (id: string) => {
     const group = scene.cabinets.get(id)?.group;
-    Object.assign(state, { world: removed(state.world, id), fading: [...state.fading, id], selected: null, moves: state.moves + 1, busy: true });
+    Object.assign(state, { world: removed(state.world, id), fading: [...state.fading, id], selected: null, moves: state.moves + 1, isBusy: true });
     Object.assign(state, { status: {}, reasons: {}, lastFixed: null });
     toast(fill(labels.toastDeclared, varsFor(spec, id)), "good");
     hud();
@@ -109,19 +109,19 @@ export function createFlow({ stage, tween, spec, labels, scene, state, emit, ref
     floatText(stage, crown(id, 0.8), fill(labels.goneMark, varsFor(spec, id)), palette.soga);
     if (group) await tween.to(group.scale, { x: 0.01, y: 0.01, z: 0.01 }, 0.6, EASE.inOutCubic);
     if (!alive()) return;
-    Object.assign(state, { fading: without(state.fading, id), busy: false });
+    Object.assign(state, { fading: without(state.fading, id), isBusy: false });
     refresh();
   };
 
   const declare = (id: string) => {
-    if (state.busy || state.done) return;
+    if (state.isBusy || state.isDone) return;
     const cab = cabinetById(spec, id);
     const vars = { ...varsFor(spec, id), set: setText(spec, liveContents(state.world, id), labels) };
-    return match({ ruled: !!cab?.rule, paradox: paradoxical(spec, state.world, id), rescue: !!cab?.rescue })
-      .with({ ruled: false }, () => penalize(fill(labels.toastDeclarePlain, vars)))
-      .with({ paradox: true, rescue: true }, () => toast(fill(labels.toastRescue, vars), "info"))
-      .with({ paradox: true }, () => vanish(id))
-      .with({ paradox: P.boolean }, () =>
+    return match({ isRuled: !!cab?.rule, isParadox: paradoxical(spec, state.world, id), rescue: !!cab?.rescue })
+      .with({ isRuled: false }, () => penalize(fill(labels.toastDeclarePlain, vars)))
+      .with({ isParadox: true, rescue: true }, () => toast(fill(labels.toastRescue, vars), "info"))
+      .with({ isParadox: true }, () => vanish(id))
+      .with({ isParadox: P.boolean }, () =>
         penalize(fill(labels.toastDeclareWrong, { ...vars, branch: branchText(spec, id, consistentSelf(spec, state.world, id), labels) }))
       )
       .exhaustive();

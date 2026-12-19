@@ -18,28 +18,31 @@ import type { TileSpec } from "./types";
 const LONTAR = "#e8d3a0";
 
 function plate(kind: TileSpec["kind"], palette: GamePalette) {
+  const { soga, paper } = palette;
   if (kind === "name") {
     const disc = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.1, 22), makeRisoMaterial({ color: "#c79a62", halftone: 0.4 })));
     disc.position.y = 0.05;
     return [disc];
   }
-  const g = new THREE.Group();
-  g.rotation.y = FACE;
-  const bar = makeBlock(1.3, 0.1, 0.34, { color: palette.soga, halftone: 0.35 }, 0.05);
+  const group = new THREE.Group();
+  group.rotation.y = FACE;
+  const bar = makeBlock(1.3, 0.1, 0.34, { color: soga, halftone: 0.35 }, 0.05);
   const notches = [-0.48, 0.48].map((x) => {
-    const n = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.2), makeRisoMaterial({ color: palette.paper }));
-    n.position.set(x, 0.11, 0);
-    return n;
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.2), makeRisoMaterial({ color: paper }));
+    mesh.position.set(x, 0.11, 0);
+    return mesh;
   });
-  g.add(bar, ...notches);
-  return [g];
+  group.add(bar, ...notches);
+  return [group];
 }
 
 export function makeTile(tile: TileSpec, palette: GamePalette) {
-  const group = pickable(new THREE.Group(), { tile: tile.id });
-  const pred = tile.kind === "pred";
+  const { paper, ink, soga } = palette;
+  const { id, kind } = tile;
+  const group = pickable(new THREE.Group(), { tile: id });
+  const isPredicate = kind === "pred";
   const label = sized(
-    makeTextSprite(tile.text, { color: pred ? palette.paper : palette.ink, background: pred ? palette.soga : palette.paper, border: palette.ink, size: TEXT.small }),
+    makeTextSprite(tile.text, { color: isPredicate ? paper : ink, background: isPredicate ? soga : paper, border: ink, size: TEXT.small }),
     TEXT.small
   );
   // The name lies on the tile itself, so it never covers the tile behind.
@@ -50,13 +53,13 @@ export function makeTile(tile: TileSpec, palette: GamePalette) {
   const hit = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.22, 0.8), hitMaterial());
   hit.rotation.y = FACE;
   hit.position.y = 0.11;
-  group.add(...plate(tile.kind, palette), label, hit);
+  group.add(...plate(kind, palette), label, hit);
   return group;
 }
 
 export function makeSlots(palette: GamePalette) {
-  return map([0, 1, 2], (i) => {
-    const group = pickable(new THREE.Group(), { slot: i });
+  return map([0, 1, 2], (index) => {
+    const group = pickable(new THREE.Group(), { slot: index });
     const leaf = makeBlock(1.8, 0.04, 0.7, { color: LONTAR, halftone: 0.35 }, 0.05);
     leaf.rotation.y = FACE;
     const edge = makeBlock(1.9, 0.02, 0.78, { color: palette.ink, halftone: 0.2 }, 0.05);
@@ -73,7 +76,7 @@ export function makeSlots(palette: GamePalette) {
 
 /** Tile views in spec order; `home` (where an unused tile lies) is set by the layout. */
 export function buildTiles(tiles: TileSpec[], palette: GamePalette) {
-  return new Map(map(tiles, (t) => [t.id, { group: makeTile(t, palette), home: new THREE.Vector3() }] as const));
+  return new Map(map(tiles, (tile) => [tile.id, { group: makeTile(tile, palette), home: new THREE.Vector3() }] as const));
 }
 
 export type TileViews = ReturnType<typeof buildTiles>;
