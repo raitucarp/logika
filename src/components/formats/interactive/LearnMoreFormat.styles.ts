@@ -7,7 +7,7 @@ export const learnMore = {
     "inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-black/5 dark:hover:bg-white/5"
   ),
   external: cva(
-    "inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+    "inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-on-accent hover:opacity-90"
   ),
   sourceTitle: cva("text-xs font-bold uppercase tracking-wider text-primary"),
   paragraph: cva("text-base leading-[1.85] text-ink"),

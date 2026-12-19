@@ -8,7 +8,7 @@ export const realmCodex = {
   icon: cva("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2", {
     variants: {
       live: {
-        true: "border-surface bg-primary text-white shadow-sm",
+        true: "border-surface bg-primary text-on-accent shadow-sm",
         false: "border-dashed border-line-strong bg-elevated text-ink-muted",
       },
     },
@@ -28,7 +28,7 @@ export const realmCodex = {
   heading: cva("mb-4 font-display text-xl font-bold"),
   quests: cva("grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3"),
   enter: cva(
-    "mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition-transform hover:scale-[1.02]"
+    "mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-on-accent shadow-sm transition-transform hover:scale-[1.02]"
   ),
   locked: cva("paper-inset mb-6 rounded-2xl p-5 text-sm leading-relaxed text-ink-soft"),
   neighbours: cva("flex flex-wrap gap-2.5"),

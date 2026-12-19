@@ -31,7 +31,7 @@ export const fnk = {
     defaultVariants: { lit: false },
   }),
   lampTag: cva("rounded-full px-2.5 py-0.5 text-xs font-bold", {
-    variants: { lit: { true: "bg-secondary text-white", false: "bg-primary text-white" } },
+    variants: { lit: { true: "bg-secondary text-on-accent", false: "bg-primary text-on-accent" } },
     defaultVariants: { lit: false },
   }),
   texBox: cva("space-y-1 overflow-x-auto rounded-xl bg-elevated px-3 py-2 text-xs sm:text-sm"),

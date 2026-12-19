@@ -24,7 +24,7 @@ export const pai = {
           idle: "border-[#a87a4f] bg-[#d9b98c] text-[#5b3a22]",
           aisle: "border-[#a87a4f] bg-[#ecd3a3] text-[#5b3a22]",
           counted: "border-[#2f6f6a] bg-[#cfe6df] text-[#18403d]",
-          current: "border-secondary bg-secondary text-white shadow-[0_0_0_3px_rgba(45,160,150,0.35)]",
+          current: "border-secondary bg-secondary text-on-accent shadow-[0_0_0_3px_rgba(45,160,150,0.35)]",
           target: "border-gold bg-[#f6dd96] text-slate-950 shadow-[0_0_0_3px_rgba(235,193,99,0.45)]",
           head: "border-gold bg-[#ecd3a3] text-slate-950",
           clash: "border-primary bg-[#f6c9bd] text-[#7a2412]",

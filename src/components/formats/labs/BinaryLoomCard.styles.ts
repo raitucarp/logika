@@ -4,8 +4,8 @@ export const binaryLoom = {
   button: cva("cursor-pointer rounded-xl py-2.5", {
     variants: {
       tone: {
-        primary: "bg-primary px-5 text-sm font-bold text-white",
-        secondary: "bg-secondary px-5 text-sm font-bold text-white",
+        primary: "bg-primary px-5 text-sm font-bold text-on-accent",
+        secondary: "bg-secondary px-5 text-sm font-bold text-on-accent",
         ghost: "inline-flex items-center gap-1.5 border border-line bg-canvas px-4 text-xs font-semibold",
       },
     },

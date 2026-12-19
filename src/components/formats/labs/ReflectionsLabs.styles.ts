@@ -32,7 +32,7 @@ export const refl = {
   gridCell: cva("flex h-9 items-center justify-center rounded-lg border text-sm font-bold transition-colors", {
     variants: {
       member: {
-        true: "border-secondary bg-secondary text-white",
+        true: "border-secondary bg-secondary text-on-accent",
         false: "border-line bg-canvas text-ink-muted",
       },
     },
@@ -74,7 +74,7 @@ export const refl = {
     defaultVariants: { kind: "name", disabled: false },
   }),
   tileTag: cva("rounded-full px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider", {
-    variants: { kind: { name: "bg-secondary text-white", predicate: "bg-gold text-slate-950" } },
+    variants: { kind: { name: "bg-secondary text-on-accent", predicate: "bg-gold text-slate-950" } },
     defaultVariants: { kind: "name" },
   }),
   row: cva("flex min-h-14 flex-wrap items-center gap-2 rounded-2xl border-2 border-dashed p-3", {

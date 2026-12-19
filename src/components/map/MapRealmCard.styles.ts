@@ -9,7 +9,7 @@ export const realmCard = {
   icon: cva("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2", {
     variants: {
       live: {
-        true: "border-[#f6f0e4] bg-primary text-white shadow-sm",
+        true: "border-[#f6f0e4] bg-primary text-on-accent shadow-sm",
         false: "border-dashed border-[#8a7f6c] bg-[#efe8d8] text-[#6b6253]",
       },
     },
@@ -30,7 +30,7 @@ export const realmCard = {
     {
       variants: {
         tone: {
-          primary: "bg-primary text-white hover:scale-[1.03]",
+          primary: "bg-primary text-on-accent hover:scale-[1.03]",
           plain: "border border-[#cfc4ad] bg-[#fbf6ea] text-[#181c26] hover:bg-[#efe3c8]",
         },
       },

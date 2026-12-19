@@ -13,7 +13,7 @@ export const tupleCube = {
   ladderLength: cva("w-20 shrink-0 text-xs font-semibold uppercase tracking-wider text-ink-muted"),
   word: cva("cursor-pointer rounded-lg border px-2.5 py-1 font-mono-code text-xs font-bold transition-all", {
     variants: {
-      active: { true: "border-primary bg-primary text-white", false: "border-line bg-surface text-ink" },
+      active: { true: "border-primary bg-primary text-on-accent", false: "border-line bg-surface text-ink" },
       empty: { true: "cursor-default italic", false: "" },
     },
     defaultVariants: { active: false, empty: false },

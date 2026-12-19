@@ -7,7 +7,7 @@ export const aphorism = {
     variants: {
       variant: {
         outline: "border border-line-strong bg-surface px-4 py-2 hover:bg-black/5 dark:hover:bg-white/5",
-        primary: "bg-primary px-5 py-2 text-white",
+        primary: "bg-primary px-5 py-2 text-on-accent",
       },
     },
     defaultVariants: { variant: "outline" },
@@ -15,7 +15,7 @@ export const aphorism = {
   number: cva("h-10 w-10 cursor-pointer rounded-full border font-mono-code text-xs font-bold transition-all", {
     variants: {
       active: {
-        true: "border-primary bg-primary text-white",
+        true: "border-primary bg-primary text-on-accent",
         false: "border-line bg-surface text-ink-soft",
       },
     },

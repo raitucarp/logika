@@ -25,7 +25,7 @@ export const realmAtlas = {
   icon: cva("absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-xl border-2 shadow-md", {
     variants: {
       live: {
-        true: "border-[#f6f0e4] bg-primary text-white",
+        true: "border-[#f6f0e4] bg-primary text-on-accent",
         false: "border-dashed border-[#8a7f6c] bg-[#efe8d8] text-[#6b6253]",
       },
     },

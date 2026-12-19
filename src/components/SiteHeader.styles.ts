@@ -16,7 +16,7 @@ export const siteHeader = {
   }),
   brand: cva("group flex shrink-0 items-center gap-2.5"),
   logoMark: cva(
-    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-linear-[135deg] from-primary to-secondary text-white transition-transform group-hover:scale-105"
+    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-linear-[135deg] from-primary to-secondary text-on-accent transition-transform group-hover:scale-105"
   ),
   /** On the narrowest phones only the mark shows; the name stays for screen readers. */
   brandText: cva("leading-tight whitespace-nowrap max-[389px]:sr-only"),

@@ -48,7 +48,7 @@ export const russell = {
   }),
   memberTag: cva("rounded-full px-2.5 py-0.5 text-xs font-bold", {
     variants: {
-      passes: { true: "bg-secondary text-white", false: "bg-elevated text-ink-muted" },
+      passes: { true: "bg-secondary text-on-accent", false: "bg-elevated text-ink-muted" },
     },
     defaultVariants: { passes: true },
   }),

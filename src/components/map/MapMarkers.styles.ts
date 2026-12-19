@@ -12,7 +12,7 @@ export const mapMarkers = {
     {
       variants: {
         live: {
-          true: "h-12 w-12 border-2 border-[#f6f0e4] bg-primary text-white shadow-[0_6px_18px_rgba(24,28,38,0.35)]",
+          true: "h-12 w-12 border-2 border-[#f6f0e4] bg-primary text-on-accent shadow-[0_6px_18px_rgba(24,28,38,0.35)]",
           false: "h-10 w-10 border-2 border-dashed border-[#8a7f6c] bg-[#efe8d8] text-[#6b6253] shadow-[0_3px_10px_rgba(24,28,38,0.18)]",
         },
         selected: { true: "scale-[1.14] ring-4 ring-[#b58124]/70", false: "hover:scale-110" },

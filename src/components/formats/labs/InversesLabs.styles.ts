@@ -29,7 +29,7 @@ export const inv = {
   lampHead: cva("flex flex-wrap items-center justify-between gap-2"),
   lampName: cva("font-display text-sm font-bold text-ink"),
   lampTag: cva("rounded-full px-2.5 py-0.5 text-xs font-bold", {
-    variants: { lit: { true: "bg-secondary text-white", false: "bg-primary text-white" } },
+    variants: { lit: { true: "bg-secondary text-on-accent", false: "bg-primary text-on-accent" } },
     defaultVariants: { lit: false },
   }),
   trips: cva("grid grid-cols-1 gap-2 sm:grid-cols-2"),

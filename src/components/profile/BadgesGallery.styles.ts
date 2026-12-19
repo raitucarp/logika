@@ -39,7 +39,7 @@ export const badgesGallery = {
   state: cva(
     "absolute right-3 top-3 flex h-7 items-center gap-1 rounded-full px-2 text-[10px] font-bold uppercase tracking-wide backdrop-blur-xs",
     {
-      variants: { state: { earned: "bg-secondary text-white", open: lockedGlass, waiting: lockedGlass } },
+      variants: { state: { earned: "bg-secondary text-on-accent", open: lockedGlass, waiting: lockedGlass } },
       defaultVariants: { state: "open" },
     }
   ),

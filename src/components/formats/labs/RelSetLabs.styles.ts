@@ -8,11 +8,11 @@ export const relSet = {
   grid: cva("grid gap-1 overflow-x-auto pb-1"),
   corner: cva("flex items-end justify-center pb-1 text-xs font-semibold uppercase tracking-wider text-ink-muted"),
   /** Row and column heads share one colour: both axes are the same set A. */
-  head: cva("flex items-center justify-center rounded-lg bg-secondary px-1.5 py-1 font-mono-code text-xs font-bold text-white"),
+  head: cva("flex items-center justify-center rounded-lg bg-secondary px-1.5 py-1 font-mono-code text-xs font-bold text-on-accent"),
   cell: cva("relative flex cursor-pointer items-center justify-center rounded-lg border font-mono-code transition-all duration-300", {
     variants: {
       on: {
-        true: "border-primary bg-primary text-white shadow-sm",
+        true: "border-primary bg-primary text-on-accent shadow-sm",
         false: "border-line bg-surface text-ink-muted",
       },
       diagonal: { true: "ring-1 ring-inset ring-gold/80", false: "" },

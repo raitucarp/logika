@@ -33,9 +33,9 @@ export const hud = {
     "cursor-pointer rounded-full border border-line-strong bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-ink backdrop-blur transition hover:bg-surface"
   ),
   toast: cva(
-    "pointer-events-none absolute bottom-16 left-1/2 z-10 max-w-[90%] -translate-x-1/2 rounded-2xl px-4 py-2 sm:bottom-4 sm:max-w-[80%] sm:rounded-full text-center text-xs font-bold text-white shadow-lg sm:text-sm",
+    "pointer-events-none absolute bottom-16 left-1/2 z-10 max-w-[90%] -translate-x-1/2 rounded-2xl px-4 py-2 sm:bottom-4 sm:max-w-[80%] sm:rounded-full text-center text-xs font-bold shadow-lg sm:text-sm",
     {
-      variants: { tone: { good: "bg-secondary", bad: "bg-primary", info: "bg-ink" } },
+      variants: { tone: { good: "bg-secondary text-on-accent", bad: "bg-primary text-on-accent", info: "bg-ink text-canvas" } },
       defaultVariants: { tone: "info" },
     }
   ),
@@ -52,7 +52,7 @@ export const overlay = {
   insight: cva("mt-4 rounded-2xl border border-secondary/40 bg-secondary/10 p-4 text-sm leading-relaxed"),
   insightHeading: cva("mb-1 text-xs font-bold uppercase tracking-[0.14em] text-secondary"),
   row: cva("mt-5 flex flex-wrap items-center gap-2"),
-  primary: cva("cursor-pointer rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110"),
+  primary: cva("cursor-pointer rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-on-accent transition hover:brightness-110"),
   secondary: cva(
     "cursor-pointer rounded-full border border-line-strong px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-canvas"
   ),
@@ -67,7 +67,7 @@ export const shell = {
   level: cva("flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition", {
     variants: {
       state: {
-        current: "border-primary bg-primary text-white",
+        current: "border-primary bg-primary text-on-accent",
         cleared: "border-secondary/60 bg-secondary/10 text-ink hover:bg-secondary/20",
         open: "border-line-strong text-ink hover:bg-canvas",
         locked: "cursor-not-allowed border-line text-ink-muted opacity-60",

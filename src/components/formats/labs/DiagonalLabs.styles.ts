@@ -41,7 +41,7 @@ export const dgn = {
   ),
   /** Oma Tine's row under the book. */
   tuneRow: cva("mt-2 border-t-2 border-dashed border-[#f3e2c0]/40 pt-2"),
-  tuneHead: cva("flex min-h-8 items-center justify-center rounded-md bg-secondary px-1 font-mono-code text-xs font-bold text-white"),
+  tuneHead: cva("flex min-h-8 items-center justify-center rounded-md bg-secondary px-1 font-mono-code text-xs font-bold text-on-accent"),
   steps: cva("space-y-2"),
   step: cva("rounded-xl border-[1.5px] p-3 text-sm leading-relaxed text-ink", {
     variants: {
@@ -79,6 +79,6 @@ export const dgn = {
     },
     defaultVariants: { lit: false, clickable: false },
   }),
-  outLabel: cva("flex min-h-8 items-center whitespace-nowrap rounded-md bg-secondary px-2 text-xs font-bold text-white"),
+  outLabel: cva("flex min-h-8 items-center whitespace-nowrap rounded-md bg-secondary px-2 text-xs font-bold text-on-accent"),
   verdict: cva("rounded-2xl border border-secondary p-3 text-sm font-semibold leading-relaxed text-ink surface-tint-secondary/12"),
 };

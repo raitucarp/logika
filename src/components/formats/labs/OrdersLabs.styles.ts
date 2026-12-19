@@ -32,9 +32,13 @@ export const ord = {
     },
     defaultVariants: { tone: "idle" },
   }),
-  verdictTag: cva("inline-block rounded-full px-2.5 py-0.5 text-xs font-bold text-white", {
+  verdictTag: cva("inline-block rounded-full px-2.5 py-0.5 text-xs font-bold", {
     variants: {
-      tone: { comparable: "bg-secondary", incomparable: "bg-primary", same: "bg-gold" },
+      tone: {
+        comparable: "bg-secondary text-on-accent",
+        incomparable: "bg-primary text-on-accent",
+        same: "bg-gold text-slate-950",
+      },
     },
     defaultVariants: { tone: "comparable" },
   }),

@@ -41,9 +41,9 @@ export const pal = {
     variants: {
       tone: {
         blank: "text-transparent",
-        far: "text-ink-muted/60",
+        far: "text-ink-muted",
         placed: "text-ink",
-        current: "bg-secondary text-white",
+        current: "bg-secondary text-on-accent",
       },
       lit: { true: "surface-tint-gold/12", false: "" },
     },
@@ -73,8 +73,8 @@ export const pal = {
   piece: cva("flex h-7 items-center rounded-full border-2 px-2 font-mono-code text-xs font-bold transition-all duration-500", {
     variants: {
       odd: {
-        true: "border-secondary bg-secondary text-white",
-        false: "border-[#3b2414] bg-[#a8764a] text-[#fff6e6]",
+        true: "border-secondary bg-secondary text-on-accent",
+        false: "border-[#3b2414] bg-[#8f6239] text-[#fff6e6]",
       },
     },
     defaultVariants: { odd: false },

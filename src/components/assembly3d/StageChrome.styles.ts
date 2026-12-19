@@ -10,13 +10,13 @@ export const stageChrome = {
   toolButton: cva(
     "inline-flex cursor-pointer items-center gap-1 rounded-full border border-line px-3 py-1 text-[11px] font-semibold",
     {
-      variants: { active: { true: "bg-secondary text-white", false: "bg-canvas text-ink-soft" } },
+      variants: { active: { true: "bg-secondary text-on-accent", false: "bg-canvas text-ink-soft" } },
       defaultVariants: { active: false },
     }
   ),
   mount: cva("h-[420px] w-full"),
   snapBanner: cva(
-    "pointer-events-none absolute left-1/2 top-4 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-secondary px-4 py-1.5 text-xs font-bold text-white shadow-lg"
+    "pointer-events-none absolute left-1/2 top-4 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-secondary px-4 py-1.5 text-xs font-bold text-on-accent shadow-lg"
   ),
   hud: cva(
     "pointer-events-none absolute bottom-3 left-3 right-3 flex items-center gap-2 rounded-2xl border bg-surface/88 px-3.5 py-2 text-xs text-ink backdrop-blur-md sm:right-auto",

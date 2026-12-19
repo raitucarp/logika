@@ -12,7 +12,7 @@ export const topicToolbar = {
   layouts: cva("ml-auto hidden items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-sm lg:inline-flex"),
   layout: cva("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors", {
     variants: {
-      on: { true: "bg-secondary text-white shadow-sm", false: "text-ink-secondary hover:bg-black/5 dark:hover:bg-white/5" },
+      on: { true: "bg-secondary text-on-accent shadow-sm", false: "text-ink-secondary hover:bg-black/5 dark:hover:bg-white/5" },
     },
   }),
 };

@@ -9,7 +9,7 @@ export const pill = cva("inline-flex items-center gap-1 rounded-full", {
       gold: "bg-gold/16 text-gold",
       neutral: "bg-elevated text-ink-soft",
       accent: "bg-elevated text-primary",
-      solid: "bg-primary text-white",
+      solid: "bg-primary text-on-accent",
       onImage: "bg-black/65 backdrop-blur-xs text-amber-300",
       onImageMuted: "bg-black/70 backdrop-blur-sm text-white",
     },
@@ -32,9 +32,9 @@ export const button = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-white shadow-sm hover:scale-[1.02] active:scale-[0.99]",
-        hero: "bg-primary text-white shadow-md hover:scale-[1.03] active:scale-[0.98]",
-        secondary: "bg-secondary text-white shadow-sm hover:scale-[1.02] active:scale-[0.99]",
+        primary: "bg-primary text-on-accent shadow-sm hover:scale-[1.02] active:scale-[0.99]",
+        hero: "bg-primary text-on-accent shadow-md hover:scale-[1.03] active:scale-[0.98]",
+        secondary: "bg-secondary text-on-accent shadow-sm hover:scale-[1.02] active:scale-[0.99]",
         outline: "border border-line-strong bg-surface hover:bg-black/5 dark:hover:bg-white/5",
         ghost: "hover:bg-black/5 dark:hover:bg-white/5",
         subtle: "bg-elevated border border-transparent hover:opacity-90",
@@ -65,7 +65,7 @@ export type ButtonVariants = VariantProps<typeof button>;
 export const chip = cva("rounded-full font-semibold transition-all cursor-pointer", {
   variants: {
     active: {
-      true: "bg-primary text-white",
+      true: "bg-primary text-on-accent",
       false: "bg-elevated text-ink-soft",
     },
     size: {

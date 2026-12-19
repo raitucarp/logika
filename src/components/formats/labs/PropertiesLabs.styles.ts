@@ -60,7 +60,7 @@ export const prop = {
   }),
   checkTag: cva("rounded-full px-2.5 py-0.5 text-xs font-bold", {
     variants: {
-      want: { true: "bg-secondary text-white", false: "bg-primary text-white" },
+      want: { true: "bg-secondary text-on-accent", false: "bg-primary text-on-accent" },
     },
     defaultVariants: { want: true },
   }),

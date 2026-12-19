@@ -40,7 +40,7 @@ export const ops = {
   chips: cva("flex flex-wrap gap-1.5"),
   freshChip: cva("rounded-lg px-2 py-0.5 font-mono-code text-xs font-bold", {
     variants: {
-      tone: { fresh: "bg-primary text-white", none: "bg-surface text-ink-muted" },
+      tone: { fresh: "bg-primary text-on-accent", none: "bg-surface text-ink-muted" },
     },
     defaultVariants: { tone: "fresh" },
   }),
@@ -48,8 +48,8 @@ export const ops = {
     variants: {
       state: {
         idle: "border-line bg-surface text-ink",
-        own: "border-secondary bg-secondary text-white",
-        pulled: "border-primary bg-primary text-white",
+        own: "border-secondary bg-secondary text-on-accent",
+        pulled: "border-primary bg-primary text-on-accent",
       },
     },
     defaultVariants: { state: "idle" },

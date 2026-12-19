@@ -10,12 +10,12 @@ export const landing = {
   headline: cva("font-display text-3xl font-bold leading-[1.12] tracking-tight sm:text-4xl"),
   takeaways: cva("grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"),
   takeaway: cva("flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3.5"),
-  check: cva("mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary text-white"),
+  check: cva("mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary text-on-accent"),
   storyKicker: cva("flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-primary"),
   demo: cva(
     "flex flex-col items-start justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center"
   ),
   swap: cva(
-    "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-white"
+    "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-on-accent"
   ),
 };

@@ -7,7 +7,7 @@ export const shortStory = {
   select: cva("cursor-pointer rounded-lg border border-line-strong bg-surface px-2 py-1 text-[11px] font-medium"),
   scaleGroup: cva("inline-flex overflow-hidden rounded-lg border border-line-strong"),
   scale: cva("cursor-pointer px-2 py-1 text-[11px] font-bold", {
-    variants: { active: { true: "bg-primary text-white", false: "bg-surface text-ink" } },
+    variants: { active: { true: "bg-primary text-on-accent", false: "bg-surface text-ink" } },
     defaultVariants: { active: false },
   }),
   progress: cva("h-full bg-primary transition-all duration-150"),

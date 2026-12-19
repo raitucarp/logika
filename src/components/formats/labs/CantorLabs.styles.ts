@@ -83,7 +83,7 @@ export const cnt = {
     defaultVariants: { tone: "plain" },
   }),
   listTag: cva("inline-block rounded-full px-2 py-0.5 text-xs font-bold", {
-    variants: { tone: { d: "bg-gold text-slate-950", clash: "bg-primary text-white" } },
+    variants: { tone: { d: "bg-gold text-slate-950", clash: "bg-primary text-on-accent" } },
     defaultVariants: { tone: "d" },
   }),
   select: cva("w-full cursor-pointer rounded-lg border border-line bg-surface px-1.5 py-1 text-xs text-ink hover:border-gold"),

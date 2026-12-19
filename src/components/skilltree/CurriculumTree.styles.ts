@@ -8,7 +8,7 @@ export const curriculumTree = {
   modeSwitch: cva("inline-flex rounded-full border border-line bg-canvas p-1 text-xs font-semibold"),
   modeOption: cva("cursor-pointer rounded-full px-3.5 py-1.5 transition-colors", {
     variants: {
-      active: { true: "bg-primary text-white", false: "bg-transparent text-ink-soft" },
+      active: { true: "bg-primary text-on-accent", false: "bg-transparent text-ink-soft" },
     },
     defaultVariants: { active: false },
   }),

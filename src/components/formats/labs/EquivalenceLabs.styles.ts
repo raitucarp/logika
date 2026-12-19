@@ -29,7 +29,7 @@ export const eqv = {
     defaultVariants: { ok: false },
   }),
   checkNote: cva("text-xs text-ink-soft"),
-  tag: cva("rounded-full px-2.5 py-0.5 text-xs font-bold text-white", {
+  tag: cva("rounded-full px-2.5 py-0.5 text-xs font-bold text-on-accent", {
     variants: { ok: { true: "bg-secondary", false: "bg-primary" } },
     defaultVariants: { ok: false },
   }),

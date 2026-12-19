@@ -18,7 +18,7 @@ export const guidedImagery = {
     variants: {
       variant: {
         outline: "border border-line-strong",
-        primary: "bg-primary text-white",
+        primary: "bg-primary text-on-accent",
       },
     },
     defaultVariants: { variant: "outline" },

@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority";
 export const topicTocGrid = {
   progressBar: cva("paper-inset flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4"),
   startCta: cva(
-    "inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-white shadow-sm transition-transform hover:scale-[1.03]"
+    "inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-on-accent shadow-sm transition-transform hover:scale-[1.03]"
   ),
   groupSubtitle: cva("mt-0.5 text-xs text-ink-soft sm:text-sm"),
   grid: cva("grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"),
@@ -17,7 +17,7 @@ export const topicTocGrid = {
   indexBadge: cva(
     "absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[12px] font-bold text-white backdrop-blur-xs"
   ),
-  doneBadge: cva("absolute right-2.5 top-2.5 rounded-full bg-secondary p-0.5 text-white"),
+  doneBadge: cva("absolute right-2.5 top-2.5 rounded-full bg-secondary p-0.5 text-on-accent"),
   body: cva("flex flex-1 flex-col justify-between gap-3 p-4"),
   formatLabel: cva("mb-1 block text-[12px] font-bold uppercase tracking-[0.14em] text-gold"),
   description: cva("mt-1.5 text-xs leading-relaxed text-ink-soft"),

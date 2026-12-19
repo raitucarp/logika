@@ -8,7 +8,7 @@ export const sbn = {
   note: cva("rounded-2xl bg-elevated p-4 text-sm leading-relaxed text-ink-soft"),
   texBox: cva("overflow-x-auto rounded-xl bg-elevated px-3 py-2 text-center text-xs sm:text-sm"),
   /** The strait behind the harbour strips: sea-blue water, lighter by day. */
-  strait: cva("overflow-x-auto rounded-2xl border border-line bg-[#dcecee] p-2 dark:bg-[#17303a]"),
+  strait: cva("overflow-x-auto rounded-2xl border border-line bg-[#dcecee] p-2 dark:bg-[#132830]"),
   stripHead: cva("mb-1 px-1 text-xs font-bold tracking-wide", {
     variants: { side: { ternate: "text-primary", tidore: "text-secondary" } },
     defaultVariants: { side: "ternate" },

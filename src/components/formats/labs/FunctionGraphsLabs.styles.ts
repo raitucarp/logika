@@ -13,9 +13,9 @@ export const fng = {
   colHead: cva("flex min-h-9 flex-col items-center justify-center rounded-lg px-1 py-1 font-mono-code text-xs font-bold transition-all", {
     variants: {
       tone: {
-        plain: "bg-secondary text-white",
-        ok: "bg-secondary text-white ring-2 ring-secondary/40",
-        bad: "bg-primary text-white ring-2 ring-primary/40",
+        plain: "bg-secondary text-on-accent",
+        ok: "bg-secondary text-on-accent ring-2 ring-secondary/40",
+        bad: "bg-primary text-on-accent ring-2 ring-primary/40",
         chosen: "bg-gold text-slate-950 ring-2 ring-gold/50",
         out: "border border-dashed border-line bg-surface text-ink-muted",
       },

@@ -13,7 +13,7 @@ export const about = {
   cta: cva("inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold", {
     variants: {
       tone: {
-        secondary: "bg-secondary text-white",
+        secondary: "bg-secondary text-on-accent",
         outline: "border border-line-strong bg-surface",
       },
     },

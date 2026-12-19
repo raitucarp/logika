@@ -41,8 +41,8 @@ export const red = {
       tone: {
         one: "bg-gold text-slate-950",
         zero: "bg-white/10 text-[#c9d3e6]",
-        diag: "bg-secondary text-white",
-        flip: "bg-primary text-white",
+        diag: "bg-secondary text-on-accent",
+        flip: "bg-primary text-on-accent",
         blank: "border border-dashed border-white/20 text-transparent",
         head: "text-[#8fa0bf]",
       },

@@ -12,9 +12,9 @@ export const faq = {
       category: {
         Dasar: "text-secondary",
         Analogi: "text-gold",
-        "Notasi & Rumus": "text-[#6366f1]",
+        "Notasi & Rumus": "text-[#6366f1] dark:text-[#818cf8]",
         "Jebakan Umum": "text-primary",
-        Lanjutan: "text-[#a855f7]",
+        Lanjutan: "text-[#a855f7] dark:text-[#c084fc]",
       },
     },
   }),

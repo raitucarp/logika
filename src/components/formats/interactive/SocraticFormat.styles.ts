@@ -13,8 +13,8 @@ export const socratic = {
       },
     },
   }),
-  avatar: cva("flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white", {
-    variants: { speaker: { Sokrates: "bg-gold", Murid: "bg-primary" } },
+  avatar: cva("flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold", {
+    variants: { speaker: { Sokrates: "bg-gold text-slate-950", Murid: "bg-primary text-on-accent" } },
   }),
   speakerLabel: cva("text-xs font-bold uppercase tracking-wider", {
     variants: { speaker: { Sokrates: "text-gold", Murid: "text-primary" } },
@@ -24,6 +24,6 @@ export const socratic = {
   choice: cva(
     "w-full cursor-pointer rounded-2xl border border-line-strong bg-surface p-4 text-left text-sm font-medium transition-all hover:-translate-y-0.5"
   ),
-  continue: cva("cursor-pointer rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white"),
+  continue: cva("cursor-pointer rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-on-accent"),
   doneHeading: cva("text-xs font-bold uppercase tracking-widest text-secondary"),
 };

@@ -38,7 +38,7 @@ export const fnb = {
   workGrid: cva("grid grid-cols-1 gap-2 sm:grid-cols-2"),
   workCard: cva("space-y-1 overflow-x-auto rounded-xl border border-line bg-canvas px-3 py-2 text-xs sm:text-sm"),
   agree: cva("inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold", {
-    variants: { ok: { true: "bg-secondary text-white", false: "bg-primary text-white" } },
+    variants: { ok: { true: "bg-secondary text-on-accent", false: "bg-primary text-on-accent" } },
     defaultVariants: { ok: true },
   }),
   tableWrap: cva("overflow-x-auto rounded-xl border border-line"),
@@ -54,7 +54,7 @@ export const fnb = {
   numChip: cva("min-w-8 rounded-lg border px-2 py-1 text-center font-mono-code text-xs font-bold", {
     variants: {
       tone: {
-        hit: "border-secondary bg-secondary text-white",
+        hit: "border-secondary bg-secondary text-on-accent",
         miss: "border-gold surface-tint-gold/14 text-ink",
         idle: "border-line bg-canvas text-ink-muted",
       },

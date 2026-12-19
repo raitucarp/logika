@@ -80,7 +80,7 @@ export const iconTile = cva("inline-flex shrink-0 items-center justify-center", 
       secondary: "bg-secondary/15 text-secondary",
       gold: "bg-gold/18 text-gold",
       neutral: "bg-elevated text-ink-soft",
-      solid: "bg-primary text-white",
+      solid: "bg-primary text-on-accent",
     },
     size: {
       sm: "h-8 w-8 rounded-lg",

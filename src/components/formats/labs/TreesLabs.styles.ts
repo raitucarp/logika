@@ -23,8 +23,8 @@ export const tre = {
   statusTag: cva("rounded-full px-2.5 py-0.5 text-xs font-bold", {
     variants: {
       status: {
-        holds: "bg-secondary text-white",
-        breaks: "bg-primary text-white",
+        holds: "bg-secondary text-on-accent",
+        breaks: "bg-primary text-on-accent",
         pending: "bg-elevated text-ink-muted",
       },
     },

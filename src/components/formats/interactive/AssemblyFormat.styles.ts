@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority";
 
 export const assembly = {
   headerRow: cva("flex flex-wrap items-start justify-between gap-4"),
-  assembleAll: cva("cursor-pointer rounded-full bg-secondary px-4 py-1.5 text-xs font-semibold text-white"),
+  assembleAll: cva("cursor-pointer rounded-full bg-secondary px-4 py-1.5 text-xs font-semibold text-on-accent"),
   partCode: cva("font-mono-code text-xs font-bold text-primary"),
   /** `paper-card` is unlayered CSS, so the done border needs `!` to win. */
   step: cva("paper-card cursor-pointer rounded-3xl p-5 transition-all sm:p-6", {

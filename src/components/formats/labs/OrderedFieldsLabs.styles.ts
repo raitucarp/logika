@@ -13,7 +13,7 @@ export const fld = {
   group: cva("space-y-1.5"),
   lawButton: cva("rounded-xl border-[1.5px] px-2.5 py-1.5 text-left text-xs font-semibold transition-all hover:border-primary", {
     variants: {
-      active: { true: "border-primary bg-primary text-white", false: "border-line bg-canvas text-ink" },
+      active: { true: "border-primary bg-primary text-on-accent", false: "border-line bg-canvas text-ink" },
     },
     defaultVariants: { active: false },
   }),

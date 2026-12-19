@@ -15,7 +15,7 @@ export const enm = {
     variants: {
       tone: {
         called: "bg-gold text-slate-950",
-        stray: "bg-primary/85 text-white",
+        stray: "bg-primary/85 text-on-accent",
         late: "border border-dashed border-primary text-primary",
         unknown: "border border-dashed border-ink-muted text-ink-muted",
         none: "text-transparent",
@@ -26,8 +26,8 @@ export const enm = {
   door: cva("relative flex h-14 w-full cursor-pointer items-end justify-center rounded-t-lg border-2 pb-1 font-mono-code text-xs font-bold transition-all", {
     variants: {
       tone: {
-        called: "border-[#8a5a2b] bg-[#b07a43] text-white shadow-[0_0_0_3px_rgba(235,193,99,0.45)]",
-        stray: "border-primary bg-[#b07a43]/70 text-white",
+        called: "border-[#8a5a2b] bg-[#946232] text-white shadow-[0_0_0_3px_rgba(235,193,99,0.45)]",
+        stray: "border-primary bg-[#946232] text-white",
         missed: "border-dashed border-primary bg-[#6b4a2b]/40 text-ink",
         idle: "border-[#8a5a2b]/40 bg-[#6b4a2b]/15 text-ink-muted",
       },
@@ -73,7 +73,7 @@ export const enm = {
     variants: {
       tone: {
         pending: "border-line bg-elevated text-ink-muted",
-        fresh: "border-secondary bg-secondary text-white",
+        fresh: "border-secondary bg-secondary text-on-accent",
         struck: "border-primary/50 text-primary line-through decoration-2",
         current: "border-gold bg-gold text-slate-950 scale-110",
         index: "border-transparent text-ink-muted",
