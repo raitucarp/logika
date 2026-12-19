@@ -19,6 +19,7 @@ import {
   GiConsoleController,
 } from "react-icons/gi";
 import { PATHWAY_GROUPS, type FormatSlug, type SectionNode } from "@/data/catalog";
+import { isOrnamentFormat, topicOrnament } from "@/data/ornaments";
 
 export { PATHWAY_GROUPS };
 
@@ -42,16 +43,6 @@ export const FORMAT_ICONS: Record<FormatSlug, React.ComponentType<{ className?: 
   permainan: GiConsoleController,
 };
 
-const ORNAMENT_CARDS: Partial<Record<FormatSlug, string>> = {
-  sokrates: "sokrates-agora",
-  utas: "utas-sparks",
-  ayat: "ayat-scroll",
-  aforisme: "aforisme-prism",
-  kesadaran: "kesadaran-waves",
-  faq: "faq-compass",
-  pelajari: "pelajari-codex",
-};
-
 const TOPIC_CARD_CONVENTION: Partial<Record<FormatSlug, string>> = {
   landing: "hero",
   interaktif: "hero",
@@ -67,14 +58,13 @@ const TOPIC_CARD_CONVENTION: Partial<Record<FormatSlug, string>> = {
 
 /**
  * TOC card illustration for a format of a section.
- * Order: section `cardImages` override (catalog JSON) → shared ornament →
+ * Order: section `cardImages` override (catalog JSON) → ornament of its chapter →
  * per-topic naming convention under `/images/<section-slug>/`.
  */
 export function getFormatCardImage(section: SectionNode, slug: FormatSlug): string {
   const override = section.cardImages?.[slug];
   if (override) return override;
-  const ornament = ORNAMENT_CARDS[slug];
-  if (ornament) return `/images/ornaments/${ornament}.webp`;
+  if (isOrnamentFormat(slug)) return topicOrnament(section.slug, slug);
   return `/images/${section.slug}/${TOPIC_CARD_CONVENTION[slug] ?? "hero"}.webp`;
 }
 

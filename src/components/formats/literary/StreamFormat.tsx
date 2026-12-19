@@ -5,6 +5,7 @@ import { GiWaves } from "react-icons/gi";
 import type { TopicContent } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import formatsUi from "@/data/copy/formats-ui.json";
+import { topicOrnament } from "@/data/ornaments";
 import { container, coverImage, eyebrow, heading, surface } from "@/components/ui/recipes";
 import { stream as s } from "./StreamFormat.styles";
 
@@ -28,7 +29,9 @@ function StreamParagraph({ paragraph, idx }: { readonly paragraph: string; reado
 }
 
 export function StreamOfConsciousnessFormat({ topic }: { readonly topic: TopicContent }) {
-  const { title, subtitle, paragraphs } = topic.streamOfConsciousness;
+  const { slug, streamOfConsciousness } = topic;
+  const { title, subtitle, paragraphs } = streamOfConsciousness;
+  const ornamentImage = topicOrnament(slug, "kesadaran");
   const streamParagraphs = paragraphs.map((paragraph, idx) => <StreamParagraph key={idx} paragraph={paragraph} idx={idx} />);
 
   return (
@@ -42,7 +45,7 @@ export function StreamOfConsciousnessFormat({ topic }: { readonly topic: TopicCo
           <p className={s.subtitle()}>{subtitle}</p>
         </div>
         <div className={surface({ padding: "frame", clip: true })}>
-          <img src={ui.image} alt={ui.imageAlt} className={coverImage({ height: "banner", rounded: "2xl" })} />
+          <img src={ornamentImage} alt={ui.imageAlt} className={coverImage({ height: "banner", rounded: "2xl" })} />
         </div>
       </header>
 

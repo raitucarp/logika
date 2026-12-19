@@ -5,6 +5,7 @@ import { GiScrollUnfurled } from "react-icons/gi";
 import type { TopicContent } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import formatsUi from "@/data/copy/formats-ui.json";
+import { topicOrnament } from "@/data/ornaments";
 import { container, coverImage, heading, surface, text } from "@/components/ui/recipes";
 import { verse as s } from "./VerseFormat.styles";
 
@@ -36,7 +37,8 @@ function VerseLine({ item: { number, text: verseText, gloss }, isGlossShown }: {
 }
 
 export function VerseFormat({ topic }: { readonly topic: TopicContent }) {
-  const { verse } = topic;
+  const { slug, verse } = topic;
+  const ornamentImage = topicOrnament(slug, "ayat");
   const { surahTitle, subtitle, invocation, verses, closingReflection } = verse;
   const [isGlossShown, setIsGlossShown] = useState(false);
   const toggleGloss = () => setIsGlossShown((wasShown) => !wasShown);
@@ -47,7 +49,7 @@ export function VerseFormat({ topic }: { readonly topic: TopicContent }) {
     <article className={container({ width: "3xl", pad: "top" })}>
       <div className={surface({ ambient: true, radius: "hero", className: "p-7 sm:p-12" })}>
         <div className="mb-8 overflow-hidden rounded-2xl">
-          <img src={ui.image} alt={ui.imageAlt} className={coverImage({ height: "banner" })} />
+          <img src={ornamentImage} alt={ui.imageAlt} className={coverImage({ height: "banner" })} />
         </div>
         <header className={s.header()}>
           <GiScrollUnfurled className="mx-auto mb-3 h-7 w-7 text-gold" />

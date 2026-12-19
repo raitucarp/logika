@@ -5,6 +5,7 @@ import { GiSpellBook } from "react-icons/gi";
 import { PiArrowSquareOutBold, PiCodeBold } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
+import { topicOrnament } from "@/data/ornaments";
 import { container, coverImage, eyebrow, heading, surface, text } from "@/components/ui/recipes";
 import { ExcerptText, LearnBlock, SourceExcerpts } from "./LearnMoreParts";
 import { learnMore as s } from "./LearnMoreFormat.styles";
@@ -24,7 +25,8 @@ function SourceToggle({ hasExcerpts, isShown, onToggle }: { readonly hasExcerpts
 }
 
 export function LearnMoreFormat({ topic }: { readonly topic: TopicContent }) {
-  const { title, githubUrl, learnMore } = topic;
+  const { slug, title, githubUrl, learnMore } = topic;
+  const ornamentImage = topicOrnament(slug, "pelajari");
   const { introNote, blocks, sourceExcerpts = [] } = learnMore;
   const [isSourceShown, setIsSourceShown] = useState(false);
   const toggleSource = () => setIsSourceShown((wasShown) => !wasShown);
@@ -52,7 +54,7 @@ export function LearnMoreFormat({ topic }: { readonly topic: TopicContent }) {
           </div>
         </div>
         <div className={surface({ padding: "frame", clip: true })}>
-          <img src={ui.image} alt={ui.imageAlt} className={coverImage({ height: "banner", rounded: "2xl" })} />
+          <img src={ornamentImage} alt={ui.imageAlt} className={coverImage({ height: "banner", rounded: "2xl" })} />
         </div>
       </header>
 

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { GiConversation } from "react-icons/gi";
 import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
+import { topicOrnament } from "@/data/ornaments";
 import { container, coverImage, eyebrow, heading, surface } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
 import { NotionistAvatar, ThreadPostItem } from "./ThreadParts";
@@ -12,7 +13,8 @@ import { thread as s } from "./ThreadFormat.styles";
 const ui = formatsUi.thread;
 
 export function ThreadFormat({ topic }: { readonly topic: TopicContent }) {
-  const { title, thread } = topic;
+  const { slug, title, thread } = topic;
+  const ornamentImage = topicOrnament(slug, "utas");
   const { authorHandle, authorName, authorBio, timestamp, posts } = thread;
   const [likedPosts, setLikedPosts] = useState<Record<number, boolean>>({});
   const postItems = posts.map((post, pIdx) => {
@@ -39,7 +41,7 @@ export function ThreadFormat({ topic }: { readonly topic: TopicContent }) {
           <h1 className={heading({ level: "section", spacing: "normal" })}>{title}</h1>
         </div>
         <div className={surface({ padding: "frame", clip: true })}>
-          <img src={ui.image} alt={ui.imageAlt} className={coverImage({ height: "bannerSm", rounded: "2xl" })} />
+          <img src={ornamentImage} alt={ui.imageAlt} className={coverImage({ height: "bannerSm", rounded: "2xl" })} />
         </div>
       </header>
 

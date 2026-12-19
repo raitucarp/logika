@@ -5,6 +5,7 @@ import { GiHelp } from "react-icons/gi";
 import { PiMagnifyingGlassDuotone } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
+import { topicOrnament } from "@/data/ornaments";
 import { RichMathText } from "@/components/RichMathText";
 import { AlmanacAccordion } from "@/components/ui/primitives";
 import { container, coverImage, eyebrow, field, heading, surface, text } from "@/components/ui/recipes";
@@ -14,7 +15,8 @@ import { faq as s } from "./FaqFormat.styles";
 const ui = formatsUi.faq;
 
 export function FaqFormat({ topic }: { readonly topic: TopicContent }) {
-  const { title, faq } = topic;
+  const { slug, title, faq } = topic;
+  const ornamentImage = topicOrnament(slug, "faq");
   const { items, intro } = faq;
   const [selectedCategory, setSelectedCategory] = useState<string>(ui.allCategory);
   const [query, setQuery] = useState("");
@@ -30,7 +32,7 @@ export function FaqFormat({ topic }: { readonly topic: TopicContent }) {
       <div className={s.layout()}>
         <aside className={surface({ padding: "base", className: s.aside() })}>
           <div className="overflow-hidden rounded-2xl">
-            <img src={ui.image} alt={ui.imageAlt} className={coverImage({ height: "sm" })} />
+            <img src={ornamentImage} alt={ui.imageAlt} className={coverImage({ height: "sm" })} />
           </div>
           <div>
             <span className={eyebrow({ size: "widest" })}>

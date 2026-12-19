@@ -6,6 +6,7 @@ import { GiCrystalBall } from "react-icons/gi";
 import { PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
+import { topicOrnament } from "@/data/ornaments";
 import { RichMathText } from "@/components/RichMathText";
 import { container, coverImage, eyebrow, surface, text } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
@@ -40,7 +41,8 @@ function AphorismNumbers({ items, featuredIdx, onFeature }: AphorismNumbersProps
 }
 
 export function AphorismFormat({ topic }: { readonly topic: TopicContent }) {
-  const { title, aphorisms } = topic;
+  const { slug, title, aphorisms } = topic;
+  const ornamentImage = topicOrnament(slug, "aforisme");
   const { items, intro } = aphorisms;
   const [featuredIdx, setFeaturedIdx] = useState(0);
   const current = items[featuredIdx];
@@ -60,7 +62,7 @@ export function AphorismFormat({ topic }: { readonly topic: TopicContent }) {
       </header>
 
       <div className={surface({ padding: "frame", clip: true, className: "mb-6" })}>
-        <img src={ui.image} alt={ui.imageAlt} className={BANNER_CLASS_NAME} />
+        <img src={ornamentImage} alt={ui.imageAlt} className={BANNER_CLASS_NAME} />
       </div>
 
       <div className={surface({ ambient: true, radius: "hero", className: "editorial-dots-bg mb-8 p-8 text-center sm:p-12" })}>

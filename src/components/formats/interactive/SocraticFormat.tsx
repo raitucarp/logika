@@ -6,6 +6,7 @@ import { GiChatBubble } from "react-icons/gi";
 import { PiArrowsCounterClockwiseBold } from "react-icons/pi";
 import type { SocraticTurn, TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
+import { topicOrnament } from "@/data/ornaments";
 import { container, coverImage, eyebrow, heading, surface, text } from "@/components/ui/recipes";
 import { CurrentTurnPanel, DialogueBubble, type DialogueLine } from "./SocraticParts";
 import { socratic as s } from "./SocraticFormat.styles";
@@ -54,7 +55,9 @@ function RestartButton({ hasStarted, onRestart }: { readonly hasStarted: boolean
 }
 
 export function SocraticFormat({ topic }: { readonly topic: TopicContent }) {
-  const { title, setting, turns } = topic.socratic;
+  const { slug, socratic } = topic;
+  const { title, setting, turns } = socratic;
+  const ornamentImage = topicOrnament(slug, "sokrates");
   const { history, currentTurn, choose, advance, restart } = useSocraticDialogue(turns);
   const bubbles = history.map((line, i) => <DialogueBubble key={i} line={line} />);
 
@@ -72,7 +75,7 @@ export function SocraticFormat({ topic }: { readonly topic: TopicContent }) {
           <RestartButton hasStarted={history.length > 1} onRestart={restart} />
         </div>
         <div className={surface({ padding: "frame", clip: true })}>
-          <img src={ui.image} alt={ui.imageAlt} className={coverImage({ height: "banner", rounded: "2xl" })} />
+          <img src={ornamentImage} alt={ui.imageAlt} className={coverImage({ height: "banner", rounded: "2xl" })} />
         </div>
       </header>
 

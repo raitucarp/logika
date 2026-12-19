@@ -124,7 +124,7 @@ src/
     copy/           Seluruh teks antarmuka
   lib/              Utilitas, SEO, logika poin, dan penguasaan kurikulum
   store/            State global (Jotai)
-public/images/      Ilustrasi setiap bagian, lencana, dan gambar situs
+public/images/      Ilustrasi setiap bagian, ornamen setiap bab, lencana, dan gambar situs
 public/og/          Gambar pratinjau sosial per bagian
 tests/unit/         Test unit dan snapshot (Vitest)
 tests/e2e/          Test end-to-end di peramban (Playwright)
