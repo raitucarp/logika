@@ -8,6 +8,13 @@ import { ABOVE, BELOW, HALVING, TUBE, TUNINGS, Y, around, rod, stringAngle, type
 
 /** Height on the difference rack for a difference d: a tenth of a tuning step is drawn 0.9 tall. */
 const RACK = { gap: 0.11, scale: 0.9, foot: 0.04 };
+/**
+ * The class tag hangs from the left lip of the leaf's opening, turned to the studio's opening camera. Behind the tube
+ * the part handles covered it, and zooming in pushed it out of the picture.
+ */
+const CLASS_TAG = { text: "[f] = [k] = [g]", paper: "#f4e6c4", ink: "#3b2414", width: 0.5, height: 0.142 };
+const CLASS_TAG_AT = { x: -0.456, y: 1.2, z: 0.49 };
+const CLASS_TAG_TURN = 0.73;
 
 /**
  * Step 4 · Ita's tunings 2; 1,5; 1,42; 1,415; … as teal bridges on the right strings, and beside the tube a rack
@@ -36,7 +43,7 @@ export function makeAbove(mats: SasandoMats) {
 
 /**
  * Step 5 · the lontar resonator, folded into a curved fan open at the front: it takes every tuning of one note,
- * Bapa Lodo's f, Ita's k and Om Dami's g alike. The tag on its rim reads [f] = [k] = [g], one class, one real number.
+ * Bapa Lodo's f, Ita's k and Om Dami's g alike. The tag on its lip reads [f] = [k] = [g], one class, one real number.
  */
 export function makeResonator(mats: SasandoMats) {
   const { lontar, rattan } = mats;
@@ -47,8 +54,11 @@ export function makeResonator(mats: SasandoMats) {
     const angle = 0.72 * Math.PI + ((i + 0.5) / 9) * 1.56 * Math.PI;
     return rod(around(angle, 0.12, TUBE.y0 + 0.05), around(angle, 0.5, (TUBE.y0 + TUBE.y1) / 2), 0.006, rattan);
   });
-  const tag = wideCard("[f] = [k] = [g]", "#f4e6c4", "#3b2414", 0.44, 0.125);
-  tag.position.set(0, TUBE.y1 + 0.04, -0.28);
+  const { text, paper, ink, width, height } = CLASS_TAG;
+  const { x, y, z } = CLASS_TAG_AT;
+  const tag = wideCard(text, paper, ink, width, height);
+  tag.position.set(x, y, z);
+  tag.rotation.y = CLASS_TAG_TURN;
   return addAll(new THREE.Group(), fan, ...ribs, tag);
 }
 
