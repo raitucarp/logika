@@ -10,17 +10,16 @@ import { PUBLISHED_SECTIONS } from "@/lib/curriculum/graph";
 import { chapterLevel, formatsBySection } from "@/lib/curriculum/mastery";
 import type { GamificationSnapshot } from "@/store/atoms";
 import {
-  CHALLENGE_SECTION,
   SECTION_BY_SLUG,
   STARS_PER_LEVEL,
   WEIGHTS,
-  challengePoints,
   chapterBonus,
   formatPoints,
   liveSectionsOf,
   liveSectionsOfPart,
   maxStars,
   partBonus,
+  pointsOfChallenge,
   starPoints,
 } from "./points";
 
@@ -78,7 +77,7 @@ const formatsEarned = (completedKeys: readonly string[]) =>
   });
 
 const challengesEarned = (challengesSolved: readonly string[]) =>
-  sumBy(challengesSolved, (challengeId) => challengePoints(CHALLENGE_SECTION[challengeId]));
+  sumBy(challengesSolved, pointsOfChallenge);
 
 const starsEarned = (games: GameStarsBySlug) => {
   const gameEntries = toPairs(games);

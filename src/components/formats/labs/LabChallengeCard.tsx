@@ -6,7 +6,8 @@ import { motion } from "framer-motion";
 import { CheckCircle2 } from "lucide-react";
 import { RichMathText } from "@/components/RichMathText";
 import { gamificationAtom, xpToastAtom } from "@/store/atoms";
-import { recordChallengeSolved } from "@/lib/gamification";
+import { pointsOfChallenge, recordChallengeSolved } from "@/lib/gamification";
+import formatsUiCopy from "@/data/copy/formats-ui.json";
 import { surface, text } from "@/components/ui/recipes";
 import { lab } from "./lab.styles";
 import { labChallenge as s } from "./LabChallengeCard.styles";
@@ -28,6 +29,7 @@ interface LabChallengeCardProps {
   readonly wrongHint?: string;
 }
 
+const { pointsPrefix, pointsSuffix } = formatsUiCopy.labChallenge;
 const TAP_SHRINK = { scale: 0.99 };
 
 export function LabChallengeCard({
@@ -44,6 +46,7 @@ export function LabChallengeCard({
   const setToast = useSetAtom(xpToastAtom);
   const [answer, setAnswer] = useState<string | null>(null);
   const toastIdRef = useRef(0);
+  const kickerLine = `${kicker} ${pointsPrefix}${pointsOfChallenge(challengeId)}${pointsSuffix}`;
   const correctOpt = options.find(({ ok }) => ok);
   const renderRich = (node: React.ReactNode) =>
     typeof node === "string" ? <RichMathText text={node} /> : node;
@@ -92,7 +95,7 @@ export function LabChallengeCard({
   ) : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-4" })}>
-      <span className={lab.eyebrow({ tone: "gold" })}>{kicker}</span>
+      <span className={lab.eyebrow({ tone: "gold" })}>{kickerLine}</span>
       <h2 className={lab.title({ spaced: false })}>{renderRich(title)}</h2>
       {promptText}
 

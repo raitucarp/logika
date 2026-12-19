@@ -85,3 +85,6 @@ export const maxStars = (sectionId: string) => {
 export const CHALLENGE_SECTION: Readonly<Record<string, string>> = fromPairs(
   flatMap(values(WEIGHTS), ({ challenge, id }): [string, string][] => (challenge ? [[challenge, id]] : []))
 );
+
+/** What solving this lab challenge pays, weighted by its topic. */
+export const pointsOfChallenge = (challengeId: string) => challengePoints(CHALLENGE_SECTION[challengeId]);
