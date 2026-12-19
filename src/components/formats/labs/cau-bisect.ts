@@ -5,15 +5,15 @@ import { ZERO, le, lt, mid, mul, ratOf, sub, toNum, type Rat } from "./cau-rat";
 
 /** One row of the tuning: f(n) from above, g(n) from below, the midpoint a_n, and which tests a_n passed. */
 export interface CauBisectRow {
-  n: number;
-  f: Rat;
-  g: Rat;
-  a: Rat;
-  gap: Rat;
+  readonly n: number;
+  readonly f: Rat;
+  readonly g: Rat;
+  readonly a: Rat;
+  readonly gap: Rat;
   /** Every member of S is ≤ a_n, so f(n + 1) = a_n. */
-  upper: boolean;
+  readonly isUpper: boolean;
   /** Some member of S is ≥ a_n, so g(n + 1) = a_n. */
-  lower: boolean;
+  readonly isLower: boolean;
 }
 
 /** Every member of S is ≤ a. */
@@ -39,7 +39,7 @@ export function someAbove(set: CauSasandoSet, a: Rat) {
 
 const row = (set: CauSasandoSet, n: number, f: Rat, g: Rat): CauBisectRow => {
   const a = mid(f, g);
-  return { n, f, g, a, gap: sub(f, g), upper: everyBelow(set, a), lower: someAbove(set, a) };
+  return { n, f, g, a, gap: sub(f, g), isUpper: everyBelow(set, a), isLower: someAbove(set, a) };
 };
 
 /** The rows 0, …, steps of the tuning of S, from f(0) = p and g(0) = q. */
@@ -49,14 +49,14 @@ export function bisect(set: CauSasandoSet, steps: number): CauBisectRow[] {
     range(1, steps + 1),
     (rows, n) => {
       const prev = rows[rows.length - 1];
-      return [...rows, row(set, n, prev.upper ? prev.a : prev.f, prev.lower ? prev.a : prev.g)];
+      return [...rows, row(set, n, prev.isUpper ? prev.a : prev.f, prev.isLower ? prev.a : prev.g)];
     },
     [first]
   );
 }
 
 /** Where S's least upper bound lies, for drawing only: √k, or r. */
-export const lubNum = (set: CauSasandoSet) => (set.kind === "squareBelow" ? Math.sqrt(toNum(ratOf(set.value))) : toNum(ratOf(set.value)));
+export const lubNum = ({ kind, value }: CauSasandoSet) => (kind === "squareBelow" ? Math.sqrt(toNum(ratOf(value))) : toNum(ratOf(value)));
 
 const SUBS = "₀₁₂₃₄₅₆₇₈₉";
 /** n written as a subscript, e.g. 12 → ₁₂. */

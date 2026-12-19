@@ -27,7 +27,7 @@ export function carvedTexture(ground: string, accent: string) {
   if (ctx) {
     ctx.fillStyle = ground;
     ctx.fillRect(0, 0, size, size);
-    forEach([[0, "#1d1712"], [10, accent], [18, "#1d1712"]] as [number, string][], ([inset, color]) => {
+    forEach([[0, "#1d1712"], [10, accent], [18, "#1d1712"]] as const, ([inset, color]) => {
       ctx.strokeStyle = color;
       ctx.lineWidth = 8;
       ctx.strokeRect(inset + 4, inset + 4, size - 2 * inset - 8, size - 2 * inset - 8);

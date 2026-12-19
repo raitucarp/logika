@@ -8,11 +8,11 @@ import { retag } from "./int-hall-tag";
 
 export interface HallView {
   /** The slip lying on the table. */
-  current: IntSlip;
+  readonly current: IntSlip;
   /** How many slips each box holds, from balance −max (index 0) to max. */
-  counts: number[];
+  readonly counts: number[];
   /** The clicked box's balance, lit like a hovered one. */
-  picked: number | null;
+  readonly picked: number | null;
 }
 
 /** Seconds a slip takes to fly from the table into its box, and how it eases in and out. */
@@ -71,7 +71,7 @@ export function stepHall(rig: HallRig | null, view: HallView, hover: number | nu
 
   forEach(rig.boxes, (b, i) => {
     stepBox(b, view.counts[i] ?? 0, dt);
-    const lit = b.d === hover || b.d === view.picked;
-    b.band.emissiveIntensity += ((lit ? 0.9 : 0) - b.band.emissiveIntensity) * 0.2;
+    const isLit = b.d === hover || b.d === view.picked;
+    b.band.emissiveIntensity += ((isLit ? 0.9 : 0) - b.band.emissiveIntensity) * 0.2;
   });
 }

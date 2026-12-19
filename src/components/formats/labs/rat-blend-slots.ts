@@ -5,18 +5,18 @@ import type { blendOf } from "./use-rat-blend";
 type Blend = ReturnType<typeof blendOf>;
 
 /** Slots `{{a}}`, `{{b}}` (r), `{{c}}`, `{{d}}` (s) as factors, `{{n}}`, `{{m}}` (the result), `{{v}}` (its simplest value). */
-const resultSlots = (b: Blend, res: RatPair, w: RatWriters) => ({
-  a: factor(b.r.a),
-  b: factor(b.r.b),
-  c: factor(b.s.a),
-  d: factor(b.s.b),
+const resultSlots = ({ r, s, flipped }: Blend, res: RatPair, w: RatWriters) => ({
+  a: factor(r.a),
+  b: factor(r.b),
+  c: factor(s.a),
+  d: factor(s.b),
   n: writeNum(res.a),
   m: writeNum(res.b),
   v: w.value(res),
-  r: w.pair(b.r),
-  s: w.pair(b.s),
-  i: writeNum(b.flipped.a),
-  j: writeNum(b.flipped.b),
+  r: w.pair(r),
+  s: w.pair(s),
+  i: writeNum(flipped.a),
+  j: writeNum(flipped.b),
 });
 
 /** Slots of the sum, product and difference lines of one blend. */

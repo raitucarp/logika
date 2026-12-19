@@ -21,7 +21,7 @@ import { arf } from "./ArithReflectionsLabs.styles";
  * layer with mirrored pairs ‖a, b‖ or Wiener's pairs: other sets (Wiener's one brace deeper per pair), the same
  * arithmetic; under the mirrored pairs −1 turns out to be the very set the ordinary pairs call 1.
  */
-export function ArfUnwrapCard({ config, tex }: { config: ArfUnwrapConfig; tex: ArfTex }) {
+export function ArfUnwrapCard({ config, tex }: { readonly config: ArfUnwrapConfig; readonly tex: ArfTex }) {
   const st = useArfUnwrap(config);
   const pairWords = find(config.pairs, { id: st.def }) ?? config.pairs[0];
   const top = st.layers[0];
@@ -30,10 +30,29 @@ export function ArfUnwrapCard({ config, tex }: { config: ArfUnwrapConfig; tex: A
   const compareLine = match(st.compare)
     .with({ kind: "base" }, () => config.baseLine)
     .with({ kind: "same" }, () => fill(config.sameLine, words))
-    .with({ kind: "alias" }, (c) => fill(config.aliasLine, { ...words, alias: `$${numTex(c.alias, tex)}$` }))
+    .with({ kind: "alias" }, ({ alias }) => fill(config.aliasLine, { ...words, alias: `$${numTex(alias, tex)}$` }))
     .with({ kind: "differ" }, () => fill(config.differLine, words))
     .exhaustive();
 
+  const startButtons = map(config.starts, ({ id, label }) => {
+    const chooseStart = () => st.choose(id);
+    return (
+      <button key={id} type="button" onClick={chooseStart} className={lab.toggle({ active: id === st.start.id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const pairButtons = map(config.pairs, ({ id, label }) => {
+    const chooseDef = () => st.setDef(id);
+    return (
+      <button key={id} type="button" onClick={chooseDef} className={lab.segmentItem({ active: id === st.def })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const layerRows = map(st.layers, (layer, k) => (
+    <ArfUnwrapLayer key={`${st.def}-${k}`} layer={layer} k={k} def={st.def} config={config} tex={tex} onOpen={st.open} />
+  ));
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -46,21 +65,13 @@ export function ArfUnwrapCard({ config, tex }: { config: ArfUnwrapConfig; tex: A
         <div className={arf.panel()}>
           <span className={arf.stepHead()}>{config.startsLabel}</span>
           <div className={arf.row()}>
-            {map(config.starts, (s) => (
-              <button key={s.id} type="button" onClick={() => st.choose(s.id)} className={lab.toggle({ active: s.id === st.start.id })}>
-                <RichMathText text={s.label} />
-              </button>
-            ))}
+            {startButtons}
           </div>
         </div>
         <div className={arf.panel()}>
           <span className={arf.stepHead()}>{config.pairLabel}</span>
           <div className={lab.segment({ className: "w-fit" })}>
-            {map(config.pairs, (p) => (
-              <button key={p.id} type="button" onClick={() => st.setDef(p.id)} className={lab.segmentItem({ active: p.id === st.def })}>
-                <RichMathText text={p.label} />
-              </button>
-            ))}
+            {pairButtons}
           </div>
           <div className={arf.texBox({ align: "center" })}><MathTex tex={pairWords.ruleTex} /></div>
           <p className={arf.stepHead()}><RichMathText text={pairWords.note} /></p>
@@ -73,9 +84,7 @@ export function ArfUnwrapCard({ config, tex }: { config: ArfUnwrapConfig; tex: A
       </div>
 
       <div className="space-y-3">
-        {map(st.layers, (layer, k) => (
-          <ArfUnwrapLayer key={`${st.def}-${k}`} layer={layer} k={k} def={st.def} config={config} tex={tex} onOpen={st.open} />
-        ))}
+        {layerRows}
       </div>
 
       <div className={arf.row()}>

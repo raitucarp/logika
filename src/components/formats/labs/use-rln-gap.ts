@@ -5,8 +5,8 @@ import { clamp } from "lodash-es";
 import type { RlnGapConfig } from "@/data/schema/real-line-lab";
 import { fitLevel, frac, improve, type Frac } from "./rln-gap-math";
 
-const parse = (raw: string, digits: number, signed: boolean): bigint | null =>
-  new RegExp(`^${signed ? "-?" : ""}\\d{1,${digits}}$`).test(raw.trim()) ? BigInt(raw.trim()) : null;
+const parse = (raw: string, digits: number, isSigned: boolean): bigint | null =>
+  new RegExp(`^${isSigned ? "-?" : ""}\\d{1,${digits}}$`).test(raw.trim()) ? BigInt(raw.trim()) : null;
 
 /** State of Lab 2: the typed fraction, the chain of Ne' Lai's improvements from it, and the zoom of the ruler. */
 export function useRlnGap(config: RlnGapConfig) {
@@ -25,7 +25,7 @@ export function useRlnGap(config: RlnGapConfig) {
   const setZoom = (k: number) => setZoomRaw(clamp(Math.round(k), 0, config.maxZoom));
   const typeP = (v: string) => { setPText(v); setChain([]); };
   const typeQ = (v: string) => { setQText(v); setChain([]); };
-  const choose = (f: { p: number; q: number }) => {
+  const choose = (f: { readonly p: number; readonly q: number }) => {
     setPText(String(f.p));
     setQText(String(f.q));
     setChain([]);

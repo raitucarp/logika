@@ -10,16 +10,16 @@ export type RatSide = "first" | "second";
 
 /** One side of the calculator: a class and the factor k of its representative ⟨ka, kb⟩. */
 interface SidePick {
-  classId: string;
-  k: number;
+  readonly classId: string;
+  readonly k: number;
 }
 
 /** One try with particular representatives, kept to show that the result's class never moves. */
 export interface RatTry {
-  r: RatPair;
-  s: RatPair;
-  sum: RatPair;
-  product: RatPair;
+  readonly r: RatPair;
+  readonly s: RatPair;
+  readonly sum: RatPair;
+  readonly product: RatPair;
 }
 
 const HISTORY = 4;
@@ -27,7 +27,7 @@ const HISTORY = 4;
 /** Everything the blend calculator shows for representatives r and s. */
 export function blendOf(r: RatPair, s: RatPair) {
   const diff = subPairs(s, r);
-  return { r, s, sum: addPairs(r, s), product: mulPairs(r, s), diff, flipped: positiveBelow(diff), leq: leq(r, s) };
+  return { r, s, sum: addPairs(r, s), product: mulPairs(r, s), diff, flipped: positiveBelow(diff), isLeq: leq(r, s) };
 }
 
 /** The calculator's state: the tab, both sides, the history of tries, and the integers of the embedding tab. */
@@ -37,9 +37,9 @@ export function useRatBlend(config: RatBlendConfig) {
     first: { classId: config.classes[0]?.id ?? "", k: 1 },
     second: { classId: config.classes[1]?.id ?? config.classes[0]?.id ?? "", k: 1 },
   });
-  const pairOf = (pick: SidePick) => scaled(find(config.classes, { id: pick.classId })?.pair ?? { a: 0, b: 1 }, pick.k);
-  const tryOf = (next: Record<RatSide, SidePick>): RatTry => {
-    const b = blendOf(pairOf(next.first), pairOf(next.second));
+  const pairOf = ({ classId, k }: SidePick) => scaled(find(config.classes, { id: classId })?.pair ?? { a: 0, b: 1 }, k);
+  const tryOf = ({ first, second }: Record<RatSide, SidePick>): RatTry => {
+    const b = blendOf(pairOf(first), pairOf(second));
     return { r: b.r, s: b.s, sum: b.sum, product: b.product };
   };
   const [history, setHistory] = useState<RatTry[]>(() => [tryOf(sides)]);
@@ -47,9 +47,9 @@ export function useRatBlend(config: RatBlendConfig) {
 
   const update = (side: RatSide, change: Partial<SidePick>) => {
     const next = { ...sides, [side]: { ...sides[side], ...change } };
-    const sameClasses = next.first.classId === sides.first.classId && next.second.classId === sides.second.classId;
+    const hasSameClasses = next.first.classId === sides.first.classId && next.second.classId === sides.second.classId;
     setSides(next);
-    setHistory((h) => (sameClasses ? takeRight([...h, tryOf(next)], HISTORY) : [tryOf(next)]));
+    setHistory((h) => (hasSameClasses ? takeRight([...h, tryOf(next)], HISTORY) : [tryOf(next)]));
   };
   const chooseClass = (side: RatSide, classId: string) => update(side, { classId, k: 1 });
   const chooseFactor = (side: RatSide, k: number) => update(side, { k });

@@ -10,14 +10,15 @@ import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
 /** Labs of the "potongan-dedekind" topic: the three tests of a cut, the flood bench, and the gauge of Lake Limboto in 3D. */
-export function CutsLabs({ config, challenge }: { config?: CutsLabConfig; challenge?: LabChallengeConfig }) {
+export function CutsLabs({ config, challenge }: { readonly config?: CutsLabConfig; readonly challenge?: LabChallengeConfig }) {
   if (!config) return null;
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <CutCheckCard config={config.check} />
       <CutBenchCard config={config.bench} />
       <CutGauge3DCard config={config.gauge} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

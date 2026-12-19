@@ -14,18 +14,18 @@ import { lab } from "./lab.styles";
 import { rln } from "./RealLineLabs.styles";
 
 /** The short 3D tag a pick shows in the stage caption. */
-const tagOf = (key: BenchKey, tags: BenchSpec["tags"]) =>
-  ({ floor: tags.floor, panelA: tags.panel, panelB: tags.panel, overlap: tags.overlap, cornerL: tags.corner, cornerR: tags.corner, batten: tags.side, ruler: tags.lo })[key];
+const tagOf = (key: BenchKey, { floor, panel, overlap, corner, side, lo }: BenchSpec["tags"]) =>
+  ({ floor, panelA: panel, panelB: panel, overlap, cornerL: corner, cornerR: corner, batten: side, ruler: lo })[key];
 
 /** What a pick says, by part. */
-const pickOf = (key: BenchKey, config: RlnBenchConfig) =>
-  ({ floor: config.picks.floor, panelA: config.picks.panel, panelB: config.picks.panel, overlap: config.picks.overlap, cornerL: config.picks.corner, cornerR: config.picks.corner, batten: config.picks.batten, ruler: config.picks.ruler })[key];
+const pickOf = (key: BenchKey, { picks }: RlnBenchConfig) =>
+  ({ floor: picks.floor, panelA: picks.panel, panelB: picks.panel, overlap: picks.overlap, cornerL: picks.corner, cornerR: picks.corner, batten: picks.batten, ruler: picks.ruler })[key];
 
 /**
  * Lab 3 · the tongkonan workbench: Ne' Lai lays two carved panels of side n in opposite corners of a plank floor
  * of side m, and beside it lays a batten across a panel of side 1, against a bamboo ruler marked in fractions.
  */
-export function RlnBench3DCard({ config }: { config: RlnBenchConfig }) {
+export function RlnBench3DCard({ config }: { readonly config: RlnBenchConfig }) {
   const [floorIdx, setFloorIdx] = useState(0);
   const [rulerIdx, setRulerIdx] = useState(0);
   const [picked, setPicked] = useState<BenchKey | null>(null);
@@ -48,6 +48,25 @@ export function RlnBench3DCard({ config }: { config: RlnBenchConfig }) {
     },
   }), [floor, ruler, slots, config.tags]);
 
+  const floorButtons = map(config.floors, ({ m, n, label }, i) => {
+    const chooseFloor = () => { setFloorIdx(i); setPicked(null); };
+    return (
+      <button key={`${m}-${n}`} type="button" onClick={chooseFloor} className={lab.toggle({ active: i === floorIdx, outlined: true })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const rulerButtons = map(config.rulers, ({ d, label }, i) => {
+    const chooseRuler = () => { setRulerIdx(i); setPicked(null); };
+    return (
+      <button key={d} type="button" onClick={chooseRuler} className={lab.toggle({ active: i === rulerIdx, outlined: true })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const pickedTag = picked ? tagOf(picked, spec.tags) : null;
+  const pickedClassName = rln.step({ tone: picked ? "bound" : "plain" });
+  const pickedText = picked ? fill(pickOf(picked, config), slots) : config.idleLine;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -59,27 +78,19 @@ export function RlnBench3DCard({ config }: { config: RlnBenchConfig }) {
       <div className="space-y-2">
         <span className={lab.label({ size: "xs", caps: true })}>{config.floorsLabel}</span>
         <div className={rln.row()}>
-          {map(config.floors, (f, i) => (
-            <button key={`${f.m}-${f.n}`} type="button" onClick={() => { setFloorIdx(i); setPicked(null); }} className={lab.toggle({ active: i === floorIdx, outlined: true })}>
-              <RichMathText text={f.label} />
-            </button>
-          ))}
+          {floorButtons}
         </div>
         <span className={lab.label({ size: "xs", caps: true })}>{config.rulersLabel}</span>
         <div className={rln.row()}>
-          {map(config.rulers, (r, i) => (
-            <button key={r.d} type="button" onClick={() => { setRulerIdx(i); setPicked(null); }} className={lab.toggle({ active: i === rulerIdx, outlined: true })}>
-              <RichMathText text={r.label} />
-            </button>
-          ))}
+          {rulerButtons}
         </div>
       </div>
 
-      <RlnBench3D spec={spec} picked={picked} hint={config.stageHint} tag={picked ? tagOf(picked, spec.tags) : null} onPick={setPicked} />
+      <RlnBench3D spec={spec} picked={picked} hint={config.stageHint} tag={pickedTag} onPick={setPicked} />
       <RlnLegendRow legend={config.legend} />
 
       <div className={rln.panel()}>
-        <p className={rln.step({ tone: picked ? "bound" : "plain" })}><RichMathText text={picked ? fill(pickOf(picked, config), slots) : config.idleLine} /></p>
+        <p className={pickedClassName}><RichMathText text={pickedText} /></p>
         <p className={rln.step()}>
           <RichMathText text={fill(config.floorLine, slots)} />
           <br />

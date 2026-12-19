@@ -11,10 +11,10 @@ import type { checkCut } from "./cut-check";
 import { cut } from "./CutsLabs.styles";
 
 interface CutCheckListProps {
-  config: CutCheckConfig;
-  result: ReturnType<typeof checkCut>;
-  focus: CutFocus;
-  onFocus: (f: CutFocus) => void;
+  readonly config: CutCheckConfig;
+  readonly result: ReturnType<typeof checkCut>;
+  readonly focus: CutFocus;
+  readonly onFocus: (f: CutFocus) => void;
 }
 
 /** The three tests of a cut, each a button that draws its witnesses on the line above. */
@@ -25,27 +25,30 @@ export function CutCheckList({ config, result, focus, onFocus }: CutCheckListPro
     { id: "two", label: config.initial.label },
     { id: "three", label: config.noMax.label },
   ];
+  const checkButtons = map(rows, ({ id, label }) => {
+    const l = lines[id];
+    const Icon = l.tone === "ok" ? CheckCircle2 : XCircle;
+    const focusRow = () => onFocus(id);
+    const checkClassName = cut.check({ tone: l.tone, className: `w-full cursor-pointer text-left transition-shadow hover:ring-2 hover:ring-gold/60 ${focus === id ? "ring-2 ring-gold" : ""}` });
+    return (
+      <button
+        key={id}
+        type="button"
+        onClick={focusRow}
+        aria-pressed={focus === id}
+        className={checkClassName}
+      >
+        <Icon className={cut.checkIcon({ tone: l.tone })} />
+        <span>
+          <span className={cut.checkLabel()}>{label}</span>
+          <RichMathText text={l.text} />
+        </span>
+      </button>
+    );
+  });
   return (
     <div className={cut.panel()}>
-      {map(rows, (r) => {
-        const l = lines[r.id];
-        const Icon = l.tone === "ok" ? CheckCircle2 : XCircle;
-        return (
-          <button
-            key={r.id}
-            type="button"
-            onClick={() => onFocus(r.id)}
-            aria-pressed={focus === r.id}
-            className={cut.check({ tone: l.tone, className: `w-full cursor-pointer text-left transition-shadow hover:ring-2 hover:ring-gold/60 ${focus === r.id ? "ring-2 ring-gold" : ""}` })}
-          >
-            <Icon className={cut.checkIcon({ tone: l.tone })} />
-            <span>
-              <span className={cut.checkLabel()}>{r.label}</span>
-              <RichMathText text={l.text} />
-            </span>
-          </button>
-        );
-      })}
+      {checkButtons}
     </div>
   );
 }

@@ -7,17 +7,17 @@ import { harmonicOf, promised, term } from "./cau-seq";
 export type CauStatus = "inside" | "broken" | "beyond" | "undecided";
 
 export interface CauWindowResult {
-  status: CauStatus;
+  readonly status: CauStatus;
   /** The two indices that break the band (m < n), when broken. */
-  m: number;
-  n: number;
-  diff: Rat;
+  readonly m: number;
+  readonly n: number;
+  readonly diff: Rat;
   /** max − min of the terms beyond ℓ in view. */
-  spread: Rat;
+  readonly spread: Rat;
   /** The promise B with |f(m) − f(n)| < B beyond ℓ, when it is at most ε. */
-  bound: Rat | null;
+  readonly bound: Rat | null;
   /** The least ℓ whose promise is at most ε (null: no ℓ ever works). */
-  need: number | null;
+  readonly need: number | null;
 }
 
 /** Index of the largest and of the smallest value from `from` on (the first one on ties). */
@@ -28,13 +28,20 @@ function extremes(values: Rat[], from: number) {
   return { top, bottom };
 }
 
-/** The first ℓ ≥ 0 for which `ok(ℓ)` holds, assuming it keeps holding once it does (search up to `cap`). */
-export function firstEll(ok: (ell: number) => boolean, cap = 1 << 22): number | null {
-  if (ok(0)) return 0;
-  const climb = (hi: number): number | null => (hi > cap ? null : ok(hi) ? hi : climb(hi * 2));
+/** The first ℓ ≥ 0 for which `isEnough(ℓ)` holds, assuming it keeps holding once it does (search up to `cap`). */
+export function firstEll(isEnough: (ell: number) => boolean, cap = 1 << 22): number | null {
+  if (isEnough(0)) return 0;
+  const climb = (hi: number): number | null => {
+    if (hi > cap) return null;
+    return isEnough(hi) ? hi : climb(hi * 2);
+  };
   const hi = climb(1);
   if (hi === null) return null;
-  const narrow = (lo: number, top: number): number => (top - lo <= 1 ? top : ok(Math.floor((lo + top) / 2)) ? narrow(lo, Math.floor((lo + top) / 2)) : narrow(Math.floor((lo + top) / 2), top));
+  const narrow = (lo: number, top: number): number => {
+    if (top - lo <= 1) return top;
+    const middle = Math.floor((lo + top) / 2);
+    return isEnough(middle) ? narrow(lo, middle) : narrow(middle, top);
+  };
   return narrow(hi / 2, hi);
 }
 
@@ -71,4 +78,4 @@ export function judgeWindow(s: CauSeqData, eps: Rat, ell: number, last: number):
 export const gapOf = (s: CauSeqData, m: number, n: number) => abs(sub(term(s, m), term(s, n)));
 
 /** The ε of a JSON fraction. */
-export const epsOf = (f: { p: number; q: number }) => rat(f.p, f.q);
+export const epsOf = (f: { readonly p: number; readonly q: number }) => rat(f.p, f.q);

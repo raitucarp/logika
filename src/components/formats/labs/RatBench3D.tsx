@@ -11,11 +11,11 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface RatBench3DProps {
-  spec: BenchSpec;
-  view: Omit<BenchView, "hovered">;
-  hint: string;
-  tag: string | null;
-  onPick: (i: number) => void;
+  readonly spec: BenchSpec;
+  readonly view: Omit<BenchView, "hovered">;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (i: number) => void;
 }
 
 const STAGE_H = 440;
@@ -35,7 +35,7 @@ export function RatBench3D({ spec, view, hint, tag, onPick }: RatBench3DProps) {
   const onPickRef = useRef(onPick);
   useEffect(() => { viewRef.current = view; }, [view]);
   useEffect(() => { onPickRef.current = onPick; }, [onPick]);
-  const sig = `${join(map(spec.glasses, (g) => `${g.a}:${g.b}`), ",")}|${join(spec.glassTags, ",")}|${join(spec.trayTags, ",")}`;
+  const sig = `${join(map(spec.glasses, ({ a, b }) => `${a}:${b}`), ",")}|${join(spec.glassTags, ",")}|${join(spec.trayTags, ",")}`;
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -45,7 +45,7 @@ export function RatBench3D({ spec, view, hint, tag, onPick }: RatBench3DProps) {
         camera,
         targets: map(rigRef.current.glasses, "hit"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.key === "number" ? (obj.userData.key as number) : null),
+        readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null),
         onHover: (key) => { hoverRef.current = key; },
         onPick: (key) => onPickRef.current(key),
       });
@@ -69,6 +69,7 @@ export function RatBench3D({ spec, view, hint, tag, onPick }: RatBench3DProps) {
     if (rig) fitBench(rig, root, camera, domElement.clientWidth, domElement.clientHeight);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className="space-y-2">
       <div className={lab.stageFrame()}>
@@ -86,7 +87,7 @@ export function RatBench3D({ spec, view, hint, tag, onPick }: RatBench3DProps) {
       {/* Captions sit under the stage, so they never cover the tray tags at its front edge. */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

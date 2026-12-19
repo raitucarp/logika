@@ -17,8 +17,17 @@ import { int } from "./IntegersLabs.styles";
  * whole box lights up as a diagonal line that runs past the window's edge; pick two or three and read the check
  * a + d = c + b, and the proof that ∼ is reflexive, symmetric and transitive, in the slips' own numbers.
  */
-export function IntLedgerCard({ config }: { config: IntLedgerConfig }) {
+export function IntLedgerCard({ config }: { readonly config: IntLedgerConfig }) {
   const st = useIntLedger(config);
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const chooseThisPreset = () => st.choosePreset(id);
+    return (
+      <button key={id} type="button" onClick={chooseThisPreset} className={lab.toggle({ active: id === st.preset?.id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const presetNote = st.preset ? <p className={int.note()}><RichMathText text={st.preset.note} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -29,16 +38,12 @@ export function IntLedgerCard({ config }: { config: IntLedgerConfig }) {
 
       <div className={int.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => st.choosePreset(p.id)} className={lab.toggle({ active: p.id === st.preset?.id })}>
-            <RichMathText text={p.label} />
-          </button>
-        ))}
+        {presetButtons}
         <button type="button" onClick={st.clear} className={lab.toggle({ outlined: true })}>
           <Eraser className="mr-1 inline h-3.5 w-3.5" />{config.clearLabel}
         </button>
       </div>
-      {st.preset && <p className={int.note()}><RichMathText text={st.preset.note} /></p>}
+      {presetNote}
 
       <div className={int.layout()}>
         <div className="space-y-2">

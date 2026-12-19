@@ -15,13 +15,22 @@ import { lab } from "./lab.styles";
  * inverse [b, a], distributivity), recomputed line by line from representatives the learner picks. Second tab:
  * the √2 cut has no greatest member, by the source's step q = (2p + 2)/(p + 2), checked exactly and iterated.
  */
-export function FldProofCard({ config }: { config: FldProofConfig }) {
+export function FldProofCard({ config }: { readonly config: FldProofConfig }) {
   const state = useFldProof(config);
   const tabs: { id: FldProofTab; label: string }[] = [
     { id: "z", label: config.zTab },
     { id: "sqrt", label: config.sqrtTab },
   ];
 
+  const tabButtons = map(tabs, ({ id, label }) => {
+    const chooseTab = () => state.setTab(id);
+    return (
+      <button key={id} type="button" aria-pressed={id === state.tab} onClick={chooseTab} className={lab.segmentItem({ active: id === state.tab })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const tabPanel = state.tab === "z" ? <FldProofZ config={config} state={state} /> : <FldSqrtPanel w={config.sqrt} state={state} />;
   return (
     <section id="fld-proof" className={surface({ padding: "lg", className: "scroll-mt-24 space-y-5" })}>
       <div>
@@ -31,14 +40,10 @@ export function FldProofCard({ config }: { config: FldProofConfig }) {
       </div>
 
       <div className={lab.segment({ className: "w-fit" })}>
-        {map(tabs, (t) => (
-          <button key={t.id} type="button" aria-pressed={t.id === state.tab} onClick={() => state.setTab(t.id)} className={lab.segmentItem({ active: t.id === state.tab })}>
-            <RichMathText text={t.label} />
-          </button>
-        ))}
+        {tabButtons}
       </div>
 
-      {state.tab === "z" ? <FldProofZ config={config} state={state} /> : <FldSqrtPanel w={config.sqrt} state={state} />}
+      {tabPanel}
     </section>
   );
 }

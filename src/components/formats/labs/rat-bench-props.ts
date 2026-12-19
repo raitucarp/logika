@@ -8,7 +8,7 @@ export const GLASS_H = 0.42;
 const TEA_H = 0.3;
 export const GOLD = 0xe6b84a;
 
-export const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0) => {
+export const mesh = <M extends THREE.Material>(geo: THREE.BufferGeometry, mat: M, x = 0, y = 0, z = 0) => {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
   return m;
@@ -22,11 +22,11 @@ export function makeRing(color: number, r: number) {
 }
 
 export interface GlassParts {
-  group: THREE.Group;
-  body: THREE.Group;
-  hit: THREE.Mesh;
-  ring: THREE.Mesh;
-  tea: THREE.MeshStandardMaterial;
+  readonly group: THREE.Group;
+  readonly body: THREE.Group;
+  readonly hit: THREE.Mesh;
+  readonly ring: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  readonly tea: THREE.MeshStandardMaterial;
 }
 
 /** A clear tea glass on a small saucer, filled with tea of colour `color`; `hit` is the invisible pick target. */

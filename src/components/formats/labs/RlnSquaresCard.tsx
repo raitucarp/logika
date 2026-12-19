@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ChevronsDown, RotateCcw } from "lucide-react";
-import { map, toPairs } from "lodash-es";
+import { map } from "lodash-es";
 import type { RlnLegend, RlnSquaresConfig } from "@/data/schema/real-line-lab";
 import { RichMathText } from "@/components/RichMathText";
 import { surface, text } from "@/components/ui/recipes";
@@ -13,26 +13,30 @@ import { fill, squareSlots } from "./rln-math";
 import { lab } from "./lab.styles";
 import { rln } from "./RealLineLabs.styles";
 
-function Slider({ label, min, max, value, onChange }: { label: string; min: number; max: number; value: number; onChange: (v: number) => void }) {
+function Slider({ label, min, max, value, onChange }: { readonly label: string; readonly min: number; readonly max: number; readonly value: number; readonly onChange: (v: number) => void }) {
+  const changeValue = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => onChange(Number(target.value));
   return (
     <label className={rln.sliderRow()}>
       <span className={lab.label()}><RichMathText text={label} /></span>
-      <input type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} className={rln.slider()} />
+      <input type="range" min={min} max={max} value={value} onChange={changeValue} className={rln.slider()} />
       <span className={rln.value()}>{value}</span>
     </label>
   );
 }
 
+const LEGEND_KINDS = ["floor", "panelA", "panelB", "overlap", "uncovered"] as const;
+
 /** The colour key shared by the square picture and the 3D bench. */
-export function RlnLegendRow({ legend }: { legend: RlnLegend }) {
+export function RlnLegendRow({ legend }: { readonly legend: RlnLegend }) {
+  const legendItems = map(LEGEND_KINDS, (kind) => (
+    <span key={kind} className={rln.legendItem()}>
+      <span className={rln.swatch({ kind })} />
+      {legend[kind]}
+    </span>
+  ));
   return (
     <div className={rln.legend()}>
-      {map(toPairs(legend), ([kind, words]) => (
-        <span key={kind} className={rln.legendItem()}>
-          <span className={rln.swatch({ kind: kind as keyof RlnLegend })} />
-          {words}
-        </span>
-      ))}
+      {legendItems}
     </div>
   );
 }
@@ -42,7 +46,7 @@ export function RlnLegendRow({ legend }: { legend: RlnLegend }) {
  * (side 2n − m) and the two bare corners (side m − n) always differ by exactly what m² and 2n² differ by, and
  * Tennenbaum's step (m, n) ↦ (2n − m, m − n) walks down to ever smaller boards until it must stop.
  */
-export function RlnSquaresCard({ config }: { config: RlnSquaresConfig }) {
+export function RlnSquaresCard({ config }: { readonly config: RlnSquaresConfig }) {
   const board = useRlnSquares(config);
   const { now, picture } = board;
   const slots = squareSlots(picture);
@@ -53,6 +57,15 @@ export function RlnSquaresCard({ config }: { config: RlnSquaresConfig }) {
     corner: fill(config.tags.corner, slots),
   };
 
+  const presetButtons = map(config.presets, ({ m, n, label }) => {
+    const choosePreset = () => board.choose(m, n);
+    return (
+      <button key={`${m}-${n}`} type="button" onClick={choosePreset} className={lab.toggle({ active: board.start.m === m && board.start.n === n, outlined: true })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const gridNote = picture.m <= 30 ? <p className={text({ leading: "none", className: "text-xs" })}><RichMathText text={config.gridNote} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -64,11 +77,7 @@ export function RlnSquaresCard({ config }: { config: RlnSquaresConfig }) {
       <div className="space-y-2">
         <span className={lab.label({ size: "xs", caps: true })}>{config.presetsLabel}</span>
         <div className={rln.row()}>
-          {map(config.presets, (p) => (
-            <button key={`${p.m}-${p.n}`} type="button" onClick={() => board.choose(p.m, p.n)} className={lab.toggle({ active: board.start.m === p.m && board.start.n === p.n, outlined: true })}>
-              <RichMathText text={p.label} />
-            </button>
-          ))}
+          {presetButtons}
         </div>
       </div>
 
@@ -90,7 +99,7 @@ export function RlnSquaresCard({ config }: { config: RlnSquaresConfig }) {
         <div className={rln.panel()}>
           <div className={rln.board()}><RlnSquaresSvg s={picture} tags={tags} /></div>
           <RlnLegendRow legend={config.legend} />
-          {picture.m <= 30 && <p className={text({ leading: "none", className: "text-xs" })}><RichMathText text={config.gridNote} /></p>}
+          {gridNote}
         </div>
         <RlnSquaresReadout config={config} picture={picture} trail={board.trail} at={board.at} />
       </div>

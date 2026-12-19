@@ -10,17 +10,17 @@ export const RAFT_X: Record<RaftKey, number> = { ulu: -1.15, ilir: 1.15 };
 const FRONT_Z = RAFT.d / 2 + 0.12;
 
 export interface RaftRig extends RaftBody {
-  crates: THREE.Group[];
-  floats: THREE.Group[];
-  tag: THREE.Sprite;
+  readonly crates: THREE.Group[];
+  readonly floats: THREE.Group[];
+  readonly tag: THREE.Sprite;
 }
 
 export interface RiverRig {
-  rafts: RaftRig[];
-  line: THREE.Mesh;
-  gaugeTag: THREE.Sprite;
-  labels: THREE.Sprite[];
-  bounds: THREE.Box3;
+  readonly rafts: RaftRig[];
+  readonly line: THREE.Mesh;
+  readonly gaugeTag: THREE.Sprite;
+  readonly labels: THREE.Sprite[];
+  readonly bounds: THREE.Box3;
   /** The rafts' current sink, eased toward the load. */
   sink: number;
 }
@@ -89,6 +89,6 @@ export function buildRiverScene(scene: THREE.Scene, root: THREE.Group, max: numb
   const labels = [...map(rafts, "tag"), gaugeTag];
   const edge = RAFT_X.ilir + RAFT.w / 2 + 0.2;
   const bounds = new THREE.Box3(new THREE.Vector3(-edge, -0.2, -0.75), new THREE.Vector3(edge, 1.05, FRONT_Z + 0.3));
-  forEach(labels, (s) => bounds.expandByPoint(s.position));
+  forEach(labels, ({ position }) => bounds.expandByPoint(position));
   return { rafts, line, gaugeTag, labels, bounds, sink: 0 };
 }

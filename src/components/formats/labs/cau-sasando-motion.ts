@@ -1,25 +1,26 @@
 import * as THREE from "three";
 import { forEach, toPairs } from "lodash-es";
+import { match } from "ts-pattern";
 import { SCALE, placeTicks, yAt, yOf, type SasWindow } from "./cau-sasando-scale";
 import { TAG_BG, TAG_ROW, relabel, type SasRig } from "./cau-sasando-scene";
 import type { SasKey } from "./cau-sasando-props";
 
 /** One row of the tuning as plain numbers (for drawing only), and its tag texts. */
 export interface SasRowView {
-  f: number;
-  g: number;
-  a: number;
+  readonly f: number;
+  readonly g: number;
+  readonly a: number;
   /** f(0) − g(0) halved n times: the height the view is fitted to. */
-  span: number;
-  tags: { f: string; g: string; a: string };
+  readonly span: number;
+  readonly tags: { f: string; g: string; a: string };
 }
 
 export interface SasView {
-  rows: SasRowView[];
-  n: number;
-  lub: number;
-  hovered: SasKey | null;
-  picked: SasKey | null;
+  readonly rows: SasRowView[];
+  readonly n: number;
+  readonly lub: number;
+  readonly hovered: SasKey | null;
+  readonly picked: SasKey | null;
 }
 
 /** Seconds one step takes: the pointer slides to a_n, then the scale zooms in two times. */
@@ -30,13 +31,13 @@ const ease = (x: number) => {
   return t * t * (3 - 2 * t);
 };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const windowOf = (r: SasRowView): SasWindow => ({ mid: (r.f + r.g) / 2, half: r.span / (2 * (TAG_ROW.f - 0.5) * 2) });
+const windowOf = ({ f, g, span }: SasRowView): SasWindow => ({ mid: (f + g) / 2, half: span / (2 * (TAG_ROW.f - 0.5) * 2) });
 
 function setLeader(line: THREE.Line, x0: number, y0: number, x1: number, y1: number) {
-  const pos = line.geometry.getAttribute("position") as THREE.BufferAttribute;
-  pos.setXYZ(0, x0, y0, 0.04);
-  pos.setXYZ(1, x1, y1, 0.04);
-  pos.needsUpdate = true;
+  const { position } = line.geometry.attributes;
+  position.setXYZ(0, x0, y0, 0.04);
+  position.setXYZ(1, x1, y1, 0.04);
+  position.needsUpdate = true;
 }
 
 /** Shows a mark at height y when it lies on the scale; hides it otherwise. */
@@ -44,6 +45,13 @@ const placeOn = (o: THREE.Object3D, y: number) => {
   o.position.y = y;
   o.visible = y >= SCALE.y0 - 0.02 && y <= SCALE.y1 + 0.02;
 };
+
+/** How strongly a part glows: pointed at, picked, or neither. */
+const glowOf = (key: string, { hovered, picked }: SasView) =>
+  match(key)
+    .when((k) => k === hovered, () => 0.55)
+    .when((k) => k === picked, () => 0.32)
+    .otherwise(() => 0);
 
 /** One frame: start or finish a step, slide the pointers, zoom the scale, turn the peg, light what is pointed at. */
 export function stepSasando(rig: SasRig | null, view: SasView, elapsed: number) {
@@ -60,8 +68,8 @@ export function stepSasando(rig: SasRig | null, view: SasView, elapsed: number) 
   const w0 = windowOf(r0);
   const w1 = windowOf(r1);
   const win = { mid: lerp(w0.mid, w1.mid, zoom), half: w0.half * (w1.half / w0.half) ** zoom };
-  const moving = anim.from !== anim.to;
-  const late = anim.t >= 0.5;
+  const isMoving = anim.from !== anim.to;
+  const isLate = anim.t >= 0.5;
 
   const { scale, tags, leaders } = rig;
   placeTicks(scale, win);
@@ -69,31 +77,31 @@ export function stepSasando(rig: SasRig | null, view: SasView, elapsed: number) 
   const gy = yOf(win, lerp(r0.g, r1.g, slide));
   placeOn(scale.f, fy);
   placeOn(scale.g, gy);
-  const aFade = moving ? Math.max(1 - anim.t / 0.15, (anim.t - 0.8) / 0.2) : 1;
-  placeOn(scale.a, yOf(win, moving && !late ? r0.a : r1.a));
+  const aFade = isMoving ? Math.max(1 - anim.t / 0.15, (anim.t - 0.8) / 0.2) : 1;
+  placeOn(scale.a, yOf(win, isMoving && !isLate ? r0.a : r1.a));
   scale.aMat.opacity = Math.max(0, Math.min(1, aFade));
   tags.a.material.opacity = scale.aMat.opacity;
   placeOn(scale.lub, yOf(win, view.lub));
   tags.lub.visible = scale.lub.visible;
   tags.lub.position.y = scale.lub.position.y;
 
-  const now = moving && !late ? r0 : r1;
+  const now = isMoving && !isLate ? r0 : r1;
   relabel(tags.f, now.tags.f, TAG_BG.f);
   relabel(tags.g, now.tags.g, TAG_BG.g);
-  relabel(tags.a, (moving && !late ? r0 : r1).tags.a, TAG_BG.a);
+  relabel(tags.a, (isMoving && !isLate ? r0 : r1).tags.a, TAG_BG.a);
   const tip = SCALE.x + SCALE.w / 2 + 0.18;
   const from = tags.f.position.x - 0.03;
   setLeader(leaders.f, from, yAt(TAG_ROW.f), tip, fy);
   setLeader(leaders.g, from, yAt(TAG_ROW.g), tip, gy);
   setLeader(leaders.a, from, yAt(TAG_ROW.a), SCALE.x + SCALE.w / 2, scale.a.position.y);
-  (leaders.a.material as THREE.LineBasicMaterial).opacity = 0.8 * scale.aMat.opacity;
+  leaders.a.material.opacity = 0.8 * scale.aMat.opacity;
 
   forEach(toPairs({ ...scale.glow, ...rig.sasando.glow }), ([key, mats]) => {
-    const on = key === view.hovered ? 0.55 : key === view.picked ? 0.32 : 0;
+    const on = glowOf(key, view);
     forEach(mats, (m) => {
       // Remember each material's own glow once, to return to it when the pointer leaves.
-      m.userData.base ??= { hex: m.emissive.getHex(), i: m.emissiveIntensity };
-      const base = m.userData.base as { hex: number; i: number };
+      const { base = { hex: m.emissive.getHex(), i: m.emissiveIntensity } }: { base?: { hex: number; i: number } } = m.userData;
+      m.userData.base = base;
       m.emissive.setHex(on > 0 ? GLOW : base.hex);
       m.emissiveIntensity = on > 0 ? on : base.i;
     });
@@ -104,6 +112,7 @@ export function stepSasando(rig: SasRig | null, view: SasView, elapsed: number) 
   rig.peg += (goal - rig.peg) * Math.min(1, dt * 6);
   rig.sasando.peg.rotation.z = rig.peg;
   const beat = Math.min(1, lerp(r0.span, r1.span, slide) / Math.max(1e-12, view.rows[0].span));
-  const s = rig.sasando.active;
-  s.position.x = (s.userData.baseX as number) + Math.sin(elapsed * 46) * 0.012 * beat;
+  const { active } = rig.sasando;
+  const { baseX = 0 }: { baseX?: number } = active.userData;
+  active.position.x = baseX + Math.sin(elapsed * 46) * 0.012 * beat;
 }

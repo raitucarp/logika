@@ -10,6 +10,12 @@ import { epsOf, judgeWindow } from "./cau-window";
 /** What the last press of “find ℓ” said: nothing yet, an ℓ in view, an ℓ past the view, or no ℓ at all. */
 export type CauFound = "idle" | "need" | "far" | "never";
 
+/** What “find ℓ” says about the least ℓ that works, with ℓ up to `maxEll` in view. */
+export const foundOf = (need: number | null, maxEll: number): CauFound => {
+  if (need === null) return "never";
+  return need > maxEll ? "far" : "need";
+};
+
 /** A value range padded a little on both sides (and opened up when it is a single point). */
 export function padRange(values: number[], minSpan: number) {
   const lo = min(values) ?? 0;
@@ -24,7 +30,7 @@ export function useCauWindow(config: CauWindowConfig, mark: string) {
   const [presetIdx, setPresetIdx] = useState(0);
   const [epsIdx, setEpsIdx] = useState(config.epsStart ?? 0);
   const [ellRaw, setEll] = useState(0);
-  const [zoom, setZoom] = useState(false);
+  const [isZoomed, setZoom] = useState(false);
   const [probe, setProbe] = useState<number | null>(null);
   const [found, setFound] = useState<CauFound>("idle");
 
@@ -41,8 +47,8 @@ export function useCauWindow(config: CauWindowConfig, mark: string) {
   const tail = slice(nums, ell + 1);
   const tailLo = min(tail) ?? 0;
   const epsNum = toNum(eps);
-  const yRange = zoom ? padRange([...tail, tailLo + epsNum], epsNum) : padRange(nums, Math.max(epsNum, 0.5));
-  const broken = result.status === "broken";
+  const yRange = isZoomed ? padRange([...tail, tailLo + epsNum], epsNum) : padRange(nums, Math.max(epsNum, 0.5));
+  const isBroken = result.status === "broken";
 
   const slots = {
     eps: fracText(eps),
@@ -65,22 +71,22 @@ export function useCauWindow(config: CauWindowConfig, mark: string) {
   };
   const find = () => {
     const need = result.need;
-    setFound(need === null ? "never" : need > maxEll ? "far" : "need");
+    setFound(foundOf(need, maxEll));
     if (need !== null && need <= maxEll) setEll(need);
   };
 
   return {
-    preset, presetIdx, epsIdx, ell, maxEll, last, zoom, probe, found, values, result, slots,
+    preset, presetIdx, epsIdx, ell, maxEll, last, isZoomed, probe, found, values, result, slots,
     chart: {
       values: nums,
       range: yRange,
-      band: { lo: tailLo, hi: tailLo + epsNum, ok: !broken && result.status !== "beyond" },
-      pair: broken ? { m: result.m, vm: nums[result.m], n: result.n, vn: nums[result.n] } : null,
+      band: { lo: tailLo, hi: tailLo + epsNum, isOk: !isBroken && result.status !== "beyond" },
+      pair: isBroken ? { m: result.m, vm: nums[result.m], n: result.n, vn: nums[result.n] } : null,
     },
     choosePreset: (i: number) => { setPresetIdx(i); reset(); },
     chooseEps: (i: number) => { setEpsIdx(i); setFound("idle"); },
     setEll: (v: number) => { setEll(Math.max(0, Math.min(maxEll, v))); setFound("idle"); },
-    toggleZoom: () => setZoom((z) => !z),
+    toggleZoom: () => setZoom((wasZoomed) => !wasZoomed),
     setProbe,
     find,
   };

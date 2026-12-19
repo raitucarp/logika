@@ -7,14 +7,14 @@ import { fracText, showRat, toNum } from "./cau-rat";
 import { term, terms } from "./cau-seq";
 import { diffAt, judgeSame } from "./cau-same";
 import { epsOf } from "./cau-window";
-import { padRange, type CauFound } from "./use-cau-window";
+import { foundOf, padRange, type CauFound } from "./use-cau-window";
 
 /** State of Lab 2: which pair of tunings, which ε, where ℓ is, and what the checker reads off them. */
 export function useCauSame(config: CauSameConfig, mark: string) {
   const [pairIdx, setPairIdx] = useState(0);
   const [epsIdx, setEpsIdx] = useState(config.epsStart ?? 0);
   const [ellRaw, setEll] = useState(0);
-  const [zoom, setZoom] = useState(false);
+  const [isZoomed, setZoom] = useState(false);
   const [probe, setProbe] = useState<number | null>(null);
   const [found, setFound] = useState<CauFound>("idle");
 
@@ -34,9 +34,9 @@ export function useCauSame(config: CauSameConfig, mark: string) {
   const hNum = useMemo(() => map(hs, toNum), [hs]);
   const epsNum = toNum(eps);
   const tailH = slice(hNum, ell + 1);
-  const top = zoom ? padRange([...slice(fNum, ell + 1), ...slice(gNum, ell + 1)], epsNum) : padRange([...fNum, ...gNum], 0.5);
-  const bottom = zoom ? padRange([...tailH, epsNum, -epsNum], epsNum) : padRange([...hNum, epsNum, -epsNum], epsNum);
-  const broken = result.status === "broken";
+  const top = isZoomed ? padRange([...slice(fNum, ell + 1), ...slice(gNum, ell + 1)], epsNum) : padRange([...fNum, ...gNum], 0.5);
+  const bottom = isZoomed ? padRange([...tailH, epsNum, -epsNum], epsNum) : padRange([...hNum, epsNum, -epsNum], epsNum);
+  const isBroken = result.status === "broken";
 
   const slots = {
     eps: fracText(eps),
@@ -58,23 +58,23 @@ export function useCauSame(config: CauSameConfig, mark: string) {
   };
   const find = () => {
     const need = result.need;
-    setFound(need === null ? "never" : need > maxEll ? "far" : "need");
+    setFound(foundOf(need, maxEll));
     if (need !== null && need <= maxEll) setEll(need);
   };
 
   return {
-    pair, pairIdx, epsIdx, ell, maxEll, last, zoom, probe, found, result, slots, read,
+    pair, pairIdx, epsIdx, ell, maxEll, last, isZoomed, probe, found, result, slots, read,
     top: { f: fNum, g: gNum, range: top },
     bottom: {
       h: hNum,
       range: bottom,
-      band: { lo: -epsNum, hi: epsNum, ok: !broken && result.status !== "beyond" },
-      pair: broken ? { m: result.n, vm: hNum[result.n], n: result.n, vn: hNum[result.n] } : null,
+      band: { lo: -epsNum, hi: epsNum, isOk: !isBroken && result.status !== "beyond" },
+      pair: isBroken ? { m: result.n, vm: hNum[result.n], n: result.n, vn: hNum[result.n] } : null,
     },
     choosePair: (i: number) => { setPairIdx(i); reset(); },
     chooseEps: (i: number) => { setEpsIdx(i); setFound("idle"); },
     setEll: (v: number) => { setEll(Math.max(0, Math.min(maxEll, v))); setFound("idle"); },
-    toggleZoom: () => setZoom((z) => !z),
+    toggleZoom: () => setZoom((wasZoomed) => !wasZoomed),
     setProbe,
     find,
   };

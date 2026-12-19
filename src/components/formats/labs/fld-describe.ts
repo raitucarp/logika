@@ -11,7 +11,7 @@ import { compatibleOrders } from "./fld-verdict";
 export const PROVED_IN_LAB: string[] = ["assocAdd", "invAdd", "distrib"];
 
 /** Slots of one case: a, b, c, l, r as written, and ta, tb, tc as terms (negatives and fractions bracketed). */
-export const caseSlots = (w: { a: Frac; b: Frac; c: Frac; l: Frac; r: Frac }) => ({
+export const caseSlots = (w: { readonly a: Frac; readonly b: Frac; readonly c: Frac; readonly l: Frac; readonly r: Frac }) => ({
   a: writeFrac(w.a),
   b: writeFrac(w.b),
   c: writeFrac(w.c),
@@ -24,20 +24,20 @@ export const caseSlots = (w: { a: Frac; b: Frac; c: Frac; l: Frac; r: Frac }) =>
 
 /** Green, amber or red: how a check's verdict is coloured. */
 export type FldTone = "ok" | "wait" | "bad";
-export const toneOf = (status: FldStatus, proven = false): FldTone =>
+export const toneOf = (status: FldStatus, isProven = false): FldTone =>
   match(status)
     .with("fail", "none", () => "bad" as const)
     .with("proved", () => "ok" as const)
-    .otherwise(() => (proven ? ("ok" as const) : ("wait" as const)));
+    .otherwise(() => (isProven ? ("ok" as const) : ("wait" as const)));
 
 export interface FldDescription {
-  headline: string;
-  tone: FldTone;
-  lines: string[];
+  readonly headline: string;
+  readonly tone: FldTone;
+  readonly lines: string[];
   /** The idea of a proof for every member, when the window found no failure. */
-  proof: string | null;
+  readonly proof: string | null;
   /** Lab 2 steps through this law's proof for ℤ. */
-  linked: boolean;
+  readonly isLinked: boolean;
 }
 
 /** Everything the board (and the beach) says about one check: headline, explanation lines, proof idea. */
@@ -70,6 +70,6 @@ export function describeCheck(
     tone: toneOf(check.status),
     lines,
     proof: check.status === "window" ? law.proofIdea : null,
-    linked: check.status === "window" && s.id === "int" && includes(PROVED_IN_LAB, law.id),
+    isLinked: check.status === "window" && s.id === "int" && includes(PROVED_IN_LAB, law.id),
   };
 }

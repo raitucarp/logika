@@ -5,11 +5,11 @@ import type { RiverRig } from "./arf-river-scene";
 import { retag } from "./int-hall-tag";
 
 export interface RiverView {
-  crates: number;
-  floats: number;
-  picked: RaftKey | null;
+  readonly crates: number;
+  readonly floats: number;
+  readonly picked: RaftKey | null;
   /** The text of each tag, already filled in. */
-  tags: { ulu: string; ilir: string; gauge: string };
+  readonly tags: { ulu: string; ilir: string; gauge: string };
 }
 
 /** How fast the rafts settle to a new load and cargo pops in (share of the gap per frame); how much a hovered tag grows. */
@@ -40,8 +40,8 @@ export function stepRiver(rig: RiverRig | null, view: RiverView, hover: RaftKey 
       });
     grow(raft.crates, view.crates);
     grow(raft.floats, view.floats);
-    const lit = raft.key === hover || raft.key === view.picked;
-    raft.roof.emissiveIntensity += ((lit ? 0.55 : 0) - raft.roof.emissiveIntensity) * 0.2;
+    const isLit = raft.key === hover || raft.key === view.picked;
+    raft.roof.emissiveIntensity += ((isLit ? 0.55 : 0) - raft.roof.emissiveIntensity) * 0.2;
     retag(raft.tag, view.tags[raft.key]);
   });
   rig.line.position.y = RAFT.deck + y;

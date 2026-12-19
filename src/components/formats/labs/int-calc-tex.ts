@@ -3,7 +3,7 @@ import type { IntOpId, IntSlip, IntTex } from "@/data/schema/integers-lab";
 import { addSlips, boxTex, embed, embedTex, leqSlips, mulSlips, slip } from "./int-math";
 
 /** The box template with raw expressions in place of the numbers, e.g. [5 + 1, 2 + 4]. */
-const boxOfText = (tex: IntTex, a: string, b: string) => replace(replace(tex.box, /\{\{a\}\}/g, a), /\{\{b\}\}/g, b);
+const boxOfText = ({ box }: IntTex, a: string, b: string) => replace(replace(box, /\{\{a\}\}/g, a), /\{\{b\}\}/g, b);
 
 /** The slip a binary operation gives: + and × (≤ gives a verdict, not a slip). */
 export const resultOf = (op: IntOpId, x: IntSlip, y: IntSlip) => (op === "mul" ? mulSlips(x, y) : addSlips(x, y));

@@ -8,15 +8,15 @@ import { repOf, runBon, runMirror, tau } from "./arf-twin-math";
 export type ArfTwinTab = "twin" | "odd";
 
 interface TwinState {
-  tab: ArfTwinTab;
-  rival: ArfRival;
-  op: ArfTwinOp;
-  x: number;
-  y: number;
+  readonly tab: ArfTwinTab;
+  readonly rival: ArfRival;
+  readonly op: ArfTwinOp;
+  readonly x: number;
+  readonly y: number;
   /** How far along its class each of Ulu's representatives was moved (0 … 3). */
-  shift: number;
-  m: number;
-  n: number;
+  readonly shift: number;
+  readonly m: number;
+  readonly n: number;
 }
 
 const SHIFTS = 4;

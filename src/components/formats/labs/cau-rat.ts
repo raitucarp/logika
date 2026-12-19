@@ -2,8 +2,8 @@ import { padStart, trimEnd } from "lodash-es";
 
 /** An exact rational n/d with d > 0 and no common factor. */
 export interface Rat {
-  n: bigint;
-  d: bigint;
+  readonly n: bigint;
+  readonly d: bigint;
 }
 
 const babs = (x: bigint) => (x < 0n ? -x : x);
@@ -19,21 +19,21 @@ export function rat(n: bigint | number, d: bigint | number = 1n): Rat {
 }
 
 /** A JSON fraction {p, q}. */
-export const ratOf = (f: { p: number; q: number }) => rat(f.p, f.q);
+export const ratOf = (f: { readonly p: number; readonly q: number }) => rat(f.p, f.q);
 
 export const ZERO = rat(0);
 export const ONE = rat(1);
-export const add = (a: Rat, b: Rat) => rat(a.n * b.d + b.n * a.d, a.d * b.d);
-export const sub = (a: Rat, b: Rat) => rat(a.n * b.d - b.n * a.d, a.d * b.d);
-export const mul = (a: Rat, b: Rat) => rat(a.n * b.n, a.d * b.d);
-export const div = (a: Rat, b: Rat) => rat(a.n * b.d, a.d * b.n);
-export const abs = (a: Rat): Rat => ({ n: babs(a.n), d: a.d });
-export const half = (a: Rat) => rat(a.n, a.d * 2n);
+export const add = ({ n, d }: Rat, b: Rat) => rat(n * b.d + b.n * d, d * b.d);
+export const sub = ({ n, d }: Rat, b: Rat) => rat(n * b.d - b.n * d, d * b.d);
+export const mul = ({ n, d }: Rat, b: Rat) => rat(n * b.n, d * b.d);
+export const div = ({ n, d }: Rat, b: Rat) => rat(n * b.d, d * b.n);
+export const abs = ({ n, d }: Rat): Rat => ({ n: babs(n), d });
+export const half = ({ n, d }: Rat) => rat(n, d * 2n);
 export const mid = (a: Rat, b: Rat) => half(add(a, b));
 /** −1, 0 or 1 as a < b, a = b, a > b. */
-export const cmp = (a: Rat, b: Rat) => {
-  const x = a.n * b.d - b.n * a.d;
-  return x < 0n ? -1 : x > 0n ? 1 : 0;
+export const cmp = ({ n, d }: Rat, b: Rat) => {
+  const gap = n * b.d - b.n * d;
+  return Number(gap > 0n) - Number(gap < 0n);
 };
 export const lt = (a: Rat, b: Rat) => cmp(a, b) < 0;
 export const le = (a: Rat, b: Rat) => cmp(a, b) <= 0;
@@ -73,7 +73,7 @@ function finitePlaces(d: bigint): number | null {
 }
 
 /** A true minus sign before a written magnitude. */
-const signed = (a: Rat, body: string) => (a.n < 0n ? `−${body}` : body);
+const signed = ({ n }: Rat, body: string) => (n < 0n ? `−${body}` : body);
 
 /**
  * How a rational is shown: a whole number; else a finite decimal (up to `maxPlaces` places); else a fraction

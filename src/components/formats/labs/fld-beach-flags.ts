@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { forEach, fromPairs, map } from "lodash-es";
+import { forEach, map } from "lodash-es";
 import { addAll } from "@/lib/three-add";
 import { makeScreenLabel } from "./zig-three-fit";
 import { TAG_LIFT, type FlagSpot } from "./fld-beach-layout";
@@ -24,14 +24,14 @@ const CLOTH_H = 0.24;
 export const CLOTH_LOW = 0.32;
 
 export interface FlagRig {
-  group: THREE.Group;
-  cloth: THREE.Mesh;
-  clothMat: THREE.MeshStandardMaterial;
-  ring: THREE.Mesh;
-  hit: THREE.Mesh;
+  readonly group: THREE.Group;
+  readonly cloth: THREE.Mesh;
+  readonly clothMat: THREE.MeshStandardMaterial;
+  readonly ring: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  readonly hit: THREE.Mesh;
   /** One tag per tone; only the current tone's is shown. */
-  tags: Record<FlagTone, THREE.Sprite>;
-  pole: number;
+  readonly tags: Record<FlagTone, THREE.Sprite>;
+  readonly pole: number;
   /** Eased state: how high the cloth is (0 lowered, 1 at the top), and the hover/pick glow. */
   raise: number;
   glow: number;
@@ -62,16 +62,15 @@ export function makeFlag(spot: FlagSpot, key: number, code: string, marks: Recor
   const hit = new THREE.Mesh(new THREE.BoxGeometry(0.5, spot.pole + 0.2, 0.3), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
   hit.position.set(0.14, (spot.pole + 0.2) / 2, 0);
   hit.userData.key = key;
-  const tags = fromPairs(
-    map(FLAG_TONES, (tone) => {
-      const [bg, fg] = TAG[tone];
-      const tag = makeScreenLabel(marks[tone] ? `${code} ${marks[tone]}` : code, bg, fg);
-      tag.position.set(0, spot.pole + TAG_LIFT, 0);
-      tag.center.set(0.5, 0);
-      tag.visible = tone === "idle";
-      return [tone, tag];
-    })
-  ) as Record<FlagTone, THREE.Sprite>;
+  const tagFor = (tone: FlagTone) => {
+    const [bg, fg] = TAG[tone];
+    const tag = makeScreenLabel(marks[tone] ? `${code} ${marks[tone]}` : code, bg, fg);
+    tag.position.set(0, spot.pole + TAG_LIFT, 0);
+    tag.center.set(0.5, 0);
+    tag.visible = tone === "idle";
+    return tag;
+  };
+  const tags = { idle: tagFor("idle"), ok: tagFor("ok"), wait: tagFor("wait"), bad: tagFor("bad") };
   addAll(group, pole, finial, cloth, ring, hit, ...map(FLAG_TONES, (t) => tags[t]));
   return { group, cloth, clothMat, ring, hit, tags, pole: spot.pole, raise: 0, glow: 0 };
 }

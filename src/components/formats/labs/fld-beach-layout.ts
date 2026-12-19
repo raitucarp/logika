@@ -24,9 +24,9 @@ export const FLAG_COUNT = 13;
 
 /** Where flag i stands and how tall its pole is (the thirteen in the order of Indah's list). */
 export interface FlagSpot {
-  x: number;
-  z: number;
-  pole: number;
+  readonly x: number;
+  readonly z: number;
+  readonly pole: number;
 }
 
 const groupOf = (i: number) => sortedLastIndex([8, 11, 12], i);

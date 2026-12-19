@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { map } from "lodash-es";
+import { match } from "ts-pattern";
 import type { CauSasandoConfig } from "@/data/schema/cauchy-lab";
 import { fracText, showRat, toNum } from "./cau-rat";
 import { bisect, lubNum, subscript } from "./cau-bisect";
@@ -18,7 +19,7 @@ const TAG_PLACES = 10;
 export function useCauSasando(config: CauSasandoConfig, mark: string) {
   const [setIdx, setSetIdx] = useState(0);
   const [n, setN] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [isPlaying, setPlaying] = useState(false);
   const [picked, setPicked] = useState<SasKey | null>(null);
   const set = config.sets[setIdx] ?? config.sets[0];
   const rows = useMemo(() => bisect(set, config.maxSteps), [set, config.maxSteps]);
@@ -26,17 +27,17 @@ export function useCauSasando(config: CauSasandoConfig, mark: string) {
 
   const views: SasRowView[] = useMemo(
     () =>
-      map(rows, (r) => {
-        const slots = { n: r.n, sub: subscript(r.n) };
+      map(rows, ({ n, f, g, a }) => {
+        const slots = { n, sub: subscript(n) };
         return {
-          f: toNum(r.f),
-          g: toNum(r.g),
-          a: toNum(r.a),
-          span: gap0 / 2 ** r.n,
+          f: toNum(f),
+          g: toNum(g),
+          a: toNum(a),
+          span: gap0 / 2 ** n,
           tags: {
-            f: fill(config.tags.f, { ...slots, v: showRat(r.f, mark, TAG_PLACES) }),
-            g: fill(config.tags.g, { ...slots, v: showRat(r.g, mark, TAG_PLACES) }),
-            a: fill(config.tags.a, { ...slots, v: showRat(r.a, mark, TAG_PLACES) }),
+            f: fill(config.tags.f, { ...slots, v: showRat(f, mark, TAG_PLACES) }),
+            g: fill(config.tags.g, { ...slots, v: showRat(g, mark, TAG_PLACES) }),
+            a: fill(config.tags.a, { ...slots, v: showRat(a, mark, TAG_PLACES) }),
           },
         };
       }),
@@ -44,12 +45,12 @@ export function useCauSasando(config: CauSasandoConfig, mark: string) {
   );
 
   // Ita keeps tuning while “play” is on and steps are left; the last step ends the play by itself.
-  const live = playing && n < config.maxSteps;
+  const isLive = isPlaying && n < config.maxSteps;
   useEffect(() => {
-    if (!live) return;
+    if (!isLive) return;
     const id = window.setInterval(() => setN((k) => Math.min(config.maxSteps, k + 1)), PLAY_MS);
     return () => window.clearInterval(id);
-  }, [live, config.maxSteps]);
+  }, [isLive, config.maxSteps]);
 
   const row = rows[n];
   const prev = n > 0 ? rows[n - 1] : null;
@@ -63,18 +64,27 @@ export function useCauSasando(config: CauSasandoConfig, mark: string) {
     turns: n,
   };
   const prevSlots = prev ? { ...slots, n: prev.n, next: n, a: showRat(prev.a, mark) } : slots;
-  const moveLine = !prev ? config.idleLine : prev.upper && prev.lower ? config.bothLine : prev.upper ? config.upperLine : config.lowerLine;
+  const moveLine = match(prev)
+    .with(null, () => config.idleLine)
+    .with({ isUpper: true, isLower: true }, () => config.bothLine)
+    .with({ isUpper: true }, () => config.upperLine)
+    .otherwise(() => config.lowerLine);
+  const lubText = fill(config.tags.lub, { v: set.lubTag });
+  const tag = match(picked)
+    .with(null, "sasando", "peg", () => null)
+    .with("lub", () => lubText)
+    .otherwise((key) => views[n].tags[key]);
 
   return {
-    set, setIdx, n, rows, views, playing: live, picked, slots, prevSlots, moveLine,
+    set, setIdx, n, rows, views, isLive, picked, slots, prevSlots, moveLine,
     lub: lubNum(set),
-    lubText: fill(config.tags.lub, { v: set.lubTag }),
-    tag: picked && picked !== "sasando" && picked !== "peg" ? (picked === "lub" ? fill(config.tags.lub, { v: set.lubTag }) : views[n].tags[picked]) : null,
+    lubText,
+    tag,
     chooseSet: (i: number) => { setSetIdx(i); setN(0); setPlaying(false); setPicked(null); },
     step: () => setN((k) => Math.min(config.maxSteps, k + 1)),
     back: () => { setPlaying(false); setN((k) => Math.max(0, k - 1)); },
     reset: () => { setPlaying(false); setN(0); },
-    togglePlay: () => setPlaying(!live && n < config.maxSteps),
+    togglePlay: () => setPlaying(!isLive && n < config.maxSteps),
     pick: setPicked,
   };
 }

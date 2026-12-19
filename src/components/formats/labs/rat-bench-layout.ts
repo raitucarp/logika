@@ -14,25 +14,25 @@ export const TRAY_TAG_Z = TRAY_LEN / 2 + 0.3;
 
 /** One class on the bench: its simplest member, where its tray stands, and which glasses it holds. */
 export interface BenchTray {
-  key: string;
-  simplest: RatPair;
-  x: number;
-  members: number[];
+  readonly key: string;
+  readonly simplest: RatPair;
+  readonly x: number;
+  readonly members: number[];
 }
 
 /** Where glass i stands on the bench, and where it stands once grouped on its class's tray. */
 export interface BenchSpot {
-  pair: RatPair;
-  key: string;
-  home: { x: number; z: number };
-  tray: { x: number; z: number };
+  readonly pair: RatPair;
+  readonly key: string;
+  readonly home: { x: number; z: number };
+  readonly tray: { x: number; z: number };
 }
 
 export interface BenchLayout {
-  spots: BenchSpot[];
-  trays: BenchTray[];
+  readonly spots: BenchSpot[];
+  readonly trays: BenchTray[];
   /** Half-width of the table's top, covering every column used. */
-  halfW: number;
+  readonly halfW: number;
 }
 
 const columnX = (c: number, cols: number) => (c - (cols - 1) / 2) * COL_W;

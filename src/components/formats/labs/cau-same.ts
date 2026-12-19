@@ -5,29 +5,29 @@ import { decimalsOf, limitOf, sameLimit, tail, term } from "./cau-seq";
 import { firstEll, type CauStatus } from "./cau-window";
 
 export interface CauSameResult {
-  status: CauStatus;
+  readonly status: CauStatus;
   /** Where |(f − g)(n)| ≥ ε, when broken. */
-  n: number;
-  h: Rat;
+  readonly n: number;
+  readonly h: Rat;
   /** The promise: |(f − g)(n)| ≤ bound for all n > ℓ, when it is below ε. */
-  bound: Rat | null;
-  need: number | null;
+  readonly bound: Rat | null;
+  readonly need: number | null;
   /** Whether f ≎ g: the difference tends to 0 (both hone in on the same place). */
-  same: boolean;
+  readonly isSame: boolean;
 }
 
 /** (f − g)(n) = f(n) − g(n). */
 export const diffAt = (f: CauSeqData, g: CauSeqData, n: number) => sub(term(f, n), term(g, n));
 
 /** Sequences that differ at most at 0 (√2's decimals and the same with another first term). */
-const family = (s: CauSeqData) => (s.kind === "decimalsShifted" ? "decimals" : s.kind);
+const family = ({ kind }: CauSeqData) => (kind === "decimalsShifted" ? "decimals" : kind);
 const agreeAfterZero = (f: CauSeqData, g: CauSeqData) => family(f) === family(g) && f.kind !== "constant";
 /** √2's decimals from below and from above: for n ≥ 1 they differ by exactly 1/10ⁿ. */
 const DECIMALS: string[] = ["decimals", "decimalsAbove"];
 const belowAbove = (f: CauSeqData, g: CauSeqData) => family(f) !== family(g) && includes(DECIMALS, family(f)) && includes(DECIMALS, family(g));
 
 /** Kinds whose far terms are cheap to compute (Newton's are not). */
-const cheap = (s: CauSeqData) => s.kind !== "newton";
+const cheap = ({ kind }: CauSeqData) => kind !== "newton";
 const FAR = 120;
 
 /**
@@ -72,17 +72,17 @@ const keeps = (b: Rat | null, eps: Rat) => b !== null && lt(b, eps);
 
 /** Lab 2's judgement of ℓ for the pair (f, g) and the band ε, looking at n = 0, …, last. */
 export function judgeSame(f: CauSeqData, g: CauSeqData, eps: Rat, ell: number, last: number): CauSameResult {
-  const same = agreeAfterZero(f, g) || sameLimit(limitOf(f), limitOf(g));
-  const boundAt = (e: number) => (same ? sameBound(f, g, e) : apartBound(f, g, e));
-  const need = same || apartReachable(f, g, eps) ? firstEll((e) => keeps(boundAt(e), eps)) : null;
+  const isSame = agreeAfterZero(f, g) || sameLimit(limitOf(f), limitOf(g));
+  const boundAt = (e: number) => (isSame ? sameBound(f, g, e) : apartBound(f, g, e));
+  const need = isSame || apartReachable(f, g, eps) ? firstEll((e) => keeps(boundAt(e), eps)) : null;
   const idx = range(Math.min(ell + 1, last), last + 1);
   const hs = map(idx, (n) => abs(diffAt(f, g, n)));
   const worst = reduce(range(hs.length), (best, i) => (cmp(hs[i], hs[best]) > 0 ? i : best), 0);
-  const base = { n: idx[worst], h: hs[worst], bound: null, need, same };
+  const base = { n: idx[worst], h: hs[worst], bound: null, need, isSame };
   if (le(eps, hs[worst])) return { ...base, status: "broken" };
   const bound = boundAt(ell);
   if (keeps(bound, eps)) return { ...base, status: "inside", bound };
-  if (!same && cheap(f) && cheap(g)) {
+  if (!isSame && cheap(f) && cheap(g)) {
     const far = find(range(last + 1, last + FAR), (n) => le(eps, abs(diffAt(f, g, n))));
     if (far !== undefined) return { ...base, n: far, h: abs(diffAt(f, g, far)), status: "beyond" };
   }

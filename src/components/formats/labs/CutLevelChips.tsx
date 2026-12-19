@@ -8,23 +8,27 @@ import { lab } from "./lab.styles";
 import { cut } from "./CutsLabs.styles";
 
 interface CutLevelChipsProps {
-  label: string;
-  levels: CutLevel[];
-  active: string[];
-  onPick: (id: string) => void;
+  readonly label: string;
+  readonly levels: CutLevel[];
+  readonly active: string[];
+  readonly onPick: (id: string) => void;
 }
 
 /** A row of level chips under a small caption; several may be active at once. */
 export function CutLevelChips({ label, levels, active, onPick }: CutLevelChipsProps) {
+  const levelButtons = map(levels, ({ id, label }) => {
+    const pickLevel = () => onPick(id);
+    return (
+      <button key={id} type="button" aria-pressed={includes(active, id)} onClick={pickLevel} className={lab.toggle({ active: includes(active, id), outlined: true })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
   return (
     <div className="space-y-2">
       <span className={lab.label({ size: "xs", caps: true })}>{label}</span>
       <div className={cut.row()}>
-        {map(levels, (l) => (
-          <button key={l.id} type="button" aria-pressed={includes(active, l.id)} onClick={() => onPick(l.id)} className={lab.toggle({ active: includes(active, l.id), outlined: true })}>
-            <RichMathText text={l.label} />
-          </button>
-        ))}
+        {levelButtons}
       </div>
     </div>
   );

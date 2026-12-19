@@ -11,16 +11,17 @@ import { ratWriters } from "./rat-text";
 import { lab } from "./lab.styles";
 
 /** Labs of the "bilangan-rasional" topic: the pegboard of pairs, Nek Saniah's blend book, and the tea bench in 3D. */
-export function RationalsLabs({ config, challenge }: { config?: RationalsLabConfig; challenge?: LabChallengeConfig }) {
+export function RationalsLabs({ config, challenge }: { readonly config?: RationalsLabConfig; readonly challenge?: LabChallengeConfig }) {
   const notation = config?.notation;
   const w = useMemo(() => (notation ? ratWriters(notation) : null), [notation]);
   if (!config || !w) return null;
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <RatLatticeCard config={config.lattice} w={w} />
       <RatBlendCard config={config.blend} w={w} />
       <RatBench3DCard config={config.bench} w={w} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

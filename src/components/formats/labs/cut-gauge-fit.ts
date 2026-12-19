@@ -16,7 +16,8 @@ const GAP_PX = 3;
 /** World points at the four corners of a screen label, honouring its anchor (`center`). */
 function labelCorners(s: THREE.Sprite, tagH: number, right: THREE.Vector3, up: THREE.Vector3) {
   const at = s.getWorldPosition(new THREE.Vector3());
-  const w = tagH * (s.userData.aspect as number);
+  const { aspect = 1 }: { aspect?: number } = s.userData;
+  const w = tagH * aspect;
   const xs = [-s.center.x * w, (1 - s.center.x) * w];
   const ys = [-s.center.y * tagH, (1 - s.center.y) * tagH];
   return flatMap(xs, (x) => map(ys, (y) => at.clone().addScaledVector(right, x).addScaledVector(up, y)));
@@ -38,9 +39,9 @@ export function fitGauge(rig: GaugeRig, root: THREE.Group, camera: THREE.Perspec
   const pxPerUnit = heightPx / Math.max(0.01, camera.position.distanceTo(centre) * span);
   const tagH = (em * TAG_PER_EM) / pxPerUnit;
   const off = tagH / 2 + GAP_PX / pxPerUnit;
-  forEach(rig.notches, (nt) => {
-    nt.sub.position.set(TAG_X, nt.y - off, 0.1);
-    nt.dry.position.set(TAG_X, nt.y + off, 0.1);
+  forEach(rig.notches, ({ sub, y, dry }) => {
+    sub.position.set(TAG_X, y - off, 0.1);
+    dry.position.set(TAG_X, y + off, 0.1);
   });
   camera.updateMatrixWorld();
   const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);

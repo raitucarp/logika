@@ -14,9 +14,9 @@ import { lab } from "./lab.styles";
 import { arf } from "./ArithReflectionsLabs.styles";
 
 interface ArfTwinPanelProps {
-  config: ArfTwinConfig;
-  tex: ArfTex;
-  st: ArfTwinState;
+  readonly config: ArfTwinConfig;
+  readonly tex: ArfTex;
+  readonly st: ArfTwinState;
 }
 
 /**
@@ -24,6 +24,24 @@ interface ArfTwinPanelProps {
  * classes, and the rival set against Tukang Ulu: Tukang Ilir (mirrored pairs) or Mang Dullah's bon book.
  */
 export function ArfTwinPanel({ config, tex, st }: ArfTwinPanelProps) {
+  const opButtons = map(config.ops, ({ id, label }) => {
+    const chooseOp = () => st.setOp(id);
+    return (
+      <button key={id} type="button" onClick={chooseOp} className={lab.toggle({ active: id === st.op })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const rivalButtons = map(config.rivals, ({ id, label }) => {
+    const chooseRival = () => st.setRival(id);
+    return (
+      <button key={id} type="button" onClick={chooseRival} className={lab.segmentItem({ active: id === st.rival })}>
+        {label}
+      </button>
+    );
+  });
+  const shiftNote = st.shift > 0 ? <p className={arf.stepHead()}><RichMathText text={fill(config.shiftNote, { k: st.shift })} /></p> : null;
+  const rivalBody = st.rival === "ilir" ? <ArfIlirBody config={config} tex={tex} st={st} /> : <ArfBonBody config={config} tex={tex} st={st} />;
   return (
     <div className="space-y-4">
       <div className={arf.row()}>
@@ -34,24 +52,16 @@ export function ArfTwinPanel({ config, tex, st }: ArfTwinPanelProps) {
         </button>
       </div>
       <div className={arf.row()}>
-        {map(config.ops, (o) => (
-          <button key={o.id} type="button" onClick={() => st.setOp(o.id)} className={lab.toggle({ active: o.id === st.op })}>
-            <RichMathText text={o.label} />
-          </button>
-        ))}
+        {opButtons}
       </div>
       <div className="space-y-1.5">
         <span className={arf.stepHead()}>{config.rivalLabel}</span>
         <div className={lab.segment({ className: "w-fit flex-wrap" })}>
-          {map(config.rivals, (r) => (
-            <button key={r.id} type="button" onClick={() => st.setRival(r.id)} className={lab.segmentItem({ active: r.id === st.rival })}>
-              {r.label}
-            </button>
-          ))}
+          {rivalButtons}
         </div>
       </div>
-      {st.shift > 0 && <p className={arf.stepHead()}><RichMathText text={fill(config.shiftNote, { k: st.shift })} /></p>}
-      {st.rival === "ilir" ? <ArfIlirBody config={config} tex={tex} st={st} /> : <ArfBonBody config={config} tex={tex} st={st} />}
+      {shiftNote}
+      {rivalBody}
     </div>
   );
 }

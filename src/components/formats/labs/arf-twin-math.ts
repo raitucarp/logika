@@ -11,21 +11,21 @@ import { intN, nodeKey, num } from "./arf-sets";
  * "simpan" (plus), s = 1 for "bon" (minus), and no ⟨1, 0⟩ (there is one zero). τ translates Ulu's into each rival's.
  */
 export interface ArfSigned {
-  s: 0 | 1;
-  n: number;
+  readonly s: 0 | 1;
+  readonly n: number;
 }
 
 /** Ilir's integer for v: ⟨0, v⟩ or ⟨1, −v⟩. */
 export const signedOf = (v: number): ArfSigned => (v < 0 ? { s: 1, n: -v } : { s: 0, n: v });
 
 /** The value an Ilir integer stands for (only to name things on screen). */
-export const valueOfSigned = (x: ArfSigned) => (x.s === 1 ? -x.n : x.n);
+export const valueOfSigned = ({ s, n }: ArfSigned) => (s === 1 ? -n : n);
 
 /** A representative of Ulu's class for v, shifted k places along the class: ⟨max(v, 0) + k, max(−v, 0) + k⟩. */
 export const repOf = (v: number, k = 0): IntSlip => slip(Math.max(v, 0) + k, Math.max(-v, 0) + k);
 
 /** τ([a, b]) = ⟨0, a − b⟩ when a ≥ b, else ⟨1, b − a⟩: only subtractions that stay in ℕ. */
-export const tau = (x: IntSlip): ArfSigned => (x.masuk >= x.keluar ? { s: 0, n: x.masuk - x.keluar } : { s: 1, n: x.keluar - x.masuk });
+export const tau = ({ masuk, keluar }: IntSlip): ArfSigned => (masuk >= keluar ? { s: 0, n: masuk - keluar } : { s: 1, n: keluar - masuk });
 
 /** No minus zero: ⟨1, 0⟩ becomes ⟨0, 0⟩. */
 const tidy = (x: ArfSigned): ArfSigned => (x.n === 0 ? { s: 0, n: 0 } : x);
@@ -41,23 +41,23 @@ export function signedAdd(x: ArfSigned, y: ArfSigned): { out: ArfSigned; rule: A
 }
 
 /** Ilir's product: the signs combine (same → plus, different → minus), the sizes multiply. */
-export const signedMul = (x: ArfSigned, y: ArfSigned): ArfSigned => tidy({ s: x.s === y.s ? 0 : 1, n: x.n * y.n });
+export const signedMul = ({ s, n }: ArfSigned, y: ArfSigned): ArfSigned => tidy({ s: s === y.s ? 0 : 1, n: n * y.n });
 
 /** Ilir's order: plus against plus by size, minus against minus by size reversed, every minus below every plus. */
-export const signedLeq = (x: ArfSigned, y: ArfSigned): boolean =>
-  match([x.s, y.s] as const)
-    .with([0, 0], () => x.n <= y.n)
-    .with([1, 1], () => y.n <= x.n)
+export const signedLeq = ({ s, n }: ArfSigned, y: ArfSigned): boolean =>
+  match([s, y.s] as const)
+    .with([0, 0], () => n <= y.n)
+    .with([1, 1], () => y.n <= n)
     .with([1, 0], () => true)
     .with([0, 1], () => false)
     .exhaustive();
 
-export const sameSigned = (x: ArfSigned, y: ArfSigned) => x.s === y.s && x.n === y.n;
+export const sameSigned = ({ s, n }: ArfSigned, y: ArfSigned) => s === y.s && n === y.n;
 
 /** One calculation done by Ulu and by Mang Dullah's bon book, and whether τ carries Ulu's answer to the book's. */
 export type ArfBonResult =
-  | { op: "add" | "mul"; ulu: IntSlip; bon: ArfSigned; rule: ArfAddCase | null; agree: boolean }
-  | { op: "leq"; ulu: boolean; bon: boolean; agree: boolean };
+  | { op: "add" | "mul"; ulu: IntSlip; bon: ArfSigned; rule: ArfAddCase | null; isAgreed: boolean }
+  | { op: "leq"; ulu: boolean; bon: boolean; isAgreed: boolean };
 
 export function runBon(op: ArfTwinOp, x: IntSlip, y: IntSlip): ArfBonResult {
   const tx = tau(x);
@@ -66,39 +66,39 @@ export function runBon(op: ArfTwinOp, x: IntSlip, y: IntSlip): ArfBonResult {
     .with("add", (o) => {
       const ulu = addSlips(x, y);
       const bon = signedAdd(tx, ty);
-      return { op: o, ulu, bon: bon.out, rule: bon.rule, agree: sameSigned(tau(ulu), bon.out) };
+      return { op: o, ulu, bon: bon.out, rule: bon.rule, isAgreed: sameSigned(tau(ulu), bon.out) };
     })
     .with("mul", (o) => {
       const ulu = mulSlips(x, y);
       const bon = signedMul(tx, ty);
-      return { op: o, ulu, bon, rule: null, agree: sameSigned(tau(ulu), bon) };
+      return { op: o, ulu, bon, rule: null, isAgreed: sameSigned(tau(ulu), bon) };
     })
     .with("leq", (o) => {
-      const ulu = leqSlips(x, y);
-      const bon = signedLeq(tx, ty);
-      return { op: o, ulu, bon, agree: ulu === bon };
+      const isUluLeq = leqSlips(x, y);
+      const isBonLeq = signedLeq(tx, ty);
+      return { op: o, ulu: isUluLeq, bon: isBonLeq, isAgreed: isUluLeq === isBonLeq };
     })
     .exhaustive();
 }
 
 /** A rational of the chapter by one representative ⟨num, den⟩ of integers (den > 0). */
 export interface ArfRatRep {
-  a: number;
-  b: number;
+  readonly a: number;
+  readonly b: number;
 }
 
 /** n_ℚ = [n_ℤ, 1_ℤ]; [a, b] + [c, d] = [ad + bc, bd]; [a, b] × [c, d] = [ac, bd]; [a, b] ≤ [c, d] iff ad ≤ bc. */
 export const ratOf = (n: number): ArfRatRep => ({ a: n, b: 1 });
-export const ratAdd = (x: ArfRatRep, y: ArfRatRep): ArfRatRep => ({ a: x.a * y.b + x.b * y.a, b: x.b * y.b });
-export const ratMul = (x: ArfRatRep, y: ArfRatRep): ArfRatRep => ({ a: x.a * y.a, b: x.b * y.b });
-export const ratLeq = (x: ArfRatRep, y: ArfRatRep) => x.a * y.b <= x.b * y.a;
+export const ratAdd = ({ a, b }: ArfRatRep, y: ArfRatRep): ArfRatRep => ({ a: a * y.b + b * y.a, b: b * y.b });
+export const ratMul = ({ a, b }: ArfRatRep, y: ArfRatRep): ArfRatRep => ({ a: a * y.a, b: b * y.b });
+export const ratLeq = ({ a, b }: ArfRatRep, y: ArfRatRep) => a * y.b <= b * y.a;
 /** Same rational: a × d = b × c. */
-export const ratSame = (x: ArfRatRep, y: ArfRatRep) => x.a * y.b === x.b * y.a;
+export const ratSame = ({ a, b }: ArfRatRep, y: ArfRatRep) => a * y.b === b * y.a;
 
 /** Ulu's and Ilir's working on the same representatives (their rules read alike), and whether τ joins the answers. */
 export type ArfMirrorResult =
-  | { op: "add" | "mul"; ulu: IntSlip; ilir: IntSlip; agree: boolean }
-  | { op: "leq"; ulu: boolean; ilir: boolean; agree: boolean };
+  | { op: "add" | "mul"; ulu: IntSlip; ilir: IntSlip; isAgreed: boolean }
+  | { op: "leq"; ulu: boolean; ilir: boolean; isAgreed: boolean };
 
 /**
  * τ swaps the two entries of every pair in a class: it sends Ulu's class of value v to {⟨b, a⟩ | a − b = v}, which
@@ -112,17 +112,17 @@ export function runMirror(op: ArfTwinOp, x: IntSlip, y: IntSlip): ArfMirrorResul
     .with("add", (o) => {
       const ulu = addSlips(x, y);
       const ilir = addSlips(x, y);
-      return { op: o, ulu, ilir, agree: tauMirrorAgrees(ulu, ilir) };
+      return { op: o, ulu, ilir, isAgreed: tauMirrorAgrees(ulu, ilir) };
     })
     .with("mul", (o) => {
       const ulu = mulSlips(x, y);
       const ilir = mulSlips(x, y);
-      return { op: o, ulu, ilir, agree: tauMirrorAgrees(ulu, ilir) };
+      return { op: o, ulu, ilir, isAgreed: tauMirrorAgrees(ulu, ilir) };
     })
     .with("leq", (o) => {
-      const ulu = leqSlips(x, y);
-      const ilir = leqSlips(x, y);
-      return { op: o, ulu, ilir, agree: ulu === ilir };
+      const isUluLeq = leqSlips(x, y);
+      const isIlirLeq = leqSlips(x, y);
+      return { op: o, ulu: isUluLeq, ilir: isIlirLeq, isAgreed: isUluLeq === isIlirLeq };
     })
     .exhaustive();
 }

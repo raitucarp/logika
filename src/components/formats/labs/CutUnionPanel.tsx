@@ -23,7 +23,7 @@ const DRAWN = 4;
 const MORE = "…";
 
 /** The union tab: pick floods (or the endless run towards √2), see λ = ⋃S, why it is a cut, and why it is the least bound. */
-export function CutUnionPanel({ words, legend }: { words: CutUnionWords; legend: CutLegend }) {
+export function CutUnionPanel({ words, legend }: { readonly words: CutUnionWords; readonly legend: CutLegend }) {
   const [mode, setMode] = useState<UnionMode>("finite");
   const [chosen, setChosen] = useState<string[]>(words.start);
   const [betaId, setBetaId] = useState(words.candidates[0]?.id ?? "");
@@ -36,7 +36,7 @@ export function CutUnionPanel({ words, legend }: { words: CutUnionWords; legend:
   const mk = (row: number, at: Frac | null, tone: CutMark["tone"]): CutMark | null => (at ? { row, at, text: fracText(at), tone } : null);
   const shown = mode === "endless" ? take(floods, DRAWN) : floods;
   const rows: CutRow[] = [
-    ...map(shown, (f, i) => ({ name: fill(words.rows.flood, { k: i + 1 }), set: below(f.level), tone: "slate" as const })),
+    ...map(shown, ({ level }, i) => ({ name: fill(words.rows.flood, { k: i + 1 }), set: below(level), tone: "slate" as const })),
     ...(view ? [{ name: words.rows.lambda, set: below(view.lambda), tone: "water" as const }] : []),
     ...(view && beta ? [{ name: words.rows.beta, set: below(beta), tone: "gold" as const }] : []),
   ];
@@ -49,37 +49,48 @@ export function CutUnionPanel({ words, legend }: { words: CutUnionWords; legend:
     .otherwise(() => null);
   const alpha = view ? realText(view.alpha) : "";
 
+  const modeButtons = map(["finite", "endless"] as const, (m) => {
+    const chooseMode = () => setMode(m);
+    const modeLabel = m === "finite" ? words.finiteLabel : words.endless.label;
+    return (
+      <button key={m} type="button" onClick={chooseMode} className={lab.toggle({ active: mode === m, outlined: true })}>
+        {modeLabel}
+      </button>
+    );
+  });
+  const floodPicker = mode === "finite" ? (
+    <CutLevelChips label={words.floodsLabel} levels={words.floods} active={chosen} onPick={toggle} />
+  ) : (
+    <p className={cut.note()}><RichMathText text={words.endless.note} /></p>
+  );
+  const lambdaText = fill(words.lambdaLine, { list: join([...map(floods, ({ level }) => realText(level)), ...(mode === "endless" ? [MORE] : [])], ", "), lambda: lam });
+  const memberNote = view && mode === "endless" ? <p className={cut.step()}><RichMathText text={fill(words.endless.memberLine, { q: ft(view.q), a: alpha })} /></p> : null;
+  const notInNote = mode === "endless" ? <p className={cut.step({ tone: "gold" })}><RichMathText text={fill(words.endless.notInLine, { lambda: lam })} /></p> : null;
+  const betaNote = view && betaLine ? <p className={cut.verdict({ ok: view.beta?.kind !== "notBound" })}><RichMathText text={betaLine} /></p> : null;
+  const unionBody = !view ? (
+    <p className={cut.step({ tone: "warn" })}><RichMathText text={words.emptyLine} /></p>
+  ) : (
+    <div className={cut.panel()}>
+      <p className={cut.step({ tone: "water" })}><RichMathText text={lambdaText} /></p>
+      {memberNote}
+      <p className={cut.step()}><RichMathText text={fill(words.nonEmptyLine, { alpha, member: ft(view.member), outside: ft(view.outside) })} /></p>
+      <p className={cut.step()}><RichMathText text={fill(words.initialLine, { p: ft(view.p), q: ft(view.q), alpha })} /></p>
+      <p className={cut.step()}><RichMathText text={fill(words.noMaxLine, { q: ft(view.q), bigger: ft(view.bigger), alpha })} /></p>
+      <p className={cut.step({ tone: "water" })}><RichMathText text={fill(words.upperLine, { lambda: lam })} /></p>
+      {notInNote}
+      <CutLevelChips label={words.candidatesLabel} levels={words.candidates} active={[betaId]} onPick={setBetaId} />
+      {betaNote}
+    </div>
+  );
   return (
     <div className="space-y-4">
       <div className={cut.row()}>
-        {map(["finite", "endless"] as const, (m) => (
-          <button key={m} type="button" onClick={() => setMode(m)} className={lab.toggle({ active: mode === m, outlined: true })}>
-            {m === "finite" ? words.finiteLabel : words.endless.label}
-          </button>
-        ))}
+        {modeButtons}
       </div>
-      {mode === "finite" ? (
-        <CutLevelChips label={words.floodsLabel} levels={words.floods} active={chosen} onPick={toggle} />
-      ) : (
-        <p className={cut.note()}><RichMathText text={words.endless.note} /></p>
-      )}
+      {floodPicker}
       <div className={cut.board()}><CutLineSvg rows={rows} marks={marks} /></div>
       <CutLegendRow legend={legend} />
-      {!view ? (
-        <p className={cut.step({ tone: "warn" })}><RichMathText text={words.emptyLine} /></p>
-      ) : (
-        <div className={cut.panel()}>
-          <p className={cut.step({ tone: "water" })}><RichMathText text={fill(words.lambdaLine, { list: join([...map(floods, (f) => realText(f.level)), ...(mode === "endless" ? [MORE] : [])], ", "), lambda: lam })} /></p>
-          {mode === "endless" && <p className={cut.step()}><RichMathText text={fill(words.endless.memberLine, { q: ft(view.q), a: alpha })} /></p>}
-          <p className={cut.step()}><RichMathText text={fill(words.nonEmptyLine, { alpha, member: ft(view.member), outside: ft(view.outside) })} /></p>
-          <p className={cut.step()}><RichMathText text={fill(words.initialLine, { p: ft(view.p), q: ft(view.q), alpha })} /></p>
-          <p className={cut.step()}><RichMathText text={fill(words.noMaxLine, { q: ft(view.q), bigger: ft(view.bigger), alpha })} /></p>
-          <p className={cut.step({ tone: "water" })}><RichMathText text={fill(words.upperLine, { lambda: lam })} /></p>
-          {mode === "endless" && <p className={cut.step({ tone: "gold" })}><RichMathText text={fill(words.endless.notInLine, { lambda: lam })} /></p>}
-          <CutLevelChips label={words.candidatesLabel} levels={words.candidates} active={[betaId]} onPick={setBetaId} />
-          {betaLine && <p className={cut.verdict({ ok: view.beta?.kind !== "notBound" })}><RichMathText text={betaLine} /></p>}
-        </div>
-      )}
+      {unionBody}
     </div>
   );
 }

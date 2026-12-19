@@ -1,11 +1,12 @@
 import { forEach } from "lodash-es";
+import { match } from "ts-pattern";
 import type { BenchRig } from "./rat-bench-scene";
 
 /** What the bench shows this frame: grouped or not, the clicked glass, and the glass under the pointer. */
 export interface BenchView {
-  sorted: boolean;
-  picked: number | null;
-  hovered: number | null;
+  readonly isSorted: boolean;
+  readonly picked: number | null;
+  readonly hovered: number | null;
 }
 
 const EASE = 0.14;
@@ -21,19 +22,23 @@ export function stepBench(rig: BenchRig | null, view: BenchView, elapsed: number
 
   forEach(rig.glasses, (g, i) => {
     const spot = rig.layout.spots[i];
-    const to = view.sorted ? spot.tray : spot.home;
+    const to = view.isSorted ? spot.tray : spot.home;
     g.group.position.x = ease(g.group.position.x, to.x);
     g.group.position.z = ease(g.group.position.z, to.z);
-    const inClass = pickedKey !== null && spot.key === pickedKey;
-    const hovered = view.hovered === i;
-    g.glow = ease(g.glow, inClass ? 1 : hovered ? 0.7 : 0);
-    (g.ring.material as { opacity: number }).opacity = g.glow * (view.picked === i ? 1 : 0.75);
-    g.body.scale.setScalar(ease(g.body.scale.x, hovered ? 1.08 : 1));
-    g.tea.emissiveIntensity = 0.12 + (inClass ? 0.14 + 0.06 * Math.sin(elapsed * 4) : 0);
+    const isInClass = pickedKey !== null && spot.key === pickedKey;
+    const isHovered = view.hovered === i;
+    const glowGoal = match({ isInClass, isHovered })
+      .with({ isInClass: true }, () => 1)
+      .with({ isHovered: true }, () => 0.7)
+      .otherwise(() => 0);
+    g.glow = ease(g.glow, glowGoal);
+    g.ring.material.opacity = g.glow * (view.picked === i ? 1 : 0.75);
+    g.body.scale.setScalar(ease(g.body.scale.x, isHovered ? 1.08 : 1));
+    g.tea.emissiveIntensity = 0.12 + (isInClass ? 0.14 + 0.06 * Math.sin(elapsed * 4) : 0);
   });
 
   forEach(rig.trays, (t) => {
-    t.shown = ease(t.shown, view.sorted ? 1 : 0);
+    t.shown = ease(t.shown, view.isSorted ? 1 : 0);
     t.group.visible = t.shown > 0.02;
     t.label.visible = t.shown > 0.6;
     forEach(t.mats, (m) => {

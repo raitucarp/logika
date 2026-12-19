@@ -4,23 +4,21 @@ import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
 import type { ArfRiverConfig } from "@/data/schema/arith-reflections-lab";
 import { fill } from "./inv-math";
+import { signed } from "./int-math";
 import type { RaftKey } from "./arf-river-rafts";
 import type { RiverView } from "./arf-river-motion";
 import { encodePair, natN } from "./arf-sets";
 import { nodeTex } from "./arf-tex";
 
 interface RiverState {
-  crates: number;
-  floats: number;
-  picked: RaftKey | null;
+  readonly crates: number;
+  readonly floats: number;
+  readonly picked: RaftKey | null;
   /** The last thing done was a sack and a float together. */
-  paired: boolean;
+  readonly isPaired: boolean;
 }
 
-const START: RiverState = { crates: 0, floats: 0, picked: null, paired: false };
-
-/** A signed number with a true minus sign. */
-const signed = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0");
+const START: RiverState = { crates: 0, floats: 0, picked: null, isPaired: false };
 
 /** The pair ⟨a, b⟩ of naturals as the set `def` makes of it, written out (equal members collapse). */
 const pairSetTex = (def: "kuratowski" | "swapped", a: number, b: number) =>
@@ -43,7 +41,7 @@ export function useArfRiver(config: ArfRiverConfig) {
       tags: {
         ulu: fill(config.uluTag, { record: `[${s.crates}, ${s.floats}]` }),
         ilir: fill(config.ilirTag, { record: `‖${s.crates}, ${s.floats}‖` }),
-        gauge: fill(config.gaugeTag, { level: signed(level) }),
+        gauge: fill(config.gaugeTag, { level: signed(level, true) }),
       },
     }),
     [s.crates, s.floats, s.picked, level, config.uluTag, config.ilirTag, config.gaugeTag]
@@ -58,18 +56,23 @@ export function useArfRiver(config: ArfRiverConfig) {
     .with("ilir", () => config.ilirPlan)
     .otherwise(() => null);
 
+  const isCrateFull = s.crates >= config.max;
+  const isFloatFull = s.floats >= config.max;
+
   const add = (dc: number, df: number) =>
     setS((p) => {
       const crates = p.crates + dc;
       const floats = p.floats + df;
       if (crates > config.max || floats > config.max) return p;
-      return { ...p, crates, floats, paired: dc > 0 && df > 0 };
+      return { ...p, crates, floats, isPaired: dc > 0 && df > 0 };
     });
 
   return {
     ...s,
     view,
-    full: { crate: s.crates >= config.max, float: s.floats >= config.max, pair: s.crates >= config.max || s.floats >= config.max },
+    isCrateFull,
+    isFloatFull,
+    isPairFull: isCrateFull || isFloatFull,
     uluLine: fill(config.uluLine, { a: s.crates, b: s.floats, set: pairSetTex("kuratowski", s.crates, s.floats) }),
     ilirLine: fill(config.ilirLine, { a: s.crates, b: s.floats, set: pairSetTex("swapped", s.crates, s.floats) }),
     levelLine,

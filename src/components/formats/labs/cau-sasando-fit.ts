@@ -29,9 +29,10 @@ export function fitSasando(rig: SasRig, root: THREE.Group, camera: THREE.Perspec
     const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
     const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
     const tagH = (em * TAG_PER_EM) / pxPerUnit;
-    const extents = flatMap(filter(rig.labels, (s) => s.visible), (s) => {
+    const extents = flatMap(filter(rig.labels, ({ visible }) => visible), (s) => {
       const at = s.getWorldPosition(new THREE.Vector3());
-      const w = tagH * (s.userData.aspect as number);
+      const { aspect = 1 }: { aspect?: number } = s.userData;
+      const w = tagH * aspect;
       return map([[-s.center.x, -0.5], [1 - s.center.x, -0.5], [-s.center.x, 0.5], [1 - s.center.x, 0.5]], ([i, j]) =>
         at.clone().addScaledVector(right, i * w).addScaledVector(up, j * tagH));
     });

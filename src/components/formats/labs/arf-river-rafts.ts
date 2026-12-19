@@ -6,11 +6,11 @@ import { RAFT, makeDeck, makeHouse, mesh, type RiverMats } from "./arf-river-pro
 export type RaftKey = "ulu" | "ilir";
 
 export interface RaftBody {
-  key: RaftKey;
-  group: THREE.Group;
+  readonly key: RaftKey;
+  readonly group: THREE.Group;
   /** The roof's own material, lit when the raft is hovered or picked. */
-  roof: THREE.MeshStandardMaterial;
-  hit: THREE.Mesh;
+  readonly roof: THREE.MeshStandardMaterial;
+  readonly hit: THREE.Mesh;
 }
 
 /** The invisible box the pointer hits, around the whole raft and its house. */
@@ -35,7 +35,7 @@ export function makeUluRaft(mats: RiverMats): RaftBody {
     })
   );
   const ties = flatMap([-0.65, 0, 0.65], (x) => map([-0.42, 0, 0.42], (z) => mesh(new THREE.TorusGeometry(0.11, 0.015, 6, 14), mats.bambooTie, x, 0.025, z)));
-  ties.forEach((t) => { t.rotation.y = Math.PI / 2; });
+  ties.forEach(({ rotation }) => { rotation.y = Math.PI / 2; });
   const beams = map([-0.6, 0, 0.6], (x) => mesh(new THREE.BoxGeometry(0.07, 0.05, RAFT.d), mats.beam, x, 0.12, 0));
   const roof = mats.roofUlu.clone();
   const house = makeHouse(mats.wallUlu, roof, mats.beam);

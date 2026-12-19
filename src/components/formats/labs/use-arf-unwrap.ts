@@ -12,9 +12,9 @@ export type ArfCompare = { kind: "base" } | { kind: "same" } | { kind: "alias"; 
 /** The ordinary-pair number that is the very same set as the mirrored one (‖x, y‖ = ⟨y, x⟩), if there is one. */
 const mirrorAlias = (n: ArfNum): ArfNum | null =>
   match(n)
-    .with({ kind: "int" }, (x) => intN(-x.v + 0))
-    .with({ kind: "rat" }, (x) => {
-      const m = mirroredRat(x.p, x.q);
+    .with({ kind: "int" }, ({ v }) => intN(-v + 0))
+    .with({ kind: "rat" }, ({ p, q }) => {
+      const m = mirroredRat(p, q);
       return m ? ratN(m.p, m.q) : null;
     })
     .otherwise(() => null);
@@ -31,17 +31,17 @@ export function compareWithOrdinary(root: ArfNode, def: ArfPairDef): ArfCompare 
 /** The number a start button picks, as the top node of the walk (√2 carries the cut's sample members). */
 export const startNode = (s: ArfStart): ArfNode =>
   match(s)
-    .with({ kind: "nat" }, (x) => num(natN(x.value)))
-    .with({ kind: "int" }, (x) => num(intN(x.value)))
-    .with({ kind: "rat" }, (x) => num(ratN(x.p, x.q)))
-    .with({ kind: "real" }, (x) => num({ kind: "real", id: x.id, nameTex: x.nameTex, ruleTex: x.ruleTex, samples: x.samples }))
+    .with({ kind: "nat" }, ({ value }) => num(natN(value)))
+    .with({ kind: "int" }, ({ value }) => num(intN(value)))
+    .with({ kind: "rat" }, ({ p, q }) => num(ratN(p, q)))
+    .with({ kind: "real" }, ({ id, nameTex, ruleTex, samples }) => num({ kind: "real", id, nameTex, ruleTex, samples }))
     .exhaustive();
 
 interface UnwrapState {
-  startId: string;
-  def: ArfPairDef;
+  readonly startId: string;
+  readonly def: ArfPairDef;
   /** Which member was opened at each layer. */
-  path: number[];
+  readonly path: number[];
 }
 
 /** The unwrapping lab: the chosen number, the pair definition, and the members opened layer by layer. */

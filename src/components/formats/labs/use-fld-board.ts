@@ -10,8 +10,8 @@ import { describeCheck } from "./fld-describe";
 import { lawWords, systemWords } from "./fld-words";
 
 interface BoardState {
-  systemId: FldSystemId;
-  law: FldLawId;
+  readonly systemId: FldSystemId;
+  readonly law: FldLawId;
 }
 
 /** The board's state: which system and which law; the check itself is computed exactly from them. */
@@ -27,9 +27,9 @@ export function useFldBoard(config: OrderedFieldsLabConfig) {
   const w = check.witness;
   const members = map(structure.window, (x) => ({
     text: writeFrac(x),
-    marked: w !== null && some([w.a, w.b, w.c], (y) => eqF(x, y)) && check.status !== "proved" && check.status !== "window",
+    isMarked: w !== null && some([w.a, w.b, w.c], (y) => eqF(x, y)) && check.status !== "proved" && check.status !== "window",
   }));
-  const partners = map(check.partners, (p) => ({ a: writeFrac(p.a), b: p.b ? writeFrac(p.b) : null }));
+  const partners = map(check.partners, ({ a, b }) => ({ a: writeFrac(a), b: b ? writeFrac(b) : null }));
 
   const chooseSystem = (systemId: FldSystemId) => setState((s) => ({ ...s, systemId }));
   const chooseLaw = (id: FldLawId) => setState((s) => ({ ...s, law: id }));

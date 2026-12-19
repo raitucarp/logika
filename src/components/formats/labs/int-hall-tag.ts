@@ -45,8 +45,9 @@ export function makeTag(text: string, bg: string, fg = "#ffffff", anchor: [numbe
 
 /** Gives a tag new text (a no-op when it already shows it), keeping its colours and pivot. */
 export function retag(sprite: THREE.Sprite, text: string) {
-  if (sprite.userData.text === text) return;
-  const { texture, aspect } = paint(text, sprite.userData.bg as string, sprite.userData.fg as string);
+  const { text: shown, bg = "", fg = "#ffffff" }: { text?: string; bg?: string; fg?: string } = sprite.userData;
+  if (shown === text) return;
+  const { texture, aspect } = paint(text, bg, fg);
   sprite.material.map?.dispose();
   sprite.material.map = texture;
   sprite.material.needsUpdate = true;

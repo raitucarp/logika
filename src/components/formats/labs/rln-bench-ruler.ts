@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { floor, map, range } from "lodash-es";
-import { box, carvedTexture, std, type BenchKey } from "./rln-bench-props";
+import { box, carvedTexture, std } from "./rln-bench-props";
 
 /** The measuring panel (side 1) sits on a trestle at x = MX; the ruler reaches 2.1 sides. */
 export const MX = 1.75;
@@ -14,11 +14,11 @@ const START = new THREE.Vector3(MX - SIDE / 2, 0, SIDE / 2);
 const along = (t: number, off: number, y: number) => START.clone().addScaledVector(DIR, t * SIDE).addScaledVector(ACROSS, off).setY(y);
 
 export interface RulerParts {
-  meshes: THREE.Object3D[];
-  targets: THREE.Mesh[];
-  glow: Partial<Record<BenchKey, THREE.MeshStandardMaterial[]>>;
-  labels: THREE.Sprite[];
-  points: THREE.Vector3[];
+  readonly meshes: THREE.Object3D[];
+  readonly targets: THREE.Mesh[];
+  readonly glow: Record<"batten" | "ruler", THREE.MeshStandardMaterial[]>;
+  readonly labels: THREE.Sprite[];
+  readonly points: THREE.Vector3[];
 }
 
 /** A thin bar from a to b (for leader lines and ticks). */
@@ -33,7 +33,7 @@ function bar(a: THREE.Vector3, b: THREE.Vector3, thick: number, mat: THREE.Mater
  * A carved panel of side 1 on a trestle, the diagonal batten laid corner to corner (length √2), and a bamboo ruler
  * beside it marked every 1/d; the batten ends between the marks a/d and (a+1)/d, which are tagged with leaders.
  */
-export function buildRuler(d: number, a: number, tags: { side: string; lo: string; hi: string }, label: (t: string) => THREE.Sprite): RulerParts {
+export function buildRuler(d: number, a: number, tags: { readonly side: string; readonly lo: string; readonly hi: string }, label: (t: string) => THREE.Sprite): RulerParts {
   const wood = std(0x6b4226);
   const panel = box(SIDE, 0.05, SIDE, std(0xffffff, { map: carvedTexture("#a8322a", "#e8b84a") }), MX, TOP - 0.025, 0);
   const trestle = map([-0.32, 0.32], (dz) => box(0.9, 0.3, 0.06, wood, MX, -0.17, dz));
@@ -52,9 +52,9 @@ export function buildRuler(d: number, a: number, tags: { side: string; lo: strin
   const ink = std(0x2b1a0e);
   const hot = std(0xc0392b, { emissive: 0x5a120a, emissiveIntensity: 0.5 });
   const ticks = map(range(0, floor(REACH * d) + 1), (k) => {
-    const long = k % d === 0;
+    const isLong = k % d === 0;
     const mat = k === a || k === a + 1 ? hot : ink;
-    return bar(along(k / d, 0.06, TOP + 0.017), along(k / d, long ? 0.14 : 0.1, TOP + 0.017), long ? 0.012 : 0.007, mat);
+    return bar(along(k / d, 0.06, TOP + 0.017), along(k / d, isLong ? 0.14 : 0.1, TOP + 0.017), isLong ? 0.012 : 0.007, mat);
   });
 
   const loAt = along(a / d - 0.36, 0.42, 0.2);

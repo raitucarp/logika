@@ -10,10 +10,10 @@ import { lab } from "./lab.styles";
 import { rln } from "./RealLineLabs.styles";
 
 interface RlnSquaresReadoutProps {
-  config: RlnSquaresConfig;
-  picture: Squares;
-  trail: { m: number; n: number }[];
-  at: number;
+  readonly config: RlnSquaresConfig;
+  readonly picture: Squares;
+  readonly trail: { m: number; n: number }[];
+  readonly at: number;
 }
 
 /** What the board says: the four areas, the identity they obey, the verdict, the descent trail and the parity check. */
@@ -21,29 +21,37 @@ export function RlnSquaresReadout({ config, picture, trail, at }: RlnSquaresRead
   const slots = squareSlots(picture);
   const line = (template: string) => fill(template, slots);
   const verdict = match(picture)
-    .when((s) => !s.fits, () => ({ text: config.tooBigLine, tone: "warn" as const }))
-    .when((s) => !s.overlaps, () => ({ text: config.apartLine, tone: "warn" as const }))
-    .when((s) => Math.abs(s.gap) === 1, () => ({ text: config.nearMissLine, tone: "bound" as const }))
+    .when(({ isFitting }) => !isFitting, () => ({ text: config.tooBigLine, tone: "warn" as const }))
+    .when(({ isOverlapping }) => !isOverlapping, () => ({ text: config.apartLine, tone: "warn" as const }))
+    .when(({ gap }) => Math.abs(gap) === 1, () => ({ text: config.nearMissLine, tone: "bound" as const }))
     .otherwise(() => ({ text: config.offLine, tone: "plain" as const }));
   const par = parity(picture.m);
   const last = trail[trail.length - 1];
 
+  const overlapNote = picture.isOverlapping ? (
+    <>
+      <br />
+      <RichMathText text={line(config.overlapLine)} />
+      <br />
+      <RichMathText text={line(config.uncoveredLine)} />
+      <br />
+      <RichMathText text={line(config.identityLine)} />
+    </>
+  ) : null;
+  const trailItems = map(trail, ({ m, n }, i) => (
+    <span key={`${m}-${n}`} className={rln.trailItem({ now: i === at })}>
+      <RichMathText text={fill(config.trailRow, squareSlots(squares(m, n)))} />
+    </span>
+  ));
+  const trailEnd = last ? <p className={rln.note()}><RichMathText text={fill(config.trailEnd, squareSlots(squares(last.m, last.n)))} /></p> : null;
+  const parityText = fill(par.isOdd ? config.parityOdd : config.parityEven, { ...slots, r: par.r, rr2: par.rr2 });
   return (
     <div className={rln.panel()}>
       <p className={rln.step()}>
         <RichMathText text={line(config.floorLine)} />
         <br />
         <RichMathText text={line(config.panelsLine)} />
-        {picture.overlaps && (
-          <>
-            <br />
-            <RichMathText text={line(config.overlapLine)} />
-            <br />
-            <RichMathText text={line(config.uncoveredLine)} />
-            <br />
-            <RichMathText text={line(config.identityLine)} />
-          </>
-        )}
+        {overlapNote}
       </p>
       <p className={rln.step({ tone: verdict.tone })}><RichMathText text={line(verdict.text)} /></p>
       <p className={rln.verdict()}><RichMathText text={config.exactNote} /></p>
@@ -51,18 +59,14 @@ export function RlnSquaresReadout({ config, picture, trail, at }: RlnSquaresRead
       <div className="space-y-2">
         <span className={lab.label({ size: "xs", caps: true })}>{config.trailTitle}</span>
         <div className={rln.trail()}>
-          {map(trail, (t, i) => (
-            <span key={`${t.m}-${t.n}`} className={rln.trailItem({ now: i === at })}>
-              <RichMathText text={fill(config.trailRow, squareSlots(squares(t.m, t.n)))} />
-            </span>
-          ))}
+          {trailItems}
         </div>
-        {last && <p className={rln.note()}><RichMathText text={fill(config.trailEnd, squareSlots(squares(last.m, last.n)))} /></p>}
+        {trailEnd}
       </div>
 
       <div className="space-y-2">
         <span className={lab.label({ size: "xs", caps: true })}>{config.parityTitle}</span>
-        <p className={rln.note()}><RichMathText text={fill(par.odd ? config.parityOdd : config.parityEven, { ...slots, r: par.r, rr2: par.rr2 })} /></p>
+        <p className={rln.note()}><RichMathText text={parityText} /></p>
       </div>
     </div>
   );

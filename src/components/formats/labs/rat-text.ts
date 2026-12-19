@@ -3,7 +3,7 @@ import type { RatNotation } from "@/data/schema/rationals-lab";
 import { fill } from "./inv-math";
 import { simplest, writeNum, type RatPair } from "./rat-math";
 
-const slots = (p: RatPair) => ({ a: writeNum(p.a), b: writeNum(p.b) });
+const slots = ({ a, b }: RatPair) => ({ a: writeNum(a), b: writeNum(b) });
 
 /** Writers of pairs, classes and fractions in the topic's notation (KaTeX inside `$…$`, plain on the stage). */
 export function ratWriters(n: RatNotation) {

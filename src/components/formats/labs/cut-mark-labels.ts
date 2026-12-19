@@ -6,12 +6,12 @@ const GAP = 6;
 const halfW = (t: string) => (t.length * CH) / 2;
 
 export interface MarkAt {
-  x: number;
-  text: string;
+  readonly x: number;
+  readonly text: string;
 }
 
 /** Where a mark's label goes: its centre, and whether it was moved off its mark (so it is lifted and drawn with a leader). */
-export type Labelled<M extends MarkAt> = M & { lx: number; lifted: boolean };
+export type Labelled<M extends MarkAt> = M & { lx: number; isLifted: boolean };
 
 /**
  * Label centres for one row's marks, sorted by x: each label is pushed right just clear of the one before, then
@@ -21,7 +21,7 @@ export type Labelled<M extends MarkAt> = M & { lx: number; lifted: boolean };
 export function spreadLabels<M extends MarkAt>(marks: M[], left: number, right: number): Labelled<M>[] {
   const pushed = reduce(
     marks,
-    (acc: number[], m, i) => [...acc, i === 0 ? m.x : Math.max(m.x, acc[i - 1] + halfW(marks[i - 1].text) + GAP + halfW(m.text))],
+    (acc: number[], { x, text }, i) => [...acc, i === 0 ? x : Math.max(x, acc[i - 1] + halfW(marks[i - 1].text) + GAP + halfW(text))],
     []
   );
   const runs = reduce(
@@ -31,7 +31,7 @@ export function spreadLabels<M extends MarkAt>(marks: M[], left: number, right: 
   );
   return flatMap(runs, (run) => {
     const shift = mean(map(run, (i) => pushed[i] - marks[i].x));
-    const lifted = run.length > 1 && some(run, (i) => pushed[i] - shift !== marks[i].x);
-    return map(run, (i) => ({ ...marks[i], lx: clamp(pushed[i] - shift, left + halfW(marks[i].text), right - halfW(marks[i].text)), lifted }));
+    const isLifted = run.length > 1 && some(run, (i) => pushed[i] - shift !== marks[i].x);
+    return map(run, (i) => ({ ...marks[i], lx: clamp(pushed[i] - shift, left + halfW(marks[i].text), right - halfW(marks[i].text)), isLifted }));
   });
 }

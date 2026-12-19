@@ -19,16 +19,35 @@ import { fld } from "./OrderedFieldsLabs.styles";
  * every member is still due, red where one counterexample was found. Reading out the proofs turns amber to green;
  * the checklist then says whether the system is a commutative ring, an ordered ring, or an ordered field.
  */
-export function FldBeach3DCard({ config }: { config: OrderedFieldsLabConfig }) {
+export function FldBeach3DCard({ config }: { readonly config: OrderedFieldsLabConfig }) {
   const c = config.beach;
   const beach = useFldBeach(config);
   const picked = beach.detail;
-  const description = picked && beach.proven && picked.tone === "wait" ? { ...picked, headline: c.provenLine } : picked;
+  const description = picked && beach.isProven && picked.tone === "wait" ? { ...picked, headline: c.provenLine } : picked;
   const conclusionTone = match(beach.conclusion.key)
     .with("pending", () => "gold" as const)
     .with("orderedField", "orderedRing", () => "ok" as const)
     .otherwise(() => "plain" as const);
 
+  const proveButton = beach.isWaiting ? (
+    <button type="button" onClick={beach.prove} className={lab.toggle({ active: true })}>
+      <BookOpenCheck className="mr-1 inline h-3.5 w-3.5" />{c.proveLabel}
+    </button>
+  ) : null;
+  const beachView = { tones: beach.tones, run: beach.run, picked: beach.pickedIndex };
+  const systemNote = beach.sys.note ? <p className={fld.note()}><RichMathText text={beach.sys.note} /></p> : null;
+  const verdictBody = description ? (
+    <FldVerdictPanel
+      description={description}
+      title={description.law.name}
+      formula={description.law.formula}
+      proofLabel={config.board.proofLabel}
+      proofLink={config.board.proofLink}
+      isProven={beach.isProven}
+    />
+  ) : (
+    <p className={fld.step()}><RichMathText text={c.idleLine} /></p>
+  );
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -43,14 +62,10 @@ export function FldBeach3DCard({ config }: { config: OrderedFieldsLabConfig }) {
         <button type="button" onClick={beach.reinspect} className={lab.toggle({ outlined: true })}>
           <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{c.inspectLabel}
         </button>
-        {beach.waiting && (
-          <button type="button" onClick={beach.prove} className={lab.toggle({ active: true })}>
-            <BookOpenCheck className="mr-1 inline h-3.5 w-3.5" />{c.proveLabel}
-          </button>
-        )}
+        {proveButton}
       </div>
 
-      <FldBeach3D spec={beach.spec} view={{ tones: beach.tones, run: beach.run, picked: beach.pickedIndex }} hint={c.stageHint} tag={beach.tag} onPick={beach.pick} />
+      <FldBeach3D spec={beach.spec} view={beachView} hint={c.stageHint} tag={beach.tag} onPick={beach.pick} />
 
       <div className={fld.legend()}>
         <span className={fld.legendItem()}><span className={fld.dot({ kind: "ok" })} />{c.legendPass}</span>
@@ -62,19 +77,8 @@ export function FldBeach3DCard({ config }: { config: OrderedFieldsLabConfig }) {
         <p className={fld.step({ tone: conclusionTone })}>
           <RichMathText text={beach.conclusionLine} />
         </p>
-        {beach.sys.note && <p className={fld.note()}><RichMathText text={beach.sys.note} /></p>}
-        {description ? (
-          <FldVerdictPanel
-            description={description}
-            title={description.law.name}
-            formula={description.law.formula}
-            proofLabel={config.board.proofLabel}
-            proofLink={config.board.proofLink}
-            proven={beach.proven}
-          />
-        ) : (
-          <p className={fld.step()}><RichMathText text={c.idleLine} /></p>
-        )}
+        {systemNote}
+        {verdictBody}
       </div>
     </section>
   );

@@ -17,13 +17,13 @@ const TUBE_TOP = 2.02;
 export type SasTagKey = "f" | "g" | "a" | "lub";
 
 export interface SasRig {
-  sasando: SasandoRig;
-  scale: ScaleRig;
-  tags: Record<SasTagKey, THREE.Sprite>;
-  leaders: Record<"f" | "g" | "a", THREE.Line>;
-  labels: THREE.Sprite[];
-  targets: THREE.Mesh[];
-  bounds: THREE.Box3;
+  readonly sasando: SasandoRig;
+  readonly scale: ScaleRig;
+  readonly tags: Record<SasTagKey, THREE.Sprite>;
+  readonly leaders: Record<"f" | "g" | "a", THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>>;
+  readonly labels: THREE.Sprite[];
+  readonly targets: THREE.Mesh[];
+  readonly bounds: THREE.Box3;
   /** The transition shown: from row `from` to row `to`, progress t (0 → 1). */
   anim: { from: number; to: number; t: number };
   peg: number;

@@ -11,9 +11,9 @@ import type { ArfTwinState } from "./use-arf-twin";
 import { arf } from "./ArithReflectionsLabs.styles";
 
 interface ArfBonBodyProps {
-  config: ArfTwinConfig;
-  tex: ArfTex;
-  st: ArfTwinState;
+  readonly config: ArfTwinConfig;
+  readonly tex: ArfTex;
+  readonly st: ArfTwinState;
 }
 
 /** A value with a true minus sign, for the lines under the formulas. */
@@ -32,24 +32,30 @@ export function ArfBonBody({ config, tex, st }: ArfBonBodyProps) {
   const tauLine = tauBonTex(tex, r);
   const sets = bonSetsTex(tex, st.x, st.tx);
 
+  const sideBoxes = map(sides, ({ leq, who, title, note, rule, work }) => {
+    const orderWord = leq ? config.trueWord : config.falseWord;
+    const orderLine = typeof leq === "boolean" ? <p className={arf.kind()}>{orderWord}</p> : null;
+    return (
+      <div key={who} className={arf.side({ who })}>
+        <span className={arf.sideTitle({ who })}>{title}</span>
+        <p className={arf.stepHead()}><RichMathText text={note} /></p>
+        <div className={arf.texBox()}><MathTex tex={rule} /></div>
+        <div className={arf.texBox()}><MathTex tex={work} /></div>
+        {orderLine}
+      </div>
+    );
+  });
+  const tauBox = tauLine ? <div className={arf.texBox({ align: "center" })}><MathTex tex={tauLine} /></div> : null;
   return (
     <div className="space-y-4">
       <div className={arf.layout()}>
-        {map(sides, (side) => (
-          <div key={side.who} className={arf.side({ who: side.who })}>
-            <span className={arf.sideTitle({ who: side.who })}>{side.title}</span>
-            <p className={arf.stepHead()}><RichMathText text={side.note} /></p>
-            <div className={arf.texBox()}><MathTex tex={side.rule} /></div>
-            <div className={arf.texBox()}><MathTex tex={side.work} /></div>
-            {typeof side.leq === "boolean" && <p className={arf.kind()}>{side.leq ? config.trueWord : config.falseWord}</p>}
-          </div>
-        ))}
+        {sideBoxes}
       </div>
       <div className={arf.panel()}>
         <span className={arf.stepHead()}>{config.tauTitle}</span>
         <div className={arf.texBox({ align: "center" })}><MathTex tex={st.rivalWords.tauTex} /></div>
-        {tauLine && <div className={arf.texBox({ align: "center" })}><MathTex tex={tauLine} /></div>}
-        <p className={arf.verdict({ ok: r.agree })}><RichMathText text={fill(config.tauOkLine, { op: st.opWords.label })} /></p>
+        {tauBox}
+        <p className={arf.verdict({ ok: r.isAgreed })}><RichMathText text={fill(config.tauOkLine, { op: st.opWords.label })} /></p>
       </div>
       <div className={arf.panel()}>
         <span className={arf.stepHead()}>{config.setsTitle}</span>

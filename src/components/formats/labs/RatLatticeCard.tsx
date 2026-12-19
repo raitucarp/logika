@@ -18,9 +18,18 @@ import { rat } from "./RationalsLabs.styles";
  * b of water; the row b = 0 is forbidden. Picking a pair lights its whole class, the line through the origin in
  * both directions; a second pick is checked against the first by a × d = b × c.
  */
-export function RatLatticeCard({ config, w }: { config: RatLatticeConfig; w: RatWriters }) {
+export function RatLatticeCard({ config, w }: { readonly config: RatLatticeConfig; readonly w: RatWriters }) {
   const lattice = useRatLattice(config);
 
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const chooseThisPreset = () => lattice.choosePreset(id);
+    return (
+      <button key={id} type="button" onClick={chooseThisPreset} className={lab.toggle({ active: id === lattice.presetId, outlined: true })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const presetNote = lattice.preset ? <p className={rat.note()}><RichMathText text={lattice.preset.note} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -31,16 +40,12 @@ export function RatLatticeCard({ config, w }: { config: RatLatticeConfig; w: Rat
 
       <div className={rat.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => lattice.choosePreset(p.id)} className={lab.toggle({ active: p.id === lattice.presetId, outlined: true })}>
-            <RichMathText text={p.label} />
-          </button>
-        ))}
+        {presetButtons}
         <button type="button" onClick={lattice.clear} className={lab.toggle({ outlined: true })}>
           <Eraser className="mr-1 inline h-3.5 w-3.5" />{config.clearLabel}
         </button>
       </div>
-      {lattice.preset && <p className={rat.note()}><RichMathText text={lattice.preset.note} /></p>}
+      {presetNote}
 
       <div className={rat.layout()}>
         <div className="min-w-0 space-y-2">

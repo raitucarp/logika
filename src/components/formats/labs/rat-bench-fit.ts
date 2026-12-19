@@ -15,7 +15,7 @@ const TAG_PER_EM = 1 / 0.7;
  * every tag (shown or not, so grouping never jumps the view) at the scale the first fit gives, so neither a glass nor a tag is cut at the edges.
  */
 export function fitBench(
-  rig: { bounds: THREE.Box3; labels: THREE.Sprite[] },
+  rig: { readonly bounds: THREE.Box3; readonly labels: THREE.Sprite[] },
   root: THREE.Group,
   camera: THREE.PerspectiveCamera,
   widthPx: number,
@@ -36,7 +36,8 @@ export function fitBench(
     rig.labels,
     (s) => {
       const at = s.getWorldPosition(new THREE.Vector3());
-      const halfW = (tagH * (s.userData.aspect as number)) / 2;
+      const { aspect = 1 }: { aspect?: number } = s.userData;
+      const halfW = (tagH * aspect) / 2;
       return map([[-1, -1], [1, -1], [-1, 1], [1, 1]], ([i, j]) => at.clone().addScaledVector(right, i * halfW).addScaledVector(up, (j * tagH) / 2));
     }
   );

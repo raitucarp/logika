@@ -2,8 +2,8 @@ import { map, padStart, range, reduce } from "lodash-es";
 
 /** An exact fraction with big integers (the √2 ladder's numbers grow about six-fold each rung), d > 0, reduced. */
 export interface BigFrac {
-  n: bigint;
-  d: bigint;
+  readonly n: bigint;
+  readonly d: bigint;
 }
 
 const abs = (x: bigint) => (x < BigInt(0) ? -x : x);
@@ -16,13 +16,13 @@ export function big(n: bigint, d: bigint = BigInt(1)): BigFrac {
 }
 
 const B = (v: number) => BigInt(v);
-const add = (x: BigFrac, y: BigFrac) => big(x.n * y.d + y.n * x.d, x.d * y.d);
-const mul = (x: BigFrac, y: BigFrac) => big(x.n * y.n, x.d * y.d);
-const div = (x: BigFrac, y: BigFrac) => big(x.n * y.d, x.d * y.n);
+const add = ({ n, d }: BigFrac, y: BigFrac) => big(n * y.d + y.n * d, d * y.d);
+const mul = ({ n, d }: BigFrac, y: BigFrac) => big(n * y.n, d * y.d);
+const div = ({ n, d }: BigFrac, y: BigFrac) => big(n * y.d, d * y.n);
 const k = (v: number) => big(B(v));
 export const sub = (x: BigFrac, y: BigFrac) => add(x, mul(k(-1), y));
 /** x < y, exactly. */
-export const lt = (x: BigFrac, y: BigFrac) => x.n * y.d < y.n * x.d;
+export const lt = ({ n, d }: BigFrac, y: BigFrac) => n * y.d < y.n * d;
 export const sq = (x: BigFrac) => mul(x, x);
 export const TWO = k(2);
 
@@ -65,7 +65,7 @@ export const ladder = (p: BigFrac, rungs: number): BigFrac[] =>
   reduce(range(1, rungs), (acc: BigFrac[]) => [...acc, nextUp(acc[acc.length - 1])], [p]);
 
 /** A fraction as text, e.g. 41/29. */
-export const writeBig = (x: BigFrac) => (x.d === BigInt(1) ? `${x.n}` : `${x.n}/${x.d}`).replace(/-/g, "−");
+export const writeBig = ({ d, n }: BigFrac) => (d === BigInt(1) ? `${n}` : `${n}/${d}`).replace(/-/g, "−");
 
 /** x ≥ 0 cut off (not rounded) to `places` decimals, with the given decimal mark, e.g. 1,41379. */
 export function decimalCut(x: BigFrac, places: number, mark: string) {
@@ -76,4 +76,4 @@ export function decimalCut(x: BigFrac, places: number, mark: string) {
 }
 
 /** The chains' sides written out, for display. */
-export const writePairs = (chain: [BigFrac, BigFrac][]) => map(chain, ([l, r]) => ({ l: writeBig(l), r: writeBig(r), ok: lt(l, r) }));
+export const writePairs = (chain: [BigFrac, BigFrac][]) => map(chain, ([l, r]) => ({ l: writeBig(l), r: writeBig(r), isOk: lt(l, r) }));

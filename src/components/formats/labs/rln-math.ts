@@ -2,20 +2,20 @@ import { reduce, replace, toPairs } from "lodash-es";
 
 /** A floor of side m with two panels of side n laid in opposite corners. */
 export interface Squares {
-  m: number;
-  n: number;
+  readonly m: number;
+  readonly n: number;
   /** Side of the overlap, 2n − m, and of each uncovered corner, m − n. */
-  p: number;
-  q: number;
-  mm: number;
-  nn2: number;
-  pp: number;
-  qq2: number;
+  readonly p: number;
+  readonly q: number;
+  readonly mm: number;
+  readonly nn2: number;
+  readonly pp: number;
+  readonly qq2: number;
   /** m² − 2n²; it always equals −(p² − 2q²). */
-  gap: number;
+  readonly gap: number;
   /** The panels fit (n < m) and overlap (2n > m). */
-  fits: boolean;
-  overlaps: boolean;
+  readonly isFitting: boolean;
+  readonly isOverlapping: boolean;
 }
 
 /** Everything Tennenbaum's picture shows for the floor m and panels n. */
@@ -29,8 +29,8 @@ export function squares(m: number, n: number): Squares {
     pp: p * p,
     qq2: 2 * q * q,
     gap: m * m - 2 * n * n,
-    fits: n < m,
-    overlaps: n < m && 2 * n > m,
+    isFitting: n < m,
+    isOverlapping: n < m && 2 * n > m,
   };
 }
 
@@ -38,14 +38,14 @@ export function squares(m: number, n: number): Squares {
 export const descend = (m: number, n: number) => ({ m: 2 * n - m, n: m - n });
 
 /** One more step is possible when the new floor has panels that still fit and overlap, with q ≥ 1. */
-export const canDescend = (m: number, n: number) => squares(m, n).overlaps;
+export const canDescend = (m: number, n: number) => squares(m, n).isOverlapping;
 
 /** The whole descent from (m, n): every pair down to the one where it must stop (at most `limit` steps). */
 export const descent = (m: number, n: number, limit = 40): { m: number; n: number }[] =>
   canDescend(m, n) && limit > 0 ? [{ m, n }, ...descent(2 * n - m, m - n, limit - 1)] : [{ m, n }];
 
 /** The parity argument for the floor m: odd m cannot have m² = 2n²; even m = 2r forces n² = 2r². */
-export const parity = (m: number) => ({ odd: m % 2 === 1, r: Math.floor(m / 2), rr2: 2 * Math.floor(m / 2) ** 2 });
+export const parity = (m: number) => ({ isOdd: m % 2 === 1, r: Math.floor(m / 2), rr2: 2 * Math.floor(m / 2) ** 2 });
 
 /** Fills `{{slot}}` placeholders. */
 export const fill = (template: string, slots: Record<string, string | number>) =>
@@ -63,7 +63,9 @@ export const squareSlots = (s: Squares) => ({
 /** The largest a with a² < 2d²: the last ruler mark a/d short of the diagonal of a panel of side 1. */
 export const floorSqrt2 = (d: number) => {
   const g = Math.floor(d * Math.SQRT2);
-  return g * g >= 2 * d * d ? g - 1 : (g + 1) * (g + 1) < 2 * d * d ? g + 1 : g;
+  const isShort = (a: number) => a * a < 2 * d * d;
+  if (!isShort(g)) return g - 1;
+  return isShort(g + 1) ? g + 1 : g;
 };
 
 /** Template slots of a ruler marked every 1/d: the marks a/d and b/d = (a + 1)/d either side of the diagonal. */

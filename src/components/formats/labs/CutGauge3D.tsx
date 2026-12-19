@@ -11,12 +11,12 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface CutGauge3DProps {
-  spec: GaugeSpec;
-  view: Omit<GaugeView, "hovered">;
-  hint: string;
-  caption: string;
-  tag: string | null;
-  onPick: (i: number) => void;
+  readonly spec: GaugeSpec;
+  readonly view: Omit<GaugeView, "hovered">;
+  readonly hint: string;
+  readonly caption: string;
+  readonly tag: string | null;
+  readonly onPick: (i: number) => void;
 }
 
 const STAGE_H = 460;
@@ -47,7 +47,7 @@ export function CutGauge3D({ spec, view, hint, caption, tag, onPick }: CutGauge3
         camera,
         targets: map(rigRef.current.notches, "hit"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.key === "number" ? (obj.userData.key as number) : null),
+        readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null),
         onHover: (key) => { hoverRef.current = key; },
         onPick: (key) => onPickRef.current(key),
       });

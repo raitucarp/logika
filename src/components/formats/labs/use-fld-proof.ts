@@ -14,13 +14,13 @@ export const MAX_RUNGS = 8;
 const MAX_REP = 9;
 
 interface ProofState {
-  tab: FldProofTab;
-  proofId: FldProofId;
-  slips: FldSlip[];
+  readonly tab: FldProofTab;
+  readonly proofId: FldProofId;
+  readonly slips: FldSlip[];
   /** How many times the representatives were swapped for others of the same classes. */
-  shifts: number;
-  startId: string;
-  rungs: number;
+  readonly shifts: number;
+  readonly startId: string;
+  readonly rungs: number;
 }
 
 /** Lab 2's state: the tab, the proof and its representatives, the √2 start and how far the ladder has climbed. */

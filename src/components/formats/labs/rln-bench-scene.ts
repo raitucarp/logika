@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { flatMap, forEach, map, range, toPairs } from "lodash-es";
+import { flatMap, map, range } from "lodash-es";
 import { makeScreenLabel } from "./zig-three-fit";
 import { addYard, box, carvedTexture, frame, hitPlane, std, type BenchKey } from "./rln-bench-props";
 import { buildRuler } from "./rln-bench-ruler";
@@ -7,21 +7,21 @@ import { addAll } from "@/lib/three-add";
 
 /** What the bench shows: floor m, panels n, ruler marked every 1/d (batten between a/d and (a+1)/d), and tag texts. */
 export interface BenchSpec {
-  m: number;
-  n: number;
-  d: number;
-  a: number;
-  tags: { floor: string; panel: string; overlap: string; corner: string; side: string; lo: string; hi: string };
+  readonly m: number;
+  readonly n: number;
+  readonly d: number;
+  readonly a: number;
+  readonly tags: { floor: string; panel: string; overlap: string; corner: string; side: string; lo: string; hi: string };
 }
 
 export interface BenchRig {
-  targets: THREE.Mesh[];
-  glow: Record<BenchKey, THREE.MeshStandardMaterial[]>;
-  labels: THREE.Sprite[];
+  readonly targets: THREE.Mesh[];
+  readonly glow: Record<BenchKey, THREE.MeshStandardMaterial[]>;
+  readonly labels: THREE.Sprite[];
   /** Box (root frame) round everything that must stay in view. */
-  bounds: THREE.Box3;
+  readonly bounds: THREE.Box3;
   /** The two panels, lowered into place after a rebuild. */
-  drops: THREE.Group[];
+  readonly drops: THREE.Group[];
 }
 
 /** The floor is F wide, centred at x = FX. */
@@ -61,11 +61,11 @@ export function buildBenchScene(scene: THREE.Scene, root: THREE.Group, spec: Ben
   const orange = std(0xe98a3a, { emissive: 0x7a3a0a, emissiveIntensity: 0.3 });
   const overlapHit = hitPlane(pw, FX, 0.118, 0, "overlap", 0xe98a3a, 0.35);
   const teal = std(0x1f7f78);
-  const corners = map([[-1, -1, "cornerL"], [1, 1, "cornerR"]] as [number, number, BenchKey][], ([sx, sz, key]) =>
+  const corners = map([[-1, -1, "cornerL"], [1, 1, "cornerR"]] as const, ([sx, sz, key]) =>
     hitPlane(qw, FX + sx * (HALF - qw / 2), 0.006, sz * (HALF - qw / 2), key, 0x2a9d8f, 0.28)
   );
   addAll(root, floorMesh, ...grid, a.group, b.group, frame(pw, orange, FX, 0.12, 0), overlapHit, ...corners,
-    ...map(corners, (c) => frame(qw, teal, c.position.x, 0.012, c.position.z, 0.018)));
+    ...map(corners, ({ position }) => frame(qw, teal, position.x, 0.012, position.z, 0.018)));
 
   const tagAt = (text: string, x: number, y: number, z: number) => {
     const s = label(text);
@@ -77,17 +77,17 @@ export function buildBenchScene(scene: THREE.Scene, root: THREE.Group, spec: Ben
     tagAt(spec.tags.panel, FX - HALF + qw / 2, 0.2, HALF - qw / 2),
     tagAt(spec.tags.panel, FX + HALF - qw / 2, 0.26, -HALF + qw / 2),
     tagAt(spec.tags.overlap, FX, 0.3, 0),
-    ...map(corners, (c) => tagAt(spec.tags.corner, c.position.x, 0.18, c.position.z)),
+    ...map(corners, ({ position }) => tagAt(spec.tags.corner, position.x, 0.18, position.z)),
   ];
   const ruler = buildRuler(spec.d, spec.a, { side: spec.tags.side, lo: spec.tags.lo, hi: spec.tags.hi }, label);
   addAll(root, ...floorLabels, ...ruler.meshes);
 
+  const [leftCorner, rightCorner] = corners;
   const glow: Record<BenchKey, THREE.MeshStandardMaterial[]> = {
-    floor: [floorMat], panelA: [a.mat], panelB: [b.mat], overlap: [overlapHit.material as THREE.MeshStandardMaterial],
-    cornerL: [corners[0].material as THREE.MeshStandardMaterial], cornerR: [corners[1].material as THREE.MeshStandardMaterial],
-    batten: [], ruler: [],
+    floor: [floorMat], panelA: [a.mat], panelB: [b.mat], overlap: [overlapHit.material],
+    cornerL: [leftCorner.material], cornerR: [rightCorner.material],
+    ...ruler.glow,
   };
-  forEach(toPairs(ruler.glow), ([k, mats]) => { glow[k as BenchKey] = mats ?? []; });
   const bounds = new THREE.Box3().setFromPoints([
     new THREE.Vector3(FX - HALF, -0.36, -HALF), new THREE.Vector3(FX + HALF, 0.32, HALF + 0.3), ...ruler.points,
   ]);

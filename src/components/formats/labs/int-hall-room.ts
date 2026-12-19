@@ -49,15 +49,15 @@ export function addHall(scene: THREE.Scene, root: THREE.Group, halfWidth: number
 }
 
 /** A person: trousers or a sarong, a shirt, a head; `scarf` gives a kerudung, otherwise a fisherman's cap. */
-function person(shirt: number, lower: number, scarf: boolean, seated: boolean) {
+function person(shirt: number, lower: number, hasScarf: boolean, isSeated: boolean) {
   const g = new THREE.Group();
   const skin = plain(0x9a6a45, 0.7);
-  const legH = seated ? 0.12 : 0.34;
+  const legH = isSeated ? 0.12 : 0.34;
   g.add(mesh(new THREE.CapsuleGeometry(0.06, legH, 4, 8), plain(lower, 0.8), 0, legH / 2 + 0.06, 0));
   const top = legH + 0.12;
   g.add(mesh(new THREE.CapsuleGeometry(0.075, 0.2, 4, 10), plain(shirt, 0.75), 0, top + 0.12, 0));
   g.add(mesh(new THREE.SphereGeometry(0.066, 14, 10), skin, 0, top + 0.34, 0));
-  const head = scarf
+  const head = hasScarf
     ? mesh(new THREE.SphereGeometry(0.078, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), plain(0xe8dcc2, 0.8), 0, top + 0.34, -0.01)
     : mesh(new THREE.CylinderGeometry(0.07, 0.075, 0.04, 14), plain(0x2f4f6f, 0.7), 0, top + 0.41, 0);
   g.add(head);

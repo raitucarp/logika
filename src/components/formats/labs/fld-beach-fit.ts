@@ -15,7 +15,7 @@ const TAG_PER_EM = 1 / 0.7;
  * every tag (of every verdict, so a verdict never jumps the view) at the scale the first fit gives. Run each frame,
  * so it follows every resize of the stage.
  */
-export function fitBeach(rig: { bounds: THREE.Box3; labels: THREE.Sprite[] }, root: THREE.Group, camera: THREE.PerspectiveCamera, widthPx: number, heightPx: number) {
+export function fitBeach(rig: { readonly bounds: THREE.Box3; readonly labels: THREE.Sprite[] }, root: THREE.Group, camera: THREE.PerspectiveCamera, widthPx: number, heightPx: number) {
   const em = labelPx(widthPx);
   sizeLabels(rig.labels, camera, heightPx, em);
   const box = worldCorners(rig.bounds, root);
@@ -29,7 +29,8 @@ export function fitBeach(rig: { bounds: THREE.Box3; labels: THREE.Sprite[] }, ro
   const tagH = (em * TAG_PER_EM) / pxPerUnit;
   const extents = flatMap(rig.labels, (s) => {
     const at = s.getWorldPosition(new THREE.Vector3());
-    const halfW = (tagH * (s.userData.aspect as number)) / 2;
+    const { aspect = 1 }: { aspect?: number } = s.userData;
+    const halfW = (tagH * aspect) / 2;
     // A tag hangs up from its anchor (its sprite centre is at the bottom edge).
     return map([[-1, 0], [1, 0], [-1, 1], [1, 1]], ([i, j]) => at.clone().addScaledVector(right, i * halfW).addScaledVector(up, j * tagH));
   });

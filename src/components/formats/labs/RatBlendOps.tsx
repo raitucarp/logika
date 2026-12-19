@@ -14,13 +14,27 @@ import { lab } from "./lab.styles";
 import { rat } from "./RationalsLabs.styles";
 
 /** The results of one blend: r + s, r × s and the order of r and s, each computed from the representatives. */
-export function RatBlendOps({ config, blend, w }: { config: RatBlendConfig; blend: RatBlend; w: RatWriters }) {
+export function RatBlendOps({ config, blend, w }: { readonly config: RatBlendConfig; readonly blend: RatBlend; readonly w: RatWriters }) {
   const b = blend.blend;
   const slots = blendSlots(b, w);
   const first = blend.history[0];
-  const steady = size(blend.history) > 1 && every(blend.history, (t) => sameRatio(t.sum, first.sum) && sameRatio(t.product, first.product));
-  const flipped = b.diff.b < 0;
+  const isSteady = size(blend.history) > 1 && every(blend.history, ({ sum, product }) => sameRatio(sum, first.sum) && sameRatio(product, first.product));
+  const isFlipped = b.diff.b < 0;
 
+  const flipNote = isFlipped ? <span className="mt-1 block"><RichMathText text={fill(config.flipLine, slots.diff)} /></span> : null;
+  const orderText = fill(b.isLeq ? config.leqYes : config.leqNo, slots.diff);
+  const historyRows = map(blend.history, ({ r, s, sum, product }, i) => (
+    <p key={i}>
+      <RichMathText
+        text={fill(config.historyRow, { r: w.pair(r), s: w.pair(s), sum: w.cls(sum), product: w.cls(product), sumv: w.value(sum), productv: w.value(product) })}
+      />
+    </p>
+  ));
+  const steadyNote = isSteady ? (
+    <p className={rat.step({ tone: "ok", className: "mt-2" })}>
+      <RichMathText text={fill(config.sameClassLine, { sumv: w.value(first.sum), productv: w.value(first.product) })} />
+    </p>
+  ) : null;
   return (
     <div className={rat.panel()}>
       <div className={rat.result()}>
@@ -34,8 +48,8 @@ export function RatBlendOps({ config, blend, w }: { config: RatBlendConfig; blen
       <div className={rat.result()}>
         <span className={rat.resultHead()}><Scale className="h-3.5 w-3.5" />{config.orderHead}</span>
         <RichMathText text={fill(config.diffLine, slots.diff)} />
-        {flipped && <span className="mt-1 block"><RichMathText text={fill(config.flipLine, slots.diff)} /></span>}
-        <span className="mt-1 block font-semibold"><RichMathText text={fill(b.leq ? config.leqYes : config.leqNo, slots.diff)} /></span>
+        {flipNote}
+        <span className="mt-1 block font-semibold"><RichMathText text={orderText} /></span>
       </div>
 
       <div className={rat.history()}>
@@ -45,18 +59,8 @@ export function RatBlendOps({ config, blend, w }: { config: RatBlendConfig; blen
             <Eraser className="mr-1 inline h-3.5 w-3.5" />{config.clearHistoryLabel}
           </button>
         </div>
-        {map(blend.history, (t, i) => (
-          <p key={i}>
-            <RichMathText
-              text={fill(config.historyRow, { r: w.pair(t.r), s: w.pair(t.s), sum: w.cls(t.sum), product: w.cls(t.product), sumv: w.value(t.sum), productv: w.value(t.product) })}
-            />
-          </p>
-        ))}
-        {steady && (
-          <p className={rat.step({ tone: "ok", className: "mt-2" })}>
-            <RichMathText text={fill(config.sameClassLine, { sumv: w.value(first.sum), productv: w.value(first.product) })} />
-          </p>
-        )}
+        {historyRows}
+        {steadyNote}
       </div>
     </div>
   );

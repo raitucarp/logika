@@ -2,8 +2,8 @@ import { map, padStart, range } from "lodash-es";
 
 /** An exact fraction p/q with q ≥ 1 (BigInt, since squares of long fractions outgrow ordinary numbers). */
 export interface Frac {
-  p: bigint;
-  q: bigint;
+  readonly p: bigint;
+  readonly q: bigint;
 }
 
 const abs = (v: bigint) => (v < 0n ? -v : v);
@@ -16,31 +16,37 @@ export function frac(p: bigint, q: bigint): Frac {
   return { p: (s * p) / g, q: (s * q) / g };
 }
 
-export const fracText = (f: Frac) => (f.q === 1n ? signedBig(f.p) : `${signedBig(f.p)}/${f.q}`);
+export const fracText = ({ q, p }: Frac) => (q === 1n ? signedBig(p) : `${signedBig(p)}/${q}`);
 const signedBig = (v: bigint) => (v < 0n ? `−${-v}` : String(v));
 
 /** Which side of the gap a fraction lies on: in the set {p : p² < 2 or p < 0}, or an upper bound of it. */
 export type Side = "negative" | "inside" | "bound";
-export const sideOf = (f: Frac): Side => (f.p < 0n ? "negative" : f.p * f.p < 2n * f.q * f.q ? "inside" : "bound");
+export const sideOf = ({ p, q }: Frac): Side => {
+  if (p < 0n) return "negative";
+  return p * p < 2n * q * q ? "inside" : "bound";
+};
 
 /** a < b, by cross-multiplying (denominators are positive). */
-export const less = (a: Frac, b: Frac) => a.p * b.q < b.p * a.q;
+export const less = ({ p, q }: Frac, b: Frac) => p * b.q < b.p * q;
 
 /**
  * Ne' Lai's shave r ↦ s = r/2 + 1/r, i.e. p/q ↦ (p² + 2q²)/(2pq): for any r > 0 it lands above √2, since
  * s² − 2 = (r² − 2)²/(4r²); for r² > 2 it is also smaller than r (r − s = (r² − 2)/(2r)). So no upper bound is least.
  */
-export const shave = (f: Frac): Frac => frac(f.p * f.p + 2n * f.q * f.q, 2n * f.p * f.q);
+export const shave = ({ p, q }: Frac): Frac => frac(p * p + 2n * q * q, 2n * p * q);
 
 /**
  * The better fraction on the same side: a smaller upper bound by the shave, or, for a positive member r, the bigger
  * member 2/s = 4pq/(p² + 2q²) (bigger because r² < 2); a member ≤ 0 is simply beaten by 1.
  */
-export const improve = (f: Frac): Frac =>
-  sideOf(f) === "bound" ? shave(f) : f.p <= 0n ? frac(1n, 1n) : frac(4n * f.p * f.q, f.p * f.p + 2n * f.q * f.q);
+export const improve = (f: Frac): Frac => {
+  const { p, q } = f;
+  if (sideOf(f) === "bound") return shave(f);
+  return p <= 0n ? frac(1n, 1n) : frac(4n * p * q, p * p + 2n * q * q);
+};
 
 /** Approximate value, only for drawing. */
-export const approx = (f: Frac) => Number(f.p) / Number(f.q);
+export const approx = ({ p, q }: Frac) => Number(p) / Number(q);
 
 /** A fraction as a short tag: itself when short, else "≈" and ten decimals (for labels on the ruler). */
 export const shortText = (f: Frac, mark: string) =>

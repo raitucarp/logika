@@ -2,8 +2,8 @@ import { sortBy } from "lodash-es";
 
 /** An exact fraction n/d, always reduced, with d > 0 (an integer has d = 1). */
 export interface Frac {
-  n: number;
-  d: number;
+  readonly n: number;
+  readonly d: number;
 }
 
 /** Greatest common divisor of |x| and |y| (gcd(0, 0) = 0). */
@@ -17,14 +17,14 @@ export function frac(n: number, d = 1): Frac {
 }
 
 export const int = (n: number): Frac => frac(n, 1);
-export const addF = (x: Frac, y: Frac) => frac(x.n * y.d + y.n * x.d, x.d * y.d);
-export const mulF = (x: Frac, y: Frac) => frac(x.n * y.n, x.d * y.d);
-export const negF = (x: Frac) => frac(-x.n, x.d);
+export const addF = ({ n, d }: Frac, y: Frac) => frac(n * y.d + y.n * d, d * y.d);
+export const mulF = ({ n, d }: Frac, y: Frac) => frac(n * y.n, d * y.d);
+export const negF = ({ n, d }: Frac) => frac(-n, d);
 /** 1/x for x ≠ 0. */
-export const invF = (x: Frac) => frac(x.d, x.n);
-export const eqF = (x: Frac, y: Frac) => x.n === y.n && x.d === y.d;
+export const invF = ({ d, n }: Frac) => frac(d, n);
+export const eqF = ({ n, d }: Frac, y: Frac) => n === y.n && d === y.d;
 /** x ≤ y, compared exactly by cross-multiplying (both denominators are positive). */
-export const leqF = (x: Frac, y: Frac) => x.n * y.d <= y.n * x.d;
+export const leqF = ({ n, d }: Frac, y: Frac) => n * y.d <= y.n * d;
 /** Residue of x modulo m, in 0 … m − 1. */
 export const modN = (x: number, m: number) => ((x % m) + m) % m;
 
@@ -32,7 +32,7 @@ export const modN = (x: number, m: number) => ((x % m) + m) % m;
 export const writeInt = (v: number) => (v < 0 ? `−${-v}` : String(v));
 
 /** A fraction as text: an integer as itself, otherwise n/d, e.g. −3/2. */
-export const writeFrac = (x: Frac) => (x.d === 1 ? writeInt(x.n) : `${writeInt(x.n)}/${x.d}`);
+export const writeFrac = ({ d, n }: Frac) => (d === 1 ? writeInt(n) : `${writeInt(n)}/${d}`);
 
 /** The same as a factor or summand inside a longer expression: negatives and fractions in brackets. */
 export const writeTerm = (x: Frac) => (x.n < 0 || x.d !== 1 ? `(${writeFrac(x)})` : writeFrac(x));

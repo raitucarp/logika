@@ -18,10 +18,22 @@ import { rln } from "./RealLineLabs.styles";
  * bamboo ruler, its upper bounds in gold, and Ne' Lai's shave that beats every proposed bound with a smaller one,
  * however far the ruler is zoomed.
  */
-export function RlnGapCard({ config }: { config: RlnGapConfig }) {
+export function RlnGapCard({ config }: { readonly config: RlnGapConfig }) {
   const gap = useRlnGap(config);
   const words = { candidate: config.candidateMark, improved: config.improvedMark, negative: config.negativeNote, decimalMark: config.decimalMark };
 
+  const presetButtons = map(config.presets, (f) => {
+    const choosePreset = () => gap.choose(f);
+    const presetText = f.q === 1 ? String(f.p) : `${f.p}/${f.q}`;
+    return (
+      <button key={`${f.p}/${f.q}`} type="button" onClick={choosePreset} className={lab.toggle({ active: gap.pText === String(f.p) && gap.qText === String(f.q) && gap.steps === 0, outlined: true })}>
+        {presetText}
+      </button>
+    );
+  });
+  const changeP = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => gap.typeP(target.value);
+  const changeQ = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => gap.typeQ(target.value);
+  const changeZoom = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => gap.setZoom(Number(target.value));
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -34,22 +46,18 @@ export function RlnGapCard({ config }: { config: RlnGapConfig }) {
       <div className="space-y-2">
         <span className={lab.label({ size: "xs", caps: true })}>{config.presetsLabel}</span>
         <div className={rln.row()}>
-          {map(config.presets, (f) => (
-            <button key={`${f.p}/${f.q}`} type="button" onClick={() => gap.choose(f)} className={lab.toggle({ active: gap.pText === String(f.p) && gap.qText === String(f.q) && gap.steps === 0, outlined: true })}>
-              {f.q === 1 ? String(f.p) : `${f.p}/${f.q}`}
-            </button>
-          ))}
+          {presetButtons}
         </div>
       </div>
 
       <div className={rln.entryRow()}>
         <label className="inline-flex items-center gap-2">
           <span className={lab.label()}>{config.pLabel}</span>
-          <input type="text" inputMode="numeric" value={gap.pText} onChange={(e) => gap.typeP(e.target.value)} className={rln.entry()} />
+          <input type="text" inputMode="numeric" value={gap.pText} onChange={changeP} className={rln.entry()} />
         </label>
         <label className="inline-flex items-center gap-2">
           <span className={lab.label()}>{config.qLabel}</span>
-          <input type="text" inputMode="numeric" value={gap.qText} onChange={(e) => gap.typeQ(e.target.value)} className={rln.entry()} />
+          <input type="text" inputMode="numeric" value={gap.qText} onChange={changeQ} className={rln.entry()} />
         </label>
       </div>
 
@@ -67,7 +75,7 @@ export function RlnGapCard({ config }: { config: RlnGapConfig }) {
 
       <label className={rln.sliderRow()}>
         <span className={lab.label()}>{config.zoomLabel}</span>
-        <input type="range" min={0} max={config.maxZoom} value={gap.zoom} onChange={(e) => gap.setZoom(Number(e.target.value))} className={rln.slider()} />
+        <input type="range" min={0} max={config.maxZoom} value={gap.zoom} onChange={changeZoom} className={rln.slider()} />
         <span className={rln.value()}>{`×${10 ** gap.zoom}`}</span>
       </label>
 

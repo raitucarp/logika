@@ -1,7 +1,7 @@
 /** Exact fractions for the cuts labs: p/q with q > 0 and no common factor (0 is 0/1). */
 export interface Frac {
-  p: number;
-  q: number;
+  readonly p: number;
+  readonly q: number;
 }
 
 const gcd = (x: number, y: number): number => (y === 0 ? Math.abs(x) : gcd(y, x % y));
@@ -16,25 +16,25 @@ export function frac(p: number, q = 1): Frac {
 export const ZERO = frac(0);
 export const int = (n: number) => frac(n);
 
-export const add = (x: Frac, y: Frac) => frac(x.p * y.q + y.p * x.q, x.q * y.q);
-export const neg = (x: Frac) => frac(-x.p, x.q);
+export const add = ({ p, q }: Frac, y: Frac) => frac(p * y.q + y.p * q, q * y.q);
+export const neg = ({ p, q }: Frac) => frac(-p, q);
 export const sub = (x: Frac, y: Frac) => add(x, neg(y));
-export const mul = (x: Frac, y: Frac) => frac(x.p * y.p, x.q * y.q);
+export const mul = ({ p, q }: Frac, y: Frac) => frac(p * y.p, q * y.q);
 /** x / y (y ≠ 0). */
-export const div = (x: Frac, y: Frac) => frac(x.p * y.q, x.q * y.p);
+export const div = ({ p, q }: Frac, y: Frac) => frac(p * y.q, q * y.p);
 
 /** −1, 0 or 1 as x is below, at or above y. */
-export const cmp = (x: Frac, y: Frac) => Math.sign(x.p * y.q - y.p * x.q);
-export const sign = (x: Frac) => Math.sign(x.p);
+export const cmp = ({ p, q }: Frac, y: Frac) => Math.sign(p * y.q - y.p * q);
+export const sign = ({ p }: Frac) => Math.sign(p);
 export const lt = (x: Frac, y: Frac) => cmp(x, y) < 0;
 export const same = (x: Frac, y: Frac) => cmp(x, y) === 0;
-export const approx = (x: Frac) => x.p / x.q;
+export const approx = ({ p, q }: Frac) => p / q;
 
 /** A whole number with a true minus sign. */
 export const signed = (v: number) => (v < 0 ? `−${-v}` : String(v));
 
 /** Plain text of a fraction: 3/2, −1/2, 2, 0. */
-export const fracText = (x: Frac) => (x.q === 1 ? signed(x.p) : `${signed(x.p)}/${x.q}`);
+export const fracText = ({ q, p }: Frac) => (q === 1 ? signed(p) : `${signed(p)}/${q}`);
 
 /** k/d written with the denominator d kept (1414/1000), or as a whole number when d divides k. */
 export const markText = (k: number, d: number) => (k % d === 0 ? signed(k / d) : `${signed(k)}/${d}`);

@@ -19,10 +19,10 @@ export type ArfNode =
   | { kind: "pair"; a: ArfNum; b: ArfNum }
   | { kind: "set"; members: ArfNode[] };
 
-/** The members of a node: a few samples of an infinite set (`more`), or every member of a finite one. */
+/** The members of a node: a few samples of an infinite set (`hasMore`), or every member of a finite one. */
 export interface ArfChildren {
-  items: ArfNode[];
-  more: boolean;
+  readonly items: ArfNode[];
+  readonly hasMore: boolean;
 }
 
 const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
@@ -52,14 +52,14 @@ export const mirroredRat = (p: number, q: number) => (p === 0 ? null : lowest(q,
  */
 const numKey = (n: ArfNum, def: ArfPairDef): string =>
   match(n)
-    .with({ kind: "nat" }, (x) => `n${x.n}`)
-    .with({ kind: "int" }, (x) => (def === "wiener" ? `zw${x.v}` : `z${def === "swapped" ? -x.v + 0 : x.v}`))
-    .with({ kind: "rat" }, (x) => {
-      const m = mirroredRat(x.p, x.q);
+    .with({ kind: "nat" }, ({ n }) => `n${n}`)
+    .with({ kind: "int" }, ({ v }) => (def === "wiener" ? `zw${v}` : `z${def === "swapped" ? -v + 0 : v}`))
+    .with({ kind: "rat" }, ({ p, q }) => {
+      const m = mirroredRat(p, q);
       if (def === "swapped") return m ? `q${m.p}/${m.q}` : "qs0";
-      return `q${def === "wiener" ? "w" : ""}${x.p}/${x.q}`;
+      return `q${def === "wiener" ? "w" : ""}${p}/${q}`;
     })
-    .with({ kind: "real" }, (x) => `r${def}${x.id}`)
+    .with({ kind: "real" }, ({ id }) => `r${def}${id}`)
     .exhaustive();
 
 /** The members of ⟨a, b⟩ under each definition. Equal members collapse (extensionality): ⟨0, 0⟩ = {{0}}. */
@@ -78,9 +78,9 @@ export const plainSet = (members: ArfNode[], def: ArfPairDef): ArfNode => ({ kin
 /** A key that two nodes share exactly when they are the same set (or the same natural number). */
 export function nodeKey(node: ArfNode, def: ArfPairDef): string {
   return match(node)
-    .with({ kind: "num" }, (x) => numKey(x.num, def))
-    .with({ kind: "pair" }, (x) => setKey(encodePair(def, x.a, x.b), def))
-    .with({ kind: "set" }, (x) => setKey(x.members, def))
+    .with({ kind: "num" }, ({ num }) => numKey(num, def))
+    .with({ kind: "pair" }, ({ a, b }) => setKey(encodePair(def, a, b), def))
+    .with({ kind: "set" }, ({ members }) => setKey(members, def))
     .exhaustive();
 }
 
@@ -94,20 +94,20 @@ export function childrenOf(node: ArfNode, def: ArfPairDef): ArfChildren {
   return match(node)
     .with({ kind: "num" }, ({ num: n }) =>
       match(n)
-        .with({ kind: "nat" }, () => ({ items: [], more: false }))
-        .with({ kind: "int" }, (x) => {
-          const r = intRep(x.v);
-          return { items: map(range(3), (k) => pair(natN(r.a + k), natN(r.b + k))), more: true };
+        .with({ kind: "nat" }, () => ({ items: [], hasMore: false }))
+        .with({ kind: "int" }, ({ v }) => {
+          const r = intRep(v);
+          return { items: map(range(3), (k) => pair(natN(r.a + k), natN(r.b + k))), hasMore: true };
         })
-        .with({ kind: "rat" }, (x) => ({
-          items: map([1, 2, -1], (k) => pair(intN(k * x.p), intN(k * x.q))),
-          more: true,
+        .with({ kind: "rat" }, ({ p, q }) => ({
+          items: map([1, 2, -1], (k) => pair(intN(k * p), intN(k * q))),
+          hasMore: true,
         }))
-        .with({ kind: "real" }, (x) => ({ items: map(x.samples, (f) => num(ratN(f.p, f.q))), more: true }))
+        .with({ kind: "real" }, ({ samples }) => ({ items: map(samples, ({ p, q }) => num(ratN(p, q))), hasMore: true }))
         .exhaustive()
     )
-    .with({ kind: "pair" }, (x) => ({ items: encodePair(def, x.a, x.b), more: false }))
-    .with({ kind: "set" }, (x) => ({ items: x.members, more: false }))
+    .with({ kind: "pair" }, ({ a, b }) => ({ items: encodePair(def, a, b), hasMore: false }))
+    .with({ kind: "set" }, ({ members }) => ({ items: members, hasMore: false }))
     .exhaustive();
 }
 
@@ -120,9 +120,9 @@ export function depthOf(node: ArfNode, def: ArfPairDef): number {
 /** The kind of object a node is, for its layer's caption. */
 export const kindOf = (node: ArfNode) =>
   match(node)
-    .with({ kind: "num" }, (x) => x.num.kind)
+    .with({ kind: "num" }, ({ num }) => num.kind)
     .with({ kind: "pair" }, () => "pair" as const)
-    .with({ kind: "set" }, (x) => (x.members.length === 0 ? ("empty" as const) : ("set" as const)))
+    .with({ kind: "set" }, ({ members }) => (members.length === 0 ? ("empty" as const) : ("set" as const)))
     .exhaustive();
 
 /** The path of first members from a node down to the bottom (a natural number or ∅). */

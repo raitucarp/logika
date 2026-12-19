@@ -18,13 +18,18 @@ import { int } from "./IntegersLabs.styles";
  * it; "file" sends the slip flying into Mbah Sumi's box for its balance. Boxes fill with slips that look nothing
  * alike yet share a balance; click a box to read them. The steppers write a slip of your own.
  */
-export function IntHall3DCard({ config }: { config: IntHallConfig }) {
+export function IntHall3DCard({ config }: { readonly config: IntHallConfig }) {
   const st = useIntHall(config);
   const words = useMemo(
     () => ({ stageIn: config.stageIn, stageOut: config.stageOut, sumi: config.stageSumi, wahyu: config.stageWahyu }),
     [config.stageIn, config.stageOut, config.stageSumi, config.stageWahyu]
   );
 
+  const changeIn = (v: number) => st.setField("masuk", v);
+  const changeOut = (v: number) => st.setField("keluar", v);
+  const filedNote = st.filedLine ? <p className={int.step({ tone: "gold" })}><RichMathText text={st.filedLine} /></p> : null;
+  const pickedNote = st.pickedLine ? <p className={int.verdict({ ok: true })}><RichMathText text={st.pickedLine} /></p> : null;
+  const doneNote = st.isDone ? <p className={int.note()}><RichMathText text={config.doneLine} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -34,8 +39,8 @@ export function IntHall3DCard({ config }: { config: IntHallConfig }) {
       </div>
 
       <div className={int.row()}>
-        <ZigStepper label={config.masukLabel} value={st.current.masuk} max={config.max} onChange={(v) => st.setField("masuk", v)} />
-        <ZigStepper label={config.keluarLabel} value={st.current.keluar} max={config.max} onChange={(v) => st.setField("keluar", v)} />
+        <ZigStepper label={config.masukLabel} value={st.current.masuk} max={config.max} onChange={changeIn} />
+        <ZigStepper label={config.keluarLabel} value={st.current.keluar} max={config.max} onChange={changeOut} />
         <button type="button" onClick={st.file} className={lab.toggle({ active: true })}>
           <Archive className="mr-1 inline h-3.5 w-3.5" />{config.fileLabel}
         </button>
@@ -56,9 +61,9 @@ export function IntHall3DCard({ config }: { config: IntHallConfig }) {
         <p className={int.step()}>
           <RichMathText text={fill(config.tableLine, { boat: st.current.boat, pair: pairText(st.current) })} />
         </p>
-        {st.filedLine && <p className={int.step({ tone: "gold" })}><RichMathText text={st.filedLine} /></p>}
-        {st.pickedLine && <p className={int.verdict({ ok: true })}><RichMathText text={st.pickedLine} /></p>}
-        {st.done && <p className={int.note()}><RichMathText text={config.doneLine} /></p>}
+        {filedNote}
+        {pickedNote}
+        {doneNote}
       </div>
     </section>
   );

@@ -10,11 +10,11 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface RlnBench3DProps {
-  spec: BenchSpec;
-  picked: BenchKey | null;
-  hint: string;
-  tag: string | null;
-  onPick: (key: BenchKey) => void;
+  readonly spec: BenchSpec;
+  readonly picked: BenchKey | null;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (key: BenchKey) => void;
 }
 
 const STAGE_H = 440;
@@ -44,7 +44,10 @@ export function RlnBench3D({ spec, picked, hint, tag, onPick }: RlnBench3DProps)
         camera,
         targets: rigRef.current.targets,
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.key === "string" ? (obj.userData.key as BenchKey) : null),
+        readKey: ({ userData }: THREE.Object3D) => {
+          const { key = null }: { key?: BenchKey | null } = userData;
+          return key;
+        },
         onHover: (key) => { hoverRef.current = key; },
         onPick: (key) => onPickRef.current(key),
       });
@@ -68,6 +71,7 @@ export function RlnBench3D({ spec, picked, hint, tag, onPick }: RlnBench3DProps)
     if (rig) fitBench(rig, root, camera, domElement.clientWidth, domElement.clientHeight);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -82,7 +86,7 @@ export function RlnBench3D({ spec, picked, hint, tag, onPick }: RlnBench3DProps)
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

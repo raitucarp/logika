@@ -1,5 +1,5 @@
 import { compact } from "lodash-es";
-import { match } from "ts-pattern";
+import { P, match } from "ts-pattern";
 import type { CutOpWords } from "@/data/schema/cuts-lab";
 import { fracText, type Frac } from "./cut-frac";
 import { realText, type Real } from "./cut-real";
@@ -32,21 +32,24 @@ export function opView(kind: OpKind, words: CutOpWords, a: Real, b: Real, pick: 
         .with("times", () => splitTimes(t, a, b))
         .exhaustive()
     : null;
-  const unary = kind === "neg";
+  const isUnary = kind === "neg";
   const rows: CutRow[] = compact([
     { name: words.rows.a, set: below(a), tone: "slate" as const },
-    unary ? null : { name: words.rows.b, set: below(b), tone: "slate" as const },
+    isUnary ? null : { name: words.rows.b, set: below(b), tone: "slate" as const },
     { name: words.rows.r, set: below(r), tone: "water" as const },
   ]);
   const rr = rows.length - 1;
   const marks = compact(
-    unary
+    isUnary
       ? [mk(0, parts?.q, "coral"), mk(rr, t, "gold")]
       : [mk(0, parts?.p, "water"), mk(1, parts?.q, "water"), mk(rr, t, "gold")]
   );
   const slots = { a: realText(a), b: realText(b), r: realText(r) };
-  const sample = t && parts ? fill(words.sampleLine, { t: ft(t), p: ft(parts.p), q: ft(parts.q) }) : t ? fill(words.zeroLine, { t: ft(t) }) : null;
-  const edge = unary ? negEdge(a) : null;
+  const sample = match({ t, parts })
+    .with({ t: P.nonNullable, parts: P.nonNullable }, ({ t, parts: { p, q } }) => fill(words.sampleLine, { t: ft(t), p: ft(p), q: ft(q) }))
+    .with({ t: P.nonNullable }, ({ t }) => fill(words.zeroLine, { t: ft(t) }))
+    .otherwise(() => null);
+  const edge = isUnary ? negEdge(a) : null;
   return {
     r,
     rows,

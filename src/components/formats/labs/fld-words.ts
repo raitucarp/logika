@@ -5,7 +5,7 @@ const NO_LAW = (id: FldLawId): FldLawWords => ({ id, code: id, name: id, formula
 const NO_SYSTEM = (id: FldSystemId): FldSystemWords => ({ id, label: id, name: id, extra: false, note: "", reasons: [] });
 
 /** The wording of one law, falling back to its id if the JSON leaves it out. */
-export const lawWords = (config: OrderedFieldsLabConfig, id: FldLawId) => find(config.laws, { id }) ?? NO_LAW(id);
+export const lawWords = ({ laws }: OrderedFieldsLabConfig, id: FldLawId) => find(laws, { id }) ?? NO_LAW(id);
 
 /** The wording of one system, falling back to its id if the JSON leaves it out. */
-export const systemWords = (config: OrderedFieldsLabConfig, id: FldSystemId) => find(config.systems, { id }) ?? NO_SYSTEM(id);
+export const systemWords = ({ systems }: OrderedFieldsLabConfig, id: FldSystemId) => find(systems, { id }) ?? NO_SYSTEM(id);

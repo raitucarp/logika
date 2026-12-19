@@ -7,21 +7,23 @@ import { childrenOf, encodePair, intN, intRep, natN, num, type ArfNode } from ".
 import { layerTex, nodeTex } from "./arf-tex";
 import { tau, type ArfBonResult, type ArfSigned } from "./arf-twin-math";
 
-const sig = (x: ArfSigned) => `\\langle ${x.s}, ${x.n} \\rangle`;
-const leq = (ok: boolean) => (ok ? "\\leq" : "\\nleq");
-const cls = (template: string, x: IntSlip) => fill(template, { a: x.masuk, b: x.keluar });
+const sig = ({ s, n }: ArfSigned) => `\\langle ${s}, ${n} \\rangle`;
+const leq = (isOk: boolean) => (isOk ? "\\leq" : "\\nleq");
+const cls = (template: string, { masuk, keluar }: IntSlip) => fill(template, { a: masuk, b: keluar });
 
 /** A class builder's working through one representative each (Ulu's rules; Ilir's read word for word alike). */
 export function classWorkTex(template: string, op: ArfTwinOp, x: IntSlip, y: IntSlip, out: IntSlip | boolean): string {
   const lhs = (sym: string) => `${cls(template, x)} ${sym} ${cls(template, y)}`;
-  return match({ op, out })
-    .with({ op: "add" }, () => `${lhs("+")} = ${fill(template, { a: `${x.masuk} + ${y.masuk}`, b: `${x.keluar} + ${y.keluar}` })} = ${cls(template, out as IntSlip)}`)
-    .with({ op: "mul" }, () => {
+  const isLeq = out === true;
+  const answerTex = typeof out === "boolean" ? "" : cls(template, out);
+  return match(op)
+    .with("add", () => `${lhs("+")} = ${fill(template, { a: `${x.masuk} + ${y.masuk}`, b: `${x.keluar} + ${y.keluar}` })} = ${answerTex}`)
+    .with("mul", () => {
       const a = `${x.masuk} \\cdot ${y.masuk} + ${x.keluar} \\cdot ${y.keluar}`;
       const b = `${x.masuk} \\cdot ${y.keluar} + ${x.keluar} \\cdot ${y.masuk}`;
-      return `${lhs("\\times")} = ${fill(template, { a, b })} = ${cls(template, out as IntSlip)}`;
+      return `${lhs("\\times")} = ${fill(template, { a, b })} = ${answerTex}`;
     })
-    .with({ op: "leq" }, () => `${lhs(leq(out === true))} \\iff ${x.masuk} + ${y.keluar} ${leq(out === true)} ${x.keluar} + ${y.masuk}`)
+    .with("leq", () => `${lhs(leq(isLeq))} \\iff ${x.masuk} + ${y.keluar} ${leq(isLeq)} ${x.keluar} + ${y.masuk}`)
     .exhaustive();
 }
 
@@ -29,35 +31,39 @@ export function classWorkTex(template: string, op: ArfTwinOp, x: IntSlip, y: Int
 export function bonWorkTex(x: ArfSigned, y: ArfSigned, r: ArfBonResult): string {
   const lhs = (sym: string) => `${sig(x)} ${sym} ${sig(y)}`;
   return match(r)
-    .with({ op: "add" }, (o) => {
+    .with({ op: "add" }, ({ rule, bon }) => {
       const big = x.n >= y.n ? x : y;
       const small = x.n >= y.n ? y : x;
-      const mid = o.rule === "same" ? `\\langle ${x.s}, ${x.n} + ${y.n} \\rangle` : `\\langle ${big.s}, ${big.n} - ${small.n} \\rangle`;
-      return `${lhs("+")} = ${mid} = ${sig(o.bon)}`;
+      const mid = rule === "same" ? `\\langle ${x.s}, ${x.n} + ${y.n} \\rangle` : `\\langle ${big.s}, ${big.n} - ${small.n} \\rangle`;
+      return `${lhs("+")} = ${mid} = ${sig(bon)}`;
     })
-    .with({ op: "mul" }, (o) => `${lhs("\\times")} = \\langle ${x.s === y.s ? 0 : 1}, ${x.n} \\cdot ${y.n} \\rangle = ${sig(o.bon)}`)
-    .with({ op: "leq" }, (o) => lhs(leq(o.bon)))
+    .with({ op: "mul" }, ({ bon }) => `${lhs("\\times")} = \\langle ${x.s === y.s ? 0 : 1}, ${x.n} \\cdot ${y.n} \\rangle = ${sig(bon)}`)
+    .with({ op: "leq" }, ({ bon }) => lhs(leq(bon)))
     .exhaustive();
 }
 
 /** τ carries Ulu's answer to the book: τ([a, b]) = ⟨s, n⟩ (null for ≤, whose answer is yes or no). */
-export const tauBonTex = (tex: ArfTex, r: ArfBonResult) =>
-  r.op === "leq" ? null : `\\tau\\big(${cls(tex.intClass, r.ulu)}\\big) = ${sig(tau(r.ulu))} = ${sig(r.bon)}`;
+export const tauBonTex = ({ intClass }: ArfTex, { op, ulu, bon }: ArfBonResult) =>
+  op === "leq" ? null : `\\tau\\big(${cls(intClass, ulu)}\\big) = ${sig(tau(ulu))} = ${sig(bon)}`;
 
 const setOf = (def: ArfPairDef, a: number, b: number): ArfNode => ({ kind: "set", members: encodePair(def, natN(a), natN(b)) });
 
 /** τ on one member of Ulu's answer: ⟨a, b⟩ = {{a}, {a, b}} ↦ ‖a, b‖ = {{b}, {a, b}}, a member of Ilir's answer. */
-export const tauMirrorTex = (tex: ArfTex, r: IntSlip) =>
-  `\\langle ${r.masuk}, ${r.keluar} \\rangle = ${nodeTex(setOf("kuratowski", r.masuk, r.keluar), tex)} \\;\\mapsto\\; \\lVert ${r.masuk}, ${r.keluar} \\rVert = ${nodeTex(setOf("swapped", r.masuk, r.keluar), tex)}`;
+export const tauMirrorTex = (tex: ArfTex, { masuk, keluar }: IntSlip) =>
+  `\\langle ${masuk}, ${keluar} \\rangle = ${nodeTex(setOf("kuratowski", masuk, keluar), tex)} \\;\\mapsto\\; \\lVert ${masuk}, ${keluar} \\rVert = ${nodeTex(setOf("swapped", masuk, keluar), tex)}`;
 
 /** The integer v as a set: its class, then its first members written out as sets under `def`. */
 export function classSetTex(tex: ArfTex, template: string, def: ArfPairDef, v: number) {
-  const members = map(childrenOf(num(intN(v)), def).items, (m) => (m.kind === "pair" && m.a.kind === "nat" && m.b.kind === "nat" ? nodeTex(setOf(def, m.a.n, m.b.n), tex) : ""));
+  const members = map(childrenOf(num(intN(v)), def).items, (node) =>
+    match(node)
+      .with({ kind: "pair", a: { kind: "nat" }, b: { kind: "nat" } }, ({ a, b }) => nodeTex(setOf(def, a.n, b.n), tex))
+      .otherwise(() => "")
+  );
   return `${fill(template, intRep(v))} = \\{ ${join(members, ", ")}, \\dots \\}`;
 }
 
 /** Ulu's integer v (an infinite class) and the book's ⟨s, n⟩ = {{s}, {s, n}} (a pair with at most two members). */
-export const bonSetsTex = (tex: ArfTex, v: number, bon: ArfSigned) => ({
+export const bonSetsTex = (tex: ArfTex, v: number, { s, n }: ArfSigned) => ({
   ulu: layerTex(num(intN(v)), "kuratowski", tex),
-  bon: layerTex({ kind: "pair", a: natN(bon.s), b: natN(bon.n) }, "kuratowski", tex),
+  bon: layerTex({ kind: "pair", a: natN(s), b: natN(n) }, "kuratowski", tex),
 });

@@ -9,15 +9,15 @@ export type UnionMode = "finite" | "endless";
 
 /** A flood drawn on the bench: its level and its plain name. */
 export interface Flood {
-  id: string;
-  level: Real;
+  readonly id: string;
+  readonly level: Real;
 }
 
 /** The floods of the chosen mode, lowest first. */
 export function floodsOf(words: CutUnionWords, mode: UnionMode, chosen: string[]): Flood[] {
-  if (mode === "endless") return map(words.endless.steps, (s, i) => ({ id: `step-${i}`, level: rat(frac(s.p, s.q)) }));
-  const picked: CutLevel[] = filter(words.floods, (f) => includes(chosen, f.id));
-  return sortBy(map(picked, (f) => ({ id: f.id, level: fromValue(f.value) })), (f) => approxReal(f.level));
+  if (mode === "endless") return map(words.endless.steps, ({ p, q }, i) => ({ id: `step-${i}`, level: rat(frac(p, q)) }));
+  const picked: CutLevel[] = filter(words.floods, ({ id }) => includes(chosen, id));
+  return sortBy(map(picked, ({ id, value }) => ({ id, level: fromValue(value) })), ({ level }) => approxReal(level));
 }
 
 /**
@@ -30,9 +30,11 @@ export function unionView(words: CutUnionWords, mode: UnionMode, floods: Flood[]
   if (!top) return null;
   const lambda = mode === "endless" ? fromValue(words.endless.limit) : top;
   /** The sample flood α holding the sample mark q: the highest one, or in the endless run the second step. */
-  const endless = mode === "endless";
-  const q = endless ? (words.endless.steps[1] ? frac(words.endless.steps[1].p, words.endless.steps[1].q) : int(0)) : nearTop(below(top)[0]);
-  const cover = q && endless ? coveringStep(q, words.endless.steps) : null;
+  const isEndless = mode === "endless";
+  const secondStep = words.endless.steps[1];
+  const endlessMark = secondStep ? frac(secondStep.p, secondStep.q) : int(0);
+  const q = isEndless ? endlessMark : nearTop(below(top)[0]);
+  const cover = q && isEndless ? coveringStep(q, words.endless.steps) : null;
   const alpha = cover ? rat(frac(cover.a.p, cover.a.q)) : top;
   return {
     lambda,

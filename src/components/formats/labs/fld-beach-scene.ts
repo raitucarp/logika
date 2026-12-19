@@ -8,15 +8,15 @@ import { BEACH_BOUNDS, FLAG_SPOTS, HARUNA_AT, INDAH_AT } from "./fld-beach-layou
 
 /** What the stage is built from: the code painted on each of the thirteen flags, and the verdict marks. */
 export interface BeachSpec {
-  codes: string[];
-  marks: Record<FlagTone, string>;
+  readonly codes: string[];
+  readonly marks: Record<FlagTone, string>;
 }
 
 export interface BeachRig {
-  flags: FlagRig[];
+  readonly flags: FlagRig[];
   /** Every tag of every tone (shown or not), so the fit never jumps when a verdict changes a tag's width. */
-  labels: THREE.Sprite[];
-  bounds: THREE.Box3;
+  readonly labels: THREE.Sprite[];
+  readonly bounds: THREE.Box3;
   /** The inspection the flags are rising for, and when (scene time) it began. */
   run: number;
   runAt: number;
@@ -37,6 +37,6 @@ export function buildBeachScene(scene: THREE.Scene, root: THREE.Group, spec: Bea
   haruna.position.copy(HARUNA_AT);
   haruna.rotation.y = -0.5;
   addAll(root, makeBoat(), indah, haruna, ...map(flags, "group"));
-  const labels = flatMap(flags, (f) => values(f.tags));
+  const labels = flatMap(flags, ({ tags }) => values(tags));
   return { flags, labels, bounds: BEACH_BOUNDS.clone(), run: -1, runAt: 0 };
 }

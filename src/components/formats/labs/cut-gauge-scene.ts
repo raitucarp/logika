@@ -7,33 +7,33 @@ import { HOUSE_FLOOR, addLake, makeHyacinth, makeKeramba, makeStiltHouse } from 
 
 /** What the stage draws: one label per notch ("" for none), and the two tags each notch may wear. */
 export interface GaugeSpec {
-  labels: string[];
-  tagsSub: string[];
-  tagsDry: string[];
+  readonly labels: string[];
+  readonly tagsSub: string[];
+  readonly tagsDry: string[];
 }
 
 export interface NotchRig extends NotchParts {
-  y: number;
-  label: THREE.Sprite | null;
-  sub: THREE.Sprite;
-  dry: THREE.Sprite;
+  readonly y: number;
+  readonly label: THREE.Sprite | null;
+  readonly sub: THREE.Sprite;
+  readonly dry: THREE.Sprite;
 }
 
 export interface GaugeRig {
-  notches: NotchRig[];
-  water: THREE.Mesh;
-  collar: THREE.Mesh;
-  floats: THREE.Group[];
-  houses: THREE.Group[];
-  keramba: THREE.Group;
+  readonly notches: NotchRig[];
+  readonly water: THREE.Mesh;
+  readonly collar: THREE.Mesh;
+  readonly floats: THREE.Group[];
+  readonly houses: THREE.Group[];
+  readonly keramba: THREE.Group;
   /** Screen labels (sized every frame) and the core box of the post (root frame). */
-  labels: THREE.Sprite[];
-  core: THREE.Box3;
+  readonly labels: THREE.Sprite[];
+  readonly core: THREE.Box3;
   /** Height of one notch step, and the eased water height. */
-  step: number;
+  readonly step: number;
   waterY: number;
   /** Set once the water has been placed for the first time. */
-  placed: boolean;
+  isPlaced: boolean;
 }
 
 /** Notch labels hang left of the face board, tags right of it. */
@@ -75,15 +75,15 @@ export function buildGaugeScene(scene: THREE.Scene, root: THREE.Group, spec: Gau
     return raft;
   });
   addAll(root, makePost(m), collar, ...houses, keramba, ...floats);
-  const labels = flatMap(notches, (nt) => compact([nt.label, nt.sub, nt.dry]));
+  const labels = flatMap(notches, ({ label, sub, dry }) => compact([label, sub, dry]));
   const core = new THREE.Box3(new THREE.Vector3(-0.2, POST_FOOT + 0.3, -0.2), new THREE.Vector3(0.2, POST_TOP, 0.2));
-  return { notches, water, collar, floats: [...floats, keramba], houses, keramba, labels, core, step, waterY: 0, placed: false };
+  return { notches, water, collar, floats: [...floats, keramba], houses, keramba, labels, core, step, waterY: 0, isPlaced: false };
 }
 
 /** The scenery's box (root frame), after `placeScenery` has moved it. */
 export function sceneryBox(rig: GaugeRig) {
   const box = rig.core.clone();
-  forEach(rig.houses, (h) => box.union(new THREE.Box3(new THREE.Vector3(h.position.x - 0.6, POST_FOOT + 0.3, h.position.z - 0.45), new THREE.Vector3(h.position.x + 0.6, HOUSE_FLOOR + 1.05, h.position.z + 0.45))));
+  forEach(rig.houses, ({ position }) => box.union(new THREE.Box3(new THREE.Vector3(position.x - 0.6, POST_FOOT + 0.3, position.z - 0.45), new THREE.Vector3(position.x + 0.6, HOUSE_FLOOR + 1.05, position.z + 0.45))));
   const k = rig.keramba.position;
   // The keramba rides the water; its box keeps one height so the view does not follow it up and down.
   return box.union(new THREE.Box3(new THREE.Vector3(k.x - 0.5, -0.4, k.z - 0.5), new THREE.Vector3(k.x + 0.5, 0.35, k.z + 0.5)));

@@ -19,7 +19,7 @@ import { fld } from "./OrderedFieldsLabs.styles";
  * counterexample and shows the witness, or reports that the window holds no failure and a pass needs a proof (or,
  * for a clock, that every case was checked, which is a proof). The existence laws list each member's partner.
  */
-export function FldBoardCard({ config }: { config: OrderedFieldsLabConfig }) {
+export function FldBoardCard({ config }: { readonly config: OrderedFieldsLabConfig }) {
   const c = config.board;
   const board = useFldBoard(config);
   const groups: { label: string; laws: FldLawId[] }[] = [
@@ -29,6 +29,49 @@ export function FldBoardCard({ config }: { config: OrderedFieldsLabConfig }) {
     { label: c.completeLabel, laws: ["complete"] },
   ];
 
+  const systemNote = board.sys.note ? <p className={fld.note()}><RichMathText text={board.sys.note} /></p> : null;
+  const lawGroups = map(groups, ({ laws, label }) => {
+    const lawButtons = map(laws, (id) => {
+      const words = lawWords(config, id);
+      const chooseThisLaw = () => board.chooseLaw(id);
+      return (
+        <button key={id} type="button" aria-pressed={id === board.law} onClick={chooseThisLaw} className={fld.lawButton({ active: id === board.law })}>
+          <span className="font-mono-code">{words.code}</span> · <RichMathText text={words.name} />
+        </button>
+      );
+    });
+    return (
+      <div key={label} className={fld.group()}>
+        <span className={lab.label()}><RichMathText text={label} /></span>
+        <div className={fld.row()}>
+          {lawButtons}
+        </div>
+      </div>
+    );
+  });
+  const memberChips = map(board.members, ({ isMarked, text }, i) => {
+    const memberClassName = fld.chip({ tone: isMarked ? "gold" : "plain" });
+    return (
+      <span key={i} className={memberClassName}>{text}</span>
+    );
+  });
+  const partnerChips = map(board.partners, ({ b, a }, i) => {
+    const partnerClassName = fld.chip({ tone: b === null ? "bad" : "ok" });
+    const partnerText = b === null ? fill(c.partnerNone, { a }) : fill(c.partnerChip, { a, b });
+    return (
+      <span key={i} className={partnerClassName}>
+        <RichMathText text={partnerText} />
+      </span>
+    );
+  });
+  const partnersPanel = board.partners.length > 0 ? (
+    <div className={fld.panel()}>
+      <span className={fld.label()}>{c.partnersLabel}</span>
+      <div className={fld.row()}>
+        {partnerChips}
+      </div>
+    </div>
+  ) : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -38,48 +81,21 @@ export function FldBoardCard({ config }: { config: OrderedFieldsLabConfig }) {
       </div>
 
       <FldSystemPicker label={c.systemsLabel} extraTag={c.extraTag} systems={config.systems} active={board.systemId} onChoose={board.chooseSystem} />
-      {board.sys.note && <p className={fld.note()}><RichMathText text={board.sys.note} /></p>}
+      {systemNote}
 
       <div className={fld.layout()}>
         <div className="min-w-0 space-y-3">
           <span className={fld.label()}>{c.lawsLabel}</span>
-          {map(groups, (g) => (
-            <div key={g.label} className={fld.group()}>
-              <span className={lab.label()}><RichMathText text={g.label} /></span>
-              <div className={fld.row()}>
-                {map(g.laws, (id) => {
-                  const words = lawWords(config, id);
-                  return (
-                    <button key={id} type="button" aria-pressed={id === board.law} onClick={() => board.chooseLaw(id)} className={fld.lawButton({ active: id === board.law })}>
-                      <span className="font-mono-code">{words.code}</span> · <RichMathText text={words.name} />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+          {lawGroups}
           <span className={fld.label()}>{c.windowLabel}</span>
           <div className={fld.window()}>
-            {map(board.members, (m, i) => (
-              <span key={i} className={fld.chip({ tone: m.marked ? "gold" : "plain" })}>{m.text}</span>
-            ))}
+            {memberChips}
           </div>
         </div>
 
         <div className="min-w-0 space-y-3">
           <FldVerdictPanel description={board.description} title={board.lawWords.name} formula={board.lawWords.formula} proofLabel={c.proofLabel} proofLink={c.proofLink} />
-          {board.partners.length > 0 && (
-            <div className={fld.panel()}>
-              <span className={fld.label()}>{c.partnersLabel}</span>
-              <div className={fld.row()}>
-                {map(board.partners, (p, i) => (
-                  <span key={i} className={fld.chip({ tone: p.b === null ? "bad" : "ok" })}>
-                    <RichMathText text={p.b === null ? fill(c.partnerNone, { a: p.a }) : fill(c.partnerChip, { a: p.a, b: p.b })} />
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
+          {partnersPanel}
         </div>
       </div>
     </section>

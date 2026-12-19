@@ -5,9 +5,9 @@ import { filter, find, findIndex, isEqual, size as countOf } from "lodash-es";
 import type { IntLedgerConfig, IntSlip } from "@/data/schema/integers-lab";
 
 interface LedgerState {
-  presetId: string | null;
-  picks: IntSlip[];
-  hover: IntSlip | null;
+  readonly presetId: string | null;
+  readonly picks: IntSlip[];
+  readonly hover: IntSlip | null;
 }
 
 /** At most this many slips are picked at once (A, B, C: enough for transitivity). */

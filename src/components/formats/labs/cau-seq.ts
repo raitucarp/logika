@@ -46,10 +46,11 @@ export const terms = (s: CauSeqData, last: number) => map(range(0, last + 1), (n
 
 export function limitOf(s: CauSeqData): CauLimit {
   return match(s.kind)
-    .with("constant", () => ({ at: "rat", v: s.value ? ratOf(s.value) : ZERO }) as CauLimit)
-    .with("decimals", "decimalsAbove", "decimalsShifted", "newton", () => ({ at: "sqrt2" }) as CauLimit)
-    .with("inverseSquare", "signedHarmonic", () => ({ at: "rat", v: ZERO }) as CauLimit)
-    .with("alternating", "harmonic", () => ({ at: "none" }) as CauLimit)
+    .returnType<CauLimit>()
+    .with("constant", () => ({ at: "rat", v: s.value ? ratOf(s.value) : ZERO }))
+    .with("decimals", "decimalsAbove", "decimalsShifted", "newton", () => ({ at: "sqrt2" }))
+    .with("inverseSquare", "signedHarmonic", () => ({ at: "rat", v: ZERO }))
+    .with("alternating", "harmonic", () => ({ at: "none" }))
     .exhaustive();
 }
 
@@ -81,7 +82,7 @@ export function tail(s: CauSeqData, ell: number): Rat | null {
  * Whether all terms lie on one side of the limit and never reach it (then two terms beyond ℓ are less than t(ℓ)
  * apart; otherwise less than 2·t(ℓ)). Constants count as one-sided: their terms never differ.
  */
-export const oneSided = (s: CauSeqData) => s.kind !== "signedHarmonic";
+export const oneSided = ({ kind }: CauSeqData) => kind !== "signedHarmonic";
 
 /**
  * The Cauchy promise beyond ℓ: an exact bound B with |f(m) − f(n)| < B for all m, n > ℓ (or = 0 for a constant),
@@ -99,6 +100,6 @@ export function promised(s: CauSeqData, ell: number, eps: Rat): Rat | null {
   const b = cauchyBound(s, ell);
   if (b === null) return null;
   const x = sub(eps, b);
-  const ok = s.kind === "alternating" ? x.n > 0n : x.n >= 0n;
-  return ok ? b : null;
+  const isOk = s.kind === "alternating" ? x.n > 0n : x.n >= 0n;
+  return isOk ? b : null;
 }

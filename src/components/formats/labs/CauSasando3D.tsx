@@ -12,15 +12,15 @@ import { lab } from "./lab.styles";
 
 interface CauSasando3DProps {
   /** Rebuilds the stage when it changes (a new set S). */
-  setId: string;
-  rows: SasRowView[];
-  n: number;
-  lub: number;
-  lubText: string;
-  picked: SasKey | null;
-  hint: string;
-  tag: string | null;
-  onPick: (key: SasKey) => void;
+  readonly setId: string;
+  readonly rows: SasRowView[];
+  readonly n: number;
+  readonly lub: number;
+  readonly lubText: string;
+  readonly picked: SasKey | null;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (key: SasKey) => void;
 }
 
 const STAGE_H = 460;
@@ -51,7 +51,10 @@ export function CauSasando3D({ setId, rows, n, lub, lubText, picked, hint, tag, 
         camera,
         targets: rigRef.current.targets,
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.key === "string" ? (obj.userData.key as SasKey) : null),
+        readKey: ({ userData }: THREE.Object3D) => {
+          const { key = null }: { key?: SasKey | null } = userData;
+          return key;
+        },
         onHover: (key) => { hoverRef.current = key; },
         onPick: (key) => onPickRef.current(key),
       });
@@ -75,6 +78,7 @@ export function CauSasando3D({ setId, rows, n, lub, lubText, picked, hint, tag, 
     if (rig) fitSasando(rig, root, camera, domElement.clientWidth, domElement.clientHeight);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className="space-y-2">
       <div className={lab.stageFrame()}>
@@ -92,7 +96,7 @@ export function CauSasando3D({ setId, rows, n, lub, lubText, picked, hint, tag, 
       {/* Captions sit under the stage, so they never cover a tag on it. */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

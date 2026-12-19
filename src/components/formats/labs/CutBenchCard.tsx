@@ -17,7 +17,7 @@ import { cut } from "./CutsLabs.styles";
  * Lab 2 · the flood bench: the union of the floods is the least upper bound (completeness), and cuts are added,
  * negated and multiplied mark by mark; the fractions sit among them as p_ℝ.
  */
-export function CutBenchCard({ config }: { config: CutBenchConfig }) {
+export function CutBenchCard({ config }: { readonly config: CutBenchConfig }) {
   const [tabId, setTab] = useState<CutBenchTab>(config.tabs[0]?.id ?? "union");
   const tab = find(config.tabs, { id: tabId }) ?? config.tabs[0];
   const body = match(tabId)
@@ -28,6 +28,16 @@ export function CutBenchCard({ config }: { config: CutBenchConfig }) {
     .with("embed", () => <CutEmbedPanel words={config.embed} levels={config.levels} legend={config.legend} />)
     .exhaustive();
 
+  const tabButtons = map(config.tabs, ({ id, label }) => {
+    const chooseTab = () => setTab(id);
+    return (
+      <button key={id} type="button" role="tab" aria-selected={id === tabId} onClick={chooseTab} className={lab.toggle({ active: id === tabId, outlined: true })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const tabIntro = tab ? <p className={cut.note()}><RichMathText text={tab.intro} /></p> : null;
+  const tabDefinition = tab ? <div className={cut.texBox()}><MathTex tex={tab.defTex} /></div> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -36,14 +46,10 @@ export function CutBenchCard({ config }: { config: CutBenchConfig }) {
         <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
       </div>
       <div className={cut.tabs()} role="tablist">
-        {map(config.tabs, (t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={t.id === tabId} onClick={() => setTab(t.id)} className={lab.toggle({ active: t.id === tabId, outlined: true })}>
-            <RichMathText text={t.label} />
-          </button>
-        ))}
+        {tabButtons}
       </div>
-      {tab && <p className={cut.note()}><RichMathText text={tab.intro} /></p>}
-      {tab && <div className={cut.texBox()}><MathTex tex={tab.defTex} /></div>}
+      {tabIntro}
+      {tabDefinition}
       {body}
     </section>
   );

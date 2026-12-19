@@ -9,32 +9,32 @@ import type { RatPair } from "./rat-math";
 
 /** What the stage shows: the glasses in order, each glass's tag, and each tray's tag (in tray order, weakest first). */
 export interface BenchSpec {
-  glasses: RatPair[];
-  glassTags: string[];
-  trayTags: string[];
+  readonly glasses: RatPair[];
+  readonly glassTags: string[];
+  readonly trayTags: string[];
 }
 
 export interface GlassRig extends GlassParts {
-  label: THREE.Sprite;
+  readonly label: THREE.Sprite;
   /** Eased highlight of the ring, 0 → 1. */
   glow: number;
 }
 
 export interface TrayRig {
-  group: THREE.Group;
-  mats: THREE.MeshStandardMaterial[];
-  label: THREE.Sprite;
+  readonly group: THREE.Group;
+  readonly mats: THREE.MeshStandardMaterial[];
+  readonly label: THREE.Sprite;
   /** Eased presence of the tray, 0 → 1. */
   shown: number;
 }
 
 export interface BenchRig {
-  layout: BenchLayout;
-  glasses: GlassRig[];
-  trays: TrayRig[];
-  labels: THREE.Sprite[];
+  readonly layout: BenchLayout;
+  readonly glasses: GlassRig[];
+  readonly trays: TrayRig[];
+  readonly labels: THREE.Sprite[];
   /** Box (root frame) round everything that must stay in view: every glass spot, both layouts, the tray tags. */
-  bounds: THREE.Box3;
+  readonly bounds: THREE.Box3;
 }
 
 /** Height of a glass's tag above the table. */
@@ -48,20 +48,20 @@ export function buildBenchScene(scene: THREE.Scene, root: THREE.Group, spec: Ben
   const halfD = TRAY_LEN / 2 + 0.6;
   addBench(scene, root, layout.halfW + 0.2, halfD);
 
-  const trays = map(layout.trays, (t, c): TrayRig => {
+  const trays = map(layout.trays, ({ x }, c): TrayRig => {
     const tray = makeTray(TRAY_LEN);
-    tray.group.position.set(t.x, 0, 0);
+    tray.group.position.set(x, 0, 0);
     tray.group.visible = false;
     const label = trayTag(spec.trayTags[c] ?? "");
-    label.position.set(t.x, 0.05, TRAY_TAG_Z);
+    label.position.set(x, 0.05, TRAY_TAG_Z);
     label.visible = false;
     addAll(root, tray.group, label);
     return { group: tray.group, mats: tray.mats, label, shown: 0 };
   });
 
-  const glasses = map(layout.spots, (spot, i): GlassRig => {
-    const parts = makeGlass(teaNum(spot.pair), i);
-    parts.group.position.set(spot.home.x, 0, spot.home.z);
+  const glasses = map(layout.spots, ({ pair, home }, i): GlassRig => {
+    const parts = makeGlass(teaNum(pair), i);
+    parts.group.position.set(home.x, 0, home.z);
     const label = glassTag(spec.glassTags[i] ?? "");
     label.position.set(0, TAG_Y, 0);
     addAll(parts.group, label);

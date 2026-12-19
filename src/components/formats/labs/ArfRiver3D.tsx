@@ -12,10 +12,10 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface ArfRiver3DProps {
-  max: number;
-  view: RiverView;
-  hint: string;
-  onPick: (key: RaftKey) => void;
+  readonly max: number;
+  readonly view: RiverView;
+  readonly hint: string;
+  readonly onPick: (key: RaftKey) => void;
 }
 
 const STAGE_H = 420;
@@ -27,8 +27,8 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
-const readRaft = (obj: THREE.Object3D): RaftKey | null => {
-  const k = obj.userData.raft;
+const readRaft = ({ userData }: THREE.Object3D): RaftKey | null => {
+  const k = userData.raft;
   return k === "ulu" || k === "ilir" ? k : null;
 };
 
@@ -73,8 +73,8 @@ export function ArfRiver3D({ max, view, hint, onPick }: ArfRiver3DProps) {
     stepRiver(rig, viewRef.current, hoverRef.current, elapsed);
     if (!rig) return;
     fitHall(rig, root, camera, domElement.clientWidth, domElement.clientHeight);
-    forEach(rig.rafts, (r) => {
-      if (r.key === hoverRef.current) r.tag.scale.multiplyScalar(HOVER_GROW);
+    forEach(rig.rafts, ({ key, tag }) => {
+      if (key === hoverRef.current) tag.scale.multiplyScalar(HOVER_GROW);
     });
   }, []);
 

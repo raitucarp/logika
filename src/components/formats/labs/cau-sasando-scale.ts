@@ -9,24 +9,24 @@ const TICKS = 34;
 
 /** The part of the number line in view: its centre and half its height. */
 export interface SasWindow {
-  mid: number;
-  half: number;
+  readonly mid: number;
+  readonly half: number;
 }
 
-export const yOf = (w: SasWindow, v: number) => SCALE.y0 + ((v - (w.mid - w.half)) / (2 * w.half)) * (SCALE.y1 - SCALE.y0);
+export const yOf = ({ mid, half }: SasWindow, v: number) => SCALE.y0 + ((v - (mid - half)) / (2 * half)) * (SCALE.y1 - SCALE.y0);
 /** Height of a share t of the view (0 bottom, 1 top). */
 export const yAt = (t: number) => SCALE.y0 + t * (SCALE.y1 - SCALE.y0);
 
 export interface ScaleRig {
-  ticks: THREE.Mesh[];
-  f: THREE.Group;
-  g: THREE.Group;
-  a: THREE.Group;
-  lub: THREE.Mesh;
-  glow: Record<"f" | "g" | "a" | "lub", THREE.MeshStandardMaterial[]>;
-  aMat: THREE.MeshStandardMaterial;
-  targets: THREE.Mesh[];
-  group: THREE.Group;
+  readonly ticks: THREE.Mesh[];
+  readonly f: THREE.Group;
+  readonly g: THREE.Group;
+  readonly a: THREE.Group;
+  readonly lub: THREE.Mesh;
+  readonly glow: Record<"f" | "g" | "a" | "lub", THREE.MeshStandardMaterial[]>;
+  readonly aMat: THREE.MeshStandardMaterial;
+  readonly targets: THREE.Mesh[];
+  readonly group: THREE.Group;
 }
 
 /** A pointer: a wedge on the scale's right edge pointing left at its value, with a hairline across the scale. */

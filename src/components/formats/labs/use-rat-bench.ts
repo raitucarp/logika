@@ -9,14 +9,14 @@ import type { BenchSpec } from "./rat-bench-scene";
 import type { RatWriters } from "./rat-text";
 
 interface BenchState {
-  setId: string;
-  sorted: boolean;
-  picked: number | null;
+  readonly setId: string;
+  readonly isSorted: boolean;
+  readonly picked: number | null;
 }
 
 /** The bench's state: which order of glasses, grouped on trays or not, and which glass was clicked. */
 export function useRatBench(config: RatBenchConfig, w: RatWriters) {
-  const [state, setState] = useState<BenchState>({ setId: config.sets[0]?.id ?? "", sorted: false, picked: null });
+  const [state, setState] = useState<BenchState>({ setId: config.sets[0]?.id ?? "", isSorted: false, picked: null });
   const set = find(config.sets, { id: state.setId }) ?? config.sets[0];
   const glasses = useMemo(() => set?.glasses ?? [], [set]);
   const layout = useMemo(() => benchLayout(glasses), [glasses]);
@@ -25,17 +25,17 @@ export function useRatBench(config: RatBenchConfig, w: RatWriters) {
     () => ({
       glasses,
       glassTags: map(glasses, (g) => w.stagePair(g)),
-      trayTags: map(layout.trays, (t) => w.stageValue(t.simplest)),
+      trayTags: map(layout.trays, ({ simplest }) => w.stageValue(simplest)),
     }),
     [glasses, layout, w]
   );
 
-  const chooseSet = (setId: string) => setState({ setId, sorted: false, picked: null });
-  const toggleSort = () => setState((s) => ({ ...s, sorted: !s.sorted }));
+  const chooseSet = (setId: string) => setState({ setId, isSorted: false, picked: null });
+  const toggleSort = () => setState((s) => ({ ...s, isSorted: !s.isSorted }));
   const pick = (i: number) => setState((s) => ({ ...s, picked: s.picked === i ? null : i }));
 
   const pickedSpot = state.picked === null ? null : layout.spots[state.picked];
-  const others = pickedSpot ? filter(layout.spots, (s, i) => s.key === pickedSpot.key && i !== state.picked) : [];
+  const others = pickedSpot ? filter(layout.spots, ({ key }, i) => key === pickedSpot.key && i !== state.picked) : [];
   const pickedLine = pickedSpot
     ? fill(size(others) > 0 ? config.pickedLine : config.aloneLine, {
         pair: w.pair(pickedSpot.pair),

@@ -16,8 +16,10 @@ import { arf } from "./ArithReflectionsLabs.styles";
  * ‖sacks, floats‖: other sets), yet both ride at the same depth on the gauge; a sack and a float together change
  * both records but not the depth.
  */
-export function ArfRiver3DCard({ config }: { config: ArfRiverConfig }) {
+export function ArfRiver3DCard({ config }: { readonly config: ArfRiverConfig }) {
   const st = useArfRiver(config);
+  const pairNote = st.isPaired ? <p className={arf.note()}><RichMathText text={config.pairNote} /></p> : null;
+  const planNote = st.planLine ? <p className={arf.note()}><RichMathText text={st.planLine} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -27,13 +29,13 @@ export function ArfRiver3DCard({ config }: { config: ArfRiverConfig }) {
       </div>
 
       <div className={arf.row()}>
-        <button type="button" onClick={st.addCrate} disabled={st.full.crate} className={lab.toggle({ active: true, className: "disabled:opacity-50" })}>
+        <button type="button" onClick={st.addCrate} disabled={st.isCrateFull} className={lab.toggle({ active: true, className: "disabled:opacity-50" })}>
           <Package className="mr-1 inline h-3.5 w-3.5" />{config.crateLabel}
         </button>
-        <button type="button" onClick={st.addFloat} disabled={st.full.float} className={lab.toggle({ className: "disabled:opacity-50" })}>
+        <button type="button" onClick={st.addFloat} disabled={st.isFloatFull} className={lab.toggle({ className: "disabled:opacity-50" })}>
           <LifeBuoy className="mr-1 inline h-3.5 w-3.5" />{config.floatLabel}
         </button>
-        <button type="button" onClick={st.addPair} disabled={st.full.pair} className={lab.toggle({ outlined: true, className: "disabled:opacity-50" })}>
+        <button type="button" onClick={st.addPair} disabled={st.isPairFull} className={lab.toggle({ outlined: true, className: "disabled:opacity-50" })}>
           <Plus className="mr-1 inline h-3.5 w-3.5" />{config.pairLabel}
         </button>
         <button type="button" onClick={st.reset} className={lab.toggle({ outlined: true })}>
@@ -54,8 +56,8 @@ export function ArfRiver3DCard({ config }: { config: ArfRiverConfig }) {
         <p className={arf.side({ who: "ilir", className: "text-sm leading-relaxed text-ink" })}><RichMathText text={st.ilirLine} /></p>
       </div>
       <p className={arf.verdict({ ok: true })}><RichMathText text={st.levelLine} /></p>
-      {st.paired && <p className={arf.note()}><RichMathText text={config.pairNote} /></p>}
-      {st.planLine && <p className={arf.note()}><RichMathText text={st.planLine} /></p>}
+      {pairNote}
+      {planNote}
     </section>
   );
 }

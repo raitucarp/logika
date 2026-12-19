@@ -16,8 +16,8 @@ import { cut } from "./CutsLabs.styles";
 const mk = (row: number, at: Frac | null, tone: CutMark["tone"]): CutMark | null => (at ? { row, at, text: fracText(at), tone } : null);
 
 /** The embedding p ↦ p_ℝ: the mark p itself stays dry, order is kept (the mark p tells p_ℝ and q_ℝ apart), sums are kept. */
-export function CutEmbedPanel({ words, levels, legend }: { words: CutEmbedWords; levels: CutLevel[]; legend: CutLegend }) {
-  const offered = filter(levels, (l) => includes(words.levels, l.id) && !l.value.surd);
+export function CutEmbedPanel({ words, levels, legend }: { readonly words: CutEmbedWords; readonly levels: CutLevel[]; readonly legend: CutLegend }) {
+  const offered = filter(levels, ({ id, value }) => includes(words.levels, id) && !value.surd);
   const [pId, setP] = useState(offered[0]?.id ?? "");
   const [qId, setQ] = useState(offered[1]?.id ?? offered[0]?.id ?? "");
   const pl = find(offered, { id: pId }) ?? offered[0];
@@ -40,6 +40,7 @@ export function CutEmbedPanel({ words, levels, legend }: { words: CutEmbedWords;
       ? fill(words.sameLine, { p: pt })
       : fill(words.lessLine, { p: fracText(lo), q: fracText(hi) });
 
+  const selfText = fill(words.selfLine, { p: pt, near: near ? fracText(near) : "" });
   return (
     <div className="space-y-4">
       <div className={cut.pickers()}>
@@ -48,7 +49,7 @@ export function CutEmbedPanel({ words, levels, legend }: { words: CutEmbedWords;
       </div>
       <div className={cut.board()}><CutLineSvg rows={rows} marks={marks} /></div>
       <CutLegendRow legend={legend} />
-      <p className={cut.step({ tone: "water" })}><RichMathText text={fill(words.selfLine, { p: pt, near: near ? fracText(near) : "" })} /></p>
+      <p className={cut.step({ tone: "water" })}><RichMathText text={selfText} /></p>
       <p className={cut.step({ tone: "gold" })}><RichMathText text={compare} /></p>
       <p className={cut.step()}><RichMathText text={fill(words.sumLine, { p: pt, q: qt, s: fracText(add(p, q)) })} /></p>
     </div>

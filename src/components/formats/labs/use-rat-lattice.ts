@@ -8,10 +8,10 @@ import { classIn, isPair, sameRatio, type RatPair } from "./rat-math";
 
 interface LatticeState {
   /** Up to two picked pairs: the first lights its class gold, the second is checked against it. */
-  picks: RatPair[];
+  readonly picks: RatPair[];
   /** The a of a clicked point on the forbidden row b = 0, if that was the last click. */
-  forbidden: number | null;
-  presetId: string | null;
+  readonly forbidden: number | null;
+  readonly presetId: string | null;
 }
 
 /** The lattice's state: which pairs were picked, the classes they light, and how the two compare. */
@@ -20,8 +20,8 @@ export function useRatLattice(config: RatLatticeConfig) {
   const win = { min: -config.size, max: config.size };
   const [first, second] = state.picks;
   const firstClass = first ? classIn(first, win) : [];
-  const same = first && second ? sameRatio(first, second) : null;
-  const secondClass = second && !same ? classIn(second, win) : [];
+  const isSame = first && second ? sameRatio(first, second) : null;
+  const secondClass = second && !isSame ? classIn(second, win) : [];
 
   const click = (p: RatPair) =>
     setState((s) =>
@@ -39,7 +39,7 @@ export function useRatLattice(config: RatLatticeConfig) {
   const clear = () => setState({ picks: [], forbidden: null, presetId: null });
   const preset = state.presetId ? find(config.presets, { id: state.presetId }) : undefined;
 
-  return { ...state, win, first, second, firstClass, secondClass, same, preset, click, choosePreset, clear };
+  return { ...state, win, first, second, firstClass, secondClass, isSame, preset, click, choosePreset, clear };
 }
 
 export type RatLattice = ReturnType<typeof useRatLattice>;

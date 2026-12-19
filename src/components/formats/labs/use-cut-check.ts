@@ -22,12 +22,12 @@ export function useCutCheck(config: CutCheckConfig) {
   const focus: CutFocus =
     picked ??
     match(result)
-      .when((r) => !r.one.ok, () => "one" as const)
-      .when((r) => !r.two.ok, () => "two" as const)
+      .when(({ one }) => !one.isOk, () => "one" as const)
+      .when(({ two }) => !two.isOk, () => "two" as const)
       .otherwise(() => "three" as const);
   const probe = parseFrac(probeText);
-  const probeState = match({ probe, typed: probeText.trim() !== "" })
-    .with({ typed: false }, () => null)
+  const probeState = match({ probe, hasText: probeText.trim() !== "" })
+    .with({ hasText: false }, () => null)
     .with({ probe: null }, () => ({ kind: "bad" as const, q: null, up: null }))
     .otherwise(({ probe: q }) => {
       if (!q) return null;

@@ -3,19 +3,19 @@ import { writeInt } from "./fld-math";
 
 /** A representative ⟨a, b⟩ of an integer [a, b]: two natural numbers, read a − b. */
 export interface FldSlip {
-  a: number;
-  b: number;
+  readonly a: number;
+  readonly b: number;
 }
 
 /** [a, b] + [c, d] = [a + c, b + d] and [a, b] × [c, d] = [ac + bd, ad + bc]. */
-export const addSlips = (x: FldSlip, y: FldSlip): FldSlip => ({ a: x.a + y.a, b: x.b + y.b });
-export const mulSlips = (x: FldSlip, y: FldSlip): FldSlip => ({ a: x.a * y.a + x.b * y.b, b: x.a * y.b + x.b * y.a });
+export const addSlips = ({ a, b }: FldSlip, y: FldSlip): FldSlip => ({ a: a + y.a, b: b + y.b });
+export const mulSlips = ({ a, b }: FldSlip, y: FldSlip): FldSlip => ({ a: a * y.a + b * y.b, b: a * y.b + b * y.a });
 /** ⟨a, b⟩ ∼ ⟨c, d⟩ iff a + d = c + b. */
-export const sameClass = (x: FldSlip, y: FldSlip) => x.a + y.b === y.a + x.b;
+export const sameClass = ({ a, b }: FldSlip, y: FldSlip) => a + y.b === y.a + b;
 /** The integer a slip stands for, used only to name its class. */
-export const valueOf = (x: FldSlip) => x.a - x.b;
+export const valueOf = ({ a, b }: FldSlip) => a - b;
 /** Another representative of the same class: one more on each side. */
-export const shifted = (x: FldSlip): FldSlip => ({ a: x.a + 1, b: x.b + 1 });
+export const shifted = ({ a, b }: FldSlip): FldSlip => ({ a: a + 1, b: b + 1 });
 
 /**
  * Every number the three proofs of the source need, from i = [a₁, b₁], j = [a₂, b₂], k = [a₃, b₃]:

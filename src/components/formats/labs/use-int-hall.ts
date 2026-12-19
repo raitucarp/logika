@@ -10,11 +10,11 @@ import type { HallView } from "./int-hall-motion";
 
 interface HallState {
   /** Index of the next slip of the day's queue. */
-  idx: number;
+  readonly idx: number;
   /** A slip written by hand with the steppers (it replaces the queue's slip on the table). */
-  draft: IntSlip | null;
-  filed: IntBoatSlip[];
-  picked: number | null;
+  readonly draft: IntSlip | null;
+  readonly filed: IntBoatSlip[];
+  readonly picked: number | null;
 }
 
 const START: HallState = { idx: 0, draft: null, filed: [], picked: null };
@@ -63,6 +63,6 @@ export function useIntHall(config: IntHallConfig) {
     return fill(config.pickedLine, { box, balance: signed(d, true), list });
   }, [state.picked, state.filed, config]);
 
-  const done = !state.draft && state.idx >= countOf(config.queue);
-  return { current, view, filedLine, pickedLine, done, file, setField, pick, reset };
+  const isDone = !state.draft && state.idx >= countOf(config.queue);
+  return { current, view, filedLine, pickedLine, isDone, file, setField, pick, reset };
 }

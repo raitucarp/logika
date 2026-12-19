@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { forEach, times } from "lodash-es";
+import { match } from "ts-pattern";
 import { BOX, CRATE, RACK_TOP, RACK_Z, TABLE, boxX } from "./int-hall-layout";
 
 export const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
@@ -72,8 +73,12 @@ export function makeRack(max: number) {
 export function makeBox(d: number) {
   const g = new THREE.Group();
   const wood = plain(0xc9a46a, 0.7);
+  const bandColor = match(Math.sign(d))
+    .with(-1, () => CRATE_TONE.out)
+    .with(1, () => CRATE_TONE.in)
+    .otherwise(() => 0xd9a520);
   const band = new THREE.MeshStandardMaterial({
-    color: d < 0 ? CRATE_TONE.out : d > 0 ? CRATE_TONE.in : 0xd9a520, roughness: 0.5, emissive: 0xffc04d, emissiveIntensity: 0,
+    color: bandColor, roughness: 0.5, emissive: 0xffc04d, emissiveIntensity: 0,
   });
   const { w, h, d: depth } = BOX;
   const walls = [

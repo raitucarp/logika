@@ -11,11 +11,11 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface IntHall3DProps {
-  max: number;
-  words: HallWords;
-  view: HallView;
-  hint: string;
-  onPick: (balance: number) => void;
+  readonly max: number;
+  readonly words: HallWords;
+  readonly view: HallView;
+  readonly hint: string;
+  readonly onPick: (balance: number) => void;
 }
 
 const STAGE_H = 440;
@@ -45,7 +45,7 @@ export function IntHall3D({ max, words, view, hint, onPick }: IntHall3DProps) {
         camera,
         targets: map(rigRef.current.boxes, "hit"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.balance === "number" ? (obj.userData.balance as number) : null),
+        readKey: ({ userData: { balance } }: THREE.Object3D) => (typeof balance === "number" ? balance : null),
         onHover: (key) => { hoverRef.current = key; },
         onPick: (key) => onPickRef.current(key),
       });
@@ -67,7 +67,7 @@ export function IntHall3D({ max, words, view, hint, onPick }: IntHall3DProps) {
     stepHall(rig, viewRef.current, hoverRef.current, elapsed);
     if (!rig) return;
     fitHall(rig, root, camera, domElement.clientWidth, domElement.clientHeight);
-    const lit = find(rig.boxes, (b) => b.d === hoverRef.current || b.d === viewRef.current.picked);
+    const lit = find(rig.boxes, ({ d }) => d === hoverRef.current || d === viewRef.current.picked);
     if (lit) lit.tag.scale.multiplyScalar(HOVER_GROW);
   }, []);
 

@@ -8,22 +8,22 @@ import { resultOf } from "./int-calc-tex";
 
 /** One computation the learner made: the two slips used and the operation. */
 export interface IntLogRow {
-  op: IntOpId;
-  x: IntSlip;
-  y: IntSlip;
+  readonly op: IntOpId;
+  readonly x: IntSlip;
+  readonly y: IntSlip;
 }
 
 export type IntSide = "x" | "y";
 export type IntField = keyof IntSlip;
 
 interface CalcState {
-  op: IntOpId;
-  x: IntSlip;
-  y: IntSlip;
-  m: number;
-  n: number;
+  readonly op: IntOpId;
+  readonly x: IntSlip;
+  readonly y: IntSlip;
+  readonly m: number;
+  readonly n: number;
   /** Newest first. */
-  log: IntLogRow[];
+  readonly log: IntLogRow[];
 }
 
 const LOG_ROWS = 6;
@@ -36,10 +36,10 @@ export function steadiness(log: IntLogRow[]) {
   const [now, before] = log;
   if (!now || !before || now.op !== before.op) return { kind: "none" as const };
   if (!sameBox(now.x, before.x) || !sameBox(now.y, before.y)) return { kind: "changed" as const, now, before };
-  const agree = now.op === "leq"
+  const isAgreed = now.op === "leq"
     ? leqSlips(now.x, now.y) === leqSlips(before.x, before.y)
     : sameBox(resultOf(now.op, now.x, now.y), resultOf(before.op, before.x, before.y));
-  return { kind: agree ? ("steady" as const) : ("broken" as const), now, before };
+  return { kind: isAgreed ? ("steady" as const) : ("broken" as const), now, before };
 }
 
 /** The box calculator's state: the operation, slips X and Y, the embed tab's m and n, and the log of results. */

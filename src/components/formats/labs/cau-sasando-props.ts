@@ -52,12 +52,12 @@ const stringAngle = (i: number) => -1.2 + (2.4 * i) / (STRINGS - 1);
 const around = (a: number, r: number, y: number) => new THREE.Vector3(r * Math.sin(a), y, r * Math.cos(a));
 
 export interface SasandoRig {
-  group: THREE.Group;
+  readonly group: THREE.Group;
   /** The middle string, the one Ita is tuning: it shivers while the two tunings still beat. */
-  active: THREE.Mesh;
-  peg: THREE.Group;
-  glow: Record<"sasando" | "peg", THREE.MeshStandardMaterial[]>;
-  targets: THREE.Mesh[];
+  readonly active: THREE.Mesh;
+  readonly peg: THREE.Group;
+  readonly glow: Record<"sasando" | "peg", THREE.MeshStandardMaterial[]>;
+  readonly targets: THREE.Mesh[];
 }
 
 /**

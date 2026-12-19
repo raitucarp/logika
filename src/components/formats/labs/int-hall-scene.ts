@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { map, times } from "lodash-es";
+import { match } from "ts-pattern";
 import { addAll } from "@/lib/three-add";
 import { fill } from "./inv-math";
 import { signed } from "./int-math";
@@ -13,33 +14,33 @@ import { makeTag } from "./int-hall-tag";
 
 /** The words drawn on the stage (slot `{{n}}` of the stack tags: the number of crates). */
 export interface HallWords {
-  stageIn: string;
-  stageOut: string;
-  sumi: string;
-  wahyu: string;
+  readonly stageIn: string;
+  readonly stageOut: string;
+  readonly sumi: string;
+  readonly wahyu: string;
 }
 
 export interface HallBoxRig {
-  d: number;
-  band: THREE.MeshStandardMaterial;
-  hit: THREE.Mesh;
-  tag: THREE.Sprite;
-  cards: THREE.Group[];
-  curves: THREE.QuadraticBezierCurve3[];
+  readonly d: number;
+  readonly band: THREE.MeshStandardMaterial;
+  readonly hit: THREE.Mesh;
+  readonly tag: THREE.Sprite;
+  readonly cards: THREE.Group[];
+  readonly curves: THREE.QuadraticBezierCurve3[];
   /** Flight progress of each card, 0 (on the table) → 1 (in the box). */
-  p: number[];
+  readonly p: number[];
   /** How many cards the box shows now. */
   shown: number;
 }
 
 export interface HallRig {
-  words: HallWords;
-  crates: { in: THREE.Group[]; out: THREE.Group[] };
-  slip: THREE.Group;
-  tags: { in: THREE.Sprite; out: THREE.Sprite; slip: THREE.Sprite };
-  boxes: HallBoxRig[];
-  labels: THREE.Sprite[];
-  bounds: THREE.Box3;
+  readonly words: HallWords;
+  readonly crates: { in: THREE.Group[]; out: THREE.Group[] };
+  readonly slip: THREE.Group;
+  readonly tags: { in: THREE.Sprite; out: THREE.Sprite; slip: THREE.Sprite };
+  readonly boxes: HallBoxRig[];
+  readonly labels: THREE.Sprite[];
+  readonly bounds: THREE.Box3;
   /** Key of the slip on the table, so a new slip pops in. */
   slipKey: string;
   slipPop: number;
@@ -69,7 +70,11 @@ export function buildHallScene(scene: THREE.Scene, root: THREE.Group, max: numbe
     const parts = makeBox(d);
     const tag = makeTag(signed(d, true), TAG_BG.box);
     tag.position.copy(boxTagAt(d));
-    const cards = makeCardPool(BOX_CAP, d < 0 ? 0xfbe9e2 : d > 0 ? 0xe6f0f8 : 0xfbf3da);
+    const cardColor = match(Math.sign(d))
+      .with(-1, () => 0xfbe9e2)
+      .with(1, () => 0xe6f0f8)
+      .otherwise(() => 0xfbf3da);
+    const cards = makeCardPool(BOX_CAP, cardColor);
     cards.forEach((c) => { c.visible = false; });
     addAll(root, parts.group, tag, ...cards);
     return { d, band: parts.band, hit: parts.hit, tag, cards, curves: times(BOX_CAP, (i) => flightCurve(d, i)), p: times(BOX_CAP, () => 1), shown: 0 };
@@ -93,7 +98,7 @@ export function buildHallScene(scene: THREE.Scene, root: THREE.Group, max: numbe
     { tag: makeTag(words.sumi, TAG_BG.name), at: new THREE.Vector3(sx, 0.02, SUMI_Z + 0.42) },
     { tag: makeTag(words.wahyu, TAG_BG.name), at: new THREE.Vector3(WAHYU_AT.x, 0.02, WAHYU_AT.z + 0.4) },
   ];
-  names.forEach((n) => n.tag.position.copy(n.at));
+  names.forEach(({ tag, at }) => tag.position.copy(at));
   addAll(root, slip, tags.in, tags.out, tags.slip, makeSumi(sx, SUMI_Z), makeWahyu(WAHYU_AT), ...map(names, "tag"));
 
   const labels = [...map(boxes, "tag"), tags.in, tags.out, tags.slip, ...map(names, "tag")];

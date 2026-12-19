@@ -15,30 +15,41 @@ import { lab } from "./lab.styles";
 import { rat } from "./RationalsLabs.styles";
 
 /** One side of the calculator: which class (by its simplest member) and which representative ⟨ka, kb⟩ of it. */
-function SidePicker({ config, blend, side, w }: { config: RatBlendConfig; blend: RatBlend; side: RatSide; w: RatWriters }) {
+function SidePicker({ config, blend, side, w }: { readonly config: RatBlendConfig; readonly blend: RatBlend; readonly side: RatSide; readonly w: RatWriters }) {
   const pick = blend.sides[side];
   const tone = side === "first" ? "gold" : "teal";
   const base = find(config.classes, { id: pick.classId })?.pair ?? { a: 0, b: 1 };
+  const sideLabel = side === "first" ? config.firstLabel : config.secondLabel;
+  const teaStyle: React.CSSProperties = { backgroundColor: teaHex(base) };
+  const teaSwatch = pourable(base) ? <span className={rat.swatch()} style={teaStyle} /> : null;
+  const classButtons = map(config.classes, ({ id, label }) => {
+    const chooseThisClass = () => blend.chooseClass(side, id);
+    return (
+      <button key={id} type="button" onClick={chooseThisClass} className={lab.toggle({ active: id === pick.classId, outlined: true })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const factorButtons = map(config.factors, (k) => {
+    const chooseThisFactor = () => blend.chooseFactor(side, k);
+    return (
+      <button key={k} type="button" onClick={chooseThisFactor} className={lab.toggle({ active: k === pick.k, outlined: true, shape: "tile", className: "px-2.5" })}>
+        {w.stagePair(scaled(base, k))}
+      </button>
+    );
+  });
   return (
     <div className={rat.side()}>
       <div className={rat.sideHead({ tone })}>
-        <span>{side === "first" ? config.firstLabel : config.secondLabel}</span>
-        {pourable(base) && <span className={rat.swatch()} style={{ backgroundColor: teaHex(base) }} />}
+        <span>{sideLabel}</span>
+        {teaSwatch}
       </div>
       <div className={rat.row()}>
-        {map(config.classes, (c) => (
-          <button key={c.id} type="button" onClick={() => blend.chooseClass(side, c.id)} className={lab.toggle({ active: c.id === pick.classId, outlined: true })}>
-            <RichMathText text={c.label} />
-          </button>
-        ))}
+        {classButtons}
       </div>
       <span className={rat.label()}>{config.repLabel}</span>
       <div className={rat.row()}>
-        {map(config.factors, (k) => (
-          <button key={k} type="button" onClick={() => blend.chooseFactor(side, k)} className={lab.toggle({ active: k === pick.k, outlined: true, shape: "tile", className: "px-2.5" })}>
-            {w.stagePair(scaled(base, k))}
-          </button>
-        ))}
+        {factorButtons}
       </div>
     </div>
   );
@@ -49,13 +60,32 @@ function SidePicker({ config, blend, side, w }: { config: RatBlendConfig; blend:
  * product [ac, bd] and the order (by the sign of s − r) are computed from the representatives, and the history
  * shows the result's class staying put when a representative is swapped. The second tab embeds ℤ as [i, 1].
  */
-export function RatBlendCard({ config, w }: { config: RatBlendConfig; w: RatWriters }) {
+export function RatBlendCard({ config, w }: { readonly config: RatBlendConfig; readonly w: RatWriters }) {
   const blend = useRatBlend(config);
   const tabs: { id: RatBlendTab; label: string }[] = [
     { id: "ops", label: config.opsTab },
     { id: "embed", label: config.embedTab },
   ];
 
+  const tabButtons = map(tabs, ({ id, label }) => {
+    const chooseTab = () => blend.setTab(id);
+    return (
+      <button key={id} type="button" onClick={chooseTab} className={lab.segmentItem({ active: id === blend.tab })}>
+        {label}
+      </button>
+    );
+  });
+  const tabBody = blend.tab === "ops" ? (
+    <div className={rat.layout()}>
+      <div className="min-w-0 space-y-3">
+        <SidePicker config={config} blend={blend} side="first" w={w} />
+        <SidePicker config={config} blend={blend} side="second" w={w} />
+      </div>
+      <RatBlendOps config={config} blend={blend} w={w} />
+    </div>
+  ) : (
+    <RatEmbedPanel config={config} blend={blend} w={w} />
+  );
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -65,24 +95,10 @@ export function RatBlendCard({ config, w }: { config: RatBlendConfig; w: RatWrit
       </div>
 
       <div className={lab.segment({ className: "w-fit" })}>
-        {map(tabs, (t) => (
-          <button key={t.id} type="button" onClick={() => blend.setTab(t.id)} className={lab.segmentItem({ active: t.id === blend.tab })}>
-            {t.label}
-          </button>
-        ))}
+        {tabButtons}
       </div>
 
-      {blend.tab === "ops" ? (
-        <div className={rat.layout()}>
-          <div className="min-w-0 space-y-3">
-            <SidePicker config={config} blend={blend} side="first" w={w} />
-            <SidePicker config={config} blend={blend} side="second" w={w} />
-          </div>
-          <RatBlendOps config={config} blend={blend} w={w} />
-        </div>
-      ) : (
-        <RatEmbedPanel config={config} blend={blend} w={w} />
-      )}
+      {tabBody}
     </section>
   );
 }

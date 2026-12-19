@@ -22,7 +22,7 @@ import { cut } from "./CutsLabs.styles";
  * Lab 1 · Nenek Hadija's three tests: propose a set of marks on the gauge by a rule, and see whether it is a cut
  * (non-empty and proper, initial, no maximum), each failure with a concrete witness; type a fraction to probe it.
  */
-export function CutCheckCard({ config }: { config: CutCheckConfig }) {
+export function CutCheckCard({ config }: { readonly config: CutCheckConfig }) {
   const chk = useCutCheck(config);
   const { rule, result, probeState } = chk;
   const marks = checkMarks(result, chk.focus, probeState?.q ?? null);
@@ -31,11 +31,35 @@ export function CutCheckCard({ config }: { config: CutCheckConfig }) {
   const probeLine = match(probeState)
     .with(null, () => null)
     .with({ kind: "bad" }, () => config.probeBad)
-    .with({ kind: "out" }, (s) => fill(config.probeOut, { q: ft(s.q) }))
-    .with({ kind: "top" }, (s) => fill(config.probeTop, { q: ft(s.q) }))
-    .with({ kind: "in" }, (s) => fill(config.probeIn, { q: ft(s.q), bigger: ft(s.up) }))
+    .with({ kind: "out" }, ({ q }) => fill(config.probeOut, { q: ft(q) }))
+    .with({ kind: "top" }, ({ q }) => fill(config.probeTop, { q: ft(q) }))
+    .with({ kind: "in" }, ({ q, up }) => fill(config.probeIn, { q: ft(q), bigger: ft(up) }))
     .exhaustive();
 
+  const ruleButtons = map(config.rules, ({ id, label }) => {
+    const chooseRule = () => chk.pickRule(id);
+    return (
+      <button key={id} type="button" onClick={chooseRule} className={lab.toggle({ active: id === rule?.id, outlined: true })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const ruleSet = rule ? <div className={cut.texBox()}><MathTex tex={rule.setTex} /></div> : null;
+  const ruleNote = rule ? <p className={cut.note()}><RichMathText text={rule.note} /></p> : null;
+  const changeProbe = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => chk.typeProbe(target.value);
+  const probeTone = match(probeState?.kind)
+    .with("in", () => "water" as const)
+    .with("bad", () => "plain" as const)
+    .otherwise(() => "warn" as const);
+  const probeClassName = cut.step({ tone: probeTone });
+  const squareNote = square ? <> <RichMathText text={fill(config.squareLine, { q: ft(probeState?.q), qq: ft(square.qq), n: square.n, rel: square.rel })} /></> : null;
+  const probeNote = probeLine ? (
+    <p className={probeClassName}>
+      <RichMathText text={probeLine} />
+      {squareNote}
+    </p>
+  ) : null;
+  const verdictText = fill(result.isCut ? config.verdictCut : config.verdictNot, { set: config.setName });
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -47,15 +71,11 @@ export function CutCheckCard({ config }: { config: CutCheckConfig }) {
       <div className="space-y-2">
         <span className={lab.label({ size: "xs", caps: true })}>{config.presetsLabel}</span>
         <div className={cut.row()}>
-          {map(config.rules, (r) => (
-            <button key={r.id} type="button" onClick={() => chk.pickRule(r.id)} className={lab.toggle({ active: r.id === rule?.id, outlined: true })}>
-              <RichMathText text={r.label} />
-            </button>
-          ))}
+          {ruleButtons}
         </div>
       </div>
-      {rule && <div className={cut.texBox()}><MathTex tex={rule.setTex} /></div>}
-      {rule && <p className={cut.note()}><RichMathText text={rule.note} /></p>}
+      {ruleSet}
+      {ruleNote}
 
       <div className={cut.board()}>
         <CutLineSvg rows={[{ name: config.setName, set: chk.set, tone: "water" }]} marks={marks} />
@@ -68,18 +88,13 @@ export function CutCheckCard({ config }: { config: CutCheckConfig }) {
       <div className={cut.entryRow()}>
         <label className="inline-flex items-center gap-2">
           <span className={lab.label()}>{config.probeLabel}</span>
-          <input type="text" inputMode="text" value={chk.probeText} placeholder={config.probePlaceholder} onChange={(e) => chk.typeProbe(e.target.value)} className={cut.entry()} />
+          <input type="text" inputMode="text" value={chk.probeText} placeholder={config.probePlaceholder} onChange={changeProbe} className={cut.entry()} />
         </label>
       </div>
-      {probeLine && (
-        <p className={cut.step({ tone: probeState?.kind === "in" ? "water" : probeState?.kind === "bad" ? "plain" : "warn" })}>
-          <RichMathText text={probeLine} />
-          {square && <> <RichMathText text={fill(config.squareLine, { q: ft(probeState?.q), qq: ft(square.qq), n: square.n, rel: square.rel })} /></>}
-        </p>
-      )}
+      {probeNote}
 
       <p className={cut.verdict({ ok: result.isCut })}>
-        <RichMathText text={fill(result.isCut ? config.verdictCut : config.verdictNot, { set: config.setName })} />
+        <RichMathText text={verdictText} />
       </p>
     </section>
   );

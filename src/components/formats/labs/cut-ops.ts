@@ -16,7 +16,7 @@ export const highest = (xs: Real[]): Real | null => maxBy(xs, approxReal) ?? nul
 export function samples(r: Real, count = 4): Frac[] {
   const top = Math.ceil(approxReal(r) * 10);
   const tries = map([5, 1, 3, 10, 15, 20], (s) => frac(top - s, 10));
-  return uniqBy(filter(tries, (t) => under(t, r)), (t) => `${t.p}/${t.q}`).slice(0, count);
+  return uniqBy(filter(tries, (t) => under(t, r)), ({ p, q }) => `${p}/${q}`).slice(0, count);
 }
 
 /** α + β: the member t taken apart as p + q with p under a and q under b. */

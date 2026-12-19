@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { filter, flatMap, forEach, map, toPairs } from "lodash-es";
+import { match } from "ts-pattern";
 import { fitCamera, sizeLabels, worldCorners } from "./zig-three-fit";
 import type { BenchKey } from "./rln-bench-props";
 import type { BenchRig } from "./rln-bench-scene";
@@ -14,18 +15,30 @@ const labelPx = (width: number) => (width < 520 ? 13 : 15);
 const TAG_PER_EM = 1 / 0.7;
 const ease = (x: number) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
 
+interface BenchView {
+  readonly hovered: BenchKey | null;
+  readonly picked: BenchKey | null;
+}
+
+/** How strongly a part glows: pointed at, picked, or neither. */
+const glowOf = (key: string, { hovered, picked }: BenchView) =>
+  match(key)
+    .when((k) => k === hovered, () => 0.55)
+    .when((k) => k === picked, () => 0.32)
+    .otherwise(() => 0);
+
 /** Hover glows brighter than a pick; the two panels are lowered onto the floor one after the other. */
-export function stepBench(rig: BenchRig | null, view: { hovered: BenchKey | null; picked: BenchKey | null }, elapsed: number) {
+export function stepBench(rig: BenchRig | null, view: BenchView, elapsed: number) {
   if (!rig) return;
   forEach(toPairs(rig.glow), ([key, mats]) => {
-    const on = key === view.hovered ? 0.55 : key === view.picked ? 0.32 : 0;
+    const on = glowOf(key, view);
     forEach(mats, (m) => {
       m.emissive.setHex(GLOW);
       m.emissiveIntensity = on;
     });
   });
-  forEach(rig.drops, (g, i) => {
-    g.position.y = 0.7 * (1 - ease((elapsed - 0.15 - i * 0.45) / 0.6));
+  forEach(rig.drops, ({ position }, i) => {
+    position.y = 0.7 * (1 - ease((elapsed - 0.15 - i * 0.45) / 0.6));
   });
 }
 
@@ -45,9 +58,10 @@ export function fitBench(rig: BenchRig, root: THREE.Group, camera: THREE.Perspec
   const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
   const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
   const tagH = (em * TAG_PER_EM) / pxPerUnit;
-  const extents = flatMap(filter(rig.labels, (s) => s.visible), (s) => {
+  const extents = flatMap(filter(rig.labels, ({ visible }) => visible), (s) => {
     const at = s.getWorldPosition(new THREE.Vector3());
-    const halfW = (tagH * (s.userData.aspect as number)) / 2;
+    const { aspect = 1 }: { aspect?: number } = s.userData;
+    const halfW = (tagH * aspect) / 2;
     return map([[-1, -1], [1, -1], [-1, 1], [1, 1]], ([i, j]) => at.clone().addScaledVector(right, i * halfW).addScaledVector(up, (j * tagH) / 2));
   });
   fitCamera(camera, [...box, ...extents], VIEW_DIR, MARGIN);

@@ -12,20 +12,20 @@ import { layerTex, nodeTex } from "./arf-tex";
 import { arf } from "./ArithReflectionsLabs.styles";
 
 export interface ArfLayerView {
-  node: ArfNode;
-  kind: "nat" | "int" | "rat" | "real" | "pair" | "set" | "empty";
-  depth: number;
-  kids: ArfChildren;
-  opened: number | null;
+  readonly node: ArfNode;
+  readonly kind: "nat" | "int" | "rat" | "real" | "pair" | "set" | "empty";
+  readonly depth: number;
+  readonly kids: ArfChildren;
+  readonly opened: number | null;
 }
 
 interface ArfUnwrapLayerProps {
-  layer: ArfLayerView;
-  k: number;
-  def: ArfPairDef;
-  config: ArfUnwrapConfig;
-  tex: ArfTex;
-  onOpen: (k: number, i: number) => void;
+  readonly layer: ArfLayerView;
+  readonly k: number;
+  readonly def: ArfPairDef;
+  readonly config: ArfUnwrapConfig;
+  readonly tex: ArfTex;
+  readonly onOpen: (k: number, i: number) => void;
 }
 
 /** The colour of a layer's stripe: numbers, pairs, plain sets, and the naturals at the bottom. */
@@ -42,31 +42,41 @@ const toneOf = (kind: ArfLayerView["kind"]) =>
  */
 export function ArfUnwrapLayer({ layer, k, def, config, tex, onOpen }: ArfUnwrapLayerProps) {
   const { kids } = layer;
+  const depthClassName = arf.depth({ tone: layer.depth === 0 ? "teal" : "plain" });
+  const depthText = layer.depth === 0 ? "ℕ" : repeat("{", layer.depth);
+  const memberChips = map(kids.items, (m, i) => {
+    const openMember = () => onOpen(k, i);
+    return (
+      <button key={i} type="button" onClick={openMember} className={arf.chip({ active: layer.opened === i })}>
+        <MathTex tex={nodeTex(m, tex, def)} />
+      </button>
+    );
+  });
+  const moreNote = kids.hasMore ? <span className={arf.stepHead()}>{config.moreNote}</span> : null;
+  const membersBox = kids.items.length > 0 ? (
+    <div className="space-y-1.5">
+      <span className={arf.stepHead()}>{config.membersLabel}</span>
+      <div className={arf.row()}>
+        {memberChips}
+        {moreNote}
+      </div>
+    </div>
+  ) : null;
+  const bottomNote = layer.kind === "nat" ? <p className={arf.verdict({ ok: true })}><RichMathText text={config.bottomNote} /></p> : null;
+  const emptyNote = layer.kind === "empty" ? <p className={arf.verdict({ ok: true })}><RichMathText text={config.emptyNote} /></p> : null;
   return (
     <div className={arf.layer({ tone: toneOf(layer.kind) })}>
       <div className={arf.layerHead()}>
         <span>{fill(config.layerHead, { k: k + 1, d: layer.depth })}</span>
-        <span className={arf.depth({ tone: layer.depth === 0 ? "teal" : "plain" })} aria-hidden>
-          {layer.depth === 0 ? "ℕ" : repeat("{", layer.depth)}
+        <span className={depthClassName} aria-hidden>
+          {depthText}
         </span>
       </div>
       <p className={arf.kind()}><RichMathText text={config.kinds[layer.kind]} /></p>
       <div className={arf.texBox()}><MathTex tex={layerTex(layer.node, def, tex)} /></div>
-      {kids.items.length > 0 && (
-        <div className="space-y-1.5">
-          <span className={arf.stepHead()}>{config.membersLabel}</span>
-          <div className={arf.row()}>
-            {map(kids.items, (m, i) => (
-              <button key={i} type="button" onClick={() => onOpen(k, i)} className={arf.chip({ active: layer.opened === i })}>
-                <MathTex tex={nodeTex(m, tex, def)} />
-              </button>
-            ))}
-            {kids.more && <span className={arf.stepHead()}>{config.moreNote}</span>}
-          </div>
-        </div>
-      )}
-      {layer.kind === "nat" && <p className={arf.verdict({ ok: true })}><RichMathText text={config.bottomNote} /></p>}
-      {layer.kind === "empty" && <p className={arf.verdict({ ok: true })}><RichMathText text={config.emptyNote} /></p>}
+      {membersBox}
+      {bottomNote}
+      {emptyNote}
     </div>
   );
 }

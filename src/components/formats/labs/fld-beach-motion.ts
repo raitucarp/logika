@@ -1,14 +1,15 @@
 import * as THREE from "three";
 import { forEach } from "lodash-es";
+import { match } from "ts-pattern";
 import { CLOTH, CLOTH_LOW, FLAG_TONES, waveCloth, type FlagTone } from "./fld-beach-flags";
 import type { BeachRig } from "./fld-beach-scene";
 
 /** What the beach shows this frame: each flag's tone, which inspection is running, the picked and hovered flags. */
 export interface BeachView {
-  tones: FlagTone[];
-  run: number;
-  picked: number | null;
-  hovered: number | null;
+  readonly tones: FlagTone[];
+  readonly run: number;
+  readonly picked: number | null;
+  readonly hovered: number | null;
 }
 
 const EASE = 0.12;
@@ -32,8 +33,8 @@ export function stepBeach(rig: BeachRig | null, view: BeachView, elapsed: number
   const since = elapsed - rig.runAt;
   forEach(rig.flags, (f, i) => {
     const tone = view.tones[i] ?? "idle";
-    const up = tone !== "idle" && since > FIRST + i * STAGGER;
-    f.raise = ease(f.raise, up ? 1 : 0);
+    const isUp = tone !== "idle" && since > FIRST + i * STAGGER;
+    f.raise = ease(f.raise, isUp ? 1 : 0);
     const top = f.pole - 0.14;
     f.cloth.position.y = CLOTH_LOW + (top - CLOTH_LOW) * f.raise;
     const shown: FlagTone = f.raise > 0.85 ? tone : "idle";
@@ -41,12 +42,16 @@ export function stepBeach(rig: BeachRig | null, view: BeachView, elapsed: number
     forEach(FLAG_TONES, (t) => {
       f.tags[t].visible = t === shown;
     });
-    const hovered = view.hovered === i;
-    const picked = view.picked === i;
-    f.glow = ease(f.glow, picked ? 1 : hovered ? 0.75 : 0);
-    (f.ring.material as { opacity: number }).opacity = f.glow;
-    f.clothMat.emissiveIntensity = hovered ? 0.18 : 0;
-    f.cloth.scale.setScalar(ease(f.cloth.scale.x, hovered || picked ? 1.15 : 1));
+    const isHovered = view.hovered === i;
+    const isPicked = view.picked === i;
+    const glowGoal = match({ isPicked, isHovered })
+      .with({ isPicked: true }, () => 1)
+      .with({ isHovered: true }, () => 0.75)
+      .otherwise(() => 0);
+    f.glow = ease(f.glow, glowGoal);
+    f.ring.material.opacity = f.glow;
+    f.clothMat.emissiveIntensity = isHovered ? 0.18 : 0;
+    f.cloth.scale.setScalar(ease(f.cloth.scale.x, isHovered || isPicked ? 1.15 : 1));
     waveCloth(f, elapsed, i * 0.7);
   });
 }

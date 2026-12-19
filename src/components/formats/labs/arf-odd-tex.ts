@@ -4,7 +4,7 @@ import { intN, num, ratN } from "./arf-sets";
 import { layerTex, numTex } from "./arf-tex";
 import { ratAdd, ratLeq, ratMul, ratOf } from "./arf-twin-math";
 
-const leq = (ok: boolean) => (ok ? "\\leq" : "\\nleq");
+const leq = (isOk: boolean) => (isOk ? "\\leq" : "\\nleq");
 
 /** The four objects that stand for the natural n: n, n_ℤ, n_ℚ, n_ℝ (built with the ordinary pairs). */
 export const zerosTex = (tex: ArfTex, n: number) => [
@@ -19,10 +19,10 @@ export function embedTex(tex: ArfTex, m: number, n: number) {
   const z = (k: number | string) => fill(tex.intName, { n: k });
   const q = (k: number | string) => fill(tex.ratName, { n: k });
   const rc = (a: string, b: string) => fill(tex.ratClass, { a, b });
-  const value = (r: { a: number; b: number }) => `${rc(z(r.a), z(r.b))} = ${numTex(ratN(r.a, r.b), tex)}`;
+  const value = (r: { readonly a: number; readonly b: number }) => `${rc(z(r.a), z(r.b))} = ${numTex(ratN(r.a, r.b), tex)}`;
   const lhs = (sym: string) => `${q(m)} ${sym} ${q(n)} = ${rc(z(m), z(1))} ${sym} ${rc(z(n), z(1))}`;
   const one = `${z(1)} \\times ${z(1)}`;
-  const ok = ratLeq(ratOf(m), ratOf(n));
+  const isOk = ratLeq(ratOf(m), ratOf(n));
   return {
     add: [
       `${q(`(${m} + ${n})`)} = ${q(m + n)}`,
@@ -34,7 +34,7 @@ export function embedTex(tex: ArfTex, m: number, n: number) {
     ],
     leq: [
       `${m} ${leq(m <= n)} ${n}`,
-      `${q(m)} ${leq(ok)} ${q(n)} \\iff ${z(m)} \\times ${z(1)} ${leq(ok)} ${z(1)} \\times ${z(n)}`,
+      `${q(m)} ${leq(isOk)} ${q(n)} \\iff ${z(m)} \\times ${z(1)} ${leq(isOk)} ${z(1)} \\times ${z(n)}`,
     ],
   };
 }

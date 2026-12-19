@@ -59,15 +59,15 @@ export function makePost(m: GaugeMats) {
 }
 
 export interface NotchParts {
-  bar: THREE.Mesh;
-  mat: THREE.MeshStandardMaterial;
-  hit: THREE.Mesh;
+  readonly bar: THREE.Mesh;
+  readonly mat: THREE.MeshStandardMaterial;
+  readonly hit: THREE.Mesh;
 }
 
 /** One notch on the face board: a dark bar (longer when it carries a label) and an invisible, generous hit box. */
-export function makeNotch(y: number, long: boolean, spacing: number, key: number): NotchParts {
+export function makeNotch(y: number, isLong: boolean, spacing: number, key: number): NotchParts {
   const mat = new THREE.MeshStandardMaterial({ color: INK, emissive: GLOW, emissiveIntensity: 0, roughness: 0.5 });
-  const bar = mesh(new THREE.BoxGeometry(long ? 0.2 : 0.12, 0.028, 0.02), mat, long ? -0.03 : -0.07, y, 0.075);
+  const bar = mesh(new THREE.BoxGeometry(isLong ? 0.2 : 0.12, 0.028, 0.02), mat, isLong ? -0.03 : -0.07, y, 0.075);
   const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
   const hit = mesh(new THREE.BoxGeometry(0.9, Math.max(0.05, Math.min(0.2, spacing * 0.9)), 0.2), hitMat, -0.25, y, 0.1);
   hit.userData.key = key;

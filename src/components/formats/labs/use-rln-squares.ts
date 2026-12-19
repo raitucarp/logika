@@ -6,8 +6,8 @@ import type { RlnSquaresConfig } from "@/data/schema/real-line-lab";
 import { canDescend, descend, descent, squares } from "./rln-math";
 
 interface Pair {
-  m: number;
-  n: number;
+  readonly m: number;
+  readonly n: number;
 }
 
 /** State of Lab 1: the chosen floor and panels, where the descent started, and the pair now on the board. */
@@ -16,7 +16,7 @@ export function useRlnSquares(config: RlnSquaresConfig) {
   const [start, setStart] = useState<Pair>({ m: first.m, n: first.n });
   const [now, setNow] = useState<Pair>({ m: first.m, n: first.n });
   const trail = useMemo(() => descent(start.m, start.n), [start]);
-  const at = findIndex(trail, (t) => t.m === now.m && t.n === now.n);
+  const at = findIndex(trail, ({ m, n }) => m === now.m && n === now.n);
 
   const choose = (m: number, n: number) => {
     const mm = clamp(Math.round(m), config.mRange.min, config.mRange.max);

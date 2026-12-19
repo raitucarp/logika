@@ -7,22 +7,22 @@ import { ZERO, add, approx, cmp, frac, fracText, mul, neg, sign, sub, type Frac 
  * the labs use lives in one such field (all with the same n), so sums, negatives and products stay exact.
  */
 export interface Real {
-  a: Frac;
-  b: Frac;
-  n: number;
+  readonly a: Frac;
+  readonly b: Frac;
+  readonly n: number;
 }
 
 export const rat = (a: Frac): Real => ({ a, b: ZERO, n: 1 });
-export const isRational = (x: Real) => sign(x.b) === 0;
+export const isRational = ({ b }: Real) => sign(b) === 0;
 
 /** A level read from the topic's words: `rat` plus `surd` (p/q)√n, both optional. */
-export const fromValue = (v: CutValue): Real => ({
-  a: v.rat ? frac(v.rat.p, v.rat.q) : ZERO,
-  b: v.surd ? frac(v.surd.p, v.surd.q) : ZERO,
-  n: v.surd?.n ?? 1,
+export const fromValue = ({ rat, surd }: CutValue): Real => ({
+  a: rat ? frac(rat.p, rat.q) : ZERO,
+  b: surd ? frac(surd.p, surd.q) : ZERO,
+  n: surd?.n ?? 1,
 });
 
-export const approxReal = (x: Real) => approx(x.a) + approx(x.b) * Math.sqrt(x.n);
+export const approxReal = ({ a, b, n }: Real) => approx(a) + approx(b) * Math.sqrt(n);
 
 /**
  * −1, 0 or 1 as the fraction q lies below, on or above the level x, decided exactly: with t = q − a,
@@ -33,14 +33,15 @@ export function cmpQ(q: Frac, x: Real): number {
   if (isRational(x)) return sign(t);
   const tt = mul(t, t);
   const bb = mul(mul(x.b, x.b), frac(x.n));
-  return sign(x.b) > 0 ? (sign(t) < 0 ? -1 : cmp(tt, bb)) : sign(t) >= 0 ? 1 : cmp(bb, tt);
+  if (sign(x.b) > 0) return sign(t) < 0 ? -1 : cmp(tt, bb);
+  return sign(t) >= 0 ? 1 : cmp(bb, tt);
 }
 
 /** The radical shared by x and y (1 when both are fractions). */
-const rootOf = (x: Real, y: Real) => (isRational(x) ? y.n : x.n);
+const rootOf = (x: Real, { n }: Real) => (isRational(x) ? n : x.n);
 
 export const addReal = (x: Real, y: Real): Real => ({ a: add(x.a, y.a), b: add(x.b, y.b), n: rootOf(x, y) });
-export const negReal = (x: Real): Real => ({ a: neg(x.a), b: neg(x.b), n: x.n });
+export const negReal = ({ a, b, n }: Real): Real => ({ a: neg(a), b: neg(b), n });
 /** (a + b√n)(c + d√n) = (ac + bdn) + (ad + bc)√n. */
 export const mulReal = (x: Real, y: Real): Real => {
   const n = rootOf(x, y);
@@ -58,8 +59,8 @@ export function cmpReal(x: Real, y: Real): number {
 const surdText = (b: Frac, n: number) =>
   match(b)
     .with({ p: 1, q: 1 }, () => `√${n}`)
-    .when((v) => v.q === 1, (v) => `${v.p}√${n}`)
-    .otherwise((v) => `(${v.p}/${v.q})√${n}`);
+    .when(({ q }) => q === 1, ({ p }) => `${p}√${n}`)
+    .otherwise(({ p, q }) => `(${p}/${q})√${n}`);
 
 /** Plain text of a level: 1/2, √2, −√2, 1 + √2, 1 − √2, 2√2. */
 export function realText(x: Real): string {

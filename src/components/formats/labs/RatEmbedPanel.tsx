@@ -14,15 +14,19 @@ import { lab } from "./lab.styles";
 import { rat } from "./RationalsLabs.styles";
 
 /** A row of integer chips for i or j. */
-function IntChips({ label, values, picked, onPick }: { label: string; values: number[]; picked: number; onPick: (v: number) => void }) {
+function IntChips({ label, values, picked, onPick }: { readonly label: string; readonly values: number[]; readonly picked: number; readonly onPick: (v: number) => void }) {
+  const valueButtons = map(values, (v) => {
+    const pickValue = () => onPick(v);
+    return (
+      <button key={v} type="button" onClick={pickValue} className={lab.toggle({ active: v === picked, shape: "circle" })}>
+        {writeNum(v)}
+      </button>
+    );
+  });
   return (
     <div className={rat.row()}>
       <span className={lab.label({ className: "min-w-8" })}><RichMathText text={label} /></span>
-      {map(values, (v) => (
-        <button key={v} type="button" onClick={() => onPick(v)} className={lab.toggle({ active: v === picked, shape: "circle" })}>
-          {writeNum(v)}
-        </button>
-      ))}
+      {valueButtons}
     </div>
   );
 }
@@ -31,15 +35,18 @@ function IntChips({ label, values, picked, onPick }: { label: string; values: nu
  * The embedding tab: an integer i becomes the blend i_ℚ = [i, 1] (i measures of leaves to one of water), and
  * sums, products and order of integers come out the same whether taken in ℤ or after the embedding.
  */
-export function RatEmbedPanel({ config, blend, w }: { config: RatBlendConfig; blend: RatBlend; w: RatWriters }) {
+export function RatEmbedPanel({ config, blend, w }: { readonly config: RatBlendConfig; readonly blend: RatBlend; readonly w: RatWriters }) {
   const { i, j } = blend.ints;
   const slots = embedSlots(blend.embedBlend, i, j, w);
+  const chooseFirst = (v: number) => blend.chooseInt("i", v);
+  const chooseSecond = (v: number) => blend.chooseInt("j", v);
+  const orderText = fill(blend.embedBlend.isLeq ? config.embedLeqYes : config.embedLeqNo, slots.diff);
   return (
     <div className="space-y-4">
       <p className={rat.note()}><RichMathText text={config.embedIntro} /></p>
       <div className="space-y-2">
-        <IntChips label={config.iLabel} values={config.integers} picked={i} onPick={(v) => blend.chooseInt("i", v)} />
-        <IntChips label={config.jLabel} values={config.integers} picked={j} onPick={(v) => blend.chooseInt("j", v)} />
+        <IntChips label={config.iLabel} values={config.integers} picked={i} onPick={chooseFirst} />
+        <IntChips label={config.jLabel} values={config.integers} picked={j} onPick={chooseSecond} />
       </div>
       <p className={rat.step({ tone: "gold" })}><RichMathText text={fill(config.embedLine, slots.sum)} /></p>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -53,7 +60,7 @@ export function RatEmbedPanel({ config, blend, w }: { config: RatBlendConfig; bl
         </div>
         <div className={rat.result()}>
           <span className={rat.resultHead()}><Scale className="h-3.5 w-3.5" />{config.orderHead}</span>
-          <RichMathText text={fill(blend.embedBlend.leq ? config.embedLeqYes : config.embedLeqNo, slots.diff)} />
+          <RichMathText text={orderText} />
         </div>
       </div>
     </div>
