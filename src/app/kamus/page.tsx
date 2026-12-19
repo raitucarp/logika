@@ -14,6 +14,7 @@ import { buildPageMetadata } from "@/lib/seo/page-metadata";
 
 const { metadataTitle: title, metadataDescription: description, eyebrow: pageName, heading: question, lead } = pagesCopy.kamus;
 const PATH = "/kamus/";
+const INTRO_CLASS_NAME = "mb-10 max-w-3xl";
 const MAIN_CLASS_NAME = container({ pad: "page", className: "flex-1" });
 const EYEBROW_CLASS_NAME = eyebrow({ layout: "text", weight: "bold" });
 const HEADING_CLASS_NAME = heading({ level: "display", spacing: "normal" });
@@ -26,7 +27,7 @@ const STRUCTURED_DATA = [breadcrumbJsonLd(CRUMBS), glossaryJsonLd({ name: pageNa
 export const metadata: Metadata = buildPageMetadata({ title, description, path: PATH });
 
 const GlossaryIntro = () => (
-  <header className="mb-10 max-w-3xl">
+  <header className={INTRO_CLASS_NAME}>
     <span className={EYEBROW_CLASS_NAME}>{pageName}</span>
     <h1 className={HEADING_CLASS_NAME}>{question}</h1>
     <p className={LEAD_CLASS_NAME}>{lead}</p>

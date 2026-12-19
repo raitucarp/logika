@@ -5,58 +5,78 @@ import { GiConversation } from "react-icons/gi";
 import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
+import { ICON_SIZES } from "@/components/ui/attributes";
 import { container, coverImage, eyebrow, heading, surface } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
-import { NotionistAvatar, ThreadPostItem } from "./ThreadParts";
+import { NotionistAvatar } from "./NotionistAvatar";
+import { ThreadPostItem } from "./ThreadParts";
 import { thread as s } from "./ThreadFormat.styles";
 
 const ui = formatsUi.thread;
+const AUTHOR_AVATAR_SIZE = "lg";
+const CLASS_NAMES = {
+  root: cn(container({ pad: "top" }), "max-w-2xl"),
+  header: "mb-6 space-y-4",
+  eyebrow: eyebrow({ tone: "secondary" }),
+  title: heading({ level: "section", spacing: "normal" }),
+  bannerFrame: surface({ padding: "frame", clip: true }),
+  banner: coverImage({ height: "bannerSm", rounded: "2xl" }),
+  thread: surface({ padding: "md" }),
+  authorName: "text-base font-bold",
+  authorMeta: "text-xs text-ink-muted",
+  authorBio: "mt-1 text-xs text-ink-soft",
+} as const;
 
-export function ThreadFormat({ topic }: { readonly topic: TopicContent }) {
-  const { slug, title, thread } = topic;
+function ThreadHeader({ slug, title }: Pick<TopicContent, "slug" | "title">) {
   const ornamentImage = topicOrnament(slug, "utas");
-  const { authorHandle, authorName, authorBio, timestamp, posts } = thread;
+  return (
+    <header className={CLASS_NAMES.header}>
+      <div>
+        <span className={CLASS_NAMES.eyebrow}>
+          <GiConversation className={ICON_SIZES.md} /> {ui.eyebrow}
+        </span>
+        <h1 className={CLASS_NAMES.title}>{title}</h1>
+      </div>
+      <div className={CLASS_NAMES.bannerFrame}>
+        <img src={ornamentImage} alt={ui.imageAlt} className={CLASS_NAMES.banner} />
+      </div>
+    </header>
+  );
+}
+
+/** Who writes the thread. */
+const ThreadAuthor = ({ thread: { authorHandle, authorName, authorBio, timestamp } }: Pick<TopicContent, "thread">) => (
+  <div className={s.author()}>
+    <NotionistAvatar seed={authorHandle} alt={authorName} size={AUTHOR_AVATAR_SIZE} />
+    <div>
+      <div className={CLASS_NAMES.authorName}>{authorName}</div>
+      <div className={CLASS_NAMES.authorMeta}>
+        {authorHandle} · {timestamp}
+      </div>
+      <p className={CLASS_NAMES.authorBio}>{authorBio}</p>
+    </div>
+  </div>
+);
+
+/** The topic told as a thread of posts, which the reader can like. */
+export function ThreadFormat({ topic: { slug, title, thread } }: { readonly topic: TopicContent }) {
+  const { posts } = thread;
   const [likedPosts, setLikedPosts] = useState<Record<number, boolean>>({});
-  const postItems = posts.map((post, pIdx) => {
-    const toggleLike = () => setLikedPosts((liked) => ({ ...liked, [post.index]: !liked[post.index] }));
+  const postItems = posts.map((post, postIndex) => {
+    const { index } = post;
+    const hasMore = postIndex < posts.length - 1;
+    const isLiked = Boolean(likedPosts[index]);
+    const toggleLike = () => setLikedPosts((liked) => ({ ...liked, [index]: !liked[index] }));
     return (
-      <ThreadPostItem
-        key={post.index}
-        thread={thread}
-        post={post}
-        hasMore={pIdx < posts.length - 1}
-        isLiked={Boolean(likedPosts[post.index])}
-        onToggleLike={toggleLike}
-      />
+      <ThreadPostItem key={index} thread={thread} post={post} hasMore={hasMore} isLiked={isLiked} onToggleLike={toggleLike} />
     );
   });
 
   return (
-    <article className={cn(container({ pad: "top" }), "max-w-2xl")}>
-      <header className="mb-6 space-y-4">
-        <div>
-          <span className={eyebrow({ tone: "secondary" })}>
-            <GiConversation className="h-4 w-4" /> {ui.eyebrow}
-          </span>
-          <h1 className={heading({ level: "section", spacing: "normal" })}>{title}</h1>
-        </div>
-        <div className={surface({ padding: "frame", clip: true })}>
-          <img src={ornamentImage} alt={ui.imageAlt} className={coverImage({ height: "bannerSm", rounded: "2xl" })} />
-        </div>
-      </header>
-
-      <div className={surface({ padding: "md" })}>
-        <div className={s.author()}>
-          <NotionistAvatar seed={authorHandle} alt={authorName} size="lg" />
-          <div>
-            <div className="text-base font-bold">{authorName}</div>
-            <div className="text-xs text-ink-muted">
-              {authorHandle} · {timestamp}
-            </div>
-            <p className="mt-1 text-xs text-ink-soft">{authorBio}</p>
-          </div>
-        </div>
-
+    <article className={CLASS_NAMES.root}>
+      <ThreadHeader slug={slug} title={title} />
+      <div className={CLASS_NAMES.thread}>
+        <ThreadAuthor thread={thread} />
         <div>{postItems}</div>
       </div>
     </article>

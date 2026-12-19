@@ -1,12 +1,13 @@
 import React from "react";
 import { PiMagnifyingGlassBold, PiXBold } from "react-icons/pi";
-import { BUTTON_TYPE, ICON_SIZES, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
+import { BUTTON_TYPE, ICON_SIZES, IS_HIDDEN_FROM_READERS, STATUS_ROLE } from "@/components/ui/attributes";
 import pagesCopy from "@/data/copy/pages.json";
 import { glossary as s } from "./Glossary.styles";
 import { ENTRY_KINDS, type EntryKind } from "./useGlossaryFilter";
 
 const { searchLabel, searchPlaceholder, searchClear, kindLabel, kinds, resultCount } = pagesCopy.kamus;
 const NO_QUERY = "";
+const KIND_GROUP_ROLE = "group";
 const SEARCH_INPUT = { type: "search", placeholder: searchPlaceholder, "aria-label": searchLabel } as const;
 
 interface GlossaryToolbarProps {
@@ -64,10 +65,10 @@ export function GlossaryToolbar({ query, onQuery, kind, onKind, count }: Glossar
   return (
     <div className={s.toolbar()}>
       <SearchField query={query} onQuery={onQuery} />
-      <div role="group" aria-label={kindLabel} className={s.kinds()}>
+      <div role={KIND_GROUP_ROLE} aria-label={kindLabel} className={s.kinds()}>
         {kindButtons}
       </div>
-      <span className={s.count()} role="status">
+      <span className={s.count()} role={STATUS_ROLE}>
         {countLine}
       </span>
     </div>

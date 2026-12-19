@@ -7,11 +7,22 @@ import { PiArrowsCounterClockwiseBold } from "react-icons/pi";
 import type { SocraticTurn, TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
+import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { container, coverImage, eyebrow, heading, surface, text } from "@/components/ui/recipes";
 import { CurrentTurnPanel, DialogueBubble, type DialogueLine } from "./SocraticParts";
 import { socratic as s } from "./SocraticFormat.styles";
 
 const ui = formatsUi.socratic;
+const CLASS_NAMES = {
+  root: container({ width: "3xl", pad: "top" }),
+  header: "mb-6 space-y-5",
+  eyebrow: eyebrow(),
+  title: heading({ level: "section", spacing: "normal" }),
+  setting: text({ tone: "muted", leading: "none", className: "mt-1" }),
+  bannerFrame: surface({ padding: "frame", clip: true }),
+  banner: coverImage({ height: "banner", rounded: "2xl" }),
+  dialogue: "space-y-4",
+} as const;
 
 const lineOf = ({ speaker, text: turnText }: SocraticTurn): DialogueLine => ({ speaker, text: turnText });
 
@@ -48,38 +59,54 @@ function useSocraticDialogue(turns: readonly SocraticTurn[]) {
 function RestartButton({ hasStarted, onRestart }: { readonly hasStarted: boolean; readonly onRestart: () => void }) {
   if (!hasStarted) return null;
   return (
-    <button type="button" onClick={onRestart} className={s.reset()}>
-      <PiArrowsCounterClockwiseBold className="h-3.5 w-3.5" /> {ui.resetLabel}
+    <button type={BUTTON_TYPE} onClick={onRestart} className={s.reset()}>
+      <PiArrowsCounterClockwiseBold className={ICON_SIZES.sm} /> {ui.resetLabel}
     </button>
   );
 }
 
-export function SocraticFormat({ topic }: { readonly topic: TopicContent }) {
-  const { slug, socratic } = topic;
-  const { title, setting, turns } = socratic;
+interface DialogueTitleProps {
+  readonly socratic: TopicContent["socratic"];
+  readonly turnCount: number;
+}
+
+const DialogueTitle = ({ socratic: { title, setting }, turnCount }: DialogueTitleProps) => (
+  <div>
+    <span className={CLASS_NAMES.eyebrow}>
+      <GiChatBubble className={ICON_SIZES.md} /> {ui.eyebrow} · {ui.turnPrefix} {turnCount}
+    </span>
+    <h1 className={CLASS_NAMES.title}>{title}</h1>
+    <p className={CLASS_NAMES.setting}>{setting}</p>
+  </div>
+);
+
+const DialogueBanner = ({ slug }: Pick<TopicContent, "slug">) => {
   const ornamentImage = topicOrnament(slug, "sokrates");
+  return (
+    <div className={CLASS_NAMES.bannerFrame}>
+      <img src={ornamentImage} alt={ui.imageAlt} className={CLASS_NAMES.banner} />
+    </div>
+  );
+};
+
+/** The topic as a conversation with Socrates that the learner steers by answering. */
+export function SocraticFormat({ topic: { slug, socratic } }: { readonly topic: TopicContent }) {
+  const { turns } = socratic;
   const { history, currentTurn, choose, advance, restart } = useSocraticDialogue(turns);
-  const bubbles = history.map((line, i) => <DialogueBubble key={i} line={line} />);
+  const hasStarted = history.length > 1;
+  const bubbles = history.map((line, lineIndex) => <DialogueBubble key={lineIndex} line={line} />);
 
   return (
-    <article className={container({ width: "3xl", pad: "top" })}>
-      <header className="mb-6 space-y-5">
+    <article className={CLASS_NAMES.root}>
+      <header className={CLASS_NAMES.header}>
         <div className={s.headerRow()}>
-          <div>
-            <span className={eyebrow()}>
-              <GiChatBubble className="h-4 w-4" /> {ui.eyebrow} · {ui.turnPrefix} {history.length}
-            </span>
-            <h1 className={heading({ level: "section", spacing: "normal" })}>{title}</h1>
-            <p className={text({ tone: "muted", leading: "none", className: "mt-1" })}>{setting}</p>
-          </div>
-          <RestartButton hasStarted={history.length > 1} onRestart={restart} />
+          <DialogueTitle socratic={socratic} turnCount={history.length} />
+          <RestartButton hasStarted={hasStarted} onRestart={restart} />
         </div>
-        <div className={surface({ padding: "frame", clip: true })}>
-          <img src={ornamentImage} alt={ui.imageAlt} className={coverImage({ height: "banner", rounded: "2xl" })} />
-        </div>
+        <DialogueBanner slug={slug} />
       </header>
 
-      <div className="space-y-4">{bubbles}</div>
+      <div className={CLASS_NAMES.dialogue}>{bubbles}</div>
 
       <CurrentTurnPanel turn={currentTurn} onChoose={choose} onAdvance={advance} />
     </article>

@@ -18,11 +18,15 @@ const anchorOf = ({ slug }: GlossaryGroup) => `bab-${slug}`;
 
 /** Links down the page, one for each chapter that still has entries to show. */
 function ChapterJumps({ groups }: GlossaryGroupsProps) {
-  const jumpLinks = groups.map((group) => (
-    <a key={group.slug} href={`#${anchorOf(group)}`} className={s.jump()}>
-      {group.title}
-    </a>
-  ));
+  const jumpLinks = groups.map((group) => {
+    const { slug, title } = group;
+    const chapterHref = `#${anchorOf(group)}`;
+    return (
+      <a key={slug} href={chapterHref} className={s.jump()}>
+        {title}
+      </a>
+    );
+  });
   return (
     <nav aria-label={jumpLabel} className={s.jumps()}>
       {jumpLinks}

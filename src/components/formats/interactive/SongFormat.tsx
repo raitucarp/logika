@@ -5,11 +5,25 @@ import { GiMusicalNotes } from "react-icons/gi";
 import { PiPlayFill, PiPauseFill } from "react-icons/pi";
 import type { SongSection, TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
+import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { container, heading } from "@/components/ui/recipes";
 import { useChordPlayer } from "./useChordPlayer";
 import { song as s } from "./SongFormat.styles";
 
 const ui = formatsUi.song;
+const CLASS_NAMES = {
+  root: container({ width: "5xl", pad: "topSm" }),
+  sheet: "overflow-hidden rounded-[2rem] text-white shadow-xl",
+  coverCol: "md:col-span-4",
+  words: "space-y-3 md:col-span-8",
+  title: heading({ level: "format", className: "leading-tight" }),
+  credits: "text-sm text-white/80",
+  player: "flex flex-wrap items-center gap-3 pt-3",
+  hint: "text-xs text-white/75",
+  labelRow: "mb-2.5",
+} as const;
+
+type Song = TopicContent["song"];
 
 interface LyricSectionProps {
   readonly section: SongSection;
@@ -18,10 +32,10 @@ interface LyricSectionProps {
 }
 
 function LyricSection({ section: { label, lines }, isActive, onPlay }: LyricSectionProps) {
-  const lyricLines = lines.map((line, lIdx) => <p key={lIdx}>{line}</p>);
+  const lyricLines = lines.map((line, lineIndex) => <p key={lineIndex}>{line}</p>);
   return (
     <div onClick={onPlay} className={s.section({ active: isActive })}>
-      <div className="mb-2.5">
+      <div className={CLASS_NAMES.labelRow}>
         <span className={s.label()}>{label}</span>
       </div>
       <div className={s.lines()}>{lyricLines}</div>
@@ -29,43 +43,59 @@ function LyricSection({ section: { label, lines }, isActive, onPlay }: LyricSect
   );
 }
 
-export function SongFormat({ topic }: { readonly topic: TopicContent }) {
-  const { song } = topic;
-  const { sections, gradientFrom, gradientTo, coverImage, title, album, artist, tempo, keySignature } = song;
+interface PlayerControlsProps {
+  readonly isPlaying: boolean;
+  readonly onTogglePlay: () => void;
+}
+
+function PlayerControls({ isPlaying, onTogglePlay }: PlayerControlsProps) {
+  const PlayIcon = isPlaying ? PiPauseFill : PiPlayFill;
+  const playLabel = isPlaying ? ui.pauseLabel : ui.playLabel;
+  return (
+    <div className={CLASS_NAMES.player}>
+      <button type={BUTTON_TYPE} onClick={onTogglePlay} className={s.play()}>
+        <PlayIcon className={ICON_SIZES.md} />
+        {playLabel}
+      </button>
+      <span className={CLASS_NAMES.hint}>{ui.hintText}</span>
+    </div>
+  );
+}
+
+/** The song's cover, title and credits, with its play button. */
+const SongHero = ({ song, ...playerControls }: PlayerControlsProps & { readonly song: Song }) => (
+  <div className={s.hero()}>
+    <div className={CLASS_NAMES.coverCol}>
+      <img src={song.coverImage} alt={song.title} className={s.cover()} />
+    </div>
+    <div className={CLASS_NAMES.words}>
+      <span className={s.kicker()}>
+        <GiMusicalNotes className={ICON_SIZES.md} /> {ui.eyebrowPrefix} · {song.album}
+      </span>
+      <h1 className={CLASS_NAMES.title}>{song.title}</h1>
+      <p className={CLASS_NAMES.credits}>
+        {song.artist} · {song.tempo} · {ui.keyPrefix} {song.keySignature}
+      </p>
+      <PlayerControls {...playerControls} />
+    </div>
+  </div>
+);
+
+/** The topic as a song whose chords play section by section. */
+export function SongFormat({ topic: { song } }: { readonly topic: TopicContent }) {
+  const { sections, gradientFrom, gradientTo } = song;
   const { activeSection, isPlaying, togglePlay, playSection } = useChordPlayer(sections.length);
   const backgroundStyle = { background: `linear-gradient(145deg, ${gradientFrom} 0%, ${gradientTo} 65%, #11161f 100%)` };
-  const playIcon = isPlaying ? <PiPauseFill className="h-4 w-4" /> : <PiPlayFill className="h-4 w-4" />;
-  const playLabel = isPlaying ? ui.pauseLabel : ui.playLabel;
   const lyricSections = sections.map((section, idx) => {
+    const isActive = idx === activeSection;
     const playThisSection = () => playSection(idx);
-    return <LyricSection key={idx} section={section} isActive={idx === activeSection} onPlay={playThisSection} />;
+    return <LyricSection key={idx} section={section} isActive={isActive} onPlay={playThisSection} />;
   });
 
   return (
-    <article className={container({ width: "5xl", pad: "topSm" })}>
-      <div className="overflow-hidden rounded-[2rem] text-white shadow-xl" style={backgroundStyle}>
-        <div className={s.hero()}>
-          <div className="md:col-span-4">
-            <img src={coverImage} alt={title} className={s.cover()} />
-          </div>
-          <div className="space-y-3 md:col-span-8">
-            <span className={s.kicker()}>
-              <GiMusicalNotes className="h-4 w-4" /> {ui.eyebrowPrefix} · {album}
-            </span>
-            <h1 className={heading({ level: "format", className: "leading-tight" })}>{title}</h1>
-            <p className="text-sm text-white/80">
-              {artist} · {tempo} · {ui.keyPrefix} {keySignature}
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-3">
-              <button type="button" onClick={togglePlay} className={s.play()}>
-                {playIcon}
-                {playLabel}
-              </button>
-              <span className="text-xs text-white/75">{ui.hintText}</span>
-            </div>
-          </div>
-        </div>
-
+    <article className={CLASS_NAMES.root}>
+      <div className={CLASS_NAMES.sheet} style={backgroundStyle}>
+        <SongHero song={song} isPlaying={isPlaying} onTogglePlay={togglePlay} />
         <div className={s.lyrics()}>{lyricSections}</div>
       </div>
     </article>

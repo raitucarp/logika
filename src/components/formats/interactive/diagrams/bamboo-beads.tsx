@@ -1,61 +1,103 @@
 import React from "react";
+import { map } from "lodash-es";
+import { match } from "ts-pattern";
 import type { DiagramStepProps } from "./diagram-step";
+import { INK, NO_OUTLINE } from "./inks";
 
-export function BambooBeadsDiagram({ stepNumber }: DiagramStepProps) {
-  if (stepNumber === 1) {
-    const beads = [24, 46, 68, 90].map((cx, i) => {
-      const beadFill = i === 0 ? "var(--accent-gold)" : "var(--accent-secondary)";
-      return (
-        <g key={cx}>
-          <ellipse cx={cx} cy="46" rx="8" ry="6" fill={beadFill} stroke="none" />
-          <text x={cx} y="68" textAnchor="middle" fill="var(--ink-secondary)" fontSize="9.5" fontWeight="bold" stroke="none">
-            {i}
-          </text>
-        </g>
-      );
-    });
+/** Where the beads sit on the string; the first one is marked. */
+const BEADS_X = [24, 46, 68, 90];
+
+const COUNTED_BEADS = {
+  bead: { cy: "46", rx: "8", ry: "6", stroke: NO_OUTLINE },
+  beadNumber: { y: "68", textAnchor: "middle", fill: INK.soft, fontSize: "9.5", fontWeight: "bold", stroke: NO_OUTLINE },
+  string: { x1: "14", y1: "54", x2: "106", y2: "54", stroke: INK.border, strokeWidth: "1.4" },
+  onward: { d: "M98 46 H108 M104 42 L109 46 L104 50", stroke: INK.primary, strokeWidth: "1.6" },
+} as const;
+
+/** A string of beads numbered from 0 that goes on without end. */
+function CountedBeads() {
+  const beads = map(BEADS_X, (beadX, beadIndex) => {
+    const beadFill = beadIndex === 0 ? INK.gold : INK.secondary;
     return (
-      <>
-        <line x1="14" y1="54" x2="106" y2="54" stroke="var(--border-strong)" strokeWidth="1.4" />
-        {beads}
-        <path d="M98 46 H108 M104 42 L109 46 L104 50" stroke="var(--accent-primary)" strokeWidth="1.6" />
-      </>
-    );
-  }
-  if (stepNumber === 2) {
-    return (
-      <>
-        <path d="M14 58 H106 M26 42 H94 M38 26 H82" stroke="var(--accent-secondary)" strokeWidth="2.2" strokeLinecap="round" />
-        <circle cx="34" cy="42" r="4" fill="var(--accent-primary)" stroke="none" />
-        <circle cx="60" cy="26" r="4" fill="var(--accent-gold)" stroke="none" />
-        <circle cx="86" cy="42" r="4" fill="var(--accent-primary)" stroke="none" />
-        <text x="60" y="72" textAnchor="middle" fill="var(--ink-secondary)" fontSize="9.5" fontWeight="bold" stroke="none">
-          ℤ ⊊ ℚ
+      <g key={beadX}>
+        <ellipse cx={beadX} {...COUNTED_BEADS.bead} fill={beadFill} />
+        <text x={beadX} {...COUNTED_BEADS.beadNumber}>
+          {beadIndex}
         </text>
-      </>
+      </g>
     );
-  }
-  if (stepNumber === 3) {
-    return (
-      <>
-        <rect x="14" y="14" width="92" height="56" rx="14" stroke="var(--accent-secondary)" strokeWidth="1.8" />
-        <rect x="24" y="22" width="72" height="40" rx="10" stroke="var(--accent-gold)" strokeWidth="1.6" />
-        <rect x="36" y="30" width="48" height="24" rx="7" stroke="var(--accent-primary)" strokeWidth="1.6" />
-        <line x1="20" y1="42" x2="100" y2="42" stroke="var(--ink-primary)" strokeWidth="2" />
-      </>
-    );
-  }
+  });
   return (
     <>
-      <path d="M16 46 Q38 18 60 40 T104 34" stroke="var(--accent-gold)" strokeWidth="2.2" />
-      <circle cx="30" cy="34" r="5.5" fill="var(--accent-primary)" stroke="none" />
-      <circle cx="48" cy="31" r="5.5" fill="var(--bg-surface)" stroke="var(--ink-primary)" strokeWidth="1.5" />
-      <circle cx="68" cy="42" r="5.5" fill="var(--accent-primary)" stroke="none" />
-      <circle cx="88" cy="38" r="5.5" fill="var(--bg-surface)" stroke="var(--ink-primary)" strokeWidth="1.5" />
-      <ellipse cx="94" cy="62" rx="12" ry="6" stroke="var(--ink-muted)" strokeWidth="1.4" strokeDasharray="3 2" />
-      <text x="74" y="65" fill="var(--ink-muted)" fontSize="9.5" fontWeight="bold" stroke="none">
-        Λ
-      </text>
+      <line {...COUNTED_BEADS.string} />
+      {beads}
+      <path {...COUNTED_BEADS.onward} />
     </>
   );
 }
+
+const STACKED_ROWS = {
+  rows: { d: "M14 58 H106 M26 42 H94 M38 26 H82", stroke: INK.secondary, strokeWidth: "2.2", strokeLinecap: "round" },
+  leftBead: { cx: "34", cy: "42", r: "4", fill: INK.primary, stroke: NO_OUTLINE },
+  topBead: { cx: "60", cy: "26", r: "4", fill: INK.gold, stroke: NO_OUTLINE },
+  rightBead: { cx: "86", cy: "42", r: "4", fill: INK.primary, stroke: NO_OUTLINE },
+  inclusion: { x: "60", y: "72", textAnchor: "middle", fill: INK.soft, fontSize: "9.5", fontWeight: "bold", stroke: NO_OUTLINE },
+} as const;
+
+/** The integers strictly inside the rationals. */
+const StackedRows = () => (
+  <>
+    <path {...STACKED_ROWS.rows} />
+    <circle {...STACKED_ROWS.leftBead} />
+    <circle {...STACKED_ROWS.topBead} />
+    <circle {...STACKED_ROWS.rightBead} />
+    <text {...STACKED_ROWS.inclusion}>ℤ ⊊ ℚ</text>
+  </>
+);
+
+const NESTED_FRAMES = {
+  outerFrame: { x: "14", y: "14", width: "92", height: "56", rx: "14", stroke: INK.secondary, strokeWidth: "1.8" },
+  middleFrame: { x: "24", y: "22", width: "72", height: "40", rx: "10", stroke: INK.gold, strokeWidth: "1.6" },
+  innerFrame: { x: "36", y: "30", width: "48", height: "24", rx: "7", stroke: INK.primary, strokeWidth: "1.6" },
+  axis: { x1: "20", y1: "42", x2: "100", y2: "42", stroke: INK.strong, strokeWidth: "2" },
+} as const;
+
+/** Each frame inside the next, with one line running through them all. */
+const NestedFrames = () => (
+  <>
+    <rect {...NESTED_FRAMES.outerFrame} />
+    <rect {...NESTED_FRAMES.middleFrame} />
+    <rect {...NESTED_FRAMES.innerFrame} />
+    <line {...NESTED_FRAMES.axis} />
+  </>
+);
+
+const BEAD_WORD = {
+  strand: { d: "M16 46 Q38 18 60 40 T104 34", stroke: INK.gold, strokeWidth: "2.2" },
+  firstBead: { cx: "30", cy: "34", r: "5.5", fill: INK.primary, stroke: NO_OUTLINE },
+  secondBead: { cx: "48", cy: "31", r: "5.5", fill: INK.surface, stroke: INK.strong, strokeWidth: "1.5" },
+  thirdBead: { cx: "68", cy: "42", r: "5.5", fill: INK.primary, stroke: NO_OUTLINE },
+  fourthBead: { cx: "88", cy: "38", r: "5.5", fill: INK.surface, stroke: INK.strong, strokeWidth: "1.5" },
+  emptyLoop: { cx: "94", cy: "62", rx: "12", ry: "6", stroke: INK.muted, strokeWidth: "1.4", strokeDasharray: "3 2" },
+  emptyName: { x: "74", y: "65", fill: INK.muted, fontSize: "9.5", fontWeight: "bold", stroke: NO_OUTLINE },
+} as const;
+
+/** Beads strung as a word, beside the empty string Λ. */
+const BeadWord = () => (
+  <>
+    <path {...BEAD_WORD.strand} />
+    <circle {...BEAD_WORD.firstBead} />
+    <circle {...BEAD_WORD.secondBead} />
+    <circle {...BEAD_WORD.thirdBead} />
+    <circle {...BEAD_WORD.fourthBead} />
+    <ellipse {...BEAD_WORD.emptyLoop} />
+    <text {...BEAD_WORD.emptyName}>Λ</text>
+  </>
+);
+
+export const BambooBeadsDiagram = ({ stepNumber }: DiagramStepProps) =>
+  match(stepNumber)
+    .with(1, () => <CountedBeads />)
+    .with(2, () => <StackedRows />)
+    .with(3, () => <NestedFrames />)
+    .otherwise(() => <BeadWord />);

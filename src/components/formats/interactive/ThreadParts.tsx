@@ -1,137 +1,114 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
 import { compact } from "lodash-es";
-import { createAvatar } from "@dicebear/core";
-import { notionists } from "@dicebear/collection";
+import type { IconType } from "react-icons";
 import { PiHeartFill, PiHeartDuotone, PiArrowsLeftRightBold, PiChatCircleDuotone } from "react-icons/pi";
 import type { ThreadPost, TopicContent } from "@/data/topic-schema";
-import formatsUi from "@/data/copy/formats-ui.json";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { text } from "@/components/ui/recipes";
+import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
+import { ThreadConnector, ThreadReplies, type FlatReply } from "./ThreadReplies";
+import { NotionistAvatar } from "./NotionistAvatar";
 import { thread as s } from "./ThreadFormat.styles";
 
-const ui = formatsUi.thread;
-const AVATAR_BACKGROUNDS = ["f6efe2", "e8dfd1", "f3e5d0", "e2ece9", "f7e4d4"];
-
-type Thread = TopicContent["thread"];
-
-/** A reply as shown under a post: who wrote it, and whom it answers. */
-interface FlatReply {
-  handle: string;
-  displayName: string;
-  time: string;
-  text: string;
-  replyingTo: string;
-}
-
-export function NotionistAvatar({ seed, alt, size = "md" }: { readonly seed: string; readonly alt: string; readonly size?: "md" | "lg" }) {
-  const dataUri = useMemo(
-    () => createAvatar(notionists, { seed, size: 96, backgroundColor: AVATAR_BACKGROUNDS }).toDataUri(),
-    [seed]
-  );
-  return <img src={dataUri} alt={alt} className={s.avatar({ size })} />;
-}
-
-/** The line down to the next post or reply, when there is one. */
-function Connector({ isShown, size }: { readonly isShown: boolean; readonly size?: "reply" }) {
-  if (!isShown) return null;
-  return <span className={s.connector({ size })} />;
-}
+const CLASS_NAMES = {
+  avatarCol: "flex flex-col items-center",
+  body: "min-w-0 flex-1 pb-3",
+  byline: "mb-1 flex items-center gap-2 text-xs",
+  name: "font-bold",
+  meta: "text-ink-muted",
+  words: "whitespace-pre-line text-[15px] leading-relaxed",
+  count: "inline-flex items-center gap-1.5",
+} as const;
+/** A post's formula stands on a line of its own. */
+const IS_DISPLAY_FORMULA = true;
 
 function PostFormula({ formula }: { readonly formula?: string }) {
   if (!formula) return null;
   return (
     <div className={s.formula()}>
-      <MathTex tex={formula} display />
+      <MathTex tex={formula} display={IS_DISPLAY_FORMULA} />
     </div>
   );
 }
 
-function LikeButton({ isLiked, likes, onToggle }: { readonly isLiked: boolean; readonly likes: string; readonly onToggle: () => void }) {
-  const heartIcon = isLiked ? <PiHeartFill className="h-3.5 w-3.5" /> : <PiHeartDuotone className="h-3.5 w-3.5" />;
+interface LikeButtonProps {
+  readonly isLiked: boolean;
+  readonly likes: string;
+  readonly onToggle: () => void;
+}
+
+function LikeButton({ isLiked, likes, onToggle }: LikeButtonProps) {
+  const HeartIcon = isLiked ? PiHeartFill : PiHeartDuotone;
   return (
-    <button type="button" onClick={onToggle} className={s.like({ liked: isLiked })}>
-      {heartIcon} {likes}
+    <button type={BUTTON_TYPE} onClick={onToggle} className={s.like({ liked: isLiked })}>
+      <HeartIcon className={ICON_SIZES.sm} /> {likes}
     </button>
   );
 }
 
-function ReplyRow({ reply: { handle, displayName, time, text: replyText, replyingTo }, hasNext }: { readonly reply: FlatReply; readonly hasNext: boolean }) {
-  return (
-    <div className={s.row({ reply: true })}>
-      <div className="flex flex-col items-center">
-        <NotionistAvatar seed={handle} alt={displayName} />
-        <Connector isShown={hasNext} size="reply" />
-      </div>
-      <div className="min-w-0 flex-1 pb-2">
-        <div className="flex flex-wrap items-center gap-x-2 text-xs">
-          <span className="font-bold">{displayName}</span>
-          <span className="text-ink-muted">
-            {handle} · {time}
-          </span>
-        </div>
-        <div className="mt-0.5 text-[11px] text-ink-muted">
-          {ui.replyingPrefix} <span className="text-secondary">{replyingTo}</span>
-        </div>
-        <p className={text({ className: "mt-1" })}>
-          <RichMathText text={replyText} />
-        </p>
-      </div>
-    </div>
-  );
+interface PostCountProps {
+  readonly Icon: IconType;
+  readonly count: number | string;
 }
 
+const PostCount = ({ Icon, count }: PostCountProps) => (
+  <span className={CLASS_NAMES.count}>
+    <Icon className={ICON_SIZES.sm} /> {count}
+  </span>
+);
+
 interface ThreadPostItemProps {
-  readonly thread: Thread;
+  readonly thread: TopicContent["thread"];
   readonly post: ThreadPost;
   readonly hasMore: boolean;
   readonly isLiked: boolean;
   readonly onToggleLike: () => void;
 }
 
+/** Who posted, and which post of the thread this is. */
+const PostByline = ({ thread: { authorHandle, authorName, posts }, post }: Pick<ThreadPostItemProps, "thread" | "post">) => (
+  <div className={CLASS_NAMES.byline}>
+    <span className={CLASS_NAMES.name}>{authorName}</span>
+    <span className={CLASS_NAMES.meta}>
+      {authorHandle} · {post.index}/{posts.length}
+    </span>
+  </div>
+);
+
 /** One post of the thread, with the reply to it and the reply to that reply. */
-export function ThreadPostItem({ thread: { authorHandle, authorName, posts }, post, hasMore, isLiked, onToggleLike }: ThreadPostItemProps) {
-  const { index, text: postText, formula, likes, reposts, reply } = post;
+export function ThreadPostItem({ thread, post, hasMore, isLiked, onToggleLike }: ThreadPostItemProps) {
+  const { authorHandle, authorName } = thread;
+  const { text: postText, formula, likes, reposts, reply } = post;
   const flatReplies: FlatReply[] = compact([
     reply && { ...reply, replyingTo: authorHandle },
     reply?.nestedReply && { ...reply.nestedReply, replyingTo: reply.handle },
   ]);
-  const replyRows = flatReplies.map((flatReply, rIdx) => (
-    <ReplyRow key={rIdx} reply={flatReply} hasNext={rIdx < flatReplies.length - 1} />
-  ));
+  const replyCount = flatReplies.length;
+  const isFollowed = replyCount > 0 || hasMore;
   return (
     <div className={s.post()}>
       <div className={s.row()}>
-        <div className="flex flex-col items-center">
+        <div className={CLASS_NAMES.avatarCol}>
           <NotionistAvatar seed={authorHandle} alt={authorName} />
-          <Connector isShown={flatReplies.length > 0 || hasMore} />
+          <ThreadConnector isShown={isFollowed} />
         </div>
-        <div className="min-w-0 flex-1 pb-3">
-          <div className="mb-1 flex items-center gap-2 text-xs">
-            <span className="font-bold">{authorName}</span>
-            <span className="text-ink-muted">
-              {authorHandle} · {index}/{posts.length}
-            </span>
-          </div>
-          <p className="whitespace-pre-line text-[15px] leading-relaxed">
+        <div className={CLASS_NAMES.body}>
+          <PostByline thread={thread} post={post} />
+          <p className={CLASS_NAMES.words}>
             <RichMathText text={postText} />
           </p>
           <PostFormula formula={formula} />
           <div className={s.actions()}>
             <LikeButton isLiked={isLiked} likes={likes} onToggle={onToggleLike} />
-            <span className="inline-flex items-center gap-1.5">
-              <PiArrowsLeftRightBold className="h-3.5 w-3.5" /> {reposts}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <PiChatCircleDuotone className="h-3.5 w-3.5" /> {flatReplies.length}
-            </span>
+            <PostCount Icon={PiArrowsLeftRightBold} count={reposts} />
+            <PostCount Icon={PiChatCircleDuotone} count={replyCount} />
           </div>
         </div>
       </div>
 
-      {replyRows}
+      <ThreadReplies replies={flatReplies} />
     </div>
   );
 }

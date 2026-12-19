@@ -1,0 +1,106 @@
+"use client";
+
+import React from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { match, P } from "ts-pattern";
+import { PiTimerDuotone } from "react-icons/pi";
+import formatsUi from "@/data/copy/formats-ui.json";
+import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { coverImage, heading, surface } from "@/components/ui/recipes";
+import type { ImagerySteps } from "./useImageryTimer";
+import { guidedImagery as s } from "./GuidedImageryFormat.styles";
+
+const ui = formatsUi.guidedImagery;
+/** One step fades out before the next takes its place. */
+const PRESENCE_MODE = "wait";
+const STEP_MOTION = { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -12 } } as const;
+const CLASS_NAMES = {
+  image: coverImage(),
+  heading: "text-white",
+  title: heading({ level: "title", spacing: "tight" }),
+  timerIcon: "h-4 w-4 text-amber-300",
+  body: "space-y-6 p-6 sm:p-10",
+  cues: "grid grid-cols-1 gap-4 sm:grid-cols-2",
+  cue: surface({ variant: "inset", radius: "2xl", padding: "sm", className: "text-xs leading-relaxed" }),
+  sensoryLabel: s.cueLabel({ tone: "gold" }),
+  anchorLabel: s.cueLabel({ tone: "primary" }),
+} as const;
+
+type ImageryStepContent = ImagerySteps[number];
+
+/** Pause while running, repeat once it has run out, otherwise start. */
+const timerLabelOf = (isRunning: boolean, secondsLeft: number) =>
+  match({ isRunning, secondsLeft })
+    .with({ isRunning: true }, () => `${ui.timerPausePrefix}${secondsLeft}${ui.timerUnit})`)
+    .with({ secondsLeft: 0 }, () => ui.timerRepeatLabel)
+    .with({ secondsLeft: P.number }, () => `${ui.timerStartPrefix}${secondsLeft}${ui.timerUnit}`)
+    .exhaustive();
+
+interface StepSceneProps {
+  readonly step: ImageryStepContent;
+  readonly stepCount: number;
+  readonly fallbackImage: string;
+  readonly secondsLeft: number;
+  readonly isRunning: boolean;
+  readonly onToggleTimer: () => void;
+}
+
+/** The step's picture with its name and countdown on top. */
+export function StepScene({ step, stepCount, fallbackImage, secondsLeft, isRunning, onToggleTimer }: StepSceneProps) {
+  const { image, title, stepNumber } = step;
+  const sceneImage = image || fallbackImage;
+  const timerLabel = timerLabelOf(isRunning, secondsLeft);
+  return (
+    <div className={s.media()}>
+      <img src={sceneImage} alt={title} className={CLASS_NAMES.image} />
+      <div className={s.overlay()}>
+        <div className={CLASS_NAMES.heading}>
+          <span className={s.stage()}>
+            {ui.stagePrefix} {stepNumber} {ui.stageMiddle} {stepCount}
+          </span>
+          <h2 className={CLASS_NAMES.title}>{title}</h2>
+        </div>
+        <button type={BUTTON_TYPE} onClick={onToggleTimer} className={s.timer()}>
+          <PiTimerDuotone className={CLASS_NAMES.timerIcon} />
+          {timerLabel}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+interface CueProps {
+  readonly label: string;
+  readonly labelClassName: string;
+  readonly cue: string;
+}
+
+const Cue = ({ label, labelClassName, cue }: CueProps) => (
+  <div className={CLASS_NAMES.cue}>
+    <strong className={labelClassName}>{label}</strong>
+    <RichMathText text={cue} />
+  </div>
+);
+
+interface StepWordsProps {
+  readonly step: ImageryStepContent;
+  /** The buttons that move between steps; they fade with the words. */
+  readonly children: React.ReactNode;
+}
+
+/** What to imagine, what to sense, and the idea it stands for. */
+export const StepWords = ({ step, children }: StepWordsProps) => (
+  <AnimatePresence mode={PRESENCE_MODE}>
+    <motion.div key={step.stepNumber} {...STEP_MOTION} className={CLASS_NAMES.body}>
+      <p className={s.prompt()}>
+        <RichMathText text={step.prompt} />
+      </p>
+      <div className={CLASS_NAMES.cues}>
+        <Cue label={ui.sensoryHeading} labelClassName={CLASS_NAMES.sensoryLabel} cue={step.sensoryCue} />
+        <Cue label={ui.anchorHeading} labelClassName={CLASS_NAMES.anchorLabel} cue={step.conceptAnchor} />
+      </div>
+      {children}
+    </motion.div>
+  </AnimatePresence>
+);

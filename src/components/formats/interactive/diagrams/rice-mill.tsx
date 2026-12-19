@@ -1,102 +1,64 @@
 import React from "react";
-import { map, round, times } from "lodash-es";
+import { map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { DiagramStepProps } from "./diagram-step";
+import { INK, NO_OUTLINE } from "./inks";
+import { type Pt, Sack, Bakul, Chute, Wheel, SACKS, BAKULS, Rack } from "./rice-mill-parts";
 
-type Pt = [number, number];
-const TEAL = "var(--accent-secondary)";
-const CORAL = "var(--accent-primary)";
-const GOLD = "var(--accent-gold)";
-const INK = "var(--ink-secondary)";
-
-/** A sack of padi seen from the front: a round body with a tied neck. */
-function Sack({ at: [x, y] }: { readonly at: Pt }) {
-  return (
-    <g>
-      <path d={`M${x - 6} ${y} Q${x - 8} ${y - 10} ${x - 2} ${y - 13} L${x + 2} ${y - 13} Q${x + 8} ${y - 10} ${x + 6} ${y} Z`} stroke={INK} strokeWidth="1.6" fill="color-mix(in srgb, var(--accent-gold) 22%, transparent)" />
-      <path d={`M${x - 2.5} ${y - 13} L${x} ${y - 16} L${x + 2.5} ${y - 13}`} stroke={INK} strokeWidth="1.4" />
-    </g>
-  );
-}
-
-/** A bakul seen from the front: a basket wider at the rim; `isFull` heaps rice in it. */
-function Bakul({ at: [x, y], isFull = false }: { readonly at: Pt; readonly isFull?: boolean }) {
-  const riceHeap = isFull ? <path d={`M${x - 7} ${y - 10} Q${x} ${y - 17} ${x + 7} ${y - 10}`} fill={GOLD} stroke="none" /> : null;
-  return (
-    <g>
-      {riceHeap}
-      <path d={`M${x - 8} ${y - 10} L${x - 5} ${y} H${x + 5} L${x + 8} ${y - 10} Z`} stroke={INK} strokeWidth="1.6" />
-      <path d={`M${x - 6.5} ${y - 5} H${x + 6.5}`} stroke={INK} strokeWidth="0.8" />
-    </g>
-  );
-}
-
-/** A chute from a sack (above) to a bakul (below). */
-function Chute({ p, q, color = TEAL, isDashed = false }: { readonly p: Pt; readonly q: Pt; readonly color?: string; readonly isDashed?: boolean }) {
-  const chuteDash = isDashed ? "3 2.5" : undefined;
-  return <path d={`M${p[0]} ${p[1]} C${p[0]} ${p[1] + 14} ${q[0]} ${q[1] - 16} ${q[0]} ${q[1]}`} stroke={color} strokeWidth="2.2" strokeDasharray={chuteDash} />;
-}
-
-function Wheel() {
-  const [cx, cy, r] = [40, 40, 22];
-  const spokes = times(6, (i) => {
-    const a = (i * Math.PI) / 3;
-    return <path key={i} d={`M${cx} ${cy} L${round(cx + Math.cos(a) * (r + 5), 2)} ${round(cy + Math.sin(a) * (r + 5), 2)}`} stroke={INK} strokeWidth="1.6" />;
-  });
-  return (
-    <>
-      <path d="M4 66 Q22 62 40 66 T76 66" stroke={TEAL} strokeWidth="1.8" />
-      <circle cx={cx} cy={cy} r={r} stroke={INK} strokeWidth="2" />
-      {spokes}
-      <rect x={70} y={28} width={34} height={34} stroke={INK} strokeWidth="1.8" fill="color-mix(in srgb, var(--ink-secondary) 14%, transparent)" />
-      <path d="M66 28 L87 12 L108 28" stroke={INK} strokeWidth="1.8" />
-      <path d="M87 4 V18 M83 14 L87 18 L91 14" stroke={GOLD} strokeWidth="1.8" />
-      <path d="M104 52 H116 M112 48 L116 52 L112 56" stroke={GOLD} strokeWidth="1.8" />
-    </>
-  );
-}
-
-const SACKS: Pt[] = [[22, 30], [48, 30], [74, 30], [100, 30]];
-const BAKULS: Pt[] = [[16, 74], [38, 74], [60, 74], [82, 74], [104, 74]];
-
-function Rack() {
-  const sacks = map(SACKS, (p) => <Sack key={p[0]} at={p} />);
-  return (
-    <>
-      <path d="M8 32 H112 M12 32 V76 M108 32 V76 M6 76 H114" stroke={INK} strokeWidth="2" />
-      {sacks}
-    </>
-  );
-}
+const BAKUL_ROW_SHELF = { d: "M4 76 H116", stroke: INK.soft, strokeWidth: "2" } as const;
 
 function BakulRow() {
   const bakuls = map(BAKULS, (p) => <Bakul key={p[0]} at={p} />);
   return (
     <>
-      <path d="M4 76 H116" stroke={INK} strokeWidth="2" />
+      <path {...BAKUL_ROW_SHELF} />
       {bakuls}
     </>
   );
 }
 
+const CHUTES = {
+  fullBakul: { isFull: true },
+  shelves: { d: "M8 24 H112 M4 78 H116", stroke: INK.soft, strokeWidth: "2" },
+  firstChute: { p: [22, 26], q: [60, 64] },
+  secondChute: { p: [48, 26], q: [60, 64] },
+  thirdChute: { p: [74, 26], q: [26, 64] },
+  fourthChute: { p: [100, 26], q: [94, 64] },
+  strayChute: { p: [74, 26], q: [114, 70], color: INK.primary, isDashed: true },
+  strayCross: { d: "M100 52 L108 60 M108 52 L100 60", stroke: INK.primary, strokeWidth: "2" },
+} as const;
+
 function Chutes() {
-  const low: Pt[] = [[26, 76], [60, 76], [94, 76]];
-  const sacks = map(SACKS, (p) => <Sack key={p[0]} at={[p[0], 22]} />);
-  const fullBakuls = map(low, (p) => <Bakul key={p[0]} at={p} isFull />);
+  const low: Pt[] = [
+    [26, 76],
+    [60, 76],
+    [94, 76],
+  ];
+  const sacks = map(SACKS, (p) => {
+    const sackAt = [p[0], 22] as const;
+    return <Sack key={p[0]} at={sackAt} />;
+  });
+  const fullBakuls = map(low, (p) => <Bakul key={p[0]} at={p} {...CHUTES.fullBakul} />);
   return (
     <>
-      <path d="M8 24 H112 M4 78 H116" stroke={INK} strokeWidth="2" />
+      <path {...CHUTES.shelves} />
       {sacks}
       {fullBakuls}
-      <Chute p={[22, 26]} q={[60, 64]} />
-      <Chute p={[48, 26]} q={[60, 64]} />
-      <Chute p={[74, 26]} q={[26, 64]} />
-      <Chute p={[100, 26]} q={[94, 64]} />
-      <Chute p={[74, 26]} q={[114, 70]} color={CORAL} isDashed />
-      <path d="M100 52 L108 60 M108 52 L100 60" stroke={CORAL} strokeWidth="2" />
+      <Chute {...CHUTES.firstChute} />
+      <Chute {...CHUTES.secondChute} />
+      <Chute {...CHUTES.thirdChute} />
+      <Chute {...CHUTES.fourthChute} />
+      <Chute {...CHUTES.strayChute} />
+      <path {...CHUTES.strayCross} />
     </>
   );
 }
+
+const RANGE_ROPE = {
+  shelf: { d: "M4 76 H116", stroke: INK.soft, strokeWidth: "2" },
+  rope: { x: 27, y: 50, width: 66, height: 32, rx: 14, stroke: INK.gold, strokeWidth: "2", strokeDasharray: "4 3" },
+  rail: { d: "M8 40 H112", stroke: INK.soft, strokeWidth: "1.2", strokeDasharray: "2 3" },
+} as const;
 
 function RangeRope() {
   const bakuls = map(BAKULS, (p, i) => {
@@ -105,29 +67,44 @@ function RangeRope() {
   });
   return (
     <>
-      <path d="M4 76 H116" stroke={INK} strokeWidth="2" />
+      <path {...RANGE_ROPE.shelf} />
       {bakuls}
-      <rect x={27} y={50} width={66} height={32} rx={14} stroke={GOLD} strokeWidth="2" strokeDasharray="4 3" />
-      <path d="M8 40 H112" stroke={INK} strokeWidth="1.2" strokeDasharray="2 3" />
+      <rect {...RANGE_ROPE.rope} />
+      <path {...RANGE_ROPE.rail} />
     </>
   );
 }
 
+const PARITY_GATE = {
+  shelf: { d: "M4 78 H116", stroke: INK.soft, strokeWidth: "2" },
+  sack: { at: [60, 20] },
+  spout: { d: "M60 22 V40", stroke: INK.secondary, strokeWidth: "2.2" },
+  gate: { x: 52, y: 38, width: 16, height: 8, stroke: INK.soft, strokeWidth: "1.6" },
+  lever: { d: "M58 40 L64 32", stroke: INK.gold, strokeWidth: "2.2" },
+  evenChute: { p: [54, 46], q: [28, 66] },
+  oddChute: { p: [66, 46], q: [92, 66], color: INK.primary },
+  fullBakul: { at: [28, 78], isFull: true },
+  emptyBakul: { at: [92, 78] },
+  upperGrain: { cx: 10, cy: 56, r: 2.6, fill: INK.secondary, stroke: NO_OUTLINE },
+  lowerGrain: { cx: 10, cy: 64, r: 2.6, fill: INK.secondary, stroke: NO_OUTLINE },
+  oddGrain: { cx: 110, cy: 60, r: 2.6, fill: INK.primary, stroke: NO_OUTLINE },
+} as const;
+
 function ParityGate() {
   return (
     <>
-      <path d="M4 78 H116" stroke={INK} strokeWidth="2" />
-      <Sack at={[60, 20]} />
-      <path d="M60 22 V40" stroke={TEAL} strokeWidth="2.2" />
-      <rect x={52} y={38} width={16} height={8} stroke={INK} strokeWidth="1.6" />
-      <path d="M58 40 L64 32" stroke={GOLD} strokeWidth="2.2" />
-      <Chute p={[54, 46]} q={[28, 66]} />
-      <Chute p={[66, 46]} q={[92, 66]} color={CORAL} />
-      <Bakul at={[28, 78]} isFull />
-      <Bakul at={[92, 78]} />
-      <circle cx={10} cy={56} r={2.6} fill={TEAL} stroke="none" />
-      <circle cx={10} cy={64} r={2.6} fill={TEAL} stroke="none" />
-      <circle cx={110} cy={60} r={2.6} fill={CORAL} stroke="none" />
+      <path {...PARITY_GATE.shelf} />
+      <Sack {...PARITY_GATE.sack} />
+      <path {...PARITY_GATE.spout} />
+      <rect {...PARITY_GATE.gate} />
+      <path {...PARITY_GATE.lever} />
+      <Chute {...PARITY_GATE.evenChute} />
+      <Chute {...PARITY_GATE.oddChute} />
+      <Bakul {...PARITY_GATE.fullBakul} />
+      <Bakul {...PARITY_GATE.emptyBakul} />
+      <circle {...PARITY_GATE.upperGrain} />
+      <circle {...PARITY_GATE.lowerGrain} />
+      <circle {...PARITY_GATE.oddGrain} />
     </>
   );
 }

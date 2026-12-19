@@ -8,6 +8,8 @@ export const INK = {
   muted: "var(--ink-muted)",
   border: "var(--border-strong)",
   paper: "var(--bg-canvas)",
+  surface: "var(--bg-surface)",
+  raised: "var(--bg-elevated)",
 } as const;
 
 /** A light wash of a theme colour, so the paper shows through. */
