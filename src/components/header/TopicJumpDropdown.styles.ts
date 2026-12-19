@@ -1,9 +1,9 @@
 import { cva } from "class-variance-authority";
 
 export const topicJump = {
-  root: cva("relative ml-1 shrink-0"),
+  root: cva("relative ml-1 min-w-0"),
   trigger: cva(
-    "flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-sm font-medium transition-colors"
+    "flex max-w-full cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-sm font-medium transition-colors"
   ),
   menu: cva("paper-card absolute right-0 z-50 mt-2 w-80 rounded-2xl p-2"),
   heading: cva("px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted"),

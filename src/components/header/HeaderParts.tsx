@@ -22,7 +22,7 @@ export function BrandLink() {
           <circle cx="19.5" cy="16" r="7.5" stroke="rgba(255,255,255,0.75)" strokeWidth="2.2" />
         </svg>
       </span>
-      <div className="leading-tight whitespace-nowrap">
+      <div className={s.brandText()}>
         <span className={s.brandName()}>{brand.name}</span>
         <span className={s.tagline()}>{brand.tagline}</span>
       </div>

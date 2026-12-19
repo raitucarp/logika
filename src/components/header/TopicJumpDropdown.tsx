@@ -89,7 +89,7 @@ export function TopicJumpDropdown({ open: isOpen, setOpen, currentSectionId }: T
   return (
     <div ref={rootRef} className={s.root()}>
       <button type="button" aria-haspopup="menu" aria-expanded={isOpen} onClick={toggle} className={s.trigger()}>
-        <span className="max-w-[230px] truncate">{activeTopicLabel}</span>
+        <span className="min-w-0 max-w-[230px] truncate">{activeTopicLabel}</span>
         <PiCaretDownBold className="h-3.5 w-3.5 shrink-0 opacity-70" />
       </button>
       <AnimatePresence>{menu}</AnimatePresence>
