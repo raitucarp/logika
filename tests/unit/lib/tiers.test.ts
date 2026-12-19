@@ -1,6 +1,7 @@
-import { last } from "lodash-es";
+import { last, sumBy } from "lodash-es";
 import { describe, expect, it } from "vitest";
-import { RANK_TIERS, getRankForXp } from "@/lib/gamification";
+import { OPENLOGIC_PARTS } from "@/data/catalog";
+import { RANK_TIERS, getRankForXp, partPotential } from "@/lib/gamification";
 
 const [firstTier, secondTier] = RANK_TIERS;
 const highestTier = last(RANK_TIERS)!;
@@ -32,6 +33,11 @@ describe("rank tiers", () => {
   it("keeps the highest tier full with nothing next", () => {
     const beyondTop = highestTier.minXp * 10;
     expect(getRankForXp(beyondTop)).toEqual({ current: highestTier, next: null, progressPct: 100 });
+  });
+
+  it("keeps the highest tier within reach of the published topics", () => {
+    const reachablePoints = sumBy(OPENLOGIC_PARTS, partPotential);
+    expect(highestTier.minXp).toBeLessThanOrEqual(reachablePoints);
   });
 
   it("never drops below the first tier", () => {
