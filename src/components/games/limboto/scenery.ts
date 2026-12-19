@@ -65,9 +65,9 @@ export function buildScenery(b: Bounds, palette: GamePalette) {
   const lake = new THREE.Mesh(new THREE.PlaneGeometry(w + 40, 40).rotateX(-Math.PI / 2), makeWaterMaterial(palette.nila, palette.water, 1));
   lake.position.set(cx, -0.14, -6);
   lake.receiveShadow = true;
-  const walk = makeBlock(w - 2, 0.12, 1.5, { color: PLANK, halftone: 0.35, grid: true, gridColor: "#8c6642" }, 0.05);
+  const walk = makeBlock(w - 2, 0.12, 1.5, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#8c6642" }, 0.05);
   walk.position.set(cx, -0.12, 0);
-  const near = makeBlock(w - 1, 0.12, Math.max(1, b.zFront - 1.3), { color: PLANK, halftone: 0.35, grid: true, gridColor: "#8c6642" }, 0.05);
+  const near = makeBlock(w - 1, 0.12, Math.max(1, b.zFront - 1.3), { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#8c6642" }, 0.05);
   near.position.set(cx, -0.14, (b.zFront + 1.3) / 2);
   const cages = map([b.x0 + 1.6, cx - 1.2, b.x1 - 2.4], (x, i) => {
     const c = fishCage(palette);

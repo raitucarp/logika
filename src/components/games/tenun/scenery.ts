@@ -54,7 +54,7 @@ export function buildScenery(b: Bounds, palette: GamePalette, ferryName: string,
   const group = new THREE.Group();
   group.userData.noFrame = true;
   const { x0, x1, z0, z1 } = b;
-  const deck = makeBlock(x1 - x0, 0.3, z1 - z0, { color: DECK, halftone: 0.35, grid: true, gridColor: WOOD }, 0.1);
+  const deck = makeBlock(x1 - x0, 0.3, z1 - z0, { color: DECK, halftone: 0.35, hasGrid: true, gridColor: WOOD }, 0.1);
   deck.position.set((x0 + x1) / 2, -0.62, (z0 + z1) / 2);
   const water = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), makeWaterMaterial(palette.nila, palette.water, 0.95));
   water.rotation.x = -Math.PI / 2;

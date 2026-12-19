@@ -40,7 +40,7 @@ function makeVolcano(palette: GamePalette) {
 function makeQuay(layout: Layout, palette: GamePalette) {
   const { sea, land, rows } = layout;
   const group = new THREE.Group();
-  const deck = makeBlock(land.x1 - sea.x1, 0.16, sea.z1 - sea.z0 + 0.6, { color: PLANK, halftone: 0.35, grid: true, gridColor: palette.clay }, 0.04);
+  const deck = makeBlock(land.x1 - sea.x1, 0.16, sea.z1 - sea.z0 + 0.6, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: palette.clay }, 0.04);
   deck.position.set((sea.x1 + land.x1) / 2, -0.1, (sea.z0 + sea.z1) / 2 + 0.3);
   const postGeo = new THREE.CylinderGeometry(0.06, 0.07, 0.42, 8);
   const postMat = makeRisoMaterial({ color: palette.ink, halftone: 0.3 });

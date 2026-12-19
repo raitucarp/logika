@@ -26,7 +26,7 @@ export const PIER = { x0: -1.3, x1: 0.7, z1: 8.9 };
 
 /** A land slab whose top sits at y = 0.04, spanning x0..x1 and z0..z1. */
 const slab = (x0: number, x1: number, z0: number, z1: number, color: string) => {
-  const block = makeBlock(x1 - x0, 0.45, z1 - z0, { color, halftone: 0.4, grid: color === STONE }, 0.05);
+  const block = makeBlock(x1 - x0, 0.45, z1 - z0, { color, halftone: 0.4, hasGrid: color === STONE }, 0.05);
   block.position.set((x0 + x1) / 2, -0.41, (z0 + z1) / 2);
   return block;
 };

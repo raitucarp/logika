@@ -1,34 +1,49 @@
-import { clamp, keys, mapValues, pick } from "lodash-es";
+import { clamp, keys } from "lodash-es";
 import type { IsoStage } from "./types";
 
-export type Ease = (t: number) => number;
+export type Ease = (progress: number) => number;
+
+const MIN_DURATION = 0.0001;
+const BOUNCE_STRENGTH = 7.5625;
+const BOUNCE_SPAN = 2.75;
+
+/** One hop of the bounce: a parabola centred at `center` (in spans) that bottoms out at `floor`. */
+const hop = (progress: number, center: number, floor: number) =>
+  BOUNCE_STRENGTH * (progress - center / BOUNCE_SPAN) ** 2 + floor;
+
+const outBounce = (progress: number) => {
+  if (progress < 1 / BOUNCE_SPAN) return BOUNCE_STRENGTH * progress * progress;
+  if (progress < 2 / BOUNCE_SPAN) return hop(progress, 1.5, 0.75);
+  if (progress < 2.5 / BOUNCE_SPAN) return hop(progress, 2.25, 0.9375);
+  return hop(progress, 2.625, 0.984375);
+};
 
 export const EASE = {
-  linear: (t: number) => t,
-  outCubic: (t: number) => 1 - (1 - t) ** 3,
-  inOutCubic: (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2),
-  outBack: (t: number) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2,
-  outBounce: (t: number) => {
-    const n = 7.5625;
-    const d = 2.75;
-    if (t < 1 / d) return n * t * t;
-    if (t < 2 / d) return n * (t - 1.5 / d) ** 2 + 0.75;
-    if (t < 2.5 / d) return n * (t - 2.25 / d) ** 2 + 0.9375;
-    return n * (t - 2.625 / d) ** 2 + 0.984375;
-  },
+  linear: (progress: number) => progress,
+  outCubic: (progress: number) => 1 - (1 - progress) ** 3,
+  inOutCubic: (progress: number) => (progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2),
+  outBack: (progress: number) => 1 + 2.70158 * (progress - 1) ** 3 + 1.70158 * (progress - 1) ** 2,
+  outBounce,
 } satisfies Record<string, Ease>;
 
-type NumericRecord = Record<string, number>;
-
-interface Running {
-  target: NumericRecord;
-  from: NumericRecord;
-  to: NumericRecord;
-  duration: number;
-  ease: Ease;
-  elapsed: number;
-  resolve: () => void;
+interface FieldTween {
+  readonly field: string;
+  readonly from: number;
 }
+
+interface RunningTween {
+  readonly target: object;
+  readonly goal: object;
+  readonly fieldTweens: readonly FieldTween[];
+  readonly duration: number;
+  readonly ease: Ease;
+  readonly resolve: () => void;
+  elapsedSeconds: number;
+}
+
+type TweenGoal<T extends object> = Partial<Record<keyof T, number>>;
+
+const readNumber = (source: object, field: string) => Number(Reflect.get(source, field));
 
 /**
  * Frame-driven tweens bound to a stage. `to` animates numeric fields of any
@@ -36,47 +51,38 @@ interface Running {
  * done, so sequences read top to bottom with `await`.
  */
 export function createTweener(stage: IsoStage) {
-  const running = new Set<Running>();
-  const step = (dt: number) =>
-    running.forEach((tw) => {
-      tw.elapsed += dt;
-      const t = tw.ease(clamp(tw.elapsed / tw.duration, 0, 1));
-      keys(tw.to).forEach((k) => {
-        tw.target[k] = tw.from[k] + (tw.to[k] - tw.from[k]) * t;
-      });
-      if (tw.elapsed >= tw.duration) {
-        running.delete(tw);
-        tw.resolve();
-      }
+  const runningTweens = new Set<RunningTween>();
+
+  const advance = (tween: RunningTween, deltaSeconds: number) => {
+    const { target, goal, fieldTweens, duration, ease, resolve } = tween;
+    tween.elapsedSeconds += deltaSeconds;
+    const progress = ease(clamp(tween.elapsedSeconds / duration, 0, 1));
+    fieldTweens.forEach(({ field, from }) => {
+      const current = from + (readNumber(goal, field) - from) * progress;
+      Reflect.set(target, field, current);
     });
-  const unsubscribe = stage.onFrame(step);
-
-  const to = <T extends object>(target: T, values: Partial<Record<keyof T, number>>, seconds: number, ease: Ease = EASE.outCubic) =>
-    new Promise<void>((resolve) => {
-      const record = target as unknown as NumericRecord;
-      const toValues = values as NumericRecord;
-      running.add({
-        target: record,
-        from: mapValues(pick(record, keys(toValues)), Number),
-        to: toValues,
-        duration: Math.max(0.0001, seconds),
-        ease,
-        elapsed: 0,
-        resolve,
-      });
-    });
-
-  const wait = (seconds: number) => to({ t: 0 }, { t: 1 }, seconds, EASE.linear);
-
-  return {
-    to,
-    wait,
-    cancelAll: () => running.clear(),
-    dispose: () => {
-      running.clear();
-      unsubscribe();
-    },
+    if (tween.elapsedSeconds < duration) return;
+    runningTweens.delete(tween);
+    resolve();
   };
+
+  const stopFrames = stage.onFrame((deltaSeconds) => runningTweens.forEach((tween) => advance(tween, deltaSeconds)));
+
+  const to = <T extends object>(target: T, goal: TweenGoal<T>, seconds: number, ease: Ease = EASE.outCubic) =>
+    new Promise<void>((resolve) => {
+      const fieldTweens = keys(goal).map((field) => ({ field, from: readNumber(target, field) }));
+      const duration = Math.max(MIN_DURATION, seconds);
+      runningTweens.add({ target, goal, fieldTweens, duration, ease, resolve, elapsedSeconds: 0 });
+    });
+
+  const wait = (seconds: number) => to({ progress: 0 }, { progress: 1 }, seconds, EASE.linear);
+  const cancelAll = () => runningTweens.clear();
+  const dispose = () => {
+    cancelAll();
+    stopFrames();
+  };
+
+  return { to, wait, cancelAll, dispose };
 }
 
 export type Tweener = ReturnType<typeof createTweener>;

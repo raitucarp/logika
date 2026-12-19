@@ -43,7 +43,7 @@ export function buildHouses(layout: Layout, palette: GamePalette, tween: Tweener
     const ink = woeInk(palette, i);
     const group = pickable(new THREE.Group(), { plot: i });
     group.position.copy(layout.plot(i));
-    const pad = makeBlock(2.3, 0.05, 1.55, { color: PAVING, halftone: 0.35, grid: true }, 0.05);
+    const pad = makeBlock(2.3, 0.05, 1.55, { color: PAVING, halftone: 0.35, hasGrid: true }, 0.05);
     pad.rotation.y = STREET_YAW;
     const body = new THREE.Group();
     const sao = makeSao(palette, ink, parts);

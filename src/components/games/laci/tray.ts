@@ -52,7 +52,7 @@ export function makeTray(spec: TraySpec, rows: string[][], plan: Plan, palette: 
     map(row, (id, c) => makeCell(id, new THREE.Vector3(plan.cellX(c), 0, plan.cellZ(r)), plan, palette))
   );
   const depth = plan.trayZ1 - plan.trayZ0;
-  const base = makeBlock(plan.trayW + 0.2, 0.06, depth + 0.1, { color: TRAY, halftone: 0.35, grid: false }, 0.05);
+  const base = makeBlock(plan.trayW + 0.2, 0.06, depth + 0.1, { color: TRAY, halftone: 0.35, hasGrid: false }, 0.05);
   base.position.set(plan.trayX0 + plan.trayW / 2, -0.04, plan.trayZ0 + depth / 2);
   const headStyle = { color: palette.nila, size: SIZE.head };
   const rowHeads = map(range(rows.length), (r) => {

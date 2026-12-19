@@ -1,81 +1,44 @@
 "use client";
 
 import React from "react";
-import { times } from "lodash-es";
+import { match } from "ts-pattern";
 import gamesCopy from "@/data/copy/games.json";
-import { MathTex } from "@/components/MathTex";
-import { RichMathText } from "@/components/RichMathText";
 import type { GameLevel } from "@/data/games/types";
-import { overlay as s } from "./IsoGameShell.styles";
+import { BriefingCard, LostCard, WonCard } from "./GameOverlayCards";
+import { overlay as overlayStyles } from "./IsoGameShell.styles";
+
+const { levelLabel } = gamesCopy;
 
 export type OverlayState =
-  | { kind: "briefing" }
-  | { kind: "won"; stars: number; note?: string; isLast: boolean }
-  | { kind: "lost"; reason: string };
+  | { readonly kind: "briefing" }
+  | { readonly kind: "won"; readonly stars: number; readonly note?: string; readonly isLast: boolean }
+  | { readonly kind: "lost"; readonly reason: string };
 
-interface GameOverlayProps<S> {
-  state: OverlayState;
-  level: GameLevel<S>;
-  levelNumber: number;
-  onPlay: () => void;
-  onNext: () => void;
-  onMenu: () => void;
+interface GameOverlayProps {
+  readonly state: OverlayState;
+  readonly level: GameLevel<unknown>;
+  readonly levelNumber: number;
+  readonly onPlay: () => void;
+  readonly onNext: () => void;
+  readonly onMenu: () => void;
 }
 
-const Stars = ({ count }: { count: number }) => (
-  <div className={s.stars()} aria-label={`${count} ${gamesCopy.starsLabel}`}>
-    {times(3, (i) => <span key={i}>{i < count ? "★" : "☆"}</span>)}
-  </div>
-);
+export function GameOverlay({ state, level, levelNumber, onPlay, onNext, onMenu }: GameOverlayProps) {
+  const kicker = `${levelLabel} ${levelNumber} · ${level.name}`;
+  const card = match(state)
+    .with({ kind: "briefing" }, () => <BriefingCard level={level} onPlay={onPlay} onMenu={onMenu} />)
+    .with({ kind: "won" }, ({ stars, note, isLast }) => {
+      const result = { stars, note, isLast };
+      return <WonCard level={level} {...result} onPlay={onPlay} onNext={onNext} onMenu={onMenu} />;
+    })
+    .with({ kind: "lost" }, ({ reason }) => <LostCard reason={reason} onPlay={onPlay} onMenu={onMenu} />)
+    .exhaustive();
 
-export function GameOverlay<S>({ state, level, levelNumber, onPlay, onNext, onMenu }: GameOverlayProps<S>) {
-  const kicker = `${gamesCopy.levelLabel} ${levelNumber} · ${level.name}`;
   return (
-    <div className={s.scrim()}>
-      <div className={s.card()} role="dialog" aria-modal="false" aria-label={kicker}>
-        <div className={s.kicker()}>{kicker}</div>
-        {state.kind === "briefing" && (
-          <>
-            <h3 className={s.title()}>{level.name}</h3>
-            <p className={s.body()}><RichMathText text={level.briefing} /></p>
-            <p className={s.body()}>
-              <strong>{gamesCopy.objectivePrefix}:</strong> <RichMathText text={level.objective} />
-            </p>
-            <div className={s.row()}>
-              <button type="button" className={s.primary()} onClick={onPlay}>{gamesCopy.playLevelButton}</button>
-              <button type="button" className={s.secondary()} onClick={onMenu}>{gamesCopy.menuButton}</button>
-            </div>
-          </>
-        )}
-        {state.kind === "won" && (
-          <>
-            <h3 className={s.title()}>{state.isLast ? gamesCopy.finishedBadge : gamesCopy.wonTitle}</h3>
-            <Stars count={state.stars} />
-            {state.note && <p className={s.body()}><RichMathText text={state.note} /></p>}
-            <div className={s.insight()}>
-              <div className={s.insightHeading()}>{gamesCopy.insightHeading}</div>
-              <RichMathText text={level.insight} />
-              {level.formula && <div className="mt-3 overflow-x-auto"><MathTex tex={level.formula} display /></div>}
-            </div>
-            <div className={s.row()}>
-              {!state.isLast && (
-                <button type="button" className={s.primary()} onClick={onNext}>{gamesCopy.nextLevelButton}</button>
-              )}
-              <button type="button" className={s.secondary()} onClick={onPlay}>{gamesCopy.retryButton}</button>
-              <button type="button" className={s.secondary()} onClick={onMenu}>{gamesCopy.menuButton}</button>
-            </div>
-          </>
-        )}
-        {state.kind === "lost" && (
-          <>
-            <h3 className={s.title()}>{gamesCopy.lostTitle}</h3>
-            <p className={s.body()}><RichMathText text={state.reason} /></p>
-            <div className={s.row()}>
-              <button type="button" className={s.primary()} onClick={onPlay}>{gamesCopy.retryButton}</button>
-              <button type="button" className={s.secondary()} onClick={onMenu}>{gamesCopy.menuButton}</button>
-            </div>
-          </>
-        )}
+    <div className={overlayStyles.scrim()}>
+      <div className={overlayStyles.card()} role="dialog" aria-modal="false" aria-label={kicker}>
+        <div className={overlayStyles.kicker()}>{kicker}</div>
+        {card}
       </div>
     </div>
   );

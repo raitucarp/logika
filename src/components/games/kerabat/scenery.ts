@@ -24,7 +24,7 @@ const WALL_D = -1.75;
 
 /** A street-aligned slab between s0..s1 and d0..d1 whose top sits at `top`. */
 function slab(s0: number, s1: number, d0: number, d1: number, top: number, h: number, color: string, grid = false) {
-  const block = makeBlock(s1 - s0, h, d1 - d0, { color, halftone: 0.4, grid }, 0.06);
+  const block = makeBlock(s1 - s0, h, d1 - d0, { color, halftone: 0.4, hasGrid: grid }, 0.06);
   block.rotation.y = STREET_YAW;
   block.position.copy(at((s0 + s1) / 2, (d0 + d1) / 2, top - h));
   return block;

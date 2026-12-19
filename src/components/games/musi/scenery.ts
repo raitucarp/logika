@@ -37,7 +37,7 @@ export function buildScenery(b: Bounds, palette: GamePalette) {
   const ilir = makeBlock(w + 8, 0.35, 6, { color: EARTH, halftone: 0.4 }, 0.2);
   ilir.position.set(cx, -0.25, b.edgeI - 3);
   const depth = Math.max(3, b.front - b.edgeU + 2);
-  const ulu = makeBlock(w + 8, 0.3, depth, { color: PLANK, halftone: 0.3, grid: true, gridColor: "#8e6a45" }, 0.15);
+  const ulu = makeBlock(w + 8, 0.3, depth, { color: PLANK, halftone: 0.3, hasGrid: true, gridColor: "#8e6a45" }, 0.15);
   ulu.position.set(cx, -0.25, b.edgeU + depth / 2);
 
   const bridge = makeBridge(b.edgeI - 1.5, b.edgeU + 1.5, palette);

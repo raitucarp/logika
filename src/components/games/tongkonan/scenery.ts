@@ -77,7 +77,7 @@ export function buildScenery(b: ScreenBox, palette: GamePalette) {
   const group = new THREE.Group();
   const w = b.sx1 - b.sx0;
   const back = -4.2;
-  const ground = makeBlock(w + 22, 0.3, 26, { color: EARTH, halftone: 0.35, grid: false }, 0.2);
+  const ground = makeBlock(w + 22, 0.3, 26, { color: EARTH, halftone: 0.35, hasGrid: false }, 0.2);
   ground.position.set(0, -0.48, 1);
   const home = house(1.1, palette.soga, true, palette);
   home.position.set(b.sx0 + 1.6, -0.02, back - 0.8);

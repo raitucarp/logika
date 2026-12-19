@@ -1,107 +1,74 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { useSyncExternalStore } from "react";
+import { match } from "ts-pattern";
 import type { GameDefinition } from "@/data/games/types";
 import gamesCopy from "@/data/copy/games.json";
-import { createIsoStage } from "./engine/iso-stage";
-import type { GameEvent, GameSession, IsoStage, StagePointer } from "./engine/types";
-import { loadGameModule } from "./registry";
-import { viewport as s } from "./IsoGameShell.styles";
+import type { GameEvent, StagePointer } from "./engine/types";
+import { viewport as viewportStyles } from "./IsoGameShell.styles";
+import { useGameSession } from "./use-game-session";
+import { supportsWebGl } from "./web-gl-support";
+
+const { canvasLabel, loading: loadingText, noWebgl: noWebGlText } = gamesCopy;
+/** Keys that confirm a move: holding them down must not confirm again and again. */
+const CONFIRM_KEYS: readonly string[] = [" ", "Enter"];
 
 interface GameViewportProps {
-  game: GameDefinition;
-  levelIndex: number;
+  readonly game: GameDefinition;
+  readonly levelIndex: number;
   /** Bump to restart the current level. */
-  runId: number;
+  readonly runId: number;
   /** Only an active viewport mounts a session (briefings/results pause play). */
-  active: boolean;
-  onEvent: (event: GameEvent) => void;
-  children?: React.ReactNode;
+  readonly isActive: boolean;
+  readonly onEvent: (event: GameEvent) => void;
+  readonly children?: React.ReactNode;
 }
 
-const webGlSupport = { checked: false, value: true };
-const supportsWebGl = () => {
-  if (!webGlSupport.checked) {
-    webGlSupport.checked = true;
-    try {
-      webGlSupport.value = Boolean(document.createElement("canvas").getContext("webgl2"));
-    } catch {
-      webGlSupport.value = false;
-    }
-  }
-  return webGlSupport.value;
-};
-const subscribeNever = () => () => undefined;
+const unsubscribeNothing = () => undefined;
+const subscribeNever = () => unsubscribeNothing;
+const assumeWebGl = () => true;
 
-export function GameViewport({ game, levelIndex, runId, active, onEvent, children }: GameViewportProps) {
-  const sessionRef = useRef<GameSession | null>(null);
-  const eventRef = useRef(onEvent);
-  const [stage, setStage] = useState<IsoStage | null>(null);
-  const webGl = useSyncExternalStore(subscribeNever, supportsWebGl, () => true);
-  useEffect(() => { eventRef.current = onEvent; }, [onEvent]);
+const ViewportNotice = ({ text }: { readonly text: string }) => <div className={viewportStyles.notice()}>{text}</div>;
 
-  /** The stage lives exactly as long as its host element (React 19 ref cleanup). */
-  const hostRef = useCallback((host: HTMLDivElement | null) => {
-    if (!host || !supportsWebGl()) return;
-    const created = createIsoStage(host);
-    setStage(created);
-    return () => {
-      sessionRef.current?.dispose();
-      sessionRef.current = null;
-      created.dispose();
-      setStage(null);
-    };
-  }, []);
+export function GameViewport({ game, levelIndex, runId, isActive, onEvent, children }: GameViewportProps) {
+  const { hostRef, sessionRef, isStageReady } = useGameSession({ game, levelIndex, runId, isActive, onEvent });
+  const hasWebGl = useSyncExternalStore(subscribeNever, supportsWebGl, assumeWebGl);
 
-  useEffect(() => {
-    if (!stage || !active) return;
-    const cancelled = { value: false };
-    loadGameModule(game.engine).then((mod) => {
-      if (cancelled.value) return;
-      stage.clearRoot();
-      sessionRef.current = mod({
-        stage,
-        level: game.levels[levelIndex],
-        labels: game.labels,
-        emit: (event) => eventRef.current(event),
-      });
-      stage.canvas.parentElement?.focus({ preventScroll: true });
-    });
-    return () => {
-      cancelled.value = true;
-      sessionRef.current?.dispose();
-      sessionRef.current = null;
-    };
-  }, [stage, active, game, levelIndex, runId]);
-
-  const send = (kind: StagePointer["kind"], e: React.PointerEvent) =>
-    sessionRef.current?.onPointer?.({ kind, clientX: e.clientX, clientY: e.clientY });
-  const onPointerDown = (e: React.PointerEvent) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    send("down", e);
+  const sendPointer = (kind: StagePointer["kind"], { clientX, clientY }: React.PointerEvent) =>
+    sessionRef.current?.onPointer?.({ kind, clientX, clientY });
+  const handlePointerDown = (pointerEvent: React.PointerEvent) => {
+    const { currentTarget, pointerId } = pointerEvent;
+    currentTarget.setPointerCapture(pointerId);
+    sendPointer("down", pointerEvent);
   };
-  const onPointerMove = (e: React.PointerEvent) => send("move", e);
-  const onPointerUp = (e: React.PointerEvent) => send("up", e);
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    const heldConfirm = e.repeat && (e.key === " " || e.key === "Enter");
-    if (heldConfirm || sessionRef.current?.onKey?.(e.key)) e.preventDefault();
+  const handlePointerMove = (pointerEvent: React.PointerEvent) => sendPointer("move", pointerEvent);
+  const handlePointerUp = (pointerEvent: React.PointerEvent) => sendPointer("up", pointerEvent);
+  const handleKeyDown = (keyEvent: React.KeyboardEvent) => {
+    const { key, repeat: isRepeated } = keyEvent;
+    const isHeldConfirm = isRepeated && CONFIRM_KEYS.includes(key);
+    const isHandled = isHeldConfirm || sessionRef.current?.onKey?.(key);
+    if (isHandled) keyEvent.preventDefault();
   };
+
+  const notice = match({ hasWebGl, isStageReady })
+    .with({ hasWebGl: false }, () => <ViewportNotice text={noWebGlText} />)
+    .with({ isStageReady: false }, () => <ViewportNotice text={loadingText} />)
+    .otherwise(() => null);
 
   return (
-    <div className={s.frame()}>
+    <div className={viewportStyles.frame()}>
       <div
         ref={hostRef}
-        className={s.host()}
+        className={viewportStyles.host()}
         tabIndex={0}
         role="application"
-        aria-label={gamesCopy.canvasLabel}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onKeyDown={onKeyDown}
+        aria-label={canvasLabel}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onKeyDown={handleKeyDown}
       />
-      {webGl && !stage && <div className={s.notice()}>{gamesCopy.loading}</div>}
-      {!webGl && <div className={s.notice()}>{gamesCopy.noWebgl}</div>}
+      {notice}
       {children}
     </div>
   );

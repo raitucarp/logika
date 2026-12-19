@@ -18,7 +18,7 @@ import type { Labels } from "./types";
 
 const deckOf = (w: number, d: number) => {
   const g = new THREE.Group();
-  const floor = makeBlock(w, 0.1, d, { color: COLORS.woodLight, halftone: 0.35, grid: true, gridColor: COLORS.wood }, 0.05);
+  const floor = makeBlock(w, 0.1, d, { color: COLORS.woodLight, halftone: 0.35, hasGrid: true, gridColor: COLORS.wood }, 0.05);
   floor.position.y = -0.1;
   g.add(floor, ...stilts(w, d));
   return g;

@@ -4,48 +4,63 @@ import React from "react";
 import gamesCopy from "@/data/copy/games.json";
 import { RichMathText } from "@/components/RichMathText";
 import type { HudItem, ToastTone } from "./engine/types";
-import { hud as s } from "./IsoGameShell.styles";
+import { hud as hudStyles } from "./IsoGameShell.styles";
 
-interface GameHudProps {
-  objective: string;
-  levelNumber: number;
-  levelCount: number;
-  items: HudItem[];
-  toast: { text: string; tone: ToastTone; id: number } | null;
-  onRestart: () => void;
-  onMenu: () => void;
+const { levelLabel, menuButton, restartButton } = gamesCopy;
+
+export interface GameToast {
+  readonly id: number;
+  readonly text: string;
+  readonly tone: ToastTone;
 }
 
+interface GameHudProps {
+  readonly objective: string;
+  readonly levelNumber: number;
+  readonly levelCount: number;
+  readonly items: readonly HudItem[];
+  readonly toast: GameToast | null;
+  readonly onRestart: () => void;
+  readonly onMenu: () => void;
+}
+
+const HudChip = ({ label, value, tone = "default" }: HudItem) => (
+  <span className={hudStyles.chip({ tone })}>
+    <span className={hudStyles.chipLabel()}>{label}</span>
+    {value}
+  </span>
+);
+
+const ToastBanner = ({ text, tone }: GameToast) => (
+  <div className={hudStyles.toast({ tone })} role="status">
+    <RichMathText text={text} />
+  </div>
+);
+
 export function GameHud({ objective, levelNumber, levelCount, items, toast, onRestart, onMenu }: GameHudProps) {
+  const hudChips = items.map((item) => <HudChip key={item.label} {...item} />);
+  const toastBanner = toast && <ToastBanner key={toast.id} {...toast} />;
+
   return (
     <>
-      <div className={s.bar()}>
-        <div className={s.objective()}>
-          <span className={s.objectiveLabel()}>
-            {gamesCopy.levelLabel} {levelNumber}/{levelCount}
+      <div className={hudStyles.bar()}>
+        <div className={hudStyles.objective()}>
+          <span className={hudStyles.objectiveLabel()}>
+            {levelLabel} {levelNumber}/{levelCount}
           </span>
           <RichMathText text={objective} />
         </div>
-        <div className={s.chips()} aria-live="polite">
-          {items.map((item) => (
-            <span key={item.label} className={s.chip({ tone: item.tone ?? "default" })}>
-              <span className={s.chipLabel()}>{item.label}</span>
-              {item.value}
-            </span>
-          ))}
+        <div className={hudStyles.chips()} aria-live="polite">
+          {hudChips}
         </div>
       </div>
-      {toast && (
-        <div key={toast.id} className={s.toast({ tone: toast.tone })} role="status">
-          <RichMathText text={toast.text} />
-        </div>
-      )}
-      <div className={s.actions()}>
-        <button type="button" className={s.action()} onClick={onMenu}>
-          {gamesCopy.menuButton}
+      {toastBanner}
+      <div className={hudStyles.actions()}>
+        <button type="button" className={hudStyles.action()} onClick={onMenu}>
+          {menuButton}
         </button>
-        <button type="button" className={s.action()} onClick={onRestart}>
-          {gamesCopy.restartButton}
+        <button type="button" className={hudStyles.action()} onClick={onRestart}>
+          {restartButton}
         </button>
       </div>
     </>

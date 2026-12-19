@@ -71,7 +71,7 @@ export function buildScenery(b: Bounds, palette: GamePalette) {
   const cx = (b.x0 + b.x1) / 2;
   const ground = makeBlock(w + 16, 0.3, b.z1 + 14, { color: GRASS, halftone: 0.5 }, 0.2);
   ground.position.set(cx, -0.42, (b.z1 - 6) / 2);
-  const floor = makeBlock(w + 1.6, 0.12, b.z1 + 2.2, { color: PLANK, halftone: 0.35, grid: true, gridColor: "#8a6038" }, 0.06);
+  const floor = makeBlock(w + 1.6, 0.12, b.z1 + 2.2, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#8a6038" }, 0.06);
   floor.position.set(cx, -0.16, (b.z1 - 1.6) / 2);
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(w + 40, 16), makeWaterMaterial(palette.nila, palette.water, 1));
   sea.rotation.x = -Math.PI / 2;

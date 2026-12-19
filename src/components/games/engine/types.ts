@@ -3,80 +3,81 @@ import type { GameLevel } from "@/data/games/types";
 
 /** Brand inks shared by every isometric game (hex strings from `palette.json`). */
 export interface GamePalette {
-  paper: string;
-  paperDeep: string;
-  ink: string;
-  inkSoft: string;
-  soga: string;
-  nila: string;
-  gold: string;
-  sage: string;
-  clay: string;
-  water: string;
-  night: string;
+  readonly paper: string;
+  readonly paperDeep: string;
+  readonly ink: string;
+  readonly inkSoft: string;
+  readonly soga: string;
+  readonly nila: string;
+  readonly gold: string;
+  readonly sage: string;
+  readonly clay: string;
+  readonly water: string;
+  readonly night: string;
 }
 
 export interface TileCoord {
-  x: number;
-  z: number;
+  readonly x: number;
+  readonly z: number;
 }
 
-export type FrameCallback = (dt: number, elapsed: number) => void;
+export type FrameCallback = (deltaSeconds: number, elapsedSeconds: number) => void;
 
 export interface IsoStage {
-  scene: THREE.Scene;
-  camera: THREE.OrthographicCamera;
-  renderer: THREE.WebGLRenderer;
+  readonly scene: THREE.Scene;
+  readonly camera: THREE.OrthographicCamera;
+  readonly renderer: THREE.WebGLRenderer;
   /** Level content lives here; `clearRoot` empties and disposes it between levels. */
-  root: THREE.Group;
-  canvas: HTMLCanvasElement;
-  palette: GamePalette;
+  readonly root: THREE.Group;
+  readonly canvas: HTMLCanvasElement;
+  readonly palette: GamePalette;
   /** Frame subscription; returns an unsubscribe function. */
-  onFrame: (cb: FrameCallback) => () => void;
+  readonly onFrame: (callback: FrameCallback) => () => void;
   /** Frame the board: world-space centre on the ground plane and half-height in world units. */
-  setView: (center: TileCoord, halfHeight: number) => void;
+  readonly setView: (center: TileCoord, halfHeight: number) => void;
   /** First intersected object (walking up to the nearest ancestor with `userData.pick`). */
-  pick: (clientX: number, clientY: number, targets?: THREE.Object3D[]) => THREE.Object3D | null;
+  readonly pick: (clientX: number, clientY: number, targets?: THREE.Object3D[]) => THREE.Object3D | null;
   /** Point on the ground plane (y = height) under the pointer. */
-  pickGround: (clientX: number, clientY: number, height?: number) => THREE.Vector3 | null;
+  readonly pickGround: (clientX: number, clientY: number, height?: number) => THREE.Vector3 | null;
   /** Integer tile under the pointer (tiles are centred on integer coordinates). */
-  pickTile: (clientX: number, clientY: number) => TileCoord | null;
-  clearRoot: () => void;
-  dispose: () => void;
+  readonly pickTile: (clientX: number, clientY: number) => TileCoord | null;
+  readonly clearRoot: () => void;
+  readonly dispose: () => void;
 }
 
 export interface StagePointer {
-  kind: "down" | "move" | "up";
-  clientX: number;
-  clientY: number;
+  readonly kind: "down" | "move" | "up";
+  readonly clientX: number;
+  readonly clientY: number;
 }
 
 export interface HudItem {
-  label: string;
-  value: string;
-  tone?: "default" | "good" | "warn" | "bad";
+  readonly label: string;
+  readonly value: string;
+  readonly tone?: "default" | "good" | "warn" | "bad";
 }
 
 export type ToastTone = "good" | "bad" | "info";
 
 export type GameEvent =
-  | { type: "hud"; items: HudItem[] }
-  | { type: "toast"; text: string; tone: ToastTone }
-  | { type: "win"; stars: 1 | 2 | 3; note?: string }
-  | { type: "lose"; reason: string };
+  | { readonly type: "hud"; readonly items: readonly HudItem[] }
+  | { readonly type: "toast"; readonly text: string; readonly tone: ToastTone }
+  | { readonly type: "win"; readonly stars: 1 | 2 | 3; readonly note?: string }
+  | { readonly type: "lose"; readonly reason: string };
 
 export interface GameContext<Spec, Labels> {
-  stage: IsoStage;
-  level: GameLevel<Spec>;
+  readonly stage: IsoStage;
+  readonly level: GameLevel<Spec>;
   /** Game-specific in-world wording from the game's JSON (`labels`). */
-  labels: Labels;
-  emit: (event: GameEvent) => void;
+  readonly labels: Labels;
+  readonly emit: (event: GameEvent) => void;
 }
 
 export interface GameSession {
-  dispose: () => void;
-  onPointer?: (pointer: StagePointer) => void;
-  onKey?: (key: string) => boolean | void;
+  readonly dispose: () => void;
+  readonly onPointer?: (pointer: StagePointer) => void;
+  /** Returns true when the key was used, so the page does not scroll. */
+  readonly onKey?: (key: string) => boolean | void;
 }
 
-export type GameModule<Spec, Labels> = (ctx: GameContext<Spec, Labels>) => GameSession;
+export type GameModule<Spec, Labels> = (context: GameContext<Spec, Labels>) => GameSession;

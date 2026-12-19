@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { makeTextSprite } from "../engine";
-import type { TextSpriteOptions } from "../engine/meshes";
+import type { TextSpriteOptions } from "../engine/text-sprite";
 
 /** Text-sprite helpers: re-wording a sprite in place and disposing it. */
 

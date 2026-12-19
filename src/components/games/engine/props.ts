@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { times } from "lodash-es";
 import { match } from "ts-pattern";
-import { makeRisoMaterial } from "./shaders/riso-material";
-import { shadowed } from "./meshes";
 import { addAll } from "@/lib/three-add";
+import { shadowed } from "./meshes";
+import { makeRisoMaterial } from "./shaders/riso-material";
 
 /**
  * Nusantara items used as set elements across the games. Every kind has a
@@ -25,23 +25,28 @@ export const TOKEN_KINDS = [
 
 export type TokenKind = (typeof TOKEN_KINDS)[number];
 
-const mat = (color: string, roughness = 0.7) => makeRisoMaterial({ color, roughness, halftone: 0.3 });
+const BERRIES_AROUND = 3;
 
-function starGeometry(points: number, outer: number, inner: number, depth: number) {
+function starGeometry(points: number, outerRadius: number, innerRadius: number, depth: number) {
+  const cornerCount = points * 2;
   const shape = new THREE.Shape();
-  times(points * 2, (i) => {
-    const r = i % 2 === 0 ? outer : inner;
-    const a = (i / (points * 2)) * Math.PI * 2;
-    if (i === 0) shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-    else shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  times(cornerCount, (corner) => {
+    const isOuter = corner % 2 === 0;
+    const radius = isOuter ? outerRadius : innerRadius;
+    const angle = (corner / cornerCount) * Math.PI * 2;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    if (corner === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
   });
-  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02 });
-  geo.center();
-  return geo;
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02 });
+  geometry.center();
+  return geometry;
 }
 
-const meshOf = (geo: THREE.BufferGeometry, color: string, y: number) => {
-  const mesh = new THREE.Mesh(geo, mat(color));
+const meshOf = (geometry: THREE.BufferGeometry, color: string, y: number) => {
+  const material = makeRisoMaterial({ color, roughness: 0.7, halftone: 0.3 });
+  const mesh = new THREE.Mesh(geometry, material);
   mesh.position.y = y;
   return mesh;
 };
@@ -60,9 +65,12 @@ function buildToken(kind: TokenKind): THREE.Object3D[] {
       return [roll];
     })
     .with("lada", () =>
-      times(4, (i) => {
-        const berry = meshOf(new THREE.SphereGeometry(0.08, 10, 8), "#2d2a26", i === 3 ? 0.21 : 0.09);
-        if (i < 3) berry.position.set(Math.cos(i * 2.1) * 0.1, berry.position.y, Math.sin(i * 2.1) * 0.1);
+      times(BERRIES_AROUND + 1, (index) => {
+        const isTopBerry = index === BERRIES_AROUND;
+        const height = isTopBerry ? 0.21 : 0.09;
+        const berry = meshOf(new THREE.SphereGeometry(0.08, 10, 8), "#2d2a26", height);
+        const angle = index * 2.1;
+        if (!isTopBerry) berry.position.set(Math.cos(angle) * 0.1, height, Math.sin(angle) * 0.1);
         return berry;
       })
     )
@@ -97,17 +105,18 @@ function buildToken(kind: TokenKind): THREE.Object3D[] {
 /** A single item token, origin at its base, ready to place on a tile. */
 export function makeToken(kind: TokenKind) {
   const group = new THREE.Group();
-  addAll(group, ...buildToken(kind));
+  const tokenParts = buildToken(kind);
+  addAll(group, ...tokenParts);
   group.userData.kind = kind;
   return shadowed(group);
 }
 
 /** Simple stylised figure (body, head, conical hat) for player avatars. */
-export function makeFigure(body: string, hat: string, skin = "#c99a74") {
+export function makeFigure(bodyColor: string, hatColor: string, skinColor = "#c99a74") {
   const group = new THREE.Group();
-  const torso = meshOf(new THREE.CapsuleGeometry(0.2, 0.36, 6, 12), body, 0.42);
-  const head = meshOf(new THREE.SphereGeometry(0.16, 16, 12), skin, 0.9);
-  const caping = meshOf(new THREE.ConeGeometry(0.34, 0.18, 18), hat, 1.08);
+  const torso = meshOf(new THREE.CapsuleGeometry(0.2, 0.36, 6, 12), bodyColor, 0.42);
+  const head = meshOf(new THREE.SphereGeometry(0.16, 16, 12), skinColor, 0.9);
+  const caping = meshOf(new THREE.ConeGeometry(0.34, 0.18, 18), hatColor, 1.08);
   group.add(torso, head, caping);
   return shadowed(group);
 }

@@ -72,7 +72,7 @@ export function buildScenery(b: Bounds, palette: GamePalette) {
   const { x0, x1, z0, z1 } = b;
   const cx = (x0 + x1) / 2;
   const w = x1 - x0;
-  const floor = makeBlock(w, 0.14, z1 - z0, { color: TILE, halftone: 0.3, grid: true, gridColor: GROUT }, 0.05);
+  const floor = makeBlock(w, 0.14, z1 - z0, { color: TILE, halftone: 0.3, hasGrid: true, gridColor: GROUT }, 0.05);
   floor.position.set(cx, -0.14, (z0 + z1) / 2);
   const wall = makeBlock(w, 2.6, 0.16, { color: WALL, halftone: 0.35 }, 0.04);
   wall.position.set(cx, -0.1, z0 - 0.08);
@@ -88,7 +88,7 @@ export function buildScenery(b: Bounds, palette: GamePalette) {
   shelf.rotation.y = Math.PI / 2;
   const mortar = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.22, 14), makeRisoMaterial({ color: palette.inkSoft, halftone: 0.4 })));
   mortar.position.set(x0 + 0.5, 0.11, z1 - 0.5);
-  const lane = makeBlock(w + 6, 0.1, 3, { color: LANE, halftone: 0.5, grid: true, gridColor: "#7d776c" }, 0.04);
+  const lane = makeBlock(w + 6, 0.1, 3, { color: LANE, halftone: 0.5, hasGrid: true, gridColor: "#7d776c" }, 0.04);
   lane.position.set(cx, -0.3, z1 + 1.5);
   const tree = makeTree(palette.sage, TEAK, 1.9);
   tree.position.set(x1 + 0.6, -0.25, z1 + 1.6);

@@ -22,11 +22,11 @@ const GHOST = 3;
 export function buildFloor(spec: Spec, labels: Labels, palette: GamePalette, k: number) {
   const { cols, rows } = spec;
   const group = new THREE.Group();
-  const slab = makeBlock(rows, 0.14, cols, { color: CONCRETE, halftone: 0.25, grid: true, gridColor: "#8f8676" }, 0.04);
+  const slab = makeBlock(rows, 0.14, cols, { color: CONCRETE, halftone: 0.25, hasGrid: true, gridColor: "#8f8676" }, 0.04);
   slab.position.set(-(rows - 1) / 2, -0.14, -(cols - 1) / 2);
   slab.castShadow = false;
 
-  const plankMat = makeRisoMaterial({ color: PLANK, halftone: 0.35, grid: true, gridColor: "#6d4a2a" });
+  const plankMat = makeRisoMaterial({ color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#6d4a2a" });
   const walkA = shadowed(new THREE.Mesh(new THREE.BoxGeometry(1, 0.12, cols + 1), plankMat), false, true);
   walkA.position.copy(worldOf([(cols - 2) / 2, -1], -0.1));
   const walkB = shadowed(new THREE.Mesh(new THREE.BoxGeometry(rows, 0.12, 1), plankMat), false, true);
@@ -37,7 +37,7 @@ export function buildFloor(spec: Spec, labels: Labels, palette: GamePalette, k: 
     return p;
   });
 
-  const ghostMat = makeRisoMaterial({ color: CONCRETE, halftone: 0.2, grid: true, gridColor: "#8f8676", transparent: true, opacity: 0.4 });
+  const ghostMat = makeRisoMaterial({ color: CONCRETE, halftone: 0.2, hasGrid: true, gridColor: "#8f8676", transparent: true, opacity: 0.4 });
   const ghostA = new THREE.Mesh(new THREE.BoxGeometry(rows + GHOST, 0.1, GHOST), ghostMat);
   ghostA.position.copy(worldOf([cols - 0.5 + GHOST / 2, (rows + GHOST - 1) / 2], -0.09));
   const ghostB = new THREE.Mesh(new THREE.BoxGeometry(GHOST, 0.1, cols), ghostMat);

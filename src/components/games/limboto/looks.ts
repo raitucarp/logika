@@ -1,5 +1,5 @@
 import type { GamePalette } from "../engine";
-import type { TextSpriteOptions } from "../engine/meshes";
+import type { TextSpriteOptions } from "../engine/text-sprite";
 
 /** How a mark label looks: dry, wet (with a wave), asked by Om Ilyas, lit right or wrong, under the pointer. */
 export type MarkLook = "dry" | "wet" | "ask" | "good" | "bad" | "hot";

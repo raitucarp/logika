@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { makeTextSprite } from "../engine";
-import type { TextSpriteOptions } from "../engine/meshes";
+import type { TextSpriteOptions } from "../engine/text-sprite";
 
 /** Sprite helpers shared by the pieces of the garden. */
 

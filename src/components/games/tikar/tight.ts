@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { TextSpriteOptions } from "../engine/meshes";
+import type { TextSpriteOptions } from "../engine/text-sprite";
 
 /**
  * A text sprite with a slim pill (the plates of the phone layout): the same

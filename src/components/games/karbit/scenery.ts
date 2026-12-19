@@ -74,7 +74,7 @@ export function buildScenery(plan: Plan, palette: GamePalette) {
   near.position.set(cx, -0.4, (bank + z1) / 2);
   const deckZ0 = -0.15 - 0.8 * plan.cg;
   const deckZ1 = plan.imanZ + 0.5 * plan.cg;
-  const deck = makeBlock(plan.rowX1 - plan.rowX0 + 1.2, 0.08, deckZ1 - deckZ0, { color: DECK, halftone: 0.4, grid: true, gridColor: STILT }, 0.03);
+  const deck = makeBlock(plan.rowX1 - plan.rowX0 + 1.2, 0.08, deckZ1 - deckZ0, { color: DECK, halftone: 0.4, hasGrid: true, gridColor: STILT }, 0.03);
   deck.position.set((plan.rowX0 + plan.rowX1) / 2, -0.08, (deckZ0 + deckZ1) / 2);
   const far = makeBlock(w, 0.4, farBank - z0, { color: EARTH, halftone: 0.35 }, 0.05);
   far.position.set(cx, -0.4, (z0 + farBank) / 2);

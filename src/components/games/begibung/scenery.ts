@@ -78,7 +78,7 @@ export function buildScenery(b: Bounds, palette: GamePalette) {
   const w = x1 - x0;
   const ground = makeBlock(w + 5, 0.14, z1 - z0 + 4, { color: EARTH, halftone: 0.35 }, 0.05);
   ground.position.set(cx, -0.16, (z0 + z1) / 2 + 0.6);
-  const mat = makeBlock(w - 0.6, 0.03, z1 - z0 - 0.4, { color: MAT, halftone: 0.3, grid: true, gridColor: "#b89a5e" }, 0.03);
+  const mat = makeBlock(w - 0.6, 0.03, z1 - z0 - 0.4, { color: MAT, halftone: 0.3, hasGrid: true, gridColor: "#b89a5e" }, 0.03);
   mat.position.set(cx, -0.03, (z0 + z1) / 2);
   const hall = berugaq();
   hall.position.set(x0 + 0.8, 0, z0 - 1.3);
@@ -91,7 +91,7 @@ export function buildScenery(b: Bounds, palette: GamePalette) {
   });
   const tree = makeTree(palette.sage, WOOD, 1.6);
   tree.position.set(x0 - 1.2, 0, z1 - 0.4);
-  const fence = makeBlock(w + 3, 0.35, 0.08, { color: "#c9b27a", halftone: 0.45, grid: true, gridColor: "#9c8450" }, 0.02);
+  const fence = makeBlock(w + 3, 0.35, 0.08, { color: "#c9b27a", halftone: 0.45, hasGrid: true, gridColor: "#9c8450" }, 0.02);
   fence.position.set(cx, 0, z0 - 2.4);
   const rinjani = new THREE.Mesh(new THREE.ConeGeometry(5, 3.4, 7), makeRisoMaterial({ color: "#7d8f99", halftone: 0.5 }));
   rinjani.position.set(cx - 2, 1.5, z0 - 10);

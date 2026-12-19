@@ -80,7 +80,7 @@ export function buildScenery(b: Bounds, palette: GamePalette) {
   const { x0, x1, z0, z1 } = b;
   const cx = (x0 + x1) / 2;
   const w = x1 - x0;
-  const floor = makeBlock(w, 0.14, z1 - z0, { color: PLANK, halftone: 0.3, grid: true, gridColor: SEAM }, 0.05);
+  const floor = makeBlock(w, 0.14, z1 - z0, { color: PLANK, halftone: 0.3, hasGrid: true, gridColor: SEAM }, 0.05);
   floor.position.set(cx, -0.16, (z0 + z1) / 2);
   const kolintang = bigKolintang(Math.min(w * 0.55, 6), palette);
   kolintang.position.set(cx, 0, z0 - 0.9);

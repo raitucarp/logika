@@ -79,7 +79,7 @@ export type BerthSlot = ReturnType<typeof makeSlot>;
 export function makeHarbour(isle: Isle, plan: Plan, palette: GamePalette) {
   const group = new THREE.Group();
   const slots = map(range(plan.W), (i) => makeSlot(isle, i, plan, palette));
-  const quay = makeBlock(plan.W * plan.dx + 1.2, 0.3, 0.5, { color: STONE, halftone: 0.4, grid: true, gridColor: "#6f675c" }, 0.05);
+  const quay = makeBlock(plan.W * plan.dx + 1.2, 0.3, 0.5, { color: STONE, halftone: 0.4, hasGrid: true, gridColor: "#6f675c" }, 0.05);
   quay.position.set(0, -0.12, isle === "a" ? -0.25 : plan.quayB + 0.25);
   group.add(quay, ...map(slots, "group"));
   return { group, slots };

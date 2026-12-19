@@ -47,7 +47,7 @@ export function buildScenery(b: Bounds, palette: GamePalette) {
   const { x0, x1, z0, z1 } = b;
   const cx = (x0 + x1) / 2;
   const w = x1 - x0;
-  const floor = makeBlock(w, 0.16, z1 - z0, { color: PLANK, halftone: 0.35, grid: true, gridColor: WOOD }, 0.06);
+  const floor = makeBlock(w, 0.16, z1 - z0, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: WOOD }, 0.06);
   floor.position.set(cx, -0.16, (z0 + z1) / 2);
   const stiltGeo = new THREE.CylinderGeometry(0.09, 0.1, 1.6, 7);
   const stiltMat = makeRisoMaterial({ color: WOOD, halftone: 0.3 });
@@ -61,7 +61,7 @@ export function buildScenery(b: Bounds, palette: GamePalette) {
   const river = new THREE.Mesh(new THREE.PlaneGeometry(12, 40), makeWaterMaterial(palette.nila, palette.water, 0.95));
   river.rotation.x = -Math.PI / 2;
   river.position.set(x1 + 7.2, -1.85, (z0 + z1) / 2);
-  const wall = makeBlock(w, 1.35, 0.14, { color: WALL, halftone: 0.45, grid: true, gridColor: WOOD }, 0.04);
+  const wall = makeBlock(w, 1.35, 0.14, { color: WALL, halftone: 0.45, hasGrid: true, gridColor: WOOD }, 0.04);
   wall.position.set(cx, 0, z0 + 0.07);
   const roof = gable(Math.min(w, 9), palette);
   roof.position.set(cx, 1.35, z0 + 0.07);

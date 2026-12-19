@@ -2,68 +2,80 @@ import { findIndex, isNumber, pickBy, sumBy } from "lodash-es";
 import type { GameLevel } from "@/data/games/types";
 
 /** Best stars per level id, persisted per game in localStorage. */
-export type GameProgress = Record<string, number>;
+export type GameProgress = Readonly<Record<string, number>>;
 
-const EMPTY: GameProgress = {};
+type LevelKey = Pick<GameLevel<unknown>, "id">;
+
+const EMPTY_PROGRESS: GameProgress = {};
 /** Every game keeps its stars under this prefix plus the topic slug. */
 export const GAME_PROGRESS_PREFIX = "logika:permainan:";
-const storageKey = (sectionSlug: string) => `${GAME_PROGRESS_PREFIX}${sectionSlug}`;
-const cache = new Map<string, GameProgress>();
+const storageKeyOf = (sectionSlug: string) => `${GAME_PROGRESS_PREFIX}${sectionSlug}`;
+const progressBySlug = new Map<string, GameProgress>();
 const listeners = new Set<() => void>();
 
-function readStorage(sectionSlug: string): GameProgress {
+function readStoredProgress(sectionSlug: string): GameProgress {
   try {
-    const raw = JSON.parse(window.localStorage.getItem(storageKey(sectionSlug)) ?? "{}");
-    return pickBy(raw, isNumber) as GameProgress;
+    const storageKey = storageKeyOf(sectionSlug);
+    const storedJson = window.localStorage.getItem(storageKey) ?? "{}";
+    const storedLevels: Readonly<Record<string, unknown>> = JSON.parse(storedJson);
+    return pickBy(storedLevels, isNumber);
   } catch {
-    return EMPTY;
+    return EMPTY_PROGRESS;
   }
 }
 
 /** `useSyncExternalStore` snapshot: stable object per game until it changes. */
 export function getProgressSnapshot(sectionSlug: string): GameProgress {
-  if (!cache.has(sectionSlug)) cache.set(sectionSlug, readStorage(sectionSlug));
-  return cache.get(sectionSlug) ?? EMPTY;
+  const knownProgress = progressBySlug.get(sectionSlug);
+  if (knownProgress) return knownProgress;
+  const storedProgress = readStoredProgress(sectionSlug);
+  progressBySlug.set(sectionSlug, storedProgress);
+  return storedProgress;
 }
 
-export const getServerProgress = () => EMPTY;
+export const getServerProgress = () => EMPTY_PROGRESS;
 
 export function subscribeProgress(onChange: () => void) {
-  const onStorage = (e: StorageEvent) => {
-    if (!e.key?.startsWith(storageKey(""))) return;
-    cache.clear();
+  const handleStorageChange = ({ key }: StorageEvent) => {
+    if (!key?.startsWith(GAME_PROGRESS_PREFIX)) return;
+    progressBySlug.clear();
     onChange();
   };
   listeners.add(onChange);
-  window.addEventListener("storage", onStorage);
+  window.addEventListener("storage", handleStorageChange);
   return () => {
     listeners.delete(onChange);
-    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("storage", handleStorageChange);
   };
 }
 
 export function commitProgress(sectionSlug: string, progress: GameProgress) {
-  cache.set(sectionSlug, progress);
-  window.localStorage.setItem(storageKey(sectionSlug), JSON.stringify(progress));
+  progressBySlug.set(sectionSlug, progress);
+  const storageKey = storageKeyOf(sectionSlug);
+  const storedJson = JSON.stringify(progress);
+  window.localStorage.setItem(storageKey, storedJson);
   listeners.forEach((notify) => notify());
 }
 
 /** Pure: keep the best result per level. */
-export const withResult = (progress: GameProgress, levelId: string, stars: number): GameProgress => ({
-  ...progress,
-  [levelId]: Math.max(progress[levelId] ?? 0, stars),
-});
+export const withResult = (progress: GameProgress, levelId: string, stars: number): GameProgress => {
+  const bestStars = Math.max(progress[levelId] ?? 0, stars);
+  return { ...progress, [levelId]: bestStars };
+};
 
 /** Index of the first level not yet cleared (or the last level when all are cleared). */
-export function firstOpenLevel<S>(levels: GameLevel<S>[], progress: GameProgress) {
-  const idx = findIndex(levels, (lvl) => !progress[lvl.id]);
-  return idx === -1 ? levels.length - 1 : idx;
+export function firstOpenLevelIndex(levels: readonly LevelKey[], progress: GameProgress) {
+  const openIndex = findIndex(levels, ({ id }) => !progress[id]);
+  return openIndex === -1 ? levels.length - 1 : openIndex;
 }
 
 /** A level is playable when it is the first one or the previous one is cleared. */
-export const isUnlocked = <S>(levels: GameLevel<S>[], progress: GameProgress, idx: number) =>
-  idx === 0 || Boolean(progress[levels[idx - 1]?.id]);
+export const isUnlocked = (levels: readonly LevelKey[], progress: GameProgress, levelIndex: number) => {
+  if (levelIndex === 0) return true;
+  const { [levelIndex - 1]: previousLevel } = levels;
+  return Boolean(progress[previousLevel?.id]);
+};
 
 /** Stars earned on the levels the game has now (stale ids from older versions are ignored). */
-export const totalStars = <S>(levels: GameLevel<S>[], progress: GameProgress) =>
-  sumBy(levels, (lvl) => progress[lvl.id] ?? 0);
+export const totalStars = (levels: readonly LevelKey[], progress: GameProgress) =>
+  sumBy(levels, ({ id }) => progress[id] ?? 0);

@@ -3,7 +3,7 @@ import { flatMap, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeBlock, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import type { TextSpriteOptions } from "../engine/meshes";
+import type { TextSpriteOptions } from "../engine/text-sprite";
 import type { Controls, Head, Item, Ribbon, Tone } from "./content";
 import { WOOD } from "./door-kit";
 import { flowRows, rowCentres } from "./layout";

@@ -73,7 +73,7 @@ function makeBelt(palette: GamePalette) {
 /** Quay with its curb (stretched under the warehouses and the sign board by the layout). */
 function makeShore(palette: GamePalette) {
   const group = new THREE.Group();
-  const quay = makeBlock(13.8, 0.9, 6.2, { color: palette.paperDeep, halftone: 0.26, grid: true }, 0.16);
+  const quay = makeBlock(13.8, 0.9, 6.2, { color: palette.paperDeep, halftone: 0.26, hasGrid: true }, 0.16);
   quay.position.set(5.4, -0.99, -1.95);
   const curb = makeBlock(13.8, 0.12, 0.22, { color: "#cdbfa4", halftone: 0.3 }, 0.04);
   curb.position.set(5.4, -0.04, 1.05);

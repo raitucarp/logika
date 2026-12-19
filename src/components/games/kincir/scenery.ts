@@ -68,7 +68,7 @@ export function buildScenery(plan: Plan, palette: GamePalette) {
   const group = new THREE.Group();
   const { x0, x1, z0, z1 } = plan.deck;
   const { loft: loftY, rowZ } = plan.mill;
-  const deck = makeBlock(x1 - x0, 0.3, z1 - z0, { color: DECK, halftone: 0.35, grid: true, gridColor: WOOD }, 0.1);
+  const deck = makeBlock(x1 - x0, 0.3, z1 - z0, { color: DECK, halftone: 0.35, hasGrid: true, gridColor: WOOD }, 0.1);
   deck.position.set((x0 + x1) / 2, -0.3, (z0 + z1) / 2);
   const loftW = plan.half * 2 + 0.5;
   const loft = makeBlock(loftW, 0.14, 1.25, { color: WOOD_LIGHT, halftone: 0.35 }, 0.05);

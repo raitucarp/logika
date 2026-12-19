@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { times } from "lodash-es";
 import type { GamePalette } from "../engine";
-import type { TextSpriteOptions } from "../engine/meshes";
+import type { TextSpriteOptions } from "../engine/text-sprite";
 import { addAll } from "@/lib/three-add";
 import { SIZE, type Plan } from "./plan";
 import { label, retext } from "./sprites";

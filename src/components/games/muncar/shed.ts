@@ -25,7 +25,7 @@ export function buildShed(spec: Spec, labels: Labels, plan: Plan, palette: GameP
   if (numbers.length === 0) return { group, sync: () => undefined, tick: () => undefined };
   const first = plan.shed[0];
   const len = plan.shed.length;
-  const deck = makeBlock(1.3, 0.16, 1.3 * len + 0.4, { color: DECK, halftone: 0.35, grid: true, gridColor: "#6d4a2a" }, 0.05);
+  const deck = makeBlock(1.3, 0.16, 1.3 * len + 0.4, { color: DECK, halftone: 0.35, hasGrid: true, gridColor: "#6d4a2a" }, 0.05);
   deck.position.copy(worldOf([first[0] + (1.3 * (len - 1)) / 2, first[1]], -0.12));
   const roofMat = makeRisoMaterial({ color: palette.clay, halftone: 0.4 });
   const roof = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 1.3 * len + 0.4), roofMat));

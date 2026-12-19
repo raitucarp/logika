@@ -25,7 +25,7 @@ export interface SeedView {
 export function makeSeedTray(seeds: { id: string; text: string }[], palette: GamePalette, ui: number, look: TrayLook) {
   const group = new THREE.Group();
   const { block } = look;
-  const tray = makeBlock(block.w, 0.08, block.d, { color: TRAY, halftone: 0.5, grid: true }, 0.08);
+  const tray = makeBlock(block.w, 0.08, block.d, { color: TRAY, halftone: 0.5, hasGrid: true }, 0.08);
   tray.position.set(block.x, -0.02, block.z);
   group.add(tray);
   const podMat = makeRisoMaterial({ color: palette.clay, halftone: 0.35 });

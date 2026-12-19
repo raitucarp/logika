@@ -2,7 +2,7 @@ import type * as THREE from "three";
 import { map } from "lodash-es";
 import { pickable } from "../engine";
 import type { GamePalette } from "../engine";
-import type { TextSpriteOptions } from "../engine/meshes";
+import type { TextSpriteOptions } from "../engine/text-sprite";
 import { clueNote, clueText, fill, fishName, UNI } from "./notation";
 import { schoolsOf } from "./rules";
 import { retext, textSprite } from "./sprites";

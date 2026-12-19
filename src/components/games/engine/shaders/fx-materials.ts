@@ -1,10 +1,10 @@
 import * as THREE from "three";
 
-/** Shared time uniform: advance once per frame with `tickFx(dt)`. */
+/** Shared time uniform: advance once per frame with `tickFx(deltaSeconds)`. */
 const FX_TIME = { value: 0 };
 
-export function tickFx(dt: number) {
-  FX_TIME.value += dt;
+export function tickFx(deltaSeconds: number) {
+  FX_TIME.value += deltaSeconds;
 }
 
 /**

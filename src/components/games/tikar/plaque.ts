@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { pickable } from "../engine";
-import type { TextSpriteOptions } from "../engine/meshes";
+import type { TextSpriteOptions } from "../engine/text-sprite";
 import { retext, textSprite } from "./sprites";
 
 /**

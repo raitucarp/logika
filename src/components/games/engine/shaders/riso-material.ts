@@ -7,23 +7,23 @@ import * as THREE from "three";
  * the effect is injected into `MeshStandardMaterial` via `onBeforeCompile`.
  */
 export interface RisoOptions {
-  color: string;
-  roughness?: number;
-  metalness?: number;
-  emissive?: string;
-  emissiveIntensity?: number;
-  transparent?: boolean;
-  opacity?: number;
+  readonly color: string;
+  readonly roughness?: number;
+  readonly metalness?: number;
+  readonly emissive?: string;
+  readonly emissiveIntensity?: number;
+  readonly transparent?: boolean;
+  readonly opacity?: number;
   /** Halftone strength (0 = plain PBR). */
-  halftone?: number;
+  readonly halftone?: number;
   /** Ink used for the halftone dots. */
-  ink?: string;
+  readonly ink?: string;
   /** Draw tile grid lines (for boards). */
-  grid?: boolean;
-  gridColor?: string;
+  readonly hasGrid?: boolean;
+  readonly gridColor?: string;
 }
 
-const HEADER = /* glsl */ `
+const UNIFORM_DECLARATIONS = /* glsl */ `
 uniform float uRisoStrength;
 uniform float uRisoScale;
 uniform vec3 uRisoInk;
@@ -33,7 +33,7 @@ varying vec3 vRisoWorld;
 float risoHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 `;
 
-const FRAGMENT = /* glsl */ `
+const PRINT_FINISH = /* glsl */ `
 {
   float lum = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
   vec2 screen = mat2(0.7071, -0.7071, 0.7071, 0.7071) * (gl_FragCoord.xy / uRisoScale);
@@ -51,36 +51,36 @@ const FRAGMENT = /* glsl */ `
 }
 `;
 
-export function makeRisoMaterial(opts: RisoOptions): THREE.MeshStandardMaterial {
-  const material = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(opts.color),
-    roughness: opts.roughness ?? 0.82,
-    metalness: opts.metalness ?? 0.04,
-    emissive: new THREE.Color(opts.emissive ?? "#000000"),
-    emissiveIntensity: opts.emissiveIntensity ?? 1,
-    transparent: opts.transparent ?? false,
-    opacity: opts.opacity ?? 1,
-  });
-  const uniforms = {
-    uRisoStrength: { value: opts.halftone ?? 0.32 },
+/** Each `#include` line of the standard shader that the finish is written next to. */
+const injectVertexShader = (vertexShader: string) =>
+  vertexShader
+    .replace("#include <common>", "#include <common>\nvarying vec3 vRisoWorld;")
+    .replace("#include <project_vertex>", "#include <project_vertex>\nvRisoWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+
+const injectFragmentShader = (fragmentShader: string) =>
+  fragmentShader
+    .replace("#include <common>", `#include <common>\n${UNIFORM_DECLARATIONS}`)
+    .replace("#include <dithering_fragment>", `${PRINT_FINISH}\n#include <dithering_fragment>`);
+
+export function makeRisoMaterial(options: RisoOptions): THREE.MeshStandardMaterial {
+  const { color, roughness = 0.82, metalness = 0.04, emissive = "#000000", emissiveIntensity = 1 } = options;
+  const { transparent = false, opacity = 1 } = options;
+  const { halftone = 0.32, ink = "#5b4a3a", hasGrid = false, gridColor = "#8a7a62" } = options;
+  const surface = { color, roughness, metalness, emissive, emissiveIntensity, transparent, opacity };
+  const material = new THREE.MeshStandardMaterial(surface);
+  const risoUniforms = {
+    uRisoStrength: { value: halftone },
     uRisoScale: { value: 3.2 },
-    uRisoInk: { value: new THREE.Color(opts.ink ?? "#5b4a3a") },
-    uRisoGrid: { value: opts.grid ? 1 : 0 },
-    uRisoGridColor: { value: new THREE.Color(opts.gridColor ?? "#8a7a62") },
+    uRisoInk: { value: new THREE.Color(ink) },
+    uRisoGrid: { value: hasGrid ? 1 : 0 },
+    uRisoGridColor: { value: new THREE.Color(gridColor) },
   };
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vRisoWorld;")
-      .replace(
-        "#include <project_vertex>",
-        "#include <project_vertex>\nvRisoWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;"
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\n${HEADER}`)
-      .replace("#include <dithering_fragment>", `${FRAGMENT}\n#include <dithering_fragment>`);
+    Object.assign(shader.uniforms, risoUniforms);
+    shader.vertexShader = injectVertexShader(shader.vertexShader);
+    shader.fragmentShader = injectFragmentShader(shader.fragmentShader);
   };
   material.customProgramCacheKey = () => "logika-riso";
-  material.userData.riso = uniforms;
+  material.userData.riso = risoUniforms;
   return material;
 }

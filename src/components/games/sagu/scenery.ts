@@ -18,7 +18,7 @@ import type { Plan } from "./plan";
 const plank = (x0: number, z0: number, x1: number, z1: number, wide = 0.5) => {
   const [w, d] = [Math.abs(x1 - x0) + wide, Math.abs(z1 - z0) + wide];
   const g = new THREE.Group();
-  const b = makeBlock(w, 0.08, d, { color: COLORS.woodLight, halftone: 0.4, grid: true, gridColor: COLORS.wood }, 0.03);
+  const b = makeBlock(w, 0.08, d, { color: COLORS.woodLight, halftone: 0.4, hasGrid: true, gridColor: COLORS.wood }, 0.03);
   b.position.y = -0.09;
   g.add(b, ...(w * d > 1.2 ? stilts(Math.max(w, 0.4), Math.max(d, 0.4)) : []));
   g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);

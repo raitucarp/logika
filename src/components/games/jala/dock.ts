@@ -2,7 +2,7 @@ import type * as THREE from "three";
 import { compact, forEach, map, max } from "lodash-es";
 import { makeTextSprite, pickable } from "../engine";
 import type { GamePalette } from "../engine";
-import type { TextSpriteOptions } from "../engine/meshes";
+import type { TextSpriteOptions } from "../engine/text-sprite";
 import { fill } from "./notation";
 import { dropSprite, retext, textSprite } from "./sprites";
 import type { Labels, Spec } from "./types";

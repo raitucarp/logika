@@ -75,7 +75,7 @@ export function buildScenery(palette: GamePalette, room: SceneryRoom) {
   const group = new THREE.Group();
   const { x0, x1 } = room;
   const [z0, z1] = [-5.2, 3.6];
-  const floor = makeBlock(x1 - x0, 0.3, z1 - z0, { color: TILE, halftone: 0.3, grid: true, gridColor: "#b9a27c" }, 0.1);
+  const floor = makeBlock(x1 - x0, 0.3, z1 - z0, { color: TILE, halftone: 0.3, hasGrid: true, gridColor: "#b9a27c" }, 0.1);
   floor.position.set((x0 + x1) / 2, -0.3, (z0 + z1) / 2);
   const plinth = makeBlock(x1 - x0 + 0.3, 0.4, z1 - z0 + 0.3, { color: palette.clay, halftone: 0.45 }, 0.12);
   plinth.position.set((x0 + x1) / 2, -0.66, (z0 + z1) / 2);

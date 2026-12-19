@@ -66,7 +66,7 @@ export function buildScenery(plan: Plan, palette: GamePalette, lanes: number) {
 
   // The jetty under the desk and Pak Darwis beside it.
   const deskW = desk.w * ui;
-  const jetty = makeBlock(deskW + 0.9, 0.16, 1.3, { color: PLANK, halftone: 0.35, grid: true, gridColor: "#5b3a22" }, 0.05);
+  const jetty = makeBlock(deskW + 0.9, 0.16, 1.3, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#5b3a22" }, 0.05);
   jetty.position.set(deskAt.x, -0.08, deskAt.z + 0.2);
   const darwis = makeFigure(palette.nila, palette.paperDeep);
   darwis.position.set(deskAt.x - deskW / 2 - 0.25, 0.08, deskAt.z + 0.45);

@@ -76,7 +76,7 @@ export function buildBody(plan: Plan, palette: GamePalette) {
   const length = (plan.doors + 30) * plan.dx;
   const wall = makeBlock(length, HOUSE.door + 0.85, 0.2, { color: WOOD, halftone: 0.4 }, 0.04);
   wall.position.set(0, HOUSE.floor, -0.12);
-  const floor = makeBlock(length, 0.1, HOUSE.depth + 0.3, { color: WOOD_LIGHT, halftone: 0.35, grid: true, gridColor: WOOD }, 0.03);
+  const floor = makeBlock(length, 0.1, HOUSE.depth + 0.3, { color: WOOD_LIGHT, halftone: 0.35, hasGrid: true, gridColor: WOOD }, 0.03);
   floor.position.set(0, HOUSE.floor - 0.1, (HOUSE.depth - 0.3) / 2);
   const roof = makeRoof(length);
   roof.position.set(0, HOUSE.floor + HOUSE.door + 0.78, -0.9);

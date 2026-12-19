@@ -108,7 +108,7 @@ function prop(look: StationLook, palette: GamePalette): { base: THREE.Object3D[]
 /** The hut and its prop on a deck (top at y = 0), facing +z. */
 export function buildHut(look: StationLook, palette: GamePalette, deck: { w: number; d: number }) {
   const group = new THREE.Group();
-  const floor = makeBlock(deck.w, 0.1, deck.d, { color: COLORS.woodLight, halftone: 0.35, grid: true, gridColor: COLORS.wood }, 0.05);
+  const floor = makeBlock(deck.w, 0.1, deck.d, { color: COLORS.woodLight, halftone: 0.35, hasGrid: true, gridColor: COLORS.wood }, 0.05);
   floor.position.y = -0.1;
   const sealed = look === "sealed";
   const walls = makeBlock(0.95, 0.55, 0.62, { color: sealed ? palette.clay : "#c9a26b", halftone: 0.4 }, 0.05);

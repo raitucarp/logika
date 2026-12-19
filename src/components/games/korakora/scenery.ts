@@ -55,7 +55,7 @@ export function buildScenery(b: Bounds, palette: GamePalette) {
   water.receiveShadow = true;
   const shoreA = makeBlock(w + 4, 0.3, 4, { color: GRASS, halftone: 0.4 }, 0.2);
   shoreA.position.set(cx, -0.2, b.zA - 2.5);
-  const shoreB = makeBlock(w + 4, 0.25, 6, { color: SAND, halftone: 0.35, grid: true, gridColor: "#bca57a" }, 0.2);
+  const shoreB = makeBlock(w + 4, 0.25, 6, { color: SAND, halftone: 0.35, hasGrid: true, gridColor: "#bca57a" }, 0.2);
   shoreB.position.set(cx, -0.2, b.zB + 3.5);
   const gamalama = volcano(3.2, 2.2, palette);
   gamalama.position.set(cx + w * 0.18, -0.1, b.zA - 3.6);

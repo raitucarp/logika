@@ -67,7 +67,7 @@ export function buildScenery(b: Bounds, palette: GamePalette, matColor: string) 
   const lakeZ = z0 - 1.6;
   const meadow = makeBlock(x1 - x0 + 4, 0.5, z1 - lakeZ + 1, { color: GRASS, halftone: 0.4 }, 0.15);
   meadow.position.set(cx, -0.66, (lakeZ + z1 + 1) / 2);
-  const stage = makeBlock(x1 - x0, 0.16, z1 - z0, { color: PLANK, halftone: 0.35, grid: true, gridColor: WOOD }, 0.08);
+  const stage = makeBlock(x1 - x0, 0.16, z1 - z0, { color: PLANK, halftone: 0.35, hasGrid: true, gridColor: WOOD }, 0.08);
   stage.position.set(cx, -0.16, (z0 + z1) / 2);
   const lake = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 30, 16), makeWaterMaterial(palette.nila, palette.water, 0.95));
   lake.rotation.x = -Math.PI / 2;

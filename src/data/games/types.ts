@@ -3,39 +3,39 @@
  * `src/data/games/`). Wording lives in the JSON; the game module only reads it.
  */
 export interface GameLevel<Spec> {
-  id: string;
+  readonly id: string;
   /** Short level name shown on the level map. */
-  name: string;
+  readonly name: string;
   /** Story-flavoured setup shown before the level starts. */
-  briefing: string;
+  readonly briefing: string;
   /** One-line goal shown in the HUD while playing. */
-  objective: string;
+  readonly objective: string;
   /** What the player should now understand (may contain inline math). */
-  insight: string;
+  readonly insight: string;
   /** Optional display formula (KaTeX) that names the idea formally. */
-  formula?: string;
+  readonly formula?: string;
   /** Seconds a calm player needs; used to show the estimated length. */
-  estimatedSeconds: number;
+  readonly estimatedSeconds: number;
   /** Game-specific level data, typed by each game module. */
-  spec: Spec;
+  readonly spec: Spec;
 }
 
 export interface GameDefinition<Spec = unknown, Labels = Record<string, string>> {
   /** Section slug this game belongs to (e.g. `ekstensionalitas`). */
-  sectionSlug: string;
+  readonly sectionSlug: string;
   /** Module key in the game registry. */
-  engine: "dermaga" | "candi" | "benteng" | "subak" | "cermin" | "jala" | "pasar" | "tikar" | "pendapa"
+  readonly engine: "dermaga" | "candi" | "benteng" | "subak" | "cermin" | "jala" | "pasar" | "tikar" | "pendapa"
     | "rempah" | "undak" | "kerabat" | "tenun" | "beringin" | "saman" | "kincir" | "canting" | "lontara" | "suar" | "sagu" | "laci" | "garam" | "betang" | "kolintang" | "jalur" | "karbit" | "palang" | "korakora" | "begibung" | "teh" | "tongkonan" | "muncar" | "sandeq" | "musi" | "sasando" | "limboto";
-  title: string;
-  subtitle: string;
+  readonly title: string;
+  readonly subtitle: string;
   /** Genre label shown to players, e.g. "Teka-teki Sortir Waktu Nyata". */
-  genre: string;
-  premise: string;
+  readonly genre: string;
+  readonly premise: string;
   /** How to play, one short line each. */
-  controls: string[];
+  readonly controls: readonly string[];
   /** Short list of ideas the whole game teaches. */
-  learns: string[];
-  outro: { title: string; body: string };
-  labels: Labels;
-  levels: GameLevel<Spec>[];
+  readonly learns: readonly string[];
+  readonly outro: { readonly title: string; readonly body: string };
+  readonly labels: Labels;
+  readonly levels: readonly GameLevel<Spec>[];
 }

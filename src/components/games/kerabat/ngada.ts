@@ -45,7 +45,7 @@ function roofOf(parts: NgadaParts, w: number, d: number, h: number) {
 /** The sa'o: stone footing, plank walls with the woe's ikat band, a steep roof and the ridge figure. */
 export function makeSao(palette: GamePalette, ink: string, parts: NgadaParts) {
   const body = new THREE.Group();
-  const footing = makeBlock(1.9, 0.3, 1.25, { color: STONE, halftone: 0.45, grid: true }, 0.06);
+  const footing = makeBlock(1.9, 0.3, 1.25, { color: STONE, halftone: 0.45, hasGrid: true }, 0.06);
   const walls = makeBlock(1.45, 0.5, 0.9, { color: "#c99a64", halftone: 0.35 }, 0.03);
   walls.position.y = 0.3;
   const band = makeBlock(1.5, 0.12, 0.95, { color: ink, halftone: 0.2 }, 0.02);

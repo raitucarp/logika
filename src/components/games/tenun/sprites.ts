@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { makeTextSprite } from "../engine";
-import type { TextSpriteOptions } from "../engine/meshes";
+import type { TextSpriteOptions } from "../engine/text-sprite";
 
 /** Sprite and hit-volume helpers shared by the workshop pieces. */
 
