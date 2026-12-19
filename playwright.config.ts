@@ -11,16 +11,19 @@ const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 const isCi = Boolean(process.env.CI);
 /** Headless Chromium draws WebGL in software, so games and dioramas render without a GPU. */
 const softwareWebGlArgs = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
-const launchOptions = { args: softwareWebGlArgs };
-const desktopChrome = { ...devices["Desktop Chrome"], launchOptions };
+const desktopChrome = devices["Desktop Chrome"];
+const softwareWebGlChrome = { ...desktopChrome, launchOptions: { args: softwareWebGlArgs } };
 const WEBGL_SPECS = /games\.spec\.ts$/;
-/** Page checks are light and run side by side. */
+/**
+ * Page checks are light and run side by side. They need no WebGL, and drawing pages in software can freeze the
+ * browser for twenty seconds or more, so they run without those arguments.
+ */
 const pagesProject = { name: "halaman", use: desktopChrome, testIgnore: WEBGL_SPECS };
 /**
  * Software WebGL draws a frame every second or two and takes every core it can get, so scenes run one at a time:
  * side by side they starve each other and time out.
  */
-const webGlProject = { name: "webgl", use: desktopChrome, testMatch: WEBGL_SPECS, workers: 1, timeout: 120_000 };
+const webGlProject = { name: "webgl", use: softwareWebGlChrome, testMatch: WEBGL_SPECS, workers: 1, timeout: 120_000 };
 const webServer = {
   command: `node tests/e2e/support/serve-static.mjs ${PORT}`,
   url: baseURL,
