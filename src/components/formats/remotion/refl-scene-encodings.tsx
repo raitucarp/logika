@@ -5,7 +5,7 @@ import { interpolate } from "remotion";
 import { Chip, CLAMP, CORAL, CREAM, GOLD, Label, Stamp, STAGE, TEAL, type ReflSceneProps } from "./refl-scene-parts";
 
 /** Outer box = the pair; the small box holds the lone entry, the wide box holds both. */
-function PairBox({ cx, lone, both, color, reveal }: { cx: number; lone: string; both: string; color: string; reveal: number }) {
+function PairBox({ cx, lone, both, color, reveal }: { readonly cx: number; readonly lone: string; readonly both: string; readonly color: string; readonly reveal: number }) {
   return (
     <g opacity={reveal} transform={`translate(${cx - 120}, 72)`}>
       <rect x="0" y="0" width="240" height="118" rx="22" fill="rgba(15,23,42,0.6)" stroke={color} strokeWidth="3" />
@@ -16,6 +16,8 @@ function PairBox({ cx, lone, both, color, reveal }: { cx: number; lone: string; 
     </g>
   );
 }
+
+const OVERLAY_STYLE: React.CSSProperties = { position: "absolute", inset: 0, width: 860, height: 330 };
 
 /** Babak 1: ⟨1, 2⟩ and ‖1, 2‖ are different sets, yet both are read as 1 < 2. */
 export function TwoEncodingsScene({ frame, t }: ReflSceneProps) {
@@ -30,7 +32,7 @@ export function TwoEncodingsScene({ frame, t }: ReflSceneProps) {
 
   return (
     <div style={STAGE}>
-      <svg viewBox="0 0 860 330" style={{ position: "absolute", inset: 0, width: 860, height: 330 }}>
+      <svg viewBox="0 0 860 330" style={OVERLAY_STYLE}>
         <PairBox cx={215} lone={first} both={both} color={CORAL} reveal={boxes} />
         <PairBox cx={645} lone={second} both={both} color={TEAL} reveal={boxes} />
         <path d="M215 224 Q236 262 370 268" stroke={CORAL} strokeWidth="3" fill="none" strokeDasharray="260" strokeDashoffset={dash} />

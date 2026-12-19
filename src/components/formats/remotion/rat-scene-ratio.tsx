@@ -5,7 +5,8 @@ import { round } from "lodash-es";
 import { grow } from "./prop-scene-kit";
 import { fill } from "@/components/formats/labs/inv-math";
 import { NO_WATER, STRONG, STRONG_TWIN, writeNum, writePair } from "@/components/assembly3d/sculpt-kerinci-example";
-import { GlassSvg, HUE, Line, MeasureRow, RAT_VIEW, type RatSceneProps } from "./rat-scene-kit";
+import { GlassSvg, HUE, Line, MeasureRow, RAT_VIEW } from "./rat-scene-kit";
+import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const LEFT = 170;
 const RIGHT = 520;
@@ -15,7 +16,7 @@ const FORBID = 770;
  * Babak 1: two blends, one strength. Nek Saniah measures ⟨3, 2⟩, Rido measures ⟨6, 4⟩; both glasses pour the
  * same colour. The cross check 3 × 4 = 12 = 2 × 6 says why; and ⟨3, 0⟩, leaves with no water, is no blend at all.
  */
-export function RatioScene({ frame, t }: RatSceneProps) {
+export function RatioScene({ frame, t }: ActProps) {
   const pour = grow(frame, 34, 54);
   const cross = grow(frame, 56, 70);
   const same = grow(frame, 72, 82);
@@ -23,7 +24,7 @@ export function RatioScene({ frame, t }: RatSceneProps) {
   const p = STRONG;
   const q = STRONG_TWIN;
   return (
-    <svg viewBox={RAT_VIEW} style={{ width: "100%", height: "100%" }}>
+    <svg viewBox={RAT_VIEW} style={FULL_SIZE}>
       <g opacity={grow(frame, 2, 10)}>
         <Line x={LEFT} y={28} text={fill(t.blenderOne, { pair: writePair(p) })} color={HUE.gold} />
         <MeasureRow x={LEFT} y={66} n={p.a} kind="leaf" show={grow(frame, 4, 20)} />

@@ -9,77 +9,83 @@ export type SketchTone = SceneTone | "dim";
 export const SKETCH_HEX: Record<SketchTone, string> = { ...TONE_HEX, dim: "#4f5b66" };
 
 export interface SketchNode {
-  id: string;
-  x: number;
-  y: number;
-  label: string;
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly label: string;
   /** Appearance progress 0 → 1. */
-  p: number;
-  tone?: SketchTone;
+  readonly p: number;
+  readonly tone?: SketchTone;
   /** Extra glow ring (0 → 1). */
-  glow?: number;
+  readonly glow?: number;
 }
 
 export interface SketchEdge {
-  from: string;
-  to: string;
-  p: number;
-  tone?: SketchTone;
+  readonly from: string;
+  readonly to: string;
+  readonly p: number;
+  readonly tone?: SketchTone;
 }
 
 interface TreeSketchProps {
-  nodes: SketchNode[];
-  edges: SketchEdge[];
-  r?: number;
-  fontSize?: number;
+  readonly nodes: SketchNode[];
+  readonly edges: SketchEdge[];
+  readonly r?: number;
+  readonly fontSize?: number;
 }
 
 /** A tree drawn for the animation: edges grow from parent to child, knots fade in, tones recolour them. */
 export function TreeSketch({ nodes, edges, r = 20, fontSize = 20 }: TreeSketchProps) {
   const at = (id: string) => find(nodes, { id });
+  const sketchEdges = map(edges, (e) => {
+    const p = at(e.from);
+    const q = at(e.to);
+    if (!p || !q) return null;
+    const tone = e.tone ?? "teal";
+    const edgeWidth = tone === "gold" || tone === "coral" ? 5 : 3.5;
+    return (
+      <line
+        key={`${e.from}-${e.to}`}
+        x1={p.x}
+        y1={p.y - r}
+        x2={p.x + (q.x - p.x) * e.p}
+        y2={p.y - r + (q.y + r - (p.y - r)) * e.p}
+        stroke={SKETCH_HEX[tone]}
+        strokeWidth={edgeWidth}
+        strokeLinecap="round"
+      />
+    );
+  });
+  const sketchNodes = map(nodes, (n) => {
+    const tone = n.tone ?? "teal";
+    const nodeGlow = (n.glow ?? 0) > 0 ? <circle cx={n.x} cy={n.y} r={r + 9} fill="none" stroke={SKETCH_HEX.gold} strokeWidth="3" opacity={n.glow} /> : null;
+    const nodeStrokeWidth = tone === "teal" ? 3 : 4;
+    const nodeTextFill = tone === "dim" ? SKETCH_HEX.dim : TONE_HEX.base;
+    return (
+      <g key={n.id} opacity={n.p}>
+        {nodeGlow}
+        <circle cx={n.x} cy={n.y} r={r} fill="#13202e" stroke={SKETCH_HEX[tone]} strokeWidth={nodeStrokeWidth} />
+        <text x={n.x} y={n.y + fontSize * 0.35} textAnchor="middle" fill={nodeTextFill} fontSize={fontSize} fontStyle="italic" fontWeight="bold">
+          {n.label}
+        </text>
+      </g>
+    );
+  });
   return (
     <g>
-      {map(edges, (e) => {
-        const p = at(e.from);
-        const q = at(e.to);
-        if (!p || !q) return null;
-        const tone = e.tone ?? "teal";
-        return (
-          <line
-            key={`${e.from}-${e.to}`}
-            x1={p.x}
-            y1={p.y - r}
-            x2={p.x + (q.x - p.x) * e.p}
-            y2={p.y - r + (q.y + r - (p.y - r)) * e.p}
-            stroke={SKETCH_HEX[tone]}
-            strokeWidth={tone === "gold" || tone === "coral" ? 5 : 3.5}
-            strokeLinecap="round"
-          />
-        );
-      })}
-      {map(nodes, (n) => {
-        const tone = n.tone ?? "teal";
-        return (
-          <g key={n.id} opacity={n.p}>
-            {(n.glow ?? 0) > 0 && <circle cx={n.x} cy={n.y} r={r + 9} fill="none" stroke={SKETCH_HEX.gold} strokeWidth="3" opacity={n.glow} />}
-            <circle cx={n.x} cy={n.y} r={r} fill="#13202e" stroke={SKETCH_HEX[tone]} strokeWidth={tone === "teal" ? 3 : 4} />
-            <text x={n.x} y={n.y + fontSize * 0.35} textAnchor="middle" fill={tone === "dim" ? SKETCH_HEX.dim : TONE_HEX.base} fontSize={fontSize} fontStyle="italic" fontWeight="bold">
-              {n.label}
-            </text>
-          </g>
-        );
-      })}
+      {sketchEdges}
+      {sketchNodes}
     </g>
   );
 }
 
 interface StampProps {
-  x: number;
-  y: number;
-  width: number;
-  text?: string;
-  tone: SceneTone;
-  p: number;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly text?: string;
+  readonly tone: SceneTone;
+  readonly p: number;
 }
 
 /** A rounded verdict stamp that slides in. */

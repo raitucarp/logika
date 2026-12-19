@@ -4,11 +4,7 @@ import React from "react";
 import { map, range, round, size, split } from "lodash-es";
 import { match } from "ts-pattern";
 import { parseBeats, type Bit, type Book } from "../labs/dgn-math";
-
-export interface DgnSceneProps {
-  frame: number;
-  t: Record<string, string>;
-}
+import type { StageLabels } from "./stage-kit";
 
 export const DGN_VIEW = "0 0 880 330";
 
@@ -31,7 +27,7 @@ export const cellX = (n: number) => GRID.x + (n - 1) * (GRID.w + GRID.gap);
 export const cellY = (k: number) => GRID.y + (k - 1) * (GRID.h + GRID.gap);
 
 /** The running example from the stage labels: Rio's songs as "1101…|0101…", their titles as "a|b|…". */
-export function bookOfLabels(t: Record<string, string>) {
+export function bookOfLabels(t: StageLabels) {
   const raw = split(t.songs ?? "111111111111|010101010101|110010000000|001111111111|001001001001|000000000000", "|");
   const book: Book = map(raw, (s) => parseBeats(s, BEATS));
   return { book, titles: split(t.titles ?? "", "|"), rows: size(book) };
@@ -51,23 +47,31 @@ const ring = (tone: BarTone) =>
     .otherwise(() => "none");
 
 /** One kolintang bar: light wood with "1" when struck, dark with "0" when resting, ringed by its tone. */
-export function Bar({ x, y, bit, tone = "plain", opacity = 1 }: { x: number; y: number; bit: Bit; tone?: BarTone; opacity?: number }) {
+export function Bar({ x, y, bit, tone = "plain", opacity = 1 }: { readonly x: number; readonly y: number; readonly bit: Bit; readonly tone?: BarTone; readonly opacity?: number }) {
   const stroke = ring(tone);
+  const barFill = bit === 1 ? HUE.strike : HUE.rest;
+  const barStroke = stroke === "none" ? HUE.edge : stroke;
+  const barStrokeWidth = match(tone)
+    .with("plain", () => 1.5)
+    .with("read", () => 4.5)
+    .otherwise(() => 3);
+  const markFill = bit === 1 ? HUE.dark : "#C9AB82";
   return (
     <g opacity={opacity}>
-      <rect x={x} y={y} width={GRID.w} height={GRID.h} rx="5" fill={bit === 1 ? HUE.strike : HUE.rest} stroke={stroke === "none" ? HUE.edge : stroke} strokeWidth={stroke === "none" ? 1.5 : tone === "read" ? 4.5 : 3} />
-      <text x={round(x + GRID.w / 2, 2)} y={y + 17} textAnchor="middle" fontSize="15" fontWeight="bold" fill={bit === 1 ? HUE.dark : "#C9AB82"}>{bit}</text>
+      <rect x={x} y={y} width={GRID.w} height={GRID.h} rx="5" fill={barFill} stroke={barStroke} strokeWidth={barStrokeWidth} />
+      <text x={round(x + GRID.w / 2, 2)} y={y + 17} textAnchor="middle" fontSize="15" fontWeight="bold" fill={markFill}>{bit}</text>
     </g>
   );
 }
 
 /** Beat numbers above the grid and the "…" that says every song goes on for ever. */
-export function BeatHeads({ rows }: { rows: number }) {
+export function BeatHeads({ rows }: { readonly rows: number }) {
+  const beatNumbers = map(range(1, BEATS + 1), (n) => (
+    <text key={n} x={round(cellX(n) + GRID.w / 2, 2)} y={GRID.y - 10} textAnchor="middle" fill={HUE.muted} fontSize="14" fontWeight="bold">{n}</text>
+  ));
   return (
     <g>
-      {map(range(1, BEATS + 1), (n) => (
-        <text key={n} x={round(cellX(n) + GRID.w / 2, 2)} y={GRID.y - 10} textAnchor="middle" fill={HUE.muted} fontSize="14" fontWeight="bold">{n}</text>
-      ))}
+      {beatNumbers}
       <text x={cellX(BEATS + 1) + 4} y={cellY(Math.ceil(rows / 2)) + 17} fill={HUE.muted} fontSize="20">…</text>
       <text x={round(GRID.x - 34, 2)} y={cellY(rows + 1) - 2} fill={HUE.muted} fontSize="20">⋮</text>
     </g>
@@ -75,7 +79,7 @@ export function BeatHeads({ rows }: { rows: number }) {
 }
 
 /** Row name at the left: s₁, s₂, … (or s̄ for Oma's row). */
-export function RowName({ y, label, color = HUE.ink }: { y: number; label: string; color?: string }) {
+export function RowName({ y, label, color = HUE.ink }: { readonly y: number; readonly label: string; readonly color?: string }) {
   return <text x={GRID.x - 14} y={y + 17} textAnchor="end" fill={color} fontSize="16" fontWeight="bold">{label}</text>;
 }
 

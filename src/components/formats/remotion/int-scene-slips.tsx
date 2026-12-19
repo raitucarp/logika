@@ -3,8 +3,9 @@
 import React from "react";
 import { round } from "lodash-es";
 import { grow } from "./prop-scene-kit";
-import { BoxSvg, CrateColumn, HUE, INT_VIEW, Line, SlipSvg, type IntSceneProps } from "./int-scene-kit";
+import { BoxSvg, CrateColumn, HUE, INT_VIEW, Line, SlipSvg } from "./int-scene-kit";
 import { balanceOf, boxText, checkTex, pairText, signed, slip } from "../labs/int-math";
+import { FULL_SIZE, type ActProps, type StageLabels } from "./stage-kit";
 
 /** Juragan Haris's two slips: no crate in and two out, four in and six out. */
 const A = slip(0, 2);
@@ -18,7 +19,7 @@ const BOX = { x: 745, y: 210 };
 const slide = (x: number, p: number) => ({ x: round(x + (BOX.x - x) * p, 2), y: round(292 + (BOX.y - 40 - 292) * p, 2) });
 
 /** One slip: its crates in and out, stacked side by side, with captions under them. */
-function SlipStack({ x, s, grown, t }: { x: number; s: ReturnType<typeof slip>; grown: number; t: Record<string, string> }) {
+function SlipStack({ x, s, grown, t }: { readonly x: number; readonly s: ReturnType<typeof slip>; readonly grown: number; readonly t: StageLabels }) {
   return (
     <g opacity={round(Math.min(1, grown * 2), 2)}>
       <CrateColumn x={x - 32} y={BASE} n={s.masuk} kind="in" s={grown} />
@@ -33,7 +34,7 @@ function SlipStack({ x, s, grown, t }: { x: number; s: ReturnType<typeof slip>; 
  * Babak 1: Juragan Haris lays two slips side by side and says they differ (as pairs they do). Mbah Sumi adds
  * crosswise, masuk of one with keluar of the other: 0 + 6 = 6 = 4 + 2. Both slips slide into the same box.
  */
-export function SlipsScene({ frame, t }: IntSceneProps) {
+export function SlipsScene({ frame, t }: ActProps) {
   const left = grow(frame, 2, 18);
   const right = grow(frame, 14, 32);
   const claim = grow(frame, 30, 40);
@@ -43,7 +44,7 @@ export function SlipsScene({ frame, t }: IntSceneProps) {
   const a = slide(LEFT, into);
   const b = slide(RIGHT, into);
   return (
-    <svg viewBox={INT_VIEW} style={{ width: "100%", height: "100%" }}>
+    <svg viewBox={INT_VIEW} style={FULL_SIZE}>
       <Line x={40} y={34} anchor="start" text={`${t.harisName ?? ""}: ${pairText(A)} ≠ ${pairText(B)}`} size={19} opacity={claim} />
       <SlipStack x={LEFT} s={A} grown={left} t={t} />
       <SlipStack x={RIGHT} s={B} grown={right} t={t} />
@@ -57,8 +58,8 @@ export function SlipsScene({ frame, t }: IntSceneProps) {
         <BoxSvg x={BOX.x} y={BOX.y} label={boxText(A)} glow={glow} />
         <Line x={BOX.x} y={BOX.y + 62} text={`${t.sameLine ?? ""} ${signed(balanceOf(A))}`} size={16} color={HUE.gold} opacity={glow} />
       </g>
-      <SlipSvg x={a.x} y={a.y} text={pairText(A)} opacity={left * (1 - into * 0.35)} glow={into >= 1} />
-      <SlipSvg x={b.x} y={b.y + into * 8} text={pairText(B)} opacity={right * (1 - into * 0.35)} glow={into >= 1} />
+      <SlipSvg x={a.x} y={a.y} text={pairText(A)} opacity={left * (1 - into * 0.35)} isGlowing={into >= 1} />
+      <SlipSvg x={b.x} y={b.y + into * 8} text={pairText(B)} opacity={right * (1 - into * 0.35)} isGlowing={into >= 1} />
     </svg>
   );
 }

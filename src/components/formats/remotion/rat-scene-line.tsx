@@ -5,7 +5,8 @@ import { filter, flatMap, map, range, round } from "lodash-es";
 import { fill } from "@/components/formats/labs/inv-math";
 import { grow } from "./prop-scene-kit";
 import { STRONG, LIGHT, writeNum, writePair, type KerinciPair } from "@/components/assembly3d/sculpt-kerinci-example";
-import { HUE, Line, RAT_VIEW, type RatSceneProps } from "./rat-scene-kit";
+import { HUE, Line, RAT_VIEW } from "./rat-scene-kit";
+import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const A = 6;
 const B = 4;
@@ -15,13 +16,13 @@ const SX = 36;
 const SY = 34;
 const RIM = CX + (A + 0.6) * SX;
 const LEFT_RIM = CX - (A + 0.6) * SX;
-const at = (p: KerinciPair) => ({ x: CX + p.a * SX, y: CY - p.b * SY });
+const at = ({ a, b }: KerinciPair) => ({ x: CX + a * SX, y: CY - b * SY });
 /** The class of p inside the window, ordered outward from the origin on both sides. */
-const classOf = (p: KerinciPair) =>
-  filter(flatMap(range(1, A + 1), (k) => [{ a: p.a * k, b: p.b * k }, { a: -p.a * k, b: -p.b * k }]), (q) => Math.abs(q.a) <= A && Math.abs(q.b) <= B);
+const classOf = ({ a, b }: KerinciPair) =>
+  filter(flatMap(range(1, A + 1), (k) => [{ a: a * k, b: b * k }, { a: -a * k, b: -b * k }]), ({ a, b }) => Math.abs(a) <= A && Math.abs(b) <= B);
 
 /** The class as the line through the origin, both ways across the window, drawn in by `s`. */
-function ClassLine({ p, color, s }: { p: KerinciPair; color: string; s: number }) {
+function ClassLine({ p, color, s }: { readonly p: KerinciPair; readonly color: string; readonly s: number }) {
   if (s <= 0) return null;
   const k = Math.min((A + 0.5) / Math.max(1, Math.abs(p.a)), (B + 0.5) / Math.max(1, Math.abs(p.b)));
   const end = at({ a: p.a * k * s, b: p.b * k * s });
@@ -34,46 +35,51 @@ function ClassLine({ p, color, s }: { p: KerinciPair; color: string; s: number }
  * one by one, ⟨6, 4⟩ and the negative twins ⟨−3, −2⟩, ⟨−6, −4⟩ too, all on one line through the origin; then
  * the class [1, 2] lights its own line.
  */
-export function LineScene({ frame, t }: RatSceneProps) {
+export function LineScene({ frame, t }: ActProps) {
   const strong = classOf(STRONG);
   const light = classOf(LIGHT);
   const litStrong = (i: number) => grow(frame, 18 + i * 8, 24 + i * 8);
   const litLight = (i: number) => grow(frame, 66 + i * 5, 70 + i * 5);
+  const gridMarks = flatMap(range(-B, B + 1), (b) =>
+    map(range(-A, A + 1), (a) => {
+      const { x, y } = at({ a, b });
+      return b === 0 ? (
+        <path key={`${a},${b}`} d={`M${x - 4} ${y - 4} L${x + 4} ${y + 4} M${x + 4} ${y - 4} L${x - 4} ${y + 4}`} stroke={HUE.warn} strokeWidth="2" />
+      ) : (
+        <circle key={`${a},${b}`} cx={x} cy={y} r={3} fill={HUE.muted} />
+      );
+    })
+  );
+  const lightDots = map(light, (p, i) => (
+    <circle key={`l${i}`} cx={at(p).x} cy={at(p).y} r={6.5} fill={HUE.teal} opacity={round(litLight(i), 2)} />
+  ));
+  const strongDots = map(strong, (p, i) => {
+    const s = litStrong(i);
+    const { x, y } = at(p);
+    const isRight = p.a > 0;
+    const labelX = isRight ? x + 12 : x - 12;
+    const labelAnchor = isRight ? "start" : "end";
+    return (
+      <g key={`s${i}`} opacity={round(s, 2)}>
+        <circle cx={x} cy={y} r={7} fill={HUE.gold} />
+        <Line x={labelX} y={y - 10} text={writePair(p)} color={HUE.gold} size={15} anchor={labelAnchor} />
+      </g>
+    );
+  });
   return (
-    <svg viewBox={RAT_VIEW} style={{ width: "100%", height: "100%" }}>
+    <svg viewBox={RAT_VIEW} style={FULL_SIZE}>
       <g opacity={grow(frame, 0, 10)}>
         <rect x={CX - (A + 0.5) * SX} y={CY - 12} width={(2 * A + 1) * SX} height={24} rx={8} fill={HUE.warn} opacity="0.18" />
         <line x1={CX} y1={CY - (B + 0.5) * SY} x2={CX} y2={CY + (B + 0.5) * SY} stroke={HUE.muted} strokeWidth="1.2" />
-        {flatMap(range(-B, B + 1), (b) =>
-          map(range(-A, A + 1), (a) => {
-            const { x, y } = at({ a, b });
-            return b === 0 ? (
-              <path key={`${a},${b}`} d={`M${x - 4} ${y - 4} L${x + 4} ${y + 4} M${x + 4} ${y - 4} L${x - 4} ${y + 4}`} stroke={HUE.warn} strokeWidth="2" />
-            ) : (
-              <circle key={`${a},${b}`} cx={x} cy={y} r={3} fill={HUE.muted} />
-            );
-          })
-        )}
+        {gridMarks}
         <Line x={RIM} y={CY + 6} text={t.axisA} color={HUE.ink} size={15} anchor="start" />
         <Line x={RIM} y={CY + 30} text={t.zeroRow} color={HUE.warn} size={15} anchor="start" />
         <Line x={CX + 10} y={CY - (B + 0.5) * SY + 2} text={t.axisB} color={HUE.ink} size={15} anchor="start" />
       </g>
       <ClassLine p={STRONG} color={HUE.gold} s={grow(frame, 40, 56)} />
       <ClassLine p={LIGHT} color={HUE.teal} s={grow(frame, 80, 96)} />
-      {map(light, (p, i) => (
-        <circle key={`l${i}`} cx={at(p).x} cy={at(p).y} r={6.5} fill={HUE.teal} opacity={round(litLight(i), 2)} />
-      ))}
-      {map(strong, (p, i) => {
-        const s = litStrong(i);
-        const { x, y } = at(p);
-        const right = p.a > 0;
-        return (
-          <g key={`s${i}`} opacity={round(s, 2)}>
-            <circle cx={x} cy={y} r={7} fill={HUE.gold} />
-            <Line x={right ? x + 12 : x - 12} y={y - 10} text={writePair(p)} color={HUE.gold} size={15} anchor={right ? "start" : "end"} />
-          </g>
-        );
-      })}
+      {lightDots}
+      {strongDots}
       <Line x={LEFT_RIM} y={96} text={fill(t.strongTag, { a: writeNum(STRONG.a), b: writeNum(STRONG.b) })} color={HUE.gold} size={15} anchor="end" opacity={grow(frame, 40, 50)} />
       <Line x={LEFT_RIM} y={122} text={fill(t.lightTag, { a: writeNum(LIGHT.a), b: writeNum(LIGHT.b) })} color={HUE.teal} size={15} anchor="end" opacity={grow(frame, 80, 90)} />
     </svg>

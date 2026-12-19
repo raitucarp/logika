@@ -3,7 +3,8 @@
 import React from "react";
 import { grow } from "./prop-scene-kit";
 import { Stamp } from "./fng-scene-kit";
-import { ENM_VIEW, GallerySvg, HUE, MistDefs, RunnerSvg, doorX, type DoorState, type EnmSceneProps } from "./enm-scene-kit";
+import { ENM_VIEW, GallerySvg, HUE, MistDefs, RunnerSvg, doorX, type DoorState } from "./enm-scene-kit";
+import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const CELL = 56;
 const FROM = 0;
@@ -22,7 +23,7 @@ const fill = (template: string | undefined, slot: string, v: number) => (templat
  * mark, for the list …, 3, 2, 1 has no first turn. Bottom, odd doors first: they are called 1, 2, 3, …, but
  * the even doors wait at ∞ + 1, ∞ + 2, …, never at a finite turn.
  */
-export function BueScene({ frame, t }: EnmSceneProps) {
+export function BueScene({ frame, t }: ActProps) {
   const askP = grow(frame, 8, 16);
   const countdown = (d: number): DoorState => (d >= 1 && askP > 0 ? { kind: "unknown", badge: t.unknownBadge ?? "?" } : { kind: "dark" });
   const oddTurn = (d: number) => (d + 1) / 2;
@@ -38,13 +39,14 @@ export function BueScene({ frame, t }: EnmSceneProps) {
   /** Bue Itak's runner never finds the last door: he drifts right into the mist. */
   const seekX = doorX(X, CELL, FROM, 0) + grow(frame, 10, 90) * (TO + 1) * CELL;
   const oddAt = Math.max(1, Math.min(11, 2 * Math.floor((frame - ODD_FROM) / ODD_STEP) - 1));
+  const oddRunner = frame >= ODD_FROM && frame < EVEN_FROM ? <RunnerSvg x={doorX(X, CELL, FROM, oddAt) + 20} y={ROWS[1]} /> : null;
   return (
-    <svg viewBox={ENM_VIEW} style={{ width: "100%", height: "100%" }}>
+    <svg viewBox={ENM_VIEW} style={FULL_SIZE}>
       <MistDefs />
       <GallerySvg x={X} y={ROWS[0]} cell={CELL} from={FROM} to={TO} stateOf={countdown} title={t.rowCountdown} />
       <GallerySvg x={X} y={ROWS[1]} cell={CELL} from={FROM} to={TO} stateOf={oddsEvens} title={t.rowOddsEvens} />
       <g opacity={1 - grow(frame, 80, 92)}><RunnerSvg x={seekX} y={ROWS[0]} /></g>
-      {frame >= ODD_FROM && frame < EVEN_FROM && <RunnerSvg x={doorX(X, CELL, FROM, oddAt) + 20} y={ROWS[1]} />}
+      {oddRunner}
       <text x={X + 13 * CELL} y={ROWS[0] - 93} textAnchor="end" fill={HUE.warn} fontSize="16" fontWeight="bold" opacity={grow(frame, 20, 28)}>{t.countdownList}</text>
       <Stamp x={700} y={ROWS[0] + 36} text={t.noFirstStamp} color={HUE.warn} p={grow(frame, 50, 58)} />
       <Stamp x={700} y={ROWS[1] + 40} text={t.lateStamp} color={HUE.warn} p={grow(frame, 98, 106)} />

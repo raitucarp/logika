@@ -3,7 +3,8 @@
 import React from "react";
 import { map, range } from "lodash-es";
 import { grow } from "./prop-scene-kit";
-import { FieldSvg, HUE, RakeSvg, TrailSvg, ZIG_VIEW, type ZigSceneProps } from "./zig-scene-kit";
+import { FieldSvg, HUE, RakeSvg, TrailSvg, ZIG_VIEW } from "./zig-scene-kit";
+import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const X = 70;
 const Y = 74;
@@ -15,7 +16,7 @@ const STEP = 6;
 const OFF = START + COLS * STEP;
 
 /** Babak 1: Mas Hasan's way, row by row. Row 0 fills up and runs off the edge; the count climbs forever, row 1 never gets a number. */
-export function RowsScene({ frame, t }: ZigSceneProps) {
+export function RowsScene({ frame, t }: ActProps) {
   const p = Math.max(0, (frame - START) / STEP);
   const reached = Math.min(COLS, Math.floor(p) + 1);
   const count = frame < OFF ? Math.max(0, reached - 1) : COLS + Math.floor((frame - OFF) * 1.6);
@@ -23,8 +24,12 @@ export function RowsScene({ frame, t }: ZigSceneProps) {
   const pulse = frame >= OFF ? 0.55 + 0.45 * Math.sin(frame / 3) : 0;
   const right = X + COLS * CELL;
 
+  const firstRowTrail = map(range(COLS), (m) => ({ n: 0, m }));
+  const rowMarks = map(range(1, ROWS), (n) => (
+    <text key={n} x={X - 34} y={Y + n * CELL + CELL / 2 + 6} textAnchor="middle" fill={HUE.warn} fontSize="16" fontWeight="bold" opacity={grow(frame, 66, 76)}>✕</text>
+  ));
   return (
-    <svg viewBox={ZIG_VIEW} style={{ width: "100%", height: "100%" }}>
+    <svg viewBox={ZIG_VIEW} style={FULL_SIZE}>
       <FieldSvg
         x={X}
         y={Y}
@@ -34,7 +39,7 @@ export function RowsScene({ frame, t }: ZigSceneProps) {
         title={t.hasanTitle}
         look={(n, m) => (n === 0 ? { salt: grow(frame, START + m * STEP, START + m * STEP + 4), text: String(m) } : { salt: 0 })}
       />
-      <TrailSvg x={X} y={Y} cell={CELL} points={map(range(COLS), (m) => ({ n: 0, m }))} p={Math.min(COLS - 1, p)} />
+      <TrailSvg x={X} y={Y} cell={CELL} points={firstRowTrail} p={Math.min(COLS - 1, p)} />
       <RakeSvg x={X + rakeM * CELL + CELL / 2} y={Y + CELL / 2 + 6} />
       <g opacity={pulse}>
         <path d={`M${right + 10} ${Y + CELL / 2} H${right + 56}`} stroke={HUE.warn} strokeWidth="4" />
@@ -45,9 +50,7 @@ export function RowsScene({ frame, t }: ZigSceneProps) {
       <text x={520} y={180} fill={HUE.ink} fontSize="18">{`⟨0, ${count}⟩`}</text>
       <text x={520} y={232} fill={HUE.warn} fontSize="17" fontWeight="bold" opacity={grow(frame, 66, 76)}>{t.neverLine}</text>
       <text x={520} y={262} fill={HUE.muted} fontSize="16" opacity={grow(frame, 80, 90)}>{t.neverNote}</text>
-      {map(range(1, ROWS), (n) => (
-        <text key={n} x={X - 34} y={Y + n * CELL + CELL / 2 + 6} textAnchor="middle" fill={HUE.warn} fontSize="16" fontWeight="bold" opacity={grow(frame, 66, 76)}>✕</text>
-      ))}
+      {rowMarks}
     </svg>
   );
 }

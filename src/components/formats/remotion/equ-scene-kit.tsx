@@ -3,11 +3,6 @@
 import React from "react";
 import { round } from "lodash-es";
 
-export interface EquSceneProps {
-  frame: number;
-  t: Record<string, string>;
-}
-
 export const EQU_VIEW = "0 0 880 330";
 
 export const HUE = {
@@ -27,10 +22,11 @@ export const HUE = {
 };
 
 /** A seated guest seen from the front: folded legs, shirt, head and a head cloth; `glow` (0 … 1) rings the guest in gold. */
-export function GuestSvg({ x, y, glow = 0, tone = HUE.shirt }: { x: number; y: number; glow?: number; tone?: string }) {
+export function GuestSvg({ x, y, glow = 0, tone = HUE.shirt }: { readonly x: number; readonly y: number; readonly glow?: number; readonly tone?: string }) {
+  const glowRing = glow > 0 ? <circle cx={x} cy={y - 14} r={26} fill="none" stroke={HUE.gold} strokeWidth="2.5" opacity={round(glow, 2)} /> : null;
   return (
     <g>
-      {glow > 0 && <circle cx={x} cy={y - 14} r={26} fill="none" stroke={HUE.gold} strokeWidth="2.5" opacity={round(glow, 2)} />}
+      {glowRing}
       <ellipse cx={x} cy={y + 4} rx={17} ry={6} fill="#3A5A6B" />
       <rect x={x - 10} y={y - 22} width={20} height={24} rx={8} fill={tone} />
       <circle cx={x} cy={y - 30} r={8} fill={HUE.skin} />
@@ -40,7 +36,7 @@ export function GuestSvg({ x, y, glow = 0, tone = HUE.shirt }: { x: number; y: n
 }
 
 /** A plate on the mat. */
-export function PlateSvg({ x, y }: { x: number; y: number }) {
+export function PlateSvg({ x, y }: { readonly x: number; readonly y: number }) {
   return (
     <g>
       <ellipse cx={x} cy={y} rx={13} ry={5} fill={HUE.china} />
@@ -50,7 +46,7 @@ export function PlateSvg({ x, y }: { x: number; y: number }) {
 }
 
 /** A kobokan (hand-washing bowl) growing in as `s` goes 0 → 1. */
-export function BowlSvg({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+export function BowlSvg({ x, y, s = 1 }: { readonly x: number; readonly y: number; readonly s?: number }) {
   if (s <= 0) return null;
   const k = round(s, 2);
   return (
@@ -62,12 +58,13 @@ export function BowlSvg({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
 }
 
 /** A labelled number cell of an endless row. */
-export function CellSvg({ x, y, v, tone = "plain", opacity = 1 }: { x: number; y: number; v: string; tone?: "plain" | "gold" | "teal"; opacity?: number }) {
+export function CellSvg({ x, y, v, tone = "plain", opacity = 1 }: { readonly x: number; readonly y: number; readonly v: string; readonly tone?: "plain" | "gold" | "teal"; readonly opacity?: number }) {
   const fill = { plain: "rgba(246,240,228,0.12)", gold: HUE.gold, teal: HUE.teal }[tone];
+  const valueFill = tone === "plain" ? HUE.ink : HUE.night;
   return (
     <g opacity={round(opacity, 2)}>
       <rect x={x - 17} y={y - 14} width={34} height={28} rx={7} fill={fill} />
-      <text x={x} y={y + 6} textAnchor="middle" fontSize="16" fontWeight="bold" fill={tone === "plain" ? HUE.ink : HUE.night}>{v}</text>
+      <text x={x} y={y + 6} textAnchor="middle" fontSize="16" fontWeight="bold" fill={valueFill}>{v}</text>
     </g>
   );
 }

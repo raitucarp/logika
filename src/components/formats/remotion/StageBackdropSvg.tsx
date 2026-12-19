@@ -1,8 +1,10 @@
 import React from "react";
 
+const BACKDROP_STYLE: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" };
+
 export function StageBackdropSvg() {
   return (
-    <svg viewBox="0 0 960 540" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}>
+    <svg viewBox="0 0 960 540" style={BACKDROP_STYLE}>
       <defs>
         <pattern id="qGrid" width="40" height="40" patternUnits="userSpaceOnUse">
           <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(148,163,184,0.08)" strokeWidth="1" />

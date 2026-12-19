@@ -3,7 +3,8 @@
 import React from "react";
 import { join, map, range, round, split, toNumber } from "lodash-es";
 import { grow } from "./prop-scene-kit";
-import { EQU_VIEW, HUE, type EquSceneProps } from "./equ-scene-kit";
+import { EQU_VIEW, HUE } from "./equ-scene-kit";
+import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const ROWS = 4;
 const rowY = (i: number) => 92 + i * 42;
@@ -11,29 +12,35 @@ const SUBS = "₀₁₂₃₄₅₆₇₈₉";
 /** A member name with a subscript index, e.g. t₃. */
 const named = (prefix: string, i: number) => `${prefix}${join(map(split(String(i), ""), (d) => SUBS[toNumber(d)]), "")}`;
 
-function Column({ x, prefix, caption, opacity = 1 }: { x: number; prefix: string; caption: string; opacity?: number }) {
+function Column({ x, prefix, caption, opacity = 1 }: { readonly x: number; readonly prefix: string; readonly caption: string; readonly opacity?: number }) {
+  const slots = map(range(ROWS), (i) => (
+    <g key={i}>
+      <rect x={x - 22} y={rowY(i) - 14} width={44} height={28} rx={14} fill="rgba(246,240,228,0.14)" stroke={HUE.muted} />
+      <text x={x} y={rowY(i) + 6} textAnchor="middle" fill={HUE.ink} fontSize="16" fontWeight="bold">{named(prefix, i + 1)}</text>
+    </g>
+  ));
   return (
     <g opacity={round(opacity, 2)}>
       <text x={x} y={66} textAnchor="middle" fill={HUE.gold} fontSize="17" fontWeight="bold">{caption}</text>
-      {map(range(ROWS), (i) => (
-        <g key={i}>
-          <rect x={x - 22} y={rowY(i) - 14} width={44} height={28} rx={14} fill="rgba(246,240,228,0.14)" stroke={HUE.muted} />
-          <text x={x} y={rowY(i) + 6} textAnchor="middle" fill={HUE.ink} fontSize="16" fontWeight="bold">{named(prefix, i + 1)}</text>
-        </g>
-      ))}
+      {slots}
     </g>
   );
 }
 
 /** Cords from column x1 to column x2, row i to row i, arrowheads at the x2 end. */
-function Cords({ x1, x2, opacity, gold = false }: { x1: number; x2: number; opacity: number; gold?: boolean }) {
+function Cords({ x1, x2, opacity, isGold = false }: { readonly x1: number; readonly x2: number; readonly opacity: number; readonly isGold?: boolean }) {
   if (opacity <= 0) return null;
   const dir = x2 > x1 ? 1 : -1;
+  const cords = map(range(ROWS), (i) => {
+    const cordColor = isGold ? HUE.gold : HUE.teal;
+    const cordHead = `url(#${isGold ? "equArrowGold" : "equArrow"})`;
+    return (
+      <line key={i} x1={x1 + dir * 24} y1={rowY(i)} x2={x2 - dir * 28} y2={rowY(i)} stroke={cordColor} strokeWidth="2.5" markerEnd={cordHead} />
+    );
+  });
   return (
     <g opacity={round(opacity, 2)}>
-      {map(range(ROWS), (i) => (
-        <line key={i} x1={x1 + dir * 24} y1={rowY(i)} x2={x2 - dir * 28} y2={rowY(i)} stroke={gold ? HUE.gold : HUE.teal} strokeWidth="2.5" markerEnd={`url(#${gold ? "equArrowGold" : "equArrow"})`} />
-      ))}
+      {cords}
     </g>
   );
 }
@@ -42,20 +49,21 @@ function Cords({ x1, x2, opacity, gold = false }: { x1: number; x2: number; opac
  * Babak 2: three properties from one dulang. Id lays every guest against himself; f's cords turn round into f⁻¹;
  * f and g chained become g ∘ f from the guests straight to the bowls.
  */
-export function RelationScene({ frame, t }: EquSceneProps) {
+export function RelationScene({ frame, t }: ActProps) {
   const tp = t.guestPrefix ?? "t";
   const pp = t.platePrefix ?? "p";
   const kp = t.bowlPrefix ?? "k";
   const flip = grow(frame, 56, 66);
   const chain = grow(frame, 86, 96);
+  const arrowHeads = map([["equArrow", HUE.teal], ["equArrowGold", HUE.gold]], ([id, fill]) => (
+    <marker key={id} id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill={fill} />
+    </marker>
+  ));
   return (
-    <svg viewBox={EQU_VIEW} style={{ width: "100%", height: "100%" }}>
+    <svg viewBox={EQU_VIEW} style={FULL_SIZE}>
       <defs>
-        {map([["equArrow", HUE.teal], ["equArrowGold", HUE.gold]], ([id, fill]) => (
-          <marker key={id} id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0 0 L10 5 L0 10 z" fill={fill} />
-          </marker>
-        ))}
+        {arrowHeads}
       </defs>
       <g opacity={grow(frame, 2, 10)}>
         <text x={150} y={30} textAnchor="middle" fill={HUE.ink} fontSize="18" fontWeight="bold">{t.reflTitle}</text>
@@ -79,7 +87,7 @@ export function RelationScene({ frame, t }: EquSceneProps) {
         <Column x={840} prefix={kp} caption={t.bowlsName} />
         <Cords x1={620} x2={730} opacity={grow(frame, 72, 80) * (1 - chain)} />
         <Cords x1={730} x2={840} opacity={grow(frame, 76, 84) * (1 - chain)} />
-        <Cords x1={620} x2={840} opacity={chain} gold />
+        <Cords x1={620} x2={840} opacity={chain} isGold />
         <text x={730} y={292} textAnchor="middle" fill={HUE.gold} fontSize="16" fontWeight="bold" opacity={chain}>{t.transLine}</text>
       </g>
     </svg>

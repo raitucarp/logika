@@ -12,6 +12,8 @@ const SLOTS = [
   { x: 610, y: 186 },
 ];
 
+const OVERLAY_STYLE: React.CSSProperties = { position: "absolute", inset: 0, width: 860, height: 330 };
+
 /** Babak 2: collecting every ⟨x, y⟩ with x ∈ y forces the bag to hold a pair about itself. */
 export function MembershipBagScene({ frame, active, t }: ReflSceneProps) {
   const items = active.items ?? [];
@@ -20,32 +22,39 @@ export function MembershipBagScene({ frame, active, t }: ReflSceneProps) {
   const echoes = interpolate(frame, [66, 88], [0, 1], CLAMP);
   const stamp = interpolate(frame, [86, 100], [0, 1], CLAMP);
 
+  const bagRings = times(5, (i) => {
+    const ringStroke = i % 2 === 0 ? CORAL : GOLD;
+    return (
+      <ellipse
+        key={i}
+        cx={BAG.cx}
+        cy={BAG.cy + 62}
+        rx={BAG.rx * 0.4 * Math.pow(0.68, i)}
+        ry={BAG.ry * 0.22 * Math.pow(0.68, i)}
+        fill="none"
+        stroke={ringStroke}
+        strokeWidth={2.6 - i * 0.35}
+        opacity={echoes * (1 - i * 0.15)}
+      />
+    );
+  });
+  const itemChips = map(items, (item, i) => {
+    const slot = SLOTS[i % SLOTS.length];
+    const x = flyIn(6 + i * 14, slot.x);
+    const chipOpacity = x < 0 ? 0 : 1;
+    return <Chip key={item} text={item} x={x} y={slot.y} color={TEAL} opacity={chipOpacity} size={18} />;
+  });
+  const selfOpacity = selfX < 0 ? 0 : 1;
   return (
     <div style={STAGE}>
-      <svg viewBox="0 0 860 330" style={{ position: "absolute", inset: 0, width: 860, height: 330 }}>
+      <svg viewBox="0 0 860 330" style={OVERLAY_STYLE}>
         <ellipse cx={BAG.cx} cy={BAG.cy} rx={BAG.rx} ry={BAG.ry} fill="rgba(201,163,93,0.12)" stroke="#C9A35D" strokeWidth="4" strokeDasharray="14 6" />
-        {times(5, (i) => (
-          <ellipse
-            key={i}
-            cx={BAG.cx}
-            cy={BAG.cy + 62}
-            rx={BAG.rx * 0.4 * Math.pow(0.68, i)}
-            ry={BAG.ry * 0.22 * Math.pow(0.68, i)}
-            fill="none"
-            stroke={i % 2 === 0 ? CORAL : GOLD}
-            strokeWidth={2.6 - i * 0.35}
-            opacity={echoes * (1 - i * 0.15)}
-          />
-        ))}
+        {bagRings}
       </svg>
       <Label text={t.bagLabel ?? ""} x={BAG.cx} y={40} color={GOLD} size={22} />
       <Label text={t.ruleLabel ?? ""} x={170} y={36} color={TEAL} size={20} />
-      {map(items, (item, i) => {
-        const slot = SLOTS[i % SLOTS.length];
-        const x = flyIn(6 + i * 14, slot.x);
-        return <Chip key={item} text={item} x={x} y={slot.y} color={TEAL} opacity={x < 0 ? 0 : 1} size={18} />;
-      })}
-      <Chip text={t.selfPair ?? ""} x={selfX} y={BAG.cy + 62} color={CORAL} opacity={selfX < 0 ? 0 : 1} size={20} />
+      {itemChips}
+      <Chip text={t.selfPair ?? ""} x={selfX} y={BAG.cy + 62} color={CORAL} opacity={selfOpacity} size={20} />
       <Stamp text={t.verdict2 ?? ""} x={190} y={250} amount={stamp} />
     </div>
   );

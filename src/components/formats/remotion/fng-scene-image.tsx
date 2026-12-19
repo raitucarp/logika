@@ -4,7 +4,8 @@ import React from "react";
 import { filter, includes, indexOf, map, uniq } from "lodash-es";
 import { match } from "ts-pattern";
 import { grow } from "./prop-scene-kit";
-import { ClothSvg, FNG_VIEW, HUE, exampleOf, list, type FngSceneProps } from "./fng-scene-kit";
+import { ClothSvg, FNG_VIEW, HUE, exampleOf, list } from "./fng-scene-kit";
+import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const X = 120;
 const Y = 40;
@@ -12,12 +13,12 @@ const CELL = 50;
 const TAG_X = 420;
 
 /** Babak 3: choose C, keep only its dots (f↾C), light the rows they reach (f[C]); then C grows into A and f[A] is the range. */
-export function ImageScene({ frame, t }: FngSceneProps) {
+export function ImageScene({ frame, t }: ActProps) {
   const { cols, rows, dots } = exampleOf(t);
   const subset = list(t.subset, "b,h");
-  const whole = frame > 74;
-  const inC = (c: string) => whole || includes(subset, c);
-  const kept = filter(dots, (d) => inC(d.x));
+  const isWhole = frame > 74;
+  const inC = (c: string) => isWhole || includes(subset, c);
+  const kept = filter(dots, ({ x }) => inC(x));
   const hit = uniq(map(kept, "y"));
   const choose = grow(frame, 12, 24);
   const cut = grow(frame, 26, 38);
@@ -27,9 +28,9 @@ export function ImageScene({ frame, t }: FngSceneProps) {
   const colX = (c: string) => X + indexOf(cols, c) * CELL + CELL / 2;
 
   const colFill = (c: string) =>
-    match({ shown: choose > 0.5, inside: inC(c) })
-      .with({ shown: false }, () => HUE.teal)
-      .with({ inside: true }, () => HUE.gold)
+    match({ isShown: choose > 0.5, isInside: inC(c) })
+      .with({ isShown: false }, () => HUE.teal)
+      .with({ isInside: true }, () => HUE.gold)
       .otherwise(() => "rgba(246,240,228,0.3)");
 
   const lines = [
@@ -39,40 +40,48 @@ export function ImageScene({ frame, t }: FngSceneProps) {
     { text: t.rangeNote, p: grow(frame, 90, 100), color: "rgba(246,240,228,0.75)" },
   ];
 
+  const clothTitle = isWhole ? t.wholeTitle : t.subsetTitle;
+  const clothDots = map(dots, (d) => ({ ...d, p: inC(d.x) ? 1 : 1 - cut * 0.6, tone: inC(d.x) || cut < 0.5 ? ("wax" as const) : ("ghost" as const) }));
+  const keptGuides = map(
+    kept,
+    ({ x, y }) => (
+      <line
+        key={`ray-${x}`}
+        x1={colX(x)}
+        y1={rowY(y)}
+        x2={X - 14}
+        y2={rowY(y)}
+        stroke={HUE.gold}
+        strokeWidth="2.5"
+        strokeDasharray="6 4"
+        opacity={light * 0.85}
+      />
+    )
+  );
+  const resultLines = map(lines, ({ color, p, text }, i) => {
+    const lineSize = i < 3 ? 21 : 16;
+    const lineWeight = i < 3 ? "bold" : "normal";
+    return (
+      <text key={`tag-${i}`} x={TAG_X} y={88 + i * 52} fill={color} fontSize={lineSize} fontWeight={lineWeight} opacity={p}>
+        {text}
+      </text>
+    );
+  });
   return (
-    <svg viewBox={FNG_VIEW} style={{ width: "100%", height: "100%" }}>
+    <svg viewBox={FNG_VIEW} style={FULL_SIZE}>
       <ClothSvg
         x={X}
         y={Y}
         cell={CELL}
         cols={cols}
         rows={rows}
-        title={whole ? t.wholeTitle : t.subsetTitle}
-        dots={map(dots, (d) => ({ ...d, p: inC(d.x) ? 1 : 1 - cut * 0.6, tone: inC(d.x) || cut < 0.5 ? ("wax" as const) : ("ghost" as const) }))}
+        title={clothTitle}
+        dots={clothDots}
         colFill={colFill}
         rowFill={(r) => (light > 0.5 && includes(hit, r) ? HUE.gold : HUE.brown)}
       />
-      {map(
-        kept,
-        (d) => (
-          <line
-            key={`ray-${d.x}`}
-            x1={colX(d.x)}
-            y1={rowY(d.y)}
-            x2={X - 14}
-            y2={rowY(d.y)}
-            stroke={HUE.gold}
-            strokeWidth="2.5"
-            strokeDasharray="6 4"
-            opacity={light * 0.85}
-          />
-        )
-      )}
-      {map(lines, (l, i) => (
-        <text key={`tag-${i}`} x={TAG_X} y={88 + i * 52} fill={l.color} fontSize={i < 3 ? 21 : 16} fontWeight={i < 3 ? "bold" : "normal"} opacity={l.p}>
-          {l.text}
-        </text>
-      ))}
+      {keptGuides}
+      {resultLines}
     </svg>
   );
 }

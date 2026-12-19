@@ -4,7 +4,8 @@ import React from "react";
 import { map, max, range } from "lodash-es";
 import { grow } from "./prop-scene-kit";
 import { patternOf } from "../labs/red-math";
-import { BitSvg, CannonSvg, HUE, RED_VIEW, pulse, type RedSceneProps } from "./red-scene-kit";
+import { BitSvg, CannonSvg, HUE, RED_VIEW, pulse } from "./red-scene-kit";
+import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const COUNT = 12;
 const X0 = 270;
@@ -17,31 +18,34 @@ const ROWS = [
 ];
 
 /** Babak 1: a set is played on the cannons, n fires iff n ∈ Z; the evens give 0101…, ∅ gives 000…, ℤ⁺ gives 111…. */
-export function PatternScene({ frame, t }: RedSceneProps) {
+export function PatternScene({ frame, t }: ActProps) {
   const rows = map(ROWS, (r) => ({ ...r, bits: patternOf(r.rule, COUNT) }));
   const fireOf = (n: number) =>
-    max(map(rows, (r) => (r.bits[n - 1] === 1 ? pulse(frame - r.start - (n - 1) * r.gap) : 0))) ?? 0;
+    max(map(rows, ({ bits, start, gap }) => (bits[n - 1] === 1 ? pulse(frame - start - (n - 1) * gap) : 0))) ?? 0;
 
+  const cannons = map(range(1, COUNT + 1), (n) => (
+    <CannonSvg key={n} x={X0 + (n - 1) * STEP + 14} y={94} n={n} fire={fireOf(n)} />
+  ));
+  const patternRows = map(rows, ({ start, bits, gap, key }, i) => {
+    const y = 140 + i * 46;
+    const shown = grow(frame, start - 4, start + 2);
+    const patternBits = map(bits, (b, c) => (
+      <BitSvg key={c} x={X0 + c * STEP} y={y} bit={b} opacity={grow(frame, start + c * gap, start + c * gap + 4)} />
+    ));
+    return (
+      <g key={key} opacity={shown}>
+        <text x={40} y={y + 19} fill={HUE.ink} fontSize="17" fontWeight="bold">{t[key]}</text>
+        {patternBits}
+        <text x={X0 + COUNT * STEP + 4} y={y + 19} fill={HUE.muted} fontSize="18">…</text>
+      </g>
+    );
+  });
   return (
-    <svg viewBox={RED_VIEW} style={{ width: "100%", height: "100%" }}>
+    <svg viewBox={RED_VIEW} style={FULL_SIZE}>
       <text x={40} y={30} fill={HUE.gold} fontSize="19" fontWeight="bold">{t.patternTitle}</text>
       <text x={40} y={98} fill={HUE.muted} fontSize="15">{t.cannonsCaption}</text>
-      {map(range(1, COUNT + 1), (n) => (
-        <CannonSvg key={n} x={X0 + (n - 1) * STEP + 14} y={94} n={n} fire={fireOf(n)} />
-      ))}
-      {map(rows, (r, i) => {
-        const y = 140 + i * 46;
-        const shown = grow(frame, r.start - 4, r.start + 2);
-        return (
-          <g key={r.key} opacity={shown}>
-            <text x={40} y={y + 19} fill={HUE.ink} fontSize="17" fontWeight="bold">{t[r.key]}</text>
-            {map(r.bits, (b, c) => (
-              <BitSvg key={c} x={X0 + c * STEP} y={y} bit={b} opacity={grow(frame, r.start + c * r.gap, r.start + c * r.gap + 4)} />
-            ))}
-            <text x={X0 + COUNT * STEP + 4} y={y + 19} fill={HUE.muted} fontSize="18">…</text>
-          </g>
-        );
-      })}
+      {cannons}
+      {patternRows}
       <text x={440} y={308} textAnchor="middle" fill={HUE.teal} fontSize="18" fontWeight="bold" opacity={grow(frame, 94, 102)}>{t.functionLine}</text>
     </svg>
   );

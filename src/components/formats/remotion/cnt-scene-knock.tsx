@@ -5,7 +5,8 @@ import { clamp, map, range, round } from "lodash-es";
 import { grow } from "./prop-scene-kit";
 import { fill } from "../labs/inv-math";
 import { nobodysList } from "../labs/cnt-math";
-import { CNT_VIEW, HUE, HouseSvg, ScrollSvg, exampleOf, plainGroup, type CntSceneProps } from "./cnt-scene-kit";
+import { CNT_VIEW, HUE, HouseSvg, ScrollSvg, exampleOf, plainGroup } from "./cnt-scene-kit";
+import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const HOUSE = { x: 80, step: 140, y: 112 };
 const START = 8;
@@ -14,7 +15,7 @@ const WALK = 12;
 const JALI_Y = 282;
 
 /** Bang Jali: black pangsi, a red sash, a peci, and the gold scroll held up in one hand. */
-function JaliSvg({ x }: { x: number }) {
+function JaliSvg({ x }: { readonly x: number }) {
   return (
     <g>
       <rect x={x - 9} y={JALI_Y - 34} width={18} height={30} rx={6} fill="#26262C" stroke={HUE.muted} strokeWidth="1.5" />
@@ -33,7 +34,7 @@ function JaliSvg({ x }: { x: number }) {
  * x is on its own list exactly when it is not on his, so his list differs from g(x) at x. No house holds it:
  * no g : A → ℘(A) is surjective, and A ≺ ℘(A).
  */
-export function KnockScene({ frame, t }: CntSceneProps) {
+export function KnockScene({ frame, t }: ActProps) {
   const { shorts, grid } = exampleOf(t);
   const n = shorts.length;
   const bar = nobodysList(grid);
@@ -45,23 +46,29 @@ export function KnockScene({ frame, t }: CntSceneProps) {
   const endAt = START + n * LEG;
   const panelX = HOUSE.x + n * HOUSE.step + 30;
 
-  return (
-    <svg viewBox={CNT_VIEW} style={{ width: "100%", height: "100%" }}>
-      <path d={`M0 ${JALI_Y + 4} H${panelX - 30}`} stroke={HUE.muted} strokeWidth="2" strokeDasharray="6 6" />
-      {map(range(n), (k) => (
-        <g key={k}>
-          <HouseSvg x={houseX(k)} y={HOUSE.y} mark={shorts[k]} lit={grid[k][k]} glow={arrived(k) && leg === k && frame < endAt ? 1 : 0} />
-          <g opacity={grow(frame, START + k * LEG + WALK, START + k * LEG + WALK + 4)}>
-            <text x={houseX(k)} y={HOUSE.y + 50} textAnchor="middle" fill={HUE.ink} fontSize="15">
-              {fill(t.listLine ?? "", { x: shorts[k], list: plainGroup(shorts, grid[k]) })}
-            </text>
-            <text x={houseX(k)} y={HOUSE.y + 74} textAnchor="middle" fill={grid[k][k] ? HUE.gold : HUE.coral} fontSize="14">
-              {fill((grid[k][k] ? t.memberLine : t.outsiderLine) ?? "", { x: shorts[k] })}
-            </text>
-            <text x={houseX(k)} y={HOUSE.y + 98} textAnchor="middle" fill={HUE.coral} fontSize="15" fontWeight="bold">{fill(t.differLine ?? "", { x: shorts[k] })}</text>
-          </g>
+  const houses = map(range(n), (k) => {
+    const houseGlow = arrived(k) && leg === k && frame < endAt ? 1 : 0;
+    const verdictFill = grid[k][k] ? HUE.gold : HUE.coral;
+    const verdict = fill((grid[k][k] ? t.memberLine : t.outsiderLine) ?? "", { x: shorts[k] });
+    return (
+      <g key={k}>
+        <HouseSvg x={houseX(k)} y={HOUSE.y} mark={shorts[k]} isLit={grid[k][k]} glow={houseGlow} />
+        <g opacity={grow(frame, START + k * LEG + WALK, START + k * LEG + WALK + 4)}>
+          <text x={houseX(k)} y={HOUSE.y + 50} textAnchor="middle" fill={HUE.ink} fontSize="15">
+            {fill(t.listLine ?? "", { x: shorts[k], list: plainGroup(shorts, grid[k]) })}
+          </text>
+          <text x={houseX(k)} y={HOUSE.y + 74} textAnchor="middle" fill={verdictFill} fontSize="14">
+            {verdict}
+          </text>
+          <text x={houseX(k)} y={HOUSE.y + 98} textAnchor="middle" fill={HUE.coral} fontSize="15" fontWeight="bold">{fill(t.differLine ?? "", { x: shorts[k] })}</text>
         </g>
-      ))}
+      </g>
+    );
+  });
+  return (
+    <svg viewBox={CNT_VIEW} style={FULL_SIZE}>
+      <path d={`M0 ${JALI_Y + 4} H${panelX - 30}`} stroke={HUE.muted} strokeWidth="2" strokeDasharray="6 6" />
+      {houses}
       <JaliSvg x={round(jaliX, 2)} />
       <text x={panelX + 80} y={40} textAnchor="middle" fill={HUE.gold} fontSize="15" fontWeight="bold">{t.barTitle}</text>
       <ScrollSvg x={panelX + 80} y={70} w={110} text={plainGroup(shorts, bar)} tone="gold" />

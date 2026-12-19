@@ -5,12 +5,13 @@ import { match } from "ts-pattern";
 import { grow } from "./prop-scene-kit";
 import { fill } from "../labs/inv-math";
 import { encodeSteps } from "../labs/pai-math";
-import { CabinetSvg, HUE, PAI_VIEW, centreOf, exampleOf, type DrawerCell, type PaiSceneProps } from "./pai-scene-kit";
+import { CabinetSvg, HUE, PAI_VIEW, centreOf, exampleOf, type DrawerCell } from "./pai-scene-kit";
+import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const GRID = { x: 110, y: 44, cell: 52 };
 
 /** Babak 2: no counting. The aisle n + m lights up, its head ⟨0, n + m⟩ holds a triangular number, and n steps down give the code. */
-export function FormulaScene({ frame, t }: PaiSceneProps) {
+export function FormulaScene({ frame, t }: ActProps) {
   const { size, target } = exampleOf(t);
   const { s, t: head, code } = encodeSteps(target);
   const aisle = grow(frame, 10, 22);
@@ -20,15 +21,16 @@ export function FormulaScene({ frame, t }: PaiSceneProps) {
   const to = centreOf(GRID.x, GRID.y, GRID.cell, target);
   const slots = { n: target.n, m: target.m, s, s1: s + 1, t: head, code };
 
-  const cellOf = (p: { n: number; m: number }): DrawerCell =>
+  const cellOf = (p: { readonly n: number; readonly m: number }): DrawerCell =>
     match(p)
-      .when((q) => q.n === target.n && q.m === target.m && down > 0.5, () => ({ label: String(code), tone: "teal" as const }))
-      .when((q) => q.n === 0 && q.m === s && top > 0.5, () => ({ label: String(head), tone: "gold" as const }))
-      .when((q) => q.n + q.m === s && aisle > 0.5, () => ({ label: null, tone: "aisle" as const }))
+      .when(({ n, m }) => n === target.n && m === target.m && down > 0.5, () => ({ label: String(code), tone: "teal" as const }))
+      .when(({ n, m }) => n === 0 && m === s && top > 0.5, () => ({ label: String(head), tone: "gold" as const }))
+      .when(({ n, m }) => n + m === s && aisle > 0.5, () => ({ label: null, tone: "aisle" as const }))
       .otherwise(() => ({ label: null, tone: "idle" as const }));
 
+  const dropOpacity = down > 0 ? 0.9 : 0;
   return (
-    <svg viewBox={PAI_VIEW} style={{ width: "100%", height: "100%" }}>
+    <svg viewBox={PAI_VIEW} style={FULL_SIZE}>
       <CabinetSvg {...GRID} size={size} cellOf={cellOf} rowsCaption={t.rowsCaption} colsCaption={t.colsCaption} />
       <line
         x1={from.cx}
@@ -38,7 +40,7 @@ export function FormulaScene({ frame, t }: PaiSceneProps) {
         stroke={HUE.teal}
         strokeWidth="4"
         strokeLinecap="round"
-        opacity={down > 0 ? 0.9 : 0}
+        opacity={dropOpacity}
       />
       <text x={470} y={64} fill={HUE.gold} fontSize="21" fontWeight="bold">{t.formulaTitle}</text>
       <text x={470} y={116} fill={HUE.ink} fontSize="20" opacity={aisle}>{fill(t.aisleLine ?? "", slots)}</text>

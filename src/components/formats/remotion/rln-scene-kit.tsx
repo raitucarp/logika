@@ -3,11 +3,6 @@
 import React from "react";
 import { map, range, round } from "lodash-es";
 
-export interface RlnSceneProps {
-  frame: number;
-  t: Record<string, string>;
-}
-
 export const RLN_VIEW = "0 0 880 330";
 
 export const HUE = {
@@ -31,7 +26,7 @@ export const fillLabel = (template = "", slots: Record<string, string | number>)
   template.replace(/\{\{(\w+)\}\}/g, (whole, key: string) => (key in slots ? String(slots[key]) : whole));
 
 /** A carved Toraja panel seen from above: a coloured ground, a black-and-yellow border and a sun disc. */
-export function CarvedSquare({ x, y, w, ground, accent, opacity = 1 }: { x: number; y: number; w: number; ground: string; accent: string; opacity?: number }) {
+export function CarvedSquare({ x, y, w, ground, accent, opacity = 1 }: { readonly x: number; readonly y: number; readonly w: number; readonly ground: string; readonly accent: string; readonly opacity?: number }) {
   const r = round(w * 0.16, 2);
   return (
     <g opacity={round(opacity, 2)}>
@@ -43,7 +38,7 @@ export function CarvedSquare({ x, y, w, ground, accent, opacity = 1 }: { x: numb
 }
 
 /** A tag with a dark halo, readable over any panel. */
-export function Tag({ x, y, text, color = HUE.ink, size = 17, anchor = "middle" }: { x: number; y: number; text: string; color?: string; size?: number; anchor?: "start" | "middle" | "end" }) {
+export function Tag({ x, y, text, color = HUE.ink, size = 17, anchor = "middle" }: { readonly x: number; readonly y: number; readonly text: string; readonly color?: string; readonly size?: number; readonly anchor?: "start" | "middle" | "end" }) {
   return (
     <text x={round(x, 2)} y={round(y, 2)} textAnchor={anchor} dominantBaseline="middle" fontSize={size} fontWeight="bold" fill={color} stroke={HUE.night} strokeWidth={4} paintOrder="stroke">
       {text}
@@ -52,17 +47,18 @@ export function Tag({ x, y, text, color = HUE.ink, size = 17, anchor = "middle" 
 }
 
 /** A plank floor of side w with an m × m grid of seams. */
-export function PlankFloor({ x, y, w, m }: { x: number; y: number; w: number; m: number }) {
+export function PlankFloor({ x, y, w, m }: { readonly x: number; readonly y: number; readonly w: number; readonly m: number }) {
   const u = w / m;
+  const seamLines = map(range(1, m), (i) => (
+    <g key={i} stroke={HUE.seam} strokeWidth={1}>
+      <line x1={round(x + i * u, 2)} y1={y} x2={round(x + i * u, 2)} y2={y + w} />
+      <line x1={x} y1={round(y + i * u, 2)} x2={x + w} y2={round(y + i * u, 2)} />
+    </g>
+  ));
   return (
     <g>
       <rect x={x} y={y} width={w} height={w} fill={HUE.plank} stroke={HUE.wood} strokeWidth={3} />
-      {map(range(1, m), (i) => (
-        <g key={i} stroke={HUE.seam} strokeWidth={1}>
-          <line x1={round(x + i * u, 2)} y1={y} x2={round(x + i * u, 2)} y2={y + w} />
-          <line x1={x} y1={round(y + i * u, 2)} x2={x + w} y2={round(y + i * u, 2)} />
-        </g>
-      ))}
+      {seamLines}
     </g>
   );
 }

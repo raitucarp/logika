@@ -3,11 +3,6 @@
 import React from "react";
 import { find, includes, indexOf, map, max, some, split, trim, zip } from "lodash-es";
 
-export interface ChnSceneProps {
-  frame: number;
-  t: Record<string, string>;
-}
-
 export const CHN_VIEW = "0 0 880 330";
 
 export const HUE = {
@@ -30,26 +25,26 @@ export const rowY = (rows: number, col: string[], id: string, top: number, gap: 
   top + ((rows - col.length) * gap) / 2 + indexOf(col, id) * gap;
 
 interface MiniChainProps {
-  uid: string;
-  x: number;
-  y: number;
+  readonly uid: string;
+  readonly x: number;
+  readonly y: number;
   /** Distance between the columns A, B, C. */
-  span: number;
-  gap: number;
-  a: string[];
-  b: string[];
-  c: string[];
-  f: { x: string; y: string }[];
-  g: { x: string; y: string }[];
-  titles: [string | undefined, string | undefined, string | undefined];
-  pF: number;
-  pG: number;
+  readonly span: number;
+  readonly gap: number;
+  readonly a: string[];
+  readonly b: string[];
+  readonly c: string[];
+  readonly f: { x: string; y: string }[];
+  readonly g: { x: string; y: string }[];
+  readonly titles: [string | undefined, string | undefined, string | undefined];
+  readonly pF: number;
+  readonly pG: number;
   /** Fade of the faint f and g arrows once the direct arrows take over (1 = full). */
-  dim?: number;
+  readonly dim?: number;
   /** Members of C lit in gold. */
-  litC?: string[];
+  readonly litC?: string[];
   /** Members of A whose two arrows are drawn in gold. */
-  litA?: string[];
+  readonly litA?: string[];
 }
 
 /** Three columns of members, the arrows of f between A and B and of g between B and C, drawn in by progress. */
@@ -58,11 +53,35 @@ export function MiniChain(props: MiniChainProps) {
   const rows = max([a.length, b.length, c.length, 1]) ?? 1;
   const cy = (col: string[], id: string) => rowY(rows, col, id, y, gap);
   const cols: [number, string[]][] = [[x, a], [x + span, b], [x + 2 * span, c]];
-  const arrow = (from: number, to: number, y1: number, y2: number, color: string, p: number, key: string) => (
-    <path key={key} d={`M${from + 15} ${y1} C${from + span / 2} ${y1} ${to - span / 2} ${y2} ${to - 19} ${y2}`} pathLength={1} strokeDasharray="1"
-      strokeDashoffset={1 - p} stroke={color} strokeWidth="2.6" fill="none" opacity={dim} markerEnd={p > 0.96 ? `url(#${uid}-${color === HUE.gold ? "gold" : "head"})` : undefined} />
-  );
+  const arrow = (from: number, to: number, y1: number, y2: number, color: string, p: number, key: string) => {
+    const arrowHead = p > 0.96 ? `url(#${uid}-${color === HUE.gold ? "gold" : "head"})` : undefined;
+    return (
+      <path key={key} d={`M${from + 15} ${y1} C${from + span / 2} ${y1} ${to - span / 2} ${y2} ${to - 19} ${y2}`} pathLength={1} strokeDasharray="1"
+        strokeDashoffset={1 - p} stroke={color} strokeWidth="2.6" fill="none" opacity={dim} markerEnd={arrowHead} />
+    );
+  };
   const fOf = (id: string) => find(f, { x: id })?.y ?? "";
+  const columns = map(cols, ([cx, col], k) => (
+    <g key={`col-${k}`}>
+      <text x={cx} y={y - 36} textAnchor="middle" fill={HUE.gold} fontSize="15" fontWeight="bold">{titles[k]}</text>
+      <ellipse cx={cx} cy={y + ((rows - 1) * gap) / 2} rx={26} ry={(col.length * gap) / 2 + 6} fill="none" stroke={HUE.muted} strokeWidth="1.4" />
+    </g>
+  ));
+  const firstArrows = map(f, (d) => arrow(x, x + span, cy(a, d.x), cy(b, d.y), includes(litA, d.x) ? HUE.gold : HUE.f, pF, `f-${d.x}`));
+  const secondArrows = map(g, (d) => arrow(x + span, x + 2 * span, cy(b, d.x), cy(c, d.y), some(litA, (m) => fOf(m) === d.x) ? HUE.gold : HUE.g, pG, `g-${d.x}`));
+  const dots = map(cols, ([cx, col], k) =>
+    map(col, (id) => {
+      const isLit = k === 2 && includes(litC, id);
+      const dotFill = isLit ? HUE.gold : HUE.lake;
+      const dotTextFill = isLit ? "#0f172a" : HUE.ink;
+      return (
+        <g key={`n-${k}-${id}`}>
+          <circle cx={cx} cy={cy(col, id)} r={14} fill={dotFill} stroke={[HUE.f, HUE.ink, HUE.g][k]} strokeWidth="2" />
+          <text x={cx} y={cy(col, id) + 5} textAnchor="middle" fill={dotTextFill} fontSize="14" fontWeight="bold">{id}</text>
+        </g>
+      );
+    })
+  );
   return (
     <g>
       <defs>
@@ -73,31 +92,16 @@ export function MiniChain(props: MiniChainProps) {
           <path d="M0 0 L10 5 L0 10 z" fill={HUE.gold} />
         </marker>
       </defs>
-      {map(cols, ([cx, col], k) => (
-        <g key={`col-${k}`}>
-          <text x={cx} y={y - 36} textAnchor="middle" fill={HUE.gold} fontSize="15" fontWeight="bold">{titles[k]}</text>
-          <ellipse cx={cx} cy={y + ((rows - 1) * gap) / 2} rx={26} ry={(col.length * gap) / 2 + 6} fill="none" stroke={HUE.muted} strokeWidth="1.4" />
-        </g>
-      ))}
-      {map(f, (d) => arrow(x, x + span, cy(a, d.x), cy(b, d.y), includes(litA, d.x) ? HUE.gold : HUE.f, pF, `f-${d.x}`))}
-      {map(g, (d) => arrow(x + span, x + 2 * span, cy(b, d.x), cy(c, d.y), some(litA, (m) => fOf(m) === d.x) ? HUE.gold : HUE.g, pG, `g-${d.x}`))}
-      {map(cols, ([cx, col], k) =>
-        map(col, (id) => {
-          const lit = k === 2 && includes(litC, id);
-          return (
-            <g key={`n-${k}-${id}`}>
-              <circle cx={cx} cy={cy(col, id)} r={14} fill={lit ? HUE.gold : HUE.lake} stroke={[HUE.f, HUE.ink, HUE.g][k]} strokeWidth="2" />
-              <text x={cx} y={cy(col, id) + 5} textAnchor="middle" fill={lit ? "#0f172a" : HUE.ink} fontSize="14" fontWeight="bold">{id}</text>
-            </g>
-          );
-        })
-      )}
+      {columns}
+      {firstArrows}
+      {secondArrows}
+      {dots}
     </g>
   );
 }
 
 /** A tilted verdict stamp. */
-export function Stamp({ x, y, text, color, p }: { x: number; y: number; text: string | undefined; color: string; p: number }) {
+export function Stamp({ x, y, text, color, p }: { readonly x: number; readonly y: number; readonly text: string | undefined; readonly color: string; readonly p: number }) {
   return (
     <g opacity={p} transform={`translate(${x}, ${y}) rotate(-4)`}>
       <rect x={-110} y={-17} width={220} height={30} rx="8" fill="rgba(15,23,42,0.75)" stroke={color} strokeWidth="2.5" />

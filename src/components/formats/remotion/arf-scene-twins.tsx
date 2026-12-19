@@ -4,16 +4,17 @@ import React from "react";
 import { join, map, round } from "lodash-es";
 import { match } from "ts-pattern";
 import { grow } from "./prop-scene-kit";
-import { ARF_VIEW, Card, HUE, Line, MUSI, RaftSvg, River, type ArfSceneProps } from "./arf-scene-kit";
+import { ARF_VIEW, Card, HUE, Line, MUSI, RaftSvg, River } from "./arf-scene-kit";
 import { encodePair, natN, type ArfNode } from "../labs/arf-sets";
 import type { ArfPairDef } from "@/data/schema/arith-reflections-lab";
+import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 /** A finite set of naturals written out in plain text, ∅ for the empty set. */
 const plain = (node: ArfNode): string =>
   match(node)
-    .with({ kind: "num" }, (x) => (x.num.kind === "nat" ? String(x.num.n) : ""))
+    .with({ kind: "num" }, ({ num }) => (num.kind === "nat" ? String(num.n) : ""))
     .with({ kind: "pair" }, () => "")
-    .with({ kind: "set" }, (x) => (x.members.length === 0 ? "∅" : `{${join(map(x.members, plain), ", ")}}`))
+    .with({ kind: "set" }, ({ members }) => (members.length === 0 ? "∅" : `{${join(map(members, plain), ", ")}}`))
     .exhaustive();
 
 /** The first member of −1 = [0, 1]_∼ as each builder writes it, and the set it is: ⟨0, 1⟩ for Ulu, ‖0, 1‖ for Ilir. */
@@ -31,7 +32,7 @@ const LOAD = 10;
  * mirrored pairs ‖0, 1‖ = {{1}, {0, 1}}; the two sets differ, and Ilir's −1 is the very set Ulu calls 1. Then the
  * same sum −1 + 3 = 2 goes onto both rafts, and they settle to the same waterline.
  */
-export function TwinsScene({ frame, t }: ArfSceneProps) {
+export function TwinsScene({ frame, t }: ActProps) {
   const sets = grow(frame, 10, 22);
   const differ = grow(frame, 26, 36);
   const alias = grow(frame, 36, 46);
@@ -40,7 +41,7 @@ export function TwinsScene({ frame, t }: ArfSceneProps) {
   const level = grow(frame, 74, 84);
   const deck = round(DECK + sink * LOAD + Math.sin(frame / 8) * 1.5, 2);
   return (
-    <svg viewBox={ARF_VIEW} style={{ width: "100%", height: "100%" }}>
+    <svg viewBox={ARF_VIEW} style={FULL_SIZE}>
       <River y={DECK + 14} frame={frame} />
       <Line x={ULU_X} y={28} text={t.uluName ?? ""} size={18} color={MUSI.ulu} opacity={grow(frame, 0, 10)} />
       <Line x={ILIR_X} y={28} text={t.ilirName ?? ""} size={18} color={MUSI.ilir} opacity={grow(frame, 0, 10)} />

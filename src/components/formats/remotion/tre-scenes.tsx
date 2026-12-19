@@ -5,11 +5,7 @@ import { filter, findLastIndex, includes, join, map, some, split } from "lodash-
 import { match } from "ts-pattern";
 import { grow } from "./prop-scene-kit";
 import { SKETCH_HEX, Stamp, TreeSketch, type SketchEdge, type SketchNode, type SketchTone } from "./tre-scene-kit";
-
-export interface TreSceneProps {
-  frame: number;
-  t: Record<string, string>;
-}
+import { FULL_SIZE, type ActProps, type StageLabels } from "./stage-kit";
 
 export const TRE_VIEW = "0 0 880 330";
 
@@ -27,14 +23,14 @@ const BRANCHES = [[0, 1, 3], [0, 1, 4], [0, 1, 5], [0, 2]];
 /** Frame at which each knot starts to appear: the root, then its children, then a's children. */
 const APPEAR = [0, 10, 10, 20, 20, 20];
 
-const labelsOf = (t: Record<string, string>) => split(t.nodes ?? "r,a,b,c,d,e", ",");
+const labelsOf = ({ nodes }: StageLabels) => split(nodes ?? "r,a,b,c,d,e", ",");
 
 function sketch(cx: number, labels: string[], nodeP: (i: number) => number, tone: (i: number) => SketchTone, glow: (i: number) => number) {
-  return map(SPOTS(cx), (s, i): SketchNode => ({ id: String(i), x: s.x, y: s.y, label: labels[i] ?? "", p: nodeP(i), tone: tone(i), glow: glow(i) }));
+  return map(SPOTS(cx), ({ x, y }, i): SketchNode => ({ id: String(i), x, y, label: labels[i] ?? "", p: nodeP(i), tone: tone(i), glow: glow(i) }));
 }
 
 /** Babak 1: the tree grows from its root; the knots below d line up as a chain; the three demands are stamped. */
-export function DefinitionScene({ frame, t }: TreSceneProps) {
+export function DefinitionScene({ frame, t }: ActProps) {
   const labels = labelsOf(t);
   const chainP = grow(frame, 36, 48);
   const onChain = (i: number) => includes([0, 1, 4], i);
@@ -56,7 +52,7 @@ export function DefinitionScene({ frame, t }: TreSceneProps) {
     tone: chainP > 0.5 && onChain(u) && onChain(v) ? "gold" : "teal",
   }));
   return (
-    <svg viewBox={TRE_VIEW} style={{ width: "100%", height: "100%" }}>
+    <svg viewBox={TRE_VIEW} style={FULL_SIZE}>
       <TreeSketch nodes={nodes} edges={edges} />
       <text x={250} y={36} textAnchor="middle" fill={SKETCH_HEX.gold} fontSize="20" fontWeight="bold" opacity={grow(frame, 44, 56)}>
         {t.chainTag}
@@ -69,7 +65,7 @@ export function DefinitionScene({ frame, t }: TreSceneProps) {
 }
 
 /** Babak 2: a's successors light up, then every branch (maximal chain) is traced and counted. */
-export function BranchScene({ frame, t }: TreSceneProps) {
+export function BranchScene({ frame, t }: ActProps) {
   const labels = labelsOf(t);
   const kidsP = grow(frame, 6, 18);
   const starts = map(BRANCHES, (_, i) => 36 + i * 15);
@@ -82,9 +78,9 @@ export function BranchScene({ frame, t }: TreSceneProps) {
     labels,
     () => 1,
     (i) =>
-      match({ lit: includes(branch, i), kid: current < 0 && kidsP > 0.5 && kid(i) })
-        .with({ lit: true }, (): SketchTone => "gold")
-        .with({ kid: true }, (): SketchTone => "coral")
+      match({ isLit: includes(branch, i), isKid: current < 0 && kidsP > 0.5 && kid(i) })
+        .with({ isLit: true }, (): SketchTone => "gold")
+        .with({ isKid: true }, (): SketchTone => "coral")
         .otherwise((): SketchTone => "teal"),
     (i) => (i === 1 && current < 0 ? kidsP : 0)
   );
@@ -92,13 +88,13 @@ export function BranchScene({ frame, t }: TreSceneProps) {
     from: String(u),
     to: String(v),
     p: 1,
-    tone: match({ lit: includes(branch, u) && includes(branch, v), seen: some(done, (b) => includes(b, v)) })
-      .with({ lit: true }, (): SketchTone => "gold")
-      .with({ seen: true }, (): SketchTone => "base")
+    tone: match({ isLit: includes(branch, u) && includes(branch, v), isSeen: some(done, (b) => includes(b, v)) })
+      .with({ isLit: true }, (): SketchTone => "gold")
+      .with({ isSeen: true }, (): SketchTone => "base")
       .otherwise((): SketchTone => "teal"),
   }));
   return (
-    <svg viewBox={TRE_VIEW} style={{ width: "100%", height: "100%" }}>
+    <svg viewBox={TRE_VIEW} style={FULL_SIZE}>
       <TreeSketch nodes={nodes} edges={edges} />
       <text x={260} y={36} textAnchor="middle" fill={SKETCH_HEX.coral} fontSize="20" fontWeight="bold" opacity={kidsP * (1 - grow(frame, 34, 40))}>
         {t.successorTag}

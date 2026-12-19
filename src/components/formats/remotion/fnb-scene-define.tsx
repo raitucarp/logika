@@ -4,13 +4,14 @@ import React from "react";
 import { map } from "lodash-es";
 import { TONE_HEX, grow } from "./prop-scene-kit";
 import { Stamp } from "./tre-scene-kit";
-import { FNB_VIEW, OvalMap, listOf, type FnbSceneProps, type OvalArrow } from "./fnb-scene-kit";
+import { FNB_VIEW, OvalMap, listOf, type OvalArrow } from "./fnb-scene-kit";
+import { FULL_SIZE, type ActProps } from "./stage-kit";
 
 const PANEL = { w: 400, h: 214, y: 62 };
 const panelX = (i: number) => 20 + i * 440;
 
 /** Babak 1: grade per student is a function (its daerah hasil lights up); parents per student is not. */
-export function DefineScene({ frame, t }: FnbSceneProps) {
+export function DefineScene({ frame, t }: ActProps) {
   const students = listOf(t, "gradeLeft", "u,j,h,a");
   const grades = listOf(t, "gradeRight", "A,B,C,D");
   const kids = listOf(t, "parentLeft", "j,h,a");
@@ -27,11 +28,16 @@ export function DefineScene({ frame, t }: FnbSceneProps) {
     { title: t.gradeTitle, stamp: t.functionStamp, tone: "teal" as const, p: grow(frame, 56, 66) },
     { title: t.parentTitle, stamp: t.notFunctionStamp, tone: "coral" as const, p: grow(frame, 90, 100) },
   ];
+  const panelTitles = map(panels, ({ title }, i) => (
+    <text key={i} x={panelX(i) + PANEL.w / 2} y={22} textAnchor="middle" fill={TONE_HEX.gold} fontSize="19" fontWeight="bold">{title}</text>
+  ));
+  const litGrades = map([0, 1, 2], (i) => grades[i]);
+  const panelStamps = map(panels, ({ stamp, tone, p }, i) => (
+    <Stamp key={i} x={panelX(i) + PANEL.w / 2 - 90} y={312} width={180} text={stamp} tone={tone} p={p} />
+  ));
   return (
-    <svg viewBox={FNB_VIEW} style={{ width: "100%", height: "100%" }}>
-      {map(panels, (pn, i) => (
-        <text key={i} x={panelX(i) + PANEL.w / 2} y={22} textAnchor="middle" fill={TONE_HEX.gold} fontSize="19" fontWeight="bold">{pn.title}</text>
-      ))}
+    <svg viewBox={FNB_VIEW} style={FULL_SIZE}>
+      {panelTitles}
       <OvalMap
         uid="fnb-define-grade"
         x={panelX(0)}
@@ -44,7 +50,7 @@ export function DefineScene({ frame, t }: FnbSceneProps) {
         arrows={gradeArrows}
         leftLabel={t.domainLabel}
         rightLabel={t.codomainLabel}
-        lit={map([0, 1, 2], (i) => grades[i])}
+        lit={litGrades}
         litP={grow(frame, 44, 56)}
       />
       <OvalMap
@@ -64,9 +70,7 @@ export function DefineScene({ frame, t }: FnbSceneProps) {
         ringP={grow(frame, 78, 88)}
       />
       <text x={panelX(0) + PANEL.w * 0.76} y={PANEL.y + PANEL.h + 10} textAnchor="middle" fill={TONE_HEX.teal} fontSize="15" opacity={grow(frame, 44, 56)}>{t.rangeLabel}</text>
-      {map(panels, (pn, i) => (
-        <Stamp key={i} x={panelX(i) + PANEL.w / 2 - 90} y={312} width={180} text={pn.stamp} tone={pn.tone} p={pn.p} />
-      ))}
+      {panelStamps}
     </svg>
   );
 }

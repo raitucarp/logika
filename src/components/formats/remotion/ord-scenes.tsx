@@ -3,19 +3,15 @@
 import React from "react";
 import { map, split, take } from "lodash-es";
 import { MiniGraph, TONE_HEX, grow, type SceneArrow } from "./prop-scene-kit";
-
-export interface OrdSceneProps {
-  frame: number;
-  t: Record<string, string>;
-}
+import { FULL_SIZE, type ActProps, type StageLabels } from "./stage-kit";
 
 export const ORD_VIEW = "0 0 880 330";
-const stoneIds = (t: Record<string, string>) => take(split(t.stones ?? "", ","), 3);
+const stoneIds = ({ stones }: StageLabels) => take(split(stones ?? "", ","), 3);
 const at = (x: string, y: string, p: number, tone?: SceneArrow["tone"]): SceneArrow => ({ x, y, p, tone });
 const loops = (ids: string[], p: number, tone: SceneArrow["tone"] = "teal") => map(ids, (s) => at(s, s, p, tone));
 
 /** Babak 1: preorder (two stones climb to each other) → partial order (two stones apart) → linear order. */
-export function TaxonomyScene({ frame, t }: OrdSceneProps) {
+export function TaxonomyScene({ frame, t }: ActProps) {
   const ids = stoneIds(t);
   const [a, b, c] = ids;
   const panels = [
@@ -32,36 +28,37 @@ export function TaxonomyScene({ frame, t }: OrdSceneProps) {
       arrows: [...loops(ids, grow(frame, 44, 58)), at(a, b, grow(frame, 50, 62)), at(b, c, grow(frame, 56, 68)), at(a, c, grow(frame, 62, 76), "gold")],
     },
   ];
+  const taxonomyPanels = map(panels, ({ title, arrows, stamp, tone }, i) => (
+    <MiniGraph
+      key={title ?? i}
+      uid={`ord-tax-${i}`}
+      ids={ids}
+      arrows={arrows}
+      x={30 + i * 290}
+      y={40}
+      width={240}
+      title={title}
+      stamp={stamp}
+      stampTone={tone}
+      stampOpacity={grow(frame, 70 + i * 10, 82 + i * 10)}
+    />
+  ));
   return (
-    <svg viewBox={ORD_VIEW} style={{ width: "100%", height: "100%" }}>
-      {map(panels, (p, i) => (
-        <MiniGraph
-          key={p.title ?? i}
-          uid={`ord-tax-${i}`}
-          ids={ids}
-          arrows={p.arrows}
-          x={30 + i * 290}
-          y={40}
-          width={240}
-          title={p.title}
-          stamp={p.stamp}
-          stampTone={p.tone}
-          stampOpacity={grow(frame, 70 + i * 10, 82 + i * 10)}
-        />
-      ))}
+    <svg viewBox={ORD_VIEW} style={FULL_SIZE}>
+      {taxonomyPanels}
     </svg>
   );
 }
 
 /** Babak 3: strict < and non-strict ≤ on the same stones; the loops of Id_A are added and taken away. */
-export function StrictScene({ frame, t }: OrdSceneProps) {
+export function StrictScene({ frame, t }: ActProps) {
   const ids = stoneIds(t);
   const [a, b, c] = ids;
   const strictArrows = [at(a, b, grow(frame, 4, 18)), at(b, c, grow(frame, 10, 24)), at(a, c, grow(frame, 16, 30), "gold")];
   const addP = grow(frame, 30, 44);
   const removeP = grow(frame, 66, 80);
   return (
-    <svg viewBox={ORD_VIEW} style={{ width: "100%", height: "100%" }}>
+    <svg viewBox={ORD_VIEW} style={FULL_SIZE}>
       <MiniGraph uid="ord-strict" ids={ids} arrows={strictArrows} x={60} y={30} width={270} title={t.strictTitle}
         stamp={t.strictStamp} stampTone="coral" stampOpacity={grow(frame, 82, 94)} />
       <MiniGraph uid="ord-loose" ids={ids} arrows={[...strictArrows, ...loops(ids, grow(frame, 40, 62))]} x={550} y={30} width={270}
