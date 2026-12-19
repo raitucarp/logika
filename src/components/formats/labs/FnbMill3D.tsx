@@ -11,13 +11,13 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface FnbMill3DProps {
-  domain: FnbMember[];
-  codomain: FnbMember[];
-  view: MillView;
-  hint: string;
-  tag: string | null;
+  readonly domain: FnbMember[];
+  readonly codomain: FnbMember[];
+  readonly view: MillView;
+  readonly hint: string;
+  readonly tag: string | null;
   /** `d:<id>` for a sack, `c:<id>` for a bakul. */
-  onPick: (key: string) => void;
+  readonly onPick: (key: string) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -45,7 +45,7 @@ export function FnbMill3D({ domain, codomain, view, hint, tag, onPick }: FnbMill
         camera,
         targets: [...map(rig.sacks, "hit"), ...map(rig.baskets, "hit")],
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.pickKey === "string" ? (obj.userData.pickKey as string) : null),
+        readKey: ({ userData: { pickKey } }: THREE.Object3D) => (typeof pickKey === "string" ? pickKey : null),
         onHover: () => undefined,
         onPick: (key) => onPickRef.current(key),
       });
@@ -64,6 +64,7 @@ export function FnbMill3D({ domain, codomain, view, hint, tag, onPick }: FnbMill
     stepMill(rigRef.current, viewRef.current, elapsed);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -78,7 +79,7 @@ export function FnbMill3D({ domain, codomain, view, hint, tag, onPick }: FnbMill
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

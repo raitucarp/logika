@@ -13,41 +13,45 @@ import { lab } from "./lab.styles";
 import { chn } from "./ChainLabs.styles";
 
 interface ChnSwapPanelProps {
-  config: ChnChainConfig;
-  state: ChainState;
-  members: ChnMember[];
-  names: ChnNames;
+  readonly config: ChnChainConfig;
+  readonly state: ChainState;
+  readonly members: ChnMember[];
+  readonly names: ChnNames;
 }
 
 /** Swap the order: f ∘ g (g first, then f) is often not even defined, and when it is, it is another function. */
 export function ChnSwapPanel({ config, state, members, names }: ChnSwapPanelProps) {
-  const [open, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(false);
   const outcome = swapOutcome(state.sets, state.f, state.g);
   const bMembers = pickMembers(members, state.sets.b);
 
   const verdict = match(outcome)
-    .with({ kind: "undefined" }, (o) => ({ tone: "bad" as const, text: fill(config.swapUndefined, { y: o.y, z: o.z }) }))
+    .with({ kind: "undefined" }, ({ y, z }) => ({ tone: "bad" as const, text: fill(config.swapUndefined, { y, z }) }))
     .with({ kind: "other-domain" }, () => ({ tone: "gold" as const, text: config.swapOtherDomain }))
-    .with({ kind: "differs" }, (o) => ({ tone: "gold" as const, text: fill(config.swapDiffers, { x: o.x, gf: o.gf, fg: o.fg }) }))
+    .with({ kind: "differs" }, ({ x, gf, fg }) => ({ tone: "gold" as const, text: fill(config.swapDiffers, { x, gf, fg }) }))
     .with({ kind: "same" }, () => ({ tone: "ok" as const, text: config.swapSame }))
     .exhaustive();
 
+  const toggleOpen = () => setOpen((wasOpen) => !wasOpen);
+  const toggleLabel = isOpen ? config.unswapLabel : config.swapLabel;
+  const swapDiagram = outcome.kind !== "undefined" ? (
+    <div className={chn.frame()}>
+      <FngArrowDiagram domain={bMembers} codomain={bMembers} dots={outcome.dots} domainName={names.b} codomainName={names.b} />
+    </div>
+  ) : null;
+  const swapBody = isOpen ? (
+    <>
+      {swapDiagram}
+      <p className={chn.verdict({ tone: verdict.tone })} aria-live="polite"><RichMathText text={verdict.text} /></p>
+    </>
+  ) : null;
   return (
     <div className={chn.panel()}>
-      <button type="button" onClick={() => setOpen((o) => !o)} className={lab.toggle({ active: open, outlined: true, shape: "block" })}>
+      <button type="button" onClick={toggleOpen} className={lab.toggle({ active: isOpen, outlined: true, shape: "block" })}>
         <ArrowLeftRight className="mr-1.5 inline h-4 w-4" />
-        <RichMathText text={open ? config.unswapLabel : config.swapLabel} />
+        <RichMathText text={toggleLabel} />
       </button>
-      {open && (
-        <>
-          {outcome.kind !== "undefined" && (
-            <div className={chn.frame()}>
-              <FngArrowDiagram domain={bMembers} codomain={bMembers} dots={outcome.dots} domainName={names.b} codomainName={names.b} />
-            </div>
-          )}
-          <p className={chn.verdict({ tone: verdict.tone })} aria-live="polite"><RichMathText text={verdict.text} /></p>
-        </>
-      )}
+      {swapBody}
     </div>
   );
 }

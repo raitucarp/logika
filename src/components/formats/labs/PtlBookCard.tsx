@@ -16,19 +16,19 @@ import { lab } from "./lab.styles";
 import { ptl } from "./PartialLabs.styles";
 
 interface PtlBookCardProps {
-  config: PtlBookConfig;
-  signals: PtlSignal[];
-  replies: PtlReply[];
-  names: PtlNames;
-  copy: PtlTableCopy;
+  readonly config: PtlBookConfig;
+  readonly signals: PtlSignal[];
+  readonly replies: PtlReply[];
+  readonly names: PtlNames;
+  readonly copy: PtlTableCopy;
 }
 
 /** KaTeX of one signal's state: `f(s) = h` with ↓, `f(p)↑`, or the clash `s` with two replies. */
-const rowTex = (fn: string, row: SignalRow, entries: Entry[]) =>
-  match(row.status)
-    .with("defined", () => `${fn}(${row.x}) \\downarrow, \\;\\; ${fn}(${row.x}) = ${valueOf(entries, row.x)}`)
-    .with("undefined", () => `${fn}(${row.x}) \\uparrow`)
-    .otherwise(() => `${fn}(${row.x}) = \\,?\\; (${join(row.ys, ", ")})`);
+const rowTex = (fn: string, { status, x, ys }: SignalRow, entries: Entry[]) =>
+  match(status)
+    .with("defined", () => `${fn}(${x}) \\downarrow, \\;\\; ${fn}(${x}) = ${valueOf(entries, x)}`)
+    .with("undefined", () => `${fn}(${x}) \\uparrow`)
+    .otherwise(() => `${fn}(${x}) = \\,?\\; (${join(ys, ", ")})`);
 
 /** Lab 1 · the keeper's code book as Nurul's chalk wall: draw or wipe dots and watch "partial function" and "total" live. */
 export function PtlBookCard({ config, signals, replies, names, copy }: PtlBookCardProps) {
@@ -52,6 +52,23 @@ export function PtlBookCard({ config, signals, replies, names, copy }: PtlBookCa
     setMode("custom");
   };
 
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const choosePreset = () => setMode(id);
+    return (
+      <button key={id} type="button" onClick={choosePreset} className={lab.toggle({ active: mode === id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const chooseCustom = () => setMode("custom");
+  const modeNote = preset ? preset.note : config.customNote;
+  const litReplies = reading.isPartial ? range : [];
+  const entriesLine = `${reading.isPartial ? names.graph : names.relation} = ${entriesTex(entries)}`;
+  const typeLine = reading.isPartial ? <MathTex tex={`${fn} \\colon ${a} ${arrow} ${b}`} /> : null;
+  const domainLine = reading.isPartial ? <MathTex tex={`\\operatorname{dom} ${fn} = ${setTex(reading.dom)}, \\quad \\operatorname{ran} ${fn} = ${setTex(range)}`} /> : null;
+  const valueLines = map(reading.rows, (row) => <MathTex key={row.x} tex={rowTex(fn, row, entries)} />);
+  const domainNoteText = isEmpty(reading.dom) ? config.emptyNote : config.domNote;
+  const domainNote = reading.isPartial ? <p className={ptl.note()}><RichMathText text={domainNoteText} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -62,19 +79,15 @@ export function PtlBookCard({ config, signals, replies, names, copy }: PtlBookCa
 
       <div className={ptl.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => setMode(p.id)} className={lab.toggle({ active: mode === p.id })}>
-            <RichMathText text={p.label} />
-          </button>
-        ))}
-        <button type="button" onClick={() => setMode("custom")} className={lab.toggle({ active: mode === "custom" })}>
+        {presetButtons}
+        <button type="button" onClick={chooseCustom} className={lab.toggle({ active: mode === "custom" })}>
           {config.customLabel}
         </button>
         <button type="button" onClick={clear} className={lab.toggle({ outlined: true })}>
           <Eraser className="mr-1 inline h-3.5 w-3.5" />{config.clearLabel}
         </button>
       </div>
-      <p className={ptl.note()}><RichMathText text={preset ? preset.note : config.customNote} /></p>
+      <p className={ptl.note()}><RichMathText text={modeNote} /></p>
 
       <div className={ptl.layout()}>
         <PtlWallGrid signals={signals} replies={replies} entries={entries} reading={reading} copy={copy} onCell={toggle} />
@@ -93,18 +106,18 @@ export function PtlBookCard({ config, signals, replies, names, copy }: PtlBookCa
             codomainName={b}
             definedMark={copy.definedMark}
             undefinedMark={copy.undefinedMark}
-            litY={reading.isPartial ? range : []}
+            litY={litReplies}
           />
         </div>
         <div className="space-y-2">
           <span className={lab.label({ size: "xs", caps: true })}>{config.listingLabel}</span>
           <div className={ptl.listing()}>
-            <MathTex tex={`${reading.isPartial ? names.graph : names.relation} = ${entriesTex(entries)}`} />
-            {reading.isPartial && <MathTex tex={`${fn} \\colon ${a} ${arrow} ${b}`} />}
-            {reading.isPartial && <MathTex tex={`\\operatorname{dom} ${fn} = ${setTex(reading.dom)}, \\quad \\operatorname{ran} ${fn} = ${setTex(range)}`} />}
-            {map(reading.rows, (row) => <MathTex key={row.x} tex={rowTex(fn, row, entries)} />)}
+            <MathTex tex={entriesLine} />
+            {typeLine}
+            {domainLine}
+            {valueLines}
           </div>
-          {reading.isPartial && <p className={ptl.note()}><RichMathText text={isEmpty(reading.dom) ? config.emptyNote : config.domNote} /></p>}
+          {domainNote}
         </div>
       </div>
     </section>

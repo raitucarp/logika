@@ -9,36 +9,36 @@ const ARC_FROM = 0.16 * Math.PI;
 const ARC_TO = 0.84 * Math.PI;
 
 export interface BoatRig {
-  x: string;
+  readonly x: string;
   /** Lantern glass colour of the signal. */
-  color: string;
-  group: THREE.Group;
-  lanternMat: THREE.MeshStandardMaterial;
-  hit: THREE.Mesh;
+  readonly color: string;
+  readonly group: THREE.Group;
+  readonly lanternMat: THREE.MeshStandardMaterial;
+  readonly hit: THREE.Mesh;
   /** Yaw that aims the lamp head (+x) at this boat. */
-  yaw: number;
-  phase: number;
+  readonly yaw: number;
+  readonly phase: number;
 }
 
 export interface BeamRig {
-  key: string;
+  readonly key: string;
   /** The signal whose boat this beam reaches. */
-  x: string;
-  mat: THREE.MeshBasicMaterial;
-  mesh: THREE.Mesh;
+  readonly x: string;
+  readonly mat: THREE.MeshBasicMaterial;
+  readonly mesh: THREE.Mesh;
   /** Eased visibility 0 → 1. */
   s: number;
 }
 
 export interface BeaconRig {
-  boats: BoatRig[];
-  beams: BeamRig[];
-  head: THREE.Group;
-  lampMat: THREE.MeshStandardMaterial;
-  coneMat: THREE.MeshBasicMaterial;
-  light: THREE.PointLight;
+  readonly boats: BoatRig[];
+  readonly beams: BeamRig[];
+  readonly head: THREE.Group;
+  readonly lampMat: THREE.MeshStandardMaterial;
+  readonly coneMat: THREE.MeshBasicMaterial;
+  readonly light: THREE.PointLight;
   /** How the lamp shows each reply. */
-  patterns: Record<string, PtlPattern>;
+  readonly patterns: Record<string, PtlPattern>;
   /** Flashes still to play: signal x starts at time `at`. */
   schedule: { x: string; at: number }[];
   lastPulse: number;
@@ -54,27 +54,27 @@ export function buildBeaconScene(scene: THREE.Scene, root: THREE.Group, signals:
   const lamp = makeLampHead();
   root.add(lamp.head);
 
-  const boats = map(signals, (s, i) => {
+  const boats = map(signals, ({ id, color }, i) => {
     const angle = boatAngle(signals.length, i);
-    const boat = makeBoat(s.id, HULLS[i % HULLS.length], s.color);
+    const boat = makeBoat(id, HULLS[i % HULLS.length], color);
     boat.group.position.set(RADIUS * Math.cos(angle), 0, RADIUS * Math.sin(angle));
     boat.group.rotation.y = -angle + Math.PI / 2;
     root.add(boat.group);
-    return { x: s.id, color: s.color, group: boat.group, lanternMat: boat.lanternMat, hit: boat.hit, yaw: -angle, phase: i * 1.3 };
+    return { x: id, color, group: boat.group, lanternMat: boat.lanternMat, hit: boat.hit, yaw: -angle, phase: i * 1.3 };
   });
 
   const from = new THREE.Vector3(0, LAMP_Y, 0);
-  const beams = flatMap(boats, (b) =>
-    map(replies, (r, j) => {
-      const to = b.group.position.clone().add(new THREE.Vector3(0, 0.5 + j * 0.06, 0));
-      const beam = makeBeam(from, to, b.color);
+  const beams = flatMap(boats, ({ group, color, x }) =>
+    map(replies, ({ id }, j) => {
+      const to = group.position.clone().add(new THREE.Vector3(0, 0.5 + j * 0.06, 0));
+      const beam = makeBeam(from, to, color);
       beam.mesh.visible = false;
       beam.mesh.renderOrder = 2;
       root.add(beam.mesh);
-      return { key: `${b.x}>${r.id}`, x: b.x, mat: beam.mat, mesh: beam.mesh, s: 0 };
+      return { key: `${x}>${id}`, x, mat: beam.mat, mesh: beam.mesh, s: 0 };
     })
   );
 
-  const patterns = fromPairs(map(replies, (r) => [r.id, r.pattern]));
+  const patterns = fromPairs(map(replies, ({ id, pattern }) => [id, pattern]));
   return { boats, beams, head: lamp.head, lampMat: lamp.lampMat, coneMat: lamp.coneMat, light: lamp.light, patterns, schedule: [], lastPulse: 0 };
 }

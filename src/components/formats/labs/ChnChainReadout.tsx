@@ -14,11 +14,11 @@ import { lab } from "./lab.styles";
 import { chn } from "./ChainLabs.styles";
 
 interface ChnChainReadoutProps {
-  config: ChnChainConfig;
-  state: ChainState;
-  members: ChnMember[];
-  names: ChnNames;
-  onTrace: (x: string) => void;
+  readonly config: ChnChainConfig;
+  readonly state: ChainState;
+  readonly members: ChnMember[];
+  readonly names: ChnNames;
+  readonly onTrace: (x: string) => void;
 }
 
 /** Every walk x → f(x) → g(f(x)), the composite as one picture A → C, and its graph as R_f | R_g. */
@@ -32,6 +32,25 @@ export function ChnChainReadout({ config, state, members, names, onTrace }: ChnC
   const product = relativeProduct(sets, fDots, gDots);
   const gfName = `${names.g} \\circ ${names.f}`;
 
+  const legRows = map(legs, ({ x, y, z }) => {
+    const traceThis = () => onTrace(x);
+    return (
+      <tr key={x}>
+        <td className={chn.td()}>
+          <button type="button" onClick={traceThis} className={chn.traceButton({ active: state.traced === x })}>{x}</button>
+        </td>
+        <td className={chn.td()}>{y}</td>
+        <td className={chn.td()}>{z}</td>
+      </tr>
+    );
+  });
+  const tracedLine = traced ? (
+    <div className={chn.texStack()}>
+      <MathTex tex={fill(config.traceTex, { x: traced.x, y: traced.y, z: traced.z })} />
+    </div>
+  ) : null;
+  const ringedStart = traced ? [traced.x] : [];
+  const litEnd = traced ? [traced.z] : [];
   return (
     <div className={chn.panel()}>
       <span className={lab.label({ caps: true })}>{config.traceLabel}</span>
@@ -44,22 +63,10 @@ export function ChnChainReadout({ config, state, members, names, onTrace }: ChnC
           </tr>
         </thead>
         <tbody>
-          {map(legs, (l) => (
-            <tr key={l.x}>
-              <td className={chn.td()}>
-                <button type="button" onClick={() => onTrace(l.x)} className={chn.traceButton({ active: state.traced === l.x })}>{l.x}</button>
-              </td>
-              <td className={chn.td()}>{l.y}</td>
-              <td className={chn.td()}>{l.z}</td>
-            </tr>
-          ))}
+          {legRows}
         </tbody>
       </table>
-      {traced && (
-        <div className={chn.texStack()}>
-          <MathTex tex={fill(config.traceTex, { x: traced.x, y: traced.y, z: traced.z })} />
-        </div>
-      )}
+      {tracedLine}
 
       <div className={chn.frame()}>
         <span className={lab.label({ caps: true })}><RichMathText text={config.composedLabel} /></span>
@@ -67,8 +74,8 @@ export function ChnChainReadout({ config, state, members, names, onTrace }: ChnC
           domain={pickMembers(members, sets.a)}
           codomain={pickMembers(members, sets.c)}
           dots={dotsOf(sets.a, gf)}
-          ringedX={traced ? [traced.x] : []}
-          litY={traced ? [traced.z] : []}
+          ringedX={ringedStart}
+          litY={litEnd}
           domainName={names.a}
           codomainName={names.c}
         />

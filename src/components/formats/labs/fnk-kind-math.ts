@@ -6,22 +6,22 @@ export type Assignment = Record<string, string>;
 
 /** A mat that holds more than one dancer: the witness that f is not injective. */
 export interface SharedMat {
-  mat: string;
-  dancers: string[];
+  readonly mat: string;
+  readonly dancers: string[];
 }
 
 export interface KindVerdict {
-  surjective: boolean;
-  injective: boolean;
-  bijective: boolean;
+  readonly isSurjective: boolean;
+  readonly isInjective: boolean;
+  readonly isBijective: boolean;
   /** Mats of the codomain no dancer kneels on (witnesses against surjectivity). */
-  emptyMats: string[];
-  shared: SharedMat[];
+  readonly emptyMats: string[];
+  readonly shared: SharedMat[];
 }
 
 /** Arrows from JSON as an assignment; arrows from dancers outside the domain are dropped. */
 export const fromArrows = (dancers: string[], arrows: FnkArrow[]): Assignment =>
-  fromPairs(map(filter(arrows, (a) => includes(dancers, a.from)), (a) => [a.from, a.to]));
+  fromPairs(map(filter(arrows, ({ from }) => includes(dancers, from)), ({ from, to }) => [from, to]));
 
 /** The assignment as arrows, in the order of the dancers. */
 export const toArrows = (dancers: string[], f: Assignment): FnkArrow[] =>
@@ -39,11 +39,11 @@ export function classify(dancers: string[], mats: string[], f: Assignment): Kind
   const emptyMats = filter(mats, (m) => dancersOn(dancers, f, m).length === 0);
   const shared = filter(
     map(mats, (m) => ({ mat: m, dancers: dancersOn(dancers, f, m) })),
-    (s) => s.dancers.length > 1
+    ({ dancers }) => dancers.length > 1
   );
-  const surjective = emptyMats.length === 0;
-  const injective = shared.length === 0;
-  return { surjective, injective, bijective: surjective && injective, emptyMats, shared };
+  const isSurjective = emptyMats.length === 0;
+  const isInjective = shared.length === 0;
+  return { isSurjective, isInjective, isBijective: isSurjective && isInjective, emptyMats, shared };
 }
 
 /** Dancer i kneels on mat i mod |B|: the fairest row there is (no mat gets a second dancer while one is empty). */

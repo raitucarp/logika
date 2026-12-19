@@ -11,15 +11,15 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface InvScribe3DProps {
-  trip: StripTrip;
+  readonly trip: StripTrip;
   /** Tags of the three rows (source, translation, back). */
-  tags: string[];
+  readonly tags: string[];
   /** Bumped to play the run again. */
-  run: number;
-  picked: number | null;
-  hint: string;
-  tag: string | null;
-  onPick: (slot: number) => void;
+  readonly run: number;
+  readonly picked: number | null;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (slot: number) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -47,7 +47,7 @@ export function InvScribe3D({ trip, tags, run, picked, hint, tag, onPick }: InvS
         camera,
         targets: map(rig.tiles, "hit"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.slot === "number" ? (obj.userData.slot as number) : null),
+        readKey: ({ userData: { slot } }: THREE.Object3D) => (typeof slot === "number" ? slot : null),
         onHover: () => undefined,
         onPick: (slot) => onPickRef.current(slot),
       });
@@ -67,6 +67,7 @@ export function InvScribe3D({ trip, tags, run, picked, hint, tag, onPick }: InvS
     stepScribe(rigRef.current, elapsed, pickedRef.current);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -81,7 +82,7 @@ export function InvScribe3D({ trip, tags, run, picked, hint, tag, onPick }: InvS
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

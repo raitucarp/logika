@@ -9,19 +9,19 @@ import { hasEntry, type BookReading, type Entry, type SignalStatus } from "./ptl
 import { ptl } from "./PartialLabs.styles";
 
 interface PtlWallGridProps {
-  signals: PtlSignal[];
-  replies: PtlMember[];
-  entries: Entry[];
-  reading: BookReading;
-  copy: PtlTableCopy;
-  onCell?: (x: string, y: string) => void;
+  readonly signals: PtlSignal[];
+  readonly replies: PtlMember[];
+  readonly entries: Entry[];
+  readonly reading: BookReading;
+  readonly copy: PtlTableCopy;
+  readonly onCell?: (x: string, y: string) => void;
 }
 
-const markOf = (copy: PtlTableCopy, status: SignalStatus) =>
+const markOf = ({ definedMark, undefinedMark, clashMark }: PtlTableCopy, status: SignalStatus) =>
   match(status)
-    .with("defined", () => copy.definedMark)
-    .with("undefined", () => copy.undefinedMark)
-    .otherwise(() => copy.clashMark);
+    .with("defined", () => definedMark)
+    .with("undefined", () => undefinedMark)
+    .otherwise(() => clashMark);
 
 const columnOf = (status: SignalStatus) =>
   match(status)
@@ -29,9 +29,9 @@ const columnOf = (status: SignalStatus) =>
     .with("undefined", () => "dark" as const)
     .otherwise(() => "clash" as const);
 
-const dotOf = (on: boolean, status: SignalStatus) =>
-  match({ on, status })
-    .with({ on: false }, () => "off" as const)
+const dotOf = (isOn: boolean, status: SignalStatus) =>
+  match({ isOn, status })
+    .with({ isOn: false }, () => "off" as const)
     .with({ status: "clash" }, () => "clash" as const)
     .otherwise(() => "on" as const);
 
@@ -42,42 +42,53 @@ const dotOf = (on: boolean, status: SignalStatus) =>
  */
 export function PtlWallGrid({ signals, replies, entries, reading, copy, onCell }: PtlWallGridProps) {
   const statusOf = (x: string): SignalStatus => find(reading.rows, { x })?.status ?? "undefined";
+  const gridStyle: React.CSSProperties = { gridTemplateColumns: `minmax(3rem, auto) repeat(${signals.length}, minmax(2.4rem, 1fr))` };
+  const wallRows = map(reverse([...replies]), ({ id, name }) => {
+    const rowCells = map(signals, (s) => {
+      const isOn = hasEntry(entries, s.id, id);
+      const status = statusOf(s.id);
+      const clickCell = () => onCell?.(s.id, id);
+      return (
+        <button
+          key={`${s.id}-${id}`}
+          type="button"
+          title={`⟨${s.id}, ${id}⟩`}
+          aria-pressed={isOn}
+          disabled={!onCell}
+          onClick={clickCell}
+          className={ptl.cell({ column: columnOf(status), clickable: Boolean(onCell) })}
+        >
+          <span className={ptl.dot({ state: dotOf(isOn, status) })} />
+        </button>
+      );
+    });
+    return (
+      <React.Fragment key={`r-${id}`}>
+        <div className={ptl.rowHead()} title={name}>{id}</div>
+        {rowCells}
+      </React.Fragment>
+    );
+  });
+  const columnHeads = map(signals, ({ color, id, name }) => {
+    const swatchStyle: React.CSSProperties = { backgroundColor: color };
+    return (
+      <div key={`c-${id}`} className={ptl.colHead({ tone: statusOf(id) })} style={swatchStyle} title={name}>
+        {id}
+      </div>
+    );
+  });
+  const statusCells = map(signals, ({ id }) => (
+    <div key={`m-${id}`} className={ptl.status({ tone: statusOf(id) })}>{markOf(copy, statusOf(id))}</div>
+  ));
   return (
     <div className={ptl.wall()}>
       <div className={ptl.axisCaption({ className: "mb-2 text-left" })}><RichMathText text={copy.rowsCaption} /></div>
-      <div className={ptl.grid()} style={{ gridTemplateColumns: `minmax(3rem, auto) repeat(${signals.length}, minmax(2.4rem, 1fr))` }}>
-        {map(reverse([...replies]), (r) => (
-          <React.Fragment key={`r-${r.id}`}>
-            <div className={ptl.rowHead()} title={r.name}>{r.id}</div>
-            {map(signals, (s) => {
-              const on = hasEntry(entries, s.id, r.id);
-              const status = statusOf(s.id);
-              return (
-                <button
-                  key={`${s.id}-${r.id}`}
-                  type="button"
-                  title={`⟨${s.id}, ${r.id}⟩`}
-                  aria-pressed={on}
-                  disabled={!onCell}
-                  onClick={() => onCell?.(s.id, r.id)}
-                  className={ptl.cell({ column: columnOf(status), clickable: Boolean(onCell) })}
-                >
-                  <span className={ptl.dot({ state: dotOf(on, status) })} />
-                </button>
-              );
-            })}
-          </React.Fragment>
-        ))}
+      <div className={ptl.grid()} style={gridStyle}>
+        {wallRows}
         <div className={ptl.corner()}>{copy.corner}</div>
-        {map(signals, (s) => (
-          <div key={`c-${s.id}`} className={ptl.colHead({ tone: statusOf(s.id) })} style={{ backgroundColor: s.color }} title={s.name}>
-            {s.id}
-          </div>
-        ))}
+        {columnHeads}
         <div className={ptl.corner()}><RichMathText text={copy.statusHead} /></div>
-        {map(signals, (s) => (
-          <div key={`m-${s.id}`} className={ptl.status({ tone: statusOf(s.id) })}>{markOf(copy, statusOf(s.id))}</div>
-        ))}
+        {statusCells}
       </div>
       <div className={ptl.axisCaption({ className: "mt-2" })}><RichMathText text={copy.columnsCaption} /></div>
     </div>

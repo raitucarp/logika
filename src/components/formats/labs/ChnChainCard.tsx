@@ -15,10 +15,10 @@ import { lab } from "./lab.styles";
 import { chn } from "./ChainLabs.styles";
 
 interface ChnChainCardProps {
-  config: ChnChainConfig;
-  members: ChnMember[];
-  names: ChnNames;
-  draw: ChnDrawCopy;
+  readonly config: ChnChainConfig;
+  readonly members: ChnMember[];
+  readonly names: ChnNames;
+  readonly draw: ChnDrawCopy;
 }
 
 /** Lab 1 · the chain A → B → C: draw f and g, follow each walk, see g ∘ f as one function, then swap the order. */
@@ -28,6 +28,15 @@ export function ChnChainCard({ config, members, names, draw }: ChnChainCardProps
   const preset = find(config.presets, { id: state.presetId ?? "" });
   const traced = find(traceAll(state.sets.a, state.f, state.g), { x: state.traced ?? "" }) ?? null;
 
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const loadThisPreset = () => chain.loadPreset(id);
+    return (
+      <button key={id} type="button" onClick={loadThisPreset} className={lab.toggle({ active: state.presetId === id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const presetNote = preset ? <p className={chn.note()}><RichMathText text={preset.note} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -38,13 +47,9 @@ export function ChnChainCard({ config, members, names, draw }: ChnChainCardProps
 
       <div className={chn.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => chain.loadPreset(p.id)} className={lab.toggle({ active: state.presetId === p.id })}>
-            <RichMathText text={p.label} />
-          </button>
-        ))}
+        {presetButtons}
       </div>
-      {preset && <p className={chn.note()}><RichMathText text={preset.note} /></p>}
+      {presetNote}
 
       <div className={chn.layout()}>
         <div className={chn.panel()}>

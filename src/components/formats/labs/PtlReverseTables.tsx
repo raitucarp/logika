@@ -12,58 +12,67 @@ import { lab } from "./lab.styles";
 import { ptl } from "./PartialLabs.styles";
 
 interface PtlReverseTablesProps {
-  config: PtlReverseConfig;
-  signals: PtlSignal[];
-  replies: PtlMember[];
-  names: PtlNames;
-  entries: Entry[];
-  rows: ReverseRow[];
-  onCycle: (x: string) => void;
+  readonly config: PtlReverseConfig;
+  readonly signals: PtlSignal[];
+  readonly replies: PtlMember[];
+  readonly names: PtlNames;
+  readonly entries: Entry[];
+  readonly rows: ReverseRow[];
+  readonly onCycle: (x: string) => void;
 }
 
-const reasonOf = (config: PtlReverseConfig, r: ReverseRow) =>
-  match(size(r.xs))
-    .with(0, () => fillSlots(config.gNone, { y: r.y }))
-    .with(1, () => fillSlots(config.gUnique, { y: r.y, x: r.g ?? "" }))
-    .otherwise(() => fillSlots(config.gMany, { y: r.y, xs: join(r.xs, ", ") }));
+const reasonOf = ({ gNone, gUnique, gMany }: PtlReverseConfig, { xs, y, g }: ReverseRow) =>
+  match(size(xs))
+    .with(0, () => fillSlots(gNone, { y }))
+    .with(1, () => fillSlots(gUnique, { y, x: g ?? "" }))
+    .otherwise(() => fillSlots(gMany, { y, xs: join(xs, ", ") }));
 
-const chipTone = (r: ReverseRow) =>
-  match({ unique: r.g !== null, none: isEmpty(r.xs) })
-    .with({ unique: true }, () => "answered" as const)
-    .with({ none: true }, () => "idle" as const)
+const chipTone = ({ g, xs }: ReverseRow) =>
+  match({ isUnique: g !== null, isUnreached: isEmpty(xs) })
+    .with({ isUnique: true }, () => "answered" as const)
+    .with({ isUnreached: true }, () => "idle" as const)
     .otherwise(() => "flicker" as const);
 
 /** Left: f, one button per signal that cycles its reply. Right: g read backwards, one line per reply. */
 export function PtlReverseTables({ config, signals, replies, names, entries, rows, onCycle }: PtlReverseTablesProps) {
   const { fn, reverse: g } = names;
+  const signalButtons = map(signals, ({ id, color, name }) => {
+    const y = valueOf(entries, id);
+    const cycleSignal = () => onCycle(id);
+    const swatchStyle: React.CSSProperties = { backgroundColor: color };
+    const signalTex = y ? `${fn}(${id}) = ${y}` : `${fn}(${id}) \\uparrow`;
+    const replyName = y ? find(replies, { id: y })?.name : config.darkLabel;
+    return (
+      <button key={id} type="button" onClick={cycleSignal} title={name} className={lab.toggle({ outlined: true, className: "flex items-center justify-between gap-2 text-left" })}>
+        <span className="flex items-center">
+          <span className={ptl.swatch()} style={swatchStyle} />
+          <MathTex tex={signalTex} />
+        </span>
+        <span className="text-xs text-ink-muted">{replyName}</span>
+      </button>
+    );
+  });
+  const reverseRows = map(rows, (r) => {
+    const reverseTex = r.g ? `${g}(${r.y}) = ${r.g}` : `${g}(${r.y}) \\uparrow`;
+    return (
+      <li key={r.y} className={ptl.chip({ tone: chipTone(r) })}>
+        <MathTex tex={reverseTex} />
+        <span className="block text-xs text-ink-soft"><RichMathText text={reasonOf(config, r)} /></span>
+      </li>
+    );
+  });
   return (
     <div className={ptl.pair()}>
       <div className={ptl.frame()}>
         <span className={lab.label({ size: "xs", caps: true })}><RichMathText text={config.fLabel} /></span>
         <div className="grid grid-cols-1 gap-1.5">
-          {map(signals, (s) => {
-            const y = valueOf(entries, s.id);
-            return (
-              <button key={s.id} type="button" onClick={() => onCycle(s.id)} title={s.name} className={lab.toggle({ outlined: true, className: "flex items-center justify-between gap-2 text-left" })}>
-                <span className="flex items-center">
-                  <span className={ptl.swatch()} style={{ backgroundColor: s.color }} />
-                  <MathTex tex={y ? `${fn}(${s.id}) = ${y}` : `${fn}(${s.id}) \\uparrow`} />
-                </span>
-                <span className="text-xs text-ink-muted">{y ? find(replies, { id: y })?.name : config.darkLabel}</span>
-              </button>
-            );
-          })}
+          {signalButtons}
         </div>
       </div>
       <div className={ptl.frame()}>
         <span className={lab.label({ size: "xs", caps: true })}><RichMathText text={config.gLabel} /></span>
         <ul className="space-y-1.5">
-          {map(rows, (r) => (
-            <li key={r.y} className={ptl.chip({ tone: chipTone(r) })}>
-              <MathTex tex={r.g ? `${g}(${r.y}) = ${r.g}` : `${g}(${r.y}) \\uparrow`} />
-              <span className="block text-xs text-ink-soft"><RichMathText text={reasonOf(config, r)} /></span>
-            </li>
-          ))}
+          {reverseRows}
         </ul>
       </div>
     </div>

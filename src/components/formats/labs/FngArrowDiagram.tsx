@@ -6,17 +6,17 @@ import type { FngMember } from "@/data/schema/function-graphs-lab";
 import type { Dot } from "./fng-graph-math";
 
 interface FngArrowDiagramProps {
-  domain: FngMember[];
-  codomain: FngMember[];
-  dots: Dot[];
+  readonly domain: FngMember[];
+  readonly codomain: FngMember[];
+  readonly dots: Dot[];
   /** Dots drawn faint and dashed (e.g. dropped by a restriction). */
-  ghosts?: Dot[];
+  readonly ghosts?: Dot[];
   /** Columns ringed in gold (e.g. the chosen C). */
-  ringedX?: string[];
+  readonly ringedX?: string[];
   /** Rows lit in gold (e.g. the image f[C]). */
-  litY?: string[];
-  domainName: string;
-  codomainName: string;
+  readonly litY?: string[];
+  readonly domainName: string;
+  readonly codomainName: string;
 }
 
 const W = 300;
@@ -40,28 +40,44 @@ export function FngArrowDiagram({ domain, codomain, dots, ghosts = [], ringedX =
   const yAt = (count: number, idx: number) => TOP + (rows - count) * (GAP / 2) + idx * GAP + GAP / 2;
   const leftY = (x: string) => yAt(domain.length, findIndex(domain, { id: x }));
   const rightY = (y: string) => yAt(codomain.length, findIndex(codomain, { id: y }));
-  const arrow = (d: Dot, ghost: boolean) => {
-    const [y1, y2] = [leftY(d.x), rightY(d.y)];
+  const arrow = ({ x, y }: Dot, isGhost: boolean) => {
+    const [y1, y2] = [leftY(x), rightY(y)];
+    const arrowKey = `${isGhost ? "g" : "a"}-${x}-${y}`;
+    const arrowStroke = isGhost ? COLOR.muted : COLOR.wax;
+    const arrowWidth = isGhost ? 1.6 : 2.4;
+    const arrowDash = isGhost ? "4 4" : undefined;
+    const arrowOpacity = isGhost ? 0.7 : 1;
+    const arrowHead = isGhost ? undefined : `url(#${uid}-head)`;
     return (
       <path
-        key={`${ghost ? "g" : "a"}-${d.x}-${d.y}`}
+        key={arrowKey}
         d={`M${LEFT + 14} ${y1} C${LEFT + 70} ${y1} ${RIGHT - 70} ${y2} ${RIGHT - 18} ${y2}`}
-        stroke={ghost ? COLOR.muted : COLOR.wax}
-        strokeWidth={ghost ? 1.6 : 2.4}
-        strokeDasharray={ghost ? "4 4" : undefined}
-        opacity={ghost ? 0.7 : 1}
-        markerEnd={ghost ? undefined : `url(#${uid}-head)`}
+        stroke={arrowStroke}
+        strokeWidth={arrowWidth}
+        strokeDasharray={arrowDash}
+        opacity={arrowOpacity}
+        markerEnd={arrowHead}
         fill="none"
       />
     );
   };
-  const node = (m: FngMember, cx: number, cy: number, lit: boolean) => (
-    <g key={`${cx}-${m.id}`}>
-      <circle cx={cx} cy={cy} r={13} fill={lit ? COLOR.gold : "var(--bg-surface)"} stroke={lit ? COLOR.gold : COLOR.ink} strokeWidth={lit ? 3 : 1.6} />
-      <text x={cx} y={cy + 4.5} textAnchor="middle" fontSize="13" fontWeight="bold" fill={lit ? "#111827" : "var(--ink-primary)"}>{m.id}</text>
-    </g>
-  );
+  const node = ({ id }: FngMember, cx: number, cy: number, isLit: boolean) => {
+    const nodeFill = isLit ? COLOR.gold : "var(--bg-surface)";
+    const nodeStroke = isLit ? COLOR.gold : COLOR.ink;
+    const nodeStrokeWidth = isLit ? 3 : 1.6;
+    const nodeTextFill = isLit ? "#111827" : "var(--ink-primary)";
+    return (
+      <g key={`${cx}-${id}`}>
+        <circle cx={cx} cy={cy} r={13} fill={nodeFill} stroke={nodeStroke} strokeWidth={nodeStrokeWidth} />
+        <text x={cx} y={cy + 4.5} textAnchor="middle" fontSize="13" fontWeight="bold" fill={nodeTextFill}>{id}</text>
+      </g>
+    );
+  };
 
+  const ghostArrows = map(ghosts, (d) => arrow(d, true));
+  const drawnArrows = map(dots, (d) => arrow(d, false));
+  const domainNodes = map(domain, (m, i) => node(m, LEFT, yAt(domain.length, i), includes(ringedX, m.id)));
+  const codomainNodes = map(codomain, (m, i) => node(m, RIGHT, yAt(codomain.length, i), includes(litY, m.id)));
   return (
     <svg viewBox={`0 0 ${W} ${h}`} className="h-auto w-full select-none" fill="none">
       <defs>
@@ -73,10 +89,10 @@ export function FngArrowDiagram({ domain, codomain, dots, ghosts = [], ringedX =
       <ellipse cx={RIGHT} cy={TOP + (rows * GAP) / 2} rx={34} ry={(rows * GAP) / 2 + 8} stroke={COLOR.ink} strokeWidth="1.4" />
       <text x={LEFT} y={22} textAnchor="middle" fontSize="15" fontStyle="italic" fill="var(--ink-primary)">{domainName}</text>
       <text x={RIGHT} y={22} textAnchor="middle" fontSize="15" fontStyle="italic" fill="var(--ink-primary)">{codomainName}</text>
-      {map(ghosts, (d) => arrow(d, true))}
-      {map(dots, (d) => arrow(d, false))}
-      {map(domain, (m, i) => node(m, LEFT, yAt(domain.length, i), includes(ringedX, m.id)))}
-      {map(codomain, (m, i) => node(m, RIGHT, yAt(codomain.length, i), includes(litY, m.id)))}
+      {ghostArrows}
+      {drawnArrows}
+      {domainNodes}
+      {codomainNodes}
     </svg>
   );
 }

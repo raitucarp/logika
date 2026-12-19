@@ -23,14 +23,14 @@ export function stepScribe(rig: ScribeRig | null, elapsed: number, picked: numbe
     g.visible = tile.row === 0 || elapsed >= tile.start;
     g.position.lerpVectors(tile.from, tile.to, ease(t));
     g.position.y = tile.to.y + Math.sin(Math.PI * t) * HOP;
-    const landed = t >= 1;
-    const glow = match({ picked: picked === tile.slot, last: tile.row === 2 && landed, home: tile.home })
-      .with({ picked: true }, () => ({ color: GLOW.picked, opacity: 0.85 }))
-      .with({ last: true, home: true }, () => ({ color: GLOW.home, opacity: 0.6 }))
-      .with({ last: true, home: false }, () => ({ color: GLOW.lost, opacity: 0.55 + Math.sin(elapsed * 6) * 0.3 }))
+    const hasLanded = t >= 1;
+    const glow = match({ isPicked: picked === tile.slot, isInLastRow: tile.row === 2 && hasLanded, isHome: tile.isHome })
+      .with({ isPicked: true }, () => ({ color: GLOW.picked, opacity: 0.85 }))
+      .with({ isInLastRow: true, isHome: true }, () => ({ color: GLOW.home, opacity: 0.6 }))
+      .with({ isInLastRow: true, isHome: false }, () => ({ color: GLOW.lost, opacity: 0.55 + Math.sin(elapsed * 6) * 0.3 }))
       .otherwise(() => ({ color: GLOW.home, opacity: 0 }));
     tile.glow.color.setHex(glow.color);
     tile.glow.opacity = glow.opacity;
-    g.rotation.z = tile.row === 2 && landed && !tile.home ? Math.sin(elapsed * 18) * 0.06 : 0;
+    g.rotation.z = tile.row === 2 && hasLanded && !tile.isHome ? Math.sin(elapsed * 18) * 0.06 : 0;
   });
 }

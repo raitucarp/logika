@@ -6,16 +6,16 @@ import type { MillRig } from "./fnb-mill-scene";
 
 /** One bamboo chute from a sack on the loft down to a bakul on the floor. */
 export interface ChuteRig {
-  from: string;
-  to: string;
-  curve: THREE.CatmullRomCurve3;
-  mat: THREE.MeshStandardMaterial;
+  readonly from: string;
+  readonly to: string;
+  readonly curve: THREE.CatmullRomCurve3;
+  readonly mat: THREE.MeshStandardMaterial;
 }
 
 /** Sacks ride this far above the chute's centre line. */
 export const RIDE = 0.17;
 
-export const chuteSigOf = (arrows: FnbArrow[]) => join(map(arrows, (a) => `${a.from}>${a.to}`), ",");
+export const chuteSigOf = (arrows: FnbArrow[]) => join(map(arrows, ({ from, to }) => `${from}>${to}`), ",");
 
 /** From just under the sack, out over the loft's lip, and down into the mouth of the bakul. */
 export function chuteCurve(from: THREE.Vector3, to: THREE.Vector3) {
@@ -28,9 +28,9 @@ export function chuteCurve(from: THREE.Vector3, to: THREE.Vector3) {
 
 const disposeGroup = (group: THREE.Group) => {
   forEach(group.children, (child) => {
-    const m = child as THREE.Mesh;
-    m.geometry?.dispose();
-    forEach(castArray(m.material), (mat) => mat?.dispose());
+    if (!(child instanceof THREE.Mesh)) return;
+    child.geometry.dispose();
+    forEach(castArray<THREE.Material>(child.material), (material) => material.dispose());
   });
   group.clear();
 };
@@ -38,16 +38,16 @@ const disposeGroup = (group: THREE.Group) => {
 /** Swaps the bamboo chutes for the ones the arrows ask for (old tubes are disposed). */
 export function rebuildChutes(rig: MillRig, arrows: FnbArrow[]) {
   disposeGroup(rig.chuteGroup);
-  rig.chutes = flatMap(arrows, (a): ChuteRig[] => {
-    const sack = find(rig.sacks, { id: a.from });
-    const basket = find(rig.baskets, { id: a.to });
+  rig.chutes = flatMap(arrows, ({ from, to }): ChuteRig[] => {
+    const sack = find(rig.sacks, { id: from });
+    const basket = find(rig.baskets, { id: to });
     if (!sack || !basket) return [];
     const curve = chuteCurve(sack.rest, basket.pos);
     const mat = new THREE.MeshStandardMaterial({ color: MILL_COLORS.bamboo, roughness: 0.5, emissive: 0x000000 });
     const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.055, 10, false), mat);
     tube.castShadow = true;
     rig.chuteGroup.add(tube);
-    return [{ from: a.from, to: a.to, curve, mat }];
+    return [{ from, to, curve, mat }];
   });
   rig.chuteSig = chuteSigOf(arrows);
 }

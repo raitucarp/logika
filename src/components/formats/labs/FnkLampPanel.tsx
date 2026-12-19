@@ -9,12 +9,12 @@ import { lab } from "./lab.styles";
 import { fnk } from "./FunctionKindsLabs.styles";
 
 interface FnkLampPanelProps {
-  verdict: KindVerdict;
-  copy: FnkVerdictCopy;
-  dancers: FnkMember[];
-  mats: FnkMember[];
+  readonly verdict: KindVerdict;
+  readonly copy: FnkVerdictCopy;
+  readonly dancers: FnkMember[];
+  readonly mats: FnkMember[];
   /** Letter of the function, filled into the `{{f}}` slot. */
-  letter?: string;
+  readonly letter?: string;
 }
 
 /** What each lamp says: the reason it lights, or the witness that keeps it dark. */
@@ -35,8 +35,8 @@ export function lampLines(verdict: KindVerdict, copy: FnkVerdictCopy, dancers: F
       y: shared.mat,
       yName: nameOf(mats, shared.mat),
     });
-  const reasons = compact([verdict.surjective ? null : copy.surjectiveName, verdict.injective ? null : copy.injectiveName]);
-  const bijective = verdict.bijective
+  const reasons = compact([verdict.isSurjective ? null : copy.surjectiveName, verdict.isInjective ? null : copy.injectiveName]);
+  const bijective = verdict.isBijective
     ? fill(copy.bijectiveYes, { f })
     : fill(copy.bijectiveNo, { f, reasons: join(reasons, ` ${copy.joinWord} `) });
   return { surjective, injective, bijective };
@@ -46,26 +46,30 @@ export function lampLines(verdict: KindVerdict, copy: FnkVerdictCopy, dancers: F
 export function FnkLampPanel({ verdict, copy, dancers, mats, letter = "f" }: FnkLampPanelProps) {
   const lines = lampLines(verdict, copy, dancers, mats, letter);
   const lamps = [
-    { key: "surjective", name: copy.surjectiveName, lit: verdict.surjective, line: lines.surjective },
-    { key: "injective", name: copy.injectiveName, lit: verdict.injective, line: lines.injective },
-    { key: "bijective", name: copy.bijectiveName, lit: verdict.bijective, line: lines.bijective },
+    { key: "surjective", name: copy.surjectiveName, lit: verdict.isSurjective, line: lines.surjective },
+    { key: "injective", name: copy.injectiveName, lit: verdict.isInjective, line: lines.injective },
+    { key: "bijective", name: copy.bijectiveName, lit: verdict.isBijective, line: lines.bijective },
   ];
+  const lampCards = map(lamps, ({ lit, key, name, line }) => {
+    const lampTag = lit ? copy.holdsTag : copy.breaksTag;
+    return (
+      <div key={key} className={fnk.lamp({ lit })} aria-live="polite">
+        <div className={fnk.lampHead()}>
+          <span className="inline-flex items-center gap-2">
+            <span className={fnk.lampBulb({ lit })} />
+            <span className={fnk.lampName()}>{name}</span>
+          </span>
+          <span className={fnk.lampTag({ lit })}>{lampTag}</span>
+        </div>
+        <RichMathText text={line} />
+      </div>
+    );
+  });
   return (
     <div className="space-y-2">
       <span className={lab.label({ size: "xs", caps: true })}>{copy.lampsLabel}</span>
       <div className={fnk.lamps()}>
-        {map(lamps, (l) => (
-          <div key={l.key} className={fnk.lamp({ lit: l.lit })} aria-live="polite">
-            <div className={fnk.lampHead()}>
-              <span className="inline-flex items-center gap-2">
-                <span className={fnk.lampBulb({ lit: l.lit })} />
-                <span className={fnk.lampName()}>{l.name}</span>
-              </span>
-              <span className={fnk.lampTag({ lit: l.lit })}>{l.lit ? copy.holdsTag : copy.breaksTag}</span>
-            </div>
-            <RichMathText text={l.line} />
-          </div>
-        ))}
+        {lampCards}
       </div>
     </div>
   );

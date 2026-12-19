@@ -14,11 +14,11 @@ import { lab } from "./lab.styles";
 import { fng } from "./FunctionGraphsLabs.styles";
 
 interface FngBenchCardProps {
-  config: FngBenchConfig;
-  domain: FngMember[];
-  codomain: FngMember[];
-  names: FngNames;
-  copy: FngGridCopy;
+  readonly config: FngBenchConfig;
+  readonly domain: FngMember[];
+  readonly codomain: FngMember[];
+  readonly names: FngNames;
+  readonly copy: FngGridCopy;
 }
 
 /** Lab 2 · choose C ⊆ A by its columns: the restriction keeps the dots of C, the image lights the rows they reach. */
@@ -33,14 +33,35 @@ export function FngBenchCard({ config, domain, codomain, names, copy }: FngBench
   const chosen = inOrder(domainIds, picked);
   const kept = restrictTo(dots, chosen);
   const image = imageOf(rowIds, dots, chosen);
-  const whole = size(chosen) === size(domainIds);
+  const isWhole = size(chosen) === size(domainIds);
 
   const dotState = (x: string, y: string): DotState =>
-    match({ on: some(dots, { x, y }), inC: includes(chosen, x) })
-      .with({ on: false }, () => "none" as const)
-      .with({ inC: true }, () => "wax" as const)
+    match({ isOn: some(dots, { x, y }), isChosen: includes(chosen, x) })
+      .with({ isOn: false }, () => "none" as const)
+      .with({ isChosen: true }, () => "wax" as const)
       .otherwise(() => "ghost" as const);
 
+  const functionButtons = map(config.functions, ({ id, label }) => {
+    const chooseFunction = () => setFnId(id);
+    return (
+      <button key={id} type="button" onClick={chooseFunction} className={lab.toggle({ active: id === fn.id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const memberButtons = map(domain, ({ id, name }) => {
+    const toggleThisMember = () => setPicked((p) => toggleMember(p, id));
+    return (
+      <button key={id} type="button" title={name} onClick={toggleThisMember} className={lab.memberToggle({ active: includes(chosen, id), fill: "secondary", shape: "letter" })}>
+        {id}
+      </button>
+    );
+  });
+  const pickAll = () => setPicked(domainIds);
+  const pickNone = () => setPicked([]);
+  const columnTone = (x: string) => (includes(chosen, x) ? "chosen" : "out");
+  const rowTone = (y: string) => (includes(image, y) ? "hit" : "plain");
+  const toggleColumn = (x: string) => setPicked((p) => toggleMember(p, x));
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -51,23 +72,15 @@ export function FngBenchCard({ config, domain, codomain, names, copy }: FngBench
 
       <div className={fng.row()}>
         <span className={lab.label()}>{config.functionsLabel}</span>
-        {map(config.functions, (f) => (
-          <button key={f.id} type="button" onClick={() => setFnId(f.id)} className={lab.toggle({ active: f.id === fn.id })}>
-            <RichMathText text={f.label} />
-          </button>
-        ))}
+        {functionButtons}
       </div>
       <p className={fng.note()}><RichMathText text={fn.note} /></p>
 
       <div className={fng.row()}>
         <span className={lab.label()}><RichMathText text={config.subsetLabel} /></span>
-        {map(domain, (m) => (
-          <button key={m.id} type="button" title={m.name} onClick={() => setPicked((p) => toggleMember(p, m.id))} className={lab.memberToggle({ active: includes(chosen, m.id), fill: "secondary", shape: "letter" })}>
-            {m.id}
-          </button>
-        ))}
-        <button type="button" onClick={() => setPicked(domainIds)} className={lab.toggle({ outlined: true, active: whole })}>{config.allLabel}</button>
-        <button type="button" onClick={() => setPicked([])} className={lab.toggle({ outlined: true })}>{config.noneLabel}</button>
+        {memberButtons}
+        <button type="button" onClick={pickAll} className={lab.toggle({ outlined: true, active: isWhole })}>{config.allLabel}</button>
+        <button type="button" onClick={pickNone} className={lab.toggle({ outlined: true })}>{config.noneLabel}</button>
       </div>
 
       <div className={fng.layout()}>
@@ -79,9 +92,9 @@ export function FngBenchCard({ config, domain, codomain, names, copy }: FngBench
             columnsCaption={copy.columnsCaption}
             rowsCaption={copy.rowsCaption}
             dotState={dotState}
-            columnTone={(x) => (includes(chosen, x) ? "chosen" : "out")}
-            rowTone={(y) => (includes(image, y) ? "hit" : "plain")}
-            onColumn={(x) => setPicked((p) => toggleMember(p, x))}
+            columnTone={columnTone}
+            rowTone={rowTone}
+            onColumn={toggleColumn}
           />
           <div className={fng.legend()}>
             <span><span className={fng.swatch({ tone: "wax" })} /> {config.keptLegend}</span>
@@ -102,7 +115,7 @@ export function FngBenchCard({ config, domain, codomain, names, copy }: FngBench
             />
           </div>
         </div>
-        <FngBenchReadout config={config} names={names} chosen={chosen} kept={kept} image={image} merged={mergedRows(rowIds, dots, chosen)} whole={whole} />
+        <FngBenchReadout config={config} names={names} chosen={chosen} kept={kept} image={image} merged={mergedRows(rowIds, dots, chosen)} isWhole={isWhole} />
       </div>
     </section>
   );

@@ -7,12 +7,12 @@ export type TileKind = "sign" | "spelling";
 
 /** One run of the scribe's table: the strip, its translation, and what came back. */
 export interface StripTrip {
-  source: string[];
-  middle: (string | undefined)[];
-  result: (string | undefined)[];
+  readonly source: string[];
+  readonly middle: (string | undefined)[];
+  readonly result: (string | undefined)[];
   /** Per place: did the tile come back as itself? */
-  home: boolean[];
-  kinds: { source: TileKind; middle: TileKind; result: TileKind };
+  readonly home: boolean[];
+  readonly kinds: { source: TileKind; middle: TileKind; result: TileKind };
 }
 
 /**
@@ -34,7 +34,7 @@ export function stripTrip(t: InvStripTable, dir: StripDirection): StripTrip {
 }
 
 /** Place of the first tile that came back different, or -1. */
-export const firstLost = (trip: StripTrip) => findIndex(trip.home, (ok) => !ok);
+export const firstLost = ({ home }: StripTrip) => findIndex(home, (isOk) => !isOk);
 
 /** How many tiles came home. */
-export const homeCount = (trip: StripTrip) => filter(trip.home, Boolean).length;
+export const homeCount = ({ home }: StripTrip) => filter(home, Boolean).length;

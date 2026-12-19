@@ -10,21 +10,21 @@ const TOP = 0.0;
 
 /** One tile on the table: where it starts, where it lands, when it moves, and (last row) whether it came home. */
 export interface TileRig {
-  slot: number;
-  row: number;
-  group: THREE.Group;
+  readonly slot: number;
+  readonly row: number;
+  readonly group: THREE.Group;
   /** The tile mesh, for picking. */
-  hit: THREE.Mesh;
-  from: THREE.Vector3;
-  to: THREE.Vector3;
-  start: number;
-  glow: THREE.MeshBasicMaterial;
-  home: boolean;
+  readonly hit: THREE.Mesh;
+  readonly from: THREE.Vector3;
+  readonly to: THREE.Vector3;
+  readonly start: number;
+  readonly glow: THREE.MeshBasicMaterial;
+  readonly isHome: boolean;
 }
 
 export interface ScribeRig {
-  tiles: TileRig[];
-  lamp: THREE.PointLight;
+  readonly tiles: TileRig[];
+  readonly lamp: THREE.PointLight;
 }
 
 /** x of place i in a centred row of n. */
@@ -96,14 +96,14 @@ export function buildScribeScene(scene: THREE.Scene, root: THREE.Group, trip: St
     { labels: trip.middle, kind: trip.kinds.middle },
     { labels: trip.result, kind: trip.kinds.result },
   ];
-  forEach(rows, (r, row) => {
-    addBed(root, r.kind, ROW_Z[row], n);
+  forEach(rows, ({ kind }, row) => {
+    addBed(root, kind, ROW_Z[row], n);
     addTag(root, tags[row] ?? "", ROW_Z[row], n);
   });
-  const tiles = flatMap(rows, (r, row) =>
-    map(r.labels, (label, slot) => {
+  const tiles = flatMap(rows, ({ labels, kind }, row) =>
+    map(labels, (label, slot) => {
       const group = new THREE.Group();
-      const tile = makeTile(label, r.kind);
+      const tile = makeTile(label, kind);
       tile.userData.slot = slot;
       const glow = new THREE.MeshBasicMaterial({ color: 0x2f8f5b, transparent: true, opacity: 0, depthWrite: false });
       const halo = new THREE.Mesh(new THREE.PlaneGeometry(TILE.w + 0.1, TILE.d + 0.1), glow);
@@ -115,7 +115,7 @@ export function buildScribeScene(scene: THREE.Scene, root: THREE.Group, trip: St
       const start = row === 0 ? 0 : 0.5 + (row - 1) * (n * 0.35 + 0.6) + slot * 0.35;
       group.position.copy(from);
       root.add(group);
-      return { slot, row, group, hit: tile, from, to, start, glow, home: trip.home[slot] ?? false };
+      return { slot, row, group, hit: tile, from, to, start, glow, isHome: trip.home[slot] ?? false };
     })
   );
   return { tiles, lamp };

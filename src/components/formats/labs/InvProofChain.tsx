@@ -11,13 +11,13 @@ import type { ChainFacts, ChainStep } from "./inv-proof-math";
 import { inv } from "./InversesLabs.styles";
 
 interface InvProofChainProps {
-  config: InvProofConfig;
-  facts: ChainFacts;
-  steps: ChainStep[];
+  readonly config: InvProofConfig;
+  readonly facts: ChainFacts;
+  readonly steps: ChainStep[];
   /** How many lines are uncovered so far. */
-  shown: number;
-  signs: InvMember[];
-  spellings: InvMember[];
+  readonly shown: number;
+  readonly signs: InvMember[];
+  readonly spellings: InvMember[];
 }
 
 /** The proof for one spelling, line by line: each uncovered line says why it holds or where it breaks. */
@@ -42,23 +42,29 @@ export function InvProofChain({ config, facts, steps, shown, signs, spellings }:
     gyName: nameOf(signs, facts.gy),
   };
 
+  const stepItems = map(steps, ({ key, isOk }, i) => {
+    const copy = config.steps[key];
+    const isOpen = i < shown;
+    const Icon = isOk ? CheckCircle2 : XCircle;
+    const judgedState = isOk ? "ok" : "broken";
+    const stepClassName = inv.step({ state: isOpen ? judgedState : "hidden" });
+    const stepMark = isOpen ? <Icon className={inv.tripMark({ ok: isOk })} /> : null;
+    const reasonText = fill(isOk ? copy.reason : copy.broken, textSlots);
+    const stepReason = isOpen ? <RichMathText text={reasonText} /> : null;
+    return (
+      <li key={key} className={stepClassName} aria-live="polite">
+        <div className={inv.stepHead()}>
+          <span className="font-mono-code text-xs font-bold text-ink-muted">{i + 1}.</span>
+          <MathTex tex={fill(copy.tex, texSlots)} />
+          {stepMark}
+        </div>
+        {stepReason}
+      </li>
+    );
+  });
   return (
     <ol className={inv.chain()}>
-      {map(steps, (s, i) => {
-        const copy = config.steps[s.key];
-        const open = i < shown;
-        const Icon = s.ok ? CheckCircle2 : XCircle;
-        return (
-          <li key={s.key} className={inv.step({ state: open ? (s.ok ? "ok" : "broken") : "hidden" })} aria-live="polite">
-            <div className={inv.stepHead()}>
-              <span className="font-mono-code text-xs font-bold text-ink-muted">{i + 1}.</span>
-              <MathTex tex={fill(copy.tex, texSlots)} />
-              {open && <Icon className={inv.tripMark({ ok: s.ok })} />}
-            </div>
-            {open && <RichMathText text={fill(s.ok ? copy.reason : copy.broken, textSlots)} />}
-          </li>
-        );
-      })}
+      {stepItems}
     </ol>
   );
 }

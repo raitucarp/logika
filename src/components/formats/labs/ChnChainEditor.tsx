@@ -13,11 +13,11 @@ import { lab } from "./lab.styles";
 import { chn } from "./ChainLabs.styles";
 
 interface ChnChainEditorProps {
-  chain: ReturnType<typeof useChnChain>;
-  members: ChnMember[];
-  names: ChnNames;
-  draw: ChnDrawCopy;
-  traced: Leg | null;
+  readonly chain: ReturnType<typeof useChnChain>;
+  readonly members: ChnMember[];
+  readonly names: ChnNames;
+  readonly draw: ChnDrawCopy;
+  readonly traced: Leg | null;
 }
 
 /** The f / g switch, the three-oval picture that takes clicks, a hint line, and who is who. */
@@ -31,16 +31,27 @@ export function ChnChainEditor({ chain, members, names, draw, traced }: ChnChain
     .with({ editing: "f" }, () => draw.pickHintF)
     .otherwise(() => draw.pickHintG);
 
+  const functionTabs = map(["f", "g"] as const, (fn) => {
+    const editThis = () => chain.setEditing(fn);
+    const editHint = fn === "f" ? draw.editF : draw.editG;
+    return (
+      <button key={fn} type="button" onClick={editThis} className={lab.segmentItem({ active: state.editing === fn })}>
+        <RichMathText text={editHint} />
+      </button>
+    );
+  });
+  const legendChips = map(shown, ({ id, name }) => (
+    <span key={id} className={chn.legendChip()}>
+      <span className={chn.legendId()}>{id}</span>
+      {name}
+    </span>
+  ));
   return (
     <div className={chn.panel()}>
       <div className={chn.row()}>
         <span className={lab.label()}>{draw.editLabel}</span>
         <div className={lab.segment()}>
-          {map(["f", "g"] as const, (fn) => (
-            <button key={fn} type="button" onClick={() => chain.setEditing(fn)} className={lab.segmentItem({ active: state.editing === fn })}>
-              <RichMathText text={fn === "f" ? draw.editF : draw.editG} />
-            </button>
-          ))}
+          {functionTabs}
         </div>
       </div>
       <div className={chn.frame()}>
@@ -57,12 +68,7 @@ export function ChnChainEditor({ chain, members, names, draw, traced }: ChnChain
         <p className={chn.hint()}><RichMathText text={hint} /></p>
       </div>
       <div className={chn.legend()}>
-        {map(shown, (m) => (
-          <span key={m.id} className={chn.legendChip()}>
-            <span className={chn.legendId()}>{m.id}</span>
-            {m.name}
-          </span>
-        ))}
+        {legendChips}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { every, filter, find, fromPairs, includes, isEmpty, map, reduce, replace, size, toPairs } from "lodash-es";
+import { every, filter, find, flatMap, fromPairs, includes, isEmpty, map, reduce, replace, size, toPairs } from "lodash-es";
 import type { InvArrow, InvMember, InvTable } from "@/data/schema/inverses-lab";
 
 /** A (possibly partial) table: key ↦ value. f maps signs to spellings, g maps spellings back to signs. */
@@ -6,20 +6,20 @@ export type Table = Record<string, string>;
 
 /** A table f from `signs` to `spellings`. */
 export interface InvMap {
-  signs: string[];
-  spellings: string[];
-  f: Table;
+  readonly signs: string[];
+  readonly spellings: string[];
+  readonly f: Table;
 }
 
 /** Arrows as a table, keeping only arrows whose tail lies in `from`. */
 export const toTable = (from: string[], arrows: InvArrow[] = []): Table =>
-  fromPairs(map(filter(arrows, (a) => includes(from, a.from)), (a) => [a.from, a.to]));
+  fromPairs(map(filter(arrows, (a) => includes(from, a.from)), ({ from, to }) => [from, to]));
 
 /** The forward map of a JSON table. */
-export const mapOf = (t: InvTable): InvMap => ({ signs: t.signs, spellings: t.spellings, f: toTable(t.signs, t.forth) });
+export const mapOf = ({ signs, spellings, forth }: InvTable): InvMap => ({ signs, spellings, f: toTable(signs, forth) });
 
 /** Signs sent to spelling y (the preimage of y), in order. */
-export const preimage = (m: InvMap, y: string) => filter(m.signs, (x) => m.f[x] === y);
+export const preimage = ({ signs, f }: InvMap, y: string) => filter(signs, (x) => f[x] === y);
 
 /** Spellings no sign is sent to (witnesses against surjectivity). */
 export const unreached = (m: InvMap) => filter(m.spellings, (y) => isEmpty(preimage(m, y)));
@@ -32,58 +32,58 @@ export const isSurjective = (m: InvMap) => isEmpty(unreached(m));
 
 /** One trip A → B → A: sign x, its spelling f(x), and what g makes of it. */
 export interface LeftTrip {
-  x: string;
-  y: string | undefined;
-  back: string | undefined;
-  ok: boolean;
+  readonly x: string;
+  readonly y: string | undefined;
+  readonly back: string | undefined;
+  readonly isOk: boolean;
 }
 
 /** One trip B → A → B: spelling y, its sign g(y), and what f makes of it. */
 export interface RightTrip {
-  y: string;
-  x: string | undefined;
-  back: string | undefined;
-  ok: boolean;
+  readonly y: string;
+  readonly x: string | undefined;
+  readonly back: string | undefined;
+  readonly isOk: boolean;
 }
 
 /** g(f(x)) for every sign: g is a left inverse when every trip comes home. */
-export const leftTrips = (m: InvMap, g: Table): LeftTrip[] =>
-  map(m.signs, (x) => {
-    const y = m.f[x];
+export const leftTrips = ({ signs, f }: InvMap, g: Table): LeftTrip[] =>
+  map(signs, (x) => {
+    const y = f[x];
     const back = y === undefined ? undefined : g[y];
-    return { x, y, back, ok: back === x };
+    return { x, y, back, isOk: back === x };
   });
 
 /** f(g(y)) for every spelling: g is a right inverse when every trip comes home. */
-export const rightTrips = (m: InvMap, g: Table): RightTrip[] =>
-  map(m.spellings, (y) => {
+export const rightTrips = ({ spellings, f }: InvMap, g: Table): RightTrip[] =>
+  map(spellings, (y) => {
     const x = g[y];
-    const back = x === undefined ? undefined : m.f[x];
-    return { y, x, back, ok: back === y };
+    const back = x === undefined ? undefined : f[x];
+    return { y, x, back, isOk: back === y };
   });
 
 /** Spellings g gives no sign yet: while there is one, g is not a function B → A. */
-export const missingBack = (m: InvMap, g: Table) => filter(m.spellings, (y) => !includes(m.signs, g[y]));
+export const missingBack = ({ spellings, signs }: InvMap, g: Table) => filter(spellings, (y) => !includes(signs, g[y]));
 
 /** Everything the bench reports about a pair (f, g). */
 export interface PairReport {
-  complete: boolean;
-  missing: string[];
-  left: LeftTrip[];
-  right: RightTrip[];
-  isLeft: boolean;
-  isRight: boolean;
-  isInverse: boolean;
+  readonly isComplete: boolean;
+  readonly missing: string[];
+  readonly left: LeftTrip[];
+  readonly right: RightTrip[];
+  readonly isLeft: boolean;
+  readonly isRight: boolean;
+  readonly isInverse: boolean;
 }
 
 export function judgePair(m: InvMap, g: Table): PairReport {
   const missing = missingBack(m, g);
   const left = leftTrips(m, g);
   const right = rightTrips(m, g);
-  const complete = isEmpty(missing);
-  const isLeft = complete && every(left, "ok");
-  const isRight = complete && every(right, "ok");
-  return { complete, missing, left, right, isLeft, isRight, isInverse: isLeft && isRight };
+  const isComplete = isEmpty(missing);
+  const isLeft = isComplete && every(left, "isOk");
+  const isRight = isComplete && every(right, "isOk");
+  return { isComplete, missing, left, right, isLeft, isRight, isInverse: isLeft && isRight };
 }
 
 /**
@@ -96,24 +96,26 @@ export const leftFromProof = (m: InvMap, a: string): Table =>
 /** The right inverse of the proof: each spelling picks one of its signs (`pick[y]`-th, wrapping). */
 export const rightFromChoice = (m: InvMap, pick: Record<string, number> = {}): Table =>
   fromPairs(
-    filter(
-      map(m.spellings, (y) => {
-        const pre = preimage(m, y);
-        return [y, pre[(pick[y] ?? 0) % Math.max(1, pre.length)]] as [string, string | undefined];
-      }),
-      ([, x]) => x !== undefined
-    ) as [string, string][]
+    flatMap(m.spellings, (y): [string, string][] => {
+      const signs = preimage(m, y);
+      return isEmpty(signs) ? [] : [[y, signs[(pick[y] ?? 0) % signs.length]]];
+    })
   );
+
+interface MixedRadix {
+  readonly picks: Record<string, number>;
+  readonly radix: number;
+}
 
 /** The k-th way to pick one sign for every spelling (mixed radix over the preimage sizes). */
 export const choiceAt = (m: InvMap, k: number): Record<string, number> =>
-  reduce(
+  reduce<string, MixedRadix>(
     m.spellings,
-    (acc, y) => {
+    ({ picks, radix }, y) => {
       const n = Math.max(1, preimage(m, y).length);
-      return { picks: { ...acc.picks, [y]: Math.floor(k / acc.radix) % n }, radix: acc.radix * n };
+      return { picks: { ...picks, [y]: Math.floor(k / radix) % n }, radix: radix * n };
     },
-    { picks: {} as Record<string, number>, radix: 1 }
+    { picks: {}, radix: 1 }
   ).picks;
 
 /** How many left inverses f has: |A|^(unreached) when f is injective and A ≠ ∅, else none. */

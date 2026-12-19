@@ -15,11 +15,11 @@ import { lab } from "./lab.styles";
 import { chn } from "./ChainLabs.styles";
 
 /** Lab 3 · the sago line in 3D: put the stations in an order, run the pith through, and see what the composite makes. */
-export function ChnLine3DCard({ config }: { config: ChnLineConfig }) {
+export function ChnLine3DCard({ config }: { readonly config: ChnLineConfig }) {
   const [order, setOrder] = useState(config.startOrder);
   const [picked, setPicked] = useState<string | null>(null);
   const [run, setRun] = useState(0);
-  const [ran, setRan] = useState(false);
+  const [hasRun, setRan] = useState(false);
 
   const line = useMemo(() => runLine(order, config.stations, config.start), [order, config.stations, config.start]);
   const { legs, result } = line;
@@ -48,6 +48,39 @@ export function ChnLine3DCard({ config }: { config: ChnLineConfig }) {
     setRan(false);
   };
 
+  const orderButtons = map(order, (id, i) => {
+    const orderArrow = i > 0 ? <span className={chn.orderArrow()}>→</span> : null;
+    const pickStation = () => pick(id);
+    return (
+      <React.Fragment key={id}>
+        {orderArrow}
+        <button type="button" onClick={pickStation} className={chn.orderChip({ picked: picked === id })}>
+          <RichMathText text={`${stationName(id)} ($${find(config.stations, { id })?.letter ?? id}$)`} />
+        </button>
+      </React.Fragment>
+    );
+  });
+  const pickReadout = picked ? fill(config.selectedTemplate, { name: stationName(picked) }) : config.swapHint;
+  const pickedTag = picked ? `${config.pickedPrefix} ${stationName(picked)}` : null;
+  const legItems = map(legs, ({ station, from, to }) => (
+    <li key={station}>{fill(config.legTemplate, { station: stationName(station), from: stateName(from), to: stateName(to) })}</li>
+  ));
+  const resultClassName = chn.verdict({ tone: result === config.goal ? "ok" : "bad" });
+  const resultText = fill(result === config.goal ? config.resultGoal : config.resultOther, { name: stateName(result) });
+  const tracePanel = hasRun ? (
+    <div className={chn.panel()} aria-live="polite">
+      <span className={lab.label({ caps: true })}>{config.traceLabel}</span>
+      <div className={chn.texStack()}>
+        <MathTex tex={`(${compositeTex(order, config.stations)})(${stateTex(config.start)}) = ${stateTex(result)}`} />
+      </div>
+      <ul className={chn.legs()}>
+        {legItems}
+      </ul>
+      <p className={resultClassName}>
+        <RichMathText text={resultText} />
+      </p>
+    </div>
+  ) : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -58,16 +91,9 @@ export function ChnLine3DCard({ config }: { config: ChnLineConfig }) {
 
       <div className={chn.row()}>
         <span className={lab.label()}>{config.orderLabel}</span>
-        {map(order, (id, i) => (
-          <React.Fragment key={id}>
-            {i > 0 && <span className={chn.orderArrow()}>→</span>}
-            <button type="button" onClick={() => pick(id)} className={chn.orderChip({ picked: picked === id })}>
-              <RichMathText text={`${stationName(id)} ($${find(config.stations, { id })?.letter ?? id}$)`} />
-            </button>
-          </React.Fragment>
-        ))}
+        {orderButtons}
       </div>
-      <p className={chn.hint()}>{picked ? fill(config.selectedTemplate, { name: stationName(picked) }) : config.swapHint}</p>
+      <p className={chn.hint()}>{pickReadout}</p>
       <div className={chn.row()}>
         <button type="button" onClick={go} className={lab.toggle({ active: true })}>
           <Play className="mr-1 inline h-3.5 w-3.5" />
@@ -84,26 +110,11 @@ export function ChnLine3DCard({ config }: { config: ChnLineConfig }) {
         states={config.states}
         view={view}
         hint={config.stageHint}
-        tag={picked ? `${config.pickedPrefix} ${stationName(picked)}` : null}
+        tag={pickedTag}
         onPick={pick}
       />
 
-      {ran && (
-        <div className={chn.panel()} aria-live="polite">
-          <span className={lab.label({ caps: true })}>{config.traceLabel}</span>
-          <div className={chn.texStack()}>
-            <MathTex tex={`(${compositeTex(order, config.stations)})(${stateTex(config.start)}) = ${stateTex(result)}`} />
-          </div>
-          <ul className={chn.legs()}>
-            {map(legs, (l) => (
-              <li key={l.station}>{fill(config.legTemplate, { station: stationName(l.station), from: stateName(l.from), to: stateName(l.to) })}</li>
-            ))}
-          </ul>
-          <p className={chn.verdict({ tone: result === config.goal ? "ok" : "bad" })}>
-            <RichMathText text={fill(result === config.goal ? config.resultGoal : config.resultOther, { name: stateName(result) })} />
-          </p>
-        </div>
-      )}
+      {tracePanel}
       <p className={chn.note()}><RichMathText text={fill(config.countTemplate, count)} /></p>
       <ChnLineTables config={config} />
     </section>

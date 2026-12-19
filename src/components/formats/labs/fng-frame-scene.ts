@@ -4,9 +4,9 @@ import type { FngMember } from "@/data/schema/function-graphs-lab";
 import { BASE_Y, CELL, HEM, buildCloth, type ClothRig } from "./fng-frame-cloth";
 
 export interface FrameRig extends ClothRig {
-  canting: THREE.Group;
-  lamp: THREE.PointLight;
-  bulbMat: THREE.MeshStandardMaterial;
+  readonly canting: THREE.Group;
+  readonly lamp: THREE.PointLight;
+  readonly bulbMat: THREE.MeshStandardMaterial;
   /** Eased light-test level 0 → 1. */
   glow: number;
   /** Seconds since the canting last dropped wax (drives the dip). */

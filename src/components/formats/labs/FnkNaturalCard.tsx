@@ -15,17 +15,17 @@ import { prop } from "./PropertiesLabs.styles";
 import { fnk } from "./FunctionKindsLabs.styles";
 
 /** What the lesson can say about one value: who reaches it, from inside or outside the window, or nobody. */
-const valueLine = (config: FnkNatConfig, v: NatValue) => {
+const valueLine = ({ hitAllTemplate, missTemplate, hitOutsideTemplate, hitTemplate }: FnkNatConfig, v: NatValue) => {
   const slots = { y: v.y, xs: join(v.preimage.xs, ", ") };
   return match(v)
-    .with({ preimage: { all: true } }, () => fill(config.hitAllTemplate, slots))
-    .with({ status: "miss" }, () => fill(config.missTemplate, slots))
-    .with({ status: "outside" }, () => fill(config.hitOutsideTemplate, slots))
-    .otherwise(() => fill(config.hitTemplate, slots));
+    .with({ preimage: { isEverything: true } }, () => fill(hitAllTemplate, slots))
+    .with({ status: "miss" }, () => fill(missTemplate, slots))
+    .with({ status: "outside" }, () => fill(hitOutsideTemplate, slots))
+    .otherwise(() => fill(hitTemplate, slots));
 };
 
 /** Lab 2: the four functions on ℕ of the lesson, seen through a finite window of arguments and values. */
-export function FnkNaturalCard({ config }: { config: FnkNatConfig }) {
+export function FnkNaturalCard({ config }: { readonly config: FnkNatConfig }) {
   const [fnId, setFnId] = useState<FnkNatFunctionId>(config.functions[0]?.id ?? "constant");
   const [n, setN] = useState(config.windowStart);
   const [picked, setPicked] = useState<number | null>(null);
@@ -53,6 +53,30 @@ export function FnkNaturalCard({ config }: { config: FnkNatConfig }) {
     setPicked(null);
   };
 
+  const functionButtons = map(config.functions, ({ id, label }) => {
+    const chooseFunction = () => choose(id);
+    return (
+      <button key={id} type="button" onClick={chooseFunction} className={lab.toggle({ active: id === fn.id, shape: "pill" })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const sizeButtons = map(range(config.windowMin, config.windowMax + 1), (size) => {
+    const resizeWindow = () => resize(size);
+    return (
+      <button key={size} type="button" onClick={resizeWindow} className={lab.toggle({ active: size === n, shape: "circle" })}>
+        {size}
+      </button>
+    );
+  });
+  const togglePicked = (y: number) => setPicked(picked === y ? null : y);
+  const legendItems = map(legend, ({ tone, label }) => (
+    <span key={tone} className={fnk.legendItem()}><span className={fnk.legendDot({ tone })} />{label}</span>
+  ));
+  const pickedText = pickedValue ? valueLine(config, pickedValue) : config.pickValueHint;
+  const windowNotes = windowLines.length === 0
+    ? <p><RichMathText text={config.windowCleanNote} /></p>
+    : map(windowLines, (line) => <p key={line}><RichMathText text={line} /></p>);
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -63,42 +87,30 @@ export function FnkNaturalCard({ config }: { config: FnkNatConfig }) {
 
       <div className={prop.row()}>
         <span className={lab.label()}>{config.functionsLabel}</span>
-        {map(config.functions, (f) => (
-          <button key={f.id} type="button" onClick={() => choose(f.id)} className={lab.toggle({ active: f.id === fn.id, shape: "pill" })}>
-            <RichMathText text={f.label} />
-          </button>
-        ))}
+        {functionButtons}
       </div>
       <div className={fnk.texBox()}><MathTex tex={fn.tex} display /></div>
       <p className={prop.note()}><RichMathText text={fn.note} /></p>
 
       <div className={prop.row({ tight: true })}>
         <span className={lab.label()}>{config.windowLabel}</span>
-        {map(range(config.windowMin, config.windowMax + 1), (size) => (
-          <button key={size} type="button" onClick={() => resize(size)} className={lab.toggle({ active: size === n, shape: "circle" })}>
-            {size}
-          </button>
-        ))}
+        {sizeButtons}
       </div>
 
       <div className={prop.graphFrame()}>
-        <FnkNaturalStrip win={win} inputsLabel={config.inputsLabel} valuesLabel={config.valuesLabel} picked={picked} onPick={(y) => setPicked(picked === y ? null : y)} />
+        <FnkNaturalStrip win={win} inputsLabel={config.inputsLabel} valuesLabel={config.valuesLabel} picked={picked} onPick={togglePicked} />
         <div className={fnk.legend()}>
-          {map(legend, (l) => (
-            <span key={l.tone} className={fnk.legendItem()}><span className={fnk.legendDot({ tone: l.tone })} />{l.label}</span>
-          ))}
+          {legendItems}
         </div>
         <p className={prop.graphHint()}>
-          <RichMathText text={pickedValue ? valueLine(config, pickedValue) : config.pickValueHint} />
+          <RichMathText text={pickedText} />
         </p>
       </div>
 
       <div className={prop.layout()}>
         <div className={prop.detail({ tone: "idle" })}>
           <span className={lab.label({ size: "xs", caps: true })}>{config.windowVerdictLabel}</span>
-          {windowLines.length === 0
-            ? <p><RichMathText text={config.windowCleanNote} /></p>
-            : map(windowLines, (line) => <p key={line}><RichMathText text={line} /></p>)}
+          {windowNotes}
         </div>
         <div className={prop.detail({ tone: "holds" })}>
           <span className={lab.label({ size: "xs", caps: true })}>{config.generalLabel}</span>

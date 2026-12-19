@@ -14,12 +14,20 @@ import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 
 /** Lab 1: a mapping bench. Draw arrows from the daerah asal to the daerah kawan and watch the verdict change. */
-export function FnbBenchCard({ config, verdict }: { config: FnbBenchConfig; verdict: FnbVerdictCopy }) {
+export function FnbBenchCard({ config, verdict }: { readonly config: FnbBenchConfig; readonly verdict: FnbVerdictCopy }) {
   const m = useFnbMapping(config.presets);
   if (!m.preset) return null;
   const { preset } = m;
   const hint = m.picked === null ? config.pickHint : fillSlots(config.pickedHint, { x: nameOf(preset.domain, m.picked) });
 
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const chooseThisPreset = () => m.choose(id);
+    return (
+      <button key={id} type="button" onClick={chooseThisPreset} className={lab.toggle({ active: id === m.presetId && !m.isEdited, shape: "pill" })}>
+        {label}
+      </button>
+    );
+  });
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -30,11 +38,7 @@ export function FnbBenchCard({ config, verdict }: { config: FnbBenchConfig; verd
 
       <div className={prop.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => m.choose(p.id)} className={lab.toggle({ active: p.id === m.presetId && !m.edited, shape: "pill" })}>
-            {p.label}
-          </button>
-        ))}
+        {presetButtons}
         <button type="button" onClick={m.clear} className={lab.toggle({ shape: "pill", outlined: true })}>
           {config.clearLabel}
         </button>

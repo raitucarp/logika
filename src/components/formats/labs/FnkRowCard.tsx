@@ -15,18 +15,18 @@ import { prop } from "./PropertiesLabs.styles";
 import { fnk } from "./FunctionKindsLabs.styles";
 
 interface FnkRowCardProps {
-  config: FnkRowConfig;
-  dancers: FnkMember[];
-  mats: FnkMember[];
-  verdictCopy: FnkVerdictCopy;
-  sets: { domain: string; codomain: string };
+  readonly config: FnkRowConfig;
+  readonly dancers: FnkMember[];
+  readonly mats: FnkMember[];
+  readonly verdictCopy: FnkVerdictCopy;
+  readonly sets: { domain: string; codomain: string };
 }
 
 interface RowState {
-  a: number;
-  b: number;
-  f: Assignment;
-  moved: string | null;
+  readonly a: number;
+  readonly b: number;
+  readonly f: Assignment;
+  readonly moved: string | null;
 }
 
 const ids = (members: FnkMember[]) => map(members, "id");
@@ -55,15 +55,23 @@ export function FnkRowCard({ config, dancers, mats, verdictCopy, sets }: FnkRowC
     : null;
 
   const move = (id: string) => setState((s) => ({ ...s, f: nextMat(ids(take(mats, s.b)), s.f, id), moved: id }));
-  const sizeRow = (label: string, value: number, onPick: (n: number) => void) => (
-    <div className={prop.row({ tight: true })}>
-      <span className={lab.label()}>{label}</span>
-      {map(sizes, (n) => (
-        <button key={n} type="button" onClick={() => onPick(n)} className={lab.toggle({ active: n === value, shape: "circle" })}>{n}</button>
-      ))}
-    </div>
-  );
+  const sizeRow = (label: string, value: number, onPick: (n: number) => void) => {
+    const sizeButtons = map(sizes, (n) => {
+      const pickSize = () => onPick(n);
+      return (
+        <button key={n} type="button" onClick={pickSize} className={lab.toggle({ active: n === value, shape: "circle" })}>{n}</button>
+      );
+    });
+    return (
+      <div className={prop.row({ tight: true })}>
+        <span className={lab.label()}>{label}</span>
+        {sizeButtons}
+      </div>
+    );
+  };
 
+  const restartRows = () => setState(fresh(state.a, state.b, dancers, mats));
+  const valuesTex = map(shownDancers, ({ id }) => `f(${id}) = ${state.f[id]}`).join(",\\; ");
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -75,7 +83,7 @@ export function FnkRowCard({ config, dancers, mats, verdictCopy, sets }: FnkRowC
       <div className="space-y-2">
         {sizeRow(config.dancersLabel, state.a, (n) => setState(fresh(n, state.b, dancers, mats)))}
         {sizeRow(config.matsLabel, state.b, (n) => setState(fresh(state.a, n, dancers, mats)))}
-        <button type="button" onClick={() => setState(fresh(state.a, state.b, dancers, mats))} className={lab.toggle({ shape: "pill", outlined: true })}>
+        <button type="button" onClick={restartRows} className={lab.toggle({ shape: "pill", outlined: true })}>
           {config.resetLabel}
         </button>
       </div>
@@ -87,7 +95,7 @@ export function FnkRowCard({ config, dancers, mats, verdictCopy, sets }: FnkRowC
           <p className={prop.note()}><RichMathText text={compare} /></p>
           <div className={fnk.texBox()}>
             <div><MathTex tex={`${sets.domain} = ${setTex(ids(shownDancers))},\\quad ${sets.codomain} = ${setTex(ids(shownMats))}`} /></div>
-            <div><MathTex tex={map(shownDancers, (d) => `f(${d.id}) = ${state.f[d.id]}`).join(",\\; ")} /></div>
+            <div><MathTex tex={valuesTex} /></div>
           </div>
         </div>
         <FnkLampPanel verdict={verdict} copy={verdictCopy} dancers={dancers} mats={mats} />

@@ -15,10 +15,10 @@ import { lab } from "./lab.styles";
 import { chn } from "./ChainLabs.styles";
 
 interface ChnPropertyCardProps {
-  config: ChnPropertyConfig;
-  members: ChnMember[];
-  names: ChnNames;
-  draw: ChnDrawCopy;
+  readonly config: ChnPropertyConfig;
+  readonly members: ChnMember[];
+  readonly names: ChnNames;
+  readonly draw: ChnDrawCopy;
 }
 
 /** Lab 2 · what carries over: compose injective / surjective functions and watch the lamps of g ∘ f. */
@@ -31,6 +31,15 @@ export function ChnPropertyCard({ config, members, names, draw }: ChnPropertyCar
   const miss = missWitness(state.sets, kinds, state.g);
   const traced = find(traceAll(state.sets.a, state.f, state.g), { x: state.traced ?? collision?.x ?? "" }) ?? null;
 
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const loadThisPreset = () => chain.loadPreset(id);
+    return (
+      <button key={id} type="button" onClick={loadThisPreset} className={lab.toggle({ active: state.presetId === id })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const presetNote = preset ? <p className={chn.note()}><RichMathText text={preset.note} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -41,13 +50,9 @@ export function ChnPropertyCard({ config, members, names, draw }: ChnPropertyCar
 
       <div className={chn.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => chain.loadPreset(p.id)} className={lab.toggle({ active: state.presetId === p.id })}>
-            <RichMathText text={p.label} />
-          </button>
-        ))}
+        {presetButtons}
       </div>
-      {preset && <p className={chn.note()}><RichMathText text={preset.note} /></p>}
+      {presetNote}
 
       <div className={chn.layout()}>
         <ChnChainEditor chain={chain} members={members} names={names} draw={draw} traced={traced} />

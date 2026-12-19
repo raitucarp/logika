@@ -10,13 +10,15 @@ import { lab } from "./lab.styles";
 import { chn } from "./ChainLabs.styles";
 
 /** The source's example on numbers: successor then double, against double then successor. */
-export function ChnNumberPanel({ copy }: { copy: ChnNumbersCopy }) {
+export function ChnNumberPanel({ copy }: { readonly copy: ChnNumbersCopy }) {
   const [x, setX] = useState(copy.start);
   const fx = affine(copy.f, x);
   const gx = affine(copy.g, x);
   const gf = affine(copy.g, fx);
   const fg = affine(copy.f, gx);
 
+  const changeX = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => setX(Number(target.value));
+  const compareClassName = chn.verdict({ tone: gf === fg ? "ok" : "gold" });
   return (
     <div className={chn.frame()}>
       <span className={lab.label({ caps: true })}>{copy.label}</span>
@@ -33,7 +35,7 @@ export function ChnNumberPanel({ copy }: { copy: ChnNumbersCopy }) {
           min={copy.min}
           max={copy.max}
           value={x}
-          onChange={(e) => setX(Number(e.target.value))}
+          onChange={changeX}
           className={chn.slider()}
         />
         <span className={chn.numberValue()}>{x}</span>
@@ -42,7 +44,7 @@ export function ChnNumberPanel({ copy }: { copy: ChnNumbersCopy }) {
         <div className={chn.texStack()}><MathTex tex={`g(f(${x})) = g(${fx}) = ${gf}`} /></div>
         <div className={chn.texStack()}><MathTex tex={`f(g(${x})) = f(${gx}) = ${fg}`} /></div>
       </div>
-      <p className={chn.verdict({ tone: gf === fg ? "ok" : "gold" })} aria-live="polite">
+      <p className={compareClassName} aria-live="polite">
         <RichMathText text={fill(copy.compareTemplate, { x, gf, fg })} />
       </p>
       <p className={chn.hint()}><RichMathText text={copy.note} /></p>

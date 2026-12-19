@@ -10,20 +10,20 @@ export const MAT_Z = 0.55;
 export const WAIT_Z = -1.05;
 
 export interface MatRig {
-  id: string;
-  base: THREE.Vector3;
-  glow: THREE.MeshBasicMaterial;
+  readonly id: string;
+  readonly base: THREE.Vector3;
+  readonly glow: THREE.MeshBasicMaterial;
 }
 
 export interface DancerRig {
-  id: string;
-  figure: SamanDancer;
-  home: THREE.Vector3;
+  readonly id: string;
+  readonly figure: SamanDancer;
+  readonly home: THREE.Vector3;
 }
 
 export interface RowRig {
-  mats: MatRig[];
-  dancers: DancerRig[];
+  readonly mats: MatRig[];
+  readonly dancers: DancerRig[];
 }
 
 /** x of slot i of a centred row of n. */
@@ -89,16 +89,16 @@ export function buildRowScene(scene: THREE.Scene, root: THREE.Group, dancers: Fn
   addSetting(root);
   const figureMats = createSamanFigureMats();
   const matRigs = map(mats, (m, i) => addMat(root, m, slotX(i, mats.length), i));
-  const dancerRigs = map(dancers, (d, i) => {
-    const figure = makeSamanDancer(figureMats, d.id);
+  const dancerRigs = map(dancers, ({ id, name }, i) => {
+    const figure = makeSamanDancer(figureMats, id);
     const home = new THREE.Vector3(slotX(i, dancers.length), 0, WAIT_Z);
     figure.group.position.copy(home);
-    const tag = makeLabelSprite(d.name, "#3a2516", "#f6ead2");
+    const tag = makeLabelSprite(name, "#3a2516", "#f6ead2");
     tag.scale.set(0.56, 0.28, 1);
     tag.position.y = 0.86;
     figure.group.add(tag);
     root.add(figure.group);
-    return { id: d.id, figure, home };
+    return { id, figure, home };
   });
   return { mats: matRigs, dancers: dancerRigs };
 }

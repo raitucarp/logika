@@ -4,9 +4,9 @@ import type { ChnLineStation } from "@/data/schema/chains-lab";
 
 /** One leg of the trip: the station, what went in and what came out. */
 export interface LineLeg {
-  station: string;
-  from: string;
-  to: string;
+  readonly station: string;
+  readonly from: string;
+  readonly to: string;
 }
 
 /** The value of one station on one state (a station is a function S → S; a missing arrow keeps the state). */

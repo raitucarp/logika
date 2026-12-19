@@ -4,12 +4,12 @@ import { match } from "ts-pattern";
 import { END_X, SLOT_X, START_X, type LineRig } from "./chn-line-scene";
 
 export interface LineView {
-  order: string[];
+  readonly order: string[];
   /** The states the lump passes through: the start, then the output of each station. */
-  trip: string[];
+  readonly trip: string[];
   /** Grows by one every time the learner presses run. */
-  run: number;
-  picked: string | null;
+  readonly run: number;
+  readonly picked: string | null;
 }
 
 const MOVE = 0.7;
@@ -57,7 +57,7 @@ export function stepLine(rig: LineRig | null, view: LineView, elapsed: number) {
 
   const n = view.order.length;
   const slotX = (i: number) => SLOT_X[clamp(i, 0, SLOT_X.length - 1)];
-  const phase = rig.runAt < 0 ? ({ kind: "idle" } as Phase) : phaseAt(elapsed - rig.runAt, n);
+  const phase: Phase = rig.runAt < 0 ? { kind: "idle" } : phaseAt(elapsed - rig.runAt, n);
   const at = match(phase)
     .with({ kind: "idle" }, () => ({ x: START_X, y: REST_Y, state: view.trip[0] }))
     .with({ kind: "move" }, ({ leg, t }) => ({

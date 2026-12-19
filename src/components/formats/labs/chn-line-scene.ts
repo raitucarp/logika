@@ -10,21 +10,21 @@ export const END_X = 2.55;
 export const DECK_Y = 0;
 
 export interface StationRig {
-  id: string;
-  group: THREE.Group;
-  tool: THREE.Group;
-  hit: THREE.Mesh;
-  ring: THREE.Mesh;
+  readonly id: string;
+  readonly group: THREE.Group;
+  readonly tool: THREE.Group;
+  readonly hit: THREE.Mesh;
+  readonly ring: THREE.Mesh;
   /** Eased slot index (for sliding when the order changes). */
   slot: number;
 }
 
 export interface LineRig {
-  stations: StationRig[];
-  lump: THREE.Mesh;
-  lumpMat: THREE.MeshStandardMaterial;
-  colors: Record<string, THREE.Color>;
-  water: THREE.Mesh;
+  readonly stations: StationRig[];
+  readonly lump: THREE.Mesh;
+  readonly lumpMat: THREE.MeshStandardMaterial;
+  readonly colors: Record<string, THREE.Color>;
+  readonly water: THREE.Mesh;
   /** Elapsed time when the current run started (−1: not running yet). */
   runAt: number;
   lastRun: number;
@@ -65,9 +65,9 @@ function addLakeAndDeck(root: THREE.Group, m: LineMats) {
 /** The pith shelf at the start and the clay sempe bowl for the feast at the end. */
 function addEnds(root: THREE.Group, m: LineMats) {
   root.add(mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), m.wood, START_X, 0.03, 0));
-  const bowl = mesh(new THREE.SphereGeometry(0.24, 22, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), m.clay, END_X, 0.26, 0);
-  bowl.material = m.clay.clone();
-  (bowl.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+  const bowlClay = m.clay.clone();
+  bowlClay.side = THREE.DoubleSide;
+  const bowl = mesh(new THREE.SphereGeometry(0.24, 22, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), bowlClay, END_X, 0.26, 0);
   root.add(bowl, mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.04, 16), m.clay, END_X, 0.02, 0));
 }
 
@@ -97,6 +97,6 @@ export function buildLineScene(scene: THREE.Scene, root: THREE.Group, stations: 
   const lump = mesh(new THREE.SphereGeometry(0.14, 20, 14), lumpMat, START_X, 0.2, 0);
   lump.scale.set(1.2, 0.85, 1);
   root.add(lump);
-  const colors = fromPairs(map(states, (s) => [s.id, new THREE.Color(s.color)]));
+  const colors = fromPairs(map(states, ({ id, color }) => [id, new THREE.Color(color)]));
   return { stations: rigs, lump, lumpMat, colors, water, runAt: -1, lastRun: 0, orderKey: order.join(",") };
 }

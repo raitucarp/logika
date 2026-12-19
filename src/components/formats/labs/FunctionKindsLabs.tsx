@@ -10,15 +10,16 @@ import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
 /** Labs of the "jenis-fungsi" topic: the classifier bench, the ℕ → ℕ window, and the 3D Saman row. */
-export function FunctionKindsLabs({ config, challenge }: { config?: FunctionKindsLabConfig; challenge?: LabChallengeConfig }) {
+export function FunctionKindsLabs({ config, challenge }: { readonly config?: FunctionKindsLabConfig; readonly challenge?: LabChallengeConfig }) {
   if (!config) return null;
   const sets = { domain: config.domainTex, codomain: config.codomainTex };
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <FnkBenchCard config={config.bench} dancers={config.dancers} mats={config.mats} verdictCopy={config.verdict} sets={sets} />
       <FnkNaturalCard config={config.natural} />
       <FnkRowCard config={config.row} dancers={config.dancers} mats={config.mats} verdictCopy={config.verdict} sets={sets} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

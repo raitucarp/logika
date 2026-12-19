@@ -9,14 +9,14 @@ import type { ChainSets } from "./chn-chain-math";
 import type { ChainColumn } from "./ChnChainDiagram";
 
 export interface ChainState {
-  presetId: string | null;
-  sets: ChainSets;
-  f: Assignment;
-  g: Assignment;
-  editing: "f" | "g";
-  selected: { column: ChainColumn; id: string } | null;
+  readonly presetId: string | null;
+  readonly sets: ChainSets;
+  readonly f: Assignment;
+  readonly g: Assignment;
+  readonly editing: "f" | "g";
+  readonly selected: { column: ChainColumn; id: string } | null;
   /** The member of A whose walk is lit. */
-  traced: string | null;
+  readonly traced: string | null;
 }
 
 const fromPreset = (p: ChnChainPreset | undefined): ChainState => {
@@ -48,8 +48,8 @@ export function useChnChain(presets: ChnChainPreset[]) {
       const [start, end] = ends(s.editing);
       const traced = column === "a" ? id : s.traced;
       if (column === start) {
-        const same = s.selected?.column === column && s.selected.id === id;
-        return { ...s, traced, selected: same ? null : { column, id } };
+        const isSame = s.selected?.column === column && s.selected.id === id;
+        return { ...s, traced, selected: isSame ? null : { column, id } };
       }
       if (column !== end || s.selected === null) return { ...s, traced };
       const from = s.selected.id;

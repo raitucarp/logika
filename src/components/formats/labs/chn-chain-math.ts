@@ -5,16 +5,16 @@ import type { Assignment } from "./fnk-kind-math";
 
 /** The three sets of a chain f: A → B, g: B → C, as member ids. */
 export interface ChainSets {
-  a: string[];
-  b: string[];
-  c: string[];
+  readonly a: string[];
+  readonly b: string[];
+  readonly c: string[];
 }
 
 /** One walk x → f(x) → g(f(x)). */
 export interface Leg {
-  x: string;
-  y: string;
-  z: string;
+  readonly x: string;
+  readonly y: string;
+  readonly z: string;
 }
 
 /** (g ∘ f)(x) = g(f(x)) for every x of A. */
@@ -31,18 +31,18 @@ export const dotsOf = (dom: string[], fn: Assignment): Dot[] =>
 
 /** Every route ⟨x, y⟩ ∈ R_f, ⟨y, z⟩ ∈ R_g: the witnesses of the relative product R_f | R_g. */
 export const routes = (fDots: Dot[], gDots: Dot[]): Leg[] =>
-  flatMap(fDots, (p) => map(filter(gDots, (q) => q.x === p.y), (q) => ({ x: p.x, y: p.y, z: q.y })));
+  flatMap(fDots, ({ y, x }) => map(filter(gDots, ({ x }) => x === y), (q) => ({ x, y, z: q.y })));
 
 /** R_f | R_g = {⟨x, z⟩ : ∃y (R_f xy ∧ R_g yz)}, in the order of A then C. */
-export const relativeProduct = (sets: ChainSets, fDots: Dot[], gDots: Dot[]): Dot[] =>
+export const relativeProduct = ({ a, c }: ChainSets, fDots: Dot[], gDots: Dot[]): Dot[] =>
   sortBy(
-    uniqBy(map(routes(fDots, gDots), ({ x, z }) => ({ x, y: z })), (d) => `${d.x}>${d.y}`),
-    (d) => sets.a.indexOf(d.x) * (sets.c.length + 1) + sets.c.indexOf(d.y)
+    uniqBy(map(routes(fDots, gDots), ({ x, z }) => ({ x, y: z })), ({ x, y }) => `${x}>${y}`),
+    ({ x, y }) => a.indexOf(x) * (c.length + 1) + c.indexOf(y)
   );
 
 /** Two sets of dots hold exactly the same pairs. */
 export const sameDots = (p: Dot[], q: Dot[]) =>
-  p.length === q.length && every(p, (d) => !!find(q, { x: d.x, y: d.y }));
+  p.length === q.length && every(p, ({ x, y }) => !!find(q, { x, y }));
 
 /** What happens when the order is swapped: f ∘ g means g first, then f. */
 export type SwapOutcome =

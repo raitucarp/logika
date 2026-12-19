@@ -15,17 +15,32 @@ import { prop } from "./PropertiesLabs.styles";
 import { fnb } from "./FunctionBasicsLabs.styles";
 
 /** Lab 2: two formulas side by side on one slider; they always agree, so they are one function. Then a definition by cases. */
-export function FnbProbeCard({ config }: { config: FnbProbeConfig }) {
+export function FnbProbeCard({ config }: { readonly config: FnbProbeConfig }) {
   const [x, setX] = useState(Math.min(3, config.maxInput));
   const xs = probeInputs(config.maxInput);
   const [first] = config.formulas;
   const values = map(config.formulas, (f) => evalFormula(f, x));
-  const agreeHere = every(values, (v) => v === values[0]);
+  const isAgreedHere = every(values, (v) => v === values[0]);
   const agreeCount = agreeingInputs(config.formulas, xs).length;
   const reached = first ? reachedValues(first, xs) : [];
   const shown = range(0, config.maxInput + 2);
-  const equalTex = join(map(config.formulas, (f) => `${f.letter}(${x})`), agreeHere ? " = " : " \\neq ");
+  const equalTex = join(map(config.formulas, ({ letter }) => `${letter}(${x})`), isAgreedHere ? " = " : " \\neq ");
 
+  const changeX = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => setX(Number(target.value));
+  const workCards = map(config.formulas, (f) => (
+    <div key={f.id} className={fnb.workCard()}>
+      <div><MathTex tex={f.ruleTex} /></div>
+      <div><MathTex tex={formulaWorkTex(f, x)} /></div>
+    </div>
+  ));
+  const agreeTag = isAgreedHere ? config.agreeTag : config.disagreeTag;
+  const numberChips = map(shown, (n) => {
+    const unreachedTone = n === 0 ? "miss" : "idle";
+    const chipClassName = fnb.numChip({ tone: includes(reached, n) ? "hit" : unreachedTone });
+    return (
+      <span key={n} className={chipClassName}>{n}</span>
+    );
+  });
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -36,20 +51,15 @@ export function FnbProbeCard({ config }: { config: FnbProbeConfig }) {
 
       <div className={fnb.sliderRow()}>
         <span className={lab.label()}>{config.inputLabel}</span>
-        <input type="range" min={0} max={config.maxInput} value={x} onChange={(e) => setX(Number(e.target.value))} className={fnb.slider()} aria-label={config.inputLabel} />
+        <input type="range" min={0} max={config.maxInput} value={x} onChange={changeX} className={fnb.slider()} aria-label={config.inputLabel} />
         <span className={fnb.inputValue()}><MathTex tex={`x = ${x}`} /></span>
       </div>
 
       <div className={fnb.workGrid()}>
-        {map(config.formulas, (f) => (
-          <div key={f.id} className={fnb.workCard()}>
-            <div><MathTex tex={f.ruleTex} /></div>
-            <div><MathTex tex={formulaWorkTex(f, x)} /></div>
-          </div>
-        ))}
+        {workCards}
       </div>
       <div className={prop.row()}>
-        <span className={fnb.agree({ ok: agreeHere })}>{agreeHere ? config.agreeTag : config.disagreeTag}</span>
+        <span className={fnb.agree({ ok: isAgreedHere })}>{agreeTag}</span>
         <MathTex tex={equalTex} />
       </div>
 
@@ -67,9 +77,7 @@ export function FnbProbeCard({ config }: { config: FnbProbeConfig }) {
       <div className={fnb.stack()}>
         <span className={lab.label()}>{config.rangeLabel}</span>
         <div className={fnb.strip()}>
-          {map(shown, (n) => (
-            <span key={n} className={fnb.numChip({ tone: includes(reached, n) ? "hit" : n === 0 ? "miss" : "idle" })}>{n}</span>
-          ))}
+          {numberChips}
           <span className={fnb.numChip()}>…</span>
         </div>
         <p className={fnb.smallNote()}><RichMathText text={fillSlots(config.rangeNote, { f: first?.letter ?? "f" })} /></p>

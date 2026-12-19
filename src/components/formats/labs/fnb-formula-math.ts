@@ -4,7 +4,7 @@ import type { FnbCase, FnbCondition, FnbFormula, FnbRule } from "@/data/schema/f
 import { statusOf, type ArgStatus } from "./fnb-function-math";
 
 /** Value of a formula x + t₁ + t₂ + … at x. */
-export const evalFormula = (formula: FnbFormula, x: number) => x + sum(formula.terms);
+export const evalFormula = ({ terms }: FnbFormula, x: number) => x + sum(terms);
 
 const termTex = (t: number) => (t < 0 ? `- ${Math.abs(t)}` : `+ ${t}`);
 
@@ -38,12 +38,12 @@ export const applyRule = (r: FnbRule, x: number) =>
     .exhaustive();
 
 export interface CaseOutcome {
-  x: number;
+  readonly x: number;
   /** Indices of the cases the input falls into. */
-  hits: number[];
+  readonly hits: number[];
   /** The value each hit case gives, in the same order. */
-  values: number[];
-  status: ArgStatus;
+  readonly values: number[];
+  readonly status: ArgStatus;
 }
 
 /** Which cases an input falls into: a definition by cases needs exactly one for every input. */
@@ -54,4 +54,4 @@ export function caseOutcome(cases: FnbCase[], x: number): CaseOutcome {
 
 /** Inputs among 0…max that fall into no case or into several. */
 export const troubleInputs = (cases: FnbCase[], xs: number[]) =>
-  filter(map(xs, (x) => caseOutcome(cases, x)), (o) => o.status !== "one");
+  filter(map(xs, (x) => caseOutcome(cases, x)), ({ status }) => status !== "one");

@@ -11,12 +11,12 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface ChnLine3DProps {
-  stations: ChnLineStation[];
-  states: ChnLineState[];
-  view: LineView;
-  hint: string;
-  tag: string | null;
-  onPick: (id: string) => void;
+  readonly stations: ChnLineStation[];
+  readonly states: ChnLineState[];
+  readonly view: LineView;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (id: string) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -43,7 +43,7 @@ export function ChnLine3D({ stations, states, view, hint, tag, onPick }: ChnLine
         camera,
         targets: map(rigRef.current.stations, "hit"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.key === "string" ? (obj.userData.key as string) : null),
+        readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "string" ? key : null),
         onHover: () => undefined,
         onPick: (key) => onPickRef.current(key),
       });
@@ -63,6 +63,7 @@ export function ChnLine3D({ stations, states, view, hint, tag, onPick }: ChnLine
     stepLine(rigRef.current, viewRef.current, elapsed);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -77,7 +78,7 @@ export function ChnLine3D({ stations, states, view, hint, tag, onPick }: ChnLine
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

@@ -7,16 +7,16 @@ import type { PtlMember, PtlSignal } from "@/data/schema/partial-lab";
 import type { BookReading, Entry, SignalStatus } from "./ptl-book-math";
 
 interface PtlArrowDiagramProps {
-  signals: PtlSignal[];
-  replies: PtlMember[];
-  entries: Entry[];
-  reading: BookReading;
-  domainName: string;
-  codomainName: string;
-  definedMark: string;
-  undefinedMark: string;
+  readonly signals: PtlSignal[];
+  readonly replies: PtlMember[];
+  readonly entries: Entry[];
+  readonly reading: BookReading;
+  readonly domainName: string;
+  readonly codomainName: string;
+  readonly definedMark: string;
+  readonly undefinedMark: string;
   /** Replies lit in gold (e.g. the range). */
-  litY?: string[];
+  readonly litY?: string[];
 }
 
 const W = 300;
@@ -46,59 +46,71 @@ export function PtlArrowDiagram({ signals, replies, entries, reading, domainName
   const rightY = (y: string) => yAt(replies.length, findIndex(replies, { id: y }));
   const statusOf = (x: string): SignalStatus => find(reading.rows, { x })?.status ?? "undefined";
 
+  const arrowHeads = map([{ id: "ok", color: TEAL }, { id: "clash", color: RED }], ({ id, color }) => (
+    <marker key={id} id={`${uid}-${id}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill={color} />
+    </marker>
+  ));
+  const entryArrows = map(entries, ({ x, y }) => {
+    const [y1, y2] = [leftY(x), rightY(y)];
+    const isClash = statusOf(x) === "clash";
+    const arrowStroke = isClash ? RED : TEAL;
+    const arrowDash = isClash ? "5 3" : undefined;
+    const arrowHead = `url(#${uid}-${isClash ? "clash" : "ok"})`;
+    return (
+      <path
+        key={`a-${x}-${y}`}
+        d={`M${LEFT + 15} ${y1} C${LEFT + 66} ${y1} ${RIGHT - 66} ${y2} ${RIGHT - 18} ${y2}`}
+        stroke={arrowStroke}
+        strokeWidth={2.4}
+        strokeDasharray={arrowDash}
+        markerEnd={arrowHead}
+      />
+    );
+  });
+  const signalNodes = map(signals, ({ id, color }, i) => {
+    const cy = yAt(signals.length, i);
+    const status = statusOf(id);
+    const ring = ringOf(status);
+    const mark = match(status)
+      .with("defined", () => definedMark)
+      .with("undefined", () => undefinedMark)
+      .otherwise(() => "");
+    const markFill = status === "defined" ? GOLD : MUTED;
+    return (
+      <g key={`s-${id}`}>
+        <circle cx={LEFT} cy={cy} r={13} fill={color} stroke={ring.stroke} strokeWidth={ring.width} strokeDasharray={ring.dash} opacity={ring.opacity} />
+        <text x={LEFT} y={cy + 4.5} textAnchor="middle" fontSize="13" fontWeight="bold" fill="#111827">{id}</text>
+        <text x={LEFT - 48} y={cy + 5} textAnchor="middle" fontSize="16" fontWeight="bold" fill={markFill}>{mark}</text>
+      </g>
+    );
+  });
+  const replyNodes = map(replies, ({ id }, i) => {
+    const cy = yAt(replies.length, i);
+    const isLit = includes(litY, id);
+    const replyFill = isLit ? GOLD : "var(--bg-surface)";
+    const replyStroke = isLit ? GOLD : INK;
+    const replyStrokeWidth = isLit ? 2.6 : 1.4;
+    const replyTextFill = isLit ? "#111827" : "var(--ink-primary)";
+    return (
+      <g key={`r-${id}`}>
+        <circle cx={RIGHT} cy={cy} r={13} fill={replyFill} stroke={replyStroke} strokeWidth={replyStrokeWidth} />
+        <text x={RIGHT} y={cy + 4.5} textAnchor="middle" fontSize="13" fontWeight="bold" fill={replyTextFill}>{id}</text>
+      </g>
+    );
+  });
   return (
     <svg viewBox={`0 0 ${W} ${h}`} className="h-auto w-full select-none" fill="none">
       <defs>
-        {map([{ id: "ok", color: TEAL }, { id: "clash", color: RED }], (m) => (
-          <marker key={m.id} id={`${uid}-${m.id}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M0 0 L10 5 L0 10 z" fill={m.color} />
-          </marker>
-        ))}
+        {arrowHeads}
       </defs>
       <ellipse cx={LEFT} cy={TOP + (rows * GAP) / 2} rx={34} ry={(rows * GAP) / 2 + 8} stroke={INK} strokeWidth="1.4" />
       <ellipse cx={RIGHT} cy={TOP + (rows * GAP) / 2} rx={34} ry={(rows * GAP) / 2 + 8} stroke={INK} strokeWidth="1.4" />
       <text x={LEFT} y={22} textAnchor="middle" fontSize="15" fontStyle="italic" fill="var(--ink-primary)">{domainName}</text>
       <text x={RIGHT} y={22} textAnchor="middle" fontSize="15" fontStyle="italic" fill="var(--ink-primary)">{codomainName}</text>
-      {map(entries, (e) => {
-        const [y1, y2] = [leftY(e.x), rightY(e.y)];
-        const clash = statusOf(e.x) === "clash";
-        return (
-          <path
-            key={`a-${e.x}-${e.y}`}
-            d={`M${LEFT + 15} ${y1} C${LEFT + 66} ${y1} ${RIGHT - 66} ${y2} ${RIGHT - 18} ${y2}`}
-            stroke={clash ? RED : TEAL}
-            strokeWidth={2.4}
-            strokeDasharray={clash ? "5 3" : undefined}
-            markerEnd={`url(#${uid}-${clash ? "clash" : "ok"})`}
-          />
-        );
-      })}
-      {map(signals, (m, i) => {
-        const cy = yAt(signals.length, i);
-        const status = statusOf(m.id);
-        const ring = ringOf(status);
-        const mark = match(status)
-          .with("defined", () => definedMark)
-          .with("undefined", () => undefinedMark)
-          .otherwise(() => "");
-        return (
-          <g key={`s-${m.id}`}>
-            <circle cx={LEFT} cy={cy} r={13} fill={m.color} stroke={ring.stroke} strokeWidth={ring.width} strokeDasharray={ring.dash} opacity={ring.opacity} />
-            <text x={LEFT} y={cy + 4.5} textAnchor="middle" fontSize="13" fontWeight="bold" fill="#111827">{m.id}</text>
-            <text x={LEFT - 48} y={cy + 5} textAnchor="middle" fontSize="16" fontWeight="bold" fill={status === "defined" ? GOLD : MUTED}>{mark}</text>
-          </g>
-        );
-      })}
-      {map(replies, (r, i) => {
-        const cy = yAt(replies.length, i);
-        const lit = includes(litY, r.id);
-        return (
-          <g key={`r-${r.id}`}>
-            <circle cx={RIGHT} cy={cy} r={13} fill={lit ? GOLD : "var(--bg-surface)"} stroke={lit ? GOLD : INK} strokeWidth={lit ? 2.6 : 1.4} />
-            <text x={RIGHT} y={cy + 4.5} textAnchor="middle" fontSize="13" fontWeight="bold" fill={lit ? "#111827" : "var(--ink-primary)"}>{r.id}</text>
-          </g>
-        );
-      })}
+      {entryArrows}
+      {signalNodes}
+      {replyNodes}
     </svg>
   );
 }

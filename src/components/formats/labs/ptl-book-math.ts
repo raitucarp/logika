@@ -4,38 +4,38 @@ import type { PtlEntry } from "@/data/schema/partial-lab";
 
 /** Inside the labs a line of the code book is the pair ⟨x, y⟩: signal x is answered by reply y. */
 export interface Entry {
-  x: string;
-  y: string;
+  readonly x: string;
+  readonly y: string;
 }
 
 /** How the book treats one signal: one reply (f(x)↓), none (f(x)↑), or two and more (no function at all). */
 export type SignalStatus = "defined" | "undefined" | "clash";
 
 export interface SignalRow {
-  x: string;
-  ys: string[];
-  status: SignalStatus;
+  readonly x: string;
+  readonly ys: string[];
+  readonly status: SignalStatus;
 }
 
 export interface BookReading {
-  rows: SignalRow[];
+  readonly rows: SignalRow[];
   /** Signals with two replies or more. */
-  clashes: SignalRow[];
+  readonly clashes: SignalRow[];
   /** Signals with no reply: the keeper stays dark. */
-  dark: string[];
+  readonly dark: string[];
   /** dom f: the signals with exactly one reply. */
-  dom: string[];
+  readonly dom: string[];
   /** At most one reply per signal. */
-  isPartial: boolean;
+  readonly isPartial: boolean;
   /** A partial function with a reply for every signal. */
-  isTotal: boolean;
+  readonly isTotal: boolean;
 }
 
-export const toEntries = (list: PtlEntry[]): Entry[] => map(list, (e) => ({ x: e.from, y: e.to }));
+export const toEntries = (list: PtlEntry[]): Entry[] => map(list, ({ from, to }) => ({ x: from, y: to }));
 
 export const entryKey = ({ x, y }: Entry) => `${x}>${y}`;
 
-const sameEntry = (p: Entry, q: Entry) => p.x === q.x && p.y === q.y;
+const sameEntry = ({ x, y }: Entry, q: Entry) => x === q.x && y === q.y;
 
 export const hasEntry = (entries: Entry[], x: string, y: string) => Boolean(find(entries, { x, y }));
 
@@ -45,7 +45,7 @@ export const toggleEntry = (entries: Entry[], x: string, y: string): Entry[] =>
 
 /** Lines in reading order: by signal, then by reply; duplicates dropped. */
 export const sortEntries = (signals: string[], replies: string[], entries: Entry[]): Entry[] =>
-  sortBy(uniqWith(entries, sameEntry), (e) => indexOf(signals, e.x) * (replies.length + 1) + indexOf(replies, e.y));
+  sortBy(uniqWith(entries, sameEntry), ({ x, y }) => indexOf(signals, x) * (replies.length + 1) + indexOf(replies, y));
 
 /** The replies the book gives signal x, in the order of B. */
 export const repliesOf = (replies: string[], entries: Entry[], x: string) =>
@@ -94,7 +94,7 @@ export const setTex = (ids: string[]) => (isEmpty(ids) ? "\\emptyset" : `\\{${jo
 
 /** KaTeX of a set of lines ⟨x, y⟩; the empty list renders as ∅. */
 export const entriesTex = (entries: Entry[]) =>
-  isEmpty(entries) ? "\\emptyset" : `\\{${join(map(entries, (e) => `\\langle ${e.x}, ${e.y} \\rangle`), ", ")}\\}`;
+  isEmpty(entries) ? "\\emptyset" : `\\{${join(map(entries, ({ x, y }) => `\\langle ${x}, ${y} \\rangle`), ", ")}\\}`;
 
 /** Keep the members of `all` that are in `picked`, in the order of `all`. */
 export const inOrder = (all: string[], picked: string[]) => filter(all, (id) => includes(picked, id));

@@ -10,15 +10,21 @@ import { lab } from "./lab.styles";
 import { fng } from "./FunctionGraphsLabs.styles";
 
 interface FngFunctionViewsProps {
-  domain: FngMember[];
-  codomain: FngMember[];
-  dots: Dot[];
-  names: FngNames;
-  copy: FngGridCopy;
+  readonly domain: FngMember[];
+  readonly codomain: FngMember[];
+  readonly dots: Dot[];
+  readonly names: FngNames;
+  readonly copy: FngGridCopy;
 }
 
 /** The same function three ways at once: the cloth (outside), its arrow diagram and its table of values. */
 export function FngFunctionViews({ domain, codomain, dots, names, copy }: FngFunctionViewsProps) {
+  const valueRows = map(domain, ({ id }) => (
+    <tr key={id}>
+      <td className={fng.td()}>{id}</td>
+      <td className={fng.td()}>{valueAt(dots, id) ?? "?"}</td>
+    </tr>
+  ));
   return (
     <div className={fng.pair()}>
       <div className={fng.frame()}>
@@ -35,12 +41,7 @@ export function FngFunctionViews({ domain, codomain, dots, names, copy }: FngFun
             </tr>
           </thead>
           <tbody>
-            {map(domain, (m) => (
-              <tr key={m.id}>
-                <td className={fng.td()}>{m.id}</td>
-                <td className={fng.td()}>{valueAt(dots, m.id) ?? "?"}</td>
-              </tr>
-            ))}
+            {valueRows}
           </tbody>
         </table>
       </div>

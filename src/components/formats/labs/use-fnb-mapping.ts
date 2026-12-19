@@ -14,7 +14,7 @@ export function useFnbMapping(presets: FnbMapping[]) {
   const preset = find(presets, { id: presetId }) ?? presets[0];
   const [arrows, setArrows] = useState<FnbArrow[]>(preset?.arrows ?? []);
   const [picked, setPicked] = useState<string | null>(null);
-  const [edited, setEdited] = useState(false);
+  const [isEdited, setEdited] = useState(false);
 
   const domainIds = useMemo(() => map(preset?.domain ?? [], "id"), [preset]);
   const codomainIds = useMemo(() => map(preset?.codomain ?? [], "id"), [preset]);
@@ -47,5 +47,5 @@ export function useFnbMapping(presets: FnbMapping[]) {
     setEdited(true);
   };
 
-  return { preset, presetId, arrows: sorted, report, picked, edited, choose, clear, pickArgument, pickValue };
+  return { preset, presetId, arrows: sorted, report, picked, isEdited, choose, clear, pickArgument, pickValue };
 }

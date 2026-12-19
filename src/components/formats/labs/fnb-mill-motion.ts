@@ -7,10 +7,10 @@ import { RIDE, chuteSigOf, rebuildChutes, type ChuteRig } from "./fnb-mill-chute
 import type { MillRig, SackRig } from "./fnb-mill-scene";
 
 export interface MillView {
-  arrows: FnbArrow[];
+  readonly arrows: FnbArrow[];
   /** 0 = sacks wait on the loft; each press of the run button gives a new id and restarts the roll. */
-  runId: number;
-  picked: string | null;
+  readonly runId: number;
+  readonly picked: string | null;
 }
 
 /** Seconds a sack takes down its chute, the delay between sacks, and where a split chute forks. */
@@ -22,11 +22,11 @@ const CORAL = 0xf06449;
 const TEAL = 0x2bb3a3;
 
 interface SackState {
-  sack: SackRig;
-  index: number;
-  chutes: ChuteRig[];
+  readonly sack: SackRig;
+  readonly index: number;
+  readonly chutes: ChuteRig[];
   /** Progress down the chute: below 0 still waiting, 1 = in the bakul. */
-  p: number;
+  readonly p: number;
 }
 
 const ease = (cur: number, target: number, k: number) => cur + (target - cur) * k;
@@ -71,8 +71,8 @@ export function stepMill(rig: MillRig | null, view: MillView, elapsed: number) {
     chutes: filter(rig.chutes, { from: sack.id }),
     p: since < 0 ? -1 : (since - index * STAGGER) / TRAVEL,
   }));
-  const jammed = some(states, (st) => st.chutes.length > 1 && st.p >= FORK);
-  const arrived = uniq(map(filter(states, (st) => st.chutes.length === 1 && st.p >= 1), (st) => st.chutes[0].to));
+  const isJammed = some(states, ({ chutes, p }) => chutes.length > 1 && p >= FORK);
+  const arrived = uniq(map(filter(states, ({ chutes, p }) => chutes.length === 1 && p >= 1), ({ chutes }) => chutes[0].to));
   const pulse = 0.5 + 0.5 * Math.sin(elapsed * 5);
 
   forEach(states, (st) => {
@@ -82,20 +82,22 @@ export function stepMill(rig: MillRig | null, view: MillView, elapsed: number) {
       .with("many", () => stallAtFork(st, elapsed))
       .with("none", () => stayOnLoft(st, elapsed))
       .exhaustive();
-    const trouble = status !== "one" && st.p > 0;
-    const picked = view.picked === st.sack.id;
-    st.sack.haloMat.color.set(trouble ? CORAL : GOLD);
-    st.sack.haloMat.opacity = ease(st.sack.haloMat.opacity, trouble || picked ? 0.45 + pulse * 0.4 : 0, 0.2);
-    forEach(st.chutes, (c) => {
-      c.mat.emissive.set(trouble ? CORAL : picked ? GOLD : 0x000000);
-      c.mat.emissiveIntensity = trouble ? 0.35 + pulse * 0.3 : 0.35;
+    const isInTrouble = status !== "one" && st.p > 0;
+    const isPicked = view.picked === st.sack.id;
+    st.sack.haloMat.color.set(isInTrouble ? CORAL : GOLD);
+    st.sack.haloMat.opacity = ease(st.sack.haloMat.opacity, isInTrouble || isPicked ? 0.45 + pulse * 0.4 : 0, 0.2);
+    const restingGlow = isPicked ? GOLD : 0x000000;
+    forEach(st.chutes, ({ mat }) => {
+      mat.emissive.set(isInTrouble ? CORAL : restingGlow);
+      mat.emissiveIntensity = isInTrouble ? 0.35 + pulse * 0.3 : 0.35;
     });
   });
-  forEach(rig.baskets, (b) => {
-    b.haloMat.color.set(TEAL);
-    b.haloMat.opacity = ease(b.haloMat.opacity, includes(arrived, b.id) ? 0.6 : 0, 0.12);
+  forEach(rig.baskets, ({ haloMat, id }) => {
+    haloMat.color.set(TEAL);
+    haloMat.opacity = ease(haloMat.opacity, includes(arrived, id) ? 0.6 : 0, 0.12);
   });
-  rig.wheelSpeed = ease(rig.wheelSpeed, jammed ? 0 : since >= 0 ? 1.1 : 0.5, jammed ? 0.25 : 0.04);
+  const freeSpeed = since >= 0 ? 1.1 : 0.5;
+  rig.wheelSpeed = ease(rig.wheelSpeed, isJammed ? 0 : freeSpeed, isJammed ? 0.25 : 0.04);
   rig.wheel.rotation.z -= rig.wheelSpeed * 0.016;
-  if (jammed) rig.wheel.rotation.z += Math.sin(elapsed * 42) * 0.004;
+  if (isJammed) rig.wheel.rotation.z += Math.sin(elapsed * 42) * 0.004;
 }

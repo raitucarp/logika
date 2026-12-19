@@ -5,13 +5,13 @@ import type { FrameRig } from "./fng-frame-scene";
 
 export interface FrameView {
   /** Keys `x>y` of the waxed cells. */
-  dots: Set<string>;
+  readonly dots: Set<string>;
   /** Is the lamp behind the cloth on? */
-  light: boolean;
+  readonly isLightOn: boolean;
   /** The cell last waxed or lifted (the canting hovers there). */
-  focus: string | null;
+  readonly focus: string | null;
   /** Dots per column. */
-  counts: Record<string, number>;
+  readonly counts: Record<string, number>;
 }
 
 const EASE = 0.14;
@@ -35,14 +35,14 @@ export function stepFrame(rig: FrameRig | null, view: FrameView, elapsed: number
     c.dot.scale.setScalar(Math.max(0.001, c.s));
   });
 
-  rig.glow += ((view.light ? 1 : 0) - rig.glow) * 0.08;
+  rig.glow += ((view.isLightOn ? 1 : 0) - rig.glow) * 0.08;
   rig.clothMat.emissiveIntensity = 0.32 * rig.glow;
   rig.waxMat.emissiveIntensity = 1.2 * rig.glow;
   rig.lamp.intensity = 5 * rig.glow;
   rig.bulbMat.emissiveIntensity = 0.1 + 1.6 * rig.glow;
 
   forEach(rig.columns, (col) => {
-    col.s += ((view.light ? 1 : 0) - col.s) * EASE;
+    col.s += ((view.isLightOn ? 1 : 0) - col.s) * EASE;
     col.tag.scale.setScalar(Math.max(0.001, col.s));
     const color = tagColor(view.counts[col.x] ?? 0);
     col.mat.color.setHex(color);

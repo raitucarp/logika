@@ -10,25 +10,25 @@ export const FLOOR = { y: 0, z: 1.0 };
 const GAP = 0.95;
 
 export interface SackRig {
-  id: string;
-  rest: THREE.Vector3;
-  g: THREE.Group;
-  hit: THREE.Mesh;
-  haloMat: THREE.MeshBasicMaterial;
+  readonly id: string;
+  readonly rest: THREE.Vector3;
+  readonly g: THREE.Group;
+  readonly hit: THREE.Mesh;
+  readonly haloMat: THREE.MeshBasicMaterial;
 }
 
 export interface BasketRig {
-  id: string;
-  pos: THREE.Vector3;
-  hit: THREE.Mesh;
-  haloMat: THREE.MeshBasicMaterial;
+  readonly id: string;
+  readonly pos: THREE.Vector3;
+  readonly hit: THREE.Mesh;
+  readonly haloMat: THREE.MeshBasicMaterial;
 }
 
 export interface MillRig {
-  sacks: SackRig[];
-  baskets: BasketRig[];
-  wheel: THREE.Group;
-  chuteGroup: THREE.Group;
+  readonly sacks: SackRig[];
+  readonly baskets: BasketRig[];
+  readonly wheel: THREE.Group;
+  readonly chuteGroup: THREE.Group;
   chutes: ChuteRig[];
   chuteSig: string;
   /** Run that the sacks are acting out, and when (in stage seconds) it began. */
@@ -84,25 +84,25 @@ export function buildMillScene(scene: THREE.Scene, root: THREE.Group, domain: Fn
   wheelGroup.scale.setScalar(0.85);
   root.add(wheelGroup);
 
-  const sacks = map(domain, (m, i): SackRig => {
-    const { g, body } = makeSack(m.id, m.name);
+  const sacks = map(domain, ({ id, name }, i): SackRig => {
+    const { g, body } = makeSack(id, name);
     const rest = new THREE.Vector3(rowX(i, domain.length), LOFT.y, LOFT.z);
     g.position.copy(rest);
     const { ring, mat } = makeHalo(0.24, 0.34);
     ring.position.y = 0.01;
     g.add(ring);
     root.add(g);
-    return { id: m.id, rest, g, hit: body, haloMat: mat };
+    return { id, rest, g, hit: body, haloMat: mat };
   });
-  const baskets = map(codomain, (m, i): BasketRig => {
-    const { g, wall } = makeBakul(m.id, m.name);
+  const baskets = map(codomain, ({ id, name }, i): BasketRig => {
+    const { g, wall } = makeBakul(id, name);
     const pos = new THREE.Vector3(rowX(i, codomain.length), FLOOR.y, FLOOR.z);
     g.position.copy(pos);
     const { ring, mat } = makeHalo(0.34, 0.46);
     ring.position.y = 0.012;
     g.add(ring);
     root.add(g);
-    return { id: m.id, pos, hit: wall, haloMat: mat };
+    return { id, pos, hit: wall, haloMat: mat };
   });
   const chuteGroup = new THREE.Group();
   root.add(chuteGroup);

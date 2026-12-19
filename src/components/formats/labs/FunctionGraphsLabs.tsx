@@ -10,15 +10,16 @@ import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
 /** Labs of the "fungsi-sebagai-relasi" topic: the cloth of wax dots, the restriction & image bench, the 3D batik frame. */
-export function FunctionGraphsLabs({ config, challenge }: { config?: FunctionGraphsLabConfig; challenge?: LabChallengeConfig }) {
+export function FunctionGraphsLabs({ config, challenge }: { readonly config?: FunctionGraphsLabConfig; readonly challenge?: LabChallengeConfig }) {
   if (!config) return null;
   const { domain, codomain, names, grid } = config;
+  const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <FngClothCard config={config.cloth} domain={domain} codomain={codomain} names={names} copy={grid} />
       <FngBenchCard config={config.bench} domain={domain} codomain={codomain} names={names} copy={grid} />
       <FngFrame3DCard config={config.frame} domain={domain} codomain={codomain} />
-      {challenge && <LabChallengeCard {...challenge} />}
+      {challengeCard}
     </div>
   );
 }

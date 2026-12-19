@@ -11,11 +11,11 @@ import { lab } from "./lab.styles";
 import { ptl } from "./PartialLabs.styles";
 
 /** One test of the book with its live status; a failed one names every witness signal. */
-function Check({ ok, label, detail }: { ok: boolean; label: string; detail: string }) {
-  const Icon = ok ? CheckCircle2 : XCircle;
+function Check({ isOk, label, detail }: { readonly isOk: boolean; readonly label: string; readonly detail: string }) {
+  const Icon = isOk ? CheckCircle2 : XCircle;
   return (
-    <li className={ptl.check({ ok })}>
-      <Icon className={ptl.checkIcon({ ok })} />
+    <li className={ptl.check({ ok: isOk })}>
+      <Icon className={ptl.checkIcon({ ok: isOk })} />
       <span className="space-y-0.5">
         <span className="block font-semibold text-ink"><RichMathText text={label} /></span>
         <span className="block text-xs text-ink-soft"><RichMathText text={detail} /></span>
@@ -33,13 +33,13 @@ export const toneOf = (reading: BookReading): BookTone =>
     .otherwise(() => "broken" as const);
 
 /** "At most one reply per signal" (a partial function) and "a reply for every signal" (total), then the verdict. */
-export function PtlBookChecks({ config, reading, signals }: { config: PtlBookConfig; reading: BookReading; signals: PtlMember[] }) {
+export function PtlBookChecks({ config, reading, signals }: { readonly config: PtlBookConfig; readonly reading: BookReading; readonly signals: PtlMember[] }) {
   const nameOf = (x: string) => find(signals, { id: x })?.name ?? x;
   const partialDetail = reading.isPartial
     ? config.partialOk
-    : join(map(reading.clashes, (c) => fillSlots(config.partialBreak, { x: c.x, name: nameOf(c.x), ys: join(c.ys, ", ") })), " ");
-  const allLit = reading.dark.length === 0;
-  const totalDetail = allLit ? config.totalOk : fillSlots(config.totalBreak, { xs: join(reading.dark, ", ") });
+    : join(map(reading.clashes, ({ x, ys }) => fillSlots(config.partialBreak, { x, name: nameOf(x), ys: join(ys, ", ") })), " ");
+  const isAllLit = reading.dark.length === 0;
+  const totalDetail = isAllLit ? config.totalOk : fillSlots(config.totalBreak, { xs: join(reading.dark, ", ") });
   const tone = toneOf(reading);
   const verdict = { total: config.verdictTotal, partial: config.verdictPartial, broken: config.verdictBroken }[tone];
 
@@ -47,8 +47,8 @@ export function PtlBookChecks({ config, reading, signals }: { config: PtlBookCon
     <div className="space-y-2">
       <span className={lab.label({ size: "xs", caps: true })}>{config.checksLabel}</span>
       <ul className={ptl.checks()}>
-        <Check ok={reading.isPartial} label={config.partialLabel} detail={partialDetail} />
-        <Check ok={allLit} label={config.totalLabel} detail={totalDetail} />
+        <Check isOk={reading.isPartial} label={config.partialLabel} detail={partialDetail} />
+        <Check isOk={isAllLit} label={config.totalLabel} detail={totalDetail} />
       </ul>
       <p className={ptl.verdict({ tone })}>
         <RichMathText text={verdict} />

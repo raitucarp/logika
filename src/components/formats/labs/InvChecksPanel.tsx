@@ -12,10 +12,10 @@ import { lab } from "./lab.styles";
 import { inv } from "./InversesLabs.styles";
 
 interface InvChecksPanelProps {
-  report: PairReport;
-  copy: InvChecksCopy;
-  signs: InvMember[];
-  spellings: InvMember[];
+  readonly report: PairReport;
+  readonly copy: InvChecksCopy;
+  readonly signs: InvMember[];
+  readonly spellings: InvMember[];
 }
 
 const arrowTex = (a: string, b: string, c: string, via: [string, string]) =>
@@ -29,44 +29,51 @@ export function InvChecksPanel({ report, copy, signs, spellings }: InvChecksPane
     { key: "right", name: copy.rightName, law: copy.rightLawTex, lit: report.isRight, line: lines.right },
     { key: "inverse", name: copy.inverseName, law: null, lit: report.isInverse, line: lines.inverse },
   ];
-  const mark = (ok: boolean) => {
-    const Icon = ok ? CheckCircle2 : XCircle;
-    return <Icon className={inv.tripMark({ ok })} />;
+  const mark = (isOk: boolean) => {
+    const Icon = isOk ? CheckCircle2 : XCircle;
+    return <Icon className={inv.tripMark({ ok: isOk })} />;
   };
 
+  const lampCards = map(cards, ({ law, lit, key, name, line }) => {
+    const lawTex = law ? <span className="ml-2 font-normal"><MathTex tex={law} /></span> : null;
+    const lampTag = lit ? copy.holdsTag : copy.breaksTag;
+    return (
+      <div key={key} className={inv.lamp({ lit })} aria-live="polite">
+        <div className={inv.lampHead()}>
+          <span className={inv.lampName()}>
+            {name}
+            {lawTex}
+          </span>
+          <span className={inv.lampTag({ lit })}>{lampTag}</span>
+        </div>
+        <RichMathText text={line} />
+      </div>
+    );
+  });
+  const leftTrips = map(report.left, ({ x, isOk, y, back }) => (
+    <li key={x} className={inv.trip({ ok: isOk })}>
+      <MathTex tex={arrowTex(texOf(signs, x), texOf(spellings, y), texOf(signs, back), ["f", "g"])} />
+      {mark(isOk)}
+    </li>
+  ));
+  const rightTrips = map(report.right, ({ y, isOk, x, back }) => (
+    <li key={y} className={inv.trip({ ok: isOk })}>
+      <MathTex tex={arrowTex(texOf(spellings, y), texOf(signs, x), texOf(spellings, back), ["g", "f"])} />
+      {mark(isOk)}
+    </li>
+  ));
   return (
     <div className="space-y-3">
       <div className={inv.lamps()}>
-        {map(cards, (c) => (
-          <div key={c.key} className={inv.lamp({ lit: c.lit })} aria-live="polite">
-            <div className={inv.lampHead()}>
-              <span className={inv.lampName()}>
-                {c.name}
-                {c.law && <span className="ml-2 font-normal"><MathTex tex={c.law} /></span>}
-              </span>
-              <span className={inv.lampTag({ lit: c.lit })}>{c.lit ? copy.holdsTag : copy.breaksTag}</span>
-            </div>
-            <RichMathText text={c.line} />
-          </div>
-        ))}
+        {lampCards}
       </div>
       <span className={lab.label({ size: "xs", caps: true })}>{copy.tripsLabel}</span>
       <div className={inv.trips()}>
         <ul className={inv.tripList()}>
-          {map(report.left, (t) => (
-            <li key={t.x} className={inv.trip({ ok: t.ok })}>
-              <MathTex tex={arrowTex(texOf(signs, t.x), texOf(spellings, t.y), texOf(signs, t.back), ["f", "g"])} />
-              {mark(t.ok)}
-            </li>
-          ))}
+          {leftTrips}
         </ul>
         <ul className={inv.tripList()}>
-          {map(report.right, (t) => (
-            <li key={t.y} className={inv.trip({ ok: t.ok })}>
-              <MathTex tex={arrowTex(texOf(spellings, t.y), texOf(signs, t.x), texOf(spellings, t.back), ["g", "f"])} />
-              {mark(t.ok)}
-            </li>
-          ))}
+          {rightTrips}
         </ul>
       </div>
     </div>

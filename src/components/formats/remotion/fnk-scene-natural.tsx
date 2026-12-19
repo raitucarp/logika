@@ -32,11 +32,11 @@ function NatStrip({ id, x, y, title, stamp, stampTone, frame, start }: StripProp
   const [top, bottom] = [y + 30, y + 100];
   const ringP = grow(frame, start + 30, start + 40);
   const uid = `fnk-nat-${id}`;
-  const stripArrows = map(win.arrows, ({ inside, y, x }, k) => {
+  const stripArrows = map(win.arrows, ({ isInside, y, x }, k) => {
     const p = grow(frame, start + 4 + k * 3, start + 14 + k * 3);
-    const end = inside ? { x: xAt(y), y: bottom - R - 4 } : { x: xAt(N - 1) + 46, y: bottom - 24 };
+    const end = isInside ? { x: xAt(y), y: bottom - R - 4 } : { x: xAt(N - 1) + 46, y: bottom - 24 };
     const sx = xAt(x);
-    const arrowDash = inside ? undefined : "5 4";
+    const arrowDash = isInside ? undefined : "5 4";
     const arrowHead = p > 0.96 ? `url(#${uid})` : undefined;
     return (
       <path key={x} d={`M${sx} ${top + R + 2} L${sx + (end.x - sx) * p} ${top + R + 2 + (end.y - top - R - 2) * p}`} stroke={TONE_HEX.base} strokeWidth="2.4" strokeDasharray={arrowDash} markerEnd={arrowHead} />

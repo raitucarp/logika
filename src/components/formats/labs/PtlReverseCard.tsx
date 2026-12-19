@@ -14,10 +14,10 @@ import { lab } from "./lab.styles";
 import { ptl } from "./PartialLabs.styles";
 
 interface PtlReverseCardProps {
-  config: PtlReverseConfig;
-  signals: PtlSignal[];
-  replies: PtlReply[];
-  names: PtlNames;
+  readonly config: PtlReverseConfig;
+  readonly signals: PtlSignal[];
+  readonly replies: PtlReply[];
+  readonly names: PtlNames;
 }
 
 /** Lab 2 · the dark point of 1/x, then the book read backwards: g(y) is the unique signal answered by y. */
@@ -41,6 +41,15 @@ export function PtlReverseCard({ config, signals, replies, names }: PtlReverseCa
     setPresetId("");
   };
 
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const choosePreset = () => choose(id);
+    return (
+      <button key={id} type="button" onClick={choosePreset} className={lab.toggle({ active: id === presetId })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const presetNote = preset ? preset.note : config.cycleHint;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -53,13 +62,9 @@ export function PtlReverseCard({ config, signals, replies, names }: PtlReverseCa
 
       <div className={ptl.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => choose(p.id)} className={lab.toggle({ active: p.id === presetId })}>
-            <RichMathText text={p.label} />
-          </button>
-        ))}
+        {presetButtons}
       </div>
-      <p className={ptl.note()}><RichMathText text={preset ? preset.note : config.cycleHint} /></p>
+      <p className={ptl.note()}><RichMathText text={presetNote} /></p>
       <p className="text-sm leading-relaxed text-ink-soft"><RichMathText text={config.gRule} /></p>
 
       <div className={ptl.panel({ className: "space-y-5" })}>

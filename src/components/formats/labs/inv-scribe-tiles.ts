@@ -39,22 +39,24 @@ export function tileTexture(label: string | undefined, kind: TileKind): THREE.Ca
   canvas.height = 192;
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    const leaf = kind === "sign";
-    ctx.fillStyle = label === undefined ? "#d6d3cc" : leaf ? SCRIBE.leaf : SCRIBE.paper;
+    const isLeaf = kind === "sign";
+    const sheetColor = isLeaf ? SCRIBE.leaf : SCRIBE.paper;
+    const inkColor = isLeaf ? SCRIBE.carve : SCRIBE.ink;
+    ctx.fillStyle = label === undefined ? "#d6d3cc" : sheetColor;
     ctx.fillRect(0, 0, 256, 192);
-    ctx.strokeStyle = leaf ? SCRIBE.leafEdge : SCRIBE.paperEdge;
+    ctx.strokeStyle = isLeaf ? SCRIBE.leafEdge : SCRIBE.paperEdge;
     ctx.lineWidth = 8;
     ctx.strokeRect(4, 4, 248, 184);
-    if (leaf) {
+    if (isLeaf) {
       ctx.globalAlpha = 0.25;
       forEach([40, 80, 120, 160], (y) => ctx.fillRect(10, y, 236, 2));
       ctx.globalAlpha = 1;
       ctx.strokeStyle = SCRIBE.carve;
       sulapa(ctx, 34, 30, 9);
     }
-    ctx.fillStyle = label === undefined ? SCRIBE.unknown : leaf ? SCRIBE.carve : SCRIBE.ink;
+    ctx.fillStyle = label === undefined ? SCRIBE.unknown : inkColor;
     const size = (label ?? "?").length > 3 ? 58 : 74;
-    ctx.font = `${leaf ? "italic " : ""}bold ${size}px Georgia, serif`;
+    ctx.font = `${isLeaf ? "italic " : ""}bold ${size}px Georgia, serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(label ?? "?", 128, 110, 236);

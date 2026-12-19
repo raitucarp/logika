@@ -14,15 +14,15 @@ import { prop } from "./PropertiesLabs.styles";
 import { inv } from "./InversesLabs.styles";
 
 interface InvProofCardProps {
-  config: InvProofConfig;
-  signs: InvMember[];
-  spellings: InvMember[];
+  readonly config: InvProofConfig;
+  readonly signs: InvMember[];
+  readonly spellings: InvMember[];
 }
 
 interface ProofState {
-  h: Table;
-  focus: string;
-  shown: number;
+  readonly h: Table;
+  readonly focus: string;
+  readonly shown: number;
 }
 
 /** Lab 2: Baso's left inverse g and Daeng Mappe's right inverse h, compared row by row along the proof that g = h. */
@@ -44,6 +44,24 @@ export function InvProofCard({ config, signs, spellings }: InvProofCardProps) {
   const next = () => setState((s) => ({ ...s, shown: Math.min(CHAIN_KEYS.length, s.shown + 1) }));
   const cell = (id: string | undefined) => <MathTex tex={texOf(signs, id)} />;
 
+  const spellingRows = map(m.spellings, (y) => {
+    const focusThis = () => focusOn(y);
+    const cycleThis = () => cycle(y);
+    return (
+      <tr key={y}>
+        <td className={inv.td({ focus: y === state.focus })}>
+          <button type="button" onClick={focusThis} className={inv.rowButton({ active: y === state.focus })}>{y}</button>
+        </td>
+        <td className={inv.td({ focus: y === state.focus })}>{cell(g[y])}</td>
+        <td className={inv.td({ focus: y === state.focus })}>
+          <button type="button" onClick={cycleThis} className={inv.cellButton({ differ: differ(y) })} aria-label={nameOf(spellings, y)}>
+            {cell(state.h[y])}
+          </button>
+        </td>
+      </tr>
+    );
+  });
+  const restartProof = () => setState(fresh());
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -63,19 +81,7 @@ export function InvProofCard({ config, signs, spellings }: InvProofCardProps) {
               </tr>
             </thead>
             <tbody>
-              {map(m.spellings, (y) => (
-                <tr key={y}>
-                  <td className={inv.td({ focus: y === state.focus })}>
-                    <button type="button" onClick={() => focusOn(y)} className={inv.rowButton({ active: y === state.focus })}>{y}</button>
-                  </td>
-                  <td className={inv.td({ focus: y === state.focus })}>{cell(g[y])}</td>
-                  <td className={inv.td({ focus: y === state.focus })}>
-                    <button type="button" onClick={() => cycle(y)} className={inv.cellButton({ differ: differ(y) })} aria-label={nameOf(spellings, y)}>
-                      {cell(state.h[y])}
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {spellingRows}
             </tbody>
           </table>
           <p className={prop.graphHint()}>{config.editHint}</p>
@@ -91,7 +97,7 @@ export function InvProofCard({ config, signs, spellings }: InvProofCardProps) {
             <button type="button" onClick={next} disabled={state.shown >= CHAIN_KEYS.length} className={lab.toggle({ active: true, shape: "pill", className: "disabled:cursor-not-allowed disabled:opacity-40" })}>
               {config.nextLabel}
             </button>
-            <button type="button" onClick={() => setState(fresh())} className={lab.toggle({ shape: "pill", outlined: true })}>{config.resetLabel}</button>
+            <button type="button" onClick={restartProof} className={lab.toggle({ shape: "pill", outlined: true })}>{config.resetLabel}</button>
           </div>
         </div>
       </div>

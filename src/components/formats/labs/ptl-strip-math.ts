@@ -5,9 +5,9 @@ const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
 
 /** f(x) = 1/x as a reduced fraction num/den (den > 0), or null at x = 0 where f(0)↑. */
 export interface Reciprocal {
-  num: number;
-  den: number;
-  value: number;
+  readonly num: number;
+  readonly den: number;
+  readonly value: number;
 }
 
 /** x on the slider is a multiple of `step`; read it as n/d and turn it over to d/n. */

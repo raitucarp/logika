@@ -3,15 +3,15 @@ import type { FngDot } from "@/data/schema/function-graphs-lab";
 
 /** Inside the labs a wax dot is the pair ⟨x, y⟩: column x of the daerah asal, row y of the daerah kawan. */
 export interface Dot {
-  x: string;
-  y: string;
+  readonly x: string;
+  readonly y: string;
 }
 
-export const toDots = (list: FngDot[]): Dot[] => map(list, (d) => ({ x: d.from, y: d.to }));
+export const toDots = (list: FngDot[]): Dot[] => map(list, ({ from, to }) => ({ x: from, y: to }));
 
 export const dotKey = ({ x, y }: Dot) => `${x}>${y}`;
 
-export const sameDot = (p: Dot, q: Dot) => p.x === q.x && p.y === q.y;
+export const sameDot = ({ x, y }: Dot, q: Dot) => x === q.x && y === q.y;
 
 export const hasDot = (dots: Dot[], x: string, y: string) => some(dots, (d) => d.x === x && d.y === y);
 
@@ -21,7 +21,7 @@ export const toggleDot = (dots: Dot[], x: string, y: string): Dot[] =>
 
 /** Dots in reading order: by column of A, then by row of B; duplicates dropped. */
 export const sortDots = (domain: string[], codomain: string[], dots: Dot[]): Dot[] =>
-  sortBy(uniqWith(dots, sameDot), (d) => indexOf(domain, d.x) * (codomain.length + 1) + indexOf(codomain, d.y));
+  sortBy(uniqWith(dots, sameDot), ({ x, y }) => indexOf(domain, x) * (codomain.length + 1) + indexOf(codomain, y));
 
 /** The rows that carry a dot in column x, in the order of B. */
 export const rowsIn = (codomain: string[], dots: Dot[], x: string) =>
@@ -29,23 +29,23 @@ export const rowsIn = (codomain: string[], dots: Dot[], x: string) =>
 
 /** A column that breaks condition 1 (two dots or more), with its rows. */
 export interface DoubleColumn {
-  x: string;
-  ys: string[];
+  readonly x: string;
+  readonly ys: string[];
 }
 
 export interface FunctionalCheck {
   /** Columns with two dots or more: "if Rxy and Rxz then y = z" fails. */
-  doubles: DoubleColumn[];
+  readonly doubles: DoubleColumn[];
   /** Columns with no dot: "for every x there is some y" fails. */
-  empties: string[];
-  isFunction: boolean;
+  readonly empties: string[];
+  readonly isFunction: boolean;
 }
 
 /** The two conditions of the proposition, read column by column. */
 export function checkFunctional(domain: string[], codomain: string[], dots: Dot[]): FunctionalCheck {
   const doubles = filter(
     map(domain, (x) => ({ x, ys: rowsIn(codomain, dots, x) })),
-    (c) => size(c.ys) > 1
+    ({ ys }) => size(ys) > 1
   );
   const empties = filter(domain, (x) => isEmpty(rowsIn(codomain, dots, x)));
   return { doubles, empties, isFunction: isEmpty(doubles) && isEmpty(empties) };
@@ -61,10 +61,10 @@ export const columnCounts = (domain: string[], dots: Dot[]) => {
 export const valueAt = (dots: Dot[], x: string) => find(dots, { x })?.y ?? null;
 
 /** f↾C = {⟨x, y⟩ ∈ R_f : x ∈ C}. */
-export const restrictTo = (dots: Dot[], c: string[]) => filter(dots, (d) => includes(c, d.x));
+export const restrictTo = (dots: Dot[], c: string[]) => filter(dots, ({ x }) => includes(c, x));
 
 /** The dots the restriction leaves behind. */
-export const droppedBy = (dots: Dot[], c: string[]) => filter(dots, (d) => !includes(c, d.x));
+export const droppedBy = (dots: Dot[], c: string[]) => filter(dots, ({ x }) => !includes(c, x));
 
 /** f[C] = {f(x) : x ∈ C}, in the order of B (each row once). */
 export const imageOf = (codomain: string[], dots: Dot[], c: string[]) =>
@@ -74,7 +74,7 @@ export const imageOf = (codomain: string[], dots: Dot[], c: string[]) =>
 export const mergedRows = (codomain: string[], dots: Dot[], c: string[]) =>
   filter(
     map(imageOf(codomain, dots, c), (y) => ({ y, xs: map(filter(restrictTo(dots, c), { y }), "x") })),
-    (m) => size(m.xs) > 1
+    ({ xs }) => size(xs) > 1
   );
 
 /** Keep the members of `all` that are in `picked`, in the order of `all`. */
@@ -87,7 +87,7 @@ export const membersTex = (ids: string[]) => (isEmpty(ids) ? "\\emptyset" : `\\{
 
 /** KaTeX of a set of dots ⟨x, y⟩; the empty list renders as ∅. */
 export const dotsTex = (dots: Dot[]) =>
-  isEmpty(dots) ? "\\emptyset" : `\\{${join(map(dots, (d) => `\\langle ${d.x}, ${d.y} \\rangle`), ", ")}\\}`;
+  isEmpty(dots) ? "\\emptyset" : `\\{${join(map(dots, ({ x, y }) => `\\langle ${x}, ${y} \\rangle`), ", ")}\\}`;
 
 /** Every cell of the cloth, column by column. */
 export const allCells = (domain: string[], codomain: string[]): Dot[] => flatMap(domain, (x) => map(codomain, (y) => ({ x, y })));

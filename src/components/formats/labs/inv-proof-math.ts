@@ -7,20 +7,20 @@ export const CHAIN_KEYS: ChainKey[] = ["pick", "right", "rewrite", "left", "conc
 
 /** The values the chain talks about, for one spelling y. */
 export interface ChainFacts {
-  y: string;
+  readonly y: string;
   /** h(y) */
-  x: string | undefined;
+  readonly x: string | undefined;
   /** f(h(y)) */
-  fx: string | undefined;
+  readonly fx: string | undefined;
   /** g(f(h(y))) */
-  gfx: string | undefined;
+  readonly gfx: string | undefined;
   /** g(y) */
-  gy: string | undefined;
+  readonly gy: string | undefined;
 }
 
 export interface ChainStep {
-  key: ChainKey;
-  ok: boolean;
+  readonly key: ChainKey;
+  readonly isOk: boolean;
 }
 
 export function chainFacts(m: InvMap, g: Table, h: Table, y: string): ChainFacts {
@@ -35,14 +35,14 @@ export function chainFacts(m: InvMap, g: Table, h: Table, y: string): ChainFacts
  * g(y) = g(f(h(y))); g(f(h(y))) = h(y) (g is a left inverse at h(y)); so g(y) = h(y).
  */
 export function chainSteps(c: ChainFacts): ChainStep[] {
-  const ok: Record<ChainKey, boolean> = {
+  const holding: Record<ChainKey, boolean> = {
     pick: c.x !== undefined,
     right: c.fx === c.y,
     rewrite: c.gy !== undefined && c.gy === c.gfx,
     left: c.x !== undefined && c.gfx === c.x,
     conclude: c.x !== undefined && c.gy === c.x,
   };
-  return map(CHAIN_KEYS, (key) => ({ key, ok: ok[key] }));
+  return map(CHAIN_KEYS, (key) => ({ key, isOk: holding[key] }));
 }
 
 /** Daeng Mappe changes his sheet at y to the next sign of A (wrapping round). */

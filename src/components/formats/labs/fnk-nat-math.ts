@@ -11,10 +11,10 @@ export const applyNat = (id: FnkNatFunctionId, x: number): number =>
     .with("halfUp", () => (x % 2 === 0 ? x / 2 : (x + 1) / 2))
     .exhaustive();
 
-/** The exact preimage of y: either every argument (`all`), or a finite list of arguments. */
+/** The exact preimage of y: either every argument (`isEverything`), or a finite list of arguments. */
 export interface Preimage {
-  all: boolean;
-  xs: number[];
+  readonly isEverything: boolean;
+  readonly xs: number[];
 }
 
 /**
@@ -24,47 +24,48 @@ export interface Preimage {
  */
 export const preimageNat = (id: FnkNatFunctionId, y: number): Preimage =>
   match(id)
-    .with("constant", () => ({ all: y === 1, xs: [] }))
-    .with("identity", () => ({ all: false, xs: [y] }))
-    .with("successor", () => ({ all: false, xs: y >= 1 ? [y - 1] : [] }))
-    .with("halfUp", () => ({ all: false, xs: y === 0 ? [0] : [2 * y - 1, 2 * y] }))
+    .with("constant", () => ({ isEverything: y === 1, xs: [] }))
+    .with("identity", () => ({ isEverything: false, xs: [y] }))
+    .with("successor", () => ({ isEverything: false, xs: y >= 1 ? [y - 1] : [] }))
+    .with("halfUp", () => ({ isEverything: false, xs: y === 0 ? [0] : [2 * y - 1, 2 * y] }))
     .exhaustive();
 
 export type ValueStatus = "hit" | "outside" | "miss";
 
 export interface NatValue {
-  y: number;
-  status: ValueStatus;
+  readonly y: number;
+  readonly status: ValueStatus;
   /** Arguments inside the window whose value is y. */
-  inWindow: number[];
-  preimage: Preimage;
+  readonly inWindow: number[];
+  readonly preimage: Preimage;
 }
 
 export interface NatWindow {
-  /** Arrows x → f(x) for x in the window; `inside` is false when f(x) lies right of the window. */
-  arrows: { x: number; y: number; inside: boolean }[];
-  values: NatValue[];
+  /** Arrows x → f(x) for x in the window; `isInside` is false when f(x) lies right of the window. */
+  readonly arrows: { x: number; y: number; isInside: boolean }[];
+  readonly values: NatValue[];
   /** First value of the window nothing reaches (a witness against surjectivity), if any. */
-  miss: NatValue | undefined;
+  readonly miss: NatValue | undefined;
   /** First value reached twice from inside the window (a witness against injectivity), if any. */
-  collide: NatValue | undefined;
+  readonly collide: NatValue | undefined;
 }
 
 /** The finite window 0, …, n − 1 of arguments and of values. */
 export function natWindow(id: FnkNatFunctionId, n: number): NatWindow {
   const xs = range(0, n);
-  const arrows = map(xs, (x) => ({ x, y: applyNat(id, x), inside: applyNat(id, x) < n }));
+  const arrows = map(xs, (x) => ({ x, y: applyNat(id, x), isInside: applyNat(id, x) < n }));
   const values = map(xs, (y): NatValue => {
     const preimage = preimageNat(id, y);
-    const inWindow = filter(arrows, (a) => a.y === y).map((a) => a.x);
-    const reached = preimage.all || preimage.xs.length > 0;
-    const status: ValueStatus = !reached ? "miss" : inWindow.length > 0 ? "hit" : "outside";
+    const inWindow = filter(arrows, (a) => a.y === y).map(({ x }) => x);
+    const isReached = preimage.isEverything || preimage.xs.length > 0;
+    const reachedStatus: ValueStatus = inWindow.length > 0 ? "hit" : "outside";
+    const status = isReached ? reachedStatus : "miss";
     return { y, status, inWindow, preimage };
   });
   return {
     arrows,
     values,
     miss: find(values, { status: "miss" }),
-    collide: find(values, (v) => v.inWindow.length > 1),
+    collide: find(values, ({ inWindow }) => inWindow.length > 1),
   };
 }

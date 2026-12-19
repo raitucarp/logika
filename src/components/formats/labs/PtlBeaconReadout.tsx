@@ -13,24 +13,24 @@ import { lab } from "./lab.styles";
 import { ptl } from "./PartialLabs.styles";
 
 interface PtlBeaconReadoutProps {
-  config: PtlBeaconConfig;
-  signals: PtlSignal[];
-  replies: PtlReply[];
-  names: PtlNames;
-  relation: Entry[];
-  reading: BookReading;
-  asked: string[];
-  lit: Entry[];
+  readonly config: PtlBeaconConfig;
+  readonly signals: PtlSignal[];
+  readonly replies: PtlReply[];
+  readonly names: PtlNames;
+  readonly relation: Entry[];
+  readonly reading: BookReading;
+  readonly asked: string[];
+  readonly lit: Entry[];
 }
 
 /** What every boat got back, the lit pairs so far, and what the proposition says about this book. */
 export function PtlBeaconReadout({ config, signals, replies, names, relation, reading, asked, lit }: PtlBeaconReadoutProps) {
   const replyIds = map(replies, "id");
   const replyOf = (y: string) => find(replies, { id: y });
-  const lineOf = (s: PtlSignal) => {
-    const ys = repliesOf(replyIds, relation, s.id);
-    const tone = toneOfExchange(relation, asked, s.id);
-    const slots = { x: s.id, name: s.name, y: ys[0] ?? "", reply: replyOf(ys[0] ?? "")?.name ?? "", ys: join(ys, ", ") };
+  const lineOf = ({ id, name }: PtlSignal) => {
+    const ys = repliesOf(replyIds, relation, id);
+    const tone = toneOfExchange(relation, asked, id);
+    const slots = { x: id, name, y: ys[0] ?? "", reply: replyOf(ys[0] ?? "")?.name ?? "", ys: join(ys, ", ") };
     const template = match(tone)
       .with("idle", () => config.waitingTemplate)
       .with("answered", () => config.answeredTemplate)
@@ -42,33 +42,37 @@ export function PtlBeaconReadout({ config, signals, replies, names, relation, re
     .with({ isPartial: false }, () => config.clashVerdict)
     .with({ isTotal: true }, () => config.serialVerdict)
     .otherwise(() => config.uniqueVerdict);
-  const done = asked.length === signals.length;
+  const isDone = asked.length === signals.length;
 
+  const signalLines = map(signals, (s) => {
+    const line = lineOf(s);
+    const swatchStyle: React.CSSProperties = { backgroundColor: s.color };
+    return (
+      <li key={s.id} className={ptl.chip({ tone: line.tone })}>
+        <span className={ptl.swatch()} style={swatchStyle} />
+        <RichMathText text={line.text} />
+      </li>
+    );
+  });
+  const litTex = `${entriesTex(lit)} ${isDone ? "=" : "\\subseteq"} ${names.relation}`;
+  const doneNote = isDone && reading.isPartial ? <p className={ptl.note()}><RichMathText text={config.doneNote} /></p> : null;
   return (
     <div className="space-y-3">
       <span className={lab.label({ size: "xs", caps: true })}>{config.signalsLabel}</span>
       <ul className={ptl.chipList()}>
-        {map(signals, (s) => {
-          const line = lineOf(s);
-          return (
-            <li key={s.id} className={ptl.chip({ tone: line.tone })}>
-              <span className={ptl.swatch()} style={{ backgroundColor: s.color }} />
-              <RichMathText text={line.text} />
-            </li>
-          );
-        })}
+        {signalLines}
       </ul>
       <div className="space-y-1.5">
         <span className={lab.label({ size: "xs", caps: true })}>{config.litLabel}</span>
         <div className={ptl.listing()}>
           <MathTex tex={`${names.relation} = ${entriesTex(relation)}`} />
-          <MathTex tex={`${entriesTex(lit)} ${done ? "=" : "\\subseteq"} ${names.relation}`} />
+          <MathTex tex={litTex} />
         </div>
       </div>
       <p className={ptl.verdict({ tone: toneOf(reading) })}>
         <RichMathText text={verdict} />
       </p>
-      {done && reading.isPartial && <p className={ptl.note()}><RichMathText text={config.doneNote} /></p>}
+      {doneNote}
     </div>
   );
 }

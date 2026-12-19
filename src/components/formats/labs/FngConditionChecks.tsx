@@ -10,11 +10,11 @@ import { lab } from "./lab.styles";
 import { fng } from "./FunctionGraphsLabs.styles";
 
 /** One condition of the proposition with its live status; a broken one names every witness column. */
-function Check({ ok, label, detail }: { ok: boolean; label: string; detail: string }) {
-  const Icon = ok ? CheckCircle2 : XCircle;
+function Check({ isOk, label, detail }: { readonly isOk: boolean; readonly label: string; readonly detail: string }) {
+  const Icon = isOk ? CheckCircle2 : XCircle;
   return (
-    <li className={fng.check({ ok })}>
-      <Icon className={fng.checkIcon({ ok })} />
+    <li className={fng.check({ ok: isOk })}>
+      <Icon className={fng.checkIcon({ ok: isOk })} />
       <span className="space-y-0.5">
         <span className="block font-semibold text-ink"><RichMathText text={label} /></span>
         <span className="block text-xs text-ink-soft"><RichMathText text={detail} /></span>
@@ -24,24 +24,25 @@ function Check({ ok, label, detail }: { ok: boolean; label: string; detail: stri
 }
 
 /** Both conditions of the proposition, read off the cloth column by column, and the verdict. */
-export function FngConditionChecks({ config, check, domain }: { config: FngClothConfig; check: FunctionalCheck; domain: FngMember[] }) {
+export function FngConditionChecks({ config, check, domain }: { readonly config: FngClothConfig; readonly check: FunctionalCheck; readonly domain: FngMember[] }) {
   const nameOf = (x: string) => find(domain, { id: x })?.name ?? x;
-  const uniqueOk = isEmpty(check.doubles);
-  const totalOk = isEmpty(check.empties);
-  const uniqueDetail = uniqueOk
+  const isUniqueOk = isEmpty(check.doubles);
+  const isTotalOk = isEmpty(check.empties);
+  const uniqueDetail = isUniqueOk
     ? config.uniqueOk
-    : join(map(check.doubles, (d) => fillSlots(config.uniqueBreak, { x: d.x, name: nameOf(d.x), y: d.ys[0], z: d.ys[1] })), " ");
-  const totalDetail = totalOk ? config.totalOk : join(map(check.empties, (x) => fillSlots(config.totalBreak, { x, name: nameOf(x) })), " ");
+    : join(map(check.doubles, ({ x, ys }) => fillSlots(config.uniqueBreak, { x, name: nameOf(x), y: ys[0], z: ys[1] })), " ");
+  const totalDetail = isTotalOk ? config.totalOk : join(map(check.empties, (x) => fillSlots(config.totalBreak, { x, name: nameOf(x) })), " ");
 
+  const verdictText = check.isFunction ? config.verdictYes : config.verdictNo;
   return (
     <div className="space-y-2">
       <span className={lab.label({ size: "xs", caps: true })}>{config.conditionsLabel}</span>
       <ul className={fng.checks()}>
-        <Check ok={uniqueOk} label={config.uniqueLabel} detail={uniqueDetail} />
-        <Check ok={totalOk} label={config.totalLabel} detail={totalDetail} />
+        <Check isOk={isUniqueOk} label={config.uniqueLabel} detail={uniqueDetail} />
+        <Check isOk={isTotalOk} label={config.totalLabel} detail={totalDetail} />
       </ul>
       <p className={fng.verdict({ ok: check.isFunction })}>
-        <RichMathText text={check.isFunction ? config.verdictYes : config.verdictNo} />
+        <RichMathText text={verdictText} />
       </p>
     </div>
   );

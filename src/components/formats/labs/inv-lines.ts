@@ -3,16 +3,16 @@ import type { InvChecksCopy, InvMember } from "@/data/schema/inverses-lab";
 import { countLeft, countRight, crowded, fill, nameOf, preimage, unreached, type InvMap, type PairReport } from "./inv-math";
 
 interface Pools {
-  signs: InvMember[];
-  spellings: InvMember[];
+  readonly signs: InvMember[];
+  readonly spellings: InvMember[];
 }
 
 /** The three live lines of the bench: left law, right law, and the verdict, each naming its first witness (a missing arrow back first). */
 export function checkLines(report: PairReport, copy: InvChecksCopy, pools: Pools) {
   const missing = head(report.missing);
   const missingLine = missing === undefined ? null : fill(copy.missingLine, { y: missing, yName: nameOf(pools.spellings, missing) });
-  const badLeft = find(report.left, (t) => !t.ok);
-  const badRight = find(report.right, (t) => !t.ok);
+  const badLeft = find(report.left, ({ isOk }) => !isOk);
+  const badRight = find(report.right, ({ isOk }) => !isOk);
   const left = missingLine ?? (badLeft === undefined
     ? copy.leftYes
     : fill(copy.leftNo, {

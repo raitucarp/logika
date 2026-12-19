@@ -6,21 +6,21 @@ import type { FnbArrow, FnbMember } from "@/data/schema/function-basics-lab";
 export type ArgStatus = "none" | "one" | "many";
 
 export interface ArgReport {
-  id: string;
+  readonly id: string;
   /** Ids of the values, in the order of the daerah kawan. */
-  values: string[];
-  status: ArgStatus;
+  readonly values: string[];
+  readonly status: ArgStatus;
 }
 
 export interface MapReport {
-  args: ArgReport[];
-  missing: string[];
-  many: string[];
-  isFunction: boolean;
+  readonly args: ArgReport[];
+  readonly missing: string[];
+  readonly many: string[];
+  readonly isFunction: boolean;
   /** Daerah hasil: the members of the daerah kawan that are someone's value. */
-  range: string[];
+  readonly range: string[];
   /** Members of the daerah kawan that no argument reaches. */
-  unused: string[];
+  readonly unused: string[];
 }
 
 export const statusOf = (count: number): ArgStatus =>
@@ -35,7 +35,7 @@ export function mapReport(domain: string[], codomain: string[], arrows: FnbArrow
     const values = sortBy(uniq(map(filter(arrows, { from: id }), "to")), (v) => indexOf(codomain, v));
     return { id, values, status: statusOf(values.length) };
   });
-  const range = filter(codomain, (c) => some(arrows, (a) => a.to === c && includes(domain, a.from)));
+  const range = filter(codomain, (c) => some(arrows, ({ to, from }) => to === c && includes(domain, from)));
   const missing = map(filter(args, { status: "none" }), "id");
   const many = map(filter(args, { status: "many" }), "id");
   return { args, missing, many, isFunction: isEmpty(missing) && isEmpty(many), range, unused: difference(codomain, range) };
@@ -49,7 +49,7 @@ export const toggleArrow = (arrows: FnbArrow[], from: string, to: string): FnbAr
 
 /** Arrows in reading order: by argument, then by value. */
 export const sortArrows = (domain: string[], codomain: string[], arrows: FnbArrow[]) =>
-  sortBy(arrows, (a) => indexOf(domain, a.from) * (codomain.length + 1) + indexOf(codomain, a.to));
+  sortBy(arrows, ({ from, to }) => indexOf(domain, from) * (codomain.length + 1) + indexOf(codomain, to));
 
 export const nameOf = (members: FnbMember[], id: string) => find(members, { id })?.name || id;
 
@@ -57,7 +57,7 @@ export const namesOf = (members: FnbMember[], ids: string[], sep = ", ") => join
 
 /** `\{\langle x, y \rangle, …\}` for a list of arrows, `\emptyset` when there are none. */
 export const arrowsTex = (arrows: FnbArrow[]) =>
-  isEmpty(arrows) ? "\\emptyset" : `\\{${join(map(arrows, (a) => `\\langle ${a.from}, ${a.to} \\rangle`), ", ")}\\}`;
+  isEmpty(arrows) ? "\\emptyset" : `\\{${join(map(arrows, ({ from, to }) => `\\langle ${from}, ${to} \\rangle`), ", ")}\\}`;
 
 /** `\{a, b, c\}` for a list of ids, `\emptyset` when empty. */
 export const idsTex = (ids: string[]) => (isEmpty(ids) ? "\\emptyset" : `\\{${join(ids, ", ")}\\}`);

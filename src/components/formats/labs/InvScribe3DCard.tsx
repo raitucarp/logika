@@ -14,17 +14,17 @@ import { prop } from "./PropertiesLabs.styles";
 import { inv } from "./InversesLabs.styles";
 
 interface InvScribe3DCardProps {
-  config: InvStripConfig;
-  checks: InvChecksCopy;
-  signs: InvMember[];
-  spellings: InvMember[];
+  readonly config: InvStripConfig;
+  readonly checks: InvChecksCopy;
+  readonly signs: InvMember[];
+  readonly spellings: InvMember[];
 }
 
 interface ScribeState {
-  tableId: string;
-  dir: StripDirection;
-  run: number;
-  picked: number | null;
+  readonly tableId: string;
+  readonly dir: StripDirection;
+  readonly run: number;
+  readonly picked: number | null;
 }
 
 const DIRECTIONS: StripDirection[] = ["forth", "back"];
@@ -35,8 +35,8 @@ export function InvScribe3DCard({ config, checks, signs, spellings }: InvScribe3
   const table = find(config.tables, { id: state.tableId }) ?? config.tables[0];
   const trip = useMemo(() => stripTrip(table, state.dir), [table, state.dir]);
   const tags = useMemo(() => [config.rowTags.source, config.rowTags.middle, config.rowTags.result], [config.rowTags]);
-  const forth = state.dir === "forth";
-  const [poolA, poolB] = forth ? [signs, spellings] : [spellings, signs];
+  const isForth = state.dir === "forth";
+  const [poolA, poolB] = isForth ? [signs, spellings] : [spellings, signs];
   const lost = firstLost(trip);
   const verdict = lost < 0
     ? config.allHome
@@ -50,6 +50,26 @@ export function InvScribe3DCard({ config, checks, signs, spellings }: InvScribe3
     });
   const set = (next: Partial<ScribeState>) => setState((s) => ({ ...s, picked: null, ...next }));
 
+  const tableButtons = map(config.tables, ({ id, label }) => {
+    const chooseTable = () => set({ tableId: id });
+    return (
+      <button key={id} type="button" onClick={chooseTable} className={lab.toggle({ active: id === table.id, shape: "pill" })}>{label}</button>
+    );
+  });
+  const directionTabs = map(DIRECTIONS, (d) => {
+    const chooseDirection = () => set({ dir: d });
+    const directionLabel = d === "forth" ? config.forthLabel : config.backLabel;
+    return (
+      <button key={d} type="button" onClick={chooseDirection} className={lab.segmentItem({ active: state.dir === d })}>
+        <RichMathText text={directionLabel} />
+      </button>
+    );
+  });
+  const runAgain = () => set({ run: state.run + 1 });
+  const pickSlot = (slot: number) => setState((s) => ({ ...s, picked: slot }));
+  const lawTex = isForth ? checks.leftLawTex : checks.rightLawTex;
+  const sourceNames = map(trip.source, (a) => nameOf(poolA, a)).join(" · ");
+  const middleNames = map(trip.middle, (b) => nameOf(poolB, b)).join(" · ");
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -61,32 +81,26 @@ export function InvScribe3DCard({ config, checks, signs, spellings }: InvScribe3
       <div className="space-y-2">
         <div className={prop.row()}>
           <span className={lab.label()}>{config.tablesLabel}</span>
-          {map(config.tables, (t) => (
-            <button key={t.id} type="button" onClick={() => set({ tableId: t.id })} className={lab.toggle({ active: t.id === table.id, shape: "pill" })}>{t.label}</button>
-          ))}
+          {tableButtons}
         </div>
         <div className={prop.row()}>
           <span className={lab.label()}>{config.directionLabel}</span>
           <div className={lab.segment()}>
-            {map(DIRECTIONS, (d) => (
-              <button key={d} type="button" onClick={() => set({ dir: d })} className={lab.segmentItem({ active: state.dir === d })}>
-                <RichMathText text={d === "forth" ? config.forthLabel : config.backLabel} />
-              </button>
-            ))}
+            {directionTabs}
           </div>
-          <button type="button" onClick={() => set({ run: state.run + 1 })} className={lab.toggle({ shape: "pill", outlined: true })}>{config.replayLabel}</button>
+          <button type="button" onClick={runAgain} className={lab.toggle({ shape: "pill", outlined: true })}>{config.replayLabel}</button>
         </div>
       </div>
       <p className={prop.note()}><RichMathText text={table.note} /></p>
 
-      <InvScribe3D trip={trip} tags={tags} run={state.run} picked={state.picked} hint={config.stageHint} tag={tag} onPick={(slot) => setState((s) => ({ ...s, picked: slot }))} />
+      <InvScribe3D trip={trip} tags={tags} run={state.run} picked={state.picked} hint={config.stageHint} tag={tag} onPick={pickSlot} />
 
       <div className={prop.layout()}>
         <div className={inv.texBox()}>
-          <div><MathTex tex={forth ? checks.leftLawTex : checks.rightLawTex} /></div>
+          <div><MathTex tex={lawTex} /></div>
           <div className="text-ink-muted">{fill(config.scoreTemplate, { n: homeCount(trip), total: trip.source.length })}</div>
-          <div className="text-ink-muted">{map(trip.source, (a) => nameOf(poolA, a)).join(" · ")}</div>
-          <div className="text-ink-muted">{map(trip.middle, (b) => nameOf(poolB, b)).join(" · ")}</div>
+          <div className="text-ink-muted">{sourceNames}</div>
+          <div className="text-ink-muted">{middleNames}</div>
         </div>
         <p className={inv.verdict({ ok: lost < 0 })}><RichMathText text={verdict} /></p>
       </div>

@@ -3,13 +3,19 @@ import { match } from "ts-pattern";
 import type { PtlPattern } from "@/data/schema/partial-lab";
 import type { BeaconRig } from "./ptl-beacon-scene";
 
+/** One press of "ask": a fresh id and the boats that flash, in order. */
+export interface PulseView {
+  readonly id: number;
+  readonly xs: string[];
+}
+
 export interface BeaconView {
   /** The replies the book gives each signal (none, one, or a clash of several). */
-  replies: Record<string, string[]>;
+  readonly replies: Record<string, string[]>;
   /** Keys `x>y` of the pairs already lit: the graph built so far. */
-  lit: Set<string>;
+  readonly lit: Set<string>;
   /** A request to play flashes; a new `id` starts the signals `xs` one after another. */
-  pulse: { id: number; xs: string[] };
+  readonly pulse: PulseView;
 }
 
 /** Seconds one exchange takes (the boat blinks, the lamp turns, the lamp answers), also the gap between boats. */
@@ -51,18 +57,18 @@ export function stepBeacon(rig: BeaconRig | null, view: BeaconView, elapsed: num
     rig.lastPulse = view.pulse.id;
     rig.schedule = map(view.pulse.xs, (x, i) => ({ x, at: elapsed + i * EXCHANGE }));
   }
-  const live = last(filter(rig.schedule, (s) => s.at <= elapsed && elapsed - s.at < EXCHANGE));
+  const live = last(filter(rig.schedule, ({ at }) => at <= elapsed && elapsed - at < EXCHANGE));
   const t = live ? elapsed - live.at : -1;
 
-  forEach(rig.boats, (b) => {
-    b.group.position.y = Math.sin(elapsed * 1.6 + b.phase) * 0.025;
-    b.group.rotation.z = Math.sin(elapsed * 1.2 + b.phase) * 0.04;
-    b.lanternMat.emissiveIntensity = live?.x === b.x && blinkOn(t) ? 2.6 : 0.12;
+  forEach(rig.boats, ({ group, phase, lanternMat, x }) => {
+    group.position.y = Math.sin(elapsed * 1.6 + phase) * 0.025;
+    group.rotation.z = Math.sin(elapsed * 1.2 + phase) * 0.04;
+    lanternMat.emissiveIntensity = live?.x === x && blinkOn(t) ? 2.6 : 0.12;
   });
 
   const u = t - ANSWER_FROM;
-  const answering = Boolean(live) && u >= 0 && u < ANSWER_LEN;
-  const answer = live && answering ? answerOf(rig.patterns, view.replies[live.x] ?? [], u) : { on: false, swing: 0 };
+  const isAnswering = Boolean(live) && u >= 0 && u < ANSWER_LEN;
+  const answer = live && isAnswering ? answerOf(rig.patterns, view.replies[live.x] ?? [], u) : { on: false, swing: 0 };
   const boat = live ? find(rig.boats, { x: live.x }) : undefined;
   if (boat && t > 0.3) rig.head.rotation.y += angleGap(rig.head.rotation.y, boat.yaw + answer.swing) * 0.18;
 
@@ -72,10 +78,10 @@ export function stepBeacon(rig: BeaconRig | null, view: BeaconView, elapsed: num
   rig.light.intensity += (on * 6 - rig.light.intensity) * 0.45;
 
   /** A lit pair shows its beam only once its own exchange has reached the answer. */
-  const pending = new Set(map(filter(rig.schedule, (s) => elapsed < s.at + ANSWER_FROM), "x"));
+  const pending = new Set(map(filter(rig.schedule, ({ at }) => elapsed < at + ANSWER_FROM), "x"));
   forEach(rig.beams, (b) => {
-    const shown = view.lit.has(b.key) && !pending.has(b.x);
-    b.s += ((shown ? 1 : 0) - b.s) * EASE;
+    const isShown = view.lit.has(b.key) && !pending.has(b.x);
+    b.s += ((isShown ? 1 : 0) - b.s) * EASE;
     b.mat.opacity = 0.55 * b.s;
     b.mesh.visible = b.s > 0.01;
   });

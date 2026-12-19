@@ -6,15 +6,15 @@ import type { InvBenchPreset } from "@/data/schema/inverses-lab";
 import { choiceAt, countRight, leftFromProof, mapOf, rightFromChoice, toTable, type Table } from "./inv-math";
 
 export interface InvBenchState {
-  presetId: string;
+  readonly presetId: string;
   /** The table drawn back so far (spelling ↦ sign). */
-  g: Table;
+  readonly g: Table;
   /** The spelling waiting for its arrow back. */
-  selected: string | null;
+  readonly selected: string | null;
   /** The default sign a of the left-inverse proof. */
-  fallback: string;
+  readonly fallback: string;
   /** Which right inverse the "right" button built last (counts up through all of them). */
-  choice: number;
+  readonly choice: number;
 }
 
 const fromPreset = (p: InvBenchPreset | undefined): InvBenchState => ({

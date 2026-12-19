@@ -11,12 +11,12 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface FnkSamanRow3DProps {
-  dancers: FnkMember[];
-  mats: FnkMember[];
-  view: RowView;
-  hint: string;
-  tag: string | null;
-  onPick: (id: string) => void;
+  readonly dancers: FnkMember[];
+  readonly mats: FnkMember[];
+  readonly view: RowView;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (id: string) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -42,9 +42,9 @@ export function FnkSamanRow3D({ dancers, mats, view, hint, tag, onPick }: FnkSam
       const detach = attachOrbitPick<string>({
         domElement,
         camera,
-        targets: map(rig.dancers, (d) => d.figure.hit),
+        targets: map(rig.dancers, ({ figure }) => figure.hit),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.dancerId === "string" ? (obj.userData.dancerId as string) : null),
+        readKey: ({ userData: { dancerId } }: THREE.Object3D) => (typeof dancerId === "string" ? dancerId : null),
         onHover: () => undefined,
         onPick: (id) => onPickRef.current(id),
       });
@@ -64,6 +64,7 @@ export function FnkSamanRow3D({ dancers, mats, view, hint, tag, onPick }: FnkSam
     stepRow(rigRef.current, viewRef.current, elapsed);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -78,7 +79,7 @@ export function FnkSamanRow3D({ dancers, mats, view, hint, tag, onPick }: FnkSam
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

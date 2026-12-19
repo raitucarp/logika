@@ -11,16 +11,16 @@ export type RowTone = "plain" | "hit";
 export type DotState = "wax" | "warn" | "ghost" | "none";
 
 interface FngClothGridProps {
-  domain: FngMember[];
-  codomain: FngMember[];
-  corner: string;
-  columnsCaption: string;
-  rowsCaption: string;
-  dotState: (x: string, y: string) => DotState;
-  columnTone?: (x: string) => ColumnTone;
-  rowTone?: (y: string) => RowTone;
-  onCell?: (x: string, y: string) => void;
-  onColumn?: (x: string) => void;
+  readonly domain: FngMember[];
+  readonly codomain: FngMember[];
+  readonly corner: string;
+  readonly columnsCaption: string;
+  readonly rowsCaption: string;
+  readonly dotState: (x: string, y: string) => DotState;
+  readonly columnTone?: (x: string) => ColumnTone;
+  readonly rowTone?: (y: string) => RowTone;
+  readonly onCell?: (x: string, y: string) => void;
+  readonly onColumn?: (x: string) => void;
 }
 
 const cellColumn = (tone: ColumnTone) =>
@@ -36,41 +36,50 @@ const cellColumn = (tone: ColumnTone) =>
  */
 export function FngClothGrid({ domain, codomain, corner, columnsCaption, rowsCaption, dotState, columnTone, rowTone, onCell, onColumn }: FngClothGridProps) {
   const toneOf = (x: string) => columnTone?.(x) ?? "plain";
+  const gridStyle: React.CSSProperties = { gridTemplateColumns: `minmax(3.2rem, auto) repeat(${domain.length}, minmax(2.6rem, 1fr))` };
+  const clothRows = map(reverse([...codomain]), ({ id, name }) => {
+    const rowCells = map(domain, (col) => {
+      const state = dotState(col.id, id);
+      const isDyed = state === "wax" || state === "warn";
+      const clickCell = () => onCell?.(col.id, id);
+      return (
+        <button
+          key={`${col.id}-${id}`}
+          type="button"
+          title={`⟨${col.id}, ${id}⟩`}
+          aria-pressed={isDyed}
+          disabled={!onCell}
+          onClick={clickCell}
+          className={fng.cell({ column: cellColumn(toneOf(col.id)), clickable: Boolean(onCell) })}
+        >
+          <span className={fng.dot({ state })} />
+        </button>
+      );
+    });
+    return (
+      <React.Fragment key={`r-${id}`}>
+        <div className={fng.rowHead({ tone: rowTone?.(id) ?? "plain" })} title={name}>{id}</div>
+        {rowCells}
+      </React.Fragment>
+    );
+  });
+  const columnHeads = map(domain, ({ id, name }) => {
+    const clickColumn = () => onColumn?.(id);
+    return onColumn ? (
+      <button key={`c-${id}`} type="button" onClick={clickColumn} className={fng.colHead({ tone: toneOf(id), clickable: true })} title={name}>
+        {id}
+      </button>
+    ) : (
+      <div key={`c-${id}`} className={fng.colHead({ tone: toneOf(id) })} title={name}>{id}</div>
+    );
+  });
   return (
     <div className={fng.cloth()}>
       <div className={fng.axisCaption({ className: "mb-2 text-left" })}>{rowsCaption}</div>
-      <div className={fng.grid()} style={{ gridTemplateColumns: `minmax(3.2rem, auto) repeat(${domain.length}, minmax(2.6rem, 1fr))` }}>
-        {map(reverse([...codomain]), (row) => (
-          <React.Fragment key={`r-${row.id}`}>
-            <div className={fng.rowHead({ tone: rowTone?.(row.id) ?? "plain" })} title={row.name}>{row.id}</div>
-            {map(domain, (col) => {
-              const state = dotState(col.id, row.id);
-              return (
-                <button
-                  key={`${col.id}-${row.id}`}
-                  type="button"
-                  title={`⟨${col.id}, ${row.id}⟩`}
-                  aria-pressed={state === "wax" || state === "warn"}
-                  disabled={!onCell}
-                  onClick={() => onCell?.(col.id, row.id)}
-                  className={fng.cell({ column: cellColumn(toneOf(col.id)), clickable: Boolean(onCell) })}
-                >
-                  <span className={fng.dot({ state })} />
-                </button>
-              );
-            })}
-          </React.Fragment>
-        ))}
+      <div className={fng.grid()} style={gridStyle}>
+        {clothRows}
         <div className={fng.corner()}>{corner}</div>
-        {map(domain, (col) =>
-          onColumn ? (
-            <button key={`c-${col.id}`} type="button" onClick={() => onColumn(col.id)} className={fng.colHead({ tone: toneOf(col.id), clickable: true })} title={col.name}>
-              {col.id}
-            </button>
-          ) : (
-            <div key={`c-${col.id}`} className={fng.colHead({ tone: toneOf(col.id) })} title={col.name}>{col.id}</div>
-          )
-        )}
+        {columnHeads}
       </div>
       <div className={fng.axisCaption({ className: "mt-2" })}>{columnsCaption}</div>
     </div>

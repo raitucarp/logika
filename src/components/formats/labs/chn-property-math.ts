@@ -4,38 +4,38 @@ import { compose, type ChainSets } from "./chn-chain-math";
 
 /** The kinds of f, g and of their composite g ∘ f. */
 export interface ChainKinds {
-  f: KindVerdict;
-  g: KindVerdict;
-  gf: KindVerdict;
+  readonly f: KindVerdict;
+  readonly g: KindVerdict;
+  readonly gf: KindVerdict;
 }
 
-export const chainKinds = (sets: ChainSets, f: Assignment, g: Assignment): ChainKinds => ({
-  f: classify(sets.a, sets.b, f),
-  g: classify(sets.b, sets.c, g),
-  gf: classify(sets.a, sets.c, compose(sets.a, f, g)),
+export const chainKinds = ({ a, b, c }: ChainSets, f: Assignment, g: Assignment): ChainKinds => ({
+  f: classify(a, b, f),
+  g: classify(b, c, g),
+  gf: classify(a, c, compose(a, f, g)),
 });
 
 /** Two members of A that g ∘ f sends to one z; `atF` says whether f had already merged them. */
 export interface CollisionWitness {
-  x: string;
-  x2: string;
-  y: string;
-  y2: string;
-  z: string;
-  atF: boolean;
+  readonly x: string;
+  readonly x2: string;
+  readonly y: string;
+  readonly y2: string;
+  readonly z: string;
+  readonly isAtF: boolean;
 }
 
 export function collisionWitness(kinds: ChainKinds, f: Assignment): CollisionWitness | null {
   const shared = kinds.gf.shared[0];
   if (!shared) return null;
   const [x, x2] = shared.dancers;
-  return { x, x2, y: f[x], y2: f[x2], z: shared.mat, atF: f[x] === f[x2] };
+  return { x, x2, y: f[x], y2: f[x2], z: shared.mat, isAtF: f[x] === f[x2] };
 }
 
 /** A member z of C that g ∘ f misses, and the members of B that g sends to z (none: g already misses it). */
 export interface MissWitness {
-  z: string;
-  ys: string[];
+  readonly z: string;
+  readonly ys: string[];
 }
 
 export function missWitness(sets: ChainSets, kinds: ChainKinds, g: Assignment): MissWitness | null {
@@ -45,14 +45,14 @@ export function missWitness(sets: ChainSets, kinds: ChainKinds, g: Assignment): 
 }
 
 /** The three rules of the bench: which hypotheses hold, and the conclusion they promise. */
-export const ruleStatus = (kinds: ChainKinds) => ({
-  injective: { active: kinds.f.injective && kinds.g.injective, holds: kinds.gf.injective },
-  surjective: { active: kinds.f.surjective && kinds.g.surjective, holds: kinds.gf.surjective },
-  bijective: { active: kinds.f.bijective && kinds.g.bijective, holds: kinds.gf.bijective },
+export const ruleStatus = ({ f, g, gf }: ChainKinds) => ({
+  injective: { isActive: f.isInjective && g.isInjective, isHolding: gf.isInjective },
+  surjective: { isActive: f.isSurjective && g.isSurjective, isHolding: gf.isSurjective },
+  bijective: { isActive: f.isBijective && g.isBijective, isHolding: gf.isBijective },
 });
 
 /** g ∘ f injective while g is not; g ∘ f surjective while f is not. */
-export const looseness = (kinds: ChainKinds) => ({
-  looseG: kinds.gf.injective && !kinds.g.injective,
-  looseF: kinds.gf.surjective && !kinds.f.surjective,
+export const looseness = ({ gf, g, f }: ChainKinds) => ({
+  isGLoose: gf.isInjective && !g.isInjective,
+  isFLoose: gf.isSurjective && !f.isSurjective,
 });

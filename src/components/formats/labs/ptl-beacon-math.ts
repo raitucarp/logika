@@ -9,9 +9,9 @@ export type ExchangeTone = "idle" | "answered" | "dark" | "flicker";
  * The relation in the lighthouse: the book's lines, plus (when "serial" is on) the extra lines that give
  * every signal the book leaves dark a reply. Signals already answered keep their own replies.
  */
-export function relationOf(signals: string[], replies: string[], book: Entry[], fill: Entry[], serial: boolean): Entry[] {
+export function relationOf(signals: string[], replies: string[], book: Entry[], fill: Entry[], isSerial: boolean): Entry[] {
   const dark = readBook(signals, replies, book).dark;
-  const extra = serial ? filter(fill, (e) => includes(dark, e.x)) : [];
+  const extra = isSerial ? filter(fill, ({ x }) => includes(dark, x)) : [];
   return sortEntries(signals, replies, [...book, ...extra]);
 }
 
@@ -20,11 +20,11 @@ export const repliesBySignal = (signals: string[], replies: string[], relation: 
   fromPairs(map(signals, (x) => [x, repliesOf(replies, relation, x)]));
 
 /** The pairs lit so far: the lines of every signal that has flashed. */
-export const litPairs = (relation: Entry[], asked: string[]) => filter(relation, (e) => includes(asked, e.x));
+export const litPairs = (relation: Entry[], asked: string[]) => filter(relation, ({ x }) => includes(asked, x));
 
 export const toneOfExchange = (relation: Entry[], asked: string[], x: string): ExchangeTone =>
-  match({ asked: includes(asked, x), n: size(filter(relation, { x })) })
-    .with({ asked: false }, () => "idle" as const)
+  match({ isAsked: includes(asked, x), n: size(filter(relation, { x })) })
+    .with({ isAsked: false }, () => "idle" as const)
     .with({ n: 0 }, () => "dark" as const)
     .with({ n: 1 }, () => "answered" as const)
     .otherwise(() => "flicker" as const);

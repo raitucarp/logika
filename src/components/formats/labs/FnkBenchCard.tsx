@@ -15,12 +15,12 @@ import { prop } from "./PropertiesLabs.styles";
 import { fnk } from "./FunctionKindsLabs.styles";
 
 interface FnkBenchCardProps {
-  config: FnkBenchConfig;
-  dancers: FnkMember[];
-  mats: FnkMember[];
-  verdictCopy: FnkVerdictCopy;
+  readonly config: FnkBenchConfig;
+  readonly dancers: FnkMember[];
+  readonly mats: FnkMember[];
+  readonly verdictCopy: FnkVerdictCopy;
   /** KaTeX names of the domain and codomain. */
-  sets: { domain: string; codomain: string };
+  readonly sets: { domain: string; codomain: string };
 }
 
 /** Lab 1: draw a function from dancers to mats and watch the three lamps; roll up the empty mats to change only B. */
@@ -28,18 +28,40 @@ export function FnkBenchCard({ config, dancers, mats, verdictCopy, sets }: FnkBe
   const bench = useFnkBench({ dancers, mats }, config.presets);
   const { state } = bench;
   const range = rangeOf(state.dancers, state.mats, state.f);
-  const shown = state.rolled ? range : state.mats;
+  const shown = state.isRolled ? range : state.mats;
   const verdict = classify(state.dancers, shown, state.f);
-  const pick = (ids: string[], pool: FnkMember[]) => filter(pool, (m) => includes(ids, m.id));
+  const pick = (ids: string[], pool: FnkMember[]) => filter(pool, ({ id }) => includes(ids, id));
   const order = (ids: string[], pool: FnkMember[]) => map(ids, (id) => find(pool, { id }) ?? { id, name: id });
   const preset = find(config.presets, { id: state.presetId ?? "" });
   const letter = { f: preset?.fn ?? config.freeLetter };
   const valuesTex = map(state.dancers, (d) => `${letter.f}(${d}) = ${state.f[d]}`).join(",\\; ");
 
-  const stepper = (label: string, onClick: () => void, disabled: boolean) => (
-    <button type="button" onClick={onClick} disabled={disabled} className={fnk.stepper()}>{label}</button>
+  const stepper = (label: string, onClick: () => void, isDisabled: boolean) => (
+    <button type="button" onClick={onClick} disabled={isDisabled} className={fnk.stepper()}>{label}</button>
   );
 
+  const presetButtons = map(config.presets, ({ id, label }) => {
+    const loadThisPreset = () => bench.loadPreset(id);
+    return (
+      <button key={id} type="button" onClick={loadThisPreset} className={lab.toggle({ active: state.presetId === id, shape: "pill" })}>
+        {label}
+      </button>
+    );
+  });
+  const presetNote = preset ? <p className={prop.note()}><RichMathText text={preset.note} /></p> : null;
+  const rolledMats = state.isRolled ? pick(difference(state.mats, range), mats) : [];
+  const graphHint = state.selected ? fill(config.selectedTemplate, { name: nameOf(dancers, state.selected) }) : config.pickHint;
+  const codomainTabs = map([false, true], (isRolled) => {
+    const switchCodomain = () => bench.setRolled(isRolled);
+    const codomainLabel = isRolled ? config.rangeCodomainLabel : config.fullCodomainLabel;
+    return (
+      <button key={String(isRolled)} type="button" onClick={switchCodomain} className={lab.segmentItem({ active: state.isRolled === isRolled })}>
+        <RichMathText text={codomainLabel} />
+      </button>
+    );
+  });
+  const functionTex = fill(state.isRolled ? config.rangeFunctionTex : config.functionTex, letter);
+  const rangeNote = state.isRolled ? <p className={prop.note()}><RichMathText text={config.rangeNote} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -50,13 +72,9 @@ export function FnkBenchCard({ config, dancers, mats, verdictCopy, sets }: FnkBe
 
       <div className={prop.row()}>
         <span className={lab.label()}>{config.presetsLabel}</span>
-        {map(config.presets, (p) => (
-          <button key={p.id} type="button" onClick={() => bench.loadPreset(p.id)} className={lab.toggle({ active: state.presetId === p.id, shape: "pill" })}>
-            {p.label}
-          </button>
-        ))}
+        {presetButtons}
       </div>
-      {preset && <p className={prop.note()}><RichMathText text={preset.note} /></p>}
+      {presetNote}
 
       <div className={prop.layout()}>
         <div className={prop.panel()}>
@@ -64,14 +82,14 @@ export function FnkBenchCard({ config, dancers, mats, verdictCopy, sets }: FnkBe
             <span className={lab.label()}>{config.sizeLabel}</span>
             {stepper(config.removeDancerLabel, bench.removeDancer, state.dancers.length <= 1)}
             {stepper(config.addDancerLabel, bench.addDancer, !bench.canAddDancer)}
-            {stepper(config.removeMatLabel, bench.removeMat, state.rolled || state.mats.length <= 1)}
+            {stepper(config.removeMatLabel, bench.removeMat, state.isRolled || state.mats.length <= 1)}
             {stepper(config.addMatLabel, bench.addMat, !bench.canAddMat)}
           </div>
           <div className={prop.graphFrame()}>
             <FnkArrowDiagram
               dancers={order(state.dancers, dancers)}
               mats={order(shown, mats)}
-              rolled={state.rolled ? pick(difference(state.mats, range), mats) : []}
+              rolled={rolledMats}
               f={state.f}
               verdict={verdict}
               domainLabel={config.domainLabel}
@@ -81,7 +99,7 @@ export function FnkBenchCard({ config, dancers, mats, verdictCopy, sets }: FnkBe
               onMat={bench.clickMat}
             />
             <p className={prop.graphHint()}>
-              {state.selected ? fill(config.selectedTemplate, { name: nameOf(dancers, state.selected) }) : config.pickHint}
+              {graphHint}
             </p>
           </div>
         </div>
@@ -90,20 +108,16 @@ export function FnkBenchCard({ config, dancers, mats, verdictCopy, sets }: FnkBe
           <div className={prop.row()}>
             <span className={lab.label()}>{config.codomainModeLabel}</span>
             <div className={lab.segment()}>
-              {map([false, true], (rolled) => (
-                <button key={String(rolled)} type="button" onClick={() => bench.setRolled(rolled)} className={lab.segmentItem({ active: state.rolled === rolled })}>
-                  <RichMathText text={rolled ? config.rangeCodomainLabel : config.fullCodomainLabel} />
-                </button>
-              ))}
+              {codomainTabs}
             </div>
           </div>
           <div className={fnk.texBox()}>
-            <div><MathTex tex={fill(state.rolled ? config.rangeFunctionTex : config.functionTex, letter)} /></div>
+            <div><MathTex tex={functionTex} /></div>
             <div><MathTex tex={`${sets.domain} = ${setTex(state.dancers)},\\quad ${sets.codomain} = ${setTex(state.mats)}`} /></div>
             <div><MathTex tex={valuesTex} /></div>
             <div><MathTex tex={`${fill(config.rangeTex, letter)} = ${setTex(range)}`} /></div>
           </div>
-          {state.rolled && <p className={prop.note()}><RichMathText text={config.rangeNote} /></p>}
+          {rangeNote}
           <FnkLampPanel verdict={verdict} copy={verdictCopy} dancers={dancers} mats={mats} letter={letter.f} />
         </div>
       </div>

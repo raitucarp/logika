@@ -1,8 +1,8 @@
 import { times, zipObject } from "lodash-es";
 
 export interface MapPt {
-  x: number;
-  y: number;
+  readonly x: number;
+  readonly y: number;
 }
 
 /** Frame of the two-oval arrow diagram (SVG user units): daerah asal left, daerah kawan right. */
@@ -28,11 +28,11 @@ export function mapArrowPath(p: MapPt, q: MapPt, rp: number, rq: number) {
   const bow = 14;
   const cx = (p.x + q.x) / 2 + uy * bow;
   const cy = (p.y + q.y) / 2 - ux * bow;
-  const toward = (from: MapPt, r: number) => {
-    const vx = cx - from.x;
-    const vy = cy - from.y;
+  const toward = ({ x, y }: MapPt, r: number) => {
+    const vx = cx - x;
+    const vy = cy - y;
     const l = Math.hypot(vx, vy) || 1;
-    return { x: from.x + (vx / l) * r, y: from.y + (vy / l) * r };
+    return { x: x + (vx / l) * r, y: y + (vy / l) * r };
   };
   const s = toward(p, rp + 1);
   const e = toward(q, rq + 4);

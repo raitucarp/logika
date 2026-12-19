@@ -13,9 +13,9 @@ import { lab } from "./lab.styles";
 import { fng } from "./FunctionGraphsLabs.styles";
 
 interface FngFrame3DCardProps {
-  config: FngFrameConfig;
-  domain: FngMember[];
-  codomain: FngMember[];
+  readonly config: FngFrameConfig;
+  readonly domain: FngMember[];
+  readonly codomain: FngMember[];
 }
 
 const countTone = (n: number) =>
@@ -28,7 +28,7 @@ const countTone = (n: number) =>
 export function FngFrame3DCard({ config, domain, codomain }: FngFrame3DCardProps) {
   const [patternId, setPatternId] = useState(config.patterns[0]?.id ?? "");
   const [dots, setDots] = useState<Dot[]>(() => toDots(config.patterns[0]?.dots ?? []));
-  const [light, setLight] = useState(false);
+  const [isLightOn, setLight] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
 
   const domainIds = useMemo(() => map(domain, "id"), [domain]);
@@ -36,15 +36,15 @@ export function FngFrame3DCard({ config, domain, codomain }: FngFrame3DCardProps
   const counts = columnCounts(domainIds, dots);
   const check = checkFunctional(domainIds, rowIds, dots);
   const view = useMemo(
-    () => ({ dots: new Set(map(dots, dotKey)), light, focus, counts: fromPairs(map(columnCounts(domainIds, dots), (c) => [c.x, c.n])) }),
-    [dots, light, focus, domainIds]
+    () => ({ dots: new Set(map(dots, dotKey)), isLightOn, focus, counts: fromPairs(map(columnCounts(domainIds, dots), ({ x, n }) => [x, n])) }),
+    [dots, isLightOn, focus, domainIds]
   );
   const pattern = find(config.patterns, { id: patternId });
   const tagOf = (n: number) => ({ none: config.noneTag, one: config.oneTag, many: config.manyTag })[countTone(n)];
 
-  const verdict = match({ light, ok: check.isFunction })
-    .with({ light: false }, () => config.darkNote)
-    .with({ ok: true }, () => config.verdictYes)
+  const verdict = match({ isLightOn, isOk: check.isFunction })
+    .with({ isLightOn: false }, () => config.darkNote)
+    .with({ isOk: true }, () => config.verdictYes)
     .otherwise(() => config.verdictNo);
 
   const choose = (id: string) => {
@@ -58,6 +58,31 @@ export function FngFrame3DCard({ config, domain, codomain }: FngFrame3DCardProps
     setFocus(key);
   };
 
+  const patternButtons = map(config.patterns, ({ id, label }) => {
+    const choosePattern = () => choose(id);
+    return (
+      <button key={id} type="button" onClick={choosePattern} className={lab.toggle({ active: id === patternId })}>
+        <RichMathText text={label} />
+      </button>
+    );
+  });
+  const toggleLight = () => setLight((wasLightOn) => !wasLightOn);
+  const lightIcon = isLightOn ? <LightbulbOff className="mr-1 inline h-3.5 w-3.5" /> : <Lightbulb className="mr-1 inline h-3.5 w-3.5" />;
+  const lightLabel = isLightOn ? config.lightOffLabel : config.lightOnLabel;
+  const patternNote = pattern ? <p className={fng.note()}><RichMathText text={pattern.note} /></p> : null;
+  const pickedTag = focus ? `${config.pickedPrefix} ⟨${split(focus, ">").join(", ")}⟩` : null;
+  const columnChips = map(counts, ({ x, n }) => {
+    const chipClassName = fng.columnChip({ tone: isLightOn ? countTone(n) : "idle" });
+    const countTag = isLightOn ? <span className={fng.columnTag()}>{tagOf(n)}</span> : null;
+    return (
+      <div key={x} className={chipClassName}>
+        <RichMathText text={fillSlots(config.columnTemplate, { x, name: find(domain, { id: x })?.name ?? x, n: String(n) })} />
+        {countTag}
+      </div>
+    );
+  });
+  const verdictClassName = isLightOn ? fng.verdict({ ok: check.isFunction }) : fng.note();
+  const lightNote = isLightOn ? <p className={fng.note()}><RichMathText text={config.lightNote} /></p> : null;
   return (
     <section className={surface({ padding: "lg", className: "space-y-5" })}>
       <div>
@@ -68,41 +93,32 @@ export function FngFrame3DCard({ config, domain, codomain }: FngFrame3DCardProps
 
       <div className={fng.row()}>
         <span className={lab.label()}>{config.patternsLabel}</span>
-        {map(config.patterns, (p) => (
-          <button key={p.id} type="button" onClick={() => choose(p.id)} className={lab.toggle({ active: p.id === patternId })}>
-            <RichMathText text={p.label} />
-          </button>
-        ))}
-        <button type="button" onClick={() => setLight((l) => !l)} className={lab.toggle({ active: light, outlined: true })}>
-          {light ? <LightbulbOff className="mr-1 inline h-3.5 w-3.5" /> : <Lightbulb className="mr-1 inline h-3.5 w-3.5" />}
-          {light ? config.lightOffLabel : config.lightOnLabel}
+        {patternButtons}
+        <button type="button" onClick={toggleLight} className={lab.toggle({ active: isLightOn, outlined: true })}>
+          {lightIcon}
+          {lightLabel}
         </button>
       </div>
-      {pattern && <p className={fng.note()}><RichMathText text={pattern.note} /></p>}
+      {patternNote}
 
       <FngFrame3D
         domain={domain}
         codomain={codomain}
         view={view}
         hint={config.stageHint}
-        tag={focus ? `${config.pickedPrefix} ⟨${split(focus, ">").join(", ")}⟩` : null}
+        tag={pickedTag}
         onPick={pick}
       />
 
       <div className="space-y-2">
         <span className={lab.label({ size: "xs", caps: true })}>{config.columnsLabel}</span>
         <div className={fng.columnList()}>
-          {map(counts, (c) => (
-            <div key={c.x} className={fng.columnChip({ tone: light ? countTone(c.n) : "idle" })}>
-              <RichMathText text={fillSlots(config.columnTemplate, { x: c.x, name: find(domain, { id: c.x })?.name ?? c.x, n: String(c.n) })} />
-              {light && <span className={fng.columnTag()}>{tagOf(c.n)}</span>}
-            </div>
-          ))}
+          {columnChips}
         </div>
-        <p className={light ? fng.verdict({ ok: check.isFunction }) : fng.note()}>
+        <p className={verdictClassName}>
           <RichMathText text={verdict} />
         </p>
-        {light && <p className={fng.note()}><RichMathText text={config.lightNote} /></p>}
+        {lightNote}
       </div>
     </section>
   );

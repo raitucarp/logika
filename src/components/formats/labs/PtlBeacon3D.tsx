@@ -11,12 +11,12 @@ import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { lab } from "./lab.styles";
 
 interface PtlBeacon3DProps {
-  signals: PtlSignal[];
-  replies: PtlReply[];
-  view: BeaconView;
-  hint: string;
-  tag: string | null;
-  onPick: (x: string) => void;
+  readonly signals: PtlSignal[];
+  readonly replies: PtlReply[];
+  readonly view: BeaconView;
+  readonly hint: string;
+  readonly tag: string | null;
+  readonly onPick: (x: string) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
@@ -33,7 +33,7 @@ export function PtlBeacon3D({ signals, replies, view, hint, tag, onPick }: PtlBe
   useEffect(() => { viewRef.current = view; }, [view]);
   useEffect(() => { onPickRef.current = onPick; }, [onPick]);
 
-  const sig = `${join(map(signals, (s) => `${s.id}:${s.color}`), ",")}|${join(map(replies, (r) => `${r.id}:${r.pattern}`), ",")}`;
+  const sig = `${join(map(signals, ({ id, color }) => `${id}:${color}`), ",")}|${join(map(replies, ({ id, pattern }) => `${id}:${pattern}`), ",")}`;
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -43,7 +43,7 @@ export function PtlBeacon3D({ signals, replies, view, hint, tag, onPick }: PtlBe
         camera,
         targets: map(rigRef.current.boats, "hit"),
         state: orbitRef.current,
-        readKey: (obj: THREE.Object3D) => (typeof obj.userData.key === "string" ? (obj.userData.key as string) : null),
+        readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "string" ? key : null),
         onHover: () => undefined,
         onPick: (key) => onPickRef.current(key),
       });
@@ -63,6 +63,7 @@ export function PtlBeacon3D({ signals, replies, view, hint, tag, onPick }: PtlBe
     stepBeacon(rigRef.current, viewRef.current, elapsed);
   }, []);
 
+  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
@@ -77,7 +78,7 @@ export function PtlBeacon3D({ signals, replies, view, hint, tag, onPick }: PtlBe
       />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        {tag !== null && <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span>}
+        {tagCaption}
       </div>
     </div>
   );

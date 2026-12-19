@@ -10,29 +10,29 @@ export const HEM = 0.22;
 export const BASE_Y = 0.95;
 
 export interface CellRig {
-  key: string;
-  x: string;
-  y: string;
-  hit: THREE.Mesh;
-  dot: THREE.Mesh;
+  readonly key: string;
+  readonly x: string;
+  readonly y: string;
+  readonly hit: THREE.Mesh;
+  readonly dot: THREE.Mesh;
   /** Eased dot size 0 → 1. */
   s: number;
 }
 
 export interface ColumnRig {
-  x: string;
-  tag: THREE.Mesh;
-  mat: THREE.MeshStandardMaterial;
+  readonly x: string;
+  readonly tag: THREE.Mesh;
+  readonly mat: THREE.MeshStandardMaterial;
   /** Eased tag size 0 → 1 (shown only in the light test). */
   s: number;
 }
 
 export interface ClothRig {
-  cells: CellRig[];
-  columns: ColumnRig[];
-  clothMat: THREE.MeshStandardMaterial;
-  waxMat: THREE.MeshStandardMaterial;
-  width: number;
+  readonly cells: CellRig[];
+  readonly columns: ColumnRig[];
+  readonly clothMat: THREE.MeshStandardMaterial;
+  readonly waxMat: THREE.MeshStandardMaterial;
+  readonly width: number;
 }
 
 export const cellX = (cols: number, i: number) => (i - (cols - 1) / 2) * CELL;
@@ -98,9 +98,9 @@ export function buildCloth(root: THREE.Group, domain: FngMember[], codomain: Fng
   const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
   const hitGeo = new THREE.PlaneGeometry(CELL * 0.94, CELL * 0.94);
   const dotGeo = new THREE.CylinderGeometry(0.11, 0.12, 0.04, 24);
-  const cells = flatMap(domain, (dx, i) =>
+  const cells = flatMap(domain, ({ id }, i) =>
     map(codomain, (cy, j) => {
-      const key = `${dx.id}>${cy.id}`;
+      const key = `${id}>${cy.id}`;
       const hit = new THREE.Mesh(hitGeo, hitMat);
       hit.position.set(cellX(cols, i), cellY(j), 0.02);
       hit.userData.key = key;
@@ -109,24 +109,24 @@ export function buildCloth(root: THREE.Group, domain: FngMember[], codomain: Fng
       dot.position.set(cellX(cols, i), cellY(j), 0.025);
       dot.scale.setScalar(0.001);
       root.add(hit, dot);
-      return { key, x: dx.id, y: cy.id, hit, dot, s: 0 };
+      return { key, x: id, y: cy.id, hit, dot, s: 0 };
     })
   );
 
   const tagGeo = new THREE.BoxGeometry(CELL * 0.7, 0.12, 0.12);
-  const columns = map(domain, (dx, i) => {
+  const columns = map(domain, ({ id }, i) => {
     const mat = new THREE.MeshStandardMaterial({ color: 0x2bb3a3, roughness: 0.4, emissive: 0x2bb3a3, emissiveIntensity: 0.5 });
     const tag = new THREE.Mesh(tagGeo, mat);
     tag.position.set(cellX(cols, i), BASE_Y - CELL / 2 - HEM - 0.22, 0.08);
     tag.scale.setScalar(0.001);
-    const label = makeLabelSprite(dx.id, "#1f5c6e");
+    const label = makeLabelSprite(id, "#1f5c6e");
     label.scale.set(0.5, 0.25, 1);
     label.position.set(cellX(cols, i), BASE_Y - CELL / 2 - HEM - 0.48, 0.1);
     root.add(tag, label);
-    return { x: dx.id, tag, mat, s: 0 };
+    return { x: id, tag, mat, s: 0 };
   });
-  forEach(codomain, (cy, j) => {
-    const label = makeLabelSprite(cy.id, "#7a4a2a");
+  forEach(codomain, ({ id }, j) => {
+    const label = makeLabelSprite(id, "#7a4a2a");
     label.scale.set(0.5, 0.25, 1);
     label.position.set(-width / 2 - 0.34, cellY(j), 0.05);
     root.add(label);
