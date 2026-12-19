@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { motion, useMotionValue, useSpring, useScroll, useTransform } from "framer-motion";
+import { motion, useMotionValue, useSpring, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { ambientBackdrop as s } from "./AmbientBackdrop.styles";
 
 /**
@@ -18,6 +19,14 @@ const SCROLL_RANGE = [0, 1];
 const TOP_ORB_DRIFT = [0, -140];
 const BOTTOM_ORB_DRIFT = [0, 120];
 const PASSIVE_LISTENER = { passive: true };
+
+const CLASS_NAMES = {
+  topOrb: s.orb({ place: "top" }),
+  bottomOrb: s.orb({ place: "bottom" }),
+  topRightGlow: s.glow({ at: "topRight" }),
+  topLeftGlow: s.glow({ at: "topLeft" }),
+  bottomGlow: s.glow({ at: "bottom" }),
+} as const;
 
 /** A spotlight position that eases after the pointer. */
 function usePointerSpotlight() {
@@ -38,38 +47,52 @@ function usePointerSpotlight() {
   return { spotlightX, spotlightY };
 }
 
-export function AmbientBackdrop() {
-  const { spotlightX, spotlightY } = usePointerSpotlight();
-  const { scrollYProgress } = useScroll();
-  const orbTopY = useTransform(scrollYProgress, SCROLL_RANGE, TOP_ORB_DRIFT);
-  const orbBottomY = useTransform(scrollYProgress, SCROLL_RANGE, BOTTOM_ORB_DRIFT);
-  const progressScaleX = useSpring(scrollYProgress, PROGRESS_SPRING);
-  const progressStyle = { scaleX: progressScaleX };
-  const topOrbStyle = { y: orbTopY };
-  const bottomOrbStyle = { y: orbBottomY };
-  const spotlightStyle = { left: spotlightX, top: spotlightY };
+interface ScrollLinkedProps {
+  readonly scrollYProgress: MotionValue<number>;
+}
 
+/** The hairline at the very top that fills as the page scrolls. */
+function ScrollProgress({ scrollYProgress }: ScrollLinkedProps) {
+  const scaleX = useSpring(scrollYProgress, PROGRESS_SPRING);
+  const progressStyle = { scaleX };
+  return <motion.div aria-hidden={IS_HIDDEN_FROM_READERS} className={s.progress()} style={progressStyle} />;
+}
+
+/** Soft coloured glows that drift slowly against the scroll. */
+function GradientOrbs({ scrollYProgress }: ScrollLinkedProps) {
+  const topOrbY = useTransform(scrollYProgress, SCROLL_RANGE, TOP_ORB_DRIFT);
+  const bottomOrbY = useTransform(scrollYProgress, SCROLL_RANGE, BOTTOM_ORB_DRIFT);
+  const topOrbStyle = { y: topOrbY };
+  const bottomOrbStyle = { y: bottomOrbY };
   return (
     <>
-      {/* Ultra-slim Scroll Progress Hairline at very top */}
-      <motion.div aria-hidden="true" className={s.progress()} style={progressStyle} />
+      <motion.div style={topOrbStyle} className={CLASS_NAMES.topOrb}>
+        <div className={CLASS_NAMES.topRightGlow} />
+        <div className={CLASS_NAMES.topLeftGlow} />
+      </motion.div>
+      <motion.div style={bottomOrbStyle} className={CLASS_NAMES.bottomOrb}>
+        <div className={CLASS_NAMES.bottomGlow} />
+      </motion.div>
+    </>
+  );
+}
 
-      {/* Fixed Atmospheric Backdrop Layer */}
-      <div aria-hidden="true" className={s.layer()}>
-        {/* 1. Ultra-Fine Editorial Grid across entire page */}
+/** The light that follows the pointer across the grid. */
+function PointerSpotlight() {
+  const { spotlightX: left, spotlightY: top } = usePointerSpotlight();
+  const spotlightStyle = { left, top };
+  return <motion.div className={s.spotlight()} style={spotlightStyle} />;
+}
+
+export function AmbientBackdrop() {
+  const { scrollYProgress } = useScroll();
+  return (
+    <>
+      <ScrollProgress scrollYProgress={scrollYProgress} />
+      <div aria-hidden={IS_HIDDEN_FROM_READERS} className={s.layer()}>
         <div className={s.grid()} />
-
-        {/* 2. Scroll-Parallax Ambient Gradient Orbs */}
-        <motion.div style={topOrbStyle} className={s.orb({ place: "top" })}>
-          <div className={s.glow({ at: "topRight" })} />
-          <div className={s.glow({ at: "topLeft" })} />
-        </motion.div>
-        <motion.div style={bottomOrbStyle} className={s.orb({ place: "bottom" })}>
-          <div className={s.glow({ at: "bottom" })} />
-        </motion.div>
-
-        {/* 3. Interactive Mouse-Follow Soft Spotlight Aura */}
-        <motion.div className={s.spotlight()} style={spotlightStyle} />
+        <GradientOrbs scrollYProgress={scrollYProgress} />
+        <PointerSpotlight />
       </div>
     </>
   );

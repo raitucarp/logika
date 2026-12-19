@@ -15,6 +15,12 @@ import { formatNav as s } from "./FormatNavBar.styles";
 
 const { prevLabel, topicPageLabel, tocLabel, nextLabel, topicDoneLabel, backToMapLabel } = navCopy.formatNav;
 const MAP_URL = "/peta/";
+const SECONDARY_ARROW_CLASS_NAME = s.arrow({ tone: "secondary" });
+const CARD_TEXT_CLASS_NAME = "min-w-0";
+const TOC_LABEL_CLASS_NAME = "text-xs font-semibold";
+/** The card after the topic link sits at the bar's far end. */
+const IS_PREVIOUS_AT_END = false;
+const IS_NEXT_AT_END = true;
 
 interface NavCardProps {
   readonly href: string;
@@ -32,7 +38,7 @@ function NavCard({ href, kicker, title, icon, isEnd }: NavCardProps) {
   return (
     <AppLink href={href} className={cardClassName}>
       {leadingIcon}
-      <div className="min-w-0">
+      <div className={CARD_TEXT_CLASS_NAME}>
         <div className={s.kicker()}>{kicker}</div>
         <div className={s.title()}>{title}</div>
       </div>
@@ -40,6 +46,20 @@ function NavCard({ href, kicker, title, icon, isEnd }: NavCardProps) {
     </AppLink>
   );
 }
+
+interface TopicTocLinkProps {
+  readonly topicUrl: string;
+  readonly topicTitle: string;
+}
+
+/** The middle of the bar: back to the topic's own page. */
+const TopicTocLink = ({ topicUrl, topicTitle }: TopicTocLinkProps) => (
+  <AppLink href={topicUrl} className={s.toc()}>
+    <PiSquaresFourDuotone className={s.tocIcon()} />
+    <span className={TOC_LABEL_CLASS_NAME}>{tocLabel}</span>
+    <span className={s.tocSub()}>{topicTitle}</span>
+  </AppLink>
+);
 
 interface FormatNavBarProps {
   readonly section: SectionNode;
@@ -63,7 +83,7 @@ export function FormatNavBar({ section, formatSlug }: FormatNavBarProps) {
       href: topicUrl,
       kicker: topicPageLabel,
       title: shortTitle,
-      icon: <PiSquaresFourDuotone className={s.arrow({ tone: "secondary" })} />,
+      icon: <PiSquaresFourDuotone className={SECONDARY_ARROW_CLASS_NAME} />,
     }));
   const nextCard = match(next)
     .with(P.nonNullable, ({ slug, title }) => ({
@@ -76,20 +96,14 @@ export function FormatNavBar({ section, formatSlug }: FormatNavBarProps) {
       href: MAP_URL,
       kicker: topicDoneLabel,
       title: backToMapLabel,
-      icon: <PiArrowRightBold className={s.arrow({ tone: "secondary" })} />,
+      icon: <PiArrowRightBold className={SECONDARY_ARROW_CLASS_NAME} />,
     }));
 
   return (
     <div className={s.grid()}>
-      <NavCard {...previousCard} isEnd={false} />
-
-      <AppLink href={topicUrl} className={s.toc()}>
-        <PiSquaresFourDuotone className={s.tocIcon()} />
-        <span className="text-xs font-semibold">{tocLabel}</span>
-        <span className={s.tocSub()}>{shortTitle}</span>
-      </AppLink>
-
-      <NavCard {...nextCard} isEnd />
+      <NavCard {...previousCard} isEnd={IS_PREVIOUS_AT_END} />
+      <TopicTocLink topicUrl={topicUrl} topicTitle={shortTitle} />
+      <NavCard {...nextCard} isEnd={IS_NEXT_AT_END} />
     </div>
   );
 }

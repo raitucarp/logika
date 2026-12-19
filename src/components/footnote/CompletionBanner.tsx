@@ -6,6 +6,7 @@ import { PiCheckCircleFill } from "react-icons/pi";
 import { GiSparkles } from "react-icons/gi";
 import { match } from "ts-pattern";
 import { FORMAT_SEQUENCE, type FormatDefinition } from "@/data/catalog";
+import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { pill, surface, text } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
 import formatsUiCopy from "@/data/copy/formats-ui.json";
@@ -14,6 +15,10 @@ import { completionBanner as s } from "./CompletionBanner.styles";
 const { footnote } = formatsUiCopy;
 const CLAIM_HOVER = { scale: 1.03 };
 const CLAIM_TAP = { scale: 0.96 };
+
+const BANNER_CLASS_NAME = surface({ ambient: true, padding: "lg", className: s.layout() });
+const BADGE_CLASS_NAME = cn(pill({ tone: "gold" }), "gap-1.5");
+const DETAIL_CLASS_NAME = text({ leading: "none", className: "mt-1" });
 
 interface CompletionBannerProps {
   readonly currentFormat: FormatDefinition;
@@ -44,40 +49,54 @@ const bannerWordingOf = (isCompleted: boolean, points: number): BannerWording =>
     }))
     .exhaustive();
 
+interface BannerMessageProps {
+  readonly badgeLabel: string;
+  readonly heading: string;
+  readonly detail: string;
+}
+
+/** Which format this is, and where the reader stands with it. */
+const BannerMessage = ({ badgeLabel, heading, detail }: BannerMessageProps) => (
+  <div>
+    <span className={BADGE_CLASS_NAME}>
+      <GiSparkles className={ICON_SIZES.sm} />
+      {badgeLabel}
+    </span>
+    <h3 className={s.heading()}>{heading}</h3>
+    <p className={DETAIL_CLASS_NAME}>{detail}</p>
+  </div>
+);
+
+type ClaimButtonProps = Pick<CompletionBannerProps, "isCompleted" | "onClaimPoints"> & { readonly buttonLabel: string };
+
+/** Marks the format done; once claimed it stays still and cannot be pressed again. */
+function ClaimButton({ isCompleted, onClaimPoints, buttonLabel }: ClaimButtonProps) {
+  const claimClassName = s.claim({ completed: isCompleted });
+  const claimHover = isCompleted ? undefined : CLAIM_HOVER;
+  const claimTap = isCompleted ? undefined : CLAIM_TAP;
+  return (
+    <motion.button
+      type={BUTTON_TYPE}
+      whileHover={claimHover}
+      whileTap={claimTap}
+      onClick={onClaimPoints}
+      disabled={isCompleted}
+      className={claimClassName}
+    >
+      <PiCheckCircleFill className={ICON_SIZES.md} />
+      {buttonLabel}
+    </motion.button>
+  );
+}
+
 export function CompletionBanner({ currentFormat, points, isCompleted, onClaimPoints }: CompletionBannerProps) {
   const { index: formatNumber, title: formatTitle } = currentFormat;
   const { heading, detail, buttonLabel } = bannerWordingOf(isCompleted, points);
   const badgeLabel = `${footnote.badgePrefix} ${formatNumber} ${footnote.badgeMiddle} ${FORMAT_SEQUENCE.length} · ${formatTitle}`;
-  const bannerClassName = surface({ ambient: true, padding: "lg", className: s.layout() });
-  const badgeClassName = cn(pill({ tone: "gold" }), "gap-1.5");
-  const detailClassName = text({ leading: "none", className: "mt-1" });
-  const claimClassName = s.claim({ completed: isCompleted });
-  /** A claimed button stays still. */
-  const claimHover = isCompleted ? undefined : CLAIM_HOVER;
-  const claimTap = isCompleted ? undefined : CLAIM_TAP;
-
   return (
-    <div className={bannerClassName}>
-      <div>
-        <span className={badgeClassName}>
-          <GiSparkles className="h-3.5 w-3.5" />
-          {badgeLabel}
-        </span>
-        <h3 className={s.heading()}>{heading}</h3>
-        <p className={detailClassName}>{detail}</p>
-      </div>
-
-      <motion.button
-        type="button"
-        whileHover={claimHover}
-        whileTap={claimTap}
-        onClick={onClaimPoints}
-        disabled={isCompleted}
-        className={claimClassName}
-      >
-        <PiCheckCircleFill className="h-4 w-4" />
-        {buttonLabel}
-      </motion.button>
+    <div className={BANNER_CLASS_NAME}>
+      <BannerMessage badgeLabel={badgeLabel} heading={heading} detail={detail} />
+      <ClaimButton isCompleted={isCompleted} onClaimPoints={onClaimPoints} buttonLabel={buttonLabel} />
     </div>
   );
 }

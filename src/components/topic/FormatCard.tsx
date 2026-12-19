@@ -6,6 +6,7 @@ import { GiSparkles } from "react-icons/gi";
 import { PiCheckCircleFill } from "react-icons/pi";
 import { getSectionUrl, type FormatDefinition, type SectionNode } from "@/data/catalog";
 import { formatPoints } from "@/lib/gamification";
+import { ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { cardFooter, coverImage, heading } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
@@ -20,12 +21,19 @@ const CARD_SPRING = { type: "spring", stiffness: 320, damping: 24 } as const;
 const DEFAULT_OBJECT_POSITION = "object-center";
 const INDEX_DIGITS = 2;
 
+const CLASS_NAMES = {
+  formatIcon: "h-3.5 w-3.5 text-amber-300",
+  title: heading({ level: "sm", className: "leading-snug" }),
+  footer: cn(cardFooter({ size: "sm" }), "text-[12px]"),
+  minutes: "text-ink-muted",
+} as const;
+
 /** A tick on the picture once the format is done. */
 function DoneBadge({ isDone }: { readonly isDone: boolean }) {
   if (!isDone) return null;
   return (
     <div className={s.doneBadge()}>
-      <PiCheckCircleFill className="h-4 w-4" />
+      <PiCheckCircleFill className={ICON_SIZES.md} />
     </div>
   );
 }
@@ -44,48 +52,66 @@ export interface FormatCardProps {
   readonly ownCard?: TopicCard;
 }
 
-/** One format on a topic's contents page: picture, number, title, and the points and minutes it takes. */
-export function FormatCard({ section, format, isDone, ownCard }: FormatCardProps) {
-  const { slug, title, description, index, minutes, gradient } = format;
-  const { id: sectionId, title: sectionTitle } = section;
+/** The format's picture with its number, and a tick once done. */
+function FormatCardMedia({ section, format, isDone }: Omit<FormatCardProps, "ownCard">) {
+  const { slug, title, index } = format;
   const FormatIcon = FORMAT_ICONS[slug];
-  const formatUrl = getSectionUrl(section, slug);
   const cardImage = getFormatCardImage(section, slug);
-  const imageAlt = `${title} — ${sectionTitle}`;
+  const imageAlt = `${title} — ${section.title}`;
   const imageClassName = coverImage({ className: FORMAT_CARD_OBJECT_POS[slug] ?? DEFAULT_OBJECT_POSITION });
-  const cardClassName = s.card({ done: isDone, className: gradient });
-  const titleClassName = heading({ level: "sm", className: "leading-snug" });
-  const footerClassName = cn(cardFooter({ size: "sm" }), "text-[12px]");
   const formatNumber = String(index).padStart(INDEX_DIGITS, "0");
-  const pointsLine = `+${formatPoints(sectionId, slug)} ${pointsUnit}`;
+  return (
+    <div className={s.media()}>
+      <img src={cardImage} alt={imageAlt} className={imageClassName} />
+      <div className={s.scrim()} />
+      <div className={s.indexBadge()}>
+        <FormatIcon className={CLASS_NAMES.formatIcon} />
+        <span>{formatNumber}</span>
+      </div>
+      <DoneBadge isDone={isDone} />
+    </div>
+  );
+}
+
+/** What the format is worth and how long it takes. */
+function FormatCardFooter({ section, format }: Pick<FormatCardProps, "section" | "format">) {
+  const { slug, minutes } = format;
+  const pointsLine = `+${formatPoints(section.id, slug)} ${pointsUnit}`;
   const minutesLine = `~${minutes} ${minutesUnit}`;
+  return (
+    <div className={CLASS_NAMES.footer}>
+      <span className={s.xp()}>
+        <GiSparkles className={ICON_SIZES.xs} /> {pointsLine}
+      </span>
+      <span className={CLASS_NAMES.minutes}>{minutesLine}</span>
+    </div>
+  );
+}
+
+function FormatCardText({ format, ownCard }: Pick<FormatCardProps, "format" | "ownCard">) {
+  const { title, description } = format;
   const shownTitle = ownCard?.title ?? title;
   const shownDescription = ownCard?.description ?? description;
+  return (
+    <div>
+      <OwnFormatLabel ownCard={ownCard} formatTitle={title} />
+      <h3 className={CLASS_NAMES.title}>{shownTitle}</h3>
+      <p className={s.description()}>{shownDescription}</p>
+    </div>
+  );
+}
 
+/** One format on a topic's contents page: picture, number, title, and the points and minutes it takes. */
+export function FormatCard({ section, format, isDone, ownCard }: FormatCardProps) {
+  const formatUrl = getSectionUrl(section, format.slug);
+  const cardClassName = s.card({ done: isDone, className: format.gradient });
   return (
     <motion.div whileHover={CARD_HOVER} transition={CARD_SPRING}>
       <AppLink href={formatUrl} className={cardClassName}>
-        <div className={s.media()}>
-          <img src={cardImage} alt={imageAlt} className={imageClassName} />
-          <div className={s.scrim()} />
-          <div className={s.indexBadge()}>
-            <FormatIcon className="h-3.5 w-3.5 text-amber-300" />
-            <span>{formatNumber}</span>
-          </div>
-          <DoneBadge isDone={isDone} />
-        </div>
+        <FormatCardMedia section={section} format={format} isDone={isDone} />
         <div className={s.body()}>
-          <div>
-            <OwnFormatLabel ownCard={ownCard} formatTitle={title} />
-            <h3 className={titleClassName}>{shownTitle}</h3>
-            <p className={s.description()}>{shownDescription}</p>
-          </div>
-          <div className={footerClassName}>
-            <span className={s.xp()}>
-              <GiSparkles className="h-3 w-3" /> {pointsLine}
-            </span>
-            <span className="text-ink-muted">{minutesLine}</span>
-          </div>
+          <FormatCardText format={format} ownCard={ownCard} />
+          <FormatCardFooter section={section} format={format} />
         </div>
       </AppLink>
     </motion.div>

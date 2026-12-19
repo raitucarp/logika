@@ -1,4 +1,5 @@
 import React from "react";
+import { LAZY_LOADING, NEW_TAB_LINK } from "@/components/ui/attributes";
 import navCopy from "@/data/copy/navigation.json";
 import { supportQr as s } from "./SupportQr.styles";
 
@@ -9,8 +10,8 @@ const QR_SIZE_PX = 290;
 export function SupportQr({ size = "sm" }: { readonly size?: "sm" | "lg" }) {
   const frameClassName = s.frame({ size });
   return (
-    <a href={supportUrl} target="_blank" rel="noreferrer" className={frameClassName}>
-      <img src={qrImage} alt={qrAlt} width={QR_SIZE_PX} height={QR_SIZE_PX} loading="lazy" className={s.image()} />
+    <a href={supportUrl} {...NEW_TAB_LINK} className={frameClassName}>
+      <img src={qrImage} alt={qrAlt} width={QR_SIZE_PX} height={QR_SIZE_PX} loading={LAZY_LOADING} className={s.image()} />
     </a>
   );
 }

@@ -13,6 +13,19 @@ const { rankBanner } = skilltreeCopy;
 const BREAKDOWN_KEYS = ["formats", "challenges", "stars", "bonuses"] as const;
 const STAT_TILE_CLASS_NAME = surface({ variant: "inset", radius: "2xl", padding: "sm", className: "text-center" });
 
+const CLASS_NAMES = {
+  root: surface({ ambient: true, padding: "lg", className: s.layout() }),
+  summary: "space-y-3 md:col-span-2",
+  rankRow: "flex flex-wrap items-center gap-2",
+  note: "text-xs text-ink-muted",
+  pointsRow: "flex items-baseline gap-3",
+  points: heading({ level: "display" }),
+  progress: "max-w-lg space-y-1.5",
+  tiles: "grid grid-cols-2 gap-3",
+  streakIcon: s.statIcon({ tone: "primary" }),
+  freezeIcon: s.statIcon({ tone: "secondary" }),
+} as const;
+
 /** Where the points came from; nothing until progress has loaded in the browser. */
 function PointsBreakdown({ gamification }: { readonly gamification: GamificationSnapshot }) {
   // Game stars live in local storage, so the split is only read once progress has loaded in the browser.
@@ -44,44 +57,61 @@ const StatTile = ({ icon, value, label }: StatTileProps) => (
   </div>
 );
 
-export function RankBanner({ gamification }: { readonly gamification: GamificationSnapshot }) {
-  const { totalXp, streakDays, streakFreezeAvailable } = gamification;
-  const { current: currentRank, next: nextRank, progressPct } = getRankForXp(totalXp);
-  const rankLine = `${rankBanner.rankPrefix} ${currentRank.emblem} · ${currentRank.title}`;
+type RankProgress = ReturnType<typeof getRankForXp>;
+
+const CurrentRank = ({ current: { emblem, title } }: Pick<RankProgress, "current">) => (
+  <div className={CLASS_NAMES.rankRow}>
+    <span className={s.rank()}>{`${rankBanner.rankPrefix} ${emblem} · ${title}`}</span>
+    <span className={CLASS_NAMES.note}>{rankBanner.autoSavedNote}</span>
+  </div>
+);
+
+const TotalPoints = ({ totalXp }: Pick<GamificationSnapshot, "totalXp">) => (
+  <div className={CLASS_NAMES.pointsRow}>
+    <span className={CLASS_NAMES.points}>{formatPointCount(totalXp)}</span>
+    <span className={s.pointsLabel()}>{rankBanner.totalPointsLabel}</span>
+  </div>
+);
+
+/** How far it is to the next rank, or that there is none left. */
+function NextRankProgress({ next: nextRank, progressPct }: Pick<RankProgress, "next" | "progressPct">) {
   const nextLine = `${rankBanner.nextPrefix} ${nextRank ? nextRank.title : rankBanner.maxRankTitle}`;
   const progressLine = `${progressPct}%`;
-  const totalPoints = formatPointCount(totalXp);
-  const bannerClassName = surface({ ambient: true, padding: "lg", className: s.layout() });
-  const streakIcon = <GiCampfire className={s.statIcon({ tone: "primary" })} />;
-  const freezeIcon = <GiShieldEchoes className={s.statIcon({ tone: "secondary" })} />;
+  return (
+    <div className={CLASS_NAMES.progress}>
+      <div className={s.progressRow()}>
+        <span>{nextLine}</span>
+        <span>{progressLine}</span>
+      </div>
+      <AlmanacProgress value={progressPct} />
+    </div>
+  );
+}
+
+function StreakTiles({ streakDays, streakFreezeAvailable }: Pick<GamificationSnapshot, "streakDays" | "streakFreezeAvailable">) {
+  const streakIcon = <GiCampfire className={CLASS_NAMES.streakIcon} />;
+  const freezeIcon = <GiShieldEchoes className={CLASS_NAMES.freezeIcon} />;
+  return (
+    <div className={CLASS_NAMES.tiles}>
+      <StatTile icon={streakIcon} value={streakDays} label={rankBanner.streakLabel} />
+      <StatTile icon={freezeIcon} value={streakFreezeAvailable} label={rankBanner.freezeLabel} />
+    </div>
+  );
+}
+
+export function RankBanner({ gamification }: { readonly gamification: GamificationSnapshot }) {
+  const { totalXp, streakDays, streakFreezeAvailable } = gamification;
+  const { current, next, progressPct } = getRankForXp(totalXp);
 
   return (
-    <div className={bannerClassName}>
-      <div className="space-y-3 md:col-span-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={s.rank()}>{rankLine}</span>
-          <span className="text-xs text-ink-muted">{rankBanner.autoSavedNote}</span>
-        </div>
-
-        <div className="flex items-baseline gap-3">
-          <span className={heading({ level: "display" })}>{totalPoints}</span>
-          <span className={s.pointsLabel()}>{rankBanner.totalPointsLabel}</span>
-        </div>
+    <div className={CLASS_NAMES.root}>
+      <div className={CLASS_NAMES.summary}>
+        <CurrentRank current={current} />
+        <TotalPoints totalXp={totalXp} />
         <PointsBreakdown gamification={gamification} />
-
-        <div className="max-w-lg space-y-1.5">
-          <div className={s.progressRow()}>
-            <span>{nextLine}</span>
-            <span>{progressLine}</span>
-          </div>
-          <AlmanacProgress value={progressPct} />
-        </div>
+        <NextRankProgress next={next} progressPct={progressPct} />
       </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <StatTile icon={streakIcon} value={streakDays} label={rankBanner.streakLabel} />
-        <StatTile icon={freezeIcon} value={streakFreezeAvailable} label={rankBanner.freezeLabel} />
-      </div>
+      <StreakTiles streakDays={streakDays} streakFreezeAvailable={streakFreezeAvailable} />
     </div>
   );
 }

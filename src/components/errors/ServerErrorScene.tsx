@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { button } from "@/components/ui/recipes";
 import errorsCopy from "@/data/copy/errors.json";
@@ -8,6 +9,10 @@ import { ErrorScene } from "./ErrorScene";
 import { errorScene as s } from "./ErrorScene.styles";
 
 const copy = errorsCopy.serverError;
+const { retryLabel, homeLabel } = copy;
+const HOME_URL = "/";
+const RETRY_CLASS_NAME = button({ variant: "primary", size: "mdPadded" });
+const HOME_CLASS_NAME = button({ variant: "outline", size: "mdPadded" });
 
 // Server errors arrive as an Error with a digest; a value thrown in the browser may be anything.
 const digestOf = (error: unknown) =>
@@ -25,26 +30,30 @@ function IncidentDigest({ digest }: { readonly digest: string | null }) {
   return <p className={s.digest()}>{digestLine}</p>;
 }
 
+interface RecoveryActionsProps {
+  readonly onRetry: () => void;
+}
+
+/** The two ways out: try the page again, or go home. */
+const RecoveryActions = ({ onRetry }: RecoveryActionsProps) => (
+  <>
+    <button type={BUTTON_TYPE} onClick={onRetry} className={RETRY_CLASS_NAME}>
+      {retryLabel}
+    </button>
+    <AppLink href={HOME_URL} className={HOME_CLASS_NAME}>
+      {homeLabel}
+    </AppLink>
+  </>
+);
+
 /** The 500 page, shared by the segment error boundary and the global one. */
 export function ServerErrorScene({ error, retry }: ServerErrorSceneProps) {
   useEffect(() => console.error(error), [error]);
   const digest = digestOf(error);
   const { code, eyebrow, formula, heading, lead, image, imageAlt, proofHeading, proof, proofConclusion } = copy;
-  const { retryLabel, homeLabel } = copy;
-  const retryClassName = button({ variant: "primary", size: "mdPadded" });
-  const homeClassName = button({ variant: "outline", size: "mdPadded" });
   const handleRetry = () => retry();
   const formulaLine = <span>{formula}</span>;
-  const sceneActions = (
-    <>
-      <button type="button" onClick={handleRetry} className={retryClassName}>
-        {retryLabel}
-      </button>
-      <AppLink href="/" className={homeClassName}>
-        {homeLabel}
-      </AppLink>
-    </>
-  );
+  const sceneActions = <RecoveryActions onRetry={handleRetry} />;
   const sceneCopy = { code, eyebrow, heading, lead, image, imageAlt, proofHeading, proof, proofConclusion };
 
   return (

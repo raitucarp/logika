@@ -3,7 +3,8 @@
 import React from "react";
 import { filter, map, range } from "lodash-es";
 import { grow } from "./prop-scene-kit";
-import { FieldSvg, HUE, TrailSvg, ZIG_VIEW } from "./zig-scene-kit";
+import { FieldSvg } from "./zig-field";
+import { HUE, TrailSvg, ZIG_VIEW } from "./zig-scene-kit";
 import { panText, walkOf, zigCode, zigPan } from "@/components/formats/labs/zig-math";
 import { FULL_SIZE, type ActProps } from "./stage-kit";
 

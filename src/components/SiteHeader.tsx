@@ -2,19 +2,18 @@
 
 import React, { useEffect, useState } from "react";
 import { useAtom } from "jotai";
-import { PiSlidersHorizontalDuotone, PiListBold } from "react-icons/pi";
 import { gamificationAtom, settingsDrawerOpenAtom, themeSettingsAtom, type ColorMode } from "@/store/atoms";
 import { getRankForXp } from "@/lib/gamification";
 import { container } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
-import navCopy from "@/data/copy/navigation.json";
 import { siteHeader as s } from "./SiteHeader.styles";
 import { TopicJumpDropdown } from "./header/TopicJumpDropdown";
 import { MobileNavDrawer } from "./header/MobileNavDrawer";
 import { AppearanceDrawer } from "./header/AppearanceDrawer";
-import { BrandLink, HeaderNavLinks, HeaderStats, OtherModeIcon } from "./header/HeaderParts";
+import { AppearanceButton, MobileMenuButton, ModeToggle } from "./header/HeaderControls";
+import { BrandLink, HeaderNavLinks, HeaderStats } from "./header/HeaderParts";
 
-const { mobileMenuAria, themeToggleAria, appearanceAria, appearanceLabel } = navCopy.headerActions;
+const BAR_CLASS_NAME = cn(container(), s.bar());
 
 const otherModeOf = (mode: ColorMode): ColorMode => (mode === "light" ? "dark" : "light");
 
@@ -49,17 +48,13 @@ export function SiteHeader({ currentSectionId }: { readonly currentSectionId?: s
   const closeMobileMenu = () => setMobileMenuOpen(false);
   const openDrawer = () => setDrawerOpen(true);
   const toggleMode = () => setTheme((currentTheme) => ({ ...currentTheme, mode: otherModeOf(currentTheme.mode) }));
-  const barClassName = cn(container(), s.bar());
-  const mobileMenuClassName = s.control({ className: "lg:hidden" });
 
   return (
     <>
       <header className={s.root()}>
-        <div className={barClassName}>
+        <div className={BAR_CLASS_NAME}>
           <div className={s.cluster()}>
-            <button type="button" onClick={openMobileMenu} className={mobileMenuClassName} aria-label={mobileMenuAria}>
-              <PiListBold className="h-4 w-4" />
-            </button>
+            <MobileMenuButton onPress={openMobileMenu} />
             <BrandLink />
           </div>
 
@@ -70,15 +65,8 @@ export function SiteHeader({ currentSectionId }: { readonly currentSectionId?: s
 
           <div className={s.cluster()}>
             <HeaderStats rankTitle={currentRank.title} totalXp={totalXp} streakDays={streakDays} />
-
-            <button type="button" onClick={toggleMode} className={s.control()} aria-label={themeToggleAria}>
-              <OtherModeIcon mode={theme.mode} />
-            </button>
-
-            <button type="button" onClick={openDrawer} className={s.control({ shape: "label" })} aria-label={appearanceAria}>
-              <PiSlidersHorizontalDuotone className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{appearanceLabel}</span>
-            </button>
+            <ModeToggle mode={theme.mode} onPress={toggleMode} />
+            <AppearanceButton onPress={openDrawer} />
           </div>
         </div>
       </header>

@@ -26,6 +26,17 @@ export type { TexConceptItem } from "./footnote/ConceptCard";
 const { footnote } = formatsUiCopy;
 const { accordionTitlePrefix, accordionTitleSuffix, accordionNote, readMoreLink } = footnote;
 
+const CLASS_NAMES = {
+  root: cn(container({ width: "5xl" }), s.root()),
+  concepts: "pt-4",
+  trigger: "py-4",
+  triggerIcon: "h-4 w-4 shrink-0 text-primary",
+  note: "text-xs text-ink-muted",
+} as const;
+/** One item that opens and closes again. */
+const ACCORDION = { type: "single", collapsible: true } as const;
+const ACCORDION_ITEM = "concept-footnote";
+
 const formatOf = (formatSlug: FormatSlug): FormatDefinition => {
   const format = FORMAT_SEQUENCE.find(({ slug }) => slug === formatSlug);
   if (!format) throw new Error(`Unknown format: ${formatSlug}`);
@@ -58,6 +69,45 @@ function useClaimFormatPoints(section: SectionNode, format: FormatDefinition) {
   return { isCompleted, claimPoints };
 }
 
+interface ConceptAccordionProps {
+  readonly concepts: readonly TexConceptItem[];
+  readonly studyUrl: string;
+}
+
+const AccordionTitle = ({ conceptCount }: { readonly conceptCount: number }) => (
+  <div className={s.triggerLabel()}>
+    <PiBookBookmarkDuotone className={CLASS_NAMES.triggerIcon} />
+    <span>{`${accordionTitlePrefix}${conceptCount}${accordionTitleSuffix}`}</span>
+  </div>
+);
+
+const ReadMoreBar = ({ studyUrl }: Pick<ConceptAccordionProps, "studyUrl">) => (
+  <div className={s.noteBar()}>
+    <p className={CLASS_NAMES.note}>{accordionNote}</p>
+    <AppLink href={studyUrl} className={s.readMore()}>
+      {readMoreLink}
+    </AppLink>
+  </div>
+);
+
+/** The OpenLogic concepts behind the page, folded away until the reader opens them. */
+function ConceptAccordion({ concepts, studyUrl }: ConceptAccordionProps) {
+  const conceptCards = concepts.map((concept) => <ConceptCard key={concept.id} concept={concept} />);
+  return (
+    <AlmanacAccordion {...ACCORDION}>
+      <AlmanacAccordionItem value={ACCORDION_ITEM}>
+        <AlmanacAccordionTrigger className={CLASS_NAMES.trigger}>
+          <AccordionTitle conceptCount={concepts.length} />
+        </AlmanacAccordionTrigger>
+        <AlmanacAccordionContent>
+          <ReadMoreBar studyUrl={studyUrl} />
+          <div className={s.grid()}>{conceptCards}</div>
+        </AlmanacAccordionContent>
+      </AlmanacAccordionItem>
+    </AlmanacAccordion>
+  );
+}
+
 interface ConceptFootnoteProps {
   readonly section: SectionNode;
   readonly formatSlug: FormatSlug;
@@ -68,42 +118,19 @@ export function ConceptFootnote({ section, formatSlug, concepts }: ConceptFootno
   const currentFormat = formatOf(formatSlug);
   const { isCompleted, claimPoints } = useClaimFormatPoints(section, currentFormat);
   const formatPointValue = formatPoints(section.id, formatSlug);
-  const accordionTitle = `${accordionTitlePrefix}${concepts.length}${accordionTitleSuffix}`;
   const studyUrl = getSectionUrl(section, "pelajari");
-  const rootClassName = cn(container({ width: "5xl" }), s.root());
-  const conceptCards = concepts.map((concept) => <ConceptCard key={concept.id} concept={concept} />);
 
   return (
-    <section className={rootClassName}>
+    <section className={CLASS_NAMES.root}>
       <CompletionBanner
         currentFormat={currentFormat}
         points={formatPointValue}
         isCompleted={isCompleted}
         onClaimPoints={claimPoints}
       />
-
       <FormatNavBar section={section} formatSlug={formatSlug} />
-
-      <div className="pt-4">
-        <AlmanacAccordion type="single" collapsible>
-          <AlmanacAccordionItem value="concept-footnote">
-            <AlmanacAccordionTrigger className="py-4">
-              <div className={s.triggerLabel()}>
-                <PiBookBookmarkDuotone className="h-4 w-4 shrink-0 text-primary" />
-                <span>{accordionTitle}</span>
-              </div>
-            </AlmanacAccordionTrigger>
-            <AlmanacAccordionContent>
-              <div className={s.noteBar()}>
-                <p className="text-xs text-ink-muted">{accordionNote}</p>
-                <AppLink href={studyUrl} className={s.readMore()}>
-                  {readMoreLink}
-                </AppLink>
-              </div>
-              <div className={s.grid()}>{conceptCards}</div>
-            </AlmanacAccordionContent>
-          </AlmanacAccordionItem>
-        </AlmanacAccordion>
+      <div className={CLASS_NAMES.concepts}>
+        <ConceptAccordion concepts={concepts} studyUrl={studyUrl} />
       </div>
     </section>
   );

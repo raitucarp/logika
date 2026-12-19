@@ -26,20 +26,28 @@ function ConceptFormula({ formula }: { readonly formula?: string }) {
   );
 }
 
+const ConceptHead = ({ kind, label }: Pick<TexConceptItem, "kind" | "label">) => (
+  <div className={s.cardHead()}>
+    <span className={s.kind()}>{kind}</span>
+    <span className={s.label()}>
+      <RichMathText text={label} />
+    </span>
+  </div>
+);
+
+const ConceptSummary = ({ summary }: Pick<TexConceptItem, "summary">) => (
+  <p className={SUMMARY_CLASS_NAME}>
+    <RichMathText text={summary} />
+  </p>
+);
+
 /** One OpenLogic concept behind the page: its kind, name, formula and a short summary. */
 export function ConceptCard({ concept: { kind, label, formula, summary } }: { readonly concept: TexConceptItem }) {
   return (
     <div className={CARD_CLASS_NAME}>
-      <div className={s.cardHead()}>
-        <span className={s.kind()}>{kind}</span>
-        <span className={s.label()}>
-          <RichMathText text={label} />
-        </span>
-      </div>
+      <ConceptHead kind={kind} label={label} />
       <ConceptFormula formula={formula} />
-      <p className={SUMMARY_CLASS_NAME}>
-        <RichMathText text={summary} />
-      </p>
+      <ConceptSummary summary={summary} />
     </div>
   );
 }

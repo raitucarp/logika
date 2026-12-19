@@ -4,6 +4,7 @@ import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PiXBold } from "react-icons/pi";
 import { getAllSectionsForDropdown, getSectionUrl } from "@/data/catalog";
+import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import navCopy from "@/data/copy/navigation.json";
 import { mobileNav as s } from "./MobileNavDrawer.styles";
@@ -15,13 +16,29 @@ const PANEL_HIDDEN = { x: "-100%" };
 const PANEL_SHOWN = { x: 0 };
 const PANEL_SPRING = { type: "spring", damping: 28, stiffness: 280 } as const;
 
+const TITLE_CLASS_NAME = "font-display text-xl font-bold";
+const PRIMARY_LINKS_CLASS_NAME = "mt-5 space-y-2";
+
 interface MobileNavDrawerProps {
   readonly open: boolean;
   readonly onClose: () => void;
 }
 
+interface DrawerPartProps {
+  readonly onClose: () => void;
+}
+
+const DrawerHeader = ({ onClose }: DrawerPartProps) => (
+  <div className={s.header()}>
+    <span className={TITLE_CLASS_NAME}>{title}</span>
+    <button type={BUTTON_TYPE} aria-label={closeAria} onClick={onClose} className={s.close()}>
+      <PiXBold className={ICON_SIZES.lg} />
+    </button>
+  </div>
+);
+
 /** The drawer itself: the backdrop and the sliding panel of site links and open topics. */
-function DrawerPanel({ onClose }: { readonly onClose: () => void }) {
+function DrawerPanel({ onClose }: DrawerPartProps) {
   const liveItems = getAllSectionsForDropdown().filter(({ section }) => section.status === "live");
   const primaryLinkItems = primaryLinks.map(({ href, label }) => (
     <AppLink key={href} href={href} onClick={onClose} className={s.primaryLink()}>
@@ -53,13 +70,8 @@ function DrawerPanel({ onClose }: { readonly onClose: () => void }) {
         transition={PANEL_SPRING}
         className={s.panel()}
       >
-        <div className={s.header()}>
-          <span className="font-display text-xl font-bold">{title}</span>
-          <button type="button" aria-label={closeAria} onClick={onClose} className={s.close()}>
-            <PiXBold className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="mt-5 space-y-2">{primaryLinkItems}</div>
+        <DrawerHeader onClose={onClose} />
+        <div className={PRIMARY_LINKS_CLASS_NAME}>{primaryLinkItems}</div>
         <div className={s.topics()}>
           <div className={s.topicsHeading()}>{liveTopicsHeading}</div>
           {topicLinks}

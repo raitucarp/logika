@@ -8,6 +8,8 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const accordion = {
+  header: cva("flex"),
+  content: cva("overflow-hidden text-sm"),
   item: cva("overflow-hidden rounded-2xl border border-line bg-surface transition-colors"),
   trigger: cva(
     "flex flex-1 cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-base font-semibold transition-all hover:opacity-85 [&[data-state=open]>svg]:rotate-180"
@@ -40,7 +42,7 @@ export function AlmanacAccordionTrigger({ className, children, ...triggerProps }
   const triggerClassName = cn(accordion.trigger(), className);
   const chevronClassName = accordion.chevron();
   return (
-    <AccordionPrimitive.Header className="flex">
+    <AccordionPrimitive.Header className={accordion.header()}>
       <AccordionPrimitive.Trigger className={triggerClassName} {...triggerProps}>
         <span>{children}</span>
         <ChevronDown className={chevronClassName} />
@@ -52,7 +54,7 @@ export function AlmanacAccordionTrigger({ className, children, ...triggerProps }
 export function AlmanacAccordionContent({ className, children, ...contentProps }: AccordionContentProps) {
   const bodyClassName = cn(accordion.body(), className);
   return (
-    <AccordionPrimitive.Content className="overflow-hidden text-sm" {...contentProps}>
+    <AccordionPrimitive.Content className={accordion.content()} {...contentProps}>
       <div className={bodyClassName}>{children}</div>
     </AccordionPrimitive.Content>
   );

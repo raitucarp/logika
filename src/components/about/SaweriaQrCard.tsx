@@ -1,6 +1,7 @@
 import React from "react";
 import { PiArrowSquareOutBold, PiHandHeartDuotone } from "react-icons/pi";
 import { SupportQr } from "@/components/SupportQr";
+import { ICON_SIZES, NEW_TAB_LINK } from "@/components/ui/attributes";
 import { text } from "@/components/ui/recipes";
 import aboutCopy from "@/data/copy/about.json";
 import navCopy from "@/data/copy/navigation.json";
@@ -9,23 +10,37 @@ import { saweriaQr as s } from "./SaweriaQrCard.styles";
 const { badge, heading, description, directLinkLabel } = aboutCopy.support;
 const { supportUrl } = navCopy.footer;
 
+const CLASS_NAMES = {
+  intro: "space-y-1.5",
+  heading: "font-display text-xl font-bold",
+  description: text({ size: "sm" }),
+} as const;
+const QR_SIZE = "lg";
+
+/** Why support helps, in a badge, a heading and a short line. */
+const SupportIntro = () => (
+  <div className={CLASS_NAMES.intro}>
+    <span className={s.badge()}>
+      <PiHandHeartDuotone className={ICON_SIZES.sm} /> {badge}
+    </span>
+    <h2 className={CLASS_NAMES.heading}>{heading}</h2>
+    <p className={CLASS_NAMES.description}>{description}</p>
+  </div>
+);
+
+/** The same support page for readers who cannot scan the code. */
+const DirectSupportLink = () => (
+  <a href={supportUrl} {...NEW_TAB_LINK} className={s.directLink()}>
+    {directLinkLabel} <PiArrowSquareOutBold className={ICON_SIZES.sm} />
+  </a>
+);
+
 export function SaweriaQrCard() {
-  const descriptionClassName = text({ size: "sm" });
   return (
     <div className={s.root()}>
-      <div className="space-y-1.5">
-        <span className={s.badge()}>
-          <PiHandHeartDuotone className="h-3.5 w-3.5" /> {badge}
-        </span>
-        <h2 className="font-display text-xl font-bold">{heading}</h2>
-        <p className={descriptionClassName}>{description}</p>
-      </div>
-
-      <SupportQr size="lg" />
-
-      <a href={supportUrl} target="_blank" rel="noreferrer" className={s.directLink()}>
-        {directLinkLabel} <PiArrowSquareOutBold className="h-3.5 w-3.5" />
-      </a>
+      <SupportIntro />
+      <SupportQr size={QR_SIZE} />
+      <DirectSupportLink />
     </div>
   );
 }

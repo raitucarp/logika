@@ -16,6 +16,10 @@ import { footerTopicIndex as s } from "./FooterTopicIndex.styles";
 const { footer } = navCopy;
 const { topicIndexHeading, soonCountSuffix, soonHeading, chapterPrefix, sectionCountSuffix } = footer;
 
+/** The backdrop only decorates, so readers skip it and it loads when near. */
+const DECORATIVE_ALT = "";
+const BACKDROP_IMAGE = { "aria-hidden": true, loading: "lazy", decoding: "async" } as const;
+
 type SectionNumbers = Readonly<Record<string, number>>;
 
 interface NumberedChapter {
@@ -82,7 +86,7 @@ function SoonChapters({ soonChapters }: { readonly soonChapters: readonly Number
 /** The part's illustration behind its band, when it has one. */
 function PartBackdrop({ heroImage }: { readonly heroImage?: string }) {
   if (!heroImage) return null;
-  return <img src={heroImage} alt="" aria-hidden="true" loading="lazy" decoding="async" className={s.backdrop()} />;
+  return <img src={heroImage} alt={DECORATIVE_ALT} {...BACKDROP_IMAGE} className={s.backdrop()} />;
 }
 
 /** The index heading opens the first band, so the footer begins on the band, not a plain strip above it. */
@@ -126,9 +130,10 @@ function PartBand({ part, isFirstBand, sectionNumbers }: PartBandProps) {
 export function FooterTopicIndex() {
   const sectionNumbers: SectionNumbers = fromPairs(getLiveSections().map(sectionNumberPair));
   const liveParts = OPENLOGIC_PARTS.filter(isLive);
-  const partBands = liveParts.map((part, partIndex) => (
-    <PartBand key={part.id} part={part} isFirstBand={partIndex === 0} sectionNumbers={sectionNumbers} />
-  ));
+  const partBands = liveParts.map((part, partIndex) => {
+    const isFirstBand = partIndex === 0;
+    return <PartBand key={part.id} part={part} isFirstBand={isFirstBand} sectionNumbers={sectionNumbers} />;
+  });
   return (
     <nav aria-label={topicIndexHeading}>
       <div className={s.parts()}>{partBands}</div>

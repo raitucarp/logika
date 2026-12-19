@@ -5,12 +5,24 @@ import { match } from "ts-pattern";
 import { getSectionUrl, type SectionNode } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { formatPointCount, sectionPotential } from "@/lib/gamification/points";
+import { ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { cardFooter, eyebrow, heading, imageScrim, pill, text } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
 import { sectionCard as s } from "./SectionCard.styles";
 
 const { sectionSoon, sectionPointsPrefix, sectionPointsUnit } = pagesCopy.part;
+
+const IS_LOCKED = { locked: true } as const;
+const CLASS_NAMES = {
+  lockedQuest: eyebrow({ tone: "inverse", size: "xs", weight: "bold" }),
+  padlock: "h-4 w-4 text-white/80",
+  lockedTitle: heading({ level: "sm" }),
+  soon: text({ tone: "muted", size: "xs", weight: "medium", leading: "none" }),
+  questTag: cn(pill({ tone: "onImage", size: "xs", caps: true, weight: "bold" }), s.questTag()),
+  liveTitle: heading({ level: "sub" }),
+  footer: cn(cardFooter({ size: "sm" }), "font-semibold text-primary"),
+} as const;
 
 interface SectionCardProps {
   readonly sec: SectionNode;
@@ -25,24 +37,21 @@ interface SectionCardViewProps {
 /** A section not published yet: greyed out, padlocked and not a link. */
 function LockedSectionCard({ section, cardImage }: SectionCardViewProps) {
   const { title, questName, summary } = section;
-  const lockedVariant = { locked: true };
-  const questNameClassName = eyebrow({ tone: "inverse", size: "xs", weight: "bold" });
-  const soonClassName = text({ tone: "muted", size: "xs", weight: "medium", leading: "none" });
   return (
-    <div className={s.root(lockedVariant)}>
-      <div className={s.media(lockedVariant)}>
-        <img src={cardImage} alt={title} className={s.image(lockedVariant)} />
+    <div className={s.root(IS_LOCKED)}>
+      <div className={s.media(IS_LOCKED)}>
+        <img src={cardImage} alt={title} className={s.image(IS_LOCKED)} />
         <div className={s.lockedOverlay()}>
-          <span className={questNameClassName}>{questName}</span>
-          <GiPadlock className="h-4 w-4 text-white/80" />
+          <span className={CLASS_NAMES.lockedQuest}>{questName}</span>
+          <GiPadlock className={CLASS_NAMES.padlock} />
         </div>
       </div>
-      <div className={s.body(lockedVariant)}>
+      <div className={s.body(IS_LOCKED)}>
         <div>
-          <div className={heading({ level: "sm" })}>{title}</div>
-          <p className={s.summary(lockedVariant)}>{summary}</p>
+          <div className={CLASS_NAMES.lockedTitle}>{title}</div>
+          <p className={s.summary(IS_LOCKED)}>{summary}</p>
         </div>
-        <div className={soonClassName}>{sectionSoon}</div>
+        <div className={CLASS_NAMES.soon}>{sectionSoon}</div>
       </div>
     </div>
   );
@@ -52,8 +61,6 @@ function LockedSectionCard({ section, cardImage }: SectionCardViewProps) {
 function LiveSectionCard({ section, cardImage }: SectionCardViewProps) {
   const { title, questName, summary } = section;
   const sectionUrl = getSectionUrl(section);
-  const questTagClassName = cn(pill({ tone: "onImage", size: "xs", caps: true, weight: "bold" }), s.questTag());
-  const footerClassName = cn(cardFooter({ size: "sm" }), "font-semibold text-primary");
   const potentialPoints = formatPointCount(sectionPotential(section));
   const pointsLabel = `${sectionPointsPrefix} ${potentialPoints} ${sectionPointsUnit}`;
   return (
@@ -61,18 +68,18 @@ function LiveSectionCard({ section, cardImage }: SectionCardViewProps) {
       <div className={s.media()}>
         <img src={cardImage} alt={title} className={s.image()} />
         <div className={imageScrim()} />
-        <span className={questTagClassName}>
-          <GiSparkles className="h-3 w-3" /> {questName}
+        <span className={CLASS_NAMES.questTag}>
+          <GiSparkles className={ICON_SIZES.xs} /> {questName}
         </span>
       </div>
       <div className={s.body()}>
         <div>
-          <div className={heading({ level: "sub" })}>{title}</div>
+          <div className={CLASS_NAMES.liveTitle}>{title}</div>
           <p className={s.summary()}>{summary}</p>
         </div>
-        <div className={footerClassName}>
+        <div className={CLASS_NAMES.footer}>
           <span>{pointsLabel}</span>
-          <PiArrowRightBold className="h-4 w-4" />
+          <PiArrowRightBold className={ICON_SIZES.md} />
         </div>
       </div>
     </AppLink>

@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { GiSparkles, GiMedal } from "react-icons/gi";
 import { formatPointCount } from "@/lib/gamification/points";
 import { gamificationAtom, themeSettingsAtom, xpToastAtom, type XpToast as XpToastState } from "@/store/atoms";
+import { ICON_SIZES } from "@/components/ui/attributes";
 import { iconTile } from "@/components/ui/recipes";
 import gamificationCopy from "@/data/copy/gamification.json";
 import { xpToast as s } from "./Providers.styles";
@@ -24,6 +25,8 @@ const TOAST_SHOWN = { opacity: 1, y: 0, scale: 1 };
 const TOAST_LEAVING = { opacity: 0, y: 18, scale: 0.94 };
 const TOAST_SPRING = { type: "spring", stiffness: 320, damping: 24 } as const;
 
+const REWARD_ICON_CLASS_NAME = iconTile({ tone: "gold" });
+
 /** The line naming a badge the reward unlocked, when it unlocked one. */
 function UnlockedBadgeLine({ badgeName }: { readonly badgeName?: string }) {
   if (!badgeName) return null;
@@ -37,7 +40,7 @@ function UnlockedBadgeLine({ badgeName }: { readonly badgeName?: string }) {
 /** The reward toast: points earned and any badge that came with them. */
 function XpToast({ toast }: { readonly toast: XpToastState }) {
   const { xp, title, badgeName } = toast;
-  const rewardIcon = badgeName ? <GiMedal className="h-5 w-5" /> : <GiSparkles className="h-5 w-5" />;
+  const rewardIcon = badgeName ? <GiMedal className={ICON_SIZES.lg} /> : <GiSparkles className={ICON_SIZES.lg} />;
   const pointsLine = `+${formatPointCount(xp)} ${pointsSuffix}`;
   return (
     <motion.div
@@ -48,7 +51,7 @@ function XpToast({ toast }: { readonly toast: XpToastState }) {
       className={s.root()}
     >
       <div className={s.row()}>
-        <div className={iconTile({ tone: "gold" })}>{rewardIcon}</div>
+        <div className={REWARD_ICON_CLASS_NAME}>{rewardIcon}</div>
         <div>
           <p className={s.kicker()}>{pointsLine}</p>
           <p className={s.title()}>{title}</p>

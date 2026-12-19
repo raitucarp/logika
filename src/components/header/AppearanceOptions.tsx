@@ -4,8 +4,21 @@ import React from "react";
 import { match } from "ts-pattern";
 import { PiSunDuotone, PiMoonStarsDuotone, PiCheckBold } from "react-icons/pi";
 import type { ThemeSettings } from "@/store/atoms";
+import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { FONTS, MODES, PALETTES, SCALES, type FontPreset, type ModePreset, type PalettePreset } from "./presets";
 import { appearanceDrawer as s } from "./AppearanceDrawer.styles";
+
+const CLASS_NAMES = {
+  modeGrid: s.options({ cols: 2 }),
+  scaleGrid: s.options({ cols: 3 }),
+  palette: "flex items-center gap-3",
+  swatches: "flex -space-x-1",
+  paletteName: "font-medium leading-tight",
+  paletteMark: "h-4 w-4 shrink-0 text-primary",
+  fontName: "text-sm font-medium",
+  fontSample: s.hint({ size: "sm" }),
+  fontMark: "h-4 w-4 text-primary",
+} as const;
 
 export type UpdateTheme = (themeChange: Partial<ThemeSettings>) => void;
 
@@ -22,8 +35,8 @@ function ChosenMark({ isChosen, className }: { readonly isChosen: boolean; reado
 
 const ModeIcon = ({ mode }: { readonly mode: ModePreset["id"] }) =>
   match(mode)
-    .with("light", () => <PiSunDuotone className="h-4 w-4" />)
-    .with("dark", () => <PiMoonStarsDuotone className="h-4 w-4" />)
+    .with("light", () => <PiSunDuotone className={ICON_SIZES.md} />)
+    .with("dark", () => <PiMoonStarsDuotone className={ICON_SIZES.md} />)
     .exhaustive();
 
 export function ModeOptions({ theme, updateTheme }: AppearanceOptionsProps) {
@@ -31,13 +44,13 @@ export function ModeOptions({ theme, updateTheme }: AppearanceOptionsProps) {
     const optionClassName = s.option({ layout: "mode", active: theme.mode === id });
     const chooseMode = () => updateTheme({ mode: id });
     return (
-      <button key={id} type="button" onClick={chooseMode} className={optionClassName}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseMode} className={optionClassName}>
         <ModeIcon mode={id} />
         {label}
       </button>
     );
   });
-  return <div className={s.options({ cols: 2 })}>{modeButtons}</div>;
+  return <div className={CLASS_NAMES.modeGrid}>{modeButtons}</div>;
 }
 
 const swatchOf = (swatchColor: string) => {
@@ -52,15 +65,15 @@ function PaletteButton({ palette, theme, updateTheme }: AppearanceOptionsProps &
   const choosePalette = () => updateTheme({ palette: id });
   const swatches = swatch.map(swatchOf);
   return (
-    <button type="button" onClick={choosePalette} className={optionClassName}>
-      <div className="flex items-center gap-3">
-        <div className="flex -space-x-1">{swatches}</div>
+    <button type={BUTTON_TYPE} onClick={choosePalette} className={optionClassName}>
+      <div className={CLASS_NAMES.palette}>
+        <div className={CLASS_NAMES.swatches}>{swatches}</div>
         <div>
-          <div className="font-medium leading-tight">{name}</div>
+          <div className={CLASS_NAMES.paletteName}>{name}</div>
           <div className={s.hint()}>{subtitle}</div>
         </div>
       </div>
-      <ChosenMark isChosen={isChosen} className="h-4 w-4 shrink-0 text-primary" />
+      <ChosenMark isChosen={isChosen} className={CLASS_NAMES.paletteMark} />
     </button>
   );
 }
@@ -76,12 +89,12 @@ function FontButton({ font, theme, updateTheme }: AppearanceOptionsProps & { rea
   const optionClassName = s.option({ layout: "font", active: isChosen });
   const chooseFont = () => updateTheme({ font: id });
   return (
-    <button type="button" onClick={chooseFont} className={optionClassName}>
+    <button type={BUTTON_TYPE} onClick={chooseFont} className={optionClassName}>
       <div>
-        <div className="text-sm font-medium">{name}</div>
-        <div className={s.hint({ size: "sm" })}>{sample}</div>
+        <div className={CLASS_NAMES.fontName}>{name}</div>
+        <div className={CLASS_NAMES.fontSample}>{sample}</div>
       </div>
-      <ChosenMark isChosen={isChosen} className="h-4 w-4 text-primary" />
+      <ChosenMark isChosen={isChosen} className={CLASS_NAMES.fontMark} />
     </button>
   );
 }
@@ -96,10 +109,10 @@ export function ScaleOptions({ theme, updateTheme }: AppearanceOptionsProps) {
     const optionClassName = s.option({ layout: "scale", active: theme.textScale === id });
     const chooseScale = () => updateTheme({ textScale: id });
     return (
-      <button key={id} type="button" onClick={chooseScale} className={optionClassName}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseScale} className={optionClassName}>
         {label}
       </button>
     );
   });
-  return <div className={s.options({ cols: 3 })}>{scaleButtons}</div>;
+  return <div className={CLASS_NAMES.scaleGrid}>{scaleButtons}</div>;
 }
