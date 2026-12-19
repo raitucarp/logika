@@ -16,21 +16,22 @@ const CUT = [1, 2];
  * (Lkn and Lks with n ≠ s) and column h none, so red tags hang under both: L is not a graph.
  */
 export function makePracticeRack(mats: BatikMats) {
-  const g = new THREE.Group();
+  const { darkTeak, waxBad, wax, ribbonCoral } = mats;
+  const group = new THREE.Group();
   const half = CLOTH_W / 2 + 0.14;
   const top = SHEET_Y + CLOTH_H / 2 + 0.06;
   forEach([-half, half], (x) => {
-    g.add(pole(mats, new THREE.Vector3(x, 0, 0), new THREE.Vector3(x, top + 0.04, 0), 0.026));
-    g.add(place(new THREE.BoxGeometry(0.07, 0.04, 0.36), mats.darkTeak, x, 0.02, 0));
+    group.add(pole(mats, new THREE.Vector3(x, 0, 0), new THREE.Vector3(x, top + 0.04, 0), 0.026));
+    group.add(place(new THREE.BoxGeometry(0.07, 0.04, 0.36), darkTeak, x, 0.02, 0));
   });
-  g.add(pole(mats, new THREE.Vector3(-half - 0.05, top, 0), new THREE.Vector3(half + 0.05, top, 0), 0.022));
+  group.add(pole(mats, new THREE.Vector3(-half - 0.05, top, 0), new THREE.Vector3(half + 0.05, top, 0), 0.022));
   const sheet = new THREE.Group();
   sheet.add(moriSheet(mats));
-  sheet.add(...map(PRACTICE, ([i, j]) => waxDot(includes(PRACTICE_BAD, i) ? mats.waxBad : mats.wax, i, j)));
-  sheet.add(...map(PRACTICE_BAD, (i) => place(new THREE.BoxGeometry(GRID.cell * 0.7, 0.05, 0.04), mats.ribbonCoral, cellAt(i, 0).x, -CLOTH_H / 2 - 0.07, 0.03)));
+  sheet.add(...map(PRACTICE, ([i, j]) => waxDot(includes(PRACTICE_BAD, i) ? waxBad : wax, i, j)));
+  sheet.add(...map(PRACTICE_BAD, (i) => place(new THREE.BoxGeometry(GRID.cell * 0.7, 0.05, 0.04), ribbonCoral, cellAt(i, 0).x, -CLOTH_H / 2 - 0.07, 0.03)));
   sheet.position.y = SHEET_Y;
-  g.add(sheet);
-  return g;
+  group.add(sheet);
+  return group;
 }
 
 /** Wax dots on a strip holding columns [from, to): positions relative to the strip's centre. */
@@ -45,17 +46,18 @@ function stripDots(mats: BatikMats, from: number, to: number) {
 
 /** A pair of tailor's scissors lying open: two steel blades and two copper ring handles. */
 function scissors(mats: BatikMats) {
-  const g = new THREE.Group();
-  forEach([-1, 1], (s) => {
-    const blade = place(new THREE.BoxGeometry(0.3, 0.012, 0.03), mats.iron, 0.14, 0.01, 0);
-    const ring = place(new THREE.TorusGeometry(0.04, 0.01, 6, 16), mats.copper, -0.06, 0.01, s * 0.04);
+  const { iron, copper } = mats;
+  const group = new THREE.Group();
+  forEach([-1, 1], (side) => {
+    const blade = place(new THREE.BoxGeometry(0.3, 0.012, 0.03), iron, 0.14, 0.01, 0);
+    const ring = place(new THREE.TorusGeometry(0.04, 0.01, 6, 16), copper, -0.06, 0.01, side * 0.04);
     ring.rotation.x = Math.PI / 2;
     const arm = new THREE.Group();
     arm.add(blade, ring);
-    arm.rotation.y = s * 0.18;
-    g.add(arm);
+    arm.rotation.y = side * 0.18;
+    group.add(arm);
   });
-  return g;
+  return group;
 }
 
 /**
@@ -63,8 +65,8 @@ function scissors(mats: BatikMats) {
  * C = {b, h} slides forward with its dots and all three dye rows; the strips of j and k stay behind.
  */
 export function makeCutStrips(mats: BatikMats) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.BoxGeometry(CLOTH_W + 0.5, 0.05, CLOTH_H + 0.6), mats.teak, 0, 0.025, 0));
+  const group = new THREE.Group();
+  group.add(place(new THREE.BoxGeometry(CLOTH_W + 0.5, 0.05, CLOTH_H + 0.6), mats.teak, 0, 0.025, 0));
   const pieces: [number, number, number][] = [[0, 1, -0.12], [CUT[0], CUT[1] + 1, 0.2], [3, 4, -0.12]];
   forEach(pieces, ([from, to, dz]) => {
     const strip = new THREE.Group();
@@ -72,11 +74,11 @@ export function makeCutStrips(mats: BatikMats) {
     strip.rotation.x = -Math.PI / 2;
     const cx = cellAt(from, 0).x + ((to - from - 1) * GRID.cell) / 2 + Math.sign(from - CUT[0]) * 0.08;
     strip.position.set(cx, 0.056 + (from === CUT[0] ? 0.004 : 0), dz);
-    g.add(strip);
+    group.add(strip);
   });
   const tool = scissors(mats);
   tool.position.set(CLOTH_W / 2 + 0.05, 0.06, CLOTH_H / 2 + 0.12);
   tool.rotation.y = 0.6;
-  g.add(tool);
-  return g;
+  group.add(tool);
+  return group;
 }

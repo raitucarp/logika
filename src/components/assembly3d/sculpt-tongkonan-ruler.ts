@@ -19,9 +19,9 @@ const reduced = (k: number) => `${k / gcd(k, D)}/${D / gcd(k, D)}`;
 
 /** A bar from a to b. */
 function bar(a: THREE.Vector3, b: THREE.Vector3, w: number, mat: THREE.Material) {
-  const m = place(new THREE.BoxGeometry(w, w, a.distanceTo(b)), mat, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
-  m.lookAt(b);
-  return m;
+  const mesh = place(new THREE.BoxGeometry(w, w, a.distanceTo(b)), mat, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+  mesh.lookAt(b);
+  return mesh;
 }
 
 /**
@@ -31,23 +31,27 @@ function bar(a: THREE.Vector3, b: THREE.Vector3, w: number, mat: THREE.Material)
  * the panel's centre.
  */
 export function makeMeasure(mats: TongkonanMats) {
-  const g = new THREE.Group();
-  forEach([-0.26, 0.26], (dz) => g.add(place(new THREE.BoxGeometry(0.75, TOP - 0.03, 0.05), mats.darkTeak, 0, (TOP - 0.03) / 2, dz)));
-  g.add(place(new THREE.BoxGeometry(S, 0.04, S), mats.carvedA, 0, TOP - 0.01, 0));
-  const batten = place(new THREE.CylinderGeometry(0.018, 0.018, Math.SQRT2 * S, 12), mats.bamboo, 0, 0, 0);
+  const { darkTeak, carvedA, bamboo, hot, ink } = mats;
+  const group = new THREE.Group();
+  forEach([-0.26, 0.26], (dz) => group.add(place(new THREE.BoxGeometry(0.75, TOP - 0.03, 0.05), darkTeak, 0, (TOP - 0.03) / 2, dz)));
+  group.add(place(new THREE.BoxGeometry(S, 0.04, S), carvedA, 0, TOP - 0.01, 0));
+  const batten = place(new THREE.CylinderGeometry(0.018, 0.018, Math.SQRT2 * S, 12), bamboo, 0, 0, 0);
   batten.position.copy(along(Math.SQRT2 / 2, 0, TOP + 0.03));
   batten.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), DIR);
-  const strip = bar(along(0, 0.09, TOP + 0.016), along(REACH, 0.09, TOP + 0.016), 0.06, mats.bamboo);
+  const strip = bar(along(0, 0.09, TOP + 0.016), along(REACH, 0.09, TOP + 0.016), 0.06, bamboo);
   strip.scale.set(1, 0.25, 1);
   const a = floorSqrt2(D);
-  const ticks = map(range(0, REACH * D + 1), (k) =>
-    bar(along(k / D, 0.06, TOP + 0.026), along(k / D, k % 5 === 0 ? 0.13 : 0.1, TOP + 0.026), k === a || k === a + 1 ? 0.012 : 0.007, k === a || k === a + 1 ? mats.hot : mats.ink)
-  );
-  const plates = map([a, a + 1], (k, i) => {
-    const p = card(reduced(k), "#f4e6c4", "#8a1f16", TAG.w, TAG.h);
-    p.position.copy(along(k / D + (i === 0 ? -0.2 : 0.2), 0.3, TOP + 0.1));
-    return p;
+  const ticks = map(range(0, REACH * D + 1), (k) => {
+    const isBracketing = k === a || k === a + 1;
+    const tickEnd = k % 5 === 0 ? 0.13 : 0.1;
+    const tickWidth = isBracketing ? 0.012 : 0.007;
+    return bar(along(k / D, 0.06, TOP + 0.026), along(k / D, tickEnd, TOP + 0.026), tickWidth, isBracketing ? hot : ink);
   });
-  g.add(batten, strip, ...ticks, ...plates);
-  return g;
+  const plates = map([a, a + 1], (k, i) => {
+    const plate = card(reduced(k), "#f4e6c4", "#8a1f16", TAG.w, TAG.h);
+    plate.position.copy(along(k / D + (i === 0 ? -0.2 : 0.2), 0.3, TOP + 0.1));
+    return plate;
+  });
+  group.add(batten, strip, ...ticks, ...plates);
+  return group;
 }

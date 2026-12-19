@@ -34,10 +34,11 @@ const RACK = own(-1.6, 0, 0.6);
 
 /** The flat round coast of Kalianget: sun-baked earth, a strip of sea along the back, a white salt-crust shore. */
 function buildCoast(root: THREE.Group, mats: SaltMats) {
+  const { earth, sea, salt } = mats;
   const coast = new THREE.Group();
-  coast.add(place(new THREE.CylinderGeometry(COAST_R, COAST_R, 0.2, 64), mats.earth, 0, -0.1, 0));
-  coast.add(place(new THREE.BoxGeometry(COAST_R * 0.78, 0.04, COAST_R * 0.22), mats.sea, 0, 0.02, -COAST_R * 0.8));
-  coast.add(place(new THREE.BoxGeometry(COAST_R * 0.9, 0.05, 0.06), mats.salt, 0, 0.02, -COAST_R * 0.67));
+  coast.add(place(new THREE.CylinderGeometry(COAST_R, COAST_R, 0.2, 64), earth, 0, -0.1, 0));
+  coast.add(place(new THREE.BoxGeometry(COAST_R * 0.78, 0.04, COAST_R * 0.22), sea, 0, 0.02, -COAST_R * 0.8));
+  coast.add(place(new THREE.BoxGeometry(COAST_R * 0.9, 0.05, 0.06), salt, 0, 0.02, -COAST_R * 0.67));
   coast.scale.setScalar(K);
   coast.position.y = GROUND;
   coast.rotation.y = YAW;
@@ -54,14 +55,14 @@ export function buildSaltPansDiorama(root: THREE.Group, pbr: SharedPBRPack, regi
   const mats = createSaltMats(pbr);
   buildCoast(root, mats);
   /** Every part is built at full size, then scaled by K; `home` and `out` are in the diorama's own units. */
-  const register = (step: number, g: THREE.Group, home: THREE.Vector3, out: THREE.Vector3, radius: number) => {
+  const register = (step: number, g: THREE.Group, { x, z, y }: THREE.Vector3, out: THREE.Vector3, radius: number) => {
     g.scale.setScalar(K);
     g.rotation.y += YAW;
-    registerPart(step, labelFor(step), g, at(home.x, home.z, home.y), at(home.x + out.x, home.z + out.z, home.y + out.y), radius * K);
+    registerPart(step, labelFor(step), g, at(x, z, y), at(x + out.x, z + out.z, y + out.y), radius * K);
   };
   /** A part built in the field's frame gets its own socket at `anchor` (field frame). */
   const socket = (step: number, g: THREE.Group, anchor: THREE.Vector3, out: THREE.Vector3, radius: number) => {
-    forEach(g.children, (c) => c.position.sub(anchor));
+    forEach(g.children, ({ position }) => position.sub(anchor));
     register(step, g, FIELD.clone().add(anchor), out, radius);
   };
 

@@ -5,14 +5,14 @@ import { place } from "./sculpt-mirror-shelf";
 
 /** Materials of the Lok Baintan rice mill: the badge-market bundle plus burlap, bamboo, river water, rope and padi. */
 export interface MillMats extends BadgeMats {
-  burlap: THREE.MeshStandardMaterial;
-  bamboo: THREE.MeshStandardMaterial;
-  water: THREE.MeshPhysicalMaterial;
-  rope: THREE.MeshStandardMaterial;
-  padi: THREE.MeshStandardMaterial;
-  ghost: THREE.MeshPhysicalMaterial;
+  readonly burlap: THREE.MeshStandardMaterial;
+  readonly bamboo: THREE.MeshStandardMaterial;
+  readonly water: THREE.MeshPhysicalMaterial;
+  readonly rope: THREE.MeshStandardMaterial;
+  readonly padi: THREE.MeshStandardMaterial;
+  readonly ghost: THREE.MeshPhysicalMaterial;
   /** Rattan seen from both sides, for the open bakul. */
-  weave: THREE.MeshStandardMaterial;
+  readonly weave: THREE.MeshStandardMaterial;
 }
 
 export function createMillMats(pbr: SharedPBRPack): MillMats {
@@ -33,36 +33,38 @@ export function createMillMats(pbr: SharedPBRPack): MillMats {
 
 /** A plump burlap sack of padi standing at (x, z) on a surface at height `base`. */
 export function makeSackMesh(mats: MillMats, x: number, z: number, base = 0.05, scale = 1) {
-  const g = new THREE.Group();
-  const body = place(new THREE.SphereGeometry(0.11, 18, 14), mats.burlap, 0, 0.11, 0);
+  const { burlap, rope, padi } = mats;
+  const group = new THREE.Group();
+  const body = place(new THREE.SphereGeometry(0.11, 18, 14), burlap, 0, 0.11, 0);
   body.scale.set(1, 1.25, 0.9);
-  const neck = place(new THREE.CylinderGeometry(0.03, 0.055, 0.07, 12), mats.burlap, 0, 0.255, 0);
-  const tie = place(new THREE.TorusGeometry(0.036, 0.01, 6, 14), mats.rope, 0, 0.25, 0);
+  const neck = place(new THREE.CylinderGeometry(0.03, 0.055, 0.07, 12), burlap, 0, 0.255, 0);
+  const tie = place(new THREE.TorusGeometry(0.036, 0.01, 6, 14), rope, 0, 0.25, 0);
   tie.rotation.x = Math.PI / 2;
-  const tuft = place(new THREE.ConeGeometry(0.035, 0.05, 8), mats.padi, 0, 0.31, 0);
-  g.add(body, neck, tie, tuft);
-  g.scale.setScalar(scale);
-  g.position.set(x, base, z);
-  return g;
+  const tuft = place(new THREE.ConeGeometry(0.035, 0.05, 8), padi, 0, 0.31, 0);
+  group.add(body, neck, tie, tuft);
+  group.scale.setScalar(scale);
+  group.position.set(x, base, z);
+  return group;
 }
 
 /** An open rattan bakul at (x, z); `filled` heaps husked rice inside. */
-export function makeBakulMesh(mats: MillMats, x: number, z: number, filled: boolean, base = 0.05) {
-  const g = new THREE.Group();
-  const wall = place(new THREE.CylinderGeometry(0.15, 0.1, 0.17, 22, 1, true), mats.weave, 0, 0.085, 0);
-  const floor = place(new THREE.CircleGeometry(0.1, 22), mats.weave, 0, 0.005, 0);
+export function makeBakulMesh(mats: MillMats, x: number, z: number, isFilled: boolean, base = 0.05) {
+  const { weave, darkTeak, padi } = mats;
+  const group = new THREE.Group();
+  const wall = place(new THREE.CylinderGeometry(0.15, 0.1, 0.17, 22, 1, true), weave, 0, 0.085, 0);
+  const floor = place(new THREE.CircleGeometry(0.1, 22), weave, 0, 0.005, 0);
   floor.rotation.x = -Math.PI / 2;
-  const rim = place(new THREE.TorusGeometry(0.15, 0.012, 6, 28), mats.darkTeak, 0, 0.17, 0);
+  const rim = place(new THREE.TorusGeometry(0.15, 0.012, 6, 28), darkTeak, 0, 0.17, 0);
   rim.rotation.x = Math.PI / 2;
-  g.add(wall, floor, rim);
-  if (filled) {
-    const heap = place(new THREE.SphereGeometry(0.13, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), mats.padi, 0, 0.12, 0);
+  group.add(wall, floor, rim);
+  if (isFilled) {
+    const heap = place(new THREE.SphereGeometry(0.13, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), padi, 0, 0.12, 0);
     heap.scale.y = 0.55;
-    g.add(heap);
+    group.add(heap);
   }
-  g.position.set(x, base, z);
-  return g;
+  group.position.set(x, base, z);
+  return group;
 }
 
 /** A flat ulin board whose top is at y = 0.05. */
-export const makeMillBoard = (mats: MillMats, w: number, d: number) => place(new THREE.BoxGeometry(w, 0.05, d), mats.teak, 0, 0.025, 0);
+export const makeMillBoard = ({ teak }: MillMats, w: number, d: number) => place(new THREE.BoxGeometry(w, 0.05, d), teak, 0, 0.025, 0);

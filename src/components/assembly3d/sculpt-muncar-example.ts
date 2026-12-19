@@ -18,7 +18,10 @@ export const RABU_LINE = boxInWindow(RABU_SLIP, BOARD_SIZE);
 export const HARIS_LINE = boxInWindow(HARIS_SLIPS[0], BOARD_SIZE);
 
 /** A number as written on a plate, with a true minus sign and a plus before positives. */
-export const plateNum = (v: number) => (v < 0 ? `−${-v}` : v > 0 ? `+${v}` : "0");
+export const plateNum = (v: number) => {
+  if (v === 0) return "0";
+  return v < 0 ? `−${-v}` : `+${v}`;
+};
 
 /** Board geometry (world units, before the floor offset): peg (m, k) stands at x = BX0 + m·GAP, z = BZ0 − k·GAP. */
 export const GAP = 0.32;

@@ -13,7 +13,8 @@ const S = RAFT_SCALE;
 export const RIDE = -(CARGO.crates - CARGO.floats) * RAFT.sink * S;
 /** Height of both decks above the river's surface once loaded. */
 export const DECK_Y = RAFT.deck * S + RIDE;
-const AT: Record<RaftKey, { x: number; z: number }> = { ulu: ULU, ilir: ILIR };
+const RAFT_KEYS: readonly RaftKey[] = ["ulu", "ilir"];
+const AT: Readonly<Record<RaftKey, { readonly x: number; readonly z: number }>> = { ulu: ULU, ilir: ILIR };
 
 /** Steps 2 and 3 · a raft house at the diorama's scale, already riding at the loaded depth. Origin at the river's surface. */
 export function makeRaft(mats: MusiMats, key: RaftKey) {
@@ -30,7 +31,7 @@ export function makeRaft(mats: MusiMats, key: RaftKey) {
  */
 export function makeTwinCargo(mats: MusiMats) {
   const midX = (ULU.x + ILIR.x) / 2;
-  const items = flatMap(["ulu", "ilir"] as RaftKey[], (key) => {
+  const items = flatMap(RAFT_KEYS, (key) => {
     const off = new THREE.Vector3(AT[key].x - midX, RIDE, AT[key].z - ULU.z);
     return [
       ...times(CARGO.crates, (k) => {
@@ -55,7 +56,7 @@ export function makeTwinCargo(mats: MusiMats) {
  * stretched across both decks: they ride exactly level. Origin on the river's surface at the gauge.
  */
 export function makeWaterline(mats: MusiMats) {
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   const pole = place(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 10), mats.post, 0, 0.3, 0);
   const marks = map(range(-2, 6), (k) => place(new THREE.BoxGeometry(0.09, 0.008, 0.02), mats.sack, 0, RAFT.deck * S - k * RAFT.sink * S, 0.035));
   const plate = muncarPlate(String(CARGO.crates - CARGO.floats), 0.3, 0.32);
@@ -63,7 +64,7 @@ export function makeWaterline(mats: MusiMats) {
   const span = ILIR.x - ULU.x + RAFT.w * S * 0.8;
   const rope = place(new THREE.CylinderGeometry(0.012, 0.012, span, 8), mats.line, 0, DECK_Y + 0.01, ULU.z - GAUGE.z + RAFT.d * S * 0.5);
   rope.rotation.z = Math.PI / 2;
-  return addAll(g, pole, ...marks, plate, rope);
+  return addAll(group, pole, ...marks, plate, rope);
 }
 
 /**
@@ -76,13 +77,13 @@ export function makeZeroPosts(mats: MusiMats) {
   return addAll(
     new THREE.Group(),
     ...flatMap(ZERO_POSTS, (p) => {
-      const h = postHeight(p.depth);
+      const height = postHeight(p.depth);
       const x = p.x - mid;
       const plate = muncarPlate(p.text, p.w, 0.32);
-      plate.position.set(x, h + 0.2, 0.06);
+      plate.position.set(x, height + 0.2, 0.06);
       const bands = times(p.depth, (k) => place(new THREE.TorusGeometry(0.06, 0.014, 6, 16), mats.float, x, 0.12 + k * 0.08, 0));
-      bands.forEach((b) => { b.rotation.x = Math.PI / 2; });
-      return [place(new THREE.CylinderGeometry(0.05, 0.055, h + 0.15, 12), mats.post, x, (h + 0.15) / 2 - 0.15, 0), ...bands, plate];
+      bands.forEach(({ rotation }) => { rotation.x = Math.PI / 2; });
+      return [place(new THREE.CylinderGeometry(0.05, 0.055, height + 0.15, 12), mats.post, x, (height + 0.15) / 2 - 0.15, 0), ...bands, plate];
     })
   );
 }

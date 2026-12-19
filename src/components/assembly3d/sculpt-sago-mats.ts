@@ -5,15 +5,15 @@ import { place } from "./sculpt-mirror-shelf";
 
 /** Materials of the sago kitchen on Lake Sentani: the badge-market bundle plus bark, pith, frond, lake water, starch and papeda. */
 export interface SagoMats extends BadgeMats {
-  bark: THREE.MeshStandardMaterial;
-  pith: THREE.MeshStandardMaterial;
-  frond: THREE.MeshStandardMaterial;
-  lake: THREE.MeshPhysicalMaterial;
-  starch: THREE.MeshStandardMaterial;
-  papeda: THREE.MeshPhysicalMaterial;
-  fire: THREE.MeshStandardMaterial;
-  bamboo: THREE.MeshStandardMaterial;
-  hill: THREE.MeshStandardMaterial;
+  readonly bark: THREE.MeshStandardMaterial;
+  readonly pith: THREE.MeshStandardMaterial;
+  readonly frond: THREE.MeshStandardMaterial;
+  readonly lake: THREE.MeshPhysicalMaterial;
+  readonly starch: THREE.MeshStandardMaterial;
+  readonly papeda: THREE.MeshPhysicalMaterial;
+  readonly fire: THREE.MeshStandardMaterial;
+  readonly bamboo: THREE.MeshStandardMaterial;
+  readonly hill: THREE.MeshStandardMaterial;
 }
 
 export function createSagoMats(pbr: SharedPBRPack): SagoMats {
@@ -41,39 +41,42 @@ export function cord(mat: THREE.Material, from: THREE.Vector3, to: THREE.Vector3
 
 /** A section of sago trunk lying along x: dark bark round a pale pith face at both ends. */
 export function sagoLog(mats: SagoMats, length = 0.42, r = 0.08) {
-  const g = new THREE.Group();
-  const bark = place(new THREE.CylinderGeometry(r, r, length, 16), mats.bark, 0, 0, 0);
+  const { bark: barkMat, pith } = mats;
+  const group = new THREE.Group();
+  const bark = place(new THREE.CylinderGeometry(r, r, length, 16), barkMat, 0, 0, 0);
   bark.rotation.z = Math.PI / 2;
-  g.add(bark);
+  group.add(bark);
   [-1, 1].forEach((s) => {
-    const face = place(new THREE.CircleGeometry(r * 0.86, 16), mats.pith, (s * (length / 2 + 0.002)), 0, 0);
+    const face = place(new THREE.CircleGeometry(r * 0.86, 16), pith, (s * (length / 2 + 0.002)), 0, 0);
     face.rotation.y = (s * Math.PI) / 2;
-    g.add(face);
+    group.add(face);
   });
-  return g;
+  return group;
 }
 
 /** A palung peras: a half-pipe of sago frond on two short legs, with a fibre sieve and wet starch at its foot. */
 export function palung(mats: SagoMats) {
-  const g = new THREE.Group();
-  const trough = place(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 14, 1, true, 0, Math.PI), mats.frond, 0, 0.16, 0);
+  const { frond, teak, starch } = mats;
+  const group = new THREE.Group();
+  const trough = place(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 14, 1, true, 0, Math.PI), frond, 0, 0.16, 0);
   trough.rotation.z = -Math.PI / 2 - 0.12;
-  g.add(trough);
-  [-0.18, 0.18].forEach((x) => g.add(place(new THREE.BoxGeometry(0.03, 0.14, 0.16), mats.teak, x, 0.07, 0)));
-  g.add(place(new THREE.CylinderGeometry(0.07, 0.07, 0.015, 14), mats.starch, 0.2, 0.12, 0));
-  return g;
+  group.add(trough);
+  [-0.18, 0.18].forEach((x) => group.add(place(new THREE.BoxGeometry(0.03, 0.14, 0.16), teak, x, 0.07, 0)));
+  group.add(place(new THREE.CylinderGeometry(0.07, 0.07, 0.015, 14), starch, 0.2, 0.12, 0));
+  return group;
 }
 
 /** A clay belanga on three hearth stones; a lit one has a fire under it and papeda at its mouth, a cold one is empty. */
-export function belanga(mats: SagoMats, lit = true) {
-  const g = new THREE.Group();
-  const pot = place(new THREE.SphereGeometry(0.15, 20, 14), mats.clay, 0, 0.2, 0);
+export function belanga(mats: SagoMats, isLit = true) {
+  const { clay, iron, papeda, fire } = mats;
+  const group = new THREE.Group();
+  const pot = place(new THREE.SphereGeometry(0.15, 20, 14), clay, 0, 0.2, 0);
   pot.scale.y = 0.82;
-  g.add(pot);
-  [0, 1, 2].forEach((k) => g.add(place(new THREE.DodecahedronGeometry(0.05), mats.iron, Math.cos((k * 2 * Math.PI) / 3) * 0.13, 0.04, Math.sin((k * 2 * Math.PI) / 3) * 0.13)));
-  if (lit) {
-    g.add(place(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 18), mats.papeda, 0, 0.32, 0));
-    g.add(place(new THREE.ConeGeometry(0.05, 0.1, 8), mats.fire, 0, 0.05, 0));
+  group.add(pot);
+  [0, 1, 2].forEach((k) => group.add(place(new THREE.DodecahedronGeometry(0.05), iron, Math.cos((k * 2 * Math.PI) / 3) * 0.13, 0.04, Math.sin((k * 2 * Math.PI) / 3) * 0.13)));
+  if (isLit) {
+    group.add(place(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 18), papeda, 0, 0.32, 0));
+    group.add(place(new THREE.ConeGeometry(0.05, 0.1, 8), fire, 0, 0.05, 0));
   }
-  return g;
+  return group;
 }

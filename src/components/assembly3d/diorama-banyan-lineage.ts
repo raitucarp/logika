@@ -17,15 +17,16 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, DECK_TOP + l
 
 /** The village green: an earthen disc ringed with river stones, a grass lawn on top. */
 function buildGreen(root: THREE.Group, mats: BanyanMats) {
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.8, 0.34, 48), [mats.soil, mats.grass, mats.soil]);
+  const { soil, grass, stone } = mats;
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.8, 0.34, 48), [soil, grass, soil]);
   plinth.position.y = DECK_TOP - 0.17;
   plinth.castShadow = plinth.receiveShadow = true;
   root.add(plinth);
   const stoneGeo = new THREE.DodecahedronGeometry(0.09, 0);
   root.add(
     ...times(18, (i) => {
-      const a = (i / 18) * Math.PI * 2;
-      const s = place(stoneGeo, mats.stone, Math.cos(a) * 2.62, DECK_TOP + 0.02, Math.sin(a) * 2.62);
+      const angle = (i / 18) * Math.PI * 2;
+      const s = place(stoneGeo, stone, Math.cos(angle) * 2.62, DECK_TOP + 0.02, Math.sin(angle) * 2.62);
       s.rotation.set(i, i * 0.7, 0);
       return s;
     })
@@ -34,22 +35,23 @@ function buildGreen(root: THREE.Group, mats: BanyanMats) {
 
 /** The old banyan at the back of the green: a fluted trunk, a low crown and a curtain of aerial roots. */
 function buildGreatBanyan(root: THREE.Group, mats: BanyanMats) {
+  const { bark, paleBark } = mats;
   const foot = at(0, -0.15);
   const top = at(0, -0.15, 1.35);
   root.add(...times(5, (i) => {
-    const a = (i / 5) * Math.PI * 2;
-    return limb(foot.clone().add(new THREE.Vector3(Math.cos(a) * 0.12, 0, Math.sin(a) * 0.12)), top.clone().add(new THREE.Vector3(Math.cos(a) * 0.05, 0, Math.sin(a) * 0.05)), 0.13, 0.07, mats.bark);
+    const angle = (i / 5) * Math.PI * 2;
+    return limb(foot.clone().add(new THREE.Vector3(Math.cos(angle) * 0.12, 0, Math.sin(angle) * 0.12)), top.clone().add(new THREE.Vector3(Math.cos(angle) * 0.05, 0, Math.sin(angle) * 0.05)), 0.13, 0.07, bark);
   }));
   const arms = map([0.2, 2.3, 4.3], (a) => new THREE.Vector3(Math.cos(a) * 0.75, top.y + 0.25, -0.15 + Math.sin(a) * 0.55));
-  root.add(...map(arms, (p) => limb(top, p, 0.08, 0.04, mats.bark)));
+  root.add(...map(arms, (p) => limb(top, p, 0.08, 0.04, bark)));
   root.add(...map([...arms, top.clone().add(new THREE.Vector3(0, 0.4, 0))], (p) => leafClump(p, 0.36, mats)));
   root.add(
     ...times(12, (i) => {
-      const a = (i / 12) * Math.PI * 2;
+      const angle = (i / 12) * Math.PI * 2;
       const r = 0.45 + (i % 3) * 0.1;
-      const x = Math.cos(a) * r;
-      const z = -0.15 + Math.sin(a) * r * 0.75;
-      return limb(new THREE.Vector3(x, top.y + 0.15, z), new THREE.Vector3(x, DECK_TOP + (i % 2 ? 0.0 : 0.35), z), 0.012, 0.008, mats.paleBark);
+      const x = Math.cos(angle) * r;
+      const z = -0.15 + Math.sin(angle) * r * 0.75;
+      return limb(new THREE.Vector3(x, top.y + 0.15, z), new THREE.Vector3(x, DECK_TOP + (i % 2 ? 0.0 : 0.35), z), 0.012, 0.008, paleBark);
     })
   );
 }

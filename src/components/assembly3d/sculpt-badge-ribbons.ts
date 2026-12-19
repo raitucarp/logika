@@ -5,14 +5,14 @@ const UP = new THREE.Vector3(0, 1, 0);
 
 /** A ribbon tube along a curve with a cone arrow-head near its end: one arrow ⟨x, y⟩ of a relation. */
 export function ribbonAlong(curve: THREE.Curve<THREE.Vector3>, mat: THREE.Material, radius = 0.026) {
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, radius, 8, false), mat);
   const head = new THREE.Mesh(new THREE.ConeGeometry(radius * 2.6, radius * 6.5, 12), mat);
   head.position.copy(curve.getPointAt(0.95));
   head.quaternion.setFromUnitVectors(UP, curve.getTangentAt(0.95).normalize());
   tube.castShadow = head.castShadow = true;
-  g.add(tube, head);
-  return g;
+  group.add(tube, head);
+  return group;
 }
 
 /** An arching arrow from one point to another; it leans to the left of travel so two-way pairs part. */

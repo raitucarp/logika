@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { forEach, join, range } from "lodash-es";
+import { match } from "ts-pattern";
 import { place } from "./sculpt-mirror-shelf";
 import { rod } from "./sculpt-suar-mats";
 import { BEATS, SONGS, TUNE, TUNE_SET } from "./sculpt-kolintang-example";
@@ -7,11 +8,12 @@ import { BAR_GAP, BAR_T, BAR_W, OMA_Y, OMA_Z, barLength, barX, chalkBoard, type 
 
 /** The sanggar in Tomohon: a polished wooden floor and, through the back, the blue cone of Mount Lokon. */
 export function buildSanggar(root: THREE.Group, mats: KolintangMats, floorY: number, half: number) {
-  root.add(place(new THREE.BoxGeometry(half * 2 + 0.2, 0.2, half * 2 + 0.2), mats.darkTeak, 0, floorY - 0.1, 0));
-  const floor = place(new THREE.PlaneGeometry(half * 2, half * 2), mats.floor, 0, floorY + 0.002, 0);
+  const { darkTeak, floor: floorMat, teak } = mats;
+  root.add(place(new THREE.BoxGeometry(half * 2 + 0.2, 0.2, half * 2 + 0.2), darkTeak, 0, floorY - 0.1, 0));
+  const floor = place(new THREE.PlaneGeometry(half * 2, half * 2), floorMat, 0, floorY + 0.002, 0);
   floor.rotation.x = -Math.PI / 2;
   root.add(floor);
-  const wall = place(new THREE.BoxGeometry(half * 2, 1.6, 0.06), mats.teak, 0, floorY + 0.8, -half + 0.03);
+  const wall = place(new THREE.BoxGeometry(half * 2, 1.6, 0.06), teak, 0, floorY + 0.8, -half + 0.03);
   const view = place(new THREE.PlaneGeometry(1.8, 0.8), new THREE.MeshStandardMaterial({ color: 0xbfe0ea, roughness: 1 }), 0, floorY + 0.95, -half + 0.065);
   const lokon = place(new THREE.ConeGeometry(0.5, 0.45, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x4f7a8c, roughness: 1, side: THREE.DoubleSide }), 0.3, floorY + 0.78, -half + 0.08);
   lokon.scale.z = 0.05;
@@ -24,29 +26,35 @@ export function buildSanggar(root: THREE.Group, mats: KolintangMats, floorY: num
  * they are fixed by songs further down the book.
  */
 export function makeOmaRow(mats: KolintangMats) {
-  const g = new THREE.Group();
-  const w = BEATS * BAR_GAP + 0.12;
-  g.add(place(new THREE.BoxGeometry(w, 0.16, 0.22), mats.oma, 0, OMA_Y - 0.1, OMA_Z));
-  forEach([-1, 1], (s) => {
-    g.add(rod(mats.rope, new THREE.Vector3(-w / 2, OMA_Y, OMA_Z + s * 0.07), new THREE.Vector3(w / 2, OMA_Y, OMA_Z + s * 0.07), 0.008));
-    g.add(place(new THREE.BoxGeometry(0.05, OMA_Y - 0.18, 0.05), mats.darkTeak, (s * w) / 2 - s * 0.04, (OMA_Y - 0.18) / 2, OMA_Z));
+  const { oma, rope, darkTeak, cempaka, barDark, ghost } = mats;
+  const group = new THREE.Group();
+  const width = BEATS * BAR_GAP + 0.12;
+  group.add(place(new THREE.BoxGeometry(width, 0.16, 0.22), oma, 0, OMA_Y - 0.1, OMA_Z));
+  forEach([-1, 1], (side) => {
+    group.add(rod(rope, new THREE.Vector3(-width / 2, OMA_Y, OMA_Z + side * 0.07), new THREE.Vector3(width / 2, OMA_Y, OMA_Z + side * 0.07), 0.008));
+    group.add(place(new THREE.BoxGeometry(0.05, OMA_Y - 0.18, 0.05), darkTeak, (side * width) / 2 - side * 0.04, (OMA_Y - 0.18) / 2, OMA_Z));
   });
   forEach(range(1, BEATS + 1), (n) => {
-    const known = n <= SONGS;
-    const mat = known ? (TUNE[n - 1] === 1 ? mats.cempaka : mats.barDark) : mats.ghost;
-    g.add(place(new THREE.BoxGeometry(BAR_W, BAR_T, barLength(n)), mat, barX(n), OMA_Y + BAR_T / 2 + 0.005, OMA_Z));
+    const isKnown = n <= SONGS;
+    const isStruck = TUNE[n - 1] === 1;
+    const barMat = match({ isKnown, isStruck })
+      .with({ isKnown: false }, () => ghost)
+      .with({ isStruck: true }, () => cempaka)
+      .otherwise(() => barDark);
+    group.add(place(new THREE.BoxGeometry(BAR_W, BAR_T, barLength(n)), barMat, barX(n), OMA_Y + BAR_T / 2 + 0.005, OMA_Z));
   });
-  return g;
+  return group;
 }
 
 /** A kolintang mallet: a bamboo stick with a red cloth-wrapped head. */
 function mallet(mats: KolintangMats) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.SphereGeometry(0.045, 14, 10), mats.felt, 0, 0, 0));
-  const stick = place(new THREE.CylinderGeometry(0.01, 0.01, 0.42, 8), mats.rattan, 0.2, 0, 0);
+  const { felt, rattan } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.SphereGeometry(0.045, 14, 10), felt, 0, 0, 0));
+  const stick = place(new THREE.CylinderGeometry(0.01, 0.01, 0.42, 8), rattan, 0.2, 0, 0);
   stick.rotation.z = Math.PI / 2;
-  g.add(stick);
-  return g;
+  group.add(stick);
+  return group;
 }
 
 /**
@@ -54,18 +62,19 @@ function mallet(mats: KolintangMats) {
  * Z̄ = {n : n ∉ Z_n}; on the songs shown, {3, 5, 6, …}.
  */
 export function makeMalletsAndSlate(mats: KolintangMats) {
-  const g = new THREE.Group();
+  const { darkTeak } = mats;
+  const group = new THREE.Group();
   forEach([0, 1], (i) => {
     const m = mallet(mats);
     m.position.set(-0.25 + i * 0.05, 0.05, 0.12 - i * 0.12);
     m.rotation.y = 0.3 - i * 0.2;
-    g.add(m);
+    group.add(m);
   });
-  g.add(place(new THREE.BoxGeometry(0.7, 0.04, 0.4), mats.darkTeak, 0, 0.02, 0));
+  group.add(place(new THREE.BoxGeometry(0.7, 0.04, 0.4), darkTeak, 0, 0.02, 0));
   const board = chalkBoard(["Z̄ = {n | n ∉ Zₙ}", `Z̄ = {${join(TUNE_SET, ", ")}, …}`], 0.6, 0.36);
   board.position.set(0.12, 0.34, -0.12);
   board.rotation.x = -0.12;
-  g.add(board);
-  forEach([-1, 1], (s) => g.add(rod(mats.darkTeak, new THREE.Vector3(0.12 + s * 0.26, 0.04, -0.05), new THREE.Vector3(0.12 + s * 0.26, 0.5, -0.15), 0.012)));
-  return g;
+  group.add(board);
+  forEach([-1, 1], (side) => group.add(rod(darkTeak, new THREE.Vector3(0.12 + side * 0.26, 0.04, -0.05), new THREE.Vector3(0.12 + side * 0.26, 0.5, -0.15), 0.012)));
+  return group;
 }

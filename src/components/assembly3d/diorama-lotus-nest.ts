@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createBloomingLotus, createScallopedPadGeometry } from "./sculpt-lotus";
+import { grainOf } from "./pbr-surface";
 import type { PartRegistrar, SharedPBRPack } from "./types";
 import assembly3dCopy from "@/data/copy/assembly3d.json";
 
@@ -22,8 +23,7 @@ export function buildLotusNestDiorama(
   const pedBase = new THREE.Mesh(
     new THREE.LatheGeometry(pedPts, 56),
     new THREE.MeshStandardMaterial({
-      map: teakPBR.map, bumpMap: teakPBR.bumpMap, bumpScale: 0.04,
-      roughnessMap: teakPBR.roughnessMap, roughness: 0.52,
+      ...teakPBR, bumpScale: 0.04, roughness: 0.52,
     })
   );
   pedBase.position.y = -0.94;
@@ -33,7 +33,7 @@ export function buildLotusNestDiorama(
   const rattanBand = new THREE.Mesh(
     new THREE.CylinderGeometry(2.36, 2.4, 0.2, 56, 1, true),
     new THREE.MeshStandardMaterial({
-      map: rattanPBR.map, bumpMap: rattanPBR.bumpMap, bumpScale: 0.06, roughness: 0.7,
+      ...grainOf(rattanPBR), bumpScale: 0.06, roughness: 0.7,
     })
   );
   rattanBand.position.y = -0.72;
@@ -42,8 +42,7 @@ export function buildLotusNestDiorama(
   const waterDisk = new THREE.Mesh(
     new THREE.CylinderGeometry(2.06, 2.06, 0.22, 56),
     new THREE.MeshPhysicalMaterial({
-      map: jadeWaterPBR.map, bumpMap: jadeWaterPBR.bumpMap, bumpScale: 0.035,
-      roughnessMap: jadeWaterPBR.roughnessMap, roughness: 0.1,
+      ...jadeWaterPBR, bumpScale: 0.035, roughness: 0.1,
       transmission: 0.38, clearcoat: 1.0, clearcoatRoughness: 0.06,
     })
   );
@@ -55,8 +54,7 @@ export function buildLotusNestDiorama(
   const pad1 = new THREE.Mesh(
     createScallopedPadGeometry(1.78, 12, 0.075),
     new THREE.MeshStandardMaterial({
-      map: leafOuterPBR.map, bumpMap: leafOuterPBR.bumpMap, bumpScale: 0.055,
-      roughnessMap: leafOuterPBR.roughnessMap, roughness: 0.55,
+      ...leafOuterPBR, bumpScale: 0.055, roughness: 0.55,
     })
   );
   pad1.castShadow = pad1.receiveShadow = true;
@@ -67,8 +65,7 @@ export function buildLotusNestDiorama(
   const pad2 = new THREE.Mesh(
     createScallopedPadGeometry(1.16, 10, 0.065),
     new THREE.MeshStandardMaterial({
-      map: leafInnerPBR.map, bumpMap: leafInnerPBR.bumpMap, bumpScale: 0.055,
-      roughnessMap: leafInnerPBR.roughnessMap, roughness: 0.48,
+      ...leafInnerPBR, bumpScale: 0.055, roughness: 0.48,
     })
   );
   pad2.castShadow = pad2.receiveShadow = true;
@@ -97,8 +94,7 @@ export function buildLotusNestDiorama(
   seedBase.position.set(-0.26, 0.02, 0.04);
 
   const pouchMat = new THREE.MeshStandardMaterial({
-    map: leafInnerPBR.map,
-    bumpMap: leafInnerPBR.bumpMap,
+    ...grainOf(leafInnerPBR),
     bumpScale: 0.04,
     color: 0x264b6e,
     roughness: 0.45,

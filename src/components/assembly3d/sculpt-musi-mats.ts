@@ -11,11 +11,12 @@ const std = (color: number, roughness = 0.7, metalness = 0) => new THREE.MeshSta
  */
 export function createMusiMats(pbr: SharedPBRPack) {
   const people = createMuncarMats(pbr);
+  const { teak, darkTeak } = people;
   return {
     ...createRiverMats(),
     people,
-    teak: people.teak,
-    darkTeak: people.darkTeak,
+    teak,
+    darkTeak,
     zinc: std(0xa7adb0, 0.45, 0.5),
     cup: std(0xf6f0e2, 0.35),
     coffee: std(0x3b2414, 0.3),

@@ -15,8 +15,8 @@ function sailOn(mats: HarborMats, curve: THREE.Curve<THREE.Vector3>, t: number) 
 
 /** Step 2 · one edge ⟨v₁, v₂⟩: a coral lane from the left islet to the right one, a perahu on its way. */
 export function makeOneWayLane(mats: HarborMats) {
-  const g = new THREE.Group();
-  g.add(makeWaterTile(mats, 1.35, 0.6));
+  const group = new THREE.Group();
+  group.add(makeWaterTile(mats, 1.35, 0.6));
   const left = makeIslet(mats);
   left.position.set(-0.45, 0, 0);
   const right = makeIslet(mats);
@@ -25,17 +25,17 @@ export function makeOneWayLane(mats: HarborMats) {
   const to = new THREE.Vector3(0.25, JETTY_Y, 0.04);
   const mid = new THREE.Vector3(0, JETTY_Y + 0.08, 0.16);
   const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
-  g.add(left, right, ribbonAlong(curve, mats.laneCoral, 0.02), sailOn(mats, curve, 0.45));
-  return g;
+  group.add(left, right, ribbonAlong(curve, mats.laneCoral, 0.02), sailOn(mats, curve, 0.45));
+  return group;
 }
 
 /** Step 3 · a loop ⟨v, v⟩: a teal round trip that leaves the islet and sails home again. */
 export function makeRoundTrip(mats: HarborMats) {
-  const g = new THREE.Group();
-  g.add(makeWaterTile(mats, 0.9, 0.8));
+  const group = new THREE.Group();
+  group.add(makeWaterTile(mats, 0.9, 0.8));
   const islet = makeIslet(mats, 1.1);
   islet.position.set(-0.15, 0, -0.05);
-  g.add(islet);
+  group.add(islet);
   const top = new THREE.Vector3(0.04, JETTY_Y, -0.05);
   const loop = loopRibbon(top, new THREE.Vector3(1, 0, 0.35), mats.laneTeal, 0.2);
   loop.scale.set(1, 0.35, 1);
@@ -43,6 +43,6 @@ export function makeRoundTrip(mats: HarborMats) {
   const boat = makePerahu(mats);
   boat.position.set(0.3, 0.07, 0.02);
   boat.rotation.y = -Math.PI / 2.4;
-  g.add(loop, boat);
-  return g;
+  group.add(loop, boat);
+  return group;
 }

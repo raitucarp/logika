@@ -5,14 +5,14 @@ import type { SandeqHullMats } from "./sculpt-sandeq-hull";
 
 /** Materials of the Majene beach: the teak bundle plus sand, sea, foam, bamboo, sailcloth, rope and flag cloths. */
 export interface SandeqMats extends BadgeMats, SandeqHullMats {
-  sand: THREE.MeshStandardMaterial;
-  sea: THREE.MeshStandardMaterial;
-  foam: THREE.MeshStandardMaterial;
-  rope: THREE.MeshStandardMaterial;
-  flagOk: THREE.MeshStandardMaterial;
-  flagBad: THREE.MeshStandardMaterial;
-  palm: THREE.MeshStandardMaterial;
-  frond: THREE.MeshStandardMaterial;
+  readonly sand: THREE.MeshStandardMaterial;
+  readonly sea: THREE.MeshStandardMaterial;
+  readonly foam: THREE.MeshStandardMaterial;
+  readonly rope: THREE.MeshStandardMaterial;
+  readonly flagOk: THREE.MeshStandardMaterial;
+  readonly flagBad: THREE.MeshStandardMaterial;
+  readonly palm: THREE.MeshStandardMaterial;
+  readonly frond: THREE.MeshStandardMaterial;
 }
 
 const std = (color: number, roughness = 0.7) => new THREE.MeshStandardMaterial({ color, roughness });

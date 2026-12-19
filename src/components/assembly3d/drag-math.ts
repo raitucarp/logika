@@ -1,108 +1,121 @@
 import * as THREE from "three";
-import type { InteractivePartSpec } from "./types";
+import { find, map } from "lodash-es";
+import type { InteractivePartSpec, StageSize } from "./types";
 
 export const CLICK_MAX_TRAVEL_PX = 6;
 export const SNAP_HINT_DIST = 0.72;
 export const ASSEMBLE_SNAP_DIST = 1.15;
 export const DISASSEMBLE_DIST = 1.35;
 
-export function updatePointerNdc(
-  e: PointerEvent,
-  domElement: HTMLElement,
-  outNdc: THREE.Vector2
-) {
-  const r = domElement.getBoundingClientRect();
-  outNdc.set(
-    ((e.clientX - r.left) / r.width) * 2 - 1,
-    -((e.clientY - r.top) / r.height) * 2 + 1
-  );
+/** What picking and dragging share: the pointer's ray and the plane a held part slides on. */
+export interface PointerRig {
+  readonly domElement: HTMLElement;
+  readonly camera: THREE.Camera;
+  readonly raycaster: THREE.Raycaster;
+  readonly pointerNdc: THREE.Vector2;
+  readonly dragPlane: THREE.Plane;
+  readonly dragOffset: THREE.Vector3;
+  readonly intersectPoint: THREE.Vector3;
+}
+
+export interface PartHit {
+  readonly part: InteractivePartSpec;
+  readonly object: THREE.Object3D;
+}
+
+export const createPointerRig = (domElement: HTMLElement, camera: THREE.Camera): PointerRig => {
+  const raycaster = new THREE.Raycaster();
+  const pointerNdc = new THREE.Vector2();
+  const dragPlane = new THREE.Plane();
+  const dragOffset = new THREE.Vector3();
+  const intersectPoint = new THREE.Vector3();
+  return { domElement, camera, raycaster, pointerNdc, dragPlane, dragOffset, intersectPoint };
+};
+
+/** Points the ray through the pointer. */
+function aimAtPointer({ domElement, camera, raycaster, pointerNdc }: PointerRig, { clientX, clientY }: PointerEvent) {
+  const { left, top, width, height } = domElement.getBoundingClientRect();
+  const ndcX = ((clientX - left) / width) * 2 - 1;
+  const ndcY = -((clientY - top) / height) * 2 + 1;
+  pointerNdc.set(ndcX, ndcY);
+  raycaster.setFromCamera(pointerNdc, camera);
 }
 
 export function pickPartHit(
-  e: PointerEvent,
-  domElement: HTMLElement,
-  pointerNdc: THREE.Vector2,
-  raycaster: THREE.Raycaster,
-  camera: THREE.Camera,
-  parts: InteractivePartSpec[]
-): { part: InteractivePartSpec; object: THREE.Object3D } | null {
-  updatePointerNdc(e, domElement, pointerNdc);
-  raycaster.setFromCamera(pointerNdc, camera);
-  const first = raycaster.intersectObjects(parts.map((p) => p.group), true)[0];
-  const stepNum = first?.object.userData.stepNumber as number | undefined;
-  const part = stepNum === undefined ? null : (parts.find((p) => p.stepNumber === stepNum) ?? null);
-  return part && first ? { part, object: first.object } : null;
+  pointerRig: PointerRig,
+  event: PointerEvent,
+  parts: readonly InteractivePartSpec[]
+): PartHit | null {
+  aimAtPointer(pointerRig, event);
+  const partGroups = map(parts, "group");
+  const [nearestHit] = pointerRig.raycaster.intersectObjects(partGroups, true);
+  if (!nearestHit) return null;
+  const { object } = nearestHit;
+  const { stepNumber }: { stepNumber?: number } = object.userData;
+  const part = stepNumber === undefined ? undefined : find(parts, { stepNumber });
+  return part ? { part, object } : null;
 }
 
-export function beginPartDragPlane(
-  hitGroup: THREE.Group,
-  camera: THREE.Camera,
-  raycaster: THREE.Raycaster,
-  pointerNdc: THREE.Vector2,
-  dragPlane: THREE.Plane,
-  dragOffset: THREE.Vector3,
-  intersectPt: THREE.Vector3
-) {
-  const worldPos = hitGroup.getWorldPosition(new THREE.Vector3());
-  const camDir = camera.getWorldDirection(new THREE.Vector3());
-  dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), worldPos);
-  raycaster.setFromCamera(pointerNdc, camera);
-  if (raycaster.ray.intersectPlane(dragPlane, intersectPt)) {
-    dragOffset.copy(worldPos).sub(intersectPt);
-  }
+/** Lays the drag plane through the grabbed part, facing the camera, and notes where on it the pointer took hold. */
+export function beginPartDragPlane(pointerRig: PointerRig, event: PointerEvent, grabbedGroup: THREE.Group) {
+  const { camera, raycaster, dragPlane, dragOffset, intersectPoint } = pointerRig;
+  const worldPosition = grabbedGroup.getWorldPosition(new THREE.Vector3());
+  const cameraDirection = camera.getWorldDirection(new THREE.Vector3());
+  const planeNormal = cameraDirection.negate();
+  dragPlane.setFromNormalAndCoplanarPoint(planeNormal, worldPosition);
+  aimAtPointer(pointerRig, event);
+  const isPlaneHit = raycaster.ray.intersectPlane(dragPlane, intersectPoint) !== null;
+  if (isPlaneHit) dragOffset.copy(worldPosition).sub(intersectPoint);
 }
 
-export function projectDragToLocal(
-  raycaster: THREE.Raycaster,
-  pointerNdc: THREE.Vector2,
-  camera: THREE.Camera,
-  dragPlane: THREE.Plane,
-  dragOffset: THREE.Vector3,
-  root: THREE.Group,
-  intersectPt: THREE.Vector3
-): THREE.Vector3 | null {
-  raycaster.setFromCamera(pointerNdc, camera);
-  if (!raycaster.ray.intersectPlane(dragPlane, intersectPt)) return null;
-  return root.worldToLocal(intersectPt.clone().add(dragOffset));
+export function projectDragToLocal(pointerRig: PointerRig, event: PointerEvent, root: THREE.Group): THREE.Vector3 | null {
+  const { raycaster, dragPlane, dragOffset, intersectPoint } = pointerRig;
+  aimAtPointer(pointerRig, event);
+  if (!raycaster.ray.intersectPlane(dragPlane, intersectPoint)) return null;
+  const draggedWorldPosition = intersectPoint.clone().add(dragOffset);
+  return root.worldToLocal(draggedWorldPosition);
 }
 
-export function shouldCapturePartDrag(
-  hitObject: THREE.Object3D,
-  isAssembled: boolean
-): boolean {
-  if (!isAssembled) return true;
-  return Boolean(hitObject.userData.isPartHandle);
+/** An assembled part only comes loose by its handle; a loose one by any of its pieces. */
+export function shouldCapturePartDrag({ userData }: THREE.Object3D, isAssembled: boolean): boolean {
+  const { isPartHandle = false }: { isPartHandle?: boolean } = userData;
+  return !isAssembled || isPartHandle;
 }
 
 export type ReleaseAction = "click-toggle" | "assemble-snap" | "disassemble" | "none";
 
-export function evaluatePointerRelease(params: {
-  moveDist: number;
-  isAssembled: boolean;
-  distFromAssembled: number;
-  hasDraggedPart: boolean;
-  wasOrbiting: boolean;
-}): ReleaseAction {
-  const { moveDist, isAssembled, distFromAssembled, hasDraggedPart, wasOrbiting } = params;
-  if (moveDist < CLICK_MAX_TRAVEL_PX) return "click-toggle";
+interface PointerRelease {
+  readonly moveDistance: number;
+  readonly distanceFromAssembled: number;
+  readonly isAssembled: boolean;
+  readonly hasDraggedPart: boolean;
+  readonly wasOrbiting: boolean;
+}
+
+export function evaluatePointerRelease(pointerRelease: PointerRelease): ReleaseAction {
+  const { moveDistance, distanceFromAssembled, isAssembled, hasDraggedPart, wasOrbiting } = pointerRelease;
+  if (moveDistance < CLICK_MAX_TRAVEL_PX) return "click-toggle";
   if (wasOrbiting || !hasDraggedPart) return "none";
-  if (!isAssembled && distFromAssembled < ASSEMBLE_SNAP_DIST) return "assemble-snap";
-  if (isAssembled && distFromAssembled > DISASSEMBLE_DIST) return "disassemble";
+  if (!isAssembled && distanceFromAssembled < ASSEMBLE_SNAP_DIST) return "assemble-snap";
+  if (isAssembled && distanceFromAssembled > DISASSEMBLE_DIST) return "disassemble";
   return "none";
 }
 
-export function attachCanvasResize(
-  el: HTMLDivElement,
-  camera: THREE.PerspectiveCamera,
-  renderer: THREE.WebGLRenderer,
-  getSize: () => { w: number; h: number }
-) {
-  const ro = new ResizeObserver(() => {
-    const next = getSize();
-    camera.aspect = next.w / next.h;
+interface CanvasResizeOptions {
+  readonly mountElement: HTMLDivElement;
+  readonly camera: THREE.PerspectiveCamera;
+  readonly renderer: THREE.WebGLRenderer;
+  readonly getSize: () => StageSize;
+}
+
+export function attachCanvasResize({ mountElement, camera, renderer, getSize }: CanvasResizeOptions) {
+  const fitCanvas = () => {
+    const { width, height } = getSize();
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    renderer.setSize(next.w, next.h);
-  });
-  ro.observe(el);
-  return ro;
+    renderer.setSize(width, height);
+  };
+  const resizeObserver = new ResizeObserver(fitCanvas);
+  resizeObserver.observe(mountElement);
+  return resizeObserver;
 }

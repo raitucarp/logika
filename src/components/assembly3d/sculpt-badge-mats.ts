@@ -3,32 +3,33 @@ import { createCeramicPBR } from "./pbr-ceramic-water";
 import type { PBRTextureSet, SharedPBRPack } from "./types";
 
 export interface BadgeMats {
-  teak: THREE.MeshStandardMaterial;
-  darkTeak: THREE.MeshStandardMaterial;
-  rattan: THREE.MeshStandardMaterial;
-  clay: THREE.MeshStandardMaterial;
-  gold: THREE.MeshStandardMaterial;
-  iron: THREE.MeshStandardMaterial;
-  clothCoral: THREE.MeshPhysicalMaterial;
-  clothTeal: THREE.MeshPhysicalMaterial;
-  clothIndigo: THREE.MeshPhysicalMaterial;
-  ribbonCoral: THREE.MeshPhysicalMaterial;
-  ribbonTeal: THREE.MeshPhysicalMaterial;
-  ribbonGold: THREE.MeshPhysicalMaterial;
-  ribbonGhost: THREE.MeshPhysicalMaterial;
-  lantern: THREE.MeshPhysicalMaterial;
+  readonly teak: THREE.MeshStandardMaterial;
+  readonly darkTeak: THREE.MeshStandardMaterial;
+  readonly rattan: THREE.MeshStandardMaterial;
+  readonly clay: THREE.MeshStandardMaterial;
+  readonly gold: THREE.MeshStandardMaterial;
+  readonly iron: THREE.MeshStandardMaterial;
+  readonly clothCoral: THREE.MeshPhysicalMaterial;
+  readonly clothTeal: THREE.MeshPhysicalMaterial;
+  readonly clothIndigo: THREE.MeshPhysicalMaterial;
+  readonly ribbonCoral: THREE.MeshPhysicalMaterial;
+  readonly ribbonTeal: THREE.MeshPhysicalMaterial;
+  readonly ribbonGold: THREE.MeshPhysicalMaterial;
+  readonly ribbonGhost: THREE.MeshPhysicalMaterial;
+  readonly lantern: THREE.MeshPhysicalMaterial;
 }
 
-const textured = (set: PBRTextureSet, bumpScale: number, roughness: number, color = 0xffffff) =>
+const textured = ({ map, bumpMap, roughnessMap }: PBRTextureSet, bumpScale: number, roughness: number, color = 0xffffff) =>
   new THREE.MeshStandardMaterial({
-    map: set.map, bumpMap: set.bumpMap, bumpScale, roughnessMap: set.roughnessMap, roughness, color,
+    map, bumpMap, bumpScale, roughnessMap, roughness, color,
   });
 
 /** Woven-cloth awning: striped canvas texture with a soft sheen. */
 const cloth = (base: string, stripe: string) => {
   const set = createCeramicPBR(base, stripe);
+  const { map, bumpMap, roughnessMap } = set;
   return new THREE.MeshPhysicalMaterial({
-    map: set.map, bumpMap: set.bumpMap, bumpScale: 0.03, roughnessMap: set.roughnessMap, roughness: 0.75,
+    map, bumpMap, bumpScale: 0.03, roughnessMap, roughness: 0.75,
     sheen: 0.6, sheenColor: new THREE.Color(stripe), side: THREE.DoubleSide,
   });
 };

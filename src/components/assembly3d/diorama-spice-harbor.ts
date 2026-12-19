@@ -18,18 +18,19 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, DECK_TOP + l
 
 /** The harbour basin: a round teak rim holding a sheet of sea, with mooring posts around it. */
 function buildBasin(root: THREE.Group, mats: HarborMats) {
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.6, 0.34, 48), [mats.darkTeak, mats.teak, mats.darkTeak]);
+  const { darkTeak, teak, sea: seaMat, gold, rattan } = mats;
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.6, 0.34, 48), [darkTeak, teak, darkTeak]);
   rim.position.y = -0.78;
   rim.castShadow = rim.receiveShadow = true;
   root.add(rim);
 
-  const sea = new THREE.Mesh(new THREE.CircleGeometry(2.5, 64), mats.sea);
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(2.5, 64), seaMat);
   sea.rotation.x = -Math.PI / 2;
   sea.position.y = DECK_TOP + 0.005;
   sea.receiveShadow = true;
   root.add(sea);
 
-  const trim = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.045, 10, 64), mats.gold);
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.045, 10, 64), gold);
   trim.rotation.x = Math.PI / 2;
   trim.position.y = DECK_TOP + 0.02;
   root.add(trim);
@@ -37,8 +38,8 @@ function buildBasin(root: THREE.Group, mats: HarborMats) {
   const postGeo = new THREE.CylinderGeometry(0.045, 0.055, 0.22, 10);
   root.add(
     ...times(8, (i) => {
-      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-      return place(postGeo, mats.rattan, Math.cos(a) * 2.6, DECK_TOP + 0.1, Math.sin(a) * 2.6);
+      const angle = (i / 8) * Math.PI * 2 + Math.PI / 8;
+      return place(postGeo, rattan, Math.cos(angle) * 2.6, DECK_TOP + 0.1, Math.sin(angle) * 2.6);
     })
   );
 }

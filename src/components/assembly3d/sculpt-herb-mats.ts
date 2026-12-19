@@ -6,13 +6,13 @@ import { place } from "./sculpt-mirror-shelf";
 
 /** Materials of Engkong Liong's herbal shop: the teak/rattan bundle plus drawer fronts, paper, porcelain, thread and floor tiles. */
 export interface HerbMats extends BadgeMats {
-  front: THREE.MeshStandardMaterial;
-  inner: THREE.MeshStandardMaterial;
-  paper: THREE.MeshStandardMaterial;
-  thread: THREE.MeshStandardMaterial;
-  porcelain: THREE.MeshStandardMaterial[];
-  tiles: THREE.MeshStandardMaterial;
-  bead: THREE.MeshStandardMaterial;
+  readonly front: THREE.MeshStandardMaterial;
+  readonly inner: THREE.MeshStandardMaterial;
+  readonly paper: THREE.MeshStandardMaterial;
+  readonly thread: THREE.MeshStandardMaterial;
+  readonly porcelain: THREE.MeshStandardMaterial[];
+  readonly tiles: THREE.MeshStandardMaterial;
+  readonly bead: THREE.MeshStandardMaterial;
 }
 
 /** The cabinet: five rows and five columns of drawers, each cell this wide and tall, this deep. */
@@ -101,8 +101,8 @@ export function numberSlip(text: string, bg: string, w = 0.16, h = 0.09) {
 
 /** A thin rod between two points (threads, abacus rods). */
 export function rod(mat: THREE.Material, from: THREE.Vector3, to: THREE.Vector3, r = 0.008) {
-  const m = place(new THREE.CylinderGeometry(r, r, from.distanceTo(to), 8), mat, 0, 0, 0);
-  m.position.copy(from).add(to).multiplyScalar(0.5);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
-  return m;
+  const mesh = place(new THREE.CylinderGeometry(r, r, from.distanceTo(to), 8), mat, 0, 0, 0);
+  mesh.position.copy(from).add(to).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
+  return mesh;
 }

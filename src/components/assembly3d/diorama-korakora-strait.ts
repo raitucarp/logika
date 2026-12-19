@@ -16,7 +16,7 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, FLOOR + lift
 
 /** Pieces built in world coordinates are re-centred on an anchor, so each part has its own socket and handle. */
 function anchored(g: THREE.Group, anchor: THREE.Vector3) {
-  forEach(g.children, (c) => c.position.sub(anchor));
+  forEach(g.children, ({ position }) => position.sub(anchor));
   return g;
 }
 

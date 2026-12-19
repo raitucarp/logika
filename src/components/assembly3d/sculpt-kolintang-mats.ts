@@ -7,15 +7,15 @@ import { BEATS, SONGS } from "./sculpt-kolintang-example";
 
 /** Materials of Oma Tine's sanggar: the teak bundle plus bar woods, felt, the teal of her own row, ghost bars and a slate. */
 export interface KolintangMats extends BadgeMats {
-  barDark: THREE.MeshStandardMaterial;
-  cempaka: THREE.MeshStandardMaterial;
-  felt: THREE.MeshStandardMaterial;
-  rope: THREE.MeshStandardMaterial;
-  oma: THREE.MeshStandardMaterial;
-  ghost: THREE.MeshStandardMaterial;
-  glow: THREE.MeshStandardMaterial;
-  slate: THREE.MeshStandardMaterial;
-  floor: THREE.MeshStandardMaterial;
+  readonly barDark: THREE.MeshStandardMaterial;
+  readonly cempaka: THREE.MeshStandardMaterial;
+  readonly felt: THREE.MeshStandardMaterial;
+  readonly rope: THREE.MeshStandardMaterial;
+  readonly oma: THREE.MeshStandardMaterial;
+  readonly ghost: THREE.MeshStandardMaterial;
+  readonly glow: THREE.MeshStandardMaterial;
+  readonly slate: THREE.MeshStandardMaterial;
+  readonly floor: THREE.MeshStandardMaterial;
 }
 
 /** Bar pitch along a row, row pitch back to front, how much each later row rises, bar size. */

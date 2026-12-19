@@ -2,7 +2,7 @@ import { forEach, range, times } from "lodash-es";
 import { createCanvasTriple, finalizePBR } from "./uv-helpers";
 import type { PBRTextureSet } from "./types";
 
-export function createLotusLeafPBR(goldTrim = false): PBRTextureSet {
+export function createLotusLeafPBR(hasGoldTrim = false): PBRTextureSet {
   const size = 512;
   const { cMap, cBump, cRough, ctxM, ctxB, ctxR } = createCanvasTriple(size);
 
@@ -10,7 +10,7 @@ export function createLotusLeafPBR(goldTrim = false): PBRTextureSet {
   g.addColorStop(0, "#8cc49e");
   g.addColorStop(0.55, "#4c8b6e");
   g.addColorStop(0.88, "#31634d");
-  g.addColorStop(1, goldTrim ? "#d8ae50" : "#254d3c");
+  g.addColorStop(1, hasGoldTrim ? "#d8ae50" : "#254d3c");
   ctxM.fillStyle = g;
   ctxM.fillRect(0, 0, size, size);
 
@@ -20,11 +20,11 @@ export function createLotusLeafPBR(goldTrim = false): PBRTextureSet {
   ctxR.fillRect(0, 0, size, size);
 
   times(18, (i) => {
-    const a = (i / 18) * Math.PI * 2;
-    const mx = 256 + Math.cos(a + 0.08) * 140;
-    const my = 256 + Math.sin(a + 0.08) * 140;
-    const ex = 256 + Math.cos(a) * 242;
-    const ey = 256 + Math.sin(a) * 242;
+    const angle = (i / 18) * Math.PI * 2;
+    const mx = 256 + Math.cos(angle + 0.08) * 140;
+    const my = 256 + Math.sin(angle + 0.08) * 140;
+    const ex = 256 + Math.cos(angle) * 242;
+    const ey = 256 + Math.sin(angle) * 242;
 
     const strokeVein = (ctx: CanvasRenderingContext2D, color: string, w: number) => {
       ctx.strokeStyle = color;
@@ -37,7 +37,7 @@ export function createLotusLeafPBR(goldTrim = false): PBRTextureSet {
       [-0.14, 0.14].forEach((da) => {
         ctx.beginPath();
         ctx.moveTo(mx, my);
-        ctx.lineTo(256 + Math.cos(a + da) * 225, 256 + Math.sin(a + da) * 225);
+        ctx.lineTo(256 + Math.cos(angle + da) * 225, 256 + Math.sin(angle + da) * 225);
         ctx.stroke();
       });
     };
@@ -65,12 +65,12 @@ export function createLotusLeafPBR(goldTrim = false): PBRTextureSet {
   return finalizePBR(cMap, cBump, cRough);
 }
 
-export function createPetalPBR(goldMode = false): PBRTextureSet {
+export function createPetalPBR(isGolden = false): PBRTextureSet {
   const size = 256;
   const { cMap, cBump, cRough, ctxM, ctxB, ctxR } = createCanvasTriple(size);
 
   const grad = ctxM.createLinearGradient(0, size, 0, 0);
-  const stops: [number, string][] = goldMode
+  const stops: [number, string][] = isGolden
     ? [[0, "#b87f1e"], [0.55, "#ecc054"], [1, "#fff1be"]]
     : [[0, "#fff5e9"], [0.42, "#fbd0b8"], [0.78, "#ee8c73"], [1, "#d95d47"]];
   forEach(stops, ([offset, color]) => grad.addColorStop(offset, color));
@@ -79,12 +79,12 @@ export function createPetalPBR(goldMode = false): PBRTextureSet {
 
   ctxB.fillStyle = "#7c7c7c";
   ctxB.fillRect(0, 0, size, size);
-  ctxR.fillStyle = goldMode ? "#454545" : "#808080";
+  ctxR.fillStyle = isGolden ? "#454545" : "#808080";
   ctxR.fillRect(0, 0, size, size);
 
   range(1, 16).forEach((i) => {
     const x = (i / 16) * size;
-    ctxM.strokeStyle = goldMode ? "rgba(255,250,210,0.35)" : "rgba(255,245,235,0.35)";
+    ctxM.strokeStyle = isGolden ? "rgba(255,250,210,0.35)" : "rgba(255,245,235,0.35)";
     ctxM.lineWidth = 1.6;
     ctxM.beginPath();
     ctxM.moveTo(128, size);

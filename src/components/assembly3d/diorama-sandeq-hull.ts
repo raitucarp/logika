@@ -36,11 +36,11 @@ export function buildSandeqHullDiorama(root: THREE.Group, pbr: SharedPBRPack, re
   root.add(base);
   buildBeach(base, mats, 0);
   /** Registers a part built round the boat's origin with its socket at `anchor` (x, lift, z), exploding by `out`. */
-  const socket = (step: number, g: THREE.Group, anchor: THREE.Vector3, out: THREE.Vector3, radius: number) => {
-    forEach(g.children, (c) => c.position.sub(anchor));
+  const socket = (step: number, g: THREE.Group, anchor: THREE.Vector3, { x, z, y }: THREE.Vector3, radius: number) => {
+    forEach(g.children, ({ position }) => position.sub(anchor));
     g.scale.setScalar(SIZE);
     const spot = at(anchor.x, BOAT_Z + anchor.z, anchor.y);
-    const away = at(anchor.x + out.x, BOAT_Z + anchor.z + out.z, anchor.y + out.y);
+    const away = at(anchor.x + x, BOAT_Z + anchor.z + z, anchor.y + y);
     registerPart(step, labelFor(step), new THREE.Group().add(g), spot, away, radius * SIZE);
   };
   const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);

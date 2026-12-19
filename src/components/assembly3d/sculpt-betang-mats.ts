@@ -6,16 +6,16 @@ import { place } from "./sculpt-mirror-shelf";
 
 /** Materials of the longhouse on the Kahayan: the badge bundle plus ironwood, bark walls, shingles, bank, river and lamps. */
 export interface BetangMats extends BadgeMats {
-  ulin: THREE.MeshStandardMaterial;
-  bark: THREE.MeshStandardMaterial;
-  shingle: THREE.MeshStandardMaterial;
-  bank: THREE.MeshStandardMaterial;
-  river: THREE.MeshStandardMaterial;
-  doorLeaf: THREE.MeshStandardMaterial;
-  elderDoor: THREE.MeshStandardMaterial;
-  lamp: THREE.MeshStandardMaterial;
-  skin: THREE.MeshStandardMaterial;
-  path: THREE.MeshStandardMaterial;
+  readonly ulin: THREE.MeshStandardMaterial;
+  readonly bark: THREE.MeshStandardMaterial;
+  readonly shingle: THREE.MeshStandardMaterial;
+  readonly bank: THREE.MeshStandardMaterial;
+  readonly river: THREE.MeshStandardMaterial;
+  readonly doorLeaf: THREE.MeshStandardMaterial;
+  readonly elderDoor: THREE.MeshStandardMaterial;
+  readonly lamp: THREE.MeshStandardMaterial;
+  readonly skin: THREE.MeshStandardMaterial;
+  readonly path: THREE.MeshStandardMaterial;
 }
 
 /** The bilik doors of the diorama, left wing to right wing; 0 is the door at the head of the staircase. */
@@ -52,7 +52,7 @@ export const createBetangMats = (pbr: SharedPBRPack): BetangMats => ({
 
 /** Moves every child so the group's origin sits at `anchor` (world units): each part gets its own socket. */
 export function anchored(g: THREE.Group, anchor: THREE.Vector3) {
-  forEach(g.children, (c) => c.position.sub(anchor));
+  forEach(g.children, ({ position }) => position.sub(anchor));
   return g;
 }
 

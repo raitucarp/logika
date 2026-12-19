@@ -16,11 +16,12 @@ const bayAt = (r: number, k: number) => new THREE.Vector3((k - (ROWS - 1) / 2) *
 
 /** A bulging sack of salt, tied at the top. */
 function sack(mats: SaltMats) {
-  const g = new THREE.Group();
-  const body = place(new THREE.SphereGeometry(0.08, 14, 10), mats.sack, 0, 0.06, 0);
+  const { sack: sackMat } = mats;
+  const group = new THREE.Group();
+  const body = place(new THREE.SphereGeometry(0.08, 14, 10), sackMat, 0, 0.06, 0);
   body.scale.set(1, 0.95, 0.85);
-  g.add(body, place(new THREE.CylinderGeometry(0.018, 0.03, 0.04, 8), mats.sack, 0, 0.14, 0));
-  return g;
+  group.add(body, place(new THREE.CylinderGeometry(0.018, 0.03, 0.04, 8), sackMat, 0, 0.14, 0));
+  return group;
 }
 
 /**
@@ -29,20 +30,21 @@ function sack(mats: SaltMats) {
  * them: ⟨⟨n, m⟩, k⟩ gets its number just as a pair does.
  */
 export function makeTriplesRack(mats: SaltMats) {
-  const g = new THREE.Group();
+  const { darkTeak, teak, ropeGold } = mats;
+  const group = new THREE.Group();
   const width = ROWS * BAY_W;
   const height = FOOT + ROWS * BAY_H;
   forEach(range(ROWS + 1), (i) => {
-    g.add(place(new THREE.BoxGeometry(0.03, height, DEPTH), mats.darkTeak, (i - ROWS / 2) * BAY_W, height / 2, 0));
-    g.add(place(new THREE.BoxGeometry(width + 0.03, 0.025, DEPTH), mats.teak, 0, FOOT + i * BAY_H, 0));
+    group.add(place(new THREE.BoxGeometry(0.03, height, DEPTH), darkTeak, (i - ROWS / 2) * BAY_W, height / 2, 0));
+    group.add(place(new THREE.BoxGeometry(width + 0.03, 0.025, DEPTH), teak, 0, FOOT + i * BAY_H, 0));
   });
-  g.add(place(new THREE.BoxGeometry(width + 0.03, height, 0.015), mats.teak, 0, height / 2, -DEPTH / 2));
+  group.add(place(new THREE.BoxGeometry(width + 0.03, height, 0.015), teak, 0, height / 2, -DEPTH / 2));
 
   const filled = walkOf("zigzag", triangle(ROWS));
   forEach(filled, ({ n: r, m: k }) => {
     const s = sack(mats);
     s.position.copy(bayAt(r, k)).setY(FOOT + (ROWS - 1 - r) * BAY_H + 0.015);
-    g.add(s);
+    group.add(s);
   });
   /** Row tags alternate sides and column tags alternate heights, so neighbouring tags never cover each other. */
   forEach(range(ROWS), (r) => {
@@ -51,12 +53,12 @@ export function makeTriplesRack(mats: SaltMats) {
     t.position.copy(bayAt(r, side < 0 ? 0 : ROWS - 1)).add(new THREE.Vector3(side * (BAY_W * 0.5 + 0.34), 0, DEPTH / 2));
     const c = screenTag(String(r), "#8a3b2b");
     c.position.copy(bayAt(0, r)).add(new THREE.Vector3(0, BAY_H * 0.5 + (side < 0 ? 0.16 : 0.8), DEPTH / 2));
-    g.add(t, c);
+    group.add(t, c);
   });
 
   const cord = map(filled, ({ n, m }) => bayAt(n, m).add(new THREE.Vector3(0, 0.02, DEPTH / 2 + 0.03)));
   forEach(zip(cord, cord.slice(1)), ([a, b]) => {
-    if (a && b) g.add(rod(mats.ropeGold, a, b, 0.008));
+    if (a && b) group.add(rod(ropeGold, a, b, 0.008));
   });
-  return g;
+  return group;
 }

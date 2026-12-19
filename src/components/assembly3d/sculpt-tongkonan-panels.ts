@@ -22,14 +22,15 @@ const plate = (v: number) => card(String(v), "#f4e6c4", "#3b2414", TAG.w, TAG.h)
  * a plate with its side. Origin at the panel's centre on the floor top.
  */
 export function makePanel(mats: TongkonanMats, which: "a" | "b") {
-  const g = new THREE.Group();
-  const w = N * U;
+  const { carvedA, carvedB } = mats;
+  const group = new THREE.Group();
+  const width = N * U;
   const lift = which === "a" ? 0.025 : 0.075;
-  g.add(place(new THREE.BoxGeometry(w, 0.05, w), which === "a" ? mats.carvedA : mats.carvedB, 0, FLOOR_TOP + lift, 0));
+  group.add(place(new THREE.BoxGeometry(width, 0.05, width), which === "a" ? carvedA : carvedB, 0, FLOOR_TOP + lift, 0));
   const tag = plate(N);
-  tag.position.set(which === "a" ? -w / 2 + (Q * U) / 2 : w / 2 - (Q * U) / 2, FLOOR_TOP + lift + 0.08, w / 2 + 0.01);
-  g.add(tag);
-  return g;
+  tag.position.set(which === "a" ? -width / 2 + (Q * U) / 2 : width / 2 - (Q * U) / 2, FLOOR_TOP + lift + 0.08, width / 2 + 0.01);
+  group.add(tag);
+  return group;
 }
 
 /**
@@ -37,13 +38,14 @@ export function makePanel(mats: TongkonanMats, which: "a" | "b") {
  * p = 2n − m = 3, area p² = 9. Origin at the floor's centre (which is also the overlap's centre).
  */
 export function makeOverlap(mats: TongkonanMats) {
-  const w = P * U;
-  const g = squareFrame(w, mats.orange, FLOOR_TOP + 0.12);
-  g.add(place(new THREE.BoxGeometry(w, 0.01, w), mats.overlap, 0, FLOOR_TOP + 0.11, 0));
+  const { orange, overlap } = mats;
+  const width = P * U;
+  const group = squareFrame(width, orange, FLOOR_TOP + 0.12);
+  group.add(place(new THREE.BoxGeometry(width, 0.01, width), overlap, 0, FLOOR_TOP + 0.11, 0));
   const tag = plate(P);
-  tag.position.set(0, FLOOR_TOP + 0.2, w / 2 + 0.02);
-  g.add(tag);
-  return g;
+  tag.position.set(0, FLOOR_TOP + 0.2, width / 2 + 0.02);
+  group.add(tag);
+  return group;
 }
 
 /**
@@ -51,15 +53,16 @@ export function makeOverlap(mats: TongkonanMats) {
  * clear teal sheets, 2q² = 8 boards in all. Origin at the floor's centre.
  */
 export function makeCorners(mats: TongkonanMats) {
-  const g = new THREE.Group();
-  const w = Q * U;
-  forEach(CORNERS, (c) => {
-    const frame = squareFrame(w - 0.04, mats.teal, FLOOR_TOP + 0.02, 0.03);
-    frame.position.set(c.x, 0, c.z);
-    const sheet = place(new THREE.BoxGeometry(w - 0.04, 0.008, w - 0.04), mats.open, c.x, FLOOR_TOP + 0.008, c.z);
+  const { teal, open } = mats;
+  const group = new THREE.Group();
+  const width = Q * U;
+  forEach(CORNERS, ({ x, z }) => {
+    const frame = squareFrame(width - 0.04, teal, FLOOR_TOP + 0.02, 0.03);
+    frame.position.set(x, 0, z);
+    const sheet = place(new THREE.BoxGeometry(width - 0.04, 0.008, width - 0.04), open, x, FLOOR_TOP + 0.008, z);
     const tag = plate(Q);
-    tag.position.set(c.x, FLOOR_TOP + 0.1, c.z + w / 2 - 0.02);
-    g.add(frame, sheet, tag);
+    tag.position.set(x, FLOOR_TOP + 0.1, z + width / 2 - 0.02);
+    group.add(frame, sheet, tag);
   });
-  return g;
+  return group;
 }

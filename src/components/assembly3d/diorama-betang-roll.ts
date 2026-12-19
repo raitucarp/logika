@@ -18,9 +18,10 @@ const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 /** The bank of the Kahayan under the house, the brown river along its front, and a few clumps of grass. */
 function buildBank(root: THREE.Group, mats: BetangMats) {
-  root.add(place(new THREE.BoxGeometry(HALF_LEN * 2 + 0.5, 0.3, 2.9), mats.bank, 0, BASE_Y - 0.15, 0.05));
-  root.add(place(new THREE.BoxGeometry(HALF_LEN * 2 + 0.5, 0.26, 0.9), mats.river, 0, BASE_Y - 0.17, 1.95));
-  root.add(place(new THREE.BoxGeometry(HALF_LEN * 2 + 0.7, 0.36, 3.9), mats.darkTeak, 0, BASE_Y - 0.33, 0.45));
+  const { bank, river, darkTeak } = mats;
+  root.add(place(new THREE.BoxGeometry(HALF_LEN * 2 + 0.5, 0.3, 2.9), bank, 0, BASE_Y - 0.15, 0.05));
+  root.add(place(new THREE.BoxGeometry(HALF_LEN * 2 + 0.5, 0.26, 0.9), river, 0, BASE_Y - 0.17, 1.95));
+  root.add(place(new THREE.BoxGeometry(HALF_LEN * 2 + 0.7, 0.36, 3.9), darkTeak, 0, BASE_Y - 0.33, 0.45));
   const grass = new THREE.MeshStandardMaterial({ color: 0x4f6b2f, roughness: 0.9 });
   forEach(
     map(range(8), (k) => ({ x: -2.6 + k * 0.72, z: 1.25 + (k % 3) * 0.08, h: 0.16 + (k % 2) * 0.05 })),

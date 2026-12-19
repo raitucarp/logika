@@ -27,6 +27,6 @@ export const SQRT_LADDER: BigFrac[] = ladder(LADDER_START, 6);
 export const SQRT_LADDER_TEXT: string[] = map(SQRT_LADDER, writeBig);
 
 /** A natural number, and a slip as it is painted on boards and tags: [a, b]. */
-export const writeSlip = (s: FldSlip) => `[${s.a}, ${s.b}]`;
+export const writeSlip = ({ a, b }: FldSlip) => `[${a}, ${b}]`;
 /** The integer a slip stands for, with a true minus sign. */
-export const slipValue = (s: FldSlip) => (s.a - s.b < 0 ? `−${s.b - s.a}` : String(s.a - s.b));
+export const slipValue = ({ a, b }: FldSlip) => (a - b < 0 ? `−${b - a}` : String(a - b));

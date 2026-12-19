@@ -15,17 +15,18 @@ const RACK = { gap: 0.11, scale: 0.9, foot: 0.04 };
  * Origin under the tube; the rack stands in front, to the right.
  */
 export function makeAbove(mats: SasandoMats) {
+  const { above, teak, cord } = mats;
   const bridges = map(range(TUNINGS), (n) => {
-    const a = stringAngle(n, 1);
-    const b = place(new THREE.BoxGeometry(0.035, 0.03, 0.03), mats.above, 0, 0, 0);
-    b.position.copy(around(a, TUBE.r + 0.014, Y(ABOVE[n])));
-    b.rotation.y = a;
+    const angle = stringAngle(n, 1);
+    const b = place(new THREE.BoxGeometry(0.035, 0.03, 0.03), above, 0, 0, 0);
+    b.position.copy(around(angle, TUBE.r + 0.014, Y(ABOVE[n])));
+    b.rotation.y = angle;
     return b;
   });
-  const plank = place(new THREE.BoxGeometry(RACK.gap * TUNINGS + 0.06, 0.03, 0.1), mats.teak, 0, 0.015, 0);
+  const plank = place(new THREE.BoxGeometry(RACK.gap * TUNINGS + 0.06, 0.03, 0.1), teak, 0, 0.015, 0);
   const cords = map(range(TUNINGS), (n) => {
-    const h = Math.max(0.006, (ABOVE[n] - BELOW[n]) * RACK.scale);
-    return place(new THREE.BoxGeometry(0.035, h, 0.035), mats.cord, (n - (TUNINGS - 1) / 2) * RACK.gap, 0.03 + h / 2, 0);
+    const height = Math.max(0.006, (ABOVE[n] - BELOW[n]) * RACK.scale);
+    return place(new THREE.BoxGeometry(0.035, height, 0.035), cord, (n - (TUNINGS - 1) / 2) * RACK.gap, 0.03 + height / 2, 0);
   });
   const rack = addAll(new THREE.Group(), plank, ...cords);
   rack.position.set(0.75, 0, 0.55);
@@ -38,12 +39,13 @@ export function makeAbove(mats: SasandoMats) {
  * Bapa Lodo's f, Ita's k and Om Dami's g alike. The tag on its rim reads [f] = [k] = [g], one class, one real number.
  */
 export function makeResonator(mats: SasandoMats) {
+  const { lontar, rattan } = mats;
   const leaf = new THREE.SphereGeometry(1, 40, 18, 0.72 * Math.PI, 1.56 * Math.PI, 0.18 * Math.PI, 0.7 * Math.PI);
-  const fan = place(leaf, mats.lontar, 0, (TUBE.y0 + TUBE.y1) / 2, 0);
+  const fan = place(leaf, lontar, 0, (TUBE.y0 + TUBE.y1) / 2, 0);
   fan.scale.set(0.5, 0.82, 0.42);
   const ribs = map(range(9), (i) => {
-    const a = 0.72 * Math.PI + ((i + 0.5) / 9) * 1.56 * Math.PI;
-    return rod(around(a, 0.12, TUBE.y0 + 0.05), around(a, 0.5, (TUBE.y0 + TUBE.y1) / 2), 0.006, mats.rattan);
+    const angle = 0.72 * Math.PI + ((i + 0.5) / 9) * 1.56 * Math.PI;
+    return rod(around(angle, 0.12, TUBE.y0 + 0.05), around(angle, 0.5, (TUBE.y0 + TUBE.y1) / 2), 0.006, rattan);
   });
   const tag = wideCard("[f] = [k] = [g]", "#f4e6c4", "#3b2414", 0.44, 0.125);
   tag.position.set(0, TUBE.y1 + 0.04, -0.28);
@@ -59,18 +61,19 @@ const pointer = (v: number, mat: THREE.Material) => place(new THREE.ConeGeometry
  * pair is turn 4, 1/16 apart, and the gold bead between them is √2, the least upper bound of {x : x² < 2}.
  */
 export function makeHalving(mats: SasandoMats) {
-  const slat = place(new THREE.BoxGeometry(0.04, Y(2.05) - Y(0.95), 0.04), mats.darkTeak, 0, (Y(2.05) + Y(0.95)) / 2, 0);
-  const foot = place(new THREE.CylinderGeometry(0.09, 0.11, 0.04, 20), mats.darkTeak, 0, 0.02, 0);
-  const pole = place(new THREE.CylinderGeometry(0.012, 0.012, Y(0.95), 8), mats.darkTeak, 0, Y(0.95) / 2, 0);
-  const ticks = map(range(11), (i) => place(new THREE.BoxGeometry(0.03, 0.006, 0.05), mats.gold, -0.03, Y(1 + i / 10), 0));
+  const { darkTeak, gold, ghostAbove, ghostBelow, above, below } = mats;
+  const slat = place(new THREE.BoxGeometry(0.04, Y(2.05) - Y(0.95), 0.04), darkTeak, 0, (Y(2.05) + Y(0.95)) / 2, 0);
+  const foot = place(new THREE.CylinderGeometry(0.09, 0.11, 0.04, 20), darkTeak, 0, 0.02, 0);
+  const pole = place(new THREE.CylinderGeometry(0.012, 0.012, Y(0.95), 8), darkTeak, 0, Y(0.95) / 2, 0);
+  const ticks = map(range(11), (i) => place(new THREE.BoxGeometry(0.03, 0.006, 0.05), gold, -0.03, Y(1 + i / 10), 0));
   const last = HALVING[HALVING.length - 1];
   const ghostAt = (vals: number[], mat: THREE.Material) =>
     map(uniq(vals), (v) => place(new THREE.TorusGeometry(0.04, 0.008, 6, 20), mat, 0, Y(v), 0).rotateX(Math.PI / 2));
   const earlier = HALVING.slice(0, -1);
   const ghosts = flatMap([
-    ghostAt(map(earlier, (r) => toNum(r.f)), mats.ghostAbove),
-    ghostAt(map(earlier, (r) => toNum(r.g)), mats.ghostBelow),
+    ghostAt(map(earlier, ({ f }) => toNum(f)), ghostAbove),
+    ghostAt(map(earlier, ({ g }) => toNum(g)), ghostBelow),
   ]);
-  const bead = place(new THREE.SphereGeometry(0.028, 16, 12), mats.gold, 0, Y(Math.SQRT2), 0);
-  return addAll(new THREE.Group(), slat, foot, pole, ...ticks, ...ghosts, pointer(toNum(last.f), mats.above), pointer(toNum(last.g), mats.below), bead);
+  const bead = place(new THREE.SphereGeometry(0.028, 16, 12), gold, 0, Y(Math.SQRT2), 0);
+  return addAll(new THREE.Group(), slat, foot, pole, ...ticks, ...ghosts, pointer(toNum(last.f), above), pointer(toNum(last.g), below), bead);
 }

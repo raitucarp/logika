@@ -6,9 +6,9 @@ import type { PBRTextureSet } from "./types";
 export function createScallopedPadGeometry(radius: number, lobes = 12, thickness = 0.08) {
   const steps = 120;
   const outline = range(steps + 1).map((i) => {
-    const a = (i / steps) * Math.PI * 2;
-    const r = radius * (1 + 0.068 * Math.sin(a * lobes));
-    return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r);
+    const angle = (i / steps) * Math.PI * 2;
+    const r = radius * (1 + 0.068 * Math.sin(angle * lobes));
+    return new THREE.Vector2(Math.cos(angle) * r, Math.sin(angle) * r);
   });
   const shape = new THREE.Shape(outline);
   const geo = new THREE.ExtrudeGeometry(shape, {
@@ -51,18 +51,19 @@ export function createSculptedPetalGeometry(length = 1.0, width = 0.44) {
   return geo;
 }
 
-export function createBloomingLotus(scale = 1, goldMode = false, petalPBR: PBRTextureSet) {
+export function createBloomingLotus(scale = 1, isGolden = false, petalPBR: PBRTextureSet) {
+  const { map, bumpMap, roughnessMap } = petalPBR;
   const group = new THREE.Group();
   const petalMat = new THREE.MeshPhysicalMaterial({
-    map: petalPBR.map,
-    bumpMap: petalPBR.bumpMap,
+    map,
+    bumpMap,
     bumpScale: 0.03,
-    roughnessMap: petalPBR.roughnessMap,
-    roughness: goldMode ? 0.24 : 0.44,
-    metalness: goldMode ? 0.75 : 0.04,
-    sheen: goldMode ? 0 : 0.5,
+    roughnessMap,
+    roughness: isGolden ? 0.24 : 0.44,
+    metalness: isGolden ? 0.75 : 0.04,
+    sheen: isGolden ? 0 : 0.5,
     sheenColor: new THREE.Color("#ffe5d4"),
-    clearcoat: goldMode ? 0.4 : 0.18,
+    clearcoat: isGolden ? 0.4 : 0.18,
   });
 
   const outerGeo = createSculptedPetalGeometry(1.08 * scale, 0.44 * scale);
@@ -103,10 +104,10 @@ export function createBloomingLotus(scale = 1, goldMode = false, petalPBR: PBRTe
 
   const seedMat = new THREE.MeshStandardMaterial({ color: 0x6b4710, roughness: 0.3, metalness: 0.35 });
   const seeds = times(7, (i) => {
-    const a = (i / 7) * Math.PI * 2;
+    const angle = (i / 7) * Math.PI * 2;
     const r = i === 0 ? 0 : 0.16 * scale;
     const seed = new THREE.Mesh(new THREE.SphereGeometry(0.045 * scale, 14, 14), seedMat);
-    seed.position.set(Math.cos(a) * r, 0.46 * scale, Math.sin(a) * r);
+    seed.position.set(Math.cos(angle) * r, 0.46 * scale, Math.sin(angle) * r);
     return seed;
   });
   group.add(...seeds);

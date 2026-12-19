@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { times } from "lodash-es";
 import { createScallopedPadGeometry } from "./sculpt-lotus";
+import { grainOf } from "./pbr-surface";
 import type { PartRegistrar, SharedPBRPack } from "./types";
 import assembly3dCopy from "@/data/copy/assembly3d.json";
 
@@ -15,7 +16,7 @@ export function buildBambooBeadsDiorama(
   const plinthWater = new THREE.Mesh(
     new THREE.BoxGeometry(4.3, 0.36, 4.3),
     new THREE.MeshPhysicalMaterial({
-      map: jadeWaterPBR.map, bumpMap: jadeWaterPBR.bumpMap, bumpScale: 0.03,
+      ...grainOf(jadeWaterPBR), bumpScale: 0.03,
       roughness: 0.12, transmission: 0.42, clearcoat: 1.0,
     })
   );
@@ -29,32 +30,33 @@ export function buildBambooBeadsDiorama(
     { step: 3, label: labels["3"], r: 0.8, y: 0.32, ex: new THREE.Vector3(-0.35, 1.28, -0.35), col: 0x84ad5c },
   ];
 
-  tierSpecs.forEach((spec, idx) => {
-    const g = new THREE.Group();
+  tierSpecs.forEach(({ r, col, step, label, y, ex }, idx) => {
+    const group = new THREE.Group();
     const rock = new THREE.Mesh(
-      createScallopedPadGeometry(spec.r, 5 + idx, 0.24),
+      createScallopedPadGeometry(r, 5 + idx, 0.24),
       new THREE.MeshStandardMaterial({
-        map: teakPBR.map, bumpMap: teakPBR.bumpMap, bumpScale: 0.05, color: 0x9aa896, roughness: 0.78,
+        ...grainOf(teakPBR), bumpScale: 0.05, color: 0x9aa896, roughness: 0.78,
       })
     );
     rock.castShadow = rock.receiveShadow = true;
-    g.add(rock);
+    group.add(rock);
 
     const moss = new THREE.Mesh(
-      createScallopedPadGeometry(spec.r * 0.9, 5 + idx, 0.08),
+      createScallopedPadGeometry(r * 0.9, 5 + idx, 0.08),
       new THREE.MeshStandardMaterial({
-        map: leafOuterPBR.map, bumpMap: leafOuterPBR.bumpMap, bumpScale: 0.04, color: spec.col, roughness: 0.82,
+        ...grainOf(leafOuterPBR), bumpScale: 0.04, color: col, roughness: 0.82,
       })
     );
     moss.position.y = 0.22;
     moss.receiveShadow = true;
-    g.add(moss);
+    group.add(moss);
 
-    if (idx === 0 || idx === 2) {
+    const isTopTier = idx === 2;
+    if (idx === 0 || isTopTier) {
       const pav = new THREE.Group();
       const roof = new THREE.Mesh(
-        new THREE.ConeGeometry(idx === 2 ? 0.42 : 0.34, 0.36, 4),
-        new THREE.MeshStandardMaterial({ map: teakPBR.map, bumpMap: teakPBR.bumpMap, bumpScale: 0.03, roughness: 0.55 })
+        new THREE.ConeGeometry(isTopTier ? 0.42 : 0.34, 0.36, 4),
+        new THREE.MeshStandardMaterial({ ...grainOf(teakPBR), bumpScale: 0.03, roughness: 0.55 })
       );
       roof.position.y = 0.44;
       roof.rotation.y = Math.PI / 4;
@@ -65,11 +67,12 @@ export function buildBambooBeadsDiorama(
       );
       base.position.y = 0.16;
       pav.add(roof, base);
-      pav.position.set(idx === 2 ? 0 : -0.95, 0.26, idx === 2 ? 0 : 0.42);
-      g.add(pav);
+      if (isTopTier) pav.position.set(0, 0.26, 0);
+      else pav.position.set(-0.95, 0.26, 0.42);
+      group.add(pav);
     }
 
-    registerPart(spec.step, spec.label, g, new THREE.Vector3(0, spec.y, 0), spec.ex, spec.r * 0.95);
+    registerPart(step, label, group, new THREE.Vector3(0, y, 0), ex, r * 0.95);
   });
 
   const beadGroup = new THREE.Group();
@@ -88,7 +91,7 @@ export function buildBambooBeadsDiorama(
   const cordMesh = new THREE.Mesh(
     new THREE.TubeGeometry(cordCurve, 96, 0.048, 12, true),
     new THREE.MeshStandardMaterial({
-      map: rattanPBR.map, bumpMap: rattanPBR.bumpMap, bumpScale: 0.055, roughness: 0.65,
+      ...grainOf(rattanPBR), bumpScale: 0.055, roughness: 0.65,
     })
   );
   cordMesh.castShadow = true;

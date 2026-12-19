@@ -20,18 +20,19 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, DECK_TOP + l
 
 /** Pendapa floor: a stone umpak base, teak planks and four slim soko guru pillars. */
 function buildPendapaFloor(root: THREE.Group, mats: ObjectionMats) {
-  const base = placeObj(new THREE.BoxGeometry(5.2, 0.3, 4.4), mats.stone, 0, -0.81, 0);
-  const floor = placeObj(new THREE.BoxGeometry(4.9, 0.05, 4.1), mats.teak, 0, DECK_TOP - 0.025, 0);
-  const step = placeObj(new THREE.BoxGeometry(1.4, 0.15, 0.4), mats.stone, 0, -0.88, 2.4);
+  const { stone, teak, darkTeak, gold } = mats;
+  const base = placeObj(new THREE.BoxGeometry(5.2, 0.3, 4.4), stone, 0, -0.81, 0);
+  const floor = placeObj(new THREE.BoxGeometry(4.9, 0.05, 4.1), teak, 0, DECK_TOP - 0.025, 0);
+  const step = placeObj(new THREE.BoxGeometry(1.4, 0.15, 0.4), stone, 0, -0.88, 2.4);
   root.add(base, floor, step);
   const pillarGeo = new THREE.CylinderGeometry(0.06, 0.075, 1.5, 14);
   const capGeo = new THREE.BoxGeometry(0.2, 0.08, 0.2);
   root.add(
     ...flatMap([-1, 1], (sx) =>
       flatMap([-1, 1], (sz) => [
-        placeObj(pillarGeo, mats.darkTeak, sx * 2.3, DECK_TOP + 0.75, sz * 1.9),
-        placeObj(capGeo, mats.gold, sx * 2.3, DECK_TOP + 1.54, sz * 1.9),
-        placeObj(capGeo, mats.stone, sx * 2.3, DECK_TOP + 0.04, sz * 1.9),
+        placeObj(pillarGeo, darkTeak, sx * 2.3, DECK_TOP + 0.75, sz * 1.9),
+        placeObj(capGeo, gold, sx * 2.3, DECK_TOP + 1.54, sz * 1.9),
+        placeObj(capGeo, stone, sx * 2.3, DECK_TOP + 0.04, sz * 1.9),
       ])
     )
   );

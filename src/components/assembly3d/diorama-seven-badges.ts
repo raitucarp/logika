@@ -18,12 +18,13 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, DECK_TOP + l
 
 /** The market square: a heptagonal teak plinth (one side per badge) paved with clay tiles. */
 function buildSquare(root: THREE.Group, mats: BadgeMats) {
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.55, 0.34, 7), [mats.darkTeak, mats.teak, mats.darkTeak]);
+  const { darkTeak, teak, gold, clay } = mats;
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.55, 0.34, 7), [darkTeak, teak, darkTeak]);
   plinth.position.y = -0.78;
   plinth.castShadow = plinth.receiveShadow = true;
   root.add(plinth);
 
-  const trim = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.045, 10, 7), mats.gold);
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.045, 10, 7), gold);
   trim.rotation.x = Math.PI / 2;
   trim.position.y = DECK_TOP + 0.02;
   root.add(trim);
@@ -31,9 +32,9 @@ function buildSquare(root: THREE.Group, mats: BadgeMats) {
   const tileGeo = new THREE.BoxGeometry(0.34, 0.02, 0.34);
   root.add(
     ...times(7, (i) => {
-      const a = (i / 7) * Math.PI * 2 + Math.PI / 14;
-      const tile = place(tileGeo, mats.clay, Math.cos(a) * 2.05, DECK_TOP + 0.01, Math.sin(a) * 2.05);
-      tile.rotation.y = -a;
+      const angle = (i / 7) * Math.PI * 2 + Math.PI / 14;
+      const tile = place(tileGeo, clay, Math.cos(angle) * 2.05, DECK_TOP + 0.01, Math.sin(angle) * 2.05);
+      tile.rotation.y = -angle;
       return tile;
     })
   );

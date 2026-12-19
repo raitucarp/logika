@@ -5,23 +5,23 @@ import { place } from "./sculpt-mirror-shelf";
 
 /** Materials of the auction hall: the teak bundle plus concrete, steel, sea, crates, ropes, paper and people. */
 export interface MuncarMats extends BadgeMats {
-  concrete: THREE.MeshStandardMaterial;
-  steel: THREE.MeshStandardMaterial;
-  sea: THREE.MeshStandardMaterial;
-  board: THREE.MeshStandardMaterial;
-  peg: THREE.MeshStandardMaterial;
-  crateIn: THREE.MeshStandardMaterial;
-  crateOut: THREE.MeshStandardMaterial;
-  ice: THREE.MeshStandardMaterial;
-  fish: THREE.MeshStandardMaterial;
-  paper: THREE.MeshStandardMaterial;
-  boxWood: THREE.MeshStandardMaterial;
-  skin: THREE.MeshStandardMaterial;
-  batik: THREE.MeshStandardMaterial;
-  scarf: THREE.MeshStandardMaterial;
-  shirtBlue: THREE.MeshStandardMaterial;
-  shirtWhite: THREE.MeshStandardMaterial;
-  dark: THREE.MeshStandardMaterial;
+  readonly concrete: THREE.MeshStandardMaterial;
+  readonly steel: THREE.MeshStandardMaterial;
+  readonly sea: THREE.MeshStandardMaterial;
+  readonly board: THREE.MeshStandardMaterial;
+  readonly peg: THREE.MeshStandardMaterial;
+  readonly crateIn: THREE.MeshStandardMaterial;
+  readonly crateOut: THREE.MeshStandardMaterial;
+  readonly ice: THREE.MeshStandardMaterial;
+  readonly fish: THREE.MeshStandardMaterial;
+  readonly paper: THREE.MeshStandardMaterial;
+  readonly boxWood: THREE.MeshStandardMaterial;
+  readonly skin: THREE.MeshStandardMaterial;
+  readonly batik: THREE.MeshStandardMaterial;
+  readonly scarf: THREE.MeshStandardMaterial;
+  readonly shirtBlue: THREE.MeshStandardMaterial;
+  readonly shirtWhite: THREE.MeshStandardMaterial;
+  readonly dark: THREE.MeshStandardMaterial;
 }
 
 export function createMuncarMats(pbr: SharedPBRPack): MuncarMats {

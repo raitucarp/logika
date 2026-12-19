@@ -19,7 +19,7 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, SEA_TOP + li
 
 /** Pieces built in sea coordinates are re-centred on an anchor, so each part has its own socket. */
 function anchored(g: THREE.Group, anchor: THREE.Vector2) {
-  forEach(g.children, (c) => c.position.sub(new THREE.Vector3(anchor.x, 0, anchor.y)));
+  forEach(g.children, ({ position }) => position.sub(new THREE.Vector3(anchor.x, 0, anchor.y)));
   return g;
 }
 
@@ -30,13 +30,14 @@ const LIT_MID = centreOf(filter(BOAT_AT, (_, i) => VALUES[i] >= 0));
 
 /** The sea round the island: a dark basin with a granite rim and a few rocks breaking the surface. */
 function buildSea(root: THREE.Group, mats: SuarMats) {
-  root.add(place(new THREE.CylinderGeometry(SEA_R + 0.1, SEA_R + 0.2, 0.3, 64), mats.darkTeak, 0, SEA_TOP - 0.15, 0));
-  root.add(place(new THREE.CylinderGeometry(SEA_R, SEA_R, 0.02, 64), mats.sea, 0, SEA_TOP + 0.005, 0));
+  const { darkTeak, sea, granite } = mats;
+  root.add(place(new THREE.CylinderGeometry(SEA_R + 0.1, SEA_R + 0.2, 0.3, 64), darkTeak, 0, SEA_TOP - 0.15, 0));
+  root.add(place(new THREE.CylinderGeometry(SEA_R, SEA_R, 0.02, 64), sea, 0, SEA_TOP + 0.005, 0));
   forEach(
     map(range(10), (k) => (k * Math.PI) / 5 + 0.3),
     (a, k) => {
       const r = 0.1 + (k % 3) * 0.04;
-      const rock = place(new THREE.DodecahedronGeometry(r, 0), mats.granite[k % 3], (SEA_R - 0.15) * Math.cos(a), SEA_TOP + r * 0.4, (SEA_R - 0.15) * Math.sin(a));
+      const rock = place(new THREE.DodecahedronGeometry(r, 0), granite[k % 3], (SEA_R - 0.15) * Math.cos(a), SEA_TOP + r * 0.4, (SEA_R - 0.15) * Math.sin(a));
       rock.rotation.y = k;
       root.add(rock);
     }

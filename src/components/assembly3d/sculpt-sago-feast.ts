@@ -5,28 +5,30 @@ import { belanga, cord, palung, sagoLog, type SagoMats } from "./sculpt-sago-mat
 
 /** A small clay sempe bowl of papeda. */
 function sempe(mats: SagoMats) {
-  const g = new THREE.Group();
-  const bowl = place(new THREE.SphereGeometry(0.07, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mats.clay, 0, 0.07, 0);
-  g.add(bowl, place(new THREE.CylinderGeometry(0.06, 0.06, 0.012, 14), mats.papeda, 0, 0.062, 0));
-  return g;
+  const { clay, papeda } = mats;
+  const group = new THREE.Group();
+  const bowl = place(new THREE.SphereGeometry(0.07, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), clay, 0, 0.07, 0);
+  group.add(bowl, place(new THREE.CylinderGeometry(0.06, 0.06, 0.012, 14), papeda, 0, 0.062, 0));
+  return group;
 }
 
 /** A pandan mat with `n` sempe bowls in rows of four, and a tally of `sticks` reed sticks at its edge. */
 function feastMat(mats: SagoMats, n: number, sticks: number, x: number) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.BoxGeometry(0.78, 0.02, 0.5), mats.rattan, 0, 0.01, 0));
+  const { rattan, bamboo } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.BoxGeometry(0.78, 0.02, 0.5), rattan, 0, 0.01, 0));
   forEach(range(n), (i) => {
     const b = sempe(mats);
     b.position.set(-0.27 + (i % 4) * 0.18, 0.02, -0.1 + Math.floor(i / 4) * 0.2);
-    g.add(b);
+    group.add(b);
   });
   forEach(range(sticks), (i) => {
-    const s = place(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 6), mats.bamboo, -0.3 + i * 0.05, 0.03, 0.2);
+    const s = place(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 6), bamboo, -0.3 + i * 0.05, 0.03, 0.2);
     s.rotation.x = Math.PI / 2;
-    g.add(s);
+    group.add(s);
   });
-  g.position.x = x;
-  return g;
+  group.position.x = x;
+  return group;
 }
 
 /**
@@ -34,11 +36,11 @@ function feastMat(mats: SagoMats, n: number, sticks: number, x: number) {
  * then two sempe each, 2(3 + 1) = 8 bowls. On Nelson's, f ∘ g: two each first, then one more, 2 · 3 + 1 = 7.
  */
 export function makeTwoMats(mats: SagoMats) {
-  const g = new THREE.Group();
-  g.add(feastMat(mats, 8, 4, -0.44), feastMat(mats, 7, 3, 0.44));
+  const group = new THREE.Group();
+  group.add(feastMat(mats, 8, 4, -0.44), feastMat(mats, 7, 3, 0.44));
   const marker = place(new THREE.SphereGeometry(0.035, 12, 8), mats.gold, -0.44, 0.06, 0.24);
-  g.add(marker);
-  return g;
+  group.add(marker);
+  return group;
 }
 
 /**
@@ -47,7 +49,8 @@ export function makeTwoMats(mats: SagoMats) {
  * cold and empty, so g ∘ f is not surjective; injective links guarantee no mixing, not that nothing is empty.
  */
 export function makeTwoFamilies(mats: SagoMats) {
-  const g = new THREE.Group();
+  const { ribbonTeal, ribbonCoral } = mats;
+  const group = new THREE.Group();
   const zs = [-0.32, 0, 0.32];
   const logs = map([-0.16, 0.16], (z) => {
     const log = sagoLog(mats, 0.3, 0.06);
@@ -66,12 +69,12 @@ export function makeTwoFamilies(mats: SagoMats) {
     pot.position.set(0.5, 0, z);
     return pot;
   });
-  g.add(...logs, ...troughs, ...pots);
+  group.add(...logs, ...troughs, ...pots);
   const at = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  g.add(
-    cord(mats.ribbonTeal, at(-0.35, 0.1, -0.16), at(-0.18, 0.13, zs[0]), 0.1),
-    cord(mats.ribbonTeal, at(-0.35, 0.1, 0.16), at(-0.18, 0.13, zs[1]), 0.1),
-    ...map(zs, (z) => cord(mats.ribbonCoral, at(0.18, 0.13, z), at(0.4, 0.2, z), 0.1))
+  group.add(
+    cord(ribbonTeal, at(-0.35, 0.1, -0.16), at(-0.18, 0.13, zs[0]), 0.1),
+    cord(ribbonTeal, at(-0.35, 0.1, 0.16), at(-0.18, 0.13, zs[1]), 0.1),
+    ...map(zs, (z) => cord(ribbonCoral, at(0.18, 0.13, z), at(0.4, 0.2, z), 0.1))
   );
-  return g;
+  return group;
 }

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { times } from "lodash-es";
+import { grainOf } from "./pbr-surface";
 import type { PartRegistrar, SharedPBRPack } from "./types";
 
 function makeSpicePan(
@@ -21,11 +22,11 @@ function makeSpicePan(
   panGroup.add(pan);
 
   const cords = times(3, (i) => {
-    const a = (i / 3) * Math.PI * 2;
+    const angle = (i / 3) * Math.PI * 2;
     const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.56, 8), brassMat);
-    cord.position.set(Math.cos(a) * 0.14, 0.34, Math.sin(a) * 0.14);
-    cord.rotation.z = Math.cos(a) * 0.42;
-    cord.rotation.x = -Math.sin(a) * 0.42;
+    cord.position.set(Math.cos(angle) * 0.14, 0.34, Math.sin(angle) * 0.14);
+    cord.rotation.z = Math.cos(angle) * 0.42;
+    cord.rotation.x = -Math.sin(angle) * 0.42;
     return cord;
   });
   panGroup.add(...cords);
@@ -47,8 +48,7 @@ export function createBrassBalanceScale(pbr: SharedPBRPack) {
   const base = new THREE.Mesh(
     new THREE.BoxGeometry(0.84, 0.1, 0.48),
     new THREE.MeshStandardMaterial({
-      map: darkTeakPBR.map,
-      bumpMap: darkTeakPBR.bumpMap,
+      ...grainOf(darkTeakPBR),
       bumpScale: 0.04,
       roughness: 0.58,
     })

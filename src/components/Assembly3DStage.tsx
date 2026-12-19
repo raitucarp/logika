@@ -85,7 +85,7 @@ export function Assembly3DStage({
     const parts = collectParts().map(withTopicLabel(labelOverrides));
 
     const detachController = attachAssemblyController({
-      el: mountElement,
+      mountElement,
       ...studio,
       parts,
       pbr,
@@ -121,7 +121,7 @@ export function Assembly3DStage({
       stageTitle={stageTitle}
       assembledSteps={assembledSteps}
       totalSteps={totalSteps}
-      autoSpin={isAutoSpinning}
+      isAutoSpinning={isAutoSpinning}
       onToggleSpin={toggleSpin}
       onResetCamera={resetCamera}
       snapBanner={snapBanner}

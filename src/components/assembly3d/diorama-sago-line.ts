@@ -19,16 +19,17 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, DECK_TOP + l
 
 /** The kitchen deck of a stilt house on Lake Sentani: plank floor on posts in the water, a rail, green hills across the lake. */
 function buildDeck(root: THREE.Group, mats: SagoMats) {
-  root.add(place(new THREE.BoxGeometry(HALF * 2, 0.2, HALF * 2), mats.teak, 0, DECK_TOP - 0.1, 0));
-  forEach(range(-4, 5), (i) => root.add(place(new THREE.BoxGeometry(0.02, 0.005, HALF * 2), mats.darkTeak, i * 0.55, DECK_TOP + 0.001, 0)));
+  const { teak, darkTeak, bark, lake: lakeMat, bamboo, hill } = mats;
+  root.add(place(new THREE.BoxGeometry(HALF * 2, 0.2, HALF * 2), teak, 0, DECK_TOP - 0.1, 0));
+  forEach(range(-4, 5), (i) => root.add(place(new THREE.BoxGeometry(0.02, 0.005, HALF * 2), darkTeak, i * 0.55, DECK_TOP + 0.001, 0)));
   forEach([-1, 1], (sx) =>
-    forEach([-1, 1], (sz) => root.add(place(new THREE.CylinderGeometry(0.08, 0.08, 0.9, 10), mats.bark, sx * (HALF - 0.2), DECK_TOP - 0.55, sz * (HALF - 0.2))))
+    forEach([-1, 1], (sz) => root.add(place(new THREE.CylinderGeometry(0.08, 0.08, 0.9, 10), bark, sx * (HALF - 0.2), DECK_TOP - 0.55, sz * (HALF - 0.2))))
   );
-  const lake = place(new THREE.BoxGeometry(HALF * 2 + 2.4, 0.04, HALF * 2 + 2.4), mats.lake, 0, DECK_TOP - 0.62, 0);
-  const rail = place(new THREE.CylinderGeometry(0.025, 0.025, HALF * 2, 8), mats.bamboo, 0, DECK_TOP + 0.45, -HALF + 0.05);
+  const lake = place(new THREE.BoxGeometry(HALF * 2 + 2.4, 0.04, HALF * 2 + 2.4), lakeMat, 0, DECK_TOP - 0.62, 0);
+  const rail = place(new THREE.CylinderGeometry(0.025, 0.025, HALF * 2, 8), bamboo, 0, DECK_TOP + 0.45, -HALF + 0.05);
   rail.rotation.z = Math.PI / 2;
-  root.add(lake, rail, ...map(range(-4, 5), (i) => place(new THREE.CylinderGeometry(0.02, 0.02, 0.45, 8), mats.bamboo, i * 0.6, DECK_TOP + 0.22, -HALF + 0.05)));
-  root.add(...map([-2.6, -0.6, 1.6], (x, i) => place(new THREE.ConeGeometry(0.9 + (i % 2) * 0.3, 0.9 + (i % 2) * 0.4, 7), mats.hill, x, DECK_TOP - 0.15, -HALF - 1.0)));
+  root.add(lake, rail, ...map(range(-4, 5), (i) => place(new THREE.CylinderGeometry(0.02, 0.02, 0.45, 8), bamboo, i * 0.6, DECK_TOP + 0.22, -HALF + 0.05)));
+  root.add(...map([-2.6, -0.6, 1.6], (x, i) => place(new THREE.ConeGeometry(0.9 + (i % 2) * 0.3, 0.9 + (i % 2) * 0.4, 7), hill, x, DECK_TOP - 0.15, -HALF - 1.0)));
 }
 
 /**

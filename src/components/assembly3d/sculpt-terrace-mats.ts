@@ -2,22 +2,22 @@ import * as THREE from "three";
 import type { PBRTextureSet, SharedPBRPack } from "./types";
 
 export interface TerraceMats {
-  andesite: THREE.MeshStandardMaterial;
-  darkAndesite: THREE.MeshStandardMaterial;
-  moss: THREE.MeshStandardMaterial;
-  teak: THREE.MeshStandardMaterial;
-  gold: THREE.MeshStandardMaterial;
-  iron: THREE.MeshStandardMaterial;
-  ribbonGold: THREE.MeshPhysicalMaterial;
-  ribbonTeal: THREE.MeshPhysicalMaterial;
-  ribbonCoral: THREE.MeshPhysicalMaterial;
-  ribbonGhost: THREE.MeshPhysicalMaterial;
-  lamp: THREE.MeshPhysicalMaterial;
+  readonly andesite: THREE.MeshStandardMaterial;
+  readonly darkAndesite: THREE.MeshStandardMaterial;
+  readonly moss: THREE.MeshStandardMaterial;
+  readonly teak: THREE.MeshStandardMaterial;
+  readonly gold: THREE.MeshStandardMaterial;
+  readonly iron: THREE.MeshStandardMaterial;
+  readonly ribbonGold: THREE.MeshPhysicalMaterial;
+  readonly ribbonTeal: THREE.MeshPhysicalMaterial;
+  readonly ribbonCoral: THREE.MeshPhysicalMaterial;
+  readonly ribbonGhost: THREE.MeshPhysicalMaterial;
+  readonly lamp: THREE.MeshPhysicalMaterial;
 }
 
-const textured = (set: PBRTextureSet, bumpScale: number, roughness: number, color = 0xffffff) =>
+const textured = ({ map, bumpMap, roughnessMap }: PBRTextureSet, bumpScale: number, roughness: number, color = 0xffffff) =>
   new THREE.MeshStandardMaterial({
-    map: set.map, bumpMap: set.bumpMap, bumpScale, roughnessMap: set.roughnessMap, roughness, color,
+    map, bumpMap, bumpScale, roughnessMap, roughness, color,
   });
 
 const ribbon = (color: number, emissive: number) =>

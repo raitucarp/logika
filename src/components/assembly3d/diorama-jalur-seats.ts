@@ -22,7 +22,7 @@ const lift = (v: THREE.Vector3, x: number, y: number, z: number) => v.clone().ad
 
 /** Pieces built in the boat's frame are re-centred on seat s, so each part has its own socket and handle. */
 function anchored(g: THREE.Group, s: number) {
-  forEach(g.children, (c) => c.position.sub(new THREE.Vector3(seatX(s), 0, 0)));
+  forEach(g.children, ({ position }) => position.sub(new THREE.Vector3(seatX(s), 0, 0)));
   return g;
 }
 

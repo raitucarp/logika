@@ -32,7 +32,7 @@ export function buildBegibungTraysDiorama(root: THREE.Group, pbr: SharedPBRPack,
   const top = at(0, BERUGAQ_Z, FLOOR_H);
   /** A part built in the floor-top frame gets its own socket at `anchor` (in that frame). */
   const socket = (step: number, g: THREE.Group, anchor: THREE.Vector3, out: THREE.Vector3, radius: number) => {
-    forEach(g.children, (c) => c.position.sub(anchor));
+    forEach(g.children, ({ position }) => position.sub(anchor));
     const spot = top.clone().add(anchor);
     registerPart(step, labelFor(step), g, spot, spot.clone().add(out), radius);
   };
@@ -44,6 +44,6 @@ export function buildBegibungTraysDiorama(root: THREE.Group, pbr: SharedPBRPack,
   socket(5, makeOwnerCards(mats), bowlSpot(1, 0.08), new THREE.Vector3(1.2, 0.9, -0.4), 0.45);
   const mid = laneAt(4);
   const lane = makeLane(mats);
-  forEach(lane.children, (c) => c.position.sub(mid));
+  forEach(lane.children, ({ position }) => position.sub(mid));
   registerPart(6, labelFor(6), lane, at(LANE.x + mid.x, LANE.z + mid.z), at(LANE.x + mid.x, LANE.z + mid.z + 0.9, 0.5), 0.8);
 }

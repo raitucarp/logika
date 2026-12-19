@@ -19,28 +19,29 @@ export const laneAt = (n: number) => new THREE.Vector3(n * GAP, 0, -BEND * n * n
  * even place a guest: ℕ ≈ E, although E is only part of ℕ. Far places and guests fade.
  */
 export function makeLane(mats: BegibungMats) {
-  const g = new THREE.Group();
+  const { ghost, pandan, teak, tembolaq } = mats;
+  const group = new THREE.Group();
   forEach(range(LANE_PLACES), (n) => {
     const p = laneAt(n);
-    const far = n >= 7;
-    const mat = place(new THREE.BoxGeometry(0.24, 0.012, 0.24), far ? mats.ghost : mats.pandan, p.x, 0.006, p.z);
+    const isFar = n >= 7;
+    const mat = place(new THREE.BoxGeometry(0.24, 0.012, 0.24), isFar ? ghost : pandan, p.x, 0.006, p.z);
     const tag = card(String(n), n % 2 === 0 ? "#e6be5c" : "#f1e3c4", "#2a1a10", 0.1, 0.065);
     tag.position.set(p.x, 0.035, p.z + 0.16);
     tag.rotation.x = -0.6;
-    g.add(mat, tag);
+    group.add(mat, tag);
     if (n % 2 !== 0) {
-      g.add(place(new THREE.CylinderGeometry(0.07, 0.08, 0.05, 16), far ? mats.ghost : mats.teak, p.x, 0.037, p.z));
-      g.add(place(new THREE.ConeGeometry(0.065, 0.06, 16, 1, true), far ? mats.ghost : mats.tembolaq, p.x, 0.09, p.z));
+      group.add(place(new THREE.CylinderGeometry(0.07, 0.08, 0.05, 16), isFar ? ghost : teak, p.x, 0.037, p.z));
+      group.add(place(new THREE.ConeGeometry(0.065, 0.06, 16, 1, true), isFar ? ghost : tembolaq, p.x, 0.09, p.z));
       return;
     }
-    const guest = seatedGuest(mats, n / 2, far);
+    const guest = seatedGuest(mats, n / 2, isFar);
     guest.scale.setScalar(0.7);
     guest.position.set(p.x, 0.012, p.z);
-    g.add(guest);
+    group.add(guest);
   });
   forEach(range(3), (k) => {
     const p = laneAt(LANE_PLACES + k * 0.8);
-    g.add(place(new THREE.SphereGeometry(0.025, 8, 6), mats.ghost, p.x, 0.03, p.z));
+    group.add(place(new THREE.SphereGeometry(0.025, 8, 6), ghost, p.x, 0.03, p.z));
   });
-  return g;
+  return group;
 }

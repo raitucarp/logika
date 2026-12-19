@@ -23,17 +23,18 @@ function hopArc(mat: THREE.Material, a: number, b: number) {
  * Each arc lands on the next door of the list; a small footmark marks every landing, and Tingang is mid-hop.
  */
 export function makeHopTrail(mats: BetangMats) {
-  const g = new THREE.Group();
-  forEach(range(0, HOP.length - 1), (i) => g.add(hopArc(mats.path, HOP[i], HOP[i + 1])));
+  const { path, ribbonTeal, clothTeal } = mats;
+  const group = new THREE.Group();
+  forEach(range(0, HOP.length - 1), (i) => group.add(hopArc(path, HOP[i], HOP[i + 1])));
   forEach(HOP, (d) => {
-    const mark = place(new THREE.CylinderGeometry(0.05, 0.05, 0.006, 16), mats.ribbonTeal, d * GAP, RUN_Y - 0.01, RUN_Z);
-    g.add(mark);
+    const mark = place(new THREE.CylinderGeometry(0.05, 0.05, 0.006, 16), ribbonTeal, d * GAP, RUN_Y - 0.01, RUN_Z);
+    group.add(mark);
   });
-  const tingang = figure(mats, mats.clothTeal, 0x1b1b1b, false);
+  const tingang = figure(mats, clothTeal, 0x1b1b1b, false);
   tingang.position.set(0.5 * GAP, RUN_Y + 0.24, RUN_Z + 0.1);
   tingang.rotation.y = Math.PI / 2;
-  g.add(tingang);
-  return g;
+  group.add(tingang);
+  return group;
 }
 
 /**
@@ -41,15 +42,16 @@ export function makeHopTrail(mats: BetangMats) {
  * 9, 7, 5, 3, 1, 2, 4, 6, 8 for doors −4 … 4. Every family is reached at a finite turn: f is surjective.
  */
 export function makeTurnLamps(mats: BetangMats) {
-  const g = new THREE.Group();
+  const { iron, lamp, gold } = mats;
+  const group = new THREE.Group();
   forEach(DOORS, (d) => {
     const x = d * GAP;
-    g.add(place(new THREE.CylinderGeometry(0.004, 0.004, 0.08, 6), mats.iron, x, LAMP_Y + 0.08, WALL_Z + 0.06));
-    g.add(place(new THREE.SphereGeometry(0.035, 14, 10), mats.lamp, x, LAMP_Y + 0.02, WALL_Z + 0.06));
-    g.add(place(new THREE.TorusGeometry(0.03, 0.006, 6, 16), mats.gold, x, LAMP_Y + 0.05, WALL_Z + 0.06));
+    group.add(place(new THREE.CylinderGeometry(0.004, 0.004, 0.08, 6), iron, x, LAMP_Y + 0.08, WALL_Z + 0.06));
+    group.add(place(new THREE.SphereGeometry(0.035, 14, 10), lamp, x, LAMP_Y + 0.02, WALL_Z + 0.06));
+    group.add(place(new THREE.TorusGeometry(0.03, 0.006, 6, 16), gold, x, LAMP_Y + 0.05, WALL_Z + 0.06));
   });
   const turns = numberStrip(map(DOORS, (d) => String(turnOf(d))), "#3b2a1e", "#ebc163", GAP, 0.08);
   turns.position.set(0, LAMP_Y + 0.15, WALL_Z + 0.012);
-  g.add(turns);
-  return g;
+  group.add(turns);
+  return group;
 }

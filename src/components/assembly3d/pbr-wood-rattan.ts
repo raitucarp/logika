@@ -77,8 +77,8 @@ export function createRattanPBR(repeatX = 8, repeatY = 2): PBRTextureSet {
     times(size / cell, (col) => {
       const x = col * cell;
       const y = row * cell;
-      const horiz = (row + col) % 2 === 0;
-      const gradM = horiz
+      const isHorizontal = (row + col) % 2 === 0;
+      const gradM = isHorizontal
         ? ctxM.createLinearGradient(x, y, x + cell, y)
         : ctxM.createLinearGradient(x, y, x, y + cell);
       gradM.addColorStop(0, "#9b6d31");
@@ -86,7 +86,7 @@ export function createRattanPBR(repeatX = 8, repeatY = 2): PBRTextureSet {
       gradM.addColorStop(1, "#8f622a");
       ctxM.fillStyle = gradM;
 
-      const gradB = horiz
+      const gradB = isHorizontal
         ? ctxB.createLinearGradient(x, y, x + cell, y)
         : ctxB.createLinearGradient(x, y, x, y + cell);
       gradB.addColorStop(0, "#444444");
@@ -95,10 +95,10 @@ export function createRattanPBR(repeatX = 8, repeatY = 2): PBRTextureSet {
       ctxB.fillStyle = gradB;
       ctxR.fillStyle = "#969696";
 
-      const rx = horiz ? x + 1 : x + 4;
-      const ry = horiz ? y + 4 : y + 1;
-      const rw = horiz ? cell - 2 : cell - 8;
-      const rh = horiz ? cell - 8 : cell - 2;
+      const rx = isHorizontal ? x + 1 : x + 4;
+      const ry = isHorizontal ? y + 4 : y + 1;
+      const rw = isHorizontal ? cell - 2 : cell - 8;
+      const rh = isHorizontal ? cell - 8 : cell - 2;
       ctxM.fillRect(rx, ry, rw, rh);
       ctxB.fillRect(rx, ry, rw, rh);
       ctxR.fillRect(rx, ry, rw, rh);

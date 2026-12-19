@@ -19,15 +19,16 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, DECK_TOP + l
 
 /** The workshop floor: a teak deck with a rattan border, and a big upright loom along the back edge. */
 function buildWorkshop(root: THREE.Group, mats: LoomMats) {
-  root.add(place(new THREE.BoxGeometry(HALF * 2, 0.3, HALF * 2), mats.darkTeak, 0, DECK_TOP - 0.15, 0));
-  forEach([-1, 1], (s) => {
-    root.add(place(new THREE.BoxGeometry(HALF * 2 + 0.12, 0.08, 0.12), mats.rattan, 0, DECK_TOP + 0.02, s * HALF));
-    root.add(place(new THREE.BoxGeometry(0.12, 0.08, HALF * 2), mats.rattan, s * HALF, DECK_TOP + 0.02, 0));
+  const { darkTeak, rattan, teak } = mats;
+  root.add(place(new THREE.BoxGeometry(HALF * 2, 0.3, HALF * 2), darkTeak, 0, DECK_TOP - 0.15, 0));
+  forEach([-1, 1], (side) => {
+    root.add(place(new THREE.BoxGeometry(HALF * 2 + 0.12, 0.08, 0.12), rattan, 0, DECK_TOP + 0.02, side * HALF));
+    root.add(place(new THREE.BoxGeometry(0.12, 0.08, HALF * 2), rattan, side * HALF, DECK_TOP + 0.02, 0));
   });
   const backZ = -HALF + 0.22;
-  forEach([-1.9, 1.9], (x) => root.add(place(new THREE.BoxGeometry(0.12, 1.5, 0.12), mats.teak, x, DECK_TOP + 0.75, backZ)));
+  forEach([-1.9, 1.9], (x) => root.add(place(new THREE.BoxGeometry(0.12, 1.5, 0.12), teak, x, DECK_TOP + 0.75, backZ)));
   forEach([0.35, 1.35], (y) => {
-    const beam = place(new THREE.CylinderGeometry(0.06, 0.06, 3.9, 16), mats.darkTeak, 0, DECK_TOP + y, backZ);
+    const beam = place(new THREE.CylinderGeometry(0.06, 0.06, 3.9, 16), darkTeak, 0, DECK_TOP + y, backZ);
     beam.rotation.z = Math.PI / 2;
     root.add(beam);
   });

@@ -6,18 +6,18 @@ import type { KerinciPair } from "./sculpt-kerinci-example";
 
 /** Materials of the tea bench: the teak bundle plus garden soil, tea leaves, mountain, glass, china, pegs and cords. */
 export interface KerinciMats extends BadgeMats {
-  soil: THREE.MeshStandardMaterial;
-  bush: THREE.MeshStandardMaterial;
-  bushDark: THREE.MeshStandardMaterial;
-  mountain: THREE.MeshStandardMaterial;
-  board: THREE.MeshStandardMaterial;
-  peg: THREE.MeshStandardMaterial;
-  pegGold: THREE.MeshStandardMaterial;
-  forbid: THREE.MeshStandardMaterial;
-  cordGold: THREE.MeshStandardMaterial;
-  glass: THREE.MeshStandardMaterial;
-  china: THREE.MeshStandardMaterial;
-  pot: THREE.MeshStandardMaterial;
+  readonly soil: THREE.MeshStandardMaterial;
+  readonly bush: THREE.MeshStandardMaterial;
+  readonly bushDark: THREE.MeshStandardMaterial;
+  readonly mountain: THREE.MeshStandardMaterial;
+  readonly board: THREE.MeshStandardMaterial;
+  readonly peg: THREE.MeshStandardMaterial;
+  readonly pegGold: THREE.MeshStandardMaterial;
+  readonly forbid: THREE.MeshStandardMaterial;
+  readonly cordGold: THREE.MeshStandardMaterial;
+  readonly glass: THREE.MeshStandardMaterial;
+  readonly china: THREE.MeshStandardMaterial;
+  readonly pot: THREE.MeshStandardMaterial;
 }
 
 const std = (color: number, roughness = 0.7) => new THREE.MeshStandardMaterial({ color, roughness });

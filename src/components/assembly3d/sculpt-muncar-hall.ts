@@ -16,31 +16,32 @@ const PLATE_Y = TABLE_TOP + 0.05 + PLATE_H / 2;
 
 /** A slerek purse-seine boat of Muncar: a long bright hull with high painted posts at bow and stern. */
 function slerek(mats: MuncarMats, hull: THREE.Material, trim: THREE.Material) {
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   const body = place(new THREE.CapsuleGeometry(0.11, 1.0, 4, 12), hull, 0, 0.05, 0);
   body.rotation.z = Math.PI / 2;
   body.scale.set(1, 1, 0.55);
-  g.add(body, place(new THREE.BoxGeometry(1.1, 0.03, 0.11), trim, 0, 0.14, 0));
-  forEach([-1, 1], (s) => {
-    const post = place(new THREE.BoxGeometry(0.05, 0.32, 0.09), trim, s * 0.6, 0.22, 0);
-    post.rotation.z = -s * 0.35;
-    g.add(post);
+  group.add(body, place(new THREE.BoxGeometry(1.1, 0.03, 0.11), trim, 0, 0.14, 0));
+  forEach([-1, 1], (side) => {
+    const post = place(new THREE.BoxGeometry(0.05, 0.32, 0.09), trim, side * 0.6, 0.22, 0);
+    post.rotation.z = -side * 0.35;
+    group.add(post);
   });
-  g.add(place(new THREE.BoxGeometry(0.28, 0.16, 0.12), mats.darkTeak, 0.1, 0.2, 0));
-  return g;
+  group.add(place(new THREE.BoxGeometry(0.28, 0.16, 0.12), mats.darkTeak, 0.1, 0.2, 0));
+  return group;
 }
 
 /** The ground of the scene (not a part): the washed-concrete floor, the harbour water behind it, two slerek boats. */
 export function buildHallBase(root: THREE.Group, mats: MuncarMats, floorY: number) {
-  const w = FLOOR.x1 - FLOOR.x0;
+  const { concrete, sea, crateOut, gold, ribbonTeal, shirtWhite } = mats;
+  const width = FLOOR.x1 - FLOOR.x0;
   const d = FLOOR.z1 - FLOOR.z0;
-  root.add(place(new THREE.BoxGeometry(w, 0.12, d), mats.concrete, (FLOOR.x0 + FLOOR.x1) / 2, floorY - 0.06, (FLOOR.z0 + FLOOR.z1) / 2));
-  const water = place(new THREE.BoxGeometry(w, 0.06, 0.9), mats.sea, (FLOOR.x0 + FLOOR.x1) / 2, floorY - 0.1, FLOOR.z0 - 0.45);
+  root.add(place(new THREE.BoxGeometry(width, 0.12, d), concrete, (FLOOR.x0 + FLOOR.x1) / 2, floorY - 0.06, (FLOOR.z0 + FLOOR.z1) / 2));
+  const water = place(new THREE.BoxGeometry(width, 0.06, 0.9), sea, (FLOOR.x0 + FLOOR.x1) / 2, floorY - 0.1, FLOOR.z0 - 0.45);
   water.castShadow = false;
   root.add(water);
-  const a = slerek(mats, mats.crateOut, mats.gold);
+  const a = slerek(mats, crateOut, gold);
   a.position.set(-1.3, floorY - 0.06, FLOOR.z0 - 0.4);
-  const b = slerek(mats, mats.ribbonTeal, mats.shirtWhite);
+  const b = slerek(mats, ribbonTeal, shirtWhite);
   b.position.set(1.5, floorY - 0.06, FLOOR.z0 - 0.55);
   root.add(a, b);
 }
@@ -50,19 +51,20 @@ export function buildHallBase(root: THREE.Group, mats: MuncarMats, floorY: numbe
  * Origin at the floor's top, in world x and z.
  */
 export function makeHall(mats: MuncarMats) {
-  const g = new THREE.Group();
+  const { steel, teak, darkTeak } = mats;
+  const group = new THREE.Group();
   const corners = flatMap([COLS.x0, COLS.x1], (x) => [{ x, z: COLS.z0 }, { x, z: COLS.z1 }]);
-  forEach(corners, ({ x, z }) => g.add(place(new THREE.BoxGeometry(0.09, 1.7, 0.09), mats.steel, x, 0.85, z)));
-  forEach([COLS.z0, COLS.z1], (z) => g.add(place(new THREE.BoxGeometry(COLS.x1 - COLS.x0, 0.07, 0.07), mats.steel, (COLS.x0 + COLS.x1) / 2, 1.7, z)));
+  forEach(corners, ({ x, z }) => group.add(place(new THREE.BoxGeometry(0.09, 1.7, 0.09), steel, x, 0.85, z)));
+  forEach([COLS.z0, COLS.z1], (z) => group.add(place(new THREE.BoxGeometry(COLS.x1 - COLS.x0, 0.07, 0.07), steel, (COLS.x0 + COLS.x1) / 2, 1.7, z)));
   const tw = BOARD.x1 - BOARD.x0 + 0.1;
   const td = BOARD.z1 - BOARD.z0 + 0.1;
   const cx = (BOARD.x0 + BOARD.x1) / 2;
   const cz = (BOARD.z0 + BOARD.z1) / 2;
-  g.add(place(new THREE.BoxGeometry(tw, 0.05, td), mats.teak, cx, TABLE_TOP - 0.025, cz));
+  group.add(place(new THREE.BoxGeometry(tw, 0.05, td), teak, cx, TABLE_TOP - 0.025, cz));
   forEach([[-1, -1], [-1, 1], [1, -1], [1, 1]], ([sx, sz]) =>
-    g.add(place(new THREE.BoxGeometry(0.07, TABLE_TOP - 0.05, 0.07), mats.darkTeak, cx + (sx * (tw - 0.14)) / 2, (TABLE_TOP - 0.05) / 2, cz + (sz * (td - 0.14)) / 2))
+    group.add(place(new THREE.BoxGeometry(0.07, TABLE_TOP - 0.05, 0.07), darkTeak, cx + (sx * (tw - 0.14)) / 2, (TABLE_TOP - 0.05) / 2, cz + (sz * (td - 0.14)) / 2))
   );
-  return g;
+  return group;
 }
 
 /**
@@ -71,10 +73,11 @@ export function makeHall(mats: MuncarMats) {
  * colour of crates in), red-lettered ones for keluar along the left edge (the colour of crates out).
  */
 export function makeBoard(mats: MuncarMats) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.BoxGeometry(BOARD.x1 - BOARD.x0, 0.04, BOARD.z1 - BOARD.z0), mats.board, (BOARD.x0 + BOARD.x1) / 2, TABLE_TOP + 0.02, (BOARD.z0 + BOARD.z1) / 2));
+  const { board, peg } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.BoxGeometry(BOARD.x1 - BOARD.x0, 0.04, BOARD.z1 - BOARD.z0), board, (BOARD.x0 + BOARD.x1) / 2, TABLE_TOP + 0.02, (BOARD.z0 + BOARD.z1) / 2));
   const pegGeo = new THREE.CylinderGeometry(0.035, 0.045, 0.1, 10);
-  forEach(NATS, (k) => forEach(NATS, (m) => g.add(place(pegGeo, mats.peg, pegX(m), TABLE_TOP + 0.09, pegZ(k)))));
+  forEach(NATS, (k) => forEach(NATS, (m) => group.add(place(pegGeo, peg, pegX(m), TABLE_TOP + 0.09, pegZ(k)))));
   forEach(NATS, (n) => {
     const front = muncarPlate(String(n), GAP - 0.05, PLATE_H, "#1f4f73");
     front.position.set(pegX(n), PLATE_Y, BZ0 + 0.36);
@@ -84,7 +87,7 @@ export function makeBoard(mats: MuncarMats) {
     side.position.set(BX0 - 0.3, PLATE_Y, pegZ(n));
     side.rotation.y = Math.PI / 2;
     side.rotateX(-0.5);
-    g.add(front, side);
+    group.add(front, side);
   });
-  return g;
+  return group;
 }

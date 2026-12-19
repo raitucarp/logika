@@ -23,9 +23,9 @@ function buildDeck(root: THREE.Group, pbr: SharedPBRPack) {
   const deck = place(root, new THREE.Mesh(new THREE.BoxGeometry(HALF * 2, 0.3, HALF * 2), woodMat(pbr.darkTeakPBR)), 0, DECK_TOP - 0.15, 0);
   deck.receiveShadow = true;
   const rim = woodMat(pbr.rattanPBR, 0xc9a35d);
-  forEach([-1, 1], (s) => {
-    place(root, new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 + 0.12, 0.1, 0.12), rim), 0, DECK_TOP + 0.02, s * HALF);
-    place(root, new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, HALF * 2), rim), s * HALF, DECK_TOP + 0.02, 0);
+  forEach([-1, 1], (side) => {
+    place(root, new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 + 0.12, 0.1, 0.12), rim), 0, DECK_TOP + 0.02, side * HALF);
+    place(root, new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, HALF * 2), rim), side * HALF, DECK_TOP + 0.02, 0);
   });
   const stilt = woodMat(pbr.teakPBR);
   forEach([-1, 1], (sx) =>

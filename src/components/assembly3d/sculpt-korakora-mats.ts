@@ -7,17 +7,17 @@ import { TERNATE_BERTHS, TIDORE_BERTHS } from "./sculpt-korakora-example";
 
 /** Materials of the strait: the teak bundle plus sea, two shores, two volcanoes, the two fleets' hulls, buoys, star. */
 export interface KorakoraMats extends BadgeMats {
-  sea: THREE.MeshStandardMaterial;
-  sand: THREE.MeshStandardMaterial;
-  grass: THREE.MeshStandardMaterial;
-  volcano: THREE.MeshStandardMaterial;
-  rock: THREE.MeshStandardMaterial;
-  ternate: THREE.MeshStandardMaterial;
-  tidore: THREE.MeshStandardMaterial;
-  buoy: THREE.MeshStandardMaterial;
-  star: THREE.MeshStandardMaterial;
-  shirt: THREE.MeshStandardMaterial;
-  skin: THREE.MeshStandardMaterial;
+  readonly sea: THREE.MeshStandardMaterial;
+  readonly sand: THREE.MeshStandardMaterial;
+  readonly grass: THREE.MeshStandardMaterial;
+  readonly volcano: THREE.MeshStandardMaterial;
+  readonly rock: THREE.MeshStandardMaterial;
+  readonly ternate: THREE.MeshStandardMaterial;
+  readonly tidore: THREE.MeshStandardMaterial;
+  readonly buoy: THREE.MeshStandardMaterial;
+  readonly star: THREE.MeshStandardMaterial;
+  readonly shirt: THREE.MeshStandardMaterial;
+  readonly skin: THREE.MeshStandardMaterial;
 }
 
 export function createKorakoraMats(pbr: SharedPBRPack): KorakoraMats {

@@ -22,14 +22,15 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, DECK_TOP + l
 
 /** The workshop floor: a teak deck with a rattan border, and finished cloths drying on a line along the back. */
 function buildWorkshop(root: THREE.Group, mats: BatikMats) {
-  root.add(place(new THREE.BoxGeometry(HALF * 2, 0.3, HALF * 2), mats.darkTeak, 0, DECK_TOP - 0.15, 0));
-  forEach([-1, 1], (s) => {
-    root.add(place(new THREE.BoxGeometry(HALF * 2 + 0.12, 0.08, 0.12), mats.rattan, 0, DECK_TOP + 0.02, s * HALF));
-    root.add(place(new THREE.BoxGeometry(0.12, 0.08, HALF * 2), mats.rattan, s * HALF, DECK_TOP + 0.02, 0));
+  const { darkTeak, rattan, bamboo, iron } = mats;
+  root.add(place(new THREE.BoxGeometry(HALF * 2, 0.3, HALF * 2), darkTeak, 0, DECK_TOP - 0.15, 0));
+  forEach([-1, 1], (side) => {
+    root.add(place(new THREE.BoxGeometry(HALF * 2 + 0.12, 0.08, 0.12), rattan, 0, DECK_TOP + 0.02, side * HALF));
+    root.add(place(new THREE.BoxGeometry(0.12, 0.08, HALF * 2), rattan, side * HALF, DECK_TOP + 0.02, 0));
   });
   const backZ = -HALF + 0.2;
-  forEach([-2.2, 2.2], (x) => root.add(place(new THREE.CylinderGeometry(0.035, 0.04, 1.6, 10), mats.bamboo, x, DECK_TOP + 0.8, backZ)));
-  const line = place(new THREE.CylinderGeometry(0.008, 0.008, 4.4, 6), mats.iron, 0, DECK_TOP + 1.55, backZ);
+  forEach([-2.2, 2.2], (x) => root.add(place(new THREE.CylinderGeometry(0.035, 0.04, 1.6, 10), bamboo, x, DECK_TOP + 0.8, backZ)));
+  const line = place(new THREE.CylinderGeometry(0.008, 0.008, 4.4, 6), iron, 0, DECK_TOP + 1.55, backZ);
   line.rotation.z = Math.PI / 2;
   root.add(line);
   const cloths = map(DRYING_COLORS, (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, side: THREE.DoubleSide }));

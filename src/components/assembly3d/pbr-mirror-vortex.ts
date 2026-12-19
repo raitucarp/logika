@@ -1,4 +1,5 @@
 import { forEach, times } from "lodash-es";
+import { match } from "ts-pattern";
 import { createCanvasTriple, finalizePBR } from "./uv-helpers";
 import type { PBRTextureSet } from "./types";
 
@@ -71,8 +72,12 @@ export function createSilverMirrorPBR(): PBRTextureSet {
   });
   times(28, (i) => {
     const edge = i % 4;
-    const x = edge < 2 ? (i * 37) % size : edge === 2 ? 8 : size - 8;
-    const y = edge < 2 ? (edge === 0 ? 10 : size - 10) : (i * 53) % size;
+    const [x, y] = match(edge)
+      .returnType<[number, number]>()
+      .with(0, () => [(i * 37) % size, 10])
+      .with(1, () => [(i * 37) % size, size - 10])
+      .with(2, () => [8, (i * 53) % size])
+      .otherwise(() => [size - 8, (i * 53) % size]);
     const r = 6 + (i % 5) * 3;
     ctxM.fillStyle = "rgba(120,96,60,0.12)";
     ctxR.fillStyle = "rgba(140,140,140,0.5)";

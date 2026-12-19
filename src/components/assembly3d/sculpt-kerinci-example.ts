@@ -8,8 +8,8 @@ import { simplest } from "@/components/formats/labs/rat-math";
  * integers 1, 2, 3 poured as [i, 1].
  */
 export interface KerinciPair {
-  a: number;
-  b: number;
+  readonly a: number;
+  readonly b: number;
 }
 
 export const STRONG: KerinciPair = { a: 3, b: 2 };
@@ -25,15 +25,15 @@ export const NO_WATER: KerinciPair = { a: 3, b: 0 };
 export const WHOLE: number[] = [1, 2, 3];
 
 /** [a, b] + [c, d] = [ad + bc, bd] and [a, b] × [c, d] = [ac, bd]. */
-export const sumOf = (p: KerinciPair, q: KerinciPair): KerinciPair => ({ a: p.a * q.b + p.b * q.a, b: p.b * q.b });
-export const productOf = (p: KerinciPair, q: KerinciPair): KerinciPair => ({ a: p.a * q.a, b: p.b * q.b });
+export const sumOf = ({ a, b }: KerinciPair, q: KerinciPair): KerinciPair => ({ a: a * q.b + b * q.a, b: b * q.b });
+export const productOf = ({ a, b }: KerinciPair, q: KerinciPair): KerinciPair => ({ a: a * q.a, b: b * q.b });
 /** s − r = [cb − da, db]. */
-export const differenceOf = (s: KerinciPair, r: KerinciPair): KerinciPair => ({ a: s.a * r.b - s.b * r.a, b: s.b * r.b });
+export const differenceOf = ({ a, b }: KerinciPair, r: KerinciPair): KerinciPair => ({ a: a * r.b - b * r.a, b: b * r.b });
 
 /** A number with a true minus sign, and a pair as it is painted on cards and tags. */
 export const writeNum = (v: number) => (v < 0 ? `−${-v}` : String(v));
-export const writePair = (p: KerinciPair) => `⟨${writeNum(p.a)}, ${writeNum(p.b)}⟩`;
-export const writeClass = (p: KerinciPair) => `[${writeNum(p.a)}, ${writeNum(p.b)}]`;
+export const writePair = ({ a, b }: KerinciPair) => `⟨${writeNum(a)}, ${writeNum(b)}⟩`;
+export const writeClass = ({ a, b }: KerinciPair) => `[${writeNum(a)}, ${writeNum(b)}]`;
 /** A class by its simplest member: an integer as itself, any other as a fraction, e.g. 2 or 3/2. */
 export const writeValue = (p: KerinciPair) => {
   const s = simplest(p);

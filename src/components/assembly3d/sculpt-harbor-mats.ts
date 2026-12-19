@@ -2,28 +2,28 @@ import * as THREE from "three";
 import type { PBRTextureSet, SharedPBRPack } from "./types";
 
 export interface HarborMats {
-  teak: THREE.MeshStandardMaterial;
-  darkTeak: THREE.MeshStandardMaterial;
-  rattan: THREE.MeshStandardMaterial;
-  clay: THREE.MeshStandardMaterial;
-  gold: THREE.MeshStandardMaterial;
-  sand: THREE.MeshStandardMaterial;
-  hill: THREE.MeshStandardMaterial;
-  leaf: THREE.MeshStandardMaterial;
-  sea: THREE.MeshPhysicalMaterial;
-  sail: THREE.MeshStandardMaterial;
-  stone: THREE.MeshStandardMaterial;
-  laneTeal: THREE.MeshPhysicalMaterial;
-  laneCoral: THREE.MeshPhysicalMaterial;
-  laneGold: THREE.MeshPhysicalMaterial;
-  pegOff: THREE.MeshStandardMaterial;
-  lamp: THREE.MeshPhysicalMaterial;
-  parchment: THREE.MeshStandardMaterial;
+  readonly teak: THREE.MeshStandardMaterial;
+  readonly darkTeak: THREE.MeshStandardMaterial;
+  readonly rattan: THREE.MeshStandardMaterial;
+  readonly clay: THREE.MeshStandardMaterial;
+  readonly gold: THREE.MeshStandardMaterial;
+  readonly sand: THREE.MeshStandardMaterial;
+  readonly hill: THREE.MeshStandardMaterial;
+  readonly leaf: THREE.MeshStandardMaterial;
+  readonly sea: THREE.MeshPhysicalMaterial;
+  readonly sail: THREE.MeshStandardMaterial;
+  readonly stone: THREE.MeshStandardMaterial;
+  readonly laneTeal: THREE.MeshPhysicalMaterial;
+  readonly laneCoral: THREE.MeshPhysicalMaterial;
+  readonly laneGold: THREE.MeshPhysicalMaterial;
+  readonly pegOff: THREE.MeshStandardMaterial;
+  readonly lamp: THREE.MeshPhysicalMaterial;
+  readonly parchment: THREE.MeshStandardMaterial;
 }
 
-const textured = (set: PBRTextureSet, bumpScale: number, roughness: number, color = 0xffffff) =>
+const textured = ({ map, bumpMap, roughnessMap }: PBRTextureSet, bumpScale: number, roughness: number, color = 0xffffff) =>
   new THREE.MeshStandardMaterial({
-    map: set.map, bumpMap: set.bumpMap, bumpScale, roughnessMap: set.roughnessMap, roughness, color,
+    map, bumpMap, bumpScale, roughnessMap, roughness, color,
   });
 
 const lane = (color: number, emissive: number) =>
@@ -41,8 +41,7 @@ export function createHarborMats(pbr: SharedPBRPack): HarborMats {
     hill: new THREE.MeshStandardMaterial({ color: 0x3f8a4e, roughness: 0.78 }),
     leaf: new THREE.MeshStandardMaterial({ color: 0x2c6e3b, roughness: 0.8 }),
     sea: new THREE.MeshPhysicalMaterial({
-      map: pbr.tealWaterPBR.map, bumpMap: pbr.tealWaterPBR.bumpMap, bumpScale: 0.03,
-      roughnessMap: pbr.tealWaterPBR.roughnessMap, roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.92,
+      ...pbr.tealWaterPBR, bumpScale: 0.03, roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.92,
     }),
     sail: new THREE.MeshStandardMaterial({ color: 0xf6ead0, roughness: 0.7, side: THREE.DoubleSide }),
     stone: new THREE.MeshStandardMaterial({ color: 0xd9d2c3, roughness: 0.6 }),

@@ -6,23 +6,23 @@ import { createBadgeMats, type BadgeMats } from "./sculpt-badge-mats";
 
 /** Materials of the Betawi kampung by Setu Babakan: the teak/rattan bundle plus walls, roof tiles, lane, lake, lanterns and banners. */
 export interface PalangMats extends BadgeMats {
-  walls: THREE.MeshStandardMaterial[];
-  roof: THREE.MeshStandardMaterial;
-  door: THREE.MeshStandardMaterial;
-  trim: THREE.MeshStandardMaterial;
-  plinth: THREE.MeshStandardMaterial;
-  sand: THREE.MeshStandardMaterial;
-  brick: THREE.MeshStandardMaterial;
-  water: THREE.MeshStandardMaterial;
-  leaf: THREE.MeshStandardMaterial;
-  paper: THREE.MeshStandardMaterial;
-  scrollGold: THREE.MeshStandardMaterial;
-  lanternOn: THREE.MeshStandardMaterial;
-  umbul: THREE.MeshStandardMaterial;
-  umbulStripe: THREE.MeshStandardMaterial;
-  ribbons: THREE.MeshPhysicalMaterial[];
-  pangsi: THREE.MeshStandardMaterial;
-  skin: THREE.MeshStandardMaterial;
+  readonly walls: THREE.MeshStandardMaterial[];
+  readonly roof: THREE.MeshStandardMaterial;
+  readonly door: THREE.MeshStandardMaterial;
+  readonly trim: THREE.MeshStandardMaterial;
+  readonly plinth: THREE.MeshStandardMaterial;
+  readonly sand: THREE.MeshStandardMaterial;
+  readonly brick: THREE.MeshStandardMaterial;
+  readonly water: THREE.MeshStandardMaterial;
+  readonly leaf: THREE.MeshStandardMaterial;
+  readonly paper: THREE.MeshStandardMaterial;
+  readonly scrollGold: THREE.MeshStandardMaterial;
+  readonly lanternOn: THREE.MeshStandardMaterial;
+  readonly umbul: THREE.MeshStandardMaterial;
+  readonly umbulStripe: THREE.MeshStandardMaterial;
+  readonly ribbons: THREE.MeshPhysicalMaterial[];
+  readonly pangsi: THREE.MeshStandardMaterial;
+  readonly skin: THREE.MeshStandardMaterial;
 }
 
 /** The houses along the lane (b, m, j; scene units): spacing, size, roof pitch and the lane in front. */

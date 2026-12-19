@@ -18,27 +18,28 @@ const knotY = (n: number, i: number) => BASE_Y + ((4 - n) * STEP) / 2 + (n - 1 -
  * runs in front from every trunk straight to its pot. The gold cords are the graph of g ∘ f.
  */
 export function makeRopeRecord(mats: SagoMats) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.BoxGeometry(1.0, 0.05, 0.3), mats.darkTeak, 0, 0.025, 0));
-  forEach(ROD_X, (x) => g.add(place(new THREE.CylinderGeometry(0.022, 0.026, TOP, 10), mats.bamboo, x, TOP / 2, 0)));
-  const bar = place(new THREE.CylinderGeometry(0.02, 0.02, 0.86, 8), mats.bamboo, 0, TOP, 0);
+  const { darkTeak, bamboo, pith, frond, clay, ribbonTeal, ribbonCoral, ribbonGold } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.BoxGeometry(1.0, 0.05, 0.3), darkTeak, 0, 0.025, 0));
+  forEach(ROD_X, (x) => group.add(place(new THREE.CylinderGeometry(0.022, 0.026, TOP, 10), bamboo, x, TOP / 2, 0)));
+  const bar = place(new THREE.CylinderGeometry(0.02, 0.02, 0.86, 8), bamboo, 0, TOP, 0);
   bar.rotation.z = Math.PI / 2;
-  g.add(bar);
+  group.add(bar);
 
   const sizes = [CHAIN.aZ.length, CHAIN.bZ.length, CHAIN.cZ.length];
   const knot = (col: number, i: number) => new THREE.Vector3(ROD_X[col], knotY(sizes[col], i), 0.03);
-  const knotMats = [mats.pith, mats.frond, mats.clay];
+  const knotMats = [pith, frond, clay];
   forEach(sizes, (n, col) =>
-    forEach(range(n), (i) => g.add(place(new THREE.SphereGeometry(0.035, 12, 8), knotMats[col], ROD_X[col], knotY(n, i), 0.03)))
+    forEach(range(n), (i) => group.add(place(new THREE.SphereGeometry(0.035, 12, 8), knotMats[col], ROD_X[col], knotY(n, i), 0.03)))
   );
-  g.add(
-    ...map(CHAIN.f, (j, i) => cord(mats.ribbonTeal, knot(0, i), knot(1, j), 0, 0.008)),
-    ...map(CHAIN.g, (k, j) => cord(mats.ribbonCoral, knot(1, j), knot(2, k), 0, 0.008)),
+  group.add(
+    ...map(CHAIN.f, (j, i) => cord(ribbonTeal, knot(0, i), knot(1, j), 0, 0.008)),
+    ...map(CHAIN.g, (k, j) => cord(ribbonCoral, knot(1, j), knot(2, k), 0, 0.008)),
     ...map(CHAIN.f, (j, i) => {
       const from = knot(0, i).setZ(0.09);
       const to = knot(2, CHAIN.g[j]).setZ(0.09);
-      return cord(mats.ribbonGold, from, to, 0.1, 0.01);
+      return cord(ribbonGold, from, to, 0.1, 0.01);
     })
   );
-  return g;
+  return group;
 }

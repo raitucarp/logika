@@ -31,12 +31,12 @@ export function buildMusiBase(root: THREE.Group, mats: MusiMats, floorY: number)
 }
 
 /** A glass of black coffee on a saucer. */
-const coffee = (mats: MusiMats, x: number, z: number) =>
+const coffee = ({ cup, coffee }: MusiMats, x: number, z: number) =>
   addAll(
     new THREE.Group(),
-    place(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 14), mats.cup, x, 0.005, z),
-    place(new THREE.CylinderGeometry(0.028, 0.024, 0.07, 12), mats.cup, x, 0.045, z),
-    place(new THREE.CylinderGeometry(0.025, 0.025, 0.005, 12), mats.coffee, x, 0.075, z)
+    place(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 14), cup, x, 0.005, z),
+    place(new THREE.CylinderGeometry(0.028, 0.024, 0.07, 12), cup, x, 0.045, z),
+    place(new THREE.CylinderGeometry(0.025, 0.025, 0.005, 12), coffee, x, 0.075, z)
   );
 
 /**
@@ -45,7 +45,7 @@ const coffee = (mats: MusiMats, x: number, z: number) =>
  * beside him with her notebook, Mang Dullah with his tray, facing the river. Origin on the bank under the floor.
  */
 export function makeKedai(mats: MusiMats) {
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   const floor = place(new THREE.BoxGeometry(DECK.w, 0.05, DECK.d), mats.teak, 0, DECK.y, 0);
   const posts = map([[-1, -1], [-1, 1], [1, -1], [1, 1]], ([sx, sz]) =>
     place(new THREE.BoxGeometry(0.06, DECK.y, 0.06), mats.darkTeak, sx * (DECK.w / 2 - 0.05), DECK.y / 2, sz * (DECK.d / 2 - 0.05))
@@ -74,5 +74,5 @@ export function makeKedai(mats: MusiMats) {
   const dullah = makeDullah(mats);
   dullah.position.set(0.42, top, 0.42);
   dullah.rotation.y = 0.9;
-  return addAll(g, floor, ...posts, ...roofPosts, roof, table, onTable, bench, kemas, ayu, dullah);
+  return addAll(group, floor, ...posts, ...roofPosts, roof, table, onTable, bench, kemas, ayu, dullah);
 }

@@ -15,21 +15,21 @@ function dyedTile(parent: THREE.Object3D, mat: THREE.Material, i: number, j: num
 
 /** Step 3 · the identity relation: gold tiles on the diagonal ⟨x, x⟩, joined by a gold cord. */
 export function makeGoldDiagonal() {
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   const gold = new THREE.MeshStandardMaterial({ color: 0xe6be5c, roughness: 0.22, metalness: 0.85 });
-  forEach(filter(MAT_CELLS, ({ i, j }) => i === j), ({ i, j }) => dyedTile(g, gold, i, j));
-  const cord = place(g, new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, MAT_HALF * 2 * Math.SQRT2, 10), brassMat()), 0, MAT_TOP + RAISE + 0.02, 0);
+  forEach(filter(MAT_CELLS, ({ i, j }) => i === j), ({ i, j }) => dyedTile(group, gold, i, j));
+  const cord = place(group, new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, MAT_HALF * 2 * Math.SQRT2, 10), brassMat()), 0, MAT_TOP + RAISE + 0.02, 0);
   cord.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 1).normalize());
-  return g;
+  return group;
 }
 
 /** Step 4 · coral tiles above the diagonal (x < y) and teal tiles below it (x > y). */
 export function makeTriangleDyes() {
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   const coral = glazeMat(CORAL);
   const teal = glazeMat(TEAL);
-  forEach(filter(MAT_CELLS, ({ i, j }) => i !== j), ({ i, j }) => dyedTile(g, i < j ? coral : teal, i, j));
-  return g;
+  forEach(filter(MAT_CELLS, ({ i, j }) => i !== j), ({ i, j }) => dyedTile(group, i < j ? coral : teal, i, j));
+  return group;
 }
 
 /** A small 4 × 4 sample mat on a teak board, standing tilted behind its pot like a signboard. */
@@ -49,7 +49,7 @@ function sampleBoard(pbr: SharedPBRPack, dyed: (i: number, j: number) => boolean
 
 /** Step 5 · three clay dye pots: an undyed sample (∅), a fully dyed one (A²), and a free motif. */
 export function makeDyePots(pbr: SharedPBRPack) {
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   const clay = ceramicMat(pbr.clayPBR);
   const motif = ["0-2", "1-0", "1-3", "2-2", "3-1"];
   const samples: [(i: number, j: number) => boolean, number][] = [
@@ -59,13 +59,13 @@ export function makeDyePots(pbr: SharedPBRPack) {
   ];
   forEach(samples, ([dyed, color], k) => {
     const x = (k - 1) * 0.62;
-    const pot = place(g, new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 18), clay), x, 0.22, 0);
+    const pot = place(group, new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 18), clay), x, 0.22, 0);
     pot.scale.y = 0.9;
-    place(g, new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.08, 24), clay), x, 0.44, 0);
-    if (k > 0) place(g, new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.02, 24), glazeMat(color)), x, 0.485, 0);
+    place(group, new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.08, 24), clay), x, 0.44, 0);
+    if (k > 0) place(group, new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.02, 24), glazeMat(color)), x, 0.485, 0);
     const board = sampleBoard(pbr, dyed, color);
     board.position.set(x, 0.25, -0.38);
-    g.add(board);
+    group.add(board);
   });
-  return g;
+  return group;
 }

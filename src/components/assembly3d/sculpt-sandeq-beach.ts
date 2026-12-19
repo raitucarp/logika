@@ -20,14 +20,15 @@ export const scaled = (...children: THREE.Object3D[]) => {
 
 /** A coconut palm: a leaning trunk of three rods and a crown of six fronds. Origin at its foot. */
 function palm(mats: SandeqMats, lean: number) {
-  const g = new THREE.Group();
+  const { palm: palmMat, frond } = mats;
+  const group = new THREE.Group();
   const pts = map([0, 0.55, 1.1, 1.55], (y, i) => new THREE.Vector3(lean * i * i * 0.05, y, 0));
-  forEach([0, 1, 2], (i) => g.add(rod(pts[i], pts[i + 1], 0.055 - i * 0.01, mats.palm)));
+  forEach([0, 1, 2], (i) => group.add(rod(pts[i], pts[i + 1], 0.055 - i * 0.01, palmMat)));
   forEach([0, 1, 2, 3, 4, 5], (k) => {
-    const a = (k / 6) * Math.PI * 2;
-    g.add(rod(pts[3], pts[3].clone().add(new THREE.Vector3(Math.cos(a) * 0.55, -0.28, Math.sin(a) * 0.55)), 0.025, mats.frond));
+    const angle = (k / 6) * Math.PI * 2;
+    group.add(rod(pts[3], pts[3].clone().add(new THREE.Vector3(Math.cos(angle) * 0.55, -0.28, Math.sin(angle) * 0.55)), 0.025, frond));
   });
-  return g;
+  return group;
 }
 
 /**
@@ -35,9 +36,10 @@ function palm(mats: SandeqMats, lean: number) {
  * palms leaning towards the water.
  */
 export function buildBeach(root: THREE.Group, mats: SandeqMats, floorY: number) {
-  root.add(place(new THREE.BoxGeometry(6.6, 0.16, 4.2), mats.sand, 0, floorY - 0.08, 0.3));
-  root.add(place(new THREE.BoxGeometry(6.6, 0.1, 2.2), mats.sea, 0, floorY - 0.11, -2.9));
-  root.add(place(new THREE.BoxGeometry(6.6, 0.02, 0.12), mats.foam, 0, floorY + 0.0, -1.8));
+  const { sand, sea, foam } = mats;
+  root.add(place(new THREE.BoxGeometry(6.6, 0.16, 4.2), sand, 0, floorY - 0.08, 0.3));
+  root.add(place(new THREE.BoxGeometry(6.6, 0.1, 2.2), sea, 0, floorY - 0.11, -2.9));
+  root.add(place(new THREE.BoxGeometry(6.6, 0.02, 0.12), foam, 0, floorY + 0.0, -1.8));
   forEach([[-2.9, -1.3, 1], [2.8, -1.4, -1]], ([x, z, lean]) => {
     const p = palm(mats, lean);
     p.position.set(x, floorY, z);
@@ -46,9 +48,9 @@ export function buildBeach(root: THREE.Group, mats: SandeqMats, floorY: number) 
 }
 
 /** Step 1 · three sawhorse trestles across the beam, the middle one lower, where the keel will rest. */
-export const makeTrestles = (mats: SandeqMats) =>
+export const makeTrestles = ({ darkTeak }: SandeqMats) =>
   scaled(...map([-1.9, 0, 1.9], (x) => {
-    const t = makeTrestle(mats.darkTeak, KEEL_Y + (Math.abs(x) > 1 ? 0.17 : 0.01), 0.7);
+    const t = makeTrestle(darkTeak, KEEL_Y + (Math.abs(x) > 1 ? 0.17 : 0.01), 0.7);
     t.position.x = x;
     return t;
   }));

@@ -7,18 +7,18 @@ import { fillPlan } from "@/components/formats/labs/pal-math";
 
 /** Materials of the Kuantan riverside: the teak bundle plus river water, grass, hull paint, skin, cloth and the clan colours. */
 export interface JalurMats extends BadgeMats {
-  water: THREE.MeshStandardMaterial;
-  grass: THREE.MeshStandardMaterial;
-  mud: THREE.MeshStandardMaterial;
-  hull: THREE.MeshStandardMaterial;
-  rim: THREE.MeshStandardMaterial;
-  skin: THREE.MeshStandardMaterial;
-  hair: THREE.MeshStandardMaterial;
-  cloth: THREE.MeshStandardMaterial;
-  coral: THREE.MeshStandardMaterial;
-  paper: THREE.MeshStandardMaterial;
+  readonly water: THREE.MeshStandardMaterial;
+  readonly grass: THREE.MeshStandardMaterial;
+  readonly mud: THREE.MeshStandardMaterial;
+  readonly hull: THREE.MeshStandardMaterial;
+  readonly rim: THREE.MeshStandardMaterial;
+  readonly skin: THREE.MeshStandardMaterial;
+  readonly hair: THREE.MeshStandardMaterial;
+  readonly cloth: THREE.MeshStandardMaterial;
+  readonly coral: THREE.MeshStandardMaterial;
+  readonly paper: THREE.MeshStandardMaterial;
   /** One shirt-and-hat colour per clan (Okabe–Ito, colour-blind safe). */
-  clans: THREE.MeshStandardMaterial[];
+  readonly clans: THREE.MeshStandardMaterial[];
 }
 
 /** The canoe: sixteen seats this far apart, this wide and deep; the posts Ujang plants to test j. */

@@ -31,7 +31,7 @@ export function buildCarbideCannonsDiorama(root: THREE.Group, pbr: SharedPBRPack
   const board = at(BOARD.x, BOARD.z, BOARD.lift);
   /** A part built in a frame whose origin is `home` gets its own socket at `anchor` (in that frame). */
   const socket = (step: number, g: THREE.Group, home: THREE.Vector3, anchor: THREE.Vector3, out: THREE.Vector3, radius: number) => {
-    forEach(g.children, (c) => c.position.sub(anchor));
+    forEach(g.children, ({ position }) => position.sub(anchor));
     const spot = home.clone().add(anchor);
     registerPart(step, labelFor(step), g, spot, spot.clone().add(out), radius);
   };

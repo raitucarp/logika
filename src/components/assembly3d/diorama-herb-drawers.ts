@@ -20,7 +20,7 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, FLOOR + lift
 
 /** Pieces laid over the cabinet front are re-centred on an anchor on that front, so each part has its own socket and handle. */
 function anchored(g: THREE.Group, anchorY: number) {
-  forEach(g.children, (c) => c.position.sub(new THREE.Vector3(0, anchorY, FRONT)));
+  forEach(g.children, ({ position }) => position.sub(new THREE.Vector3(0, anchorY, FRONT)));
   return g;
 }
 

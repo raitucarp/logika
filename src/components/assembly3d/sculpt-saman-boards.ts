@@ -8,10 +8,10 @@ import { createSamanFigureMats, makeSamanDancer, type SamanFigureMats } from "./
 
 /** Materials of the Saman row diorama: the shared teak/rattan bundle plus the dancers' cloth and kerawang mats. */
 export interface SamanMats extends BadgeMats {
-  figure: SamanFigureMats;
-  kerawang: THREE.MeshStandardMaterial[];
-  emptyRim: THREE.MeshStandardMaterial;
-  sharedRim: THREE.MeshStandardMaterial;
+  readonly figure: SamanFigureMats;
+  readonly kerawang: THREE.MeshStandardMaterial[];
+  readonly emptyRim: THREE.MeshStandardMaterial;
+  readonly sharedRim: THREE.MeshStandardMaterial;
 }
 
 export const createSamanMats = (pbr: SharedPBRPack): SamanMats => ({
@@ -30,16 +30,16 @@ const DANCER_SCALE = 0.52;
 export const slot = (i: number, n: number) => (i - (n - 1) / 2) * MAT_STEP;
 
 /** A teak board (top at y = 0.05) that carries one row. */
-export const makePlank = (mats: SamanMats, w: number, d: number) => place(new THREE.BoxGeometry(w, 0.05, d), mats.teak, 0, 0.025, 0);
+export const makePlank = ({ teak }: SamanMats, w: number, d: number) => place(new THREE.BoxGeometry(w, 0.05, d), teak, 0, 0.025, 0);
 
 /** A thin rim around a mat: amber for an empty mat, red for a mat with two dancers. */
 function rim(mat: THREE.Material, x: number, z: number) {
-  const g = new THREE.Group();
-  forEach([-1, 1], (s) => {
-    g.add(place(new THREE.BoxGeometry(MAT_W + 0.06, 0.02, 0.02), mat, x, 0.065, z + s * 0.13));
-    g.add(place(new THREE.BoxGeometry(0.02, 0.02, 0.28), mat, x + s * (MAT_W / 2 + 0.03), 0.065, z));
+  const group = new THREE.Group();
+  forEach([-1, 1], (side) => {
+    group.add(place(new THREE.BoxGeometry(MAT_W + 0.06, 0.02, 0.02), mat, x, 0.065, z + side * 0.13));
+    group.add(place(new THREE.BoxGeometry(0.02, 0.02, 0.28), mat, x + side * (MAT_W / 2 + 0.03), 0.065, z));
   });
-  return g;
+  return group;
 }
 
 /** One kneeling dancer, shrunk to diorama size, placed at (x, z) on a board. */
@@ -56,22 +56,25 @@ export function dancerAt(mats: SamanMats, x: number, z: number, sway = 0) {
  * Empty mats get an amber rim, shared mats a red rim, and dancers sharing a mat lean apart;
  * in a `perfect` row they sway in alternation, as the Saman does.
  */
-export function makeRow(mats: SamanMats, n: number, to: number[], perfect = false) {
-  const g = new THREE.Group();
+export function makeRow(mats: SamanMats, n: number, to: number[], isPerfect = false) {
+  const { kerawang, emptyRim, sharedRim } = mats;
+  const group = new THREE.Group();
   const width = n * MAT_STEP + 0.24;
-  g.add(makePlank(mats, Math.max(width, 0.9), 0.62));
+  group.add(makePlank(mats, Math.max(width, 0.9), 0.62));
   const crowd = countBy(to);
   forEach(range(n), (i) => {
-    g.add(place(new THREE.BoxGeometry(MAT_W, 0.012, 0.22), mats.kerawang[i % 4], slot(i, n), 0.056, 0.05));
+    group.add(place(new THREE.BoxGeometry(MAT_W, 0.012, 0.22), kerawang[i % 4], slot(i, n), 0.056, 0.05));
     const here = crowd[i] ?? 0;
-    if (here !== 1) g.add(rim(here === 0 ? mats.emptyRim : mats.sharedRim, slot(i, n), 0.05));
+    if (here !== 1) group.add(rim(here === 0 ? emptyRim : sharedRim, slot(i, n), 0.05));
   });
   forEach(to, (m, j) => {
     const k = filter(take(to, j), (x) => x === m).length;
     const share = crowd[m] ?? 1;
     const offset = (k - (share - 1) / 2) * 0.13;
     const lean = share > 1 ? -Math.sign(offset) * 0.3 : 0;
-    g.add(dancerAt(mats, slot(m, n) + offset, 0.04, perfect ? (j % 2 === 0 ? 0.22 : -0.22) : lean));
+    const alternatingSway = j % 2 === 0 ? 0.22 : -0.22;
+    const sway = isPerfect ? alternatingSway : lean;
+    group.add(dancerAt(mats, slot(m, n) + offset, 0.04, sway));
   });
-  return g;
+  return group;
 }

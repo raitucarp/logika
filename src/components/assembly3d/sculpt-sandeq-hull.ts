@@ -4,24 +4,24 @@ import { addAll } from "@/lib/three-add";
 
 /** Materials a sandeq needs besides its painted sides: bamboo for the outriggers, wood, and sailcloth. */
 export interface SandeqHullMats {
-  bamboo: THREE.Material;
-  wood: THREE.Material;
-  cloth: THREE.Material;
+  readonly bamboo: THREE.Material;
+  readonly wood: THREE.Material;
+  readonly cloth: THREE.Material;
 }
 
 /** A sandeq's proportions: long, very narrow, and shallow (half-length, beam, depth amidships). */
 export interface HullSize {
-  half: number;
-  beam: number;
+  readonly half: number;
+  readonly beam: number;
 }
 
 const rodMesh = (from: THREE.Vector3, to: THREE.Vector3, r: number, mat: THREE.Material) => {
   const len = from.distanceTo(to);
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
-  m.position.copy(from).add(to).multiplyScalar(0.5);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
-  m.castShadow = true;
-  return m;
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
+  mesh.position.copy(from).add(to).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
+  mesh.castShadow = true;
+  return mesh;
 };
 
 /** A round rod (bamboo, a boom, a mast) from one point to another. */
@@ -86,42 +86,44 @@ export function makeHull(mats: SandeqHullMats, size: HullSize) {
  * from the deck down to the floats. `deck` is the boom's height at the hull; the floats ride at `floatY`.
  */
 export function makeOutriggers(mats: SandeqHullMats, half: number, side: number, deck: number, floatY: number) {
-  const g = new THREE.Group();
+  const { bamboo, wood } = mats;
+  const group = new THREE.Group();
   forEach([-1, 1], (s) => {
-    g.add(rod(new THREE.Vector3(-half * 0.72, floatY, s * side), new THREE.Vector3(half * 0.72, floatY, s * side), 0.055, mats.bamboo));
+    group.add(rod(new THREE.Vector3(-half * 0.72, floatY, s * side), new THREE.Vector3(half * 0.72, floatY, s * side), 0.055, bamboo));
     forEach([-0.36, 0.36], (fx) => {
       const x = fx * half;
       const knee = new THREE.Vector3(x, deck + 0.05, s * side * 0.55);
-      addAll(g, rod(new THREE.Vector3(x, deck, 0), knee, 0.035, mats.wood), rod(knee, new THREE.Vector3(x, floatY + 0.04, s * side), 0.035, mats.wood));
+      addAll(group, rod(new THREE.Vector3(x, deck, 0), knee, 0.035, wood), rod(knee, new THREE.Vector3(x, floatY + 0.04, s * side), 0.035, wood));
     });
   });
-  return g;
+  return group;
 }
 
 /** The mast stepped at `mastX`, with the sail furled along a boom slanting aft, as it waits for the inspection. */
 export function makeMast(mats: SandeqHullMats, mastX: number, deck: number, top: number) {
-  const g = new THREE.Group();
+  const { cloth, wood } = mats;
+  const group = new THREE.Group();
   const foot = new THREE.Vector3(mastX, deck, 0);
   const boomFrom = new THREE.Vector3(mastX, deck + 0.28, 0);
   const boomTo = new THREE.Vector3(mastX - 2.1, deck + 0.55, 0);
-  const furl = rod(boomFrom.clone().lerp(boomTo, 0.06), boomFrom.clone().lerp(boomTo, 0.94), 0.07, mats.cloth);
+  const furl = rod(boomFrom.clone().lerp(boomTo, 0.06), boomFrom.clone().lerp(boomTo, 0.94), 0.07, cloth);
   return addAll(
-    g,
-    rod(foot, new THREE.Vector3(mastX, top, 0), 0.035, mats.wood),
-    rod(boomFrom, boomTo, 0.025, mats.wood),
+    group,
+    rod(foot, new THREE.Vector3(mastX, top, 0), 0.035, wood),
+    rod(boomFrom, boomTo, 0.025, wood),
     furl,
-    ...map([-1, 1], (s) => rod(new THREE.Vector3(mastX, top - 0.05, 0), new THREE.Vector3(mastX + 0.25, deck, s * 0.22), 0.006, mats.wood))
+    ...map([-1, 1], (side) => rod(new THREE.Vector3(mastX, top - 0.05, 0), new THREE.Vector3(mastX + 0.25, deck, side * 0.22), 0.006, wood))
   );
 }
 
 /** A sawhorse trestle across the beam: a top bar along z on two splayed pairs of legs. Origin on the sand. */
 export function makeTrestle(mat: THREE.Material, height: number, width: number) {
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   const bar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, width), mat);
   bar.position.y = height - 0.035;
-  g.add(bar);
+  group.add(bar);
   forEach([-1, 1], (sz) =>
-    forEach([-1, 1], (sx) => g.add(rod(new THREE.Vector3(0, height - 0.06, sz * width * 0.38), new THREE.Vector3(sx * 0.16, 0, sz * width * 0.45), 0.025, mat)))
+    forEach([-1, 1], (sx) => group.add(rod(new THREE.Vector3(0, height - 0.06, sz * width * 0.38), new THREE.Vector3(sx * 0.16, 0, sz * width * 0.45), 0.025, mat)))
   );
-  return g;
+  return group;
 }

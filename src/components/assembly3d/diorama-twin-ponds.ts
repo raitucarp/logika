@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createBloomingLotus } from "./sculpt-lotus";
+import { grainOf } from "./pbr-surface";
 import type { PBRTextureSet, PartRegistrar, SharedPBRPack } from "./types";
 import assembly3dCopy from "@/data/copy/assembly3d.json";
 
@@ -8,8 +9,8 @@ function makeCeramicPond(ceramicPBR: PBRTextureSet, waterPBR: PBRTextureSet, wat
   const rim = new THREE.Mesh(
     new THREE.TorusGeometry(1.18, 0.145, 20, 56),
     new THREE.MeshPhysicalMaterial({
-      map: ceramicPBR.map, bumpMap: ceramicPBR.bumpMap, bumpScale: 0.025,
-      roughnessMap: ceramicPBR.roughnessMap, roughness: 0.2, clearcoat: 0.92,
+      ...ceramicPBR, bumpScale: 0.025,
+      roughness: 0.2, clearcoat: 0.92,
     })
   );
   rim.rotation.x = Math.PI / 2;
@@ -17,7 +18,7 @@ function makeCeramicPond(ceramicPBR: PBRTextureSet, waterPBR: PBRTextureSet, wat
   const water = new THREE.Mesh(
     new THREE.CylinderGeometry(1.14, 1.14, 0.16, 48),
     new THREE.MeshPhysicalMaterial({
-      map: waterPBR.map, bumpMap: waterPBR.bumpMap, bumpScale: 0.035,
+      ...grainOf(waterPBR), bumpScale: 0.035,
       roughness: 0.08, transmission: 0.32, clearcoat: 1.0,
     })
   );
@@ -37,8 +38,7 @@ export function buildTwinPondsDiorama(
   const deck = new THREE.Mesh(
     new THREE.CylinderGeometry(2.6, 2.48, 0.34, 56),
     new THREE.MeshStandardMaterial({
-      map: darkTeakPBR.map, bumpMap: darkTeakPBR.bumpMap, bumpScale: 0.045,
-      roughnessMap: darkTeakPBR.roughnessMap, roughness: 0.62,
+      ...darkTeakPBR, bumpScale: 0.045, roughness: 0.62,
     })
   );
   deck.position.y = -0.78;
@@ -47,7 +47,7 @@ export function buildTwinPondsDiorama(
 
   const deckRim = new THREE.Mesh(
     new THREE.TorusGeometry(2.5, 0.12, 16, 56),
-    new THREE.MeshStandardMaterial({ map: rattanPBR.map, bumpMap: rattanPBR.bumpMap, bumpScale: 0.06, roughness: 0.68 })
+    new THREE.MeshStandardMaterial({ ...grainOf(rattanPBR), bumpScale: 0.06, roughness: 0.68 })
   );
   deckRim.rotation.x = Math.PI / 2;
   deckRim.position.y = -0.62;
@@ -94,10 +94,10 @@ export function buildTwinPondsDiorama(
     { x: 0.66, y: 0.2, z: 0.08, c: amberCeramicPBR, w: tealWaterPBR },
   ];
   familyGroup.add(
-    ...basinSpecs.map((b) => {
-      const mini = makeCeramicPond(b.c, b.w, -0.02);
+    ...basinSpecs.map(({ c, w, x, y, z }) => {
+      const mini = makeCeramicPond(c, w, -0.02);
       mini.scale.setScalar(0.32);
-      mini.position.set(b.x, b.y, b.z);
+      mini.position.set(x, y, z);
       return mini;
     })
   );
@@ -117,7 +117,7 @@ export function buildTwinPondsDiorama(
 
   const gateGroup = new THREE.Group();
   const bamMat = new THREE.MeshStandardMaterial({
-    map: rattanPBR.map, bumpMap: rattanPBR.bumpMap, bumpScale: 0.045, color: 0xc9a35d, roughness: 0.52,
+    ...grainOf(rattanPBR), bumpScale: 0.045, color: 0xc9a35d, roughness: 0.52,
   });
   const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.078, 1.65, 16), bamMat);
   postL.position.set(-0.62, 0.72, 0);
@@ -129,7 +129,7 @@ export function buildTwinPondsDiorama(
   topBar.position.set(0, 1.46, 0);
   const panel = new THREE.Mesh(
     new THREE.BoxGeometry(1.14, 0.58, 0.09),
-    new THREE.MeshStandardMaterial({ map: teakPBR.map, bumpMap: teakPBR.bumpMap, bumpScale: 0.045, roughness: 0.56 })
+    new THREE.MeshStandardMaterial({ ...grainOf(teakPBR), bumpScale: 0.045, roughness: 0.56 })
   );
   panel.position.set(0, 0.92, 0);
   panel.castShadow = true;

@@ -1,90 +1,123 @@
-import * as THREE from "three";
+import type * as THREE from "three";
 import { forEach, times } from "lodash-es";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { InteractivePartSpec, SharedPBRPack } from "./types";
+import type { BurstEffect, InteractivePartSpec, SharedPBRPack } from "./types";
 
-interface LoopOptions {
-  scene: THREE.Scene;
-  camera: THREE.PerspectiveCamera;
-  renderer: THREE.WebGLRenderer;
-  controls: OrbitControls;
-  root: THREE.Group;
-  parts: InteractivePartSpec[];
-  pbr: SharedPBRPack;
-  burst: { geo: THREE.BufferGeometry; mat: THREE.PointsMaterial; vel: THREE.Vector3[]; count: number };
-  checkedRef: React.MutableRefObject<number[]>;
-  autoSpinRef: React.MutableRefObject<boolean>;
-  getDragged: () => InteractivePartSpec | null;
-  getHovered: () => InteractivePartSpec | null;
+/** The scene and the live state the loop draws from. */
+export interface SceneLoopOptions {
+  readonly scene: THREE.Scene;
+  readonly camera: THREE.PerspectiveCamera;
+  readonly renderer: THREE.WebGLRenderer;
+  readonly controls: OrbitControls;
+  readonly root: THREE.Group;
+  readonly parts: readonly InteractivePartSpec[];
+  readonly pbr: SharedPBRPack;
+  readonly burst: BurstEffect;
+  readonly checkedRef: React.RefObject<readonly number[]>;
+  readonly autoSpinRef: React.RefObject<boolean>;
 }
 
-export function startAssemblyLoop(opts: LoopOptions) {
-  const { scene, camera, renderer, controls, root, parts, pbr, burst } = opts;
-  let rafId = 0;
-  let elapsed = 0;
-  let burstLife = 0;
+interface LoopOptions extends SceneLoopOptions {
+  readonly getDragged: () => InteractivePartSpec | null;
+  readonly getHovered: () => InteractivePartSpec | null;
+}
 
-  function triggerBurst(origin: THREE.Vector3) {
-    burstLife = 1.0;
-    const arr = burst.geo.attributes.position.array as Float32Array;
-    times(burst.count, (i) => {
-      arr.set([origin.x, origin.y + 0.2, origin.z], i * 3);
-      const a = Math.random() * Math.PI * 2;
-      const sp = 0.04 + Math.random() * 0.07;
-      burst.vel[i].set(Math.cos(a) * sp, 0.05 + Math.random() * 0.08, Math.sin(a) * sp);
-    });
-    burst.geo.attributes.position.needsUpdate = true;
-  }
+/** Seconds the scene clock advances per frame. */
+const FRAME_SECONDS = 0.016;
+const BURST_FADE_PER_FRAME = 0.03;
+const BURST_GRAVITY = 0.003;
 
-  function animate() {
-    rafId = requestAnimationFrame(animate);
-    elapsed += 0.016;
-    pbr.jadeWaterPBR.bumpMap.offset.x = Math.sin(elapsed * 0.25) * 0.03;
-    pbr.amberWaterPBR.bumpMap.offset.y = Math.cos(elapsed * 0.25) * 0.03;
-    pbr.tealWaterPBR.bumpMap.offset.x = -Math.sin(elapsed * 0.25) * 0.03;
+/** Every basin's surface drifts a little, each its own way. */
+function rippleWater({ jadeWaterPBR, amberWaterPBR, tealWaterPBR }: SharedPBRPack, elapsed: number) {
+  jadeWaterPBR.bumpMap.offset.x = Math.sin(elapsed * 0.25) * 0.03;
+  amberWaterPBR.bumpMap.offset.y = Math.cos(elapsed * 0.25) * 0.03;
+  tealWaterPBR.bumpMap.offset.x = -Math.sin(elapsed * 0.25) * 0.03;
+}
 
-    const dragged = opts.getDragged();
-    const hovered = opts.getHovered();
+/** Eases a part towards its home: the socket once assembled, its floating spot until then. */
+function glideToHome(part: InteractivePartSpec, isAssembled: boolean, elapsed: number) {
+  const { group, assembledPos, explodedPos, stepNumber } = part;
+  const { position } = group;
+  const target = isAssembled ? assembledPos : explodedPos;
+  const bob = isAssembled ? 0 : Math.sin(elapsed * 1.6 + stepNumber) * 0.045;
+  position.x += (target.x - position.x) * 0.12;
+  position.y += (target.y + bob - position.y) * 0.12;
+  position.z += (target.z - position.z) * 0.12;
+}
 
-    forEach(parts, (p) => {
-      const done = opts.checkedRef.current.includes(p.stepNumber);
-      if (dragged !== p) {
-        const tgt = done ? p.assembledPos : p.explodedPos;
-        const bob = !done ? Math.sin(elapsed * 1.6 + p.stepNumber) * 0.045 : 0;
-        p.group.position.x += (tgt.x - p.group.position.x) * 0.12;
-        p.group.position.y += (tgt.y + bob - p.group.position.y) * 0.12;
-        p.group.position.z += (tgt.z - p.group.position.z) * 0.12;
-      }
-      if (p.socketRing) {
-        const mat = p.socketRing.material as THREE.MeshBasicMaterial;
-        const targetOp = !done && (dragged === p || hovered === p) ? 0.55 + Math.sin(elapsed * 6) * 0.25 : 0;
-        mat.opacity += (targetOp - mat.opacity) * 0.15;
-        p.socketRing.rotation.z = elapsed * 0.6;
-      }
+/** The ring round a socket turns, and pulses while its part is wanted there. */
+function pulseSocket({ socketRing }: InteractivePartSpec, isWanted: boolean, elapsed: number) {
+  if (!socketRing) return;
+  const { material, rotation } = socketRing;
+  const targetOpacity = isWanted ? 0.55 + Math.sin(elapsed * 6) * 0.25 : 0;
+  material.opacity += (targetOpacity - material.opacity) * 0.15;
+  rotation.z = elapsed * 0.6;
+}
+
+function scatterBurst({ geometry, velocities, particleCount }: BurstEffect, origin: THREE.Vector3) {
+  const { position } = geometry.attributes;
+  times(particleCount, (particleIndex) => {
+    position.setXYZ(particleIndex, origin.x, origin.y + 0.2, origin.z);
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 0.04 + Math.random() * 0.07;
+    velocities[particleIndex].set(Math.cos(angle) * speed, 0.05 + Math.random() * 0.08, Math.sin(angle) * speed);
+  });
+  position.needsUpdate = true;
+}
+
+function advanceBurst({ geometry, velocities, particleCount }: BurstEffect) {
+  const { position } = geometry.attributes;
+  times(particleCount, (particleIndex) => {
+    const velocity = velocities[particleIndex];
+    const nextX = position.getX(particleIndex) + velocity.x;
+    const nextY = position.getY(particleIndex) + velocity.y;
+    const nextZ = position.getZ(particleIndex) + velocity.z;
+    position.setXYZ(particleIndex, nextX, nextY, nextZ);
+    velocity.y -= BURST_GRAVITY;
+  });
+  position.needsUpdate = true;
+}
+
+export function startAssemblyLoop(options: LoopOptions) {
+  const { scene, camera, renderer, controls, root, parts, pbr, burst } = options;
+  const { checkedRef, autoSpinRef, getDragged, getHovered } = options;
+  const loopState = { frameId: 0, elapsed: 0, burstLife: 0 };
+
+  const triggerBurst = (origin: THREE.Vector3) => {
+    loopState.burstLife = 1;
+    scatterBurst(burst, origin);
+  };
+
+  const animate = () => {
+    loopState.frameId = requestAnimationFrame(animate);
+    loopState.elapsed += FRAME_SECONDS;
+    const { elapsed, burstLife } = loopState;
+    rippleWater(pbr, elapsed);
+
+    const draggedPart = getDragged();
+    const hoveredPart = getHovered();
+    const { current: checkedSteps } = checkedRef;
+    forEach(parts, (part) => {
+      const isAssembled = checkedSteps.includes(part.stepNumber);
+      const isDragged = draggedPart === part;
+      const isWanted = !isAssembled && (isDragged || hoveredPart === part);
+      if (!isDragged) glideToHome(part, isAssembled, elapsed);
+      pulseSocket(part, isWanted, elapsed);
     });
 
     if (burstLife > 0) {
-      burstLife = Math.max(0, burstLife - 0.03);
-      burst.mat.opacity = burstLife;
-      const arr = burst.geo.attributes.position.array as Float32Array;
-      times(burst.count, (i) => {
-        const v = burst.vel[i];
-        arr[i * 3] += v.x;
-        arr[i * 3 + 1] += v.y;
-        arr[i * 3 + 2] += v.z;
-        v.y -= 0.003;
-      });
-      burst.geo.attributes.position.needsUpdate = true;
+      const nextBurstLife = Math.max(0, burstLife - BURST_FADE_PER_FRAME);
+      loopState.burstLife = nextBurstLife;
+      burst.material.opacity = nextBurstLife;
+      advanceBurst(burst);
     }
 
-    if (opts.autoSpinRef.current && !dragged) root.rotation.y += 0.003;
+    if (autoSpinRef.current && !draggedPart) root.rotation.y += 0.003;
     controls.update();
     renderer.render(scene, camera);
-  }
+  };
   animate();
 
-  return {
-    triggerBurst,
-    stop: () => cancelAnimationFrame(rafId),
-  };
+  const stop = () => cancelAnimationFrame(loopState.frameId);
+  return { triggerBurst, stop };
 }

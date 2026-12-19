@@ -27,43 +27,44 @@ const rel = (x: number, y: number, z: number, x0: number) => new THREE.Vector3(x
 
 /** Step 1 · the domain A: four trunk sections, rasped open, on a bamboo rack. */
 export function makeLogRack(mats: SagoMats) {
-  const g = new THREE.Group();
+  const { bamboo } = mats;
+  const group = new THREE.Group();
   forEach([-0.18, 0.18], (x) => {
-    forEach([-0.85, 0.85], (z) => g.add(place(new THREE.CylinderGeometry(0.025, 0.025, 0.3, 8), mats.bamboo, x, 0.15, z)));
-    const rail = place(new THREE.CylinderGeometry(0.02, 0.02, 1.8, 8), mats.bamboo, x, 0.26, 0);
+    forEach([-0.85, 0.85], (z) => group.add(place(new THREE.CylinderGeometry(0.025, 0.025, 0.3, 8), bamboo, x, 0.15, z)));
+    const rail = place(new THREE.CylinderGeometry(0.02, 0.02, 1.8, 8), bamboo, x, 0.26, 0);
     rail.rotation.x = Math.PI / 2;
-    g.add(rail);
+    group.add(rail);
   });
   forEach(CHAIN.aZ, (z) => {
     const log = sagoLog(mats);
     log.position.set(0, TIE.a - 0.08, z - CHAIN.zMid);
-    g.add(log);
+    group.add(log);
   });
-  return g;
+  return group;
 }
 
 /** Step 2 · the codomain B and the function f: three troughs, and a teal cord from every trunk to its trough. */
 export function makePalungRow(mats: SagoMats) {
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   forEach(CHAIN.bZ, (z) => {
     const t = palung(mats);
     t.position.set(0, 0, z - CHAIN.zMid);
-    g.add(t);
+    group.add(t);
   });
-  g.add(...map(CHAIN.f, (j, i) => cord(mats.ribbonTeal, rel(CHAIN.ax + 0.22, TIE.a, CHAIN.aZ[i], CHAIN.bx), rel(CHAIN.bx - 0.26, TIE.b, CHAIN.bZ[j], CHAIN.bx), 0.18)));
-  return g;
+  group.add(...map(CHAIN.f, (j, i) => cord(mats.ribbonTeal, rel(CHAIN.ax + 0.22, TIE.a, CHAIN.aZ[i], CHAIN.bx), rel(CHAIN.bx - 0.26, TIE.b, CHAIN.bZ[j], CHAIN.bx), 0.18)));
+  return group;
 }
 
 /** Step 3 · the set C and the function g: two pots on their hearths, and a coral cord from every trough to its pot. */
 export function makeBelangaHearth(mats: SagoMats) {
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   forEach(CHAIN.cZ, (z) => {
     const pot = belanga(mats);
     pot.position.set(0, 0, z - CHAIN.zMid);
-    g.add(pot);
+    group.add(pot);
   });
-  g.add(...map(CHAIN.g, (k, j) => cord(mats.ribbonCoral, rel(CHAIN.bx + 0.26, TIE.b, CHAIN.bZ[j], CHAIN.cx), rel(CHAIN.cx - 0.16, TIE.c - 0.1, CHAIN.cZ[k], CHAIN.cx), 0.2)));
-  return g;
+  group.add(...map(CHAIN.g, (k, j) => cord(mats.ribbonCoral, rel(CHAIN.bx + 0.26, TIE.b, CHAIN.bZ[j], CHAIN.cx), rel(CHAIN.cx - 0.16, TIE.c - 0.1, CHAIN.cZ[k], CHAIN.cx), 0.2)));
+  return group;
 }
 
 /** Where step 1, 2 and 3 sit on the deck (x, z). */

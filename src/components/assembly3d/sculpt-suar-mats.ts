@@ -6,17 +6,17 @@ import { place } from "./sculpt-mirror-shelf";
 
 /** Materials of the Lengkuas lighthouse: the badge-market bundle plus paint, granite, sand, sea, glass and lamp lights. */
 export interface SuarMats extends BadgeMats {
-  paint: THREE.MeshStandardMaterial;
-  granite: THREE.MeshStandardMaterial[];
-  sand: THREE.MeshStandardMaterial;
-  sea: THREE.MeshStandardMaterial;
-  glass: THREE.MeshStandardMaterial;
-  paper: THREE.MeshStandardMaterial;
-  darkLamp: THREE.MeshStandardMaterial;
+  readonly paint: THREE.MeshStandardMaterial;
+  readonly granite: THREE.MeshStandardMaterial[];
+  readonly sand: THREE.MeshStandardMaterial;
+  readonly sea: THREE.MeshStandardMaterial;
+  readonly glass: THREE.MeshStandardMaterial;
+  readonly paper: THREE.MeshStandardMaterial;
+  readonly darkLamp: THREE.MeshStandardMaterial;
   /** Lantern glass of each signal, in the order of A. */
-  glasses: THREE.MeshStandardMaterial[];
+  readonly glasses: THREE.MeshStandardMaterial[];
   /** The warm light of the lamp's beams. */
-  beam: THREE.MeshBasicMaterial;
+  readonly beam: THREE.MeshBasicMaterial;
 }
 
 /** Lantern glass of the signals of A: p putih, m merah, h hijau, k kuning, j jingga. */
@@ -60,15 +60,15 @@ export const createSuarMats = (pbr: SharedPBRPack): SuarMats => ({
 
 /** A rod between two points (beams, masts, rails). */
 export function rod(mat: THREE.Material, from: THREE.Vector3, to: THREE.Vector3, r = 0.02) {
-  const m = place(new THREE.CylinderGeometry(r, r, from.distanceTo(to), 10), mat, 0, 0, 0);
-  m.position.copy(from).add(to).multiplyScalar(0.5);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
-  return m;
+  const mesh = place(new THREE.CylinderGeometry(r, r, from.distanceTo(to), 10), mat, 0, 0, 0);
+  mesh.position.copy(from).add(to).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
+  return mesh;
 }
 
 /** A small glyph of a reply's light pattern, lying in the x–y plane: a bar, three dots, an arc, or two dots. */
 export function replyGlyph(mat: THREE.Material, glyph: ReplyGlyph, size = 0.05) {
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   const dot = (x: number) => place(new THREE.SphereGeometry(size * 0.22, 10, 8), mat, x, 0, 0);
   const parts = {
     long: () => [place(new THREE.BoxGeometry(size * 1.6, size * 0.3, size * 0.2), mat, 0, 0, 0)],
@@ -76,6 +76,6 @@ export function replyGlyph(mat: THREE.Material, glyph: ReplyGlyph, size = 0.05) 
     sweep: () => [place(new THREE.TorusGeometry(size * 0.6, size * 0.12, 6, 16, Math.PI), mat, 0, -size * 0.3, 0)],
     slow2: () => map([-1, 1], (k) => dot(k * size * 0.45)),
   }[glyph]();
-  g.add(...parts);
-  return g;
+  group.add(...parts);
+  return group;
 }

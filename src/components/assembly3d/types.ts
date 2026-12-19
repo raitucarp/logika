@@ -39,38 +39,55 @@ export type AssemblyVariant =
   | "musi-twin"
   | "sandeq-hull";
 
-export const STAGE_TITLES: Record<AssemblyVariant, string> = assembly3dCopy.stageTitles;
+export const STAGE_TITLES: Readonly<Record<AssemblyVariant, string>> = assembly3dCopy.stageTitles;
 
 export interface PBRTextureSet {
-  map: THREE.CanvasTexture;
-  bumpMap: THREE.CanvasTexture;
-  roughnessMap: THREE.CanvasTexture;
+  readonly map: THREE.CanvasTexture;
+  readonly bumpMap: THREE.CanvasTexture;
+  readonly roughnessMap: THREE.CanvasTexture;
 }
 
-export interface SharedPBRPack {
-  teakPBR: PBRTextureSet;
-  darkTeakPBR: PBRTextureSet;
-  rattanPBR: PBRTextureSet;
-  leafOuterPBR: PBRTextureSet;
-  leafInnerPBR: PBRTextureSet;
-  coralPetalPBR: PBRTextureSet;
-  goldPetalPBR: PBRTextureSet;
-  clayPBR: PBRTextureSet;
-  amberCeramicPBR: PBRTextureSet;
-  tealCeramicPBR: PBRTextureSet;
-  jadeWaterPBR: PBRTextureSet;
-  amberWaterPBR: PBRTextureSet;
-  tealWaterPBR: PBRTextureSet;
+type SharedTextureName =
+  | "teakPBR"
+  | "darkTeakPBR"
+  | "rattanPBR"
+  | "leafOuterPBR"
+  | "leafInnerPBR"
+  | "coralPetalPBR"
+  | "goldPetalPBR"
+  | "clayPBR"
+  | "amberCeramicPBR"
+  | "tealCeramicPBR"
+  | "jadeWaterPBR"
+  | "amberWaterPBR"
+  | "tealWaterPBR";
+
+/** The textures every diorama draws its materials from. */
+export type SharedPBRPack = Readonly<Record<SharedTextureName, PBRTextureSet>>;
+
+export interface StageSize {
+  readonly width: number;
+  readonly height: number;
 }
+
+/** The sparks of a snap: one velocity per particle of the geometry. */
+export interface BurstEffect {
+  readonly geometry: THREE.BufferGeometry;
+  readonly material: THREE.PointsMaterial;
+  readonly velocities: readonly THREE.Vector3[];
+  readonly particleCount: number;
+}
+
+export type SocketRing = THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
 
 export interface InteractivePartSpec {
-  stepNumber: number;
-  label: string;
-  group: THREE.Group;
-  assembledPos: THREE.Vector3;
-  explodedPos: THREE.Vector3;
-  socketRadius: number;
-  socketRing?: THREE.Mesh;
+  readonly stepNumber: number;
+  readonly label: string;
+  readonly group: THREE.Group;
+  readonly assembledPos: THREE.Vector3;
+  readonly explodedPos: THREE.Vector3;
+  readonly socketRadius: number;
+  readonly socketRing?: SocketRing;
 }
 
 export type PartRegistrar = (

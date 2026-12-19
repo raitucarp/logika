@@ -10,23 +10,24 @@ import { STUPA_TOP, makeStupa, stairBetween, stupaOnBlock } from "./sculpt-terra
  * the way back is a ghost ribbon barred by iron. A ring on one stupa is still allowed.
  */
 export function makeOneWayGate(mats: TerraceMats) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.BoxGeometry(1.4, 0.05, 0.6), mats.darkAndesite, 0, 0.025, 0));
+  const { darkAndesite, andesite, ribbonTeal, ribbonGhost, iron, ribbonGold } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.BoxGeometry(1.4, 0.05, 0.6), darkAndesite, 0, 0.025, 0));
   const widths = [0.22, 0.18, 0.14, 0.1];
-  g.add(
+  group.add(
     ...flatMap([-1, 1], (side) =>
-      map(widths, (w, i) => place(new THREE.BoxGeometry(w, 0.15, 0.2), i % 2 ? mats.darkAndesite : mats.andesite, side * (0.17 + i * 0.012), 0.125 + i * 0.15, 0))
+      map(widths, (w, i) => place(new THREE.BoxGeometry(w, 0.15, 0.2), i % 2 ? darkAndesite : andesite, side * (0.17 + i * 0.012), 0.125 + i * 0.15, 0))
     )
   );
   const low = stupaOnBlock(mats, -0.52, 0, 0.06, 0.28);
   const high = stupaOnBlock(mats, 0.52, 0, 0.2, 0.28);
-  g.add(...low.parts, ...high.parts);
-  g.add(arcRibbon(low.top, high.top, mats.ribbonTeal, 0.4, 0.1));
-  g.add(arcRibbon(high.top, low.top, mats.ribbonGhost, 0.4, 0.1));
-  const bar = place(new THREE.BoxGeometry(0.05, 0.05, 0.4), mats.iron, 0, 0.56, -0.12);
+  group.add(...low.parts, ...high.parts);
+  group.add(arcRibbon(low.top, high.top, ribbonTeal, 0.4, 0.1));
+  group.add(arcRibbon(high.top, low.top, ribbonGhost, 0.4, 0.1));
+  const bar = place(new THREE.BoxGeometry(0.05, 0.05, 0.4), iron, 0, 0.56, -0.12);
   bar.rotation.y = 0.5;
-  g.add(bar, loopRibbon(high.top, new THREE.Vector3(1, 0, 0.3), mats.ribbonGold, 0.17));
-  return g;
+  group.add(bar, loopRibbon(high.top, new THREE.Vector3(1, 0, 0.3), ribbonGold, 0.17));
+  return group;
 }
 
 /** An iron cross between two stupas that cannot be compared. */
@@ -43,31 +44,33 @@ function apartMark(mats: TerraceMats, at: THREE.Vector3) {
  * one at the top. The two middle stupas sit at the same height, and neither climbs to the other.
  */
 export function makeBranchTerrace(mats: TerraceMats) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.CylinderGeometry(0.66, 0.66, 0.05, 6), mats.darkAndesite, 0, 0.025, 0));
+  const { darkAndesite, ribbonTeal } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.CylinderGeometry(0.66, 0.66, 0.05, 6), darkAndesite, 0, 0.025, 0));
   const foot = stupaOnBlock(mats, 0, 0.38, 0.06, 0.28);
   const left = stupaOnBlock(mats, -0.38, 0, 0.22, 0.28);
   const right = stupaOnBlock(mats, 0.38, 0, 0.22, 0.28);
   const top = stupaOnBlock(mats, 0, -0.38, 0.38, 0.28);
-  forEach([foot, left, right, top], (s) => g.add(...s.parts));
+  forEach([foot, left, right, top], ({ parts }) => group.add(...parts));
   const climbs: [THREE.Vector3, THREE.Vector3][] = [[foot.top, left.top], [foot.top, right.top], [left.top, top.top], [right.top, top.top]];
-  g.add(...map(climbs, ([a, b]) => arcRibbon(a, b, mats.ribbonTeal, 0.16, 0.04)));
-  g.add(...apartMark(mats, new THREE.Vector3(0, left.top.y, 0)));
-  return g;
+  group.add(...map(climbs, ([a, b]) => arcRibbon(a, b, ribbonTeal, 0.16, 0.04)));
+  group.add(...apartMark(mats, new THREE.Vector3(0, left.top.y, 0)));
+  return group;
 }
 
 /** Step 5 · linear order: one straight staircase; every stupa is above or below every other. */
 export function makeSingleStair(mats: TerraceMats) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.BoxGeometry(1.35, 0.05, 0.46), mats.darkAndesite, 0, 0.025, 0));
+  const { darkAndesite, ribbonTeal } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.BoxGeometry(1.35, 0.05, 0.46), darkAndesite, 0, 0.025, 0));
   const spots = map(range(4), (i) => stupaOnBlock(mats, -0.48 + i * 0.32, 0, 0.06 + i * 0.13, 0.26));
-  forEach(spots, (s) => g.add(...s.parts));
+  forEach(spots, ({ parts }) => group.add(...parts));
   forEach(range(3), (i) => {
     const a = spots[i].top.clone().setY(spots[i].top.y - STUPA_TOP).setZ(0.18);
     const b = spots[i + 1].top.clone().setY(spots[i + 1].top.y - STUPA_TOP).setZ(0.18);
-    g.add(...stairBetween(mats, a, b, 3), arcRibbon(spots[i].top, spots[i + 1].top, mats.ribbonTeal, 0.12, 0.03));
+    group.add(...stairBetween(mats, a, b, 3), arcRibbon(spots[i].top, spots[i + 1].top, ribbonTeal, 0.12, 0.03));
   });
-  return g;
+  return group;
 }
 
 /**
@@ -75,14 +78,15 @@ export function makeSingleStair(mats: TerraceMats) {
  * Three golden rings float up off the peak: R \ Id takes every loop away and leaves the climb.
  */
 export function makeSummitStupa(mats: TerraceMats) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.CylinderGeometry(0.62, 0.66, 0.08, 32), mats.darkAndesite, 0, 0.04, 0));
-  g.add(place(new THREE.CylinderGeometry(0.5, 0.54, 0.08, 32), mats.andesite, 0, 0.12, 0));
-  g.add(
+  const { darkAndesite, andesite, gold } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.CylinderGeometry(0.62, 0.66, 0.08, 32), darkAndesite, 0, 0.04, 0));
+  group.add(place(new THREE.CylinderGeometry(0.5, 0.54, 0.08, 32), andesite, 0, 0.12, 0));
+  group.add(
     ...map(range(8), (i) => {
-      const a = (i / 8) * Math.PI * 2;
+      const angle = (i / 8) * Math.PI * 2;
       const s = makeStupa(mats);
-      s.position.set(Math.cos(a) * 0.5, 0.08, Math.sin(a) * 0.5);
+      s.position.set(Math.cos(angle) * 0.5, 0.08, Math.sin(angle) * 0.5);
       s.scale.setScalar(0.62);
       return s;
     })
@@ -90,13 +94,13 @@ export function makeSummitStupa(mats: TerraceMats) {
   const big = makeStupa(mats);
   big.position.y = 0.16;
   big.scale.setScalar(2.1);
-  g.add(big);
-  g.add(
+  group.add(big);
+  group.add(
     ...map(range(3), (i) => {
-      const ring = place(new THREE.TorusGeometry(0.14 - i * 0.025, 0.012, 10, 36), mats.gold, 0, 0.95 + i * 0.13, 0);
+      const ring = place(new THREE.TorusGeometry(0.14 - i * 0.025, 0.012, 10, 36), gold, 0, 0.95 + i * 0.13, 0);
       ring.rotation.x = Math.PI / 2 + (i - 1) * 0.25;
       return ring;
     })
   );
-  return g;
+  return group;
 }

@@ -16,29 +16,30 @@ const RUN_ON = 0.35;
  * column), and a wooden wind pump stands at the back-left corner, by the sea.
  */
 export function makeSaltField(mats: SaltMats) {
-  const g = new THREE.Group();
+  const { earth, brine } = mats;
+  const group = new THREE.Group();
   const span = FIELD_W + RUN_ON;
   const sx = RUN_ON / 2;
   const sz = -RUN_ON / 2;
-  g.add(place(new THREE.BoxGeometry(span, DIKE_H * 0.3, span), mats.earth, sx, DIKE_H * 0.15, sz));
+  group.add(place(new THREE.BoxGeometry(span, DIKE_H * 0.3, span), earth, sx, DIKE_H * 0.15, sz));
   forEach(range(SIDE + 1), (i) => {
     const at = (i - SIDE / 2) * PITCH;
-    g.add(place(new THREE.BoxGeometry(span, DIKE_H, RIDGE), mats.earth, sx, DIKE_H / 2, at));
-    g.add(place(new THREE.BoxGeometry(RIDGE, DIKE_H, span), mats.earth, at, DIKE_H / 2, sz));
+    group.add(place(new THREE.BoxGeometry(span, DIKE_H, RIDGE), earth, sx, DIKE_H / 2, at));
+    group.add(place(new THREE.BoxGeometry(RIDGE, DIKE_H, span), earth, at, DIKE_H / 2, sz));
   });
   const brineGeo = new THREE.BoxGeometry(PAN, 0.012, PAN);
-  g.add(
+  group.add(
     ...flatMap(range(SIDE), (n) =>
       map(range(SIDE), (m) => {
         const at = panAt(n, m);
-        return place(brineGeo, mats.brine, at.x, DIKE_H * 0.32, at.z);
+        return place(brineGeo, brine, at.x, DIKE_H * 0.32, at.z);
       })
     )
   );
   const pump = makeWindmill(mats);
   pump.position.set(-FIELD_W / 2 - 0.3, 0, -FIELD_W / 2 - 0.15);
-  g.add(pump);
-  return g;
+  group.add(pump);
+  return group;
 }
 
 /**
@@ -46,16 +47,16 @@ export function makeSaltField(mats: SaltMats) {
  * along the front dike (m = 0 … 4). Pan ⟨n, m⟩ is where row n meets column m.
  */
 export function makeRowColumnStakes(mats: SaltMats) {
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   forEach(range(SIDE), (i) => {
     /** Row stakes stand in three files and every other column stake is taller, so tags never cover each other. */
-    const odd = i % 2 === 1;
+    const isOdd = i % 2 === 1;
     const file = i % 3;
     const row = signStake(mats, String(i), 0.16, "#dff0f2", "#1f5c6e");
     row.position.copy(panAt(i, 0)).setX(-FIELD_W / 2 - 0.14 - file * 0.46).setY(0);
-    const column = signStake(mats, String(i), odd ? 0.62 : 0.12, "#f6e3c4", "#8a3b2b");
+    const column = signStake(mats, String(i), isOdd ? 0.62 : 0.12, "#f6e3c4", "#8a3b2b");
     column.position.copy(panAt(0, i)).setZ(FIELD_W / 2 + 0.12).setY(0);
-    g.add(row, column);
+    group.add(row, column);
   });
-  return g;
+  return group;
 }

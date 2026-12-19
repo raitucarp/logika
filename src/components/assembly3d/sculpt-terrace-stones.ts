@@ -9,22 +9,24 @@ export const STUPA_TOP = 0.3;
 
 /** A small andesite stupa: square foot, lotus cushion, bell, harmika and a gilded finial. */
 export function makeStupa(mats: TerraceMats, mat: THREE.Material = mats.andesite) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.BoxGeometry(0.24, 0.06, 0.24), mats.darkAndesite, 0, 0.03, 0));
-  g.add(place(new THREE.CylinderGeometry(0.115, 0.125, 0.05, 20), mat, 0, 0.085, 0));
+  const { darkAndesite, gold } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.BoxGeometry(0.24, 0.06, 0.24), darkAndesite, 0, 0.03, 0));
+  group.add(place(new THREE.CylinderGeometry(0.115, 0.125, 0.05, 20), mat, 0, 0.085, 0));
   const bell = place(new THREE.SphereGeometry(0.11, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), mat, 0, 0.11, 0);
   bell.scale.set(1, 1.25, 1);
-  g.add(bell, place(new THREE.BoxGeometry(0.06, 0.04, 0.06), mats.darkAndesite, 0, 0.255, 0));
-  g.add(place(new THREE.ConeGeometry(0.025, 0.09, 10), mats.gold, 0, 0.32, 0));
-  return g;
+  group.add(bell, place(new THREE.BoxGeometry(0.06, 0.04, 0.06), darkAndesite, 0, 0.255, 0));
+  group.add(place(new THREE.ConeGeometry(0.025, 0.09, 10), gold, 0, 0.32, 0));
+  return group;
 }
 
 /** A terrace block of andesite with a strip of moss on its front lip. */
 export function makeBlock(mats: TerraceMats, w: number, h: number, d: number) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.BoxGeometry(w, h, d), mats.andesite, 0, h / 2, 0));
-  g.add(place(new THREE.BoxGeometry(w, 0.02, 0.05), mats.moss, 0, h + 0.008, d / 2 - 0.025));
-  return g;
+  const { andesite, moss } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.BoxGeometry(w, h, d), andesite, 0, h / 2, 0));
+  group.add(place(new THREE.BoxGeometry(w, 0.02, 0.05), moss, 0, h + 0.008, d / 2 - 0.025));
+  return group;
 }
 
 /** A stupa standing on a block; returns both and the point where ribbons attach. */
@@ -49,29 +51,31 @@ export function stairBetween(mats: TerraceMats, from: THREE.Vector3, to: THREE.V
 
 /** Step 1 · reflexive: three stupas on a slab, each wearing a golden ring that leaves and returns to it. */
 export function makeRingedStones(mats: TerraceMats) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.BoxGeometry(1.25, 0.06, 0.5), mats.darkAndesite, 0, 0.03, 0));
+  const { darkAndesite, ribbonGold } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.BoxGeometry(1.25, 0.06, 0.5), darkAndesite, 0, 0.03, 0));
   forEach([-0.4, 0, 0.4], (x, i) => {
     const s = makeStupa(mats);
     s.position.set(x, 0.06, 0);
     const top = new THREE.Vector3(x, 0.06 + STUPA_TOP, 0);
-    g.add(s, loopRibbon(top, new THREE.Vector3(i - 1, 0, 0.8), mats.ribbonGold, 0.17));
+    group.add(s, loopRibbon(top, new THREE.Vector3(i - 1, 0, 0.8), ribbonGold, 0.17));
   });
-  return g;
+  return group;
 }
 
 /** Step 2 · transitive: three stupas climbing a stair; a → b → c, plus the golden shortcut a → c. */
 export function makeChainStairs(mats: TerraceMats) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.BoxGeometry(1.3, 0.05, 0.5), mats.darkAndesite, 0, 0.025, 0));
+  const { darkAndesite, ribbonTeal, ribbonGold } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.BoxGeometry(1.3, 0.05, 0.5), darkAndesite, 0, 0.025, 0));
   const spots = map([[-0.42, 0.08], [0, 0.26], [0.42, 0.44]], ([x, h]) => stupaOnBlock(mats, x, 0, h));
-  forEach(spots, (s) => g.add(...s.parts));
+  forEach(spots, ({ parts }) => group.add(...parts));
   const blockTop = (i: number) => new THREE.Vector3(spots[i].top.x, spots[i].top.y - STUPA_TOP, 0.21);
-  g.add(...stairBetween(mats, blockTop(0), blockTop(1)), ...stairBetween(mats, blockTop(1), blockTop(2)));
-  g.add(
-    arcRibbon(spots[0].top, spots[1].top, mats.ribbonTeal, 0.14, 0.05),
-    arcRibbon(spots[1].top, spots[2].top, mats.ribbonTeal, 0.14, 0.05),
-    arcRibbon(spots[0].top, spots[2].top, mats.ribbonGold, 0.42, -0.06)
+  group.add(...stairBetween(mats, blockTop(0), blockTop(1)), ...stairBetween(mats, blockTop(1), blockTop(2)));
+  group.add(
+    arcRibbon(spots[0].top, spots[1].top, ribbonTeal, 0.14, 0.05),
+    arcRibbon(spots[1].top, spots[2].top, ribbonTeal, 0.14, 0.05),
+    arcRibbon(spots[0].top, spots[2].top, ribbonGold, 0.42, -0.06)
   );
-  return g;
+  return group;
 }

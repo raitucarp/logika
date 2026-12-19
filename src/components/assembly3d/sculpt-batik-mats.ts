@@ -6,13 +6,13 @@ import { place } from "./sculpt-mirror-shelf";
 
 /** Materials of the batik workshop: the badge-market bundle plus bamboo, mori cloth, wax, copper and lamp glow. */
 export interface BatikMats extends BadgeMats {
-  bamboo: THREE.MeshStandardMaterial;
-  mori: THREE.MeshStandardMaterial;
-  wax: THREE.MeshStandardMaterial;
-  waxBad: THREE.MeshStandardMaterial;
-  copper: THREE.MeshStandardMaterial;
-  glow: THREE.MeshStandardMaterial;
-  soga: THREE.MeshStandardMaterial;
+  readonly bamboo: THREE.MeshStandardMaterial;
+  readonly mori: THREE.MeshStandardMaterial;
+  readonly wax: THREE.MeshStandardMaterial;
+  readonly waxBad: THREE.MeshStandardMaterial;
+  readonly copper: THREE.MeshStandardMaterial;
+  readonly glow: THREE.MeshStandardMaterial;
+  readonly soga: THREE.MeshStandardMaterial;
 }
 
 /** The cloth grid shared by every piece: 4 motifs j, b, h, k (columns) × 3 dyes n, s, m (rows). */
@@ -38,9 +38,9 @@ function moriTexture() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.strokeStyle = "rgba(120,90,50,0.4)";
     ctx.lineWidth = 3;
-    const h = GRID.hem * unit;
-    forEach(range(GRID.cols + 1), (i) => ctx.strokeRect(h + i * GRID.cell * unit, h, 0, canvas.height - 2 * h));
-    forEach(range(GRID.rows + 1), (j) => ctx.strokeRect(h, h + j * GRID.cell * unit, canvas.width - 2 * h, 0));
+    const height = GRID.hem * unit;
+    forEach(range(GRID.cols + 1), (i) => ctx.strokeRect(height + i * GRID.cell * unit, height, 0, canvas.height - 2 * height));
+    forEach(range(GRID.rows + 1), (j) => ctx.strokeRect(height, height + j * GRID.cell * unit, canvas.width - 2 * height, 0));
     ctx.strokeStyle = "rgba(122,74,42,0.6)";
     ctx.lineWidth = 6;
     forEach(range(0, canvas.width, 22), (x) =>
@@ -69,7 +69,7 @@ export const createBatikMats = (pbr: SharedPBRPack): BatikMats => ({
 });
 
 /** A sheet of gridded mori standing upright in the x–y plane, centred at the origin. */
-export const moriSheet = (mats: BatikMats) => place(new THREE.PlaneGeometry(CLOTH_W, CLOTH_H), mats.mori, 0, 0, 0);
+export const moriSheet = ({ mori }: BatikMats) => place(new THREE.PlaneGeometry(CLOTH_W, CLOTH_H), mori, 0, 0, 0);
 
 /** A wax dot on a sheet at cell (i, j), sitting just in front of the cloth. */
 export function waxDot(mat: THREE.Material, i: number, j: number) {
@@ -82,10 +82,10 @@ export function waxDot(mat: THREE.Material, i: number, j: number) {
 /** A bamboo pole between two points (for posts, rails and racks). */
 export function pole(mats: BatikMats, from: THREE.Vector3, to: THREE.Vector3, r = 0.03) {
   const len = from.distanceTo(to);
-  const m = place(new THREE.CylinderGeometry(r, r * 1.1, len, 12), mats.bamboo, 0, 0, 0);
-  m.position.copy(from).add(to).multiplyScalar(0.5);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
-  return m;
+  const mesh = place(new THREE.CylinderGeometry(r, r * 1.1, len, 12), mats.bamboo, 0, 0, 0);
+  mesh.position.copy(from).add(to).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
+  return mesh;
 }
 
 /** A strip of the gridded mori holding columns [from, to), cut along the charcoal lines; top and bottom hems kept. */

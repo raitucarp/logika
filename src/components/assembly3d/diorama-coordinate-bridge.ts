@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { forEach } from "lodash-es";
+import { grainOf } from "./pbr-surface";
 import type { PartRegistrar, SharedPBRPack } from "./types";
 import { makeNestedChest, makePairPosts, place, woodMat } from "./sculpt-coordinate-bridge";
 import { makeAxisPiers, makeGridFloor, makeLanternTower } from "./sculpt-coordinate-grid";
@@ -15,7 +16,7 @@ function buildBasin(root: THREE.Group, pbr: SharedPBRPack) {
   const water = new THREE.Mesh(
     new THREE.BoxGeometry(HALF_W * 2, 0.34, HALF_D * 2),
     new THREE.MeshPhysicalMaterial({
-      map: pbr.jadeWaterPBR.map, bumpMap: pbr.jadeWaterPBR.bumpMap, bumpScale: 0.03,
+      ...grainOf(pbr.jadeWaterPBR), bumpScale: 0.03,
       roughness: 0.12, transmission: 0.42, clearcoat: 1.0,
     })
   );
@@ -24,9 +25,9 @@ function buildBasin(root: THREE.Group, pbr: SharedPBRPack) {
   root.add(water);
 
   const rimMat = woodMat(pbr.darkTeakPBR);
-  forEach([-1, 1], (s) => {
-    place(root, new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 + 0.2, 0.14, 0.2), rimMat), 0, WATER_Y + 0.02, s * HALF_D);
-    place(root, new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, HALF_D * 2), rimMat), s * HALF_W, WATER_Y + 0.02, 0);
+  forEach([-1, 1], (side) => {
+    place(root, new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 + 0.2, 0.14, 0.2), rimMat), 0, WATER_Y + 0.02, side * HALF_D);
+    place(root, new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, HALF_D * 2), rimMat), side * HALF_W, WATER_Y + 0.02, 0);
   });
   const postMat = woodMat(pbr.teakPBR);
   forEach([-1, 1], (sx) =>

@@ -17,13 +17,14 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, DECK_TOP + l
 
 /** The plaza on the slope of Inerie: a stone-paved disc over two stepped stone terraces, a gold rim and stones. */
 function buildPlaza(root: THREE.Group, mats: KinMats) {
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, 0.34, 48), [mats.stone, mats.clay, mats.stone]);
+  const { stone, clay, grass, gold } = mats;
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, 0.34, 48), [stone, clay, stone]);
   plinth.position.y = -0.78;
   plinth.castShadow = plinth.receiveShadow = true;
   root.add(plinth);
-  root.add(...times(2, (i) => place(new THREE.CylinderGeometry(2.85 + i * 0.15, 2.9 + i * 0.15, 0.14, 48), i === 0 ? mats.stone : mats.grass, 0, -0.86 - i * 0.1, 0)));
+  root.add(...times(2, (i) => place(new THREE.CylinderGeometry(2.85 + i * 0.15, 2.9 + i * 0.15, 0.14, 48), i === 0 ? stone : grass, 0, -0.86 - i * 0.1, 0)));
 
-  const trim = new THREE.Mesh(new THREE.TorusGeometry(2.62, 0.045, 10, 72), mats.gold);
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(2.62, 0.045, 10, 72), gold);
   trim.rotation.x = Math.PI / 2;
   trim.position.y = DECK_TOP + 0.02;
   root.add(trim);
@@ -31,8 +32,8 @@ function buildPlaza(root: THREE.Group, mats: KinMats) {
   const stoneGeo = new THREE.CylinderGeometry(0.11, 0.12, 0.03, 10);
   root.add(
     ...times(10, (i) => {
-      const a = (i / 10) * Math.PI * 2 + Math.PI / 10;
-      return place(stoneGeo, mats.clay, Math.cos(a) * 2.3, DECK_TOP + 0.02, Math.sin(a) * 2.3);
+      const angle = (i / 10) * Math.PI * 2 + Math.PI / 10;
+      return place(stoneGeo, clay, Math.cos(angle) * 2.3, DECK_TOP + 0.02, Math.sin(angle) * 2.3);
     })
   );
 }

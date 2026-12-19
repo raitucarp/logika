@@ -24,11 +24,12 @@ const at = (x: number, z: number, lift = 0, base = DECK_TOP) => new THREE.Vector
 
 /** The sanctuary itself: three square andesite tiers, mossy lips, and a stairway up the front. */
 function buildSanctuary(root: THREE.Group, mats: TerraceMats) {
+  const { darkAndesite, andesite, moss } = mats;
   const bottoms = [DECK_TOP - TIERS[0].h, DECK_TOP, DECK_TOP + TIERS[1].h];
   root.add(
-    ...flatMap(TIERS, (t, i) => {
-      const tier = place(new THREE.BoxGeometry(t.half * 2, t.h, t.half * 2), i === 0 ? mats.darkAndesite : mats.andesite, 0, bottoms[i] + t.h / 2, 0);
-      const lip = place(new THREE.BoxGeometry(t.half * 2 + 0.04, 0.03, t.half * 2 + 0.04), mats.moss, 0, bottoms[i] + t.h + 0.005, 0);
+    ...flatMap(TIERS, ({ half, h }, i) => {
+      const tier = place(new THREE.BoxGeometry(half * 2, h, half * 2), i === 0 ? darkAndesite : andesite, 0, bottoms[i] + h / 2, 0);
+      const lip = place(new THREE.BoxGeometry(half * 2 + 0.04, 0.03, half * 2 + 0.04), moss, 0, bottoms[i] + h + 0.005, 0);
       lip.scale.y = 0.6;
       return i === 0 ? [tier] : [tier, lip];
     })
@@ -36,7 +37,7 @@ function buildSanctuary(root: THREE.Group, mats: TerraceMats) {
   const stepGeo = new THREE.BoxGeometry(0.42, 0.065, 0.12);
   root.add(
     ...map([0, 1, 2, 3, 4, 5, 6, 7], (k) =>
-      place(stepGeo, mats.darkAndesite, 0, DECK_TOP + 0.0325 + k * 0.065, TIERS[1].half + 0.42 - k * 0.1)
+      place(stepGeo, darkAndesite, 0, DECK_TOP + 0.0325 + k * 0.065, TIERS[1].half + 0.42 - k * 0.1)
     )
   );
 }

@@ -5,16 +5,16 @@ import { createBadgeMats, type BadgeMats } from "./sculpt-badge-mats";
 
 /** Materials of the Lontara ledger diorama: the teak/rattan bundle plus leaf, paper, threads and rims. */
 export interface LontaraMats extends BadgeMats {
-  leaf: THREE.MeshStandardMaterial;
-  signs: THREE.MeshStandardMaterial[];
-  slips: THREE.MeshStandardMaterial[];
-  forthThread: THREE.MeshStandardMaterial;
-  backThread: THREE.MeshStandardMaterial;
-  fallbackThread: THREE.MeshStandardMaterial;
-  emptyRim: THREE.MeshStandardMaterial;
-  clashRim: THREE.MeshStandardMaterial;
-  bamboo: THREE.MeshStandardMaterial;
-  sail: THREE.MeshStandardMaterial;
+  readonly leaf: THREE.MeshStandardMaterial;
+  readonly signs: THREE.MeshStandardMaterial[];
+  readonly slips: THREE.MeshStandardMaterial[];
+  readonly forthThread: THREE.MeshStandardMaterial;
+  readonly backThread: THREE.MeshStandardMaterial;
+  readonly fallbackThread: THREE.MeshStandardMaterial;
+  readonly emptyRim: THREE.MeshStandardMaterial;
+  readonly clashRim: THREE.MeshStandardMaterial;
+  readonly bamboo: THREE.MeshStandardMaterial;
+  readonly sail: THREE.MeshStandardMaterial;
 }
 
 const canvasTexture = (draw: (ctx: CanvasRenderingContext2D) => void, w = 128, h = 64) => {

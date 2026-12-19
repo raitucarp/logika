@@ -22,14 +22,14 @@ const labelFor = (step: number): string => get(assembly3dCopy.parts, [VARIANT, S
 /** A spot in the sculpted floor-top frame (x, height above the floor, z). */
 const spot = (x: number, z: number, lift = 0) => new THREE.Vector3(x, lift, z);
 /** Where a sculpted spot lands on the stage, root-local. */
-const onStage = (p: THREE.Vector3) => new THREE.Vector3((p.x - CENTRE.x) * SIZE, FLOOR + p.y * SIZE, (p.z - CENTRE.z) * SIZE);
+const onStage = ({ x, y, z }: THREE.Vector3) => new THREE.Vector3((x - CENTRE.x) * SIZE, FLOOR + y * SIZE, (z - CENTRE.z) * SIZE);
 
 /**
  * Pieces built in floor-top coordinates are re-centred on an anchor and shrunk by SIZE inside an unscaled holder,
  * so each part has its own socket and its handle keeps its usual size above it.
  */
 function anchored(g: THREE.Group, anchor: THREE.Vector3) {
-  forEach(g.children, (c) => c.position.sub(anchor));
+  forEach(g.children, ({ position }) => position.sub(anchor));
   g.scale.setScalar(SIZE);
   return new THREE.Group().add(g);
 }

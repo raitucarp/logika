@@ -19,16 +19,17 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, DECK_TOP + l
 
 /** The mill floor: an ulin deck on stilts over the Martapura, with a strip of river and a moored jukung (a trader's tanggui hat and a sack aboard) along the back. */
 function buildMillFloor(root: THREE.Group, mats: MillMats) {
-  root.add(place(new THREE.BoxGeometry(HALF * 2, 0.3, HALF * 2), mats.darkTeak, 0, DECK_TOP - 0.15, 0));
-  forEach([-1, 1], (s) => {
-    root.add(place(new THREE.BoxGeometry(HALF * 2 + 0.12, 0.08, 0.12), mats.teak, 0, DECK_TOP + 0.02, s * HALF));
-    root.add(place(new THREE.BoxGeometry(0.12, 0.08, HALF * 2), mats.teak, s * HALF, DECK_TOP + 0.02, 0));
+  const { darkTeak, teak, water, padi } = mats;
+  root.add(place(new THREE.BoxGeometry(HALF * 2, 0.3, HALF * 2), darkTeak, 0, DECK_TOP - 0.15, 0));
+  forEach([-1, 1], (side) => {
+    root.add(place(new THREE.BoxGeometry(HALF * 2 + 0.12, 0.08, 0.12), teak, 0, DECK_TOP + 0.02, side * HALF));
+    root.add(place(new THREE.BoxGeometry(0.12, 0.08, HALF * 2), teak, side * HALF, DECK_TOP + 0.02, 0));
   });
-  root.add(...map(range(-2, 3), (i) => place(new THREE.CylinderGeometry(0.07, 0.07, 0.7, 10), mats.darkTeak, i * 1.2, DECK_TOP - 0.55, HALF - 0.1)));
-  const river = place(new THREE.BoxGeometry(HALF * 2 + 1.6, 0.04, 1.1), mats.water, 0, DECK_TOP - 0.42, -HALF - 0.55);
-  const hull = place(new THREE.CylinderGeometry(0.16, 0.16, 1.9, 18, 1, false, 0, Math.PI), mats.teak, 0.8, DECK_TOP - 0.36, -HALF - 0.5);
+  root.add(...map(range(-2, 3), (i) => place(new THREE.CylinderGeometry(0.07, 0.07, 0.7, 10), darkTeak, i * 1.2, DECK_TOP - 0.55, HALF - 0.1)));
+  const river = place(new THREE.BoxGeometry(HALF * 2 + 1.6, 0.04, 1.1), water, 0, DECK_TOP - 0.42, -HALF - 0.55);
+  const hull = place(new THREE.CylinderGeometry(0.16, 0.16, 1.9, 18, 1, false, 0, Math.PI), teak, 0.8, DECK_TOP - 0.36, -HALF - 0.5);
   hull.rotation.set(Math.PI, 0, Math.PI / 2);
-  const tanggui = place(new THREE.ConeGeometry(0.3, 0.12, 24), mats.padi, 0.4, DECK_TOP - 0.22, -HALF - 0.5);
+  const tanggui = place(new THREE.ConeGeometry(0.3, 0.12, 24), padi, 0.4, DECK_TOP - 0.22, -HALF - 0.5);
   root.add(river, hull, tanggui, makeSackMesh(mats, 1.2, -HALF - 0.5, DECK_TOP - 0.36, 0.9));
 }
 

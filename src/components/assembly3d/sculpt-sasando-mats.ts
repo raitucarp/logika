@@ -10,20 +10,20 @@ import { toNum } from "@/components/formats/labs/cau-rat";
 
 /** Materials of Bapa Lodo's yard on Rote: the teak bundle plus bamboo, strings, lontar leaf and the tuning colours. */
 export interface SasandoMats extends BadgeMats {
-  sand: THREE.MeshStandardMaterial;
-  mat: THREE.MeshStandardMaterial;
-  bamboo: THREE.MeshStandardMaterial;
-  node: THREE.MeshStandardMaterial;
-  string: THREE.MeshStandardMaterial;
-  lontar: THREE.MeshStandardMaterial;
-  palm: THREE.MeshStandardMaterial;
-  trunk: THREE.MeshStandardMaterial;
-  below: THREE.MeshStandardMaterial;
-  above: THREE.MeshStandardMaterial;
-  cord: THREE.MeshStandardMaterial;
-  band: THREE.MeshStandardMaterial;
-  ghostBelow: THREE.MeshStandardMaterial;
-  ghostAbove: THREE.MeshStandardMaterial;
+  readonly sand: THREE.MeshStandardMaterial;
+  readonly mat: THREE.MeshStandardMaterial;
+  readonly bamboo: THREE.MeshStandardMaterial;
+  readonly node: THREE.MeshStandardMaterial;
+  readonly string: THREE.MeshStandardMaterial;
+  readonly lontar: THREE.MeshStandardMaterial;
+  readonly palm: THREE.MeshStandardMaterial;
+  readonly trunk: THREE.MeshStandardMaterial;
+  readonly below: THREE.MeshStandardMaterial;
+  readonly above: THREE.MeshStandardMaterial;
+  readonly cord: THREE.MeshStandardMaterial;
+  readonly band: THREE.MeshStandardMaterial;
+  readonly ghostBelow: THREE.MeshStandardMaterial;
+  readonly ghostAbove: THREE.MeshStandardMaterial;
 }
 
 const std = (color: number, roughness = 0.7, extra: THREE.MeshStandardMaterialParameters = {}) =>
@@ -68,7 +68,7 @@ export const HALVING = bisect({ id: "", label: "", kind: "squareBelow", value: {
 
 /** A round rod from a to b. */
 export function rod(a: THREE.Vector3, b: THREE.Vector3, r: number, mat: THREE.Material) {
-  const m = place(new THREE.CylinderGeometry(r, r, a.distanceTo(b), 8), mat, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-  return m;
+  const mesh = place(new THREE.CylinderGeometry(r, r, a.distanceTo(b), 8), mat, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  return mesh;
 }

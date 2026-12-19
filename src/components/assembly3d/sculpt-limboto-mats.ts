@@ -4,23 +4,23 @@ import { createBadgeMats, type BadgeMats } from "./sculpt-badge-mats";
 
 /** Materials of the lakeside at Limboto: the teak bundle plus lake water, mud, hills, the cream gauge face and the ribbons. */
 export interface LimbotoMats extends BadgeMats {
-  bed: THREE.MeshStandardMaterial;
-  shore: THREE.MeshStandardMaterial;
-  hill: THREE.MeshStandardMaterial;
-  lake: THREE.MeshStandardMaterial;
-  flood: THREE.MeshStandardMaterial;
-  face: THREE.MeshStandardMaterial;
-  ink: THREE.MeshStandardMaterial;
-  wet: THREE.MeshStandardMaterial;
-  ribbonAmber: THREE.MeshStandardMaterial;
-  ribbonRed: THREE.MeshStandardMaterial;
-  plank: THREE.MeshStandardMaterial;
-  zinc: THREE.MeshStandardMaterial;
-  bamboo: THREE.MeshStandardMaterial;
-  drum: THREE.MeshStandardMaterial;
-  net: THREE.MeshStandardMaterial;
-  leaf: THREE.MeshStandardMaterial;
-  mirror: THREE.MeshStandardMaterial;
+  readonly bed: THREE.MeshStandardMaterial;
+  readonly shore: THREE.MeshStandardMaterial;
+  readonly hill: THREE.MeshStandardMaterial;
+  readonly lake: THREE.MeshStandardMaterial;
+  readonly flood: THREE.MeshStandardMaterial;
+  readonly face: THREE.MeshStandardMaterial;
+  readonly ink: THREE.MeshStandardMaterial;
+  readonly wet: THREE.MeshStandardMaterial;
+  readonly ribbonAmber: THREE.MeshStandardMaterial;
+  readonly ribbonRed: THREE.MeshStandardMaterial;
+  readonly plank: THREE.MeshStandardMaterial;
+  readonly zinc: THREE.MeshStandardMaterial;
+  readonly bamboo: THREE.MeshStandardMaterial;
+  readonly drum: THREE.MeshStandardMaterial;
+  readonly net: THREE.MeshStandardMaterial;
+  readonly leaf: THREE.MeshStandardMaterial;
+  readonly mirror: THREE.MeshStandardMaterial;
 }
 
 const std = (color: number, roughness = 0.75) => new THREE.MeshStandardMaterial({ color, roughness });

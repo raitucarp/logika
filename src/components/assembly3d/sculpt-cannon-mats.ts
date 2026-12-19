@@ -5,16 +5,16 @@ import { place } from "./sculpt-mirror-shelf";
 
 /** Materials of the Kapuas bank on the night before Lebaran: the teak/rattan bundle plus water, soil, smoke, flame and lamps. */
 export interface CannonMats extends BadgeMats {
-  water: THREE.MeshStandardMaterial;
-  soil: THREE.MeshStandardMaterial;
-  log: THREE.MeshStandardMaterial;
-  smoke: THREE.MeshStandardMaterial;
-  flame: THREE.MeshStandardMaterial;
-  ring: THREE.MeshBasicMaterial;
-  lampOn: THREE.MeshStandardMaterial;
-  lampOff: THREE.MeshStandardMaterial;
-  flip: THREE.MeshStandardMaterial;
-  teal: THREE.MeshStandardMaterial;
+  readonly water: THREE.MeshStandardMaterial;
+  readonly soil: THREE.MeshStandardMaterial;
+  readonly log: THREE.MeshStandardMaterial;
+  readonly smoke: THREE.MeshStandardMaterial;
+  readonly flame: THREE.MeshStandardMaterial;
+  readonly ring: THREE.MeshBasicMaterial;
+  readonly lampOn: THREE.MeshStandardMaterial;
+  readonly lampOff: THREE.MeshStandardMaterial;
+  readonly flip: THREE.MeshStandardMaterial;
+  readonly teal: THREE.MeshStandardMaterial;
 }
 
 /** Six numbered cannons in a row on the near bank (scene units), how steeply they point up over the river, and the log size. */

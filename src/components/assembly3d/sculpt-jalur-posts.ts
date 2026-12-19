@@ -14,25 +14,26 @@ const POST_H = 0.32;
  * get no rower and wear a coral band: j is injective, but its inverse is only partial.
  */
 export function makeTwoThreePosts(mats: JalurMats) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.BoxGeometry(POSTS * 0.25 + 0.1, 0.03, 0.12), mats.darkTeak, 0, 0.015, 0));
+  const { darkTeak, teak, coral, clans } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.BoxGeometry(POSTS * 0.25 + 0.1, 0.03, 0.12), darkTeak, 0, 0.015, 0));
   forEach(range(1, POSTS + 1), (k) => {
     const x = postX(k);
     const sitter = jInverse(k);
-    g.add(place(new THREE.CylinderGeometry(0.025, 0.03, POST_H, 10), mats.teak, x, POST_H / 2, 0));
+    group.add(place(new THREE.CylinderGeometry(0.025, 0.03, POST_H, 10), teak, x, POST_H / 2, 0));
     const slip = numberSlip(String(k), sitter ? "#f6efe0" : "#f6c9bd", 0.12, 0.07);
     slip.position.set(x, 0.12, 0.032);
-    g.add(slip);
+    group.add(slip);
     if (!sitter) {
-      const band = place(new THREE.TorusGeometry(0.033, 0.01, 8, 18), mats.coral, x, POST_H * 0.75, 0);
+      const band = place(new THREE.TorusGeometry(0.033, 0.01, 8, 18), coral, x, POST_H * 0.75, 0);
       band.rotation.x = Math.PI / 2;
-      g.add(band);
+      group.add(band);
       return;
     }
-    const flag = place(new THREE.BoxGeometry(0.1, 0.06, 0.006), mats.clans[sitter.n % mats.clans.length], x + 0.055, POST_H - 0.04, 0);
+    const flag = place(new THREE.BoxGeometry(0.1, 0.06, 0.006), clans[sitter.n % clans.length], x + 0.055, POST_H - 0.04, 0);
     const hat = clanHat(mats, sitter.n);
     hat.position.set(x, POST_H + 0.04, 0);
-    g.add(flag, hat);
+    group.add(flag, hat);
   });
-  return g;
+  return group;
 }

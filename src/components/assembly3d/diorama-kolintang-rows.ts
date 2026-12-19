@@ -20,12 +20,12 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, FLOOR + lift
 
 /** Pieces built in stand coordinates are re-centred on an anchor, so each part has its own socket and handle. */
 function anchored(g: THREE.Group, anchor: THREE.Vector3) {
-  forEach(g.children, (c) => c.position.sub(anchor));
+  forEach(g.children, ({ position }) => position.sub(anchor));
   return g;
 }
 
 /** World position of a point given in stand coordinates. */
-const onStand = (p: THREE.Vector3) => at(p.x, STAND_Z + p.z, p.y);
+const onStand = ({ x, z, y }: THREE.Vector3) => at(x, STAND_Z + z, y);
 
 /**
  * "Nada Diagonal Kolintang": Oma Tine's sanggar in Tomohon, where a tiered kolintang is Rio's songbook laid

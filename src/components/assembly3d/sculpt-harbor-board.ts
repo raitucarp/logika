@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { flatMap, forEach, includes, map, range, toPairs } from "lodash-es";
+import { match } from "ts-pattern";
 import type { HarborMats } from "./sculpt-harbor-mats";
 import { place } from "./sculpt-mirror-shelf";
 
@@ -9,24 +10,30 @@ const PITCH = 0.17;
 
 /** Step 5 · E ⊆ V²: a harbour-master's peg board, 4 × 4 holes, gold lamps in the cells of E. */
 export function makePairBoard(mats: HarborMats) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.BoxGeometry(0.06, 0.62, 0.06), mats.darkTeak, -0.42, 0.31, 0));
-  g.add(place(new THREE.BoxGeometry(0.06, 0.62, 0.06), mats.darkTeak, 0.42, 0.31, 0));
-  const board = place(new THREE.BoxGeometry(0.8, 0.8, 0.05), mats.teak, 0, 0.62, 0);
-  const frame = place(new THREE.BoxGeometry(0.86, 0.04, 0.07), mats.gold, 0, 1.03, 0);
-  g.add(board, frame);
+  const { darkTeak, teak, gold, lamp, pegOff } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.BoxGeometry(0.06, 0.62, 0.06), darkTeak, -0.42, 0.31, 0));
+  group.add(place(new THREE.BoxGeometry(0.06, 0.62, 0.06), darkTeak, 0.42, 0.31, 0));
+  const board = place(new THREE.BoxGeometry(0.8, 0.8, 0.05), teak, 0, 0.62, 0);
+  const frame = place(new THREE.BoxGeometry(0.86, 0.04, 0.07), gold, 0, 1.03, 0);
+  group.add(board, frame);
   const pegGeo = new THREE.CylinderGeometry(0.035, 0.035, 0.05, 14);
-  g.add(
+  group.add(
     ...flatMap(range(1, 5), (r) =>
       map(range(1, 5), (c) => {
-        const on = includes(EXAMPLE_CELLS, `${r}-${c}`);
-        const peg = place(pegGeo, on ? mats.lamp : r === c ? mats.gold : mats.pegOff, (c - 2.5) * PITCH, 0.62 + (2.5 - r) * PITCH, 0.045);
+        const isOn = includes(EXAMPLE_CELLS, `${r}-${c}`);
+        const isDiagonal = r === c;
+        const pegMat = match({ isOn, isDiagonal })
+          .with({ isOn: true }, () => lamp)
+          .with({ isDiagonal: true }, () => gold)
+          .otherwise(() => pegOff);
+        const peg = place(pegGeo, pegMat, (c - 2.5) * PITCH, 0.62 + (2.5 - r) * PITCH, 0.045);
         peg.rotation.x = Math.PI / 2;
         return peg;
       })
     )
   );
-  return g;
+  return group;
 }
 
 /** Paints the old harbour map: four numbered harbours, a loop at 1, lanes 1→2, 1→3, 2→3, harbour 4 alone. */
@@ -46,13 +53,13 @@ function paintMap(): THREE.CanvasTexture {
       ctx.moveTo(ax, ay);
       ctx.lineTo(bx, by);
       ctx.stroke();
-      const a = Math.atan2(by - ay, bx - ax);
-      const tip = [bx - Math.cos(a) * 30, by - Math.sin(a) * 30];
+      const angle = Math.atan2(by - ay, bx - ax);
+      const tip = [bx - Math.cos(angle) * 30, by - Math.sin(angle) * 30];
       ctx.fillStyle = "#7a2412";
       ctx.beginPath();
       ctx.moveTo(tip[0], tip[1]);
-      ctx.lineTo(tip[0] - Math.cos(a - 0.45) * 22, tip[1] - Math.sin(a - 0.45) * 22);
-      ctx.lineTo(tip[0] - Math.cos(a + 0.45) * 22, tip[1] - Math.sin(a + 0.45) * 22);
+      ctx.lineTo(tip[0] - Math.cos(angle - 0.45) * 22, tip[1] - Math.sin(angle - 0.45) * 22);
+      ctx.lineTo(tip[0] - Math.cos(angle + 0.45) * 22, tip[1] - Math.sin(angle + 0.45) * 22);
       ctx.fill();
     };
     forEach([["1", "2"], ["1", "3"], ["2", "3"]], ([a, b]) => line(seat[a], seat[b]));
@@ -76,19 +83,20 @@ function paintMap(): THREE.CanvasTexture {
 
 /** Step 6 · G = ⟨V, E⟩: a lontar map scroll on two rollers, one for V and one for E, unrolled on a stand. */
 export function makeMapScroll(mats: HarborMats) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.BoxGeometry(0.9, 0.06, 0.4), mats.darkTeak, 0, 0.03, 0));
+  const { darkTeak, teak, gold } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.BoxGeometry(0.9, 0.06, 0.4), darkTeak, 0, 0.03, 0));
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.4), new THREE.MeshStandardMaterial({ map: paintMap(), roughness: 0.85, side: THREE.DoubleSide }));
   sheet.rotation.x = -Math.PI / 2.6;
   sheet.position.set(0, 0.22, 0);
   sheet.castShadow = true;
-  g.add(sheet);
+  group.add(sheet);
   const rollerGeo = new THREE.CylinderGeometry(0.035, 0.035, 0.46, 14);
-  forEach([-1, 1], (s) => {
-    const roller = place(rollerGeo, mats.teak, s * 0.42, 0.22, 0);
+  forEach([-1, 1], (side) => {
+    const roller = place(rollerGeo, teak, side * 0.42, 0.22, 0);
     roller.rotation.x = -Math.PI / 2.6;
-    const knob = place(new THREE.SphereGeometry(0.04, 12, 10), mats.gold, s * 0.42, 0.31, -0.23);
-    g.add(roller, knob);
+    const knob = place(new THREE.SphereGeometry(0.04, 12, 10), gold, side * 0.42, 0.31, -0.23);
+    group.add(roller, knob);
   });
-  return g;
+  return group;
 }

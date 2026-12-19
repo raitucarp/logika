@@ -1,28 +1,29 @@
 import * as THREE from "three";
+import { grainOf } from "./pbr-surface";
 import type { PBRTextureSet, SharedPBRPack } from "./types";
 
 export interface ObjectionMats {
-  teak: THREE.MeshStandardMaterial;
-  darkTeak: THREE.MeshStandardMaterial;
-  rattan: THREE.MeshStandardMaterial;
-  clay: THREE.MeshStandardMaterial;
-  stone: THREE.MeshStandardMaterial;
-  gold: THREE.MeshStandardMaterial;
-  bronze: THREE.MeshStandardMaterial;
-  teal: THREE.MeshPhysicalMaterial;
-  coral: THREE.MeshPhysicalMaterial;
-  cream: THREE.MeshPhysicalMaterial;
-  rope: THREE.MeshStandardMaterial;
+  readonly teak: THREE.MeshStandardMaterial;
+  readonly darkTeak: THREE.MeshStandardMaterial;
+  readonly rattan: THREE.MeshStandardMaterial;
+  readonly clay: THREE.MeshStandardMaterial;
+  readonly stone: THREE.MeshStandardMaterial;
+  readonly gold: THREE.MeshStandardMaterial;
+  readonly bronze: THREE.MeshStandardMaterial;
+  readonly teal: THREE.MeshPhysicalMaterial;
+  readonly coral: THREE.MeshPhysicalMaterial;
+  readonly cream: THREE.MeshPhysicalMaterial;
+  readonly rope: THREE.MeshStandardMaterial;
 }
 
-const textured = (set: PBRTextureSet, bumpScale: number, roughness: number) =>
+const textured = ({ map, bumpMap, roughnessMap }: PBRTextureSet, bumpScale: number, roughness: number) =>
   new THREE.MeshStandardMaterial({
-    map: set.map, bumpMap: set.bumpMap, bumpScale, roughnessMap: set.roughnessMap, roughness,
+    map, bumpMap, bumpScale, roughnessMap, roughness,
   });
 
-const glazed = (set: PBRTextureSet) =>
+const glazed = ({ map, bumpMap, roughnessMap }: PBRTextureSet) =>
   new THREE.MeshPhysicalMaterial({
-    map: set.map, bumpMap: set.bumpMap, bumpScale: 0.02, roughnessMap: set.roughnessMap, roughness: 0.22, clearcoat: 0.9,
+    map, bumpMap, bumpScale: 0.02, roughnessMap, roughness: 0.22, clearcoat: 0.9,
   });
 
 /** One material bundle for the "Pendapa Tiga Keberatan" stage, built from the shared PBR pack. */
@@ -31,7 +32,7 @@ export function createObjectionMats(pbr: SharedPBRPack): ObjectionMats {
     teak: textured(pbr.teakPBR, 0.04, 0.55),
     darkTeak: textured(pbr.darkTeakPBR, 0.045, 0.6),
     rattan: new THREE.MeshStandardMaterial({
-      map: pbr.rattanPBR.map, bumpMap: pbr.rattanPBR.bumpMap, bumpScale: 0.05, color: 0xc9a35d, roughness: 0.6,
+      ...grainOf(pbr.rattanPBR), bumpScale: 0.05, color: 0xc9a35d, roughness: 0.6,
       side: THREE.DoubleSide,
     }),
     clay: textured(pbr.clayPBR, 0.03, 0.7),
@@ -47,9 +48,9 @@ export function createObjectionMats(pbr: SharedPBRPack): ObjectionMats {
 
 /** Small mesh factory: positioned, shadow-casting. */
 export function placeObj(geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) {
-  const m = new THREE.Mesh(geo, mat);
-  m.position.set(x, y, z);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  return m;
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
 }

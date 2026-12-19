@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { times } from "lodash-es";
 import { createBrassBalanceScale } from "./sculpt-scale";
+import { grainOf } from "./pbr-surface";
 import type { PartRegistrar, SharedPBRPack } from "./types";
 import assembly3dCopy from "@/data/copy/assembly3d.json";
 
@@ -24,8 +25,7 @@ export function buildSpiceTrayDiorama(
   const octBase = new THREE.Mesh(
     new THREE.CylinderGeometry(2.02, 1.88, 0.28, 8),
     new THREE.MeshStandardMaterial({
-      map: darkTeakPBR.map, bumpMap: darkTeakPBR.bumpMap, bumpScale: 0.045,
-      roughnessMap: darkTeakPBR.roughnessMap, roughness: 0.65,
+      ...darkTeakPBR, bumpScale: 0.045, roughness: 0.65,
     })
   );
   octBase.castShadow = octBase.receiveShadow = true;
@@ -34,7 +34,7 @@ export function buildSpiceTrayDiorama(
   const octInset = new THREE.Mesh(
     new THREE.CylinderGeometry(1.72, 1.72, 0.06, 8),
     new THREE.MeshStandardMaterial({
-      map: teakPBR.map, bumpMap: teakPBR.bumpMap, bumpScale: 0.035, roughness: 0.55,
+      ...grainOf(teakPBR), bumpScale: 0.035, roughness: 0.55,
     })
   );
   octInset.position.y = 0.14;
@@ -44,8 +44,7 @@ export function buildSpiceTrayDiorama(
   const rimMesh = new THREE.Mesh(
     new THREE.TorusGeometry(1.94, 0.135, 16, 8),
     new THREE.MeshStandardMaterial({
-      map: rattanPBR.map, bumpMap: rattanPBR.bumpMap, bumpScale: 0.06,
-      roughnessMap: rattanPBR.roughnessMap, roughness: 0.75,
+      ...rattanPBR, bumpScale: 0.06, roughness: 0.75,
     })
   );
   rimMesh.rotation.set(Math.PI / 2, 0, Math.PI / 8);
@@ -55,10 +54,10 @@ export function buildSpiceTrayDiorama(
 
   const brassMat = new THREE.MeshStandardMaterial({ color: 0xd9ad4e, roughness: 0.26, metalness: 0.82 });
   const clasps = times(8, (i) => {
-    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    const angle = (i / 8) * Math.PI * 2 + Math.PI / 8;
     const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.1, 0.08), brassMat);
-    clasp.position.set(Math.cos(a) * 1.97, 0, Math.sin(a) * 1.97);
-    clasp.rotation.y = -a + Math.PI / 2;
+    clasp.position.set(Math.cos(angle) * 1.97, 0, Math.sin(angle) * 1.97);
+    clasp.rotation.y = -angle + Math.PI / 2;
     return clasp;
   });
   tray.add(...clasps);
@@ -66,7 +65,7 @@ export function buildSpiceTrayDiorama(
 
   const spices = new THREE.Group();
   const cinMat = new THREE.MeshStandardMaterial({
-    map: teakPBR.map, bumpMap: teakPBR.bumpMap, bumpScale: 0.05,
+    ...grainOf(teakPBR), bumpScale: 0.05,
     color: 0xa65028, roughness: 0.72, side: THREE.DoubleSide,
   });
   const quills = times(3, (i) => {
@@ -82,10 +81,10 @@ export function buildSpiceTrayDiorama(
   const stars = [[0.05, 0.16, -0.32], [-0.2, 0.26, 0.42]].map(([ax, ay, az]) => {
     const star = new THREE.Group();
     const pods = times(8, (p) => {
-      const a = (p / 8) * Math.PI * 2;
+      const angle = (p / 8) * Math.PI * 2;
       const pod = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.34, 6), aniseMat);
-      pod.rotation.set(0, a, -Math.PI / 2);
-      pod.position.set(Math.cos(a) * 0.16, 0, Math.sin(a) * 0.16);
+      pod.rotation.set(0, angle, -Math.PI / 2);
+      pod.position.set(Math.cos(angle) * 0.16, 0, Math.sin(angle) * 0.16);
       return pod;
     });
     star.add(...pods);
@@ -95,7 +94,7 @@ export function buildSpiceTrayDiorama(
   spices.add(...stars);
 
   const nutMat = new THREE.MeshStandardMaterial({
-    map: darkTeakPBR.map, bumpMap: darkTeakPBR.bumpMap, bumpScale: 0.055, color: 0x9b5d38, roughness: 0.6,
+    ...grainOf(darkTeakPBR), bumpScale: 0.055, color: 0x9b5d38, roughness: 0.6,
   });
   const nuts = [[0.55, 0.14, 0.22], [0.3, 0.22, -0.18], [0.8, 0.12, -0.3]].map(([nx, ny, nz]) => {
     const nut = new THREE.Mesh(new THREE.SphereGeometry(0.21, 22, 18), nutMat);
@@ -110,14 +109,14 @@ export function buildSpiceTrayDiorama(
   const sifter = new THREE.Group();
   const sRim = new THREE.Mesh(
     new THREE.TorusGeometry(1.06, 0.085, 16, 48),
-    new THREE.MeshStandardMaterial({ map: rattanPBR.map, bumpMap: rattanPBR.bumpMap, bumpScale: 0.05, roughness: 0.68 })
+    new THREE.MeshStandardMaterial({ ...grainOf(rattanPBR), bumpScale: 0.05, roughness: 0.68 })
   );
   sRim.rotation.x = Math.PI / 2;
   sRim.castShadow = true;
   const sMesh = new THREE.Mesh(
     new THREE.CylinderGeometry(1.02, 1.0, 0.025, 36),
     new THREE.MeshStandardMaterial({
-      map: rattanPBR.map, bumpMap: rattanPBR.bumpMap, bumpScale: 0.04, transparent: true, opacity: 0.78, roughness: 0.72,
+      ...grainOf(rattanPBR), bumpScale: 0.04, transparent: true, opacity: 0.78, roughness: 0.72,
     })
   );
   sifter.add(sRim, sMesh);
@@ -132,8 +131,7 @@ export function buildSpiceTrayDiorama(
   const clayBowl = new THREE.Mesh(
     new THREE.LatheGeometry(bowlPts, 40),
     new THREE.MeshPhysicalMaterial({
-      map: clayPBR.map, bumpMap: clayPBR.bumpMap, bumpScale: 0.025,
-      roughnessMap: clayPBR.roughnessMap, roughness: 0.22, clearcoat: 0.92, clearcoatRoughness: 0.12,
+      ...clayPBR, bumpScale: 0.025, roughness: 0.22, clearcoat: 0.92, clearcoatRoughness: 0.12,
     })
   );
   clayBowl.castShadow = clayBowl.receiveShadow = true;

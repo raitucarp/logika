@@ -5,20 +5,20 @@ import { createBadgeMats, type BadgeMats } from "./sculpt-badge-mats";
 
 /** Materials of the begawe: the teak/rattan bundle plus pandan mat, china, clay kobokan, water, cords, cloths and skin. */
 export interface BegibungMats extends BadgeMats {
-  pandan: THREE.MeshStandardMaterial;
-  ground: THREE.MeshStandardMaterial;
-  china: THREE.MeshStandardMaterial;
-  band: THREE.MeshStandardMaterial;
-  bowl: THREE.MeshStandardMaterial;
-  water: THREE.MeshStandardMaterial;
-  lime: THREE.MeshStandardMaterial;
-  skin: THREE.MeshStandardMaterial;
-  tembolaq: THREE.MeshStandardMaterial;
-  cordTeal: THREE.MeshStandardMaterial;
-  cordGold: THREE.MeshStandardMaterial;
-  cloths: THREE.MeshStandardMaterial[];
-  stone: THREE.MeshStandardMaterial;
-  ghost: THREE.MeshStandardMaterial;
+  readonly pandan: THREE.MeshStandardMaterial;
+  readonly ground: THREE.MeshStandardMaterial;
+  readonly china: THREE.MeshStandardMaterial;
+  readonly band: THREE.MeshStandardMaterial;
+  readonly bowl: THREE.MeshStandardMaterial;
+  readonly water: THREE.MeshStandardMaterial;
+  readonly lime: THREE.MeshStandardMaterial;
+  readonly skin: THREE.MeshStandardMaterial;
+  readonly tembolaq: THREE.MeshStandardMaterial;
+  readonly cordTeal: THREE.MeshStandardMaterial;
+  readonly cordGold: THREE.MeshStandardMaterial;
+  readonly cloths: THREE.MeshStandardMaterial[];
+  readonly stone: THREE.MeshStandardMaterial;
+  readonly ghost: THREE.MeshStandardMaterial;
 }
 
 /** Four guests round one dulang (radius of their circle), and where the plates and kobokan go. */
@@ -36,8 +36,8 @@ export const guestAngle = (i: number) => Math.PI * 0.75 - (i * Math.PI) / 2;
 export const polar = (r: number, a: number, y = 0) => new THREE.Vector3(r * Math.cos(a), y, r * Math.sin(a));
 /** The kobokan of guest i: right of the plate, seen from the guest. */
 export const bowlSpot = (i: number, y = 0) => {
-  const a = guestAngle(i);
-  return polar(PLATE_R, a, y).add(new THREE.Vector3(Math.sin(a), 0, -Math.cos(a)).multiplyScalar(BOWL_SIDE));
+  const angle = guestAngle(i);
+  return polar(PLATE_R, angle, y).add(new THREE.Vector3(Math.sin(angle), 0, -Math.cos(angle)).multiplyScalar(BOWL_SIDE));
 };
 
 /** Red, yellow and black woven bands of a tembolaq. */

@@ -7,20 +7,20 @@ import { place } from "./sculpt-mirror-shelf";
 
 /** Materials of the carpenters' yard: the teak bundle plus plank floor, two carved panels, overlap, bare corners, bamboo. */
 export interface TongkonanMats extends BadgeMats {
-  ground: THREE.MeshStandardMaterial;
-  plank: THREE.MeshStandardMaterial;
-  seam: THREE.MeshStandardMaterial;
-  carvedA: THREE.MeshStandardMaterial;
-  carvedB: THREE.MeshStandardMaterial;
-  carvedWall: THREE.MeshStandardMaterial;
-  overlap: THREE.MeshStandardMaterial;
-  orange: THREE.MeshStandardMaterial;
-  open: THREE.MeshStandardMaterial;
-  teal: THREE.MeshStandardMaterial;
-  bamboo: THREE.MeshStandardMaterial;
-  roof: THREE.MeshStandardMaterial;
-  ink: THREE.MeshStandardMaterial;
-  hot: THREE.MeshStandardMaterial;
+  readonly ground: THREE.MeshStandardMaterial;
+  readonly plank: THREE.MeshStandardMaterial;
+  readonly seam: THREE.MeshStandardMaterial;
+  readonly carvedA: THREE.MeshStandardMaterial;
+  readonly carvedB: THREE.MeshStandardMaterial;
+  readonly carvedWall: THREE.MeshStandardMaterial;
+  readonly overlap: THREE.MeshStandardMaterial;
+  readonly orange: THREE.MeshStandardMaterial;
+  readonly open: THREE.MeshStandardMaterial;
+  readonly teal: THREE.MeshStandardMaterial;
+  readonly bamboo: THREE.MeshStandardMaterial;
+  readonly roof: THREE.MeshStandardMaterial;
+  readonly ink: THREE.MeshStandardMaterial;
+  readonly hot: THREE.MeshStandardMaterial;
 }
 
 const std = (color: number, roughness = 0.7) => new THREE.MeshStandardMaterial({ color, roughness });
@@ -59,10 +59,10 @@ export const TAG = { w: 0.32, h: 0.2 };
 
 /** A square outline of four bars, side w, centred on the origin at height y. */
 export function squareFrame(w: number, mat: THREE.Material, y: number, bar = 0.035) {
-  const g = new THREE.Group();
-  forEach([-1, 1], (s) => {
-    g.add(place(new THREE.BoxGeometry(w + bar, bar, bar), mat, 0, y, (s * w) / 2));
-    g.add(place(new THREE.BoxGeometry(bar, bar, w + bar), mat, (s * w) / 2, y, 0));
+  const group = new THREE.Group();
+  forEach([-1, 1], (side) => {
+    group.add(place(new THREE.BoxGeometry(w + bar, bar, bar), mat, 0, y, (side * w) / 2));
+    group.add(place(new THREE.BoxGeometry(bar, bar, w + bar), mat, (side * w) / 2, y, 0));
   });
-  return g;
+  return group;
 }

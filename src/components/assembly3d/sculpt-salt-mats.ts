@@ -7,16 +7,16 @@ import { labelHeight, makeScreenLabel, sizeLabel } from "@/components/formats/la
 
 /** Materials of the Kalianget salt pans: the badge-market bundle plus earth, brine, salt, sea, bamboo, ropes and sacks. */
 export interface SaltMats extends BadgeMats {
-  earth: THREE.MeshStandardMaterial;
-  brine: THREE.MeshStandardMaterial;
-  salt: THREE.MeshStandardMaterial;
-  sea: THREE.MeshStandardMaterial;
-  bamboo: THREE.MeshStandardMaterial;
-  sail: THREE.MeshStandardMaterial;
+  readonly earth: THREE.MeshStandardMaterial;
+  readonly brine: THREE.MeshStandardMaterial;
+  readonly salt: THREE.MeshStandardMaterial;
+  readonly sea: THREE.MeshStandardMaterial;
+  readonly bamboo: THREE.MeshStandardMaterial;
+  readonly sail: THREE.MeshStandardMaterial;
   /** Mas Hasan's rope (row by row) and Pak Rasyid's zig-zag cord. */
-  ropeRed: THREE.MeshStandardMaterial;
-  ropeGold: THREE.MeshStandardMaterial;
-  sack: THREE.MeshStandardMaterial;
+  readonly ropeRed: THREE.MeshStandardMaterial;
+  readonly ropeGold: THREE.MeshStandardMaterial;
+  readonly sack: THREE.MeshStandardMaterial;
 }
 
 /** Pans per side of the field shown (rows n = 0 … 4, columns m = 0 … 4: the five diagonals of the array). */
@@ -65,13 +65,13 @@ export function screenTag(text: string, bg: string, fg = "#ffffff") {
 
 /** A bamboo stake with a small blank board on top; its number is a screen tag just above the board. */
 export function signStake(mats: SaltMats, text: string, height: number, ground: string, bg: string) {
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, height, 8), mats.bamboo);
   stake.position.y = height / 2;
   const face = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.012), new THREE.MeshStandardMaterial({ color: ground, roughness: 0.8 }));
   face.position.y = height + 0.05;
   const tag = screenTag(text, bg);
   tag.position.y = height + 0.26;
-  g.add(stake, face, tag);
-  return g;
+  group.add(stake, face, tag);
+  return group;
 }

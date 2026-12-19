@@ -27,18 +27,19 @@ const RUNG_TAG = { w: 0.48, h: 0.3, off: 0.42 };
  * at the row's end with her checklist.
  */
 export function makeFlagRow(mats: SandeqMats) {
+  const { bamboo, gold } = mats;
   const checks = inspectAll(SYSTEMS.rat);
   const flags = map(FLAG_SPOTS, (spot, i) => {
-    const failed = includes(["fail", "none"], checks[LAW_ORDER[i]].status);
-    const g = new THREE.Group();
-    g.position.set(spot.x, 0, spot.z);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.026, spot.pole, 8), mats.bamboo);
+    const isFailed = includes(["fail", "none"], checks[LAW_ORDER[i]].status);
+    const group = new THREE.Group();
+    group.position.set(spot.x, 0, spot.z);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.026, spot.pole, 8), bamboo);
     pole.position.y = spot.pole / 2;
-    const cloth = card(String(i + 1), failed ? "#c8392b" : "#2f8a4e", "#ffffff", CLOTH.w, CLOTH.h);
+    const cloth = card(String(i + 1), isFailed ? "#c8392b" : "#2f8a4e", "#ffffff", CLOTH.w, CLOTH.h);
     cloth.position.set(0.03 + CLOTH.w / 2, spot.pole - CLOTH.h / 2 - 0.02, 0);
-    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), mats.gold);
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), gold);
     finial.position.y = spot.pole + 0.02;
-    return addAll(g, pole, cloth, finial);
+    return addAll(group, pole, cloth, finial);
   });
   const indah = makeIndah();
   indah.position.copy(INDAH_AT);
@@ -52,21 +53,22 @@ export function makeFlagRow(mats: SandeqMats) {
  * ring marks √2, which is not a fraction and is never reached by a rung.
  */
 export function makeSqrtLadder(mats: SandeqMats) {
-  const g = new THREE.Group();
+  const { rope, bamboo, gold } = mats;
+  const group = new THREE.Group();
   const top = RUNG_Y(SQRT_LADDER_TEXT.length - 1) + 0.18;
-  forEach([-1, 1], (s) => g.add(rod(new THREE.Vector3(MAST_X + s * 0.13, DECK_Y + 0.02, LADDER_Z), new THREE.Vector3(MAST_X + s * 0.05, top, LADDER_Z), 0.008, mats.rope)));
+  forEach([-1, 1], (side) => group.add(rod(new THREE.Vector3(MAST_X + side * 0.13, DECK_Y + 0.02, LADDER_Z), new THREE.Vector3(MAST_X + side * 0.05, top, LADDER_Z), 0.008, rope)));
   forEach(SQRT_LADDER_TEXT, (text, k) => {
     const y = RUNG_Y(k);
     const half = 0.13 - (0.08 * (y - DECK_Y)) / (top - DECK_Y);
-    g.add(rod(new THREE.Vector3(MAST_X - half, y, LADDER_Z), new THREE.Vector3(MAST_X + half, y, LADDER_Z), 0.012, mats.bamboo));
+    group.add(rod(new THREE.Vector3(MAST_X - half, y, LADDER_Z), new THREE.Vector3(MAST_X + half, y, LADDER_Z), 0.012, bamboo));
     const tag = card(text, "#f6ecd2", "#2a1a10", RUNG_TAG.w, RUNG_TAG.h);
     tag.position.set(MAST_X + (k % 2 === 0 ? RUNG_TAG.off : -RUNG_TAG.off), y, LADDER_Z);
-    g.add(tag);
+    group.add(tag);
   });
   const ringY = Math.min(MAST_TOP - 0.06, top + 0.12);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.014, 8, 24), mats.gold);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.014, 8, 24), gold);
   ring.position.set(MAST_X, ringY, LADDER_Z);
   const mark = card("√2", "#e6be5c", "#2a1a10", 0.4, 0.24);
   mark.position.set(MAST_X + RUNG_TAG.off, ringY, LADDER_Z);
-  return scaled(addAll(g, ring, mark));
+  return scaled(addAll(group, ring, mark));
 }

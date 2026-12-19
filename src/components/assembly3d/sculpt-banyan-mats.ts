@@ -4,19 +4,19 @@ import { place } from "./sculpt-mirror-shelf";
 import type { PBRTextureSet, SharedPBRPack } from "./types";
 
 export interface BanyanMats extends BadgeMats {
-  bark: THREE.MeshStandardMaterial;
-  paleBark: THREE.MeshStandardMaterial;
-  leaf: THREE.MeshStandardMaterial;
-  leafDeep: THREE.MeshStandardMaterial;
-  grass: THREE.MeshStandardMaterial;
-  soil: THREE.MeshStandardMaterial;
-  stone: THREE.MeshStandardMaterial;
-  knotTeal: THREE.MeshStandardMaterial;
+  readonly bark: THREE.MeshStandardMaterial;
+  readonly paleBark: THREE.MeshStandardMaterial;
+  readonly leaf: THREE.MeshStandardMaterial;
+  readonly leafDeep: THREE.MeshStandardMaterial;
+  readonly grass: THREE.MeshStandardMaterial;
+  readonly soil: THREE.MeshStandardMaterial;
+  readonly stone: THREE.MeshStandardMaterial;
+  readonly knotTeal: THREE.MeshStandardMaterial;
 }
 
-const textured = (set: PBRTextureSet, bumpScale: number, roughness: number, color: number) =>
+const textured = ({ map, bumpMap, roughnessMap }: PBRTextureSet, bumpScale: number, roughness: number, color: number) =>
   new THREE.MeshStandardMaterial({
-    map: set.map, bumpMap: set.bumpMap, bumpScale, roughnessMap: set.roughnessMap, roughness, color,
+    map, bumpMap, bumpScale, roughnessMap, roughness, color,
   });
 
 /** The market materials plus the banyan's own: furrowed bark, glossy leaves, grass, soil and river stone. */
@@ -36,10 +36,10 @@ export function createBanyanMats(pbr: SharedPBRPack): BanyanMats {
 
 /** A tapered limb from one point to another (thicker at `from`). */
 export function limb(from: THREE.Vector3, to: THREE.Vector3, r0: number, r1: number, mat: THREE.Material) {
-  const m = place(new THREE.CylinderGeometry(r1, r0, from.distanceTo(to), 10), mat, 0, 0, 0);
-  m.position.copy(from).lerp(to, 0.5);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
-  return m;
+  const mesh = place(new THREE.CylinderGeometry(r1, r0, from.distanceTo(to), 10), mat, 0, 0, 0);
+  mesh.position.copy(from).lerp(to, 0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
+  return mesh;
 }
 
 /** A knot: a slightly squashed sphere sitting on the wood. */
@@ -51,21 +51,23 @@ export function knotAt(p: THREE.Vector3, r: number, mat: THREE.Material) {
 
 /** A clump of leaves: three overlapping low-poly blobs. */
 export function leafClump(p: THREE.Vector3, size: number, mats: BanyanMats) {
-  const g = new THREE.Group();
-  g.add(
-    place(new THREE.IcosahedronGeometry(size, 0), mats.leaf, p.x, p.y, p.z),
-    place(new THREE.IcosahedronGeometry(size * 0.75, 0), mats.leafDeep, p.x + size * 0.6, p.y - size * 0.2, p.z + size * 0.2),
-    place(new THREE.IcosahedronGeometry(size * 0.7, 0), mats.leaf, p.x - size * 0.5, p.y - size * 0.1, p.z - size * 0.3)
+  const { leaf, leafDeep } = mats;
+  const group = new THREE.Group();
+  group.add(
+    place(new THREE.IcosahedronGeometry(size, 0), leaf, p.x, p.y, p.z),
+    place(new THREE.IcosahedronGeometry(size * 0.75, 0), leafDeep, p.x + size * 0.6, p.y - size * 0.2, p.z + size * 0.2),
+    place(new THREE.IcosahedronGeometry(size * 0.7, 0), leaf, p.x - size * 0.5, p.y - size * 0.1, p.z - size * 0.3)
   );
-  return g;
+  return group;
 }
 
 /** The round teak pallet every part stands on, with a ring of grass on top. */
 export function banyanPallet(mats: BanyanMats, radius = 0.45) {
-  const g = new THREE.Group();
-  g.add(place(new THREE.CylinderGeometry(radius, radius + 0.02, 0.05, 32), mats.darkTeak, 0, 0.025, 0));
-  g.add(place(new THREE.CylinderGeometry(radius - 0.05, radius - 0.04, 0.02, 32), mats.grass, 0, 0.06, 0));
-  return g;
+  const { darkTeak, grass } = mats;
+  const group = new THREE.Group();
+  group.add(place(new THREE.CylinderGeometry(radius, radius + 0.02, 0.05, 32), darkTeak, 0, 0.025, 0));
+  group.add(place(new THREE.CylinderGeometry(radius - 0.05, radius - 0.04, 0.02, 32), grass, 0, 0.06, 0));
+  return group;
 }
 
 /** Height of a pallet's grassy top; parts build from here. */

@@ -20,14 +20,15 @@ export function buildMirrorVortexDiorama(
   registerPart: PartRegistrar
 ) {
   const mats = createMirrorMats(pbr);
+  const { darkTeak, obsidian, gold } = mats;
 
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.5, 0.34, 8), [mats.darkTeak, mats.obsidian, mats.darkTeak]);
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.5, 0.34, 8), [darkTeak, obsidian, darkTeak]);
   plinth.position.y = -0.78;
   plinth.rotation.y = Math.PI / 8;
   plinth.castShadow = plinth.receiveShadow = true;
   root.add(plinth);
 
-  const trim = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.05, 10, 8), mats.gold);
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.05, 10, 8), gold);
   trim.rotation.set(Math.PI / 2, 0, Math.PI / 8);
   trim.position.y = DECK_TOP + 0.02;
   root.add(trim);
