@@ -4,15 +4,101 @@ import React, { useMemo, useState } from "react";
 import { find, join, last, range } from "lodash-es";
 import type { PairsLabCubeConfig } from "@/data/schema/pairs-lab";
 import { MathTex } from "@/components/MathTex";
-import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { surface } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
 import { TupleCube3D } from "./TupleCube3D";
 import { WordsLadder } from "./WordsLadder";
 import { flatTupleTex, nestedTupleTex, setTex, wordsOfLength } from "./pairs-math";
+import { LAB_BADGES, LAB_LOOKS, LAB_TONES } from "./lab-looks";
+import { LabHeading } from "./LabHeading";
 import { lab } from "./lab.styles";
 import { tupleCube as s } from "./TupleCubeCard.styles";
 
 const POWERS = [1, 2, 3];
+
+const TUPLE_CUBE_CARD = {
+  inspector: { className: surface({ variant: "canvas", radius: "2xl", padding: "sm" }) },
+  wordValue: { className: s.inspectValue({ word: true }) },
+} as const;
+
+interface WordInspectorProps {
+  readonly size: number;
+  readonly power: number;
+  readonly words: string[][];
+  readonly active: string[];
+  readonly config: PairsLabCubeConfig;
+  readonly activeWord: string;
+}
+
+/** The word picked, its length and its place in the product. */
+function WordInspector({ size, power, words, active, config, activeWord }: WordInspectorProps) {
+  const powerTex = power === 1 ? "A" : `A^{${power}}`;
+  const countTex = `|${powerTex}| = ${size}^{${power}} = ${words.length}`;
+  const activeTupleTex = power < 3 ? flatTupleTex(active) : `${flatTupleTex(active)} = ${nestedTupleTex(active)}`;
+  return (
+    <div className={s.inspect()}>
+      <div {...TUPLE_CUBE_CARD.inspector}>
+        <div className={LAB_LOOKS.smallCapsLabel}>{config.wordLabel}</div>
+        <div {...TUPLE_CUBE_CARD.wordValue}>{activeWord}</div>
+      </div>
+      <div {...TUPLE_CUBE_CARD.inspector}>
+        <div className={LAB_LOOKS.smallCapsLabel}>{config.nestedLabel}</div>
+        <FormulaBox className={s.inspectValue()} tex={activeTupleTex} />
+      </div>
+      <div {...TUPLE_CUBE_CARD.inspector}>
+        <div className={LAB_LOOKS.smallCapsLabel}>{config.countLabel}</div>
+        <FormulaBox className={s.inspectValue()} tex={countTex} />
+      </div>
+    </div>
+  );
+}
+
+interface CubeControlsProps {
+  readonly config: PairsLabCubeConfig;
+  readonly setSize: React.Dispatch<React.SetStateAction<number>>;
+  readonly size: number;
+  readonly setPower: React.Dispatch<React.SetStateAction<number>>;
+  readonly power: number;
+  readonly alphabet: string[];
+}
+
+/** The size of the alphabet and the length of the words. */
+function CubeControls({ config, setSize, size, setPower, power, alphabet }: CubeControlsProps) {
+  const sizeButtons = range(1, config.alphabet.length + 1).map((n) => {
+    const chooseSize = () => setSize(n);
+    const sizeButtonClassName = lab.toggle({ active: size === n, shape: "circle" });
+    return (
+      <button key={n} type={BUTTON_TYPE} onClick={chooseSize} className={sizeButtonClassName}>
+        {n}
+      </button>
+    );
+  });
+  const powerButtons = POWERS.map((k) => {
+    const choosePower = () => setPower(k);
+    const powerButtonClassName = lab.toggle({ active: power === k, shape: "circle" });
+    return (
+      <button key={k} type={BUTTON_TYPE} onClick={choosePower} className={powerButtonClassName}>
+        {k}
+      </button>
+    );
+  });
+  const alphabetTex = `A = ${setTex(alphabet)}`;
+  return (
+    <div className={s.controls()}>
+      <LabelledRow className={s.controlGroup()} label={config.sizeLabel}>
+        {sizeButtons}
+      </LabelledRow>
+      <LabelledRow className={s.controlGroup()} label={config.powerLabel}>
+        {powerButtons}
+      </LabelledRow>
+      <span className={LAB_BADGES.selection}>
+        <MathTex tex={alphabetTex} />
+      </span>
+    </div>
+  );
+}
 
 export function TupleCubeCard({ config }: { readonly config: PairsLabCubeConfig }) {
   const [size, setSize] = useState(Math.min(2, config.alphabet.length));
@@ -23,56 +109,17 @@ export function TupleCubeCard({ config }: { readonly config: PairsLabCubeConfig 
   const words = useMemo(() => wordsOfLength(alphabet, power), [alphabet, power]);
   const active = find(words, (w) => join(w, "") === activeKey) ?? words[0];
   const activeWord = join(active, "");
-  const powerTex = power === 1 ? "A" : `A^{${power}}`;
-  const countTex = `|${powerTex}| = ${size}^{${power}} = ${words.length}`;
 
   const pickFromLadder = (length: number, key: string) => {
     setPower(length);
     setActiveKey(key);
   };
 
-  const sizeButtons = range(1, config.alphabet.length + 1).map((n) => {
-    const chooseSize = () => setSize(n);
-    return (
-      <button key={n} type="button" onClick={chooseSize} className={lab.toggle({ active: size === n, shape: "circle" })}>
-        {n}
-      </button>
-    );
-  });
-  const powerButtons = POWERS.map((k) => {
-    const choosePower = () => setPower(k);
-    return (
-      <button key={k} type="button" onClick={choosePower} className={lab.toggle({ active: power === k, shape: "circle" })}>
-        {k}
-      </button>
-    );
-  });
-  const activeTupleTex = power < 3 ? flatTupleTex(active) : `${flatTupleTex(active)} = ${nestedTupleTex(active)}`;
   return (
-    <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "gold" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}>
-          <RichMathText text={config.title} />
-        </h2>
-        <p className={text({ leading: "none", className: "mt-1" })}>
-          <RichMathText text={config.hint} />
-        </p>
-      </div>
+    <section className={LAB_LOOKS.ambientCard}>
+      <LabHeading tone={LAB_TONES.gold} eyebrow={config.eyebrow} title={config.title} hint={config.hint} />
 
-      <div className={s.controls()}>
-        <div className={s.controlGroup()}>
-          <span className={lab.label()}>{config.sizeLabel}</span>
-          {sizeButtons}
-        </div>
-        <div className={s.controlGroup()}>
-          <span className={lab.label()}>{config.powerLabel}</span>
-          {powerButtons}
-        </div>
-        <span className={lab.badge({ tone: "selection" })}>
-          <MathTex tex={`A = ${setTex(alphabet)}`} />
-        </span>
-      </div>
+      <CubeControls config={config} setSize={setSize} size={size} setPower={setPower} power={power} alphabet={alphabet} />
 
       <TupleCube3D
         words={words}
@@ -83,22 +130,7 @@ export function TupleCubeCard({ config }: { readonly config: PairsLabCubeConfig 
         onSelect={setActiveKey}
       />
 
-      <div className={s.inspect()}>
-        <div className={surface({ variant: "canvas", radius: "2xl", padding: "sm" })}>
-          <div className={lab.label({ size: "xs", caps: true })}>{config.wordLabel}</div>
-          <div className={s.inspectValue({ word: true })}>{activeWord}</div>
-        </div>
-        <div className={surface({ variant: "canvas", radius: "2xl", padding: "sm" })}>
-          <div className={lab.label({ size: "xs", caps: true })}>{config.nestedLabel}</div>
-          <div className={s.inspectValue()}>
-            <MathTex tex={activeTupleTex} />
-          </div>
-        </div>
-        <div className={surface({ variant: "canvas", radius: "2xl", padding: "sm" })}>
-          <div className={lab.label({ size: "xs", caps: true })}>{config.countLabel}</div>
-          <div className={s.inspectValue()}><MathTex tex={countTex} /></div>
-        </div>
-      </div>
+      <WordInspector size={size} power={power} words={words} active={active} config={config} activeWord={activeWord} />
 
       <WordsLadder config={config} alphabet={alphabet} maxLength={last(POWERS) ?? power} activeKey={activeWord} onPick={pickFromLadder} />
     </section>

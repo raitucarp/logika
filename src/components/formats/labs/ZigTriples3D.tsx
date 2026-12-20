@@ -8,6 +8,7 @@ import { buildTriplesScene, type TriplesRig } from "./zig-triples-scene";
 import { stepTriples, type TriplesView } from "./zig-triples-motion";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { fitCamera, sizeLabels, worldCorners } from "./zig-three-fit";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface ZigTriples3DProps {
@@ -34,14 +35,26 @@ const readCell = ({ userData }: THREE.Object3D) => {
   return { row, k };
 };
 
+const ZIG_TRIPLES3_D_STAGE = {
+  height: 420,
+  fov: 40,
+  backgroundColor: "#cfe4ea",
+  cameraPosition: [0, 4.4, 5.2],
+  lookAt: [0, 0, 0],
+} as const;
+
 /** The big salt field of triples: rows named by pairs in zig-zag order, columns by k; click a pan to choose its triple. */
 export function ZigTriples3D({ view, hint, tag, onPick }: ZigTriples3DProps) {
   const orbitRef = useRef(initialOrbit());
   const rigRef = useRef<TriplesRig | null>(null);
   const viewRef = useRef<TriplesView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
   const { rows, columns } = view;
 
   const handleSetup = useCallback(
@@ -62,7 +75,7 @@ export function ZigTriples3D({ view, hint, tag, onPick }: ZigTriples3DProps) {
       };
     },
     // Heaps and the chosen pan are read from a ref, so raising a heap never rebuilds the field.
-    [rows, columns]
+    [rows, columns],
   );
 
   const handleFrame = useCallback(({ root, camera, domElement }: ThreeStageContext, elapsed: number) => {
@@ -75,23 +88,11 @@ export function ZigTriples3D({ view, hint, tag, onPick }: ZigTriples3DProps) {
     fitCamera(camera, worldCorners(rig.bounds, root), VIEW_DIR);
     sizeLabels(rig.labels, camera, domElement.clientHeight, labelPx(domElement.clientWidth));
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={420}
-        fov={40}
-        backgroundColor="#cfe4ea"
-        cameraPosition={[0, 4.4, 5.2]}
-        lookAt={[0, 0, 0]}
-        deps={[rows, columns]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...ZIG_TRIPLES3_D_STAGE} deps={[rows, columns]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import type { PosetNode } from "./ord-poset-math";
 import { buildTerraceScene, type TerraceRig } from "./ord-terrace-scene";
 import { paintTerrace, type TerraceTones } from "./ord-terrace-paint";
 import { attachOrbitPick, createOrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface OrdTerrace3DProps {
@@ -20,14 +21,26 @@ interface OrdTerrace3DProps {
   readonly onPick: (id: string) => void;
 }
 
+const ORD_TERRACE3_D_STAGE = {
+  height: 380,
+  fov: 40,
+  backgroundColor: "#16211c",
+  cameraPosition: [0, 3.6, 7.4],
+  lookAt: [0, 0.8, 0],
+} as const;
+
 /** The punden berundak in 3D: one stupa per member, higher tiers for higher members, stairways for direct steps. */
 export function OrdTerrace3D({ sceneKey, layers, lines, tones, hint, tag, onPick }: OrdTerrace3DProps) {
   const orbitRef = useRef({ ...createOrbitState(), rot: { x: 0.22, y: -0.35 } });
   const rigRef = useRef<TerraceRig | null>(null);
   const tonesRef = useRef(tones);
   const onPickRef = useRef(onPick);
-  useEffect(() => { tonesRef.current = tones; }, [tones]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    tonesRef.current = tones;
+  }, [tones]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -48,7 +61,7 @@ export function OrdTerrace3D({ sceneKey, layers, lines, tones, hint, tag, onPick
       };
     },
     // Colours are read from a ref, so picking a stone never rebuilds the sanctuary.
-    [layers, lines]
+    [layers, lines],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -57,23 +70,11 @@ export function OrdTerrace3D({ sceneKey, layers, lines, tones, hint, tag, onPick
     root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
     paintTerrace(rigRef.current, tonesRef.current, elapsed);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={380}
-        fov={40}
-        backgroundColor="#16211c"
-        cameraPosition={[0, 3.6, 7.4]}
-        lookAt={[0, 0.8, 0]}
-        deps={[sceneKey]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...ORD_TERRACE3_D_STAGE} deps={[sceneKey]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

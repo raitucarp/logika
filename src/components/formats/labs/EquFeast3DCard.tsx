@@ -6,11 +6,15 @@ import { map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { EquFeastConfig } from "@/data/schema/equinumerosity-lab";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabAction } from "./LabAction";
+import { RichLine } from "./RichLine";
 import { EquFeast3D } from "./EquFeast3D";
 import { useEquFeast } from "./use-equ-feast";
 import { numText } from "./equ-math";
 import { fill } from "./inv-math";
+import { LabCard } from "./LabCard";
+import { LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { equ } from "./EquinumerosityLabs.styles";
 
@@ -28,8 +32,14 @@ export function EquFeast3DCard({ config }: { readonly config: EquFeastConfig }) 
     .with({ laid: 0 }, () => config.idleLine)
     .with({ isEndless: true }, ({ laid }) => fill(config.endlessLine, { n: numText(laid - 1), m: numText(feast.plateOf(laid - 1)) }))
     .with({ isDone: false }, ({ laid }) => fill(config.layLine, { a: nameOf(laid - 1), k: laid }))
-    .when(() => spec.diners > spec.plates, () => fill(config.moreDinersLine, { a: nameOf(spec.plates) }))
-    .when(() => spec.plates > spec.diners, () => config.morePlatesLine)
+    .when(
+      () => spec.diners > spec.plates,
+      () => fill(config.moreDinersLine, { a: nameOf(spec.plates) }),
+    )
+    .when(
+      () => spec.plates > spec.diners,
+      () => config.morePlatesLine,
+    )
     .otherwise(() => config.matchLine);
   const picked = state.picked;
   const tag =
@@ -42,8 +52,9 @@ export function EquFeast3DCard({ config }: { readonly config: EquFeastConfig }) 
 
   const modeButtons = map(config.modes, ({ id, label }) => {
     const pickThisMode = () => feast.pickMode(id);
+    const modeButtonClassName = lab.toggle({ active: id === mode?.id, outlined: true });
     return (
-      <button key={id} type="button" onClick={pickThisMode} className={lab.toggle({ active: id === mode?.id, outlined: true })}>
+      <button key={id} type={BUTTON_TYPE} onClick={pickThisMode} className={modeButtonClassName}>
         <RichMathText text={label} />
       </button>
     );
@@ -56,40 +67,33 @@ export function EquFeast3DCard({ config }: { readonly config: EquFeastConfig }) 
     .otherwise(() => "warn" as const);
   const statusClassName = equ.step({ tone: statusTone });
   const verdictText = isEven ? config.verdictYes : config.verdictNo;
-  const verdictLine = isDone ? <p className={equ.verdict({ ok: isEven })}><RichMathText text={verdictText} /></p> : null;
-  const endlessNote = isEndless ? <p className={equ.note()}><RichMathText text={config.endlessNote} /></p> : null;
+  const verdictLine = isDone ? <RichLine className={equ.verdict({ ok: isEven })} text={verdictText} /> : null;
+  const endlessNote = isEndless ? <RichLine className={equ.note()} text={config.endlessNote} /> : null;
+  const modeNoteText = mode?.note ?? "";
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
+    <LabCard tone={LAB_TONES.primary} heading={config}>
+      <div className={equ.row()}>{modeButtons}</div>
+      <RichLine className={equ.note()} text={modeNoteText} />
 
       <div className={equ.row()}>
-        {modeButtons}
-      </div>
-      <p className={equ.note()}><RichMathText text={mode?.note ?? ""} /></p>
-
-      <div className={equ.row()}>
-        <button type="button" onClick={feast.layNext} disabled={state.laid >= max} className={lab.toggle({ active: state.laid < max })}>
-          <HandPlatter className="mr-1 inline h-3.5 w-3.5" />{config.layNextLabel}
-        </button>
-        <button type="button" onClick={feast.layAll} disabled={state.laid >= max} className={lab.toggle({ outlined: true })}>
-          <FastForward className="mr-1 inline h-3.5 w-3.5" />{config.layAllLabel}
-        </button>
-        <button type="button" onClick={feast.reset} className={lab.toggle({ outlined: true })}>
-          <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{config.resetLabel}
-        </button>
+        <LabAction
+          icon={HandPlatter}
+          label={config.layNextLabel}
+          onClick={feast.layNext}
+          disabled={state.laid >= max}
+          className={lab.toggle({ active: state.laid < max })}
+        />
+        <LabAction icon={FastForward} label={config.layAllLabel} onClick={feast.layAll} disabled={state.laid >= max} />
+        <LabAction icon={RotateCcw} label={config.resetLabel} onClick={feast.reset} />
       </div>
 
       <EquFeast3D spec={spec} view={feastView} hint={config.stageHint} tag={tag} onPick={feast.pick} />
 
       <div className={equ.panel()}>
-        <p className={statusClassName}><RichMathText text={status} /></p>
+        <RichLine className={statusClassName} text={status} />
         {verdictLine}
         {endlessNote}
       </div>
-    </section>
+    </LabCard>
   );
 }

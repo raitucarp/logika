@@ -5,13 +5,50 @@ import { ArrowLeftRight } from "lucide-react";
 import { flatMap, isEmpty, map } from "lodash-es";
 import type { PairsLabProductConfig } from "@/data/schema/pairs-lab";
 import { MathTex } from "@/components/MathTex";
-import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { surface } from "@/components/ui/recipes";
+import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { pairTex, pickInOrder, productRows, setTex, toggleMember } from "./pairs-math";
+import { LAB_BADGES, LAB_LOOKS, LAB_TONES } from "./lab-looks";
+import { LabHeading } from "./LabHeading";
 import { lab } from "./lab.styles";
 import { pairOrder } from "./PairOrderCard.styles";
 import { productGrid as s } from "./ProductGridCard.styles";
 import { ProductGridTable, type Hit } from "./ProductGridTable";
+
+const PRODUCT_GRID_CARD = {
+  memberBox: { className: surface({ variant: "canvas", radius: "2xl", padding: "sm", className: "space-y-2.5" }) },
+  listingBox: { className: surface({ variant: "elevated", radius: "2xl", padding: "sm" }) },
+} as const;
+
+interface SetPickerProps {
+  readonly label: string;
+  readonly axis: "setA" | "setB";
+  readonly universe: string[];
+  readonly list: string[];
+  readonly set: React.Dispatch<React.SetStateAction<string[]>>;
+}
+
+/** One factor of the product, its members to switch on and off. */
+function SetPicker({ label, axis, universe, list, set }: SetPickerProps) {
+  const memberToggles = universe.map((item) => {
+    const toggleItem = () => set((prev) => toggleMember(prev, item));
+    const memberButtonClassName = lab.memberToggle({ active: list.includes(item), shape: "mono", fill: axis });
+    return (
+      <button key={item} type={BUTTON_TYPE} onClick={toggleItem} className={memberButtonClassName}>
+        {item}
+      </button>
+    );
+  });
+  return (
+    <div {...PRODUCT_GRID_CARD.memberBox}>
+      <div className={lab.setLabel({ set: axis })}>{label}</div>
+      <div className={LAB_LOOKS.wrappingRow}>{memberToggles}</div>
+    </div>
+  );
+}
 
 export function ProductGridCard({ config }: { readonly config: PairsLabProductConfig }) {
   const [chosenA, setChosenA] = useState<string[]>(config.universeA.slice(0, 2));
@@ -36,64 +73,40 @@ export function ProductGridCard({ config }: { readonly config: PairsLabProductCo
   ];
 
   const toggleSwapped = () => setSwapped((wasSwapped) => !wasSwapped);
-  const setPickers = pickers.map((grp) => {
-    const memberToggles = grp.universe.map((item) => {
-      const toggleItem = () => grp.set((prev) => toggleMember(prev, item));
-      return (
-        <button
-          key={item}
-          type="button"
-          onClick={toggleItem}
-          className={lab.memberToggle({ active: grp.list.includes(item), shape: "mono", fill: grp.axis })}
-        >
-          {item}
-        </button>
-      );
-    });
-    return (
-      <div key={grp.axis} className={surface({ variant: "canvas", radius: "2xl", padding: "sm", className: "space-y-2.5" })}>
-        <div className={lab.setLabel({ set: grp.axis })}>{grp.label}</div>
-        <div className="flex flex-wrap gap-2">
-          {memberToggles}
-        </div>
-      </div>
-    );
-  });
+  const setPickers = pickers.map((picker) => <SetPicker key={picker.axis} {...picker} />);
   const productTable = isEmpty(pairs) ? (
-    <p className={pairOrder.note()}><RichMathText text={config.emptyNote} /></p>
+    <RichLine className={pairOrder.note()} text={config.emptyNote} />
   ) : (
     <ProductGridTable
-      rows={rows} rowSet={rowSet} colSet={colSet} rowAxis={rowAxis} colAxis={colAxis} colName={colName}
-      corner={config.rowPrefix} hit={hit} onHit={setHit}
+      rows={rows}
+      rowSet={rowSet}
+      colSet={colSet}
+      rowAxis={rowAxis}
+      colAxis={colAxis}
+      colName={colName}
+      corner={config.rowPrefix}
+      hit={hit}
+      onHit={setHit}
     />
   );
+  const hitTex = !hitPair ? "" : `${pairTex(hitPair[0], hitPair[1])} \\in ${productName}`;
   const inspectBadge = hitPair ? (
-    <span className={lab.badge({ tone: "selection" })}>
-      {config.inspectPrefix}{" "}
-      <MathTex tex={`${pairTex(hitPair[0], hitPair[1])} \\in ${productName}`} />
+    <span className={LAB_BADGES.selection}>
+      {config.inspectPrefix} <MathTex tex={hitTex} />
     </span>
   ) : null;
-  const swappedNote = isSwapped ? <p className={pairOrder.note()}><RichMathText text={config.swappedNote} /></p> : null;
+  const swappedNote = isSwapped ? <RichLine className={pairOrder.note()} text={config.swappedNote} /> : null;
+  const productTex = `${productName} = ${setTex(pairs)}`;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
+    <section className={LAB_LOOKS.card}>
       <div className={lab.headerRow()}>
-        <div>
-          <span className={lab.eyebrow({ tone: "secondary" })}>{config.eyebrow}</span>
-          <h2 className={lab.title()}>
-            <RichMathText text={config.title} />
-          </h2>
-          <p className={text({ leading: "none", className: "mt-1" })}>
-            <RichMathText text={config.hint} />
-          </p>
-        </div>
-        <button type="button" onClick={toggleSwapped} className={pairOrder.swap()}>
-          <ArrowLeftRight className="h-3.5 w-3.5" /> {config.swapLabel}
+        <LabHeading tone={LAB_TONES.secondary} eyebrow={config.eyebrow} title={config.title} hint={config.hint} />
+        <button type={BUTTON_TYPE} onClick={toggleSwapped} className={pairOrder.swap()}>
+          <ArrowLeftRight className={ICON_SIZES.sm} /> {config.swapLabel}
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {setPickers}
-      </div>
+      <div className={LAB_LOOKS.twoColumns}>{setPickers}</div>
 
       {productTable}
 
@@ -101,13 +114,12 @@ export function ProductGridCard({ config }: { readonly config: PairsLabProductCo
       {swappedNote}
 
       <div className={s.footer()}>
-        <div className={surface({ variant: "elevated", radius: "2xl", padding: "sm" })}>
-          <div className={s.listing()}><MathTex tex={`${productName} = ${setTex(pairs)}`} /></div>
+        <div {...PRODUCT_GRID_CARD.listingBox}>
+          <FormulaBox className={s.listing()} tex={productTex} />
         </div>
-        <div className={s.count()}>
-          <span className={lab.label({ size: "xs", caps: true })}>{config.countLabel}</span>
+        <LabelledRow className={s.count()} label={config.countLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
           <MathTex tex={countTex} />
-        </div>
+        </LabelledRow>
       </div>
     </section>
   );

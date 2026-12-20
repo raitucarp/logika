@@ -3,8 +3,8 @@
 import React from "react";
 import { concat, isEmpty, map, size, slice, takeRight } from "lodash-es";
 import type { ZigLookupConfig } from "@/data/schema/zigzag-lab";
-import { MathTex } from "@/components/MathTex";
-import { RichMathText } from "@/components/RichMathText";
+import { FormulaBox } from "./FormulaBox";
+import { RichLine } from "./RichLine";
 import { fillSlots, legsBefore, legsTo, legsTotal, zigCode, zigPan, type DiagonalLeg, type Pan } from "./zig-math";
 import { zig } from "./ZigzagLabs.styles";
 
@@ -18,14 +18,12 @@ function Legs({ legs, template }: { readonly legs: DiagonalLeg[]; readonly templ
     const legKey = leg ? leg.d : `gap${i}`;
     const legText = leg ? fillSlots(template, { ...leg }) : "…";
     return (
-      <span key={legKey} className={zig.leg()}>{legText}</span>
+      <span key={legKey} className={zig.leg()}>
+        {legText}
+      </span>
     );
   });
-  return (
-    <div className={zig.legs()}>
-      {legChips}
-    </div>
-  );
+  return <div className={zig.legs()}>{legChips}</div>;
 }
 
 /** Pan → number: count the whole diagonals before the pan's own, then step down its diagonal. */
@@ -37,11 +35,11 @@ export function ZigPanWalk({ config, pan }: { readonly config: ZigLookupConfig; 
   const beforeText = isEmpty(legs) ? config.noneBefore : fillSlots(config.beforeTemplate, slots);
   return (
     <div className={zig.panel()}>
-      <p><RichMathText text={fillSlots(config.diagonalTemplate, slots)} /></p>
+      <RichLine text={fillSlots(config.diagonalTemplate, slots)} />
       <Legs legs={legs} template={config.legTemplate} />
-      <p><RichMathText text={beforeText} /></p>
-      <p><RichMathText text={fillSlots(config.insideTemplate, slots)} /></p>
-      <div className={zig.formula()}><MathTex tex={fillSlots(config.codeTex, slots)} /></div>
+      <RichLine text={beforeText} />
+      <RichLine text={fillSlots(config.insideTemplate, slots)} />
+      <FormulaBox className={zig.formula()} tex={fillSlots(config.codeTex, slots)} />
     </div>
   );
 }
@@ -54,10 +52,10 @@ export function ZigNumberWalk({ config, k }: { readonly config: ZigLookupConfig;
   const slots = { ...pan, k, total, rest: k - total, d: pan.n + pan.m };
   return (
     <div className={zig.panel()}>
-      <p><RichMathText text={fillSlots(config.numberIntro, slots)} /></p>
+      <RichLine text={fillSlots(config.numberIntro, slots)} />
       <Legs legs={legs} template={config.legTemplate} />
-      <p><RichMathText text={fillSlots(config.remainderTemplate, slots)} /></p>
-      <div className={zig.formula()}><MathTex tex={fillSlots(config.panTex, slots)} /></div>
+      <RichLine text={fillSlots(config.remainderTemplate, slots)} />
+      <FormulaBox className={zig.formula()} tex={fillSlots(config.panTex, slots)} />
     </div>
   );
 }

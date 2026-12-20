@@ -4,7 +4,7 @@ import React from "react";
 import { find, map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { TreesCheckerConfig } from "@/data/schema/trees-lab";
-import { RichMathText } from "@/components/RichMathText";
+import { RichLine } from "./RichLine";
 import { fillTemplate } from "./ord-poset-math";
 import { witnessSlots, type ConditionVerdict } from "./tre-check-math";
 import { tre } from "./TreesLabs.styles";
@@ -36,14 +36,10 @@ export function TreCheckList({ config, verdicts, root }: TreCheckListProps) {
           <span className={tre.conditionName()}>{copy.name}</span>
           <span className={tre.statusTag({ status })}>{tag}</span>
         </div>
-        <p><RichMathText text={copy.definition} /></p>
-        <p className={tre.conditionNote()}><RichMathText text={note} /></p>
+        <RichLine text={copy.definition} />
+        <RichLine className={tre.conditionNote()} text={note} />
       </li>
     );
   });
-  return (
-    <ol className={tre.conditionList()}>
-      {conditionRows}
-    </ol>
-  );
+  return <ol className={tre.conditionList()}>{conditionRows}</ol>;
 }

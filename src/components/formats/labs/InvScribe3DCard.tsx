@@ -3,12 +3,16 @@
 import React, { useMemo, useState } from "react";
 import { find, map } from "lodash-es";
 import type { InvChecksCopy, InvMember, InvStripConfig } from "@/data/schema/inverses-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { InvScribe3D } from "./InvScribe3D";
 import { fill, nameOf } from "./inv-math";
 import { firstLost, homeCount, stripTrip, type StripDirection } from "./inv-strip-math";
+import { LabCard } from "./LabCard";
+import { LAB_BUTTONS, LAB_STACKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 import { inv } from "./InversesLabs.styles";
@@ -29,6 +33,8 @@ interface ScribeState {
 
 const DIRECTIONS: StripDirection[] = ["forth", "back"];
 
+const INV_SCRIBE3_D_CARD_SCORE = { className: "text-ink-muted" } as const;
+
 /** Lab 3: send a lontar strip through a table and back on the 3D writing table; a lossy table drops or swaps signs. */
 export function InvScribe3DCard({ config, checks, signs, spellings }: InvScribe3DCardProps) {
   const [state, setState] = useState<ScribeState>({ tableId: config.tables[0]?.id ?? "", dir: "forth", run: 0, picked: null });
@@ -38,29 +44,34 @@ export function InvScribe3DCard({ config, checks, signs, spellings }: InvScribe3
   const isForth = state.dir === "forth";
   const [poolA, poolB] = isForth ? [signs, spellings] : [spellings, signs];
   const lost = firstLost(trip);
-  const verdict = lost < 0
-    ? config.allHome
-    : fill(config.lost, { i: lost + 1, a: nameOf(poolA, trip.source[lost]), c: nameOf(poolA, trip.result[lost]) });
-  const tag = state.picked === null
-    ? null
-    : fill(config.tripTemplate, {
-      a: trip.source[state.picked] ?? "?",
-      b: trip.middle[state.picked] ?? "?",
-      c: trip.result[state.picked] ?? "?",
-    });
+  const verdict =
+    lost < 0
+      ? config.allHome
+      : fill(config.lost, { i: lost + 1, a: nameOf(poolA, trip.source[lost]), c: nameOf(poolA, trip.result[lost]) });
+  const tag =
+    state.picked === null
+      ? null
+      : fill(config.tripTemplate, {
+          a: trip.source[state.picked] ?? "?",
+          b: trip.middle[state.picked] ?? "?",
+          c: trip.result[state.picked] ?? "?",
+        });
   const set = (next: Partial<ScribeState>) => setState((s) => ({ ...s, picked: null, ...next }));
 
   const tableButtons = map(config.tables, ({ id, label }) => {
     const chooseTable = () => set({ tableId: id });
+    const tableButtonClassName = lab.toggle({ active: id === table.id, shape: "pill" });
     return (
-      <button key={id} type="button" onClick={chooseTable} className={lab.toggle({ active: id === table.id, shape: "pill" })}>{label}</button>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseTable} className={tableButtonClassName}>
+        {label}
+      </button>
     );
   });
   const directionTabs = map(DIRECTIONS, (d) => {
     const chooseDirection = () => set({ dir: d });
     const directionLabel = d === "forth" ? config.forthLabel : config.backLabel;
     return (
-      <button key={d} type="button" onClick={chooseDirection} className={lab.segmentItem({ active: state.dir === d })}>
+      <button key={d} type={BUTTON_TYPE} onClick={chooseDirection} className={lab.segmentItem({ active: state.dir === d })}>
         <RichMathText text={directionLabel} />
       </button>
     );
@@ -70,40 +81,33 @@ export function InvScribe3DCard({ config, checks, signs, spellings }: InvScribe3
   const lawTex = isForth ? checks.leftLawTex : checks.rightLawTex;
   const sourceNames = map(trip.source, (a) => nameOf(poolA, a)).join(" · ");
   const middleNames = map(trip.middle, (b) => nameOf(poolB, b)).join(" · ");
+  const homeVerdictClassName = inv.verdict({ ok: lost < 0 });
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className="space-y-2">
-        <div className={prop.row()}>
-          <span className={lab.label()}>{config.tablesLabel}</span>
+    <LabCard tone={LAB_TONES.primary} heading={config}>
+      <div className={LAB_STACKS.regular}>
+        <LabelledRow className={prop.row()} label={config.tablesLabel}>
           {tableButtons}
-        </div>
-        <div className={prop.row()}>
-          <span className={lab.label()}>{config.directionLabel}</span>
-          <div className={lab.segment()}>
-            {directionTabs}
-          </div>
-          <button type="button" onClick={runAgain} className={lab.toggle({ shape: "pill", outlined: true })}>{config.replayLabel}</button>
-        </div>
+        </LabelledRow>
+        <LabelledRow className={prop.row()} label={config.directionLabel}>
+          <div className={lab.segment()}>{directionTabs}</div>
+          <button type={BUTTON_TYPE} onClick={runAgain} className={LAB_BUTTONS.outlined}>
+            {config.replayLabel}
+          </button>
+        </LabelledRow>
       </div>
-      <p className={prop.note()}><RichMathText text={table.note} /></p>
+      <RichLine className={prop.note()} text={table.note} />
 
       <InvScribe3D trip={trip} tags={tags} run={state.run} picked={state.picked} hint={config.stageHint} tag={tag} onPick={pickSlot} />
 
       <div className={prop.layout()}>
         <div className={inv.texBox()}>
-          <div><MathTex tex={lawTex} /></div>
-          <div className="text-ink-muted">{fill(config.scoreTemplate, { n: homeCount(trip), total: trip.source.length })}</div>
-          <div className="text-ink-muted">{sourceNames}</div>
-          <div className="text-ink-muted">{middleNames}</div>
+          <FormulaBox tex={lawTex} />
+          <div {...INV_SCRIBE3_D_CARD_SCORE}>{fill(config.scoreTemplate, { n: homeCount(trip), total: trip.source.length })}</div>
+          <div {...INV_SCRIBE3_D_CARD_SCORE}>{sourceNames}</div>
+          <div {...INV_SCRIBE3_D_CARD_SCORE}>{middleNames}</div>
         </div>
-        <p className={inv.verdict({ ok: lost < 0 })}><RichMathText text={verdict} /></p>
+        <RichLine className={homeVerdictClassName} text={verdict} />
       </div>
-    </section>
+    </LabCard>
   );
 }

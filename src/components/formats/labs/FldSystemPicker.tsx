@@ -4,6 +4,8 @@ import React from "react";
 import { map } from "lodash-es";
 import type { FldSystemId, FldSystemWords } from "@/data/schema/ordered-fields-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabelledRow } from "./LabelledRow";
 import { lab } from "./lab.styles";
 import { fld } from "./OrderedFieldsLabs.styles";
 
@@ -20,17 +22,17 @@ export function FldSystemPicker({ label, extraTag, systems, active, onChoose }: 
   const systemButtons = map(systems, ({ id, extra, label }) => {
     const chooseSystem = () => onChoose(id);
     const extraTagMark = extra ? <span className={fld.extra()}>{extraTag}</span> : null;
+    const systemButtonClassName = lab.toggle({ active: id === active, outlined: true });
     return (
-      <button key={id} type="button" aria-pressed={id === active} onClick={chooseSystem} className={lab.toggle({ active: id === active, outlined: true })}>
+      <button key={id} type={BUTTON_TYPE} aria-pressed={id === active} onClick={chooseSystem} className={systemButtonClassName}>
         <RichMathText text={label} />
         {extraTagMark}
       </button>
     );
   });
   return (
-    <div className={fld.row()}>
-      <span className={lab.label()}>{label}</span>
+    <LabelledRow className={fld.row()} label={label}>
       {systemButtons}
-    </div>
+    </LabelledRow>
   );
 }

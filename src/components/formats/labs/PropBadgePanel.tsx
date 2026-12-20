@@ -4,7 +4,8 @@ import React from "react";
 import { motion } from "framer-motion";
 import { find, map } from "lodash-es";
 import type { PropertiesBadgeCopy, PropertiesGraphCopy, RelationPropertyId } from "@/data/schema/properties-lab";
-import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { RichLine } from "./RichLine";
 import type { BadgeVerdict } from "./prop-relation-math";
 import { verdictNote } from "./prop-witness";
 import { prop } from "./PropertiesLabs.styles";
@@ -31,16 +32,17 @@ function PropBadgeDetail({ badge, witness }: PropBadgeDetailProps) {
   const { id, name, definition } = badge;
   const detailClassName = prop.detail({ tone: witness === null ? "holds" : "breaks" });
   const outcomeText = verdictNote(badge, witness);
+  const detailKey = `${id}-${witness?.kind ?? "ok"}`;
   return (
-    <motion.div key={`${id}-${witness?.kind ?? "ok"}`} initial={ENTRY_FROM} animate={ENTRY_TO} className={detailClassName}>
+    <motion.div key={detailKey} initial={ENTRY_FROM} animate={ENTRY_TO} className={detailClassName}>
       <div className={prop.detailTitle()}>{name}</div>
-      <p><RichMathText text={definition} /></p>
-      <p>
-        <RichMathText text={outcomeText} />
-      </p>
+      <RichLine text={definition} />
+      <RichLine text={outcomeText} />
     </motion.div>
   );
 }
+
+const PROP_BADGE_PANEL_PROMPT_DETAIL = { className: prop.detail({ tone: "idle" }) } as const;
 
 /** The seven badges of a relation: lit when earned; pick one to read why it holds or breaks. */
 export function PropBadgePanel({ badges, verdicts, copy, focused, onFocus }: PropBadgePanelProps) {
@@ -55,7 +57,7 @@ export function PropBadgePanel({ badges, verdicts, copy, focused, onFocus }: Pro
     return (
       <motion.button
         key={id}
-        type="button"
+        type={BUTTON_TYPE}
         whileTap={TAP_SHRINK}
         onClick={toggleFocus}
         className={prop.badge({ earned: isEarned, focused: focused === id })}
@@ -70,13 +72,11 @@ export function PropBadgePanel({ badges, verdicts, copy, focused, onFocus }: Pro
   const detailPanel = isDetailShown ? (
     <PropBadgeDetail badge={focusedBadge} witness={focusedVerdict.witness} />
   ) : (
-    <p className={prop.detail({ tone: "idle" })}><RichMathText text={copy.focusPrompt} /></p>
+    <RichLine className={PROP_BADGE_PANEL_PROMPT_DETAIL.className} text={copy.focusPrompt} />
   );
   return (
     <div className={prop.panel()}>
-      <div className={prop.badgeGrid()}>
-        {badgeButtons}
-      </div>
+      <div className={prop.badgeGrid()}>{badgeButtons}</div>
 
       {detailPanel}
     </div>

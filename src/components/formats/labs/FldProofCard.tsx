@@ -4,11 +4,16 @@ import React from "react";
 import { map } from "lodash-es";
 import type { FldProofConfig } from "@/data/schema/ordered-fields-lab";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { surface } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { FldProofZ } from "./FldProofZ";
 import { FldSqrtPanel } from "./FldSqrtPanel";
 import { useFldProof, type FldProofTab } from "./use-fld-proof";
+import { LabHeading } from "./LabHeading";
+import { LAB_LOOKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
+
+const FLD_PROOF_CARD_SHAPE = { id: "fld-proof", className: surface({ padding: "lg", className: "scroll-mt-24 space-y-5" }) } as const;
 
 /**
  * Lab 2 · Haruna asks for proofs. First tab: the source's three proofs for ℤ (associativity of +, the additive
@@ -25,23 +30,23 @@ export function FldProofCard({ config }: { readonly config: FldProofConfig }) {
   const tabButtons = map(tabs, ({ id, label }) => {
     const chooseTab = () => state.setTab(id);
     return (
-      <button key={id} type="button" aria-pressed={id === state.tab} onClick={chooseTab} className={lab.segmentItem({ active: id === state.tab })}>
+      <button
+        key={id}
+        type={BUTTON_TYPE}
+        aria-pressed={id === state.tab}
+        onClick={chooseTab}
+        className={lab.segmentItem({ active: id === state.tab })}
+      >
         <RichMathText text={label} />
       </button>
     );
   });
   const tabPanel = state.tab === "z" ? <FldProofZ config={config} state={state} /> : <FldSqrtPanel w={config.sqrt} state={state} />;
   return (
-    <section id="fld-proof" className={surface({ padding: "lg", className: "scroll-mt-24 space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "secondary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
+    <section {...FLD_PROOF_CARD_SHAPE}>
+      <LabHeading tone={LAB_TONES.secondary} eyebrow={config.eyebrow} title={config.title} hint={config.hint} />
 
-      <div className={lab.segment({ className: "w-fit" })}>
-        {tabButtons}
-      </div>
+      <div className={LAB_LOOKS.segment}>{tabButtons}</div>
 
       {tabPanel}
     </section>

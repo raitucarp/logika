@@ -4,6 +4,9 @@ import React from "react";
 import { includes, map } from "lodash-es";
 import type { CutLevel } from "@/data/schema/cuts-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabelledRow } from "./LabelledRow";
+import { LAB_LOOKS, LAB_STACKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { cut } from "./CutsLabs.styles";
 
@@ -18,18 +21,16 @@ interface CutLevelChipsProps {
 export function CutLevelChips({ label, levels, active, onPick }: CutLevelChipsProps) {
   const levelButtons = map(levels, ({ id, label }) => {
     const pickLevel = () => onPick(id);
+    const levelButtonClassName = lab.toggle({ active: includes(active, id), outlined: true });
     return (
-      <button key={id} type="button" aria-pressed={includes(active, id)} onClick={pickLevel} className={lab.toggle({ active: includes(active, id), outlined: true })}>
+      <button key={id} type={BUTTON_TYPE} aria-pressed={includes(active, id)} onClick={pickLevel} className={levelButtonClassName}>
         <RichMathText text={label} />
       </button>
     );
   });
   return (
-    <div className="space-y-2">
-      <span className={lab.label({ size: "xs", caps: true })}>{label}</span>
-      <div className={cut.row()}>
-        {levelButtons}
-      </div>
-    </div>
+    <LabelledRow className={LAB_STACKS.regular} label={label} labelClassName={LAB_LOOKS.smallCapsLabel}>
+      <div className={cut.row()}>{levelButtons}</div>
+    </LabelledRow>
   );
 }

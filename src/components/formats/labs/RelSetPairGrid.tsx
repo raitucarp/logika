@@ -2,6 +2,7 @@
 
 import React from "react";
 import { includes, map, range } from "lodash-es";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { cellKey } from "./relset-math";
 import { relSet as s } from "./RelSetLabs.styles";
 
@@ -28,9 +29,14 @@ export function RelSetPairGrid({ labels, onKeys, cornerLabel, focus, density = "
   const minCol = density === "roomy" ? "3.4rem" : "1.6rem";
   const gridStyle: React.CSSProperties = { gridTemplateColumns: `minmax(2.2rem, auto) repeat(${n}, minmax(${minCol}, 1fr))` };
   const clearFocus = () => onFocus(null);
-  const columnHeads = map(labels, (y) => (
-    <div key={`h-${y}`} className={s.head()}>{y}</div>
-  ));
+  const columnHeads = map(labels, (y) => {
+    const columnKey = `h-${y}`;
+    return (
+      <div key={columnKey} className={s.head()}>
+        {y}
+      </div>
+    );
+  });
   const gridRows = map(range(n), (i) => {
     const rowCells = map(range(n), (j) => {
       const isOn = includes(onKeys, cellKey(i, j));
@@ -39,11 +45,12 @@ export function RelSetPairGrid({ labels, onKeys, cornerLabel, focus, density = "
       const clickCell = () => (onToggle ? onToggle(i, j) : onFocus({ i, j }));
       const cellStyle: React.CSSProperties = { transitionDelay: `${(i + j) * 22}ms` };
       const cellMark = density === "roomy" ? `⟨${labels[i]}, ${labels[j]}⟩` : <span className={s.dot({ on: isOn })} />;
+      const cellTitle = `⟨${labels[i]}, ${labels[j]}⟩`;
       return (
         <button
           key={cellKey(i, j)}
-          type="button"
-          title={`⟨${labels[i]}, ${labels[j]}⟩`}
+          type={BUTTON_TYPE}
+          title={cellTitle}
           onMouseEnter={hoverCell}
           onFocus={focusCell}
           onClick={clickCell}
@@ -59,19 +66,16 @@ export function RelSetPairGrid({ labels, onKeys, cornerLabel, focus, density = "
         </button>
       );
     });
+    const rowKey = `r-${labels[i]}`;
     return (
-      <React.Fragment key={`r-${labels[i]}`}>
+      <React.Fragment key={rowKey}>
         <div className={s.head()}>{labels[i]}</div>
         {rowCells}
       </React.Fragment>
     );
   });
   return (
-    <div
-      className={s.grid()}
-      style={gridStyle}
-      onMouseLeave={clearFocus}
-    >
+    <div className={s.grid()} style={gridStyle} onMouseLeave={clearFocus}>
       <div className={s.corner()}>{cornerLabel}</div>
       {columnHeads}
       {gridRows}

@@ -5,12 +5,53 @@ import { Eraser } from "lucide-react";
 import { map } from "lodash-es";
 import type { IntLedgerConfig } from "@/data/schema/integers-lab";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabAction } from "./LabAction";
+import { LabelledRow } from "./LabelledRow";
+import { LegendItem } from "./LegendItem";
+import { RichLine } from "./RichLine";
 import { IntLedgerGrid } from "./IntLedgerGrid";
 import { IntPairChecks, IntProperties, IntSlipLines } from "./IntLedgerChecks";
 import { useIntLedger } from "./use-int-ledger";
+import { LabCard } from "./LabCard";
+import { LAB_STACKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { int } from "./IntegersLabs.styles";
+
+const INT_LEDGER_CARD = {
+  firstSwatch: { className: int.swatch({ kind: "a" }) },
+  startSwatch: { className: int.swatch({ kind: "start" }) },
+  moreSwatch: { className: int.swatch({ kind: "more" }) },
+} as const;
+
+interface LedgerBoardProps {
+  readonly config: IntLedgerConfig;
+  readonly st: ReturnType<typeof useIntLedger>;
+}
+
+/** The grid of pairs and the meaning of its colours. */
+function LedgerBoard({ config, st }: LedgerBoardProps) {
+  return (
+    <div className={LAB_STACKS.regular}>
+      <IntLedgerGrid
+        size={config.size}
+        picks={st.picks}
+        names={config.pickNames}
+        hovered={st.hovered}
+        axisMasuk={config.axisMasuk}
+        axisKeluar={config.axisKeluar}
+        moreMark={config.moreMark}
+        onPick={st.pick}
+        onHover={st.hover}
+      />
+      <div className={int.legend()}>
+        <LegendItem className={int.legendItem()} swatch={INT_LEDGER_CARD.firstSwatch.className} label={config.legendLine} />
+        <LegendItem className={int.legendItem()} swatch={INT_LEDGER_CARD.startSwatch.className} label={config.legendStart} />
+        <LegendItem className={int.legendItem()} swatch={INT_LEDGER_CARD.moreSwatch.className} label={config.legendMore} />
+      </div>
+    </div>
+  );
+}
 
 /**
  * Lab 1 · the ledger board: every slip ⟨masuk, keluar⟩ of the quarter-plane ℕ² is a dot. Pick a slip and its
@@ -22,48 +63,22 @@ export function IntLedgerCard({ config }: { readonly config: IntLedgerConfig }) 
   const presetButtons = map(config.presets, ({ id, label }) => {
     const chooseThisPreset = () => st.choosePreset(id);
     return (
-      <button key={id} type="button" onClick={chooseThisPreset} className={lab.toggle({ active: id === st.preset?.id })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseThisPreset} className={lab.toggle({ active: id === st.preset?.id })}>
         <RichMathText text={label} />
       </button>
     );
   });
-  const presetNote = st.preset ? <p className={int.note()}><RichMathText text={st.preset.note} /></p> : null;
+  const presetNote = st.preset ? <RichLine className={int.note()} text={st.preset.note} /> : null;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className={int.row()}>
-        <span className={lab.label()}>{config.presetsLabel}</span>
+    <LabCard tone={LAB_TONES.primary} heading={config}>
+      <LabelledRow className={int.row()} label={config.presetsLabel}>
         {presetButtons}
-        <button type="button" onClick={st.clear} className={lab.toggle({ outlined: true })}>
-          <Eraser className="mr-1 inline h-3.5 w-3.5" />{config.clearLabel}
-        </button>
-      </div>
+        <LabAction icon={Eraser} label={config.clearLabel} onClick={st.clear} />
+      </LabelledRow>
       {presetNote}
 
       <div className={int.layout()}>
-        <div className="space-y-2">
-          <IntLedgerGrid
-            size={config.size}
-            picks={st.picks}
-            names={config.pickNames}
-            hovered={st.hovered}
-            axisMasuk={config.axisMasuk}
-            axisKeluar={config.axisKeluar}
-            moreMark={config.moreMark}
-            onPick={st.pick}
-            onHover={st.hover}
-          />
-          <div className={int.legend()}>
-            <span className={int.legendItem()}><span className={int.swatch({ kind: "a" })} />{config.legendLine}</span>
-            <span className={int.legendItem()}><span className={int.swatch({ kind: "start" })} />{config.legendStart}</span>
-            <span className={int.legendItem()}><span className={int.swatch({ kind: "more" })} />{config.legendMore}</span>
-          </div>
-        </div>
+        <LedgerBoard config={config} st={st} />
         <div className={int.panel()}>
           <IntSlipLines config={config} picks={st.picks} />
           <IntPairChecks config={config} picks={st.picks} />
@@ -71,6 +86,6 @@ export function IntLedgerCard({ config }: { readonly config: IntLedgerConfig }) 
       </div>
 
       <IntProperties config={config} picks={st.picks} />
-    </section>
+    </LabCard>
   );
 }

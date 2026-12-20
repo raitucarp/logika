@@ -4,6 +4,7 @@ import React from "react";
 import { map, range } from "lodash-es";
 import type { PaiDrawer, PaiNames } from "@/data/schema/pairing-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { pai } from "./PairingLabs.styles";
 
 export type PaiTone = "idle" | "aisle" | "counted" | "current" | "target" | "head" | "clash" | "focus";
@@ -26,19 +27,26 @@ interface PaiDrawerGridProps {
  */
 export function PaiDrawerGrid({ rows, cols, names, toneOf, labelOf, onPick, lit = {} }: PaiDrawerGridProps) {
   const gridStyle: React.CSSProperties = { gridTemplateColumns: `2rem repeat(${cols}, minmax(max-content, 1fr))` };
-  const columnHeads = map(range(cols), (m) => (
-    <span key={`c${m}`} className={pai.head({ lit: lit.m === m })}>{m}</span>
-  ));
+  const columnHeads = map(range(cols), (m) => {
+    const columnKey = `c${m}`;
+    return (
+      <span key={columnKey} className={pai.head({ lit: lit.m === m })}>
+        {m}
+      </span>
+    );
+  });
   const drawerRows = map(range(rows), (n) => {
     const rowDrawers = map(range(cols), (m) => {
       const p = { n, m };
       const label = labelOf(p);
       const pickDrawer = () => onPick?.(p);
+      const drawerKey = `${n}-${m}`;
+      const drawerTitle = `⟨${n}, ${m}⟩`;
       return (
         <button
-          key={`${n}-${m}`}
-          type="button"
-          title={`⟨${n}, ${m}⟩`}
+          key={drawerKey}
+          type={BUTTON_TYPE}
+          title={drawerTitle}
           disabled={!onPick}
           onClick={pickDrawer}
           className={pai.drawer({ tone: toneOf(p), clickable: Boolean(onPick) })}
@@ -48,8 +56,9 @@ export function PaiDrawerGrid({ rows, cols, names, toneOf, labelOf, onPick, lit 
         </button>
       );
     });
+    const rowKey = `r${n}`;
     return (
-      <React.Fragment key={`r${n}`}>
+      <React.Fragment key={rowKey}>
         <span className={pai.head({ lit: lit.n === n })}>{n}</span>
         {rowDrawers}
       </React.Fragment>

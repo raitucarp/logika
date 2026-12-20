@@ -23,6 +23,14 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const GRF_ARCHIPELAGO3_D_STAGE = {
+  height: 380,
+  fov: 40,
+  backgroundColor: "#0b1a26",
+  cameraPosition: [0, 5.4, 5.6],
+  lookAt: [0, 0, 0.2],
+} as const;
+
 /** The spice archipelago: islands are harbours, boats sail the one-way lanes; click an island. */
 export function GrfArchipelago3D({ harbors, edges, picked, hint, onPick }: GrfArchipelago3DProps) {
   const orbitRef = useRef(initialOrbit());
@@ -31,8 +39,12 @@ export function GrfArchipelago3D({ harbors, edges, picked, hint, onPick }: GrfAr
   const pickedRef = useRef<string | null>(picked);
   const hoverRef = useRef<string | null>(null);
   const onPickRef = useRef(onPick);
-  useEffect(() => { pickedRef.current = picked; }, [picked]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    pickedRef.current = picked;
+  }, [picked]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const edgeSig = join(map(edges, edgeKey), ",");
   const harborSig = join(map(harbors, "id"), ",");
@@ -48,7 +60,9 @@ export function GrfArchipelago3D({ harbors, edges, picked, hint, onPick }: GrfAr
         targets: flatMap(islands, "hits"),
         state: orbitRef.current,
         readKey: ({ userData: { harborId } }) => (typeof harborId === "string" ? harborId : null),
-        onHover: (id) => { hoverRef.current = id; },
+        onHover: (id) => {
+          hoverRef.current = id;
+        },
         onPick: (id) => onPickRef.current(id),
       });
       return () => {
@@ -58,7 +72,7 @@ export function GrfArchipelago3D({ harbors, edges, picked, hint, onPick }: GrfAr
         hoverRef.current = null;
       };
     },
-    [harbors, edges]
+    [harbors, edges],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -78,16 +92,7 @@ export function GrfArchipelago3D({ harbors, edges, picked, hint, onPick }: GrfAr
 
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={380}
-        fov={40}
-        backgroundColor="#0b1a26"
-        cameraPosition={[0, 5.4, 5.6]}
-        lookAt={[0, 0, 0.2]}
-        deps={[edgeSig, harborSig]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...GRF_ARCHIPELAGO3_D_STAGE} deps={[edgeSig, harborSig]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
       </div>

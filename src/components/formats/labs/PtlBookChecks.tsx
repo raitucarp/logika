@@ -6,9 +6,13 @@ import { find, join, map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { PtlBookConfig, PtlMember } from "@/data/schema/partial-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { fillSlots, type BookReading } from "./ptl-book-math";
-import { lab } from "./lab.styles";
+import { LAB_LOOKS, LAB_STACKS } from "./lab-looks";
 import { ptl } from "./PartialLabs.styles";
+
+const CHECK_CHECK_WORDS = { className: "space-y-0.5" } as const;
 
 /** One test of the book with its live status; a failed one names every witness signal. */
 function Check({ isOk, label, detail }: { readonly isOk: boolean; readonly label: string; readonly detail: string }) {
@@ -16,9 +20,13 @@ function Check({ isOk, label, detail }: { readonly isOk: boolean; readonly label
   return (
     <li className={ptl.check({ ok: isOk })}>
       <Icon className={ptl.checkIcon({ ok: isOk })} />
-      <span className="space-y-0.5">
-        <span className="block font-semibold text-ink"><RichMathText text={label} /></span>
-        <span className="block text-xs text-ink-soft"><RichMathText text={detail} /></span>
+      <span {...CHECK_CHECK_WORDS}>
+        <span className={LAB_LOOKS.name}>
+          <RichMathText text={label} />
+        </span>
+        <span className={LAB_LOOKS.subtitle}>
+          <RichMathText text={detail} />
+        </span>
       </span>
     </li>
   );
@@ -33,26 +41,34 @@ export const toneOf = (reading: BookReading): BookTone =>
     .otherwise(() => "broken" as const);
 
 /** "At most one reply per signal" (a partial function) and "a reply for every signal" (total), then the verdict. */
-export function PtlBookChecks({ config, reading, signals }: { readonly config: PtlBookConfig; readonly reading: BookReading; readonly signals: PtlMember[] }) {
+export function PtlBookChecks({
+  config,
+  reading,
+  signals,
+}: {
+  readonly config: PtlBookConfig;
+  readonly reading: BookReading;
+  readonly signals: PtlMember[];
+}) {
   const nameOf = (x: string) => find(signals, { id: x })?.name ?? x;
   const partialDetail = reading.isPartial
     ? config.partialOk
-    : join(map(reading.clashes, ({ x, ys }) => fillSlots(config.partialBreak, { x, name: nameOf(x), ys: join(ys, ", ") })), " ");
+    : join(
+        map(reading.clashes, ({ x, ys }) => fillSlots(config.partialBreak, { x, name: nameOf(x), ys: join(ys, ", ") })),
+        " ",
+      );
   const isAllLit = reading.dark.length === 0;
   const totalDetail = isAllLit ? config.totalOk : fillSlots(config.totalBreak, { xs: join(reading.dark, ", ") });
   const tone = toneOf(reading);
   const verdict = { total: config.verdictTotal, partial: config.verdictPartial, broken: config.verdictBroken }[tone];
 
   return (
-    <div className="space-y-2">
-      <span className={lab.label({ size: "xs", caps: true })}>{config.checksLabel}</span>
+    <LabelledRow className={LAB_STACKS.regular} label={config.checksLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
       <ul className={ptl.checks()}>
         <Check isOk={reading.isPartial} label={config.partialLabel} detail={partialDetail} />
         <Check isOk={isAllLit} label={config.totalLabel} detail={totalDetail} />
       </ul>
-      <p className={ptl.verdict({ tone })}>
-        <RichMathText text={verdict} />
-      </p>
-    </div>
+      <RichLine className={ptl.verdict({ tone })} text={verdict} />
+    </LabelledRow>
   );
 }

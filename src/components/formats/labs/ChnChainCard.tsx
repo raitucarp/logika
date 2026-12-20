@@ -4,13 +4,17 @@ import React from "react";
 import { find, map } from "lodash-es";
 import type { ChnChainConfig, ChnDrawCopy, ChnMember, ChnNames } from "@/data/schema/chains-lab";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { ChnChainEditor } from "./ChnChainEditor";
 import { ChnChainReadout } from "./ChnChainReadout";
 import { ChnSwapPanel } from "./ChnSwapPanel";
 import { ChnNumberPanel } from "./ChnNumberPanel";
 import { traceAll } from "./chn-chain-math";
 import { useChnChain } from "./use-chn-chain";
+import { LabCard } from "./LabCard";
+import { LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { chn } from "./ChainLabs.styles";
 
@@ -31,24 +35,17 @@ export function ChnChainCard({ config, members, names, draw }: ChnChainCardProps
   const presetButtons = map(config.presets, ({ id, label }) => {
     const loadThisPreset = () => chain.loadPreset(id);
     return (
-      <button key={id} type="button" onClick={loadThisPreset} className={lab.toggle({ active: state.presetId === id })}>
+      <button key={id} type={BUTTON_TYPE} onClick={loadThisPreset} className={lab.toggle({ active: state.presetId === id })}>
         <RichMathText text={label} />
       </button>
     );
   });
-  const presetNote = preset ? <p className={chn.note()}><RichMathText text={preset.note} /></p> : null;
+  const presetNote = preset ? <RichLine className={chn.note()} text={preset.note} /> : null;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "secondary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className={chn.row()}>
-        <span className={lab.label()}>{config.presetsLabel}</span>
+    <LabCard tone={LAB_TONES.secondary} heading={config}>
+      <LabelledRow className={chn.row()} label={config.presetsLabel}>
         {presetButtons}
-      </div>
+      </LabelledRow>
       {presetNote}
 
       <div className={chn.layout()}>
@@ -60,6 +57,6 @@ export function ChnChainCard({ config, members, names, draw }: ChnChainCardProps
       </div>
 
       <ChnNumberPanel copy={config.numbers} />
-    </section>
+    </LabCard>
   );
 }

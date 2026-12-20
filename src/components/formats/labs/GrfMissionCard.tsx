@@ -2,15 +2,16 @@
 
 import React, { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { filter, find, includes, isEmpty, map, size } from "lodash-es";
+import { filter, find, includes, map, size } from "lodash-es";
 import type { GraphDrawCopy, GraphEdge, GraphHarbor, GraphMissionsConfig } from "@/data/schema/graphs-lab";
-import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
-import { GrfMissionGiven, GrfMissionAttempt } from "./GrfMissionPanels";
-import { diffEdges, harborName, sameEdges, toggleEdge } from "./grf-graph-math";
-import { fillTex } from "./relset-math";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { RichLine } from "./RichLine";
+import { sameEdges, toggleEdge } from "./grf-graph-math";
+import { LAB_BADGES, LAB_BUTTONS, LAB_LOOKS, LAB_TONES } from "./lab-looks";
+import { LabHeading } from "./LabHeading";
 import { lab } from "./lab.styles";
 import { grf } from "./GraphsLabs.styles";
+import { MissionFeedback, MissionViews } from "./GrfMissionCard-parts";
 
 interface GrfMissionCardProps {
   readonly config: GraphMissionsConfig;
@@ -26,10 +27,11 @@ export function GrfMissionCard({ config, harbors, draw }: GrfMissionCardProps) {
 
   const mission = find(config.missions, { id: missionId }) ?? config.missions[0];
   const attempt = attempts[mission.id] ?? [];
-  const missionHarbors = map(mission.vertices, (id) => find(harbors, { id }) ?? { id, name: id });
-  const solvedIds = map(filter(config.missions, ({ edges, id }) => sameEdges(edges, attempts[id] ?? [])), "id");
-  const isSolved = includes(solvedIds, mission.id);
-  const diff = diffEdges(mission.edges, attempt);
+
+  const solvedIds = map(
+    filter(config.missions, ({ edges, id }) => sameEdges(edges, attempts[id] ?? [])),
+    "id",
+  );
 
   const save = (next: GraphEdge[]) => setAttempts((prev) => ({ ...prev, [mission.id]: next }));
   const toggle = (from: string, to: string) => save(toggleEdge(mission.vertices, attempt, from, to));
@@ -45,65 +47,46 @@ export function GrfMissionCard({ config, harbors, draw }: GrfMissionCardProps) {
 
   const missionButtons = map(config.missions, ({ id, label }) => {
     const pickMission = () => pick(id);
-    const solvedMark = includes(solvedIds, id) ? <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" /> : null;
+    const solvedMark = includes(solvedIds, id) ? <CheckCircle2 className={LAB_LOOKS.leadingIcon} /> : null;
+    const missionButtonClassName = lab.toggle({ active: id === mission.id, shape: "pill" });
     return (
-      <button key={id} type="button" onClick={pickMission} className={lab.toggle({ active: id === mission.id, shape: "pill" })}>
+      <button key={id} type={BUTTON_TYPE} onClick={pickMission} className={missionButtonClassName}>
         {solvedMark}
         {label}
       </button>
     );
   });
   const clearEdges = () => save([]);
-  const drawHint = selected ? fillTex(draw.selectedTemplate, { v: harborName(harbors, selected) }) : draw.pickHint;
-  const missingNote = !isEmpty(diff.missing) ? <p className={grf.feedback()}>{fillTex(config.missingTemplate, { n: String(size(diff.missing)) })}</p> : null;
-  const extraNote = !isEmpty(diff.extra) ? <p className={grf.feedback()}>{fillTex(config.extraTemplate, { n: String(size(diff.extra)) })}</p> : null;
-  const missionFeedback = isSolved ? (
-    <div className={grf.success()}>
-      <span className={lab.badge({ tone: "solid", className: "mr-2" })}>{config.solvedBadge}</span>
-      <RichMathText text={mission.successNote} />
-    </div>
-  ) : (
-    !isEmpty(attempt) && (
-      <div className="space-y-1">
-        {missingNote}
-        {extraNote}
-      </div>
-    )
-  );
+
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
+    <section className={LAB_LOOKS.card}>
       <div className={lab.headerRow()}>
-        <div>
-          <span className={lab.eyebrow({ tone: "gold" })}>{config.eyebrow}</span>
-          <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-          <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-        </div>
-        <span className={lab.badge({ tone: "solid" })}>{config.progressPrefix} {size(solvedIds)}/{size(config.missions)}</span>
+        <LabHeading tone={LAB_TONES.gold} eyebrow={config.eyebrow} title={config.title} hint={config.hint} />
+        <span className={LAB_BADGES.solid}>
+          {config.progressPrefix} {size(solvedIds)}/{size(config.missions)}
+        </span>
       </div>
 
       <div className={grf.row()}>
         {missionButtons}
-        <button type="button" onClick={clearEdges} className={lab.toggle({ shape: "pill", outlined: true })}>
+        <button type={BUTTON_TYPE} onClick={clearEdges} className={LAB_BUTTONS.outlined}>
           {config.resetLabel}
         </button>
       </div>
-      <p className={grf.brief()}><RichMathText text={mission.brief} /></p>
+      <RichLine className={grf.brief()} text={mission.brief} />
 
-      <div className={grf.pair()}>
-        <GrfMissionGiven mission={mission} harbors={missionHarbors} config={config} />
-        <GrfMissionAttempt
-          mission={mission}
-          harbors={missionHarbors}
-          config={config}
-          attempt={attempt}
-          selected={selected}
-          onToggle={toggle}
-          onNodeClick={clickNode}
-          hint={drawHint}
-        />
-      </div>
+      <MissionViews
+        mission={mission}
+        harbors={harbors}
+        selected={selected}
+        draw={draw}
+        config={config}
+        attempt={attempt}
+        toggle={toggle}
+        clickNode={clickNode}
+      />
 
-      {missionFeedback}
+      <MissionFeedback config={config} mission={mission} attempt={attempt} solvedIds={solvedIds} />
     </section>
   );
 }

@@ -7,6 +7,7 @@ import { buildBenchScene, type BenchRig, type BenchSpec } from "./rln-bench-scen
 import { VIEW_DIR, fitBench, stepBench } from "./rln-bench-motion";
 import type { BenchKey } from "./rln-bench-props";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface RlnBench3DProps {
@@ -25,6 +26,14 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const RLN_BENCH3_D_STAGE = {
+  height: STAGE_H,
+  fov: FOV,
+  backgroundColor: "#f3e6cc",
+  cameraPosition: [0, VIEW_DIR.y * 8, VIEW_DIR.z * 8],
+  lookAt: [0, 0, 0],
+} as const;
+
 /** The carpenters' bench in 3D: drag to turn it a little, hover to light a part, click to read what it measures. */
 export function RlnBench3D({ spec, picked, hint, tag, onPick }: RlnBench3DProps) {
   const orbitRef = useRef(initialOrbit());
@@ -32,8 +41,12 @@ export function RlnBench3D({ spec, picked, hint, tag, onPick }: RlnBench3DProps)
   const pickedRef = useRef(picked);
   const hoverRef = useRef<BenchKey | null>(null);
   const onPickRef = useRef(onPick);
-  useEffect(() => { pickedRef.current = picked; }, [picked]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    pickedRef.current = picked;
+  }, [picked]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
   const sig = `${spec.m}|${spec.n}|${spec.d}|${spec.tags.floor}|${spec.tags.lo}|${spec.tags.hi}`;
 
   const handleSetup = useCallback(
@@ -48,7 +61,9 @@ export function RlnBench3D({ spec, picked, hint, tag, onPick }: RlnBench3DProps)
           const { key = null }: { key?: BenchKey | null } = userData;
           return key;
         },
-        onHover: (key) => { hoverRef.current = key; },
+        onHover: (key) => {
+          hoverRef.current = key;
+        },
         onPick: (key) => onPickRef.current(key),
       });
       return () => {
@@ -58,7 +73,7 @@ export function RlnBench3D({ spec, picked, hint, tag, onPick }: RlnBench3DProps)
       };
     },
     // Hover and picks are read from refs each frame; only a new floor or ruler rebuilds the bench.
-    [spec]
+    [spec],
   );
 
   const handleFrame = useCallback(({ root, camera, domElement }: ThreeStageContext, elapsed: number) => {
@@ -70,23 +85,11 @@ export function RlnBench3D({ spec, picked, hint, tag, onPick }: RlnBench3DProps)
     stepBench(rig, { hovered: hoverRef.current, picked: pickedRef.current }, elapsed);
     if (rig) fitBench(rig, root, camera, domElement.clientWidth, domElement.clientHeight);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={STAGE_H}
-        fov={FOV}
-        backgroundColor="#f3e6cc"
-        cameraPosition={[0, VIEW_DIR.y * 8, VIEW_DIR.z * 8]}
-        lookAt={[0, 0, 0]}
-        deps={[sig]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...RLN_BENCH3_D_STAGE} deps={[sig]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

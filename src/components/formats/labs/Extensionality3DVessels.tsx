@@ -13,12 +13,22 @@ const DIFFERENT_LOOK_A = { color: 0xf06449, labelColor: "#b83b2a" };
 const DIFFERENT_LOOK_B = { color: 0xebc163, labelColor: "#b58124" };
 
 const ITEM_COLORS: Record<string, number> = {
-  "1": 0xf06449, "2": 0xebc163, "3": 0x49b6c6, "4": 0x60a5fa, "5": 0xc084fc, "6": 0xf472b6,
+  "1": 0xf06449,
+  "2": 0xebc163,
+  "3": 0x49b6c6,
+  "4": 0x60a5fa,
+  "5": 0xc084fc,
+  "6": 0xf472b6,
 };
 
 function populateVessel(
-  group: THREE.Group, items: string[], otherItems: string[], centerX: number,
-  angleOffset: number, sphereGeo: THREE.BufferGeometry, getName: (id: string) => string
+  group: THREE.Group,
+  items: string[],
+  otherItems: string[],
+  centerX: number,
+  angleOffset: number,
+  sphereGeo: THREE.BufferGeometry,
+  getName: (id: string) => string,
 ) {
   const nodes = items.map((id, i) => {
     const ang = (i / Math.max(1, items.length)) * Math.PI * 2 + angleOffset;
@@ -26,7 +36,7 @@ function populateVessel(
     const isMatched = otherItems.includes(id);
     const mesh = new THREE.Mesh(
       sphereGeo,
-      new THREE.MeshStandardMaterial({ color: ITEM_COLORS[id] ?? 0xffffff, emissive: isMatched ? 0x000000 : 0x7f1d1d, roughness: 0.25 })
+      new THREE.MeshStandardMaterial({ color: ITEM_COLORS[id] ?? 0xffffff, emissive: isMatched ? 0x000000 : 0x7f1d1d, roughness: 0.25 }),
     );
     mesh.position.copy(p);
 
@@ -35,9 +45,17 @@ function populateVessel(
     sp.scale.set(1.15, 0.52, 1);
     return { id, p, mesh, sp };
   });
-  forEach(flatMap(nodes, ({ mesh, sp }) => [mesh, sp]), (obj) => group.add(obj));
+  forEach(
+    flatMap(nodes, ({ mesh, sp }) => [mesh, sp]),
+    (obj) => group.add(obj),
+  );
   return new Map(nodes.map(({ id, p }) => [id, p] as const));
 }
+
+const EXTENSIONALITY3_D_VESSELS = {
+  stage: { height: 300, fov: 40, backgroundColor: "#101724", cameraPosition: [0, 2.0, 7.4] },
+  floatingCaption: { className: lab.stageCaption({ floating: true }) },
+} as const;
 
 export function Extensionality3DVessels({
   uniqueA,
@@ -66,7 +84,7 @@ export function Extensionality3DVessels({
       const addVessel = (x: number, color: number, title: string, lblBg: string) => {
         const m = new THREE.Mesh(
           vesselGeo,
-          new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.24, side: THREE.DoubleSide, roughness: 0.2 })
+          new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.24, side: THREE.DoubleSide, roughness: 0.2 }),
         );
         m.position.set(x, -0.35, 0);
         root.add(m);
@@ -93,13 +111,13 @@ export function Extensionality3DVessels({
         return [
           new THREE.Line(
             new THREE.BufferGeometry().setFromPoints(curve.getPoints(24)),
-            new THREE.LineBasicMaterial({ color: isEqual ? 0x49b6c6 : 0xebc163, transparent: true, opacity: 0.85 })
+            new THREE.LineBasicMaterial({ color: isEqual ? 0x49b6c6 : 0xebc163, transparent: true, opacity: 0.85 }),
           ),
         ];
       });
       forEach(bridges, (line) => root.add(line));
     },
-    [uniqueA, uniqueB, getName, vesselPrefix]
+    [uniqueA, uniqueB, getName, vesselPrefix],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -109,15 +127,12 @@ export function Extensionality3DVessels({
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
-        height={300}
-        fov={40}
-        backgroundColor="#101724"
-        cameraPosition={[0, 2.0, 7.4]}
+        {...EXTENSIONALITY3_D_VESSELS.stage}
         deps={[uniqueA, uniqueB, getName, vesselPrefix]}
         onSetup={handleSetup}
         onFrame={handleFrame}
       />
-      <div className={lab.stageCaption({ floating: true })}>{caption}</div>
+      <div {...EXTENSIONALITY3_D_VESSELS.floatingCaption}>{caption}</div>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import React from "react";
 import { match } from "ts-pattern";
 import type { GraphEdge, GraphHarbor, GraphMission, GraphMissionsConfig } from "@/data/schema/graphs-lab";
-import { MathTex } from "@/components/MathTex";
+import { FormulaBox } from "./FormulaBox";
 import { GrfArrowGraph } from "./GrfArrowGraph";
 import { RelSetPairGrid } from "./RelSetPairGrid";
 import { edgeSetTex, edgesToKeys, vertexSetTex } from "./grf-graph-math";
@@ -27,8 +27,8 @@ export function GrfMissionGiven({ mission, harbors, config }: GivenProps) {
     .otherwise(() => (
       <div className={grf.frame()}>
         <div className={grf.frameTitle()}>{config.givenSetLabel}</div>
-        <div className={grf.setBox()}><MathTex tex={vertexSetTex(mission.vertices)} /></div>
-        <div className={grf.setBox()}><MathTex tex={mission.ruleTex ?? edgeSetTex(mission.edges)} /></div>
+        <FormulaBox className={grf.setBox()} tex={vertexSetTex(mission.vertices)} />
+        <FormulaBox className={grf.setBox()} tex={mission.ruleTex ?? edgeSetTex(mission.edges)} />
       </div>
     ));
 }
@@ -40,6 +40,8 @@ interface AttemptProps extends GivenProps {
   readonly onToggle: (from: string, to: string) => void;
   readonly onNodeClick: (id: string) => void;
 }
+
+const GRF_MISSION_ATTEMPT_GRID = { focus: null } as const;
 
 /** Where the player answers: the V × V grid (read missions) or a blank harbour map (draw missions). */
 export function GrfMissionAttempt({ mission, harbors, config, attempt, selected, hint, onToggle, onNodeClick }: AttemptProps) {
@@ -55,11 +57,11 @@ export function GrfMissionAttempt({ mission, harbors, config, attempt, selected,
             labels={vs}
             onKeys={edgesToKeys(vs, attempt)}
             cornerLabel={config.cornerLabel}
-            focus={null}
+            {...GRF_MISSION_ATTEMPT_GRID}
             onFocus={ignoreFocus}
             onToggle={toggleCell}
           />
-          <div className={grf.setBox()}><MathTex tex={edgeSetTex(attempt)} /></div>
+          <FormulaBox className={grf.setBox()} tex={edgeSetTex(attempt)} />
         </div>
       );
     })

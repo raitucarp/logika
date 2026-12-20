@@ -9,6 +9,7 @@ import { stepBetang, type BetangHover, type BetangView } from "./enm-betang-moti
 import { createBetangCam, frameBetang } from "./enm-betang-camera";
 import type { BetangRun } from "./enm-betang-path";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface EnmBetang3DProps {
@@ -27,6 +28,14 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const ENM_BETANG3_D_STAGE = {
+  height: 400,
+  fov: 40,
+  backgroundColor: "#d9ddd0",
+  cameraPosition: [0.9, 1.6, 3.3],
+  lookAt: [0.9, 0.48, -0.15],
+} as const;
+
 /** The endless longhouse on the Kahayan: Tingang runs the roll call door by door (the camera follows him); hover a door to light it, click it to ask for its turn. */
 export function EnmBetang3D({ dMin, dMax, run, badges, view, hint, tag, onPick }: EnmBetang3DProps) {
   const orbitRef = useRef(initialOrbit());
@@ -35,10 +44,20 @@ export function EnmBetang3D({ dMin, dMax, run, badges, view, hint, tag, onPick }
   const hoverRef = useRef<BetangHover>({ door: null });
   const viewRef = useRef<BetangView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
-  const sig = `${dMin}:${dMax}|${join(map(run.stops, ({ n, x }) => `${n}>${x}`), ",")}|${run.isRunOff}|${join(map(toPairs(badges), (p) => join(p, "=")), ",")}`;
+  const sig = `${dMin}:${dMax}|${join(
+    map(run.stops, ({ n, x }) => `${n}>${x}`),
+    ",",
+  )}|${run.isRunOff}|${join(
+    map(toPairs(badges), (p) => join(p, "=")),
+    ",",
+  )}`;
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -60,7 +79,7 @@ export function EnmBetang3D({ dMin, dMax, run, badges, view, hint, tag, onPick }
       };
     },
     // A new calling order rebuilds the house with its own badges; starting or resetting a run is read from a ref.
-    [dMin, dMax, run, badges]
+    [dMin, dMax, run, badges],
   );
 
   const handleFrame = useCallback(
@@ -71,25 +90,13 @@ export function EnmBetang3D({ dMin, dMax, run, badges, view, hint, tag, onPick }
       rig.sizeMist(camera);
       frameBetang(camera, camRef.current, orbitRef.current, rig.runner.position.x, dMin, dMax);
     },
-    [dMin, dMax]
+    [dMin, dMax],
   );
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={400}
-        fov={40}
-        backgroundColor="#d9ddd0"
-        cameraPosition={[0.9, 1.6, 3.3]}
-        lookAt={[0.9, 0.48, -0.15]}
-        deps={[sig]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...ENM_BETANG3_D_STAGE} deps={[sig]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

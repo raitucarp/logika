@@ -6,7 +6,7 @@ import { match } from "ts-pattern";
 import type { ChnChainPreset } from "@/data/schema/chains-lab";
 import { fromArrows, refit, setMat, type Assignment } from "./fnk-kind-math";
 import type { ChainSets } from "./chn-chain-math";
-import type { ChainColumn } from "./ChnChainDiagram";
+import type { ChainColumn } from "./ChnChainDiagram-parts";
 
 export interface ChainState {
   readonly presetId: string | null;
@@ -41,7 +41,10 @@ export function useChnChain(presets: ChnChainPreset[]) {
   const setTraced = (x: string | null) => setState((s) => ({ ...s, traced: s.traced === x ? null : x }));
 
   /** The column whose members start an arrow of the function being redrawn, and the column it ends in. */
-  const ends = (editing: "f" | "g") => match(editing).with("f", () => ["a", "b"] as const).otherwise(() => ["b", "c"] as const);
+  const ends = (editing: "f" | "g") =>
+    match(editing)
+      .with("f", () => ["a", "b"] as const)
+      .otherwise(() => ["b", "c"] as const);
 
   const clickNode = (column: ChainColumn, id: string) =>
     setState((s) => {

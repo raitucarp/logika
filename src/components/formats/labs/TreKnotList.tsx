@@ -2,6 +2,8 @@
 
 import React from "react";
 import { isEmpty, map } from "lodash-es";
+import { LabelledRow } from "./LabelledRow";
+import { LAB_LOOKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { tre } from "./TreesLabs.styles";
 
@@ -17,14 +19,19 @@ export function TreKnotList({ label, labels, none, tone }: TreKnotListProps) {
   const knotChips = isEmpty(labels) ? (
     <span className={lab.label()}>{none}</span>
   ) : (
-    map(labels, (l, i) => <span key={`${l}-${i}`} className={tre.chip({ lit: tone === "children" })}>{l}</span>)
+    map(labels, (l, i) => {
+      const knotKey = `${l}-${i}`;
+      const knotClassName = tre.chip({ lit: tone === "children" });
+      return (
+        <span key={knotKey} className={knotClassName}>
+          {l}
+        </span>
+      );
+    })
   );
   return (
-    <div className={tre.list({ tone })}>
-      <span className={lab.label({ size: "xs", caps: true })}>{label}</span>
-      <div className={tre.chips()}>
-        {knotChips}
-      </div>
-    </div>
+    <LabelledRow className={tre.list({ tone })} label={label} labelClassName={LAB_LOOKS.smallCapsLabel}>
+      <div className={tre.chips()}>{knotChips}</div>
+    </LabelledRow>
   );
 }

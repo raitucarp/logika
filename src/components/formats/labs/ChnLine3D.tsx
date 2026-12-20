@@ -8,6 +8,7 @@ import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/Thr
 import { buildLineScene, type LineRig } from "./chn-line-scene";
 import { stepLine, type LineView } from "./chn-line-motion";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface ChnLine3DProps {
@@ -24,14 +25,26 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const CHN_LINE3_D_STAGE = {
+  height: 380,
+  fov: 38,
+  backgroundColor: "#9fc6d6",
+  cameraPosition: [0, 2.3, 6.4],
+  lookAt: [0, 0.35, 0],
+} as const;
+
 /** The sago line on a stilt deck over Lake Sentani: click two stations to swap them, then send the pith down the line. */
 export function ChnLine3D({ stations, states, view, hint, tag, onPick }: ChnLine3DProps) {
   const orbitRef = useRef(initialOrbit());
   const rigRef = useRef<LineRig | null>(null);
   const viewRef = useRef<LineView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const sig = `${join(map(stations, "id"), ",")}|${join(map(states, "id"), ",")}`;
 
@@ -53,7 +66,7 @@ export function ChnLine3D({ stations, states, view, hint, tag, onPick }: ChnLine
       };
     },
     // The order, the trip and the run are read from a ref, so swapping stations never rebuilds the deck.
-    [stations, states]
+    [stations, states],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -62,23 +75,11 @@ export function ChnLine3D({ stations, states, view, hint, tag, onPick }: ChnLine
     root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
     stepLine(rigRef.current, viewRef.current, elapsed);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={380}
-        fov={38}
-        backgroundColor="#9fc6d6"
-        cameraPosition={[0, 2.3, 6.4]}
-        lookAt={[0, 0.35, 0]}
-        deps={[sig]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...CHN_LINE3_D_STAGE} deps={[sig]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

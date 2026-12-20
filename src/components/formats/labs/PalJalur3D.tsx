@@ -7,6 +7,7 @@ import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/Thr
 import { buildJalurScene, type JalurRig } from "./pal-jalur-scene";
 import { stepJalur, type JalurView } from "./pal-jalur-motion";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface PalJalur3DProps {
@@ -22,14 +23,26 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const PAL_JALUR3_D_STAGE = {
+  height: 400,
+  fov: 40,
+  backgroundColor: "#cfd8c4",
+  cameraPosition: [0, 2.4, 6.4],
+  lookAt: [0, 0.15, 0],
+} as const;
+
 /** The jalur on the Kuantan in 3D: rowers in clan colours and hat shapes; a called seat's rower stands up. */
 export function PalJalur3D({ seats, view, hint, tag, onPick }: PalJalur3DProps) {
   const orbitRef = useRef(initialOrbit());
   const rigRef = useRef<JalurRig | null>(null);
   const viewRef = useRef<JalurView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -49,7 +62,7 @@ export function PalJalur3D({ seats, view, hint, tag, onPick }: PalJalur3DProps) 
       };
     },
     // The seating and the call are read from a ref each frame, so they never rebuild the canoe.
-    [seats]
+    [seats],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -59,23 +72,11 @@ export function PalJalur3D({ seats, view, hint, tag, onPick }: PalJalur3DProps) 
     root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
     stepJalur(rigRef.current, viewRef.current, elapsed);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={400}
-        fov={40}
-        backgroundColor="#cfd8c4"
-        cameraPosition={[0, 2.4, 6.4]}
-        lookAt={[0, 0.15, 0]}
-        deps={[seats]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...PAL_JALUR3_D_STAGE} deps={[seats]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

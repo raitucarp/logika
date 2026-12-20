@@ -2,12 +2,21 @@
 
 import React, { useState } from "react";
 import type { ChnNumbersCopy } from "@/data/schema/chains-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import { POLITE_UPDATES } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { fill } from "./fnk-kind-math";
 import { affine } from "./chn-chain-math";
+import { LAB_LOOKS, RANGE_TYPE } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { chn } from "./ChainLabs.styles";
+
+const CHN_NUMBER_PANEL = {
+  numberLabel: { className: lab.label(), htmlFor: "chn-number-x" },
+  numberSlider: { id: "chn-number-x", type: RANGE_TYPE, className: chn.slider() },
+} as const;
 
 /** The source's example on numbers: successor then double, against double then successor. */
 export function ChnNumberPanel({ copy }: { readonly copy: ChnNumbersCopy }) {
@@ -19,35 +28,29 @@ export function ChnNumberPanel({ copy }: { readonly copy: ChnNumbersCopy }) {
 
   const changeX = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => setX(Number(target.value));
   const compareClassName = chn.verdict({ tone: gf === fg ? "ok" : "gold" });
+  const rulesTex = `${copy.fTex}, \\qquad ${copy.gTex}`;
+  const firstThenSecondTex = `g(f(${x})) = g(${fx}) = ${gf}`;
+  const secondThenFirstTex = `f(g(${x})) = f(${gx}) = ${fg}`;
   return (
-    <div className={chn.frame()}>
-      <span className={lab.label({ caps: true })}>{copy.label}</span>
+    <LabelledRow className={chn.frame()} label={copy.label} labelClassName={LAB_LOOKS.capsLabel}>
       <div className={chn.texStack()}>
-        <div><MathTex tex={`${copy.fTex}, \\qquad ${copy.gTex}`} /></div>
-        <div><MathTex tex={copy.gfTex} /></div>
-        <div><MathTex tex={copy.fgTex} /></div>
+        <FormulaBox tex={rulesTex} />
+        <FormulaBox tex={copy.gfTex} />
+        <FormulaBox tex={copy.fgTex} />
       </div>
       <div className={chn.numberRow()}>
-        <label className={lab.label()} htmlFor="chn-number-x">{copy.inputLabel}</label>
-        <input
-          id="chn-number-x"
-          type="range"
-          min={copy.min}
-          max={copy.max}
-          value={x}
-          onChange={changeX}
-          className={chn.slider()}
-        />
+        <label {...CHN_NUMBER_PANEL.numberLabel}>{copy.inputLabel}</label>
+        <input {...CHN_NUMBER_PANEL.numberSlider} min={copy.min} max={copy.max} value={x} onChange={changeX} />
         <span className={chn.numberValue()}>{x}</span>
       </div>
       <div className={chn.pair()}>
-        <div className={chn.texStack()}><MathTex tex={`g(f(${x})) = g(${fx}) = ${gf}`} /></div>
-        <div className={chn.texStack()}><MathTex tex={`f(g(${x})) = f(${gx}) = ${fg}`} /></div>
+        <FormulaBox className={chn.texStack()} tex={firstThenSecondTex} />
+        <FormulaBox className={chn.texStack()} tex={secondThenFirstTex} />
       </div>
-      <p className={compareClassName} aria-live="polite">
+      <p className={compareClassName} aria-live={POLITE_UPDATES}>
         <RichMathText text={fill(copy.compareTemplate, { x, gf, fg })} />
       </p>
-      <p className={chn.hint()}><RichMathText text={copy.note} /></p>
-    </div>
+      <RichLine className={chn.hint()} text={copy.note} />
+    </LabelledRow>
   );
 }

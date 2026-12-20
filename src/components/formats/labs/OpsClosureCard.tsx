@@ -4,15 +4,19 @@ import React, { useMemo, useState } from "react";
 import { find, isEmpty, map, reject } from "lodash-es";
 import type { OpsClosureConfig, OpsMember, OpsRelationNames } from "@/data/schema/operations-lab";
 import type { PropertiesGraphCopy } from "@/data/schema/properties-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { PropArrowGraph } from "./PropArrowGraph";
 import { OpsClosureSteps } from "./OpsClosureSteps";
 import { OpsClosurePull } from "./OpsClosurePull";
 import { brokenChain, closureFocus, powerSteps, pullVerdict, stopStep } from "./ops-closure-math";
 import { identity, pairsTex, samePair, toPairs, union, type Pair } from "./ops-relation-math";
 import { usePropRelation } from "./use-prop-relation";
+import { LabCard } from "./LabCard";
+import { LAB_BUTTONS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 
@@ -65,47 +69,51 @@ export function OpsClosureCard({ config, members, names, copy }: OpsClosureCardP
 
   const presetButtons = map(config.presets, ({ id, label }) => {
     const loadThisPreset = () => loadPreset(id);
+    const presetButtonClassName = lab.toggle({ active: presetId === id, shape: "pill" });
     return (
-      <button key={id} type="button" onClick={loadThisPreset} className={lab.toggle({ active: presetId === id, shape: "pill" })}>
+      <button key={id} type={BUTTON_TYPE} onClick={loadThisPreset} className={presetButtonClassName}>
         {label}
       </button>
     );
   });
-  const presetNote = preset ? <p className={prop.note()}><RichMathText text={preset.note} /></p> : null;
+  const presetNote = preset ? <RichLine className={prop.note()} text={preset.note} /> : null;
   const graphHint = selectedName ? `${copy.selectedPrefix} ${selectedName}${copy.selectedSuffix}` : copy.pickHint;
   const showNextStep = () => setShown(Math.min(steps.length, shown + 1));
   const toggleStar = () => setStar(!isStar);
-  const pullPanel = stopped && !isEmpty(closure) ? <OpsClosurePull config={config} rel={rel} closure={closure} pulled={pulled} verdict={verdict} isStar={isStar} onPull={setPulled} onStar={toggleStar} /> : null;
+  const pullPanel =
+    stopped && !isEmpty(closure) ? (
+      <OpsClosurePull
+        config={config}
+        rel={rel}
+        closure={closure}
+        pulled={pulled}
+        verdict={verdict}
+        isStar={isStar}
+        onPull={setPulled}
+        onStar={toggleStar}
+      />
+    ) : null;
+  const relationTex = `${names.first} = ${pairsTex(rel)}`;
+  const nextButtonClassName = lab.toggle({ active: !stopped, shape: "pill" });
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "gold" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className={prop.row()}>
-        <span className={lab.label()}>{config.presetsLabel}</span>
+    <LabCard tone={LAB_TONES.gold} heading={config}>
+      <LabelledRow className={prop.row()} label={config.presetsLabel}>
         {presetButtons}
-      </div>
+      </LabelledRow>
       {presetNote}
 
       <div className={prop.layout()}>
         <div className={prop.panel()}>
           <div className={prop.graphFrame()}>
             <PropArrowGraph stalls={members} rel={shownRel} selected={selected} focus={focus} onNodeClick={draw} />
-            <p className={prop.graphHint()}>
-              {graphHint}
-            </p>
-            <div className={prop.relationBox()}>
-              <MathTex tex={`${names.first} = ${pairsTex(rel)}`} />
-            </div>
+            <p className={prop.graphHint()}>{graphHint}</p>
+            <FormulaBox className={prop.relationBox()} tex={relationTex} />
           </div>
           <div className={prop.row()}>
-            <button type="button" disabled={Boolean(stopped)} onClick={showNextStep} className={lab.toggle({ active: !stopped, shape: "pill" })}>
+            <button type={BUTTON_TYPE} disabled={Boolean(stopped)} onClick={showNextStep} className={nextButtonClassName}>
               <RichMathText text={config.nextLabel} />
             </button>
-            <button type="button" onClick={restart} className={lab.toggle({ shape: "pill", outlined: true })}>
+            <button type={BUTTON_TYPE} onClick={restart} className={LAB_BUTTONS.outlined}>
               {config.resetLabel}
             </button>
           </div>
@@ -113,6 +121,6 @@ export function OpsClosureCard({ config, members, names, copy }: OpsClosureCardP
         </div>
         <OpsClosureSteps config={config} name={names.first} steps={visible} stopped={stopped} broken={brokenChain(domain, closure)} />
       </div>
-    </section>
+    </LabCard>
   );
 }

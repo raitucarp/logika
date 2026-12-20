@@ -9,6 +9,7 @@ import { frameDistance } from "./tre-banyan-layout";
 import { BANYAN_STAGE } from "./tre-banyan-label";
 import { paintBanyan, type KnotTone } from "./tre-banyan-paint";
 import { attachOrbitPick, createOrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface TreKonig3DProps {
@@ -25,6 +26,8 @@ interface TreKonig3DProps {
 const ELEVATION = 0.26;
 const EASE = 0.08;
 
+const TRE_KONIG3_D_STAGE = { height: BANYAN_STAGE.height, fov: BANYAN_STAGE.fov, backgroundColor: "#14201a" } as const;
+
 /** The banyan in 3D: knots on twigs growing from an old trunk; the camera re-frames as the tree grows. */
 export function TreKonig3D({ knots, marks, tones, hint, tag, onPick }: TreKonig3DProps) {
   const orbitRef = useRef({ ...createOrbitState(), rot: { x: 0, y: -0.4 } });
@@ -37,8 +40,12 @@ export function TreKonig3D({ knots, marks, tones, hint, tag, onPick }: TreKonig3
   const dataRef = useRef({ knots, marks });
   const tonesRef = useRef(tones);
   const onPickRef = useRef(onPick);
-  useEffect(() => { tonesRef.current = tones; }, [tones]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    tonesRef.current = tones;
+  }, [tones]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const rebuild = useCallback(() => {
     const canopy = canopyRef.current;
@@ -77,7 +84,7 @@ export function TreKonig3D({ knots, marks, tones, hint, tag, onPick }: TreKonig3
         rigRef.current = null;
       };
     },
-    [rebuild]
+    [rebuild],
   );
 
   /** Spins the tree about its own centre and eases the camera so the visible tree fills the frame. */
@@ -98,20 +105,11 @@ export function TreKonig3D({ knots, marks, tones, hint, tag, onPick }: TreKonig3
     }
     paintBanyan(rig, tonesRef.current, elapsed);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={BANYAN_STAGE.height}
-        fov={BANYAN_STAGE.fov}
-        backgroundColor="#14201a"
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...TRE_KONIG3_D_STAGE} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

@@ -4,14 +4,22 @@ import React from "react";
 import { BookOpenCheck, RotateCcw } from "lucide-react";
 import { match } from "ts-pattern";
 import type { OrderedFieldsLabConfig } from "@/data/schema/ordered-fields-lab";
-import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { LabAction } from "./LabAction";
+import { LegendItem } from "./LegendItem";
+import { RichLine } from "./RichLine";
 import { FldBeach3D } from "./FldBeach3D";
 import { FldSystemPicker } from "./FldSystemPicker";
 import { FldVerdictPanel } from "./FldVerdictPanel";
 import { useFldBeach } from "./use-fld-beach";
-import { lab } from "./lab.styles";
+import { LAB_BUTTONS, LAB_TONES } from "./lab-looks";
+import { LabCard } from "./LabCard";
 import { fld } from "./OrderedFieldsLabs.styles";
+
+const FLD_BEACH3_D_CARD = {
+  okDot: { className: fld.dot({ kind: "ok" }) },
+  waitDot: { className: fld.dot({ kind: "wait" }) },
+  badDot: { className: fld.dot({ kind: "bad" }) },
+} as const;
 
 /**
  * Lab 3 · the beach of Majene in 3D. A system is brought to the inspection and Indah's thirteen flags run up the
@@ -30,12 +38,10 @@ export function FldBeach3DCard({ config }: { readonly config: OrderedFieldsLabCo
     .otherwise(() => "plain" as const);
 
   const proveButton = beach.isWaiting ? (
-    <button type="button" onClick={beach.prove} className={lab.toggle({ active: true })}>
-      <BookOpenCheck className="mr-1 inline h-3.5 w-3.5" />{c.proveLabel}
-    </button>
+    <LabAction icon={BookOpenCheck} label={c.proveLabel} onClick={beach.prove} className={LAB_BUTTONS.main} />
   ) : null;
   const beachView = { tones: beach.tones, run: beach.run, picked: beach.pickedIndex };
-  const systemNote = beach.sys.note ? <p className={fld.note()}><RichMathText text={beach.sys.note} /></p> : null;
+  const systemNote = beach.sys.note ? <RichLine className={fld.note()} text={beach.sys.note} /> : null;
   const verdictBody = description ? (
     <FldVerdictPanel
       description={description}
@@ -46,40 +52,36 @@ export function FldBeach3DCard({ config }: { readonly config: OrderedFieldsLabCo
       isProven={beach.isProven}
     />
   ) : (
-    <p className={fld.step()}><RichMathText text={c.idleLine} /></p>
+    <RichLine className={fld.step()} text={c.idleLine} />
   );
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{c.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={c.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={c.hint} /></p>
-      </div>
-
-      <FldSystemPicker label={c.systemsLabel} extraTag={config.board.extraTag} systems={config.systems} active={beach.systemId} onChoose={beach.choose} />
+    <LabCard tone={LAB_TONES.primary} heading={c}>
+      <FldSystemPicker
+        label={c.systemsLabel}
+        extraTag={config.board.extraTag}
+        systems={config.systems}
+        active={beach.systemId}
+        onChoose={beach.choose}
+      />
 
       <div className={fld.row()}>
-        <button type="button" onClick={beach.reinspect} className={lab.toggle({ outlined: true })}>
-          <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{c.inspectLabel}
-        </button>
+        <LabAction icon={RotateCcw} label={c.inspectLabel} onClick={beach.reinspect} />
         {proveButton}
       </div>
 
       <FldBeach3D spec={beach.spec} view={beachView} hint={c.stageHint} tag={beach.tag} onPick={beach.pick} />
 
       <div className={fld.legend()}>
-        <span className={fld.legendItem()}><span className={fld.dot({ kind: "ok" })} />{c.legendPass}</span>
-        <span className={fld.legendItem()}><span className={fld.dot({ kind: "wait" })} />{c.legendWait}</span>
-        <span className={fld.legendItem()}><span className={fld.dot({ kind: "bad" })} />{c.legendFail}</span>
+        <LegendItem className={fld.legendItem()} swatch={FLD_BEACH3_D_CARD.okDot.className} label={c.legendPass} />
+        <LegendItem className={fld.legendItem()} swatch={FLD_BEACH3_D_CARD.waitDot.className} label={c.legendWait} />
+        <LegendItem className={fld.legendItem()} swatch={FLD_BEACH3_D_CARD.badDot.className} label={c.legendFail} />
       </div>
 
       <div className={fld.panel()}>
-        <p className={fld.step({ tone: conclusionTone })}>
-          <RichMathText text={beach.conclusionLine} />
-        </p>
+        <RichLine className={fld.step({ tone: conclusionTone })} text={beach.conclusionLine} />
         {systemNote}
         {verdictBody}
       </div>
-    </section>
+    </LabCard>
   );
 }

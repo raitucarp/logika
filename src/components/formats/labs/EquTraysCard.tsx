@@ -4,16 +4,21 @@ import React from "react";
 import { find, map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { EquTraysConfig } from "@/data/schema/equinumerosity-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { RichLine } from "./RichLine";
 import { EquReflPanel, EquSymPanel, EquTransPanel } from "./EquRelationPanels";
 import { EquEnumPanel } from "./EquEnumPanel";
 import { EquUnionPanel } from "./EquUnionPanel";
 import { EquNatPanel } from "./EquNatPanel";
 import { useEquTrays } from "./use-equ-trays";
+import { LabCard } from "./LabCard";
+import { LAB_LOOKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { equ } from "./EquinumerosityLabs.styles";
+
+const EQU_TRAYS_CARD_CLAIM_BOX = { className: equ.texBox({ className: "self-start" }) } as const;
 
 /**
  * Lab 2 · three trays: Id_A, f reversed into f⁻¹, and f chained with g show that ≈ is reflexive, symmetric and
@@ -36,29 +41,22 @@ export function EquTraysCard({ config }: { readonly config: EquTraysConfig }) {
   const tabButtons = map(config.tabs, ({ id, label }) => {
     const chooseTab = () => bench.setTab(id);
     return (
-      <button key={id} type="button" onClick={chooseTab} className={lab.segmentItem({ active: id === tab?.id })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseTab} className={lab.segmentItem({ active: id === tab?.id })}>
         <RichMathText text={label} />
       </button>
     );
   });
   const tabBody = tab ? (
     <div className={equ.layout()}>
-      <p className={equ.note()}><RichMathText text={tab.intro} /></p>
-      <div className={equ.texBox({ className: "self-start" })}><MathTex tex={tab.claimTex} /></div>
+      <RichLine className={equ.note()} text={tab.intro} />
+      <FormulaBox className={EQU_TRAYS_CARD_CLAIM_BOX.className} tex={tab.claimTex} />
     </div>
   ) : null;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "gold" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-      <div className={lab.segment({ className: "w-fit flex-wrap" })}>
-        {tabButtons}
-      </div>
+    <LabCard tone={LAB_TONES.gold} heading={config}>
+      <div className={LAB_LOOKS.wrappingSegment}>{tabButtons}</div>
       {tabBody}
       {panel}
-    </section>
+    </LabCard>
   );
 }

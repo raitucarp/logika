@@ -8,6 +8,7 @@ import { buildGaugeScene, type GaugeRig, type GaugeSpec } from "./cut-gauge-scen
 import { stepGauge, type GaugeView } from "./cut-gauge-motion";
 import { VIEW_DIR, fitGauge } from "./cut-gauge-fit";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { LAB_LOOKS, LAB_STACKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 
 interface CutGauge3DProps {
@@ -27,6 +28,14 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const CUT_GAUGE3_D_STAGE = {
+  height: STAGE_H,
+  fov: FOV,
+  backgroundColor: "#f1e6cc",
+  cameraPosition: [0, VIEW_DIR.y * 8, VIEW_DIR.z * 8],
+  lookAt: [0, 1.5, 0],
+} as const;
+
 /** The gauge of Lake Limboto in 3D: water rising and falling on a post of fraction notches; hover or click a notch. */
 export function CutGauge3D({ spec, view, hint, caption, tag, onPick }: CutGauge3DProps) {
   const orbitRef = useRef(initialOrbit());
@@ -34,8 +43,12 @@ export function CutGauge3D({ spec, view, hint, caption, tag, onPick }: CutGauge3
   const viewRef = useRef(view);
   const hoverRef = useRef<number | null>(null);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
   // Only a new set of notches rebuilds the post; the water level is read from a ref every frame.
   const sig = `${join(spec.labels, ",")}|${join(spec.tagsSub, ",")}`;
 
@@ -48,7 +61,9 @@ export function CutGauge3D({ spec, view, hint, caption, tag, onPick }: CutGauge3
         targets: map(rigRef.current.notches, "hit"),
         state: orbitRef.current,
         readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null),
-        onHover: (key) => { hoverRef.current = key; },
+        onHover: (key) => {
+          hoverRef.current = key;
+        },
         onPick: (key) => onPickRef.current(key),
       });
       return () => {
@@ -57,7 +72,7 @@ export function CutGauge3D({ spec, view, hint, caption, tag, onPick }: CutGauge3
         hoverRef.current = null;
       };
     },
-    [spec]
+    [spec],
   );
 
   const handleFrame = useCallback(({ root, camera, domElement }: ThreeStageContext, elapsed: number) => {
@@ -71,23 +86,14 @@ export function CutGauge3D({ spec, view, hint, caption, tag, onPick }: CutGauge3
   }, []);
 
   return (
-    <div className="space-y-2">
+    <div className={LAB_STACKS.regular}>
       <div className={lab.stageFrame()}>
-        <ThreeStageCanvas
-          height={STAGE_H}
-          fov={FOV}
-          backgroundColor="#f1e6cc"
-          cameraPosition={[0, VIEW_DIR.y * 8, VIEW_DIR.z * 8]}
-          lookAt={[0, 1.5, 0]}
-          deps={[sig]}
-          onSetup={handleSetup}
-          onFrame={handleFrame}
-        />
+        <ThreeStageCanvas {...CUT_GAUGE3_D_STAGE} deps={[sig]} onSetup={handleSetup} onFrame={handleFrame} />
       </div>
       {/* Captions sit under the stage, so they never cover the notch labels. */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className={LAB_LOOKS.spreadRow}>
         <span className={lab.stageCaption()}>{hint}</span>
-        <span className={lab.stageCaption({ tone: "amber" })}>{tag ?? caption}</span>
+        <span className={LAB_LOOKS.stageTag}>{tag ?? caption}</span>
       </div>
     </div>
   );

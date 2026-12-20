@@ -4,13 +4,14 @@ import React, { useState } from "react";
 import { Shuffle } from "lucide-react";
 import { filter, find, includes } from "lodash-es";
 import type { CutLegend, CutLevel, CutOpWords } from "@/data/schema/cuts-lab";
-import { RichMathText } from "@/components/RichMathText";
+import { LabAction } from "./LabAction";
+import { RichLine } from "./RichLine";
 import { CutLineSvg } from "./CutLineSvg";
 import { CutLevelChips } from "./CutLevelChips";
 import { CutLegendRow } from "./CutLegendRow";
 import { opView, type OpKind } from "./cut-op-view";
 import { fromValue } from "./cut-real";
-import { lab } from "./lab.styles";
+import { LAB_STACKS } from "./lab-looks";
 import { cut } from "./CutsLabs.styles";
 
 interface CutOpPanelProps {
@@ -19,6 +20,11 @@ interface CutOpPanelProps {
   readonly levels: CutLevel[];
   readonly legend: CutLegend;
 }
+
+const CUT_OP_PANEL = {
+  goldStep: { className: cut.step({ tone: "gold" }) },
+  waterStep: { className: cut.step({ tone: "water" }) },
+} as const;
 
 /** α + β, −α or α × β on the bench: pick the levels, see the result's cut, and take its members apart one by one. */
 export function CutOpPanel({ kind, words, levels, legend }: CutOpPanelProps) {
@@ -35,31 +41,33 @@ export function CutOpPanel({ kind, words, levels, legend }: CutOpPanelProps) {
     setPick(0);
   };
 
-  const secondPicker = kind !== "neg" ? (
-    <div className={cut.pickerBox()}>
-      <CutLevelChips label={words.bLabel} levels={offered} active={[b.id]} onPick={choose(setB)} />
-    </div>
-  ) : null;
-  const sampleNote = view.sample ? <p className={cut.step({ tone: "gold" })}><RichMathText text={view.sample} /></p> : null;
+  const secondPicker =
+    kind !== "neg" ? (
+      <div className={cut.pickerBox()}>
+        <CutLevelChips label={words.bLabel} levels={offered} active={[b.id]} onPick={choose(setB)} />
+      </div>
+    ) : null;
+  const sampleNote = view.sample ? <RichLine className={CUT_OP_PANEL.goldStep.className} text={view.sample} /> : null;
   const nextSample = () => setPick((p) => p + 1);
-  const edgeNote = view.edge ? <p className={cut.step()}><RichMathText text={view.edge} /></p> : null;
+  const edgeNote = view.edge ? <RichLine className={cut.step()} text={view.edge} /> : null;
+  const isOnlySample = view.count < 2;
   return (
-    <div className="space-y-4">
+    <div className={LAB_STACKS.widest}>
       <div className={cut.pickers()}>
         <div className={cut.pickerBox()}>
           <CutLevelChips label={words.aLabel} levels={offered} active={[a.id]} onPick={choose(setA)} />
         </div>
         {secondPicker}
       </div>
-      <div className={cut.board()}><CutLineSvg rows={view.rows} marks={view.marks} /></div>
+      <div className={cut.board()}>
+        <CutLineSvg rows={view.rows} marks={view.marks} />
+      </div>
       <CutLegendRow legend={legend} />
-      <p className={cut.step({ tone: "water" })}><RichMathText text={view.result} /></p>
+      <RichLine className={CUT_OP_PANEL.waterStep.className} text={view.result} />
       {sampleNote}
-      <button type="button" onClick={nextSample} disabled={view.count < 2} className={lab.toggle({ outlined: true })}>
-        <Shuffle className="mr-1 inline h-3.5 w-3.5" />{words.nextLabel}
-      </button>
+      <LabAction icon={Shuffle} label={words.nextLabel} onClick={nextSample} disabled={isOnlySample} />
       {edgeNote}
-      <p className={cut.note()}><RichMathText text={words.note} /></p>
+      <RichLine className={cut.note()} text={words.note} />
     </div>
   );
 }

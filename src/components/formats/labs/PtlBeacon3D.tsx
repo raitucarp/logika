@@ -8,6 +8,7 @@ import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/Thr
 import { buildBeaconScene, type BeaconRig } from "./ptl-beacon-scene";
 import { stepBeacon, type BeaconView } from "./ptl-beacon-motion";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface PtlBeacon3DProps {
@@ -24,16 +25,34 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const PTL_BEACON3_D_STAGE = {
+  height: 420,
+  fov: 42,
+  backgroundColor: "#0b1726",
+  cameraPosition: [0, 2.6, 6.4],
+  lookAt: [0, 1.0, 0],
+} as const;
+
 /** The Lengkuas lighthouse at night: click a boat to let it flash its signal; the lamp answers by the book or stays dark. */
 export function PtlBeacon3D({ signals, replies, view, hint, tag, onPick }: PtlBeacon3DProps) {
   const orbitRef = useRef(initialOrbit());
   const rigRef = useRef<BeaconRig | null>(null);
   const viewRef = useRef<BeaconView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
-  const sig = `${join(map(signals, ({ id, color }) => `${id}:${color}`), ",")}|${join(map(replies, ({ id, pattern }) => `${id}:${pattern}`), ",")}`;
+  const sig = `${join(
+    map(signals, ({ id, color }) => `${id}:${color}`),
+    ",",
+  )}|${join(
+    map(replies, ({ id, pattern }) => `${id}:${pattern}`),
+    ",",
+  )}`;
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -53,7 +72,7 @@ export function PtlBeacon3D({ signals, replies, view, hint, tag, onPick }: PtlBe
       };
     },
     // The book, the lit pairs and the flashes are read from a ref, so asking a boat never rebuilds the sea.
-    [signals, replies]
+    [signals, replies],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -62,23 +81,11 @@ export function PtlBeacon3D({ signals, replies, view, hint, tag, onPick }: PtlBe
     root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
     stepBeacon(rigRef.current, viewRef.current, elapsed);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={420}
-        fov={42}
-        backgroundColor="#0b1726"
-        cameraPosition={[0, 2.6, 6.4]}
-        lookAt={[0, 1.0, 0]}
-        deps={[sig]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...PTL_BEACON3_D_STAGE} deps={[sig]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

@@ -3,15 +3,50 @@
 import React, { useMemo, useState } from "react";
 import { filter, find, fromPairs, map } from "lodash-es";
 import type { TreesKonigConfig } from "@/data/schema/trees-lab";
-import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { TreKonig3D } from "./TreKonig3D";
 import { fanVisible, konigVisible, tipAfter } from "./tre-konig-math";
 import { childMark, childTag, konigStatus, seqText, type KonigMode } from "./tre-konig-status";
 import { banyanTones } from "./tre-banyan-paint";
+import { LAB_BADGES, LAB_BUTTONS, LAB_LOOKS, LAB_TONES } from "./lab-looks";
+import { LabHeading } from "./LabHeading";
 import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 import { tre } from "./TreesLabs.styles";
+
+const TRE_KONIG3_D_CARD_FAN_DETAIL = { className: prop.detail({ tone: "breaks" }) } as const;
+
+interface ModeTabsProps {
+  readonly chooseMode: (next: KonigMode) => void;
+  readonly mode: KonigMode;
+  readonly config: TreesKonigConfig;
+}
+
+/** Kőnig's argument, or the fan that has no endless path. */
+function ModeTabs({ chooseMode, mode, config }: ModeTabsProps) {
+  const reset = () => chooseMode(mode);
+  const chooseKonig = () => chooseMode("konig");
+  const chooseFan = () => chooseMode("fan");
+  const konigButtonClassName = lab.segmentItem({ active: mode === "konig" });
+  const fanButtonClassName = lab.segmentItem({ active: mode === "fan" });
+  return (
+    <LabelledRow className={prop.row()} label={config.modesLabel}>
+      <div className={lab.segment()}>
+        <button type={BUTTON_TYPE} onClick={chooseKonig} className={konigButtonClassName}>
+          {config.konigLabel}
+        </button>
+        <button type={BUTTON_TYPE} onClick={chooseFan} className={fanButtonClassName}>
+          {config.fanLabel}
+        </button>
+      </div>
+      <button type={BUTTON_TYPE} onClick={reset} className={LAB_BUTTONS.outlined}>
+        {config.resetLabel}
+      </button>
+    </LabelledRow>
+  );
+}
 
 /** Lab 3: walk up an endless, finitely branching banyan by always taking a child with endless descendants. */
 export function TreKonig3DCard({ config }: { readonly config: TreesKonigConfig }) {
@@ -41,58 +76,49 @@ export function TreKonig3DCard({ config }: { readonly config: TreesKonigConfig }
     setSteps(0);
     setDead(null);
   };
-  const reset = () => chooseMode(mode);
 
-  const stepBadge = mode === "konig" ? <span className={lab.badge({ tone: "solid" })}>{config.stepPrefix} {steps}</span> : null;
-  const chooseKonig = () => chooseMode("konig");
-  const chooseFan = () => chooseMode("fan");
+  const stepBadge =
+    mode === "konig" ? (
+      <span className={LAB_BADGES.solid}>
+        {config.stepPrefix} {steps}
+      </span>
+    ) : null;
+
   const modeNote = mode === "konig" ? config.konigNote : config.fanNote;
   const stageTag = mode === "konig" ? seqText(tip) : null;
-  const pathRow = mode === "konig" ? (
-    <div className={tre.pathRow()}>
-      <span className={lab.label({ size: "xs", caps: true })}>{config.pathLabel}</span>
-      <span className={tre.pathStep()}>{seqText(tip)}</span>
-    </div>
-  ) : null;
+  const pathRow =
+    mode === "konig" ? (
+      <LabelledRow className={tre.pathRow()} label={config.pathLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+        <span className={tre.pathStep()}>{seqText(tip)}</span>
+      </LabelledRow>
+    ) : null;
   const choiceButtons = map(choices, (k) => {
     const pickChoice = () => pick(k.id);
     const choiceClassName = tre.choice({ state: k.id === dead ? "dead" : "idle" });
     return (
-      <button key={k.id} type="button" onClick={pickChoice} className={choiceClassName}>
+      <button key={k.id} type={BUTTON_TYPE} onClick={pickChoice} className={choiceClassName}>
         <span className={tre.choiceId()}>{seqText(k.id)}</span>
         <span className={tre.choiceTag({ infinite: !Number.isFinite(k.descendants) })}>{childTag(config, k)}</span>
       </button>
     );
   });
-  const fanVerdict = mode === "fan" ? <p className={prop.detail({ tone: "breaks" })}><RichMathText text={config.fanVerdict} /></p> : null;
+  const fanVerdict = mode === "fan" ? <RichLine className={TRE_KONIG3_D_CARD_FAN_DETAIL.className} text={config.fanVerdict} /> : null;
+
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
+    <section className={LAB_LOOKS.card}>
       <div className={lab.headerRow()}>
-        <div>
-          <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-          <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-          <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-        </div>
+        <LabHeading tone={LAB_TONES.primary} eyebrow={config.eyebrow} title={config.title} hint={config.hint} />
         {stepBadge}
       </div>
 
-      <div className={prop.row()}>
-        <span className={lab.label()}>{config.modesLabel}</span>
-        <div className={lab.segment()}>
-          <button type="button" onClick={chooseKonig} className={lab.segmentItem({ active: mode === "konig" })}>{config.konigLabel}</button>
-          <button type="button" onClick={chooseFan} className={lab.segmentItem({ active: mode === "fan" })}>{config.fanLabel}</button>
-        </div>
-        <button type="button" onClick={reset} className={lab.toggle({ shape: "pill", outlined: true })}>{config.resetLabel}</button>
-      </div>
-      <p className={prop.note()}><RichMathText text={modeNote} /></p>
+      <ModeTabs chooseMode={chooseMode} mode={mode} config={config} />
+      <RichLine className={prop.note()} text={modeNote} />
 
       <TreKonig3D knots={knots} marks={marks} tones={tones} hint={config.stageHint} tag={stageTag} onPick={pick} />
 
       {pathRow}
-      <div className={tre.choiceRow()}>
-        {choiceButtons}
-      </div>
-      <p className={prop.detail({ tone: status.tone })}><RichMathText text={status.text} /></p>
+      <div className={tre.choiceRow()}>{choiceButtons}</div>
+      <RichLine className={prop.detail({ tone: status.tone })} text={status.text} />
       {fanVerdict}
     </section>
   );

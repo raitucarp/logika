@@ -5,6 +5,7 @@ import { find, map, reverse } from "lodash-es";
 import { match } from "ts-pattern";
 import type { PtlMember, PtlSignal, PtlTableCopy } from "@/data/schema/partial-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { hasEntry, type BookReading, type Entry, type SignalStatus } from "./ptl-book-math";
 import { ptl } from "./PartialLabs.styles";
 
@@ -35,6 +36,52 @@ const dotOf = (isOn: boolean, status: SignalStatus) =>
     .with({ status: "clash" }, () => "clash" as const)
     .otherwise(() => "on" as const);
 
+const PTL_WALL_GRID = {
+  rowsCaption: { className: ptl.axisCaption({ className: "mb-2 text-left" }) },
+  columnsCaption: { className: ptl.axisCaption({ className: "mt-2" }) },
+} as const;
+
+interface WallRowProps {
+  readonly signals: PtlSignal[];
+  readonly entries: Entry[];
+  readonly id: string;
+  readonly statusOf: (x: string) => SignalStatus;
+  readonly onCell: ((x: string, y: string) => void) | undefined;
+  readonly name: string;
+}
+
+/** One row of the wall. */
+function WallRow({ signals, entries, id, statusOf, onCell, name }: WallRowProps) {
+  const rowCells = map(signals, (s) => {
+    const isOn = hasEntry(entries, s.id, id);
+    const status = statusOf(s.id);
+    const clickCell = () => onCell?.(s.id, id);
+    const cellKey = `${s.id}-${id}`;
+    const cellTitle = `⟨${s.id}, ${id}⟩`;
+    return (
+      <button
+        key={cellKey}
+        type={BUTTON_TYPE}
+        title={cellTitle}
+        aria-pressed={isOn}
+        disabled={!onCell}
+        onClick={clickCell}
+        className={ptl.cell({ column: columnOf(status), clickable: Boolean(onCell) })}
+      >
+        <span className={ptl.dot({ state: dotOf(isOn, status) })} />
+      </button>
+    );
+  });
+  return (
+    <React.Fragment>
+      <div className={ptl.rowHead()} title={name}>
+        {id}
+      </div>
+      {rowCells}
+    </React.Fragment>
+  );
+}
+
 /**
  * Nurul's chalk wall: one column per signal of A (its lantern glass along the bottom), one row per reply
  * of B (first reply lowest). A chalk dot in column x, row y is the pair ⟨x, y⟩; under every column the
@@ -44,53 +91,43 @@ export function PtlWallGrid({ signals, replies, entries, reading, copy, onCell }
   const statusOf = (x: string): SignalStatus => find(reading.rows, { x })?.status ?? "undefined";
   const gridStyle: React.CSSProperties = { gridTemplateColumns: `minmax(3rem, auto) repeat(${signals.length}, minmax(2.4rem, 1fr))` };
   const wallRows = map(reverse([...replies]), ({ id, name }) => {
-    const rowCells = map(signals, (s) => {
-      const isOn = hasEntry(entries, s.id, id);
-      const status = statusOf(s.id);
-      const clickCell = () => onCell?.(s.id, id);
-      return (
-        <button
-          key={`${s.id}-${id}`}
-          type="button"
-          title={`⟨${s.id}, ${id}⟩`}
-          aria-pressed={isOn}
-          disabled={!onCell}
-          onClick={clickCell}
-          className={ptl.cell({ column: columnOf(status), clickable: Boolean(onCell) })}
-        >
-          <span className={ptl.dot({ state: dotOf(isOn, status) })} />
-        </button>
-      );
-    });
-    return (
-      <React.Fragment key={`r-${id}`}>
-        <div className={ptl.rowHead()} title={name}>{id}</div>
-        {rowCells}
-      </React.Fragment>
-    );
+    const rowKey = `r-${id}`;
+    return <WallRow key={rowKey} signals={signals} entries={entries} id={id} statusOf={statusOf} onCell={onCell} name={name} />;
   });
   const columnHeads = map(signals, ({ color, id, name }) => {
     const swatchStyle: React.CSSProperties = { backgroundColor: color };
+    const columnKey = `c-${id}`;
     return (
-      <div key={`c-${id}`} className={ptl.colHead({ tone: statusOf(id) })} style={swatchStyle} title={name}>
+      <div key={columnKey} className={ptl.colHead({ tone: statusOf(id) })} style={swatchStyle} title={name}>
         {id}
       </div>
     );
   });
-  const statusCells = map(signals, ({ id }) => (
-    <div key={`m-${id}`} className={ptl.status({ tone: statusOf(id) })}>{markOf(copy, statusOf(id))}</div>
-  ));
+  const statusCells = map(signals, ({ id }) => {
+    const markKey = `m-${id}`;
+    return (
+      <div key={markKey} className={ptl.status({ tone: statusOf(id) })}>
+        {markOf(copy, statusOf(id))}
+      </div>
+    );
+  });
   return (
     <div className={ptl.wall()}>
-      <div className={ptl.axisCaption({ className: "mb-2 text-left" })}><RichMathText text={copy.rowsCaption} /></div>
+      <div {...PTL_WALL_GRID.rowsCaption}>
+        <RichMathText text={copy.rowsCaption} />
+      </div>
       <div className={ptl.grid()} style={gridStyle}>
         {wallRows}
         <div className={ptl.corner()}>{copy.corner}</div>
         {columnHeads}
-        <div className={ptl.corner()}><RichMathText text={copy.statusHead} /></div>
+        <div className={ptl.corner()}>
+          <RichMathText text={copy.statusHead} />
+        </div>
         {statusCells}
       </div>
-      <div className={ptl.axisCaption({ className: "mt-2" })}><RichMathText text={copy.columnsCaption} /></div>
+      <div {...PTL_WALL_GRID.columnsCaption}>
+        <RichMathText text={copy.columnsCaption} />
+      </div>
     </div>
   );
 }

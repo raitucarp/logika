@@ -3,8 +3,9 @@
 import React from "react";
 import { filter, find, map } from "lodash-es";
 import type { InvBenchConfig, InvChecksCopy, InvMember } from "@/data/schema/inverses-lab";
-import { MathTex } from "@/components/MathTex";
-import { RichMathText } from "@/components/RichMathText";
+import { FormulaBox } from "./FormulaBox";
+import { LegendItem } from "./LegendItem";
+import { RichLine } from "./RichLine";
 import { InvArrowDiagram } from "./InvArrowDiagram";
 import type { InvBench } from "./InvBenchControls";
 import type { existLines } from "./inv-lines";
@@ -27,8 +28,8 @@ const membersOf = (ids: string[], pool: InvMember[]) => map(ids, (id) => find(po
 
 const ArrowLegend = ({ forthLegend, backLegend }: Pick<InvBenchConfig, "forthLegend" | "backLegend">) => (
   <div className={inv.legend()}>
-    <span className={inv.legendItem()}><span className={FORTH_LINE_CLASS_NAME} />{forthLegend}</span>
-    <span className={inv.legendItem()}><span className={BACK_LINE_CLASS_NAME} />{backLegend}</span>
+    <LegendItem className={inv.legendItem()} swatch={FORTH_LINE_CLASS_NAME} label={forthLegend} />
+    <LegendItem className={inv.legendItem()} swatch={BACK_LINE_CLASS_NAME} label={backLegend} />
   </div>
 );
 
@@ -41,10 +42,21 @@ interface ArrowBoardProps extends MemberPools {
 
 /** f drawn forth and g drawn back by the reader, with the members that do not come home marked. */
 export function ArrowBoard({ config, bench, report, gaps, signs, spellings }: ArrowBoardProps) {
-  const { state: { g, selected }, m, clickSign, clickSpelling } = bench;
+  const {
+    state: { g, selected },
+    m,
+    clickSign,
+    clickSpelling,
+  } = bench;
   const { domainLabel, codomainLabel, forthLegend, backLegend, selectedTemplate, pickHint } = config;
-  const lostSigns = map(filter(report.left, ({ isOk, back }) => !isOk && back !== undefined), "x");
-  const lostSpellings = map(filter(report.right, ({ isOk, x }) => !isOk && x !== undefined), "y");
+  const lostSigns = map(
+    filter(report.left, ({ isOk, back }) => !isOk && back !== undefined),
+    "x",
+  );
+  const lostSpellings = map(
+    filter(report.right, ({ isOk, x }) => !isOk && x !== undefined),
+    "y",
+  );
   const graphHint = selected ? fill(selectedTemplate, { name: nameOf(spellings, selected) }) : pickHint;
   return (
     <div className={prop.graphFrame()}>
@@ -63,9 +75,7 @@ export function ArrowBoard({ config, bench, report, gaps, signs, spellings }: Ar
         onSpelling={clickSpelling}
       />
       <ArrowLegend forthLegend={forthLegend} backLegend={backLegend} />
-      <p className={prop.graphHint()}>
-        {graphHint}
-      </p>
+      <p className={prop.graphHint()}>{graphHint}</p>
     </div>
   );
 }
@@ -82,9 +92,9 @@ export function FunctionTex({ functionTex, m, sets, signs, spellings }: Function
   const valuesTex = map(m.signs, (x) => `f(${texOf(signs, x)}) = ${texOf(spellings, m.f[x])}`).join(",\\; ");
   return (
     <div className={inv.texBox()}>
-      <div><MathTex tex={functionTex} /></div>
-      <div><MathTex tex={setsTex} /></div>
-      <div><MathTex tex={valuesTex} /></div>
+      <FormulaBox tex={functionTex} />
+      <FormulaBox tex={setsTex} />
+      <FormulaBox tex={valuesTex} />
     </div>
   );
 }
@@ -98,7 +108,7 @@ interface ExistenceLinesProps {
 export const ExistenceLines = ({ existLabel, exist: { injective, surjective } }: ExistenceLinesProps) => (
   <div className={inv.exist()}>
     <span className={EXIST_LABEL_CLASS_NAME}>{existLabel}</span>
-    <p><RichMathText text={injective} /></p>
-    <p><RichMathText text={surjective} /></p>
+    <RichLine text={injective} />
+    <RichLine text={surjective} />
   </div>
 );

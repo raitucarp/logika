@@ -5,6 +5,7 @@ import { CheckCircle2, XCircle } from "lucide-react";
 import { map } from "lodash-es";
 import type { CutCheckConfig } from "@/data/schema/cuts-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import type { CutFocus } from "./use-cut-check";
 import { clauseLines } from "./cut-check-lines";
 import type { checkCut } from "./cut-check";
@@ -29,15 +30,12 @@ export function CutCheckList({ config, result, focus, onFocus }: CutCheckListPro
     const l = lines[id];
     const Icon = l.tone === "ok" ? CheckCircle2 : XCircle;
     const focusRow = () => onFocus(id);
-    const checkClassName = cut.check({ tone: l.tone, className: `w-full cursor-pointer text-left transition-shadow hover:ring-2 hover:ring-gold/60 ${focus === id ? "ring-2 ring-gold" : ""}` });
+    const checkClassName = cut.check({
+      tone: l.tone,
+      className: `w-full cursor-pointer text-left transition-shadow hover:ring-2 hover:ring-gold/60 ${focus === id ? "ring-2 ring-gold" : ""}`,
+    });
     return (
-      <button
-        key={id}
-        type="button"
-        onClick={focusRow}
-        aria-pressed={focus === id}
-        className={checkClassName}
-      >
+      <button key={id} type={BUTTON_TYPE} onClick={focusRow} aria-pressed={focus === id} className={checkClassName}>
         <Icon className={cut.checkIcon({ tone: l.tone })} />
         <span>
           <span className={cut.checkLabel()}>{label}</span>
@@ -46,9 +44,5 @@ export function CutCheckList({ config, result, focus, onFocus }: CutCheckListPro
       </button>
     );
   });
-  return (
-    <div className={cut.panel()}>
-      {checkButtons}
-    </div>
-  );
+  return <div className={cut.panel()}>{checkButtons}</div>;
 }

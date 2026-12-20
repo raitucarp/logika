@@ -3,13 +3,16 @@
 import React from "react";
 import { map } from "lodash-es";
 import type { FnbBenchConfig, FnbVerdictCopy } from "@/data/schema/function-basics-lab";
-import { MathTex } from "@/components/MathTex";
-import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { FnbMapSvg } from "./FnbMapSvg";
 import { FnbVerdictPanel } from "./FnbVerdictPanel";
 import { arrowsTex, fillSlots, nameOf } from "./fnb-function-math";
 import { useFnbMapping } from "./use-fnb-mapping";
+import { LabCard } from "./LabCard";
+import { LAB_BUTTONS, LAB_LOOKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 
@@ -22,28 +25,22 @@ export function FnbBenchCard({ config, verdict }: { readonly config: FnbBenchCon
 
   const presetButtons = map(config.presets, ({ id, label }) => {
     const chooseThisPreset = () => m.choose(id);
+    const presetButtonClassName = lab.toggle({ active: id === m.presetId && !m.isEdited, shape: "pill" });
     return (
-      <button key={id} type="button" onClick={chooseThisPreset} className={lab.toggle({ active: id === m.presetId && !m.isEdited, shape: "pill" })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseThisPreset} className={presetButtonClassName}>
         {label}
       </button>
     );
   });
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "secondary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className={prop.row()}>
-        <span className={lab.label()}>{config.presetsLabel}</span>
+    <LabCard tone={LAB_TONES.secondary} heading={config}>
+      <LabelledRow className={prop.row()} label={config.presetsLabel}>
         {presetButtons}
-        <button type="button" onClick={m.clear} className={lab.toggle({ shape: "pill", outlined: true })}>
+        <button type={BUTTON_TYPE} onClick={m.clear} className={LAB_BUTTONS.outlined}>
           {config.clearLabel}
         </button>
-      </div>
-      <p className={prop.note()}><RichMathText text={preset.note} /></p>
+      </LabelledRow>
+      <RichLine className={prop.note()} text={preset.note} />
 
       <div className={prop.layout()}>
         <div className={prop.graphFrame()}>
@@ -58,14 +55,13 @@ export function FnbBenchCard({ config, verdict }: { readonly config: FnbBenchCon
             onDomainClick={m.pickArgument}
             onCodomainClick={m.pickValue}
           />
-          <p className={prop.graphHint()}><RichMathText text={hint} /></p>
-          <div className={prop.relationBox()}>
-            <span className={lab.label({ size: "xs", caps: true })}>{config.relationLabel}</span>
-            <div><MathTex tex={arrowsTex(m.arrows)} /></div>
-          </div>
+          <RichLine className={prop.graphHint()} text={hint} />
+          <LabelledRow className={prop.relationBox()} label={config.relationLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+            <FormulaBox tex={arrowsTex(m.arrows)} />
+          </LabelledRow>
         </div>
         <FnbVerdictPanel copy={verdict} mapping={preset} report={m.report} label={config.checklistLabel} />
       </div>
-    </section>
+    </LabCard>
   );
 }

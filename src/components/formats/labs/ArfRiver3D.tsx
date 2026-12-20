@@ -9,6 +9,7 @@ import { HOVER_GROW, stepRiver, type RiverView } from "./arf-river-motion";
 import type { RaftKey } from "./arf-river-rafts";
 import { VIEW_DIR, fitHall } from "./int-hall-fit";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { LAB_STACKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 
 interface ArfRiver3DProps {
@@ -32,6 +33,14 @@ const readRaft = ({ userData }: THREE.Object3D): RaftKey | null => {
   return k === "ulu" || k === "ilir" ? k : null;
 };
 
+const ARF_RIVER3_D_STAGE = {
+  height: STAGE_H,
+  fov: 40,
+  backgroundColor: BACKDROP,
+  cameraPosition: [0, VIEW_DIR.y * 7, VIEW_DIR.z * 7],
+  lookAt: [0, 0, 0],
+} as const;
+
 /** Two raft houses on the Musi: hover a raft to light its roof, click it to read how it is built; drag to turn a little. */
 export function ArfRiver3D({ max, view, hint, onPick }: ArfRiver3DProps) {
   const orbitRef = useRef(initialOrbit());
@@ -39,8 +48,12 @@ export function ArfRiver3D({ max, view, hint, onPick }: ArfRiver3DProps) {
   const hoverRef = useRef<RaftKey | null>(null);
   const viewRef = useRef<RiverView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -51,7 +64,9 @@ export function ArfRiver3D({ max, view, hint, onPick }: ArfRiver3DProps) {
         targets: map(rigRef.current.rafts, "hit"),
         state: orbitRef.current,
         readKey: readRaft,
-        onHover: (key) => { hoverRef.current = key; },
+        onHover: (key) => {
+          hoverRef.current = key;
+        },
         onPick: (key) => onPickRef.current(key),
       });
       return () => {
@@ -61,7 +76,7 @@ export function ArfRiver3D({ max, view, hint, onPick }: ArfRiver3DProps) {
       };
     },
     // Only a new cargo limit rebuilds the river; loads, tags and the picked raft are read from a ref each frame.
-    [max]
+    [max],
   );
 
   const handleFrame = useCallback(({ root, camera, domElement }: ThreeStageContext, elapsed: number) => {
@@ -79,18 +94,9 @@ export function ArfRiver3D({ max, view, hint, onPick }: ArfRiver3DProps) {
   }, []);
 
   return (
-    <div className="space-y-2">
+    <div className={LAB_STACKS.regular}>
       <div className={lab.stageFrame()}>
-        <ThreeStageCanvas
-          height={STAGE_H}
-          fov={40}
-          backgroundColor={BACKDROP}
-          cameraPosition={[0, VIEW_DIR.y * 7, VIEW_DIR.z * 7]}
-          lookAt={[0, 0, 0]}
-          deps={[max]}
-          onSetup={handleSetup}
-          onFrame={handleFrame}
-        />
+        <ThreeStageCanvas {...ARF_RIVER3_D_STAGE} deps={[max]} onSetup={handleSetup} onFrame={handleFrame} />
       </div>
       {/* The caption sits under the stage, so it never covers a tag on it. */}
       <span className={lab.stageCaption()}>{hint}</span>

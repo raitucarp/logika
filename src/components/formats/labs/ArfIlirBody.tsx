@@ -3,12 +3,14 @@
 import React from "react";
 import { map } from "lodash-es";
 import type { ArfTex, ArfTwinConfig } from "@/data/schema/arith-reflections-lab";
-import { MathTex } from "@/components/MathTex";
-import { RichMathText } from "@/components/RichMathText";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { fill } from "./inv-math";
 import { classSetTex, classWorkTex, tauMirrorTex } from "./arf-twin-tex";
 import type { ArfTwinState } from "./use-arf-twin";
 import { signedWord } from "./ArfBonBody";
+import { LAB_STACKS } from "./lab-looks";
 import { arf } from "./ArithReflectionsLabs.styles";
 
 interface ArfIlirBodyProps {
@@ -16,6 +18,8 @@ interface ArfIlirBodyProps {
   readonly tex: ArfTex;
   readonly st: ArfTwinState;
 }
+
+const ARF_ILIR_BODY_CENTER_TEX_BOX = { className: arf.texBox({ align: "center" }) } as const;
 
 /**
  * Ulu against Ilir: the same working on paper, word for word, but every pair Ilir writes is mirrored. τ swaps the
@@ -36,31 +40,30 @@ export function ArfIlirBody({ config, tex, st }: ArfIlirBodyProps) {
     return (
       <div key={who} className={arf.side({ who })}>
         <span className={arf.sideTitle({ who })}>{title}</span>
-        <p className={arf.stepHead()}><RichMathText text={note} /></p>
-        <div className={arf.texBox()}><MathTex tex={st.opWords.uluRuleTex} /></div>
-        <div className={arf.texBox()}><MathTex tex={classWorkTex(template, st.op, st.xRep, st.yRep, out)} /></div>
+        <RichLine className={arf.stepHead()} text={note} />
+        <FormulaBox className={arf.texBox()} tex={st.opWords.uluRuleTex} />
+        <FormulaBox className={arf.texBox()} tex={classWorkTex(template, st.op, st.xRep, st.yRep, out)} />
         {orderLine}
       </div>
     );
   });
-  const mirrorBox = r.op !== "leq" ? <div className={arf.texBox({ align: "center" })}><MathTex tex={tauMirrorTex(tex, r.ulu)} /></div> : null;
+  const mirrorBox =
+    r.op !== "leq" ? <FormulaBox className={ARF_ILIR_BODY_CENTER_TEX_BOX.className} tex={tauMirrorTex(tex, r.ulu)} /> : null;
+  const uluSetTex = classSetTex(tex, tex.intClass, "kuratowski", st.x);
+  const ilirSetTex = classSetTex(tex, tex.mirrorClass, "swapped", st.x);
   return (
-    <div className="space-y-4">
-      <div className={arf.layout()}>
-        {sideBoxes}
-      </div>
-      <div className={arf.panel()}>
-        <span className={arf.stepHead()}>{config.tauTitle}</span>
-        <div className={arf.texBox({ align: "center" })}><MathTex tex={st.rivalWords.tauTex} /></div>
+    <div className={LAB_STACKS.widest}>
+      <div className={arf.layout()}>{sideBoxes}</div>
+      <LabelledRow className={arf.panel()} label={config.tauTitle} labelClassName={arf.stepHead()}>
+        <FormulaBox className={ARF_ILIR_BODY_CENTER_TEX_BOX.className} tex={st.rivalWords.tauTex} />
         {mirrorBox}
-        <p className={arf.verdict({ ok: r.isAgreed })}><RichMathText text={fill(config.tauOkLine, { op: st.opWords.label })} /></p>
-      </div>
-      <div className={arf.panel()}>
-        <span className={arf.stepHead()}>{config.setsTitle}</span>
-        <div className={arf.texBox()}><MathTex tex={classSetTex(tex, tex.intClass, "kuratowski", st.x)} /></div>
-        <div className={arf.texBox()}><MathTex tex={classSetTex(tex, tex.mirrorClass, "swapped", st.x)} /></div>
-        <p className={arf.note()}><RichMathText text={setsLine} /></p>
-      </div>
+        <RichLine className={arf.verdict({ ok: r.isAgreed })} text={fill(config.tauOkLine, { op: st.opWords.label })} />
+      </LabelledRow>
+      <LabelledRow className={arf.panel()} label={config.setsTitle} labelClassName={arf.stepHead()}>
+        <FormulaBox className={arf.texBox()} tex={uluSetTex} />
+        <FormulaBox className={arf.texBox()} tex={ilirSetTex} />
+        <RichLine className={arf.note()} text={setsLine} />
+      </LabelledRow>
     </div>
   );
 }

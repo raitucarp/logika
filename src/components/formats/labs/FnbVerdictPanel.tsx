@@ -4,10 +4,12 @@ import React from "react";
 import { isEmpty, map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { FnbMapping, FnbVerdictCopy } from "@/data/schema/function-basics-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { fillSlots, idsTex, nameOf, namesOf, type ArgReport, type MapReport } from "./fnb-function-math";
-import { lab } from "./lab.styles";
+import { LAB_LOOKS } from "./lab-looks";
 import { fnb } from "./FunctionBasicsLabs.styles";
 
 interface FnbVerdictPanelProps {
@@ -30,37 +32,38 @@ export function argLine(copy: FnbVerdictCopy, mapping: Pick<FnbMapping, "domain"
 /** Live verdict: is the relation a function? Which arguments break the rule, and what is the daerah hasil? */
 export function FnbVerdictPanel({ copy, mapping, report, label }: FnbVerdictPanelProps) {
   const isOk = report.isFunction;
-  const rangeNote = isEmpty(report.unused) ? copy.allUsedNote : fillSlots(copy.unusedNote, { list: namesOf(mapping.codomain, report.unused) });
+  const rangeNote = isEmpty(report.unused)
+    ? copy.allUsedNote
+    : fillSlots(copy.unusedNote, { list: namesOf(mapping.codomain, report.unused) });
   const verdictTitle = isOk ? copy.functionTitle : copy.notFunctionTitle;
-  const labelTag = label ? <span className={lab.label({ size: "xs", caps: true })}>{label}</span> : null;
+  const labelTag = label ? <span className={LAB_LOOKS.smallCapsLabel}>{label}</span> : null;
   const argumentItems = map(report.args, (arg) => (
     <li key={arg.id} className={fnb.argItem({ status: arg.status })}>
       <span className={fnb.argDot({ status: arg.status })} />
       <RichMathText text={argLine(copy, mapping, arg)} />
     </li>
   ));
+  const signatureTex = `${mapping.letter} \\colon ${mapping.domainTex} \\to ${mapping.codomainTex}`;
+  const rangeTex = `\\operatorname{ran}(${mapping.letter}) = ${idsTex(report.range)}`;
   const functionLines = isOk ? (
     <>
-      <div><MathTex tex={`${mapping.letter} \\colon ${mapping.domainTex} \\to ${mapping.codomainTex}`} /></div>
-      <div><MathTex tex={`\\operatorname{ran}(${mapping.letter}) = ${idsTex(report.range)}`} /></div>
-      <p className={fnb.smallNote()}><RichMathText text={rangeNote} /></p>
+      <FormulaBox tex={signatureTex} />
+      <FormulaBox tex={rangeTex} />
+      <RichLine className={fnb.smallNote()} text={rangeNote} />
     </>
   ) : (
-    <p className={fnb.smallNote()}><RichMathText text={copy.rangePending} /></p>
+    <RichLine className={fnb.smallNote()} text={copy.rangePending} />
   );
   return (
     <div className={fnb.stack()}>
       <div className={fnb.verdict({ ok: isOk })}>
-        <p className={fnb.verdictTitle({ ok: isOk })}><RichMathText text={verdictTitle} /></p>
+        <RichLine className={fnb.verdictTitle({ ok: isOk })} text={verdictTitle} />
         {labelTag}
-        <ul className={fnb.argList()}>
-          {argumentItems}
-        </ul>
+        <ul className={fnb.argList()}>{argumentItems}</ul>
       </div>
-      <div className={fnb.workCard()}>
-        <span className={lab.label({ size: "xs", caps: true })}>{copy.rangeLabel}</span>
+      <LabelledRow className={fnb.workCard()} label={copy.rangeLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
         {functionLines}
-      </div>
+      </LabelledRow>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { buildCabinetScene, type CabinetRig } from "./pai-cabinet-scene";
 import { stepCabinet, type CabinetView } from "./pai-cabinet-motion";
 import { frameCabinet } from "./pai-cabinet-frame";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface PaiCabinet3DProps {
@@ -27,14 +28,26 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const PAI_CABINET3_D_STAGE = {
+  height: STAGE_H,
+  fov: FOV,
+  backgroundColor: "#e8d8bd",
+  cameraPosition: [0, 1.6, 5.0],
+  lookAt: [0, 1.1, 0],
+} as const;
+
 /** Engkong Liong's wall cabinet in 3D: click a drawer (or ask for a code) and it slides out showing its code slip. */
 export function PaiCabinet3D({ size, compartments, view, hint, tag, onPick }: PaiCabinet3DProps) {
   const orbitRef = useRef(initialOrbit());
   const rigRef = useRef<CabinetRig | null>(null);
   const viewRef = useRef<CabinetView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -54,35 +67,26 @@ export function PaiCabinet3D({ size, compartments, view, hint, tag, onPick }: Pa
       };
     },
     // Opening drawers is read from a ref each frame, so it never rebuilds the cabinet.
-    [size, compartments]
+    [size, compartments],
   );
 
-  const handleFrame = useCallback(({ root, camera }: ThreeStageContext, elapsed: number) => {
-    const labelH = frameCabinet(camera, size, STAGE_H);
-    if (rigRef.current) rigRef.current.labelH = labelH;
-    const orbit = orbitRef.current;
-    orbit.rot.x = Math.max(-0.05, Math.min(0.3, orbit.rot.x));
-    orbit.rot.y = Math.max(-0.6, Math.min(0.6, orbit.rot.y));
-    root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
-    stepCabinet(rigRef.current, viewRef.current, elapsed);
-  }, [size]);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
+  const handleFrame = useCallback(
+    ({ root, camera }: ThreeStageContext, elapsed: number) => {
+      const labelH = frameCabinet(camera, size, STAGE_H);
+      if (rigRef.current) rigRef.current.labelH = labelH;
+      const orbit = orbitRef.current;
+      orbit.rot.x = Math.max(-0.05, Math.min(0.3, orbit.rot.x));
+      orbit.rot.y = Math.max(-0.6, Math.min(0.6, orbit.rot.y));
+      root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
+      stepCabinet(rigRef.current, viewRef.current, elapsed);
+    },
+    [size],
+  );
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={STAGE_H}
-        fov={FOV}
-        backgroundColor="#e8d8bd"
-        cameraPosition={[0, 1.6, 5.0]}
-        lookAt={[0, 1.1, 0]}
-        deps={[size, compartments]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...PAI_CABINET3_D_STAGE} deps={[size, compartments]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

@@ -9,6 +9,8 @@ import { gamificationAtom, xpToastAtom } from "@/store/atoms";
 import { pointsOfChallenge, recordChallengeSolved } from "@/lib/gamification";
 import formatsUiCopy from "@/data/copy/formats-ui.json";
 import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LAB_EYEBROWS } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { labChallenge as s } from "./LabChallengeCard.styles";
 
@@ -32,6 +34,15 @@ interface LabChallengeCardProps {
 const { pointsPrefix, pointsSuffix } = formatsUiCopy.labChallenge;
 const TAP_SHRINK = { scale: 0.99 };
 
+const LAB_CHALLENGE_CARD = {
+  promptText: { className: text({ leading: "none" }) },
+  solvedIcon: { className: "h-5 w-5 shrink-0 mt-0.5" },
+  hintLine: { className: "text-xs font-medium text-primary" },
+  card: { className: surface({ padding: "lg", className: "space-y-4" }) },
+  challengeTitle: { className: lab.title({ spaced: false }) },
+  options: { className: "space-y-2.5" },
+} as const;
+
 export function LabChallengeCard({
   kicker,
   title,
@@ -48,8 +59,7 @@ export function LabChallengeCard({
   const toastIdRef = useRef(0);
   const kickerLine = `${kicker} ${pointsPrefix}${pointsOfChallenge(challengeId)}${pointsSuffix}`;
   const correctOpt = options.find(({ ok }) => ok);
-  const renderRich = (node: React.ReactNode) =>
-    typeof node === "string" ? <RichMathText text={node} /> : node;
+  const renderRich = (node: React.ReactNode) => (typeof node === "string" ? <RichMathText text={node} /> : node);
 
   async function handleSelect(opt: ChallengeOption) {
     setAnswer(opt.id);
@@ -67,13 +77,13 @@ export function LabChallengeCard({
     }
   }
 
-  const promptText = prompt ? <p className={text({ leading: "none" })}>{renderRich(prompt)}</p> : null;
+  const promptText = prompt ? <p {...LAB_CHALLENGE_CARD.promptText}>{renderRich(prompt)}</p> : null;
   const optionButtons = options.map((opt) => {
     const selectOption = () => handleSelect(opt);
     return (
       <motion.button
         key={opt.id}
-        type="button"
+        type={BUTTON_TYPE}
         whileTap={TAP_SHRINK}
         onClick={selectOption}
         className={s.option({ selected: answer === opt.id, ok: opt.ok })}
@@ -82,26 +92,26 @@ export function LabChallengeCard({
       </motion.button>
     );
   });
-  const successPanel = correctOpt && answer === correctOpt.id ? (
-    <div className={s.success()}>
-      <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
-      <div>{renderRich(successNote)}</div>
-    </div>
-  ) : null;
-  const wrongHintText = wrongHint && answer && answer !== correctOpt?.id ? (
-    <p className="text-xs font-medium text-primary">
-      <RichMathText text={wrongHint} />
-    </p>
-  ) : null;
+  const successPanel =
+    correctOpt && answer === correctOpt.id ? (
+      <div className={s.success()}>
+        <CheckCircle2 {...LAB_CHALLENGE_CARD.solvedIcon} />
+        <div>{renderRich(successNote)}</div>
+      </div>
+    ) : null;
+  const wrongHintText =
+    wrongHint && answer && answer !== correctOpt?.id ? (
+      <p {...LAB_CHALLENGE_CARD.hintLine}>
+        <RichMathText text={wrongHint} />
+      </p>
+    ) : null;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-4" })}>
-      <span className={lab.eyebrow({ tone: "gold" })}>{kickerLine}</span>
-      <h2 className={lab.title({ spaced: false })}>{renderRich(title)}</h2>
+    <section {...LAB_CHALLENGE_CARD.card}>
+      <span className={LAB_EYEBROWS.gold}>{kickerLine}</span>
+      <h2 {...LAB_CHALLENGE_CARD.challengeTitle}>{renderRich(title)}</h2>
       {promptText}
 
-      <div className="space-y-2.5">
-        {optionButtons}
-      </div>
+      <div {...LAB_CHALLENGE_CARD.options}>{optionButtons}</div>
 
       {successPanel}
 

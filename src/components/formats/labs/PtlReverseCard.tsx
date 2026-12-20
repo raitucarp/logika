@@ -4,12 +4,16 @@ import React, { useMemo, useState } from "react";
 import { find, map } from "lodash-es";
 import type { PtlNames, PtlReply, PtlReverseConfig, PtlSignal } from "@/data/schema/partial-lab";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { PtlStripPanel } from "./PtlStripPanel";
 import { PtlReverseTables } from "./PtlReverseTables";
 import { PtlReverseClaims } from "./PtlReverseClaims";
 import { cycleReply, readBook, sortEntries, toEntries, type Entry } from "./ptl-book-math";
 import { buildReverse, claimOne, claimTwo, shareWitness } from "./ptl-reverse-math";
+import { LabCard } from "./LabCard";
+import { LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { ptl } from "./PartialLabs.styles";
 
@@ -19,6 +23,11 @@ interface PtlReverseCardProps {
   readonly replies: PtlReply[];
   readonly names: PtlNames;
 }
+
+const PTL_REVERSE_CARD = {
+  rule: { className: "text-sm leading-relaxed text-ink-soft" },
+  tablesPanel: { className: ptl.panel({ className: "space-y-5" }) },
+} as const;
 
 /** Lab 2 · the dark point of 1/x, then the book read backwards: g(y) is the unique signal answered by y. */
 export function PtlReverseCard({ config, signals, replies, names }: PtlReverseCardProps) {
@@ -44,30 +53,23 @@ export function PtlReverseCard({ config, signals, replies, names }: PtlReverseCa
   const presetButtons = map(config.presets, ({ id, label }) => {
     const choosePreset = () => choose(id);
     return (
-      <button key={id} type="button" onClick={choosePreset} className={lab.toggle({ active: id === presetId })}>
+      <button key={id} type={BUTTON_TYPE} onClick={choosePreset} className={lab.toggle({ active: id === presetId })}>
         <RichMathText text={label} />
       </button>
     );
   });
   const presetNote = preset ? preset.note : config.cycleHint;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "secondary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
+    <LabCard tone={LAB_TONES.secondary} heading={config}>
       <PtlStripPanel config={config.strip} />
 
-      <div className={ptl.row()}>
-        <span className={lab.label()}>{config.presetsLabel}</span>
+      <LabelledRow className={ptl.row()} label={config.presetsLabel}>
         {presetButtons}
-      </div>
-      <p className={ptl.note()}><RichMathText text={presetNote} /></p>
-      <p className="text-sm leading-relaxed text-ink-soft"><RichMathText text={config.gRule} /></p>
+      </LabelledRow>
+      <RichLine className={ptl.note()} text={presetNote} />
+      <RichLine className={PTL_REVERSE_CARD.rule.className} text={config.gRule} />
 
-      <div className={ptl.panel({ className: "space-y-5" })}>
+      <div {...PTL_REVERSE_CARD.tablesPanel}>
         <PtlReverseTables config={config} signals={signals} replies={replies} names={names} entries={sorted} rows={rows} onCycle={cycle} />
         <PtlReverseClaims
           config={config}
@@ -77,6 +79,6 @@ export function PtlReverseCard({ config, signals, replies, names }: PtlReverseCa
           witness={shareWitness(rows)}
         />
       </div>
-    </section>
+    </LabCard>
   );
 }

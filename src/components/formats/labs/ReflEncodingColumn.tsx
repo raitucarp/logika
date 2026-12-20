@@ -4,7 +4,10 @@ import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import { FormulaBox } from "./FormulaBox";
+import { RichLine } from "./RichLine";
 import type { OrderPair } from "./refl-encoding-math";
+import { LAB_STACKS } from "./lab-looks";
 import { refl as s } from "./ReflectionsLabs.styles";
 
 export interface CrossRead {
@@ -28,6 +31,11 @@ const ENTRY_FROM = { opacity: 0, y: -6 };
 const ENTRY_TO = { opacity: 1, y: 0 };
 const EXIT_TO = { opacity: 0, y: 6 };
 
+const REFL_ENCODING_COLUMN = {
+  member: { layout: true, initial: ENTRY_FROM, animate: ENTRY_TO, exit: EXIT_TO, className: s.memberRow() },
+  memberMotion: { initial: false },
+} as const;
+
 /** One encoding of the order: its rule, its members and the order fact each member decodes to. */
 export function ReflEncodingColumn({ code, title, ruleTex, decodeHint, pairs, rowTex, crossRead }: ReflEncodingColumnProps) {
   const memberRows = pairs.map((p) => {
@@ -39,28 +47,21 @@ export function ReflEncodingColumn({ code, title, ruleTex, decodeHint, pairs, ro
       </div>
     ) : null;
     return (
-      <motion.div
-        key={p.key}
-        layout
-        initial={ENTRY_FROM}
-        animate={ENTRY_TO}
-        exit={EXIT_TO}
-        className={s.memberRow()}
-      >
-        <div className={s.memberTex()}><MathTex tex={rowTex(p)} /></div>
+      <motion.div key={p.key} {...REFL_ENCODING_COLUMN.member}>
+        <FormulaBox className={s.memberTex()} tex={rowTex(p)} />
         {crossReadLine}
       </motion.div>
     );
   });
   return (
     <div className={s.column({ code })}>
-      <div className={s.columnTitle({ code })}><RichMathText text={title} /></div>
-      <div className={s.rule()}><MathTex tex={ruleTex} /></div>
-      <p className={s.hint()}><RichMathText text={decodeHint} /></p>
-      <div className="space-y-2">
-        <AnimatePresence initial={false}>
-          {memberRows}
-        </AnimatePresence>
+      <div className={s.columnTitle({ code })}>
+        <RichMathText text={title} />
+      </div>
+      <FormulaBox className={s.rule()} tex={ruleTex} />
+      <RichLine className={s.hint()} text={decodeHint} />
+      <div className={LAB_STACKS.regular}>
+        <AnimatePresence {...REFL_ENCODING_COLUMN.memberMotion}>{memberRows}</AnimatePresence>
       </div>
     </div>
   );

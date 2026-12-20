@@ -6,6 +6,7 @@ import { flatMap, join, map, range } from "lodash-es";
 import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/ThreeStageCanvas";
 import { makeLabelSprite } from "./three-label";
 import { attachOrbitPick, createOrbitState } from "./three-orbit-pick";
+import { LAB_LOOKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { addAll } from "@/lib/three-add";
 
@@ -38,15 +39,19 @@ function latticeEdges(words: string[][], alphabet: string[]) {
       if (nextIdx >= alphabet.length) return [];
       const neighbour = map(w, (c, i) => (i === pos ? alphabet[nextIdx] : c));
       return [[coords(w, alphabet), coords(neighbour, alphabet)]];
-    })
+    }),
   );
 }
+
+const TUPLE_CUBE3_D_STAGE = { height: 340, fov: 42, backgroundColor: "#131c29" } as const;
 
 export function TupleCube3D({ words, alphabet, activeKey, hint, inspectPrefix, onSelect }: TupleCube3DProps) {
   const orbitRef = useRef(createOrbitState());
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const onSelectRef = useRef(onSelect);
-  useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+  }, [onSelect]);
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -58,10 +63,9 @@ export function TupleCube3D({ words, alphabet, activeKey, hint, inspectPrefix, o
       scene.add(key, rim);
 
       const lineMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.55 });
-      addAll(root, 
-        ...map(latticeEdges(words, alphabet), ([a, b]) =>
-          new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), lineMat)
-        )
+      addAll(
+        root,
+        ...map(latticeEdges(words, alphabet), ([a, b]) => new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), lineMat)),
       );
 
       const nodeGeo = new THREE.SphereGeometry(0.24, 28, 28);
@@ -77,7 +81,7 @@ export function TupleCube3D({ words, alphabet, activeKey, hint, inspectPrefix, o
             clearcoat: 0.9,
             emissive: isActive ? 0x7c4a12 : 0x000000,
             emissiveIntensity: isActive ? 0.8 : 0,
-          })
+          }),
         );
         const pos = coords(w, alphabet);
         mesh.position.copy(pos);
@@ -100,7 +104,7 @@ export function TupleCube3D({ words, alphabet, activeKey, hint, inspectPrefix, o
         onPick: (k) => onSelectRef.current(k),
       });
     },
-    [words, alphabet, activeKey]
+    [words, alphabet, activeKey],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext) => {
@@ -109,18 +113,18 @@ export function TupleCube3D({ words, alphabet, activeKey, hint, inspectPrefix, o
     root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
   }, []);
 
-  const hoverCaption = hoveredKey !== null ? (
-    <span className={lab.stageCaption({ tone: "amber" })}>
-      {inspectPrefix} {hoveredKey}
-    </span>
-  ) : null;
+  const hoverCaption =
+    hoveredKey !== null ? (
+      <span className={LAB_LOOKS.stageTag}>
+        {inspectPrefix} {hoveredKey}
+      </span>
+    ) : null;
+  const stageCameraPosition = [0, 1.2 + alphabet.length * 0.15, 4.4 + alphabet.length * 0.95] as const;
   return (
     <div className={lab.stageFrame()}>
       <ThreeStageCanvas
-        height={340}
-        fov={42}
-        backgroundColor="#131c29"
-        cameraPosition={[0, 1.2 + alphabet.length * 0.15, 4.4 + alphabet.length * 0.95]}
+        {...TUPLE_CUBE3_D_STAGE}
+        cameraPosition={stageCameraPosition}
         deps={[words, alphabet, activeKey]}
         onSetup={handleSetup}
         onFrame={handleFrame}

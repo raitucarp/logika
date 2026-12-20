@@ -4,19 +4,69 @@ import React from "react";
 import { BookPlus, Dices, FastForward, RotateCcw, StepForward } from "lucide-react";
 import { map, size } from "lodash-es";
 import type { DgnBenchConfig, DgnNames, DgnPreset } from "@/data/schema/diagonal-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabAction } from "./LabAction";
+import { LabelledRow } from "./LabelledRow";
 import { DgnSongGrid } from "./DgnSongGrid";
 import { DgnBenchReadout } from "./DgnBenchReadout";
 import { useDgnBench } from "./use-dgn-bench";
+import { LabCard } from "./LabCard";
+import { LAB_BUTTONS, LAB_LOOKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { dgn } from "./DiagonalLabs.styles";
+import type { Bit } from "./dgn-math";
 
 interface DgnBenchCardProps {
   readonly config: DgnBenchConfig;
   readonly names: DgnNames;
   readonly presets: DgnPreset[];
+}
+
+interface SongBoardProps {
+  readonly state: ReturnType<typeof useDgnBench>["state"];
+  readonly bench: ReturnType<typeof useDgnBench>;
+  readonly config: DgnBenchConfig;
+  readonly names: DgnNames;
+  readonly tune: Bit[];
+}
+
+/** The song book and the buttons that write the new tune. */
+function SongBoard({ state, bench, config, names, tune }: SongBoardProps) {
+  const rows = size(state.book);
+  const addClassName = lab.toggle({ outlined: true, className: bench.canAdd ? "" : "opacity-50" });
+  return (
+    <div className={dgn.panel()}>
+      <DgnSongGrid
+        book={state.book}
+        beats={config.beats}
+        names={names}
+        tune={tune}
+        built={state.built}
+        picked={state.picked}
+        titles={state.titles}
+        onToggle={bench.toggle}
+        onPick={bench.pick}
+      />
+      <p className={LAB_LOOKS.centredLabel}>{config.editHint}</p>
+      <div className={dgn.row()}>
+        <LabAction
+          icon={StepForward}
+          label={config.nextBeatLabel}
+          onClick={bench.nextBeat}
+          disabled={state.built >= rows}
+          className={LAB_BUTTONS.main}
+        />
+        <LabAction icon={FastForward} label={config.playAllLabel} onClick={bench.playAll} />
+        <LabAction icon={RotateCcw} label={config.resetTuneLabel} onClick={bench.resetTune} />
+        <button type={BUTTON_TYPE} onClick={bench.addTune} disabled={!bench.canAdd} className={addClassName}>
+          <BookPlus className={LAB_LOOKS.leadingIcon} />
+          <RichMathText text={config.addLabel} />
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -27,63 +77,26 @@ interface DgnBenchCardProps {
 export function DgnBenchCard({ config, names, presets }: DgnBenchCardProps) {
   const bench = useDgnBench(config, names, presets);
   const { state, tune } = bench;
-  const rows = size(state.book);
 
   const presetButtons = map(presets, ({ id, label }) => {
     const chooseThisPreset = () => bench.choosePreset(id);
     return (
-      <button key={id} type="button" onClick={chooseThisPreset} className={lab.toggle({ active: state.presetId === id })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseThisPreset} className={lab.toggle({ active: state.presetId === id })}>
         {label}
       </button>
     );
   });
-  const addClassName = lab.toggle({ outlined: true, className: bench.canAdd ? "" : "opacity-50" });
-  return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "secondary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
 
-      <div className={dgn.row()}>
-        <span className={lab.label()}>{config.presetsLabel}</span>
+  return (
+    <LabCard tone={LAB_TONES.secondary} heading={config}>
+      <LabelledRow className={dgn.row()} label={config.presetsLabel}>
         {presetButtons}
-        <button type="button" onClick={bench.shuffle} className={lab.toggle({ outlined: true })}>
-          <Dices className="mr-1 inline h-3.5 w-3.5" />{config.randomLabel}
-        </button>
-      </div>
-      <div className={dgn.texBox()}><MathTex tex={names.ruleTex} /></div>
+        <LabAction icon={Dices} label={config.randomLabel} onClick={bench.shuffle} />
+      </LabelledRow>
+      <FormulaBox className={dgn.texBox()} tex={names.ruleTex} />
 
       <div className={dgn.layout()}>
-        <div className={dgn.panel()}>
-          <DgnSongGrid
-            book={state.book}
-            beats={config.beats}
-            names={names}
-            tune={tune}
-            built={state.built}
-            picked={state.picked}
-            titles={state.titles}
-            onToggle={bench.toggle}
-            onPick={bench.pick}
-          />
-          <p className={lab.label({ className: "text-center" })}>{config.editHint}</p>
-          <div className={dgn.row()}>
-            <button type="button" onClick={bench.nextBeat} disabled={state.built >= rows} className={lab.toggle({ active: true })}>
-              <StepForward className="mr-1 inline h-3.5 w-3.5" />{config.nextBeatLabel}
-            </button>
-            <button type="button" onClick={bench.playAll} className={lab.toggle({ outlined: true })}>
-              <FastForward className="mr-1 inline h-3.5 w-3.5" />{config.playAllLabel}
-            </button>
-            <button type="button" onClick={bench.resetTune} className={lab.toggle({ outlined: true })}>
-              <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{config.resetTuneLabel}
-            </button>
-            <button type="button" onClick={bench.addTune} disabled={!bench.canAdd} className={addClassName}>
-              <BookPlus className="mr-1 inline h-3.5 w-3.5" /><RichMathText text={config.addLabel} />
-            </button>
-          </div>
-        </div>
+        <SongBoard state={state} bench={bench} config={config} names={names} tune={tune} />
         <DgnBenchReadout
           config={config}
           names={names}
@@ -95,6 +108,6 @@ export function DgnBenchCard({ config, names, presets }: DgnBenchCardProps) {
           titles={state.titles}
         />
       </div>
-    </section>
+    </LabCard>
   );
 }

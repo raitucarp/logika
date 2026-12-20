@@ -4,17 +4,20 @@ import React, { useMemo, useState } from "react";
 import { find, map, xor } from "lodash-es";
 import type { OpsBenchConfig, OpsMember, OpsOperationId, OpsRelationNames } from "@/data/schema/operations-lab";
 import type { PropertiesGraphCopy } from "@/data/schema/properties-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
-import { PropArrowGraph } from "./PropArrowGraph";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { OpsOperationPicker } from "./OpsOperationPicker";
 import { OpsBenchResult } from "./OpsBenchResult";
 import { benchOutcome } from "./ops-bench-outcome";
-import { pairsTex, sortMembers, toPairs } from "./ops-relation-math";
+import { sortMembers, toPairs } from "./ops-relation-math";
 import { usePropRelation } from "./use-prop-relation";
+import { LabCard } from "./LabCard";
+import { LAB_BUTTONS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
+import { RelationGraph } from "./OpsBenchCard-parts";
 
 interface OpsBenchCardProps {
   readonly config: OpsBenchConfig;
@@ -38,10 +41,16 @@ export function OpsBenchCard({ config, members, names, copy }: OpsBenchCardProps
   const [c, setC] = useState<string[]>(config.startC);
 
   const operation = find(config.operations, { id: opId }) ?? config.operations[0];
-  const outcome = benchOutcome(operation.id, operation, { domain, r: r.rel, s: s.rel, b, c, setTex: { restrict: config.restrictSetTex, image: config.imageSetTex } });
+  const outcome = benchOutcome(operation.id, operation, {
+    domain,
+    r: r.rel,
+    s: s.rel,
+    b,
+    c,
+    setTex: { restrict: config.restrictSetTex, image: config.imageSetTex },
+  });
   const preset = find(config.presets, { id: presetId ?? "" });
   const active = editing === "r" ? r : s;
-  const selectedName = find(members, { id: active.selected ?? "" })?.name;
 
   const loadPreset = (id: string) => {
     const next = find(config.presets, { id });
@@ -59,61 +68,47 @@ export function OpsBenchCard({ config, members, names, copy }: OpsBenchCardProps
 
   const presetButtons = map(config.presets, ({ id, label }) => {
     const loadThisPreset = () => loadPreset(id);
+    const presetButtonClassName = lab.toggle({ active: presetId === id, shape: "pill" });
     return (
-      <button key={id} type="button" onClick={loadThisPreset} className={lab.toggle({ active: presetId === id, shape: "pill" })}>
+      <button key={id} type={BUTTON_TYPE} onClick={loadThisPreset} className={presetButtonClassName}>
         {label}
       </button>
     );
   });
-  const clearActive = () => { setPresetId(null); active.replace([]); };
-  const presetNote = preset ? <p className={prop.note()}><RichMathText text={preset.note} /></p> : null;
+  const clearActive = () => {
+    setPresetId(null);
+    active.replace([]);
+  };
+  const presetNote = preset ? <RichLine className={prop.note()} text={preset.note} /> : null;
   const editTabs = map(["r", "s"] as const, (key) => {
     const chooseEditing = () => setEditing(key);
     const editLabel = key === "r" ? config.editRLabel : config.editSLabel;
     return (
-      <button key={key} type="button" onClick={chooseEditing} className={lab.segmentItem({ active: editing === key })}>
+      <button key={key} type={BUTTON_TYPE} onClick={chooseEditing} className={lab.segmentItem({ active: editing === key })}>
         <RichMathText text={editLabel} />
       </button>
     );
   });
-  const graphHint = selectedName ? `${copy.selectedPrefix} ${selectedName}${copy.selectedSuffix}` : copy.pickHint;
+
   const toggleB = (id: string) => setB(toggleIn(b, id));
   const toggleC = (id: string) => setC(toggleIn(c, id));
-  return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "secondary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
 
-      <div className={prop.row()}>
-        <span className={lab.label()}>{config.presetsLabel}</span>
+  return (
+    <LabCard tone={LAB_TONES.secondary} heading={config}>
+      <LabelledRow className={prop.row()} label={config.presetsLabel}>
         {presetButtons}
-        <button type="button" onClick={clearActive} className={lab.toggle({ shape: "pill", outlined: true })}>
+        <button type={BUTTON_TYPE} onClick={clearActive} className={LAB_BUTTONS.outlined}>
           {copy.clearLabel}
         </button>
-      </div>
+      </LabelledRow>
       {presetNote}
 
       <div className={prop.layout()}>
         <div className={prop.panel()}>
-          <div className={prop.row()}>
-            <span className={lab.label()}>{config.editLabel}</span>
-            <div className={lab.segment()}>
-              {editTabs}
-            </div>
-          </div>
-          <div className={prop.graphFrame()}>
-            <PropArrowGraph stalls={members} rel={active.rel} selected={active.selected} onNodeClick={draw} />
-            <p className={prop.graphHint()}>
-              {graphHint}
-            </p>
-            <div className={prop.relationBox()}>
-              <div><MathTex tex={`${names.first} = ${pairsTex(r.rel)}`} /></div>
-              <div><MathTex tex={`${names.second} = ${pairsTex(s.rel)}`} /></div>
-            </div>
-          </div>
+          <LabelledRow className={prop.row()} label={config.editLabel}>
+            <div className={lab.segment()}>{editTabs}</div>
+          </LabelledRow>
+          <RelationGraph copy={copy} names={names} r={r} s={s} members={members} active={active} draw={draw} />
           <OpsOperationPicker
             config={config}
             members={members}
@@ -127,6 +122,6 @@ export function OpsBenchCard({ config, members, names, copy }: OpsBenchCardProps
         </div>
         <OpsBenchResult key={operation.id} config={config} members={members} operation={operation} outcome={outcome} />
       </div>
-    </section>
+    </LabCard>
   );
 }

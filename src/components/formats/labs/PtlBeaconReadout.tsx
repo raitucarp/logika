@@ -6,10 +6,12 @@ import { match } from "ts-pattern";
 import type { PtlBeaconConfig, PtlNames, PtlReply, PtlSignal } from "@/data/schema/partial-lab";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { entriesTex, fillSlots, repliesOf, type BookReading, type Entry } from "./ptl-book-math";
 import { toneOfExchange } from "./ptl-beacon-math";
 import { toneOf } from "./PtlBookChecks";
-import { lab } from "./lab.styles";
+import { LAB_LOOKS, LAB_STACKS } from "./lab-looks";
 import { ptl } from "./PartialLabs.styles";
 
 interface PtlBeaconReadoutProps {
@@ -55,24 +57,19 @@ export function PtlBeaconReadout({ config, signals, replies, names, relation, re
     );
   });
   const litTex = `${entriesTex(lit)} ${isDone ? "=" : "\\subseteq"} ${names.relation}`;
-  const doneNote = isDone && reading.isPartial ? <p className={ptl.note()}><RichMathText text={config.doneNote} /></p> : null;
+  const doneNote = isDone && reading.isPartial ? <RichLine className={ptl.note()} text={config.doneNote} /> : null;
+  const relationTex = `${names.relation} = ${entriesTex(relation)}`;
   return (
-    <div className="space-y-3">
-      <span className={lab.label({ size: "xs", caps: true })}>{config.signalsLabel}</span>
-      <ul className={ptl.chipList()}>
-        {signalLines}
-      </ul>
-      <div className="space-y-1.5">
-        <span className={lab.label({ size: "xs", caps: true })}>{config.litLabel}</span>
+    <LabelledRow className={LAB_STACKS.wide} label={config.signalsLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+      <ul className={ptl.chipList()}>{signalLines}</ul>
+      <LabelledRow className={LAB_STACKS.close} label={config.litLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
         <div className={ptl.listing()}>
-          <MathTex tex={`${names.relation} = ${entriesTex(relation)}`} />
+          <MathTex tex={relationTex} />
           <MathTex tex={litTex} />
         </div>
-      </div>
-      <p className={ptl.verdict({ tone: toneOf(reading) })}>
-        <RichMathText text={verdict} />
-      </p>
+      </LabelledRow>
+      <RichLine className={ptl.verdict({ tone: toneOf(reading) })} text={verdict} />
       {doneNote}
-    </div>
+    </LabelledRow>
   );
 }

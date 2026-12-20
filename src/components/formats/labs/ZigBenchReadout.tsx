@@ -5,6 +5,7 @@ import { filter, size as count } from "lodash-es";
 import { match, P } from "ts-pattern";
 import type { ZigBenchConfig, ZigOrderCopy } from "@/data/schema/zigzag-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { RichLine } from "./RichLine";
 import { fillSlots, numberIn, reachOf, type Pan } from "./zig-math";
 import { zig } from "./ZigzagLabs.styles";
 
@@ -26,16 +27,20 @@ export function ZigBenchReadout({ config, order, walk, pick }: ZigBenchReadoutPr
   const reach = reachOf(order.id, steps);
   const off = count(filter(walk, ({ n, m }) => n >= config.size || m >= config.size));
 
-  const offGridLine = off > 0 ? <p><RichMathText text={fillSlots(config.offGridTemplate, { count: off })} /></p> : null;
+  const offGridLine = off > 0 ? <RichLine text={fillSlots(config.offGridTemplate, { count: off })} /> : null;
   const verdictClassName = zig.verdict({ tone: order.enumerates ? "good" : "never" });
   return (
     <div className={zig.panel()}>
-      <div className={zig.verdict({ tone: fate.tone })}><RichMathText text={fate.line} /></div>
+      <div className={zig.verdict({ tone: fate.tone })}>
+        <RichMathText text={fate.line} />
+      </div>
       <div className={zig.readout()}>
-        <p><RichMathText text={fillSlots(config.reachTemplate, { k: steps, ...reach })} /></p>
+        <RichLine text={fillSlots(config.reachTemplate, { k: steps, ...reach })} />
         {offGridLine}
       </div>
-      <div className={verdictClassName}><RichMathText text={order.verdict} /></div>
+      <div className={verdictClassName}>
+        <RichMathText text={order.verdict} />
+      </div>
     </div>
   );
 }

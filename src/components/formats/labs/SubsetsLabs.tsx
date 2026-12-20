@@ -3,11 +3,13 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import type { LabChallengeConfig, SubsetsLabConfig } from "@/data/topic-schema";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { PowerSet3DLattice } from "./PowerSet3DLattice";
 import { SubsetsPowerCard } from "./SubsetsPowerCard";
 import { LabChallengeCard } from "./LabChallengeCard";
-import { surface, text } from "@/components/ui/recipes";
+import { text } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
+import { LAB_BADGES, LAB_LOOKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 
 function maskLabel(m: number, syms: string[]) {
@@ -17,26 +19,22 @@ function maskLabel(m: number, syms: string[]) {
 
 const TAP_SHRINK = { scale: 0.93 };
 
-export function SubsetsLabs({
-  config,
-  challenge,
-}: {
-  readonly config?: SubsetsLabConfig;
-  readonly challenge?: LabChallengeConfig;
-}) {
+const SUBSETS_LABS = {
+  latticeHead: { className: cn(lab.headerRow(), "gap-2") },
+  latticeEyebrow: { className: lab.eyebrow({ caps: false }) },
+  instruction: { className: text({ size: "sm", leading: "none" }) },
+  maskGrid: { className: "grid grid-cols-4 gap-2 sm:grid-cols-8" },
+} as const;
+
+export function SubsetsLabs({ config, challenge }: { readonly config?: SubsetsLabConfig; readonly challenge?: LabChallengeConfig }) {
   const [activeMask, setActiveMask] = useState(3);
   if (!config) return null;
 
   const maskButtons = [0, 1, 2, 3, 4, 5, 6, 7].map((m) => {
     const chooseMask = () => setActiveMask(m);
+    const maskButtonClassName = lab.toggle({ active: activeMask === m, shape: "tile" });
     return (
-      <motion.button
-        key={m}
-        type="button"
-        whileTap={TAP_SHRINK}
-        onClick={chooseMask}
-        className={lab.toggle({ active: activeMask === m, shape: "tile" })}
-      >
+      <motion.button key={m} type={BUTTON_TYPE} whileTap={TAP_SHRINK} onClick={chooseMask} className={maskButtonClassName}>
         {maskLabel(m, config.baseSymbols)}
       </motion.button>
     );
@@ -44,13 +42,13 @@ export function SubsetsLabs({
   const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
-      <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
-        <div className={cn(lab.headerRow(), "gap-2")}>
+      <section className={LAB_LOOKS.ambientCard}>
+        <div {...SUBSETS_LABS.latticeHead}>
           <div>
-            <span className={lab.eyebrow({ caps: false })}>{config.latticeEyebrow}</span>
+            <span {...SUBSETS_LABS.latticeEyebrow}>{config.latticeEyebrow}</span>
             <h2 className={lab.title()}>{config.latticeTitle}</h2>
           </div>
-          <span className={lab.badge({ tone: "selection" })}>
+          <span className={LAB_BADGES.selection}>
             {config.selectionPrefix} {maskLabel(activeMask, config.baseSymbols)}
           </span>
         </div>
@@ -62,11 +60,9 @@ export function SubsetsLabs({
           inspectPrefix={config.latticeInspectPrefix}
         />
 
-        <p className={text({ size: "sm", leading: "none" })}>{config.instruction}</p>
+        <p {...SUBSETS_LABS.instruction}>{config.instruction}</p>
 
-        <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-          {maskButtons}
-        </div>
+        <div {...SUBSETS_LABS.maskGrid}>{maskButtons}</div>
       </section>
 
       <SubsetsPowerCard config={config} />

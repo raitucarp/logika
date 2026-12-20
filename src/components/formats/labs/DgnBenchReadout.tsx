@@ -4,7 +4,7 @@ import React from "react";
 import { size, take } from "lodash-es";
 import { P, match } from "ts-pattern";
 import type { DgnBenchConfig, DgnNames } from "@/data/schema/diagonal-lab";
-import { RichMathText } from "@/components/RichMathText";
+import { RichLine } from "./RichLine";
 import { firstDiff, type Bit, type Book } from "./dgn-math";
 import { fillSlots } from "./enm-math";
 import { dgn } from "./DiagonalLabs.styles";
@@ -39,6 +39,8 @@ export function beatSlots(names: DgnNames, book: Book, tune: Bit[], k: number, t
   };
 }
 
+const DGN_BENCH_READOUT_DIFFER_STEP = { className: dgn.step({ tone: "differ" }) } as const;
+
 /** What the bench says: the beat just built, where the tune parts from the chosen song, and the verdict. */
 export function DgnBenchReadout({ config, names, book, tune, built, picked, added, titles }: DgnBenchReadoutProps) {
   const slotsOf = (k: number) => beatSlots(names, book, tune, k, titles);
@@ -47,29 +49,28 @@ export function DgnBenchReadout({ config, names, book, tune, built, picked, adde
   const earlier = picked !== null && built >= picked ? firstDiff(take(tune, built), book[picked - 1] ?? []) : 0;
   const beatClassName = dgn.step({ tone: built === 0 ? "idle" : "beat" });
   const beatText = built === 0 ? config.idleStep : fillSlots(config.beatStep, slotsOf(built));
-  const laterLine = isComplete && rows < config.beats ? <p className={dgn.step()}><RichMathText text={fillSlots(config.laterBeat, { n: rows + 1 })} /></p> : null;
-  const earlierLine = picked !== null && earlier > 0 && earlier < picked ? (
-    <p className={dgn.step()}>
-      <RichMathText text={fillSlots(config.earlierLine, { ...slotsOf(picked), j: earlier })} />
-    </p>
-  ) : null;
+  const laterBeatText = fillSlots(config.laterBeat, { n: rows + 1 });
+  const laterLine = isComplete && rows < config.beats ? <RichLine className={dgn.step()} text={laterBeatText} /> : null;
+  const earlierLine =
+    picked !== null && earlier > 0 && earlier < picked ? (
+      <RichLine className={dgn.step()} text={fillSlots(config.earlierLine, { ...slotsOf(picked), j: earlier })} />
+    ) : null;
   const pickedBody = match(picked)
-    .with(null, () => <p className={dgn.step()}><RichMathText text={config.pickHint} /></p>)
-    .with(P.number.gt(built), (k) => <p className={dgn.step()}><RichMathText text={fillSlots(config.waitLine, slotsOf(k))} /></p>)
+    .with(null, () => <RichLine className={dgn.step()} text={config.pickHint} />)
+    .with(P.number.gt(built), (k) => <RichLine className={dgn.step()} text={fillSlots(config.waitLine, slotsOf(k))} />)
     .with(P.number, (k) => (
       <>
-        <p className={dgn.step({ tone: "differ" })}><RichMathText text={fillSlots(config.differLine, slotsOf(k))} /></p>
+        <RichLine className={DGN_BENCH_READOUT_DIFFER_STEP.className} text={fillSlots(config.differLine, slotsOf(k))} />
         {earlierLine}
       </>
     ))
     .exhaustive();
-  const verdictLine = isComplete ? <p className={dgn.verdict()}><RichMathText text={fillSlots(config.verdictLine, { count: rows })} /></p> : null;
-  const addedLine = added > 0 ? <p className={dgn.note()}><RichMathText text={fillSlots(config.addedLine, { count: rows, tune: names.tuneName })} /></p> : null;
+  const verdictLine = isComplete ? <RichLine className={dgn.verdict()} text={fillSlots(config.verdictLine, { count: rows })} /> : null;
+  const addedLine =
+    added > 0 ? <RichLine className={dgn.note()} text={fillSlots(config.addedLine, { count: rows, tune: names.tuneName })} /> : null;
   return (
     <div className={dgn.steps()}>
-      <p className={beatClassName}>
-        <RichMathText text={beatText} />
-      </p>
+      <RichLine className={beatClassName} text={beatText} />
       {laterLine}
       {pickedBody}
       {verdictLine}

@@ -2,11 +2,12 @@
 
 import React from "react";
 import type { CntBenchConfig, CntNames } from "@/data/schema/cantor-lab";
-import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { CntComparePanel } from "./CntComparePanel";
 import { CntTrapPanel } from "./CntTrapPanel";
 import { useCntBench } from "./use-cnt-bench";
+import { LabCard } from "./LabCard";
+import { LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { cnt } from "./CantorLabs.styles";
 
@@ -19,21 +20,24 @@ export function CntBenchCard({ config, names }: { readonly config: CntBenchConfi
   const isComparing = bench.state.mode === "compare";
   const showCompare = () => bench.setMode("compare");
   const showTrap = () => bench.setMode("trap");
-  const modePanel = isComparing ? <CntComparePanel config={config.compare} bench={bench} /> : <CntTrapPanel config={config.trap} bench={bench} houses={names.houses} />;
+  const modePanel = isComparing ? (
+    <CntComparePanel config={config.compare} bench={bench} />
+  ) : (
+    <CntTrapPanel config={config.trap} bench={bench} houses={names.houses} />
+  );
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "gold" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
+    <LabCard tone={LAB_TONES.gold} heading={config}>
       <div className={cnt.row()}>
         <div className={lab.segment()}>
-          <button type="button" onClick={showCompare} className={lab.segmentItem({ active: isComparing })}>{config.compare.modeLabel}</button>
-          <button type="button" onClick={showTrap} className={lab.segmentItem({ active: !isComparing })}>{config.trap.modeLabel}</button>
+          <button type={BUTTON_TYPE} onClick={showCompare} className={lab.segmentItem({ active: isComparing })}>
+            {config.compare.modeLabel}
+          </button>
+          <button type={BUTTON_TYPE} onClick={showTrap} className={lab.segmentItem({ active: !isComparing })}>
+            {config.trap.modeLabel}
+          </button>
         </div>
       </div>
       {modePanel}
-    </section>
+    </LabCard>
   );
 }

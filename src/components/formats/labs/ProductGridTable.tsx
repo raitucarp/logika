@@ -3,6 +3,7 @@
 import React from "react";
 import { match, P } from "ts-pattern";
 import { MathTex } from "@/components/MathTex";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { pairTex } from "./pairs-math";
 import { productGrid as s } from "./ProductGridCard.styles";
 
@@ -33,20 +34,28 @@ interface ProductGridTableProps {
   readonly onHit: (hit: Hit | null) => void;
 }
 
+const PRODUCT_GRID_TABLE_ROW_MEMBER = { tone: "inherit" } as const;
+
 /** The product as a table: one row per first member, one column per second member. */
 export function ProductGridTable({ rows, rowSet, colSet, rowAxis, colAxis, colName, corner, hit, onHit }: ProductGridTableProps) {
   const gridStyle: React.CSSProperties = { gridTemplateColumns: `minmax(3.5rem, auto) repeat(${colSet.length}, minmax(4.5rem, 1fr))` };
   const clearHit = () => onHit(null);
-  const columnHeads = colSet.map((y) => (
-    <div key={`h-${y}`} className={s.head({ axis: colAxis })}>{y}</div>
-  ));
+  const columnHeads = colSet.map((y) => {
+    const columnKey = `h-${y}`;
+    return (
+      <div key={columnKey} className={s.head({ axis: colAxis })}>
+        {y}
+      </div>
+    );
+  });
   const tableRows = rows.map((row, ri) => {
     const rowCells = row.map(([x, y], ci) => {
       const markHit = () => onHit({ row: ri, col: ci });
+      const cellKey = `${x}-${y}`;
       return (
         <button
-          key={`${x}-${y}`}
-          type="button"
+          key={cellKey}
+          type={BUTTON_TYPE}
           onMouseEnter={markHit}
           onFocus={markHit}
           className={s.cell({ state: cellState(hit, ri, ci) })}
@@ -55,10 +64,12 @@ export function ProductGridTable({ rows, rowSet, colSet, rowAxis, colAxis, colNa
         </button>
       );
     });
+    const rowKey = `r-${rowSet[ri]}`;
+    const rowMemberTex = `${colName}_{${rowSet[ri]}}`;
     return (
-      <React.Fragment key={`r-${rowSet[ri]}`}>
+      <React.Fragment key={rowKey}>
         <div className={s.head({ axis: rowAxis })}>
-          <MathTex tone="inherit" tex={`${colName}_{${rowSet[ri]}}`} />
+          <MathTex {...PRODUCT_GRID_TABLE_ROW_MEMBER} tex={rowMemberTex} />
         </div>
         {rowCells}
       </React.Fragment>

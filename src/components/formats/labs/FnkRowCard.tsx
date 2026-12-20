@@ -4,12 +4,15 @@ import React, { useMemo, useState } from "react";
 import { map, range, take } from "lodash-es";
 import { match, P } from "ts-pattern";
 import type { FnkMember, FnkRowConfig, FnkVerdictCopy } from "@/data/schema/function-kinds-lab";
-import { MathTex } from "@/components/MathTex";
-import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { FnkSamanRow3D } from "./FnkSamanRow3D";
 import { FnkLampPanel } from "./FnkLampPanel";
 import { classify, fill, nameOf, nextMat, roundRobin, setTex, type Assignment } from "./fnk-kind-math";
+import { LabCard } from "./LabCard";
+import { LAB_BUTTONS, LAB_STACKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 import { fnk } from "./FunctionKindsLabs.styles";
@@ -37,6 +40,8 @@ const fresh = (a: number, b: number, dancers: FnkMember[], mats: FnkMember[]): R
   moved: null,
 });
 
+const FNK_ROW_CARD_SIZE_ROW = { className: prop.row({ tight: true }) } as const;
+
 /** Lab 3: choose |A| and |B|, watch the dancers walk to their mats in 3D, and try to beat the counting. */
 export function FnkRowCard({ config, dancers, mats, verdictCopy, sets }: FnkRowCardProps) {
   const [state, setState] = useState<RowState>(() => fresh(config.startDancers, config.startMats, dancers, mats));
@@ -58,32 +63,29 @@ export function FnkRowCard({ config, dancers, mats, verdictCopy, sets }: FnkRowC
   const sizeRow = (label: string, value: number, onPick: (n: number) => void) => {
     const sizeButtons = map(sizes, (n) => {
       const pickSize = () => onPick(n);
+      const sizeButtonClassName = lab.toggle({ active: n === value, shape: "circle" });
       return (
-        <button key={n} type="button" onClick={pickSize} className={lab.toggle({ active: n === value, shape: "circle" })}>{n}</button>
+        <button key={n} type={BUTTON_TYPE} onClick={pickSize} className={sizeButtonClassName}>
+          {n}
+        </button>
       );
     });
     return (
-      <div className={prop.row({ tight: true })}>
-        <span className={lab.label()}>{label}</span>
+      <LabelledRow className={FNK_ROW_CARD_SIZE_ROW.className} label={label}>
         {sizeButtons}
-      </div>
+      </LabelledRow>
     );
   };
 
   const restartRows = () => setState(fresh(state.a, state.b, dancers, mats));
   const valuesTex = map(shownDancers, ({ id }) => `f(${id}) = ${state.f[id]}`).join(",\\; ");
+  const setsTex = `${sets.domain} = ${setTex(ids(shownDancers))},\\quad ${sets.codomain} = ${setTex(ids(shownMats))}`;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className="space-y-2">
+    <LabCard tone={LAB_TONES.primary} heading={config}>
+      <div className={LAB_STACKS.regular}>
         {sizeRow(config.dancersLabel, state.a, (n) => setState(fresh(n, state.b, dancers, mats)))}
         {sizeRow(config.matsLabel, state.b, (n) => setState(fresh(state.a, n, dancers, mats)))}
-        <button type="button" onClick={restartRows} className={lab.toggle({ shape: "pill", outlined: true })}>
+        <button type={BUTTON_TYPE} onClick={restartRows} className={LAB_BUTTONS.outlined}>
           {config.resetLabel}
         </button>
       </div>
@@ -92,14 +94,14 @@ export function FnkRowCard({ config, dancers, mats, verdictCopy, sets }: FnkRowC
 
       <div className={prop.layout()}>
         <div className={prop.panel()}>
-          <p className={prop.note()}><RichMathText text={compare} /></p>
+          <RichLine className={prop.note()} text={compare} />
           <div className={fnk.texBox()}>
-            <div><MathTex tex={`${sets.domain} = ${setTex(ids(shownDancers))},\\quad ${sets.codomain} = ${setTex(ids(shownMats))}`} /></div>
-            <div><MathTex tex={valuesTex} /></div>
+            <FormulaBox tex={setsTex} />
+            <FormulaBox tex={valuesTex} />
           </div>
         </div>
         <FnkLampPanel verdict={verdict} copy={verdictCopy} dancers={dancers} mats={mats} />
       </div>
-    </section>
+    </LabCard>
   );
 }

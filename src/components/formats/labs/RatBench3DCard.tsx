@@ -5,13 +5,25 @@ import { Layers, Shuffle } from "lucide-react";
 import { map, size } from "lodash-es";
 import type { RatBenchConfig } from "@/data/schema/rationals-lab";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabelledRow } from "./LabelledRow";
+import { LegendItem } from "./LegendItem";
+import { RichLine } from "./RichLine";
 import { RatBench3D } from "./RatBench3D";
 import { fill } from "./inv-math";
 import type { RatWriters } from "./rat-text";
 import { useRatBench } from "./use-rat-bench";
+import { LAB_LOOKS, LAB_TONES } from "./lab-looks";
+import { LabCard } from "./LabCard";
 import { lab } from "./lab.styles";
 import { rat } from "./RationalsLabs.styles";
+
+const RAT_BENCH3_D_CARD = {
+  okStep: { className: rat.step({ tone: "ok" }) },
+  goldStep: { className: rat.step({ tone: "gold" }) },
+  goldDot: { className: rat.dot({ kind: "gold" }) },
+  trayDot: { className: rat.dot({ kind: "tray" }) },
+} as const;
 
 /**
  * Lab 3 · the tea bench in 3D. Every glass holds a blend ⟨daun, air⟩ and its colour depth is the ratio, so
@@ -24,40 +36,36 @@ export function RatBench3DCard({ config, w }: { readonly config: RatBenchConfig;
 
   const setButtons = map(config.sets, ({ id, label }) => {
     const chooseThisSet = () => bench.chooseSet(id);
+    const setButtonClassName = lab.toggle({ active: id === bench.set?.id, outlined: true });
     return (
-      <button key={id} type="button" onClick={chooseThisSet} className={lab.toggle({ active: id === bench.set?.id, outlined: true })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseThisSet} className={setButtonClassName}>
         <RichMathText text={label} />
       </button>
     );
   });
-  const setNote = bench.set ? <p className={rat.note()}><RichMathText text={bench.set.note} /></p> : null;
-  const sortIcon = bench.isSorted ? <Shuffle className="mr-1 inline h-3.5 w-3.5" /> : <Layers className="mr-1 inline h-3.5 w-3.5" />;
+  const setNote = bench.set ? <RichLine className={rat.note()} text={bench.set.note} /> : null;
+  const sortIcon = bench.isSorted ? <Shuffle className={LAB_LOOKS.leadingIcon} /> : <Layers className={LAB_LOOKS.leadingIcon} />;
   const sortLabel = bench.isSorted ? config.unsortLabel : config.sortLabel;
   const benchView = { isSorted: bench.isSorted, picked: bench.picked };
-  const idleNote = bench.pickedLine === null && !bench.isSorted ? <p className={rat.step()}><RichMathText text={config.idleLine} /></p> : null;
+  const idleNote = bench.pickedLine === null && !bench.isSorted ? <RichLine className={rat.step()} text={config.idleLine} /> : null;
   const sortedNote = bench.isSorted ? (
-    <p className={rat.step({ tone: "ok" })}>
-      <RichMathText text={fill(config.sortedLine, { n: size(layout.spots), k: size(layout.trays) })} />
-    </p>
+    <RichLine
+      className={RAT_BENCH3_D_CARD.okStep.className}
+      text={fill(config.sortedLine, { n: size(layout.spots), k: size(layout.trays) })}
+    />
   ) : null;
-  const pickedNote = bench.pickedLine !== null ? <p className={rat.step({ tone: "gold" })}><RichMathText text={bench.pickedLine} /></p> : null;
-  const orderNote = bench.isSorted ? <p className={rat.note()}><RichMathText text={config.orderNote} /></p> : null;
+  const pickedNote =
+    bench.pickedLine !== null ? <RichLine className={RAT_BENCH3_D_CARD.goldStep.className} text={bench.pickedLine} /> : null;
+  const orderNote = bench.isSorted ? <RichLine className={rat.note()} text={config.orderNote} /> : null;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className={rat.row()}>
-        <span className={lab.label()}>{config.setsLabel}</span>
+    <LabCard tone={LAB_TONES.primary} heading={config}>
+      <LabelledRow className={rat.row()} label={config.setsLabel}>
         {setButtons}
-      </div>
+      </LabelledRow>
       {setNote}
 
       <div className={rat.row()}>
-        <button type="button" onClick={bench.toggleSort} className={lab.toggle({ active: !bench.isSorted })}>
+        <button type={BUTTON_TYPE} onClick={bench.toggleSort} className={lab.toggle({ active: !bench.isSorted })}>
           {sortIcon}
           {sortLabel}
         </button>
@@ -66,8 +74,8 @@ export function RatBench3DCard({ config, w }: { readonly config: RatBenchConfig;
       <RatBench3D spec={bench.spec} view={benchView} hint={config.stageHint} tag={bench.tag} onPick={bench.pick} />
 
       <div className={rat.legend()}>
-        <span className={rat.legendItem()}><span className={rat.dot({ kind: "gold" })} />{config.legendGlass}</span>
-        <span className={rat.legendItem()}><span className={rat.dot({ kind: "tray" })} />{config.legendTray}</span>
+        <LegendItem className={rat.legendItem()} swatch={RAT_BENCH3_D_CARD.goldDot.className} label={config.legendGlass} />
+        <LegendItem className={rat.legendItem()} swatch={RAT_BENCH3_D_CARD.trayDot.className} label={config.legendTray} />
       </div>
 
       <div className={rat.panel()}>
@@ -76,6 +84,6 @@ export function RatBench3DCard({ config, w }: { readonly config: RatBenchConfig;
         {pickedNote}
         {orderNote}
       </div>
-    </section>
+    </LabCard>
   );
 }

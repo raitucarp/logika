@@ -5,6 +5,7 @@ import { map, size } from "lodash-es";
 import { match } from "ts-pattern";
 import type { DgnSetsMode } from "@/data/schema/diagonal-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { columns, memberOf, valueOf } from "./dgn-math";
 import { dgn } from "./DiagonalLabs.styles";
 
@@ -38,7 +39,14 @@ export function DgnSetsArray({ mode, hasValues, asked, picked, onPick, unknownMa
   const style = { gridTemplateColumns: `minmax(3rem, auto) repeat(${mode.cols}, minmax(2rem, 1fr))` };
   const answered = (k: number) => k - mode.start < asked;
 
-  const columnHeads = map(cols, (n) => <span key={`h${n}`} className={dgn.head({ lit: picked === n })}>{n}</span>);
+  const columnHeads = map(cols, (n) => {
+    const headKey = `h${n}`;
+    return (
+      <span key={headKey} className={dgn.head({ lit: picked === n })}>
+        {n}
+      </span>
+    );
+  });
   const setRows = map(mode.rows, (row, i) => {
     const k = mode.start + i;
     const pickRow = () => onPick(k);
@@ -50,15 +58,18 @@ export function DgnSetsArray({ mode, hasValues, asked, picked, onPick, unknownMa
         .with({ isInside: true }, () => ({ tone: "member" as const, cellText: n }))
         .otherwise(() => ({ tone: "gap" as const, cellText: "" }));
       const cellClassName = dgn.cell({ tone, mark });
+      const cellKey = `${k}-${n}`;
       return (
-        <span key={`${k}-${n}`} className={cellClassName}>
+        <span key={cellKey} className={cellClassName}>
           {cellText}
         </span>
       );
     });
+    const rowKey = `r${k}`;
+    const rowButtonClassName = dgn.rowLabel({ lit: picked === k, clickable: true });
     return (
-      <React.Fragment key={`r${k}`}>
-        <button type="button" onClick={pickRow} className={dgn.rowLabel({ lit: picked === k, clickable: true })}>
+      <React.Fragment key={rowKey}>
+        <button type={BUTTON_TYPE} onClick={pickRow} className={rowButtonClassName}>
           <RichMathText text={row.label} />
         </button>
         {rowCells}
@@ -84,8 +95,9 @@ export function DgnSetsArray({ mode, hasValues, asked, picked, onPick, unknownMa
       .with({ isReady: true, isInside: true }, () => label)
       .with({ isReady: false, isBeyond: true }, () => unknownMark)
       .otherwise(() => "");
+    const builtKey = `o${n}`;
     return (
-      <span key={`o${n}`} className={builtClassName}>
+      <span key={builtKey} className={builtClassName}>
         {builtText}
       </span>
     );
@@ -99,7 +111,9 @@ export function DgnSetsArray({ mode, hasValues, asked, picked, onPick, unknownMa
       </div>
       <div className={dgn.tuneRow()}>
         <div className={dgn.grid()} style={style}>
-          <span className={dgn.outLabel()}><RichMathText text={mode.outLabel} /></span>
+          <span className={dgn.outLabel()}>
+            <RichMathText text={mode.outLabel} />
+          </span>
           {builtCells}
         </div>
       </div>

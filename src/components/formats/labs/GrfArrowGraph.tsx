@@ -5,6 +5,7 @@ import { includes, map, zipObject } from "lodash-es";
 import type { GraphEdge, GraphHarbor } from "@/data/schema/graphs-lab";
 import { GRAPH, arrowPath, namePlacement, nodePositions } from "./prop-graph-geometry";
 import { edgeKey, sameEdge } from "./grf-graph-math";
+import { ArrowheadMarker } from "./ArrowheadMarker";
 import { grf } from "./GraphsLabs.styles";
 
 interface GrfArrowGraphProps {
@@ -22,8 +23,26 @@ interface GrfArrowGraphProps {
 
 const COLOR = { idle: "var(--ink-secondary)", focus: "var(--accent-primary)" };
 
+const GRF_ARROW_GRAPH = {
+  hitArea: { stroke: "transparent", strokeWidth: 12 },
+  halo: { r: GRAPH.node + 5, opacity: 0.35 },
+  disc: { r: GRAPH.node, fill: "var(--bg-surface)" },
+  vertexLabel: { textAnchor: "middle", fontSize: "18", fontWeight: "700", fill: "var(--ink-primary)" },
+  vertexName: { fontSize: "11", fontWeight: "600", fill: "var(--ink-muted)" },
+  drawing: { viewBox: `0 0 ${GRAPH.width} ${GRAPH.height}`, className: grf.graphSvg(), fill: "none" },
+} as const;
+
 /** Harbours as circles, sea lanes as arrows; click a harbour, then another, to toggle the lane. */
-export function GrfArrowGraph({ harbors, vertices, edges, selected = null, focus = null, outsideTag, onNodeClick, onEdgeHover }: GrfArrowGraphProps) {
+export function GrfArrowGraph({
+  harbors,
+  vertices,
+  edges,
+  selected = null,
+  focus = null,
+  outsideTag,
+  onNodeClick,
+  onEdgeHover,
+}: GrfArrowGraphProps) {
   const uid = useId().replace(/:/g, "");
   const at = zipObject(map(harbors, "id"), nodePositions(harbors.length));
   const isReadOnly = !onNodeClick;
@@ -35,11 +54,10 @@ export function GrfArrowGraph({ harbors, vertices, edges, selected = null, focus
   };
 
   const clearEdgeHover = () => onEdgeHover?.(null);
-  const arrowHeads = map(["idle", "focus"] as const, (tone) => (
-    <marker key={tone} id={`${uid}-${tone}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 z" fill={COLOR[tone]} />
-    </marker>
-  ));
+  const arrowHeads = map(["idle", "focus"] as const, (tone) => {
+    const headId = `${uid}-${tone}`;
+    return <ArrowheadMarker key={tone} id={headId} color={COLOR[tone]} />;
+  });
   const edgeArrows = map(edges, (e) => {
     const isLit = focus !== null && sameEdge(focus, e);
     const d = arrowPath(at[e.from], at[e.to], e.from === e.to);
@@ -49,7 +67,7 @@ export function GrfArrowGraph({ harbors, vertices, edges, selected = null, focus
     const edgeHead = `url(#${uid}-${isLit ? "focus" : "idle"})`;
     return (
       <g key={edgeKey(e)} onMouseEnter={hoverEdge}>
-        <path d={d} stroke="transparent" strokeWidth={12} />
+        <path d={d} {...GRF_ARROW_GRAPH.hitArea} />
         <path d={d} stroke={edgeStroke} strokeWidth={edgeWidth} markerEnd={edgeHead} />
       </g>
     );
@@ -68,6 +86,7 @@ export function GrfArrowGraph({ harbors, vertices, edges, selected = null, focus
     const haloStrokeWidth = isSelected ? 3 : 2.2;
     const haloDash = isInVertices ? undefined : "4 4";
     const harborName = isInVertices || !outsideTag ? h.name : `${h.name} · ${outsideTag}`;
+    const vertexLabelY = p.y + 6;
     return (
       <g
         key={h.id}
@@ -78,30 +97,20 @@ export function GrfArrowGraph({ harbors, vertices, edges, selected = null, focus
         onClick={clickHarbor}
         onKeyDown={pressHarbor}
       >
-        <circle cx={p.x} cy={p.y} r={GRAPH.node + 5} fill={haloFill} opacity={0.35} />
-        <circle
-          cx={p.x}
-          cy={p.y}
-          r={GRAPH.node}
-          fill="var(--bg-surface)"
-          stroke={haloStroke}
-          strokeWidth={haloStrokeWidth}
-          strokeDasharray={haloDash}
-        />
-        <text x={p.x} y={p.y + 6} textAnchor="middle" fontSize="18" fontWeight="700" fill="var(--ink-primary)">
+        <circle cx={p.x} cy={p.y} {...GRF_ARROW_GRAPH.halo} fill={haloFill} />
+        <circle cx={p.x} cy={p.y} {...GRF_ARROW_GRAPH.disc} stroke={haloStroke} strokeWidth={haloStrokeWidth} strokeDasharray={haloDash} />
+        <text x={p.x} y={vertexLabelY} {...GRF_ARROW_GRAPH.vertexLabel}>
           {h.id}
         </text>
-        <text x={name.x} y={name.y} textAnchor={name.anchor} fontSize="11" fontWeight="600" fill="var(--ink-muted)">
+        <text x={name.x} y={name.y} textAnchor={name.anchor} {...GRF_ARROW_GRAPH.vertexName}>
           {harborName}
         </text>
       </g>
     );
   });
   return (
-    <svg viewBox={`0 0 ${GRAPH.width} ${GRAPH.height}`} className={grf.graphSvg()} fill="none" onMouseLeave={clearEdgeHover}>
-      <defs>
-        {arrowHeads}
-      </defs>
+    <svg {...GRF_ARROW_GRAPH.drawing} onMouseLeave={clearEdgeHover}>
+      <defs>{arrowHeads}</defs>
 
       {edgeArrows}
 

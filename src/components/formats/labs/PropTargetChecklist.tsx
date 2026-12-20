@@ -13,13 +13,16 @@ interface PropTargetChecklistProps {
   readonly config: PropertiesTargetConfig;
 }
 
+const PROP_TARGET_CHECKLIST_OK_CHECK_MARK = { className: prop.checkMark({ ok: true }) } as const;
+
 /** One row per badge the order mentions: must have it, or must not; ticked when the relation agrees. */
 export function PropTargetChecklist({ checks, badges, config }: PropTargetChecklistProps) {
   const checkRows = map(checks, ({ isOk, isWanted, id }) => {
-    const checkIcon = isOk ? <CheckCircle2 className={prop.checkMark({ ok: true })} /> : <Circle className={prop.checkMark()} />;
+    const checkIcon = isOk ? <CheckCircle2 {...PROP_TARGET_CHECKLIST_OK_CHECK_MARK} /> : <Circle className={prop.checkMark()} />;
     const wantLabel = isWanted ? config.mustLabel : config.mustNotLabel;
+    const checkKey = `${id}-${isWanted}`;
     return (
-      <li key={`${id}-${isWanted}`} className={prop.checkItem({ ok: isOk })}>
+      <li key={checkKey} className={prop.checkItem({ ok: isOk })}>
         <span className={prop.row()}>
           {checkIcon}
           <span className={prop.badgeName()}>{find(badges, { id })?.name}</span>
@@ -28,9 +31,5 @@ export function PropTargetChecklist({ checks, badges, config }: PropTargetCheckl
       </li>
     );
   });
-  return (
-    <ul className={prop.checklist()}>
-      {checkRows}
-    </ul>
-  );
+  return <ul className={prop.checklist()}>{checkRows}</ul>;
 }

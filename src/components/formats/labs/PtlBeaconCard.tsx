@@ -5,11 +5,16 @@ import { Lightbulb, LightbulbOff, Play, RotateCcw } from "lucide-react";
 import { find, map, uniq } from "lodash-es";
 import type { PtlBeaconConfig, PtlNames, PtlReply, PtlSignal } from "@/data/schema/partial-lab";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabAction } from "./LabAction";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { PtlBeacon3D } from "./PtlBeacon3D";
 import { PtlBeaconReadout } from "./PtlBeaconReadout";
 import { entryKey, readBook, toEntries } from "./ptl-book-math";
 import { litPairs, relationOf, repliesBySignal } from "./ptl-beacon-math";
+import { LAB_LOOKS, LAB_TONES } from "./lab-looks";
+import { LabCard } from "./LabCard";
 import { lab } from "./lab.styles";
 import type { PulseView } from "./ptl-beacon-motion";
 import { ptl } from "./PartialLabs.styles";
@@ -33,13 +38,13 @@ export function PtlBeaconCard({ config, signals, replies, names }: PtlBeaconCard
   const book = find(config.books, { id: bookId }) ?? config.books[0];
   const relation = useMemo(
     () => relationOf(signalIds, replyIds, toEntries(book?.entries ?? []), toEntries(config.serialFill), isSerial),
-    [signalIds, replyIds, book, config.serialFill, isSerial]
+    [signalIds, replyIds, book, config.serialFill, isSerial],
   );
   const reading = readBook(signalIds, replyIds, relation);
   const lit = litPairs(relation, asked);
   const view = useMemo(
     () => ({ replies: repliesBySignal(signalIds, replyIds, relation), lit: new Set(map(litPairs(relation, asked), entryKey)), pulse }),
-    [signalIds, replyIds, relation, asked, pulse]
+    [signalIds, replyIds, relation, asked, pulse],
   );
 
   const restart = () => setAsked([]);
@@ -60,53 +65,45 @@ export function PtlBeaconCard({ config, signals, replies, names }: PtlBeaconCard
   const bookButtons = map(config.books, ({ id, label }) => {
     const chooseBook = () => choose(id);
     return (
-      <button key={id} type="button" onClick={chooseBook} className={lab.toggle({ active: id === book?.id })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseBook} className={lab.toggle({ active: id === book?.id })}>
         <RichMathText text={label} />
       </button>
     );
   });
-  const bookNote = book ? <p className={ptl.note()}><RichMathText text={book.note} /></p> : null;
-  const serialIcon = isSerial ? <LightbulbOff className="mr-1 inline h-3.5 w-3.5" /> : <Lightbulb className="mr-1 inline h-3.5 w-3.5" />;
+  const bookNote = book ? <RichLine className={ptl.note()} text={book.note} /> : null;
+  const serialIcon = isSerial ? <LightbulbOff className={LAB_LOOKS.leadingIcon} /> : <Lightbulb className={LAB_LOOKS.leadingIcon} />;
   const serialLabel = isSerial ? config.serialOffLabel : config.serialOnLabel;
   const askAll = () => ask(signalIds);
   const pickedTag = last ? `${config.pickedPrefix} ${last.id} · ${last.name}` : null;
   const askOne = (x: string) => ask([x]);
+  const serialButtonClassName = lab.toggle({ active: isSerial, outlined: true });
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className={ptl.row()}>
-        <span className={lab.label()}>{config.booksLabel}</span>
+    <LabCard tone={LAB_TONES.primary} heading={config}>
+      <LabelledRow className={ptl.row()} label={config.booksLabel}>
         {bookButtons}
-      </div>
+      </LabelledRow>
       {bookNote}
       <div className={ptl.row()}>
-        <button type="button" onClick={toggleSerial} className={lab.toggle({ active: isSerial, outlined: true })}>
+        <button type={BUTTON_TYPE} onClick={toggleSerial} className={serialButtonClassName}>
           {serialIcon}
           <RichMathText text={serialLabel} />
         </button>
-        <button type="button" onClick={askAll} className={lab.toggle({ outlined: true })}>
-          <Play className="mr-1 inline h-3.5 w-3.5" />{config.askAllLabel}
-        </button>
-        <button type="button" onClick={restart} className={lab.toggle({ outlined: true })}>
-          <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{config.resetLabel}
-        </button>
+        <LabAction icon={Play} label={config.askAllLabel} onClick={askAll} />
+        <LabAction icon={RotateCcw} label={config.resetLabel} onClick={restart} />
       </div>
 
-      <PtlBeacon3D
+      <PtlBeacon3D signals={signals} replies={replies} view={view} hint={config.stageHint} tag={pickedTag} onPick={askOne} />
+
+      <PtlBeaconReadout
+        config={config}
         signals={signals}
         replies={replies}
-        view={view}
-        hint={config.stageHint}
-        tag={pickedTag}
-        onPick={askOne}
+        names={names}
+        relation={relation}
+        reading={reading}
+        asked={asked}
+        lit={lit}
       />
-
-      <PtlBeaconReadout config={config} signals={signals} replies={replies} names={names} relation={relation} reading={reading} asked={asked} lit={lit} />
-    </section>
+    </LabCard>
   );
 }

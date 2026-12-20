@@ -8,6 +8,8 @@ import { stepSasando, type SasRowView } from "./cau-sasando-motion";
 import { VIEW_DIR, fitSasando } from "./cau-sasando-fit";
 import type { SasKey } from "./cau-sasando-props";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { LAB_LOOKS, LAB_STACKS } from "./lab-looks";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface CauSasando3DProps {
@@ -31,6 +33,14 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const CAU_SASANDO3_D_STAGE = {
+  height: STAGE_H,
+  fov: FOV,
+  backgroundColor: "#f3e6cc",
+  cameraPosition: [0, 1 + VIEW_DIR.y * 6, VIEW_DIR.z * 6],
+  lookAt: [0, 1, 0],
+} as const;
+
 /** Bapa Lodo's sasando and the bamboo scale: drag to turn a little, hover to light a part, click to read it. */
 export function CauSasando3D({ setId, rows, n, lub, lubText, picked, hint, tag, onPick }: CauSasando3DProps) {
   const orbitRef = useRef(initialOrbit());
@@ -38,8 +48,12 @@ export function CauSasando3D({ setId, rows, n, lub, lubText, picked, hint, tag, 
   const hoverRef = useRef<SasKey | null>(null);
   const viewRef = useRef({ rows, n, lub, picked });
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = { rows, n, lub, picked }; }, [rows, n, lub, picked]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = { rows, n, lub, picked };
+  }, [rows, n, lub, picked]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -55,7 +69,9 @@ export function CauSasando3D({ setId, rows, n, lub, lubText, picked, hint, tag, 
           const { key = null }: { key?: SasKey | null } = userData;
           return key;
         },
-        onHover: (key) => { hoverRef.current = key; },
+        onHover: (key) => {
+          hoverRef.current = key;
+        },
         onPick: (key) => onPickRef.current(key),
       });
       return () => {
@@ -65,7 +81,7 @@ export function CauSasando3D({ setId, rows, n, lub, lubText, picked, hint, tag, 
       };
     },
     // Steps, hover and picks are read from refs each frame; only a new set (see `deps` below) rebuilds the stage.
-    [lubText]
+    [lubText],
   );
 
   const handleFrame = useCallback(({ root, camera, domElement }: ThreeStageContext, elapsed: number) => {
@@ -77,26 +93,14 @@ export function CauSasando3D({ setId, rows, n, lub, lubText, picked, hint, tag, 
     stepSasando(rig, { ...viewRef.current, hovered: hoverRef.current }, elapsed);
     if (rig) fitSasando(rig, root, camera, domElement.clientWidth, domElement.clientHeight);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
-    <div className="space-y-2">
+    <div className={LAB_STACKS.regular}>
       <div className={lab.stageFrame()}>
-        <ThreeStageCanvas
-          height={STAGE_H}
-          fov={FOV}
-          backgroundColor="#f3e6cc"
-          cameraPosition={[0, 1 + VIEW_DIR.y * 6, VIEW_DIR.z * 6]}
-          lookAt={[0, 1, 0]}
-          deps={[setId, lubText]}
-          onSetup={handleSetup}
-          onFrame={handleFrame}
-        />
+        <ThreeStageCanvas {...CAU_SASANDO3_D_STAGE} deps={[setId, lubText]} onSetup={handleSetup} onFrame={handleFrame} />
       </div>
       {/* Captions sit under the stage, so they never cover a tag on it. */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+      <div className={LAB_LOOKS.spreadRow}>
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

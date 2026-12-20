@@ -8,6 +8,7 @@ import { buildHallScene, type HallRig, type HallWords } from "./int-hall-scene";
 import { HOVER_GROW, stepHall, type HallView } from "./int-hall-motion";
 import { fitHall } from "./int-hall-fit";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { LAB_STACKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 
 interface IntHall3DProps {
@@ -27,6 +28,8 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const INT_HALL3_D_STAGE = { height: STAGE_H, fov: 40, backgroundColor: BACKDROP, cameraPosition: [0, 5, 5], lookAt: [0, 0, 0] } as const;
+
 /** The auction hall in 3D: hover a box to light it, click it to list its slips; drag to turn the hall a little. */
 export function IntHall3D({ max, words, view, hint, onPick }: IntHall3DProps) {
   const orbitRef = useRef(initialOrbit());
@@ -34,8 +37,12 @@ export function IntHall3D({ max, words, view, hint, onPick }: IntHall3DProps) {
   const hoverRef = useRef<number | null>(null);
   const viewRef = useRef<HallView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -46,7 +53,9 @@ export function IntHall3D({ max, words, view, hint, onPick }: IntHall3DProps) {
         targets: map(rigRef.current.boxes, "hit"),
         state: orbitRef.current,
         readKey: ({ userData: { balance } }: THREE.Object3D) => (typeof balance === "number" ? balance : null),
-        onHover: (key) => { hoverRef.current = key; },
+        onHover: (key) => {
+          hoverRef.current = key;
+        },
         onPick: (key) => onPickRef.current(key),
       });
       return () => {
@@ -55,7 +64,7 @@ export function IntHall3D({ max, words, view, hint, onPick }: IntHall3DProps) {
       };
     },
     // New words or a new range rebuild the hall; the slips and the clicked box are read from a ref each frame.
-    [max, words]
+    [max, words],
   );
 
   const handleFrame = useCallback(({ root, camera, domElement }: ThreeStageContext, elapsed: number) => {
@@ -72,18 +81,9 @@ export function IntHall3D({ max, words, view, hint, onPick }: IntHall3DProps) {
   }, []);
 
   return (
-    <div className="space-y-2">
+    <div className={LAB_STACKS.regular}>
       <div className={lab.stageFrame()}>
-        <ThreeStageCanvas
-          height={STAGE_H}
-          fov={40}
-          backgroundColor={BACKDROP}
-          cameraPosition={[0, 5, 5]}
-          lookAt={[0, 0, 0]}
-          deps={[max, words]}
-          onSetup={handleSetup}
-          onFrame={handleFrame}
-        />
+        <ThreeStageCanvas {...INT_HALL3_D_STAGE} deps={[max, words]} onSetup={handleSetup} onFrame={handleFrame} />
       </div>
       {/* The caption sits under the stage, so it never covers a tag on it. */}
       <span className={lab.stageCaption()}>{hint}</span>

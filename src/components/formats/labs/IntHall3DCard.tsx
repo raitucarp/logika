@@ -3,15 +3,25 @@
 import React, { useMemo } from "react";
 import { Archive, RotateCcw } from "lucide-react";
 import type { IntHallConfig } from "@/data/schema/integers-lab";
-import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { LabAction } from "./LabAction";
+import { LegendItem } from "./LegendItem";
+import { RichLine } from "./RichLine";
 import { fill } from "./inv-math";
 import { pairText } from "./int-math";
 import { IntHall3D } from "./IntHall3D";
 import { ZigStepper } from "./ZigStepper";
 import { useIntHall } from "./use-int-hall";
-import { lab } from "./lab.styles";
+import { LabCard } from "./LabCard";
+import { LAB_BUTTONS, LAB_TONES } from "./lab-looks";
 import { int } from "./IntegersLabs.styles";
+
+const INT_HALL3_D_CARD = {
+  goldStep: { className: int.step({ tone: "gold" }) },
+  okVerdict: { className: int.verdict({ ok: true }) },
+  inSwatch: { className: int.swatch({ kind: "in" }) },
+  outSwatch: { className: int.swatch({ kind: "out" }) },
+  boxSwatch: { className: int.swatch({ kind: "box" }) },
+} as const;
 
 /**
  * Lab 3 · the auction hall in 3D: Wahyu lays each boat's slip on the table, its crates in and out stacked beside
@@ -22,49 +32,37 @@ export function IntHall3DCard({ config }: { readonly config: IntHallConfig }) {
   const st = useIntHall(config);
   const words = useMemo(
     () => ({ stageIn: config.stageIn, stageOut: config.stageOut, sumi: config.stageSumi, wahyu: config.stageWahyu }),
-    [config.stageIn, config.stageOut, config.stageSumi, config.stageWahyu]
+    [config.stageIn, config.stageOut, config.stageSumi, config.stageWahyu],
   );
 
   const changeIn = (v: number) => st.setField("masuk", v);
   const changeOut = (v: number) => st.setField("keluar", v);
-  const filedNote = st.filedLine ? <p className={int.step({ tone: "gold" })}><RichMathText text={st.filedLine} /></p> : null;
-  const pickedNote = st.pickedLine ? <p className={int.verdict({ ok: true })}><RichMathText text={st.pickedLine} /></p> : null;
-  const doneNote = st.isDone ? <p className={int.note()}><RichMathText text={config.doneLine} /></p> : null;
+  const filedNote = st.filedLine ? <RichLine className={INT_HALL3_D_CARD.goldStep.className} text={st.filedLine} /> : null;
+  const pickedNote = st.pickedLine ? <RichLine className={INT_HALL3_D_CARD.okVerdict.className} text={st.pickedLine} /> : null;
+  const doneNote = st.isDone ? <RichLine className={int.note()} text={config.doneLine} /> : null;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "gold" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
+    <LabCard tone={LAB_TONES.gold} heading={config}>
       <div className={int.row()}>
         <ZigStepper label={config.masukLabel} value={st.current.masuk} max={config.max} onChange={changeIn} />
         <ZigStepper label={config.keluarLabel} value={st.current.keluar} max={config.max} onChange={changeOut} />
-        <button type="button" onClick={st.file} className={lab.toggle({ active: true })}>
-          <Archive className="mr-1 inline h-3.5 w-3.5" />{config.fileLabel}
-        </button>
-        <button type="button" onClick={st.reset} className={lab.toggle({ outlined: true })}>
-          <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{config.resetLabel}
-        </button>
+        <LabAction icon={Archive} label={config.fileLabel} onClick={st.file} className={LAB_BUTTONS.main} />
+        <LabAction icon={RotateCcw} label={config.resetLabel} onClick={st.reset} />
       </div>
 
       <IntHall3D max={config.max} words={words} view={st.view} hint={config.stageHint} onPick={st.pick} />
 
       <div className={int.legend()}>
-        <span className={int.legendItem()}><span className={int.swatch({ kind: "in" })} />{config.legendIn}</span>
-        <span className={int.legendItem()}><span className={int.swatch({ kind: "out" })} />{config.legendOut}</span>
-        <span className={int.legendItem()}><span className={int.swatch({ kind: "box" })} />{config.legendBox}</span>
+        <LegendItem className={int.legendItem()} swatch={INT_HALL3_D_CARD.inSwatch.className} label={config.legendIn} />
+        <LegendItem className={int.legendItem()} swatch={INT_HALL3_D_CARD.outSwatch.className} label={config.legendOut} />
+        <LegendItem className={int.legendItem()} swatch={INT_HALL3_D_CARD.boxSwatch.className} label={config.legendBox} />
       </div>
 
       <div className={int.panel()}>
-        <p className={int.step()}>
-          <RichMathText text={fill(config.tableLine, { boat: st.current.boat, pair: pairText(st.current) })} />
-        </p>
+        <RichLine className={int.step()} text={fill(config.tableLine, { boat: st.current.boat, pair: pairText(st.current) })} />
         {filedNote}
         {pickedNote}
         {doneNote}
       </div>
-    </section>
+    </LabCard>
   );
 }

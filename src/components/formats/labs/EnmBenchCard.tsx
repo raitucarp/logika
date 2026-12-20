@@ -5,12 +5,17 @@ import { find, map, range } from "lodash-es";
 import type { EnmAnswersCopy, EnmBenchConfig, EnmNames, EnmRule, EnmTarget } from "@/data/schema/enumeration-lab";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { EnmDoorStrip } from "./EnmDoorStrip";
 import { EnmBenchChecks } from "./EnmBenchChecks";
 import { answerFor, doorViews } from "./enm-answer";
 import { readOrder } from "./enm-check-math";
 import { listTex, listTokens } from "./enm-math";
+import { LabCard } from "./LabCard";
+import { LAB_LOOKS, LAB_STACKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { enm } from "./EnumerationLabs.styles";
 
@@ -21,6 +26,8 @@ interface EnmBenchCardProps {
   readonly answers: EnmAnswersCopy;
   readonly names: EnmNames;
 }
+
+const ENM_BENCH_CARD_RULE = { display: true } as const;
 
 /** Lab 1 · the calling-order bench: pick a rule and a set of families, see the doors light up, and ask at which turn a door is called. */
 export function EnmBenchCard({ config, rules, targets, answers, names }: EnmBenchCardProps) {
@@ -39,62 +46,51 @@ export function EnmBenchCard({ config, rules, targets, answers, names }: EnmBenc
   const ruleButtons = map(rules, ({ id, label }) => {
     const chooseRule = () => setRuleId(id);
     return (
-      <button key={id} type="button" onClick={chooseRule} className={lab.toggle({ active: id === rule.id })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseRule} className={lab.toggle({ active: id === rule.id })}>
         <RichMathText text={label} />
       </button>
     );
   });
   const targetButtons = map(targets, ({ id, label }) => {
     const chooseTarget = () => setTargetId(id);
+    const targetButtonClassName = lab.toggle({ active: id === target.id, outlined: true });
     return (
-      <button key={id} type="button" onClick={chooseTarget} className={lab.toggle({ active: id === target.id, outlined: true })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseTarget} className={targetButtonClassName}>
         <RichMathText text={label} />
       </button>
     );
   });
+  const ruleTex = `${rule.tex} \\qquad ${set} = ${target.tex}`;
+  const firstTermsTex = `${fn}(1), ${fn}(2), ${fn}(3), \\dots \\;=\\; ${listTex(listTokens(rule.id, config.listLength))}`;
+  const answerBoxClassName = enm.answer({ tone: answer?.tone ?? "idle" });
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className={enm.row()}>
-        <span className={lab.label()}>{config.rulesLabel}</span>
+    <LabCard tone={LAB_TONES.primary} heading={config}>
+      <LabelledRow className={enm.row()} label={config.rulesLabel}>
         {ruleButtons}
-      </div>
-      <div className={enm.row()}>
-        <span className={lab.label()}>{config.targetsLabel}</span>
+      </LabelledRow>
+      <LabelledRow className={enm.row()} label={config.targetsLabel}>
         {targetButtons}
-      </div>
+      </LabelledRow>
 
       <div className={enm.rule()}>
-        <MathTex tex={`${rule.tex} \\qquad ${set} = ${target.tex}`} display />
+        <MathTex tex={ruleTex} {...ENM_BENCH_CARD_RULE} />
       </div>
-      <p className={enm.note()}><RichMathText text={rule.note} /></p>
+      <RichLine className={enm.note()} text={rule.note} />
 
-      <div className="space-y-2">
-        <span className={lab.label({ size: "xs", caps: true })}>{config.listLabel}</span>
-        <div className={enm.rule()}>
-          <MathTex tex={`${fn}(1), ${fn}(2), ${fn}(3), \\dots \\;=\\; ${listTex(listTokens(rule.id, config.listLength))}`} />
-        </div>
-      </div>
+      <LabelledRow className={LAB_STACKS.regular} label={config.listLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+        <FormulaBox className={enm.rule()} tex={firstTermsTex} />
+      </LabelledRow>
 
-      <div className="space-y-2">
-        <span className={lab.label({ size: "xs", caps: true })}>{config.stripLabel}</span>
+      <LabelledRow className={LAB_STACKS.regular} label={config.stripLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
         <EnmDoorStrip doors={doors} picked={picked} stairLabel={answers.stairLabel} onPick={setPicked} />
-      </div>
+      </LabelledRow>
 
       <div className={enm.layout()}>
-        <div className="space-y-2">
-          <span className={lab.label({ size: "xs", caps: true })}>{config.askLabel}</span>
-          <p className={enm.answer({ tone: answer?.tone ?? "idle" })}>
-            <RichMathText text={answer?.text ?? answers.idle} />
-          </p>
-        </div>
+        <LabelledRow className={LAB_STACKS.regular} label={config.askLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+          <RichLine className={answerBoxClassName} text={answer?.text ?? answers.idle} />
+        </LabelledRow>
         <EnmBenchChecks copy={config.checks} reading={reading} />
       </div>
-    </section>
+    </LabCard>
   );
 }

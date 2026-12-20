@@ -5,8 +5,10 @@ import { map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { RlnSquaresConfig } from "@/data/schema/real-line-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { fill, parity, squareSlots, squares, type Squares } from "./rln-math";
-import { lab } from "./lab.styles";
+import { LAB_LOOKS, LAB_STACKS } from "./lab-looks";
 import { rln } from "./RealLineLabs.styles";
 
 interface RlnSquaresReadoutProps {
@@ -21,9 +23,18 @@ export function RlnSquaresReadout({ config, picture, trail, at }: RlnSquaresRead
   const slots = squareSlots(picture);
   const line = (template: string) => fill(template, slots);
   const verdict = match(picture)
-    .when(({ isFitting }) => !isFitting, () => ({ text: config.tooBigLine, tone: "warn" as const }))
-    .when(({ isOverlapping }) => !isOverlapping, () => ({ text: config.apartLine, tone: "warn" as const }))
-    .when(({ gap }) => Math.abs(gap) === 1, () => ({ text: config.nearMissLine, tone: "bound" as const }))
+    .when(
+      ({ isFitting }) => !isFitting,
+      () => ({ text: config.tooBigLine, tone: "warn" as const }),
+    )
+    .when(
+      ({ isOverlapping }) => !isOverlapping,
+      () => ({ text: config.apartLine, tone: "warn" as const }),
+    )
+    .when(
+      ({ gap }) => Math.abs(gap) === 1,
+      () => ({ text: config.nearMissLine, tone: "bound" as const }),
+    )
     .otherwise(() => ({ text: config.offLine, tone: "plain" as const }));
   const par = parity(picture.m);
   const last = trail[trail.length - 1];
@@ -38,12 +49,15 @@ export function RlnSquaresReadout({ config, picture, trail, at }: RlnSquaresRead
       <RichMathText text={line(config.identityLine)} />
     </>
   ) : null;
-  const trailItems = map(trail, ({ m, n }, i) => (
-    <span key={`${m}-${n}`} className={rln.trailItem({ now: i === at })}>
-      <RichMathText text={fill(config.trailRow, squareSlots(squares(m, n)))} />
-    </span>
-  ));
-  const trailEnd = last ? <p className={rln.note()}><RichMathText text={fill(config.trailEnd, squareSlots(squares(last.m, last.n)))} /></p> : null;
+  const trailItems = map(trail, ({ m, n }, i) => {
+    const trailKey = `${m}-${n}`;
+    return (
+      <span key={trailKey} className={rln.trailItem({ now: i === at })}>
+        <RichMathText text={fill(config.trailRow, squareSlots(squares(m, n)))} />
+      </span>
+    );
+  });
+  const trailEnd = last ? <RichLine className={rln.note()} text={fill(config.trailEnd, squareSlots(squares(last.m, last.n)))} /> : null;
   const parityText = fill(par.isOdd ? config.parityOdd : config.parityEven, { ...slots, r: par.r, rr2: par.rr2 });
   return (
     <div className={rln.panel()}>
@@ -53,21 +67,17 @@ export function RlnSquaresReadout({ config, picture, trail, at }: RlnSquaresRead
         <RichMathText text={line(config.panelsLine)} />
         {overlapNote}
       </p>
-      <p className={rln.step({ tone: verdict.tone })}><RichMathText text={line(verdict.text)} /></p>
-      <p className={rln.verdict()}><RichMathText text={config.exactNote} /></p>
+      <RichLine className={rln.step({ tone: verdict.tone })} text={line(verdict.text)} />
+      <RichLine className={rln.verdict()} text={config.exactNote} />
 
-      <div className="space-y-2">
-        <span className={lab.label({ size: "xs", caps: true })}>{config.trailTitle}</span>
-        <div className={rln.trail()}>
-          {trailItems}
-        </div>
+      <LabelledRow className={LAB_STACKS.regular} label={config.trailTitle} labelClassName={LAB_LOOKS.smallCapsLabel}>
+        <div className={rln.trail()}>{trailItems}</div>
         {trailEnd}
-      </div>
+      </LabelledRow>
 
-      <div className="space-y-2">
-        <span className={lab.label({ size: "xs", caps: true })}>{config.parityTitle}</span>
-        <p className={rln.note()}><RichMathText text={parityText} /></p>
-      </div>
+      <LabelledRow className={LAB_STACKS.regular} label={config.parityTitle} labelClassName={LAB_LOOKS.smallCapsLabel}>
+        <RichLine className={rln.note()} text={parityText} />
+      </LabelledRow>
     </div>
   );
 }

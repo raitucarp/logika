@@ -2,16 +2,47 @@
 
 import React from "react";
 import type { PaiBenchConfig, PaiNames } from "@/data/schema/pairing-lab";
-import { MathTex } from "@/components/MathTex";
-import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
 import { PaiDrawerGrid } from "./PaiDrawerGrid";
 import { PaiEncodePanel } from "./PaiEncodePanel";
 import { PaiDecodePanel } from "./PaiDecodePanel";
 import { decodeLabel, decodeTone, encodeLabel, encodeTone } from "./pai-tones";
-import { usePaiBench } from "./use-pai-bench";
+import { usePaiBench, type PaiBenchState } from "./use-pai-bench";
+import { LabCard } from "./LabCard";
+import { LAB_LOOKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { pai } from "./PairingLabs.styles";
+
+interface DirectionTabsProps {
+  readonly state: PaiBenchState;
+  readonly config: PaiBenchConfig;
+  readonly showEncode: () => void;
+  readonly isEncoding: boolean;
+  readonly showDecode: () => void;
+  readonly bench: ReturnType<typeof usePaiBench>;
+}
+
+/** From drawer to code, or from code to drawer. */
+function DirectionTabs({ state, config, showEncode, isEncoding, showDecode, bench }: DirectionTabsProps) {
+  const showAllLabel = state.shouldShowAll ? config.hideAllLabel : config.showAllLabel;
+  const allButtonClassName = lab.toggle({ active: state.shouldShowAll, outlined: true });
+  return (
+    <div className={pai.row()}>
+      <div className={lab.segment()}>
+        <button type={BUTTON_TYPE} onClick={showEncode} className={lab.segmentItem({ active: isEncoding })}>
+          {config.encodeLabel}
+        </button>
+        <button type={BUTTON_TYPE} onClick={showDecode} className={lab.segmentItem({ active: !isEncoding })}>
+          {config.decodeLabel}
+        </button>
+      </div>
+      <button type={BUTTON_TYPE} onClick={bench.toggleAll} className={allButtonClassName}>
+        {showAllLabel}
+      </button>
+    </div>
+  );
+}
 
 /**
  * Lab 1 · Engkong Liong's ledger bench. Encoding: pick a drawer ⟨n, m⟩, read its aisle n + m, the
@@ -26,32 +57,26 @@ export function PaiBenchCard({ config, names }: { readonly config: PaiBenchConfi
 
   const showEncode = () => bench.setMode("encode");
   const showDecode = () => bench.setMode("decode");
-  const showAllLabel = state.shouldShowAll ? config.hideAllLabel : config.showAllLabel;
+
   const drawerTone = isEncoding ? encodeTone(state.target, state.count) : decodeTone(decoded);
   const drawerLabel = isEncoding ? encodeLabel(state.target, state.count, state.shouldShowAll) : decodeLabel(decoded, state.shouldShowAll);
   const modePanel = isEncoding ? (
-    <PaiEncodePanel config={config} names={names} target={state.target} count={state.count} limit={bench.countLimit} onCount={bench.setCount} />
+    <PaiEncodePanel
+      config={config}
+      names={names}
+      target={state.target}
+      count={state.count}
+      limit={bench.countLimit}
+      onCount={bench.setCount}
+    />
   ) : (
     <PaiDecodePanel config={config} names={names} code={state.code} onCode={bench.setCode} />
   );
-  return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "secondary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
 
-      <div className={pai.row()}>
-        <div className={lab.segment()}>
-          <button type="button" onClick={showEncode} className={lab.segmentItem({ active: isEncoding })}>{config.encodeLabel}</button>
-          <button type="button" onClick={showDecode} className={lab.segmentItem({ active: !isEncoding })}>{config.decodeLabel}</button>
-        </div>
-        <button type="button" onClick={bench.toggleAll} className={lab.toggle({ active: state.shouldShowAll, outlined: true })}>
-          {showAllLabel}
-        </button>
-      </div>
-      <div className={pai.texBox()}><MathTex tex={names.formulaTex} /></div>
+  return (
+    <LabCard tone={LAB_TONES.secondary} heading={config}>
+      <DirectionTabs state={state} config={config} showEncode={showEncode} isEncoding={isEncoding} showDecode={showDecode} bench={bench} />
+      <FormulaBox className={pai.texBox()} tex={names.formulaTex} />
 
       <div className={pai.layout()}>
         <div className={pai.panel()}>
@@ -64,12 +89,10 @@ export function PaiBenchCard({ config, names }: { readonly config: PaiBenchConfi
             onPick={bench.pick}
             lit={focus}
           />
-          <p className={lab.label({ className: "text-center" })}>{config.pickHint}</p>
+          <p className={LAB_LOOKS.centredLabel}>{config.pickHint}</p>
         </div>
-        <div className={pai.panel()}>
-          {modePanel}
-        </div>
+        <div className={pai.panel()}>{modePanel}</div>
       </div>
-    </section>
+    </LabCard>
   );
 }

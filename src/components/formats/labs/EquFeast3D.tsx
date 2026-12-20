@@ -8,6 +8,7 @@ import { buildFeastScene, type FeastRig, type FeastSpec } from "./equ-feast-scen
 import { stepFeast, type FeastView } from "./equ-feast-motion";
 import { VIEW_DIR, fitFeast } from "./equ-feast-fit";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface EquFeast3DProps {
@@ -26,6 +27,14 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const EQU_FEAST3_D_STAGE = {
+  height: STAGE_H,
+  fov: FOV,
+  backgroundColor: "#f3e6cc",
+  cameraPosition: [0, VIEW_DIR.y * 8, VIEW_DIR.z * 8],
+  lookAt: [0, 0, 0],
+} as const;
+
 /** The begibung in 3D: diners round two dulang, Inaq Sinah laying one plate by each; hover or click a diner. */
 export function EquFeast3D({ spec, view, hint, tag, onPick }: EquFeast3DProps) {
   const orbitRef = useRef(initialOrbit());
@@ -33,8 +42,12 @@ export function EquFeast3D({ spec, view, hint, tag, onPick }: EquFeast3DProps) {
   const viewRef = useRef(view);
   const hoverRef = useRef<number | null>(null);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
   const sig = `${spec.isEndless}|${spec.diners}|${spec.plates}|${join(spec.before, ",")}|${join(spec.after, ",")}`;
 
   const handleSetup = useCallback(
@@ -46,7 +59,9 @@ export function EquFeast3D({ spec, view, hint, tag, onPick }: EquFeast3DProps) {
         targets: map(rigRef.current.diners, "hit"),
         state: orbitRef.current,
         readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null),
-        onHover: (key) => { hoverRef.current = key; },
+        onHover: (key) => {
+          hoverRef.current = key;
+        },
         onPick: (key) => onPickRef.current(key),
       });
       return () => {
@@ -56,7 +71,7 @@ export function EquFeast3D({ spec, view, hint, tag, onPick }: EquFeast3DProps) {
       };
     },
     // Laying plates and picking are read from refs each frame; only a new seating rebuilds the feast.
-    [spec]
+    [spec],
   );
 
   const handleFrame = useCallback(({ root, camera, domElement }: ThreeStageContext, elapsed: number) => {
@@ -68,23 +83,11 @@ export function EquFeast3D({ spec, view, hint, tag, onPick }: EquFeast3DProps) {
     stepFeast(rig, { ...viewRef.current, hovered: hoverRef.current }, elapsed);
     if (rig) fitFeast(rig, root, camera, domElement.clientWidth, domElement.clientHeight);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={STAGE_H}
-        fov={FOV}
-        backgroundColor="#f3e6cc"
-        cameraPosition={[0, VIEW_DIR.y * 8, VIEW_DIR.z * 8]}
-        lookAt={[0, 0, 0]}
-        deps={[sig]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...EQU_FEAST3_D_STAGE} deps={[sig]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

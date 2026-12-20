@@ -8,6 +8,7 @@ import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/Thr
 import { buildMillScene, type MillRig } from "./fnb-mill-scene";
 import { stepMill, type MillView } from "./fnb-mill-motion";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface FnbMill3DProps {
@@ -25,14 +26,26 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const FNB_MILL3_D_STAGE = {
+  height: 400,
+  fov: 42,
+  backgroundColor: "#24423f",
+  cameraPosition: [0, 3.1, 6.4],
+  lookAt: [0, 0.55, 0],
+} as const;
+
 /** The rice mill in 3D: sacks on the loft, bakul on the floor, bamboo chutes between, the kincir turning by the river. */
 export function FnbMill3D({ domain, codomain, view, hint, tag, onPick }: FnbMill3DProps) {
   const orbitRef = useRef(initialOrbit());
   const rigRef = useRef<MillRig | null>(null);
   const viewRef = useRef<MillView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const sig = `${join(map(domain, "id"), ",")}|${join(map(codomain, "id"), ",")}`;
 
@@ -55,7 +68,7 @@ export function FnbMill3D({ domain, codomain, view, hint, tag, onPick }: FnbMill
       };
     },
     // Chutes, runs and the picked sack are read from a ref every frame, so only new sets rebuild the mill.
-    [domain, codomain]
+    [domain, codomain],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -63,23 +76,11 @@ export function FnbMill3D({ domain, codomain, view, hint, tag, onPick }: FnbMill
     root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
     stepMill(rigRef.current, viewRef.current, elapsed);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={400}
-        fov={42}
-        backgroundColor="#24423f"
-        cameraPosition={[0, 3.1, 6.4]}
-        lookAt={[0, 0.55, 0]}
-        deps={[sig]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...FNB_MILL3_D_STAGE} deps={[sig]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

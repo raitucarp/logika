@@ -1,12 +1,10 @@
 import React from "react";
 import type { VariantProps } from "class-variance-authority";
 import { RichMathText } from "@/components/RichMathText";
-import { text } from "@/components/ui/recipes";
 import { lab } from "./lab.styles";
+import { LAB_LOOKS } from "./lab-looks";
 
-const HINT_CLASS_NAME = text({ leading: "none", className: "mt-1" });
-
-interface LabHeadingProps extends Pick<VariantProps<typeof lab.eyebrow>, "tone"> {
+export interface LabHeadingProps extends Pick<VariantProps<typeof lab.eyebrow>, "tone"> {
   readonly eyebrow: string;
   readonly title: string;
   readonly hint: string;
@@ -17,8 +15,12 @@ export function LabHeading({ tone, eyebrow, title, hint }: LabHeadingProps) {
   return (
     <div>
       <span className={lab.eyebrow({ tone })}>{eyebrow}</span>
-      <h2 className={lab.title()}><RichMathText text={title} /></h2>
-      <p className={HINT_CLASS_NAME}><RichMathText text={hint} /></p>
+      <h2 className={lab.title()}>
+        <RichMathText text={title} />
+      </h2>
+      <p className={LAB_LOOKS.hint}>
+        <RichMathText text={hint} />
+      </p>
     </div>
   );
 }

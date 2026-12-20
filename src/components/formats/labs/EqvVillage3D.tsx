@@ -26,6 +26,14 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const EQV_VILLAGE3_D_STAGE = {
+  height: 380,
+  fov: 40,
+  backgroundColor: "#121a26",
+  cameraPosition: [0, 5.2, 7.4],
+  lookAt: [0, 0.3, 0],
+} as const;
+
 /** The kin village in 3D: click a house to light up its set; gathered houses stand on their kin mats. */
 export function EqvVillage3D({ houses, classes, lit, focus, isGathered, hint, onPick }: EqvVillage3DProps) {
   const orbitRef = useRef(initialOrbit());
@@ -35,9 +43,16 @@ export function EqvVillage3D({ houses, classes, lit, focus, isGathered, hint, on
   useEffect(() => {
     frameRef.current = { ...frameRef.current, isGathered, lit: lit ? new Set(lit) : null, focus };
   }, [isGathered, lit, focus]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
-  const classKey = classes ? join(map(classes, (c) => join(c, "")), "|") : "none";
+  const classKey = classes
+    ? join(
+        map(classes, (c) => join(c, "")),
+        "|",
+      )
+    : "none";
   const houseKey = join(map(houses, "id"), "");
 
   const handleSetup = useCallback(
@@ -50,7 +65,9 @@ export function EqvVillage3D({ houses, classes, lit, focus, isGathered, hint, on
         targets: flatMap(rig.houses, "hits"),
         state: orbitRef.current,
         readKey: ({ userData: { houseId } }) => (typeof houseId === "string" ? houseId : null),
-        onHover: (id) => { frameRef.current = { ...frameRef.current, hovered: id }; },
+        onHover: (id) => {
+          frameRef.current = { ...frameRef.current, hovered: id };
+        },
         onPick: (id) => onPickRef.current(id),
       });
       return () => {
@@ -58,7 +75,7 @@ export function EqvVillage3D({ houses, classes, lit, focus, isGathered, hint, on
         rigRef.current = null;
       };
     },
-    [houses, classes]
+    [houses, classes],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -70,16 +87,7 @@ export function EqvVillage3D({ houses, classes, lit, focus, isGathered, hint, on
 
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={380}
-        fov={40}
-        backgroundColor="#121a26"
-        cameraPosition={[0, 5.2, 7.4]}
-        lookAt={[0, 0.3, 0]}
-        deps={[classKey, houseKey]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...EQV_VILLAGE3_D_STAGE} deps={[classKey, houseKey]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
       </div>

@@ -4,6 +4,7 @@ import React from "react";
 import { map, range } from "lodash-es";
 import type { CntTableConfig } from "@/data/schema/cantor-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { RichLine } from "./RichLine";
 import { fill } from "./inv-math";
 import { differences, groupTex, placesTex, type Grid, type Members } from "./cnt-math";
 import { cnt } from "./CantorLabs.styles";
@@ -19,6 +20,13 @@ interface CntTableReadoutProps {
   readonly isSelfListed: boolean;
 }
 
+const CNT_TABLE_READOUT = {
+  okStep: { className: cnt.step({ tone: "ok" }) },
+  goldStep: { className: cnt.step({ tone: "gold" }) },
+  warnStep: { className: cnt.step({ tone: "warn" }) },
+  okVerdict: { className: cnt.verdict({ ok: true }) },
+} as const;
+
 /** What the sheet says: each decided house of the list nobody holds, the finished list, a compared row, and the count 2ⁿ against n. */
 export function CntTableReadout({ config, shorts, grid, bar, built, compare, held, isSelfListed }: CntTableReadoutProps) {
   const n = grid.length;
@@ -33,10 +41,12 @@ export function CntTableReadout({ config, shorts, grid, bar, built, compare, hel
   const countCards = map(counts, ({ label, tone, num }) => (
     <div key={label} className={cnt.count()}>
       <span className={cnt.countNum({ tone })}>{num}</span>
-      <span className={cnt.countLabel()}><RichMathText text={label} /></span>
+      <span className={cnt.countLabel()}>
+        <RichMathText text={label} />
+      </span>
     </div>
   ));
-  const selfNote = isSelfListed ? <p className={cnt.step({ tone: "ok" })}><RichMathText text={config.selfNote} /></p> : null;
+  const selfNote = isSelfListed ? <RichLine className={CNT_TABLE_READOUT.okStep.className} text={config.selfNote} /> : null;
   const stepItems = map(range(Math.min(built, n)), (y) => {
     const stepClassName = cnt.step({ tone: bar[y] ? "warn" : "plain" });
     const stepText = fill(bar[y] ? config.outsiderStep : config.memberStep, { x: shorts[y] });
@@ -46,18 +56,16 @@ export function CntTableReadout({ config, shorts, grid, bar, built, compare, hel
       </li>
     );
   });
-  const buildBody = built === 0 ? (
-    <p className={cnt.note()}><RichMathText text={config.buildHint} /></p>
-  ) : (
-    <ul className={cnt.steps()}>
-      {stepItems}
-    </ul>
-  );
-  const builtLine = isDone ? <p className={cnt.step({ tone: "gold" })}><RichMathText text={fill(config.builtLine, { bar: barTex, free: lists - held })} /></p> : null;
-  const compareHint = isDone && compare === null ? <p className={cnt.note()}><RichMathText text={config.compareHint} /></p> : null;
-  const differLine = isDone && compare !== null ? (
-    <p className={cnt.step({ tone: "warn" })}>
-      <RichMathText
+  const buildBody =
+    built === 0 ? <RichLine className={cnt.note()} text={config.buildHint} /> : <ul className={cnt.steps()}>{stepItems}</ul>;
+  const builtLine = isDone ? (
+    <RichLine className={CNT_TABLE_READOUT.goldStep.className} text={fill(config.builtLine, { bar: barTex, free: lists - held })} />
+  ) : null;
+  const compareHint = isDone && compare === null ? <RichLine className={cnt.note()} text={config.compareHint} /> : null;
+  const differLine =
+    isDone && compare !== null ? (
+      <RichLine
+        className={CNT_TABLE_READOUT.warnStep.className}
         text={fill(config.differLine, {
           x: shorts[compare],
           list: groupTex(shorts, grid[compare]),
@@ -65,14 +73,11 @@ export function CntTableReadout({ config, shorts, grid, bar, built, compare, hel
           places: placesTex(shorts, differences(grid, compare, bar)),
         })}
       />
-    </p>
-  ) : null;
-  const conclusionLine = isDone ? <p className={cnt.verdict({ ok: true })}><RichMathText text={config.conclusion} /></p> : null;
+    ) : null;
+  const conclusionLine = isDone ? <RichLine className={CNT_TABLE_READOUT.okVerdict.className} text={config.conclusion} /> : null;
   return (
     <div className={cnt.panel()}>
-      <div className={cnt.counter()}>
-        {countCards}
-      </div>
+      <div className={cnt.counter()}>{countCards}</div>
       {selfNote}
       {buildBody}
       {builtLine}

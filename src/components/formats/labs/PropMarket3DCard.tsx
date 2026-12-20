@@ -10,12 +10,15 @@ import type {
   RelationPropertyId,
 } from "@/data/schema/properties-lab";
 import { MathTex } from "@/components/MathTex";
-import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { PropMarket3D } from "./PropMarket3D";
 import { PropBadgePanel } from "./PropBadgePanel";
 import { badgeReport } from "./prop-relation-math";
 import { focusFor, relationTex } from "./prop-witness";
+import { LabCard } from "./LabCard";
+import { LAB_LOOKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 
@@ -39,33 +42,27 @@ export function PropMarket3DCard({ config, stalls, badges, copy }: PropMarket3DC
 
   const relationButtons = map(config.relations, ({ id, label }) => {
     const chooseRelation = () => setRelationId(id);
+    const relationButtonClassName = lab.toggle({ active: id === relation.id, shape: "pill" });
     return (
-      <button key={id} type="button" onClick={chooseRelation} className={lab.toggle({ active: id === relation.id, shape: "pill" })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseRelation} className={relationButtonClassName}>
         {label}
       </button>
     );
   });
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className={prop.row()}>
-        <span className={lab.label()}>{config.relationsLabel}</span>
+    <LabCard tone={LAB_TONES.primary} heading={config}>
+      <LabelledRow className={prop.row()} label={config.relationsLabel}>
         {relationButtons}
-      </div>
-      <p className={prop.note()}><RichMathText text={relation.note} /></p>
+      </LabelledRow>
+      <RichLine className={prop.note()} text={relation.note} />
 
       <PropMarket3D stalls={stalls} rel={relation.arrows} focus={focus} hint={config.stageHint} inspectPrefix={config.inspectPrefix} />
 
-      <div className={prop.relationBox()}>
-        <span className={lab.label({ size: "xs", caps: true })}>{copy.relationLabel}</span>{" "}
+      <LabelledRow className={prop.relationBox()} label={copy.relationLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+        {" "}
         <MathTex tex={relationTex(relation.arrows)} />
-      </div>
+      </LabelledRow>
       <PropBadgePanel badges={badges} verdicts={verdicts} copy={copy} focused={focused} onFocus={setFocused} />
-    </section>
+    </LabCard>
   );
 }

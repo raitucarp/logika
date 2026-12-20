@@ -4,16 +4,21 @@ import React, { useMemo, useState } from "react";
 import { filter, map, split } from "lodash-es";
 import { match } from "ts-pattern";
 import type { FnbMillConfig, FnbVerdictCopy } from "@/data/schema/function-basics-lab";
-import { MathTex } from "@/components/MathTex";
-import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { FnbMill3D } from "./FnbMill3D";
 import { FnbVerdictPanel } from "./FnbVerdictPanel";
 import { arrowsTex, fillSlots, nameOf, namesOf } from "./fnb-function-math";
 import { useFnbMapping } from "./use-fnb-mapping";
+import { LabCard } from "./LabCard";
+import { LAB_BUTTONS, LAB_LOOKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 import { fnb } from "./FunctionBasicsLabs.styles";
+
+const FNB_MILL3_D_CARD_RUN_BUTTON = { type: BUTTON_TYPE, className: lab.toggle({ active: true, shape: "block" }) } as const;
 
 /** Lab 3: the kincir mill in 3D. Lay chutes from sacks to bakul, then let the sacks roll: a split sack jams the wheel. */
 export function FnbMill3DCard({ config, verdict }: { readonly config: FnbMillConfig; readonly verdict: FnbVerdictCopy }) {
@@ -39,65 +44,57 @@ export function FnbMill3DCard({ config, verdict }: { readonly config: FnbMillCon
     .with("idle", () => [config.idleNote])
     .with("done", () => [config.doneNote])
     .with("trouble", () => [
-      ...map(filter(report.args, { status: "many" }), ({ id, values }) => fillSlots(config.jamNote, { x: nameOf(preset.domain, id), values: namesOf(preset.codomain, values) })),
+      ...map(filter(report.args, { status: "many" }), ({ id, values }) =>
+        fillSlots(config.jamNote, { x: nameOf(preset.domain, id), values: namesOf(preset.codomain, values) }),
+      ),
       ...map(report.missing, (id) => fillSlots(config.strandedNote, { x: nameOf(preset.domain, id) })),
     ])
     .exhaustive();
-  const outcomeBox = match(phase).with("idle", () => prop.note()).with("done", () => prop.success()).with("trouble", () => prop.warn()).exhaustive();
+  const outcomeBox = match(phase)
+    .with("idle", () => prop.note())
+    .with("done", () => prop.success())
+    .with("trouble", () => prop.warn())
+    .exhaustive();
 
   const presetButtons = map(config.presets, ({ id, label }) => {
     const chooseThisPreset = () => m.choose(id);
+    const presetButtonClassName = lab.toggle({ active: id === m.presetId && !m.isEdited, shape: "pill" });
     return (
-      <button key={id} type="button" onClick={chooseThisPreset} className={lab.toggle({ active: id === m.presetId && !m.isEdited, shape: "pill" })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseThisPreset} className={presetButtonClassName}>
         {label}
       </button>
     );
   });
   const pickedTag = m.picked === null ? null : fillSlots(config.pickedTag, { x: nameOf(preset.domain, m.picked) });
   const runMill = () => setRun({ id: run.id + 1, sig });
-  const outcomeLines = map(outcome, (line) => <p key={line}><RichMathText text={line} /></p>);
+  const outcomeLines = map(outcome, (line) => <RichLine key={line} text={line} />);
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className={prop.row()}>
-        <span className={lab.label()}>{config.presetsLabel}</span>
+    <LabCard tone={LAB_TONES.primary} heading={config}>
+      <LabelledRow className={prop.row()} label={config.presetsLabel}>
         {presetButtons}
-        <button type="button" onClick={m.clear} className={lab.toggle({ shape: "pill", outlined: true })}>{config.clearLabel}</button>
-      </div>
-      <p className={prop.note()}><RichMathText text={preset.note} /></p>
+        <button type={BUTTON_TYPE} onClick={m.clear} className={LAB_BUTTONS.outlined}>
+          {config.clearLabel}
+        </button>
+      </LabelledRow>
+      <RichLine className={prop.note()} text={preset.note} />
 
-      <FnbMill3D
-        domain={preset.domain}
-        codomain={preset.codomain}
-        view={view}
-        hint={config.stageHint}
-        tag={pickedTag}
-        onPick={pick}
-      />
+      <FnbMill3D domain={preset.domain} codomain={preset.codomain} view={view} hint={config.stageHint} tag={pickedTag} onPick={pick} />
 
       <div className={prop.row()}>
-        <button type="button" onClick={runMill} className={lab.toggle({ active: true, shape: "block" })}>
+        <button {...FNB_MILL3_D_CARD_RUN_BUTTON} onClick={runMill}>
           {config.runLabel}
         </button>
       </div>
 
       <div className={prop.layout()}>
         <div className={prop.panel()}>
-          <div className={outcomeBox}>
-            {outcomeLines}
-          </div>
-          <div className={fnb.workCard()}>
-            <span className={lab.label({ size: "xs", caps: true })}>{config.chutesLabel}</span>
-            <div><MathTex tex={arrowsTex(m.arrows)} /></div>
-          </div>
+          <div className={outcomeBox}>{outcomeLines}</div>
+          <LabelledRow className={fnb.workCard()} label={config.chutesLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+            <FormulaBox tex={arrowsTex(m.arrows)} />
+          </LabelledRow>
         </div>
         <FnbVerdictPanel copy={verdict} mapping={preset} report={report} />
       </div>
-    </section>
+    </LabCard>
   );
 }

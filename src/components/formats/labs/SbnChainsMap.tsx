@@ -6,7 +6,10 @@ import { match } from "ts-pattern";
 import type { SbnPairPreset } from "@/data/schema/schroder-lab";
 import { childOf, type SbnChainKind, type SbnLink, type SbnNode, type SbnSide } from "./sbn-chains";
 import { keyOf, nameOf, slotOf, type Elem } from "./sbn-math";
+import { ARROWHEADS, ArrowheadMarker } from "./ArrowheadMarker";
+import { PICTURE_ROLE } from "./lab-looks";
 import { sbn } from "./SchroderLabs.styles";
+import { Y, R, SBN_CHAINS_MAP, ChainBoat } from "./SbnChainsMap-parts";
 
 interface SbnChainsMapProps {
   readonly pair: SbnPairPreset;
@@ -22,18 +25,13 @@ interface SbnChainsMapProps {
 }
 
 const SLOT = 58;
+
 const PAD = 14;
-const Y = { ternate: 34, tidore: 160 };
-const R = 17;
-const KIND_TONE: Record<SbnChainKind, string> = {
-  startTernate: "var(--accent-primary)",
-  startTidore: "var(--accent-secondary)",
-  cycle: "var(--accent-gold)",
-  endless: "var(--ink-muted)",
-};
+
 const LINK_TONE = { ternate: "var(--accent-primary)", tidore: "var(--accent-secondary)" };
 
 const slotX = (i: number) => PAD + i * SLOT + SLOT / 2;
+
 export const nodeKey = ({ side, e }: SbnNode) => `${side}:${keyOf(e)}`;
 
 /** Both harbours, each boat coloured by the kind of its chain; f arrows run down, g arrows run up; the picked chain is drawn bold. */
@@ -44,7 +42,7 @@ export function SbnChainsMap({ pair, link, boats, kinds, lit, picked, captions, 
   const height = Y.tidore + R + 12;
   const fleetOf = (side: SbnSide) => (side === "ternate" ? pair.tidore : pair.ternate);
 
-  const arrows = (side: SbnSide) =>
+  const linksFrom = (side: SbnSide) =>
     map(boats[side], (e, i) => {
       const child = childOf(link, { side, e });
       const slot = slotOf(fleetOf(side), pair.window, child.e);
@@ -59,51 +57,66 @@ export function SbnChainsMap({ pair, link, boats, kinds, lit, picked, captions, 
         .with({ hasLit: true }, () => 0.25)
         .otherwise(() => 0.6);
       const linkDash = slot >= 0 ? "" : "4 3";
+      const tripKey = `${side}${i}`;
+      const tripMarkerEnd = `url(#${arrowId}-${side})`;
       return (
-        <line key={`${side}${i}`} x1={slotX(i) + dx} y1={y1} x2={x2} y2={y2} stroke={LINK_TONE[side]} strokeWidth={linkWidth} opacity={linkOpacity} strokeDasharray={linkDash} markerEnd={`url(#${arrowId}-${side})`} />
+        <line
+          key={tripKey}
+          x1={slotX(i) + dx}
+          y1={y1}
+          x2={x2}
+          y2={y2}
+          stroke={LINK_TONE[side]}
+          strokeWidth={linkWidth}
+          opacity={linkOpacity}
+          strokeDasharray={linkDash}
+          markerEnd={tripMarkerEnd}
+        />
       );
     });
 
-  const row = (side: SbnSide) =>
+  const fleetRow = (side: SbnSide) =>
     map(boats[side], (e, i) => {
-      const kind = kinds[side][i];
-      const isOn = includes(lit, nodeKey({ side, e }));
-      const isPicked = picked?.side === side && picked.i === i;
+      const boatKey = `${side}n${i}`;
       const pickBoat = () => onPick(side, i);
-      const boatFill = `color-mix(in srgb, ${KIND_TONE[kind]} ${isOn ? 55 : 25}%, var(--bg-surface))`;
-      const boatStroke = isPicked ? "var(--ink-primary)" : KIND_TONE[kind];
-      const boatStrokeWidth = isPicked ? 3 : 2;
-      const boatDash = kind === "endless" ? "4 3" : "";
-      return (
-        <g key={`${side}n${i}`} className={sbn.boatHit()} onClick={pickBoat}>
-          <rect x={slotX(i) - R - 4} y={Y[side] - R} width={2 * R + 8} height={2 * R} rx={R} fill={boatFill} stroke={boatStroke} strokeWidth={boatStrokeWidth} strokeDasharray={boatDash} />
-          <text x={slotX(i)} y={Y[side] + 5} textAnchor="middle" fontSize={13} fontWeight="bold" fill="var(--ink-primary)">{nameOf(e)}</text>
-        </g>
-      );
+      const state = { isOn: includes(lit, nodeKey({ side, e })), isPicked: picked?.side === side && picked.i === i };
+      return <ChainBoat key={boatKey} name={nameOf(e)} x={slotX(i)} y={Y[side]} kind={kinds[side][i]} {...state} onPick={pickBoat} />;
     });
 
-  const arrowHeads = map(["ternate", "tidore"] as const, (side) => (
-    <marker key={side} id={`${arrowId}-${side}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 z" fill={LINK_TONE[side]} />
-    </marker>
-  ));
-  const ternateDots = pair.ternate.kind !== "finite" ? <text x={slotX(n)} y={Y.ternate + 6} textAnchor="middle" fontSize={16} fontWeight="bold" fill="var(--ink-muted)">{moreMark}</text> : null;
-  const tidoreDots = pair.tidore.kind !== "finite" ? <text x={slotX(n)} y={Y.tidore + 6} textAnchor="middle" fontSize={16} fontWeight="bold" fill="var(--ink-muted)">{moreMark}</text> : null;
+  const arrowHeads = map(["ternate", "tidore"] as const, (side) => {
+    const headId = `${arrowId}-${side}`;
+    return <ArrowheadMarker key={side} id={headId} color={LINK_TONE[side]} shape={ARROWHEADS.smallFlush} />;
+  });
+  const ternateLinks = linksFrom("ternate");
+  const tidoreLinks = linksFrom("tidore");
+  const ternateBoats = fleetRow("ternate");
+  const tidoreBoats = fleetRow("tidore");
+  const ternateDots =
+    pair.ternate.kind !== "finite" ? (
+      <text x={slotX(n)} {...SBN_CHAINS_MAP.moreTernate}>
+        {moreMark}
+      </text>
+    ) : null;
+  const tidoreDots =
+    pair.tidore.kind !== "finite" ? (
+      <text x={slotX(n)} {...SBN_CHAINS_MAP.moreTidore}>
+        {moreMark}
+      </text>
+    ) : null;
+  const drawingViewBox = `0 0 ${width} ${height}`;
   return (
     <div className={sbn.strait()}>
-      <div className={sbn.stripHead({ side: "ternate" })}>{captions.ternate}</div>
-      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img">
-        <defs>
-          {arrowHeads}
-        </defs>
-        {arrows("ternate")}
-        {arrows("tidore")}
-        {row("ternate")}
-        {row("tidore")}
+      <div {...SBN_CHAINS_MAP.ternateStripHead}>{captions.ternate}</div>
+      <svg width={width} height={height} viewBox={drawingViewBox} role={PICTURE_ROLE}>
+        <defs>{arrowHeads}</defs>
+        {ternateLinks}
+        {tidoreLinks}
+        {ternateBoats}
+        {tidoreBoats}
         {ternateDots}
         {tidoreDots}
       </svg>
-      <div className={sbn.stripHead({ side: "tidore" })}>{captions.tidore}</div>
+      <div {...SBN_CHAINS_MAP.tidoreStripHead}>{captions.tidore}</div>
     </div>
   );
 }

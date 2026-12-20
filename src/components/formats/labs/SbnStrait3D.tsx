@@ -10,6 +10,8 @@ import { buildStraitScene, type StraitRig, type StraitWords } from "./sbn-strait
 import { HOVER_GROW, stepStrait, type StraitView } from "./sbn-strait-motion";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { fitCamera, sizeLabels, worldCorners } from "./zig-three-fit";
+import { LAB_LOOKS, LAB_STACKS } from "./lab-looks";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface SbnStrait3DProps {
@@ -33,6 +35,14 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const SBN_STRAIT3_D_STAGE = {
+  height: STAGE_H,
+  fov: 40,
+  backgroundColor: "#e9dcc0",
+  cameraPosition: [0, 6.8, 4],
+  lookAt: [0, 0, 0],
+} as const;
+
 /** The strait between Ternate and Tidore: hover a berth to light it, click it to read who lies there; the fleets cross on command. */
 export function SbnStrait3D({ layout, states, words, view, hint, tag, onPick }: SbnStrait3DProps) {
   const orbitRef = useRef(initialOrbit());
@@ -40,8 +50,12 @@ export function SbnStrait3D({ layout, states, words, view, hint, tag, onPick }: 
   const hoverRef = useRef<string | null>(null);
   const viewRef = useRef<StraitView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -52,7 +66,9 @@ export function SbnStrait3D({ layout, states, words, view, hint, tag, onPick }: 
         targets: map(rigRef.current.berths, "hit"),
         state: orbitRef.current,
         readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "string" ? key : null),
-        onHover: (key) => { hoverRef.current = key; },
+        onHover: (key) => {
+          hoverRef.current = key;
+        },
         onPick: (key) => onPickRef.current(key),
       });
       return () => {
@@ -61,7 +77,7 @@ export function SbnStrait3D({ layout, states, words, view, hint, tag, onPick }: 
       };
     },
     // A new route rebuilds the strait; sailing and picking are read from a ref each frame.
-    [layout, states, words]
+    [layout, states, words],
   );
 
   const handleFrame = useCallback(({ root, camera, domElement }: ThreeStageContext, elapsed: number) => {
@@ -77,26 +93,14 @@ export function SbnStrait3D({ layout, states, words, view, hint, tag, onPick }: 
     const lit = find(rig.berths, ({ key }) => key === hoverRef.current || key === viewRef.current.picked);
     if (lit) lit.label.scale.multiplyScalar(HOVER_GROW);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
-    <div className="space-y-2">
+    <div className={LAB_STACKS.regular}>
       <div className={lab.stageFrame()}>
-        <ThreeStageCanvas
-          height={STAGE_H}
-          fov={40}
-          backgroundColor="#e9dcc0"
-          cameraPosition={[0, 6.8, 4]}
-          lookAt={[0, 0, 0]}
-          deps={[layout, states, words]}
-          onSetup={handleSetup}
-          onFrame={handleFrame}
-        />
+        <ThreeStageCanvas {...SBN_STRAIT3_D_STAGE} deps={[layout, states, words]} onSetup={handleSetup} onFrame={handleFrame} />
       </div>
       {/* Captions sit under the stage, so they never cover a label on it. */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+      <div className={LAB_LOOKS.spreadRow}>
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

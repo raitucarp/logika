@@ -5,8 +5,10 @@ import { isEmpty, join, map, size } from "lodash-es";
 import type { FngBenchConfig, FngNames } from "@/data/schema/function-graphs-lab";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import { FormulaBox } from "./FormulaBox";
+import { RichLine } from "./RichLine";
 import { dotsTex, fillSlots, membersTex, type Dot } from "./fng-graph-math";
-import { lab } from "./lab.styles";
+import { LAB_LOOKS, LAB_STACKS } from "./lab-looks";
 import { fng } from "./FunctionGraphsLabs.styles";
 
 interface FngBenchReadoutProps {
@@ -19,39 +21,46 @@ interface FngBenchReadoutProps {
   readonly isWhole: boolean;
 }
 
+const FNG_BENCH_READOUT_DEFINITION = { className: "text-sm leading-relaxed text-ink-soft" } as const;
+
 /** The two answers of the bench, written exactly as defined: f↾C (a set of pairs) and f[C] (a set of rows). */
 export function FngBenchReadout({ config, names, chosen, kept, image, merged, isWhole }: FngBenchReadoutProps) {
   const { fn, subset: c, domain: a } = names;
   const lead = isWhole ? a : c;
   const tag = isWhole ? `\\quad (${c} = ${a})` : `\\quad (${c} = ${membersTex(chosen)})`;
-  const rangeLine = isWhole ? <MathTex tex={`\\operatorname{ran} ${fn} = ${fn}[\\operatorname{dom} ${fn}] = ${fn}[${a}] = ${membersTex(image)}`} /> : null;
-  const emptyNote = isEmpty(chosen) ? <p className={fng.note()}><RichMathText text={config.emptyNote} /></p> : null;
-  const rangeNote = isWhole ? <p className={fng.note()}><RichMathText text={config.rangeNote} /></p> : null;
-  const mergeNotes = map(merged, ({ y, xs }) => (
-    <p key={y} className={fng.note()}>
-      <RichMathText text={fillSlots(config.mergeNote, { xs: join(xs, ", "), y })} />
-    </p>
-  ));
+  const rangeTex = `\\operatorname{ran} ${fn} = ${fn}[\\operatorname{dom} ${fn}] = ${fn}[${a}] = ${membersTex(image)}`;
+  const rangeLine = isWhole ? <MathTex tex={rangeTex} /> : null;
+  const emptyNote = isEmpty(chosen) ? <RichLine className={fng.note()} text={config.emptyNote} /> : null;
+  const rangeNote = isWhole ? <RichLine className={fng.note()} text={config.rangeNote} /> : null;
+  const mergeNotes = map(merged, ({ y, xs }) => {
+    const mergeText = fillSlots(config.mergeNote, { xs: join(xs, ", "), y });
+    return <RichLine key={y} className={fng.note()} text={mergeText} />;
+  });
+  const restrictionTex = `${fn} \\restriction ${lead} = ${dotsTex(kept)}${tag}`;
+  const imageTex = `${fn}[${lead}] = ${membersTex(image)}`;
   return (
     <div className={fng.panel()}>
-      <div className="space-y-1.5">
-        <span className={lab.label({ size: "xs", caps: true })}><RichMathText text={config.restrictLabel} /></span>
-        <p className="text-sm leading-relaxed text-ink-soft"><RichMathText text={config.restrictDefinition} /></p>
-        <div className={fng.texStack()}>
-          <MathTex tex={`${fn} \\restriction ${lead} = ${dotsTex(kept)}${tag}`} />
-        </div>
+      <div className={LAB_STACKS.close}>
+        <span className={LAB_LOOKS.smallCapsLabel}>
+          <RichMathText text={config.restrictLabel} />
+        </span>
+        <RichLine className={FNG_BENCH_READOUT_DEFINITION.className} text={config.restrictDefinition} />
+        <FormulaBox className={fng.texStack()} tex={restrictionTex} />
       </div>
-      <div className="space-y-1.5">
-        <span className={lab.label({ size: "xs", caps: true })}><RichMathText text={config.imageLabel} /></span>
-        <p className="text-sm leading-relaxed text-ink-soft"><RichMathText text={config.imageDefinition} /></p>
+      <div className={LAB_STACKS.close}>
+        <span className={LAB_LOOKS.smallCapsLabel}>
+          <RichMathText text={config.imageLabel} />
+        </span>
+        <RichLine className={FNG_BENCH_READOUT_DEFINITION.className} text={config.imageDefinition} />
         <div className={fng.texStack()}>
-          <MathTex tex={`${fn}[${lead}] = ${membersTex(image)}`} />
+          <MathTex tex={imageTex} />
           {rangeLine}
         </div>
       </div>
-      <p className={fng.verdict({ ok: !isEmpty(chosen) })}>
-        <RichMathText text={fillSlots(config.countTemplate, { c: String(size(chosen)), k: String(size(image)) })} />
-      </p>
+      <RichLine
+        className={fng.verdict({ ok: !isEmpty(chosen) })}
+        text={fillSlots(config.countTemplate, { c: String(size(chosen)), k: String(size(image)) })}
+      />
       {emptyNote}
       {rangeNote}
       {mergeNotes}

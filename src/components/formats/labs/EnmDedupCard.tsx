@@ -6,10 +6,15 @@ import { filter, find, map, size } from "lodash-es";
 import { match } from "ts-pattern";
 import type { EnmDedupConfig, EnmNames } from "@/data/schema/enumeration-lab";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabAction } from "./LabAction";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { EnmDedupTable } from "./EnmDedupTable";
 import { cleanAfter, dedupSteps, type DedupStep } from "./enm-dedup-math";
 import { fillSlots } from "./enm-math";
+import { LabCard } from "./LabCard";
+import { LAB_LOOKS, LAB_STACKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { enm } from "./EnumerationLabs.styles";
 
@@ -20,6 +25,11 @@ const stepLine = ({ startNote, firstStep, newStep, repeatStep }: EnmDedupConfig,
     .with({ kind: "new", j: 1 }, ({ x }) => fillSlots(firstStep, { x }))
     .with({ kind: "new" }, ({ i, x, j }) => fillSlots(newStep, { i, x, k: j - 1, k1: j }))
     .otherwise(({ i, x, j }) => fillSlots(repeatStep, { i, x, j }));
+
+const ENM_DEDUP_CARD = {
+  okVerdict: { className: enm.verdict({ ok: true }) },
+  stepButton: { type: BUTTON_TYPE, className: lab.toggle({ outlined: true, className: "disabled:opacity-40" }) },
+} as const;
 
 /** Lab 2 · removing repetitions: walk the redundant list, keep each door the first time it is called, and get a bijection. */
 export function EnmDedupCard({ config, names }: { readonly config: EnmDedupConfig; readonly names: EnmNames }) {
@@ -43,64 +53,56 @@ export function EnmDedupCard({ config, names }: { readonly config: EnmDedupConfi
   const presetButtons = map(config.presets, ({ id, label }) => {
     const choosePreset = () => choose(id);
     return (
-      <button key={id} type="button" onClick={choosePreset} className={lab.toggle({ active: id === preset?.id })}>
+      <button key={id} type={BUTTON_TYPE} onClick={choosePreset} className={lab.toggle({ active: id === preset?.id })}>
         <RichMathText text={label} />
       </button>
     );
   });
-  const presetNote = preset ? <p className={enm.note()}><RichMathText text={preset.note} /></p> : null;
+  const presetNote = preset ? <RichLine className={enm.note()} text={preset.note} /> : null;
   const doNext = () => setDone((d) => d + 1);
   const doAll = () => setDone(steps.length);
   const restartSteps = () => setDone(0);
   const toggleShift = () => setShift((wasOn) => !wasOn);
   const shiftLabel = isShifted ? config.shiftOffLabel : config.shiftOnLabel;
-  const tableHeads = { position: config.positionHead, shift: config.shiftHead, raw: `${fn}(n)`, cleanRow: isShifted ? `${g}(n + 1)` : `${g}(n)` };
-  const finishedVerdict = isFinished ? <p className={enm.verdict({ ok: true })}><RichMathText text={verdict} /></p> : null;
-  const shiftNote = isShifted ? <p className={enm.note()}><RichMathText text={config.shiftNote} /></p> : null;
+  const tableHeads = {
+    position: config.positionHead,
+    shift: config.shiftHead,
+    raw: `${fn}(n)`,
+    cleanRow: isShifted ? `${g}(n + 1)` : `${g}(n)`,
+  };
+  const finishedVerdict = isFinished ? <RichLine className={ENM_DEDUP_CARD.okVerdict.className} text={verdict} /> : null;
+  const shiftNote = isShifted ? <RichLine className={enm.note()} text={config.shiftNote} /> : null;
+  const shiftButtonClassName = lab.toggle({ active: isShifted, outlined: true });
+  const stepText = stepLine(config, steps[done - 1]);
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className={enm.row()}>
-        <span className={lab.label()}>{config.presetsLabel}</span>
+    <LabCard tone={LAB_TONES.primary} heading={config}>
+      <LabelledRow className={enm.row()} label={config.presetsLabel}>
         {presetButtons}
-      </div>
+      </LabelledRow>
       {presetNote}
 
       <div className={enm.row()}>
-        <button type="button" disabled={isFinished} onClick={doNext} className={lab.toggle({ outlined: true, className: "disabled:opacity-40" })}>
-          <StepForward className="mr-1 inline h-3.5 w-3.5" />{config.stepLabel}
+        <button {...ENM_DEDUP_CARD.stepButton} disabled={isFinished} onClick={doNext}>
+          <StepForward className={LAB_LOOKS.leadingIcon} />
+          {config.stepLabel}
         </button>
-        <button type="button" onClick={doAll} className={lab.toggle({ outlined: true })}>
-          <FastForward className="mr-1 inline h-3.5 w-3.5" />{config.runLabel}
-        </button>
-        <button type="button" onClick={restartSteps} className={lab.toggle({ outlined: true })}>
-          <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{config.resetLabel}
-        </button>
-        <button type="button" onClick={toggleShift} className={lab.toggle({ active: isShifted, outlined: true })}>
+        <LabAction icon={FastForward} label={config.runLabel} onClick={doAll} />
+        <LabAction icon={RotateCcw} label={config.resetLabel} onClick={restartSteps} />
+        <button type={BUTTON_TYPE} onClick={toggleShift} className={shiftButtonClassName}>
           <RichMathText text={shiftLabel} />
         </button>
       </div>
 
-      <div className="space-y-1">
-        <span className={lab.label({ size: "xs", caps: true })}>{config.rawLabel} · {config.cleanLabel}</span>
-        <EnmDedupTable
-          steps={steps}
-          done={done}
-          clean={clean}
-          total={total}
-          isShifted={isShifted}
-          heads={tableHeads}
-        />
+      <div className={LAB_STACKS.closest}>
+        <span className={LAB_LOOKS.smallCapsLabel}>
+          {config.rawLabel} · {config.cleanLabel}
+        </span>
+        <EnmDedupTable steps={steps} done={done} clean={clean} total={total} isShifted={isShifted} heads={tableHeads} />
       </div>
 
-      <p className={enm.stepNote()}><RichMathText text={stepLine(config, steps[done - 1])} /></p>
+      <RichLine className={enm.stepNote()} text={stepText} />
       {finishedVerdict}
       {shiftNote}
-    </section>
+    </LabCard>
   );
 }

@@ -5,6 +5,7 @@ import { CheckCircle2, CircleDashed, XCircle } from "lucide-react";
 import { map } from "lodash-es";
 import { match } from "ts-pattern";
 import { RichMathText } from "@/components/RichMathText";
+import { RichLine } from "./RichLine";
 import type { CheckLine, CheckTone } from "./equ-check-lines";
 import { equ } from "./EquinumerosityLabs.styles";
 
@@ -16,7 +17,19 @@ const Icon = ({ tone }: { readonly tone: CheckTone }) =>
     .exhaustive();
 
 /** The bench's three checks and its verdict: a bijection shows "sama banyak", whatever the size of the rows. */
-export function EquMatchChecks({ lines, isBijective, yes, no, note }: { readonly lines: CheckLine[]; readonly isBijective: boolean; readonly yes: string; readonly no: string; readonly note: string }) {
+export function EquMatchChecks({
+  lines,
+  isBijective,
+  yes,
+  no,
+  note,
+}: {
+  readonly lines: CheckLine[];
+  readonly isBijective: boolean;
+  readonly yes: string;
+  readonly no: string;
+  readonly note: string;
+}) {
   const checkRows = map(lines, ({ id, tone, label, text }) => (
     <div key={id} className={equ.check({ tone })}>
       <Icon tone={tone} />
@@ -27,11 +40,11 @@ export function EquMatchChecks({ lines, isBijective, yes, no, note }: { readonly
     </div>
   ));
   const verdictText = isBijective ? yes : no;
-  const failNote = !isBijective ? <p className={equ.note()}><RichMathText text={note} /></p> : null;
+  const failNote = !isBijective ? <RichLine className={equ.note()} text={note} /> : null;
   return (
     <div className={equ.panel()}>
       {checkRows}
-      <p className={equ.verdict({ ok: isBijective })}><RichMathText text={verdictText} /></p>
+      <RichLine className={equ.verdict({ ok: isBijective })} text={verdictText} />
       {failNote}
     </div>
   );

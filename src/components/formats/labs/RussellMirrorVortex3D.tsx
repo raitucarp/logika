@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef } from "react";
 import { RichMathText } from "@/components/RichMathText";
 import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/ThreeStageCanvas";
 import { buildVortexScene, stepVortex, type VortexMode, type VortexRig } from "./russell-vortex-scene";
+import { LAB_LOOKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { listenToPointer } from "./pointer-listeners";
 
@@ -13,12 +14,16 @@ interface RussellMirrorVortex3DProps {
   readonly tag: string;
 }
 
+const RUSSELL_MIRROR_VORTEX3_D_STAGE = { height: 320, fov: 42, backgroundColor: "#0f1420", cameraPosition: [0, 0.9, 7.6] } as const;
+
 /** Two facing mirrors, a gold ring standing for R, and an orb "R" that tries to settle in or out of it. */
 export function RussellMirrorVortex3D({ mode, hint, tag }: RussellMirrorVortex3DProps) {
   const modeRef = useRef<VortexMode>(mode);
   const rigRef = useRef<VortexRig | null>(null);
   const dragRef = useRef({ active: false, lastX: 0, yaw: 0 });
-  useEffect(() => { modeRef.current = mode; }, [mode]);
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
 
   const handleSetup = useCallback(({ scene, root, renderer, domElement }: ThreeStageContext) => {
     domElement.style.touchAction = "none";
@@ -37,7 +42,11 @@ export function RussellMirrorVortex3D({ mode, hint, tag }: RussellMirrorVortex3D
     };
     const onUp = ({ pointerId }: PointerEvent) => {
       dragRef.current = { ...dragRef.current, active: false };
-      try { domElement.releasePointerCapture(pointerId); } catch { /* noop */ }
+      try {
+        domElement.releasePointerCapture(pointerId);
+      } catch {
+        /* noop */
+      }
     };
     const stopListening = listenToPointer(domElement, { pointerdown: onDown, pointermove: onMove, pointerup: onUp, pointercancel: onUp });
     return () => {
@@ -57,17 +66,12 @@ export function RussellMirrorVortex3D({ mode, hint, tag }: RussellMirrorVortex3D
 
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={320}
-        fov={42}
-        backgroundColor="#0f1420"
-        cameraPosition={[0, 0.9, 7.6]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...RUSSELL_MIRROR_VORTEX3_D_STAGE} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        <span className={lab.stageCaption({ tone: "amber" })}><RichMathText text={tag} /></span>
+        <span className={LAB_LOOKS.stageTag}>
+          <RichMathText text={tag} />
+        </span>
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/Thr
 import { buildKolintangScene, type KolintangRig } from "./dgn-kolintang-scene";
 import { stepKolintang, type KolintangView } from "./dgn-kolintang-motion";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface DgnKolintang3DProps {
@@ -23,14 +24,26 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const DGN_KOLINTANG3_D_STAGE = {
+  height: 440,
+  fov: 40,
+  backgroundColor: "#16202b",
+  cameraPosition: [0, 2.3, 3.6],
+  lookAt: [0, 0.3, -0.9],
+} as const;
+
 /** The kolintang of Oma Tine's sanggar: one row of bars per song, her own row in front; click a row to compare it with her tune. */
 export function DgnKolintang3D({ songs, beats, view, hint, tag, onPick }: DgnKolintang3DProps) {
   const orbitRef = useRef(initialOrbit());
   const rigRef = useRef<KolintangRig | null>(null);
   const viewRef = useRef<KolintangView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -50,7 +63,7 @@ export function DgnKolintang3D({ songs, beats, view, hint, tag, onPick }: DgnKol
       };
     },
     // The page, the tune and the playing are read from a ref each frame, so they never rebuild the bars.
-    [songs, beats]
+    [songs, beats],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -60,23 +73,11 @@ export function DgnKolintang3D({ songs, beats, view, hint, tag, onPick }: DgnKol
     root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
     stepKolintang(rigRef.current, viewRef.current, elapsed);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={440}
-        fov={40}
-        backgroundColor="#16202b"
-        cameraPosition={[0, 2.3, 3.6]}
-        lookAt={[0, 0.3, -0.9]}
-        deps={[songs, beats]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...DGN_KOLINTANG3_D_STAGE} deps={[songs, beats]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

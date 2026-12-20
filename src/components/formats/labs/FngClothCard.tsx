@@ -2,18 +2,20 @@
 
 import React, { useMemo, useState } from "react";
 import { Eraser } from "lucide-react";
-import { filter, find, includes, map, size, some } from "lodash-es";
-import { match } from "ts-pattern";
+import { filter, find, includes, map, size } from "lodash-es";
 import type { FngClothConfig, FngGridCopy, FngMember, FngNames } from "@/data/schema/function-graphs-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
-import { FngClothGrid, type ColumnTone, type DotState } from "./FngClothGrid";
-import { FngConditionChecks } from "./FngConditionChecks";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabAction } from "./LabAction";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { FngFunctionViews } from "./FngFunctionViews";
-import { checkFunctional, dotsTex, fillSlots, hasDot, membersTex, sortDots, toDots, toggleDot, type Dot } from "./fng-graph-math";
+import { checkFunctional, fillSlots, sortDots, toDots, toggleDot, type Dot } from "./fng-graph-math";
+import { LabCard } from "./LabCard";
+import { LAB_STACKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { fng } from "./FunctionGraphsLabs.styles";
+import { RelationListing, ClothBoard } from "./FngClothCard-parts";
 
 interface FngClothCardProps {
   readonly config: FngClothConfig;
@@ -36,21 +38,12 @@ export function FngClothCard({ config, domain, codomain, names, copy }: FngCloth
   const raw = preset ? toDots(preset.dots) : custom;
   /** Dots on a folded row leave the cloth with it. */
   const lost = size(filter(raw, ({ y }) => !includes(rowIds, y)));
-  const dots = sortDots(domainIds, rowIds, filter(raw, ({ y }) => includes(rowIds, y)));
+  const dots = sortDots(
+    domainIds,
+    rowIds,
+    filter(raw, ({ y }) => includes(rowIds, y)),
+  );
   const check = checkFunctional(domainIds, rowIds, dots);
-  const badX = [...map(check.doubles, "x"), ...check.empties];
-
-  const columnTone = (x: string): ColumnTone =>
-    match({ isBad: includes(badX, x), hasAny: some(dots, { x }) })
-      .with({ isBad: true }, () => "bad" as const)
-      .with({ hasAny: true }, () => "ok" as const)
-      .otherwise(() => "plain" as const);
-
-  const dotState = (x: string, y: string): DotState =>
-    match({ isOn: hasDot(dots, x, y), isBad: includes(badX, x) })
-      .with({ isOn: false }, () => "none" as const)
-      .with({ isBad: true }, () => "warn" as const)
-      .otherwise(() => "wax" as const);
 
   const toggle = (x: string, y: string) => {
     setCustom(toggleDot(dots, x, y));
@@ -64,77 +57,49 @@ export function FngClothCard({ config, domain, codomain, names, copy }: FngCloth
   const presetButtons = map(config.presets, ({ id, label }) => {
     const choosePreset = () => setMode(id);
     return (
-      <button key={id} type="button" onClick={choosePreset} className={lab.toggle({ active: mode === id })}>
+      <button key={id} type={BUTTON_TYPE} onClick={choosePreset} className={lab.toggle({ active: mode === id })}>
         <RichMathText text={label} />
       </button>
     );
   });
   const chooseCustom = () => setMode("custom");
   const modeNote = preset ? preset.note : config.customNote;
-  const narrowLine = isFolded ? <MathTex tex={fillSlots(config.narrowTex, { B: membersTex(rowIds) })} /> : null;
+
   const functionBody = check.isFunction ? (
     <FngFunctionViews domain={domain} codomain={rows} dots={dots} names={names} copy={copy} />
   ) : (
-    <p className={fng.note()}><RichMathText text={config.waitingNote} /></p>
+    <RichLine className={fng.note()} text={config.waitingNote} />
   );
   const toggleFolded = () => setFolded((wasFolded) => !wasFolded);
   const foldLabel = isFolded ? config.restoreLabel : config.narrowLabel;
   const foldedText = lost > 0 ? fillSlots(config.narrowLostNote, { k: String(lost) }) : config.narrowSameNote;
-  const foldedNote = isFolded ? (
-    <p className={fng.note()}>
-      <RichMathText text={foldedText} />
-    </p>
-  ) : null;
-  return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
+  const foldedNote = isFolded ? <RichLine className={fng.note()} text={foldedText} /> : null;
+  const customButtonClassName = lab.toggle({ active: mode === "custom" });
 
-      <div className={fng.row()}>
-        <span className={lab.label()}>{config.presetsLabel}</span>
+  const foldButtonClassName = lab.toggle({ active: isFolded, outlined: true });
+  return (
+    <LabCard tone={LAB_TONES.primary} heading={config}>
+      <LabelledRow className={fng.row()} label={config.presetsLabel}>
         {presetButtons}
-        <button type="button" onClick={chooseCustom} className={lab.toggle({ active: mode === "custom" })}>
+        <button type={BUTTON_TYPE} onClick={chooseCustom} className={customButtonClassName}>
           {config.customLabel}
         </button>
-        <button type="button" onClick={clear} className={lab.toggle({ outlined: true })}>
-          <Eraser className="mr-1 inline h-3.5 w-3.5" />{config.clearLabel}
-        </button>
-      </div>
-      <p className={fng.note()}><RichMathText text={modeNote} /></p>
+        <LabAction icon={Eraser} label={config.clearLabel} onClick={clear} />
+      </LabelledRow>
+      <RichLine className={fng.note()} text={modeNote} />
 
-      <div className={fng.layout()}>
-        <FngClothGrid
-          domain={domain}
-          codomain={rows}
-          corner={copy.corner}
-          columnsCaption={copy.columnsCaption}
-          rowsCaption={copy.rowsCaption}
-          dotState={dotState}
-          columnTone={columnTone}
-          onCell={toggle}
-        />
-        <FngConditionChecks config={config} check={check} domain={domain} />
-      </div>
+      <ClothBoard dots={dots} check={check} domain={domain} rows={rows} copy={copy} toggle={toggle} config={config} />
 
-      <div className="space-y-1.5">
-        <div className={lab.label({ size: "xs", caps: true })}>{config.listingLabel}</div>
-        <div className={fng.listing()}>
-          <MathTex tex={`${names.relation} = ${dotsTex(dots)}`} />
-          {narrowLine}
-        </div>
-      </div>
+      <RelationListing isFolded={isFolded} config={config} rowIds={rowIds} names={names} dots={dots} />
 
       {functionBody}
 
-      <div className="space-y-2">
-        <button type="button" onClick={toggleFolded} className={lab.toggle({ active: isFolded, outlined: true })}>
+      <div className={LAB_STACKS.regular}>
+        <button type={BUTTON_TYPE} onClick={toggleFolded} className={foldButtonClassName}>
           <RichMathText text={foldLabel} />
         </button>
         {foldedNote}
       </div>
-    </section>
+    </LabCard>
   );
 }

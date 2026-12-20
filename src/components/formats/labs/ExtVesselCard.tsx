@@ -1,11 +1,13 @@
 "use client";
 
 import React from "react";
-import { motion, AnimatePresence, type Transition } from "framer-motion";
-import { Shuffle, CopyPlus, Trash2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import type { ExtLabConfig } from "@/data/topic-schema";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LAB_LOOKS, LAB_STACKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { extVessel as s } from "./ExtVesselCard.styles";
+import { TAP_SHRINK, EXT_VESSEL_CARD, VesselActions, VesselName } from "./ExtVesselCard-parts";
 
 interface ExtVesselCardProps {
   readonly which: "A" | "B";
@@ -21,62 +23,55 @@ interface ExtVesselCardProps {
   readonly onToggleItem: (id: string) => void;
 }
 
-const TAP_SHRINK = { scale: 0.93 };
-const EMPTY_FROM = { opacity: 0 };
-const EMPTY_TO = { opacity: 1 };
-const ENTRY_FROM = { scale: 0.7, opacity: 0 };
-const EXIT_TO = { scale: 0.6, opacity: 0 };
-const ENTRY_TRANSITION: Transition = { type: "spring", stiffness: 360, damping: 24 };
-
 export function ExtVesselCard({
-  which, list, unique, isEqual, labelMode, config, getName, onShuffle, onDuplicate, onClear, onToggleItem,
+  which,
+  list,
+  unique,
+  isEqual,
+  labelMode,
+  config,
+  getName,
+  onShuffle,
+  onDuplicate,
+  onClear,
+  onToggleItem,
 }: ExtVesselCardProps) {
-  const droppedNotes = list.length === 0 ? (
-    <motion.span
-      key="empty"
-      initial={EMPTY_FROM}
-      animate={EMPTY_TO}
-      className="mx-auto text-sm italic text-ink-muted"
-    >
-      {config.emptyLabel}
-    </motion.span>
-  ) : (
-    list.map((id, idx) => {
-      const info = config.items.find((i) => i.id === id);
-      const isDup = list.indexOf(id) !== idx;
-      const itemLook = { scale: 1, opacity: isDup ? 0.6 : 1 };
-      const itemStyle: React.CSSProperties = { backgroundColor: info?.color ?? "#334155" };
-      const duplicateTag = isDup ? <span className="text-xs opacity-90">{config.dupTag}</span> : null;
-      return (
-        <motion.span
-          key={`${id}-${idx}`}
-          layout
-          initial={ENTRY_FROM}
-          animate={itemLook}
-          exit={EXIT_TO}
-          transition={ENTRY_TRANSITION}
-          className={s.note({ dup: isDup })}
-          style={itemStyle}
-        >
-          {getName(id)}
-          {duplicateTag}
-        </motion.span>
-      );
-    })
-  );
+  const emptyNoteKey = "empty";
+  const droppedNotes =
+    list.length === 0 ? (
+      <motion.span key={emptyNoteKey} {...EXT_VESSEL_CARD.emptyNote}>
+        {config.emptyLabel}
+      </motion.span>
+    ) : (
+      list.map((id, idx) => {
+        const info = config.items.find((i) => i.id === id);
+        const isDup = list.indexOf(id) !== idx;
+        const itemLook = { scale: 1, opacity: isDup ? 0.6 : 1 };
+        const itemStyle: React.CSSProperties = { backgroundColor: info?.color ?? "#334155" };
+        const duplicateTag = isDup ? <span {...EXT_VESSEL_CARD.duplicateTag}>{config.dupTag}</span> : null;
+        const noteKey = `${id}-${idx}`;
+        return (
+          <motion.span key={noteKey} {...EXT_VESSEL_CARD.note} animate={itemLook} className={s.note({ dup: isDup })} style={itemStyle}>
+            {getName(id)}
+            {duplicateTag}
+          </motion.span>
+        );
+      })
+    );
   const itemToggles = config.items.map(({ id, color, spice, label }) => {
     const isActive = unique.includes(id);
     const toggleItem = () => onToggleItem(id);
     const toggleStyle: React.CSSProperties | undefined = isActive ? { backgroundColor: color, borderColor: color } : undefined;
     const toggleMark = isActive ? "✓ " : "+ ";
     const itemLabel = labelMode === "spice" ? spice : label;
+    const itemButtonClassName = lab.memberToggle({ active: isActive, shape: "label", tone: "ink" });
     return (
       <motion.button
         key={id}
-        type="button"
+        type={BUTTON_TYPE}
         whileTap={TAP_SHRINK}
         onClick={toggleItem}
-        className={lab.memberToggle({ active: isActive, shape: "label", tone: "ink" })}
+        className={itemButtonClassName}
         style={toggleStyle}
       >
         {toggleMark}
@@ -86,37 +81,18 @@ export function ExtVesselCard({
   });
   return (
     <div className={s.root({ isEqual })}>
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <div className="font-display text-lg font-bold">{config.vesselPrefix} {which}</div>
-          <div className="text-xs text-ink-muted">
-            {list.length} {config.notesUnit} → <strong>{unique.length}</strong> {config.uniqueMembersLabel}
-          </div>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <motion.button type="button" whileTap={TAP_SHRINK} onClick={onShuffle} className={s.action()}>
-            <Shuffle className="h-3 w-3" /> {config.shuffleLabel}
-          </motion.button>
-          <motion.button type="button" whileTap={TAP_SHRINK} onClick={onDuplicate} className={s.action()}>
-            <CopyPlus className="h-3 w-3" /> {config.duplicateLabel}
-          </motion.button>
-          <motion.button type="button" whileTap={TAP_SHRINK} onClick={onClear} className={s.action({ danger: true })} title={config.clearTitle}>
-            <Trash2 className="h-3 w-3" />
-          </motion.button>
-        </div>
+      <div {...EXT_VESSEL_CARD.vesselHead}>
+        <VesselName config={config} which={which} list={list} unique={unique} />
+        <VesselActions onShuffle={onShuffle} config={config} onDuplicate={onDuplicate} onClear={onClear} />
       </div>
 
       <div className={s.dropZone()}>
-        <AnimatePresence mode="popLayout">
-          {droppedNotes}
-        </AnimatePresence>
+        <AnimatePresence {...EXT_VESSEL_CARD.noteMotion}>{droppedNotes}</AnimatePresence>
       </div>
 
-      <div className="space-y-1.5">
-        <div className={lab.label({ size: "xs" })}>{config.togglePrompt}</div>
-        <div className="flex flex-wrap gap-1.5">
-          {itemToggles}
-        </div>
+      <div className={LAB_STACKS.close}>
+        <div className={LAB_LOOKS.smallLabel}>{config.togglePrompt}</div>
+        <div {...EXT_VESSEL_CARD.itemChoices}>{itemToggles}</div>
       </div>
     </div>
   );

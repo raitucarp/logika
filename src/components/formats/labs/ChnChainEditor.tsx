@@ -5,6 +5,9 @@ import { find, map, uniqBy } from "lodash-es";
 import { P, match } from "ts-pattern";
 import type { ChnDrawCopy, ChnMember, ChnNames } from "@/data/schema/chains-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { ChnChainDiagram } from "./ChnChainDiagram";
 import { fill } from "./fnk-kind-math";
 import { pickMembers, type Leg } from "./chn-chain-math";
@@ -25,7 +28,7 @@ export function ChnChainEditor({ chain, members, names, draw, traced }: ChnChain
   const { state } = chain;
   const { sets } = state;
   const shown = uniqBy(pickMembers(members, [...sets.a, ...sets.b, ...sets.c]), "id");
-  const pickedName = state.selected ? find(members, { id: state.selected.id })?.name ?? state.selected.id : null;
+  const pickedName = state.selected ? (find(members, { id: state.selected.id })?.name ?? state.selected.id) : null;
   const hint = match({ pickedName, editing: state.editing })
     .with({ pickedName: P.string }, ({ pickedName: name }) => fill(draw.selectedTemplate, { name }))
     .with({ editing: "f" }, () => draw.pickHintF)
@@ -35,7 +38,7 @@ export function ChnChainEditor({ chain, members, names, draw, traced }: ChnChain
     const editThis = () => chain.setEditing(fn);
     const editHint = fn === "f" ? draw.editF : draw.editG;
     return (
-      <button key={fn} type="button" onClick={editThis} className={lab.segmentItem({ active: state.editing === fn })}>
+      <button key={fn} type={BUTTON_TYPE} onClick={editThis} className={lab.segmentItem({ active: state.editing === fn })}>
         <RichMathText text={editHint} />
       </button>
     );
@@ -48,12 +51,9 @@ export function ChnChainEditor({ chain, members, names, draw, traced }: ChnChain
   ));
   return (
     <div className={chn.panel()}>
-      <div className={chn.row()}>
-        <span className={lab.label()}>{draw.editLabel}</span>
-        <div className={lab.segment()}>
-          {functionTabs}
-        </div>
-      </div>
+      <LabelledRow className={chn.row()} label={draw.editLabel}>
+        <div className={lab.segment()}>{functionTabs}</div>
+      </LabelledRow>
       <div className={chn.frame()}>
         <ChnChainDiagram
           sets={sets}
@@ -65,11 +65,9 @@ export function ChnChainEditor({ chain, members, names, draw, traced }: ChnChain
           selected={state.selected}
           onNode={chain.clickNode}
         />
-        <p className={chn.hint()}><RichMathText text={hint} /></p>
+        <RichLine className={chn.hint()} text={hint} />
       </div>
-      <div className={chn.legend()}>
-        {legendChips}
-      </div>
+      <div className={chn.legend()}>{legendChips}</div>
     </div>
   );
 }

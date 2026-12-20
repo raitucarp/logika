@@ -3,11 +3,12 @@
 import React from "react";
 import { map } from "lodash-es";
 import type { ArfTex, ArfTwinConfig } from "@/data/schema/arith-reflections-lab";
-import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { useArfTwin, type ArfTwinTab } from "./use-arf-twin";
 import { ArfTwinPanel } from "./ArfTwinPanel";
 import { ArfOddPanel } from "./ArfOddPanel";
+import { LabCard } from "./LabCard";
+import { LAB_LOOKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 
 const TABS: ArfTwinTab[] = ["twin", "odd"];
@@ -21,23 +22,17 @@ export function ArfTwinCard({ config, tex }: { readonly config: ArfTwinConfig; r
   const tabButtons = map(TABS, (t) => {
     const chooseTab = () => st.setTab(t);
     return (
-      <button key={t} type="button" onClick={chooseTab} className={lab.segmentItem({ active: t === st.tab })}>
+      <button key={t} type={BUTTON_TYPE} onClick={chooseTab} className={lab.segmentItem({ active: t === st.tab })}>
         {config.tabs[t]}
       </button>
     );
   });
-  const tabPanel = st.tab === "twin" ? <ArfTwinPanel config={config} tex={tex} st={st} /> : <ArfOddPanel config={config} tex={tex} st={st} />;
+  const tabPanel =
+    st.tab === "twin" ? <ArfTwinPanel config={config} tex={tex} st={st} /> : <ArfOddPanel config={config} tex={tex} st={st} />;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "secondary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-      <div className={lab.segment({ className: "w-fit" })}>
-        {tabButtons}
-      </div>
+    <LabCard tone={LAB_TONES.secondary} heading={config}>
+      <div className={LAB_LOOKS.segment}>{tabButtons}</div>
       {tabPanel}
-    </section>
+    </LabCard>
   );
 }

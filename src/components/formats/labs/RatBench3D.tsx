@@ -8,6 +8,8 @@ import { buildBenchScene, type BenchRig, type BenchSpec } from "./rat-bench-scen
 import { stepBench, type BenchView } from "./rat-bench-motion";
 import { VIEW_DIR, fitBench } from "./rat-bench-fit";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { LAB_LOOKS, LAB_STACKS } from "./lab-looks";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface RatBench3DProps {
@@ -26,6 +28,14 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const RAT_BENCH3_D_STAGE = {
+  height: STAGE_H,
+  fov: FOV,
+  backgroundColor: "#f3ead4",
+  cameraPosition: [0, VIEW_DIR.y * 8, VIEW_DIR.z * 8],
+  lookAt: [0, 0, 0],
+} as const;
+
 /** Nek Saniah's bench in 3D: glasses of tea, coloured by their ratio, glide onto one tray per class; hover or click a glass. */
 export function RatBench3D({ spec, view, hint, tag, onPick }: RatBench3DProps) {
   const orbitRef = useRef(initialOrbit());
@@ -33,9 +43,16 @@ export function RatBench3D({ spec, view, hint, tag, onPick }: RatBench3DProps) {
   const viewRef = useRef(view);
   const hoverRef = useRef<number | null>(null);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
-  const sig = `${join(map(spec.glasses, ({ a, b }) => `${a}:${b}`), ",")}|${join(spec.glassTags, ",")}|${join(spec.trayTags, ",")}`;
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
+  const sig = `${join(
+    map(spec.glasses, ({ a, b }) => `${a}:${b}`),
+    ",",
+  )}|${join(spec.glassTags, ",")}|${join(spec.trayTags, ",")}`;
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -46,7 +63,9 @@ export function RatBench3D({ spec, view, hint, tag, onPick }: RatBench3DProps) {
         targets: map(rigRef.current.glasses, "hit"),
         state: orbitRef.current,
         readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null),
-        onHover: (key) => { hoverRef.current = key; },
+        onHover: (key) => {
+          hoverRef.current = key;
+        },
         onPick: (key) => onPickRef.current(key),
       });
       return () => {
@@ -56,7 +75,7 @@ export function RatBench3D({ spec, view, hint, tag, onPick }: RatBench3DProps) {
       };
     },
     // Grouping and picking are read from refs each frame; only a new order of glasses rebuilds the bench.
-    [spec]
+    [spec],
   );
 
   const handleFrame = useCallback(({ root, camera, domElement }: ThreeStageContext, elapsed: number) => {
@@ -68,26 +87,14 @@ export function RatBench3D({ spec, view, hint, tag, onPick }: RatBench3DProps) {
     stepBench(rig, { ...viewRef.current, hovered: hoverRef.current }, elapsed);
     if (rig) fitBench(rig, root, camera, domElement.clientWidth, domElement.clientHeight);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
-    <div className="space-y-2">
+    <div className={LAB_STACKS.regular}>
       <div className={lab.stageFrame()}>
-        <ThreeStageCanvas
-          height={STAGE_H}
-          fov={FOV}
-          backgroundColor="#f3ead4"
-          cameraPosition={[0, VIEW_DIR.y * 8, VIEW_DIR.z * 8]}
-          lookAt={[0, 0, 0]}
-          deps={[sig]}
-          onSetup={handleSetup}
-          onFrame={handleFrame}
-        />
+        <ThreeStageCanvas {...RAT_BENCH3_D_STAGE} deps={[sig]} onSetup={handleSetup} onFrame={handleFrame} />
       </div>
       {/* Captions sit under the stage, so they never cover the tray tags at its front edge. */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+      <div className={LAB_LOOKS.spreadRow}>
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

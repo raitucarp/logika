@@ -4,8 +4,10 @@ import React from "react";
 import { compact, join, map } from "lodash-es";
 import type { FnkMember, FnkVerdictCopy } from "@/data/schema/function-kinds-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { POLITE_UPDATES } from "@/components/ui/attributes";
+import { LabelledRow } from "./LabelledRow";
 import { fill, nameOf, type KindVerdict } from "./fnk-kind-math";
-import { lab } from "./lab.styles";
+import { LAB_LOOKS, LAB_STACKS } from "./lab-looks";
 import { fnk } from "./FunctionKindsLabs.styles";
 
 interface FnkLampPanelProps {
@@ -21,26 +23,28 @@ interface FnkLampPanelProps {
 export function lampLines(verdict: KindVerdict, copy: FnkVerdictCopy, dancers: FnkMember[], mats: FnkMember[], f = "f") {
   const empty = verdict.emptyMats[0];
   const shared = verdict.shared[0];
-  const surjective = empty === undefined
-    ? fill(copy.surjectiveYes, { f })
-    : fill(copy.surjectiveNo, { f, y: empty, yName: nameOf(mats, empty) });
-  const injective = shared === undefined
-    ? fill(copy.injectiveYes, { f })
-    : fill(copy.injectiveNo, {
-      f,
-      x: shared.dancers[0],
-      xName: nameOf(dancers, shared.dancers[0]),
-      x2: shared.dancers[1],
-      x2Name: nameOf(dancers, shared.dancers[1]),
-      y: shared.mat,
-      yName: nameOf(mats, shared.mat),
-    });
+  const surjective =
+    empty === undefined ? fill(copy.surjectiveYes, { f }) : fill(copy.surjectiveNo, { f, y: empty, yName: nameOf(mats, empty) });
+  const injective =
+    shared === undefined
+      ? fill(copy.injectiveYes, { f })
+      : fill(copy.injectiveNo, {
+          f,
+          x: shared.dancers[0],
+          xName: nameOf(dancers, shared.dancers[0]),
+          x2: shared.dancers[1],
+          x2Name: nameOf(dancers, shared.dancers[1]),
+          y: shared.mat,
+          yName: nameOf(mats, shared.mat),
+        });
   const reasons = compact([verdict.isSurjective ? null : copy.surjectiveName, verdict.isInjective ? null : copy.injectiveName]);
   const bijective = verdict.isBijective
     ? fill(copy.bijectiveYes, { f })
     : fill(copy.bijectiveNo, { f, reasons: join(reasons, ` ${copy.joinWord} `) });
   return { surjective, injective, bijective };
 }
+
+const FNK_LAMP_PANEL_LAMP = { className: "inline-flex items-center gap-2" } as const;
 
 /** Three live lamps: surjective, injective, bijective. */
 export function FnkLampPanel({ verdict, copy, dancers, mats, letter = "f" }: FnkLampPanelProps) {
@@ -53,9 +57,9 @@ export function FnkLampPanel({ verdict, copy, dancers, mats, letter = "f" }: Fnk
   const lampCards = map(lamps, ({ lit, key, name, line }) => {
     const lampTag = lit ? copy.holdsTag : copy.breaksTag;
     return (
-      <div key={key} className={fnk.lamp({ lit })} aria-live="polite">
+      <div key={key} className={fnk.lamp({ lit })} aria-live={POLITE_UPDATES}>
         <div className={fnk.lampHead()}>
-          <span className="inline-flex items-center gap-2">
+          <span {...FNK_LAMP_PANEL_LAMP}>
             <span className={fnk.lampBulb({ lit })} />
             <span className={fnk.lampName()}>{name}</span>
           </span>
@@ -66,11 +70,8 @@ export function FnkLampPanel({ verdict, copy, dancers, mats, letter = "f" }: Fnk
     );
   });
   return (
-    <div className="space-y-2">
-      <span className={lab.label({ size: "xs", caps: true })}>{copy.lampsLabel}</span>
-      <div className={fnk.lamps()}>
-        {lampCards}
-      </div>
-    </div>
+    <LabelledRow className={LAB_STACKS.regular} label={copy.lampsLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+      <div className={fnk.lamps()}>{lampCards}</div>
+    </LabelledRow>
   );
 }

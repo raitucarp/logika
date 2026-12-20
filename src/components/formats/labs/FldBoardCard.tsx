@@ -4,15 +4,58 @@ import React from "react";
 import { map } from "lodash-es";
 import type { FldLawId, OrderedFieldsLabConfig } from "@/data/schema/ordered-fields-lab";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { fill } from "./inv-math";
 import { ORDER_LAWS, RING_LAWS } from "./fld-laws";
 import { FldSystemPicker } from "./FldSystemPicker";
 import { FldVerdictPanel } from "./FldVerdictPanel";
 import { useFldBoard } from "./use-fld-board";
 import { lawWords } from "./fld-words";
+import { LabCard } from "./LabCard";
+import { LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { fld } from "./OrderedFieldsLabs.styles";
+
+const FLD_BOARD_CARD = {
+  code: { className: "font-mono-code" },
+  column: { className: "min-w-0 space-y-3" },
+} as const;
+
+interface LawGroupProps {
+  readonly laws: FldLawId[];
+  readonly config: OrderedFieldsLabConfig;
+  readonly board: ReturnType<typeof useFldBoard>;
+  readonly label: string;
+}
+
+/** A group of laws, each with its verdict. */
+function LawGroup({ laws, config, board, label }: LawGroupProps) {
+  const lawButtons = map(laws, (id) => {
+    const words = lawWords(config, id);
+    const chooseThisLaw = () => board.chooseLaw(id);
+    return (
+      <button
+        key={id}
+        type={BUTTON_TYPE}
+        aria-pressed={id === board.law}
+        onClick={chooseThisLaw}
+        className={fld.lawButton({ active: id === board.law })}
+      >
+        <span {...FLD_BOARD_CARD.code}>{words.code}</span> · <RichMathText text={words.name} />
+      </button>
+    );
+  });
+  return (
+    <div className={fld.group()}>
+      <span className={lab.label()}>
+        <RichMathText text={label} />
+      </span>
+      <div className={fld.row()}>{lawButtons}</div>
+    </div>
+  );
+}
 
 /**
  * Lab 1 · Indah's inspection board. Pick a system and one check: the board searches a window of members for a
@@ -29,30 +72,14 @@ export function FldBoardCard({ config }: { readonly config: OrderedFieldsLabConf
     { label: c.completeLabel, laws: ["complete"] },
   ];
 
-  const systemNote = board.sys.note ? <p className={fld.note()}><RichMathText text={board.sys.note} /></p> : null;
-  const lawGroups = map(groups, ({ laws, label }) => {
-    const lawButtons = map(laws, (id) => {
-      const words = lawWords(config, id);
-      const chooseThisLaw = () => board.chooseLaw(id);
-      return (
-        <button key={id} type="button" aria-pressed={id === board.law} onClick={chooseThisLaw} className={fld.lawButton({ active: id === board.law })}>
-          <span className="font-mono-code">{words.code}</span> · <RichMathText text={words.name} />
-        </button>
-      );
-    });
-    return (
-      <div key={label} className={fld.group()}>
-        <span className={lab.label()}><RichMathText text={label} /></span>
-        <div className={fld.row()}>
-          {lawButtons}
-        </div>
-      </div>
-    );
-  });
+  const systemNote = board.sys.note ? <RichLine className={fld.note()} text={board.sys.note} /> : null;
+  const lawGroups = map(groups, ({ laws, label }) => <LawGroup key={label} laws={laws} config={config} board={board} label={label} />);
   const memberChips = map(board.members, ({ isMarked, text }, i) => {
     const memberClassName = fld.chip({ tone: isMarked ? "gold" : "plain" });
     return (
-      <span key={i} className={memberClassName}>{text}</span>
+      <span key={i} className={memberClassName}>
+        {text}
+      </span>
     );
   });
   const partnerChips = map(board.partners, ({ b, a }, i) => {
@@ -64,40 +91,41 @@ export function FldBoardCard({ config }: { readonly config: OrderedFieldsLabConf
       </span>
     );
   });
-  const partnersPanel = board.partners.length > 0 ? (
-    <div className={fld.panel()}>
-      <span className={fld.label()}>{c.partnersLabel}</span>
-      <div className={fld.row()}>
-        {partnerChips}
-      </div>
-    </div>
-  ) : null;
+  const partnersPanel =
+    board.partners.length > 0 ? (
+      <LabelledRow className={fld.panel()} label={c.partnersLabel} labelClassName={fld.label()}>
+        <div className={fld.row()}>{partnerChips}</div>
+      </LabelledRow>
+    ) : null;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "gold" })}>{c.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={c.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={c.hint} /></p>
-      </div>
-
-      <FldSystemPicker label={c.systemsLabel} extraTag={c.extraTag} systems={config.systems} active={board.systemId} onChoose={board.chooseSystem} />
+    <LabCard tone={LAB_TONES.gold} heading={c}>
+      <FldSystemPicker
+        label={c.systemsLabel}
+        extraTag={c.extraTag}
+        systems={config.systems}
+        active={board.systemId}
+        onChoose={board.chooseSystem}
+      />
       {systemNote}
 
       <div className={fld.layout()}>
-        <div className="min-w-0 space-y-3">
-          <span className={fld.label()}>{c.lawsLabel}</span>
+        <LabelledRow className={FLD_BOARD_CARD.column.className} label={c.lawsLabel} labelClassName={fld.label()}>
           {lawGroups}
           <span className={fld.label()}>{c.windowLabel}</span>
-          <div className={fld.window()}>
-            {memberChips}
-          </div>
-        </div>
+          <div className={fld.window()}>{memberChips}</div>
+        </LabelledRow>
 
-        <div className="min-w-0 space-y-3">
-          <FldVerdictPanel description={board.description} title={board.lawWords.name} formula={board.lawWords.formula} proofLabel={c.proofLabel} proofLink={c.proofLink} />
+        <div {...FLD_BOARD_CARD.column}>
+          <FldVerdictPanel
+            description={board.description}
+            title={board.lawWords.name}
+            formula={board.lawWords.formula}
+            proofLabel={c.proofLabel}
+            proofLink={c.proofLink}
+          />
           {partnersPanel}
         </div>
       </div>
-    </section>
+    </LabCard>
   );
 }

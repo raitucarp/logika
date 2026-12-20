@@ -8,6 +8,7 @@ import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/Thr
 import { buildPendapa } from "./refl-pendapa-scene";
 import { placeRow, stepRow, type TileRig } from "./refl-pendapa-tiles";
 import { attachOrbitPick, createOrbitState } from "./three-orbit-pick";
+import { LAB_LOOKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 
 interface ReflPendapa3DProps {
@@ -19,14 +20,26 @@ interface ReflPendapa3DProps {
   readonly onRemove: (slot: number) => void;
 }
 
+const REFL_PENDAPA3_D_STAGE = {
+  height: 340,
+  fov: 42,
+  backgroundColor: "#131c29",
+  cameraPosition: [0, 1.5, 7.6],
+  lookAt: [0, 0.45, 0],
+} as const;
+
 /** The pendapa table: word blocks in a row, a lantern that lights only for a real sentence. */
 export function ReflPendapa3D({ row, rowKey, status, hint, tag, onRemove }: ReflPendapa3DProps) {
   const orbitRef = useRef({ ...createOrbitState(), rot: { x: 0.1, y: -0.3 } });
   const rigRef = useRef<TileRig | null>(null);
   const statusRef = useRef(status);
   const onRemoveRef = useRef(onRemove);
-  useEffect(() => { statusRef.current = status; }, [status]);
-  useEffect(() => { onRemoveRef.current = onRemove; }, [onRemove]);
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
+  useEffect(() => {
+    onRemoveRef.current = onRemove;
+  }, [onRemove]);
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -47,7 +60,7 @@ export function ReflPendapa3D({ row, rowKey, status, hint, tag, onRemove }: Refl
         rigRef.current = null;
       };
     },
-    [row, status]
+    [row, status],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -61,19 +74,12 @@ export function ReflPendapa3D({ row, rowKey, status, hint, tag, onRemove }: Refl
 
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={340}
-        fov={42}
-        backgroundColor="#131c29"
-        cameraPosition={[0, 1.5, 7.6]}
-        lookAt={[0, 0.45, 0]}
-        deps={[rowKey, status]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...REFL_PENDAPA3_D_STAGE} deps={[rowKey, status]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
-        <span className={lab.stageCaption({ tone: "amber" })}><RichMathText text={tag} /></span>
+        <span className={LAB_LOOKS.stageTag}>
+          <RichMathText text={tag} />
+        </span>
       </div>
     </div>
   );

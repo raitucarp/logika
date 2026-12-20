@@ -4,11 +4,14 @@ import React, { useState } from "react";
 import { FastForward, RotateCcw, StepForward } from "lucide-react";
 import { find, map, size } from "lodash-es";
 import type { DgnNames, DgnSetsConfig, DgnSetsModeId } from "@/data/schema/diagonal-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabAction } from "./LabAction";
 import { DgnSetsArray } from "./DgnSetsArray";
 import { DgnSetsReadout } from "./DgnSetsReadout";
+import { LabCard } from "./LabCard";
+import { LAB_BUTTONS, LAB_LOOKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { dgn } from "./DiagonalLabs.styles";
 
@@ -39,41 +42,37 @@ export function DgnSetsCard({ config, names }: { readonly config: DgnSetsConfig;
   const modeTabs = map(config.modes, ({ id, label }) => {
     const chooseThisMode = () => choose(id);
     return (
-      <button key={id} type="button" onClick={chooseThisMode} className={lab.segmentItem({ active: id === state.modeId })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseThisMode} className={lab.segmentItem({ active: id === state.modeId })}>
         <RichMathText text={label} />
       </button>
     );
   });
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "gold" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className={lab.segment({ className: "w-fit flex-wrap" })}>
-        {modeTabs}
-      </div>
-      <div className={dgn.texBox()}><MathTex tex={mode.ruleTex} /></div>
+    <LabCard tone={LAB_TONES.gold} heading={config}>
+      <div className={LAB_LOOKS.wrappingSegment}>{modeTabs}</div>
+      <FormulaBox className={dgn.texBox()} tex={mode.ruleTex} />
 
       <div className={dgn.layout()}>
         <div className={dgn.panel()}>
-          <DgnSetsArray mode={mode} hasValues={hasValues} asked={state.asked} picked={state.picked} onPick={pick} unknownMark={names.unknownMark} />
+          <DgnSetsArray
+            mode={mode}
+            hasValues={hasValues}
+            asked={state.asked}
+            picked={state.picked}
+            onPick={pick}
+            unknownMark={names.unknownMark}
+          />
           <div className={dgn.row()}>
-            <button type="button" onClick={ask} disabled={state.asked >= rows} className={lab.toggle({ active: true })}>
-              <StepForward className="mr-1 inline h-3.5 w-3.5" /><RichMathText text={config.askLabel} />
+            <button type={BUTTON_TYPE} onClick={ask} disabled={state.asked >= rows} className={LAB_BUTTONS.main}>
+              <StepForward className={LAB_LOOKS.leadingIcon} />
+              <RichMathText text={config.askLabel} />
             </button>
-            <button type="button" onClick={askAll} className={lab.toggle({ outlined: true })}>
-              <FastForward className="mr-1 inline h-3.5 w-3.5" />{config.askAllLabel}
-            </button>
-            <button type="button" onClick={reset} className={lab.toggle({ outlined: true })}>
-              <RotateCcw className="mr-1 inline h-3.5 w-3.5" />{config.resetLabel}
-            </button>
+            <LabAction icon={FastForward} label={config.askAllLabel} onClick={askAll} />
+            <LabAction icon={RotateCcw} label={config.resetLabel} onClick={reset} />
           </div>
         </div>
         <DgnSetsReadout config={config} mode={mode} hasValues={hasValues} asked={state.asked} picked={state.picked} />
       </div>
-    </section>
+    </LabCard>
   );
 }

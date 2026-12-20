@@ -6,6 +6,7 @@ import { map } from "lodash-es";
 import type { InvMember, InvProofConfig } from "@/data/schema/inverses-lab";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import { POLITE_UPDATES } from "@/components/ui/attributes";
 import { fill, nameOf, texOf } from "./inv-math";
 import type { ChainFacts, ChainStep } from "./inv-proof-math";
 import { inv } from "./InversesLabs.styles";
@@ -19,6 +20,8 @@ interface InvProofChainProps {
   readonly signs: InvMember[];
   readonly spellings: InvMember[];
 }
+
+const INV_PROOF_CHAIN_LINE_NUMBER = { className: "font-mono-code text-xs font-bold text-ink-muted" } as const;
 
 /** The proof for one spelling, line by line: each uncovered line says why it holds or where it breaks. */
 export function InvProofChain({ config, facts, steps, shown, signs, spellings }: InvProofChainProps) {
@@ -52,9 +55,9 @@ export function InvProofChain({ config, facts, steps, shown, signs, spellings }:
     const reasonText = fill(isOk ? copy.reason : copy.broken, textSlots);
     const stepReason = isOpen ? <RichMathText text={reasonText} /> : null;
     return (
-      <li key={key} className={stepClassName} aria-live="polite">
+      <li key={key} className={stepClassName} aria-live={POLITE_UPDATES}>
         <div className={inv.stepHead()}>
-          <span className="font-mono-code text-xs font-bold text-ink-muted">{i + 1}.</span>
+          <span {...INV_PROOF_CHAIN_LINE_NUMBER}>{i + 1}.</span>
           <MathTex tex={fill(copy.tex, texSlots)} />
           {stepMark}
         </div>
@@ -62,9 +65,5 @@ export function InvProofChain({ config, facts, steps, shown, signs, spellings }:
       </li>
     );
   });
-  return (
-    <ol className={inv.chain()}>
-      {stepItems}
-    </ol>
-  );
+  return <ol className={inv.chain()}>{stepItems}</ol>;
 }

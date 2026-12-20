@@ -22,6 +22,14 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const REL_SET_MAT3_D_STAGE = {
+  height: 360,
+  fov: 40,
+  backgroundColor: "#131c29",
+  cameraPosition: [0, 4.4, 5.6],
+  lookAt: [0, -0.2, 0],
+} as const;
+
 /** Orbitable 3D woven mat: raised, dyed tiles are the pairs of the chosen relation. */
 export function RelSetMat3D({ labels, raisedKeys, missKey, hint, onHover, onPick }: RelSetMat3DProps) {
   const orbitRef = useRef(initialOrbit());
@@ -31,10 +39,18 @@ export function RelSetMat3D({ labels, raisedKeys, missKey, hint, onHover, onPick
   const hoverRef = useRef<string | null>(null);
   const onHoverRef = useRef(onHover);
   const onPickRef = useRef(onPick);
-  useEffect(() => { raisedRef.current = new Set(raisedKeys); }, [raisedKeys]);
-  useEffect(() => { missRef.current = missKey; }, [missKey]);
-  useEffect(() => { onHoverRef.current = onHover; }, [onHover]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    raisedRef.current = new Set(raisedKeys);
+  }, [raisedKeys]);
+  useEffect(() => {
+    missRef.current = missKey;
+  }, [missKey]);
+  useEffect(() => {
+    onHoverRef.current = onHover;
+  }, [onHover]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -58,7 +74,7 @@ export function RelSetMat3D({ labels, raisedKeys, missKey, hint, onHover, onPick
         dispose();
       };
     },
-    [labels]
+    [labels],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext) => {
@@ -69,16 +85,7 @@ export function RelSetMat3D({ labels, raisedKeys, missKey, hint, onHover, onPick
 
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={360}
-        fov={40}
-        backgroundColor="#131c29"
-        cameraPosition={[0, 4.4, 5.6]}
-        lookAt={[0, -0.2, 0]}
-        deps={[labels]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...REL_SET_MAT3_D_STAGE} deps={[labels]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
       </div>

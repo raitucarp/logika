@@ -4,9 +4,11 @@ import React from "react";
 import { map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { CutCheckConfig } from "@/data/schema/cuts-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { CutLineSvg } from "./CutLineSvg";
 import { CutCheckList } from "./CutCheckList";
 import { CutLegendRow } from "./CutLegendRow";
@@ -15,8 +17,15 @@ import { checkMarks, ft } from "./cut-check-lines";
 import { squareCheck } from "./cut-gauge-math";
 import { approxReal, fromValue } from "./cut-real";
 import { fill } from "./inv-math";
+import { LabCard } from "./LabCard";
+import { LAB_LOOKS, LAB_STACKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { cut } from "./CutsLabs.styles";
+
+const CUT_CHECK_CARD = {
+  probeLabel: { className: "inline-flex items-center gap-2" },
+  probeField: { type: "text", inputMode: "text", className: cut.entry() },
+} as const;
 
 /**
  * Lab 1 · Nenek Hadija's three tests: propose a set of marks on the gauge by a rule, and see whether it is a cut
@@ -38,21 +47,27 @@ export function CutCheckCard({ config }: { readonly config: CutCheckConfig }) {
 
   const ruleButtons = map(config.rules, ({ id, label }) => {
     const chooseRule = () => chk.pickRule(id);
+    const ruleButtonClassName = lab.toggle({ active: id === rule?.id, outlined: true });
     return (
-      <button key={id} type="button" onClick={chooseRule} className={lab.toggle({ active: id === rule?.id, outlined: true })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseRule} className={ruleButtonClassName}>
         <RichMathText text={label} />
       </button>
     );
   });
-  const ruleSet = rule ? <div className={cut.texBox()}><MathTex tex={rule.setTex} /></div> : null;
-  const ruleNote = rule ? <p className={cut.note()}><RichMathText text={rule.note} /></p> : null;
+  const ruleSet = rule ? <FormulaBox className={cut.texBox()} tex={rule.setTex} /> : null;
+  const ruleNote = rule ? <RichLine className={cut.note()} text={rule.note} /> : null;
   const changeProbe = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => chk.typeProbe(target.value);
   const probeTone = match(probeState?.kind)
     .with("in", () => "water" as const)
     .with("bad", () => "plain" as const)
     .otherwise(() => "warn" as const);
   const probeClassName = cut.step({ tone: probeTone });
-  const squareNote = square ? <> <RichMathText text={fill(config.squareLine, { q: ft(probeState?.q), qq: ft(square.qq), n: square.n, rel: square.rel })} /></> : null;
+  const squareNote = square ? (
+    <>
+      {" "}
+      <RichMathText text={fill(config.squareLine, { q: ft(probeState?.q), qq: ft(square.qq), n: square.n, rel: square.rel })} />
+    </>
+  ) : null;
   const probeNote = probeLine ? (
     <p className={probeClassName}>
       <RichMathText text={probeLine} />
@@ -60,25 +75,17 @@ export function CutCheckCard({ config }: { readonly config: CutCheckConfig }) {
     </p>
   ) : null;
   const verdictText = fill(result.isCut ? config.verdictCut : config.verdictNot, { set: config.setName });
+  const setLineRows = [{ name: config.setName, set: chk.set, tone: "water" }] as const;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className="space-y-2">
-        <span className={lab.label({ size: "xs", caps: true })}>{config.presetsLabel}</span>
-        <div className={cut.row()}>
-          {ruleButtons}
-        </div>
-      </div>
+    <LabCard tone={LAB_TONES.primary} heading={config}>
+      <LabelledRow className={LAB_STACKS.regular} label={config.presetsLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+        <div className={cut.row()}>{ruleButtons}</div>
+      </LabelledRow>
       {ruleSet}
       {ruleNote}
 
       <div className={cut.board()}>
-        <CutLineSvg rows={[{ name: config.setName, set: chk.set, tone: "water" }]} marks={marks} />
+        <CutLineSvg rows={setLineRows} marks={marks} />
       </div>
       <CutLegendRow legend={config.legend} />
 
@@ -86,16 +93,14 @@ export function CutCheckCard({ config }: { readonly config: CutCheckConfig }) {
       <CutCheckList config={config} result={result} focus={chk.focus} onFocus={chk.setFocus} />
 
       <div className={cut.entryRow()}>
-        <label className="inline-flex items-center gap-2">
+        <label {...CUT_CHECK_CARD.probeLabel}>
           <span className={lab.label()}>{config.probeLabel}</span>
-          <input type="text" inputMode="text" value={chk.probeText} placeholder={config.probePlaceholder} onChange={changeProbe} className={cut.entry()} />
+          <input {...CUT_CHECK_CARD.probeField} value={chk.probeText} placeholder={config.probePlaceholder} onChange={changeProbe} />
         </label>
       </div>
       {probeNote}
 
-      <p className={cut.verdict({ ok: result.isCut })}>
-        <RichMathText text={verdictText} />
-      </p>
-    </section>
+      <RichLine className={cut.verdict({ ok: result.isCut })} text={verdictText} />
+    </LabCard>
   );
 }

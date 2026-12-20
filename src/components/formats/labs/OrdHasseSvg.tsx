@@ -3,7 +3,9 @@
 import React from "react";
 import { flatMap, fromPairs, includes, map } from "lodash-es";
 import { P, match } from "ts-pattern";
+import { IN_TAB_ORDER } from "@/components/ui/attributes";
 import { compare, type Poset, type PosetNode } from "./ord-poset-math";
+import { BUTTON_ROLE } from "./lab-looks";
 import { ord } from "./OrdersLabs.styles";
 
 const VIEW = { width: 360, height: 300, margin: 22, top: 34, bottom: 30 };
@@ -29,8 +31,8 @@ function layout(layers: PosetNode[][]) {
       map(row, ({ id }, i) => {
         const span = (VIEW.width - 2 * VIEW.margin) / row.length;
         return [id, { x: VIEW.margin + span * (i + 0.5), y: VIEW.height - VIEW.bottom - k * rowGap }];
-      })
-    )
+      }),
+    ),
   );
 }
 
@@ -40,6 +42,13 @@ const fill = (tone: NodeTone) =>
     .with("second", () => "var(--accent-secondary)")
     .with("related", () => "color-mix(in srgb, var(--accent-secondary) 22%, var(--bg-surface))")
     .otherwise(() => "var(--bg-surface)");
+
+const ORD_HASSE_SVG = {
+  mark: { r: 6, stroke: "var(--accent-gold)", strokeWidth: 1.6, strokeDasharray: "3 2" },
+  node: { height: 22, rx: 11, stroke: "var(--accent-secondary)", strokeWidth: 1.8 },
+  nodeLabel: { textAnchor: "middle", fontSize: "13", fontWeight: "700" },
+  drawing: { viewBox: `0 0 ${VIEW.width} ${VIEW.height}`, className: ord.hasseSvg(), fill: "none" },
+} as const;
 
 /** Hasse diagram: a line from x up to y when x sits right below y. Non-strict mode shows the loops of Id. */
 export function OrdHasseSvg({ poset, layers, lines, isStrict, picks, onPick }: OrdHasseSvgProps) {
@@ -61,17 +70,9 @@ export function OrdHasseSvg({ poset, layers, lines, isStrict, picks, onPick }: O
   const coverLines = map(lines, (l) => {
     const lineStroke = lit(l) ? "var(--accent-gold)" : "var(--border-strong)";
     const lineWidth = lit(l) ? 3 : 1.8;
-    return (
-      <line
-        key={`${l[0]}-${l[1]}`}
-        x1={at[l[0]].x}
-        y1={at[l[0]].y - 11}
-        x2={at[l[1]].x}
-        y2={at[l[1]].y + 11}
-        stroke={lineStroke}
-        strokeWidth={lineWidth}
-      />
-    );
+    const coverKey = `${l[0]}-${l[1]}`;
+    const cover = { x1: at[l[0]].x, y1: at[l[0]].y - 11, x2: at[l[1]].x, y2: at[l[1]].y + 11 };
+    return <line key={coverKey} {...cover} stroke={lineStroke} strokeWidth={lineWidth} />;
   });
   const nodeMarks = map(poset.nodes, (n) => {
     const p = at[n.id];
@@ -84,13 +85,16 @@ export function OrdHasseSvg({ poset, layers, lines, isStrict, picks, onPick }: O
       e.preventDefault();
       onPick(n.id);
     };
-    const loopMark = !isStrict ? <circle cx={p.x + w / 2 - 2} cy={p.y - 13} r={6} stroke="var(--accent-gold)" strokeWidth={1.6} strokeDasharray="3 2" /> : null;
+    const mark = { cx: p.x + w / 2 - 2, cy: p.y - 13 };
+    const loopMark = !isStrict ? <circle {...mark} {...ORD_HASSE_SVG.mark} /> : null;
     const labelFill = tone === "first" || tone === "second" ? "#ffffff" : "var(--ink-primary)";
+    const node = { x: p.x - w / 2, y: p.y - 11, width: w };
+    const nodeLabelY = p.y + 4.5;
     return (
       <g
         key={n.id}
-        role="button"
-        tabIndex={0}
+        role={BUTTON_ROLE}
+        tabIndex={IN_TAB_ORDER}
         aria-label={n.text}
         aria-pressed={includes(picks, n.id)}
         className={ord.hasseNode()}
@@ -99,15 +103,15 @@ export function OrdHasseSvg({ poset, layers, lines, isStrict, picks, onPick }: O
         onKeyDown={handleKeyDown}
       >
         {loopMark}
-        <rect x={p.x - w / 2} y={p.y - 11} width={w} height={22} rx={11} fill={fill(tone)} stroke="var(--accent-secondary)" strokeWidth={1.8} />
-        <text x={p.x} y={p.y + 4.5} textAnchor="middle" fontSize="13" fontWeight="700" fill={labelFill}>
+        <rect {...node} {...ORD_HASSE_SVG.node} fill={fill(tone)} />
+        <text x={p.x} y={nodeLabelY} {...ORD_HASSE_SVG.nodeLabel} fill={labelFill}>
           {n.text}
         </text>
       </g>
     );
   });
   return (
-    <svg viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} className={ord.hasseSvg()} fill="none">
+    <svg {...ORD_HASSE_SVG.drawing}>
       {coverLines}
       {nodeMarks}
     </svg>

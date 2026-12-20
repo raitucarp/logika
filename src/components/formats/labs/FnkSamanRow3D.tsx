@@ -8,6 +8,7 @@ import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/Thr
 import { buildRowScene, type RowRig } from "./fnk-saman-scene";
 import { stepRow, type RowView } from "./fnk-saman-motion";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface FnkSamanRow3DProps {
@@ -24,14 +25,26 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const FNK_SAMAN_ROW3_D_STAGE = {
+  height: 380,
+  fov: 42,
+  backgroundColor: "#9fb8c4",
+  cameraPosition: [0, 2.5, 4.6],
+  lookAt: [0, 0.25, -0.1],
+} as const;
+
 /** The Saman row by the lake: dancers walk from the back to their kerawang mats; click one to send him to the next mat. */
 export function FnkSamanRow3D({ dancers, mats, view, hint, tag, onPick }: FnkSamanRow3DProps) {
   const orbitRef = useRef(initialOrbit());
   const rigRef = useRef<RowRig | null>(null);
   const viewRef = useRef<RowView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const sig = `${join(map(dancers, "id"), ",")}|${join(map(mats, "id"), ",")}`;
 
@@ -54,7 +67,7 @@ export function FnkSamanRow3D({ dancers, mats, view, hint, tag, onPick }: FnkSam
       };
     },
     // Who kneels where is read from a ref each frame, so moving a dancer never rebuilds the row.
-    [dancers, mats]
+    [dancers, mats],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -63,23 +76,11 @@ export function FnkSamanRow3D({ dancers, mats, view, hint, tag, onPick }: FnkSam
     root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
     stepRow(rigRef.current, viewRef.current, elapsed);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={380}
-        fov={42}
-        backgroundColor="#9fb8c4"
-        cameraPosition={[0, 2.5, 4.6]}
-        lookAt={[0, 0.25, -0.1]}
-        deps={[sig]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...FNK_SAMAN_ROW3_D_STAGE} deps={[sig]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

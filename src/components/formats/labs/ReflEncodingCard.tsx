@@ -8,21 +8,75 @@ import type { ReflEncodingConfig } from "@/data/schema/reflections-lab";
 import { MathTex } from "@/components/MathTex";
 import { mathToneOn } from "@/components/MathTex.styles";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabTitle } from "./LabTitle";
+import { FormulaBox } from "./FormulaBox";
+import { RichLine } from "./RichLine";
 import { toggleMember } from "./pairs-math";
-import {
-  crossReadTex, familyTex, kuratowskiFamily, kuratowskiKeys, kuratowskiRowTex, orderPairs, pickPairs,
-  sameFamily, sharedMembers, swappedFamily, swappedKeys, swappedRowTex,
-} from "./refl-encoding-math";
+import { crossReadTex, kuratowskiKeys, orderPairs, pickPairs, sameFamily, swappedKeys, type OrderPair } from "./refl-encoding-math";
 import { ReflEncodingColumn } from "./ReflEncodingColumn";
+import { LAB_BADGES, LAB_LOOKS, LAB_STACKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { refl as s } from "./ReflectionsLabs.styles";
-
-type Pick = "r" | "s" | null;
+import { type Pick, REFL_ENCODING_CARD, FaultChoice, FamilyFormulas } from "./ReflEncodingCard-parts";
 
 const TAP_SHRINK = { scale: 0.94 };
-const VERDICT_FROM = { opacity: 0, y: 8 };
-const VERDICT_TO = { opacity: 1, y: 0 };
+
+interface EqualityBannerProps {
+  readonly config: ReflEncodingConfig;
+  readonly rKeys: string[];
+  readonly sKeys: string[];
+}
+
+/** Whether the two codes are equal sets. */
+function EqualityBanner({ config, rKeys, sKeys }: EqualityBannerProps) {
+  const isEqual = sameFamily(rKeys, sKeys);
+  const verdictTex = `R ${isEqual ? "=" : "\\neq"} S`;
+  const equalityIcon = isEqual ? <CheckCircle2 {...REFL_ENCODING_CARD.equalIcon} /> : <XCircle className={lab.resultIcon()} />;
+  const equalityBanner = isEqual ? config.equalBanner : config.differentBanner;
+  return (
+    <div className={lab.resultBanner({ isEqual })}>
+      <div {...REFL_ENCODING_CARD.equalityRow}>
+        {equalityIcon}
+        <span {...REFL_ENCODING_CARD.equalityText}>
+          <RichMathText text={equalityBanner} />
+        </span>
+      </div>
+      <span className={LAB_BADGES.selection}>
+        <MathTex tex={verdictTex} />
+      </span>
+    </div>
+  );
+}
+
+interface CodeColumnsProps {
+  readonly config: ReflEncodingConfig;
+  readonly pairs: OrderPair[];
+}
+
+/** The same pair coded in two ways. */
+function CodeColumns({ config, pairs }: CodeColumnsProps) {
+  const crossRead = { prefix: config.crossReadPrefix, verdict: config.crossReadVerdict, tex: crossReadTex };
+  return (
+    <div className={s.columns()}>
+      <ReflEncodingColumn
+        {...REFL_ENCODING_CARD.kuratowskiColumn}
+        title={config.kuratowskiTitle}
+        ruleTex={config.kuratowskiRuleTex}
+        decodeHint={config.kuratowskiDecodeHint}
+        pairs={pairs}
+        crossRead={crossRead}
+      />
+      <ReflEncodingColumn
+        {...REFL_ENCODING_CARD.swappedColumn}
+        title={config.swappedTitle}
+        ruleTex={config.swappedRuleTex}
+        decodeHint={config.swappedDecodeHint}
+        pairs={pairs}
+      />
+    </div>
+  );
+}
 
 /** Experiment 1: the same order on ℕ, encoded with ⟨·,·⟩ and with ‖·,·‖, gives two different sets. */
 export function ReflEncodingCard({ config }: { readonly config: ReflEncodingConfig }) {
@@ -33,10 +87,13 @@ export function ReflEncodingCard({ config }: { readonly config: ReflEncodingConf
   const pairs = pickPairs(all, keys);
   const rKeys = kuratowskiKeys(pairs);
   const sKeys = swappedKeys(pairs);
-  const isEqual = sameFamily(rKeys, sKeys);
-  const shared = size(sharedMembers(rKeys, sKeys));
-  const readingTex = isEmpty(pairs) ? "\\emptyset" : join(map(pairs, ({ n, m }) => `${n} < ${m}`), ",\\; ");
-  const verdictTex = `R ${isEqual ? "=" : "\\neq"} S`;
+
+  const readingTex = isEmpty(pairs)
+    ? "\\emptyset"
+    : join(
+        map(pairs, ({ n, m }) => `${n} < ${m}`),
+        ",\\; ",
+      );
 
   function reset() {
     setKeys(config.defaultPairs);
@@ -45,103 +102,46 @@ export function ReflEncodingCard({ config }: { readonly config: ReflEncodingConf
 
   const pairButtons = all.map(({ key, n, m }) => {
     const togglePair = () => setKeys((prev) => toggleMember(prev, key));
+    const pairButtonClassName = lab.memberToggle({ active: keys.includes(key), shape: "mono", fill: "secondary" });
+    const pairTex = `${n} < ${m}`;
     return (
-      <motion.button
-        key={key}
-        type="button"
-        whileTap={TAP_SHRINK}
-        onClick={togglePair}
-        className={lab.memberToggle({ active: keys.includes(key), shape: "mono", fill: "secondary" })}
-      >
-        <MathTex tone={mathToneOn(keys.includes(key))} tex={`${n} < ${m}`} />
+      <motion.button key={key} type={BUTTON_TYPE} whileTap={TAP_SHRINK} onClick={togglePair} className={pairButtonClassName}>
+        <MathTex tone={mathToneOn(keys.includes(key))} tex={pairTex} />
       </motion.button>
     );
   });
-  const crossRead = { prefix: config.crossReadPrefix, verdict: config.crossReadVerdict, tex: crossReadTex };
+
   const readingNote = isEmpty(pairs) ? config.emptyNote : config.sameReadingNote;
-  const equalityIcon = isEqual ? <CheckCircle2 className={lab.resultIcon({ isEqual: true })} /> : <XCircle className={lab.resultIcon()} />;
-  const equalityBanner = isEqual ? config.equalBanner : config.differentBanner;
-  const codeButtons = (["r", "s"] as const).map((code) => {
-    const chooseCode = () => setPick(code);
-    const codeLabel = code === "r" ? config.chooseRLabel : config.chooseSLabel;
-    return (
-      <button key={code} type="button" onClick={chooseCode} className={lab.toggle({ active: pick === code, shape: "block", outlined: true })}>
-        <RichMathText text={codeLabel} />
-      </button>
-    );
-  });
-  const verdictLine = pick ? (
-    <motion.p key={pick} initial={VERDICT_FROM} animate={VERDICT_TO} className={s.verdict()}>
-      <RichMathText text={config.chooseVerdict} />
-    </motion.p>
-  ) : null;
+
   return (
-    <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
+    <section className={LAB_LOOKS.ambientCard}>
       <div className={lab.headerRow()}>
-        <div>
-          <span className={lab.eyebrow()}>{config.eyebrow}</span>
-          <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
+        <LabTitle eyebrow={config.eyebrow} title={config.title} look={lab.eyebrow()} />
+        <span className={LAB_BADGES.selection}>
+          {size(pairs)}/{size(all)}
+        </span>
+      </div>
+      <RichLine className={LAB_LOOKS.intro} text={config.intro} />
+
+      <div className={LAB_STACKS.regular}>
+        <div className={LAB_LOOKS.smallCapsLabel}>
+          <RichMathText text={config.pickLabel} />
         </div>
-        <span className={lab.badge({ tone: "selection" })}>{size(pairs)}/{size(all)}</span>
-      </div>
-      <p className={text({ size: "md" })}><RichMathText text={config.intro} /></p>
-
-      <div className="space-y-2">
-        <div className={lab.label({ size: "xs", caps: true })}><RichMathText text={config.pickLabel} /></div>
-        <div className={s.pickRow()}>
-          {pairButtons}
-        </div>
+        <div className={s.pickRow()}>{pairButtons}</div>
       </div>
 
-      <div className={s.columns()}>
-        <ReflEncodingColumn
-          code="r"
-          title={config.kuratowskiTitle}
-          ruleTex={config.kuratowskiRuleTex}
-          decodeHint={config.kuratowskiDecodeHint}
-          pairs={pairs}
-          rowTex={kuratowskiRowTex}
-          crossRead={crossRead}
-        />
-        <ReflEncodingColumn
-          code="s"
-          title={config.swappedTitle}
-          ruleTex={config.swappedRuleTex}
-          decodeHint={config.swappedDecodeHint}
-          pairs={pairs}
-          rowTex={swappedRowTex}
-        />
+      <CodeColumns config={config} pairs={pairs} />
+
+      <div className={LAB_STACKS.regular}>
+        <div className={LAB_LOOKS.smallCapsLabel}>{config.readingTitle}</div>
+        <FormulaBox className={s.formula()} tex={readingTex} />
+        <RichLine className={s.hint()} text={readingNote} />
       </div>
 
-      <div className="space-y-2">
-        <div className={lab.label({ size: "xs", caps: true })}>{config.readingTitle}</div>
-        <div className={s.formula()}><MathTex tex={readingTex} /></div>
-        <p className={s.hint()}><RichMathText text={readingNote} /></p>
-      </div>
+      <EqualityBanner config={config} rKeys={rKeys} sKeys={sKeys} />
+      <FamilyFormulas rKeys={rKeys} sKeys={sKeys} pairs={pairs} config={config} />
 
-      <div className={lab.resultBanner({ isEqual })}>
-        <div className="flex items-center gap-2.5">
-          {equalityIcon}
-          <span className={text({ size: "sm", tone: "ink", weight: "semibold" })}>
-            <RichMathText text={equalityBanner} />
-          </span>
-        </div>
-        <span className={lab.badge({ tone: "selection" })}><MathTex tex={verdictTex} /></span>
-      </div>
-      <div className="space-y-1.5">
-        <div className={s.formula()}><MathTex tex={familyTex("R", kuratowskiFamily(pairs))} /></div>
-        <div className={s.formula()}><MathTex tex={familyTex("S", swappedFamily(pairs))} /></div>
-        <p className={s.hint()}><RichMathText text={config.sharedLabel} /> <strong>{shared}</strong></p>
-      </div>
-
-      <div className="space-y-3">
-        <p className={text({ size: "md", tone: "ink", weight: "semibold" })}><RichMathText text={config.choosePrompt} /></p>
-        <div className={s.choiceRow()}>
-          {codeButtons}
-          <button type="button" onClick={reset} className={lab.toggle({ shape: "pill" })}>{config.resetLabel}</button>
-        </div>
-        {verdictLine}
-      </div>
+      <FaultChoice setPick={setPick} config={config} pick={pick} reset={reset} />
     </section>
   );
 }

@@ -4,8 +4,8 @@ import React from "react";
 import { size } from "lodash-es";
 import { P, match } from "ts-pattern";
 import type { PalJalurConfig, PalNames } from "@/data/schema/pairing-alt-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import { FormulaBox } from "./FormulaBox";
 import { fill } from "./inv-math";
 import { jInverse, jSeating, splitSteps, strangerOf } from "./pal-math";
 import type { JalurMode } from "./pal-jalur-motion";
@@ -26,12 +26,18 @@ export function PalJalurReadout({ config, names, mode, called }: PalJalurReadout
     .with({ called: null }, () => ({ tone: "plain" as const, text: config.idleLine }))
     .with({ mode: "h", called: P.number }, ({ called: seat }) => {
       const { chain, n, m, code } = splitSteps(seat);
-      return { tone: "result" as const, text: fill(config.hLine, { seat, chain: chain.join(" → "), n, m, pair: pairOf(n, m), clan: clanOf(n), code }) };
+      return {
+        tone: "result" as const,
+        text: fill(config.hLine, { seat, chain: chain.join(" → "), n, m, pair: pairOf(n, m), clan: clanOf(n), code }),
+      };
     })
     .with({ mode: "j", called: P.number }, ({ called: seat }) => {
       const p = jInverse(seat);
       return p
-        ? { tone: "result" as const, text: fill(config.jLine, { seat, n: p.n, m: p.m, pair: pairOf(p.n, p.m), clan: clanOf(p.n), two: 2 ** p.n, three: 3 ** p.m }) }
+        ? {
+            tone: "result" as const,
+            text: fill(config.jLine, { seat, n: p.n, m: p.m, pair: pairOf(p.n, p.m), clan: clanOf(p.n), two: 2 ** p.n, three: 3 ** p.m }),
+          }
         : { tone: "warn" as const, text: fill(config.jEmptyLine, { seat, stranger: strangerOf(seat) }) };
     })
     .exhaustive();
@@ -45,9 +51,13 @@ export function PalJalurReadout({ config, names, mode, called }: PalJalurReadout
   const stepClassName = pal.step({ tone: mode === "h" ? "gold" : "warn" });
   return (
     <div className={pal.steps()}>
-      <div className={pal.texBox()}><MathTex tex={formulaTex} /></div>
-      <div className={pal.step({ tone: main.tone })}><RichMathText text={main.text} /></div>
-      <div className={stepClassName}><RichMathText text={summary} /></div>
+      <FormulaBox className={pal.texBox()} tex={formulaTex} />
+      <div className={pal.step({ tone: main.tone })}>
+        <RichMathText text={main.text} />
+      </div>
+      <div className={stepClassName}>
+        <RichMathText text={summary} />
+      </div>
     </div>
   );
 }

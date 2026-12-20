@@ -4,21 +4,35 @@ import React, { useMemo, useState } from "react";
 import { find, isEmpty, map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { OpsLoomConfig, OpsMember, OpsRelationNames } from "@/data/schema/operations-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { OpsLoom3D } from "./OpsLoom3D";
 import type { LoomMode } from "./ops-loom-motion";
 import { loomReadout } from "./ops-loom-readout";
 import { pairsTex, toPairs } from "./ops-relation-math";
+import { LabCard } from "./LabCard";
+import { LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 import { ops } from "./OperationsLabs.styles";
 
 const MODES: LoomMode[] = ["base", "converse", "productRS", "productSR"];
 
+const OPS_LOOM3_D_CARD_IDLE_DETAIL = { className: prop.detail({ tone: "idle" }) } as const;
+
 /** Lab 3: the workshop loom in 3D. Flipping turns every R head round; joining ties two ropes into one gold rope. */
-export function OpsLoom3DCard({ config, members, names }: { readonly config: OpsLoomConfig; readonly members: OpsMember[]; readonly names: OpsRelationNames }) {
+export function OpsLoom3DCard({
+  config,
+  members,
+  names,
+}: {
+  readonly config: OpsLoomConfig;
+  readonly members: OpsMember[];
+  readonly names: OpsRelationNames;
+}) {
   const [patternId, setPatternId] = useState(config.patterns[0]?.id ?? "");
   const [mode, setMode] = useState<LoomMode>("base");
   const [picked, setPicked] = useState<string | null>(null);
@@ -45,74 +59,64 @@ export function OpsLoom3DCard({ config, members, names }: { readonly config: Ops
 
   const patternButtons = map(config.patterns, ({ id, label }) => {
     const choosePattern = () => choose(id);
+    const patternButtonClassName = lab.toggle({ active: id === pattern.id, shape: "pill" });
     return (
-      <button key={id} type="button" onClick={choosePattern} className={lab.toggle({ active: id === pattern.id, shape: "pill" })}>
+      <button key={id} type={BUTTON_TYPE} onClick={choosePattern} className={patternButtonClassName}>
         {label}
       </button>
     );
   });
   const modeButtons = map(MODES, (m) => {
     const chooseMode = () => setMode(m);
+    const modeButtonClassName = lab.toggle({ active: m === mode, shape: "pill" });
     return (
-      <button key={m} type="button" onClick={chooseMode} className={lab.toggle({ active: m === mode, shape: "pill" })}>
+      <button key={m} type={BUTTON_TYPE} onClick={chooseMode} className={modeButtonClassName}>
         <RichMathText text={modeLabel(m)} />
       </button>
     );
   });
   const pickedTag = pickedName ? `${config.pickedPrefix} ${pickedName}` : null;
   const togglePicked = (id: string) => setPicked((prev) => (prev === id ? null : id));
-  const resultLine = readout.resultTex ? <div><MathTex tex={readout.resultTex} /></div> : null;
-  const readoutLines = map(readout.lines, (line) => <div key={line}><RichMathText text={line} /></div>);
-  const readoutPanel = idleNote !== null ? (
-    <p className={prop.detail({ tone: "idle" })}><RichMathText text={idleNote} /></p>
-  ) : (
-    <div className={ops.routeList()}>
-      {readoutLines}
+  const resultLine = readout.resultTex ? <FormulaBox tex={readout.resultTex} /> : null;
+  const readoutLines = map(readout.lines, (line) => (
+    <div key={line}>
+      <RichMathText text={line} />
     </div>
-  );
+  ));
+  const readoutPanel =
+    idleNote !== null ? (
+      <RichLine className={OPS_LOOM3_D_CARD_IDLE_DETAIL.className} text={idleNote} />
+    ) : (
+      <div className={ops.routeList()}>{readoutLines}</div>
+    );
+  const firstTex = `${names.first} = ${pairsTex(r)}`;
+  const secondTex = `${names.second} = ${pairsTex(s)}`;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "primary" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className={prop.row()}>
-        <span className={lab.label()}>{config.patternsLabel}</span>
+    <LabCard tone={LAB_TONES.primary} heading={config}>
+      <LabelledRow className={prop.row()} label={config.patternsLabel}>
         {patternButtons}
-      </div>
-      <p className={prop.note()}><RichMathText text={pattern.note} /></p>
+      </LabelledRow>
+      <RichLine className={prop.note()} text={pattern.note} />
 
-      <div className={prop.row()}>
-        <span className={lab.label()}>{config.modesLabel}</span>
+      <LabelledRow className={prop.row()} label={config.modesLabel}>
         {modeButtons}
-      </div>
+      </LabelledRow>
 
-      <OpsLoom3D
-        members={members}
-        r={r}
-        s={s}
-        view={view}
-        hint={config.stageHint}
-        tag={pickedTag}
-        onPick={togglePicked}
-      />
+      <OpsLoom3D members={members} r={r} s={s} view={view} hint={config.stageHint} tag={pickedTag} onPick={togglePicked} />
 
       <div className={prop.layout()}>
         <div className={prop.panel()}>
-          <p className={prop.note()}><RichMathText text={readout.note} /></p>
+          <RichLine className={prop.note()} text={readout.note} />
           <div className={ops.texStack()}>
-            <div><MathTex tex={`${names.first} = ${pairsTex(r)}`} /></div>
-            <div><MathTex tex={`${names.second} = ${pairsTex(s)}`} /></div>
+            <FormulaBox tex={firstTex} />
+            <FormulaBox tex={secondTex} />
             {resultLine}
           </div>
         </div>
-        <div className={prop.panel()}>
-          <span className={lab.label()}>{config.routesLabel}</span>
+        <LabelledRow className={prop.panel()} label={config.routesLabel}>
           {readoutPanel}
-        </div>
+        </LabelledRow>
       </div>
-    </section>
+    </LabCard>
   );
 }

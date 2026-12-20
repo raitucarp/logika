@@ -3,8 +3,9 @@
 import React from "react";
 import { map } from "lodash-es";
 import type { InvBenchConfig } from "@/data/schema/inverses-lab";
-import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { fill } from "./inv-math";
 import type { useInvBench } from "./use-inv-bench";
 import { lab } from "./lab.styles";
@@ -37,11 +38,10 @@ export function BenchPresets({ config: { presets, presetsLabel }, bench: { state
   });
   return (
     <>
-      <div className={prop.row()}>
-        <span className={lab.label()}>{presetsLabel}</span>
+      <LabelledRow className={prop.row()} label={presetsLabel}>
         {presetButtons}
-      </div>
-      <p className={prop.note()}><RichMathText text={preset.note} /></p>
+      </LabelledRow>
+      <RichLine className={prop.note()} text={preset.note} />
     </>
   );
 }
@@ -59,9 +59,15 @@ export function BuildButtons({ config, bench: { buildLeft, buildRight, clear }, 
   const isRightDisabled = !hasRight;
   return (
     <div className={inv.buttons()}>
-      <button type={BUTTON_TYPE} onClick={buildLeftInverse} disabled={isLeftDisabled} className={BUILD_BUTTON_CLASS_NAME}>{leftProofLabel}</button>
-      <button type={BUTTON_TYPE} onClick={buildRight} disabled={isRightDisabled} className={BUILD_BUTTON_CLASS_NAME}>{rightProofLabel}</button>
-      <button type={BUTTON_TYPE} onClick={clear} className={CLEAR_BUTTON_CLASS_NAME}>{clearLabel}</button>
+      <button type={BUTTON_TYPE} onClick={buildLeftInverse} disabled={isLeftDisabled} className={BUILD_BUTTON_CLASS_NAME}>
+        {leftProofLabel}
+      </button>
+      <button type={BUTTON_TYPE} onClick={buildRight} disabled={isRightDisabled} className={BUILD_BUTTON_CLASS_NAME}>
+        {rightProofLabel}
+      </button>
+      <button type={BUTTON_TYPE} onClick={clear} className={CLEAR_BUTTON_CLASS_NAME}>
+        {clearLabel}
+      </button>
     </div>
   );
 }
@@ -73,7 +79,12 @@ interface FallbackPanelProps extends BenchControlsProps {
 }
 
 /** Where the left inverse sends spellings no sign reaches: any sign will do. */
-export function FallbackPanel({ config: { defaultLabel, defaultNote }, bench: { state, m, buildLeft }, isShown, gapNames }: FallbackPanelProps) {
+export function FallbackPanel({
+  config: { defaultLabel, defaultNote },
+  bench: { state, m, buildLeft },
+  isShown,
+  gapNames,
+}: FallbackPanelProps) {
   if (!isShown) return null;
   const note = fill(defaultNote, { list: gapNames });
   const fallbackButtons = map(m.signs, (sign) => {
@@ -81,16 +92,17 @@ export function FallbackPanel({ config: { defaultLabel, defaultNote }, bench: { 
     const signClassName = lab.memberToggle({ active: isChosen, fill: "secondary", shape: "letter" });
     const buildWithFallback = () => buildLeft(sign);
     return (
-      <button key={sign} type={BUTTON_TYPE} onClick={buildWithFallback} className={signClassName}>{sign}</button>
+      <button key={sign} type={BUTTON_TYPE} onClick={buildWithFallback} className={signClassName}>
+        {sign}
+      </button>
     );
   });
   return (
     <div className={FALLBACK_CLASS_NAME}>
-      <div className={FALLBACK_ROW_CLASS_NAME}>
-        <span className={lab.label()}>{defaultLabel}</span>
+      <LabelledRow className={FALLBACK_ROW_CLASS_NAME} label={defaultLabel}>
         {fallbackButtons}
-      </div>
-      <p className={prop.note()}><RichMathText text={note} /></p>
+      </LabelledRow>
+      <RichLine className={prop.note()} text={note} />
     </div>
   );
 }
@@ -106,5 +118,5 @@ interface ChoiceNoteProps {
 export function ChoiceNote({ isShown, noteTemplate, clashNames }: ChoiceNoteProps) {
   if (!isShown) return null;
   const note = fill(noteTemplate, { list: clashNames });
-  return <p className={prop.note()}><RichMathText text={note} /></p>;
+  return <RichLine className={prop.note()} text={note} />;
 }

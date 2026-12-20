@@ -5,45 +5,68 @@ import { Search, ZoomIn } from "lucide-react";
 import { map } from "lodash-es";
 import type { CauFrac } from "@/data/schema/cauchy-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabAction } from "./LabAction";
+import { LabelledRow } from "./LabelledRow";
+import { LAB_BUTTONS, LAB_LOOKS, LAB_STACKS, RANGE_TYPE } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { cau } from "./CauchyLabs.styles";
 
 /** A row of chips: the sequences (or pairs) on offer. */
-export function CauChips({ label, items, active, onPick }: { readonly label: string; readonly items: { id: string; label: string }[]; readonly active: number; readonly onPick: (i: number) => void }) {
+export function CauChips({
+  label,
+  items,
+  active,
+  onPick,
+}: {
+  readonly label: string;
+  readonly items: { id: string; label: string }[];
+  readonly active: number;
+  readonly onPick: (i: number) => void;
+}) {
   const sequenceButtons = map(items, ({ id, label }, i) => {
     const pickSequence = () => onPick(i);
+    const sequenceButtonClassName = lab.toggle({ active: i === active, outlined: true });
     return (
-      <button key={id} type="button" onClick={pickSequence} className={lab.toggle({ active: i === active, outlined: true })}>
+      <button key={id} type={BUTTON_TYPE} onClick={pickSequence} className={sequenceButtonClassName}>
         <RichMathText text={label} />
       </button>
     );
   });
   return (
-    <div className="space-y-1.5">
-      <span className={lab.label({ size: "xs", caps: true })}>{label}</span>
-      <div className={cau.row()}>
-        {sequenceButtons}
-      </div>
-    </div>
+    <LabelledRow className={LAB_STACKS.close} label={label} labelClassName={LAB_LOOKS.smallCapsLabel}>
+      <div className={cau.row()}>{sequenceButtons}</div>
+    </LabelledRow>
   );
 }
 
 /** The choice of ε (a positive rational), shown as fractions. */
-export function CauEpsChips({ label, epsilons, active, onPick }: { readonly label: string; readonly epsilons: CauFrac[]; readonly active: number; readonly onPick: (i: number) => void }) {
+export function CauEpsChips({
+  label,
+  epsilons,
+  active,
+  onPick,
+}: {
+  readonly label: string;
+  readonly epsilons: CauFrac[];
+  readonly active: number;
+  readonly onPick: (i: number) => void;
+}) {
   const epsilonButtons = map(epsilons, ({ q, p }, i) => {
     const pickEpsilon = () => onPick(i);
     const epsilonText = q === 1 ? p : `${p}/${q}`;
+    const epsilonButtonKey = `${p}/${q}`;
+    const epsilonButtonClassName = lab.toggle({ active: i === active, shape: "tile", className: "px-3" });
     return (
-      <button key={`${p}/${q}`} type="button" onClick={pickEpsilon} className={lab.toggle({ active: i === active, shape: "tile", className: "px-3" })}>
+      <button key={epsilonButtonKey} type={BUTTON_TYPE} onClick={pickEpsilon} className={epsilonButtonClassName}>
         {epsilonText}
       </button>
     );
   });
   return (
-    <div className={cau.row()}>
-      <span className={lab.label()}>{label}</span>
+    <LabelledRow className={cau.row()} label={label}>
       {epsilonButtons}
-    </div>
+    </LabelledRow>
   );
 }
 
@@ -59,23 +82,21 @@ interface CauEllRowProps {
   readonly onZoom: () => void;
 }
 
+const CAU_ELL_ROW_ELL_SLIDER = { type: RANGE_TYPE, min: 0, className: cau.slider() } as const;
+
 /** ℓ on a slider, with Bapa Lodo's “find ℓ” and a zoom onto the terms beyond ℓ. */
 export function CauEllRow(p: CauEllRowProps) {
   const changeEll = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => p.onEll(Number(target.value));
+  const zoomButtonClassName = lab.toggle({ active: p.isZoomed, outlined: true });
   return (
-    <div className="space-y-2">
-      <div className={cau.sliderRow()}>
-        <span className={lab.label()}>{p.label}</span>
-        <input type="range" min={0} max={p.maxEll} value={p.ell} onChange={changeEll} className={cau.slider()} aria-label={p.label} />
+    <div className={LAB_STACKS.regular}>
+      <LabelledRow className={cau.sliderRow()} label={p.label}>
+        <input {...CAU_ELL_ROW_ELL_SLIDER} max={p.maxEll} value={p.ell} onChange={changeEll} aria-label={p.label} />
         <span className={cau.value()}>{p.ell}</span>
-      </div>
+      </LabelledRow>
       <div className={cau.row()}>
-        <button type="button" onClick={p.onFind} className={lab.toggle({ active: true })}>
-          <Search className="mr-1 inline h-3.5 w-3.5" />{p.findLabel}
-        </button>
-        <button type="button" onClick={p.onZoom} className={lab.toggle({ active: p.isZoomed, outlined: true })} aria-pressed={p.isZoomed}>
-          <ZoomIn className="mr-1 inline h-3.5 w-3.5" />{p.zoomLabel}
-        </button>
+        <LabAction icon={Search} label={p.findLabel} onClick={p.onFind} className={LAB_BUTTONS.main} />
+        <LabAction icon={ZoomIn} label={p.zoomLabel} onClick={p.onZoom} aria-pressed={p.isZoomed} className={zoomButtonClassName} />
       </div>
     </div>
   );

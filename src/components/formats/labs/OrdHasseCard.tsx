@@ -4,14 +4,19 @@ import React, { useMemo, useState } from "react";
 import { find, map } from "lodash-es";
 import { P, match } from "ts-pattern";
 import type { OrdersHasseConfig } from "@/data/schema/orders-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { OrdHasseSvg } from "./OrdHasseSvg";
 import { compare, covers, fillTemplate, levels, pairCount, posetFrom, type Poset } from "./ord-poset-math";
+import { LAB_BUTTONS, LAB_TONES } from "./lab-looks";
+import { LabCard } from "./LabCard";
 import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 import { ord } from "./OrdersLabs.styles";
+import { StrictnessTabs } from "./OrdHasseCard-parts";
 
 type Tone = "idle" | "comparable" | "incomparable" | "same";
 
@@ -23,7 +28,13 @@ interface Reading {
 }
 
 /** What the two picks say about each other, in the current (strict or non-strict) mode. */
-function readPicks(config: OrdersHasseConfig, poset: Poset, posetCfg: OrdersHasseConfig["posets"][number], isStrict: boolean, picks: string[]): Reading {
+function readPicks(
+  config: OrdersHasseConfig,
+  poset: Poset,
+  posetCfg: OrdersHasseConfig["posets"][number],
+  isStrict: boolean,
+  picks: string[],
+): Reading {
   const texOf = (id: string) => find(poset.nodes, { id })?.tex ?? id;
   const slots = (x: string, y: string) => ({ x: texOf(x), y: texOf(y) });
   return match(picks)
@@ -51,7 +62,7 @@ function readPicks(config: OrdersHasseConfig, poset: Poset, posetCfg: OrdersHass
             note: fillTemplate(config.comparableNote, slots(lo, hi)),
             formula: fillTemplate(isStrict ? posetCfg.strictHoldsTex : posetCfg.holdsTex, slots(lo, hi)),
           };
-        })
+        }),
     )
     .otherwise(() => ({ tone: "idle" as const, note: config.pickPrompt }));
 }
@@ -77,8 +88,9 @@ export function OrdHasseCard({ config }: { readonly config: OrdersHasseConfig })
 
   const posetButtons = map(config.posets, ({ id, label }) => {
     const chooseThisPoset = () => choosePoset(id);
+    const posetButtonClassName = lab.toggle({ active: id === posetCfg.id, shape: "pill" });
     return (
-      <button key={id} type="button" onClick={chooseThisPoset} className={lab.toggle({ active: id === posetCfg.id, shape: "pill" })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseThisPoset} className={posetButtonClassName}>
         <RichMathText text={label} />
       </button>
     );
@@ -87,52 +99,39 @@ export function OrdHasseCard({ config }: { readonly config: OrdersHasseConfig })
   const chooseLoose = () => setStrict(false);
   const chooseStrict = () => setStrict(true);
   const strictnessNote = isStrict ? config.strictNote : config.nonStrictNote;
-  const verdictTag = reading.tag && reading.tone !== "idle" ? <span className={ord.verdictTag({ tone: reading.tone })}>{reading.tag}</span> : null;
-  const readingFormula = reading.formula ? <div className={ord.formula()}><MathTex tex={reading.formula} /></div> : null;
+  const verdictTag =
+    reading.tag && reading.tone !== "idle" ? <span className={ord.verdictTag({ tone: reading.tone })}>{reading.tag}</span> : null;
+  const readingFormula = reading.formula ? <FormulaBox className={ord.formula()} tex={reading.formula} /> : null;
   const clearPicks = () => setPicks([]);
-  const clearButton = picks.length > 0 ? (
-    <button type="button" onClick={clearPicks} className={lab.toggle({ shape: "pill", outlined: true })}>
-      {config.clearLabel}
-    </button>
-  ) : null;
+  const clearButton =
+    picks.length > 0 ? (
+      <button type={BUTTON_TYPE} onClick={clearPicks} className={LAB_BUTTONS.outlined}>
+        {config.clearLabel}
+      </button>
+    ) : null;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "gold" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
-
-      <div className={prop.row()}>
-        <span className={lab.label()}>{config.posetsLabel}</span>
+    <LabCard tone={LAB_TONES.gold} heading={config}>
+      <LabelledRow className={prop.row()} label={config.posetsLabel}>
         {posetButtons}
-      </div>
-      <p className={prop.note()}><RichMathText text={posetCfg.note} /></p>
+      </LabelledRow>
+      <RichLine className={prop.note()} text={posetCfg.note} />
 
       <div className={prop.layout()}>
         <div className={ord.hasseFrame()}>
           <OrdHasseSvg poset={poset} layers={layers} lines={lines} isStrict={isStrict} picks={picks} onPick={pick} />
-          <div className={prop.relationBox()}>
-            <MathTex tex={pairCountTex} />
-          </div>
+          <FormulaBox className={prop.relationBox()} tex={pairCountTex} />
         </div>
         <div className={prop.panel()}>
-          <div className={prop.row()}>
-            <span className={lab.label()}>{config.modeLabel}</span>
-            <div className={lab.segment()}>
-              <button type="button" onClick={chooseLoose} className={lab.segmentItem({ active: !isStrict })}>{config.nonStrictLabel}</button>
-              <button type="button" onClick={chooseStrict} className={lab.segmentItem({ active: isStrict })}>{config.strictLabel}</button>
-            </div>
-          </div>
-          <p className={prop.note()}><RichMathText text={strictnessNote} /></p>
+          <StrictnessTabs config={config} chooseLoose={chooseLoose} isStrict={isStrict} chooseStrict={chooseStrict} />
+          <RichLine className={prop.note()} text={strictnessNote} />
           <div className={ord.verdict({ tone: reading.tone })}>
             {verdictTag}
-            <p><RichMathText text={reading.note} /></p>
+            <RichLine text={reading.note} />
             {readingFormula}
           </div>
           {clearButton}
         </div>
       </div>
-    </section>
+    </LabCard>
   );
 }

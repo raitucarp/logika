@@ -9,6 +9,7 @@ import { buildMarketScene } from "./prop-market-scene";
 import { paintRibbons, type Ribbon } from "./prop-market-ribbons";
 import type { GraphFocus } from "./prop-witness";
 import { attachOrbitPick, createOrbitState } from "./three-orbit-pick";
+import { LAB_LOOKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 
 interface PropMarket3DProps {
@@ -19,6 +20,14 @@ interface PropMarket3DProps {
   readonly inspectPrefix: string;
 }
 
+const PROP_MARKET3_D_STAGE = {
+  height: 360,
+  fov: 40,
+  backgroundColor: "#121a26",
+  cameraPosition: [0, 4.3, 6.6],
+  lookAt: [0, 0.7, 0],
+} as const;
+
 /** The market square in 3D: arrows are ribbons arching between stall roofs, loops are petals on a roof. */
 export function PropMarket3D({ stalls, rel, focus, hint, inspectPrefix }: PropMarket3DProps) {
   const orbitRef = useRef({ ...createOrbitState(), rot: { x: 0.12, y: 0 } });
@@ -26,9 +35,14 @@ export function PropMarket3D({ stalls, rel, focus, hint, inspectPrefix }: PropMa
   const focusRef = useRef<GraphFocus | null>(focus);
   const hoverRef = useRef<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
-  useEffect(() => { focusRef.current = focus; }, [focus]);
+  useEffect(() => {
+    focusRef.current = focus;
+  }, [focus]);
 
-  const relKey = join(map(rel, (a) => join(a, ">")), ",");
+  const relKey = join(
+    map(rel, (a) => join(a, ">")),
+    ",",
+  );
   const stallKey = join(map(stalls, "id"), ",");
 
   const handleSetup = useCallback(
@@ -55,7 +69,7 @@ export function PropMarket3D({ stalls, rel, focus, hint, inspectPrefix }: PropMa
       };
     },
     // The spotlight (focus) is read from a ref, so a new badge choice never rebuilds the scene.
-    [stalls, rel]
+    [stalls, rel],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -67,23 +81,16 @@ export function PropMarket3D({ stalls, rel, focus, hint, inspectPrefix }: PropMa
 
   const [hx, hy] = hovered ? hovered.split(">") : [];
 
-  const hoverCaption = hovered !== null ? (
-    <span className={lab.stageCaption({ tone: "amber" })}>
-      {inspectPrefix} <MathTex tex={`\\langle ${hx}, ${hy} \\rangle \\in R`} />
-    </span>
-  ) : null;
+  const hoveredTex = `\\langle ${hx}, ${hy} \\rangle \\in R`;
+  const hoverCaption =
+    hovered !== null ? (
+      <span className={LAB_LOOKS.stageTag}>
+        {inspectPrefix} <MathTex tex={hoveredTex} />
+      </span>
+    ) : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={360}
-        fov={40}
-        backgroundColor="#121a26"
-        cameraPosition={[0, 4.3, 6.6]}
-        lookAt={[0, 0.7, 0]}
-        deps={[relKey, stallKey]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...PROP_MARKET3_D_STAGE} deps={[relKey, stallKey]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
         {hoverCaption}

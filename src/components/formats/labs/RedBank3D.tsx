@@ -7,6 +7,7 @@ import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/Thr
 import { buildBankScene, type BankRig } from "./red-bank-scene";
 import { stepBank, type BankView } from "./red-bank-motion";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface RedBank3DProps {
@@ -22,17 +23,32 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const RED_BANK3_D_STAGE = {
+  height: 420,
+  fov: 42,
+  backgroundColor: "#0d1630",
+  cameraPosition: [0, 2.1, 5.6],
+  lookAt: [0, 0.6, -0.7],
+} as const;
+
 /** The Kapuas bank at night: the numbered log cannons fire each row of the list over the river; Kak Ros records on the far bank. */
 export function RedBank3D({ view, labels, hint, tag, onPick }: RedBank3DProps) {
   const orbitRef = useRef(initialOrbit());
   const rigRef = useRef<BankRig | null>(null);
   const viewRef = useRef<BankView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const { rows, diagBits } = view;
-  const sig = `${join(map(rows, (r) => join(r, "")), "|")}#${join(diagBits, "")}#${join(labels, ",")}`;
+  const sig = `${join(
+    map(rows, (r) => join(r, "")),
+    "|",
+  )}#${join(diagBits, "")}#${join(labels, ",")}`;
 
   const handleSetup = useCallback(
     ({ scene, camera, root, domElement }: ThreeStageContext) => {
@@ -52,7 +68,7 @@ export function RedBank3D({ view, labels, hint, tag, onPick }: RedBank3DProps) {
       };
     },
     // A new list rebuilds the board; volleys and records are read from a ref each frame.
-    [rows, diagBits, labels]
+    [rows, diagBits, labels],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -62,23 +78,11 @@ export function RedBank3D({ view, labels, hint, tag, onPick }: RedBank3DProps) {
     root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
     stepBank(rigRef.current, viewRef.current, elapsed);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={420}
-        fov={42}
-        backgroundColor="#0d1630"
-        cameraPosition={[0, 2.1, 5.6]}
-        lookAt={[0, 0.6, -0.7]}
-        deps={[sig]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...RED_BANK3_D_STAGE} deps={[sig]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

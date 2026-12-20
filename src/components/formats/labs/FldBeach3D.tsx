@@ -8,6 +8,8 @@ import { buildBeachScene, type BeachRig, type BeachSpec } from "./fld-beach-scen
 import { stepBeach, type BeachView } from "./fld-beach-motion";
 import { VIEW_DIR, fitBeach } from "./fld-beach-fit";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { LAB_LOOKS, LAB_STACKS } from "./lab-looks";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface FldBeach3DProps {
@@ -26,6 +28,14 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const FLD_BEACH3_D_STAGE = {
+  height: STAGE_H,
+  fov: FOV,
+  backgroundColor: "#f4e6cb",
+  cameraPosition: [0, VIEW_DIR.y * 9, VIEW_DIR.z * 9],
+  lookAt: [0, 0.6, 0],
+} as const;
+
 /** The beach of Majene in 3D: the sandeq on its trestles and the thirteen flags of the checklist; hover or click a flag. */
 export function FldBeach3D({ spec, view, hint, tag, onPick }: FldBeach3DProps) {
   const orbitRef = useRef(initialOrbit());
@@ -33,8 +43,12 @@ export function FldBeach3D({ spec, view, hint, tag, onPick }: FldBeach3DProps) {
   const viewRef = useRef(view);
   const hoverRef = useRef<number | null>(null);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
   const sig = `${join(spec.codes, ",")}|${join(map(spec.marks), ",")}`;
 
   const handleSetup = useCallback(
@@ -46,7 +60,9 @@ export function FldBeach3D({ spec, view, hint, tag, onPick }: FldBeach3DProps) {
         targets: map(rigRef.current.flags, "hit"),
         state: orbitRef.current,
         readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null),
-        onHover: (key) => { hoverRef.current = key; },
+        onHover: (key) => {
+          hoverRef.current = key;
+        },
         onPick: (key) => onPickRef.current(key),
       });
       return () => {
@@ -56,7 +72,7 @@ export function FldBeach3D({ spec, view, hint, tag, onPick }: FldBeach3DProps) {
       };
     },
     // Verdicts, runs and picks are read from refs each frame; only new flag codes rebuild the beach.
-    [spec]
+    [spec],
   );
 
   const handleFrame = useCallback(({ root, camera, domElement }: ThreeStageContext, elapsed: number) => {
@@ -68,26 +84,14 @@ export function FldBeach3D({ spec, view, hint, tag, onPick }: FldBeach3DProps) {
     stepBeach(rig, { ...viewRef.current, hovered: hoverRef.current }, elapsed);
     if (rig) fitBeach(rig, root, camera, domElement.clientWidth, domElement.clientHeight);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
-    <div className="space-y-2">
+    <div className={LAB_STACKS.regular}>
       <div className={lab.stageFrame()}>
-        <ThreeStageCanvas
-          height={STAGE_H}
-          fov={FOV}
-          backgroundColor="#f4e6cb"
-          cameraPosition={[0, VIEW_DIR.y * 9, VIEW_DIR.z * 9]}
-          lookAt={[0, 0.6, 0]}
-          deps={[sig]}
-          onSetup={handleSetup}
-          onFrame={handleFrame}
-        />
+        <ThreeStageCanvas {...FLD_BEACH3_D_STAGE} deps={[sig]} onSetup={handleSetup} onFrame={handleFrame} />
       </div>
       {/* Captions sit under the stage, so they never cover a flag's tag. */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+      <div className={LAB_LOOKS.spreadRow}>
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

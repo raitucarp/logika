@@ -6,6 +6,8 @@ import { find, map } from "lodash-es";
 import type { OrderClassId, OrdersClassCopy, OrdersPropertyCopy } from "@/data/schema/orders-lab";
 import type { PropertiesGraphCopy } from "@/data/schema/properties-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { RichLine } from "./RichLine";
 import { failureNote, type ClassVerdict } from "./ord-order-math";
 import { prop } from "./PropertiesLabs.styles";
 import { ord } from "./OrdersLabs.styles";
@@ -37,21 +39,26 @@ function OrdClassDetail({ orderClass, verdict: { failed, witness }, failedProp, 
   const isHolding = failed === null;
   const detailClassName = prop.detail({ tone: isHolding ? "holds" : "breaks" });
   const outcomeNote = isHolding ? (
-    <p><RichMathText text={holdsNote} /></p>
+    <RichLine text={holdsNote} />
   ) : (
     <p>
-      <span className={ord.failLine()}>{failPrefix} {failedProp?.name}.</span>{" "}
+      <span className={ord.failLine()}>
+        {failPrefix} {failedProp?.name}.
+      </span>{" "}
       <RichMathText text={failureNote(failedProp, witness)} />
     </p>
   );
+  const detailKey = `${id}-${failed ?? "ok"}`;
   return (
-    <motion.div key={`${id}-${failed ?? "ok"}`} initial={ENTRY_FROM} animate={ENTRY_TO} className={detailClassName}>
+    <motion.div key={detailKey} initial={ENTRY_FROM} animate={ENTRY_TO} className={detailClassName}>
       <div className={prop.detailTitle()}>{name}</div>
-      <p><RichMathText text={definition} /></p>
+      <RichLine text={definition} />
       {outcomeNote}
     </motion.div>
   );
 }
+
+const ORD_CLASS_PANEL_PROMPT_DETAIL = { className: prop.detail({ tone: "idle" }) } as const;
 
 /** The five kinds of order as chips; pick one to read its definition and the first condition that fails. */
 export function OrdClassPanel({ classes, properties, verdicts, copy, failPrefix, focused, onFocus }: OrdClassPanelProps) {
@@ -67,7 +74,7 @@ export function OrdClassPanel({ classes, properties, verdicts, copy, failPrefix,
     return (
       <motion.button
         key={id}
-        type="button"
+        type={BUTTON_TYPE}
         whileTap={TAP_SHRINK}
         onClick={toggleFocus}
         className={ord.classChip({ earned: isEarned, focused: focused === id })}
@@ -82,13 +89,11 @@ export function OrdClassPanel({ classes, properties, verdicts, copy, failPrefix,
   const detailPanel = isDetailShown ? (
     <OrdClassDetail orderClass={focusedClass} verdict={focusedVerdict} failedProp={failedProp} failPrefix={failPrefix} />
   ) : (
-    <p className={prop.detail({ tone: "idle" })}><RichMathText text={copy.focusPrompt} /></p>
+    <RichLine className={ORD_CLASS_PANEL_PROMPT_DETAIL.className} text={copy.focusPrompt} />
   );
   return (
     <div className={prop.panel()}>
-      <div className={ord.classGrid()}>
-        {classButtons}
-      </div>
+      <div className={ord.classGrid()}>{classButtons}</div>
 
       {detailPanel}
     </div>

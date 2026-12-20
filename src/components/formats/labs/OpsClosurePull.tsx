@@ -5,6 +5,9 @@ import { map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { OpsClosureConfig } from "@/data/schema/operations-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import type { PullVerdict } from "./ops-closure-math";
 import { fillTemplate, hasPair, pairKey, samePair, type Pair } from "./ops-relation-math";
 import { lab } from "./lab.styles";
@@ -29,6 +32,8 @@ const verdictText = ({ pullOwnNote, pullBreakNote, smallestNote }: OpsClosureCon
     .with({ kind: "none" }, () => smallestNote)
     .exhaustive();
 
+const OPS_CLOSURE_PULL_PROMPT_DETAIL = { className: prop.detail({ tone: "idle" }) } as const;
+
 /** Once R⁺ stops growing: pull one thread to see why none can go, and add the loops for R*. */
 export function OpsClosurePull({ config, rel, closure, pulled, verdict, isStar, onPull, onStar }: OpsClosurePullProps) {
   const stateOf = (p: Pair) => {
@@ -38,39 +43,30 @@ export function OpsClosurePull({ config, rel, closure, pulled, verdict, isStar, 
   const pullChips = map(closure, (p) => {
     const pullPair = () => onPull(pulled && samePair(pulled, p) ? null : p);
     return (
-      <button
-        key={pairKey(p)}
-        type="button"
-        onClick={pullPair}
-        className={ops.pullChip({ state: stateOf(p) })}
-      >
+      <button key={pairKey(p)} type={BUTTON_TYPE} onClick={pullPair} className={ops.pullChip({ state: stateOf(p) })}>
         ⟨{p[0]}, {p[1]}⟩
       </button>
     );
   });
   const verdictClassName = prop.detail({ tone: verdict?.kind === "breaks" ? "breaks" : "holds" });
   const verdictNote = verdict ? (
-    <p className={verdictClassName}>
-      <RichMathText text={verdictText(config, verdict)} />
-    </p>
+    <RichLine className={verdictClassName} text={verdictText(config, verdict)} />
   ) : (
-    <p className={prop.detail({ tone: "idle" })}><RichMathText text={config.pullPrompt} /></p>
+    <RichLine className={OPS_CLOSURE_PULL_PROMPT_DETAIL.className} text={config.pullPrompt} />
   );
-  const starNote = isStar ? <p className={prop.note()}><RichMathText text={config.starNote} /></p> : null;
+  const starNote = isStar ? <RichLine className={prop.note()} text={config.starNote} /> : null;
+  const starButtonClassName = lab.toggle({ active: isStar, shape: "pill" });
   return (
-    <div className={prop.panel()}>
-      <span className={lab.label()}>{config.pullLabel}</span>
-      <div className={ops.chips()}>
-        {pullChips}
-      </div>
+    <LabelledRow className={prop.panel()} label={config.pullLabel}>
+      <div className={ops.chips()}>{pullChips}</div>
       {verdictNote}
-      <p className={prop.note()}><RichMathText text={config.smallestNote} /></p>
+      <RichLine className={prop.note()} text={config.smallestNote} />
       <div className={prop.row()}>
-        <button type="button" onClick={onStar} className={lab.toggle({ active: isStar, shape: "pill" })}>
+        <button type={BUTTON_TYPE} onClick={onStar} className={starButtonClassName}>
           <RichMathText text={config.starLabel} />
         </button>
       </div>
       {starNote}
-    </div>
+    </LabelledRow>
   );
 }

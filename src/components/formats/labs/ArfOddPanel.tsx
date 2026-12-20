@@ -5,11 +5,15 @@ import { map, uniq } from "lodash-es";
 import type { ArfTex, ArfTwinConfig } from "@/data/schema/arith-reflections-lab";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { fill } from "./inv-math";
 import { depthOf, intN, natN, nodeKey, num, ratN } from "./arf-sets";
 import { embedTex, zerosTex } from "./arf-odd-tex";
 import { ZigStepper } from "./ZigStepper";
 import type { ArfTwinState } from "./use-arf-twin";
+import { LAB_STACKS } from "./lab-looks";
 import { arf } from "./ArithReflectionsLabs.styles";
 
 interface ArfOddPanelProps {
@@ -25,6 +29,11 @@ function standIns(n: number) {
   const keys = map(nodes, (x) => nodeKey(x, "kuratowski"));
   return { depths: [...depths, depths[2] + 1], isAllDifferent: uniq([...keys, `real-of-${keys[2]}`]).length === 4 };
 }
+
+const ARF_ODD_PANEL = {
+  conditions: { className: "min-w-0 space-y-1.5" },
+  okVerdict: { className: arf.verdict({ ok: true }) },
+} as const;
 
 /**
  * The oddity tab: the natural n and the three objects built to stand for it, n_ℤ, n_ℚ and n_ℝ, are four different
@@ -45,7 +54,7 @@ export function ArfOddPanel({ config, tex, st }: ArfOddPanelProps) {
         <span className={arf.stepHead()}>
           {words.rowNames[i]} <span className={depthClassName}>{fill(words.depthTag, { d: info.depths[i] })}</span>
         </span>
-        <div className={arf.texBox()}><MathTex tex={line} /></div>
+        <FormulaBox className={arf.texBox()} tex={line} />
       </div>
     );
   });
@@ -55,42 +64,37 @@ export function ArfOddPanel({ config, tex, st }: ArfOddPanelProps) {
       <div key={i} className={arf.claim()}>
         <MathTex tex={fill(tex, { n: st.n })} />
         <span className={arf.claimTag({ holds })}>{claimTag}</span>
-        <span className={arf.why()}><RichMathText text={fill(why, { n: st.n })} /></span>
+        <span className={arf.why()}>
+          <RichMathText text={fill(why, { n: st.n })} />
+        </span>
       </div>
     );
   });
   const conditionRows = map(rows, (pair, i) => {
-    const conditionBoxes = map(pair, (l) => <div key={l} className={arf.texBox()}><MathTex tex={l} /></div>);
+    const conditionBoxes = map(pair, (l) => <FormulaBox key={l} className={arf.texBox()} tex={l} />);
     return (
-      <div key={i} className={arf.condRow()}>
-        <span className={arf.stepHead()}>{words.conditions[i]}</span>
-        <div className="min-w-0 space-y-1.5">
-          {conditionBoxes}
-        </div>
-      </div>
+      <LabelledRow key={i} className={arf.condRow()} label={words.conditions[i]} labelClassName={arf.stepHead()}>
+        <div {...ARF_ODD_PANEL.conditions}>{conditionBoxes}</div>
+      </LabelledRow>
     );
   });
   return (
-    <div className="space-y-4">
+    <div className={LAB_STACKS.widest}>
       <div className={arf.row()}>
         <ZigStepper label={words.nLabel} value={st.n} max={config.max} onChange={st.setN} />
       </div>
-      <div className="space-y-2">
-        {rowLines}
-      </div>
-      <p className={arf.verdict({ ok: !info.isAllDifferent })}><RichMathText text={fill(words.differLine, { n: st.n })} /></p>
+      <div className={LAB_STACKS.regular}>{rowLines}</div>
+      <RichLine className={arf.verdict({ ok: !info.isAllDifferent })} text={fill(words.differLine, { n: st.n })} />
 
-      <div className="space-y-2">
-        <span className={arf.stepHead()}>{words.claimsTitle}</span>
+      <LabelledRow className={LAB_STACKS.regular} label={words.claimsTitle} labelClassName={arf.stepHead()}>
         {claimItems}
-      </div>
+      </LabelledRow>
 
-      <div className="space-y-2">
-        <span className={arf.stepHead()}>{words.embedTitle}</span>
+      <LabelledRow className={LAB_STACKS.regular} label={words.embedTitle} labelClassName={arf.stepHead()}>
         <ZigStepper label={words.mLabel} value={st.m} max={config.max} onChange={st.setM} />
         {conditionRows}
-        <p className={arf.verdict({ ok: true })}><RichMathText text={words.embedOkLine} /></p>
-      </div>
+        <RichLine className={ARF_ODD_PANEL.okVerdict.className} text={words.embedOkLine} />
+      </LabelledRow>
     </div>
   );
 }

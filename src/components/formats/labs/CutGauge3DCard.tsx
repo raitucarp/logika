@@ -5,15 +5,51 @@ import { ArrowDown, ArrowUp, ZoomIn, ZoomOut } from "lucide-react";
 import { map } from "lodash-es";
 import type { CutGaugeConfig } from "@/data/schema/cuts-lab";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { LabAction } from "./LabAction";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { CutGauge3D } from "./CutGauge3D";
 import { useCutGauge } from "./use-cut-gauge";
 import { aboveNotch, squareCheck } from "./cut-gauge-math";
 import { cmpQ } from "./cut-real";
 import { ft } from "./cut-check-lines";
 import { fill } from "./inv-math";
+import { LabCard } from "./LabCard";
+import { LAB_LOOKS, LAB_STACKS, LAB_TONES } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { cut } from "./CutsLabs.styles";
+
+const CUT_GAUGE3_D_CARD = {
+  waterStep: { className: cut.step({ tone: "water" }) },
+  goldStep: { className: cut.step({ tone: "gold" }) },
+} as const;
+
+interface GaugeButtonsProps {
+  readonly g: ReturnType<typeof useCutGauge>;
+  readonly config: CutGaugeConfig;
+  readonly zoomOut: () => void;
+  readonly zoomIn: () => void;
+}
+
+/** Let the water fall or rise, and zoom the gauge in or out. */
+function GaugeButtons({ g, config, zoomOut, zoomIn }: GaugeButtonsProps) {
+  const isWidest = g.zoomIndex === 0;
+  return (
+    <div className={cut.row()}>
+      <LabAction icon={ArrowDown} label={config.fallLabel} onClick={g.fall} disabled={!g.canFall} />
+      <LabAction icon={ArrowUp} label={config.riseLabel} onClick={g.rise} disabled={!g.canRise} />
+      <LabAction icon={ZoomOut} label={config.zoomOutLabel} onClick={zoomOut} disabled={isWidest} />
+      <LabAction
+        icon={ZoomIn}
+        label={config.zoomInLabel}
+        onClick={zoomIn}
+        disabled={g.isDeepest}
+        className={lab.toggle({ active: !g.isDeepest })}
+      />
+    </div>
+  );
+}
 
 /**
  * Lab 3 · the gauge of Lake Limboto in 3D: the water line cuts the post of fraction notches. Every notch below it
@@ -30,8 +66,9 @@ export function CutGauge3DCard({ config }: { readonly config: CutGaugeConfig }) 
 
   const levelButtons = map(config.levels, ({ id, label }) => {
     const chooseLevel = () => g.pickLevel(id);
+    const levelButtonClassName = lab.toggle({ active: id === g.levelId, outlined: true });
     return (
-      <button key={id} type="button" aria-pressed={id === g.levelId} onClick={chooseLevel} className={lab.toggle({ active: id === g.levelId, outlined: true })}>
+      <button key={id} type={BUTTON_TYPE} aria-pressed={id === g.levelId} onClick={chooseLevel} className={levelButtonClassName}>
         <RichMathText text={label} />
       </button>
     );
@@ -40,52 +77,49 @@ export function CutGauge3DCard({ config }: { readonly config: CutGaugeConfig }) 
   const zoomIn = () => g.setZoom(g.zoomIndex + 1);
   const zoomButtons = map(config.zooms, ({ d, label }, i) => {
     const chooseZoom = () => g.setZoom(i);
+    const zoomButtonClassName = lab.toggle({ active: i === g.zoomIndex, outlined: true });
     return (
-      <button key={d} type="button" aria-pressed={i === g.zoomIndex} onClick={chooseZoom} className={lab.toggle({ active: i === g.zoomIndex, outlined: true })}>{label}</button>
+      <button key={d} type={BUTTON_TYPE} aria-pressed={i === g.zoomIndex} onClick={chooseZoom} className={zoomButtonClassName}>
+        {label}
+      </button>
     );
   });
   const gaugeView = { level: g.levelPos, top: g.top, picked: g.picked };
-  const topNote = topText !== null ? (
-    <p className={cut.step({ tone: "water" })}><RichMathText text={fill(config.highestLine, { q: topText, between: ft(above), level: g.levelText })} /></p>
-  ) : (
-    <p className={cut.step()}><RichMathText text={config.idleLine} /></p>
-  );
-  const onLineNote = g.isOnLine && g.top + 1 < n ? <p className={cut.step({ tone: "gold" })}><RichMathText text={fill(config.onLineLine, { q: g.texts[g.top + 1] ?? "", level: g.levelText })} /></p> : null;
+  const topNote =
+    topText !== null ? (
+      <RichLine
+        className={CUT_GAUGE3_D_CARD.waterStep.className}
+        text={fill(config.highestLine, { q: topText, between: ft(above), level: g.levelText })}
+      />
+    ) : (
+      <RichLine className={cut.step()} text={config.idleLine} />
+    );
+  const onLineText = fill(config.onLineLine, { q: g.texts[g.top + 1] ?? "", level: g.levelText });
+  const onLineNote = g.isOnLine && g.top + 1 < n ? <RichLine className={CUT_GAUGE3_D_CARD.goldStep.className} text={onLineText} /> : null;
   const pickedClassName = cut.step({ tone: isWet ? "water" : "plain" });
-  const squareNote = square ? <> <RichMathText text={fill(config.squareLine, { q: ft(g.pickedFrac), qq: ft(square.qq), n: square.n, rel: square.rel })} /></> : null;
+  const squareNote = square ? (
+    <>
+      {" "}
+      <RichMathText text={fill(config.squareLine, { q: ft(g.pickedFrac), qq: ft(square.qq), n: square.n, rel: square.rel })} />
+    </>
+  ) : null;
   const pickedNote = tag ? (
     <p className={pickedClassName}>
       <RichMathText text={tag} />
       {squareNote}
     </p>
   ) : null;
-  const deepestNote = g.isDeepest ? <p className={cut.note()}><RichMathText text={config.deepestNote} /></p> : null;
-  return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "gold" })}>{config.eyebrow}</span>
-        <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-      </div>
+  const deepestNote = g.isDeepest ? <RichLine className={cut.note()} text={config.deepestNote} /> : null;
 
-      <div className="space-y-2">
-        <span className={lab.label({ size: "xs", caps: true })}>{config.levelsLabel}</span>
-        <div className={cut.row()}>
-          {levelButtons}
-        </div>
-      </div>
-      <div className={cut.row()}>
-        <button type="button" onClick={g.fall} disabled={!g.canFall} className={lab.toggle({ outlined: true })}><ArrowDown className="mr-1 inline h-3.5 w-3.5" />{config.fallLabel}</button>
-        <button type="button" onClick={g.rise} disabled={!g.canRise} className={lab.toggle({ outlined: true })}><ArrowUp className="mr-1 inline h-3.5 w-3.5" />{config.riseLabel}</button>
-        <button type="button" onClick={zoomOut} disabled={g.zoomIndex === 0} className={lab.toggle({ outlined: true })}><ZoomOut className="mr-1 inline h-3.5 w-3.5" />{config.zoomOutLabel}</button>
-        <button type="button" onClick={zoomIn} disabled={g.isDeepest} className={lab.toggle({ active: !g.isDeepest })}><ZoomIn className="mr-1 inline h-3.5 w-3.5" />{config.zoomInLabel}</button>
-      </div>
-      <div className="space-y-2">
-        <span className={lab.label({ size: "xs", caps: true })}>{config.zoomLabel}</span>
-        <div className={cut.row()}>
-          {zoomButtons}
-        </div>
-      </div>
+  return (
+    <LabCard tone={LAB_TONES.gold} heading={config}>
+      <LabelledRow className={LAB_STACKS.regular} label={config.levelsLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+        <div className={cut.row()}>{levelButtons}</div>
+      </LabelledRow>
+      <GaugeButtons g={g} config={config} zoomOut={zoomOut} zoomIn={zoomIn} />
+      <LabelledRow className={LAB_STACKS.regular} label={config.zoomLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+        <div className={cut.row()}>{zoomButtons}</div>
+      </LabelledRow>
 
       <CutGauge3D
         spec={g.spec}
@@ -102,6 +136,6 @@ export function CutGauge3DCard({ config }: { readonly config: CutGaugeConfig }) 
         {pickedNote}
         {deepestNote}
       </div>
-    </section>
+    </LabCard>
   );
 }

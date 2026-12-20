@@ -3,46 +3,31 @@
 import React from "react";
 import { filter, findIndex, includes, map, max, some } from "lodash-es";
 import type { EquLink } from "@/data/schema/equinumerosity-lab";
-import type { MatchReport } from "./equ-math";
-import { equ } from "./EquinumerosityLabs.styles";
+import { type EquMatchRowsProps, H, TEAL, CORAL, EQU_MATCH_ROWS, Plate, Diner } from "./EquMatchRows-parts";
 
-export interface RowMember {
-  readonly id: string;
+const PAD = 34;
+
+interface StubCordProps {
+  readonly lx: (id: string) => number;
+  readonly from: string;
+  readonly isLeftward: boolean;
+  readonly col: number;
   readonly text: string;
 }
 
-interface EquMatchRowsProps {
-  readonly left: RowMember[];
-  readonly right: RowMember[];
-  readonly links: EquLink[];
-  readonly report: Pick<MatchReport, "missing" | "doubled" | "shared" | "idle">;
-  readonly leftCaption: string;
-  readonly rightCaption: string;
-  readonly chosen?: string | null;
-  /** Links whose plate lies off the drawn row: the plate's text, and whether it lies to the left. */
-  readonly stubs?: { from: string; text: string; isLeftward: boolean }[];
-  /** Endless rows: "…" after the left row, after the right row, and before it too (ℤ). */
-  readonly endless?: { isLeft: boolean; isRight: boolean; isRightBefore: boolean };
-  readonly moreMark?: string;
-  readonly onLeft?: (id: string) => void;
-  readonly onRight?: (id: string) => void;
+/** A cord to a plate that lies off the drawn row. */
+function StubCord({ lx, from, isLeftward, col, text }: StubCordProps) {
+  const x = lx(from);
+  const tx = x + (isLeftward ? -0.55 : 0.55) * col;
+  return (
+    <g>
+      <line x1={x} {...EQU_MATCH_ROWS.stubLine} x2={tx} />
+      <text x={tx} {...EQU_MATCH_ROWS.stubLabel}>
+        {text}
+      </text>
+    </g>
+  );
 }
-
-const PAD = 34;
-const TOP = 62;
-const BOTTOM = 180;
-const H = 240;
-const TEAL = "var(--accent-secondary)";
-const CORAL = "var(--accent-primary)";
-const INK = "var(--ink-primary)";
-const MUTED = "var(--ink-muted)";
-
-const keyDown = (fn?: () => void) => (e: React.KeyboardEvent) => {
-  if (fn && (e.key === "Enter" || e.key === " ")) {
-    e.preventDefault();
-    fn();
-  }
-};
 
 /** Two rows on the mat: diners above, plates below, and a cord for every link. Never a count, only cords. */
 export function EquMatchRows(p: EquMatchRowsProps) {
@@ -60,64 +45,33 @@ export function EquMatchRows(p: EquMatchRowsProps) {
   const svgStyle: React.CSSProperties = { minWidth: Math.round(W * 0.85) };
   const linkLines = map(filter(p.links, shown), (l) => {
     const linkStroke = bad(l) ? CORAL : TEAL;
-    return <line key={`${l.from}>${l.to}`} x1={lx(l.from)} y1={TOP + 22} x2={rx(l.to)} y2={BOTTOM - 14} stroke={linkStroke} strokeWidth="3" strokeLinecap="round" />;
+    const linkKey = `${l.from}>${l.to}`;
+    return <line key={linkKey} x1={lx(l.from)} {...EQU_MATCH_ROWS.link} x2={rx(l.to)} stroke={linkStroke} />;
   });
   const stubLines = map(p.stubs ?? [], ({ from, isLeftward, text }) => {
-    const x = lx(from);
-    const tx = x + (isLeftward ? -0.55 : 0.55) * col;
-    return (
-      <g key={`stub-${from}`}>
-        <line x1={x} y1={TOP + 22} x2={tx} y2={BOTTOM - 52} stroke={TEAL} strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" />
-        <text x={tx} y={BOTTOM - 36} textAnchor="middle" fontSize="15" fontWeight="bold" fill={TEAL}>{text}</text>
-      </g>
-    );
+    const stubKey = `stub-${from}`;
+    return <StubCord key={stubKey} lx={lx} from={from} isLeftward={isLeftward} col={col} text={text} />;
   });
-  const leftMarks = map(p.left, ({ id, text }, i) => {
-    const x = xOf(p.left.length, i);
-    const isLonely = includes(p.report.missing, id) || includes(p.report.doubled, id);
-    const act = p.onLeft ? () => p.onLeft?.(id) : undefined;
-    const nodeClassName = act ? equ.node() : undefined;
-    const nodeTabIndex = act ? 0 : undefined;
-    const nodeRole = act ? "button" : undefined;
-    const chosenOpacity = p.chosen === id ? 1 : 0;
-    const dinerStroke = isLonely ? CORAL : INK;
-    const dinerStrokeWidth = isLonely ? 3 : 1.5;
-    const dinerDash = isLonely ? "4 3" : undefined;
-    return (
-      <g key={id} className={nodeClassName} onClick={act} onKeyDown={keyDown(act)} tabIndex={nodeTabIndex} role={nodeRole} aria-label={text}>
-        <circle className="equ-ring" cx={x} cy={TOP} r={23} fill="none" stroke="var(--accent-gold)" strokeWidth="3" opacity={chosenOpacity} />
-        <circle cx={x} cy={TOP} r={17} fill="#b5553a" stroke={dinerStroke} strokeWidth={dinerStrokeWidth} strokeDasharray={dinerDash} />
-        <circle cx={x} cy={TOP - 6} r={6} fill="#f3d9b5" />
-        <text x={x} y={TOP - 26} textAnchor="middle" fontSize="15" fontWeight="bold" fill={INK}>{text}</text>
-      </g>
-    );
-  });
-  const rightMarks = map(p.right, ({ id, text }, i) => {
-    const x = xOf(p.right.length, i);
-    const isIdle = includes(p.report.idle, id);
-    const act = p.onRight ? () => p.onRight?.(id) : undefined;
-    const nodeClassName = act ? equ.node() : undefined;
-    const nodeTabIndex = act ? 0 : undefined;
-    const nodeRole = act ? "button" : undefined;
-    const plateStroke = isIdle ? CORAL : INK;
-    const plateStrokeWidth = isIdle ? 3 : 1.5;
-    const plateDash = isIdle ? "4 3" : undefined;
-    return (
-      <g key={id} className={nodeClassName} onClick={act} onKeyDown={keyDown(act)} tabIndex={nodeTabIndex} role={nodeRole} aria-label={text}>
-        <ellipse className="equ-ring" cx={x} cy={BOTTOM} rx={27} ry={15} fill="none" stroke="var(--accent-gold)" strokeWidth="3" opacity={0} />
-        <ellipse cx={x} cy={BOTTOM} rx={21} ry={10} fill="#fbf6ec" stroke={plateStroke} strokeWidth={plateStrokeWidth} strokeDasharray={plateDash} />
-        <ellipse cx={x} cy={BOTTOM} rx={12} ry={5} fill="none" stroke="#c9a46a" strokeWidth="1.5" />
-        <text x={x} y={BOTTOM + 30} textAnchor="middle" fontSize="15" fontWeight="bold" fill={INK}>{text}</text>
-      </g>
-    );
-  });
-  const leftDots = p.endless?.isLeft ? <text x={W - 14} y={TOP + 6} textAnchor="middle" fontSize="20" fontWeight="bold" fill={MUTED}>{more}</text> : null;
-  const rightDots = p.endless?.isRight ? <text x={W - 14} y={BOTTOM + 6} textAnchor="middle" fontSize="20" fontWeight="bold" fill={MUTED}>{more}</text> : null;
-  const beforeDots = p.endless?.isRightBefore ? <text x={14} y={BOTTOM + 6} textAnchor="middle" fontSize="20" fontWeight="bold" fill={MUTED}>{more}</text> : null;
+  const leftMarks = map(p.left, ({ id, text }, i) => <Diner key={id} xOf={xOf} p={p} i={i} id={id} text={text} />);
+  const rightMarks = map(p.right, ({ id, text }, i) => <Plate key={id} xOf={xOf} p={p} i={i} id={id} text={text} />);
+  const moreGuestsMarkX = W - 14;
+  const leftDots = p.endless?.isLeft ? (
+    <text x={moreGuestsMarkX} {...EQU_MATCH_ROWS.moreGuests}>
+      {more}
+    </text>
+  ) : null;
+  const morePlatesX = W - 14;
+  const rightDots = p.endless?.isRight ? (
+    <text x={morePlatesX} {...EQU_MATCH_ROWS.morePlates}>
+      {more}
+    </text>
+  ) : null;
+  const beforeDots = p.endless?.isRightBefore ? <text {...EQU_MATCH_ROWS.earlierPlates}>{more}</text> : null;
+  const drawingViewBox = `0 0 ${W} ${H}`;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={equ.svg()} style={svgStyle} role="group">
-      <text x={8} y={16} fontSize="13" fontWeight="bold" fill={MUTED}>{p.leftCaption}</text>
-      <text x={8} y={H - 6} fontSize="13" fontWeight="bold" fill={MUTED}>{p.rightCaption}</text>
+    <svg viewBox={drawingViewBox} {...EQU_MATCH_ROWS.drawing} style={svgStyle}>
+      <text {...EQU_MATCH_ROWS.guestCaption}>{p.leftCaption}</text>
+      <text {...EQU_MATCH_ROWS.plateCaption}>{p.rightCaption}</text>
       {linkLines}
       {stubLines}
       {leftMarks}

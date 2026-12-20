@@ -6,9 +6,13 @@ import { match } from "ts-pattern";
 import type { FnbCasesConfig } from "@/data/schema/function-basics-lab";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { text } from "@/components/ui/recipes";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LabelledRow } from "./LabelledRow";
+import { RichLine } from "./RichLine";
 import { caseOutcome, troubleInputs } from "./fnb-formula-math";
 import { fillSlots } from "./fnb-function-math";
+import { LAB_LOOKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 import { fnb } from "./FunctionBasicsLabs.styles";
@@ -31,58 +35,66 @@ export function FnbCasesPanel({ config, xs }: { readonly config: FnbCasesConfig;
 
   const definitionButtons = map(config.definitions, ({ id, label }) => {
     const chooseDefinition = () => setDefId(id);
+    const definitionButtonClassName = lab.toggle({ active: id === def.id, shape: "pill" });
     return (
-      <button key={id} type="button" onClick={chooseDefinition} className={lab.toggle({ active: id === def.id, shape: "pill" })}>
+      <button key={id} type={BUTTON_TYPE} onClick={chooseDefinition} className={definitionButtonClassName}>
         {label}
       </button>
     );
   });
   const numberButtons = map(xs, (n) => {
     const chooseNumber = () => setX(n);
+    const numberButtonClassName = lab.toggle({ active: n === x, shape: "circle" });
     return (
-      <button key={n} type="button" onClick={chooseNumber} className={lab.toggle({ active: n === x, shape: "circle" })}>{n}</button>
+      <button key={n} type={BUTTON_TYPE} onClick={chooseNumber} className={numberButtonClassName}>
+        {n}
+      </button>
     );
   });
-  const caseRows = map(def.cases, ({ valueTex, whenLabel }, i) => (
-    <li key={i} className={fnb.caseRow({ hit: includes(outcome.hits, i) })}>
-      <MathTex tex={`${def.letter}(x) = ${valueTex}`} />
-      <RichMathText text={whenLabel} />
-    </li>
-  ));
-  const valueLine = !isEmpty(outcome.values) ? <div><MathTex tex={join(map(outcome.values, (v) => `${def.letter}(${x}) = ${valueTex(v)}`), ", \\quad ")} /></div> : null;
+  const caseRows = map(def.cases, ({ valueTex, whenLabel }, i) => {
+    const imageTex = `${def.letter}(x) = ${valueTex}`;
+    return (
+      <li key={i} className={fnb.caseRow({ hit: includes(outcome.hits, i) })}>
+        <MathTex tex={imageTex} />
+        <RichMathText text={whenLabel} />
+      </li>
+    );
+  });
+  const valuesTex = join(
+    map(outcome.values, (v) => `${def.letter}(${x}) = ${valueTex(v)}`),
+    ", \\quad ",
+  );
+  const valueLine = !isEmpty(outcome.values) ? <FormulaBox tex={valuesTex} /> : null;
+  const sweepLabel = fillSlots(config.sweepLabel, { max: xs.length - 1 });
   const sweepClassName = isEmpty(trouble) ? prop.success() : prop.warn();
   const sweepText = isEmpty(trouble) ? config.sweepGood : fillSlots(config.sweepBad, { list: join(map(trouble, "x"), ", ") });
+  const outcomeBoxClassName = fnb.verdict({ ok: outcome.status === "one" });
+  const outcomeTitleClassName = fnb.verdictTitle({ ok: outcome.status === "one" });
   return (
     <div className={fnb.section()}>
       <div>
-        <h3 className={fnb.subTitle()}><RichMathText text={config.title} /></h3>
-        <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
+        <h3 className={fnb.subTitle()}>
+          <RichMathText text={config.title} />
+        </h3>
+        <RichLine className={LAB_LOOKS.hint} text={config.hint} />
       </div>
-      <div className={prop.row()}>
-        <span className={lab.label()}>{config.definitionsLabel}</span>
+      <LabelledRow className={prop.row()} label={config.definitionsLabel}>
         {definitionButtons}
-      </div>
-      <p className={prop.note()}><RichMathText text={def.note} /></p>
+      </LabelledRow>
+      <RichLine className={prop.note()} text={def.note} />
 
-      <div className={fnb.strip()}>
-        {numberButtons}
-      </div>
+      <div className={fnb.strip()}>{numberButtons}</div>
 
-      <ul className={fnb.caseList()}>
-        {caseRows}
-      </ul>
+      <ul className={fnb.caseList()}>{caseRows}</ul>
 
-      <div className={fnb.verdict({ ok: outcome.status === "one" })}>
-        <p className={fnb.verdictTitle({ ok: outcome.status === "one" })}><RichMathText text={status} /></p>
+      <div className={outcomeBoxClassName}>
+        <RichLine className={outcomeTitleClassName} text={status} />
         {valueLine}
       </div>
 
-      <div className={fnb.stack()}>
-        <span className={lab.label()}>{fillSlots(config.sweepLabel, { max: xs.length - 1 })}</span>
-        <p className={sweepClassName}>
-          <RichMathText text={sweepText} />
-        </p>
-      </div>
+      <LabelledRow className={fnb.stack()} label={sweepLabel}>
+        <RichLine className={sweepClassName} text={sweepText} />
+      </LabelledRow>
     </div>
   );
 }

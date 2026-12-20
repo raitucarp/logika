@@ -10,6 +10,7 @@ import { buildLoomRig, type LoomRig } from "./ops-loom-rig";
 import { stepLoom, type LoomView } from "./ops-loom-motion";
 import { pairKey, type Pair } from "./ops-relation-math";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
+import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
 
 interface OpsLoom3DProps {
@@ -27,14 +28,20 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
+const OPS_LOOM3_D_STAGE = { height: 380, fov: 40, backgroundColor: "#5a4632", cameraPosition: [0, 4.4, 5.6], lookAt: [0, 0.6, 0] } as const;
+
 /** The weaving workshop in 3D: posts are members, ropes are pairs; flip and join them with the mode buttons. */
 export function OpsLoom3D({ members, r, s, view, hint, tag, onPick }: OpsLoom3DProps) {
   const orbitRef = useRef(initialOrbit());
   const rigRef = useRef<LoomRig | null>(null);
   const viewRef = useRef<LoomView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => { viewRef.current = view; }, [view]);
-  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  }, [onPick]);
 
   const sig = `${join(map(members, "id"), ",")}|${join(map(r, pairKey), ",")}|${join(map(s, pairKey), ",")}`;
 
@@ -57,7 +64,7 @@ export function OpsLoom3D({ members, r, s, view, hint, tag, onPick }: OpsLoom3DP
       };
     },
     // The mode and the picked post are read from a ref, so switching them never re-ties the ropes.
-    [members, r, s]
+    [members, r, s],
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
@@ -66,23 +73,11 @@ export function OpsLoom3D({ members, r, s, view, hint, tag, onPick }: OpsLoom3DP
     root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
     stepLoom(rigRef.current, viewRef.current, elapsed);
   }, []);
-
-  const tagCaption = tag !== null ? <span className={lab.stageCaption({ tone: "amber" })}>{tag}</span> : null;
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas
-        height={380}
-        fov={40}
-        backgroundColor="#5a4632"
-        cameraPosition={[0, 4.4, 5.6]}
-        lookAt={[0, 0.6, 0]}
-        deps={[sig]}
-        onSetup={handleSetup}
-        onFrame={handleFrame}
-      />
+      <ThreeStageCanvas {...OPS_LOOM3_D_STAGE} deps={[sig]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
-        <span className={lab.stageCaption()}>{hint}</span>
-        {tagCaption}
+        <StageCaptions hint={hint} tag={tag} />
       </div>
     </div>
   );

@@ -3,11 +3,18 @@
 import React, { useState } from "react";
 import { Trash2 } from "lucide-react";
 import type { ImportantSetsLabConfig } from "@/data/topic-schema";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
-import { lab } from "./lab.styles";
+import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
+import { FormulaBox } from "./FormulaBox";
+import { LAB_LOOKS, LAB_TONES } from "./lab-looks";
+import { LabHeading } from "./LabHeading";
 import { binaryLoom as s } from "./BinaryLoomCard.styles";
+
+const BINARY_LOOM_CARD = {
+  threadButtons: { className: "flex flex-wrap items-center gap-3" },
+  primaryButton: { type: BUTTON_TYPE, className: s.button({ tone: "primary" }) },
+  secondaryButton: { type: BUTTON_TYPE, className: s.button({ tone: "secondary" }) },
+} as const;
 
 export function BinaryLoomCard({ config }: { readonly config: ImportantSetsLabConfig }) {
   const [bits, setBits] = useState<string[]>(["0", "1", "0"]);
@@ -17,51 +24,34 @@ export function BinaryLoomCard({ config }: { readonly config: ImportantSetsLabCo
   const unthreadLast = () => setBits((prev) => prev.slice(0, -1));
   const clearBits = () => setBits([]);
   const weavingText = bits.length === 0 ? config.emptyStringLabel : bits.join("");
+  const lengthTex = `\\operatorname{len}(x) = ${bits.length}`;
   return (
-    <section className={surface({ padding: "lg", className: "space-y-5" })}>
-      <div>
-        <span className={lab.eyebrow({ tone: "secondary" })}>{config.loomEyebrow}</span>
-        <h2 className={lab.title()}>
-          <RichMathText text={config.loomTitle} />
-        </h2>
-        <p className={text({ leading: "none", className: "mt-1" })}>
-          <RichMathText text={config.loomHint} />
-        </p>
-      </div>
+    <section className={LAB_LOOKS.card}>
+      <LabHeading tone={LAB_TONES.secondary} eyebrow={config.loomEyebrow} title={config.loomTitle} hint={config.loomHint} />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={threadZero}
-          className={s.button({ tone: "primary" })}
-        >
+      <div {...BINARY_LOOM_CARD.threadButtons}>
+        <button {...BINARY_LOOM_CARD.primaryButton} onClick={threadZero}>
           {config.addZeroLabel}
         </button>
-        <button
-          type="button"
-          onClick={threadOne}
-          className={s.button({ tone: "secondary" })}
-        >
+        <button {...BINARY_LOOM_CARD.secondaryButton} onClick={threadOne}>
           {config.addOneLabel}
         </button>
-        <button type="button" onClick={unthreadLast} className={s.button()}>
+        <button type={BUTTON_TYPE} onClick={unthreadLast} className={s.button()}>
           {config.popLabel}
         </button>
-        <button type="button" onClick={clearBits} className={s.button()}>
-          <Trash2 className="h-3.5 w-3.5" /> {config.clearLabel}
+        <button type={BUTTON_TYPE} onClick={clearBits} className={s.button()}>
+          <Trash2 className={ICON_SIZES.sm} /> {config.clearLabel}
         </button>
       </div>
 
       <div className={s.display()}>
         <div>
-          <div className={lab.label({ size: "xs", caps: true })}>
+          <div className={LAB_LOOKS.smallCapsLabel}>
             <RichMathText text={config.currentPrefix} />
           </div>
           <div className={s.bits()}>{weavingText}</div>
         </div>
-        <div className={s.length()}>
-          <MathTex tex={`\\operatorname{len}(x) = ${bits.length}`} />
-        </div>
+        <FormulaBox className={s.length()} tex={lengthTex} />
       </div>
     </section>
   );

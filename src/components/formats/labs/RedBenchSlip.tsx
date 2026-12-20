@@ -5,6 +5,7 @@ import { CheckCircle2, XCircle } from "lucide-react";
 import { match } from "ts-pattern";
 import type { RedArgument } from "@/data/schema/reduction-lab";
 import { RichMathText } from "@/components/RichMathText";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { red } from "./ReductionLabs.styles";
 
 /** Drag payload type of a slip. */
@@ -18,6 +19,11 @@ interface RedBenchSlipProps {
   readonly onChoose: (id: string) => void;
 }
 
+const RED_BENCH_SLIP = {
+  argumentSlip: { type: BUTTON_TYPE, draggable: true },
+  slipRow: { className: "flex items-center gap-1.5" },
+} as const;
+
 /** One slip on the bench: drag it into a bin, or click it to open it. Once placed it shows whether the bin was right. */
 export function RedBenchSlip({ arg, isChosen, isRight, onChoose }: RedBenchSlipProps) {
   const tone = match({ isRight, isChosen })
@@ -30,17 +36,14 @@ export function RedBenchSlip({ arg, isChosen, isRight, onChoose }: RedBenchSlipP
   const chooseSlip = () => onChoose(arg.id);
   const slipMark = isRight !== null ? <Mark className={red.mark({ right: isRight })} /> : null;
   const slipTag = arg.tag ? <span className={red.slipTag()}>{arg.tag}</span> : null;
+  const argumentSlipClassName = red.slip({ tone, ring: isChosen && isRight !== null });
   return (
-    <button
-      type="button"
-      draggable
-      onDragStart={startDrag}
-      onClick={chooseSlip}
-      className={red.slip({ tone, ring: isChosen && isRight !== null })}
-    >
-      <span className="flex items-center gap-1.5">
+    <button {...RED_BENCH_SLIP.argumentSlip} onDragStart={startDrag} onClick={chooseSlip} className={argumentSlipClassName}>
+      <span {...RED_BENCH_SLIP.slipRow}>
         {slipMark}
-        <span><RichMathText text={arg.title} /></span>
+        <span>
+          <RichMathText text={arg.title} />
+        </span>
       </span>
       {slipTag}
     </button>

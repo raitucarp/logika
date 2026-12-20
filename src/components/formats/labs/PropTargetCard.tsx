@@ -13,15 +13,16 @@ import type {
   PropertiesTarget,
   PropertiesTargetConfig,
 } from "@/data/schema/properties-lab";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
-import { PropArrowGraph } from "./PropArrowGraph";
+import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { PropTargetChecklist } from "./PropTargetChecklist";
-import { relationTex, targetChecks, targetMet } from "./prop-witness";
+import { targetChecks, targetMet } from "./prop-witness";
 import { usePropRelation } from "./use-prop-relation";
+import { LAB_BADGES, LAB_LOOKS, LAB_TONES } from "./lab-looks";
+import { LabHeading } from "./LabHeading";
 import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
+import { TargetActions, StallGraph } from "./PropTargetCard-parts";
 
 interface PropTargetCardProps {
   readonly config: PropertiesTargetConfig;
@@ -31,7 +32,10 @@ interface PropTargetCardProps {
 }
 
 const ENTRY_FROM = { opacity: 0, y: 8 };
+
 const ENTRY_TO = { opacity: 1, y: 0 };
+
+const PROP_TARGET_CARD_TARGET_ROW = { className: prop.row({ tight: true }) } as const;
 
 /** Lab 2: customers order a relation with a given mix of badges; build one (or prove it cannot exist). */
 export function PropTargetCard({ config, stalls, badges, copy }: PropTargetCardProps) {
@@ -44,8 +48,6 @@ export function PropTargetCard({ config, stalls, badges, copy }: PropTargetCardP
   const target = find(config.targets, { id: targetId }) ?? config.targets[0];
   const checks = targetChecks(target, domain, rel);
   const isMet = !target.impossible && targetMet(checks);
-  const isSolved = includes(solved, target.id);
-  const selectedName = find(stalls, { id: selected ?? "" })?.name;
 
   const record = (t: PropertiesTarget, next: PropertiesArrow[]) => {
     if (!t.impossible && targetMet(targetChecks(t, domain, next))) setSolved((prev) => union(prev, [t.id]));
@@ -80,61 +82,52 @@ export function PropTargetCard({ config, stalls, badges, copy }: PropTargetCardP
   const targetButtons = map(config.targets, ({ id, label }, i) => {
     const pickThisTarget = () => pickTarget(id);
     const solvedMark = includes(solved, id) ? <CheckCircle2 className={prop.tabMark()} /> : null;
+    const targetButtonClassName = lab.toggle({ active: id === target.id, shape: "pill" });
     return (
-      <button key={id} type="button" onClick={pickThisTarget} className={lab.toggle({ active: id === target.id, shape: "pill" })}>
-        <span className={prop.row({ tight: true })}>
+      <button key={id} type={BUTTON_TYPE} onClick={pickThisTarget} className={targetButtonClassName}>
+        <span {...PROP_TARGET_CARD_TARGET_ROW}>
           {i + 1}. {label}
           {solvedMark}
         </span>
       </button>
     );
   });
-  const graphHint = selectedName ? `${copy.selectedPrefix} ${selectedName}${copy.selectedSuffix}` : copy.pickHint;
+
   const clearRelation = () => replace([]);
-  const solvedBadge = isSolved ? <span className={lab.badge({ tone: "solid" })}>{config.solvedBadge}</span> : null;
+
+  const verdictKey = `${target.id}-${verdict?.tone}`;
   const verdictLine = verdict ? (
-    <motion.p key={`${target.id}-${verdict.tone}`} initial={ENTRY_FROM} animate={ENTRY_TO} className={prop[verdict.tone]()}>
+    <motion.p key={verdictKey} initial={ENTRY_FROM} animate={ENTRY_TO} className={prop[verdict.tone]()}>
       <RichMathText text={verdict.text} />
     </motion.p>
   ) : null;
   return (
-    <section className={surface({ padding: "lg", ambient: true, className: "space-y-5" })}>
+    <section className={LAB_LOOKS.ambientCard}>
       <div className={lab.headerRow()}>
-        <div>
-          <span className={lab.eyebrow({ tone: "gold" })}>{config.eyebrow}</span>
-          <h2 className={lab.title()}><RichMathText text={config.title} /></h2>
-          <p className={text({ leading: "none", className: "mt-1" })}><RichMathText text={config.hint} /></p>
-        </div>
-        <span className={lab.badge({ tone: "selection" })}>
+        <LabHeading tone={LAB_TONES.gold} eyebrow={config.eyebrow} title={config.title} hint={config.hint} />
+        <span className={LAB_BADGES.selection}>
           {config.progressPrefix} {size(solved)}/{size(config.targets)}
         </span>
       </div>
 
-      <div className={prop.row()}>
-        {targetButtons}
+      <div className={prop.row()}>{targetButtons}</div>
+
+      <div className={prop.brief()}>
+        <RichMathText text={target.brief} />
       </div>
 
-      <div className={prop.brief()}><RichMathText text={target.brief} /></div>
-
       <div className={prop.layout()}>
-        <div className={prop.graphFrame()}>
-          <PropArrowGraph stalls={stalls} rel={rel} selected={selected} onNodeClick={draw} />
-          <p className={prop.graphHint()}>
-            {graphHint}
-          </p>
-          <div className={prop.relationBox()}><MathTex tex={relationTex(rel)} /></div>
-        </div>
+        <StallGraph copy={copy} stalls={stalls} selected={selected} rel={rel} draw={draw} />
         <div className={prop.panel()}>
           <PropTargetChecklist checks={checks} badges={badges} config={config} />
-          <div className={prop.row()}>
-            <button type="button" onClick={claimImpossible} className={lab.toggle({ shape: "pill", outlined: true })}>
-              {config.impossibleLabel}
-            </button>
-            <button type="button" onClick={clearRelation} className={lab.toggle({ shape: "pill" })}>
-              {copy.clearLabel}
-            </button>
-            {solvedBadge}
-          </div>
+          <TargetActions
+            config={config}
+            solved={solved}
+            target={target}
+            claimImpossible={claimImpossible}
+            clearRelation={clearRelation}
+            copy={copy}
+          />
           {verdictLine}
         </div>
       </div>
