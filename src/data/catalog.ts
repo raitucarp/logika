@@ -107,3 +107,23 @@ export function getSectionUrl({ partSlug, chapterSlug, slug }: SectionNode, form
   const sectionPath = `/${partSlug}/${chapterSlug}/${slug}`;
   return format ? `${sectionPath}/${format}` : sectionPath;
 }
+
+export interface FoundChapter {
+  part: PartNode;
+  chapter: ChapterNode;
+  /** Counted from one, in the order of the part. */
+  chapterNumber: number;
+}
+
+export function getChapterBySlugs(partSlug: string, chapterSlug: string): FoundChapter | undefined {
+  const part = getPartBySlug(partSlug);
+  if (!part) return undefined;
+  const isChapterSlug = ({ slug }: ChapterNode) => slug === chapterSlug;
+  const chapterIndex = part.chapters.findIndex(isChapterSlug);
+  if (chapterIndex < 0) return undefined;
+  return { part, chapter: part.chapters[chapterIndex], chapterNumber: chapterIndex + 1 };
+}
+
+export function getChapterUrl({ partSlug, slug }: ChapterNode): string {
+  return `/${partSlug}/${slug}`;
+}

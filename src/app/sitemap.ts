@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { flatMap } from "lodash-es";
-import { FORMAT_SEQUENCE, getLiveSections, getSectionUrl, OPENLOGIC_PARTS } from "@/data/catalog";
+import { FORMAT_SEQUENCE, getChapterUrl, getLiveSections, getSectionUrl, OPENLOGIC_PARTS } from "@/data/catalog";
 import siteCopy from "@/data/copy/site.json";
-import type { FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
+import type { ChapterNode, FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
 
 type CreateStaticEntryInput = "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never" | undefined;
 
@@ -27,6 +27,7 @@ const STATIC_PAGES: ReadonlyArray<readonly [path: string, changeFrequency: Frequ
 ];
 
 const PART_PRIORITY = 0.85;
+const CHAPTER_PRIORITY = 0.88;
 const TOPIC_PRIORITY = 0.85;
 const FORMAT_PRIORITY = 0.8;
 
@@ -50,11 +51,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const liveParts = OPENLOGIC_PARTS.filter(isLive);
   const createPartEntry = ({ slug }: PartNode) => entry(`/${slug}/`, "weekly", PART_PRIORITY);
   const partEntries = liveParts.map(createPartEntry);
+  const isLiveChapter = ({ status }: ChapterNode) => status === "live";
+  const createChapterEntry = (chapter: ChapterNode) => entry(`${getChapterUrl(chapter)}/`, "weekly", CHAPTER_PRIORITY);
+  const listChapterEntries = ({ chapters }: PartNode) => chapters.filter(isLiveChapter).map(createChapterEntry);
+  const chapterEntries = flatMap(liveParts, listChapterEntries);
   const createTopicEntry = (section: SectionNode) => {
     const createFormatEntry = ({ slug }: FormatDefinition) =>
       entry(`${getSectionUrl(section, slug)}/`, "monthly", FORMAT_PRIORITY);
     return [entry(`${getSectionUrl(section)}/`, "weekly", TOPIC_PRIORITY), ...FORMAT_SEQUENCE.map(createFormatEntry)];
   };
   const topicEntries = flatMap(getLiveSections(), createTopicEntry);
-  return [...staticEntries, ...partEntries, ...topicEntries];
+  return [...staticEntries, ...partEntries, ...chapterEntries, ...topicEntries];
 }

@@ -2,6 +2,7 @@ import React from "react";
 import { CrumbLink, CrumbSeparator } from "@/components/Breadcrumbs";
 import { AppLink } from "@/components/ui/primitives";
 import {
+  getChapterUrl,
   getSectionUrl,
   type ChapterNode,
   type FormatDefinition,
@@ -28,7 +29,7 @@ function FormatCrumbs({ part, chapter, section, format }: FormatBarProps) {
     <nav className={formatPageStyles.crumbs()}>
       <CrumbLink href={partUrl} label={part.title} />
       <CrumbSeparator />
-      <span>{chapter.title}</span>
+      <CrumbLink href={getChapterUrl(chapter)} label={chapter.title} />
       <CrumbSeparator />
       <CrumbLink href={getSectionUrl(section)} label={section.shortTitle} className={formatPageStyles.sectionLink()} />
       <CrumbSeparator />

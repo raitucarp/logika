@@ -1,5 +1,5 @@
 import { NO_PROBLEMS, watchPageProblems } from "./support/page-health";
-import { FORMAT_PATHS, PART_PATHS, STATIC_PATHS, TOPIC_PATHS } from "./support/routes";
+import { CHAPTER_PATHS, FORMAT_PATHS, PART_PATHS, STATIC_PATHS, TOPIC_PATHS } from "./support/routes";
 import { expect, test } from "./support/test";
 
 /**
@@ -11,6 +11,7 @@ const HYDRATION_SETTLE_MILLISECONDS = 1_500;
 const ROUTE_GROUPS = [
   ["halaman utama", STATIC_PATHS],
   ["bagian", PART_PATHS],
+  ["bab", CHAPTER_PATHS],
   ["topik", TOPIC_PATHS],
   ["format", FORMAT_PATHS],
 ] as const;
@@ -29,6 +30,7 @@ const testRoutePath = (routePath: string) => {
 const describeRouteGroup = ([groupName, routePaths]:
   | readonly ["halaman utama", string[]]
   | readonly ["bagian", string[]]
+  | readonly ["bab", string[]]
   | readonly ["topik", string[]]
   | readonly ["format", string[]]) => {
   test.describe(groupName, () => {

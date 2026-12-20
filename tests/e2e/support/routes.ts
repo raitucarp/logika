@@ -1,5 +1,12 @@
-import { FORMAT_SEQUENCE, OPENLOGIC_PARTS, getLiveSections, getSectionUrl, type FormatSlug } from "@/data/catalog";
-import type { SectionNode, PartNode, FormatDefinition } from "@/data/catalog/types";
+import {
+  FORMAT_SEQUENCE,
+  OPENLOGIC_PARTS,
+  getChapterUrl,
+  getLiveSections,
+  getSectionUrl,
+  type FormatSlug,
+} from "@/data/catalog";
+import type { ChapterNode, SectionNode, PartNode, FormatDefinition } from "@/data/catalog/types";
 import { getGameBySection } from "@/data/games";
 
 export const STATIC_PATHS = [
@@ -24,6 +31,13 @@ const createPartPath = ({ slug }: PartNode) => `/${slug}/`;
 
 /** Only published parts get a page; the rest are announced on the map but have no route yet. */
 export const PART_PATHS = OPENLOGIC_PARTS.filter(isLive).map(createPartPath);
+
+const isLiveChapter = ({ status }: ChapterNode) => status === "live";
+const createChapterPath = (chapter: ChapterNode) => `${getChapterUrl(chapter)}/`;
+const listChapterPaths = ({ chapters }: PartNode) => chapters.filter(isLiveChapter).map(createChapterPath);
+
+/** Published chapters of published parts. */
+export const CHAPTER_PATHS = OPENLOGIC_PARTS.filter(isLive).flatMap(listChapterPaths);
 
 const createTopicPath = (section: SectionNode) => pageUrlOf(section);
 

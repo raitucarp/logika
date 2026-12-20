@@ -1,7 +1,8 @@
 import React from "react";
 import { GAMIFIED } from "@/components/ui/attributes";
 import { SectionCard } from "@/components/part/SectionCard";
-import type { ChapterNode, PartNode } from "@/data/catalog";
+import { AppLink } from "@/components/ui/primitives";
+import { getChapterUrl, type ChapterNode, type PartNode } from "@/data/catalog";
 import { eyebrow, pill, surface, text } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { chapterPotential, formatPointCount, partPotential } from "@/lib/gamification/points";
@@ -21,6 +22,7 @@ const CLASS_NAMES = {
   points: pill({ tone: "gold", className: GAMIFIED }),
   chapter: surface({ padding: "lg", className: "space-y-5" }),
   chapterTitle: "mt-0.5 font-display text-2xl font-bold",
+  chapterLink: "underline-offset-4 hover:underline",
   chapterStatus: "text-xs font-semibold text-ink-muted",
   chapterDescription: text({ leading: "none" }),
 } as const;
@@ -92,13 +94,31 @@ interface ChapterPanelProps {
   readonly fallbackImage: string;
 }
 
-function ChapterSections({ chapter: { sections }, fallbackImage }: Omit<ChapterPanelProps, "chapterNumber">) {
+/** The topic cards of a chapter, published or not. */
+export function ChapterSections({ chapter: { sections }, fallbackImage }: Omit<ChapterPanelProps, "chapterNumber">) {
   if (sections.length === 0) return null;
   const renderSectionCard = (section: SectionNode) => (
     <SectionCard key={section.id} section={section} fallbackImage={fallbackImage} />
   );
   const sectionCards = sections.map(renderSectionCard);
   return <div className={partHubStyles.sectionGrid()}>{sectionCards}</div>;
+}
+
+interface ChapterTitleProps {
+  readonly chapter: ChapterNode;
+}
+
+/** A published chapter's title leads to its own page; an announced one is only named. */
+function ChapterTitle({ chapter }: ChapterTitleProps) {
+  const { title, status } = chapter;
+  if (status !== "live") return <h2 className={CLASS_NAMES.chapterTitle}>{title}</h2>;
+  return (
+    <h2 className={CLASS_NAMES.chapterTitle}>
+      <AppLink href={getChapterUrl(chapter)} className={CLASS_NAMES.chapterLink}>
+        {title}
+      </AppLink>
+    </h2>
+  );
 }
 
 /** The chapter's number and title beside its status and points. */
@@ -108,7 +128,7 @@ function ChapterHead({ chapter, chapterNumber }: Omit<ChapterPanelProps, "fallba
     <div className={partHubStyles.chapterHead()}>
       <div>
         <span className={partHubStyles.chapterLabel()}>{chapterLabel}</span>
-        <h2 className={CLASS_NAMES.chapterTitle}>{chapter.title}</h2>
+        <ChapterTitle chapter={chapter} />
       </div>
       <ChapterStatus chapter={chapter} />
     </div>

@@ -1,7 +1,7 @@
 import React from "react";
 import { CrumbLink, CrumbSeparator } from "@/components/Breadcrumbs";
 import { coverImage, eyebrow, heading, surface, text } from "@/components/ui/recipes";
-import type { ChapterNode, PartNode, SectionNode } from "@/data/catalog";
+import { getChapterUrl, type ChapterNode, type PartNode, type SectionNode } from "@/data/catalog";
 import navigationCopy from "@/data/copy/navigation.json";
 import { SITE_ROUTES } from "@/data/routes";
 import { sectionTableOfContents as otherSectionTableOfContents } from "./page.styles";
@@ -33,7 +33,7 @@ export function TopicCrumbs({ part, chapter, section }: TopicPlaceProps) {
       <CrumbSeparator />
       <CrumbLink href={partUrl} label={part.title} />
       <CrumbSeparator />
-      <span>{chapter.title}</span>
+      <CrumbLink href={getChapterUrl(chapter)} label={chapter.title} />
       <CrumbSeparator />
       <span className={CLASS_NAMES.currentCrumb}>{section.title}</span>
     </nav>
