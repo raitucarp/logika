@@ -20,7 +20,7 @@ export const badgesGallery = {
   /** `.paper-card` is unlayered CSS, so the gold border override needs `!`. */
   card: cva("paper-card flex flex-col overflow-hidden rounded-3xl transition-all", {
     variants: {
-      state: { earned: "border-gold!", open: "", waiting: "opacity-75" },
+      state: { earned: "border-gold!", open: "", waiting: "border-dashed! border-ink-muted/45!" },
     },
     defaultVariants: { state: "open" },
   }),

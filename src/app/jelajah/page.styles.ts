@@ -6,7 +6,7 @@ export const explore = {
     variants: {
       live: {
         true: "paper-card-interactive ambient-surface-gradient",
-        false: "opacity-75 dark:opacity-95",
+        false: "border-dashed! border-ink-muted/45! shadow-none!",
       },
     },
     defaultVariants: { live: false },
