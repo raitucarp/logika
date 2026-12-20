@@ -60,10 +60,10 @@ export const overlay = {
   insightHeading: cva("mb-1 text-xs font-bold uppercase tracking-[0.14em] text-secondary"),
   row: cva("mt-5 flex flex-wrap items-center gap-2"),
   primary: cva(
-    "cursor-pointer rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-on-accent transition hover:brightness-110"
+    "cursor-pointer rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-on-accent transition hover:brightness-110 disabled:cursor-progress"
   ),
   secondary: cva(
-    "cursor-pointer rounded-full border border-line-strong px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-canvas"
+    "cursor-pointer rounded-full border border-line-strong px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-canvas disabled:cursor-progress"
   ),
   stars: cva("mt-3 flex gap-1 text-2xl text-gold"),
 };

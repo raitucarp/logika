@@ -5,6 +5,7 @@ import { times } from "lodash-es";
 import gamesCopy from "@/data/copy/games.json";
 import { BUTTON_TYPE, GAMIFIED } from "@/components/ui/attributes";
 import { MathTex } from "@/components/MathTex";
+import { useHydrated } from "@/components/ui/use-hydrated";
 import { RichMathText } from "@/components/RichMathText";
 import type { GameLevel } from "@/data/games/types";
 import { overlay as overlayStyles } from "./IsometricGameShell.styles";
@@ -21,17 +22,24 @@ interface CardButtonProps {
   readonly onPress: () => void;
 }
 
-export const PrimaryButton = ({ label, onPress }: CardButtonProps) => (
-  <button type={BUTTON_TYPE} className={overlayStyles.primary()} onClick={onPress}>
-    {label}
-  </button>
-);
+/** Disabled until the page answers clicks, so an early press is never lost without a sign. */
+export function PrimaryButton({ label, onPress }: CardButtonProps) {
+  const isHydrated = useHydrated();
+  return (
+    <button type={BUTTON_TYPE} disabled={!isHydrated} className={overlayStyles.primary()} onClick={onPress}>
+      {label}
+    </button>
+  );
+}
 
-export const SecondaryButton = ({ label, onPress }: CardButtonProps) => (
-  <button type={BUTTON_TYPE} className={overlayStyles.secondary()} onClick={onPress}>
-    {label}
-  </button>
-);
+export function SecondaryButton({ label, onPress }: CardButtonProps) {
+  const isHydrated = useHydrated();
+  return (
+    <button type={BUTTON_TYPE} disabled={!isHydrated} className={overlayStyles.secondary()} onClick={onPress}>
+      {label}
+    </button>
+  );
+}
 
 interface CardTextProps {
   readonly text: string;
