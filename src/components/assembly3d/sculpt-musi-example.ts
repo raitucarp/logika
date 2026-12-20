@@ -17,9 +17,9 @@ export const GAUGE = { x: (ULU.x + ILIR.x) / 2, z: 0.28 };
 export const CARGO = { crates: 3, floats: 1 };
 /** The three zeros: their plates and how tall each post stands (taller the more braces it hides). */
 export const ZERO_POSTS = [
-  { text: "0", depth: 0, x: 0.8, w: 0.34 },
-  { text: "0ℤ", depth: 3, x: 1.45, w: 0.56 },
-  { text: "0ℚ", depth: 6, x: 2.1, w: 0.56 },
+  { text: "0", depth: 0, x: 0.8, width: 0.34 },
+  { text: "0ℤ", depth: 3, x: 1.45, width: 0.56 },
+  { text: "0ℚ", depth: 6, x: 2.1, width: 0.56 },
 ];
 export const POSTS_Z = 0.95;
 export const postHeight = (depth: number) => 0.35 + depth * 0.08;

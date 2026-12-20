@@ -2,34 +2,39 @@
 
 import React, { useCallback, useEffect, useRef } from "react";
 import type * as THREE from "three";
-import { join, map } from "lodash-es";
+import { join, map, noop } from "lodash-es";
 import { ThreeStageCanvas, type ThreeStageContext } from "@/components/three/ThreeStageCanvas";
-import { buildBankScene, type BankRig } from "./red-bank-scene";
+import { buildBankScene } from "./red-bank-scene";
+import { type BankRig } from "./red-bank-scene-types";
 import { stepBank, type BankView } from "./red-bank-motion";
 import { attachOrbitPick, type OrbitState } from "./three-orbit-pick";
 import { StageCaptions } from "./StageCaptions";
 import { lab } from "./lab.styles";
+import type { Bit } from "./red-math";
 
 interface RedBank3DProps {
   readonly view: BankView;
   readonly labels: string[];
   readonly hint: string;
   readonly tag: string | null;
-  readonly onPick: (n: number) => void;
+  readonly onPick: (cannonNumber: number) => void;
 }
 
 const initialOrbit = (): OrbitState => ({
-  rot: { x: 0.05, y: 0 },
+  rotation: { x: 0.05, y: 0 },
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
-const RED_BANK3_D_STAGE = {
+const RED_BANK_3D_STAGE = {
   height: 420,
-  fov: 42,
+  fieldOfView: 42,
   backgroundColor: "#0d1630",
   cameraPosition: [0, 2.1, 5.6],
   lookAt: [0, 0.6, -0.7],
 } as const;
+
+const joinRowBits = (row: Bit[]) => join(row, "");
+const readKey = ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null);
 
 /** The Kapuas bank at night: the numbered log cannons fire each row of the list over the river; Kak Ros records on the far bank. */
 export function RedBank3D({ view, labels, hint, tag, onPick }: RedBank3DProps) {
@@ -37,30 +42,30 @@ export function RedBank3D({ view, labels, hint, tag, onPick }: RedBank3DProps) {
   const rigRef = useRef<BankRig | null>(null);
   const viewRef = useRef<BankView>(view);
   const onPickRef = useRef(onPick);
-  useEffect(() => {
+  const setViewRefCurrent = () => {
     viewRef.current = view;
-  }, [view]);
-  useEffect(() => {
+  };
+  useEffect(setViewRefCurrent, [view]);
+  const setOnPickRefCurrent = () => {
     onPickRef.current = onPick;
-  }, [onPick]);
+  };
+  useEffect(setOnPickRefCurrent, [onPick]);
 
-  const { rows, diagBits } = view;
-  const sig = `${join(
-    map(rows, (r) => join(r, "")),
-    "|",
-  )}#${join(diagBits, "")}#${join(labels, ",")}`;
+  const { rows, diagonalBits } = view;
+  const signature = `${join(map(rows, joinRowBits), "|")}#${join(diagonalBits, "")}#${join(labels, ",")}`;
 
   const handleSetup = useCallback(
-    ({ scene, camera, root, domElement }: ThreeStageContext) => {
-      rigRef.current = buildBankScene(scene, root, rows, diagBits, labels);
+    ({ scene, camera, root, canvasElement }: ThreeStageContext) => {
+      rigRef.current = buildBankScene(scene, root, rows, diagonalBits, labels);
+      const onPickForOnPick = (key: number) => onPickRef.current(key);
       const detach = attachOrbitPick<number>({
-        domElement,
+        canvasElement,
         camera,
         targets: map(rigRef.current.cannons, "hit"),
         state: orbitRef.current,
-        readKey: ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null),
-        onHover: () => undefined,
-        onPick: (key) => onPickRef.current(key),
+        readKey: readKey,
+        onHover: noop,
+        onPick: onPickForOnPick,
       });
       return () => {
         detach();
@@ -68,19 +73,19 @@ export function RedBank3D({ view, labels, hint, tag, onPick }: RedBank3DProps) {
       };
     },
     // A new list rebuilds the board; volleys and records are read from a ref each frame.
-    [rows, diagBits, labels],
+    [rows, diagonalBits, labels]
   );
 
   const handleFrame = useCallback(({ root }: ThreeStageContext, elapsed: number) => {
     const orbit = orbitRef.current;
-    orbit.rot.x = Math.max(-0.05, Math.min(0.4, orbit.rot.x));
-    orbit.rot.y = Math.max(-0.7, Math.min(0.7, orbit.rot.y));
-    root.rotation.set(orbit.rot.x, orbit.rot.y, 0);
+    orbit.rotation.x = Math.max(-0.05, Math.min(0.4, orbit.rotation.x));
+    orbit.rotation.y = Math.max(-0.7, Math.min(0.7, orbit.rotation.y));
+    root.rotation.set(orbit.rotation.x, orbit.rotation.y, 0);
     stepBank(rigRef.current, viewRef.current, elapsed);
   }, []);
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas {...RED_BANK3_D_STAGE} deps={[sig]} onSetup={handleSetup} onFrame={handleFrame} />
+      <ThreeStageCanvas {...RED_BANK_3D_STAGE} dependencies={[signature]} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
         <StageCaptions hint={hint} tag={tag} />
       </div>

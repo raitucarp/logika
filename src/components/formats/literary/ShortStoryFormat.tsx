@@ -6,10 +6,10 @@ import type { ShortStoryIntermezzo, TopicContent } from "@/data/topic-schema";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { container, coverImage, heading, surface } from "@/components/ui/recipes";
-import { cn } from "@/lib/utils";
+import { joinClassNames } from "@/lib/class-names";
 import { ShortStoryBar, useScrollPercent } from "./ShortStoryBar";
 import { StoryMappingSection } from "./StoryMappingSection";
-import { shortStory as s } from "./ShortStoryFormat.styles";
+import { shortStory as shortStoryStyles } from "./ShortStoryFormat.styles";
 
 const ui = formatsUi.shortStory;
 const WORDS_PER_MINUTE = 185;
@@ -19,7 +19,7 @@ const CLASS_NAMES = {
   title: heading({ level: "page", className: "mt-4" }),
   intermezzo: "my-10 py-3",
   intermezzoFrame: surface({ clip: true, className: "p-2.5" }),
-  intermezzoImage: cn(coverImage({ rounded: "2xl" }), "h-60 sm:h-72"),
+  intermezzoImage: joinClassNames(coverImage({ rounded: "2xl" }), "h-60 sm:h-72"),
 } as const;
 
 const readingMinutesOf = (paragraphs: readonly string[]) => {
@@ -27,8 +27,12 @@ const readingMinutesOf = (paragraphs: readonly string[]) => {
   return Math.max(2, Math.round(wordCount / WORDS_PER_MINUTE));
 };
 
+interface IntermezzoProps {
+  readonly intermezzo?: ShortStoryIntermezzo;
+}
+
 /** A picture and a quote set between paragraphs. */
-function Intermezzo({ intermezzo }: { readonly intermezzo?: ShortStoryIntermezzo }) {
+function Intermezzo({ intermezzo }: IntermezzoProps) {
   if (!intermezzo) return null;
   const { image, caption, quote } = intermezzo;
   return (
@@ -36,8 +40,8 @@ function Intermezzo({ intermezzo }: { readonly intermezzo?: ShortStoryIntermezzo
       <div className={CLASS_NAMES.intermezzoFrame}>
         <img src={image} alt={caption} className={CLASS_NAMES.intermezzoImage} />
       </div>
-      <blockquote className={s.quote()}>“{quote}”</blockquote>
-      <figcaption className={s.caption()}>{caption}</figcaption>
+      <blockquote className={shortStoryStyles.quote()}>“{quote}”</blockquote>
+      <figcaption className={shortStoryStyles.caption()}>{caption}</figcaption>
     </figure>
   );
 }
@@ -51,15 +55,15 @@ interface StoryHeaderProps {
 
 /** How long the story takes, its title, and where it happens. */
 const StoryHeader = ({ story: { title, subtitle, setting }, totalMinutes }: StoryHeaderProps) => (
-  <header className={s.header()}>
-    <span className={s.badge()}>
+  <header className={shortStoryStyles.header()}>
+    <span className={shortStoryStyles.badge()}>
       <GiOpenBook className={ICON_SIZES.sm} /> {ui.badgePrefix}
       {totalMinutes}
       {ui.badgeSuffix}
     </span>
     <h1 className={CLASS_NAMES.title}>{title}</h1>
-    <p className={s.subtitle()}>{subtitle}</p>
-    <p className={s.setting()}>
+    <p className={shortStoryStyles.subtitle()}>{subtitle}</p>
+    <p className={shortStoryStyles.setting()}>
       {ui.settingPrefix} {setting}
     </p>
   </header>
@@ -67,31 +71,40 @@ const StoryHeader = ({ story: { title, subtitle, setting }, totalMinutes }: Stor
 
 /** The story itself, with its pictures between the paragraphs they follow. */
 function StoryProse({ story: { paragraphs, intermezzos } }: Pick<StoryHeaderProps, "story">) {
-  const intermezzoByParagraph = new Map(intermezzos.map((intermezzo) => [intermezzo.afterParagraphIndex, intermezzo]));
-  const storyParagraphs = paragraphs.map((paragraph, idx) => {
-    const isOpening = idx === 0;
+  const toParagraphEntry = (intermezzo: ShortStoryIntermezzo): [number, ShortStoryIntermezzo] => [
+    intermezzo.afterParagraphIndex,
+    intermezzo,
+  ];
+  const intermezzoByParagraph = new Map(intermezzos.map(toParagraphEntry));
+  const renderStoryParagraph = (paragraph: string, index: number) => {
+    const isOpening = index === 0;
     return (
-      <React.Fragment key={idx}>
-        <p className={s.para({ dropcap: isOpening })}>{paragraph}</p>
-        <Intermezzo intermezzo={intermezzoByParagraph.get(idx)} />
+      <React.Fragment key={index}>
+        <p className={shortStoryStyles.para({ dropcap: isOpening })}>{paragraph}</p>
+        <Intermezzo intermezzo={intermezzoByParagraph.get(index)} />
       </React.Fragment>
     );
-  });
-  return <div className={s.prose()}>{storyParagraphs}</div>;
+  };
+  const storyParagraphs = paragraphs.map(renderStoryParagraph);
+  return <div className={shortStoryStyles.prose()}>{storyParagraphs}</div>;
+}
+
+interface ShortStoryFormatProps {
+  readonly topic: TopicContent;
 }
 
 /** The topic as a short story, with a reading bar on top and a key to its symbols at the end. */
-export function ShortStoryFormat({ topic }: { readonly topic: TopicContent }) {
+export function ShortStoryFormat({ topic }: ShortStoryFormatProps) {
   const { title: topicTitle, shortStory } = topic;
-  const { paragraphs, bgImage, mappings } = shortStory;
+  const { paragraphs, backgroundImage, mappings } = shortStory;
   const scrollPercent = useScrollPercent();
   const totalMinutes = readingMinutesOf(paragraphs);
-  const backdropStyle = { backgroundImage: `url('${bgImage}')` };
+  const backdropStyle = { backgroundImage: `url('${backgroundImage}')` };
 
   return (
     <div className={CLASS_NAMES.root}>
       <ShortStoryBar scrollPercent={scrollPercent} totalMinutes={totalMinutes} />
-      <div className={s.backdrop()} style={backdropStyle} />
+      <div className={shortStoryStyles.backdrop()} style={backdropStyle} />
       <article className={CLASS_NAMES.story}>
         <StoryHeader story={shortStory} totalMinutes={totalMinutes} />
         <StoryProse story={shortStory} />

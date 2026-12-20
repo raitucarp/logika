@@ -2,7 +2,7 @@
 
 import React from "react";
 import { interpolate } from "remotion";
-import { ActCaption, DRAWN_ACT_VIEW, type SceneActProps } from "./drawn-act-kit";
+import { ActionCaption, DRAWN_ACTION_VIEW, type SceneActionProps } from "./drawn-act-kit";
 import { FULL_SIZE, STAGE_INK } from "./stage-kit";
 
 const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -14,8 +14,8 @@ const ON_GOLD = "#111";
 
 interface LetterDiscProps {
   readonly letter: string;
-  readonly cx: number;
-  readonly cy: number;
+  readonly centerX: number;
+  readonly centerY: number;
   readonly color: string;
   readonly ink: string;
 }
@@ -24,12 +24,12 @@ const LETTER_RADIUS = "20";
 const LETTER_DROP = 7;
 
 /** A member of a set: its letter on a coloured disc. */
-function LetterDisc({ letter, cx, cy, color, ink }: LetterDiscProps) {
-  const baseline = cy + LETTER_DROP;
+function LetterDisc({ letter, centerX, centerY, color, ink }: LetterDiscProps) {
+  const baseline = centerY + LETTER_DROP;
   return (
     <>
-      <circle cx={cx} cy={cy} r={LETTER_RADIUS} fill={color} />
-      <text {...LETTER} x={cx} y={baseline} fill={ink}>
+      <circle cx={centerX} cy={centerY} r={LETTER_RADIUS} fill={color} />
+      <text {...LETTER} x={centerX} y={baseline} fill={ink}>
         {letter}
       </text>
     </>
@@ -37,41 +37,41 @@ function LetterDisc({ letter, cx, cy, color, ink }: LetterDiscProps) {
 }
 
 const NESTED = {
-  ovalB: { cx: "430", cy: "170", r: "142", fill: "rgba(73,182,198,0.12)", stroke: STAGE_INK.teal, strokeWidth: "3" },
-  nameB: { ...BOLD, x: "585", y: "68", fill: STAGE_INK.teal, fontSize: "22" },
-  ovalA: { r: "78", fill: "rgba(240,100,73,0.2)", stroke: STAGE_INK.coral, strokeWidth: "3" },
-  nameA: { ...CENTERED_BOLD, x: "0", y: "-92", fill: STAGE_INK.coral, fontSize: "20" },
+  secondOval: { cx: "430", cy: "170", r: "142", fill: "rgba(73,182,198,0.12)", stroke: STAGE_INK.teal, strokeWidth: "3" },
+  secondName: { ...BOLD, x: "585", y: "68", fill: STAGE_INK.teal, fontSize: "22" },
+  firstOval: { r: "78", fill: "rgba(240,100,73,0.2)", stroke: STAGE_INK.coral, strokeWidth: "3" },
+  firstName: { ...CENTERED_BOLD, x: "0", y: "-92", fill: STAGE_INK.coral, fontSize: "20" },
   caption: { y: "344", fontSize: "22" },
 } as const;
 const MEMBERS = {
-  a: { letter: "a", cx: -24, cy: 4, color: STAGE_INK.coral, ink: ON_COLOR },
-  b: { letter: "b", cx: 24, cy: 4, color: STAGE_INK.gold, ink: ON_GOLD },
-  c: { letter: "c", cx: 515, cy: 174, color: STAGE_INK.teal, ink: ON_COLOR },
+  first: { letter: "a", centerX: -24, centerY: 4, color: STAGE_INK.coral, ink: ON_COLOR },
+  second: { letter: "b", centerX: 24, centerY: 4, color: STAGE_INK.gold, ink: ON_GOLD },
+  third: { letter: "c", centerX: 515, centerY: 174, color: STAGE_INK.teal, ink: ON_COLOR },
 } as const;
 
 /** Act 1: A = {a, b} breathes inside B = {a, b, c}. */
-export function NestedSubsetAct({ frame, active, t }: SceneActProps) {
+export function NestedSubsetAction({ frame, active, labels }: SceneActionProps) {
   const pulse = interpolate(frame, [0, 50, 100], [1, 1.06, 1], CLAMP);
-  const placeA = `translate(390, 170) scale(${pulse})`;
+  const firstPlacement = `translate(390, 170) scale(${pulse})`;
   return (
-    <svg viewBox={DRAWN_ACT_VIEW} style={FULL_SIZE}>
-      <circle {...NESTED.ovalB} />
-      <text {...NESTED.nameB}>{t.setB}</text>
-      <g transform={placeA}>
-        <circle {...NESTED.ovalA} />
-        <LetterDisc {...MEMBERS.a} />
-        <LetterDisc {...MEMBERS.b} />
-        <text {...NESTED.nameA}>{t.setA}</text>
+    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
+      <circle {...NESTED.secondOval} />
+      <text {...NESTED.secondName}>{labels.setB}</text>
+      <g transform={firstPlacement}>
+        <circle {...NESTED.firstOval} />
+        <LetterDisc {...MEMBERS.first} />
+        <LetterDisc {...MEMBERS.second} />
+        <text {...NESTED.firstName}>{labels.setA}</text>
       </g>
-      <LetterDisc {...MEMBERS.c} />
-      <ActCaption {...NESTED.caption} text={active.caption} />
+      <LetterDisc {...MEMBERS.third} />
+      <ActionCaption {...NESTED.caption} text={active.caption} />
     </svg>
   );
 }
 
 const MUTUAL = {
-  ovalA: { cy: "168", r: "106", fill: "rgba(240,100,73,0.18)", stroke: STAGE_INK.coral, strokeWidth: "3" },
-  ovalB: { cy: "168", r: "106", fill: "rgba(73,182,198,0.18)", stroke: STAGE_INK.teal, strokeWidth: "3" },
+  firstOval: { cy: "168", r: "106", fill: "rgba(240,100,73,0.18)", stroke: STAGE_INK.coral, strokeWidth: "3" },
+  secondOval: { cy: "168", r: "106", fill: "rgba(73,182,198,0.18)", stroke: STAGE_INK.teal, strokeWidth: "3" },
   relation: { ...CENTERED_BOLD, x: "430", y: "178", fill: ON_COLOR, fontSize: "34" },
   caption: { y: "340", fontSize: "21" },
 } as const;
@@ -79,17 +79,17 @@ const MEETING_X = 430;
 const NEARLY_ALIGNED = 12;
 
 /** Act 2: two sets, each a subset of the other, slide onto each other until they are one. */
-export function MutualSubsetAct({ frame, active, t }: SceneActProps) {
+export function MutualSubsetAction({ frame, active, labels }: SceneActionProps) {
   const distance = interpolate(frame, [15, 75], [95, 0], CLAMP);
-  const centreA = MEETING_X - distance;
-  const centreB = MEETING_X + distance;
-  const relationText = distance < NEARLY_ALIGNED ? t.equality : t.mutualSubset;
+  const firstCenterX = MEETING_X - distance;
+  const secondCenterX = MEETING_X + distance;
+  const relationText = distance < NEARLY_ALIGNED ? labels.equality : labels.mutualSubset;
   return (
-    <svg viewBox={DRAWN_ACT_VIEW} style={FULL_SIZE}>
-      <circle {...MUTUAL.ovalA} cx={centreA} />
-      <circle {...MUTUAL.ovalB} cx={centreB} />
+    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
+      <circle {...MUTUAL.firstOval} cx={firstCenterX} />
+      <circle {...MUTUAL.secondOval} cx={secondCenterX} />
       <text {...MUTUAL.relation}>{relationText}</text>
-      <ActCaption {...MUTUAL.caption} text={active.caption} />
+      <ActionCaption {...MUTUAL.caption} text={active.caption} />
     </svg>
   );
 }

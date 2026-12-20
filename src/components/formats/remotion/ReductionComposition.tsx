@@ -2,7 +2,7 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
 import { PatternScene } from "./red-scene-pattern";
 import { ReadingScene } from "./red-scene-reading";
 import { DiagonalScene } from "./red-scene-diagonal";
@@ -21,5 +21,5 @@ const ACTS = [PatternScene, ReadingScene, DiagonalScene] as const;
  * surjective; and a supposed list of all sets, fired row by row, misses the flipped diagonal pattern.
  */
 export function ReductionComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

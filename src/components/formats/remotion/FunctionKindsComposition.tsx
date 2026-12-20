@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { KindsScene } from "./fnk-scene-kinds";
-import { NaturalScene } from "./fnk-scene-natural";
-import { RollupScene } from "./fnk-scene-rollup";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { KindsScene } from "./function-kind-scene-kinds";
+import { NaturalScene } from "./function-kind-scene-natural";
+import { RollupScene } from "./function-kind-scene-rollup";
 
 const PALETTE: StagePalette = { background: "#141a16" };
 const ACTS = [KindsScene, NaturalScene, RollupScene] as const;
@@ -16,5 +16,5 @@ const ACTS = [KindsScene, NaturalScene, RollupScene] as const;
  * every function becomes a surjection onto its range.
  */
 export function FunctionKindsComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

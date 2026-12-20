@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { FillScene } from "./pal-scene-fill";
-import { RowsScene } from "./pal-scene-rows";
-import { SplitScene } from "./pal-scene-split";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { FillScene } from "./pairing-alternative-scene-fill";
+import { RowsScene } from "./pairing-alternative-scene-rows";
+import { SplitScene } from "./pairing-alternative-scene-split";
 
 const PALETTE: StagePalette = { background: "#12241f", elevated: "#1c3530" };
 const ACTS = [FillScene, RowsScene, SplitScene] as const;
@@ -16,5 +16,5 @@ const ACTS = [FillScene, RowsScene, SplitScene] as const;
  * is read back by halving until odd, while j(n, m) = 2ⁿ3ᵐ leaves seats empty.
  */
 export function PairingAltComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

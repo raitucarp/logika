@@ -1,9 +1,9 @@
-import { compact, keys, padStart } from "lodash-es";
+import { compact, constant, keys, padStart } from "lodash-es";
 import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
 import { heightOf } from "./rules";
-import type { RoundInfo } from "./round";
-import type { Labels, Spec } from "./types";
+import type { RoundInformation } from "./round";
+import type { Labels, Specification } from "./types";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 
@@ -42,9 +42,9 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export const phaseFor = ({ spec }: RoundInfo): Phase => (spec.ledger === "strip" ? "strip" : "build");
+export const phaseFor = ({ specification }: RoundInformation): Phase => (specification.ledger === "strip" ? "strip" : "build");
 
-export const createState = ({ blessings, time }: Spec, first: RoundInfo): SessionState => ({
+export const createState = ({ blessings, time }: Specification, first: RoundInformation): SessionState => ({
   round: 0,
   phase: phaseFor(first),
   placed: {},
@@ -66,29 +66,29 @@ export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
   !!target && !!otherTarget && target.stone === otherTarget.stone && target.terrace === otherTarget.terrace && target.slip === otherTarget.slip && target.basket === otherTarget.basket && target.action === otherTarget.action && target.elder === otherTarget.elder;
 
 export const clock = (seconds: number) => {
-  const s = Math.max(0, Math.ceil(seconds));
-  return `${Math.floor(s / 60)}:${padStart(String(s % 60), 2, "0")}`;
+  const wholeSeconds = Math.max(0, Math.ceil(seconds));
+  return `${Math.floor(wholeSeconds / 60)}:${padStart(String(wholeSeconds % 60), 2, "0")}`;
 };
 
 const phaseLabel = ({ phaseStrip, phaseBuild, phaseClose, phaseDone }: Labels, phase: Phase) =>
   match(phase)
-    .with("strip", () => phaseStrip)
-    .with("build", () => phaseBuild)
-    .with("close", () => phaseClose)
-    .with("settled", () => phaseDone)
+    .with("strip", constant(phaseStrip))
+    .with("build", constant(phaseBuild))
+    .with("close", constant(phaseClose))
+    .with("settled", constant(phaseDone))
     .exhaustive();
 
-export function hudItems(spec: Spec, info: RoundInfo, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(specification: Specification, information: RoundInformation, state: SessionState, labels: Labels): HudItem[] {
   const { hudBless, hudHeight, none, hudStones, hudRound, hudPhase, hudTime, hudHold } = labels;
-  const { rounds } = spec;
+  const { rounds } = specification;
   const height = heightOf(state.placed);
-  const { par, label } = info;
+  const { par, label } = information;
   return compact([
-    { label: hudBless, value: `${state.blessings}/${spec.blessings}`, tone: state.blessings <= 1 ? "bad" : "default" },
+    { label: hudBless, value: `${state.blessings}/${specification.blessings}`, tone: state.blessings <= 1 ? "bad" : "default" },
     { label: hudHeight, value: `${height}/${par ?? none}`, tone: par !== null && height > par ? "warn" : "default" },
-    { label: hudStones, value: `${keys(state.placed).length}/${info.spec.stones.length}` },
+    { label: hudStones, value: `${keys(state.placed).length}/${information.specification.stones.length}` },
     rounds.length > 1 ? { label: hudRound, value: `${state.round + 1}/${rounds.length}` } : null,
-    info.spec.ledger ? { label: hudPhase, value: phaseLabel(labels, state.phase) } : null,
+    information.specification.ledger ? { label: hudPhase, value: phaseLabel(labels, state.phase) } : null,
     state.time !== null ? { label: hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" } : null,
     { label: hudHold, value: state.held ? label(state.held) : none, tone: state.held ? "good" : "default" },
   ] satisfies (HudItem | null)[]);

@@ -2,8 +2,10 @@ import React from "react";
 import { PiMagnifyingGlassBold, PiXBold } from "react-icons/pi";
 import { BUTTON_TYPE, ICON_SIZES, IS_HIDDEN_FROM_READERS, STATUS_ROLE } from "@/components/ui/attributes";
 import pagesCopy from "@/data/copy/pages.json";
-import { glossary as s } from "./Glossary.styles";
+import { glossary as glossaryStyles } from "./Glossary.styles";
 import { ENTRY_KINDS, type EntryKind } from "./useGlossaryFilter";
+
+type Option = "semua" | "simbol" | "istilah";
 
 const { searchLabel, searchPlaceholder, searchClear, kindLabel, kinds, resultCount } = pagesCopy.kamus;
 const NO_QUERY = "";
@@ -18,23 +20,25 @@ interface GlossaryToolbarProps {
   readonly count: number;
 }
 
+type ClearSearchProps = Pick<GlossaryToolbarProps, "query" | "onQuery">;
+
 /** The clear button, shown only while there is something to clear. */
-function ClearSearch({ query, onQuery }: Pick<GlossaryToolbarProps, "query" | "onQuery">) {
+function ClearSearch({ query, onQuery }: ClearSearchProps) {
   if (!query) return null;
   const handleClear = () => onQuery(NO_QUERY);
   return (
-    <button type={BUTTON_TYPE} onClick={handleClear} aria-label={searchClear} className={s.clear()}>
+    <button type={BUTTON_TYPE} onClick={handleClear} aria-label={searchClear} className={glossaryStyles.clear()}>
       <PiXBold className={ICON_SIZES.sm} />
     </button>
   );
 }
 
-function SearchField({ query, onQuery }: Pick<GlossaryToolbarProps, "query" | "onQuery">) {
+function SearchField({ query, onQuery }: ClearSearchProps) {
   const handleChange = ({ target: { value } }: React.ChangeEvent<HTMLInputElement>) => onQuery(value);
   return (
-    <div className={s.search()}>
-      <PiMagnifyingGlassBold className={s.searchIcon()} aria-hidden={IS_HIDDEN_FROM_READERS} />
-      <input {...SEARCH_INPUT} value={query} onChange={handleChange} className={s.input()} />
+    <div className={glossaryStyles.search()}>
+      <PiMagnifyingGlassBold className={glossaryStyles.searchIcon()} aria-hidden={IS_HIDDEN_FROM_READERS} />
+      <input {...SEARCH_INPUT} value={query} onChange={handleChange} className={glossaryStyles.input()} />
       <ClearSearch query={query} onQuery={onQuery} />
     </div>
   );
@@ -48,7 +52,7 @@ interface KindButtonProps {
 
 function KindButton({ option, isChosen, onKind }: KindButtonProps) {
   const handleChoose = () => onKind(option);
-  const className = s.kind({ chosen: isChosen });
+  const className = glossaryStyles.kind({ chosen: isChosen });
   return (
     <button type={BUTTON_TYPE} aria-pressed={isChosen} onClick={handleChoose} className={className}>
       {kinds[option]}
@@ -59,16 +63,17 @@ function KindButton({ option, isChosen, onKind }: KindButtonProps) {
 /** Search, the kind of entry to show, and how many entries that leaves. */
 export function GlossaryToolbar({ query, onQuery, kind, onKind, count }: GlossaryToolbarProps) {
   const countLine = resultCount.replace("{n}", String(count));
-  const kindButtons = ENTRY_KINDS.map((option) => (
+  const renderKindButton = (option: Option) => (
     <KindButton key={option} option={option} isChosen={kind === option} onKind={onKind} />
-  ));
+  );
+  const kindButtons = ENTRY_KINDS.map(renderKindButton);
   return (
-    <div className={s.toolbar()}>
+    <div className={glossaryStyles.toolbar()}>
       <SearchField query={query} onQuery={onQuery} />
-      <div role={KIND_GROUP_ROLE} aria-label={kindLabel} className={s.kinds()}>
+      <div role={KIND_GROUP_ROLE} aria-label={kindLabel} className={glossaryStyles.kinds()}>
         {kindButtons}
       </div>
-      <span className={s.count()} role={STATUS_ROLE}>
+      <span className={glossaryStyles.count()} role={STATUS_ROLE}>
         {countLine}
       </span>
     </div>

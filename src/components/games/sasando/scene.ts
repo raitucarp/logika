@@ -1,19 +1,24 @@
 import * as THREE from "three";
 import { clamp } from "lodash-es";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { addAll } from "@/lib/three-add";
-import { makeBeads, type Beads } from "./beads";
-import { makeBoard, type Board, type StringLook } from "./board";
-import { makeMarks, type Marks } from "./marks";
-import { makeNoteboard, type Noteboard } from "./noteboard";
+import { type StringLook } from "./board";
 import type { Picture } from "./picture-base";
-import type { Plan } from "./plan";
-import { makePlaques, type PlaqueLook, type Plaques } from "./plaques";
-import { makeRulerRows, type RulerRows } from "./ruler-rows";
-import { buildScenery } from "./scenery";
+import { makePlaques, type PlaqueLook } from "./plaques";
 import { dropObject } from "./sprites";
-import { plaquesOf } from "./text";
-import type { Labels, Spec } from "./types";
+import { plaquesOf } from "./plaque-items";
+import type { Labels, Specification } from "./types";
+import type { Layer, ViewState, PlaqueLookFunction } from "./step-placement";
+import { createStepPlacement } from "./step-placement";
+
+interface ShowStepLookInput {
+  setLook: (look: PlaqueLook) => void;
+  id: string;
+}
+
+interface ReadIdInput {
+  id: string;
+}
 
 /**
  * Builds the workshop for one level: the scenery, the tuning frame with its
@@ -25,35 +30,33 @@ import type { Labels, Spec } from "./types";
 
 export const SITE_TURN = Math.PI / 4;
 
-interface Layer {
-  plan: Plan | null;
-  board: Board | null;
-  rows: RulerRows | null;
-  beads: Beads | null;
-  marks: Marks | null;
-  notes: Noteboard | null;
-  plaques: Plaques | null;
-  scenery: ReturnType<typeof buildScenery> | null;
-}
+const readId = ({ id }: ReadIdInput) => id;
 
-interface ViewState {
-  step: number;
-  pic: Picture | null;
-  lo: number;
-  hi: number;
-  toLo: number;
-  toHi: number;
-  looks: StringLook[];
-  plaqueLook: (id: string) => PlaqueLook;
-}
-
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+export function buildScene(stage: IsometricStage, specification: Specification, labels: Labels) {
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
   addAll(root, site);
-  const layer: Layer = { plan: null, board: null, rows: null, beads: null, marks: null, notes: null, plaques: null, scenery: null };
-  const view: ViewState = { step: 0, pic: null, lo: 0, hi: 1, toLo: 0, toHi: 1, looks: [], plaqueLook: (() => "plain") };
+  const layer: Layer = {
+    plan: null,
+    board: null,
+    rows: null,
+    beads: null,
+    marks: null,
+    notes: null,
+    plaques: null,
+    scenery: null,
+  };
+  const view: ViewState = {
+    step: 0,
+    picture: null,
+    low: 0,
+    high: 1,
+    toLow: 0,
+    toHigh: 1,
+    looks: [],
+    plaqueLook: () => "plain",
+  };
 
   const showStep = (index: number) => {
     view.step = index;
@@ -61,68 +64,63 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     layer.plaques = null;
     const { plan } = layer;
     if (!plan) return;
-    layer.plaques = makePlaques(plaquesOf(labels, spec.steps[index]), plan.plaques[index] ?? [], plan, palette);
+    layer.plaques = makePlaques(
+      plaquesOf(labels, specification.steps[index]),
+      plan.plaques[index] ?? [],
+      plan,
+      palette
+    );
     addAll(site, layer.plaques.group);
-    layer.plaques.plaques.forEach(({ setLook, id }) => setLook(view.plaqueLook(id)));
+    const showStepLook = ({ setLook, id }: ShowStepLookInput) => setLook(view.plaqueLook(id));
+    layer.plaques.plaques.forEach(showStepLook);
   };
 
-  const apply = (pic: Picture) => {
-    const { ruler, rowTop, rowBottom, legend } = pic;
-    const isFirst = !view.pic;
-    view.pic = pic;
-    Object.assign(view, { toLo: pic.lo, toHi: pic.hi }, isFirst ? { lo: pic.lo, hi: pic.hi } : {});
+  const apply = (picture: Picture) => {
+    const { ruler, rowTop, rowBottom, legend } = picture;
+    const isFirst = !view.picture;
+    view.picture = picture;
+    Object.assign(
+      view,
+      { toLow: picture.low, toHigh: picture.high },
+      isFirst ? { low: picture.low, high: picture.high } : {}
+    );
     layer.rows?.setRuler(ruler);
     layer.rows?.setRows(rowTop, rowBottom);
-    layer.beads?.setTracks(pic.tracks, pic.isBeating);
-    layer.marks?.set(pic);
+    layer.beads?.setTracks(picture.tracks, picture.isBeating);
+    layer.marks?.set(picture);
     layer.notes?.set(legend);
   };
 
-  const setLooks = (looks: StringLook[], plaqueLook: (id: string) => PlaqueLook) => {
+  const setLooks = (looks: StringLook[], plaqueLook: PlaqueLookFunction) => {
     Object.assign(view, { looks, plaqueLook });
-    looks.forEach((stringLook, index) => layer.board?.setLook(index, stringLook));
-    layer.plaques?.plaques.forEach(({ setLook, id }) => setLook(plaqueLook(id)));
+    const setLookStringLook = (stringLook: StringLook, index: number) => layer.board?.setLook(index, stringLook);
+    looks.forEach(setLookStringLook);
+    const refreshPlaqueLook = ({ setLook, id }: ShowStepLookInput) => setLook(plaqueLook(id));
+    layer.plaques?.plaques.forEach(refreshPlaqueLook);
   };
-
-  const place = (plan: Plan) => {
-    [layer.board, layer.rows, layer.beads, layer.marks, layer.notes, layer.scenery].forEach((entry) => entry && dropObject(entry.group));
-    const fresh = {
-      plan,
-      board: makeBoard(plan, palette),
-      rows: makeRulerRows(plan, palette),
-      beads: makeBeads(plan, palette),
-      marks: makeMarks(plan, palette),
-      notes: makeNoteboard(plan, palette),
-      scenery: buildScenery(plan.scenery, palette),
-    };
-    addAll(site, fresh.scenery.group, fresh.board.group, fresh.rows.group, fresh.beads.group, fresh.marks.group, fresh.notes.group);
-    Object.assign(layer, fresh);
-    showStep(view.step);
-    if (view.pic) apply(view.pic);
-    setLooks(view.looks, view.plaqueLook);
-  };
+  const { place } = createStepPlacement({ layer, palette, site, showStep, view, apply, setLooks });
 
   /** Height on the frame of a pitch in the current window (pitches outside rest on the rails). */
-  const yOf = (v: number) => {
+  const yOf = (pitch: number) => {
     const { plan } = layer;
     if (!plan) return 0;
-    const t = (v - view.lo) / Math.max(1e-12, view.hi - view.lo);
-    return plan.yB + clamp(t, -0.03, 1.03) * (plan.yT - plan.yB);
+    const progress = (pitch - view.low) / Math.max(1e-12, view.high - view.low);
+    return plan.bottomY + clamp(progress, -0.03, 1.03) * (plan.topY - plan.bottomY);
   };
-  const inside = (v: number) => v >= view.lo - 1e-12 && v <= view.hi + 1e-12;
+  const inside = (pitch: number) => pitch >= view.low - 1e-12 && pitch <= view.high + 1e-12;
 
   /** A site point at a string (or the frame's centre) half way up, for effects. */
   const spot = (turn: number | null) => {
     const { plan } = layer;
     if (!plan) return new THREE.Vector3();
-    return new THREE.Vector3(turn === null ? 0 : plan.xs(turn), (plan.yB + plan.yT) / 2, 0.3);
+    return new THREE.Vector3(turn === null ? 0 : plan.stringPositions(turn), (plan.bottomY + plan.topY) / 2, 0.3);
   };
   const world = (point: THREE.Vector3) => site.localToWorld(point.clone());
 
   const tick = (deltaSeconds: number, elapsed: number) => {
     const ease = 1 - Math.exp(-deltaSeconds * 5);
-    view.lo += (view.toLo - view.lo) * ease;
-    view.hi += (view.toHi - view.hi) * ease;
+    view.low += (view.toLow - view.low) * ease;
+    view.high += (view.toHigh - view.high) * ease;
     layer.rows?.place(yOf, inside);
     layer.beads?.place(yOf, inside, elapsed);
     layer.marks?.place(yOf);
@@ -130,8 +128,11 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     layer.scenery?.tick(elapsed);
   };
 
-  const plaqueIds = () => layer.plaques?.plaques.map(({ id }) => id) ?? [];
-  const pressPlaque = (id: string) => layer.plaques?.plaques.find((plaque) => plaque.id === id)?.press();
+  const plaqueIds = () => layer.plaques?.plaques.map(readId) ?? [];
+  const pressPlaque = (id: string) => {
+    const isPressedPlaque = (plaque: ReadIdInput) => plaque.id === id;
+    return layer.plaques?.plaques.find(isPressedPlaque)?.press();
+  };
 
   return { site, layer, palette, place, showStep, apply, setLooks, spot, world, tick, plaqueIds, pressPlaque };
 }

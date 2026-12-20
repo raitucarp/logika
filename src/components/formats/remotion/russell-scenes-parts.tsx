@@ -10,26 +10,22 @@ import type { StageLabels } from "./stage-kit";
 export interface RussellSceneProps {
   readonly frame: number;
   readonly active: AnimationSceneData;
-  readonly t: StageLabels;
+  readonly labels: StageLabels;
 }
 
 export const STAGE: React.CSSProperties = { position: "relative", width: 860, height: 330 };
 
 export const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
-export function Chip({
-  text,
-  x,
-  y,
-  color,
-  opacity = 1,
-}: {
+interface ChipProps {
   readonly text: string;
   readonly x: number;
   readonly y: number;
   readonly color: string;
   readonly opacity?: number;
-}) {
+}
+
+export function Chip({ text, x, y, color, opacity = 1 }: ChipProps) {
   const chipStyle: React.CSSProperties = {
     position: "absolute",
     left: x,
@@ -51,19 +47,15 @@ export function Chip({
   );
 }
 
-export function Label({
-  text,
-  x,
-  y,
-  color = "#F6F0E4",
-  size = 22,
-}: {
+interface LabelProps {
   readonly text: string;
   readonly x: number;
   readonly y: number;
   readonly color?: string;
   readonly size?: number;
-}) {
+}
+
+export function Label({ text, x, y, color = "#F6F0E4", size = 22 }: LabelProps) {
   const labelStyle: React.CSSProperties = {
     position: "absolute",
     left: x,
@@ -104,25 +96,31 @@ const NESTED_MIRROR_SCENE = {
 } as const;
 
 /** Babak 1: sets hold sets; a mirror set seems to hold itself. */
-export function NestedMirrorScene({ frame, active, t }: RussellSceneProps) {
+export function NestedMirrorScene({ frame, active, labels }: RussellSceneProps) {
   const chips = active.items ?? [];
-  const mirrorChips = chips.map((chip, i) => {
-    const nestedChip = { x: 110 + (i % 2) * 170, y: 110 + Math.floor(i / 2) * 90, opacity: clamp((frame - 8 - i * 14) / 12, 0, 1) };
-    return <Chip key={chip} text={chip} {...nestedChip} {...NESTED_MIRROR_SCENE.nestedChip} />;
-  });
-  const mirrorRings = times(7, (i) => {
-    const ringStroke = i % 2 === 0 ? "#F06449" : "#EBC163";
-    const mirrorRing = {
-      cx: 200 + Math.sin(frame / 18 + i) * i * 3,
-      r: 130 * Math.pow(0.74, i),
-      strokeWidth: 3 - i * 0.3,
-      opacity: interpolate(frame, [30 + i * 6, 44 + i * 6], [0, 1 - i * 0.1], CLAMP),
+  const renderMirrorChip = (chip: string, index: number) => {
+    const nestedChip = {
+      x: 110 + (index % 2) * 170,
+      y: 110 + Math.floor(index / 2) * 90,
+      opacity: clamp((frame - 8 - index * 14) / 12, 0, 1),
     };
-    return <circle key={i} {...mirrorRing} {...NESTED_MIRROR_SCENE.mirrorRing} stroke={ringStroke} />;
-  });
-  const nestedTextText = t.nestedTitle ?? "";
-  const mirrorTextText = t.mirrorSet ?? "";
-  const questionTextText = t.selfQuestion ?? "";
+    return <Chip key={chip} text={chip} {...nestedChip} {...NESTED_MIRROR_SCENE.nestedChip} />;
+  };
+  const mirrorChips = chips.map(renderMirrorChip);
+  const renderMirrorRing = (index: number) => {
+    const ringStroke = index % 2 === 0 ? "#F06449" : "#EBC163";
+    const mirrorRing = {
+      cx: 200 + Math.sin(frame / 18 + index) * index * 3,
+      r: 130 * Math.pow(0.74, index),
+      strokeWidth: 3 - index * 0.3,
+      opacity: interpolate(frame, [30 + index * 6, 44 + index * 6], [0, 1 - index * 0.1], CLAMP),
+    };
+    return <circle key={index} {...mirrorRing} {...NESTED_MIRROR_SCENE.mirrorRing} stroke={ringStroke} />;
+  };
+  const mirrorRings = times(7, renderMirrorRing);
+  const nestedTextText = labels.nestedTitle ?? "";
+  const mirrorTextText = labels.mirrorSet ?? "";
+  const questionTextText = labels.selfQuestion ?? "";
   return (
     <div style={STAGE}>
       <div style={FRAME_STYLE} />

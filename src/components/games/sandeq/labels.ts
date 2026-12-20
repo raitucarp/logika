@@ -1,4 +1,4 @@
-import type { LawKey } from "./laws";
+import type { LawKey } from "./law-keys";
 
 /** Game-wide wording keys of "Uji Laik Sandeq Mandar" (values live in the game JSON `labels`). */
 export interface Labels {
@@ -17,14 +17,31 @@ export interface Labels {
   readonly tailZero: string;
   readonly tailClass: string;
   /** Third line of a tested case. */
-  readonly verdict: { readonly hit: string; readonly miss: string; readonly unfair: string; readonly found: string; readonly notFound: string };
+  readonly verdict: {
+    readonly hit: string;
+    readonly miss: string;
+    readonly unfair: string;
+    readonly found: string;
+    readonly notFound: string;
+  };
   /** Shown names of the witness slots (a, b, c, a′, q, r). */
   readonly slots: Record<string, string>;
   readonly slotEmpty: string;
   /** A slot's sign: "{name} = {val}". */
   readonly slotText: string;
   /** Operation and relation symbols. */
-  readonly sym: { readonly plus: string; readonly times: string; readonly eq: string; readonly ne: string; readonly le: string; readonly nle: string; readonly zle: string; readonly znle: string; readonly yes: string; readonly no: string };
+  readonly symbols: {
+    readonly plus: string;
+    readonly times: string;
+    readonly equal: string;
+    readonly notEqual: string;
+    readonly lessOrEqual: string;
+    readonly nle: string;
+    readonly zle: string;
+    readonly znle: string;
+    readonly yes: string;
+    readonly no: string;
+  };
   readonly dots: string;
   readonly lookPlaque: string;
   readonly accusePlaque: string;

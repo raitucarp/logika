@@ -1,9 +1,10 @@
 import { forEach, indexOf } from "lodash-es";
-import type { BankRig } from "./red-bank-scene";
+import type { BankRig, CannonRig, LampRig } from "./red-bank-scene-types";
 import type { Bit } from "./red-math";
+import type * as THREE from "three";
 
 /** The row number of the diagonal pattern inside a volley. */
-export const DIAG_ROW = -1;
+export const DIAGONAL_ROW = -1;
 
 export interface BankView {
   /** Rows of the list fired so far (their lamps on the board stay lit). */
@@ -13,7 +14,7 @@ export interface BankView {
   /** The last volley: a new id starts it; it plays its rows one after another (DIAG_ROW for the diagonal). */
   readonly shot: { id: number; rows: number[] } | null;
   readonly rows: Bit[][];
-  readonly diagBits: Bit[];
+  readonly diagonalBits: Bit[];
 }
 
 /** Seconds between neighbouring cannons, the life of one blast, and the length of one row's volley. */
@@ -24,12 +25,12 @@ const RECORD = 0.35;
 const GLOW = [0.12, 2.4];
 export const rowTime = (count: number) => count * STAGGER + LIFE * 0.7;
 
-const bitsOf = ({ diagBits, rows }: BankView, row: number) => (row === DIAG_ROW ? diagBits : rows[row]) ?? [];
+const bitsOf = ({ diagonalBits, rows }: BankView, row: number) => (row === DIAGONAL_ROW ? diagonalBits : rows[row]) ?? [];
 
 /** When (seconds into the volley) place `col` of `row` reaches Kak Ros's board, or null if the volley does not play that row. */
-function recordAt(view: BankView, row: number, col: number, count: number) {
-  const idx = indexOf(view.shot?.rows ?? [], row);
-  return idx < 0 ? null : idx * rowTime(count) + col * STAGGER + RECORD;
+function recordAt(view: BankView, row: number, column: number, count: number) {
+  const index = indexOf(view.shot?.rows ?? [], row);
+  return index < 0 ? null : index * rowTime(count) + column * STAGGER + RECORD;
 }
 
 /** One frame: the cannons of the playing row blaze in turn (light, smoke, a ring of sound), and the board lamps light as Kak Ros records. */
@@ -40,35 +41,41 @@ export function stepBank(rig: BankRig | null, view: BankView, elapsed: number) {
     rig.lastShot = view.shot.id;
     rig.startAt = elapsed;
   }
-  const t = view.shot ? elapsed - rig.startAt : Number.POSITIVE_INFINITY;
-  const idx = Math.floor(t / rowTime(count));
-  const playing = view.shot && idx < view.shot.rows.length ? view.shot.rows[idx] : null;
-  const local = t - idx * rowTime(count);
-
-  forEach(rig.cannons, ({ flash, puffs, muzzleY, ring }, i) => {
-    const u = local - i * STAGGER;
-    const isFiring = playing !== null && bitsOf(view, playing)[i] === 1 && u >= 0 && u < LIFE;
-    const k = isFiring ? u / LIFE : 1;
-    const fade = isFiring ? 1 - k : 0;
-    flash.scale.setScalar(isFiring ? Math.max(0.01, 1.4 * (1 - k * 1.6)) : 0.01);
-    flash.material.opacity = isFiring ? Math.max(0, 1 - k * 2) : 0;
-    forEach(puffs, ({ position, scale, material }, j) => {
-      position.y = muzzleY + k * (0.5 + j * 0.18);
-      position.z = flash.position.z - k * (0.25 + j * 0.12);
-      scale.setScalar(0.4 + k * (1.2 + j * 0.4));
+  const shotTime = view.shot ? elapsed - rig.startAt : Number.POSITIVE_INFINITY;
+  const index = Math.floor(shotTime / rowTime(count));
+  const playing = view.shot && index < view.shot.rows.length ? view.shot.rows[index] : null;
+  const local = shotTime - index * rowTime(count);
+  const fireCannon = ({ flash, puffs, muzzleY, ring }: CannonRig, index: number) => {
+    const cannonTime = local - index * STAGGER;
+    const isFiring = playing !== null && bitsOf(view, playing)[index] === 1 && cannonTime >= 0 && cannonTime < LIFE;
+    const progress = isFiring ? cannonTime / LIFE : 1;
+    const fade = isFiring ? 1 - progress : 0;
+    flash.scale.setScalar(isFiring ? Math.max(0.01, 1.4 * (1 - progress * 1.6)) : 0.01);
+    flash.material.opacity = isFiring ? Math.max(0, 1 - progress * 2) : 0;
+    const driftPuff = (
+      { position, scale, material }: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>,
+      index: number
+    ) => {
+      position.y = muzzleY + progress * (0.5 + index * 0.18);
+      position.z = flash.position.z - progress * (0.25 + index * 0.12);
+      scale.setScalar(0.4 + progress * (1.2 + index * 0.4));
       material.opacity = 0.55 * fade;
-    });
-    ring.scale.setScalar(0.3 + k * 2.2);
+    };
+    forEach(puffs, driftPuff);
+    ring.scale.setScalar(0.3 + progress * 2.2);
     ring.material.opacity = 0.75 * fade * fade;
-  });
+  };
 
-  forEach(rig.lamps, (l) => {
-    const isDiagonalRow = l.row === count;
-    const row = isDiagonalRow ? DIAG_ROW : l.row;
-    const isShown = isDiagonalRow ? view.isDiagonalShown : l.row < view.recorded;
-    const at = recordAt(view, row, l.col, count);
-    const isLit = isShown && (at === null || t >= at);
-    const goal = isLit ? GLOW[l.bit] : 0;
-    l.mat.emissiveIntensity += (goal - l.mat.emissiveIntensity) * 0.15;
-  });
+  forEach(rig.cannons, fireCannon);
+  const easeLamp = (lamp: LampRig) => {
+    const isDiagonalRow = lamp.row === count;
+    const row = isDiagonalRow ? DIAGONAL_ROW : lamp.row;
+    const isShown = isDiagonalRow ? view.isDiagonalShown : lamp.row < view.recorded;
+    const at = recordAt(view, row, lamp.column, count);
+    const isLit = isShown && (at === null || shotTime >= at);
+    const goal = isLit ? GLOW[lamp.bit] : 0;
+    lamp.material.emissiveIntensity += (goal - lamp.material.emissiveIntensity) * 0.15;
+  };
+
+  forEach(rig.lamps, easeLamp);
 }

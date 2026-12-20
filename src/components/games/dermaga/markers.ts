@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { find } from "lodash-es";
+import { constant, find } from "lodash-es";
 import { match, P } from "ts-pattern";
 import { makeMarker, makeTextSprite } from "../engine";
 import type { GamePalette } from "../engine";
@@ -10,17 +10,26 @@ import { PLAN, insideX } from "./plan";
 import { sizeText } from "./text";
 import type { Crate, World } from "./types";
 
+interface WhenWithCrateInput {
+  crate: Crate;
+}
+
+const setMeshVisible = (mesh: THREE.Mesh<THREE.RingGeometry, THREE.ShaderMaterial>) => (mesh.visible = false);
+
 
 export function makeMarkers(palette: GamePalette) {
   const { ink, soga, nila } = palette;
   const hover = makeMarker(ink, 0.6);
   const select = makeMarker(soga, 0.68);
   const depot = makeMarker(nila, 1.05);
-  [hover, select, depot].forEach((mesh) => (mesh.visible = false));
+  [hover, select, depot].forEach(setMeshVisible);
   return { hover, select, depot };
 }
 
-const crateOf = (world: World, id: number | null) => find(world.crates, (crate) => crate.id === id && !crate.isBusy);
+const crateOf = (world: World, id: number | null) => {
+  const isRequestedCrate = (crate: Crate) => crate.id === id && !crate.isBusy;
+  return find(world.crates, isRequestedCrate);
+};
 
 const placeUnderCrate = (marker: THREE.Object3D, { group }: Crate) => {
   const { scale, position } = marker;
@@ -55,13 +64,14 @@ function updateTag(world: World, crate: Crate | undefined) {
   }
   const tag = world.tag.sprite;
   if (tag && crate) {
-    sizeText(tag, PLAN.size.tag * world.plan.f);
+    sizeText(tag, PLAN.size.tag * world.plan.textFactor);
     tag.position.set(insideX(crate.group.position.x, tag.scale.x), LANE.tagY + crate.group.position.y, LANE.z);
   }
-  // Numeral rows give way to the label of the same crate.
-  world.crates.forEach(({ rows, id }) => {
+  const hideOwnerRows = ({ rows, id }: Crate) => {
     if (rows) rows.visible = id !== owner;
-  });
+  };
+  // Numeral rows give way to the label of the same crate.
+  world.crates.forEach(hideOwnerRows);
 }
 
 /** Keep hover/selection rings and the crate label in step with the moving belt. */
@@ -73,16 +83,18 @@ export function updateMarkers(world: World) {
   markers.select.visible = false;
   markers.hover.visible = false;
   if (selected) placeUnderCrate(markers.select, selected);
+  const whenWithCrate = ({ crate }: WhenWithCrateInput) => crate !== selected && placeUnderCrate(markers.hover, crate);
+  const whenDepot = () => {
+    const depot = depots[hostOf(depots, hoverData.index)];
+    const door = doorOf(depot);
+    markers.hover.visible = true;
+    markers.hover.scale.setScalar(depot.group.scale.x);
+    markers.hover.position.set(door.x, 0.04, door.z + 0.15);
+  };
   match({ role: hoverData.role, crate: hoveredCrate })
-    .with({ crate: P.nonNullable }, ({ crate }) => crate !== selected && placeUnderCrate(markers.hover, crate))
-    .with({ role: "depot" }, () => {
-      const depot = depots[hostOf(depots, hoverData.index)];
-      const door = doorOf(depot);
-      markers.hover.visible = true;
-      markers.hover.scale.setScalar(depot.group.scale.x);
-      markers.hover.position.set(door.x, 0.04, door.z + 0.15);
-    })
-    .otherwise(() => undefined);
+    .with({ crate: P.nonNullable }, whenWithCrate)
+    .with({ role: "depot" }, whenDepot)
+    .otherwise(constant(undefined));
   const pickedDepot = state.pickedDepot === null ? null : depots[state.pickedDepot];
   const picked = pickedDepot ? doorOf(pickedDepot) : null;
   markers.depot.visible = picked !== null;

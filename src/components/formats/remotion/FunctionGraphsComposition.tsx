@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { GraphScene } from "./fng-scene-graph";
-import { LightScene } from "./fng-scene-light";
-import { ImageScene } from "./fng-scene-image";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { GraphScene } from "./function-graph-scene-graph";
+import { LightScene } from "./function-graph-scene-light";
+import { ImageScene } from "./function-graph-scene-image";
 
 const PALETTE: StagePalette = { background: "#1c140d" };
 const ACTS = [GraphScene, LightScene, ImageScene] as const;
@@ -16,5 +16,5 @@ const ACTS = [GraphScene, LightScene, ImageScene] as const;
  * f[C] lights the rows they reach, until C = A gives the range.
  */
 export function FunctionGraphsComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import siteCopy from "@/data/copy/site.json";
 import seoCopy from "@/data/copy/seo.json";
-import { ogImageFor } from "./urls";
+import { openGraphImageFor } from "./urls";
 
 export type PageType = "website" | "article";
 
@@ -25,7 +25,7 @@ interface SocialCardInput {
   readonly absoluteTitle: boolean;
   readonly description: string;
   readonly path: string;
-  readonly image: ReturnType<typeof ogImageFor> & { readonly alt: string };
+  readonly image: ReturnType<typeof openGraphImageFor> & { readonly alt: string };
   readonly type: PageType;
 }
 
@@ -69,9 +69,9 @@ export function buildPageMetadata(pageMetadataInput: PageMetadataInput): Metadat
     markdownPath,
     absoluteTitle = false,
   } = pageMetadataInput;
-  const ogImage = ogImageFor(imageKey);
+  const openGraphImage = openGraphImageFor(imageKey);
   const alt = imageAlt ?? siteImageAlt;
-  const image = { ...ogImage, alt };
+  const image = { ...openGraphImage, alt };
   const socialCardInput = { headline, absoluteTitle, description, path, image, type };
   const { openGraph, twitter } = socialCardsOf(socialCardInput);
   const absolute = headline;

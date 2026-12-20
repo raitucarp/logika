@@ -8,9 +8,9 @@ export const homePortal = {
   mapBadge: cva(
     "inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/65 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-200 backdrop-blur-sm"
   ),
-  mapCta: cva("inline-flex items-center gap-1.5 pt-1 text-sm font-semibold text-amber-200"),
+  mapCallToAction: cva("inline-flex items-center gap-1.5 pt-1 text-sm font-semibold text-amber-200"),
   progressCard: cva("flex flex-col justify-between gap-6 lg:col-span-5"),
   progressBadge: cva("inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold"),
   /** Matches the original CTA: no drop shadow, slightly stronger hover zoom. */
-  profileCta: cva("shadow-none hover:scale-[1.03]"),
+  profileCallToAction: cva("shadow-none hover:scale-[1.03]"),
 };

@@ -1,15 +1,17 @@
-import { every, filter, find, flatMap, includes, map, some, uniqBy } from "lodash-es";
+import { every, filter, find, map, uniqBy } from "lodash-es";
 import { match } from "ts-pattern";
-import { PROPS, type ContractSpec, type Edge, type Prop } from "./types";
-
-/**
- * Pure rules of the market. The stalls are the set A, the ribbons on the water
- * are the relation R ⊆ A²: a ribbon x→y means ⟨x, y⟩ ∈ R (written Rxy).
- */
-
-export const edgeKey = ([x, y]: Edge) => `${x}>${y}`;
-export const sameEdge = (edge: Edge, otherEdge: Edge) => edge[0] === otherEdge[0] && edge[1] === otherEdge[1];
-export const hasEdge = (edges: Edge[], edge: Edge) => some(edges, (candidateEdge) => sameEdge(candidateEdge, edge));
+import { PROPS, type ContractSpecification, type Edge, type Prop } from "./types";
+import type { LacksShortcutInput, TestFunction } from "./rules-types";
+import {
+  createLoopEdge,
+  createShortcutEdge,
+  otherwiseOneStar,
+  pairsOf,
+  triplesOf,
+  whenCleanAndThrifty,
+  whenFew,
+} from "./rules-helpers";
+import { edgeKey, hasEdge } from "./edges";
 
 /** A counter-example: the stalls that break a badge (z only for transitivity). */
 export interface Witness {
@@ -34,44 +36,74 @@ export interface Verdict {
   readonly isOk: boolean;
 }
 
-const pairsOf = (ids: string[]): Edge[] => flatMap(ids, (x) => map(ids, (y): Edge => [x, y]));
-const triplesOf = (ids: string[]) => flatMap(pairsOf(ids), ([x, y]) => map(ids, (z) => ({ x, y, z })));
-
 /** Why R lacks the badge, or null when R has it. */
 export function witness(prop: Prop, ids: string[], edges: Edge[]): Witness | null {
-  const R = (x: string, y: string) => hasEdge(edges, [x, y]);
-  const pair = (test: (x: string, y: string) => boolean) => {
-    const hit = find(pairsOf(ids), ([x, y]) => test(x, y));
+  const isRelated = (x: string, y: string) => hasEdge(edges, [x, y]);
+  const pair = (test: TestFunction) => {
+    const isWitnessPair = ([x, y]: Edge) => test(x, y);
+    const hit = find(pairsOf(ids), isWitnessPair);
     return hit ? { x: hit[0], y: hit[1] } : null;
   };
+  const whenReflexive = () => {
+    const lacksLoop = (x: string, y: string) => x === y && !isRelated(x, x);
+    return pair(lacksLoop);
+  };
+  const whenIrreflexive = () => {
+    const hasLoop = (x: string, y: string) => x === y && isRelated(x, x);
+    return pair(hasLoop);
+  };
+  const whenSymmetric = () => {
+    const lacksReverse = (x: string, y: string) => isRelated(x, y) && !isRelated(y, x);
+    return pair(lacksReverse);
+  };
+  const whenAntisymmetric = () => {
+    const isMutualPair = (x: string, y: string) => x !== y && isRelated(x, y) && isRelated(y, x);
+    return pair(isMutualPair);
+  };
+  const whenAsymmetric = () => {
+    const hasReverse = (x: string, y: string) => isRelated(x, y) && isRelated(y, x);
+    return pair(hasReverse);
+  };
+  const whenTransitive = () => {
+    const lacksShortcut = ({ x, y, z }: LacksShortcutInput) => isRelated(x, y) && isRelated(y, z) && !isRelated(x, z);
+    return find(triplesOf(ids), lacksShortcut) ?? null;
+  };
+  const whenConnected = () => {
+    const isUnrelatedPair = (x: string, y: string) => x !== y && !isRelated(x, y) && !isRelated(y, x);
+    return pair(isUnrelatedPair);
+  };
   return match(prop)
-    .with("reflexive", () => pair((x, y) => x === y && !R(x, x)))
-    .with("irreflexive", () => pair((x, y) => x === y && R(x, x)))
-    .with("symmetric", () => pair((x, y) => R(x, y) && !R(y, x)))
-    .with("antisymmetric", () => pair((x, y) => x !== y && R(x, y) && R(y, x)))
-    .with("asymmetric", () => pair((x, y) => R(x, y) && R(y, x)))
-    .with("transitive", () => find(triplesOf(ids), ({ x, y, z }) => R(x, y) && R(y, z) && !R(x, z)) ?? null)
-    .with("connected", () => pair((x, y) => x !== y && !R(x, y) && !R(y, x)))
+    .with("reflexive", whenReflexive)
+    .with("irreflexive", whenIrreflexive)
+    .with("symmetric", whenSymmetric)
+    .with("antisymmetric", whenAntisymmetric)
+    .with("asymmetric", whenAsymmetric)
+    .with("transitive", whenTransitive)
+    .with("connected", whenConnected)
     .exhaustive();
 }
 
 export const holds = (prop: Prop, ids: string[], edges: Edge[]) => witness(prop, ids, edges) === null;
 
 /** The badges a contract names, in board order. */
-export const demanded = ({ badges }: ContractSpec) => filter(PROPS, (p) => badges[p] !== undefined);
+export const demanded = ({ badges }: ContractSpecification) => {
+  const isDemandedBadge = (prop: Prop) => badges[prop] !== undefined;
+  return filter(PROPS, isDemandedBadge);
+};
 
 /** Every ribbon on the water: gold guild ribbons plus the player's. */
-export const allEdges = ({ fixed }: ContractSpec, laid: Edge[]) => [...(fixed ?? []), ...laid];
+export const allEdges = ({ fixed }: ContractSpecification, laid: Edge[]) => [...(fixed ?? []), ...laid];
 
-export function inspect(ids: string[], contract: ContractSpec, laid: Edge[]): Verdict {
-  const { badges, exact, par } = contract;
+export function inspect(ids: string[], contract: ContractSpecification, laid: Edge[]): Verdict {
+  const { badges, exact, targetRibbons } = contract;
   const edges = allEdges(contract, laid);
-  const results = map(demanded(contract), (prop): BadgeResult => {
+  const createResult = (prop: Prop): BadgeResult => {
     const currentWitness = witness(prop, ids, edges);
     const isWanted = !!badges[prop];
     return { prop, isWanted, isOk: (currentWitness === null) === isWanted, witness: currentWitness };
-  });
-  const isThrifty = !exact || laid.length <= par;
+  };
+  const results = map(demanded(contract), createResult);
+  const isThrifty = !exact || laid.length <= targetRibbons;
   return { results, laid: laid.length, isThrifty, isOk: every(results, "isOk") && isThrifty };
 }
 
@@ -80,29 +112,23 @@ export function inspect(ids: string[], contract: ContractSpec, laid: Edge[]): Ve
  * missing reverses (symmetric) and missing shortcuts x→z of chains x→y→z
  * (transitive). Laying one may oblige the next.
  */
-export function obligations(ids: string[], contract: ContractSpec, laid: Edge[]): Edge[] {
+export function obligations(ids: string[], contract: ContractSpecification, laid: Edge[]): Edge[] {
   const { badges } = contract;
   const edges = allEdges(contract, laid);
-  const R = (x: string, y: string) => hasEdge(edges, [x, y]);
-  const loops = badges.reflexive ? map(filter(ids, (x) => !R(x, x)), (x): Edge => [x, x]) : [];
-  const reverses = badges.symmetric ? map(filter(edges, ([x, y]) => !R(y, x)), ([x, y]): Edge => [y, x]) : [];
-  const chains = badges.transitive
-    ? map(
-        filter(triplesOf(ids), ({ x, y, z }) => R(x, y) && R(y, z) && !R(x, z)),
-        ({ x, z }): Edge => [x, z]
-      )
-    : [];
+  const isRelated = (x: string, y: string) => hasEdge(edges, [x, y]);
+  const isMissingLoop = (x: string) => !isRelated(x, x);
+  const loops = badges.reflexive ? map(filter(ids, isMissingLoop), createLoopEdge) : [];
+  const isMissingReverse = ([x, y]: Edge) => !isRelated(y, x);
+  const reverseEdge = ([x, y]: Edge): Edge => [y, x];
+  const reverses = badges.symmetric ? map(filter(edges, isMissingReverse), reverseEdge) : [];
+  const lacksShortcut = ({ x, y, z }: LacksShortcutInput) => isRelated(x, y) && isRelated(y, z) && !isRelated(x, z);
+  const chains = badges.transitive ? map(filter(triplesOf(ids), lacksShortcut), createShortcutEdge) : [];
   return uniqBy([...loops, ...reverses, ...chains], edgeKey);
 }
-
-export const isFixed = ({ fixed }: ContractSpec, edge: Edge) => hasEdge(fixed ?? [], edge);
-export const isBanned = ({ banned }: ContractSpec, edge: Edge) => hasEdge(banned ?? [], edge);
-export const isLoop = ([x, y]: Edge) => x === y;
-export const involves = (edge: Edge, id: string) => includes(edge, id);
 
 /** Three stars: no mistakes and every contract met with its fewest ribbons; two: at most one mistake. */
 export const starsFor = (mistakes: number, isThrifty: boolean): 1 | 2 | 3 =>
   match({ isClean: mistakes === 0, isThrifty, isFew: mistakes <= 1 })
-    .with({ isClean: true, isThrifty: true }, () => 3 as const)
-    .with({ isFew: true }, () => 2 as const)
-    .otherwise(() => 1 as const);
+    .with({ isClean: true, isThrifty: true }, whenCleanAndThrifty)
+    .with({ isFew: true }, whenFew)
+    .otherwise(otherwiseOneStar);

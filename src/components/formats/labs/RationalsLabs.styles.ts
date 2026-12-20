@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the rational-number labs (Nek Saniah's tea bench in Kayu Aro, under Gunung Kerinci). */
-export const rat = {
+export const rational = {
   layout: cva("grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"),
   row: cva("flex flex-wrap items-center gap-2"),
   panel: cva("space-y-3"),

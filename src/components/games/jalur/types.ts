@@ -20,7 +20,7 @@ export type Count = "kursi" | "kode";
 export type Tool = "bagi2" | "bagi3" | "tambah1" | "kosong";
 
 /** Boarding: rowers ("n,m") arrive one by one and the player seats each of them. */
-export interface BoardSpec {
+export interface BoardSpecification {
   readonly rowers: string[];
   /** Explain seats by the formula (rowers may come in any order) instead of by the skip rule. */
   readonly formula?: boolean;
@@ -43,26 +43,26 @@ export interface Call {
   readonly say?: string;
 }
 
-export interface RaceSpec {
+export interface RaceSpecification {
   readonly calls: Call[];
   /** Seconds a call may take before the rowers lose the beat (a slow answer). */
   readonly quick: number;
   /** Race seconds of a clean, quick finish. */
-  readonly par: number;
+  readonly targetSeconds: number;
   /** Seconds the rival jalur needs for the course; it wins if it gets there first. */
   readonly rival?: number;
 }
 
-export interface Spec {
+export interface Specification {
   readonly rule: Rule;
   /** Spirit of the crew: every mistake costs one; the level is lost at zero. */
   readonly spirit: number;
   /** The bank where the clans wait: clans 0 … rows − 1, rowers 0 … cols − 1. */
-  readonly table: { readonly rows: number; readonly cols: number };
+  readonly table: { readonly rows: number; readonly columns: number };
   /** Clans already seated when the level starts (skip rule). */
   readonly preset?: number[];
-  readonly board?: BoardSpec;
-  readonly race?: RaceSpec;
+  readonly board?: BoardSpecification;
+  readonly race?: RaceSpecification;
   /** Helper keys shown on the keypad. */
   readonly tools: Tool[];
   /** Show the guest jalur on the river (it carries the calls with another rule). */

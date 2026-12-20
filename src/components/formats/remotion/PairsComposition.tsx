@@ -9,8 +9,8 @@ import { StageHeader, pickScene, type CompositionProps } from "./StageHeader";
 import { PairsOrderScene } from "./PairsOrderScene";
 import { PairsGridScene } from "./PairsGridScene";
 import { PairsWordsScene } from "./PairsWordsScene";
-import type { CssVarStyle } from "@/lib/css-vars";
-import { DARK_STAGE, FRAMES_PER_ACT, HEADER_TONES, actNumberAt } from "./stage-kit";
+import type { CssVariableStyle } from "@/lib/css-variables";
+import { DARK_STAGE, FRAMES_PER_ACTION, HEADER_TONES, actionNumberAt } from "./stage-kit";
 
 const STAGE_STYLE: React.CSSProperties = {
   backgroundColor: "#0d161f",
@@ -21,7 +21,7 @@ const STAGE_STYLE: React.CSSProperties = {
   flexDirection: "column",
   justifyContent: "space-between",
 };
-const ACT_STYLE: React.CSSProperties = {
+const ACTION_STYLE: React.CSSProperties = {
   position: "relative",
   flex: 1,
   display: "flex",
@@ -29,7 +29,7 @@ const ACT_STYLE: React.CSSProperties = {
   justifyContent: "center",
   minHeight: 0,
 };
-const CAPTION_STYLE: CssVarStyle = {
+const CAPTION_STYLE: CssVariableStyle = {
   position: "relative",
   textAlign: "center",
   fontSize: 19,
@@ -43,29 +43,30 @@ const HEADING_STYLE: React.CSSProperties = { fontSize: 15, color: "#EBC163", mar
  * Three acts (330 frames): order matters → the product grid fills → tuples become words.
  * Captions are rendered as HTML under the drawing so their `$…$` math goes through KaTeX.
  */
-export function PairsComposition({ scenes, sceneLabels, stageLabels: t = {} }: CompositionProps) {
+export function PairsComposition({ scenes, sceneLabels, stageLabels: labels = {} }: CompositionProps) {
   const frame = useCurrentFrame();
-  const sceneIdx = actNumberAt(frame) - 1;
-  const local = frame - sceneIdx * FRAMES_PER_ACT;
-  const active = pickScene(scenes, sceneLabels, sceneIdx);
+  const sceneIndex = actionNumberAt(frame) - 1;
+  const local = frame - sceneIndex * FRAMES_PER_ACTION;
+  const active = pickScene(scenes, sceneLabels, sceneIndex);
 
   const headingBlock = active.heading ? (
     <div style={HEADING_STYLE}>
       <RichMathText text={active.heading} />
     </div>
   ) : null;
+  const whenZero = () => <PairsOrderScene frame={local} labels={labels} />;
+  const whenOne = () => <PairsGridScene frame={local} labels={labels} />;
+  const otherwiseWordsScene = () => {
+    const ladder = active.items ?? [];
+    return <PairsWordsScene frame={local} labels={labels} ladder={ladder} />;
+  };
   return (
     <AbsoluteFill style={STAGE_STYLE}>
       <StageBackdropSvg />
       <StageHeader badge={active.badge} formulaTag={active.formulaTag} {...HEADER_TONES.coral} />
 
-      <div style={ACT_STYLE}>
-        {match(sceneIdx)
-          .with(0, () => <PairsOrderScene frame={local} t={t} />)
-          .with(1, () => <PairsGridScene frame={local} t={t} />)
-          .otherwise(() => (
-            <PairsWordsScene frame={local} t={t} ladder={active.items ?? []} />
-          ))}
+      <div style={ACTION_STYLE}>
+        {match(sceneIndex).with(0, whenZero).with(1, whenOne).otherwise(otherwiseWordsScene)}
       </div>
 
       <div className={DARK_STAGE} style={CAPTION_STYLE}>

@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { AxiomsScene } from "./eqv-scene-axioms";
-import { ClassesScene } from "./eqv-scene-classes";
-import { RemainderScene } from "./eqv-scene-remainder";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { AxiomsScene } from "./equivalence-scene-axioms";
+import { ClassesScene } from "./equivalence-scene-classes";
+import { RemainderScene } from "./equivalence-scene-remainder";
 
 const PALETTE: StagePalette = { background: "#0d1520" };
 const ACTS = [AxiomsScene, ClassesScene, RemainderScene] as const;
@@ -15,5 +15,5 @@ const ACTS = [AxiomsScene, ClassesScene, RemainderScene] as const;
  * houses gather into kin groups [x] and the quotient A/R → numbers fall into bins by remainder.
  */
 export function EquivalenceComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

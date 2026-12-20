@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the Schröder–Bernstein labs (the kora-kora of Ternate and Tidore crossing the strait). */
-export const sbn = {
+export const schroederBernstein = {
   layout: cva("grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"),
   row: cva("flex flex-wrap items-center gap-2"),
   panel: cva("space-y-3"),
@@ -53,8 +53,8 @@ export const sbn = {
     },
     defaultVariants: { kind: "cycle" },
   }),
-  hList: cva("grid grid-cols-2 gap-1.5 sm:grid-cols-4"),
-  hItem: cva("rounded-lg border px-2 py-1 text-center font-mono-code text-xs font-bold", {
+  heightList: cva("grid grid-cols-2 gap-1.5 sm:grid-cols-4"),
+  heightItem: cva("rounded-lg border px-2 py-1 text-center font-mono-code text-xs font-bold", {
     variants: {
       via: { f: "border-primary/50 text-ink", g: "border-secondary/60 text-ink" },
       picked: { true: "ring-2 ring-gold", false: "" },

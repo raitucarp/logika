@@ -1,62 +1,44 @@
-import { every, isEmpty, join, map, uniqWith } from "lodash-es";
+import { every, isEmpty, join, map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { PropertiesArrow, PropertiesBadgeCopy, PropertiesTarget, RelationPropertyId } from "@/data/schema/properties-lab";
 import { holds, type Witness } from "./prop-relation-math";
+import { WhenChainArrowsInput, WhenMissingLoopInput, WhenOneWayInput, witnessArrows, WitnessArrows } from "./prop-witness-arrows";
 
-/** Arrows that take part in a counter-example: those present, and those whose absence breaks the badge. */
-export interface WitnessArrows {
-  readonly present: PropertiesArrow[];
-  readonly missing: PropertiesArrow[];
-}
+export const arrowIn = (list: PropertiesArrow[], x: string, y: string) => {
+  const matchesArrow = ([first, second]: PropertiesArrow) => first === x && second === y;
+  return list.some(matchesArrow);
+};
 
-const sameArrow = (a: PropertiesArrow, b: PropertiesArrow) => a[0] === b[0] && a[1] === b[1];
-
-export function witnessArrows(w: Witness | null): WitnessArrows {
-  if (w === null) return { present: [], missing: [] };
-  return match(w)
-    .returnType<WitnessArrows>()
-    .with({ kind: "missingLoop" }, ({ x }) => ({ present: [], missing: [[x, x]] }))
-    .with({ kind: "loop" }, ({ x }) => ({ present: [[x, x]], missing: [] }))
-    .with({ kind: "oneWay" }, ({ x, y }) => ({ present: [[x, y]], missing: [[y, x]] }))
-    .with({ kind: "twoWay" }, ({ x, y }) => ({
-      present: uniqWith<PropertiesArrow>([[x, y], [y, x]], sameArrow),
-      missing: [],
-    }))
-    .with({ kind: "gap" }, ({ x, y }) => ({ present: [], missing: [[x, y], [y, x]] }))
-    .with({ kind: "chain" }, ({ x, y, z }) => ({
-      present: uniqWith<PropertiesArrow>([[x, y], [y, z]], sameArrow),
-      missing: [[x, z]],
-    }))
-    .exhaustive();
-}
-
-export const arrowIn = (list: PropertiesArrow[], x: string, y: string) =>
-  list.some(([a, b]) => a === x && b === y);
+const whenChainSlots = ({ x, y, z }: WhenChainArrowsInput) => ({ x, y, z });
+const whenOneWayOrTwoWayOrGap = ({ x, y }: WhenOneWayInput) => ({ x, y });
+const whenLoopOrMissingLoop = ({ x }: WhenMissingLoopInput) => ({ x });
 
 /** The stalls named by a witness, for the `{{x}}` / `{{y}}` / `{{z}}` slots of a break note. */
-export const witnessSlots = (w: Witness | null): Record<string, string> =>
-  w === null
+export const witnessSlots = (witness: Witness | null): Record<string, string> =>
+  witness === null
     ? {}
-    : match(w)
-        .with({ kind: "chain" }, ({ x, y, z }) => ({ x, y, z }))
-        .with({ kind: "oneWay" }, { kind: "twoWay" }, { kind: "gap" }, ({ x, y }) => ({ x, y }))
-        .with({ kind: "loop" }, { kind: "missingLoop" }, ({ x }) => ({ x }))
+    : match(witness)
+        .with({ kind: "chain" }, whenChainSlots)
+        .with({ kind: "oneWay" }, { kind: "twoWay" }, { kind: "gap" }, whenOneWayOrTwoWayOrGap)
+        .with({ kind: "loop" }, { kind: "missingLoop" }, whenLoopOrMissingLoop)
         .exhaustive();
 
-export const fillSlots = (template: string, slots: Record<string, string>) =>
-  template.replace(/\{\{([xyz])\}\}/g, (_, key: string) => slots[key] ?? key);
+export const fillSlots = (template: string, slots: Record<string, string>) => {
+  const fillSlot = (_: string, key: string) => slots[key] ?? key;
+  return template.replace(/\{\{([xyz])\}\}/g, fillSlot);
+};
 
 /** Verdict sentence of a badge: its "holds" note, or the break note filled with the witnessing stalls. */
-export const verdictNote = ({ holdsNote, loopBreakNote, breakNote }: PropertiesBadgeCopy, w: Witness | null) =>
-  w === null
+export const verdictNote = ({ holdsNote, loopBreakNote, breakNote }: PropertiesBadgeCopy, witness: Witness | null) =>
+  witness === null
     ? holdsNote
-    : fillSlots(w.kind === "loop" && loopBreakNote ? loopBreakNote : breakNote, witnessSlots(w));
+    : fillSlots(witness.kind === "loop" && loopBreakNote ? loopBreakNote : breakNote, witnessSlots(witness));
 
 /** KaTeX listing of a relation, e.g. `R = \{ \langle a, b \rangle \}`. */
-export const relationTex = (rel: PropertiesArrow[]) =>
-  isEmpty(rel)
-    ? "R = \\emptyset"
-    : `R = \\{ ${join(map(rel, ([a, b]) => `\\langle ${a}, ${b} \\rangle`), ", ")} \\}`;
+export const relationTex = (relation: PropertiesArrow[]) => {
+  const writePairTex = ([first, second]: PropertiesArrow) => `\\langle ${first}, ${second} \\rangle`;
+  return isEmpty(relation) ? "R = \\emptyset" : `R = \\{ ${join(map(relation, writePairTex), ", ")} \\}`;
+};
 
 export interface TargetCheck {
   readonly id: RelationPropertyId;
@@ -65,10 +47,15 @@ export interface TargetCheck {
   readonly isOk: boolean;
 }
 
-export const targetChecks = ({ require, forbid }: PropertiesTarget, domain: string[], rel: PropertiesArrow[]): TargetCheck[] => [
-  ...map(require, (id) => ({ id, isWanted: true, isOk: holds(id, domain, rel) })),
-  ...map(forbid, (id) => ({ id, isWanted: false, isOk: !holds(id, domain, rel) })),
-];
+export const targetChecks = (
+  { require, forbid }: PropertiesTarget,
+  domain: string[],
+  relation: PropertiesArrow[]
+): TargetCheck[] => {
+  const checkWantedBadge = (id: RelationPropertyId) => ({ id, isWanted: true, isOk: holds(id, domain, relation) });
+  const checkForbiddenBadge = (id: RelationPropertyId) => ({ id, isWanted: false, isOk: !holds(id, domain, relation) });
+  return [...map(require, checkWantedBadge), ...map(forbid, checkForbiddenBadge)];
+};
 
 export const targetMet = (checks: TargetCheck[]) => every(checks, "isOk");
 
@@ -79,11 +66,14 @@ export interface GraphFocus extends WitnessArrows {
 
 export type ArrowTone = "idle" | "support" | "witness" | "dim";
 
-/** Colour role of a drawn arrow under the current spotlight. */
-export const arrowTone = (focus: GraphFocus | null, x: string, y: string): ArrowTone =>
-  match(focus)
-    .with(null, () => "idle" as const)
-    .with({ isHolding: true }, () => "support" as const)
-    .otherwise(({ present }) => (arrowIn(present, x, y) ? ("witness" as const) : ("dim" as const)));
+const whenNoFocus = () => "idle" as const;
+const whenHolding = () => "support" as const;
 
-export const focusFor = (w: Witness | null): GraphFocus => ({ ...witnessArrows(w), isHolding: w === null });
+/** Colour role of a drawn arrow under the current spotlight. */
+export const arrowTone = (focus: GraphFocus | null, x: string, y: string): ArrowTone => {
+  const otherwiseWitnessOrFaded = ({ present }: GraphFocus) =>
+    arrowIn(present, x, y) ? ("witness" as const) : ("dim" as const);
+  return match(focus).with(null, whenNoFocus).with({ isHolding: true }, whenHolding).otherwise(otherwiseWitnessOrFaded);
+};
+
+export const focusFor = (witness: Witness | null): GraphFocus => ({ ...witnessArrows(witness), isHolding: witness === null });

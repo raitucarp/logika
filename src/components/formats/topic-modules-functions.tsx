@@ -15,28 +15,32 @@ import { ChainComposition } from "./remotion/ChainComposition";
 import { PartialComposition } from "./remotion/PartialComposition";
 import type { Interactive, TopicModule } from "./topic-module-types";
 
-function FunctionBasicsLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <FunctionBasicsLabs config={interactive.functionBasics} challenge={interactive.challenge} />;
+interface FunctionBasicsLabsEntryProps {
+  interactive: Interactive;
 }
 
-function FunctionKindsLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <FunctionKindsLabs config={interactive.functionKinds} challenge={interactive.challenge} />;
+function FunctionBasicsLabsEntry({ interactive }: FunctionBasicsLabsEntryProps) {
+  return <FunctionBasicsLabs configuration={interactive.functionBasics} challenge={interactive.challenge} />;
 }
 
-function FunctionGraphsLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <FunctionGraphsLabs config={interactive.functionGraphs} challenge={interactive.challenge} />;
+function FunctionKindsLabsEntry({ interactive }: FunctionBasicsLabsEntryProps) {
+  return <FunctionKindsLabs configuration={interactive.functionKinds} challenge={interactive.challenge} />;
 }
 
-function InversesLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <InversesLabs config={interactive.inverses} challenge={interactive.challenge} />;
+function FunctionGraphsLabsEntry({ interactive }: FunctionBasicsLabsEntryProps) {
+  return <FunctionGraphsLabs configuration={interactive.functionGraphs} challenge={interactive.challenge} />;
 }
 
-function ChainLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <ChainLabs config={interactive.chains} challenge={interactive.challenge} />;
+function InversesLabsEntry({ interactive }: FunctionBasicsLabsEntryProps) {
+  return <InversesLabs configuration={interactive.inverses} challenge={interactive.challenge} />;
 }
 
-function PartialLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <PartialLabs config={interactive.partial} challenge={interactive.challenge} />;
+function ChainLabsEntry({ interactive }: FunctionBasicsLabsEntryProps) {
+  return <ChainLabs configuration={interactive.chains} challenge={interactive.challenge} />;
+}
+
+function PartialLabsEntry({ interactive }: FunctionBasicsLabsEntryProps) {
+  return <PartialLabs configuration={interactive.partial} challenge={interactive.challenge} />;
 }
 
 /** Bespoke labs and animation of each topic in the chapter "Fungsi". */

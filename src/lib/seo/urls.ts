@@ -2,11 +2,11 @@ import siteCopy from "@/data/copy/site.json";
 import seoCopy from "@/data/copy/seo.json";
 
 const { baseUrl } = siteCopy;
-const { og } = seoCopy;
+const { og: openGraph } = seoCopy;
 const TRAILING_SLASH = /\/$/;
 const MARKDOWN_FILE_NAME = "index.md";
 
-export interface OgImage {
+export interface OpenGraphImage {
   readonly url: string;
   readonly width: number;
   readonly height: number;
@@ -19,13 +19,13 @@ export function absoluteUrl(path: string): string {
 }
 
 /**
- * Social preview image rendered by scripts/brand/render-og.mjs.
+ * Social preview image rendered by scripts/brand/render-open-graph.mjs.
  * `imageKey` is a part or section slug; omit it for the site-wide image.
  */
-export function ogImageFor(imageKey?: string): OgImage {
-  const { dir, width, height, siteImage } = og;
+export function openGraphImageFor(imageKey?: string): OpenGraphImage {
+  const { dir: directory, width, height, siteImage } = openGraph;
   const imageName = imageKey ?? siteImage;
-  const url = `${dir}/${imageName}.jpg`;
+  const url = `${directory}/${imageName}.jpg`;
   return { url, width, height };
 }
 

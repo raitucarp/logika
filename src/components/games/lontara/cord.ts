@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { castArray } from "lodash-es";
 import { makeRisoMaterial } from "../engine";
-import { CARD, STAND } from "./plan";
+import { CARD, STAND } from "./plan-sizes";
 
 /**
  * The two kinds of line between the rows. The table f is a flat ink ribbon
@@ -13,17 +13,19 @@ import { CARD, STAND } from "./plan";
  */
 
 /** Path of f from a sign (at its foot) to its spelling. */
-export const fCurve = ({ x, z }: THREE.Vector3, card: THREE.Vector3) =>
-  new THREE.LineCurve3(new THREE.Vector3(x, 0.06, z + 0.3), new THREE.Vector3(card.x, 0.06, card.z - CARD.d / 2 - 0.02));
+export const forwardCurve = ({ x, z }: THREE.Vector3, card: THREE.Vector3) =>
+  new THREE.LineCurve3(new THREE.Vector3(x, 0.06, z + 0.3), new THREE.Vector3(card.x, 0.06, card.z - CARD.depth / 2 - 0.02));
 
 /** Path of g from a spelling up and back to a sign's stand. */
-export function gCurve(card: THREE.Vector3, sign: THREE.Vector3) {
+export function backwardCurve(card: THREE.Vector3, sign: THREE.Vector3) {
   const from = new THREE.Vector3(card.x, 0.16, card.z - 0.12);
   const to = new THREE.Vector3(sign.x, STAND + 0.04, sign.z + 0.24);
   const mid = from.clone().lerp(to, 0.5);
   mid.y += 1.15;
   return new THREE.QuadraticBezierCurve3(from, mid, to);
 }
+
+const setNodeReceiveShadow = (node: THREE.Object3D) => (node.receiveShadow = true);
 
 function ribbon(curve: THREE.LineCurve3, color: string) {
   const group = new THREE.Group();
@@ -40,7 +42,7 @@ function ribbon(curve: THREE.LineCurve3, color: string) {
   group.add(strip, head);
   group.position.copy(point).lerp(otherPoint, 0.5);
   group.rotation.y = Math.atan2(otherPoint.x - point.x, otherPoint.z - point.z);
-  group.traverse((node) => (node.receiveShadow = true));
+  group.traverse(setNodeReceiveShadow);
   return group;
 }
 
@@ -55,36 +57,55 @@ function thread(curve: THREE.QuadraticBezierCurve3, color: string, isBold: boole
   return group;
 }
 
+const disposeMaterial = (material: THREE.Material) => material.dispose();
+const disposeCordMesh = (otherNode: THREE.Object3D) => {
+  if (!(otherNode instanceof THREE.Mesh)) return;
+  otherNode.geometry.dispose();
+  castArray<THREE.Material>(otherNode.material).forEach(disposeMaterial);
+};
+
 const free = (node: THREE.Object3D) => {
   node.removeFromParent();
-  node.traverse((otherNode) => {
-    if (!(otherNode instanceof THREE.Mesh)) return;
-    otherNode.geometry.dispose();
-    castArray<THREE.Material>(otherNode.material).forEach((material) => material.dispose());
-  });
+  node.traverse(disposeCordMesh);
 };
 
 interface CordHeld {
   key: string;
-  obj: THREE.Object3D | null;
+  object: THREE.Object3D | null;
+}
+
+const writeCoordinate = (coordinate: number) => coordinate.toFixed(2);
+
+type MakeCordKind = "f" | "g";
+
+interface Ends {
+  readonly from: THREE.Vector3;
+  readonly to: THREE.Vector3;
+  readonly color: string;
+  readonly isBold?: boolean;
 }
 
 /** One line slot; `set` rebuilds only when its ends, colour or weight change, `set(null)` hides it. */
-export function makeCord(parent: THREE.Object3D, kind: "f" | "g") {
-  const held: CordHeld = { key: "", obj: null };
+export function makeCord(parent: THREE.Object3D, kind: MakeCordKind) {
+  const held: CordHeld = { key: "", object: null };
   const drop = () => {
-    if (held.obj) free(held.obj);
-    held.obj = null;
+    if (held.object) free(held.object);
+    held.object = null;
   };
   return {
-    set: (ends: { readonly from: THREE.Vector3; readonly to: THREE.Vector3; readonly color: string; readonly isBold?: boolean } | null) => {
-      const key = ends ? `${ends.from.toArray().map((v) => v.toFixed(2))}|${ends.to.toArray().map((v) => v.toFixed(2))}|${ends.color}|${!!ends.isBold}` : "";
+    set: (ends: Ends | null) => {
+      const key = ends
+        ? `${ends.from.toArray().map(writeCoordinate)}|${ends.to.toArray().map(writeCoordinate)}|${ends.color}|${!!ends.isBold}`
+        : "";
       if (key === held.key) return;
       held.key = key;
       drop();
       if (!ends) return;
-      held.obj = kind === "f" ? ribbon(fCurve(ends.from, ends.to), ends.color) : thread(gCurve(ends.from, ends.to), ends.color, !!ends.isBold);
-      parent.add(held.obj);
+      held.object =
+        kind === "f"
+          ? ribbon(forwardCurve(ends.from, ends.to), ends.color)
+          : thread(backwardCurve(ends.from, ends.to), ends.color, !!ends.isBold);
+      parent.add(held.object);
     },
     drop,
   };

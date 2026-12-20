@@ -1,12 +1,13 @@
 import * as THREE from "three";
-import { map } from "lodash-es";
+import { constant, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeBlock, pickable } from "../engine";
 import type { GamePalette } from "../engine";
 import { addAll } from "@/lib/three-add";
 import { SIZE, type Plan } from "./plan";
 import { hitBox, label } from "./sprites";
-import type { PlaqueItem } from "./text";
+import type { PlaqueItem } from "./plaque-items";
+import type { TileCoordinate } from "../engine/types";
 
 /**
  * Wooden plaques on the workshop floor in front of the frame, one set per
@@ -24,19 +25,20 @@ interface PlaqueLife {
   look: PlaqueLook;
 }
 
-function makePlaque(item: PlaqueItem, at: { readonly x: number; readonly z: number }, plan: Plan, palette: GamePalette) {
+function makePlaque(item: PlaqueItem, at: TileCoordinate, plan: Plan, palette: GamePalette) {
   const { ink, gold, clay, paperDeep, inkSoft, sage } = palette;
   const { id } = item;
   const group = pickable(new THREE.Group(), { plaque: id });
   group.position.set(at.x, 0, at.z);
   const sign = label(item.text, { color: ink, size: SIZE.plaque });
-  sign.scale.multiplyScalar(plan.k);
+  sign.scale.multiplyScalar(plan.textScale);
   const width = sign.scale.x + 0.3;
-  const depth = 0.5 + 0.2 * plan.k;
+  const depth = 0.5 + 0.2 * plan.textScale;
+  const isInActions = () => ACTIONS.includes(id);
   const special = match(id)
-    .when(() => ACTIONS.includes(id), () => gold)
-    .when(() => id === "never", () => clay)
-    .otherwise(() => paperDeep);
+    .when(isInActions, constant(gold))
+    .when(constant(id === "never"), constant(clay))
+    .otherwise(constant(paperDeep));
   const block = makeBlock(width, 0.16, depth, { color: special, halftone: 0.3 }, 0.06);
   sign.position.y = 0.3;
   addAll(group, block, sign, hitBox(width + 0.12, 0.5, depth + 0.2));
@@ -48,10 +50,9 @@ function makePlaque(item: PlaqueItem, at: { readonly x: number; readonly z: numb
     setLook: (look: PlaqueLook) => {
       if (look === life.look) return;
       life.look = look;
-      material.color.set(match(look)
-        .with("used", () => inkSoft)
-        .with("on", () => sage)
-        .otherwise(() => special));
+      material.color.set(
+        match(look).with("used", constant(inkSoft)).with("on", constant(sage)).otherwise(constant(special))
+      );
       sign.material.opacity = look === "used" ? 0.5 : 1;
     },
     press: () => (life.press = 0),
@@ -65,11 +66,20 @@ function makePlaque(item: PlaqueItem, at: { readonly x: number; readonly z: numb
 
 export type Plaque = ReturnType<typeof makePlaque>;
 
-export function makePlaques(items: PlaqueItem[], spots: { readonly x: number; readonly z: number }[], plan: Plan, palette: GamePalette) {
+export function makePlaques(items: PlaqueItem[], spots: TileCoordinate[], plan: Plan, palette: GamePalette) {
   const group = new THREE.Group();
-  const plaques = map(items, (plaqueItem, index) => makePlaque(plaqueItem, spots[index] ?? { x: 0, z: 0 }, plan, palette));
+  const createPlaque = (plaqueItem: PlaqueItem, index: number) =>
+    makePlaque(plaqueItem, spots[index] ?? { x: 0, z: 0 }, plan, palette);
+  const plaques = map(items, createPlaque);
   addAll(group, ...map(plaques, "group"));
-  return { group, plaques, tick: (deltaSeconds: number) => plaques.forEach(({ tick }) => tick(deltaSeconds)) };
+  return {
+    group,
+    plaques,
+    tick: (deltaSeconds: number) => {
+      const tickPlaque = ({ tick }: Plaque) => tick(deltaSeconds);
+      return plaques.forEach(tickPlaque);
+    },
+  };
 }
 
 export type Plaques = ReturnType<typeof makePlaques>;

@@ -1,29 +1,29 @@
 /** Wording + data for the 3D loom lab of the "operasi-relasi" topic. */
 
-import type { OpsPairPreset } from "./operations-lab";
+import type { OperationsPairPreset } from "./operations-lab";
 
-export interface OpsLoomConfig {
+export interface OperationsLoomConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   stageHint: string;
   patternsLabel: string;
-  patterns: OpsPairPreset[];
+  patterns: OperationsPairPreset[];
   modesLabel: string;
   /** Button texts (may hold inline `$…$`). */
   baseLabel: string;
   converseLabel: string;
-  productRSLabel: string;
-  productSRLabel: string;
+  productFirstSecondLabel: string;
+  productSecondFirstLabel: string;
   /** One note per mode (may hold inline `$…$`). */
   baseNote: string;
   converseNote: string;
-  productRSNote: string;
-  productSRNote: string;
+  productFirstSecondNote: string;
+  productSecondFirstNote: string;
   /** KaTeX names of the results, e.g. `R^{-1}`, `R \\mid S`, `S \\mid R`. */
   converseTex: string;
-  productRSTex: string;
-  productSRTex: string;
+  productFirstSecondTex: string;
+  productSecondFirstTex: string;
   pickPrompt: string;
   pickedPrefix: string;
   routesLabel: string;

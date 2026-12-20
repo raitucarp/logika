@@ -26,11 +26,15 @@ export interface SlipItem {
 function slipSprite(item: SlipItem, palette: GamePalette, size: number) {
   const { ink, paper, inkSoft, paperDeep, gold, nila } = palette;
   const { style, pick } = item;
+  const whenPlain = () => ({ color: ink, background: paper, border: inkSoft });
+  const whenBurned = () => ({ color: inkSoft, background: paperDeep, border: paperDeep });
+  const whenCarved = () => ({ color: ink, background: paper, border: gold });
+  const whenLaw = () => ({ color: paper, background: nila, border: ink });
   const look = match(style)
-    .with("plain", () => ({ color: ink, background: paper, border: inkSoft }))
-    .with("burned", () => ({ color: inkSoft, background: paperDeep, border: paperDeep }))
-    .with("carved", () => ({ color: ink, background: paper, border: gold }))
-    .with("law", () => ({ color: paper, background: nila, border: ink }))
+    .with("plain", whenPlain)
+    .with("burned", whenBurned)
+    .with("carved", whenCarved)
+    .with("law", whenLaw)
     .exhaustive();
   return pickable(label(item.text, { ...look, size }), pick);
 }
@@ -40,44 +44,53 @@ interface SlipStackHeld {
   sprites: THREE.Sprite[];
 }
 
+const readSlipContent = ({ text, style }: SlipItem) => [text, style];
+const readSpriteX = ({ scale }: THREE.Sprite) => scale.x;
+
 /** A rebuildable stack of slip sprites under `parent`, placed by `spot`. */
 function slipStack(parent: THREE.Group, palette: GamePalette, size: number, spot: BoardSpots["spot"]) {
   const held: SlipStackHeld = { key: "", sprites: [] };
   const set = (items: SlipItem[]) => {
-    const key = JSON.stringify(map(items, ({ text, style }) => [text, style]));
+    const key = JSON.stringify(map(items, readSlipContent));
     if (key === held.key) return;
     held.key = key;
     held.sprites.forEach(dropObject);
-    const sprites = map(items, (item) => slipSprite(item, palette, size));
-    const widest = max(map(sprites, ({ scale }) => scale.x)) ?? 0;
-    held.sprites = map(sprites, (sprite, index) => {
+    const createSlipSprite = (item: SlipItem) => slipSprite(item, palette, size);
+    const sprites = map(items, createSlipSprite);
+    const widest = max(map(sprites, readSpriteX)) ?? 0;
+    const placeSlipSprite = (sprite: THREE.Sprite, index: number) => {
       const { position, userData, scale } = sprite;
-      const p = spot(index, items.length, widest);
-      position.set(p.x, p.y, 0.12);
+      const slipSpot = spot(index, items.length, widest);
+      position.set(slipSpot.x, slipSpot.y, 0.12);
       userData.base = scale.clone();
       parent.add(sprite);
       return sprite;
-    });
+    };
+    held.sprites = map(sprites, placeSlipSprite);
   };
   /** The hovered slip grows a little. */
-  const highlight = (index: number | null) =>
-    held.sprites.forEach((sprite, spriteIndex) => sprite.scale.copy(baseScaleOf(sprite)).multiplyScalar(index === spriteIndex ? 1.15 : 1));
+  const highlight = (index: number | null) => {
+    const enlargeHoveredSlip = (sprite: THREE.Sprite, spriteIndex: number) =>
+      sprite.scale.copy(baseScaleOf(sprite)).multiplyScalar(index === spriteIndex ? 1.15 : 1);
+    return held.sprites.forEach(enlargeHoveredSlip);
+  };
   return { set, highlight };
 }
 
 /** A leaf plank on two posts carrying a title and slips, laid out by `at`. */
 function makeBoard(at: BoardSpots, color: string, title: THREE.Sprite) {
   const group = new THREE.Group();
-  const plank = makeBlock(at.plank.w, at.plank.h, 0.08, { color, halftone: 0.35 }, 0.03);
+  const plank = makeBlock(at.plank.width, at.plank.height, 0.08, { color, halftone: 0.35 }, 0.03);
   plank.position.set(at.plank.x, at.plank.y, 0);
-  const tall = at.plank.y + at.plank.h + 0.05;
-  const postGeo = new THREE.CylinderGeometry(0.05, 0.06, tall, 6);
-  const postMat = makeRisoMaterial({ color: WOOD });
-  const posts = map([-1, 1], (side) => {
-    const mesh = shadowed(new THREE.Mesh(postGeo, postMat));
-    mesh.position.set(at.plank.x + (side * at.plank.w) / 2, tall / 2, -0.02);
+  const tall = at.plank.y + at.plank.height + 0.05;
+  const postGeometry = new THREE.CylinderGeometry(0.05, 0.06, tall, 6);
+  const postMaterial = makeRisoMaterial({ color: WOOD });
+  const createMesh = (side: number) => {
+    const mesh = shadowed(new THREE.Mesh(postGeometry, postMaterial));
+    mesh.position.set(at.plank.x + (side * at.plank.width) / 2, tall / 2, -0.02);
     return mesh;
-  });
+  };
+  const posts = map([-1, 1], createMesh);
   title.position.set(at.title.x, at.title.y, at.title.z);
   group.add(plank, title, ...posts);
   return group;

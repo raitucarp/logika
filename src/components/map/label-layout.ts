@@ -17,14 +17,18 @@ const overlaps = (first: Box, second: Box) =>
   first.x0 < second.x1 + PAD && second.x0 < first.x1 + PAD && first.y0 < second.y1 + PAD && second.y0 < first.y1 + PAD;
 
 /** Keeps a candidate only when it clears everything already placed. */
-const placeIfClear = (placed: Box[], candidate: Box) =>
-  placed.some((placedBox) => overlaps(placedBox, candidate)) ? placed : [...placed, candidate];
+const placeIfClear = (placed: Box[], candidate: Box) => {
+  const isOverlappingCandidate = (placedBox: Box) => overlaps(placedBox, candidate);
+  return placed.some(isOverlappingCandidate) ? placed : [...placed, candidate];
+};
+
+const readId = ({ id }: Box) => id;
 
 /** Greedy placement around fixed obstacles (the medallions); returns the ids that are shown. */
 export const placeLabels = (candidates: Candidate[], obstacles: Box[]): Set<string> => {
   const placedBoxes = sortBy(candidates, "priority").reduce<Box[]>(placeIfClear, obstacles);
   const placedLabels = placedBoxes.slice(obstacles.length);
-  return new Set(placedLabels.map(({ id }) => id));
+  return new Set(placedLabels.map(readId));
 };
 
 /** Rough width of a label in pixels: average glyph width times length, plus the pill's padding. */

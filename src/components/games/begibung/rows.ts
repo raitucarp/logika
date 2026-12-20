@@ -1,12 +1,25 @@
 import * as THREE from "three";
 import { compact, map } from "lodash-es";
-import { makeMarker, makeRisoMaterial, pickable } from "../engine";
+import { makeRisoMaterial } from "../engine";
 import type { GamePalette } from "../engine";
 import { SIZE, type RowPlan } from "./plan";
 import { fade, makeItem } from "./props";
-import { hitBox, label, retext, scaleText } from "./sprites";
+import { label, scaleText } from "./sprites";
 import type { ItemKind } from "./types";
 import { addAll } from "@/lib/three-add";
+import type { Cell } from "./row-cells";
+import { makeSlot, tagStyle, Toward } from "./rows-helpers";
+
+interface ToSlotEntryResult {
+  id: string;
+  group: THREE.Group;
+  anchor: (toward: Toward) => THREE.Vector3;
+  setText: (text: string) => void;
+  setRing: (color: string | null) => void;
+  setMark: (text: string | null) => void;
+  hop: () => number;
+  pose: (isHot: boolean, deltaSeconds: number) => void;
+}
 
 /**
  * One row of the feast: its items with their name tags, the fading ghosts
@@ -25,104 +38,71 @@ export interface RowContent {
   readonly dots: string;
 }
 
-const tagStyle = ({ ink, paper, gold }: GamePalette) => ({ color: ink, background: paper, border: gold, size: SIZE.item });
-
-function makeSlot(row: number, item: { readonly id: string; readonly text: string; readonly she?: boolean }, index: number, kind: ItemKind, rowPlan: RowPlan, x: number, palette: GamePalette) {
-  const { soga, gold } = palette;
-  const { id, text, she } = item;
-  const group = pickable(new THREE.Group(), { item: { row, id } });
-  group.position.set(x, 0, rowPlan.z);
-  const body = makeItem(kind, index, palette, she ?? index % 2 === 1);
-  body.scale.setScalar(rowPlan.s);
-  body.rotation.y = kind === "tamu" ? 0 : (index * 0.7) % 1.2;
-  const tag = label(text, tagStyle(palette));
-  tag.position.set(0, rowPlan.labelY, rowPlan.labelZ);
-  const mark = label(" ", { color: soga, size: SIZE.item });
-  mark.position.set(0, rowPlan.h * 0.6 + 0.12, 0);
-  mark.visible = false;
-  const ring = makeMarker(gold, 0.4);
-  ring.visible = false;
-  const { h, foot } = rowPlan;
-  ring.scale.setScalar(rowPlan.s);
-  group.add(body, tag, mark, ring, hitBox(rowPlan.dx - 0.08, h + 0.45, foot * 2 + 0.35));
-  const life = { t: Math.random() * 6, isHot: false, hop: 9 };
-  const anchor = (toward: "up" | "down") => new THREE.Vector3(x, toward === "down" ? 0.12 : Math.min(h, 0.4) * 0.7 + 0.06, rowPlan.z + (toward === "down" ? foot : -foot));
-  return {
-    id,
-    group,
-    anchor,
-    setText: (text: string) => {
-      if (tag.userData.text === text) return;
-      tag.userData.text = text;
-      retext(tag, text, tagStyle(palette));
-    },
-    setRing: (color: string | null) => {
-      ring.visible = color !== null;
-      if (color) ring.material.uniforms?.uColor?.value.set(color);
-    },
-    setMark: (text: string | null) => {
-      mark.visible = text !== null;
-      if (text !== null && mark.userData.text !== text) {
-        mark.userData.text = text;
-        retext(mark, text, { color: soga, size: SIZE.item });
-      }
-    },
-    hop: () => (life.hop = 0),
-    pose: (isHot: boolean, deltaSeconds: number) => {
-      life.t += deltaSeconds;
-      life.hop += deltaSeconds;
-      const jump = Math.sin(Math.min(life.hop * 7, Math.PI)) * 0.18;
-      body.position.y = (isHot ? 0.06 : 0) + jump + (kind === "tamu" ? Math.sin(life.t * 1.6) * 0.012 : 0);
-    },
-  };
-}
-
 export type Slot = ReturnType<typeof makeSlot>;
 
-export function makeRow(row: number, rowPlan: RowPlan, rowContent: RowContent, palette: GamePalette, isTall: boolean, k: number) {
+const isFar = ({ kind }: Cell) => kind === "far";
+const toSlotEntry = (slot: Slot): [string, ToSlotEntryResult] => [slot.id, slot];
+
+export function makeRow(
+  row: number,
+  rowPlan: RowPlan,
+  rowContent: RowContent,
+  palette: GamePalette,
+  isTall: boolean,
+  textScale: number
+) {
   const { ink, paper, nila } = palette;
   const { items, ghosts, dots, empty } = rowContent;
-  const { cells, s, labelY, labelZ, signX } = rowPlan;
+  const { cells, itemScale, labelY, labelZ, signX } = rowPlan;
   const group = new THREE.Group();
-  const slots = compact(map(cells, ({ kind, i, x }) => (kind === "item" && items[i] ? makeSlot(row, items[i], i, rowContent.kind, rowPlan, x, palette) : null)));
-  const extras = map(cells, (cell) => {
-    const { kind, i } = cell;
+  const createSlot = ({ kind, index, x }: Cell) =>
+    kind === "item" && items[index] ? makeSlot(row, items[index], index, rowContent.kind, rowPlan, x, palette) : null;
+  const slots = compact(map(cells, createSlot));
+  const createExtra = (cell: Cell) => {
+    const { kind, index } = cell;
     if (kind === "ghost") {
       const group = new THREE.Group();
       group.position.set(cell.x, 0, rowPlan.z);
-      const body = makeItem(rowContent.kind, Math.abs(i) + items.length, palette);
-      body.scale.setScalar(s);
-      fade(body, Math.abs(i) === 1 ? 0.5 : 0.25);
-      const text = ghosts[i];
+      const body = makeItem(rowContent.kind, Math.abs(index) + items.length, palette);
+      body.scale.setScalar(itemScale);
+      fade(body, Math.abs(index) === 1 ? 0.5 : 0.25);
+      const text = ghosts[index];
       const tag = text ? label(text, tagStyle(palette)) : null;
       if (tag) {
         tag.position.set(0, labelY, labelZ);
-        tag.material.opacity = Math.abs(i) === 1 ? 0.55 : 0.3;
+        tag.material.opacity = Math.abs(index) === 1 ? 0.55 : 0.3;
       }
       group.add(body, ...(tag ? [tag] : []));
       return group;
     }
     if (kind === "dots" || kind === "empty") {
-      const sprite = label(kind === "dots" ? dots : empty, { color: ink, size: kind === "dots" ? SIZE.dots : SIZE.item });
+      const sprite = label(kind === "dots" ? dots : empty, {
+        color: ink,
+        size: kind === "dots" ? SIZE.dots : SIZE.item,
+      });
       sprite.position.set(cell.x, kind === "dots" ? 0.3 : 0.2, rowPlan.z);
       return sprite;
     }
     return null;
-  });
-  const farCell = cells.find(({ kind }) => kind === "far");
+  };
+  const extras = map(cells, createExtra);
+  const farCell = cells.find(isFar);
   const far = farCell ? makeSlot(row, { id: "far", text: " " }, 0, rowContent.kind, rowPlan, farCell.x, palette) : null;
   if (far) {
     far.group.userData.pick = false;
     far.group.visible = false;
-    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.06, 20), makeRisoMaterial({ color: "#c9a46a", halftone: 0.4 }));
+    const stand = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.36, 0.4, 0.06, 20),
+      makeRisoMaterial({ color: "#c9a46a", halftone: 0.4 })
+    );
     stand.position.set(farCell?.x ?? 0, -0.02, rowPlan.z);
     group.add(stand);
   }
   const sign = isTall ? null : label(rowContent.sign, { color: paper, background: nila, border: ink, size: SIZE.sign });
   sign?.position.set(signX, 0.25, rowPlan.z);
   addAll(group, ...map(slots, "group"), ...compact(extras), ...compact([far?.group, sign]));
-  scaleText(group, k);
-  const byId = new Map(map(slots, (slot) => [slot.id, slot]));
+  scaleText(group, textScale);
+  const byId = new Map(map(slots, toSlotEntry));
   return { group, slots, byId, far };
 }
 

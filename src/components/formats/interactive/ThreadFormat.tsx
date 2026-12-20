@@ -8,15 +8,16 @@ import { topicOrnament } from "@/data/ornaments";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import { container, coverImage, eyebrow, heading, surface } from "@/components/ui/recipes";
 import { trackActivity } from "@/lib/analytics/activity";
-import { cn } from "@/lib/utils";
+import { joinClassNames } from "@/lib/class-names";
 import { NotionistAvatar } from "./NotionistAvatar";
 import { ThreadPostItem } from "./ThreadParts";
-import { thread as s } from "./ThreadFormat.styles";
+import { thread as threadStyles } from "./ThreadFormat.styles";
+import type { ThreadPost } from "@/data/schema/format-items";
 
 const ui = formatsUi.thread;
 const AUTHOR_AVATAR_SIZE = "lg";
 const CLASS_NAMES = {
-  root: cn(container({ pad: "top" }), "max-w-2xl"),
+  root: joinClassNames(container({ pad: "top" }), "max-w-2xl"),
   header: "mb-6 space-y-4",
   eyebrow: eyebrow({ tone: "secondary" }),
   title: heading({ level: "section", spacing: "normal" }),
@@ -28,7 +29,9 @@ const CLASS_NAMES = {
   authorBio: "mt-1 text-xs text-ink-soft",
 } as const;
 
-function ThreadHeader({ slug, title }: Pick<TopicContent, "slug" | "title">) {
+type ThreadHeaderProps = Pick<TopicContent, "slug" | "title">;
+
+function ThreadHeader({ slug, title }: ThreadHeaderProps) {
   const ornamentImage = topicOrnament(slug, "utas");
   return (
     <header className={CLASS_NAMES.header}>
@@ -47,7 +50,7 @@ function ThreadHeader({ slug, title }: Pick<TopicContent, "slug" | "title">) {
 
 /** Who writes the thread. */
 const ThreadAuthor = ({ thread: { authorHandle, authorName, authorBio, timestamp } }: Pick<TopicContent, "thread">) => (
-  <div className={s.author()}>
+  <div className={threadStyles.author()}>
     <NotionistAvatar seed={authorHandle} alt={authorName} size={AUTHOR_AVATAR_SIZE} />
     <div>
       <div className={CLASS_NAMES.authorName}>{authorName}</div>
@@ -59,22 +62,35 @@ const ThreadAuthor = ({ thread: { authorHandle, authorName, authorBio, timestamp
   </div>
 );
 
+interface ThreadFormatProps {
+  readonly topic: TopicContent;
+}
+
 /** The topic told as a thread of posts, which the reader can like. */
-export function ThreadFormat({ topic: { slug, title, thread } }: { readonly topic: TopicContent }) {
+export function ThreadFormat({ topic: { slug, title, thread } }: ThreadFormatProps) {
   const { posts } = thread;
   const [likedPosts, setLikedPosts] = useState<Record<number, boolean>>({});
-  const postItems = posts.map((post, postIndex) => {
+  const renderPost = (post: ThreadPost, postIndex: number) => {
     const { index } = post;
     const hasMore = postIndex < posts.length - 1;
     const isLiked = Boolean(likedPosts[index]);
     const toggleLike = () => {
       trackActivity(isLiked ? "unlike" : "like", { post_number: index });
-      setLikedPosts((liked) => ({ ...liked, [index]: !isLiked }));
+      const updateLikedPosts = (liked: Record<number, boolean>) => ({ ...liked, [index]: !isLiked });
+      setLikedPosts(updateLikedPosts);
     };
     return (
-      <ThreadPostItem key={index} thread={thread} post={post} hasMore={hasMore} isLiked={isLiked} onToggleLike={toggleLike} />
+      <ThreadPostItem
+        key={index}
+        thread={thread}
+        post={post}
+        hasMore={hasMore}
+        isLiked={isLiked}
+        onToggleLike={toggleLike}
+      />
     );
-  });
+  };
+  const postItems = posts.map(renderPost);
 
   return (
     <article className={CLASS_NAMES.root}>

@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { CountScene } from "./pai-scene-count";
-import { FormulaScene } from "./pai-scene-formula";
-import { DecodeScene } from "./pai-scene-decode";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { CountScene } from "./pairing-scene-count";
+import { FormulaScene } from "./pairing-scene-formula";
+import { DecodeScene } from "./pairing-scene-decode";
 
 const PALETTE: StagePalette = { background: "#1c120b", elevated: "#2a1c12" };
 const ACTS = [CountScene, FormulaScene, DecodeScene] as const;
@@ -16,5 +16,5 @@ const ACTS = [CountScene, FormulaScene, DecodeScene] as const;
  * same code without counting; and a code is read back into its drawer, while n + m gives two drawers one code.
  */
 export function PairingComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

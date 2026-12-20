@@ -2,10 +2,12 @@
 
 import React from "react";
 import { map, round } from "lodash-es";
-import { approxReal } from "./cut-real";
-import type { QSet, End } from "./cut-set";
+import { approximateReal } from "./cut-real";
+import type { FractionSet, End, Interval } from "./cut-set";
 import { wordInk } from "./word-ink";
 import { PICTURE_ROLE } from "./lab-looks";
+
+type EndIndex = 0 | 1;
 
 export type CutTone = "water" | "gold" | "coral" | "slate";
 
@@ -37,43 +39,53 @@ export const CUT_LINE_SVG = {
 
 interface SetRowProps {
   readonly sub: string | undefined;
-  readonly set: QSet;
-  readonly X: (v: number) => number;
+  readonly set: FractionSet;
+  readonly X: (number: number) => number;
   readonly x0: number;
   readonly x1: number;
-  readonly rowY: (i: number) => number;
-  readonly i: number;
+  readonly rowY: (index: number) => number;
+  readonly rowIndex: number;
   readonly tone: CutTone;
   readonly name: string;
 }
 
 interface IntervalBarProps {
-  readonly lo: End | null;
-  readonly X: (v: number) => number;
+  readonly low: End | null;
+  readonly X: (number: number) => number;
   readonly x0: number;
-  readonly hi: End | null;
+  readonly high: End | null;
   readonly x1: number;
-  readonly rowY: (i: number) => number;
-  readonly i: number;
+  readonly rowY: (index: number) => number;
+  readonly rowIndex: number;
   readonly tone: CutTone;
 }
 
 /** One interval: an arrow where it runs on, a dot where it ends. */
-function IntervalBar({ lo, X, x0, hi, x1, rowY, i, tone }: IntervalBarProps) {
-  const a = lo ? X(approxReal(lo.at)) : x0;
-  const b = hi ? X(approxReal(hi.at)) : x1;
-  const leftTipPath = `M${x0 - 8} ${rowY(i)} l9 -7 v14 z`;
-  const leftArrow = !lo ? <path d={leftTipPath} fill={TONE[tone]} /> : null;
-  const rightTipPath = `M${x1 + 8} ${rowY(i)} l-9 -7 v14 z`;
-  const rightArrow = !hi ? <path d={rightTipPath} fill={TONE[tone]} /> : null;
-  const endDots = map([lo, hi], (e, s) => {
-    if (!e) return null;
-    const endX = s === 0 ? a : b;
-    const endClassName = e.isClosed ? "" : "fill-[#f3ead8] dark:fill-[#22201a]";
-    const endFill = e.isClosed ? TONE.slate : undefined;
-    return <circle key={s} cx={endX} cy={rowY(i)} {...CUT_LINE_SVG.openEnd} className={endClassName} fill={endFill} />;
-  });
-  const bar = { x: a, y: rowY(i) - BAR / 2, width: Math.max(0, round(b - a, 2)) };
+function IntervalBar({ low, X, x0, high, x1, rowY, rowIndex, tone }: IntervalBarProps) {
+  const first = low ? X(approximateReal(low.at)) : x0;
+  const second = high ? X(approximateReal(high.at)) : x1;
+  const leftTipPath = `M${x0 - 8} ${rowY(rowIndex)} l9 -7 v14 z`;
+  const leftArrow = !low ? <path d={leftTipPath} fill={TONE[tone]} /> : null;
+  const rightTipPath = `M${x1 + 8} ${rowY(rowIndex)} l-9 -7 v14 z`;
+  const rightArrow = !high ? <path d={rightTipPath} fill={TONE[tone]} /> : null;
+  const renderEndDot = (end: End | null, endIndex: EndIndex) => {
+    if (!end) return null;
+    const endX = endIndex === 0 ? first : second;
+    const endClassName = end.isClosed ? "" : "fill-[#f3ead8] dark:fill-[#22201a]";
+    const endFill = end.isClosed ? TONE.slate : undefined;
+    return (
+      <circle
+        key={endIndex}
+        cx={endX}
+        cy={rowY(rowIndex)}
+        {...CUT_LINE_SVG.openEnd}
+        className={endClassName}
+        fill={endFill}
+      />
+    );
+  };
+  const endDots = map([low, high], renderEndDot);
+  const bar = { x: first, y: rowY(rowIndex) - BAR / 2, width: Math.max(0, round(second - first, 2)) };
   return (
     <g>
       <rect {...bar} {...CUT_LINE_SVG.bar} fill={TONE[tone]} />
@@ -85,19 +97,30 @@ function IntervalBar({ lo, X, x0, hi, x1, rowY, i, tone }: IntervalBarProps) {
 }
 
 /** One set: its name, its rail and its intervals. */
-export function SetRow({ sub, set, X, x0, x1, rowY, i, tone, name }: SetRowProps) {
+export function SetRow({ sub, set, X, x0, x1, rowY, rowIndex, tone, name }: SetRowProps) {
   const rowSub = sub ? <tspan {...CUT_LINE_SVG.subscript}>{sub}</tspan> : null;
-  const intervalMarks = map(set, ({ lo, hi }, k) => (
-    <IntervalBar key={k} lo={lo} X={X} x0={x0} hi={hi} x1={x1} rowY={rowY} i={i} tone={tone} />
-  ));
-  const rowNameY = rowY(i) + 5;
+  const renderIntervalMark = ({ low, high }: Interval, otherIndex: number) => (
+    <IntervalBar
+      key={otherIndex}
+      low={low}
+      X={X}
+      x0={x0}
+      high={high}
+      x1={x1}
+      rowY={rowY}
+      rowIndex={rowIndex}
+      tone={tone}
+    />
+  );
+  const intervalMarks = map(set, renderIntervalMark);
+  const rowNameY = rowY(rowIndex) + 5;
   return (
     <g>
       <text {...CUT_LINE_SVG.rowName} y={rowNameY} fill={wordInk(TONE[tone])}>
         {name}
         {rowSub}
       </text>
-      <line x1={x0} y1={rowY(i)} x2={x1} y2={rowY(i)} {...CUT_LINE_SVG.rowRail} />
+      <line x1={x0} y1={rowY(rowIndex)} x2={x1} y2={rowY(rowIndex)} {...CUT_LINE_SVG.rowRail} />
       {intervalMarks}
     </g>
   );

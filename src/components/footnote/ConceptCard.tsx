@@ -2,7 +2,7 @@ import React from "react";
 import { surface, text } from "@/components/ui/recipes";
 import { MathTex } from "../MathTex";
 import { RichMathText } from "../RichMathText";
-import { conceptFootnote as s } from "../ConceptFootnote.styles";
+import { conceptFootnote as conceptFootnoteStyles } from "../ConceptFootnote.styles";
 
 export interface TexConceptItem {
   readonly id: string;
@@ -16,20 +16,26 @@ export interface TexConceptItem {
 const CARD_CLASS_NAME = surface({ variant: "canvas", radius: "2xl", padding: "sm" });
 const SUMMARY_CLASS_NAME = text({ size: "sm" });
 
+interface ConceptFormulaProps {
+  readonly formula?: string;
+}
+
 /** The concept's formula in KaTeX, when it has one. */
-function ConceptFormula({ formula }: { readonly formula?: string }) {
+function ConceptFormula({ formula }: ConceptFormulaProps) {
   if (!formula) return null;
   return (
-    <div className={s.formula()}>
+    <div className={conceptFootnoteStyles.formula()}>
       <MathTex tex={formula} />
     </div>
   );
 }
 
-const ConceptHead = ({ kind, label }: Pick<TexConceptItem, "kind" | "label">) => (
-  <div className={s.cardHead()}>
-    <span className={s.kind()}>{kind}</span>
-    <span className={s.label()}>
+type ConceptHeadProps = Pick<TexConceptItem, "kind" | "label">;
+
+const ConceptHead = ({ kind, label }: ConceptHeadProps) => (
+  <div className={conceptFootnoteStyles.cardHead()}>
+    <span className={conceptFootnoteStyles.kind()}>{kind}</span>
+    <span className={conceptFootnoteStyles.label()}>
       <RichMathText text={label} />
     </span>
   </div>
@@ -41,8 +47,12 @@ const ConceptSummary = ({ summary }: Pick<TexConceptItem, "summary">) => (
   </p>
 );
 
+interface ConceptCardProps {
+  readonly concept: TexConceptItem;
+}
+
 /** One OpenLogic concept behind the page: its kind, name, formula and a short summary. */
-export function ConceptCard({ concept: { kind, label, formula, summary } }: { readonly concept: TexConceptItem }) {
+export function ConceptCard({ concept: { kind, label, formula, summary } }: ConceptCardProps) {
   return (
     <div className={CARD_CLASS_NAME}>
       <ConceptHead kind={kind} label={label} />

@@ -59,24 +59,28 @@ const wholePartScope = (part: PartNode): TopicScope => {
   };
 };
 
+const hasLiveStatus = ({ status: sectionStatus }: SectionNode) => sectionStatus === "live";
+
 /** A chapter is live once it is published and has at least one published topic. */
-const chapterScope = (part: PartNode) => (chapter: ChapterNode): TopicScope => {
-  const { slug, title, status, sections, description } = chapter;
-  const gate = gateOf(part);
-  const isLive = status === "live" && sections.some(({ status: sectionStatus }) => sectionStatus === "live");
-  const chapterName = `${chapterWord} ${title}`;
-  const genericHeading = isLive ? liveHeading : soonHeading;
-  return {
-    gate,
-    group: `${gate} · ${part.title}`,
-    key: slug,
-    label: chapterName,
-    menuLabel: title,
-    live: isLive,
-    heading: headings[slug] ?? genericHeading(chapterName),
-    description,
+const chapterScope =
+  (part: PartNode) =>
+  (chapter: ChapterNode): TopicScope => {
+    const { slug, title, status, sections, description } = chapter;
+    const gate = gateOf(part);
+    const isLive = status === "live" && sections.some(hasLiveStatus);
+    const chapterName = `${chapterWord} ${title}`;
+    const genericHeading = isLive ? liveHeading : soonHeading;
+    return {
+      gate,
+      group: `${gate} · ${part.title}`,
+      key: slug,
+      label: chapterName,
+      menuLabel: title,
+      live: isLive,
+      heading: headings[slug] ?? genericHeading(chapterName),
+      description,
+    };
   };
-};
 
 const scopesOf = (part: PartNode): TopicScope[] =>
   part.chapters.length ? part.chapters.map(chapterScope(part)) : [wholePartScope(part)];
@@ -117,9 +121,13 @@ const topicCardOf = (chapter: ChapterNode, partPrefix: string) => (section: Sect
   };
 };
 
-export const buildTopicCards = (partPrefix: string): TopicCardData[] =>
-  OPENLOGIC_PARTS.flatMap(({ chapters }) =>
-    chapters.flatMap((chapter) =>
-      chapter.sections.filter(({ status }) => status === "live").map(topicCardOf(chapter, partPrefix))
-    )
-  );
+const isLiveSection = ({ status }: SectionNode) => status === "live";
+
+export const buildTopicCards = (partPrefix: string): TopicCardData[] => {
+  const createBuildTopicCard = ({ chapters }: PartNode) => {
+    const createChapterCards = (chapter: ChapterNode) =>
+      chapter.sections.filter(isLiveSection).map(topicCardOf(chapter, partPrefix));
+    return chapters.flatMap(createChapterCards);
+  };
+  return OPENLOGIC_PARTS.flatMap(createBuildTopicCard);
+};

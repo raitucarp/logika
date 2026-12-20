@@ -1,79 +1,62 @@
 import * as THREE from "three";
 import { times } from "lodash-es";
-import { createScallopedPadGeometry } from "./sculpt-lotus";
-import { grainOf } from "./pbr-surface";
-import type { PartRegistrar, SharedPBRPack } from "./types";
+import { grainOf } from "./surface-textures";
+import type { PartRegistrar, SharedSurfacePack } from "./types";
 import assembly3dCopy from "@/data/copy/assembly3d.json";
+import { createScallopedTierBuilder } from "./bamboo-beads-tier";
 
-export function buildBambooBeadsDiorama(
-  root: THREE.Group,
-  pbr: SharedPBRPack,
-  registerPart: PartRegistrar
-) {
-  const { teakPBR, rattanPBR, jadeWaterPBR, leafOuterPBR } = pbr;
+export function buildBambooBeadsDiorama(root: THREE.Group, surface: SharedSurfacePack, registerPart: PartRegistrar) {
+  const {
+    teakPBR: teakSurface,
+    rattanPBR: rattanSurface,
+    jadeWaterPBR: jadeWaterSurface,
+    leafOuterPBR: leafOuterSurface,
+  } = surface;
   const labels = assembly3dCopy.parts["bamboo-beads"];
 
   const plinthWater = new THREE.Mesh(
     new THREE.BoxGeometry(4.3, 0.36, 4.3),
     new THREE.MeshPhysicalMaterial({
-      ...grainOf(jadeWaterPBR), bumpScale: 0.03,
-      roughness: 0.12, transmission: 0.42, clearcoat: 1.0,
+      ...grainOf(jadeWaterSurface),
+      bumpScale: 0.03,
+      roughness: 0.12,
+      transmission: 0.42,
+      clearcoat: 1.0,
     })
   );
   plinthWater.position.y = -0.76;
   plinthWater.receiveShadow = true;
   root.add(plinthWater);
 
-  const tierSpecs = [
-    { step: 1, label: labels["1"], r: 1.65, y: -0.48, ex: new THREE.Vector3(-0.6, 0.25, 0.3), col: 0x5c8964 },
-    { step: 2, label: labels["2"], r: 1.2, y: -0.08, ex: new THREE.Vector3(0.7, 0.78, -0.2), col: 0x6f9b60 },
-    { step: 3, label: labels["3"], r: 0.8, y: 0.32, ex: new THREE.Vector3(-0.35, 1.28, -0.35), col: 0x84ad5c },
+  const tierSpecifications = [
+    {
+      step: 1,
+      label: labels["1"],
+      radius: 1.65,
+      y: -0.48,
+      position: new THREE.Vector3(-0.6, 0.25, 0.3),
+      column: 0x5c8964,
+    },
+    {
+      step: 2,
+      label: labels["2"],
+      radius: 1.2,
+      y: -0.08,
+      position: new THREE.Vector3(0.7, 0.78, -0.2),
+      column: 0x6f9b60,
+    },
+    {
+      step: 3,
+      label: labels["3"],
+      radius: 0.8,
+      y: 0.32,
+      position: new THREE.Vector3(-0.35, 1.28, -0.35),
+      column: 0x84ad5c,
+    },
   ];
+  const { buildScallopedTier } = createScallopedTierBuilder({ teakSurface, leafOuterSurface, registerPart });
 
-  tierSpecs.forEach(({ r, col, step, label, y, ex }, idx) => {
-    const group = new THREE.Group();
-    const rock = new THREE.Mesh(
-      createScallopedPadGeometry(r, 5 + idx, 0.24),
-      new THREE.MeshStandardMaterial({
-        ...grainOf(teakPBR), bumpScale: 0.05, color: 0x9aa896, roughness: 0.78,
-      })
-    );
-    rock.castShadow = rock.receiveShadow = true;
-    group.add(rock);
-
-    const moss = new THREE.Mesh(
-      createScallopedPadGeometry(r * 0.9, 5 + idx, 0.08),
-      new THREE.MeshStandardMaterial({
-        ...grainOf(leafOuterPBR), bumpScale: 0.04, color: col, roughness: 0.82,
-      })
-    );
-    moss.position.y = 0.22;
-    moss.receiveShadow = true;
-    group.add(moss);
-
-    const isTopTier = idx === 2;
-    if (idx === 0 || isTopTier) {
-      const pav = new THREE.Group();
-      const roof = new THREE.Mesh(
-        new THREE.ConeGeometry(isTopTier ? 0.42 : 0.34, 0.36, 4),
-        new THREE.MeshStandardMaterial({ ...grainOf(teakPBR), bumpScale: 0.03, roughness: 0.55 })
-      );
-      roof.position.y = 0.44;
-      roof.rotation.y = Math.PI / 4;
-      roof.castShadow = true;
-      const base = new THREE.Mesh(
-        new THREE.BoxGeometry(0.42, 0.28, 0.42),
-        new THREE.MeshStandardMaterial({ color: 0x766452, roughness: 0.78 })
-      );
-      base.position.y = 0.16;
-      pav.add(roof, base);
-      if (isTopTier) pav.position.set(0, 0.26, 0);
-      else pav.position.set(-0.95, 0.26, 0.42);
-      group.add(pav);
-    }
-
-    registerPart(step, label, group, new THREE.Vector3(0, y, 0), ex, r * 0.95);
-  });
+  tierSpecifications.forEach(buildScallopedTier);
 
   const beadGroup = new THREE.Group();
   const cordCurve = new THREE.CatmullRomCurve3(
@@ -91,24 +74,30 @@ export function buildBambooBeadsDiorama(
   const cordMesh = new THREE.Mesh(
     new THREE.TubeGeometry(cordCurve, 96, 0.048, 12, true),
     new THREE.MeshStandardMaterial({
-      ...grainOf(rattanPBR), bumpScale: 0.055, roughness: 0.65,
+      ...grainOf(rattanSurface),
+      bumpScale: 0.055,
+      roughness: 0.65,
     })
   );
   cordMesh.castShadow = true;
   beadGroup.add(cordMesh);
 
   const beadColors = [0xc95230, 0xf8f0e2, 0xdda942];
-  const beads = times(15, (i) => {
+  const createBead = (index: number) => {
     const bead = new THREE.Mesh(
       new THREE.SphereGeometry(0.15, 22, 22),
       new THREE.MeshPhysicalMaterial({
-        color: beadColors[i % 3], roughness: 0.14, clearcoat: 0.95, metalness: i % 3 === 2 ? 0.72 : 0.04,
+        color: beadColors[index % 3],
+        roughness: 0.14,
+        clearcoat: 0.95,
+        metalness: index % 3 === 2 ? 0.72 : 0.04,
       })
     );
-    bead.position.copy(cordCurve.getPoint(i / 15));
+    bead.position.copy(cordCurve.getPoint(index / 15));
     bead.castShadow = true;
     return bead;
-  });
+  };
+  const beads = times(15, createBead);
   beadGroup.add(...beads);
   registerPart(4, labels["4"], beadGroup, new THREE.Vector3(0, 0.12, 0), new THREE.Vector3(0, 1.15, 0), 1.85);
 }

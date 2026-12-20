@@ -1,6 +1,6 @@
 import { compact, padStart } from "lodash-es";
 import type { HudItem } from "../engine";
-import type { ContractSpec, Edge, Labels, Prop, Spec } from "./types";
+import type { ContractSpecification, Edge, Labels, Prop, Specification } from "./types";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 
@@ -30,7 +30,7 @@ export interface SessionState {
   /** Every contract so far met with its fewest ribbons. */
   isThrifty: boolean;
   laidTotal: number;
-  readonly parTotal: number;
+  readonly targetRibbonTotal: number;
   /** Stamps of the last inspection per badge, and why a badge failed (shown again on hover). */
   stamps: Partial<Record<Prop, Stamp>>;
   reasons: Partial<Record<Prop, string>>;
@@ -39,7 +39,7 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export const createState = ({ contracts, checks, time }: Spec): SessionState => ({
+export const createState = ({ contracts, checks, time }: Specification): SessionState => ({
   contract: 0,
   laid: [...(contracts[0]?.start ?? [])],
   history: [],
@@ -49,7 +49,7 @@ export const createState = ({ contracts, checks, time }: Spec): SessionState => 
   mistakes: 0,
   isThrifty: true,
   laidTotal: 0,
-  parTotal: 0,
+  targetRibbonTotal: 0,
   stamps: {},
   reasons: {},
   time: time ?? null,
@@ -57,25 +57,25 @@ export const createState = ({ contracts, checks, time }: Spec): SessionState => 
   isDone: false,
 });
 
-export const contractOf = ({ contracts }: Spec, { contract }: SessionState): ContractSpec => contracts[contract] ?? contracts[0];
+export const contractOf = ({ contracts }: Specification, { contract }: SessionState): ContractSpecification => contracts[contract] ?? contracts[0];
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
   !!target && !!otherTarget && target.stall === otherTarget.stall && target.edge === otherTarget.edge && target.ghost === otherTarget.ghost && target.badge === otherTarget.badge && target.action === otherTarget.action;
 
 export const clock = (seconds: number) => {
-  const s = Math.max(0, Math.ceil(seconds));
-  return `${Math.floor(s / 60)}:${padStart(String(s % 60), 2, "0")}`;
+  const wholeSeconds = Math.max(0, Math.ceil(seconds));
+  return `${Math.floor(wholeSeconds / 60)}:${padStart(String(wholeSeconds % 60), 2, "0")}`;
 };
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudRibbons, hudChecks, hudThrift, hudContract, hudTime, hudFrom, none } = labels;
-  const { checks, contracts } = spec;
-  const contract = contractOf(spec, state);
+  const { checks, contracts } = specification;
+  const contract = contractOf(specification, state);
   const left = contract.budget - state.laid.length;
   return compact([
     { label: hudRibbons, value: `${left}/${contract.budget}`, tone: left === 0 ? "warn" : "default" },
     { label: hudChecks, value: `${state.checksLeft}/${checks}`, tone: state.checksLeft <= 1 ? "bad" : "default" },
-    { label: hudThrift, value: `${state.laid.length}/${contract.par}`, tone: state.laid.length > contract.par ? "warn" : "good" },
+    { label: hudThrift, value: `${state.laid.length}/${contract.targetRibbons}`, tone: state.laid.length > contract.targetRibbons ? "warn" : "good" },
     contracts.length > 1 ? { label: hudContract, value: `${state.contract + 1}/${contracts.length}` } : null,
     state.time !== null ? { label: hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" } : null,
     { label: hudFrom, value: state.from ?? none, tone: state.from ? "good" : "default" },

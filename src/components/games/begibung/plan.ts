@@ -1,5 +1,6 @@
-import { last, map, sum } from "lodash-es";
+import { last, map } from "lodash-es";
 import type { ItemKind } from "./types";
+import { Cell, rowCells, RowDimensions } from "./row-cells";
 
 /**
  * Where the rows stand in the courtyard frame. The site group is turned
@@ -10,8 +11,8 @@ import type { ItemKind } from "./types";
  * panel (rule cards, keypad, buttons) lies in front, see `panel-plan.ts`.
  */
 
-export const SY = Math.sqrt(2 / 3);
-export const SZ = 1 / Math.sqrt(3);
+export const screenY = Math.sqrt(2 / 3);
+export const otherSize = 1 / Math.sqrt(3);
 /** World height of each kind of in-world text at text scale 1. */
 export const SIZE = { item: 0.3, sign: 0.28, dots: 0.4, button: 0.3, key: 0.32, card: 0.3, sub: 0.26 };
 export const MIN_SIZE = 0.26;
@@ -20,40 +21,12 @@ export const FOOT = 0.3;
 /** Height of each kind of item (world units). */
 export const HEIGHT: Record<ItemKind, number> = { tamu: 0.8, piring: 0.12, kobokan: 0.22, dulang: 0.34, tudung: 0.44, tikar: 0.06, giliran: 0.32 };
 
-export type CellKind = "item" | "ghost" | "dots" | "far" | "empty";
-
-/** A row as measured at text scale 1. */
-export interface RowDims {
-  readonly kind: ItemKind;
-  /** Item count (finite) or window size (endless sets). */
-  readonly n: number;
-  readonly endless: boolean;
-  readonly hasTwoWays: boolean;
-  readonly isFar: boolean;
-  /** Indices before which a gap opens (two trays). */
-  readonly breaks: number[];
-  readonly itemW: number;
-  /** Widest number the far slot may show. */
-  readonly farW: number;
-  readonly signW: number;
-  readonly emptyW: number;
-  readonly dotsW: number;
-}
-
-export interface Cell {
-  readonly kind: CellKind;
-  readonly x: number;
-  /** Item index, or ghost order (1, 2 going outwards; negative on the left). */
-  readonly i: number;
-  readonly w: number;
-}
-
 export interface RowPlan {
   readonly z: number;
-  readonly dx: number;
+  readonly deltaX: number;
   /** Size of the items (they grow with the text so they stay readable). */
-  readonly s: number;
-  readonly h: number;
+  readonly itemScale: number;
+  readonly height: number;
   readonly foot: number;
   readonly cells: Cell[];
   readonly isLabelAbove: boolean;
@@ -69,45 +42,53 @@ export interface RowPlan {
 
 const BAND = 1.05;
 
-function rowCells(rowDims: RowDims, dx: number, k: number, isTall: boolean): Cell[] {
-  const { dotsW, endless, hasTwoWays, n, emptyW, breaks, farW, isFar } = rowDims;
-  const dots = Math.max(0.5, dotsW * k + 0.12);
-  const ghosts = map(isTall ? [1] : [1, 2], (index) => ({ kind: "ghost" as const, w: dx, i: index }));
-  const ends = endless ? [...ghosts, { kind: "dots" as const, w: dots, i: 0 }] : [];
-  const left = hasTwoWays ? [...ends].reverse().map((end) => ({ ...end, i: -end.i })) : [];
-  const core = n === 0 ? [{ kind: "empty" as const, w: emptyW * k + 0.5, i: 0 }] : map(Array.from({ length: n }), (_, index) => ({ kind: "item" as const, w: dx + (breaks.includes(index) ? 0.6 : 0), i: index }));
-  const far = isFar ? [{ kind: "far" as const, w: Math.max(dx, farW * k + 0.24) + 0.3, i: 0 }] : [];
-  const all = [...left, ...core, ...ends, ...far];
-  const total = sum(map(all, "w"));
-  const starts = all.reduce<number[]>((acc, c, j) => [...acc, j === 0 ? -total / 2 : acc[j - 1] + all[j - 1].w], []);
-  return map(all, ({ kind, i, w }, index) => ({ kind, i, w: kind === "item" ? dx : w, x: starts[index] + w - (kind === "item" ? dx : w) / 2 }));
-}
+const readCellLeftEdge = ({ x, width }: Cell) => x - width / 2;
+const readCellRightEdge = ({ x, width }: Cell) => x + width / 2;
 
 /** Lays the rows out from the back; returns the rows and the screen depth below the last one. */
-export function planRows(rows: RowDims[], k: number, isCurrentlyTall: boolean) {
-  const lh = SIZE.item * k;
-  const placed = rows.reduce<RowPlan[]>((acc, rowDims, r) => {
-    const { itemW, kind, signW } = rowDims;
-    const dx = Math.max(isCurrentlyTall ? 0.8 : 0.95, itemW * k + 0.24);
-    const cells = rowCells(rowDims, dx, k, isCurrentlyTall);
-    const s = Math.min(2.2, Math.max(1, (dx - 0.1) / 0.85));
-    const height = HEIGHT[kind] * s;
-    const foot = FOOT * s;
-    const isLabelAbove = r === 0;
-    const labelY = isLabelAbove ? height + (lh / 2 + 0.06) / SY + (foot * SZ) / SY : 0.03;
-    const labelZ = isLabelAbove ? 0 : foot + (lh / 2 + 0.06) / SZ;
-    const up = isLabelAbove ? SY * labelY + lh / 2 : SY * height + SZ * foot;
-    const down = isLabelAbove ? SZ * foot : SZ * labelZ + lh / 2;
-    const previous = last(acc);
-    const z = previous ? previous.z + (previous.down + BAND + up) / SZ : 0;
-    const x0 = Math.min(...map(cells, ({ x, w }) => x - w / 2));
-    const x1 = Math.max(...map(cells, ({ x, w }) => x + w / 2));
-    const signX = x0 - 0.25 - (signW * k) / 2;
-    return [...acc, { z, dx, s, h: height, foot, cells, isLabelAbove, labelY, labelZ, signX, x0: isCurrentlyTall ? x0 : x0 - 0.5 - signW * k, x1, up, down }];
-  }, []);
+export function planRows(rows: RowDimensions[], textScale: number, isCurrentlyTall: boolean) {
+  const lineHeight = SIZE.item * textScale;
+  const placeRowBehind = (accumulator: RowPlan[], rowDimensions: RowDimensions, index: number) => {
+    const { itemWidth, kind, signWidth } = rowDimensions;
+    const deltaX = Math.max(isCurrentlyTall ? 0.8 : 0.95, itemWidth * textScale + 0.24);
+    const cells = rowCells(rowDimensions, deltaX, textScale, isCurrentlyTall);
+    const itemScale = Math.min(2.2, Math.max(1, (deltaX - 0.1) / 0.85));
+    const height = HEIGHT[kind] * itemScale;
+    const foot = FOOT * itemScale;
+    const isLabelAbove = index === 0;
+    const labelY = isLabelAbove ? height + (lineHeight / 2 + 0.06) / screenY + (foot * otherSize) / screenY : 0.03;
+    const labelZ = isLabelAbove ? 0 : foot + (lineHeight / 2 + 0.06) / otherSize;
+    const up = isLabelAbove ? screenY * labelY + lineHeight / 2 : screenY * height + otherSize * foot;
+    const down = isLabelAbove ? otherSize * foot : otherSize * labelZ + lineHeight / 2;
+    const previous = last(accumulator);
+    const z = previous ? previous.z + (previous.down + BAND + up) / otherSize : 0;
+    const x0 = Math.min(...map(cells, readCellLeftEdge));
+    const x1 = Math.max(...map(cells, readCellRightEdge));
+    const signX = x0 - 0.25 - (signWidth * textScale) / 2;
+    return [
+      ...accumulator,
+      {
+        z,
+        deltaX,
+        itemScale,
+        height,
+        foot,
+        cells,
+        isLabelAbove,
+        labelY,
+        labelZ,
+        signX,
+        x0: isCurrentlyTall ? x0 : x0 - 0.5 - signWidth * textScale,
+        x1,
+        up,
+        down,
+      },
+    ];
+  };
+  const placed = rows.reduce<RowPlan[]>(placeRowBehind, []);
   const lastRow = placed[placed.length - 1];
-  const bottom = lastRow ? -SZ * lastRow.z - lastRow.down : 0;
-  const top = placed[0] ? -SZ * placed[0].z + placed[0].up : 0;
+  const bottom = lastRow ? -otherSize * lastRow.z - lastRow.down : 0;
+  const top = placed[0] ? -otherSize * placed[0].z + placed[0].up : 0;
   return { rows: placed, top, bottom, x0: Math.min(...map(placed, "x0")), x1: Math.max(...map(placed, "x1")) };
 }
 

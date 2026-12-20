@@ -1,7 +1,7 @@
-import type { PalRange } from "./pairing-alt-lab";
+import type { PairingAlternativeRange } from "./pairing-alt-lab";
 
 /** Lab 2 · splitting in two: read a seat or code back by halving until odd, and encode a rower back with h. */
-export interface PalSplitConfig {
+export interface PairingAlternativeSplitConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -13,12 +13,12 @@ export interface PalSplitConfig {
   seatSwitchLabel: string;
   codeSwitchLabel: string;
   /** Seats the decoder offers (codes are these minus one). */
-  seat: PalRange;
+  seat: PairingAlternativeRange;
   /** Clans and rowers the encoder offers. */
-  n: PalRange;
-  m: PalRange;
-  nLabel: string;
-  mLabel: string;
+  clan: PairingAlternativeRange;
+  rower: PairingAlternativeRange;
+  clanLabel: string;
+  rowerLabel: string;
   stepBackLabel: string;
   stepForwardLabel: string;
   chainLabel: string;
@@ -34,7 +34,7 @@ export interface PalSplitConfig {
   /** Slots `{{n}}`, `{{m}}`, `{{pow}}`, `{{odd}}`, `{{seat}}`, `{{code}}`: encoding back with h. */
   backStep: string;
   /** Slots `{{n}}`, `{{pow}}`: the clan gives the factor 2ⁿ. */
-  powStep: string;
+  powerStep: string;
   /** Slots `{{m}}`, `{{odd}}`: rower m gives the odd number 2m + 1. */
   oddFactorStep: string;
   /** Slots `{{pow}}`, `{{odd}}`, `{{seat}}`, `{{code}}`, `{{pair}}`: seat and code. */

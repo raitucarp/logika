@@ -2,6 +2,7 @@ import { forEach } from "lodash-es";
 import { match } from "ts-pattern";
 import { GOLD, INK } from "./cut-gauge-props";
 import type { GaugeRig, NotchRig } from "./cut-gauge-scene";
+import type * as THREE from "three";
 
 export interface GaugeView {
   /** The water level in notch steps from the bottom notch (fractional; may lie outside the window). */
@@ -18,18 +19,22 @@ const TINT = { dry: 0xffffff, wet: 0xb5ece2, hot: 0xffe08a };
 /** A submerged notch's own colour. */
 const WET_INK = 0x1f6f66;
 
-function paintNotch(nt: NotchRig, i: number, isWet: boolean, view: GaugeView, isSettled: boolean) {
-  const isHot = view.hovered === i || view.picked === i;
+const whenHot = () => ({ ink: GOLD, tint: TINT.hot });
+const whenWet = () => ({ ink: WET_INK, tint: TINT.wet });
+const otherwiseDry = () => ({ ink: INK, tint: TINT.dry });
+
+function paintNotch(notch: NotchRig, index: number, isWet: boolean, view: GaugeView, isSettled: boolean) {
+  const isHot = view.hovered === index || view.picked === index;
   const { ink, tint } = match({ isHot, isWet })
-    .with({ isHot: true }, () => ({ ink: GOLD, tint: TINT.hot }))
-    .with({ isWet: true }, () => ({ ink: WET_INK, tint: TINT.wet }))
-    .otherwise(() => ({ ink: INK, tint: TINT.dry }));
-  nt.mat.color.setHex(ink);
-  nt.mat.emissiveIntensity = isWet && !isHot ? 0.55 : 0;
-  nt.bar.scale.set(isHot ? 1.6 : 1, isHot ? 1.5 : 1, 1);
-  nt.label?.material.color.setHex(tint);
-  nt.sub.visible = isSettled && i === view.top;
-  nt.dry.visible = isSettled && i === view.top + 1;
+    .with({ isHot: true }, whenHot)
+    .with({ isWet: true }, whenWet)
+    .otherwise(otherwiseDry);
+  notch.material.color.setHex(ink);
+  notch.material.emissiveIntensity = isWet && !isHot ? 0.55 : 0;
+  notch.bar.scale.set(isHot ? 1.6 : 1, isHot ? 1.5 : 1, 1);
+  notch.label?.material.color.setHex(tint);
+  notch.sub.visible = isSettled && index === view.top;
+  notch.dry.visible = isSettled && index === view.top + 1;
 }
 
 /**
@@ -47,8 +52,11 @@ export function stepGauge(rig: GaugeRig | null, view: GaugeView, elapsed: number
   rig.water.position.y = shown;
   rig.collar.position.y = shown;
   rig.collar.scale.setScalar(1 + 0.05 * Math.sin(elapsed * 3));
-  forEach(rig.floats, ({ position }, k) => {
-    position.y = shown + 0.012 * Math.sin(elapsed * 1.6 + k);
-  });
-  forEach(rig.notches, (nt, i) => paintNotch(nt, i, isSettled ? i <= view.top : nt.y < rig.waterY, view, isSettled));
+  const setPositionY = ({ position }: THREE.Group, index: number) => {
+    position.y = shown + 0.012 * Math.sin(elapsed * 1.6 + index);
+  };
+  forEach(rig.floats, setPositionY);
+  const paintNotchForStepGauge = (notch: NotchRig, index: number) =>
+    paintNotch(notch, index, isSettled ? index <= view.top : notch.y < rig.waterY, view, isSettled);
+  forEach(rig.notches, paintNotchForStepGauge);
 }

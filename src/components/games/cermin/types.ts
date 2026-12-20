@@ -11,24 +11,24 @@ export type Tile = [number, number];
  * A property φ(x) of a thing x in the hall (a fruit, a spice, or a cabinet).
  * Cabinets carry the tag `"lemari"`.
  */
-export type Pred =
+export type Predicate =
   | { readonly tag: string }
   | { readonly self: true }
   | { readonly holds: string }
   | { readonly heldBy: string }
   | { readonly empty: true }
   | { readonly is: string[] }
-  | { readonly not: Pred }
-  | { readonly and: Pred[] }
-  | { readonly or: Pred[] };
+  | { readonly not: Predicate }
+  | { readonly and: Predicate[] }
+  | { readonly or: Predicate[] };
 
 /** A cabinet's rule: it holds exactly the things x with φ(x) (only those inside the hall when `inHall`). */
-export interface RuleSpec {
-  readonly pred: Pred;
+export interface RuleSpecification {
+  readonly predicate: Predicate;
   readonly inHall?: boolean;
 }
 
-export interface CabinetSpec {
+export interface CabinetSpecification {
   readonly id: string;
   /** In-world name (Unicode), e.g. "K". */
   readonly name: string;
@@ -38,7 +38,7 @@ export interface CabinetSpec {
   readonly sign: string;
   readonly at: Tile;
   /** Without a rule the cabinet is a plain one whose contents are fixed. */
-  readonly rule?: RuleSpec;
+  readonly rule?: RuleSpecification;
   /** Starting catalogue cords (ids of things the cabinet holds). */
   readonly contents?: string[];
   /** Can be carried to an empty pedestal. */
@@ -47,7 +47,7 @@ export interface CabinetSpec {
   readonly rescue?: boolean;
 }
 
-export interface ItemSpec {
+export interface ItemSpecification {
   readonly id: string;
   readonly kind: TokenKind;
   /** In-world name, also used in explanations. */
@@ -56,7 +56,7 @@ export interface ItemSpec {
   readonly at: Tile;
 }
 
-export interface HallSpec {
+export interface HallSpecification {
   /** Unicode and KaTeX name of the hall, e.g. "A". */
   readonly name: string;
   /** Inclusive tile corners of the carpeted hall. */
@@ -64,12 +64,12 @@ export interface HallSpec {
   readonly to: Tile;
 }
 
-export interface Spec {
+export interface Specification {
   /** Floor tiles `[cols, rows]`. */
   readonly size: Tile;
-  readonly cabinets: CabinetSpec[];
-  readonly items: ItemSpec[];
-  readonly hall?: HallSpec;
+  readonly cabinets: CabinetSpecification[];
+  readonly items: ItemSpecification[];
+  readonly hall?: HallSpecification;
   /** Empty pedestals movable cabinets may be carried to. */
   readonly spots?: Tile[];
   /** Tile of the consistency lamp and of the "impossible" stone. */
@@ -78,7 +78,7 @@ export interface Spec {
   /** Lamp oil: every failed check or wrong "impossible" costs one. */
   readonly checks: number;
   /** Moves allowed for three stars (together with no mistakes). */
-  readonly parMoves: number;
+  readonly targetMoves: number;
 }
 
 export interface Labels {

@@ -8,11 +8,11 @@ import { createInput } from "./input";
 import { roomOf } from "./layout";
 import { layoutKey, lookFor } from "./look";
 import { measureTexts } from "./measure";
-import { roundInfo } from "./round";
+import { roundInformation } from "./round";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 
 /**
  * "Tangga Candi Berundak": a stacking and scheduling puzzle on a hillside
@@ -27,25 +27,26 @@ import type { Labels, Spec } from "./types";
  * they stand beside it; resizing rebuilds the hill (labels sized from the
  * canvas pixels) and keeps the session going.
  */
-export const undakGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const undakGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
-  const infos = map(spec.rounds, roundInfo);
-  const room = roomOf(spec);
-  const measures = measureTexts(spec, labels, room.terraces);
+  const information = map(specification.rounds, roundInformation);
+  const room = roomOf(specification);
+  const measures = measureTexts(specification, labels, room.terraces);
   const size = () => [stage.canvas.clientWidth, stage.canvas.clientHeight] as const;
   const laid = { key: layoutKey(...size()) };
-  const scene = buildScene(stage, spec, labels, lookFor(measures, room, ...size()));
-  const state = createState(spec, infos[0]);
-  const view = createView(spec, labels, scene, () => infos[state.round] ?? infos[0]);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, infos, emit, refresh, alive });
-  const controller = createController(stage, spec, labels, state, scene, flow, refresh);
+  const scene = buildScene(stage, specification, labels, lookFor(measures, room, ...size()));
+  const state = createState(specification, information[0]);
+  const readCurrentRound = () => information[state.round] ?? information[0];
+  const view = createView(specification, labels, scene, readCurrentRound);
+  const refresh = () => view.synchronize(state);
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, information, emit, refresh, alive });
+  const controller = createController(stage, specification, labels, state, scene, flow, refresh);
   const input = createInput(stage, state, controller, flow);
 
-  scene.setRound(infos[0]);
+  scene.setRound(information[0]);
   refresh();
   const framer = createFramer(stage, scene.frameBox());
   framer.fit();
@@ -59,14 +60,13 @@ export const undakGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
     if (key === laid.key) return;
     laid.key = key;
     scene.dispose();
-    Object.assign(scene, buildScene(stage, spec, labels, lookFor(measures, room, ...size())));
-    scene.setRound(infos[state.round] ?? infos[0]);
+    Object.assign(scene, buildScene(stage, specification, labels, lookFor(measures, room, ...size())));
+    scene.setRound(information[state.round] ?? information[0]);
     refresh();
     scene.settle();
     framer.refit(scene.frameBox());
   };
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceFrame = (deltaSeconds: number, elapsed: number) => {
     relayout();
     framer.fit();
     scene.tick(deltaSeconds, elapsed);
@@ -75,7 +75,9 @@ export const undakGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
     state.time = Math.max(0, state.time - deltaSeconds);
     if (floor(state.time) !== before) flow.hud();
     if (state.time <= 0) void flow.lose(labels.loseTime, 0.5);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceFrame);
 
   return {
     dispose: () => {

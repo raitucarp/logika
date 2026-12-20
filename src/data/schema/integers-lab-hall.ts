@@ -1,14 +1,14 @@
 /** Lab 3 of "bilangan-bulat": the Muncar auction hall in 3D, where Mbah Sumi files every slip in its balance box. */
 
 /** A slip of the day, with the boat it came from. */
-export interface IntBoatSlip {
+export interface IntegerBoatSlip {
   id: string;
   boat: string;
   masuk: number;
   keluar: number;
 }
 
-export interface IntHallConfig {
+export interface IntegerHallConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -16,7 +16,7 @@ export interface IntHallConfig {
   /** Crates in and out run from 0 to max; Mbah Sumi's boxes hold balances −max … max. */
   max: number;
   /** The day's slips, in the order Wahyu brings them to the table. */
-  queue: IntBoatSlip[];
+  queue: IntegerBoatSlip[];
   /** Name of a slip written by hand with the steppers. */
   customBoat: string;
   masukLabel: string;

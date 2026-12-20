@@ -14,12 +14,16 @@ const WHITESPACE = /\s+/;
 export function filterGroups(groups: readonly GlossaryGroup[], query: string, kind: EntryKind): GlossaryGroup[] {
   const searchedWords = foldText(query.trim()).split(WHITESPACE);
   const isOfKind = ({ entry }: GlossaryCardData) => kind === ALL_KINDS || entry.kind === kind;
-  const hasEveryWord = ({ haystack }: GlossaryCardData) => searchedWords.every((word) => haystack.includes(word));
+  const hasEveryWord = ({ haystack }: GlossaryCardData) => {
+    const isInHaystack = (word: string) => haystack.includes(word);
+    return searchedWords.every(isInHaystack);
+  };
   const withShownCards = (group: GlossaryGroup): GlossaryGroup => {
     const cards = group.cards.filter(isOfKind).filter(hasEveryWord);
     return { ...group, cards };
   };
-  return groups.map(withShownCards).filter(({ cards }) => cards.length > 0);
+  const isLengthAboveZero = ({ cards }: GlossaryGroup) => cards.length > 0;
+  return groups.map(withShownCards).filter(isLengthAboveZero);
 }
 
 /** What the reader searched for and the entries that leaves. */
@@ -28,6 +32,7 @@ export function useGlossaryFilter(groups: readonly GlossaryGroup[]) {
   const [kind, setKind] = useState<EntryKind>(ALL_KINDS);
   const deferredQuery = useDeferredValue(query);
   const shownGroups = useMemo(() => filterGroups(groups, deferredQuery, kind), [groups, deferredQuery, kind]);
-  const count = sumBy(shownGroups, ({ cards }) => cards.length);
+  const readLength = ({ cards }: GlossaryGroup) => cards.length;
+  const count = sumBy(shownGroups, readLength);
   return { query, setQuery, kind, setKind, shownGroups, count };
 }

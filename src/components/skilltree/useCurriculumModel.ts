@@ -6,6 +6,10 @@ import { useAtomValue } from "jotai";
 import { gamificationAtom } from "@/store/atoms";
 import { CURRICULUM_NODES, LEARNING_PATHS, membersOfEntry } from "@/lib/curriculum/graph";
 import { buildProgress, nodeStatus, type LearnerProgress, type NodeStatus } from "@/lib/curriculum/mastery";
+import type { CurriculumNode, LearningPath } from "@/lib/curriculum/graph-types";
+
+type CreateStatusEntryResult =
+  "siap" | "belum-terbit" | "belum-siap" | "jalan-pintas" | "dijejak" | "dipahami" | "dikuasai";
 
 export interface CurriculumModel {
   progress: LearnerProgress;
@@ -20,13 +24,18 @@ export function useCurriculumModel(pathId: string | null): CurriculumModel {
   const { completedKeys } = useAtomValue(gamificationAtom);
   const progressModel = useMemo(() => {
     const progress = buildProgress(completedKeys);
-    const status = fromPairs(CURRICULUM_NODES.map(({ id }) => [id, nodeStatus(id, progress.levels)]));
+    const createStatusEntry = ({ id }: CurriculumNode): [string, CreateStatusEntryResult] => [
+      id,
+      nodeStatus(id, progress.levels),
+    ];
+    const status = fromPairs(CURRICULUM_NODES.map(createStatusEntry));
     const counts: CurriculumModel["counts"] = countBy(values(status));
     return { progress, status, counts };
   }, [completedKeys]);
 
   const pathChapters = useMemo(() => {
-    const chosenPath = LEARNING_PATHS.find(({ id }) => id === pathId);
+    const isChosenPath = ({ id }: LearningPath) => id === pathId;
+    const chosenPath = LEARNING_PATHS.find(isChosenPath);
     return chosenPath ? new Set(chosenPath.chapters.flatMap(membersOfEntry)) : null;
   }, [pathId]);
 

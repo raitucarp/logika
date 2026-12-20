@@ -3,9 +3,10 @@
 import React from "react";
 import { map, range } from "lodash-es";
 import { grow } from "./prop-scene-kit-parts";
-import { FieldSvg, type PanLook } from "./zig-field";
+import { FieldSvg } from "./zig-field";
+import { type PanLook } from "./zig-field-pan";
 import { HUE, RakeSvg, TrailSvg, ZIG_VIEW } from "./zig-scene-kit";
-import { FULL_SIZE, type ActProps } from "./stage-kit";
+import { FULL_SIZE, type ActionProps } from "./stage-kit";
 
 /** The salt field: where it starts, how big its pans are and how many it has. */
 const FIELD = { x: 70, y: 74, cell: 44, rows: 5, columns: 8 } as const;
@@ -22,7 +23,9 @@ const RUN_OFF_SPEED = 1.6;
 const NEVER_LINE_FRAMES = [66, 76] as const;
 const NEVER_NOTE_FRAMES = [80, 90] as const;
 
-const FIRST_ROW_TRAIL = map(range(COLUMNS), (m) => ({ n: 0, m }));
+const createFirstRowPan = (column: number) => ({ row: 0, column });
+
+const FIRST_ROW_TRAIL = map(range(COLUMNS), createFirstRowPan);
 const EMPTY_PAN: PanLook = { salt: 0 };
 
 const CENTERED_BOLD = { textAnchor: "middle", fill: HUE.warn, fontWeight: "bold" } as const;
@@ -47,21 +50,26 @@ interface FrameProps {
 }
 
 /** A pan of row 0 whitens as the rake passes; every other row stays brine. */
-const panLookAt = (frame: number) => (n: number, m: number): PanLook => {
-  if (n !== 0) return EMPTY_PAN;
-  const passFrame = COUNT_START + m * FRAMES_PER_PAN;
+const panLookAt = (frame: number) => (row: number, column: number): PanLook => {
+  if (row !== 0) return EMPTY_PAN;
+  const passFrame = COUNT_START + column * FRAMES_PER_PAN;
   const salt = grow(frame, passFrame, passFrame + SALT_FRAMES);
-  const text = String(m);
+  const text = String(column);
   return { salt, text };
 };
 
 /** A cross beside every row the count never reaches. */
 function UnreachedRowMarks({ frame }: FrameProps) {
   const opacity = grow(frame, ...NEVER_LINE_FRAMES);
-  const rowMarks = map(range(1, ROWS), (n) => {
-    const markY = FIELD_Y + n * CELL + CELL / 2 + 6;
-    return <text key={n} {...ROW_MARK} y={markY} opacity={opacity}>✕</text>;
-  });
+  const renderRowMark = (row: number) => {
+    const markY = FIELD_Y + row * CELL + CELL / 2 + 6;
+    return (
+      <text key={row} {...ROW_MARK} y={markY} opacity={opacity}>
+        ✕
+      </text>
+    );
+  };
+  const rowMarks = map(range(1, ROWS), renderRowMark);
   return <>{rowMarks}</>;
 }
 
@@ -78,23 +86,23 @@ function RunOffArrow({ frame }: FrameProps) {
 }
 
 /** The running count beside the field, then why row 1 never gets a number. */
-function CountNotes({ frame, t }: ActProps) {
+function CountNotes({ frame, labels }: ActionProps) {
   const reached = Math.min(COLUMNS, Math.floor(Math.max(0, (frame - COUNT_START) / FRAMES_PER_PAN)) + 1);
   const count = frame < RUN_OFF_FRAME ? Math.max(0, reached - 1) : COLUMNS + Math.floor((frame - RUN_OFF_FRAME) * RUN_OFF_SPEED);
   const neverOpacity = grow(frame, ...NEVER_LINE_FRAMES);
   const noteOpacity = grow(frame, ...NEVER_NOTE_FRAMES);
   return (
     <>
-      <text {...NOTES.count}>{`${t.countPrefix ?? "#"} ${count}`}</text>
+      <text {...NOTES.count}>{`${labels.countPrefix ?? "#"} ${count}`}</text>
       <text {...NOTES.pair}>{`⟨0, ${count}⟩`}</text>
-      <text {...NOTES.never} opacity={neverOpacity}>{t.neverLine}</text>
-      <text {...NOTES.neverNote} opacity={noteOpacity}>{t.neverNote}</text>
+      <text {...NOTES.never} opacity={neverOpacity}>{labels.neverLine}</text>
+      <text {...NOTES.neverNote} opacity={noteOpacity}>{labels.neverNote}</text>
     </>
   );
 }
 
 /** Babak 1: Mas Hasan's way, row by row. Row 0 fills up and runs off the edge; the count climbs forever, row 1 never gets a number. */
-export function RowsScene({ frame, t }: ActProps) {
+export function RowsScene({ frame, labels }: ActionProps) {
   const pansPassed = Math.max(0, (frame - COUNT_START) / FRAMES_PER_PAN);
   const trailLegs = Math.min(COLUMNS - 1, pansPassed);
   const rakeX = FIELD_X + Math.min(COLUMNS - 0.5, pansPassed) * CELL + CELL / 2;
@@ -102,11 +110,11 @@ export function RowsScene({ frame, t }: ActProps) {
   const panLook = panLookAt(frame);
   return (
     <svg viewBox={ZIG_VIEW} style={FULL_SIZE}>
-      <FieldSvg {...FIELD} title={t.hasanTitle} look={panLook} />
-      <TrailSvg x={FIELD_X} y={FIELD_Y} cell={CELL} points={FIRST_ROW_TRAIL} p={trailLegs} />
+      <FieldSvg {...FIELD} title={labels.hasanTitle} look={panLook} />
+      <TrailSvg x={FIELD_X} y={FIELD_Y} cell={CELL} points={FIRST_ROW_TRAIL} drawnLegs={trailLegs} />
       <RakeSvg x={rakeX} y={rakeY} />
       <RunOffArrow frame={frame} />
-      <CountNotes frame={frame} t={t} />
+      <CountNotes frame={frame} labels={labels} />
       <UnreachedRowMarks frame={frame} />
     </svg>
   );

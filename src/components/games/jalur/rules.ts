@@ -1,4 +1,4 @@
-import { map, split, toNumber } from "lodash-es";
+import { constant, map, split, toNumber } from "lodash-es";
 import { match } from "ts-pattern";
 import type { Count, Rule } from "./types";
 
@@ -12,42 +12,42 @@ import type { Count, Rule } from "./types";
 
 export type Pair = [number, number];
 
-export const pairId = (n: number, m: number) => `${n},${m}`;
+export const pairId = (clanNumber: number, rowerNumber: number) => `${clanNumber},${rowerNumber}`;
 export const parse = (id: string): Pair => {
-  const [n, m] = map(split(id, ","), toNumber);
-  return [n ?? 0, m ?? 0];
+  const [clanNumber, rowerNumber] = map(split(id, ","), toNumber);
+  return [clanNumber ?? 0, rowerNumber ?? 0];
 };
 
 /** How many times s can be halved (the power of 2 in s). */
-export const v2 = (s: number): number => (s > 0 && s % 2 === 0 ? 1 + v2(s / 2) : 0);
+export const exponentOfTwo = (number: number): number => (number > 0 && number % 2 === 0 ? 1 + exponentOfTwo(number / 2) : 0);
 /** How many times s can be divided by 3. */
-export const v3 = (s: number): number => (s > 0 && s % 3 === 0 ? 1 + v3(s / 3) : 0);
+export const exponentOfThree = (number: number): number => (number > 0 && number % 3 === 0 ? 1 + exponentOfThree(number / 3) : 0);
 /** The odd number left after halving s as often as possible. */
-export const oddOf = (s: number) => s / 2 ** v2(s);
+export const oddOf = (number: number) => number / 2 ** exponentOfTwo(number);
 /** s, s/2, s/4, … down to the odd number. */
-export const halves = (s: number): number[] => (s > 0 && s % 2 === 0 ? [s, ...halves(s / 2)] : [s]);
+export const halves = (number: number): number[] => (number > 0 && number % 2 === 0 ? [number, ...halves(number / 2)] : [number]);
 /** s, s/3, … while it divides by 3. */
-export const thirds = (s: number): number[] => (s > 0 && s % 3 === 0 ? [s, ...thirds(s / 3)] : [s]);
+export const thirds = (number: number): number[] => (number > 0 && number % 3 === 0 ? [number, ...thirds(number / 3)] : [number]);
 
-export const seatOf = (rule: Rule, n: number, m: number) =>
+export const seatOf = (rule: Rule, clanNumber: number, rowerNumber: number) =>
   match(rule)
-    .with("lompat", () => 2 ** n * (2 * m + 1))
-    .with("duatiga", () => 2 ** n * 3 ** m)
+    .with("lompat", constant(2 ** clanNumber * (2 * rowerNumber + 1)))
+    .with("duatiga", constant(2 ** clanNumber * 3 ** rowerNumber))
     .exhaustive();
 
 /** Who sits in seat s (null: the seat stays empty). */
-export function rowerAt(rule: Rule, s: number): Pair | null {
-  if (!(s >= 1) || !Number.isInteger(s)) return null;
-  const n = v2(s);
-  const odd = oddOf(s);
-  return match(rule)
-    .with("lompat", (): Pair => [n, (odd - 1) / 2])
-    .with("duatiga", (): Pair | null => (odd === 3 ** v3(odd) ? [n, v3(odd)] : null))
-    .exhaustive();
+export function rowerAt(rule: Rule, seat: number): Pair | null {
+  if (!(seat >= 1) || !Number.isInteger(seat)) return null;
+  const clanNumber = exponentOfTwo(seat);
+  const odd = oddOf(seat);
+  const whenLompat = (): Pair => [clanNumber, (odd - 1) / 2];
+  const whenDuatiga = (): Pair | null =>
+    odd === 3 ** exponentOfThree(odd) ? [clanNumber, exponentOfThree(odd)] : null;
+  return match(rule).with("lompat", whenLompat).with("duatiga", whenDuatiga).exhaustive();
 }
 
 export const toSeat = (count: Count, x: number) => (count === "kode" ? x + 1 : x);
-export const fromSeat = (count: Count, s: number) => (count === "kode" ? s - 1 : s);
+export const fromSeat = (count: Count, seat: number) => (count === "kode" ? seat - 1 : seat);
 
 /** A seat the player chose for a boarding rower. */
 export type SeatVerdict = "ok" | "taken" | "skip" | "owned" | "none";
@@ -57,37 +57,37 @@ export type SeatVerdict = "ok" | "taken" | "skip" | "owned" | "none";
  * rower); under the skip rule an empty seat with more halvings than the
  * clan is a seat to skip, kept for a later clan.
  */
-export function judgeSeat(rule: Rule, isFormula: boolean, id: string, s: number, isOccupied: boolean): SeatVerdict {
-  const [n, m] = parse(id);
+export function judgeSeat(rule: Rule, isFormula: boolean, id: string, seat: number, isOccupied: boolean): SeatVerdict {
+  const [clanNumber, rowerNumber] = parse(id);
   if (isOccupied) return "taken";
-  if (s === seatOf(rule, n, m)) return "ok";
-  if (rule === "lompat" && !isFormula && v2(s) > n) return "skip";
-  return rowerAt(rule, s) ? "owned" : "none";
+  if (seat === seatOf(rule, clanNumber, rowerNumber)) return "ok";
+  if (rule === "lompat" && !isFormula && exponentOfTwo(seat) > clanNumber) return "skip";
+  return rowerAt(rule, seat) ? "owned" : "none";
 }
 
 /** An answer to "who sits there?": a rower id, or "kosong". */
 export type WhoVerdict = "ok" | "notEmpty" | "isEmpty" | "shift" | "odd" | "wrong";
 
 export function judgeWho(rule: Rule, count: Count, x: number, pick: string): WhoVerdict {
-  const s = toSeat(count, x);
-  const want = rowerAt(rule, s);
+  const seat = toSeat(count, x);
+  const want = rowerAt(rule, seat);
   if (pick === "kosong") return want ? "notEmpty" : "ok";
   if (!want) return "isEmpty";
   if (pick === pairId(...want)) return "ok";
   const asSeat = rowerAt(rule, x);
   if (count === "kode" && asSeat && pick === pairId(...asSeat)) return "shift";
-  if (rule === "lompat" && pick === pairId(want[0], oddOf(s))) return "odd";
+  if (rule === "lompat" && pick === pairId(want[0], oddOf(seat))) return "odd";
   return "wrong";
 }
 
 /** An answer to "which seat (code)?": the typed number. */
 export type NumberVerdict = "ok" | "shiftUp" | "shiftDown" | "wrong";
 
-export function judgeNumber(rule: Rule, count: Count, id: string, v: number): NumberVerdict {
+export function judgeNumber(rule: Rule, count: Count, id: string, enteredNumber: number): NumberVerdict {
   const want = fromSeat(count, seatOf(rule, ...parse(id)));
-  if (v === want) return "ok";
-  if (count === "kode" && v === want + 1) return "shiftUp";
-  if (count === "kursi" && v === want - 1) return "shiftDown";
+  if (enteredNumber === want) return "ok";
+  if (count === "kode" && enteredNumber === want + 1) return "shiftUp";
+  if (count === "kursi" && enteredNumber === want - 1) return "shiftDown";
   return "wrong";
 }
 
@@ -95,16 +95,23 @@ export function judgeNumber(rule: Rule, count: Count, id: string, v: number): Nu
 export const DRIFT = 0.55;
 
 /** The jalur drifts slowly inside the stretch of the open call; only an answer completes it. */
-export function drift(p: number, call: number, calls: number, quick: number, deltaSeconds: number) {
+export function drift(progress: number, call: number, calls: number, quick: number, deltaSeconds: number) {
   const cap = (call + DRIFT) / calls;
-  return p >= cap ? p : Math.min(cap, p + (DRIFT / calls / quick) * deltaSeconds);
+  return progress >= cap ? progress : Math.min(cap, progress + (DRIFT / calls / quick) * deltaSeconds);
+}
+
+interface BlemishOfInput {
+  readonly mistakes: number;
+  readonly slow: number;
+  readonly over: number;
 }
 
 /** Blemishes: each mistake counts twice, each slow answer once, a race over par once. */
-export const blemishOf = ({ mistakes, slow, over }: { readonly mistakes: number; readonly slow: number; readonly over: number }) => 2 * mistakes + slow + over;
+export const blemishOf = ({ mistakes, slow, over }: BlemishOfInput) => 2 * mistakes + slow + over;
 
-export const starsFor = (blemish: number): 1 | 2 | 3 => match(blemish)
-  .returnType<1 | 2 | 3>()
-  .when(() => blemish === 0, () => 3)
-  .when(() => blemish <= 3, () => 2)
-  .otherwise(() => 1);
+export const starsFor = (blemish: number): 1 | 2 | 3 =>
+  match(blemish)
+    .returnType<1 | 2 | 3>()
+    .when(constant(blemish === 0), constant(3))
+    .when(constant(blemish <= 3), constant(2))
+    .otherwise(constant(1));

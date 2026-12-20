@@ -1,24 +1,29 @@
 "use client";
 
 import React from "react";
-import type { LabChallengeConfig } from "@/data/schema/interactive-items";
-import type { PairingAltLabConfig } from "@/data/schema/pairing-alt-lab";
-import { PalBenchCard } from "./PalBenchCard";
-import { PalSplitCard } from "./PalSplitCard";
-import { PalJalur3DCard } from "./PalJalur3DCard";
+import type { LabChallengeConfiguration } from "@/data/schema/interactive-items";
+import type { PairingAltLabConfiguration } from "@/data/schema/pairing-alt-lab";
+import { PairingAlternativeBenchCard } from "./PairingAlternativeBenchCard";
+import { PairingAlternativeSplitCard } from "./PairingAlternativeSplitCard";
+import { PairingAlternativeJalur3DCard } from "./PairingAlternativeJalur3DCard";
 import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
+interface PairingAltLabsProps {
+  readonly configuration?: PairingAltLabConfiguration;
+  readonly challenge?: LabChallengeConfiguration;
+}
+
 /** Labs of the "pemasangan-alternatif" topic: seating the jalur clan by clan, splitting seats in two, and the 3D jalur with h and j. */
-export function PairingAltLabs({ config, challenge }: { readonly config?: PairingAltLabConfig; readonly challenge?: LabChallengeConfig }) {
-  if (!config) return null;
-  const { names } = config;
+export function PairingAltLabs({ configuration, challenge }: PairingAltLabsProps) {
+  if (!configuration) return null;
+  const { names } = configuration;
   const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
-      <PalBenchCard config={config.bench} names={names} />
-      <PalSplitCard config={config.split} names={names} />
-      <PalJalur3DCard config={config.jalur} names={names} />
+      <PairingAlternativeBenchCard configuration={configuration.bench} names={names} />
+      <PairingAlternativeSplitCard configuration={configuration.split} names={names} />
+      <PairingAlternativeJalur3DCard configuration={configuration.jalur} names={names} />
       {challengeCard}
     </div>
   );

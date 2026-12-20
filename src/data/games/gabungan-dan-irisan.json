@@ -34,11 +34,11 @@
     "and": "dan",
     "noWater": "tak ada air sama sekali",
     "emptyIndex": "∅",
-    "opIn": "∈",
-    "opUnion": "∪",
-    "opInter": "∩",
-    "opDiff": "∖",
-    "opNotIn": "∉",
+    "operationIn": "∈",
+    "operationUnion": "∪",
+    "operationInter": "∩",
+    "operationDifference": "∖",
+    "operationNotIn": "∉",
     "bigUnion": "⋃",
     "bigInter": "⋂",
     "cropPadi": "Padi",
@@ -68,7 +68,7 @@
       "insight": "Gabungan $A \\cup B$ memuat setiap petak yang kena air $A$, atau $B$, atau keduanya. Petak yang kena dua aliran tetap dihitung satu petak saja: anggota ganda tidak dihitung dua kali.",
       "formula": "A \\cup B = \\{x \\mid x \\in A \\lor x \\in B\\}",
       "estimatedSeconds": 70,
-      "spec": {
+      "specification": {
         "map": ["j...t", ".j.j.", "j...j", "...j."],
         "crops": { "j": { "kind": "jagung", "need": { "union": ["A", "B"] } } },
         "sources": [
@@ -87,7 +87,7 @@
       "insight": "Irisan $A \\cap B$ hanya memuat petak yang dijangkau kedua mata air sekaligus. Irisan selalu termuat di dalam gabungan: setiap petak padi yang puas juga akan memuaskan jagung.",
       "formula": "A \\cap B = \\{x \\mid x \\in A \\land x \\in B\\}",
       "estimatedSeconds": 90,
-      "spec": {
+      "specification": {
         "map": ["t.j..", ".p.j.", "j.p..", ".j..t"],
         "crops": {
           "p": { "kind": "padi", "need": { "inter": ["A", "B"] } },
@@ -109,7 +109,7 @@
       "insight": "Berada di luar gabungan berarti tidak kena $A$ dan juga tidak kena $B$. Jadi satu tetes dari sumber mana pun sudah cukup untuk melanggarnya.",
       "formula": "x \\notin A \\cup B \\iff x \\notin A \\land x \\notin B",
       "estimatedSeconds": 100,
-      "spec": {
+      "specification": {
         "map": [".j.u.t", "....j.", "...p.j", "j.....", "t..u.."],
         "crops": {
           "p": { "kind": "padi", "need": { "inter": ["A", "B"] } },
@@ -132,7 +132,7 @@
       "insight": "Dua himpunan disebut saling lepas bila irisannya kosong, $A \\cap B = \\emptyset$: tak ada satu anggota pun yang mereka miliki bersama.",
       "formula": "A \\cap B = \\emptyset",
       "estimatedSeconds": 110,
-      "spec": {
+      "specification": {
         "map": [".j...c", "...c.c", "...j..", "j....t", "tj...."],
         "crops": {
           "j": { "kind": "jagung", "need": "A" },
@@ -155,11 +155,11 @@
       "insight": "Selisih $A \\setminus B$ adalah anggota $A$ yang tidak menjadi anggota $B$. Urutannya penting: $A \\setminus B$ dan $B \\setminus A$ adalah dua wilayah yang berbeda, bahkan saling lepas.",
       "formula": "A \\setminus B = \\{x \\mid x \\in A \\land x \\notin B\\}",
       "estimatedSeconds": 110,
-      "spec": {
+      "specification": {
         "map": ["t.....", "..p..c", "uk.p..", "..kcu.", "......"],
         "crops": {
-          "k": { "kind": "kacang", "need": { "diff": ["A", "B"] } },
-          "c": { "kind": "cabai", "need": { "diff": ["B", "A"] } },
+          "k": { "kind": "kacang", "need": { "difference": ["A", "B"] } },
+          "c": { "kind": "cabai", "need": { "difference": ["B", "A"] } },
           "p": { "kind": "padi", "need": { "inter": ["A", "B"] } },
           "u": { "kind": "pura", "need": { "union": ["A", "B"] }, "dry": true }
         },
@@ -179,12 +179,12 @@
       "insight": "Operasi bisa disusun seperti hitungan: kurung dikerjakan dulu. $(A \\cup B) \\setminus C$ berarti gabungkan $A$ dan $B$, lalu buang semua yang kena $C$.",
       "formula": "(A \\cup B) \\setminus C = \\{x \\mid (x \\in A \\lor x \\in B) \\land x \\notin C\\}",
       "estimatedSeconds": 130,
-      "spec": {
+      "specification": {
         "map": [".j..k.", "..p..u", ".j..k.", "u.j..t", "t....."],
         "crops": {
           "p": { "kind": "padi", "need": { "inter": ["A", "B", "C"] } },
-          "j": { "kind": "jagung", "need": { "diff": [{ "union": ["A", "B"] }, "C"] } },
-          "k": { "kind": "kacang", "need": { "diff": ["C", { "union": ["A", "B"] }] } },
+          "j": { "kind": "jagung", "need": { "difference": [{ "union": ["A", "B"] }, "C"] } },
+          "k": { "kind": "kacang", "need": { "difference": ["C", { "union": ["A", "B"] }] } },
           "u": { "kind": "pura", "need": { "union": ["A", "B", "C"] }, "dry": true }
         },
         "sources": [
@@ -204,7 +204,7 @@
       "insight": "Untuk keluarga himpunan $\\mathcal{M}$, gabungan besar $\\bigcup \\mathcal{M}$ memuat setiap unsur yang termasuk ke paling sedikit satu anggota keluarga. Sama saja dengan $A \\cup B \\cup C \\cup D$.",
       "formula": "\\bigcup \\mathcal{M} = \\{x \\mid \\text{ada } S \\in \\mathcal{M} \\text{ dengan } x \\in S\\}",
       "estimatedSeconds": 130,
-      "spec": {
+      "specification": {
         "map": [".j..j.u", "j.jj.j.", ".jjujj.", ".j.jj.j", "u.j..j."],
         "crops": {
           "j": { "kind": "jagung", "need": { "union": "*" } },
@@ -230,7 +230,7 @@
       "insight": "Irisan besar $\\bigcap \\mathcal{M}$ hanya memuat unsur yang dimiliki semua anggota keluarga. Satu anggota saja yang tidak menjangkau sudah cukup untuk mengeluarkan petak itu.",
       "formula": "\\bigcap \\mathcal{M} = \\{x \\mid \\text{untuk setiap } S \\in \\mathcal{M},\\ x \\in S\\}",
       "estimatedSeconds": 120,
-      "spec": {
+      "specification": {
         "map": ["uj..j.u", ".......", "...p..j", "j...j..", ".jujuju"],
         "crops": {
           "p": { "kind": "padi", "need": { "inter": "*" } },
@@ -257,7 +257,7 @@
       "insight": "Keluarga berindeks $\\{A_i \\mid i \\in I\\}$ cukup ditulis lewat indeksnya. Mengganti $I$ langsung mengganti gabungan dan irisannya: membuka pintu memperluas $\\bigcup$ tetapi bisa mempersempit $\\bigcap$.",
       "formula": "\\bigcup_{i \\in I} A_i = \\bigcup \\{A_i \\mid i \\in I\\}, \\quad \\bigcap_{i \\in I} A_i = \\bigcap \\{A_i \\mid i \\in I\\}",
       "estimatedSeconds": 110,
-      "spec": {
+      "specification": {
         "map": ["u...j..", "......u", "..p....", "j......", "..j.u.."],
         "crops": {
           "p": { "kind": "padi", "need": { "inter": "*" } },
@@ -286,11 +286,11 @@
       "insight": "Gabungan, irisan, saling lepas, selisih, dan keluarga himpunan adalah satu bahasa: dengan beberapa simbol, kita bisa menyatakan dengan tepat petak mana yang harus basah dan mana yang harus kering.",
       "formula": "A \\cap B,\\ B \\setminus A,\\ B \\cap C = \\emptyset,\\ \\bigcup \\mathcal{M}",
       "estimatedSeconds": 170,
-      "spec": {
+      "specification": {
         "map": ["......j", "...p...", "j.p.kcu", ".jk....", "u...j.c", "..u..c."],
         "crops": {
           "p": { "kind": "padi", "need": { "inter": ["A", "B"] } },
-          "k": { "kind": "kacang", "need": { "diff": ["B", "A"] } },
+          "k": { "kind": "kacang", "need": { "difference": ["B", "A"] } },
           "c": { "kind": "cabai", "need": "C" },
           "j": { "kind": "jagung", "need": { "union": "*" } },
           "u": { "kind": "pura", "need": { "union": "*" }, "dry": true }

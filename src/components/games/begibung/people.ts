@@ -45,11 +45,12 @@ export function makeJamil(palette: GamePalette) {
   const peak = part(new THREE.ConeGeometry(0.04, 0.1, 6), gold, 1.18, 0.3);
   peak.position.z = 0.12;
   const sticks = new THREE.Group();
-  [-0.03, 0, 0.03].forEach((x) => {
+  const addCountingStick = (x: number) => {
     const mesh = part(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 4), "#e6d3a3", 0, 0.1);
     mesh.position.x = x;
     sticks.add(mesh);
-  });
+  };
+  [-0.03, 0, 0.03].forEach(addCountingStick);
   sticks.position.set(-0.24, 0.66, 0.08);
   group.add(sapuk, peak, sticks);
   return { group: shadowed(group), sticks };

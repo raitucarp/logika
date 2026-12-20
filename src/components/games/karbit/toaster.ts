@@ -23,7 +23,9 @@ interface ToasterNow {
   queue: Toast[];
 }
 
-export function createToaster(emit: (gameEvent: GameEvent) => void) {
+type EmitFunction = (gameEvent: GameEvent) => void;
+
+export function createToaster(emit: EmitFunction) {
   const now: ToasterNow = { toast: null, left: 0, next: 0, queue: [] };
 
   const show = (toast: Toast) => {

@@ -1,4 +1,4 @@
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 
 /**
  * Camera framing on the playable pieces (the whole boat with its mast and
@@ -9,20 +9,20 @@ import type { IsoStage } from "../engine";
  * sx = x, sy = SY·y − SZ·z (see `plan.ts`).
  */
 
-const S2 = Math.SQRT2;
-const S6 = Math.sqrt(6);
+const SQUARE_ROOT_OF_TWO = Math.SQRT2;
+const SQUARE_ROOT_OF_SIX = Math.sqrt(6);
 const HUD_SHARE = 0.16;
 export const MARGIN = 0.18;
 
 export interface ScreenBox {
-  readonly sx0: number;
-  readonly sx1: number;
-  readonly sy0: number;
-  readonly sy1: number;
+  readonly screenX0: number;
+  readonly screenX1: number;
+  readonly screenY0: number;
+  readonly screenY1: number;
 }
 
 /** Ground point (y = 0, world frame) shown at a screen offset of the site turned by 45°. */
-const groundAt = (sx: number, sy: number) => ({ x: (S2 * sx - S6 * sy) / 2, z: (-S2 * sx - S6 * sy) / 2 });
+const groundAt = (screenX: number, screenY: number) => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
 
 export const isTall = (width: number, height: number) => width > 0 && height > 0 && width / height < 1.1;
 
@@ -34,21 +34,21 @@ export interface View {
   /** CSS px per screen unit. */
   readonly ppu: number;
   /** Screen point shown at the canvas centre. */
-  readonly sx: number;
-  readonly sy: number;
+  readonly screenX: number;
+  readonly screenY: number;
 }
 
 /** The largest view that shows the box (with margin) between the bands, centred in the free area. */
 export function viewFor(box: ScreenBox, width: number, height: number): View {
-  const { sx1, sx0, sy1, sy0 } = box;
-  const b = bands(width, height);
-  const free = height - b.top - b.bottom;
-  const ppu = Math.min((width - 2 * b.side) / (sx1 - sx0 + 2 * MARGIN), free / (sy1 - sy0 + 2 * MARGIN));
-  return { ppu, sx: (sx0 + sx1) / 2, sy: (sy0 + sy1) / 2 + (b.top + free / 2 - height / 2) / ppu };
+  const { screenX1, screenX0, screenY1, screenY0 } = box;
+  const reservedBands = bands(width, height);
+  const free = height - reservedBands.top - reservedBands.bottom;
+  const ppu = Math.min((width - 2 * reservedBands.side) / (screenX1 - screenX0 + 2 * MARGIN), free / (screenY1 - screenY0 + 2 * MARGIN));
+  return { ppu, screenX: (screenX0 + screenX1) / 2, screenY: (screenY0 + screenY1) / 2 + (reservedBands.top + free / 2 - height / 2) / ppu };
 }
 
 /** Points the stage at a view; portrait canvases show 2.5·half units across (the stage widens them). */
-export function applyView(stage: IsoStage, view: View, width: number, height: number) {
-  const { sx, sy, ppu } = view;
-  stage.setView(groundAt(sx, sy), isTall(width, height) ? width / ppu / 2.5 : height / ppu / 2);
+export function applyView(stage: IsometricStage, view: View, width: number, height: number) {
+  const { screenX, screenY, ppu } = view;
+  stage.setView(groundAt(screenX, screenY), isTall(width, height) ? width / ppu / 2.5 : height / ppu / 2);
 }

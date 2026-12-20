@@ -34,11 +34,15 @@ function archCurve(spot: Spot, otherSpot: Spot, top: number, scale: number) {
 function loopCurve(spot: Spot, top: number, out: THREE.Vector3, scale: number) {
   const radius = 0.22 * scale;
   const point = new THREE.Vector3(spot.x, top + radius * 0.9, spot.z).addScaledVector(out, radius * 0.85);
-  const pts = Array.from({ length: 9 }, (_, index) => {
-    const t = -Math.PI / 2 + (index / 9) * Math.PI * 2;
-    return point.clone().addScaledVector(out, Math.cos(t) * radius).addScaledVector(UP, Math.sin(t) * radius);
-  });
-  return new THREE.CatmullRomCurve3(pts, true);
+  const createPoint = (_: unknown, index: number) => {
+    const angle = -Math.PI / 2 + (index / 9) * Math.PI * 2;
+    return point
+      .clone()
+      .addScaledVector(out, Math.cos(angle) * radius)
+      .addScaledVector(UP, Math.sin(angle) * radius);
+  };
+  const points = Array.from({ length: 9 }, createPoint);
+  return new THREE.CatmullRomCurve3(points, true);
 }
 
 /** Builds one thread (from peg spot a to b; `out` points away from the board centre for loops). */
@@ -69,5 +73,5 @@ export function makeThread(spot: Spot, otherSpot: Spot, isLoop: boolean, out: TH
     hit.userData.noFrame = true;
     group.add(pickable(hit, pick));
   }
-  return { group, mat: material };
+  return { group, material };
 }

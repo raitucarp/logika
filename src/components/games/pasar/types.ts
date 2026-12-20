@@ -14,7 +14,7 @@ export type Edge = [string, string];
 export const PROPS = ["reflexive", "irreflexive", "symmetric", "antisymmetric", "asymmetric", "transitive", "connected"] as const;
 export type Prop = (typeof PROPS)[number];
 
-export interface StallSpec {
+export interface StallSpecification {
   /** Single letter, also the in-world name, e.g. "a". */
   readonly id: string;
   readonly kind: TokenKind;
@@ -22,14 +22,14 @@ export interface StallSpec {
   readonly at: Tile;
 }
 
-export interface ContractSpec {
+export interface ContractSpecification {
   readonly merchant: string;
   /** Badges the relation must have (true) or must not have (false). */
   readonly badges: Partial<Record<Prop, boolean>>;
   /** Ribbons on the spool: the most player ribbons on the water at once. */
   readonly budget: number;
   /** Fewest ribbons that fulfil the contract (three stars need it). */
-  readonly par: number;
+  readonly targetRibbons: number;
   /** Gold guild ribbons that cannot be removed (not counted against the budget). */
   readonly fixed?: Edge[];
   /** Ribbons a previous merchant left on the water (removable, counted). */
@@ -46,12 +46,12 @@ export interface ContractSpec {
   readonly hint?: string;
 }
 
-export interface Spec {
+export interface Specification {
   /** Water basin `[cols, rows]`; stalls stand on its tiles. */
   readonly size: Tile;
-  readonly stalls: StallSpec[];
+  readonly stalls: StallSpecification[];
   /** Merchants come one after another with their contracts. */
-  readonly contracts: ContractSpec[];
+  readonly contracts: ContractSpecification[];
   /** Stamp ink: every failed inspection or wrong rejection costs one. */
   readonly checks: number;
   /** Show faint ribbons for the obligations of demanded badges. */
@@ -61,7 +61,7 @@ export interface Spec {
 }
 
 export type BadgeKind = "name" | "glyph" | "def" | "fail" | "deny";
-type BadgeKeys<K extends BadgeKind> = Record<`${K}${Capitalize<Prop>}`, string>;
+type BadgeKeys<Key extends BadgeKind> = Record<`${Key}${Capitalize<Prop>}`, string>;
 
 /** Per badge: in-world name, glyph, definition (hover), counter-example (missing) and denial (forbidden but present). */
 export type BadgeLabels = BadgeKeys<"name"> & BadgeKeys<"glyph"> & BadgeKeys<"def"> & BadgeKeys<"fail"> & BadgeKeys<"deny">;
@@ -99,8 +99,8 @@ export interface Labels extends BadgeLabels {
   readonly toastUndoEmpty: string;
   readonly toastPass: string;
   readonly toastExact: string;
-  readonly asymLoop: string;
-  readonly transLoop: string;
+  readonly asymmetricLoop: string;
+  readonly transitiveLoop: string;
   readonly rejectRight: string;
   readonly rejectWrong: string;
   readonly floatPass: string;

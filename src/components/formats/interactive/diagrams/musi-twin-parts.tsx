@@ -2,6 +2,8 @@ import React from "react";
 import { map, times } from "lodash-es";
 import { INK, NO_OUTLINE, washOf } from "./inks";
 
+type Index = 0 | 1 | 2;
+
 const WATER = washOf(INK.secondary, 18);
 
 const WOOD = washOf(INK.gold, 22);
@@ -15,29 +17,25 @@ export const RAFTS = { ulu: 48, ilir: 84 };
 
 /** Where the crates stand on a deck: two side by side, one on top. */
 export const CRATES = [
-  { dx: 7, up: 0 },
-  { dx: 10.2, up: 0 },
-  { dx: 8.6, up: 3 },
+  { deltaX: 7, up: 0 },
+  { deltaX: 10.2, up: 0 },
+  { deltaX: 8.6, up: 3 },
 ];
 
-const TXT_LABEL = { textAnchor: "middle", fontWeight: "bold", stroke: NO_OUTLINE } as const;
+const TEXT_LABEL = { textAnchor: "middle", fontWeight: "bold", stroke: NO_OUTLINE } as const;
 
-export function Txt({
-  x,
-  y,
-  v,
-  color = INK.soft,
-  size = 3.8,
-}: {
+interface TextProps {
   readonly x: number;
   readonly y: number;
-  readonly v: string;
+  readonly content: string;
   readonly color?: string;
   readonly size?: number;
-}) {
+}
+
+export function Text({ x, y, content, color = INK.soft, size = 3.8 }: TextProps) {
   return (
-    <text x={x} y={y} {...TXT_LABEL} fontSize={size} fill={color}>
-      {v}
+    <text x={x} y={y} {...TEXT_LABEL} fontSize={size} fill={color}>
+      {content}
     </text>
   );
 }
@@ -66,6 +64,10 @@ const KEDAI = {
   table: { d: "M12 41 H20 M13 41 V46 M19 41 V46", stroke: INK.soft, strokeWidth: "0.8" },
 } as const;
 
+const renderKedaiDot = ([x, y]: number[], index: Index) => (
+  <circle key={index} cx={x} cy={y} {...KEDAI.person} fill={[INK.soft, INK.secondary, INK.primary][index]} />
+);
+
 /** Step 1 · the coffee stall on the left bank: raised floor, lean-to roof, table, three people. */
 export function Kedai() {
   const kedaiDots = map(
@@ -74,7 +76,7 @@ export function Kedai() {
       [16, 37],
       [24, 39],
     ],
-    ([x, y], i) => <circle key={i} cx={x} cy={y} {...KEDAI.person} fill={[INK.soft, INK.secondary, INK.primary][i]} />,
+    renderKedaiDot
   );
   return (
     <>
@@ -93,18 +95,22 @@ const RAFT = {
   walls: { y: DECK - 9, width: 12, height: 9, fill: INK.surface, stroke: INK.soft, strokeWidth: "0.6" },
 } as const;
 
+interface RaftProps {
+  readonly x: number;
+  readonly who: "ulu" | "ilir";
+}
+
 /** Steps 2 and 3 · a raft house: bamboo circles (Ulu) or squared timber logs (Ilir) under the deck, a house with its roof. */
-export function Raft({ x, who }: { readonly x: number; readonly who: "ulu" | "ilir" }) {
-  const base =
-    who === "ulu"
-      ? times(5, (i) => {
-          const bambooCx = x - 10 + i * 5;
-          return <circle key={i} cx={bambooCx} {...RAFT.bamboo} />;
-        })
-      : times(5, (i) => {
-          const timberX = x - 11.5 + i * 4.8;
-          return <rect key={i} x={timberX} {...RAFT.timber} />;
-        });
+export function Raft({ x, who }: RaftProps) {
+  const renderBamboo = (index: number) => {
+    const bambooCenterX = x - 10 + index * 5;
+    return <circle key={index} cx={bambooCenterX} {...RAFT.bamboo} />;
+  };
+  const renderTimber = (index: number) => {
+    const timberX = x - 11.5 + index * 4.8;
+    return <rect key={index} x={timberX} {...RAFT.timber} />;
+  };
+  const base = who === "ulu" ? times(5, renderBamboo) : times(5, renderTimber);
   const raftFill = who === "ulu" ? INK.primary : INK.secondary;
   const deckPath = `M${x - 13} ${DECK} H${x + 13}`;
   const wallsX = x - 6;

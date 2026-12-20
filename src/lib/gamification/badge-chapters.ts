@@ -1,6 +1,7 @@
 /** Which chapters a part, the whole book or a learning path asks for, as badge rules and scopes count them. */
 import { map } from "lodash-es";
 import { CURRICULUM_NODES, LEARNING_PATHS, NODES_BY_PART, type CurriculumNode } from "@/lib/curriculum/graph";
+import type { LearningPath } from "@/lib/curriculum/graph-types";
 
 const NO_CHAPTERS: readonly string[] = [];
 const NO_NODES: readonly CurriculumNode[] = [];
@@ -22,6 +23,7 @@ export const allCoreChapters = (): readonly string[] => {
 };
 
 export const pathEntries = (pathId: string): readonly string[] => {
-  const learningPath = LEARNING_PATHS.find(({ id }) => id === pathId);
+  const isRequestedPath = ({ id }: LearningPath) => id === pathId;
+  const learningPath = LEARNING_PATHS.find(isRequestedPath);
   return learningPath?.chapters ?? NO_CHAPTERS;
 };

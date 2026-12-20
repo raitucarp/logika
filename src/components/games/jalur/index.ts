@@ -7,9 +7,10 @@ import { createInput } from "./input";
 import { createLayout } from "./layout";
 import { buildScene } from "./scene";
 import { createState } from "./state";
-import { fill } from "./text";
+import { fill } from "./seat-text";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./plan";
 
 /**
  * "Kursi Pacu Jalur": a seating-and-race game on the Kuantan river at Teluk
@@ -24,41 +25,47 @@ import type { Labels, Spec } from "./types";
  * stay empty and the answer is "kosong". Stars come from mistakes, slow
  * answers and the race time.
  */
-export const jalurGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const jalurGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels);
-  const state = createState(spec);
+  const scene = buildScene(stage, specification, labels);
+  const state = createState(specification);
   const holder: { view: ReturnType<typeof createView> | null } = { view: null };
-  const refresh = () => holder.view?.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive });
-  const boarding = createBoarding(spec, labels, state, flow, scene);
-  const view = createView(scene, spec, labels, boarding);
+  const refresh = () => holder.view?.synchronize(state);
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive });
+  const boarding = createBoarding(specification, labels, state, flow, scene);
+  const view = createView(scene, specification, labels, boarding);
   holder.view = view;
-  const calls = createCalls(spec, labels, state, flow, scene, boarding);
-  const input = createInput(stage, state, labels, { flow, boarding, calls, scene, onHover: () => view.syncMarkers(state) });
-  const layout = createLayout(stage, spec, labels, (plan) => {
-    const { W } = plan;
-    state.offset = Math.floor(state.offset / W) * W;
+  const calls = createCalls(specification, labels, state, flow, scene, boarding);
+  const onHover = () => view.synchronizeMarkers(state);
+  const input = createInput(stage, state, labels, { flow, boarding, calls, scene, onHover: onHover });
+  const placeLayout = (plan: Plan) => {
+    const { visibleSeats } = plan;
+    state.offset = Math.floor(state.offset / visibleSeats) * visibleSeats;
     scene.place(plan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, specification, labels, placeLayout);
 
   layout.fit();
   if (state.phase === "naik") {
-    flow.toast(spec.board?.say ?? fill(labels.introBoard, { n: spec.board?.rowers.length ?? 0 }), "info");
-    flow.sync();
+    flow.toast(
+      specification.board?.say ?? fill(labels.introBoard, { n: specification.board?.rowers.length ?? 0 }),
+      "info"
+    );
+    flow.synchronize();
   } else flow.openCall(0, `${labels.raceStart} `);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const updateFrame = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     flow.tick(deltaSeconds);
-    const lead = spec.race?.rival && state.phase !== "naik" ? state.rival - state.progress : null;
+    const lead = specification.race?.rival && state.phase !== "naik" ? state.rival - state.progress : null;
     scene.tick(deltaSeconds, elapsed, state.travel, state.beat, lead);
     view.tick(deltaSeconds, state, flow.life.stroke);
-  });
+  };
+
+  const stopTick = stage.onFrame(updateFrame);
 
   return {
     dispose: () => {

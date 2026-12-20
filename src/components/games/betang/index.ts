@@ -1,5 +1,5 @@
 import { createTweener } from "../engine";
-import type { GameContext, GameModule, IsoStage, StagePointer } from "../engine";
+import type { GameContext, GameModule, IsometricStage, StagePointer } from "../engine";
 import { createAnswer } from "./answer";
 import { createEdit } from "./edit";
 import { createFlow } from "./flow";
@@ -12,12 +12,12 @@ import { createRun } from "./run";
 import { buildScene } from "./scene";
 import { measure } from "./sprites";
 import { createState, type SessionState } from "./state";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 
 /** The canvas shape; a tall canvas stays tall a little past the line, so a resize hovering on it does not rebuild over and over. */
-const shapeNow = ({ canvas }: IsoStage, was: Shape | null = null) => {
-  const { clientWidth: w, clientHeight: h } = canvas;
-  return w > 0 && h > 0 ? shapeOf(w, h, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
+const shapeNow = ({ canvas }: IsometricStage, was: Shape | null = null) => {
+  const { clientWidth: width, clientHeight: height } = canvas;
+  return width > 0 && height > 0 ? shapeOf(width, height, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
 };
 
 interface Session {
@@ -28,13 +28,19 @@ interface Session {
 }
 
 /** One build of the betang (for one canvas shape) playing the shared session state; `fresh` is false after a rebuild. */
-function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>, state: SessionState, shape: Shape, isFresh: boolean): Session {
-  const { spec } = level;
+function startSession(
+  { stage, level, labels, emit }: GameContext<Specification, Labels>,
+  state: SessionState,
+  shape: Shape,
+  isFresh: boolean
+): Session {
+  const { specification } = level;
   const life = { isAlive: true };
-  const plan = bestPlan(spec, labels, shape, measure);
+  const plan = bestPlan(specification, labels, shape, measure);
   const tween = createTweener(stage);
   const scene = buildScene(stage, plan);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, alive: () => life.isAlive });
+  const isSessionAlive = () => life.isAlive;
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, alive: isSessionAlive });
   const answer = createAnswer(flow);
   const edit = createEdit(flow);
   const run = createRun(flow, answer);
@@ -44,12 +50,13 @@ function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>,
   framer.fit();
   if (isFresh) flow.openRound(0);
   else flow.resume();
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceFrame = (deltaSeconds: number, elapsed: number) => {
     framer.fit();
     flow.tick();
     scene.tick(deltaSeconds, elapsed);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceFrame);
 
   return {
     dispose: () => {
@@ -83,12 +90,12 @@ interface BetangGameHeld {
  * When the canvas changes shape the betang is laid out afresh around the
  * same session state: the program and the round in play stay.
  */
-export const betangGame: GameModule<Spec, Labels> = (game) => {
+export const betangGame: GameModule<Specification, Labels> = (game) => {
   const { stage, level } = game;
-  const state = createState(level.spec);
+  const state = createState(level.specification);
   const held: BetangGameHeld = { shape: shapeNow(stage), session: null };
   held.session = startSession(game, state, held.shape, true);
-  const stopWatch = stage.onFrame(() => {
+  const rebuildOnShapeChange = () => {
     const shape = shapeNow(stage, held.shape);
     if (shape === held.shape || held.session?.busy()) return;
     held.session?.dispose();
@@ -96,7 +103,8 @@ export const betangGame: GameModule<Spec, Labels> = (game) => {
     state.hover = null;
     held.shape = shape;
     held.session = startSession(game, state, shape, false);
-  });
+  };
+  const stopWatch = stage.onFrame(rebuildOnShapeChange);
 
   return {
     dispose: () => {

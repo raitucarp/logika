@@ -1,16 +1,16 @@
 /** Wording + data for the bespoke labs of the "gelanggang-dan-medan" topic (quest "Uji Laik Sandeq Mandar"). */
 
-import type { FldProofConfig } from "./ordered-fields-lab-proof";
-import type { FldBeachConfig } from "./ordered-fields-lab-beach";
+import type { FieldProofConfiguration } from "./ordered-fields-lab-proof";
+import type { FieldBeachConfiguration } from "./ordered-fields-lab-beach";
 
-export type { FldProofConfig, FldProofId, FldProofLine, FldProofWords, FldSqrtStart, FldSqrtWords } from "./ordered-fields-lab-proof";
-export type { FldBeachConfig, FldConclusions, FldStageVerdicts } from "./ordered-fields-lab-beach";
+export type { FieldProofConfiguration, FieldProofId, FieldProofLine, FieldProofWords, FieldSquareRootStart, FieldSquareRootWords } from "./ordered-fields-lab-proof";
+export type { FieldBeachConfiguration, FieldConclusions, FieldStageVerdicts } from "./ordered-fields-lab-beach";
 
 /**
  * The thirteen lines of Indah's checklist: eight of a commutative ring, the total order and its two laws (an
  * ordered ring), the multiplicative inverse (an ordered field), and the Completeness Property.
  */
-export type FldLawId =
+export type FieldLawId =
   | "assocAdd"
   | "assocMul"
   | "commAdd"
@@ -26,11 +26,11 @@ export type FldLawId =
   | "complete";
 
 /** The number systems brought to the inspection (the two clocks are extras, beyond the source). */
-export type FldSystemId = "nat" | "int" | "rat" | "even" | "mod5" | "mod6";
+export type FieldSystemId = "nat" | "int" | "rat" | "even" | "mod5" | "mod6";
 
 /** One check on Indah's list. */
-export interface FldLawWords {
-  id: FldLawId;
+export interface FieldLawWords {
+  id: FieldLawId;
   /** Short tag painted on the flag (plain text, a few characters). */
   code: string;
   name: string;
@@ -43,13 +43,13 @@ export interface FldLawWords {
 }
 
 /** Why a member has no partner anywhere in a system (for the existence laws), as exact as a proof. */
-export interface FldReason {
-  law: FldLawId;
+export interface FieldReason {
+  law: FieldLawId;
   text: string;
 }
 
-export interface FldSystemWords {
-  id: FldSystemId;
+export interface FieldSystemWords {
+  id: FieldSystemId;
   /** Button label (may hold inline `$…$`). */
   label: string;
   /** The system's name inside sentences (may hold inline `$…$`). */
@@ -57,11 +57,11 @@ export interface FldSystemWords {
   /** Marked as an extra beyond the source. */
   extra: boolean;
   note: string;
-  reasons: FldReason[];
+  reasons: FieldReason[];
 }
 
 /** The verdict headlines of one check. */
-export interface FldVerdictWords {
+export interface FieldVerdictWords {
   fail: string;
   none: string;
   proved: string;
@@ -69,7 +69,7 @@ export interface FldVerdictWords {
 }
 
 /** Lab 1 · Indah's inspection board: one system, one law, a window of members searched for a counterexample. */
-export interface FldBoardConfig {
+export interface FieldBoardConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -83,7 +83,7 @@ export interface FldBoardConfig {
   windowLabel: string;
   /** Slot `{{n}}`: how many cases were checked. */
   countLine: string;
-  verdicts: FldVerdictWords;
+  verdicts: FieldVerdictWords;
   failIntro: string;
   windowLine: string;
   /** Slot `{{m}}`: how many members the whole system has. */
@@ -108,10 +108,10 @@ export interface FldBoardConfig {
   argueLine: string;
 }
 
-export interface OrderedFieldsLabConfig {
-  laws: FldLawWords[];
-  systems: FldSystemWords[];
-  board: FldBoardConfig;
-  proof: FldProofConfig;
-  beach: FldBeachConfig;
+export interface OrderedFieldsLabConfiguration {
+  laws: FieldLawWords[];
+  systems: FieldSystemWords[];
+  board: FieldBoardConfiguration;
+  proof: FieldProofConfiguration;
+  beach: FieldBeachConfiguration;
 }

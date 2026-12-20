@@ -2,18 +2,18 @@ import { includes } from "lodash-es";
 import { burst, floatText } from "../engine";
 import { gateVerdict } from "./rules";
 import { fill, itemName, verdictText } from "./text";
-import { above, emitHud, mistake, setBag, toast, win, type Ctx } from "./play-core";
-import type { Coord, ItemKey } from "./types";
+import { above, emitHud, mistake, setBag, toast, win, type Context } from "./play-core";
+import type { Coordinate, ItemKey } from "./types";
 import type { GateState } from "./world";
 
 /** Can the pilgrim stand here right now? (Closed gates must be tested first.) */
-export const canStand = ({ world }: Ctx, coord: Coord) => {
-  const gate = world.gateAt(coord);
-  return !world.grid.isSolid(coord) && (!gate || gate.isOpen);
+export const canStand = ({ world }: Context, coordinate: Coordinate) => {
+  const gate = world.gateAt(coordinate);
+  return !world.grid.isSolid(coordinate) && (!gate || gate.isOpen);
 };
 
 /** Put a relic into the bag unless the bag already holds it (sets have no twins). */
-export function gain(context: Ctx, key: ItemKey, at: Coord) {
+export function gain(context: Context, key: ItemKey, at: Coordinate) {
   const { stage, labels, state } = context;
   if (includes(state.bag, key)) {
     floatText(stage, above(at, 1.9), fill(labels.alreadyHave, { x: itemName(labels, key) }), stage.palette.inkSoft);
@@ -25,7 +25,7 @@ export function gain(context: Ctx, key: ItemKey, at: Coord) {
 }
 
 /** Test the bag against a closed gate; open it or explain the refusal. */
-async function passGate(context: Ctx, gate: GateState) {
+async function passGate(context: Context, gate: GateState) {
   const { rule, set } = gate;
   const { state, labels, stage, tween, avatar } = context;
   const verdict = gateVerdict(rule, state.bag, set);
@@ -45,21 +45,21 @@ async function passGate(context: Ctx, gate: GateState) {
 }
 
 /** Things that happen on arrival: pick up relics, draw from springs, exit. */
-function arrive(context: Ctx) {
+function arrive(context: Context) {
   const { world, state, labels } = context;
-  const { pos } = state;
-  const item = world.floorAt(pos);
-  if (item && !item.isDropped && !includes(state.bag, item.key)) world.takeFloor(pos);
-  if (item && !item.isDropped) gain(context, item.key, pos);
-  const spring = world.springAt(pos);
-  if (spring) gain(context, spring, pos);
-  if (world.grid.at(pos) !== "X") return;
+  const { position } = state;
+  const item = world.floorAt(position);
+  if (item && !item.isDropped && !includes(state.bag, item.key)) world.takeFloor(position);
+  if (item && !item.isDropped) gain(context, item.key, position);
+  const spring = world.springAt(position);
+  if (spring) gain(context, spring, position);
+  if (world.grid.at(position) !== "X") return;
   if (state.isExitOpen) win(context);
   else toast(context, labels.exitClosed, "info");
 }
 
 /** One step onto an adjacent tile. Resolves `true` if the pilgrim moved. */
-export async function tryStep(context: Ctx, target: Coord): Promise<boolean> {
+export async function tryStep(context: Context, target: Coordinate): Promise<boolean> {
   const { state, world, avatar } = context;
   if (state.isDone || state.isBusy || world.grid.isSolid(target)) return false;
   const gate = world.gateAt(target);
@@ -68,7 +68,7 @@ export async function tryStep(context: Ctx, target: Coord): Promise<boolean> {
   if (hasPassed && !state.isDone) {
     state.moves += 1;
     await avatar.move(target);
-    state.pos = target;
+    state.position = target;
     arrive(context);
   }
   state.isBusy = false;

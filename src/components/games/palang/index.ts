@@ -8,7 +8,8 @@ import { createLayout, plaqueCount } from "./layout";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./plan";
 
 /**
  * "Daftar Undangan Palang Pintu": a social deduction puzzle in a Betawi
@@ -24,31 +25,35 @@ import type { Labels, Spec } from "./types";
  * list its own house with D = {g(B) | g(B) ∉ B}, and end on a riddle that
  * echoes Russell. Stars come from mistakes, guesses and extra seals.
  */
-export const palangGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const palangGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const tween = createTweener(stage);
-  const scene = buildScene(stage, labels, plaqueCount(spec));
-  const state = createState(spec);
-  const view = createView(spec, labels, scene);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.isAlive });
-  const actions = createActions(spec, labels, state, flow, scene);
-  const cards = createCards(spec, labels, state, flow, scene);
-  const input = createInput(stage, spec, state, actions, cards, () => view.syncMarkers(state));
-  const layout = createLayout(stage, spec, labels, (plan) => {
+  const scene = buildScene(stage, labels, plaqueCount(specification));
+  const state = createState(specification);
+  const view = createView(specification, labels, scene);
+  const refresh = () => view.synchronize(state);
+  const isSessionAlive = () => life.isAlive;
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive: isSessionAlive });
+  const actions = createActions(specification, labels, state, flow, scene);
+  const cards = createCards(specification, labels, state, flow, scene);
+  const refreshMarkers = () => view.synchronizeMarkers(state);
+  const input = createInput(stage, specification, state, actions, cards, refreshMarkers);
+  const placeYardPlan = (plan: Plan) => {
     scene.place(plan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, specification, labels, placeYardPlan);
 
   layout.fit();
   flow.openStep(0);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceYardFrame = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     scene.tick(elapsed);
     view.tick(deltaSeconds, state);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceYardFrame);
 
   return {
     dispose: () => {

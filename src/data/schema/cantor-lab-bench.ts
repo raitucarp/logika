@@ -1,29 +1,29 @@
 /** Lab 2 of "teorema-cantor": Babe Sanip's bench for comparing sizes, and Bang Jali's riddle of one house per list. */
 
 /** One member of a set on the bench. */
-export interface CntMember {
+export interface CountMember {
   /** Short mark drawn in its dot (at most 3 characters), unique inside its own set. */
   id: string;
   /** Everyday name written beside the dot. */
   name: string;
 }
 
-export interface CntArrow {
+export interface CountArrow {
   from: string;
   to: string;
 }
 
 /** Two sets A and B to compare, with the arrows the bench starts with. */
-export interface CntPairPreset {
+export interface CountPairPreset {
   id: string;
   /** Chip label (may hold inline `$…$`). */
   label: string;
   /** Names over the two ovals. */
-  aLabel: string;
-  bLabel: string;
-  a: CntMember[];
-  b: CntMember[];
-  arrows: CntArrow[];
+  firstSetLabel: string;
+  secondSetLabel: string;
+  firstSet: CountMember[];
+  secondSet: CountMember[];
+  arrows: CountArrow[];
   /**
    * For infinite sets only the first members are drawn and the arrows are fixed (they follow a rule); the
    * verdict is told here rather than computed.
@@ -32,11 +32,11 @@ export interface CntPairPreset {
 }
 
 /** The comparing side of the bench: draw an injection A → B, read ⪯, ≺ and whether ⪯ turns round. */
-export interface CntCompareConfig {
+export interface CountCompareConfiguration {
   modeLabel: string;
   hint: string;
   presetsLabel: string;
-  presets: CntPairPreset[];
+  presets: CountPairPreset[];
   clearLabel: string;
   swapLabel: string;
   pickHint: string;
@@ -59,25 +59,25 @@ export interface CntCompareConfig {
 }
 
 /** One list handed to a house: the houses on the list (ids) and the house that keeps it. */
-export interface CntKeeper {
+export interface CountKeeper {
   list: string[];
   house: string;
 }
 
 /** A ready-made handing out of every list of a lane of n houses (lists left out go to the first house). */
-export interface CntTrapExample {
-  n: number;
-  keepers: CntKeeper[];
+export interface CountTrapExample {
+  houseCount: number;
+  keepers: CountKeeper[];
 }
 
 /** The problem of the section: try to give every guest list its own house, g : ℘(A) → A injective, and watch D trap it. */
-export interface CntTrapConfig {
+export interface CountTrapConfiguration {
   modeLabel: string;
   hint: string;
   /** How many houses, e.g. [2, 3]. */
   sizes: number[];
   /** The handing out each size starts with (sizes without one start with list B going to house B mod n). */
-  examples: CntTrapExample[];
+  examples: CountTrapExample[];
   /** Slot `{{n}}`. */
   sizeLabel: string;
   /** Slot `{{list}}`: label of the house picker of a list. */
@@ -88,9 +88,9 @@ export interface CntTrapConfig {
   /** Slots `{{lists}}`, `{{n}}`: how many lists and how many houses. */
   countLine: string;
   /** Slot `{{d}}` (TeX): D = {g(B) | B ⊆ A, g(B) ∉ B}. */
-  dLine: string;
+  trapSetLine: string;
   /** Slots `{{x}}`, `{{list}}` (TeX): why house x is in D (it holds list B without being on it). */
-  dReason: string;
+  trapSetReason: string;
   /** Slots `{{x}}`, `{{d}}` (TeX): the house that holds D, x = g(D). */
   xLine: string;
   /** Slots `{{x}}`, `{{d}}` (TeX): if x ∉ D, then D itself would put x in D, so x ∈ D. */
@@ -99,14 +99,14 @@ export interface CntTrapConfig {
   clashLine: string;
   conclusion: string;
   /** Tag on the list D and on the clashing list B. */
-  dTag: string;
+  trapSetTag: string;
   clashTag: string;
 }
 
-export interface CntBenchConfig {
+export interface CountBenchConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
-  compare: CntCompareConfig;
-  trap: CntTrapConfig;
+  compare: CountCompareConfiguration;
+  trap: CountTrapConfiguration;
 }

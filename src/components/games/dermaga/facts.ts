@@ -1,4 +1,4 @@
-import { every, range, sum } from "lodash-es";
+import { constant, every, range, sum } from "lodash-es";
 import { match } from "ts-pattern";
 import type { NumberTest } from "./types";
 
@@ -20,23 +20,37 @@ export const ITEM_TAGS: Record<string, readonly string[]> = {
   mangga: ["buah", "kuning"],
 };
 
-const properDivisorSum = (n: number) => sum(range(1, n).filter((d) => n % d === 0));
+const properDivisorSum = (number: number) => {
+  const isDivisor = (index: number) => number % index === 0;
+  return sum(range(1, number).filter(isDivisor));
+};
 
-const isPrime = (n: number) => n > 1 && every(range(2, Math.floor(Math.sqrt(n)) + 1), (d) => n % d !== 0);
+const isPrime = (number: number) => {
+  const isNotZero = (index: number) => number % index !== 0;
+  return number > 1 && every(range(2, Math.floor(Math.sqrt(number)) + 1), isNotZero);
+};
 
 /** Does the whole number `n` have the property? */
-export const passesNumberTest = (test: NumberTest, n: number): boolean =>
-  match(test)
-    .with("sempurna", () => n > 0 && properDivisorSum(n) === n)
-    .with("genap", () => n % 2 === 0)
-    .with("ganjil", () => Math.abs(n % 2) === 1)
-    .with("prima", () => isPrime(n))
-    .with("semua", () => true)
+export const passesNumberTest = (test: NumberTest, number: number): boolean => {
+  const whenSempurna = () => number > 0 && properDivisorSum(number) === number;
+  const whenGanjil = () => Math.abs(number % 2) === 1;
+  const whenPrima = () => isPrime(number);
+  return match(test)
+    .with("sempurna", whenSempurna)
+    .with("genap", constant(number % 2 === 0))
+    .with("ganjil", whenGanjil)
+    .with("prima", whenPrima)
+    .with("semua", constant(true))
     .exhaustive();
+};
 
 /** Whole numbers between `min` and `max` (inclusive) with the property. */
-export const numbersWith = (test: NumberTest, min: number, max: number): number[] =>
-  range(min, max + 1).filter((n) => passesNumberTest(test, n));
+export const numbersWith = (test: NumberTest, min: number, max: number): number[] => {
+  const passesTest = (index: number) => passesNumberTest(test, index);
+  return range(min, max + 1).filter(passesTest);
+};
 
-export const hasTags = (item: string, tags: readonly string[]) =>
-  every(tags, (tag) => (ITEM_TAGS[item] ?? []).includes(tag));
+export const hasTags = (item: string, tags: readonly string[]) => {
+  const isItemTag = (tag: string) => (ITEM_TAGS[item] ?? []).includes(tag);
+  return every(tags, isItemTag);
+};

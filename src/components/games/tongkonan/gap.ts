@@ -1,6 +1,6 @@
 import { filter, maxBy, minBy } from "lodash-es";
-import { cmp, isBelow, parseFrac, point, simplestBetween, valueOf, type Frac, type GapPoint } from "./frac";
-import type { SetSpec } from "./types";
+import { compare, isBelow, parseFraction, point, simplestBetween, valueOf, type Fraction, type GapPoint } from "./fraction";
+import type { SetSpecification } from "./types";
 
 /**
  * Pure rules of the ruler. A mark below the gap point belongs to the set
@@ -13,44 +13,50 @@ import type { SetSpec } from "./types";
  * for an upper bound.
  */
 
-export const gapOf = (set: SetSpec): GapPoint => (set.kind === "root2" ? { kind: "root2" } : point(parseFrac(set.bound)));
+export const gapOf = (set: SetSpecification): GapPoint => (set.kind === "root2" ? { kind: "root2" } : point(parseFraction(set.bound)));
 
 /** Is the mark in the set (below the gap point)? */
-export const isMember = (gapPoint: GapPoint, id: string) => isBelow(gapPoint, parseFrac(id));
+export const isMember = (gapPoint: GapPoint, id: string) => isBelow(gapPoint, parseFraction(id));
 
 /** A smaller upper bound than the flag, or null when the flag is already the least. */
-export function beat(gapPoint: GapPoint, flag: string): Frac | null {
-  const fraction = parseFrac(flag);
-  if (gapPoint.kind === "frac") return cmp(fraction, gapPoint.at) > 0 ? gapPoint.at : null;
+export function beat(gapPoint: GapPoint, flag: string): Fraction | null {
+  const fraction = parseFraction(flag);
+  if (gapPoint.kind === "frac") return compare(fraction, gapPoint.at) > 0 ? gapPoint.at : null;
   return simplestBetween(gapPoint, point(fraction));
 }
 
+const readValue = (id: string) => valueOf(parseFraction(id));
+
 /** The simplest member above the highest known member. */
-export function decoy(gapPoint: GapPoint, known: string[]): Frac | null {
-  const top = maxBy(filter(known, (id) => isMember(gapPoint, id)), (id) => valueOf(parseFrac(id)));
-  return top === undefined ? null : simplestBetween(point(parseFrac(top)), gapPoint);
+export function decoy(gapPoint: GapPoint, known: string[]): Fraction | null {
+  const isMemberGapPoint = (id: string) => isMember(gapPoint, id);
+  const top = maxBy(filter(known, isMemberGapPoint), readValue);
+  return top === undefined ? null : simplestBetween(point(parseFraction(top)), gapPoint);
 }
 
 /** Upper bounds among the marks that are smaller than the flag (the flag was not the least visible one). */
 export function smallerBound(gapPoint: GapPoint, flag: string, marks: string[]): string | null {
-  const fraction = parseFrac(flag);
-  const lower = filter(marks, (id) => !isMember(gapPoint, id) && cmp(parseFrac(id), fraction) < 0);
-  return minBy(lower, (id) => valueOf(parseFrac(id))) ?? null;
+  const fraction = parseFraction(flag);
+  const isSmallerBound = (id: string) => !isMember(gapPoint, id) && compare(parseFraction(id), fraction) < 0;
+  const lower = filter(marks, isSmallerBound);
+  return minBy(lower, readValue) ?? null;
 }
 
 /** The ruler window after a round: the decoy at the left edge, the old flag near the right. */
-export function zoomWindow(lo: number, hi: number) {
-  const span = hi - lo;
-  return { lo: lo - 0.08 * span, hi: hi + 0.12 * span };
+export function zoomWindow(low: number, high: number) {
+  const span = high - low;
+  return { low: low - 0.08 * span, high: high + 0.12 * span };
 }
 
 /** The highest member mark and the lowest upper-bound mark among the marks (the two sides of the gap). */
 export function gapSides(gapPoint: GapPoint, marks: string[]) {
-  const below = filter(marks, (id) => isMember(gapPoint, id));
-  const above = filter(marks, (id) => !isMember(gapPoint, id));
+  const isMemberGapPoint = (id: string) => isMember(gapPoint, id);
+  const below = filter(marks, isMemberGapPoint);
+  const isNotMemberGapPoint = (id: string) => !isMember(gapPoint, id);
+  const above = filter(marks, isNotMemberGapPoint);
   return {
-    below: maxBy(below, (id) => valueOf(parseFrac(id))) ?? null,
-    above: minBy(above, (id) => valueOf(parseFrac(id))) ?? null,
+    below: maxBy(below, readValue) ?? null,
+    above: minBy(above, readValue) ?? null,
   };
 }
 

@@ -1,4 +1,0 @@
-import type { PBRTextureSet } from "./types";
-
-/** A texture set without its roughness: the colour and the relief, for a surface of one even sheen. */
-export const grainOf = ({ map, bumpMap }: PBRTextureSet) => ({ map, bumpMap });

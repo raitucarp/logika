@@ -8,16 +8,21 @@ export function useZigPlay(max: number, initial: number, tick = 420) {
   const [steps, setRaw] = useState(clamp(initial, 0, max));
   const [isPlaying, setPlaying] = useState(false);
   const isRunning = isPlaying && steps < max;
-
-  useEffect(() => {
+  const startAutomaticSteps = () => {
     if (!isRunning) return;
-    const id = window.setInterval(() => setRaw((s) => Math.min(max, s + 1)), tick);
+    const updateInterval = () => {
+      const updateRaw = (current: number) => Math.min(max, current + 1);
+      return setRaw(updateRaw);
+    };
+    const id = window.setInterval(updateInterval, tick);
     return () => window.clearInterval(id);
-  }, [isRunning, max, tick]);
+  };
 
-  const setSteps = (v: number) => {
+  useEffect(startAutomaticSteps, [isRunning, max, tick]);
+
+  const setSteps = (nextSteps: number) => {
     setPlaying(false);
-    setRaw(clamp(v, 0, max));
+    setRaw(clamp(nextSteps, 0, max));
   };
   const toggle = () => {
     if (!isRunning && steps >= max) setRaw(0);

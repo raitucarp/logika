@@ -1,5 +1,5 @@
 import { map, max, range, sortBy } from "lodash-es";
-import { parseFrac, valueOf } from "./frac";
+import { parseFraction, valueOf } from "./fraction";
 import type { RulerWindow } from "./rounds";
 
 /**
@@ -11,13 +11,24 @@ import type { RulerWindow } from "./rounds";
 export const HIT = 0.75;
 const GAP = 0.18;
 
-export function windowNeed(win: RulerWindow, width: (id: string) => number, k: number) {
-  const span = win.hi - win.lo;
-  const sorted = sortBy(win.marks, (id) => valueOf(parseFrac(id)));
-  const vs = map(sorted, (id) => valueOf(parseFrac(id)));
-  const near = map(range(sorted.length - 1), (index) => (HIT * span) / Math.max(1e-12, vs[index + 1] - vs[index]));
-  const rows = map(range(sorted.length - 2), (index) => (((width(sorted[index]) + width(sorted[index + 2])) * k) / 2 + GAP) * span / Math.max(1e-12, vs[index + 2] - vs[index]));
+const readValue = (id: string) => valueOf(parseFraction(id));
+
+type WidthFunction = (id: string) => number;
+
+export function windowNeed(win: RulerWindow, width: WidthFunction, textScale: number) {
+  const span = win.high - win.low;
+  const sorted = sortBy(win.marks, readValue);
+  const versus = map(sorted, readValue);
+  const measureGapNeed = (index: number) => (HIT * span) / Math.max(1e-12, versus[index + 1] - versus[index]);
+  const near = map(range(sorted.length - 1), measureGapNeed);
+  const createRow = (index: number) =>
+    ((((width(sorted[index]) + width(sorted[index + 2])) * textScale) / 2 + GAP) * span) /
+    Math.max(1e-12, versus[index + 2] - versus[index]);
+  const rows = map(range(sorted.length - 2), createRow);
   return max([...near, ...rows, 0]) ?? 0;
 }
 
-export const rulerNeed = (windows: RulerWindow[], width: (id: string) => number, k: number) => max(map(windows, (rulerWindow) => windowNeed(rulerWindow, width, k))) ?? 0;
+export const rulerNeed = (windows: RulerWindow[], width: WidthFunction, textScale: number) => {
+  const measureWindowNeed = (rulerWindow: RulerWindow) => windowNeed(rulerWindow, width, textScale);
+  return max(map(windows, measureWindowNeed)) ?? 0;
+};

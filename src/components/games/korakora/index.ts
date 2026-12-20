@@ -11,7 +11,8 @@ import { buildScene } from "./scene";
 import { totalSlots } from "./slots";
 import { createState } from "./state";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./plan";
 
 /**
  * "Kora-Kora Ternate Tidore": a fleet-and-berth strategy game in the strait
@@ -26,35 +27,50 @@ import type { Labels, Spec } from "./types";
  * shows a side that no rule can serve, and a bonus walks the chains that turn
  * two injections into a bijection. Stars come from mistakes and wasted moves.
  */
-export const korakoraGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const korakoraGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels);
-  const state = createState(spec);
-  const view = createView(spec, labels, scene);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive });
-  const berthing = createBerthing(spec, labels, state, flow, scene, tween);
-  const ruling = createRuling(spec, labels, state, flow, tween);
-  const judging = createJudging(spec, labels, state, flow);
-  const width = () => scene.layer.plan?.W ?? 5;
+  const scene = buildScene(stage, specification, labels);
+  const state = createState(specification);
+  const view = createView(specification, labels, scene);
+  const refresh = () => view.synchronize(state);
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive });
+  const berthing = createBerthing(specification, labels, state, flow, scene, tween);
+  const ruling = createRuling(specification, labels, state, flow, tween);
+  const judging = createJudging(specification, labels, state, flow);
+  const width = () => scene.layer.plan?.visibleSlots ?? 5;
   const plaqueIds = () => map(scene.layer.plaques?.plaques ?? [], "id");
-  const input = createInput({ stage, spec, labels, state, flow, berthing, ruling, judging, width, plaqueIds, onHover: () => view.syncMarkers(state) });
-  const layout = createLayout(stage, spec, labels, (plan) => {
-    state.offset = Math.max(0, Math.min(state.offset, totalSlots(spec) - plan.W));
+  const onHover = () => view.synchronizeMarkers(state);
+  const input = createInput({
+    stage,
+    specification,
+    labels,
+    state,
+    flow,
+    berthing,
+    ruling,
+    judging,
+    width,
+    plaqueIds,
+    onHover: onHover,
+  });
+  const placeStraitPlan = (plan: Plan) => {
+    state.offset = Math.max(0, Math.min(state.offset, totalSlots(specification) - plan.visibleSlots));
     scene.place(plan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, specification, labels, placeStraitPlan);
 
   layout.fit();
   flow.openStep(0);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceStraitFrame = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     scene.tick(deltaSeconds, elapsed);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceStraitFrame);
 
   return {
     dispose: () => {

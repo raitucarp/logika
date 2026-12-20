@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { zipObject } from "lodash-es";
+import { constant, zipObject } from "lodash-es";
 import { match } from "ts-pattern";
 import { GRAPH, arcMid, nodePositions } from "@/components/formats/labs/prop-graph-geometry";
 import { TONE_HEX } from "./prop-scene-kit-parts";
@@ -10,19 +10,26 @@ import { TONE_HEX } from "./prop-scene-kit-parts";
 export function arrowMidIn(ids: string[], from: string, to: string, left: number, top: number, width: number) {
   const at = zipObject(ids, nodePositions(ids.length));
   const mid = arcMid(at[from], at[to]);
-  const k = width / GRAPH.width;
-  return { cx: left + mid.x * k, cy: top + mid.y * k };
+  const scale = width / GRAPH.width;
+  return { cx: left + mid.x * scale, cy: top + mid.y * scale };
 }
 
 const CROSS_CROSS_LINES = { stroke: TONE_HEX.coral, strokeWidth: "5", strokeLinecap: "round" } as const;
 
+interface CrossProps {
+  readonly centerX: number;
+  readonly centerY: number;
+  readonly progress: number;
+}
+
 /** A red cross drawn over a forbidden arrow. */
-export function Cross({ cx, cy, p }: { readonly cx: number; readonly cy: number; readonly p: number }) {
-  const s = 14 * p;
-  return match(p > 0)
-    .with(true, () => {
-      const crossLinesPath = `M${cx - s} ${cy - s} L${cx + s} ${cy + s} M${cx + s} ${cy - s} L${cx - s} ${cy + s}`;
-      return <path d={crossLinesPath} {...CROSS_CROSS_LINES} />;
-    })
-    .otherwise(() => null);
+export function Cross({ centerX, centerY, progress }: CrossProps) {
+  const armLength = 14 * progress;
+  const whenCrossVisible = () => {
+    const crossLinesPath = `M${centerX - armLength} ${centerY - armLength} L${centerX + armLength} ${centerY + armLength} M${centerX + armLength} ${centerY - armLength} L${centerX - armLength} ${centerY + armLength}`;
+    return <path d={crossLinesPath} {...CROSS_CROSS_LINES} />;
+  };
+  return match(progress > 0)
+    .with(true, whenCrossVisible)
+    .otherwise(constant(null));
 }

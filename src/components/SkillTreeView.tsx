@@ -12,21 +12,21 @@ import { surface, text } from "@/components/ui/recipes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { trackActivity } from "@/lib/analytics/activity";
 import { useConsent } from "@/lib/analytics/hooks";
-import { cn } from "@/lib/utils";
+import { joinClassNames } from "@/lib/class-names";
 import { ConsentChoice } from "./privacy/ConsentChoice";
 import { RankBanner } from "./profile/RankBanner";
 import { BadgesGallery } from "./profile/BadgesGallery";
-import { skillTreeView as s } from "./SkillTreeView.styles";
+import { skillTreeView as skillTreeViewStyles } from "./SkillTreeView.styles";
 
 const { view } = skilltreeCopy;
 const { backupTitle, backupDescription, exportLabel, importLabel, importSuccess, importError } = view;
 const BACKUP_FILE_PREFIX = "logika-progres-";
-const ISO_DATE_LENGTH = 10;
+const ISOMETRIC_DATE_LENGTH = 10;
 const JSON_BLOB_OPTIONS = { type: "application/json" };
 const CLASS_NAMES = {
-  root: cn(GAMIFIED, "space-y-10"),
+  root: joinClassNames(GAMIFIED, "space-y-10"),
   tree: surface({ padding: "md" }),
-  backup: surface({ variant: "inset", padding: "base", className: s.backup() }),
+  backup: surface({ variant: "inset", padding: "base", className: skillTreeViewStyles.backup() }),
   backupTitle: "font-display text-lg font-bold",
   backupDescription: text({ size: "sm", leading: "none", className: "mt-1" }),
   backupActions: "flex shrink-0 items-center gap-2.5",
@@ -42,10 +42,10 @@ async function downloadBackup() {
   const backupJson = await exportProgressJson();
   const backupBlob = new Blob([backupJson], JSON_BLOB_OPTIONS);
   const backupUrl = URL.createObjectURL(backupBlob);
-  const todayIso = new Date().toISOString().slice(0, ISO_DATE_LENGTH);
+  const todayIsometric = new Date().toISOString().slice(0, ISOMETRIC_DATE_LENGTH);
   const downloadLink = document.createElement("a");
   downloadLink.href = backupUrl;
-  downloadLink.download = `${BACKUP_FILE_PREFIX}${todayIso}.json`;
+  downloadLink.download = `${BACKUP_FILE_PREFIX}${todayIsometric}.json`;
   downloadLink.click();
   URL.revokeObjectURL(backupUrl);
 }
@@ -71,8 +71,12 @@ function useBackupImport() {
   return { importStatus, handleImport };
 }
 
+interface ImportStatusLineProps {
+  readonly importStatus: string;
+}
+
 /** The result of the last restore, once there is one. */
-function ImportStatusLine({ importStatus }: { readonly importStatus: string }) {
+function ImportStatusLine({ importStatus }: ImportStatusLineProps) {
   if (!importStatus) return null;
   return <p className={CLASS_NAMES.importStatus}>{importStatus}</p>;
 }
@@ -91,7 +95,7 @@ function BackupPanel() {
         <AlmanacButton {...EXPORT_BUTTON} onClick={downloadBackup}>
           <PiDownloadSimpleBold className={ICON_SIZES.sm} /> {exportLabel}
         </AlmanacButton>
-        <label className={s.importLabel()}>
+        <label className={skillTreeViewStyles.importLabel()}>
           <PiUploadSimpleBold className={ICON_SIZES.sm} /> {importLabel}
           <input {...IMPORT_INPUT} onChange={handleImport} />
         </label>

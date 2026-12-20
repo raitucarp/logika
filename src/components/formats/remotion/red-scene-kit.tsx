@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { join, map, round, split, toNumber, trim } from "lodash-es";
+import { constant, join, map, round, split, toNumber, trim } from "lodash-es";
 import { match } from "ts-pattern";
 import type { RedSetKind, RedSetRule } from "@/data/schema/reduction-lab";
 import type { Bit } from "../labs/red-math";
@@ -24,27 +24,29 @@ export const HUE = {
 
 /** A set written in the stage labels: "evens", "multiples:3", "finite:1-2-3" or "periodic:110". */
 export function parseRule(raw: string): RedSetRule {
-  const [head, arg = ""] = map(split(raw, ":"), trim);
+  const [head, argument = ""] = map(split(raw, ":"), trim);
+  const whenMultiples = (kind: "multiples") => ({ kind, k: toNumber(argument) || 1 });
+  const whenFinite = (kind: "finite") => ({ kind, members: argument ? map(split(argument, "-"), toNumber) : [] });
+  const whenPeriodic = (kind: "periodic") => ({ kind, period: argument || "0" });
+  const otherwiseNamedSet = () => ({ kind: head as RedSetKind });
   return match(head)
-    .with("multiples", (kind) => ({ kind, k: toNumber(arg) || 1 }))
-    .with("finite", (kind) => ({ kind, members: arg ? map(split(arg, "-"), toNumber) : [] }))
-    .with("periodic", (kind) => ({ kind, period: arg || "0" }))
-    .otherwise(() => ({ kind: head as RedSetKind }));
+    .with("multiples", whenMultiples)
+    .with("finite", whenFinite)
+    .with("periodic", whenPeriodic)
+    .otherwise(otherwiseNamedSet);
 }
 
 /** The running example from the stage labels: Iman's list of sets and the pattern Kak Ros reads back. */
-export function exampleOf(t: StageLabels) {
-  const list = map(split(t.list ?? "all,evens,empty,squares,primes,odds", ","), parseRule);
-  return { list, names: map(split(t.listNames ?? "", ","), trim), readPeriod: t.readPeriod ?? "1100" };
+export function exampleOf(labels: StageLabels) {
+  const list = map(split(labels.list ?? "all,evens,empty,squares,primes,odds", ","), parseRule);
+  return { list, names: map(split(labels.listNames ?? "", ","), trim), readPeriod: labels.readPeriod ?? "1100" };
 }
 
 const SUBS = "₀₁₂₃₄₅₆₇₈₉";
+
+const toSubscriptDigit = (digit: string) => SUBS[toNumber(digit)];
 /** Z with a subscript index, e.g. Z₃. */
-export const zName = (k: number) =>
-  `Z${join(
-    map(String(k), (d) => SUBS[toNumber(d)]),
-    "",
-  )}`;
+export const zName = (setIndex: number) => `Z${join(map(String(setIndex), toSubscriptDigit), "")}`;
 
 /** A plain-text set listing for the stage, e.g. {1, 3, 4, …}. */
 export const plainSet = (members: number[], hasMore: boolean) =>
@@ -58,8 +60,15 @@ const CANNON_SVG = {
   numberText: { textAnchor: "middle", fontSize: "14", fontWeight: "bold" },
 } as const;
 
+interface CannonSvgProps {
+  readonly x: number;
+  readonly y: number;
+  readonly cannonNumber: number;
+  readonly fire: number;
+}
+
 /** One log cannon seen from the bank, pointing up over the river; `fire` (0 … 1) is the light, smoke and sound ring of a blast. */
-export function CannonSvg({ x, y, n, fire }: { readonly x: number; readonly y: number; readonly n: number; readonly fire: number }) {
+export function CannonSvg({ x, y, cannonNumber, fire }: CannonSvgProps) {
   const blast = { cx: x + 10, cy: y - 22, r: round(8 + (1 - fire) * 18, 2), opacity: round(fire * 0.8, 2) };
   const blastRing = fire > 0 ? <circle {...blast} {...CANNON_SVG.blast} /> : null;
   const blaze = { cx: x + 10, cy: y - 22, r: round(6 + fire * 6, 2), opacity: round(fire, 2) };
@@ -84,7 +93,7 @@ export function CannonSvg({ x, y, n, fire }: { readonly x: number; readonly y: n
         <rect {...frontBand} {...CANNON_SVG.band} />
       </g>
       <text x={x} y={numberTextY} {...CANNON_SVG.numberText} fill={numberFill}>
-        {n}
+        {cannonNumber}
       </text>
     </g>
   );
@@ -95,33 +104,28 @@ const BIT_SVG = {
   bitText: { textAnchor: "middle", fontSize: "16", fontWeight: "bold" },
 } as const;
 
-/** One place of a pattern: a 0 or 1 in a little cell, its tone telling what it is. */
-export function BitSvg({
-  x,
-  y,
-  bit,
-  tone = "plain",
-  opacity = 1,
-  w = 36,
-}: {
+interface BitSvgProps {
   readonly x: number;
   readonly y: number;
   readonly bit: Bit;
   readonly tone?: "plain" | "teal" | "warn";
   readonly opacity?: number;
-  readonly w?: number;
-}) {
+  readonly width?: number;
+}
+
+/** One place of a pattern: a 0 or 1 in a little cell, its tone telling what it is. */
+export function BitSvg({ x, y, bit, tone = "plain", opacity = 1, width = 36 }: BitSvgProps) {
   const fill = match({ tone, bit })
-    .with({ tone: "teal" }, () => HUE.teal)
-    .with({ tone: "warn" }, () => HUE.warn)
-    .with({ bit: 1 }, () => HUE.gold)
-    .otherwise(() => HUE.zero);
+    .with({ tone: "teal" }, constant(HUE.teal))
+    .with({ tone: "warn" }, constant(HUE.warn))
+    .with({ bit: 1 }, constant(HUE.gold))
+    .otherwise(constant(HUE.zero));
   const bitTextFill = bit === 1 || tone !== "plain" ? HUE.night : HUE.ink;
   const placeOpacity = round(opacity, 2);
-  const bitText = { x: x + w / 2, y: y + 18 };
+  const bitText = { x: x + width / 2, y: y + 18 };
   return (
     <g opacity={placeOpacity}>
-      <rect x={x} y={y} width={w} {...BIT_SVG.box} fill={fill} />
+      <rect x={x} y={y} width={width} {...BIT_SVG.box} fill={fill} />
       <text {...bitText} {...BIT_SVG.bitText} fill={bitTextFill}>
         {bit}
       </text>
@@ -130,4 +134,4 @@ export function BitSvg({
 }
 
 /** How bright a cannon is `d` frames after it fired (a quick flash fading over 14 frames). */
-export const pulse = (d: number) => (d >= 0 && d < 14 ? 1 - d / 14 : 0);
+export const pulse = (elapsedFrames: number) => (elapsedFrames >= 0 && elapsedFrames < 14 ? 1 - elapsedFrames / 14 : 0);

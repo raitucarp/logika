@@ -1,10 +1,10 @@
-import { includes, map, without } from "lodash-es";
+import { constant, includes, map, without } from "lodash-es";
 import { match } from "ts-pattern";
 import type { Flow } from "./flow";
 import { allAbove, lowestLeft, mixHits, signOf, type SignClass } from "./rules";
-import { limitOf, sameNote } from "./seq";
+import { limitOf, sameNote } from "./sequence";
 import type { SessionState } from "./state";
-import { fill, numOf, strById } from "./text";
+import { fill, numberOf, stringById } from "./text";
 import type { Labels, MixStep, OrderStep, PairStep, SignStep } from "./types";
 
 /**
@@ -13,24 +13,44 @@ import type { Labels, MixStep, OrderStep, PairStep, SignStep } from "./types";
  * an order is committed and the notes say otherwise.
  */
 export function createChoosing(labels: Labels, state: SessionState, flow: Flow) {
-  const { toast, sync, mistake, good, finish, idle } = flow;
-  const { alreadyDone, pickBoth, pairWrong, pairFirst, pairRight, pairDone, pickTwo, opAdd, opMul, mixWrong, signTrap, signWrong, signRight, signDone, orderWrong, orderRight, orderDone, orderSep } = labels;
+  const { toast, synchronize, mistake, good, finish, idle } = flow;
+  const {
+    alreadyDone,
+    pickBoth,
+    pairWrong,
+    pairFirst,
+    pairRight,
+    pairDone,
+    pickTwo,
+    operationAdd,
+    operationMultiply,
+    mixWrong,
+    signTrap,
+    signWrong,
+    signRight,
+    signDone,
+    orderWrong,
+    orderRight,
+    orderDone,
+    orderSeparator,
+  } = labels;
   const pair = (pairStep: PairStep, id: string) => {
     const [side, key] = id.split(":");
     if (id === "join") return join(pairStep);
     if (includes(state.settled, key)) return toast(alreadyDone, "info");
     Object.assign(state, side === "L" ? { left: key } : { right: key });
-    sync();
+    synchronize();
   };
 
   const join = (pairStep: PairStep) => {
-    const string = strById(pairStep, state.left);
-    const currentString = strById(pairStep, state.right);
+    const string = stringById(pairStep, state.left);
+    const currentString = stringById(pairStep, state.right);
     if (!string || !currentString) return toast(pickBoth, "info");
-    const vars = { l: string.name, r: currentString.name, nl: string.note, nr: currentString.note };
-    if (!sameNote(limitOf(string.seq), limitOf(currentString.seq))) return mistake(fill(pairWrong, vars), null);
+    const variables = { l: string.name, r: currentString.name, nl: string.note, nr: currentString.note };
+    if (!sameNote(limitOf(string.sequence), limitOf(currentString.sequence)))
+      return mistake(fill(pairWrong, variables), null);
     Object.assign(state, { settled: [...state.settled, string.id, currentString.id], left: null, right: null });
-    const text = fill(string.first || currentString.first ? pairFirst : pairRight, vars);
+    const text = fill(string.first || currentString.first ? pairFirst : pairRight, variables);
     if (state.settled.length < 2 * Math.min(pairStep.left.length, pairStep.right.length)) return good(null, text);
     void finish(`${text} ${pairDone}`, null);
   };
@@ -41,14 +61,15 @@ export function createChoosing(labels: Labels, state: SessionState, flow: Flow) 
       const key = id.slice(2);
       const picks = includes(state.picks, key) ? without(state.picks, key) : [...state.picks, key].slice(-2);
       Object.assign(state, { picks });
-      return sync();
+      return synchronize();
     }
-    const [x, y] = map(state.picks, (pick) => strById(mixStep, pick));
+    const findPickedString = (pick: string) => stringById(mixStep, pick);
+    const [x, y] = map(state.picks, findPickedString);
     if (!x || !y) return toast(pickTwo, "info");
-    const op = mixStep.op === "add" ? opAdd : opMul;
-    const vars = { x: x.name, y: y.name, nx: x.note, ny: y.note, op, t: numOf(labels, target) };
-    if (!mixHits(mixStep, x, y)) return mistake(fill(mixWrong, vars), null);
-    void finish(fill(why, vars), null);
+    const operation = mixStep.operation === "add" ? operationAdd : operationMultiply;
+    const variables = { x: x.name, y: y.name, nx: x.note, ny: y.note, op: operation, t: numberOf(labels, target) };
+    if (!mixHits(mixStep, x, y)) return mistake(fill(mixWrong, variables), null);
+    void finish(fill(why, variables), null);
   };
 
   const sign = (signStep: SignStep, said: SignClass) => {
@@ -56,38 +77,45 @@ export function createChoosing(labels: Labels, state: SessionState, flow: Flow) 
     const current = strings[state.settled.length];
     if (!current) return;
     const truth = signOf(current);
-    const vars = { name: current.name, note: current.note };
+    const variables = { name: current.name, note: current.note };
     if (said !== truth) {
       const hasTrap = said === "pos" && truth === "zero" && allAbove(current, signStep.turns);
-      return mistake(fill(hasTrap ? signTrap : signWrong[truth], vars), null);
+      return mistake(fill(hasTrap ? signTrap : signWrong[truth], variables), null);
     }
     state.settled = [...state.settled, current.id];
-    const text = fill(signRight[truth], vars);
+    const text = fill(signRight[truth], variables);
     if (state.settled.length < strings.length) return good(null, text);
     void finish(`${text} ${signDone}`, null);
   };
 
   const order = (orderStep: OrderStep, id: string) => {
     const { strings } = orderStep;
-    const pick = strById(orderStep, id.slice(2));
+    const pick = stringById(orderStep, id.slice(2));
     if (!pick) return;
     if (includes(state.settled, pick.id)) return toast(alreadyDone, "info");
     const low = lowestLeft(strings, state.settled);
-    if (low && low.id !== pick.id) return mistake(fill(orderWrong, { x: pick.name, y: low.name, nx: pick.note, ny: low.note }), null);
+    if (low && low.id !== pick.id)
+      return mistake(fill(orderWrong, { x: pick.name, y: low.name, nx: pick.note, ny: low.note }), null);
     state.settled = [...state.settled, pick.id];
     const text = fill(orderRight, { name: pick.name, note: pick.note });
     if (state.settled.length < strings.length) return good(null, text);
-    void finish(fill(orderDone, { list: map(state.settled, (k) => strById(orderStep, k)?.name).join(orderSep) }), null);
+    const readStringIdName = (stringId: string) => stringById(orderStep, stringId)?.name;
+    void finish(fill(orderDone, { list: map(state.settled, readStringIdName).join(orderSeparator) }), null);
   };
 
   const press = (id: string) => {
     if (!idle()) return;
+    const whenPair = (pairStep: PairStep) => pair(pairStep, id);
+    const whenMix = (mixStep: MixStep) => mix(mixStep, id);
+    const whenSign = (signStep: SignStep) =>
+      id === "pos" || id === "zero" || id === "neg" ? sign(signStep, id) : undefined;
+    const whenOrder = (orderStep: OrderStep) => order(orderStep, id);
     match(flow.step())
-      .with({ kind: "pair" }, (pairStep) => pair(pairStep, id))
-      .with({ kind: "mix" }, (mixStep) => mix(mixStep, id))
-      .with({ kind: "sign" }, (signStep) => (id === "pos" || id === "zero" || id === "neg" ? sign(signStep, id) : undefined))
-      .with({ kind: "order" }, (orderStep) => order(orderStep, id))
-      .otherwise(() => undefined);
+      .with({ kind: "pair" }, whenPair)
+      .with({ kind: "mix" }, whenMix)
+      .with({ kind: "sign" }, whenSign)
+      .with({ kind: "order" }, whenOrder)
+      .otherwise(constant(undefined));
   };
 
   return { press };

@@ -1,23 +1,28 @@
 "use client";
 
 import React from "react";
-import type { LabChallengeConfig } from "@/data/schema/interactive-items";
-import type { IntegersLabConfig } from "@/data/schema/integers-lab";
-import { IntLedgerCard } from "./IntLedgerCard";
-import { IntCalcCard } from "./IntCalcCard";
-import { IntHall3DCard } from "./IntHall3DCard";
+import type { LabChallengeConfiguration } from "@/data/schema/interactive-items";
+import type { IntegersLabConfiguration } from "@/data/schema/integers-lab";
+import { IntegerLedgerCard } from "./IntegerLedgerCard";
+import { IntegerCalculateCard } from "./IntegerCalculateCard";
+import { IntegerHall3DCard } from "./IntegerHall3DCard";
 import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
+interface IntegersLabsProps {
+  readonly configuration?: IntegersLabConfiguration;
+  readonly challenge?: LabChallengeConfiguration;
+}
+
 /** Labs of the "bilangan-bulat" topic: the ledger board of slips, the box calculator, and the auction hall in 3D. */
-export function IntegersLabs({ config, challenge }: { readonly config?: IntegersLabConfig; readonly challenge?: LabChallengeConfig }) {
-  if (!config) return null;
+export function IntegersLabs({ configuration, challenge }: IntegersLabsProps) {
+  if (!configuration) return null;
   const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
-      <IntLedgerCard config={config.ledger} />
-      <IntHall3DCard config={config.hall} />
-      <IntCalcCard config={config.calc} tex={config.tex} />
+      <IntegerLedgerCard configuration={configuration.ledger} />
+      <IntegerHall3DCard configuration={configuration.hall} />
+      <IntegerCalculateCard configuration={configuration.calculator} tex={configuration.tex} />
       {challengeCard}
     </div>
   );

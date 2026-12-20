@@ -1,5 +1,5 @@
 import { createTweener } from "../engine";
-import type { GameContext, GameModule, IsoStage, StagePointer } from "../engine";
+import type { GameContext, GameModule, IsometricStage, StagePointer } from "../engine";
 import { createActions } from "./actions";
 import { bestPlan } from "./choose";
 import { createController } from "./controller";
@@ -7,17 +7,17 @@ import { createFlow } from "./flow";
 import { createFramer } from "./frame";
 import { createInput } from "./input";
 import { shapeOf, TALL, type Shape } from "./layout";
-import { stationsOf } from "./rules";
+import { stationsOf } from "./stations";
 import { buildScene } from "./scene";
 import { measure } from "./sprites";
 import { createState, type SessionState } from "./state";
 import { createTravel } from "./travel";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 
 /** The canvas shape; a tall canvas stays tall a little past the line, so a resize hovering on it does not rebuild over and over. */
-const shapeNow = ({ canvas }: IsoStage, was: Shape | null = null) => {
-  const { clientWidth: w, clientHeight: h } = canvas;
-  return w > 0 && h > 0 ? shapeOf(w, h, TALL + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
+const shapeNow = ({ canvas }: IsometricStage, was: Shape | null = null) => {
+  const { clientWidth: width, clientHeight: height } = canvas;
+  return width > 0 && height > 0 ? shapeOf(width, height, TALL + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
 };
 
 interface Session {
@@ -27,14 +27,19 @@ interface Session {
 }
 
 /** One build of the village (for one canvas shape) playing the shared session state. */
-function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>, state: SessionState, shape: Shape): Session {
-  const { spec } = level;
+function startSession(
+  { stage, level, labels, emit }: GameContext<Specification, Labels>,
+  state: SessionState,
+  shape: Shape
+): Session {
+  const { specification } = level;
   const life = { isAlive: true };
-  const stations = stationsOf(spec);
-  const plan = bestPlan(spec, stations, labels, shape, measure);
+  const stations = stationsOf(specification);
+  const plan = bestPlan(specification, stations, labels, shape, measure);
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels, plan);
-  const flow = createFlow({ stage, tween, spec, labels, stations, scene, state, emit, alive: () => life.isAlive });
+  const scene = buildScene(stage, specification, labels, plan);
+  const isSessionAlive = () => life.isAlive;
+  const flow = createFlow({ stage, tween, specification, labels, stations, scene, state, emit, alive: isSessionAlive });
   const travel = createTravel(flow);
   const actions = createActions(flow, travel);
   const controller = createController(flow, actions);
@@ -42,12 +47,13 @@ function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>,
   const framer = createFramer(stage, plan.box);
   framer.fit();
   flow.changed();
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceVillage = (deltaSeconds: number, elapsed: number) => {
     framer.fit();
     scene.tick(deltaSeconds, elapsed);
     flow.tick(deltaSeconds);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceVillage);
 
   return {
     dispose: () => {
@@ -79,12 +85,12 @@ interface SaguGameHeld {
  * When the canvas changes shape the village is laid out afresh around the
  * same session state, once no batch is on the walkways.
  */
-export const saguGame: GameModule<Spec, Labels> = (game) => {
+export const saguGame: GameModule<Specification, Labels> = (game) => {
   const { stage, level } = game;
-  const state = createState(level.spec);
+  const state = createState(level.specification);
   const held: SaguGameHeld = { shape: shapeNow(stage), session: null };
   held.session = startSession(game, state, held.shape);
-  const stopWatch = stage.onFrame(() => {
+  const rebuildForShape = () => {
     const shape = shapeNow(stage, held.shape);
     if (shape === held.shape || state.moving > 0 || state.isDone) return;
     held.session?.dispose();
@@ -92,7 +98,8 @@ export const saguGame: GameModule<Spec, Labels> = (game) => {
     state.hover = null;
     held.shape = shape;
     held.session = startSession(game, state, shape);
-  });
+  };
+  const stopWatch = stage.onFrame(rebuildForShape);
 
   return {
     dispose: () => {

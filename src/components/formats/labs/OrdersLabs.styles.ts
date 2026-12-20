@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the orders labs ("Tangga Candi Berundak"); the arrow-graph looks come from `prop`. */
-export const ord = {
+export const order = {
   classGrid: cva("grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3"),
   classChip: cva(
     "flex cursor-pointer flex-col items-start gap-0.5 rounded-xl border-[1.5px] px-3 py-2 text-left transition-all",

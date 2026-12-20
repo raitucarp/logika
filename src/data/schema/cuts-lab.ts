@@ -1,29 +1,29 @@
 /** Wording + data for the bespoke labs of the "potongan-dedekind" topic (quest "Tiang Muka Air Limboto"). */
 
-import type { CutCheckConfig } from "./cuts-lab-check";
-import type { CutBenchConfig } from "./cuts-lab-bench";
-import type { CutGaugeConfig } from "./cuts-lab-gauge";
+import type { CutCheckConfiguration } from "./cuts-lab-check";
+import type { CutBenchConfiguration } from "./cuts-lab-bench";
+import type { CutGaugeConfiguration } from "./cuts-lab-gauge";
 
-export type { CutCheckConfig, CutClauseWords, CutRule, CutRuleKind } from "./cuts-lab-check";
-export type { CutBenchConfig, CutBenchTab, CutEmbedWords, CutEndlessWords, CutOpWords, CutTabWords, CutUnionWords } from "./cuts-lab-bench";
-export type { CutGaugeConfig, CutZoom } from "./cuts-lab-gauge";
+export type { CutCheckConfiguration, CutClauseWords, CutRule, CutRuleKind } from "./cuts-lab-check";
+export type { CutBenchConfiguration, CutBenchTab, CutEmbedWords, CutEndlessWords, CutOperationWords, CutTabWords, CutUnionWords } from "./cuts-lab-bench";
+export type { CutGaugeConfiguration, CutZoom } from "./cuts-lab-gauge";
 
 /** A fraction p/q (q ≥ 1). */
-export interface CutFrac {
-  p: number;
-  q: number;
+export interface CutFraction {
+  numerator: number;
+  denominator: number;
 }
 
 /** A surd (p/q)√n, n ≥ 2 and not a square. */
 export interface CutSurd {
-  p: number;
-  q: number;
-  n: number;
+  numerator: number;
+  denominator: number;
+  radicand: number;
 }
 
 /** A water level a + b√n: the fraction part `rat` plus the surd part `surd` (either may be left out, meaning 0). */
 export interface CutValue {
-  rat?: CutFrac;
+  rational?: CutFraction;
   surd?: CutSurd;
 }
 
@@ -44,8 +44,8 @@ export interface CutLegend {
   endOut: string;
 }
 
-export interface CutsLabConfig {
-  check: CutCheckConfig;
-  bench: CutBenchConfig;
-  gauge: CutGaugeConfig;
+export interface CutsLabConfiguration {
+  check: CutCheckConfiguration;
+  bench: CutBenchConfiguration;
+  gauge: CutGaugeConfiguration;
 }

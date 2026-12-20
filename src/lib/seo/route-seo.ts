@@ -4,7 +4,7 @@ import type { TopicContent } from "@/data/topic-schema";
 import { FORMAT_SEQUENCE, getSectionUrl } from "@/data/catalog";
 import seoCopy from "@/data/copy/seo.json";
 import { buildPageMetadata, type PageType } from "./page-metadata";
-import { breadcrumbJsonLd, faqJsonLd, learningResourceJsonLd } from "./json-ld";
+import { breadcrumbJsonLinkedData, faqJsonLinkedData, learningResourceJsonLinkedData } from "./json-linked-data";
 import {
   HOME_CRUMB,
   crumbOf,
@@ -17,16 +17,19 @@ import {
   slashed,
 } from "./route-seo-copy";
 import { markdownPathFor } from "./urls";
+import type { TexConceptItem } from "@/components/footnote/ConceptCard";
 
 export interface RouteSeo {
   readonly metadata: Metadata;
-  readonly jsonLd: object[];
+  readonly jsonLinkedData: object[];
 }
 
 const { sectionTitleSuffix, formatTitleSeparator } = seoCopy.pages;
 const FAQ_FORMAT_SLUG = "faq";
 
-const conceptLabelsOf = (topic: TopicContent | undefined) => topic?.concepts.map(({ label }) => label);
+const readLabel = ({ label }: TexConceptItem) => label;
+
+const conceptLabelsOf = (topic: TopicContent | undefined) => topic?.concepts.map(readLabel);
 
 const formatLinkOf = (section: SectionNode) => (formatDefinition: FormatDefinition) => {
   const { slug } = formatDefinition;
@@ -48,9 +51,9 @@ export function partSeo(part: PartNode): RouteSeo {
   const metadata = buildPageMetadata(pageMetadataInput);
   const partCrumb = crumbOf(partTitle);
   const crumbs = [HOME_CRUMB, partCrumb];
-  const breadcrumbLd = breadcrumbJsonLd(crumbs);
-  const jsonLd = [breadcrumbLd];
-  return { metadata, jsonLd };
+  const breadcrumbLinkedData = breadcrumbJsonLinkedData(crumbs);
+  const jsonLinkedData = [breadcrumbLinkedData];
+  return { metadata, jsonLinkedData };
 }
 
 const partLinkOf = (part: PartNode) => {
@@ -79,10 +82,10 @@ export function sectionSeo(part: PartNode, section: SectionNode, topic?: TopicCo
   const hasPart = FORMAT_SEQUENCE.map(formatLinkOf(section));
   const sourceUrl = topic?.githubUrl;
   const learningResourceInput = { name, description, path, imageKey, teaches, isPartOf, hasPart, sourceUrl };
-  const breadcrumbLd = breadcrumbJsonLd(crumbs);
-  const learningResourceLd = learningResourceJsonLd(learningResourceInput);
-  const jsonLd = [breadcrumbLd, learningResourceLd];
-  return { metadata, jsonLd };
+  const breadcrumbLinkedData = breadcrumbJsonLinkedData(crumbs);
+  const learningResourceLinkedData = learningResourceJsonLinkedData(learningResourceInput);
+  const jsonLinkedData = [breadcrumbLinkedData, learningResourceLinkedData];
+  return { metadata, jsonLinkedData };
 }
 
 export function formatSeo(
@@ -117,9 +120,9 @@ export function formatSeo(
   const sourceUrl = topic?.githubUrl;
   const learningResourceInput = { name, description, path, imageKey, resourceType, teaches, isPartOf, sourceUrl };
   const isFaqPage = formatSlug === FAQ_FORMAT_SLUG;
-  const faqLd = isFaqPage && topic ? [faqJsonLd(topic.faq.items)] : [];
-  const breadcrumbLd = breadcrumbJsonLd(crumbs);
-  const learningResourceLd = learningResourceJsonLd(learningResourceInput);
-  const jsonLd = [breadcrumbLd, learningResourceLd, ...faqLd];
-  return { metadata, jsonLd };
+  const faqLinkedData = isFaqPage && topic ? [faqJsonLinkedData(topic.faq.items)] : [];
+  const breadcrumbLinkedData = breadcrumbJsonLinkedData(crumbs);
+  const learningResourceLinkedData = learningResourceJsonLinkedData(learningResourceInput);
+  const jsonLinkedData = [breadcrumbLinkedData, learningResourceLinkedData, ...faqLinkedData];
+  return { metadata, jsonLinkedData };
 }

@@ -1,8 +1,17 @@
 import React, { useState } from "react";
 import { DECORATIVE_ALT } from "@/components/ui/attributes";
-import type { CssVarStyle } from "@/lib/css-vars";
+import type { CssVariableStyle } from "@/lib/css-variables";
 import { heroSpot } from "./HomeHero.styles";
-import { familyColor, heroLabels, LAYERS, layerBox, spotBox, spotSrc, type HeroLabel, type HeroLayer } from "./heroLayers";
+import {
+  familyColor,
+  heroLabels,
+  LAYERS,
+  layerBox,
+  spotBox,
+  spotSource,
+  type HeroLabel,
+  type HeroLayer,
+} from "./heroLayers";
 
 const CUT_OUT_DECODING = "async";
 
@@ -10,25 +19,27 @@ interface SpotlightProps {
   readonly active: HeroLabel | null;
 }
 
+type LayerSpotsProps = SpotlightProps & { readonly layer: HeroLayer };
+
 /** The cut-outs of one layer's elements, the hovered one lit. */
-function LayerSpots({ layer, active }: SpotlightProps & { readonly layer: HeroLayer }) {
-  const spotSprites = heroLabels
-    .filter(({ layer: labelLayer }) => labelLayer === layer.id)
-    .map((label) => {
-      const { id, family } = label;
-      const spriteStyle: CssVarStyle = { ...spotBox(label), "--family": familyColor(family) };
-      const isLit = active?.id === id;
-      return (
-        <img
-          key={id}
-          src={spotSrc(id)}
-          alt={DECORATIVE_ALT}
-          decoding={CUT_OUT_DECODING}
-          className={heroSpot.sprite({ on: isLit })}
-          style={spriteStyle}
-        />
-      );
-    });
+function LayerSpots({ layer, active }: LayerSpotsProps) {
+  const isLabelOnLayer = ({ layer: labelLayer }: HeroLabel) => labelLayer === layer.id;
+  const renderSpotSprite = (label: HeroLabel) => {
+    const { id, family } = label;
+    const spriteStyle: CssVariableStyle = { ...spotBox(label), "--family": familyColor(family) };
+    const isLit = active?.id === id;
+    return (
+      <img
+        key={id}
+        src={spotSource(id)}
+        alt={DECORATIVE_ALT}
+        decoding={CUT_OUT_DECODING}
+        className={heroSpot.sprite({ on: isLit })}
+        style={spriteStyle}
+      />
+    );
+  };
+  const spotSprites = heroLabels.filter(isLabelOnLayer).map(renderSpotSprite);
   return <div {...layerBox(layer)}>{spotSprites}</div>;
 }
 
@@ -41,9 +52,8 @@ export function HeroSpotlight({ active }: SpotlightProps) {
   const [hasBeenHovered, setHasBeenHovered] = useState(false);
   if (active && !hasBeenHovered) setHasBeenHovered(true);
   const isVeiled = Boolean(active);
-  const layerSpots = hasBeenHovered
-    ? LAYERS.map((layer) => <LayerSpots key={layer.id} layer={layer} active={active} />)
-    : null;
+  const renderLayer = (layer: HeroLayer) => <LayerSpots key={layer.id} layer={layer} active={active} />;
+  const layerSpots = hasBeenHovered ? LAYERS.map(renderLayer) : null;
   return (
     <>
       <div className={heroSpot.veil({ on: isVeiled })} />

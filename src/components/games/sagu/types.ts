@@ -13,7 +13,7 @@ export type StationLook = "rasp" | "trough" | "pot" | "oven" | "broth" | "plus" 
 /** How a batch looks on its way (by its current value). */
 export type ItemLook = "log" | "pile" | "lump" | "bowl" | "broth" | "slab" | "fish" | "grill" | "noken" | "stack";
 
-export interface StationSpec {
+export interface StationSpecification {
   readonly id: string;
   /** The name on the sign, used in compositions ("masak ∘ peras ∘ tokok"). */
   readonly name: string;
@@ -25,7 +25,7 @@ export interface StationSpec {
   /** The table, argument ↦ value; its keys are the daerah asal. */
   readonly map?: Record<string, string>;
   /** A rule on the natural numbers: x ↦ mul·x + add. */
-  readonly arith?: { readonly mul: number; readonly add: number };
+  readonly arithmetic?: { readonly multiplier: number; readonly add: number };
   /** The daerah kawan (default: the values of `map`). */
   readonly codomain?: string[];
   /** A closed hut: its table is hidden, its sign tells whether it is injektif or surjektif. */
@@ -76,8 +76,8 @@ export interface ClaimOrder extends OrderBase {
 
 export type Order = MakeOrder | LineOrder | ClaimOrder;
 
-export interface Spec {
-  readonly stations: StationSpec[];
+export interface Specification {
+  readonly stations: StationSpecification[];
   readonly orders: Order[];
   /** Serving pots at the end of the walkway (the daerah kawan); without them dishes go to the Ondofolo's house. */
   readonly pots?: string[];

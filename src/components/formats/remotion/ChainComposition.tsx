@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { ChainScene } from "./chn-scene-chain";
-import { OrderScene } from "./chn-scene-order";
-import { CarryScene } from "./chn-scene-carry";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { ChainScene } from "./chain-scene-chain";
+import { OrderScene } from "./chain-scene-order";
+import { CarryScene } from "./chain-scene-carry";
 
 const PALETTE: StagePalette = { background: "#0f1d24" };
 const ACTS = [ChainScene, OrderScene, CarryScene] as const;
@@ -16,5 +16,5 @@ const ACTS = [ChainScene, OrderScene, CarryScene] as const;
  * injections and two surjections are composed and the property carries over.
  */
 export function ChainComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

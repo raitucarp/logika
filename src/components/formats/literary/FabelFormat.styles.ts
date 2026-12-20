@@ -7,7 +7,7 @@ export const fabel = {
   page: cva("grid grid-cols-1 items-center gap-6 lg:grid-cols-12"),
   imageFrame: cva("overflow-hidden rounded-3xl border-2 border-line shadow-md"),
   image: cva("h-56 w-full object-cover sm:h-[330px]"),
-  textCol: cva("flex flex-col justify-between space-y-4 lg:col-span-6"),
+  textColumn: cva("flex flex-col justify-between space-y-4 lg:col-span-6"),
   label: cva("text-xs font-bold uppercase tracking-widest", {
     variants: { tone: { primary: "text-primary", secondary: "text-secondary" } },
     defaultVariants: { tone: "primary" },

@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the real-line labs (the carpenters of a tongkonan in Toraja). */
-export const rln = {
+export const realLine = {
   layout: cva("grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"),
   row: cva("flex flex-wrap items-center gap-2"),
   panel: cva("space-y-3"),
@@ -34,8 +34,8 @@ export const rln = {
     variants: {
       kind: {
         floor: "border-[#8a5a32] bg-[#e8cfa4]",
-        panelA: "border-[#9e2b22] bg-[#c0473a]/70",
-        panelB: "border-[#7a5a12] bg-[#e2b23c]/70",
+        firstPanel: "border-[#9e2b22] bg-[#c0473a]/70",
+        secondPanel: "border-[#7a5a12] bg-[#e2b23c]/70",
         overlap: "border-[#b8561c] bg-[#e98a3a]",
         uncovered: "border-dashed border-[#1f7f78] bg-transparent",
         inside: "rounded-full border-[#1f7f78] bg-[#2a9d8f]",

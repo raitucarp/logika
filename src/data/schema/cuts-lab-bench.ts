@@ -1,6 +1,6 @@
 /** Lab 2 of "potongan-dedekind": the flood bench, where cuts are joined (completeness) and added, negated, multiplied. */
 
-import type { CutFrac, CutLegend, CutLevel, CutValue } from "./cuts-lab";
+import type { CutFraction, CutLegend, CutLevel, CutValue } from "./cuts-lab";
 
 export type CutBenchTab = "union" | "sum" | "neg" | "times" | "embed";
 
@@ -10,7 +10,7 @@ export interface CutTabWords {
   /** What this tab shows (inline `$…$` allowed). */
   intro: string;
   /** KaTeX of the tab's definition. */
-  defTex: string;
+  definitionTex: string;
 }
 
 /** The endless run of floods creeping up towards a level they never reach (their union is that level's cut). */
@@ -18,7 +18,7 @@ export interface CutEndlessWords {
   label: string;
   note: string;
   /** The floods in order, each a fraction below the limit. */
-  steps: CutFrac[];
+  steps: CutFraction[];
   limit: CutValue;
   /** Slots `{{q}}`, `{{a}}`: the mark q is under the flood a, so it is in λ. */
   memberLine: string;
@@ -37,7 +37,7 @@ export interface CutUnionWords {
   /** Ids of the floods picked when the tab opens. */
   start: string[];
   /** The top of the post: no flood passes it, so the set of floods has an upper bound. */
-  bound: CutFrac;
+  bound: CutFraction;
   endless: CutEndlessWords;
   candidatesLabel: string;
   candidates: CutLevel[];
@@ -58,12 +58,12 @@ export interface CutUnionWords {
  * The sum, negative and product tabs. Slots: `{{a}}`, `{{b}}`, `{{r}}` (the levels), `{{t}}` (a member of the
  * result), `{{p}}`, `{{q}}` (the marks it is made of); `edgeLine` `{{edge}}`; `zeroLine` `{{t}}`.
  */
-export interface CutOpWords {
-  aLabel: string;
-  bLabel: string;
+export interface CutOperationWords {
+  firstLevelLabel: string;
+  secondLevelLabel: string;
   /** Ids of the levels (from `levels`) offered for α and β, and the two picked when the tab opens. */
   levels: string[];
-  start: { a: string; b: string };
+  start: { first: string; second: string };
   resultLine: string;
   sampleLine: string;
   /** Product only: a negative member comes from 0_ℝ. */
@@ -73,13 +73,13 @@ export interface CutOpWords {
   nextLabel: string;
   note: string;
   /** Plain names of the rows on the line. */
-  rows: { a: string; b: string; r: string };
+  rows: { first: string; second: string; result: string };
 }
 
 /** The embedding tab. Slots: `{{p}}`, `{{q}}`, `{{s}}` = p + q, `{{near}}` (a member just below p). */
 export interface CutEmbedWords {
-  pLabel: string;
-  qLabel: string;
+  firstFractionLabel: string;
+  secondFractionLabel: string;
   levels: string[];
   selfLine: string;
   lessLine: string;
@@ -89,7 +89,7 @@ export interface CutEmbedWords {
   sub: string;
 }
 
-export interface CutBenchConfig {
+export interface CutBenchConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -97,8 +97,8 @@ export interface CutBenchConfig {
   levels: CutLevel[];
   legend: CutLegend;
   union: CutUnionWords;
-  sum: CutOpWords;
-  neg: CutOpWords;
-  times: CutOpWords;
+  sum: CutOperationWords;
+  negative: CutOperationWords;
+  times: CutOperationWords;
   embed: CutEmbedWords;
 }

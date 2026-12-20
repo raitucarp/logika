@@ -1,13 +1,15 @@
 import { match } from "ts-pattern";
 import type { GameEvent } from "../engine";
-import { canPlace, openIndex, reachOf, sameTile, sourceById, type Tile } from "./rules";
+import { canPlace, openIndex, sourceById } from "./rules";
+import { reachOf, sameTile, type Tile } from "./board-tiles";
 import { fill, indexTex } from "./notation";
 import { hudItems, springOf, withGateToggled, withSpringAt, type SessionState } from "./state";
 import type { View } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { ToastTone } from "../engine/types";
 
-interface ControllerDeps {
-  readonly spec: Spec;
+interface ControllerDependencies {
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly state: SessionState;
   readonly view: View;
@@ -16,10 +18,10 @@ interface ControllerDeps {
 }
 
 /** Player actions on the subak: lift, place, open/close gates, hover, release water. */
-export function createController({ spec, labels, state, view, flow, emit }: ControllerDeps) {
-  const toast = (text: string, tone: "good" | "bad" | "info" = "info") => emit({ type: "toast", text, tone });
-  const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
-  const refresh = () => view.sync(state);
+export function createController({ specification, labels, state, view, flow, emit }: ControllerDependencies) {
+  const toast = (text: string, tone: ToastTone = "info") => emit({ type: "toast", text, tone });
+  const hud = () => emit({ type: "hud", items: hudItems(specification, state, labels) });
+  const refresh = () => view.synchronize(state);
   const changed = () => {
     flow.clearMarks();
     hud();
@@ -34,43 +36,52 @@ export function createController({ spec, labels, state, view, flow, emit }: Cont
   const place = (tile: Tile) => {
     const id = state.held;
     const spring = id ? springOf(state, id) : undefined;
-    const source = id ? sourceById(spec, id) : undefined;
+    const source = id ? sourceById(specification, id) : undefined;
     if (!id || !spring || !source) return false;
     if (sameTile(spring.at, tile)) {
       drop();
       return true;
     }
-    if (!canPlace(spec, state.springs, id, tile)) {
+    if (!canPlace(specification, state.springs, id, tile)) {
       toast(labels.toastBlocked);
       return false;
     }
     Object.assign(state, { springs: withSpringAt(state.springs, id, tile), moves: state.moves + 1, held: null });
-    toast(fill(labels.toastPlaced, { name: source.name, n: reachOf(spec, source, tile).length }), "good");
+    toast(fill(labels.toastPlaced, { name: source.name, n: reachOf(specification, source, tile).length }), "good");
     changed();
     return true;
   };
 
   const toggle = (id: string) => {
-    const source = sourceById(spec, id);
+    const source = sourceById(specification, id);
     Object.assign(state, { springs: withGateToggled(state.springs, id), moves: state.moves + 1 });
     const isOpen = !!springOf(state, id)?.open;
-    toast(fill(isOpen ? labels.toastGateOpen : labels.toastGateClosed, { name: source?.name ?? id, index: indexTex(openIndex(spec, state.springs)) }));
+    toast(
+      fill(isOpen ? labels.toastGateOpen : labels.toastGateClosed, {
+        name: source?.name ?? id,
+        index: indexTex(openIndex(specification, state.springs)),
+      })
+    );
     changed();
   };
 
   /** Click/keypress on a spring: gates toggle, fixed springs explain, movable ones lift. */
   const touchSpring = (id: string) => {
-    const source = sourceById(spec, id);
+    const source = sourceById(specification, id);
     if (!source || state.isBusy || state.isDone) return;
+    const whenFixedAndGate = () => toggle(id);
+    const whenFixed = () => toast(fill(labels.toastFixed, { name: source.name }));
+    const whenHeld = () => drop();
+    const otherwiseLiftSpring = () => {
+      state.held = id;
+      state.pressAt = springOf(state, id)?.at ?? [-99, -99];
+      refresh();
+    };
     match({ fixed: !!source.fixed, gate: !!source.gate, isHeld: state.held === id })
-      .with({ fixed: true, gate: true }, () => toggle(id))
-      .with({ fixed: true }, () => toast(fill(labels.toastFixed, { name: source.name })))
-      .with({ isHeld: true }, () => drop())
-      .otherwise(() => {
-        state.held = id;
-        state.pressAt = springOf(state, id)?.at ?? [-99, -99];
-        refresh();
-      });
+      .with({ fixed: true, gate: true }, whenFixedAndGate)
+      .with({ fixed: true }, whenFixed)
+      .with({ isHeld: true }, whenHeld)
+      .otherwise(otherwiseLiftSpring);
   };
 
   const hoverAt = (tile: Tile | null) => {

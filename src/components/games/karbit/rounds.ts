@@ -1,7 +1,11 @@
-import { filter, findLastIndex, flatMap, map, times } from "lodash-es";
+import { constant, filter, findLastIndex, flatMap, map, times } from "lodash-es";
 import { match } from "ts-pattern";
 import { wantOf } from "./rules";
-import type { DaftarStep, PlaySource, Rule, Spec, TimbangStep } from "./types";
+import type { DaftarStep, PlaySource, Rule, Specification, TimbangStep, Step, SalvoStep, ListRow } from "./types";
+
+interface WhenDaftarGridInput {
+  list: number;
+}
 
 /**
  * Turns the steps of a level into rounds: a volley or a judgement each. A
@@ -42,60 +46,67 @@ export interface Expanded {
   readonly lists: DaftarStep[];
 }
 
-export function expandSteps(spec: Spec): Expanded {
-  const { steps } = spec;
-  const width = spec.cannons;
-  const start = spec.start ?? 1;
-  const lists = filter(steps, (step): step is DaftarStep => step.kind === "daftar");
-  const raw = flatMap(steps, (step, index): RawRound[] =>
-    match(step)
-      .with({ kind: "salvo" }, ({ source, label, call, hint }): SalvoRound[] => {
-        const grid: Grid = source.kind === "pola" ? { mode: "pola", rule: source.rule } : { mode: "satu" };
-        return [{ kind: "salvo", source, label, call, hint: !!hint, grid, want: wantOf(source, width, start, []) }];
-      })
-      .with({ kind: "timbang" }, (timbangStep) => [{ kind: "timbang" as const, step: timbangStep }])
-      .with({ kind: "daftar" }, (daftarStep): SalvoRound[] => {
-        const { fire, call, diagLabel, diagCall } = daftarStep;
-        const list = filter(steps.slice(0, index), { kind: "daftar" }).length;
-        const rules = map(daftarStep.rows, "rule");
-        const rows = fire
-          ? map(daftarStep.rows, ({ rule, label }, r): SalvoRound => ({
-              kind: "salvo",
-              source: { kind: "himpunan", rule },
-              label,
-              call: r === 0 ? call : undefined,
-              hint: false,
-              grid: { mode: "daftar", list, row: r },
-              want: wantOf({ kind: "himpunan", rule }, width, start, []),
-              listRow: r,
-            }))
-          : [];
-        const diagonal: SalvoRound = {
-          kind: "salvo",
-          source: { kind: "diagonal" },
-          label: diagLabel,
-          call: fire ? diagCall : (call ?? diagCall),
-          hint: false,
-          grid: { mode: "daftar", list, row: null },
-          want: wantOf({ kind: "diagonal" }, width, start, rules),
-        };
-        return [...rows, diagonal];
-      })
-      .exhaustive()
-  );
-  const rounds = map(raw, (entry, index): Round =>
-    entry.kind === "timbang" ? { ...entry, shows: findLastIndex(raw.slice(0, index), { kind: "salvo" }) } : entry
-  );
+const isDaftar = (step: Step): step is DaftarStep => step.kind === "daftar";
+
+export function expandSteps(specification: Specification): Expanded {
+  const { steps } = specification;
+  const width = specification.cannons;
+  const start = specification.start ?? 1;
+  const lists = filter(steps, isDaftar);
+  const expandStep = (step: Step, index: number): RawRound[] => {
+    const whenSalvo = ({ source, label, call, hint }: SalvoStep): SalvoRound[] => {
+      const grid: Grid = source.kind === "pola" ? { mode: "pola", rule: source.rule } : { mode: "satu" };
+      return [{ kind: "salvo", source, label, call, hint: !!hint, grid, want: wantOf(source, width, start, []) }];
+    };
+    const whenTimbang = (timbangStep: TimbangStep) => [{ kind: "timbang" as const, step: timbangStep }];
+    const whenDaftarStep = (daftarStep: DaftarStep): SalvoRound[] => {
+      const { fire, call, diagonalLabel, diagonalCall } = daftarStep;
+      const list = filter(steps.slice(0, index), { kind: "daftar" }).length;
+      const rules = map(daftarStep.rows, "rule");
+      const createListSalvo = ({ rule, label }: ListRow, index: number): SalvoRound => ({
+        kind: "salvo",
+        source: { kind: "himpunan", rule },
+        label,
+        call: index === 0 ? call : undefined,
+        hint: false,
+        grid: { mode: "daftar", list, row: index },
+        want: wantOf({ kind: "himpunan", rule }, width, start, []),
+        listRow: index,
+      });
+      const rows = fire ? map(daftarStep.rows, createListSalvo) : [];
+      const diagonal: SalvoRound = {
+        kind: "salvo",
+        source: { kind: "diagonal" },
+        label: diagonalLabel,
+        call: fire ? diagonalCall : (call ?? diagonalCall),
+        hint: false,
+        grid: { mode: "daftar", list, row: null },
+        want: wantOf({ kind: "diagonal" }, width, start, rules),
+      };
+      return [...rows, diagonal];
+    };
+    return match(step)
+      .with({ kind: "salvo" }, whenSalvo)
+      .with({ kind: "timbang" }, whenTimbang)
+      .with({ kind: "daftar" }, whenDaftarStep)
+      .exhaustive();
+  };
+  const raw = flatMap(steps, expandStep);
+  const attachShownSalvo = (entry: RawRound, index: number): Round =>
+    entry.kind === "timbang" ? { ...entry, shows: findLastIndex(raw.slice(0, index), { kind: "salvo" }) } : entry;
+  const rounds = map(raw, attachShownSalvo);
   return { rounds, lists };
 }
 
 /** Rows Kak Ros' board needs for a round's grid (without the column heads). */
-export const gridHeight = (grid: Grid, lists: DaftarStep[]) =>
-  match(grid)
-    .with({ mode: "satu" }, () => 1)
-    .with({ mode: "pola" }, () => 2)
-    .with({ mode: "daftar" }, ({ list }) => (lists[list]?.rows.length ?? 0) + 1)
+export const gridHeight = (grid: Grid, lists: DaftarStep[]) => {
+  const whenDaftarGrid = ({ list }: WhenDaftarGridInput) => (lists[list]?.rows.length ?? 0) + 1;
+  return match(grid)
+    .with({ mode: "satu" }, constant(1))
+    .with({ mode: "pola" }, constant(2))
+    .with({ mode: "daftar" }, whenDaftarGrid)
     .exhaustive();
+};
 
 /** Index of the volley whose grid a round shows. */
 export const gridRoundOf = (rounds: Round[], index: number) => {
@@ -104,4 +115,4 @@ export const gridRoundOf = (rounds: Round[], index: number) => {
 };
 
 /** Placeholder list of w falses (no cannon fired yet). */
-export const none = (width: number) => times(width, () => false);
+export const none = (width: number) => times(width, constant(false));

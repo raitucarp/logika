@@ -6,8 +6,9 @@ import { OPENLOGIC_PARTS } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { SITE_ROUTES } from "@/data/routes";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
-import { explore as s } from "./page.styles";
+import { explore as exploreStyles } from "./page.styles";
 import { PartOverviewCard } from "./part-overview-card";
+import type { PartNode } from "@/data/catalog/types";
 
 const { metadataTitle, metadataDescription, eyebrow: eyebrowText, heading, lead } = pagesCopy.jelajah;
 const CLASS_NAMES = {
@@ -32,13 +33,15 @@ const ExploreHeading = () => (
   </header>
 );
 
+const renderPartCard = (part: PartNode) => <PartOverviewCard key={part.id} part={part} />;
+
 export default function StructureHubPage() {
-  const partCards = OPENLOGIC_PARTS.map((part) => <PartOverviewCard key={part.id} part={part} />);
+  const partCards = OPENLOGIC_PARTS.map(renderPartCard);
   return (
     <PageFrame>
       <main className={CLASS_NAMES.main}>
         <ExploreHeading />
-        <div className={s.grid()}>{partCards}</div>
+        <div className={exploreStyles.grid()}>{partCards}</div>
       </main>
     </PageFrame>
   );

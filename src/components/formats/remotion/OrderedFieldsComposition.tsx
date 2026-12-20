@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { ChecklistScene } from "./fld-scene-checklist";
-import { GridScene } from "./fld-scene-grid";
-import { LadderScene } from "./fld-scene-ladder";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { ChecklistScene } from "./field-scene-checklist";
+import { GridScene } from "./field-scene-grid";
+import { LadderScene } from "./field-scene-ladder";
 
 const PALETTE: StagePalette = {
   background: "#12232B",
@@ -24,5 +24,5 @@ const ACTS = [ChecklistScene, GridScene, LadderScene] as const;
  * q = (2p + 2)/(p + 2), never reaching a top rung.
  */
 export function OrderedFieldsComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

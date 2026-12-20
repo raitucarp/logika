@@ -1,7 +1,7 @@
 /** Wording + data for the 3D sago-line lab of the "komposisi-fungsi" topic. */
 
 /** A state the sago passes through (pith, rasped pith, starch, papeda, or a spoiled result). */
-export interface ChnLineState {
+export interface ChainLineState {
   id: string;
   name: string;
   /** Colour of the lump on the 3D stage, e.g. "#e9dcc0". */
@@ -9,29 +9,29 @@ export interface ChnLineState {
 }
 
 /** The station models: the rasping log with its pangkur, the frond trough for washing, the hearth with its pot. */
-export type ChnLineProp = "tokok" | "peras" | "masak";
+export type ChainLineProp = "tokok" | "peras" | "masak";
 
 /** A station of the line: a function from the states to the states. */
-export interface ChnLineStation {
+export interface ChainLineStation {
   id: string;
   /** KaTeX letter, e.g. `t`. */
   letter: string;
   name: string;
   /** Which station model the 3D stage builds for it. */
-  prop: ChnLineProp;
+  prop: ChainLineProp;
   /** Exactly one arrow per state. */
   map: { from: string; to: string }[];
 }
 
-export interface ChnLineConfig {
+export interface ChainLineConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   stageHint: string;
   /** KaTeX name of the set of states, e.g. `S`. */
   statesTex: string;
-  states: ChnLineState[];
-  stations: ChnLineStation[];
+  states: ChainLineState[];
+  stations: ChainLineStation[];
   /** The state that enters the line. */
   start: string;
   /** The state Ondofolo ordered. */

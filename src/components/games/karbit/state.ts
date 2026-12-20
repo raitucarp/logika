@@ -2,7 +2,8 @@ import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
 import { blemishOf } from "./rules";
 import { none } from "./rounds";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import { constant } from "lodash-es";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 
@@ -41,19 +42,19 @@ export interface SessionState {
   wrongJudge: number;
 }
 
-export function createState(spec: Spec): SessionState {
+export function createState(specification: Specification): SessionState {
   return {
     round: 0,
     phase: "jeda",
     beat: 0,
-    fired: none(spec.cannons),
-    judged: none(spec.cannons),
+    fired: none(specification.cannons),
+    judged: none(specification.cannons),
     isSolved: false,
     errors: 0,
     struck: [],
     hover: null,
     isSlow: false,
-    karbit: spec.karbit,
+    karbit: specification.karbit,
     misfires: 0,
     misses: 0,
     wrongJudge: 0,
@@ -67,18 +68,24 @@ export const resetVolley = (state: SessionState, width: number) =>
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
   !!target && !!otherTarget && target.button === otherTarget.button && target.option === otherTarget.option && target.cannon === otherTarget.cannon;
 
-export function hudItems(spec: Spec, rounds: number, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(specification: Specification, rounds: number, state: SessionState, labels: Labels): HudItem[] {
   const { hudRound, hudKarbit, hudBlemish, hudTempo, tempoSlow, tempoNormal } = labels;
-  const { stars } = spec;
+  const { stars } = specification;
   const blemish = blemishOf(state);
+  const isWithinThreeStars = () => blemish <= stars[0];
+  const isWithinTwoStars = () => blemish <= stars[1];
   return [
     { label: hudRound, value: `${Math.min(state.round + 1, rounds)}/${rounds}` },
-    { label: hudKarbit, value: `${state.karbit}/${spec.karbit}`, tone: state.karbit <= 2 ? "bad" : "default" },
-    { label: hudBlemish, value: String(blemish), tone: match(blemish)
-      .returnType<HudItem["tone"]>()
-      .when(() => blemish <= stars[0], () => "good")
-      .when(() => blemish <= stars[1], () => "warn")
-      .otherwise(() => "bad") },
+    { label: hudKarbit, value: `${state.karbit}/${specification.karbit}`, tone: state.karbit <= 2 ? "bad" : "default" },
+    {
+      label: hudBlemish,
+      value: String(blemish),
+      tone: match(blemish)
+        .returnType<HudItem["tone"]>()
+        .when(isWithinThreeStars, constant("good"))
+        .when(isWithinTwoStars, constant("warn"))
+        .otherwise(constant("bad")),
+    },
     { label: hudTempo, value: state.isSlow ? tempoSlow : tempoNormal },
   ];
 }

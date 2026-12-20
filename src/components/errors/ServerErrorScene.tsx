@@ -6,7 +6,7 @@ import { AppLink } from "@/components/ui/primitives";
 import { button } from "@/components/ui/recipes";
 import errorsCopy from "@/data/copy/errors.json";
 import { ErrorScene } from "./ErrorScene";
-import { errorScene as s } from "./ErrorScene.styles";
+import { errorScene as errorSceneStyles } from "./ErrorScene.styles";
 
 const copy = errorsCopy.serverError;
 const { retryLabel, homeLabel } = copy;
@@ -23,11 +23,15 @@ interface ServerErrorSceneProps {
   readonly retry: () => void;
 }
 
+interface IncidentDigestProps {
+  readonly digest: string | null;
+}
+
 /** The incident code under the proof, when the server sent one. */
-function IncidentDigest({ digest }: { readonly digest: string | null }) {
+function IncidentDigest({ digest }: IncidentDigestProps) {
   if (!digest) return null;
   const digestLine = `${copy.digestLabel}: ${digest}`;
-  return <p className={s.digest()}>{digestLine}</p>;
+  return <p className={errorSceneStyles.digest()}>{digestLine}</p>;
 }
 
 interface RecoveryActionsProps {
@@ -48,7 +52,8 @@ const RecoveryActions = ({ onRetry }: RecoveryActionsProps) => (
 
 /** The 500 page, shared by the segment error boundary and the global one. */
 export function ServerErrorScene({ error, retry }: ServerErrorSceneProps) {
-  useEffect(() => console.error(error), [error]);
+  const logServerError = () => console.error(error);
+  useEffect(logServerError, [error]);
   const digest = digestOf(error);
   const { code, eyebrow, formula, heading, lead, image, imageAlt, proofHeading, proof, proofConclusion } = copy;
   const handleRetry = () => retry();

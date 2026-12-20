@@ -1,29 +1,32 @@
 "use client";
 
 import React from "react";
-import type { LabChallengeConfig } from "@/data/schema/interactive-items";
-import type { GraphsLabConfig } from "@/data/schema/graphs-lab";
-import { GrfViewsCard } from "./GrfViewsCard";
-import { GrfMissionCard } from "./GrfMissionCard";
-import { GrfArchipelagoCard } from "./GrfArchipelagoCard";
+import type { LabChallengeConfiguration } from "@/data/schema/interactive-items";
+import type { GraphsLabConfiguration } from "@/data/schema/graphs-lab";
+import { GraphViewsCard } from "./GraphViewsCard";
+import { GraphMissionCard } from "./GraphMissionCard";
+import { GraphArchipelagoCard } from "./GraphArchipelagoCard";
 import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
-export function GraphsLabs({
-  config,
-  challenge,
-}: {
-  readonly config?: GraphsLabConfig;
-  readonly challenge?: LabChallengeConfig;
-}) {
-  if (!config) return null;
+interface GraphsLabsProps {
+  readonly configuration?: GraphsLabConfiguration;
+  readonly challenge?: LabChallengeConfiguration;
+}
+
+export function GraphsLabs({ configuration, challenge }: GraphsLabsProps) {
+  if (!configuration) return null;
 
   const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
-      <GrfViewsCard config={config.views} harbors={config.harbors} draw={config.draw} />
-      <GrfMissionCard config={config.missions} harbors={config.harbors} draw={config.draw} />
-      <GrfArchipelagoCard config={config.archipelago} harbors={config.harbors} />
+      <GraphViewsCard configuration={configuration.views} harbors={configuration.harbors} draw={configuration.draw} />
+      <GraphMissionCard
+        configuration={configuration.missions}
+        harbors={configuration.harbors}
+        draw={configuration.draw}
+      />
+      <GraphArchipelagoCard configuration={configuration.archipelago} harbors={configuration.harbors} />
       {challengeCard}
     </div>
   );

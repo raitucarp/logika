@@ -35,7 +35,7 @@ export interface TreesPreset {
   links: TreesLink[];
 }
 
-export interface TreesCheckerConfig {
+export interface TreesCheckerConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -77,7 +77,7 @@ export interface TreesShape {
   source: TreesShapeSource;
 }
 
-export interface TreesExplorerConfig {
+export interface TreesExplorerConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -106,7 +106,7 @@ export interface TreesExplorerConfig {
   branchingNote: string;
 }
 
-export interface TreesKonigConfig {
+export interface TreesKonigConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -141,8 +141,8 @@ export interface TreesKonigConfig {
   fanVerdict: string;
 }
 
-export interface TreesLabConfig {
-  checker: TreesCheckerConfig;
-  explorer: TreesExplorerConfig;
-  konig: TreesKonigConfig;
+export interface TreesLabConfiguration {
+  checker: TreesCheckerConfiguration;
+  explorer: TreesExplorerConfiguration;
+  konig: TreesKonigConfiguration;
 }

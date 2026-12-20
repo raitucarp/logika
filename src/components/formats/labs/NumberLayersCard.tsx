@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { match } from "ts-pattern";
-import type { ImportantSetsLabConfig } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { mathToneOn } from "@/components/MathTex.styles";
 import { surface } from "@/components/ui/recipes";
@@ -13,9 +12,17 @@ import { FormulaBox } from "./FormulaBox";
 import { RichLine } from "./RichLine";
 import { LAB_BADGES } from "./lab-looks";
 import { lab } from "./lab.styles";
-import { numberLayers as s } from "./NumberLayersCard.styles";
+import { numberLayers as numberLayersStyles } from "./NumberLayersCard.styles";
 import { wordInk } from "./word-ink";
-import type { ImportantSetsSample } from "@/data/schema/interactive-items";
+import type { ImportantSetsSample } from "@/data/schema/set-lab-configurations";
+import { constant } from "lodash-es";
+import type {
+  NumberLayersCardProps,
+  RenderRingTileInput,
+  Ring,
+  RingByIdId,
+  RingPictureProps,
+} from "./number-layers-card-types";
 
 const TAP_SHRINK = { scale: 0.95 };
 
@@ -38,83 +45,90 @@ const NUMBER_LAYERS_CARD = {
   ringGrid: { className: "grid grid-cols-2 gap-2.5" },
 } as const;
 
-interface RingPictureProps {
-  readonly pickedNum: ImportantSetsSample;
-  readonly config: ImportantSetsLabConfig;
-}
-
 /** The rings ℕ, ℤ, ℚ and ℝ, with the picked number in its own. */
-function RingPicture({ pickedNum, config }: RingPictureProps) {
-  const dotX = match(pickedNum)
-    .with({ inN: true }, () => 280)
-    .with({ inZ: true }, () => 430)
-    .with({ inQ: true }, () => 485)
-    .otherwise(() => 515);
-  const ringById = (id: "inN" | "inZ" | "inQ" | "inR") => config.rings.find((r) => r.id === id);
-  const realFill = pickedNum.inR ? "rgba(73,182,198,0.16)" : "transparent";
-  const realStrokeWidth = pickedNum.inR ? "3" : "1.5";
-  const rationalFill = pickedNum.inQ ? "rgba(235,193,99,0.16)" : "transparent";
-  const rationalStrokeWidth = pickedNum.inQ ? "3" : "1.5";
-  const integerFill = pickedNum.inZ ? "rgba(104,184,138,0.18)" : "transparent";
-  const integerStrokeWidth = pickedNum.inZ ? "3" : "1.5";
-  const naturalFill = pickedNum.inN ? "rgba(240,100,73,0.22)" : "transparent";
-  const naturalStrokeWidth = pickedNum.inN ? "3" : "1.5";
+function RingPicture({ pickedNumber, configuration }: RingPictureProps) {
+  const dotX = match(pickedNumber)
+    .with({ isNatural: true }, constant(280))
+    .with({ isInteger: true }, constant(430))
+    .with({ isRational: true }, constant(485))
+    .otherwise(constant(515));
+  const ringById = (id: RingByIdId) => {
+    const isRequestedRing = (ring: Ring) => ring.id === id;
+    return configuration.rings.find(isRequestedRing);
+  };
+  const realFill = pickedNumber.isReal ? "rgba(73,182,198,0.16)" : "transparent";
+  const realStrokeWidth = pickedNumber.isReal ? "3" : "1.5";
+  const rationalFill = pickedNumber.isRational ? "rgba(235,193,99,0.16)" : "transparent";
+  const rationalStrokeWidth = pickedNumber.isRational ? "3" : "1.5";
+  const integerFill = pickedNumber.isInteger ? "rgba(104,184,138,0.18)" : "transparent";
+  const integerStrokeWidth = pickedNumber.isInteger ? "3" : "1.5";
+  const naturalFill = pickedNumber.isNatural ? "rgba(240,100,73,0.22)" : "transparent";
+  const naturalStrokeWidth = pickedNumber.isNatural ? "3" : "1.5";
   return (
     <div {...NUMBER_LAYERS_CARD.picture}>
       <svg {...NUMBER_LAYERS_CARD.drawing}>
         <rect {...NUMBER_LAYERS_CARD.realRing} fill={realFill} strokeWidth={realStrokeWidth} />
-        <text {...NUMBER_LAYERS_CARD.realName}>{ringById("inR")?.label}</text>
+        <text {...NUMBER_LAYERS_CARD.realName}>{ringById("isReal")?.label}</text>
         <rect {...NUMBER_LAYERS_CARD.rationalRing} fill={rationalFill} strokeWidth={rationalStrokeWidth} />
-        <text {...NUMBER_LAYERS_CARD.rationalName}>{ringById("inQ")?.label}</text>
+        <text {...NUMBER_LAYERS_CARD.rationalName}>{ringById("isRational")?.label}</text>
         <rect {...NUMBER_LAYERS_CARD.integerRing} fill={integerFill} strokeWidth={integerStrokeWidth} />
-        <text {...NUMBER_LAYERS_CARD.integerName}>{ringById("inZ")?.label}</text>
+        <text {...NUMBER_LAYERS_CARD.integerName}>{ringById("isInteger")?.label}</text>
         <rect {...NUMBER_LAYERS_CARD.naturalRing} fill={naturalFill} strokeWidth={naturalStrokeWidth} />
-        <text {...NUMBER_LAYERS_CARD.naturalName}>{ringById("inN")?.label}</text>
+        <text {...NUMBER_LAYERS_CARD.naturalName}>{ringById("isNatural")?.label}</text>
         <circle cx={dotX} {...NUMBER_LAYERS_CARD.sampleDot} />
         <text x={dotX} {...NUMBER_LAYERS_CARD.sampleLabel}>
-          {pickedNum.label}
+          {pickedNumber.label}
         </text>
       </svg>
     </div>
   );
 }
 
-export function NumberLayersCard({ config }: { readonly config: ImportantSetsLabConfig }) {
-  const [pickedId, setPickedId] = useState(config.samples[3]?.id ?? config.samples[0]?.id ?? "half");
-  const pickedNum = config.samples.find(({ id }) => id === pickedId) ?? config.samples[0];
-  if (!pickedNum) return null;
-
-  const sampleButtons = config.samples.map(({ id, tex }) => {
-    const isActive = pickedNum.id === id;
+export function NumberLayersCard({ configuration }: NumberLayersCardProps) {
+  const [pickedId, setPickedId] = useState(configuration.samples[3]?.id ?? configuration.samples[0]?.id ?? "half");
+  const isPickedSample = ({ id }: ImportantSetsSample) => id === pickedId;
+  const pickedNumber = configuration.samples.find(isPickedSample) ?? configuration.samples[0];
+  if (!pickedNumber) return null;
+  const renderSampleButton = ({ id, tex }: ImportantSetsSample) => {
+    const isActive = pickedNumber.id === id;
     const pickSample = () => setPickedId(id);
     const sampleButtonClassName = lab.toggle({ active: isActive, shape: "block", outlined: true });
     return (
-      <motion.button key={id} type={BUTTON_TYPE} whileTap={TAP_SHRINK} onClick={pickSample} className={sampleButtonClassName}>
+      <motion.button
+        key={id}
+        type={BUTTON_TYPE}
+        whileTap={TAP_SHRINK}
+        onClick={pickSample}
+        className={sampleButtonClassName}
+      >
         <MathTex tone={mathToneOn(isActive)} tex={tex} />
       </motion.button>
     );
-  });
+  };
 
-  const ringTiles = config.rings.map(({ id, sym }) => {
-    const isMember = pickedNum[id];
-    const membershipTex = `${pickedNum.tex} ${isMember ? "\\in" : "\\notin"} ${sym}`;
-    return <FormulaBox key={id} className={s.ringTile({ ok: isMember })} tex={membershipTex} />;
-  });
+  const sampleButtons = configuration.samples.map(renderSampleButton);
+  const renderRingTile = ({ id, symbol }: RenderRingTileInput) => {
+    const isMember = pickedNumber[id];
+    const membershipTex = `${pickedNumber.tex} ${isMember ? "\\in" : "\\notin"} ${symbol}`;
+    return <FormulaBox key={id} className={numberLayersStyles.ringTile({ ok: isMember })} tex={membershipTex} />;
+  };
+
+  const ringTiles = configuration.rings.map(renderRingTile);
   return (
     <section {...NUMBER_LAYERS_CARD.card}>
       <div className={lab.headerRow()}>
-        <LabTitle eyebrow={config.layersEyebrow} title={config.layersTitle} look={lab.eyebrow()} />
-        <span className={LAB_BADGES.hint}>{config.pickHint}</span>
+        <LabTitle eyebrow={configuration.layersEyebrow} title={configuration.layersTitle} look={lab.eyebrow()} />
+        <span className={LAB_BADGES.hint}>{configuration.pickHint}</span>
       </div>
 
       <div {...NUMBER_LAYERS_CARD.samples}>{sampleButtons}</div>
 
-      <div className={s.layout()}>
-        <RingPicture pickedNum={pickedNum} config={config} />
+      <div className={numberLayersStyles.layout()}>
+        <RingPicture pickedNumber={pickedNumber} configuration={configuration} />
 
         <div {...NUMBER_LAYERS_CARD.sideColumn}>
           <div {...NUMBER_LAYERS_CARD.ringGrid}>{ringTiles}</div>
-          <RichLine className={s.note()} text={pickedNum.note} />
+          <RichLine className={numberLayersStyles.note()} text={pickedNumber.note} />
         </div>
       </div>
     </section>

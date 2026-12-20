@@ -9,7 +9,8 @@ import { ChapterDetail } from "./ChapterDetail";
 import { MasteryPips } from "./TreeNodeButton";
 import type { CurriculumModel } from "./useCurriculumModel";
 import { statusCard, statusChip } from "./status.styles";
-import { treeList as s } from "./TreeList.styles";
+import { treeList as treeListStyles } from "./TreeList.styles";
+import type { PrerequisiteClause } from "@/lib/curriculum/graph-types";
 
 const { status: STATUS_LABEL } = skilltreeCopy;
 const CHOICE_SEPARATOR = " / ";
@@ -18,21 +19,30 @@ const STANDING_CLASS_NAME = "flex shrink-0 items-center gap-2";
 
 type ChapterLevels = Record<string, MasteryLevel>;
 
+const isWajib = ({ strength }: PrerequisiteClause) => strength === "wajib";
+const createChoiceName = (choiceId: string) => NODE_BY_ID[choiceId].name;
+
+interface RequiredPrereqsProps {
+  readonly node: CurriculumNode;
+  readonly levels: ChapterLevels;
+}
+
 /** The chapters this one requires, each marked met or not; nothing when it requires none. */
-function RequiredPrereqs({ node, levels }: { readonly node: CurriculumNode; readonly levels: ChapterLevels }) {
-  const requiredClauses = node.prereqs.filter(({ strength }) => strength === "wajib");
+function RequiredPrereqs({ node, levels }: RequiredPrereqsProps) {
+  const requiredClauses = node.prereqs.filter(isWajib);
   if (requiredClauses.length === 0) return null;
-  const clauseTags = requiredClauses.map((clause) => {
+  const renderClauseTag = (clause: PrerequisiteClause) => {
     const { any: choices } = clause;
-    const choiceNames = choices.map((choiceId) => NODE_BY_ID[choiceId].name).join(CHOICE_SEPARATOR);
+    const choiceNames = choices.map(createChoiceName).join(CHOICE_SEPARATOR);
     const isMet = clauseMet(clause, levels);
     return (
-      <span key={choiceNames} className={s.need({ met: isMet })}>
+      <span key={choiceNames} className={treeListStyles.need({ met: isMet })}>
         {choiceNames}
       </span>
     );
-  });
-  return <div className={s.needs()}>{clauseTags}</div>;
+  };
+  const clauseTags = requiredClauses.map(renderClauseTag);
+  return <div className={treeListStyles.needs()}>{clauseTags}</div>;
 }
 
 interface RowProps {
@@ -46,18 +56,20 @@ interface RowProps {
 function OpenDetail({ node, model, selectedId, onSelect }: RowProps) {
   if (selectedId !== node.id) return null;
   return (
-    <div className={s.detail()}>
+    <div className={treeListStyles.detail()}>
       <ChapterDetail id={node.id} model={model} onSelect={onSelect} />
     </div>
   );
 }
 
+type RowHeadProps = Pick<RowProps, "node" | "model">;
+
 /** The chapter's name beside its status and pips. */
-function RowHead({ node: { id, name }, model }: Pick<RowProps, "node" | "model">) {
+function RowHead({ node: { id, name }, model }: RowHeadProps) {
   const status = model.status[id];
   return (
-    <div className={s.rowHead()}>
-      <span className={s.rowName()}>{name}</span>
+    <div className={treeListStyles.rowHead()}>
+      <span className={treeListStyles.rowName()}>{name}</span>
       <span className={STANDING_CLASS_NAME}>
         <span className={statusChip({ status })}>{STATUS_LABEL[status]}</span>
         <MasteryPips level={model.progress.levels[id]} />
@@ -75,7 +87,7 @@ export function TreeListRow(props: RowProps) {
   const isOpen = selectedId === id;
   const isDimmed = Boolean(pathChapters && !pathChapters.has(id));
   const toggle = () => onSelect(isOpen ? null : id);
-  const rowClassName = statusCard({ status, className: s.row({ dimmed: isDimmed, optional: isOptional }) });
+  const rowClassName = statusCard({ status, className: treeListStyles.row({ dimmed: isDimmed, optional: isOptional }) });
   return (
     <div className={ROOT_CLASS_NAME}>
       <button type={BUTTON_TYPE} aria-expanded={isOpen} onClick={toggle} className={rowClassName}>

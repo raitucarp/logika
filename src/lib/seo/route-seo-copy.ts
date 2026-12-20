@@ -3,9 +3,9 @@
  * presented (a story, a game) comes second. Pages without their own copy fall back to the catalog.
  */
 import type { FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
-import navCopy from "@/data/copy/navigation.json";
+import navigationCopy from "@/data/copy/navigation.json";
 import seoCopy from "@/data/copy/seo.json";
-import type { Crumb, PageLink } from "./json-ld";
+import type { Crumb, PageLink } from "./json-linked-data";
 
 interface PartSeoCopy {
   readonly title: string;
@@ -28,7 +28,7 @@ export const crumbOf = (name: string): Crumb => ({ name });
 
 export const pageLinkOf = (name: string, path: string): PageLink => ({ name, path });
 
-export const HOME_CRUMB = pageLinkOf(navCopy.sectionPage.breadcrumbHome, HOME_PATH);
+export const HOME_CRUMB = pageLinkOf(navigationCopy.sectionPage.breadcrumbHome, HOME_PATH);
 
 /** Canonical paths always end with "/" because the export uses trailingSlash. */
 export const slashed = (path: string) => (path.endsWith(TRAILING_SLASH) ? path : `${path}${TRAILING_SLASH}`);

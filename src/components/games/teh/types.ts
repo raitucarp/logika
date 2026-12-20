@@ -21,15 +21,15 @@ export type Order =
   /** The product of two blends, [a, b] × [c, d] = [ac, bd]. */
   | { readonly kind: "kali"; readonly x: Pair; readonly y: Pair; readonly say?: string }
   /** Any strength from `lo` up to `hi` (both included). */
-  | { readonly kind: "antara"; readonly lo: Pair; readonly hi: Pair; readonly say?: string }
+  | { readonly kind: "antara"; readonly low: Pair; readonly high: Pair; readonly say?: string }
   /** A whole-number strength n, which is the blend [n, 1]. */
-  | { readonly kind: "utuh"; readonly n: number; readonly say?: string };
+  | { readonly kind: "utuh"; readonly wholeNumber: number; readonly say?: string };
 
 export type OrderKind = Order["kind"];
 
-export interface Spec {
+export interface Specification {
   /** The drawn window of the garden, inclusive: leaves a ∈ [a0, a1], water b ∈ [b0, b1] (b0 ≤ 0 ≤ b1). */
-  readonly window: { readonly a: Pair; readonly b: Pair };
+  readonly window: { readonly leaves: Pair; readonly water: Pair };
   /** Bushes ready to pick; every other bush in the window is still young. */
   readonly ripe: Pair[];
   /** Boulders standing at lattice points; a rail stops in front of them. */

@@ -1,14 +1,14 @@
 /** Lab 3 of "gelanggang-dan-medan": the beach of Majene in 3D (wording of the stage, its flags and conclusions). */
 
 /** How a flag reads on the stage (plain text). */
-export interface FldStageVerdicts {
+export interface FieldStageVerdicts {
   pass: string;
   wait: string;
   fail: string;
 }
 
 /** The checklist's conclusion; slots `{{sys}}` and, for `notRing`, `{{laws}}`; `{{n}}` for `pending`. */
-export interface FldConclusions {
+export interface FieldConclusions {
   pending: string;
   notRing: string;
   ringOnly: string;
@@ -18,7 +18,7 @@ export interface FldConclusions {
 }
 
 /** Lab 3 · the beach in 3D: a sandeq on trestles with thirteen flags raised green, amber or red. */
-export interface FldBeachConfig {
+export interface FieldBeachConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -32,9 +32,9 @@ export interface FldBeachConfig {
   idleLine: string;
   /** Slots `{{code}}`, `{{verdict}}`: tag of the picked flag under the stage. */
   stageTag: string;
-  stageVerdicts: FldStageVerdicts;
+  stageVerdicts: FieldStageVerdicts;
   /** A mark after the code on each raised flag's tag, so the verdict does not rest on colour alone. */
-  flagMarks: FldStageVerdicts;
+  flagMarks: FieldStageVerdicts;
   provenLine: string;
-  conclusions: FldConclusions;
+  conclusions: FieldConclusions;
 }

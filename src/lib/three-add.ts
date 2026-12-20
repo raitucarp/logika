@@ -6,8 +6,12 @@ import type * as THREE from "three";
  * fine: three's `add()` with no argument logs "object not an instance of
  * THREE.Object3D". Missing children (undefined) are skipped the same way.
  */
-export function addAll<T extends THREE.Object3D>(parent: T, ...children: (THREE.Object3D | undefined | null)[]): T {
+export function addAll<Value extends THREE.Object3D>(
+  parent: Value,
+  ...children: (THREE.Object3D | undefined | null)[]
+): Value {
   const presentChildren = compact(children);
-  presentChildren.forEach((child) => parent.add(child));
+  const addParent = (child: THREE.Object3D) => parent.add(child);
+  presentChildren.forEach(addParent);
   return parent;
 }

@@ -1,16 +1,16 @@
-import { clamp, includes, some } from "lodash-es";
+import { clamp, constant, includes, some } from "lodash-es";
 import { match } from "ts-pattern";
 import { cellKey, inBounds, sameCell, typedCell, type Cell } from "./rules";
 import { fill, lineText, pairText, TEX } from "./notation";
 import type { Outcomes } from "./outcome";
 import type { SessionState } from "./state";
 import type { Scene } from "./scene";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 
 /** Player intents: hover, aim, cast, type coordinates, switch nets, size the hold. */
 
-interface ControllerDeps {
-  readonly spec: Spec;
+interface ControllerDependencies {
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly state: SessionState;
   readonly scene: Scene;
@@ -18,16 +18,20 @@ interface ControllerDeps {
   readonly cast: () => Promise<void>;
 }
 
-export function createController({ spec, labels, state, scene, out, cast }: ControllerDeps) {
-  const k = spec.axes.length;
-  const origin: Cell = spec.axes.map(() => 0);
+export function createController({ specification, labels, state, scene, out, cast }: ControllerDependencies) {
+  const length = specification.axes.length;
+  const origin: Cell = specification.axes.map(constant(0));
 
   const refresh = () => {
-    scene.cursor.sync(state);
+    scene.cursor.synchronize(state);
     const focus = state.hover ?? state.aim;
     scene.marks.focus(focus);
-    const isSweepFlat = state.isSweep && k === 2;
-    scene.ropes.highlight(focus?.[0] ?? null, isSweepFlat ? null : (focus?.[1] ?? null), state.isSweep || !focus ? null : (focus[2] ?? 0));
+    const isSweepFlat = state.isSweep && length === 2;
+    scene.ropes.highlight(
+      focus?.[0] ?? null,
+      isSweepFlat ? null : (focus?.[1] ?? null),
+      state.isSweep || !focus ? null : (focus[2] ?? 0)
+    );
     scene.axes.highlight(focus?.[0] ?? null, isSweepFlat ? null : (focus?.[1] ?? null));
     scene.shore.dock.setTool(state.isSweep, state.sweeps);
     out.hud();
@@ -64,15 +68,17 @@ export function createController({ spec, labels, state, scene, out, cast }: Cont
     state.aim = cell;
     const why = state.why.get(cellKey(cell));
     if (why) out.toast(why, "info");
-    else if (!state.isHinted) out.toast(fill(labels.aimFirst, { pair: pairText(TEX, spec, cell) }), "info");
+    else if (!state.isHinted) out.toast(fill(labels.aimFirst, { pair: pairText(TEX, specification, cell) }), "info");
     state.isHinted = true;
     refresh();
   };
 
-  const moveAim = (d: number, delta: number) => {
+  const moveAim = (axisIndex: number, delta: number) => {
     const from = state.aim ?? origin;
-    const next = from.map((v, index) => (index === d ? clamp(v + delta, 0, spec.axes[index].length - 1) : v));
-    if (inBounds(spec, next) && !sameCell(next, state.aim)) aimAt(next);
+    const shiftCoordinate = (coordinate: number, index: number) =>
+      index === axisIndex ? clamp(coordinate + delta, 0, specification.axes[index].length - 1) : coordinate;
+    const next = from.map(shiftCoordinate);
+    if (inBounds(specification, next) && !sameCell(next, state.aim)) aimAt(next);
   };
 
   const clearAim = () => {
@@ -80,21 +86,24 @@ export function createController({ spec, labels, state, scene, out, cast }: Cont
     refresh();
   };
 
-  const toggleSweep = () =>
-    match({ isHas: !!spec.sweeps, left: state.sweeps, isOn: state.isSweep, isBusy: state.isBusy })
-      .with({ isHas: false }, { isBusy: true }, () => undefined)
-      .with({ isOn: false, left: 0 }, () => out.toast(labels.noSweeps, "info"))
-      .otherwise(() => {
-        state.isSweep = !state.isSweep;
-        const line = lineText(TEX, spec, state.aim ?? state.hover ?? origin);
-        out.toast(state.isSweep ? fill(labels.toolOn, { line }) : labels.toolOff, "info");
-        refresh();
-      });
+  const toggleSweep = () => {
+    const whenNotOnAndLeftZero = () => out.toast(labels.noSweeps, "info");
+    const otherwiseToggleTool = () => {
+      state.isSweep = !state.isSweep;
+      const line = lineText(TEX, specification, state.aim ?? state.hover ?? origin);
+      out.toast(state.isSweep ? fill(labels.toolOn, { line }) : labels.toolOff, "info");
+      refresh();
+    };
+    return match({ isHas: !!specification.sweeps, left: state.sweeps, isOn: state.isSweep, isBusy: state.isBusy })
+      .with({ isHas: false }, { isBusy: true }, constant(undefined))
+      .with({ isOn: false, left: 0 }, whenNotOnAndLeftZero)
+      .otherwise(otherwiseToggleTool);
+  };
 
   const adjustHold = (delta: number) => {
-    if (!spec.hold) return;
+    if (!specification.hold) return;
     if (state.isHoldLocked) return out.toast(labels.holdFixed, "info");
-    state.hold = clamp(state.hold + delta, 0, spec.hold.max);
+    state.hold = clamp(state.hold + delta, 0, specification.hold.max);
     scene.shore.dock.setHold(state.hold, false);
     out.toast(fill(labels.holdSet, { n: state.hold }), "info");
     out.hud();
@@ -102,15 +111,19 @@ export function createController({ spec, labels, state, scene, out, cast }: Cont
 
   /** Keyboard coordinates: the first key is the first coordinate (a post), the second a span, then a depth. */
   const typeKey = (key: string) => {
-    if (!some(spec.axes, (axis) => includes(axis, key))) return false;
-    const d = state.typed.length;
-    match(includes(spec.axes[d], key))
-      .with(true, () => {
-        state.typed = [...state.typed, key];
-        if (state.typed.length === k) aimAt(typedCell(spec, state.typed));
-        else refresh();
-      })
-      .with(false, () => out.toast(fill(labels.notInAxis, { v: key, name: spec.names[d], d: d + 1 }), "bad"))
+    const isInAxis = (axis: string[]) => includes(axis, key);
+    if (!some(specification.axes, isInAxis)) return false;
+    const otherLength = state.typed.length;
+    const whenKeyInAxis = () => {
+      state.typed = [...state.typed, key];
+      if (state.typed.length === length) aimAt(typedCell(specification, state.typed));
+      else refresh();
+    };
+    const whenKeyOutsideAxis = () =>
+      out.toast(fill(labels.notInAxis, { v: key, name: specification.names[otherLength], d: otherLength + 1 }), "bad");
+    match(includes(specification.axes[otherLength], key))
+      .with(true, whenKeyInAxis)
+      .with(false, whenKeyOutsideAxis)
       .exhaustive();
     return true;
   };

@@ -3,7 +3,7 @@ import { map } from "lodash-es";
 import { makeBlock, makeMarker, makeRisoMaterial, makeTextSprite, makeToken, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { boxAround, screenBox, towardCamera, type ScreenBox } from "./frame";
-import type { StallSpec } from "./types";
+import type { StallSpecification } from "./types";
 
 /**
  * A floating stall: a bamboo raft with four posts, a pyramid roof in the
@@ -44,15 +44,20 @@ export const hitVolume = (radius: number, height: number) => {
   return mesh;
 };
 
-export function makeStall(spec: StallSpec, color: string, palette: GamePalette): StallView {
+export function makeStall(specification: StallSpecification, color: string, palette: GamePalette): StallView {
   const { ink, paper, nila } = palette;
-  const { id, at } = spec;
+  const { id, at } = specification;
   const group = pickable(new THREE.Group(), { stall: id });
   const deck = new THREE.Group();
   const raft = makeBlock(0.9, 0.12, 0.9, { color: WOOD, halftone: 0.4 }, 0.05);
   raft.position.y = -0.04;
-  const postGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.58, 6);
-  const postMat = makeRisoMaterial({ color: BAMBOO, halftone: 0.3 });
+  const postGeometry = new THREE.CylinderGeometry(0.03, 0.03, 0.58, 6);
+  const postMaterial = makeRisoMaterial({ color: BAMBOO, halftone: 0.3 });
+  const createPost = ([x, z]: number[]) => {
+    const post = shadowed(new THREE.Mesh(postGeometry, postMaterial));
+    post.position.set(x, 0.37, z);
+    return post;
+  };
   const posts = map(
     [
       [-0.34, -0.34],
@@ -60,16 +65,14 @@ export function makeStall(spec: StallSpec, color: string, palette: GamePalette):
       [-0.34, 0.34],
       [0.34, 0.34],
     ],
-    ([x, z]) => {
-      const post = shadowed(new THREE.Mesh(postGeo, postMat));
-      post.position.set(x, 0.37, z);
-      return post;
-    }
+    createPost
   );
-  const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.66, 0.36, 4), makeRisoMaterial({ color, halftone: 0.3 })));
+  const roof = shadowed(
+    new THREE.Mesh(new THREE.ConeGeometry(0.66, 0.36, 4), makeRisoMaterial({ color, halftone: 0.3 }))
+  );
   roof.rotation.y = Math.PI / 4;
   roof.position.y = 0.84;
-  const token = makeToken(spec.kind);
+  const token = makeToken(specification.kind);
   token.position.y = 0.08;
   deck.add(raft, roof, token, ...posts);
 
@@ -77,8 +80,8 @@ export function makeStall(spec: StallSpec, color: string, palette: GamePalette):
   const labelSize = label.scale.clone();
   const setUi = (ui: number) => {
     label.scale.set(labelSize.x * ui, labelSize.y * ui, 1);
-    const d = (LABEL_GAP + label.scale.x / 2) / Math.SQRT2;
-    towardCamera(label.position.set(-d, LABEL_Y, d));
+    const SQUARE_ROOT_OF_TWO = (LABEL_GAP + label.scale.x / 2) / Math.SQRT2;
+    towardCamera(label.position.set(-SQUARE_ROOT_OF_TWO, LABEL_Y, SQUARE_ROOT_OF_TWO));
   };
   setUi(1);
   label.renderOrder = 7;

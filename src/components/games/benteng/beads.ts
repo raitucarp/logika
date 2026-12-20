@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { match } from "ts-pattern";
 import { makeRisoMaterial } from "../engine";
 import type { GamePalette } from "../engine/types";
+import { constant } from "lodash-es";
 
 /**
  * Letter beads shared by words, looms and serpents. Each letter has its own
@@ -15,23 +16,33 @@ export interface BeadKit {
   readonly dispose: () => void;
 }
 
+const createRingBead = () => new THREE.TorusGeometry(0.075, 0.032, 8, 18);
+const createBarBead = () => new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8);
+const createBallBead = () => new THREE.SphereGeometry(0.085, 14, 10);
+const createCubeBead = () => new THREE.BoxGeometry(0.14, 0.14, 0.14);
+const createConeBead = () => new THREE.ConeGeometry(0.085, 0.18, 10);
+const otherwiseOctahedronBead = () => new THREE.OctahedronGeometry(0.09);
+
 const geometryOf = (letter: string): THREE.BufferGeometry =>
   match(letter)
-    .with("0", () => new THREE.TorusGeometry(0.075, 0.032, 8, 18))
-    .with("1", () => new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8))
-    .with("a", () => new THREE.SphereGeometry(0.085, 14, 10))
-    .with("b", () => new THREE.BoxGeometry(0.14, 0.14, 0.14))
-    .with("c", () => new THREE.ConeGeometry(0.085, 0.18, 10))
-    .otherwise(() => new THREE.OctahedronGeometry(0.09));
+    .with("0", createRingBead)
+    .with("1", createBarBead)
+    .with("a", createBallBead)
+    .with("b", createCubeBead)
+    .with("c", createConeBead)
+    .otherwise(otherwiseOctahedronBead);
 
 const colorOf = (letter: string, { nila, gold, soga, sage, clay, inkSoft }: GamePalette) =>
   match(letter)
-    .with("0", () => nila)
-    .with("1", () => gold)
-    .with("a", () => soga)
-    .with("b", () => sage)
-    .with("c", () => clay)
-    .otherwise(() => inkSoft);
+    .with("0", constant(nila))
+    .with("1", constant(gold))
+    .with("a", constant(soga))
+    .with("b", constant(sage))
+    .with("c", constant(clay))
+    .otherwise(constant(inkSoft));
+
+const disposeGeometry = (geometry: THREE.BufferGeometry) => geometry.dispose();
+const disposeMaterial = (material: THREE.Material) => material.dispose();
 
 export function createBeadKit(palette: GamePalette): BeadKit {
   const geometries = new Map<string, THREE.BufferGeometry>();
@@ -43,7 +54,8 @@ export function createBeadKit(palette: GamePalette): BeadKit {
     return known;
   };
   const material = (letter: string) => {
-    const known = materials.get(letter) ?? makeRisoMaterial({ color: colorOf(letter, palette), roughness: 0.5, halftone: 0.25 });
+    const known =
+      materials.get(letter) ?? makeRisoMaterial({ color: colorOf(letter, palette), roughness: 0.5, halftone: 0.25 });
     known.userData.shared = true;
     materials.set(letter, known);
     return known;
@@ -59,8 +71,8 @@ export function createBeadKit(palette: GamePalette): BeadKit {
     material,
     make,
     dispose: () => {
-      geometries.forEach((geometry) => geometry.dispose());
-      materials.forEach((material) => material.dispose());
+      geometries.forEach(disposeGeometry);
+      materials.forEach(disposeMaterial);
     },
   };
 }

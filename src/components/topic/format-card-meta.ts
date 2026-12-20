@@ -68,6 +68,6 @@ export function getFormatCardImage(section: SectionNode, slug: FormatSlug): stri
   return `/images/${section.slug}/${TOPIC_CARD_CONVENTION[slug] ?? "hero"}.webp`;
 }
 
-export const FORMAT_CARD_OBJECT_POS: Partial<Record<FormatSlug, string>> = {
+export const FORMAT_CARD_OBJECT_POSITION: Partial<Record<FormatSlug, string>> = {
   puisi: "object-bottom",
 };

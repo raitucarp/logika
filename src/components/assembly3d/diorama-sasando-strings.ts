@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { get } from "lodash-es";
-import type { PartRegistrar, SharedPBRPack } from "./types";
-import { createSasandoMats } from "./sculpt-sasando-mats";
+import type { PartRegistrar, SharedSurfacePack } from "./types";
+import { createSasandoMaterials } from "./sculpt-sasando-materials";
 import { buildYard } from "./sculpt-sasando-yard";
 import { makeRing, makeStrings, makeTube } from "./sculpt-sasando-body";
 import { makeAbove, makeHalving, makeResonator } from "./sculpt-sasando-class";
@@ -19,9 +19,9 @@ const labelFor = (step: number): string => get(assembly3dCopy.parts, [VARIANT, S
 
 const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, FLOOR + lift, z);
 /** A part grown by SIZE inside an unscaled holder, so its handle sits just above it at its usual size. */
-const sized = (g: THREE.Group) => {
-  g.scale.setScalar(SIZE);
-  return new THREE.Group().add(g);
+const sized = (group: THREE.Group) => {
+  group.scale.setScalar(SIZE);
+  return new THREE.Group().add(group);
 };
 
 /**
@@ -30,15 +30,15 @@ const sized = (g: THREE.Group) => {
  * turn ℓ → Ita's tunings from above and the rack of differences 1/10ⁿ that tends to 0 → the lontar resonator that
  * takes the whole class [f] = [k] = [g] → Ita's halving rail closing in on √2 from both sides.
  */
-export function buildSasandoStringsDiorama(root: THREE.Group, pbr: SharedPBRPack, registerPart: PartRegistrar) {
-  const mats = createSasandoMats(pbr);
-  buildYard(root, FLOOR, mats);
+export function buildSasandoStringsDiorama(root: THREE.Group, surface: SharedSurfacePack, registerPart: PartRegistrar) {
+  const materials = createSasandoMaterials(surface);
+  buildYard(root, FLOOR, materials);
   const { x, z } = TUBE_AT;
 
-  registerPart(1, labelFor(1), sized(makeTube(mats)), at(x, z), at(x - 0.9, z - 0.5, 0.3), 1.1);
-  registerPart(2, labelFor(2), sized(makeStrings(mats)), at(x, z), at(x - 0.5, z + 0.9, 0.6), 1.0);
-  registerPart(3, labelFor(3), sized(makeRing(mats)), at(x, z), at(x + 0.2, z + 0.8, 1.6), 0.4);
-  registerPart(4, labelFor(4), sized(makeAbove(mats)), at(x, z), at(x + 0.7, z + 0.6, 0.5), 0.9);
-  registerPart(5, labelFor(5), sized(makeResonator(mats)), at(x, z), at(x - 1.0, z - 0.6, 0.4), 1.0);
-  registerPart(6, labelFor(6), sized(makeHalving(mats)), at(RAIL_AT.x, RAIL_AT.z), at(RAIL_AT.x + 0.3, RAIL_AT.z + 0.6, 0.6), 0.9);
+  registerPart(1, labelFor(1), sized(makeTube(materials)), at(x, z), at(x - 0.9, z - 0.5, 0.3), 1.1);
+  registerPart(2, labelFor(2), sized(makeStrings(materials)), at(x, z), at(x - 0.5, z + 0.9, 0.6), 1.0);
+  registerPart(3, labelFor(3), sized(makeRing(materials)), at(x, z), at(x + 0.2, z + 0.8, 1.6), 0.4);
+  registerPart(4, labelFor(4), sized(makeAbove(materials)), at(x, z), at(x + 0.7, z + 0.6, 0.5), 0.9);
+  registerPart(5, labelFor(5), sized(makeResonator(materials)), at(x, z), at(x - 1.0, z - 0.6, 0.4), 1.0);
+  registerPart(6, labelFor(6), sized(makeHalving(materials)), at(RAIL_AT.x, RAIL_AT.z), at(RAIL_AT.x + 0.3, RAIL_AT.z + 0.6, 0.6), 0.9);
 }

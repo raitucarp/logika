@@ -1,13 +1,13 @@
-import { flatMap, map, max, maxBy, range, uniq } from "lodash-es";
+import { constant, flatMap, map, max, maxBy, range, uniq } from "lodash-es";
 import { match } from "ts-pattern";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { applyView, isTall, viewFor } from "./frame";
-import { makePlan, MIN_SIZE, SIZE, type Dims, type Plan } from "./plan";
-import { holders, matrixOf, subsets } from "./rules";
+import { makePlan, MIN_SIZE, SIZE, type Dimensions, type Plan } from "./plan";
+import { subsets } from "./rules-subsets";
 import { measure } from "./sprites";
-import { clueText, fill, tagOf } from "./text";
-import { answerText, cardText } from "./words";
-import type { Labels, Spec, Step } from "./types";
+import { fill, tagOf } from "./text";
+import type { Labels, Specification, Step, TebakStep, PilihStep } from "./types";
+import { plaqueTexts, signTexts } from "./layout-helpers";
 
 /**
  * Picks the arrangement for the canvas (plaques beside the table on wide
@@ -16,110 +16,97 @@ import type { Labels, Spec, Step } from "./types";
  * every frame; it only acts when the canvas size changes.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
+const widest = (texts: string[], size: number) => {
+  const measureText = (text: string) => measure(text, size);
+  return max(map(uniq(texts), measureText)) ?? 0;
+};
 
-/** Every text a plaque may carry in this step. */
-function plaqueTexts(labels: Labels, spec: Spec, step: Step): string[] {
-  const { tags, lists } = spec;
-  const n = tags.length;
-  const truth = matrixOf(lists, n);
-  return match(step)
-    .with({ kind: "tebak" }, ({ clues }) => flatMap(clues ?? [], (clueCard) => [clueText(labels, tags, truth, clueCard, false), clueText(labels, tags, truth, clueCard, true)]))
-    .with({ kind: "tuding" }, ({ far }) => [
-      ...map(range(n), (y) => answerText(labels, spec, { kind: "at", y })),
-      answerText(labels, spec, { kind: "far" }, far),
-      labels.optNone,
-    ])
-    .with({ kind: "coba" }, () => [labels.optMustahil])
-    .with({ kind: "diri" }, () => [])
-    .with({ kind: "hitung" }, (hitungStep) =>
-      flatMap(range(2 ** n), (index) => [cardText(labels, spec, hitungStep, index, []), cardText(labels, spec, hitungStep, index, map(range(n), (x) => (holders(truth, index).includes(x) ? index : -1)))])
-    )
-    .with({ kind: "jebak" }, (jebakStep) => map(range(2 ** n), (index) => cardText(labels, spec, jebakStep, index, [])))
-    .with({ kind: "pilih" }, ({ options }) => options)
-    .exhaustive();
-}
+const whenTebakCount = ({ clues }: TebakStep) => (clues ?? []).length;
+const whenPilihCount = ({ options }: PilihStep) => options.length;
 
 /** How many plaques a step shows. */
-const plaqueCountOf = ({ tags }: Spec, step: Step) =>
-  match(step)
-    .with({ kind: "tebak" }, ({ clues }) => (clues ?? []).length)
-    .with({ kind: "tuding" }, () => 3)
-    .with({ kind: "coba" }, () => 1)
-    .with({ kind: "diri" }, () => 0)
-    .with({ kind: "hitung" }, { kind: "jebak" }, () => subsets(tags.length).length)
-    .with({ kind: "pilih" }, ({ options }) => options.length)
-    .exhaustive();
-
-/** Every line the sign may show in this step. */
-function signTexts(labels: Labels, spec: Spec, step: Step): string[] {
-  const { tags } = spec;
-  const n = tags.length;
-  const hs = map(range(n), (x) => tagOf(tags, x));
+const plaqueCountOf = ({ tags }: Specification, step: Step) => {
+  const whenHitungOrJebak = () => subsets(tags.length).length;
   return match(step)
-    .with({ kind: "tebak" }, () => [labels.signTebak, ...flatMap(hs, (h) => [fill(labels.signDiag, { h }), fill(labels.signAbar, { h })])])
-    .with({ kind: "tuding" }, ({ x, far }) => [fill(labels.signTuding, { h: tagOf(tags, x, far) })])
-    .with({ kind: "coba" }, (cobaStep) => map(range(n + 1), (index) => fill(labels.signCoba, { h: tagOf(tags, cobaStep.x), k: index })))
-    .with({ kind: "diri" }, () => [labels.signDiri])
-    .with({ kind: "hitung" }, () => [...map(hs, (h) => fill(labels.signKartu, { h })), ...map(range(n + 1), (index) => fill(labels.signSisa, { u: 2 ** n - index, n: 2 ** n }))])
-    .with({ kind: "jebak" }, () => [labels.signD, labels.signX, ...map(hs, (h) => fill(labels.signKembar, { h }))])
-    .with({ kind: "pilih" }, ({ sign }) => [sign])
+    .with({ kind: "tebak" }, whenTebakCount)
+    .with({ kind: "tuding" }, constant(3))
+    .with({ kind: "coba" }, constant(1))
+    .with({ kind: "diri" }, constant(0))
+    .with({ kind: "hitung" }, { kind: "jebak" }, whenHitungOrJebak)
+    .with({ kind: "pilih" }, whenPilihCount)
     .exhaustive();
-}
+};
 
 /** The most plaques any step shows at once. */
-export const plaqueCount = (spec: Spec) => max(map(spec.steps, (step) => plaqueCountOf(spec, step))) ?? 3;
+export const plaqueCount = (specification: Specification) => {
+  const readPlaqueCount = (step: Step) => plaqueCountOf(specification, step);
+  return max(map(specification.steps, readPlaqueCount)) ?? 3;
+};
 
-function dimsOf(spec: Spec, labels: Labels): Dims {
-  const { tags, steps, endless } = spec;
-  const hs = map(range(tags.length), (x) => tagOf(tags, x));
-  const names = [
-    ...flatMap(hs, (h) => [fill(labels.rowName, { h }), fill(labels.claimName, { h }), fill(labels.unmaskName, { h })]),
-    labels.abarName,
-    labels.dName,
-    labels.dotsDown,
-    labels.corner,
+function dimensionsOf(specification: Specification, labels: Labels): Dimensions {
+  const { tags, steps, endless } = specification;
+  const createHouseTag = (x: number) => tagOf(tags, x);
+  const houseTags = map(range(tags.length), createHouseTag);
+  const listRowNames = (houseTag: string) => [
+    fill(labels.rowName, { h: houseTag }),
+    fill(labels.claimName, { h: houseTag }),
+    fill(labels.unmaskName, { h: houseTag }),
   ];
-  const count = plaqueCount(spec);
+  const names = [...flatMap(houseTags, listRowNames), labels.abarName, labels.dName, labels.dotsDown, labels.corner];
+  const count = plaqueCount(specification);
+  const listStepPlaqueTexts = (step: Step) => plaqueTexts(labels, specification, step);
+  const listStepSignTexts = (step: Step) => signTexts(labels, specification, step);
   return {
     name: widest(names, SIZE.name),
-    cell: widest([...hs, labels.cellOut, labels.cellUnknown], SIZE.cell),
-    head: widest(hs, SIZE.head),
-    plaque: widest(flatMap(steps, (step) => plaqueTexts(labels, spec, step)), SIZE.plaque),
-    sign: widest(flatMap(steps, (step) => signTexts(labels, spec, step)), SIZE.sign),
+    cell: widest([...houseTags, labels.cellOut, labels.cellUnknown], SIZE.cell),
+    head: widest(houseTags, SIZE.head),
+    plaque: widest(flatMap(steps, listStepPlaqueTexts), SIZE.plaque),
+    sign: widest(flatMap(steps, listStepSignTexts), SIZE.sign),
     size: tags.length,
     plaques: count,
-    cols: 1,
+    columns: 1,
     endless: !!endless,
   };
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(dims: Dims, isTall: boolean, width: number, height: number, px: number) {
-  const step = (k: number, left: number): { plan: Plan; text: number } => {
-    const plan = makePlan(dims, { isTall, k });
+function settle(dimensions: Dimensions, isTall: boolean, width: number, height: number, pixels: number) {
+  const step = (textScale: number, left: number): { plan: Plan; text: number } => {
+    const plan = makePlan(dimensions, { isTall, textScale });
     const ppu = viewFor(plan.box, width, height).ppu;
-    const need = (px * 1.5) / (MIN_SIZE * ppu);
-    return left <= 0 || need <= k ? { plan, text: (MIN_SIZE * k * ppu) / 1.5 } : step(Math.max(k, need * 1.04), left - 1);
+    const need = (pixels * 1.5) / (MIN_SIZE * ppu);
+    return left <= 0 || need <= textScale ? { plan, text: (MIN_SIZE * textScale * ppu) / 1.5 } : step(Math.max(textScale, need * 1.04), left - 1);
   };
   return step(1, 10);
 }
 
 /** Many plaques may stand in one column or two: the arrangement with the larger text wins. */
-const best = (dims: Dims, isTall: boolean, width: number, height: number, px: number) =>
-  maxBy(map(dims.plaques > 4 ? [1, 2] : [1], (cols) => settle({ ...dims, cols }, isTall, width, height, px)), "text")?.plan ?? makePlan(dims, { isTall, k: 1 });
+const best = (dimensions: Dimensions, isTall: boolean, width: number, height: number, pixels: number) => {
+  const settleColumns = (columns: number) => settle({ ...dimensions, columns }, isTall, width, height, pixels);
+  return (
+    maxBy(map(dimensions.plaques > 4 ? [1, 2] : [1], settleColumns), "text")?.plan ??
+    makePlan(dimensions, { isTall, textScale: 1 })
+  );
+};
 
-export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, place: (plan: Plan) => void) {
-  const seen = { w: 0, h: 0 };
-  const dims = dimsOf(spec, labels);
+type PlaceFunction = (plan: Plan) => void;
+
+export function createLayout(
+  stage: IsometricStage,
+  specification: Specification,
+  labels: Labels,
+  place: PlaceFunction
+) {
+  const seen = { width: 0, height: 0 };
+  const dimensions = dimensionsOf(specification, labels);
   const fit = () => {
-    const { clientWidth: w, clientHeight: h } = stage.canvas;
-    if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1)) return;
-    Object.assign(seen, { w, h });
-    const isCurrentlyTall = isTall(w, h);
-    const plan = best(dims, isCurrentlyTall, w, h, isCurrentlyTall && w < 500 ? 12 : 14);
+    const { clientWidth: width, clientHeight: height } = stage.canvas;
+    if (width <= 0 || height <= 0 || (Math.abs(width - seen.width) < 1 && Math.abs(height - seen.height) < 1)) return;
+    Object.assign(seen, { width, height });
+    const isCurrentlyTall = isTall(width, height);
+    const plan = best(dimensions, isCurrentlyTall, width, height, isCurrentlyTall && width < 500 ? 12 : 14);
     place(plan);
-    applyView(stage, viewFor(plan.box, w, h), w, h);
+    applyView(stage, viewFor(plan.box, width, height), width, height);
   };
-  return { fit, dims };
+  return { fit, dims: dimensions };
 }

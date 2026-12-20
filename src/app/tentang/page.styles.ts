@@ -10,7 +10,7 @@ export const about = {
   credit: cva("grid grid-cols-1 items-center gap-6 md:grid-cols-2"),
   creditBadge: cva("inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-secondary"),
   ctas: cva("flex flex-wrap gap-3 md:justify-end"),
-  cta: cva("inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold", {
+  callToAction: cva("inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold", {
     variants: {
       tone: {
         secondary: "bg-secondary text-on-accent",
@@ -19,5 +19,5 @@ export const about = {
     },
     defaultVariants: { tone: "secondary" },
   }),
-  extLink: cva("font-medium underline"),
+  externalLink: cva("font-medium underline"),
 };

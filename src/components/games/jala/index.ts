@@ -8,7 +8,7 @@ import { createCaster } from "./cast";
 import { createController } from "./controller";
 import { createInput } from "./input";
 import { createFramer } from "./frame";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 
 /**
  * "Jala Jembatan Koordinat": a coordinate deduction game in a fishing bay.
@@ -19,17 +19,17 @@ import type { Labels, Spec } from "./types";
  * Empty nets bring up ripple readings for deduction; reefs tear nets; whole
  * products A × B and A³ are harvested with sweep nets and a hold sized n·m.
  */
-export const jalaGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const jalaGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels);
-  const state = createState(spec);
+  const scene = buildScene(stage, specification, labels);
+  const state = createState(specification);
   const out = createOutcomes({
     stage,
     tween,
-    spec,
+    specification,
     labels,
     layout: scene.layout,
     state,
@@ -39,10 +39,11 @@ export const jalaGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit 
     emit,
   });
   const refresh = () => controller.refresh();
+  const onHoldLocked = () => controller.holdLocked();
   const caster = createCaster({
     stage,
     tween,
-    spec,
+    specification,
     labels,
     layout: scene.layout,
     state,
@@ -51,13 +52,13 @@ export const jalaGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit 
     marked: scene.marks.has,
     alive,
     refresh,
-    onHoldLocked: () => controller.holdLocked(),
+    onHoldLocked: onHoldLocked,
   });
-  const controller = createController({ spec, labels, state, scene, out, cast: caster.cast });
-  const input = createInput(stage, spec, state, scene, controller, () => void caster.cast());
+  const controller = createController({ specification, labels, state, scene, out, cast: caster.cast });
+  const castNet = () => void caster.cast();
+  const input = createInput(stage, specification, state, scene, controller, castNet);
   const framer = createFramer(stage, scene.arrange);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const updateFrame = (deltaSeconds: number, elapsed: number) => {
     framer.fit();
     scene.boat.tick(deltaSeconds, elapsed);
     if (state.tide === null || state.isDone) return;
@@ -65,7 +66,9 @@ export const jalaGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit 
     state.tide = Math.max(0, state.tide - deltaSeconds);
     if (floor(state.tide) !== before) out.hud();
     if (state.tide <= 0) out.lose(labels.loseTide);
-  });
+  };
+
+  const stopTick = stage.onFrame(updateFrame);
   framer.fit();
   controller.refresh();
 

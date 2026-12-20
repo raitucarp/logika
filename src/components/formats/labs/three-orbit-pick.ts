@@ -2,75 +2,75 @@ import * as THREE from "three";
 import { listenToPointer } from "./pointer-listeners";
 
 export interface OrbitState {
-  rot: { x: number; y: number };
+  rotation: { x: number; y: number };
   drag: { active: boolean; downX: number; downY: number; lastX: number; lastY: number };
 }
 
 export const createOrbitState = (): OrbitState => ({
-  rot: { x: 0.35, y: -0.6 },
+  rotation: { x: 0.35, y: -0.6 },
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
-interface OrbitPickOptions<T> {
-  domElement: HTMLCanvasElement;
+interface OrbitPickOptions<Value> {
+  canvasElement: HTMLCanvasElement;
   camera: THREE.PerspectiveCamera;
   targets: THREE.Object3D[];
   state: OrbitState;
-  readKey: (obj: THREE.Object3D) => T | null;
-  onHover: (key: T | null) => void;
-  onPick: (key: T) => void;
+  readKey: (object: THREE.Object3D) => Value | null;
+  onHover: (key: Value | null) => void;
+  onPick: (key: Value) => void;
 }
 
 /**
  * Drag-to-rotate plus click-to-pick for small lab stages. Rotation is written into
  * `state.rot` (applied by the frame callback); returns a cleanup that removes the listeners.
  */
-export function attachOrbitPick<T>({ domElement, camera, targets, state, readKey, onHover, onPick }: OrbitPickOptions<T>) {
-  domElement.style.touchAction = "none";
-  domElement.style.cursor = "grab";
+export function attachOrbitPick<Value>({ canvasElement, camera, targets, state, readKey, onHover, onPick }: OrbitPickOptions<Value>) {
+  canvasElement.style.touchAction = "none";
+  canvasElement.style.cursor = "grab";
   const raycaster = new THREE.Raycaster();
-  const ndc = new THREE.Vector2();
+  const normalizedDevice = new THREE.Vector2();
 
-  const pick = (e: PointerEvent): T | null => {
-    const r = domElement.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    raycaster.setFromCamera(ndc, camera);
+  const pick = (event: PointerEvent): Value | null => {
+    const bounds = canvasElement.getBoundingClientRect();
+    normalizedDevice.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
+    raycaster.setFromCamera(normalizedDevice, camera);
     const hit = raycaster.intersectObjects(targets, false)[0];
     return hit ? readKey(hit.object) : null;
   };
 
-  const release = (e: PointerEvent) => {
+  const release = (event: PointerEvent) => {
     state.drag.active = false;
-    try { domElement.releasePointerCapture(e.pointerId); } catch { /* pointer already released */ }
+    try { canvasElement.releasePointerCapture(event.pointerId); } catch { /* pointer already released */ }
   };
 
-  const onDown = (e: PointerEvent) => {
-    state.drag = { active: true, downX: e.clientX, downY: e.clientY, lastX: e.clientX, lastY: e.clientY };
-    domElement.setPointerCapture(e.pointerId);
+  const onDown = (event: PointerEvent) => {
+    state.drag = { active: true, downX: event.clientX, downY: event.clientY, lastX: event.clientX, lastY: event.clientY };
+    canvasElement.setPointerCapture(event.pointerId);
   };
-  const onMove = (e: PointerEvent) => {
+  const onMove = (event: PointerEvent) => {
     if (state.drag.active) {
-      state.rot.y += (e.clientX - state.drag.lastX) * 0.01;
-      state.rot.x = Math.max(-0.7, Math.min(0.9, state.rot.x + (e.clientY - state.drag.lastY) * 0.008));
-      state.drag.lastX = e.clientX;
-      state.drag.lastY = e.clientY;
-      domElement.style.cursor = "grabbing";
+      state.rotation.y += (event.clientX - state.drag.lastX) * 0.01;
+      state.rotation.x = Math.max(-0.7, Math.min(0.9, state.rotation.x + (event.clientY - state.drag.lastY) * 0.008));
+      state.drag.lastX = event.clientX;
+      state.drag.lastY = event.clientY;
+      canvasElement.style.cursor = "grabbing";
       return;
     }
-    const key = pick(e);
+    const key = pick(event);
     onHover(key);
-    domElement.style.cursor = key !== null ? "pointer" : "grab";
+    canvasElement.style.cursor = key !== null ? "pointer" : "grab";
   };
-  const onUp = (e: PointerEvent) => {
-    const travel = Math.hypot(e.clientX - state.drag.downX, e.clientY - state.drag.downY);
-    release(e);
-    const key = travel < 6 ? pick(e) : null;
+  const onUp = (event: PointerEvent) => {
+    const travel = Math.hypot(event.clientX - state.drag.downX, event.clientY - state.drag.downY);
+    release(event);
+    const key = travel < 6 ? pick(event) : null;
     if (key !== null) onPick(key);
   };
-  const onCancel = (e: PointerEvent) => {
-    release(e);
-    domElement.style.cursor = "grab";
+  const onCancel = (event: PointerEvent) => {
+    release(event);
+    canvasElement.style.cursor = "grab";
   };
 
-  return listenToPointer(domElement, { pointerdown: onDown, pointermove: onMove, pointerup: onUp, pointercancel: onCancel });
+  return listenToPointer(canvasElement, { pointerdown: onDown, pointermove: onMove, pointerup: onUp, pointercancel: onCancel });
 }

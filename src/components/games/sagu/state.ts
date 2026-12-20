@@ -1,7 +1,16 @@
-import { filter, fromPairs, map, sortBy } from "lodash-es";
+import { constant, filter, fromPairs, map, sortBy } from "lodash-es";
 import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification, Order } from "./types";
+
+interface CreateOrderRunResult {
+  index: number;
+  status: "queued";
+  left: number;
+  isLate: false;
+  arrived: number;
+  route: string[];
+}
 
 /** Session state (kept when the village is rebuilt for a turned screen), what the pointer can reach, and the HUD. */
 
@@ -51,41 +60,53 @@ export interface SessionState {
 /** Most orders on the board at once. */
 export const MAX_OPEN = 3;
 
-export const createState = (spec: Spec): SessionState => ({
+const createOrderRun = (order: Order, index: number): CreateOrderRunResult => ({
+  index,
+  status: "queued",
+  left: order.due,
+  isLate: false,
+  arrived: 0,
+  route: order.kind === "make" ? (order.draft ?? []) : [],
+});
+const createPot = (pot: string): [string, never[]] => [pot, []];
+
+export const createState = (specification: Specification): SessionState => ({
   clock: 0,
-  runs: map(spec.orders, (order, index) => ({
-    index,
-    status: "queued",
-    left: order.due,
-    isLate: false,
-    arrived: 0,
-    route: order.kind === "make" ? (order.draft ?? []) : [],
-  })),
+  runs: map(specification.orders, createOrderRun),
   chosen: null,
-  spare: spec.spare,
+  spare: specification.spare,
   wasted: 0,
   wrong: 0,
   late: 0,
   served: 0,
-  pots: fromPairs(map(spec.pots ?? [], (pot) => [pot, []])),
+  pots: fromPairs(map(specification.pots ?? [], createPot)),
   moving: 0,
   hover: null,
   isDone: false,
 });
 
+const isOpenOrMoving = ({ status }: OrderRun) => status === "open" || status === "moving";
+
 /** Orders on the board (open or on the way), by arrival. */
-export const activeRuns = (state: SessionState) =>
-  sortBy(filter(state.runs, ({ status }) => status === "open" || status === "moving"), ["arrived", "index"]);
+export const activeRuns = (state: SessionState) => sortBy(filter(state.runs, isOpenOrMoving), ["arrived", "index"]);
 
 export const penaltyOf = ({ late, wasted, wrong }: SessionState) => late + wasted + wrong;
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+const whenSpareBelowZero = () => "bad" as const;
+const whenSpareOfOne = () => "warn" as const;
+const otherwiseTone = () => "default" as const;
+
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   return [
-    { label: labels.hudOrders, value: `${state.served}/${spec.orders.length}`, tone: "default" },
-    { label: labels.hudSpare, value: String(state.spare), tone: match(state)
-      .when(() => state.spare <= 0, () => "bad" as const)
-      .when(() => state.spare === 1, () => "warn" as const)
-      .otherwise(() => "default" as const) },
+    { label: labels.hudOrders, value: `${state.served}/${specification.orders.length}`, tone: "default" },
+    {
+      label: labels.hudSpare,
+      value: String(state.spare),
+      tone: match(state)
+        .when(constant(state.spare <= 0), whenSpareBelowZero)
+        .when(constant(state.spare === 1), whenSpareOfOne)
+        .otherwise(otherwiseTone),
+    },
     { label: labels.hudLate, value: String(state.late), tone: state.late > 0 ? "warn" : "default" },
   ];
 }

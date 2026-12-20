@@ -11,7 +11,7 @@ import { makeMarkers, updateMarkers } from "./markers";
 import { emitHud, toast } from "./outcome";
 import { buildScenery } from "./scenery";
 import { longestSign, makeSignBoard } from "./signs";
-import type { Labels, Spec, World } from "./types";
+import type { Labels, Specification, World, DepotSpecification, Depot } from "./types";
 
 /**
  * Dermaga Rempah — a real-time harbour sorting game. Crates of spices (or
@@ -20,39 +20,41 @@ import type { Labels, Spec, World } from "./types";
  * look-alikes back to the boat, and joins warehouses whose differently
  * worded signs name the same set.
  */
-export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const dermagaGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const { palette } = stage;
   const tweener = createTweener(stage);
   const boat = buildBoat(palette, labels.boat);
-  const context = { labels, universe: spec.universe ?? [], palette };
-  const depots = spec.depots.map((depot, index) => makeDepot(depot, index, context));
+  const context = { labels, universe: specification.universe ?? [], palette };
+  const createDepot = (depot: DepotSpecification, index: number) => makeDepot(depot, index, context);
+  const depots = specification.depots.map(createDepot);
   const markers = makeMarkers(palette);
   const scenery = buildScenery(palette);
   const board = makeSignBoard();
   stage.root.add(scenery.group, board, boat.group, markers.hover, markers.select, markers.depot);
-  depots.forEach(({ group }) => stage.root.add(group));
+  const addRoot = ({ group }: Depot) => stage.root.add(group);
+  depots.forEach(addRoot);
 
   const world: World = {
     stage,
-    tw: tweener,
-    spec,
+    tween: tweener,
+    specification,
     labels,
     emit,
     depots,
     crates: [],
     boat: boat.group,
-    plan: { isWide: true, count: depots.length, f: 1, longest: 0 },
+    plan: { isWide: true, count: depots.length, textFactor: 1, longest: 0 },
     scene: { pier: scenery.pier, shore: scenery.shore, boatSign: boat.sign, board },
     markers,
     tag: { sprite: null, owner: null },
     state: {
       time: 0,
-      lives: spec.lives,
+      lives: specification.lives,
       mistakes: 0,
       resolved: 0,
       spawned: 0,
-      clock: spec.belt > 0 ? spec.every : 0,
+      clock: specification.belt > 0 ? specification.every : 0,
       selected: null,
       pickedDepot: null,
       hovered: null,
@@ -74,8 +76,7 @@ export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
     stage.setView(center, half);
   };
   fitView();
-
-  const unsubscribe = stage.onFrame((deltaSeconds, elapsed) => {
+  const updateFrame = (deltaSeconds: number, elapsed: number) => {
     fitView();
     boat.update(elapsed);
     if (!world.state.isOver) {
@@ -85,10 +86,12 @@ export const dermagaGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
       if (floor(world.state.time) !== before) emitHud(world);
     }
     updateMarkers(world);
-  });
+  };
+
+  const unsubscribe = stage.onFrame(updateFrame);
 
   emitHud(world);
-  if (spec.hint) toast(world, spec.hint, "info");
+  if (specification.hint) toast(world, specification.hint, "info");
   const input = createInput(world);
 
   return {

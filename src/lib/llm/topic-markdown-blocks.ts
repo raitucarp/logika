@@ -17,11 +17,12 @@ export const formulaBlock = (tex?: string) => (tex ? `\n$$\n${tex}\n$$\n` : "");
 
 export const oneLine = (text: string) => text.replace(LINE_BREAKS, " ").trim();
 
-export const takeawayLines = (takeaways: readonly TopicTakeaway[]) =>
-  takeaways.map(({ title, detail }) => `- **${title}** — ${oneLine(detail)}`);
+const createTakeawayLine = ({ title, detail }: TopicTakeaway) => `- **${title}** — ${oneLine(detail)}`;
 
-export const sectionBlockLines = (sectionBlocks: readonly LandingSectionBlock[]) =>
-  flatMap(sectionBlocks, (sectionBlock) => {
+export const takeawayLines = (takeaways: readonly TopicTakeaway[]) => takeaways.map(createTakeawayLine);
+
+export const sectionBlockLines = (sectionBlocks: readonly LandingSectionBlock[]) => {
+  const createSectionBlockLine = (sectionBlock: LandingSectionBlock) => {
     const { title, analogy, explanation, formula, formulaCaption } = sectionBlock;
     const captionLines = formulaCaption ? [`*${oneLine(formulaCaption)}*`] : [];
     return [
@@ -34,33 +35,48 @@ export const sectionBlockLines = (sectionBlocks: readonly LandingSectionBlock[])
       formulaBlock(formula),
       ...captionLines,
     ];
-  });
+  };
+  return flatMap(sectionBlocks, createSectionBlockLine);
+};
 
-export const conceptLines = (concepts: readonly TexConceptItem[]) =>
-  flatMap(concepts, ({ label, summary, formula }) => [`### ${label}`, "", oneLine(summary), formulaBlock(formula)]);
+export const conceptLines = (concepts: readonly TexConceptItem[]) => {
+  const createConceptLine = ({ label, summary, formula }: TexConceptItem) => [
+    `### ${label}`,
+    "",
+    oneLine(summary),
+    formulaBlock(formula),
+  ];
+  return flatMap(concepts, createConceptLine);
+};
 
-export const faqLines = (faqItems: readonly FaqItem[]) =>
-  flatMap(faqItems, ({ question, answer, formula }) => [
+export const faqLines = (faqItems: readonly FaqItem[]) => {
+  const createFaqLine = ({ question, answer, formula }: FaqItem) => [
     `### ${oneLine(question)}`,
     "",
     answer.trim(),
     formulaBlock(formula),
-  ]);
+  ];
+  return flatMap(faqItems, createFaqLine);
+};
 
-export const learnMoreLines = (learnMoreBlocks: readonly LearnMoreBlock[]) =>
-  flatMap(learnMoreBlocks, ({ title, body, formula }) => {
+export const learnMoreLines = (learnMoreBlocks: readonly LearnMoreBlock[]) => {
+  const createLearnMoreLine = ({ title, body, formula }: LearnMoreBlock) => {
     const titleLines = title ? [`### ${title}`, ""] : [];
     return [...titleLines, body.trim(), formulaBlock(formula)];
-  });
+  };
+  return flatMap(learnMoreBlocks, createLearnMoreLine);
+};
 
 export const pageUrlOf = (section: SectionNode, formatSlug?: FormatSlug) => {
   const sectionUrl = getSectionUrl(section, formatSlug);
   return absoluteUrl(`${sectionUrl}/`);
 };
 
-export const formatLinkLines = (section: SectionNode) =>
-  FORMAT_SEQUENCE.map((formatDefinition: FormatDefinition) => {
+export const formatLinkLines = (section: SectionNode) => {
+  const createFormatLinkLine = (formatDefinition: FormatDefinition) => {
     const { slug, title, description } = formatDefinition;
     const formatUrl = pageUrlOf(section, slug);
     return `- [${title}](${formatUrl}): ${oneLine(description)}`;
-  });
+  };
+  return FORMAT_SEQUENCE.map(createFormatLinkLine);
+};

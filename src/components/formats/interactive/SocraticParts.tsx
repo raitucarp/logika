@@ -7,7 +7,7 @@ import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { surface, text } from "@/components/ui/recipes";
-import { socratic as s } from "./SocraticFormat.styles";
+import { socratic as socraticStyles } from "./SocraticFormat.styles";
 
 const ui = formatsUi.socratic;
 const BUBBLE_MOTION = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 } } as const;
@@ -31,25 +31,33 @@ export interface DialogueLine {
 
 type Choice = NonNullable<SocraticTurn["choices"]>[number];
 
-function Insight({ insight }: { readonly insight?: string }) {
+interface InsightProps {
+  readonly insight?: string;
+}
+
+function Insight({ insight }: InsightProps) {
   if (!insight) return null;
   return (
-    <p className={s.insight()}>
+    <p className={socraticStyles.insight()}>
       <strong>{ui.insightPrefix}</strong> <RichMathText text={insight} />
     </p>
   );
 }
 
-export function DialogueBubble({ line: { speaker, text: lineText, insight } }: { readonly line: DialogueLine }) {
+interface DialogueBubbleProps {
+  readonly line: DialogueLine;
+}
+
+export function DialogueBubble({ line: { speaker, text: lineText, insight } }: DialogueBubbleProps) {
   const isSokrates = speaker === "Sokrates";
   const avatarLetter = isSokrates ? "S" : "K";
   const speakerName = isSokrates ? ui.sokratesLabel : ui.learnerLabel;
   return (
     <motion.div {...BUBBLE_MOTION} className={CLASS_NAMES.line}>
-      <div className={s.bubble({ speaker })}>
+      <div className={socraticStyles.bubble({ speaker })}>
         <div className={CLASS_NAMES.speakerRow}>
-          <span className={s.avatar({ speaker })}>{avatarLetter}</span>
-          <span className={s.speakerLabel({ speaker })}>{speakerName}</span>
+          <span className={socraticStyles.avatar({ speaker })}>{avatarLetter}</span>
+          <span className={socraticStyles.speakerLabel({ speaker })}>{speakerName}</span>
         </div>
         <p className={CLASS_NAMES.words}>
           <RichMathText text={lineText} />
@@ -71,17 +79,24 @@ interface ChoiceListProps extends Pick<TurnActionsProps, "onChoose"> {
 }
 
 function ChoiceList({ choices, onChoose }: ChoiceListProps) {
-  const choiceButtons = choices.map((choice, idx) => {
+  const renderChoiceButton = (choice: Choice, index: number) => {
     const handleChoose = () => onChoose(choice);
     return (
-      <motion.button key={idx} type={BUTTON_TYPE} whileTap={CHOICE_TAP} onClick={handleChoose} className={s.choice()}>
+      <motion.button
+        key={index}
+        type={BUTTON_TYPE}
+        whileTap={CHOICE_TAP}
+        onClick={handleChoose}
+        className={socraticStyles.choice()}
+      >
         <RichMathText text={choice.label} />
       </motion.button>
     );
-  });
+  };
+  const choiceButtons = choices.map(renderChoiceButton);
   return (
     <div className={CLASS_NAMES.choices}>
-      <div className={s.prompt()}>{ui.choosePrompt}</div>
+      <div className={socraticStyles.prompt()}>{ui.choosePrompt}</div>
       {choiceButtons}
     </div>
   );
@@ -94,7 +109,7 @@ interface ContinueButtonProps extends Pick<TurnActionsProps, "onAdvance"> {
 function ContinueButton({ nextId, onAdvance }: ContinueButtonProps) {
   const handleAdvance = () => onAdvance(nextId);
   return (
-    <button type={BUTTON_TYPE} onClick={handleAdvance} className={s.continue()}>
+    <button type={BUTTON_TYPE} onClick={handleAdvance} className={socraticStyles.continue()}>
       {ui.continueLabel}
     </button>
   );
@@ -102,7 +117,7 @@ function ContinueButton({ nextId, onAdvance }: ContinueButtonProps) {
 
 const DialogueDone = () => (
   <div className={CLASS_NAMES.done}>
-    <div className={s.doneHeading()}>{ui.doneHeading}</div>
+    <div className={socraticStyles.doneHeading()}>{ui.doneHeading}</div>
     <p className={CLASS_NAMES.doneMessage}>{ui.doneMessage}</p>
   </div>
 );
@@ -114,7 +129,9 @@ function TurnActions({ turn: { choices = [], nextId }, onChoose, onAdvance }: Tu
   return nextId ? <ContinueButton nextId={nextId} onAdvance={onAdvance} /> : <DialogueDone />;
 }
 
-export function CurrentTurnPanel({ turn, ...actions }: Omit<TurnActionsProps, "turn"> & { readonly turn?: SocraticTurn }) {
+type CurrentTurnPanelProps = Omit<TurnActionsProps, "turn"> & { readonly turn?: SocraticTurn };
+
+export function CurrentTurnPanel({ turn, ...actions }: CurrentTurnPanelProps) {
   if (!turn) return null;
   return (
     <div className={CLASS_NAMES.panel}>

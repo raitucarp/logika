@@ -1,14 +1,18 @@
-import { findIndex } from "lodash-es";
+import { constant, findIndex } from "lodash-es";
 import { match } from "ts-pattern";
 import { gridOf } from "./focus";
 import type { Flow } from "./flow";
 import { clauseOf, witness } from "./marks";
-import { parseQ, showQ } from "./q";
+import { parseRational, showRational } from "./fractions";
 import { unionOf } from "./rules";
 import type { SessionState } from "./state";
-import { below, cmpSurd, parseSurd, showSurd } from "./surd";
+import { below, compareSurd, parseSurd, showSurd } from "./surd";
 import { fill, nameOf, say } from "./text";
-import type { Clause, CompareStep, JudgeStep, Labels, RopeStep, Spec, SumStep } from "./types";
+import type { Clause, CompareStep, JudgeStep, Labels, RopeStep, Specification, SumStep } from "./types";
+
+type Tone = "good" | "bad";
+
+type PickChoice = "left" | "right" | "same";
 
 /**
  * The plaques that judge rather than move water. A proposal is a cut, or
@@ -19,50 +23,72 @@ import type { Clause, CompareStep, JudgeStep, Labels, RopeStep, Spec, SumStep } 
  * wet marks: not lower than any day (an upper bound), not higher than
  * needed (the least one), and nowhere when the water rose without end.
  */
-export function createVerdicts(spec: Spec, labels: Labels, state: SessionState, flow: Flow) {
-  const { judgeRight, judgeWrong, verdict, cmpWitness, cmpWrongSame, cmpWrong, sumClaimWrong, ropeTied, ropeFirst, ropeEndless, dayN, dayLater, ropeLow, ropeHigh, ropeClaimWrong } = labels;
-  const { toast, mistake, finish, sync, idle } = flow;
-  const grid = gridOf(spec);
-  const lit = (rational: ReturnType<typeof witness>, tone: "good" | "bad") => (rational ? { marks: [rational], tone } : null);
+export function createVerdicts(specification: Specification, labels: Labels, state: SessionState, flow: Flow) {
+  const {
+    judgeRight,
+    judgeWrong,
+    verdict,
+    compareWitness,
+    compareWrongSame,
+    compareWrong,
+    sumClaimWrong,
+    ropeTied,
+    ropeFirst,
+    ropeEndless,
+    dayNumber,
+    dayLater,
+    ropeLow,
+    ropeHigh,
+    ropeClaimWrong,
+  } = labels;
+  const { toast, mistake, finish, synchronize, idle } = flow;
+  const grid = gridOf(specification);
+  const lit = (rational: ReturnType<typeof witness>, tone: Tone) => (rational ? { marks: [rational], tone } : null);
 
   const judge = ({ show, why, basin }: JudgeStep, pick: Clause) => {
     if (pick === clauseOf(show)) return void finish(fill(judgeRight, { why }), null, basin);
     mistake(fill(judgeWrong, { pick: verdict[pick], why }), null, basin);
   };
 
-  const compare = (compareStep: CompareStep, pick: "left" | "right" | "same") => {
+  const compare = (compareStep: CompareStep, pick: PickChoice) => {
     const { left, right, done } = compareStep;
-    const c = cmpSurd(state.levels[left], state.levels[right]);
-    const want = match(c)
-      .when(() => c > 0, () => "left")
-      .when(() => c < 0, () => "right")
-      .otherwise(() => "same");
-    const [hi, lo] = c > 0 ? [left, right] : [right, left];
-    const mark = witness(state.levels[lo], state.levels[hi], grid);
-    const vars = { hi: nameOf(spec, hi), lo: nameOf(spec, lo), mark: mark ? showQ(mark) : "" };
-    if (state.phase === "witness") return toast(fill(cmpWitness, vars), "info");
-    if (pick !== want) return mistake(fill(want === "same" ? cmpWrongSame : cmpWrong, vars), lit(mark, "bad"), hi);
+    const comparison = compareSurd(state.levels[left], state.levels[right]);
+    const want = match(comparison)
+      .when(constant(comparison > 0), constant("left"))
+      .when(constant(comparison < 0), constant("right"))
+      .otherwise(constant("same"));
+    const [high, low] = comparison > 0 ? [left, right] : [right, left];
+    const mark = witness(state.levels[low], state.levels[high], grid);
+    const variables = {
+      hi: nameOf(specification, high),
+      lo: nameOf(specification, low),
+      mark: mark ? showRational(mark) : "",
+    };
+    if (state.phase === "witness") return toast(fill(compareWitness, variables), "info");
+    if (pick !== want)
+      return mistake(fill(want === "same" ? compareWrongSame : compareWrong, variables), lit(mark, "bad"), high);
     if (want === "same") return void finish(done, null, left);
     state.phase = "witness";
-    toast(fill(cmpWitness, vars), "info");
-    sync();
+    toast(fill(compareWitness, variables), "info");
+    synchronize();
   };
 
   const sumClaim = (sumStep: SumStep) => {
-    const { c, done } = sumStep;
-    const ask = parseQ(sumStep.ask);
-    const vars = { ask: say(sumStep.ask), c: nameOf(spec, c), v: showSurd(state.levels[c]) };
-    if (below(ask, state.levels[c])) return mistake(fill(sumClaimWrong, vars), { marks: [ask], tone: "bad" }, c);
-    void finish(fill(done, vars), null, c);
+    const { canal, done } = sumStep;
+    const ask = parseRational(sumStep.ask);
+    const variables = { ask: say(sumStep.ask), c: nameOf(specification, canal), v: showSurd(state.levels[canal]) };
+    if (below(ask, state.levels[canal]))
+      return mistake(fill(sumClaimWrong, variables), { marks: [ask], tone: "bad" }, canal);
+    void finish(fill(done, variables), null, canal);
   };
 
   /** Ties the rope at a day's mud line, or (the rule plaque) at the limit of an endless approach. */
-  const day = ({ limit, days }: RopeStep, i: number | "rule") => {
-    const v = i === "rule" ? limit : days[i];
-    if (v === undefined) return;
-    state.rope = parseSurd(v);
-    toast(fill(ropeTied, { v: say(v) }), "info");
-    sync();
+  const day = ({ limit, days }: RopeStep, dayIndex: number | "rule") => {
+    const heightText = dayIndex === "rule" ? limit : days[dayIndex];
+    if (heightText === undefined) return;
+    state.rope = parseSurd(heightText);
+    toast(fill(ropeTied, { v: say(heightText) }), "info");
+    synchronize();
   };
 
   const tie = (ropeStep: RopeStep) => {
@@ -71,13 +97,14 @@ export function createVerdicts(spec: Spec, labels: Labels, state: SessionState, 
     if (!rope) return toast(ropeFirst, "info");
     const union = unionOf(ropeStep);
     if (union === "all") return mistake(ropeEndless, null, basin);
-    const c = cmpSurd(rope, union);
-    if (c === 0) return void finish(fill(done, { v: showSurd(union) }), null, basin);
-    const mark = c < 0 ? witness(rope, union, grid) : witness(union, rope, grid);
-    const wetDay = mark ? findIndex(days, (day) => below(mark, parseSurd(day))) : -1;
-    const when = wetDay >= 0 ? fill(dayN, { n: wetDay + 1 }) : dayLater;
-    const vars = { mark: mark ? showQ(mark) : "", when, v: showSurd(rope) };
-    mistake(fill(c < 0 ? ropeLow : ropeHigh, vars), lit(mark, "bad"), basin);
+    const comparison = compareSurd(rope, union);
+    if (comparison === 0) return void finish(fill(done, { v: showSurd(union) }), null, basin);
+    const mark = comparison < 0 ? witness(rope, union, grid) : witness(union, rope, grid);
+    const isMarkWetOnDay = (day: string) => !!mark && below(mark, parseSurd(day));
+    const wetDay = findIndex(days, isMarkWetOnDay);
+    const when = wetDay >= 0 ? fill(dayNumber, { n: wetDay + 1 }) : dayLater;
+    const variables = { mark: mark ? showRational(mark) : "", when, v: showSurd(rope) };
+    mistake(fill(comparison < 0 ? ropeLow : ropeHigh, variables), lit(mark, "bad"), basin);
   };
 
   const ropeClaim = (ropeStep: RopeStep) => {
@@ -90,18 +117,24 @@ export function createVerdicts(spec: Spec, labels: Labels, state: SessionState, 
   /** A judging plaque of the current step. */
   const press = (id: string) => {
     if (!idle()) return;
+    const whenJudge = (judgeStep: JudgeStep) =>
+      id.startsWith("verdict:") ? judge(judgeStep, id.slice(8) as Clause) : undefined;
+    const whenCompare = (compareStep: CompareStep) =>
+      id.startsWith("cmp:") ? compare(compareStep, id.slice(4) as "left" | "right" | "same") : undefined;
+    const whenSum = (sumStep: SumStep) => (id === "claim" ? sumClaim(sumStep) : undefined);
+    const whenRope = (ropeStep: RopeStep) => {
+      const whenTie = () => tie(ropeStep);
+      const whenClaim = () => ropeClaim(ropeStep);
+      const whenRule = () => day(ropeStep, "rule");
+      const otherwiseTieDay = () => (id.startsWith("day:") ? day(ropeStep, Number(id.slice(4))) : undefined);
+      return match(id).with("tie", whenTie).with("claim", whenClaim).with("rule", whenRule).otherwise(otherwiseTieDay);
+    };
     match(flow.step())
-      .with({ kind: "judge" }, (judgeStep) => (id.startsWith("verdict:") ? judge(judgeStep, id.slice(8) as Clause) : undefined))
-      .with({ kind: "compare" }, (compareStep) => (id.startsWith("cmp:") ? compare(compareStep, id.slice(4) as "left" | "right" | "same") : undefined))
-      .with({ kind: "sum" }, (sumStep) => (id === "claim" ? sumClaim(sumStep) : undefined))
-      .with({ kind: "rope" }, (ropeStep) =>
-        match(id)
-          .with("tie", () => tie(ropeStep))
-          .with("claim", () => ropeClaim(ropeStep))
-          .with("rule", () => day(ropeStep, "rule"))
-          .otherwise(() => (id.startsWith("day:") ? day(ropeStep, Number(id.slice(4))) : undefined))
-      )
-      .otherwise(() => undefined);
+      .with({ kind: "judge" }, whenJudge)
+      .with({ kind: "compare" }, whenCompare)
+      .with({ kind: "sum" }, whenSum)
+      .with({ kind: "rope" }, whenRope)
+      .otherwise(constant(undefined));
   };
 
   return { press };

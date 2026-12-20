@@ -1,22 +1,24 @@
 import React from "react";
-import { treeEdges as s } from "./TreeEdges.styles";
+import { treeEdges as treeEdgesStyles } from "./TreeEdges.styles";
 
 export type Emphasis = "active" | "quiet" | "faint" | "normal";
 export type Charge = "lit" | "traced" | "dark";
 
 interface EdgeLook {
-  d: string;
+  pathData: string;
   strength: "wajib" | "saran";
   charge: Charge;
   emphasis: Emphasis;
   flow: boolean;
 }
 
+type EdgeGlowProps = Pick<EdgeLook, "pathData" | "charge" | "emphasis">;
+
 /** Lit edges, and those touching the active chapter, glow beneath their line. */
-function EdgeGlow({ d, charge, emphasis }: Pick<EdgeLook, "d" | "charge" | "emphasis">) {
+function EdgeGlow({ pathData, charge, emphasis }: EdgeGlowProps) {
   const isGlowing = charge === "lit" || emphasis === "active";
   if (!isGlowing) return null;
-  return <path d={d} className={s.glow({ charge, emphasis })} />;
+  return <path d={pathData} className={treeEdgesStyles.glow({ charge, emphasis })} />;
 }
 
 /** One dash cycle of the sparks, over and over. */
@@ -28,22 +30,24 @@ const SPARK_RUN = {
   repeatCount: "indefinite",
 } as const;
 
+type EdgeSparksProps = Pick<EdgeLook, "pathData" | "charge" | "flow">;
+
 /** Sparks run along a lit edge, unless the reader asks for less motion. */
-function EdgeSparks({ d, charge, flow: isFlowing }: Pick<EdgeLook, "d" | "charge" | "flow">) {
+function EdgeSparks({ pathData, charge, flow: isFlowing }: EdgeSparksProps) {
   if (!isFlowing || charge !== "lit") return null;
   return (
-    <path d={d} className={s.spark()}>
+    <path d={pathData} className={treeEdgesStyles.spark()}>
       <animate {...SPARK_RUN} />
     </path>
   );
 }
 
 /** One path drawn as a socket, a coloured line, and (when lit) a glow with sparks running along it. */
-export const EdgePath = ({ d, strength, charge, emphasis, flow }: EdgeLook) => (
-  <g className={s.group({ emphasis })}>
-    <path d={d} className={s.socket({ strength })} />
-    <EdgeGlow d={d} charge={charge} emphasis={emphasis} />
-    <path d={d} className={s.line({ strength, charge, emphasis })} />
-    <EdgeSparks d={d} charge={charge} flow={flow} />
+export const EdgePath = ({ pathData, strength, charge, emphasis, flow }: EdgeLook) => (
+  <g className={treeEdgesStyles.group({ emphasis })}>
+    <path d={pathData} className={treeEdgesStyles.socket({ strength })} />
+    <EdgeGlow pathData={pathData} charge={charge} emphasis={emphasis} />
+    <path d={pathData} className={treeEdgesStyles.line({ strength, charge, emphasis })} />
+    <EdgeSparks pathData={pathData} charge={charge} flow={flow} />
   </g>
 );

@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { difference, forEach } from "lodash-es";
 import { GiHelp } from "react-icons/gi";
 import { PiMagnifyingGlassDuotone } from "react-icons/pi";
-import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { RichMathText } from "@/components/RichMathText";
@@ -14,12 +13,14 @@ import { container, coverImage, eyebrow, field, heading, surface, text } from "@
 import { trackActivity } from "@/lib/analytics/activity";
 import { useSearchReport } from "@/lib/analytics/use-search-report";
 import { CategoryChips, FaqEntry, matchesFaq, type NumberedFaq } from "./FaqParts";
-import { faq as s } from "./FaqFormat.styles";
+import { faq as faqStyles } from "./FaqFormat.styles";
+import type { FaqItem } from "@/data/schema/format-items";
+import type { FaqFormatProps, FaqHeaderProps, SearchFieldProps, ShownCountProps } from "./faq-format-types";
 
 const ui = formatsUi.faq;
 const CLASS_NAMES = {
   root: container({ width: "6xl", pad: "top" }),
-  aside: surface({ padding: "base", className: s.aside() }),
+  aside: surface({ padding: "base", className: faqStyles.aside() }),
   bannerFrame: "overflow-hidden rounded-2xl",
   banner: coverImage({ height: "sm" }),
   eyebrow: eyebrow({ size: "widest" }),
@@ -27,17 +28,12 @@ const CLASS_NAMES = {
   intro: text({ size: "sm", className: "mt-2" }),
   search: "relative",
   searchInput: field({ withIcon: true }),
-  entriesCol: "lg:col-span-8",
+  entriesColumn: "lg:col-span-8",
   entries: "space-y-3",
 } as const;
 const SEARCH_INPUT = { type: "text", placeholder: ui.searchPlaceholder, className: CLASS_NAMES.searchInput } as const;
 /** Several answers may stay open at once. */
 const ACCORDION_TYPE = "multiple";
-
-interface FaqHeaderProps {
-  readonly topic: TopicContent;
-  readonly itemCount: number;
-}
 
 /** The topic's picture, how many questions there are, and what they are about. */
 function FaqHeader({ topic: { slug, title, faq }, itemCount }: FaqHeaderProps) {
@@ -62,28 +58,18 @@ function FaqHeader({ topic: { slug, title, faq }, itemCount }: FaqHeaderProps) {
   );
 }
 
-interface SearchFieldProps {
-  readonly query: string;
-  readonly onQuery: (query: string) => void;
-}
-
 function SearchField({ query, onQuery }: SearchFieldProps) {
   const updateQuery = ({ target: { value } }: ChangeEvent<HTMLInputElement>) => onQuery(value);
   return (
     <div className={CLASS_NAMES.search}>
-      <PiMagnifyingGlassDuotone className={s.searchIcon()} />
+      <PiMagnifyingGlassDuotone className={faqStyles.searchIcon()} />
       <input {...SEARCH_INPUT} value={query} onChange={updateQuery} />
     </div>
   );
 }
 
-interface ShownCountProps {
-  readonly shownCount: number;
-  readonly itemCount: number;
-}
-
 const ShownCount = ({ shownCount, itemCount }: ShownCountProps) => (
-  <div className={s.counter()}>
+  <div className={faqStyles.counter()}>
     {ui.showingPrefix} <strong>{shownCount}</strong> {ui.showingMiddle} {itemCount} {ui.showingSuffix}
   </div>
 );
@@ -100,15 +86,18 @@ function useQuestionReport(openByDefault: readonly string[]) {
   };
 }
 
+const createNumberedItem = (item: FaqItem, index: number) => ({ ...item, stableNumber: index + 1 });
+
 /** The topic's questions, narrowed by category and by what the reader types. */
-export function FaqFormat({ topic }: { readonly topic: TopicContent }) {
+export function FaqFormat({ topic }: FaqFormatProps) {
   const { items } = topic.faq;
   const [selectedCategory, setSelectedCategory] = useState<string>(ui.allCategory);
   const [query, setQuery] = useState("");
 
   const itemCount = items.length;
-  const numberedItems: NumberedFaq[] = items.map((item, idx) => ({ ...item, stableNumber: idx + 1 }));
-  const shownItems = numberedItems.filter((item) => matchesFaq(item, selectedCategory, ui.allCategory, query));
+  const numberedItems: NumberedFaq[] = items.map(createNumberedItem);
+  const isShownQuestion = (item: NumberedFaq) => matchesFaq(item, selectedCategory, ui.allCategory, query);
+  const shownItems = numberedItems.filter(isShownQuestion);
   const openByDefault = [shownItems[0]?.id ?? ""];
   const reportQuestions = useQuestionReport(openByDefault);
   useSearchReport(query, shownItems.length);
@@ -116,11 +105,12 @@ export function FaqFormat({ topic }: { readonly topic: TopicContent }) {
     trackActivity("category_choose", { question_category: category });
     setSelectedCategory(category);
   };
-  const faqEntries = shownItems.map((item) => <FaqEntry key={item.id} item={item} />);
+  const renderFaqEntry = (item: NumberedFaq) => <FaqEntry key={item.id} item={item} />;
+  const faqEntries = shownItems.map(renderFaqEntry);
 
   return (
     <article className={CLASS_NAMES.root}>
-      <div className={s.layout()}>
+      <div className={faqStyles.layout()}>
         <aside className={CLASS_NAMES.aside}>
           <FaqHeader topic={topic} itemCount={itemCount} />
           <SearchField query={query} onQuery={setQuery} />
@@ -128,7 +118,7 @@ export function FaqFormat({ topic }: { readonly topic: TopicContent }) {
           <ShownCount shownCount={shownItems.length} itemCount={itemCount} />
         </aside>
 
-        <div className={CLASS_NAMES.entriesCol}>
+        <div className={CLASS_NAMES.entriesColumn}>
           <AlmanacAccordion
             type={ACCORDION_TYPE}
             defaultValue={openByDefault}

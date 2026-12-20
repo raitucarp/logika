@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { compact, map } from "lodash-es";
-import type { InteractivePartSpec, PartRegistrar, SocketRing } from "./types";
+import type { InteractivePartSpecification, PartRegistrar, SocketRing } from "./types";
 
 /** The gold pin on a part: its grip, also once the part is assembled. */
 function makeHandlePin(partGroup: THREE.Group, socketRadius: number) {
@@ -28,28 +28,38 @@ function makeSocketRing({ x, y, z }: THREE.Vector3, socketRadius: number): Socke
   return socketRing;
 }
 
-export const createPartRegistrar = (root: THREE.Group, { current }: React.RefObject<readonly number[]>): PartRegistrar =>
-  (stepNumber, label, group, assembledPos, explodedPos, socketRadius = 1) => {
+export const createPartRegistrar =
+  (root: THREE.Group, { current }: React.RefObject<readonly number[]>): PartRegistrar =>
+  (stepNumber, label, group, assembledPosition, explodedPosition, socketRadius = 1) => {
     group.add(makeHandlePin(group, socketRadius));
-    group.traverse(({ userData }) => {
+    const setStepNumber = ({ userData }: THREE.Object3D) => {
       userData.stepNumber = stepNumber;
-    });
-    const isAssembled = current.includes(stepNumber);
-    group.position.copy(isAssembled ? assembledPos : explodedPos);
-
-    const socketRing = makeSocketRing(assembledPos, socketRadius);
-    root.add(group, socketRing);
-    const partSpec: InteractivePartSpec = {
-      stepNumber, label, group, assembledPos, explodedPos, socketRadius, socketRing,
     };
-    Object.assign(group.userData, { partSpec });
+    group.traverse(setStepNumber);
+    const isAssembled = current.includes(stepNumber);
+    group.position.copy(isAssembled ? assembledPosition : explodedPosition);
+
+    const socketRing = makeSocketRing(assembledPosition, socketRadius);
+    root.add(group, socketRing);
+    const partSpecification: InteractivePartSpecification = {
+      stepNumber,
+      label,
+      group,
+      assembledPosition,
+      explodedPosition,
+      socketRadius,
+      socketRing,
+    };
+    Object.assign(group.userData, { partSpecification });
   };
 
+const createPartSpecification = ({ userData }: THREE.Object3D) => {
+  const { partSpecification }: { partSpecification?: InteractivePartSpecification } = userData;
+  return partSpecification;
+};
+
 /** Registered parts in registration order, read from the scene graph instead of a mutable list. */
-export const collectRegisteredParts = ({ children }: THREE.Group): InteractivePartSpec[] => {
-  const partSpecs = map(children, ({ userData }) => {
-    const { partSpec }: { partSpec?: InteractivePartSpec } = userData;
-    return partSpec;
-  });
-  return compact(partSpecs);
+export const collectRegisteredParts = ({ children }: THREE.Group): InteractivePartSpecification[] => {
+  const partSpecifications = map(children, createPartSpecification);
+  return compact(partSpecifications);
 };

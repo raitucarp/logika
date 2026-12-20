@@ -4,9 +4,12 @@ import type { Tweener } from "../engine";
 import type { Outcome } from "./outcome";
 import { issuesOf, topIssues } from "./rules";
 import type { Scene } from "./scene";
-import { idOf, proposalState, relationNow, type SessionState } from "./state";
+import { proposalState, relationNow } from "./state";
+import { idOf } from "./hud-items";
+import { type SessionState } from "./session-types";
 import { explainIssue, fill, houseName, kindName, type Reasons } from "./text";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Issue } from "./rules";
 
 /**
  * Audit levels: village clerks propose groupings. The player stamps a true
@@ -15,9 +18,9 @@ import type { Labels, Spec } from "./types";
  * kept apart or strangers under one roof.
  */
 
-export interface AuditDeps {
+export interface AuditDependencies {
   readonly tween: Tweener;
-  readonly spec: Spec;
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly scene: Scene;
   readonly state: SessionState;
@@ -27,22 +30,32 @@ export interface AuditDeps {
   readonly alive: () => boolean;
 }
 
-export function createAudit({ tween, spec, labels, scene, state, out, reasons, refresh, alive }: AuditDeps) {
-  const proposals = spec.proposals ?? [];
-  const judged = () => topIssues(issuesOf(spec.villagers, state.houses, relationNow(spec, state)));
+export function createAudit({
+  tween,
+  specification,
+  labels,
+  scene,
+  state,
+  out,
+  reasons,
+  refresh,
+  alive,
+}: AuditDependencies) {
+  const proposals = specification.proposals ?? [];
+  const judged = () => topIssues(issuesOf(specification.villagers, state.houses, relationNow(specification, state)));
   const idle = () => !state.isBusy && !state.isDone && state.phase === "audit";
 
   const intro = () => out.toast(fill(labels.auditIntro, { by: proposals[state.proposal]?.by ?? "" }), "info");
 
   const next = async () => {
     state.isBusy = true;
-    state.sel = null;
+    state.selected = null;
     refresh();
     await tween.wait(1.6);
     if (!alive() || state.isDone) return;
-    const ix = state.proposal + 1;
-    if (ix >= proposals.length) return out.win();
-    Object.assign(state, proposalState(spec, ix), { proposal: ix, isBusy: false });
+    const index = state.proposal + 1;
+    if (index >= proposals.length) return out.win();
+    Object.assign(state, proposalState(specification, index), { proposal: index, isBusy: false });
     state.why.clear();
     refresh();
     intro();
@@ -51,13 +64,13 @@ export function createAudit({ tween, spec, labels, scene, state, out, reasons, r
   /** Stamp the grouping as valid. */
   const approve = () => {
     if (!idle()) return;
-    const f = judged();
-    if (!f.kind) {
+    const flaws = judged();
+    if (!flaws.kind) {
       out.toast(fill(labels.auditValid, { by: proposals[state.proposal]?.by ?? "" }), "good");
       out.cheer(scene.layout.elder);
       return void next();
     }
-    out.penalize(fill(labels.auditWrongValid, { kind: kindName(labels, f.kind) }));
+    out.penalize(fill(labels.auditWrongValid, { kind: kindName(labels, flaws.kind) }));
   };
 
   const right = (text: string, at: THREE.Vector3 | null) => {
@@ -67,13 +80,14 @@ export function createAudit({ tween, spec, labels, scene, state, out, reasons, r
   };
 
   /** Point at a villager (in a house or left at the gate). */
-  const judgeFig = (key: string) => {
+  const judgeFigure = (key: string) => {
     if (!idle()) return;
     const id = idOf(key);
-    const f = judged();
-    const hit = f.ids.has(id) ? find(f.top, ({ ids }) => ids.includes(id)) : undefined;
+    const flaws = judged();
+    const involvesVillager = ({ ids }: Issue) => ids.includes(id);
+    const hit = flaws.ids.has(id) ? find(flaws.top, involvesVillager) : undefined;
     if (hit) return right(explainIssue(labels, reasons, hit), scene.figures.positionOf(key));
-    out.penalize(fill(labels.auditWrongFig, { x: id }));
+    out.penalize(fill(labels.auditWrongFigure, { x: id }));
   };
 
   /** Point at a house (the empty one, or one holding strangers). */
@@ -81,14 +95,20 @@ export function createAudit({ tween, spec, labels, scene, state, out, reasons, r
     if (!idle()) return;
     const members = state.houses[plot];
     if (!members) return out.toast(labels.auditNoHouse, "info");
-    const f = judged();
+    const flaws = judged();
+    const isHouseFlaw = ({ house, kind, ids }: Issue) => {
+      const isFlawedMember = (member: string) => ids.includes(member);
+      return house === plot || (kind === "split" && some(members, isFlawedMember));
+    };
     // A house counts when the flaw sits in it, or when it holds part of a family kept apart.
-    const hit = find(f.top, ({ house, kind, ids }) => house === plot || (kind === "split" && some(members, (member) => ids.includes(member))));
+    const hit = find(flaws.top, isHouseFlaw);
     if (hit) return right(explainIssue(labels, reasons, hit), scene.layout.plot(plot));
-    out.penalize(fill(labels.auditWrongHouse, { house: members.length ? houseName(labels, members) : labels.emptyHouse }));
+    out.penalize(
+      fill(labels.auditWrongHouse, { house: members.length ? houseName(labels, members) : labels.emptyHouse })
+    );
   };
 
-  return { intro, approve, judgeFig, judgePlot };
+  return { intro, approve, judgeFigure, judgePlot };
 }
 
 export type Audit = ReturnType<typeof createAudit>;

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { filter, find, findIndex, keys, sortBy } from "lodash-es";
+import { constant, filter, find, findIndex, keys, sortBy } from "lodash-es";
 import { match, P } from "ts-pattern";
 import { burst, floatText } from "../engine";
 import type { Flow } from "./flow";
@@ -16,7 +16,7 @@ import type { Pair } from "./types";
  * the graph of f.
  */
 export function createWatch(flow: Flow) {
-  const { labels, scene, state, truth, spec, stage, idle, toast, changed, mistake } = flow;
+  const { labels, scene, state, truth, specification, stage, idle, toast, changed, mistake } = flow;
   const { palette } = stage;
   const pointOf = ({ lane }: Boat, y: number) => scene.site.localToWorld(new THREE.Vector3(scene.laneX(lane), y, 0));
 
@@ -24,9 +24,9 @@ export function createWatch(flow: Flow) {
     if (!idle()) return;
     const boat = find(state.boats, { id });
     if (!boat || boat.phase === "leaving") return;
-    if (boat.phase === "sailing") return toast(fill(labels.notArrived, { x: boat.spec.signal }), "info");
+    if (boat.phase === "sailing") return toast(fill(labels.notArrived, { x: boat.specification.signal }), "info");
     state.selected = id;
-    toast(fill(labels.selected, { x: boat.spec.signal }), "info");
+    toast(fill(labels.selected, { x: boat.specification.signal }), "info");
     changed();
   };
 
@@ -39,26 +39,45 @@ export function createWatch(flow: Flow) {
   };
 
   /** Why g(y) has no value: no signal is answered y, or several are. */
-  const whyNoG = (y: string) => {
-    const from = filter(keys(truth), (key) => truth[key] === y);
-    return from.length ? fill(labels.whyManySources, { y, list: listOf(labels, from) }) : fill(labels.whyNoSource, { y });
+  const whyNoInverse = (y: string) => {
+    const isSignalOfReply = (key: string) => truth[key] === y;
+    const from = filter(keys(truth), isSignalOfReply);
+    return from.length
+      ? fill(labels.whyManySources, { y, list: listOf(labels, from) })
+      : fill(labels.whyNoSource, { y });
   };
 
   const message = (boat: Boat, verdict: Verdict, want: string | null, got: string | null) => {
-    const { signal } = boat.spec;
-    const why = spec.why?.[signal] ?? "";
-    const vars = { x: signal, y: signal, want: want ?? "", got: got ?? "", why: boat.spec.reverse ? whyNoG(signal) : why };
-    return match([verdict, !!boat.spec.reverse, got !== null] as const)
-      .with(["right", false, true], () => fill(labels.rightReply, { ...vars, y: got ?? "" }))
-      .with(["right", false, false], () => fill(labels.rightDark, vars))
-      .with(["right", true, true], () => fill(labels.rightReverse, { ...vars, x: got ?? "" }))
-      .with(["right", true, false], () => fill(labels.rightReverseDark, vars))
-      .with(["wrong", false, P._], () => fill(labels.wrongReply, vars))
-      .with(["invented", false, P._], () => fill(labels.wrongInvented, vars))
-      .with(["dark", false, P._], () => fill(labels.wrongDark, vars))
-      .with(["wrong", true, P._], () => fill(labels.wrongReverse, vars))
-      .with(["invented", true, P._], () => fill(labels.wrongReverseInvented, vars))
-      .with(["dark", true, P._], () => fill(labels.wrongReverseDark, vars))
+    const { signal } = boat.specification;
+    const why = specification.why?.[signal] ?? "";
+    const variables = {
+      x: signal,
+      y: signal,
+      want: want ?? "",
+      got: got ?? "",
+      why: boat.specification.reverse ? whyNoInverse(signal) : why,
+    };
+    const whenRightReply = () => fill(labels.rightReply, { ...variables, y: got ?? "" });
+    const whenRightDark = () => fill(labels.rightDark, variables);
+    const whenRightReverse = () => fill(labels.rightReverse, { ...variables, x: got ?? "" });
+    const whenRightReverseDark = () => fill(labels.rightReverseDark, variables);
+    const whenWrongReply = () => fill(labels.wrongReply, variables);
+    const whenInventedReply = () => fill(labels.wrongInvented, variables);
+    const whenWrongDark = () => fill(labels.wrongDark, variables);
+    const whenWrongReverse = () => fill(labels.wrongReverse, variables);
+    const whenInventedReverse = () => fill(labels.wrongReverseInvented, variables);
+    const whenWrongReverseDark = () => fill(labels.wrongReverseDark, variables);
+    return match([verdict, !!boat.specification.reverse, got !== null] as const)
+      .with(["right", false, true], whenRightReply)
+      .with(["right", false, false], whenRightDark)
+      .with(["right", true, true], whenRightReverse)
+      .with(["right", true, false], whenRightReverseDark)
+      .with(["wrong", false, P._], whenWrongReply)
+      .with(["invented", false, P._], whenInventedReply)
+      .with(["dark", false, P._], whenWrongDark)
+      .with(["wrong", true, P._], whenWrongReverse)
+      .with(["invented", true, P._], whenInventedReverse)
+      .with(["dark", true, P._], whenWrongReverseDark)
       .exhaustive()
       .trim();
   };
@@ -66,7 +85,7 @@ export function createWatch(flow: Flow) {
   /** Sends a boat away with its outcome (and the lamp's beam at its channel). */
   const release = (boat: Boat, outcome: Outcome, given: string | null) => {
     const { lane, id } = boat;
-    Object.assign(boat, { phase: "leaving", t: 0, outcome, given });
+    Object.assign(boat, { phase: "leaving", progress: 0, outcome, given });
     state.flash = { lane, isLit: given !== null, at: state.clock };
     if (state.selected === id) state.selected = null;
   };
@@ -76,21 +95,31 @@ export function createWatch(flow: Flow) {
     if (!idle() || state.phase !== "watch") return;
     const boat = current(state);
     if (!boat) return toast(labels.noBoat, "info");
-    const want = wanted(truth, boat.spec.signal, boat.spec.reverse);
+    const want = wanted(truth, boat.specification.signal, boat.specification.reverse);
     const verdict = judge(want, got);
+    const whenRight = () => (got === null ? "anchor" : "safe");
     const outcome = match(verdict)
-      .with("right", (): Outcome => (got === null ? "anchor" : "safe"))
-      .with("dark", (): Outcome => "back")
-      .otherwise((): Outcome => "aground");
+      .returnType<Outcome>()
+      .with("right", whenRight)
+      .with("dark", constant("back"))
+      .otherwise(constant("aground"));
     release(boat, outcome, got);
     const text = message(boat, verdict, want, got);
     if (verdict !== "right") return mistake(text, pointOf(boat, 1.4), outcome === "aground");
-    const { reverse, signal } = boat.spec;
+    const { reverse, signal } = boat.specification;
     const pairWith = (seen: string): Pair => (reverse ? [seen, signal] : [signal, seen]);
     const pair = got === null ? null : pairWith(got);
-    if (pair) state.lit = [...filter(state.lit, (candidatePair) => candidatePair[0] !== pair[0] || candidatePair[1] !== pair[1]), pair];
+    if (pair) {
+      const isOtherPair = (candidatePair: Pair) => candidatePair[0] !== pair[0] || candidatePair[1] !== pair[1];
+      state.lit = [...filter(state.lit, isOtherPair), pair];
+    }
     burst(stage, pointOf(boat, 0.8), pair ? palette.gold : palette.paper, pair ? 26 : 12);
-    floatText(stage, pointOf(boat, 1.5), pair ? pairText(labels, pair) : labels.floatDark, pair ? palette.gold : palette.paper);
+    floatText(
+      stage,
+      pointOf(boat, 1.5),
+      pair ? pairText(labels, pair) : labels.floatDark,
+      pair ? palette.gold : palette.paper
+    );
     toast(text, "good");
     changed();
   };
@@ -98,7 +127,7 @@ export function createWatch(flow: Flow) {
   /** Storm: a boat left waiting too long is driven onto the rocks. */
   const drift = (boat: Boat) => {
     release(boat, "aground", null);
-    mistake(fill(labels.driftAground, { x: boat.spec.signal }), pointOf(boat, 1.4), true);
+    mistake(fill(labels.driftAground, { x: boat.specification.signal }), pointOf(boat, 1.4), true);
   };
 
   return { select, cycle, answer, drift };

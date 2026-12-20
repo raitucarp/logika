@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { flatMap, forEach, map, times } from "lodash-es";
+import { constant, flatMap, forEach, map, times } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeRisoMaterial, pickable } from "../engine";
 import type { GamePalette } from "../engine";
@@ -18,23 +18,23 @@ const descendants = (node: THREE.Object3D): THREE.Object3D[] => [node, ...flatMa
 export type RopeKind = "calm" | "taut" | "clash";
 
 export interface Rope {
-  readonly i: number;
-  readonly a: THREE.Vector3;
-  readonly b: THREE.Vector3;
+  readonly index: number;
+  readonly start: THREE.Vector3;
+  readonly end: THREE.Vector3;
   readonly kind: RopeKind;
 }
 
 const lift = (kind: RopeKind, length: number) =>
   match(kind)
-    .with("calm", () => 0.22 + length * 0.08)
-    .with("taut", () => 0.45 + length * 0.13)
-    .with("clash", () => 0.35 + length * 0.1)
+    .with("calm", constant(0.22 + length * 0.08))
+    .with("taut", constant(0.45 + length * 0.13))
+    .with("clash", constant(0.35 + length * 0.1))
     .exhaustive();
 
 export function curveOf(rope: Rope) {
-  const { a, b, kind } = rope;
-  const start = a.clone().setY(HEAD_Y);
-  const end = b.clone().setY(HEAD_Y);
+  const { start: otherStart, end: otherEnd, kind } = rope;
+  const start = otherStart.clone().setY(HEAD_Y);
+  const end = otherEnd.clone().setY(HEAD_Y);
   const mid = start
     .clone()
     .lerp(end, 0.5)
@@ -42,11 +42,19 @@ export function curveOf(rope: Rope) {
   return new THREE.QuadraticBezierCurve3(start, mid, end);
 }
 
+const roundCoordinate = (coordinate: number) => coordinate.toFixed(2);
+const describeRope = ({ index, kind, start, end }: Rope) => [
+  index,
+  kind,
+  start.toArray().map(roundCoordinate),
+  end.toArray().map(roundCoordinate),
+];
+
 export function createRopes(root: THREE.Group, palette: GamePalette) {
   const { sage, soga } = palette;
   const group = new THREE.Group();
   root.add(group);
-  const mats = {
+  const materials = {
     calm: makeRisoMaterial({ color: sage, halftone: 0.15 }),
     taut: makeRisoMaterial({ color: soga, emissive: soga, emissiveIntensity: 0.4, halftone: 0.1 }),
     clash: makeRisoMaterial({ color: soga, emissive: soga, emissiveIntensity: 0.6, halftone: 0.1 }),
@@ -54,33 +62,39 @@ export function createRopes(root: THREE.Group, palette: GamePalette) {
   const bead = new THREE.SphereGeometry(0.045, 8, 6);
   const seen = { key: "" };
 
-  const clear = () =>
-    forEach([...group.children], (child) => {
+  const clear = () => {
+    const removeRope = (child: THREE.Object3D) => {
       child.removeFromParent();
-      forEach(descendants(child), (descendant) => {
+      const disposeRopeGeometry = (descendant: THREE.Object3D) => {
         if (descendant instanceof THREE.Mesh && descendant.geometry !== bead) descendant.geometry.dispose();
-      });
-    });
+      };
+      forEach(descendants(child), disposeRopeGeometry);
+    };
+    return forEach([...group.children], removeRope);
+  };
 
   const build = (rope: Rope) => {
-    const { i, kind } = rope;
-    const holder = pickable(new THREE.Group(), { rope: i });
+    const { index, kind } = rope;
+    const holder = pickable(new THREE.Group(), { rope: index });
     const curve = curveOf(rope);
     if (kind !== "clash") {
-      holder.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 28, kind === "taut" ? 0.035 : 0.022, 6, false), mats[kind]));
+      holder.add(
+        new THREE.Mesh(new THREE.TubeGeometry(curve, 28, kind === "taut" ? 0.035 : 0.022, 6, false), materials[kind])
+      );
       return holder;
     }
-    const beads = times(13, (index) => {
-      const mesh = new THREE.Mesh(bead, mats.clash);
+    const createBead = (index: number) => {
+      const mesh = new THREE.Mesh(bead, materials.clash);
       mesh.position.copy(curve.getPoint(index / 12));
       return mesh;
-    });
+    };
+    const beads = times(13, createBead);
     addAll(holder, ...beads);
     return holder;
   };
 
-  const sync = (ropes: Rope[]) => {
-    const key = JSON.stringify(map(ropes, ({ i, kind, a, b }) => [i, kind, a.toArray().map((v) => v.toFixed(2)), b.toArray().map((v) => v.toFixed(2))]));
+  const synchronize = (ropes: Rope[]) => {
+    const key = JSON.stringify(map(ropes, describeRope));
     if (key === seen.key) return;
     seen.key = key;
     clear();
@@ -89,11 +103,11 @@ export function createRopes(root: THREE.Group, palette: GamePalette) {
   };
 
   const tick = (elapsed: number) => {
-    mats.taut.emissiveIntensity = 0.35 + Math.sin(elapsed * 5) * 0.25;
-    mats.clash.emissiveIntensity = 0.5 + Math.sin(elapsed * 8) * 0.35;
+    materials.taut.emissiveIntensity = 0.35 + Math.sin(elapsed * 5) * 0.25;
+    materials.clash.emissiveIntensity = 0.5 + Math.sin(elapsed * 8) * 0.35;
   };
 
-  return { sync, tick };
+  return { synchronize, tick };
 }
 
 export type Ropes = ReturnType<typeof createRopes>;

@@ -2,10 +2,47 @@ import { match } from "ts-pattern";
 import type { GameDefinition } from "@/data/games/types";
 import type { GameModule } from "./engine/types";
 
-type AnyModule = GameModule<unknown, Record<string, string>>;
+export type AnyModule = GameModule<unknown, Record<string, string>>;
 
 /** Each module only ever receives the levels and labels of its own JSON file, so the shell may treat them all alike. */
-const toAnyModule = <Spec, Labels>(gameModule: GameModule<Spec, Labels>) => gameModule as unknown as AnyModule;
+const toAnyModule = <LevelSpecification, Labels>(gameModule: GameModule<LevelSpecification, Labels>) => gameModule as unknown as AnyModule;
+
+const loadDermaga = async () => toAnyModule((await import("./dermaga")).dermagaGame);
+const loadCandi = async () => toAnyModule((await import("./candi")).candiGame);
+const loadBenteng = async () => toAnyModule((await import("./benteng")).bentengGame);
+const loadSubak = async () => toAnyModule((await import("./subak")).subakGame);
+const loadCermin = async () => toAnyModule((await import("./cermin")).cerminGame);
+const loadJala = async () => toAnyModule((await import("./jala")).jalaGame);
+const loadPasar = async () => toAnyModule((await import("./pasar")).pasarGame);
+const loadTikar = async () => toAnyModule((await import("./tikar")).tikarGame);
+const loadPendapa = async () => toAnyModule((await import("./pendapa")).pendapaGame);
+const loadRempah = async () => toAnyModule((await import("./rempah")).rempahGame);
+const loadUndak = async () => toAnyModule((await import("./undak")).undakGame);
+const loadKerabat = async () => toAnyModule((await import("./kerabat")).kerabatGame);
+const loadTenun = async () => toAnyModule((await import("./tenun")).tenunGame);
+const loadBeringin = async () => toAnyModule((await import("./beringin")).beringinGame);
+const loadSaman = async () => toAnyModule((await import("./saman")).samanGame);
+const loadKincir = async () => toAnyModule((await import("./kincir")).kincirGame);
+const loadCanting = async () => toAnyModule((await import("./canting")).cantingGame);
+const loadLontara = async () => toAnyModule((await import("./lontara")).lontaraGame);
+const loadSuar = async () => toAnyModule((await import("./suar")).suarGame);
+const loadSagu = async () => toAnyModule((await import("./sagu")).saguGame);
+const loadLaci = async () => toAnyModule((await import("./laci")).laciGame);
+const loadGaram = async () => toAnyModule((await import("./garam")).garamGame);
+const loadBetang = async () => toAnyModule((await import("./betang")).betangGame);
+const loadKolintang = async () => toAnyModule((await import("./kolintang")).kolintangGame);
+const loadJalur = async () => toAnyModule((await import("./jalur")).jalurGame);
+const loadKarbit = async () => toAnyModule((await import("./karbit")).karbitGame);
+const loadPalang = async () => toAnyModule((await import("./palang")).palangGame);
+const loadKorakora = async () => toAnyModule((await import("./korakora")).korakoraGame);
+const loadBegibung = async () => toAnyModule((await import("./begibung")).begibungGame);
+const loadTeh = async () => toAnyModule((await import("./teh")).tehGame);
+const loadTongkonan = async () => toAnyModule((await import("./tongkonan")).tongkonanGame);
+const loadMuncar = async () => toAnyModule((await import("./muncar")).muncarGame);
+const loadSandeq = async () => toAnyModule((await import("./sandeq")).sandeqGame);
+const loadMusi = async () => toAnyModule((await import("./musi")).musiGame);
+const loadSasando = async () => toAnyModule((await import("./sasando")).sasandoGame);
+const loadLimboto = async () => toAnyModule((await import("./limboto")).limbotoGame);
 
 /**
  * Lazy game modules, one per engine key, so each game's code is only
@@ -13,41 +50,41 @@ const toAnyModule = <Spec, Labels>(gameModule: GameModule<Spec, Labels>) => game
  */
 export function loadGameModule(engine: GameDefinition["engine"]): Promise<AnyModule> {
   return match(engine)
-    .with("dermaga", () => import("./dermaga").then(({ dermagaGame }) => toAnyModule(dermagaGame)))
-    .with("candi", () => import("./candi").then(({ candiGame }) => toAnyModule(candiGame)))
-    .with("benteng", () => import("./benteng").then(({ bentengGame }) => toAnyModule(bentengGame)))
-    .with("subak", () => import("./subak").then(({ subakGame }) => toAnyModule(subakGame)))
-    .with("cermin", () => import("./cermin").then(({ cerminGame }) => toAnyModule(cerminGame)))
-    .with("jala", () => import("./jala").then(({ jalaGame }) => toAnyModule(jalaGame)))
-    .with("pasar", () => import("./pasar").then(({ pasarGame }) => toAnyModule(pasarGame)))
-    .with("tikar", () => import("./tikar").then(({ tikarGame }) => toAnyModule(tikarGame)))
-    .with("pendapa", () => import("./pendapa").then(({ pendapaGame }) => toAnyModule(pendapaGame)))
-    .with("rempah", () => import("./rempah").then(({ rempahGame }) => toAnyModule(rempahGame)))
-    .with("undak", () => import("./undak").then(({ undakGame }) => toAnyModule(undakGame)))
-    .with("kerabat", () => import("./kerabat").then(({ kerabatGame }) => toAnyModule(kerabatGame)))
-    .with("tenun", () => import("./tenun").then(({ tenunGame }) => toAnyModule(tenunGame)))
-    .with("beringin", () => import("./beringin").then(({ beringinGame }) => toAnyModule(beringinGame)))
-    .with("saman", () => import("./saman").then(({ samanGame }) => toAnyModule(samanGame)))
-    .with("kincir", () => import("./kincir").then(({ kincirGame }) => toAnyModule(kincirGame)))
-    .with("canting", () => import("./canting").then(({ cantingGame }) => toAnyModule(cantingGame)))
-    .with("lontara", () => import("./lontara").then(({ lontaraGame }) => toAnyModule(lontaraGame)))
-    .with("suar", () => import("./suar").then(({ suarGame }) => toAnyModule(suarGame)))
-    .with("sagu", () => import("./sagu").then(({ saguGame }) => toAnyModule(saguGame)))
-    .with("laci", () => import("./laci").then(({ laciGame }) => toAnyModule(laciGame)))
-    .with("garam", () => import("./garam").then(({ garamGame }) => toAnyModule(garamGame)))
-    .with("betang", () => import("./betang").then(({ betangGame }) => toAnyModule(betangGame)))
-    .with("kolintang", () => import("./kolintang").then(({ kolintangGame }) => toAnyModule(kolintangGame)))
-    .with("jalur", () => import("./jalur").then(({ jalurGame }) => toAnyModule(jalurGame)))
-    .with("karbit", () => import("./karbit").then(({ karbitGame }) => toAnyModule(karbitGame)))
-    .with("palang", () => import("./palang").then(({ palangGame }) => toAnyModule(palangGame)))
-    .with("korakora", () => import("./korakora").then(({ korakoraGame }) => toAnyModule(korakoraGame)))
-    .with("begibung", () => import("./begibung").then(({ begibungGame }) => toAnyModule(begibungGame)))
-    .with("teh", () => import("./teh").then(({ tehGame }) => toAnyModule(tehGame)))
-    .with("tongkonan", () => import("./tongkonan").then(({ tongkonanGame }) => toAnyModule(tongkonanGame)))
-    .with("muncar", () => import("./muncar").then(({ muncarGame }) => toAnyModule(muncarGame)))
-    .with("sandeq", () => import("./sandeq").then(({ sandeqGame }) => toAnyModule(sandeqGame)))
-    .with("musi", () => import("./musi").then(({ musiGame }) => toAnyModule(musiGame)))
-    .with("sasando", () => import("./sasando").then(({ sasandoGame }) => toAnyModule(sasandoGame)))
-    .with("limboto", () => import("./limboto").then(({ limbotoGame }) => toAnyModule(limbotoGame)))
+    .with("dermaga", loadDermaga)
+    .with("candi", loadCandi)
+    .with("benteng", loadBenteng)
+    .with("subak", loadSubak)
+    .with("cermin", loadCermin)
+    .with("jala", loadJala)
+    .with("pasar", loadPasar)
+    .with("tikar", loadTikar)
+    .with("pendapa", loadPendapa)
+    .with("rempah", loadRempah)
+    .with("undak", loadUndak)
+    .with("kerabat", loadKerabat)
+    .with("tenun", loadTenun)
+    .with("beringin", loadBeringin)
+    .with("saman", loadSaman)
+    .with("kincir", loadKincir)
+    .with("canting", loadCanting)
+    .with("lontara", loadLontara)
+    .with("suar", loadSuar)
+    .with("sagu", loadSagu)
+    .with("laci", loadLaci)
+    .with("garam", loadGaram)
+    .with("betang", loadBetang)
+    .with("kolintang", loadKolintang)
+    .with("jalur", loadJalur)
+    .with("karbit", loadKarbit)
+    .with("palang", loadPalang)
+    .with("korakora", loadKorakora)
+    .with("begibung", loadBegibung)
+    .with("teh", loadTeh)
+    .with("tongkonan", loadTongkonan)
+    .with("muncar", loadMuncar)
+    .with("sandeq", loadSandeq)
+    .with("musi", loadMusi)
+    .with("sasando", loadSasando)
+    .with("limboto", loadLimboto)
     .exhaustive();
 }

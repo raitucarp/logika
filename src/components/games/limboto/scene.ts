@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeMarker } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { addAll } from "@/lib/three-add";
 import { SIZE, type Plan } from "./plan";
 import { makePlaques, type Plaques } from "./plaques";
@@ -9,7 +9,7 @@ import { makePost, type Post } from "./post";
 import { buildScenery } from "./scenery";
 import { dropObject, label } from "./sprites";
 import { plaquesOf } from "./text";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification, Basin } from "./types";
 
 /**
  * Builds the lake for one level: the scenery, one gauge station per basin
@@ -29,8 +29,10 @@ interface LayerState {
   scenery: ReturnType<typeof buildScenery> | null;
 }
 
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
-  const { steps, basins } = spec;
+const dropSceneGroup = (group: THREE.Group | null | undefined) => group && dropObject(group);
+
+export function buildScene(stage: IsometricStage, specification: Specification, labels: Labels) {
+  const { steps, basins } = specification;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
@@ -54,7 +56,12 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     if (layer.plaques) dropObject(layer.plaques.group);
     layer.plaques = null;
     if (!plan) return;
-    const plaques = makePlaques(plaquesOf(labels, spec, steps[index]), plan.plaques[index] ?? [], plan, palette);
+    const plaques = makePlaques(
+      plaquesOf(labels, specification, steps[index]),
+      plan.plaques[index] ?? [],
+      plan,
+      palette
+    );
     site.add(plaques.group);
     layer.plaques = plaques;
   };
@@ -62,22 +69,29 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const names = (plan: Plan) => {
     const { postX, name } = plan;
     const group = new THREE.Group();
-    basins.forEach((basin, index) => {
-      const sign = label(basin.sign ?? basin.name, { color: palette.ink, background: palette.paperDeep, border: palette.nila, size: SIZE.name });
-      sign.scale.multiplyScalar(plan.k);
+    const addBasinSign = (basin: Basin, index: number) => {
+      const sign = label(basin.sign ?? basin.name, {
+        color: palette.ink,
+        background: palette.paperDeep,
+        border: palette.nila,
+        size: SIZE.name,
+      });
+      sign.scale.multiplyScalar(plan.textScale);
       sign.position.set(postX(index), name.y, name.z);
       group.add(sign);
-    });
+    };
+    basins.forEach(addBasinSign);
     return group;
   };
 
   const place = (plan: Plan) => {
-    [...map(layer.posts, "group"), layer.rest, layer.scenery?.group].forEach((group) => group && dropObject(group));
-    const posts = map(basins, ({ id }, index) => {
+    [...map(layer.posts, "group"), layer.rest, layer.scenery?.group].forEach(dropSceneGroup);
+    const createPost = ({ id }: Basin, index: number) => {
       const post = makePost(id, index, plan, palette, labels.more);
       post.group.position.x = plan.postX(index);
       return post;
-    });
+    };
+    const posts = map(basins, createPost);
     const rest = names(plan);
     const scenery = buildScenery(plan.scenery, palette);
     addAll(site, scenery.group, ...map(posts, "group"), rest);
@@ -87,11 +101,15 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
 
   /** A site point in world space (for effects added to the stage root). */
   const world = (point: THREE.Vector3) => site.localToWorld(point.clone());
-  const postOf = (id: string) => layer.posts.find((post) => post.id === id) ?? null;
+  const postOf = (id: string) => {
+    const hasPostId = (post: Post) => post.id === id;
+    return layer.posts.find(hasPostId) ?? null;
+  };
 
   const tick = (deltaSeconds: number, elapsed: number) => {
     layer.scenery?.tick(elapsed);
-    layer.posts.forEach(({ tick }) => tick(deltaSeconds));
+    const tickPost = ({ tick }: Post) => tick(deltaSeconds);
+    layer.posts.forEach(tickPost);
     layer.plaques?.tick(deltaSeconds);
   };
 

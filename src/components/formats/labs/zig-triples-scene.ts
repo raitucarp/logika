@@ -10,13 +10,13 @@ const PAN = 0.56;
 
 export interface TripleCellRig {
   readonly row: number;
-  readonly k: number;
+  readonly column: number;
   readonly code: number;
   readonly heap: THREE.Mesh;
   readonly tag: THREE.Sprite;
   readonly hit: THREE.Mesh;
   /** Eased heap size 0 → 1. */
-  s: number;
+  heapSize: number;
 }
 
 export interface TriplesRig {
@@ -29,25 +29,27 @@ export interface TriplesRig {
   readonly bounds: THREE.Box3;
 }
 
-const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
-  const m = new THREE.Mesh(geo, mat);
-  m.position.set(x, y, z);
-  return m;
+const mesh = (geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number) => {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  return mesh;
 };
 
 /** Centre of the pan in row `row` (a pair, front to back) and column k (left to right). */
-export const cellAt = (rows: number, columns: number, row: number, k: number) =>
-  new THREE.Vector3((k - (columns - 1) / 2) * PITCH, 0, (row - (rows - 1) / 2) * PITCH);
+export const cellAt = (rows: number, columns: number, row: number, column: number) =>
+  new THREE.Vector3((column - (columns - 1) / 2) * PITCH, 0, (row - (rows - 1) / 2) * PITCH);
 
 /** The salt farmer's rake (garu): a long handle and a toothed wooden head. */
 function makeRake() {
   const wood = new THREE.MeshStandardMaterial({ color: 0x8a5a33, roughness: 0.7 });
-  const g = new THREE.Group();
+  const group = new THREE.Group();
   const handle = mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.9, 8), wood, -0.22, 0.42, 0);
   handle.rotation.z = 0.55;
-  g.add(handle, mesh(new THREE.BoxGeometry(0.05, 0.05, 0.34), wood, 0, 0.06, 0));
-  forEach(range(6), (i) => g.add(mesh(new THREE.BoxGeometry(0.015, 0.07, 0.015), wood, 0, 0.01, -0.14 + i * 0.056)));
-  return g;
+  group.add(handle, mesh(new THREE.BoxGeometry(0.05, 0.05, 0.34), wood, 0, 0.06, 0));
+  const addIndex = (index: number) =>
+    group.add(mesh(new THREE.BoxGeometry(0.015, 0.07, 0.015), wood, 0, 0.01, -0.14 + index * 0.056));
+  forEach(range(6), addIndex);
+  return group;
 }
 
 /** Sun, the earthen dikes, one brine pan per cell, a hidden salt heap and number tag in each, row and column labels. */
@@ -60,47 +62,57 @@ export function buildTriplesScene(scene: THREE.Scene, root: THREE.Group, rows: n
   const earth = new THREE.MeshStandardMaterial({ color: 0x8a6f55, roughness: 0.95 });
   const brine = new THREE.MeshStandardMaterial({ color: 0x8fbcc4, roughness: 0.12, metalness: 0.1 });
   const salt = new THREE.MeshStandardMaterial({ color: 0xf7f5ef, roughness: 0.85, flatShading: true });
-  const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+  const hitMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
   root.add(mesh(new THREE.BoxGeometry(columns * PITCH + 0.3, 0.12, rows * PITCH + 0.3), earth, 0, -0.06, 0));
 
-  const brineGeo = new THREE.BoxGeometry(PAN, 0.02, PAN);
-  const heapGeo = new THREE.ConeGeometry(0.2, 0.26, 9);
-  const hitGeo = new THREE.BoxGeometry(PITCH, 0.3, PITCH);
-  const cells = flatMap(range(rows), (row) =>
-    map(range(columns), (k) => {
-      const at = cellAt(rows, columns, row, k);
-      root.add(mesh(brineGeo, brine, at.x, 0.005, at.z));
-      const heap = mesh(heapGeo, salt, at.x, 0.13, at.z);
+  const brineGeometry = new THREE.BoxGeometry(PAN, 0.02, PAN);
+  const heapGeometry = new THREE.ConeGeometry(0.2, 0.26, 9);
+  const hitGeometry = new THREE.BoxGeometry(PITCH, 0.3, PITCH);
+  const createCell = (row: number) => {
+    const createBrinePan = (column: number) => {
+      const at = cellAt(rows, columns, row, column);
+      root.add(mesh(brineGeometry, brine, at.x, 0.005, at.z));
+      const heap = mesh(heapGeometry, salt, at.x, 0.13, at.z);
       heap.scale.setScalar(0.001);
-      const code = zigCode({ n: row, m: k });
+      const code = zigCode({ row, column });
       const tag = makeScreenLabel(String(code), "#5b4632");
       tag.position.set(at.x, 0.42, at.z);
       tag.visible = false;
-      const hit = mesh(hitGeo, hitMat, at.x, 0.1, at.z);
-      hit.userData.key = `${row},${k}`;
+      const hit = mesh(hitGeometry, hitMaterial, at.x, 0.1, at.z);
+      hit.userData.key = `${row},${column}`;
       root.add(heap, tag, hit);
-      return { row, k, code, heap, tag, hit, s: 0 };
-    })
-  );
-
-  const rowLabels = map(range(rows), (row) => {
+      return { row, column, code, heap, tag, hit, heapSize: 0 };
+    };
+    return map(range(columns), createBrinePan);
+  };
+  const cells = flatMap(range(rows), createCell);
+  const createRowLabel = (row: number) => {
     const label = makeScreenLabel(panText(zigPan(row)), "#1f5c6e");
     label.position.copy(cellAt(rows, columns, row, -1.15)).setY(0.12);
     return label;
-  });
-  const columnLabels = map(range(columns), (k) => {
-    const label = makeScreenLabel(String(k), "#8a3b2b");
-    label.position.copy(cellAt(rows, columns, -0.8, k)).setY(0.12);
+  };
+
+  const rowLabels = map(range(rows), createRowLabel);
+  const createColumnLabel = (column: number) => {
+    const label = makeScreenLabel(String(column), "#8a3b2b");
+    label.position.copy(cellAt(rows, columns, -0.8, column)).setY(0.12);
     return label;
-  });
+  };
+  const columnLabels = map(range(columns), createColumnLabel);
   addAll(root, ...rowLabels, ...columnLabels);
 
-  const ring = mesh(new THREE.TorusGeometry(PAN * 0.62, 0.025, 8, 32), new THREE.MeshStandardMaterial({ color: 0x1f8f8a, emissive: 0x1f8f8a, emissiveIntensity: 0.6 }), 0, 0.03, 0);
+  const ring = mesh(
+    new THREE.TorusGeometry(PAN * 0.62, 0.025, 8, 32),
+    new THREE.MeshStandardMaterial({ color: 0x1f8f8a, emissive: 0x1f8f8a, emissiveIntensity: 0.6 }),
+    0,
+    0.03,
+    0
+  );
   ring.rotation.x = Math.PI / 2;
   ring.visible = false;
   const rake = makeRake();
   root.add(ring, rake);
-  const corner = (row: number, k: number, y: number) => cellAt(rows, columns, row, k).setY(y);
+  const corner = (row: number, column: number, y: number) => cellAt(rows, columns, row, column).setY(y);
   const bounds = new THREE.Box3(corner(-1.15, -1.85, -0.12), corner(rows - 0.5, columns - 0.5, 0.85));
   return { cells, ring, rake, labels: [...rowLabels, ...columnLabels, ...map(cells, "tag")], bounds };
 }

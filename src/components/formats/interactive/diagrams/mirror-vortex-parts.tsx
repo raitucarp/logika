@@ -37,13 +37,15 @@ const SELF_MIRROR = {
   question: { x: "96", y: "30", fill: INK.primary, fontSize: "16", fontWeight: "bold", stroke: NO_OUTLINE },
 } as const;
 
+const renderMirror = (index: number) => {
+  const mirrorStroke = index % 2 === 0 ? INK.secondary : INK.gold;
+  const mirrorFill = index === 0 ? washOf(INK.secondary, 10) : "none";
+  const mirror = { rx: 26 * Math.pow(0.7, index), ry: 30 * Math.pow(0.7, index), strokeWidth: 2.1 - index * 0.3 };
+  return <ellipse key={index} {...SELF_MIRROR.mirror} {...mirror} stroke={mirrorStroke} fill={mirrorFill} />;
+};
+
 export function SelfMirror() {
-  const mirrors = times(4, (i) => {
-    const mirrorStroke = i % 2 === 0 ? INK.secondary : INK.gold;
-    const mirrorFill = i === 0 ? washOf(INK.secondary, 10) : "none";
-    const mirror = { rx: 26 * Math.pow(0.7, i), ry: 30 * Math.pow(0.7, i), strokeWidth: 2.1 - i * 0.3 };
-    return <ellipse key={i} {...SELF_MIRROR.mirror} {...mirror} stroke={mirrorStroke} fill={mirrorFill} />;
-  });
+  const mirrors = times(4, renderMirror);
   return (
     <>
       {mirrors}

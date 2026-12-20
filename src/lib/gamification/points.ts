@@ -6,6 +6,7 @@ import { flatMap, keyBy, sumBy, toPairs } from "lodash-es";
 import { FORMAT_SEQUENCE, OPENLOGIC_PARTS, type ChapterNode, type PartNode, type SectionNode } from "@/data/catalog";
 import { MASTERED_LEVEL, type MasteryLevel } from "@/lib/curriculum/mastery-level";
 import { POINT_BONUS_RATES, WEIGHTS, challengePoints, formatPoints, maxStars, roundPoints, starPoints } from "./point-rates";
+import type { FormatDefinition } from "@/data/catalog/types";
 
 export * from "./point-rates";
 
@@ -14,12 +15,14 @@ export type BonusKind = "chapter" | "part";
 /** Bonus share a chapter or stage pays once it reaches a level: understood, then mastered on top. */
 export const bonusRate = (kind: BonusKind, level: MasteryLevel) => {
   const ratesByLevel = toPairs(POINT_BONUS_RATES[kind]);
-  return sumBy(ratesByLevel, ([fromLevel, rate]) => (level >= Number(fromLevel) ? rate : 0));
+  const measureLevelBonus = ([fromLevel, rate]: [string, number]) => (level >= Number(fromLevel) ? rate : 0);
+  return sumBy(ratesByLevel, measureLevelBonus);
 };
 
 export const liveSectionsOf = (chapter: ChapterNode) => {
   const { sections } = chapter;
-  return sections.filter(({ status }) => status === "live");
+  const isLive = ({ status }: SectionNode) => status === "live";
+  return sections.filter(isLive);
 };
 
 export const liveSectionsOfPart = (part: PartNode) => {
@@ -31,7 +34,8 @@ export const liveSectionsOfPart = (part: PartNode) => {
 export const sectionPotential = (section: SectionNode) => {
   const { id } = section;
   const hasChallenge = Boolean(WEIGHTS[id]?.challenge);
-  const formatsPotential = sumBy(FORMAT_SEQUENCE, ({ slug }) => formatPoints(id, slug));
+  const readFormatPoints = ({ slug }: FormatDefinition) => formatPoints(id, slug);
+  const formatsPotential = sumBy(FORMAT_SEQUENCE, readFormatPoints);
   const challengePotential = hasChallenge ? challengePoints(id) : 0;
   const starsPotential = maxStars(id) * starPoints(id);
   return formatsPotential + challengePotential + starsPotential;

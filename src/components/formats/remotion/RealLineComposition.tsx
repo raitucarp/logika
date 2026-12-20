@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { RulerScene } from "./rln-scene-ruler";
-import { SquaresScene } from "./rln-scene-squares";
-import { GapScene } from "./rln-scene-gap";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { RulerScene } from "./real-line-scene-ruler";
+import { SquaresScene } from "./real-line-scene-squares";
+import { GapScene } from "./real-line-scene-gap";
 
 const PALETTE: StagePalette = { background: "#1e1712", elevated: "#33251a" };
 const ACTS = [RulerScene, SquaresScene, GapScene] as const;
@@ -16,5 +16,5 @@ const ACTS = [RulerScene, SquaresScene, GapScene] as const;
  * (1, 1) and must stop, so m² = 2n² is impossible; and the fractions below √2 have upper bounds but no least one.
  */
 export function RealLineComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

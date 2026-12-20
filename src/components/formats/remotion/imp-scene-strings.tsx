@@ -3,11 +3,11 @@
 import React, { type CSSProperties } from "react";
 import { map } from "lodash-es";
 import { RichMathText } from "@/components/RichMathText";
-import type { CssVarStyle } from "@/lib/css-vars";
-import type { SceneActProps } from "./drawn-act-kit";
+import type { CssVariableStyle } from "@/lib/css-variables";
+import type { SceneActionProps } from "./drawn-act-kit";
 import { DARK_STAGE, STAGE_INK } from "./stage-kit";
 
-const AREA_STYLE: CssVarStyle = { width: "100%", "--bg-elevated": "#13202e", "--border-hairline": "rgba(148,163,184,0.22)" };
+const AREA_STYLE: CssVariableStyle = { width: "100%", "--bg-elevated": "#13202e", "--border-hairline": "rgba(148,163,184,0.22)" };
 const TITLE_STYLE: CSSProperties = { textAlign: "center", fontSize: 22, marginBottom: 24, color: STAGE_INK.gold };
 const ROW_STYLE: CSSProperties = { display: "flex", justifyContent: "center", gap: 14, flexWrap: "wrap" };
 const STRING_STYLE: CSSProperties = { fontSize: 28, fontWeight: "bold" };
@@ -33,22 +33,23 @@ const FRAMES_PER_STRING = 14;
 const EMPTY_STRING = "Λ";
 
 /** Act 2: the finite strings of 0 and 1 appear one after another, each with its length. */
-export function StringsAct({ frame, active, t }: SceneActProps) {
+export function StringsAction({ frame, active, labels }: SceneActionProps) {
   const shown = Math.min(STRING_COUNT, Math.floor(frame / FRAMES_PER_STRING) + 1);
   const title = active.heading ?? "";
-  const stringCards = map(active.items, (string, i) => {
-    const cardStyle = i < shown ? SHOWN_CARD_STYLE : WAITING_CARD_STYLE;
+  const renderStringCard = (string: string, index: number) => {
+    const cardStyle = index < shown ? SHOWN_CARD_STYLE : WAITING_CARD_STYLE;
     const stringLength = string === EMPTY_STRING ? 0 : string.length;
     return (
       <div key={string} style={cardStyle}>
         <div style={STRING_STYLE}>{string}</div>
         <div style={LENGTH_STYLE}>
-          {t.lengthPrefix}
+          {labels.lengthPrefix}
           {stringLength}
         </div>
       </div>
     );
-  });
+  };
+  const stringCards = map(active.items, renderStringCard);
   return (
     <div className={DARK_STAGE} style={AREA_STYLE}>
       <div style={TITLE_STYLE}>

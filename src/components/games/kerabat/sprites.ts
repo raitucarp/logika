@@ -24,7 +24,7 @@ export const SIZE = {
 const PHONE_FLOOR = 0.43;
 
 /** Sign height for a text scale: wide screens keep the base, portrait phones lift small signs to a readable floor. */
-export const txt = (base: number, ui: number) => (ui > 1 ? Math.max(base, PHONE_FLOOR) : base) * ui;
+export const otherText = (base: number, ui: number) => (ui > 1 ? Math.max(base, PHONE_FLOOR) : base) * ui;
 
 /** World width of a sign with this text and height. */
 export function textWidth(text: string, size: number) {
@@ -36,8 +36,8 @@ export function textWidth(text: string, size: number) {
 }
 
 /** A label drawn on top of the scene (never hidden behind roofs or figures). */
-export function sign(text: string, opts: TextSpriteOptions, order = 7) {
-  const sprite = makeTextSprite(text, opts);
+export function sign(text: string, options: TextSpriteOptions, order = 7) {
+  const sprite = makeTextSprite(text, options);
   sprite.material.depthTest = false;
   sprite.renderOrder = order;
   return sprite;
@@ -50,8 +50,8 @@ export function dropSprite(sprite: THREE.Sprite) {
 }
 
 /** Replace a sprite's text (and look) while keeping its place in the scene. */
-export function retext(sprite: THREE.Sprite, text: string, opts: TextSpriteOptions) {
-  const fresh = makeTextSprite(text, opts);
+export function retext(sprite: THREE.Sprite, text: string, options: TextSpriteOptions) {
+  const fresh = makeTextSprite(text, options);
   sprite.material.map?.dispose();
   sprite.material.dispose();
   sprite.material = fresh.material;
@@ -59,20 +59,23 @@ export function retext(sprite: THREE.Sprite, text: string, opts: TextSpriteOptio
   sprite.scale.copy(fresh.scale);
 }
 
+const disposeMaterial = (material: THREE.Material) => material.dispose();
+const disposeNode = (child: THREE.Object3D) => {
+  if (child instanceof THREE.Sprite) {
+    child.material.map?.dispose();
+    child.material.dispose();
+  }
+  if (child instanceof THREE.Mesh) {
+    child.geometry.dispose();
+    const materials: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
+    materials.forEach(disposeMaterial);
+  }
+};
+
 /** Remove an object and free what it owns (sprites, meshes). */
 export function dropObject(node: THREE.Object3D) {
   node.removeFromParent();
-  node.traverse((child) => {
-    if (child instanceof THREE.Sprite) {
-      child.material.map?.dispose();
-      child.material.dispose();
-    }
-    if (child instanceof THREE.Mesh) {
-      child.geometry.dispose();
-      const mats: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
-      mats.forEach((material) => material.dispose());
-    }
-  });
+  node.traverse(disposeNode);
 }
 
 const HIDDEN = () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });

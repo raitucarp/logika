@@ -10,7 +10,8 @@ import { createLinking } from "./linking";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./layout";
 
 /**
  * "Dulang Begibung Sasak": a pair-linking puzzle at a Sasak begibung feast
@@ -25,35 +26,51 @@ import type { Labels, Spec } from "./types";
  * two disjoint trays and number an endless list by skipping repeats. Stars
  * come from mistakes, counts given in to and failed rules.
  */
-export const begibungGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const begibungGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const tween = createTweener(stage);
   const scene = buildScene(stage, labels);
-  const state = createState(spec);
+  const state = createState(specification);
   const view = createView(labels, scene);
-  const step = () => spec.steps[state.step] ?? spec.steps[0];
-  const refresh = () => view.sync(step(), state);
-  const layout = createLayout(stage, labels, step, (plan) => {
+  const step = () => specification.steps[state.step] ?? specification.steps[0];
+  const refresh = () => view.synchronize(step(), state);
+  const placePlan = (plan: Plan) => {
     scene.place(plan);
     refresh();
+  };
+  const layout = createLayout(stage, labels, step, placePlan);
+  const onStep = () => layout.refit();
+  const isSessionAlive = () => life.isAlive;
+  const flow = createFlow({
+    stage,
+    tween,
+    specification,
+    labels,
+    scene,
+    state,
+    emit,
+    refresh,
+    onStep: onStep,
+    alive: isSessionAlive,
   });
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, onStep: () => layout.refit(), alive: () => life.isAlive });
   const linking = createLinking(labels, state, flow, scene);
   const decide = createDecide(labels, state, flow, scene, linking);
   const aturan = createAturan(labels, state, flow, scene);
   const count = createCount(labels, state, flow, scene, tween);
   const endless = () => step().kind === "aturan";
-  const input = createInput(stage, state, { linking, decide, aturan, count, endless }, () => view.syncMarkers(state));
+  const refreshMarkers = () => view.synchronizeMarkers(state);
+  const input = createInput(stage, state, { linking, decide, aturan, count, endless }, refreshMarkers);
 
   flow.openStep(0);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceFrame = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     scene.tick(deltaSeconds, elapsed, state.offerLeft !== null || state.isBusy);
     flow.tickOffers(deltaSeconds);
     view.tick(deltaSeconds, state);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceFrame);
 
   return {
     dispose: () => {

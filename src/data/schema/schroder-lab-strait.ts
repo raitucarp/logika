@@ -1,5 +1,5 @@
 /** Lab 3 · the strait in 3D: both fleets cross to each other's berths, empty berths are marked, Om Yusuf's star guides them. */
-export interface SbnStraitConfig {
+export interface SchroederBernsteinStraitConfiguration {
   eyebrow: string;
   title: string;
   hint: string;

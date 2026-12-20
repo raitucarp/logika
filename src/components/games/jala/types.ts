@@ -16,7 +16,7 @@ export type FishKind = "kerapu" | "tongkol" | "kakap" | "bandeng" | "cakalang" |
  */
 export type ClueForm = "pair" | "set" | "wk" | "partial" | "nested" | "word";
 
-export interface ClueSpec {
+export interface ClueSpecification {
   /** Coordinates as labels, first coordinate first, e.g. ["1", "3"] or ["b", "a", "c"]. */
   readonly at: string[];
   readonly clue: ClueForm;
@@ -26,24 +26,24 @@ export interface ClueSpec {
   readonly hide?: number;
 }
 
-export interface SchoolSpec extends ClueSpec {
+export interface SchoolSpecification extends ClueSpecification {
   readonly fish: FishKind;
 }
 
-export interface HoldSpec {
+export interface HoldSpecification {
   /** Crates in the hold when the level opens. */
   readonly start: number;
   readonly max: number;
 }
 
-export interface Spec {
+export interface Specification {
   /** Coordinate sets: [A = posts (1st), B = bridge spans (2nd), C = depth layers (3rd, optional)]. */
   readonly axes: string[][];
   /** In-world names of those sets, e.g. ["A", "B"] or ["A", "A", "A"]. */
   readonly names: string[];
-  readonly schools?: SchoolSpec[];
+  readonly schools?: SchoolSpecification[];
   /** Reefs: a single net cast there tears (one extra net lost). */
-  readonly hazards?: ClueSpec[];
+  readonly hazards?: ClueSpecification[];
   /** Every crossing holds a school (the whole product A × B, or A³). */
   readonly fillAll?: boolean;
   /** In-world board line shown when `fillAll` is set. */
@@ -52,11 +52,11 @@ export interface Spec {
   /** Sweep nets: catch a whole line, every crossing that shares all coordinates but the last. */
   readonly sweeps?: number;
   /** The player sets the hold size before the first cast; too small and the catch spills. */
-  readonly hold?: HoldSpec;
+  readonly hold?: HoldSpecification;
   /** Seconds before the tide turns (optional). */
   readonly tide?: number;
   /** Nets used for three stars (and no torn net) and for two stars. */
-  readonly par: [number, number];
+  readonly targetNets: [number, number];
 }
 
 export interface Labels {
@@ -96,7 +96,7 @@ export interface Labels {
   readonly catchPair: string;
   readonly catchSet: string;
   readonly catchSetSame: string;
-  readonly catchWk: string;
+  readonly catchKuratowski: string;
   readonly catchPartial: string;
   readonly catchNested: string;
   readonly catchWord: string;
@@ -122,7 +122,7 @@ export interface Labels {
   readonly notePair3: string;
   readonly noteSet: string;
   readonly noteSetSame: string;
-  readonly noteWk: string;
+  readonly noteKuratowski: string;
   readonly notePartial: string;
   readonly noteNested: string;
   readonly noteWord: string;

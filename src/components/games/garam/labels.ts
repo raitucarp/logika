@@ -28,6 +28,6 @@ type NoteKeys =
   | "noteOption" | "notePick";
 
 /** Shared wording. */
-type MiscKeys = "listJoin" | "none" | "cardIntro" | "winNote" | "losePatience";
+type MiscellaneousKeys = "listJoin" | "none" | "cardIntro" | "winNote" | "losePatience";
 
-export type Labels = Record<HudKeys | SignKeys | LaneKeys | StepKeys | AskKeys | NoteKeys | MiscKeys, string>;
+export type Labels = Record<HudKeys | SignKeys | LaneKeys | StepKeys | AskKeys | NoteKeys | MiscellaneousKeys, string>;

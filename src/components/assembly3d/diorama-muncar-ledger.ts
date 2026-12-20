@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { forEach, get } from "lodash-es";
-import type { PartRegistrar, SharedPBRPack } from "./types";
-import { createMuncarMats } from "./sculpt-muncar-mats";
-import { buildHallBase, makeBoard, makeHall } from "./sculpt-muncar-hall";
+import type { PartRegistrar, SharedSurfacePack } from "./types";
+import { createMuncarMaterials } from "./sculpt-muncar-materials";
+import { makeBoard, makeHall } from "./sculpt-muncar-hall";
+import { buildHallBase } from "./sculpt-muncar-hall-base";
 import { makeCrates } from "./sculpt-muncar-crates";
 import { makeEmbedRail, makeRopes } from "./sculpt-muncar-ropes";
 import { makeBoxes } from "./sculpt-muncar-boxes";
-import { BZ0, RACK, STACKS, pegX, pegZ, rackX } from "./sculpt-muncar-example";
+import { PEG_ORIGIN_Z, RACK, STACKS, pegX, pegZ, rackX } from "./sculpt-muncar-example";
 import assembly3dCopy from "@/data/copy/assembly3d.json";
 
 const VARIANT = "muncar-ledger";
@@ -28,10 +29,11 @@ const onStage = ({ x, y, z }: THREE.Vector3) => new THREE.Vector3((x - CENTRE.x)
  * Pieces built in floor-top coordinates are re-centred on an anchor and shrunk by SIZE inside an unscaled holder,
  * so each part has its own socket and its handle keeps its usual size above it.
  */
-function anchored(g: THREE.Group, anchor: THREE.Vector3) {
-  forEach(g.children, ({ position }) => position.sub(anchor));
-  g.scale.setScalar(SIZE);
-  return new THREE.Group().add(g);
+function anchored(group: THREE.Group, anchor: THREE.Vector3) {
+  const recenterChild = ({ position }: THREE.Object3D) => position.sub(anchor);
+  forEach(group.children, recenterChild);
+  group.scale.setScalar(SIZE);
+  return new THREE.Group().add(group);
 }
 
 /**
@@ -42,22 +44,22 @@ function anchored(g: THREE.Group, anchor: THREE.Vector3) {
  * on past the board's edge → Mbah Sumi's rack of balance boxes −3 … +5 with the three slips filed → the gold rail
  * n ↦ [n, 0] along keluar = 0.
  */
-export function buildMuncarLedgerDiorama(root: THREE.Group, pbr: SharedPBRPack, registerPart: PartRegistrar) {
-  const mats = createMuncarMats(pbr);
+export function buildMuncarLedgerDiorama(root: THREE.Group, surface: SharedSurfacePack, registerPart: PartRegistrar) {
+  const materials = createMuncarMaterials(surface);
   const base = new THREE.Group();
   base.position.copy(onStage(spot(0, 0)));
   base.scale.setScalar(SIZE);
   root.add(base);
-  buildHallBase(base, mats, 0);
+  buildHallBase(base, materials, 0);
   /** Registers a sculpted piece with its socket at `anchor`, exploding to `out` (both in the sculpted frame). */
-  const part = (step: number, g: THREE.Group, anchor: THREE.Vector3, out: THREE.Vector3, radius: number) =>
-    registerPart(step, labelFor(step), anchored(g, anchor), onStage(anchor), onStage(out), radius * SIZE);
+  const part = (step: number, group: THREE.Group, anchor: THREE.Vector3, out: THREE.Vector3, radius: number) =>
+    registerPart(step, labelFor(step), anchored(group, anchor), onStage(anchor), onStage(out), radius * SIZE);
 
-  part(1, makeHall(mats), spot(0, 0), spot(0, -0.4, 0.9), 1.2);
-  part(2, makeBoard(mats), spot(pegX(3), pegZ(3), 0.3), spot(pegX(3) - 0.6, pegZ(3), 1.5), 0.9);
+  part(1, makeHall(materials), spot(0, 0), spot(0, -0.4, 0.9), 1.2);
+  part(2, makeBoard(materials), spot(pegX(3), pegZ(3), 0.3), spot(pegX(3) - 0.6, pegZ(3), 1.5), 0.9);
   const mid = (STACKS.inX + STACKS.outX) / 2;
-  part(3, makeCrates(mats), spot(mid, STACKS.z), spot(mid - 0.3, STACKS.z - 0.5, 1.0), 0.5);
-  part(4, makeRopes(mats), spot(pegX(3), pegZ(3), 0.46), spot(pegX(3), pegZ(3) - 0.4, 1.9), 0.7);
-  part(5, makeBoxes(mats), spot(rackX(0), RACK.z), spot(rackX(0) + 0.4, RACK.z - 0.4, 1.0), 0.6);
-  part(6, makeEmbedRail(mats), spot(pegX(3), BZ0, 0.38), spot(pegX(3), BZ0 + 0.9, 1.1), 0.5);
+  part(3, makeCrates(materials), spot(mid, STACKS.z), spot(mid - 0.3, STACKS.z - 0.5, 1.0), 0.5);
+  part(4, makeRopes(materials), spot(pegX(3), pegZ(3), 0.46), spot(pegX(3), pegZ(3) - 0.4, 1.9), 0.7);
+  part(5, makeBoxes(materials), spot(rackX(0), RACK.z), spot(rackX(0) + 0.4, RACK.z - 0.4, 1.0), 0.6);
+  part(6, makeEmbedRail(materials), spot(pegX(3), PEG_ORIGIN_Z, 0.38), spot(pegX(3), PEG_ORIGIN_Z + 0.9, 1.1), 0.5);
 }

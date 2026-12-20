@@ -9,7 +9,7 @@ import { TwinPondsDiagram } from "./twin-ponds";
 import { CoordinateBridgeDiagram } from "./coordinate-bridge";
 import { MirrorVortexDiagram } from "./mirror-vortex";
 import { ThreeObjectionsDiagram } from "./three-objections";
-import { WovenMatDiagram } from "./woven-mat";
+import { WovenMaterialDiagram } from "./woven-rug";
 import { SevenBadgesDiagram } from "./seven-badges";
 import { SteppedTerraceDiagram } from "./stepped-terrace";
 import { KinVillageDiagram } from "./kin-village";
@@ -47,7 +47,7 @@ export const ASSEMBLY_DIAGRAMS: Record<AssemblyStageVariant, ComponentType<Diagr
   "coordinate-bridge": CoordinateBridgeDiagram,
   "mirror-vortex": MirrorVortexDiagram,
   "three-objections": ThreeObjectionsDiagram,
-  "woven-mat": WovenMatDiagram,
+  "woven-mat": WovenMaterialDiagram,
   "seven-badges": SevenBadgesDiagram,
   "stepped-terrace": SteppedTerraceDiagram,
   "kin-village": KinVillageDiagram,

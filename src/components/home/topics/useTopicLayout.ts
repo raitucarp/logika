@@ -1,14 +1,19 @@
 import { useSyncExternalStore } from "react";
 
+type Layout = "ringkas" | "standar" | "penuh" | "rapat";
+
 export const TOPIC_LAYOUTS = ["ringkas", "standar", "penuh", "rapat"] as const;
 export type TopicLayout = (typeof TOPIC_LAYOUTS)[number];
 
 const STORAGE_KEY = "logika:topic-layout";
 const CHANGED_EVENT = "logika:topic-layout-changed";
 const DEFAULT_LAYOUT: TopicLayout = "penuh";
-const isLayout = (value: string | null): value is TopicLayout => TOPIC_LAYOUTS.some((layout) => layout === value);
+const isLayout = (value: string | null): value is TopicLayout => {
+  const isLayoutOfValue = (layout: Layout) => layout === value;
+  return TOPIC_LAYOUTS.some(isLayoutOfValue);
+};
 
-const subscribe = (notify: () => void) => {
+const subscribe = (notify: VoidFunction) => {
   window.addEventListener("storage", notify);
   window.addEventListener(CHANGED_EVENT, notify);
   return () => {

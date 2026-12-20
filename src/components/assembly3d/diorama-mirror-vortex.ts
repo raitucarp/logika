@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { get } from "lodash-es";
-import type { PartRegistrar, SharedPBRPack } from "./types";
-import { createMirrorMats } from "./sculpt-mirror-mats";
+import type { PartRegistrar, SharedSurfacePack } from "./types";
+import { createMirrorMaterials } from "./sculpt-mirror-materials";
 import { makeNestedShelf, makeSelfMirror } from "./sculpt-mirror-shelf";
 import { makeHarborFence, makeSieveGate, makeTwinMirrors } from "./sculpt-mirror-vortex";
 import assembly3dCopy from "@/data/copy/assembly3d.json";
@@ -16,11 +16,11 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, DECK_TOP + l
 
 export function buildMirrorVortexDiorama(
   root: THREE.Group,
-  pbr: SharedPBRPack,
+  surface: SharedSurfacePack,
   registerPart: PartRegistrar
 ) {
-  const mats = createMirrorMats(pbr);
-  const { darkTeak, obsidian, gold } = mats;
+  const materials = createMirrorMaterials(surface);
+  const { darkTeak, obsidian, gold } = materials;
 
   const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.5, 0.34, 8), [darkTeak, obsidian, darkTeak]);
   plinth.position.y = -0.78;
@@ -33,19 +33,19 @@ export function buildMirrorVortexDiorama(
   trim.position.y = DECK_TOP + 0.02;
   root.add(trim);
 
-  const shelf = makeNestedShelf(mats);
+  const shelf = makeNestedShelf(materials);
   shelf.rotation.y = 0.55;
   registerPart(1, labelFor(1), shelf, at(-1.35, -0.95), at(-2.3, -1.55, 1.0), 0.75);
 
-  const selfMirror = makeSelfMirror(mats);
+  const selfMirror = makeSelfMirror(materials);
   selfMirror.rotation.y = -0.55;
   registerPart(2, labelFor(2), selfMirror, at(1.35, -0.95), at(2.3, -1.55, 1.0), 0.6);
 
-  registerPart(3, labelFor(3), makeSieveGate(mats), at(0, 1.45), at(0, 2.55, 1.0), 0.8);
+  registerPart(3, labelFor(3), makeSieveGate(materials), at(0, 1.45), at(0, 2.55, 1.0), 0.8);
 
-  registerPart(4, labelFor(4), makeTwinMirrors(mats), at(0, -0.1), at(0, -0.1, 1.55), 0.95);
+  registerPart(4, labelFor(4), makeTwinMirrors(materials), at(0, -0.1), at(0, -0.1, 1.55), 0.95);
 
-  const fence = makeHarborFence(mats);
+  const fence = makeHarborFence(materials);
   fence.rotation.y = 0.4;
   registerPart(5, labelFor(5), fence, at(-1.5, 0.9), at(-2.55, 1.55, 0.9), 0.7);
 }

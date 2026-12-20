@@ -14,19 +14,21 @@ const COUNTED_BEADS = {
   onward: { d: "M98 46 H108 M104 42 L109 46 L104 50", stroke: INK.primary, strokeWidth: "1.6" },
 } as const;
 
+const renderBead = (beadX: number, beadIndex: number) => {
+  const beadFill = beadIndex === 0 ? INK.gold : INK.secondary;
+  return (
+    <g key={beadX}>
+      <ellipse cx={beadX} {...COUNTED_BEADS.bead} fill={beadFill} />
+      <text x={beadX} {...COUNTED_BEADS.beadNumber}>
+        {beadIndex}
+      </text>
+    </g>
+  );
+};
+
 /** A string of beads numbered from 0 that goes on without end. */
 function CountedBeads() {
-  const beads = map(BEADS_X, (beadX, beadIndex) => {
-    const beadFill = beadIndex === 0 ? INK.gold : INK.secondary;
-    return (
-      <g key={beadX}>
-        <ellipse cx={beadX} {...COUNTED_BEADS.bead} fill={beadFill} />
-        <text x={beadX} {...COUNTED_BEADS.beadNumber}>
-          {beadIndex}
-        </text>
-      </g>
-    );
-  });
+  const beads = map(BEADS_X, renderBead);
   return (
     <>
       <line {...COUNTED_BEADS.string} />
@@ -95,9 +97,10 @@ const BeadWord = () => (
   </>
 );
 
+const whenOne = () => <CountedBeads />;
+const whenTwo = () => <StackedRows />;
+const whenThree = () => <NestedFrames />;
+const otherwiseEmptyWord = () => <BeadWord />;
+
 export const BambooBeadsDiagram = ({ stepNumber }: DiagramStepProps) =>
-  match(stepNumber)
-    .with(1, () => <CountedBeads />)
-    .with(2, () => <StackedRows />)
-    .with(3, () => <NestedFrames />)
-    .otherwise(() => <BeadWord />);
+  match(stepNumber).with(1, whenOne).with(2, whenTwo).with(3, whenThree).otherwise(otherwiseEmptyWord);

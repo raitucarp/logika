@@ -1,6 +1,6 @@
 export type Strength = "wajib" | "saran";
 
-export interface PrereqClause {
+export interface PrerequisiteClause {
   /** Satisfied by any one of these chapters. */
   readonly any: readonly string[];
   readonly group?: string;
@@ -21,9 +21,9 @@ export interface CurriculumNode {
   readonly name: string;
   readonly title: string;
   readonly optional: boolean;
-  readonly col: number;
+  readonly column: number;
   readonly row: number;
-  readonly prereqs: readonly PrereqClause[];
+  readonly prereqs: readonly PrerequisiteClause[];
   readonly sections: readonly CurriculumSection[];
 }
 

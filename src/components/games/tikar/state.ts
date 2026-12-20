@@ -2,11 +2,11 @@ import { compact, fromPairs, map, padStart } from "lodash-es";
 import type { HudItem } from "../engine";
 import { cellsOf } from "./rules";
 import { toolWords } from "./text";
-import type { Cell, Labels, Order, Spec, ToolKind } from "./types";
+import type { Cell, Labels, Order, Specification, ToolKind, ToolSpecification } from "./types";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 export interface SessionState {
-  orderIx: number;
+  orderIndex: number;
   /** Dyed crossings (keys "i,j"). */
   dyed: Set<string>;
   /** An old mat on the loom (decode orders) cannot be changed. */
@@ -32,45 +32,48 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export const orderOf = ({ orders }: Spec, { orderIx }: SessionState): Order => orders[orderIx];
+export const orderOf = ({ orders }: Specification, { orderIndex }: SessionState): Order => orders[orderIndex];
 
 /** The mat the loom starts an order with: plain, or the old mat to be read. */
-export const startingMat = (spec: Spec, { kind, rule }: Order) => new Set(kind === "decode" ? cellsOf(spec, rule) : []);
+export const startingMaterial = (specification: Specification, { kind, rule }: Order) => new Set(kind === "decode" ? cellsOf(specification, rule) : []);
 
-export const createState = (spec: Spec): SessionState => ({
-  orderIx: 0,
-  dyed: startingMat(spec, spec.orders[0]),
-  isLocked: spec.orders[0].kind === "decode",
-  tool: "dot",
-  preview: null,
-  uses: fromPairs(map(spec.tools, ({ kind, uses }) => [kind, uses])),
-  chances: spec.chances,
-  failed: 0,
-  elapsed: 0,
-  hover: null,
-  cursor: null,
-  why: new Map(),
-  wrong: [],
-  hoverKey: "",
-  isHinted: false,
-  isBusy: false,
-  isDone: false,
-});
-
-export const timeLeft = ({ time }: Spec, { elapsed }: SessionState) => Math.max(0, time - elapsed);
-
-export const clock = (seconds: number) => {
-  const s = Math.max(0, Math.ceil(seconds));
-  return `${Math.floor(s / 60)}:${padStart(String(s % 60), 2, "0")}`;
+export const createState = (specification: Specification): SessionState => {
+  const readToolUses = ({ kind, uses }: ToolSpecification): [ToolKind, number] => [kind, uses];
+  return {
+    orderIndex: 0,
+    dyed: startingMaterial(specification, specification.orders[0]),
+    isLocked: specification.orders[0].kind === "decode",
+    tool: "dot",
+    preview: null,
+    uses: fromPairs(map(specification.tools, readToolUses)),
+    chances: specification.chances,
+    failed: 0,
+    elapsed: 0,
+    hover: null,
+    cursor: null,
+    why: new Map(),
+    wrong: [],
+    hoverKey: "",
+    isHinted: false,
+    isBusy: false,
+    isDone: false,
+  };
 };
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+export const timeLeft = ({ time }: Specification, { elapsed }: SessionState) => Math.max(0, time - elapsed);
+
+export const clock = (seconds: number) => {
+  const wholeSeconds = Math.max(0, Math.ceil(seconds));
+  return `${Math.floor(wholeSeconds / 60)}:${padStart(String(wholeSeconds % 60), 2, "0")}`;
+};
+
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudOrder, hudDye, hudChances, hudTime, hudTool } = labels;
-  const left = timeLeft(spec, state);
+  const left = timeLeft(specification, state);
   const drops = state.uses.dot;
-  const isWeaving = orderOf(spec, state).kind === "weave";
+  const isWeaving = orderOf(specification, state).kind === "weave";
   return compact([
-    { label: hudOrder, value: `${state.orderIx + 1}/${spec.orders.length}` },
+    { label: hudOrder, value: `${state.orderIndex + 1}/${specification.orders.length}` },
     drops !== undefined ? { label: hudDye, value: `${drops}`, tone: drops <= 1 ? "warn" : "default" } : null,
     { label: hudChances, value: `${state.chances}`, tone: state.chances <= 1 ? "bad" : "default" },
     { label: hudTime, value: clock(left), tone: left <= 20 ? "bad" : "default" },

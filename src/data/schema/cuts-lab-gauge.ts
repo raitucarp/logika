@@ -4,7 +4,7 @@ import type { CutLevel } from "./cuts-lab";
 
 /** One zoom of the post: notches every 1/d, `notches` of them in view, a label on every `labelEvery`-th. */
 export interface CutZoom {
-  d: number;
+  denominator: number;
   notches: number;
   labelEvery: number;
   /** Write labels in lowest terms (1/2) rather than with the denominator d kept (5/10). */
@@ -18,7 +18,7 @@ export interface CutZoom {
  * submerged notch in view and the water line), `{{qq}}` = q², `{{n}}`, `{{rel}}` (< or >). Fractions and levels
  * arrive as plain text.
  */
-export interface CutGaugeConfig {
+export interface CutGaugeConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -26,7 +26,7 @@ export interface CutGaugeConfig {
   levelsLabel: string;
   levels: CutLevel[];
   /** Notches shown at the widest zoom, from `lo` to `hi` (whole numbers). */
-  base: { lo: number; hi: number };
+  base: { low: number; high: number };
   zoomLabel: string;
   zooms: CutZoom[];
   riseLabel: string;

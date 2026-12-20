@@ -7,7 +7,8 @@ import { createPlay } from "./play";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./plan";
 
 /**
  * "Racikan Teh Kerinci": a slope-aiming puzzle in the tea gardens of Kayu
@@ -21,31 +22,33 @@ import type { Labels, Spec } from "./types";
  * bush. Nek Saniah checks each bush by products. Stars come from wrong
  * bushes and from new rails beyond the fewest.
  */
-export const tehGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const tehGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels);
-  const state = createState(spec);
-  const view = createView(spec, labels, scene);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive });
-  const play = createPlay(spec, labels, state, flow, scene, tween);
-  const input = createInput(stage, spec, state, scene, play);
-  const layout = createLayout(stage, spec, labels, (plan) => {
+  const scene = buildScene(stage, specification, labels);
+  const state = createState(specification);
+  const view = createView(specification, labels, scene);
+  const refresh = () => view.synchronize(state);
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive });
+  const play = createPlay(specification, labels, state, flow, scene, tween);
+  const input = createInput(stage, specification, state, scene, play);
+  const applyPlan = (plan: Plan) => {
     scene.place(plan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, specification, labels, applyPlan);
 
   layout.fit();
   void flow.openOrder(0);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceFrame = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     scene.tick(deltaSeconds, elapsed);
     view.tick(state, elapsed);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceFrame);
 
   return {
     dispose: () => {

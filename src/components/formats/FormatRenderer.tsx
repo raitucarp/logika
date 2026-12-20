@@ -24,24 +24,46 @@ import {
 import { RemotionMathFormat } from "@/components/formats/RemotionMathFormat";
 import { GameFormat } from "@/components/formats/interactive/GameFormat";
 
-export function FormatRenderer({ slug, topic }: { slug: FormatSlug; topic: TopicContent }) {
+interface FormatRendererProps {
+  slug: FormatSlug;
+  topic: TopicContent;
+}
+
+export function FormatRenderer({ slug, topic }: FormatRendererProps) {
+  const whenLanding = () => <LandingFormat topic={topic} />;
+  const whenInteraktif = () => <InteractiveLabFormat topic={topic} />;
+  const whenCerpen = () => <ShortStoryFormat topic={topic} />;
+  const whenFabel = () => <FabelFormat topic={topic} />;
+  const whenPuisi = () => <PoemFormat topic={topic} />;
+  const whenAyat = () => <VerseFormat topic={topic} />;
+  const whenSokrates = () => <SocraticFormat topic={topic} />;
+  const whenUtas = () => <ThreadFormat topic={topic} />;
+  const whenAforisme = () => <AphorismFormat topic={topic} />;
+  const whenKesadaran = () => <StreamOfConsciousnessFormat topic={topic} />;
+  const whenLagu = () => <SongFormat topic={topic} />;
+  const whenRakit = () => <AssemblyFormat topic={topic} />;
+  const whenImajinasi = () => <GuidedImageryFormat topic={topic} />;
+  const whenAnimasi = () => <RemotionMathFormat topic={topic} />;
+  const whenFaq = () => <FaqFormat topic={topic} />;
+  const whenPelajari = () => <LearnMoreFormat topic={topic} />;
+  const whenPermainan = () => <GameFormat topic={topic} />;
   return match(slug)
-    .with("landing", () => <LandingFormat topic={topic} />)
-    .with("interaktif", () => <InteractiveLabFormat topic={topic} />)
-    .with("cerpen", () => <ShortStoryFormat topic={topic} />)
-    .with("fabel", () => <FabelFormat topic={topic} />)
-    .with("puisi", () => <PoemFormat topic={topic} />)
-    .with("ayat", () => <VerseFormat topic={topic} />)
-    .with("sokrates", () => <SocraticFormat topic={topic} />)
-    .with("utas", () => <ThreadFormat topic={topic} />)
-    .with("aforisme", () => <AphorismFormat topic={topic} />)
-    .with("kesadaran", () => <StreamOfConsciousnessFormat topic={topic} />)
-    .with("lagu", () => <SongFormat topic={topic} />)
-    .with("rakit", () => <AssemblyFormat topic={topic} />)
-    .with("imajinasi", () => <GuidedImageryFormat topic={topic} />)
-    .with("animasi", () => <RemotionMathFormat topic={topic} />)
-    .with("faq", () => <FaqFormat topic={topic} />)
-    .with("pelajari", () => <LearnMoreFormat topic={topic} />)
-    .with("permainan", () => <GameFormat topic={topic} />)
+    .with("landing", whenLanding)
+    .with("interaktif", whenInteraktif)
+    .with("cerpen", whenCerpen)
+    .with("fabel", whenFabel)
+    .with("puisi", whenPuisi)
+    .with("ayat", whenAyat)
+    .with("sokrates", whenSokrates)
+    .with("utas", whenUtas)
+    .with("aforisme", whenAforisme)
+    .with("kesadaran", whenKesadaran)
+    .with("lagu", whenLagu)
+    .with("rakit", whenRakit)
+    .with("imajinasi", whenImajinasi)
+    .with("animasi", whenAnimasi)
+    .with("faq", whenFaq)
+    .with("pelajari", whenPelajari)
+    .with("permainan", whenPermainan)
     .exhaustive();
 }

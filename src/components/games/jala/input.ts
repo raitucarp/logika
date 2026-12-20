@@ -1,11 +1,11 @@
-import { find, map, range } from "lodash-es";
+import { constant, find, map, range } from "lodash-es";
 import { match } from "ts-pattern";
-import type { IsoStage, StagePointer } from "../engine";
+import type { IsometricStage, StagePointer } from "../engine";
 import { inBounds, type Cell } from "./rules";
 import type { Controller } from "./controller";
 import type { Scene } from "./scene";
 import type { SessionState } from "./state";
-import type { Spec } from "./types";
+import type { Specification } from "./types";
 
 /** Maps pointer and keyboard input to controller intents. */
 
@@ -24,24 +24,34 @@ const ARROWS: Record<string, [number, number]> = {
   PageUp: [2, -1],
 };
 
-export function createInput(stage: IsoStage, spec: Spec, state: SessionState, scene: Scene, controller: Controller, cast: () => void) {
+const hasHit = (hit: number[] | null): hit is Cell => hit !== null;
+
+export function createInput(
+  stage: IsometricStage,
+  specification: Specification,
+  state: SessionState,
+  scene: Scene,
+  controller: Controller,
+  cast: VoidFunction
+) {
   const { hoverNote, toggleSweep, adjustHold, explain, aimAt, clearAim, moveAim, typeKey } = controller;
   const { pickGround, pick } = stage;
   const { layout, shore } = scene;
 
   /** Crossing under the pointer: test each layer's plane from the surface down (layers never overlap on screen). */
   const cellAt = ({ clientX, clientY }: StagePointer): Cell | null => {
-    const hits = map(range(layout.layers), (index) => {
+    const findCellOnLayer = (index: number) => {
       const point = pickGround(clientX, clientY, layout.layerY(index));
       if (!point) return null;
       const flat = [Math.round(point.z), Math.round(point.x)];
       const cell = layout.layers > 1 ? [...flat, index] : flat;
-      return inBounds(spec, cell) ? cell : null;
-    });
-    return find(hits, (hit): hit is Cell => hit !== null) ?? null;
+      return inBounds(specification, cell) ? cell : null;
+    };
+    const hits = map(range(layout.layers), findCellOnLayer);
+    return find(hits, hasHit) ?? null;
   };
 
-  const uiAt = ({ clientX, clientY }: StagePointer): UiHit => (pick(clientX, clientY, shore.sprites)?.userData ?? {});
+  const uiAt = ({ clientX, clientY }: StagePointer): UiHit => pick(clientX, clientY, shore.sprites)?.userData ?? {};
 
   const onPointer = (pointer: StagePointer) => {
     const { kind } = pointer;
@@ -53,43 +63,56 @@ export function createInput(stage: IsoStage, spec: Spec, state: SessionState, sc
       else controller.hover(cell);
       return;
     }
+    const whenTool = () => toggleSweep();
+    const whenHoldMinus = () => adjustHold(-1);
+    const whenHoldPlus = () => adjustHold(1);
+    const whenHasBoardNote = () => explain(ui.boardNote ?? "");
+    const otherwiseAimAtCell = () => (cell && !state.isBusy ? aimAt(cell) : undefined);
     match(ui.ui)
-      .with("tool", () => toggleSweep())
-      .with("holdMinus", () => adjustHold(-1))
-      .with("holdPlus", () => adjustHold(1))
-      .when(() => !!ui.boardNote, () => explain(ui.boardNote ?? ""))
-      .otherwise(() => (cell && !state.isBusy ? aimAt(cell) : undefined));
+      .with("tool", whenTool)
+      .with("holdMinus", whenHoldMinus)
+      .with("holdPlus", whenHoldPlus)
+      .when(constant(!!ui.boardNote), whenHasBoardNote)
+      .otherwise(otherwiseAimAtCell);
   };
 
   const onKey = (key: string) => {
     if (state.isDone) return false;
     const arrow = ARROWS[key];
+    const whenEnter = () => {
+      cast();
+      return true;
+    };
+    const whenEscape = () => {
+      clearAim();
+      return true;
+    };
+    const whenSweepKey = () => {
+      toggleSweep();
+      return true;
+    };
+    const whenPlusKey = () => {
+      adjustHold(1);
+      return true;
+    };
+    const whenMinusKey = () => {
+      adjustHold(-1);
+      return true;
+    };
+    const isUsableArrow = () => !!arrow && arrow[0] < specification.axes.length;
+    const whenUsableArrow = () => {
+      moveAim(arrow[0], arrow[1]);
+      return true;
+    };
+    const otherwiseTypeKey = () => key.length === 1 && typeKey(key);
     return match(key)
-      .with("Enter", " ", () => {
-        cast();
-        return true;
-      })
-      .with("Escape", () => {
-        clearAim();
-        return true;
-      })
-      .with("r", "R", () => {
-        toggleSweep();
-        return true;
-      })
-      .with("+", "=", () => {
-        adjustHold(1);
-        return true;
-      })
-      .with("-", "_", () => {
-        adjustHold(-1);
-        return true;
-      })
-      .when(() => !!arrow && arrow[0] < spec.axes.length, () => {
-        moveAim(arrow[0], arrow[1]);
-        return true;
-      })
-      .otherwise(() => key.length === 1 && typeKey(key));
+      .with("Enter", " ", whenEnter)
+      .with("Escape", whenEscape)
+      .with("r", "R", whenSweepKey)
+      .with("+", "=", whenPlusKey)
+      .with("-", "_", whenMinusKey)
+      .when(isUsableArrow, whenUsableArrow)
+      .otherwise(otherwiseTypeKey);
   };
 
   return { onPointer, onKey };

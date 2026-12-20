@@ -8,29 +8,35 @@ import { itemName } from "./text";
 import type { CandiLabels, ItemKey } from "./types";
 
 export const WOVEN = "#c49a62";
-const MAT = "#d8c39a";
+const MATERIAL = "#d8c39a";
 
 export const asKind = (key: string): TokenKind => (includes(TOKEN_KINDS, key) ? (key as TokenKind) : "pala");
+
+const disposeMaterialTexture = (material: THREE.Material) => {
+  if (material instanceof THREE.SpriteMaterial) material.map?.dispose();
+  material.dispose();
+};
+const disposeNode = (child: THREE.Object3D) => {
+  if (child instanceof THREE.Mesh || child instanceof THREE.Sprite) {
+    child.geometry.dispose();
+    const materials: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
+    materials.forEach(disposeMaterialTexture);
+  }
+};
 
 /** Free GPU resources of an object that leaves the scene mid-level. */
 export function disposeObject(node: THREE.Object3D) {
   node.removeFromParent();
-  node.traverse((child) => {
-    if (child instanceof THREE.Mesh || child instanceof THREE.Sprite) {
-      child.geometry.dispose();
-      const mats: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
-      mats.forEach((material) => {
-        if (material instanceof THREE.SpriteMaterial) material.map?.dispose();
-        material.dispose();
-      });
-    }
-  });
+  node.traverse(disposeNode);
 }
 
 /** A woven pouch (a set) with tiny copies of its relics peeking out on top. */
 function makePouch(key: ItemKey, palette: GamePalette) {
   const group = new THREE.Group();
-  const sack = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 12), makeRisoMaterial({ color: WOVEN, halftone: 0.55 }));
+  const sack = new THREE.Mesh(
+    new THREE.SphereGeometry(0.21, 16, 12),
+    makeRisoMaterial({ color: WOVEN, halftone: 0.55 })
+  );
   sack.scale.set(1, 0.82, 1);
   sack.position.y = 0.17;
   const tie = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.025, 6, 16), makeRisoMaterial({ color: palette.soga }));
@@ -38,14 +44,16 @@ function makePouch(key: ItemKey, palette: GamePalette) {
   tie.position.y = 0.33;
   group.add(sack, tie);
   const contents = pouchContents(key);
-  map(contents, (kind, index) => {
+  const createMini = (kind: string, index: number) => {
     const mini = makeToken(asKind(kind));
     const angle = (index / Math.max(1, contents.length)) * Math.PI * 2;
     const radius = contents.length > 1 ? 0.09 : 0;
     mini.scale.setScalar(0.45);
     mini.position.set(Math.cos(angle) * radius, 0.34, Math.sin(angle) * radius);
     return mini;
-  }).forEach((mini) => group.add(mini));
+  };
+  const addMini = (mini: THREE.Group) => group.add(mini);
+  map(contents, createMini).forEach(addMini);
   return shadowed(group);
 }
 
@@ -73,7 +81,7 @@ export function makeFloorItem(key: ItemKey, labels: CandiLabels, palette: GamePa
   label.position.y = isPouch(key) ? 0.78 : 0.66;
   group.add(label);
   if (isDropped) {
-    const material = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.025, 18), makeRisoMaterial({ color: MAT, halftone: 0.6 }));
+    const material = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.025, 18), makeRisoMaterial({ color: MATERIAL, halftone: 0.6 }));
     material.position.y = 0.012;
     material.receiveShadow = true;
     group.add(material);

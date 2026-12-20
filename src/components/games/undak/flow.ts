@@ -1,35 +1,48 @@
 import * as THREE from "three";
-import { includes, map } from "lodash-es";
-import { burst, floatText, shake } from "../engine";
-import type { GameEvent, IsoStage, Tweener } from "../engine";
-import { heightOf, need, starsFor } from "./rules";
-import { unadded, unburned, type RoundInfo } from "./round";
+import { shake } from "../engine";
+import type { GameEvent, IsometricStage, Tweener } from "../engine";
+import { starsFor } from "./rules";
+import { type RoundInformation } from "./round";
 import type { Scene } from "./scene";
 import { hudItems, phaseFor, type SessionState } from "./state";
-import { fill, kindName } from "./text";
-import type { Labels, Spec } from "./types";
+import { fill } from "./text-fill";
+import { kindName } from "./slip-text";
+import type { Labels, Specification } from "./types";
+import type { ToastTone } from "../engine/types";
+import { createTerraceWork } from "./terrace-work";
 
-export interface FlowDeps {
-  readonly stage: IsoStage;
+export interface FlowDependencies {
+  readonly stage: IsometricStage;
   readonly tween: Tweener;
-  readonly spec: Spec;
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly scene: Scene;
   readonly state: SessionState;
-  readonly infos: RoundInfo[];
+  readonly information: RoundInformation[];
   readonly emit: (gameEvent: GameEvent) => void;
   readonly refresh: () => void;
   readonly alive: () => boolean;
 }
 
 /** Rounds, the ledger (burning and carving diagonal slips), the gong, penalties and how a level ends. */
-export function createFlow(deps: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, infos, emit, refresh, alive } = deps;
+export function createFlow(dependencies: FlowDependencies) {
+  const {
+    stage,
+    tween,
+    specification,
+    labels,
+    scene,
+    state,
+    information: roundInformation,
+    emit,
+    refresh,
+    alive,
+  } = dependencies;
   const { palette } = stage;
-  const info = () => infos[state.round] ?? infos[0];
-  const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
-  const hud = () => emit({ type: "hud", items: hudItems(spec, info(), state, labels) });
-  const sync = () => {
+  const currentRound = () => roundInformation[state.round] ?? roundInformation[0];
+  const toast = (text: string, tone: ToastTone) => emit({ type: "toast", text, tone });
+  const hud = () => emit({ type: "hud", items: hudItems(specification, currentRound(), state, labels) });
+  const synchronize = () => {
     hud();
     refresh();
   };
@@ -38,7 +51,7 @@ export function createFlow(deps: FlowDeps) {
   const lose = async (reason: string, wait = 0.8) => {
     if (state.isDone) return;
     Object.assign(state, { isDone: true, held: null });
-    sync();
+    synchronize();
     await tween.wait(wait);
     if (alive()) emit({ type: "lose", reason });
   };
@@ -48,22 +61,39 @@ export function createFlow(deps: FlowDeps) {
     Object.assign(state, { mistakes: state.mistakes + 1, blessings: state.blessings - 1, held: null });
     shake(stage, 0.1, 0.3);
     toast(why, "bad");
-    sync();
+    synchronize();
     if (state.blessings <= 0) void lose(fill(labels.loseBlessings, { why }), 1.2);
   };
 
   const intro = () => {
-    const round = info();
+    const round = currentRound();
     const extra = state.phase === "strip" ? labels.stripIntro : "";
-    toast(fill(labels.roundIntro, { elder: round.spec.elder, kind: kindName(labels, round.spec.kind), extra }), "info");
+    toast(
+      fill(labels.roundIntro, {
+        elder: round.specification.elder,
+        kind: kindName(labels, round.specification.kind),
+        extra,
+      }),
+      "info"
+    );
   };
 
   const openRound = (index: number) => {
-    const info = infos[index];
-    Object.assign(state, { round: index, phase: phaseFor(info), placed: {}, slots: {}, held: null, burned: [], added: [], hover: null, isBusy: false });
-    scene.setRound(info);
+    const openedRound = roundInformation[index];
+    Object.assign(state, {
+      round: index,
+      phase: phaseFor(openedRound),
+      placed: {},
+      slots: {},
+      held: null,
+      burned: [],
+      added: [],
+      hover: null,
+      isBusy: false,
+    });
+    scene.setRound(openedRound);
     scene.dropIn();
-    sync();
+    synchronize();
     intro();
   };
 
@@ -71,77 +101,47 @@ export function createFlow(deps: FlowDeps) {
   const settle = async () => {
     state.isBusy = true;
     state.phase = "settled";
-    sync();
-    const hasMore = state.round + 1 < infos.length;
+    synchronize();
+    const hasMore = state.round + 1 < roundInformation.length;
     await tween.wait(hasMore ? 1.5 : 0.7);
     if (!alive() || state.isDone) return;
     if (hasMore) return openRound(state.round + 1);
     state.isDone = true;
     const stars = starsFor(state.mistakes, state.low === state.built);
-    emit({ type: "win", stars, note: fill(labels.winNote, { mistakes: state.mistakes, low: state.low, built: state.built }) });
+    emit({
+      type: "win",
+      stars,
+      note: fill(labels.winNote, { mistakes: state.mistakes, low: state.low, built: state.built }),
+    });
   };
+  const { finishBuild, gong, burn, carve } = createTerraceWork({
+    currentRound,
+    state,
+    stage,
+    at,
+    palette,
+    scene,
+    labels,
+    toast,
+    settle,
+    synchronize,
+    penalize,
+  });
 
-  /** Every stone stands: count the terraces, then carve diagonals (close rounds) or settle. */
-  const finishBuild = () => {
-    const round = info();
-    const height = heightOf(state.placed);
-    const isLow = round.par !== null && height <= round.par;
-    Object.assign(state, { built: state.built + 1, low: state.low + (isLow ? 1 : 0), held: null });
-    scene.layer.stones.forEach(({ group }) => burst(stage, at(group, group.position.y + 1), palette.gold, 8));
-    const verdict = fill(isLow ? labels.roundLow : labels.roundTall, { h: height, par: round.par ?? height });
-    if (round.spec.ledger !== "close") {
-      toast(verdict, isLow ? "good" : "info");
-      return void settle();
-    }
-    state.phase = "close";
-    toast(`${verdict} ${labels.closeIntro}`, "info");
-    sync();
+  return {
+    toast,
+    hud,
+    synchronize,
+    information: currentRound,
+    lose,
+    penalize,
+    intro,
+    openRound,
+    finishBuild,
+    gong,
+    burn,
+    carve,
   };
-
-  const gong = () => {
-    const round = info();
-    if (state.isBusy || state.isDone) return;
-    if (state.phase !== "build") return toast(state.phase === "strip" ? labels.needStrip : labels.needClose, "info");
-    scene.gong.strike();
-    if (!round.isImpossible) return penalize(fill(labels.gongWrong, { hint: round.spec.hint ?? "" }));
-    floatText(stage, at(scene.gong.group, 2.2), labels.floatGong, palette.soga);
-    burst(stage, at(scene.gong.group, 1.2), palette.soga, 18);
-    toast(fill(labels.gongRight, { why: round.spec.why ?? "" }), "good");
-    void settle();
-  };
-
-  /** Strip rounds: a diagonal slip burns (R ∖ Id); any other slip must stay. */
-  const burn = (index: number) => {
-    const round = info();
-    const slip = round.slips[index];
-    if (!slip || state.isBusy || state.isDone || includes(state.burned, index)) return;
-    const [x, y] = map(slip.pair, round.label);
-    if (slip.kind !== "diag") return penalize(fill(labels.burnWrong, { x, y }));
-    state.burned = [...state.burned, index];
-    const isDone = unburned(round, state.burned).length === 0;
-    if (isDone) state.phase = "build";
-    toast(isDone ? labels.stripDone : fill(labels.burnOk, { x }), "good");
-    sync();
-  };
-
-  /** Close rounds: a diagonal slip is carved in (R ∪ Id); a decoy breaks the order. */
-  const carve = (index: number) => {
-    const round = info();
-    const slip = round.basket[index];
-    if (!slip || state.isBusy || state.isDone || includes(state.added, index)) return;
-    const [x, y] = map(slip.pair, round.label);
-    if (slip.kind !== "diag") return penalize(fill(need(round.order, slip.pair[0], slip.pair[1]) === "above" ? labels.addReverse : labels.addFree, { x, y }));
-    state.added = [...state.added, index];
-    if (unadded(round, state.added).length > 0) {
-      toast(fill(labels.addOk, { x }), "good");
-      return sync();
-    }
-    toast(labels.closeDone, "good");
-    floatText(stage, at(scene.lontar.title, scene.lontar.title.position.y + 0.3), labels.floatOk, palette.nila);
-    void settle();
-  };
-
-  return { toast, hud, sync, info, lose, penalize, intro, openRound, finishBuild, gong, burn, carve };
 }
 
 export type Flow = ReturnType<typeof createFlow>;

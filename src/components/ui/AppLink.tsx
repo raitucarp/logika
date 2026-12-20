@@ -1,11 +1,15 @@
 import React from "react";
 
+type UntouchedPrefix = "http://" | "https://" | "mailto:" | "tel:" | "#";
+
 /** Links that leave the site or stay on the page are used as written. */
 const UNTOUCHED_HREF_PREFIXES = ["http://", "https://", "mailto:", "tel:", "#"] as const;
 const HREF_PARTS = /^([^?#]*)(\?[^#]*)?(#.*)?$/;
 
-const isUntouchedHref = (href: string) =>
-  !href || UNTOUCHED_HREF_PREFIXES.some((untouchedPrefix) => href.startsWith(untouchedPrefix));
+const isUntouchedHref = (href: string) => {
+  const hasUntouchedPrefix = (untouchedPrefix: UntouchedPrefix) => href.startsWith(untouchedPrefix);
+  return !href || UNTOUCHED_HREF_PREFIXES.some(hasUntouchedPrefix);
+};
 
 /** Gives every in-site path its trailing slash, as the static export serves folders. */
 export function normalizeAppHref(href: string): string {

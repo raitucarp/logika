@@ -3,6 +3,7 @@ import { normalizeInlineLatex } from "@/components/math/latex-normalizer";
 import { getSectionUrl, OPENLOGIC_PARTS, type ChapterNode, type SectionNode } from "@/data/catalog";
 import { GLOSSARY_ENTRIES, type GlossaryEntry } from "@/data/glossary";
 import { foldText } from "@/lib/fold-text";
+import type { PartNode } from "@/data/catalog/types";
 
 /** A glossary entry with the topic that introduces it, ready to search and show. */
 export interface GlossaryCardData {
@@ -40,17 +41,22 @@ const cardOf = (entry: GlossaryEntry, section: SectionNode): GlossaryCardData =>
 };
 
 const groupOf = ({ slug, title, sections }: ChapterNode): GlossaryGroup | undefined => {
-  const introducingTopicOf = ({ topic }: GlossaryEntry) => sections.find(({ slug: topicSlug }) => topicSlug === topic);
-  const unsortedCards = flatMap(GLOSSARY_ENTRIES, (entry) => {
+  const introducingTopicOf = ({ topic }: GlossaryEntry) => {
+    const isTopicSlugOfTopic = ({ slug: topicSlug }: SectionNode) => topicSlug === topic;
+    return sections.find(isTopicSlugOfTopic);
+  };
+  const createUnsortedCard = (entry: GlossaryEntry) => {
     const section = introducingTopicOf(entry);
     return section ? [cardOf(entry, section)] : [];
-  });
+  };
+  const unsortedCards = flatMap(GLOSSARY_ENTRIES, createUnsortedCard);
   if (unsortedCards.length === 0) return undefined;
   const topicOrderOf = ({ entry }: GlossaryCardData) => findIndex(sections, { slug: entry.topic });
   const cards = sortBy(unsortedCards, topicOrderOf);
   return { slug, title, cards };
 };
 
+const createBuildGlossaryGroup = ({ chapters }: PartNode) => chapters.map(groupOf);
+
 /** The whole glossary, chapter by chapter in catalogue order. */
-export const buildGlossaryGroups = (): GlossaryGroup[] =>
-  compact(flatMap(OPENLOGIC_PARTS, ({ chapters }) => chapters.map(groupOf)));
+export const buildGlossaryGroups = (): GlossaryGroup[] => compact(flatMap(OPENLOGIC_PARTS, createBuildGlossaryGroup));

@@ -1,46 +1,47 @@
 import { flatMap, map, max } from "lodash-es";
 import { plateSize, type LoomPart, type TextRatios } from "./plan";
-import { boundsOf, boxOf, rect, type Box, type Rect } from "./shapes";
+import { boundsOf, boxOf, rectangle } from "./shapes";
+import { type Box, type Rectangle } from "./shapes-types";
 
 /** The order board and the tool rack around the loom: their measures and the finished plan. */
 
 /** Panel measures at text size `u`: the board (widest and tallest order) and the rack cells. */
-export function panelSizes(textRatios: TextRatios, u: number) {
+export function panelSizes(textRatios: TextRatios, textSize: number) {
   const { slots, bell } = textRatios;
   const lines = max(map(textRatios.board, "length")) ?? 2;
   return {
     // At least the plaques' click padding, so click areas never reach a neighbour.
-    gap: Math.max(0.2 * u, 0.2),
+    gap: Math.max(0.2 * textSize, 0.2),
     /** How far a plaque's click area reaches past its text (plaque.ts pads by 0.35 × 0.22). */
     reach: 0.2,
-    pad: 0.15 * u,
-    boardW: ((max(flatMap(textRatios.board)) ?? 4) + 0.4) * u,
-    boardH: lines * u + (lines - 1) * 0.1 * u + 0.3 * u,
-    cellW: (max([...slots, bell]) ?? 4) * u,
-    colGap: Math.max(0.4, 0.4 * u),
-    rowGap: Math.max(0.24, 0.25 * u),
+    pad: 0.15 * textSize,
+    boardWidth: ((max(flatMap(textRatios.board)) ?? 4) + 0.4) * textSize,
+    boardHeight: lines * textSize + (lines - 1) * 0.1 * textSize + 0.3 * textSize,
+    cellWidth: (max([...slots, bell]) ?? 4) * textSize,
+    columnGap: Math.max(0.4, 0.4 * textSize),
+    rowGap: Math.max(0.24, 0.25 * textSize),
   };
 }
 
 export interface Plan {
-  readonly u: number;
+  readonly textSize: number;
   readonly plate: number;
   readonly loom: LoomPart["loom"];
-  readonly rows: Rect[];
-  readonly cols: Rect[];
+  readonly rows: Rectangle[];
+  readonly columns: Rectangle[];
   /** Spot of the order board; its plank stands on the yard at the spot's bottom. */
-  readonly board: Rect;
-  readonly slots: Rect[];
-  readonly bell: Rect;
-  readonly rackPlank: Rect;
+  readonly board: Rectangle;
+  readonly slots: Rectangle[];
+  readonly bell: Rectangle;
+  readonly rackPlank: Rectangle;
   readonly box: Box;
 }
 
 /** A plan from the loom, the board spot and the rack cells (slots, then the bell). */
-export function finish(part: LoomPart, board: Rect, cells: Rect[], pad: number): Plan {
+export function finish(part: LoomPart, board: Rectangle, cells: Rectangle[], pad: number): Plan {
   const cellBox = boxOf(map(cells, boundsOf));
-  const rackPlank = rect((cellBox.sx0 + cellBox.sx1) / 2, (cellBox.sy0 + cellBox.sy1) / 2, cellBox.sx1 - cellBox.sx0 + 2 * pad, cellBox.sy1 - cellBox.sy0 + 2 * pad);
-  const { u, loom, rows, cols, solid } = part;
+  const rackPlank = rectangle((cellBox.screenX0 + cellBox.screenX1) / 2, (cellBox.screenY0 + cellBox.screenY1) / 2, cellBox.screenX1 - cellBox.screenX0 + 2 * pad, cellBox.screenY1 - cellBox.screenY0 + 2 * pad);
+  const { textSize, loom, rows, columns, solid } = part;
   const box = boxOf(map([...solid, board, rackPlank], boundsOf));
-  return { u, plate: plateSize(u), loom, rows, cols, board, slots: cells.slice(0, -1), bell: cells[cells.length - 1], rackPlank, box };
+  return { textSize, plate: plateSize(textSize), loom, rows, columns, board, slots: cells.slice(0, -1), bell: cells[cells.length - 1], rackPlank, box };
 }

@@ -9,7 +9,8 @@ import { createPicks } from "./picks";
 import { buildScene } from "./scene";
 import { createState, knownCells } from "./state";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./plan";
 
 /**
  * "Laci Kode Gang Pinggir": a turn-based shelf placement puzzle in the old
@@ -24,37 +25,40 @@ import type { Labels, Spec } from "./types";
  * rules, fractions, strings of 0s and 1s and triples g(g(n, m), k). Stars
  * come from mistakes, slow orders, gaps and extra test sends.
  */
-export const laciGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const laciGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels);
-  const state = createState(spec);
-  state.cellCodes = { ...knownCells(spec, flatMap(scene.rows)), ...state.cellCodes };
-  const view = createView(spec, labels, scene);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive });
-  const actions = createActions(spec, labels, state, flow, scene);
-  const picks = createPicks(spec, labels, state, flow, scene);
-  const width = () => scene.layer.plan?.W ?? 10;
-  const input = createInput(stage, state, actions, picks, width, () => view.syncMarkers(state));
-  const layout = createLayout(stage, spec, labels, scene.rows, (plan) => {
-    const { W } = plan;
-    state.offset = Math.floor(state.offset / W) * W;
+  const scene = buildScene(stage, specification, labels);
+  const state = createState(specification);
+  state.cellCodes = { ...knownCells(specification, flatMap(scene.rows)), ...state.cellCodes };
+  const view = createView(specification, labels, scene);
+  const refresh = () => view.synchronize(state);
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive });
+  const actions = createActions(specification, labels, state, flow, scene);
+  const picks = createPicks(specification, labels, state, flow, scene);
+  const width = () => scene.layer.plan?.visibleDrawers ?? 10;
+  const refreshMarkers = () => view.synchronizeMarkers(state);
+  const input = createInput(stage, state, actions, picks, width, refreshMarkers);
+  const placeShopPlan = (plan: Plan) => {
+    const { visibleDrawers } = plan;
+    state.offset = Math.floor(state.offset / visibleDrawers) * visibleDrawers;
     scene.place(plan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, specification, labels, scene.rows, placeShopPlan);
 
   layout.fit();
   flow.openStep(0);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceShopFrame = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     scene.tick(deltaSeconds, elapsed);
     flow.tickWait(deltaSeconds);
     view.tick(deltaSeconds, state);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceShopFrame);
 
   return {
     dispose: () => {

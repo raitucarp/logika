@@ -6,9 +6,9 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { X } from "lucide-react";
 import { isEmpty } from "lodash-es";
 import { cva } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { joinClassNames } from "@/lib/class-names";
 import { ICON_SIZES } from "./attributes";
-import navCopy from "@/data/copy/navigation.json";
+import navigationCopy from "@/data/copy/navigation.json";
 
 const dropdownItem = cva(
   "relative flex cursor-pointer select-none items-center rounded-xl px-3 py-2 text-sm outline-none transition-colors focus:bg-black/5 dark:focus:bg-white/5 data-[disabled]:pointer-events-none data-[disabled]:opacity-45"
@@ -36,7 +36,7 @@ export function AlmanacDropdownContent({
   sideOffset = DEFAULT_DROPDOWN_OFFSET,
   ...contentProps
 }: DropdownContentProps) {
-  const contentClassName = cn("z-50 min-w-[16rem] rounded-2xl p-2 paper-card", className);
+  const contentClassName = joinClassNames("z-50 min-w-[16rem] rounded-2xl p-2 paper-card", className);
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content sideOffset={sideOffset} className={contentClassName} {...contentProps} />
@@ -45,7 +45,7 @@ export function AlmanacDropdownContent({
 }
 
 export function AlmanacDropdownItem({ className, ...itemProps }: DropdownItemProps) {
-  const itemClassName = cn(dropdownItem(), className);
+  const itemClassName = joinClassNames(dropdownItem(), className);
   return <DropdownMenuPrimitive.Item className={itemClassName} {...itemProps} />;
 }
 
@@ -59,8 +59,12 @@ interface SheetContentProps {
   readonly children: React.ReactNode;
 }
 
+interface SheetDescriptionProps {
+  readonly description?: string;
+}
+
 /** The sheet's subtitle, or nothing when the sheet has none. */
-function SheetDescription({ description }: { readonly description?: string }) {
+function SheetDescription({ description }: SheetDescriptionProps) {
   const hasDescription = !isEmpty(description);
   if (!hasDescription) return null;
   return <DialogPrimitive.Description className={sheet.description()}>{description}</DialogPrimitive.Description>;
@@ -84,7 +88,7 @@ const SheetHeader = ({ title, description, closeAriaLabel }: SheetHeaderProps) =
 export function AlmanacSheetContent({
   title,
   description,
-  closeAriaLabel = navCopy.common.closeAria,
+  closeAriaLabel = navigationCopy.common.closeAria,
   children,
 }: SheetContentProps) {
   return (

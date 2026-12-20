@@ -1,38 +1,38 @@
 /** Lab 2 of "gelanggang-dan-medan": the proof stepper (the source's three proofs for ℤ and the √2 cut). */
 
 /** A line of a proof: the step in letters and the same step with the chosen representatives filled in. */
-export interface FldProofLine {
+export interface FieldProofLine {
   /** In letters (KaTeX inside `$…$`). */
-  sym: string;
-  /** Slots from the representatives, see `fld-proof.ts` (KaTeX inside `$…$`). */
-  num: string;
+  symbolic: string;
+  /** Slots from the representatives, see `field-proof.ts` (KaTeX inside `$…$`). */
+  numeric: string;
 }
 
-export type FldProofId = "assocAdd" | "invAdd" | "distrib";
+export type FieldProofId = "assocAdd" | "invAdd" | "distrib";
 
-export interface FldProofWords {
-  id: FldProofId;
+export interface FieldProofWords {
+  id: FieldProofId;
   label: string;
   /** How many of i, j, k the proof uses (1 for the additive inverse, 3 otherwise). */
   slips: number;
   intro: string;
-  lines: FldProofLine[];
+  lines: FieldProofLine[];
   /** Slots as in the lines: the conclusion, both sides as integers. */
   doneLine: string;
 }
 
 /** A starting point p for the √2 step. */
-export interface FldSqrtStart {
+export interface FieldSquareRootStart {
   id: string;
   label: string;
-  n: number;
-  d: number;
+  numerator: number;
+  denominator: number;
 }
 
-export interface FldSqrtWords {
+export interface FieldSquareRootWords {
   intro: string;
   startsLabel: string;
-  starts: FldSqrtStart[];
+  starts: FieldSquareRootStart[];
   stepLabel: string;
   resetLabel: string;
   /** Slots `{{p}}`, `{{pp}}`: p and p², with p² < 2 (p is in the set). */
@@ -40,13 +40,13 @@ export interface FldSqrtWords {
   /** Slots `{{p}}`, `{{pp}}`: p² ≥ 2, so p is not in the set and the step does not apply. */
   outLine: string;
   /** Slots `{{p}}`, `{{q}}`: q = (2p + 2)/(p + 2). */
-  qLine: string;
-  ltLabel: string;
+  nextPointLine: string;
+  lessLabel: string;
   /** The source's chain for p < q, line by line in letters (computed sides are shown beside each). */
-  ltChain: string[];
-  sqLabel: string;
+  lessChain: string[];
+  squareLabel: string;
   /** The source's chain for q² < 2. */
-  sqChain: string[];
+  squareChain: string[];
   /** Slots `{{l}}`, `{{r}}`: the two computed sides of a chain line, when the inequality holds and when it does not. */
   sidesTrue: string;
   sidesFalse: string;
@@ -60,15 +60,15 @@ export interface FldSqrtWords {
 }
 
 /** Lab 2 · the proof stepper: the source's three proofs for ℤ, and the √2 cut with no greatest member. */
-export interface FldProofConfig {
+export interface FieldProofConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   zTab: string;
-  sqrtTab: string;
+  squareRootTab: string;
   /** Slots `{{a}}`, `{{b}}`: a class of slips, e.g. `[{{a}}, {{b}}]`. */
   slip: string;
-  repsLabel: string;
+  representativesLabel: string;
   /** Names of i, j, k beside their pickers. */
   slipNames: string[];
   /** Screen-reader names of a stepper's two buttons. */
@@ -77,6 +77,6 @@ export interface FldProofConfig {
   shuffleLabel: string;
   shiftLabel: string;
   shiftNote: string;
-  proofs: FldProofWords[];
-  sqrt: FldSqrtWords;
+  proofs: FieldProofWords[];
+  squareRoot: FieldSquareRootWords;
 }

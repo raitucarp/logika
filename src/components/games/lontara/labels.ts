@@ -1,6 +1,6 @@
 /** Game-wide wording keys of "Kamus Bolak-Balik Lontara" (values live in the game JSON `labels`). */
 
-type PerDemand<P extends string> = Record<`${P}Kiri` | `${P}Kanan` | `${P}Dua`, string>;
+type PerDemand<Prefix extends string> = Record<`${Prefix}Kiri` | `${Prefix}Kanan` | `${Prefix}Dua`, string>;
 
 export interface Labels
   extends PerDemand<"title">,

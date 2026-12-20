@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { BranchScene } from "./tre-scenes";
-import { DefinitionScene } from "./tre-scenes-parts";
-import { KonigScene } from "./tre-scene-konig";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { BranchScene } from "./tree-scenes";
+import { DefinitionScene } from "./tree-scenes-parts";
+import { KonigScene } from "./tree-scene-konig";
 
 const PALETTE: StagePalette = { background: "#0f1a14" };
 const ACTS = [DefinitionScene, BranchScene, KonigScene] as const;
@@ -16,5 +16,5 @@ const ACTS = [DefinitionScene, BranchScene, KonigScene] as const;
  * branching tree, set against the fan whose every branch is finite.
  */
 export function TreesComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

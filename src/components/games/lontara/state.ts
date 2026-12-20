@@ -1,6 +1,6 @@
 import { compact } from "lodash-es";
 import type { HudItem } from "../engine";
-import type { Dict, Labels, Spec } from "./types";
+import type { Dictionary, Labels, Specification } from "./types";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 
@@ -21,17 +21,17 @@ export interface Flash {
 export interface SessionState {
   round: number;
   /** The reverse dictionary being written (spelling → sign). */
-  dict: Dict;
+  dictionary: Dictionary;
   /** The dictionary the letter opened with. */
-  before: Dict;
+  before: Dictionary;
   /** The dictionary the previous letter passed with (for comparing left and right inverses). */
-  passed: Dict;
+  passed: Dictionary;
   /** A picked sign or spelling waiting for its partner. */
   selected: { readonly sign?: string; readonly card?: string } | null;
   hover: Target | null;
   /** Entries written in this letter, the fewest that do it, and entries beyond par in finished letters. */
   entries: number;
-  par: number;
+  targetEntries: number;
   extra: number;
   /** Failed tests, wrong verdicts and missed tides. */
   readonly wasted: number;
@@ -45,15 +45,15 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export const createState = ({ ink, tide }: Spec): SessionState => ({
+export const createState = ({ ink, tide }: Specification): SessionState => ({
   round: 0,
-  dict: {},
+  dictionary: {},
   before: {},
   passed: {},
   selected: null,
   hover: null,
   entries: 0,
-  par: 0,
+  targetEntries: 0,
   extra: 0,
   wasted: 0,
   mistakes: 0,
@@ -68,13 +68,13 @@ export const createState = ({ ink, tide }: Spec): SessionState => ({
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
   !!target && !!otherTarget && target.sign === otherTarget.sign && target.card === otherTarget.card && target.button === otherTarget.button;
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudRound, hudInk, hudEntries, hudTide } = labels;
   const tide = state.tide === null ? null : Math.ceil(state.tide);
   return compact([
-    { label: hudRound, value: `${state.round + 1}/${spec.rounds.length}` },
-    { label: hudInk, value: `${state.ink}/${spec.ink}`, tone: state.ink <= 1 ? "bad" : "default" },
-    { label: hudEntries, value: `${state.entries}/${state.par}`, tone: state.entries > state.par ? "warn" : "default" },
+    { label: hudRound, value: `${state.round + 1}/${specification.rounds.length}` },
+    { label: hudInk, value: `${state.ink}/${specification.ink}`, tone: state.ink <= 1 ? "bad" : "default" },
+    { label: hudEntries, value: `${state.entries}/${state.targetEntries}`, tone: state.entries > state.targetEntries ? "warn" : "default" },
     tide === null ? null : { label: hudTide, value: String(tide), tone: tide <= 10 ? "warn" : "default" },
   ] satisfies (HudItem | null)[]);
 }

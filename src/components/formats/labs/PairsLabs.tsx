@@ -1,29 +1,28 @@
 "use client";
 
 import React from "react";
-import type { LabChallengeConfig } from "@/data/topic-schema";
-import type { PairsLabConfig } from "@/data/schema/pairs-lab";
+import type { LabChallengeConfiguration } from "@/data/topic-schema";
+import type { PairsLabConfiguration } from "@/data/schema/pairs-lab";
 import { PairOrderCard } from "./PairOrderCard";
 import { ProductGridCard } from "./ProductGridCard";
 import { TupleCubeCard } from "./TupleCubeCard";
 import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
-export function PairsLabs({
-  config,
-  challenge,
-}: {
-  readonly config?: PairsLabConfig;
-  readonly challenge?: LabChallengeConfig;
-}) {
-  if (!config) return null;
+interface PairsLabsProps {
+  readonly configuration?: PairsLabConfiguration;
+  readonly challenge?: LabChallengeConfiguration;
+}
+
+export function PairsLabs({ configuration, challenge }: PairsLabsProps) {
+  if (!configuration) return null;
 
   const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
-      <PairOrderCard config={config.pair} />
-      <ProductGridCard config={config.product} />
-      <TupleCubeCard config={config.cube} />
+      <PairOrderCard configuration={configuration.pair} />
+      <ProductGridCard configuration={configuration.product} />
+      <TupleCubeCard configuration={configuration.cube} />
       {challengeCard}
     </div>
   );

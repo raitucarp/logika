@@ -60,8 +60,8 @@ interface ToastLabels {
   readonly refuseMerge: string;
   readonly placeStranger: string;
   readonly placeKnown: string;
-  readonly modSame: string;
-  readonly modDiff: string;
+  readonly moduloSame: string;
+  readonly moduloDifferent: string;
   readonly noChain: string;
   readonly noTestimony: string;
   readonly strictNote: string;
@@ -93,7 +93,7 @@ interface FlawLabels {
   readonly auditValid: string;
   readonly auditRight: string;
   readonly auditWrongValid: string;
-  readonly auditWrongFig: string;
+  readonly auditWrongFigure: string;
   readonly auditWrongHouse: string;
   readonly auditNoHouse: string;
 }

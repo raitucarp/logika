@@ -1,6 +1,6 @@
 import { compact } from "lodash-es";
 import { createTweener } from "../engine";
-import type { GameContext, GameModule, IsoStage, StagePointer } from "../engine";
+import type { GameContext, GameModule, IsometricStage, StagePointer } from "../engine";
 import { createFlow } from "./flow";
 import { createFramer } from "./frame";
 import { createInput } from "./input";
@@ -11,16 +11,16 @@ import { prunePhase } from "./phase-prune";
 import { sproutPhase } from "./phase-sprout";
 import { tasksPhase } from "./phase-tasks";
 import { bestPlan } from "./plan-pick";
-import { addressTree, addrOf } from "./rules-address";
+import { addressTree, addressOf } from "./rules-address";
 import { buildScene } from "./scene";
 import type { SessionState } from "./state";
 import { treeOf } from "./tree";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 
 /** The canvas shape; a tall canvas stays tall a little past the line, so a resize hovering on it does not rebuild over and over. */
-const shapeNow = ({ canvas }: IsoStage, was: Shape | null = null) => {
-  const { clientWidth: w, clientHeight: h } = canvas;
-  return w > 0 && h > 0 ? shapeOf(w, h, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
+const shapeNow = ({ canvas }: IsometricStage, was: Shape | null = null) => {
+  const { clientWidth: width, clientHeight: height } = canvas;
+  return width > 0 && height > 0 ? shapeOf(width, height, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
 };
 
 interface Session {
@@ -31,31 +31,40 @@ interface Session {
 }
 
 /** One build of the alaman (for one canvas shape) playing the shared session state; `fresh` is false after a rebuild. */
-function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>, state: SessionState, shape: Shape, isFresh: boolean): Session {
-  const { spec } = level;
+function startSession(
+  { stage, level, labels, emit }: GameContext<Specification, Labels>,
+  state: SessionState,
+  shape: Shape,
+  isFresh: boolean
+): Session {
+  const { specification } = level;
   const life = { isAlive: true };
-  const plan = bestPlan(spec, labels, shape);
+  const plan = bestPlan(specification, labels, shape);
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, plan, tween);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, alive: () => life.isAlive });
-  const context = flow.ctx;
-  const posOf = (id: string) => plan.pos[id] ?? plan.addrAt(addrOf(id));
+  const scene = buildScene(stage, specification, plan, tween);
+  const isSessionAlive = () => life.isAlive;
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, alive: isSessionAlive });
+  const context = flow.context;
+  const positionOf = (id: string) => plan.positions[id] ?? plan.addressAt(addressOf(id));
   const phases = compact([
-    spec.grow && plan.tree ? growPhase(context, plan.tree, plan.pos) : null,
-    spec.sprout ? sproutPhase(context, spec.sprout) : null,
-    spec.prune && spec.knots && plan.tree ? prunePhase(context, spec.knots, plan.tree, plan.pos) : null,
-    spec.tasks?.length ? tasksPhase(context, spec.tasks, posOf) : null,
-    spec.climb ? climbPhase(context, spec.climb) : null,
+    specification.grow && plan.tree ? growPhase(context, plan.tree, plan.positions) : null,
+    specification.sprout ? sproutPhase(context, specification.sprout) : null,
+    specification.prune && specification.knots && plan.tree
+      ? prunePhase(context, specification.knots, plan.tree, plan.positions)
+      : null,
+    specification.tasks?.length ? tasksPhase(context, specification.tasks, positionOf) : null,
+    specification.climb ? climbPhase(context, specification.climb) : null,
   ]);
   const input = createInput(stage, state, flow);
   const framer = createFramer(stage, plan.box);
   framer.fit();
   flow.start(phases, isFresh);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceFrame = (deltaSeconds: number, elapsed: number) => {
     framer.fit();
     scene.tick(deltaSeconds, elapsed);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceFrame);
 
   return {
     dispose: () => {
@@ -87,23 +96,23 @@ interface BeringinGameHeld {
  * the alaman is laid out afresh around the same session state: what was
  * planted, pruned, sprouted and answered stays, and the level goes on.
  */
-export const beringinGame: GameModule<Spec, Labels> = (game) => {
+export const beringinGame: GameModule<Specification, Labels> = (game) => {
   const { stage, level } = game;
-  const { spec } = level;
+  const { specification } = level;
   const state: SessionState = {
-    blessings: spec.blessings,
+    blessings: specification.blessings,
     mistakes: 0,
     waste: 0,
     hover: null,
     isBusy: false,
     isDone: false,
-    tree: spec.knots ? treeOf(spec.knots) : addressTree(spec.sprout?.base ?? "binary", [""]),
+    tree: specification.knots ? treeOf(specification.knots) : addressTree(specification.sprout?.base ?? "binary", [""]),
     step: 0,
     memo: {},
   };
   const held: BeringinGameHeld = { shape: shapeNow(stage), session: null };
   held.session = startSession(game, state, held.shape, true);
-  const stopWatch = stage.onFrame(() => {
+  const rebuildOnShapeChange = () => {
     const shape = shapeNow(stage, held.shape);
     if (shape === held.shape || held.session?.busy()) return;
     held.session?.dispose();
@@ -111,7 +120,8 @@ export const beringinGame: GameModule<Spec, Labels> = (game) => {
     Object.assign(state, { hover: null });
     held.shape = shape;
     held.session = startSession(game, state, shape, false);
-  });
+  };
+  const stopWatch = stage.onFrame(rebuildOnShapeChange);
 
   return {
     dispose: () => {

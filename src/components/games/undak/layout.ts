@@ -1,5 +1,5 @@
 import { floor, max, map, min } from "lodash-es";
-import type { Spec } from "./types";
+import type { Specification, RoundSpecification } from "./types";
 
 /**
  * Geometry of the hill, in the site's own frame: the site group is turned 45°
@@ -13,7 +13,7 @@ export const SITE_TURN = Math.PI / 4;
 
 export interface Grid {
   /** Distance between two stones of a terrace (and of a yard row). */
-  readonly sx: number;
+  readonly stoneSpacing: number;
   readonly depth: number;
   readonly rise: number;
   readonly yardZ: number;
@@ -26,40 +26,42 @@ export interface Grid {
   readonly body: number;
 }
 
-export const terraceTop = ({ rise }: Grid, k: number) => k * rise;
-export const terraceZ = ({ depth }: Grid, k: number) => -(k - 1) * depth;
+export const terraceTop = ({ rise }: Grid, terrace: number) => terrace * rise;
+export const terraceZ = ({ depth }: Grid, terrace: number) => -(terrace - 1) * depth;
 /** Height of a stone's base on terrace k (the block's bevel sits above its nominal top). */
-export const standY = (grid: Grid, k: number) => terraceTop(grid, k) + 0.06;
+export const standY = (grid: Grid, terrace: number) => terraceTop(grid, terrace) + 0.06;
 
 /** Slot j of a terrace holding `width` stones, centred on x = 0. */
-export const slotX = ({ sx }: Grid, j: number, width: number) => (j - (width - 1) / 2) * sx;
+export const slotX = ({ stoneSpacing }: Grid, index: number, width: number) => (index - (width - 1) / 2) * stoneSpacing;
 
 /** Yard spot of the i-th stone (rows of `perRow` in front of the punden). */
-export function yardSpot(grid: Grid, index: number, n: number) {
-  const { sx, yardZ, rowZ } = grid;
-  const perRow = min([n, grid.perRow]) ?? grid.perRow;
-  return { x: ((index % grid.perRow) - (perRow - 1) / 2) * sx, z: yardZ + floor(index / grid.perRow) * rowZ };
+export function yardSpot(grid: Grid, index: number, stoneCount: number) {
+  const { stoneSpacing, yardZ, rowZ } = grid;
+  const perRow = min([stoneCount, grid.perRow]) ?? grid.perRow;
+  return { x: ((index % grid.perRow) - (perRow - 1) / 2) * stoneSpacing, z: yardZ + floor(index / grid.perRow) * rowZ };
 }
 
+const readRoundLength = ({ stones }: RoundSpecification) => stones.length;
+
 /** What every round of the level needs at most: terrace width, terraces and stones. */
-export function roomOf(spec: Spec) {
-  const { rounds } = spec;
+export function roomOf(specification: Specification) {
+  const { rounds } = specification;
   return {
     width: max(map(rounds, "width")) ?? 2,
     terraces: max(map(rounds, "terraces")) ?? 4,
-    stones: max(map(rounds, ({ stones }) => stones.length)) ?? 1,
+    stones: max(map(rounds, readRoundLength)) ?? 1,
   };
 }
 
 export type Room = ReturnType<typeof roomOf>;
 
 /** Extents shared by every round of the level, so the hill and the camera stay put. */
-export function extentsOf(spec: Spec, grid: Grid) {
-  const room = roomOf(spec);
+export function extentsOf(specification: Specification, grid: Grid) {
+  const room = roomOf(specification);
   return {
     ...room,
     /** Length of a terrace along x. */
-    length: Math.max(room.width, 2) * grid.sx + 0.6,
+    length: Math.max(room.width, 2) * grid.stoneSpacing + 0.6,
   };
 }
 

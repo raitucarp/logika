@@ -5,9 +5,10 @@ import { PageFrame } from "@/components/PageFrame";
 import { OPENLOGIC_PARTS, getPartBySlug } from "@/data/catalog";
 import { container } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
-import { JsonLd } from "@/components/seo/JsonLd";
+import { JsonLinkedData } from "@/components/seo/JsonLinkedData";
 import { partSeo } from "@/lib/seo/route-seo";
 import { ChapterPanel, PartHero } from "./part-hub-parts";
+import type { ChapterNode, PartNode } from "@/data/catalog/types";
 
 interface PartRouteProps {
   readonly params: Promise<{ part: string }>;
@@ -16,8 +17,11 @@ interface PartRouteProps {
 const MAIN_CLASS_NAME = container({ width: "6xl", pad: "toc", className: "flex-1 space-y-10" });
 const CHAPTERS_CLASS_NAME = "space-y-8";
 
+const isLive = ({ status }: PartNode) => status === "live";
+const createPartParameters = ({ slug }: PartNode) => ({ part: slug });
+
 export function generateStaticParams() {
-  return OPENLOGIC_PARTS.filter(({ status }) => status === "live").map(({ slug }) => ({ part: slug }));
+  return OPENLOGIC_PARTS.filter(isLive).map(createPartParameters);
 }
 
 export async function generateMetadata({ params }: PartRouteProps): Promise<Metadata> {
@@ -31,16 +35,19 @@ export default async function PartHubPage({ params }: PartRouteProps) {
   const part = getPartBySlug(partSlug);
   if (!part) notFound();
 
-  const fallbackImg = part.heroImage || pagesCopy.part.fallbackImage;
-  const { jsonLd } = partSeo(part);
-  const chapterPanels = part.chapters.map((chapter, chapterIndex) => {
+  const fallbackImage = part.heroImage || pagesCopy.part.fallbackImage;
+  const { jsonLinkedData } = partSeo(part);
+  const renderChapterPanel = (chapter: ChapterNode, chapterIndex: number) => {
     const chapterNumber = chapterIndex + 1;
-    return <ChapterPanel key={chapter.id} chapter={chapter} chapterNumber={chapterNumber} fallbackImg={fallbackImg} />;
-  });
+    return (
+      <ChapterPanel key={chapter.id} chapter={chapter} chapterNumber={chapterNumber} fallbackImage={fallbackImage} />
+    );
+  };
+  const chapterPanels = part.chapters.map(renderChapterPanel);
 
   return (
     <PageFrame>
-      <JsonLd data={jsonLd} />
+      <JsonLinkedData data={jsonLinkedData} />
       <main className={MAIN_CLASS_NAME}>
         <PartHero part={part} />
         <div className={CHAPTERS_CLASS_NAME}>{chapterPanels}</div>

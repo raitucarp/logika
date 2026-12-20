@@ -1,4 +1,4 @@
-import type { RlnFrac } from "./real-line-lab";
+import type { RealLineFraction } from "./real-line-lab";
 
 /**
  * Lab 2 · the gap finder: the set {p ∈ ℚ : p² < 2 or p < 0} on the bamboo ruler, its upper bounds in another
@@ -6,18 +6,18 @@ import type { RlnFrac } from "./real-line-lab";
  * bound (and, turned round as 2/s, a bigger member). Slots: `{{frac}}`, `{{p}}`, `{{q}}`, `{{pp}}` = p², `{{qq2}}` = 2q²,
  * `{{prev}}` (the fraction before), `{{k}}`, `{{lo}}`, `{{hi}}`, `{{step}}`.
  */
-export interface RlnGapConfig {
+export interface RealLineGapConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   /** KaTeX of the set, shown in a box. */
   setTex: string;
-  pLabel: string;
-  qLabel: string;
+  numeratorLabel: string;
+  denominatorLabel: string;
   /** Most digits the learner may type in the numerator or denominator. */
   maxDigits: number;
   presetsLabel: string;
-  presets: RlnFrac[];
+  presets: RealLineFraction[];
   zoomLabel: string;
   /** Deepest zoom level (each level is ten times closer). */
   maxZoom: number;

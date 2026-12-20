@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { UndoScene } from "./inv-scene-undo";
-import { SidesScene } from "./inv-scene-sides";
-import { MeetScene } from "./inv-scene-meet";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { UndoScene } from "./inverse-scene-undo";
+import { SidesScene } from "./inverse-scene-sides";
+import { MeetScene } from "./inverse-scene-meet";
 
 const PALETTE: StagePalette = { background: "#1a140e", tag: "#d9b56a", tagBorder: "rgba(217,181,106,0.32)" };
 const ACTS = [UndoScene, SidesScene, MeetScene] as const;
@@ -16,5 +16,5 @@ const ACTS = [UndoScene, SidesScene, MeetScene] as const;
  * bijective table landing on the same arrows, so that the inverse is unique.
  */
 export function InversesComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

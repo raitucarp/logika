@@ -1,14 +1,20 @@
 import * as THREE from "three";
 import { makeMarker, makeRisoMaterial } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { DECK, SIZE, type Plan } from "./plan";
 import { makePlaques, type Plaques } from "./plaques";
 import { makeBankRow, type BankRow } from "./raft";
 import { buildScenery } from "./scenery";
 import { dropObject, label } from "./sprites";
 import { fill, plaquesOf } from "./text";
-import type { BankId, Labels, Spec } from "./types";
+import type { BankId, Labels, Specification } from "./types";
 import { addAll } from "@/lib/three-add";
+
+interface CreateSignInput {
+  bank: BankId;
+  border: string;
+  at: { y: number; z: number };
+}
 
 /**
  * Builds the river for one level: the scenery, both bank rows (raft, record,
@@ -29,7 +35,9 @@ interface LayerState {
   scenery: ReturnType<typeof buildScenery> | null;
 }
 
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+const dropSceneObject = (entry: THREE.Group | THREE.Mesh | null | undefined) => entry && dropObject(entry);
+
+export function buildScene(stage: IsometricStage, specification: Specification, labels: Labels) {
   const { bankSign, buildSet } = labels;
   const { palette, root } = stage;
   const site = new THREE.Group();
@@ -55,32 +63,36 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     layer.plaques = null;
     const { plan } = layer;
     if (!plan) return;
-    const plaques = makePlaques(plaquesOf(labels, spec, index), plan.plaques[index] ?? [], plan, palette);
+    const plaques = makePlaques(plaquesOf(labels, specification, index), plan.plaques[index] ?? [], plan, palette);
     site.add(plaques.group);
     layer.plaques = plaques;
   };
 
   const bankSigns = (plan: Plan) => {
-    const { signI, signU } = plan;
+    const { ilirSign, uluSign } = plan;
     const group = new THREE.Group();
-    const banks: { bank: BankId; at: typeof signI; border: string }[] = [
-      { bank: "ilir", at: signI, border: palette.soga },
-      { bank: "ulu", at: signU, border: palette.nila },
+    const banks: { bank: BankId; at: typeof ilirSign; border: string }[] = [
+      { bank: "ilir", at: ilirSign, border: palette.soga },
+      { bank: "ulu", at: uluSign, border: palette.nila },
     ];
-    const signs = banks.map(({ bank, border, at }) => {
-      const text = fill(bankSign, { bank: labels.bank[bank], set: buildSet[spec[bank].build] });
+    const createSign = ({ bank, border, at }: CreateSignInput) => {
+      const text = fill(bankSign, { bank: labels.bank[bank], set: buildSet[specification[bank].build] });
       const sprite = label(text, { color: palette.ink, background: palette.paper, border, size: SIZE.bank });
-      sprite.scale.multiplyScalar(plan.k);
+      sprite.scale.multiplyScalar(plan.textScale);
       sprite.position.set(0, at.y, at.z);
       return sprite;
-    });
+    };
+    const signs = banks.map(createSign);
     return addAll(group, ...signs);
   };
 
-  const makeRope = ({ zI, zU }: Plan) => {
-    const z0 = zI + DECK.d / 2;
-    const z1 = zU - DECK.d / 2;
-    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, z1 - z0, 8), makeRisoMaterial({ color: palette.sage, halftone: 0.2 }));
+  const makeRope = ({ ilirZ, uluZ }: Plan) => {
+    const z0 = ilirZ + DECK.depth / 2;
+    const z1 = uluZ - DECK.depth / 2;
+    const rope = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.035, z1 - z0, 8),
+      makeRisoMaterial({ color: palette.sage, halftone: 0.2 })
+    );
     rope.rotation.x = Math.PI / 2;
     rope.position.set(0, 0.75, (z0 + z1) / 2);
     rope.userData.noFrame = true;
@@ -88,7 +100,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
 
   const place = (plan: Plan) => {
-    [layer.rows?.ilir.row, layer.rows?.ulu.row, layer.rest, layer.rope, layer.scenery?.group].forEach((entry) => entry && dropObject(entry));
+    [layer.rows?.ilir.row, layer.rows?.ulu.row, layer.rest, layer.rope, layer.scenery?.group].forEach(dropSceneObject);
     const rows = { ilir: makeBankRow("ilir", plan, palette), ulu: makeBankRow("ulu", plan, palette) };
     const rest = bankSigns(plan);
     const rope = makeRope(plan);
@@ -102,7 +114,8 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const world = (point: THREE.Vector3) => site.localToWorld(point.clone());
 
   /** Where a raft floats (site frame). */
-  const raftAt = (bank: BankId) => new THREE.Vector3(0, 0, bank === "ilir" ? (layer.plan?.zI ?? 0) : (layer.plan?.zU ?? 0));
+  const raftAt = (bank: BankId) =>
+    new THREE.Vector3(0, 0, bank === "ilir" ? (layer.plan?.ilirZ ?? 0) : (layer.plan?.uluZ ?? 0));
 
   const tick = (deltaSeconds: number, elapsed: number) => {
     layer.scenery?.tick(elapsed);

@@ -8,8 +8,8 @@ import { formatPointCount, sectionPotential } from "@/lib/gamification/points";
 import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { cardFooter, eyebrow, heading, imageScrim, pill, text } from "@/components/ui/recipes";
-import { cn } from "@/lib/utils";
-import { sectionCard as s } from "./SectionCard.styles";
+import { joinClassNames } from "@/lib/class-names";
+import { sectionCard as sectionCardStyles } from "./SectionCard.styles";
 
 const { sectionSoon, sectionPointsPrefix, sectionPointsUnit } = pagesCopy.part;
 
@@ -19,14 +19,14 @@ const CLASS_NAMES = {
   padlock: "h-4 w-4 text-white/80",
   lockedTitle: heading({ level: "sm" }),
   soon: text({ tone: "muted", size: "xs", weight: "medium", leading: "none" }),
-  questTag: cn(pill({ tone: "onImage", size: "xs", caps: true, weight: "bold" }), s.questTag()),
+  questTag: joinClassNames(pill({ tone: "onImage", size: "xs", caps: true, weight: "bold" }), sectionCardStyles.questTag()),
   liveTitle: heading({ level: "sub" }),
-  footer: cn(cardFooter({ size: "sm" }), "font-semibold text-primary"),
+  footer: joinClassNames(cardFooter({ size: "sm" }), "font-semibold text-primary"),
 } as const;
 
 interface SectionCardProps {
-  readonly sec: SectionNode;
-  readonly fallbackImg: string;
+  readonly section: SectionNode;
+  readonly fallbackImage: string;
 }
 
 interface SectionCardViewProps {
@@ -38,18 +38,18 @@ interface SectionCardViewProps {
 function LockedSectionCard({ section, cardImage }: SectionCardViewProps) {
   const { title, questName, summary } = section;
   return (
-    <div className={s.root(IS_LOCKED)}>
-      <div className={s.media(IS_LOCKED)}>
-        <img src={cardImage} alt={title} className={s.image(IS_LOCKED)} />
-        <div className={s.lockedOverlay()}>
+    <div className={sectionCardStyles.root(IS_LOCKED)}>
+      <div className={sectionCardStyles.media(IS_LOCKED)}>
+        <img src={cardImage} alt={title} className={sectionCardStyles.image(IS_LOCKED)} />
+        <div className={sectionCardStyles.lockedOverlay()}>
           <span className={CLASS_NAMES.lockedQuest}>{questName}</span>
           <GiPadlock className={CLASS_NAMES.padlock} />
         </div>
       </div>
-      <div className={s.body(IS_LOCKED)}>
+      <div className={sectionCardStyles.body(IS_LOCKED)}>
         <div>
           <div className={CLASS_NAMES.lockedTitle}>{title}</div>
-          <p className={s.summary(IS_LOCKED)}>{summary}</p>
+          <p className={sectionCardStyles.summary(IS_LOCKED)}>{summary}</p>
         </div>
         <div className={CLASS_NAMES.soon}>{sectionSoon}</div>
       </div>
@@ -64,18 +64,18 @@ function LiveSectionCard({ section, cardImage }: SectionCardViewProps) {
   const potentialPoints = formatPointCount(sectionPotential(section));
   const pointsLabel = `${sectionPointsPrefix} ${potentialPoints} ${sectionPointsUnit}`;
   return (
-    <AppLink href={sectionUrl} className={s.root()}>
-      <div className={s.media()}>
-        <img src={cardImage} alt={title} className={s.image()} />
+    <AppLink href={sectionUrl} className={sectionCardStyles.root()}>
+      <div className={sectionCardStyles.media()}>
+        <img src={cardImage} alt={title} className={sectionCardStyles.image()} />
         <div className={imageScrim()} />
         <span className={CLASS_NAMES.questTag}>
           <GiSparkles className={ICON_SIZES.xs} /> {questName}
         </span>
       </div>
-      <div className={s.body()}>
+      <div className={sectionCardStyles.body()}>
         <div>
           <div className={CLASS_NAMES.liveTitle}>{title}</div>
-          <p className={s.summary()}>{summary}</p>
+          <p className={sectionCardStyles.summary()}>{summary}</p>
         </div>
         <div className={CLASS_NAMES.footer}>
           <span className={GAMIFIED}>{pointsLabel}</span>
@@ -86,10 +86,10 @@ function LiveSectionCard({ section, cardImage }: SectionCardViewProps) {
   );
 }
 
-export function SectionCard({ sec: section, fallbackImg }: SectionCardProps) {
-  const cardImage = section.heroImage || fallbackImg;
+export function SectionCard({ section, fallbackImage }: SectionCardProps) {
+  const cardImage = section.heroImage || fallbackImage;
   const viewProps = { section, cardImage };
-  return match(section.status)
-    .with("live", () => <LiveSectionCard {...viewProps} />)
-    .otherwise(() => <LockedSectionCard {...viewProps} />);
+  const whenLive = () => <LiveSectionCard {...viewProps} />;
+  const otherwiseLocked = () => <LockedSectionCard {...viewProps} />;
+  return match(section.status).with("live", whenLive).otherwise(otherwiseLocked);
 }

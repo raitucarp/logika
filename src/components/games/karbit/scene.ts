@@ -1,16 +1,16 @@
 import * as THREE from "three";
 import { map, range } from "lodash-es";
 import { makeMarker } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { makeBoard } from "./board";
 import { makeCannon, makeGhost, type Cannon } from "./cannon";
-import { createSmoke } from "./fx";
+import { createSmoke } from "./smoke-effects";
 import { makeGrid, type Grid } from "./grid";
 import { makeIman } from "./people";
 import type { Plan } from "./plan";
 import { buildScenery } from "./scenery";
 import { dropObject, scaleText } from "./sprites";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 
 /**
  * Builds the riverbank for one level: scenery, the cannon row with its
@@ -29,13 +29,15 @@ interface LayerState {
   scenery: ReturnType<typeof buildScenery> | null;
 }
 
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, maxPlanks: number) {
+const dropLayerGroup = (group: THREE.Group | null | undefined) => group && dropObject(group);
+
+export function buildScene(stage: IsometricStage, specification: Specification, labels: Labels, maxPlanks: number) {
   const { dotsSign } = labels;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
   root.add(site);
-  const start = spec.start ?? 1;
+  const start = specification.start ?? 1;
   const board = makeBoard(palette, maxPlanks);
   const iman = makeIman(palette);
   const cursor = makeMarker(palette.nila, 0.5);
@@ -53,31 +55,34 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, maxPlank
   };
 
   const place = (plan: Plan) => {
-    [layer.ghost, layer.grid?.group, layer.scenery?.group, ...map(layer.cannons, "group")].forEach((group) => group && dropObject(group));
-    const cannons = map(range(plan.w), (index) => makeCannon(index, plan, palette));
+    [layer.ghost, layer.grid?.group, layer.scenery?.group, ...map(layer.cannons, "group")].forEach(dropLayerGroup);
+    const createCannon = (index: number) => makeCannon(index, plan, palette);
+    const cannons = map(range(plan.cannonCount), createCannon);
     const ghost = makeGhost(palette, plan, dotsSign);
     const grid = makeGrid(plan, palette, dotsSign);
     const scenery = buildScenery(plan, palette);
     site.add(scenery.group, ghost, grid.group, ...map(cannons, "group"));
-    [ghost, ...map(cannons, "group")].forEach((group) => scaleText(group, plan.k));
+    const scaleTextForPlace = (group: THREE.Group) => scaleText(group, plan.textScale);
+    [ghost, ...map(cannons, "group")].forEach(scaleTextForPlace);
     grid.setColumns(start);
-    cannons.forEach(({ setNumber }, index) => setNumber(String(start + index), false));
+    const setNumberForPlace = ({ setNumber }: Cannon, index: number) => setNumber(String(start + index), false);
+    cannons.forEach(setNumberForPlace);
     board.place(plan, site);
     Object.assign(layer, { plan, cannons, ghost, grid, scenery });
   };
 
   /** Where Iman stands at beat b: he reaches cannon i at the middle of beat i, and walks in at half pace (rest: beat −2). */
-  const walkX = (b: number) => (layer.plan ? layer.plan.slotX((b < 0 ? b / 2 : b) - 0.5) : 0);
+  const walkX = (beat: number) => (layer.plan ? layer.plan.slotX((beat < 0 ? beat / 2 : beat) - 0.5) : 0);
 
-  const setWalk = (b: number, step: number) => {
+  const setWalk = (beat: number, step: number) => {
     const { plan } = layer;
     if (!plan) return;
-    iman.group.position.set(walkX(b), Math.abs(Math.sin(step * Math.PI)) * 0.05, plan.imanZ);
-    iman.group.scale.setScalar(0.8 * plan.cg);
-    const i = Math.floor(b);
-    cursor.visible = i >= 0 && i < plan.w;
-    cursor.position.set(plan.slotX(i), 0.03, plan.imanZ - 0.42 * plan.cg);
-    cursor.scale.setScalar(plan.cg);
+    iman.group.position.set(walkX(beat), Math.abs(Math.sin(step * Math.PI)) * 0.05, plan.imanZ);
+    iman.group.scale.setScalar(0.8 * plan.cannonScale);
+    const index = Math.floor(beat);
+    cursor.visible = index >= 0 && index < plan.cannonCount;
+    cursor.position.set(plan.slotX(index), 0.03, plan.imanZ - 0.42 * plan.cannonScale);
+    cursor.scale.setScalar(plan.cannonScale);
   };
 
   /** A site point in world space (for effects added to the stage root). */

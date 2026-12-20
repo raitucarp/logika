@@ -35,14 +35,14 @@ export function buildBoat(palette: GamePalette, label: string) {
   cabin.position.set(0, 0.5, -0.7);
   const mast = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.0, 8), makeRisoMaterial({ color: "#6b4a32" })));
   mast.position.set(0, 1.45, 0.25);
-  const sailMat = makeRisoMaterial({ color: "#efe2c4", halftone: 0.3 });
-  sailMat.side = THREE.DoubleSide;
-  const sail = shadowed(new THREE.Mesh(sailGeometry(), sailMat));
+  const sailMaterial = makeRisoMaterial({ color: "#efe2c4", halftone: 0.3 });
+  sailMaterial.side = THREE.DoubleSide;
+  const sail = shadowed(new THREE.Mesh(sailGeometry(), sailMaterial));
   sail.position.set(0, 0.75, 0.3);
   sail.rotation.y = -Math.PI / 2;
-  const flagMat = makeRisoMaterial({ color: soga, halftone: 0.2 });
-  flagMat.side = THREE.DoubleSide;
-  const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.24), flagMat);
+  const flagMaterial = makeRisoMaterial({ color: soga, halftone: 0.2 });
+  flagMaterial.side = THREE.DoubleSide;
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.24), flagMaterial);
   flag.geometry.translate(0.21, 0, 0);
   flag.position.set(0, 2.35, 0.25);
   // The label hangs below the belt (see `arrange.ts`) and answers clicks for the boat.

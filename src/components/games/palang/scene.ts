@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { map, range } from "lodash-es";
 import { makeBeamMaterial, makeBlock, makeMarker, makePulseMaterial } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { makeHeader } from "./houses";
 import type { Plan } from "./plan";
 import { makePlaques } from "./plaques";
@@ -21,26 +21,31 @@ import type { Labels } from "./types";
 
 export const SITE_TURN = Math.PI / 4;
 
-function makeBoard(plan: Plan, labels: Labels, stage: IsoStage, plaqueCount: number) {
-  const { N, rowZ, ghostZ, endless, counterZ, cw, rd, cellX } = plan;
+function makeBoard(plan: Plan, labels: Labels, stage: IsometricStage, plaqueCount: number) {
+  const { houseCount, rowZ, ghostZ, endless, counterZ, cellWidth, rowDepth, cellX } = plan;
   const { palette } = stage;
   const group = new THREE.Group();
   const header = makeHeader(plan, palette, labels.corner, labels.tail);
-  const rows = map(range(N), (index) => makeRow(index, rowZ(index), plan, palette, labels.tail));
+  const createRow = (index: number) => makeRow(index, rowZ(index), plan, palette, labels.tail);
+  const rows = map(range(houseCount), createRow);
   const ghost = makeRow(-2, ghostZ, plan, palette, labels.tail);
   ghost.group.visible = endless;
   const counter = makeRow(-1, counterZ, plan, palette, labels.tail);
-  const plates = map(range(N), (index) => {
-    const plate = makeBlock(cw * 0.94, 0.03, rd * 0.7, { color: "#e7c66f", halftone: 0.2 }, 0.03);
+  const createPlate = (index: number) => {
+    const plate = makeBlock(cellWidth * 0.94, 0.03, rowDepth * 0.7, { color: "#e7c66f", halftone: 0.2 }, 0.03);
     plate.position.set(cellX(index), -0.02, rowZ(index));
     return plate;
-  });
-  const lane = new THREE.Mesh(new THREE.PlaneGeometry(cw * 0.9, 1), makePulseMaterial(palette.gold));
+  };
+  const plates = map(range(houseCount), createPlate);
+  const lane = new THREE.Mesh(new THREE.PlaneGeometry(cellWidth * 0.9, 1), makePulseMaterial(palette.gold));
   lane.rotation.x = -Math.PI / 2;
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(cw * 0.4, cw * 0.4, 1.5, 20, 1, true), makeBeamMaterial(palette.gold));
+  const beam = new THREE.Mesh(
+    new THREE.CylinderGeometry(cellWidth * 0.4, cellWidth * 0.4, 1.5, 20, 1, true),
+    makeBeamMaterial(palette.gold)
+  );
   const plaques = makePlaques(plaqueCount, plan, palette);
   group.add(header.group, ...plates, lane, beam, ...map([...rows, ghost, counter], "group"), plaques.group);
-  scaleText(group, plan.k);
+  scaleText(group, plan.textScale);
   return {
     group,
     header,
@@ -60,8 +65,11 @@ function makeBoard(plan: Plan, labels: Labels, stage: IsoStage, plaqueCount: num
     },
     /** Rows of lists shown (the trap shows only D). */
     setRows: (isOn: boolean) => {
-      rows.forEach(({ group }) => (group.visible = isOn));
-      plates.forEach((plate) => (plate.visible = isOn));
+      const setGroupVisible = ({ group }: Row) => (group.visible = isOn);
+      rows.forEach(setGroupVisible);
+      const setPlateVisible = (plate: THREE.Mesh<THREE.ExtrudeGeometry, THREE.MeshStandardMaterial>) =>
+        (plate.visible = isOn);
+      plates.forEach(setPlateVisible);
       ghost.group.visible = isOn && endless;
     },
   };
@@ -75,7 +83,9 @@ interface LayerState {
   scenery: ReturnType<typeof buildScenery> | null;
 }
 
-export function buildScene(stage: IsoStage, labels: Labels, plaqueCount: number) {
+const dropSceneGroup = (group: THREE.Group | undefined) => group && dropObject(group);
+
+export function buildScene(stage: IsometricStage, labels: Labels, plaqueCount: number) {
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
@@ -86,7 +96,7 @@ export function buildScene(stage: IsoStage, labels: Labels, plaqueCount: number)
   const layer: LayerState = { plan: null, board: null, scenery: null };
 
   const place = (plan: Plan) => {
-    [layer.board?.group, layer.scenery?.group].forEach((group) => group && dropObject(group));
+    [layer.board?.group, layer.scenery?.group].forEach(dropSceneGroup);
     const board = makeBoard(plan, labels, stage, plaqueCount);
     const scenery = buildScenery(plan.scenery, palette);
     site.add(scenery.group, board.group);
@@ -94,10 +104,10 @@ export function buildScene(stage: IsoStage, labels: Labels, plaqueCount: number)
   };
 
   /** A cell's place: list rows 0 … N − 1, −1 for Ā / D. */
-  const cellAt = (r: number, j = 0): THREE.Vector3 => {
+  const cellAt = (row: number, index = 0): THREE.Vector3 => {
     const { plan } = layer;
     if (!plan) return new THREE.Vector3();
-    return new THREE.Vector3(plan.cellX(j), 0.4, r < 0 ? plan.counterZ : plan.rowZ(r));
+    return new THREE.Vector3(plan.cellX(index), 0.4, row < 0 ? plan.counterZ : plan.rowZ(row));
   };
 
   /** Where a target stands (site frame), for the hover ring. */
@@ -106,7 +116,7 @@ export function buildScene(stage: IsoStage, labels: Labels, plaqueCount: number)
     const { plan } = layer;
     if (!plan) return null;
     if (plaque !== undefined) return new THREE.Vector3(plan.plaqueX(plaque), 0, plan.plaqueZ(plaque));
-    if (row !== undefined && target.col !== undefined) return cellAt(row, target.col).setY(0);
+    if (row !== undefined && target.column !== undefined) return cellAt(row, target.column).setY(0);
     return null;
   };
 

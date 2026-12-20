@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import siteCopy from "@/data/copy/site.json";
-import navCopy from "@/data/copy/navigation.json";
+import navigationCopy from "@/data/copy/navigation.json";
 
 export const dynamic = "force-static";
 
@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: siteCopy.siteName,
-    short_name: navCopy.brand.name,
+    short_name: navigationCopy.brand.name,
     description: siteCopy.description,
     start_url: "/",
     display: "standalone",

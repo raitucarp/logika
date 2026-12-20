@@ -16,34 +16,55 @@ export interface TagSpot {
 }
 
 const ALONG = [0.5, 0.4, 0.6, 0.3, 0.7];
+
+const createShiftRow = (up: number) => {
+  const createScreenShift = (right: number) => [right, up];
+  return map(range(-2.5, 2.51, 0.5), createScreenShift);
+};
+const readHypot = ([right, up]: number[]) => Math.hypot(right, up);
 /** Screen offsets [right, up] from the arc, nearest first; each is tried at every step along it. */
-const AWAY = sortBy(
-  flatMap(range(-1.5, 1.01, 0.5), (up) => map(range(-2.5, 2.51, 0.5), (right) => [right, up])),
-  ([right, up]) => Math.hypot(right, up)
-);
+const AWAY = sortBy(flatMap(range(-1.5, 1.01, 0.5), createShiftRow), readHypot);
 const PAD = 0.04;
 
 const boxAt = (point: THREE.Vector3, size: THREE.Vector3): ScreenBox => {
   const otherPoint = toScreen(point);
-  return { sx0: otherPoint.sx - size.x / 2 - PAD, sx1: otherPoint.sx + size.x / 2 + PAD, sy0: otherPoint.sy - size.y / 2 - PAD, sy1: otherPoint.sy + size.y / 2 + PAD };
+  return { screenX0: otherPoint.screenX - size.x / 2 - PAD, screenX1: otherPoint.screenX + size.x / 2 + PAD, screenY0: otherPoint.screenY - size.y / 2 - PAD, screenY1: otherPoint.screenY + size.y / 2 + PAD };
 };
 
-const hits = ({ sx0, sx1, sy0, sy1 }: ScreenBox, b: ScreenBox) => sx0 < b.sx1 && b.sx0 < sx1 && sy0 < b.sy1 && b.sy0 < sy1;
+const hits = ({ screenX0, screenX1, screenY0, screenY1 }: ScreenBox, otherBox: ScreenBox) => screenX0 < otherBox.screenX1 && otherBox.screenX0 < screenX1 && screenY0 < otherBox.screenY1 && otherBox.screenY0 < screenY1;
+
+/** Spots along a path, each moved by a given number of screen units to the right and up. */
+const spotsAlong =
+  (path: NonNullable<TagSpot["path"]>) =>
+  ([rightShift, upShift]: number[]) => {
+    const shiftedPoint = (fraction: number) =>
+      path
+        .getPoint(fraction)
+        .add(screenRight(rightShift))
+        .setY(path.getPoint(fraction).y + (upShift * Math.sqrt(6)) / 2);
+    return map(ALONG, shiftedPoint);
+  };
+
+interface Accumulator {
+  readonly boxes: ScreenBox[];
+  readonly sprites: THREE.Sprite[];
+}
 
 /** Positions the tags one after another and returns their sprites. */
 export function spreadTags(tags: TagSpot[], blocked: ScreenBox[]) {
-  const done = reduce(
-    tags,
-    (acc: { readonly boxes: ScreenBox[]; readonly sprites: THREE.Sprite[] }, tagSpot) => {
-      const { at, sprite } = tagSpot;
-      const { boxes } = acc;
-      const { path } = tagSpot;
-      const spots = path ? flatMap(AWAY, ([r, u]) => map(ALONG, (k) => path.getPoint(k).add(screenRight(r)).setY(path.getPoint(k).y + (u * Math.sqrt(6)) / 2))) : [at];
-      const free = find(spots, (spot) => !some([...blocked, ...boxes], (entry) => hits(boxAt(spot, sprite.scale), entry))) ?? spots[0];
-      sprite.position.copy(free);
-      return { boxes: [...boxes, boxAt(free, sprite.scale)], sprites: [...acc.sprites, sprite] };
-    },
-    { boxes: [], sprites: [] }
-  );
+  const accumulatePlacedTags = (accumulator: Accumulator, tagSpot: TagSpot) => {
+    const { at, sprite } = tagSpot;
+    const { boxes } = accumulator;
+    const { path } = tagSpot;
+    const spots = path ? flatMap(AWAY, spotsAlong(path)) : [at];
+    const isClearSpot = (spot: THREE.Vector3) => {
+      const hitsSpotBox = (entry: ScreenBox) => hits(boxAt(spot, sprite.scale), entry);
+      return !some([...blocked, ...boxes], hitsSpotBox);
+    };
+    const free = find(spots, isClearSpot) ?? spots[0];
+    sprite.position.copy(free);
+    return { boxes: [...boxes, boxAt(free, sprite.scale)], sprites: [...accumulator.sprites, sprite] };
+  };
+  const done = reduce(tags, accumulatePlacedTags, { boxes: [], sprites: [] });
   return done.sprites;
 }

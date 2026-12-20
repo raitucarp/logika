@@ -7,32 +7,38 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
-import { ringsToPath, traceRings } from "./contours.mjs";
+import { traceRings } from "./contours.mjs";
 import { makeWorld } from "./field.mjs";
+import { ringsToPath } from "./ring-paths.mjs";
 import { planRoutes } from "./routes.mjs";
 import { renderTerrain } from "./terrain.mjs";
 
-const read = (p) => JSON.parse(readFileSync(p, "utf8"));
-const spec = read("src/data/catalog/world.json");
+const read = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
+const specification = read("src/data/catalog/world.json");
 const routes = read("src/data/catalog/map-routes.json");
 const STEP = 4;
 
-const grid = makeWorld(spec, STEP);
+const grid = makeWorld(specification, STEP);
 if (grid.strays.length) console.warn(`[world] realms sitting in the sea: ${grid.strays.join(", ")}`);
 
-const provinces = spec.realms.map((realm) => ({
+const createProvince = (realm) => ({
   id: realm.id,
   x: realm.x,
   y: realm.y,
   icon: realm.icon,
-  d: ringsToPath(traceRings(grid, grid.provinceField(realm.id), 0), { minArea: 40, eps: 0.8 }),
-}));
+  pathData: ringsToPath(traceRings(grid, grid.provinceField(realm.id), 0), { minArea: 40, epsilon: 0.8 }),
+});
 
-const elevationAt = (x, y) => grid.e[Math.round(y / STEP) * grid.nx + Math.round(x / STEP)];
-const drySeas = (spec.seas ?? []).filter((sea) => elevationAt(sea.x, sea.y) > 0).map((sea) => sea.name);
+const provinces = specification.realms.map(createProvince);
+
+const elevationAt = (x, y) => grid.elevations[Math.round(y / STEP) * grid.columnCount + Math.round(x / STEP)];
+
+const isSeaOnLand = (sea) => elevationAt(sea.x, sea.y) > 0;
+const readSeaName = (sea) => sea.name;
+const drySeas = (specification.seas ?? []).filter(isSeaOnLand).map(readSeaName);
 if (drySeas.length) console.warn(`[world] sea names over land: ${drySeas.join(", ")}`);
 
-const svg = renderTerrain(grid, spec.realms, provinces, spec);
+const svg = renderTerrain(grid, specification.realms, provinces, specification);
 writeFileSync("public/images/site/benua-nalar.svg", svg);
 console.log(`[world] terrain ${(svg.length / 1024).toFixed(0)} KB, peak relief ${grid.peakHeight.toFixed(2)}`);
 
@@ -46,14 +52,16 @@ const placeholder = `data:image/webp;base64,${tiny.toString("base64")}`;
 writeFileSync(
   "src/data/catalog/world-map.json",
   `${JSON.stringify({
-    width: spec.width,
-    height: spec.height,
+    width: specification.width,
+    height: specification.height,
     placeholder,
     provinces,
-    routes: planRoutes(grid, spec.realms, routes),
+    routes: planRoutes(grid, specification.realms, routes),
   })}\n`
 );
 console.log(`[world] placeholder ${(placeholder.length / 1024).toFixed(1)} KB`);
 
-const preview = process.argv.find((a) => a.startsWith("--preview="))?.slice(10);
+const isPreviewArgument = (argument) => argument.startsWith("--preview=");
+
+const preview = process.argv.find(isPreviewArgument)?.slice(10);
 if (preview) await sharp(Buffer.from(svg)).resize(1600).png().toFile(preview);

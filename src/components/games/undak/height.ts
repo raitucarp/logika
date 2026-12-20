@@ -1,6 +1,7 @@
-import { every, filter, flatMap, includes, map, reduce, some, sortBy, sumBy, uniq, uniqBy } from "lodash-es";
+import { constant, every, filter, flatMap, includes, map, reduce, some, sortBy, sumBy, uniq, uniqBy } from "lodash-es";
 import { match } from "ts-pattern";
-import { impossible, need, type Order } from "./rules";
+import { impossible, need } from "./rules";
+import { type Order } from "./order-matrix";
 
 /**
  * The lowest punden the elders' rules allow: stones that must be tied form
@@ -14,32 +15,61 @@ interface Unit {
   readonly below: number[];
 }
 
+const readTiedIdsJoin = (tiedIds: string[]) => tiedIds.join("|");
+const readIndex = (_: string[], index: number) => index;
+
 /** Tie classes (only a preorder ties different stones) with the units that must stand lower. */
 export function unitsOf(order: Order): Unit[] {
   const { ids } = order;
-  const classes = uniqBy(
-    map(ids, (x) => sortBy(filter(ids, (y) => y === x || need(order, x, y) === "tie"))),
-    (c) => c.join("|")
-  );
-  return map(classes, (c) => ({
-    members: c,
-    below: filter(
-      map(classes, (_, index) => index),
-      (j) => some2(classes[j], c, (v, u) => need(order, v, u) === "below")
-    ),
-  }));
+  const sortById = (x: string) => {
+    const isTiedStone = (y: string) => y === x || need(order, x, y) === "tie";
+    return sortBy(filter(ids, isTiedStone));
+  };
+  const classes = uniqBy(map(ids, sortById), readTiedIdsJoin);
+  const createUnit = (tiedIds: string[]) => {
+    const isClassBelow = (classIndex: number) => {
+      const isNeededBelow = (lowerId: string, upperId: string) => need(order, lowerId, upperId) === "below";
+      return some2(classes[classIndex], tiedIds, isNeededBelow);
+    };
+    return {
+      members: tiedIds,
+      below: filter(map(classes, readIndex), isClassBelow),
+    };
+  };
+  return map(classes, createUnit);
 }
 
-const some2 = (as: string[], bs: string[], f: (a: string, b: string) => boolean) => some(as, (a) => some(bs, (b) => f(a, b)));
+type IsMatchingFunction = (first: string, second: string) => boolean;
+
+const some2 = (as: string[], secondIds: string[], isMatching: IsMatchingFunction) => {
+  const hasMatchingSecond = (firstId: string) => {
+    const isMatchingFirstId = (secondId: string) => isMatching(firstId, secondId);
+    return some(secondIds, isMatchingFirstId);
+  };
+  return some(as, hasMatchingSecond);
+};
 
 const bit = (index: number) => 1 << index;
 
+const accumulateSubsets = (accumulator: number[][], unitIndex: number) => {
+  const addUnitToSubset = (subset: number[]) => [...subset, unitIndex];
+  return [...accumulator, ...map(accumulator, addUnitToSubset)];
+};
+const accumulateMask = (mask: number, unitIndex: number) => mask | bit(unitIndex);
+const createChoice = (subset: number[]) => reduce(subset, accumulateMask, 0);
+
 /** Every non-empty choice of available units whose stones fit one terrace. */
 function choices(units: Unit[], avail: number[], width: number): number[] {
-  const subsets = reduce(avail, (acc: number[][], u) => [...acc, ...map(acc, (s) => [...s, u])], [[]]);
-  const fitting = filter(subsets, (subset) => subset.length > 0 && sumBy(subset, (u) => units[u].members.length) <= width);
-  return map(fitting, (s) => reduce(s, (mask, u) => mask | bit(u), 0));
+  const subsets = reduce(avail, accumulateSubsets, [[]]);
+  const isLengthAboveZeroAndSumByBelowWidth = (subset: number[]) => {
+    const readLength = (unitIndex: number) => units[unitIndex].members.length;
+    return subset.length > 0 && sumBy(subset, readLength) <= width;
+  };
+  const fitting = filter(subsets, isLengthAboveZeroAndSumByBelowWidth);
+  return map(fitting, createChoice);
 }
+
+const readIndexForAvail = (_: Unit, index: number) => index;
 
 /** Fewest terraces that hold every stone, or null when no punden can satisfy the rules. */
 export function minHeight(order: Order, width: number): number | null {
@@ -47,16 +77,21 @@ export function minHeight(order: Order, width: number): number | null {
   const units = unitsOf(order);
   const full = bit(units.length) - 1;
   const next = (mask: number) => {
-    const avail = filter(
-      map(units, (_, index) => index),
-      (index) => !(mask & bit(index)) && every(units[index].below, (j) => !!(mask & bit(j)))
-    );
-    return map(choices(units, avail, width), (choice) => mask | choice);
+    const isAvailableUnit = (index: number) => {
+      const isUnitPlaced = (lowerIndex: number) => !!(mask & bit(lowerIndex));
+      return !(mask & bit(index)) && every(units[index].below, isUnitPlaced);
+    };
+    const avail = filter(map(units, readIndexForAvail), isAvailableUnit);
+    const addChoiceToMask = (choice: number) => mask | choice;
+    return map(choices(units, avail, width), addChoiceToMask);
   };
-  const go = (frontier: number[], depth: number): number | null =>
-    match(frontier)
-      .when(() => includes(frontier, full), () => depth)
-      .when(() => depth > order.ids.length || frontier.length === 0, () => null)
-      .otherwise(() => go(uniq(flatMap(frontier, next)), depth + 1));
+  const go = (frontier: number[], depth: number): number | null => {
+    const isInFrontier = () => includes(frontier, full);
+    const otherwiseSearchDeeper = () => go(uniq(flatMap(frontier, next)), depth + 1);
+    return match(frontier)
+      .when(isInFrontier, constant(depth))
+      .when(constant(depth > order.ids.length || frontier.length === 0), constant(null))
+      .otherwise(otherwiseSearchDeeper);
+  };
   return go([0], 0);
 }

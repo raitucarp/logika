@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { RatioScene } from "./rat-scene-ratio";
-import { LineScene } from "./rat-scene-line";
-import { BlendScene } from "./rat-scene-blend";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { RatioScene } from "./rational-scene-ratio";
+import { LineScene } from "./rational-scene-line";
+import { BlendScene } from "./rational-scene-blend";
 
 const PALETTE: StagePalette = {
   background: "#191A10",
@@ -23,5 +23,5 @@ const ACTS = [RatioScene, LineScene, BlendScene] as const;
  * pegboard of pairs; and sums, products and order come out the same from any representative, with [i, 1] for i.
  */
 export function RationalsComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

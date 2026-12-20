@@ -2,10 +2,12 @@ import * as THREE from "three";
 import { forEach, indexOf, map, reduce, sumBy, uniq } from "lodash-es";
 import { makeTextSprite } from "../engine";
 import type { GamePalette } from "../engine";
-import { cellAt, cropTiles } from "./rules";
+import { cropTiles } from "./rules";
+import { cellAt } from "./board-tiles";
 import { cropName, cropTag, fill } from "./notation";
 import { fromScreen } from "./frame";
-import type { CropSpec, Labels, Spec } from "./types";
+import type { CropSpecification, Labels, Specification } from "./types";
+import type { Tile } from "./board-tiles";
 
 /**
  * Key of the plots: every plot wears a small numbered badge, and the legend
@@ -18,26 +20,29 @@ export type PanelRow = THREE.Sprite[];
 
 const BADGE_GAP = 0.14;
 
+const readX = ({ scale }: THREE.Sprite) => scale.x;
+
 /** Screen width of a row at its sprites' current size. */
-export const rowWidth = (row: PanelRow) => sumBy(row, ({ scale }) => scale.x) + BADGE_GAP * row[0].scale.y * (row.length - 1);
+export const rowWidth = (row: PanelRow) => sumBy(row, readX) + BADGE_GAP * row[0].scale.y * (row.length - 1);
 
 /** Puts a row's top-left corner at a screen point (sprites at world height `y`). */
-export const placeRow = (row: PanelRow, sx: number, sy: number, y: number) =>
-  reduce(
-    row,
-    (x, { position, scale }) => {
-      position.copy(fromScreen(x + scale.x / 2, sy - scale.y / 2, y));
-      return x + scale.x + BADGE_GAP * scale.y;
-    },
-    sx
-  );
+export const placeRow = (row: PanelRow, screenX: number, screenY: number, y: number) => {
+  const placeNextSprite = (x: number, { position, scale }: THREE.Sprite) => {
+    position.copy(fromScreen(x + scale.x / 2, screenY - scale.y / 2, y));
+    return x + scale.x + BADGE_GAP * scale.y;
+  };
+  return reduce(row, placeNextSprite, screenX);
+};
 
 /** Crop keys in the order the plots first appear on the map; a plot's badge is its key's position + 1. */
-export const cropKeys = (spec: Spec) => uniq(map(cropTiles(spec), (tile) => cellAt(spec, tile)));
+export const cropKeys = (specification: Specification) => {
+  const createCropKey = (tile: Tile) => cellAt(specification, tile);
+  return uniq(map(cropTiles(specification), createCropKey));
+};
 
-export const badgeNumber = (spec: Spec, key: string) => `${indexOf(cropKeys(spec), key) + 1}`;
+export const badgeNumber = (specification: Specification, key: string) => `${indexOf(cropKeys(specification), key) + 1}`;
 
-export const makeBadge = (text: string, { dry }: CropSpec, { ink, paper, soga, sage }: GamePalette) =>
+export const makeBadge = (text: string, { dry }: CropSpecification, { ink, paper, soga, sage }: GamePalette) =>
   makeTextSprite(text, {
     color: ink,
     background: paper,
@@ -45,25 +50,31 @@ export const makeBadge = (text: string, { dry }: CropSpec, { ink, paper, soga, s
     size: 0.5,
   });
 
-export function createLegend(spec: Spec, labels: Labels, palette: GamePalette) {
+const drawOnTop = (sprite: THREE.Sprite) => {
+  sprite.material.depthTest = false;
+  sprite.renderOrder = 6;
+};
+
+export function createLegend(specification: Specification, labels: Labels, palette: GamePalette) {
   const { ink, paper, soga, sage } = palette;
   const group = new THREE.Group();
-  const rows = map(cropKeys(spec), (key) => {
-    const crop = spec.crops[key];
-    const badge = makeBadge(badgeNumber(spec, key), crop, palette);
-    const text = makeTextSprite(fill(labels.legendRow, { crop: cropName(crop.kind, labels), tag: cropTag(crop, spec, labels) }), {
-      color: ink,
-      background: paper,
-      border: crop.dry ? soga : sage,
-      size: 0.5,
-    });
-    forEach([badge, text], (sprite) => {
-      sprite.material.depthTest = false;
-      sprite.renderOrder = 6;
-    });
+  const createRow = (key: string) => {
+    const crop = specification.crops[key];
+    const badge = makeBadge(badgeNumber(specification, key), crop, palette);
+    const text = makeTextSprite(
+      fill(labels.legendRow, { crop: cropName(crop.kind, labels), tag: cropTag(crop, specification, labels) }),
+      {
+        color: ink,
+        background: paper,
+        border: crop.dry ? soga : sage,
+        size: 0.5,
+      }
+    );
+    forEach([badge, text], drawOnTop);
     group.add(badge, text);
     return [badge, text];
-  });
+  };
+  const rows = map(cropKeys(specification), createRow);
   return { group, rows };
 }
 

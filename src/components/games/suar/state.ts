@@ -1,8 +1,8 @@
-import { compact, filter, find, maxBy } from "lodash-es";
+import { compact, constant, filter, find, maxBy } from "lodash-es";
 import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
-import { bookPar } from "./rules";
-import type { BoatSpec, Labels, Pair, Spec } from "./types";
+import { bookParent } from "./rules";
+import type { BoatSpecification, Labels, Pair, Specification } from "./types";
 
 /**
  * Shared session state (kept when the scene is rebuilt for a turned
@@ -16,11 +16,11 @@ export type Outcome = "safe" | "anchor" | "back" | "aground";
 
 export interface Boat {
   readonly id: number;
-  readonly spec: BoatSpec;
+  readonly specification: BoatSpecification;
   readonly lane: number;
   phase: "sailing" | "waiting" | "leaving";
   /** Progress of the approach (0 → 1), then of the leaving (0 → 1). */
-  t: number;
+  progress: number;
   /** Seconds spent waiting at the answer line. */
   wait: number;
   outcome: Outcome | null;
@@ -31,13 +31,13 @@ export interface Boat {
 export interface Target {
   readonly cell?: string;
   readonly row?: string;
-  readonly col?: string;
+  readonly column?: string;
   readonly button?: string;
   readonly boat?: number;
 }
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.cell === otherTarget.cell && target.row === otherTarget.row && target.col === otherTarget.col && target.button === otherTarget.button && target.boat === otherTarget.boat;
+  !!target && !!otherTarget && target.cell === otherTarget.cell && target.row === otherTarget.row && target.column === otherTarget.column && target.button === otherTarget.button && target.boat === otherTarget.boat;
 
 export interface SessionState {
   phase: "edit" | "watch";
@@ -62,11 +62,11 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export const createState = (spec: Spec): SessionState => ({
-  phase: spec.notes ? "edit" : "watch",
-  book: spec.book ?? [],
+export const createState = (specification: Specification): SessionState => ({
+  phase: specification.notes ? "edit" : "watch",
+  book: specification.book ?? [],
   edits: 0,
-  par: bookPar(spec),
+  par: bookParent(specification),
   over: 0,
   launched: 0,
   resolved: 0,
@@ -82,24 +82,33 @@ export const createState = (spec: Spec): SessionState => ({
   isDone: false,
 });
 
+const isWaiting = ({ phase }: Boat) => phase === "waiting";
+
 /** The boat the lamp answers: the chosen one, or the one waiting longest. */
 export const current = (state: SessionState): Boat | null => {
-  const waiting = filter(state.boats, ({ phase }) => phase === "waiting");
-  return find(waiting, ({ id }) => id === state.selected) ?? maxBy(waiting, "wait") ?? null;
+  const waiting = filter(state.boats, isWaiting);
+  const isSelectedBoat = ({ id }: Boat) => id === state.selected;
+  return find(waiting, isSelectedBoat) ?? maxBy(waiting, "wait") ?? null;
 };
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { par } = state;
-  const { hulls, notes } = spec;
+  const { hulls, notes } = specification;
   const left = hulls - state.aground;
   return compact([
-    { label: labels.hudAground, value: `${state.aground}/${hulls}`, tone: match(left)
-      .returnType<"good" | "bad" | "default" | "warn" | undefined>()
-      .when(() => left <= 1, () => "bad")
-      .when(() => state.aground, () => "warn")
-      .otherwise(() => "default") },
+    {
+      label: labels.hudAground,
+      value: `${state.aground}/${hulls}`,
+      tone: match(left)
+        .returnType<"good" | "bad" | "default" | "warn" | undefined>()
+        .when(constant(left <= 1), constant("bad"))
+        .when(constant(state.aground), constant("warn"))
+        .otherwise(constant("default")),
+    },
     { label: labels.hudWrong, value: String(state.mistakes), tone: state.mistakes ? "warn" : "default" },
-    { label: labels.hudBoats, value: `${state.resolved}/${spec.boats.length}` },
-    notes ? { label: labels.hudEdits, value: `${state.edits}/${par}`, tone: state.edits > par ? "warn" : "default" } : null,
+    { label: labels.hudBoats, value: `${state.resolved}/${specification.boats.length}` },
+    notes
+      ? { label: labels.hudEdits, value: `${state.edits}/${par}`, tone: state.edits > par ? "warn" : "default" }
+      : null,
   ] satisfies (HudItem | null)[]);
 }

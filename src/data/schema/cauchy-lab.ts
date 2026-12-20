@@ -1,15 +1,15 @@
 /** Wording + data for the bespoke labs of the "barisan-cauchy" topic (quest "Setem Sasando Rote"). */
 
-import type { CauSameConfig } from "./cauchy-lab-same";
-import type { CauSasandoConfig } from "./cauchy-lab-sasando";
+import type { CauchySameConfiguration } from "./cauchy-lab-same";
+import type { CauchySasandoConfiguration } from "./cauchy-lab-sasando";
 
-export type { CauSameConfig, CauSamePair } from "./cauchy-lab-same";
-export type { CauSasandoConfig, CauSasandoPicks, CauSasandoSet, CauSasandoTags, CauSetKind } from "./cauchy-lab-sasando";
+export type { CauchySameConfiguration, CauchySamePair } from "./cauchy-lab-same";
+export type { CauchySasandoConfiguration, CauchySasandoPicks, CauchySasandoSet, CauchySasandoTags, CauchySetKind } from "./cauchy-lab-sasando";
 
 /** A rational p/q (q ≥ 1), e.g. a choice of ε or a start value. */
-export interface CauFrac {
-  p: number;
-  q: number;
+export interface CauchyFraction {
+  numerator: number;
+  denominator: number;
 }
 
 /**
@@ -19,7 +19,7 @@ export interface CauFrac {
  * `newton` 2, 3/2, 17/12, 577/408, … · `inverseSquare` 1/(n+1)² ·
  * `signedHarmonic` (−1)ⁿ/(n+1) · `alternating` 0, 1, 0, 1, … · `harmonic` 1 + 1/2 + … + 1/(n+1).
  */
-export type CauSeqKind =
+export type CauchySequenceKind =
   | "constant"
   | "decimals"
   | "decimalsAbove"
@@ -30,18 +30,18 @@ export type CauSeqKind =
   | "alternating"
   | "harmonic";
 
-export interface CauSeqData {
-  kind: CauSeqKind;
+export interface CauchySequenceData {
+  kind: CauchySequenceKind;
   /** The constant of `constant`, the changed first term of `decimalsShifted`. */
-  value?: CauFrac;
+  value?: CauchyFraction;
 }
 
 /** A sequence offered on a chip of the ε-window bench. */
-export interface CauSeqPreset {
+export interface CauchySequencePreset {
   id: string;
   /** Chip label (inline `$…$` allowed). */
   label: string;
-  seq: CauSeqData;
+  sequence: CauchySequenceData;
   /** Last index drawn for this sequence (default: the lab's `window`). */
   window?: number;
   /** What the sequence is, in Bapa Lodo's workshop. */
@@ -59,24 +59,24 @@ export interface CauSeqPreset {
  * two terms must lie closer than ε. Slots: `{{eps}}`, `{{ell}}`, `{{m}}`, `{{n}}`, `{{fm}}`, `{{fn}}`, `{{diff}}`,
  * `{{spread}}`, `{{bound}}`, `{{need}}`, `{{last}}` (the last index in view).
  */
-export interface CauWindowConfig {
+export interface CauchyWindowConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
-  seqLabel: string;
-  presets: CauSeqPreset[];
-  epsLabel: string;
-  epsilons: CauFrac[];
+  sequenceLabel: string;
+  presets: CauchySequencePreset[];
+  epsilonLabel: string;
+  epsilons: CauchyFraction[];
   /** Index of the ε chosen at first. */
-  epsStart?: number;
-  ellLabel: string;
+  epsilonStart?: number;
+  thresholdLabel: string;
   /** Terms f(0), …, f(window) are drawn (a preset may say otherwise). */
   window: number;
   findLabel: string;
   zoomLabel: string;
   /** Short plain tags on the chart (no `$…$`). */
   axisTag: string;
-  ellTag: string;
+  thresholdTag: string;
   legendTerm: string;
   legendBand: string;
   legendPair: string;
@@ -101,10 +101,10 @@ export interface CauWindowConfig {
   ruleTex: string;
 }
 
-export interface CauchyLabConfig {
+export interface CauchyLabConfiguration {
   /** Decimal mark of the numbers shown, e.g. `,`. */
   decimalMark: string;
-  window: CauWindowConfig;
-  same: CauSameConfig;
-  sasando: CauSasandoConfig;
+  window: CauchyWindowConfiguration;
+  same: CauchySameConfiguration;
+  sasando: CauchySasandoConfiguration;
 }

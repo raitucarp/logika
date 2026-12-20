@@ -10,7 +10,12 @@ import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createVerdicts } from "./verdicts";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./plan";
+
+interface Plaque {
+  id: string;
+}
 
 /**
  * "Tiang Muka Air Limboto": a water-level management sim on Lake Limboto.
@@ -24,35 +29,53 @@ import type { Labels, Spec } from "./types";
  * their wet marks, splits canal marks into sums, and ties the flood rope at
  * the union of a season. Stars come from mistakes, spills and wasted levers.
  */
-export const limbotoGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const limbotoGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels);
-  const state = createState(spec);
-  const view = createView(spec, labels, scene);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive });
-  const acts = createActs(spec, labels, state, flow);
-  const probe = createProbe(spec, labels, state, flow);
-  const verdicts = createVerdicts(spec, labels, state, flow);
+  const scene = buildScene(stage, specification, labels);
+  const state = createState(specification);
+  const view = createView(specification, labels, scene);
+  const refresh = () => view.synchronize(state);
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive });
+  const acts = createActs(specification, labels, state, flow);
+  const probe = createProbe(specification, labels, state, flow);
+  const verdicts = createVerdicts(specification, labels, state, flow);
   const plaqueIds = () => map(scene.layer.plaques?.plaques ?? [], "id");
-  const pressPlaque = (id: string) => scene.layer.plaques?.plaques.find((plaque) => plaque.id === id)?.press();
-  const input = createInput({ stage, spec, labels, state, flow, acts, probe, verdicts, plaqueIds, pressPlaque, onHover: () => view.syncMarkers(state) });
-  const layout = createLayout(stage, spec, labels, (plan) => {
+  const pressPlaque = (id: string) => {
+    const isPressedPlaque = (plaque: Plaque) => plaque.id === id;
+    return scene.layer.plaques?.plaques.find(isPressedPlaque)?.press();
+  };
+  const onHover = () => view.synchronizeMarkers(state);
+  const input = createInput({
+    stage,
+    specification,
+    labels,
+    state,
+    flow,
+    acts,
+    probe,
+    verdicts,
+    plaqueIds,
+    pressPlaque,
+    onHover: onHover,
+  });
+  const placeLakePlan = (plan: Plan) => {
     state.count = plan.count;
     scene.place(plan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, specification, labels, placeLakePlan);
 
   layout.fit();
   flow.openStep(0);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceLakeFrame = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     scene.tick(deltaSeconds, elapsed);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceLakeFrame);
 
   return {
     dispose: () => {

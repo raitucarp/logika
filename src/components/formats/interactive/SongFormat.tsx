@@ -9,13 +9,13 @@ import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { container, heading } from "@/components/ui/recipes";
 import { trackActivity } from "@/lib/analytics/activity";
 import { useChordPlayer } from "./useChordPlayer";
-import { song as s } from "./SongFormat.styles";
+import { song as songStyles } from "./SongFormat.styles";
 
 const ui = formatsUi.song;
 const CLASS_NAMES = {
   root: container({ width: "5xl", pad: "topSm" }),
   sheet: "overflow-hidden rounded-[2rem] text-white shadow-xl",
-  coverCol: "md:col-span-4",
+  coverColumn: "md:col-span-4",
   words: "space-y-3 md:col-span-8",
   title: heading({ level: "format", className: "leading-tight" }),
   credits: "text-sm text-white/80",
@@ -32,14 +32,16 @@ interface LyricSectionProps {
   readonly onPlay: () => void;
 }
 
+const renderLyricLine = (line: string, lineIndex: number) => <p key={lineIndex}>{line}</p>;
+
 function LyricSection({ section: { label, lines }, isActive, onPlay }: LyricSectionProps) {
-  const lyricLines = lines.map((line, lineIndex) => <p key={lineIndex}>{line}</p>);
+  const lyricLines = lines.map(renderLyricLine);
   return (
-    <div onClick={onPlay} className={s.section({ active: isActive })}>
+    <div onClick={onPlay} className={songStyles.section({ active: isActive })}>
       <div className={CLASS_NAMES.labelRow}>
-        <span className={s.label()}>{label}</span>
+        <span className={songStyles.label()}>{label}</span>
       </div>
-      <div className={s.lines()}>{lyricLines}</div>
+      <div className={songStyles.lines()}>{lyricLines}</div>
     </div>
   );
 }
@@ -54,7 +56,7 @@ function PlayerControls({ isPlaying, onTogglePlay }: PlayerControlsProps) {
   const playLabel = isPlaying ? ui.pauseLabel : ui.playLabel;
   return (
     <div className={CLASS_NAMES.player}>
-      <button type={BUTTON_TYPE} onClick={onTogglePlay} className={s.play()}>
+      <button type={BUTTON_TYPE} onClick={onTogglePlay} className={songStyles.play()}>
         <PlayIcon className={ICON_SIZES.md} />
         {playLabel}
       </button>
@@ -63,14 +65,16 @@ function PlayerControls({ isPlaying, onTogglePlay }: PlayerControlsProps) {
   );
 }
 
+type SongHeroProps = PlayerControlsProps & { readonly song: Song };
+
 /** The song's cover, title and credits, with its play button. */
-const SongHero = ({ song, ...playerControls }: PlayerControlsProps & { readonly song: Song }) => (
-  <div className={s.hero()}>
-    <div className={CLASS_NAMES.coverCol}>
-      <img src={song.coverImage} alt={song.title} className={s.cover()} />
+const SongHero = ({ song, ...playerControls }: SongHeroProps) => (
+  <div className={songStyles.hero()}>
+    <div className={CLASS_NAMES.coverColumn}>
+      <img src={song.coverImage} alt={song.title} className={songStyles.cover()} />
     </div>
     <div className={CLASS_NAMES.words}>
-      <span className={s.kicker()}>
+      <span className={songStyles.kicker()}>
         <GiMusicalNotes className={ICON_SIZES.md} /> {ui.eyebrowPrefix} · {song.album}
       </span>
       <h1 className={CLASS_NAMES.title}>{song.title}</h1>
@@ -82,29 +86,36 @@ const SongHero = ({ song, ...playerControls }: PlayerControlsProps & { readonly 
   </div>
 );
 
+interface SongFormatProps {
+  readonly topic: TopicContent;
+}
+
 /** The topic as a song whose chords play section by section. */
-export function SongFormat({ topic: { song } }: { readonly topic: TopicContent }) {
+export function SongFormat({ topic: { song } }: SongFormatProps) {
   const { sections, gradientFrom, gradientTo } = song;
   const { activeSection, isPlaying, togglePlay, playSection } = useChordPlayer(sections.length);
   const handleTogglePlay = () => {
     trackActivity(isPlaying ? "pause" : "play", { section_number: activeSection + 1 });
     togglePlay();
   };
-  const backgroundStyle = { background: `linear-gradient(145deg, ${gradientFrom} 0%, ${gradientTo} 65%, #11161f 100%)` };
-  const lyricSections = sections.map((section, idx) => {
-    const isActive = idx === activeSection;
+  const backgroundStyle = {
+    background: `linear-gradient(145deg, ${gradientFrom} 0%, ${gradientTo} 65%, #11161f 100%)`,
+  };
+  const renderLyricSection = (section: SongSection, index: number) => {
+    const isActive = index === activeSection;
     const playThisSection = () => {
-      trackActivity("section_play", { section_number: idx + 1, section_label: section.label });
-      playSection(idx);
+      trackActivity("section_play", { section_number: index + 1, section_label: section.label });
+      playSection(index);
     };
-    return <LyricSection key={idx} section={section} isActive={isActive} onPlay={playThisSection} />;
-  });
+    return <LyricSection key={index} section={section} isActive={isActive} onPlay={playThisSection} />;
+  };
+  const lyricSections = sections.map(renderLyricSection);
 
   return (
     <article className={CLASS_NAMES.root}>
       <div className={CLASS_NAMES.sheet} style={backgroundStyle}>
         <SongHero song={song} isPlaying={isPlaying} onTogglePlay={handleTogglePlay} />
-        <div className={s.lyrics()}>{lyricSections}</div>
+        <div className={songStyles.lyrics()}>{lyricSections}</div>
       </div>
     </article>
   );

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { match } from "ts-pattern";
 import { zoomAround } from "./camera-math";
 import type { CameraApi } from "./useMapCamera";
+import { constant } from "lodash-es";
 
 /**
  * Wheel, double-click and keyboard control. The wheel zooms only once the map has been
@@ -13,62 +14,71 @@ import type { CameraApi } from "./useMapCamera";
 export function useWheelAndKeys(frame: RefObject<HTMLElement | null>, api: CameraApi, engaged: RefObject<boolean>) {
   const [hint, setHint] = useState(false);
   const hintTimer = useRef<number>(0);
-
-  useEffect(() => {
-    const el = frame.current;
-    if (!el) return;
-    const local = (e: WheelEvent | MouseEvent) => {
-      const rect = el.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  const listenForWheelAndKeys = () => {
+    const current = frame.current;
+    if (!current) return;
+    const local = (event: WheelEvent | MouseEvent) => {
+      const rectangle = current.getBoundingClientRect();
+      return { x: event.clientX - rectangle.left, y: event.clientY - rectangle.top };
     };
-    const onWheel = (e: WheelEvent) => {
-      if (!(engaged.current || e.ctrlKey || e.metaKey)) {
+    const onWheel = (event: WheelEvent) => {
+      if (!(engaged.current || event.ctrlKey || event.metaKey)) {
         setHint(true);
         window.clearTimeout(hintTimer.current);
-        hintTimer.current = window.setTimeout(() => setHint(false), 1600);
+        const updateTimeout = () => setHint(false);
+        hintTimer.current = window.setTimeout(updateTimeout, 1600);
         return;
       }
-      e.preventDefault();
-      const at = local(e);
-      const scale = (e.ctrlKey ? 0.01 : 0.0016) * (e.deltaMode === 1 ? 16 : 1);
-      api.jump(zoomAround(api.cam(), api.cam().k * Math.exp(-e.deltaY * scale), at.x, at.y));
+      event.preventDefault();
+      const at = local(event);
+      const scale = (event.ctrlKey ? 0.01 : 0.0016) * (event.deltaMode === 1 ? 16 : 1);
+      api.jump(zoomAround(api.camera(), api.camera().scale * Math.exp(-event.deltaY * scale), at.x, at.y));
     };
-    const onDouble = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest("button, a, [data-map-ui]")) return;
-      const at = local(e);
+    const onDouble = (event: MouseEvent) => {
+      if ((event.target as HTMLElement).closest("button, a, [data-map-ui]")) return;
+      const at = local(event);
       api.zoomBy(1.8, at.x, at.y);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.target !== el) return;
-      const c = api.cam();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.target !== current) return;
+      const camera = api.camera();
       const step = 90;
-      const handled = match(e.key)
-        .with("ArrowLeft", () => api.jump({ ...c, x: c.x + step }))
-        .with("ArrowRight", () => api.jump({ ...c, x: c.x - step }))
-        .with("ArrowUp", () => api.jump({ ...c, y: c.y + step }))
-        .with("ArrowDown", () => api.jump({ ...c, y: c.y - step }))
-        .with("+", "=", () => api.zoomBy(1.4))
-        .with("-", "_", () => api.zoomBy(1 / 1.4))
-        .with("0", () => api.reset())
-        .otherwise(() => false);
-      if (handled !== false) e.preventDefault();
+      const whenArrowLeft = () => api.jump({ ...camera, x: camera.x + step });
+      const whenArrowRight = () => api.jump({ ...camera, x: camera.x - step });
+      const whenArrowUp = () => api.jump({ ...camera, y: camera.y + step });
+      const whenArrowDown = () => api.jump({ ...camera, y: camera.y - step });
+      const whenPlus = () => api.zoomBy(1.4);
+      const whenMinus = () => api.zoomBy(1 / 1.4);
+      const whenZero = () => api.reset();
+      const handled = match(event.key)
+        .with("ArrowLeft", whenArrowLeft)
+        .with("ArrowRight", whenArrowRight)
+        .with("ArrowUp", whenArrowUp)
+        .with("ArrowDown", whenArrowDown)
+        .with("+", "=", whenPlus)
+        .with("-", "_", whenMinus)
+        .with("0", whenZero)
+        .otherwise(constant(false));
+      if (handled !== false) event.preventDefault();
     };
     const onLeave = () => {
       engaged.current = false;
     };
 
-    el.addEventListener("wheel", onWheel, { passive: false });
-    el.addEventListener("dblclick", onDouble);
-    el.addEventListener("keydown", onKey);
-    el.addEventListener("mouseleave", onLeave);
+    current.addEventListener("wheel", onWheel, { passive: false });
+    current.addEventListener("dblclick", onDouble);
+    current.addEventListener("keydown", onKey);
+    current.addEventListener("mouseleave", onLeave);
     return () => {
-      el.removeEventListener("wheel", onWheel);
-      el.removeEventListener("dblclick", onDouble);
-      el.removeEventListener("keydown", onKey);
-      el.removeEventListener("mouseleave", onLeave);
+      current.removeEventListener("wheel", onWheel);
+      current.removeEventListener("dblclick", onDouble);
+      current.removeEventListener("keydown", onKey);
+      current.removeEventListener("mouseleave", onLeave);
       window.clearTimeout(hintTimer.current);
     };
-  }, [api, engaged, frame]);
+  };
+
+  useEffect(listenForWheelAndKeys, [api, engaged, frame]);
 
   return hint;
 }

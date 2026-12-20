@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the enumeration labs (the roll call of the endless longhouse on the Kahayan). */
-export const enm = {
+export const enumeration = {
   row: cva("flex flex-wrap items-center gap-2"),
   note: cva("rounded-2xl bg-elevated p-4 text-sm leading-relaxed text-ink-soft"),
   layout: cva("grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"),
@@ -10,7 +10,7 @@ export const enm = {
   /** The gallery of the longhouse: a row of bilik doors, the staircase in the middle. */
   gallery: cva("overflow-x-auto rounded-2xl border border-line bg-[#efe4cf] px-2 pb-2 pt-3 dark:bg-[#2a2118]"),
   doors: cva("flex min-w-max items-end gap-1"),
-  doorCol: cva("flex w-9 shrink-0 flex-col items-center gap-1"),
+  doorColumn: cva("flex w-9 shrink-0 flex-col items-center gap-1"),
   badge: cva("flex min-h-6 w-full items-center justify-center rounded-md px-0.5 text-center font-mono-code text-xs font-bold leading-tight", {
     variants: {
       tone: {

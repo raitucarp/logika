@@ -2,9 +2,9 @@ import { map, max } from "lodash-es";
 import { SIGN_Y } from "./house";
 import { at, RISE, SINK, type Layout, type ScreenBox } from "./layout";
 import { serviceStacks, type Measure } from "./portrait-parts";
-import { SIZE, txt } from "./sprites";
+import { SIZE, otherText } from "./sprites";
 import { classOf } from "./text";
-import { HOUSE_CAP, type Labels, type Spec } from "./types";
+import { HOUSE_CAP, type Labels, type Specification } from "./types";
 
 /**
  * Shared pieces of both arrangements, in screen units: a house cell (sign on
@@ -15,49 +15,52 @@ import { HOUSE_CAP, type Labels, type Spec } from "./types";
 
 export const GAP = 0.12;
 export const ROW_GAP = 0.14;
-const YARD_D = 0.8;
+const YARD_DEPTH = 0.8;
 const YARD_STEP = 0.4;
 const QUEUE_STEP = 0.25;
 /** Screen height of a villager figure (feet to hat). */
 const BODY = 0.65;
 
 export interface Spot {
-  readonly sx: number;
-  readonly sy: number;
+  readonly screenX: number;
+  readonly screenY: number;
 }
 
-export function metricsOf(spec: Spec, labels: Labels, ui: number, measure: Measure, minCell: number) {
-  const { villagers, plots, gateCap, queue } = spec;
-  const nameH = txt(SIZE.name, ui);
-  const titleH = txt(SIZE.title, ui);
-  const nameW = max(map(villagers, (villager) => measure(villager, nameH))) ?? 1;
-  const signW = max(map([...map(villagers, (villager) => classOf(labels, villager)), labels.emptyHouse], (character) => measure(character, titleH))) ?? 1;
-  const stakeW = measure(String(plots), txt(SIZE.stake, ui));
-  const cell = Math.max(2 * nameW + GAP, stakeW + GAP + signW, minCell) + 0.2;
-  const per = Math.max(2, Math.floor((cell - 0.2 + GAP) / (nameW + GAP)));
+export function metricsOf(specification: Specification, labels: Labels, ui: number, measure: Measure, minCell: number) {
+  const { villagers, plots, gateCap, queue } = specification;
+  const nameHeight = otherText(SIZE.name, ui);
+  const titleHeight = otherText(SIZE.title, ui);
+  const measureVillager = (villager: string) => measure(villager, nameHeight);
+  const nameWidth = max(map(villagers, measureVillager)) ?? 1;
+  const readClass = (villager: string) => classOf(labels, villager);
+  const measureCharacter = (character: string) => measure(character, titleHeight);
+  const signWidth = max(map([...map(villagers, readClass), labels.emptyHouse], measureCharacter)) ?? 1;
+  const stakeWidth = measure(String(plots), otherText(SIZE.stake, ui));
+  const cell = Math.max(2 * nameWidth + GAP, stakeWidth + GAP + signWidth, minCell) + 0.2;
+  const per = Math.max(2, Math.floor((cell - 0.2 + GAP) / (nameWidth + GAP)));
   const yardRows = Math.ceil(HOUSE_CAP / per);
-  const pitch = nameH + 0.06;
-  const signTop = RISE * SIGN_Y + titleH / 2;
-  const tagRow = (r: number) => RISE * SIGN_Y - titleH / 2 - 0.06 - nameH / 2 - r * pitch;
-  const feet = (r: number) => -SINK * (YARD_D + r * YARD_STEP);
-  const cellBottom = Math.min(feet(yardRows - 1) - 0.05, tagRow(yardRows - 1) - nameH / 2);
+  const pitch = nameHeight + 0.06;
+  const signTop = RISE * SIGN_Y + titleHeight / 2;
+  const tagRow = (row: number) => RISE * SIGN_Y - titleHeight / 2 - 0.06 - nameHeight / 2 - row * pitch;
+  const feet = (row: number) => -SINK * (YARD_DEPTH + row * YARD_STEP);
+  const cellBottom = Math.min(feet(yardRows - 1) - 0.05, tagRow(yardRows - 1) - nameHeight / 2);
   const longest = max([gateCap ?? 0, queue ?? villagers.length, 1]) ?? 1;
-  return { nameH, nameW, stakeW, cell, per, pitch, signTop, tagRow, feet, cellBottom, longest };
+  return { nameHeight, nameWidth, stakeWidth, cell, per, pitch, signTop, tagRow, feet, cellBottom, longest };
 }
 
 export type Metrics = ReturnType<typeof metricsOf>;
 
 /** The gate queue: head at `x0` going `dir`, zigzagging over enough rows to fit `room` across, tags from `top` down. */
 export function queueOf(metrics: Metrics, x0: number, direction: number, room: number, top: number) {
-  const { longest, nameW, nameH, pitch } = metrics;
-  const rows = Math.max(2, Math.ceil(((longest - 1) * (nameW + GAP)) / Math.max(nameW, room - nameW)));
-  const step = (nameW + GAP) / rows;
-  const tag = (r: number) => top - nameH / 2 - r * pitch;
-  const front = tag(rows - 1) - nameH / 2 - BODY;
-  const feet = (r: number) => front + (rows - 1 - r) * QUEUE_STEP;
+  const { longest, nameWidth, nameHeight, pitch } = metrics;
+  const rows = Math.max(2, Math.ceil(((longest - 1) * (nameWidth + GAP)) / Math.max(nameWidth, room - nameWidth)));
+  const step = (nameWidth + GAP) / rows;
+  const tag = (row: number) => top - nameHeight / 2 - row * pitch;
+  const front = tag(rows - 1) - nameHeight / 2 - BODY;
+  const feet = (row: number) => front + (rows - 1 - row) * QUEUE_STEP;
   return {
-    spot: (k: number): Spot => ({ sx: x0 + direction * k * step, sy: feet(k % rows) }),
-    lift: (k: number) => (tag(k % rows) - feet(k % rows)) / RISE,
+    spot: (queueIndex: number): Spot => ({ screenX: x0 + direction * queueIndex * step, screenY: feet(queueIndex % rows) }),
+    lift: (queueIndex: number) => (tag(queueIndex % rows) - feet(queueIndex % rows)) / RISE,
     back: feet(0),
     front,
     bottom: front - 0.1,
@@ -78,52 +81,52 @@ export interface Plan {
 }
 
 /** Turns a plan of screen spots into the world layout, centred on the origin. */
-export function layoutOf(spec: Spec, metrics: Metrics, plan: Plan, stacks: ReturnType<typeof serviceStacks>): Layout {
+export function layoutOf(specification: Specification, metrics: Metrics, plan: Plan, stacks: ReturnType<typeof serviceStacks>): Layout {
   const { tags, plaque, props } = stacks;
-  const { per, nameW, feet, tagRow, stakeW, cell } = metrics;
+  const { per, nameWidth, feet, tagRow, stakeWidth, cell } = metrics;
   const { box, plot, queue, service, board, grid, isHill } = plan;
-  const cx = (box.sx0 + box.sx1) / 2;
-  const cy = (box.sy0 + box.sy1) / 2;
-  const depth = (sy: number) => -(sy - cy) / SINK;
-  const ground = ({ sx, sy }: Spot) => at(sx - cx, depth(sy));
-  const yard = (k: number, n: number) => {
-    const r = Math.floor(k / per);
-    const inRow = Math.min(per, n - r * per);
-    return { r, s: (k - r * per - (inRow - 1) / 2) * (nameW + GAP) };
+  const centerX = (box.screenX0 + box.screenX1) / 2;
+  const centerY = (box.screenY0 + box.screenY1) / 2;
+  const depth = (screenY: number) => -(screenY - centerY) / SINK;
+  const ground = ({ screenX, screenY }: Spot) => at(screenX - centerX, depth(screenY));
+  const yard = (villagerIndex: number, villagerCount: number) => {
+    const row = Math.floor(villagerIndex / per);
+    const inRow = Math.min(per, villagerCount - row * per);
+    return { row, streetOffset: (villagerIndex - row * per - (inRow - 1) / 2) * (nameWidth + GAP) };
   };
-  const half = (box.sx1 - box.sx0) / 2;
+  const half = (box.screenX1 - box.screenX0) / 2;
   return {
-    plots: spec.plots,
+    plots: specification.plots,
     plot: (index) => ground(plot(index)),
-    slot: (index, k, n) => {
-      const { r, s } = yard(k, n);
+    slot: (index, villagerIndex, villagerCount) => {
+      const { row, streetOffset } = yard(villagerIndex, villagerCount);
       const spot = plot(index);
-      return ground({ sx: spot.sx + s, sy: spot.sy + feet(r) });
+      return ground({ screenX: spot.screenX + streetOffset, screenY: spot.screenY + feet(row) });
     },
-    lift: (_i, k, n) => {
-      const { r } = yard(k, n);
-      return (tagRow(r) - feet(r)) / RISE;
+    lift: (_plotIndex, villagerIndex, villagerCount) => {
+      const { row } = yard(villagerIndex, villagerCount);
+      return (tagRow(row) - feet(row)) / RISE;
     },
-    queue: (k) => ground(queue.spot(k)),
+    queue: (queueIndex) => ground(queue.spot(queueIndex)),
     queueLift: queue.lift,
     gate: ground(service.gate),
     carpenter: ground(service.roof),
     messenger: ground(service.news),
     elder: ground(service.elder),
     board: ground(board),
-    signAt: at((stakeW + GAP) / 2, 0, SIGN_Y),
-    stakeAt: at(-cell / 2 + 0.15 + stakeW / 2, -0.4),
+    signAt: at((stakeWidth + GAP) / 2, 0, SIGN_Y),
+    stakeAt: at(-cell / 2 + 0.15 + stakeWidth / 2, -0.4),
     stakeY: (RISE * SIGN_Y - SINK * 0.4) / RISE,
     grid,
     tags,
     plaque,
     props,
-    s0: -half - 0.8,
-    s1: half + 0.8,
-    d0: depth(box.sy1) - 1.2,
-    d1: depth(queue.front) + 1.6,
+    streetStart: -half - 0.8,
+    streetEnd: half + 0.8,
+    depthStart: depth(box.screenY1) - 1.2,
+    depthEnd: depth(queue.front) + 1.6,
     lane: [depth(queue.back) - 0.7, depth(queue.front) + 0.7],
-    hill: isHill ? depth(plot(0).sy) : null,
-    box: { sx0: box.sx0 - cx, sx1: box.sx1 - cx, sy0: box.sy0 - cy, sy1: box.sy1 - cy },
+    hill: isHill ? depth(plot(0).screenY) : null,
+    box: { screenX0: box.screenX0 - centerX, screenX1: box.screenX1 - centerX, screenY0: box.screenY0 - centerY, screenY1: box.screenY1 - centerY },
   };
 }

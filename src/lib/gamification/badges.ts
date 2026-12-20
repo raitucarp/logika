@@ -19,7 +19,7 @@ import type { BadgeCategory, BadgeCategoryId, BadgeDefinition, Rarity, RawBadge 
 export * from "./badge-types";
 
 const { categories, rarities, fallbackImage: DEFAULT_FALLBACK_IMAGE } = meta;
-const BADGE_IMAGE_DIR = "/images/badges";
+const BADGE_IMAGE_DIRECTION = "/images/badges";
 
 // JSON strings widen to `string`; badge-meta.json holds only the ids these unions name.
 export const BADGE_CATEGORIES = categories as BadgeCategory[];
@@ -54,7 +54,7 @@ const badgeDefinitionOf =
     const { effort } = scope;
     const rarity = rarityFor(effort);
     const hidden = isHiddenInJson ?? false;
-    const image = `${BADGE_IMAGE_DIR}/${id}.webp`;
+    const image = `${BADGE_IMAGE_DIRECTION}/${id}.webp`;
     const fallbackImage = categoryFallbackImage ?? DEFAULT_FALLBACK_IMAGE;
     const check = (badgeContext: BadgeContext) => evaluateBadgeRule(rule, badgeContext);
     return { id, name, description, category, rarity, hidden, image, fallbackImage, scope, rule, check };

@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { makeTextSprite, pickable } from "../engine";
 import type { GamePalette } from "../engine";
 import { screenOffset } from "./frame";
-import type { CabinetSpec } from "./types";
+import type { CabinetSpecification } from "./types";
+import type { PlaqueMode, Row, Status } from "./plaque-types";
 
 /**
  * The words of one cabinet: its rule plate (name included), the live line
@@ -22,18 +23,8 @@ const PICKED = 1.15;
 /** World height that lifts a sprite's centre by half its screen height. */
 const HALF_UP = Math.sqrt(6) / 4;
 
-export type Status = "none" | "ok" | "bad";
-
 /** Height of the centre of a badge `h` high above its cabinet's base (before any lift). */
 export const badgeY = (height: number) => BADGE_FOOT + height * HALF_UP;
-
-/** A table row: text height, where the line starts (right of the plate's left edge, `lineDown` below it), its widest room. */
-export interface Row {
-  readonly height: number;
-  readonly lineAt: number;
-  readonly lineDown: number;
-  readonly lineMax: number;
-}
 
 const front = (sprite: THREE.Sprite, order: number) => {
   sprite.material.depthTest = false;
@@ -42,22 +33,15 @@ const front = (sprite: THREE.Sprite, order: number) => {
 };
 
 /** Scales a sprite of natural scale `base` to be `h` high (natural when `h` is 0), times `k`. */
-const sized = ({ scale }: THREE.Sprite, base: THREE.Vector3, height: number, k = 1) => scale.copy(base).multiplyScalar((height > 0 ? height / base.y : 1) * k);
+const sized = ({ scale }: THREE.Sprite, base: THREE.Vector3, height: number, factor = 1) => scale.copy(base).multiplyScalar((height > 0 ? height / base.y : 1) * factor);
 
-interface PlaqueMode {
-  row: Row | null;
-  badge: number;
-  lift: number;
-  isSelected: boolean;
-}
-
-export function makePlaque(spec: CabinetSpec, color: string, palette: GamePalette) {
+export function makePlaque(specification: CabinetSpecification, color: string, palette: GamePalette) {
   const { ink, paper, inkSoft, sage, soga, paperDeep } = palette;
-  const { rule, id, name } = spec;
+  const { rule, id, name } = specification;
   const isLocked = !rule;
   const group = new THREE.Group();
   const look = { color: ink, background: paper, border: color, size: SIGN_SIZE };
-  const sign = front(pickable(makeTextSprite(spec.sign, look), { sign: id }), 8);
+  const sign = front(pickable(makeTextSprite(specification.sign, look), { sign: id }), 8);
   const badge = front(pickable(makeTextSprite(name, look), { sign: id }), 8);
   badge.visible = false;
   group.add(sign);
@@ -67,11 +51,11 @@ export function makePlaque(spec: CabinetSpec, color: string, palette: GamePalett
   const line: { sprite: THREE.Sprite | null; text: string; status: Status; reserved: number } = { sprite: null, text: "", status: "none", reserved: 0 };
 
   const place = () => {
-    const k = mode.isSelected ? PICKED : 1;
+    const emphasis = mode.isSelected ? PICKED : 1;
     const { row } = mode;
     // In the table the plate keeps its size (it would grow into the line column); the badge grows instead.
-    sized(sign, base.sign, row?.height ?? 0, row ? 1 : k);
-    sized(badge, base.badge, mode.badge, k);
+    sized(sign, base.sign, row?.height ?? 0, row ? 1 : emphasis);
+    sized(badge, base.badge, mode.badge, emphasis);
     badge.position.y = badgeY(badge.scale.y) + mode.lift;
     badge.visible = mode.badge > 0;
     const { sprite } = line;

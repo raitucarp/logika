@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import type { GameEvent, IsoStage, Tweener } from "../engine";
+import type { GameEvent, IsometricStage, Tweener } from "../engine";
 import type { Scene } from "./lane";
 import type { Plan } from "./plan";
 
@@ -17,22 +17,22 @@ export interface Where {
 }
 
 /** A warehouse: either a roster sign {a, b} (`items`) or a set-builder sign (`where`). */
-export interface DepotSpec {
+export interface DepotSpecification {
   readonly items?: string[];
   readonly where?: Where;
   /** Sign text as written (required for set-builder signs). */
   readonly sign?: string;
 }
 
-export interface Spec {
+export interface Specification {
   /** Items that set-builder signs choose from. */
   readonly universe?: string[];
-  readonly depots: DepotSpec[];
+  readonly depots: DepotSpecification[];
   /** Crate contents exactly as written: order and repeats kept. */
   readonly crates: string[][];
   readonly lives: number;
   /** Seconds for the time star. */
-  readonly par: number;
+  readonly targetSeconds: number;
   /** Belt speed in tiles per second; 0 = calm queue that waits. */
   readonly belt: number;
   /** Seconds between arrivals on a moving belt. */
@@ -76,7 +76,7 @@ export interface Labels extends Record<string, string> {
 
 export interface Depot {
   readonly index: number;
-  readonly spec: DepotSpec;
+  readonly specification: DepotSpecification;
   /** Canonical extension: sorted, without repeats. */
   readonly set: string[];
   readonly sign: string;
@@ -114,9 +114,9 @@ export interface PlayState {
 }
 
 export interface World {
-  readonly stage: IsoStage;
-  readonly tw: Tweener;
-  readonly spec: Spec;
+  readonly stage: IsometricStage;
+  readonly tween: Tweener;
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly emit: (event: GameEvent) => void;
   readonly depots: Depot[];

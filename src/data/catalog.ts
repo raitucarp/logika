@@ -31,11 +31,15 @@ export const OPENLOGIC_PARTS: PartNode[] = partsData as PartNode[];
 export const PATHWAY_GROUPS: PathwayGroup[] = pathwaysData as PathwayGroup[];
 export const SEA_ROUTES: [string, string][] = mapRoutesData as [string, string][];
 
-const sectionsOfPart = ({ chapters }: PartNode) => flatMap(chapters, ({ sections }) => sections);
+const sectionsOfPart = ({ chapters }: PartNode) => {
+  const readSections = ({ sections }: ChapterNode) => sections;
+  return flatMap(chapters, readSections);
+};
 
 export function getLiveSections(): SectionNode[] {
   const allSections = flatMap(OPENLOGIC_PARTS, sectionsOfPart);
-  return allSections.filter(({ status }) => status === "live");
+  const isLive = ({ status }: SectionNode) => status === "live";
+  return allSections.filter(isLive);
 }
 
 export interface DropdownSection {
@@ -45,15 +49,19 @@ export interface DropdownSection {
 }
 
 export function getAllSectionsForDropdown(): DropdownSection[] {
-  return flatMap(OPENLOGIC_PARTS, ({ title: partTitle, chapters }) =>
-    flatMap(chapters, ({ title: chapterTitle, sections }) =>
-      sections.map((section) => ({ partTitle, chapterTitle, section }))
-    )
-  );
+  const listPartSections = ({ title: partTitle, chapters }: PartNode) => {
+    const listChapterSections = ({ title: chapterTitle, sections }: ChapterNode) => {
+      const createDropdownItem = (section: SectionNode) => ({ partTitle, chapterTitle, section });
+      return sections.map(createDropdownItem);
+    };
+    return flatMap(chapters, listChapterSections);
+  };
+  return flatMap(OPENLOGIC_PARTS, listPartSections);
 }
 
 export function getPartBySlug(slug: string): PartNode | undefined {
-  return OPENLOGIC_PARTS.find(({ slug: partSlug }) => partSlug === slug);
+  const isPartSlugOfSlug = ({ slug: partSlug }: PartNode) => partSlug === slug;
+  return OPENLOGIC_PARTS.find(isPartSlugOfSlug);
 }
 
 export interface FoundSection {
@@ -62,33 +70,41 @@ export interface FoundSection {
   section: SectionNode;
 }
 
-export function getSectionBySlugs(partSlug: string, chapterSlug: string, sectionSlug: string): FoundSection | undefined {
+export function getSectionBySlugs(
+  partSlug: string,
+  chapterSlug: string,
+  sectionSlug: string
+): FoundSection | undefined {
   const part = getPartBySlug(partSlug);
   if (!part) return undefined;
-  const chapter = part.chapters.find(({ slug }) => slug === chapterSlug);
+  const isChapterSlug = ({ slug }: ChapterNode) => slug === chapterSlug;
+  const chapter = part.chapters.find(isChapterSlug);
   if (!chapter) return undefined;
-  const section = chapter.sections.find(({ slug }) => slug === sectionSlug);
+  const isSectionSlug = ({ slug }: SectionNode) => slug === sectionSlug;
+  const section = chapter.sections.find(isSectionSlug);
   if (!section) return undefined;
   return { part, chapter, section };
 }
 
 export function getFormatBySlug(slug: string): FormatDefinition | undefined {
-  return FORMAT_SEQUENCE.find(({ slug: formatSlug }) => formatSlug === slug);
+  const isFormatSlugOfSlug = ({ slug: formatSlug }: FormatDefinition) => formatSlug === slug;
+  return FORMAT_SEQUENCE.find(isFormatSlugOfSlug);
 }
 
 export interface AdjacentFormats {
-  prev: FormatDefinition | null;
+  previous: FormatDefinition | null;
   next: FormatDefinition | null;
 }
 
 /** The formats before and after this one in reading order; null past either end or for an unknown slug. */
 export function getAdjacentFormats(slug: FormatSlug): AdjacentFormats {
-  const formatIndex = FORMAT_SEQUENCE.findIndex(({ slug: formatSlug }) => formatSlug === slug);
+  const isFormatSlugOfSlug = ({ slug: formatSlug }: FormatDefinition) => formatSlug === slug;
+  const formatIndex = FORMAT_SEQUENCE.findIndex(isFormatSlugOfSlug);
   const isKnown = formatIndex >= 0;
   const hasPrevious = formatIndex > 0;
   const hasNext = isKnown && formatIndex < FORMAT_SEQUENCE.length - 1;
   return {
-    prev: hasPrevious ? FORMAT_SEQUENCE[formatIndex - 1] : null,
+    previous: hasPrevious ? FORMAT_SEQUENCE[formatIndex - 1] : null,
     next: hasNext ? FORMAT_SEQUENCE[formatIndex + 1] : null,
   };
 }

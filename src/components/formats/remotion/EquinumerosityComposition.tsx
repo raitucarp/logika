@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { FregeScene } from "./equ-scene-frege";
-import { RelationScene } from "./equ-scene-relation";
-import { EndlessScene } from "./equ-scene-endless";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { FregeScene } from "./equinumerosity-scene-frege";
+import { RelationScene } from "./equinumerosity-scene-relation";
+import { EndlessScene } from "./equinumerosity-scene-endless";
 
 const PALETTE: StagePalette = { background: "#1f1610", elevated: "#33251a" };
 const ACTS = [FregeScene, RelationScene, EndlessScene] as const;
@@ -16,5 +16,5 @@ const ACTS = [FregeScene, RelationScene, EndlessScene] as const;
  * endless rows pair ℕ with the even places and ℤ⁺ with the two-way lane ℤ.
  */
 export function EquinumerosityComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

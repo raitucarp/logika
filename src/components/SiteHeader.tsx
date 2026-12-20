@@ -6,31 +6,37 @@ import { gamificationAtom, settingsDrawerOpenAtom, themeSettingsAtom, type Color
 import { getRankForXp } from "@/lib/gamification";
 import { container } from "@/components/ui/recipes";
 import { trackAppearance } from "@/lib/analytics/activity";
-import { cn } from "@/lib/utils";
-import { siteHeader as s } from "./SiteHeader.styles";
+import { joinClassNames } from "@/lib/class-names";
+import { siteHeader as siteHeaderStyles } from "./SiteHeader.styles";
 import { TopicJumpDropdown } from "./header/TopicJumpDropdown";
-import { MobileNavDrawer } from "./header/MobileNavDrawer";
+import { MobileNavigationDrawer } from "./header/MobileNavigationDrawer";
 import { AppearanceDrawer } from "./header/AppearanceDrawer";
 import { AppearanceButton, MobileMenuButton, ModeToggle } from "./header/HeaderControls";
-import { BrandLink, HeaderNavLinks, HeaderStats } from "./header/HeaderParts";
+import { BrandLink, HeaderNavigationLinks, HeaderStatistics } from "./header/HeaderParts";
+import type { ThemeSettings } from "@/store/atoms";
 
-const BAR_CLASS_NAME = cn(container(), s.bar());
+const BAR_CLASS_NAME = joinClassNames(container(), siteHeaderStyles.bar());
 
 const otherModeOf = (mode: ColorMode): ColorMode => (mode === "light" ? "dark" : "light");
 
 /** Escape closes whatever the header has open: the appearance drawer, the topic menu, the mobile menu. */
-function useEscapeClosesAll(isAnythingOpen: boolean, closeAll: () => void) {
-  useEffect(() => {
+function useEscapeClosesAll(isAnythingOpen: boolean, closeAll: VoidFunction) {
+  const closeOnEscape = () => {
     if (!isAnythingOpen) return;
     const handleKeyDown = ({ key }: KeyboardEvent) => {
       if (key === "Escape") closeAll();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isAnythingOpen, closeAll]);
+  };
+  useEffect(closeOnEscape, [isAnythingOpen, closeAll]);
 }
 
-export function SiteHeader({ currentSectionId }: { readonly currentSectionId?: string }) {
+interface SiteHeaderProps {
+  readonly currentSectionId?: string;
+}
+
+export function SiteHeader({ currentSectionId }: SiteHeaderProps) {
   const [theme, setTheme] = useAtom(themeSettingsAtom);
   const [{ totalXp, streakDays }] = useAtom(gamificationAtom);
   const [isDrawerOpen, setDrawerOpen] = useAtom(settingsDrawerOpenAtom);
@@ -51,32 +57,33 @@ export function SiteHeader({ currentSectionId }: { readonly currentSectionId?: s
   const toggleMode = () => {
     const mode = otherModeOf(theme.mode);
     trackAppearance({ mode });
-    setTheme((currentTheme) => ({ ...currentTheme, mode }));
+    const updateMode = (currentTheme: ThemeSettings) => ({ ...currentTheme, mode });
+    setTheme(updateMode);
   };
 
   return (
     <>
-      <header className={s.root()}>
+      <header className={siteHeaderStyles.root()}>
         <div className={BAR_CLASS_NAME}>
-          <div className={s.cluster()}>
+          <div className={siteHeaderStyles.cluster()}>
             <MobileMenuButton onPress={openMobileMenu} />
             <BrandLink />
           </div>
 
-          <nav className={s.nav()}>
-            <HeaderNavLinks />
+          <nav className={siteHeaderStyles.nav()}>
+            <HeaderNavigationLinks />
             <TopicJumpDropdown open={isDropdownOpen} setOpen={setDropdownOpen} currentSectionId={currentSectionId} />
           </nav>
 
-          <div className={s.cluster()}>
-            <HeaderStats rankTitle={currentRank.title} totalXp={totalXp} streakDays={streakDays} />
+          <div className={siteHeaderStyles.cluster()}>
+            <HeaderStatistics rankTitle={currentRank.title} totalXp={totalXp} streakDays={streakDays} />
             <ModeToggle mode={theme.mode} onPress={toggleMode} />
             <AppearanceButton onPress={openDrawer} />
           </div>
         </div>
       </header>
 
-      <MobileNavDrawer open={isMobileMenuOpen} onClose={closeMobileMenu} />
+      <MobileNavigationDrawer open={isMobileMenuOpen} onClose={closeMobileMenu} />
       <AppearanceDrawer />
     </>
   );

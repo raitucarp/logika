@@ -18,7 +18,11 @@ const CLASS_NAMES = {
   intro: text({ size: "base", className: "mt-3 max-w-3xl" }),
 } as const;
 
-const LabsHeader = ({ topic: { title, interactive } }: { readonly topic: TopicContent }) => (
+interface LabsHeaderProps {
+  readonly topic: TopicContent;
+}
+
+const LabsHeader = ({ topic: { title, interactive } }: LabsHeaderProps) => (
   <header className={CLASS_NAMES.header}>
     <span className={CLASS_NAMES.eyebrow}>
       <Gamepad2 className={ICON_SIZES.md} /> {ui.eyebrow}
@@ -32,7 +36,7 @@ const LabsHeader = ({ topic: { title, interactive } }: { readonly topic: TopicCo
   </header>
 );
 
-export function InteractiveLabFormat({ topic }: { readonly topic: TopicContent }) {
+export function InteractiveLabFormat({ topic }: LabsHeaderProps) {
   const { slug, interactive } = topic;
   const topicLabs = getTopicModule(slug)?.Labs;
   const labs = topicLabs ? createElement(topicLabs, { interactive }) : null;

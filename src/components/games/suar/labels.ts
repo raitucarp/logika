@@ -24,6 +24,6 @@ type NoteKeys =
   | "noteBoat" | "noteBoatReverse" | "noteBoatSailing" | "noteDial" | "noteDialReverse";
 
 /** Shared wording. */
-type MiscKeys = "listJoin" | "none" | "winNote" | "loseAground";
+type MiscellaneousKeys = "listJoin" | "none" | "winNote" | "loseAground";
 
-export type Labels = Record<HudKeys | SignKeys | PhaseKeys | RightKeys | WhyKeys | NoteKeys | MiscKeys, string>;
+export type Labels = Record<HudKeys | SignKeys | PhaseKeys | RightKeys | WhyKeys | NoteKeys | MiscellaneousKeys, string>;

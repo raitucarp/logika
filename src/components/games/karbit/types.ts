@@ -13,8 +13,8 @@ export type { Labels, SourceWords } from "./labels";
  */
 export type Rule =
   | { readonly kind: "daftar"; readonly items: number[] }
-  | { readonly kind: "kelipatan"; readonly k: number; readonly r?: number }
-  | { readonly kind: "mulai"; readonly k: number }
+  | { readonly kind: "kelipatan"; readonly divisor: number; readonly remainder?: number }
+  | { readonly kind: "mulai"; readonly lowerBound: number }
   | { readonly kind: "semua" }
   | { readonly kind: "kosong" }
   | { readonly kind: "kuadrat" }
@@ -86,24 +86,24 @@ export interface DaftarStep {
   /** Row head template, e.g. "Z{i}" (i becomes a subscript). */
   readonly head: string;
   /** Head of the diagonal row, e.g. "Z̄". */
-  readonly diagHead: string;
+  readonly diagonalHead: string;
   /** The diagonal volley in large type. */
-  readonly diagLabel: string;
+  readonly diagonalLabel: string;
   readonly rows: ListRow[];
   readonly fire: boolean;
   readonly call?: string;
-  readonly diagCall?: string;
+  readonly diagonalCall?: string;
 }
 
 export type Step = SalvoStep | TimbangStep | DaftarStep;
 
-export interface Spec {
+export interface Specification {
   /** Cannons in the visible row (the row goes on without end). */
   readonly cannons: number;
   /** Number of the first cannon: 1 for ℤ⁺, 0 for ℕ. */
   readonly start?: 0 | 1;
   /** Beats per minute of Iman's walk (slow mode walks slower). */
-  readonly bpm: number;
+  readonly beatsPerMinute: number;
   /** Carbide in the drum: every mistake burns one; the level is lost at zero. */
   readonly karbit: number;
   /** Most blemishes for three and for two stars. */

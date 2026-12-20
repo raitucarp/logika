@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { times } from "lodash-es";
 import { makeRisoMaterial, shadowed } from "../engine";
 import { addAll } from "@/lib/three-add";
+import type { StepDirection } from "../engine/types";
 
 /**
  * The load on a raft's front deck: pempek kapal selam saved (the left half)
@@ -14,21 +15,21 @@ const MAX = 8;
 const PEMPEK = "#c9934a";
 const BON = "#f3ead8";
 
-function spot(index: number, side: -1 | 1) {
-  const col = index % 4;
+function spot(index: number, side: StepDirection) {
+  const column = index % 4;
   const row = Math.floor(index / 4);
-  return { x: side * (0.14 + col * 0.18), z: 0.2 + row * 0.24 };
+  return { x: side * (0.14 + column * 0.18), z: 0.2 + row * 0.24 };
 }
 
 export function makeCargo() {
   const group = new THREE.Group();
-  const pempekGeo = new THREE.SphereGeometry(0.08, 12, 8);
-  pempekGeo.scale(1, 0.75, 1.6);
-  const bonGeo = new THREE.BoxGeometry(0.13, 0.03, 0.18);
-  const pempekMat = makeRisoMaterial({ color: PEMPEK, halftone: 0.35 });
-  const bonMat = makeRisoMaterial({ color: BON, halftone: 0.25, ink: "#b83b2a" });
-  const make = (geometry: THREE.BufferGeometry, material: THREE.Material, side: -1 | 1) =>
-    times(MAX, (index) => {
+  const pempekGeometry = new THREE.SphereGeometry(0.08, 12, 8);
+  pempekGeometry.scale(1, 0.75, 1.6);
+  const bonGeometry = new THREE.BoxGeometry(0.13, 0.03, 0.18);
+  const pempekMaterial = makeRisoMaterial({ color: PEMPEK, halftone: 0.35 });
+  const bonMaterial = makeRisoMaterial({ color: BON, halftone: 0.25, ink: "#b83b2a" });
+  const make = (geometry: THREE.BufferGeometry, material: THREE.Material, side: StepDirection) => {
+    const createMesh = (index: number) => {
       const mesh = shadowed(new THREE.Mesh(geometry, material));
       const at = spot(index, side);
       mesh.position.set(at.x, 0.24, at.z);
@@ -37,24 +38,32 @@ export function makeCargo() {
       mesh.userData.goal = 0;
       mesh.userData.noFrame = true;
       return mesh;
-    });
-  const pempek = make(pempekGeo, pempekMat, -1);
-  const bons = make(bonGeo, bonMat, 1);
+    };
+    return times(MAX, createMesh);
+  };
+  const pempek = make(pempekGeometry, pempekMaterial, -1);
+  const bons = make(bonGeometry, bonMaterial, 1);
   addAll(group, ...pempek, ...bons);
 
   /** Show `a` pempek and `b` bon slips (each capped at eight); `shown` false hides the load. */
-  const set = (a: number, b: number, isShown: boolean) => {
-    pempek.forEach(({ userData }, index) => (userData.goal = isShown && index < a ? 1 : 0));
-    bons.forEach(({ userData }, index) => (userData.goal = isShown && index < b ? 1 : 0));
+  const set = (first: number, second: number, isShown: boolean) => {
+    const setPempekGoal = ({ userData }: THREE.Mesh<THREE.BufferGeometry, THREE.Material>, index: number) =>
+      (userData.goal = isShown && index < first ? 1 : 0);
+    pempek.forEach(setPempekGoal);
+    const setBonGoal = ({ userData }: THREE.Mesh<THREE.BufferGeometry, THREE.Material>, index: number) =>
+      (userData.goal = isShown && index < second ? 1 : 0);
+    bons.forEach(setBonGoal);
   };
 
-  const tick = (deltaSeconds: number) =>
-    [...pempek, ...bons].forEach((mesh) => {
+  const tick = (deltaSeconds: number) => {
+    const growCargoMesh = (mesh: THREE.Mesh<THREE.BufferGeometry, THREE.Material>) => {
       const { scale, userData } = mesh;
-      const s = scale.x + (userData.goal - scale.x) * (1 - Math.exp(-deltaSeconds * 10));
-      scale.setScalar(Math.max(0.001, s));
-      mesh.visible = s > 0.02;
-    });
+      const nextScale = scale.x + (userData.goal - scale.x) * (1 - Math.exp(-deltaSeconds * 10));
+      scale.setScalar(Math.max(0.001, nextScale));
+      mesh.visible = nextScale > 0.02;
+    };
+    return [...pempek, ...bons].forEach(growCargoMesh);
+  };
 
   return { group, set, tick };
 }

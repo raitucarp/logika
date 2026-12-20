@@ -8,12 +8,12 @@ import { GROUND_TOP } from "./layout";
  * The packed-earth yard under the loom and the panels (`spots`: ground points
  * under the planks), with a rinsing stream along its front-left edge.
  */
-export function buildYard(n: number, palette: GamePalette, spots: THREE.Vector3[]) {
+export function buildYard(memberCount: number, palette: GamePalette, spots: THREE.Vector3[]) {
   const { nila, water } = palette;
   const group = new THREE.Group();
-  const xs = [-1.6, n + 0.2, ...map(spots, "x")];
-  const zs = [-1.6, n + 0.2, ...map(spots, "z")];
-  const [x0, x1, z0, z1] = [(min(xs) ?? 0) - 0.9, (max(xs) ?? n) + 0.9, (min(zs) ?? 0) - 0.9, (max(zs) ?? n) + 0.9];
+  const xValues = [-1.6, memberCount + 0.2, ...map(spots, "x")];
+  const zValues = [-1.6, memberCount + 0.2, ...map(spots, "z")];
+  const [x0, x1, z0, z1] = [(min(xValues) ?? 0) - 0.9, (max(xValues) ?? memberCount) + 0.9, (min(zValues) ?? 0) - 0.9, (max(zValues) ?? memberCount) + 0.9];
 
   const ground = makeBlock(x1 - x0, 0.5, z1 - z0, { color: "#d8c49a", halftone: 0.35 }, 0.25);
   ground.position.set((x0 + x1) / 2, GROUND_TOP - 0.5, (z0 + z1) / 2);

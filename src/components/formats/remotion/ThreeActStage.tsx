@@ -2,14 +2,14 @@
 
 import React, { createElement, type ComponentType, type CSSProperties } from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import type { CssVarStyle } from "@/lib/css-vars";
+import type { CssVariableStyle } from "@/lib/css-variables";
 import { RichMathText } from "@/components/RichMathText";
 import { StageBackdropSvg } from "./StageBackdropSvg";
 import { StageHeader, pickScene, type CompositionProps } from "./StageHeader";
-import { DARK_STAGE, FRAMES_PER_ACT, actNumberAt, type ActProps } from "./stage-kit";
+import { DARK_STAGE, FRAMES_PER_ACTION, actionNumberAt, type ActionProps } from "./stage-kit";
 
 const HEADING_STYLE: CSSProperties = { fontSize: 19, color: "#EBC163" };
-const ACT_STYLE: CSSProperties = { width: "100%", flex: 1, minHeight: 0 };
+const ACTION_STYLE: CSSProperties = { width: "100%", flex: 1, minHeight: 0 };
 
 /** The colours that set one topic's stage apart; those left out keep the shared look. */
 export interface StagePalette {
@@ -22,9 +22,9 @@ export interface StagePalette {
   readonly caption?: string;
 }
 
-interface ThreeActStageProps extends CompositionProps {
+interface ThreeActionStageProps extends CompositionProps {
   readonly palette: StagePalette;
-  readonly acts: readonly [ComponentType<ActProps>, ComponentType<ActProps>, ComponentType<ActProps>];
+  readonly acts: readonly [ComponentType<ActionProps>, ComponentType<ActionProps>, ComponentType<ActionProps>];
 }
 
 const stageStyleOf = ({ background, ink = "#F6F0E4" }: StagePalette): CSSProperties => ({
@@ -37,7 +37,7 @@ const stageStyleOf = ({ background, ink = "#F6F0E4" }: StagePalette): CSSPropert
   justifyContent: "space-between",
 });
 
-const actAreaStyleOf = ({ elevated = "#13202e" }: StagePalette): CssVarStyle => ({
+const actionAreaStyleOf = ({ elevated = "#13202e" }: StagePalette): CssVariableStyle => ({
   position: "relative",
   flex: 1,
   display: "flex",
@@ -50,7 +50,11 @@ const actAreaStyleOf = ({ elevated = "#13202e" }: StagePalette): CssVarStyle => 
   "--border-hairline": "rgba(148,163,184,0.22)",
 });
 
-function ActHeading({ heading }: { readonly heading?: string }) {
+interface ActionHeadingProps {
+  readonly heading?: string;
+}
+
+function ActionHeading({ heading }: ActionHeadingProps) {
   if (!heading) return null;
   return (
     <div style={HEADING_STYLE}>
@@ -60,21 +64,21 @@ function ActHeading({ heading }: { readonly heading?: string }) {
 }
 
 /** A three-act animation (330 frames): header, the act's heading, the act itself, and its caption. */
-export function ThreeActStage({ scenes, sceneLabels, stageLabels = {}, palette, acts }: ThreeActStageProps) {
+export function ThreeActionStage({ scenes, sceneLabels, stageLabels = {}, palette, acts }: ThreeActionStageProps) {
   const frame = useCurrentFrame();
-  const actIdx = actNumberAt(frame) - 1;
-  const { badge, formulaTag, heading, caption } = pickScene(scenes, sceneLabels, actIdx);
+  const actionIndex = actionNumberAt(frame) - 1;
+  const { badge, formulaTag, heading, caption } = pickScene(scenes, sceneLabels, actionIndex);
   const { tag = "#49B6C6", tagBorder = "rgba(73,182,198,0.3)", caption: captionColor = "rgba(246,240,228,0.9)" } = palette;
   const captionStyle: CSSProperties = { fontSize: 18, textAlign: "center", color: captionColor };
-  const act = createElement(acts[actIdx], { frame: frame - actIdx * FRAMES_PER_ACT, t: stageLabels });
+  const action = createElement(acts[actionIndex], { frame: frame - actionIndex * FRAMES_PER_ACTION, labels: stageLabels });
 
   return (
     <AbsoluteFill style={stageStyleOf(palette)}>
       <StageBackdropSvg />
       <StageHeader badge={badge} formulaTag={formulaTag} badgeColor={palette.badge} tagColor={tag} tagBorder={tagBorder} />
-      <div className={DARK_STAGE} style={actAreaStyleOf(palette)}>
-        <ActHeading heading={heading} />
-        <div style={ACT_STYLE}>{act}</div>
+      <div className={DARK_STAGE} style={actionAreaStyleOf(palette)}>
+        <ActionHeading heading={heading} />
+        <div style={ACTION_STYLE}>{action}</div>
         <div style={captionStyle}>
           <RichMathText text={caption} />
         </div>

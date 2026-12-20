@@ -2,7 +2,7 @@ import { ceil, compact, some } from "lodash-es";
 import type { HudItem } from "../engine";
 import type { BasketId } from "./crate";
 import { nameOf } from "./text";
-import type { Labels, Spec, Station } from "./types";
+import type { Labels, Specification, Station } from "./types";
 
 /** What a pointer or the keyboard cursor can point at. */
 export interface Target {
@@ -38,7 +38,7 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export const createState = ({ trust }: Spec): SessionState => ({
+export const createState = ({ trust }: Specification): SessionState => ({
   task: 0,
   trust,
   mistakes: 0,
@@ -67,17 +67,17 @@ export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
   target.gong === otherTarget.gong &&
   target.grand === otherTarget.grand;
 
-export const timeLeft = ({ seconds }: Spec, { elapsed }: SessionState) => Math.max(0, ceil(seconds - elapsed));
+export const timeLeft = ({ seconds }: Specification, { elapsed }: SessionState) => Math.max(0, ceil(seconds - elapsed));
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudTask, hudTrust, hudTime, seconds, hudHolding, none } = labels;
-  const { tasks } = spec;
-  const left = timeLeft(spec, state);
+  const { tasks } = specification;
+  const left = timeLeft(specification, state);
   const hasPacks = some(tasks, { kind: "pack" });
   return compact<HudItem>([
     { label: hudTask, value: `${Math.min(state.task + 1, tasks.length)}/${tasks.length}` },
-    { label: hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
+    { label: hudTrust, value: `${state.trust}/${specification.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
     { label: hudTime, value: `${left} ${seconds}`, tone: left <= 20 ? "warn" : "default" },
-    hasPacks ? { label: hudHolding, value: state.holding ? nameOf(spec, state.holding) : none } : null,
+    hasPacks ? { label: hudHolding, value: state.holding ? nameOf(specification, state.holding) : none } : null,
   ]);
 }

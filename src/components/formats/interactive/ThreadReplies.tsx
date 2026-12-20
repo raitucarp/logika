@@ -3,13 +3,13 @@ import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
 import { text } from "@/components/ui/recipes";
 import { NotionistAvatar } from "./NotionistAvatar";
-import { thread as s } from "./ThreadFormat.styles";
+import { thread as threadStyles } from "./ThreadFormat.styles";
 
 const { replyingPrefix } = formatsUi.thread;
 const REPLY_CONNECTOR_SIZE = "reply";
 const CLASS_NAMES = {
-  row: s.row({ reply: true }),
-  avatarCol: "flex flex-col items-center",
+  row: threadStyles.row({ reply: true }),
+  avatarColumn: "flex flex-col items-center",
   body: "min-w-0 flex-1 pb-2",
   byline: "flex flex-wrap items-center gap-x-2 text-xs",
   name: "font-bold",
@@ -36,11 +36,15 @@ interface ThreadConnectorProps {
 /** The line down to the next post or reply, when there is one. */
 export function ThreadConnector({ isShown, size }: ThreadConnectorProps) {
   if (!isShown) return null;
-  return <span className={s.connector({ size })} />;
+  return <span className={threadStyles.connector({ size })} />;
+}
+
+interface ReplyBylineProps {
+  readonly reply: FlatReply;
 }
 
 /** Who replied, when, and to whom. */
-const ReplyByline = ({ reply: { handle, displayName, time, replyingTo } }: { readonly reply: FlatReply }) => (
+const ReplyByline = ({ reply: { handle, displayName, time, replyingTo } }: ReplyBylineProps) => (
   <>
     <div className={CLASS_NAMES.byline}>
       <span className={CLASS_NAMES.name}>{displayName}</span>
@@ -63,7 +67,7 @@ function ReplyRow({ reply, hasNext }: ReplyRowProps) {
   const { handle, displayName, text: replyText } = reply;
   return (
     <div className={CLASS_NAMES.row}>
-      <div className={CLASS_NAMES.avatarCol}>
+      <div className={CLASS_NAMES.avatarColumn}>
         <NotionistAvatar seed={handle} alt={displayName} />
         <ThreadConnector isShown={hasNext} size={REPLY_CONNECTOR_SIZE} />
       </div>
@@ -77,11 +81,16 @@ function ReplyRow({ reply, hasNext }: ReplyRowProps) {
   );
 }
 
+interface ThreadRepliesProps {
+  readonly replies: readonly FlatReply[];
+}
+
 /** The replies under one post, joined by a line. */
-export function ThreadReplies({ replies }: { readonly replies: readonly FlatReply[] }) {
-  const replyRows = replies.map((reply, replyIndex) => {
+export function ThreadReplies({ replies }: ThreadRepliesProps) {
+  const renderReplyRow = (reply: FlatReply, replyIndex: number) => {
     const hasNext = replyIndex < replies.length - 1;
     return <ReplyRow key={replyIndex} reply={reply} hasNext={hasNext} />;
-  });
+  };
+  const replyRows = replies.map(renderReplyRow);
   return <>{replyRows}</>;
 }

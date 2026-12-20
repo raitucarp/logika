@@ -9,16 +9,16 @@ export type { Labels } from "./labels";
 export type Slip = readonly [number, number];
 
 /** One step of Wahyu on the floor: a change of masuk and of keluar, each −1, 0 or 1. */
-export type Dir = readonly [number, number];
+export type Direction = readonly [number, number];
 
 /** A crate in the hall at the start: its slip is where it stands. */
-export interface CrateSpec {
+export interface CrateSpecification {
   readonly id: string;
   readonly at: Slip;
 }
 
 /** A device on the floor: a crate pushed into it is multiplied by `by` and lands at the product. */
-export interface MachineSpec {
+export interface MachineSpecification {
   readonly at: Slip;
   readonly by: Slip;
 }
@@ -30,27 +30,27 @@ export interface MachineSpec {
  */
 export type Goal = "pads" | "quay";
 
-export interface Spec {
+export interface Specification {
   /** The visible window of the hall: masuk 0…cols−1, keluar 0…rows−1 (the hall goes on beyond). */
-  readonly cols: number;
+  readonly columns: number;
   readonly rows: number;
   /** Where Wahyu starts (−1 means the quay walkway, outside the slips). */
   readonly wahyu: Slip;
-  readonly crates: CrateSpec[];
+  readonly crates: CrateSpecification[];
   /** Stall pads on the floor. */
   readonly pads?: Slip[];
   /** Stalls far beyond the window, each at the end of its own diagonal aisle. */
   readonly far?: Slip[];
   /** Hall pillars: nobody stands or pushes there. */
   readonly pillars?: Slip[];
-  readonly machines?: MachineSpec[];
+  readonly machines?: MachineSpecification[];
   /** Crates of the natural-number shed: bare numbers waiting to be written as slips. */
   readonly shed?: number[];
   /** Pushing a crate into another adds the two slips. */
   readonly merge?: boolean;
   readonly goal: Goal;
   /** Moves for the efficiency star (the solver's fewest at the fewest corrections, plus slack). */
-  readonly par: number;
+  readonly targetMoves: number;
   /** The auction bell: more moves than this and the level is lost. */
   readonly limit: number;
   /** Mbah Sumi's patience: each mistake costs one. */

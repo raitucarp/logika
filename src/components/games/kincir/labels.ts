@@ -23,6 +23,6 @@ type WhyKeys =
   | "refuseWrong" | "wrongOption" | "wrongSame" | "wrongDiff";
 
 /** Shared wording. */
-type MiscKeys = "listJoin" | "none" | "cardIntro" | "winNote" | "losePatience" | "loseTime";
+type MiscellaneousKeys = "listJoin" | "none" | "cardIntro" | "winNote" | "losePatience" | "loseTime";
 
-export type Labels = Record<HudKeys | SignKeys | BuildKeys | ProbeKeys | NoteKeys | WhyKeys | MiscKeys, string>;
+export type Labels = Record<HudKeys | SignKeys | BuildKeys | ProbeKeys | NoteKeys | WhyKeys | MiscellaneousKeys, string>;

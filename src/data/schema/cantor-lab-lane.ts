@@ -1,8 +1,8 @@
 /** Lab 3 of "teorema-cantor": the kampung lane in 3D, where Bang Jali carries the list nobody holds from door to door. */
 
-import type { CntListPreset } from "./cantor-lab";
+import type { CountListPreset } from "./cantor-lab";
 
-export interface CntLaneConfig {
+export interface CountLaneConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -10,7 +10,7 @@ export interface CntLaneConfig {
   /** How many houses stand along the lane (3 … 5). */
   count: number;
   presetsLabel: string;
-  presets: CntListPreset[];
+  presets: CountListPreset[];
   /** Slot `{{x}}`: label over the chips that edit the list of the picked house. */
   editLabel: string;
   pickHint: string;

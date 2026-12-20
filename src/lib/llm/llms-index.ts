@@ -26,11 +26,12 @@ const NOT_FOUND_STATUS = 404;
 
 /** Live topics that have written content, in catalog order. */
 function liveTopics(): LiveTopic[] {
-  return getLiveSections().flatMap((section) => {
+  const createLiveTopic = (section: SectionNode) => {
     const { slug } = section;
     const topic = getTopicContentBySlug(slug);
     return topic ? [{ section, topic }] : [];
-  });
+  };
+  return getLiveSections().flatMap(createLiveTopic);
 }
 
 const topicLinkLine = ({ section }: LiveTopic) => {
@@ -49,7 +50,7 @@ const pageLinkLine = ({ label, path, note }: LlmsPage) => {
 const topicMarkdownOf = ({ section, topic }: LiveTopic) => topicToMarkdown(section, topic);
 
 /** /llms.txt following the llmstxt.org format (H1, summary, Base URL, H2 link lists). */
-export function buildLlmsTxt(): string {
+export function buildLlmsText(): string {
   const baseUrl = absoluteUrl(HOME_PATH);
   const fullTextUrl = absoluteUrl(FULL_TEXT_PATH);
   const topicLinks = liveTopics().map(topicLinkLine);
@@ -76,7 +77,7 @@ export function buildLlmsTxt(): string {
 }
 
 /** /llms-full.txt — every topic's Markdown in one file. */
-export function buildLlmsFullTxt(): string {
+export function buildLlmsFullText(): string {
   const header = `# ${siteName}\n\n> ${summary}\n\n${details}\n`;
   const topicMarkdowns = liveTopics().map(topicMarkdownOf);
   const fullText = [header, ...topicMarkdowns];
@@ -85,16 +86,17 @@ export function buildLlmsFullTxt(): string {
 
 export function markdownResponse(body: string, type = MARKDOWN_MIME_TYPE): Response {
   const headers = { "Content-Type": `${type}; charset=utf-8` };
-  const responseInit = { headers };
-  return new Response(body, responseInit);
+  const responseInitial = { headers };
+  return new Response(body, responseInitial);
 }
 
 export function topicMarkdownResponse(sectionSlug: string): Response {
-  const liveTopic = liveTopics().find(({ section }) => section.slug === sectionSlug);
+  const isSectionSlug = ({ section }: LiveTopic) => section.slug === sectionSlug;
+  const liveTopic = liveTopics().find(isSectionSlug);
   if (!liveTopic) {
     const status = NOT_FOUND_STATUS;
-    const notFoundInit = { status };
-    return new Response(NOT_FOUND_BODY, notFoundInit);
+    const notFoundInitial = { status };
+    return new Response(NOT_FOUND_BODY, notFoundInitial);
   }
   const topicMarkdown = topicMarkdownOf(liveTopic);
   return markdownResponse(topicMarkdown);

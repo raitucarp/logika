@@ -6,9 +6,9 @@
 /** A crossing of the loom: [row = first element, column = second element] as indices into `members`. */
 export type Cell = [number, number];
 
-export interface Cmp {
-  readonly op: "<" | "<=" | ">" | ">=" | "=";
-  readonly k: number;
+export interface Compare {
+  readonly operation: "<" | "<=" | ">" | ">=" | "=";
+  readonly threshold: number;
 }
 
 /**
@@ -18,12 +18,12 @@ export interface Cmp {
  * members' numeric values with a constant.
  */
 export type Rule =
-  | { readonly rel: "lt" | "gt" | "eq" | "le" | "ge" | "ne" | "all" | "none" | "sub" }
+  | { readonly relation: "lt" | "gt" | "eq" | "le" | "ge" | "ne" | "all" | "none" | "sub" }
   | { readonly pairs: [string, string][] }
-  | { readonly x: Cmp }
-  | { readonly y: Cmp }
-  | { readonly xy: Cmp }
-  | { readonly sum: Cmp }
+  | { readonly x: Compare }
+  | { readonly y: Compare }
+  | { readonly product: Compare }
+  | { readonly sum: Compare }
   | { readonly or: Rule[] }
   | { readonly and: Rule[] };
 
@@ -34,7 +34,7 @@ export type Rule =
  */
 export type ToolKind = "dot" | "row" | "col" | "id" | "lt" | "gt" | "all";
 
-export interface ToolSpec {
+export interface ToolSpecification {
   readonly kind: ToolKind;
   /** Drops of dye (for `dot`) or stamp charges. */
   readonly uses: number;
@@ -62,7 +62,7 @@ export interface WeaveOrder extends OrderBase {
   /** KaTeX test for one crossing with `{x}` and `{y}`, e.g. "{x} < {y}". */
   readonly test: string;
   /** Extra sentence when a diagonal crossing ⟨x, x⟩ was dyed by mistake. */
-  readonly diagNote?: string;
+  readonly diagonalNote?: string;
 }
 
 export interface Choice {
@@ -80,7 +80,7 @@ export interface DecodeOrder extends OrderBase {
 
 export type Order = WeaveOrder | DecodeOrder;
 
-export interface Spec {
+export interface Specification {
   /** In-world name of the set, e.g. "A". */
   readonly name: string;
   /** Members of A in increasing order (Unicode, also used by `pairs`). */
@@ -90,7 +90,7 @@ export interface Spec {
   /** Members as sets, for the `sub` rule (℘ of a set). */
   readonly sets?: string[][];
   readonly orders: Order[];
-  readonly tools: ToolSpec[];
+  readonly tools: ToolSpecification[];
   /** Inspections that may fail: the level is lost when they run out. */
   readonly chances: number;
   /** Seconds before the market closes. */

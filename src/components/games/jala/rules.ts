@@ -1,6 +1,19 @@
-import { filter, find, flatMap, includes, initial, isEqual, map, range, reduce, some, sortBy } from "lodash-es";
+import {
+  constant,
+  filter,
+  find,
+  flatMap,
+  includes,
+  initial,
+  isEqual,
+  map,
+  range,
+  reduce,
+  some,
+  sortBy,
+} from "lodash-es";
 import { match } from "ts-pattern";
-import type { ClueForm, ClueSpec, FishKind, SchoolSpec, Spec } from "./types";
+import type { ClueForm, ClueSpecification, FishKind, SchoolSpecification, Specification } from "./types";
 
 /** Pure rules of the bay: crossings, schools, sweep lines, ripple readings and stars. */
 
@@ -12,7 +25,7 @@ export interface School {
   readonly fish: FishKind;
   readonly cell: Cell;
   /** Clue that describes it (absent when every crossing is full). */
-  readonly clue?: SchoolSpec;
+  readonly clue?: SchoolSpecification;
 }
 
 export const FISH_CYCLE: FishKind[] = ["kerapu", "tongkol", "kakap", "bandeng", "cakalang", "tenggiri"];
@@ -21,48 +34,97 @@ export const FISH_CYCLE: FishKind[] = ["kerapu", "tongkol", "kakap", "bandeng", 
 const EXACT_FORMS: ClueForm[] = ["pair", "wk", "nested", "word"];
 
 export const cellKey = (cell: Cell) => cell.join(",");
-export const sameCell = (a: Cell | null, b: Cell | null) => !!a && !!b && isEqual(a, b);
+export const sameCell = (first: Cell | null, second: Cell | null) => !!first && !!second && isEqual(first, second);
+
+const crossWithAxis = (accumulator: Cell[], axis: string[]) => {
+  const extendCell = (cell: Cell) => {
+    const appendCoordinate = (index: number) => [...cell, index];
+    return map(range(axis.length), appendCoordinate);
+  };
+  return flatMap(accumulator, extendCell);
+};
 
 /** Every crossing of the product A × B (× C), in reading order. */
-export const allCells = ({ axes }: Spec): Cell[] =>
-  reduce(axes, (acc: Cell[], axis) => flatMap(acc, (c) => map(range(axis.length), (index) => [...c, index])), [[]]);
+export const allCells = ({ axes }: Specification): Cell[] => reduce(axes, crossWithAxis, [[]]);
 
-export const productSize = ({ axes }: Spec) => reduce(axes, (n, axis) => n * axis.length, 1);
+const multiplyAxisLength = (total: number, axis: string[]) => total * axis.length;
 
-export const cellOf = ({ axes }: Spec, at: string[]): Cell => map(at, (v, d) => axes[d].indexOf(v));
-export const valuesOf = ({ axes }: Spec, cell: Cell) => map(cell, (index, d) => axes[d][index]);
+export const productSize = ({ axes }: Specification) => reduce(axes, multiplyAxisLength, 1);
 
-export const inBounds = ({ axes }: Spec, cell: Cell) =>
-  cell.length === axes.length && cell.every((index, d) => index >= 0 && index < axes[d].length);
+export const cellOf = ({ axes }: Specification, at: string[]): Cell => {
+  const readIndex = (element: string, index: number) => axes[index].indexOf(element);
+  return map(at, readIndex);
+};
+export const valuesOf = ({ axes }: Specification, cell: Cell) => {
+  const createValue = (index: number, otherIndex: number) => axes[otherIndex][index];
+  return map(cell, createValue);
+};
 
-export const schoolsOf = (spec: Spec): School[] =>
-  spec.fillAll
-    ? map(allCells(spec), (cell, id) => ({ id, fish: FISH_CYCLE[id % FISH_CYCLE.length], cell }))
-    : map(spec.schools ?? [], (school, id) => ({ id, fish: school.fish, cell: cellOf(spec, school.at), clue: school }));
+export const inBounds = ({ axes }: Specification, cell: Cell) => {
+  const isIndexAboveZeroAndIndexBelowLength = (index: number, otherIndex: number) =>
+    index >= 0 && index < axes[otherIndex].length;
+  return cell.length === axes.length && cell.every(isIndexAboveZeroAndIndexBelowLength);
+};
 
-export const hazardAt = (spec: Spec, cell: Cell): ClueSpec | undefined =>
-  find(spec.hazards ?? [], ({ at }) => isEqual(cellOf(spec, at), cell));
+const createSchoolAtCell = (cell: Cell, id: number) => ({ id, fish: FISH_CYCLE[id % FISH_CYCLE.length], cell });
+
+export const schoolsOf = (specification: Specification): School[] => {
+  const createClueSchool = (school: SchoolSpecification, id: number) => ({
+    id,
+    fish: school.fish,
+    cell: cellOf(specification, school.at),
+    clue: school,
+  });
+  return specification.fillAll
+    ? map(allCells(specification), createSchoolAtCell)
+    : map(specification.schools ?? [], createClueSchool);
+};
+
+export const hazardAt = (specification: Specification, cell: Cell): ClueSpecification | undefined => {
+  const isHazardAtCell = ({ at }: ClueSpecification) => isEqual(cellOf(specification, at), cell);
+  return find(specification.hazards ?? [], isHazardAtCell);
+};
 
 /** Crossings a sweep net catches: all that share every coordinate but the last (B_x, or {⟨x, y⟩} × C). */
-export const lineOf = (spec: Spec, cell: Cell): Cell[] => filter(allCells(spec), (allCell) => isEqual(initial(allCell), initial(cell)));
+export const lineOf = (specification: Specification, cell: Cell): Cell[] => {
+  const isEqualInitial = (allCell: Cell) => isEqual(initial(allCell), initial(cell));
+  return filter(allCells(specification), isEqualInitial);
+};
 
 /** Ripple reading of an empty cast: per coordinate, how many hidden schools share it. */
-export const readout = (cell: Cell, remaining: School[]) =>
-  map(cell, (v, d) => filter(remaining, ({ cell }) => cell[d] === v).length);
+export const readout = (cell: Cell, remaining: School[]) => {
+  const readCoordinateLength = (coordinate: number, index: number) => {
+    const sharesCoordinate = ({ cell }: School) => cell[index] === coordinate;
+    return filter(remaining, sharesCoordinate).length;
+  };
+  return map(cell, readCoordinateLength);
+};
 
 /** Same coordinates in another order (⟨3, 1⟩ vs ⟨1, 3⟩). */
-export const isReordering = (spec: Spec, cell: Cell, b: Cell) =>
-  !isEqual(cell, b) && isEqual(sortBy(valuesOf(spec, cell)), sortBy(valuesOf(spec, b)));
+export const isReordering = (specification: Specification, cell: Cell, otherCell: Cell) =>
+  !isEqual(cell, otherCell) && isEqual(sortBy(valuesOf(specification, cell)), sortBy(valuesOf(specification, otherCell)));
 
 /** A school with an exact clue that the cast crossing reorders: the player swapped coordinates. */
-export const swappedSchool = (spec: Spec, cell: Cell, remaining: School[]) =>
-  find(remaining, (school) => !!school.clue && includes(EXACT_FORMS, school.clue.clue) && isReordering(spec, cell, school.cell));
+export const swappedSchool = (specification: Specification, cell: Cell, remaining: School[]) => {
+  const isSwappedSchool = (school: School) =>
+    !!school.clue && includes(EXACT_FORMS, school.clue.clue) && isReordering(specification, cell, school.cell);
+  return find(remaining, isSwappedSchool);
+};
 
-export const schoolAt = (remaining: School[], cell: Cell) => find(remaining, (school) => isEqual(school.cell, cell));
-export const anyAt = (remaining: School[], cells: Cell[]) => some(cells, (cell) => !!schoolAt(remaining, cell));
+export const schoolAt = (remaining: School[], cell: Cell) => {
+  const isEqualCell = (school: School) => isEqual(school.cell, cell);
+  return find(remaining, isEqualCell);
+};
+export const anyAt = (remaining: School[], cells: Cell[]) => {
+  const hasSchool = (cell: Cell) => !!schoolAt(remaining, cell);
+  return some(cells, hasSchool);
+};
 
 /** Typed coordinates → crossing: each value must belong to its own set. */
-export const typedCell = ({ axes }: Spec, typed: string[]): Cell => map(typed, (v, d) => axes[d].indexOf(v));
+export const typedCell = ({ axes }: Specification, typed: string[]): Cell => {
+  const readIndex = (element: string, index: number) => axes[index].indexOf(element);
+  return map(typed, readIndex);
+};
 
 export interface Tally {
   readonly used: number;
@@ -70,9 +132,12 @@ export interface Tally {
   readonly isHoldExact: boolean;
 }
 
-export const starsFor = ({ used, tears, isHoldExact }: Tally, par: [number, number]): 1 | 2 | 3 =>
-  match(used)
+export const starsFor = ({ used, tears, isHoldExact }: Tally, parent: [number, number]): 1 | 2 | 3 => {
+  const isWithinPar = () => used <= parent[0] && tears === 0 && isHoldExact;
+  const isWithinSlack = () => used <= parent[1];
+  return match(used)
     .returnType<1 | 2 | 3>()
-    .when(() => used <= par[0] && tears === 0 && isHoldExact, () => 3)
-    .when(() => used <= par[1], () => 2)
-    .otherwise(() => 1);
+    .when(isWithinPar, constant(3))
+    .when(isWithinSlack, constant(2))
+    .otherwise(constant(1));
+};

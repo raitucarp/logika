@@ -2,8 +2,9 @@ import * as THREE from "three";
 import { makeBlock, makeMarker, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { mirrorMaterial } from "./hall";
-import { makePlaque, type Plaque, type Status } from "./plaque";
-import type { CabinetSpec } from "./types";
+import { makePlaque, type Plaque } from "./plaque";
+import { type Status } from "./plaque-types";
+import type { CabinetSpecification } from "./types";
 
 /**
  * A carved mirror cabinet: wooden body with mirror doors on both visible
@@ -34,9 +35,9 @@ interface StatusState {
   now: Status;
 }
 
-export function makeCabinet(spec: CabinetSpec, color: string, palette: GamePalette): CabinetView {
+export function makeCabinet(specification: CabinetSpecification, color: string, palette: GamePalette): CabinetView {
   const { ink, gold, inkSoft, sage, soga } = palette;
-  const { id, rule } = spec;
+  const { id, rule } = specification;
   const group = pickable(new THREE.Group(), { cab: id });
   const isLocked = !rule;
   const base = makeBlock(0.88, 0.12, 0.88, { color: ink, halftone: 0.4 }, 0.06);
@@ -72,7 +73,7 @@ export function makeCabinet(spec: CabinetSpec, color: string, palette: GamePalet
   const marker = makeMarker(gold, 0.62);
   marker.visible = false;
   marker.raycast = () => undefined;
-  const plaque = makePlaque(spec, color, palette);
+  const plaque = makePlaque(specification, color, palette);
   group.add(ring, plaque.group, plaque.badge, marker);
 
   const tone: Record<Status, string> = { none: inkSoft, ok: sage, bad: soga };

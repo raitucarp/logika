@@ -13,7 +13,7 @@ const CLOSED = new THREE.Color("#a39b8c");
  * the same set (extensionality), however differently they are worded.
  */
 export function mergeDepots(world: World, first: number, second: number) {
-  const { labels, tw, stage, depots } = world;
+  const { labels, tween, stage, depots } = world;
   const depot = depots[hostOf(depots, first)];
   const currentDepot = depots[hostOf(depots, second)];
   if (depot === currentDepot) return;
@@ -25,8 +25,8 @@ export function mergeDepots(world: World, first: number, second: number) {
   depot.signs = [...depot.signs, ...currentDepot.signs];
   currentDepot.signs = [];
   placeSigns(world, true);
-  tw.to(currentDepot.body.material.color, { r: CLOSED.r, g: CLOSED.g, b: CLOSED.b }, 0.6);
-  tw.to(currentDepot.group.scale, { y: 0.9 * currentDepot.group.scale.x }, 0.4, EASE.outBounce);
+  tween.to(currentDepot.body.material.color, { r: CLOSED.r, g: CLOSED.g, b: CLOSED.b }, 0.6);
+  tween.to(currentDepot.group.scale, { y: 0.9 * currentDepot.group.scale.x }, 0.4, EASE.outBounce);
   burst(stage, doorOf(depot).setY(1.4), stage.palette.gold, 26);
   burst(stage, doorOf(currentDepot).setY(1.0), stage.palette.paper, 12);
   toast(world, fill(labels.mergeOk, { a: depot.sign, b: currentDepot.sign }), "good");

@@ -19,11 +19,11 @@ export interface BoardText {
 
 export function buildBoard(plan: Plan, text: BoardText, palette: GamePalette) {
   const { paper, nila, ink, gold, inkSoft, paperDeep, soga } = palette;
-  const { k } = plan;
+  const { textScale } = plan;
   const look = {
-    title: { color: paper, background: nila, border: ink, size: SIZE.title * k },
-    order: { color: ink, background: paper, border: gold, size: SIZE.order * k },
-    next: { color: inkSoft, background: paperDeep, size: SIZE.next * k },
+    title: { color: paper, background: nila, border: ink, size: SIZE.title * textScale },
+    order: { color: ink, background: paper, border: gold, size: SIZE.order * textScale },
+    next: { color: inkSoft, background: paperDeep, size: SIZE.next * textScale },
   };
   const title = label(text.title, look.title);
   const order = label(text.order, look.order);

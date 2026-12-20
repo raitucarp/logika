@@ -4,7 +4,15 @@ import { makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import type { Mill } from "./layout";
 import { WOOD, WOOD_LIGHT } from "./pieces";
-import type { Chute } from "./rules";
+import type { Chute } from "./chute-rules";
+import type { ChuteSpecification } from "./types";
+
+interface MakeItemInput {
+  chute: ChuteSpecification;
+  from: THREE.Vector3;
+  to: THREE.Vector3;
+  tone: ChuteTone;
+}
 
 /**
  * The talang: a wooden trough from a bin's mouth on the loft down to a
@@ -13,17 +21,26 @@ import type { Chute } from "./rules";
  * jam the wheel). Each chute carries a wide invisible grip for clicking.
  */
 
-export const chuteKey = ([s, b]: Chute) => JSON.stringify([s, b]);
+export const chuteKey = ([sack, basket]: Chute) => JSON.stringify([sack, basket]);
 
 /** Ends of a chute in the site frame. */
-export const chuteEnds = (xs: number, xb: number, { loft, rowZ }: Mill) => ({
-  from: new THREE.Vector3(xs, loft + 0.02, -rowZ + 0.4),
-  to: new THREE.Vector3(xb, 0.42, rowZ - 0.32),
+export const chuteEnds = (sackX: number, basketX: number, { loft, rowZ }: Mill) => ({
+  from: new THREE.Vector3(sackX, loft + 0.02, -rowZ + 0.4),
+  to: new THREE.Vector3(basketX, 0.42, rowZ - 0.32),
 });
 
 export type ChuteTone = "plain" | "chosen" | "split";
 
 const UP = new THREE.Vector3(0, 0, 1);
+
+const removeFromParentForSet = (child: THREE.Object3D) => child.removeFromParent();
+
+interface Item {
+  readonly chute: Chute;
+  readonly from: THREE.Vector3;
+  readonly to: THREE.Vector3;
+  readonly tone: ChuteTone;
+}
 
 export function createChutes(palette: GamePalette) {
   const { gold, soga } = palette;
@@ -31,13 +48,18 @@ export function createChutes(palette: GamePalette) {
   const trough = new THREE.BoxGeometry(0.24, 0.07, 1);
   const lip = new THREE.BoxGeometry(0.04, 0.08, 1);
   const grip = new THREE.BoxGeometry(0.5, 0.36, 1);
-  const gripMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
-  const mats = {
+  const gripMaterial = new THREE.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    colorWrite: false,
+  });
+  const materials = {
     plain: makeRisoMaterial({ color: WOOD_LIGHT, halftone: 0.35 }),
     chosen: makeRisoMaterial({ color: gold, halftone: 0.3 }),
     split: makeRisoMaterial({ color: soga, halftone: 0.3 }),
   };
-  const lipMat = makeRisoMaterial({ color: WOOD });
+  const lipMaterial = makeRisoMaterial({ color: WOOD });
 
   /** One chute between two points, as a child of the site. */
   const make = (chute: Chute, from: THREE.Vector3, to: THREE.Vector3, tone: ChuteTone) => {
@@ -46,26 +68,35 @@ export function createChutes(palette: GamePalette) {
     holder.position.copy(from).add(to).multiplyScalar(0.5);
     holder.quaternion.setFromUnitVectors(UP, direction.clone().normalize());
     const length = direction.length();
-    const base = shadowed(new THREE.Mesh(trough, mats[tone]));
-    const lips = map([-0.12, 0.12], (x) => {
-      const mesh = shadowed(new THREE.Mesh(lip, lipMat));
+    const base = shadowed(new THREE.Mesh(trough, materials[tone]));
+    const createLip = (x: number) => {
+      const mesh = shadowed(new THREE.Mesh(lip, lipMaterial));
       mesh.position.set(x, 0.05, 0);
       return mesh;
-    });
-    const hit = new THREE.Mesh(grip, gripMat);
+    };
+    const lips = map([-0.12, 0.12], createLip);
+    const hit = new THREE.Mesh(grip, gripMaterial);
     hit.userData.noFrame = true;
-    // The grip leaves both ends free, so the bin and the bakul still answer clicks there.
-    forEach([base, ...lips, hit], (entry) => {
+    const addChutePart = (
+      entry:
+        | THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>
+        | THREE.Mesh<THREE.BoxGeometry, THREE.MeshBasicMaterial>
+    ) => {
       entry.scale.z = entry === hit ? length * 0.7 : length;
       holder.add(entry);
-    });
+    };
+    // The grip leaves both ends free, so the bin and the bakul still answer clicks there.
+    forEach([base, ...lips, hit], addChutePart);
     return holder;
   };
 
   /** Lays the chutes afresh (the shared geometries and materials stay). */
-  const set = (items: { readonly chute: Chute; readonly from: THREE.Vector3; readonly to: THREE.Vector3; readonly tone: ChuteTone }[]) => {
-    [...group.children].forEach((child) => child.removeFromParent());
-    if (items.length) group.add(...map(items, ({ chute, from, to, tone }) => make(chute, from, to, tone)));
+  const set = (items: Item[]) => {
+    [...group.children].forEach(removeFromParentForSet);
+    if (items.length) {
+      const makeItem = ({ chute, from, to, tone }: MakeItemInput) => make(chute, from, to, tone);
+      group.add(...map(items, makeItem));
+    }
   };
 
   return { group, set };

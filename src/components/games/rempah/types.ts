@@ -15,7 +15,7 @@ export type Pair = [string, string];
 export const GOODS = ["pala", "cengkih", "kayumanis", "lada"] as const;
 export type Goods = (typeof GOODS)[number];
 
-export interface HarbourSpec {
+export interface HarbourSpecification {
   /** Harbour name, also its in-world label and its name inside pairs. */
   readonly id: string;
   readonly at: Tile;
@@ -28,13 +28,13 @@ export interface HarbourSpec {
 }
 
 /** A seasonal lane: it can be sailed only on departure days `opens ≤ day < closes`. */
-export interface SeasonSpec {
+export interface SeasonSpecification {
   readonly pair: Pair;
   readonly closes?: number;
   readonly opens?: number;
 }
 
-export interface OrderSpec {
+export interface OrderSpecification {
   readonly goods: Goods;
   readonly to: string;
   /** No route can ever fulfil it: the right move is to report it. */
@@ -42,7 +42,7 @@ export interface OrderSpec {
 }
 
 /** Ledger → chart: the captain's ledger lists E, the player draws the lanes. */
-export interface ChartSpec {
+export interface ChartSpecification {
   /** Lanes already drawn on the chart. */
   readonly known?: Pair[];
   /** The ledger gives E as a rule instead of a list (e.g. "⟨x, y⟩ ∈ E bila x ≤ y"). */
@@ -50,7 +50,7 @@ export interface ChartSpec {
 }
 
 /** Chart → ledger: the chart is drawn, the player corrects the clerk's ledger. */
-export interface WriteSpec {
+export interface WriteSpecification {
   /** Candidate pairs on the ledger page, in reading order. */
   readonly cards: Pair[];
   /** Pairs the clerk already ticked (some wrong). */
@@ -59,25 +59,25 @@ export interface WriteSpec {
   readonly missing?: string[];
 }
 
-export interface Spec {
+export interface Specification {
   /** Sea `[cols, rows]`; harbours stand on its tiles. */
   readonly size: Tile;
-  readonly harbours: HarbourSpec[];
+  readonly harbours: HarbourSpecification[];
   /** The edge set E. */
   readonly lanes: Pair[];
-  readonly seasons?: SeasonSpec[];
-  readonly chart?: ChartSpec;
-  readonly write?: WriteSpec;
+  readonly seasons?: SeasonSpecification[];
+  readonly chart?: ChartSpecification;
+  readonly write?: WriteSpecification;
   readonly start: string;
   /** Water barrels (also the most a spring refills to). */
   readonly water: number;
   /** Last day by which every order must be done. */
   readonly deadline: number;
   /** Fewest days for all orders (three stars need it). */
-  readonly par: number;
+  readonly targetDays: number;
   /** Harbour master's patience: wrong ledger work or reports cost one. */
   readonly warnings: number;
-  readonly orders: OrderSpec[];
+  readonly orders: OrderSpecification[];
 }
 
 export type Phase = "chart" | "write" | "voyage";

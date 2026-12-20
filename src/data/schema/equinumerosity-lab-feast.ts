@@ -1,9 +1,9 @@
 /** Lab 3 of "sama-banyak": the begibung in 3D, where Inaq Sinah lays one plate by each diner. */
 
-import type { EquRule } from "./equinumerosity-lab-match";
+import type { EquinumerosityRule } from "./equinumerosity-lab-match";
 
 /** A seating of the feast: a closed circle (finitely many diners and a stack of plates) or an endless spiral. */
-export interface EquFeastMode {
+export interface EquinumerosityFeastMode {
   id: string;
   label: string;
   kind: "finite" | "endless";
@@ -11,16 +11,16 @@ export interface EquFeastMode {
   diners?: number;
   plates?: number;
   /** Endless: the number of the plate guest n gets, e.g. 2n. */
-  rule?: EquRule;
+  rule?: EquinumerosityRule;
   note: string;
 }
 
-export interface EquFeastConfig {
+export interface EquinumerosityFeastConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   stageHint: string;
-  modes: EquFeastMode[];
+  modes: EquinumerosityFeastMode[];
   /** Names of the diners of a finite circle, in seating order (as many as the largest circle). */
   dinerNames: string[];
   layNextLabel: string;

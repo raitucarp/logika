@@ -1,25 +1,30 @@
 import * as THREE from "three";
 import { forEach, includes, map } from "lodash-es";
 import { makeFigure, makeMarker } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { buildField } from "./field";
 import { SITE_TURN } from "./layout";
 import { keyOf } from "./order";
 import { makePanel } from "./panel";
 import { makeStake } from "./pans";
 import { createPath } from "./path";
-import type { Plan } from "./plan";
+import type { Plan } from "./plan-types";
 import { inWindow } from "./rules";
 import { buildScenery } from "./scenery";
 import { flagSign, type Measure } from "./signs";
 import { dropObject, label } from "./sprites";
-import type { Labels, Pan, Spec } from "./types";
+import type { Labels, Pan, Specification } from "./types";
 import { createWalker } from "./walker";
+import type { PanPiece } from "./pans";
+import type { FlagSign } from "./signs";
 
 interface SceneHeld {
-  readonly signs: THREE.Group<THREE.Object3DEventMap>;
+  readonly signs: THREE.Group;
   flags: string[];
 }
+
+const removeSign = (child: THREE.Object3D) =>
+  child instanceof THREE.Sprite ? dropObject(child) : child.removeFromParent();
 
 /**
  * Builds the salt field of one level (turned so the sea lies behind it):
@@ -27,7 +32,13 @@ interface SceneHeld {
  * Rasyid with his garu, Nurul by her board and Mas Hasan by his stakes,
  * the hover and hint rings, and the signs of stakes beyond the edge.
  */
-export function buildScene(stage: IsoStage, plan: Plan, spec: Spec, labels: Labels, measure: Measure) {
+export function buildScene(
+  stage: IsometricStage,
+  plan: Plan,
+  specification: Specification,
+  labels: Labels,
+  measure: Measure
+) {
   const { ui, board, boardAt, people, axisSize } = plan;
   const { palette, root } = stage;
   const { frame } = plan;
@@ -36,7 +47,7 @@ export function buildScene(stage: IsoStage, plan: Plan, spec: Spec, labels: Labe
   root.add(site);
 
   const scenery = buildScenery(plan, palette);
-  const field = buildField(plan, spec, labels, palette);
+  const field = buildField(plan, specification, labels, palette);
   const path = createPath(palette, frame);
   const panel = makePanel(palette, ui, board);
   panel.group.position.set(boardAt.x, boardAt.y, boardAt.z);
@@ -56,7 +67,10 @@ export function buildScene(stage: IsoStage, plan: Plan, spec: Spec, labels: Labe
   site.add(held.signs);
 
   /** Where a pan lies (site frame): inside the window, or on the faded strip / far away. */
-  const panPoint = (pan: Pan) => (inWindow(frame.rows, frame.cols, pan) ? new THREE.Vector3(frame.x(pan[1]), 0, frame.z(pan[0])) : field.ghostAt(pan));
+  const panPoint = (pan: Pan) =>
+    inWindow(frame.rows, frame.columns, pan)
+      ? new THREE.Vector3(frame.x(pan[1]), 0, frame.z(pan[0]))
+      : field.ghostAt(pan);
 
   const ringAt = (ring: THREE.Mesh, pan: Pan | null) => {
     ring.visible = !!pan;
@@ -68,20 +82,28 @@ export function buildScene(stage: IsoStage, plan: Plan, spec: Spec, labels: Labe
     const keys = map(pans, keyOf);
     if (keys.join("|") === held.flags.join("|")) return;
     held.flags = keys;
-    forEach(field.pieces, ({ setFlag, pan }) => setFlag(includes(keys, keyOf(pan))));
+    const setFlagPiece = ({ setFlag, pan }: PanPiece) => setFlag(includes(keys, keyOf(pan)));
+    forEach(field.pieces, setFlagPiece);
     // Stakes share the pans' geometry and materials: only the sign sprites are freed.
-    [...held.signs.children].forEach((child) => (child instanceof THREE.Sprite ? dropObject(child) : child.removeFromParent()));
-    const signs = map(pans, (pan) => flagSign(spec, labels, frame, measure, axisSize, pan));
-    forEach(signs, (flagSign) => {
+    [...held.signs.children].forEach(removeSign);
+    const createSign = (pan: Pan) => flagSign(specification, labels, frame, measure, axisSize, pan);
+    const signs = map(pans, createSign);
+    const addStake = (flagSign: FlagSign | null) => {
       if (!flagSign) return;
       const stake = makeStake(field.kit);
       stake.position.set(flagSign.x, 0, flagSign.z);
       held.signs.add(stake);
       if (!flagSign.text) return;
-      const sprite = label(flagSign.text, { color: palette.ink, background: palette.paper, border: palette.soga, size: axisSize });
+      const sprite = label(flagSign.text, {
+        color: palette.ink,
+        background: palette.paper,
+        border: palette.soga,
+        size: axisSize,
+      });
       sprite.position.set(flagSign.x, flagSign.y, flagSign.z);
       held.signs.add(sprite);
-    });
+    };
+    forEach(signs, addStake);
   };
 
   const tick = (deltaSeconds: number, elapsed: number) => {
@@ -93,7 +115,20 @@ export function buildScene(stage: IsoStage, plan: Plan, spec: Spec, labels: Labe
     hasan.rotation.y = Math.sin(elapsed * 0.5) * 0.4;
   };
 
-  return { site, plan, palette, field, path, panel, walker, panPoint, setFlags, tick, hover: (pan: Pan | null) => ringAt(hover, pan), hint: (pan: Pan | null) => ringAt(hint, pan) };
+  return {
+    site,
+    plan,
+    palette,
+    field,
+    path,
+    panel,
+    walker,
+    panPoint,
+    setFlags,
+    tick,
+    hover: (pan: Pan | null) => ringAt(hover, pan),
+    hint: (pan: Pan | null) => ringAt(hint, pan),
+  };
 }
 
 export type Scene = ReturnType<typeof buildScene>;

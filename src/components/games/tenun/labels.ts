@@ -1,6 +1,6 @@
 /** Game-wide wording keys of "Bengkel Penenun Relasi" (values live in the game JSON `labels`). */
 
-type ToolKeys<P extends string> = Record<`${P}Balik` | `${P}Sambung` | `${P}Pangkas` | `${P}Sorot` | `${P}Gabung` | `${P}Buang`, string>;
+type ToolKeys<Prefix extends string> = Record<`${Prefix}Balik` | `${Prefix}Sambung` | `${Prefix}Pangkas` | `${Prefix}Sorot` | `${Prefix}Gabung` | `${Prefix}Buang`, string>;
 
 export interface Labels extends ToolKeys<"tool">, ToolKeys<"note"> {
   readonly hudThreads: string;
@@ -14,7 +14,7 @@ export interface Labels extends ToolKeys<"tool">, ToolKeys<"note"> {
   readonly benchSign: string;
   readonly benchSet: string;
   readonly countThreads: string;
-  readonly aSign: string;
+  readonly markedSign: string;
   readonly cardTitle: string;
   readonly cardWho: string;
   readonly cardSet: string;
@@ -27,9 +27,9 @@ export interface Labels extends ToolKeys<"tool">, ToolKeys<"note"> {
   readonly noteSpool: string;
   readonly noteSpoolEmpty: string;
   readonly notePeg: string;
-  readonly notePegA: string;
-  readonly actIn: string;
-  readonly actOut: string;
+  readonly noteMarkedPeg: string;
+  readonly actionIn: string;
+  readonly actionOut: string;
   readonly noteAntar: string;
   readonly noteUrai: string;
   readonly noteThread: string;
@@ -53,20 +53,20 @@ export interface Labels extends ToolKeys<"tool">, ToolKeys<"note"> {
   readonly doneId: string;
   readonly doneIdNone: string;
   readonly needLoad: string;
-  readonly needA: string;
-  readonly noA: string;
+  readonly needMarked: string;
+  readonly noneMarked: string;
   readonly rackClosure: string;
   readonly loaded: string;
   readonly undone: string;
   readonly nothingUndo: string;
-  readonly aNow: string;
+  readonly markedNow: string;
   readonly onSet: string;
   readonly delivered: string;
   readonly floatDone: string;
   readonly floatWrong: string;
   readonly wrongEmpty: string;
   readonly wantSet: string;
-  readonly wantRel: string;
+  readonly wantRelation: string;
   readonly wrongMiss: string;
   readonly wrongExtra: string;
   readonly wrongSwap: string;

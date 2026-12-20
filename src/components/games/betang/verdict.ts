@@ -1,8 +1,8 @@
-import { every, filter, find, findIndex, max, min, sortBy, take, uniq } from "lodash-es";
+import { constant, every, filter, find, findIndex, max, min, sortBy, take, uniq } from "lodash-es";
 import { match } from "ts-pattern";
 import { runProgram, type Call } from "./machine";
 import { bothWings, checkDoors, finiteTarget, member, repeatsIn } from "./rules";
-import type { ProgramRound, Start, TileSpec } from "./types";
+import type { ProgramRound, Start, TileSpecification } from "./types";
 
 /**
  * Judging a calling program, in the order the concept asks: a list must
@@ -28,51 +28,66 @@ export type Verdict =
   | { readonly kind: "ended"; readonly door: number; readonly count: number }
   | { readonly kind: "wing"; readonly door: number }
   | { readonly kind: "behind"; readonly door: number }
-  | { readonly kind: "skip"; readonly door: number; readonly turn: number; readonly a: number; readonly b: number };
+  | { readonly kind: "skip"; readonly door: number; readonly turn: number; readonly first: number; readonly second: number };
 
 type Problem = Exclude<Verdict, { readonly kind: "ok" | "blank" | "last" | "mute" }>;
 
 /** The earliest turn that breaks the list: an empty turn, an uninvited door, or (one-to-one rounds) a second call. */
 function firstFault(programRound: ProgramRound, calls: Call[]): Problem | null {
   const seen = new Set<number>();
-  const index = findIndex(calls, (call) => {
+  const isFaultyCall = (call: Call) => {
     const isBad = call === null || !member(programRound.target, call) || (!!programRound.once && seen.has(call));
     if (call !== null) seen.add(call);
     return isBad;
-  });
-  const c = calls[index];
-  if (index < 0 || c === undefined) return null;
-  if (c === null) return { kind: "hush", turn: index + 1 };
-  if (!member(programRound.target, c)) return { kind: "outside", turn: index + 1, door: c };
-  return { kind: "repeat", turn: index + 1, first: calls.indexOf(c) + 1, door: c };
+  };
+  const index = findIndex(calls, isFaultyCall);
+  const call = calls[index];
+  if (index < 0 || call === undefined) return null;
+  if (call === null) return { kind: "hush", turn: index + 1 };
+  if (!member(programRound.target, call)) return { kind: "outside", turn: index + 1, door: call };
+  return { kind: "repeat", turn: index + 1, first: calls.indexOf(call) + 1, door: call };
 }
 
+const isDoorAboveZero = (door: number) => door >= 0;
+const isDoorBelowZero = (door: number) => door <= 0;
+
 /** Why an invited door is never reached. */
-function missedWhy(programRound: ProgramRound, doors: number[], door: number, hasEnded: boolean, drained: string | null): Problem {
-  const lo = min(doors) ?? 0;
-  const hi = max(doors) ?? 0;
+function missedWhy(
+  programRound: ProgramRound,
+  doors: number[],
+  door: number,
+  hasEnded: boolean,
+  drained: string | null
+): Problem {
+  const low = min(doors) ?? 0;
+  const high = max(doors) ?? 0;
   if (drained) return { kind: "drain", door, list: drained };
   if (hasEnded) return { kind: "ended", door, count: doors.length };
   if (uniq(doors).length < 24) return { kind: "cycle", door, doors: sortBy(uniq(doors)) };
-  const isOneWing = (door < 0 && every(doors, (door) => door >= 0)) || (door > 0 && every(doors, (door) => door <= 0));
+  const isOneWing = (door < 0 && every(doors, isDoorAboveZero)) || (door > 0 && every(doors, isDoorBelowZero));
   if (bothWings(programRound.target) && isOneWing) return { kind: "wing", door };
-  if (door < lo || door > hi) return { kind: "behind", door };
-  const index = findIndex(doors, (d, doorIndex) => doorIndex > 0 && (doors[doorIndex - 1] - door) * (d - door) < 0);
-  return { kind: "skip", door, turn: index + 1, a: doors[index - 1] ?? lo, b: doors[index] ?? hi };
+  if (door < low || door > high) return { kind: "behind", door };
+  const isAcrossDoor = (otherDoor: number, doorIndex: number) =>
+    doorIndex > 0 && (doors[doorIndex - 1] - door) * (otherDoor - door) < 0;
+  const index = findIndex(doors, isAcrossDoor);
+  return { kind: "skip", door, turn: index + 1, first: doors[index - 1] ?? low, second: doors[index] ?? high };
 }
 
-export function judgeProgram(programRound: ProgramRound, start: Start | null, tiles: TileSpec[]): Verdict {
+export function judgeProgram(programRound: ProgramRound, start: Start | null, tiles: TileSpecification[]): Verdict {
   if (!tiles.length) return { kind: "blank" };
   if (start === "last") return { kind: "last" };
   const out = runProgram(programRound, start, tiles, TURNS);
   if (!out.calls.length) return { kind: "mute" };
   const fault = firstFault(programRound, out.calls);
   if (fault) return fault;
-  const doors = filter(out.calls, (call): call is number => call !== null);
+  const hasCall = (call: Call): call is number => call !== null;
+  const doors = filter(out.calls, hasCall);
   const called = new Set(doors);
-  const missing = find(checkDoors(programRound.target), (x) => !called.has(x));
+  const isUncalledDoor = (x: number) => !called.has(x);
+  const missing = find(checkDoors(programRound.target), isUncalledDoor);
   if (missing !== undefined) return missedWhy(programRound, doors, missing, out.hasEnded, out.drained);
-  if (out.hasEnded && !finiteTarget(programRound.target)) return { kind: "ended", door: (max(doors) ?? 0) + 1, count: doors.length };
+  if (out.hasEnded && !finiteTarget(programRound.target))
+    return { kind: "ended", door: (max(doors) ?? 0) + 1, count: doors.length };
   return { kind: "ok", calls: take(doors, SHOWN), repeats: repeatsIn(take(doors, SHOWN)), hasEnded: out.hasEnded };
 }
 
@@ -81,16 +96,18 @@ export function judgeProgram(programRound: ProgramRound, start: Start | null, ti
  * door's own number (turn and door are easy to confuse) and a neighbour.
  */
 export function askOptions(answer: number, door: number): number[] {
-  const pool = filter(uniq([Math.abs(door), answer - 1, answer + 1, answer * 2, answer + 2]), (k) => k > 0 && k !== answer);
+  const isWrongPositiveTurn = (candidate: number) => candidate > 0 && candidate !== answer;
+  const pool = filter(uniq([Math.abs(door), answer - 1, answer + 1, answer * 2, answer + 2]), isWrongPositiveTurn);
   return sortBy([answer, ...take(pool, 2)]);
 }
 
 /** Program tiles over par, plus one when calls were wasted on repeats that the round did not need. */
-export const overOf = ({ par, repeatsOk }: ProgramRound, length: number, repeats: number) =>
-  Math.max(0, length - par) + (repeats > 0 && !repeatsOk ? 1 : 0);
+export const overOf = ({ fewestTiles, repeatsOk }: ProgramRound, length: number, repeats: number) =>
+  Math.max(0, length - fewestTiles) + (repeats > 0 && !repeatsOk ? 1 : 0);
 
-export const starsFor = (mistakes: number, over: number): 1 | 2 | 3 => match(mistakes)
-  .returnType<1 | 2 | 3>()
-  .when(() => mistakes === 0 && over === 0, () => 3)
-  .when(() => mistakes <= 1 && over <= 2, () => 2)
-  .otherwise(() => 1);
+export const starsFor = (mistakes: number, over: number): 1 | 2 | 3 =>
+  match(mistakes)
+    .returnType<1 | 2 | 3>()
+    .when(constant(mistakes === 0 && over === 0), constant(3))
+    .when(constant(mistakes <= 1 && over <= 2), constant(2))
+    .otherwise(constant(1));

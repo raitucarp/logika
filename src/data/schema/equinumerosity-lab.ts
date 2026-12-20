@@ -1,25 +1,25 @@
 /** Wording + data for the bespoke labs of the "sama-banyak" topic (quest "Dulang Begibung Sasak"). */
 
-import type { EquMatchConfig } from "./equinumerosity-lab-match";
-import type { EquTraysConfig } from "./equinumerosity-lab-trays";
-import type { EquFeastConfig } from "./equinumerosity-lab-feast";
+import type { EquinumerosityMatchConfiguration } from "./equinumerosity-lab-match";
+import type { EquinumerosityTraysConfiguration } from "./equinumerosity-lab-trays";
+import type { EquinumerosityFeastConfiguration } from "./equinumerosity-lab-feast";
 
 export type {
-  EquCheckWords,
-  EquFinitePreset,
-  EquInfinitePreset,
-  EquItem,
-  EquLink,
-  EquMatchConfig,
-  EquRule,
-  EquRuleKind,
-  EquSetKind,
+  EquinumerosityCheckWords,
+  EquinumerosityFinitePreset,
+  EquinumerosityInfinitePreset,
+  EquinumerosityItem,
+  EquinumerosityLink,
+  EquinumerosityMatchConfiguration,
+  EquinumerosityRule,
+  EquinumerosityRuleKind,
+  EquinumerositySetKind,
 } from "./equinumerosity-lab-match";
-export type { EquEnumPreset, EquNatWords, EquTabWords, EquTrayTab, EquTraysConfig, EquUnionWords } from "./equinumerosity-lab-trays";
-export type { EquFeastConfig, EquFeastMode } from "./equinumerosity-lab-feast";
+export type { EquinumerosityEnumPreset, EquinumerosityNatWords, EquinumerosityTabWords, EquinumerosityTrayTab, EquinumerosityTraysConfiguration, EquinumerosityUnionWords } from "./equinumerosity-lab-trays";
+export type { EquinumerosityFeastConfiguration, EquinumerosityFeastMode } from "./equinumerosity-lab-feast";
 
-export interface EquinumerosityLabConfig {
-  match: EquMatchConfig;
-  trays: EquTraysConfig;
-  feast: EquFeastConfig;
+export interface EquinumerosityLabConfiguration {
+  match: EquinumerosityMatchConfiguration;
+  trays: EquinumerosityTraysConfiguration;
+  feast: EquinumerosityFeastConfiguration;
 }

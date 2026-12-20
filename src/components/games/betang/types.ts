@@ -18,11 +18,11 @@ export type Target =
 
 /** A ready calling list f(1), f(2), … kept by Tambi Ruhui (or proposed by Bue Itak). */
 export type ListRule =
-  | { readonly kind: "linear"; readonly a: number; readonly b: number }
+  | { readonly kind: "linear"; readonly slope: number; readonly intercept: number }
   | { readonly kind: "restart" }
   | { readonly kind: "cycle"; readonly items: number[] };
 
-export interface ListSpec {
+export interface ListSpecification {
   /** Short name used in tiles and notes, e.g. "hulu". */
   readonly name: string;
   readonly rule: ListRule;
@@ -31,7 +31,7 @@ export interface ListSpec {
 export type TileKind = "knock" | "right" | "left" | "cross" | "odd" | "take" | "drain";
 
 /** One instruction tile of Tingang's calling program. */
-export interface TileSpec {
+export interface TileSpecification {
   readonly id: string;
   readonly kind: TileKind;
   /** Text on the tile. */
@@ -39,7 +39,7 @@ export interface TileSpec {
   /** Hover explanation. */
   readonly note: string;
   /** Doors to walk (right, left). */
-  readonly n?: number;
+  readonly doorCount?: number;
   /** List key (take, drain). */
   readonly list?: string;
   /** Take: skip doors already called (the next value not yet called). */
@@ -62,12 +62,12 @@ export interface ProgramRound {
   readonly starts: Start[];
   /** Text of the start tile, `{d}` is the chosen door (default `labels.startTile`). */
   readonly startText?: string;
-  readonly tiles: TileSpec[];
+  readonly tiles: TileSpecification[];
   /** Program slots on the board. */
   readonly slots: number;
   /** Fewest tiles that solve the round. */
-  readonly par: number;
-  readonly lists?: Record<string, ListSpec>;
+  readonly fewestTiles: number;
+  readonly lists?: Record<string, ListSpecification>;
   /** Every family must be called exactly once. */
   readonly once?: boolean;
   /** Repeats are unavoidable here and cost no star. */
@@ -103,7 +103,7 @@ export interface JudgeRound {
 
 export type Round = ProgramRound | JudgeRound;
 
-export interface Spec {
+export interface Specification {
   readonly rounds: Round[];
   /** Pelita (oil lamps): every mistake blows one out; the level is lost when none is left. */
   readonly lamps: number;

@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { forEach, map } from "lodash-es";
-import { groundAt, screenBox, type CanvasKind, type ScreenBox } from "./frame";
+import { groundAt, screenBox, type ScreenBox } from "./frame";
+import { type CanvasKind } from "./frame-canvas";
 import type { Scene } from "./scene";
+import type { StallView } from "./stall";
 
 /**
  * Two layouts of the market. Landscape keeps the diorama as built: the
@@ -22,22 +24,25 @@ const SIZES: Record<CanvasKind, { board: number; sign: number; label: number; ta
 };
 const GAP = 0.3;
 
-const width = ({ sx1, sx0 }: ScreenBox) => sx1 - sx0;
-const height = ({ sy1, sy0 }: ScreenBox) => sy1 - sy0;
+const width = ({ screenX1, screenX0 }: ScreenBox) => screenX1 - screenX0;
+const height = ({ screenY1, screenY0 }: ScreenBox) => screenY1 - screenY0;
 
 /** Slides a group along the ground until its screen box's top-left corner sits at (sx, sy). */
-const placeAt = (node: THREE.Object3D, sx: number, sy: number) => {
+const placeAt = (node: THREE.Object3D, screenX: number, screenY: number) => {
   const { position } = node;
   const box = screenBox([node]);
-  const step = groundAt(sx - box.sx0, sy - box.sy1);
+  const step = groundAt(screenX - box.screenX0, screenY - box.screenY1);
   position.x += step.x;
   position.z += step.z;
 };
 
-export function createLayout(scene: Scene, refresh: () => void) {
+const cloneMover = ({ position }: THREE.Group) => position.clone();
+const measureMoverBox = (mover: THREE.Group) => screenBox([mover]);
+
+export function createLayout(scene: Scene, refresh: VoidFunction) {
   const { mode, stalls, ribbons, spool, merchant, scenery, marketBox } = scene;
   const movers = [scene.board.group, scene.inspector.group, scene.reject.group];
-  const home = map(movers, ({ position }) => position.clone());
+  const home = map(movers, cloneMover);
 
   const setUi = (kind: CanvasKind) => {
     const size = SIZES[kind];
@@ -46,24 +51,27 @@ export function createLayout(scene: Scene, refresh: () => void) {
     scene.board.setUi(size.board);
     scene.inspector.setUi(size.sign);
     scene.reject.setUi(size.sign);
-    stalls.forEach(({ setUi }) => setUi(size.label));
+    const setUiStall = ({ setUi }: StallView) => setUi(size.label);
+    stalls.forEach(setUiStall);
     ribbons.setUi(size.tag);
-    [spool.group, merchant.group, ...scenery.decor].forEach((group) => (group.visible = !isPortrait));
+    const setGroupVisible = (group: THREE.Group) => (group.visible = !isPortrait);
+    [spool.group, merchant.group, ...scenery.decor].forEach(setGroupVisible);
     refresh();
   };
 
   /** Applies the layout for the canvas's orientation (hit volumes move with their groups). */
   const arrange = (kind: CanvasKind) => {
-    forEach(movers, ({ position }, index) => position.copy(home[index]));
+    const copyPosition = ({ position }: THREE.Group, index: number) => position.copy(home[index]);
+    forEach(movers, copyPosition);
     setUi(kind);
     if (kind === "wide") return;
     const market = marketBox();
-    const [board, inspector, reject] = map(movers, (mover) => screenBox([mover]));
+    const [board, inspector, reject] = map(movers, measureMoverBox);
     // The stalls stay put; both rows are centred on the same axis.
-    const axis = market.sx0 + (width(market) + GAP + width(inspector)) / 2;
+    const axis = market.screenX0 + (width(market) + GAP + width(inspector)) / 2;
     const left = axis - (width(board) + GAP + width(reject)) / 2;
-    const top = market.sy0 - GAP;
-    placeAt(scene.inspector.group, market.sx1 + GAP, (market.sy0 + market.sy1 + height(inspector)) / 2);
+    const top = market.screenY0 - GAP;
+    placeAt(scene.inspector.group, market.screenX1 + GAP, (market.screenY0 + market.screenY1 + height(inspector)) / 2);
     placeAt(scene.board.group, left, top);
     placeAt(scene.reject.group, left + width(board) + GAP, top);
   };

@@ -7,7 +7,7 @@
 export type { Labels } from "./labels";
 
 /** A talang from a sack's bin to a basket: the pair ⟨argument, value⟩. */
-export type ChuteSpec = [string, string];
+export type ChuteSpecification = [string, string];
 
 interface RoundBase {
   /** Short card title on the order board. */
@@ -38,7 +38,7 @@ export interface BuildRound extends RoundBase {
   /** Baskets that must stay empty. */
   readonly empty?: string[];
   /** Chutes already laid when the card arrives (Utuh's work). */
-  readonly start?: ChuteSpec[];
+  readonly start?: ChuteSpecification[];
 }
 
 /** A sealed mill: test sacks, then pick the option card that tells what it does. */
@@ -53,13 +53,13 @@ export interface ProbeRound extends RoundBase {
 /** Two sealed mills with different gears: the same function, or not? */
 export interface CompareRound extends RoundBase {
   readonly kind: "compare";
-  readonly a: Record<string, string>;
-  readonly b: Record<string, string>;
+  readonly firstMill: Record<string, string>;
+  readonly secondMill: Record<string, string>;
 }
 
 export type Round = BuildRound | ProbeRound | CompareRound;
 
-export interface Spec {
+export interface Specification {
   readonly rounds: Round[];
   /** Acil Galuh's patience: every mistake costs one; the level is lost when none is left. */
   readonly patience: number;

@@ -44,7 +44,10 @@ const GAMES: GameDefinition[] = [
 ] as GameDefinition[];
 
 export function getGameBySection(sectionSlug: string): GameDefinition | undefined {
-  return GAMES.find(({ sectionSlug: gameSectionSlug }) => gameSectionSlug === sectionSlug);
+  const isGameSectionSlugOfSectionSlug = ({
+    sectionSlug: gameSectionSlug,
+  }: GameDefinition<unknown, Record<string, string>>) => gameSectionSlug === sectionSlug;
+  return GAMES.find(isGameSectionSlugOfSectionSlug);
 }
 
 export type { GameDefinition, GameLevel } from "./types";

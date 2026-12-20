@@ -5,7 +5,13 @@ import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { labelWidth, placeLabels, type Box, type Candidate } from "./label-layout";
 import { RealmMarker, placeAt } from "./RealmMarker";
 import { REALMS, SEAS, type Realm } from "./world-data";
-import { mapMarkers as s } from "./MapMarkers.styles";
+import { mapMarkers as mapMarkersStyles } from "./MapMarkers.styles";
+
+interface CreateSeaBoxInput {
+  name: string;
+  x: number;
+  y: number;
+}
 
 /** Half the medallion, which a name label must not cover. */
 const MEDALLION_HALF = 24;
@@ -18,29 +24,46 @@ const namePriorityOf = ({ id, live: isLive, part }: Realm, selectedId: string, h
 };
 
 /** Which names fit at scale k: the selected and hovered realm first, then open realms, then seas. */
-const visibleNames = (k: number, selectedId: string, hoveredId: string | null) => {
-  const obstacles: Box[] = REALMS.map(({ id, x, y }) => ({
+const visibleNames = (scale: number, selectedId: string, hoveredId: string | null) => {
+  const createObstacle = ({ id, x, y }: Realm) => ({
     id: `m-${id}`,
-    x0: x * k - MEDALLION_HALF,
-    y0: y * k - MEDALLION_HALF,
-    x1: x * k + MEDALLION_HALF,
-    y1: y * k + MEDALLION_HALF,
-  }));
-  const realmBoxes: Candidate[] = REALMS.map((realm) => {
+    x0: x * scale - MEDALLION_HALF,
+    y0: y * scale - MEDALLION_HALF,
+    x1: x * scale + MEDALLION_HALF,
+    y1: y * scale + MEDALLION_HALF,
+  });
+  const obstacles: Box[] = REALMS.map(createObstacle);
+  const createRealmBox = (realm: Realm) => {
     const { id, x, y, part } = realm;
     const halfWidth = labelWidth(part.realmName, 7.1, 22) / 2;
     const priority = namePriorityOf(realm, selectedId, hoveredId);
-    return { id, priority, x0: x * k - halfWidth, x1: x * k + halfWidth, y0: y * k + 29, y1: y * k + 52 };
-  });
-  const seaBoxes: Candidate[] = SEAS.map(({ name, x, y }) => {
+    return {
+      id,
+      priority,
+      x0: x * scale - halfWidth,
+      x1: x * scale + halfWidth,
+      y0: y * scale + 29,
+      y1: y * scale + 52,
+    };
+  };
+  const realmBoxes: Candidate[] = REALMS.map(createRealmBox);
+  const createSeaBox = ({ name, x, y }: CreateSeaBoxInput) => {
     const halfWidth = labelWidth(name, 9.4, 6) / 2;
-    return { id: name, priority: 3, x0: x * k - halfWidth, x1: x * k + halfWidth, y0: y * k - 10, y1: y * k + 10 };
-  });
+    return {
+      id: name,
+      priority: 3,
+      x0: x * scale - halfWidth,
+      x1: x * scale + halfWidth,
+      y0: y * scale - 10,
+      y1: y * scale + 10,
+    };
+  };
+  const seaBoxes: Candidate[] = SEAS.map(createSeaBox);
   return placeLabels([...realmBoxes, ...seaBoxes], obstacles);
 };
 
 interface MapMarkersProps {
-  readonly k: number;
+  readonly scale: number;
   readonly selectedId: string;
   readonly hoveredId: string | null;
   readonly progress: Record<string, number>;
@@ -48,14 +71,22 @@ interface MapMarkersProps {
   readonly onHover: (id: string | null) => void;
 }
 
-export const MapMarkers = memo(function MapMarkers({ k, selectedId, hoveredId, progress, onSelect, onHover }: MapMarkersProps) {
-  const shownNames = useMemo(() => visibleNames(k, selectedId, hoveredId), [k, selectedId, hoveredId]);
-  const seaNames = SEAS.map(({ name, x, y }) => (
-    <div key={name} className={s.anchor()} style={placeAt(x, y)} aria-hidden={IS_HIDDEN_FROM_READERS}>
-      <span className={s.sea({ shown: shownNames.has(name) })}>{name}</span>
+const MapMarkersForMapMarkers = function ({
+  scale,
+  selectedId,
+  hoveredId,
+  progress,
+  onSelect,
+  onHover,
+}: MapMarkersProps) {
+  const shownNames = useMemo(() => visibleNames(scale, selectedId, hoveredId), [scale, selectedId, hoveredId]);
+  const renderSeaName = ({ name, x, y }: CreateSeaBoxInput) => (
+    <div key={name} className={mapMarkersStyles.anchor()} style={placeAt(x, y)} aria-hidden={IS_HIDDEN_FROM_READERS}>
+      <span className={mapMarkersStyles.sea({ shown: shownNames.has(name) })}>{name}</span>
     </div>
-  ));
-  const realmMarkers = REALMS.map((realm) => {
+  );
+  const seaNames = SEAS.map(renderSeaName);
+  const renderRealmMarker = (realm: Realm) => {
     const { [realm.id]: realmProgress = 0 } = progress;
     return (
       <RealmMarker
@@ -68,11 +99,14 @@ export const MapMarkers = memo(function MapMarkers({ k, selectedId, hoveredId, p
         onHover={onHover}
       />
     );
-  });
+  };
+  const realmMarkers = REALMS.map(renderRealmMarker);
   return (
-    <div className={s.layer()}>
+    <div className={mapMarkersStyles.layer()}>
       {seaNames}
       {realmMarkers}
     </div>
   );
-});
+};
+
+export const MapMarkers = memo(MapMarkersForMapMarkers);

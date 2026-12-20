@@ -1,19 +1,20 @@
 import * as THREE from "three";
 import { times } from "lodash-es";
-import { makePulseMaterial } from "./shaders/fx-materials";
+import { makePulseMaterial } from "./shaders/effect-materials";
 import { makeRisoMaterial, type RisoOptions } from "./shaders/riso-material";
 
 const BEVEL_SHARE = 0.6;
 const QUARTER_TURN = Math.PI / 2;
 
 /** Mark an object as pickable and attach game data to it. */
-export function pickable<T extends THREE.Object3D>(target: T, pickData: Readonly<Record<string, unknown>>): T {
+export function pickable<Value extends THREE.Object3D>(target: Value, pickData: Readonly<Record<string, unknown>>): Value {
   Object.assign(target.userData, { pick: true, ...pickData });
   return target;
 }
 
-export function shadowed<T extends THREE.Object3D>(target: T, castShadow = true, receiveShadow = true): T {
-  target.traverse((child) => Object.assign(child, { castShadow, receiveShadow }));
+export function shadowed<Value extends THREE.Object3D>(target: Value, castShadow = true, receiveShadow = true): Value {
+  const assignChild = (child: THREE.Object3D) => Object.assign(child, { castShadow, receiveShadow });
+  target.traverse(assignChild);
   return target;
 }
 
@@ -47,12 +48,12 @@ export function makeBlock(width: number, height: number, depth: number, risoOpti
 }
 
 /** A board of `cols × rows` tiles centred on integer coordinates, with a plinth. */
-export function makeBoard(cols: number, rows: number, topColor: string, sideColor: string) {
-  const centerX = (cols - 1) / 2;
+export function makeBoard(columns: number, rows: number, topColor: string, sideColor: string) {
+  const centerX = (columns - 1) / 2;
   const centerZ = (rows - 1) / 2;
-  const plinth = makeBlock(cols + 0.6, 0.5, rows + 0.6, { color: sideColor, halftone: 0.4 }, 0.18);
+  const plinth = makeBlock(columns + 0.6, 0.5, rows + 0.6, { color: sideColor, halftone: 0.4 }, 0.18);
   plinth.position.set(centerX, -0.62, centerZ);
-  const surfaceGeometry = new THREE.BoxGeometry(cols, 0.12, rows);
+  const surfaceGeometry = new THREE.BoxGeometry(columns, 0.12, rows);
   const surfaceMaterial = makeRisoMaterial({ color: topColor, hasGrid: true, halftone: 0.22 });
   const surface = new THREE.Mesh(surfaceGeometry, surfaceMaterial);
   surface.position.set(centerX, -0.06, centerZ);
@@ -79,13 +80,14 @@ export function makeTree(leafColor: string, trunkColor: string, height = 1.4) {
   const stemMaterial = makeRisoMaterial({ color: trunkColor });
   const stem = new THREE.Mesh(stemGeometry, stemMaterial);
   stem.position.y = height * 0.25;
-  const leafCones = times(3, (tier) => {
+  const createLeafCone = (tier: number) => {
     const coneGeometry = new THREE.ConeGeometry(0.42 - tier * 0.1, height * 0.38, 9);
     const coneMaterial = makeRisoMaterial({ color: leafColor, halftone: 0.45 });
     const cone = new THREE.Mesh(coneGeometry, coneMaterial);
     cone.position.y = height * (0.45 + tier * 0.18);
     return cone;
-  });
+  };
+  const leafCones = times(3, createLeafCone);
   const group = new THREE.Group();
   group.add(stem, ...leafCones);
   return shadowed(group);

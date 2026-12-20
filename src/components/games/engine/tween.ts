@@ -1,5 +1,7 @@
 import { clamp, keys } from "lodash-es";
-import type { IsoStage } from "./types";
+import type { IsometricStage } from "./types";
+
+type Resolve = (value: void | PromiseLike<void>) => void;
 
 export type Ease = (progress: number) => number;
 
@@ -41,7 +43,7 @@ interface RunningTween {
   elapsedSeconds: number;
 }
 
-type TweenGoal<T extends object> = Partial<Record<keyof T, number>>;
+type TweenGoal<Value extends object> = Partial<Record<keyof Value, number>>;
 
 const readNumber = (source: object, field: string) => Number(Reflect.get(source, field));
 
@@ -50,30 +52,43 @@ const readNumber = (source: object, field: string) => Number(Reflect.get(source,
  * object (a `Vector3`, `Euler`, material, or plain record) and resolves when
  * done, so sequences read top to bottom with `await`.
  */
-export function createTweener(stage: IsoStage) {
+export function createTweener(stage: IsometricStage) {
   const runningTweens = new Set<RunningTween>();
 
   const advance = (tween: RunningTween, deltaSeconds: number) => {
     const { target, goal, fieldTweens, duration, ease, resolve } = tween;
     tween.elapsedSeconds += deltaSeconds;
     const progress = ease(clamp(tween.elapsedSeconds / duration, 0, 1));
-    fieldTweens.forEach(({ field, from }) => {
+    const advanceField = ({ field, from }: FieldTween) => {
       const current = from + (readNumber(goal, field) - from) * progress;
       Reflect.set(target, field, current);
-    });
+    };
+    fieldTweens.forEach(advanceField);
     if (tween.elapsedSeconds < duration) return;
     runningTweens.delete(tween);
     resolve();
   };
+  const advanceAllTweens = (deltaSeconds: number) => {
+    const advanceTween = (tween: RunningTween) => advance(tween, deltaSeconds);
+    return runningTweens.forEach(advanceTween);
+  };
 
-  const stopFrames = stage.onFrame((deltaSeconds) => runningTweens.forEach((tween) => advance(tween, deltaSeconds)));
+  const stopFrames = stage.onFrame(advanceAllTweens);
 
-  const to = <T extends object>(target: T, goal: TweenGoal<T>, seconds: number, ease: Ease = EASE.outCubic) =>
-    new Promise<void>((resolve) => {
-      const fieldTweens = keys(goal).map((field) => ({ field, from: readNumber(target, field) }));
+  const to = <Value extends object>(
+    target: Value,
+    goal: TweenGoal<Value>,
+    seconds: number,
+    ease: Ease = EASE.outCubic
+  ) => {
+    const startTween = (resolve: Resolve) => {
+      const createFieldTween = (field: string) => ({ field, from: readNumber(target, field) });
+      const fieldTweens = keys(goal).map(createFieldTween);
       const duration = Math.max(MIN_DURATION, seconds);
       runningTweens.add({ target, goal, fieldTweens, duration, ease, resolve, elapsedSeconds: 0 });
-    });
+    };
+    return new Promise<void>(startTween);
+  };
 
   const wait = (seconds: number) => to({ progress: 0 }, { progress: 1 }, seconds, EASE.linear);
   const cancelAll = () => runningTweens.clear();

@@ -10,10 +10,10 @@ import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { ThreadConnector, ThreadReplies, type FlatReply } from "./ThreadReplies";
 import { NotionistAvatar } from "./NotionistAvatar";
-import { thread as s } from "./ThreadFormat.styles";
+import { thread as threadStyles } from "./ThreadFormat.styles";
 
 const CLASS_NAMES = {
-  avatarCol: "flex flex-col items-center",
+  avatarColumn: "flex flex-col items-center",
   body: "min-w-0 flex-1 pb-3",
   byline: "mb-1 flex items-center gap-2 text-xs",
   name: "font-bold",
@@ -24,10 +24,14 @@ const CLASS_NAMES = {
 /** A post's formula stands on a line of its own. */
 const IS_DISPLAY_FORMULA = true;
 
-function PostFormula({ formula }: { readonly formula?: string }) {
+interface PostFormulaProps {
+  readonly formula?: string;
+}
+
+function PostFormula({ formula }: PostFormulaProps) {
   if (!formula) return null;
   return (
-    <div className={s.formula()}>
+    <div className={threadStyles.formula()}>
       <MathTex tex={formula} display={IS_DISPLAY_FORMULA} />
     </div>
   );
@@ -42,7 +46,7 @@ interface LikeButtonProps {
 function LikeButton({ isLiked, likes, onToggle }: LikeButtonProps) {
   const HeartIcon = isLiked ? PiHeartFill : PiHeartDuotone;
   return (
-    <button type={BUTTON_TYPE} onClick={onToggle} className={s.like({ liked: isLiked })}>
+    <button type={BUTTON_TYPE} onClick={onToggle} className={threadStyles.like({ liked: isLiked })}>
       <HeartIcon className={ICON_SIZES.sm} /> {likes}
     </button>
   );
@@ -67,8 +71,10 @@ interface ThreadPostItemProps {
   readonly onToggleLike: () => void;
 }
 
+type PostBylineProps = Pick<ThreadPostItemProps, "thread" | "post">;
+
 /** Who posted, and which post of the thread this is. */
-const PostByline = ({ thread: { authorHandle, authorName, posts }, post }: Pick<ThreadPostItemProps, "thread" | "post">) => (
+const PostByline = ({ thread: { authorHandle, authorName, posts }, post }: PostBylineProps) => (
   <div className={CLASS_NAMES.byline}>
     <span className={CLASS_NAMES.name}>{authorName}</span>
     <span className={CLASS_NAMES.meta}>
@@ -88,9 +94,9 @@ export function ThreadPostItem({ thread, post, hasMore, isLiked, onToggleLike }:
   const replyCount = flatReplies.length;
   const isFollowed = replyCount > 0 || hasMore;
   return (
-    <div className={s.post()}>
-      <div className={s.row()}>
-        <div className={CLASS_NAMES.avatarCol}>
+    <div className={threadStyles.post()}>
+      <div className={threadStyles.row()}>
+        <div className={CLASS_NAMES.avatarColumn}>
           <NotionistAvatar seed={authorHandle} alt={authorName} />
           <ThreadConnector isShown={isFollowed} />
         </div>
@@ -100,7 +106,7 @@ export function ThreadPostItem({ thread, post, hasMore, isLiked, onToggleLike }:
             <RichMathText text={postText} />
           </p>
           <PostFormula formula={formula} />
-          <div className={s.actions()}>
+          <div className={threadStyles.actions()}>
             <LikeButton isLiked={isLiked} likes={likes} onToggle={onToggleLike} />
             <PostCount Icon={PiArrowsLeftRightBold} count={reposts} />
             <PostCount Icon={PiChatCircleDuotone} count={replyCount} />

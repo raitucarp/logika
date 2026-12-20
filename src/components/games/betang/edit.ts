@@ -45,8 +45,8 @@ export function createEdit(flow: Flow) {
   const cycleStart = (direction: number) => {
     const programRound = flow.program();
     if (!can() || !programRound || programRound.starts.length < 2) return;
-    const n = programRound.starts.length;
-    state.start = (state.start + direction + n) % n;
+    const length = programRound.starts.length;
+    state.start = (state.start + direction + length) % length;
     const start = programRound.starts[state.start];
     const text = start === "last" ? labels.startLast : fill(programRound.startText ? labels.standSet : labels.startSet, { d: startValue(labels, start) });
     toast(text, "info");

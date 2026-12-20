@@ -4,12 +4,13 @@ import { createBisect } from "./bisect";
 import { createChoosing } from "./choose";
 import { createFlow } from "./flow";
 import { createInput } from "./input";
-import { createLayout, dimsOf } from "./layout";
+import { createLayout, dimensionsOf } from "./layout";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createTuning } from "./tuning";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./plan";
 
 /**
  * "Setem Sasando Rote": a tuning-by-ear puzzle in a sasando maker's
@@ -24,31 +25,43 @@ import type { Labels, Spec } from "./types";
  * one from above and one from below, halving the gap each turn. Stars come
  * from turns beyond par and wrong tests.
  */
-export const sasandoGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const sasandoGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels);
-  const state = createState(spec);
-  const view = createView(spec, labels, scene);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.isAlive });
+  const scene = buildScene(stage, specification, labels);
+  const state = createState(specification);
+  const view = createView(specification, labels, scene);
+  const refresh = () => view.synchronize(state);
+  const isSessionAlive = () => life.isAlive;
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive: isSessionAlive });
   const tuning = createTuning(labels, state, flow);
   const choosing = createChoosing(labels, state, flow);
   const bisect = createBisect(labels, state, flow);
-  const input = createInput({ stage, state, flow, tuning, choosing, bisect, plaqueIds: scene.plaqueIds, press: scene.pressPlaque });
-  const layout = createLayout(stage, dimsOf(spec, labels), (plan) => {
+  const input = createInput({
+    stage,
+    state,
+    flow,
+    tuning,
+    choosing,
+    bisect,
+    plaqueIds: scene.plaqueIds,
+    press: scene.pressPlaque,
+  });
+  const applyPlan = (plan: Plan) => {
     scene.place(plan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, dimensionsOf(specification, labels), applyPlan);
 
   layout.fit();
   flow.openStep(0);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceWorkshop = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     scene.tick(deltaSeconds, elapsed);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceWorkshop);
 
   return {
     dispose: () => {

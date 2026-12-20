@@ -18,12 +18,12 @@ export type Scheme = "bebas" | "zigzag" | "pecahan" | "biner" | "tripel";
 export type RuleKey = "jumlah" | "kali" | "duatiga" | "zigzag";
 
 /** The counter tray: pairs (rows n, columns m), fractions (numerator, denominator) or strings by length. */
-export interface TraySpec {
+export interface TraySpecification {
   readonly kind: "pasangan" | "pecahan" | "biner";
   /** Rows: n, numerators, or lengths 0 … rows − 1. */
   readonly rows: number;
   /** Columns (ignored for strings: a row of length ℓ has 2^ℓ cells). */
-  readonly cols: number;
+  readonly columns: number;
   /** Cells show their codes from the start (a lookup table). */
   readonly known?: boolean;
 }
@@ -48,19 +48,19 @@ export interface UjiStep {
   readonly kind: "uji";
   readonly rule: RuleKey;
   /** Sends that are free of blemish. */
-  readonly par: number;
+  readonly targetSends: number;
   readonly call?: string;
 }
 
 export type Step = TataStep | PesanStep | UjiStep;
 
-export interface Spec {
+export interface Specification {
   readonly scheme: Scheme;
   /** Bu Darmi's trust: every mistake costs one; the level is lost at zero. */
   readonly trust: number;
   /** Seconds an order may take before Bu Darmi grows impatient (a blemish). */
   readonly patience: number;
-  readonly tray?: TraySpec;
+  readonly tray?: TraySpecification;
   /** "zigzag": every drawer shows its zig-zag pair; "tutup": drawers stay closed until opened right. */
   readonly rack?: "kosong" | "zigzag" | "tutup";
   /** Drawers 0 … prefill − 1 start filled by the zig-zag rule. */

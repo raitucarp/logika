@@ -7,7 +7,7 @@ import type { CurriculumNode } from "@/lib/curriculum/graph";
 import type { MasteryLevel, NodeStatus } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { nodeCentre } from "./geometry";
-import { SIZE_R, nodeSize } from "./node-look";
+import { RADIUS_BY_SIZE, nodeSize } from "./node-look";
 import { partIcon } from "./realm-look";
 import { masteryPip } from "./status.styles";
 import { medal, medalFace, medalFrame, medalHalo, medalIcon, medalLabel, medalPip, medalPips } from "./medal.styles";
@@ -18,8 +18,15 @@ const { status: STATUS_LABEL } = skilltreeCopy;
 const PIP_LEVELS = range(1, 4);
 const PIPS_CLASS_NAME = "flex items-center gap-0.5";
 
-export const MasteryPips = ({ level }: { readonly level: MasteryLevel }) => {
-  const pips = PIP_LEVELS.map((pipLevel) => <span key={pipLevel} className={masteryPip({ filled: level >= pipLevel })} />);
+interface MasteryPipsProps {
+  readonly level: MasteryLevel;
+}
+
+export const MasteryPips = ({ level }: MasteryPipsProps) => {
+  const renderLevelPip = (pipLevel: number) => (
+    <span key={pipLevel} className={masteryPip({ filled: level >= pipLevel })} />
+  );
+  const pips = PIP_LEVELS.map(renderLevelPip);
   return (
     <span className={PIPS_CLASS_NAME} aria-hidden={IS_HIDDEN_FROM_READERS}>
       {pips}
@@ -27,10 +34,18 @@ export const MasteryPips = ({ level }: { readonly level: MasteryLevel }) => {
   );
 };
 
+interface MedalPipsProps {
+  readonly level: MasteryLevel;
+  readonly isUnpublished: boolean;
+}
+
 /** The three gem sockets on a medal, left off chapters not yet published. */
-function MedalPips({ level, isUnpublished }: { readonly level: MasteryLevel; readonly isUnpublished: boolean }) {
+function MedalPips({ level, isUnpublished }: MedalPipsProps) {
   if (isUnpublished) return null;
-  const pips = PIP_LEVELS.map((pipLevel) => <span key={pipLevel} className={medalPip({ filled: level >= pipLevel })} />);
+  const renderMedalPip = (pipLevel: number) => (
+    <span key={pipLevel} className={medalPip({ filled: level >= pipLevel })} />
+  );
+  const pips = PIP_LEVELS.map(renderMedalPip);
   return (
     <span className={medalPips()} aria-hidden={IS_HIDDEN_FROM_READERS}>
       {pips}
@@ -51,8 +66,7 @@ interface TreeNodeButtonProps {
   readonly onFocus: (id: string) => void;
 }
 
-/** One chapter on the canvas: a medallion with its realm's landmark, a halo by status and three gem sockets. */
-export const TreeNodeButton = memo(function TreeNodeButton({
+const TreeNodeButtonForTreeNodeButton = function ({
   node,
   status,
   level,
@@ -65,10 +79,10 @@ export const TreeNodeButton = memo(function TreeNodeButton({
 }: TreeNodeButtonProps) {
   const { id, name, part, optional: isOptional } = node;
   const size = nodeSize(node);
-  const r = SIZE_R[size];
+  const radius = RADIUS_BY_SIZE[size];
   const { x, y } = nodeCentre(id);
   const isUnpublished = status === "belum-terbit";
-  const medalStyle = { left: x - r, top: y - r, width: r * 2, height: r * 2 };
+  const medalStyle = { left: x - radius, top: y - radius, width: radius * 2, height: radius * 2 };
   const medalAria = `${name}, ${STATUS_LABEL[status]}`;
   const realmIcon = createElement(partIcon(part), { className: medalIcon({ size }) });
   const handleClick = () => onSelect(id);
@@ -97,4 +111,7 @@ export const TreeNodeButton = memo(function TreeNodeButton({
       <span className={medalLabel({ size, shown: named || selected })}>{name}</span>
     </button>
   );
-});
+};
+
+/** One chapter on the canvas: a medallion with its realm's landmark, a halo by status and three gem sockets. */
+export const TreeNodeButton = memo(TreeNodeButtonForTreeNodeButton);

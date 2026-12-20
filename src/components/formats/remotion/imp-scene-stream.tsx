@@ -3,7 +3,7 @@
 import React from "react";
 import { map, range } from "lodash-es";
 import { SvgMathText } from "./StageHeader";
-import { ActCaption, DRAWN_ACT_VIEW, type SceneActProps } from "./drawn-act-kit";
+import { ActionCaption, DRAWN_ACTION_VIEW, type SceneActionProps } from "./drawn-act-kit";
 import { FULL_SIZE, STAGE_INK } from "./stage-kit";
 
 const STREAM = {
@@ -28,37 +28,38 @@ const STREAM_BITS = { count: 10, from: 90, gap: 82, width: 740 } as const;
 const STREAM_SPEED = 3;
 
 /** The bits 0, 1, 0, 1, … drifting to the left; those that leave the band come back on the right. */
-function StreamBits({ frame }: Pick<SceneActProps, "frame">) {
+function StreamBits({ frame }: Pick<SceneActionProps, "frame">) {
   const { count, from, gap, width } = STREAM_BITS;
   const drift = (frame * STREAM_SPEED) % gap;
-  const bits = map(range(count), (i) => {
-    const x = from + ((i * gap - drift + gap) % width);
-    const isZero = i % 2 === 0;
+  const renderBit = (index: number) => {
+    const x = from + ((index * gap - drift + gap) % width);
+    const isZero = index % 2 === 0;
     const color = isZero ? STAGE_INK.coral : STAGE_INK.teal;
     const digit = isZero ? "0" : "1";
     return (
-      <g key={i}>
+      <g key={index}>
         <circle {...STREAM.disc} cx={x} fill={color} />
         <text {...STREAM.bit} x={x}>
           {digit}
         </text>
       </g>
     );
-  });
+  };
+  const bits = map(range(count), renderBit);
   return <>{bits}</>;
 }
 
 /** Act 3: one endless sequence of bits streams past. */
-export function StreamAct({ frame, active }: SceneActProps) {
+export function StreamAction({ frame, active }: SceneActionProps) {
   const title = active.heading ?? "";
   return (
-    <svg viewBox={DRAWN_ACT_VIEW} style={FULL_SIZE}>
+    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
       <text {...STREAM.title}>
         <SvgMathText text={title} />
       </text>
       <rect {...STREAM.band} />
       <StreamBits frame={frame} />
-      <ActCaption {...STREAM.caption} text={active.caption} />
+      <ActionCaption {...STREAM.caption} text={active.caption} />
     </svg>
   );
 }

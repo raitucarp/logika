@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { getLiveSections } from "@/data/catalog";
-import { buildLlmsFullTxt, buildLlmsTxt, markdownResponse, topicMarkdownResponse } from "@/lib/llm/llms-index";
+import { buildLlmsFullText, buildLlmsText, markdownResponse, topicMarkdownResponse } from "@/lib/llm/llms-index";
 import { fingerprint } from "./fingerprint";
+import type { SectionNode } from "@/data/catalog/types";
+
+const readTopicMarkdown = (section: SectionNode) => topicMarkdownResponse(section.slug).text();
 
 describe("Markdown for language models", () => {
   it("lists every topic in llms.txt", () => {
-    expect(buildLlmsTxt()).toMatchSnapshot();
+    expect(buildLlmsText()).toMatchSnapshot();
   });
 
   it("renders one topic as Markdown", async () => {
@@ -26,10 +29,8 @@ describe("Markdown for language models", () => {
   });
 
   it("keeps every topic in llms-full.txt unchanged", async () => {
-    const topicMarkdowns = await Promise.all(
-      getLiveSections().map((section) => topicMarkdownResponse(section.slug).text())
-    );
-    const fullText = buildLlmsFullTxt();
+    const topicMarkdowns = await Promise.all(getLiveSections().map(readTopicMarkdown));
+    const fullText = buildLlmsFullText();
     expect({ topics: topicMarkdowns.length, digest: fingerprint([fullText, topicMarkdowns]) }).toMatchSnapshot();
   });
 });

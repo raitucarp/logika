@@ -13,9 +13,9 @@ import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { ConsentCard } from "@/components/privacy/ConsentCard";
 import { SITE_METADATA, SITE_VIEWPORT } from "@/data/copy/site-metadata";
 import { GoogleTag } from "@/components/seo/GoogleTag";
-import { JsonLd } from "@/components/seo/JsonLd";
+import { JsonLinkedData } from "@/components/seo/JsonLinkedData";
 import { EARLY_SCRIPT } from "@/lib/analytics/early-scripts";
-import { WEBSITE_JSON_LD } from "@/lib/seo/json-ld";
+import { WEBSITE_JSON_LINKED_DATA } from "@/lib/seo/json-linked-data";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
@@ -52,7 +52,11 @@ const ACCEPTS_EARLY_THEME = true;
 const BODY_CLASS_NAME = "antialiased selection:bg-amber-300/40";
 const CONTENT_CLASS_NAME = "relative z-10";
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+interface RootLayoutProps {
+  children: React.ReactNode;
+}
+
+export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
   return (
     <html lang={DOCUMENT_LANGUAGE} className={FONT_CLASS_NAMES} suppressHydrationWarning={ACCEPTS_EARLY_THEME}>
       <head>
@@ -60,7 +64,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={EARLY_SCRIPT} />
       </head>
       <body className={BODY_CLASS_NAME}>
-        <JsonLd data={WEBSITE_JSON_LD} />
+        <JsonLinkedData data={WEBSITE_JSON_LINKED_DATA} />
         <Providers>
           <AmbientBackdrop />
           <div className={CONTENT_CLASS_NAME}>{children}</div>

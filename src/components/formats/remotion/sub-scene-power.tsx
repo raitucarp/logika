@@ -3,11 +3,11 @@
 import React, { type CSSProperties } from "react";
 import { map } from "lodash-es";
 import { RichMathText } from "@/components/RichMathText";
-import type { CssVarStyle } from "@/lib/css-vars";
-import type { SceneActProps } from "./drawn-act-kit";
+import type { CssVariableStyle } from "@/lib/css-variables";
+import type { SceneActionProps } from "./drawn-act-kit";
 import { DARK_STAGE, STAGE_INK } from "./stage-kit";
 
-const POWER_SET_STYLE: CssVarStyle = { width: "100%", "--bg-elevated": "#13202e", "--border-hairline": "rgba(148,163,184,0.22)" };
+const POWER_SET_STYLE: CssVariableStyle = { width: "100%", "--bg-elevated": "#13202e", "--border-hairline": "rgba(148,163,184,0.22)" };
 const TITLE_STYLE: CSSProperties = { textAlign: "center", fontSize: 22, marginBottom: 20, color: STAGE_INK.gold };
 const GRID_STYLE: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 };
 const CAPTION_STYLE: CSSProperties = { textAlign: "center", fontSize: 16, marginTop: 16, color: "rgba(246,240,228,0.85)" };
@@ -32,17 +32,18 @@ const SUBSET_COUNT = 8;
 const FRAMES_PER_SUBSET = 11;
 
 /** Act 3: the eight subsets of a three-member set light up one after another. */
-export function PowerSetAct({ frame, active }: SceneActProps) {
+export function PowerSetAction({ frame, active }: SceneActionProps) {
   const shown = Math.min(SUBSET_COUNT, Math.floor(frame / FRAMES_PER_SUBSET) + 1);
   const title = active.heading ?? "";
-  const subsetCards = map(active.items, (label, i) => {
-    const cardStyle = i < shown ? SHOWN_CARD_STYLE : WAITING_CARD_STYLE;
+  const renderSubsetCard = (label: string, index: number) => {
+    const cardStyle = index < shown ? SHOWN_CARD_STYLE : WAITING_CARD_STYLE;
     return (
       <div key={label} style={cardStyle}>
         {label}
       </div>
     );
-  });
+  };
+  const subsetCards = map(active.items, renderSubsetCard);
   return (
     <div className={DARK_STAGE} style={POWER_SET_STYLE}>
       <div style={TITLE_STYLE}>

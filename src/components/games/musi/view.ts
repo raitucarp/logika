@@ -1,80 +1,103 @@
 import * as THREE from "three";
 import { match } from "ts-pattern";
 import { valueOf } from "./builds";
-import { BANKS, canForget, canTranslate } from "./rules";
+import { canForget, canTranslate } from "./rules";
+import { BANKS } from "./core";
 import type { Scene } from "./scene";
 import { phaseOf, type SessionState } from "./state";
-import { goalText, repText, subText } from "./text";
-import type { BankId, Labels, Spec } from "./types";
+import { goalText, representativeText, subText } from "./text";
+import type { BankId, Labels, Specification } from "./types";
+import { constant } from "lodash-es";
+import type { PlaqueLook } from "./plaques";
+
+interface IsHoveredPlaqueInput {
+  id: string;
+}
+
+interface SetLookPlaqueInput {
+  setLook: (look: PlaqueLook) => void;
+  id: string;
+}
+
+const otherwiseEmptyLoad = (): [number, number] => [0, 0];
 
 /**
  * Keeps the river in step with the session state: each raft's record, load,
  * side line and goal sign, the rope between the rafts, the plaques of the
  * phase (locked tools turn grey) and the hover ring.
  */
-export function createView(spec: Spec, labels: Labels, scene: Scene) {
-  const { stops } = spec;
+export function createView(specification: Specification, labels: Labels, scene: Scene) {
+  const { stops } = specification;
   const { palette, layer, raftAt, showPhase } = scene;
 
   /** Bundles and stones a raft carries: [a, b] on a slip raft, one kind by the sign on Ulu's raft. */
   const loadOf = (bank: BankId, state: SessionState): [number, number] => {
-    const build = spec[bank].build;
-    const rep = state.core.reps[bank];
+    const build = specification[bank].build;
+    const representative = state.core.representatives[bank];
+    const whenSlipOrSlipAlt = (): [number, number] => [representative[0], representative[1]];
+    const whenSigned = (): [number, number] => [Math.max(representative[0], 0), Math.max(-representative[0], 0)];
     return match(build)
       .returnType<[number, number]>()
-      .with("slip", "slipAlt", () => [rep[0], rep[1]])
-      .with("signed", () => [Math.max(rep[0], 0), Math.max(-rep[0], 0)])
-      .otherwise(() => [0, 0]);
+      .with("slip", "slipAlt", whenSlipOrSlipAlt)
+      .with("signed", whenSigned)
+      .otherwise(otherwiseEmptyLoad);
   };
 
-  const syncBank = (bank: BankId, state: SessionState) => {
+  const synchronizeBank = (bank: BankId, state: SessionState) => {
     const row = layer.rows?.[bank];
     if (!row) return;
-    const build = spec[bank].build;
-    const rep = state.core.reps[bank];
+    const build = specification[bank].build;
+    const representative = state.core.representatives[bank];
     const { isPlain } = state.core;
-    row.setRecord(repText(labels, build, rep, isPlain));
-    row.setSide(subText(labels, spec, bank, state.core));
+    row.setRecord(representativeText(labels, build, representative, isPlain));
+    row.setSide(subText(labels, specification, bank, state.core));
     const stop = stops[state.stop];
-    row.setGoal(goalText(labels, spec, bank, stop, isPlain), !stop);
-    const [a, b] = loadOf(bank, state);
-    row.cargo.set(a, b, !isPlain && valueOf(build, rep)[1] === 1);
+    row.setGoal(goalText(labels, specification, bank, stop, isPlain), !stop);
+    const [first, second] = loadOf(bank, state);
+    row.cargo.set(first, second, !isPlain && valueOf(build, representative)[1] === 1);
   };
 
   const plaqueLook = (id: string, state: SessionState) => {
     if (state.hover === id && !state.isDone) return "hot" as const;
     const step = stops[state.stop];
+    const whenForget = () => !canForget(specification, state.core);
+    const whenTranslatePlaque = () => !canTranslate(specification, state.core);
+    const whenClaim = () => step?.kind !== "best";
     const isOff = match(id)
-      .with("forget", () => !canForget(spec, state.core))
-      .with("tr", () => !canTranslate(spec, state.core))
-      .with("claim", () => step?.kind !== "best")
-      .otherwise(() => false);
+      .with("forget", whenForget)
+      .with("tr", whenTranslatePlaque)
+      .with("claim", whenClaim)
+      .otherwise(constant(false));
     return isOff ? ("used" as const) : ("plain" as const);
   };
 
-  const syncMarkers = (state: SessionState) => {
-    const h = state.isDone ? null : state.hover;
-    const plaque = h ? layer.plaques?.plaques.find(({ id }) => id === h) : undefined;
-    const raft = h?.startsWith("raft:") ? raftAt(h.slice(5) as BankId) : null;
+  const synchronizeMarkers = (state: SessionState) => {
+    const hoveredId = state.isDone ? null : state.hover;
+    const isHoveredPlaque = ({ id }: IsHoveredPlaqueInput) => id === hoveredId;
+    const plaque = hoveredId ? layer.plaques?.plaques.find(isHoveredPlaque) : undefined;
+    const raft = hoveredId?.startsWith("raft:") ? raftAt(hoveredId.slice(5) as BankId) : null;
     const position = plaque?.group.position ?? raft;
     scene.hover.visible = !!position;
     if (position) scene.hover.position.set(position.x, 0.05, position.z + (raft ? 0.75 : 0));
     scene.hover.scale.setScalar(raft ? 2 : 1);
-    layer.plaques?.plaques.forEach(({ setLook, id }) => setLook(plaqueLook(id, state)));
+    const setLookPlaque = ({ setLook, id }: SetLookPlaqueInput) => setLook(plaqueLook(id, state));
+    layer.plaques?.plaques.forEach(setLookPlaque);
   };
 
-  const sync = (state: SessionState) => {
+  const synchronize = (state: SessionState) => {
     if (!layer.plan) return;
-    const phase = phaseOf(spec, state);
+    const phase = phaseOf(specification, state);
     if (layer.phase !== phase) showPhase(phase);
-    BANKS.forEach((bankId) => syncBank(bankId, state));
+    const synchronizeBankForSynchronize = (bankId: BankId) => synchronizeBank(bankId, state);
+    BANKS.forEach(synchronizeBankForSynchronize);
     const isBad = state.flash?.tone === "bad";
     const material = layer.rope?.material;
-    if (material && "color" in material && material.color instanceof THREE.Color) material.color.set(isBad ? palette.soga : palette.sage);
-    syncMarkers(state);
+    if (material && "color" in material && material.color instanceof THREE.Color)
+      material.color.set(isBad ? palette.soga : palette.sage);
+    synchronizeMarkers(state);
   };
 
-  return { sync, syncMarkers };
+  return { synchronize, synchronizeMarkers };
 }
 
 export type View = ReturnType<typeof createView>;

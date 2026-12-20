@@ -18,13 +18,13 @@ export type Who = "babe" | "romlah" | "jali" | "warga";
  * exactly k houses are on their own lists.
  */
 export type Clue =
-  | { readonly kind: "undang"; readonly x: number; readonly y: number; readonly v: boolean }
+  | { readonly kind: "undang"; readonly x: number; readonly y: number; readonly isMember: boolean }
   | { readonly kind: "daftar"; readonly x: number }
-  | { readonly kind: "jumlah"; readonly x: number; readonly k: number }
+  | { readonly kind: "jumlah"; readonly x: number; readonly memberCount: number }
   | { readonly kind: "sama"; readonly x: number; readonly y: number }
-  | { readonly kind: "jika"; readonly a: number; readonly va: boolean; readonly b: number; readonly vb: boolean }
-  | { readonly kind: "satu"; readonly a: number; readonly b: number }
-  | { readonly kind: "diri"; readonly k: number };
+  | { readonly kind: "jika"; readonly first: number; readonly isFirstMember: boolean; readonly second: number; readonly isSecondMember: boolean }
+  | { readonly kind: "satu"; readonly first: number; readonly second: number }
+  | { readonly kind: "diri"; readonly memberCount: number };
 
 /** A clue card on the board: spoken by someone, open from the start or sealed (opening it costs). */
 export type ClueCard = Clue & { readonly who: Who; readonly sealed?: boolean };
@@ -83,7 +83,7 @@ export interface PilihStep extends StepBase {
 
 export type Step = TebakStep | TudingStep | CobaStep | DiriStep | HitungStep | JebakStep | PilihStep;
 
-export interface Spec {
+export interface Specification {
   /** One short tag per house (a letter or a number), shown on the board. */
   readonly tags: string[];
   /** The guest lists: `lists[x]` holds the houses on g(x). */

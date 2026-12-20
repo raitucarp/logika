@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { flatMap } from "lodash-es";
 import { FORMAT_SEQUENCE, getLiveSections, getSectionUrl, OPENLOGIC_PARTS } from "@/data/catalog";
 import siteCopy from "@/data/copy/site.json";
+import type { FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
+
+type CreateStaticEntryInput = "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never" | undefined;
 
 export const dynamic = "force-static";
 
@@ -27,6 +30,8 @@ const PART_PRIORITY = 0.85;
 const TOPIC_PRIORITY = 0.85;
 const FORMAT_PRIORITY = 0.8;
 
+const isLive = ({ status }: PartNode) => status === "live";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const entry = (path: string, changeFrequency: Frequency, priority: number): Entry => ({
@@ -35,13 +40,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency,
     priority,
   });
+  const createStaticEntry = ([path, changeFrequency, priority]: readonly [
+    path: string,
+    changeFrequency: CreateStaticEntryInput,
+    priority: number,
+  ]) => entry(path, changeFrequency, priority);
 
-  const staticEntries = STATIC_PAGES.map(([path, changeFrequency, priority]) => entry(path, changeFrequency, priority));
-  const liveParts = OPENLOGIC_PARTS.filter(({ status }) => status === "live");
-  const partEntries = liveParts.map(({ slug }) => entry(`/${slug}/`, "weekly", PART_PRIORITY));
-  const topicEntries = flatMap(getLiveSections(), (section) => [
-    entry(`${getSectionUrl(section)}/`, "weekly", TOPIC_PRIORITY),
-    ...FORMAT_SEQUENCE.map(({ slug }) => entry(`${getSectionUrl(section, slug)}/`, "monthly", FORMAT_PRIORITY)),
-  ]);
+  const staticEntries = STATIC_PAGES.map(createStaticEntry);
+  const liveParts = OPENLOGIC_PARTS.filter(isLive);
+  const createPartEntry = ({ slug }: PartNode) => entry(`/${slug}/`, "weekly", PART_PRIORITY);
+  const partEntries = liveParts.map(createPartEntry);
+  const createTopicEntry = (section: SectionNode) => {
+    const createFormatEntry = ({ slug }: FormatDefinition) =>
+      entry(`${getSectionUrl(section, slug)}/`, "monthly", FORMAT_PRIORITY);
+    return [entry(`${getSectionUrl(section)}/`, "weekly", TOPIC_PRIORITY), ...FORMAT_SEQUENCE.map(createFormatEntry)];
+  };
+  const topicEntries = flatMap(getLiveSections(), createTopicEntry);
   return [...staticEntries, ...partEntries, ...topicEntries];
 }

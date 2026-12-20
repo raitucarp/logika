@@ -9,12 +9,14 @@ import { FONTS, SCALES, type ScalePreset } from "@/components/header/presets";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { container } from "@/components/ui/recipes";
 import { trackAppearance } from "@/lib/analytics/activity";
-import { shortStory as s } from "./ShortStoryFormat.styles";
+import { shortStory as shortStoryStyles } from "./ShortStoryFormat.styles";
+import type { FontPreset } from "@/components/header/presets";
+import type { ThemeSettings } from "@/store/atoms";
 
 const ui = formatsUi.shortStory;
 const CLASS_NAMES = {
   controls: "flex items-center gap-2",
-  barInner: container({ width: "3xl", className: s.barInner() }),
+  barInner: container({ width: "3xl", className: shortStoryStyles.barInner() }),
   clock: "h-3.5 w-3.5 text-primary",
   progressTrack: "h-1 w-full bg-black/5 dark:bg-white/5",
 } as const;
@@ -24,63 +26,85 @@ const DONE_PERCENT = 95;
 /** How far down the page the reader is, as a whole percent. */
 export function useScrollPercent() {
   const [scrollPercent, setScrollPercent] = useState(0);
-  useEffect(() => {
+  const trackScrollPercent = () => {
     const onScroll = () => {
       const scrollRange = document.documentElement.scrollHeight - window.innerHeight;
       if (scrollRange > 0) setScrollPercent(Math.min(100, Math.round((window.scrollY / scrollRange) * 100)));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  };
+  useEffect(trackScrollPercent, []);
   return scrollPercent;
 }
+
+const renderFontOption = ({ id, shortLabel }: FontPreset) => (
+  <option key={id} value={id}>
+    {shortLabel}
+  </option>
+);
 
 /** The reader's font and text size, from the same theme the appearance drawer sets. */
 function ReadingControls() {
   const [theme, setTheme] = useAtom(themeSettingsAtom);
   const changeFont = ({ target: { value } }: ChangeEvent<HTMLSelectElement>) => {
-    const chosenFont = FONTS.find(({ id }) => id === value);
+    const isChosenFont = ({ id }: FontPreset) => id === value;
+    const chosenFont = FONTS.find(isChosenFont);
     if (!chosenFont) return;
     const { id: font } = chosenFont;
     trackAppearance({ font });
-    setTheme((settings) => ({ ...settings, font }));
+    const updateFont = (settings: ThemeSettings) => ({ ...settings, font });
+    setTheme(updateFont);
   };
-  const fontOptions = FONTS.map(({ id, shortLabel }) => (
-    <option key={id} value={id}>
-      {shortLabel}
-    </option>
-  ));
-  const scaleButtons = SCALES.map(({ id, compactLabel }: ScalePreset) => {
+  const fontOptions = FONTS.map(renderFontOption);
+  const renderScale = ({ id, compactLabel }: ScalePreset) => {
     const chooseScale = () => {
       trackAppearance({ textScale: id });
-      setTheme((settings) => ({ ...settings, textScale: id }));
+      const updateTextScale = (settings: ThemeSettings) => ({ ...settings, textScale: id });
+      setTheme(updateTextScale);
     };
     return (
-      <button key={id} type={BUTTON_TYPE} onClick={chooseScale} className={s.scale({ active: theme.textScale === id })}>
+      <button
+        key={id}
+        type={BUTTON_TYPE}
+        onClick={chooseScale}
+        className={shortStoryStyles.scale({ active: theme.textScale === id })}
+      >
         {compactLabel}
       </button>
     );
-  });
+  };
+  const scaleButtons = SCALES.map(renderScale);
   return (
     <div className={CLASS_NAMES.controls}>
-      <select aria-label={ui.fontSelectAria} value={theme.font} onChange={changeFont} className={s.select()}>
+      <select
+        aria-label={ui.fontSelectAria}
+        value={theme.font}
+        onChange={changeFont}
+        className={shortStoryStyles.select()}
+      >
         {fontOptions}
       </select>
-      <div className={s.scaleGroup()}>{scaleButtons}</div>
+      <div className={shortStoryStyles.scaleGroup()}>{scaleButtons}</div>
     </div>
   );
 }
 
+interface ShortStoryBarProps {
+  readonly scrollPercent: number;
+  readonly totalMinutes: number;
+}
+
 /** The sticky reading bar: time left, reading controls and a progress line. */
-export function ShortStoryBar({ scrollPercent, totalMinutes }: { readonly scrollPercent: number; readonly totalMinutes: number }) {
+export function ShortStoryBar({ scrollPercent, totalMinutes }: ShortStoryBarProps) {
   const remainingMinutes = Math.max(1, Math.ceil((totalMinutes * (100 - scrollPercent)) / 100));
   const isDone = scrollPercent >= DONE_PERCENT;
   const timeLeft = isDone ? ui.doneLabel : `${ui.remainingPrefix}${remainingMinutes}${ui.remainingSuffix}`;
   const progressStyle = { width: `${scrollPercent}%` };
   return (
-    <div className={s.bar()}>
+    <div className={shortStoryStyles.bar()}>
       <div className={CLASS_NAMES.barInner}>
-        <div className={s.status()}>
+        <div className={shortStoryStyles.status()}>
           <PiClockDuotone className={CLASS_NAMES.clock} />
           <span>
             {timeLeft} ({scrollPercent}%)
@@ -89,7 +113,7 @@ export function ShortStoryBar({ scrollPercent, totalMinutes }: { readonly scroll
         <ReadingControls />
       </div>
       <div className={CLASS_NAMES.progressTrack}>
-        <div className={s.progress()} style={progressStyle} />
+        <div className={shortStoryStyles.progress()} style={progressStyle} />
       </div>
     </div>
   );

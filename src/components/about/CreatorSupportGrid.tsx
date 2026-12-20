@@ -7,10 +7,10 @@ import { AppLink } from "@/components/ui/primitives";
 import { surface, text } from "@/components/ui/recipes";
 import aboutCopy from "@/data/copy/about.json";
 import { SaweriaQrCard } from "./SaweriaQrCard";
-import { creatorSupport as s } from "./CreatorSupportGrid.styles";
+import { creatorSupport as creatorSupportStyles } from "./CreatorSupportGrid.styles";
 
 const { creator } = aboutCopy;
-const { initials, handle, roleBadge, subtitle, paragraphs, links, exploreCta } = creator;
+const { initials, handle, roleBadge, subtitle, paragraphs, links, exploreCta: exploreLabel } = creator;
 
 const CLASS_NAMES = {
   intro: "space-y-4",
@@ -19,14 +19,14 @@ const CLASS_NAMES = {
   name: "font-display text-2xl font-bold",
   subtitle: "mt-0.5 text-xs text-ink-muted",
 } as const;
-const CARD_CLASS_NAME = surface({ ambient: true, padding: "lg", className: s.card() });
+const CARD_CLASS_NAME = surface({ ambient: true, padding: "lg", className: creatorSupportStyles.card() });
 const STORY_CLASS_NAME = text({ className: "space-y-3 sm:text-base" });
-const EXPLORE_CLASS_NAME = s.link({ tone: "ghost" });
+const EXPLORE_CLASS_NAME = creatorSupportStyles.link({ tone: "ghost" });
 
 type CreatorLink = (typeof links)[number];
 
 const creatorLinkOf = ({ href, label, primary: isPrimary }: CreatorLink) => {
-  const linkClassName = s.link({ tone: isPrimary ? "primary" : "outline" });
+  const linkClassName = creatorSupportStyles.link({ tone: isPrimary ? "primary" : "outline" });
   return (
     <a key={href} href={href} {...NEW_TAB_LINK} className={linkClassName}>
       {label} <PiArrowSquareOutBold className={ICON_SIZES.sm} />
@@ -40,11 +40,11 @@ const paragraphOf = (paragraph: string, paragraphIndex: number) => <p key={parag
 /** The creator's avatar, name, role and one-line introduction. */
 const CreatorIdentity = () => (
   <div className={CLASS_NAMES.identity}>
-    <div className={s.avatar()}>{initials}</div>
+    <div className={creatorSupportStyles.avatar()}>{initials}</div>
     <div>
       <div className={CLASS_NAMES.nameRow}>
         <h2 className={CLASS_NAMES.name}>{handle}</h2>
-        <span className={s.roleBadge()}>
+        <span className={creatorSupportStyles.roleBadge()}>
           <PiCodeBold className={ICON_SIZES.sm} /> {roleBadge}
         </span>
       </div>
@@ -68,10 +68,10 @@ function CreatorIntro() {
 function CreatorLinks() {
   const creatorLinks = links.map(creatorLinkOf);
   return (
-    <div className={s.links()}>
+    <div className={creatorSupportStyles.links()}>
       {creatorLinks}
-      <AppLink href={exploreCta.href} className={EXPLORE_CLASS_NAME}>
-        {exploreCta.label} <PiArrowRightBold className={ICON_SIZES.sm} />
+      <AppLink href={exploreLabel.href} className={EXPLORE_CLASS_NAME}>
+        {exploreLabel.label} <PiArrowRightBold className={ICON_SIZES.sm} />
       </AppLink>
     </div>
   );
@@ -79,7 +79,7 @@ function CreatorLinks() {
 
 export function CreatorSupportGrid() {
   return (
-    <section className={s.root()}>
+    <section className={creatorSupportStyles.root()}>
       <div className={CARD_CLASS_NAME}>
         <CreatorIntro />
         <CreatorLinks />

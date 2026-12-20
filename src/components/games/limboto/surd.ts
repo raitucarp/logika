@@ -1,6 +1,6 @@
-import { find, map, reduce } from "lodash-es";
+import { constant, find, map, reduce } from "lodash-es";
 import { match } from "ts-pattern";
-import { addQ, cmpQ, mulQ, numQ, parseQ, q, showQ, subQ, ZERO, type Q } from "./q";
+import { addRational, compareRational, multiplyRational, rationalToNumber, parseRational, makeRational, showRational, subtractRational, ZERO, type Rational } from "./fractions";
 
 /**
  * Heights a water line can stop at: a + b√n with fractions a, b (b ≥ 0 in
@@ -11,83 +11,98 @@ import { addQ, cmpQ, mulQ, numQ, parseQ, q, showQ, subQ, ZERO, type Q } from "./
  */
 
 export interface Surd {
-  readonly a: Q;
-  readonly b: Q;
-  readonly n: number;
+  readonly rationalPart: Rational;
+  readonly rootFactor: Rational;
+  readonly underRoot: number;
 }
 
-export const rat = (rational: Q): Surd => ({ a: rational, b: ZERO, n: 1 });
-export const isRat = ({ b }: Surd) => b.n === 0;
+export const otherRational = (rational: Rational): Surd => ({ rationalPart: rational, rootFactor: ZERO, underRoot: 1 });
+export const isRational = ({ rootFactor }: Surd) => rootFactor.numerator === 0;
 
 /** Exact sign of x + y√n. */
-export function signOf(rational: Q, otherRational: Q, n: number): number {
-  const sx = Math.sign(rational.n);
-  const sy = Math.sign(otherRational.n);
-  if (sy === 0 || sx === sy) return sx || sy;
-  if (sx === 0) return sy;
-  const c = cmpQ(mulQ(rational, rational), mulQ(mulQ(otherRational, otherRational), q(n)));
-  return match(c)
-    .when(() => c === 0, () => 0)
-    .when(() => c > 0, () => sx)
-    .otherwise(() => sy);
+export function signOf(rational: Rational, otherRational: Rational, underRoot: number): number {
+  const screenX = Math.sign(rational.numerator);
+  const screenY = Math.sign(otherRational.numerator);
+  if (screenY === 0 || screenX === screenY) return screenX || screenY;
+  if (screenX === 0) return screenY;
+  const comparison = compareRational(
+    multiplyRational(rational, rational),
+    multiplyRational(multiplyRational(otherRational, otherRational), makeRational(underRoot))
+  );
+  return match(comparison)
+    .when(constant(comparison === 0), constant(0))
+    .when(constant(comparison > 0), constant(screenX))
+    .otherwise(constant(screenY));
 }
 
 /** The radicand two heights share (a fraction takes the other's). */
-const radicand = (surd: Surd, { n }: Surd) => (isRat(surd) ? n : surd.n);
-const mixed = (surd: Surd, otherSurd: Surd) => !isRat(surd) && !isRat(otherSurd) && surd.n !== otherSurd.n;
+const radicand = (surd: Surd, { underRoot }: Surd) => (isRational(surd) ? underRoot : surd.underRoot);
+const mixed = (surd: Surd, otherSurd: Surd) => !isRational(surd) && !isRational(otherSurd) && surd.underRoot !== otherSurd.underRoot;
 
-export const numSurd = ({ a, b, n }: Surd) => numQ(a) + numQ(b) * Math.sqrt(n);
+export const numberSurd = ({ rationalPart, rootFactor, underRoot }: Surd) => rationalToNumber(rationalPart) + rationalToNumber(rootFactor) * Math.sqrt(underRoot);
 
 /** Compare two heights: −1, 0 or 1 (different radicands never meet in the levels; they fall back to decimals). */
-export function cmpSurd(surd: Surd, otherSurd: Surd): number {
-  const { a, b } = surd;
-  if (mixed(surd, otherSurd)) return Math.sign(numSurd(surd) - numSurd(otherSurd));
-  return signOf(subQ(a, otherSurd.a), subQ(b, otherSurd.b), radicand(surd, otherSurd));
+export function compareSurd(surd: Surd, otherSurd: Surd): number {
+  const { rationalPart, rootFactor } = surd;
+  if (mixed(surd, otherSurd)) return Math.sign(numberSurd(surd) - numberSurd(otherSurd));
+  return signOf(subtractRational(rationalPart, otherSurd.rationalPart), subtractRational(rootFactor, otherSurd.rootFactor), radicand(surd, otherSurd));
 }
 
-export const eqSurd = (surd: Surd, otherSurd: Surd) => cmpSurd(surd, otherSurd) === 0;
+export const equalSurd = (surd: Surd, otherSurd: Surd) => compareSurd(surd, otherSurd) === 0;
 
 /** Is the mark q below the water line v (submerged)? */
-export const below = (rational: Q, surd: Surd) => cmpSurd(rat(rational), surd) < 0;
+export const below = (rational: Rational, surd: Surd) => compareSurd(otherRational(rational), surd) < 0;
 
 export function addSurd(surd: Surd, otherSurd: Surd): Surd {
-  const { b, a } = surd;
+  const { rootFactor, rationalPart } = surd;
   if (mixed(surd, otherSurd)) throw new Error("limboto: heights with different radicands cannot be added here");
-  const rational = addQ(b, otherSurd.b);
-  return { a: addQ(a, otherSurd.a), b: rational, n: rational.n === 0 ? 1 : radicand(surd, otherSurd) };
+  const rational = addRational(rootFactor, otherSurd.rootFactor);
+  return { rationalPart: addRational(rationalPart, otherSurd.rationalPart), rootFactor: rational, underRoot: rational.numerator === 0 ? 1 : radicand(surd, otherSurd) };
 }
 
-export const maxSurd = (vs: Surd[]) => reduce(vs, (surd: Surd | null, otherSurd) => (surd === null || cmpSurd(otherSurd, surd) > 0 ? otherSurd : surd), null);
+const keepHigherSurd = (surd: Surd | null, otherSurd: Surd) =>
+  surd === null || compareSurd(otherSurd, surd) > 0 ? otherSurd : surd;
+
+export const maxSurd = (versus: Surd[]) => reduce(versus, keepHigherSurd, null);
+
+const whenImplicitOne = () => makeRational(1);
+const whenImplicitMinusOne = () => makeRational(-1);
 
 /** One term of a height: "3/2", "-1", "√2", "2√2", "1/2√3". */
 function term(text: string): Surd {
-  const [coef, root] = text.split("√");
-  if (root === undefined) return rat(parseQ(text));
-  const rational = match(coef)
-    .when(() => coef === "" || coef === "+", () => q(1))
-    .when(() => coef === "-", () => q(-1))
-    .otherwise(() => parseQ(coef));
-  return { a: ZERO, b: rational, n: Number(root) };
+  const [coefficient, root] = text.split("√");
+  if (root === undefined) return otherRational(parseRational(text));
+  const otherwiseRational = () => parseRational(coefficient);
+  const rational = match(coefficient)
+    .when(constant(coefficient === "" || coefficient === "+"), whenImplicitOne)
+    .when(constant(coefficient === "-"), whenImplicitMinusOne)
+    .otherwise(otherwiseRational);
+  return { rationalPart: ZERO, rootFactor: rational, underRoot: Number(root) };
 }
+
+const normalizeSurdCharacter = (character: string) => (character === "−" ? "-" : "");
+const addParsedTerm = (accumulator: Surd, termText: string) => addSurd(accumulator, term(termText));
 
 /** Reads a height from the level data: "7/5", "√2", "√2+1/2", "2√2-1". */
 export function parseSurd(text: string): Surd {
-  const terms = text.replace(/\s|−/g, (c) => (c === "−" ? "-" : "")).match(/[+-]?[^+-]+/g) ?? ["0"];
-  return reduce(terms.slice(1), (acc, t) => addSurd(acc, term(t)), term(terms[0]));
+  const terms = text.replace(/\s|−/g, normalizeSurdCharacter).match(/[+-]?[^+-]+/g) ?? ["0"];
+  return reduce(terms.slice(1), addParsedTerm, term(terms[0]));
 }
 
 /** A height as written in the world: "5/4", "√2", "√2 + 1/2", "2√2 − 1". */
 export function showSurd(surd: Surd): string {
-  const { a, b, n } = surd;
-  if (isRat(surd)) return showQ(a);
-  const root = `${b.n === b.d ? "" : showQ(b)}√${n}`;
-  if (a.n === 0) return root;
-  return `${root} ${a.n < 0 ? "−" : "+"} ${showQ(q(Math.abs(a.n), a.d))}`;
+  const { rationalPart, rootFactor, underRoot } = surd;
+  if (isRational(surd)) return showRational(rationalPart);
+  const root = `${rootFactor.numerator === rootFactor.denominator ? "" : showRational(rootFactor)}√${underRoot}`;
+  if (rationalPart.numerator === 0) return root;
+  return `${root} ${rationalPart.numerator < 0 ? "−" : "+"} ${showRational(makeRational(Math.abs(rationalPart.numerator), rationalPart.denominator))}`;
 }
 
 /** The lowest multiple of the step s at or above v: the first mark of that grid not below the water line. */
-export function markAtOrAbove(surd: Surd, rational: Q): Q {
-  const k = Math.ceil(numSurd(surd) / numQ(rational));
-  const tries = map([k - 1, k, k + 1], (index) => mulQ(q(index), rational));
-  return find(tries, (candidateRational) => !below(candidateRational, surd)) ?? tries[2];
+export function markAtOrAbove(surd: Surd, rational: Rational): Rational {
+  const stepCount = Math.ceil(numberSurd(surd) / rationalToNumber(rational));
+  const createTry = (index: number) => multiplyRational(makeRational(index), rational);
+  const tries = map([stepCount - 1, stepCount, stepCount + 1], createTry);
+  const isNotUnderWater = (candidateRational: Rational) => !below(candidateRational, surd);
+  return find(tries, isNotUnderWater) ?? tries[2];
 }

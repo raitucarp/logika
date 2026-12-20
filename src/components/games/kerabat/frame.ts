@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { flatMap, map, max, min } from "lodash-es";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { groundAt, toScreen, type ScreenBox } from "./layout";
 
 export type { ScreenBox };
@@ -16,27 +16,36 @@ export type { ScreenBox };
 export const PORTRAIT = 1.1;
 
 interface ScreenPoint {
-  readonly sx: number;
-  readonly sy: number;
+  readonly screenX: number;
+  readonly screenY: number;
 }
 
-const boxCorners = (box: THREE.Box3) =>
-  flatMap([box.min.x, box.max.x], (x) => flatMap([box.min.y, box.max.y], (y) => map([box.min.z, box.max.z], (z) => new THREE.Vector3(x, y, z))));
+const boxCorners = (box: THREE.Box3) => {
+  const createBoxCorner = (x: number) => {
+    const listCornersAtHeight = (y: number) => {
+      const createCorner = (z: number) => new THREE.Vector3(x, y, z);
+      return map([box.min.z, box.max.z], createCorner);
+    };
+    return flatMap([box.min.y, box.max.y], listCornersAtHeight);
+  };
+  return flatMap([box.min.x, box.max.x], createBoxCorner);
+};
 
 /** Corners of a mesh's own bounding box carried into the world (tight for rotated meshes). */
 const ownCorners = (mesh: THREE.Mesh) => {
   if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-  return map(boxCorners(mesh.geometry.boundingBox ?? new THREE.Box3()), (boxCorner) => boxCorner.applyMatrix4(mesh.matrixWorld));
+  const toWorldCorner = (boxCorner: THREE.Vector3) => boxCorner.applyMatrix4(mesh.matrixWorld);
+  return map(boxCorners(mesh.geometry.boundingBox ?? new THREE.Box3()), toWorldCorner);
 };
 
 /** Screen points covering one object: a sprite's rectangle or a mesh's bounding box (world-aligned, or its own when `tight`). */
 const pointsOf = (node: THREE.Object3D, isTight: boolean): ScreenPoint[] => {
   if (node instanceof THREE.Sprite) {
-    const c = toScreen(node.getWorldPosition(new THREE.Vector3()));
+    const center = toScreen(node.getWorldPosition(new THREE.Vector3()));
     const point = node.getWorldScale(new THREE.Vector3());
     return [
-      { sx: c.sx - point.x / 2, sy: c.sy - point.y / 2 },
-      { sx: c.sx + point.x / 2, sy: c.sy + point.y / 2 },
+      { screenX: center.screenX - point.x / 2, screenY: center.screenY - point.y / 2 },
+      { screenX: center.screenX + point.x / 2, screenY: center.screenY + point.y / 2 },
     ];
   }
   if (!(node instanceof THREE.Mesh)) return [];
@@ -50,20 +59,21 @@ const shown = (node: THREE.Object3D): THREE.Object3D[] => (node.visible && !node
 /** Screen box of everything visible under `root` plus extra world points. */
 export function screenBox(root: THREE.Object3D, extra: THREE.Vector3[], isTight = false): ScreenBox {
   root.updateMatrixWorld(true);
-  const all = [...flatMap(shown(root), (node) => pointsOf(node, isTight)), ...map(extra, toScreen)];
+  const readPoints = (node: THREE.Object3D) => pointsOf(node, isTight);
+  const all = [...flatMap(shown(root), readPoints), ...map(extra, toScreen)];
   return {
-    sx0: min(map(all, "sx")) ?? -5,
-    sx1: max(map(all, "sx")) ?? 5,
-    sy0: min(map(all, "sy")) ?? -3,
-    sy1: max(map(all, "sy")) ?? 3,
+    screenX0: min(map(all, "screenX")) ?? -5,
+    screenX1: max(map(all, "screenX")) ?? 5,
+    screenY0: min(map(all, "screenY")) ?? -3,
+    screenY1: max(map(all, "screenY")) ?? 3,
   };
 }
 
-export const unionBox = ({ sx0, sx1, sy0, sy1 }: ScreenBox, otherBox: ScreenBox): ScreenBox => ({
-  sx0: Math.min(sx0, otherBox.sx0),
-  sx1: Math.max(sx1, otherBox.sx1),
-  sy0: Math.min(sy0, otherBox.sy0),
-  sy1: Math.max(sy1, otherBox.sy1),
+export const unionBox = ({ screenX0, screenX1, screenY0, screenY1 }: ScreenBox, otherBox: ScreenBox): ScreenBox => ({
+  screenX0: Math.min(screenX0, otherBox.screenX0),
+  screenX1: Math.max(screenX1, otherBox.screenX1),
+  screenY0: Math.min(screenY0, otherBox.screenY0),
+  screenY1: Math.max(screenY1, otherBox.screenY1),
 });
 
 /** Bands kept free in CSS px (HUD chips on top, the level buttons at the bottom) and the largest name tag in px. */
@@ -77,27 +87,27 @@ const bandsOf = (width: number, height: number, isPortrait: boolean) =>
  * when the canvas size changes). `nameH` is the world height of a name tag:
  * on large canvases the view stops growing once tags reach the largest size.
  */
-export function createFramer(stage: IsoStage, box: ScreenBox, nameH: number) {
-  const { sy0, sy1, sx1, sx0 } = box;
+export function createFramer(stage: IsometricStage, box: ScreenBox, nameHeight: number) {
+  const { screenY0, screenY1, screenX1, screenX0 } = box;
   const { canvas, setView } = stage;
-  const middle = (sy0 + sy1) / 2;
+  const middle = (screenY0 + screenY1) / 2;
   const seen = { size: "" };
   const fit = () => {
-    const [w, h] = [Math.max(1, canvas.clientWidth), Math.max(1, canvas.clientHeight)];
-    if (`${w}x${h}` === seen.size) return;
-    seen.size = `${w}x${h}`;
-    const aspect = w / h;
+    const [width, height] = [Math.max(1, canvas.clientWidth), Math.max(1, canvas.clientHeight)];
+    if (`${width}x${height}` === seen.size) return;
+    seen.size = `${width}x${height}`;
+    const aspect = width / height;
     const isPortrait = aspect < PORTRAIT;
-    const band = bandsOf(w, h, isPortrait);
-    const [top, bottom] = [band.top / h, band.bottom / h];
-    const halfW = (sx1 - sx0) / 2 + band.margin;
-    const halfH = (sy1 - sy0 + 2 * band.margin) / (1 - top - bottom) / 2;
-    const largest = band.font / ((nameH * 64) / 96);
+    const band = bandsOf(width, height, isPortrait);
+    const [top, bottom] = [band.top / height, band.bottom / height];
+    const halfWidth = (screenX1 - screenX0) / 2 + band.margin;
+    const halfHeight = (screenY1 - screenY0 + 2 * band.margin) / (1 - top - bottom) / 2;
+    const largest = band.font / ((nameHeight * 64) / 96);
     // Visible half-height; the stage widens portrait views by 1.25 / aspect, so hand it the matching half.
-    const visible = Math.max(halfH, halfW / aspect, h / (2 * largest));
+    const visible = Math.max(halfHeight, halfWidth / aspect, height / (2 * largest));
     const half = isPortrait ? (visible * aspect) / 1.25 : visible;
     // Centre the content in the part of the view between the HUD band and the bottom buttons.
-    const ground = groundAt((sx0 + sx1) / 2, middle + visible * (top - bottom));
+    const ground = groundAt((screenX0 + screenX1) / 2, middle + visible * (top - bottom));
     setView({ x: ground.x, z: ground.z }, half);
   };
   return { fit };

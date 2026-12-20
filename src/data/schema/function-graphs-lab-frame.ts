@@ -1,14 +1,14 @@
 /** Wording + data for the 3D batik-frame lab of the "fungsi-sebagai-relasi" topic. */
 
-import type { FngClothPreset } from "./function-graphs-lab";
+import type { FunctionGraphClothPreset } from "./function-graphs-lab";
 
-export interface FngFrameConfig {
+export interface FunctionGraphFrameConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   stageHint: string;
   patternsLabel: string;
-  patterns: FngClothPreset[];
+  patterns: FunctionGraphClothPreset[];
   lightOnLabel: string;
   lightOffLabel: string;
   /** Note while the lamp is off / on (may hold `$…$`). */

@@ -1,12 +1,12 @@
 /** Lab 1 of "himpunan-terbilang": the calling-order bench (pick a rule and a set, light the doors, ask for a turn). */
 
-import type { EnmRuleId, EnmTargetId } from "./enumeration-lab";
+import type { EnumerationRuleId, EnumerationTargetId } from "./enumeration-lab";
 
 /**
  * The live checks of a calling order against a set A. Slots: `{{n}}` (turn), `{{x}}` (door), `{{k}}`
  * (place after the endless run), `{{ns}}` (turns). All may hold inline `$…$`.
  */
-export interface EnmChecksCopy {
+export interface EnumerationChecksCopy {
   checksLabel: string;
   /** Check 1: the list has a first turn. */
   firstLabel: string;
@@ -33,15 +33,15 @@ export interface EnmChecksCopy {
   verdictBad: string;
 }
 
-export interface EnmBenchConfig {
+export interface EnumerationBenchConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   rulesLabel: string;
   targetsLabel: string;
   /** Rule and set chosen at the start. */
-  startRule: EnmRuleId;
-  startTarget: EnmTargetId;
+  startRule: EnumerationRuleId;
+  startTarget: EnumerationTargetId;
   /** Doors drawn in the strip, from the left wing to the right wing (0 is the door at the staircase). */
   doorMin: number;
   doorMax: number;
@@ -50,5 +50,5 @@ export interface EnmBenchConfig {
   stripLabel: string;
   listLabel: string;
   askLabel: string;
-  checks: EnmChecksCopy;
+  checks: EnumerationChecksCopy;
 }

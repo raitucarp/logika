@@ -8,35 +8,35 @@ import { match } from "ts-pattern";
  * band of the "Peta babak" / "Ulangi babak" buttons at the bottom free.
  */
 
-const S2 = Math.SQRT2;
-const S6 = Math.sqrt(6);
+const SQUARE_ROOT_OF_TWO = Math.SQRT2;
+const SQUARE_ROOT_OF_SIX = Math.sqrt(6);
 /** Free room round the framed items, in CSS px. */
 const EDGE = 6;
 
 interface ScreenPoint {
-  readonly sx: number;
-  readonly sy: number;
+  readonly screenX: number;
+  readonly screenY: number;
 }
 
 /** Screen offset of a world point for the true-isometric camera (x right, y up). */
-export const toScreen = ({ x, z, y }: THREE.Vector3): ScreenPoint => ({ sx: (x - z) / S2, sy: (2 * y - x - z) / S6 });
+export const toScreen = ({ x, z, y }: THREE.Vector3): ScreenPoint => ({ screenX: (x - z) / SQUARE_ROOT_OF_TWO, screenY: (2 * y - x - z) / SQUARE_ROOT_OF_SIX });
 
 /** World offset (on the ground) that moves a point `s` units to the right on screen. */
-export const screenRight = (s: number) => new THREE.Vector3(s / S2, 0, -s / S2);
+export const screenRight = (offset: number) => new THREE.Vector3(offset / SQUARE_ROOT_OF_TWO, 0, -offset / SQUARE_ROOT_OF_TWO);
 
 /** World point at height `y` shown at a screen offset. */
-export const fromScreen = (sx: number, sy: number, y: number) =>
-  new THREE.Vector3((S2 * sx + 2 * y - S6 * sy) / 2, y, (2 * y - S6 * sy - S2 * sx) / 2);
+export const fromScreen = (screenX: number, screenY: number, y: number) =>
+  new THREE.Vector3((SQUARE_ROOT_OF_TWO * screenX + 2 * y - SQUARE_ROOT_OF_SIX * screenY) / 2, y, (2 * y - SQUARE_ROOT_OF_SIX * screenY - SQUARE_ROOT_OF_TWO * screenX) / 2);
 
 /** Ground point (y = 0) shown at a screen offset. */
-const groundAt = (sx: number, sy: number) => ({ x: (S2 * sx - S6 * sy) / 2, z: (-S2 * sx - S6 * sy) / 2 });
+const groundAt = (screenX: number, screenY: number) => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
 
 /** A rectangle in screen units (y up). */
 export interface ScreenBox {
-  readonly sx0: number;
-  readonly sx1: number;
-  readonly sy0: number;
-  readonly sy1: number;
+  readonly screenX0: number;
+  readonly screenX1: number;
+  readonly screenY0: number;
+  readonly screenY1: number;
 }
 
 /** Portrait canvases (the stage widens their view) start below this aspect. */
@@ -46,9 +46,12 @@ export const isTall = (width: number, height: number) => width / Math.max(1, hei
  * Bands kept free, in CSS px: the HUD (title and chips wrap to two rows each
  * on phones, one row each on tablets) and the overlay buttons at the bottom.
  */
-export const bandsOf = (width: number, height: number) => ({ top: match(width)
-  .when(() => isTall(width, height), () => width < 500 ? 108 : 84)
-  .otherwise(() => Math.round(0.16 * height)), bottom: 52 });
+export const bandsOf = (width: number, height: number) => {
+  const isTallWidth = () => isTall(width, height);
+  const whenTallWidth = () => (width < 500 ? 108 : 84);
+  const otherwiseTop = () => Math.round(0.16 * height);
+  return { top: match(width).when(isTallWidth, whenTallWidth).otherwise(otherwiseTop), bottom: 52 };
+};
 
 /**
  * Camera view that shows the box as large as fits between the bands: the
@@ -56,10 +59,10 @@ export const bandsOf = (width: number, height: number) => ({ top: match(width)
  * (which widens it again on portrait canvases) and the CSS px per screen unit.
  */
 export function frameView(box: ScreenBox, width: number, height: number) {
-  const { sx1, sx0, sy1, sy0 } = box;
+  const { screenX1, screenX0, screenY1, screenY0 } = box;
   const { top, bottom } = bandsOf(width, height);
-  const ppu = Math.min((width - 2 * EDGE) / Math.max(0.1, sx1 - sx0), (height - top - bottom - 2 * EDGE) / Math.max(0.1, sy1 - sy0));
-  const sy = (sy0 + sy1) / 2 + (top - bottom) / (2 * ppu);
+  const ppu = Math.min((width - 2 * EDGE) / Math.max(0.1, screenX1 - screenX0), (height - top - bottom - 2 * EDGE) / Math.max(0.1, screenY1 - screenY0));
+  const screenY = (screenY0 + screenY1) / 2 + (top - bottom) / (2 * ppu);
   const half = height / (2 * ppu);
-  return { center: groundAt((sx0 + sx1) / 2, sy), half: isTall(width, height) ? (half * (width / height)) / 1.25 : half, ppu };
+  return { center: groundAt((screenX0 + screenX1) / 2, screenY), half: isTall(width, height) ? (half * (width / height)) / 1.25 : half, ppu };
 }

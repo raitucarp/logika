@@ -1,24 +1,24 @@
 /** Wording + data for the bespoke labs of the "himpunan-terbilang" topic (quest "Panggilan Bilik Betang"). */
 
-import type { EnmBenchConfig } from "./enumeration-lab-bench";
-import type { EnmDedupConfig } from "./enumeration-lab-dedup";
+import type { EnumerationBenchConfiguration } from "./enumeration-lab-bench";
+import type { EnumerationDeduplicateConfiguration } from "./enumeration-lab-deduplicate";
 
-export type { EnmBenchConfig, EnmChecksCopy } from "./enumeration-lab-bench";
-export type { EnmDedupConfig, EnmDedupPreset } from "./enumeration-lab-dedup";
+export type { EnumerationBenchConfiguration, EnumerationChecksCopy } from "./enumeration-lab-bench";
+export type { EnumerationDeduplicateConfiguration, EnumerationDeduplicatePreset } from "./enumeration-lab-deduplicate";
 
 /**
  * A calling order of the longhouse: which door is called at turn n. The first seven are functions on ℤ⁺
  * (n, n − 1, 2n, 2n − 1, n², the hop over the staircase, and each door twice); the last two are Bue Itak's
  * orders that are lists but not enumerations (odd doors first then even ones; counting down from "the last door").
  */
-export type EnmRuleId = "identity" | "shift" | "double" | "odd" | "square" | "hop" | "twice" | "oddsEvens" | "countdown";
+export type EnumerationRuleId = "identity" | "shift" | "double" | "odd" | "square" | "hop" | "twice" | "oddsEvens" | "countdown";
 
 /** The set of families Tambi Ruhui wants called: ℤ⁺ (right wing), ℕ (her own door 0 and the right wing), ℤ (both wings), even doors, square doors. */
-export type EnmTargetId = "posInt" | "nat" | "int" | "even" | "square";
+export type EnumerationTargetId = "posInt" | "nat" | "int" | "even" | "square";
 
 /** A calling order the learner can pick. */
-export interface EnmRule {
-  id: EnmRuleId;
+export interface EnumerationRule {
+  id: EnumerationRuleId;
   /** Button label (may hold inline `$…$`). */
   label: string;
   /** KaTeX of the rule, shown in display math, e.g. `f(n) = 2n`. */
@@ -28,23 +28,23 @@ export interface EnmRule {
 }
 
 /** A set of families to call. */
-export interface EnmTarget {
-  id: EnmTargetId;
+export interface EnumerationTarget {
+  id: EnumerationTargetId;
   label: string;
   /** KaTeX of the set, e.g. `\\mathbb{Z}^+ = \\{1, 2, 3, \\dots\\}`. */
   tex: string;
 }
 
 /** KaTeX letters of the running example. */
-export interface EnmNames {
+export interface EnumerationNames {
   /** The enumeration, e.g. `f`. */
-  fn: string;
+  enumeration: string;
   /** The list without repetitions, e.g. `g`. */
   clean: string;
   /** The set being listed, e.g. `A`. */
   set: string;
   /** e.g. `\\mathbb{Z}^+`. */
-  posInt: string;
+  positiveIntegers: string;
   /** e.g. `\\mathbb{N}`. */
   nat: string;
 }
@@ -53,7 +53,7 @@ export interface EnmNames {
  * Answers to "at which turn is the family behind door x called?". Slots: `{{x}}` (door), `{{n}}` (turn),
  * `{{k}}` (place after the endless first run). All may hold inline `$…$`.
  */
-export interface EnmAnswersCopy {
+export interface EnumerationAnswersCopy {
   /** Called at a finite turn. */
   found: string;
   /** The rule never calls this door. */
@@ -76,7 +76,7 @@ export interface EnmAnswersCopy {
   stairLabel: string;
 }
 
-export interface EnmBetangConfig {
+export interface EnumerationBetangConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -84,7 +84,7 @@ export interface EnmBetangConfig {
   stageHint: string;
   rulesLabel: string;
   /** Which rules (ids from the shared list) the runner can follow. */
-  rules: EnmRuleId[];
+  rules: EnumerationRuleId[];
   playLabel: string;
   resetLabel: string;
   /** Overlay tag of a clicked door, slot `{{x}}`. */
@@ -93,15 +93,15 @@ export interface EnmBetangConfig {
   /** One entry of the path list, slots `{{n}}`, `{{x}}`. */
   pathItem: string;
   /** What the runner does under each rule; keys are rule ids (may hold inline `$…$`). */
-  runNotes: Partial<Record<EnmRuleId, string>>;
+  runNotes: Partial<Record<EnumerationRuleId, string>>;
 }
 
-export interface EnumerationLabConfig {
-  names: EnmNames;
-  rules: EnmRule[];
-  targets: EnmTarget[];
-  answers: EnmAnswersCopy;
-  bench: EnmBenchConfig;
-  dedup: EnmDedupConfig;
-  betang: EnmBetangConfig;
+export interface EnumerationLabConfiguration {
+  names: EnumerationNames;
+  rules: EnumerationRule[];
+  targets: EnumerationTarget[];
+  answers: EnumerationAnswersCopy;
+  bench: EnumerationBenchConfiguration;
+  deduplicate: EnumerationDeduplicateConfiguration;
+  betang: EnumerationBetangConfiguration;
 }

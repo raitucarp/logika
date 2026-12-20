@@ -8,11 +8,13 @@ import { markSecret } from "@/lib/gamification/badge-context";
 const EMPTY_SET_FLAG = "himpunan-kosong";
 const ERROR_CATEGORY = "halaman_tidak_ada";
 
+const recordEmptySetVisit = () => {
+  trackEvent("page_not_found", { event_category: ERROR_CATEGORY });
+  markSecret(EMPTY_SET_FLAG);
+};
+
 /** Landing on a missing page quietly records the secret; the badge follows on the next progress load. */
 export function EmptySetSecret() {
-  useEffect(() => {
-    trackEvent("page_not_found", { event_category: ERROR_CATEGORY });
-    markSecret(EMPTY_SET_FLAG);
-  }, []);
+  useEffect(recordEmptySetVisit, []);
   return null;
 }

@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the Cauchy-sequence labs (Bapa Lodo's sasando workshop on Rote). */
-export const cau = {
+export const cauchy = {
   row: cva("flex flex-wrap items-center gap-2"),
   panel: cva("space-y-3"),
   note: cva("rounded-2xl bg-elevated p-4 text-sm leading-relaxed text-ink-soft"),

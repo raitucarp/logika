@@ -1,11 +1,17 @@
 import * as THREE from "three";
-import { map } from "lodash-es";
+import { constant, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeBlock, pickable } from "../engine";
 import type { GamePalette } from "../engine";
 import { SIZE, type Plan } from "./plan";
 import { hitBox, label } from "./sprites";
 import { addAll } from "@/lib/three-add";
+import type { StepDirection, TileCoordinate } from "../engine/types";
+
+interface CreatePlaqueInput {
+  id: string;
+  text: string;
+}
 
 /**
  * Wooden plaques on Tidore's beach, one row (or a few) per step: the rule
@@ -22,22 +28,23 @@ interface PlaqueLife {
   look: PlaqueLook;
 }
 
-function makePlaque(id: string, text: string, at: { readonly x: number; readonly z: number }, plan: Plan, palette: GamePalette) {
+function makePlaque(id: string, text: string, at: TileCoordinate, plan: Plan, palette: GamePalette) {
   const { ink, clay, gold, paperDeep, inkSoft } = palette;
-  const { plaqueH } = plan;
+  const { plaqueHeight } = plan;
   const group = pickable(new THREE.Group(), { plaque: id });
   group.position.set(at.x, 0, at.z);
   const style = { color: ink, size: SIZE.plaque };
   const sign = label(text, style);
-  sign.scale.multiplyScalar(plan.k);
+  sign.scale.multiplyScalar(plan.textScale);
   const width = sign.scale.x + 0.3;
+  const isVerdictPlaque = () => id.startsWith("verdict");
   const special = match(id)
-    .when(() => id === "claim", () => clay)
-    .when(() => id.startsWith("verdict"), () => gold)
-    .otherwise(() => paperDeep);
-  const block = makeBlock(width, 0.16, plaqueH / 0.82, { color: special, halftone: 0.3 }, 0.06);
+    .when(constant(id === "claim"), constant(clay))
+    .when(isVerdictPlaque, constant(gold))
+    .otherwise(constant(paperDeep));
+  const block = makeBlock(width, 0.16, plaqueHeight / 0.82, { color: special, halftone: 0.3 }, 0.06);
   sign.position.y = 0.34;
-  group.add(block, sign, hitBox(width + 0.1, 0.22, plaqueH / 0.82 + 0.1));
+  group.add(block, sign, hitBox(width + 0.1, 0.22, plaqueHeight / 0.82 + 0.1));
   const life: PlaqueLife = { press: 9, look: "plain" };
   const material: THREE.MeshStandardMaterial = block.material;
   return {
@@ -60,26 +67,35 @@ function makePlaque(id: string, text: string, at: { readonly x: number; readonly
 
 export type Plaque = ReturnType<typeof makePlaque>;
 
-export function makePlaques(items: { readonly id: string; readonly text: string }[], spots: { readonly x: number; readonly z: number }[], plan: Plan, palette: GamePalette) {
+export function makePlaques(items: CreatePlaqueInput[], spots: TileCoordinate[], plan: Plan, palette: GamePalette) {
   const group = new THREE.Group();
-  const plaques = map(items, ({ id, text }, index) => makePlaque(id, text, spots[index] ?? { x: 0, z: 0 }, plan, palette));
+  const createPlaque = ({ id, text }: CreatePlaqueInput, index: number) =>
+    makePlaque(id, text, spots[index] ?? { x: 0, z: 0 }, plan, palette);
+  const plaques = map(items, createPlaque);
   addAll(group, ...map(plaques, "group"));
-  return { group, plaques, tick: (deltaSeconds: number) => plaques.forEach(({ tick }) => tick(deltaSeconds)) };
+  return {
+    group,
+    plaques,
+    tick: (deltaSeconds: number) => {
+      const tickPlaque = ({ tick }: Plaque) => tick(deltaSeconds);
+      return plaques.forEach(tickPlaque);
+    },
+  };
 }
 
 export type Plaques = ReturnType<typeof makePlaques>;
 
 /** A page button: a painted buoy-raft with an arrow on the water. */
-export function makePage(direction: -1 | 1, text: string, plan: Plan, palette: GamePalette) {
+export function makePage(direction: StepDirection, text: string, plan: Plan, palette: GamePalette) {
   const { nila, paper, ink, inkSoft } = palette;
-  const { pageX, pageZ, pageW } = plan;
+  const { pageX, pageZ, pageWidth } = plan;
   const group = pickable(new THREE.Group(), { page: direction });
   group.position.set(direction * pageX, 0, pageZ);
-  const raft = makeBlock(pageW, 0.18, 0.8, { color: nila, halftone: 0.35 }, 0.08);
+  const raft = makeBlock(pageWidth, 0.18, 0.8, { color: nila, halftone: 0.35 }, 0.08);
   const sign = label(text, { color: paper, background: nila, border: ink, size: SIZE.arrow });
-  sign.scale.multiplyScalar(plan.k);
-  sign.position.y = 0.3 + (SIZE.arrow * plan.k) / 2;
-  group.add(raft, sign, hitBox(pageW + 0.2, 1.2, 1.2));
+  sign.scale.multiplyScalar(plan.textScale);
+  sign.position.y = 0.3 + (SIZE.arrow * plan.textScale) / 2;
+  group.add(raft, sign, hitBox(pageWidth + 0.2, 1.2, 1.2));
   const material: THREE.MeshStandardMaterial = raft.material;
   return {
     group,

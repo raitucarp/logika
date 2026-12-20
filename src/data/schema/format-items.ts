@@ -94,7 +94,7 @@ export interface AssemblyStep {
 export interface GuidedImageryStep {
   stepNumber: number;
   title: string;
-  durationSec: number;
+  durationSeconds: number;
   prompt: string;
   sensoryCue: string;
   image?: string;

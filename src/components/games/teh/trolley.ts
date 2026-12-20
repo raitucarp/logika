@@ -3,7 +3,7 @@ import { map } from "lodash-es";
 import { EASE, makeBlock, makeFigure, makeRisoMaterial, shadowed } from "../engine";
 import type { GamePalette, Tweener } from "../engine";
 import { addAll } from "@/lib/three-add";
-import { posOf } from "./plan";
+import { positionOf } from "./plan";
 import type { Pair } from "./types";
 
 /**
@@ -20,15 +20,26 @@ export function buildTrolley(palette: GamePalette) {
   const group = new THREE.Group();
   const body = makeBlock(0.42, 0.16, 0.28, { color: "#8a5a34", halftone: 0.4 }, 0.04);
   body.position.y = 0.08;
-  const wheelGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.04, 12);
-  const wheelMat = makeRisoMaterial({ color: ink, halftone: 0.2 });
-  const wheels = map([[-0.13, -0.15], [0.13, -0.15], [-0.13, 0.15], [0.13, 0.15]], ([x, z]) => {
-    const mesh = shadowed(new THREE.Mesh(wheelGeo, wheelMat));
+  const wheelGeometry = new THREE.CylinderGeometry(0.06, 0.06, 0.04, 12);
+  const wheelMaterial = makeRisoMaterial({ color: ink, halftone: 0.2 });
+  const createWheel = ([x, z]: number[]) => {
+    const mesh = shadowed(new THREE.Mesh(wheelGeometry, wheelMaterial));
     mesh.rotation.x = Math.PI / 2;
     mesh.position.set(x, 0.06, z);
     return mesh;
-  });
-  const leaves = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 8), makeRisoMaterial({ color: "#4f8a3f", halftone: 0.35 })));
+  };
+  const wheels = map(
+    [
+      [-0.13, -0.15],
+      [0.13, -0.15],
+      [-0.13, 0.15],
+      [0.13, 0.15],
+    ],
+    createWheel
+  );
+  const leaves = shadowed(
+    new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 8), makeRisoMaterial({ color: "#4f8a3f", halftone: 0.35 }))
+  );
   leaves.scale.set(1.2, 0.55, 0.8);
   leaves.position.set(0.06, 0.28, 0);
   leaves.visible = false;
@@ -39,7 +50,7 @@ export function buildTrolley(palette: GamePalette) {
   group.position.copy(PARK);
   group.scale.setScalar(0.9);
 
-  const seconds = (d: number) => Math.min(1.4, 0.35 + d * 0.16);
+  const seconds = (distance: number) => Math.min(1.4, 0.35 + distance * 0.16);
 
   const face = (to: THREE.Vector3) => {
     group.rotation.y = Math.atan2(-(to.z - group.position.z), to.x - group.position.x);
@@ -51,7 +62,7 @@ export function buildTrolley(palette: GamePalette) {
 
   /** Rolls onto the turntable, then runs out along the rail to the bush. */
   const go = async (tween: Tweener, pair: Pair) => {
-    const { x, z } = posOf(pair);
+    const { x, z } = positionOf(pair);
     await move(tween, new THREE.Vector3());
     await move(tween, new THREE.Vector3(x, 0, z));
   };

@@ -2,7 +2,25 @@ import { chunk, flatMap, map, max, sum } from "lodash-es";
 import { PANEL, TEXT } from "./layout";
 import type { Measure } from "./signs";
 import { buttonsOf, statusSamples } from "./text";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification, Round } from "./types";
+import type { PanelButton } from "./text";
+
+interface PlaceButtonRowInput {
+  width: number;
+  index: number;
+}
+
+interface PlaceButtonInput {
+  index: number;
+  width: number;
+}
+
+interface Grid {
+  index: number;
+  row: number;
+  x: number;
+  rowWidth: number;
+}
 
 /**
  * The size of Nurul's tally board (in board units, before the text scale):
@@ -12,38 +30,62 @@ import type { Labels, Spec } from "./types";
  */
 
 export interface BoardShape {
-  readonly w: number;
-  readonly h: number;
+  readonly width: number;
+  readonly height: number;
   readonly lines: number;
   readonly perRow: number;
 }
 
 export const BUTTON_GAP = 0.16;
 
+const createRow = (width: number, index: number) => ({ width, index });
+
 /** Centres (x) and row indices of buttons of the given widths, `perRow` to a row, rows centred. */
 export function buttonGrid(widths: number[], perRow: number) {
-  const rows = chunk(map(widths, (width, index) => ({ w: width, i: index })), Math.max(1, perRow));
-  return flatMap(rows, (row, r) => {
-    const rowW = sum(map(row, "w")) + BUTTON_GAP * (row.length - 1);
-    return map(row, ({ i, w }, index) => ({
-      i,
-      row: r,
-      x: sum(map(row.slice(0, index), "w")) + BUTTON_GAP * index + w / 2 - rowW / 2,
-      rowW,
-    }));
-  });
+  const rows = chunk(map(widths, createRow), Math.max(1, perRow));
+  const placeButtonRow = (row: PlaceButtonRowInput[], otherIndex: number) => {
+    const rowWidth = sum(map(row, "width")) + BUTTON_GAP * (row.length - 1);
+    const placeButton = ({ index: anotherIndex, width }: PlaceButtonInput, index: number) => ({
+      index: anotherIndex,
+      row: otherIndex,
+      x: sum(map(row.slice(0, index), "width")) + BUTTON_GAP * index + width / 2 - rowWidth / 2,
+      rowWidth,
+    });
+    return map(row, placeButton);
+  };
+  return flatMap(rows, placeButtonRow);
 }
 
-export function boardShape(spec: Spec, labels: Labels, measure: Measure, perRow: number): BoardShape {
-  const { rounds } = spec;
-  const sets = flatMap(rounds, (round) => (round.kind === "rake" && round.choose ? [buttonsOf(round, labels, true), buttonsOf(round, labels, false)] : [buttonsOf(round, labels, false)]));
-  const grids = map(sets, (set) => buttonGrid(map(set, ({ text }) => measure(text, TEXT.button)), perRow));
-  const rowW = max(flatMap(grids, (grid) => map(grid, "rowW"))) ?? 0;
-  const btnRows = max(map(grids, (grid) => (max(map(grid, "row")) ?? 0) + 1)) ?? 1;
-  const statuses = statusSamples(spec, labels);
-  const lines = max(map(rounds, ({ lines, kind }) => lines.length + (kind === "rake" ? 1 : 0))) ?? 1;
-  const widest = (texts: string[], size: number) => max(map(texts, (text) => measure(text, size))) ?? 0;
-  const width = Math.max(widest(map(rounds, "title"), TEXT.title) + 0.3, widest([...flatMap(rounds, "lines"), ...statuses], TEXT.line), rowW) + 0.5;
-  const height = PANEL.pad + lines * PANEL.row + btnRows * PANEL.btn + PANEL.pad * 0.6;
-  return { w: width, h: height, lines, perRow };
+const readRowWidths = (grid: Grid[]) => map(grid, "rowWidth");
+const countButtonRows = (grid: Grid[]) => (max(map(grid, "row")) ?? 0) + 1;
+const countRoundLines = ({ lines, kind }: Round) => lines.length + (kind === "rake" ? 1 : 0);
+
+export function boardShape(specification: Specification, labels: Labels, measure: Measure, perRow: number): BoardShape {
+  const { rounds } = specification;
+  const listRoundButtons = (round: Round) =>
+    round.kind === "rake" && round.choose
+      ? [buttonsOf(round, labels, true), buttonsOf(round, labels, false)]
+      : [buttonsOf(round, labels, false)];
+  const sets = flatMap(rounds, listRoundButtons);
+  const createGrid = (set: PanelButton[]) => {
+    const measureButton = ({ text }: PanelButton) => measure(text, TEXT.button);
+    return buttonGrid(map(set, measureButton), perRow);
+  };
+  const grids = map(sets, createGrid);
+  const rowWidth = max(flatMap(grids, readRowWidths)) ?? 0;
+  const buttonRows = max(map(grids, countButtonRows)) ?? 1;
+  const statuses = statusSamples(specification, labels);
+  const lines = max(map(rounds, countRoundLines)) ?? 1;
+  const widest = (texts: string[], size: number) => {
+    const measureText = (text: string) => measure(text, size);
+    return max(map(texts, measureText)) ?? 0;
+  };
+  const width =
+    Math.max(
+      widest(map(rounds, "title"), TEXT.title) + 0.3,
+      widest([...flatMap(rounds, "lines"), ...statuses], TEXT.line),
+      rowWidth
+    ) + 0.5;
+  const height = PANEL.pad + lines * PANEL.row + buttonRows * PANEL.button + PANEL.pad * 0.6;
+  return { width, height, lines, perRow };
 }

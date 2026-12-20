@@ -1,10 +1,11 @@
 import * as THREE from "three";
 import { map } from "lodash-es";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { addAll } from "@/lib/three-add";
 import { makeFloorZone, type FloorZone } from "./floor";
 import { makePanels } from "./panels";
-import { SIZE, type Plan } from "./plan";
+import { type Plan } from "./plan";
+import { SIZE } from "./plan-sizes";
 import { makePlaques, type PlaqueItem, type Plaques } from "./plaques";
 import { makeRulerZone, type RulerZone } from "./ruler";
 import { buildScenery } from "./scenery";
@@ -32,7 +33,9 @@ interface LayerState {
   scenery: ReturnType<typeof buildScenery> | null;
 }
 
-export function buildScene(stage: IsoStage, labels: Labels) {
+const dropGroup = (group: THREE.Group | undefined) => group && dropObject(group);
+
+export function buildScene(stage: IsometricStage, labels: Labels) {
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
@@ -52,7 +55,8 @@ export function buildScene(stage: IsoStage, labels: Labels) {
   };
 
   const showPlaques = (items: PlaqueItem[], isForced = false) => {
-    const key = map(items, ({ id, text }) => `${id}=${text}`).join("|");
+    const writeItemKey = ({ id, text }: PlaqueItem) => `${id}=${text}`;
+    const key = map(items, writeItemKey).join("|");
     if (key === layer.plaqueKey && !isForced) return;
     layer.plaqueKey = key;
     layer.items = items;
@@ -60,14 +64,15 @@ export function buildScene(stage: IsoStage, labels: Labels) {
     layer.plaques = null;
     const { plan } = layer;
     if (!plan || items.length === 0) return;
-    const spots = plan.plaqueSpots(map(items, ({ text }) => measure(text, SIZE.plaque)));
-    const plaques = makePlaques(items, spots, plan.k, plan.plaqueH, palette);
+    const measureItem = ({ text }: PlaqueItem) => measure(text, SIZE.plaque);
+    const spots = plan.plaqueSpots(map(items, measureItem));
+    const plaques = makePlaques(items, spots, plan.textScale, plan.plaqueHeight, palette);
     site.add(plaques.group);
     layer.plaques = plaques;
   };
 
   const place = (plan: Plan) => {
-    [layer.floor?.group, layer.ruler?.group, layer.scenery?.group].forEach((group) => group && dropObject(group));
+    [layer.floor?.group, layer.ruler?.group, layer.scenery?.group].forEach(dropGroup);
     const floor = plan.zone === "floor" ? makeFloorZone(plan, palette, textures) : null;
     const ruler = plan.zone === "ruler" ? makeRulerZone(plan, palette, labels.dots) : null;
     const scenery = buildScenery(plan.box, palette);

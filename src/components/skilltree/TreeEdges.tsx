@@ -3,12 +3,15 @@
 import React, { memo } from "react";
 import { useReducedMotion } from "framer-motion";
 import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
-import { NODE_BY_ID, type PrereqClause } from "@/lib/curriculum/graph";
+import { NODE_BY_ID, type PrerequisiteClause } from "@/lib/curriculum/graph";
 import { TRACED_LEVEL, UNDERSTOOD_LEVEL, type MasteryLevel } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { EdgePath, type Charge, type Emphasis } from "./EdgePath";
-import { ALL_EDGES, ALL_JUNCTIONS, CENTRE, HUB_R, ROOT_NODES, TREE_WORLD, nodeCentre, polar } from "./geometry";
-import { treeEdges as s } from "./TreeEdges.styles";
+import { ALL_EDGES, ALL_JUNCTIONS, CENTRE, ROOT_NODES, TREE_WORLD, nodeCentre, polar } from "./geometry";
+import { HUB_RADIUS } from "./emblem-seats";
+import { treeEdges as treeEdgesStyles } from "./TreeEdges.styles";
+import type { CurriculumNode } from "@/lib/curriculum/graph-types";
+import type { EdgeShape } from "./geometry";
 
 const { tree } = skilltreeCopy;
 
@@ -23,8 +26,9 @@ const emphasisOf = (from: string, to: string, active: string | null, path: Set<s
 };
 
 /** Gold once a prerequisite is understood, teal while it is only traced, dark before. */
-const chargeOf = ({ any: choices }: PrereqClause, levels: Record<string, MasteryLevel>): Charge => {
-  const bestLevel = Math.max(...choices.map((id) => levels[id] ?? 0));
+const chargeOf = ({ any: choices }: PrerequisiteClause, levels: Record<string, MasteryLevel>): Charge => {
+  const readChoiceLevel = (id: string) => levels[id] ?? 0;
+  const bestLevel = Math.max(...choices.map(readChoiceLevel));
   if (bestLevel >= UNDERSTOOD_LEVEL) return "lit";
   return bestLevel === TRACED_LEVEL ? "traced" : "dark";
 };
@@ -32,7 +36,7 @@ const chargeOf = ({ any: choices }: PrereqClause, levels: Record<string, Mastery
 /** A root runs from the rim of the gate out to a chapter that needs nothing before it. */
 const rootPath = (id: string) => {
   const chapterCentre = nodeCentre(id);
-  const rimPoint = polar(Math.atan2(chapterCentre.y - CENTRE.y, chapterCentre.x - CENTRE.x), HUB_R);
+  const rimPoint = polar(Math.atan2(chapterCentre.y - CENTRE.y, chapterCentre.x - CENTRE.x), HUB_RADIUS);
   return `M ${rimPoint.x} ${rimPoint.y} L ${chapterCentre.x} ${chapterCentre.y}`;
 };
 
@@ -60,52 +64,64 @@ interface EdgesProps {
   readonly path: Set<string> | null;
 }
 
+type JunctionGemProps = EdgesProps & { readonly junction: Junction };
+
 /** The gem where the choices of one "any of these" prerequisite gather, labelled with how many there are. */
-function JunctionGem({ junction, levels, active, path }: EdgesProps & { readonly junction: Junction }) {
+function JunctionGem({ junction, levels, active, path }: JunctionGemProps) {
   const { key, to, x, y, clause } = junction;
   const choiceLine = `${tree.choiceLabel} ${clause.any.length}`;
   const diamondTurn = `rotate(45 ${x} ${y})`;
   return (
-    <g className={s.group({ emphasis: emphasisOf(key, to, active, path) })}>
+    <g className={treeEdgesStyles.group({ emphasis: emphasisOf(key, to, active, path) })}>
       <rect
         x={x - GEM_HALF}
         y={y - GEM_HALF}
         width={GEM_SIZE}
         height={GEM_SIZE}
         transform={diamondTurn}
-        className={s.gem({ charge: chargeOf(clause, levels) })}
+        className={treeEdgesStyles.gem({ charge: chargeOf(clause, levels) })}
       />
-      <text x={x} y={y - GEM_LABEL_RISE} textAnchor={LABEL_ANCHOR} className={s.gemLabel()}>
+      <text x={x} y={y - GEM_LABEL_RISE} textAnchor={LABEL_ANCHOR} className={treeEdgesStyles.gemLabel()}>
         {choiceLine}
       </text>
     </g>
   );
 }
 
-/** Prerequisite paths, the roots from the gate, and the gems where a choice gathers. */
-export const TreeEdges = memo(function TreeEdges({ levels, active, path }: EdgesProps) {
+const TreeEdgesForTreeEdges = function ({ levels, active, path }: EdgesProps) {
   const flow = !useReducedMotion();
-  const rootEdges = ROOT_NODES.map(({ id }) => (
-    <EdgePath key={id} d={rootPath(id)} {...ROOT_LOOK} emphasis={rootEmphasisOf(id, active, path)} flow={flow} />
-  ));
-  const prereqEdges = ALL_EDGES.map(({ key, d, clause, from, to }) => (
+  const renderRootEdge = ({ id }: CurriculumNode) => (
+    <EdgePath key={id} pathData={rootPath(id)} {...ROOT_LOOK} emphasis={rootEmphasisOf(id, active, path)} flow={flow} />
+  );
+  const rootEdges = ROOT_NODES.map(renderRootEdge);
+  const renderPrerequisiteEdge = ({ key, pathData, clause, from, to }: EdgeShape) => (
     <EdgePath
       key={key}
-      d={d}
+      pathData={pathData}
       strength={clause.strength}
       charge={chargeOf(clause, levels)}
       emphasis={emphasisOf(from, to, active, path)}
       flow={flow}
     />
-  ));
-  const junctionGems = ALL_JUNCTIONS.map((junction) => (
+  );
+  const prerequisiteEdges = ALL_EDGES.map(renderPrerequisiteEdge);
+  const renderJunctionGem = (junction: Junction) => (
     <JunctionGem key={junction.key} junction={junction} levels={levels} active={active} path={path} />
-  ));
+  );
+  const junctionGems = ALL_JUNCTIONS.map(renderJunctionGem);
   return (
-    <svg width={TREE_WORLD.w} height={TREE_WORLD.h} className={s.svg()} aria-hidden={IS_HIDDEN_FROM_READERS}>
+    <svg
+      width={TREE_WORLD.width}
+      height={TREE_WORLD.height}
+      className={treeEdgesStyles.svg()}
+      aria-hidden={IS_HIDDEN_FROM_READERS}
+    >
       {rootEdges}
-      {prereqEdges}
+      {prerequisiteEdges}
       {junctionGems}
     </svg>
   );
-});
+};
+
+/** Prerequisite paths, the roots from the gate, and the gems where a choice gathers. */
+export const TreeEdges = memo(TreeEdgesForTreeEdges);

@@ -81,9 +81,12 @@ export const maxStars = (sectionId: string) => {
   return levelCount * STARS_PER_LEVEL;
 };
 
+const createChallengeEntry = ({ challenge, id }: SectionWeight): [string, string][] =>
+  challenge ? [[challenge, id]] : [];
+
 /** Lab challenge id → the topic it belongs to. */
 export const CHALLENGE_SECTION: Readonly<Record<string, string>> = fromPairs(
-  flatMap(values(WEIGHTS), ({ challenge, id }): [string, string][] => (challenge ? [[challenge, id]] : []))
+  flatMap(values(WEIGHTS), createChallengeEntry)
 );
 
 /** What solving this lab challenge pays, weighted by its topic. */

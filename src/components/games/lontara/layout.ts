@@ -1,9 +1,10 @@
 import { map, max, maxBy, uniq } from "lodash-es";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { applyView, isTall, viewFor } from "./frame";
 import { makeGlyphChip } from "./glyph";
-import { makePlan, MIN_SIZE, SIZE, type Dims, type Plan, type PlanChoice } from "./plan";
-import type { RoundInfo } from "./round";
+import { makePlan, type Plan } from "./plan";
+import { MIN_SIZE, SIZE, type Dimensions, type PlanChoice } from "./plan-sizes";
+import type { RoundInformation } from "./round";
 import { measure } from "./sprites";
 import { deskText } from "./text";
 import type { Labels } from "./types";
@@ -17,7 +18,10 @@ import type { Labels } from "./types";
  * or the letter's rows and texts change.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
+const widest = (texts: string[], size: number) => {
+  const measureText = (text: string) => measure(text, size);
+  return max(map(uniq(texts), measureText)) ?? 0;
+};
 
 /** Width of an entry chip at text scale 1 (measured, then freed). */
 function chipWidth(glyph: string | undefined, text: string) {
@@ -27,56 +31,71 @@ function chipWidth(glyph: string | undefined, text: string) {
   return glyphChip.scale.x;
 }
 
-function dimsOf(labels: Labels, round: RoundInfo): Dims {
-  const { spec, name, glyph } = round;
+function dimensionsOf(labels: Labels, round: RoundInformation): Dimensions {
+  const { specification, name, glyph } = round;
   const { emptyEntry, ujiSign, mustahilSign } = labels;
   const text = deskText(round, labels);
+  const measureSignChip = (sign: string) => chipWidth(glyph(sign), name(sign));
   return {
-    name: widest(map(spec.signs, name), SIZE.name),
-    spell: widest(map(spec.spellings, name), SIZE.spell),
-    entry: Math.max(chipWidth(undefined, emptyEntry), max(map(spec.signs, (sign) => chipWidth(glyph(sign), name(sign)))) ?? 0),
+    name: widest(map(specification.signs, name), SIZE.name),
+    spell: widest(map(specification.spellings, name), SIZE.spell),
+    entry: Math.max(chipWidth(undefined, emptyEntry), max(map(specification.signs, measureSignChip)) ?? 0),
     board: Math.max(widest([text.title], SIZE.title), widest([text.sub, text.line], SIZE.line)),
     button: widest([ujiSign, mustahilSign], SIZE.button),
-    signs: spec.signs.length,
-    spellings: spec.spellings.length,
-    shift: spec.shift ?? 0,
-    endless: spec.endless ?? "none",
+    signs: specification.signs.length,
+    spellings: specification.spellings.length,
+    shift: specification.shift ?? 0,
+    endless: specification.endless ?? "none",
   };
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(dims: Dims, choice: PlanChoice, width: number, height: number, px: number): { plan: Plan; ppu: number } {
-  const step = (k: number, left: number): { plan: Plan; ppu: number } => {
-    const plan = makePlan(dims, { ...choice, k });
+function settle(dimensions: Dimensions, choice: PlanChoice, width: number, height: number, pixels: number): { plan: Plan; ppu: number } {
+  const step = (textScale: number, left: number): { plan: Plan; ppu: number } => {
+    const plan = makePlan(dimensions, { ...choice, textScale });
     const ppu = viewFor(plan.box, width, height).ppu;
-    const need = (px * 1.5) / (MIN_SIZE * ppu);
-    return left <= 0 || need <= k ? { plan, ppu } : step(Math.max(k, need * 1.04), left - 1);
+    const need = (pixels * 1.5) / (MIN_SIZE * ppu);
+    return left <= 0 || need <= textScale ? { plan, ppu } : step(Math.max(textScale, need * 1.04), left - 1);
   };
   return step(1, 8);
 }
 
-const keyOf = (dimensions: Dims) => JSON.stringify(dimensions);
+const keyOf = (dimensions: Dimensions) => JSON.stringify(dimensions);
 
-export function createLayout(stage: IsoStage, labels: Labels, infos: RoundInfo[], place: (plan: Plan) => void) {
-  const seen = { w: 0, h: 0, key: "" };
-  const dims = map(infos, (round) => dimsOf(labels, round));
+type PlaceFunction = (plan: Plan) => void;
+
+export function createLayout(
+  stage: IsometricStage,
+  labels: Labels,
+  information: RoundInformation[],
+  place: PlaceFunction
+) {
+  const seen = { width: 0, height: 0, key: "" };
+  const createDimension = (round: RoundInformation) => dimensionsOf(labels, round);
+  const dimensions = map(information, createDimension);
   const fit = (round: number) => {
-    const { clientWidth: w, clientHeight: h } = stage.canvas;
-    const dim = dims[round] ?? dims[0];
-    const key = keyOf(dim);
-    if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1 && key === seen.key)) return;
-    Object.assign(seen, { w, h, key });
-    const isCurrentlyTall = isTall(w, h);
-    const px = isCurrentlyTall && w < 500 ? 12 : 14;
+    const { clientWidth: width, clientHeight: height } = stage.canvas;
+    const dimension = dimensions[round] ?? dimensions[0];
+    const key = keyOf(dimension);
+    if (
+      width <= 0 ||
+      height <= 0 ||
+      (Math.abs(width - seen.width) < 1 && Math.abs(height - seen.height) < 1 && key === seen.key)
+    )
+      return;
+    Object.assign(seen, { width, height, key });
+    const isCurrentlyTall = isTall(width, height);
+    const pixels = isCurrentlyTall && width < 500 ? 12 : 14;
     const choices: PlanChoice[] = isCurrentlyTall
-      ? [{ k: 1, isStagger: true, isBelow: true }]
+      ? [{ textScale: 1, isStagger: true, isBelow: true }]
       : [
-          { k: 1, isStagger: false, isBelow: false },
-          { k: 1, isStagger: false, isBelow: true },
+          { textScale: 1, isStagger: false, isBelow: false },
+          { textScale: 1, isStagger: false, isBelow: true },
         ];
-    const best = maxBy(map(choices, (planChoice) => settle(dim, planChoice, w, h, px)), "ppu") ?? settle(dim, choices[0], w, h, px);
+    const settlePlanChoice = (planChoice: PlanChoice) => settle(dimension, planChoice, width, height, pixels);
+    const best = maxBy(map(choices, settlePlanChoice), "ppu") ?? settle(dimension, choices[0], width, height, pixels);
     place(best.plan);
-    applyView(stage, viewFor(best.plan.box, w, h), w, h);
+    applyView(stage, viewFor(best.plan.box, width, height), width, height);
   };
   return { fit };
 }

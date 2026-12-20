@@ -29,13 +29,15 @@ const isJsonRecord = (candidate: unknown): candidate is JsonRecord => typeof can
 const isRestorableSnapshot = (candidate: unknown): candidate is GamificationSnapshot =>
   isJsonRecord(candidate) && isNumber(candidate.totalXp);
 
+const pickByLevelsField = (levelsField: unknown) => {
+  const levels = isJsonRecord(levelsField) ? levelsField : NO_JSON_FIELDS;
+  return pickBy(levels, isNumber);
+};
+
 /** Every game in the backup keeps its entry; levels that are not numbers are dropped. */
 const gameStarsOf = (gamesField: unknown): GameStarsBySlug => {
   const games = isJsonRecord(gamesField) ? gamesField : NO_JSON_FIELDS;
-  return mapValues(games, (levelsField) => {
-    const levels = isJsonRecord(levelsField) ? levelsField : NO_JSON_FIELDS;
-    return pickBy(levels, isNumber);
-  });
+  return mapValues(games, pickByLevelsField);
 };
 
 const secretsOf = (secretsField: unknown): string[] => (isArray(secretsField) ? secretsField.filter(isString) : []);

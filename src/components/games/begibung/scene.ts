@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { map, range } from "lodash-es";
 import {  } from "ts-pattern";
 import { makeMarker } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { windowFor, type Plan } from "./layout";
 import { makePanel, type Panel } from "./panel";
 import { makeRopes } from "./ropes";
@@ -11,8 +11,9 @@ import { buildScenery } from "./scenery";
 import { windowOf } from "./sets";
 import { dropObject } from "./sprites";
 import type { Target } from "./state";
-import { buttonText, num } from "./text";
-import type { Labels, Step } from "./types";
+import { buttonText, number } from "./text";
+import type { Labels, Step, Row, SetRow, Card } from "./types";
+import type { ButtonId } from "./panel-plan";
 
 /**
  * Builds the feast for one step: the courtyard, the rows, the ropes and the
@@ -22,19 +23,32 @@ import type { Labels, Step } from "./types";
 
 export const SITE_TURN = Math.PI / 4;
 
+const createItem = (x: number) => ({ id: String(x), text: number(x) });
+
 /** What each row of a step shows (endless sets: the window, ghosts beyond it). */
 export function rowContents(step: Step, labels: Labels, isTall: boolean): RowContent[] {
   const { emptyRow, dots } = labels;
   const base = { empty: emptyRow, dots };
-  if (step.kind !== "aturan") return map(step.rows, ({ kind, sign, items }) => ({ ...base, kind, sign, items, ghosts: {} }));
-  return map(step.rows, ({ set, kind, sign }): RowContent => {
+  if (step.kind !== "aturan") {
+    const describeFiniteRow = ({ kind, sign, items }: Row) => ({ ...base, kind, sign, items, ghosts: {} });
+    return map(step.rows, describeFiniteRow);
+  }
+  const createRowContent = ({ set, kind, sign }: SetRow): RowContent => {
     const hasTwo = set === "int";
-    const n = windowFor(set, isTall);
-    const wide = windowOf(set, n + (hasTwo ? 4 : 2));
-    const items = map(windowOf(set, n), (x) => ({ id: String(x), text: num(x) }));
-    const ghosts: Record<number, string> = hasTwo ? { [-2]: num(wide[0]), [-1]: num(wide[1]), 1: num(wide[wide.length - 2]), 2: num(wide[wide.length - 1]) } : { 1: num(wide[n]), 2: num(wide[n + 1]) };
+    const windowSize = windowFor(set, isTall);
+    const wide = windowOf(set, windowSize + (hasTwo ? 4 : 2));
+    const items = map(windowOf(set, windowSize), createItem);
+    const ghosts: Record<number, string> = hasTwo
+      ? {
+          [-2]: number(wide[0]),
+          [-1]: number(wide[1]),
+          1: number(wide[wide.length - 2]),
+          2: number(wide[wide.length - 1]),
+        }
+      : { 1: number(wide[windowSize]), 2: number(wide[windowSize + 1]) };
     return { ...base, kind, sign, items, ghosts };
-  });
+  };
+  return map(step.rows, createRowContent);
 }
 
 interface LayerState {
@@ -44,7 +58,9 @@ interface LayerState {
   scenery: ReturnType<typeof buildScenery> | null;
 }
 
-export function buildScene(stage: IsoStage, labels: Labels) {
+const dropExistingGroup = (group: THREE.Group | undefined) => group && dropObject(group);
+
+export function buildScene(stage: IsometricStage, labels: Labels) {
   const { rules, crossMark } = labels;
   const { palette, root } = stage;
   const site = new THREE.Group();
@@ -63,11 +79,15 @@ export function buildScene(stage: IsoStage, labels: Labels) {
 
   const place = (plan: Plan) => {
     const { isTall } = plan;
-    [...map(layer.rows, "group"), layer.panel?.group, layer.scenery?.group].forEach((group) => group && dropObject(group));
+    [...map(layer.rows, "group"), layer.panel?.group, layer.scenery?.group].forEach(dropExistingGroup);
     const contents = rowContents(plan.step, labels, isTall);
-    const rows = map(range(contents.length), (r) => makeRow(r, plan.rows.rows[r], contents[r], palette, isTall, plan.k));
-    const cards = plan.step.kind === "aturan" ? map(plan.step.cards, ({ rule }) => rules[rule]) : [];
-    const panel = makePanel(plan.panel, plan.k, palette, { cards, button: (id) => buttonText(labels, id), cross: crossMark });
+    const createRow = (index: number) =>
+      makeRow(index, plan.rows.rows[index], contents[index], palette, isTall, plan.textScale);
+    const rows = map(range(contents.length), createRow);
+    const readCardRule = ({ rule }: Card) => rules[rule];
+    const cards = plan.step.kind === "aturan" ? map(plan.step.cards, readCardRule) : [];
+    const readButtonText = (id: ButtonId) => buttonText(labels, id);
+    const panel = makePanel(plan.panel, plan.textScale, palette, { cards, button: readButtonText, cross: crossMark });
     const scenery = buildScenery(plan.scenery, palette);
     site.add(scenery.group, ...map(rows, "group"), panel.group);
     ropes.reset();

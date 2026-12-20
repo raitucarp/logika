@@ -1,6 +1,6 @@
 import type { HudItem } from "../engine";
 import { zigPrefix } from "./order";
-import type { Lanes, Pan, Spec } from "./types";
+import type { Lanes, Pan, Specification } from "./types";
 
 /** Shared session state (kept when the field is rebuilt for a turned screen), what the pointer can reach, and the HUD. */
 
@@ -33,7 +33,7 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export const createState = ({ preset, patience }: Spec): SessionState => ({
+export const createState = ({ preset, patience }: Specification): SessionState => ({
   round: 0,
   path: zigPrefix(Math.max(1, preset ?? 1)),
   base: 0,
@@ -49,10 +49,10 @@ export const createState = ({ preset, patience }: Spec): SessionState => ({
   isDone: false,
 });
 
-export function hudItems(spec: Spec, state: SessionState, labels: Record<string, string>): HudItem[] {
-  const { rounds, offset } = spec;
+export function hudItems(specification: Specification, state: SessionState, labels: Record<string, string>): HudItem[] {
+  const { rounds, offset } = specification;
   return [
-    { label: labels.hudPatience, value: `${state.patience}/${spec.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
+    { label: labels.hudPatience, value: `${state.patience}/${specification.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
     { label: labels.hudRound, value: `${Math.min(state.round + 1, rounds.length)}/${rounds.length}` },
     { label: labels.hudNext, value: String((offset ?? 0) + state.path.length) },
     { label: labels.hudUndo, value: String(state.undos), tone: state.undos > 0 ? "warn" : "default" },

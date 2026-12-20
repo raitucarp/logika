@@ -6,13 +6,13 @@ import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { callout, coverImage, heading, pill, surface, text } from "@/components/ui/recipes";
-import { landingSection as s } from "./LandingSectionCard.styles";
+import { landingSection as landingSectionStyles } from "./LandingSectionCard.styles";
 
 const { analogyLabel } = formatsUi.landing;
 const CLASS_NAMES = {
   root: surface({ padding: "md" }),
   formula: callout({ tone: "formula", size: "formula" }),
-  formulaCaption: s.caption({ place: "formula" }),
+  formulaCaption: landingSectionStyles.caption({ place: "formula" }),
   image: coverImage({ height: "lg", rounded: "xl" }),
   badgeRow: "flex items-center gap-2",
   badge: pill({ tone: "accent", size: "sm" }),
@@ -24,8 +24,13 @@ const CLASS_NAMES = {
 /** The section's formula stands on a line of its own. */
 const IS_DISPLAY_FORMULA = true;
 
+interface SectionFormulaProps {
+  readonly formula?: string;
+  readonly formulaCaption?: string;
+}
+
 /** The formula and, under it, what it says, when the section has one. */
-function SectionFormula({ formula, formulaCaption }: { readonly formula?: string; readonly formulaCaption?: string }) {
+function SectionFormula({ formula, formulaCaption }: SectionFormulaProps) {
   if (!formula) return null;
   return (
     <div className={CLASS_NAMES.formula}>
@@ -35,7 +40,11 @@ function SectionFormula({ formula, formulaCaption }: { readonly formula?: string
   );
 }
 
-function FormulaCaption({ caption }: { readonly caption?: string }) {
+interface FormulaCaptionProps {
+  readonly caption?: string;
+}
+
+function FormulaCaption({ caption }: FormulaCaptionProps) {
   if (!caption) return null;
   return (
     <p className={CLASS_NAMES.formulaCaption}>
@@ -44,10 +53,10 @@ function FormulaCaption({ caption }: { readonly caption?: string }) {
   );
 }
 
-function ImageCaption({ caption }: { readonly caption?: string }) {
+function ImageCaption({ caption }: FormulaCaptionProps) {
   if (!caption) return null;
   return (
-    <figcaption className={s.caption()}>
+    <figcaption className={landingSectionStyles.caption()}>
       <RichMathText text={caption} />
     </figcaption>
   );
@@ -64,8 +73,8 @@ interface SectionFigureProps {
 function SectionFigure({ image, title, imageCaption, isReversed }: SectionFigureProps) {
   if (!image) return null;
   return (
-    <div className={s.figureCol({ reversed: isReversed })}>
-      <figure className={s.figure()}>
+    <div className={landingSectionStyles.figureColumn({ reversed: isReversed })}>
+      <figure className={landingSectionStyles.figure()}>
         <img src={image} alt={title} className={CLASS_NAMES.image} />
         <ImageCaption caption={imageCaption} />
       </figure>
@@ -74,13 +83,13 @@ function SectionFigure({ image, title, imageCaption, isReversed }: SectionFigure
 }
 
 interface LandingSectionCardProps {
-  readonly sec: LandingSectionBlock;
-  readonly idx: number;
+  readonly section: LandingSectionBlock;
+  readonly index: number;
 }
 
 /** The section's badge and number, over its title. */
-function SectionHead({ sec: { badge, title }, idx }: LandingSectionCardProps) {
-  const sectionNumber = String(idx + 1).padStart(2, "0");
+function SectionHead({ section: { badge, title }, index }: LandingSectionCardProps) {
+  const sectionNumber = String(index + 1).padStart(2, "0");
   return (
     <>
       <div className={CLASS_NAMES.badgeRow}>
@@ -97,22 +106,22 @@ function SectionHead({ sec: { badge, title }, idx }: LandingSectionCardProps) {
 /** An everyday picture of the idea, before it is explained. */
 const Analogy = ({ analogy }: Pick<LandingSectionBlock, "analogy">) => (
   <div className={CLASS_NAMES.analogy}>
-    <strong className={s.analogyLabel()}>{analogyLabel}</strong>
+    <strong className={landingSectionStyles.analogyLabel()}>{analogyLabel}</strong>
     <RichMathText text={analogy} />
   </div>
 );
 
 /** One section of the landing page; every other one puts its picture on the left. */
-export function LandingSectionCard({ sec, idx }: LandingSectionCardProps) {
-  const { title, analogy, explanation, formula, formulaCaption, image, imageCaption } = sec;
-  const isReversed = idx % 2 === 1;
+export function LandingSectionCard({ section: otherSection, index }: LandingSectionCardProps) {
+  const { title, analogy, explanation, formula, formulaCaption, image, imageCaption } = otherSection;
+  const isReversed = index % 2 === 1;
   const withImage = Boolean(image);
 
   return (
     <section className={CLASS_NAMES.root}>
-      <div className={s.grid({ withImage })}>
-        <div className={s.copy({ withImage, reversed: isReversed })}>
-          <SectionHead sec={sec} idx={idx} />
+      <div className={landingSectionStyles.grid({ withImage })}>
+        <div className={landingSectionStyles.copy({ withImage, reversed: isReversed })}>
+          <SectionHead section={otherSection} index={index} />
           <Analogy analogy={analogy} />
           <p className={CLASS_NAMES.explanation}>
             <RichMathText text={explanation} />

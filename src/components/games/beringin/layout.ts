@@ -23,12 +23,13 @@ export const CLIMB = { y: 0.9 };
 export const TEXT = { knot: 0.28, line: 0.27, title: 0.31, button: 0.29, chip: 0.28, tag: 0.27 };
 export const TEXT_MIN = 0.27;
 
+const whenBinary = () => ({ span: 8.4, arity: 2, mid: 0.5 });
+const whenNat = () => ({ span: 10.2, arity: 3, mid: 2 });
+
 /** Address trees: each symbol moves a knot by a shrinking offset (halves for {0,1}*, thirds for ℕ*). */
-export function addressPos(base: Base, addr: string) {
-  const { span, arity, mid } = match(base)
-    .with("binary", () => ({ span: 8.4, arity: 2, mid: 0.5 }))
-    .with("nat", () => ({ span: 10.2, arity: 3, mid: 2 }))
-    .exhaustive();
-  const x = sum(map(addr.split(""), (ch, index) => (Number(ch) - mid) * (span / arity ** (index + 1))));
-  return new THREE.Vector3(x, ROOT_Y + addr.length * 1.2, 0);
+export function addressPosition(base: Base, address: string) {
+  const { span, arity, mid } = match(base).with("binary", whenBinary).with("nat", whenNat).exhaustive();
+  const measureSymbolOffset = (symbol: string, index: number) => (Number(symbol) - mid) * (span / arity ** (index + 1));
+  const x = sum(map(address.split(""), measureSymbolOffset));
+  return new THREE.Vector3(x, ROOT_Y + address.length * 1.2, 0);
 }

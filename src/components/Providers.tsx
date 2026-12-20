@@ -9,9 +9,9 @@ import { gamificationAtom, themeSettingsAtom, xpToastAtom, type XpToast as XpToa
 import { ICON_SIZES } from "@/components/ui/attributes";
 import { iconTile } from "@/components/ui/recipes";
 import gamificationCopy from "@/data/copy/gamification.json";
-import { xpToast as s } from "./Providers.styles";
+import { xpToast as xpToastStyles } from "./Providers.styles";
 import { ActivityTracker } from "./analytics/ActivityTracker";
-import { GameStarsSync } from "./GameStarsSync";
+import { GameStarsSynchronizer } from "./GameStarsSynchronizer";
 import {
   useLoadedGamification,
   useServiceWorker,
@@ -28,18 +28,26 @@ const TOAST_SPRING = { type: "spring", stiffness: 320, damping: 24 } as const;
 
 const REWARD_ICON_CLASS_NAME = iconTile({ tone: "gold" });
 
+interface UnlockedBadgeLineProps {
+  readonly badgeName?: string;
+}
+
 /** The line naming a badge the reward unlocked, when it unlocked one. */
-function UnlockedBadgeLine({ badgeName }: { readonly badgeName?: string }) {
+function UnlockedBadgeLine({ badgeName }: UnlockedBadgeLineProps) {
   if (!badgeName) return null;
   return (
-    <p className={s.badge()}>
+    <p className={xpToastStyles.badge()}>
       {badgeUnlockedLabel} <strong>{badgeName}</strong>
     </p>
   );
 }
 
+interface XpToastProps {
+  readonly toast: XpToastState;
+}
+
 /** The reward toast: points earned and any badge that came with them. */
-function XpToast({ toast }: { readonly toast: XpToastState }) {
+function XpToast({ toast }: XpToastProps) {
   const { xp, title, badgeName } = toast;
   const rewardIcon = badgeName ? <GiMedal className={ICON_SIZES.lg} /> : <GiSparkles className={ICON_SIZES.lg} />;
   const pointsLine = `+${formatPointCount(xp)} ${pointsSuffix}`;
@@ -49,13 +57,13 @@ function XpToast({ toast }: { readonly toast: XpToastState }) {
       animate={TOAST_SHOWN}
       exit={TOAST_LEAVING}
       transition={TOAST_SPRING}
-      className={s.root()}
+      className={xpToastStyles.root()}
     >
-      <div className={s.row()}>
+      <div className={xpToastStyles.row()}>
         <div className={REWARD_ICON_CLASS_NAME}>{rewardIcon}</div>
         <div>
-          <p className={s.kicker()}>{pointsLine}</p>
-          <p className={s.title()}>{title}</p>
+          <p className={xpToastStyles.kicker()}>{pointsLine}</p>
+          <p className={xpToastStyles.title()}>{title}</p>
           <UnlockedBadgeLine badgeName={badgeName} />
         </div>
       </div>
@@ -63,7 +71,11 @@ function XpToast({ toast }: { readonly toast: XpToastState }) {
   );
 }
 
-function RuntimeHydrator({ children }: { readonly children: React.ReactNode }) {
+interface RuntimeHydratorProps {
+  readonly children: React.ReactNode;
+}
+
+function RuntimeHydrator({ children }: RuntimeHydratorProps) {
   const [theme, setTheme] = useAtom(themeSettingsAtom);
   const setGamification = useSetAtom(gamificationAtom);
   const [toast, setToast] = useAtom(xpToastAtom);
@@ -81,14 +93,14 @@ function RuntimeHydrator({ children }: { readonly children: React.ReactNode }) {
   return (
     <>
       {children}
-      <GameStarsSync />
+      <GameStarsSynchronizer />
       <ActivityTracker />
       <AnimatePresence>{shownToast}</AnimatePresence>
     </>
   );
 }
 
-export function Providers({ children }: { readonly children: React.ReactNode }) {
+export function Providers({ children }: RuntimeHydratorProps) {
   return (
     <Provider>
       <RuntimeHydrator>{children}</RuntimeHydrator>

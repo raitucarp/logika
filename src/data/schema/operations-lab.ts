@@ -1,12 +1,12 @@
 /** Wording + data for the bespoke labs of the "operasi-relasi" topic (quest "Bengkel Penenun Relasi"). */
 
 import type { PropertiesGraphCopy } from "./properties-lab";
-import type { OpsLoomConfig } from "./operations-lab-loom";
+import type { OperationsLoomConfiguration } from "./operations-lab-loom";
 
-export type { OpsLoomConfig } from "./operations-lab-loom";
+export type { OperationsLoomConfiguration } from "./operations-lab-loom";
 
 /** One peg of the workshop loom = one member of the set A the relations live on. */
-export interface OpsMember {
+export interface OperationsMember {
   /** Single letter used in the math, e.g. "a". */
   id: string;
   /** Everyday name shown beside the node. */
@@ -14,16 +14,16 @@ export interface OpsMember {
 }
 
 /** An arrow ⟨from, to⟩ of a relation, written with member ids. */
-export interface OpsArrow {
+export interface OperationsArrow {
   from: string;
   to: string;
 }
 
 /** The five operations of the bench: converse, restriction, application, and both relative products. */
-export type OpsOperationId = "converse" | "restrict" | "image" | "productRS" | "productSR";
+export type OperationsOperationId = "converse" | "restrict" | "image" | "productRS" | "productSR";
 
-export interface OpsOperationCopy {
-  id: OpsOperationId;
+export interface OperationsOperationCopy {
+  id: OperationsOperationId;
   /** Button text (may hold inline `$…$`). */
   label: string;
   /** KaTeX name of the result, e.g. `R^{-1}` or `R \\restriction B`. */
@@ -40,34 +40,34 @@ export interface OpsOperationCopy {
 }
 
 /** A starting pair of relations R and S for the bench and the loom. */
-export interface OpsPairPreset {
+export interface OperationsPairPreset {
   id: string;
   label: string;
   /** Everyday description (may hold inline `$…$`). */
   note: string;
-  r: OpsArrow[];
-  s: OpsArrow[];
+  firstRelation: OperationsArrow[];
+  secondRelation: OperationsArrow[];
 }
 
-export interface OpsBenchConfig {
+export interface OperationsBenchConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   presetsLabel: string;
-  presets: OpsPairPreset[];
+  presets: OperationsPairPreset[];
   editLabel: string;
-  editRLabel: string;
-  editSLabel: string;
+  editFirstRelationLabel: string;
+  editSecondRelationLabel: string;
   operationsLabel: string;
-  operations: OpsOperationCopy[];
+  operations: OperationsOperationCopy[];
   /** Label before the member chips that choose B (restriction) and C (application). */
   restrictSetLabel: string;
   imageSetLabel: string;
   /** KaTeX names of the chosen subsets, e.g. `A`. */
   restrictSetTex: string;
   imageSetTex: string;
-  startB: string[];
-  startC: string[];
+  startRestrictSet: string[];
+  startImageSet: string[];
   resultLabel: string;
   producersLabel: string;
   gridLabel: string;
@@ -76,19 +76,19 @@ export interface OpsBenchConfig {
   cutNote: string;
 }
 
-export interface OpsClosurePreset {
+export interface OperationsClosurePreset {
   id: string;
   label: string;
   note: string;
-  arrows: OpsArrow[];
+  arrows: OperationsArrow[];
 }
 
-export interface OpsClosureConfig {
+export interface OperationsClosureConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   presetsLabel: string;
-  presets: OpsClosurePreset[];
+  presets: OperationsClosurePreset[];
   nextLabel: string;
   resetLabel: string;
   stepsLabel: string;
@@ -113,16 +113,16 @@ export interface OpsClosureConfig {
 }
 
 /** Letters of the two relations of the running example (e.g. P and Q); the first is also the one closed up. */
-export interface OpsRelationNames {
+export interface OperationsRelationNames {
   first: string;
   second: string;
 }
 
-export interface OperationsLabConfig {
-  members: OpsMember[];
-  names: OpsRelationNames;
+export interface OperationsLabConfiguration {
+  members: OperationsMember[];
+  names: OperationsRelationNames;
   graph: PropertiesGraphCopy;
-  bench: OpsBenchConfig;
-  closure: OpsClosureConfig;
-  loom: OpsLoomConfig;
+  bench: OperationsBenchConfiguration;
+  closure: OperationsClosureConfiguration;
+  loom: OperationsLoomConfiguration;
 }

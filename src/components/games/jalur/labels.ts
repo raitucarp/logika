@@ -10,7 +10,7 @@ export interface Labels {
   readonly hudRival: string;
   readonly seconds: string;
   readonly percent: string;
-  readonly pagePrev: string;
+  readonly pagePrevious: string;
   readonly pageNext: string;
   readonly dotsSign: string;
   readonly pairText: string;
@@ -22,7 +22,7 @@ export interface Labels {
   readonly keyComma: string;
   readonly keyBack: string;
   readonly keyOk: string;
-  readonly chainSep: string;
+  readonly chainSeparator: string;
   readonly boardTitle: string;
   readonly subSkip: string;
   readonly subFormula: string;
@@ -62,7 +62,7 @@ export interface Labels {
   readonly wrongNone: string;
   readonly clanFull: string;
   readonly patternOdd: string;
-  readonly patternPow: string;
+  readonly patternPower: string;
   readonly boardDone: string;
   readonly fillLompat: string;
   readonly fillTwoThree: string;

@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { map, times } from "lodash-es";
-import { placeObj, type ObjectionMats } from "./sculpt-objection-mats";
+import { placeObject, type ObjectionMaterials } from "./sculpt-objection-materials";
+
+const toProfilePoint = ([radius, y]: number[]) => new THREE.Vector2(radius, y);
 
 const PROFILE = map(
   [
@@ -10,17 +12,17 @@ const PROFILE = map(
     [0.39, 0.24],
     [0.41, 0.32],
   ],
-  ([r, y]) => new THREE.Vector2(r, y)
+  toProfilePoint
 );
 
 /** A pair token ⟨x, y⟩: two beads (teal = member, coral = the set it belongs to) on a gold rod. */
-function makePairToken(mats: ObjectionMats) {
-  const { gold, teal, coral } = mats;
+function makePairToken(materials: ObjectionMaterials) {
+  const { gold, teal, coral } = materials;
   const group = new THREE.Group();
-  const beadGeo = new THREE.SphereGeometry(0.045, 16, 12);
-  const rod = placeObj(new THREE.CylinderGeometry(0.01, 0.01, 0.1, 8), gold, 0, 0, 0);
+  const beadGeometry = new THREE.SphereGeometry(0.045, 16, 12);
+  const rod = placeObject(new THREE.CylinderGeometry(0.01, 0.01, 0.1, 8), gold, 0, 0, 0);
   rod.rotation.z = Math.PI / 2;
-  group.add(placeObj(beadGeo, teal, -0.065, 0, 0), rod, placeObj(beadGeo, coral, 0.065, 0, 0));
+  group.add(placeObject(beadGeometry, teal, -0.065, 0, 0), rod, placeObject(beadGeometry, coral, 0.065, 0, 0));
   return group;
 }
 
@@ -28,26 +30,25 @@ function makePairToken(mats: ObjectionMats) {
  * A rattan bakul holding pair tokens and, inside, a smaller copy of itself: a collection of every
  * ⟨x, y⟩ with x ∈ y would have to hold pairs that mention the collection itself.
  */
-function makeBasket(mats: ObjectionMats, depth: number): THREE.Group {
-  const { rattan, gold } = mats;
+function makeBasket(materials: ObjectionMaterials, depth: number): THREE.Group {
+  const { rattan, gold } = materials;
   const group = new THREE.Group();
   group.add(
-    placeObj(new THREE.LatheGeometry(PROFILE, 40), rattan, 0, 0, 0),
-    placeObj(new THREE.TorusGeometry(0.41, 0.018, 10, 48), gold, 0, 0.32, 0)
+    placeObject(new THREE.LatheGeometry(PROFILE, 40), rattan, 0, 0, 0),
+    placeObject(new THREE.TorusGeometry(0.41, 0.018, 10, 48), gold, 0, 0.32, 0)
   );
   group.children[1].rotation.x = Math.PI / 2;
   const tokens = depth === 0 ? 3 : 1;
-  group.add(
-    ...times(tokens, (i) => {
-      const token = makePairToken(mats);
-      const angle = (i / tokens) * Math.PI * 2 + 0.6;
-      token.position.set(Math.cos(angle) * 0.22, 0.06, Math.sin(angle) * 0.22);
-      token.rotation.y = -angle;
-      return token;
-    })
-  );
+  const createToken = (index: number) => {
+    const token = makePairToken(materials);
+    const angle = (index / tokens) * Math.PI * 2 + 0.6;
+    token.position.set(Math.cos(angle) * 0.22, 0.06, Math.sin(angle) * 0.22);
+    token.rotation.y = -angle;
+    return token;
+  };
+  group.add(...times(tokens, createToken));
   if (depth < 2) {
-    const inner = makeBasket(mats, depth + 1);
+    const inner = makeBasket(materials, depth + 1);
     inner.scale.setScalar(0.42);
     inner.position.y = 0.012;
     group.add(inner);
@@ -60,10 +61,10 @@ function makeBasket(mats: ObjectionMats, depth: number): THREE.Group {
 }
 
 /** Part 3: the self-swallowing basket on a low clay stand. */
-export function makeSelfBasket(mats: ObjectionMats) {
+export function makeSelfBasket(materials: ObjectionMaterials) {
   const group = new THREE.Group();
-  group.add(placeObj(new THREE.CylinderGeometry(0.3, 0.34, 0.08, 28), mats.clay, 0, 0.04, 0));
-  const basket = makeBasket(mats, 0);
+  group.add(placeObject(new THREE.CylinderGeometry(0.3, 0.34, 0.08, 28), materials.clay, 0, 0.04, 0));
+  const basket = makeBasket(materials, 0);
   basket.position.y = 0.08;
   group.add(basket);
   return group;

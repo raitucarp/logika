@@ -1,4 +1,4 @@
-import { filter, map, range, uniq } from "lodash-es";
+import { constant, filter, map, range, uniq } from "lodash-es";
 import { match } from "ts-pattern";
 import type { RuleKey, SetKey } from "./types";
 
@@ -10,52 +10,73 @@ import type { RuleKey, SetKey } from "./types";
  * checks prove a rule for every position.
  */
 
-export const inSet = (set: SetKey, n: number) =>
-  Number.isInteger(n) &&
-  match(set)
-    .with("zpos", () => n >= 1)
-    .with("nat", () => n >= 0)
-    .with("even", () => n >= 0 && n % 2 === 0)
-    .with("odd", () => n >= 1 && Math.abs(n % 2) === 1)
-    .with("int", () => true)
-    .exhaustive();
+export const inSet = (set: SetKey, number: number) => {
+  const whenOddMember = () => number >= 1 && Math.abs(number % 2) === 1;
+  return (
+    Number.isInteger(number) &&
+    match(set)
+      .with("zpos", constant(number >= 1))
+      .with("nat", constant(number >= 0))
+      .with("even", constant(number >= 0 && number % 2 === 0))
+      .with("odd", whenOddMember)
+      .with("int", constant(true))
+      .exhaustive()
+  );
+};
 
 /** True when the row runs on both ways (… −1 0 1 …). */
 export const twoWays = (set: SetKey) => set === "int";
 
+const toEvenNumber = (index: number) => 2 * index;
+const toOddNumber = (index: number) => 2 * index + 1;
+
 /** The first `count` members as drawn (ℤ is centred on 0, so count is odd). */
-export const windowOf = (set: SetKey, count: number): number[] =>
-  match(set)
-    .with("zpos", () => range(1, count + 1))
-    .with("nat", () => range(count))
-    .with("even", () => map(range(count), (index) => 2 * index))
-    .with("odd", () => map(range(count), (index) => 2 * index + 1))
-    .with("int", () => range(-Math.floor(count / 2), Math.floor(count / 2) + 1))
+export const windowOf = (set: SetKey, count: number): number[] => {
+  const whenZpos = () => range(1, count + 1);
+  const whenNat = () => range(count);
+  const whenEven = () => map(range(count), toEvenNumber);
+  const whenOddWindow = () => map(range(count), toOddNumber);
+  const whenIntegerWindow = () => range(-Math.floor(count / 2), Math.floor(count / 2) + 1);
+  return match(set)
+    .with("zpos", whenZpos)
+    .with("nat", whenNat)
+    .with("even", whenEven)
+    .with("odd", whenOddWindow)
+    .with("int", whenIntegerWindow)
     .exhaustive();
+};
 
 interface Rule {
-  readonly f: (n: number) => number;
+  readonly apply: (number: number) => number;
   /** Numbers that might be sent to y (checked again with f). */
   readonly pre: (y: number) => number[];
 }
 
-const isEven = (n: number) => n % 2 === 0;
+const isEven = (number: number) => number % 2 === 0;
 
 export const RULES: Record<RuleKey, Rule> = {
-  sama: { f: (n) => n, pre: (y) => [y] },
-  kurang1: { f: (n) => n - 1, pre: (y) => [y + 1] },
-  tambah1: { f: (n) => n + 1, pre: (y) => [y - 1] },
-  dua: { f: (n) => 2 * n, pre: (y) => [y / 2] },
-  duaTambah1: { f: (n) => 2 * n + 1, pre: (y) => [(y - 1) / 2] },
-  duaKurang1: { f: (n) => 2 * n - 1, pre: (y) => [(y + 1) / 2] },
-  duaTambah2: { f: (n) => 2 * n + 2, pre: (y) => [(y - 2) / 2] },
-  separuh: { f: (n) => Math.floor(n / 2), pre: (y) => [2 * y, 2 * y + 1] },
-  selang: { f: (n) => (isEven(n) ? n / 2 : (1 - n) / 2), pre: (y) => [y > 0 ? 2 * y : 1 - 2 * y] },
-  selangKeliru: { f: (n) => (isEven(n) ? n / 2 : -(n + 1) / 2), pre: (y) => [match(y)
-    .when(() => y > 0, () => 2 * y)
-    .when(() => y < 0, () => -2 * y - 1)
-    .otherwise(() => 0)] },
-  negatif: { f: (n) => -n, pre: (y) => [-y] },
+  sama: { apply: (number) => number, pre: (y) => [y] },
+  kurang1: { apply: (number) => number - 1, pre: (y) => [y + 1] },
+  tambah1: { apply: (number) => number + 1, pre: (y) => [y - 1] },
+  dua: { apply: (number) => 2 * number, pre: (y) => [y / 2] },
+  duaTambah1: { apply: (number) => 2 * number + 1, pre: (y) => [(y - 1) / 2] },
+  duaKurang1: { apply: (number) => 2 * number - 1, pre: (y) => [(y + 1) / 2] },
+  duaTambah2: { apply: (number) => 2 * number + 2, pre: (y) => [(y - 2) / 2] },
+  separuh: { apply: (number) => Math.floor(number / 2), pre: (y) => [2 * y, 2 * y + 1] },
+  selang: {
+    apply: (number) => (isEven(number) ? number / 2 : (1 - number) / 2),
+    pre: (y) => [y > 0 ? 2 * y : 1 - 2 * y],
+  },
+  selangKeliru: {
+    apply: (number) => (isEven(number) ? number / 2 : -(number + 1) / 2),
+    pre: (y) => [
+      match(y)
+        .when(constant(y > 0), constant(2 * y))
+        .when(constant(y < 0), constant(-2 * y - 1))
+        .otherwise(constant(0)),
+    ],
+  },
+  negatif: { apply: (number) => -number, pre: (y) => [-y] },
 };
 
 /**
@@ -65,31 +86,35 @@ export const RULES: Record<RuleKey, Rule> = {
  * (not onto), "ganda" when several are (not one to one).
  */
 export type Probe =
-  | { readonly kind: "ok"; readonly n: number }
-  | { readonly kind: "keluar"; readonly n: number }
+  | { readonly kind: "ok"; readonly partner: number }
+  | { readonly kind: "keluar"; readonly partner: number }
   | { readonly kind: "kosong" }
-  | { readonly kind: "ganda"; readonly ns: number[] };
+  | { readonly kind: "ganda"; readonly partners: number[] };
 
 export function forward(rule: RuleKey, to: SetKey, x: number): Probe {
-  const y = RULES[rule].f(x);
-  return inSet(to, y) ? { kind: "ok", n: y } : { kind: "keluar", n: y };
+  const y = RULES[rule].apply(x);
+  return inSet(to, y) ? { kind: "ok", partner: y } : { kind: "keluar", partner: y };
 }
+
+const whenZero = (): Probe => ({ kind: "kosong" });
 
 export function backward(rule: RuleKey, from: SetKey, y: number): Probe {
-  const { f, pre } = RULES[rule];
-  const xs = filter(uniq(pre(y)), (x) => inSet(from, x) && f(x) === y);
-  return match(xs.length)
-    .with(0, (): Probe => ({ kind: "kosong" }))
-    .with(1, (): Probe => ({ kind: "ok", n: xs[0] }))
-    .otherwise((): Probe => ({ kind: "ganda", ns: xs }));
+  const { apply, pre } = RULES[rule];
+  const isSentToPosition = (x: number) => inSet(from, x) && apply(x) === y;
+  const xValues = filter(uniq(pre(y)), isSentToPosition);
+  const whenOne = (): Probe => ({ kind: "ok", partner: xValues[0] });
+  const otherwiseDoubled = (): Probe => ({ kind: "ganda", partners: xValues });
+  return match(xValues.length).with(0, whenZero).with(1, whenOne).otherwise(otherwiseDoubled);
 }
 
+type Side = "top" | "bottom";
+
 /** The probe of position n on a side, or null when n is not a member of that side's set. */
-export function probeAt(rule: RuleKey, sets: [SetKey, SetKey], side: "top" | "bottom", n: number): Probe | null {
+export function probeAt(rule: RuleKey, sets: [SetKey, SetKey], side: Side, position: number): Probe | null {
   const [from, to] = sets;
-  if (side === "top") return inSet(from, n) ? forward(rule, to, n) : null;
-  return inSet(to, n) ? backward(rule, from, n) : null;
+  if (side === "top") return inSet(from, position) ? forward(rule, to, position) : null;
+  return inSet(to, position) ? backward(rule, from, position) : null;
 }
 
 /** The answer a check expects: the partner, or "gagal" when the rule gives no single partner there. */
-export const answerOf = (probe: Probe): number | "gagal" => (probe.kind === "ok" ? probe.n : "gagal");
+export const answerOf = (probe: Probe): number | "gagal" => (probe.kind === "ok" ? probe.partner : "gagal");

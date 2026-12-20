@@ -12,9 +12,9 @@
 export type { Labels } from "./labels";
 
 /** A wax dot ⟨column, row⟩. */
-export type PairSpec = [string, string];
+export type PairSpecification = [string, string];
 
-export interface MemberSpec {
+export interface MemberSpecification {
   /** Key and in-world label (Unicode), e.g. "J" or "nila". */
   readonly id: string;
   /** Full name for notes and toasts, e.g. "Jlamprang" or "biru nila". */
@@ -23,13 +23,13 @@ export interface MemberSpec {
   readonly color?: string;
 }
 
-export interface ClothSpec {
+export interface ClothSpecification {
   /** Columns (members of A), left to right. */
-  readonly cols: string[];
+  readonly columns: string[];
   /** Rows (members of B), bottom to top. */
   readonly rows: string[];
   /** Dots already on the cloth: fixed pattern dots (paint) or the cloth to inspect. */
-  readonly dots?: PairSpec[];
+  readonly dots?: PairSpecification[];
   /** Sign above the gawangan, e.g. "f : A → B". */
   readonly sign?: string;
 }
@@ -38,13 +38,13 @@ export interface ClothSpec {
  * Clues of a painting order: a value f(x) = y, an image f[C] = Y, the range
  * (daerah hasil) of f, or a restriction f↾C given as its pairs.
  */
-export type ClueSpec =
-  | { readonly kind: "value"; readonly col: string; readonly row: string }
-  | { readonly kind: "image"; readonly cols: string[]; readonly rows: string[] }
+export type ClueSpecification =
+  | { readonly kind: "value"; readonly column: string; readonly row: string }
+  | { readonly kind: "image"; readonly columns: string[]; readonly rows: string[] }
   | { readonly kind: "range"; readonly rows: string[] }
-  | { readonly kind: "restrict"; readonly pairs: PairSpec[] };
+  | { readonly kind: "restrict"; readonly pairs: PairSpecification[] };
 
-export interface OptionSpec {
+export interface OptionSpecification {
   readonly text: string;
   readonly correct?: boolean;
   /** Why this answer is right or wrong (toast). */
@@ -66,16 +66,16 @@ interface StepBase {
 /** Paint the cloth so it is the graph of a function that meets every clue, then dye it. */
 export interface PaintStep extends StepBase {
   readonly kind: "paint";
-  readonly cloth: ClothSpec;
+  readonly cloth: ClothSpecification;
   /** Dots each row must hold, by row id (rows left out show no number). */
   readonly counts?: Record<string, number>;
-  readonly clues?: ClueSpec[];
+  readonly clues?: ClueSpecification[];
 }
 
 /** Babah Liong's cloth: accept it, or reject it by clicking every faulty column. */
 export interface InspectStep extends StepBase {
   readonly kind: "inspect";
-  readonly cloth: ClothSpec;
+  readonly cloth: ClothSpecification;
 }
 
 /** Cut the painted cloth down to the columns `keep` (the restriction f↾C). */
@@ -93,16 +93,16 @@ export interface ImageStep extends StepBase {
 export interface AskStep extends StepBase {
   readonly kind: "ask";
   readonly question: string;
-  readonly options: OptionSpec[];
+  readonly options: OptionSpecification[];
   readonly twin?: { readonly rows: string[]; readonly sign?: string };
 }
 
-export type StepSpec = PaintStep | InspectStep | CutStep | ImageStep | AskStep;
+export type StepSpecification = PaintStep | InspectStep | CutStep | ImageStep | AskStep;
 
-export interface Spec {
-  readonly domain: MemberSpec[];
-  readonly codomain: MemberSpec[];
-  readonly steps: StepSpec[];
+export interface Specification {
+  readonly domain: MemberSpecification[];
+  readonly codomain: MemberSpecification[];
+  readonly steps: StepSpecification[];
   /** Wax for the whole level: every dot uses one. */
   readonly wax: number;
   /** How often the canting may be lifted (a dot scraped off). */

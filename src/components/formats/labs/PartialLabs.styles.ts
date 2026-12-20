@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the partial-function labs (the keeper's code book of the Lengkuas lighthouse). */
-export const ptl = {
+export const partialFunction = {
   layout: cva("grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"),
   row: cva("flex flex-wrap items-center gap-2"),
   panel: cva("space-y-3"),
@@ -12,7 +12,7 @@ export const ptl = {
   corner: cva("flex items-center justify-center text-xs font-semibold text-ink-muted"),
   axisCaption: cva("text-center text-xs font-semibold uppercase tracking-wider text-ink-muted"),
   /** A column head: the lantern glass of a signal; its ring tells defined / undefined / clash. */
-  colHead: cva("flex min-h-9 items-center justify-center rounded-lg border-2 px-1 font-mono-code text-xs font-bold text-slate-950 transition-all", {
+  columnHead: cva("flex min-h-9 items-center justify-center rounded-lg border-2 px-1 font-mono-code text-xs font-bold text-slate-950 transition-all", {
     variants: {
       tone: {
         defined: "border-gold shadow-[0_0_0_3px_rgba(235,193,99,0.35)]",

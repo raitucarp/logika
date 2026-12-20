@@ -12,39 +12,39 @@ import type { Labels } from "./types";
  * written counts toward the letter's par.
  */
 export function createActions(labels: Labels, state: SessionState, flow: Flow, scene: Scene) {
-  const { toast, sync, info, idle, floatAt } = flow;
+  const { toast, synchronize, information, idle, floatAt } = flow;
 
   const deselect = () => {
     state.selected = null;
-    sync();
+    synchronize();
   };
 
   const write = (y: string, x: string) => {
-    const round = info();
-    if (state.dict[y] === x) return deselect();
-    Object.assign(state, { dict: { ...state.dict, [y]: x }, entries: state.entries + 1, selected: null, flash: null });
-    floatAt(fill(labels.floatEntry, { spell: round.name(y), sign: round.name(x) }), scene.cardPos(y));
-    sync();
+    const round = information();
+    if (state.dictionary[y] === x) return deselect();
+    Object.assign(state, { dictionary: { ...state.dictionary, [y]: x }, entries: state.entries + 1, selected: null, flash: null });
+    floatAt(fill(labels.floatEntry, { spell: round.name(y), sign: round.name(x) }), scene.cardPosition(y));
+    synchronize();
   };
 
   const pickSign = (x: string) => {
     if (!idle()) return;
-    const sel = state.selected;
-    if (sel?.card) return write(sel.card, x);
-    if (sel?.sign === x) return deselect();
+    const selected = state.selected;
+    if (selected?.card) return write(selected.card, x);
+    if (selected?.sign === x) return deselect();
     state.selected = { sign: x };
-    sync();
-    toast(signNote(info(), labels, x), "info");
+    synchronize();
+    toast(signNote(information(), labels, x), "info");
   };
 
   const pickCard = (y: string) => {
     if (!idle()) return;
-    const sel = state.selected;
-    if (sel?.sign) return write(y, sel.sign);
-    if (sel?.card === y) return deselect();
+    const selected = state.selected;
+    if (selected?.sign) return write(y, selected.sign);
+    if (selected?.card === y) return deselect();
     state.selected = { card: y };
-    sync();
-    toast(cardNote(info(), labels, state.dict, y), "info");
+    synchronize();
+    toast(cardNote(information(), labels, state.dictionary, y), "info");
   };
 
   return { pickSign, pickCard, deselect };

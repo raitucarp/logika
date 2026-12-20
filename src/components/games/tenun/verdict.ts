@@ -1,7 +1,7 @@
 import { every, find, isEmpty } from "lodash-es";
-import type { OrderInfo } from "./order";
-import { closureChains, compose, diff, isLoop, sameRel, sameSet } from "./rules";
-import type { Work } from "./work";
+import type { OrderInformation } from "./order";
+import { closureChains, compose, otherDifference, isLoop, sameRelation, sameSet } from "./rules";
+import type { Work } from "./work-types";
 
 /**
  * Checks a delivered product against the order card and names the concept
@@ -29,33 +29,36 @@ export type Verdict =
       readonly chain: string[] | null;
     };
 
-export function judge(info: OrderInfo, work: Work): Verdict {
-  const { isLoaded, set, rel, isIdDone } = work;
-  const { target, spec, isClosure } = info;
-  const { rel: want, set: wantSet } = target;
+export function judge(information: OrderInformation, work: Work): Verdict {
+  const { isLoaded, set, relation, isIdDone } = work;
+  const { target, specification, isClosure } = information;
+  const { relation: want, set: wantSet } = target;
   if (!isLoaded) return { kind: "empty" };
   if (wantSet) {
     if (set === null) return { kind: "wantSet" };
     if (sameSet(set, wantSet)) return { kind: "ok" };
-    const d = diff(set, wantSet);
-    return { kind: "wrong", ...d, isSwapped: false, hasNotation: false, isIdNeeded: false, chain: null };
+    const setDifference = otherDifference(set, wantSet);
+    return { kind: "wrong", ...setDifference, isSwapped: false, hasNotation: false, isIdNeeded: false, chain: null };
   }
   if (set !== null) return { kind: "wantRel" };
-  if (sameRel(rel, want ?? [])) return { kind: "ok" };
-  const d = diff(rel, want ?? []);
+  if (sameRelation(relation, want ?? [])) return { kind: "ok" };
+  const relationDifference = otherDifference(relation, want ?? []);
   const { last } = work;
   const isSwapped =
-    !!last && last.kind === "sambung" && sameRel(compose(info.spools[last.spool ?? ""]?.rel ?? [], last.before), want ?? []);
-  const loopsOnly = (ks: string[]) => !isEmpty(ks) && every(ks, isLoop);
-  const base = info.spools[spec.start ?? ""]?.rel ?? [];
+    !!last &&
+    last.kind === "sambung" &&
+    sameRelation(compose(information.spools[last.spool ?? ""]?.relation ?? [], last.before), want ?? []);
+  const loopsOnly = (indices: string[]) => !isEmpty(indices) && every(indices, isLoop);
+  const base = information.spools[specification.start ?? ""]?.relation ?? [];
   const chains = isClosure ? closureChains(base) : {};
-  const first = find(d.miss, (k) => k in chains);
+  const hasChain = (pairKey: string) => pairKey in chains;
+  const first = find(relationDifference.miss, hasChain);
   return {
     kind: "wrong",
-    ...d,
+    ...relationDifference,
     isSwapped,
-    hasNotation: isClosure && loopsOnly(d.extra) && isIdDone,
-    isIdNeeded: isClosure && loopsOnly(d.miss) && isEmpty(d.extra),
+    hasNotation: isClosure && loopsOnly(relationDifference.extra) && isIdDone,
+    isIdNeeded: isClosure && loopsOnly(relationDifference.miss) && isEmpty(relationDifference.extra),
     chain: first ? chains[first] : null,
   };
 }

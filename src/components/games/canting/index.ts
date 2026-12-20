@@ -1,5 +1,5 @@
 import { createTweener } from "../engine";
-import type { GameModule, IsoStage } from "../engine";
+import type { GameModule, IsometricStage } from "../engine";
 import { createController } from "./controller";
 import { createFlow } from "./flow";
 import { createFramer } from "./frame";
@@ -8,13 +8,13 @@ import { shapeOf, TALL_ASPECT, type Shape } from "./look";
 import { planFor } from "./plan";
 import { buildScene, type Scene } from "./scene";
 import { createState } from "./state";
-import { syncHover } from "./view";
-import type { Labels, Spec } from "./types";
+import { synchronizeHover } from "./view";
+import type { Labels, Specification } from "./types";
 
 /** The canvas shape; a tall canvas stays tall a little past the line, so a resize hovering on it does not rebuild over and over. */
-const shapeNow = ({ canvas }: IsoStage, was: Shape | null = null) => {
-  const { clientWidth: w, clientHeight: h } = canvas;
-  return w > 0 && h > 0 ? shapeOf(w, h, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
+const shapeNow = ({ canvas }: IsometricStage, was: Shape | null = null) => {
+  const { clientWidth: width, clientHeight: height } = canvas;
+  return width > 0 && height > 0 ? shapeOf(width, height, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
 };
 
 interface CantingGameHeld {
@@ -35,9 +35,9 @@ interface CantingGameHeld {
  * the codomain. When the step or the canvas shape changes, the workshop is
  * laid out afresh around the same session state.
  */
-export const cantingGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
-  const state = createState(spec);
+export const cantingGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
+  const state = createState(specification);
   const life = { isAlive: true };
   const tween = createTweener(stage);
   const framer = createFramer(stage);
@@ -45,23 +45,36 @@ export const cantingGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
 
   const build = (isJump: boolean) => {
     stage.clearRoot();
-    const plan = planFor(spec, labels, state, held.shape);
-    const builtScene = buildScene(stage, spec, labels, plan, tween);
+    const plan = planFor(specification, labels, state, held.shape);
+    const builtScene = buildScene(stage, specification, labels, plan, tween);
     held.scene = builtScene;
     framer.aim(plan.box, isJump);
     return builtScene;
   };
   const scene = () => held.scene ?? build(true);
+  const rebuildScene = () => build(false);
+  const isSessionAlive = () => life.isAlive;
 
-  const flow = createFlow({ stage, tween, spec, labels, state, emit, scene, rebuild: () => build(false), alive: () => life.isAlive });
-  const controller = createController(spec, labels, state, flow);
-  const input = createInput(stage, spec, state, controller, () => syncHover(scene(), spec, state), (text) => flow.toast(text, "info"));
+  const flow = createFlow({
+    stage,
+    tween,
+    specification,
+    labels,
+    state,
+    emit,
+    scene,
+    rebuild: rebuildScene,
+    alive: isSessionAlive,
+  });
+  const controller = createController(specification, labels, state, flow);
+  const refreshHover = () => synchronizeHover(scene(), specification, state);
+  const showNeutralToast = (text: string) => flow.toast(text, "info");
+  const input = createInput(stage, specification, state, controller, refreshHover, showNeutralToast);
 
   flow.enter();
   build(true);
   flow.changed(false);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const updateFrame = (deltaSeconds: number, elapsed: number) => {
     const shape = shapeNow(stage, held.shape);
     if (shape !== held.shape && !state.isBusy) {
       Object.assign(held, { shape });
@@ -70,11 +83,13 @@ export const cantingGame: GameModule<Spec, Labels> = ({ stage, level, labels, em
       flow.changed(false);
     }
     framer.fit(deltaSeconds);
-    const s = scene();
-    s.tick(deltaSeconds, elapsed);
-    if (controller.ready()) s.panel.pulse("celup", elapsed);
-    else s.panel.highlight(state.hover?.kind === "button" ? (state.hover.id ?? null) : null);
-  });
+    const currentScene = scene();
+    currentScene.tick(deltaSeconds, elapsed);
+    if (controller.ready()) currentScene.panel.pulse("celup", elapsed);
+    else currentScene.panel.highlight(state.hover?.kind === "button" ? (state.hover.id ?? null) : null);
+  };
+
+  const stopTick = stage.onFrame(updateFrame);
 
   return {
     dispose: () => {

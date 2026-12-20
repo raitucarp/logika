@@ -1,26 +1,31 @@
 "use client";
 
 import React, { useMemo } from "react";
-import type { LabChallengeConfig } from "@/data/schema/interactive-items";
-import type { RationalsLabConfig } from "@/data/schema/rationals-lab";
-import { RatLatticeCard } from "./RatLatticeCard";
-import { RatBlendCard } from "./RatBlendCard";
-import { RatBench3DCard } from "./RatBench3DCard";
+import type { LabChallengeConfiguration } from "@/data/schema/interactive-items";
+import type { RationalsLabConfiguration } from "@/data/schema/rationals-lab";
+import { RationalLatticeCard } from "./RationalLatticeCard";
+import { RationalBlendCard } from "./RationalBlendCard";
+import { RationalBench3DCard } from "./RationalBench3DCard";
 import { LabChallengeCard } from "./LabChallengeCard";
-import { ratWriters } from "./rat-text";
+import { rationalWriters } from "./rational-text";
 import { lab } from "./lab.styles";
 
+interface RationalsLabsProps {
+  readonly configuration?: RationalsLabConfiguration;
+  readonly challenge?: LabChallengeConfiguration;
+}
+
 /** Labs of the "bilangan-rasional" topic: the pegboard of pairs, Nek Saniah's blend book, and the tea bench in 3D. */
-export function RationalsLabs({ config, challenge }: { readonly config?: RationalsLabConfig; readonly challenge?: LabChallengeConfig }) {
-  const notation = config?.notation;
-  const w = useMemo(() => (notation ? ratWriters(notation) : null), [notation]);
-  if (!config || !w) return null;
+export function RationalsLabs({ configuration, challenge }: RationalsLabsProps) {
+  const notation = configuration?.notation;
+  const writers = useMemo(() => (notation ? rationalWriters(notation) : null), [notation]);
+  if (!configuration || !writers) return null;
   const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
-      <RatLatticeCard config={config.lattice} w={w} />
-      <RatBlendCard config={config.blend} w={w} />
-      <RatBench3DCard config={config.bench} w={w} />
+      <RationalLatticeCard configuration={configuration.lattice} writers={writers} />
+      <RationalBlendCard configuration={configuration.blend} writers={writers} />
+      <RationalBench3DCard configuration={configuration.bench} writers={writers} />
       {challengeCard}
     </div>
   );

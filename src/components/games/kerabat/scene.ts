@@ -1,6 +1,6 @@
 import { forEach } from "lodash-es";
 import { makeMarker } from "../engine";
-import type { IsoStage, Tweener } from "../engine";
+import type { IsometricStage, Tweener } from "../engine";
 import { buildBoard } from "./board";
 import { makeCarpenter } from "./carpenter";
 import { createFigures } from "./figures";
@@ -10,11 +10,13 @@ import { buildHouses } from "./house";
 import { makePhoneLayout } from "./portrait";
 import { createRopes } from "./ropes";
 import { buildScenery } from "./scenery";
-import { SIZE, textWidth, txt } from "./sprites";
+import { SIZE, textWidth, otherText } from "./sprites";
 import { isAudit } from "./state";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 import { makeWideLayout } from "./wide";
 import { addAll } from "@/lib/three-add";
+import type { HouseView } from "./house";
+import type * as THREE from "three";
 
 /**
  * In-world text scale (signs against props) of the two arrangements; the
@@ -23,32 +25,52 @@ import { addAll } from "@/lib/three-add";
 const PHONE_UI = 1.8;
 const WIDE_UI = 1.4;
 
+const showHouse = ({ body, title }: HouseView) => (body.visible = title.visible = true);
+const showPlaque = (plaque: THREE.Sprite) => (plaque.visible = true);
+const hideHouse = ({ body, title }: HouseView) => (body.visible = title.visible = false);
+const hidePlaque = (plaque: THREE.Sprite) => (plaque.visible = false);
+
 /** Builds the whole village of one level (wide or portrait arrangement) and returns the handles the session drives. */
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, tween: Tweener, isPortrait: boolean) {
+export function buildScene(
+  stage: IsometricStage,
+  specification: Specification,
+  labels: Labels,
+  tween: Tweener,
+  isPortrait: boolean
+) {
   const { gateSign, approveSign, checkSign, roofSign, ruleTitle, boardTitle } = labels;
-  const { villagers, declare, modulus } = spec;
+  const { villagers, declare, modulus } = specification;
   const { palette, root } = stage;
   const ui = isPortrait ? PHONE_UI : WIDE_UI;
-  const layout = (isPortrait ? makePhoneLayout : makeWideLayout)(spec, labels, ui, textWidth);
+  const layout = (isPortrait ? makePhoneLayout : makeWideLayout)(specification, labels, ui, textWidth);
   // The scenery is backdrop only: it may be cropped and never sets the framing.
   const scenery = buildScenery(layout, palette);
   scenery.userData.noFrame = true;
   root.add(scenery);
   const houses = buildHouses(layout, palette, tween, ui);
-  forEach(houses, ({ group }) => root.add(group));
+  const addRoot = ({ group }: HouseView) => root.add(group);
+  forEach(houses, addRoot);
 
   const gate = makeGate(gateSign, palette, ui, layout.tags.gate);
   gate.group.position.copy(layout.gate);
-  const elder = makeElder(isAudit(spec) ? approveSign : checkSign, palette, ui, layout.tags.elder);
+  const elder = makeElder(isAudit(specification) ? approveSign : checkSign, palette, ui, layout.tags.elder);
   elder.group.position.copy(layout.elder);
   const choices = Math.min(villagers.length, 6);
   const place = { tagY: layout.tags.roof, plaque: layout.plaque };
-  const carpenter = makeCarpenter(palette, Math.max(spec.roofs, declare ? choices : 0), declare ? choices : 0, roofSign, ui, place);
+  const carpenter = makeCarpenter(
+    palette,
+    Math.max(specification.roofs, declare ? choices : 0),
+    declare ? choices : 0,
+    roofSign,
+    ui,
+    place
+  );
   carpenter.group.position.copy(layout.carpenter);
   const messenger = makeMessenger(palette, ui, layout.tags.news);
   messenger.group.position.copy(layout.messenger);
   const fixtures = [gate.group, elder.group, carpenter.group, messenger.group];
-  forEach(fixtures, (fixture) => shrinkProps(fixture, layout.props));
+  const shrinkFixture = (fixture: THREE.Group) => shrinkProps(fixture, layout.props);
+  forEach(fixtures, shrinkFixture);
   addAll(root, ...fixtures);
 
   const board = buildBoard(root, layout, palette, modulus ? ruleTitle : boardTitle, ui);
@@ -61,11 +83,11 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, tween: T
   root.add(hover, select);
 
   // Frame the whole composition (it holds every tag the yards and the queue can show) with every house and plaque out.
-  forEach(houses, ({ body, title }) => (body.visible = title.visible = true));
-  forEach(carpenter.plaques, (plaque) => (plaque.visible = true));
+  forEach(houses, showHouse);
+  forEach(carpenter.plaques, showPlaque);
   const box = unionBox(screenBox(root, [], true), layout.box);
-  forEach(houses, ({ body, title }) => (body.visible = title.visible = false));
-  forEach(carpenter.plaques, (plaque) => (plaque.visible = false));
+  forEach(houses, hideHouse);
+  forEach(carpenter.plaques, hidePlaque);
 
   const tick = (elapsed: number) => {
     figures.tick(elapsed);
@@ -74,7 +96,22 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, tween: T
     elder.elder.position.y = 0.14 + Math.max(0, Math.sin(elapsed * 1.8)) * 0.02;
   };
 
-  return { layout, houses, figures, ropes, board, gate, elder, carpenter, messenger, hover, select, box, nameH: txt(SIZE.name, ui), tick };
+  return {
+    layout,
+    houses,
+    figures,
+    ropes,
+    board,
+    gate,
+    elder,
+    carpenter,
+    messenger,
+    hover,
+    select,
+    box,
+    nameHeight: otherText(SIZE.name, ui),
+    tick,
+  };
 }
 
 export type Scene = ReturnType<typeof buildScene>;

@@ -8,7 +8,7 @@ import { ICON_SIZES } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { container, coverImage, eyebrow, heading, surface } from "@/components/ui/recipes";
-import { stream as s } from "./StreamFormat.styles";
+import { stream as streamStyles } from "./StreamFormat.styles";
 
 const ui = formatsUi.stream;
 const ROMAN_NUMERALS = ["I", "II", "III", "IV"];
@@ -24,13 +24,18 @@ const CLASS_NAMES = {
   movementText: "text-left sm:text-justify",
 } as const;
 
+interface StreamParagraphProps {
+  readonly paragraph: string;
+  readonly index: number;
+}
+
 /** One movement of the stream, headed by its roman numeral (or plain number past the fourth). */
-function StreamParagraph({ paragraph, idx }: { readonly paragraph: string; readonly idx: number }) {
-  const numeral = ROMAN_NUMERALS[idx] ?? idx + 1;
+function StreamParagraph({ paragraph, index }: StreamParagraphProps) {
+  const numeral = ROMAN_NUMERALS[index] ?? index + 1;
   return (
     <section className={CLASS_NAMES.movement}>
       <div className={CLASS_NAMES.movementHead}>
-        <span className={s.numeral()}>{numeral}</span>
+        <span className={streamStyles.numeral()}>{numeral}</span>
         <span className={CLASS_NAMES.movementRule} />
       </div>
       <p className={CLASS_NAMES.movementText}>
@@ -45,13 +50,13 @@ type Stream = TopicContent["streamOfConsciousness"];
 type StreamHeaderProps = Pick<Stream, "title" | "subtitle"> & { readonly ornamentImage: string };
 
 const StreamHeader = ({ title, subtitle, ornamentImage }: StreamHeaderProps) => (
-  <header className={s.header()}>
+  <header className={streamStyles.header()}>
     <div>
       <span className={CLASS_NAMES.eyebrow}>
         <GiWaves className={ICON_SIZES.md} /> {ui.eyebrow}
       </span>
       <h1 className={CLASS_NAMES.title}>{title}</h1>
-      <p className={s.subtitle()}>{subtitle}</p>
+      <p className={streamStyles.subtitle()}>{subtitle}</p>
     </div>
     <div className={CLASS_NAMES.bannerFrame}>
       <img src={ornamentImage} alt={ui.imageAlt} className={CLASS_NAMES.banner} />
@@ -59,17 +64,25 @@ const StreamHeader = ({ title, subtitle, ornamentImage }: StreamHeaderProps) => 
   </header>
 );
 
+const renderStreamParagraph = (paragraph: string, index: number) => (
+  <StreamParagraph key={index} paragraph={paragraph} index={index} />
+);
+
+interface StreamOfConsciousnessFormatProps {
+  readonly topic: TopicContent;
+}
+
 /** The topic as one mind's flow of thought, in numbered movements. */
-export function StreamOfConsciousnessFormat({ topic }: { readonly topic: TopicContent }) {
+export function StreamOfConsciousnessFormat({ topic }: StreamOfConsciousnessFormatProps) {
   const { slug, streamOfConsciousness } = topic;
   const { title, subtitle, paragraphs } = streamOfConsciousness;
   const ornamentImage = topicOrnament(slug, "kesadaran");
-  const streamParagraphs = paragraphs.map((paragraph, idx) => <StreamParagraph key={idx} paragraph={paragraph} idx={idx} />);
+  const streamParagraphs = paragraphs.map(renderStreamParagraph);
 
   return (
     <article className={CLASS_NAMES.root}>
       <StreamHeader title={title} subtitle={subtitle} ornamentImage={ornamentImage} />
-      <div className={s.paragraphs()}>{streamParagraphs}</div>
+      <div className={streamStyles.paragraphs()}>{streamParagraphs}</div>
     </article>
   );
 }

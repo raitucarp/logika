@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { computeUpdatedStreak, getTodayIso } from "@/lib/gamification/streak";
+import { computeUpdatedStreak, getTodayIsometric } from "@/lib/gamification/streak";
 
 const TODAY = "2026-12-17";
 const streakAfter = (lastActiveDate: string, streakFreezeAvailable = 1) => {
@@ -17,7 +17,7 @@ describe("study streak", () => {
   });
 
   it("reads today as an ISO date", () => {
-    expect(getTodayIso()).toBe(TODAY);
+    expect(getTodayIsometric()).toBe(TODAY);
   });
 
   it("starts at one day for a first visit", () => {

@@ -13,11 +13,11 @@ export interface Labels {
   readonly hudPatience: string;
   /** "," for Indonesian decimals. */
   readonly decimalMark: string;
-  readonly listSep: string;
-  readonly orderSep: string;
-  readonly opAdd: string;
-  readonly opMul: string;
-  readonly rel: { readonly lt: string; readonly gt: string };
+  readonly listSeparator: string;
+  readonly orderSeparator: string;
+  readonly operationAdd: string;
+  readonly operationMultiply: string;
+  readonly relation: { readonly less: string; readonly greater: string };
   /** The symbol of each bead shape, so the note board names tunings by shape. */
   readonly shapes: Record<Shape, string>;
 
@@ -27,25 +27,25 @@ export interface Labels {
   readonly plaqueLock: string;
   readonly plaqueJoin: string;
   readonly plaqueAdd: string;
-  readonly plaqueMul: string;
+  readonly plaqueMultiply: string;
   readonly plaqueDown: string;
   readonly plaqueUp: string;
   readonly plaqueMeet: string;
-  readonly signNeg: string;
+  readonly signNegative: string;
   readonly signZero: string;
-  readonly signPos: string;
+  readonly signPositive: string;
 
   readonly introSettle: string;
   readonly introSettleClaim: string;
   readonly introDigits: string;
   readonly introPair: string;
   readonly introAdd: string;
-  readonly introMul: string;
+  readonly introMultiply: string;
   readonly introSign: string;
   readonly introOrder: string;
   readonly introBisect: string;
 
-  readonly legendEps: string;
+  readonly legendEpsilon: string;
   readonly legendGate: string;
   readonly legendNoGate: string;
   readonly legendHover: string;
@@ -67,12 +67,12 @@ export interface Labels {
   readonly legendPegs: string;
   readonly legendMid: string;
   readonly legendMet: string;
-  readonly legendSq: string;
+  readonly legendSquare: string;
   readonly legendTones: string;
   readonly targetLine: string;
   readonly zeroLine: string;
   readonly midLine: string;
-  readonly sqSlab: string;
+  readonly squareSlab: string;
 
   readonly turnMax: string;
   readonly notHeard: string;
@@ -103,8 +103,8 @@ export interface Labels {
   readonly downRight: string;
   readonly upRight: string;
   readonly bothMove: string;
-  readonly downWrongSq: string;
-  readonly upWrongSq: string;
+  readonly downWrongSquare: string;
+  readonly upWrongSquare: string;
   readonly downWrongTones: string;
   readonly upWrongTones: string;
   readonly meetEarly: string;

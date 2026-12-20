@@ -1,21 +1,38 @@
 import * as THREE from "three";
-import { filter, find, forEach, isEqual, some } from "lodash-es";
+import { constant, filter, find, forEach, isEqual, some } from "lodash-es";
 import { match, P } from "ts-pattern";
-import type { IsoStage, Tweener } from "../engine";
+import type { IsometricStage, Tweener } from "../engine";
 import { castNet, sweepNet } from "./net";
 import { fill, lineText, pairText, TEX } from "./notation";
 import { hazardAt, lineOf, schoolAt, type Cell } from "./rules";
 import type { Outcomes } from "./outcome";
 import type { SessionState } from "./state";
 import type { Layout } from "./layout";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification, ClueSpecification } from "./types";
+import type { School } from "./rules";
+
+interface WhenWithReefInput {
+  reef: ClueSpecification;
+}
+
+interface WhenWithSchoolInput {
+  school: School;
+}
+
+interface OtherwiseCaughtInput {
+  length: number;
+}
+
+interface WhenMarkedInput {
+  targetCell: Cell | null;
+}
 
 /** Casting: check resources, sail the boat over, throw the net and judge what it brings up. */
 
-interface CastDeps {
-  readonly stage: IsoStage;
+interface CastDependencies {
+  readonly stage: IsometricStage;
   readonly tween: Tweener;
-  readonly spec: Spec;
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly layout: Layout;
   readonly state: SessionState;
@@ -30,46 +47,65 @@ interface CastDeps {
 /** Where the boat stops to fish a crossing: just in front of it, so the net drops beside the hull. */
 const berth = (layout: Layout, cell: Cell) => new THREE.Vector3(cell[1] + 0.2, 0, cell[0] + 0.5);
 
-export function createCaster(castDeps: CastDeps) {
-  const { stage, tween, spec, labels, layout, state, out, boat, marked, onHoldLocked, refresh, alive } = castDeps;
+export function createCaster(castDependencies: CastDependencies) {
+  const { stage, tween, specification, labels, layout, state, out, boat, marked, onHoldLocked, refresh, alive } =
+    castDependencies;
 
   const single = async (cell: Cell) => {
-    const net = await castNet(stage, tween, boat.group.position, layout.cellPos(cell));
+    const net = await castNet(stage, tween, boat.group.position, layout.cellPosition(cell));
     if (!alive()) return;
-    const reef = hazardAt(spec, cell);
+    const reef = hazardAt(specification, cell);
     const school = schoolAt(state.remaining, cell);
+    const whenWithReef = ({ reef: clue }: WhenWithReefInput) => out.tear(cell, clue);
+    const whenWithSchool = ({ school }: WhenWithSchoolInput) => out.toast(out.catchSchool(school), "good");
+    const otherwiseMiss = () => out.miss(cell);
     match({ reef, school })
-      .with({ reef: P.nonNullable }, ({ reef: r }) => out.tear(cell, r))
-      .with({ school: P.nonNullable }, ({ school: s }) => out.toast(out.catchSchool(s), "good"))
-      .otherwise(() => out.miss(cell));
+      .with({ reef: P.nonNullable }, whenWithReef)
+      .with({ school: P.nonNullable }, whenWithSchool)
+      .otherwise(otherwiseMiss);
     await net.haul();
   };
 
-  const sweep = async (c: Cell) => {
-    const net = await sweepNet(stage, tween, layout, c);
+  const sweep = async (cell: Cell) => {
+    const net = await sweepNet(stage, tween, layout, cell);
     if (!alive()) return;
-    const line = lineOf(spec, c);
-    const reefCell = find(line, (cell) => !!hazardAt(spec, cell));
-    const reefClue = reefCell ? hazardAt(spec, reefCell) : undefined;
-    const caught = filter(state.remaining, (school) => some(line, (cell) => isEqual(cell, school.cell)));
-    const name = lineText(TEX, spec, c);
+    const line = lineOf(specification, cell);
+    const isReefCell = (cell: Cell) => !!hazardAt(specification, cell);
+    const reefCell = find(line, isReefCell);
+    const reefClue = reefCell ? hazardAt(specification, reefCell) : undefined;
+    const isSchoolOnLine = (school: School) => {
+      const isEqualCell = (cell: Cell) => isEqual(cell, school.cell);
+      return some(line, isEqualCell);
+    };
+    const caught = filter(state.remaining, isSchoolOnLine);
+    const name = lineText(TEX, specification, cell);
     if (reefCell && reefClue) out.tear(reefCell, reefClue);
-    forEach(caught, (school, index) => out.catchSchool(school, index * 0.12));
-    match({ isReef: !!reefClue, n: caught.length })
-      .with({ isReef: true }, () => out.toast(fill(labels.sweepTear, { line: name }), "bad"))
-      .with({ n: 0 }, () => out.toast(fill(labels.sweepEmpty, { line: name }), "info"))
-      .otherwise(({ n }) => out.toast(fill(labels.catchFill, { n, line: name }), "good"));
+    const catchInTurn = (school: School, index: number) => out.catchSchool(school, index * 0.12);
+    forEach(caught, catchInTurn);
+    const whenReef = () => out.toast(fill(labels.sweepTear, { line: name }), "bad");
+    const whenLengthZero = () => out.toast(fill(labels.sweepEmpty, { line: name }), "info");
+    const otherwiseCaught = ({ length }: OtherwiseCaughtInput) =>
+      out.toast(fill(labels.catchFill, { n: length, line: name }), "good");
+    match({ isReef: !!reefClue, length: caught.length })
+      .with({ isReef: true }, whenReef)
+      .with({ length: 0 }, whenLengthZero)
+      .otherwise(otherwiseCaught);
     await tween.wait(0.2 + caught.length * 0.12);
     await net.haul();
   };
 
   /** Validate the cast; returns a toast text when it cannot happen (nothing is spent then). */
-  const refusal = (c: Cell | null) =>
-    match({ c, isSweep: state.isSweep, isMarked: !!c && marked(c) })
-      .with({ c: P.nullish }, () => labels.aimHint)
-      .with({ isSweep: true }, () => (state.sweeps < 1 ? labels.noSweeps : ""))
-      .with({ isMarked: true }, ({ c: cell }) => fill(labels.already, { pair: cell ? pairText(TEX, spec, cell) : "" }))
-      .otherwise(() => (state.nets < 1 ? labels.noNets : ""));
+  const refusal = (targetCell: Cell | null) => {
+    const whenSweep = () => (state.sweeps < 1 ? labels.noSweeps : "");
+    const whenMarked = ({ targetCell: cell }: WhenMarkedInput) =>
+      fill(labels.already, { pair: cell ? pairText(TEX, specification, cell) : "" });
+    const otherwiseCheckNets = () => (state.nets < 1 ? labels.noNets : "");
+    return match({ targetCell, isSweep: state.isSweep, isMarked: !!targetCell && marked(targetCell) })
+      .with({ targetCell: P.nullish }, constant(labels.aimHint))
+      .with({ isSweep: true }, whenSweep)
+      .with({ isMarked: true }, whenMarked)
+      .otherwise(otherwiseCheckNets);
+  };
 
   const cast = async () => {
     if (state.isBusy || state.isDone) return;
@@ -79,7 +115,7 @@ export function createCaster(castDeps: CastDeps) {
       out.toast(why, "info");
       return;
     }
-    if (spec.hold && !state.isHoldLocked) {
+    if (specification.hold && !state.isHoldLocked) {
       state.isHoldLocked = true;
       onHoldLocked();
     }

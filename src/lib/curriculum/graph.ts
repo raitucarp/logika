@@ -4,14 +4,20 @@
  */
 import { flatMap, fromPairs, groupBy, keyBy, map, mapValues, minBy } from "lodash-es";
 import curriculumData from "@/data/curriculum/curriculum.json";
-import overlayData from "@/data/curriculum/overlay.json";
 import { OPENLOGIC_PARTS, type PartNode, type SectionNode } from "@/data/catalog";
-import type { ChoiceGroup, CurriculumLane, CurriculumNode, LearningPath, PrereqClause } from "./graph-types";
+import type {
+  ChoiceGroup,
+  CurriculumLane,
+  CurriculumNode,
+  LearningPath,
+  PrerequisiteClause,
+  CurriculumSection,
+} from "./graph-types";
+import { catalogSectionOf, createCatalogEntries, groups, PART_MAP, paths } from "./graph-helpers";
 
 export * from "./graph-types";
 
 const { source, nodes, lanes } = curriculumData;
-const { groups, paths, partMap } = overlayData;
 const GROUP_PREFIX = "@";
 const NO_CHAPTERS: readonly string[] = [];
 
@@ -22,53 +28,30 @@ export const CURRICULUM_LANES: readonly CurriculumLane[] = lanes;
 export const NODE_BY_ID = keyBy(CURRICULUM_NODES, "id");
 export const CHOICE_GROUPS: Readonly<Record<string, ChoiceGroup>> = groups;
 export const LEARNING_PATHS: readonly LearningPath[] = paths;
-const PART_MAP: Readonly<Record<string, string>> = partMap;
 
 const catalogPartById = keyBy(OPENLOGIC_PARTS, "id");
 
 /** The catalogue part (realm) an OpenLogic part is shown as. */
-export const catalogPartOf = (olPart: string): PartNode | undefined => catalogPartById[PART_MAP[olPart]];
-
-const publishedKeyOf = (catalogPartId: string | undefined, texPath: string) => `${catalogPartId}|${texPath}`;
-
-const livePublicationsOf = (part: PartNode) => {
-  const { id: partId, chapters } = part;
-  const partSections = flatMap(chapters, ({ sections }) => sections);
-  const liveSections = partSections.filter(({ status }) => status === "live");
-  return liveSections.map((section) => {
-    const { texPath } = section;
-    const key = publishedKeyOf(partId, texPath);
-    return { key, section };
-  });
-};
-
-/** Published catalogue sections, keyed `catalogPartId|texPath`: one file may appear in two parts. */
-const publishedByFile = keyBy(flatMap(OPENLOGIC_PARTS, livePublicationsOf), "key");
-
-const catalogSectionOf = (node: CurriculumNode, file: string): SectionNode | undefined => {
-  const { part } = node;
-  const publishedKey = publishedKeyOf(PART_MAP[part], file);
-  return publishedByFile[publishedKey]?.section;
-};
+export const catalogPartOf = (openLogicPart: string): PartNode | undefined => catalogPartById[PART_MAP[openLogicPart]];
 
 const isSectionNode = (section: SectionNode | undefined): section is SectionNode => Boolean(section);
 
-/** For every chapter, its sections that are already published on the site. */
-export const PUBLISHED_SECTIONS: Readonly<Record<string, SectionNode[]>> = mapValues(NODE_BY_ID, (node) => {
+const createPublishedSection = (node: CurriculumNode) => {
   const { sections } = node;
-  const catalogSections = sections.map(({ file }) => catalogSectionOf(node, file));
+  const createCatalogSection = ({ file }: CurriculumSection) => catalogSectionOf(node, file);
+  const catalogSections = sections.map(createCatalogSection);
   return catalogSections.filter(isSectionNode);
-});
+};
+
+/** For every chapter, its sections that are already published on the site. */
+export const PUBLISHED_SECTIONS: Readonly<Record<string, SectionNode[]>> = mapValues(
+  NODE_BY_ID,
+  createPublishedSection
+);
 
 /** OpenLogic section id → the published catalogue section, when there is one. */
-export const PUBLISHED_SECTION_BY_OL_ID: Readonly<Record<string, SectionNode | undefined>> = fromPairs(
-  flatMap(CURRICULUM_NODES, (node) => {
-    const { sections } = node;
-    return sections.map(({ id, file }): [string, SectionNode | undefined] => {
-      const catalogSection = catalogSectionOf(node, file);
-      return [id, catalogSection];
-    });
-  })
+export const PUBLISHED_SECTION_BY_OPEN_LOGIC_ID: Readonly<Record<string, SectionNode | undefined>> = fromPairs(
+  flatMap(CURRICULUM_NODES, createCatalogEntries)
 );
 
 export const isPublished = (chapterId: string) => (PUBLISHED_SECTIONS[chapterId]?.length ?? 0) > 0;
@@ -85,32 +68,40 @@ export const membersOfEntry = (entry: string): readonly string[] => {
   return members;
 };
 
-const unlocks = (chapterId: string) => (other: CurriculumNode) =>
-  other.prereqs.some(({ any }) => any.includes(chapterId));
+const unlocks = (chapterId: string) => (other: CurriculumNode) => {
+  const isInAny = ({ any }: PrerequisiteClause) => any.includes(chapterId);
+  return other.prereqs.some(isInAny);
+};
 
-/** Which chapters each chapter unlocks, for the "membuka" list in the inspector. */
-export const DEPENDENTS: Readonly<Record<string, string[]>> = mapValues(NODE_BY_ID, ({ id }) => {
+const createDependent = ({ id }: CurriculumNode) => {
   const dependentNodes = CURRICULUM_NODES.filter(unlocks(id));
   return map(dependentNodes, "id");
-});
+};
+
+/** Which chapters each chapter unlocks, for the "membuka" list in the inspector. */
+export const DEPENDENTS: Readonly<Record<string, string[]>> = mapValues(NODE_BY_ID, createDependent);
+
+const createChapterEntries = ({ id: chapterId, sections }: CurriculumNode) => {
+  const createChapterEntry = ({ id }: CurriculumSection): [string, string] => [id, chapterId];
+  return sections.map(createChapterEntry);
+};
 
 /** OpenLogic section id → the chapter it belongs to. */
 export const CHAPTER_OF_SECTION: Readonly<Record<string, string>> = fromPairs(
-  flatMap(CURRICULUM_NODES, ({ id: chapterId, sections }) =>
-    sections.map(({ id }): [string, string] => [id, chapterId])
-  )
+  flatMap(CURRICULUM_NODES, createChapterEntries)
 );
 
-const isRequiredClause = ({ strength }: PrereqClause) => strength === "wajib";
+const isRequiredClause = ({ strength }: PrerequisiteClause) => strength === "wajib";
 const sectionCountOf = (chapterId: string) => NODE_BY_ID[chapterId].sections.length;
 /** A choice is followed through its smallest member. */
-const smallestMemberOf = ({ any }: PrereqClause) => minBy(any, sectionCountOf) ?? any[0];
+const smallestMemberOf = ({ any }: PrerequisiteClause) => minBy(any, sectionCountOf) ?? any[0];
 
 /** Every chapter reached by following required clauses back; a choice follows its smallest member. */
 export const requiredAncestors = (chapterId: string, seen: readonly string[] = NO_CHAPTERS): string[] => {
   const { prereqs } = NODE_BY_ID[chapterId];
   const parentIds = prereqs.filter(isRequiredClause).map(smallestMemberOf);
-  const unseenParentIds = parentIds.filter((parentId) => !seen.includes(parentId));
+  const isUnseenParent = (parentId: string) => !seen.includes(parentId);
+  const unseenParentIds = parentIds.filter(isUnseenParent);
   const collectAncestors = (collected: string[], parentId: string): string[] => {
     if (collected.includes(parentId)) return collected;
     const withParent = [...collected, parentId];

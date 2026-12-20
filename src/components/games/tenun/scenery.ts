@@ -51,6 +51,8 @@ function post(palette: GamePalette) {
   return group;
 }
 
+const setNoFrame = ({ userData }: THREE.Object3D) => (userData.noFrame = true);
+
 export function buildScenery(bounds: Bounds, palette: GamePalette, ferryName: string, hasTag: boolean) {
   const { nila, sage, clay, soga, paper, gold } = palette;
   const group = new THREE.Group();
@@ -63,28 +65,30 @@ export function buildScenery(bounds: Bounds, palette: GamePalette, ferryName: st
   water.position.set((x0 + x1) / 2, -0.7, z0 - 8);
   const boat = ferry(palette, ferryName, hasTag);
   boat.position.set(x0 + 2.4, -0.62, z0 - 2.2);
+  const createGroup = ([x, z]: number[]) => {
+    const group = post(palette);
+    group.position.set(x, FLOOR, z);
+    return group;
+  };
   const posts = map(
     [
       [x0 + 0.3, z0 + 0.3],
       [x1 - 0.3, z0 + 0.3],
     ],
-    ([x, z]) => {
-      const group = post(palette);
-      group.position.set(x, FLOOR, z);
-      return group;
-    }
+    createGroup
   );
+  const createTree = ([x, z, treeHeight]: number[]) => {
+    const tree = makeTree(sage, clay, treeHeight);
+    tree.position.set(x, -0.7, z);
+    return tree;
+  };
   const trees = map(
     [
       [x1 + 0.9, z0 - 0.6, 1.6],
       [x1 + 1.6, z0 + 1.2, 1.3],
       [x0 - 0.9, z0 - 0.2, 1.45],
     ],
-    ([x, z, h]) => {
-      const tree = makeTree(sage, clay, h);
-      tree.position.set(x, -0.7, z);
-      return tree;
-    }
+    createTree
   );
   const ompung = makeFigure(soga, paper);
   ompung.position.set(x0 + 0.25, FLOOR, z1 - 1.6);
@@ -92,7 +96,7 @@ export function buildScenery(bounds: Bounds, palette: GamePalette, ferryName: st
   uli.scale.setScalar(0.82);
   uli.position.set(uliX, FLOOR, z0 + 0.65);
   group.add(deck, water, boat, ompung, uli, ...posts, ...trees);
-  group.traverse(({ userData }) => (userData.noFrame = true));
+  group.traverse(setNoFrame);
 
   const tick = (elapsed: number) => {
     boat.position.y = -0.62 + Math.sin(elapsed * 1.3) * 0.05;

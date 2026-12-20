@@ -1,9 +1,13 @@
 import { filter, flatMap, map, max, range } from "lodash-es";
-import { roundInfo, type RoundInfo } from "./round";
+import { roundInformation, type RoundInformation } from "./round";
 import type { Phase } from "./state";
 import { textWidth } from "./sprites";
-import { fill, kindName, NEEDS, shownKind, slipText, tagOf } from "./text";
-import type { Labels, Spec } from "./types";
+import { NEEDS, tagOf } from "./text";
+import { fill } from "./text-fill";
+import { kindName, shownKind, slipText } from "./slip-text";
+import type { Labels, Specification, StoneSpecification } from "./types";
+import type { Slip } from "./round";
+import type { Need } from "./rules";
 
 /**
  * Widths (at label size 1) of every text the punden can show in any round
@@ -14,8 +18,8 @@ const PHASES: Phase[] = ["strip", "build", "close", "settled"];
 
 /** Slips one board holds in a round, and the widest of them. */
 export interface Pack {
-  readonly n: number;
-  readonly w: number;
+  readonly slipCount: number;
+  readonly widest: number;
 }
 
 export interface Measures {
@@ -33,36 +37,62 @@ export interface Measures {
 const widest = (texts: string[]) => max(map(texts, textWidth)) ?? 1;
 
 /** The lontar of a round: its own slips (burned diagonals struck through) plus the diagonals carved in. */
-function lontarPack(round: RoundInfo, labels: Labels): Pack {
+function lontarPack(round: RoundInformation, labels: Labels): Pack {
   const { slips } = round;
   const carved = filter(round.basket, { kind: "diag" });
-  const texts = flatMap(PHASES, (phase) => [
-    ...map(slips, (slip) => slipText(round, labels, slip, phase)),
-    ...map(filter(slips, { kind: "diag" }), (slip) => `✕ ${slipText(round, labels, slip, phase)}`),
-    ...map(carved, (slip) => slipText(round, labels, slip, phase)),
-  ]);
-  return { n: slips.length + carved.length, w: widest(texts) };
+  const createText = (phase: Phase) => {
+    const writeSlipText = (slip: Slip) => slipText(round, labels, slip, phase);
+    const writeBurnedSlip = (slip: Slip) => `✕ ${slipText(round, labels, slip, phase)}`;
+    return [
+      ...map(slips, writeSlipText),
+      ...map(filter(slips, { kind: "diag" }), writeBurnedSlip),
+      ...map(carved, writeSlipText),
+    ];
+  };
+  const texts = flatMap(PHASES, createText);
+  return { slipCount: slips.length + carved.length, widest: widest(texts) };
 }
 
-const basketPack = (round: RoundInfo, labels: Labels): Pack => ({
-  n: round.basket.length,
-  w: widest(flatMap(PHASES, (phase) => map(round.basket, (slip) => slipText(round, labels, slip, phase)))),
-});
-
-export function measureTexts(spec: Spec, labels: Labels, terraces: number): Measures {
-  const { terraceSign, lontarSign, basketSign, gongSign, elderSign } = labels;
-  const infos = map(spec.rounds, roundInfo);
-  const names = flatMap(infos, ({ spec, label }) => map(spec.stones, ({ id }) => label(id)));
+const basketPack = (round: RoundInformation, labels: Labels): Pack => {
+  const writeBasketSlips = (phase: Phase) => {
+    const writeSlipText = (slip: Slip) => slipText(round, labels, slip, phase);
+    return map(round.basket, writeSlipText);
+  };
   return {
-    stone: widest(flatMap(names, (name) => map(NEEDS, (need) => `${name} ${tagOf(labels, need)}`))),
-    sign: widest(map(range(1, terraces + 1), (index) => fill(terraceSign, { k: index }))),
-    lontar: map(infos, (round) => lontarPack(round, labels)),
-    basket: map(filter(infos, ({ basket }) => basket.length > 0), (round) => basketPack(round, labels)),
+    slipCount: round.basket.length,
+    widest: widest(flatMap(PHASES, writeBasketSlips)),
+  };
+};
+
+export function measureTexts(specification: Specification, labels: Labels, terraces: number): Measures {
+  const { terraceSign, lontarSign, basketSign, gongSign, elderSign } = labels;
+  const information = map(specification.rounds, roundInformation);
+  const labelStones = ({ specification, label }: RoundInformation) => {
+    const labelStone = ({ id }: StoneSpecification) => label(id);
+    return map(specification.stones, labelStone);
+  };
+  const names = flatMap(information, labelStones);
+  const writeTaggedNames = (name: string) => {
+    const writeTaggedName = (need: Need) => `${name} ${tagOf(labels, need)}`;
+    return map(NEEDS, writeTaggedName);
+  };
+  const fillIndex = (index: number) => fill(terraceSign, { k: index });
+  const measureLontar = (round: RoundInformation) => lontarPack(round, labels);
+  const isLengthAboveZero = ({ basket }: RoundInformation) => basket.length > 0;
+  const measureBasket = (round: RoundInformation) => basketPack(round, labels);
+  const writeElderSigns = (round: RoundInformation) => {
+    const fillPhase = (phase: Phase) =>
+      fill(elderSign, { elder: round.specification.elder, kind: kindName(labels, shownKind(round, phase)) });
+    return map(PHASES, fillPhase);
+  };
+  return {
+    stone: widest(flatMap(names, writeTaggedNames)),
+    sign: widest(map(range(1, terraces + 1), fillIndex)),
+    lontar: map(information, measureLontar),
+    basket: map(filter(information, isLengthAboveZero), measureBasket),
     lontarTitle: textWidth(lontarSign),
     basketTitle: textWidth(basketSign),
     gong: textWidth(gongSign),
-    elder: widest(
-      flatMap(infos, (round) => map(PHASES, (phase) => fill(elderSign, { elder: round.spec.elder, kind: kindName(labels, shownKind(round, phase)) })))
-    ),
+    elder: widest(flatMap(information, writeElderSigns)),
   };
 }

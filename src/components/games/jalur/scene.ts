@@ -1,15 +1,16 @@
 import * as THREE from "three";
 import { makeMarker } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { makeBank, type Bank } from "./bank";
 import { makeBoard } from "./board";
 import { makeCanoe, type Canoe } from "./canoe";
 import { makeKeypad, type Keypad } from "./keypad";
-import { JALUR_Z, type Plan } from "./plan";
+import { type Plan } from "./plan";
+import { JALUR_Z } from "./plan-sizes";
 import { buildScenery } from "./scenery";
 import { dropObject } from "./sprites";
-import type { Target } from "./state";
-import type { Labels, Spec } from "./types";
+import type { Target } from "./session-types";
+import type { Labels, Specification } from "./types";
 
 /**
  * Builds the river bank for one level: the scenery, the jalur, the bank of
@@ -28,8 +29,10 @@ interface LayerState {
   scenery: ReturnType<typeof buildScenery> | null;
 }
 
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
-  const { guest, race, table } = spec;
+const dropLayerGroup = (group: THREE.Group | undefined) => group && dropObject(group);
+
+export function buildScene(stage: IsometricStage, specification: Specification, labels: Labels) {
+  const { guest, race, table } = specification;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
@@ -49,9 +52,9 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
 
   const place = (plan: Plan) => {
-    [layer.canoe?.group, layer.bank?.group, layer.keypad?.group, layer.scenery?.group].forEach((group) => group && dropObject(group));
+    [layer.canoe?.group, layer.bank?.group, layer.keypad?.group, layer.scenery?.group].forEach(dropLayerGroup);
     const canoe = makeCanoe(plan, palette, labels);
-    const bank = plan.isBank ? makeBank(table.rows, table.cols, plan, palette, labels) : null;
+    const bank = plan.isBank ? makeBank(table.rows, table.columns, plan, palette, labels) : null;
     const keypad = makeKeypad(plan, palette, labels);
     const scenery = buildScenery(plan.scenery, palette, shouldShowOther);
     site.add(scenery.group, canoe.group, keypad.group);

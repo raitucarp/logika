@@ -6,6 +6,8 @@ import { NODE_STATUSES, type NodeStatus } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { statusDot } from "./status.styles";
 
+type Status = "siap" | "belum-terbit" | "belum-siap" | "jalan-pintas" | "dijejak" | "dipahami" | "dikuasai";
+
 const { status: STATUS_LABEL, legend } = skilltreeCopy;
 const CLASS_NAMES = {
   root: "flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-soft",
@@ -20,14 +22,22 @@ const SAMPLE_CANVAS = { width: "26", height: "8", className: "shrink-0" } as con
 const SAMPLE_LINE = { x1: "1", y1: "4", x2: "25", y2: "4", strokeWidth: "2", className: "stroke-ink-muted" } as const;
 const SUGGESTED_DASH = "5 4";
 
-const EdgeSample = ({ dash }: { readonly dash?: string }) => (
+interface EdgeSampleProps {
+  readonly dash?: string;
+}
+
+const EdgeSample = ({ dash }: EdgeSampleProps) => (
   <svg {...SAMPLE_CANVAS} aria-hidden={IS_HIDDEN_FROM_READERS}>
     <line {...SAMPLE_LINE} strokeDasharray={dash} />
   </svg>
 );
 
+interface MarkSampleProps {
+  readonly className: string;
+}
+
 /** The gem of a choice, or the dotted frame of an optional chapter. */
-const MarkSample = ({ className }: { readonly className: string }) => (
+const MarkSample = ({ className }: MarkSampleProps) => (
   <span className={className} aria-hidden={IS_HIDDEN_FROM_READERS} />
 );
 
@@ -44,7 +54,12 @@ const LegendEntry = ({ mark, children }: LegendEntryProps) => (
 
 type StatusCounts = Partial<Record<NodeStatus, number>>;
 
-function StatusEntry({ status, counts }: { readonly status: NodeStatus; readonly counts: StatusCounts }) {
+interface StatusEntryProps {
+  readonly status: NodeStatus;
+  readonly counts: StatusCounts;
+}
+
+function StatusEntry({ status, counts }: StatusEntryProps) {
   const countLine = `(${counts[status] ?? 0})`;
   return (
     <span className={CLASS_NAMES.entry}>
@@ -59,9 +74,14 @@ const suggestedMark = <EdgeSample dash={SUGGESTED_DASH} />;
 const choiceMark = <MarkSample className={CLASS_NAMES.choiceMark} />;
 const optionalMark = <MarkSample className={CLASS_NAMES.optionalMark} />;
 
+interface TreeLegendProps {
+  readonly counts: StatusCounts;
+}
+
 /** What the colours and lines mean, with how many chapters sit in each status. */
-export function TreeLegend({ counts }: { readonly counts: StatusCounts }) {
-  const statusEntries = NODE_STATUSES.map((status) => <StatusEntry key={status} status={status} counts={counts} />);
+export function TreeLegend({ counts }: TreeLegendProps) {
+  const renderStatusEntry = (status: Status) => <StatusEntry key={status} status={status} counts={counts} />;
+  const statusEntries = NODE_STATUSES.map(renderStatusEntry);
   return (
     <div className={CLASS_NAMES.root}>
       {statusEntries}

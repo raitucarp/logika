@@ -31,21 +31,23 @@ export function buildBoat(palette: GamePalette, home: THREE.Vector3) {
   const stripe = makeBlock(1.0, 0.04, 0.3, { color: paper, halftone: 0.2 }, 0.02);
   stripe.position.y = 0.17;
   const wood = makeRisoMaterial({ color: "#7a5236", halftone: 0.3 });
-  const floatMat = makeRisoMaterial({ color: paperDeep, halftone: 0.3 });
-  const boomGeo = new THREE.CylinderGeometry(0.02, 0.02, 1.2, 6);
-  boomGeo.rotateX(Math.PI / 2);
-  const floatGeo = new THREE.CapsuleGeometry(0.04, 0.7, 4, 8);
-  floatGeo.rotateZ(Math.PI / 2);
-  forEach([-0.25, 0.25], (x) => {
-    const boom = shadowed(new THREE.Mesh(boomGeo, wood));
+  const floatMaterial = makeRisoMaterial({ color: paperDeep, halftone: 0.3 });
+  const boomGeometry = new THREE.CylinderGeometry(0.02, 0.02, 1.2, 6);
+  boomGeometry.rotateX(Math.PI / 2);
+  const floatGeometry = new THREE.CapsuleGeometry(0.04, 0.7, 4, 8);
+  floatGeometry.rotateZ(Math.PI / 2);
+  const addBoom = (x: number) => {
+    const boom = shadowed(new THREE.Mesh(boomGeometry, wood));
     boom.position.set(x, 0.2, 0);
     body.add(boom);
-  });
-  forEach([-0.6, 0.6], (z) => {
-    const outrigger = shadowed(new THREE.Mesh(floatGeo, floatMat));
+  };
+  forEach([-0.25, 0.25], addBoom);
+  const addOutrigger = (z: number) => {
+    const outrigger = shadowed(new THREE.Mesh(floatGeometry, floatMaterial));
     outrigger.position.set(0, 0.0, z);
     body.add(outrigger);
-  });
+  };
+  forEach([-0.6, 0.6], addOutrigger);
   const fisher = makeFigure(nila, gold);
   fisher.scale.setScalar(0.55);
   fisher.position.set(-0.2, 0.12, 0);
@@ -61,9 +63,9 @@ export function buildBoat(palette: GamePalette, home: THREE.Vector3) {
   };
   const tick = (deltaSeconds: number, elapsed: number) => {
     const to = target.clone().sub(group.position).setY(0);
-    const dist = to.length();
-    if (dist > 0.01) {
-      group.position.addScaledVector(to.normalize(), Math.min(dist, SPEED * deltaSeconds));
+    const distance = to.length();
+    if (distance > 0.01) {
+      group.position.addScaledVector(to.normalize(), Math.min(distance, SPEED * deltaSeconds));
       group.rotation.y = Math.atan2(-to.z, to.x);
     }
     body.position.y = Math.sin(elapsed * 1.6) * 0.03;

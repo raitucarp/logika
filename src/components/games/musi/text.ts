@@ -1,59 +1,80 @@
-import { map, some } from "lodash-es";
+import { constant, map, some } from "lodash-es";
 import { match, P } from "ts-pattern";
 import { canonical, valueOf } from "./builds";
-import { showDecimal, showDigits, showFrac, showInt } from "./numbers";
+import { showDecimal, showDigits, showFraction, showInteger } from "./numbers";
 import { cutHas, decimalBelow, rootText } from "./realcheck";
-import { needsTranslation, type Core } from "./rules";
-import type { BankId, Build, Labels, Rep, Spec, Stop } from "./types";
+import { needsTranslation, type Core } from "./core";
+import type { BankId, Build, Labels, Representative, Specification, Stop, MoveSpecification, Ask } from "./types";
+
+type SlipBuild = "slip" | "slipAlt";
 
 /** Turns records, stops and phases into in-world Unicode text. */
 
 /** Fills `{key}` placeholders; unknown keys (and set braces) are left untouched. */
-export const fill = (template: string, vars: Record<string, string | number>) =>
-  template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
+export const fill = (template: string, variables: Record<string, string | number>) => {
+  const fillPlaceholder = (whole: string, key: string) => (key in variables ? String(variables[key]) : whole);
+  return template.replace(/\{(\w+)\}/g, fillPlaceholder);
+};
 
 /** A record as its bank writes it (or only the number, in the number-only view). */
-export function repText(labels: Labels, build: Build, rep: Rep, isPlain: boolean) {
-  const { slipText, fracText, cutText } = labels;
-  if (isPlain) return build === "decimal" ? showDecimal(valueOf(build, rep), 1) : showFrac(valueOf(build, rep));
+export function representativeText(labels: Labels, build: Build, representative: Representative, isPlain: boolean) {
+  const { slipText, fractionText, cutText } = labels;
+  if (isPlain)
+    return build === "decimal"
+      ? showDecimal(valueOf(build, representative), 1)
+      : showFraction(valueOf(build, representative));
+  const whenSlipRecord = () => fill(slipText, { a: representative[0], b: representative[1] });
+  const whenFractionRecord = () => fill(fractionText, { p: showInteger(representative[0]), q: representative[1] });
+  const whenCutRecord = () => fill(cutText, { x: showFraction(representative) });
+  const whenDecimalRecord = () => showDecimal(representative, 1);
+  const whenSignedOrLowest = () => showFraction(representative);
   return match(build)
-    .with(P.union("slip", "slipAlt"), () => fill(slipText, { a: rep[0], b: rep[1] }))
-    .with("frac", () => fill(fracText, { p: showInt(rep[0]), q: rep[1] }))
-    .with("cut", () => fill(cutText, { x: showFrac(rep) }))
-    .with("decimal", () => showDecimal(rep, 1))
-    .with(P.union("signed", "lowest"), () => showFrac(rep))
+    .with(P.union("slip", "slipAlt"), whenSlipRecord)
+    .with("frac", whenFractionRecord)
+    .with("cut", whenCutRecord)
+    .with("decimal", whenDecimalRecord)
+    .with(P.union("signed", "lowest"), whenSignedOrLowest)
     .exhaustive();
 }
 
 /** The second line beside a raft: its pair as a set (rival pairs), or its verdict on the real. */
-export function subText(labels: Labels, spec: Spec, bank: BankId, core: Core): string | null {
-  const { reps, isPlain: isCurrentlyPlain } = core;
-  const { pairSet, pairSetAlt, cutIn, cutOut, decBelow, decAbove } = labels;
-  const build = spec[bank].build;
-  const rep = reps[bank];
-  const square = spec.square ?? 2;
+export function subText(labels: Labels, specification: Specification, bank: BankId, core: Core): string | null {
+  const { representatives, isPlain: isCurrentlyPlain } = core;
+  const { pairSet, pairSetAlt, cutIn, cutOut, decimalBelowText, decimalAboveText } = labels;
+  const build = specification[bank].build;
+  const representative = representatives[bank];
+  const square = specification.square ?? 2;
+  const whenSlipSet = (slipBuild: SlipBuild) => {
+    if (!specification.showSets || isCurrentlyPlain) return null;
+    return fill(slipBuild === "slip" ? pairSet : pairSetAlt, { a: representative[0], b: representative[1] });
+  };
+  const whenCutVerdict = () => fill(cutHas(square, representative) ? cutIn : cutOut, { s: square });
+  const whenDecimalVerdict = () =>
+    fill(decimalBelow(square, representative) ? decimalBelowText : decimalAboveText, { root: rootText(square) });
   return match(build)
-    .with(P.union("slip", "slipAlt"), (b) => {
-      if (!spec.showSets || isCurrentlyPlain) return null;
-      return fill(b === "slip" ? pairSet : pairSetAlt, { a: rep[0], b: rep[1] });
-    })
-    .with("cut", () => fill(cutHas(square, rep) ? cutIn : cutOut, { s: square }))
-    .with("decimal", () => fill(decimalBelow(square, rep) ? decBelow : decAbove, { root: rootText(square) }))
-    .otherwise(() => null);
+    .with(P.union("slip", "slipAlt"), whenSlipSet)
+    .with("cut", whenCutVerdict)
+    .with("decimal", whenDecimalVerdict)
+    .otherwise(constant(null));
 }
 
 /** A bank's goal sign for a stop (null: every stop is done). */
-export function goalText(labels: Labels, spec: Spec, bank: BankId, stop: Stop | undefined, isPlain: boolean) {
+export function goalText(labels: Labels, specification: Specification, bank: BankId, stop: Stop | undefined, isPlain: boolean) {
   const { goalDone, goalBest } = labels;
   if (!stop) return goalDone;
-  if (stop.kind === "best") return fill(goalBest, { unit: showDigits(1, stop.exp), s: spec.square ?? 2 });
-  const build = spec[bank].build;
-  const rep = stop[bank] ?? canonical(build, stop.value);
-  return fill(labels.goal[stop.kind], { rep: repText(labels, build, rep, isPlain) });
+  if (stop.kind === "best") return fill(goalBest, { unit: showDigits(1, stop.exponent), s: specification.square ?? 2 });
+  const build = specification[bank].build;
+  const representative = stop[bank] ?? canonical(build, stop.value);
+  return fill(labels.goal[stop.kind], { rep: representativeText(labels, build, representative, isPlain) });
 }
 
-export const hasPempek = (spec: Spec) => some(spec.moves, (move) => move.op === "pempek");
-export const pempekN = (spec: Spec) => spec.moves.reduce((move, moveSpec) => (moveSpec.op === "pempek" ? moveSpec.n : move), 0);
+const isPempek = (move: MoveSpecification) => move.operation === "pempek";
+
+export const hasPempek = (specification: Specification) => some(specification.moves, isPempek);
+
+const keepLatestPempekCount = (move: number, moveSpecification: MoveSpecification) =>
+  moveSpecification.operation === "pempek" ? moveSpecification.pempekCount : move;
+export const countPempek = (specification: Specification) => specification.moves.reduce(keepLatestPempekCount, 0);
 
 export interface PlaqueItem {
   readonly id: string;
@@ -61,23 +82,45 @@ export interface PlaqueItem {
   readonly tone: "lever" | "tool" | "answer" | "question";
 }
 
+const createAnswerPlaque = (option: string, index: number) => ({
+  id: `ask:${index}`,
+  text: option,
+  tone: "answer" as const,
+});
+const createMovePlaque = (move: MoveSpecification, index: number) => ({
+  id: `move:${index}`,
+  text: move.sign,
+  tone: move.operation === "ringkas" ? ("tool" as const) : ("lever" as const),
+});
+
 /** The plaques of a phase: phase 0 is the route, phase i > 0 is question i − 1. */
-export function plaquesOf(labels: Labels, spec: Spec, phase: number): PlaqueItem[] {
-  const { asks, forget, stops } = spec;
+export function plaquesOf(labels: Labels, specification: Specification, phase: number): PlaqueItem[] {
+  const { asks, forget, stops } = specification;
   const { repeatPlaque, translatePlaque, forgetPlaque, claimPlaque } = labels;
   if (phase > 0) {
     const ask = asks?.[phase - 1];
     if (!ask) return [];
-    return [{ id: "repeat", text: fill(repeatPlaque, { sign: ask.sign }), tone: "question" as const }, ...map(ask.options, (option, index) => ({ id: `ask:${index}`, text: option, tone: "answer" as const }))];
+    return [
+      { id: "repeat", text: fill(repeatPlaque, { sign: ask.sign }), tone: "question" as const },
+      ...map(ask.options, createAnswerPlaque),
+    ];
   }
-  const n = pempekN(spec);
+  const pempekCount = countPempek(specification);
+  const isBest = ({ kind }: Stop) => kind === "best";
   return [
-    ...map(spec.moves, (move, index) => ({ id: `move:${index}`, text: move.sign, tone: move.op === "ringkas" ? ("tool" as const) : ("lever" as const) })),
-    ...(hasPempek(spec) && needsTranslation(spec).length > 0 ? [{ id: "tr", text: fill(translatePlaque, { n }), tone: "tool" as const }] : []),
+    ...map(specification.moves, createMovePlaque),
+    ...(hasPempek(specification) && needsTranslation(specification).length > 0
+      ? [{ id: "tr", text: fill(translatePlaque, { n: pempekCount }), tone: "tool" as const }]
+      : []),
     ...(forget ? [{ id: "forget", text: forgetPlaque, tone: "tool" as const }] : []),
-    ...(some(stops, ({ kind }) => kind === "best") ? [{ id: "claim", text: claimPlaque, tone: "tool" as const }] : []),
+    ...(some(stops, isBest) ? [{ id: "claim", text: claimPlaque, tone: "tool" as const }] : []),
   ];
 }
 
+const toPhaseNumber = (_: Ask, index: number) => index + 1;
+
 /** Every phase's plaques (for the layout). */
-export const allPhases = (labels: Labels, spec: Spec) => map([0, ...map(spec.asks ?? [], (_, index) => index + 1)], (p) => plaquesOf(labels, spec, p));
+export const allPhases = (labels: Labels, specification: Specification) => {
+  const readPlaques = (phase: number) => plaquesOf(labels, specification, phase);
+  return map([0, ...map(specification.asks ?? [], toPhaseNumber)], readPlaques);
+};

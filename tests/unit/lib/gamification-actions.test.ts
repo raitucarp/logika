@@ -5,12 +5,13 @@ import gamificationCopy from "@/data/copy/gamification.json";
 import { saveConsent } from "@/lib/analytics/consent-store";
 import { PUBLISHED_SECTIONS } from "@/lib/curriculum/graph";
 import { DEFAULT_GAMIFICATION } from "@/store/atoms";
+import type { BadgeDefinition } from "@/lib/gamification/badge-types";
 
 const fakeDatabase = await vi.hoisted(async () => {
   const { createFakeDatabase } = await import("./fake-database");
   return createFakeDatabase();
 });
-vi.mock("@/lib/db", () => ({ db: fakeDatabase.db, LEARNER_PROFILE_ID: "profile" }));
+vi.mock("@/lib/database", () => ({ database: fakeDatabase.db, LEARNER_PROFILE_ID: "profile" }));
 
 const gamification = await import("@/lib/gamification");
 const { formatPoints, loadGamificationSnapshot, recordChallengeSolved, recordFormatCompletion } = gamification;
@@ -18,6 +19,8 @@ const { exportProgressJson, importProgressJson, markSecret, readGameStarsBySlug,
 
 const [firstSetSection] = PUBLISHED_SECTIONS["sfr.set"];
 const { id: sectionId, slug: sectionSlug } = firstSetSection;
+
+const readId = ({ id }: BadgeDefinition) => id;
 
 describe("recording progress", () => {
   beforeEach(() => {
@@ -47,7 +50,7 @@ describe("recording progress", () => {
     const fresh = await loadGamificationSnapshot();
     const { newBadges, snapshot } = await recordFormatCompletion(fresh, sectionId, "landing");
     expect(newBadges.length).toBeGreaterThan(0);
-    expect(snapshot.unlockedBadges).toEqual(newBadges.map(({ id }) => id));
+    expect(snapshot.unlockedBadges).toEqual(newBadges.map(readId));
   });
 
   it("counts a solved challenge once", async () => {

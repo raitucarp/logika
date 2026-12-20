@@ -8,21 +8,25 @@ import { topicLevel } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import type { CurriculumModel } from "./useCurriculumModel";
 import { MasteryPips } from "./TreeNodeButton";
-import { chapterDetail as s } from "./ChapterDetail.styles";
+import { chapterDetail as chapterDetailStyles } from "./ChapterDetail.styles";
 
 const { soon, formatsSuffix } = skilltreeCopy.inspector;
 const CLASS_NAMES = {
   name: "truncate",
   progress: "flex items-center gap-2",
-  publishedTopic: s.topic({ published: true }),
+  publishedTopic: chapterDetailStyles.topic({ published: true }),
 } as const;
 
 type TextbookSection = CurriculumNode["sections"][number];
 
-const SoonTopic = ({ section }: { readonly section: TextbookSection }) => (
-  <li className={s.topic()}>
+interface SoonTopicProps {
+  readonly section: TextbookSection;
+}
+
+const SoonTopic = ({ section }: SoonTopicProps) => (
+  <li className={chapterDetailStyles.topic()}>
     <span className={CLASS_NAMES.name}>{section.title}</span>
-    <span className={s.topicMeta()}>{soon}</span>
+    <span className={chapterDetailStyles.topicMeta()}>{soon}</span>
   </li>
 );
 
@@ -36,14 +40,15 @@ interface TopicItemProps {
 export function TopicItem({ section, liveSection, model }: TopicItemProps) {
   if (!liveSection) return <SoonTopic section={section} />;
   const { id, shortTitle, title } = liveSection;
+  const topicName = shortTitle || title;
   const doneFormats = model.progress.done[id];
   const formatsLine = `${(doneFormats ?? []).length}/${FORMAT_SEQUENCE.length} ${formatsSuffix}`;
   return (
     <li>
       <AppLink href={getSectionUrl(liveSection)} className={CLASS_NAMES.publishedTopic}>
-        <span className={CLASS_NAMES.name}>{shortTitle || title}</span>
+        <span className={CLASS_NAMES.name}>{topicName}</span>
         <span className={CLASS_NAMES.progress}>
-          <span className={s.topicMeta()}>{formatsLine}</span>
+          <span className={chapterDetailStyles.topicMeta()}>{formatsLine}</span>
           <MasteryPips level={topicLevel(doneFormats)} />
         </span>
       </AppLink>

@@ -7,6 +7,15 @@ import type { FloorStation, makeGrandChest } from "./stations";
 import type { TileViews } from "./tiles";
 import type { Coding } from "./types";
 
+interface PlaceTrayTokenInput {
+  group: THREE.Group;
+}
+
+interface Tile {
+  readonly group: THREE.Group;
+  readonly home: THREE.Vector3;
+}
+
 /** The parts of the diorama whose place depends on the layout. */
 export interface Placeable {
   readonly hall: ReturnType<typeof buildPendapa>;
@@ -25,15 +34,19 @@ export interface Placeable {
 export function arrange(placeable: Placeable, spots: Spots, ui: number) {
   const { hall, scribes, crate, courier } = placeable;
   hall.scenery.visible = !spots.isPortrait;
-  hall.mat.position.copy(spots.mat);
+  hall.material.position.copy(spots.rug);
   hall.placeFloor(spots.floor.center, spots.floor.scale);
-  scribes.forEach((scribe, coding) => {
+  const placeScribe = (scribe: ScribeView, coding: Coding) => {
     scribe.group.position.copy(spots.station[coding]);
     scribe.stack(ui, spots.isPortrait);
-  });
-  placeable.floor.forEach(({ position }, id) => position.copy(spots.station[id]));
-  placeable.tray.forEach(({ group }, index) => group.position.copy(spots.tray(index, placeable.tray.length)));
-  crate.group.position.copy(spots.mat);
+  };
+  scribes.forEach(placeScribe);
+  const placeFloorStation = ({ position }: THREE.Group, id: FloorStation) => position.copy(spots.station[id]);
+  placeable.floor.forEach(placeFloorStation);
+  const placeTrayToken = ({ group }: PlaceTrayTokenInput, index: number) =>
+    group.position.copy(spots.tray(index, placeable.tray.length));
+  placeable.tray.forEach(placeTrayToken);
+  crate.group.position.copy(spots.rug);
   if (placeable.gong) {
     placeable.gong.group.position.copy(spots.gong);
     placeable.gong.sign.position.y = spots.gongSignY;
@@ -43,11 +56,13 @@ export function arrange(placeable: Placeable, spots: Spots, ui: number) {
     placeable.grand.sign.position.y = spots.grandSignY;
     stackLines(placeable.grand.sign, ui);
   }
-  placeable.slots.forEach(({ position }, index) => position.copy(spots.slots[index]));
-  [...placeable.tiles.values()].forEach((tile, index) => {
+  const placeSlot = ({ position }: THREE.Group, index: number) => position.copy(spots.slots[index]);
+  placeable.slots.forEach(placeSlot);
+  const placeTile = (tile: Tile, index: number) => {
     const { home } = tile;
     home.copy(spots.tiles[index] ?? spots.tiles[0]);
     tile.group.position.copy(home);
-  });
+  };
+  [...placeable.tiles.values()].forEach(placeTile);
   courier.position.copy(spots.courierHome);
 }

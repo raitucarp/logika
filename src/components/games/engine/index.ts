@@ -1,10 +1,10 @@
 export * from "./types";
-export { createIsoStage } from "./iso-stage";
+export { createIsometricStage } from "./isometric-stage";
 export { createTweener, EASE, type Ease, type Tweener } from "./tween";
 export { makeBlock, makeBoard, makeMarker, makeTree, pickable, shadowed } from "./meshes";
 export { baseScaleOf, makeTextSprite } from "./text-sprite";
 export { toStars, type Stars } from "./stars";
 export { makeToken, makeFigure, TOKEN_KINDS, type TokenKind } from "./props";
-export { burst, floatText, shake } from "./fx";
+export { burst, floatText, shake } from "./effects";
 export { makeRisoMaterial, type RisoOptions } from "./shaders/riso-material";
-export { makeWaterMaterial, makePulseMaterial, makeBeamMaterial } from "./shaders/fx-materials";
+export { makeWaterMaterial, makePulseMaterial, makeBeamMaterial } from "./shaders/effect-materials";

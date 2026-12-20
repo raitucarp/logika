@@ -1,7 +1,7 @@
-import { compact, difference, every, map } from "lodash-es";
+import { compact, constant, difference, every, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { flip, hasPair, isLoop } from "./rules";
-import type { Pair, Spec } from "./types";
+import type { Pair, Specification } from "./types";
 
 /**
  * Pure checks of the two ledger tasks: drawing the chart from the ledger
@@ -11,18 +11,30 @@ import type { Pair, Spec } from "./types";
 
 export type ChartTry = "added" | "again" | "reverse" | "absent";
 
-/** The harbour master's verdict on a lane the player draws from a to b. */
-export const chartTry = ({ lanes }: Spec, charted: Pair[], pair: Pair): ChartTry =>
-  match({ isListed: hasPair(lanes, pair), isDrawn: hasPair(charted, pair), isBack: !isLoop(pair) && hasPair(lanes, flip(pair)) })
-    .with({ isDrawn: true }, () => "again" as const)
-    .with({ isListed: true }, () => "added" as const)
-    .with({ isBack: true }, () => "reverse" as const)
-    .otherwise(() => "absent" as const);
+const whenDrawn = () => "again" as const;
+const whenListed = () => "added" as const;
+const whenBack = () => "reverse" as const;
+const otherwiseAbsent = () => "absent" as const;
 
-export const chartDone = ({ lanes }: Spec, charted: Pair[]) => every(lanes, (pair) => hasPair(charted, pair));
+/** The harbour master's verdict on a lane the player draws from a to b. */
+export const chartTry = ({ lanes }: Specification, charted: Pair[], pair: Pair): ChartTry =>
+  match({
+    isListed: hasPair(lanes, pair),
+    isDrawn: hasPair(charted, pair),
+    isBack: !isLoop(pair) && hasPair(lanes, flip(pair)),
+  })
+    .with({ isDrawn: true }, whenDrawn)
+    .with({ isListed: true }, whenListed)
+    .with({ isBack: true }, whenBack)
+    .otherwise(otherwiseAbsent);
+
+export const chartDone = ({ lanes }: Specification, charted: Pair[]) => {
+  const hasPairCharted = (pair: Pair) => hasPair(charted, pair);
+  return every(lanes, hasPairCharted);
+};
 
 /** Lanes drawn at the start of a level. */
-export const startChart = ({ chart, lanes }: Spec): Pair[] => (chart ? [...(chart.known ?? [])] : [...lanes]);
+export const startChart = ({ chart, lanes }: Specification): Pair[] => (chart ? [...(chart.known ?? [])] : [...lanes]);
 
 export type WriteFault = "reverse" | "loop" | "absent" | "missing" | "vertex";
 
@@ -32,30 +44,37 @@ export interface WriteError {
   readonly harbour?: string;
 }
 
+const whenInSet = () => "missing" as const;
+const whenLoop = () => "loop" as const;
+
 /** Why a ticked card is wrong (it is not in E), or why an unticked one is missing. */
-const cardFault = ({ lanes }: Spec, pair: Pair, isTicked: boolean): WriteFault | null => {
+const cardFault = ({ lanes }: Specification, pair: Pair, isTicked: boolean): WriteFault | null => {
   const isInSet = hasPair(lanes, pair);
   return match({ isInSet, isTicked, isLoop: isLoop(pair), isBack: hasPair(lanes, flip(pair)) })
-    .with({ isInSet: true, isTicked: true }, () => null)
-    .with({ isInSet: false, isTicked: false }, () => null)
-    .with({ isInSet: true }, () => "missing" as const)
-    .with({ isLoop: true }, () => "loop" as const)
-    .with({ isBack: true }, () => "reverse" as const)
-    .otherwise(() => "absent" as const);
+    .with({ isInSet: true, isTicked: true }, constant(null))
+    .with({ isInSet: false, isTicked: false }, constant(null))
+    .with({ isInSet: true }, whenInSet)
+    .with({ isLoop: true }, whenLoop)
+    .with({ isBack: true }, whenBack)
+    .otherwise(otherwiseAbsent);
 };
 
+const createHarbour = (harborId: string): WriteError => ({ fault: "vertex", harbour: harborId });
+
 /** Every mistake on the ledger page: wrong or missing pairs of E, then harbours left out of V. */
-export function writeErrors(spec: Spec, ticks: boolean[], vDraft: string[]): WriteError[] {
-  const cards = spec.write?.cards ?? [];
-  const pairs = compact(
-    map(cards, (pair, index): WriteError | null => {
-      const fault = cardFault(spec, pair, !!ticks[index]);
-      return fault ? { fault, card: index } : null;
-    })
-  );
-  const harbours = map(difference(map(spec.harbours, "id"), vDraft), (h): WriteError => ({ fault: "vertex", harbour: h }));
+export function writeErrors(specification: Specification, ticks: boolean[], vertexDraft: string[]): WriteError[] {
+  const cards = specification.write?.cards ?? [];
+  const createPair = (pair: Pair, index: number): WriteError | null => {
+    const fault = cardFault(specification, pair, !!ticks[index]);
+    return fault ? { fault, card: index } : null;
+  };
+  const pairs = compact(map(cards, createPair));
+  const harbours = map(difference(map(specification.harbours, "id"), vertexDraft), createHarbour);
   return [...pairs, ...harbours];
 }
 
-export const startTicks = ({ write }: Spec) => map(write?.cards ?? [], (pair) => hasPair(write?.draft ?? [], pair));
-export const startV = ({ harbours, write }: Spec) => difference(map(harbours, "id"), write?.missing ?? []);
+export const startTicks = ({ write }: Specification) => {
+  const createStartTick = (pair: Pair) => hasPair(write?.draft ?? [], pair);
+  return map(write?.cards ?? [], createStartTick);
+};
+export const startVertices = ({ harbours, write }: Specification) => difference(map(harbours, "id"), write?.missing ?? []);

@@ -25,73 +25,83 @@ const PAIRS_WORDS_SCENE = {
 
 interface LetterTilesProps {
   readonly letters: string[];
-  readonly tileX: (i: number) => number;
+  readonly tileX: (index: number) => number;
 }
 
 /** The letters of the word. */
 function LetterTiles({ letters, tileX }: LetterTilesProps) {
-  const letterTiles = map(letters, (ch, i) => {
-    const tileKey = `${ch}-${i}`;
-    const tileTransform = `translate(${tileX(i)}, 92)`;
+  const renderLetterTile = (letter: string, index: number) => {
+    const tileKey = `${letter}-${index}`;
+    const tileTransform = `translate(${tileX(index)}, 92)`;
     return (
       <g key={tileKey} transform={tileTransform}>
-        <rect {...PAIRS_WORDS_SCENE.tileBox} fill={TILE_COLORS[i % TILE_COLORS.length]} />
-        <text {...PAIRS_WORDS_SCENE.tileText}>{ch}</text>
+        <rect {...PAIRS_WORDS_SCENE.tileBox} fill={TILE_COLORS[index % TILE_COLORS.length]} />
+        <text {...PAIRS_WORDS_SCENE.tileText}>{letter}</text>
       </g>
     );
-  });
+  };
+  const letterTiles = map(letters, renderLetterTile);
   return <>{letterTiles}</>;
 }
 
 interface LengthRowsProps {
   readonly frame: number;
   readonly ladder: string[];
-  readonly t: StageLabels;
+  readonly labels: StageLabels;
 }
 
 /** The words of each length, row by row. */
-function LengthRows({ frame, ladder, t }: LengthRowsProps) {
+function LengthRows({ frame, ladder, labels }: LengthRowsProps) {
   const rowsShown = Math.max(0, Math.floor((frame - 58) / 9));
-  const lengthRows = map(ladder, (row, i) => {
-    const rowOpacity = i < rowsShown ? 1 : 0.12;
-    const lengthTextY = 220 + i * 27;
-    const wordsTextY = 220 + i * 27;
+  const renderLengthRow = (row: string, index: number) => {
+    const rowOpacity = index < rowsShown ? 1 : 0.12;
+    const lengthTextY = 220 + index * 27;
+    const wordsTextY = 220 + index * 27;
     return (
       <g key={row} opacity={rowOpacity}>
-        <text {...PAIRS_WORDS_SCENE.lengthText} y={lengthTextY}>{`${t.lengthPrefix ?? ""} ${i}`}</text>
+        <text {...PAIRS_WORDS_SCENE.lengthText} y={lengthTextY}>{`${labels.lengthPrefix ?? ""} ${index}`}</text>
         <text {...PAIRS_WORDS_SCENE.wordsText} y={wordsTextY}>
           {row}
         </text>
       </g>
     );
-  });
+  };
+  const lengthRows = map(ladder, renderLengthRow);
   return <>{lengthRows}</>;
 }
 
+interface PairsWordsSceneProps {
+  readonly frame: number;
+  readonly labels: StageLabels;
+  readonly ladder: string[];
+}
+
 /** Babak 3: the word "bac" is the triple ⟨b, a, c⟩ = ⟨⟨b, a⟩, c⟩; then A* is listed length by length. */
-export function PairsWordsScene({ frame, t, ladder }: { readonly frame: number; readonly t: StageLabels; readonly ladder: string[] }) {
-  const letters = split(t.word ?? "", "");
+export function PairsWordsScene({ frame, labels, ladder }: PairsWordsSceneProps) {
+  const letters = split(labels.word ?? "", "");
   const inner = interpolate(frame, [18, 38], [0, 1], clamp);
   const outer = interpolate(frame, [44, 64], [0, 1], clamp);
 
-  const tileX = (i: number) => 430 + (i - (letters.length - 1) / 2) * 92;
+  const tileX = (index: number) => 430 + (index - (letters.length - 1) / 2) * 92;
 
   const innerFrame = { x: tileX(0) - 46, width: tileX(1) - tileX(0) + 92 };
-  const pairFrame = letters.length >= 2 ? <rect {...innerFrame} {...PAIRS_WORDS_SCENE.innerFrame} opacity={inner} /> : null;
+  const pairFrame =
+    letters.length >= 2 ? <rect {...innerFrame} {...PAIRS_WORDS_SCENE.innerFrame} opacity={inner} /> : null;
   const outerFrame = { x: tileX(0) - 58, width: tileX(2) - tileX(0) + 116 };
-  const tripleFrame = letters.length >= 3 ? <rect {...outerFrame} {...PAIRS_WORDS_SCENE.outerFrame} opacity={outer} /> : null;
+  const tripleFrame =
+    letters.length >= 3 ? <rect {...outerFrame} {...PAIRS_WORDS_SCENE.outerFrame} opacity={outer} /> : null;
 
   return (
     <svg {...PAIRS_WORDS_SCENE.canvas}>
-      <text {...PAIRS_WORDS_SCENE.titleText}>{t.wordTitle}</text>
+      <text {...PAIRS_WORDS_SCENE.titleText}>{labels.wordTitle}</text>
       <LetterTiles letters={letters} tileX={tileX} />
       {pairFrame}
       {tripleFrame}
       <text {...PAIRS_WORDS_SCENE.nestedText} opacity={outer}>
-        {t.nestedReading}
+        {labels.nestedReading}
       </text>
 
-      <LengthRows frame={frame} ladder={ladder} t={t} />
+      <LengthRows frame={frame} ladder={ladder} labels={labels} />
     </svg>
   );
 }

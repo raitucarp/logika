@@ -5,7 +5,28 @@ import { map, max, range } from "lodash-es";
 import { grow } from "./prop-scene-kit-parts";
 import { patternOf } from "../labs/red-math";
 import { BitSvg, CannonSvg, HUE, RED_VIEW, pulse } from "./red-scene-kit";
-import { FULL_SIZE, type ActProps } from "./stage-kit";
+import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import type { Bit } from "../labs/red-math";
+
+interface PatternRow {
+  key: string;
+  rule: { kind: "evens" } | { kind: "empty" } | { kind: "all" };
+  start: number;
+  gap: number;
+}
+
+interface MeasureRowPulseInput {
+  bits: Bit[];
+  start: number;
+  gap: number;
+}
+
+interface RenderPatternRowInput {
+  start: number;
+  bits: Bit[];
+  gap: number;
+  key: string;
+}
 
 const COUNT = 12;
 const X0 = 270;
@@ -26,29 +47,39 @@ const PATTERN_SCENE = {
   functionText: { x: 440, y: 308, textAnchor: "middle", fill: HUE.teal, fontSize: "18", fontWeight: "bold" },
 } as const;
 
-/** Babak 1: a set is played on the cannons, n fires iff n ∈ Z; the evens give 0101…, ∅ gives 000…, ℤ⁺ gives 111…. */
-export function PatternScene({ frame, t }: ActProps) {
-  const rows = map(ROWS, (r) => ({ ...r, bits: patternOf(r.rule, COUNT) }));
-  const fireOf = (n: number) =>
-    max(map(rows, ({ bits, start, gap }) => (bits[n - 1] === 1 ? pulse(frame - start - (n - 1) * gap) : 0))) ?? 0;
+const createRow = (row: PatternRow) => ({
+  ...row,
+  bits: patternOf(row.rule, COUNT),
+});
 
-  const cannons = map(range(1, COUNT + 1), (n) => {
-    const cannonX = X0 + (n - 1) * STEP + 14;
-    return <CannonSvg key={n} x={cannonX} {...PATTERN_SCENE.cannon} n={n} fire={fireOf(n)} />;
-  });
-  const patternRows = map(rows, ({ start, bits, gap, key }, i) => {
-    const y = 140 + i * 46;
+/** Babak 1: a set is played on the cannons, n fires iff n ∈ Z; the evens give 0101…, ∅ gives 000…, ℤ⁺ gives 111…. */
+export function PatternScene({ frame, labels }: ActionProps) {
+  const rows = map(ROWS, createRow);
+  const fireOf = (cannonNumber: number) => {
+    const measureRowPulse = ({ bits, start, gap }: MeasureRowPulseInput) =>
+      bits[cannonNumber - 1] === 1 ? pulse(frame - start - (cannonNumber - 1) * gap) : 0;
+    return max(map(rows, measureRowPulse)) ?? 0;
+  };
+  const renderCannon = (index: number) => {
+    const cannonX = X0 + (index - 1) * STEP + 14;
+    return <CannonSvg key={index} x={cannonX} {...PATTERN_SCENE.cannon} cannonNumber={index} fire={fireOf(index)} />;
+  };
+
+  const cannons = map(range(1, COUNT + 1), renderCannon);
+  const renderPatternRow = ({ start, bits, gap, key }: RenderPatternRowInput, index: number) => {
+    const y = 140 + index * 46;
     const shown = grow(frame, start - 4, start + 2);
-    const patternBits = map(bits, (b, c) => {
-      const patternBitOpacity = grow(frame, start + c * gap, start + c * gap + 4);
-      return <BitSvg key={c} x={X0 + c * STEP} y={y} bit={b} opacity={patternBitOpacity} />;
-    });
+    const renderPatternBit = (bit: Bit, index: number) => {
+      const patternBitOpacity = grow(frame, start + index * gap, start + index * gap + 4);
+      return <BitSvg key={index} x={X0 + index * STEP} y={y} bit={bit} opacity={patternBitOpacity} />;
+    };
+    const patternBits = map(bits, renderPatternBit);
     const rowTextY = y + 19;
     const moreTextY = y + 19;
     return (
       <g key={key} opacity={shown}>
         <text {...PATTERN_SCENE.rowText} y={rowTextY}>
-          {t[key]}
+          {labels[key]}
         </text>
         {patternBits}
         <text {...PATTERN_SCENE.moreText} y={moreTextY}>
@@ -56,16 +87,17 @@ export function PatternScene({ frame, t }: ActProps) {
         </text>
       </g>
     );
-  });
+  };
+  const patternRows = map(rows, renderPatternRow);
   const functionTextOpacity = grow(frame, 94, 102);
   return (
     <svg viewBox={RED_VIEW} style={FULL_SIZE}>
-      <text {...PATTERN_SCENE.titleText}>{t.patternTitle}</text>
-      <text {...PATTERN_SCENE.captionText}>{t.cannonsCaption}</text>
+      <text {...PATTERN_SCENE.titleText}>{labels.patternTitle}</text>
+      <text {...PATTERN_SCENE.captionText}>{labels.cannonsCaption}</text>
       {cannons}
       {patternRows}
       <text {...PATTERN_SCENE.functionText} opacity={functionTextOpacity}>
-        {t.functionLine}
+        {labels.functionLine}
       </text>
     </svg>
   );

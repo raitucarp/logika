@@ -14,12 +14,12 @@ import { hitBox, label, retext } from "./sprites";
  */
 
 export const SLIP = {
-  in: { color: "#e8b85a", h: 1 },
-  out: { color: "#efe4cc", h: 0.4 },
-  unknown: { color: "#9fbcc4", h: 0.4 },
-  differ: { color: "#e39a86", h: 1 },
-  same: { color: "#b5d1a6", h: 1 },
-  ghost: { color: "#d8ccb4", h: 0.4 },
+  in: { color: "#e8b85a", height: 1 },
+  out: { color: "#efe4cc", height: 0.4 },
+  unknown: { color: "#9fbcc4", height: 0.4 },
+  differ: { color: "#e39a86", height: 1 },
+  same: { color: "#b5d1a6", height: 1 },
+  ghost: { color: "#d8ccb4", height: 0.4 },
 };
 export type SlipLook = keyof typeof SLIP;
 
@@ -36,27 +36,27 @@ const nameStyles = (palette: GamePalette) => ({
   ghost: { color: palette.inkSoft, size: SIZE.name },
 });
 
-function makeSlip(row: number, j: number, plan: Plan, palette: GamePalette) {
-  const { cellX, cw, rd } = plan;
+function makeSlip(row: number, index: number, plan: Plan, palette: GamePalette) {
+  const { cellX, cellWidth, rowDepth } = plan;
   const group = new THREE.Group();
-  group.position.x = cellX(j);
-  const slip = makeBlock(cw * 0.74, 0.16, rd * 0.52, { color: SLIP.out.color, halftone: 0.28 }, 0.04);
+  group.position.x = cellX(index);
+  const slip = makeBlock(cellWidth * 0.74, 0.16, rowDepth * 0.52, { color: SLIP.out.color, halftone: 0.28 }, 0.04);
   const style = { color: palette.ink, size: SIZE.cell };
   const text = label(" ", style);
   text.position.y = TEXT_Y;
-  group.add(slip, text, pickable(hitBox(cw, 0.2, rd * 0.9), { row, col: j }));
+  group.add(slip, text, pickable(hitBox(cellWidth, 0.2, rowDepth * 0.9), { row, column: index }));
   const shown = { text: "", look: "" };
   const life = { hop: 9, lift: 0 };
   return {
     group,
-    set: (look: SlipLook, t: string) => {
-      text.visible = t !== "";
-      if (t !== shown.text && t !== "") retext(text, t, style);
-      shown.text = t;
+    set: (look: SlipLook, caption: string) => {
+      text.visible = caption !== "";
+      if (caption !== shown.text && caption !== "") retext(text, caption, style);
+      shown.text = caption;
       if (look === shown.look) return;
       shown.look = look;
       slip.material.color.set(SLIP[look].color);
-      slip.scale.y = SLIP[look].h;
+      slip.scale.y = SLIP[look].height;
     },
     hop: () => (life.hop = 0),
     tick: (deltaSeconds: number, lift: number) => {
@@ -78,10 +78,16 @@ interface ShownState {
 
 /** A row at depth z: list `row` (0 … N − 1), or −1 for Ā / D, or −2 for the faded row of the endless kampung. */
 export function makeRow(row: number, z: number, plan: Plan, palette: GamePalette, tail: string) {
-  const { N, cw, rd, rowsX, nameX, tailX, endless } = plan;
+  const { houseCount, cellWidth, rowDepth, rowsX, nameX, tailX, endless } = plan;
   const group = new THREE.Group();
   group.position.z = z;
-  const body = makeBlock(N * cw + 0.14, 0.08, rd * 0.74, { color: BENCH.plain, halftone: 0.35 }, 0.05);
+  const body = makeBlock(
+    houseCount * cellWidth + 0.14,
+    0.08,
+    rowDepth * 0.74,
+    { color: BENCH.plain, halftone: 0.35 },
+    0.05
+  );
   body.position.set(rowsX, -0.06, 0);
   const styles = nameStyles(palette);
   const name = label(" ", styles.plain);
@@ -89,7 +95,8 @@ export function makeRow(row: number, z: number, plan: Plan, palette: GamePalette
   const dots = label(tail, { color: palette.inkSoft, size: SIZE.tail });
   dots.position.set(tailX, TEXT_Y - 0.08, 0);
   dots.visible = endless;
-  const slips = map(range(N), (index) => makeSlip(row, index, plan, palette));
+  const createSlip = (index: number) => makeSlip(row, index, plan, palette);
+  const slips = map(range(houseCount), createSlip);
   group.add(body, name, dots, ...map(slips, "group"));
   const shown: ShownState = { name: "", look: "", body: "" };
   return {

@@ -1,99 +1,142 @@
-import { find, isString, join, map, sortBy } from "lodash-es";
+import { constant, find, isString, join, map, sortBy } from "lodash-es";
 import { P, match } from "ts-pattern";
-import type { CropKind, CropSpec, Labels, SetExpr, Spec } from "./types";
+import type { CropKind, CropSpecification, Labels, SetExpression, Specification } from "./types";
 import { sourceById, type Clash, type Evaluation, type PlotResult } from "./rules";
+
+interface WhenWithUnionInput {
+  union: SetExpression[];
+}
+
+interface WhenWithInterInput {
+  inter: SetExpression[];
+}
+
+interface WhenWithDifferenceInput {
+  difference: [SetExpression, SetExpression];
+}
+
+interface WhenWithWrongInput {
+  wrong: PlotResult;
+}
+
+interface WhenWithClashInput {
+  clash: Clash;
+}
 
 /** Turns set expressions into in-world Unicode tags and KaTeX for explanations. */
 
-interface Ops {
+interface Operations {
   readonly union: string;
   readonly inter: string;
-  readonly diff: string;
+  readonly difference: string;
   readonly bigUnion: string;
   readonly bigInter: string;
   readonly name: (id: string) => string;
   readonly family: string;
 }
 
-const TEX_OPS = { union: " \\cup ", inter: " \\cap ", diff: " \\setminus ", bigUnion: "\\bigcup ", bigInter: "\\bigcap " };
+const TEX_OPERATIONS = { union: " \\cup ", inter: " \\cap ", difference: " \\setminus ", bigUnion: "\\bigcup ", bigInter: "\\bigcap " };
 
-const isCompound = (expression: SetExpr) => !isString(expression) && !match(expression).with({ union: "*" }, { inter: "*" }, () => true).otherwise(() => false);
+const isCompound = (expression: SetExpression) =>
+  !isString(expression) &&
+  !match(expression).with({ union: "*" }, { inter: "*" }, constant(true)).otherwise(constant(false));
 
-const render = (expression: SetExpr, ops: Ops): string => {
-  const { name, bigUnion, family, bigInter, diff } = ops;
-  const wrap = (otherExpression: SetExpr) => (isCompound(otherExpression) ? `(${render(otherExpression, ops)})` : render(otherExpression, ops));
+const render = (expression: SetExpression, operations: Operations): string => {
+  const { name, bigUnion, family, bigInter, difference } = operations;
+  const wrap = (otherExpression: SetExpression) =>
+    isCompound(otherExpression) ? `(${render(otherExpression, operations)})` : render(otherExpression, operations);
+  const whenSourceId = (id: string) => name(id);
+  const whenWithUnion = ({ union }: WhenWithUnionInput) => join(map(union, wrap), operations.union);
+  const whenWithInter = ({ inter }: WhenWithInterInput) => join(map(inter, wrap), operations.inter);
+  const whenWithDifference = ({ difference: [firstExpression, secondExpression] }: WhenWithDifferenceInput) =>
+    `${wrap(firstExpression)}${difference}${wrap(secondExpression)}`;
   return match(expression)
-    .with(P.string, (id) => name(id))
-    .with({ union: "*" }, () => `${bigUnion}${family}`)
-    .with({ inter: "*" }, () => `${bigInter}${family}`)
-    .with({ union: P.array() }, ({ union }) => join(map(union, wrap), ops.union))
-    .with({ inter: P.array() }, ({ inter }) => join(map(inter, wrap), ops.inter))
-    .with({ diff: P.array() }, ({ diff: [a, b] }) => `${wrap(a)}${diff}${wrap(b)}`)
-    .otherwise(() => "");
+    .with(P.string, whenSourceId)
+    .with({ union: "*" }, constant(`${bigUnion}${family}`))
+    .with({ inter: "*" }, constant(`${bigInter}${family}`))
+    .with({ union: P.array() }, whenWithUnion)
+    .with({ inter: P.array() }, whenWithInter)
+    .with({ difference: P.array() }, whenWithDifference)
+    .otherwise(constant(""));
 };
 
-const sourceName = (spec: Spec, id: string) => sourceById(spec, id)?.name ?? id;
-const sourceTex = (spec: Spec, id: string) => {
-  const source = sourceById(spec, id);
+const sourceName = (specification: Specification, id: string) => sourceById(specification, id)?.name ?? id;
+const sourceTex = (specification: Specification, id: string) => {
+  const source = sourceById(specification, id);
   return source?.tex ?? source?.name ?? id;
 };
 
-export const tagOf = (expression: SetExpr, spec: Spec, { opUnion, opInter, opDiff, bigUnion, bigInter }: Labels) =>
-  render(expression, {
-    union: opUnion,
-    inter: opInter,
-    diff: opDiff,
+export const tagOf = (
+  expression: SetExpression,
+  specification: Specification,
+  { operationUnion, operationInter, operationDifference, bigUnion, bigInter }: Labels
+) => {
+  const readSourceName = (id: string) => sourceName(specification, id);
+  return render(expression, {
+    union: operationUnion,
+    inter: operationInter,
+    difference: operationDifference,
     bigUnion,
     bigInter,
-    name: (id) => sourceName(spec, id),
-    family: spec.familyName ?? "",
+    name: readSourceName,
+    family: specification.familyName ?? "",
   });
+};
 
-export const texOf = (expression: SetExpr, spec: Spec) =>
-  render(expression, { ...TEX_OPS, name: (id) => sourceTex(spec, id), family: spec.familyTex ?? "" });
+export const texOf = (expression: SetExpression, specification: Specification) => {
+  const writeSourceFormula = (id: string) => sourceTex(specification, id);
+  return render(expression, { ...TEX_OPERATIONS, name: writeSourceFormula, family: specification.familyTex ?? "" });
+};
 
 /** Label floating over a plot, e.g. "∈ A∩B" or "∉ A∪B". */
-export const cropTag = ({ dry, need }: CropSpec, spec: Spec, labels: Labels) =>
-  `${dry ? labels.opNotIn : labels.opIn} ${tagOf(need, spec, labels)}`;
+export const cropTag = ({ dry, need }: CropSpecification, specification: Specification, labels: Labels) =>
+  `${dry ? labels.operationNotIn : labels.operationIn} ${tagOf(need, specification, labels)}`;
 
 /** Fills `{key}` placeholders; unknown keys are left untouched. */
-export const fill = (template: string, vars: Record<string, string | number>) =>
-  template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
+export const fill = (template: string, variables: Record<string, string | number>) => {
+  const fillPlaceholder = (whole: string, key: string) => (key in variables ? String(variables[key]) : whole);
+  return template.replace(/\{(\w+)\}/g, fillPlaceholder);
+};
 
 export const cropName = (kind: CropKind, { cropPadi, cropJagung, cropKacang, cropCabai, cropPura }: Labels) =>
   match(kind)
-    .with("padi", () => cropPadi)
-    .with("jagung", () => cropJagung)
-    .with("kacang", () => cropKacang)
-    .with("cabai", () => cropCabai)
-    .with("pura", () => cropPura)
+    .with("padi", constant(cropPadi))
+    .with("jagung", constant(cropJagung))
+    .with("kacang", constant(cropKacang))
+    .with("cabai", constant(cropCabai))
+    .with("pura", constant(cropPura))
     .exhaustive();
 
-export const namesText = (ids: string[], spec: Spec, { noWater, and }: Labels) =>
-  ids.length === 0 ? noWater : join(map(ids, (id) => sourceName(spec, id)), ` ${and} `);
+export const namesText = (ids: string[], specification: Specification, { noWater, and }: Labels) => {
+  const readSourceName = (id: string) => sourceName(specification, id);
+  return ids.length === 0 ? noWater : join(map(ids, readSourceName), ` ${and} `);
+};
 
 /** The index set I as KaTeX (`\{1, 3\}` or `\emptyset`) and as plain HUD text. */
 export const indexTex = (ids: string[]) => (ids.length === 0 ? "\\emptyset" : `\\{${join(sortBy(ids), ", ")}\\}`);
 export const indexText = (ids: string[], { emptyIndex }: Labels) =>
   ids.length === 0 ? emptyIndex : `{${join(sortBy(ids), ", ")}}`;
 
-export const explainPlot = ({ crop, wet }: PlotResult, spec: Spec, labels: Labels) =>
+export const explainPlot = ({ crop, wet }: PlotResult, specification: Specification, labels: Labels) =>
   fill(crop.dry ? labels.whyWet : labels.whyMissing, {
     crop: cropName(crop.kind, labels),
-    need: texOf(crop.need, spec),
-    wet: namesText(wet, spec, labels),
+    need: texOf(crop.need, specification),
+    wet: namesText(wet, specification, labels),
   });
 
-export const explainClash = ({ pair, tiles }: Clash, spec: Spec, { whyDisjoint }: Labels) =>
-  fill(whyDisjoint, { a: sourceTex(spec, pair[0]), b: sourceTex(spec, pair[1]), n: tiles.length });
+export const explainClash = ({ pair, tiles }: Clash, specification: Specification, { whyDisjoint }: Labels) =>
+  fill(whyDisjoint, { a: sourceTex(specification, pair[0]), b: sourceTex(specification, pair[1]), n: tiles.length });
 
 /** Kind explanation of the first thing that went wrong in a release. */
-export function explain(gameEvent: Evaluation, spec: Spec, labels: Labels) {
+export function explain(gameEvent: Evaluation, specification: Specification, labels: Labels) {
   const { clashes, plots } = gameEvent;
   const clash = clashes[0];
-  const wrong = find(plots, ({ isOk }) => !isOk);
+  const isNotOk = ({ isOk }: PlotResult) => !isOk;
+  const wrong = find(plots, isNotOk);
+  const whenWithWrong = ({ wrong: result }: WhenWithWrongInput) => explainPlot(result, specification, labels);
+  const whenWithClash = ({ clash }: WhenWithClashInput) => explainClash(clash, specification, labels);
   return match({ clash, wrong })
-    .with({ wrong: P.nonNullable }, ({ wrong: w }) => explainPlot(w, spec, labels))
-    .with({ clash: P.nonNullable }, ({ clash: c }) => explainClash(c, spec, labels))
-    .otherwise(() => "");
+    .with({ wrong: P.nonNullable }, whenWithWrong)
+    .with({ clash: P.nonNullable }, whenWithClash)
+    .otherwise(constant(""));
 }

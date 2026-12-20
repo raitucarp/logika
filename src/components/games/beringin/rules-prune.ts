@@ -1,6 +1,10 @@
 import { countBy, difference, every, filter, find, flatMap, fromPairs, includes, map, maxBy, reject, some, uniq } from "lodash-es";
 import { match } from "ts-pattern";
-import type { KnotSpec } from "./types";
+import type { KnotSpecification } from "./types";
+
+interface ReadLengthInput {
+  fed: string[];
+}
 
 /**
  * Pure rules of the wild banyan. Every twig is a link from a lower knot to a
@@ -19,17 +23,23 @@ export interface Link {
 
 export const linkKey = (from: string | null, to: string) => `${from ?? "~"}>${to}`;
 
-export const linksOf = (knots: KnotSpec[]): Link[] =>
-  flatMap(knots, ({ parent, id, extra, ground }) => [
-    { key: linkKey(parent, id), from: parent, to: id },
-    ...map(extra ?? [], (p) => ({ key: linkKey(p, id), from: p, to: id })),
-    ...(ground && parent !== null ? [{ key: linkKey(null, id), from: null, to: id }] : []),
-  ]);
+export const linksOf = (knots: KnotSpecification[]): Link[] => {
+  const createLink = ({ parent, id, extra, ground }: KnotSpecification) => {
+    const createExtraLink = (extraParent: string) => ({ key: linkKey(extraParent, id), from: extraParent, to: id });
+    return [
+      { key: linkKey(parent, id), from: parent, to: id },
+      ...map(extra ?? [], createExtraLink),
+      ...(ground && parent !== null ? [{ key: linkKey(null, id), from: null, to: id }] : []),
+    ];
+  };
+  return flatMap(knots, createLink);
+};
 
 /** Knots reachable from `start` along twigs (never through the soil). */
 export function reach(links: Link[], start: string): string[] {
   const go = (seen: string[], frontier: string[]): string[] => {
-    const next = difference(uniq(flatMap(frontier, (f) => map(filter(links, { from: f }), "to"))), seen);
+    const listKnotsAbove = (knotId: string) => map(filter(links, { from: knotId }), "to");
+    const next = difference(uniq(flatMap(frontier, listKnotsAbove)), seen);
     return next.length === 0 ? seen : go([...seen, ...next], next);
   };
   return go([start], [start]);
@@ -37,14 +47,23 @@ export function reach(links: Link[], start: string): string[] {
 
 export const trunks = (links: Link[]) => map(filter(links, { from: null }), "to");
 
-/** The trunk that feeds the most knots, with what it feeds. */
-export const bestTrunk = (links: Link[]) => maxBy(map(trunks(links), (trunk) => ({ c: trunk, fed: reach(links, trunk) })), ({ fed }) => fed.length);
+const readLength = ({ fed }: ReadLengthInput) => fed.length;
 
-export const feedsAll = (links: Link[], ids: string[]) => every(ids, (id) => includes(bestTrunk(links)?.fed ?? [], id));
+/** The trunk that feeds the most knots, with what it feeds. */
+export const bestTrunk = (links: Link[]) => {
+  const measureTrunkReach = (trunk: string) => ({ c: trunk, fed: reach(links, trunk) });
+  return maxBy(map(trunks(links), measureTrunkReach), readLength);
+};
+
+export const feedsAll = (links: Link[], ids: string[]) => {
+  const isFedByTrunk = (id: string) => includes(bestTrunk(links)?.fed ?? [], id);
+  return every(ids, isFedByTrunk);
+};
 
 export function isTree(links: Link[], ids: string[]) {
-  const inDeg = countBy(links, "to");
-  return trunks(links).length === 1 && every(ids, (id) => inDeg[id] === 1) && feedsAll(links, ids);
+  const inDegrees = countBy(links, "to");
+  const hasSingleParent = (id: string) => inDegrees[id] === 1;
+  return trunks(links).length === 1 && every(ids, hasSingleParent) && feedsAll(links, ids);
 }
 
 /** Twigs still to cut before the banyan is a tree (a tree of n knots has n links, its trunk included). */
@@ -61,31 +80,47 @@ export interface CutVerdict {
   readonly via: string | null;
 }
 
+const whenAerialRoot = () => "ground" as const;
+const whenLoop = () => "loop" as const;
+const otherwiseFused = () => "fused" as const;
+const whenTrunkCut = () => "trunk" as const;
+const whenRooted = () => "second" as const;
+const whenAlone = () => "orphan" as const;
+const otherwiseCycle = () => "cycle" as const;
+
 /** What cutting the twig does: a good cut keeps one trunk feeding everything. */
 export function cutVerdict(links: Link[], ids: string[], key: string): CutVerdict {
   const link = find(links, { key }) ?? { key, from: null, to: ids[0] };
   const rest = reject(links, { key });
   const fed = bestTrunk(rest)?.fed ?? [];
-  const lost = filter(ids, (id) => !includes(fed, id));
+  const isLostKnot = (id: string) => !includes(fed, id);
+  const lost = filter(ids, isLostKnot);
   if (lost.length === 0) {
     const isLoop = link.from !== null && includes(reach(links, link.to), link.from);
     const kind = match({ soil: link.from === null, isLoop })
-      .with({ soil: true }, () => "ground" as const)
-      .with({ isLoop: true }, () => "loop" as const)
-      .otherwise(() => "fused" as const);
+      .with({ soil: true }, whenAerialRoot)
+      .with({ isLoop: true }, whenLoop)
+      .otherwise(otherwiseFused);
     return { isOk: true, kind, knot: link.to, via: link.from };
   }
   const knot = includes(lost, link.to) ? link.to : lost[0];
-  const others = map(filter(rest, ({ to, from }) => to === knot && from !== null), "from");
-  const isRooted = some(rest, ({ to, from }) => to === knot && from === null);
+  const isOtherParentLink = ({ to, from }: Link) => to === knot && from !== null;
+  const others = map(filter(rest, isOtherParentLink), "from");
+  const isSoilLinkToKnot = ({ to, from }: Link) => to === knot && from === null;
+  const isRooted = some(rest, isSoilLinkToKnot);
   const kind = match({ soil: link.from === null && knot === link.to, isRooted, isAlone: others.length === 0 })
-    .with({ soil: true }, () => "trunk" as const)
-    .with({ isRooted: true }, () => "second" as const)
-    .with({ isAlone: true }, () => "orphan" as const)
-    .otherwise(() => "cycle" as const);
+    .with({ soil: true }, whenTrunkCut)
+    .with({ isRooted: true }, whenRooted)
+    .with({ isAlone: true }, whenAlone)
+    .otherwise(otherwiseCycle);
   return { isOk: false, kind, knot, via: kind === "cycle" ? (others[0] ?? null) : link.from };
 }
 
 /** Parents left once the banyan is a tree (to read it as the tree model). */
-export const parentsOf = (links: Link[], ids: string[]): Record<string, string | null> =>
-  fromPairs(map(ids, (id) => [id, find(links, ({ to }) => to === id)?.from ?? null]));
+export const parentsOf = (links: Link[], ids: string[]): Record<string, string | null> => {
+  const createParent = (id: string): [string, string | null] => {
+    const isLinkToKnot = ({ to }: Link) => to === id;
+    return [id, find(links, isLinkToKnot)?.from ?? null];
+  };
+  return fromPairs(map(ids, createParent));
+};

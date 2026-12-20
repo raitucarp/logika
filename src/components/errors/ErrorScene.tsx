@@ -1,11 +1,11 @@
 import React from "react";
 import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { container } from "@/components/ui/recipes";
-import { errorScene as s } from "./ErrorScene.styles";
+import { errorScene as errorSceneStyles } from "./ErrorScene.styles";
 
 const CLASS_NAMES = {
-  main: container({ width: "6xl", className: s.main() }),
-  proof: s.proof({ className: "lg:col-span-6" }),
+  main: container({ width: "6xl", className: errorSceneStyles.main() }),
+  proof: errorSceneStyles.proof({ className: "lg:col-span-6" }),
   eyebrow: "text-xs font-semibold uppercase tracking-[0.18em] text-primary",
   aside: "self-start lg:col-span-6",
 } as const;
@@ -30,35 +30,44 @@ export interface ErrorSceneProps {
   readonly children?: React.ReactNode;
 }
 
+interface CodeMarkTextProps {
+  readonly code: string;
+  readonly glyph?: string;
+}
+
 /** The status code; with a glyph, the glyph stands in for its middle character (404 reads 4∅4). */
-function CodeMarkText({ code, glyph }: { readonly code: string; readonly glyph?: string }) {
+function CodeMarkText({ code, glyph }: CodeMarkTextProps) {
   if (!glyph) return <>{code}</>;
   const firstCharacter = code.slice(0, 1);
   const restAfterGlyph = code.slice(2);
   return (
     <>
       {firstCharacter}
-      <span className={s.glyph()}>{glyph}</span>
+      <span className={errorSceneStyles.glyph()}>{glyph}</span>
       {restAfterGlyph}
     </>
   );
 }
 
-const CodeMark = ({ code, glyph }: { readonly code: string; readonly glyph?: string }) => (
-  <div className={s.code()} aria-label={code} role={CODE_MARK_ROLE}>
+const CodeMark = ({ code, glyph }: CodeMarkTextProps) => (
+  <div className={errorSceneStyles.code()} aria-label={code} role={CODE_MARK_ROLE}>
     <CodeMarkText code={code} glyph={glyph} />
   </div>
 );
 
+interface SceneAsideProps {
+  readonly children?: React.ReactNode;
+}
+
 /** Extra content under the proof, in its own column; nothing when the page has none. */
-function SceneAside({ children }: { readonly children?: React.ReactNode }) {
+function SceneAside({ children }: SceneAsideProps) {
   if (!children) return null;
   return <div className={CLASS_NAMES.aside}>{children}</div>;
 }
 
 const proofLineOf = (proofLine: string, lineIndex: number) => (
-  <li key={proofLine} className={s.proofLine()}>
-    <span className={s.proofNumber()}>{lineIndex + 1}.</span>
+  <li key={proofLine} className={errorSceneStyles.proofLine()}>
+    <span className={errorSceneStyles.proofNumber()}>{lineIndex + 1}.</span>
     <span>{proofLine}</span>
   </li>
 );
@@ -67,33 +76,37 @@ type SceneCopyProps = Pick<ErrorSceneProps, "code" | "glyph" | "eyebrow" | "form
 
 /** What went wrong: the status code, its formula, a heading, a lead and the ways out. */
 const SceneCopy = ({ code, glyph, eyebrow, formula, heading, lead, actions }: SceneCopyProps) => (
-  <div className={s.copy()}>
+  <div className={errorSceneStyles.copy()}>
     <p className={CLASS_NAMES.eyebrow}>{eyebrow}</p>
     <CodeMark code={code} glyph={glyph} />
-    <div className={s.formula()}>{formula}</div>
-    <h1 className={s.title()}>{heading}</h1>
-    <p className={s.lead()}>{lead}</p>
-    <div className={s.actions()}>{actions}</div>
+    <div className={errorSceneStyles.formula()}>{formula}</div>
+    <h1 className={errorSceneStyles.title()}>{heading}</h1>
+    <p className={errorSceneStyles.lead()}>{lead}</p>
+    <div className={errorSceneStyles.actions()}>{actions}</div>
   </div>
 );
 
-const SceneFigure = ({ image, imageAlt }: Pick<ErrorSceneProps, "image" | "imageAlt">) => (
-  <figure className={s.figure()}>
-    <div className={s.frame()}>
-      <img src={image} alt={imageAlt} className={s.image()} decoding={IMAGE_DECODING} />
+type SceneFigureProps = Pick<ErrorSceneProps, "image" | "imageAlt">;
+
+const SceneFigure = ({ image, imageAlt }: SceneFigureProps) => (
+  <figure className={errorSceneStyles.figure()}>
+    <div className={errorSceneStyles.frame()}>
+      <img src={image} alt={imageAlt} className={errorSceneStyles.image()} decoding={IMAGE_DECODING} />
     </div>
   </figure>
 );
 
+type SceneProofProps = Pick<ErrorSceneProps, "proofHeading" | "proof" | "proofConclusion">;
+
 /** The derivation that the page is not there, line by line, with its conclusion. */
-function SceneProof({ proofHeading, proof, proofConclusion }: Pick<ErrorSceneProps, "proofHeading" | "proof" | "proofConclusion">) {
+function SceneProof({ proofHeading, proof, proofConclusion }: SceneProofProps) {
   const proofLines = proof.map(proofLineOf);
   return (
     <section className={CLASS_NAMES.proof}>
-      <h2 className={s.proofHeading()}>{proofHeading}</h2>
-      <ol className={s.proofList()}>{proofLines}</ol>
-      <p className={s.conclusion()}>
-        <span className={s.therefore()} aria-hidden={IS_HIDDEN_FROM_READERS}>
+      <h2 className={errorSceneStyles.proofHeading()}>{proofHeading}</h2>
+      <ol className={errorSceneStyles.proofList()}>{proofLines}</ol>
+      <p className={errorSceneStyles.conclusion()}>
+        <span className={errorSceneStyles.therefore()} aria-hidden={IS_HIDDEN_FROM_READERS}>
           ∴
         </span>
         <span>{proofConclusion}</span>
@@ -106,7 +119,7 @@ function SceneProof({ proofHeading, proof, proofConclusion }: Pick<ErrorScenePro
 export function ErrorScene({ image, imageAlt, proofHeading, proof, proofConclusion, children, ...sceneCopy }: ErrorSceneProps) {
   return (
     <main className={CLASS_NAMES.main}>
-      <div className={s.grid()}>
+      <div className={errorSceneStyles.grid()}>
         <SceneCopy {...sceneCopy} />
         <SceneFigure image={image} imageAlt={imageAlt} />
         <SceneProof proofHeading={proofHeading} proof={proof} proofConclusion={proofConclusion} />

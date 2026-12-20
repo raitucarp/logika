@@ -1,32 +1,20 @@
-import React from "react";
 import { flatMap, map, range, round, take } from "lodash-es";
-import { teaHex } from "@/components/formats/labs/rat-tea";
+import { teaHex } from "@/components/formats/labs/rational-tea";
 import { STRONG, STRONG_CLASS, writeValue, type KerinciPair } from "@/components/assembly3d/sculpt-kerinci-example";
 import { INK, NO_OUTLINE, washOf } from "./inks";
+import type { GlassProps, Index, RackProps, TextProps } from "./kerinci-blend-parts-types";
 
 const WOOD = washOf(INK.gold, 22);
 
 /** Peg ⟨a, b⟩ on the board (−6 ≤ a ≤ 6, −4 ≤ b ≤ 4), the origin at (60, 25). */
-const peg = (a: number, b: number) => ({ x: 60 + a * 4, y: round(25 - b * 4.4, 2) });
+const peg = (first: number, second: number) => ({ x: 60 + first * 4, y: round(25 - second * 4.4, 2) });
 
-const TXT_LABEL = { textAnchor: "middle", fontWeight: "bold", stroke: NO_OUTLINE } as const;
+const TEXT_LABEL = { textAnchor: "middle", fontWeight: "bold", stroke: NO_OUTLINE } as const;
 
-export function Txt({
-  x,
-  y,
-  v,
-  color = INK.soft,
-  size = 3.6,
-}: {
-  readonly x: number;
-  readonly y: number;
-  readonly v: string;
-  readonly color?: string;
-  readonly size?: number;
-}) {
+export function Text({ x, y, content, color = INK.soft, size = 3.6 }: TextProps) {
   return (
-    <text x={x} y={y} {...TXT_LABEL} fontSize={size} fill={color}>
-      {v}
+    <text x={x} y={y} {...TEXT_LABEL} fontSize={size} fill={color}>
+      {content}
     </text>
   );
 }
@@ -34,13 +22,13 @@ export function Txt({
 const GLASS_CUP = { fill: "none", stroke: INK.soft, strokeWidth: "0.5" } as const;
 
 /** A small glass of blend p standing with its foot at (x, y). */
-export function Glass({ x, y, p }: { readonly x: number; readonly y: number; readonly p: KerinciPair }) {
+export function Glass({ x, y, pair }: GlassProps) {
   const cupPath = `M${x - 2.4} ${y - 7} L${x + 2.4} ${y - 7} L${x + 2} ${y} L${x - 2} ${y} Z`;
   const teaPath = `M${x - 2.2} ${y - 5} L${x + 2.2} ${y - 5} L${x + 1.9} ${y - 0.4} L${x - 1.9} ${y - 0.4} Z`;
   return (
     <g>
       <path d={cupPath} {...GLASS_CUP} />
-      <path d={teaPath} fill={teaHex(p)} stroke={NO_OUTLINE} />
+      <path d={teaPath} fill={teaHex(pair)} stroke={NO_OUTLINE} />
     </g>
   );
 }
@@ -51,12 +39,14 @@ const BENCH = {
   edge: { d: "M6 64 L114 64 L114 67 L6 67 Z", fill: WOOD, stroke: INK.soft, strokeWidth: "0.6" },
 } as const;
 
+const renderBenchLeg = (x: number, index: Index) => {
+  const legPath = `M${x} 67 V${index < 2 ? 82 : 77}`;
+  return <path key={x} d={legPath} {...BENCH.leg} />;
+};
+
 /** Step 1 · the bench in three-quarter view: its top, front edge and legs. */
 export function Bench() {
-  const benchLegs = map([10, 110, 20, 100], (x, i) => {
-    const legPath = `M${x} 67 V${i < 2 ? 82 : 77}`;
-    return <path key={x} d={legPath} {...BENCH.leg} />;
-  });
+  const benchLegs = map([10, 110, 20, 100], renderBenchLeg);
   return (
     <>
       <path {...BENCH.top} />
@@ -74,23 +64,37 @@ const BOARD = {
   cord: { stroke: INK.gold, strokeWidth: "0.9" },
 } as const;
 
+const createEmptyPeg = (index: number) => {
+  const renderEmptyPeg = (otherIndex: number) => {
+    const emptyPegKey = `${otherIndex},${index}`;
+    return index === 0 ? null : (
+      <circle key={emptyPegKey} cx={peg(otherIndex, index).x} cy={peg(otherIndex, index).y} {...BOARD.emptyPeg} />
+    );
+  };
+  return map(range(-6, 7), renderEmptyPeg);
+};
+
 /** Step 2 · the pegboard: the row b = 0 red, the class [3, 2] gold along a cord through the origin. */
 export function Board() {
-  const end = peg(STRONG.a * 2.1, STRONG.b * 2.1);
-  const start = peg(-STRONG.a * 2.1, -STRONG.b * 2.1);
-  const emptyPegs = flatMap(range(-4, 5), (b) =>
-    map(range(-6, 7), (a) => {
-      const emptyPegKey = `${a},${b}`;
-      return b === 0 ? null : <circle key={emptyPegKey} cx={peg(a, b).x} cy={peg(a, b).y} {...BOARD.emptyPeg} />;
-    }),
-  );
-  const classPegs = map(
-    flatMap(take(STRONG_CLASS, 2), (p) => [p, { a: -p.a, b: -p.b }]),
-    (p) => {
-      const classPegKey = `g${p.a},${p.b}`;
-      return <circle key={classPegKey} cx={peg(p.a, p.b).x} cy={peg(p.a, p.b).y} {...BOARD.classPeg} />;
-    },
-  );
+  const end = peg(STRONG.numerator * 2.1, STRONG.denominator * 2.1);
+  const start = peg(-STRONG.numerator * 2.1, -STRONG.denominator * 2.1);
+  const emptyPegs = flatMap(range(-4, 5), createEmptyPeg);
+  const pairWithNegative = (pair: KerinciPair) => [
+    pair,
+    { numerator: -pair.numerator, denominator: -pair.denominator },
+  ];
+  const renderClassPeg = (pair: KerinciPair) => {
+    const classPegKey = `g${pair.numerator},${pair.denominator}`;
+    return (
+      <circle
+        key={classPegKey}
+        cx={peg(pair.numerator, pair.denominator).x}
+        cy={peg(pair.numerator, pair.denominator).y}
+        {...BOARD.classPeg}
+      />
+    );
+  };
+  const classPegs = map(flatMap(take(STRONG_CLASS, 2), pairWithNegative), renderClassPeg);
   const cordPath = `M${start.x} ${start.y} L${end.x} ${end.y}`;
   return (
     <>
@@ -110,17 +114,18 @@ const RACK = {
 } as const;
 
 /** Steps 3 and 4 · a rack of three equally strong glasses, its value written under it. */
-export function Rack({ x, members }: { readonly x: number; readonly members: KerinciPair[] }) {
-  const glasses = map(members, (p, i) => {
-    const glassX = x + (i - 1) * 6.5;
-    return <Glass key={i} x={glassX} {...RACK.glass} p={p} />;
-  });
+export function Rack({ x, members }: RackProps) {
+  const renderGlass = (member: KerinciPair, index: number) => {
+    const glassX = x + (index - 1) * 6.5;
+    return <Glass key={index} x={glassX} {...RACK.glass} pair={member} />;
+  };
+  const glasses = map(members, renderGlass);
   const shelfPath = `M${x - 10} 55.6 H${x + 10}`;
   return (
     <>
       <path d={shelfPath} {...RACK.shelf} />
       {glasses}
-      <Txt x={x} {...RACK.value} v={writeValue(members[0])} />
+      <Text x={x} {...RACK.value} content={writeValue(members[0])} />
     </>
   );
 }

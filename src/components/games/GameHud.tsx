@@ -5,7 +5,7 @@ import gamesCopy from "@/data/copy/games.json";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE, POLITE_UPDATES, STATUS_ROLE } from "@/components/ui/attributes";
 import type { HudItem, ToastTone } from "./engine/types";
-import { hud as hudStyles } from "./IsoGameShell.styles";
+import { hud as hudStyles } from "./IsometricGameShell.styles";
 
 const { levelLabel, menuButton, restartButton } = gamesCopy;
 
@@ -42,7 +42,8 @@ type GoalBarProps = Pick<GameHudProps, "objective" | "levelNumber" | "levelCount
 
 /** The level's goal, and what the game counts while it is played. */
 function GoalBar({ objective, levelNumber, levelCount, items }: GoalBarProps) {
-  const hudChips = items.map((item) => <HudChip key={item.label} {...item} />);
+  const renderHudChip = (item: HudItem) => <HudChip key={item.label} {...item} />;
+  const hudChips = items.map(renderHudChip);
   return (
     <div className={hudStyles.bar()}>
       <div className={hudStyles.objective()}>

@@ -17,8 +17,10 @@ import {
   READERS_ONLY,
 } from "@/components/ui/attributes";
 import pagesCopy from "@/data/copy/pages.json";
-import { topicToolbar as s } from "./TopicToolbar.styles";
+import { topicToolbar as topicToolbarStyles } from "./TopicToolbar.styles";
 import { TOPIC_LAYOUTS, type TopicLayout } from "./useTopicLayout";
+
+type Option = "ringkas" | "standar" | "penuh" | "rapat";
 
 const copy = pagesCopy.home.topics;
 const ICONS: Record<TopicLayout, React.ComponentType<{ className?: string }>> = {
@@ -42,12 +44,19 @@ const SEARCH_ICON_CLASS_NAME = "h-4 w-4 shrink-0 text-ink-muted";
 const LAYOUT_GROUP_ROLE = "radiogroup";
 const LAYOUT_OPTION_ROLE = "radio";
 
+type ClearSearchProps = Pick<Props, "query" | "onQuery">;
+
 /** The clear button, shown only while there is something to clear. */
-function ClearSearch({ query, onQuery }: Pick<Props, "query" | "onQuery">) {
+function ClearSearch({ query, onQuery }: ClearSearchProps) {
   if (!query) return null;
   const handleClear = () => onQuery(EMPTY_QUERY);
   return (
-    <button type={BUTTON_TYPE} onClick={handleClear} aria-label={copy.searchClear} className={s.clear()}>
+    <button
+      type={BUTTON_TYPE}
+      onClick={handleClear}
+      aria-label={copy.searchClear}
+      className={topicToolbarStyles.clear()}
+    >
       <PiXBold className={ICON_SIZES.sm} />
     </button>
   );
@@ -68,7 +77,7 @@ function LayoutOption({ option, isChosen, onLayout }: LayoutOptionProps) {
       role={LAYOUT_OPTION_ROLE}
       aria-checked={isChosen}
       onClick={handleChoose}
-      className={s.layout({ on: isChosen })}
+      className={topicToolbarStyles.layout({ on: isChosen })}
     >
       <LayoutIcon className={ICON_SIZES.sm} />
       {copy.layouts[option]}
@@ -76,10 +85,10 @@ function LayoutOption({ option, isChosen, onLayout }: LayoutOptionProps) {
   );
 }
 
-function SearchField({ query, onQuery }: Pick<Props, "query" | "onQuery">) {
+function SearchField({ query, onQuery }: ClearSearchProps) {
   const handleQueryChange = ({ target: { value } }: React.ChangeEvent<HTMLInputElement>) => onQuery(value);
   return (
-    <label className={s.search()}>
+    <label className={topicToolbarStyles.search()}>
       <PiMagnifyingGlassBold className={SEARCH_ICON_CLASS_NAME} aria-hidden={IS_HIDDEN_FROM_READERS} />
       <span className={READERS_ONLY}>{copy.searchLabel}</span>
       <input
@@ -87,19 +96,22 @@ function SearchField({ query, onQuery }: Pick<Props, "query" | "onQuery">) {
         value={query}
         onChange={handleQueryChange}
         placeholder={copy.searchPlaceholder}
-        className={s.input()}
+        className={topicToolbarStyles.input()}
       />
       <ClearSearch query={query} onQuery={onQuery} />
     </label>
   );
 }
 
-function LayoutPicker({ layout, onLayout }: Pick<Props, "layout" | "onLayout">) {
-  const layoutOptions = TOPIC_LAYOUTS.map((option) => (
+type LayoutPickerProps = Pick<Props, "layout" | "onLayout">;
+
+function LayoutPicker({ layout, onLayout }: LayoutPickerProps) {
+  const renderLayoutOption = (option: Option) => (
     <LayoutOption key={option} option={option} isChosen={layout === option} onLayout={onLayout} />
-  ));
+  );
+  const layoutOptions = TOPIC_LAYOUTS.map(renderLayoutOption);
   return (
-    <div role={LAYOUT_GROUP_ROLE} aria-label={copy.layoutLabel} className={s.layouts()}>
+    <div role={LAYOUT_GROUP_ROLE} aria-label={copy.layoutLabel} className={topicToolbarStyles.layouts()}>
       {layoutOptions}
     </div>
   );
@@ -109,9 +121,9 @@ function LayoutPicker({ layout, onLayout }: Pick<Props, "layout" | "onLayout">) 
 export function TopicToolbar({ query, onQuery, layout, onLayout, count }: Props) {
   const resultLine = copy.resultCount.replace("{n}", String(count));
   return (
-    <div className={s.root()}>
+    <div className={topicToolbarStyles.root()}>
       <SearchField query={query} onQuery={onQuery} />
-      <span className={s.count()} aria-live={POLITE_UPDATES}>
+      <span className={topicToolbarStyles.count()} aria-live={POLITE_UPDATES}>
         {resultLine}
       </span>
       <LayoutPicker layout={layout} onLayout={onLayout} />

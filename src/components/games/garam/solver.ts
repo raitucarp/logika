@@ -17,17 +17,22 @@ export interface Goal {
 
 const BUDGET = 40000;
 
-function search(stepContext: StepContext, goal: Goal, pans: Pan[], left: { nodes: number }): boolean {
+interface Left {
+  nodes: number;
+}
+
+function search(stepContext: StepContext, goal: Goal, pans: Pan[], left: Left): boolean {
   if (goalMet(stepContext.path, goal.goal, goal.flags)) return true;
   left.nodes -= 1;
   if (left.nodes <= 0) return false;
-  return some(legalSteps(stepContext, pans), (pan) => search({ ...stepContext, path: [...stepContext.path, pan] }, goal, pans, left));
+  const leadsToGoal = (pan: Pan) => search({ ...stepContext, path: [...stepContext.path, pan] }, goal, pans, left);
+  return some(legalSteps(stepContext, pans), leadsToGoal);
 }
 
 /** Can the goal still be reached without undoing anything? */
 export function solvable(stepContext: StepContext, goal: Goal) {
-  const { rows, cols } = stepContext;
-  return search(stepContext, goal, windowPans(rows, cols), { nodes: BUDGET });
+  const { rows, columns } = stepContext;
+  return search(stepContext, goal, windowPans(rows, columns), { nodes: BUDGET });
 }
 
 /**
@@ -36,15 +41,16 @@ export function solvable(stepContext: StepContext, goal: Goal) {
  * the last visible pan, off the edge.
  */
 export function hintStep(stepContext: StepContext, goal: Goal): Pan | null {
-  const { rows, cols, trap } = stepContext;
-  const pans = windowPans(rows, cols);
+  const { rows, columns, trap } = stepContext;
+  const pans = windowPans(rows, columns);
   if (trap) {
-    const ghost = edgeGhost(stepContext.lanes, rows, cols);
+    const ghost = edgeGhost(stepContext.lanes, rows, columns);
     if (judgeStep(stepContext, ghost).kind === "trap") return ghost;
-    const [n, m] = headOf(stepContext.path);
-    const next: Pan = stepContext.lanes === "cols" ? [n + 1, m] : [n, m + 1];
+    const [row, column] = headOf(stepContext.path);
+    const next: Pan = stepContext.lanes === "cols" ? [row + 1, column] : [row, column + 1];
     return judgeStep(stepContext, next).kind === "ok" ? next : null;
   }
   const left = { nodes: BUDGET };
-  return find(legalSteps(stepContext, pans), (pan) => search({ ...stepContext, path: [...stepContext.path, pan] }, goal, pans, left)) ?? null;
+  const leadsToGoal = (pan: Pan) => search({ ...stepContext, path: [...stepContext.path, pan] }, goal, pans, left);
+  return find(legalSteps(stepContext, pans), leadsToGoal) ?? null;
 }

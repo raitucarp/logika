@@ -1,14 +1,16 @@
-import { compact, join, map, upperFirst } from "lodash-es";
+import { compact, constant, join, map, upperFirst } from "lodash-es";
 import { match } from "ts-pattern";
-import type { RoundInfo } from "./round";
-import { emptyMats, onMat, sharedMats, type Formation } from "./rules";
+import type { RoundInformation } from "./round";
+import { emptyRugs, dancersOnRug, sharedRugs, type Formation } from "./formation";
 import type { Contract, Labels } from "./types";
 
 /** Turns the saf into in-world Unicode text and teaching messages. */
 
 /** Fills `{key}` placeholders; unknown keys (and KaTeX groups) are left untouched. */
-export const fill = (template: string, vars: Record<string, string | number>) =>
-  template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
+export const fill = (template: string, variables: Record<string, string | number>) => {
+  const fillPlaceholder = (whole: string, key: string) => (key in variables ? String(variables[key]) : whole);
+  return template.replace(/\{(\w+)\}/g, fillPlaceholder);
+};
 
 const cap = (contract: Contract) => upperFirst(contract);
 export const contractTitle = (labels: Labels, contract: Contract) => labels[`title${cap(contract)}`];
@@ -21,85 +23,100 @@ const contractHow = (labels: Labels, contract: Contract) => labels[`how${cap(con
 export const listText = ({ listJoin, listLast }: Labels, names: string[]) =>
   names.length <= 1 ? (names[0] ?? "") : `${join(names.slice(0, -1), listJoin)}${listLast}${names[names.length - 1]}`;
 
-export const whoOn = ({ name }: RoundInfo, labels: Labels, formation: Formation, m: string) => listText(labels, map(onMat(formation, m), name));
+export const whoOn = ({ name }: RoundInformation, labels: Labels, formation: Formation, rug: string) => listText(labels, map(dancersOnRug(formation, rug), name));
 
 /** The board: title, its short rule and the sizes of the two rows (unrolled mats only). */
-export function boardText(info: RoundInfo, labels: Labels, formation: Formation, answered: number) {
+export function boardText(information: RoundInformation, labels: Labels, formation: Formation, answered: number) {
   const { titleSaksi, titleBalik, ruleSaksi, callNow, callDone, countLine } = labels;
-  const { spec, name } = info;
-  const called = spec.kind === "balik" ? formation.mats[answered] : undefined;
-  const title = match(spec.kind)
-    .with("atur", () => contractTitle(labels, spec.contract ?? "bijektif"))
-    .with("saksi", () => titleSaksi)
-    .with("balik", () => titleBalik)
+  const { specification, name } = information;
+  const called = specification.kind === "balik" ? formation.rugs[answered] : undefined;
+  const whenAturTitle = () => contractTitle(labels, specification.contract ?? "bijektif");
+  const title = match(specification.kind)
+    .with("atur", whenAturTitle)
+    .with("saksi", constant(titleSaksi))
+    .with("balik", constant(titleBalik))
     .exhaustive();
-  const sub = match(spec.kind)
-    .with("atur", () => contractRule(labels, spec.contract ?? "bijektif"))
-    .with("saksi", () => spec.rule ?? ruleSaksi)
-    .with("balik", () => (called ? fill(callNow, { mat: name(called) }) : callDone))
+  const whenAturRule = () => contractRule(labels, specification.contract ?? "bijektif");
+  const whenBalik = () => (called ? fill(callNow, { mat: name(called) }) : callDone);
+  const sub = match(specification.kind)
+    .with("atur", whenAturRule)
+    .with("saksi", constant(specification.rule ?? ruleSaksi))
+    .with("balik", whenBalik)
     .exhaustive();
-  return { title, sub, count: fill(countLine, { n: formation.dancers.length, m: formation.mats.length }) };
+  return { title, sub, count: fill(countLine, { n: formation.dancers.length, m: formation.rugs.length }) };
 }
 
 /** What Aman Sabri's call asks for, read when a round opens. */
-export function introText(info: RoundInfo, labels: Labels) {
+export function introText(information: RoundInformation, labels: Labels) {
   const { explainSaksi, explainBalik, explainKunci, explainGulung, roundIntro } = labels;
-  const { spec } = info;
-  const explain = match(spec.kind)
-    .with("atur", () => contractExplain(labels, spec.contract ?? "bijektif"))
-    .with("saksi", () => explainSaksi)
-    .with("balik", () => explainBalik)
+  const { specification } = information;
+  const whenAturIntro = () => contractExplain(labels, specification.contract ?? "bijektif");
+  const explain = match(specification.kind)
+    .with("atur", whenAturIntro)
+    .with("saksi", constant(explainSaksi))
+    .with("balik", constant(explainBalik))
     .exhaustive();
-  const extra = compact([spec.kunci ? explainKunci : null, spec.gulung ? explainGulung : null]);
-  return join([fill(roundIntro, { call: spec.call }), explain, ...extra], " ");
+  const extra = compact([specification.kunci ? explainKunci : null, specification.gulung ? explainGulung : null]);
+  return join([fill(roundIntro, { call: specification.call }), explain, ...extra], " ");
 }
 
 /** Why a contract cannot be kept with the moves allowed (the right answer is Tolak). */
-export function whyImpossible(info: RoundInfo, labels: Labels, formation: Formation) {
+export function whyImpossible(information: RoundInformation, labels: Labels, formation: Formation) {
   const { whyBalikShared, whyBalikEmpty, whyTiedShared, whyTiedEmpty } = labels;
-  const shared = sharedMats(formation)[0];
-  const empty = emptyMats(formation)[0];
-  const { spec, name } = info;
-  const room = info.moves.gulung ? spec.mats.length : formation.mats.length;
-  const vars = { n: formation.dancers.length, m: room, mat: name(shared ?? empty ?? ""), who: shared ? whoOn(info, labels, formation, shared) : "" };
-  if (spec.kind === "balik") return fill(shared ? whyBalikShared : whyBalikEmpty, vars);
-  if (spec.kunci) return fill(shared ? whyTiedShared : whyTiedEmpty, vars);
+  const shared = sharedRugs(formation)[0];
+  const empty = emptyRugs(formation)[0];
+  const { specification, name } = information;
+  const room = information.moves.gulung ? specification.rugs.length : formation.rugs.length;
+  const variables = {
+    n: formation.dancers.length,
+    m: room,
+    mat: name(shared ?? empty ?? ""),
+    who: shared ? whoOn(information, labels, formation, shared) : "",
+  };
+  if (specification.kind === "balik") return fill(shared ? whyBalikShared : whyBalikEmpty, variables);
+  if (specification.kunci) return fill(shared ? whyTiedShared : whyTiedEmpty, variables);
   return fill(
-    match(spec.contract ?? "bijektif")
-      .with("surjektif", () => labels.whySurjektif)
-      .with("injektif", () => labels.whyInjektif)
-      .with("bijektif", () => labels.whyBijektif)
+    match(specification.contract ?? "bijektif")
+      .with("surjektif", constant(labels.whySurjektif))
+      .with("injektif", constant(labels.whyInjektif))
+      .with("bijektif", constant(labels.whyBijektif))
       .exhaustive(),
-    vars
+    variables
   );
 }
 
 /** How a refused contract could have been kept. */
-export function howPossible(info: RoundInfo, labels: Labels, formation: Formation) {
+export function howPossible(information: RoundInformation, labels: Labels, formation: Formation) {
   const { howBalik, howRoll, howAlready, howGulung } = labels;
-  const { spec } = info;
-  const vars = { n: formation.dancers.length, m: formation.mats.length, all: spec.mats.length };
-  if (spec.kind === "balik") return howBalik;
-  if (spec.kunci) return spec.gulung ? howRoll : howAlready;
-  if (spec.gulung && formation.dancers.length !== formation.mats.length) return fill(howGulung, vars);
-  return fill(contractHow(labels, spec.contract ?? "bijektif"), vars);
+  const { specification } = information;
+  const variables = { n: formation.dancers.length, m: formation.rugs.length, all: specification.rugs.length };
+  if (specification.kind === "balik") return howBalik;
+  if (specification.kunci) return specification.gulung ? howRoll : howAlready;
+  if (specification.gulung && formation.dancers.length !== formation.rugs.length) return fill(howGulung, variables);
+  return fill(contractHow(labels, specification.contract ?? "bijektif"), variables);
 }
 
 /** Toast for a mat pointed out in a chant round. */
-export function witnessText(info: RoundInfo, labels: Labels, formation: Formation, m: string) {
+export function witnessText(information: RoundInformation, labels: Labels, formation: Formation, rug: string) {
   const { markEmpty, markShared } = labels;
-  const isEmptyCase = onMat(formation, m).length === 0;
-  return fill(isEmptyCase ? markEmpty : markShared, { mat: info.name(m), who: whoOn(info, labels, formation, m) });
+  const isEmptyCase = dancersOnRug(formation, rug).length === 0;
+  return fill(isEmptyCase ? markEmpty : markShared, { mat: information.name(rug), who: whoOn(information, labels, formation, rug) });
 }
 
 /** Hover note of a mat: who lands on it, or that it is empty or rolled. */
-export function matNote(info: RoundInfo, labels: Labels, formation: Formation, m: string, isRolled: boolean) {
+export function materialNote(
+  information: RoundInformation,
+  labels: Labels,
+  formation: Formation,
+  rug: string,
+  isRolled: boolean
+) {
   const { noteRolled, noteEmpty, noteOne, noteShared } = labels;
-  const who = onMat(formation, m);
-  const vars = { mat: info.name(m), who: whoOn(info, labels, formation, m), n: who.length };
-  if (isRolled) return fill(noteRolled, vars);
-  return fill(match(who.length)
-    .with(0, () => noteEmpty)
-    .with(1, () => noteOne)
-    .otherwise(() => noteShared), vars);
+  const who = dancersOnRug(formation, rug);
+  const variables = { mat: information.name(rug), who: whoOn(information, labels, formation, rug), n: who.length };
+  if (isRolled) return fill(noteRolled, variables);
+  return fill(
+    match(who.length).with(0, constant(noteEmpty)).with(1, constant(noteOne)).otherwise(constant(noteShared)),
+    variables
+  );
 }

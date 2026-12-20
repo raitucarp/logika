@@ -20,7 +20,7 @@ export type RoundKind = "atur" | "saksi" | "balik";
 /** Who sits where: dancer id → mat id. */
 export type Assign = Record<string, string>;
 
-export interface RoundSpec {
+export interface RoundSpecification {
   readonly kind: RoundKind;
   /** The contract of an "atur" round. */
   readonly contract?: Contract;
@@ -31,7 +31,7 @@ export interface RoundSpec {
   /** Dancers kneeling in the saf, left to right (the domain). */
   readonly dancers: string[];
   /** Mats in the front row, left to right (rolled ones included). */
-  readonly mats: string[];
+  readonly rugs: string[];
   /** Starting formation; "keep" carries the previous round's for the dancers and mats still here. */
   readonly start?: Assign | "keep";
   /** Mats rolled up at the start (default: carried by "keep", otherwise none). */
@@ -46,14 +46,14 @@ export interface RoundSpec {
   readonly beats: number;
 }
 
-export interface Spec {
+export interface Specification {
   /** Tempo of Aman Sabri's chant (beats per minute). */
-  readonly bpm: number;
+  readonly beatsPerMinute: number;
   /** Semangat: each mistake costs one; the level is lost at zero. */
   readonly spirit: number;
   /** Display names of dancers and mats by id (ids not listed show as they are, e.g. "0"). */
   readonly names: Record<string, string>;
   /** Short in-world labels by id (e.g. "0" for "penari 0"); dancers without one show their name and their initial on the chips. */
   readonly tags?: Record<string, string>;
-  readonly rounds: RoundSpec[];
+  readonly rounds: RoundSpecification[];
 }

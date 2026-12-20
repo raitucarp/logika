@@ -1,13 +1,26 @@
-import { includes, join, map, some } from "lodash-es";
+import { constant, includes, some } from "lodash-es";
 import { match } from "ts-pattern";
-import type { Labels, Step } from "./types";
+import type { Labels, Step, Item } from "./types";
 import type { Scene } from "./scene";
 import { ropesFor } from "./rope-list";
-import { memberOf } from "./rules";
-import { backward, forward, type Probe } from "./sets";
+import { memberOf } from "./links";
+import { backward, forward } from "./sets";
 import { keyOf, type SessionState } from "./state";
-import { keyText, num } from "./text";
+import { keyText } from "./text";
 import { wordsOf } from "./words";
+import type { Link } from "./links";
+import type { RowView } from "./rows";
+import type {
+  PoseSlotInput,
+  SetHotButtonInput,
+  SetHotCardInput,
+  SetHotKeyInput,
+  SetTextKeyInput,
+  SynchronizeCardInput,
+  SynchronizeSlotInput,
+} from "./view-types";
+import { otherwiseLook, whenCardOfIndex, whenInCrossed } from "./view-helpers";
+import { createPartnerView } from "./partner-view";
 
 /**
  * Keeps the feast in step with the session state: rings at the feet of
@@ -18,32 +31,7 @@ import { wordsOf } from "./words";
 export function createView(labels: Labels, scene: Scene) {
   const { farAsk, crossMark, listJoin, skipMark } = labels;
   const { palette, layer, where, ropes } = scene;
-
-  const partnerText = (probe: Probe | null, buffer: string) =>
-    match(probe)
-      .with(null, () => (buffer === "" ? farAsk : buffer))
-      .with({ kind: "ok" }, ({ n }) => num(n))
-      .with({ kind: "keluar" }, ({ n }) => `${num(n)} ${crossMark}`)
-      .with({ kind: "kosong" }, () => crossMark)
-      .with({ kind: "ganda" }, ({ ns }) => join(map(ns, num), listJoin))
-      .exhaustive();
-
-  /** Which number each row's far slot shows (null: hidden), and which visible items are lit. */
-  const farState = ({ kind }: Step, state: SessionState) => {
-    const { far } = state;
-    if (kind !== "aturan" || !far) return { texts: [null, null], lit: [] };
-    const asked = far.side === "top" ? 0 : 1;
-    const seen = (row: number, n: number) => !!layer.rows[row]?.byId.get(String(n));
-    const { probe } = far;
-    const other = probe?.kind === "ok" ? probe.n : null;
-    const texts = [0, 1].map((row) =>
-      match(row)
-        .when(() => row === asked, () => seen(row, far.n) ? null : num(far.n))
-        .when(() => other !== null && seen(row, other), () => null)
-        .otherwise(() => partnerText(probe, state.buffer))
-    );
-    return { texts, lit: [`${asked}:${far.n}`, ...(other !== null ? [`${1 - asked}:${other}`] : [])] };
-  };
+  const { farState } = createPartnerView({ farAsk, crossMark, listJoin, layer });
 
   /** Ring colour of an item, or null. */
   const ring = (step: Step, state: SessionState, row: number, id: string, lit: string[]) => {
@@ -54,7 +42,8 @@ export function createView(labels: Labels, scene: Scene) {
     if (includes(lit, key)) return palette.gold;
     const card = step.kind === "aturan" && state.card !== null ? step.cards[state.card] : null;
     if (!card || step.kind !== "aturan") return null;
-    const probe = row === 0 ? forward(card.rule, step.rows[1].set, Number(id)) : backward(card.rule, step.rows[0].set, Number(id));
+    const probe =
+      row === 0 ? forward(card.rule, step.rows[1].set, Number(id)) : backward(card.rule, step.rows[0].set, Number(id));
     return probe.kind === "ok" ? null : palette.soga;
   };
 
@@ -63,48 +52,66 @@ export function createView(labels: Labels, scene: Scene) {
     if (step.kind === "aturan" || row !== 0) return false;
     const currentRow = step.rows[0];
     const member = memberOf(currentRow, id);
-    return !!currentRow.items.find((item) => item.id === id)?.of && some(state.links, ({ up, a }) => up === 0 && a !== id && memberOf(currentRow, a) === member);
+    const hasItemId = (item: Item) => item.id === id;
+    const isOtherEntryRope = ({ up, first }: Link) =>
+      up === 0 && first !== id && memberOf(currentRow, first) === member;
+    return !!currentRow.items.find(hasItemId)?.of && some(state.links, isOtherEntryRope);
   };
 
-  const syncMarkers = (state: SessionState) => {
+  const synchronizeMarkers = (state: SessionState) => {
     const at = state.hover && !state.isDone ? where(state.hover) : null;
     scene.hover.visible = !!at;
     if (at) scene.hover.position.set(at.x, 0.05, at.z);
-    layer.panel?.buttons.forEach(({ setHot, id }) => setHot(state.hover?.button === id));
-    layer.panel?.keys.forEach(({ setHot, id }) => setHot(state.hover?.key === id));
-    layer.panel?.cards.forEach(({ setHot }, index) => setHot(state.hover?.card === index));
+    const setHotButton = ({ setHot, id }: SetHotButtonInput) => setHot(state.hover?.button === id);
+    layer.panel?.buttons.forEach(setHotButton);
+    const setHotKey = ({ setHot, id }: SetHotKeyInput) => setHot(state.hover?.key === id);
+    layer.panel?.keys.forEach(setHotKey);
+    const setHotCard = ({ setHot }: SetHotCardInput, index: number) => setHot(state.hover?.card === index);
+    layer.panel?.cards.forEach(setHotCard);
   };
 
-  const sync = (step: Step, state: SessionState) => {
-    const f = farState(step, state);
-    layer.rows.forEach((rv, row) => {
-      rv.slots.forEach(({ setRing, id, setMark }) => {
-        setRing(ring(step, state, row, id, f.lit));
+  const synchronize = (step: Step, state: SessionState) => {
+    const farView = farState(step, state);
+    const synchronizeRow = (otherRow: RowView, row: number): void => {
+      const synchronizeSlot = ({ setRing, id, setMark }: SynchronizeSlotInput) => {
+        setRing(ring(step, state, row, id, farView.lit));
         setMark(skipped(step, state, row, id) ? skipMark : null);
-      });
-      const text = f.texts[row] ?? null;
-      if (rv.far) rv.far.group.visible = text !== null;
-      if (rv.far && text !== null) rv.far.setText(text);
-    });
+      };
+      otherRow.slots.forEach(synchronizeSlot);
+      const text = farView.texts[row] ?? null;
+      if (otherRow.far) otherRow.far.group.visible = text !== null;
+      if (otherRow.far && text !== null) otherRow.far.setText(text);
+    };
+    layer.rows.forEach(synchronizeRow);
     ropes.set(ropesFor(step, state, scene));
     const words = wordsOf(labels, step);
     const { panel } = layer;
-    panel?.cards.forEach(({ setLook }, index) => {
+    const synchronizeCard = ({ setLook }: SynchronizeCardInput, index: number) => {
+      const isInCrossed = () => includes(state.crossed, index);
       const look = match(state)
-        .when(() => includes(state.crossed, index), () => "crossed" as const)
-        .when(() => state.card === index, () => "on" as const)
-        .otherwise(() => "plain" as const);
+        .when(isInCrossed, whenInCrossed)
+        .when(constant(state.card === index), whenCardOfIndex)
+        .otherwise(otherwiseLook);
       setLook(look);
-    });
-    panel?.keys.forEach(({ setText, id }) => setText(keyText(labels, id, words, state.checking !== null, state.buffer)));
+    };
+    panel?.cards.forEach(synchronizeCard);
+    const setTextKey = ({ setText, id }: SetTextKeyInput) =>
+      setText(keyText(labels, id, words, state.checking !== null, state.buffer));
+    panel?.keys.forEach(setTextKey);
     panel?.button("count")?.setGlow(state.offerLeft !== null);
-    syncMarkers(state);
+    synchronizeMarkers(state);
   };
 
-  const tick = (deltaSeconds: number, state: SessionState) =>
-    layer.rows.forEach(({ slots }, row) => slots.forEach(({ pose, id }) => pose(state.hover?.item?.row === row && state.hover.item.id === id && !state.isDone, deltaSeconds)));
+  const tick = (deltaSeconds: number, state: SessionState) => {
+    const poseRowSlots = ({ slots }: RowView, row: number): void => {
+      const poseSlot = ({ pose, id }: PoseSlotInput) =>
+        pose(state.hover?.item?.row === row && state.hover.item.id === id && !state.isDone, deltaSeconds);
+      return slots.forEach(poseSlot);
+    };
+    return layer.rows.forEach(poseRowSlots);
+  };
 
-  return { sync, syncMarkers, tick };
+  return { synchronize, synchronizeMarkers, tick };
 }
 
 export type View = ReturnType<typeof createView>;

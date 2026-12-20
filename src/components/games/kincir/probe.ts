@@ -6,7 +6,17 @@ import type { Flow } from "./flow";
 import { optionRight, sameMills } from "./rules";
 import { fill, probeValue } from "./text";
 import { compareText, optionText } from "./verdict";
-import type { ProbeRound } from "./types";
+import type { ProbeRound, CompareRound } from "./types";
+import type { makeHouse } from "./pieces";
+
+type House = ReturnType<typeof makeHouse>;
+
+interface Option {
+  readonly text: string;
+  readonly values: Record<string, string>;
+}
+
+const otherwiseNoOutputs = () => [];
 
 /**
  * Sealed mills: send a test sack in (it rides the chute into the closed
@@ -18,16 +28,28 @@ export function createProbe(flow: Flow) {
   const { labels, scene, state, toast, changed, stage, idle, penalize, finishRound, alive } = flow;
 
   /** The values each house gives a sack. */
-  const outputs = (text: string): string[] =>
-    match(flow.round())
-      .with({ kind: "probe" }, (probeRound) => [probeValue(probeRound, text)])
-      .with({ kind: "compare" }, ({ a, b }) => [a[text] ?? "", b[text] ?? ""])
-      .otherwise(() => []);
+  const outputs = (text: string): string[] => {
+    const whenProbe = (probeRound: ProbeRound) => [probeValue(probeRound, text)];
+    const whenCompareOutputs = ({ firstMill, secondMill }: CompareRound) => [
+      firstMill[text] ?? "",
+      secondMill[text] ?? "",
+    ];
+    return match(flow.round())
+      .with({ kind: "probe" }, whenProbe)
+      .with({ kind: "compare" }, whenCompareOutputs)
+      .otherwise(otherwiseNoOutputs);
+  };
 
-  const resultText = (text: string) =>
-    match(flow.round())
-      .with({ kind: "compare" }, ({ a, b }) => fill(a[text] === b[text] ? labels.testSame : labels.testDiffer, { x: text, a: a[text] ?? "", b: b[text] ?? "" }))
-      .otherwise(() => fill(labels.testProbe, { x: text, v: outputs(text)[0] ?? "" }));
+  const resultText = (text: string) => {
+    const whenCompareResult = ({ firstMill, secondMill }: CompareRound) =>
+      fill(firstMill[text] === secondMill[text] ? labels.testSame : labels.testDiffer, {
+        x: text,
+        a: firstMill[text] ?? "",
+        b: secondMill[text] ?? "",
+      });
+    const otherwiseProbeResult = () => fill(labels.testProbe, { x: text, v: outputs(text)[0] ?? "" });
+    return match(flow.round()).with({ kind: "compare" }, whenCompareResult).otherwise(otherwiseProbeResult);
+  };
 
   const test = async (text: string) => {
     const round = flow.round();
@@ -38,25 +60,32 @@ export function createProbe(flow: Flow) {
     Object.assign(state, { isBusy: true, steps: state.steps + 1 });
     changed();
     const from = bin?.group.position.clone().setY(scene.plan.mill.loft + 0.5) ?? new THREE.Vector3();
-    await Promise.all(
-      map(scene.held.houses, ({ group }) => {
-        const { position } = group;
-        return scene.fly([from, new THREE.Vector3(from.x * 0.5 + position.x * 0.5, 2.4, 0), position.clone().setY(1.5)], 0.9);
-      })
-    );
+    const flySackToHouse = ({ group }: House) => {
+      const { position } = group;
+      return scene.fly(
+        [from, new THREE.Vector3(from.x * 0.5 + position.x * 0.5, 2.4, 0), position.clone().setY(1.5)],
+        0.9
+      );
+    };
+    await Promise.all(map(scene.held.houses, flySackToHouse));
     if (!alive()) return;
     const values = outputs(text);
-    scene.held.houses.forEach(({ bump, group, spout }, index) => {
+    const showHouseResult = ({ bump, group, spout }: House, index: number) => {
       bump();
       floatText(stage, group.localToWorld(spout.clone()), values[index] ?? "", stage.palette.ink);
-    });
+    };
+    scene.held.houses.forEach(showHouseResult);
     Object.assign(state, { isBusy: false, tested: [...state.tested, text] });
     toast(resultText(text), "info");
     changed();
   };
 
   /** Other option cards that say the same thing as the right one, in other words. */
-  const twins = (probeRound: ProbeRound, index: number) => filter(probeRound.options, (option, optionIndex) => optionIndex !== index && optionRight(probeRound, optionIndex));
+  const twins = (probeRound: ProbeRound, index: number) => {
+    const isEquivalentRightOption = (option: Option, optionIndex: number) =>
+      optionIndex !== index && optionRight(probeRound, optionIndex);
+    return filter(probeRound.options, isEquivalentRightOption);
+  };
 
   const answer = (index: number) => {
     const round = flow.round();

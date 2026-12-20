@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { TuneScene } from "./cau-scene-tune";
-import { SameScene } from "./cau-scene-same";
-import { BisectScene } from "./cau-scene-bisect";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { TuneScene } from "./cauchy-scene-tune";
+import { SameScene } from "./cauchy-scene-same";
+import { BisectScene } from "./cauchy-scene-bisect";
 
 const PALETTE: StagePalette = { background: "#1D1A14", elevated: "#332a1c" };
 const ACTS = [TuneScene, SameScene, BisectScene] as const;
@@ -16,5 +16,5 @@ const ACTS = [TuneScene, SameScene, BisectScene] as const;
  * one real number; and Ita's halving from above and below, which closes in on the least upper bound √2.
  */
 export function CauchyComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

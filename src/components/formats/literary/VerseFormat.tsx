@@ -9,7 +9,7 @@ import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { container, coverImage, heading, surface, text } from "@/components/ui/recipes";
 import { trackActivity } from "@/lib/analytics/activity";
-import { verse as s } from "./VerseFormat.styles";
+import { verse as verseStyles } from "./VerseFormat.styles";
 
 const ui = formatsUi.verse;
 const CLASS_NAMES = {
@@ -30,7 +30,12 @@ const CLASS_NAMES = {
 type Verse = TopicContent["verse"];
 type VerseItem = Verse["verses"][number];
 
-function Gloss({ isShown, gloss }: { readonly isShown: boolean; readonly gloss: string }) {
+interface GlossProps {
+  readonly isShown: boolean;
+  readonly gloss: string;
+}
+
+function Gloss({ isShown, gloss }: GlossProps) {
   if (!isShown) return null;
   return (
     <p className={CLASS_NAMES.gloss}>
@@ -39,11 +44,16 @@ function Gloss({ isShown, gloss }: { readonly isShown: boolean; readonly gloss: 
   );
 }
 
-function VerseLine({ item: { number, text: verseText, gloss }, isGlossShown }: { readonly item: VerseItem; readonly isGlossShown: boolean }) {
+interface VerseLineProps {
+  readonly item: VerseItem;
+  readonly isGlossShown: boolean;
+}
+
+function VerseLine({ item: { number, text: verseText, gloss }, isGlossShown }: VerseLineProps) {
   return (
     <li className={CLASS_NAMES.verse}>
       <div className={CLASS_NAMES.verseRow}>
-        <span className={s.number()}>{number}</span>
+        <span className={verseStyles.number()}>{number}</span>
         <p className={CLASS_NAMES.verseText}>
           <RichMathText text={verseText} />
         </p>
@@ -53,7 +63,11 @@ function VerseLine({ item: { number, text: verseText, gloss }, isGlossShown }: {
   );
 }
 
-const VerseBanner = ({ ornamentImage }: { readonly ornamentImage: string }) => (
+interface VerseBannerProps {
+  readonly ornamentImage: string;
+}
+
+const VerseBanner = ({ ornamentImage }: VerseBannerProps) => (
   <div className={CLASS_NAMES.bannerFrame}>
     <img src={ornamentImage} alt={ui.imageAlt} className={CLASS_NAMES.banner} />
   </div>
@@ -67,20 +81,24 @@ interface VerseHeaderProps {
 
 /** The title and opening words, with a button that shows or hides every gloss. */
 const VerseHeader = ({ verse: { surahTitle, subtitle, invocation }, glossLabel, onToggleGloss }: VerseHeaderProps) => (
-  <header className={s.header()}>
+  <header className={verseStyles.header()}>
     <GiScrollUnfurled className={CLASS_NAMES.emblem} />
-    <div className={s.kicker()}>{ui.kicker}</div>
+    <div className={verseStyles.kicker()}>{ui.kicker}</div>
     <h1 className={CLASS_NAMES.title}>{surahTitle}</h1>
     <p className={CLASS_NAMES.subtitle}>{subtitle}</p>
-    <p className={s.invocation()}>“{invocation}”</p>
-    <button type={BUTTON_TYPE} onClick={onToggleGloss} className={s.toggle()}>
+    <p className={verseStyles.invocation()}>“{invocation}”</p>
+    <button type={BUTTON_TYPE} onClick={onToggleGloss} className={verseStyles.toggle()}>
       {glossLabel}
     </button>
   </header>
 );
 
+interface VerseFormatProps {
+  readonly topic: TopicContent;
+}
+
 /** The topic in numbered verses, each with a gloss the reader can ask for. */
-export function VerseFormat({ topic: { slug, verse } }: { readonly topic: TopicContent }) {
+export function VerseFormat({ topic: { slug, verse } }: VerseFormatProps) {
   const ornamentImage = topicOrnament(slug, "ayat");
   const { verses, closingReflection } = verse;
   const [isGlossShown, setIsGlossShown] = useState(false);
@@ -89,7 +107,8 @@ export function VerseFormat({ topic: { slug, verse } }: { readonly topic: TopicC
     setIsGlossShown(!isGlossShown);
   };
   const glossLabel = isGlossShown ? ui.hideGlossLabel : ui.showGlossLabel;
-  const verseLines = verses.map((item) => <VerseLine key={item.number} item={item} isGlossShown={isGlossShown} />);
+  const renderVerseLine = (item: VerseItem) => <VerseLine key={item.number} item={item} isGlossShown={isGlossShown} />;
+  const verseLines = verses.map(renderVerseLine);
 
   return (
     <article className={CLASS_NAMES.root}>
@@ -97,7 +116,7 @@ export function VerseFormat({ topic: { slug, verse } }: { readonly topic: TopicC
         <VerseBanner ornamentImage={ornamentImage} />
         <VerseHeader verse={verse} glossLabel={glossLabel} onToggleGloss={toggleGloss} />
         <ol className={CLASS_NAMES.verses}>{verseLines}</ol>
-        <footer className={s.footer()}>{closingReflection}</footer>
+        <footer className={verseStyles.footer()}>{closingReflection}</footer>
       </div>
     </article>
   );

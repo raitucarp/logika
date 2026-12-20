@@ -1,27 +1,27 @@
-import { compact, map, range, sumBy } from "lodash-es";
+import { compact, constant, map, range, sumBy } from "lodash-es";
 import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
-import type { Known } from "./clues";
+import type { Known } from "./clue-cells";
 import { matrixOf, type Answer, type Matrix } from "./rules";
 import { fill } from "./text";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification, ClueCard } from "./types";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 
 /** What a pointer (or the keyboard) can point at: a cell (row −1 is Ā or D) or a plaque. */
 export interface Target {
   readonly row?: number;
-  readonly col?: number;
+  readonly column?: number;
   readonly plaque?: number;
 }
 
 /** A plaque: a clue card, an answer to Mpok Romlah, "impossible", a list card or a riddle answer. */
 export type Option =
-  | { readonly kind: "clue"; readonly i: number }
-  | { readonly kind: "answer"; readonly a: Answer }
+  | { readonly kind: "clue"; readonly index: number }
+  | { readonly kind: "answer"; readonly answer: Answer }
   | { readonly kind: "mustahil" }
-  | { readonly kind: "card"; readonly i: number }
-  | { readonly kind: "pilih"; readonly i: number };
+  | { readonly kind: "card"; readonly index: number }
+  | { readonly kind: "pilih"; readonly index: number };
 
 /** Phases inside a step: counting (hand out the cards, then find Ā) and trapping (build D, find D's card, find its twin). */
 export type Phase = "main" | "kartu" | "sisa" | "d" | "x" | "kembar";
@@ -40,17 +40,17 @@ export interface SessionState {
   /** What the board shows of the lists. */
   known: Known;
   /** Decided houses: is x on its own list? (null: not yet). */
-  diag: (boolean | null)[];
+  diagonal: (boolean | null)[];
   /** Seals opened in this step (indices of the step's clues). */
   opened: number[];
-  par: number;
+  targetSeals: number;
   phase: Phase;
   /** Counting: the house whose card is wanted; cards handed out so far. */
   turn: number;
   handed: number[];
   /** Trapping: cards that put their house into D, and D so far. */
   fed: number[];
-  dSet: number[];
+  diagonalSet: number[];
   /** The claimed row while unmasking (−1: a far house), and whether it fell. */
   claim: number | null;
   isUnmasked: boolean;
@@ -66,30 +66,33 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export const blankKnown = (n: number): Known => map(range(n), () => map(range(n), () => null));
+export const blankKnown = (houseCount: number): Known => {
+  const createBlankRow = () => map(range(houseCount), constant(null));
+  return map(range(houseCount), createBlankRow);
+};
 
-export function createState(spec: Spec): SessionState {
-  const { tags, lists } = spec;
-  const n = tags.length;
+export function createState(specification: Specification): SessionState {
+  const { tags, lists } = specification;
+  const length = tags.length;
   return {
     step: 0,
-    truth: matrixOf(lists, n),
-    known: blankKnown(n),
-    diag: map(range(n), () => null),
+    truth: matrixOf(lists, length),
+    known: blankKnown(length),
+    diagonal: map(range(length), constant(null)),
     opened: [],
-    par: 0,
+    targetSeals: 0,
     phase: "main",
     turn: 0,
     handed: [],
     fed: [],
-    dSet: [],
+    diagonalSet: [],
     claim: null,
     isUnmasked: false,
     options: [],
     tried: [],
     hover: null,
     flash: null,
-    trust: spec.trust,
+    trust: specification.trust,
     mistakes: 0,
     guesses: 0,
     extra: 0,
@@ -100,23 +103,37 @@ export function createState(spec: Spec): SessionState {
 
 export const blemishOf = ({ mistakes, guesses, extra }: SessionState) => mistakes + guesses + extra;
 
-export const sameTarget = (target: Target | null, otherTarget: Target | null) => !!target && !!otherTarget && target.row === otherTarget.row && target.col === otherTarget.col && target.plaque === otherTarget.plaque;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) => !!target && !!otherTarget && target.row === otherTarget.row && target.column === otherTarget.column && target.plaque === otherTarget.plaque;
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const { steps } = spec;
+const countSealedClue = (clueCard: ClueCard) => (clueCard.sealed ? 1 : 0);
+
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
+  const { steps } = specification;
   const step = steps[state.step];
   const blemish = blemishOf(state);
-  const sealed = step?.kind === "tebak" ? sumBy(step.clues ?? [], (clueCard) => (clueCard.sealed ? 1 : 0)) : 0;
+  const sealed = step?.kind === "tebak" ? sumBy(step.clues ?? [], countSealedClue) : 0;
   return compact([
     { label: labels.hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
-    { label: labels.hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
-    { label: labels.hudBlemish, value: String(blemish), tone: match(blemish)
-      .returnType<"good" | "bad" | "default" | "warn" | undefined>()
-      .when(() => blemish === 0, () => "good")
-      .when(() => blemish <= 2, () => "warn")
-      .otherwise(() => "bad") },
+    {
+      label: labels.hudTrust,
+      value: `${state.trust}/${specification.trust}`,
+      tone: state.trust <= 1 ? "bad" : "default",
+    },
+    {
+      label: labels.hudBlemish,
+      value: String(blemish),
+      tone: match(blemish)
+        .returnType<"good" | "bad" | "default" | "warn" | undefined>()
+        .when(constant(blemish === 0), constant("good"))
+        .when(constant(blemish <= 2), constant("warn"))
+        .otherwise(constant("bad")),
+    },
     sealed > 0
-      ? { label: labels.hudSeals, value: fill(labels.hudSealsValue, { o: state.opened.length, p: state.par }), tone: state.opened.length > state.par ? "warn" : "default" }
+      ? {
+          label: labels.hudSeals,
+          value: fill(labels.hudSealsValue, { o: state.opened.length, p: state.targetSeals }),
+          tone: state.opened.length > state.targetSeals ? "warn" : "default",
+        }
       : null,
   ] satisfies (HudItem | null)[]);
 }

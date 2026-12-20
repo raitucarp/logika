@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the ordered-field labs (Indah's inspection of the sandeq on the beach of Majene). */
-export const fld = {
+export const field = {
   layout: cva("grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"),
   row: cva("flex flex-wrap items-center gap-2"),
   panel: cva("space-y-3"),
@@ -56,12 +56,12 @@ export const fld = {
   }),
   /** A proof as a table of lines: the step in letters, then the same step in numbers. */
   proofRow: cva("grid grid-cols-1 gap-1 rounded-xl border border-line bg-canvas p-2.5 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-3"),
-  proofNum: cva("font-semibold text-ink"),
-  proofSym: cva("text-ink-soft"),
+  proofNumber: cva("font-semibold text-ink"),
+  proofSymbol: cva("text-ink-soft"),
   /** A stepper for one natural number of a representative. */
   stepper: cva("inline-flex items-center gap-1 rounded-full border border-line bg-canvas px-1 py-0.5"),
-  stepBtn: cva("h-7 w-7 cursor-pointer rounded-full text-sm font-bold text-ink transition-all hover:bg-elevated disabled:cursor-default disabled:opacity-35"),
-  stepVal: cva("min-w-[1.5rem] text-center font-mono-code text-sm font-bold text-ink"),
+  stepButton: cva("h-7 w-7 cursor-pointer rounded-full text-sm font-bold text-ink transition-all hover:bg-elevated disabled:cursor-default disabled:opacity-35"),
+  stepValue: cva("min-w-[1.5rem] text-center font-mono-code text-sm font-bold text-ink"),
   slipBox: cva("space-y-1.5 rounded-2xl border border-line bg-canvas p-3"),
   ladder: cva("space-y-1 rounded-xl bg-elevated p-3 text-xs leading-relaxed text-ink-soft"),
   legend: cva("flex flex-wrap items-center gap-3 text-xs text-ink-muted"),

@@ -8,7 +8,8 @@ import { createLayout } from "./layout";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { CabinetView } from "./cabinet";
 
 /**
  * "Pusaran Cermin Russell": a logic-constraint puzzle in a hall of mirror
@@ -18,38 +19,43 @@ import type { Labels, Spec } from "./types";
  * whose rule contradicts itself (Russell's R), and rescue the filter
  * {x ∈ A | x ∉ x} by carrying it out of hall A.
  */
-export const cerminGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const cerminGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const tween = createTweener(stage);
-  const scene = buildScene(stage.root, spec, labels, stage.palette);
-  const state = createState(spec);
-  const view = createView(spec, labels, scene);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.isAlive });
-  const controller = createController({ spec, labels, state, scene, view, tween, emit, flow });
-  const input = createInput(stage, spec, state, controller);
+  const scene = buildScene(stage.root, specification, labels, stage.palette);
+  const state = createState(specification);
+  const view = createView(specification, labels, scene);
+  const refresh = () => view.synchronize(state);
+  const isSessionAlive = () => life.isAlive;
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive: isSessionAlive });
+  const controller = createController({ specification, labels, state, scene, view, tween, emit, flow });
+  const input = createInput(stage, specification, state, controller);
 
   refresh();
   // Portrait phones get their own layout (plates in a table above the hall); resizing re-lays and re-frames it.
-  const layout = createLayout(stage, spec, labels, scene);
-  const framer = createFramer(stage, (width, height) => {
+  const layout = createLayout(stage, specification, labels, scene);
+  const arrangeHall = (width: number, height: number) => {
     layout.arrange(width, height);
     scene.cords.invalidate();
     refresh();
-  });
+  };
+  const framer = createFramer(stage, arrangeHall);
   framer.fit();
   controller.hud();
-  const stopTick = stage.onFrame((_, elapsed) => {
+  const updateFrame = (_: number, elapsed: number) => {
     framer.fit();
     scene.tick(elapsed);
-  });
+  };
+  const stopTick = stage.onFrame(updateFrame);
+  const raiseCabinet = ({ group }: CabinetView, index: number) => {
+    group.scale.set(1, 0.01, 1);
+    const growCabinet = () => tween.to(group.scale, { y: 1 }, 0.45, EASE.outBack);
+    void tween.wait(index * 0.08).then(growCabinet);
+  };
 
   // Cabinets rise from the floor one after another when the level opens.
-  [...scene.cabinets.values()].forEach(({ group }, index) => {
-    group.scale.set(1, 0.01, 1);
-    void tween.wait(index * 0.08).then(() => tween.to(group.scale, { y: 1 }, 0.45, EASE.outBack));
-  });
+  [...scene.cabinets.values()].forEach(raiseCabinet);
 
   return {
     dispose: () => {

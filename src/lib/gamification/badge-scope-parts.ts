@@ -5,7 +5,7 @@ import {
   CHAPTER_OF_SECTION,
   NODE_BY_ID,
   PUBLISHED_SECTIONS,
-  PUBLISHED_SECTION_BY_OL_ID,
+  PUBLISHED_SECTION_BY_OPEN_LOGIC_ID,
   membersOfEntry,
   requiredAncestors,
 } from "@/lib/curriculum/graph";
@@ -48,8 +48,10 @@ const publishedCountOf = (chapterId: string) => PUBLISHED_SECTIONS[chapterId].le
 const isKnownChapter = (chapterId: string) => Boolean(NODE_BY_ID[chapterId]);
 const firstMemberOf = (entry: string) => take(membersOfEntry(entry), 1);
 
+const createAncestor = (chapterId: string) => requiredAncestors(chapterId);
+
 const roadEffort = (chapters: readonly string[]) => {
-  const ancestors = uniq(chapters.flatMap((chapterId) => requiredAncestors(chapterId)));
+  const ancestors = uniq(chapters.flatMap(createAncestor));
   const road = difference(ancestors, chapters);
   const roadSections = sumBy(road, sectionCountOf);
   return Math.round(ROAD_WEIGHT * roadSections);
@@ -69,7 +71,8 @@ const entryScope = (entry: string, level: MasteryLevel): BadgeScope => {
 };
 
 export const chaptersScope = (entries: readonly string[], level: MasteryLevel): BadgeScope => {
-  const entryScopes = entries.map((entry) => entryScope(entry, level));
+  const createEntryScope = (entry: string) => entryScope(entry, level);
+  const entryScopes = entries.map(createEntryScope);
   const entriesScope = combineScopes(entryScopes);
   const { effort: entriesEffort } = entriesScope;
   const roadChapters = entries.flatMap(firstMemberOf);
@@ -77,11 +80,14 @@ export const chaptersScope = (entries: readonly string[], level: MasteryLevel): 
   return { ...entriesScope, effort };
 };
 
+const isPublishedSection = (sectionId: string) => PUBLISHED_SECTION_BY_OPEN_LOGIC_ID[sectionId];
+const createSectionChapter = (sectionId: string) => CHAPTER_OF_SECTION[sectionId];
+
 export const sectionsScope = (sections: readonly string[], level: MasteryLevel): BadgeScope => {
-  const published = sections.filter((sectionId) => PUBLISHED_SECTION_BY_OL_ID[sectionId]).length;
+  const published = sections.filter(isPublishedSection).length;
   const total = sections.length;
   const attainable = published === total;
-  const sectionChapters = uniq(sections.map((sectionId) => CHAPTER_OF_SECTION[sectionId]));
+  const sectionChapters = uniq(sections.map(createSectionChapter));
   const effort = LEVEL_UNITS[level] * total + roadEffort(sectionChapters);
   return { published, total, attainable, effort };
 };
@@ -91,7 +97,8 @@ export const chapterStarsScope = (chapterId: string): BadgeScope => {
   const publishedSections = PUBLISHED_SECTIONS[chapterId] ?? NO_SECTIONS;
   const published = publishedSections.length;
   const total = NODE_BY_ID[chapterId]?.sections.length ?? 0;
-  const stars = sumBy(publishedSections, ({ id }) => maxStars(id));
+  const readMaxStars = ({ id }: SectionNode) => maxStars(id);
+  const stars = sumBy(publishedSections, readMaxStars);
   const attainable = stars > 0;
   const effort = stars;
   return { published, total, attainable, effort };

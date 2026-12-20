@@ -66,15 +66,17 @@ const OPEN_LOTUS = {
   heart: { cx: "60", cy: "44", r: "9", fill: INK.gold, stroke: NO_OUTLINE },
 } as const;
 
+const renderPetal = (angle: number) => {
+  const radians = (angle * Math.PI) / 180;
+  const petalX = FLOWER.x + Math.cos(radians) * FLOWER.petalReachX;
+  const petalY = FLOWER.y + Math.sin(radians) * FLOWER.petalReachY;
+  const petalTransform = `rotate(${angle} ${petalX} ${petalY})`;
+  return <ellipse key={angle} cx={petalX} cy={petalY} {...OPEN_LOTUS.petal} transform={petalTransform} />;
+};
+
 /** Eight petals round the heart: the eight subsets of a set of three. */
 function OpenLotus() {
-  const petals = map(PETAL_ANGLES, (angle) => {
-    const radians = (angle * Math.PI) / 180;
-    const petalX = FLOWER.x + Math.cos(radians) * FLOWER.petalReachX;
-    const petalY = FLOWER.y + Math.sin(radians) * FLOWER.petalReachY;
-    const petalTransform = `rotate(${angle} ${petalX} ${petalY})`;
-    return <ellipse key={angle} cx={petalX} cy={petalY} {...OPEN_LOTUS.petal} transform={petalTransform} />;
-  });
+  const petals = map(PETAL_ANGLES, renderPetal);
   return (
     <>
       <circle {...OPEN_LOTUS.heart} />
@@ -83,9 +85,10 @@ function OpenLotus() {
   );
 }
 
+const whenOne = () => <NestedRings />;
+const whenTwo = () => <MutualRings />;
+const whenThree = () => <MemberAndSubset />;
+const otherwiseOpenLotus = () => <OpenLotus />;
+
 export const LotusNestDiagram = ({ stepNumber }: DiagramStepProps) =>
-  match(stepNumber)
-    .with(1, () => <NestedRings />)
-    .with(2, () => <MutualRings />)
-    .with(3, () => <MemberAndSubset />)
-    .otherwise(() => <OpenLotus />);
+  match(stepNumber).with(1, whenOne).with(2, whenTwo).with(3, whenThree).otherwise(otherwiseOpenLotus);

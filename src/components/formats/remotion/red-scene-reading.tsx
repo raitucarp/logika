@@ -3,10 +3,11 @@
 import React from "react";
 import { filter, map, range } from "lodash-es";
 import { grow } from "./prop-scene-kit-parts";
-import { fill } from "../labs/inv-math";
+import { fill } from "../labs/inverse-math-text";
 import { patternOf } from "../labs/red-math";
 import { BitSvg, CannonSvg, HUE, RED_VIEW, exampleOf, plainSet, pulse } from "./red-scene-kit";
-import { FULL_SIZE, type ActProps } from "./stage-kit";
+import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import type { Bit } from "../labs/red-math";
 
 const COUNT = 12;
 const X0 = 270;
@@ -27,47 +28,51 @@ const READING_SCENE = {
 } as const;
 
 /** Babak 2: Kak Ros writes down a pattern s; the cannons that fired are read back into Z = {n : s(n) = 1}, and f(Z) = s. */
-export function ReadingScene({ frame, t }: ActProps) {
-  const { readPeriod } = exampleOf(t);
+export function ReadingScene({ frame, labels }: ActionProps) {
+  const { readPeriod } = exampleOf(labels);
   const bits = patternOf({ kind: "periodic", period: readPeriod }, COUNT);
-  const members = filter(range(1, COUNT + 1), (n) => bits[n - 1] === 1);
+  const hasCannonFired = (index: number) => bits[index - 1] === 1;
+  const members = filter(range(1, COUNT + 1), hasCannonFired);
   const circled = grow(frame, 48, 60);
   const set = plainSet(members, true);
+  const renderCannon = (index: number) => {
+    const cannonFire = bits[index - 1] === 1 ? pulse(frame - FIRE_AT - (index - 1) * GAP) : 0;
+    const cannonX = X0 + (index - 1) * STEP + 14;
+    return <CannonSvg key={index} x={cannonX} {...READING_SCENE.cannon} cannonNumber={index} fire={cannonFire} />;
+  };
 
-  const cannons = map(range(1, COUNT + 1), (n) => {
-    const cannonFire = bits[n - 1] === 1 ? pulse(frame - FIRE_AT - (n - 1) * GAP) : 0;
-    const cannonX = X0 + (n - 1) * STEP + 14;
-    return <CannonSvg key={n} x={cannonX} {...READING_SCENE.cannon} n={n} fire={cannonFire} />;
-  });
-  const readBits = map(bits, (b, c) => {
-    const ringCircleCx = X0 + c * STEP + 18;
-    const setRing = b === 1 ? <circle cx={ringCircleCx} {...READING_SCENE.ringCircle} opacity={circled} /> : null;
-    const readBitOpacity = grow(frame, FIRE_AT + c * GAP, FIRE_AT + c * GAP + 4);
+  const cannons = map(range(1, COUNT + 1), renderCannon);
+  const renderBit = (bit: Bit, index: number) => {
+    const ringCircleCenterX = X0 + index * STEP + 18;
+    const setRing =
+      bit === 1 ? <circle cx={ringCircleCenterX} {...READING_SCENE.ringCircle} opacity={circled} /> : null;
+    const readBitOpacity = grow(frame, FIRE_AT + index * GAP, FIRE_AT + index * GAP + 4);
     return (
-      <g key={c}>
-        <BitSvg x={X0 + c * STEP} {...READING_SCENE.readBit} bit={b} opacity={readBitOpacity} />
+      <g key={index}>
+        <BitSvg x={X0 + index * STEP} {...READING_SCENE.readBit} bit={bit} opacity={readBitOpacity} />
         {setRing}
       </g>
     );
-  });
+  };
+  const readBits = map(bits, renderBit);
   const readTextOpacity = grow(frame, 60, 70);
   const matchTextOpacity = grow(frame, 74, 82);
   const ontoTextOpacity = grow(frame, 88, 96);
   return (
     <svg viewBox={RED_VIEW} style={FULL_SIZE}>
-      <text {...READING_SCENE.titleText}>{t.readTitle}</text>
+      <text {...READING_SCENE.titleText}>{labels.readTitle}</text>
       {cannons}
-      <text {...READING_SCENE.sheetText}>{t.sheetLabel}</text>
+      <text {...READING_SCENE.sheetText}>{labels.sheetLabel}</text>
       {readBits}
       <text {...READING_SCENE.moreText}>…</text>
       <text {...READING_SCENE.readText} opacity={readTextOpacity}>
-        {fill(t.readLine ?? "", { set })}
+        {fill(labels.readLine ?? "", { set })}
       </text>
       <text {...READING_SCENE.matchText} opacity={matchTextOpacity}>
-        {t.matchLine}
+        {labels.matchLine}
       </text>
       <text {...READING_SCENE.ontoText} opacity={ontoTextOpacity}>
-        {t.ontoLine}
+        {labels.ontoLine}
       </text>
     </svg>
   );

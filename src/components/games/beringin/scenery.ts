@@ -2,7 +2,9 @@ import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeBlock, makeRisoMaterial, makeTree, makeWaterMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { HOUSE_TOP, TREE_H, type Prop } from "./backdrop";
+import { HOUSE_TOP, TREE_HEIGHT, type Prop } from "./backdrop";
+
+type Index = 0 | 1 | 2 | 3;
 
 /**
  * The alaman of Huta Hariara (site frame): a grassy yard on a clay plinth,
@@ -20,8 +22,13 @@ const IJUK = "#4b3426";
 function rumahBolon(palette: GamePalette) {
   const { soga, paper } = palette;
   const group = new THREE.Group();
-  const stiltGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.5, 6);
-  const stiltMat = makeRisoMaterial({ color: WOOD });
+  const stiltGeometry = new THREE.CylinderGeometry(0.05, 0.05, 0.5, 6);
+  const stiltMaterial = makeRisoMaterial({ color: WOOD });
+  const createStilt = ([x, z]: number[]) => {
+    const mesh = shadowed(new THREE.Mesh(stiltGeometry, stiltMaterial));
+    mesh.position.set(x, 0.25, z);
+    return mesh;
+  };
   const stilts = map(
     [
       [-0.45, -0.25],
@@ -29,11 +36,7 @@ function rumahBolon(palette: GamePalette) {
       [-0.45, 0.25],
       [0.45, 0.25],
     ],
-    ([x, z]) => {
-      const mesh = shadowed(new THREE.Mesh(stiltGeo, stiltMat));
-      mesh.position.set(x, 0.25, z);
-      return mesh;
-    }
+    createStilt
   );
   const body = makeBlock(1.1, 0.45, 0.7, { color: soga, halftone: 0.4 }, 0.04);
   body.position.y = 0.5;
@@ -61,19 +64,21 @@ export function buildScenery(x0: number, x1: number, z1: number, palette: GamePa
   const lake = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, lakeZ - z0 - 0.4), makeWaterMaterial(nila, water, 0.95));
   lake.rotation.x = -Math.PI / 2;
   lake.position.set((x0 + x1) / 2, -0.14, (z0 + lakeZ - 0.4) / 2);
-  const standing = map(props, (prop) => {
-    const thing = prop.kind === "house" ? rumahBolon(palette) : makeTree(sage, clay, TREE_H);
+  const createThing = (prop: Prop) => {
+    const thing = prop.kind === "house" ? rumahBolon(palette) : makeTree(sage, clay, TREE_HEIGHT);
     thing.position.set(prop.x, 0, prop.z);
     return thing;
-  });
-  const stoneGeo = new THREE.DodecahedronGeometry(0.16, 0);
-  const stoneMat = makeRisoMaterial({ color: "#9a958c", halftone: 0.5 });
-  const stones = map([-0.9, -0.6, 0.7, 1.0], (x, index) => {
-    const mesh = shadowed(new THREE.Mesh(stoneGeo, stoneMat));
+  };
+  const standing = map(props, createThing);
+  const stoneGeometry = new THREE.DodecahedronGeometry(0.16, 0);
+  const stoneMaterial = makeRisoMaterial({ color: "#9a958c", halftone: 0.5 });
+  const createStone = (x: number, index: Index) => {
+    const mesh = shadowed(new THREE.Mesh(stoneGeometry, stoneMaterial));
     mesh.position.set(x, 0.05, 0.55 + (index % 2) * 0.2);
     mesh.scale.set(1, 0.6, 1);
     return mesh;
-  });
+  };
+  const stones = map([-0.9, -0.6, 0.7, 1.0], createStone);
   group.add(plinth, grass, shore, lake, ...standing, ...stones);
   return { group };
 }

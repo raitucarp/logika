@@ -1,13 +1,13 @@
 /** Wording + data for the bespoke labs of the "teorema-cantor" topic (quest "Daftar Undangan Palang Pintu"). */
 
-import type { CntBenchConfig } from "./cantor-lab-bench";
-import type { CntLaneConfig } from "./cantor-lab-lane";
+import type { CountBenchConfiguration } from "./cantor-lab-bench";
+import type { CountLaneConfiguration } from "./cantor-lab-lane";
 
-export type { CntArrow, CntBenchConfig, CntCompareConfig, CntKeeper, CntMember, CntPairPreset, CntTrapConfig, CntTrapExample } from "./cantor-lab-bench";
-export type { CntLaneConfig } from "./cantor-lab-lane";
+export type { CountArrow, CountBenchConfiguration, CountCompareConfiguration, CountKeeper, CountMember, CountPairPreset, CountTrapConfiguration, CountTrapExample } from "./cantor-lab-bench";
+export type { CountLaneConfiguration } from "./cantor-lab-lane";
 
 /** A house of the kampung near Setu Babakan: one member x of the set A. */
-export interface CntHouse {
+export interface CountHouse {
   id: string;
   /** Short mark used in the table, the math and on the 3D tags (at most 3 characters), e.g. "1". */
   short: string;
@@ -16,25 +16,25 @@ export interface CntHouse {
 }
 
 /** The guest list of one house: g(house) = the houses it invites (maybe none, maybe itself). */
-export interface CntList {
+export interface CountList {
   house: string;
   invites: string[];
 }
 
 /** A ready-made way of filling in every house's guest list. */
-export interface CntListPreset {
+export interface CountListPreset {
   id: string;
   /** Chip label (may hold inline `$…$`). */
   label: string;
-  lists: CntList[];
+  lists: CountList[];
 }
 
 /** Notation and names shared by every lab of the topic. */
-export interface CntNames {
+export interface CountNames {
   /** The houses of the kampung, in lane order (the labs use the first 3 … 6). */
-  houses: CntHouse[];
+  houses: CountHouse[];
   /** KaTeX (display) of the map of the proof, e.g. `g \\colon A \\to \\wp(A)`. */
-  gTex: string;
+  mapTex: string;
   /** KaTeX (display) of the list nobody holds, e.g. `\\overline{A} = \\{x \\in A \\mid x \\notin g(x)\\}`. */
   barTex: string;
   /** Inline name of the list nobody holds, e.g. `$\\overline{A}$`. */
@@ -48,7 +48,7 @@ export interface CntNames {
 }
 
 /** Lab 1 · Mpok Romlah's table of guest lists: every row a house's list, the diagonal read and flipped into the list nobody holds. */
-export interface CntTableConfig {
+export interface CountTableConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -57,7 +57,7 @@ export interface CntTableConfig {
   /** Slot `{{n}}`: label of a size chip. */
   sizeLabel: string;
   presetsLabel: string;
-  presets: CntListPreset[];
+  presets: CountListPreset[];
   randomLabel: string;
   /** Every house invites only itself: the injection x ↦ {x}. */
   selfLabel: string;
@@ -87,9 +87,9 @@ export interface CntTableConfig {
   conclusion: string;
 }
 
-export interface CantorLabConfig {
-  names: CntNames;
-  table: CntTableConfig;
-  bench: CntBenchConfig;
-  lane: CntLaneConfig;
+export interface CantorLabConfiguration {
+  names: CountNames;
+  table: CountTableConfiguration;
+  bench: CountBenchConfiguration;
+  lane: CountLaneConfiguration;
 }

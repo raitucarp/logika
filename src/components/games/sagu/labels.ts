@@ -1,7 +1,7 @@
 /** Game-wide wording keys of "Jalur Olah Sagu Sentani" (values live in the game JSON `labels`). */
 
 /** Shared wording, HUD chips and floating words. */
-type MiscKeys =
+type MiscellaneousKeys =
   | "listJoin" | "none" | "numUnit" | "naturals" | "hudOrders" | "hudSpare" | "hudLate"
   | "floatDone" | "floatJam" | "floatWrong" | "floatLate" | "winNote" | "loseSpare";
 
@@ -28,4 +28,4 @@ type WhyKeys =
 /** Hover notes. */
 type NoteKeys = "noteStation" | "noteSealed" | "noteTab" | "notePot" | "noteHouse" | "noteSend" | "noteClear" | "noteRefuse" | "noteYes" | "noteNo";
 
-export type Labels = Record<MiscKeys | SignKeys | ActionKeys | WhyKeys | NoteKeys, string>;
+export type Labels = Record<MiscellaneousKeys | SignKeys | ActionKeys | WhyKeys | NoteKeys, string>;

@@ -11,9 +11,16 @@ const HOUSE = {
   footing: { x: "-12", y: "-2", width: "24", height: "4", rx: "1", stroke: INK.soft, strokeWidth: "1.2", fill: washOf(INK.soft, 30) },
 } as const;
 
+interface HouseProps {
+  readonly x: number;
+  readonly y: number;
+  readonly dye: string;
+  readonly scale?: number;
+}
+
 /** A Ngada house: stone footing, plank walls with an ikat band, and a tall steep thatch roof; floor at (x, y). */
-export function House({ x, y, dye, s = 1 }: { readonly x: number; readonly y: number; readonly dye: string; readonly s?: number }) {
-  const placeTransform = `translate(${x} ${y}) scale(${s})`;
+export function House({ x, y, dye, scale = 1 }: HouseProps) {
+  const placeTransform = `translate(${x} ${y}) scale(${scale})`;
   return (
     <g transform={placeTransform}>
       <path {...HOUSE.roof} />
@@ -26,15 +33,20 @@ export function House({ x, y, dye, s = 1 }: { readonly x: number; readonly y: nu
 
 const HEAD_STROKE = { strokeWidth: "1.8", strokeLinejoin: "round" } as const;
 
-const Head = ({ d, color }: { readonly d: string; readonly color: string }) => <path d={d} stroke={color} {...HEAD_STROKE} />;
+interface HeadProps {
+  readonly path: string;
+  readonly color: string;
+}
+
+const Head = ({ path: otherPath, color }: HeadProps) => <path d={otherPath} stroke={color} {...HEAD_STROKE} />;
 
 const LOOP_HOUSES = {
   indigoHouse: { x: 38, y: 70, dye: NILA },
   turmericHouse: { x: 82, y: 70, dye: INK.gold },
   indigoLoop: { d: "M34 36 C16 12 52 8 42 34", stroke: NILA, strokeWidth: "2" },
-  indigoHead: { d: "M39 31 L42 35 L45 30", color: NILA },
+  indigoHead: { path: "M39 31 L42 35 L45 30", color: NILA },
   turmericLoop: { d: "M78 36 C68 8 104 12 86 34", stroke: INK.gold, strokeWidth: "2" },
-  turmericHead: { d: "M83 31 L86 35 L89 30", color: INK.gold },
+  turmericHead: { path: "M83 31 L86 35 L89 30", color: INK.gold },
 } as const;
 
 export function LoopHouses() {
@@ -55,9 +67,9 @@ const TWO_WAY_TITIAN = {
   rightHouse: { x: 96, y: 72, dye: INK.primary },
   titian: { d: "M38 64 H82 M42 60 V68 M52 60 V68 M62 60 V68 M72 60 V68", stroke: INK.soft, strokeWidth: "1.3" },
   there: { d: "M28 36 Q60 8 92 36", stroke: INK.primary, strokeWidth: "2" },
-  thereHead: { d: "M87 32 L92 36 L86 37", color: INK.primary },
+  thereHead: { path: "M87 32 L92 36 L86 37", color: INK.primary },
   back: { d: "M92 44 Q60 26 28 44", stroke: INK.secondary, strokeWidth: "2" },
-  backHead: { d: "M33 40 L28 44 L34 45", color: INK.secondary },
+  backHead: { path: "M33 40 L28 44 L34 45", color: INK.secondary },
 } as const;
 
 export function TwoWayTitian() {
@@ -75,14 +87,14 @@ export function TwoWayTitian() {
 }
 
 const SHORTCUT_TRIO = {
-  leftHouse: { x: 22, y: 78, dye: NILA, s: 0.75 },
-  middleHouse: { x: 60, y: 60, dye: NILA, s: 0.75 },
-  rightHouse: { x: 98, y: 78, dye: NILA, s: 0.75 },
+  leftHouse: { x: 22, y: 78, dye: NILA, scale: 0.75 },
+  middleHouse: { x: 60, y: 60, dye: NILA, scale: 0.75 },
+  rightHouse: { x: 98, y: 78, dye: NILA, scale: 0.75 },
   steps: { d: "M26 50 L52 38 M68 38 L94 50", stroke: INK.secondary, strokeWidth: "2" },
-  firstHead: { d: "M47 38 L52 38 L49 42", color: INK.secondary },
-  secondHead: { d: "M89 50 L94 50 L91 46", color: INK.secondary },
+  firstHead: { path: "M47 38 L52 38 L49 42", color: INK.secondary },
+  secondHead: { path: "M89 50 L94 50 L91 46", color: INK.secondary },
   shortcut: { d: "M20 46 Q60 -6 100 46", stroke: INK.gold, strokeWidth: "2.4" },
-  shortcutHead: { d: "M97 40 L100 46 L94 44", color: INK.gold },
+  shortcutHead: { path: "M97 40 L100 46 L94 44", color: INK.gold },
 } as const;
 
 export function ShortcutTrio() {

@@ -1,10 +1,12 @@
-import { compact, findIndex, map, some } from "lodash-es";
+import { compact, constant, findIndex, map, some } from "lodash-es";
 import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
-import type { ButtonId, KeyId } from "./panel-plan";
-import type { End, Link } from "./rules";
+import type { ButtonId } from "./panel-plan";
+import type { KeyId } from "./panel-plan-rows";
+import type { End } from "./rules";
+import type { Link } from "./links";
 import type { Probe } from "./sets";
-import type { Labels, Spec, Step } from "./types";
+import type { Labels, Specification, Step, Row, Pair } from "./types";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 
@@ -25,7 +27,7 @@ export interface Flash {
 /** What the far slots of an endless step show: a position and what the rule says there. */
 export interface Far {
   readonly side: "top" | "bottom";
-  readonly n: number;
+  readonly position: number;
   /** Null while a check waits for the player's answer. */
   readonly probe: Probe | null;
 }
@@ -64,7 +66,7 @@ export interface SessionState {
 
 export const keyOf = ({ row, id }: End) => `${row}:${id}`;
 
-export function createState(spec: Spec): SessionState {
+export function createState(specification: Specification): SessionState {
   return {
     step: 0,
     links: [],
@@ -80,7 +82,7 @@ export function createState(spec: Spec): SessionState {
     far: null,
     hover: null,
     flash: null,
-    patience: spec.patience,
+    patience: specification.patience,
     mistakes: 0,
     yielded: 0,
     resisted: 0,
@@ -96,28 +98,50 @@ export function createState(spec: Spec): SessionState {
 /** Links a step starts with: its given links (locked when the step says so) and, when carried, earlier ones. */
 export function startLinks(step: Step, history: Link[]): Link[] {
   if (step.kind === "aturan") return [];
-  const rowOf = (id: string) => findIndex(step.rows, ({ items }) => some(items, { id }));
-  const given = map(step.given ?? [], ([a, b]): Link => ({ up: rowOf(a), lo: rowOf(a) + 1, a, b, isLocked: !!step.lock }));
+  const rowOf = (id: string) => {
+    const hasItemInRow = ({ items }: Row) => some(items, { id });
+    return findIndex(step.rows, hasItemInRow);
+  };
+  const createGivenLink = ([first, second]: Pair): Link => ({
+    up: rowOf(first),
+    lower: rowOf(first) + 1,
+    first,
+    second,
+    isLocked: !!step.lock,
+  });
+  const given = map(step.given ?? [], createGivenLink);
   if (step.kind !== "pasang" || !step.carry) return given;
-  const inRow = (r: number, id: string) => some(step.rows[r].items, { id });
-  const carried = history.filter(({ a, b }) => inRow(0, a) && inRow(1, b)).map((link) => ({ ...link, up: 0, lo: 1, isLocked: true }));
+  const inRow = (row: number, id: string) => some(step.rows[row].items, { id });
+  const isLinkOfFirstRows = ({ first, second }: Link) => inRow(0, first) && inRow(1, second);
+  const lockCarriedLink = (link: Link) => ({ ...link, up: 0, lower: 1, isLocked: true });
+  const carried = history.filter(isLinkOfFirstRows).map(lockCarriedLink);
   return [...given, ...carried];
 }
 
 export const blemishOf = ({ mistakes, yielded, broken }: SessionState) => mistakes + yielded + broken;
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudStep, hudPatience, hudBlemish, hudResist } = labels;
-  const { steps, tempt } = spec;
+  const { steps, tempt } = specification;
   const blemish = blemishOf(state);
   return compact([
     { label: hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
-    { label: hudPatience, value: `${state.patience}/${spec.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
-    { label: hudBlemish, value: String(blemish), tone: match(blemish)
-      .returnType<HudItem["tone"]>()
-      .when(() => blemish === 0, () => "good")
-      .when(() => blemish <= 2, () => "warn")
-      .otherwise(() => "bad") },
-    (tempt ?? []).length > 0 ? { label: hudResist, value: `${state.resisted}/${(tempt ?? []).length}`, tone: "default" } : null,
+    {
+      label: hudPatience,
+      value: `${state.patience}/${specification.patience}`,
+      tone: state.patience <= 1 ? "bad" : "default",
+    },
+    {
+      label: hudBlemish,
+      value: String(blemish),
+      tone: match(blemish)
+        .returnType<HudItem["tone"]>()
+        .when(constant(blemish === 0), constant("good"))
+        .when(constant(blemish <= 2), constant("warn"))
+        .otherwise(constant("bad")),
+    },
+    (tempt ?? []).length > 0
+      ? { label: hudResist, value: `${state.resisted}/${(tempt ?? []).length}`, tone: "default" }
+      : null,
   ] satisfies (HudItem | null)[]);
 }

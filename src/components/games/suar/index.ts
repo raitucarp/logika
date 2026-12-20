@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
 import { createTweener } from "../engine";
-import type { GameContext, GameModule, IsoStage, StagePointer } from "../engine";
+import type { GameContext, GameModule, IsometricStage, StagePointer } from "../engine";
 import { createController } from "./controller";
 import { createEdit } from "./edit";
 import { createFleet } from "./fleet";
@@ -12,16 +12,17 @@ import { nightFall } from "./night";
 import { bestPlan } from "./plan";
 import { buildScene } from "./scene";
 import { measure } from "./sprites";
-import { pairsOf } from "./rules";
+import { pairsOf } from "./signal-table";
 import { createState, type SessionState } from "./state";
-import { domText, fill } from "./text";
+import { domainText, fill } from "./text";
 import { createWatch } from "./watch";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import { constant } from "lodash-es";
 
 /** The canvas shape; a tall canvas stays tall a little past the line, so a resize hovering on it does not rebuild over and over. */
-const shapeNow = ({ canvas }: IsoStage, was: Shape | null = null) => {
-  const { clientWidth: w, clientHeight: h } = canvas;
-  return w > 0 && h > 0 ? shapeOf(w, h, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
+const shapeNow = ({ canvas }: IsometricStage, was: Shape | null = null) => {
+  const { clientWidth: width, clientHeight: height } = canvas;
+  return width > 0 && height > 0 ? shapeOf(width, height, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
 };
 
 interface Session {
@@ -31,13 +32,19 @@ interface Session {
 }
 
 /** One build of the night (for one canvas shape) playing the shared session state; `fresh` is false after a rebuild. */
-function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>, state: SessionState, shape: Shape, isFresh: boolean): Session {
-  const { spec } = level;
+function startSession(
+  { stage, level, labels, emit }: GameContext<Specification, Labels>,
+  state: SessionState,
+  shape: Shape,
+  isFresh: boolean
+): Session {
+  const { specification } = level;
   const life = { isAlive: true };
-  const plan = bestPlan(spec, labels, shape, measure);
+  const plan = bestPlan(specification, labels, shape, measure);
   const tween = createTweener(stage);
-  const scene = buildScene(stage, plan, spec, labels, state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, alive: () => life.isAlive });
+  const scene = buildScene(stage, plan, specification, labels, state);
+  const isSessionAlive = () => life.isAlive;
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, alive: isSessionAlive });
   const edit = createEdit(flow);
   const watch = createWatch(flow);
   const fleet = createFleet(flow, watch);
@@ -45,19 +52,22 @@ function startSession({ stage, level, labels, emit }: GameContext<Spec, Labels>,
   const input = createInput(stage, flow, controller, edit, watch);
   const framer = createFramer(stage, plan.box);
   framer.fit();
+  const otherwiseIntro = () =>
+    fill(labels.watchIntro, { list: domainText(specification, labels, pairsOf(flow.truth)) });
   const intro = match(state)
-    .when(() => state.phase === "edit", () => labels.editIntro)
-    .when(() => spec.rule, () => labels.ruleIntro)
-    .otherwise(() => fill(labels.watchIntro, { list: domText(spec, labels, pairsOf(flow.truth)) }));
+    .when(constant(state.phase === "edit"), constant(labels.editIntro))
+    .when(constant(specification.rule), constant(labels.ruleIntro))
+    .otherwise(otherwiseIntro);
   if (isFresh) flow.toast(intro, "info");
   flow.changed();
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceNight = (deltaSeconds: number, elapsed: number) => {
     framer.fit();
     fleet.advance(deltaSeconds);
     flow.view.frame();
     scene.tick(deltaSeconds, elapsed);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceNight);
 
   return {
     dispose: () => {
@@ -88,13 +98,13 @@ interface SuarGameHeld {
  * When the canvas changes shape the night is laid out afresh around the
  * same session state: the book, the boats and the log stay.
  */
-export const suarGame: GameModule<Spec, Labels> = (game) => {
+export const suarGame: GameModule<Specification, Labels> = (game) => {
   const { stage, level } = game;
-  const state = createState(level.spec);
+  const state = createState(level.specification);
   const restore = nightFall(stage);
   const held: SuarGameHeld = { shape: shapeNow(stage), session: null };
   held.session = startSession(game, state, held.shape, true);
-  const stopWatch = stage.onFrame(() => {
+  const rebuildForShape = () => {
     const shape = shapeNow(stage, held.shape);
     if (shape === held.shape || state.isDone) return;
     held.session?.dispose();
@@ -102,7 +112,8 @@ export const suarGame: GameModule<Spec, Labels> = (game) => {
     state.hover = null;
     held.shape = shape;
     held.session = startSession(game, state, shape, false);
-  });
+  };
+  const stopWatch = stage.onFrame(rebuildForShape);
 
   return {
     dispose: () => {

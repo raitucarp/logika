@@ -3,7 +3,8 @@
 import React, { memo } from "react";
 import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { REALMS, REALMS_BY_ID, ROUTES, WORLD } from "./world-data";
-import { provinceLayer as s, worldMap } from "./WorldMap.styles";
+import { provinceLayer as provinceLayerStyles, worldMap } from "./WorldMap.styles";
+import type { Realm, Route } from "./world-data";
 
 interface ProvincesProps {
   readonly selectedId: string;
@@ -19,7 +20,7 @@ const focusOf = (id: string, selectedId: string, hoveredId: string | null): Focu
   return "none";
 };
 
-const VIEW_BOX = `0 0 ${WORLD.w} ${WORLD.h}`;
+const VIEW_BOX = `0 0 ${WORLD.width} ${WORLD.height}`;
 /** Strokes keep their width whatever the zoom. */
 const STEADY_STROKE = "non-scaling-stroke";
 const ROUTE_STROKE = { vectorEffect: STEADY_STROKE, strokeLinecap: "round" } as const;
@@ -51,34 +52,35 @@ const FogPattern = () => (
   </pattern>
 );
 
-/** A route is drawn open when either end is an open realm. */
-const routePaths = ROUTES.map(({ from, to, d, sea }) => {
+const renderRoutePath = ({ from, to, pathData, sea }: Route) => {
   const isOpen = Boolean(REALMS_BY_ID[from]?.live || REALMS_BY_ID[to]?.live);
   const routeKey = `${from}-${to}`;
-  return <path key={routeKey} d={d} {...ROUTE_STROKE} className={s.route({ open: isOpen, sea })} />;
-});
+  return (
+    <path key={routeKey} d={pathData} {...ROUTE_STROKE} className={provinceLayerStyles.route({ open: isOpen, sea })} />
+  );
+};
 
-/**
- * Realm outlines drawn over the printed terrain, in world units: fog over the closed
- * realms, a gold edge on the hovered and selected one, and the routes between realms.
- */
-export const MapProvinces = memo(function MapProvinces({ selectedId, hoveredId, onSelect, onHover }: ProvincesProps) {
+/** A route is drawn open when either end is an open realm. */
+const routePaths = ROUTES.map(renderRoutePath);
+
+const MapProvincesForMapProvinces = function ({ selectedId, hoveredId, onSelect, onHover }: ProvincesProps) {
   const clearHover = () => onHover(null);
-  const provincePaths = REALMS.map(({ id, d, live: isLive }) => {
+  const renderProvincePath = ({ id, pathData, live: isLive }: Realm) => {
     const handleSelect = () => onSelect(id);
     const handlePointerEnter = ({ pointerType }: React.PointerEvent) => pointerType === "mouse" && onHover(id);
     return (
       <path
         key={id}
-        d={d}
+        d={pathData}
         {...PROVINCE_SHAPE}
-        className={s.province({ live: isLive, focus: focusOf(id, selectedId, hoveredId) })}
+        className={provinceLayerStyles.province({ live: isLive, focus: focusOf(id, selectedId, hoveredId) })}
         onClick={handleSelect}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={clearHover}
       />
     );
-  });
+  };
+  const provincePaths = REALMS.map(renderProvincePath);
   return (
     <svg viewBox={VIEW_BOX} className={worldMap.overlay()} aria-hidden={IS_HIDDEN_FROM_READERS}>
       <defs>
@@ -88,4 +90,10 @@ export const MapProvinces = memo(function MapProvinces({ selectedId, hoveredId, 
       {routePaths}
     </svg>
   );
-});
+};
+
+/**
+ * Realm outlines drawn over the printed terrain, in world units: fog over the closed
+ * realms, a gold edge on the hovered and selected one, and the routes between realms.
+ */
+export const MapProvinces = memo(MapProvincesForMapProvinces);

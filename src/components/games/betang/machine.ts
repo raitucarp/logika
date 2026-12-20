@@ -1,7 +1,7 @@
 import { find, range, transform } from "lodash-es";
 import { match } from "ts-pattern";
 import { listAt, member } from "./rules";
-import type { ListSpec, ProgramRound, Start, TileSpec } from "./types";
+import type { ListSpecification, ProgramRound, Start, TileSpecification } from "./types";
 
 /**
  * Tingang's calling program as a tiny machine. The start tile puts him at
@@ -24,16 +24,16 @@ export interface RunOut {
 }
 
 interface Machine extends RunOut {
-  p: number;
+  door: number;
   odd: number;
-  pc: number;
-  readonly cur: Record<string, number>;
+  tileIndex: number;
+  readonly current: Record<string, number>;
   readonly seen: Set<number>;
   /** The list a drain tile is emptying (the body never runs again). */
   drain: string | null;
 }
 
-const OPS_PER_TURN = 12;
+const OPERATIONS_PER_TURN = 12;
 const SEARCH = 1500;
 const TRAIL = 40;
 
@@ -43,80 +43,99 @@ const call = (machine: Machine, x: Call) => {
   calls.push(x);
   if (x === null) return;
   seen.add(x);
-  machine.p = x;
+  machine.door = x;
 };
 
 /** The next entry of a list (the next one not yet called, for fresh takes); null when none is left. */
-function nextOf(machine: Machine, key: string, list: ListSpec, isFresh: boolean): number | null {
+function nextOf(machine: Machine, key: string, list: ListSpecification, isFresh: boolean): number | null {
   const { rule } = list;
-  const { cur, seen } = machine;
-  const at = cur[key] ?? 1;
-  const n = isFresh ? find(range(at, at + SEARCH), (index) => !seen.has(listAt(rule, index))) : at;
-  if (n === undefined) return null;
-  cur[key] = n + 1;
-  return listAt(rule, n);
+  const { current, seen } = machine;
+  const at = current[key] ?? 1;
+  const isUncalledEntry = (index: number) => !seen.has(listAt(rule, index));
+  const entryNumber = isFresh ? find(range(at, at + SEARCH), isUncalledEntry) : at;
+  if (entryNumber === undefined) return null;
+  current[key] = entryNumber + 1;
+  return listAt(rule, entryNumber);
 }
 
-function take(machine: Machine, programRound: ProgramRound, tile: TileSpec, stand: number | null) {
+function take(machine: Machine, programRound: ProgramRound, tile: TileSpecification, stand: number | null) {
   const { fresh, miss } = tile;
   const key = tile.list ?? "";
   const list = programRound.lists?.[key];
   if (!list) return;
   const door = nextOf(machine, key, list, !!fresh);
   if (door === null) return void (machine.hasEnded = true);
-  machine.p = door;
+  machine.door = door;
   if (!miss || member(programRound.target, door)) return call(machine, door);
   if (miss === "hush" || stand === null) return call(machine, null);
   call(machine, stand);
 }
 
-function exec(machine: Machine, programRound: ProgramRound, tile: TileSpec, stand: number | null) {
-  const { kind, n, list } = tile;
+function execute(machine: Machine, programRound: ProgramRound, tile: TileSpecification, stand: number | null) {
+  const { kind, doorCount, list } = tile;
+  const whenKnock = () => call(machine, machine.door);
+  const whenRight = () => (machine.door += doorCount ?? 1);
+  const whenLeft = () => (machine.door -= doorCount ?? 1);
+  const whenCross = () => (machine.door = machine.door === 0 ? 0 : -machine.door);
+  const whenOdd = () => {
+    machine.door += 2 * machine.odd + 1;
+    machine.odd += 1;
+  };
+  const whenTake = () => take(machine, programRound, tile, stand);
+  const whenDrain = () => (machine.drain = list ?? null);
   match(kind)
-    .with("knock", () => call(machine, machine.p))
-    .with("right", () => (machine.p += n ?? 1))
-    .with("left", () => (machine.p -= n ?? 1))
-    .with("cross", () => (machine.p = machine.p === 0 ? 0 : -machine.p))
-    .with("odd", () => {
-      machine.p += 2 * machine.odd + 1;
-      machine.odd += 1;
-    })
-    .with("take", () => take(machine, programRound, tile, stand))
-    .with("drain", () => (machine.drain = list ?? null))
+    .with("knock", whenKnock)
+    .with("right", whenRight)
+    .with("left", whenLeft)
+    .with("cross", whenCross)
+    .with("odd", whenOdd)
+    .with("take", whenTake)
+    .with("drain", whenDrain)
     .exhaustive();
 }
 
 /** Runs the program until `turns` turns are called (or it ends, or it keeps walking without calling). */
-export function runProgram(programRound: ProgramRound, start: Start | null, tiles: TileSpec[], turns: number): RunOut {
+export function runProgram(
+  programRound: ProgramRound,
+  start: Start | null,
+  tiles: TileSpecification[],
+  turns: number
+): RunOut {
   const door = typeof start === "number" ? start : 0;
-  const init: Machine = {
-    calls: [], hasEnded: false, drained: null, trail: [], p: door, odd: 0, pc: 0, cur: {}, seen: new Set(), drain: null,
+  const initial: Machine = {
+    calls: [],
+    hasEnded: false,
+    drained: null,
+    trail: [],
+    door,
+    odd: 0,
+    tileIndex: 0,
+    current: {},
+    seen: new Set(),
+    drain: null,
   };
-  if (!tiles.length) return init;
-  const machine = transform(
-    range(turns * OPS_PER_TURN + 40),
-    (acc: Machine, index: number) => {
-      const { trail, calls } = acc;
-      if (acc.drain) {
-        const list = programRound.lists?.[acc.drain];
-        const next = list ? nextOf(acc, acc.drain, list, false) : null;
-        acc.drained = acc.drain;
-        call(acc, next);
-      } else {
-        const tile = tiles[acc.pc];
-        acc.pc = (acc.pc + 1) % tiles.length;
-        if (tile) exec(acc, programRound, tile, door);
-      }
-      if (index < TRAIL) trail.push(acc.p);
-      return calls.length < turns && !acc.hasEnded;
-    },
-    init
-  );
+  if (!tiles.length) return initial;
+  const runProgramTurn = (accumulator: Machine, index: number) => {
+    const { trail, calls } = accumulator;
+    if (accumulator.drain) {
+      const list = programRound.lists?.[accumulator.drain];
+      const next = list ? nextOf(accumulator, accumulator.drain, list, false) : null;
+      accumulator.drained = accumulator.drain;
+      call(accumulator, next);
+    } else {
+      const tile = tiles[accumulator.tileIndex];
+      accumulator.tileIndex = (accumulator.tileIndex + 1) % tiles.length;
+      if (tile) execute(accumulator, programRound, tile, door);
+    }
+    if (index < TRAIL) trail.push(accumulator.door);
+    return calls.length < turns && !accumulator.hasEnded;
+  };
+  const machine = transform(range(turns * OPERATIONS_PER_TURN + 40), runProgramTurn, initial);
   return { calls: machine.calls, hasEnded: machine.hasEnded, drained: machine.drained, trail: machine.trail };
 }
 
 /** The first turn (from 1) at which door x is called, if it is called within `limit` turns. */
-export function firstTurn(programRound: ProgramRound, start: Start | null, tiles: TileSpec[], x: number, limit = 1200): number | null {
+export function firstTurn(programRound: ProgramRound, start: Start | null, tiles: TileSpecification[], x: number, limit = 1200): number | null {
   const { calls } = runProgram(programRound, start, tiles, limit);
   const index = calls.indexOf(x);
   return index >= 0 ? index + 1 : null;

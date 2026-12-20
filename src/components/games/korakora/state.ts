@@ -3,7 +3,7 @@ import type { HudItem } from "../engine";
 import { apply } from "./rulebook";
 import { fleetOf, sourceIsle, type Link } from "./rules";
 import { member } from "./sets";
-import type { Isle, Labels, Side, Spec } from "./types";
+import type { Isle, Labels, Side, Specification } from "./types";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 
@@ -17,8 +17,8 @@ export interface Target {
 
 /** Berths lit after a move, per island. */
 export interface Flash {
-  readonly a: string[];
-  readonly b: string[];
+  readonly first: string[];
+  readonly second: string[];
   readonly tone: "good" | "bad";
 }
 
@@ -50,21 +50,22 @@ export interface SessionState {
 }
 
 /** Moorings of the fixed plans (the bonus): every drawn boat sails by its rule. */
-function fixedMoor(spec: Spec, side: Side) {
-  const rule = spec.fixed?.[side];
+function fixedMoor(specification: Specification, side: Side) {
+  const rule = specification.fixed?.[side];
   if (!rule) return {};
-  const other = fleetOf(spec, side === "ab" ? "b" : "a").kind;
-  const boats = fleetOf(spec, sourceIsle(side)).items;
-  return Object.fromEntries(compact(boats.map((boat) => {
+  const other = fleetOf(specification, side === "ab" ? "second" : "first").kind;
+  const boats = fleetOf(specification, sourceIsle(side)).items;
+  const pairBoatWithBerth = (boat: string) => {
     const to = apply(rule, boat);
     return to !== null && member(other, to) ? [boat, to] : null;
-  })));
+  };
+  return Object.fromEntries(compact(boats.map(pairBoatWithBerth)));
 }
 
-export function createState(spec: Spec): SessionState {
+export function createState(specification: Specification): SessionState {
   return {
     step: 0,
-    moor: { ab: fixedMoor(spec, "ab"), ba: fixedMoor(spec, "ba") },
+    moor: { ab: fixedMoor(specification, "ab"), ba: fixedMoor(specification, "ba") },
     lost: { ab: [], ba: [] },
     selected: null,
     bump: null,
@@ -74,7 +75,7 @@ export function createState(spec: Spec): SessionState {
     tried: [],
     ask: 0,
     links: [],
-    trust: spec.trust,
+    trust: specification.trust,
     mistakes: 0,
     moves: 0,
     wasted: 0,
@@ -88,18 +89,20 @@ export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
   target.boat?.id === otherTarget.boat?.id && target.boat?.isle === otherTarget.boat?.isle &&
   target.berth?.id === otherTarget.berth?.id && target.berth?.isle === otherTarget.berth?.isle;
 
-/** Copy of the moorings (so a refused rule can be rolled back). */
-export const cloneMoor = (m: SessionState["moor"]) => mapValues(m, (entry) => ({ ...entry }));
+const copyMoorings = (entry: Record<string, string>) => ({ ...entry });
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+/** Copy of the moorings (so a refused rule can be rolled back). */
+export const cloneMoor = (moorings: SessionState["moor"]) => mapValues(moorings, copyMoorings);
+
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudStep, hudTrust, hudMistakes, hudMoves, hudChain } = labels;
-  const { steps } = spec;
+  const { steps } = specification;
   const step = steps[state.step] ?? steps[0];
   return compact([
     { label: hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
-    { label: hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
+    { label: hudTrust, value: `${state.trust}/${specification.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
     { label: hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
-    step.kind === "plan" ? { label: hudMoves, value: `${state.moves}/${step.par}`, tone: state.moves > step.par ? "warn" : "default" } : null,
+    step.kind === "plan" ? { label: hudMoves, value: `${state.moves}/${step.targetMoves}`, tone: state.moves > step.targetMoves ? "warn" : "default" } : null,
     step.kind === "chain" ? { label: hudChain, value: `${Math.min(state.ask + 1, step.asks.length)}/${step.asks.length}` } : null,
   ] satisfies (HudItem | null)[]);
 }

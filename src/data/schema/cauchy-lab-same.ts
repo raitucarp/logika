@@ -1,17 +1,17 @@
-import type { CauFrac, CauSeqData } from "./cauchy-lab";
+import type { CauchyFraction, CauchySequenceData } from "./cauchy-lab";
 
 /** Two tunings compared on the same-note checker. */
-export interface CauSamePair {
+export interface CauchySamePair {
   id: string;
   /** Chip label (inline `$…$` allowed). */
   label: string;
-  f: CauSeqData;
-  g: CauSeqData;
+  firstSequence: CauchySequenceData;
+  secondSequence: CauchySequenceData;
   /** Last index drawn for this pair (default: the lab's `window`). */
   window?: number;
   /** Plain names on the chart legend, e.g. `f` and `g`. */
-  fName: string;
-  gName: string;
+  firstSequenceName: string;
+  secondSequenceName: string;
   note: string;
   /** Why |f(n) − g(n)| stays below the bound for every n beyond ℓ (pairs that are ≎); slots `{{ell}}`, `{{bound}}`, `{{eps}}`. */
   why?: string;
@@ -26,26 +26,26 @@ export interface CauSamePair {
  * and test whether |(f − g)(n)| < ε for every n > ℓ. f ≎ g iff that works for every positive ε.
  * Slots: `{{eps}}`, `{{ell}}`, `{{n}}`, `{{fn}}`, `{{gn}}`, `{{h}}`, `{{bound}}`, `{{need}}`, `{{last}}`.
  */
-export interface CauSameConfig {
+export interface CauchySameConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   pairsLabel: string;
-  pairs: CauSamePair[];
-  epsLabel: string;
-  epsilons: CauFrac[];
+  pairs: CauchySamePair[];
+  epsilonLabel: string;
+  epsilons: CauchyFraction[];
   /** Index of the ε chosen at first. */
-  epsStart?: number;
-  ellLabel: string;
+  epsilonStart?: number;
+  thresholdLabel: string;
   window: number;
   findLabel: string;
   zoomLabel: string;
   /** Short plain tags on the charts (no `$…$`). */
   topTag: string;
-  diffTag: string;
+  differenceTag: string;
   axisTag: string;
-  ellTag: string;
-  legendDiff: string;
+  thresholdTag: string;
+  legendDifference: string;
   legendBand: string;
   insideLine: string;
   brokenLine: string;

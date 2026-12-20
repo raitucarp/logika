@@ -2,7 +2,7 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
 import { RowsScene } from "./zig-scene-rows";
 import { ZigzagScene } from "./zig-scene-zigzag";
 import { TriplesScene } from "./zig-scene-triples";
@@ -16,5 +16,5 @@ const ACTS = [RowsScene, ZigzagScene, TriplesScene] as const;
  * 0, 1, 3, 6, 10 …); then rows named by the pairs in zig-zag order and columns by k number the triples.
  */
 export function ZigzagComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

@@ -6,7 +6,7 @@ import type { TopicContent } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { heading, surface } from "@/components/ui/recipes";
-import { fabel as s } from "./FabelFormat.styles";
+import { fabel as fabelStyles } from "./FabelFormat.styles";
 
 const ui = formatsUi.fabel;
 /** A page slides out to the left before the next slides in from the right. */
@@ -18,7 +18,7 @@ const PAGE_MOTION = {
   transition: { duration: 0.25 },
 } as const;
 const CLASS_NAMES = {
-  pictureCol: "lg:col-span-6",
+  pictureColumn: "lg:col-span-6",
   title: heading({ className: "mt-1.5" }),
   parentTip: surface({ variant: "inset", radius: "2xl", className: "p-3.5 text-xs leading-relaxed text-ink-soft" }),
   parentTipLabel: "mb-1 block text-secondary",
@@ -32,20 +32,20 @@ interface FabelPageProps {
 }
 
 const PagePicture = ({ page: { image, title } }: Pick<FabelPageProps, "page">) => (
-  <div className={CLASS_NAMES.pictureCol}>
-    <div className={s.imageFrame()}>
-      <img src={image} alt={title} className={s.image()} />
+  <div className={CLASS_NAMES.pictureColumn}>
+    <div className={fabelStyles.imageFrame()}>
+      <img src={image} alt={title} className={fabelStyles.image()} />
     </div>
   </div>
 );
 
 const PageStory = ({ page: { pageNumber, title, text }, pageCount }: FabelPageProps) => (
   <div>
-    <div className={s.label()}>
+    <div className={fabelStyles.label()}>
       {ui.pagePrefix} {pageNumber} {ui.pageMiddle} {pageCount}
     </div>
     <h2 className={CLASS_NAMES.title}>{title}</h2>
-    <p className={s.pageText()}>
+    <p className={fabelStyles.pageText()}>
       <RichMathText text={text} />
     </p>
   </div>
@@ -62,9 +62,9 @@ const ParentTip = ({ page: { parentTip } }: Pick<FabelPageProps, "page">) => (
 /** One spread of the picture book: the picture, the story, and a tip for the parent. */
 export const FabelPage = ({ page, pageCount }: FabelPageProps) => (
   <AnimatePresence mode={PRESENCE_MODE}>
-    <motion.div key={page.pageNumber} {...PAGE_MOTION} className={s.page()}>
+    <motion.div key={page.pageNumber} {...PAGE_MOTION} className={fabelStyles.page()}>
       <PagePicture page={page} />
-      <div className={s.textCol()}>
+      <div className={fabelStyles.textColumn()}>
         <PageStory page={page} pageCount={pageCount} />
         <ParentTip page={page} />
       </div>

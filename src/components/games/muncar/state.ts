@@ -1,9 +1,9 @@
-import { filter } from "lodash-es";
+import { constant, filter } from "lodash-es";
 import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
 import { initialBoard, padDone, type Board } from "./board";
 import type { Checked, Tally } from "./checks";
-import type { Labels, Slip, Spec } from "./types";
+import type { Labels, Slip, Specification } from "./types";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 
@@ -18,7 +18,7 @@ export interface Target {
 /** A thing picked for a check: a slip, or a bare shed number (not a slip at all). */
 export interface CheckItem {
   readonly slip: Slip | null;
-  readonly n?: number;
+  readonly shedNumber?: number;
   /** Where the answer floats up (slip position, or the shed). */
   readonly at: Slip;
 }
@@ -42,12 +42,12 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export function createState(spec: Spec): SessionState {
+export function createState(specification: Specification): SessionState {
   return {
-    board: initialBoard(spec),
+    board: initialBoard(specification),
     history: [],
     tally: { moves: 0, ink: 0, mistakes: 0, checks: 0 },
-    trust: spec.trust,
+    trust: specification.trust,
     checking: null,
     log: [],
     shedPick: null,
@@ -60,29 +60,58 @@ export function createState(spec: Spec): SessionState {
 }
 
 /** Pads with an honest crate and far stalls filled, out of all of them. */
-export function padsCount(spec: Spec, board: Board) {
-  const pads = spec.pads ?? [];
-  return { done: filter(pads, (slip) => padDone(board, slip)).length + board.filled.length, total: pads.length + (spec.far ?? []).length };
+export function padsCount(specification: Specification, board: Board) {
+  const pads = specification.pads ?? [];
+  const isPadDone = (slip: Slip) => padDone(board, slip);
+  return {
+    done: filter(pads, isPadDone).length + board.filled.length,
+    total: pads.length + (specification.far ?? []).length,
+  };
 }
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+const whenMovesAboveTargetMoves = () => "warn" as const;
+const whenNearLimit = () => "bad" as const;
+const otherwiseTone = () => "default" as const;
+
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudLoaded, hudPads, hudMoves, hudInk, hudChecks, hudTrust } = labels;
-  const { crates, par, limit } = spec;
+  const { crates, targetMoves, limit } = specification;
   const { tally, board } = state;
-  const goal = spec.goal === "quay"
-    ? { label: hudLoaded, value: `${board.loaded.length}/${crates.length + (spec.shed ?? []).length}`, tone: "default" as const }
-    : (() => {
-        const c = padsCount(spec, board);
-        return { label: hudPads, value: `${c.done}/${c.total}`, tone: c.done === c.total ? ("good" as const) : ("default" as const) };
-      })();
+  const goal =
+    specification.goal === "quay"
+      ? {
+          label: hudLoaded,
+          value: `${board.loaded.length}/${crates.length + (specification.shed ?? []).length}`,
+          tone: "default" as const,
+        }
+      : (() => {
+          const padCounts = padsCount(specification, board);
+          return {
+            label: hudPads,
+            value: `${padCounts.done}/${padCounts.total}`,
+            tone: padCounts.done === padCounts.total ? ("good" as const) : ("default" as const),
+          };
+        })();
   return [
     goal,
-    { label: hudMoves, value: `${tally.moves}/${par}`, tone: match(tally)
-      .when(() => tally.moves > par, () => "warn" as const)
-      .when(() => tally.moves > limit - 10, () => "bad" as const)
-      .otherwise(() => "default" as const) },
-    { label: hudInk, value: `${tally.ink}/${spec.ink}`, tone: tally.ink > spec.ink ? "warn" : "default" },
-    { label: hudChecks, value: `${tally.checks}/${spec.checks}`, tone: tally.checks > spec.checks ? "warn" : "default" },
-    { label: hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
+    {
+      label: hudMoves,
+      value: `${tally.moves}/${targetMoves}`,
+      tone: match(tally)
+        .when(constant(tally.moves > targetMoves), whenMovesAboveTargetMoves)
+        .when(constant(tally.moves > limit - 10), whenNearLimit)
+        .otherwise(otherwiseTone),
+    },
+    {
+      label: hudInk,
+      value: `${tally.ink}/${specification.ink}`,
+      tone: tally.ink > specification.ink ? "warn" : "default",
+    },
+    {
+      label: hudChecks,
+      value: `${tally.checks}/${specification.checks}`,
+      tone: tally.checks > specification.checks ? "warn" : "default",
+    },
+    { label: hudTrust, value: `${state.trust}/${specification.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
   ];
 }

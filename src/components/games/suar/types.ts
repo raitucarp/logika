@@ -10,14 +10,14 @@ export type { Labels } from "./labels";
 export type Pair = [string, string];
 
 /** A boat that comes in during the night. */
-export interface BoatSpec {
+export interface BoatSpecification {
   /** The light it flashes: a signal of A, or for a reverse question the reply of B it asks about. */
   readonly signal: string;
   /** Koh Ahong's reverse question: "which signal is answered with this reply?" */
   readonly reverse?: boolean;
 }
 
-export interface Spec {
+export interface Specification {
   /** Title of the code book (or of the rule lamp) on the watch desk. */
   readonly title: string;
   /** The signals boats show (lantern colours): the set A (columns of the book). */
@@ -40,7 +40,7 @@ export interface Spec {
   readonly target?: Record<string, string>;
   /** Tonight every signal must get a reply: the book must be total. */
   readonly total?: boolean;
-  readonly boats: BoatSpec[];
+  readonly boats: BoatSpecification[];
   /** Channels between the boulders (2 or 3). */
   readonly lanes: number;
   /** Seconds a boat needs to sail up to the answer line, and between launches. */

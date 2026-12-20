@@ -1,122 +1,113 @@
 /** Turns parsed OpenLogic chapters plus the curated overlay into prerequisite clauses and a lane layout. */
-import { countBy, flatMap, fromPairs, groupBy, intersection, max, maxBy, memoize, min, omit, sortBy, toPairs, uniq, values } from "lodash-es";
+import { flatMap, fromPairs, groupBy, max, maxBy, memoize, min, omit, sortBy, toPairs, values } from "lodash-es";
+import { lanesOf, reduceClauses } from "./derive-helpers.mjs";
 
 const RANK = { wajib: 2, saran: 1 };
 
 /** `@group` stands for "any one of the group's members"; a plain id is a one-member clause. */
-const membersOf = (target, groups) =>
-  target.startsWith("@") ? groups[target.slice(1)].members : [target];
+const membersOf = (target, groups) => (target.startsWith("@") ? groups[target.slice(1)].members : [target]);
 
-const clauseKey = (c) => (c.group ? `@${c.group}` : c.any.join("|"));
+const clauseKey = (clause) => (clause.group ? `@${clause.group}` : clause.any.join("|"));
 
 /** Clauses that come straight from `\olref` counts: backward references, or heavy cross-part ones. */
-const refClauses = (ch, ctx) =>
-  toPairs(ctx.refs[ch.id] ?? {})
-    .map(([target, weight]) => [ctx.overlay.refAliases[ch.part]?.[target] ?? target, weight])
-    .filter(([t]) => ctx.chapters[t] && t !== ch.id)
-    .filter(([t, w]) => {
-      const backward = ctx.chapters[t].order < ch.order;
-      return backward || (w >= 2 && ctx.chapters[t].part !== ch.part);
-    })
-    .map(([t, w]) => ({
-      any: [t],
-      strength: w >= 2 && !ctx.optional.has(t) ? "wajib" : "saran",
-      via: "rujukan",
-      weight: w,
-    }));
+const refClauses = (cellHeight, context) => {
+  const resolveTargetAlias = ([target, weight]) => [
+    context.overlay.refAliases[cellHeight.part]?.[target] ?? target,
+    weight,
+  ];
+  const isOtherKnownChapter = ([target]) => context.chapters[target] && target !== cellHeight.id;
+  const isBackwardOrHeavyReference = ([target, weight]) => {
+    const backward = context.chapters[target].order < cellHeight.order;
+    return backward || (weight >= 2 && context.chapters[target].part !== cellHeight.part);
+  };
+  const createRefClause = ([target, weight]) => ({
+    any: [target],
+    strength: weight >= 2 && !context.optional.has(target) ? "wajib" : "saran",
+    via: "rujukan",
+    weight,
+  });
+  return toPairs(context.refs[cellHeight.id] ?? {})
+    .map(resolveTargetAlias)
+    .filter(isOtherKnownChapter)
+    .filter(isBackwardOrHeavyReference)
+    .map(createRefClause);
+};
 
-const curatedClauses = (ch, ctx) =>
-  (ctx.overlay.prereqs[ch.id] ?? []).map(([strength, target]) => ({
-    any: membersOf(target, ctx.overlay.groups),
+const curatedClauses = (cellHeight, context) => {
+  const createCuratedClause = ([strength, target]) => ({
+    any: membersOf(target, context.overlay.groups),
     ...(target.startsWith("@") ? { group: target.slice(1) } : {}),
     strength,
     via: "kurasi",
-  }));
+  });
+  return (context.overlay.prereqs[cellHeight.id] ?? []).map(createCuratedClause);
+};
+
+const readStrengthRank = (clause) => RANK[clause.strength];
+const isRujukan = (clause) => clause.via === "rujukan";
+const createMergeClause = (same) => {
+  const best = maxBy(same, readStrengthRank);
+  return { ...best, via: same.some(isRujukan) ? "rujukan" : "kurasi" };
+};
 
 /** One clause per target: the stronger strength wins, and a text reference outranks curation. */
-const mergeClauses = (clauses) =>
-  values(groupBy(clauses, clauseKey)).map((same) => {
-    const best = maxBy(same, (c) => RANK[c.strength]);
-    return { ...best, via: same.some((c) => c.via === "rujukan") ? "rujukan" : "kurasi" };
-  });
-
-/** Drops clauses already implied by the other required clauses, so the drawing keeps only direct links. */
-const reduceClauses = (byId) => {
-  const reach = memoize((id) => {
-    const direct = byId[id].filter((c) => c.strength === "wajib");
-    return uniq(flatMap(direct, (c) => [...c.any, ...clauseReach(c)]));
-  });
-  const clauseReach = (c) => intersection(...c.any.map((m) => [m, ...reach(m)]));
-  return fromPairs(
-    Object.keys(byId).map((id) => {
-      const required = byId[id].filter((c) => c.strength === "wajib");
-      const implied = (c) =>
-        c.any.length === 1 &&
-        required.some((other) => other !== c && clauseReach(other).includes(c.any[0]));
-      return [id, byId[id].filter((c) => !implied(c))];
-    })
-  );
-};
+const mergeClauses = (clauses) => values(groupBy(clauses, clauseKey)).map(createMergeClause);
 
 const assertAcyclic = (byId) => {
   const visit = (id, trail) => {
     if (trail.includes(id)) throw new Error(`Prerequisite cycle: ${[...trail, id].join(" → ")}`);
-    byId[id].forEach((c) => c.any.forEach((m) => visit(m, [...trail, id])));
+    const visitClauseMembers = (clause) => {
+      const visitMember = (member) => visit(member, [...trail, id]);
+      return clause.any.forEach(visitMember);
+    };
+    byId[id].forEach(visitClauseMembers);
   };
-  Object.keys(byId).forEach((id) => visit(id, []));
+  const startVisitAtChapter = (id) => visit(id, []);
+  Object.keys(byId).forEach(startVisitAtChapter);
 };
 
 /** Column = longest prerequisite chain; a choice clause counts its earliest member. */
 const layersOf = (byId) => {
-  const layer = memoize((id) =>
-    byId[id].length ? max(byId[id].map((c) => min(c.any.map(layer)) + 1)) : 0
-  );
-  return fromPairs(Object.keys(byId).map((id) => [id, layer(id)]));
+  const measureChapterLayer = (id) => {
+    const measureClauseLayer = (clause) => min(clause.any.map(layer)) + 1;
+    return byId[id].length ? max(byId[id].map(measureClauseLayer)) : 0;
+  };
+  const layer = memoize(measureChapterLayer);
+  const pairChapterWithLayer = (id) => [id, layer(id)];
+  return fromPairs(Object.keys(byId).map(pairChapterWithLayer));
 };
 
-/** One horizontal lane per part, in book order; chapters sharing a column inside a lane stack downward. */
-const lanesOf = (parts, layer) =>
-  parts.reduce(
-    (acc, part) => {
-      const stacks = groupBy(part.chapters, (id) => layer[id]);
-      const rows = fromPairs(
-        flatMap(values(stacks), (ids) => ids.map((id, i) => [id, acc.next + i]))
-      );
-      const height = max(values(countBy(part.chapters, (id) => layer[id])));
-      return {
-        next: acc.next + height,
-        lanes: [...acc.lanes, { part: part.id, row: acc.next, rows: height }],
-        rowOf: { ...acc.rowOf, ...rows },
-      };
-    },
-    { next: 0, lanes: [], rowOf: {} }
-  );
+const omitClauseWeight = (clause) => omit(clause, "weight");
+const accumulateReferenceCount = (total, targetWeights) => total + Object.keys(targetWeights).length;
 
 export function deriveCurriculum(parsed, overlay) {
   const excluded = new Set(overlay.excludedParts);
-  const parts = parsed.parts.filter((p) => !excluded.has(p.id));
-  const chapters = fromPairs(
-    flatMap(parts, "chapters").map((id) => [id, parsed.chapters[id]])
-  );
-  const ctx = { refs: parsed.refs, chapters, overlay, optional: new Set(overlay.optional) };
-  const merged = fromPairs(
-    values(chapters).map((ch) => [ch.id, mergeClauses([...refClauses(ch, ctx), ...curatedClauses(ch, ctx)])])
-  );
+  const isIncludedPart = (part) => !excluded.has(part.id);
+  const parts = parsed.parts.filter(isIncludedPart);
+  const createChapter = (id) => [id, parsed.chapters[id]];
+  const chapters = fromPairs(flatMap(parts, "chapters").map(createChapter));
+  const context = { refs: parsed.refs, chapters, overlay, optional: new Set(overlay.optional) };
+  const pairChapterWithClauses = (chapter) => [
+    chapter.id,
+    mergeClauses([...refClauses(chapter, context), ...curatedClauses(chapter, context)]),
+  ];
+  const merged = fromPairs(values(chapters).map(pairChapterWithClauses));
   assertAcyclic(merged);
   const clauses = reduceClauses(merged);
   const layer = layersOf(clauses);
   const { lanes, rowOf } = lanesOf(parts, layer);
-  const nodes = sortBy(values(chapters), "order").map((ch) => ({
-    id: ch.id,
-    part: ch.part,
-    name: overlay.names[ch.id] ?? ch.title,
-    title: ch.title,
-    optional: ctx.optional.has(ch.id),
-    col: layer[ch.id],
-    row: rowOf[ch.id],
-    prereqs: clauses[ch.id].map((clause) => omit(clause, "weight")),
-    sections: ch.sections,
-  }));
-  const parsedRefCount = values(parsed.refs).reduce((n, r) => n + Object.keys(r).length, 0);
+  const createNode = (chapter) => ({
+    id: chapter.id,
+    part: chapter.part,
+    name: overlay.names[chapter.id] ?? chapter.title,
+    title: chapter.title,
+    optional: context.optional.has(chapter.id),
+    column: layer[chapter.id],
+    row: rowOf[chapter.id],
+    prereqs: clauses[chapter.id].map(omitClauseWeight),
+    sections: chapter.sections,
+  });
+  const nodes = sortBy(values(chapters), "order").map(createNode);
+  const parsedRefCount = values(parsed.refs).reduce(accumulateReferenceCount, 0);
   return { lanes, nodes, parsedRefCount };
 }

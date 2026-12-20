@@ -4,11 +4,26 @@ import { match } from "ts-pattern";
 import { makeRisoMaterial, pickable } from "../engine";
 import type { GamePalette } from "../engine";
 import { PANEL, TEXT } from "./layout";
-import { deskRows, type Desk, type Grid } from "./plan";
-import { hasPair, repliesOf } from "./rules";
+import { deskRows } from "./plan";
+import { type Desk, type Grid } from "./plan-types";
+import { hasPair, repliesOf } from "./signal-table";
 import { label, retext } from "./sprites";
-import type { Labels, Pair, Spec } from "./types";
+import type { Labels, Pair, Specification } from "./types";
 import { addAll } from "@/lib/three-add";
+
+interface ListCellPartsInput {
+  cell: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>;
+  dot: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial>;
+  ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
+}
+
+interface Cell {
+  x: string;
+  y: string;
+  cell: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>;
+  dot: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial>;
+  ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
+}
 
 /**
  * The code book as Nurul draws it on the lamp-room wall: a column per
@@ -21,86 +36,102 @@ import { addAll } from "@/lib/three-add";
 
 export const cellKey = (x: string, y: string) => `${x}|${y}`;
 
-export function makeBook(spec: Spec, labels: Labels, palette: GamePalette, desk: Desk, grid: Grid) {
-  const { headW, colW, isStagger } = grid;
+const listCellParts = ({ cell, dot, ring }: ListCellPartsInput) => [cell, dot, ring];
+const createBlankCount = (signal: string): [string, string] => [signal, ""];
+
+export function makeBook(specification: Specification, labels: Labels, palette: GamePalette, desk: Desk, grid: Grid) {
+  const { headWidth, columnWidth, isStagger } = grid;
   const { ink, soga, gold, paper, nila, inkSoft, sage } = palette;
-  const { replies, signals } = spec;
+  const { replies, signals } = specification;
   const group = new THREE.Group();
   const rows = deskRows(desk);
-  const left = -grid.w / 2;
-  const xOf = (j: number) => left + headW + (j + 0.5) * colW;
-  const yOf = (index: number) => rows.gridTop - rows.headH - (index + 0.5) * PANEL.row;
-  const headY = (j: number) => rows.gridTop - rows.headH + PANEL.row / 2 + (isStagger && j % 2 === 1 ? PANEL.row * 0.7 : 0);
+  const left = -grid.width / 2;
+  const xOf = (index: number) => left + headWidth + (index + 0.5) * columnWidth;
+  const yOf = (index: number) => rows.gridTop - rows.headHeight - (index + 0.5) * PANEL.row;
+  const headY = (index: number) =>
+    rows.gridTop - rows.headHeight + PANEL.row / 2 + (isStagger && index % 2 === 1 ? PANEL.row * 0.7 : 0);
 
-  const cellGeo = new THREE.BoxGeometry(PANEL.cell, PANEL.cell, 0.04);
-  const dotGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.03, 18).rotateX(Math.PI / 2);
-  const ringGeo = new THREE.RingGeometry(0.15, 0.2, 28);
-  const mats = {
+  const cellGeometry = new THREE.BoxGeometry(PANEL.cell, PANEL.cell, 0.04);
+  const dotGeometry = new THREE.CylinderGeometry(0.1, 0.1, 0.03, 18).rotateX(Math.PI / 2);
+  const ringGeometry = new THREE.RingGeometry(0.15, 0.2, 28);
+  const materials = {
     cell: makeRisoMaterial({ color: "#d9c9a3", halftone: 0.2 }),
     hot: makeRisoMaterial({ color: "#f0c869", halftone: 0.2 }),
     ink: makeRisoMaterial({ color: ink, halftone: 0.1 }),
     bad: makeRisoMaterial({ color: soga, halftone: 0.1 }),
     ring: new THREE.MeshBasicMaterial({ color: gold, transparent: true, opacity: 0.95, depthWrite: false }),
   };
-
-  const replyHeads = map(replies, (reply, index) => {
-    const sprite = pickable(label(reply, { color: ink, background: paper, border: nila, size: TEXT.item }), { row: reply });
-    sprite.position.set(left + headW / 2, yOf(index), 0.1);
+  const createReplyHead = (reply: string, index: number) => {
+    const sprite = pickable(label(reply, { color: ink, background: paper, border: nila, size: TEXT.item }), {
+      row: reply,
+    });
+    sprite.position.set(left + headWidth / 2, yOf(index), 0.1);
     return sprite;
-  });
-  const colLook = (isBad: boolean) =>
-    isBad ? { color: paper, background: soga, border: ink, size: TEXT.item } : { color: ink, background: paper, border: nila, size: TEXT.item };
-  const signalHeads = map(signals, (signal, index) => {
-    const sprite = pickable(label(signal, colLook(false)), { col: signal });
+  };
+
+  const replyHeads = map(replies, createReplyHead);
+  const columnLook = (isBad: boolean) =>
+    isBad
+      ? { color: paper, background: soga, border: ink, size: TEXT.item }
+      : { color: ink, background: paper, border: nila, size: TEXT.item };
+  const createSignalHead = (signal: string, index: number) => {
+    const sprite = pickable(label(signal, columnLook(false)), { column: signal });
     sprite.position.set(xOf(index), headY(index), 0.1);
     return sprite;
-  });
-  const marks = map(signals, (signal, index) => {
-    const sprite = pickable(label(labels.statusNone, { color: inkSoft, size: TEXT.item }), { col: signal });
+  };
+  const signalHeads = map(signals, createSignalHead);
+  const createSprite = (signal: string, index: number) => {
+    const sprite = pickable(label(labels.statusNone, { color: inkSoft, size: TEXT.item }), { column: signal });
     sprite.position.set(xOf(index), rows.statusY, 0.1);
     return sprite;
-  });
-  const cells = flatMap(signals, (signal, index) =>
-    map(replies, (reply, replyIndex) => {
-      const cell = pickable(new THREE.Mesh(cellGeo, mats.cell), { cell: cellKey(signal, reply) });
+  };
+  const marks = map(signals, createSprite);
+  const createCell = (signal: string, index: number) => {
+    const createBookCell = (reply: string, replyIndex: number) => {
+      const cell = pickable(new THREE.Mesh(cellGeometry, materials.cell), { cell: cellKey(signal, reply) });
       cell.position.set(xOf(index), yOf(replyIndex), 0.05);
-      const dot = new THREE.Mesh(dotGeo, mats.ink);
+      const dot = new THREE.Mesh(dotGeometry, materials.ink);
       dot.position.set(xOf(index), yOf(replyIndex), 0.085);
-      const ring = new THREE.Mesh(ringGeo, mats.ring);
+      const ring = new THREE.Mesh(ringGeometry, materials.ring);
       ring.position.set(xOf(index), yOf(replyIndex), 0.1);
       ring.renderOrder = 6;
       return { x: signal, y: reply, cell, dot, ring };
-    })
-  );
-  addAll(group, ...replyHeads, ...signalHeads, ...marks, ...flatMap(cells, ({ cell, dot, ring }) => [cell, dot, ring]));
-  const shown = fromPairs(map(signals, (signal) => [signal, ""]));
+    };
+    return map(replies, createBookCell);
+  };
+  const cells = flatMap(signals, createCell);
+  addAll(group, ...replyHeads, ...signalHeads, ...marks, ...flatMap(cells, listCellParts));
+  const shown = fromPairs(map(signals, createBlankCount));
 
-  const markOf = (n: number) =>
-    match(n)
-      .with(0, () => ({ text: labels.statusNone, color: inkSoft }))
-      .with(1, () => ({ text: labels.statusOne, color: sage }))
-      .otherwise(() => ({ text: labels.statusMany, color: soga }));
-
-  /** Dots, struck columns, marks and gold rings follow the book and the log. */
-  const sync = (book: Pair[], lit: Pair[], hot: string | null) => {
-    forEach(cells, (cell) => {
-      const { dot, ring } = cell;
-      dot.visible = hasPair(book, [cell.x, cell.y]);
-      dot.material = repliesOf(book, cell.x).length > 1 ? mats.bad : mats.ink;
-      ring.visible = hasPair(lit, [cell.x, cell.y]);
-      cell.cell.material = hot === cellKey(cell.x, cell.y) ? mats.hot : mats.cell;
-    });
-    forEach(signals, (signal, index) => {
-      const n = repliesOf(book, signal).length;
-      if (shown[signal] === String(n)) return;
-      shown[signal] = String(n);
-      retext(signalHeads[index], signal, colLook(n > 1));
-      const mark = markOf(n);
-      retext(marks[index], mark.text, { color: mark.color, size: TEXT.item });
-    });
+  const markOf = (replyCount: number) => {
+    const whenZero = () => ({ text: labels.statusNone, color: inkSoft });
+    const whenOne = () => ({ text: labels.statusOne, color: sage });
+    const otherwiseManyReplies = () => ({ text: labels.statusMany, color: soga });
+    return match(replyCount).with(0, whenZero).with(1, whenOne).otherwise(otherwiseManyReplies);
   };
 
-  return { group, sync };
+  /** Dots, struck columns, marks and gold rings follow the book and the log. */
+  const synchronize = (book: Pair[], lit: Pair[], hot: string | null) => {
+    const refreshCell = (cell: Cell) => {
+      const { dot, ring } = cell;
+      dot.visible = hasPair(book, [cell.x, cell.y]);
+      dot.material = repliesOf(book, cell.x).length > 1 ? materials.bad : materials.ink;
+      ring.visible = hasPair(lit, [cell.x, cell.y]);
+      cell.cell.material = hot === cellKey(cell.x, cell.y) ? materials.hot : materials.cell;
+    };
+    forEach(cells, refreshCell);
+    const refreshSignalColumn = (signal: string, index: number) => {
+      const replies = repliesOf(book, signal).length;
+      if (shown[signal] === String(replies)) return;
+      shown[signal] = String(replies);
+      retext(signalHeads[index], signal, columnLook(replies > 1));
+      const mark = markOf(replies);
+      retext(marks[index], mark.text, { color: mark.color, size: TEXT.item });
+    };
+    forEach(signals, refreshSignalColumn);
+  };
+
+  return { group, synchronize };
 }
 
 export type Book = ReturnType<typeof makeBook>;

@@ -31,7 +31,8 @@ const cached = (kind, key) => caches.match(key, { cacheName: CACHES[kind].name }
 /** Drops the oldest entries (keys come back in insertion order) once a cache passes its limit. */
 const trim = async (cache, max) => {
   const keys = await cache.keys();
-  await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((key) => cache.delete(key)));
+  const deleteOldestEntry = (key) => cache.delete(key);
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map(deleteOldestEntry));
 };
 
 const store = async (kind, key, response) => {
@@ -41,43 +42,67 @@ const store = async (kind, key, response) => {
   await trim(cache, CACHES[kind].max);
 };
 
+const ignoreStoreFailure = () => {};
+
 /** Fetches, and keeps a copy once it arrives, without holding the page's response back. */
 const fromNetwork = (event, kind, key) => {
   const fetched = fetch(event.request);
-  event.waitUntil(fetched.then((response) => store(kind, key, response.clone())).catch(() => {}));
+  const storeResponse = (response) => store(kind, key, response.clone());
+  event.waitUntil(fetched.then(storeResponse).catch(ignoreStoreFailure));
   return fetched;
 };
 
+const answerCachedOrError = (hit) => hit || Response.error();
+
 const STRATEGIES = {
-  static: (event, kind, key) => cached(kind, key).then((hit) => hit || fromNetwork(event, kind, key)),
+  static: (event, kind, key) => {
+    const preferCachedCopy = (hit) => hit || fromNetwork(event, kind, key);
+    return cached(kind, key).then(preferCachedCopy);
+  },
   media: (event, kind, key) => {
     const fresh = fromNetwork(event, kind, key);
-    fresh.catch(() => {});
-    return cached(kind, key).then((hit) => hit || fresh);
+    fresh.catch(ignoreStoreFailure);
+    const preferCachedOverFresh = (hit) => hit || fresh;
+    return cached(kind, key).then(preferCachedOverFresh);
   },
-  pages: (event, kind, key) =>
-    fromNetwork(event, kind, key).catch(() => cached(kind, key).then((hit) => hit || Response.error())),
+  pages: (event, kind, key) => {
+    const fallBackToCache = () => cached(kind, key).then(answerCachedOrError);
+    return fromNetwork(event, kind, key).catch(fallBackToCache);
+  },
 };
 
-self.addEventListener("install", () => {
+const activateImmediately = () => {
   self.skipWaiting();
-});
+};
 
-self.addEventListener("activate", (event) => {
-  const current = new Set(Object.values(CACHES).map(({ name }) => name));
+self.addEventListener("install", activateImmediately);
+
+const readName = ({ name }) => name;
+const deleteName = (name) => caches.delete(name);
+const claimOpenPages = () => self.clients.claim();
+const cleanCachesOnActivate = (event) => {
+  const current = new Set(Object.values(CACHES).map(readName));
+  const deleteOutdatedCaches = (names) => {
+    const isOutdatedCache = (name) => !current.has(name);
+    return Promise.all(names.filter(isOutdatedCache).map(deleteName));
+  };
   event.waitUntil(
     caches
       .keys()
-      .then((names) => Promise.all(names.filter((name) => !current.has(name)).map((name) => caches.delete(name))))
-      .then(() => self.clients.claim())
+      .then(deleteOutdatedCaches)
+      .then(claimOpenPages)
   );
-});
+};
 
-self.addEventListener("fetch", (event) => {
+self.addEventListener("activate", cleanCachesOnActivate);
+
+const respondFromStrategy = (event) => {
   const { request } = event;
   const url = new URL(request.url);
   // Only plain GETs of this site; a ranged request answers with a part (206), which a cache cannot hold.
   if (request.method !== "GET" || url.origin !== self.location.origin || request.headers.has("range")) return;
   const kind = kindOf(url);
   event.respondWith(STRATEGIES[kind](event, kind, keyOf(url, kind)));
-});
+};
+
+self.addEventListener("fetch", respondFromStrategy);

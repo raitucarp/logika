@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { makeMarker } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { makeBoat, type Boat } from "./boat";
 import { makeDesk, type Desk } from "./desk";
 import type { Plan } from "./plan";
@@ -8,7 +8,7 @@ import { makePlaques, type Plaques } from "./plaques";
 import { buildScenery } from "./scenery";
 import { dropObject } from "./sprites";
 import { boatOf, cargoTexts, plaquesOf } from "./text";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 
 /**
  * Builds the beach for one level: the scenery, the boat of the current
@@ -29,8 +29,10 @@ interface LayerState {
   scenery: ReturnType<typeof buildScenery> | null;
 }
 
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
-  const { boats, steps } = spec;
+const dropLayerGroup = (group: THREE.Group | undefined) => group && dropObject(group);
+
+export function buildScene(stage: IsometricStage, specification: Specification, labels: Labels) {
+  const { boats, steps } = specification;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
@@ -72,7 +74,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
 
   const place = (plan: Plan) => {
-    [layer.boat?.group, layer.desk?.group, layer.scenery?.group].forEach((group) => group && dropObject(group));
+    [layer.boat?.group, layer.desk?.group, layer.scenery?.group].forEach(dropLayerGroup);
     Object.assign(layer, { plan, boat: null, boatIndex: -1 });
     layer.scenery = buildScenery(plan.scenery, palette);
     layer.desk = makeDesk(plan, palette);
@@ -90,7 +92,17 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     layer.plaques?.tick(deltaSeconds);
   };
 
-  return { site, hover, layer, palette, place, showStep, world, tick, boatOf: () => boatOf(spec, steps[layer.step] ?? steps[0]) };
+  return {
+    site,
+    hover,
+    layer,
+    palette,
+    place,
+    showStep,
+    world,
+    tick,
+    boatOf: () => boatOf(specification, steps[layer.step] ?? steps[0]),
+  };
 }
 
 export type Scene = ReturnType<typeof buildScene>;

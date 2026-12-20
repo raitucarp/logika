@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the equivalence-relation labs ("Kampung Sekerabat"). */
-export const eqv = {
+export const equivalence = {
   layout: cva("grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"),
   graphFrame: cva("space-y-2 rounded-2xl border border-line bg-canvas p-3"),
   graphSvg: cva("h-auto w-full select-none"),
@@ -36,14 +36,14 @@ export const eqv = {
   classGrid: cva("flex flex-wrap gap-2"),
   classChip: cva("rounded-xl border-[1.5px] px-3 py-1.5 text-xs sm:text-sm transition-all", {
     variants: {
-      dim: { true: "opacity-35", false: "opacity-100" },
+      dimension: { true: "opacity-35", false: "opacity-100" },
       pickable: { true: "cursor-pointer", false: "cursor-default" },
     },
-    defaultVariants: { dim: false, pickable: false },
+    defaultVariants: { dimension: false, pickable: false },
   }),
   slider: cva("w-full cursor-pointer accent-[var(--accent-primary)]"),
   sliderRow: cva("grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3"),
-  nValue: cva("font-mono-code text-lg font-bold text-primary"),
+  modulusValue: cva("font-mono-code text-lg font-bold text-primary"),
   binGrid: cva("grid gap-2"),
   bin: cva("flex min-h-[7rem] flex-col gap-1.5 rounded-2xl border-[1.5px] p-2"),
   binHead: cva("text-center text-xs font-bold uppercase tracking-wider"),

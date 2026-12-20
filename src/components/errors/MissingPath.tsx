@@ -4,7 +4,7 @@ import React, { useSyncExternalStore } from "react";
 import { countBy, flatMap, intersection, isEmpty, orderBy, sumBy, take, uniq, words } from "lodash-es";
 import { AppLink } from "@/components/ui/primitives";
 import { button } from "@/components/ui/recipes";
-import { errorScene as s } from "./ErrorScene.styles";
+import { errorScene as errorSceneStyles } from "./ErrorScene.styles";
 
 export interface PageHint {
   readonly title: string;
@@ -25,10 +25,16 @@ const ADDRESS_WORD = /[a-z0-9]+/g;
 const IMAGE_PATH_PREFIX = "/images/";
 const PATH_PLACEHOLDER = "…";
 
+const isLengthAboveMinTokenLength = ({ length }: string) => length >= MIN_TOKEN_LENGTH;
+
 const tokensOf = (path: string) => {
   const addressWords = words(path.toLowerCase(), ADDRESS_WORD);
-  return uniq(addressWords).filter(({ length }) => length >= MIN_TOKEN_LENGTH);
+  return uniq(addressWords).filter(isLengthAboveMinTokenLength);
 };
+
+const readKeys = ({ keys }: PageHint) => keys;
+const isScoreAboveZero = ({ score }: ScoredHint) => score > 0;
+const readHint = ({ hint }: ScoredHint) => hint;
 
 /**
  * Up to three pages sharing the most words with the missing address, each shared word weighted by how rare it
@@ -36,15 +42,15 @@ const tokensOf = (path: string) => {
  */
 const nearest = (path: string, hints: readonly PageHint[]): PageHint[] => {
   const tokens = tokensOf(path);
-  const pagesPerWord = countBy(flatMap(hints, ({ keys }) => keys));
+  const pagesPerWord = countBy(flatMap(hints, readKeys));
   const rarityOf = (sharedWord: string) => 1 / pagesPerWord[sharedWord];
   const scoreOf = (hint: PageHint): ScoredHint => {
     const sharedWords = intersection(tokens, hint.keys);
     return { hint, score: sumBy(sharedWords, rarityOf) };
   };
-  const matchingHints = hints.map(scoreOf).filter(({ score }) => score > 0);
+  const matchingHints = hints.map(scoreOf).filter(isScoreAboveZero);
   const rankedHints = orderBy(matchingHints, ["score"], ["desc"]);
-  return take(rankedHints, MAX_SUGGESTIONS).map(({ hint }) => hint);
+  return take(rankedHints, MAX_SUGGESTIONS).map(readHint);
 };
 
 const decode = (rawPath: string) => {
@@ -72,7 +78,7 @@ export function MissingFormula({ prefix, suffix }: MissingFormulaProps) {
   return (
     <>
       <span>{prefix}</span>
-      <span className={s.path()}>{quotedPath}</span>
+      <span className={errorSceneStyles.path()}>{quotedPath}</span>
       <span>{suffix}</span>
     </>
   );
@@ -94,15 +100,16 @@ export function NearestPages({ heading, hints }: NearestPagesProps) {
   const suggestions = suggestionsFor(missingPath, hints);
   if (isEmpty(suggestions)) return null;
   const suggestionClassName = button({ variant: "subtle", size: "sm" });
-  const suggestionLinks = suggestions.map(({ href, title }) => (
+  const renderSuggestionLink = ({ href, title }: PageHint) => (
     <AppLink key={href} href={href} className={suggestionClassName}>
       {title}
     </AppLink>
-  ));
+  );
+  const suggestionLinks = suggestions.map(renderSuggestionLink);
   return (
-    <div className={s.suggest()}>
-      <h2 className={s.suggestHeading()}>{heading}</h2>
-      <div className={s.suggestList()}>{suggestionLinks}</div>
+    <div className={errorSceneStyles.suggest()}>
+      <h2 className={errorSceneStyles.suggestHeading()}>{heading}</h2>
+      <div className={errorSceneStyles.suggestList()}>{suggestionLinks}</div>
     </div>
   );
 }

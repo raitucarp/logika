@@ -10,7 +10,7 @@ import { TreeTooltip } from "./TreeTooltip";
 import { nodeCentre } from "./geometry";
 import type { CurriculumModel } from "./useCurriculumModel";
 import type { useTreeCamera } from "./useTreeCamera";
-import { treeCanvas as s } from "./TreeCanvas.styles";
+import { treeCanvas as treeCanvasStyles } from "./TreeCanvas.styles";
 
 const { tree, inspector } = skilltreeCopy;
 /** One zoom button press changes the scale by this factor. */
@@ -59,18 +59,22 @@ interface ZoomButtonProps {
 }
 
 const ZoomButton = ({ label, Icon, onPress }: ZoomButtonProps) => (
-  <button type={BUTTON_TYPE} className={s.tool()} aria-label={label} onClick={onPress}>
+  <button type={BUTTON_TYPE} className={treeCanvasStyles.tool()} aria-label={label} onClick={onPress}>
     <Icon className={ICON_SIZES.md} />
   </button>
 );
 
+interface ZoomToolbarProps {
+  readonly api: CameraApi;
+}
+
 /** Zoom in, zoom out and show the whole tree. */
-export function ZoomToolbar({ api }: { readonly api: CameraApi }) {
+export function ZoomToolbar({ api }: ZoomToolbarProps) {
   const zoomIn = () => api.zoomBy(ZOOM_STEP);
   const zoomOut = () => api.zoomBy(1 / ZOOM_STEP);
   const resetView = () => api.reset();
   return (
-    <div {...KEEPS_MAP_STILL} className={s.toolbar()}>
+    <div {...KEEPS_MAP_STILL} className={treeCanvasStyles.toolbar()}>
       <ZoomButton label={tree.zoomInAria} Icon={PiPlusBold} onPress={zoomIn} />
       <ZoomButton label={tree.zoomOutAria} Icon={PiMinusBold} onPress={zoomOut} />
       <ZoomButton label={tree.resetAria} Icon={PiArrowsOutSimpleBold} onPress={resetView} />
@@ -90,8 +94,8 @@ export function DetailPanel({ panelRef, selectedId, model, onSelect }: DetailPan
   if (!selectedId) return null;
   const close = () => onSelect(null);
   return (
-    <aside ref={panelRef} {...KEEPS_MAP_STILL} className={s.panel()}>
-      <button type={BUTTON_TYPE} className={s.close()} aria-label={inspector.closeAria} onClick={close}>
+    <aside ref={panelRef} {...KEEPS_MAP_STILL} className={treeCanvasStyles.panel()}>
+      <button type={BUTTON_TYPE} className={treeCanvasStyles.close()} aria-label={inspector.closeAria} onClick={close}>
         <PiXBold className={ICON_SIZES.sm} />
       </button>
       <ChapterDetail id={selectedId} model={model} onSelect={onSelect} />

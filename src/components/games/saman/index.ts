@@ -5,11 +5,12 @@ import { createActions } from "./actions";
 import { createFlow } from "./flow";
 import { createInput } from "./input";
 import { createLayout } from "./layout";
-import { roundInfo } from "./round";
+import { roundInformation } from "./round";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification, RoundSpecification } from "./types";
+import type { Plan } from "./plan";
 
 /**
  * "Saf Penari Saman": a rhythm-and-formation game at a Saman performance in
@@ -22,33 +23,49 @@ import type { Labels, Spec } from "./types";
  * formation by a rule over ℕ and ask for its witnesses; walk-back rounds
  * call each mat and the one dancer on it must answer.
  */
-export const samanGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const samanGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
-  const infos = map(spec.rounds, (round, index) => roundInfo(spec, round, index));
-  const scene = buildScene(stage, spec, labels);
-  const state = createState(spec);
-  const view = createView(labels, scene, stage.palette, () => infos[state.round] ?? infos[0]);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, infos, emit, refresh, alive });
+  const describeRound = (round: RoundSpecification, index: number) => roundInformation(specification, round, index);
+  const information = map(specification.rounds, describeRound);
+  const scene = buildScene(stage, specification, labels);
+  const state = createState(specification);
+  const readRoundInformation = () => information[state.round] ?? information[0];
+  const view = createView(labels, scene, stage.palette, readRoundInformation);
+  const refresh = () => view.synchronize(state);
+  const flow = createFlow({
+    stage,
+    tween,
+    specification,
+    labels,
+    scene,
+    state,
+    roundInformation: information,
+    emit,
+    refresh,
+    alive,
+  });
   const actions = createActions(labels, state, flow, scene);
-  const input = createInput(stage, state, flow, actions, () => view.syncMarkers(state));
-  const layout = createLayout(stage, labels, infos, (plan) => {
+  const refreshMarkers = () => view.synchronizeMarkers(state);
+  const input = createInput(stage, state, flow, actions, refreshMarkers);
+  const applyPlan = (plan: Plan) => {
     scene.place(plan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, labels, information, applyPlan);
 
   flow.openRound(0);
   layout.fit(state.round);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advancePerformance = (deltaSeconds: number, elapsed: number) => {
     layout.fit(state.round);
     scene.tick(deltaSeconds, elapsed);
     flow.tickBeat(deltaSeconds);
     view.tick(deltaSeconds, state);
-  });
+  };
+
+  const stopTick = stage.onFrame(advancePerformance);
 
   return {
     dispose: () => {

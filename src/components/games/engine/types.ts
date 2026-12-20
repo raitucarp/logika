@@ -16,14 +16,14 @@ export interface GamePalette {
   readonly night: string;
 }
 
-export interface TileCoord {
+export interface TileCoordinate {
   readonly x: number;
   readonly z: number;
 }
 
 export type FrameCallback = (deltaSeconds: number, elapsedSeconds: number) => void;
 
-export interface IsoStage {
+export interface IsometricStage {
   readonly scene: THREE.Scene;
   readonly camera: THREE.OrthographicCamera;
   readonly renderer: THREE.WebGLRenderer;
@@ -34,13 +34,13 @@ export interface IsoStage {
   /** Frame subscription; returns an unsubscribe function. */
   readonly onFrame: (callback: FrameCallback) => () => void;
   /** Frame the board: world-space centre on the ground plane and half-height in world units. */
-  readonly setView: (center: TileCoord, halfHeight: number) => void;
+  readonly setView: (center: TileCoordinate, halfHeight: number) => void;
   /** First intersected object (walking up to the nearest ancestor with `userData.pick`). */
   readonly pick: (clientX: number, clientY: number, targets?: THREE.Object3D[]) => THREE.Object3D | null;
   /** Point on the ground plane (y = height) under the pointer. */
   readonly pickGround: (clientX: number, clientY: number, height?: number) => THREE.Vector3 | null;
   /** Integer tile under the pointer (tiles are centred on integer coordinates). */
-  readonly pickTile: (clientX: number, clientY: number) => TileCoord | null;
+  readonly pickTile: (clientX: number, clientY: number) => TileCoordinate | null;
   readonly clearRoot: () => void;
   readonly dispose: () => void;
 }
@@ -65,9 +65,9 @@ export type GameEvent =
   | { readonly type: "win"; readonly stars: 1 | 2 | 3; readonly note?: string }
   | { readonly type: "lose"; readonly reason: string };
 
-export interface GameContext<Spec, Labels> {
-  readonly stage: IsoStage;
-  readonly level: GameLevel<Spec>;
+export interface GameContext<Specification, Labels> {
+  readonly stage: IsometricStage;
+  readonly level: GameLevel<Specification>;
   /** Game-specific in-world wording from the game's JSON (`labels`). */
   readonly labels: Labels;
   readonly emit: (event: GameEvent) => void;
@@ -80,4 +80,10 @@ export interface GameSession {
   readonly onKey?: (key: string) => boolean | void;
 }
 
-export type GameModule<Spec, Labels> = (context: GameContext<Spec, Labels>) => GameSession;
+export type GameModule<Specification, Labels> = (context: GameContext<Specification, Labels>) => GameSession;
+
+/** One step back or forward, left or right. */
+export type StepDirection = -1 | 1;
+
+/** An action that only runs while the game accepts input; whatever it returns is ignored. */
+export type GuardedAction = () => unknown;

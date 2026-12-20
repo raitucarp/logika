@@ -2,10 +2,10 @@ import * as THREE from "three";
 import { compact, filter, map, range } from "lodash-es";
 import type { GamePalette } from "../engine";
 import { addAll } from "@/lib/three-add";
-import { GX, GZ, SIZE, type Plan, type Spot } from "./plan";
+import { gridX, GRID_Z, SIZE, type Plan, type Spot } from "./plan";
 import { label } from "./sprites";
-import { num } from "./text";
-import type { Labels, Spec } from "./types";
+import { number } from "./text";
+import type { Labels, Specification } from "./types";
 
 /**
  * The numbers along the edges of the window: leaves (daun) under the front
@@ -19,17 +19,22 @@ const put = (sprite: THREE.Sprite, at: Spot) => {
   return sprite;
 };
 
-export function buildAxes(spec: Spec, labels: Labels, plan: Plan, palette: GamePalette) {
+export function buildAxes(specification: Specification, labels: Labels, plan: Plan, palette: GamePalette) {
   const { inkSoft, ink, paper, nila, clay } = palette;
   const { every, front, left, leaves, water, ravine } = plan;
   const { axisLeaves, axisWater, ravineSign } = labels;
-  const [a0, a1] = spec.window.a;
-  const [b0, b1] = spec.window.b;
-  const small = { color: inkSoft, size: SIZE.axis * plan.k };
-  const sign = (text: string, border: string) => label(text, { color: ink, background: paper, border, size: SIZE.sign * plan.k });
-  const cols = filter(range(a0, a1 + 1), (a) => every === 1 || a % 2 === 0);
-  const daun = map(cols, (col) => put(label(num(col), small), { ...front, x: col * GX }));
-  const air = map(range(b0, b1 + 1), (b) => put(label(num(b), b === 0 ? { ...small, color: nila } : small), { ...left, z: -b * GZ }));
+  const [minimumLeaves, maximumLeaves] = specification.window.leaves;
+  const [minimumWater, maximumWater] = specification.window.water;
+  const small = { color: inkSoft, size: SIZE.axis * plan.textScale };
+  const sign = (text: string, border: string) =>
+    label(text, { color: ink, background: paper, border, size: SIZE.sign * plan.textScale });
+  const isLabeledColumn = (index: number) => every === 1 || index % 2 === 0;
+  const columns = filter(range(minimumLeaves, maximumLeaves + 1), isLabeledColumn);
+  const placeLeafLabel = (column: number) => put(label(number(column), small), { ...front, x: column * gridX });
+  const daun = map(columns, placeLeafLabel);
+  const placeWaterLabel = (index: number) =>
+    put(label(number(index), index === 0 ? { ...small, color: nila } : small), { ...left, z: -index * GRID_Z });
+  const air = map(range(minimumWater, maximumWater + 1), placeWaterLabel);
   const signs = compact([
     put(sign(axisLeaves, clay), leaves),
     put(sign(axisWater, nila), water),

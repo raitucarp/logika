@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the Cantor labs (guest lists of a Betawi kampung near Setu Babakan). */
-export const cnt = {
+export const count = {
   layout: cva("grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"),
   row: cva("flex flex-wrap items-center gap-2"),
   panel: cva("space-y-3"),
@@ -25,10 +25,10 @@ export const cnt = {
     {
       variants: {
         on: { true: "border-[#2f6f6a] bg-[#2f6f6a] text-white", false: "border-[#d8c3a0] bg-white text-transparent dark:border-[#5a4a33] dark:bg-[#1f1a12]" },
-        diag: { true: "ring-[3px] ring-[#ebc163]", false: "" },
+        diagonal: { true: "ring-[3px] ring-[#ebc163]", false: "" },
         differ: { true: "outline-2 outline-offset-2 outline-[#f06449] outline-dashed", false: "" },
       },
-      defaultVariants: { on: false, diag: false, differ: false },
+      defaultVariants: { on: false, diagonal: false, differ: false },
     }
   ),
   /** A cell of the list nobody holds, filled in house by house. */
@@ -63,7 +63,7 @@ export const cnt = {
   /** The counter 2ⁿ possible lists against n houses. */
   counter: cva("grid grid-cols-3 gap-2 text-center"),
   count: cva("rounded-xl border border-line bg-canvas px-2 py-2"),
-  countNum: cva("block font-mono-code text-lg font-bold", {
+  countNumber: cva("block font-mono-code text-lg font-bold", {
     variants: { tone: { ink: "text-ink", gold: "text-gold", warn: "text-primary" } },
     defaultVariants: { tone: "ink" },
   }),

@@ -9,11 +9,11 @@ import { formatPoints } from "@/lib/gamification";
 import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { cardFooter, coverImage, heading } from "@/components/ui/recipes";
-import { cn } from "@/lib/utils";
+import { joinClassNames } from "@/lib/class-names";
 import pagesCopy from "@/data/copy/pages.json";
 import type { TopicCard } from "@/data/topic-cards";
-import { FORMAT_CARD_OBJECT_POS, FORMAT_ICONS, getFormatCardImage } from "./format-card-meta";
-import { topicTocGrid as s } from "../TopicTocGrid.styles";
+import { FORMAT_CARD_OBJECT_POSITION, FORMAT_ICONS, getFormatCardImage } from "./format-card-meta";
+import { topicTableOfContentsGrid as otherTopicTableOfContentsGrid } from "../TopicTableOfContentsGrid.styles";
 
 const { pointsUnit, minutesUnit } = pagesCopy.topic;
 const CARD_HOVER = { y: -3 };
@@ -24,24 +24,34 @@ const INDEX_DIGITS = 2;
 const CLASS_NAMES = {
   formatIcon: "h-3.5 w-3.5 text-amber-300",
   title: heading({ level: "sm", className: "leading-snug" }),
-  footer: cn(cardFooter({ size: "sm" }), "text-[12px]"),
+  footer: joinClassNames(cardFooter({ size: "sm" }), "text-[12px]"),
   minutes: "text-ink-muted",
 } as const;
 
+interface DoneBadgeProps {
+  readonly isDone: boolean;
+}
+
 /** A tick on the picture once the format is done. */
-function DoneBadge({ isDone }: { readonly isDone: boolean }) {
+function DoneBadge({ isDone }: DoneBadgeProps) {
   if (!isDone) return null;
   return (
-    <div className={s.doneBadge()}>
+    <div className={otherTopicTableOfContentsGrid.doneBadge()}>
       <PiCheckCircleFill className={ICON_SIZES.md} />
     </div>
   );
 }
 
+interface OwnFormatLabelProps {
+  readonly ownCard?: TopicCard;
+  readonly formatTitle: string;
+}
+
 /** The topic's own name for the format (the kind of game, say), when it gives one. */
-function OwnFormatLabel({ ownCard, formatTitle }: { readonly ownCard?: TopicCard; readonly formatTitle: string }) {
+function OwnFormatLabel({ ownCard, formatTitle }: OwnFormatLabelProps) {
   if (!ownCard) return null;
-  return <span className={s.formatLabel()}>{ownCard.label ?? formatTitle}</span>;
+  const cardLabel = ownCard.label ?? formatTitle;
+  return <span className={otherTopicTableOfContentsGrid.formatLabel()}>{cardLabel}</span>;
 }
 
 export interface FormatCardProps {
@@ -58,13 +68,13 @@ function FormatCardMedia({ section, format, isDone }: Omit<FormatCardProps, "own
   const FormatIcon = FORMAT_ICONS[slug];
   const cardImage = getFormatCardImage(section, slug);
   const imageAlt = `${title} — ${section.title}`;
-  const imageClassName = coverImage({ className: FORMAT_CARD_OBJECT_POS[slug] ?? DEFAULT_OBJECT_POSITION });
+  const imageClassName = coverImage({ className: FORMAT_CARD_OBJECT_POSITION[slug] ?? DEFAULT_OBJECT_POSITION });
   const formatNumber = String(index).padStart(INDEX_DIGITS, "0");
   return (
-    <div className={s.media()}>
+    <div className={otherTopicTableOfContentsGrid.media()}>
       <img src={cardImage} alt={imageAlt} className={imageClassName} />
-      <div className={s.scrim()} />
-      <div className={s.indexBadge()}>
+      <div className={otherTopicTableOfContentsGrid.scrim()} />
+      <div className={otherTopicTableOfContentsGrid.indexBadge()}>
         <FormatIcon className={CLASS_NAMES.formatIcon} />
         <span>{formatNumber}</span>
       </div>
@@ -73,14 +83,16 @@ function FormatCardMedia({ section, format, isDone }: Omit<FormatCardProps, "own
   );
 }
 
+type FormatCardFooterProps = Pick<FormatCardProps, "section" | "format">;
+
 /** What the format is worth and how long it takes. */
-function FormatCardFooter({ section, format }: Pick<FormatCardProps, "section" | "format">) {
+function FormatCardFooter({ section, format }: FormatCardFooterProps) {
   const { slug, minutes } = format;
   const pointsLine = `+${formatPoints(section.id, slug)} ${pointsUnit}`;
   const minutesLine = `~${minutes} ${minutesUnit}`;
   return (
     <div className={CLASS_NAMES.footer}>
-      <span className={s.xp({ className: GAMIFIED })}>
+      <span className={otherTopicTableOfContentsGrid.xp({ className: GAMIFIED })}>
         <GiSparkles className={ICON_SIZES.xs} /> {pointsLine}
       </span>
       <span className={CLASS_NAMES.minutes}>{minutesLine}</span>
@@ -88,7 +100,9 @@ function FormatCardFooter({ section, format }: Pick<FormatCardProps, "section" |
   );
 }
 
-function FormatCardText({ format, ownCard }: Pick<FormatCardProps, "format" | "ownCard">) {
+type FormatCardTextProps = Pick<FormatCardProps, "format" | "ownCard">;
+
+function FormatCardText({ format, ownCard }: FormatCardTextProps) {
   const { title, description } = format;
   const shownTitle = ownCard?.title ?? title;
   const shownDescription = ownCard?.description ?? description;
@@ -96,7 +110,7 @@ function FormatCardText({ format, ownCard }: Pick<FormatCardProps, "format" | "o
     <div>
       <OwnFormatLabel ownCard={ownCard} formatTitle={title} />
       <h3 className={CLASS_NAMES.title}>{shownTitle}</h3>
-      <p className={s.description()}>{shownDescription}</p>
+      <p className={otherTopicTableOfContentsGrid.description()}>{shownDescription}</p>
     </div>
   );
 }
@@ -104,12 +118,12 @@ function FormatCardText({ format, ownCard }: Pick<FormatCardProps, "format" | "o
 /** One format on a topic's contents page: picture, number, title, and the points and minutes it takes. */
 export function FormatCard({ section, format, isDone, ownCard }: FormatCardProps) {
   const formatUrl = getSectionUrl(section, format.slug);
-  const cardClassName = s.card({ done: isDone, className: format.gradient });
+  const cardClassName = otherTopicTableOfContentsGrid.card({ done: isDone, className: format.gradient });
   return (
     <motion.div whileHover={CARD_HOVER} transition={CARD_SPRING}>
       <AppLink href={formatUrl} className={cardClassName}>
         <FormatCardMedia section={section} format={format} isDone={isDone} />
-        <div className={s.body()}>
+        <div className={otherTopicTableOfContentsGrid.body()}>
           <FormatCardText format={format} ownCard={ownCard} />
           <FormatCardFooter section={section} format={format} />
         </div>

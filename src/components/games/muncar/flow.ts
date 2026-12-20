@@ -1,17 +1,18 @@
 import { burst, floatText, shake } from "../engine";
-import type { GameEvent, IsoStage, Tweener } from "../engine";
+import type { GameEvent, IsometricStage, Tweener } from "../engine";
 import { solved } from "./board";
 import { starsFor } from "./checks";
-import { worldOf } from "./geo";
+import { worldOf } from "./geometry";
 import type { Scene } from "./scene";
 import { hudItems, type SessionState } from "./state";
 import { fill } from "./text";
-import type { Labels, Slip, Spec } from "./types";
+import type { Labels, Slip, Specification } from "./types";
+import type { ToastTone } from "../engine/types";
 
-export interface FlowDeps {
-  readonly stage: IsoStage;
+export interface FlowDependencies {
+  readonly stage: IsometricStage;
   readonly tween: Tweener;
-  readonly spec: Spec;
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly scene: Scene;
   readonly state: SessionState;
@@ -21,12 +22,12 @@ export interface FlowDeps {
 }
 
 /** Toasts, the HUD, Mbah Sumi's patience, the auction bell, and how a level ends. */
-export function createFlow(deps: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
+export function createFlow(dependencies: FlowDependencies) {
+  const { stage, tween, specification, labels, scene, state, emit, refresh, alive } = dependencies;
   const { palette } = stage;
-  const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
-  const sync = () => {
-    emit({ type: "hud", items: hudItems(spec, state, labels) });
+  const toast = (text: string, tone: ToastTone) => emit({ type: "toast", text, tone });
+  const synchronize = () => {
+    emit({ type: "hud", items: hudItems(specification, state, labels) });
     refresh();
   };
   const idle = () => !state.isBusy && !state.isDone;
@@ -35,7 +36,7 @@ export function createFlow(deps: FlowDeps) {
   const lose = async (reason: string) => {
     if (state.isDone) return;
     state.isDone = true;
-    sync();
+    synchronize();
     await tween.wait(1.8);
     if (alive()) emit({ type: "lose", reason });
   };
@@ -47,7 +48,7 @@ export function createFlow(deps: FlowDeps) {
     shake(stage, 0.1, 0.3);
     if (where) floatText(stage, at(where), labels.floatWrong, palette.soga);
     toast(why, "bad");
-    sync();
+    synchronize();
     if (state.trust <= 0) void lose(fill(labels.loseTrust, { why }));
   };
 
@@ -55,27 +56,35 @@ export function createFlow(deps: FlowDeps) {
 
   const win = async () => {
     state.isDone = true;
-    sync();
+    synchronize();
     await tween.wait(1.3);
     if (!alive()) return;
     const { tally } = state;
-    const note = fill(labels.winNote, { moves: tally.moves, par: spec.par, ink: tally.ink, need: spec.ink, mistakes: tally.mistakes, checks: tally.checks, free: spec.checks });
-    emit({ type: "win", stars: starsFor(spec, tally), note });
+    const note = fill(labels.winNote, {
+      moves: tally.moves,
+      par: specification.targetMoves,
+      ink: tally.ink,
+      need: specification.ink,
+      mistakes: tally.mistakes,
+      checks: tally.checks,
+      free: specification.checks,
+    });
+    emit({ type: "win", stars: starsFor(specification, tally), note });
   };
 
   /** After every counted action: the bell, then the win. */
   const settle = () => {
-    sync();
+    synchronize();
     if (state.isDone) return;
-    if (solved(spec, state.board)) return void win();
-    if (state.tally.moves > spec.limit) return void lose(labels.loseBell);
-    if (state.tally.moves >= spec.limit - 10 && !state.isBellWarned) {
+    if (solved(specification, state.board)) return void win();
+    if (state.tally.moves > specification.limit) return void lose(labels.loseBell);
+    if (state.tally.moves >= specification.limit - 10 && !state.isBellWarned) {
       state.isBellWarned = true;
-      toast(fill(labels.bellSoon, { left: spec.limit - state.tally.moves }), "info");
+      toast(fill(labels.bellSoon, { left: specification.limit - state.tally.moves }), "info");
     }
   };
 
-  return { toast, sync, idle, lose, mistake, celebrate, settle, at };
+  return { toast, synchronize, idle, lose, mistake, celebrate, settle, at };
 }
 
 export type Flow = ReturnType<typeof createFlow>;

@@ -1,5 +1,6 @@
 export * from "./schema/format-items";
 export * from "./schema/interactive-items";
+export * from "./schema/set-lab-configurations";
 export * from "./schema/topic-content";
 export * from "./schema/pairs-lab";
 export * from "./schema/russell-lab";
@@ -26,3 +27,4 @@ export * from "./schema/reduction-lab";
 export * from "./schema/cantor-lab";
 export * from "./schema/equinumerosity-lab";
 export * from "./schema/schroder-lab";
+export * from "./schema/schroder-lab-planner";

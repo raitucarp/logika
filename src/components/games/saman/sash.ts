@@ -15,7 +15,10 @@ export interface SashLook {
   readonly isBold: boolean;
 }
 
-const keyOf = ({ from, to, color, isBold }: SashLook) => `${from.toArray().map((v) => v.toFixed(2))}|${to.toArray().map((v) => v.toFixed(2))}|${color}|${isBold}`;
+const writeCoordinate = (coordinate: number) => coordinate.toFixed(2);
+
+const keyOf = ({ from, to, color, isBold }: SashLook) =>
+  `${from.toArray().map(writeCoordinate)}|${to.toArray().map(writeCoordinate)}|${color}|${isBold}`;
 
 function sashMesh(sashLook: SashLook) {
   const { from, to, isBold, color } = sashLook;

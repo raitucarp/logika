@@ -11,7 +11,7 @@ export const landingSection = {
     },
     compoundVariants: [{ withImage: true, reversed: true, className: "lg:order-2" }],
   }),
-  figureCol: cva("lg:col-span-5", {
+  figureColumn: cva("lg:col-span-5", {
     variants: { reversed: { true: "lg:order-1", false: "" } },
   }),
   analogyLabel: cva("mr-1.5 text-[10px] uppercase tracking-wider text-gold"),

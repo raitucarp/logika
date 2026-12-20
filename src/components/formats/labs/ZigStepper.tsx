@@ -23,7 +23,7 @@ const ZIG_STEPPER = {
 
 /** A labelled − value + counter for a row, a column or a tally number. */
 export function ZigStepper({ label, value, min = 0, max, onChange }: ZigStepperProps) {
-  const set = (v: number) => onChange(clamp(v, min, max));
+  const set = (nextValue: number) => onChange(clamp(nextValue, min, max));
   const decrease = () => set(value - 1);
   const increase = () => set(value + 1);
   return (

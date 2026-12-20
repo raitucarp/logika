@@ -1,9 +1,9 @@
 /** Wording for the property bench (Lab 2) of the "komposisi-fungsi" topic. */
 
-import type { ChnChainPreset } from "./chains-lab";
+import type { ChainChainPreset } from "./chains-lab";
 
 /** One of the source's problems as a rule on the bench. */
-export interface ChnTheoremCopy {
+export interface ChainTheoremCopy {
   statement: string;
   /** Shown when both hypotheses hold (the conclusion then follows). */
   active: string;
@@ -12,17 +12,17 @@ export interface ChnTheoremCopy {
   proof: string;
 }
 
-export interface ChnPropertyConfig {
+export interface ChainPropertyConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   presetsLabel: string;
-  presets: ChnChainPreset[];
+  presets: ChainChainPreset[];
   lampsLabel: string;
   /** Row heads (may hold `$…$`). */
-  fRow: string;
-  gRow: string;
-  gfRow: string;
+  firstFunctionRow: string;
+  secondFunctionRow: string;
+  compositeRow: string;
   injectiveName: string;
   surjectiveName: string;
   bijectiveName: string;
@@ -31,22 +31,22 @@ export interface ChnPropertyConfig {
   witnessLabel: string;
   injectiveHolds: string;
   /** Slots `{{x}}`, `{{x2}}`, `{{y}}`, `{{z}}`: f already merged x and x2. */
-  injectiveBreakAtF: string;
+  injectiveBreakAtFirst: string;
   /** Slots `{{x}}`, `{{x2}}`, `{{y}}`, `{{y2}}`, `{{z}}`: g merged f(x) and f(x2). */
-  injectiveBreakAtG: string;
+  injectiveBreakAtSecond: string;
   surjectiveHolds: string;
   /** Slot `{{z}}`: g never reaches z. */
-  surjectiveBreakAtG: string;
+  surjectiveBreakAtSecond: string;
   /** Slots `{{z}}`, `{{ys}}`: g reaches z only from members of B that f never reaches. */
-  surjectiveBreakAtF: string;
+  surjectiveBreakAtFirst: string;
   rulesLabel: string;
-  injectiveRule: ChnTheoremCopy;
-  surjectiveRule: ChnTheoremCopy;
-  bijectiveRule: ChnTheoremCopy;
+  injectiveRule: ChainTheoremCopy;
+  surjectiveRule: ChainTheoremCopy;
+  bijectiveRule: ChainTheoremCopy;
   /** g ∘ f injective although g is not. */
-  looseGNote: string;
+  looseSecondNote: string;
   /** g ∘ f surjective although f is not. */
-  looseFNote: string;
+  looseFirstNote: string;
   /** Both f and g bijective: the composite can be undone (may hold `$…$`). */
   inverseNote: string;
 }

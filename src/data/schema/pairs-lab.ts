@@ -1,5 +1,5 @@
 /** Wording + sample data for the bespoke labs of the "pasangan-dan-produk" topic. */
-export interface PairsLabPairConfig {
+export interface PairsLabPairConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -20,14 +20,14 @@ export interface PairsLabPairConfig {
   boxSecondLabel: string;
 }
 
-export interface PairsLabProductConfig {
+export interface PairsLabProductConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
-  universeA: string[];
-  universeB: string[];
-  setALabel: string;
-  setBLabel: string;
+  firstUniverse: string[];
+  secondUniverse: string[];
+  firstSetLabel: string;
+  secondSetLabel: string;
   rowPrefix: string;
   countLabel: string;
   emptyNote: string;
@@ -36,7 +36,7 @@ export interface PairsLabProductConfig {
   inspectPrefix: string;
 }
 
-export interface PairsLabCubeConfig {
+export interface PairsLabCubeConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -55,8 +55,8 @@ export interface PairsLabCubeConfig {
   moreSuffix: string;
 }
 
-export interface PairsLabConfig {
-  pair: PairsLabPairConfig;
-  product: PairsLabProductConfig;
-  cube: PairsLabCubeConfig;
+export interface PairsLabConfiguration {
+  pair: PairsLabPairConfiguration;
+  product: PairsLabProductConfiguration;
+  cube: PairsLabCubeConfiguration;
 }

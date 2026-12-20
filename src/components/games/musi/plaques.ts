@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { map } from "lodash-es";
+import { constant, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeBlock, pickable } from "../engine";
 import type { GamePalette } from "../engine";
@@ -7,6 +7,7 @@ import { SIZE, type Plan } from "./plan";
 import { hitBox, label } from "./sprites";
 import type { PlaqueItem } from "./text";
 import { addAll } from "@/lib/three-add";
+import type { TileCoordinate } from "../engine/types";
 
 /**
  * Wooden plaques on the kedai terrace: the levers of the shared panel (plain
@@ -22,25 +23,25 @@ interface PlaqueLife {
   look: PlaqueLook;
 }
 
-function makePlaque(item: PlaqueItem, at: { readonly x: number; readonly z: number }, plan: Plan, palette: GamePalette) {
+function makePlaque(item: PlaqueItem, at: TileCoordinate, plan: Plan, palette: GamePalette) {
   const { paper, ink, paperDeep, clay, gold, nila, inkSoft } = palette;
-  const { plaqueD } = plan;
+  const { plaqueDepth } = plan;
   const { id, tone, text } = item;
   const group = pickable(new THREE.Group(), { plaque: id });
   group.position.set(at.x, 0, at.z);
   const isQuestion = tone === "question";
   const sign = label(text, { color: isQuestion ? paper : ink, size: SIZE.plaque });
-  sign.scale.multiplyScalar(plan.k);
+  sign.scale.multiplyScalar(plan.textScale);
   const width = sign.scale.x + 0.3;
   const color = match(tone)
-    .with("lever", () => paperDeep)
-    .with("tool", () => clay)
-    .with("answer", () => gold)
-    .with("question", () => nila)
+    .with("lever", constant(paperDeep))
+    .with("tool", constant(clay))
+    .with("answer", constant(gold))
+    .with("question", constant(nila))
     .exhaustive();
-  const block = makeBlock(width, 0.16, plaqueD, { color, halftone: 0.3 }, 0.06);
+  const block = makeBlock(width, 0.16, plaqueDepth, { color, halftone: 0.3 }, 0.06);
   sign.position.y = 0.3;
-  addAll(group, block, sign, hitBox(width + 0.1, 0.3, plaqueD + 0.16));
+  addAll(group, block, sign, hitBox(width + 0.1, 0.3, plaqueDepth + 0.16));
   const life: PlaqueLife = { press: 9, look: "plain" };
   const material: THREE.MeshStandardMaterial = block.material;
   return {
@@ -63,11 +64,20 @@ function makePlaque(item: PlaqueItem, at: { readonly x: number; readonly z: numb
 
 export type Plaque = ReturnType<typeof makePlaque>;
 
-export function makePlaques(items: PlaqueItem[], spots: { readonly x: number; readonly z: number }[], plan: Plan, palette: GamePalette) {
+export function makePlaques(items: PlaqueItem[], spots: TileCoordinate[], plan: Plan, palette: GamePalette) {
   const group = new THREE.Group();
-  const plaques = map(items, (plaqueItem, index) => makePlaque(plaqueItem, spots[index] ?? { x: 0, z: 0 }, plan, palette));
+  const createPlaque = (plaqueItem: PlaqueItem, index: number) =>
+    makePlaque(plaqueItem, spots[index] ?? { x: 0, z: 0 }, plan, palette);
+  const plaques = map(items, createPlaque);
   addAll(group, ...map(plaques, "group"));
-  return { group, plaques, tick: (deltaSeconds: number) => plaques.forEach(({ tick }) => tick(deltaSeconds)) };
+  return {
+    group,
+    plaques,
+    tick: (deltaSeconds: number) => {
+      const tickPlaque = ({ tick }: Plaque) => tick(deltaSeconds);
+      return plaques.forEach(tickPlaque);
+    },
+  };
 }
 
 export type Plaques = ReturnType<typeof makePlaques>;

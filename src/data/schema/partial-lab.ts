@@ -1,13 +1,13 @@
 /** Wording + data for the bespoke labs of the "fungsi-parsial" topic (quest "Mercusuar Sandi Belitung"). */
 
-import type { PtlBeaconConfig } from "./partial-lab-beacon";
-import type { PtlReverseConfig } from "./partial-lab-reverse";
+import type { PartialFunctionBeaconConfiguration } from "./partial-lab-beacon";
+import type { PartialFunctionReverseConfiguration } from "./partial-lab-reverse";
 
-export type { PtlBeaconConfig } from "./partial-lab-beacon";
-export type { PtlReverseConfig, PtlStripConfig } from "./partial-lab-reverse";
+export type { PartialFunctionBeaconConfiguration } from "./partial-lab-beacon";
+export type { PartialFunctionReverseConfiguration, PartialFunctionStripConfiguration } from "./partial-lab-reverse";
 
 /** A member of A or B: a short symbol and its everyday name. */
-export interface PtlMember {
+export interface PartialFunctionMember {
   /** Short symbol used in the math, e.g. "p". */
   id: string;
   /** Everyday name shown beside the symbol, e.g. "putih". */
@@ -15,38 +15,38 @@ export interface PtlMember {
 }
 
 /** A light signal of a boat (a member of the daerah asal A): the colour of the lantern glass. */
-export interface PtlSignal extends PtlMember {
+export interface PartialFunctionSignal extends PartialFunctionMember {
   /** CSS / hex colour of the lantern glass, e.g. "#f2efe8". */
   color: string;
 }
 
 /** How the lighthouse lamp shows a reply: one long beam, three short blinks, a slow sweep, two slow blinks. */
-export type PtlPattern = "long" | "short3" | "sweep" | "slow2";
+export type PartialFunctionPattern = "long" | "short3" | "sweep" | "slow2";
 
 /** A reply of the lighthouse lamp (a member of the daerah kawan B) and the light pattern that says it. */
-export interface PtlReply extends PtlMember {
-  pattern: PtlPattern;
+export interface PartialFunctionReply extends PartialFunctionMember {
+  pattern: PartialFunctionPattern;
 }
 
 /** One line of the code book: signal `from` (in A) is answered by reply `to` (in B). */
-export interface PtlEntry {
+export interface PartialFunctionEntry {
   from: string;
   to: string;
 }
 
 /** A ready-made code book: a set of entries, one reply per signal or not. */
-export interface PtlBookPreset {
+export interface PartialFunctionBookPreset {
   id: string;
   label: string;
   /** Everyday description (may hold inline `$…$`). */
   note: string;
-  entries: PtlEntry[];
+  entries: PartialFunctionEntry[];
 }
 
 /** KaTeX letters of the running example. */
-export interface PtlNames {
+export interface PartialFunctionNames {
   /** The partial function, e.g. `f`. */
-  fn: string;
+  functionLetter: string;
   /** KaTeX of the partial-function arrow, e.g. `\\rightharpoonup`. */
   arrow: string;
   domain: string;
@@ -60,7 +60,7 @@ export interface PtlNames {
 }
 
 /** Captions shared by the chalk wall and the arrow diagram. */
-export interface PtlTableCopy {
+export interface PartialFunctionTableCopy {
   /** Small caption in the wall corner, e.g. "B ╲ A". */
   corner: string;
   /** Caption under the columns (the signals of A). */
@@ -78,12 +78,12 @@ export interface PtlTableCopy {
   clashMark: string;
 }
 
-export interface PtlBookConfig {
+export interface PartialFunctionBookConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   presetsLabel: string;
-  presets: PtlBookPreset[];
+  presets: PartialFunctionBookPreset[];
   customLabel: string;
   clearLabel: string;
   customNote: string;
@@ -104,17 +104,17 @@ export interface PtlBookConfig {
   verdictPartial: string;
   verdictBroken: string;
   /** Explains the highlighted dom f (may hold `$…$`). */
-  domNote: string;
+  domainNote: string;
   /** Shown when dom f is empty (the empty book). */
   emptyNote: string;
 }
 
-export interface PartialLabConfig {
-  signals: PtlSignal[];
-  replies: PtlReply[];
-  names: PtlNames;
-  table: PtlTableCopy;
-  book: PtlBookConfig;
-  reverse: PtlReverseConfig;
-  beacon: PtlBeaconConfig;
+export interface PartialLabConfiguration {
+  signals: PartialFunctionSignal[];
+  replies: PartialFunctionReply[];
+  names: PartialFunctionNames;
+  table: PartialFunctionTableCopy;
+  book: PartialFunctionBookConfiguration;
+  reverse: PartialFunctionReverseConfiguration;
+  beacon: PartialFunctionBeaconConfiguration;
 }

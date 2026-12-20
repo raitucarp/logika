@@ -2,51 +2,113 @@
 
 import { useMemo, useState } from "react";
 import { map, range } from "lodash-es";
-import type { RedBankConfig, RedNames } from "@/data/schema/reduction-lab";
-import { DIAG_ROW, type BankView } from "./red-bank-motion";
+import type { RedBankConfiguration, RedNames, RedSetRule } from "@/data/schema/reduction-lab";
+import { DIAGONAL_ROW, type BankView } from "./red-bank-motion";
 import { diagonalBits, patternOf, presetById } from "./red-math";
 
-interface BankState {
+export interface BankState {
   readonly list: string[];
   readonly recorded: number;
   readonly isDiagonalShown: boolean;
   readonly shot: { id: number; rows: number[] } | null;
   /** Volleys fired so far; never reset, so every new volley has a fresh id for the 3D stage. */
-  readonly seq: number;
+  readonly volleyCount: number;
   readonly picked: number | null;
 }
 
 /** The riverbank's state: Iman's list of sets, how many rows were fired and recorded, the diagonal, the last volley. */
-export function useRedBank(config: RedBankConfig, names: RedNames) {
-  const count = config.count;
-  const initial = (): BankState => ({
-    list: map(range(count), (i) => config.list[i]?.setId ?? names.sets[0]?.id ?? ""),
-    recorded: 0,
-    isDiagonalShown: false,
-    shot: null,
-    seq: 0,
-    picked: null,
-  });
+export function useRedBank(configuration: RedBankConfiguration, names: RedNames) {
+  const count = configuration.count;
+  const initial = (): BankState => {
+    const readInitialSetId = (index: number) => configuration.list[index]?.setId ?? names.sets[0]?.id ?? "";
+    return {
+      list: map(range(count), readInitialSetId),
+      recorded: 0,
+      isDiagonalShown: false,
+      shot: null,
+      volleyCount: 0,
+      picked: null,
+    };
+  };
   const [state, setState] = useState<BankState>(initial);
-  const presets = useMemo(() => map(state.list, (id) => presetById(names.sets, id)), [state.list, names.sets]);
+  const presets = useMemo(() => {
+    const findPreset = (id: string) => presetById(names.sets, id);
+    return map(state.list, findPreset);
+  }, [state.list, names.sets]);
   const rules = useMemo(() => map(presets, "rule"), [presets]);
-  const rows = useMemo(() => map(rules, (r) => patternOf(r, count)), [rules, count]);
-  const diagBits = useMemo(() => diagonalBits(rules), [rules]);
+  const rows = useMemo(() => {
+    const readPattern = (rule: RedSetRule) => patternOf(rule, count);
+    return map(rules, readPattern);
+  }, [rules, count]);
+  const otherDiagonalBits = useMemo(() => diagonalBits(rules), [rules]);
 
-  const volley = ({ seq }: BankState, rowsToPlay: number[]) => ({ seq: seq + 1, shot: { id: seq + 1, rows: rowsToPlay } });
-  const setRow = (k: number, id: string) =>
-    setState((s) => ({ ...s, list: map(s.list, (x, i) => (i === k ? id : x)), recorded: 0, isDiagonalShown: false, shot: null }));
-  const fireNext = () =>
-    setState((s) => (s.recorded >= count ? s : { ...s, recorded: s.recorded + 1, ...volley(s, [s.recorded]) }));
-  const fireAll = () =>
-    setState((s) => (s.recorded >= count ? s : { ...s, recorded: count, ...volley(s, range(s.recorded, count)) }));
-  const playDiag = () => setState((s) => (s.recorded < count ? s : { ...s, isDiagonalShown: true, ...volley(s, [DIAG_ROW]) }));
-  const pick = (n: number) => setState((s) => ({ ...s, picked: s.picked === n ? null : n }));
-  const reset = () => setState(({ seq }) => ({ ...initial(), seq }));
+  const volley = ({ volleyCount }: BankState, rowsToPlay: number[]) => ({
+    volleyCount: volleyCount + 1,
+    shot: { id: volleyCount + 1, rows: rowsToPlay },
+  });
+  const setRow = (rowIndex: number, id: string) => {
+    const replaceRowSet = (previous: BankState) => {
+      const chooseRowSetId = (x: string, index: number) => (index === rowIndex ? id : x);
+      return { ...previous, list: map(previous.list, chooseRowSetId), recorded: 0, isDiagonalShown: false, shot: null };
+    };
+    return setState(replaceRowSet);
+  };
+  const fireNext = () => {
+    const fireNextRow = (previous: BankState) =>
+      previous.recorded >= count
+        ? previous
+        : { ...previous, recorded: previous.recorded + 1, ...volley(previous, [previous.recorded]) };
+    return setState(fireNextRow);
+  };
+  const fireAll = () => {
+    const fireRemainingRows = (previous: BankState) =>
+      previous.recorded >= count
+        ? previous
+        : { ...previous, recorded: count, ...volley(previous, range(previous.recorded, count)) };
+    return setState(fireRemainingRows);
+  };
+  const playDiagonal = () => {
+    const fireDiagonalRow = (previous: BankState) =>
+      previous.recorded < count
+        ? previous
+        : { ...previous, isDiagonalShown: true, ...volley(previous, [DIAGONAL_ROW]) };
+    return setState(fireDiagonalRow);
+  };
+  const pick = (cannonNumber: number) => {
+    const updatePicked = (previous: BankState) => ({
+      ...previous,
+      picked: previous.picked === cannonNumber ? null : cannonNumber,
+    });
+    return setState(updatePicked);
+  };
+  const reset = () => {
+    const updateVolleyCount = ({ volleyCount }: BankState) => ({ ...initial(), volleyCount });
+    return setState(updateVolleyCount);
+  };
 
   const view: BankView = useMemo(
-    () => ({ recorded: state.recorded, isDiagonalShown: state.isDiagonalShown, shot: state.shot, rows, diagBits }),
-    [state.recorded, state.isDiagonalShown, state.shot, rows, diagBits]
+    () => ({
+      recorded: state.recorded,
+      isDiagonalShown: state.isDiagonalShown,
+      shot: state.shot,
+      rows,
+      diagonalBits: otherDiagonalBits,
+    }),
+    [state.recorded, state.isDiagonalShown, state.shot, rows, otherDiagonalBits]
   );
-  return { state, presets, rules, rows, diagBits, view, count, setRow, fireNext, fireAll, playDiag, pick, reset };
+  return {
+    state,
+    presets,
+    rules,
+    rows,
+    otherDiagonalBits,
+    view,
+    count,
+    setRow,
+    fireNext,
+    fireAll,
+    playDiagonal,
+    pick,
+    reset,
+  };
 }

@@ -9,20 +9,20 @@ export interface ThreeStageContext {
   readonly camera: THREE.PerspectiveCamera;
   readonly renderer: THREE.WebGLRenderer;
   readonly root: THREE.Group;
-  readonly domElement: HTMLCanvasElement;
+  readonly canvasElement: HTMLCanvasElement;
 }
 
 type Vector3Tuple = readonly [number, number, number];
 
 interface ThreeStageCanvasProps {
   readonly height?: number;
-  readonly fov?: number;
+  readonly fieldOfView?: number;
   readonly alpha?: boolean;
   readonly backgroundColor?: string;
   readonly cameraPosition?: Vector3Tuple;
   readonly lookAt?: Vector3Tuple;
   readonly className?: string;
-  readonly deps?: React.DependencyList;
+  readonly dependencies?: React.DependencyList;
   readonly onSetup: (stageContext: ThreeStageContext) => void | (() => void);
   readonly onFrame?: (stageContext: ThreeStageContext, elapsed: number) => void;
 }
@@ -36,70 +36,74 @@ const MAX_PIXEL_RATIO = 2;
 const FRAME_TICK = 0.016;
 const DEFAULT_CAMERA_POSITION: Vector3Tuple = [0, 2.0, 7.4];
 const ORIGIN: Vector3Tuple = [0, 0, 0];
-const NO_DEPS: React.DependencyList = [];
+const NO_DEPENDENCIES: React.DependencyList = [];
 
 /** Keeps the newest callback in a ref so the long-lived scene always calls the current one. */
 function useLatest<Callback>(callback: Callback) {
   const callbackRef = useRef(callback);
-  useEffect(() => {
+  const setCallbackRefCurrent = () => {
     callbackRef.current = callback;
-  }, [callback]);
+  };
+  useEffect(setCallbackRefCurrent, [callback]);
   return callbackRef;
 }
 
 export function ThreeStageCanvas({
   height = 300,
-  fov = 40,
+  fieldOfView = 40,
   alpha = false,
   backgroundColor = "#101724",
   cameraPosition = DEFAULT_CAMERA_POSITION,
   lookAt = ORIGIN,
   className = "w-full",
-  deps = NO_DEPS,
+  dependencies = NO_DEPENDENCIES,
   onSetup,
   onFrame,
 }: ThreeStageCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const setupRef = useLatest(onSetup);
   const frameRef = useLatest(onFrame);
-
-  useEffect(() => {
+  const startThreeStage = () => {
     const { current: container } = containerRef;
     if (!container) return;
 
-    const stageSizeOf = () => ({ width: Math.max(MIN_STAGE_WIDTH, container.clientWidth || FALLBACK_STAGE_WIDTH), height });
+    const stageSizeOf = () => ({
+      width: Math.max(MIN_STAGE_WIDTH, container.clientWidth || FALLBACK_STAGE_WIDTH),
+      height,
+    });
     const { width } = stageSizeOf();
 
     const scene = new THREE.Scene();
     const hasBackground = !alpha && Boolean(backgroundColor);
     if (hasBackground) scene.background = new THREE.Color(backgroundColor);
 
-    const camera = new THREE.PerspectiveCamera(fov, width / height, NEAR_PLANE, FAR_PLANE);
+    const camera = new THREE.PerspectiveCamera(fieldOfView, width / height, NEAR_PLANE, FAR_PLANE);
     camera.position.set(...cameraPosition);
     camera.lookAt(...lookAt);
 
     const rendererOptions = { antialias: true, alpha };
     const renderer = new THREE.WebGLRenderer(rendererOptions);
-    const { domElement } = renderer;
+    const { domElement: canvasElement } = renderer;
     const pixelRatio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
     renderer.setSize(width, height);
     renderer.setPixelRatio(pixelRatio);
-    domElement.style.cssText = `width:100%;height:${height}px;display:block;`;
+    canvasElement.style.cssText = `width:100%;height:${height}px;display:block;`;
     container.innerHTML = "";
-    container.appendChild(domElement);
+    container.appendChild(canvasElement);
 
     const root = new THREE.Group();
     scene.add(root);
-    const stageContext: ThreeStageContext = { scene, camera, renderer, root, domElement };
+    const stageContext: ThreeStageContext = { scene, camera, renderer, root, canvasElement };
 
     const userCleanup = setupRef.current(stageContext);
-
-    const resizeObserver = new ResizeObserver(() => {
+    const fitRendererToContainer = () => {
       const { width: nextWidth, height: nextHeight } = stageSizeOf();
       camera.aspect = nextWidth / nextHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(nextWidth, nextHeight);
-    });
+    };
+
+    const resizeObserver = new ResizeObserver(fitRendererToContainer);
     resizeObserver.observe(container);
 
     let animationFrameId = 0;
@@ -119,8 +123,10 @@ export function ThreeStageCanvas({
       disposeSceneResources(scene);
       renderer.dispose();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  };
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(startThreeStage, dependencies);
 
   const containerStyle = { height };
   return <div ref={containerRef} className={className} style={containerStyle} />;

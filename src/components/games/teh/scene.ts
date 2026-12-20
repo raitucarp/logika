@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { makeMarker } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { addAll } from "@/lib/three-add";
 import { buildAxes } from "./axes";
 import { buildBoard, type Board, type BoardText } from "./board";
@@ -12,7 +12,7 @@ import { buildScenery } from "./scenery";
 import { dropObject } from "./sprites";
 import { buildTags } from "./tags";
 import { buildTrolley } from "./trolley";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 
 /**
  * Builds the garden for one level: scenery, slopes and bushes, rails, the
@@ -30,15 +30,15 @@ interface LayerState {
   text: BoardText;
 }
 
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+export function buildScene(stage: IsometricStage, specification: Specification, labels: Labels) {
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
   addAll(root, site);
-  const garden = buildGarden(spec, palette);
-  const scenery = buildScenery(spec, palette);
-  const rails = buildRails(spec);
-  const lines = buildLines(spec, palette);
+  const garden = buildGarden(specification, palette);
+  const scenery = buildScenery(specification, palette);
+  const rails = buildRails(specification);
+  const lines = buildLines(specification, palette);
   const trolley = buildTrolley(palette);
   const tags = buildTags(palette);
   const hover = makeMarker(palette.ink, 0.46);
@@ -55,10 +55,10 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const place = (plan: Plan) => {
     if (layer.axes) dropObject(layer.axes);
     if (layer.board) dropObject(layer.board.group);
-    const axes = buildAxes(spec, labels, plan, palette);
+    const axes = buildAxes(specification, labels, plan, palette);
     const board = buildBoard(plan, layer.text, palette);
     addAll(site, axes, board.group);
-    tags.rescale(plan.k);
+    tags.rescale(plan.textScale);
     Object.assign(layer, { plan, axes, board });
   };
 

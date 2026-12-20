@@ -5,7 +5,7 @@ import type { GamePalette } from "../engine";
 import { sized } from "./signs";
 import { FACE, TEXT } from "./layout";
 import { hitMaterial } from "./tokens";
-import type { TileSpec } from "./types";
+import type { TileSpecification } from "./types";
 
 /**
  * Spoken-sentence pieces lying on the floor. Name tiles are round wooden
@@ -17,26 +17,32 @@ import type { TileSpec } from "./types";
 
 const LONTAR = "#e8d3a0";
 
-function plate(kind: TileSpec["kind"], palette: GamePalette) {
+function plate(kind: TileSpecification["kind"], palette: GamePalette) {
   const { soga, paper } = palette;
   if (kind === "name") {
-    const disc = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.1, 22), makeRisoMaterial({ color: "#c79a62", halftone: 0.4 })));
+    const disc = shadowed(
+      new THREE.Mesh(
+        new THREE.CylinderGeometry(0.34, 0.36, 0.1, 22),
+        makeRisoMaterial({ color: "#c79a62", halftone: 0.4 })
+      )
+    );
     disc.position.y = 0.05;
     return [disc];
   }
   const group = new THREE.Group();
   group.rotation.y = FACE;
   const bar = makeBlock(1.3, 0.1, 0.34, { color: soga, halftone: 0.35 }, 0.05);
-  const notches = [-0.48, 0.48].map((x) => {
+  const createNotch = (x: number) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.2), makeRisoMaterial({ color: paper }));
     mesh.position.set(x, 0.11, 0);
     return mesh;
-  });
+  };
+  const notches = [-0.48, 0.48].map(createNotch);
   group.add(bar, ...notches);
   return [group];
 }
 
-export function makeTile(tile: TileSpec, palette: GamePalette) {
+export function makeTile(tile: TileSpecification, palette: GamePalette) {
   const { paper, ink, soga } = palette;
   const { id, kind } = tile;
   const group = pickable(new THREE.Group(), { tile: id });
@@ -58,7 +64,7 @@ export function makeTile(tile: TileSpec, palette: GamePalette) {
 }
 
 export function makeSlots(palette: GamePalette) {
-  return map([0, 1, 2], (index) => {
+  const createGroup = (index: number) => {
     const group = pickable(new THREE.Group(), { slot: index });
     const leaf = makeBlock(1.8, 0.04, 0.7, { color: LONTAR, halftone: 0.35 }, 0.05);
     leaf.rotation.y = FACE;
@@ -71,12 +77,15 @@ export function makeSlots(palette: GamePalette) {
     hit.position.y = 0.05;
     group.add(edge, leaf, hit);
     return group;
-  });
+  };
+  return map([0, 1, 2], createGroup);
 }
 
 /** Tile views in spec order; `home` (where an unused tile lies) is set by the layout. */
-export function buildTiles(tiles: TileSpec[], palette: GamePalette) {
-  return new Map(map(tiles, (tile) => [tile.id, { group: makeTile(tile, palette), home: new THREE.Vector3() }] as const));
+export function buildTiles(tiles: TileSpecification[], palette: GamePalette) {
+  const createTileEntry = (tile: TileSpecification) =>
+    [tile.id, { group: makeTile(tile, palette), home: new THREE.Vector3() }] as const;
+  return new Map(map(tiles, createTileEntry));
 }
 
 export type TileViews = ReturnType<typeof buildTiles>;

@@ -8,17 +8,17 @@ import type { TextSpriteOptions } from "../engine/text-sprite";
  * screen (counter-clockwise) to lie along a row or column of the loom.
  */
 
-const FONT_PX = 64;
+const FONT_PIXELS = 64;
 const HEIGHT = 74;
 const PAD = 14;
 
-export function tightSprite(text: string, opts: TextSpriteOptions, tilt = 0) {
-  const { background, border, color } = opts;
-  const size = opts.size ?? 0.42;
-  const font = `700 ${FONT_PX}px ${opts.font ?? "'Plus Jakarta Sans', system-ui, sans-serif"}`;
+export function tightSprite(text: string, options: TextSpriteOptions, tilt = 0) {
+  const { background, border, color } = options;
+  const size = options.size ?? 0.42;
+  const font = `700 ${FONT_PIXELS}px ${options.font ?? "'Plus Jakarta Sans', system-ui, sans-serif"}`;
   const measure = document.createElement("canvas").getContext("2d");
   if (measure) measure.font = font;
-  const textWidth = measure ? measure.measureText(text).width : FONT_PX * text.length * 0.6;
+  const textWidth = measure ? measure.measureText(text).width : FONT_PIXELS * text.length * 0.6;
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil(textWidth + 2 * PAD);
   canvas.height = HEIGHT;

@@ -1,6 +1,6 @@
 import React from "react";
 import { map, range, round } from "lodash-es";
-import { clanHue, clanShape, markPath } from "@/components/formats/labs/pal-clans";
+import { clanHue, clanShape, markPath } from "@/components/formats/labs/pairing-alternative-clans";
 import { INK, NO_OUTLINE, washOf } from "./inks";
 
 const WOOD = washOf(INK.gold, 16);
@@ -21,37 +21,47 @@ const POST_X0 = 9;
 
 const POST_PITCH = 6;
 
-export const sx = (s: number) => round(X0 + (s - 1) * PITCH + PITCH / 2, 2);
+export const screenX = (seat: number) => round(X0 + (seat - 1) * PITCH + PITCH / 2, 2);
 
-export const px = (k: number) => round(POST_X0 + (k - 1) * POST_PITCH, 2);
+export const pixels = (postNumber: number) => round(POST_X0 + (postNumber - 1) * POST_PITCH, 2);
 
-const NUM_LABEL = { textAnchor: "middle", fontWeight: "bold", stroke: NO_OUTLINE } as const;
+const NUMBER_LABEL = { textAnchor: "middle", fontWeight: "bold", stroke: NO_OUTLINE } as const;
 
-export function Num({
-  x,
-  y,
-  v,
-  color = INK.soft,
-  size = 3.4,
-}: {
+interface NumberProps {
   readonly x: number;
   readonly y: number;
-  readonly v: number | string;
+  readonly content: number | string;
   readonly color?: string;
   readonly size?: number;
-}) {
+}
+
+export function Number({ x, y, content, color = INK.soft, size = 3.4 }: NumberProps) {
   return (
-    <text x={x} y={y} {...NUM_LABEL} fontSize={size} fill={color}>
-      {v}
+    <text x={x} y={y} {...NUMBER_LABEL} fontSize={size} fill={color}>
+      {content}
     </text>
   );
 }
 
 const MARK_STAMP = { fillRule: "evenodd", stroke: INK.soft, strokeWidth: "0.4" } as const;
 
-export function Mark({ x, y, n, r = 2.2 }: { readonly x: number; readonly y: number; readonly n: number; readonly r?: number }) {
+interface MarkProps {
+  readonly x: number;
+  readonly y: number;
+  readonly clanIndex: number;
+  readonly radius?: number;
+}
+
+export function Mark({ x, y, clanIndex, radius = 2.2 }: MarkProps) {
   const stampTransform = `translate(${x} ${y})`;
-  return <path d={markPath(clanShape(n), r)} transform={stampTransform} fill={clanHue(n)} {...MARK_STAMP} />;
+  return (
+    <path
+      d={markPath(clanShape(clanIndex), radius)}
+      transform={stampTransform}
+      fill={clanHue(clanIndex)}
+      {...MARK_STAMP}
+    />
+  );
 }
 
 const HULL = {
@@ -71,7 +81,7 @@ const HULL = {
 export function Hull() {
   const right = X0 + SEATS * PITCH;
   const hullPath = `M${X0 - 9} ${HULL_Y} Q${X0} ${HULL_Y - 7} ${X0 + 4} ${HULL_Y - 6} H${right - 4} Q${right} ${HULL_Y - 7} ${right + 7} ${HULL_Y} Q${right} ${HULL_Y + 7} ${right - 4} ${HULL_Y + 6} H${X0 + 4} Q${X0} ${HULL_Y + 7} ${X0 - 9} ${HULL_Y} Z`;
-  const drumCx = right + 1;
+  const drumCenterX = right + 1;
   return (
     <>
       <rect {...HULL.river} />
@@ -79,7 +89,7 @@ export function Hull() {
       <path {...HULL.prow} />
       <circle {...HULL.bowHead} />
       <path {...HULL.bowBody} />
-      <ellipse cx={drumCx} {...HULL.drum} />
+      <ellipse cx={drumCenterX} {...HULL.drum} />
     </>
   );
 }
@@ -89,16 +99,18 @@ const THWARTS = {
   seatNumber: { y: HULL_Y + 11 },
 } as const;
 
+const renderThwart = (seat: number) => {
+  const thwartPath = `M${screenX(seat)} ${HULL_Y - 4.5} V${HULL_Y + 4.5}`;
+  return (
+    <g key={seat}>
+      <path d={thwartPath} {...THWARTS.thwart} />
+      <Number x={screenX(seat)} {...THWARTS.seatNumber} content={seat} />
+    </g>
+  );
+};
+
 /** Sixteen thwarts across the hull, numbered from the bow. */
 export function Thwarts() {
-  const thwarts = map(range(1, SEATS + 1), (s) => {
-    const thwartPath = `M${sx(s)} ${HULL_Y - 4.5} V${HULL_Y + 4.5}`;
-    return (
-      <g key={s}>
-        <path d={thwartPath} {...THWARTS.thwart} />
-        <Num x={sx(s)} {...THWARTS.seatNumber} v={s} />
-      </g>
-    );
-  });
+  const thwarts = map(range(1, SEATS + 1), renderThwart);
   return <>{thwarts}</>;
 }

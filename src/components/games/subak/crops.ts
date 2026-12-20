@@ -31,49 +31,68 @@ export function createCropFactory(palette: GamePalette) {
     stone: makeRisoMaterial({ color: "#c98a5e", halftone: 0.4 }),
     roof: makeRisoMaterial({ color: inkSoft, halftone: 0.45 }),
   };
-  const piece = (otherGeometry: THREE.BufferGeometry, otherMaterial: THREE.Material, x: number, y: number, z: number) => {
+  const piece = (
+    otherGeometry: THREE.BufferGeometry,
+    otherMaterial: THREE.Material,
+    x: number,
+    y: number,
+    z: number
+  ) => {
     const mesh = new THREE.Mesh(otherGeometry, otherMaterial);
     mesh.position.set(x, y, z);
     return mesh;
   };
 
-  const build = (kind: CropKind) =>
-    match(kind)
-      .with("padi", () =>
-        times(5, (index) => {
-          const angle = (index / 5) * Math.PI * 2;
-          const tuft = piece(geometry.tuft, index % 2 ? material.rice : material.leaf, Math.cos(angle) * 0.22, 0.17, Math.sin(angle) * 0.22);
-          tuft.rotation.set(Math.sin(angle) * 0.25, 0, -Math.cos(angle) * 0.25);
-          return tuft;
-        })
-      )
-      .with("jagung", () => [
-        piece(geometry.stalk, material.leaf, -0.12, 0.25, 0.06),
-        piece(geometry.tassel, material.corn, -0.12, 0.56, 0.06),
-        piece(geometry.stalk, material.leaf, 0.13, 0.25, -0.08),
-        piece(geometry.tassel, material.corn, 0.13, 0.56, -0.08),
-      ])
-      .with("kacang", () => [
-        piece(geometry.mound, material.dark, -0.15, 0.08, 0.1),
-        piece(geometry.mound, material.leaf, 0.14, 0.08, 0.12),
-        piece(geometry.mound, material.dark, 0, 0.09, -0.15),
-      ])
-      .with("cabai", () => [
-        piece(geometry.bush, material.leaf, 0, 0.16, 0),
-        ...times(3, (index) => {
-          const angle = (index / 3) * Math.PI * 2 + 0.4;
-          const chili = piece(geometry.chili, material.red, Math.cos(angle) * 0.16, 0.13, Math.sin(angle) * 0.16);
-          chili.rotation.x = Math.PI;
-          return chili;
-        }),
-      ])
-      .with("pura", () => [
-        piece(geometry.pier, material.stone, -0.17, 0.21, 0),
-        piece(geometry.crown, material.roof, -0.17, 0.53, 0),
-        piece(geometry.pier, material.stone, 0.17, 0.21, 0),
-        piece(geometry.crown, material.roof, 0.17, 0.53, 0),
-      ])
+  const build = (kind: CropKind) => {
+    const whenPadi = () => {
+      const createTuft = (index: number) => {
+        const angle = (index / 5) * Math.PI * 2;
+        const tuft = piece(
+          geometry.tuft,
+          index % 2 ? material.rice : material.leaf,
+          Math.cos(angle) * 0.22,
+          0.17,
+          Math.sin(angle) * 0.22
+        );
+        tuft.rotation.set(Math.sin(angle) * 0.25, 0, -Math.cos(angle) * 0.25);
+        return tuft;
+      };
+      return times(5, createTuft);
+    };
+    const whenJagung = () => [
+      piece(geometry.stalk, material.leaf, -0.12, 0.25, 0.06),
+      piece(geometry.tassel, material.corn, -0.12, 0.56, 0.06),
+      piece(geometry.stalk, material.leaf, 0.13, 0.25, -0.08),
+      piece(geometry.tassel, material.corn, 0.13, 0.56, -0.08),
+    ];
+    const whenKacang = () => [
+      piece(geometry.mound, material.dark, -0.15, 0.08, 0.1),
+      piece(geometry.mound, material.leaf, 0.14, 0.08, 0.12),
+      piece(geometry.mound, material.dark, 0, 0.09, -0.15),
+    ];
+    const whenCabai = () => {
+      const createChili = (index: number) => {
+        const angle = (index / 3) * Math.PI * 2 + 0.4;
+        const chili = piece(geometry.chili, material.red, Math.cos(angle) * 0.16, 0.13, Math.sin(angle) * 0.16);
+        chili.rotation.x = Math.PI;
+        return chili;
+      };
+      return [piece(geometry.bush, material.leaf, 0, 0.16, 0), ...times(3, createChili)];
+    };
+    const whenPura = () => [
+      piece(geometry.pier, material.stone, -0.17, 0.21, 0),
+      piece(geometry.crown, material.roof, -0.17, 0.53, 0),
+      piece(geometry.pier, material.stone, 0.17, 0.21, 0),
+      piece(geometry.crown, material.roof, 0.17, 0.53, 0),
+    ];
+    return match(kind)
+      .with("padi", whenPadi)
+      .with("jagung", whenJagung)
+      .with("kacang", whenKacang)
+      .with("cabai", whenCabai)
+      .with("pura", whenPura)
       .exhaustive();
+  };
 
   return (kind: CropKind) => {
     const group = new THREE.Group();

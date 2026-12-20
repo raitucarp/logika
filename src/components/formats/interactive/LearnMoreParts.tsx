@@ -1,10 +1,20 @@
-import React from "react";
 import type { LearnMoreBlock, SourceExcerptItem } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 import { surface, text } from "@/components/ui/recipes";
-import { learnMore as s } from "./LearnMoreFormat.styles";
+import { learnMore as learnMoreStyles } from "./LearnMoreFormat.styles";
+import type {
+  BlockFormulaProps,
+  BlockTagProps,
+  BlockTitleProps,
+  ExcerptPieceProps,
+  ExcerptTextProps,
+  FormulaTone,
+  LearnBlockProps,
+  SourceExcerptProps,
+  SourceExcerptsProps,
+} from "./learn-more-parts-types";
 
 const ui = formatsUi.learnMore;
 const badges: Record<string, string> = ui.badges;
@@ -23,36 +33,36 @@ const INLINE_MATH = /(\$[^$]+\$)/g;
 /** Kinds that carry the highlighted badge: the definitions and propositions. */
 const HIGHLIGHTED_KINDS: readonly LearnMoreBlock["kind"][] = ["defn", "prop"];
 
-function ExcerptPiece({ piece }: { readonly piece: string }) {
+function ExcerptPiece({ piece }: ExcerptPieceProps) {
   const isInlineMath = piece.startsWith("$") && piece.endsWith("$");
   const pieceTex = piece.slice(1, -1);
   if (isInlineMath) return <MathTex tex={pieceTex} />;
   return <RichMathText text={piece} />;
 }
 
+const renderPiece = (piece: string, index: number) => <ExcerptPiece key={index} piece={piece} />;
+
 /** Prose whose `$…$` spans are typeset as math and the rest as rich text. */
-export function ExcerptText({ text: excerpt }: { readonly text: string }) {
-  const pieces = excerpt.split(INLINE_MATH).map((piece, idx) => <ExcerptPiece key={idx} piece={piece} />);
+export function ExcerptText({ text: excerpt }: ExcerptTextProps) {
+  const pieces = excerpt.split(INLINE_MATH).map(renderPiece);
   return <>{pieces}</>;
 }
-
-type FormulaTone = "compact" | "surface";
 const EXCERPT_FORMULA_TONE: FormulaTone = "compact";
 const PARAGRAPH_FORMULA_TONE: FormulaTone = "surface";
 /** A block's formula stands on a line of its own. */
 const IS_DISPLAY_FORMULA = true;
 
 /** A displayed formula under a block, when it has one. */
-function BlockFormula({ formula, tone }: { readonly formula?: string; readonly tone?: FormulaTone }) {
+function BlockFormula({ formula, tone }: BlockFormulaProps) {
   if (!formula) return null;
   return (
-    <div className={s.formula({ tone })}>
+    <div className={learnMoreStyles.formula({ tone })}>
       <MathTex tex={formula} display={IS_DISPLAY_FORMULA} />
     </div>
   );
 }
 
-function SourceExcerpt({ excerpt: { heading, text: excerptText, formula } }: { readonly excerpt: SourceExcerptItem }) {
+function SourceExcerpt({ excerpt: { heading, text: excerptText, formula } }: SourceExcerptProps) {
   return (
     <div className={CLASS_NAMES.excerpt}>
       <h3 className={CLASS_NAMES.excerptTitle}>{heading}</h3>
@@ -65,19 +75,22 @@ function SourceExcerpt({ excerpt: { heading, text: excerptText, formula } }: { r
 }
 
 /** The excerpts from the source text, shown only when the reader asks for them. */
-export function SourceExcerpts({ excerpts, isShown }: { readonly excerpts: readonly SourceExcerptItem[]; readonly isShown: boolean }) {
+export function SourceExcerpts({ excerpts, isShown }: SourceExcerptsProps) {
   if (!isShown || excerpts.length === 0) return null;
-  const excerptCards = excerpts.map((excerpt, idx) => <SourceExcerpt key={idx} excerpt={excerpt} />);
+  const renderExcerptCard = (excerpt: SourceExcerptItem, index: number) => (
+    <SourceExcerpt key={index} excerpt={excerpt} />
+  );
+  const excerptCards = excerpts.map(renderExcerptCard);
   return (
     <section className={CLASS_NAMES.excerpts}>
-      <h2 className={s.sourceTitle()}>{ui.sourceSectionTitle}</h2>
+      <h2 className={learnMoreStyles.sourceTitle()}>{ui.sourceSectionTitle}</h2>
       {excerptCards}
     </section>
   );
 }
 
 /** A title, unless it only repeats the block's badge. */
-function BlockTitle({ title, badge }: { readonly title?: string; readonly badge: string }) {
+function BlockTitle({ title, badge }: BlockTitleProps) {
   if (!title || title.toLowerCase() === badge.toLowerCase()) return null;
   return (
     <span className={CLASS_NAMES.cardTitle}>
@@ -86,18 +99,15 @@ function BlockTitle({ title, badge }: { readonly title?: string; readonly badge:
   );
 }
 
-function BlockTag({ tag }: { readonly tag?: string }) {
+function BlockTag({ tag }: BlockTagProps) {
   if (!tag) return null;
-  return <span className={s.tag()}>{tags[tag] ?? tag}</span>;
-}
-
-interface LearnBlockProps {
-  readonly block: LearnMoreBlock;
+  const tagText = tags[tag] ?? tag;
+  return <span className={learnMoreStyles.tag()}>{tagText}</span>;
 }
 
 const ParagraphBlock = ({ block: { body, formula } }: LearnBlockProps) => (
   <div className={CLASS_NAMES.paragraphBlock}>
-    <p className={s.paragraph()}>
+    <p className={learnMoreStyles.paragraph()}>
       <RichMathText text={body} />
     </p>
     <BlockFormula formula={formula} tone={PARAGRAPH_FORMULA_TONE} />
@@ -111,7 +121,7 @@ function BadgedBlock({ block: { kind, title, tag, body, formula } }: LearnBlockP
   return (
     <div className={CLASS_NAMES.card}>
       <div className={CLASS_NAMES.cardHead}>
-        <span className={s.badge({ highlight: isHighlighted })}>{badge}</span>
+        <span className={learnMoreStyles.badge({ highlight: isHighlighted })}>{badge}</span>
         <BlockTitle title={title} badge={badge} />
         <BlockTag tag={tag} />
       </div>

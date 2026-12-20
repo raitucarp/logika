@@ -4,9 +4,10 @@ import React from "react";
 import { match } from "ts-pattern";
 import { BUTTON_TYPE, GAMIFIED } from "@/components/ui/attributes";
 import gamesCopy from "@/data/copy/games.json";
-import type { GameDefinition } from "@/data/games/types";
+import type { GameDefinition, GameLevel } from "@/data/games/types";
 import { isUnlocked, type GameProgress } from "./game-progress";
-import { shell as shellStyles } from "./IsoGameShell.styles";
+import { shell as shellStyles } from "./IsometricGameShell.styles";
+import { constant } from "lodash-es";
 
 const { lockedHint } = gamesCopy;
 
@@ -21,10 +22,10 @@ interface LevelStateFacts {
 const levelStateOf = (facts: LevelStateFacts) =>
   match(facts)
     .returnType<LevelState>()
-    .with({ isCurrent: true }, () => "current")
-    .with({ isCleared: true }, () => "cleared")
-    .with({ isOpen: true }, () => "open")
-    .otherwise(() => "locked");
+    .with({ isCurrent: true }, constant("current"))
+    .with({ isCleared: true }, constant("cleared"))
+    .with({ isOpen: true }, constant("open"))
+    .otherwise(constant("locked"));
 
 interface LevelButtonProps {
   readonly levelIndex: number;
@@ -61,7 +62,7 @@ interface GameLevelMapProps {
 
 /** One button per level, coloured by whether it is the current, a cleared, an open or a locked one. */
 export function GameLevelMap({ levels, progress, currentIndex, onSelect }: GameLevelMapProps) {
-  const levelButtons = levels.map(({ id, name }, levelIndex) => {
+  const renderLevelButton = ({ id, name }: GameLevel<unknown>, levelIndex: number) => {
     const { [id]: stars = 0 } = progress;
     const levelState = levelStateOf({
       isCurrent: levelIndex === currentIndex,
@@ -70,7 +71,8 @@ export function GameLevelMap({ levels, progress, currentIndex, onSelect }: GameL
     });
     const buttonProps = { levelIndex, name, stars, levelState, onSelect };
     return <LevelButton key={id} {...buttonProps} />;
-  });
+  };
+  const levelButtons = levels.map(renderLevelButton);
 
   return <div className={shellStyles.levels()}>{levelButtons}</div>;
 }

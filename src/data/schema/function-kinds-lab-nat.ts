@@ -1,10 +1,10 @@
 /** Wording of the ℕ → ℕ window lab of the "jenis-fungsi" topic ("Saf Tak Berujung"). */
 
 /** The four functions on ℕ named in the lesson. */
-export type FnkNatFunctionId = "constant" | "identity" | "successor" | "halfUp";
+export type FunctionKindNatFunctionId = "constant" | "identity" | "successor" | "halfUp";
 
-export interface FnkNatFunctionCopy {
-  id: FnkNatFunctionId;
+export interface FunctionKindNatFunctionCopy {
+  id: FunctionKindNatFunctionId;
   label: string;
   /** KaTeX definition, shown in display style. */
   tex: string;
@@ -13,12 +13,12 @@ export interface FnkNatFunctionCopy {
   verdict: string;
 }
 
-export interface FnkNatConfig {
+export interface FunctionKindNatConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   functionsLabel: string;
-  functions: FnkNatFunctionCopy[];
+  functions: FunctionKindNatFunctionCopy[];
   windowLabel: string;
   windowMin: number;
   windowMax: number;

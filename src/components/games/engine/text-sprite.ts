@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-const FONT_PX = 64;
+const FONT_PIXELS = 64;
 const DEFAULT_FONT_FAMILY = "'Plus Jakarta Sans', system-ui, sans-serif";
 const DEFAULT_TEXT_COLOR = "#181c26";
 const DEFAULT_SIZE = 0.42;
@@ -20,7 +20,7 @@ export interface TextSpriteOptions {
 
 const measureText = (text: string, font: string) => {
   const context = document.createElement("canvas").getContext("2d");
-  if (!context) return FONT_PX * text.length * FALLBACK_CHARACTER_WIDTH;
+  if (!context) return FONT_PIXELS * text.length * FALLBACK_CHARACTER_WIDTH;
   context.font = font;
   return context.measureText(text).width;
 };
@@ -57,11 +57,11 @@ const drawText = (context: CanvasRenderingContext2D, text: string, font: string,
 export function makeTextSprite(text: string, options: TextSpriteOptions = {}) {
   const { color = DEFAULT_TEXT_COLOR, background, border } = options;
   const { size = DEFAULT_SIZE, font: fontFamily = DEFAULT_FONT_FAMILY } = options;
-  const font = `700 ${FONT_PX}px ${fontFamily}`;
+  const font = `700 ${FONT_PIXELS}px ${fontFamily}`;
   const textWidth = measureText(text, font);
   const canvas = document.createElement("canvas");
-  canvas.width = Math.ceil(textWidth + FONT_PX * SIDE_ROOM);
-  canvas.height = Math.ceil(FONT_PX * LINE_HEIGHT);
+  canvas.width = Math.ceil(textWidth + FONT_PIXELS * SIDE_ROOM);
+  canvas.height = Math.ceil(FONT_PIXELS * LINE_HEIGHT);
   const context = canvas.getContext("2d");
   if (context) {
     drawPlate(context, background, border);

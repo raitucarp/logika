@@ -13,12 +13,12 @@ export type GateRule = "bagian" | "kunci" | "sejati" | "kembar";
 /** Altar rules: ∈ (one relic), ⊆ (one pouch), both, or a power-set tray. */
 export type AltarRule = "anggota" | "bagian" | "anggota-bagian" | "kuasa";
 
-export interface GateSpec {
+export interface GateSpecification {
   readonly rule: GateRule;
   readonly set: ItemKey[];
 }
 
-export interface AltarSpec {
+export interface AltarSpecification {
   readonly rule: AltarRule;
   /** Carved set A (for trays: the base set whose subsets are laid out). */
   readonly set: ItemKey[];
@@ -34,14 +34,14 @@ export interface AltarSpec {
  * Gates, altars, relics and springs are matched to their letters in reading
  * order (row by row, left to right).
  */
-export interface CandiSpec {
+export interface CandiSpecification {
   readonly map: string[];
   readonly items: ItemKey[];
   readonly springs: TokenKind[];
-  readonly gates: GateSpec[];
-  readonly altars: AltarSpec[];
+  readonly gates: GateSpecification[];
+  readonly altars: AltarSpecification[];
   /** Moves (steps + placing/taking) of a tidy solution, for stars. */
-  readonly par: number;
+  readonly targetMoves: number;
   /** Torches = mistakes allowed before the level is lost. */
   readonly torches: number;
 }
@@ -67,10 +67,10 @@ export interface CandiLabels extends Record<string, string> {
   readonly winNote: string;
   readonly loseTorches: string;
   readonly traysDone: string;
-  readonly hintElemVsSet: string;
+  readonly hintElementVersusSet: string;
 }
 
-export interface Coord {
+export interface Coordinate {
   readonly x: number;
   readonly z: number;
 }

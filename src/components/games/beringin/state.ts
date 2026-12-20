@@ -1,9 +1,10 @@
 import type * as THREE from "three";
-import type { GameEvent, HudItem, IsoStage, Tweener } from "../engine";
+import type { GameEvent, HudItem, IsometricStage, Tweener } from "../engine";
 import type { PanelContent } from "./panel";
 import type { Scene } from "./scene";
 import type { Tree } from "./tree";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { ToastTone } from "../engine/types";
 
 /** Shared session state, what the pointer can reach, and the contract every phase of a level keeps. */
 
@@ -45,22 +46,24 @@ export interface SessionState {
   readonly memo: Record<string, unknown>;
 }
 
+type MakeFunction<Value extends object> = () => Value;
+
 /** A phase's own record in the session, made on first use and kept across rebuilds. */
-export function kept<T extends object>(state: SessionState, key: string, make: () => T): T {
+export function kept<Value extends object>(state: SessionState, key: string, make: MakeFunction<Value>): Value {
   const { memo } = state;
   if (!(key in memo)) memo[key] = make();
-  return memo[key] as T;
+  return memo[key] as Value;
 }
 
-export interface Ctx {
-  readonly stage: IsoStage;
+export interface Context {
+  readonly stage: IsometricStage;
   readonly tween: Tweener;
-  readonly spec: Spec;
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly scene: Scene;
   readonly state: SessionState;
   readonly emit: (gameEvent: GameEvent) => void;
-  readonly toast: (text: string, tone: "good" | "bad" | "info") => void;
+  readonly toast: (text: string, tone: ToastTone) => void;
   /** A mistake explained by the concept: costs a blessing (the level is lost when none remain). */
   readonly penalize: (why: string) => void;
   /** Wasted growth: a fault for the stars, no blessing lost. */
@@ -82,11 +85,11 @@ export interface Phase {
   readonly tap: (target: Target | null) => void;
   /** Long explanation of what the pointer reaches (shown as a toast). */
   readonly note: (target: Target) => string | null;
-  readonly key: (k: string) => boolean;
+  readonly key: (pressedKey: string) => boolean;
   readonly hud: () => HudItem[];
   readonly panel: () => PanelContent;
   /** Bring the 3D pieces in step with the phase state. */
-  readonly sync: () => void;
+  readonly synchronize: () => void;
   /** Where the hover ring goes for a target (null: no ring). */
   readonly ring: (target: Target) => { readonly at: THREE.Vector3; readonly size: number } | null;
 }

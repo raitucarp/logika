@@ -1,8 +1,8 @@
 import React from "react";
 import { map, range, round } from "lodash-es";
-import { decimalsOf, term } from "@/components/formats/labs/cau-seq";
-import { bisect } from "@/components/formats/labs/cau-bisect";
-import { toNum } from "@/components/formats/labs/cau-rat";
+import { decimalsOf, term } from "@/components/formats/labs/cauchy-sequence";
+import { bisect } from "@/components/formats/labs/cauchy-bisect";
+import { toNumber } from "@/components/formats/labs/cauchy-rational";
 import { INK, NO_OUTLINE, washOf } from "./inks";
 
 const WOOD = washOf(INK.gold, 18);
@@ -12,24 +12,28 @@ export const AMBER = "color-mix(in srgb, var(--accent-gold) 70%, var(--accent-pr
 export const TUNINGS = 6;
 
 /** A tuning v between 1 and 2 drawn as a height: 1 at y = 72, 2 at y = 16. */
-export const yOf = (v: number) => round(72 - (v - 1) * 56, 2);
+export const yOf = (tuning: number) => round(72 - (tuning - 1) * 56, 2);
 
-export const xOf = (n: number) => 28 + n * 6;
+export const xOf = (tuningIndex: number) => 28 + tuningIndex * 6;
 
-export const BELOW = map(range(TUNINGS), (n) => toNum(decimalsOf(n)));
+const readValueBelow = (tuningIndex: number) => toNumber(decimalsOf(tuningIndex));
 
-export const ABOVE = map(range(TUNINGS), (n) => toNum(term({ kind: "decimalsAbove" }, n)));
+export const BELOW = map(range(TUNINGS), readValueBelow);
+
+const readValueAbove = (tuningIndex: number) => toNumber(term({ kind: "decimalsAbove" }, tuningIndex));
+
+export const ABOVE = map(range(TUNINGS), readValueAbove);
 
 export const LAST = bisect(
   {
     id: "",
     label: "",
     kind: "squareBelow",
-    value: { p: 2, q: 1 },
-    top: { p: 2, q: 1 },
-    bottom: { p: 1, q: 1 },
+    value: { numerator: 2, denominator: 1 },
+    top: { numerator: 2, denominator: 1 },
+    bottom: { numerator: 1, denominator: 1 },
     setTex: "",
-    lubTag: "",
+    leastUpperBoundTag: "",
     note: "",
   },
   4,
@@ -37,22 +41,18 @@ export const LAST = bisect(
 
 const LABEL_TEXT = { textAnchor: "middle", fontWeight: "bold", stroke: NO_OUTLINE } as const;
 
-export function Label({
-  x,
-  y,
-  v,
-  color = INK.soft,
-  size = 4,
-}: {
+interface LabelProps {
   readonly x: number;
   readonly y: number;
-  readonly v: string;
+  readonly content: string;
   readonly color?: string;
   readonly size?: number;
-}) {
+}
+
+export function Label({ x, y, content, color = INK.soft, size = 4 }: LabelProps) {
   return (
     <text x={x} y={y} {...LABEL_TEXT} fontSize={size} fill={color}>
-      {v}
+      {content}
     </text>
   );
 }
@@ -64,13 +64,16 @@ const TUBE = {
   stand: { d: "M6 80 H23 L21 76 H8 Z", fill: INK.soft, fillOpacity: "0.4", stroke: INK.soft, strokeWidth: "0.6" },
 } as const;
 
+const renderTubeNotch = (y: number) => {
+  const notchPath = `M10 ${y} H19`;
+  return <path key={y} d={notchPath} {...TUBE.notch} />;
+};
+const renderTuningPeg = (tuningIndex: number) => <circle key={tuningIndex} cx={xOf(tuningIndex)} {...TUBE.peg} />;
+
 /** Step 1 · the bamboo tube on its stand, with the row of pegs at the top. */
 export function Tube() {
-  const tubeNotches = map([30, 54], (y) => {
-    const notchPath = `M10 ${y} H19`;
-    return <path key={y} d={notchPath} {...TUBE.notch} />;
-  });
-  const tuningPegs = map(range(TUNINGS), (n) => <circle key={n} cx={xOf(n)} {...TUBE.peg} />);
+  const tubeNotches = map([30, 54], renderTubeNotch);
+  const tuningPegs = map(range(TUNINGS), renderTuningPeg);
   return (
     <>
       <rect {...TUBE.tube} />
@@ -87,19 +90,21 @@ const STRINGS = {
   turnNumber: { y: 81, size: 3.4 },
 } as const;
 
+const renderString = (tuningIndex: number) => {
+  const stringPath = `M${xOf(tuningIndex)} 11 V76`;
+  const bridge = { x: xOf(tuningIndex) - 1.6, y: yOf(BELOW[tuningIndex]) - 1 };
+  return (
+    <g key={tuningIndex}>
+      <path d={stringPath} {...STRINGS.string} />
+      <rect {...bridge} {...STRINGS.bridge} />
+      <Label x={xOf(tuningIndex)} {...STRINGS.turnNumber} content={String(tuningIndex)} />
+    </g>
+  );
+};
+
 /** Step 2 · one string per turn n, Bapa Lodo's bridge on each at 1; 1,4; 1,41; … */
 export function Strings() {
-  const strings = map(range(TUNINGS), (n) => {
-    const stringPath = `M${xOf(n)} 11 V76`;
-    const bridge = { x: xOf(n) - 1.6, y: yOf(BELOW[n]) - 1 };
-    return (
-      <g key={n}>
-        <path d={stringPath} {...STRINGS.string} />
-        <rect {...bridge} {...STRINGS.bridge} />
-        <Label x={xOf(n)} {...STRINGS.turnNumber} v={String(n)} />
-      </g>
-    );
-  });
+  const strings = map(range(TUNINGS), renderString);
   return <>{strings}</>;
 }
 
@@ -116,7 +121,7 @@ const RING = {
     strokeDasharray: "2 1",
   },
   startLine: { d: `M${xOf(0) + 3} 14 V78`, stroke: INK.gold, strokeWidth: "0.6", strokeDasharray: "1.5 1" },
-  startLabel: { x: xOf(0) + 3, y: 13, v: "ℓ", color: INK.gold, size: 4 },
+  startLabel: { x: xOf(0) + 3, y: 13, content: "ℓ", color: INK.gold, size: 4 },
 } as const;
 
 /** Step 3 · the ε band of height 1/10 that holds every bridge after turn ℓ = 0. */

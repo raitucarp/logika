@@ -19,7 +19,7 @@ import type {
   AnimationSceneData,
   AssemblyPart3D,
   AssemblyStageVariant,
-  LabChallengeConfig,
+  LabChallengeConfiguration,
   QuickDemoData,
   SourceExcerptItem,
 } from "./interactive-items";
@@ -48,13 +48,13 @@ export interface TopicContent {
   interactive: TopicLabConfigs & {
     intro: string;
     guideSummary: string;
-    challenge?: LabChallengeConfig;
+    challenge?: LabChallengeConfiguration;
   };
   shortStory: {
     title: string;
     subtitle: string;
     setting: string;
-    bgImage: string;
+    backgroundImage: string;
     paragraphs: string[];
     intermezzos: ShortStoryIntermezzo[];
     mappings: ShortStoryMapping[];
@@ -111,7 +111,7 @@ export interface TopicContent {
     stageVariant?: AssemblyStageVariant;
     stageTitle?: string;
     parts3d?: AssemblyPart3D[];
-    partsList: { code: string; name: string; qty: string; conceptMatch: string }[];
+    partsList: { code: string; name: string; quantity: string; conceptMatch: string }[];
     steps: AssemblyStep[];
   };
   guidedImagery: { title: string; intro: string; steps: GuidedImageryStep[] };

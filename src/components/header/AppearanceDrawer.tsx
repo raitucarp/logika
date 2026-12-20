@@ -7,17 +7,23 @@ import { AlmanacSheet, AlmanacSheetContent } from "@/components/ui/primitives";
 import { trackAppearance } from "@/lib/analytics/activity";
 import { APPEARANCE_DRAWER_COPY } from "./presets";
 import { FontOptions, ModeOptions, PaletteOptions, ScaleOptions, type AppearanceOptionsProps, type UpdateTheme } from "./AppearanceOptions";
-import { appearanceDrawer as s } from "./AppearanceDrawer.styles";
+import { appearanceDrawer as appearanceDrawerStyles } from "./AppearanceDrawer.styles";
+import type { ThemeSettings } from "@/store/atoms";
 
 const { title, subtitle, closeAria, modeLabel, paletteLabel, fontLabel, scaleLabel } = APPEARANCE_DRAWER_COPY;
 
 const GROUPS_CLASS_NAME = "space-y-6";
 
+interface OptionGroupProps {
+  readonly label: string;
+  readonly children: React.ReactNode;
+}
+
 /** A labelled group of options in the drawer. */
-function OptionGroup({ label, children }: { readonly label: string; readonly children: React.ReactNode }) {
+function OptionGroup({ label, children }: OptionGroupProps) {
   return (
     <div>
-      <label className={s.label()}>{label}</label>
+      <label className={appearanceDrawerStyles.label()}>{label}</label>
       {children}
     </div>
   );
@@ -46,7 +52,8 @@ export function AppearanceDrawer() {
   const [isDrawerOpen, setDrawerOpen] = useAtom(settingsDrawerOpenAtom);
   const updateTheme: UpdateTheme = (themeChange) => {
     trackAppearance(themeChange);
-    setTheme((currentTheme) => ({ ...currentTheme, ...themeChange }));
+    const updateThemeForUpdateTheme = (currentTheme: ThemeSettings) => ({ ...currentTheme, ...themeChange });
+    setTheme(updateThemeForUpdateTheme);
   };
 
   return (

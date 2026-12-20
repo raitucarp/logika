@@ -12,7 +12,7 @@ import { red } from "./ReductionLabs.styles";
 export const SLIP_MIME = "text/plain";
 
 interface RedBenchSlipProps {
-  readonly arg: RedArgument;
+  readonly argument: RedArgument;
   readonly isChosen: boolean;
   /** null while the slip is still on the tray. */
   readonly isRight: boolean | null;
@@ -24,25 +24,36 @@ const RED_BENCH_SLIP = {
   slipRow: { className: "flex items-center gap-1.5" },
 } as const;
 
+const whenWithoutIsRightAndChosen = () => "chosen" as const;
+const whenWithoutIsRight = () => "idle" as const;
+const whenRight = () => "right" as const;
+const otherwiseTone = () => "wrong" as const;
+
 /** One slip on the bench: drag it into a bin, or click it to open it. Once placed it shows whether the bin was right. */
-export function RedBenchSlip({ arg, isChosen, isRight, onChoose }: RedBenchSlipProps) {
+export function RedBenchSlip({ argument, isChosen, isRight, onChoose }: RedBenchSlipProps) {
   const tone = match({ isRight, isChosen })
-    .with({ isRight: null, isChosen: true }, () => "chosen" as const)
-    .with({ isRight: null }, () => "idle" as const)
-    .with({ isRight: true }, () => "right" as const)
-    .otherwise(() => "wrong" as const);
+    .with({ isRight: null, isChosen: true }, whenWithoutIsRightAndChosen)
+    .with({ isRight: null }, whenWithoutIsRight)
+    .with({ isRight: true }, whenRight)
+    .otherwise(otherwiseTone);
   const Mark = isRight ? CheckCircle2 : XCircle;
-  const startDrag = ({ dataTransfer }: React.DragEvent<HTMLButtonElement>) => dataTransfer.setData(SLIP_MIME, arg.id);
-  const chooseSlip = () => onChoose(arg.id);
+  const startDrag = ({ dataTransfer }: React.DragEvent<HTMLButtonElement>) =>
+    dataTransfer.setData(SLIP_MIME, argument.id);
+  const chooseSlip = () => onChoose(argument.id);
   const slipMark = isRight !== null ? <Mark className={red.mark({ right: isRight })} /> : null;
-  const slipTag = arg.tag ? <span className={red.slipTag()}>{arg.tag}</span> : null;
+  const slipTag = argument.tag ? <span className={red.slipTag()}>{argument.tag}</span> : null;
   const argumentSlipClassName = red.slip({ tone, ring: isChosen && isRight !== null });
   return (
-    <button {...RED_BENCH_SLIP.argumentSlip} onDragStart={startDrag} onClick={chooseSlip} className={argumentSlipClassName}>
+    <button
+      {...RED_BENCH_SLIP.argumentSlip}
+      onDragStart={startDrag}
+      onClick={chooseSlip}
+      className={argumentSlipClassName}
+    >
       <span {...RED_BENCH_SLIP.slipRow}>
         {slipMark}
         <span>
-          <RichMathText text={arg.title} />
+          <RichMathText text={argument.title} />
         </span>
       </span>
       {slipTag}

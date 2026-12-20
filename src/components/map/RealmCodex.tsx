@@ -5,11 +5,11 @@ import { useAtomValue } from "jotai";
 import pagesCopy from "@/data/copy/pages.json";
 import { gamificationAtom } from "@/store/atoms";
 import { realmIcon } from "./realm-icons";
-import { CodexImage, CodexStats, LiveQuests, LockedNeighbours } from "./RealmCodexParts";
+import { CodexImage, CodexStatistics, LiveQuests, LockedNeighbours } from "./RealmCodexParts";
 import type { Realm } from "./world-data";
-import { realmCodex as s } from "./RealmCodex.styles";
+import { realmCodex as realmCodexStyles } from "./RealmCodex.styles";
 
-const c = pagesCopy.peta.codex;
+const copy = pagesCopy.peta.codex;
 /** The section can be linked to directly, so its id is part of the page's address. */
 const SECTION_ID = "catatan-wilayah";
 const HEADING_ID = "codex-title";
@@ -28,27 +28,26 @@ interface RealmCodexProps {
 /** The realm's landmark, stage, name, subject and description. */
 function CodexIntro({ realm: { icon, live: isLive, part } }: Pick<RealmCodexProps, "realm">) {
   const landmarkIcon = createElement(realmIcon(icon), { className: CLASS_NAMES.landmark });
-  const badgeLine = `${c.stagePrefix} ${part.order} · ${isLive ? c.liveBadge : c.lockedBadge}`;
+  const badgeLine = `${copy.stagePrefix} ${part.order} · ${isLive ? copy.liveBadge : copy.lockedBadge}`;
   return (
     <div>
-      <span className={s.eyebrow()}>{c.eyebrow}</span>
+      <span className={realmCodexStyles.eyebrow()}>{copy.eyebrow}</span>
       <div className={CLASS_NAMES.nameRow}>
-        <span className={s.icon({ live: isLive })}>{landmarkIcon}</span>
+        <span className={realmCodexStyles.icon({ live: isLive })}>{landmarkIcon}</span>
         <div>
-          <span className={s.badge({ live: isLive })}>{badgeLine}</span>
-          <h2 id={HEADING_ID} className={s.title()}>
+          <span className={realmCodexStyles.badge({ live: isLive })}>{badgeLine}</span>
+          <h2 id={HEADING_ID} className={realmCodexStyles.title()}>
             {part.realmName}
           </h2>
         </div>
       </div>
-      <p className={s.subject()}>{part.title}</p>
-      <p className={s.body()}>{part.description}</p>
+      <p className={realmCodexStyles.subject()}>{part.title}</p>
+      <p className={realmCodexStyles.body()}>{part.description}</p>
     </div>
   );
 }
 
-/** The explorer's notes on the chosen realm: its land, its scope, and the quests (or the roads) it offers. */
-export const RealmCodex = forwardRef<HTMLElement, RealmCodexProps>(function RealmCodex({ realm, onPick }, ref) {
+const RealmCodexForRealmCodex = function ({ realm, onPick }: RealmCodexProps, ref: React.ForwardedRef<HTMLElement>) {
   const { completedKeys } = useAtomValue(gamificationAtom);
   const { id, live: isLive, part } = realm;
   const realmOffer = isLive ? (
@@ -58,16 +57,19 @@ export const RealmCodex = forwardRef<HTMLElement, RealmCodexProps>(function Real
   );
 
   return (
-    <section ref={ref} id={SECTION_ID} className={s.root()} aria-labelledby={HEADING_ID}>
-      <div className={s.grid()}>
+    <section ref={ref} id={SECTION_ID} className={realmCodexStyles.root()} aria-labelledby={HEADING_ID}>
+      <div className={realmCodexStyles.grid()}>
         <div className={CLASS_NAMES.notes}>
           <CodexImage heroImage={part.heroImage} />
           <CodexIntro realm={realm} />
-          <CodexStats realm={realm} completedKeys={completedKeys} />
+          <CodexStatistics realm={realm} completedKeys={completedKeys} />
         </div>
 
         <div className={CLASS_NAMES.offer}>{realmOffer}</div>
       </div>
     </section>
   );
-});
+};
+
+/** The explorer's notes on the chosen realm: its land, its scope, and the quests (or the roads) it offers. */
+export const RealmCodex = forwardRef<HTMLElement, RealmCodexProps>(RealmCodexForRealmCodex);

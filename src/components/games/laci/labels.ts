@@ -16,7 +16,7 @@ export interface Labels {
   readonly hudLeft: string;
   readonly hudGaps: string;
   readonly hudSent: string;
-  readonly pagePrev: string;
+  readonly pagePrevious: string;
   readonly pageNext: string;
   readonly dotsSign: string;
   readonly amanSign: string;
@@ -42,7 +42,7 @@ export interface Labels {
   readonly whyBebas: string;
   readonly whyZigzag: string;
   readonly whyPecahan: string;
-  readonly whyPecahanDup: string;
+  readonly whyPecahanDuplicate: string;
   readonly whyBiner: string;
   readonly whyBinerEmpty: string;
   readonly whyTripel: string;
@@ -54,7 +54,7 @@ export interface Labels {
   readonly wrongTata: string;
   readonly merge: string;
   readonly tataDone: string;
-  readonly gapsInfo: string;
+  readonly gapsInformation: string;
   readonly okAsk: string;
   readonly wrongAsk: string;
   readonly wrongAskEmpty: string;

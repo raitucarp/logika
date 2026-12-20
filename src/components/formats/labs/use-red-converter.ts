@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { find } from "lodash-es";
-import type { RedConverterConfig, RedNames, RedSetRule } from "@/data/schema/reduction-lab";
+import type { RedConverterConfiguration, RedNames, RedSetRule } from "@/data/schema/reduction-lab";
 import { customRule, isFiniteSet, membersUpTo, patternOf, setTex, toggleMember } from "./red-math";
 
 export type RedMode = "set" | "pattern";
@@ -17,16 +17,18 @@ interface ConverterState {
   readonly inspect: number | null;
 }
 
+const clearCannons = (previous: ConverterState) => ({ ...previous, custom: [], inspect: null });
+
 /** Iman's firing sheet: which set (or pattern) is played, whether it was toggled by hand, and which cannon is inspected. */
-export function useRedConverter(config: RedConverterConfig, names: RedNames) {
+export function useRedConverter(configuration: RedConverterConfiguration, names: RedNames) {
   const [state, setState] = useState<ConverterState>({
     mode: "set",
     setId: names.sets[0]?.id ?? "",
-    patternId: config.patterns[0]?.id ?? "",
+    patternId: configuration.patterns[0]?.id ?? "",
     custom: null,
     inspect: null,
   });
-  const presets = state.mode === "set" ? names.sets : config.patterns;
+  const presets = state.mode === "set" ? names.sets : configuration.patterns;
   const chosenId = state.mode === "set" ? state.setId : state.patternId;
   const preset = find(presets, { id: chosenId }) ?? presets[0];
   const rule: RedSetRule = useMemo(
@@ -34,21 +36,37 @@ export function useRedConverter(config: RedConverterConfig, names: RedNames) {
     [state.custom, preset]
   );
 
-  const setMode = (mode: RedMode) => setState((s) => ({ ...s, mode, custom: null, inspect: null }));
-  const choose = (id: string) =>
-    setState((s) => ({ ...s, ...(s.mode === "set" ? { setId: id } : { patternId: id }), custom: null, inspect: null }));
-  const toggle = (n: number) =>
-    setState((s) => ({ ...s, custom: toggleMember(s.custom ?? membersUpTo(rule, config.count), n), inspect: n }));
-  const clear = () => setState((s) => ({ ...s, custom: [], inspect: null }));
+  const setMode = (mode: RedMode) => {
+    const updateState = (previous: ConverterState) => ({ ...previous, mode, custom: null, inspect: null });
+    return setState(updateState);
+  };
+  const choose = (id: string) => {
+    const chooseSetOrPattern = (previous: ConverterState) => ({
+      ...previous,
+      ...(previous.mode === "set" ? { setId: id } : { patternId: id }),
+      custom: null,
+      inspect: null,
+    });
+    return setState(chooseSetOrPattern);
+  };
+  const toggle = (cannonNumber: number) => {
+    const toggleCannon = (previous: ConverterState) => ({
+      ...previous,
+      custom: toggleMember(previous.custom ?? membersUpTo(rule, configuration.count), cannonNumber),
+      inspect: cannonNumber,
+    });
+    return setState(toggleCannon);
+  };
+  const clear = () => setState(clearCannons);
 
-  const bits = useMemo(() => patternOf(rule, config.count), [rule, config.count]);
+  const bits = useMemo(() => patternOf(rule, configuration.count), [rule, configuration.count]);
   return {
     state,
     preset: state.custom ? null : preset,
     presets,
     rule,
     bits,
-    tex: setTex(rule, config.count),
+    tex: setTex(rule, configuration.count),
     finite: isFiniteSet(rule),
     setMode,
     choose,

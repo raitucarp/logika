@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { RollScene } from "./enm-scene-roll";
-import { BueScene } from "./enm-scene-bue";
-import { HopScene } from "./enm-scene-hop";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { RollScene } from "./enumeration-scene-roll";
+import { BueScene } from "./enumeration-scene-bue";
+import { HopScene } from "./enumeration-scene-hop";
 
 const PALETTE: StagePalette = { background: "#0f1d1a", elevated: "#16261f" };
 const ACTS = [RollScene, BueScene, HopScene] as const;
@@ -16,5 +16,5 @@ const ACTS = [RollScene, BueScene, HopScene] as const;
  * hops across the staircase, 0, 1, −1, 2, −2, …, and the integers ℤ are enumerated too.
  */
 export function EnumerationComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

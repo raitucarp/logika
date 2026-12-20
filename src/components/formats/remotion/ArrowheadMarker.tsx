@@ -3,8 +3,13 @@ const ARROWHEAD = {
   tip: { d: "M0 0 L10 5 L0 10 z" },
 } as const;
 
+interface ArrowheadMarkerProps {
+  readonly id: string;
+  readonly color: string;
+}
+
 /** The arrowhead every mapping picture of the stage ends its arrows with, in the arrow's own colour. */
-export function ArrowheadMarker({ id, color }: { readonly id: string; readonly color: string }) {
+export function ArrowheadMarker({ id, color }: ArrowheadMarkerProps) {
   return (
     <marker id={id} {...ARROWHEAD.marker}>
       <path {...ARROWHEAD.tip} fill={color} />

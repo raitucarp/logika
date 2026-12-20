@@ -5,10 +5,13 @@ import { PUBLISHED_SECTIONS } from "@/lib/curriculum/graph";
 import { buildProgress } from "@/lib/curriculum/mastery";
 import { evaluateBadgeRule, type BadgeContext, type BadgeRule } from "@/lib/gamification/badge-rules";
 import { DEFAULT_GAMIFICATION, type GamificationSnapshot } from "@/store/atoms";
+import type { FormatSlug, SectionNode } from "@/data/catalog/types";
 
 const ALL_FORMATS = map(FORMAT_SEQUENCE, "slug");
 const [firstSetSection] = PUBLISHED_SECTIONS["sfr.set"];
-const fullSectionKeys = ALL_FORMATS.map((formatSlug) => `${firstSetSection.id}:${formatSlug}`);
+
+const createFullSectionKey = (formatSlug: FormatSlug) => `${firstSetSection.id}:${formatSlug}`;
+const fullSectionKeys = ALL_FORMATS.map(createFullSectionKey);
 
 const contextOf = (snapshotChanges: Partial<GamificationSnapshot>, otherSignals: Partial<BadgeContext> = {}) => {
   const snapshot = { ...DEFAULT_GAMIFICATION, ...snapshotChanges };
@@ -19,6 +22,11 @@ const contextOf = (snapshotChanges: Partial<GamificationSnapshot>, otherSignals:
 };
 
 const met = (rule: BadgeRule, badgeContext: BadgeContext) => evaluateBadgeRule(rule, badgeContext);
+
+const createSectionKeys = ({ id }: SectionNode) => {
+  const createSetKey = (slug: FormatSlug) => `${id}:${slug}`;
+  return ALL_FORMATS.map(createSetKey);
+};
 
 describe("badge rules", () => {
   const empty = contextOf({});
@@ -35,10 +43,11 @@ describe("badge rules", () => {
       { type: "streak", min: 7 },
       { type: "gameStars", min: 12 },
     ];
-    thresholdRules.forEach((rule) => {
+    const expectThresholdRule = (rule: BadgeRule) => {
       expect(met(rule, busy)).toBe(true);
       expect(met(rule, empty)).toBe(false);
-    });
+    };
+    thresholdRules.forEach(expectThresholdRule);
   });
 
   it("checks secrets, single sections and formats", () => {
@@ -51,7 +60,7 @@ describe("badge rules", () => {
   });
 
   it("checks chapter levels through every published topic", () => {
-    const setKeys = flatMap(PUBLISHED_SECTIONS["sfr.set"], ({ id }) => ALL_FORMATS.map((slug) => `${id}:${slug}`));
+    const setKeys = flatMap(PUBLISHED_SECTIONS["sfr.set"], createSectionKeys);
     const setMastered = contextOf({ completedKeys: setKeys });
     expect(met({ type: "chaptersLevel", chapters: ["sfr.set"], level: 3 }, setMastered)).toBe(true);
     expect(met({ type: "chaptersLevel", chapters: ["sfr.set"], level: 3 }, busy)).toBe(false);

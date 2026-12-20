@@ -4,25 +4,37 @@ import { describe, expect, it } from "vitest";
 import { buildGlossaryGroups, plainMeaning } from "@/components/glossary/glossaryData";
 import { filterGroups } from "@/components/glossary/useGlossaryFilter";
 import { GLOSSARY_ENTRIES } from "@/data/glossary";
+import type { GlossaryCardData, GlossaryGroup } from "@/components/glossary/glossaryData";
+import type { GlossaryEntry } from "@/data/glossary";
 
 const groups = buildGlossaryGroups();
-const namesFor = (...[query, kind = "semua"]: [string, ("semua" | "simbol" | "istilah")?]) =>
-  filterGroups(groups, query, kind).flatMap(({ cards }) => cards.map(({ entry }) => entry.name));
+
+const readCardName = ({ entry }: GlossaryCardData) => entry.name;
+const createName = ({ cards }: GlossaryGroup) => cards.map(readCardName);
+type NamesForInput = "semua" | "simbol" | "istilah";
+
+const namesFor = (...[query, kind = "semua"]: [string, NamesForInput?]) =>
+  filterGroups(groups, query, kind).flatMap(createName);
+
+const readCardId = ({ entry }: GlossaryCardData) => entry.id;
+const createShownId = ({ cards }: GlossaryGroup) => cards.map(readCardId);
+const createEntryCase = (entry: GlossaryEntry) => [entry.id, entry] as const;
 
 describe("symbol glossary", () => {
   it("shows every entry once, under a topic that exists", () => {
-    const shownIds = groups.flatMap(({ cards }) => cards.map(({ entry }) => entry.id));
+    const shownIds = groups.flatMap(createShownId);
     expect(shownIds).toHaveLength(GLOSSARY_ENTRIES.length);
     expect(uniq(shownIds)).toHaveLength(GLOSSARY_ENTRIES.length);
   });
 
-  it.each(GLOSSARY_ENTRIES.map((entry) => [entry.id, entry] as const))("has complete text for %s", (_, entry) => {
+  it.each(GLOSSARY_ENTRIES.map(createEntryCase))("has complete text for %s", (_, entry) => {
     expect(["simbol", "istilah"]).toContain(entry.kind);
     expect([entry.name, entry.meaning, entry.english].every(Boolean)).toBe(true);
     expect(plainMeaning(entry)).not.toMatch(/[\\$]\w/);
     if (entry.kind === "simbol") {
       expect(entry.reading).toBeTruthy();
-      expect(() => katex.renderToString(entry.tex, { throwOnError: true })).not.toThrow();
+      const renderEntryFormula = () => katex.renderToString(entry.tex, { throwOnError: true });
+      expect(renderEntryFormula).not.toThrow();
     }
   });
 

@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { uniq, words } from "lodash-es";
+import { constant, uniq, words } from "lodash-es";
 import { match } from "ts-pattern";
 import { PageFrame } from "@/components/PageFrame";
 import { EmptySetSecret } from "@/components/errors/EmptySetSecret";
@@ -10,6 +10,15 @@ import { AppLink } from "@/components/ui/primitives";
 import { button } from "@/components/ui/recipes";
 import { getLiveSections, getSectionUrl } from "@/data/catalog";
 import errorsCopy from "@/data/copy/errors.json";
+import type { SectionNode } from "@/data/catalog/types";
+
+type KnownVariant = "ghost" | "primary" | "outline";
+
+interface RenderActionLinkInput {
+  href: string;
+  label: string;
+  variant: string;
+}
 
 const copy = errorsCopy.notFound;
 
@@ -22,32 +31,37 @@ const SLUG_WORD = /[a-z0-9]+/g;
 /** Words this short ("di", "ke") say nothing about which page was meant. */
 const MIN_KEY_LENGTH = 3;
 
-const HINTS: PageHint[] = getLiveSections().map((section) => {
+const isLengthAboveMinKeyLength = (slugWord: string) => slugWord.length >= MIN_KEY_LENGTH;
+const createHint = (section: SectionNode) => {
   const { shortTitle, title, slug, chapterSlug } = section;
   const slugWords = uniq(words(`${slug} ${chapterSlug}`, SLUG_WORD));
   return {
     title: shortTitle || title,
     href: getSectionUrl(section),
-    keys: slugWords.filter((slugWord) => slugWord.length >= MIN_KEY_LENGTH),
+    keys: slugWords.filter(isLengthAboveMinKeyLength),
   };
-});
+};
+
+const HINTS: PageHint[] = getLiveSections().map(createHint);
 
 type ActionVariant = "primary" | "outline" | "ghost";
 
+const whenPrimaryOrOutlineOrGhost = (knownVariant: KnownVariant) => knownVariant;
+
 /** The copy names a button style; an unknown name falls back to the quiet outline. */
 const actionVariantOf = (variant: string): ActionVariant =>
-  match(variant)
-    .with("primary", "outline", "ghost", (knownVariant) => knownVariant)
-    .otherwise(() => "outline");
+  match(variant).with("primary", "outline", "ghost", whenPrimaryOrOutlineOrGhost).otherwise(constant("outline"));
 
-const actionLinks = copy.actions.map(({ href, label, variant }) => {
+const renderActionLink = ({ href, label, variant }: RenderActionLinkInput) => {
   const actionClassName = button({ variant: actionVariantOf(variant), size: "mdPadded" });
   return (
     <AppLink key={href} href={href} className={actionClassName}>
       {label}
     </AppLink>
   );
-});
+};
+
+const actionLinks = copy.actions.map(renderActionLink);
 
 export default function NotFound() {
   const missingFormula = <MissingFormula prefix={copy.formulaPrefix} suffix={copy.formulaSuffix} />;

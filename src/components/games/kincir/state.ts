@@ -1,7 +1,7 @@
 import { compact, padStart } from "lodash-es";
 import type { HudItem } from "../engine";
-import type { Chute } from "./rules";
-import type { Labels, Spec } from "./types";
+import type { Chute } from "./chute-rules";
+import type { Labels, Specification } from "./types";
 
 /** Shared session state (kept when the mill is rebuilt for a turned screen), what the pointer can reach, and the HUD. */
 
@@ -26,7 +26,7 @@ export interface SessionState {
   tested: string[];
   /** Chute changes or tests on this card, and its par. */
   steps: number;
-  par: number;
+  targetSteps: number;
   /** Steps over par summed over finished cards. */
   over: number;
   patience: number;
@@ -37,13 +37,13 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export const createState = ({ patience, time }: Spec): SessionState => ({
+export const createState = ({ patience, time }: Specification): SessionState => ({
   round: 0,
   layout: [],
   chosen: null,
   tested: [],
   steps: 0,
-  par: 0,
+  targetSteps: 0,
   over: 0,
   patience,
   mistakes: 0,
@@ -54,17 +54,17 @@ export const createState = ({ patience, time }: Spec): SessionState => ({
 });
 
 export const clock = (seconds: number) => {
-  const s = Math.max(0, Math.ceil(seconds));
-  return `${Math.floor(s / 60)}:${padStart(String(s % 60), 2, "0")}`;
+  const wholeSeconds = Math.max(0, Math.ceil(seconds));
+  return `${Math.floor(wholeSeconds / 60)}:${padStart(String(wholeSeconds % 60), 2, "0")}`;
 };
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const { rounds } = spec;
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
+  const { rounds } = specification;
   const hasTests = rounds[state.round]?.kind !== "build";
   return compact([
-    { label: labels.hudPatience, value: `${state.patience}/${spec.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
+    { label: labels.hudPatience, value: `${state.patience}/${specification.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
     { label: labels.hudOrder, value: `${Math.min(state.round + 1, rounds.length)}/${rounds.length}` },
-    { label: hasTests ? labels.hudTests : labels.hudSteps, value: `${state.steps}/${state.par}`, tone: state.steps > state.par ? "warn" : "default" },
+    { label: hasTests ? labels.hudTests : labels.hudSteps, value: `${state.steps}/${state.targetSteps}`, tone: state.steps > state.targetSteps ? "warn" : "default" },
     state.time !== null ? { label: labels.hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" } : null,
   ] satisfies (HudItem | null)[]);
 }

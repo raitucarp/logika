@@ -13,7 +13,7 @@ export type { Labels } from "./labels";
 export type Side = "ab" | "ba";
 
 /** Which island a boat or berth belongs to. */
-export type Isle = "a" | "b";
+export type Isle = "first" | "second";
 
 /**
  * What the elements of a fleet are: "nat" ℕ, "pos" ℤ⁺, "int" ℤ, "even" the
@@ -29,7 +29,7 @@ export type RuleKey =
   | "abs" | "abs1" | "zigPos" | "zPair" | "zPairBad"
   | "single" | "empty" | "card" | "least" | "bin";
 
-export interface FleetSpec {
+export interface FleetSpecification {
   readonly kind: SetKind;
   /** The drawn boats of the island, which are also the names of its berths, in quay order. */
   readonly items: string[];
@@ -54,7 +54,7 @@ export interface PlanStep {
   /** Show the "impossible" plaque. */
   readonly claim?: boolean;
   /** Fewest moves that finish the step (checked by the scratch solver). */
-  readonly par: number;
+  readonly targetMoves: number;
   readonly say?: string;
 }
 
@@ -98,9 +98,9 @@ export interface ChainStep {
 
 export type Step = PlanStep | RuleStep | PutusStep | ChainStep;
 
-export interface Spec {
-  readonly a: FleetSpec;
-  readonly b: FleetSpec;
+export interface Specification {
+  readonly first: FleetSpecification;
+  readonly second: FleetSpecification;
   /** Nona Ade's patience: every mistake costs one; the level is lost at zero. */
   readonly trust: number;
   /** Wasted moves forgiven before stars drop. */

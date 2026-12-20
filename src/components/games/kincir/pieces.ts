@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { makeBlock, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { BIN_H, sackY, type Mill } from "./layout";
+import { BIN_HEIGHT, sackY, type Mill } from "./layout";
 import { hitBox, label } from "./sprites";
 
 /**
@@ -27,14 +27,14 @@ export interface Piece {
 /** Shared bounce and hover lift for a piece whose visible body is `body`. */
 function bouncy(group: THREE.Group, body: THREE.Object3D): Piece {
   const { position } = body;
-  const life = { t: 9, isHot: false };
+  const life = { age: 9, isHot: false };
   return {
     group,
-    bump: () => (life.t = 0),
+    bump: () => (life.age = 0),
     setHot: (isOn) => (life.isHot = isOn),
     tick: (deltaSeconds) => {
-      life.t += deltaSeconds;
-      const hop = Math.sin(Math.min(life.t * 9, Math.PI)) * 0.14 * Math.exp(-life.t * 2);
+      life.age += deltaSeconds;
+      const hop = Math.sin(Math.min(life.age * 9, Math.PI)) * 0.14 * Math.exp(-life.age * 2);
       const lift = life.isHot ? 0.06 : 0;
       position.y += (hop + lift - position.y) * (1 - Math.exp(-deltaSeconds * 14));
     },
@@ -61,20 +61,20 @@ export function makeBin(id: string, palette: GamePalette, mill: Mill, labelY: nu
   const { ink, paper, soga } = palette;
   const group = pickable(new THREE.Group(), { sack: id });
   const body = new THREE.Group();
-  const hopper = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.24, BIN_H, 4), makeRisoMaterial({ color: WOOD_LIGHT, halftone: 0.35 })));
+  const hopper = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.24, BIN_HEIGHT, 4), makeRisoMaterial({ color: WOOD_LIGHT, halftone: 0.35 })));
   hopper.rotation.y = Math.PI / 4;
-  hopper.position.y = loft + BIN_H / 2;
+  hopper.position.y = loft + BIN_HEIGHT / 2;
   const sack = makeSack(palette);
   sack.position.y = sackY(mill);
   body.add(hopper, sack);
-  const opts = { color: ink, background: paper, border: soga, size: labelSize };
-  const tag = pickable(label(id, opts), { sack: id });
+  const options = { color: ink, background: paper, border: soga, size: labelSize };
+  const tag = pickable(label(id, options), { sack: id });
   tag.position.y = labelY;
   tag.userData.text = id;
-  const hit = hitBox(0.98, BIN_H + 0.7, 0.98);
+  const hit = hitBox(0.98, BIN_HEIGHT + 0.7, 0.98);
   hit.position.y += loft;
   group.add(body, tag, hit);
-  return { ...bouncy(group, body), sack, tag, opts };
+  return { ...bouncy(group, body), sack, tag, options };
 }
 
 /** A woven bakul on the mill floor, its rice mound hidden until it fills, its tag in front. */

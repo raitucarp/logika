@@ -1,21 +1,45 @@
-import { find, map } from "lodash-es";
+import { constant, find, map } from "lodash-es";
 import { P, match } from "ts-pattern";
 import { houseTarget } from "./current";
 import type { Flow } from "./flow";
 import { doorText, member } from "./rules";
 import type { Target } from "./state";
 import { fill, listOf, startValue } from "./text";
+import type { Start } from "./types";
+
+interface WhenWithTileInput {
+  tile: string;
+}
+
+interface WhenWithSlotInput {
+  slot: number;
+}
+
+interface WhenWithOptionIndexInput {
+  optionIndex: number;
+}
+
+interface WhenWithChipInput {
+  chip: number;
+}
+
+interface WhenWithDoorInput {
+  door: number;
+}
 
 /** The hover note of whatever the pointer reaches: pieces, steps, buttons, ribbon chips, doors and the stair. */
 export function createNotes(flow: Flow) {
-  const { labels, state, spec } = flow;
+  const { labels, state, specification } = flow;
 
   const doorNote = (door: number) => {
-    const target = houseTarget(spec, state);
+    const target = houseTarget(specification, state);
     const isInvited = !!target && member(target, door);
     const turn = state.turns[door];
     const called = turn !== undefined ? fill(labels.doorCalled, { n: turn }) : labels.doorUncalled;
-    return fill(labels.noteDoor, { x: doorText(door), state: `${isInvited ? labels.doorInvited : labels.doorNot}, ${called}` });
+    return fill(labels.noteDoor, {
+      x: doorText(door),
+      state: `${isInvited ? labels.doorInvited : labels.doorNot}, ${called}`,
+    });
   };
 
   const chipNote = (index: number) => {
@@ -32,38 +56,50 @@ export function createNotes(flow: Flow) {
 
   const slotNote = (index: number) => {
     const tile = find(flow.program()?.tiles ?? [], { id: state.program[index] });
-    return tile ? fill(labels.noteSlot, { i: index + 1, note: tile.note }) : fill(labels.noteSlotEmpty, { i: index + 1 });
+    return tile
+      ? fill(labels.noteSlot, { i: index + 1, note: tile.note })
+      : fill(labels.noteSlotEmpty, { i: index + 1 });
   };
 
   const startNote = () => {
     const programRound = flow.program();
     if (!programRound) return null;
-    const list = listOf(labels, map(programRound.starts, (start) => (start === "last" ? labels.sayLast : startValue(labels, start))));
+    const describeStart = (start: Start) => (start === "last" ? labels.sayLast : startValue(labels, start));
+    const list = listOf(labels, map(programRound.starts, describeStart));
     return fill(programRound.startText ? labels.noteStand : labels.noteStart, { list });
   };
 
-  const optionNote = (k: number) => {
+  const optionNote = (optionIndex: number) => {
     const { ask } = state;
-    return ask && ask.options[k] !== undefined ? fill(labels.noteOption, { x: doorText(ask.door), n: ask.options[k] }) : null;
+    return ask && ask.options[optionIndex] !== undefined
+      ? fill(labels.noteOption, { x: doorText(ask.door), n: ask.options[optionIndex] })
+      : null;
   };
 
-  const noteFor = (target: Target): string | null =>
-    match(target)
-      .with({ tile: P.string }, ({ tile }) => {
-        const piece = find(flow.program()?.tiles ?? [], { id: tile });
-        return piece ? fill(labels.noteTile, { note: piece.note }) : null;
-      })
-      .with({ slot: P.number }, ({ slot }) => slotNote(slot))
-      .with({ start: true }, () => startNote())
-      .with({ btn: "run" }, () => labels.noteRun)
-      .with({ btn: "clear" }, () => labels.noteClear)
-      .with({ btn: "valid" }, () => labels.noteValid)
-      .with({ btn: "invalid" }, () => labels.noteInvalid)
-      .with({ opt: P.number }, ({ opt }) => optionNote(opt))
-      .with({ chip: P.number }, ({ chip }) => chipNote(chip))
-      .with({ door: P.number }, ({ door }) => doorNote(door))
-      .with({ stair: true }, () => labels.noteStair)
-      .otherwise(() => null);
+  const noteFor = (target: Target): string | null => {
+    const whenWithTile = ({ tile }: WhenWithTileInput) => {
+      const piece = find(flow.program()?.tiles ?? [], { id: tile });
+      return piece ? fill(labels.noteTile, { note: piece.note }) : null;
+    };
+    const whenWithSlot = ({ slot }: WhenWithSlotInput) => slotNote(slot);
+    const whenStart = () => startNote();
+    const whenWithOptionIndex = ({ optionIndex }: WhenWithOptionIndexInput) => optionNote(optionIndex);
+    const whenWithChip = ({ chip }: WhenWithChipInput) => chipNote(chip);
+    const whenWithDoor = ({ door }: WhenWithDoorInput) => doorNote(door);
+    return match(target)
+      .with({ tile: P.string }, whenWithTile)
+      .with({ slot: P.number }, whenWithSlot)
+      .with({ start: true }, whenStart)
+      .with({ button: "run" }, constant(labels.noteRun))
+      .with({ button: "clear" }, constant(labels.noteClear))
+      .with({ button: "valid" }, constant(labels.noteValid))
+      .with({ button: "invalid" }, constant(labels.noteInvalid))
+      .with({ optionIndex: P.number }, whenWithOptionIndex)
+      .with({ chip: P.number }, whenWithChip)
+      .with({ door: P.number }, whenWithDoor)
+      .with({ stair: true }, constant(labels.noteStair))
+      .otherwise(constant(null));
+  };
 
   return { noteFor };
 }

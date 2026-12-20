@@ -5,7 +5,7 @@ import { clamp } from "lodash-es";
 import * as ProgressPrimitive from "@radix-ui/react-progress";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { joinClassNames } from "@/lib/class-names";
 import { button, type ButtonVariants } from "./recipes";
 
 /** @deprecated Use `button` from `@/components/ui/recipes`. Kept as alias. */
@@ -20,7 +20,7 @@ export interface AlmanacButtonProps
 export function AlmanacButton({ className, variant, size, asChild = false, ...buttonProps }: AlmanacButtonProps) {
   const ButtonElement = asChild ? Slot : "button";
   const recipeClassName = button({ variant, size });
-  const buttonClassName = cn(recipeClassName, className);
+  const buttonClassName = joinClassNames(recipeClassName, className);
   return <ButtonElement className={buttonClassName} {...buttonProps} />;
 }
 
@@ -48,7 +48,7 @@ export interface AlmanacProgressProps
 
 export function AlmanacProgress({ value = MIN_PERCENT, className, size, tone }: AlmanacProgressProps) {
   const clampedPercent = clamp(value, MIN_PERCENT, MAX_PERCENT);
-  const trackClassName = cn(progressTrack({ size }), className);
+  const trackClassName = joinClassNames(progressTrack({ size }), className);
   const barClassName = progressBar({ tone });
   const barStyle = { transform: `translateX(-${MAX_PERCENT - clampedPercent}%)` };
   return (

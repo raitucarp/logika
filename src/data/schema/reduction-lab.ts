@@ -1,10 +1,10 @@
 /** Wording + data for the bespoke labs of the "reduksi" topic (quest "Meriam Karbit Kapuas"). */
 
-import type { RedBenchConfig } from "./reduction-lab-bench";
-import type { RedBankConfig } from "./reduction-lab-bank";
+import type { RedBenchConfiguration } from "./reduction-lab-bench";
+import type { RedBankConfiguration } from "./reduction-lab-bank";
 
-export type { RedArgument, RedBenchConfig, RedBinId, RedFlaw, RedSide, RedUses } from "./reduction-lab-bench";
-export type { RedBankConfig, RedBankRow } from "./reduction-lab-bank";
+export type { RedArgument, RedBenchConfiguration, RedBinId, RedFlaw, RedSide, RedUses } from "./reduction-lab-bench";
+export type { RedBankConfiguration, RedBankRow } from "./reduction-lab-bank";
 
 /** The ways a set Z ⊆ ℤ⁺ (equally, a firing pattern of the numbered cannons) can be described. */
 export type RedSetKind = "all" | "empty" | "evens" | "odds" | "squares" | "primes" | "multiples" | "finite" | "periodic";
@@ -13,7 +13,7 @@ export type RedSetKind = "all" | "empty" | "evens" | "odds" | "squares" | "prime
 export interface RedSetRule {
   kind: RedSetKind;
   /** "multiples": the step k of {k, 2k, 3k, …}. */
-  k?: number;
+  step?: number;
   /** "finite": the members, e.g. [1, 2, 3]. */
   members?: number[];
   /** "periodic": the firing sheet repeated forever from cannon 1, e.g. "110" for 110110110…. */
@@ -33,7 +33,7 @@ export interface RedSetPreset {
 /** Notation and names shared by every lab of the topic. */
 export interface RedNames {
   /** KaTeX of the map of the proof, e.g. `f \\colon \\wp(\\mathbb{Z}^{+}) \\to \\mathbb{B}^\\omega`. */
-  fTex: string;
+  mapTex: string;
   /** KaTeX of the reading back, e.g. `Z = \\{n \\in \\mathbb{Z}^{+} : s(n) = 1\\}`. */
   inverseTex: string;
   /** The sets the labs know, by id (the 3D list refers to them). */
@@ -45,7 +45,7 @@ export interface RedNames {
 }
 
 /** Lab 1 · Iman's firing sheet: a set becomes a pattern, and a pattern is read back into its set. */
-export interface RedConverterConfig {
+export interface RedConverterConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -84,9 +84,9 @@ export interface RedConverterConfig {
   infiniteTag: string;
 }
 
-export interface ReductionLabConfig {
+export interface ReductionLabConfiguration {
   names: RedNames;
-  converter: RedConverterConfig;
-  bench: RedBenchConfig;
-  bank: RedBankConfig;
+  converter: RedConverterConfiguration;
+  bench: RedBenchConfiguration;
+  bank: RedBankConfiguration;
 }

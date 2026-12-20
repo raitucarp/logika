@@ -5,7 +5,8 @@ export function useBriefFlash(milliseconds: number) {
   const [isFlashing, setIsFlashing] = useState(false);
   const flash = () => {
     setIsFlashing(true);
-    setTimeout(() => setIsFlashing(false), milliseconds);
+    const updateTimeout = () => setIsFlashing(false);
+    setTimeout(updateTimeout, milliseconds);
   };
   return { isFlashing, flash };
 }

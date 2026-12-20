@@ -5,7 +5,7 @@ import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { ChevronDown } from "lucide-react";
 import { cva } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { joinClassNames } from "@/lib/class-names";
 
 const accordion = {
   header: cva("flex"),
@@ -34,12 +34,12 @@ type TabsListProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>;
 type TabsTriggerProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>;
 
 export function AlmanacAccordionItem({ className, ...itemProps }: AccordionItemProps) {
-  const itemClassName = cn(accordion.item(), className);
+  const itemClassName = joinClassNames(accordion.item(), className);
   return <AccordionPrimitive.Item className={itemClassName} {...itemProps} />;
 }
 
 export function AlmanacAccordionTrigger({ className, children, ...triggerProps }: AccordionTriggerProps) {
-  const triggerClassName = cn(accordion.trigger(), className);
+  const triggerClassName = joinClassNames(accordion.trigger(), className);
   const chevronClassName = accordion.chevron();
   return (
     <AccordionPrimitive.Header className={accordion.header()}>
@@ -52,7 +52,7 @@ export function AlmanacAccordionTrigger({ className, children, ...triggerProps }
 }
 
 export function AlmanacAccordionContent({ className, children, ...contentProps }: AccordionContentProps) {
-  const bodyClassName = cn(accordion.body(), className);
+  const bodyClassName = joinClassNames(accordion.body(), className);
   return (
     <AccordionPrimitive.Content className={accordion.content()} {...contentProps}>
       <div className={bodyClassName}>{children}</div>
@@ -63,12 +63,12 @@ export function AlmanacAccordionContent({ className, children, ...contentProps }
 export const AlmanacTabs = TabsPrimitive.Root;
 
 export function AlmanacTabsList({ className, ...listProps }: TabsListProps) {
-  const listClassName = cn(tabs.list(), className);
+  const listClassName = joinClassNames(tabs.list(), className);
   return <TabsPrimitive.List className={listClassName} {...listProps} />;
 }
 
 export function AlmanacTabsTrigger({ className, ...triggerProps }: TabsTriggerProps) {
-  const triggerClassName = cn(tabs.trigger(), className);
+  const triggerClassName = joinClassNames(tabs.trigger(), className);
   return <TabsPrimitive.Trigger className={triggerClassName} {...triggerProps} />;
 }
 

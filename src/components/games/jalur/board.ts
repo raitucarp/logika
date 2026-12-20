@@ -3,8 +3,16 @@ import { clamp, map } from "lodash-es";
 import { makeBlock, makeRisoMaterial } from "../engine";
 import type { GamePalette } from "../engine";
 import { makeSari } from "./people";
-import { SIZE, type Plan } from "./plan";
+import { type Plan } from "./plan";
+import { SIZE } from "./plan-sizes";
 import { label, retext, scaleText } from "./sprites";
+
+interface LineStyle {
+  color: string;
+  size: number;
+  background?: string;
+  border?: string;
+}
 
 /**
  * Sari's call board on the bank: three lines (who calls, the rower or the
@@ -16,6 +24,8 @@ import { label, retext, scaleText } from "./sprites";
 const WOOD = "#7a4a2a";
 const BOARD = "#2f3a3a";
 
+const createLine = (style: LineStyle) => label(" ", style);
+
 export function makeBoard(palette: GamePalette) {
   const { water, gold, soga, paper, ink } = palette;
   const group = new THREE.Group();
@@ -25,7 +35,10 @@ export function makeBoard(palette: GamePalette) {
   track.position.set(0, 0.22, 0.08);
   const ours = makeBlock(0.26, 0.07, 0.08, { color: gold, halftone: 0.2 }, 0.02);
   ours.position.set(0, 0.2, 0.12);
-  const rival = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 10), makeRisoMaterial({ color: soga, halftone: 0.2 }));
+  const rival = new THREE.Mesh(
+    new THREE.ConeGeometry(0.06, 0.16, 10),
+    makeRisoMaterial({ color: soga, halftone: 0.2 })
+  );
   rival.position.set(0, 0.3, 0.12);
   const post = makeBlock(0.05, 0.3, 0.05, { color: paper, halftone: 0.2 }, 0.01);
   post.position.set(0, 0.12, 0.1);
@@ -35,39 +48,44 @@ export function makeBoard(palette: GamePalette) {
     { color: ink, background: paper, border: gold, size: SIZE.big },
     { color: paper, background: soga, border: ink, size: SIZE.title },
   ];
-  const lines = map(styles, (style) => label(" ", style));
+  const lines = map(styles, createLine);
   group.add(board, frame, track, ours, rival, post, sari, ...lines);
   const shown = ["", "", ""];
   const life = { width: 2, hit: 9 };
 
   const place = (plan: Plan, parent: THREE.Object3D) => {
-    const { desk, deskW, boardH, lineY } = plan;
+    const { desk, deskWidth, boardHeight, lineY } = plan;
     group.position.copy(desk);
-    board.scale.set(deskW, boardH, 1);
-    frame.scale.x = deskW + 0.1;
-    life.width = deskW - 0.5;
+    board.scale.set(deskWidth, boardHeight, 1);
+    frame.scale.x = deskWidth + 0.1;
+    life.width = deskWidth - 0.5;
     track.scale.x = life.width;
     post.position.x = life.width / 2 + 0.06;
-    lines.forEach(({ position }, index) => position.set(0, lineY[index], 0.12));
-    sari.position.set(deskW / 2 + 0.55, 0, 0.3);
+    const setPosition = ({ position }: THREE.Sprite, index: number) => position.set(0, lineY[index], 0.12);
+    lines.forEach(setPosition);
+    sari.position.set(deskWidth / 2 + 0.55, 0, 0.3);
     parent.add(group);
-    scaleText(group, plan.k);
+    scaleText(group, plan.textScale);
   };
 
   /** Lines bottom to top: what to do, the rower or number, who calls. */
-  const setText = (texts: string[]) =>
-    texts.forEach((text, index) => {
+  const setText = (texts: string[]) => {
+    const refreshLine = (text: string, index: number) => {
       if (text === shown[index]) return;
       shown[index] = text;
       retext(lines[index], text, styles[index]);
-    });
+    };
+    return texts.forEach(refreshLine);
+  };
 
   /** Course covered by our jalur and by the rival (null hides the race strip or the rival). */
-  const setCourse = (p: number | null, r: number | null) => {
-    [track, ours, post].forEach((mesh) => (mesh.visible = p !== null));
-    rival.visible = p !== null && r !== null;
-    ours.position.x = (clamp(p ?? 0, 0, 1) - 0.5) * life.width;
-    rival.position.x = (clamp(r ?? 0, 0, 1) - 0.5) * life.width;
+  const setCourse = (ownProgress: number | null, rivalProgress: number | null) => {
+    const setMeshVisible = (mesh: THREE.Mesh<THREE.ExtrudeGeometry, THREE.MeshStandardMaterial>) =>
+      (mesh.visible = ownProgress !== null);
+    [track, ours, post].forEach(setMeshVisible);
+    rival.visible = ownProgress !== null && rivalProgress !== null;
+    ours.position.x = (clamp(ownProgress ?? 0, 0, 1) - 0.5) * life.width;
+    rival.position.x = (clamp(rivalProgress ?? 0, 0, 1) - 0.5) * life.width;
   };
 
   /** Sari strikes the drum. */

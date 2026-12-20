@@ -1,9 +1,9 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the operations-on-relations labs ("Bengkel Penenun Relasi"); graph looks come from `prop`. */
-export const ops = {
-  opGrid: cva("grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3"),
-  opChip: cva("cursor-pointer rounded-xl border-[1.5px] px-3 py-2 text-left text-xs font-bold transition-all", {
+export const operations = {
+  operationGrid: cva("grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3"),
+  operationChip: cva("cursor-pointer rounded-xl border-[1.5px] px-3 py-2 text-left text-xs font-bold transition-all", {
     variants: {
       active: {
         true: "border-primary surface-tint-primary/12 text-ink",

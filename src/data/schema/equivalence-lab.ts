@@ -59,7 +59,7 @@ export interface EquivalencePreset {
   links: EquivalenceLink[];
 }
 
-export interface EquivalenceCloserConfig {
+export interface EquivalenceCloserConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -76,19 +76,19 @@ export interface EquivalenceCloserConfig {
 
 /** An everyday cycle that "same remainder" describes, e.g. the five market days. */
 export interface EquivalenceCycle {
-  n: number;
+  modulus: number;
   label: string;
   /** One name per remainder 0 … n − 1. */
   binNames: string[];
 }
 
-export interface EquivalenceRemainderConfig {
+export interface EquivalenceRemainderConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
-  minN: number;
-  maxN: number;
-  startN: number;
+  minModulus: number;
+  maxModulus: number;
+  startModulus: number;
   /** How many numbers 0, 1, … the window shows. */
   windowSize: number;
   sliderLabel: string;
@@ -110,7 +110,7 @@ export interface EquivalenceVillageRelation {
   links?: EquivalenceLink[];
 }
 
-export interface EquivalenceVillageConfig {
+export interface EquivalenceVillageConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -131,12 +131,12 @@ export interface EquivalenceVillageConfig {
   gapNote: string;
 }
 
-export interface EquivalenceLabConfig {
+export interface EquivalenceLabConfiguration {
   houses: EquivalenceHouse[];
   properties: EquivalencePropertyCopy[];
   graph: EquivalenceGraphCopy;
   classes: EquivalenceClassCopy;
-  closer: EquivalenceCloserConfig;
-  remainder: EquivalenceRemainderConfig;
-  village: EquivalenceVillageConfig;
+  closer: EquivalenceCloserConfiguration;
+  remainder: EquivalenceRemainderConfiguration;
+  village: EquivalenceVillageConfiguration;
 }

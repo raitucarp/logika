@@ -1,13 +1,13 @@
 /** Wording + data for the bespoke labs of the "himpunan-tak-terbilang" topic (quest "Nada Diagonal Kolintang"). */
 
-import type { DgnSetsConfig } from "./diagonal-lab-sets";
-import type { DgnKolintangConfig } from "./diagonal-lab-kolintang";
+import type { DiagonalSetsConfiguration } from "./diagonal-lab-sets";
+import type { DiagonalKolintangConfiguration } from "./diagonal-lab-kolintang";
 
-export type { DgnRow, DgnRowRule, DgnSetsConfig, DgnSetsMode, DgnSetsModeId } from "./diagonal-lab-sets";
-export type { DgnKolintangConfig } from "./diagonal-lab-kolintang";
+export type { DiagonalRow, DiagonalRowRule, DiagonalSetsConfiguration, DiagonalSetsMode, DiagonalSetsModeId } from "./diagonal-lab-sets";
+export type { DiagonalKolintangConfiguration } from "./diagonal-lab-kolintang";
 
 /** One "lagu ketuk" of Rio's songbook: on beat 1, 2, 3, … strike (1) or rest (0). */
-export interface DgnSong {
+export interface DiagonalSong {
   /** Short everyday name of the song, e.g. "selang-seling". */
   title: string;
   /** Its first beats as a string of 0s and 1s, beat 1 first, e.g. "10101010". Missing beats count as rests. */
@@ -15,14 +15,14 @@ export interface DgnSong {
 }
 
 /** A ready-made page of Rio's songbook. */
-export interface DgnPreset {
+export interface DiagonalPreset {
   id: string;
   label: string;
-  songs: DgnSong[];
+  songs: DiagonalSong[];
 }
 
 /** Shared bits of notation and the captions of every songbook grid. */
-export interface DgnNames {
+export interface DiagonalNames {
   /** Inline text of song k, slot `{{k}}`, e.g. `$s_{{k}}$`. */
   songTemplate: string;
   /** Inline text of Oma Tine's tune, e.g. `$\\overline{s}$`. */
@@ -52,7 +52,7 @@ export interface DgnNames {
 }
 
 /** Lab 1 · Rio's songbook bench: edit the songs, build Oma Tine's tune beat by beat, compare it with every song. */
-export interface DgnBenchConfig {
+export interface DiagonalBenchConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -88,10 +88,10 @@ export interface DgnBenchConfig {
   verdictLine: string;
 }
 
-export interface DiagonalLabConfig {
-  names: DgnNames;
-  presets: DgnPreset[];
-  bench: DgnBenchConfig;
-  sets: DgnSetsConfig;
-  kolintang: DgnKolintangConfig;
+export interface DiagonalLabConfiguration {
+  names: DiagonalNames;
+  presets: DiagonalPreset[];
+  bench: DiagonalBenchConfiguration;
+  sets: DiagonalSetsConfiguration;
+  kolintang: DiagonalKolintangConfiguration;
 }

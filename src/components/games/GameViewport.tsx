@@ -6,9 +6,10 @@ import { IN_TAB_ORDER } from "@/components/ui/attributes";
 import type { GameDefinition } from "@/data/games/types";
 import gamesCopy from "@/data/copy/games.json";
 import type { GameEvent, StagePointer } from "./engine/types";
-import { viewport as viewportStyles } from "./IsoGameShell.styles";
+import { viewport as viewportStyles } from "./IsometricGameShell.styles";
 import { useGameSession } from "./use-game-session";
-import { supportsWebGl } from "./web-gl-support";
+import { supportsWebGl } from "./webgl-support";
+import { constant } from "lodash-es";
 
 const { canvasLabel, loading: loadingText, noWebgl: noWebGlText } = gamesCopy;
 /** Keys that confirm a move: holding them down must not confirm again and again. */
@@ -32,7 +33,14 @@ const unsubscribeNothing = () => undefined;
 const subscribeNever = () => unsubscribeNothing;
 const assumeWebGl = () => true;
 
-const ViewportNotice = ({ text }: { readonly text: string }) => <div className={viewportStyles.notice()}>{text}</div>;
+interface ViewportNoticeProps {
+  readonly text: string;
+}
+
+const ViewportNotice = ({ text }: ViewportNoticeProps) => <div className={viewportStyles.notice()}>{text}</div>;
+
+const whenNotWebGl = () => <ViewportNotice text={noWebGlText} />;
+const whenNotStageReady = () => <ViewportNotice text={loadingText} />;
 
 export function GameViewport({ game, levelIndex, runId, isActive, onEvent, children }: GameViewportProps) {
   const { hostRef, sessionRef, isStageReady } = useGameSession({ game, levelIndex, runId, isActive, onEvent });
@@ -55,9 +63,9 @@ export function GameViewport({ game, levelIndex, runId, isActive, onEvent, child
   };
 
   const notice = match({ hasWebGl, isStageReady })
-    .with({ hasWebGl: false }, () => <ViewportNotice text={noWebGlText} />)
-    .with({ isStageReady: false }, () => <ViewportNotice text={loadingText} />)
-    .otherwise(() => null);
+    .with({ hasWebGl: false }, whenNotWebGl)
+    .with({ isStageReady: false }, whenNotStageReady)
+    .otherwise(constant(null));
 
   return (
     <div className={viewportStyles.frame()}>

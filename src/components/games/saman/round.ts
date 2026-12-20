@@ -1,10 +1,11 @@
 import { includes, intersection, pickBy } from "lodash-es";
-import { formationOf, possible, type Formation, type Moves } from "./rules";
-import type { Assign, RoundSpec, Spec } from "./types";
+import { possible, type Moves } from "./rules";
+import { formationOf, type Formation } from "./formation";
+import type { Assign, RoundSpecification, Specification } from "./types";
 
 /** One round of the level, with its names and the moves it allows. */
-export interface RoundInfo {
-  readonly spec: RoundSpec;
+export interface RoundInformation {
+  readonly specification: RoundSpecification;
   readonly index: number;
   /** Sashes cannot be moved (chant formations, walk-backs, tied rounds). */
   readonly isLocked: boolean;
@@ -17,15 +18,15 @@ export interface RoundInfo {
   readonly tag: (id: string) => string;
 }
 
-export const roundInfo = (spec: Spec, round: RoundSpec, index: number): RoundInfo => {
+export const roundInformation = (specification: Specification, round: RoundSpecification, index: number): RoundInformation => {
   const { kind, kunci, contract, gulung } = round;
-  const { tags } = spec;
-  const name = (id: string) => spec.names[id] ?? id;
+  const { tags } = specification;
+  const name = (id: string) => specification.names[id] ?? id;
   return {
-    spec: round,
+    specification: round,
     index,
     isLocked: kind !== "atur" || !!kunci,
-    moves: { kind, contract, gulung: !!gulung && kind === "atur", kunci: !!kunci, all: round.mats },
+    moves: { kind, contract, gulung: !!gulung && kind === "atur", kunci: !!kunci, all: round.rugs },
     name,
     label: (id) => tags?.[id] ?? name(id),
     tag: (id) => tags?.[id] ?? name(id).charAt(0),
@@ -38,14 +39,15 @@ export interface Seating {
 }
 
 /** The formation a round opens with ("keep": the dancers and mats still here stay as they were). */
-export function seatingFor(round: RoundSpec, previous: Seating): Seating {
+export function seatingFor(round: RoundSpecification, previous: Seating): Seating {
   const { start } = round;
   const shouldKeep = start === "keep";
-  const assign = shouldKeep ? pickBy(previous.assign, (m, key) => includes(round.dancers, key) && includes(round.mats, m)) : { ...(start ?? {}) };
-  const rolled = round.rolled ?? (shouldKeep ? intersection(previous.rolled, round.mats) : []);
+  const isStillSeated = (rug: string, key: string) => includes(round.dancers, key) && includes(round.rugs, rug);
+  const assign = shouldKeep ? pickBy(previous.assign, isStillSeated) : { ...(start ?? {}) };
+  const rolled = round.rolled ?? (shouldKeep ? intersection(previous.rolled, round.rugs) : []);
   return { assign, rolled };
 }
 
-export const formationIn = ({ spec }: RoundInfo, { rolled, assign }: Seating): Formation => formationOf(spec.dancers, spec.mats, rolled, assign);
+export const formationIn = ({ specification }: RoundInformation, { rolled, assign }: Seating): Formation => formationOf(specification.dancers, specification.rugs, rolled, assign);
 
-export const canBeDone = (info: RoundInfo, seating: Seating) => possible(info.moves, formationIn(info, seating));
+export const canBeDone = (information: RoundInformation, seating: Seating) => possible(information.moves, formationIn(information, seating));

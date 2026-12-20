@@ -6,6 +6,17 @@ import { addAll } from "@/lib/three-add";
 import { SIZE, type Plan } from "./plan";
 import { label, retext } from "./sprites";
 
+interface ListTickPartsInput {
+  mark: THREE.Mesh<THREE.BoxGeometry, THREE.MeshBasicMaterial>;
+  text: THREE.Sprite;
+}
+
+interface Tick {
+  mark: THREE.Mesh<THREE.BoxGeometry, THREE.MeshBasicMaterial>;
+  text: THREE.Sprite;
+  value: number;
+}
+
 /**
  * The ruler of pitches on the left of the frame (tick marks with exact
  * labels, following the window as it zooms) and the label rows: the pitch
@@ -16,64 +27,83 @@ import { label, retext } from "./sprites";
 const MAX_TICKS = 12;
 
 /** A label at text scale k whose text can change later. */
-export function sizedLabel(text: string, opts: TextSpriteOptions, k: number) {
-  const sprite = label(text || " ", opts);
-  sprite.userData.k = k;
+export function sizedLabel(text: string, options: TextSpriteOptions, textScale: number) {
+  const sprite = label(text || " ", options);
+  sprite.userData.k = textScale;
   sprite.userData.text = text;
-  sprite.scale.multiplyScalar(k);
+  sprite.scale.multiplyScalar(textScale);
   return sprite;
 }
 
 /** Redraws a pooled label only when its text changed; hides it when empty. */
-export function setText(sprite: THREE.Sprite, text: string, opts: TextSpriteOptions) {
+export function setText(sprite: THREE.Sprite, text: string, options: TextSpriteOptions) {
   const { userData } = sprite;
   sprite.visible = text !== "";
   if (text === "" || userData.text === text) return;
   userData.text = text;
-  retext(sprite, text, opts);
+  retext(sprite, text, options);
 }
+
+const listTickParts = ({ mark, text }: ListTickPartsInput) => [mark, text];
+
+interface Mark {
+  readonly value: number;
+  readonly text: string;
+}
+
+type YOfFunction = (pitch: number) => number;
+
+type InsideFunction = (pitch: number) => boolean;
 
 export function makeRulerRows(plan: Plan, palette: GamePalette) {
   const { ink, paper } = palette;
-  const { xL, rulerX, W, xs, rowY, isStagger, topRows, bottomRows } = plan;
+  const { leftX, rulerX, stringCount, stringPositions, rowY, isStagger, topRows, bottomRows } = plan;
   const group = new THREE.Group();
   const rulerStyle = { color: ink, size: SIZE.ruler };
   const rowStyle = { color: ink, size: SIZE.row, background: paper };
-  const tickGeo = new THREE.BoxGeometry(0.16, 0.025, 0.03);
-  const tickMat = new THREE.MeshBasicMaterial({ color: ink });
-  const ticks = times(MAX_TICKS, () => {
-    const mark = new THREE.Mesh(tickGeo, tickMat);
-    mark.position.x = xL - 0.06;
-    const text = sizedLabel("", rulerStyle, plan.k);
+  const tickGeometry = new THREE.BoxGeometry(0.16, 0.025, 0.03);
+  const tickMaterial = new THREE.MeshBasicMaterial({ color: ink });
+  const createTick = () => {
+    const mark = new THREE.Mesh(tickGeometry, tickMaterial);
+    mark.position.x = leftX - 0.06;
+    const text = sizedLabel("", rulerStyle, plan.textScale);
     text.position.x = rulerX;
     return { mark, text, value: 0 };
-  });
-  const row = (subs: number[]) =>
-    times(subs.length ? W : 0, (n) => {
-      const sprite = sizedLabel("", rowStyle, plan.k);
-      sprite.position.set(xs(n), rowY(subs[isStagger ? n % 2 : 0] ?? 0), 0.08);
+  };
+  const ticks = times(MAX_TICKS, createTick);
+  const row = (subs: number[]) => {
+    const createSprite = (index: number) => {
+      const sprite = sizedLabel("", rowStyle, plan.textScale);
+      sprite.position.set(stringPositions(index), rowY(subs[isStagger ? index % 2 : 0] ?? 0), 0.08);
       return sprite;
-    });
+    };
+    return times(subs.length ? stringCount : 0, createSprite);
+  };
   const top = row(topRows);
   const bottom = row(bottomRows);
-  addAll(group, ...ticks.flatMap(({ mark, text }) => [mark, text]), ...top, ...bottom);
+  addAll(group, ...ticks.flatMap(listTickParts), ...top, ...bottom);
 
-  const setRuler = (marks: { readonly value: number; readonly text: string }[]) =>
-    ticks.forEach((tick, index) => {
+  const setRuler = (marks: Mark[]) => {
+    const refreshTick = (tick: Tick, index: number) => {
       const mark = marks[index];
       tick.mark.visible = !!mark;
       setText(tick.text, mark?.text ?? "", rulerStyle);
       tick.value = mark?.value ?? 0;
-    });
+    };
+    return ticks.forEach(refreshTick);
+  };
 
-  const setRows = (a: string[], b: string[]) => {
-    top.forEach((sprite, index) => setText(sprite, a[index] ?? "", rowStyle));
-    bottom.forEach((sprite, index) => setText(sprite, bottomRows.length ? (b[index] ?? "") : "", rowStyle));
+  const setRows = (first: string[], second: string[]) => {
+    const writeTopLabel = (sprite: THREE.Sprite, index: number) => setText(sprite, first[index] ?? "", rowStyle);
+    top.forEach(writeTopLabel);
+    const writeBottomLabel = (sprite: THREE.Sprite, index: number) =>
+      setText(sprite, bottomRows.length ? (second[index] ?? "") : "", rowStyle);
+    bottom.forEach(writeBottomLabel);
   };
 
   /** Follows the (animated) window: `yOf` maps a pitch to a height on the frame. */
-  const place = (yOf: (v: number) => number, inside: (v: number) => boolean) =>
-    ticks.forEach((tick) => {
+  const place = (yOf: YOfFunction, inside: InsideFunction) => {
+    const placeTick = (tick: Tick) => {
       const { mark } = tick;
       const y = yOf(tick.value);
       mark.position.y = y;
@@ -81,7 +111,9 @@ export function makeRulerRows(plan: Plan, palette: GamePalette) {
       const isShown = mark.visible && inside(tick.value);
       tick.text.material.opacity = isShown ? 1 : 0;
       mark.scale.setScalar(isShown ? 1 : 0.001);
-    });
+    };
+    return ticks.forEach(placeTick);
+  };
 
   return { group, setRuler, setRows, place };
 }

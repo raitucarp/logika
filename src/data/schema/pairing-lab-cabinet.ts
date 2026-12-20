@@ -1,5 +1,5 @@
 /** Lab 3 · the cabinet in 3D: Mei opens drawers by code, and a drawer with inner compartments encodes ℕ³. */
-export interface PaiCabinetConfig {
+export interface PairingCabinetConfiguration {
   eyebrow: string;
   title: string;
   hint: string;

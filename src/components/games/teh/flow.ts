@@ -1,17 +1,18 @@
 import * as THREE from "three";
 import { burst, floatText, shake } from "../engine";
-import type { GameEvent, IsoStage, Tweener } from "../engine";
+import type { GameEvent, IsometricStage, Tweener } from "../engine";
 import { blemishOf, candidates, keyOf, starsFor } from "./rules";
 import type { Scene } from "./scene";
 import { hudItems, type SessionState } from "./state";
 import { fill, introText, nextText, orderText } from "./text";
-import type { Labels, Order, Pair, Spec } from "./types";
-import { posOf } from "./plan";
+import type { Labels, Order, Pair, Specification } from "./types";
+import { positionOf } from "./plan";
+import type { ToastTone } from "../engine/types";
 
-export interface FlowDeps {
-  readonly stage: IsoStage;
+export interface FlowDependencies {
+  readonly stage: IsometricStage;
   readonly tween: Tweener;
-  readonly spec: Spec;
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly scene: Scene;
   readonly state: SessionState;
@@ -21,31 +22,31 @@ export interface FlowDeps {
 }
 
 /** Orders one after another, the patience that wrong bushes cost, and how a level ends. */
-export function createFlow(deps: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
+export function createFlow(dependencies: FlowDependencies) {
+  const { stage, tween, specification, labels, scene, state, emit, refresh, alive } = dependencies;
   const { palette } = stage;
-  const order = (): Order => spec.orders[Math.min(state.order, spec.orders.length - 1)];
-  const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
-  const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
-  const sync = () => {
+  const order = (): Order => specification.orders[Math.min(state.order, specification.orders.length - 1)];
+  const toast = (text: string, tone: ToastTone) => emit({ type: "toast", text, tone });
+  const hud = () => emit({ type: "hud", items: hudItems(specification, state, labels) });
+  const synchronize = () => {
     hud();
     refresh();
   };
   const at = (pair: Pair, y: number) => {
-    const { x, z } = posOf(pair);
+    const { x, z } = positionOf(pair);
     return scene.world(new THREE.Vector3(x, y, z));
   };
   const board = () =>
     scene.setBoard({
       title: labels.boardTitle,
-      order: state.order < spec.orders.length ? orderText(labels, order()) : labels.boardDone,
-      next: nextText(labels, spec.orders, state.order),
+      order: state.order < specification.orders.length ? orderText(labels, order()) : labels.boardDone,
+      next: nextText(labels, specification.orders, state.order),
     });
 
   const lose = async (reason: string) => {
     if (state.isDone) return;
     state.isDone = true;
-    sync();
+    synchronize();
     await tween.wait(1.6);
     if (alive()) emit({ type: "lose", reason });
   };
@@ -57,8 +58,8 @@ export function createFlow(deps: FlowDeps) {
   const openOrder = async (index: number) => {
     Object.assign(state, { order: index, isBusy: false });
     board();
-    sync();
-    if (candidates(spec, order(), state.picked).length === 0) return lose(labels.loseStuck);
+    synchronize();
+    if (candidates(specification, order(), state.picked).length === 0) return lose(labels.loseStuck);
     if (pace.hold > 0) await tween.wait(pace.hold);
     pace.hold = 0;
     if (alive() && !state.isDone && state.order === index) toast(introText(labels, order()), "info");
@@ -67,9 +68,18 @@ export function createFlow(deps: FlowDeps) {
   const win = () => {
     state.isDone = true;
     board();
-    sync();
-    const stars = starsFor(blemishOf(state.mistakes, state.aims, spec.par));
-    emit({ type: "win", stars, note: fill(labels.winNote, { aims: state.aims, par: spec.par, reused: state.reused, mistakes: state.mistakes }) });
+    synchronize();
+    const stars = starsFor(blemishOf(state.mistakes, state.aims, specification.par));
+    emit({
+      type: "win",
+      stars,
+      note: fill(labels.winNote, {
+        aims: state.aims,
+        par: specification.par,
+        reused: state.reused,
+        mistakes: state.mistakes,
+      }),
+    });
   };
 
   /** A right bush: it is picked, the order is served, the next one opens (or the level is won). */
@@ -81,15 +91,15 @@ export function createFlow(deps: FlowDeps) {
     const text = `${why} ${isFresh ? labels.newRailNote : labels.reuseNote}`;
     pace.hold = Math.min(4, Math.max(1.5, text.length * 0.03));
     toast(text, "good");
-    sync();
+    synchronize();
   };
 
   const next = async () => {
-    const hasMore = state.order + 1 < spec.orders.length;
+    const hasMore = state.order + 1 < specification.orders.length;
     await tween.wait(hasMore ? 0.5 : 0.9);
     if (!alive() || state.isDone) return;
     if (hasMore) return void openOrder(state.order + 1);
-    state.order = spec.orders.length;
+    state.order = specification.orders.length;
     win();
   };
 
@@ -100,11 +110,11 @@ export function createFlow(deps: FlowDeps) {
     scene.layer.board?.frown();
     floatText(stage, at(bush, 1.1), labels.floatWrong, palette.soga);
     toast(why, "bad");
-    sync();
+    synchronize();
     if (state.patience <= 0) void lose(fill(labels.losePatience, { why }));
   };
 
-  return { order, toast, hud, sync, redraw: refresh, openOrder, serve, next, wrong, lose };
+  return { order, toast, hud, synchronize, redraw: refresh, openOrder, serve, next, wrong, lose };
 }
 
 export type Flow = ReturnType<typeof createFlow>;

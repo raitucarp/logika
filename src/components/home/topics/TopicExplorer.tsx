@@ -8,7 +8,7 @@ import { SITE_ROUTES } from "@/data/routes";
 import { foldText } from "@/lib/fold-text";
 import { ScopeMenu } from "./ScopeMenu";
 import { TopicShelfBody } from "./TopicShelfBody";
-import { topics as s } from "./TopicExplorer.styles";
+import { topics as topicsStyles } from "./TopicExplorer.styles";
 import { TopicToolbar } from "./TopicToolbar";
 import { ALL_SCOPE, type TopicCardData, type TopicScope } from "./topicData";
 import { useTopicLayout } from "./useTopicLayout";
@@ -28,15 +28,21 @@ interface Props {
 function useShownTopics(scopes: TopicScope[], cards: TopicCardData[], scopeKey: string, query: string) {
   const deferredQuery = useDeferredValue(query);
   const searchedWords = foldText(deferredQuery.trim()).split(WHITESPACE);
-  const scope = scopes.find(({ key }) => key === scopeKey) ?? scopes[0];
+  const isScopeKey = ({ key }: TopicScope) => key === scopeKey;
+  const scope = scopes.find(isScopeKey) ?? scopes[0];
   const isInScope = ({ scope: cardScope }: TopicCardData) => scope.key === ALL_SCOPE || cardScope === scope.key;
-  const hasEveryWord = ({ haystack }: TopicCardData) => searchedWords.every((word) => haystack.includes(word));
+  const hasEveryWord = ({ haystack }: TopicCardData) => {
+    const isInHaystack = (word: string) => haystack.includes(word);
+    return searchedWords.every(isInHaystack);
+  };
   const shownCards = cards.filter(isInScope).filter(hasEveryWord);
   return { scope, shownCards };
 }
 
+type LiveToolbarProps = React.ComponentProps<typeof TopicToolbar> & { readonly isLive: boolean };
+
 /** The search and width controls, for a chapter that has topics to search. */
-function LiveToolbar({ isLive, ...toolbarProps }: React.ComponentProps<typeof TopicToolbar> & { readonly isLive: boolean }) {
+function LiveToolbar({ isLive, ...toolbarProps }: LiveToolbarProps) {
   if (!isLive) return null;
   return <TopicToolbar {...toolbarProps} />;
 }
@@ -52,15 +58,15 @@ function ShelfHeader({ scopes, scope, onPick }: ShelfHeaderProps) {
   const { gate, heading: scopeHeading } = scope;
   const gateLine = `${gate} ·`;
   return (
-    <div className={s.header()}>
+    <div className={topicsStyles.header()}>
       <div>
-        <div className={s.eyebrow()}>
+        <div className={topicsStyles.eyebrow()}>
           <span>{gateLine}</span>
           <ScopeMenu scopes={scopes} current={scope} onPick={onPick} />
         </div>
         <h2 className={HEADING_CLASS_NAME}>{scopeHeading}</h2>
       </div>
-      <AppLink href={SITE_ROUTES.catalog} className={s.allLink()}>
+      <AppLink href={SITE_ROUTES.catalog} className={topicsStyles.allLink()}>
         {topicsAllLink}
       </AppLink>
     </div>
@@ -82,7 +88,7 @@ export function TopicExplorer({ scopes, cards, initialScope }: Props) {
   const clearQuery = () => setQuery("");
 
   return (
-    <section ref={shelfRef} className={s.section({ layout })}>
+    <section ref={shelfRef} className={topicsStyles.section({ layout })}>
       <ShelfHeader scopes={scopes} scope={scope} onPick={setScopeKey} />
 
       <LiveToolbar

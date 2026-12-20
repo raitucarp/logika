@@ -1,12 +1,18 @@
 import { compact, find, flatMap, map, max, maxBy, uniq } from "lodash-es";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { applyView, isTall, viewFor } from "./frame";
-import { makePlan, MIN_SIZE, SIZE, type Dims, type Plan } from "./plan";
+import { makePlan, type Plan } from "./plan";
+import { MIN_SIZE, SIZE, type Dimensions } from "./plan-sizes";
 import { plankTexts } from "./planks";
 import { gridHeight, type Expanded } from "./rounds";
 import { measure } from "./sprites";
 import { boardText, listHead, valueText } from "./text";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification, DaftarStep, ListRow } from "./types";
+import type { Round, SalvoRound } from "./rounds";
+
+interface IsReadableTryInput {
+  text: number;
+}
 
 /**
  * Picks the arrangement for the canvas: wide canvases try the firing sheet
@@ -15,61 +21,88 @@ import type { Labels, Spec } from "./types";
  * phones). Call `fit()` every frame; it only acts when the canvas changes.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
+const widest = (texts: string[], size: number) => {
+  const measureText = (text: string) => measure(text, size);
+  return max(map(uniq(texts), measureText)) ?? 0;
+};
 
-function dimsOf(spec: Spec, labels: Labels, expanded: Expanded): Dims {
+const createSalvo = (round: Round) => (round.kind === "salvo" ? [round] : []);
+const measurePlankWidth = (texts: string[]) => widest(texts, SIZE.button);
+
+function dimensionsOf(specification: Specification, labels: Labels, expanded: Expanded): Dimensions {
   const { rounds, lists } = expanded;
   const { headRecord, headSent } = labels;
-  const width = spec.cannons;
-  const start = spec.start ?? 1;
-  const salvos = flatMap(rounds, (round) => (round.kind === "salvo" ? [round] : []));
-  const heads = [
-    headRecord,
-    headSent,
-    ...flatMap(lists, (daftarStep) => [daftarStep.diagHead, ...map(daftarStep.rows, (_, index) => listHead(labels, daftarStep, index))]),
-  ];
-  const values = compact(flatMap(salvos, ({ want, source }) => map(want, (_, index) => valueText(labels, source, index))));
-  const lines = flatMap(rounds, (round) => {
-    const t = boardText(labels, round, lists);
-    return [measure(t.title, SIZE.title), measure(t.big, SIZE.big), measure(t.sub, SIZE.sub)];
-  });
+  const width = specification.cannons;
+  const start = specification.start ?? 1;
+  const salvos = flatMap(rounds, createSalvo);
+  const listRowHeads = (daftarStep: DaftarStep) => {
+    const listHeadRow = (_: ListRow, index: number) => listHead(labels, daftarStep, index);
+    return [daftarStep.diagonalHead, ...map(daftarStep.rows, listHeadRow)];
+  };
+  const heads = [headRecord, headSent, ...flatMap(lists, listRowHeads)];
+  const createValue = ({ want, source }: SalvoRound) => {
+    const writeValueText = (_: boolean, index: number) => valueText(labels, source, index);
+    return map(want, writeValueText);
+  };
+  const values = compact(flatMap(salvos, createValue));
+  const createLine = (round: Round) => {
+    const boardTexts = boardText(labels, round, lists);
+    return [
+      measure(boardTexts.title, SIZE.title),
+      measure(boardTexts.big, SIZE.big),
+      measure(boardTexts.sub, SIZE.sub),
+    ];
+  };
+  const lines = flatMap(rounds, createLine);
+  const measureGridHeight = ({ grid }: SalvoRound) => gridHeight(grid, lists);
+  const createPlank = (round: Round) => map(plankTexts(labels, round), measurePlankWidth);
   return {
-    w: width,
-    rows: max(map(salvos, ({ grid }) => gridHeight(grid, lists))) ?? 1,
+    cannonCount: width,
+    rows: max(map(salvos, measureGridHeight)) ?? 1,
     head: widest(heads, SIZE.head),
-    num: Math.max(measure(String(start + width - 1), SIZE.num), measure(String(start + width - 1), SIZE.head)),
-    val: values.length > 0 ? widest(values, SIZE.val) : 0,
+    number: Math.max(measure(String(start + width - 1), SIZE.number), measure(String(start + width - 1), SIZE.head)),
+    value: values.length > 0 ? widest(values, SIZE.value) : 0,
     board: max(lines) ?? 0,
-    planks: map(rounds, (round) => map(plankTexts(labels, round), (texts) => widest(texts, SIZE.button))),
+    planks: map(rounds, createPlank),
   };
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(dims: Dims, isBeside: boolean, width: number, height: number, px: number) {
+function settle(dimensions: Dimensions, isBeside: boolean, width: number, height: number, pixels: number) {
   const isTight = isTall(width, height);
-  const step = (k: number, left: number): { plan: Plan; text: number } => {
-    const plan = makePlan(dims, { k, isBeside, isCompact: isTight });
+  const step = (textScale: number, left: number): { plan: Plan; text: number } => {
+    const plan = makePlan(dimensions, { textScale, isBeside, isCompact: isTight });
     const ppu = viewFor(plan.box, width, height).ppu;
-    const need = (px * 1.5) / (MIN_SIZE * ppu);
-    return left <= 0 || need <= k ? { plan, text: (MIN_SIZE * k * ppu) / 1.5 } : step(Math.max(k, need * 1.04), left - 1);
+    const need = (pixels * 1.5) / (MIN_SIZE * ppu);
+    return left <= 0 || need <= textScale ? { plan, text: (MIN_SIZE * textScale * ppu) / 1.5 } : step(Math.max(textScale, need * 1.04), left - 1);
   };
   return step(1, 24);
 }
 
-export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, expanded: Expanded, place: (plan: Plan) => void) {
-  const seen = { w: 0, h: 0 };
-  const dims = dimsOf(spec, labels, expanded);
+type PlaceFunction = (plan: Plan) => void;
+
+export function createLayout(
+  stage: IsometricStage,
+  specification: Specification,
+  labels: Labels,
+  expanded: Expanded,
+  place: PlaceFunction
+) {
+  const seen = { width: 0, height: 0 };
+  const dimensions = dimensionsOf(specification, labels, expanded);
   const fit = () => {
-    const { clientWidth: w, clientHeight: h } = stage.canvas;
-    if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1)) return;
-    Object.assign(seen, { w, h });
-    const isCurrentlyTall = isTall(w, h);
-    const px = isCurrentlyTall && w < 500 ? 12 : 14;
-    const tries = map(isCurrentlyTall ? [false] : [true, false], (isBeside) => settle(dims, isBeside, w, h, px));
+    const { clientWidth: width, clientHeight: height } = stage.canvas;
+    if (width <= 0 || height <= 0 || (Math.abs(width - seen.width) < 1 && Math.abs(height - seen.height) < 1)) return;
+    Object.assign(seen, { width, height });
+    const isCurrentlyTall = isTall(width, height);
+    const pixels = isCurrentlyTall && width < 500 ? 12 : 14;
+    const createTry = (isBeside: boolean) => settle(dimensions, isBeside, width, height, pixels);
+    const tries = map(isCurrentlyTall ? [false] : [true, false], createTry);
+    const isReadableTry = ({ text }: IsReadableTryInput) => text >= pixels - 0.05;
     // Prefer the first arrangement whose text is large enough, else the one with the largest text.
-    const plan = (find(tries, ({ text }) => text >= px - 0.05) ?? maxBy(tries, "text") ?? tries[0]).plan;
+    const plan = (find(tries, isReadableTry) ?? maxBy(tries, "text") ?? tries[0]).plan;
     place(plan);
-    applyView(stage, viewFor(plan.box, w, h), w, h);
+    applyView(stage, viewFor(plan.box, width, height), width, height);
   };
   return { fit };
 }

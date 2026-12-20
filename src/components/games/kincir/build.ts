@@ -1,12 +1,11 @@
-import { filter, find, map, uniq } from "lodash-es";
+import { filter, find } from "lodash-es";
 import { match } from "ts-pattern";
-import { floatText } from "../engine";
-import { chuteEnds } from "./chutes";
 import type { Flow } from "./flow";
-import { feasible, hasChute, judgeRun, outOf, toggleChute, type Chute } from "./rules";
+import { feasible } from "./rules";
+import { hasChute, outOf, toggleChute, type Chute } from "./chute-rules";
 import { fill, listOf } from "./text";
-import { runText } from "./verdict";
-import type { BuildRound } from "./types";
+import type { BuildRound, ChuteSpecification } from "./types";
+import { createWaterRun } from "./water-run";
 
 /**
  * Order cards: choose a bin, click a bakul to lay (or lift) a chute, run the
@@ -33,7 +32,8 @@ export function createBuild(flow: Flow) {
   const nextBare = ({ sacks }: BuildRound, text: string) => {
     const index = sacks.indexOf(text);
     const order = [...sacks.slice(index + 1), ...sacks.slice(0, index)];
-    return find(order, (x) => outOf(state.layout, x).length === 0) ?? null;
+    const isLengthOfZero = (x: string) => outOf(state.layout, x).length === 0;
+    return find(order, isLengthOfZero) ?? null;
   };
 
   const lay = (chute: Chute) => {
@@ -42,25 +42,29 @@ export function createBuild(flow: Flow) {
     const isAdding = !hasChute(state.layout, chute);
     Object.assign(state, { layout: toggleChute(state.layout, chute), steps: state.steps + 1 });
     const outs = outOf(state.layout, chute[0]);
+    const whenAddingAndTwo = () => fill(labels.laidTwo, { x: chute[0], list: listOf(labels, outs) });
+    const whenAdding = () => fill(labels.laid, { x: chute[0], y: chute[1] });
+    const otherwiseText = () => fill(labels.lifted, { x: chute[0], y: chute[1] });
     const text = match({ isAdding, hasTwo: outs.length > 1 })
-      .with({ isAdding: true, hasTwo: true }, () => fill(labels.laidTwo, { x: chute[0], list: listOf(labels, outs) }))
-      .with({ isAdding: true }, () => fill(labels.laid, { x: chute[0], y: chute[1] }))
-      .otherwise(() => fill(labels.lifted, { x: chute[0], y: chute[1] }));
+      .with({ isAdding: true, hasTwo: true }, whenAddingAndTwo)
+      .with({ isAdding: true }, whenAdding)
+      .otherwise(otherwiseText);
     toast(text, isAdding && outs.length > 1 ? "bad" : "info");
     state.chosen = isAdding && outs.length === 1 ? nextBare(buildRound, chute[0]) : chute[0];
   };
 
-  const pickBasket = (b: string) => {
+  const pickBasket = (basket: string) => {
     if (!idle() || !card()) return;
-    scene.held.baskets[b]?.bump();
-    if (!state.chosen) return toast(fill(labels.needSack, { y: b }), "info");
-    lay([state.chosen, b]);
+    scene.held.baskets[basket]?.bump();
+    if (!state.chosen) return toast(fill(labels.needSack, { y: basket }), "info");
+    lay([state.chosen, basket]);
     changed();
   };
 
   const liftChute = (key: string) => {
     if (!idle()) return;
-    const chute = find(state.layout, (chuteSpec) => JSON.stringify(chuteSpec) === key);
+    const hasSameChute = (chuteSpecification: ChuteSpecification) => JSON.stringify(chuteSpecification) === key;
+    const chute = find(state.layout, hasSameChute);
     if (!chute) return;
     lay(chute);
     state.chosen = null;
@@ -71,58 +75,27 @@ export function createBuild(flow: Flow) {
   const clearSack = () => {
     const { chosen } = state;
     if (!idle() || !chosen) return;
-    const mine = filter(state.layout, ([x]) => x === chosen);
-    Object.assign(state, { layout: filter(state.layout, ([x]) => x !== chosen), steps: state.steps + mine.length });
+    const isFromChosenSack = ([x]: ChuteSpecification) => x === chosen;
+    const mine = filter(state.layout, isFromChosenSack);
+    const isNotChosen = ([x]: ChuteSpecification) => x !== chosen;
+    Object.assign(state, { layout: filter(state.layout, isNotChosen), steps: state.steps + mine.length });
     toast(fill(labels.cleared, { x: chosen }), "info");
     changed();
   };
-
-  /** Every sack with one chute slides down it into its bakul. */
-  const pour = async (buildRound: BuildRound) => {
-    const { bins, baskets } = scene.held;
-    const single = filter(state.layout, ([s]) => outOf(state.layout, s).length === 1);
-    await Promise.all(
-      map(single, ([s, b]) => {
-        const bin = bins[s]?.group.position;
-        const position = baskets[b]?.group.position;
-        if (!bin || !position) return Promise.resolve();
-        const { from, to } = chuteEnds(bin.x, position.x, scene.plan.mill);
-        return scene.fly([bin.clone().setY(scene.plan.mill.loft + 0.5), from.clone().setY(from.y + 0.1), to.clone().setY(to.y + 0.1), position.clone().setY(0.2)], 1.1);
-      })
-    );
-    uniq(map(single, 1)).forEach((b) => {
-      const n = filter(single, (chute) => chute[1] === b).length;
-      const mound = baskets[b]?.mound;
-      if (mound) void tween.to(mound.scale, { y: Math.min(1, 0.45 + 0.25 * n) }, 0.4);
-    });
-    return buildRound;
-  };
-
-  const run = async () => {
-    const buildRound = card();
-    if (!buildRound || !idle()) return;
-    const runVerdict = judgeRun(buildRound, state.layout);
-    Object.assign(state, { isBusy: true, chosen: null });
-    scene.scenery.setSpeed(3.5);
-    changed();
-    const isJam = runVerdict.kind === "none" || runVerdict.kind === "split";
-    if (isJam) {
-      const bad = runVerdict.kind === "none" ? runVerdict.sacks : [runVerdict.sack];
-      bad.forEach((s) => {
-        const bin = scene.held.bins[s];
-        bin?.bump();
-        if (bin) floatText(stage, above(bin.group, 2.2), labels.floatJam, stage.palette.soga);
-      });
-      await tween.wait(0.7);
-    } else await pour(buildRound);
-    if (!alive()) return;
-    scene.scenery.setSpeed(0.6);
-    if (runVerdict.kind === "ok") return finishRound(buildRound.done);
-    state.isBusy = false;
-    penalize(runText(labels, buildRound, runVerdict));
-    await tween.wait(0.6);
-    if (alive() && !state.isBusy) scene.emptyBaskets();
-  };
+  const { run } = createWaterRun({
+    scene,
+    state,
+    tween,
+    card,
+    idle,
+    changed,
+    stage,
+    above,
+    labels,
+    alive,
+    finishRound,
+    penalize,
+  });
 
   const refuse = () => {
     const buildRound = card();

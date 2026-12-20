@@ -6,11 +6,11 @@ import { PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import pagesCopy from "@/data/copy/pages.json";
 import { TopicCard } from "./TopicCard";
-import { topicRows as s } from "./TopicRows.styles";
+import { topicRows as topicRowsStyles } from "./TopicRows.styles";
 import type { TopicCardData, TopicScope } from "./topicData";
 import type { TopicLayout } from "./useTopicLayout";
 
-const { rowCount, rowSeeAll, rowPrev, rowNext } = pagesCopy.home.topics;
+const { rowCount, rowSeeAll, rowPrev: rowPrevious, rowNext } = pagesCopy.home.topics;
 /** How much of the visible track one arrow press slides. */
 const PAGE_SHARE = 0.85;
 /** Pixels of slack before an end counts as reached, so rounding never leaves an arrow lit. */
@@ -40,12 +40,13 @@ function useTrackEnds(trackRef: RefObject<HTMLDivElement | null>, cardCount: num
       isAtEnd: scrollLeft + clientWidth >= scrollWidth - EDGE_SLACK,
     });
   }, [trackRef]);
-
-  useEffect(() => {
+  const watchTrackResize = () => {
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [measure, cardCount, layout]);
+  };
+
+  useEffect(watchTrackResize, [measure, cardCount, layout]);
   return { ...ends, measure };
 }
 
@@ -56,14 +57,20 @@ interface ArrowProps {
   readonly slide: (direction: SlideDirection) => void;
 }
 
+const whenSlideBack = () => ({ side: "left" as const, Icon: PiCaretLeftBold });
+const whenSlideOn = () => ({ side: "right" as const, Icon: PiCaretRightBold });
+
 function SlideArrow({ direction, isDisabled, label, slide }: ArrowProps) {
-  const { side, Icon } = match(direction)
-    .with(SLIDE_BACK, () => ({ side: "left" as const, Icon: PiCaretLeftBold }))
-    .with(SLIDE_ON, () => ({ side: "right" as const, Icon: PiCaretRightBold }))
-    .exhaustive();
+  const { side, Icon } = match(direction).with(SLIDE_BACK, whenSlideBack).with(SLIDE_ON, whenSlideOn).exhaustive();
   const handleSlide = () => slide(direction);
   return (
-    <button type={BUTTON_TYPE} className={s.arrow({ side })} onClick={handleSlide} disabled={isDisabled} aria-label={label}>
+    <button
+      type={BUTTON_TYPE}
+      className={topicRowsStyles.arrow({ side })}
+      onClick={handleSlide}
+      disabled={isDisabled}
+      aria-label={label}
+    >
       <Icon className={ICON_SIZES.lg} />
     </button>
   );
@@ -80,12 +87,12 @@ function RowHead({ scope: { key, label, gate }, cardCount, onSeeAll }: RowHeadPr
   const metaLine = `${gate} · ${rowCount.replace("{n}", String(cardCount))}`;
   const handleSeeAll = () => onSeeAll(key);
   return (
-    <div className={s.head()}>
-      <div className={s.titleWrap()}>
-        <h3 className={s.title()}>{label}</h3>
-        <span className={s.meta()}>{metaLine}</span>
+    <div className={topicRowsStyles.head()}>
+      <div className={topicRowsStyles.titleWrap()}>
+        <h3 className={topicRowsStyles.title()}>{label}</h3>
+        <span className={topicRowsStyles.meta()}>{metaLine}</span>
       </div>
-      <button type={BUTTON_TYPE} className={s.seeAll()} onClick={handleSeeAll}>
+      <button type={BUTTON_TYPE} className={topicRowsStyles.seeAll()} onClick={handleSeeAll}>
         {rowSeeAll}
       </button>
     </div>
@@ -102,21 +109,22 @@ export function TopicRow({ scope, cards, layout, onSeeAll }: Props) {
     const { current: track } = trackRef;
     track?.scrollBy({ left: direction * track.clientWidth * PAGE_SHARE, behavior: "smooth" });
   };
-  const previousLabel = rowPrev.replace("{name}", label);
+  const previousLabel = rowPrevious.replace("{name}", label);
   const nextLabel = rowNext.replace("{name}", label);
   const isTight = layout === "rapat";
-  const cardItems = cards.map((card) => (
-    <div key={card.id} className={s.item({ layout })}>
+  const renderCardItem = (card: TopicCardData) => (
+    <div key={card.id} className={topicRowsStyles.item({ layout })}>
       <TopicCard card={card} layout={layout} />
     </div>
-  ));
+  );
+  const cardItems = cards.map(renderCardItem);
 
   return (
-    <section className={s.row()} aria-label={label}>
+    <section className={topicRowsStyles.row()} aria-label={label}>
       <RowHead scope={scope} cardCount={cards.length} onSeeAll={onSeeAll} />
-      <div className={s.trackWrap()}>
+      <div className={topicRowsStyles.trackWrap()}>
         <SlideArrow direction={SLIDE_BACK} isDisabled={isAtStart} label={previousLabel} slide={slide} />
-        <div ref={trackRef} onScroll={measure} className={s.track({ tight: isTight })}>
+        <div ref={trackRef} onScroll={measure} className={topicRowsStyles.track({ tight: isTight })}>
           {cardItems}
         </div>
         <SlideArrow direction={SLIDE_ON} isDisabled={isAtEnd} label={nextLabel} slide={slide} />

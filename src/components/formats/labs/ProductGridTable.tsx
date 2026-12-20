@@ -5,30 +5,34 @@ import { match, P } from "ts-pattern";
 import { MathTex } from "@/components/MathTex";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { pairTex } from "./pairs-math";
-import { productGrid as s } from "./ProductGridCard.styles";
+import { productGrid as productGridStyles } from "./ProductGridCard.styles";
 
 type Axis = "setA" | "setB";
 
 /** The cell the reader points at. */
 export interface Hit {
   readonly row: number;
-  readonly col: number;
+  readonly column: number;
 }
 
-const cellState = (hit: Hit | null, row: number, col: number) =>
+const whenNothingPointed = () => "idle" as const;
+const whenPointedCell = () => "hit" as const;
+const whenSameLane = () => "lane" as const;
+
+const cellState = (hit: Hit | null, row: number, column: number) =>
   match(hit)
-    .with(null, () => "idle" as const)
-    .with({ row, col }, () => "hit" as const)
-    .with(P.union({ row }, { col }), () => "lane" as const)
-    .otherwise(() => "idle" as const);
+    .with(null, whenNothingPointed)
+    .with({ row, column }, whenPointedCell)
+    .with(P.union({ row }, { column }), whenSameLane)
+    .otherwise(whenNothingPointed);
 
 interface ProductGridTableProps {
   readonly rows: (readonly [string, string])[][];
   readonly rowSet: string[];
-  readonly colSet: string[];
+  readonly columnSet: string[];
   readonly rowAxis: Axis;
-  readonly colAxis: Axis;
-  readonly colName: string;
+  readonly columnAxis: Axis;
+  readonly columnName: string;
   readonly corner: string;
   readonly hit: Hit | null;
   readonly onHit: (hit: Hit | null) => void;
@@ -37,20 +41,33 @@ interface ProductGridTableProps {
 const PRODUCT_GRID_TABLE_ROW_MEMBER = { tone: "inherit" } as const;
 
 /** The product as a table: one row per first member, one column per second member. */
-export function ProductGridTable({ rows, rowSet, colSet, rowAxis, colAxis, colName, corner, hit, onHit }: ProductGridTableProps) {
-  const gridStyle: React.CSSProperties = { gridTemplateColumns: `minmax(3.5rem, auto) repeat(${colSet.length}, minmax(4.5rem, 1fr))` };
+export function ProductGridTable({
+  rows,
+  rowSet,
+  columnSet,
+  rowAxis,
+  columnAxis,
+  columnName,
+  corner,
+  hit,
+  onHit,
+}: ProductGridTableProps) {
+  const gridStyle: React.CSSProperties = {
+    gridTemplateColumns: `minmax(3.5rem, auto) repeat(${columnSet.length}, minmax(4.5rem, 1fr))`,
+  };
   const clearHit = () => onHit(null);
-  const columnHeads = colSet.map((y) => {
+  const renderColumnHead = (y: string) => {
     const columnKey = `h-${y}`;
     return (
-      <div key={columnKey} className={s.head({ axis: colAxis })}>
+      <div key={columnKey} className={productGridStyles.head({ axis: columnAxis })}>
         {y}
       </div>
     );
-  });
-  const tableRows = rows.map((row, ri) => {
-    const rowCells = row.map(([x, y], ci) => {
-      const markHit = () => onHit({ row: ri, col: ci });
+  };
+  const columnHeads = columnSet.map(renderColumnHead);
+  const renderTableRow = (row: (readonly [string, string])[], index: number) => {
+    const renderRowCell = ([x, y]: readonly [string, string], otherIndex: number) => {
+      const markHit = () => onHit({ row: index, column: otherIndex });
       const cellKey = `${x}-${y}`;
       return (
         <button
@@ -58,26 +75,28 @@ export function ProductGridTable({ rows, rowSet, colSet, rowAxis, colAxis, colNa
           type={BUTTON_TYPE}
           onMouseEnter={markHit}
           onFocus={markHit}
-          className={s.cell({ state: cellState(hit, ri, ci) })}
+          className={productGridStyles.cell({ state: cellState(hit, index, otherIndex) })}
         >
           <MathTex tex={pairTex(x, y)} />
         </button>
       );
-    });
-    const rowKey = `r-${rowSet[ri]}`;
-    const rowMemberTex = `${colName}_{${rowSet[ri]}}`;
+    };
+    const rowCells = row.map(renderRowCell);
+    const rowKey = `r-${rowSet[index]}`;
+    const rowMemberTex = `${columnName}_{${rowSet[index]}}`;
     return (
       <React.Fragment key={rowKey}>
-        <div className={s.head({ axis: rowAxis })}>
+        <div className={productGridStyles.head({ axis: rowAxis })}>
           <MathTex {...PRODUCT_GRID_TABLE_ROW_MEMBER} tex={rowMemberTex} />
         </div>
         {rowCells}
       </React.Fragment>
     );
-  });
+  };
+  const tableRows = rows.map(renderTableRow);
   return (
-    <div className={s.grid()} style={gridStyle} onMouseLeave={clearHit}>
-      <div className={s.corner()}>{corner}</div>
+    <div className={productGridStyles.grid()} style={gridStyle} onMouseLeave={clearHit}>
+      <div className={productGridStyles.corner()}>{corner}</div>
       {columnHeads}
       {tableRows}
     </div>

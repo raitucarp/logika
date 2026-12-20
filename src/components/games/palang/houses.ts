@@ -37,13 +37,14 @@ export function makeKebayaHouse(palette: GamePalette, wall: string) {
   const porch = makeBlock(2.3, 0.05, 0.75, { color: soga, halftone: 0.4 }, 0.02);
   porch.position.set(0, 1.0, 0.6);
   porch.rotation.x = 0.28;
-  const postGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.8, 6);
-  const postMat = makeRisoMaterial({ color: paper });
-  const posts = map([-1, 1], (s) => {
-    const mesh = shadowed(new THREE.Mesh(postGeo, postMat));
-    mesh.position.set(s * 0.95, 0.62, 0.85);
+  const postGeometry = new THREE.CylinderGeometry(0.04, 0.04, 0.8, 6);
+  const postMaterial = makeRisoMaterial({ color: paper });
+  const createMesh = (side: number) => {
+    const mesh = shadowed(new THREE.Mesh(postGeometry, postMaterial));
+    mesh.position.set(side * 0.95, 0.62, 0.85);
     return mesh;
-  });
+  };
+  const posts = map([-1, 1], createMesh);
   const rail = makeBlock(1.4, 0.06, 0.05, { color: sage, halftone: 0.3 }, 0.02);
   rail.position.set(0, 0.45, 0.85);
   group.add(floor, body, roof, porch, rail, ...posts);
@@ -57,7 +58,7 @@ const WALLS = ["#e9d9a6", "#9cc08a", "#f0c27a", "#a9cdd3", "#e7b3a0", "#d9d3b0"]
 /** The little houses over the columns, with their tags (and "…" for the endless kampung). */
 export function makeHeader(plan: Plan, palette: GamePalette, cornerText: string, tail: string) {
   const { ink, paper, gold, soga, sage, nila, inkSoft } = palette;
-  const { cw, N, cellX, nameX, tailX, endless } = plan;
+  const { cellWidth, houseCount, cellX, nameX, tailX, endless } = plan;
   const group = new THREE.Group();
   const styles = {
     plain: { color: ink, background: paper, border: ink, size: SIZE.head },
@@ -65,8 +66,8 @@ export function makeHeader(plan: Plan, palette: GamePalette, cornerText: string,
     claim: { color: paper, background: soga, border: ink, size: SIZE.head },
     unmasked: { color: paper, background: sage, border: ink, size: SIZE.head },
   };
-  const width = Math.min(cw * 0.7, 0.7);
-  const houses = map(range(N), (index) => {
+  const width = Math.min(cellWidth * 0.7, 0.7);
+  const createHouse = (index: number) => {
     const group = new THREE.Group();
     group.position.set(cellX(index), 0, 0);
     const body = makeBlock(width, 0.26, 0.42, { color: WALLS[index % WALLS.length], halftone: 0.3 }, 0.03);
@@ -75,18 +76,19 @@ export function makeHeader(plan: Plan, palette: GamePalette, cornerText: string,
     const tag = label(" ", styles.plain);
     tag.position.y = HEAD_Y;
     group.add(body, roof, tag);
-    return { h: group, tag, shown: { text: "", look: "" } };
-  });
+    return { group, tag, shown: { text: "", look: "" } };
+  };
+  const houses = map(range(houseCount), createHouse);
   const corner = label(cornerText, { color: paper, background: nila, border: ink, size: SIZE.head });
   corner.position.set(nameX, HEAD_Y, 0);
   const dots = label(tail, { color: inkSoft, size: SIZE.tail });
   dots.position.set(tailX, HEAD_Y - 0.1, 0);
   dots.visible = endless;
-  group.add(corner, dots, ...map(houses, "h"));
+  group.add(corner, dots, ...map(houses, "group"));
   return {
     group,
-    set: (j: number, text: string, look: HeadLook) => {
-      const house = houses[j];
+    set: (index: number, text: string, look: HeadLook) => {
+      const house = houses[index];
       if (!house || (house.shown.text === text && house.shown.look === look)) return;
       Object.assign(house.shown, { text, look });
       retext(house.tag, text, styles[look]);

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { map, range } from "lodash-es";
+import { constant, map, range } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeBlock, makeMarker, makeRisoMaterial, pickable } from "../engine";
 import type { GamePalette } from "../engine";
@@ -20,8 +20,8 @@ const STONE = "#8d8478";
 export type BerthLook = "plain" | "fit" | "nofit" | "ghost";
 
 /** Where a boat of length `size` lies when moored at a slot: bow at the quay. */
-export const mooredZ = (isle: Isle, { quayB }: Plan, size: number) =>
-  isle === "a" ? 0.05 + hullOf(size) / 2 : quayB - 0.05 - hullOf(size) / 2;
+export const mooredZ = (isle: Isle, { secondQuayZ }: Plan, size: number) =>
+  isle === "first" ? 0.05 + hullOf(size) / 2 : secondQuayZ - 0.05 - hullOf(size) / 2;
 
 interface ShownState {
   text: string;
@@ -30,50 +30,56 @@ interface ShownState {
 
 function makeSlot(isle: Isle, index: number, plan: Plan, palette: GamePalette) {
   const { ink, paperDeep, soga, nila, gold, sage, inkSoft } = palette;
-  const { quayB, slotX, signA, signB, dx } = plan;
+  const { secondQuayZ, slotX, firstSign, secondSign, deltaX } = plan;
   const group = new THREE.Group();
-  const direction = isle === "a" ? 1 : -1;
-  const quay = isle === "a" ? 0 : quayB;
+  const direction = isle === "first" ? 1 : -1;
+  const quay = isle === "first" ? 0 : secondQuayZ;
   group.position.x = slotX(index);
   const deck = makeBlock(0.2, 0.06, 1, { color: PLANK, halftone: 0.35 }, 0.02);
   deck.position.set(0.42, 0.04, quay + direction * 0.5);
-  const sign = isle === "a" ? signA : signB;
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, sign.y, 6), makeRisoMaterial({ color: "#5a3a22", halftone: 0.4 }));
+  const sign = isle === "first" ? firstSign : secondSign;
+  const post = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.03, 0.03, sign.y, 6),
+    makeRisoMaterial({ color: "#5a3a22", halftone: 0.4 })
+  );
   post.position.set(0, sign.y / 2, sign.z);
-  const style = { color: ink, background: paperDeep, border: isle === "a" ? soga : nila, size: SIZE.label };
+  const style = { color: ink, background: paperDeep, border: isle === "first" ? soga : nila, size: SIZE.label };
   const name = label(" ", style);
   name.position.set(0, sign.y, sign.z);
-  name.scale.multiplyScalar(plan.k);
-  name.userData.k = plan.k;
+  name.scale.multiplyScalar(plan.textScale);
+  name.userData.k = plan.textScale;
   const ring = makeMarker(gold, 0.4);
   ring.visible = false;
-  const hit = hitBox(dx - 0.12, isle === "a" ? Math.max(1.1, sign.y + 0.35) : Math.max(0.7, sign.y + 0.2), Math.abs(sign.z - quay) + jettyOf(3) + 0.3);
+  const hit = hitBox(
+    deltaX - 0.12,
+    isle === "first" ? Math.max(1.1, sign.y + 0.35) : Math.max(0.7, sign.y + 0.2),
+    Math.abs(sign.z - quay) + jettyOf(3) + 0.3
+  );
   hit.position.z = (sign.z + quay + direction * jettyOf(3)) / 2;
   const holder = pickable(new THREE.Group(), { berth: { isle, id: "" } });
   holder.add(hit);
   group.add(deck, post, name, ring, holder);
   const shown: ShownState = { text: "", look: "plain" };
-  const deckMat: THREE.MeshStandardMaterial = deck.material;
+  const deckMaterial: THREE.MeshStandardMaterial = deck.material;
 
   const setBerth = (id: string | null, text: string, length: number, look: BerthLook) => {
     group.visible = id !== null || look === "ghost";
     holder.userData.berth = { isle, id: id ?? "" };
     holder.visible = id !== null;
-    const L = jettyOf(length);
-    deck.scale.z = L;
-    deck.position.z = quay + (direction * L) / 2;
+    const jetty = jettyOf(length);
+    deck.scale.z = jetty;
+    deck.position.z = quay + (direction * jetty) / 2;
     ring.position.set(0, 0.04, mooredZ(isle, plan, 2));
     if (text !== shown.text) {
       shown.text = text;
       retext(name, text, style);
     }
     shown.look = look;
-    deckMat.transparent = look === "ghost";
-    deckMat.opacity = look === "ghost" ? 0.35 : 1;
-    deckMat.color.set(match(look)
-      .with("fit", () => sage)
-      .with("nofit", () => inkSoft)
-      .otherwise(() => PLANK));
+    deckMaterial.transparent = look === "ghost";
+    deckMaterial.opacity = look === "ghost" ? 0.35 : 1;
+    deckMaterial.color.set(
+      match(look).with("fit", constant(sage)).with("nofit", constant(inkSoft)).otherwise(constant(PLANK))
+    );
     name.material.opacity = look === "ghost" ? 0.45 : 1;
   };
 
@@ -88,11 +94,18 @@ function makeSlot(isle: Isle, index: number, plan: Plan, palette: GamePalette) {
 export type BerthSlot = ReturnType<typeof makeSlot>;
 
 export function makeHarbour(isle: Isle, plan: Plan, palette: GamePalette) {
-  const { W, dx, quayB } = plan;
+  const { visibleSlots, deltaX, secondQuayZ } = plan;
   const group = new THREE.Group();
-  const slots = map(range(W), (index) => makeSlot(isle, index, plan, palette));
-  const quay = makeBlock(W * dx + 1.2, 0.3, 0.5, { color: STONE, halftone: 0.4, hasGrid: true, gridColor: "#6f675c" }, 0.05);
-  quay.position.set(0, -0.12, isle === "a" ? -0.25 : quayB + 0.25);
+  const createSlot = (index: number) => makeSlot(isle, index, plan, palette);
+  const slots = map(range(visibleSlots), createSlot);
+  const quay = makeBlock(
+    visibleSlots * deltaX + 1.2,
+    0.3,
+    0.5,
+    { color: STONE, halftone: 0.4, hasGrid: true, gridColor: "#6f675c" },
+    0.05
+  );
+  quay.position.set(0, -0.12, isle === "first" ? -0.25 : secondQuayZ + 0.25);
   group.add(quay, ...map(slots, "group"));
   return { group, slots };
 }

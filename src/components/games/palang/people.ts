@@ -3,6 +3,8 @@ import { map } from "lodash-es";
 import { makeRisoMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 
+type Index = 0 | 1 | 2;
+
 /**
  * The people of the kampung near Setu Babakan: Babe Sanip, the elder (white
  * baju koko, a checked sarong over his shoulder, black peci, a walking
@@ -75,12 +77,13 @@ export function makeOndel(face: string, cloth: string, palette: GamePalette) {
   const body = part(new THREE.ConeGeometry(0.42, 1.5, 16), cloth, 0.75, 0.45);
   const shawl = part(new THREE.CylinderGeometry(0.26, 0.36, 0.22, 16), gold, 1.38, 0.4);
   const head = part(new THREE.SphereGeometry(0.3, 16, 12), face, 1.72, 0.25);
-  const crown = map([-0.14, 0, 0.14], (x, index) => {
+  const createMesh = (x: number, index: Index) => {
     const mesh = part(new THREE.ConeGeometry(0.07, 0.42, 8), index === 1 ? soga : gold, 2.12, 0.3);
     mesh.position.x = x;
     mesh.rotation.z = -x * 1.6;
     return mesh;
-  });
+  };
+  const crown = map([-0.14, 0, 0.14], createMesh);
   group.add(body, shawl, head, ...crown);
   return group;
 }

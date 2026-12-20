@@ -1,17 +1,17 @@
 "use client";
 
 import React from "react";
-import type { RedConverterConfig, RedSetPreset } from "@/data/schema/reduction-lab";
+import type { RedConverterConfiguration, RedSetPreset } from "@/data/schema/reduction-lab";
 import { RichMathText } from "@/components/RichMathText";
 import { RichLine } from "./RichLine";
-import { fill } from "./inv-math";
+import { fill } from "./inverse-math-text";
 import { patternText, type Bit } from "./red-math";
 import type { RedMode } from "./use-red-converter";
 import { LAB_STACKS } from "./lab-looks";
 import { red } from "./ReductionLabs.styles";
 
 interface RedConverterReadoutProps {
-  readonly config: RedConverterConfig;
+  readonly configuration: RedConverterConfiguration;
   readonly mode: RedMode;
   readonly preset: RedSetPreset | null;
   readonly isCustom: boolean;
@@ -32,7 +32,7 @@ const RED_CONVERTER_READOUT = {
 
 /** What the sheet says: the set and its pattern (in the order of the chosen direction), one cannon's reason, and why f works. */
 export function RedConverterReadout({
-  config,
+  configuration,
   mode,
   preset,
   isCustom,
@@ -42,12 +42,12 @@ export function RedConverterReadout({
   inspect,
   isInspectOn,
 }: RedConverterReadoutProps) {
-  const sizeTag = isFiniteSet ? config.finiteTag : config.infiniteTag;
+  const sizeTag = isFiniteSet ? configuration.finiteTag : configuration.infiniteTag;
   const presetTag = preset ? <span {...RED_CONVERTER_READOUT.finiteTag}>{preset.name}</span> : null;
   const setLine = (
     <div {...RED_CONVERTER_READOUT.fireStep}>
       <div className={red.row()}>
-        <RichMathText text={fill(config.setLine, { set: tex })} />
+        <RichMathText text={fill(configuration.setLine, { set: tex })} />
         <span className={red.tag({ finite: isFiniteSet })}>{sizeTag}</span>
         {presetTag}
       </div>
@@ -55,11 +55,11 @@ export function RedConverterReadout({
   );
   const patternLine = (
     <div className={LAB_STACKS.closest}>
-      <RichLine className={RED_CONVERTER_READOUT.patternNote.className} text={config.patternLine} />
+      <RichLine className={RED_CONVERTER_READOUT.patternNote.className} text={configuration.patternLine} />
       <div className={red.patternStrip()}>{patternText(bits)}</div>
     </div>
   );
-  const inspectLine = inspect === null ? config.inspectHint : fill(isInspectOn ? config.memberLine : config.nonMemberLine, { n: inspect });
+  const inspectLine = inspect === null ? configuration.inspectHint : fill(isInspectOn ? configuration.memberLine : configuration.nonMemberLine, { n: inspect });
 
   const orderedLines =
     mode === "set" ? (
@@ -76,16 +76,16 @@ export function RedConverterReadout({
   const inspectClassName = red.step({ tone: inspect !== null && isInspectOn ? "fire" : "plain" });
   const modeNote =
     mode === "set" ? (
-      <RichLine className={red.note()} text={config.functionNote} />
+      <RichLine className={red.note()} text={configuration.functionNote} />
     ) : (
       <>
-        <RichLine className={RED_CONVERTER_READOUT.okStep.className} text={fill(config.readBackLine, { set: tex })} />
-        <RichLine className={RED_CONVERTER_READOUT.okStep.className} text={fill(config.matchLine, { count: bits.length })} />
-        <RichLine className={red.note()} text={config.surjectiveNote} />
+        <RichLine className={RED_CONVERTER_READOUT.okStep.className} text={fill(configuration.readBackLine, { set: tex })} />
+        <RichLine className={RED_CONVERTER_READOUT.okStep.className} text={fill(configuration.matchLine, { count: bits.length })} />
+        <RichLine className={red.note()} text={configuration.surjectiveNote} />
       </>
     );
   const customNote = isCustom ? (
-    <RichLine className={RED_CONVERTER_READOUT.warnStep.className} text={fill(config.customNote, { count: bits.length })} />
+    <RichLine className={RED_CONVERTER_READOUT.warnStep.className} text={fill(configuration.customNote, { count: bits.length })} />
   ) : null;
   return (
     <div className={red.layout()}>

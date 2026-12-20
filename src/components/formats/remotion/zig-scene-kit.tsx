@@ -20,8 +20,8 @@ export const HUE = {
 const TRAIL_LINE = { fill: "none", strokeWidth: "3", strokeLinecap: "round", strokeLinejoin: "round", opacity: 0.85 } as const;
 
 interface PanAddress {
-  readonly n: number;
-  readonly m: number;
+  readonly row: number;
+  readonly column: number;
 }
 
 interface TrailSvgProps {
@@ -30,19 +30,29 @@ interface TrailSvgProps {
   readonly cell: number;
   readonly points: readonly PanAddress[];
   /** How many legs are drawn so far, with the part of the next one. */
-  readonly p: number;
+  readonly drawnLegs: number;
   readonly color?: string;
 }
 
 /** The rake's trail through pan centres (only the part drawn so far: `p` from 0 to the number of legs). */
-export function TrailSvg({ x, y, cell, points, p, color = HUE.gold }: TrailSvgProps) {
-  const wholeLegs = Math.floor(p);
-  const legPart = p - wholeLegs;
+export function TrailSvg({ x, y, cell, points, drawnLegs, color = HUE.gold }: TrailSvgProps) {
+  const wholeLegs = Math.floor(drawnLegs);
+  const legPart = drawnLegs - wholeLegs;
   const reachedPans = points.slice(0, Math.min(points.length, wholeLegs + 1));
   const nextPan = points[wholeLegs + 1];
   const lastPan = reachedPans[reachedPans.length - 1];
-  const partWay = nextPan && lastPan ? [{ n: lastPan.n + (nextPan.n - lastPan.n) * legPart, m: lastPan.m + (nextPan.m - lastPan.m) * legPart }] : [];
-  const trailPoints = map([...reachedPans, ...partWay], ({ m, n }) => `${round(x + m * cell + cell / 2, 2)},${round(y + n * cell + cell / 2, 2)}`).join(" ");
+  const partWay =
+    nextPan && lastPan
+      ? [
+          {
+            row: lastPan.row + (nextPan.row - lastPan.row) * legPart,
+            column: lastPan.column + (nextPan.column - lastPan.column) * legPart,
+          },
+        ]
+      : [];
+  const createTrailPoint = ({ column, row }: PanAddress) =>
+    `${round(x + column * cell + cell / 2, 2)},${round(y + row * cell + cell / 2, 2)}`;
+  const trailPoints = map([...reachedPans, ...partWay], createTrailPoint).join(" ");
   return <polyline points={trailPoints} stroke={color} {...TRAIL_LINE} />;
 }
 
@@ -55,13 +65,20 @@ const RAKE_TOOTH_COUNT = 5;
 const FIRST_TOOTH_X = -7;
 const TOOTH_GAP = 3.5;
 
+const renderToothIndex = (toothIndex: number) => {
+  const toothX = FIRST_TOOTH_X + toothIndex * TOOTH_GAP;
+  return <line key={toothIndex} x1={toothX} x2={toothX} {...RAKE.tooth} />;
+};
+
+interface RakeSvgProps {
+  readonly x: number;
+  readonly y: number;
+}
+
 /** The salt farmer's rake as a small mark: a handle and a toothed head. */
-export function RakeSvg({ x, y }: { readonly x: number; readonly y: number }) {
+export function RakeSvg({ x, y }: RakeSvgProps) {
   const rakePlace = `translate(${round(x, 2)} ${round(y, 2)})`;
-  const rakeTeeth = map(range(RAKE_TOOTH_COUNT), (toothIndex) => {
-    const toothX = FIRST_TOOTH_X + toothIndex * TOOTH_GAP;
-    return <line key={toothIndex} x1={toothX} x2={toothX} {...RAKE.tooth} />;
-  });
+  const rakeTeeth = map(range(RAKE_TOOTH_COUNT), renderToothIndex);
   return (
     <g transform={rakePlace}>
       <line {...RAKE.handle} />

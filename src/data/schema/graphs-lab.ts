@@ -25,7 +25,7 @@ export interface GraphDrawCopy {
 }
 
 /** Lab 1: one graph, three synchronised faces (set of pairs, V × V grid, drawing). */
-export interface GraphViewsConfig {
+export interface GraphViewsConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -51,7 +51,7 @@ export interface GraphViewsConfig {
   inTemplate: string;
   outTemplate: string;
   focusPrompt: string;
-  syncNote: string;
+  synchronizationNote: string;
 }
 
 export type GraphMissionMode = "read" | "draw";
@@ -69,7 +69,7 @@ export interface GraphMission {
   successNote: string;
 }
 
-export interface GraphMissionsConfig {
+export interface GraphMissionsConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -96,7 +96,7 @@ export interface GraphNetwork {
 }
 
 /** Lab 3: the archipelago in 3D, islands as vertices, sea lanes with boats as edges. */
-export interface GraphArchipelagoConfig {
+export interface GraphArchipelagoConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -114,10 +114,10 @@ export interface GraphArchipelagoConfig {
   legendLoop: string;
 }
 
-export interface GraphsLabConfig {
+export interface GraphsLabConfiguration {
   harbors: GraphHarbor[];
   draw: GraphDrawCopy;
-  views: GraphViewsConfig;
-  missions: GraphMissionsConfig;
-  archipelago: GraphArchipelagoConfig;
+  views: GraphViewsConfiguration;
+  missions: GraphMissionsConfiguration;
+  archipelago: GraphArchipelagoConfiguration;
 }

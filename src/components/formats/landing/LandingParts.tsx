@@ -9,7 +9,7 @@ import { RichMathText } from "@/components/RichMathText";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import { coverImage, surface, text } from "@/components/ui/recipes";
 import formatsUi from "@/data/copy/formats-ui.json";
-import { landing as s } from "../LandingFormat.styles";
+import { landing as landingStyles } from "../LandingFormat.styles";
 import { QuickDemoSwap } from "./QuickDemoSwap";
 
 type Landing = TopicContent["landing"];
@@ -40,14 +40,18 @@ const HERO_MOTION = {
   transition: { duration: 0.38 },
 } as const;
 
+interface LandingHeroProps {
+  readonly landing: Landing;
+}
+
 /** The page's headline beside its picture. */
-export const LandingHero = ({ landing: { eyebrow, headline, subheadline, heroImage } }: { readonly landing: Landing }) => (
-  <header className={s.hero()}>
+export const LandingHero = ({ landing: { eyebrow, headline, subheadline, heroImage } }: LandingHeroProps) => (
+  <header className={landingStyles.hero()}>
     <div className={CLASS_NAMES.heroCopy}>
-      <span className={s.kicker()}>
+      <span className={landingStyles.kicker()}>
         <GiSparkles className={ICON_SIZES.sm} /> {eyebrow}
       </span>
-      <h1 className={s.headline()}>{headline}</h1>
+      <h1 className={landingStyles.headline()}>{headline}</h1>
       <p className={CLASS_NAMES.heroLead}>{subheadline}</p>
     </div>
     <motion.div {...HERO_MOTION} className={CLASS_NAMES.heroMedia}>
@@ -58,9 +62,13 @@ export const LandingHero = ({ landing: { eyebrow, headline, subheadline, heroIma
   </header>
 );
 
-const TakeawayItem = ({ takeaway: { title, detail } }: { readonly takeaway: Takeaway }) => (
-  <li className={s.takeaway()}>
-    <span className={s.check()}>
+interface TakeawayItemProps {
+  readonly takeaway: Takeaway;
+}
+
+const TakeawayItem = ({ takeaway: { title, detail } }: TakeawayItemProps) => (
+  <li className={landingStyles.takeaway()}>
+    <span className={landingStyles.check()}>
       <PiCheckBold className={ICON_SIZES.xs} />
     </span>
     <div className={CLASS_NAMES.takeawayBody}>
@@ -74,16 +82,18 @@ const TakeawayItem = ({ takeaway: { title, detail } }: { readonly takeaway: Take
   </li>
 );
 
+const renderTakeawayItem = (takeaway: Takeaway, index: number) => <TakeawayItem key={index} takeaway={takeaway} />;
+
 /** The few things to carry away from the topic. */
 export function TakeawaySummary({ takeaways }: Pick<Landing, "takeaways">) {
-  const takeawayItems = takeaways.map((takeaway, idx) => <TakeawayItem key={idx} takeaway={takeaway} />);
+  const takeawayItems = takeaways.map(renderTakeawayItem);
   return (
     <section className={CLASS_NAMES.summary}>
       <div className={CLASS_NAMES.summaryHead}>
         <GiLightBulb className={CLASS_NAMES.summaryIcon} />
         <h2 className={CLASS_NAMES.summaryTitle}>{summaryHeading}</h2>
       </div>
-      <ul className={s.takeaways()}>{takeawayItems}</ul>
+      <ul className={landingStyles.takeaways()}>{takeawayItems}</ul>
     </section>
   );
 }
@@ -97,7 +107,7 @@ interface OpeningStoryProps {
 export const OpeningStory = ({ anecdote, quickDemo }: OpeningStoryProps) => (
   <section className={CLASS_NAMES.story}>
     <div>
-      <div className={s.storyKicker()}>
+      <div className={landingStyles.storyKicker()}>
         <PiQuotesDuotone className={ICON_SIZES.sm} /> {storyKicker}
       </div>
       <h3 className={CLASS_NAMES.storyTitle}>{anecdote.title}</h3>

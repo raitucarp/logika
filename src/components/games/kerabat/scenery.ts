@@ -1,53 +1,25 @@
 import * as THREE from "three";
 import { map } from "lodash-es";
-import { makeBlock, makeRisoMaterial, makeTree, shadowed } from "../engine";
+import { makeTree } from "../engine";
 import type { GamePalette } from "../engine";
 import { at, STREET_YAW, type Layout } from "./layout";
 import { makeParts, makeSao, makeTure } from "./ngada";
 import { addAll } from "@/lib/three-add";
+import { EARTH, GRASS, makeMountain, slab, STONE, WALL, WALL_DEPTH } from "./scenery-parts";
 
-/**
- * The hillside around the plaza on the slope of Gunung Inerie: a paved stone
- * terrace for the houses, an earthen lane at the front where newcomers
- * queue, a stone retaining wall up to an upper terrace with more houses and
- * trees, standing stones at the edges, a lower grassy step in front and the
- * mountain's flank rising behind (depths given from the house row). None of
- * it sets the camera framing. On portrait canvases only the plaza, the
- * queue's lane and the front step remain.
- */
-
-const STONE = "#cdbf9f";
-const WALL = "#9d927d";
-const EARTH = "#d2b385";
-const GRASS = "#aab979";
-const WALL_D = -1.75;
-
-/** A street-aligned slab between s0..s1 and d0..d1 whose top sits at `top`. */
-function slab(s0: number, s1: number, d0: number, d1: number, top: number, height: number, color: string, hasGrid = false) {
-  const block = makeBlock(s1 - s0, height, d1 - d0, { color, halftone: 0.4, hasGrid }, 0.06);
-  block.rotation.y = STREET_YAW;
-  block.position.copy(at((s0 + s1) / 2, (d0 + d1) / 2, top - height));
-  return block;
-}
-
-function makeMountain(palette: GamePalette, s: number, d: number) {
-  const cone = shadowed(new THREE.Mesh(new THREE.ConeGeometry(5.5, 4.2, 7), makeRisoMaterial({ color: "#7d8f7a", halftone: 0.55, ink: palette.nila })), false, true);
-  cone.position.copy(at(s, d, 2.1 + 0.5));
-  return cone;
-}
-
-function plazaScenery({ s0, s1, d0, d1, lane }: Layout, palette: GamePalette) {
+function plazaScenery({ streetStart, streetEnd, depthStart, depthEnd, lane }: Layout, palette: GamePalette) {
   const group = new THREE.Group();
-  const stones = map([s0 + 0.4, s1 - 0.4], (s) => {
+  const createPlazaStone = (streetOffset: number) => {
     const stone = makeTure(0.7);
-    stone.position.add(at(s, d0 + 0.5));
+    stone.position.add(at(streetOffset, depthStart + 0.5));
     return stone;
-  });
+  };
+  const stones = map([streetStart + 0.4, streetEnd - 0.4], createPlazaStone);
   group.add(
-    slab(s0 - 0.6, s1 + 0.6, d0 - 0.6, d1 + 1.6, -0.6, 0.6, palette.clay),
-    slab(s0, s1, d0, d1, 0, 0.6, STONE, true),
-    slab(s0 + 0.3, s1 - 0.3, lane[0], lane[1], 0.03, 0.05, EARTH),
-    slab(s0 - 0.6, s1 + 0.6, d1, d1 + 1.6, -0.3, 0.3, GRASS),
+    slab(streetStart - 0.6, streetEnd + 0.6, depthStart - 0.6, depthEnd + 1.6, -0.6, 0.6, palette.clay),
+    slab(streetStart, streetEnd, depthStart, depthEnd, 0, 0.6, STONE, true),
+    slab(streetStart + 0.3, streetEnd - 0.3, lane[0], lane[1], 0.03, 0.05, EARTH),
+    slab(streetStart - 0.6, streetEnd + 0.6, depthEnd, depthEnd + 1.6, -0.3, 0.3, GRASS),
     ...stones
   );
   return group;
@@ -61,26 +33,45 @@ export function buildScenery(layout: Layout, palette: GamePalette) {
 /** `row` is the depth of the house row: the wall and the upper terrace stand right behind it. */
 function hillScenery(layout: Layout, row: number, palette: GamePalette) {
   const { clay, paperDeep, sage } = palette;
-  const { s0, s1, d1: front, lane: [l0, l1] } = layout;
-  const at2 = (s: number, d: number, y = 0) => at(s, row + d, y);
+  const {
+    streetStart,
+    streetEnd,
+    depthEnd: front,
+    lane: [laneStart, laneEnd],
+  } = layout;
+  const at2 = (streetOffset: number, depth: number, y = 0) => at(streetOffset, row + depth, y);
   const group = new THREE.Group();
-  const plinth = slab(s0 - 0.6, s1 + 0.6, row - 4.2, front + 2.6, -0.6, 0.6, clay);
-  const plaza = slab(s0, s1, row + WALL_D, front, 0, 0.6, STONE, true);
-  const lane = slab(s0 + 0.3, s1 - 0.3, l0, l1, 0.03, 0.05, EARTH);
-  const step = slab(s0 - 0.6, s1 + 0.6, front, front + 2.6, -0.3, 0.3, GRASS);
-  const wall = slab(s0, s1, row + WALL_D - 0.35, row + WALL_D, 0.55, 1.15, WALL);
-  const upper = slab(s0 - 0.6, s1 + 0.6, row - 4.2, row + WALL_D - 0.35, 0.55, 1.15, GRASS);
-  group.add(plinth, plaza, lane, step, wall, upper, makeMountain(palette, (s0 + s1) / 2 - 2, row - 7.5));
+  const plinth = slab(streetStart - 0.6, streetEnd + 0.6, row - 4.2, front + 2.6, -0.6, 0.6, clay);
+  const plaza = slab(streetStart, streetEnd, row + WALL_DEPTH, front, 0, 0.6, STONE, true);
+  const lane = slab(streetStart + 0.3, streetEnd - 0.3, laneStart, laneEnd, 0.03, 0.05, EARTH);
+  const step = slab(streetStart - 0.6, streetEnd + 0.6, front, front + 2.6, -0.3, 0.3, GRASS);
+  const wall = slab(streetStart, streetEnd, row + WALL_DEPTH - 0.35, row + WALL_DEPTH, 0.55, 1.15, WALL);
+  const upper = slab(streetStart - 0.6, streetEnd + 0.6, row - 4.2, row + WALL_DEPTH - 0.35, 0.55, 1.15, GRASS);
+  group.add(
+    plinth,
+    plaza,
+    lane,
+    step,
+    wall,
+    upper,
+    makeMountain(palette, (streetStart + streetEnd) / 2 - 2, row - 7.5)
+  );
 
   const parts = makeParts();
-  // Smaller, unmarked houses up the slope: backdrop only, never mistaken for the plaza's.
-  const houses = map([0.12, 0.45, 0.78], (t) => {
+  const createHouse = (streetFraction: number) => {
     const sao = makeSao(palette, paperDeep, parts);
     sao.scale.setScalar(0.6);
     sao.rotation.y = STREET_YAW;
-    sao.position.copy(at2(s0 + (s1 - s0) * t, -3.4, 0.55));
+    sao.position.copy(at2(streetStart + (streetEnd - streetStart) * streetFraction, -3.4, 0.55));
     return sao;
-  });
+  };
+  // Smaller, unmarked houses up the slope: backdrop only, never mistaken for the plaza's.
+  const houses = map([0.12, 0.45, 0.78], createHouse);
+  const createTree = ([streetFraction, depth, height]: number[]) => {
+    const tree = makeTree(sage, clay, height);
+    tree.position.copy(at2(streetStart + (streetEnd - streetStart) * streetFraction, depth, 0.55));
+    return tree;
+  };
   const trees = map(
     [
       [0.03, -2.8, 1.5],
@@ -88,23 +79,20 @@ function hillScenery(layout: Layout, row: number, palette: GamePalette) {
       [0.62, -3.3, 1.4],
       [0.95, -2.9, 1.2],
     ],
-    ([t, d, h]) => {
-      const tree = makeTree(sage, clay, h);
-      tree.position.copy(at2(s0 + (s1 - s0) * t, d, 0.55));
-      return tree;
-    }
+    createTree
   );
+  const createHillStone = ([streetOffset, depth, height]: number[]) => {
+    const stone = makeTure(height);
+    stone.position.add(at2(streetOffset, depth));
+    return stone;
+  };
   const stones = map(
     [
-      [s0 + 0.4, -1.2, 0.7],
-      [s0 + 0.75, -1.35, 0.5],
-      [s1 - 0.5, -1.25, 0.75],
+      [streetStart + 0.4, -1.2, 0.7],
+      [streetStart + 0.75, -1.35, 0.5],
+      [streetEnd - 0.5, -1.25, 0.75],
     ],
-    ([s, d, h]) => {
-      const stone = makeTure(h);
-      stone.position.add(at2(s, d));
-      return stone;
-    }
+    createHillStone
   );
   addAll(group, ...houses, ...trees, ...stones);
   return group;

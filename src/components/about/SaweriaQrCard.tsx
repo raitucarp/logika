@@ -4,11 +4,11 @@ import { SupportQr } from "@/components/SupportQr";
 import { ICON_SIZES, NEW_TAB_LINK } from "@/components/ui/attributes";
 import { text } from "@/components/ui/recipes";
 import aboutCopy from "@/data/copy/about.json";
-import navCopy from "@/data/copy/navigation.json";
-import { saweriaQr as s } from "./SaweriaQrCard.styles";
+import navigationCopy from "@/data/copy/navigation.json";
+import { saweriaQr as saweriaQrStyles } from "./SaweriaQrCard.styles";
 
 const { badge, heading, description, directLinkLabel } = aboutCopy.support;
-const { supportUrl } = navCopy.footer;
+const { supportUrl } = navigationCopy.footer;
 
 const CLASS_NAMES = {
   intro: "space-y-1.5",
@@ -20,7 +20,7 @@ const QR_SIZE = "lg";
 /** Why support helps, in a badge, a heading and a short line. */
 const SupportIntro = () => (
   <div className={CLASS_NAMES.intro}>
-    <span className={s.badge()}>
+    <span className={saweriaQrStyles.badge()}>
       <PiHandHeartDuotone className={ICON_SIZES.sm} /> {badge}
     </span>
     <h2 className={CLASS_NAMES.heading}>{heading}</h2>
@@ -30,14 +30,14 @@ const SupportIntro = () => (
 
 /** The same support page for readers who cannot scan the code. */
 const DirectSupportLink = () => (
-  <a href={supportUrl} {...NEW_TAB_LINK} className={s.directLink()}>
+  <a href={supportUrl} {...NEW_TAB_LINK} className={saweriaQrStyles.directLink()}>
     {directLinkLabel} <PiArrowSquareOutBold className={ICON_SIZES.sm} />
   </a>
 );
 
 export function SaweriaQrCard() {
   return (
-    <div className={s.root()}>
+    <div className={saweriaQrStyles.root()}>
       <SupportIntro />
       <SupportQr size={QR_SIZE} />
       <DirectSupportLink />

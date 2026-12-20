@@ -10,7 +10,7 @@ export const red = {
   /** The riverbank at night behind the row of log cannons. */
   bank: cva("overflow-x-auto rounded-2xl border-2 border-[#1d2a44] bg-[#0f1a30] px-2 pb-2 pt-3"),
   cannons: cva("flex min-w-max items-end gap-1"),
-  cannonCol: cva("flex w-9 shrink-0 cursor-pointer flex-col items-center gap-1"),
+  cannonColumn: cva("flex w-9 shrink-0 cursor-pointer flex-col items-center gap-1"),
   /** The smoke-and-light puff above a cannon. */
   puff: cva("flex h-7 w-7 items-center justify-center rounded-full transition-all duration-300", {
     variants: {
@@ -32,7 +32,7 @@ export const red = {
     },
     defaultVariants: { tone: "silent", picked: false },
   }),
-  num: cva("font-mono-code text-xs font-bold", {
+  number: cva("font-mono-code text-xs font-bold", {
     variants: { on: { true: "text-[#ffd77a]", false: "text-[#8fa0bf]" } },
     defaultVariants: { on: false },
   }),

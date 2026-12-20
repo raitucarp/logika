@@ -4,15 +4,24 @@ import { uniq } from "lodash-es";
 import { describe, expect, it } from "vitest";
 import { getLiveSections } from "@/data/catalog";
 import { ORNAMENT_FORMATS, topicOrnament } from "@/data/ornaments";
+import type { SectionNode } from "@/data/catalog/types";
+
+type Format = "ayat" | "sokrates" | "utas" | "aforisme" | "kesadaran" | "faq" | "pelajari";
 
 const PUBLIC_FOLDER = "public";
 const liveSections = getLiveSections();
-const ornamentsOf = (topicSlug: string) => ORNAMENT_FORMATS.map((format) => topicOrnament(topicSlug, format));
+const ornamentsOf = (topicSlug: string) => {
+  const createOrnament = (format: Format) => topicOrnament(topicSlug, format);
+  return ORNAMENT_FORMATS.map(createOrnament);
+};
+
+const createImage = ({ slug }: SectionNode) => ornamentsOf(slug);
+const isMissingImage = (image: string) => !existsSync(join(PUBLIC_FOLDER, image));
 
 describe("format ornaments", () => {
   it("points every topic at pictures that exist", () => {
-    const images = uniq(liveSections.flatMap(({ slug }) => ornamentsOf(slug)));
-    const missingImages = images.filter((image) => !existsSync(join(PUBLIC_FOLDER, image)));
+    const images = uniq(liveSections.flatMap(createImage));
+    const missingImages = images.filter(isMissingImage);
     expect(missingImages).toEqual([]);
   });
 

@@ -1,13 +1,13 @@
 /** Wording + data for the bespoke labs of the "invers-fungsi" topic (quest "Kamus Bolak-Balik Lontara"). */
 
-import type { InvProofConfig } from "./inverses-lab-proof";
-import type { InvStripConfig } from "./inverses-lab-strip";
+import type { InverseProofConfiguration } from "./inverses-lab-proof";
+import type { InverseStripConfiguration } from "./inverses-lab-strip";
 
-export type { InvProofConfig, InvProofStepCopy } from "./inverses-lab-proof";
-export type { InvStripConfig, InvStripTable } from "./inverses-lab-strip";
+export type { InverseProofConfiguration, InverseProofStepCopy } from "./inverses-lab-proof";
+export type { InverseStripConfiguration, InverseStripTable } from "./inverses-lab-strip";
 
 /** A Lontara sign (a member of A) or a Latin spelling (a member of B). */
-export interface InvMember {
+export interface InverseMember {
   /** Short key, also used in the plain-text lines, e.g. "ka". */
   id: string;
   /** Everyday name shown beside the node. */
@@ -17,23 +17,23 @@ export interface InvMember {
 }
 
 /** One arrow of a table: `from` is sent to `to`. */
-export interface InvArrow {
+export interface InverseArrow {
   from: string;
   to: string;
 }
 
 /** A translation table f from some signs to some spellings, and possibly a table g back. */
-export interface InvTable {
+export interface InverseTable {
   signs: string[];
   spellings: string[];
   /** f: sign `from` is spelled `to`. */
-  forth: InvArrow[];
+  forth: InverseArrow[];
   /** g: spelling `from` is written back as sign `to`. */
-  back?: InvArrow[];
+  back?: InverseArrow[];
 }
 
 /** What the live checks say. Slots: `{{x}}`, `{{y}}`, `{{back}}` (ids) and `{{xName}}`, `{{yName}}`, `{{backName}}`. */
-export interface InvChecksCopy {
+export interface InverseChecksCopy {
   tripsLabel: string;
   leftName: string;
   rightName: string;
@@ -65,7 +65,7 @@ export interface InvChecksCopy {
 }
 
 /** A starting table for the two-way bench. */
-export interface InvBenchPreset extends InvTable {
+export interface InverseBenchPreset extends InverseTable {
   id: string;
   label: string;
   note: string;
@@ -73,12 +73,12 @@ export interface InvBenchPreset extends InvTable {
   fallback?: string;
 }
 
-export interface InvBenchConfig {
+export interface InverseBenchConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   presetsLabel: string;
-  presets: InvBenchPreset[];
+  presets: InverseBenchPreset[];
   domainLabel: string;
   codomainLabel: string;
   forthLegend: string;
@@ -99,14 +99,14 @@ export interface InvBenchConfig {
   functionTex: string;
 }
 
-export interface InversesLabConfig {
+export interface InversesLabConfiguration {
   /** KaTeX names of the two sets, e.g. "A" and "B". */
   domainTex: string;
   codomainTex: string;
-  signs: InvMember[];
-  spellings: InvMember[];
-  checks: InvChecksCopy;
-  bench: InvBenchConfig;
-  proof: InvProofConfig;
-  strip: InvStripConfig;
+  signs: InverseMember[];
+  spellings: InverseMember[];
+  checks: InverseChecksCopy;
+  bench: InverseBenchConfiguration;
+  proof: InverseProofConfiguration;
+  strip: InverseStripConfiguration;
 }

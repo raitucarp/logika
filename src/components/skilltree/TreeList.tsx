@@ -6,7 +6,8 @@ import { UNDERSTOOD_LEVEL } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { TreeListRow } from "./TreeListRow";
 import type { CurriculumModel } from "./useCurriculumModel";
-import { treeList as s } from "./TreeList.styles";
+import { treeList as treeListStyles } from "./TreeList.styles";
+import type { CurriculumLane, CurriculumNode } from "@/lib/curriculum/graph-types";
 
 const { paths } = skilltreeCopy;
 
@@ -18,31 +19,36 @@ interface TreeListProps {
 
 type Lane = (typeof CURRICULUM_LANES)[number];
 
+type RealmBlockProps = TreeListProps & { readonly lane: Lane };
+
 /** One realm's block: its name, how many of its chapters are understood, and a row per chapter. */
-function RealmBlock({ lane, model, selectedId, onSelect }: TreeListProps & { readonly lane: Lane }) {
+function RealmBlock({ lane, model, selectedId, onSelect }: RealmBlockProps) {
   const { part: laneId } = lane;
   const realmNodes = NODES_BY_PART[laneId] ?? [];
   const realmName = catalogPartOf(laneId)?.realmName ?? laneId;
-  const understoodCount = realmNodes.filter(({ id }) => model.progress.levels[id] >= UNDERSTOOD_LEVEL).length;
+  const isUnderstoodChapter = ({ id }: CurriculumNode) => model.progress.levels[id] >= UNDERSTOOD_LEVEL;
+  const understoodCount = realmNodes.filter(isUnderstoodChapter).length;
   const progressLine = `${understoodCount}/${realmNodes.length} ${paths.progressSuffix}`;
-  const chapterRows = realmNodes.map((node) => (
+  const renderChapterRow = (node: CurriculumNode) => (
     <TreeListRow key={node.id} node={node} model={model} selectedId={selectedId} onSelect={onSelect} />
-  ));
+  );
+  const chapterRows = realmNodes.map(renderChapterRow);
   return (
-    <section className={s.part()}>
-      <header className={s.partHeader()}>
-        <h3 className={s.partName()}>{realmName}</h3>
-        <span className={s.partMeta()}>{progressLine}</span>
+    <section className={treeListStyles.part()}>
+      <header className={treeListStyles.partHeader()}>
+        <h3 className={treeListStyles.partName()}>{realmName}</h3>
+        <span className={treeListStyles.partMeta()}>{progressLine}</span>
       </header>
-      <div className={s.rows()}>{chapterRows}</div>
+      <div className={treeListStyles.rows()}>{chapterRows}</div>
     </section>
   );
 }
 
 /** The same tree as a list, one block per realm: the comfortable view on a phone. */
 export function TreeList({ model, selectedId, onSelect }: TreeListProps) {
-  const realmBlocks = CURRICULUM_LANES.map((lane) => (
+  const renderRealmBlock = (lane: CurriculumLane) => (
     <RealmBlock key={lane.part} lane={lane} model={model} selectedId={selectedId} onSelect={onSelect} />
-  ));
-  return <div className={s.root()}>{realmBlocks}</div>;
+  );
+  const realmBlocks = CURRICULUM_LANES.map(renderRealmBlock);
+  return <div className={treeListStyles.root()}>{realmBlocks}</div>;
 }

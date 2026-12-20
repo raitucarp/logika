@@ -1,14 +1,15 @@
 import * as THREE from "three";
 import { makeMarker } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { makeDesk } from "./desk";
-import { RACK_Z, type Plan } from "./plan";
+import { type Plan } from "./plan";
+import { RACK_Z } from "./plan-sizes";
 import { makeRack, type Rack } from "./rack";
 import { trayRows } from "./rules";
 import { buildScenery } from "./scenery";
 import { dropObject } from "./sprites";
 import { makeTray, type Tray } from "./tray";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 import type { Target } from "./state";
 
 /**
@@ -26,12 +27,14 @@ interface LayerState {
   scenery: ReturnType<typeof buildScenery> | null;
 }
 
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+const dropSceneGroup = (group: THREE.Group | undefined) => group && dropObject(group);
+
+export function buildScene(stage: IsometricStage, specification: Specification, labels: Labels) {
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
   root.add(site);
-  const rows = spec.tray ? trayRows(spec.tray) : [];
+  const rows = specification.tray ? trayRows(specification.tray) : [];
   const desk = makeDesk(labels, palette);
   const hover = makeMarker(palette.ink, 0.5);
   hover.visible = false;
@@ -45,9 +48,9 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   };
 
   const place = (plan: Plan) => {
-    [layer.rack?.group, layer.tray?.group, layer.scenery?.group].forEach((group) => group && dropObject(group));
+    [layer.rack?.group, layer.tray?.group, layer.scenery?.group].forEach(dropSceneGroup);
     const rack = makeRack(plan, palette, labels);
-    const tray = spec.tray ? makeTray(spec.tray, rows, plan, palette, labels) : null;
+    const tray = specification.tray ? makeTray(specification.tray, rows, plan, palette, labels) : null;
     const scenery = buildScenery(plan.scenery, palette);
     site.add(scenery.group, rack.group);
     if (tray) site.add(tray.group);

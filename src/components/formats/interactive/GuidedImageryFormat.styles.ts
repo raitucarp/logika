@@ -14,7 +14,7 @@ export const guidedImagery = {
     variants: { tone: { gold: "text-gold", primary: "text-primary" } },
   }),
   nav: cva("flex items-center justify-between border-t border-line pt-4"),
-  navButton: cva("cursor-pointer rounded-full px-5 py-2 text-sm font-semibold disabled:opacity-35", {
+  navigationButton: cva("cursor-pointer rounded-full px-5 py-2 text-sm font-semibold disabled:opacity-35", {
     variants: {
       variant: {
         outline: "border border-line-strong",

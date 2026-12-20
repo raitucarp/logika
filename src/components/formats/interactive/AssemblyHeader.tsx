@@ -5,14 +5,14 @@ import formatsUi from "@/data/copy/formats-ui.json";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { AlmanacProgress } from "@/components/ui/primitives";
 import { heading, pill, surface, text } from "@/components/ui/recipes";
-import { cn } from "@/lib/utils";
-import { assembly as s } from "./AssemblyFormat.styles";
+import { joinClassNames } from "@/lib/class-names";
+import { assembly as assemblyStyles } from "./AssemblyFormat.styles";
 
 const ui = formatsUi.assembly;
 const PROGRESS_TONE = "secondary";
 const CLASS_NAMES = {
-  kicker: cn(pill({ tone: "solid", mono: true, weight: "bold" }), "gap-1.5"),
-  title: cn(heading({ level: "format" }), "mt-3 font-black tracking-tight"),
+  kicker: joinClassNames(pill({ tone: "solid", mono: true, weight: "bold" }), "gap-1.5"),
+  title: joinClassNames(heading({ level: "format" }), "mt-3 font-black tracking-tight"),
   subtitle: text({ leading: "none", className: "mt-1 sm:text-base" }),
   aside: "flex flex-col items-end gap-2",
   difficulty: surface({ variant: "inset", radius: "xl", className: "px-3.5 py-2 text-right text-xs" }),
@@ -22,7 +22,11 @@ const CLASS_NAMES = {
 
 type Assembly = TopicContent["assembly"];
 
-const ProductTitle = ({ assembly: { serialCode, productName, productSubtitle } }: { readonly assembly: Assembly }) => (
+interface ProductTitleProps {
+  readonly assembly: Assembly;
+}
+
+const ProductTitle = ({ assembly: { serialCode, productName, productSubtitle } }: ProductTitleProps) => (
   <div>
     <span className={CLASS_NAMES.kicker}>
       <GiWrench className={ICON_SIZES.sm} /> {ui.kickerPrefix} · {serialCode}
@@ -43,13 +47,13 @@ export function AssemblyHeader({ assembly, isAllDone, onToggleAll }: AssemblyHea
   const { difficulty, estimatedMinutes } = assembly;
   const toggleAllLabel = isAllDone ? ui.disassembleAllLabel : ui.assembleAllLabel;
   return (
-    <div className={s.headerRow()}>
+    <div className={assemblyStyles.headerRow()}>
       <ProductTitle assembly={assembly} />
       <div className={CLASS_NAMES.aside}>
         <div className={CLASS_NAMES.difficulty}>
           {ui.difficultyLabel} <strong>{difficulty}</strong> · <strong>{estimatedMinutes} {ui.minutesUnit}</strong>
         </div>
-        <button type={BUTTON_TYPE} onClick={onToggleAll} className={s.assembleAll()}>
+        <button type={BUTTON_TYPE} onClick={onToggleAll} className={assemblyStyles.assembleAll()}>
           {toggleAllLabel}
         </button>
       </div>

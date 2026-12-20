@@ -1,21 +1,21 @@
 import { compact, some } from "lodash-es";
 import type { HudItem } from "../engine";
-import type { Q } from "./q";
+import type { Rational } from "./fractions";
 import { startLevels, type Levels } from "./rules";
 import type { Surd } from "./surd";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 
 /** What a pointer (or the keyboard) can point at: a mark on a post, or a plaque. */
 export interface Target {
-  readonly mark?: { readonly post: string; readonly i: number };
+  readonly mark?: { readonly post: string; readonly index: number };
   readonly plaque?: string;
 }
 
 /** Marks lit after a move (by value, on every post that shows them). */
 export interface Flash {
-  readonly marks: Q[];
+  readonly marks: Rational[];
   readonly tone: "good" | "bad";
 }
 
@@ -41,18 +41,18 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export function createState(spec: Spec): SessionState {
+export function createState(specification: Specification): SessionState {
   return {
     step: 0,
     count: 9,
-    levels: startLevels(spec),
+    levels: startLevels(specification),
     zoom: 0,
     phase: "pick",
     rope: null,
     stains: [],
     flash: null,
     hover: null,
-    trust: spec.trust,
+    trust: specification.trust,
     mistakes: 0,
     spills: 0,
     moves: 0,
@@ -63,18 +63,18 @@ export function createState(spec: Spec): SessionState {
 }
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.plaque === otherTarget.plaque && target.mark?.post === otherTarget.mark?.post && target.mark?.i === otherTarget.mark?.i;
+  !!target && !!otherTarget && target.plaque === otherTarget.plaque && target.mark?.post === otherTarget.mark?.post && target.mark?.index === otherTarget.mark?.index;
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudStep, hudTrust, hudMistakes, hudSpill, hudMoves } = labels;
-  const { steps } = spec;
+  const { steps } = specification;
   const step = steps[state.step] ?? steps[0];
   const isFilling = some(steps, { kind: "fill" });
   return compact([
     { label: hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
-    { label: hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
+    { label: hudTrust, value: `${state.trust}/${specification.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
     { label: hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
     isFilling ? { label: hudSpill, value: String(state.spills), tone: state.spills === 0 ? "good" : "warn" } : null,
-    step.kind === "fill" ? { label: hudMoves, value: `${state.moves}/${step.par}`, tone: state.moves > step.par ? "warn" : "default" } : null,
+    step.kind === "fill" ? { label: hudMoves, value: `${state.moves}/${step.targetMoves}`, tone: state.moves > step.targetMoves ? "warn" : "default" } : null,
   ] satisfies (HudItem | null)[]);
 }

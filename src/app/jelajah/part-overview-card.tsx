@@ -6,10 +6,11 @@ import { AppLink } from "@/components/ui/primitives";
 import { cardFooter, coverImage, text } from "@/components/ui/recipes";
 import { getSectionUrl, type PartNode } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
-import { cn } from "@/lib/utils";
-import { explore as s } from "./page.styles";
+import { joinClassNames } from "@/lib/class-names";
+import { explore as exploreStyles } from "./page.styles";
+import type { SectionNode } from "@/data/catalog/types";
 
-const { imageAltPrefix, stagePrefix, liveLabel, soonLabel, chapterUnit, sectionUnit, openPartCta } = pagesCopy.jelajah;
+const { imageAltPrefix, stagePrefix, liveLabel, soonLabel, chapterUnit, sectionUnit, openPartCta: openPartLabel } = pagesCopy.jelajah;
 const CLASS_NAMES = {
   copy: "space-y-3",
   cover: coverImage({ height: "sm", rounded: "2xl", className: "mb-2" }),
@@ -18,7 +19,7 @@ const CLASS_NAMES = {
   realm: "mt-0.5 text-xs text-ink-muted",
   sectionLinks: "space-y-2 pt-2",
   sectionArrow: "h-3.5 w-3.5 text-primary",
-  footer: cn(cardFooter(), s.footer()),
+  footer: joinClassNames(cardFooter(), exploreStyles.footer()),
 } as const;
 
 type PartProps = { readonly part: PartNode };
@@ -29,35 +30,40 @@ function PartCover({ part: { heroImage, realmName } }: PartProps) {
   return <img src={heroImage} alt={coverAlt} loading={LAZY_LOADING} className={CLASS_NAMES.cover} />;
 }
 
+const whenAvailable = () => (
+  <>
+    <Sparkles className={ICON_SIZES.xs} />
+    {liveLabel}
+  </>
+);
+const whenComingSoon = () => (
+  <>
+    <Lock className={ICON_SIZES.xs} />
+    {soonLabel}
+  </>
+);
+
+interface StatusMarkProps {
+  readonly isLive: boolean;
+}
+
 /** "Tersedia" with a sparkle for an open part, "Segera" with a lock for the rest. */
-const StatusMark = ({ isLive }: { readonly isLive: boolean }) =>
-  match(isLive)
-    .with(true, () => (
-      <>
-        <Sparkles className={ICON_SIZES.xs} />
-        {liveLabel}
-      </>
-    ))
-    .with(false, () => (
-      <>
-        <Lock className={ICON_SIZES.xs} />
-        {soonLabel}
-      </>
-    ))
-    .exhaustive();
+const StatusMark = ({ isLive }: StatusMarkProps) =>
+  match(isLive).with(true, whenAvailable).with(false, whenComingSoon).exhaustive();
+
+const isLiveForTopicLinks = ({ status: sectionStatus }: SectionNode) => sectionStatus === "live";
+const renderTopicLink = (section: SectionNode) => (
+  <AppLink key={section.id} href={getSectionUrl(section)} className={exploreStyles.sectionLink()}>
+    <span>{section.title}</span>
+    <ArrowRight className={CLASS_NAMES.sectionArrow} />
+  </AppLink>
+);
 
 /** Links to the live topics of an open part's first chapter. */
 function FirstChapterLinks({ part: { status, chapters } }: PartProps) {
   const [firstChapter] = chapters;
   if (status !== "live" || !firstChapter) return null;
-  const topicLinks = firstChapter.sections
-    .filter(({ status: sectionStatus }) => sectionStatus === "live")
-    .map((section) => (
-      <AppLink key={section.id} href={getSectionUrl(section)} className={s.sectionLink()}>
-        <span>{section.title}</span>
-        <ArrowRight className={CLASS_NAMES.sectionArrow} />
-      </AppLink>
-    ));
+  const topicLinks = firstChapter.sections.filter(isLiveForTopicLinks).map(renderTopicLink);
   return <div className={CLASS_NAMES.sectionLinks}>{topicLinks}</div>;
 }
 
@@ -65,19 +71,21 @@ function OpenPartLink({ part: { status, slug } }: PartProps) {
   if (status !== "live") return null;
   const partUrl = `/${slug}`;
   return (
-    <AppLink href={partUrl} className={s.openLink()}>
-      {openPartCta}
+    <AppLink href={partUrl} className={exploreStyles.openLink()}>
+      {openPartLabel}
     </AppLink>
   );
 }
 
+type StageRowProps = PartProps & { readonly isLive: boolean };
+
 /** The part's stage number beside whether it is open yet. */
-function StageRow({ part: { order }, isLive }: PartProps & { readonly isLive: boolean }) {
+function StageRow({ part: { order }, isLive }: StageRowProps) {
   const stageLine = `${stagePrefix} ${String(order).padStart(2, "0")}`;
   return (
     <div className={CLASS_NAMES.topRow}>
-      <span className={s.stage()}>{stageLine}</span>
-      <span className={s.status({ live: isLive })}>
+      <span className={exploreStyles.stage()}>{stageLine}</span>
+      <span className={exploreStyles.status({ live: isLive })}>
         <StatusMark isLive={isLive} />
       </span>
     </div>
@@ -106,7 +114,7 @@ function PartFooter({ part }: PartProps) {
 export function PartOverviewCard({ part }: PartProps) {
   const isLive = part.status === "live";
   return (
-    <div className={s.card({ live: isLive })}>
+    <div className={exploreStyles.card({ live: isLive })}>
       <div className={CLASS_NAMES.copy}>
         <PartCover part={part} />
         <StageRow part={part} isLive={isLive} />

@@ -1,24 +1,35 @@
 "use client";
 
 import React from "react";
-import type { LabChallengeConfig } from "@/data/schema/interactive-items";
-import type { EnumerationLabConfig } from "@/data/schema/enumeration-lab";
-import { EnmBenchCard } from "./EnmBenchCard";
-import { EnmDedupCard } from "./EnmDedupCard";
-import { EnmBetangCard } from "./EnmBetangCard";
+import type { LabChallengeConfiguration } from "@/data/schema/interactive-items";
+import type { EnumerationLabConfiguration } from "@/data/schema/enumeration-lab";
+import { EnumerationBenchCard } from "./EnumerationBenchCard";
+import { EnumerationDeduplicateCard } from "./EnumerationDeduplicateCard";
+import { EnumerationBetangCard } from "./EnumerationBetangCard";
 import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
+interface EnumerationLabsProps {
+  readonly configuration?: EnumerationLabConfiguration;
+  readonly challenge?: LabChallengeConfiguration;
+}
+
 /** Labs of the "himpunan-terbilang" topic: the calling-order bench, removing repetitions, the 3D longhouse roll call. */
-export function EnumerationLabs({ config, challenge }: { readonly config?: EnumerationLabConfig; readonly challenge?: LabChallengeConfig }) {
-  if (!config) return null;
-  const { names, rules, targets, answers, bench } = config;
+export function EnumerationLabs({ configuration, challenge }: EnumerationLabsProps) {
+  if (!configuration) return null;
+  const { names, rules, targets, answers, bench } = configuration;
   const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
-      <EnmBenchCard config={bench} rules={rules} targets={targets} answers={answers} names={names} />
-      <EnmDedupCard config={config.dedup} names={names} />
-      <EnmBetangCard config={config.betang} rules={rules} answers={answers} dMin={bench.doorMin} dMax={bench.doorMax} />
+      <EnumerationBenchCard configuration={bench} rules={rules} targets={targets} answers={answers} names={names} />
+      <EnumerationDeduplicateCard configuration={configuration.deduplicate} names={names} />
+      <EnumerationBetangCard
+        configuration={configuration.betang}
+        rules={rules}
+        answers={answers}
+        doorMin={bench.doorMin}
+        doorMax={bench.doorMax}
+      />
       {challengeCard}
     </div>
   );

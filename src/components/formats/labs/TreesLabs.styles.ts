@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the trees labs ("Beringin Silsilah"); layout rows and notes come from `prop`. */
-export const tre = {
+export const tree = {
   svg: cva("h-auto w-full select-none"),
   knot: cva("outline-none", {
     variants: { readOnly: { true: "cursor-default", false: "cursor-pointer" } },

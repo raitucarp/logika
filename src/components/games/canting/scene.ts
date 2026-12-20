@@ -1,14 +1,15 @@
 import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeRisoMaterial, shadowed } from "../engine";
-import type { IsoStage, Tweener } from "../engine";
+import type { IsometricStage, Tweener } from "../engine";
 import { buildCloth } from "./cloth";
 import { createClothView } from "./cloth-view";
 import { SITE_TURN } from "./look";
 import { makePanel } from "./panel";
-import type { Plan } from "./plan";
+import type { Plan, PlacedFrame } from "./plan";
 import { buildScenery } from "./scenery";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { ClothBuild } from "./cloth";
 
 /** The canting: a copper bowl with a thin spout on a bamboo handle, hovering over the cell it will dot. */
 function makeCanting() {
@@ -32,49 +33,70 @@ interface HoldState {
   cell: THREE.Vector3 | null;
 }
 
+const readFrameLeft = ({ at, look }: PlacedFrame) => at.x + look.extent.screenX0;
+const readFrameRight = ({ at, look }: PlacedFrame) => at.x + look.extent.screenX1;
+
 /**
  * Builds the workshop of one step for one canvas shape: the gawangan the
  * plan places (the first answers the pointer), the papan, the canting and
  * the scenery around them.
  */
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels, plan: Plan, tween: Tweener) {
+export function buildScene(
+  stage: IsometricStage,
+  specification: Specification,
+  labels: Labels,
+  plan: Plan,
+  tween: Tweener
+) {
   const { frames } = plan;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
   root.add(site);
-  const builds = map(frames, (placedFrame, index) => buildCloth(placedFrame, spec, labels, palette, index === 0));
-  const views = map(builds, (build) => createClothView(build, palette, labels, tween));
+  const buildClothPlacedFrame = (placedFrame: PlacedFrame, index: number) =>
+    buildCloth(placedFrame, specification, labels, palette, index === 0);
+  const builds = map(frames, buildClothPlacedFrame);
+  const createView = (build: ClothBuild) => createClothView(build, palette, labels, tween);
+  const views = map(builds, createView);
   const panel = makePanel(palette, plan.panel);
   const canting = makeCanting();
   site.add(...map(builds, "group"), panel.group, canting);
 
-  const xs = [...map(frames, ({ at, look }) => at.x + look.ext.sx0), ...map(frames, ({ at, look }) => at.x + look.ext.sx1), plan.panel.at.x - plan.panel.w / 2, plan.panel.at.x + plan.panel.w / 2];
-  const [x0, x1] = [Math.min(...xs) - 3.2, Math.max(...xs) + 3.2];
+  const xValues = [
+    ...map(frames, readFrameLeft),
+    ...map(frames, readFrameRight),
+    plan.panel.at.x - plan.panel.width / 2,
+    plan.panel.at.x + plan.panel.width / 2,
+  ];
+  const [x0, x1] = [Math.min(...xValues) - 3.2, Math.max(...xValues) + 3.2];
   const first = frames[0];
   const isWide = plan.shape === "wide";
   const scenery = buildScenery(palette, {
     x0,
     x1,
-    darsih: new THREE.Vector3(first.at.x + first.look.ext.sx0 - (isWide ? 1.3 : 0.9), 0.26, isWide ? 0.8 : -0.6),
-    laras: new THREE.Vector3(first.at.x + first.look.ext.sx0 - (isWide ? 0.9 : 0.5), 0, isWide ? -1.2 : -1.9),
+    darsih: new THREE.Vector3(
+      first.at.x + first.look.extent.screenX0 - (isWide ? 1.3 : 0.9),
+      0.26,
+      isWide ? 0.8 : -0.6
+    ),
+    laras: new THREE.Vector3(first.at.x + first.look.extent.screenX0 - (isWide ? 0.9 : 0.5), 0, isWide ? -1.2 : -1.9),
     liong: isWide
-      ? new THREE.Vector3(plan.panel.at.x + plan.panel.w / 2 + 0.7, 0, 0.7)
-      : new THREE.Vector3(plan.panel.at.x + plan.panel.w / 2 + 0.6, 0, plan.panel.at.z),
+      ? new THREE.Vector3(plan.panel.at.x + plan.panel.width / 2 + 0.7, 0, 0.7)
+      : new THREE.Vector3(plan.panel.at.x + plan.panel.width / 2 + 0.6, 0, plan.panel.at.z),
   });
   site.add(scenery.group);
 
   const hold: HoldState = { cell: null };
   /** The canting hovers over a cell of the main cloth (null: put away). */
-  const aimCanting = (col: string | null, row: string | null) => {
+  const aimCanting = (column: string | null, row: string | null) => {
     const view = views[0];
-    canting.visible = !!col && !!row && !!view;
-    if (!col || !row || !view) return void (hold.cell = null);
-    hold.cell = view.at(col, row).add(new THREE.Vector3(first.at.x + 0.16, first.at.y + 0.3, first.at.z + 0.38));
+    canting.visible = !!column && !!row && !!view;
+    if (!column || !row || !view) return void (hold.cell = null);
+    hold.cell = view.at(column, row).add(new THREE.Vector3(first.at.x + 0.16, first.at.y + 0.3, first.at.z + 0.38));
     canting.position.copy(hold.cell);
   };
 
-  const tick = (_dt: number, elapsed: number) => {
+  const tick = (deltaTime: number, elapsed: number) => {
     scenery.tick(elapsed);
     if (hold.cell) canting.position.y = hold.cell.y + Math.sin(elapsed * 3) * 0.04;
   };

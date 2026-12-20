@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { InjectScene } from "./cnt-scene-inject";
-import { TableScene } from "./cnt-scene-table";
-import { KnockScene } from "./cnt-scene-knock";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { InjectScene } from "./count-scene-inject";
+import { TableScene } from "./count-scene-table";
+import { KnockScene } from "./count-scene-knock";
 
 const PALETTE: StagePalette = {
   background: "#1E2B26",
@@ -21,5 +21,5 @@ const ACTS = [InjectScene, TableScene, KnockScene] as const;
  * carries that list from door to door, where it differs from each house's list at that house: A ≺ ℘(A).
  */
 export function CantorComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

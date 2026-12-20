@@ -22,7 +22,11 @@ export function createAnswer(flow: Flow) {
     const tiles = tilesOf(programRound, state.passed.tiles);
     const answer = firstTurn(programRound, state.passed.start, tiles, door);
     if (answer === null) return finishRound(null);
-    Object.assign(state, { phase: "ask", isBusy: false, ask: { i: index, door, answer, options: askOptions(answer, door) } });
+    Object.assign(state, {
+      phase: "ask",
+      isBusy: false,
+      ask: { askIndex: index, door, answer, options: askOptions(answer, door) },
+    });
     jump(door);
     changed();
   };
@@ -31,25 +35,30 @@ export function createAnswer(flow: Flow) {
   const hintFor = (door: number, answer: number) => {
     const programRound = flow.program();
     if (!programRound?.askHint) return "";
-    const standard = firstTurn(programRound, programRound.solution.start, tilesOf(programRound, programRound.solution.tiles), door);
+    const standard = firstTurn(
+      programRound,
+      programRound.solution.start,
+      tilesOf(programRound, programRound.solution.tiles),
+      door
+    );
     return standard === answer ? ` ${fill(programRound.askHint, { x: doorText(door), n: answer })}` : "";
   };
 
-  const pick = (k: number) => {
+  const pick = (optionIndex: number) => {
     const { ask } = state;
     const programRound = flow.program();
-    if (!ask || !programRound || !idle() || state.phase !== "ask" || ask.options[k] === undefined) return;
-    const isRight = ask.options[k] === ask.answer;
-    const vars = { x: doorText(ask.door), n: ask.answer, w: ask.options[k] ?? "" };
-    const text = `${fill(isRight ? labels.askRight : labels.askWrong, vars)}${hintFor(ask.door, ask.answer)}`;
-    const isLast = ask.i + 1 >= (programRound.ask?.length ?? 0);
+    if (!ask || !programRound || !idle() || state.phase !== "ask" || ask.options[optionIndex] === undefined) return;
+    const isRight = ask.options[optionIndex] === ask.answer;
+    const variables = { x: doorText(ask.door), n: ask.answer, w: ask.options[optionIndex] ?? "" };
+    const text = `${fill(isRight ? labels.askRight : labels.askWrong, variables)}${hintFor(ask.door, ask.answer)}`;
+    const isLast = ask.askIndex + 1 >= (programRound.ask?.length ?? 0);
     if (!isRight) {
       penalize(text);
       if (state.isDone) return;
     }
     if (!isLast) {
       if (isRight) toast(text, "good");
-      return startAsk(ask.i + 1);
+      return startAsk(ask.askIndex + 1);
     }
     state.ask = null;
     finishRound(isRight ? text : null, isRight, text);
@@ -59,7 +68,10 @@ export function createAnswer(flow: Flow) {
     const round = flow.round();
     if (round.kind !== "judge" || !idle()) return;
     const isRight = hasSaidValid === round.valid;
-    const text = fill(isRight ? labels.judgeRight : labels.judgeWrong, { verdict: round.valid ? labels.verdictValid : labels.verdictInvalid, why: round.why });
+    const text = fill(isRight ? labels.judgeRight : labels.judgeWrong, {
+      verdict: round.valid ? labels.verdictValid : labels.verdictInvalid,
+      why: round.why,
+    });
     if (isRight) return finishRound(text);
     penalize(text);
     if (!state.isDone) finishRound(null, false, text);

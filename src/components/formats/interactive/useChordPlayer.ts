@@ -21,6 +21,8 @@ const CHORDS = [
 const NOTE_STAGGER = 0.08;
 const SECTION_MILLISECONDS = 3600;
 
+const ignoreCloseFailure = () => {};
+
 /**
  * Plays a gentle chord per lyric section and, while playing, moves to the next section on a timer.
  * The audio context is made on first use and closed when the song leaves the page.
@@ -28,65 +30,67 @@ const SECTION_MILLISECONDS = 3600;
 export function useChordPlayer(sectionCount: number) {
   const [activeSection, setActiveSection] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const audioCtxRef = useRef<AudioContext | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  useEffect(() => {
+  const releaseAudioOnLeave = () => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
-      if (audioCtxRef.current) audioCtxRef.current.close().catch(() => {});
+      if (audioContextRef.current) audioContextRef.current.close().catch(ignoreCloseFailure);
     };
-  }, []);
+  };
+
+  useEffect(releaseAudioOnLeave, []);
 
   function playGentleChord(chordIndex: number) {
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtxRef.current) audioCtxRef.current = new AudioCtx();
-      const { current: ctx } = audioCtxRef;
-      if (ctx.state === "suspended") ctx.resume();
-      const now = ctx.currentTime;
-      forEach(CHORDS[chordIndex % CHORDS.length], (frequency, noteIdx) => {
-        const startAt = now + noteIdx * NOTE_STAGGER;
-        const oscillator = ctx.createOscillator();
-        const gain = ctx.createGain();
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!audioContextRef.current) audioContextRef.current = new AudioContext();
+      const { current: context } = audioContextRef;
+      if (context.state === "suspended") context.resume();
+      const now = context.currentTime;
+      const playChordNote = (frequency: number, noteIndex: number) => {
+        const startAt = now + noteIndex * NOTE_STAGGER;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
         oscillator.type = "triangle";
         oscillator.frequency.setValueAtTime(frequency, startAt);
         gain.gain.setValueAtTime(0.0001, startAt);
         gain.gain.exponentialRampToValueAtTime(0.055, startAt + 0.08);
         gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 2.4);
         oscillator.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(context.destination);
         oscillator.start(startAt);
         oscillator.stop(startAt + 2.5);
-      });
+      };
+      forEach(CHORDS[chordIndex % CHORDS.length], playChordNote);
     } catch {
       // Audio is a nicety: a browser that refuses it still shows the lyrics.
     }
   }
 
   function togglePlay() {
-    match(isPlaying)
-      .with(true, () => {
-        if (timerRef.current) clearInterval(timerRef.current);
-        timerRef.current = null;
-        setIsPlaying(false);
-      })
-      .with(false, () => {
-        setIsPlaying(true);
-        let step = activeSection; // mutable timer state advanced by the interval below
+    const whenPlaying = () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      timerRef.current = null;
+      setIsPlaying(false);
+    };
+    const whenPaused = () => {
+      setIsPlaying(true);
+      let step = activeSection; // mutable timer state advanced by the interval below
+      playGentleChord(step);
+      const updateInterval = () => {
+        step = (step + 1) % sectionCount;
+        setActiveSection(step);
         playGentleChord(step);
-        timerRef.current = setInterval(() => {
-          step = (step + 1) % sectionCount;
-          setActiveSection(step);
-          playGentleChord(step);
-        }, SECTION_MILLISECONDS);
-      })
-      .exhaustive();
+      };
+      timerRef.current = setInterval(updateInterval, SECTION_MILLISECONDS);
+    };
+    match(isPlaying).with(true, whenPlaying).with(false, whenPaused).exhaustive();
   }
 
-  const playSection = (sectionIdx: number) => {
-    setActiveSection(sectionIdx);
-    playGentleChord(sectionIdx);
+  const playSection = (sectionIndex: number) => {
+    setActiveSection(sectionIndex);
+    playGentleChord(sectionIndex);
   };
 
   return { activeSection, isPlaying, togglePlay, playSection };

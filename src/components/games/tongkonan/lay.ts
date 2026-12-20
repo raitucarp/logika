@@ -4,8 +4,10 @@ import type { Flow } from "./flow";
 import type { Panels } from "./panels";
 import { opposite, verdictOf, type Corner, type Verdict } from "./rules";
 import type { SessionState } from "./state";
-import { claimVars, fill } from "./text";
+import { claimVariables, fill } from "./text";
 import type { Labels } from "./types";
+
+type AtFunction = (targetCorner: Corner | null) => THREE.Vector3;
 
 /**
  * Laying and judging. The first panel goes into any corner; the second
@@ -15,33 +17,33 @@ import type { Labels } from "./types";
  * with the two bare corners (not covered): they are equal exactly when two
  * panels hold as many tiles as the floor, m² = 2n².
  */
-export function createLaying(labels: Labels, state: SessionState, flow: Flow, panels: Panels, at: (c: Corner | null) => THREE.Vector3) {
+export function createLaying(labels: Labels, state: SessionState, flow: Flow, panels: Panels, at: AtFunction) {
   const { idle, waste, good, mistake, finish } = flow;
   const { lifted, floatOk, notOpposite, laid, verdictWrong, verdictRight } = labels;
-  const corner = (c: Corner) => {
+  const corner = (corner: Corner) => {
     if (!idle() || flow.step().kind !== "lay") return;
-    if (includes(state.placed, c)) {
-      state.placed = without(state.placed, c);
+    if (includes(state.placed, corner)) {
+      state.placed = without(state.placed, corner);
       return waste(lifted);
     }
     if (state.placed.length === 0) {
-      state.placed = [c];
-      return good(at(c), floatOk);
+      state.placed = [corner];
+      return good(at(corner), floatOk);
     }
-    if (c !== opposite(state.placed[0])) {
-      panels.b.bump();
-      return mistake(notOpposite, at(c));
+    if (corner !== opposite(state.placed[0])) {
+      panels.second.bump();
+      return mistake(notOpposite, at(corner));
     }
-    state.placed = [...state.placed, c];
-    void finish(fill(laid, claimVars(state.claim)), at(null));
+    state.placed = [...state.placed, corner];
+    void finish(fill(laid, claimVariables(state.claim)), at(null));
   };
 
   const verdict = (verdict: Verdict) => {
     if (!idle() || flow.step().kind !== "compare") return;
     const right = verdictOf(state.claim);
-    if (verdict !== right) return mistake(fill(verdictWrong[verdict], claimVars(state.claim)), at(null));
+    if (verdict !== right) return mistake(fill(verdictWrong[verdict], claimVariables(state.claim)), at(null));
     state.isRevealed = true;
-    void finish(fill(verdictRight[right], claimVars(state.claim)), at(null), 3.2);
+    void finish(fill(verdictRight[right], claimVariables(state.claim)), at(null), 3.2);
   };
 
   return { corner, verdict };

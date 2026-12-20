@@ -11,11 +11,13 @@ const LIGHT_TEST = {
   rays: { d: "M60 36 L38 20 M60 36 L82 20 M60 36 L38 52 M60 36 L82 52", stroke: INK.gold, strokeWidth: "1", opacity: 0.6 },
 } as const;
 
+const renderIndex = (index: number) => {
+  const lightBarPath = `M${38 + index * 12} 62 H${46 + index * 12}`;
+  return <path key={index} d={lightBarPath} {...LIGHT_TEST.lightBar} />;
+};
+
 function LightTest() {
-  const lightBars = map(range(4), (i) => {
-    const lightBarPath = `M${38 + i * 12} 62 H${46 + i * 12}`;
-    return <path key={i} d={lightBarPath} {...LIGHT_TEST.lightBar} />;
-  });
+  const lightBars = map(range(4), renderIndex);
   return (
     <>
       <Pemidangan dots={graph} />
@@ -41,18 +43,18 @@ function PracticeRack() {
 }
 
 const CUT_STRIPS = {
-  firstStrip: { x: 10, y: 22, cell: 12, cols: 1, dots: [[0, 0]] },
+  firstStrip: { x: 10, y: 22, cell: 12, columns: 1, dots: [[0, 0]] },
   middleStrip: {
     x: 40,
     y: 30,
     cell: 12,
-    cols: 2,
+    columns: 2,
     dots: [
       [0, 2],
       [1, 2],
     ],
   },
-  lastStrip: { x: 78, y: 22, cell: 12, cols: 1, dots: [[0, 0]] },
+  lastStrip: { x: 78, y: 22, cell: 12, columns: 1, dots: [[0, 0]] },
   cuts: { d: "M26 16 V64 M70 16 V64", stroke: INK.soft, strokeWidth: "1", strokeDasharray: "2 2" },
   leftGrip: { cx: 100, cy: 70, r: 3.5, stroke: INK.soft, strokeWidth: "1.4" },
   rightGrip: { cx: 108, cy: 70, r: 3.5, stroke: INK.soft, strokeWidth: "1.4" },
@@ -81,25 +83,32 @@ const DYE_JARS = {
   cloth: { x: 8, y: 20, cell: 11, dots: graph },
 } as const;
 
+const renderHitLine = (row: number) => {
+  const hitLinePath = `M${4} ${20 + 33 - row * 11 - 5.5} H${8 + 44}`;
+  return <path key={row} d={hitLinePath} {...DYE_JARS.hitLine} />;
+};
+
 function DyeJars() {
   const hit = uniq(VALUES);
-  const hitLines = map(hit, (j) => {
-    const hitLinePath = `M${4} ${20 + 33 - j * 11 - 5.5} H${8 + 44}`;
-    return <path key={j} d={hitLinePath} {...DYE_JARS.hitLine} />;
-  });
-  const dyeJars = map(DYES, (dye, j) => {
-    const cx = 66 + j * 18;
-    const isOpen = includes(hit, j);
-    const closedLidPath = `M${cx - 9} 52 H${cx + 9} M${cx} 52 V48`;
-    const jarLid = isOpen ? <ellipse cx={cx} {...DYE_JARS.openDye} fill={dye} /> : <path d={closedLidPath} {...DYE_JARS.closedLid} />;
-    const jarPath = `M${cx - 7} 54 Q${cx - 9} 74 ${cx} 76 Q${cx + 9} 74 ${cx + 7} 54 Z`;
+  const hitLines = map(hit, renderHitLine);
+  const renderDyeJar = (dye: string, index: number) => {
+    const centerX = 66 + index * 18;
+    const isOpen = includes(hit, index);
+    const closedLidPath = `M${centerX - 9} 52 H${centerX + 9} M${centerX} 52 V48`;
+    const jarLid = isOpen ? (
+      <ellipse cx={centerX} {...DYE_JARS.openDye} fill={dye} />
+    ) : (
+      <path d={closedLidPath} {...DYE_JARS.closedLid} />
+    );
+    const jarPath = `M${centerX - 7} 54 Q${centerX - 9} 74 ${centerX} 76 Q${centerX + 9} 74 ${centerX + 7} 54 Z`;
     return (
       <g key={dye}>
         <path d={jarPath} {...DYE_JARS.jar} />
         {jarLid}
       </g>
     );
-  });
+  };
+  const dyeJars = map(DYES, renderDyeJar);
   return (
     <>
       <Sheet {...DYE_JARS.cloth} />
@@ -109,12 +118,19 @@ function DyeJars() {
   );
 }
 
+const whenOne = () => <Pemidangan />;
+const whenTwo = () => <Waxed />;
+const whenThree = () => <LightTest />;
+const whenFour = () => <PracticeRack />;
+const whenFive = () => <CutStrips />;
+const otherwiseDyeJars = () => <DyeJars />;
+
 export function BatikPlotDiagram({ stepNumber }: DiagramStepProps) {
   return match(stepNumber)
-    .with(1, () => <Pemidangan />)
-    .with(2, () => <Waxed />)
-    .with(3, () => <LightTest />)
-    .with(4, () => <PracticeRack />)
-    .with(5, () => <CutStrips />)
-    .otherwise(() => <DyeJars />);
+    .with(1, whenOne)
+    .with(2, whenTwo)
+    .with(3, whenThree)
+    .with(4, whenFour)
+    .with(5, whenFive)
+    .otherwise(otherwiseDyeJars);
 }

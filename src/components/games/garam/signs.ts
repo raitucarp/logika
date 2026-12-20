@@ -1,10 +1,10 @@
-import { compact, flatMap, map, uniqWith } from "lodash-es";
+import { compact, constant, flatMap, map, uniqWith } from "lodash-es";
 import { match } from "ts-pattern";
 import { edgesOf, GHOST, PAN, type FieldFrame } from "./layout";
 import { samePan } from "./order";
 import { inWindow } from "./rules";
 import { fill, panName } from "./text";
-import type { Labels, Pan, Spec } from "./types";
+import type { Labels, Pan, Specification, Round } from "./types";
 
 /**
  * Mas Hasan's stakes beyond the visible edge. A stake stands on the faded
@@ -21,35 +21,48 @@ export interface FlagSign {
   readonly x: number;
   readonly y: number;
   readonly z: number;
-  readonly w: number;
+  readonly width: number;
 }
+
+const listRoundFlags = (round: Round) => (round.kind === "ask" ? compact([round.flag]) : (round.flags ?? []));
 
 /** Every stake of the level (questions and raking rounds). */
-export const flagsOf = ({ rounds }: Spec): Pan[] =>
-  uniqWith(
-    flatMap(rounds, (round) => (round.kind === "ask" ? compact([round.flag]) : (round.flags ?? []))),
-    samePan
-  );
+export const flagsOf = ({ rounds }: Specification): Pan[] => uniqWith(flatMap(rounds, listRoundFlags), samePan);
 
-export function flagSign(spec: Spec, labels: Labels, fieldFrame: FieldFrame, measure: Measure, size: number, pan: Pan): FlagSign | null {
-  const { rows, cols } = fieldFrame;
-  if (inWindow(rows, cols, pan)) return null;
+export function flagSign(
+  specification: Specification,
+  labels: Labels,
+  fieldFrame: FieldFrame,
+  measure: Measure,
+  size: number,
+  pan: Pan
+): FlagSign | null {
+  const { rows, columns } = fieldFrame;
+  if (inWindow(rows, columns, pan)) return null;
   const edges = edgesOf(fieldFrame);
-  const [n, m] = pan;
-  const isRight = m >= cols;
-  const isBelow = n >= rows;
-  const isFurther = m > cols || n > rows;
+  const [row, column] = pan;
+  const isRight = column >= columns;
+  const isBelow = row >= rows;
+  const isFurther = column > columns || row > rows;
   const template = match(isRight)
-    .when(() => isRight && isBelow, () => labels.flagCorner)
-    .when(() => isRight, () => labels.flagRight)
-    .otherwise(() => labels.flagDown);
-  const text = isFurther ? fill(template, { pan: panName(spec, labels, pan) }) : "";
+    .when(constant(isRight && isBelow), constant(labels.flagCorner))
+    .when(constant(isRight), constant(labels.flagRight))
+    .otherwise(constant(labels.flagDown));
+  const text = isFurther ? fill(template, { pan: panName(specification, labels, pan) }) : "";
   const width = text ? measure(text, size) : 0;
   const strip = (1 - PAN + GHOST) / 2;
-  const x = isRight ? edges.right + strip : fieldFrame.x(m);
-  const z = isBelow ? edges.bottom + strip : fieldFrame.z(n);
-  return { pan, text, x, y: 0.75, z, w: width };
+  const x = isRight ? edges.right + strip : fieldFrame.x(column);
+  const z = isBelow ? edges.bottom + strip : fieldFrame.z(row);
+  return { pan, text, x, y: 0.75, z, width };
 }
 
-export const flagSigns = (spec: Spec, labels: Labels, fieldFrame: FieldFrame, measure: Measure, size: number) =>
-  compact(map(flagsOf(spec), (pan) => flagSign(spec, labels, fieldFrame, measure, size, pan)));
+export const flagSigns = (
+  specification: Specification,
+  labels: Labels,
+  fieldFrame: FieldFrame,
+  measure: Measure,
+  size: number
+) => {
+  const createFlagSign = (pan: Pan) => flagSign(specification, labels, fieldFrame, measure, size, pan);
+  return compact(map(flagsOf(specification), createFlagSign));
+};

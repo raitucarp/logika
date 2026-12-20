@@ -1,36 +1,39 @@
 "use client";
 
 import React from "react";
-import type { LabChallengeConfig } from "@/data/schema/interactive-items";
-import type { EquivalenceLabConfig } from "@/data/schema/equivalence-lab";
-import { EqvCloserCard } from "./EqvCloserCard";
-import { EqvRemainderCard } from "./EqvRemainderCard";
-import { EqvVillage3DCard } from "./EqvVillage3DCard";
+import type { LabChallengeConfiguration } from "@/data/schema/interactive-items";
+import type { EquivalenceLabConfiguration } from "@/data/schema/equivalence-lab";
+import { EquivalenceCloserCard } from "./EquivalenceCloserCard";
+import { EquivalenceRemainderCard } from "./EquivalenceRemainderCard";
+import { EquivalenceVillage3DCard } from "./EquivalenceVillage3DCard";
 import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
+interface EquivalenceLabsProps {
+  readonly configuration?: EquivalenceLabConfiguration;
+  readonly challenge?: LabChallengeConfiguration;
+}
+
 /** Labs of "Kampung Sekerabat": close a kin relation, sort numbers by remainder, gather the 3D village. */
-export function EquivalenceLabs({
-  config,
-  challenge,
-}: {
-  readonly config?: EquivalenceLabConfig;
-  readonly challenge?: LabChallengeConfig;
-}) {
-  if (!config) return null;
+export function EquivalenceLabs({ configuration, challenge }: EquivalenceLabsProps) {
+  if (!configuration) return null;
 
   const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
-      <EqvCloserCard
-        config={config.closer}
-        houses={config.houses}
-        properties={config.properties}
-        graph={config.graph}
-        classCopy={config.classes}
+      <EquivalenceCloserCard
+        configuration={configuration.closer}
+        houses={configuration.houses}
+        properties={configuration.properties}
+        graph={configuration.graph}
+        classCopy={configuration.classes}
       />
-      <EqvRemainderCard config={config.remainder} />
-      <EqvVillage3DCard config={config.village} houses={config.houses} classCopy={config.classes} />
+      <EquivalenceRemainderCard configuration={configuration.remainder} />
+      <EquivalenceVillage3DCard
+        configuration={configuration.village}
+        houses={configuration.houses}
+        classCopy={configuration.classes}
+      />
       {challengeCard}
     </div>
   );

@@ -7,7 +7,7 @@ import { Islet, Head, Waves, IsletCluster, OneWayLane, RoundTrip } from "./spice
 
 const LONELY_ISLET = {
   reef: { cx: "60", cy: "50", r: "24", stroke: INK.gold, strokeWidth: "1.4", strokeDasharray: "3 3" },
-  islet: { x: 60, y: 52, r: 13 },
+  islet: { x: 60, y: 52, radius: 13 },
   tower: { d: "M56 46 V24 h8 V46", stroke: INK.soft, strokeWidth: "1.5", fill: washOf(INK.soft, 10) },
   lantern: { d: "M54 24 L60 17 L66 24 Z", stroke: INK.primary, strokeWidth: "1.5", fill: washOf(INK.primary, 30) },
   light: { d: "M68 20 l10 -4 M68 23 l11 1", stroke: INK.gold, strokeWidth: "1.4" },
@@ -34,16 +34,18 @@ const PAIR_BOARD = {
 
 function PairBoard() {
   const lit = ["1-1", "1-2", "1-3", "2-3"];
-  const pairDots = map([1, 2, 3, 4], (r) =>
-    map([1, 2, 3, 4], (c) => {
-      const isOn = includes(lit, `${r}-${c}`);
+  const createPairDot = (row: number) => {
+    const renderColumn = (column: number) => {
+      const isOn = includes(lit, `${row}-${column}`);
       const dotStroke = isOn ? INK.primary : INK.soft;
       const dotFill = isOn ? INK.primary : "none";
-      const pairDotKey = `${r}-${c}`;
-      const pairDot = { cx: 36 + c * 9.6, cy: 8 + r * 9.6 };
+      const pairDotKey = `${row}-${column}`;
+      const pairDot = { cx: 36 + column * 9.6, cy: 8 + row * 9.6 };
       return <circle key={pairDotKey} {...pairDot} {...PAIR_BOARD.pairDot} stroke={dotStroke} fill={dotFill} />;
-    }),
-  );
+    };
+    return map([1, 2, 3, 4], renderColumn);
+  };
+  const pairDots = map([1, 2, 3, 4], createPairDot);
   return (
     <>
       <rect {...PAIR_BOARD.board} />
@@ -58,8 +60,13 @@ const MAP_SCROLL = {
   chart: { x: "22", y: "18", width: "76", height: "46", rx: "2", stroke: INK.soft, strokeWidth: "1.4", fill: washOf(INK.gold, 12) },
   rollers: { d: "M20 14 V68 M100 14 V68", stroke: INK.gold, strokeWidth: "3.2", strokeLinecap: "round" },
   routes: { d: "M43 34 H54 M42 37 L56 51 M60 39 V48 M35 30 C30 20 46 20 41 30", stroke: INK.primary, strokeWidth: "1.4" },
-  routeHead: { d: "M52 32 L55 34 L52 36", color: INK.primary },
+  routeHead: { path: "M52 32 L55 34 L52 36", color: INK.primary },
 } as const;
+
+const renderPortDot = ([x, y]: number[]) => {
+  const portKey = `${x}-${y}`;
+  return <circle key={portKey} cx={x} cy={y} {...MAP_SCROLL.port} />;
+};
 
 function MapScroll() {
   const portDots = map(
@@ -69,10 +76,7 @@ function MapScroll() {
       [60, 54],
       [82, 34],
     ],
-    ([x, y]) => {
-      const portKey = `${x}-${y}`;
-      return <circle key={portKey} cx={x} cy={y} {...MAP_SCROLL.port} />;
-    },
+    renderPortDot
   );
   return (
     <>
@@ -85,12 +89,19 @@ function MapScroll() {
   );
 }
 
+const whenOne = () => <IsletCluster />;
+const whenTwo = () => <OneWayLane />;
+const whenThree = () => <RoundTrip />;
+const whenFour = () => <LonelyIslet />;
+const whenFive = () => <PairBoard />;
+const otherwiseMapScroll = () => <MapScroll />;
+
 export function SpiceHarborDiagram({ stepNumber }: DiagramStepProps) {
   return match(stepNumber)
-    .with(1, () => <IsletCluster />)
-    .with(2, () => <OneWayLane />)
-    .with(3, () => <RoundTrip />)
-    .with(4, () => <LonelyIslet />)
-    .with(5, () => <PairBoard />)
-    .otherwise(() => <MapScroll />);
+    .with(1, whenOne)
+    .with(2, whenTwo)
+    .with(3, whenThree)
+    .with(4, whenFour)
+    .with(5, whenFive)
+    .otherwise(otherwiseMapScroll);
 }

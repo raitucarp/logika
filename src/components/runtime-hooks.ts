@@ -6,15 +6,17 @@ import { DEFAULT_GAMIFICATION, DEFAULT_THEME_SETTINGS, type ThemeSettings, type 
 import { PROGRESS_ATTRIBUTE, PROGRESS_OFF } from "@/lib/analytics/early-scripts";
 import { useConsent } from "@/lib/analytics/hooks";
 import { loadGamificationSnapshot } from "@/lib/gamification";
-import type { GamificationSnapshot } from "@/store/atoms";
+import type { GamificationSnapshot, ColorMode, PaletteId, FontPresetId } from "@/store/atoms";
 
 const THEME_STORAGE_KEY = "logika-theme-settings-v1";
 const ROOT_FONT_SIZES: Record<TextScaleId, string> = { normal: "16px", nyaman: "17.5px", besar: "19px" };
-const TOAST_DURATION_MS = 4200;
+const TOAST_DURATION_MILLISECONDS = 4200;
+
+type SetThemeFunction = (theme: ThemeSettings) => void;
 
 /** Restores the reader's saved appearance once, on the first visit of the session. */
-export function useStoredTheme(setTheme: (theme: ThemeSettings) => void) {
-  useEffect(() => {
+export function useStoredTheme(setTheme: SetThemeFunction) {
+  const restoreStoredTheme = () => {
     try {
       const storedJson = localStorage.getItem(THEME_STORAGE_KEY);
       if (!storedJson) return;
@@ -23,17 +25,22 @@ export function useStoredTheme(setTheme: (theme: ThemeSettings) => void) {
     } catch {
       // A broken or blocked store leaves the default appearance.
     }
-  }, [setTheme]);
+  };
+  useEffect(restoreStoredTheme, [setTheme]);
 }
 
 /** Puts the appearance on the document (mode, palette, font, text size) and saves it for the next visit. */
 export function useThemeOnDocument(theme: ThemeSettings) {
-  useEffect(() => {
+  const applyThemeToDocument = () => {
     const { documentElement: root } = document;
     const { mode, palette, font, textScale } = theme;
     const isDark = mode === "dark";
     const documentAttributes = { "data-mode": mode, "data-palette": palette, "data-font": font };
-    forEach(documentAttributes, (attributeValue, attributeName) => root.setAttribute(attributeName, attributeValue));
+    const setAttributeForUseThemeOnDocument = (
+      attributeValue: ColorMode | PaletteId | FontPresetId,
+      attributeName: string
+    ) => root.setAttribute(attributeName, attributeValue);
+    forEach(documentAttributes, setAttributeForUseThemeOnDocument);
     root.classList.toggle("dark", isDark);
     root.style.fontSize = ROOT_FONT_SIZES[textScale];
 
@@ -42,16 +49,19 @@ export function useThemeOnDocument(theme: ThemeSettings) {
     } catch {
       // A blocked store only means the choice is not remembered.
     }
-  }, [theme]);
+  };
+  useEffect(applyThemeToDocument, [theme]);
 }
+
+type SetGamificationFunction = (snapshot: GamificationSnapshot) => void;
 
 /**
  * Loads the learner's progress from the browser database. While the visitor does not allow it to be kept, the page
  * shows none of it: what was saved earlier stays where it is and comes back when they allow it again.
  */
-export function useLoadedGamification(setGamification: (snapshot: GamificationSnapshot) => void) {
+export function useLoadedGamification(setGamification: SetGamificationFunction) {
   const isProgressOff = useConsent() === "denied";
-  useEffect(() => {
+  const loadProgress = () => {
     const { documentElement: root } = document;
     if (isProgressOff) {
       root.setAttribute(PROGRESS_ATTRIBUTE, PROGRESS_OFF);
@@ -67,32 +77,40 @@ export function useLoadedGamification(setGamification: (snapshot: GamificationSn
     return () => {
       loading.isCancelled = true;
     };
-  }, [isProgressOff, setGamification]);
+  };
+  useEffect(loadProgress, [isProgressOff, setGamification]);
 }
+
+const ignoreFailedRegistration = () => {};
+const unregisterWorker = (registration: ServiceWorkerRegistration) => registration.unregister();
+const removeOldWorkers = (registrations: readonly ServiceWorkerRegistration[]) =>
+  registrations.forEach(unregisterWorker);
+const registerServiceWorker = () => {
+  const canUseWorkers = "serviceWorker" in navigator;
+  if (!canUseWorkers) return;
+  const { serviceWorker } = navigator;
+  const isBuiltSite = process.env.NODE_ENV === "production";
+  if (isBuiltSite) {
+    serviceWorker.register("/sw.js").catch(ignoreFailedRegistration);
+    return;
+  }
+  serviceWorker.getRegistrations().then(removeOldWorkers);
+};
 
 /**
  * Only a built site gets the service worker: in development a chunk keeps its name while its code changes, so a
  * cached copy would hide edits. A worker left over from an earlier build is removed.
  */
 export function useServiceWorker() {
-  useEffect(() => {
-    const canUseWorkers = "serviceWorker" in navigator;
-    if (!canUseWorkers) return;
-    const { serviceWorker } = navigator;
-    const isBuiltSite = process.env.NODE_ENV === "production";
-    if (isBuiltSite) {
-      serviceWorker.register("/sw.js").catch(() => {});
-      return;
-    }
-    serviceWorker.getRegistrations().then((registrations) => registrations.forEach((registration) => registration.unregister()));
-  }, []);
+  useEffect(registerServiceWorker, []);
 }
 
 /** Clears a toast a few seconds after it appears. */
-export function useToastTimeout(toast: unknown, clearToast: () => void) {
-  useEffect(() => {
+export function useToastTimeout(toast: unknown, clearToast: VoidFunction) {
+  const scheduleToastClear = () => {
     if (!toast) return;
-    const timeoutId = setTimeout(clearToast, TOAST_DURATION_MS);
+    const timeoutId = setTimeout(clearToast, TOAST_DURATION_MILLISECONDS);
     return () => clearTimeout(timeoutId);
-  }, [toast, clearToast]);
+  };
+  useEffect(scheduleToastClear, [toast, clearToast]);
 }

@@ -1,15 +1,15 @@
 import { filter, includes, map, range } from "lodash-es";
 import { burst } from "../engine";
-import { floatWord } from "./fx";
+import { floatWord } from "./smoke-effects";
 import { COUNT_IN, judgedBy, shotTarget, SLOW, volleyOver } from "./rules";
 import type { SalvoRound } from "./rounds";
 import { resetVolley } from "./state";
 import { doneText, whyText } from "./text";
-import type { FlowDeps } from "./flow";
+import type { FlowDependencies } from "./flow";
 
 /** What a volley needs from the round flow. */
 export interface VolleyCore {
-  readonly sync: () => void;
+  readonly synchronize: () => void;
   readonly spend: (why: string) => void;
   readonly next: () => void;
 }
@@ -20,77 +20,86 @@ export interface VolleyCore {
  * its beat has passed. A volley with mistakes waits for Ulangi; a clean one
  * is recorded on Kak Ros' board and the next round opens.
  */
-export function createVolley(deps: FlowDeps, core: VolleyCore) {
-  const { stage, tween, spec, labels, ex, scene, state, toaster, alive } = deps;
+export function createVolley(dependencies: FlowDependencies, core: VolleyCore) {
+  const { stage, tween, specification, labels, expanded, scene, state, toaster, alive } = dependencies;
   const { palette } = stage;
-  const { sync, spend } = core;
-  const width = spec.cannons;
-  const start = spec.start ?? 1;
-  const salvo = () => (ex.rounds[state.round] ?? ex.rounds[0]) as SalvoRound;
+  const { synchronize, spend } = core;
+  const width = specification.cannons;
+  const start = specification.start ?? 1;
+  const salvo = () => (expanded.rounds[state.round] ?? expanded.rounds[0]) as SalvoRound;
   const playing = () => state.phase === "hitung" || state.phase === "salvo";
-  const textScale = () => scene.layer.plan?.k ?? 1;
+  const textScale = () => scene.layer.plan?.textScale ?? 1;
 
   const begin = () => {
     if (state.phase !== "siap") return;
     resetVolley(state, width);
     Object.assign(state, { phase: "hitung", beat: -COUNT_IN });
-    sync();
+    synchronize();
   };
 
   const shot = () => {
     if (!playing()) return;
     const salvoRound = salvo();
-    const j = shotTarget(salvoRound.want, state.fired, state.beat);
-    const cannon = j === null ? undefined : scene.layer.cannons[j];
-    if (j === null || !cannon) return;
-    state.fired = map(state.fired, (wasFolded, index) => wasFolded || index === j);
+    const otherIndex = shotTarget(salvoRound.want, state.fired, state.beat);
+    const cannon = otherIndex === null ? undefined : scene.layer.cannons[otherIndex];
+    if (otherIndex === null || !cannon) return;
+    const markAsFired = (wasFolded: boolean, index: number) => wasFolded || index === otherIndex;
+    state.fired = map(state.fired, markAsFired);
     cannon.fire();
-    const { at, dir } = cannon.muzzle();
-    const isGood = salvoRound.want[j];
-    scene.smoke.blow(at, dir, isGood ? palette.paper : palette.inkSoft, isGood ? 2.6 : 1.2);
-    floatWord(stage, at.clone().setY(at.y + 0.5), isGood ? labels.floatFire : labels.floatWrong, isGood ? palette.gold : palette.soga, textScale());
+    const { at, direction } = cannon.muzzle();
+    const isGood = salvoRound.want[otherIndex];
+    scene.smoke.blow(at, direction, isGood ? palette.paper : palette.inkSoft, isGood ? 2.6 : 1.2);
+    floatWord(
+      stage,
+      at.clone().setY(at.y + 0.5),
+      isGood ? labels.floatFire : labels.floatWrong,
+      isGood ? palette.gold : palette.soga,
+      textScale()
+    );
     if (isGood) burst(stage, at, palette.gold, 14);
     else {
       Object.assign(state, { misfires: state.misfires + 1, errors: state.errors + 1 });
       cannon.markBad();
-      spend(whyText(labels, salvoRound, ex.lists, j, start));
+      spend(whyText(labels, salvoRound, expanded.lists, otherIndex, start));
     }
-    sync();
+    synchronize();
   };
 
   /** Cannon j's beat has passed: a cannon that should have fired and did not is a miss. */
-  const judge = (j: number) => {
+  const judge = (index: number) => {
     const salvoRound = salvo();
-    if (!salvoRound.want[j] || state.fired[j]) return;
+    if (!salvoRound.want[index] || state.fired[index]) return;
     Object.assign(state, { misses: state.misses + 1, errors: state.errors + 1 });
-    const cannon = scene.layer.cannons[j];
+    const cannon = scene.layer.cannons[index];
     cannon?.markBad();
     if (cannon) floatWord(stage, cannon.muzzle().at.setY(1.4), labels.floatMiss, palette.soga, textScale());
-    spend(whyText(labels, salvoRound, ex.lists, j, start));
+    spend(whyText(labels, salvoRound, expanded.lists, index, start));
   };
 
   const endVolley = async () => {
     if (state.errors > 0) {
       state.phase = "siap";
       toaster.later(labels.retry, "info");
-      return sync();
+      return synchronize();
     }
     Object.assign(state, { isSolved: true, phase: "jeda" });
-    sync();
-    toaster.say(doneText(labels, salvo(), ex.lists), "good");
+    synchronize();
+    toaster.say(doneText(labels, salvo(), expanded.lists), "good");
     await tween.wait(1.6);
     if (alive() && state.phase === "jeda") core.next();
   };
 
   const tickBeat = (deltaSeconds: number) => {
     if (!playing()) return;
-    state.beat += (deltaSeconds * spec.bpm * (state.isSlow ? SLOW : 1)) / 60;
+    state.beat += (deltaSeconds * specification.beatsPerMinute * (state.isSlow ? SLOW : 1)) / 60;
     if (state.phase === "hitung" && state.beat >= 0) state.phase = "salvo";
-    const due = filter(range(width), (index) => !state.judged[index] && judgedBy(index, state.beat));
+    const isOverdueCannon = (index: number) => !state.judged[index] && judgedBy(index, state.beat);
+    const due = filter(range(width), isOverdueCannon);
     if (due.length > 0) {
-      state.judged = map(state.judged, (isV, index) => isV || includes(due, index));
+      const markAsJudged = (isJudged: boolean, index: number) => isJudged || includes(due, index);
+      state.judged = map(state.judged, markAsJudged);
       due.forEach(judge);
-      sync();
+      synchronize();
     }
     if (playing() && volleyOver(width, state.beat)) void endVolley();
   };

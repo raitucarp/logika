@@ -6,12 +6,12 @@
 export type { Labels } from "./labels";
 
 /** A thread from peg x to peg y: the pair ⟨x, y⟩ (a loop when x = y). */
-export type PairSpec = [string, string];
+export type PairSpecification = [string, string];
 
 /** Palette inks a spool may be wound with. */
 export type Ink = "soga" | "ink" | "nila" | "gold" | "sage" | "clay" | "paper";
 
-export interface PegSpec {
+export interface PegSpecification {
   /** Unique key (also the in-world label unless `label` is given), e.g. "a" or "-1". */
   readonly id: string;
   /** In-world label (Unicode), e.g. "−1". */
@@ -20,22 +20,22 @@ export interface PegSpec {
   readonly name?: string;
 }
 
-export interface SpoolSpec {
+export interface SpoolSpecification {
   /** Short name on the rack and in formulas, e.g. "P", "Q", "S", "Id". */
   readonly id: string;
   readonly ink: Ink;
   /** What the spool stands for (hover note), e.g. "kapal pagi". */
   readonly note: string;
-  readonly pairs?: PairSpec[];
+  readonly pairs?: PairSpecification[];
   /** The identity relation Id on the board's pegs (pairs are computed). */
   readonly identity?: boolean;
 }
 
-export interface BoardSpec {
+export interface BoardSpecification {
   /** "ring": pegs around the board (the four jetties); "row": a numbered peg row. */
   readonly layout: "ring" | "row";
-  readonly pegs: PegSpec[];
-  readonly spools: SpoolSpec[];
+  readonly pegs: PegSpecification[];
+  readonly spools: SpoolSpecification[];
 }
 
 /**
@@ -44,14 +44,14 @@ export interface BoardSpec {
  */
 export type ToolCode = string;
 
-export interface TargetSpec {
+export interface TargetSpecification {
   /** The relation the customer wants (a set of threads)... */
-  readonly pairs?: PairSpec[];
+  readonly pairs?: PairSpecification[];
   /** ...or a set of pegs (an application R[A]). */
   readonly set?: string[];
 }
 
-export interface OrderSpec {
+export interface OrderSpecification {
   readonly customer: string;
   /** Short card title. */
   readonly title: string;
@@ -66,7 +66,7 @@ export interface OrderSpec {
   readonly tools: ToolCode[];
   /** "closure": splice powers Rⁿ⁺¹ = Rⁿ | R onto a cloth that keeps their union. */
   readonly mode?: "craft" | "closure";
-  readonly target: TargetSpec;
+  readonly target: TargetSpecification;
   /** Unicode formula of the order (shown on the card when the level gives hints). */
   readonly formula: string;
   /** Shown when a wrong product is delivered. */
@@ -75,9 +75,9 @@ export interface OrderSpec {
   readonly par: number;
 }
 
-export interface Spec {
-  readonly boards: Record<string, BoardSpec>;
-  readonly orders: OrderSpec[];
+export interface Specification {
+  readonly boards: Record<string, BoardSpecification>;
+  readonly orders: OrderSpecification[];
   /** Thread budget: every tool use costs one, every mistake two. */
   readonly threads: number;
   /** Show the formula of every order on its card. */

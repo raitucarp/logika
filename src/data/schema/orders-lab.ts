@@ -46,7 +46,7 @@ export interface OrdersPreset {
   arrows: OrdersArrow[];
 }
 
-export interface OrdersClassifierConfig {
+export interface OrdersClassifierConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -67,7 +67,7 @@ export interface OrdersClassifierConfig {
 /** A finite partial order drawn as a Hasse diagram. */
 export type OrdersPosetSource = { kind: "powerset"; base: string[] } | { kind: "divides"; upTo: number };
 
-export interface OrdersPosetConfig {
+export interface OrdersPosetConfiguration {
   id: string;
   label: string;
   note: string;
@@ -78,12 +78,12 @@ export interface OrdersPosetConfig {
   failsTex: string;
 }
 
-export interface OrdersHasseConfig {
+export interface OrdersHasseConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   posetsLabel: string;
-  posets: OrdersPosetConfig[];
+  posets: OrdersPosetConfiguration[];
   modeLabel: string;
   nonStrictLabel: string;
   strictLabel: string;
@@ -119,7 +119,7 @@ export interface OrdersSanctuary {
   steps: OrdersArrow[];
 }
 
-export interface OrdersTerraceConfig {
+export interface OrdersTerraceConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -137,12 +137,12 @@ export interface OrdersTerraceConfig {
   branchingVerdict: string;
 }
 
-export interface OrdersLabConfig {
+export interface OrdersLabConfiguration {
   stones: OrdersStone[];
   properties: OrdersPropertyCopy[];
   classes: OrdersClassCopy[];
   graph: PropertiesGraphCopy;
-  classifier: OrdersClassifierConfig;
-  hasse: OrdersHasseConfig;
-  terrace: OrdersTerraceConfig;
+  classifier: OrdersClassifierConfiguration;
+  hasse: OrdersHasseConfiguration;
+  terrace: OrdersTerraceConfiguration;
 }

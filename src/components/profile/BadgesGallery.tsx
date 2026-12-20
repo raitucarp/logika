@@ -8,10 +8,13 @@ import { chip, surface, text } from "@/components/ui/recipes";
 import { BADGE_CATEGORIES, BADGE_DEFINITIONS, RARITIES } from "@/lib/gamification";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { BadgeCard, badgeState } from "./BadgeCard";
-import { badgesGallery as s } from "./BadgesGallery.styles";
+import { badgesGallery as badgesGalleryStyles } from "./BadgesGallery.styles";
+import type { BadgeCategory, BadgeDefinition, Rarity, RarityId } from "@/lib/gamification/badge-types";
 
-const { badges: t } = skilltreeCopy;
-const RARITY_RANK = Object.fromEntries(RARITIES.map(({ id }, rarityIndex) => [id, rarityIndex]));
+const { badges: copy } = skilltreeCopy;
+
+const createRarityRank = ({ id }: Rarity, rarityIndex: number): [RarityId, number] => [id, rarityIndex];
+const RARITY_RANK = Object.fromEntries(RARITIES.map(createRarityRank));
 const TOTAL_PER_CATEGORY = countBy(BADGE_DEFINITIONS, "category");
 const STATE_RANK = { earned: 0, open: 1, waiting: 2 } as const;
 
@@ -24,6 +27,8 @@ const CLASS_NAMES = {
 
 type BadgeDefinitionItem = (typeof BADGE_DEFINITIONS)[number];
 
+const toggleEarnedOnlyForToggleEarnedOnly = (wasEarnedOnly: boolean) => !wasEarnedOnly;
+
 /** The gallery's two filters: a category (or all) and whether to show only earned badges. */
 function useBadgeFilters(unlockedBadges: readonly string[]) {
   const [category, setCategory] = useState<string | null>(null);
@@ -35,25 +40,34 @@ function useBadgeFilters(unlockedBadges: readonly string[]) {
   const stateRankOf = (badge: BadgeDefinitionItem) => STATE_RANK[badgeState(badge, isEarned(badge))];
   const rarityRankOf = ({ rarity }: BadgeDefinitionItem) => RARITY_RANK[rarity.id];
   const shownBadges = sortBy(BADGE_DEFINITIONS.filter(isShown), [stateRankOf, rarityRankOf]);
-  const toggleEarnedOnly = () => setEarnedOnly((wasEarnedOnly) => !wasEarnedOnly);
+  const toggleEarnedOnly = () => setEarnedOnly(toggleEarnedOnlyForToggleEarnedOnly);
   return { category, setCategory, isEarnedOnly, toggleEarnedOnly, isEarned, shownBadges };
 }
 
+interface CategoryLeadProps {
+  readonly categoryId: string | null;
+}
+
 /** The chosen category's description, when one is chosen. */
-function CategoryLead({ categoryId }: { readonly categoryId: string | null }) {
-  const chosenCategory = BADGE_CATEGORIES.find(({ id }) => id === categoryId);
+function CategoryLead({ categoryId }: CategoryLeadProps) {
+  const isChosenCategory = ({ id }: BadgeCategory) => id === categoryId;
+  const chosenCategory = BADGE_CATEGORIES.find(isChosenCategory);
   if (!chosenCategory) return null;
-  return <p className={s.categoryLead()}>{chosenCategory.description}</p>;
+  return <p className={badgesGalleryStyles.categoryLead()}>{chosenCategory.description}</p>;
+}
+
+interface GalleryHeaderProps {
+  readonly earnedCount: number;
 }
 
 /** The gallery's name with how many badges are earned, and what badges are for. */
-const GalleryHeader = ({ earnedCount }: { readonly earnedCount: number }) => (
+const GalleryHeader = ({ earnedCount }: GalleryHeaderProps) => (
   <>
-    <div className={s.header()}>
+    <div className={badgesGalleryStyles.header()}>
       <GiTrophyCup className={CLASS_NAMES.headingIcon} />
-      <h2 className={CLASS_NAMES.heading}>{`${t.heading} (${earnedCount}/${BADGE_DEFINITIONS.length})`}</h2>
+      <h2 className={CLASS_NAMES.heading}>{`${copy.heading} (${earnedCount}/${BADGE_DEFINITIONS.length})`}</h2>
     </div>
-    <p className={CLASS_NAMES.lead}>{t.lead}</p>
+    <p className={CLASS_NAMES.lead}>{copy.lead}</p>
   </>
 );
 
@@ -68,7 +82,7 @@ function FilterTabs({ category, setCategory, isEarnedOnly, toggleEarnedOnly, ear
   const earnedPerCategory = countBy(earnedBadges, "category");
   const isShowingAll = category === null;
   const showAll = () => setCategory(null);
-  const categoryTabs = BADGE_CATEGORIES.map(({ id, name }) => {
+  const renderCategoryTab = ({ id, name }: BadgeCategory) => {
     const tabLabel = `${name} ${earnedPerCategory[id] ?? 0}/${TOTAL_PER_CATEGORY[id] ?? 0}`;
     const isChosen = category === id;
     const showCategory = () => setCategory(id);
@@ -77,32 +91,45 @@ function FilterTabs({ category, setCategory, isEarnedOnly, toggleEarnedOnly, ear
         {tabLabel}
       </button>
     );
-  });
+  };
+  const categoryTabs = BADGE_CATEGORIES.map(renderCategoryTab);
   return (
-    <div className={s.tabs()}>
+    <div className={badgesGalleryStyles.tabs()}>
       <button type={BUTTON_TYPE} className={chip({ active: isShowingAll })} onClick={showAll}>
-        {t.all}
+        {copy.all}
       </button>
       {categoryTabs}
-      <button type={BUTTON_TYPE} className={chip({ active: isEarnedOnly })} aria-pressed={isEarnedOnly} onClick={toggleEarnedOnly}>
-        {t.earnedOnly}
+      <button
+        type={BUTTON_TYPE}
+        className={chip({ active: isEarnedOnly })}
+        aria-pressed={isEarnedOnly}
+        onClick={toggleEarnedOnly}
+      >
+        {copy.earnedOnly}
       </button>
     </div>
   );
 }
 
+interface BadgesGalleryProps {
+  readonly unlockedBadges: readonly string[];
+}
+
 /** Every badge across OpenLogic, by category: earned first, then reachable now, then waiting for content. */
-export function BadgesGallery({ unlockedBadges }: { readonly unlockedBadges: readonly string[] }) {
+export function BadgesGallery({ unlockedBadges }: BadgesGalleryProps) {
   const { isEarned, shownBadges, ...filters } = useBadgeFilters(unlockedBadges);
   const earnedBadges = BADGE_DEFINITIONS.filter(isEarned);
-  const badgeCards = shownBadges.map((badge) => <BadgeCard key={badge.id} badge={badge} earned={isEarned(badge)} />);
+  const renderBadgeCard = (badge: BadgeDefinition) => (
+    <BadgeCard key={badge.id} badge={badge} earned={isEarned(badge)} />
+  );
+  const badgeCards = shownBadges.map(renderBadgeCard);
 
   return (
     <div className={CLASS_NAMES.root}>
       <GalleryHeader earnedCount={earnedBadges.length} />
       <FilterTabs {...filters} earnedBadges={earnedBadges} />
       <CategoryLead categoryId={filters.category} />
-      <div className={s.grid()}>{badgeCards}</div>
+      <div className={badgesGalleryStyles.grid()}>{badgeCards}</div>
     </div>
   );
 }

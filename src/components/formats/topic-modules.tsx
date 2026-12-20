@@ -4,7 +4,7 @@ import { SET_TOPIC_MODULES } from "./topic-modules-sets";
 import { RELATION_TOPIC_MODULES } from "./topic-modules-relations";
 import { FUNCTION_TOPIC_MODULES } from "./topic-modules-functions";
 import { SIZE_TOPIC_MODULES } from "./topic-modules-size";
-import { ARITH_TOPIC_MODULES } from "./topic-modules-arith";
+import { ARITHMETIC_TOPIC_MODULES } from "./topic-modules-arithmetic";
 import type { TopicModule } from "./topic-module-types";
 
 export type { TopicModule } from "./topic-module-types";
@@ -19,7 +19,7 @@ export const TOPIC_MODULES: Record<string, TopicModule> = {
   ...RELATION_TOPIC_MODULES,
   ...FUNCTION_TOPIC_MODULES,
   ...SIZE_TOPIC_MODULES,
-  ...ARITH_TOPIC_MODULES,
+  ...ARITHMETIC_TOPIC_MODULES,
 };
 
 export function getTopicModule(slug: string): TopicModule | undefined {

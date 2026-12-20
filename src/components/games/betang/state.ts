@@ -1,6 +1,6 @@
 import { compact } from "lodash-es";
 import type { HudItem } from "../engine";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 
 /** Shared session state (kept when the betang is rebuilt for a turned screen), what the pointer can reach, and the HUD. */
 
@@ -8,15 +8,15 @@ export interface Target {
   readonly tile?: string;
   readonly slot?: number;
   readonly start?: boolean;
-  readonly btn?: string;
-  readonly opt?: number;
+  readonly button?: string;
+  readonly optionIndex?: number;
   readonly chip?: number;
   readonly door?: number;
   readonly stair?: boolean;
 }
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.tile === otherTarget.tile && target.slot === otherTarget.slot && target.start === otherTarget.start && target.btn === otherTarget.btn && target.opt === otherTarget.opt && target.chip === otherTarget.chip && target.door === otherTarget.door && target.stair === otherTarget.stair;
+  !!target && !!otherTarget && target.tile === otherTarget.tile && target.slot === otherTarget.slot && target.start === otherTarget.start && target.button === otherTarget.button && target.optionIndex === otherTarget.optionIndex && target.chip === otherTarget.chip && target.door === otherTarget.door && target.stair === otherTarget.stair;
 
 export type Phase = "edit" | "run" | "ask" | "judge";
 
@@ -42,7 +42,7 @@ export interface SessionState {
   /** Doors called so far in the run (their doors stand open). */
   called: number[];
   /** Question being asked after a good run. */
-  ask: { readonly i: number; readonly options: number[]; readonly answer: number; readonly door: number } | null;
+  ask: { readonly askIndex: number; readonly options: number[]; readonly answer: number; readonly door: number } | null;
   /** The program that passed (asked about). */
   passed: { readonly start: number | "last" | null; readonly tiles: string[] } | null;
   /** Failed runs in this round (the round's hint joins the second one). */
@@ -59,7 +59,7 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export const createState = ({ lamps }: Spec): SessionState => ({
+export const createState = ({ lamps }: Specification): SessionState => ({
   round: 0,
   phase: "edit",
   program: [],
@@ -81,14 +81,14 @@ export const createState = ({ lamps }: Spec): SessionState => ({
   isDone: false,
 });
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
-  const { rounds } = spec;
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
+  const { rounds } = specification;
   const round = rounds[state.round];
   const program = round?.kind === "program" ? round : null;
   return compact([
-    { label: labels.hudLamps, value: `${state.lamps}/${spec.lamps}`, tone: state.lamps <= 1 ? "bad" : "default" },
+    { label: labels.hudLamps, value: `${state.lamps}/${specification.lamps}`, tone: state.lamps <= 1 ? "bad" : "default" },
     { label: labels.hudRound, value: `${Math.min(state.round + 1, rounds.length)}/${rounds.length}` },
-    program ? { label: labels.hudPieces, value: `${state.program.length}/${program.par}`, tone: state.program.length > program.par ? "warn" : "default" } : null,
+    program ? { label: labels.hudPieces, value: `${state.program.length}/${program.fewestTiles}`, tone: state.program.length > program.fewestTiles ? "warn" : "default" } : null,
     program && state.repeats !== null ? { label: labels.hudRepeats, value: String(state.repeats), tone: state.repeats > 0 && !program.repeatsOk ? "warn" : "default" } : null,
   ] satisfies (HudItem | null)[]);
 }

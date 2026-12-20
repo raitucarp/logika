@@ -5,7 +5,7 @@ import type { GamePalette } from "../engine";
 import { sized } from "./signs";
 import { FACE, TEXT } from "./layout";
 import { disposeSprite, hitMaterial, makeObjectToken } from "./tokens";
-import type { ObjectSpec } from "./types";
+import type { ObjectSpecification } from "./types";
 
 /**
  * The box on the packing mat: a low wooden crate holding a small basket and
@@ -45,12 +45,20 @@ interface SpritesState {
   tag: THREE.Sprite | null;
 }
 
+const disposeSpriteNode = (node: THREE.Object3D) => node instanceof THREE.Sprite && disposeSprite(node);
+const discardChild = (child: THREE.Object3D) => {
+  child.removeFromParent();
+  child.traverse(disposeSpriteNode);
+};
+
+type Slot = "label" | "tag";
+
 /**
  * The crate (the layout moves the group onto the mat). On portrait phones the two
  * names in the big basket sit side by side and the written set hangs lower, so
  * the label keeps clear of the gong or the chest behind the crate.
  */
-export function makeCrate(objects: ObjectSpec[], palette: GamePalette, look: Look) {
+export function makeCrate(objects: ObjectSpecification[], palette: GamePalette, look: Look) {
   const { ink, paper, paperDeep } = palette;
   const ui = () => look.ui;
   const flat = () => look.spots.isPortrait;
@@ -63,24 +71,31 @@ export function makeCrate(objects: ObjectSpec[], palette: GamePalette, look: Loo
   const big = basket("big", 0.52, 0.5);
   group.add(floor, small.group, big.group);
   const sprites: SpritesState = { label: null, tag: null };
-  const byId = (id: string) => objects.find((object) => object.id === id);
+  const byId = (id: string) => {
+    const isWantedObject = (object: ObjectSpecification) => object.id === id;
+    return objects.find(isWantedObject);
+  };
 
-  const clear = ({ children }: THREE.Group) =>
-    [...children].forEach((child) => {
-      child.removeFromParent();
-      child.traverse((node) => node instanceof THREE.Sprite && disposeSprite(node));
-    });
+  const clear = ({ children }: THREE.Group) => [...children].forEach(discardChild);
 
   const fillBasket = (content: THREE.Group, ids: string[], spread: number) => {
     clear(content);
-    compact(map(ids, byId)).forEach((obj, index, all) => {
-      const objectToken = makeObjectToken(obj, palette, ui(), 0.85, 0.5 + (flat() ? 0 : index * 0.42 * ui()), fine());
+    const placeObjectToken = (object: ObjectSpecification, index: number, all: ObjectSpecification[]) => {
+      const objectToken = makeObjectToken(
+        object,
+        palette,
+        ui(),
+        0.85,
+        0.5 + (flat() ? 0 : index * 0.42 * ui()),
+        fine()
+      );
       objectToken.group.position.x = all.length > 1 ? (index - 0.5) * spread : 0;
       content.add(objectToken.group);
-    });
+    };
+    compact(map(ids, byId)).forEach(placeObjectToken);
   };
 
-  const sprite = (slot: "label" | "tag", text: string | null, y: number, z: number, bg: string) => {
+  const sprite = (slot: Slot, text: string | null, y: number, z: number, background: string) => {
     const old = sprites[slot];
     if (old) {
       old.removeFromParent();
@@ -89,7 +104,7 @@ export function makeCrate(objects: ObjectSpec[], palette: GamePalette, look: Loo
     sprites[slot] = null;
     if (!text) return;
     const base = slot === "label" ? TEXT.sign : fine();
-    const sprite = sized(makeTextSprite(text, { color: ink, background: bg, border: ink, size: base * ui() }), base);
+    const sprite = sized(makeTextSprite(text, { color: ink, background, border: ink, size: base * ui() }), base);
     sprite.position.set(0, y, z);
     sprite.material.depthTest = false;
     sprite.renderOrder = 9;

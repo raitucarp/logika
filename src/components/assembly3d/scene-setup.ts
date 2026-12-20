@@ -5,7 +5,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { disposeSceneResources } from "@/components/three/dispose-three";
 import { collectRegisteredParts, createPartRegistrar } from "./part-registry";
 import { addShadowFloor, addStudioLights } from "./studio-lights";
-import type { BurstEffect, SharedPBRPack, StageSize } from "./types";
+import type { BurstEffect, SharedSurfacePack, StageSize } from "./types";
 
 const STAGE_HEIGHT = 420;
 const MIN_STAGE_WIDTH = 280;
@@ -21,14 +21,14 @@ function createCamera({ width, height }: StageSize) {
 
 function createRenderer({ width, height }: StageSize) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  const { shadowMap, domElement } = renderer;
+  const { shadowMap, domElement: canvasElement } = renderer;
   renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   shadowMap.enabled = true;
   shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
-  domElement.style.cssText = `width:100%;height:${STAGE_HEIGHT}px;display:block;touch-action:none;`;
+  canvasElement.style.cssText = `width:100%;height:${STAGE_HEIGHT}px;display:block;touch-action:none;`;
   return renderer;
 }
 
@@ -41,8 +41,8 @@ function addRoomReflections(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
   return { pmremGenerator, environmentTexture };
 }
 
-function createControls(camera: THREE.PerspectiveCamera, { domElement }: THREE.WebGLRenderer) {
-  const controls = new OrbitControls(camera, domElement);
+function createControls(camera: THREE.PerspectiveCamera, { domElement: canvasElement }: THREE.WebGLRenderer) {
+  const controls = new OrbitControls(camera, canvasElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;
   controls.minDistance = 4.4;
@@ -52,13 +52,15 @@ function createControls(camera: THREE.PerspectiveCamera, { domElement }: THREE.W
   return controls;
 }
 
+const createVelocity = () => new THREE.Vector3();
+
 /** The gold sparks thrown when a part snaps into its socket. */
 function createBurst(): BurstEffect & { readonly sparks: THREE.Points } {
   const particleCount = BURST_PARTICLES;
   const geometry = new THREE.BufferGeometry();
   const positions = new Float32Array(particleCount * 3);
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  const velocities = times(particleCount, () => new THREE.Vector3());
+  const velocities = times(particleCount, createVelocity);
   const material = new THREE.PointsMaterial({ color: 0xffd56b, size: 0.13, transparent: true, opacity: 0 });
   const sparks = new THREE.Points(geometry, material);
   return { geometry, material, velocities, particleCount, sparks };
@@ -88,9 +90,9 @@ export function createStudioScene(mountElement: HTMLDivElement, checkedRef: Reac
   const registerPart = createPartRegistrar(root, checkedRef);
   const collectParts = () => collectRegisteredParts(root);
 
-  const dispose = (pbr: SharedPBRPack) => {
+  const dispose = (surface: SharedSurfacePack) => {
     controls.dispose();
-    disposeSceneResources(scene, pbr);
+    disposeSceneResources(scene, surface);
     environmentTexture.dispose();
     pmremGenerator.dispose();
     renderer.dispose();

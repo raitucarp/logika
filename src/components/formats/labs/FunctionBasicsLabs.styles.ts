@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the function-basics labs ("Kincir Satu Jawaban"); layout and notes come from `prop`. */
-export const fnb = {
+export const functionBasics = {
   mapSvg: cva("h-auto w-full select-none"),
   node: cva("outline-none", {
     variants: { readOnly: { true: "cursor-default", false: "cursor-pointer" } },
@@ -17,8 +17,8 @@ export const fnb = {
     variants: { ok: { true: "text-secondary", false: "text-primary" } },
     defaultVariants: { ok: false },
   }),
-  argList: cva("space-y-1.5"),
-  argItem: cva("flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-2 text-xs leading-relaxed sm:text-sm", {
+  argumentList: cva("space-y-1.5"),
+  argumentItem: cva("flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-2 text-xs leading-relaxed sm:text-sm", {
     variants: {
       status: {
         one: "border-line bg-canvas text-ink-soft",
@@ -28,7 +28,7 @@ export const fnb = {
     },
     defaultVariants: { status: "one" },
   }),
-  argDot: cva("h-2.5 w-2.5 shrink-0 rounded-full", {
+  argumentDot: cva("h-2.5 w-2.5 shrink-0 rounded-full", {
     variants: { status: { one: "bg-secondary", none: "bg-gold", many: "bg-primary" } },
     defaultVariants: { status: "one" },
   }),
@@ -51,7 +51,7 @@ export const fnb = {
     defaultVariants: { focus: false },
   }),
   strip: cva("flex flex-wrap gap-1.5"),
-  numChip: cva("min-w-8 rounded-lg border px-2 py-1 text-center font-mono-code text-xs font-bold", {
+  numberChip: cva("min-w-8 rounded-lg border px-2 py-1 text-center font-mono-code text-xs font-bold", {
     variants: {
       tone: {
         hit: "border-secondary bg-secondary text-on-accent",

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { get } from "lodash-es";
-import type { PartRegistrar, SharedPBRPack } from "./types";
-import { createLimbotoMats } from "./sculpt-limboto-mats";
+import type { PartRegistrar, SharedSurfacePack } from "./types";
+import { createLimbotoMaterials } from "./sculpt-limboto-materials";
 import { makeFlood, makeGaugePost, makeRibbons } from "./sculpt-limboto-post";
 import { makeBoundHouse } from "./sculpt-limboto-house";
 import { makeKeramba } from "./sculpt-limboto-keramba";
@@ -26,14 +26,14 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, FLOOR + lift
  * whose floor at tanda 2 no flood has reached (an upper bound) → Arfan's keramba with its adding pole,
  * 1/2 + 1/3 = 5/6 → the mirror at tanda nol, which turns the level 1/2 into −1/2 (−α).
  */
-export function buildLimbotoGaugeDiorama(root: THREE.Group, pbr: SharedPBRPack, registerPart: PartRegistrar) {
-  const mats = createLimbotoMats(pbr);
-  buildLake(root, FLOOR, mats);
+export function buildLimbotoGaugeDiorama(root: THREE.Group, surface: SharedSurfacePack, registerPart: PartRegistrar) {
+  const materials = createLimbotoMaterials(surface);
+  buildLake(root, FLOOR, materials);
 
-  registerPart(1, labelFor(1), makeGaugePost(mats), at(0, 0), at(-0.7, 0.4, 0.5), 0.6);
-  registerPart(2, labelFor(2), makeFlood(mats), at(0, 0), at(0.1, 0.9, 1.0), 0.6);
-  registerPart(3, labelFor(3), makeRibbons(mats), at(0, 0), at(0.8, 0.6, 0.6), 0.5);
-  registerPart(4, labelFor(4), makeBoundHouse(mats, new THREE.Vector3(-HOUSE.x, 0, -HOUSE.z)), at(HOUSE.x, HOUSE.z), at(HOUSE.x - 0.6, HOUSE.z - 0.5, 0.6), 0.7);
-  registerPart(5, labelFor(5), makeKeramba(mats), at(KERAMBA.x, KERAMBA.z), at(KERAMBA.x + 0.5, KERAMBA.z + 0.6, 0.6), 0.6);
-  registerPart(6, labelFor(6), makeMirror(mats), at(0, 0), at(0.6, -0.5, 0.8), 0.45);
+  registerPart(1, labelFor(1), makeGaugePost(materials), at(0, 0), at(-0.7, 0.4, 0.5), 0.6);
+  registerPart(2, labelFor(2), makeFlood(materials), at(0, 0), at(0.1, 0.9, 1.0), 0.6);
+  registerPart(3, labelFor(3), makeRibbons(materials), at(0, 0), at(0.8, 0.6, 0.6), 0.5);
+  registerPart(4, labelFor(4), makeBoundHouse(materials, new THREE.Vector3(-HOUSE.x, 0, -HOUSE.z)), at(HOUSE.x, HOUSE.z), at(HOUSE.x - 0.6, HOUSE.z - 0.5, 0.6), 0.7);
+  registerPart(5, labelFor(5), makeKeramba(materials), at(KERAMBA.x, KERAMBA.z), at(KERAMBA.x + 0.5, KERAMBA.z + 0.6, 0.6), 0.6);
+  registerPart(6, labelFor(6), makeMirror(materials), at(0, 0), at(0.6, -0.5, 0.8), 0.45);
 }

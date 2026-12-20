@@ -1,11 +1,19 @@
 import { find, map, max, maxBy, range, uniq } from "lodash-es";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { applyView, isTall, viewFor } from "./frame";
-import { makePlan, MIN_SIZE, SIZE, type Dims, type Plan } from "./plan";
+import { makePlan, MIN_SIZE, SIZE, type Dimensions, type Plan } from "./plan";
 import { totalSlots } from "./slots";
 import { measure } from "./sprites";
 import { fill, plaquesOf, slotTexts } from "./text";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification, Step } from "./types";
+
+interface MeasurePlaqueTextInput {
+  text: string;
+}
+
+interface IsTextLargeEnoughInput {
+  text: number;
+}
 
 /**
  * Picks the arrangement for the canvas: as many slots as fit while the
@@ -14,47 +22,74 @@ import type { Labels, Spec } from "./types";
  * reached. Call `fit()` every frame; it only acts when the canvas size changes.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
+const widest = (texts: string[], size: number) => {
+  const measureText = (text: string) => measure(text, size);
+  return max(map(uniq(texts), measureText)) ?? 0;
+};
 
-function dimsOf(spec: Spec, labels: Labels): Dims {
-  const { islandSign, islandA, islandB, pagePrev, pageNext } = labels;
-  const { a, b, steps } = spec;
-  const isles = [fill(islandSign, { island: islandA, set: a.set }), fill(islandSign, { island: islandB, set: b.set })];
+const measurePlaqueText = ({ text }: MeasurePlaqueTextInput) => measure(text, SIZE.plaque);
+
+function dimensionsOf(specification: Specification, labels: Labels): Dimensions {
+  const { islandSign, firstIsland, secondIsland, pagePrevious, pageNext } = labels;
+  const { first, second, steps } = specification;
+  const isles = [
+    fill(islandSign, { island: firstIsland, set: first.set }),
+    fill(islandSign, { island: secondIsland, set: second.set }),
+  ];
+  const createPlaque = (step: Step) => map(plaquesOf(labels, specification, step), measurePlaqueText);
   return {
-    label: widest(slotTexts(labels, spec), SIZE.label),
+    label: widest(slotTexts(labels, specification), SIZE.label),
     island: widest(isles, SIZE.island),
-    plaques: map(steps, (step) => map(plaquesOf(labels, spec, step), ({ text }) => measure(text, SIZE.plaque))),
-    arrow: widest([pagePrev, pageNext], SIZE.arrow),
+    plaques: map(steps, createPlaque),
+    arrow: widest([pagePrevious, pageNext], SIZE.arrow),
   };
 }
 
+interface Choice {
+  readonly isTall: boolean;
+  readonly visibleSlots: number;
+  readonly isPaged: boolean;
+}
+
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(dims: Dims, choice: { readonly isTall: boolean; readonly w: number; readonly isPaged: boolean }, width: number, height: number, px: number) {
-  const step = (k: number, left: number): { plan: Plan; text: number } => {
-    const plan = makePlan(dims, { ...choice, k });
+function settle(dimensions: Dimensions, choice: Choice, width: number, height: number, pixels: number) {
+  const step = (textScale: number, left: number): { plan: Plan; text: number } => {
+    const plan = makePlan(dimensions, { ...choice, textScale });
     const ppu = viewFor(plan.box, width, height).ppu;
-    const need = (px * 1.5) / (MIN_SIZE * ppu);
-    return left <= 0 || need <= k ? { plan, text: (MIN_SIZE * k * ppu) / 1.5 } : step(Math.max(k, need * 1.04), left - 1);
+    const need = (pixels * 1.5) / (MIN_SIZE * ppu);
+    return left <= 0 || need <= textScale
+      ? { plan, text: (MIN_SIZE * textScale * ppu) / 1.5 }
+      : step(Math.max(textScale, need * 1.04), left - 1);
   };
   return step(1, 8);
 }
 
-export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, place: (plan: Plan) => void) {
-  const seen = { w: 0, h: 0 };
-  const dims = dimsOf(spec, labels);
-  const total = totalSlots(spec);
+type PlaceFunction = (plan: Plan) => void;
+
+export function createLayout(
+  stage: IsometricStage,
+  specification: Specification,
+  labels: Labels,
+  place: PlaceFunction
+) {
+  const seen = { width: 0, height: 0 };
+  const dimensions = dimensionsOf(specification, labels);
+  const total = totalSlots(specification);
   const fit = () => {
-    const { clientWidth: w, clientHeight: h } = stage.canvas;
-    if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1)) return;
-    Object.assign(seen, { w, h });
-    const isCurrentlyTall = isTall(w, h);
-    const px = isCurrentlyTall && w < 500 ? 12 : 14;
+    const { clientWidth: width, clientHeight: height } = stage.canvas;
+    if (width <= 0 || height <= 0 || (Math.abs(width - seen.width) < 1 && Math.abs(height - seen.height) < 1)) return;
+    Object.assign(seen, { width, height });
+    const isCurrentlyTall = isTall(width, height);
+    const pixels = isCurrentlyTall && width < 500 ? 12 : 14;
     const most = Math.min(total, isCurrentlyTall ? 5 : total);
     const windows = uniq([most, ...range(most - 1, Math.min(3, most) - 1, -1)]);
-    const tries = map(windows, (win) => settle(dims, { isTall: isCurrentlyTall, w: win, isPaged: win < total }, w, h, px));
-    const plan = (find(tries, ({ text }) => text >= px - 0.05) ?? maxBy(tries, "text") ?? tries[0]).plan;
+    const createTry = (win: number) =>
+      settle(dimensions, { isTall: isCurrentlyTall, visibleSlots: win, isPaged: win < total }, width, height, pixels);
+    const tries = map(windows, createTry);
+    const isTextLargeEnough = ({ text }: IsTextLargeEnoughInput) => text >= pixels - 0.05;
+    const plan = (find(tries, isTextLargeEnough) ?? maxBy(tries, "text") ?? tries[0]).plan;
     place(plan);
-    applyView(stage, viewFor(plan.box, w, h), w, h);
+    applyView(stage, viewFor(plan.box, width, height), width, height);
   };
   return { fit };
 }

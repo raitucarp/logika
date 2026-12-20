@@ -40,8 +40,8 @@ export function makeStone(id: string, text: string, color: string, palette: Game
   const ring = makeMarker(nila, 0.4);
   ring.visible = false;
   ring.scale.setScalar(plan.grid.body);
-  const b = plan.grid.body;
-  group.add(body, name, ring, hitBox(STONE_HIT.w * b, STONE_HIT.h * b, STONE_HIT.d * b));
+  const otherBody = plan.grid.body;
+  group.add(body, name, ring, hitBox(STONE_HIT.width * otherBody, STONE_HIT.height * otherBody, STONE_HIT.depth * otherBody));
 
   const home = new THREE.Vector3();
   const look = { isHeld: false, tagText: "" };
@@ -63,13 +63,13 @@ export function makeStone(id: string, text: string, color: string, palette: Game
     },
     setTag,
     tick: (deltaSeconds, elapsed) => {
-      const k = 1 - Math.exp(-deltaSeconds * 9);
+      const easing = 1 - Math.exp(-deltaSeconds * 9);
       const lift = look.isHeld ? 0.32 + Math.sin(elapsed * 4) * 0.05 : 0;
-      group.position.x += (home.x - group.position.x) * k;
-      group.position.z += (home.z - group.position.z) * k;
-      group.position.y += (home.y + lift - group.position.y) * k;
+      group.position.x += (home.x - group.position.x) * easing;
+      group.position.z += (home.z - group.position.z) * easing;
+      group.position.y += (home.y + lift - group.position.y) * easing;
       ring.position.y = 0.03 - lift;
-      body.rotation.y = look.isHeld ? Math.sin(elapsed * 2.2) * 0.25 : body.rotation.y * (1 - k);
+      body.rotation.y = look.isHeld ? Math.sin(elapsed * 2.2) * 0.25 : body.rotation.y * (1 - easing);
     },
   };
 }

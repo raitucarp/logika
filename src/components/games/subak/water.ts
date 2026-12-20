@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { map } from "lodash-es";
+import { constant, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { ReachShape } from "./types";
-import type { Tile } from "./rules";
+import type { Tile } from "./board-tiles";
 
 /** Colour + outline polygon per spring, so springs differ by shape as well as hue. */
 export const SPRING_STYLES = [
@@ -19,17 +19,17 @@ export type SpringStyle = (typeof SPRING_STYLES)[number];
 export const styleAt = (index: number): SpringStyle => SPRING_STYLES[index % SPRING_STYLES.length];
 
 const shapeCode = (shape: ReachShape) =>
-  match(shape)
-    .with("diamond", () => 0)
-    .with("square", () => 1)
-    .with("cross", () => 2)
-    .exhaustive();
+  match(shape).with("diamond", constant(0)).with("square", constant(1)).with("cross", constant(2)).exhaustive();
+
+interface Time {
+  readonly value: number;
+}
 
 /**
  * Spreading irrigation water: animated ripples like the engine's water, but
  * clipped tile by tile around the spring so `uRadius` makes it flow outward.
  */
-export function makeFlowMaterial(color: string, shallow: string, origin: Tile, shape: ReachShape, time: { readonly value: number }) {
+export function makeFlowMaterial(color: string, shallow: string, origin: Tile, shape: ReachShape, time: Time) {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -77,29 +77,35 @@ export function makeFlowMaterial(color: string, shallow: string, origin: Tile, s
 
 type TopY = (tile: Tile) => number;
 
+const disposePlaneGeometry = (planeGeometry: THREE.PlaneGeometry) => planeGeometry.dispose();
+
 /** One merged sheet of water quads covering `tiles` (lifted per spring so overlaps layer). */
 export function waterSheet(tiles: Tile[], topY: TopY, lift: number) {
-  const parts = map(tiles, ([x, z]) => {
+  const createWaterQuad = ([x, z]: Tile) => {
     const planeGeometry = new THREE.PlaneGeometry(0.9, 0.9);
     planeGeometry.rotateX(-Math.PI / 2);
     planeGeometry.translate(x, topY([x, z]) + lift, z);
     return planeGeometry;
-  });
+  };
+  const parts = map(tiles, createWaterQuad);
   const merged = parts.length > 0 ? mergeGeometries(parts) : new THREE.BufferGeometry();
-  parts.forEach((planeGeometry) => planeGeometry.dispose());
+  parts.forEach(disposePlaneGeometry);
   return merged;
 }
 
+const disposeRingGeometry = (ringGeometry: THREE.RingGeometry) => ringGeometry.dispose();
+
 /** Merged polygon outlines (circle, square, triangle…) marking a spring's reach. */
 export function reachRings(tiles: Tile[], topY: TopY, style: SpringStyle, radius: number, lift: number) {
-  const parts = map(tiles, ([x, z]) => {
+  const createReachRing = ([x, z]: Tile) => {
     const ringGeometry = new THREE.RingGeometry(Math.max(0.04, radius - 0.055), radius, style.sides, 1, style.turn);
     ringGeometry.rotateX(-Math.PI / 2);
     ringGeometry.translate(x, topY([x, z]) + lift, z);
     return ringGeometry;
-  });
+  };
+  const parts = map(tiles, createReachRing);
   const merged = parts.length > 0 ? mergeGeometries(parts) : new THREE.BufferGeometry();
-  parts.forEach((ringGeometry) => ringGeometry.dispose());
+  parts.forEach(disposeRingGeometry);
   return merged;
 }
 

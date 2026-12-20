@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { match } from "ts-pattern";
-import { zoomAround, type Cam } from "./camera-math";
+import { zoomAround, type Camera } from "./camera-math";
 import type { CameraApi } from "./useMapCamera";
 import { useWheelAndKeys } from "./useWheelAndKeys";
+import { constant } from "lodash-es";
 type Point = { x: number; y: number };
-const DRAG_START_PX = 6;
-const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
-const mid = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+const DRAG_START_PIXELS = 6;
+const distance = (firstPoint: Point, secondPoint: Point) => Math.hypot(firstPoint.x - secondPoint.x, firstPoint.y - secondPoint.y);
+const mid = (firstPoint: Point, secondPoint: Point) => ({ x: (firstPoint.x + secondPoint.x) / 2, y: (firstPoint.y + secondPoint.y) / 2 });
 
 /**
  * Pointer, wheel and keyboard control of the map. A press only becomes a drag after
@@ -19,101 +20,116 @@ const mid = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
 export function usePanZoomGestures(frame: RefObject<HTMLElement | null>, api: CameraApi) {
   const engaged = useRef(false);
   const wheelHint = useWheelAndKeys(frame, api, engaged);
-
-  useEffect(() => {
-    const el = frame.current;
-    if (!el) return;
+  const listenForGestures = () => {
+    const current = frame.current;
+    if (!current) return;
     const pointers = new Map<number, Point>();
     let mode: "idle" | "pending" | "drag" | "pinch" = "idle";
-    let origin: { at: Point; cam: Cam } = { at: { x: 0, y: 0 }, cam: api.cam() };
-    let pinch = { gap: 1, centre: { x: 0, y: 0 }, cam: api.cam() };
+    let origin: { at: Point; camera: Camera } = { at: { x: 0, y: 0 }, camera: api.camera() };
+    let pinch = { gap: 1, centre: { x: 0, y: 0 }, camera: api.camera() };
     let velocity = { x: 0, y: 0 };
-    let last = { x: 0, y: 0, t: 0 };
+    let last = { x: 0, y: 0, age: 0 };
     let dragged = false;
 
-    const local = (e: PointerEvent | WheelEvent | MouseEvent): Point => {
-      const rect = el.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    const local = (event: PointerEvent | WheelEvent | MouseEvent): Point => {
+      const rectangle = current.getBoundingClientRect();
+      return { x: event.clientX - rectangle.left, y: event.clientY - rectangle.top };
     };
     const startDrag = (at: Point) => {
-      origin = { at, cam: api.cam() };
-      last = { ...at, t: performance.now() };
+      origin = { at, camera: api.camera() };
+      last = { ...at, age: performance.now() };
       velocity = { x: 0, y: 0 };
     };
     const startPinch = () => {
-      const [a, b] = [...pointers.values()];
-      pinch = { gap: Math.max(1, dist(a, b)), centre: mid(a, b), cam: api.cam() };
+      const [firstPoint, secondPoint] = [...pointers.values()];
+      pinch = {
+        gap: Math.max(1, distance(firstPoint, secondPoint)),
+        centre: mid(firstPoint, secondPoint),
+        camera: api.camera(),
+      };
     };
 
-    const onDown = (e: PointerEvent) => {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
       // Panels printed over the map (controls, the realm card) are not part of the ground.
-      if ((e.target as HTMLElement).closest("[data-map-ui]")) return;
+      if ((event.target as HTMLElement).closest("[data-map-ui]")) return;
       engaged.current = true;
       api.stop();
-      pointers.set(e.pointerId, local(e));
+      pointers.set(event.pointerId, local(event));
       if (pointers.size === 1) {
         mode = "pending";
         dragged = false;
-        startDrag(local(e));
+        startDrag(local(event));
       } else if (pointers.size === 2) {
         mode = "pinch";
         dragged = true;
         startPinch();
       }
     };
-    const onMove = (e: PointerEvent) => {
-      if (!pointers.has(e.pointerId)) return;
-      const at = local(e);
-      pointers.set(e.pointerId, at);
-      if (mode === "pending" && dist(at, origin.at) > DRAG_START_PX) {
+    const onMove = (event: PointerEvent) => {
+      if (!pointers.has(event.pointerId)) return;
+      const at = local(event);
+      pointers.set(event.pointerId, at);
+      if (mode === "pending" && distance(at, origin.at) > DRAG_START_PIXELS) {
         mode = "drag";
         dragged = true;
-        el.setPointerCapture(e.pointerId);
+        current.setPointerCapture(event.pointerId);
       }
       if (mode === "drag") {
         const now = performance.now();
-        const dt = Math.max(1, now - last.t);
-        velocity = { x: velocity.x * 0.25 + ((at.x - last.x) / dt) * 0.75, y: velocity.y * 0.25 + ((at.y - last.y) / dt) * 0.75 };
-        last = { ...at, t: now };
-        api.jump({ ...origin.cam, x: origin.cam.x + at.x - origin.at.x, y: origin.cam.y + at.y - origin.at.y }, true);
+        const deltaTime = Math.max(1, now - last.age);
+        velocity = {
+          x: velocity.x * 0.25 + ((at.x - last.x) / deltaTime) * 0.75,
+          y: velocity.y * 0.25 + ((at.y - last.y) / deltaTime) * 0.75,
+        };
+        last = { ...at, age: now };
+        api.jump(
+          { ...origin.camera, x: origin.camera.x + at.x - origin.at.x, y: origin.camera.y + at.y - origin.at.y },
+          true
+        );
       } else if (mode === "pinch" && pointers.size >= 2) {
-        const [a, b] = [...pointers.values()];
-        const centre = mid(a, b);
-        const zoomed = zoomAround(pinch.cam, (pinch.cam.k * dist(a, b)) / pinch.gap, pinch.centre.x, pinch.centre.y);
+        const [firstPoint, secondPoint] = [...pointers.values()];
+        const centre = mid(firstPoint, secondPoint);
+        const zoomed = zoomAround(
+          pinch.camera,
+          (pinch.camera.scale * distance(firstPoint, secondPoint)) / pinch.gap,
+          pinch.centre.x,
+          pinch.centre.y
+        );
         api.jump({ ...zoomed, x: zoomed.x + centre.x - pinch.centre.x, y: zoomed.y + centre.y - pinch.centre.y }, true);
       }
     };
-    const onUp = (e: PointerEvent) => {
-      if (!pointers.delete(e.pointerId)) return;
-      const wasMoving = performance.now() - last.t < 70 && Math.hypot(velocity.x, velocity.y) > 0.12;
-      match(mode)
-        .with("drag", () => (wasMoving ? api.glide(velocity.x, velocity.y) : api.settle()))
-        .with("pinch", () => (pointers.size === 1 ? startDrag([...pointers.values()][0]) : api.settle()))
-        .otherwise(() => undefined);
+    const onUp = (event: PointerEvent) => {
+      if (!pointers.delete(event.pointerId)) return;
+      const wasMoving = performance.now() - last.age < 70 && Math.hypot(velocity.x, velocity.y) > 0.12;
+      const whenDrag = () => (wasMoving ? api.glide(velocity.x, velocity.y) : api.settle());
+      const whenPinch = () => (pointers.size === 1 ? startDrag([...pointers.values()][0]) : api.settle());
+      match(mode).with("drag", whenDrag).with("pinch", whenPinch).otherwise(constant(undefined));
       mode = pointers.size === 0 ? "idle" : pointers.size === 1 ? "drag" : "pinch";
     };
     // A drag ends with a click on whatever was under the pointer; swallow it.
-    const onClickCapture = (e: MouseEvent) => {
+    const onClickCapture = (event: MouseEvent) => {
       if (!dragged) return;
-      e.stopPropagation();
-      e.preventDefault();
+      event.stopPropagation();
+      event.preventDefault();
       dragged = false;
     };
 
-    el.addEventListener("pointerdown", onDown);
-    el.addEventListener("pointermove", onMove);
-    el.addEventListener("pointerup", onUp);
-    el.addEventListener("pointercancel", onUp);
-    el.addEventListener("click", onClickCapture, true);
+    current.addEventListener("pointerdown", onDown);
+    current.addEventListener("pointermove", onMove);
+    current.addEventListener("pointerup", onUp);
+    current.addEventListener("pointercancel", onUp);
+    current.addEventListener("click", onClickCapture, true);
     return () => {
-      el.removeEventListener("pointerdown", onDown);
-      el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerup", onUp);
-      el.removeEventListener("pointercancel", onUp);
-      el.removeEventListener("click", onClickCapture, true);
+      current.removeEventListener("pointerdown", onDown);
+      current.removeEventListener("pointermove", onMove);
+      current.removeEventListener("pointerup", onUp);
+      current.removeEventListener("pointercancel", onUp);
+      current.removeEventListener("click", onClickCapture, true);
     };
-  }, [api, engaged, frame]);
+  };
+
+  useEffect(listenForGestures, [api, engaged, frame]);
 
   return { wheelHint };
 }

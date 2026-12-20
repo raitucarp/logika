@@ -1,6 +1,11 @@
 import { match } from "ts-pattern";
 import { fill, wrap } from "./text";
-import type { Labels, TaskSpec } from "./types";
+import type { Labels, TaskSpecification } from "./types";
+import { constant } from "lodash-es";
+
+interface WhenChooseInput {
+  prompt: string[];
+}
 
 /** Wording of the lantern tasks: the papan prompt, the opening toast and the praise. */
 
@@ -22,33 +27,47 @@ export type MissKey =
 
 type Name = (id: string | undefined) => string;
 
-const ofTask = (task: TaskSpec) => ("of" in task ? task.of : undefined);
+const ofTask = (task: TaskSpecification) => ("of" in task ? task.of : undefined);
+
+const whenChoose = ({ prompt }: WhenChooseInput) => prompt;
 
 /** Lines on the papan for the task in hand. */
-export const taskPrompt = (labels: Labels, task: TaskSpec | undefined, name: Name): string[] =>
-  !task
-    ? wrap(labels.tasksDone)
-    : match(task)
-        .with({ kind: "successors" }, () => wrap(fill(labels.taskSuccessors, { x: name(ofTask(task)) })))
-        .with({ kind: "parent" }, () => wrap(fill(labels.taskParent, { x: name(ofTask(task)) })))
-        .with({ kind: "below" }, () => wrap(fill(labels.taskBelow, { x: name(ofTask(task)) })))
-        .with({ kind: "branches" }, () => wrap(labels.taskBranches))
-        .with({ kind: "choose" }, ({ prompt }) => prompt)
-        .exhaustive();
+export const taskPrompt = (labels: Labels, task: TaskSpecification | undefined, name: Name): string[] => {
+  if (!task) return wrap(labels.tasksDone);
+  const promptSuccessors = () => wrap(fill(labels.taskSuccessors, { x: name(ofTask(task)) }));
+  const promptParent = () => wrap(fill(labels.taskParent, { x: name(ofTask(task)) }));
+  const promptBelow = () => wrap(fill(labels.taskBelow, { x: name(ofTask(task)) }));
+  const whenBranches = () => wrap(labels.taskBranches);
+  return match(task)
+    .with({ kind: "successors" }, promptSuccessors)
+    .with({ kind: "parent" }, promptParent)
+    .with({ kind: "below" }, promptBelow)
+    .with({ kind: "branches" }, whenBranches)
+    .with({ kind: "choose" }, whenChoose)
+    .exhaustive();
+};
 
 /** The toast that opens a task (a longer explanation than the papan has room for). */
-export const taskIntro = (labels: Labels, task: TaskSpec, name: Name) =>
-  match(task)
-    .with({ kind: "successors" }, () => fill(labels.introSuccessors, { x: name(ofTask(task)) }))
-    .with({ kind: "parent" }, () => fill(labels.introParent, { x: name(ofTask(task)) }))
-    .with({ kind: "below" }, () => fill(labels.introBelow, { x: name(ofTask(task)) }))
-    .with({ kind: "branches" }, () => labels.introBranches)
-    .with({ kind: "choose" }, () => labels.introChoose)
+export const taskIntro = (labels: Labels, task: TaskSpecification, name: Name) => {
+  const introduceSuccessors = () => fill(labels.introSuccessors, { x: name(ofTask(task)) });
+  const introduceParent = () => fill(labels.introParent, { x: name(ofTask(task)) });
+  const introduceBelow = () => fill(labels.introBelow, { x: name(ofTask(task)) });
+  return match(task)
+    .with({ kind: "successors" }, introduceSuccessors)
+    .with({ kind: "parent" }, introduceParent)
+    .with({ kind: "below" }, introduceBelow)
+    .with({ kind: "branches" }, constant(labels.introBranches))
+    .with({ kind: "choose" }, constant(labels.introChoose))
     .exhaustive();
+};
 
-export const taskOk = (labels: Labels, task: TaskSpec, name: Name) =>
-  match(task)
-    .with({ kind: "successors" }, () => fill(labels.okSuccessors, { x: name(ofTask(task)) }))
-    .with({ kind: "parent" }, () => fill(labels.okParent, { x: name(ofTask(task)) }))
-    .with({ kind: "below" }, () => fill(labels.okBelow, { x: name(ofTask(task)) }))
-    .otherwise(() => labels.okBranch);
+export const taskOk = (labels: Labels, task: TaskSpecification, name: Name) => {
+  const praiseSuccessors = () => fill(labels.okSuccessors, { x: name(ofTask(task)) });
+  const praiseParent = () => fill(labels.okParent, { x: name(ofTask(task)) });
+  const praiseBelow = () => fill(labels.okBelow, { x: name(ofTask(task)) });
+  return match(task)
+    .with({ kind: "successors" }, praiseSuccessors)
+    .with({ kind: "parent" }, praiseParent)
+    .with({ kind: "below" }, praiseBelow)
+    .otherwise(constant(labels.okBranch));
+};

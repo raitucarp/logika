@@ -14,12 +14,24 @@ import {
   nodeStatus,
   topicLevel,
 } from "@/lib/curriculum/mastery";
+import type { PathwayGroup } from "@/data/catalog";
+import type { SectionNode } from "@/data/catalog/types";
 
 const ALL_FORMATS = map(FORMAT_SEQUENCE, "slug");
-const ONE_PER_GROUP = PATHWAY_GROUPS.map(({ slugs }) => slugs[0]);
+
+const readFirstSlug = ({ slugs }: PathwayGroup) => slugs[0];
+const ONE_PER_GROUP = PATHWAY_GROUPS.map(readFirstSlug);
 const SET_SECTIONS = PUBLISHED_SECTIONS["sfr.set"];
-const keysOf = (sectionId: string, formats: readonly string[]) => formats.map((formatSlug) => `${sectionId}:${formatSlug}`);
-const everySetSectionWith = (formats: readonly string[]) => flatMap(SET_SECTIONS, ({ id }) => keysOf(id, formats));
+const keysOf = (sectionId: string, formats: readonly string[]) => {
+  const createFormatKey = (formatSlug: string) => `${sectionId}:${formatSlug}`;
+  return formats.map(createFormatKey);
+};
+const everySetSectionWith = (formats: readonly string[]) => {
+  const readKeys = ({ id }: SectionNode) => keysOf(id, formats);
+  return flatMap(SET_SECTIONS, readKeys);
+};
+
+const createRelationKey = ({ id }: SectionNode) => keysOf(id, ["landing"]);
 
 describe("topic and chapter mastery", () => {
   it("groups completed formats by section", () => {
@@ -53,7 +65,7 @@ describe("topic and chapter mastery", () => {
 
   it("calls studying ahead of the prerequisites a shortcut", () => {
     const relationSections = PUBLISHED_SECTIONS["sfr.rel"];
-    const relationKeys = flatMap(relationSections, ({ id }) => keysOf(id, ["landing"]));
+    const relationKeys = flatMap(relationSections, createRelationKey);
     const { levels } = buildProgress(relationKeys);
     expect(nodeStatus("sfr.rel", levels)).toBe("jalan-pintas");
   });

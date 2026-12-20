@@ -1,18 +1,18 @@
-import React from "react";
 import { flatMap, join, map, range } from "lodash-es";
 import { match } from "ts-pattern";
-import { panText, triangle, walkOf, zigCode, zigPan } from "@/components/formats/labs/zig-math";
+import { zigCode } from "@/components/formats/labs/zig-math";
 import type { DiagramStepProps } from "./diagram-step";
 import { INK, NO_OUTLINE } from "./inks";
-import { SIDE, cx, cy, ZIG, Field, Windmill, Heads, RowRope } from "./salt-pans-parts";
+import { SIDE, centerX, centerY, ZIG, Field, Windmill, Heads, RowRope } from "./salt-pans-parts";
+import type { Pan } from "@/components/formats/labs/zig-math";
+import { Rack } from "./salt-pans-pieces";
 
 const ZIG_CORD_SHAPE = { stroke: INK.gold, strokeWidth: "1.8", strokeLinejoin: "round", fill: "none" } as const;
 
+const createZigzagPoint = ({ row, column }: Pan) => `${centerX(column)},${centerY(row)}`;
+
 function ZigCord() {
-  const zigzagPoints = join(
-    map(ZIG, ({ n, m }) => `${cx(m)},${cy(n)}`),
-    " ",
-  );
+  const zigzagPoints = join(map(ZIG, createZigzagPoint), " ");
   return <polyline points={zigzagPoints} {...ZIG_CORD_SHAPE} />;
 }
 
@@ -22,23 +22,27 @@ const HEAPS_AND_SLATE = {
   codes: { fontSize: "4", fill: INK.gold, stroke: NO_OUTLINE, textAnchor: "middle" },
 } as const;
 
+const renderHeap = (pan: Pan) => {
+  const heapKey = `${pan.row},${pan.column}`;
+  const heapPath = `M${centerX(pan.column) - 4} ${centerY(pan.row) + 3} L${centerX(pan.column)} ${centerY(pan.row) - 3} L${centerX(pan.column) + 4} ${centerY(pan.row) + 3} Z`;
+  return <path key={heapKey} d={heapPath} {...HEAPS_AND_SLATE.heap} />;
+};
+const createSlateCode = (index: number) => {
+  const renderOtherIndex = (otherIndex: number) => {
+    const slateCodeKey = `${index},${otherIndex}`;
+    const slateCode = { x: 89 + otherIndex * 6, y: 46 + index * 6 };
+    return (
+      <text key={slateCodeKey} {...slateCode}>
+        {zigCode({ row: index, column: otherIndex })}
+      </text>
+    );
+  };
+  return map(range(SIDE - index), renderOtherIndex);
+};
+
 function HeapsAndSlate() {
-  const heaps = map(ZIG, (p) => {
-    const heapKey = `${p.n},${p.m}`;
-    const heapPath = `M${cx(p.m) - 4} ${cy(p.n) + 3} L${cx(p.m)} ${cy(p.n) - 3} L${cx(p.m) + 4} ${cy(p.n) + 3} Z`;
-    return <path key={heapKey} d={heapPath} {...HEAPS_AND_SLATE.heap} />;
-  });
-  const slateCodes = flatMap(range(SIDE), (n) =>
-    map(range(SIDE - n), (m) => {
-      const slateCodeKey = `${n},${m}`;
-      const slateCode = { x: 89 + m * 6, y: 46 + n * 6 };
-      return (
-        <text key={slateCodeKey} {...slateCode}>
-          {zigCode({ n, m })}
-        </text>
-      );
-    }),
-  );
+  const heaps = map(ZIG, renderHeap);
+  const slateCodes = flatMap(range(SIDE), createSlateCode);
   return (
     <>
       {heaps}
@@ -48,95 +52,47 @@ function HeapsAndSlate() {
   );
 }
 
-const RACK = {
-  line: { stroke: INK.soft, strokeWidth: "1" },
-  bayLoop: { rx: 5, ry: 4.5, stroke: INK.soft, strokeWidth: "0.9" },
-  rowLabel: { x: 41 },
-  columnLabel: { y: 9 },
-  frame: { x: 44, y: 12, width: 62, height: 62, stroke: INK.soft, strokeWidth: "1.6" },
-  cord: { stroke: INK.gold, strokeWidth: "1.5", fill: "none" },
-  rowHeads: { fontSize: "4.6", fill: INK.strong, stroke: NO_OUTLINE, textAnchor: "end", fontWeight: "bold" },
-  columnHeads: { fontSize: "5", fill: INK.strong, stroke: NO_OUTLINE, textAnchor: "middle", fontWeight: "bold" },
-} as const;
-
-function Rack() {
-  const bay = (r: number, k: number) => ({ x: 46 + k * 15, y: 14 + r * 15 });
-  const cord = walkOf("zigzag", triangle(4));
-  const rackLines = map(range(1, 4), (i) => {
-    const linePath = `M${44 + i * 15.5} 12 V74 M44 ${12 + i * 15.5} H106`;
-    return <path key={i} d={linePath} {...RACK.line} />;
-  });
-  const cordPoints = join(
-    map(cord, ({ n, m }) => `${bay(n, m).x + 6},${bay(n, m).y + 8}`),
-    " ",
-  );
-  const cordLoops = map(cord, (p) => {
-    const bayLoopKey = `${p.n},${p.m}`;
-    const bayLoop = { cx: bay(p.n, p.m).x + 6, cy: bay(p.n, p.m).y + 8 };
-    return <ellipse key={bayLoopKey} {...bayLoop} {...RACK.bayLoop} />;
-  });
-  const rowLabels = map(range(4), (r) => {
-    const rowLabelY = bay(r, 0).y + 9;
-    return (
-      <text key={r} {...RACK.rowLabel} y={rowLabelY}>
-        {panText(zigPan(r))}
-      </text>
-    );
-  });
-  const columnLabels = map(range(4), (k) => {
-    const columnLabelX = bay(0, k).x + 6;
-    return (
-      <text key={k} x={columnLabelX} {...RACK.columnLabel}>
-        {k}
-      </text>
-    );
-  });
-  return (
-    <>
-      <rect {...RACK.frame} />
-      {rackLines}
-      {cordLoops}
-      <polyline points={cordPoints} {...RACK.cord} />
-      <g {...RACK.rowHeads}>{rowLabels}</g>
-      <g {...RACK.columnHeads}>{columnLabels}</g>
-    </>
-  );
-}
+const whenOne = () => (
+  <>
+    <Windmill />
+    <Field />
+  </>
+);
+const whenTwo = () => (
+  <>
+    <Field />
+    <Heads />
+  </>
+);
+const whenThree = () => (
+  <>
+    <Field />
+    <Heads />
+    <RowRope />
+  </>
+);
+const whenFour = () => (
+  <>
+    <Field />
+    <Heads />
+    <ZigCord />
+  </>
+);
+const whenFive = () => (
+  <>
+    <Field />
+    <ZigCord />
+    <HeapsAndSlate />
+  </>
+);
+const otherwiseRack = () => <Rack />;
 
 export function SaltPansDiagram({ stepNumber }: DiagramStepProps) {
   return match(stepNumber)
-    .with(1, () => (
-      <>
-        <Windmill />
-        <Field />
-      </>
-    ))
-    .with(2, () => (
-      <>
-        <Field />
-        <Heads />
-      </>
-    ))
-    .with(3, () => (
-      <>
-        <Field />
-        <Heads />
-        <RowRope />
-      </>
-    ))
-    .with(4, () => (
-      <>
-        <Field />
-        <Heads />
-        <ZigCord />
-      </>
-    ))
-    .with(5, () => (
-      <>
-        <Field />
-        <ZigCord />
-        <HeapsAndSlate />
-      </>
-    ))
-    .otherwise(() => <Rack />);
+    .with(1, whenOne)
+    .with(2, whenTwo)
+    .with(3, whenThree)
+    .with(4, whenFour)
+    .with(5, whenFive)
+    .otherwise(otherwiseRack);
 }

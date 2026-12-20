@@ -8,16 +8,16 @@ import { match } from "ts-pattern";
 import { FORMAT_SEQUENCE, type FormatDefinition } from "@/data/catalog";
 import { BUTTON_TYPE, GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { pill, surface, text } from "@/components/ui/recipes";
-import { cn } from "@/lib/utils";
+import { joinClassNames } from "@/lib/class-names";
 import formatsUiCopy from "@/data/copy/formats-ui.json";
-import { completionBanner as s } from "./CompletionBanner.styles";
+import { completionBanner as completionBannerStyles } from "./CompletionBanner.styles";
 
 const { footnote } = formatsUiCopy;
 const CLAIM_HOVER = { scale: 1.03 };
 const CLAIM_TAP = { scale: 0.96 };
 
-const BANNER_CLASS_NAME = cn(surface({ ambient: true, padding: "lg", className: s.layout() }), GAMIFIED);
-const BADGE_CLASS_NAME = cn(pill({ tone: "gold" }), "gap-1.5");
+const BANNER_CLASS_NAME = joinClassNames(surface({ ambient: true, padding: "lg", className: completionBannerStyles.layout() }), GAMIFIED);
+const BADGE_CLASS_NAME = joinClassNames(pill({ tone: "gold" }), "gap-1.5");
 const DETAIL_CLASS_NAME = text({ leading: "none", className: "mt-1" });
 
 interface CompletionBannerProps {
@@ -35,19 +35,19 @@ interface BannerWording {
 }
 
 /** The banner's words before and after the format is marked done. */
-const bannerWordingOf = (isCompleted: boolean, points: number): BannerWording =>
-  match(isCompleted)
-    .with(true, () => ({
-      heading: footnote.completedHeading,
-      detail: `${footnote.completedDetailPrefix}${points}${footnote.completedDetailSuffix}`,
-      buttonLabel: `${footnote.completedButtonPrefix}${points}${footnote.pointsSuffix}`,
-    }))
-    .with(false, () => ({
-      heading: footnote.pendingHeading,
-      detail: `${footnote.pendingDetailPrefix}${points}${footnote.pendingDetailSuffix}`,
-      buttonLabel: `${footnote.pendingButtonPrefix}${points}${footnote.pointsSuffix}`,
-    }))
-    .exhaustive();
+const bannerWordingOf = (isCompleted: boolean, points: number): BannerWording => {
+  const whenCompleted = () => ({
+    heading: footnote.completedHeading,
+    detail: `${footnote.completedDetailPrefix}${points}${footnote.completedDetailSuffix}`,
+    buttonLabel: `${footnote.completedButtonPrefix}${points}${footnote.pointsSuffix}`,
+  });
+  const whenPending = () => ({
+    heading: footnote.pendingHeading,
+    detail: `${footnote.pendingDetailPrefix}${points}${footnote.pendingDetailSuffix}`,
+    buttonLabel: `${footnote.pendingButtonPrefix}${points}${footnote.pointsSuffix}`,
+  });
+  return match(isCompleted).with(true, whenCompleted).with(false, whenPending).exhaustive();
+};
 
 interface BannerMessageProps {
   readonly badgeLabel: string;
@@ -62,7 +62,7 @@ const BannerMessage = ({ badgeLabel, heading, detail }: BannerMessageProps) => (
       <GiSparkles className={ICON_SIZES.sm} />
       {badgeLabel}
     </span>
-    <h3 className={s.heading()}>{heading}</h3>
+    <h3 className={completionBannerStyles.heading()}>{heading}</h3>
     <p className={DETAIL_CLASS_NAME}>{detail}</p>
   </div>
 );
@@ -71,7 +71,7 @@ type ClaimButtonProps = Pick<CompletionBannerProps, "isCompleted" | "onClaimPoin
 
 /** Marks the format done; once claimed it stays still and cannot be pressed again. */
 function ClaimButton({ isCompleted, onClaimPoints, buttonLabel }: ClaimButtonProps) {
-  const claimClassName = s.claim({ completed: isCompleted });
+  const claimClassName = completionBannerStyles.claim({ completed: isCompleted });
   const claimHover = isCompleted ? undefined : CLAIM_HOVER;
   const claimTap = isCompleted ? undefined : CLAIM_TAP;
   return (

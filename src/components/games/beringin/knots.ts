@@ -4,6 +4,7 @@ import { makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { TEXT } from "./layout";
 import { dropObject, hitBall, label } from "./sprites";
+import { constant } from "lodash-es";
 
 /**
  * A knot of the banyan: a round bud on a collar of bark with its name above.
@@ -20,7 +21,7 @@ export interface KnotView {
   readonly id: string;
   readonly group: THREE.Group;
   readonly setLit: (isOn: boolean) => void;
-  readonly setDim: (isOn: boolean) => void;
+  readonly setDimmed: (isOn: boolean) => void;
   readonly setTag: (text: string | null) => void;
   readonly tick: (deltaSeconds: number, elapsed: number) => void;
 }
@@ -66,9 +67,9 @@ export function makeKnot(
 
   const paint = () => {
     const color = match(look)
-      .when(() => look.isDimmed, () => "#9a948a")
-      .when(() => look.isLit, () => gold)
-      .otherwise(() => sage);
+      .when(constant(look.isDimmed), constant("#9a948a"))
+      .when(constant(look.isLit), constant(gold))
+      .otherwise(constant(sage));
     material.color.set(color);
     material.emissive.set(look.isLit ? gold : "#000000");
     material.emissiveIntensity = look.isLit ? 0.55 : 0;
@@ -93,7 +94,7 @@ export function makeKnot(
       look.isLit = isOn;
       paint();
     },
-    setDim: (isOn) => {
+    setDimmed: (isOn) => {
       look.isDimmed = isOn;
       paint();
     },

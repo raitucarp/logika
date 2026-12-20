@@ -1,42 +1,42 @@
 /** Wording + data for the bespoke labs of the "garis-real" topic (quest "Diagonal Tongkonan Toraja"). */
 
-import type { RlnGapConfig } from "./real-line-lab-gap";
-import type { RlnBenchConfig } from "./real-line-lab-bench";
+import type { RealLineGapConfiguration } from "./real-line-lab-gap";
+import type { RealLineBenchConfiguration } from "./real-line-lab-bench";
 
-export type { RlnGapConfig } from "./real-line-lab-gap";
-export type { RlnBenchConfig, RlnBenchPicks, RlnBenchTags, RlnRuler } from "./real-line-lab-bench";
+export type { RealLineGapConfiguration } from "./real-line-lab-gap";
+export type { RealLineBenchConfiguration, RealLineBenchPicks, RealLineBenchTags, RealLineRuler } from "./real-line-lab-bench";
 
 /** A floor of side m with two panels of side n (Tennenbaum's squares), offered on a chip. */
-export interface RlnFloor {
-  m: number;
-  n: number;
+export interface RealLineFloor {
+  floorSide: number;
+  panelSide: number;
   /** Chip label (inline `$…$` allowed), e.g. `7 dan 5`. */
   label: string;
 }
 
 /** A fraction p/q (q ≥ 1) offered on a chip. */
-export interface RlnFrac {
-  p: number;
-  q: number;
+export interface RealLineFraction {
+  numerator: number;
+  denominator: number;
 }
 
 /** Inclusive range of a slider. */
-export interface RlnRange {
+export interface RealLineRange {
   min: number;
   max: number;
 }
 
 /** Colour key of the square picture (shared by the 2D lab and the 3D bench). */
-export interface RlnLegend {
+export interface RealLineLegend {
   floor: string;
-  panelA: string;
-  panelB: string;
+  firstPanel: string;
+  secondPanel: string;
   overlap: string;
   uncovered: string;
 }
 
 /** Short plain-text tags on the square picture (no `$…$`); slots as in the lab's lines. */
-export interface RlnSquareTags {
+export interface RealLineSquareTags {
   floor: string;
   panel: string;
   overlap: string;
@@ -49,19 +49,19 @@ export interface RlnSquareTags {
  * Slots: `{{m}}`, `{{n}}`, `{{p}}`, `{{q}}`, `{{mm}}` = m², `{{nn2}}` = 2n², `{{pp}}` = p², `{{qq2}}` = 2q²,
  * `{{gap}}` = m² − 2n², `{{flip}}` = 2n² − m², `{{size}}` = |m² − 2n²|, `{{r}}`, `{{rr2}}` = 2r² (r = ⌊m/2⌋).
  */
-export interface RlnSquaresConfig {
+export interface RealLineSquaresConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
-  mLabel: string;
-  nLabel: string;
-  mRange: RlnRange;
+  floorSideLabel: string;
+  panelSideLabel: string;
+  floorSideRange: RealLineRange;
   presetsLabel: string;
-  presets: RlnFloor[];
+  presets: RealLineFloor[];
   stepLabel: string;
   resetLabel: string;
-  legend: RlnLegend;
-  tags: RlnSquareTags;
+  legend: RealLineLegend;
+  tags: RealLineSquareTags;
   /** Area lines. */
   floorLine: string;
   panelsLine: string;
@@ -91,8 +91,8 @@ export interface RlnSquaresConfig {
   gridNote: string;
 }
 
-export interface RealLineLabConfig {
-  squares: RlnSquaresConfig;
-  gap: RlnGapConfig;
-  bench: RlnBenchConfig;
+export interface RealLineLabConfiguration {
+  squares: RealLineSquaresConfiguration;
+  gap: RealLineGapConfiguration;
+  bench: RealLineBenchConfiguration;
 }

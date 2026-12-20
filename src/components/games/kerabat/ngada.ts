@@ -76,13 +76,15 @@ export function makeNgadhu(ink: string, parts: NgadaParts) {
 /** The bhaga: a toy-sized shrine house on four little legs. */
 export function makeBhaga(ink: string, parts: NgadaParts) {
   const group = new THREE.Group();
-  const legs = flatMap([-0.12, 0.12], (x) =>
-    map([-0.1, 0.1], (z) => {
+  const createLegPair = (x: number) => {
+    const createLeg = (z: number) => {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.04), parts.wood);
       leg.position.set(x, 0.11, z);
       return leg;
-    })
-  );
+    };
+    return map([-0.1, 0.1], createLeg);
+  };
+  const legs = flatMap([-0.12, 0.12], createLegPair);
   const box = makeBlock(0.34, 0.2, 0.28, { color: ink, halftone: 0.3 }, 0.02);
   box.position.y = 0.22;
   const roof = roofOf(parts, 0.55, 0.45, 0.36);

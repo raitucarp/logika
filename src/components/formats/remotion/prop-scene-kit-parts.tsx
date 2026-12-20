@@ -8,7 +8,7 @@ export interface SceneArrow {
   readonly x: string;
   readonly y: string;
   /** Drawing progress 0 → 1. */
-  readonly p: number;
+  readonly progress: number;
   readonly tone?: SceneTone;
   readonly isDashed?: boolean;
 }

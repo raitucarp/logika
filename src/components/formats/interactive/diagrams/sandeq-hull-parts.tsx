@@ -7,31 +7,26 @@ const WOOD = washOf(INK.gold, 22);
 export const MAST_X = 66;
 
 /** Height of rung k of the rope ladder on the mast. */
-export const rungY = (k: number) => round(41 - k * 5.6, 2);
+export const rungY = (rungIndex: number) => round(41 - rungIndex * 5.6, 2);
 
 /** Flag i of the row in front of the boat, grouped as on Indah's list: 1–8, 9–11, 12, 13. */
-export const flagX = (i: number) => round(10 + i * 7 + sortedLastIndex([8, 11, 12], i) * 3, 2);
+export const flagX = (index: number) => round(10 + index * 7 + sortedLastIndex([8, 11, 12], index) * 3, 2);
 
-const TXT_LABEL = { fontWeight: "bold", stroke: NO_OUTLINE } as const;
+const TEXT_LABEL = { fontWeight: "bold", stroke: NO_OUTLINE } as const;
 
-export function Txt({
-  x,
-  y,
-  v,
-  color = INK.soft,
-  size = 3.4,
-  anchor = "start",
-}: {
+interface TextProps {
   readonly x: number;
   readonly y: number;
-  readonly v: string;
+  readonly content: string;
   readonly color?: string;
   readonly size?: number;
   readonly anchor?: "start" | "middle";
-}) {
+}
+
+export function Text({ x, y, content, color = INK.soft, size = 3.4, anchor = "start" }: TextProps) {
   return (
-    <text x={x} y={y} textAnchor={anchor} fontSize={size} {...TXT_LABEL} fill={color}>
-      {v}
+    <text x={x} y={y} textAnchor={anchor} fontSize={size} {...TEXT_LABEL} fill={color}>
+      {content}
     </text>
   );
 }
@@ -42,18 +37,20 @@ const TRESTLES = {
   sand: { d: "M2 66 H118", stroke: INK.soft, strokeWidth: "0.8" },
 } as const;
 
+const renderTrestle = (x: number) => {
+  const beamPath = `M${x - 4} 52 H${x + 4}`;
+  const legsPath = `M${x - 2} 52 L${x - 5} 66 M${x + 2} 52 L${x + 5} 66`;
+  return (
+    <g key={x}>
+      <path d={beamPath} {...TRESTLES.beam} />
+      <path d={legsPath} {...TRESTLES.legs} />
+    </g>
+  );
+};
+
 /** Step 1 · the sand and three sawhorse trestles. */
 export function Trestles() {
-  const trestles = map([32, 60, 88], (x) => {
-    const beamPath = `M${x - 4} 52 H${x + 4}`;
-    const legsPath = `M${x - 2} 52 L${x - 5} 66 M${x + 2} 52 L${x + 5} 66`;
-    return (
-      <g key={x}>
-        <path d={beamPath} {...TRESTLES.beam} />
-        <path d={legsPath} {...TRESTLES.legs} />
-      </g>
-    );
-  });
+  const trestles = map([32, 60, 88], renderTrestle);
   return (
     <>
       <path {...TRESTLES.sand} />
@@ -82,12 +79,14 @@ const OUTRIGGERS = {
   float: { d: "M22 60 H98", stroke: INK.gold, strokeWidth: "1.6", strokeLinecap: "round" },
 } as const;
 
+const renderSpar = (x: number) => {
+  const boomPath = `M${x} 44 Q${x} 56 ${x + 3} 60`;
+  return <path key={x} d={boomPath} {...OUTRIGGERS.boom} />;
+};
+
 /** Step 3 · an outrigger float in front of the hull, tied by two curved booms. */
 export function Outriggers() {
-  const spars = map([40, 80], (x) => {
-    const boomPath = `M${x} 44 Q${x} 56 ${x + 3} 60`;
-    return <path key={x} d={boomPath} {...OUTRIGGERS.boom} />;
-  });
+  const spars = map([40, 80], renderSpar);
   return (
     <>
       <path {...OUTRIGGERS.float} />

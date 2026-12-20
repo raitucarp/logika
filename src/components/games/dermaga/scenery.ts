@@ -8,11 +8,12 @@ const DECK = { x0: -0.8, x1: 11.2, z0: 1.2, strips: 5, strip: 0.54 };
 
 const placeInstances = (mesh: THREE.InstancedMesh, positions: [number, number, number][]) => {
   const dummy = new THREE.Object3D();
-  positions.forEach(([x, y, z], index) => {
+  const placeInstance = ([x, y, z]: [number, number, number], index: number) => {
     dummy.position.set(x, y, z);
     dummy.updateMatrix();
     mesh.setMatrixAt(index, dummy.matrix);
-  });
+  };
+  positions.forEach(placeInstance);
   mesh.instanceMatrix.needsUpdate = true;
   return shadowed(mesh);
 };
@@ -29,11 +30,16 @@ function makeDeck(palette: GamePalette) {
   const width = DECK.x1 - DECK.x0;
   const geometry = new THREE.BoxGeometry(width, 0.1, DECK.strip - 0.05);
   const tones = [palette.clay, "#b86c40", "#d08a5a"];
-  times(DECK.strips, (index) => {
-    const plank = shadowed(new THREE.Mesh(geometry, makeRisoMaterial({ color: tones[index % 3], halftone: 0.36 })), false, true);
+  const addPlank = (index: number) => {
+    const plank = shadowed(
+      new THREE.Mesh(geometry, makeRisoMaterial({ color: tones[index % 3], halftone: 0.36 })),
+      false,
+      true
+    );
     plank.position.set(DECK.x0 + width / 2, -0.05, DECK.z0 + DECK.strip * (index + 0.5));
     group.add(plank);
-  });
+  };
+  times(DECK.strips, addPlank);
   const ramp = makeBlock(1.25, 0.08, 1.05, { color: tones[1], halftone: 0.3 }, 0.03);
   ramp.position.set(DECK.x0 - 0.6, -0.12, LANE_Z);
   ramp.rotation.z = 0.12;
@@ -43,7 +49,12 @@ function makeDeck(palette: GamePalette) {
     9
   );
   const front = DECK.z0 + DECK.strip * DECK.strips;
-  placeInstances(posts, times(9, (index) => [DECK.x0 + 0.2 + index * 1.45, -0.6, front - 0.08]));
+  const toPostPosition = (index: number): [number, number, number] => [
+    DECK.x0 + 0.2 + index * 1.45,
+    -0.6,
+    front - 0.08,
+  ];
+  placeInstances(posts, times(9, toPostPosition));
   group.add(ramp, posts);
   return group;
 }
@@ -53,17 +64,27 @@ function makeBelt(palette: GamePalette) {
   const { inkSoft, soga } = palette;
   const group = new THREE.Group();
   const length = LANE_END - LANE_START + 0.5;
-  const railGeo = new THREE.BoxGeometry(length, 0.12, 0.08);
-  [-0.56, 0.56].forEach((dz) => {
-    const rail = shadowed(new THREE.Mesh(railGeo, makeRisoMaterial({ color: inkSoft, halftone: 0.2 })));
-    rail.position.set(LANE_START + length / 2 - 0.25, 0.06, LANE_Z + dz);
+  const railGeometry = new THREE.BoxGeometry(length, 0.12, 0.08);
+  const addRail = (railOffset: number) => {
+    const rail = shadowed(new THREE.Mesh(railGeometry, makeRisoMaterial({ color: inkSoft, halftone: 0.2 })));
+    rail.position.set(LANE_START + length / 2 - 0.25, 0.06, LANE_Z + railOffset);
     group.add(rail);
-  });
-  const rollerGeo = new THREE.CylinderGeometry(0.06, 0.06, 1.04, 10);
-  rollerGeo.rotateX(Math.PI / 2);
+  };
+  [-0.56, 0.56].forEach(addRail);
+  const rollerGeometry = new THREE.CylinderGeometry(0.06, 0.06, 1.04, 10);
+  rollerGeometry.rotateX(Math.PI / 2);
   const count = 16;
-  const rollers = new THREE.InstancedMesh(rollerGeo, makeRisoMaterial({ color: "#9aa3a8", metalness: 0.4, roughness: 0.5 }), count);
-  placeInstances(rollers, times(count, (index) => [LANE_START + (index * length) / count, 0.06, LANE_Z]));
+  const rollers = new THREE.InstancedMesh(
+    rollerGeometry,
+    makeRisoMaterial({ color: "#9aa3a8", metalness: 0.4, roughness: 0.5 }),
+    count
+  );
+  const toRollerPosition = (index: number): [number, number, number] => [
+    LANE_START + (index * length) / count,
+    0.06,
+    LANE_Z,
+  ];
+  placeInstances(rollers, times(count, toRollerPosition));
   // Red paint where the belt ends: crates past it drop into the sea.
   const edge = makeBlock(0.22, 0.02, 1.1, { color: soga, halftone: 0.3 }, 0.02);
   edge.position.set(LANE_END + 0.1, 0, LANE_Z);

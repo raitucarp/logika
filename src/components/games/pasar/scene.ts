@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { flatMap, map, max } from "lodash-es";
 import { makeMarker } from "../engine";
-import type { GamePalette, IsoStage } from "../engine";
+import type { GamePalette, IsometricStage } from "../engine";
 import { buildBoard } from "./board";
 import { makeInspector, makeMerchant, makeRejectPost, makeSpool } from "./fixtures";
 import { screenBox } from "./frame";
@@ -9,7 +9,7 @@ import { createRibbons } from "./ribbons";
 import { buildScenery, PIER } from "./scenery";
 import { ANCHOR_Y, makeStall, type StallView } from "./stall";
 import { arrow, fill } from "./text";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification, StallSpecification, Edge } from "./types";
 
 /**
  * Builds the whole diorama of one level and returns the handles the session
@@ -21,25 +21,25 @@ import type { Labels, Spec } from "./types";
 
 const INKS = ({ soga, nila, gold, sage, clay }: GamePalette) => [soga, nila, gold, sage, clay];
 
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+export function buildScene(stage: IsometricStage, specification: Specification, labels: Labels) {
   const { checkSign, rejectSign, bannedMark } = labels;
-  const { size, contracts } = spec;
+  const { size, contracts } = specification;
   const { palette, root } = stage;
-  const [cols, rows] = size;
+  const [columns, rows] = size;
   const inks = INKS(palette);
-  const colors = new Map(map(spec.stalls, ({ id }, index) => [id, inks[index % inks.length]] as const));
+  const pairStallWithColor = ({ id }: StallSpecification, index: number) => [id, inks[index % inks.length]] as const;
+  const colors = new Map(map(specification.stalls, pairStallWithColor));
   const colorOf = (id: string) => colors.get(id) ?? palette.ink;
 
-  const scenery = buildScenery(spec, palette);
+  const scenery = buildScenery(specification, palette);
   root.add(scenery.group);
-  const stalls = new Map(
-    map(spec.stalls, (stall): [string, StallView] => {
-      const { id } = stall;
-      const view = makeStall(stall, colorOf(id), palette);
-      root.add(view.group);
-      return [id, view];
-    })
-  );
+  const buildStallEntry = (stall: StallSpecification): [string, StallView] => {
+    const { id } = stall;
+    const view = makeStall(stall, colorOf(id), palette);
+    root.add(view.group);
+    return [id, view];
+  };
+  const stalls = new Map(map(specification.stalls, buildStallEntry));
   const pierX = (PIER.x0 + PIER.x1) / 2;
   const board = buildBoard(labels, palette, new THREE.Vector3(pierX, 0.04, PIER.z1 - 0.9));
   const merchant = makeMerchant(palette);
@@ -47,30 +47,41 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
 
   // On the wharf, right of every stall on screen, so the signs never cover a stall.
   const inspector = makeInspector(checkSign, palette);
-  inspector.group.position.set(cols + 0.8, 0.04, -0.5);
+  inspector.group.position.set(columns + 0.8, 0.04, -0.5);
   const most = max(map(contracts, "budget")) ?? 1;
   const spool = makeSpool(most, palette);
-  spool.group.position.set(cols + 1.1, 0.04, rows - 0.6);
+  spool.group.position.set(columns + 1.1, 0.04, rows - 0.6);
   const reject = makeRejectPost(rejectSign, palette);
-  reject.group.position.set(cols + 1.8, 0.04, rows - 1.6);
+  reject.group.position.set(columns + 1.8, 0.04, rows - 1.6);
   const hover = makeMarker(palette.ink, 0.5);
   hover.visible = false;
   root.add(board.group, merchant.group, inspector.group, spool.group, reject.group, hover);
 
   /** Set by the portrait layout, which moves the fixtures clear of the market itself. */
   const mode = { isPortrait: false };
-  const ribbons = createRibbons(root, spec, palette, colorOf, (edge) => fill(bannedMark, { e: arrow(edge) }), () => [
-    ...flatMap([...stalls.values()], ({ blockers }) => blockers()),
-    ...(mode.isPortrait ? [] : [...inspector.blockers(), ...reject.blockers()]),
-  ]);
+  const writeBannedMark = (edge: Edge) => fill(bannedMark, { e: arrow(edge) });
+  const listBlockers = () => {
+    const readStallBlockers = ({ blockers }: StallView) => blockers();
+    return [
+      ...flatMap([...stalls.values()], readStallBlockers),
+      ...(mode.isPortrait ? [] : [...inspector.blockers(), ...reject.blockers()]),
+    ];
+  };
+  const ribbons = createRibbons(root, specification, palette, colorOf, writeBannedMark, listBlockers);
+  const listArcPeaks = ({ at }: StallSpecification) => {
+    const createArcPeak = (stallSpecification: StallSpecification) => {
+      const length = Math.hypot(at[0] - stallSpecification.at[0], at[1] - stallSpecification.at[1]);
+      return new THREE.Vector3(
+        (at[0] + stallSpecification.at[0]) / 2,
+        ANCHOR_Y + 0.5 + length * 0.12,
+        (at[1] + stallSpecification.at[1]) / 2
+      );
+    };
+    return map(specification.stalls, createArcPeak);
+  };
 
   /** Room the highest ribbon arcs need. */
-  const reach = flatMap(spec.stalls, ({ at }) =>
-    map(spec.stalls, (stallSpec) => {
-      const length = Math.hypot(at[0] - stallSpec.at[0], at[1] - stallSpec.at[1]);
-      return new THREE.Vector3((at[0] + stallSpec.at[0]) / 2, ANCHOR_Y + 0.5 + length * 0.12, (at[1] + stallSpec.at[1]) / 2);
-    })
-  );
+  const reach = flatMap(specification.stalls, listArcPeaks);
   const stallGroups = () => map([...stalls.values()], "group");
   /** The stalls with their ribbons and tags, and the room the ribbons may take. */
   const marketBox = () => screenBox([...stallGroups(), ribbons.group], reach);
@@ -78,15 +89,43 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const frameBox = (isPortrait: boolean) =>
     isPortrait
       ? screenBox([...stallGroups(), ribbons.group, board.group, inspector.group, reject.group], reach)
-      : screenBox([scenery.group, ...stallGroups(), ribbons.group, board.group, merchant.group, inspector.group, spool.group, reject.group], reach);
+      : screenBox(
+          [
+            scenery.group,
+            ...stallGroups(),
+            ribbons.group,
+            board.group,
+            merchant.group,
+            inspector.group,
+            spool.group,
+            reject.group,
+          ],
+          reach
+        );
 
   const tick = (deltaSeconds: number, elapsed: number) => {
-    [...stalls.values()].forEach(({ tick }, index) => tick(elapsed, index));
+    const tickStall = ({ tick }: StallView, index: number) => tick(elapsed, index);
+    [...stalls.values()].forEach(tickStall);
     ribbons.tick(deltaSeconds);
     merchant.figure.position.y = Math.max(0, Math.sin(elapsed * 2.2)) * 0.03;
   };
 
-  return { mode, scenery, stalls, board, inspector, spool, merchant, reject, hover, ribbons, colorOf, marketBox, frameBox, tick };
+  return {
+    mode,
+    scenery,
+    stalls,
+    board,
+    inspector,
+    spool,
+    merchant,
+    reject,
+    hover,
+    ribbons,
+    colorOf,
+    marketBox,
+    frameBox,
+    tick,
+  };
 }
 
 export type Scene = ReturnType<typeof buildScene>;

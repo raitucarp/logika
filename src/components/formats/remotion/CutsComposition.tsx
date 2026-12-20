@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
 import { GaugeScene } from "./cut-scene-gauge";
 import { FloodsScene } from "./cut-scene-floods";
-import { OpsScene } from "./cut-scene-ops";
+import { OperationsScene } from "./cut-scene-operations";
 
 const PALETTE: StagePalette = {
   background: "#13191B",
@@ -15,7 +15,7 @@ const PALETTE: StagePalette = {
   elevated: "#1d2a2c",
   caption: "rgba(243,238,226,0.9)",
 };
-const ACTS = [GaugeScene, FloodsScene, OpsScene] as const;
+const ACTS = [GaugeScene, FloodsScene, OperationsScene] as const;
 
 /**
  * Three acts (330 frames) at Lake Limboto: the water line cuts Nenek Hadija's post at √2 and no submerged notch is
@@ -23,5 +23,5 @@ const ACTS = [GaugeScene, FloodsScene, OpsScene] as const;
  * union; cuts add mark by mark, and the post's mirror image in the lake is −α.
  */
 export function CutsComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

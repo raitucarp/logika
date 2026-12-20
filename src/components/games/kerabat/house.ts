@@ -4,7 +4,7 @@ import { EASE, makeBlock, makeRisoMaterial, pickable, shadowed } from "../engine
 import type { GamePalette, Tweener } from "../engine";
 import { at, STREET_YAW, type Layout } from "./layout";
 import { makeBhaga, makeNgadhu, makeParts, makeSao, woeInk } from "./ngada";
-import { hitBox, retext, sign, SIZE, txt } from "./sprites";
+import { hitBox, retext, sign, SIZE, otherText } from "./sprites";
 
 /**
  * A plot of the stone plaza: a paved pad with a numbered stake, and the
@@ -26,12 +26,12 @@ export interface HouseView {
   readonly set: (title: string | null) => void;
 }
 
-function makeStake(n: number, palette: GamePalette, ui: number, tagY: number) {
+function makeStake(plotNumber: number, palette: GamePalette, ui: number, tagY: number) {
   const { ink, paper, inkSoft } = palette;
   const stake = new THREE.Group();
   const post = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.55, 6), makeRisoMaterial({ color: "#8a5a36" })));
   post.position.y = 0.27;
-  const tag = sign(String(n), { color: ink, background: paper, border: inkSoft, size: txt(SIZE.stake, ui) }, 6);
+  const tag = sign(String(plotNumber), { color: ink, background: paper, border: inkSoft, size: otherText(SIZE.stake, ui) }, 6);
   tag.position.y = tagY;
   stake.add(post, tag);
   return stake;
@@ -42,8 +42,8 @@ export function buildHouses(layout: Layout, palette: GamePalette, tween: Tweener
   const { paper } = palette;
   const { plots, plot, stakeY, stakeAt, signAt } = layout;
   const parts = makeParts();
-  const size = txt(SIZE.title, ui);
-  return map(Array.from({ length: plots }), (_, index) => {
+  const size = otherText(SIZE.title, ui);
+  const createBuildHouse = (_: unknown, index: number) => {
     const ink = woeInk(palette, index);
     const group = pickable(new THREE.Group(), { plot: index });
     group.position.copy(plot(index));
@@ -72,7 +72,8 @@ export function buildHouses(layout: Layout, palette: GamePalette, tween: Tweener
 
     const set = (text: string | null) => {
       const isBuilt = text !== null;
-      if (text && text !== seen.title) retext(title, text, { color: paper, background: ink, border: palette.ink, size });
+      if (text && text !== seen.title)
+        retext(title, text, { color: paper, background: ink, border: palette.ink, size });
       seen.title = text ?? "";
       title.visible = isBuilt;
       if (isBuilt === seen.isBuilt) return;
@@ -83,10 +84,12 @@ export function buildHouses(layout: Layout, palette: GamePalette, tween: Tweener
         void to(body.scale, { y: 1 }, 0.45, EASE.outBack);
         return;
       }
-      void to(body.scale, { y: 0.01 }, 0.3, EASE.inOutCubic).then(() => {
+      const setBodyVisible = () => {
         body.visible = seen.isBuilt;
-      });
+      };
+      void to(body.scale, { y: 0.01 }, 0.3, EASE.inOutCubic).then(setBodyVisible);
     };
     return { plot: index, group, body, title, set };
-  });
+  };
+  return map(Array.from({ length: plots }), createBuildHouse);
 }

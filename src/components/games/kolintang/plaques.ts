@@ -21,34 +21,34 @@ interface ShownState {
   look: PlaqueLook;
 }
 
-function makePlaque(m: number, plan: Plan, palette: GamePalette) {
-  const { colX, plaqueZ, plaqueW, pd } = plan;
-  const group = pickable(new THREE.Group(), { plaque: m });
-  group.position.set(colX, 0, plaqueZ(m));
-  const base = makeBlock(plaqueW, 0.1, pd * 0.72, { color: WOOD, halftone: 0.35 }, 0.05);
-  const top = makeBlock(plaqueW - 0.12, 0.08, pd * 0.6, { color: PLAQUE.plain, halftone: 0.25 }, 0.04);
+function makePlaque(plaqueIndex: number, plan: Plan, palette: GamePalette) {
+  const { columnX, plaqueZ, plaqueWidth, plaqueDepth } = plan;
+  const group = pickable(new THREE.Group(), { plaque: plaqueIndex });
+  group.position.set(columnX, 0, plaqueZ(plaqueIndex));
+  const base = makeBlock(plaqueWidth, 0.1, plaqueDepth * 0.72, { color: WOOD, halftone: 0.35 }, 0.05);
+  const top = makeBlock(plaqueWidth - 0.12, 0.08, plaqueDepth * 0.6, { color: PLAQUE.plain, halftone: 0.25 }, 0.04);
   top.position.y = 0.1;
   const style = { color: palette.ink, size: SIZE.plaque };
   const text = label(" ", style);
   text.position.y = SIGN_Y;
   // A low hit box: a tall one would reach over the plaque behind it on screen.
-  group.add(base, top, text, hitBox(plaqueW + 0.1, 0.22, pd * 0.95));
+  group.add(base, top, text, hitBox(plaqueWidth + 0.1, 0.22, plaqueDepth * 0.95));
   const shown: ShownState = { text: "", look: "plain" };
-  const life = { t: 9, lift: 0 };
+  const life = { age: 9, lift: 0 };
   return {
     group,
-    set: (t: string, look: PlaqueLook) => {
-      group.visible = t !== "";
-      if (t !== shown.text && t !== "") retext(text, t, style);
-      shown.text = t;
+    set: (newText: string, look: PlaqueLook) => {
+      group.visible = newText !== "";
+      if (newText !== shown.text && newText !== "") retext(text, newText, style);
+      shown.text = newText;
       if (look === shown.look) return;
       shown.look = look;
       top.material.color.set(PLAQUE[look]);
     },
-    strike: () => (life.t = 0),
+    strike: () => (life.age = 0),
     tick: (deltaSeconds: number, isHot: boolean) => {
-      life.t += deltaSeconds;
-      const dip = -Math.sin(Math.min(life.t * 9, Math.PI)) * 0.06;
+      life.age += deltaSeconds;
+      const dip = -Math.sin(Math.min(life.age * 9, Math.PI)) * 0.06;
       life.lift += ((isHot ? 0.05 : 0) - life.lift) * (1 - Math.exp(-deltaSeconds * 12));
       top.position.y = 0.1 + dip + life.lift;
     },
@@ -59,14 +59,15 @@ export type Plaque = ReturnType<typeof makePlaque>;
 
 export function makePlaques(count: number, plan: Plan, palette: GamePalette) {
   const { nila, paper, gold } = palette;
-  const { plaqueW, pd, colX, signZ } = plan;
+  const { plaqueWidth, plaqueDepth, columnX, signZ } = plan;
   const group = new THREE.Group();
-  const plaques = map(range(count), (m) => makePlaque(m, plan, palette));
-  const board = makeBlock(plaqueW + 0.2, 0.12, pd * 0.7, { color: nila, halftone: 0.35 }, 0.05);
-  board.position.set(colX, -0.02, signZ);
+  const createPlaque = (index: number) => makePlaque(index, plan, palette);
+  const plaques = map(range(count), createPlaque);
+  const board = makeBlock(plaqueWidth + 0.2, 0.12, plaqueDepth * 0.7, { color: nila, halftone: 0.35 }, 0.05);
+  board.position.set(columnX, -0.02, signZ);
   const signStyle = { color: paper, background: nila, border: gold, size: SIZE.sign };
   const sign = label(" ", signStyle);
-  sign.position.set(colX, SIGN_Y, signZ);
+  sign.position.set(columnX, SIGN_Y, signZ);
   group.add(board, sign, ...map(plaques, "group"));
   const shown = { sign: "" };
   return {

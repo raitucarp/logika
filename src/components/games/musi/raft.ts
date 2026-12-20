@@ -21,14 +21,17 @@ const LOG = "#c8b06a";
 
 function house(roof: string, hasBeams: boolean, palette: GamePalette) {
   const group = new THREE.Group();
-  const logs = [-0.4, 0, 0.4].map((z) => {
-    const geometry = hasBeams ? new THREE.BoxGeometry(DECK.w + 0.1, 0.18, 0.22) : new THREE.CylinderGeometry(0.1, 0.1, DECK.w + 0.1, 10);
+  const createLog = (z: number) => {
+    const geometry = hasBeams
+      ? new THREE.BoxGeometry(DECK.width + 0.1, 0.18, 0.22)
+      : new THREE.CylinderGeometry(0.1, 0.1, DECK.width + 0.1, 10);
     const log = shadowed(new THREE.Mesh(geometry, makeRisoMaterial({ color: hasBeams ? WOOD : LOG, halftone: 0.4 })));
     if (!hasBeams) log.rotation.z = Math.PI / 2;
     log.position.set(0, 0.02, z);
     return log;
-  });
-  const deck = makeBlock(DECK.w, 0.08, DECK.d, { color: WOOD, halftone: 0.35 }, 0.04);
+  };
+  const logs = [-0.4, 0, 0.4].map(createLog);
+  const deck = makeBlock(DECK.width, 0.08, DECK.depth, { color: WOOD, halftone: 0.35 }, 0.04);
   deck.position.y = 0.1;
   const walls = makeBlock(1.0, 0.42, 0.5, { color: palette.paperDeep, halftone: 0.3 }, 0.03);
   walls.position.set(0, 0.2, -0.28);
@@ -41,16 +44,18 @@ function house(roof: string, hasBeams: boolean, palette: GamePalette) {
   return addAll(group, ...logs, deck, walls, top);
 }
 
+type SwapKey = "record" | "side" | "goal";
+
 export function makeBankRow(bank: BankId, plan: Plan, palette: GamePalette) {
   const { soga, nila, ink, paper, inkSoft, gold, sage } = palette;
-  const { zI, zU, labelY, isStacked } = plan;
+  const { ilirZ, uluZ, labelY, isStacked } = plan;
   const tone = bank === "ilir" ? soga : nila;
-  const z = bank === "ilir" ? zI : zU;
+  const z = bank === "ilir" ? ilirZ : uluZ;
   const row = new THREE.Group();
   row.position.set(0, 0, z);
   const raft = pickable(new THREE.Group(), { raft: bank });
   const cargo = makeCargo();
-  addAll(raft, house(tone, bank === "ilir", palette), cargo.group, hitBox(DECK.w + 0.2, 1.1, DECK.d + 0.2));
+  addAll(raft, house(tone, bank === "ilir", palette), cargo.group, hitBox(DECK.width + 0.2, 1.1, DECK.depth + 0.2));
 
   const style = { color: ink, background: paper, border: tone, size: SIZE.label };
   const record = label("·", style);
@@ -64,15 +69,17 @@ export function makeBankRow(bank: BankId, plan: Plan, palette: GamePalette) {
   goal.position.set(plan.goal.x, plan.goal.y, plan.goal.z);
   const post = isStacked ? null : makeBlock(0.18, 0.5, 0.18, { color: WOOD, halftone: 0.4 }, 0.03);
   post?.position.set(plan.goal.x, -0.2, 0);
-  [record, side, goal].forEach(({ scale }) => scale.multiplyScalar(plan.k));
-  [record, side, goal].forEach(({ userData }) => (userData.k = plan.k));
+  const scaleBankLabel = ({ scale }: THREE.Sprite) => scale.multiplyScalar(plan.textScale);
+  [record, side, goal].forEach(scaleBankLabel);
+  const storeTextScale = ({ userData }: THREE.Sprite) => (userData.k = plan.textScale);
+  [record, side, goal].forEach(storeTextScale);
   addAll(row, raft, post, record, side, goal);
 
   const life = { hop: 9, wobble: 9, texts: { record: "", side: "", goal: "" } };
-  const swap = (key: "record" | "side" | "goal", sprite: THREE.Sprite, text: string, opts: typeof style) => {
+  const swap = (key: SwapKey, sprite: THREE.Sprite, text: string, options: typeof style) => {
     if (life.texts[key] === text) return;
     life.texts[key] = text;
-    retext(sprite, text, opts);
+    retext(sprite, text, options);
   };
 
   return {
@@ -85,7 +92,8 @@ export function makeBankRow(bank: BankId, plan: Plan, palette: GamePalette) {
       side.visible = !!text;
       if (text) swap("side", side, text, sideStyle);
     },
-    setGoal: (text: string, isDone: boolean) => swap("goal", goal, text, { ...goalStyle, border: isDone ? sage : gold }),
+    setGoal: (text: string, isDone: boolean) =>
+      swap("goal", goal, text, { ...goalStyle, border: isDone ? sage : gold }),
     hop: () => (life.hop = 0),
     wobble: () => (life.wobble = 0),
     tick: (deltaSeconds: number, elapsed: number) => {
@@ -93,7 +101,10 @@ export function makeBankRow(bank: BankId, plan: Plan, palette: GamePalette) {
       life.wobble += deltaSeconds;
       const hop = life.hop < 0.45 ? Math.sin((life.hop / 0.45) * Math.PI) * 0.18 : 0;
       raft.position.y = Math.sin(elapsed * 1.6) * 0.03 + hop;
-      raft.rotation.z = life.wobble < 0.7 ? Math.sin(life.wobble * 26) * 0.08 * (1 - life.wobble / 0.7) : Math.sin(elapsed * 1.6 + 0.5) * 0.015;
+      raft.rotation.z =
+        life.wobble < 0.7
+          ? Math.sin(life.wobble * 26) * 0.08 * (1 - life.wobble / 0.7)
+          : Math.sin(elapsed * 1.6 + 0.5) * 0.015;
       cargo.tick(deltaSeconds);
     },
   };

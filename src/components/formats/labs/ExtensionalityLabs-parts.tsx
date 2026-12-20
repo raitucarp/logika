@@ -4,7 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { difference } from "lodash-es";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
-import type { ExtLabConfig } from "@/data/topic-schema";
+import type { ExtensionLabConfiguration } from "@/data/topic-schema";
 import { surface } from "@/components/ui/recipes";
 import { lab } from "./lab.styles";
 
@@ -20,32 +20,32 @@ export const EXTENSIONALITY_LABS = {
 
 interface EqualityVerdictProps {
   readonly isEqual: boolean;
-  readonly config: ExtLabConfig;
+  readonly configuration: ExtensionLabConfiguration;
   readonly isFlashing: boolean;
   readonly getName: (id: string) => string;
-  readonly setA: string[];
-  readonly setB: string[];
+  readonly firstSet: string[];
+  readonly secondSet: string[];
 }
 
 /** Whether the two vessels hold the same set, and what differs. */
-export function EqualityVerdict({ isEqual, config, isFlashing, getName, setA, setB }: EqualityVerdictProps) {
-  const onlyInA = difference(setA, setB);
-  const onlyInB = difference(setB, setA);
+export function EqualityVerdict({ isEqual, configuration, isFlashing, getName, firstSet, secondSet }: EqualityVerdictProps) {
+  const onlyInFirst = difference(firstSet, secondSet);
+  const onlyInSecond = difference(secondSet, firstSet);
   const resultIcon = isEqual ? (
     <CheckCircle2 className={lab.resultIcon({ isEqual })} />
   ) : (
     <AlertCircle className={lab.resultIcon({ isEqual })} />
   );
-  const resultMessage = isEqual ? config.equalMessage : config.diffMessage;
-  const onlyInAText = onlyInA.length > 0 ? `${config.onlyInAPrefix} ${onlyInA.map(getName).join(", ")}. ` : null;
-  const onlyInBText = onlyInB.length > 0 ? `${config.onlyInBPrefix} ${onlyInB.map(getName).join(", ")}.` : null;
+  const resultMessage = isEqual ? configuration.equalMessage : configuration.differentMessage;
+  const onlyInFirstText = onlyInFirst.length > 0 ? `${configuration.onlyInFirstPrefix} ${onlyInFirst.map(getName).join(", ")}. ` : null;
+  const onlyInSecondText = onlyInSecond.length > 0 ? `${configuration.onlyInSecondPrefix} ${onlyInSecond.map(getName).join(", ")}.` : null;
   const differenceNote = !isEqual ? (
     <span {...EXTENSIONALITY_LABS.difference}>
-      {onlyInAText}
-      {onlyInBText}
+      {onlyInFirstText}
+      {onlyInSecondText}
     </span>
   ) : null;
-  const duplicateFlash = isFlashing ? <span {...EXTENSIONALITY_LABS.duplicateFlash}>{config.dupFlashMessage}</span> : null;
+  const duplicateFlash = isFlashing ? <span {...EXTENSIONALITY_LABS.duplicateFlash}>{configuration.duplicateFlashMessage}</span> : null;
   return (
     <motion.div {...EXTENSIONALITY_LABS.result} className={lab.resultBanner({ isEqual })}>
       <div {...EXTENSIONALITY_LABS.resultRow}>

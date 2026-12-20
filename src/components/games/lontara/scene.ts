@@ -1,18 +1,20 @@
 import * as THREE from "three";
-import { flatMap, fromPairs, map, times, uniq } from "lodash-es";
+import { constant, flatMap, fromPairs, map, times, uniq } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeMarker } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { makeCard, type Card } from "./card";
 import { makeCord, type Cord } from "./cord";
 import { makeDesk } from "./desk";
-import { SIZE, type Plan } from "./plan";
-import type { RoundInfo } from "./round";
+import { type Plan } from "./plan";
+import { SIZE } from "./plan-sizes";
+import type { RoundInformation } from "./round";
 import { buildScenery } from "./scenery";
 import { makeSign, type Sign } from "./sign";
 import { dropObject, label, scaleText } from "./sprites";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification, RoundSpecification } from "./types";
 import { addAll } from "@/lib/three-add";
+import type { PairCardWithIdResult, PairSignWithCordResult, PairSignWithIdResult, SceneLayer } from "./scene-types";
 
 /**
  * Builds the scribe's house for one level: the scenery, Puang Sitti's desk
@@ -25,99 +27,101 @@ import { addAll } from "@/lib/three-add";
 export const SITE_TURN = Math.PI / 4;
 const PLUM = "#6b3a5a";
 
-interface SceneLayer {
-  plan: Plan | null;
-  info: RoundInfo | null;
-  scenery: ReturnType<typeof buildScenery> | null;
-  rows: THREE.Group;
-  signs: Map<string, Sign>;
-  cards: Map<string, Card>;
-  fCords: Map<string, Cord>;
-  gCords: Map<string, Cord>;
-  dots: THREE.Sprite[];
-}
+const readSigns = ({ signs }: RoundSpecification) => signs;
+const dropSpellingCord = ({ drop }: Cord) => drop();
+const pairSignWithId = (sign: Sign): [string, PairSignWithIdResult] => [sign.id, sign];
+const pairCardWithId = (card: Card): [string, PairCardWithIdResult] => [card.id, card];
 
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+export function buildScene(stage: IsometricStage, specification: Specification, labels: Labels) {
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
   root.add(site);
   const inks = [palette.soga, palette.nila, palette.sage, palette.gold, PLUM, palette.clay, palette.ink];
-  const signInk = fromPairs(map(uniq(flatMap(spec.rounds, ({ signs }) => signs)), (id, index) => [id, inks[index % inks.length]]));
+  const pairSignWithInk = (id: string, index: number): [string, string] => [id, inks[index % inks.length]];
+  const signInk = fromPairs(map(uniq(flatMap(specification.rounds, readSigns)), pairSignWithInk));
   const desk = makeDesk(labels, palette);
   const hover = makeMarker(palette.ink, 0.6);
   hover.visible = false;
   site.add(hover);
-  const dotsOpts = { color: palette.ink, size: SIZE.dots };
+  const dotsOptions = { color: palette.ink, size: SIZE.dots };
 
   const layer: SceneLayer = {
     plan: null,
-    info: null,
+    information: null,
     scenery: null,
     rows: new THREE.Group(),
     signs: new Map<string, Sign>(),
     cards: new Map<string, Card>(),
-    fCords: new Map<string, Cord>(),
-    gCords: new Map<string, Cord>(),
+    spellingCords: new Map<string, Cord>(),
+    dictionaryCords: new Map<string, Cord>(),
     dots: [],
   };
   site.add(layer.rows);
 
-  const signPos = (id: string) => layer.signs.get(id)?.group.position ?? null;
-  const cardPos = (id: string) => layer.cards.get(id)?.group.position ?? null;
+  const signPosition = (id: string) => layer.signs.get(id)?.group.position ?? null;
+  const cardPosition = (id: string) => layer.cards.get(id)?.group.position ?? null;
 
   /** Puts the rows of the letter where the plan wants them. */
   const placeRows = () => {
-    const { plan, info } = layer;
-    if (!plan || !info) return;
-    const { signs, spellings } = info.spec;
-    signs.forEach((id, index) => {
+    const { plan, information } = layer;
+    if (!plan || !information) return;
+    const { signs, spellings } = information.specification;
+    const placeSign = (id: string, index: number) => {
       layer.signs.get(id)?.group.position.copy(plan.sign(index, signs.length));
       layer.signs.get(id)?.tag?.position.set(0, plan.nameY(index), 0);
-    });
-    spellings.forEach((id, index) => {
-      const c = layer.cards.get(id);
-      c?.group.position.copy(plan.card(index, spellings.length));
-      c?.spell.position.set(0, plan.spellY, 0);
-      c?.placeChip(new THREE.Vector3(0, 0.05, plan.entryDz(index)), plan.k);
-    });
-    const ends = info.spec.endless;
-    const [a, b, c2, d] = layer.dots;
+    };
+    signs.forEach(placeSign);
+    const placeSpellingCard = (id: string, index: number) => {
+      const card = layer.cards.get(id);
+      card?.group.position.copy(plan.card(index, spellings.length));
+      card?.spell.position.set(0, plan.spellY, 0);
+      card?.placeChip(new THREE.Vector3(0, 0.05, plan.entryDeltaZ(index)), plan.textScale);
+    };
+    spellings.forEach(placeSpellingCard);
+    const ends = information.specification.endless;
+    const [firstSprite, secondSprite, thirdSprite, fourthSprite] = layer.dots;
     const lastSign = plan.sign(signs.length - 1, signs.length);
     const lastCard = plan.card(spellings.length - 1, spellings.length);
-    a?.position.copy(lastSign).add(new THREE.Vector3(plan.dotsDx, 0.6, 0));
-    b?.position.copy(lastCard).add(new THREE.Vector3(plan.dotsDx, 0.25, 0));
+    firstSprite?.position.copy(lastSign).add(new THREE.Vector3(plan.dotsDeltaX, 0.6, 0));
+    secondSprite?.position.copy(lastCard).add(new THREE.Vector3(plan.dotsDeltaX, 0.25, 0));
     if (ends === "both") {
-      c2?.position.copy(plan.sign(0, signs.length)).add(new THREE.Vector3(-plan.dotsDx, 0.6, 0));
-      d?.position.copy(plan.card(0, spellings.length)).add(new THREE.Vector3(-plan.dotsDx, 0.25, 0));
+      thirdSprite?.position.copy(plan.sign(0, signs.length)).add(new THREE.Vector3(-plan.dotsDeltaX, 0.6, 0));
+      fourthSprite?.position.copy(plan.card(0, spellings.length)).add(new THREE.Vector3(-plan.dotsDeltaX, 0.25, 0));
     }
-    scaleText(layer.rows, plan.k);
-    layer.signs.forEach(({ tile }) => tile.scale.set(plan.glyph, plan.glyph, 1));
+    scaleText(layer.rows, plan.textScale);
+    const setScale = ({ tile }: Sign) => tile.scale.set(plan.glyph, plan.glyph, 1);
+    layer.signs.forEach(setScale);
   };
 
-  const setRound = (info: RoundInfo) => {
-    const { spec, name, glyph } = info;
-    layer.fCords.forEach(({ drop }) => drop());
-    layer.gCords.forEach(({ drop }) => drop());
+  const setRound = (information: RoundInformation) => {
+    const { specification, name, glyph } = information;
+    layer.spellingCords.forEach(dropSpellingCord);
+    layer.dictionaryCords.forEach(dropSpellingCord);
     dropObject(layer.rows);
     const rows = new THREE.Group();
-    const signs = map(spec.signs, (id) => makeSign(id, name(id), glyph(id), signInk[id] ?? palette.soga, palette));
-    const cards = map(spec.spellings, (id) => makeCard(id, name(id), palette.nila, palette));
-    const nDots = match(spec)
-      .when(() => spec.endless === "both", () => 4)
-      .when(() => spec.endless, () => 2)
-      .otherwise(() => 0);
-    const dots = times(nDots, () => label(labels.dotsSign, dotsOpts));
+    const createSign = (id: string) => makeSign(id, name(id), glyph(id), signInk[id] ?? palette.soga, palette);
+    const signs = map(specification.signs, createSign);
+    const createCard = (id: string) => makeCard(id, name(id), palette.nila, palette);
+    const cards = map(specification.spellings, createCard);
+    const dotCount = match(specification)
+      .when(constant(specification.endless === "both"), constant(4))
+      .when(constant(specification.endless), constant(2))
+      .otherwise(constant(0));
+    const createDot = () => label(labels.dotsSign, dotsOptions);
+    const dots = times(dotCount, createDot);
     addAll(rows, ...map(signs, "group"), ...map(cards, "group"), ...dots);
     site.add(rows);
+    const pairSignWithCord = ({ id }: Sign): [string, PairSignWithCordResult] => [id, makeCord(rows, "f")];
+    const pairCardWithCord = ({ id }: Card): [string, PairSignWithCordResult] => [id, makeCord(rows, "g")];
     Object.assign(layer, {
-      info,
+      information,
       rows,
       dots,
-      signs: new Map(map(signs, (sign) => [sign.id, sign])),
-      cards: new Map(map(cards, (card) => [card.id, card])),
-      fCords: new Map(map(signs, ({ id }) => [id, makeCord(rows, "f")])),
-      gCords: new Map(map(cards, ({ id }) => [id, makeCord(rows, "g")])),
+      signs: new Map(map(signs, pairSignWithId)),
+      cards: new Map(map(cards, pairCardWithId)),
+      spellingCords: new Map(map(signs, pairSignWithCord)),
+      dictionaryCords: new Map(map(cards, pairCardWithCord)),
     });
     placeRows();
   };
@@ -136,7 +140,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     desk.tick(deltaSeconds, elapsed);
   };
 
-  return { site, desk, hover, layer, signInk, signPos, cardPos, setRound, place, tick };
+  return { site, desk, hover, layer, signInk, signPosition, cardPosition, setRound, place, tick };
 }
 
 export type Scene = ReturnType<typeof buildScene>;

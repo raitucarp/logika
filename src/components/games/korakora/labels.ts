@@ -7,8 +7,8 @@ export interface Labels {
   readonly hudMistakes: string;
   readonly hudMoves: string;
   readonly hudChain: string;
-  readonly islandA: string;
-  readonly islandB: string;
+  readonly firstIsland: string;
+  readonly secondIsland: string;
   /** "{island} · {set}" on each island's sign. */
   readonly islandSign: string;
   readonly pairText: string;
@@ -19,7 +19,7 @@ export interface Labels {
   readonly farTag: string;
   /** Tag of a boat a rule found no berth for. */
   readonly lostTag: string;
-  readonly pagePrev: string;
+  readonly pagePrevious: string;
   readonly pageNext: string;
   readonly claimPlaque: string;
   /** Verdict plaques: "{a} ≈ {b}" and so on. */
@@ -28,8 +28,8 @@ export interface Labels {
   readonly verdictWhy: Record<Verdict, string>;
   readonly verdictWrong: string;
   readonly chainTrace: string;
-  readonly chainF: string;
-  readonly chainG: string;
+  readonly chainForward: string;
+  readonly chainBackward: string;
   readonly introPlan: string;
   readonly introHand: string;
   readonly introRule: string;
@@ -55,12 +55,12 @@ export interface Labels {
   readonly exploreNote: string;
   readonly triedCard: string;
   readonly countCheck: string;
-  readonly chainBackA: string;
-  readonly chainBackB: string;
-  readonly chainStartA: string;
-  readonly chainStartB: string;
-  readonly chainRightF: string;
-  readonly chainRightG: string;
+  readonly chainBackFirst: string;
+  readonly chainBackSecond: string;
+  readonly chainStartFirst: string;
+  readonly chainStartSecond: string;
+  readonly chainRightForward: string;
+  readonly chainRightBackward: string;
   readonly chainWrong: string;
   readonly chainDone: string;
   readonly floatOk: string;

@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { map, times } from "lodash-es";
 import { makeBlock, makeRisoMaterial, makeTree, makeWaterMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { SALT } from "./pans";
-import type { Plan } from "./plan";
+import { SALT } from "./pan-kit";
+import type { Plan } from "./plan-types";
 import { addAll } from "@/lib/three-add";
 
 /**
@@ -21,44 +21,53 @@ function makeWindPump(palette: GamePalette) {
   const { paper, soga } = palette;
   const group = new THREE.Group();
   const wood = makeRisoMaterial({ color: TIMBER });
-  const legs = map([-1, 1], (s) => {
+  const createLeg = (side: number) => {
     const leg = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 2.1, 6), wood));
-    leg.position.set(s * 0.22, 1.05, 0);
-    leg.rotation.z = s * 0.1;
+    leg.position.set(side * 0.22, 1.05, 0);
+    leg.rotation.z = side * 0.1;
     return leg;
-  });
+  };
+  const legs = map([-1, 1], createLeg);
   const spin = new THREE.Group();
   spin.position.set(0, 2.05, 0.12);
-  const sails = times(6, (index) => {
+  const createSail = (index: number) => {
     const holder = new THREE.Group();
     holder.rotation.z = (index * Math.PI) / 3;
     const sail = makeBlock(0.16, 0.7, 0.03, { color: index % 2 ? paper : soga, halftone: 0.3 }, 0.01);
     sail.position.y = 0.12;
     holder.add(sail);
     return holder;
-  });
+  };
+  const sails = times(6, createSail);
   addAll(spin, ...sails);
   group.add(...legs, spin);
   return { group, spin };
 }
 
+const createSack = (index: number) => {
+  const mesh = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.32, 8), makeRisoMaterial({ color: SALT, halftone: 0.3 }))
+  );
+  mesh.position.set(-0.8 + index * 0.36, 0.16, 0.85);
+  return mesh;
+};
+
 /** The salt warehouse: a long timber shed under a pitched roof. */
 function makeWarehouse(palette: GamePalette) {
   const group = new THREE.Group();
   const walls = makeBlock(2.4, 0.8, 1.2, { color: "#9a6a3c", halftone: 0.35 }, 0.04);
-  const roofMat = makeRisoMaterial({ color: palette.clay, halftone: 0.4 });
-  const roofs = map([-1, 1], (s) => {
-    const mesh = shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 0.78), roofMat));
-    mesh.position.set(0, 1.0, s * 0.31);
-    mesh.rotation.x = s * 0.6;
+  const roofMaterial = makeRisoMaterial({ color: palette.clay, halftone: 0.4 });
+  const createRoof = (side: number) => {
+    const mesh = shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 0.78), roofMaterial));
+    mesh.position.set(0, 1.0, side * 0.31);
+    mesh.rotation.x = side * 0.6;
     return mesh;
-  });
-  const sacks = times(3, (index) => {
-    const mesh = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.32, 8), makeRisoMaterial({ color: SALT, halftone: 0.3 })));
-    mesh.position.set(-0.8 + index * 0.36, 0.16, 0.85);
-    return mesh;
-  });
-  const heap = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.6, 14), makeRisoMaterial({ color: SALT, halftone: 0.2 })));
+  };
+  const roofs = map([-1, 1], createRoof);
+  const sacks = times(3, createSack);
+  const heap = shadowed(
+    new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.6, 14), makeRisoMaterial({ color: SALT, halftone: 0.2 }))
+  );
   heap.position.set(1.0, 0.3, 1.0);
   group.add(walls, ...roofs, ...sacks, heap);
   return group;
@@ -77,6 +86,8 @@ function makeBoat(palette: GamePalette) {
   return group;
 }
 
+const setNoFrame = ({ userData }: THREE.Object3D) => (userData.noFrame = true);
+
 export function buildScenery(plan: Plan, palette: GamePalette) {
   const { nila, water, sage, clay } = palette;
   const group = new THREE.Group();
@@ -92,20 +103,21 @@ export function buildScenery(plan: Plan, palette: GamePalette) {
   shed.position.set(x1 - 1.2, -0.32, z0 - 0.4);
   const boat = makeBoat(palette);
   boat.position.set((x0 + x1) / 2, -0.55, z0 - 2.2);
+  const createTree = ([x, z, height]: number[]) => {
+    const tree = makeTree(sage, clay, height);
+    tree.position.set(x, -0.32, z);
+    return tree;
+  };
   const trees = map(
     [
       [x0 - 0.6, z0 - 1.0, 1.6],
       [x1 + 0.4, z0 + 1.4, 1.4],
       [x0 + 2.4, z0 - 1.3, 1.8],
     ],
-    ([x, z, h]) => {
-      const tree = makeTree(sage, clay, h);
-      tree.position.set(x, -0.32, z);
-      return tree;
-    }
+    createTree
   );
   group.add(ground, sea, pump.group, shed, boat, ...trees);
-  group.traverse(({ userData }) => (userData.noFrame = true));
+  group.traverse(setNoFrame);
 
   const tick = (deltaSeconds: number, elapsed: number) => {
     pump.spin.rotation.z -= deltaSeconds * 0.9;

@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import type { AssemblyVariant, PartRegistrar, SharedPBRPack } from "./types";
+import type { AssemblyVariant, PartRegistrar, SharedSurfacePack } from "./types";
 import { buildSpiceTrayDiorama } from "./diorama-spice-tray";
 import { buildLotusNestDiorama } from "./diorama-lotus-nest";
 import { buildBambooBeadsDiorama } from "./diorama-bamboo-beads";
@@ -7,7 +7,7 @@ import { buildTwinPondsDiorama } from "./diorama-twin-ponds";
 import { buildCoordinateBridgeDiorama } from "./diorama-coordinate-bridge";
 import { buildMirrorVortexDiorama } from "./diorama-mirror-vortex";
 import { buildThreeObjectionsDiorama } from "./diorama-three-objections";
-import { buildWovenMatDiorama } from "./diorama-woven-mat";
+import { buildWovenMaterialDiorama } from "./diorama-woven-rug";
 import { buildSevenBadgesDiorama } from "./diorama-seven-badges";
 import { buildSteppedTerraceDiorama } from "./diorama-stepped-terrace";
 import { buildKinVillageDiorama } from "./diorama-kin-village";
@@ -37,7 +37,7 @@ import { buildSasandoStringsDiorama } from "./diorama-sasando-strings";
 import { buildMusiTwinDiorama } from "./diorama-musi-twin";
 import { buildSandeqHullDiorama } from "./diorama-sandeq-hull";
 
-export type DioramaBuilder = (root: THREE.Group, pbr: SharedPBRPack, registerPart: PartRegistrar) => void;
+export type DioramaBuilder = (root: THREE.Group, surface: SharedSurfacePack, registerPart: PartRegistrar) => void;
 
 /** Which 3D diorama each rakit variant builds. A new variant is one import and one entry here. */
 export const DIORAMA_BUILDERS: Record<AssemblyVariant, DioramaBuilder> = {
@@ -48,7 +48,7 @@ export const DIORAMA_BUILDERS: Record<AssemblyVariant, DioramaBuilder> = {
   "coordinate-bridge": buildCoordinateBridgeDiorama,
   "mirror-vortex": buildMirrorVortexDiorama,
   "three-objections": buildThreeObjectionsDiorama,
-  "woven-mat": buildWovenMatDiorama,
+  "woven-mat": buildWovenMaterialDiorama,
   "seven-badges": buildSevenBadgesDiorama,
   "stepped-terrace": buildSteppedTerraceDiorama,
   "kin-village": buildKinVillageDiorama,

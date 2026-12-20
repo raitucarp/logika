@@ -8,20 +8,27 @@ import { formatPointCount } from "@/lib/gamification/points";
 import type { ColorMode } from "@/store/atoms";
 import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
-import navCopy from "@/data/copy/navigation.json";
+import navigationCopy from "@/data/copy/navigation.json";
 import { SITE_ROUTES } from "@/data/routes";
-import { siteHeader as s } from "../SiteHeader.styles";
+import { siteHeader as siteHeaderStyles } from "../SiteHeader.styles";
+import { constant } from "lodash-es";
 
-const { brand, headerNav, headerActions } = navCopy;
+interface RenderNavigationLinkInput {
+  href: string;
+  label: string;
+  icon: string;
+}
+
+const { brand, headerNav: headerNavigation, headerActions } = navigationCopy;
 const { rankTitlePrefix, pointsUnit, streakUnit } = headerActions;
 
 const HOME_URL = "/";
 const CLASS_NAMES = {
-  mapIcon: s.navIcon({ icon: "map" }),
-  compassIcon: s.navIcon({ icon: "compass" }),
-  stats: s.stats({ className: GAMIFIED }),
-  points: s.stat({ kind: "points" }),
-  streak: s.stat({ kind: "streak" }),
+  mapIcon: siteHeaderStyles.navigationIcon({ icon: "map" }),
+  compassIcon: siteHeaderStyles.navigationIcon({ icon: "compass" }),
+  statistics: siteHeaderStyles.statistics({ className: GAMIFIED }),
+  points: siteHeaderStyles.statistic({ kind: "points" }),
+  streak: siteHeaderStyles.statistic({ kind: "streak" }),
   divider: "opacity-30 hidden sm:inline",
   sunIcon: "h-4 w-4 text-gold",
 } as const;
@@ -34,7 +41,7 @@ const LOGO = {
 } as const;
 
 const LogoMark = () => (
-  <span className={s.logoMark()}>
+  <span className={siteHeaderStyles.logoMark()}>
     <svg {...LOGO.canvas}>
       <circle {...LOGO.leftSet} />
       <circle {...LOGO.rightSet} />
@@ -43,68 +50,78 @@ const LogoMark = () => (
 );
 
 const BrandText = () => (
-  <div className={s.brandText()}>
-    <span className={s.brandName()}>{brand.name}</span>
-    <span className={s.tagline()}>{brand.tagline}</span>
+  <div className={siteHeaderStyles.brandText()}>
+    <span className={siteHeaderStyles.brandName()}>{brand.name}</span>
+    <span className={siteHeaderStyles.tagline()}>{brand.tagline}</span>
   </div>
 );
 
 /** The site's mark and name, linking home. */
 export function BrandLink() {
   return (
-    <AppLink href={HOME_URL} className={s.brand()}>
+    <AppLink href={HOME_URL} className={siteHeaderStyles.brand()}>
       <LogoMark />
       <BrandText />
     </AppLink>
   );
 }
 
-/** The icon a header link carries, if any. */
-const NavIcon = ({ icon }: { readonly icon: string }) =>
-  match(icon)
-    .with("map", () => <GiTreasureMap className={CLASS_NAMES.mapIcon} />)
-    .with("compass", () => <GiCompass className={CLASS_NAMES.compassIcon} />)
-    .otherwise(() => null);
+const whenMap = () => <GiTreasureMap className={CLASS_NAMES.mapIcon} />;
+const whenCompass = () => <GiCompass className={CLASS_NAMES.compassIcon} />;
 
-/** The site's main pages as header links. */
-export function HeaderNavLinks() {
-  const navLinks = headerNav.map(({ href, label, icon }) => (
-    <AppLink key={href} href={href} className={s.navLink()}>
-      <NavIcon icon={icon} />
-      {label}
-    </AppLink>
-  ));
-  return <>{navLinks}</>;
+interface NavigationIconProps {
+  readonly icon: string;
 }
 
-interface HeaderStatsProps {
+/** The icon a header link carries, if any. */
+const NavigationIcon = ({ icon }: NavigationIconProps) =>
+  match(icon).with("map", whenMap).with("compass", whenCompass).otherwise(constant(null));
+
+const renderNavigationLink = ({ href, label, icon }: RenderNavigationLinkInput) => (
+  <AppLink key={href} href={href} className={siteHeaderStyles.navigationLink()}>
+    <NavigationIcon icon={icon} />
+    {label}
+  </AppLink>
+);
+
+/** The site's main pages as header links. */
+export function HeaderNavigationLinks() {
+  const navigationLinks = headerNavigation.map(renderNavigationLink);
+  return <>{navigationLinks}</>;
+}
+
+interface HeaderStatisticsProps {
   readonly rankTitle: string;
   readonly totalXp: number;
   readonly streakDays: number;
 }
 
 /** Points and streak, linking to the profile; the rank shows on hover. */
-export function HeaderStats({ rankTitle, totalXp, streakDays }: HeaderStatsProps) {
+export function HeaderStatistics({ rankTitle, totalXp, streakDays }: HeaderStatisticsProps) {
   const rankHint = `${rankTitlePrefix}${rankTitle}`;
   const pointsLine = `${formatPointCount(totalXp)} ${pointsUnit}`;
   const streakLine = `${streakDays} ${streakUnit}`;
   return (
-    <AppLink href={SITE_ROUTES.profile} className={CLASS_NAMES.stats} title={rankHint}>
+    <AppLink href={SITE_ROUTES.profile} className={CLASS_NAMES.statistics} title={rankHint}>
       <span className={CLASS_NAMES.points}>
-        <GiSparkles className={s.statIcon()} /> {pointsLine}
+        <GiSparkles className={siteHeaderStyles.statisticIcon()} /> {pointsLine}
       </span>
       <span className={CLASS_NAMES.divider}>|</span>
       <span className={CLASS_NAMES.streak}>
-        <GiCampfire className={s.statIcon()} /> {streakLine}
+        <GiCampfire className={siteHeaderStyles.statisticIcon()} /> {streakLine}
       </span>
-      <GiTrophyCup className={s.trophy()} />
+      <GiTrophyCup className={siteHeaderStyles.trophy()} />
     </AppLink>
   );
 }
 
+const whenLight = () => <PiMoonStarsDuotone className={ICON_SIZES.md} />;
+const whenDark = () => <PiSunDuotone className={CLASS_NAMES.sunIcon} />;
+
+interface OtherModeIconProps {
+  readonly mode: ColorMode;
+}
+
 /** The icon of the mode a press would switch to. */
-export const OtherModeIcon = ({ mode }: { readonly mode: ColorMode }) =>
-  match(mode)
-    .with("light", () => <PiMoonStarsDuotone className={ICON_SIZES.md} />)
-    .with("dark", () => <PiSunDuotone className={CLASS_NAMES.sunIcon} />)
-    .exhaustive();
+export const OtherModeIcon = ({ mode }: OtherModeIconProps) =>
+  match(mode).with("light", whenLight).with("dark", whenDark).exhaustive();

@@ -5,7 +5,7 @@
  * every beat from `value` on, the square beats, the multiples of `value`. Functions (strike counts):
  * n, 2n, n², the constant `value`, n + `value`.
  */
-export type DgnRowRule =
+export type DiagonalRowRule =
   | "all"
   | "none"
   | "even"
@@ -21,12 +21,12 @@ export type DgnRowRule =
   | "shift";
 
 /** One row of the list: a set Z_k or a function f_k. */
-export interface DgnRow {
+export interface DiagonalRow {
   /** Inline name, e.g. `$Z_1$`. */
   label: string;
   /** Inline description, e.g. `$\\{1, 2, 3, \\dots\\}$` or `$f_2(n) = 2n$`. */
   tex: string;
-  rule: DgnRowRule;
+  rule: DiagonalRowRule;
   /** For `list`: the members. */
   members?: number[];
   /** For `from`, `multiples`, `constant`, `shift`. */
@@ -34,10 +34,10 @@ export interface DgnRow {
 }
 
 /** ℘(ℤ⁺) as in the proof, ℘(ℕ) (counting from 0, first problem), functions ℤ⁺ → ℤ⁺ (second problem). */
-export type DgnSetsModeId = "posInt" | "nat" | "fun";
+export type DiagonalSetsModeId = "posInt" | "nat" | "fun";
 
-export interface DgnSetsMode {
-  id: DgnSetsModeId;
+export interface DiagonalSetsMode {
+  id: DiagonalSetsModeId;
   /** Tab label (may hold inline `$…$`). */
   label: string;
   /** What this variant is about (may hold inline `$…$`). */
@@ -49,8 +49,8 @@ export interface DgnSetsMode {
   /** The first number (1 for ℤ⁺, 0 for ℕ). Row k sits opposite column k. */
   start: number;
   /** How many columns (beats) the array shows. */
-  cols: number;
-  rows: DgnRow[];
+  columns: number;
+  rows: DiagonalRow[];
   /** Sets: slots `{{n}}`, `{{row}}`, `{{set}}` (the row's description): n is in its row, so n stays out of the new set. */
   inStep?: string;
   /** Sets: slots `{{n}}`, `{{row}}`, `{{set}}`: n is not in its row, so n goes into the new set. */
@@ -69,11 +69,11 @@ export interface DgnSetsMode {
   differValue?: string;
 }
 
-export interface DgnSetsConfig {
+export interface DiagonalSetsConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
-  modes: DgnSetsMode[];
+  modes: DiagonalSetsMode[];
   askLabel: string;
   askAllLabel: string;
   resetLabel: string;

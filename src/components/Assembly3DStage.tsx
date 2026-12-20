@@ -7,7 +7,7 @@ import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js
 import type { AssemblyPart3D } from "@/data/topic-schema";
 import assembly3dCopy from "@/data/copy/assembly3d.json";
 import type { AssemblyVariant } from "./assembly3d/types";
-import { createSharedPBRPack } from "./assembly3d/pbr-ceramic-water";
+import { createSharedSurfacePack } from "./assembly3d/surface-ceramic-water";
 import { createStudioScene } from "./assembly3d/scene-setup";
 import { DIORAMA_BUILDERS } from "./assembly3d/diorama-registry";
 import { attachAssemblyController } from "./assembly3d/raycast-controller";
@@ -33,9 +33,10 @@ const NO_CHECKED_STEPS: number[] = [];
 /** A ref that always holds the newest value, for the long-lived scene to read. */
 function useLatestRef<Value>(value: Value) {
   const valueRef = useRef(value);
-  useEffect(() => {
+  const setValueRefCurrent = () => {
     valueRef.current = value;
-  }, [value]);
+  };
+  useEffect(setValueRefCurrent, [value]);
   return valueRef;
 }
 
@@ -68,8 +69,7 @@ export function Assembly3DStage({
   const onToggleRef = useLatestRef(onToggleStep);
   const parts3dRef = useLatestRef(parts3d);
   const autoSpinRef = useLatestRef(isAutoSpinning);
-
-  useEffect(() => {
+  const buildAssemblyStudio = () => {
     const { current: mountElement } = mountRef;
     if (!mountElement) return;
 
@@ -77,10 +77,10 @@ export function Assembly3DStage({
     const { camera, controls, root, registerPart, collectParts } = studio;
     cameraRef.current = camera;
     controlsRef.current = controls;
-    const pbr = createSharedPBRPack();
+    const surface = createSharedSurfacePack();
 
     const buildDiorama = DIORAMA_BUILDERS[variant];
-    buildDiorama(root, pbr, registerPart);
+    buildDiorama(root, surface, registerPart);
 
     const labelOverrides = parts3dRef.current ?? [];
     const parts = collectParts().map(withTopicLabel(labelOverrides));
@@ -89,7 +89,7 @@ export function Assembly3DStage({
       mountElement,
       ...studio,
       parts,
-      pbr,
+      surface,
       checkedRef,
       onToggleRef,
       autoSpinRef,
@@ -100,11 +100,13 @@ export function Assembly3DStage({
 
     return () => {
       detachController();
-      studio.dispose(pbr);
+      studio.dispose(surface);
     };
-    // The scene is built once per diorama; everything else reaches it through refs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [variant]);
+  };
+
+  // The scene is built once per diorama; everything else reaches it through refs.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(buildAssemblyStudio, [variant]);
 
   const resetCamera = () => {
     trackActivity("camera_reset");

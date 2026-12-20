@@ -5,7 +5,17 @@ import { match } from "ts-pattern";
 import gamesCopy from "@/data/copy/games.json";
 import type { GameLevel } from "@/data/games/types";
 import { BriefingCard, LostCard, WonCard } from "./GameOverlayCards";
-import { overlay as overlayStyles } from "./IsoGameShell.styles";
+import { overlay as overlayStyles } from "./IsometricGameShell.styles";
+
+interface WhenWonInput {
+  stars: number;
+  note?: string;
+  isLast: boolean;
+}
+
+interface WhenLostInput {
+  reason: string;
+}
 
 const { levelLabel } = gamesCopy;
 /** The card covers only the board; the rest of the page stays in reach, so the dialog is not modal. */
@@ -27,13 +37,16 @@ interface GameOverlayProps {
 
 export function GameOverlay({ state, level, levelNumber, onPlay, onNext, onMenu }: GameOverlayProps) {
   const kicker = `${levelLabel} ${levelNumber} · ${level.name}`;
+  const whenBriefing = () => <BriefingCard level={level} onPlay={onPlay} onMenu={onMenu} />;
+  const whenWon = ({ stars, note, isLast }: WhenWonInput) => {
+    const result = { stars, note, isLast };
+    return <WonCard level={level} {...result} onPlay={onPlay} onNext={onNext} onMenu={onMenu} />;
+  };
+  const whenLost = ({ reason }: WhenLostInput) => <LostCard reason={reason} onPlay={onPlay} onMenu={onMenu} />;
   const card = match(state)
-    .with({ kind: "briefing" }, () => <BriefingCard level={level} onPlay={onPlay} onMenu={onMenu} />)
-    .with({ kind: "won" }, ({ stars, note, isLast }) => {
-      const result = { stars, note, isLast };
-      return <WonCard level={level} {...result} onPlay={onPlay} onNext={onNext} onMenu={onMenu} />;
-    })
-    .with({ kind: "lost" }, ({ reason }) => <LostCard reason={reason} onPlay={onPlay} onMenu={onMenu} />)
+    .with({ kind: "briefing" }, whenBriefing)
+    .with({ kind: "won" }, whenWon)
+    .with({ kind: "lost" }, whenLost)
     .exhaustive();
 
   return (

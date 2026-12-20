@@ -30,12 +30,13 @@ export function makeDancer(id: string, color: string, gold: string) {
   const band = part(new THREE.CylinderGeometry(0.15, 0.15, 0.07, 16), color, 0.92, 0.2);
   const crest = part(new THREE.BoxGeometry(0.05, 0.13, 0.04), color, 1.0, 0.2);
   crest.position.z = 0.1;
-  const handGeo = new THREE.SphereGeometry(0.06, 10, 8);
-  const hands = map([-1, 1], (side) => {
-    const hand = part(handGeo, SKIN, 0.52, 0.2);
+  const handGeometry = new THREE.SphereGeometry(0.06, 10, 8);
+  const createHand = (side: number) => {
+    const hand = part(handGeometry, SKIN, 0.52, 0.2);
     hand.position.set(side * 0.13, 0.52, 0.2);
     return hand;
-  });
+  };
+  const hands = map([-1, 1], createHand);
   body.add(legs, torso, waist, head, band, crest, ...hands);
   group.add(body, hitBox(0.85, 1.25, 0.8));
   const life = { lift: 0, want: 0 };
@@ -49,7 +50,11 @@ export function makeDancer(id: string, color: string, gold: string) {
       life.lift += (life.want - life.lift) * (1 - Math.exp(-deltaSeconds * 12));
       body.rotation.z = lean;
       body.position.y = life.lift;
-      hands.forEach(({ position }, index) => (position.x = (index === 0 ? -1 : 1) * (0.04 + 0.1 * (1 - clap))));
+      const setPositionX = (
+        { position }: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>,
+        index: number
+      ) => (position.x = (index === 0 ? -1 : 1) * (0.04 + 0.1 * (1 - clap)));
+      hands.forEach(setPositionX);
     },
   };
 }

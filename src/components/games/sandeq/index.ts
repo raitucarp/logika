@@ -7,7 +7,8 @@ import { createLayout } from "./layout";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./plan";
 
 /**
  * "Uji Laik Sandeq Mandar": an inspection and counterexample hunt on the
@@ -20,29 +21,33 @@ import type { Labels, Spec } from "./types";
  * right reason plank; a few cases that happened to work are never a reason.
  * Stars come from wrong witnesses, wrong reasons and Indah's calculations.
  */
-export const sandeqGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const sandeqGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels);
-  const state = createState(spec);
-  const view = createView(spec, labels, scene);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.isAlive });
-  const actions = createActions(spec, labels, state, flow, scene, view);
-  const input = createInput(stage, state, flow, scene, actions, () => view.syncMarkers(state));
-  const layout = createLayout(stage, spec, labels, (plan) => {
+  const scene = buildScene(stage, specification, labels);
+  const state = createState(specification);
+  const view = createView(specification, labels, scene);
+  const refresh = () => view.synchronize(state);
+  const isSessionAlive = () => life.isAlive;
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive: isSessionAlive });
+  const actions = createActions(specification, labels, state, flow, scene, view);
+  const refreshMarkers = () => view.synchronizeMarkers(state);
+  const input = createInput(stage, state, flow, scene, actions, refreshMarkers);
+  const applyPlan = (plan: Plan) => {
     scene.place(plan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, specification, labels, applyPlan);
 
   layout.fit();
   void flow.openStep(0);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceBeach = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     scene.tick(deltaSeconds, elapsed);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceBeach);
 
   return {
     dispose: () => {

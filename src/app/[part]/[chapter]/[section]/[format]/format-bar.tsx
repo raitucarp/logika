@@ -2,10 +2,10 @@ import React from "react";
 import { CrumbLink, CrumbSeparator } from "@/components/Breadcrumbs";
 import { AppLink } from "@/components/ui/primitives";
 import { getSectionUrl, type ChapterNode, type FormatDefinition, type PartNode, type SectionNode } from "@/data/catalog";
-import navCopy from "@/data/copy/navigation.json";
-import { formatPage as s } from "./page.styles";
+import navigationCopy from "@/data/copy/navigation.json";
+import { formatPage as formatPageStyles } from "./page.styles";
 
-const { tocLink } = navCopy.formatPage;
+const { tocLink: tableOfContentsLink } = navigationCopy.formatPage;
 const CURRENT_CRUMB_CLASS_NAME = "font-semibold text-primary";
 
 interface FormatBarProps {
@@ -19,12 +19,12 @@ interface FormatBarProps {
 function FormatCrumbs({ part, chapter, section, format }: FormatBarProps) {
   const partUrl = `/${part.slug}`;
   return (
-    <nav className={s.crumbs()}>
+    <nav className={formatPageStyles.crumbs()}>
       <CrumbLink href={partUrl} label={part.title} />
       <CrumbSeparator />
       <span>{chapter.title}</span>
       <CrumbSeparator />
-      <CrumbLink href={getSectionUrl(section)} label={section.shortTitle} className={s.sectionLink()} />
+      <CrumbLink href={getSectionUrl(section)} label={section.shortTitle} className={formatPageStyles.sectionLink()} />
       <CrumbSeparator />
       <span className={CURRENT_CRUMB_CLASS_NAME}>{format.title}</span>
     </nav>
@@ -33,11 +33,11 @@ function FormatCrumbs({ part, chapter, section, format }: FormatBarProps) {
 
 /** The strip under the header: where this page sits in the book, and the way back to the topic's contents. */
 export const FormatBar = (place: FormatBarProps) => (
-  <div className={s.bar()}>
-    <div className={s.barInner()}>
+  <div className={formatPageStyles.bar()}>
+    <div className={formatPageStyles.barInner()}>
       <FormatCrumbs {...place} />
-      <AppLink href={getSectionUrl(place.section)} className={s.tocLink()}>
-        {tocLink}
+      <AppLink href={getSectionUrl(place.section)} className={formatPageStyles.tableOfContentsLink()}>
+        {tableOfContentsLink}
       </AppLink>
     </div>
   </div>

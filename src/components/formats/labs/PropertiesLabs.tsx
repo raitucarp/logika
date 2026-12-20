@@ -1,30 +1,29 @@
 "use client";
 
 import React from "react";
-import type { LabChallengeConfig } from "@/data/schema/interactive-items";
-import type { PropertiesLabConfig } from "@/data/schema/properties-lab";
+import type { LabChallengeConfiguration } from "@/data/schema/interactive-items";
+import type { PropertiesLabConfiguration } from "@/data/schema/properties-lab";
 import { PropBadgeCheckerCard } from "./PropBadgeCheckerCard";
 import { PropTargetCard } from "./PropTargetCard";
 import { PropMarket3DCard } from "./PropMarket3DCard";
 import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
-export function PropertiesLabs({
-  config,
-  challenge,
-}: {
-  readonly config?: PropertiesLabConfig;
-  readonly challenge?: LabChallengeConfig;
-}) {
-  if (!config) return null;
-  const shared = { stalls: config.stalls, badges: config.badges, copy: config.graph };
+interface PropertiesLabsProps {
+  readonly configuration?: PropertiesLabConfiguration;
+  readonly challenge?: LabChallengeConfiguration;
+}
+
+export function PropertiesLabs({ configuration, challenge }: PropertiesLabsProps) {
+  if (!configuration) return null;
+  const shared = { stalls: configuration.stalls, badges: configuration.badges, copy: configuration.graph };
 
   const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
-      <PropBadgeCheckerCard config={config.checker} {...shared} />
-      <PropTargetCard config={config.target} {...shared} />
-      <PropMarket3DCard config={config.market} {...shared} />
+      <PropBadgeCheckerCard configuration={configuration.checker} {...shared} />
+      <PropTargetCard configuration={configuration.target} {...shared} />
+      <PropMarket3DCard configuration={configuration.market} {...shared} />
       {challengeCard}
     </div>
   );

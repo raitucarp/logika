@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeMarker } from "../engine";
-import type { IsoStage, Tweener } from "../engine";
+import type { IsometricStage, Tweener } from "../engine";
 import { createBoard } from "./board";
 import { createClimbView } from "./climb-view";
 import { SITE_TURN } from "./layout";
@@ -10,7 +10,7 @@ import { makePanel } from "./panel";
 import { buildScenery } from "./scenery";
 import { makeSeedTray } from "./seeds";
 import { sortedNames } from "./tree";
-import type { Spec } from "./types";
+import type { Specification } from "./types";
 
 /**
  * Builds the alaman of one level (turned so the banyan faces the viewer):
@@ -18,7 +18,7 @@ import type { Spec } from "./types";
  * window (climb levels), the papan tarombo and the scenery, where the plan
  * puts them (papan beside the banyan, or in front on tall canvases).
  */
-export function buildScene(stage: IsoStage, spec: Spec, plan: Plan, tween: Tweener) {
+export function buildScene(stage: IsometricStage, specification: Specification, plan: Plan, tween: Tweener) {
   const { shown, tray, panelAt } = plan;
   const { palette, root } = stage;
   const { ui } = plan;
@@ -28,8 +28,12 @@ export function buildScene(stage: IsoStage, spec: Spec, plan: Plan, tween: Tween
 
   const board = createBoard(palette, plan);
   const { tree } = plan;
-  const seeds = spec.grow && tree ? makeSeedTray(map(sortedNames(tree, tree.ids), (id) => ({ id, text: shown(id, tree.label[id] ?? id) })), palette, ui, tray) : null;
-  const climb = spec.climb ? createClimbView(palette, ui, tween, plan.climb) : null;
+  const createSeedCard = (id: string) => ({ id, text: shown(id, tree?.label[id] ?? id) });
+  const seeds =
+    specification.grow && tree
+      ? makeSeedTray(map(sortedNames(tree, tree.ids), createSeedCard), palette, ui, tray)
+      : null;
+  const climb = specification.climb ? createClimbView(palette, ui, tween, plan.climb) : null;
   const panel = makePanel(palette, ui, plan.panel);
   panel.group.position.copy(panelAt);
   const { x0, x1, z1, props } = plan.scenery;

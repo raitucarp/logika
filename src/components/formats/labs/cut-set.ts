@@ -1,6 +1,6 @@
 import { find, flatMap, isEmpty, map, some, uniqBy } from "lodash-es";
-import { frac, type Frac } from "./cut-frac";
-import { approxReal, cmpQ, isRational, rat, type Real } from "./cut-real";
+import { fraction, type Fraction } from "./cut-fraction";
+import { approximateReal, compareFractionToReal, isRational, rational, type Real } from "./cut-real";
 
 /** One end of an interval: a level, included or not. `null` stands for the endless end (−∞ or +∞). */
 export interface End {
@@ -10,73 +10,90 @@ export interface End {
 
 /** The fractions strictly between `lo` and `hi`, plus the ends marked closed. */
 export interface Interval {
-  readonly lo: End | null;
-  readonly hi: End | null;
+  readonly low: End | null;
+  readonly high: End | null;
 }
 
 /** A set of fractions drawn on the gauge: disjoint intervals from bottom to top (empty for ∅). */
-export type QSet = Interval[];
+export type FractionSet = Interval[];
 
 export const open = (at: Real): End => ({ at, isClosed: false });
 export const closed = (at: Real): End => ({ at, isClosed: true });
 
 /** The cut of the level x: every fraction below x, x itself not included. */
-export const below = (x: Real): QSet => [{ lo: null, hi: open(x) }];
+export const below = (x: Real): FractionSet => [{ low: null, high: open(x) }];
 
-export const inInterval = (iv: Interval, q: Frac) => {
-  const lo = iv.lo === null ? 1 : cmpQ(q, iv.lo.at);
-  const hi = iv.hi === null ? -1 : cmpQ(q, iv.hi.at);
-  return (lo > 0 || (lo === 0 && !!iv.lo?.isClosed)) && (hi < 0 || (hi === 0 && !!iv.hi?.isClosed));
+export const inInterval = (interval: Interval, fraction: Fraction) => {
+  const low = interval.low === null ? 1 : compareFractionToReal(fraction, interval.low.at);
+  const high = interval.high === null ? -1 : compareFractionToReal(fraction, interval.high.at);
+  return (low > 0 || (low === 0 && !!interval.low?.isClosed)) && (high < 0 || (high === 0 && !!interval.high?.isClosed));
 };
 
-export const member = (set: QSet, q: Frac) => some(set, (iv) => inInterval(iv, q));
-export const intervalOf = (set: QSet, q: Frac) => find(set, (iv) => inInterval(iv, q));
+export const member = (set: FractionSet, fraction: Fraction) => {
+  const containsFraction = (interval: Interval) => inInterval(interval, fraction);
+  return some(set, containsFraction);
+};
+export const intervalOf = (set: FractionSet, fraction: Fraction) => {
+  const containsFraction = (interval: Interval) => inInterval(interval, fraction);
+  return find(set, containsFraction);
+};
 
 /** Denominators tried, simplest first, when a fraction is sought between two levels. */
 const DENOMS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 50, 100, 200, 500, 1000, 10000, 100000, 1000000];
+
+type IsFittingFunction = (fraction: Fraction) => boolean;
 
 /**
  * The simplest fraction c found with lo < c < hi (as approximate numbers) that passes `isFitting`, checked
  * exactly; denominators grow until one fits. Null if none is found.
  */
-export function findFrac(lo: number, hi: number, isFitting: (c: Frac) => boolean): Frac | null {
-  const tries = flatMap(DENOMS, (d) => {
-    const k = Math.floor(lo * d) + 1;
-    return map([k, k + 1, k - 1], (j) => frac(j, d));
-  });
-  return find(uniqBy(tries, ({ p, q }) => `${p}/${q}`), (c) => c.p / c.q > lo - 1e-9 && c.p / c.q < hi + 1e-9 && isFitting(c)) ?? null;
+export function findFraction(low: number, high: number, isFitting: IsFittingFunction): Fraction | null {
+  const createTry = (denom: number) => {
+    const firstNumerator = Math.floor(low * denom) + 1;
+    const createNearbyFraction = (numerator: number) => fraction(numerator, denom);
+    return map([firstNumerator, firstNumerator + 1, firstNumerator - 1], createNearbyFraction);
+  };
+  const tries = flatMap(DENOMS, createTry);
+  const writeFractionKey = ({ numerator, denominator }: Fraction) => `${numerator}/${denominator}`;
+  const isFittingBetween = (fraction: Fraction) =>
+    fraction.numerator / fraction.denominator > low - 1e-9 &&
+    fraction.numerator / fraction.denominator < high + 1e-9 &&
+    isFitting(fraction);
+  return find(uniqBy(tries, writeFractionKey), isFittingBetween) ?? null;
 }
 
 /** A simple fraction strictly between the levels lo and hi (`null` = endless on that side). */
-export function between(lo: Real | null, hi: Real | null): Frac | null {
-  if (hi === null) {
-    if (lo === null) return frac(0);
-    const c = frac(Math.ceil(approxReal(lo)));
-    return cmpQ(c, lo) > 0 ? c : frac(c.p + 1);
+export function between(low: Real | null, high: Real | null): Fraction | null {
+  if (high === null) {
+    if (low === null) return fraction(0);
+    const otherFraction = fraction(Math.ceil(approximateReal(low)));
+    return compareFractionToReal(otherFraction, low) > 0 ? otherFraction : fraction(otherFraction.numerator + 1);
   }
-  if (lo === null) {
-    const f = frac(Math.floor(approxReal(hi)));
-    return cmpQ(f, hi) < 0 ? f : frac(f.p - 1);
+  if (low === null) {
+    const otherFraction = fraction(Math.floor(approximateReal(high)));
+    return compareFractionToReal(otherFraction, high) < 0 ? otherFraction : fraction(otherFraction.numerator - 1);
   }
-  return findFrac(approxReal(lo), approxReal(hi), (c) => cmpQ(c, lo) > 0 && cmpQ(c, hi) < 0);
+  const isStrictlyBetween = (fraction: Fraction) =>
+    compareFractionToReal(fraction, low) > 0 && compareFractionToReal(fraction, high) < 0;
+  return findFraction(approximateReal(low), approximateReal(high), isStrictlyBetween);
 }
 
 /** A member of the interval: its closed lower end if it has one that is a fraction, else a fraction inside. */
-export const memberOf = ({ lo, hi }: Interval): Frac | null =>
-  lo?.isClosed && isRational(lo.at) ? lo.at.a : between(lo?.at ?? null, hi?.at ?? null);
+export const memberOf = ({ low, high }: Interval): Fraction | null =>
+  low?.isClosed && isRational(low.at) ? low.at.rationalPart : between(low?.at ?? null, high?.at ?? null);
 
 /** A fraction just above p inside p's own interval (the witness that p is not the largest member). */
-export const bigger = (set: QSet, p: Frac): Frac | null => {
-  const iv = intervalOf(set, p);
-  return iv ? between(rat(p), iv.hi?.at ?? null) : null;
+export const bigger = (set: FractionSet, fraction: Fraction): Fraction | null => {
+  const interval = intervalOf(set, fraction);
+  return interval ? between(rational(fraction), interval.high?.at ?? null) : null;
 };
 
 /** A member near the top of the interval (just above the whole number under its upper end), for neat witnesses. */
-export const nearTop = (iv: Interval): Frac | null => {
-  if (!iv.hi) return memberOf(iv);
-  const base = frac(Math.ceil(approxReal(iv.hi.at)) - 1);
-  return iv.lo && cmpQ(base, iv.lo.at) < 0 ? memberOf(iv) : between(rat(base), iv.hi.at);
+export const nearTop = (interval: Interval): Fraction | null => {
+  if (!interval.high) return memberOf(interval);
+  const base = fraction(Math.ceil(approximateReal(interval.high.at)) - 1);
+  return interval.low && compareFractionToReal(base, interval.low.at) < 0 ? memberOf(interval) : between(rational(base), interval.high.at);
 };
 
-export const isAll = (set: QSet) => set.length === 1 && set[0].lo === null && set[0].hi === null;
-export const isNone = (set: QSet) => isEmpty(set);
+export const isAll = (set: FractionSet) => set.length === 1 && set[0].low === null && set[0].high === null;
+export const isNone = (set: FractionSet) => isEmpty(set);

@@ -3,8 +3,8 @@ import { map } from "lodash-es";
 import { makeBlock, makeFigure, makeRisoMaterial, makeTree, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { addAll } from "@/lib/three-add";
-import { GX, GZ } from "./plan";
-import type { Spec } from "./types";
+import { gridX, GRID_Z } from "./plan";
+import type { Specification } from "./types";
 
 /**
  * Around the window (never framed by the camera): the cone of Gunung
@@ -48,25 +48,29 @@ function factory(palette: GamePalette) {
   return { group: addAll(new THREE.Group(), deck, turntable, house, roof, chimney, saniah), saniah };
 }
 
-export function buildScenery(spec: Spec, palette: GamePalette) {
+export function buildScenery(specification: Specification, palette: GamePalette) {
   const { paper, sage } = palette;
-  const [a0, a1] = spec.window.a;
-  const [, b1] = spec.window.b;
+  const [minimumLeaves, maximumLeaves] = specification.window.leaves;
+  const [, maximumWater] = specification.window.water;
   const mountain = volcano(palette);
-  mountain.position.set(((a0 + a1) / 2) * GX - 2, -0.3, -(b1 + 6) * GZ);
-  const plume = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 10), makeRisoMaterial({ color: paper, halftone: 0.2, transparent: true, opacity: 0.6 }));
+  mountain.position.set(((minimumLeaves + maximumLeaves) / 2) * gridX - 2, -0.3, -(maximumWater + 6) * GRID_Z);
+  const plume = new THREE.Mesh(
+    new THREE.SphereGeometry(0.6, 12, 10),
+    makeRisoMaterial({ color: paper, halftone: 0.2, transparent: true, opacity: 0.6 })
+  );
   plume.position.set(mountain.position.x, 4.6, mountain.position.z);
   const spots: [number, number][] = [
-    [a0 - 1.8, -1.2],
-    [a0 - 2.2, -(b1 - 1) * GZ],
-    [a1 + 1.8, -1.6],
-    [a1 + 2.1, -(b1 + 0.2) * GZ],
+    [minimumLeaves - 1.8, -1.2],
+    [minimumLeaves - 2.2, -(maximumWater - 1) * GRID_Z],
+    [maximumLeaves + 1.8, -1.6],
+    [maximumLeaves + 2.1, -(maximumWater + 0.2) * GRID_Z],
   ];
-  const trees = map(spots, ([x, zz], index) => {
+  const createTree = ([x, z]: [number, number], index: number) => {
     const tree = makeTree(index % 2 ? sage : "#5f8a4c", BARK, 1.5 + (index % 2) * 0.4);
-    tree.position.set(x * GX, -0.15, zz);
+    tree.position.set(x * gridX, -0.15, z);
     return tree;
-  });
+  };
+  const trees = map(spots, createTree);
   const works = factory(palette);
   const group = addAll(new THREE.Group(), mountain, plume, ...trees, works.group);
   const tick = (elapsed: number) => {

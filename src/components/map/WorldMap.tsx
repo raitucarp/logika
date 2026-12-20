@@ -15,12 +15,13 @@ import { useMapCamera } from "./useMapCamera";
 import { usePanZoomGestures } from "./usePanZoomGestures";
 import { FIRST_REALM, REALMS, REALMS_BY_ID, WORLD, WORLD_PLACEHOLDER, realmProgress } from "./world-data";
 import { WorldTerrain } from "./WorldTerrain";
-import { worldMap as s } from "./WorldMap.styles";
+import { worldMap as worldMapStyles } from "./WorldMap.styles";
 import { realmCard } from "./MapRealmCard.styles";
+import type { Realm } from "./world-data";
 
-const m = pagesCopy.peta.map;
+const map = pagesCopy.peta.map;
 const FOCUS = { x: FIRST_REALM.x, y: FIRST_REALM.y };
-const WORLD_STYLE = { width: WORLD.w, height: WORLD.h, backgroundImage: `url(${WORLD_PLACEHOLDER})` };
+const WORLD_STYLE = { width: WORLD.width, height: WORLD.height, backgroundImage: `url(${WORLD_PLACEHOLDER})` };
 /** A realm card wider than this share of the map pushes the camera's aim above it. */
 const WIDE_CARD_SHARE = 0.4;
 
@@ -31,12 +32,18 @@ export interface Flight {
 
 type CameraApi = ReturnType<typeof useMapCamera>["api"];
 
+const checkLive = ({ live: isLive }: Realm) => isLive;
+
 /** Share of formats done in each open realm, recomputed when the learner finishes one. */
 function useRealmProgress() {
   const { completedKeys } = useAtomValue(gamificationAtom);
   return useMemo(() => {
-    const liveRealms = REALMS.filter(({ live: isLive }) => isLive);
-    return fromPairs(liveRealms.map(({ id, part }) => [id, realmProgress(part, completedKeys)]));
+    const liveRealms = REALMS.filter(checkLive);
+    const createRealmProgressEntry = ({ id, part }: Realm): [string, number] => [
+      id,
+      realmProgress(part, completedKeys),
+    ];
+    return fromPairs(liveRealms.map(createRealmProgressEntry));
   }, [completedKeys]);
 }
 
@@ -46,7 +53,7 @@ function useCardInset(
   cardSlotRef: RefObject<HTMLDivElement | null>,
   api: CameraApi
 ) {
-  useEffect(() => {
+  const watchCardInset = () => {
     const { current: frame } = frameRef;
     const { current: cardSlot } = cardSlotRef;
     if (!frame || !cardSlot) return;
@@ -60,11 +67,14 @@ function useCardInset(
     observer.observe(frame);
     observer.observe(cardSlot);
     return () => observer.disconnect();
-  }, [frameRef, cardSlotRef, api]);
+  };
+  useEffect(watchCardInset, [frameRef, cardSlotRef, api]);
 }
 
+type ReadyMarkersProps = React.ComponentProps<typeof MapMarkers> & { readonly isReady: boolean };
+
 /** The medallions and names, once the frame is measured and the camera knows its scale. */
-function ReadyMarkers({ isReady, ...markerProps }: React.ComponentProps<typeof MapMarkers> & { readonly isReady: boolean }) {
+function ReadyMarkers({ isReady, ...markerProps }: ReadyMarkersProps) {
   if (!isReady) return null;
   return <MapMarkers {...markerProps} />;
 }
@@ -90,10 +100,11 @@ export function WorldMap({ selectedId, flight, onSelect, onCodex }: WorldMapProp
 
   // Flights asked for from outside the map (atlas cards, a #wilayah link) wait until the frame is measured.
   const ready = zoom > 0;
-  useEffect(() => {
+  const flyToRealm = () => {
     const target = ready && flight && REALMS_BY_ID[flight.id];
     if (target) api.flyTo(target.x, target.y);
-  }, [api, flight, ready]);
+  };
+  useEffect(flyToRealm, [api, flight, ready]);
 
   useCardInset(frame, cardSlot, api);
 
@@ -103,21 +114,21 @@ export function WorldMap({ selectedId, flight, onSelect, onCodex }: WorldMapProp
     if (realm) api.flyTo(realm.x, realm.y);
   };
 
-  const k = zoom * zoomLimits(api.view(), WORLD).min;
+  const scale = zoom * zoomLimits(api.view(), WORLD).min;
   const selected = REALMS_BY_ID[selectedId] ?? FIRST_REALM;
   const { [selected.id]: selectedProgress = 0 } = progress;
-  const wheelHintText = wheelHint ? m.wheelHint : "";
+  const wheelHintText = wheelHint ? map.wheelHint : "";
 
   return (
-    <div ref={frame} tabIndex={IN_TAB_ORDER} aria-label={m.frameAria} className={s.frame()}>
-      <div className={s.world({ ready, moving })} style={WORLD_STYLE}>
+    <div ref={frame} tabIndex={IN_TAB_ORDER} aria-label={map.frameAria} className={worldMapStyles.frame()}>
+      <div className={worldMapStyles.world({ ready, moving })} style={WORLD_STYLE}>
         <WorldTerrain isMoving={moving} />
         <MapProvinces selectedId={selectedId} hoveredId={hovered} onSelect={select} onHover={setHovered} />
       </div>
-      <div className={s.vignette()} />
+      <div className={worldMapStyles.vignette()} />
       <ReadyMarkers
         isReady={ready}
-        k={k}
+        scale={scale}
         selectedId={selectedId}
         hoveredId={hovered}
         progress={progress}
@@ -128,7 +139,7 @@ export function WorldMap({ selectedId, flight, onSelect, onCodex }: WorldMapProp
       <div ref={cardSlot} {...KEEPS_MAP_STILL} className={realmCard.slot()}>
         <MapRealmCard realm={selected} progress={selectedProgress} onCodex={onCodex} />
       </div>
-      <div className={s.hint({ shown: wheelHint })} role={STATUS_ROLE}>
+      <div className={worldMapStyles.hint({ shown: wheelHint })} role={STATUS_ROLE}>
         {wheelHintText}
       </div>
     </div>

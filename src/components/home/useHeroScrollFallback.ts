@@ -2,11 +2,11 @@ import { useEffect } from "react";
 import { clamp } from "lodash-es";
 
 /** How far the headline rises (px) and how much it fades as the hero scrolls away. */
-const COPY_RISE_PX = 48;
+const COPY_RISE_PIXELS = 48;
 const COPY_FADE = 0.85;
 const PASSIVE = { passive: true } as const;
 
-const numberVar = (style: CSSStyleDeclaration, name: string) => parseFloat(style.getPropertyValue(name)) || 0;
+const numberVariable = (style: CSSStyleDeclaration, name: string) => parseFloat(style.getPropertyValue(name)) || 0;
 
 const needsScriptedScroll = () => {
   const hasScrollTimelines = typeof CSS === "undefined" || CSS.supports("animation-timeline: view()");
@@ -18,16 +18,17 @@ const needsScriptedScroll = () => {
 function paintDepth(stage: HTMLElement, layers: readonly HTMLElement[], heroCopy: HTMLElement | null | undefined) {
   const { top, height } = stage.getBoundingClientRect();
   const stageStyle = getComputedStyle(stage);
-  const fall = numberVar(stageStyle, "--hero-fall");
-  const swell = numberVar(stageStyle, "--hero-swell");
+  const fall = numberVariable(stageStyle, "--hero-fall");
+  const swell = numberVariable(stageStyle, "--hero-swell");
   const progress = clamp(-top / height, 0, 1);
-  layers.forEach(({ style }) => {
-    const nearness = numberVar(style, "--d");
+  const shiftLayer = ({ style }: HTMLElement) => {
+    const nearness = numberVariable(style, "--d");
     style.translate = `0 ${((1 - nearness) * progress * fall).toFixed(1)}px`;
     style.scale = String(1 + nearness * swell * progress);
-  });
+  };
+  layers.forEach(shiftLayer);
   if (!heroCopy) return;
-  heroCopy.style.translate = `0 ${(-COPY_RISE_PX * progress).toFixed(1)}px`;
+  heroCopy.style.translate = `0 ${(-COPY_RISE_PIXELS * progress).toFixed(1)}px`;
   heroCopy.style.opacity = String(1 - COPY_FADE * progress);
 }
 
@@ -36,8 +37,8 @@ function paintDepth(stage: HTMLElement, layers: readonly HTMLElement[], heroCopy
  * scroll-driven depth animation (hero-depth in globals.css) in script, so the layers still part.
  * Browsers with scroll timelines, and readers who ask for less motion, skip it entirely.
  */
-export const useHeroScrollFallback = (stageRef: React.RefObject<HTMLDivElement | null>) =>
-  useEffect(() => {
+export const useHeroScrollFallback = (stageRef: React.RefObject<HTMLDivElement | null>) => {
+  const playScrollDepth = () => {
     const { current: stage } = stageRef;
     if (!stage || !needsScriptedScroll()) return;
     const layers = [...stage.querySelectorAll<HTMLElement>(".hero-layer")];
@@ -58,4 +59,6 @@ export const useHeroScrollFallback = (stageRef: React.RefObject<HTMLDivElement |
       window.removeEventListener("resize", handleScrollOrResize);
       cancelAnimationFrame(pending.frame);
     };
-  }, [stageRef]);
+  };
+  return useEffect(playScrollDepth, [stageRef]);
+};

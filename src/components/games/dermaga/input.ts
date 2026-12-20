@@ -1,4 +1,4 @@
-import { find, findIndex, sortBy } from "lodash-es";
+import { constant, find, findIndex, sortBy } from "lodash-es";
 import { match, P } from "ts-pattern";
 import type { StagePointer } from "../engine";
 import { deliver, giveBack } from "./actions";
@@ -6,7 +6,19 @@ import { callNext } from "./belt";
 import { mergeDepots } from "./merge";
 import { emitHud, toast } from "./outcome";
 import { fill, hostOf } from "./rules";
-import type { World } from "./types";
+import type { World, Crate } from "./types";
+import type { StepDirection } from "../engine/types";
+
+interface WhenWithCrateInput {
+  crate: Crate;
+}
+
+interface OtherwiseMergePickedInput {
+  picked: number | null;
+}
+
+const isNotBusy = ({ isBusy }: Crate) => !isBusy;
+const readX = ({ x }: Crate) => -x;
 
 /**
  * Harbour-master controls. Mouse: click a crate, then a warehouse (or the
@@ -14,8 +26,11 @@ import type { World } from "./types";
  * Space calls the next crate, Esc cancels.
  */
 export function createInput(world: World) {
-  const { state, labels, depots, spec, stage } = world;
-  const selectedCrate = () => find(world.crates, ({ id, isBusy }) => id === state.selected && !isBusy);
+  const { state, labels, depots, specification, stage } = world;
+  const selectedCrate = () => {
+    const isSelectedCrate = ({ id, isBusy }: Crate) => id === state.selected && !isBusy;
+    return find(world.crates, isSelectedCrate);
+  };
 
   const select = (id: number | null) => {
     state.selected = id;
@@ -26,18 +41,23 @@ export function createInput(world: World) {
   const onDepot = (index: number) => {
     const crate = selectedCrate();
     const host = hostOf(depots, index);
-    match({ crate, merge: Boolean(spec.merge), picked: state.pickedDepot })
-      .with({ crate: P.nonNullable }, ({ crate: c }) => deliver(world, c, host))
-      .with({ merge: false }, () => toast(world, labels.pickCrateFirst, "info"))
-      .with({ picked: P.nullish }, () => {
-        state.pickedDepot = host;
-        toast(world, fill(labels.pickDepot, { n: host + 1 }), "info");
-      })
-      .with({ picked: host }, () => (state.pickedDepot = null))
-      .otherwise(({ picked }) => {
-        state.pickedDepot = null;
-        mergeDepots(world, picked ?? host, host);
-      });
+    const whenWithCrate = ({ crate }: WhenWithCrateInput) => deliver(world, crate, host);
+    const whenNotMerge = () => toast(world, labels.pickCrateFirst, "info");
+    const whenWithoutPicked = () => {
+      state.pickedDepot = host;
+      toast(world, fill(labels.pickDepot, { n: host + 1 }), "info");
+    };
+    const whenHost = () => (state.pickedDepot = null);
+    const otherwiseMergePicked = ({ picked }: OtherwiseMergePickedInput) => {
+      state.pickedDepot = null;
+      mergeDepots(world, picked ?? host, host);
+    };
+    match({ crate, merge: Boolean(specification.merge), picked: state.pickedDepot })
+      .with({ crate: P.nonNullable }, whenWithCrate)
+      .with({ merge: false }, whenNotMerge)
+      .with({ picked: P.nullish }, whenWithoutPicked)
+      .with({ picked: host }, whenHost)
+      .otherwise(otherwiseMergePicked);
   };
 
   const onBoat = () => {
@@ -47,13 +67,11 @@ export function createInput(world: World) {
   };
 
   /** Step through the crates from the front of the belt backwards. */
-  const cycle = (direction: 1 | -1) => {
-    const order = sortBy(
-      world.crates.filter(({ isBusy }) => !isBusy),
-      ({ x }) => -x
-    );
+  const cycle = (direction: StepDirection) => {
+    const order = sortBy(world.crates.filter(isNotBusy), readX);
     if (order.length === 0) return;
-    const at = findIndex(order, ({ id }) => id === state.selected);
+    const hasSelectedId = ({ id }: Crate) => id === state.selected;
+    const at = findIndex(order, hasSelectedId);
     const next = at < 0 ? 0 : (at + direction + order.length) % order.length;
     select(order[next].id);
   };
@@ -67,32 +85,54 @@ export function createInput(world: World) {
     }
     if (kind !== "down") return;
     const data = hit?.userData ?? {};
+    const whenCrate = () => select(state.selected === data.id ? null : data.id);
+    const whenDepot = () => onDepot(data.index);
+    const otherwiseDeselect = () => select(null);
     match(data.role)
-      .with("crate", () => select(state.selected === data.id ? null : data.id))
-      .with("depot", () => onDepot(data.index))
+      .with("crate", whenCrate)
+      .with("depot", whenDepot)
       .with("boat", onBoat)
-      .otherwise(() => select(null));
+      .otherwise(otherwiseDeselect);
   };
 
   /** Run a key action and report the key as handled. */
-  const handled = (action: () => void) => {
+  const handled = (action: VoidFunction) => {
     action();
     return true;
   };
 
   const onKey = (key: string): boolean => {
     if (state.isOver) return false;
+    const whenArrowRightOrArrowDown = () => {
+      const selectNextCrate = () => cycle(1);
+      return handled(selectNextCrate);
+    };
+    const whenArrowLeftOrArrowUp = () => {
+      const selectPreviousCrate = () => cycle(-1);
+      return handled(selectPreviousCrate);
+    };
+    const whenBoatKey = () => handled(onBoat);
+    const whenSpaceKey = () => {
+      const callNextCrate = () => callNext(world);
+      return handled(callNextCrate);
+    };
+    const whenEscape = () => {
+      const otherwiseDeselect = () => select(null);
+      return handled(otherwiseDeselect);
+    };
+    const isDepotDigit = (pressedKey: string) => /^[1-9]$/.test(pressedKey) && Number(pressedKey) <= depots.length;
+    const whenDepotDigit = (pressedKey: string) => {
+      const pressDepot = () => onDepot(Number(pressedKey) - 1);
+      return handled(pressDepot);
+    };
     return match(key)
-      .with("ArrowRight", "ArrowDown", () => handled(() => cycle(1)))
-      .with("ArrowLeft", "ArrowUp", () => handled(() => cycle(-1)))
-      .with("0", "k", "K", () => handled(onBoat))
-      .with(" ", () => handled(() => callNext(world)))
-      .with("Escape", () => handled(() => select(null)))
-      .when(
-        (pressedKey) => /^[1-9]$/.test(pressedKey) && Number(pressedKey) <= depots.length,
-        (pressedKey) => handled(() => onDepot(Number(pressedKey) - 1))
-      )
-      .otherwise(() => false);
+      .with("ArrowRight", "ArrowDown", whenArrowRightOrArrowDown)
+      .with("ArrowLeft", "ArrowUp", whenArrowLeftOrArrowUp)
+      .with("0", "k", "K", whenBoatKey)
+      .with(" ", whenSpaceKey)
+      .with("Escape", whenEscape)
+      .when(isDepotDigit, whenDepotDigit)
+      .otherwise(constant(false));
   };
 
   return { onPointer, onKey };

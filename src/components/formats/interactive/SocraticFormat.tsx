@@ -11,7 +11,7 @@ import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { container, coverImage, eyebrow, heading, surface, text } from "@/components/ui/recipes";
 import { trackActivity } from "@/lib/analytics/activity";
 import { CurrentTurnPanel, DialogueBubble, type DialogueLine } from "./SocraticParts";
-import { socratic as s } from "./SocraticFormat.styles";
+import { socratic as socraticStyles } from "./SocraticFormat.styles";
 
 const ui = formatsUi.socratic;
 const CLASS_NAMES = {
@@ -33,20 +33,28 @@ const reportIfLast = (turn?: SocraticTurn) => {
   if (isLastTurn) trackActivity("finish", { question_id: turn.id });
 };
 
+interface ChooseInput {
+  label: string;
+  nextId: string;
+  insight: string;
+}
+
 /** The dialogue so far and the turn waiting for the learner, from the first turn onwards. */
 function useSocraticDialogue(turns: readonly SocraticTurn[]) {
   const [firstTurn] = turns;
-  const turnsById = new Map(turns.map((turn) => [turn.id, turn]));
+  const pairTurnWithId = (turn: SocraticTurn): [string, SocraticTurn] => [turn.id, turn];
+  const turnsById = new Map(turns.map(pairTurnWithId));
   const [history, setHistory] = useState<DialogueLine[]>([lineOf(firstTurn)]);
   const [currentId, setCurrentId] = useState(firstTurn.id);
 
-  const choose = ({ label, nextId, insight }: { label: string; nextId: string; insight: string }) => {
+  const choose = ({ label, nextId, insight }: ChooseInput) => {
     const nextTurn = turnsById.get(nextId);
     trackActivity("answer", { question_id: currentId, answer: label });
     reportIfLast(nextTurn);
     const learnerLine: DialogueLine = { speaker: "Murid", text: label, insight };
     const additions = compact([learnerLine, nextTurn && lineOf(nextTurn)]);
-    setHistory((lines) => [...lines, ...additions]);
+    const appendAdditions = (lines: DialogueLine[]): DialogueLine[] => [...lines, ...additions];
+    setHistory(appendAdditions);
     setCurrentId(nextId);
   };
 
@@ -55,7 +63,8 @@ function useSocraticDialogue(turns: readonly SocraticTurn[]) {
     if (!nextTurn) return;
     trackActivity("continue", { question_id: nextId });
     reportIfLast(nextTurn);
-    setHistory((lines) => [...lines, lineOf(nextTurn)]);
+    const appendNextLine = (lines: DialogueLine[]): DialogueLine[] => [...lines, lineOf(nextTurn)];
+    setHistory(appendNextLine);
     setCurrentId(nextId);
   };
 
@@ -68,10 +77,15 @@ function useSocraticDialogue(turns: readonly SocraticTurn[]) {
   return { history, currentTurn: turnsById.get(currentId), choose, advance, restart };
 }
 
-function RestartButton({ hasStarted, onRestart }: { readonly hasStarted: boolean; readonly onRestart: () => void }) {
+interface RestartButtonProps {
+  readonly hasStarted: boolean;
+  readonly onRestart: () => void;
+}
+
+function RestartButton({ hasStarted, onRestart }: RestartButtonProps) {
   if (!hasStarted) return null;
   return (
-    <button type={BUTTON_TYPE} onClick={onRestart} className={s.reset()}>
+    <button type={BUTTON_TYPE} onClick={onRestart} className={socraticStyles.reset()}>
       <PiArrowsCounterClockwiseBold className={ICON_SIZES.sm} /> {ui.resetLabel}
     </button>
   );
@@ -101,17 +115,22 @@ const DialogueBanner = ({ slug }: Pick<TopicContent, "slug">) => {
   );
 };
 
+interface SocraticFormatProps {
+  readonly topic: TopicContent;
+}
+
 /** The topic as a conversation with Socrates that the learner steers by answering. */
-export function SocraticFormat({ topic: { slug, socratic } }: { readonly topic: TopicContent }) {
+export function SocraticFormat({ topic: { slug, socratic } }: SocraticFormatProps) {
   const { turns } = socratic;
   const { history, currentTurn, choose, advance, restart } = useSocraticDialogue(turns);
   const hasStarted = history.length > 1;
-  const bubbles = history.map((line, lineIndex) => <DialogueBubble key={lineIndex} line={line} />);
+  const renderBubble = (line: DialogueLine, lineIndex: number) => <DialogueBubble key={lineIndex} line={line} />;
+  const bubbles = history.map(renderBubble);
 
   return (
     <article className={CLASS_NAMES.root}>
       <header className={CLASS_NAMES.header}>
-        <div className={s.headerRow()}>
+        <div className={socraticStyles.headerRow()}>
           <DialogueTitle socratic={socratic} turnCount={history.length} />
           <RestartButton hasStarted={hasStarted} onRestart={restart} />
         </div>

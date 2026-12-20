@@ -13,15 +13,15 @@ export interface Plaque {
   readonly group: THREE.Group;
   readonly sprite: THREE.Sprite;
   readonly hit: THREE.Sprite;
-  readonly set: (text: string, opts: TextSpriteOptions) => void;
+  readonly set: (text: string, options: TextSpriteOptions) => void;
 }
 
 const PAD_X = 0.35;
 const PAD_Y = 0.22;
 
-export function makePlaque(text: string, opts: TextSpriteOptions, data: Record<string, unknown>): Plaque {
+export function makePlaque(text: string, options: TextSpriteOptions, data: Record<string, unknown>): Plaque {
   const group = pickable(new THREE.Group(), data);
-  const sprite = textSprite(text, opts);
+  const sprite = textSprite(text, options);
   const hit = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, opacity: 0, depthWrite: false }));
   const fitHit = () => hit.scale.set(sprite.scale.x + PAD_X, sprite.scale.y + PAD_Y, 1);
   fitHit();

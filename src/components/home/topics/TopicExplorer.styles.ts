@@ -39,7 +39,7 @@ export const topicCard = {
     variants: layout("", "", "", "lg:line-clamp-2"),
   }),
   footer: cva("flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line pt-3"),
-  cta: cva(
+  callToAction: cva(
     "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary/10 px-3.5 py-2 text-xs font-semibold text-primary ring-1 ring-primary/20 transition-colors group-hover:bg-primary group-hover:text-on-accent group-hover:ring-primary"
   ),
   points: cva("inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-gold"),

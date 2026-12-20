@@ -1,20 +1,20 @@
 import { compact } from "lodash-es";
 import type { HudItem } from "../engine";
-import type { RoundInfo, Seating } from "./round";
-import type { Labels, Spec } from "./types";
+import type { RoundInformation, Seating } from "./round";
+import type { Labels, Specification } from "./types";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 
 /** What a pointer (or the keyboard) can point at. */
 export interface Target {
   readonly dancer?: string;
-  readonly mat?: string;
+  readonly rug?: string;
   readonly button?: "tepuk" | "tolak";
 }
 
 /** Mats and dancers lit after a judgement: the witnesses of a broken contract. */
 export interface Flash {
-  readonly mats: string[];
+  readonly rugs: string[];
   readonly tone: "bad" | "good";
 }
 
@@ -28,7 +28,7 @@ export interface SessionState extends Seating {
   hover: Target | null;
   /** Moves in this round, the fewest that do it (from the opening formation), and moves beyond par in finished rounds. */
   moves: number;
-  par: number;
+  targetMoves: number;
   extra: number;
   mistakes: number;
   late: number;
@@ -40,7 +40,7 @@ export interface SessionState extends Seating {
   isDone: boolean;
 }
 
-export const createState = ({ spirit }: Spec): SessionState => ({
+export const createState = ({ spirit }: Specification): SessionState => ({
   round: 0,
   assign: {},
   rolled: [],
@@ -49,7 +49,7 @@ export const createState = ({ spirit }: Spec): SessionState => ({
   selected: null,
   hover: null,
   moves: 0,
-  par: 0,
+  targetMoves: 0,
   extra: 0,
   mistakes: 0,
   late: 0,
@@ -61,16 +61,16 @@ export const createState = ({ spirit }: Spec): SessionState => ({
 });
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.dancer === otherTarget.dancer && target.mat === otherTarget.mat && target.button === otherTarget.button;
+  !!target && !!otherTarget && target.dancer === otherTarget.dancer && target.rug === otherTarget.rug && target.button === otherTarget.button;
 
-export function hudItems(spec: Spec, info: RoundInfo, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(specification: Specification, information: RoundInformation, state: SessionState, labels: Labels): HudItem[] {
   const { hudRound, hudSpirit, hudMoves, hudBeats } = labels;
-  const { par } = state;
-  const left = Math.max(0, info.spec.beats - Math.floor(state.beat));
+  const { targetMoves } = state;
+  const left = Math.max(0, information.specification.beats - Math.floor(state.beat));
   return compact([
-    { label: hudRound, value: `${state.round + 1}/${spec.rounds.length}` },
-    { label: hudSpirit, value: `${state.spirit}/${spec.spirit}`, tone: state.spirit <= 1 ? "bad" : "default" },
-    info.spec.kind !== "atur" ? null : { label: hudMoves, value: `${state.moves}/${par}`, tone: state.moves > par ? "warn" : "default" },
+    { label: hudRound, value: `${state.round + 1}/${specification.rounds.length}` },
+    { label: hudSpirit, value: `${state.spirit}/${specification.spirit}`, tone: state.spirit <= 1 ? "bad" : "default" },
+    information.specification.kind !== "atur" ? null : { label: hudMoves, value: `${state.moves}/${targetMoves}`, tone: state.moves > targetMoves ? "warn" : "default" },
     { label: hudBeats, value: String(left), tone: left <= 3 ? "warn" : "default" },
   ] satisfies (HudItem | null)[]);
 }

@@ -1,12 +1,12 @@
 import { floor } from "lodash-es";
 import type { Outcome } from "./outcome";
-import type { SessionState } from "./state";
-import type { Labels, Spec } from "./types";
+import type { SessionState } from "./session-types";
+import type { Labels, Specification } from "./types";
 
 /** Dusk and the stream of villagers: an overflowing gate or nightfall ends the level. */
 
-export interface TimerDeps {
-  readonly spec: Spec;
+export interface TimerDependencies {
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly state: SessionState;
   readonly out: Outcome;
@@ -14,7 +14,7 @@ export interface TimerDeps {
   readonly changed: () => void;
 }
 
-export function createTimers({ spec, labels, state, out, refresh, changed }: TimerDeps) {
+export function createTimers({ specification, labels, state, out, refresh, changed }: TimerDependencies) {
   const clock = (deltaSeconds: number) => {
     if (state.time === null) return false;
     const before = floor(state.time);
@@ -26,12 +26,12 @@ export function createTimers({ spec, labels, state, out, refresh, changed }: Tim
   };
 
   const arrivals = (deltaSeconds: number) => {
-    if (!spec.arrive || !state.pending.length || state.phase !== "place") return;
+    if (!specification.arrive || !state.pending.length || state.phase !== "place") return;
     state.arriveIn -= deltaSeconds;
     if (state.arriveIn > 0) return;
     const [next, ...rest] = state.pending;
-    Object.assign(state, { gate: [...state.gate, next], pending: rest, arriveIn: spec.arrive });
-    if (spec.gateCap && state.gate.length > spec.gateCap) return out.lose(labels.loseGate);
+    Object.assign(state, { gate: [...state.gate, next], pending: rest, arriveIn: specification.arrive });
+    if (specification.gateCap && state.gate.length > specification.gateCap) return out.lose(labels.loseGate);
     changed();
   };
 

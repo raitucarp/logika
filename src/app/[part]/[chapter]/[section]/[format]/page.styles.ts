@@ -5,5 +5,5 @@ export const formatPage = {
   barInner: cva("mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 text-xs sm:px-6"),
   crumbs: cva("flex flex-wrap items-center gap-1.5 text-ink-muted"),
   sectionLink: cva("font-medium text-ink hover:underline"),
-  tocLink: cva("text-[11px] font-semibold text-ink-soft underline underline-offset-4"),
+  tableOfContentsLink: cva("text-[11px] font-semibold text-ink-soft underline underline-offset-4"),
 };

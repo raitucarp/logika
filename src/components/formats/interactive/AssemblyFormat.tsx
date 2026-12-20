@@ -9,6 +9,14 @@ import { container, surface } from "@/components/ui/recipes";
 import { trackActivity } from "@/lib/analytics/activity";
 import { AssemblyHeader, AssemblyProgress } from "./AssemblyHeader";
 import { AssemblyStepCard, PartCard } from "./AssemblyParts";
+import type { AssemblyStep } from "@/data/schema/format-items";
+
+interface Part {
+  code: string;
+  name: string;
+  quantity: string;
+  conceptMatch: string;
+}
 
 const { partsHeading } = formatsUi.assembly;
 const DEFAULT_STAGE_VARIANT: AssemblyStageVariant = "spice-tray";
@@ -21,9 +29,11 @@ const CLASS_NAMES = {
   steps: "mt-8 space-y-4",
 } as const;
 
+const renderPartCard = (part: Part) => <PartCard key={part.code} part={part} />;
+
 /** Everything the model is made of. */
 function PartsList({ partsList }: Pick<TopicContent["assembly"], "partsList">) {
-  const partCards = partsList.map((part) => <PartCard key={part.code} part={part} />);
+  const partCards = partsList.map(renderPartCard);
   return (
     <section className={CLASS_NAMES.parts}>
       <h2 className={CLASS_NAMES.partsTitle}>{partsHeading}</h2>
@@ -32,8 +42,12 @@ function PartsList({ partsList }: Pick<TopicContent["assembly"], "partsList">) {
   );
 }
 
+interface AssemblyFormatProps {
+  readonly topic: TopicContent;
+}
+
 /** The topic as a model to build: a 3D stage, its parts, and steps to tick off one by one. */
-export function AssemblyFormat({ topic: { assembly } }: { readonly topic: TopicContent }) {
+export function AssemblyFormat({ topic: { assembly } }: AssemblyFormatProps) {
   const { steps, partsList, stageTitle, parts3d, stageVariant = DEFAULT_STAGE_VARIANT } = assembly;
   const [checkedSteps, setCheckedSteps] = useState<number[]>([]);
   const doneCount = checkedSteps.length;
@@ -52,11 +66,20 @@ export function AssemblyFormat({ topic: { assembly } }: { readonly topic: TopicC
     trackActivity(isAllDone ? "take_apart" : "assemble_all", { step_count: stepCount });
     setCheckedSteps(isAllDone ? [] : map(steps, "stepNumber"));
   };
-  const stepCards = steps.map((step) => {
+  const renderStepCard = (step: AssemblyStep) => {
     const { stepNumber } = step;
     const isDone = checkedSteps.includes(stepNumber);
-    return <AssemblyStepCard key={stepNumber} step={step} stageVariant={stageVariant} isDone={isDone} onToggle={toggleStep} />;
-  });
+    return (
+      <AssemblyStepCard
+        key={stepNumber}
+        step={step}
+        stageVariant={stageVariant}
+        isDone={isDone}
+        onToggle={toggleStep}
+      />
+    );
+  };
+  const stepCards = steps.map(renderStepCard);
 
   return (
     <article className={CLASS_NAMES.root}>

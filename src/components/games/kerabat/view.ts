@@ -1,15 +1,23 @@
 import * as THREE from "three";
-import { compact, filter, flatMap, map, some } from "lodash-es";
+import { compact, constant, filter, flatMap, map, some } from "lodash-es";
 import { P, match } from "ts-pattern";
-import type { BoardLine, LineTone } from "./board";
 import type { Placement } from "./figures";
-import { activeOf, clashesOf } from "./relation";
+import { activeOf } from "./relation";
 import type { Rope } from "./ropes";
 import { homeOf } from "./rules";
 import type { Scene } from "./scene";
-import { idOf, isAudit, nextNews, type SessionState, type Target } from "./state";
-import { fill, houseName, lineOf } from "./text";
-import type { Labels, Spec } from "./types";
+import { isAudit } from "./state";
+import { nextNews } from "./hud-items";
+import { type SessionState, type Target } from "./session-types";
+import { fill, houseName } from "./text";
+import type { Labels, Specification, Testimony } from "./types";
+import type { Indexed } from "./relation";
+import type { HouseView } from "./house";
+import { createBoardLines, whenNotKin } from "./board-lines";
+import type { WhenWithDeclareInput, WhenWithFigureInput, WhenWithPlotInput } from "./view-targets";
+const whenTogether = () => "calm" as const;
+const otherwiseKind = () => "taut" as const;
+const hasPointedIndex = (pointedIndex: number | undefined) => pointedIndex !== undefined;
 
 /**
  * Keeps the village in step with the session state: villagers walk to the
@@ -18,19 +26,32 @@ import type { Labels, Spec } from "./types";
  * shows the free roofs, the crier the coming news, and two rings mark what
  * is chosen and what is under the pointer.
  */
-export function createView(spec: Spec, labels: Labels, scene: Scene) {
+export function createView(specification: Specification, labels: Labels, scene: Scene) {
   const { ruleLine, emptyHouse, newsFooter, newsSign } = labels;
-  const { modulus, testimonies } = spec;
-  const isCurrentlyAudit = isAudit(spec);
+  const { modulus, testimonies } = specification;
+  const isCurrentlyAudit = isAudit(specification);
   const keyOf = (id: string, where: number | "g") => (isCurrentlyAudit ? `${id}@${where}` : id);
   const { layout, figures, carpenter, ropes, board, messenger, select } = scene;
 
-  const placements = (state: SessionState): Placement[] => [
-    ...flatMap(state.houses, (house, h) =>
-      house ? map(house, (id, index) => ({ key: keyOf(id, h), id, pos: layout.slot(h, index, house.length), lift: layout.lift(h, index, house.length) })) : []
-    ),
-    ...map(state.gate, (id, index) => ({ key: keyOf(id, "g"), id, pos: layout.queue(index), lift: layout.queueLift(index) })),
-  ];
+  const placements = (state: SessionState): Placement[] => {
+    const placeHouseMembers = (house: string[] | null, otherIndex: number) => {
+      if (!house) return [];
+      const placeHouseMember = (id: string, index: number) => ({
+        key: keyOf(id, otherIndex),
+        id,
+        position: layout.slot(otherIndex, index, house.length),
+        lift: layout.lift(otherIndex, index, house.length),
+      });
+      return map(house, placeHouseMember);
+    };
+    const placeGateVillager = (id: string, index: number) => ({
+      key: keyOf(id, "g"),
+      id,
+      position: layout.queue(index),
+      lift: layout.queueLift(index),
+    });
+    return [...flatMap(state.houses, placeHouseMembers), ...map(state.gate, placeGateVillager)];
+  };
 
   const spotOf = (state: SessionState, id: string) => {
     const height = homeOf(state.houses, id);
@@ -38,49 +59,40 @@ export function createView(spec: Spec, labels: Labels, scene: Scene) {
     return house ? layout.slot(height, house.indexOf(id), house.length) : null;
   };
 
-  const ropesOf = (state: SessionState): Rope[] =>
-    compact(
-      map(activeOf(spec, state.placed, state.struck), ({ t, i }) => {
-        const [a, b] = [spotOf(state, t.a), spotOf(state, t.b)];
-        const isTogether = homeOf(state.houses, t.a) === homeOf(state.houses, t.b);
-        if (!a || !b || (!t.kin && !isTogether)) return null;
-        const kind = match({ isKin: t.kin, isTogether })
-        .with({ isKin: false }, () => "clash" as const)
-        .with({ isTogether: true }, () => "calm" as const)
-        .otherwise(() => "taut" as const);
-      return { i, a, b, kind } satisfies Rope;
-      })
-    );
-
-  const boardOf = (state: SessionState): BoardLine[] => {
-    if (modulus) return [{ i: -1, text: fill(ruleLine, { n: modulus }), tone: "plain" }];
-    const clashes = map(clashesOf(activeOf(spec, state.placed, state.struck)), "i");
-    const picked = state.sel?.fig ? idOf(state.sel.fig) : "";
-    const shown = filter(
-      map(testimonies ?? [], (testimony, index) => ({ t: testimony, i: index })),
-      ({ t }) => (t.after ?? 0) <= state.placed
-    );
-    return map(shown, ({ t, i }) => {
-      const tone: LineTone = match({ isStruck: state.struck.includes(i), isClash: clashes.includes(i), isMine: t.a === picked || t.b === picked })
-        .with({ isStruck: true }, () => "struck" as const)
-        .with({ isClash: true }, () => "clash" as const)
-        .with({ isMine: true }, () => "mine" as const)
-        .otherwise(() => "plain" as const);
-      // Struck lines keep their grid cell: the grey look alone marks them.
-      return { i, text: lineOf(labels, t), tone };
-    });
+  const ropesOf = (state: SessionState): Rope[] => {
+    const createRope = ({ testimony, index }: Indexed) => {
+      const [first, second] = [spotOf(state, testimony.first), spotOf(state, testimony.second)];
+      const isTogether = homeOf(state.houses, testimony.first) === homeOf(state.houses, testimony.second);
+      if (!first || !second || (!testimony.kin && !isTogether)) return null;
+      const kind = match({ isKin: testimony.kin, isTogether })
+        .with({ isKin: false }, whenNotKin)
+        .with({ isTogether: true }, whenTogether)
+        .otherwise(otherwiseKind);
+      return { index, start: first, end: second, kind } satisfies Rope;
+    };
+    return compact(map(activeOf(specification, state.placed, state.struck), createRope));
   };
+  const { boardOf } = createBoardLines({ modulus, ruleLine, specification, testimonies, labels });
 
-  const where = (target: Target): THREE.Vector3 | null =>
-    match(target)
-      .with({ fig: P.string }, ({ fig }) => figures.positionOf(fig))
-      .with({ plot: P.number }, ({ plot }) => layout.plot(plot))
-      .with({ declare: P.number }, ({ declare }) => carpenter.plaques[declare - 1]?.getWorldPosition(new THREE.Vector3()).setY(0.05) ?? null)
-      .with({ action: "check" }, () => layout.elder.clone())
-      .with({ action: "roofs" }, () => layout.carpenter.clone())
-      .with({ action: "gate" }, () => layout.gate.clone())
-      .with({ action: "kabar" }, () => layout.messenger.clone())
-      .otherwise(() => null);
+  const where = (target: Target): THREE.Vector3 | null => {
+    const whenWithFigure = ({ figure }: WhenWithFigureInput) => figures.positionOf(figure);
+    const whenWithPlot = ({ plot }: WhenWithPlotInput) => layout.plot(plot);
+    const whenWithDeclare = ({ declare }: WhenWithDeclareInput) =>
+      carpenter.plaques[declare - 1]?.getWorldPosition(new THREE.Vector3()).setY(0.05) ?? null;
+    const whenCheck = () => layout.elder.clone();
+    const whenRoofs = () => layout.carpenter.clone();
+    const whenGate = () => layout.gate.clone();
+    const whenKabar = () => layout.messenger.clone();
+    return match(target)
+      .with({ figure: P.string }, whenWithFigure)
+      .with({ plot: P.number }, whenWithPlot)
+      .with({ declare: P.number }, whenWithDeclare)
+      .with({ action: "check" }, whenCheck)
+      .with({ action: "roofs" }, whenRoofs)
+      .with({ action: "gate" }, whenGate)
+      .with({ action: "kabar" }, whenKabar)
+      .otherwise(constant(null));
+  };
 
   const mark = (ring: THREE.Mesh, at: THREE.Vector3 | null, scale: number) => {
     ring.visible = !!at;
@@ -88,31 +100,39 @@ export function createView(spec: Spec, labels: Labels, scene: Scene) {
     ring.scale.setScalar(scale);
   };
 
-  const sync = (state: SessionState) => {
-    figures.sync(placements(state));
-    scene.houses.forEach(({ set }, index) => {
+  const synchronize = (state: SessionState) => {
+    figures.synchronize(placements(state));
+    const refreshHouse = ({ set }: HouseView, index: number) => {
       const house = state.houses[index];
       const settledName = house && (house.length ? houseName(labels, house) : emptyHouse);
       set(settledName);
-    });
-    ropes.sync(ropesOf(state));
-    const news = filter(testimonies ?? [], ({ after }) => (after ?? 0) > state.placed).length;
-    board.sync(boardOf(state), news ? fill(newsFooter, { n: news }) : null);
+    };
+    scene.houses.forEach(refreshHouse);
+    ropes.synchronize(ropesOf(state));
+    const isHeldBack = ({ after }: Testimony) => (after ?? 0) > state.placed;
+    const news = filter(testimonies ?? [], isHeldBack).length;
+    board.synchronize(boardOf(state), news ? fill(newsFooter, { n: news }) : null);
     carpenter.setRoofs(state.phase === "declare" ? 0 : state.roofs);
     carpenter.setDeclare(state.phase === "declare" && !state.isDone);
-    const soon = nextNews(spec, state);
+    const soon = nextNews(specification, state);
     messenger.setNews(soon !== null ? fill(newsSign, { n: soon }) : null);
-    figures.select(state.sel?.fig ?? null);
-    const sel = state.sel && !state.isDone ? where(state.sel) : null;
-    mark(select, sel, state.sel?.plot !== undefined ? 2.2 : 1);
-    const hov = state.hover && !state.isDone && !some([state.hover.line, state.hover.rope], (v) => v !== undefined) ? where(state.hover) : null;
-    mark(scene.hover, hov, match(state)
-      .when(() => state.hover?.plot !== undefined, () => 2.4)
-      .when(() => state.hover?.action, () => 1.6)
-      .otherwise(() => 1));
+    figures.select(state.selected?.figure ?? null);
+    const selected = state.selected && !state.isDone ? where(state.selected) : null;
+    mark(select, selected, state.selected?.plot !== undefined ? 2.2 : 1);
+    const hover =
+      state.hover && !state.isDone && !some([state.hover.line, state.hover.rope], hasPointedIndex)
+        ? where(state.hover)
+        : null;
+    const hasPlot = () => state.hover?.plot !== undefined;
+    const hasAction = () => state.hover?.action;
+    mark(
+      scene.hover,
+      hover,
+      match(state).when(hasPlot, constant(2.4)).when(hasAction, constant(1.6)).otherwise(constant(1))
+    );
   };
 
-  return { sync, spotOf };
+  return { synchronize, spotOf };
 }
 
 export type View = ReturnType<typeof createView>;

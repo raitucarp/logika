@@ -6,7 +6,7 @@ import { makeBoat, type Boat, type BoatLook } from "./boat";
 import { hullOf, LABEL_Y, SIZE, type Plan } from "./plan";
 import { sizeOf } from "./rules";
 import { label, retext } from "./sprites";
-import type { Isle, Spec } from "./types";
+import type { Isle, Specification } from "./types";
 
 /**
  * Both fleets of the level: one kora-kora per drawn element, a tag per boat
@@ -26,36 +26,40 @@ export interface Pose {
   readonly isExit?: boolean;
 }
 
-export function makeFleet(spec: Spec, plan: Plan, palette: GamePalette) {
+export function makeFleet(specification: Specification, plan: Plan, palette: GamePalette) {
   const { ink, paper, inkSoft } = palette;
-  const { W } = plan;
-  const { a, b } = spec;
+  const { visibleSlots } = plan;
+  const { first, second } = specification;
   const group = new THREE.Group();
   const boats = new Map<string, Boat>();
   const tags = new Map<string, THREE.Sprite>();
   const poses = new Map<string, Pose | null>();
-  const isles: Isle[] = ["a", "b"];
-  isles.forEach((isle) => {
-    const fleet = isle === "a" ? a : b;
-    fleet.items.forEach((id) => {
-      const boat = makeBoat(isle, id, sizeOf(fleet, id), palette, plan.k);
+  const isles: Isle[] = ["first", "second"];
+  const buildIsleFleet = (isle: Isle) => {
+    const fleet = isle === "first" ? first : second;
+    const addFleetBoat = (id: string) => {
+      const boat = makeBoat(isle, id, sizeOf(fleet, id), palette, plan.textScale);
       boat.group.visible = false;
       const tag = label(" ", { color: ink, background: paper, border: inkSoft, size: SIZE.label });
-      tag.scale.multiplyScalar(plan.k);
-      tag.userData.k = plan.k;
+      tag.scale.multiplyScalar(plan.textScale);
+      tag.userData.k = plan.textScale;
       tag.visible = false;
       boats.set(keyOf(isle, id), boat);
       tags.set(keyOf(isle, id), tag);
       group.add(boat.group, tag);
-    });
-  });
-  const ghostMat = makeRisoMaterial({ color: "#6e3b1f", halftone: 0.3, transparent: true, opacity: 0.3 });
-  const ghostGeo = new THREE.BoxGeometry(0.26, 0.1, hullOf(1));
-  const ghosts = { a: map(range(W), () => new THREE.Mesh(ghostGeo, ghostMat)), b: map(range(W), () => new THREE.Mesh(ghostGeo, ghostMat)) };
-  [...ghosts.a, ...ghosts.b].forEach((mesh) => {
+    };
+    fleet.items.forEach(addFleetBoat);
+  };
+  isles.forEach(buildIsleFleet);
+  const ghostMaterial = makeRisoMaterial({ color: "#6e3b1f", halftone: 0.3, transparent: true, opacity: 0.3 });
+  const ghostGeometry = new THREE.BoxGeometry(0.26, 0.1, hullOf(1));
+  const createMesh = () => new THREE.Mesh(ghostGeometry, ghostMaterial);
+  const ghosts = { first: map(range(visibleSlots), createMesh), second: map(range(visibleSlots), createMesh) };
+  const addHiddenGhost = (mesh: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>) => {
     mesh.visible = false;
     group.add(mesh);
-  });
+  };
+  [...ghosts.first, ...ghosts.second].forEach(addHiddenGhost);
 
   /** Pose a boat (null hides it). A hidden boat appears at its pose instead of gliding there. */
   const setPose = (key: string, pose: Pose | null) => {
@@ -94,8 +98,8 @@ export function makeFleet(spec: Spec, plan: Plan, palette: GamePalette) {
     mesh.position.set(x ?? 0, 0, z);
   };
 
-  const tick = (deltaSeconds: number, elapsed: number) =>
-    boats.forEach((boat, key) => {
+  const tick = (deltaSeconds: number, elapsed: number) => {
+    const sailTowardPose = (boat: Boat, key: string) => {
       const { group } = boat;
       const pose = poses.get(key);
       boat.pose(elapsed);
@@ -105,7 +109,9 @@ export function makeFleet(spec: Spec, plan: Plan, palette: GamePalette) {
       position.x += (pose.x - position.x) * ease;
       position.z += (pose.z - position.z) * ease;
       if (pose.isExit && Math.hypot(pose.x - position.x, pose.z - position.z) < 0.25) group.visible = false;
-    });
+    };
+    return boats.forEach(sailTowardPose);
+  };
 
   return { group, boats, setPose, setText, setTag, setGhost, tick };
 }

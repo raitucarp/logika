@@ -24,11 +24,11 @@ export interface Labels extends Notes, ClueNotes, Clues, Wrongs {
   readonly statusOpen: string;
   readonly statusBad: string;
   readonly ruleLine: string;
-  readonly btnCelup: string;
+  readonly buttonCelup: string;
   readonly inspectLine: string;
   readonly inspectClick: string;
   readonly inspectFound: string;
-  readonly btnTerima: string;
+  readonly buttonTerima: string;
   readonly cutSet: string;
   readonly cutLeft: string;
   readonly imageSet: string;
@@ -36,7 +36,7 @@ export interface Labels extends Notes, ClueNotes, Clues, Wrongs {
   readonly imageClick: string;
   readonly imagePick: string;
   readonly imageNone: string;
-  readonly btnSerah: string;
+  readonly buttonSerah: string;
   readonly optionFormat: string;
   readonly toastTaken: string;
   readonly toastLifted: string;
@@ -48,7 +48,7 @@ export interface Labels extends Notes, ClueNotes, Clues, Wrongs {
   readonly badAccept: string;
   readonly foundMany: string;
   readonly foundNone: string;
-  readonly wrongCol: string;
+  readonly wrongColumn: string;
   readonly alreadyFound: string;
   readonly rejectDone: string;
   readonly cutOne: string;

@@ -1,10 +1,10 @@
 import { map } from "lodash-es";
 import { match } from "ts-pattern";
 import { windowOf } from "./marks";
-import { addQ, mulQ, numQ, parseQ, q, type Q } from "./q";
-import { numSurd, parseSurd } from "./surd";
+import { addRational, multiplyRational, rationalToNumber, parseRational, makeRational, type Rational } from "./fractions";
+import { numberSurd, parseSurd } from "./surd";
 import type { SessionState } from "./state";
-import type { Spec } from "./types";
+import type { Specification, HigherStep, JudgeStep, CompareStep, SumStep } from "./types";
 
 /**
  * Which marks each post shows. Zoom 0 shows the level's base window;
@@ -14,23 +14,30 @@ import type { Spec } from "./types";
  * on the canal, or the flood rope.
  */
 
-export const gridOf = ({ grid }: Spec): Q[] => map(grid, parseQ);
+export const gridOf = ({ grid }: Specification): Rational[] => map(grid, parseRational);
 
-const baseCentre = ({ base, grid }: Spec) => numQ(addQ(parseQ(base), mulQ(q(4), parseQ(grid[0]))));
+const baseCentre = ({ base, grid }: Specification) => rationalToNumber(addRational(parseRational(base), multiplyRational(makeRational(4), parseRational(grid[0]))));
 
-export function focusOf(spec: Spec, state: SessionState, post: string): number {
-  const { steps } = spec;
+export function focusOf(specification: Specification, state: SessionState, post: string): number {
+  const { steps } = specification;
   const step = steps[state.step] ?? steps[0];
-  const level = (id: string) => numSurd(state.levels[id]);
+  const level = (id: string) => numberSurd(state.levels[id]);
+  const whenHigher = ({ basin, ask }: HigherStep) =>
+    basin === post ? (numberSurd(parseSurd(ask)) + level(post)) / 2 : level(post);
+  const whenJudge = ({ focus }: JudgeStep) => (focus ? numberSurd(parseSurd(focus)) : baseCentre(specification));
+  const whenCompare = ({ left, right }: CompareStep) => (level(left) + level(right)) / 2;
+  const whenSum = ({ canal, ask }: SumStep) => (canal === post ? numberSurd(parseSurd(ask)) : level(post));
+  const whenRope = () => (state.rope ? numberSurd(state.rope) : level(post));
+  const whenFill = () => level(post);
   return match(step)
-    .with({ kind: "higher" }, ({ basin, ask }) => (basin === post ? (numSurd(parseSurd(ask)) + level(post)) / 2 : level(post)))
-    .with({ kind: "judge" }, ({ focus }) => (focus ? numSurd(parseSurd(focus)) : baseCentre(spec)))
-    .with({ kind: "compare" }, ({ left, right }) => (level(left) + level(right)) / 2)
-    .with({ kind: "sum" }, ({ c, ask }) => (c === post ? numSurd(parseSurd(ask)) : level(post)))
-    .with({ kind: "rope" }, () => (state.rope ? numSurd(state.rope) : level(post)))
-    .with({ kind: "fill" }, () => level(post))
+    .with({ kind: "higher" }, whenHigher)
+    .with({ kind: "judge" }, whenJudge)
+    .with({ kind: "compare" }, whenCompare)
+    .with({ kind: "sum" }, whenSum)
+    .with({ kind: "rope" }, whenRope)
+    .with({ kind: "fill" }, whenFill)
     .exhaustive();
 }
 
-export const windowFor = (spec: Spec, state: SessionState, post: string): Q[] =>
-  windowOf(gridOf(spec), state.zoom, parseQ(spec.base), focusOf(spec, state, post), state.count);
+export const windowFor = (specification: Specification, state: SessionState, post: string): Rational[] =>
+  windowOf(gridOf(specification), state.zoom, parseRational(specification.base), focusOf(specification, state, post), state.count);

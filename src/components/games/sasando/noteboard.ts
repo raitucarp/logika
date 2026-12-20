@@ -15,31 +15,35 @@ import { setText, sizedLabel } from "./ruler-rows";
 const SLATE = "#e9d9b0";
 
 export function makeNoteboard(plan: Plan, palette: GamePalette) {
-  const { legend: L, rowY, isTall } = plan;
+  const { legend, rowY, isTall } = plan;
   const group = new THREE.Group();
-  const bottomY = rowY(L.top - L.h);
-  const slate = makeBlock(L.w, rowY(L.h), 0.08, { color: SLATE, halftone: 0.3 }, 0.05);
-  slate.position.set(L.x0 + L.w / 2, bottomY, -0.04);
-  const legs = times(2, (index) => {
+  const bottomY = rowY(legend.top - legend.height);
+  const slate = makeBlock(legend.width, rowY(legend.height), 0.08, { color: SLATE, halftone: 0.3 }, 0.05);
+  slate.position.set(legend.x0 + legend.width / 2, bottomY, -0.04);
+  const createLeg = (index: number) => {
     const leg = makeBlock(0.07, bottomY, 0.07, { color: "#7b4a2c", halftone: 0.3 }, 0.02);
-    leg.position.set(L.x0 + (index === 0 ? 0.25 : L.w - 0.25), 0, -0.06);
+    leg.position.set(legend.x0 + (index === 0 ? 0.25 : legend.width - 0.25), 0, -0.06);
     return leg;
-  });
+  };
+  const legs = times(2, createLeg);
   const style = { color: palette.ink, size: SIZE.legend };
-  const rows = Math.max(1, Math.round((L.h - 0.3) / L.lh));
-  const lines = times(rows, (index) => {
-    const sprite = sizedLabel("", style, plan.k);
-    sprite.position.set(L.x0 + 0.25, rowY(L.top - 0.15 - L.lh * (index + 0.5)), 0.06);
+  const rows = Math.max(1, Math.round((legend.height - 0.3) / legend.lineHeight));
+  const createLine = (index: number) => {
+    const sprite = sizedLabel("", style, plan.textScale);
+    sprite.position.set(legend.x0 + 0.25, rowY(legend.top - 0.15 - legend.lineHeight * (index + 0.5)), 0.06);
     return sprite;
-  });
+  };
+  const lines = times(rows, createLine);
   addAll(group, slate, ...(isTall ? [] : legs), ...lines);
 
-  const set = (texts: string[]) =>
-    lines.forEach((line, index) => {
+  const set = (texts: string[]) => {
+    const writeNoteLine = (line: THREE.Sprite, index: number) => {
       const { position, scale } = line;
       setText(line, texts[index] ?? "", style);
-      position.x = L.x0 + 0.25 + scale.x / 2;
-    });
+      position.x = legend.x0 + 0.25 + scale.x / 2;
+    };
+    return lines.forEach(writeNoteLine);
+  };
 
   return { group, set };
 }

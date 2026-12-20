@@ -2,7 +2,7 @@
  * Schema for the isometric game of each topic (one JSON file per topic under
  * `src/data/games/`). Wording lives in the JSON; the game module only reads it.
  */
-export interface GameLevel<Spec> {
+export interface GameLevel<Specification> {
   readonly id: string;
   /** Short level name shown on the level map. */
   readonly name: string;
@@ -17,10 +17,10 @@ export interface GameLevel<Spec> {
   /** Seconds a calm player needs; used to show the estimated length. */
   readonly estimatedSeconds: number;
   /** Game-specific level data, typed by each game module. */
-  readonly spec: Spec;
+  readonly specification: Specification;
 }
 
-export interface GameDefinition<Spec = unknown, Labels = Record<string, string>> {
+export interface GameDefinition<Specification = unknown, Labels = Record<string, string>> {
   /** Section slug this game belongs to (e.g. `ekstensionalitas`). */
   readonly sectionSlug: string;
   /** Module key in the game registry. */
@@ -37,5 +37,5 @@ export interface GameDefinition<Spec = unknown, Labels = Record<string, string>>
   readonly learns: readonly string[];
   readonly outro: { readonly title: string; readonly body: string };
   readonly labels: Labels;
-  readonly levels: readonly GameLevel<Spec>[];
+  readonly levels: readonly GameLevel<Specification>[];
 }

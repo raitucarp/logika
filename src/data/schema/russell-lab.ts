@@ -11,7 +11,7 @@ export interface RussellCatalogSet {
   why: string;
 }
 
-export interface RussellCatalogConfig {
+export interface RussellCatalogConfiguration {
   eyebrow: string;
   title: string;
   intro: string;
@@ -30,7 +30,7 @@ export interface RussellCatalogConfig {
   resetLabel: string;
 }
 
-export interface RussellMirrorConfig {
+export interface RussellMirrorConfiguration {
   eyebrow: string;
   title: string;
   intro: string;
@@ -57,13 +57,13 @@ export interface RussellHarborItem {
   selfMember: boolean;
 }
 
-export interface RussellHarborConfig {
+export interface RussellHarborConfiguration {
   eyebrow: string;
   title: string;
   intro: string;
   pool: RussellHarborItem[];
   defaultIds: string[];
-  setALabel: string;
+  baseSetLabel: string;
   setNameTex: string;
   resultNameTex: string;
   formulaTex: string;
@@ -77,8 +77,8 @@ export interface RussellHarborConfig {
   resetLabel: string;
 }
 
-export interface RussellLabConfig {
-  catalog: RussellCatalogConfig;
-  mirror: RussellMirrorConfig;
-  harbor: RussellHarborConfig;
+export interface RussellLabConfiguration {
+  catalog: RussellCatalogConfiguration;
+  mirror: RussellMirrorConfiguration;
+  harbor: RussellHarborConfiguration;
 }

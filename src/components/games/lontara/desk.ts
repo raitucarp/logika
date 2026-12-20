@@ -3,9 +3,19 @@ import { map } from "lodash-es";
 import { makeBlock, pickable } from "../engine";
 import type { GamePalette } from "../engine";
 import { makeSitti } from "./people";
-import { BUTTON_D, SIZE, type Plan } from "./plan";
+import { type Plan } from "./plan";
+import { BUTTON_DEPTH, SIZE } from "./plan-sizes";
 import { hitBox, label, retext, scaleText } from "./sprites";
 import type { Labels } from "./types";
+
+interface Style {
+  color: string;
+  background: string;
+  border: string;
+  size: number;
+}
+
+type Chest = ReturnType<typeof makeChest>;
 
 /**
  * Puang Sitti's low writing desk: three lines of text (the demand, its
@@ -20,14 +30,14 @@ const WOOD = "#8a5a36";
 function makeChest(text: string, color: string, palette: GamePalette, pick: Record<string, unknown>) {
   const group = pickable(new THREE.Group(), pick);
   const body = new THREE.Group();
-  const chest = makeBlock(1, 0.3, BUTTON_D, { color, halftone: 0.35 }, 0.07);
-  const lid = makeBlock(1, 0.07, BUTTON_D + 0.06, { color: WOOD, halftone: 0.3 }, 0.03);
+  const chest = makeBlock(1, 0.3, BUTTON_DEPTH, { color, halftone: 0.35 }, 0.07);
+  const lid = makeBlock(1, 0.07, BUTTON_DEPTH + 0.06, { color: WOOD, halftone: 0.3 }, 0.03);
   lid.position.y = 0.31;
   body.add(chest, lid);
   const sign = label(text, { color: palette.paper, background: color, border: palette.ink, size: SIZE.button });
-  const hit = hitBox(1, 1.2, BUTTON_D + 0.4);
+  const hit = hitBox(1, 1.2, BUTTON_DEPTH + 0.4);
   group.add(body, sign, hit);
-  const life = { t: 9, isHot: false };
+  const life = { age: 9, isHot: false };
   return {
     group,
     size: (width: number, signY: number) => {
@@ -35,15 +45,17 @@ function makeChest(text: string, color: string, palette: GamePalette, pick: Reco
       hit.scale.x = width + 0.2;
       sign.position.y = signY;
     },
-    bump: () => (life.t = 0),
+    bump: () => (life.age = 0),
     setHot: (isOn: boolean) => (life.isHot = isOn),
     tick: (deltaSeconds: number) => {
-      life.t += deltaSeconds;
-      const hop = Math.sin(Math.min(life.t * 9, Math.PI)) * 0.12 * Math.exp(-life.t * 2);
+      life.age += deltaSeconds;
+      const hop = Math.sin(Math.min(life.age * 9, Math.PI)) * 0.12 * Math.exp(-life.age * 2);
       body.position.y += (hop + (life.isHot ? 0.06 : 0) - body.position.y) * (1 - Math.exp(-deltaSeconds * 14));
     },
   };
 }
+
+const createLine = (style: Style) => label(" ", style);
 
 export function makeDesk(labels: Labels, palette: GamePalette) {
   const { paperDeep, water, paper, nila, gold, soga, sage } = palette;
@@ -61,7 +73,7 @@ export function makeDesk(labels: Labels, palette: GamePalette) {
     { color: palette.ink, background: paper, border: gold, size: SIZE.line },
     { color: paper, background: soga, border: palette.ink, size: SIZE.line },
   ];
-  const lines = map(styles, (style) => label(" ", style));
+  const lines = map(styles, createLine);
   group.add(table, track, fill, sitti, ...lines);
   const uji = makeChest(ujiSign, sage, palette, { button: "uji" });
   const mustahil = makeChest(mustahilSign, soga, palette, { button: "mustahil" });
@@ -69,33 +81,38 @@ export function makeDesk(labels: Labels, palette: GamePalette) {
   const life = { width: 2.1 };
 
   const place = (plan: Plan, parent: THREE.Object3D) => {
-    const { board, boardW, lineY, buttonW, signY } = plan;
+    const { board, boardWidth, lineY, buttonWidth, signY } = plan;
     group.position.copy(board);
-    table.scale.x = boardW;
-    life.width = boardW - 0.5;
+    table.scale.x = boardWidth;
+    life.width = boardWidth - 0.5;
     track.scale.x = life.width;
-    lines.forEach(({ position }, index) => position.set(0, lineY[index], 0.1));
-    sitti.position.x = -boardW / 2 + 0.35;
+    const setPosition = ({ position }: THREE.Sprite, index: number) => position.set(0, lineY[index], 0.1);
+    lines.forEach(setPosition);
+    sitti.position.x = -boardWidth / 2 + 0.35;
     uji.group.position.copy(plan.uji);
     mustahil.group.position.copy(plan.mustahil);
-    [uji, mustahil].forEach(({ size }) => size(buttonW, signY));
+    const sizeDeskButton = ({ size }: Chest) => size(buttonWidth, signY);
+    [uji, mustahil].forEach(sizeDeskButton);
     parent.add(group, uji.group, mustahil.group);
-    [group, uji.group, mustahil.group].forEach((group) => scaleText(group, plan.k));
+    const scaleTextForPlace = (group: THREE.Group) => scaleText(group, plan.textScale);
+    [group, uji.group, mustahil.group].forEach(scaleTextForPlace);
   };
 
-  const setText = (texts: string[]) =>
-    texts.forEach((text, index) => {
+  const setText = (texts: string[]) => {
+    const updateDeskLine = (text: string, index: number) => {
       if (text === shown[index]) return;
       shown[index] = text;
       retext(lines[index], text, styles[index]);
-    });
+    };
+    return texts.forEach(updateDeskLine);
+  };
 
   /** Tide left (1 … 0), or null on letters without a hurry. */
-  const setTide = (p: number | null) => {
-    track.visible = fill.visible = p !== null;
-    const q = Math.max(0.001, Math.min(1, p ?? 0));
-    fill.scale.x = q * life.width;
-    fill.position.x = (-life.width * (1 - q)) / 2;
+  const setTide = (tideLeft: number | null) => {
+    track.visible = fill.visible = tideLeft !== null;
+    const shownTide = Math.max(0.001, Math.min(1, tideLeft ?? 0));
+    fill.scale.x = shownTide * life.width;
+    fill.position.x = (-life.width * (1 - shownTide)) / 2;
   };
 
   const tick = (deltaSeconds: number, elapsed: number) => {

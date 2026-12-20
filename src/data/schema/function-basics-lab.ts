@@ -1,19 +1,19 @@
 /** Wording + data for the bespoke labs of the "dasar-fungsi" topic (quest "Kincir Satu Jawaban"). */
 
-import type { FnbProbeConfig } from "./function-basics-probe";
+import type { FunctionBasicsProbeConfiguration } from "./function-basics-probe";
 
 export type {
-  FnbCase,
-  FnbCaseDefinition,
-  FnbCasesConfig,
-  FnbCondition,
-  FnbFormula,
-  FnbProbeConfig,
-  FnbRule,
+  FunctionBasicsCase,
+  FunctionBasicsCaseDefinition,
+  FunctionBasicsCasesConfiguration,
+  FunctionBasicsCondition,
+  FunctionBasicsFormula,
+  FunctionBasicsProbeConfiguration,
+  FunctionBasicsRule,
 } from "./function-basics-probe";
 
 /** One member of a daerah asal (an argument) or of a daerah kawan (a possible value). */
-export interface FnbMember {
+export interface FunctionBasicsMember {
   /** Short symbol used in the math, e.g. "u", "A" or "-2". Unique inside its own oval. */
   id: string;
   /** Everyday name shown beside the dot. */
@@ -21,13 +21,13 @@ export interface FnbMember {
 }
 
 /** An arrow from an argument (`from`, an id of the daerah asal) to a value (`to`, an id of the daerah kawan). */
-export interface FnbArrow {
+export interface FunctionBasicsArrow {
   from: string;
   to: string;
 }
 
 /** A ready-made relation between two sets: maybe a function, maybe not. */
-export interface FnbMapping {
+export interface FunctionBasicsMapping {
   id: string;
   label: string;
   /** Everyday description (may hold inline `$…$`). */
@@ -37,13 +37,13 @@ export interface FnbMapping {
   /** KaTeX names of the two sets, e.g. `A` and `B`, or `\\{0, 1, 4, 9\\}`. */
   domainTex: string;
   codomainTex: string;
-  domain: FnbMember[];
-  codomain: FnbMember[];
-  arrows: FnbArrow[];
+  domain: FunctionBasicsMember[];
+  codomain: FunctionBasicsMember[];
+  arrows: FunctionBasicsArrow[];
 }
 
 /** Verdict wording shared by the bench and the mill. */
-export interface FnbVerdictCopy {
+export interface FunctionBasicsVerdictCopy {
   functionTitle: string;
   notFunctionTitle: string;
   /** `{{x}}`: the argument's name. */
@@ -61,12 +61,12 @@ export interface FnbVerdictCopy {
   rangePending: string;
 }
 
-export interface FnbBenchConfig {
+export interface FunctionBasicsBenchConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   presetsLabel: string;
-  presets: FnbMapping[];
+  presets: FunctionBasicsMapping[];
   clearLabel: string;
   domainLabel: string;
   codomainLabel: string;
@@ -77,13 +77,13 @@ export interface FnbBenchConfig {
   checklistLabel: string;
 }
 
-export interface FnbMillConfig {
+export interface FunctionBasicsMillConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   stageHint: string;
   presetsLabel: string;
-  presets: FnbMapping[];
+  presets: FunctionBasicsMapping[];
   runLabel: string;
   clearLabel: string;
   /** `{{x}}`: the sack picked first in the 3D mill. */
@@ -97,9 +97,9 @@ export interface FnbMillConfig {
   chutesLabel: string;
 }
 
-export interface FunctionBasicsLabConfig {
-  verdict: FnbVerdictCopy;
-  bench: FnbBenchConfig;
-  probe: FnbProbeConfig;
-  mill: FnbMillConfig;
+export interface FunctionBasicsLabConfiguration {
+  verdict: FunctionBasicsVerdictCopy;
+  bench: FunctionBasicsBenchConfiguration;
+  probe: FunctionBasicsProbeConfiguration;
+  mill: FunctionBasicsMillConfiguration;
 }

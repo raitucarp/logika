@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import siteCopy from "./site.json";
 import seoCopy from "./seo.json";
-import { ogImageFor } from "@/lib/seo/urls";
+import { openGraphImageFor } from "@/lib/seo/urls";
 
-const defaultImage = { ...ogImageFor(), alt: seoCopy.og.siteImageAlt };
+const defaultImage = { ...openGraphImageFor(), alt: seoCopy.og.siteImageAlt };
 
 export const SITE_METADATA: Metadata = {
   metadataBase: new URL(siteCopy.baseUrl),

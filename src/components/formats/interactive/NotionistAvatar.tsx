@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import { createAvatar } from "@dicebear/core";
 import { notionists } from "@dicebear/collection";
-import { thread as s } from "./ThreadFormat.styles";
+import { thread as threadStyles } from "./ThreadFormat.styles";
 
 const AVATAR_BACKGROUNDS = ["f6efe2", "e8dfd1", "f3e5d0", "e2ece9", "f7e4d4"];
 const AVATAR_PIXELS = 96;
@@ -20,5 +20,5 @@ export function NotionistAvatar({ seed, alt, size = "md" }: NotionistAvatarProps
     () => createAvatar(notionists, { seed, size: AVATAR_PIXELS, backgroundColor: AVATAR_BACKGROUNDS }).toDataUri(),
     [seed]
   );
-  return <img src={dataUri} alt={alt} className={s.avatar({ size })} />;
+  return <img src={dataUri} alt={alt} className={threadStyles.avatar({ size })} />;
 }

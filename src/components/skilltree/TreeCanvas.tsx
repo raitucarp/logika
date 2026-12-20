@@ -15,14 +15,15 @@ import { TREE_WORLD, nodeCentre } from "./geometry";
 import { nodeSize, type NodeSize } from "./node-look";
 import type { CurriculumModel } from "./useCurriculumModel";
 import { useTreeCamera } from "./useTreeCamera";
-import { treeCanvas as s } from "./TreeCanvas.styles";
+import { treeCanvas as treeCanvasStyles } from "./TreeCanvas.styles";
+import type { CurriculumNode } from "@/lib/curriculum/graph-types";
 
 const { tree } = skilltreeCopy;
 /** From how close each size of medal is named (same measure), as in a game tree; the hover card names any of them. */
 const NAME_ZOOM: Record<NodeSize, number> = { keystone: 0, notable: 0.3, small: 0.7 };
 /** The tree is always drawn at night: a dark scope in the reader's own palette. */
 const NIGHT_MODE = "dark";
-const WORLD_STYLE = { width: TREE_WORLD.w, height: TREE_WORLD.h };
+const WORLD_STYLE = { width: TREE_WORLD.width, height: TREE_WORLD.height };
 
 interface TreeCanvasProps {
   readonly model: CurriculumModel;
@@ -49,7 +50,7 @@ export function TreeCanvas({ model, selectedId, onSelect }: TreeCanvasProps) {
 
   const activeId = hoveredId ?? selectedId;
   const wheelHintText = wheelHint ? tree.wheelHint : "";
-  const chapterMedals = CURRICULUM_NODES.map((node) => {
+  const renderChapterMedal = (node: CurriculumNode) => {
     const { id } = node;
     return (
       <TreeNodeButton
@@ -65,7 +66,8 @@ export function TreeCanvas({ model, selectedId, onSelect }: TreeCanvasProps) {
         onFocus={focusNode}
       />
     );
-  });
+  };
+  const chapterMedals = CURRICULUM_NODES.map(renderChapterMedal);
 
   return (
     <div
@@ -74,23 +76,23 @@ export function TreeCanvas({ model, selectedId, onSelect }: TreeCanvasProps) {
       aria-label={tree.frameAria}
       data-mode={NIGHT_MODE}
       data-palette={palette}
-      className={s.frame()}
+      className={treeCanvasStyles.frame()}
     >
-      <div className={s.backdrop()} aria-hidden={IS_HIDDEN_FROM_READERS} />
-      <div className={s.world({ ready, moving })} style={WORLD_STYLE}>
+      <div className={treeCanvasStyles.backdrop()} aria-hidden={IS_HIDDEN_FROM_READERS} />
+      <div className={treeCanvasStyles.world({ ready, moving })} style={WORLD_STYLE}>
         <TreeScene />
         <TreeEdges levels={progress.levels} active={activeId} path={pathChapters} />
         <TreeHub model={model} />
         {chapterMedals}
         <HoverCard hoveredId={hoveredId} selectedId={selectedId} isBelow={isBelow} model={model} />
       </div>
-      <div className={s.vignette()} aria-hidden={IS_HIDDEN_FROM_READERS} />
+      <div className={treeCanvasStyles.vignette()} aria-hidden={IS_HIDDEN_FROM_READERS} />
 
       <ZoomToolbar api={api} />
 
       <DetailPanel panelRef={panel} selectedId={selectedId} model={model} onSelect={onSelect} />
 
-      <div className={s.hint({ shown: wheelHint })} role={STATUS_ROLE}>
+      <div className={treeCanvasStyles.hint({ shown: wheelHint })} role={STATUS_ROLE}>
         {wheelHintText}
       </div>
     </div>

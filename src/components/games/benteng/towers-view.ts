@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { burst, createTweener, EASE } from "../engine";
-import type { IsoStage } from "../engine/types";
+import type { IsometricStage } from "../engine/types";
 import type { BeadKit } from "./beads";
 import { discard } from "./dispose";
 import { type Look, restyle, textY } from "./look";
 import { makeTowerModel, type TowerModel } from "./pieces-towers";
-import type { Tower } from "./sim-types";
+import type { Tower } from "./simulation-types";
 
 /** Tower models on their pads, build/sell animations and flying bead shots. */
 
@@ -21,15 +21,15 @@ export interface TowersView {
 
 const SHOT_SECONDS = 0.22;
 
-export function createTowersView(stage: IsoStage, kit: BeadKit, look: Look): TowersView {
+export function createTowersView(stage: IsometricStage, kit: BeadKit, look: Look): TowersView {
   const { palette, root } = stage;
   const tween = createTweener(stage);
   const models = new Map<number, TowerModel>();
   const shot = new THREE.SphereGeometry(0.07, 10, 8);
 
   const add = (tower: Tower) => {
-    const { spec, tile } = tower;
-    const model = makeTowerModel(spec, palette, kit);
+    const { specification, tile } = tower;
+    const model = makeTowerModel(specification, palette, kit);
     const { group } = model;
     Object.assign(group.userData, { pick: true, tower: tower.pad });
     group.position.set(tile.x, 0.08, tile.z);
@@ -46,7 +46,8 @@ export function createTowersView(stage: IsoStage, kit: BeadKit, look: Look): Tow
     if (!model) return;
     models.delete(pad);
     burst(stage, model.group.position.clone().setY(0.4), palette.clay, 14);
-    tween.to(model.group.scale, { x: 0.01, y: 0.01, z: 0.01 }, 0.25).then(() => discard(model.group));
+    const discardSoldTower = () => discard(model.group);
+    tween.to(model.group.scale, { x: 0.01, y: 0.01, z: 0.01 }, 0.25).then(discardSoldTower);
   };
 
   const fire = (tower: Tower, to: THREE.Vector3, color: string) => {
@@ -58,25 +59,31 @@ export function createTowersView(stage: IsoStage, kit: BeadKit, look: Look): Tow
     root.add(bead);
     model.group.scale.y = 0.9;
     tween.to(model.group.scale, { y: 1 }, 0.2, EASE.outBack);
-    tween.to(bead.position, { x: to.x, y: to.y, z: to.z }, SHOT_SECONDS, EASE.linear).then(() => {
+    const burstOnImpact = () => {
       bead.removeFromParent();
       bead.material.dispose();
       burst(stage, to, color, 8);
-    });
+    };
+    tween.to(bead.position, { x: to.x, y: to.y, z: to.z }, SHOT_SECONDS, EASE.linear).then(burstOnImpact);
   };
 
-  const idle = (elapsed: number) =>
-    models.forEach(({ group }, pad) => {
+  const idle = (elapsed: number) => {
+    const swayTowerSign = ({ group }: TowerModel, pad: number) => {
       const sign = group.children[group.children.length - 1];
       const hung = look.signY[pad];
       const y = hung === undefined ? textY(sign, look.text) : hung - group.position.y;
       sign.position.y = y + Math.sin(elapsed * 2 + pad) * 0.03;
-    });
+    };
+    return models.forEach(swayTowerSign);
+  };
 
   return {
     add,
     remove,
-    targets: () => [...models.values()].map(({ group }) => group),
+    targets: () => {
+      const readGroup = ({ group }: TowerModel) => group;
+      return [...models.values()].map(readGroup);
+    },
     fire,
     idle,
     dispose: () => {

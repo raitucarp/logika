@@ -3,8 +3,10 @@ import { match } from "ts-pattern";
 import { makeMarker, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { addAll } from "@/lib/three-add";
-import { BEAM_Y, PEG_TOP, SIZE, type RulerPlan } from "./plan";
+import { type RulerPlan } from "./plan";
+import { BEAM_Y, PEG_TOP, SIZE } from "./plan-sizes";
 import { hitBox, label } from "./sprites";
+import { constant } from "lodash-es";
 
 /**
  * One fraction mark on the bamboo ruler: a carved notch, its label on one
@@ -27,12 +29,18 @@ export interface MarkLook {
   readonly ring: "hot" | "good" | "bad" | null;
 }
 
-const PEG_H = PEG_TOP - BEAM_Y - 0.08;
+const PEG_HEIGHT = PEG_TOP - BEAM_Y - 0.08;
 
 interface ShownState {
   width: number;
   ring: string;
 }
+
+const setPositionY = ({
+  position,
+}:
+  | THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>
+  | THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial>) => (position.y = BEAM_Y + 0.08 + PEG_HEIGHT / 2);
 
 export function makeMark(id: string, text: string, plan: RulerPlan, palette: GamePalette) {
   const { ink, paper, inkSoft, soga, nila, sage } = palette;
@@ -41,11 +49,20 @@ export function makeMark(id: string, text: string, plan: RulerPlan, palette: Gam
   const notch = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.05, 0.24), new THREE.MeshBasicMaterial({ color: ink }));
   notch.position.y = BEAM_Y + 0.08;
   const sign = label(text, { color: ink, background: paper, border: inkSoft, size: SIZE.mark });
-  sign.scale.multiplyScalar(plan.k);
-  const round = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, PEG_H, 14), makeRisoMaterial({ color: soga, halftone: 0.3 })));
-  const square = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.17, PEG_H, 0.17), makeRisoMaterial({ color: nila, halftone: 0.3 })));
-  const cap = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.18, 4), makeRisoMaterial({ color: palette.gold, halftone: 0.2 })));
-  [round, square].forEach(({ position }) => (position.y = BEAM_Y + 0.08 + PEG_H / 2));
+  sign.scale.multiplyScalar(plan.textScale);
+  const round = shadowed(
+    new THREE.Mesh(
+      new THREE.CylinderGeometry(0.085, 0.085, PEG_HEIGHT, 14),
+      makeRisoMaterial({ color: soga, halftone: 0.3 })
+    )
+  );
+  const square = shadowed(
+    new THREE.Mesh(new THREE.BoxGeometry(0.17, PEG_HEIGHT, 0.17), makeRisoMaterial({ color: nila, halftone: 0.3 }))
+  );
+  const cap = shadowed(
+    new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.18, 4), makeRisoMaterial({ color: palette.gold, halftone: 0.2 }))
+  );
+  [round, square].forEach(setPositionY);
   cap.position.y = PEG_TOP - 0.03;
   const ring = makeMarker(ink, 0.32);
   ring.position.y = BEAM_Y + 0.11;
@@ -62,26 +79,26 @@ export function makeMark(id: string, text: string, plan: RulerPlan, palette: Gam
     cap.visible = hasFlag;
     if (look.width !== shown.width) {
       shown.width = look.width;
-      const top = rowY(1) + (SIZE.mark * plan.k) / 2;
+      const top = rowY(1) + (SIZE.mark * plan.textScale) / 2;
       hit.scale.set(look.width, top + 0.1, 1);
       hit.position.y = (top + 0.1) / 2;
     }
     ring.visible = look.ring !== null || hasFlag;
     const color = match(look)
-      .when(() => look.ring === "good", () => sage)
-      .when(() => look.ring === "bad", () => soga)
-      .when(() => hasFlag, () => palette.gold)
-      .otherwise(() => ink);
+      .when(constant(look.ring === "good"), constant(sage))
+      .when(constant(look.ring === "bad"), constant(soga))
+      .when(constant(hasFlag), constant(palette.gold))
+      .otherwise(constant(ink));
     if (shown.ring !== color) {
       shown.ring = color;
       ring.material.uniforms?.uColor?.value.set(color);
     }
   };
-  const setAlpha = (a: number) => {
-    sign.material.opacity = a;
-    group.visible = a > 0.02;
+  const setAlpha = (opacity: number) => {
+    sign.material.opacity = opacity;
+    group.visible = opacity > 0.02;
   };
   return { id, group, set, setAlpha };
 }
 
-export type MarkObj = ReturnType<typeof makeMark>;
+export type MarkObject = ReturnType<typeof makeMark>;

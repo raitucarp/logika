@@ -15,44 +15,63 @@ const LEAVE = 2.6;
  * left, the night is over.
  */
 export function createFleet(flow: Flow, watch: Watch) {
-  const { spec, state, changed, checkEnd } = flow;
+  const { specification, state, changed, checkEnd } = flow;
 
   const launch = () => {
-    const free = difference(range(spec.lanes), map(state.boats, "lane"));
-    const turn = state.launched % spec.lanes;
-    const lane = sortBy(free, (l) => (l - turn + spec.lanes) % spec.lanes)[0];
-    if (lane === undefined || state.launched >= spec.boats.length) return;
-    const boat: Boat = { id: state.launched, spec: spec.boats[state.launched], lane, phase: "sailing", t: 0, wait: 0, outcome: null, given: null };
-    Object.assign(state, { boats: [...state.boats, boat], launched: state.launched + 1, nextIn: spec.gap });
+    const free = difference(range(specification.lanes), map(state.boats, "lane"));
+    const turn = state.launched % specification.lanes;
+    const measureLaneTurn = (freeLane: number) => (freeLane - turn + specification.lanes) % specification.lanes;
+    const lane = sortBy(free, measureLaneTurn)[0];
+    if (lane === undefined || state.launched >= specification.boats.length) return;
+    const boat: Boat = {
+      id: state.launched,
+      specification: specification.boats[state.launched],
+      lane,
+      phase: "sailing",
+      progress: 0,
+      wait: 0,
+      outcome: null,
+      given: null,
+    };
+    Object.assign(state, { boats: [...state.boats, boat], launched: state.launched + 1, nextIn: specification.gap });
   };
 
   const advance = (deltaSeconds: number) => {
     state.clock += deltaSeconds;
     if (state.isDone || state.phase !== "watch") return;
     state.nextIn -= deltaSeconds;
-    const isBusy = some(state.boats, ({ phase }) => phase !== "leaving");
+    const isNotLeaving = ({ phase }: Boat) => phase !== "leaving";
+    const isBusy = some(state.boats, isNotLeaving);
     if (state.nextIn <= 0 || !isBusy) launch();
     const events = { hasArrived: false, gone: 0 };
-    forEach(state.boats, (boat) =>
-      match(boat.phase)
-        .with("sailing", () => {
-          boat.t += deltaSeconds / spec.sail;
-          if (boat.t < 1) return;
-          Object.assign(boat, { phase: "waiting", t: 0, wait: 0 });
-          events.hasArrived = true;
-        })
-        .with("waiting", () => {
-          boat.wait += deltaSeconds;
-          if (spec.drift && boat.wait >= spec.drift) watch.drift(boat);
-        })
-        .with("leaving", () => {
-          boat.t += deltaSeconds / LEAVE;
-          if (boat.t >= 1) events.gone += 1;
-        })
-        .exhaustive()
-    );
+    const advanceBoat = (boat: Boat) => {
+      const whenSailing = () => {
+        boat.progress += deltaSeconds / specification.sail;
+        if (boat.progress < 1) return;
+        Object.assign(boat, { phase: "waiting", progress: 0, wait: 0 });
+        events.hasArrived = true;
+      };
+      const whenWaiting = () => {
+        boat.wait += deltaSeconds;
+        if (specification.drift && boat.wait >= specification.drift) watch.drift(boat);
+      };
+      const whenLeaving = () => {
+        boat.progress += deltaSeconds / LEAVE;
+        if (boat.progress >= 1) events.gone += 1;
+      };
+      return match(boat.phase)
+        .with("sailing", whenSailing)
+        .with("waiting", whenWaiting)
+        .with("leaving", whenLeaving)
+        .exhaustive();
+    };
+    forEach(state.boats, advanceBoat);
     if (!events.hasArrived && !events.gone) return;
-    Object.assign(state, { boats: filter(state.boats, ({ phase, t }) => phase !== "leaving" || t < 1), resolved: state.resolved + events.gone });
+    const isNotLeavingOrProgressBelowOne = ({ phase, progress }: Boat) => phase !== "leaving" || progress < 1;
+    Object.assign(state, {
+      boats: filter(state.boats, isNotLeavingOrProgressBelowOne),
+      resolved: state.resolved + events.gone,
+    });
     changed();
     checkEnd();
   };

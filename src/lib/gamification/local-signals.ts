@@ -39,7 +39,8 @@ const levelStarsOf = (storedJson: string | null): LevelStars => {
 
 const storageKeysOf = (storage: Storage): string[] => {
   const { length } = storage;
-  return times(length, (index) => storage.key(index) ?? "");
+  const readStorageKey = (index: number) => storage.key(index) ?? "";
+  return times(length, readStorageKey);
 };
 
 const isGameProgressKey = (storageKey: string) => storageKey.startsWith(GAME_PROGRESS_PREFIX);
@@ -50,12 +51,13 @@ export const readGameStarsBySlug = (): GameStarsBySlug => {
   const storage = browserStorage();
   if (!storage) return {};
   const gameKeys = storageKeysOf(storage).filter(isGameProgressKey);
-  const starPairs = gameKeys.map((gameKey): [string, LevelStars] => {
+  const createStarPair = (gameKey: string): [string, LevelStars] => {
     const slug = gameKey.slice(GAME_PROGRESS_PREFIX.length);
     const storedLevels = storage.getItem(gameKey);
     const levelStars = levelStarsOf(storedLevels);
     return [slug, levelStars];
-  });
+  };
+  const starPairs = gameKeys.map(createStarPair);
   return fromPairs(starPairs);
 };
 
@@ -92,13 +94,14 @@ export const restoreLocalSignals = (games: GameStarsBySlug = {}, secrets: readon
   if (!storage) return;
   const currentStarsBySlug = readGameStarsBySlug();
   const restoredGames = toPairs(games);
-  restoredGames.forEach(([slug, restoredLevels]) => {
+  const restoreGameStars = ([slug, restoredLevels]: [string, Readonly<Record<string, number>>]) => {
     const currentLevels = { ...currentStarsBySlug[slug] };
     const restoredLevelStars = pickBy(restoredLevels, isNumber);
     const bestLevels = mergeWith(currentLevels, restoredLevelStars, keepBestStars);
     const gameKey = gameProgressKeyOf(slug);
     writeStoredJson(storage, gameKey, bestLevels);
-  });
+  };
+  restoredGames.forEach(restoreGameStars);
   const restoredSecrets = secrets.filter(isString);
   const allSecrets = uniq([...readSecrets(), ...restoredSecrets]);
   writeStoredJson(storage, SECRETS_KEY, allSecrets);

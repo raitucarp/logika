@@ -2,31 +2,63 @@ import { flatMap } from "lodash-es";
 import { describe, expect, it } from "vitest";
 import { FORMAT_SEQUENCE, OPENLOGIC_PARTS } from "@/data/catalog";
 import { getTopicContentBySlug } from "@/data/topics";
-import { WEBSITE_JSON_LD } from "@/lib/seo/json-ld";
+import { WEBSITE_JSON_LINKED_DATA } from "@/lib/seo/json-linked-data";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { formatSeo, partSeo, sectionSeo } from "@/lib/seo/route-seo";
-import { absoluteUrl, markdownPathFor, ogImageFor } from "@/lib/seo/urls";
+import { absoluteUrl, markdownPathFor, openGraphImageFor } from "@/lib/seo/urls";
 import { fingerprint } from "./fingerprint";
+import type { ChapterNode, FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
 
-const liveSections = flatMap(OPENLOGIC_PARTS, (part) =>
-  flatMap(part.chapters, ({ sections }) => sections.filter(({ status }) => status === "live")).map((section) => ({
+interface CreateTopicPageInput {
+  part: PartNode;
+  section: SectionNode;
+}
+
+const isLive = ({ status }: SectionNode) => status === "live";
+const readLiveSections = ({ sections }: ChapterNode) => sections.filter(isLive);
+const createLiveSection = (part: PartNode) => {
+  const createPartSection = (section: SectionNode) => ({
     part,
     section,
-  }))
-);
+  });
+  return flatMap(part.chapters, readLiveSections).map(createPartSection);
+};
+
+const liveSections = flatMap(OPENLOGIC_PARTS, createLiveSection);
 const [firstLive] = liveSections;
-const faqFormat = FORMAT_SEQUENCE.find(({ slug }) => slug === "faq")!;
+
+const isFaq = ({ slug }: FormatDefinition) => slug === "faq";
+const faqFormat = FORMAT_SEQUENCE.find(isFaq)!;
 const topicOf = (slug: string) => getTopicContentBySlug(slug);
+
+const createTopicPage = ({ part, section }: CreateTopicPageInput) => sectionSeo(part, section, topicOf(section.slug));
+const createFormatPages = ({ part, section }: CreateTopicPageInput) => {
+  const formatSeoFormatDefinition = (formatDefinition: FormatDefinition) =>
+    formatSeo(part, section, formatDefinition, topicOf(section.slug));
+  return FORMAT_SEQUENCE.map(formatSeoFormatDefinition);
+};
 
 describe("search metadata and structured data", () => {
   it("builds URLs and image paths", () => {
-    expect([absoluteUrl("/a/b/"), markdownPathFor("/a/b/"), markdownPathFor("/a/b"), ogImageFor()]).toMatchSnapshot();
+    expect([
+      absoluteUrl("/a/b/"),
+      markdownPathFor("/a/b/"),
+      markdownPathFor("/a/b"),
+      openGraphImageFor(),
+    ]).toMatchSnapshot();
   });
 
   it("describes the home page and a plain article page", () => {
     const homePage = { title: "Logika", description: "D", path: "/", absoluteTitle: true };
-    const articlePage = { title: "T", description: "D", path: "/x/", imageKey: "k", type: "article", markdownPath: "/x/index.md" } as const;
-    expect([buildPageMetadata(homePage), buildPageMetadata(articlePage), WEBSITE_JSON_LD]).toMatchSnapshot();
+    const articlePage = {
+      title: "T",
+      description: "D",
+      path: "/x/",
+      imageKey: "k",
+      type: "article",
+      markdownPath: "/x/index.md",
+    } as const;
+    expect([buildPageMetadata(homePage), buildPageMetadata(articlePage), WEBSITE_JSON_LINKED_DATA]).toMatchSnapshot();
   });
 
   it("describes a part, a topic and its FAQ page in full", () => {
@@ -38,10 +70,8 @@ describe("search metadata and structured data", () => {
 
   it("keeps every part, topic and format page unchanged", () => {
     const partPages = OPENLOGIC_PARTS.map(partSeo);
-    const topicPages = liveSections.map(({ part, section }) => sectionSeo(part, section, topicOf(section.slug)));
-    const formatPages = liveSections.flatMap(({ part, section }) =>
-      FORMAT_SEQUENCE.map((formatDefinition) => formatSeo(part, section, formatDefinition, topicOf(section.slug)))
-    );
+    const topicPages = liveSections.map(createTopicPage);
+    const formatPages = liveSections.flatMap(createFormatPages);
     const pageCounts = [partPages.length, topicPages.length, formatPages.length];
     const digests = [fingerprint(partPages), fingerprint(topicPages), fingerprint(formatPages)];
     expect({ pageCounts, digests }).toMatchSnapshot();

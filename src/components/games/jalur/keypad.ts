@@ -1,11 +1,23 @@
 import * as THREE from "three";
-import { map } from "lodash-es";
+import { constant, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeBlock, pickable } from "../engine";
 import type { GamePalette } from "../engine";
-import { KEY_COLS, SIZE, type Plan } from "./plan";
+import { type Plan } from "./plan";
+import { KEY_COLUMNS, SIZE } from "./plan-sizes";
 import { hitBox, label, scaleText } from "./sprites";
 import type { Labels } from "./types";
+
+type Index = 0 | 1 | 5 | 2 | 7 | 3 | 4 | 6 | 8 | 9;
+
+interface CreateKeyEntryResult {
+  definition: KeyDefinition;
+  group: THREE.Group;
+  setEnabled: (isOn: boolean) => void;
+  setHot: (isOn: boolean) => boolean;
+  press: () => number;
+  tick: (deltaSeconds: number) => void;
+}
 
 /**
  * The keypad in front of Sari's board: a row of helper keys (halve, divide
@@ -17,59 +29,61 @@ import type { Labels } from "./types";
 
 export type KeyId = "half" | "third" | "plus" | "empty" | "prev" | "next" | "comma" | "back" | "ok" | `${number}`;
 
-interface KeyDef {
+export interface KeyDefinition {
   readonly id: KeyId;
   readonly row: number;
-  readonly col: number;
+  readonly column: number;
   readonly span: number;
 }
 
-const DIGITS: KeyDef[] = map(["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"], (d, index) => ({
-  id: d as KeyId,
+const createDigit = (digit: string, index: Index) => ({
+  id: digit as KeyId,
   row: 1 + Math.floor(index / 5),
-  col: index % 5,
+  column: index % 5,
   span: 1,
-}));
+});
 
-export const KEYS: KeyDef[] = [
-  { id: "half", row: 0, col: 0, span: 1 },
-  { id: "third", row: 0, col: 1, span: 1 },
-  { id: "plus", row: 0, col: 2, span: 1 },
-  { id: "empty", row: 0, col: 3, span: 2 },
-  { id: "prev", row: 0, col: 5, span: 1 },
-  { id: "next", row: 0, col: 6, span: 1 },
+const DIGITS: KeyDefinition[] = map(["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"], createDigit);
+
+export const KEYS: KeyDefinition[] = [
+  { id: "half", row: 0, column: 0, span: 1 },
+  { id: "third", row: 0, column: 1, span: 1 },
+  { id: "plus", row: 0, column: 2, span: 1 },
+  { id: "empty", row: 0, column: 3, span: 2 },
+  { id: "prev", row: 0, column: 5, span: 1 },
+  { id: "next", row: 0, column: 6, span: 1 },
   ...DIGITS,
-  { id: "comma", row: 1, col: 5, span: 1 },
-  { id: "back", row: 1, col: 6, span: 1 },
-  { id: "ok", row: 2, col: 5, span: 2 },
+  { id: "comma", row: 1, column: 5, span: 1 },
+  { id: "back", row: 1, column: 6, span: 1 },
+  { id: "ok", row: 2, column: 5, span: 2 },
 ];
 
 export function keyText(labels: Labels, id: KeyId): string {
-  const { keyHalf, keyThird, keyPlus, keyEmpty, pagePrev, pageNext, keyComma, keyBack, keyOk } = labels;
-  const words: Record<string, string> = { half: keyHalf, third: keyThird, plus: keyPlus, empty: keyEmpty, prev: pagePrev, next: pageNext, comma: keyComma, back: keyBack, ok: keyOk };
+  const { keyHalf, keyThird, keyPlus, keyEmpty, pagePrevious, pageNext, keyComma, keyBack, keyOk } = labels;
+  const words: Record<string, string> = { half: keyHalf, third: keyThird, plus: keyPlus, empty: keyEmpty, prev: pagePrevious, next: pageNext, comma: keyComma, back: keyBack, ok: keyOk };
   return words[id] ?? id;
 }
 
-function makeKey(definition: KeyDef, plan: Plan, palette: GamePalette, labels: Labels) {
+function makeKey(definition: KeyDefinition, plan: Plan, palette: GamePalette, labels: Labels) {
   const { gold, nila, sage, paperDeep, paper, inkSoft } = palette;
-  const { keyX, keyZ, kw, kd } = plan;
-  const { id, col, span, row } = definition;
+  const { keyX, keyZ, keyWidth, keyDepth } = plan;
+  const { id, column, span, row } = definition;
   const group = pickable(new THREE.Group(), { key: id });
-  group.position.set(keyX(col, span), 0, keyZ(row));
+  group.position.set(keyX(column, span), 0, keyZ(row));
   const isPage = id === "prev" || id === "next";
   const color = match(isPage)
-    .when(() => isPage, () => gold)
-    .when(() => row === 0, () => nila)
-    .when(() => id === "ok", () => sage)
-    .otherwise(() => paperDeep);
+    .when(constant(isPage), constant(gold))
+    .when(constant(row === 0), constant(nila))
+    .when(constant(id === "ok"), constant(sage))
+    .otherwise(constant(paperDeep));
   const ink = row === 0 || id === "ok" ? paper : palette.ink;
-  const cap = makeBlock(span * kw - 0.08, 0.14, kd - 0.08, { color, halftone: 0.3 }, 0.05);
+  const cap = makeBlock(span * keyWidth - 0.08, 0.14, keyDepth - 0.08, { color, halftone: 0.3 }, 0.05);
   const text = label(keyText(labels, id), { color: ink, size: SIZE.key });
   text.position.y = 0.2;
-  group.add(cap, text, hitBox(span * kw, 0.5, kd));
+  group.add(cap, text, hitBox(span * keyWidth, 0.5, keyDepth));
   const life = { press: 9, isHot: false };
   return {
-    def: definition,
+    definition,
     group,
     setEnabled: (isOn: boolean) => {
       cap.material.color.set(isOn ? color : inkSoft);
@@ -88,17 +102,22 @@ function makeKey(definition: KeyDef, plan: Plan, palette: GamePalette, labels: L
 export type Key = ReturnType<typeof makeKey>;
 
 export function makeKeypad(plan: Plan, palette: GamePalette, labels: Labels) {
-  const { keyZ, kd, kw, desk } = plan;
+  const { keyZ, keyDepth, keyWidth, desk } = plan;
   const group = new THREE.Group();
-  const keys = map(KEYS, (definition) => makeKey(definition, plan, palette, labels));
-  const z0 = keyZ(0) - kd / 2;
-  const depth = keyZ(2) + kd / 2 - z0;
-  const base = makeBlock(KEY_COLS * kw + 0.2, 0.08, depth + 0.16, { color: "#7a4a2a", halftone: 0.35 }, 0.05);
+  const createKey = (definition: KeyDefinition) => makeKey(definition, plan, palette, labels);
+  const keys = map(KEYS, createKey);
+  const z0 = keyZ(0) - keyDepth / 2;
+  const depth = keyZ(2) + keyDepth / 2 - z0;
+  const base = makeBlock(KEY_COLUMNS * keyWidth + 0.2, 0.08, depth + 0.16, { color: "#7a4a2a", halftone: 0.35 }, 0.05);
   base.position.set(desk.x, -0.06, z0 + depth / 2);
   group.add(base, ...map(keys, "group"));
-  scaleText(group, plan.k);
-  const byId = new Map(map(keys, (key) => [key.def.id, key]));
-  const tick = (deltaSeconds: number) => keys.forEach(({ tick }) => tick(deltaSeconds));
+  scaleText(group, plan.textScale);
+  const createKeyEntry = (key: Key): [KeyId, CreateKeyEntryResult] => [key.definition.id, key];
+  const byId = new Map(map(keys, createKeyEntry));
+  const tick = (deltaSeconds: number) => {
+    const tickKey = ({ tick }: Key) => tick(deltaSeconds);
+    return keys.forEach(tickKey);
+  };
   return { group, keys, byId, tick };
 }
 

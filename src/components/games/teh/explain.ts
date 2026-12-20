@@ -1,7 +1,27 @@
 import { match } from "ts-pattern";
-import { leq, naiveSum, same, sub, targetOf, upright } from "./rules";
-import { factor, fill, num, pairText, productText } from "./text";
+import { naiveSum, targetOf } from "./rules";
+import { lessOrEqual, same, sub, upright } from "./rules-arithmetic";
+import { factor, fill, number, pairText, productText } from "./text";
 import type { Labels, Order, Pair } from "./types";
+import { constant } from "lodash-es";
+
+interface SumOrder {
+  readonly kind: "tambah";
+  readonly x: Pair;
+  readonly y: Pair;
+  readonly say?: string;
+}
+
+interface ProductOrder {
+  readonly kind: "kali";
+  readonly x: Pair;
+  readonly y: Pair;
+  readonly say?: string;
+}
+
+interface WhenUtuhInput {
+  wholeNumber: number;
+}
 
 /**
  * Nek Saniah's check at the bush, told as a toast: the order's blend worked
@@ -15,41 +35,57 @@ const corners = (pair: Pair, otherPair: Pair) => ({ a: factor(pair[0]), b: facto
 /** The working that turns an order into one blend (empty for a plain blend). */
 function working(labels: Labels, order: Order) {
   const { sumIs, productIs, wholeIs } = labels;
-  const p = (pair: Pair) => pairText(labels, pair);
+  const textOf = (pair: Pair) => pairText(labels, pair);
+  const whenTambah = (sumOrder: SumOrder) =>
+    fill(sumIs, {
+      ...corners(sumOrder.x, sumOrder.y),
+      x: textOf(sumOrder.x),
+      y: textOf(sumOrder.y),
+      s: textOf(targetOf(sumOrder) ?? sumOrder.x),
+    });
+  const whenKali = (productOrder: ProductOrder) =>
+    fill(productIs, {
+      ...corners(productOrder.x, productOrder.y),
+      x: textOf(productOrder.x),
+      y: textOf(productOrder.y),
+      s: textOf(targetOf(productOrder) ?? productOrder.x),
+    });
+  const whenUtuh = ({ wholeNumber }: WhenUtuhInput) =>
+    fill(wholeIs, { n: number(wholeNumber), s: textOf([wholeNumber, 1]) });
   return match(order)
-    .with({ kind: "tambah" }, (o) => fill(sumIs, { ...corners(o.x, o.y), x: p(o.x), y: p(o.y), s: p(targetOf(o) ?? o.x) }))
-    .with({ kind: "kali" }, (o) => fill(productIs, { ...corners(o.x, o.y), x: p(o.x), y: p(o.y), s: p(targetOf(o) ?? o.x) }))
-    .with({ kind: "utuh" }, ({ n }) => fill(wholeIs, { n: num(n), s: p([n, 1]) }))
-    .otherwise(() => "");
+    .with({ kind: "tambah" }, whenTambah)
+    .with({ kind: "kali" }, whenKali)
+    .with({ kind: "utuh" }, whenUtuh)
+    .otherwise(constant(""));
 }
 
 /** "s − r = d", or "s − r = d ∽ u" when the water came out negative. */
-function diffText(labels: Labels, pair: Pair, otherPair: Pair) {
-  const { diffFlip, diff } = labels;
+function differenceText(labels: Labels, pair: Pair, otherPair: Pair) {
+  const { differenceFlip, difference } = labels;
   const currentPair = sub(pair, otherPair);
-  const u = upright(currentPair);
-  const vars = { s: pairText(labels, pair), r: pairText(labels, otherPair), d: pairText(labels, currentPair), u: pairText(labels, u) };
-  return fill(currentPair[1] < 0 ? diffFlip : diff, vars);
+  const anotherPair = upright(currentPair);
+  const variables = { s: pairText(labels, pair), r: pairText(labels, otherPair), d: pairText(labels, currentPair), u: pairText(labels, anotherPair) };
+  return fill(currentPair[1] < 0 ? differenceFlip : difference, variables);
 }
 
 function rangeCheck(labels: Labels, pair: Pair, otherPair: Pair, bush: Pair) {
   const { weakRange, strongRange, goodRange } = labels;
-  const vars = { bush: pairText(labels, bush), lo: pairText(labels, pair), hi: pairText(labels, otherPair) };
-  const d1 = diffText(labels, bush, pair);
-  const d2 = diffText(labels, otherPair, bush);
-  if (!leq(pair, bush)) return { isOk: false, text: fill(weakRange, { ...vars, d: d1 }) };
-  if (!leq(bush, otherPair)) return { isOk: false, text: fill(strongRange, { ...vars, d: d2 }) };
-  return { isOk: true, text: fill(goodRange, { ...vars, d1, d2 }) };
+  const variables = { bush: pairText(labels, bush), lo: pairText(labels, pair), hi: pairText(labels, otherPair) };
+  const lowDifference = differenceText(labels, bush, pair);
+  const highDifference = differenceText(labels, otherPair, bush);
+  if (!lessOrEqual(pair, bush)) return { isOk: false, text: fill(weakRange, { ...variables, d: lowDifference }) };
+  if (!lessOrEqual(bush, otherPair)) return { isOk: false, text: fill(strongRange, { ...variables, d: highDifference }) };
+  return { isOk: true, text: fill(goodRange, { ...variables, d1: lowDifference, d2: highDifference }) };
 }
 
 /** Is the bush right for the order, and why (or why not). */
 export function explain(labels: Labels, order: Order, bush: Pair): { isOk: boolean; text: string } {
   const { goodSame, wrongSame, naiveTrap } = labels;
-  if (order.kind === "antara") return rangeCheck(labels, order.lo, order.hi, bush);
+  if (order.kind === "antara") return rangeCheck(labels, order.low, order.high, bush);
   const target = targetOf(order) ?? bush;
   const isOk = same(bush, target);
-  const vars = { bush: pairText(labels, bush), target: pairText(labels, target), l: productText(labels, bush[0], target[1]), r: productText(labels, bush[1], target[0]) };
-  const check = fill(isOk ? goodSame : wrongSame, vars);
+  const variables = { bush: pairText(labels, bush), target: pairText(labels, target), l: productText(labels, bush[0], target[1]), r: productText(labels, bush[1], target[0]) };
+  const check = fill(isOk ? goodSame : wrongSame, variables);
   const naive = order.kind === "tambah" ? naiveSum(order.x, order.y) : null;
   const trap = !isOk && naive && same(bush, naive) ? ` ${fill(naiveTrap, { m: pairText(labels, naive) })}` : "";
   return { isOk, text: `${working(labels, order)}${check}${trap}` };

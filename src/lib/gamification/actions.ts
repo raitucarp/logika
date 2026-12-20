@@ -7,9 +7,9 @@ import { readGameStarsBySlug, withNewBadges, type BadgeUnlock } from "./badge-co
 import { pointsBreakdown } from "./points-earned";
 import { eventsBetween } from "./progress-events";
 import { persistFormatCompletion, persistMeta, readStoredSnapshot } from "./snapshot-store";
-import { computeUpdatedStreak, getTodayIso } from "./streak";
+import { computeUpdatedStreak, getTodayIsometric } from "./streak";
 
-export { getTodayIso } from "./streak";
+export { getTodayIsometric } from "./streak";
 
 export interface GamificationUpdate {
   readonly snapshot: GamificationSnapshot;
@@ -54,7 +54,7 @@ const reportProgress = (before: GamificationSnapshot, after: GamificationSnapsho
 /** Studying today counts toward the streak. */
 const withStudyToday = (snapshot: GamificationSnapshot): GamificationSnapshot => {
   const streakState = computeUpdatedStreak(snapshot);
-  const lastActiveDate = getTodayIso();
+  const lastActiveDate = getTodayIsometric();
   return { ...snapshot, ...streakState, lastActiveDate };
 };
 

@@ -2,65 +2,82 @@
 import { range, sortBy, sumBy } from "lodash-es";
 
 /** mulberry32: a small, fast, deterministic PRNG returning numbers in [0, 1). */
-export const makeRng = (seed) => {
-  let a = seed >>> 0;
+export const makeRandom = (seed) => {
+  let state = seed >>> 0;
   return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    state = (state + 0x6d2b79f5) >>> 0;
+    let mixed = state;
+    mixed = Math.imul(mixed ^ (mixed >>> 15), mixed | 1);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
   };
 };
 
-const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
-const lerp = (a, b, t) => a + (b - a) * t;
+const fade = (progress) => progress * progress * progress * (progress * (progress * 6 - 15) + 10);
+const interpolate = (first, second, progress) => first + (second - first) * progress;
+
+const createGradientVector = (index) => [Math.cos((index / 16) * Math.PI * 2), Math.sin((index / 16) * Math.PI * 2)];
 
 /** Classic Perlin gradient noise in roughly [-1, 1]. */
 export const makeNoise = (seed) => {
-  const rng = makeRng(seed);
-  const perm = sortBy(range(256), () => rng());
-  const p = [...perm, ...perm];
-  const grads = range(16).map((i) => [Math.cos((i / 16) * Math.PI * 2), Math.sin((i / 16) * Math.PI * 2)]);
+  const nextRandom = makeRandom(seed);
+  const readNextRandom = () => nextRandom();
+  const permutation = sortBy(range(256), readNextRandom);
+  const wrappedPermutation = [...permutation, ...permutation];
+  const gradients = range(16).map(createGradientVector);
   const dot = (hash, x, y) => {
-    const [gx, gy] = grads[hash & 15];
-    return gx * x + gy * y;
+    const [gridX, gridY] = gradients[hash & 15];
+    return gridX * x + gridY * y;
   };
   return (x, y) => {
-    const xi = Math.floor(x) & 255;
-    const yi = Math.floor(y) & 255;
-    const xf = x - Math.floor(x);
-    const yf = y - Math.floor(y);
-    const u = fade(xf);
-    const v = fade(yf);
-    const aa = p[p[xi] + yi];
-    const ab = p[p[xi] + yi + 1];
-    const ba = p[p[xi + 1] + yi];
-    const bb = p[p[xi + 1] + yi + 1];
-    const top = lerp(dot(aa, xf, yf), dot(ba, xf - 1, yf), u);
-    const bottom = lerp(dot(ab, xf, yf - 1), dot(bb, xf - 1, yf - 1), u);
-    return lerp(top, bottom, v) * 1.4;
+    const cellX = Math.floor(x) & 255;
+    const cellY = Math.floor(y) & 255;
+    const offsetX = x - Math.floor(x);
+    const offsetY = y - Math.floor(y);
+    const blendX = fade(offsetX);
+    const blendY = fade(offsetY);
+    const topLeftHash = wrappedPermutation[wrappedPermutation[cellX] + cellY];
+    const bottomLeftHash = wrappedPermutation[wrappedPermutation[cellX] + cellY + 1];
+    const topRightHash = wrappedPermutation[wrappedPermutation[cellX + 1] + cellY];
+    const bottomRightHash = wrappedPermutation[wrappedPermutation[cellX + 1] + cellY + 1];
+    const top = interpolate(dot(topLeftHash, offsetX, offsetY), dot(topRightHash, offsetX - 1, offsetY), blendX);
+    const bottom = interpolate(
+      dot(bottomLeftHash, offsetX, offsetY - 1),
+      dot(bottomRightHash, offsetX - 1, offsetY - 1),
+      blendX
+    );
+    return interpolate(top, bottom, blendY) * 1.4;
   };
 };
 
+const createLayer = (octaveIndex) => ({ amplitude: 0.5 ** octaveIndex, frequency: 2 ** octaveIndex });
+
 /** Fractal sum of octaves: big shapes plus finer wrinkles, normalised to about [-1, 1]. */
-export const fbm = (noise, octaves = 5) => (x, y) => {
-  const layers = range(octaves).map((o) => ({ amp: 0.5 ** o, freq: 2 ** o }));
-  const total = sumBy(layers, "amp");
-  return sumBy(layers, ({ amp, freq }) => amp * noise(x * freq + o7(freq), y * freq - o7(freq))) / total;
-};
+export const fractalNoise =
+  (noise, octaves = 5) =>
+  (x, y) => {
+    const layers = range(octaves).map(createLayer);
+    const total = sumBy(layers, "amplitude");
+    const measureOctaveNoise = ({ amplitude, frequency }) =>
+      amplitude * noise(x * frequency + octaveOffset(frequency), y * frequency - octaveOffset(frequency));
+    return sumBy(layers, measureOctaveNoise) / total;
+  };
 
 /** Ridged noise: sharp crests for mountain chains, in [0, 1]. */
-export const ridged = (noise, octaves = 4) => (x, y) => {
-  const layers = range(octaves).map((o) => ({ amp: 0.5 ** o, freq: 2 ** o }));
-  const total = sumBy(layers, "amp");
-  return sumBy(layers, ({ amp, freq }) => amp * (1 - Math.abs(noise(x * freq + 31.7, y * freq + 11.3)))) / total;
-};
+export const ridged =
+  (noise, octaves = 4) =>
+  (x, y) => {
+    const layers = range(octaves).map(createLayer);
+    const total = sumBy(layers, "amplitude");
+    const measureRidgeNoise = ({ amplitude, frequency }) =>
+      amplitude * (1 - Math.abs(noise(x * frequency + 31.7, y * frequency + 11.3)));
+    return sumBy(layers, measureRidgeNoise) / total;
+  };
 
 // Offsets each octave so octaves do not line up on the lattice.
-const o7 = (freq) => freq * 7.31;
+const octaveOffset = (frequency) => frequency * 7.31;
 
-export const smoothstep = (a, b, x) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
+export const smoothstep = (first, second, x) => {
+  const progress = Math.min(1, Math.max(0, (x - first) / (second - first)));
+  return progress * progress * (3 - 2 * progress);
 };

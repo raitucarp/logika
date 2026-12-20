@@ -6,9 +6,10 @@ import { RealmAtlas } from "./RealmAtlas";
 import { RealmCodex } from "./RealmCodex";
 import { WorldMap, type Flight } from "./WorldMap";
 import { FIRST_REALM, REALMS, REALMS_BY_ID } from "./world-data";
+import type { Realm } from "./world-data";
 
 const HASH_PREFIX = "#wilayah-";
-const subscribeHash = (onChange: () => void) => {
+const subscribeHash = (onChange: VoidFunction) => {
   window.addEventListener("hashchange", onChange);
   return () => window.removeEventListener("hashchange", onChange);
 };
@@ -24,7 +25,8 @@ const SCROLL_TO_TOP = { behavior: "smooth", block: "start" } as const;
  */
 export function PetaExperience() {
   const hash = useSyncExternalStore(subscribeHash, readHash, noHash);
-  const linked = REALMS.find(({ part: { slug } }) => `${HASH_PREFIX}${slug}` === hash);
+  const isLinkedRealm = ({ part: { slug } }: Realm) => `${HASH_PREFIX}${slug}` === hash;
+  const linked = REALMS.find(isLinkedRealm);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [askedFlight, setAskedFlight] = useState<Flight | null>(null);
   const mapRef = useRef<HTMLElement>(null);
@@ -55,12 +57,7 @@ export function PetaExperience() {
   return (
     <>
       <section ref={mapRef} className={MAP_CLASS_NAME}>
-        <WorldMap
-          selectedId={selectedId}
-          flight={flight}
-          onSelect={select}
-          onCodex={showCodex}
-        />
+        <WorldMap selectedId={selectedId} flight={flight} onSelect={select} onCodex={showCodex} />
       </section>
       <RealmCodex ref={codexRef} realm={selectedRealm} onPick={pick} />
       <RealmAtlas selectedId={selectedId} onPick={pick} />

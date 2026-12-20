@@ -1,7 +1,7 @@
 /** Reads and writes the learner's progress snapshot in the browser database. */
 import { isNil, map, omitBy } from "lodash-es";
 import gamificationCopy from "@/data/copy/gamification.json";
-import { db, LEARNER_PROFILE_ID, type CompletedPageRecord, type LearnerMetaRecord } from "@/lib/db";
+import { database, LEARNER_PROFILE_ID, type CompletedPageRecord, type LearnerMetaRecord } from "@/lib/database";
 import { DEFAULT_GAMIFICATION, type GamificationSnapshot } from "@/store/atoms";
 import { formatPoints } from "./points";
 
@@ -53,8 +53,8 @@ const snapshotFromStore = (
 };
 
 export async function readStoredSnapshot(): Promise<GamificationSnapshot> {
-  if (!db) return emptySnapshot();
-  const { learnerMeta, completedPages } = db;
+  if (!database) return emptySnapshot();
+  const { learnerMeta, completedPages } = database;
   try {
     const storedMetaRead = learnerMeta.get(LEARNER_PROFILE_ID);
     const completedPagesRead = completedPages.toArray();
@@ -66,16 +66,16 @@ export async function readStoredSnapshot(): Promise<GamificationSnapshot> {
 }
 
 export async function persistMeta(snapshot: GamificationSnapshot): Promise<void> {
-  if (!db) return;
-  const { learnerMeta } = db;
+  if (!database) return;
+  const { learnerMeta } = database;
   const learnerMetaRecord = learnerMetaOf(snapshot);
   await learnerMeta.put(learnerMetaRecord);
 }
 
 /** Stores a finished format page, the snapshot it led to, and a line in the activity log. */
 export async function persistFormatCompletion(formatCompletion: FormatCompletion): Promise<void> {
-  if (!db) return;
-  const { completedPages, activityLogs } = db;
+  if (!database) return;
+  const { completedPages, activityLogs } = database;
   const { key, sectionId, formatSlug, snapshot, newlyEarnedXp } = formatCompletion;
   const completedAt = new Date().toISOString();
   const xpAwarded = formatPoints(sectionId, formatSlug);

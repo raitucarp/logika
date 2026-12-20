@@ -1,6 +1,6 @@
 /** Game-wide wording keys of "Tangga Candi Berundak" (values live in the game JSON `labels`). */
 
-type KindKeys<P extends string> = Record<`${P}Preorder` | `${P}Partial` | `${P}Linear` | `${P}Strict` | `${P}StrictLinear`, string>;
+type KindKeys<Prefix extends string> = Record<`${Prefix}Preorder` | `${Prefix}Partial` | `${Prefix}Linear` | `${Prefix}Strict` | `${Prefix}StrictLinear`, string>;
 type BelowKeys = Record<"belowList" | "belowCardIn" | "belowCardOut" | "belowSubset" | "belowDivides" | "belowLength" | "belowPrefix" | "belowChain", string>;
 type TieKeys = Record<"tieList" | "tieDivides" | "tieLength" | "tieAny", string>;
 
@@ -30,14 +30,14 @@ export interface Labels extends KindKeys<"kind">, KindKeys<"kindDef">, BelowKeys
   readonly tagTie: string;
   readonly tagFree: string;
   readonly tagClash: string;
-  readonly relBelow: string;
-  readonly relAbove: string;
-  readonly relTie: string;
-  readonly relFree: string;
-  readonly relClash: string;
-  readonly slipLt: string;
-  readonly slipLe: string;
-  readonly slipDiag: string;
+  readonly relationBelow: string;
+  readonly relationAbove: string;
+  readonly relationTie: string;
+  readonly relationFree: string;
+  readonly relationClash: string;
+  readonly slipLess: string;
+  readonly slipLessOrEqual: string;
+  readonly slipDiagonal: string;
   readonly slipCard: string;
   readonly slipDecoy: string;
   readonly whySelf: string;

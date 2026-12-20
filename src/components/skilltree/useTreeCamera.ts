@@ -4,10 +4,11 @@ import { useEffect, useRef } from "react";
 import { zoomLimits } from "@/components/map/camera-math";
 import { useMapCamera } from "@/components/map/useMapCamera";
 import { usePanZoomGestures } from "@/components/map/usePanZoomGestures";
-import { CENTRE, INNER_R, TREE_WORLD, nodeCentre } from "./geometry";
+import { CENTRE, TREE_WORLD, nodeCentre } from "./geometry";
+import { INNER_RADIUS } from "./emblem-seats";
 
 /** The camera opens just above the gate, with the first rings of chapters around it. */
-const FOCUS = { x: CENTRE.x, y: CENTRE.y - INNER_R * 1.1 };
+const FOCUS = { x: CENTRE.x, y: CENTRE.y - INNER_RADIUS * 1.1 };
 /** How close the camera opens, as a share of its deepest zoom. */
 const OPENING_ZOOM = 0.45;
 /** A chosen chapter is shown at least this close (same measure), so its name and neighbours can be read. */
@@ -31,24 +32,26 @@ export function useTreeCamera(selectedId: string | null) {
   const { min: minZoom, max: maxZoom } = zoomLimits(api.view(), TREE_WORLD);
   const depth = ready ? (zoom * minZoom) / maxZoom : 0;
   const hasOpened = useRef(false);
-
-  useEffect(() => {
+  const openOnFocus = () => {
     if (!ready || hasOpened.current) return;
     hasOpened.current = true;
     const { max: deepestZoom } = zoomLimits(api.view(), TREE_WORLD);
     api.flyTo(FOCUS.x, FOCUS.y, deepestZoom * OPENING_ZOOM);
-  }, [api, ready]);
+  };
 
-  useEffect(() => {
+  useEffect(openOnFocus, [api, ready]);
+  const flyToChosenChapter = () => {
     const isSheetShown = Boolean(selectedId) && window.matchMedia(SHEET_QUERY).matches;
     const sheetInset = isSheetShown ? (panel.current?.offsetHeight ?? 0) + SHEET_GAP : 0;
     api.setInset(sheetInset);
     if (!selectedId) return;
     const { x, y } = nodeCentre(selectedId);
     const { max: deepestZoom } = zoomLimits(api.view(), TREE_WORLD);
-    const chosenZoom = Math.max(api.cam().k, deepestZoom * CHOSEN_ZOOM);
+    const chosenZoom = Math.max(api.camera().scale, deepestZoom * CHOSEN_ZOOM);
     api.flyTo(x, y, chosenZoom);
-  }, [api, selectedId]);
+  };
+
+  useEffect(flyToChosenChapter, [api, selectedId]);
 
   return { frame, panel, api, moving, ready, depth, wheelHint };
 }

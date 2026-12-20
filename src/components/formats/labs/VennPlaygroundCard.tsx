@@ -1,57 +1,98 @@
 "use client";
 
 import React, { useState } from "react";
-import type { UnionsLabConfig } from "@/data/topic-schema";
+import type { UnionsLabConfiguration } from "@/data/topic-schema";
 import { LabTitle } from "./LabTitle";
 import { FormulaBox } from "./FormulaBox";
 import { LAB_BADGES, LAB_LOOKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { VENN_PLAYGROUND_CARD, VennPicture, SetPicker } from "./VennPlaygroundCard-parts";
 
-const fmtSet = (arr: string[]) => (arr.length === 0 ? "\\emptyset" : `\\{${arr.join(", ")}\\}`);
+interface RenderSetPickerInput {
+  list: string[];
+  set: React.Dispatch<React.SetStateAction<string[]>>;
+  axis: "setA" | "setB";
+  label: string;
+}
 
-export function VennPlaygroundCard({ config }: { readonly config: UnionsLabConfig }) {
-  const [setA, setSetA] = useState<string[]>(["a", "b", "c"]);
-  const [setB, setSetB] = useState<string[]>(["b", "c", "d"]);
+interface RenderResultCardInput {
+  label: string;
+  tex: string;
+}
 
-  const toggleIn = (setter: React.Dispatch<React.SetStateAction<string[]>>, item: string) =>
-    setter((prev) => (prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]));
+const formatSet = (array: string[]) => (array.length === 0 ? "\\emptyset" : `\\{${array.join(", ")}\\}`);
 
-  const unionAB = config.universe.filter((x) => setA.includes(x) || setB.includes(x));
-  const interAB = config.universe.filter((x) => setA.includes(x) && setB.includes(x));
-  const diffAB = config.universe.filter((x) => setA.includes(x) && !setB.includes(x));
-  const diffBA = config.universe.filter((x) => setB.includes(x) && !setA.includes(x));
-  const isDisjoint = interAB.length === 0;
+const renderResultCard = ({ label, tex }: RenderResultCardInput) => (
+  <div key={label} {...VENN_PLAYGROUND_CARD.resultBox}>
+    <div className={LAB_LOOKS.smallCapsLabel}>{label}</div>
+    <FormulaBox className={VENN_PLAYGROUND_CARD.resultFormula.className} tex={tex} />
+  </div>
+);
 
-  const disjointBadge = isDisjoint ? <span className={LAB_BADGES.solid}>{config.disjointBadge}</span> : null;
+interface VennPlaygroundCardProps {
+  readonly configuration: UnionsLabConfiguration;
+}
+
+export function VennPlaygroundCard({ configuration }: VennPlaygroundCardProps) {
+  const [firstSet, setFirstSet] = useState<string[]>(["a", "b", "c"]);
+  const [secondSet, setSecondSet] = useState<string[]>(["b", "c", "d"]);
+
+  const toggleIn = (setter: React.Dispatch<React.SetStateAction<string[]>>, item: string) => {
+    const toggleMembership = (previous: string[]) => {
+      const isNotItem = (x: string) => x !== item;
+      return previous.includes(item) ? previous.filter(isNotItem) : [...previous, item];
+    };
+    return setter(toggleMembership);
+  };
+  const isInFirstSetOrInSecondSet = (x: string) => firstSet.includes(x) || secondSet.includes(x);
+
+  const unionFirstSecond = configuration.universe.filter(isInFirstSetOrInSecondSet);
+  const isInBothSets = (x: string) => firstSet.includes(x) && secondSet.includes(x);
+  const interFirstSecond = configuration.universe.filter(isInBothSets);
+  const isOnlyInFirst = (x: string) => firstSet.includes(x) && !secondSet.includes(x);
+  const differenceFirstSecond = configuration.universe.filter(isOnlyInFirst);
+  const isOnlyInSecond = (x: string) => secondSet.includes(x) && !firstSet.includes(x);
+  const differenceSecondFirst = configuration.universe.filter(isOnlyInSecond);
+  const isDisjoint = interFirstSecond.length === 0;
+
+  const disjointBadge = isDisjoint ? <span className={LAB_BADGES.solid}>{configuration.disjointBadge}</span> : null;
+  const renderSetPicker = ({ list, set, axis, label }: RenderSetPickerInput) => (
+    <SetPicker
+      key={label}
+      configuration={configuration}
+      list={list}
+      toggleIn={toggleIn}
+      set={set}
+      axis={axis}
+      label={label}
+    />
+  );
   const setPickers = [
-    { label: config.setALabel, axis: "setA" as const, list: setA, set: setSetA },
-    { label: config.setBLabel, axis: "setB" as const, list: setB, set: setSetB },
-  ].map(({ list, set, axis, label }) => (
-    <SetPicker key={label} config={config} list={list} toggleIn={toggleIn} set={set} axis={axis} label={label} />
-  ));
+    { label: configuration.firstSetLabel, axis: "setA" as const, list: firstSet, set: setFirstSet },
+    { label: configuration.secondSetLabel, axis: "setB" as const, list: secondSet, set: setSecondSet },
+  ].map(renderSetPicker);
 
   const resultCards = [
-    { label: config.cards.union, tex: `A \\cup B = ${fmtSet(unionAB)}` },
-    { label: config.cards.intersection, tex: `A \\cap B = ${fmtSet(interAB)}` },
-    { label: config.cards.diffAB, tex: `A \\setminus B = ${fmtSet(diffAB)}` },
-    { label: config.cards.diffBA, tex: `B \\setminus A = ${fmtSet(diffBA)}` },
-  ].map(({ label, tex }) => (
-    <div key={label} {...VENN_PLAYGROUND_CARD.resultBox}>
-      <div className={LAB_LOOKS.smallCapsLabel}>{label}</div>
-      <FormulaBox className={VENN_PLAYGROUND_CARD.resultFormula.className} tex={tex} />
-    </div>
-  ));
+    { label: configuration.cards.union, tex: `A \\cup B = ${formatSet(unionFirstSecond)}` },
+    { label: configuration.cards.intersection, tex: `A \\cap B = ${formatSet(interFirstSecond)}` },
+    { label: configuration.cards.differenceFirstSecond, tex: `A \\setminus B = ${formatSet(differenceFirstSecond)}` },
+    { label: configuration.cards.differenceSecondFirst, tex: `B \\setminus A = ${formatSet(differenceSecondFirst)}` },
+  ].map(renderResultCard);
   return (
     <section {...VENN_PLAYGROUND_CARD.card}>
       <div className={lab.headerRow()}>
-        <LabTitle eyebrow={config.vennEyebrow} title={config.vennTitle} look={lab.eyebrow()} />
+        <LabTitle eyebrow={configuration.vennEyebrow} title={configuration.vennTitle} look={lab.eyebrow()} />
         {disjointBadge}
       </div>
 
       <div className={LAB_LOOKS.twoColumns}>{setPickers}</div>
 
-      <VennPicture isDisjoint={isDisjoint} diffAB={diffAB} interAB={interAB} diffBA={diffBA} />
+      <VennPicture
+        isDisjoint={isDisjoint}
+        differenceFirstSecond={differenceFirstSecond}
+        intersection={interFirstSecond}
+        differenceSecondFirst={differenceSecondFirst}
+      />
 
       <div {...VENN_PLAYGROUND_CARD.resultGrid}>{resultCards}</div>
     </section>

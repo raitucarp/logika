@@ -1,11 +1,11 @@
 /** Writes a snapshot read from a backup file back into the browser database. */
 import { flatMap, isNil, omitBy } from "lodash-es";
 import { parseCompletionKey } from "@/lib/completion-key";
-import { db, type CompletedPageRecord } from "@/lib/db";
+import { database, type CompletedPageRecord } from "@/lib/database";
 import { DEFAULT_GAMIFICATION, type GamificationSnapshot } from "@/store/atoms";
 import { formatPoints } from "./points";
 import { learnerMetaOf } from "./snapshot-store";
-import { getTodayIso } from "./streak";
+import { getTodayIsometric } from "./streak";
 
 /** A restored learner has studied at least once. */
 const RESTORED_STREAK_DAYS = 1;
@@ -14,22 +14,24 @@ const RESTORED_STREAK_DAYS = 1;
 const withBackupFallbacks = (backupSnapshot: GamificationSnapshot): GamificationSnapshot => {
   const presentFields = omitBy(backupSnapshot, isNil);
   const streakDays = RESTORED_STREAK_DAYS;
-  const lastActiveDate = getTodayIso();
+  const lastActiveDate = getTodayIsometric();
   const backupFallback = { ...DEFAULT_GAMIFICATION, streakDays, lastActiveDate };
   return { ...backupFallback, ...presentFields };
 };
 
-const completedPagesOf = (completedKeys: readonly string[], completedAt: string): CompletedPageRecord[] =>
-  flatMap(completedKeys, (key) => {
+const completedPagesOf = (completedKeys: readonly string[], completedAt: string): CompletedPageRecord[] => {
+  const createCompletedPage = (key: string) => {
     const { sectionId, formatSlug } = parseCompletionKey(key);
     if (!sectionId || !formatSlug) return [];
     const xpAwarded = formatPoints(sectionId, formatSlug);
     return [{ key, sectionId, formatSlug, xpAwarded, completedAt }];
-  });
+  };
+  return flatMap(completedKeys, createCompletedPage);
+};
 
 export async function restoreSnapshot(backupSnapshot: GamificationSnapshot): Promise<void> {
-  if (!db) return;
-  const { learnerMeta, completedPages } = db;
+  if (!database) return;
+  const { learnerMeta, completedPages } = database;
   const restoredSnapshot = withBackupFallbacks(backupSnapshot);
   const { completedKeys } = restoredSnapshot;
   const learnerMetaRecord = learnerMetaOf(restoredSnapshot);

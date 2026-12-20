@@ -2,6 +2,8 @@ import { findIndex, isNumber, pickBy, sumBy } from "lodash-es";
 import type { GameLevel } from "@/data/games/types";
 import { isProgressAllowed, subscribeConsent } from "@/lib/analytics/consent-store";
 
+type Notify = () => void;
+
 /** Best stars per level id, persisted per game in localStorage. */
 export type GameProgress = Readonly<Record<string, number>>;
 
@@ -37,7 +39,7 @@ export function getProgressSnapshot(sectionSlug: string): GameProgress {
 
 export const getServerProgress = () => EMPTY_PROGRESS;
 
-export function subscribeProgress(onChange: () => void) {
+export function subscribeProgress(onChange: Notify) {
   const readAgain = () => {
     progressBySlug.clear();
     onChange();
@@ -61,11 +63,13 @@ const storeProgress = (sectionSlug: string, progress: GameProgress) => {
   window.localStorage.setItem(storageKey, storedJson);
 };
 
+const notifyListener = (notify: Notify) => notify();
+
 /** Without permission to keep progress, a result still opens the next level but is gone with the page. */
 export function commitProgress(sectionSlug: string, progress: GameProgress) {
   progressBySlug.set(sectionSlug, progress);
   if (isProgressAllowed()) storeProgress(sectionSlug, progress);
-  listeners.forEach((notify) => notify());
+  listeners.forEach(notifyListener);
 }
 
 /** Pure: keep the best result per level. */
@@ -76,7 +80,8 @@ export const withResult = (progress: GameProgress, levelId: string, stars: numbe
 
 /** Index of the first level not yet cleared (or the last level when all are cleared). */
 export function firstOpenLevelIndex(levels: readonly LevelKey[], progress: GameProgress) {
-  const openIndex = findIndex(levels, ({ id }) => !progress[id]);
+  const isUnclearedLevel = ({ id }: LevelKey) => !progress[id];
+  const openIndex = findIndex(levels, isUnclearedLevel);
   return openIndex === -1 ? levels.length - 1 : openIndex;
 }
 
@@ -88,5 +93,7 @@ export const isUnlocked = (levels: readonly LevelKey[], progress: GameProgress, 
 };
 
 /** Stars earned on the levels the game has now (stale ids from older versions are ignored). */
-export const totalStars = (levels: readonly LevelKey[], progress: GameProgress) =>
-  sumBy(levels, ({ id }) => progress[id] ?? 0);
+export const totalStars = (levels: readonly LevelKey[], progress: GameProgress) => {
+  const readLevelStars = ({ id }: LevelKey) => progress[id] ?? 0;
+  return sumBy(levels, readLevelStars);
+};

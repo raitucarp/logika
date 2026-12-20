@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { makeBeamMaterial, makeBlock, makeRisoMaterial, makeTextSprite, makeWaterMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import type { SourceSpec } from "./types";
+import type { SourceSpecification } from "./types";
 import type { SpringStyle } from "./water";
 
 /** A spring shrine: stone basin with a rippling pool, light beam, name tag, and optional sluice gate. */
@@ -11,7 +11,7 @@ export interface Shrine {
   readonly setOpen: (isOpen: boolean) => void;
 }
 
-export function makeShrine(source: SourceSpec, style: SpringStyle, palette: GamePalette): Shrine {
+export function makeShrine(source: SourceSpecification, style: SpringStyle, palette: GamePalette): Shrine {
   const { inkSoft, paper, water, ink, clay } = palette;
   const { id, fixed, name } = source;
   const group = pickable(new THREE.Group(), { spring: id });

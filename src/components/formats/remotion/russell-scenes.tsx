@@ -18,22 +18,32 @@ const GATE_SCENE = {
 } as const;
 
 /** Babak 2: the gate of R lets through only sets that are not members of themselves. */
-export function GateScene({ frame, active, t }: RussellSceneProps) {
+export function GateScene({ frame, active, labels }: RussellSceneProps) {
   const passers = active.items ?? [];
   const gateX = 470;
-  const tokenX = (i: number) => Math.min(-40 + frame * 11 - i * 95, 650 + (i % 2) * 90);
+  const tokenX = (index: number) => Math.min(-40 + frame * 11 - index * 95, 650 + (index % 2) * 90);
   const bouncedRaw = -40 + frame * 11 - passers.length * 95;
   const bouncedX = bouncedRaw < gateX - 40 ? bouncedRaw : 2 * (gateX - 40) - bouncedRaw;
-  const passerChips = passers.map((p, i) => {
-    const passerOpacity = tokenX(i) < 0 ? 0 : 1;
-    const passerChipY = 130 + i * 45;
-    return <Chip key={p} text={p} x={tokenX(i)} y={passerChipY} {...GATE_SCENE.passerChip} opacity={passerOpacity} />;
-  });
+  const renderPasserChip = (passer: string, index: number) => {
+    const passerOpacity = tokenX(index) < 0 ? 0 : 1;
+    const passerChipY = 130 + index * 45;
+    return (
+      <Chip
+        key={passer}
+        text={passer}
+        x={tokenX(index)}
+        y={passerChipY}
+        {...GATE_SCENE.passerChip}
+        opacity={passerOpacity}
+      />
+    );
+  };
+  const passerChips = passers.map(renderPasserChip);
   const bouncedOpacity = bouncedX < 0 ? 0 : 1;
   const gateBarX = gateX - 14;
-  const gateTextText = t.gateRule ?? "";
-  const bagTextText = t.bagLabel ?? "";
-  const bouncedChipText = t.bounced ?? "";
+  const gateTextText = labels.gateRule ?? "";
+  const bagTextText = labels.bagLabel ?? "";
+  const bouncedChipText = labels.bounced ?? "";
   return (
     <div style={STAGE}>
       <svg {...GATE_SCENE.gateCanvas}>
@@ -68,7 +78,7 @@ const TWO_BRANCH_SCENE = {
 } as const;
 
 /** Babak 3: both answers to "R ∈ R?" turn into their opposite. */
-export function TwoBranchScene({ frame, active, t }: RussellSceneProps) {
+export function TwoBranchScene({ frame, active, labels }: RussellSceneProps) {
   const [left = "", right = ""] = active.items ?? [];
   const angle = (frame / 110) * Math.PI * 4;
   const orbX = 430 + Math.cos(angle) * 250;
@@ -87,8 +97,8 @@ export function TwoBranchScene({ frame, active, t }: RussellSceneProps) {
     fontSize: 24,
     fontWeight: 800,
   };
-  const askTextText = t.question ?? "";
-  const verdictTextText = t.conclusion ?? "";
+  const askTextText = labels.question ?? "";
+  const verdictTextText = labels.conclusion ?? "";
   return (
     <div style={STAGE}>
       <svg {...TWO_BRANCH_SCENE.orbitCanvas}>

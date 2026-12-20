@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { get } from "lodash-es";
-import type { PartRegistrar, SharedPBRPack } from "./types";
-import { createLontaraMats } from "./sculpt-lontara-mats";
+import type { PartRegistrar, SharedSurfacePack } from "./types";
+import { createLontaraMaterials } from "./sculpt-lontara-materials";
 import { makeLedger } from "./sculpt-lontara-ledger";
 import { buildStiltFloor, makeLampAndLetter, makePinisiModel } from "./sculpt-lontara-house";
 import assembly3dCopy from "@/data/copy/assembly3d.json";
@@ -23,20 +23,20 @@ const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, DECK_TOP + l
  * the sailors' rough table s, onto but not injective, whose right inverse h strands NGKA and MPA →
  * the full two-way dictionary f with f⁻¹.
  */
-export function buildLontaraLedgerDiorama(root: THREE.Group, pbr: SharedPBRPack, registerPart: PartRegistrar) {
-  const mats = createLontaraMats(pbr);
-  buildStiltFloor(root, mats, DECK_TOP, HALF);
-  const boat = makePinisiModel(mats);
+export function buildLontaraLedgerDiorama(root: THREE.Group, surface: SharedSurfacePack, registerPart: PartRegistrar) {
+  const materials = createLontaraMaterials(surface);
+  buildStiltFloor(root, materials, DECK_TOP, HALF);
+  const boat = makePinisiModel(materials);
   boat.position.copy(at(0, -1.55));
   boat.rotation.y = 0.4;
-  const desk = makeLampAndLetter(mats);
+  const desk = makeLampAndLetter(materials);
   desk.position.copy(at(-0.1, 0.75));
   root.add(boat, desk);
 
-  registerPart(1, labelFor(1), makeLedger(mats, { signs: 4, slips: 0 }), at(-1.3, -1.5), at(-2.0, -2.1, 1.0), 0.9);
-  registerPart(2, labelFor(2), makeLedger(mats, { signs: 0, slips: 5 }), at(1.3, -1.5), at(2.0, -2.1, 1.0), 0.9);
-  registerPart(3, labelFor(3), makeLedger(mats, { signs: 4, slips: 5, forth: [0, 1, 2, 3] }), at(-1.3, 0), at(-2.2, 0.2, 0.9), 0.9);
-  registerPart(4, labelFor(4), makeLedger(mats, { signs: 4, slips: 5, forth: [0, 1, 2, 3], back: [0, 1, 2, 3, 2], fallback: 4 }), at(1.3, 0), at(2.2, 0.2, 0.9), 0.9);
-  registerPart(5, labelFor(5), makeLedger(mats, { signs: 4, slips: 2, forth: [0, 0, 1, 1], back: [0, 2], lost: [1, 3] }), at(-1.3, 1.5), at(-2.0, 2.3, 0.9), 0.9);
-  registerPart(6, labelFor(6), makeLedger(mats, { signs: 4, slips: 4, forth: [0, 1, 2, 3], back: [0, 1, 2, 3] }), at(1.3, 1.5), at(2.0, 2.3, 0.9), 0.9);
+  registerPart(1, labelFor(1), makeLedger(materials, { signs: 4, slips: 0 }), at(-1.3, -1.5), at(-2.0, -2.1, 1.0), 0.9);
+  registerPart(2, labelFor(2), makeLedger(materials, { signs: 0, slips: 5 }), at(1.3, -1.5), at(2.0, -2.1, 1.0), 0.9);
+  registerPart(3, labelFor(3), makeLedger(materials, { signs: 4, slips: 5, forth: [0, 1, 2, 3] }), at(-1.3, 0), at(-2.2, 0.2, 0.9), 0.9);
+  registerPart(4, labelFor(4), makeLedger(materials, { signs: 4, slips: 5, forth: [0, 1, 2, 3], back: [0, 1, 2, 3, 2], fallback: 4 }), at(1.3, 0), at(2.2, 0.2, 0.9), 0.9);
+  registerPart(5, labelFor(5), makeLedger(materials, { signs: 4, slips: 2, forth: [0, 0, 1, 1], back: [0, 2], lost: [1, 3] }), at(-1.3, 1.5), at(-2.0, 2.3, 0.9), 0.9);
+  registerPart(6, labelFor(6), makeLedger(materials, { signs: 4, slips: 4, forth: [0, 1, 2, 3], back: [0, 1, 2, 3] }), at(1.3, 1.5), at(2.0, 2.3, 0.9), 0.9);
 }

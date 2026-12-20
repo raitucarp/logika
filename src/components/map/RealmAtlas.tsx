@@ -7,24 +7,42 @@ import { BUTTON_TYPE, DECORATIVE_ALT, ICON_SIZES, LAZY_LOADING } from "@/compone
 import pagesCopy from "@/data/copy/pages.json";
 import { realmIcon } from "./realm-icons";
 import { REALMS, type Realm } from "./world-data";
-import { realmAtlas as s } from "./RealmAtlas.styles";
+import { realmAtlas as realmAtlasStyles } from "./RealmAtlas.styles";
 
-const a = pagesCopy.peta.atlas;
+const atlas = pagesCopy.peta.atlas;
 const HEADING_ID = "atlas-title";
 const HEADER_CLASS_NAME = "mb-8 max-w-3xl";
-const ORDERED = sortBy(REALMS, ({ part: { order } }) => order);
 
-function AtlasImage({ heroImage, isLive }: { readonly heroImage?: string; readonly isLive: boolean }) {
+const readOrder = ({ part: { order } }: Realm) => order;
+const ORDERED = sortBy(REALMS, readOrder);
+
+interface AtlasImageProps {
+  readonly heroImage?: string;
+  readonly isLive: boolean;
+}
+
+function AtlasImage({ heroImage, isLive }: AtlasImageProps) {
   if (!heroImage) return null;
-  return <img src={heroImage} alt={DECORATIVE_ALT} loading={LAZY_LOADING} className={s.image({ live: isLive })} />;
+  return (
+    <img
+      src={heroImage}
+      alt={DECORATIVE_ALT}
+      loading={LAZY_LOADING}
+      className={realmAtlasStyles.image({ live: isLive })}
+    />
+  );
+}
+
+interface AtlasStatusProps {
+  readonly isLive: boolean;
 }
 
 /** A sparkle and "open" for a live realm, a padlock and "locked" for the rest. */
-function AtlasStatus({ isLive }: { readonly isLive: boolean }) {
+function AtlasStatus({ isLive }: AtlasStatusProps) {
   const StatusIcon = isLive ? GiSparkles : GiPadlock;
-  const statusLabel = isLive ? a.liveLabel : a.lockedLabel;
+  const statusLabel = isLive ? atlas.liveLabel : atlas.lockedLabel;
   return (
-    <span className={s.status({ live: isLive })}>
+    <span className={realmAtlasStyles.status({ live: isLive })}>
       <StatusIcon className={ICON_SIZES.xs} />
       {statusLabel}
     </span>
@@ -43,24 +61,24 @@ type RealmProps = Pick<AtlasCardProps, "realm">;
 function AtlasMedia({ realm: { icon, live: isLive, part } }: RealmProps) {
   const landmarkIcon = createElement(realmIcon(icon), { className: ICON_SIZES.lg });
   return (
-    <span className={s.media()}>
+    <span className={realmAtlasStyles.media()}>
       <AtlasImage heroImage={part.heroImage} isLive={isLive} />
-      <span className={s.icon({ live: isLive })}>{landmarkIcon}</span>
+      <span className={realmAtlasStyles.icon({ live: isLive })}>{landmarkIcon}</span>
     </span>
   );
 }
 
 /** The realm's stage, status, name and subject. */
 function AtlasWords({ realm: { live: isLive, part } }: RealmProps) {
-  const stageLine = `${a.stagePrefix} ${part.order}`;
+  const stageLine = `${atlas.stagePrefix} ${part.order}`;
   return (
-    <span className={s.body()}>
-      <span className={s.meta()}>
+    <span className={realmAtlasStyles.body()}>
+      <span className={realmAtlasStyles.meta()}>
         <span>{stageLine}</span>
         <AtlasStatus isLive={isLive} />
       </span>
-      <span className={s.name()}>{part.realmName}</span>
-      <span className={s.subject()}>{part.title}</span>
+      <span className={realmAtlasStyles.name()}>{part.realmName}</span>
+      <span className={realmAtlasStyles.subject()}>{part.title}</span>
     </span>
   );
 }
@@ -73,7 +91,7 @@ function AtlasCard({ realm, isSelected, onPick }: AtlasCardProps) {
       type={BUTTON_TYPE}
       aria-pressed={isSelected}
       onClick={handlePick}
-      className={s.card({ live: isLive, selected: isSelected })}
+      className={realmAtlasStyles.card({ live: isLive, selected: isSelected })}
     >
       <AtlasMedia realm={realm} />
       <AtlasWords realm={realm} />
@@ -83,23 +101,29 @@ function AtlasCard({ realm, isSelected, onPick }: AtlasCardProps) {
 
 const AtlasHeader = () => (
   <header className={HEADER_CLASS_NAME}>
-    <span className={s.eyebrow()}>{a.eyebrow}</span>
-    <h2 id={HEADING_ID} className={s.title()}>
-      {a.heading}
+    <span className={realmAtlasStyles.eyebrow()}>{atlas.eyebrow}</span>
+    <h2 id={HEADING_ID} className={realmAtlasStyles.title()}>
+      {atlas.heading}
     </h2>
-    <p className={s.lead()}>{a.lead}</p>
+    <p className={realmAtlasStyles.lead()}>{atlas.lead}</p>
   </header>
 );
 
+interface RealmAtlasProps {
+  readonly selectedId: string;
+  readonly onPick: (id: string) => void;
+}
+
 /** Every realm of the continent as a card; choosing one flies the map there. */
-export function RealmAtlas({ selectedId, onPick }: { readonly selectedId: string; readonly onPick: (id: string) => void }) {
-  const atlasCards = ORDERED.map((realm) => (
+export function RealmAtlas({ selectedId, onPick }: RealmAtlasProps) {
+  const renderAtlasCard = (realm: Realm) => (
     <AtlasCard key={realm.id} realm={realm} isSelected={realm.id === selectedId} onPick={onPick} />
-  ));
+  );
+  const atlasCards = ORDERED.map(renderAtlasCard);
   return (
-    <section className={s.root()} aria-labelledby={HEADING_ID}>
+    <section className={realmAtlasStyles.root()} aria-labelledby={HEADING_ID}>
       <AtlasHeader />
-      <div className={s.grid()}>{atlasCards}</div>
+      <div className={realmAtlasStyles.grid()}>{atlasCards}</div>
     </section>
   );
 }

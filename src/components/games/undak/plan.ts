@@ -1,7 +1,7 @@
 import { flatMap, floor, map, max, range } from "lodash-es";
 import type { Grid } from "./layout";
 import type { Pack } from "./measure";
-import { fixtureSignY, K, Q } from "./punden";
+import { fixtureSignY, HEIGHT_FACTOR, DEPTH_FACTOR } from "./punden";
 
 /**
  * The shapes a composition is made of (all on screen, in the site's frame):
@@ -10,10 +10,10 @@ import { fixtureSignY, K, Q } from "./punden";
  */
 
 export interface Box {
-  readonly sx0: number;
-  readonly sx1: number;
-  readonly sy0: number;
-  readonly sy1: number;
+  readonly screenX0: number;
+  readonly screenX1: number;
+  readonly screenY0: number;
+  readonly screenY1: number;
 }
 
 /** A slip board: left edge, width, rows, its depth, and the screen y of its bottom, first slip row and title. */
@@ -55,27 +55,36 @@ export interface Plan {
 }
 
 const CELL_PAD = 0.12;
-export const pitchOf = (s: number) => s + 0.08;
-export const boardHeight = (s: number, rows: number) => 0.26 + s + rows * pitchOf(s);
+export const pitchOf = (textSize: number) => textSize + 0.08;
+export const boardHeight = (textSize: number, rows: number) => 0.26 + textSize + rows * pitchOf(textSize);
 
 /** Slips of one round in a board `width` wide: as many columns of its widest slip as fit. */
-export const columnsOf = (n: number, cell: number, width: number) => Math.max(1, Math.min(n, floor((width + 1e-6) / cell)));
+export const columnsOf = (slipCount: number, cell: number, width: number) => Math.max(1, Math.min(slipCount, floor((width + 1e-6) / cell)));
 
 /** Rows a board `width` wide needs in its fullest round. */
-export const rowsOf = (packs: Pack[], s: number, width: number) =>
-  max(map(packs, ({ n, w }) => Math.ceil(n / columnsOf(n, w * s + CELL_PAD, width)))) ?? 0;
+export const rowsOf = (packs: Pack[], textSize: number, width: number) => {
+  const countPackRows = ({ slipCount, widest }: Pack) =>
+    Math.ceil(slipCount / columnsOf(slipCount, widest * textSize + CELL_PAD, width));
+  return max(map(packs, countPackRows)) ?? 0;
+};
 
 /** Board widths worth trying: whole columns of some round, never narrower than the title. */
-export const widthsOf = (packs: Pack[], s: number, title: number) =>
-  map(flatMap(packs, ({ n, w }) => map(range(1, n + 1), (c) => c * (w * s + CELL_PAD))), (width) => Math.max(width, title * s));
+export const widthsOf = (packs: Pack[], textSize: number, title: number) => {
+  const createPackWidths = ({ slipCount, widest }: Pack) => {
+    const measureColumnsWidth = (index: number) => index * (widest * textSize + CELL_PAD);
+    return map(range(1, slipCount + 1), measureColumnsWidth);
+  };
+  const createWidth = (width: number) => Math.max(width, title * textSize);
+  return map(flatMap(packs, createPackWidths), createWidth);
+};
 
 /** A board whose top edge shows at screen y `top`; its plank's foot stands 0.25 above the ground unless `z` is given. */
-export function boardAt(s: number, left: number, width: number, rows: number, top: number, z?: number): Board {
-  const titleY = top - 0.1 - s / 2;
-  const gridTop = titleY - s / 2 - 0.06;
-  const bottom = gridTop - rows * pitchOf(s) - 0.1;
-  return { left, width, rows, z: z ?? (0.25 * K - bottom) / Q, bottom, gridTop, titleY };
+export function boardAt(textSize: number, left: number, width: number, rows: number, top: number, z?: number): Board {
+  const titleY = top - 0.1 - textSize / 2;
+  const gridTop = titleY - textSize / 2 - 0.06;
+  const bottom = gridTop - rows * pitchOf(textSize) - 0.1;
+  return { left, width, rows, z: z ?? (0.25 * HEIGHT_FACTOR - bottom) / DEPTH_FACTOR, bottom, gridTop, titleY };
 }
 
 /** A gong or elder whose sign is centred at screen (x, y). */
-export const fixtureAt = (s: number, x: number, y: number): Fixture => ({ x, z: (K * fixtureSignY(s) - y) / Q });
+export const fixtureAt = (textSize: number, x: number, y: number): Fixture => ({ x, z: (HEIGHT_FACTOR * fixtureSignY(textSize) - y) / DEPTH_FACTOR });

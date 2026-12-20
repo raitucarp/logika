@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
 import { map, range, round } from "lodash-es";
-import { fracText, frac } from "@/components/formats/labs/cut-frac";
+import { fractionText, fraction } from "@/components/formats/labs/cut-fraction";
+import type { FloodRibbonProps, FloodWaterBodyProps, FloodWaterSurfaceProps } from "./cut-scene-kit-types";
 
 export const CUT_VIEW = "0 0 880 330";
 
@@ -19,15 +19,15 @@ export const HUE = {
   coral: "#F06449",
 };
 
-export interface PostSpec {
+export interface PostSpecification {
   readonly x: number;
   /** Screen y of the window's bottom value `lo` and top value `hi`. */
-  readonly yLo: number;
-  readonly yHi: number;
-  readonly lo: number;
-  readonly hi: number;
+  readonly yLow: number;
+  readonly yHigh: number;
+  readonly low: number;
+  readonly high: number;
   /** Notches every 1/d; a label on every `every`-th one (in lowest terms, or as k/d when `keep`). */
-  readonly d: number;
+  readonly denominator: number;
   readonly every: number;
   readonly isUnreduced?: boolean;
   /** Water level (a number in the window's units) or null for a dry post. */
@@ -37,7 +37,7 @@ export interface PostSpec {
 }
 
 /** Screen y of a value on a post. */
-export const postY = ({ yLo, lo, hi, yHi }: PostSpec, v: number) => round(yLo + ((v - lo) / (hi - lo)) * (yHi - yLo), 2);
+export const postY = ({ yLow, low, high, yHigh }: PostSpecification, reading: number) => round(yLow + ((reading - low) / (high - low)) * (yHigh - yLow), 2);
 
 const FLOOD_WATER = {
   body: { width: 140, fill: HUE.water, opacity: 0.35 },
@@ -45,13 +45,13 @@ const FLOOD_WATER = {
 } as const;
 
 /** The water round a post, from its surface at `surfaceY` down past the post's foot. */
-function FloodWaterBody({ x, surfaceY, footY }: { readonly x: number; readonly surfaceY: number; readonly footY: number }) {
+function FloodWaterBody({ x, surfaceY, footY }: FloodWaterBodyProps) {
   const body = { x: x - 70, y: surfaceY, height: Math.max(0, footY + 14 - surfaceY) };
   return <rect {...body} {...FLOOD_WATER.body} />;
 }
 
 /** The rippled surface line, drawn over the post's notches. */
-function FloodWaterSurface({ x, surfaceY }: { readonly x: number; readonly surfaceY: number }) {
+function FloodWaterSurface({ x, surfaceY }: FloodWaterSurfaceProps) {
   const ripplePath = `M${x - 70} ${surfaceY} q17.5 -4 35 0 t35 0 t35 0 t35 0`;
   return <path d={ripplePath} {...FLOOD_WATER.surface} />;
 }
@@ -62,38 +62,49 @@ const POST_SVG = {
 } as const;
 
 /** A gauge post with its notches; the water stands to `level`, and every notch under it glows. */
-export function PostSvg(s: PostSpec) {
-  const side = s.side ?? -1;
-  const ks = range(Math.ceil(s.lo * s.d), Math.floor(s.hi * s.d) + 1);
-  const wy = s.level === null ? null : postY(s, Math.max(s.lo - 0.05, Math.min(s.hi + 0.05, s.level)));
-  const waterBody = wy !== null ? <FloodWaterBody x={s.x} surfaceY={wy} footY={s.yLo} /> : null;
-  const gradations = map(ks, (k) => {
-    const v = k / s.d;
-    const y = postY(s, v);
-    const isWet = s.level !== null && v < s.level;
-    const isLabelled = k % s.every === 0;
-    const tickEnd = s.x + (isLabelled ? 8 : 0);
+export function PostSvg(otherPost: PostSpecification) {
+  const side = otherPost.side ?? -1;
+  const indices = range(
+    Math.ceil(otherPost.low * otherPost.denominator),
+    Math.floor(otherPost.high * otherPost.denominator) + 1
+  );
+  const waterY =
+    otherPost.level === null
+      ? null
+      : postY(otherPost, Math.max(otherPost.low - 0.05, Math.min(otherPost.high + 0.05, otherPost.level)));
+  const waterBody =
+    waterY !== null ? <FloodWaterBody x={otherPost.x} surfaceY={waterY} footY={otherPost.yLow} /> : null;
+  const renderGradation = (notchIndex: number) => {
+    const notchValue = notchIndex / otherPost.denominator;
+    const y = postY(otherPost, notchValue);
+    const isWet = otherPost.level !== null && notchValue < otherPost.level;
+    const isLabelled = notchIndex % otherPost.every === 0;
+    const tickEnd = otherPost.x + (isLabelled ? 8 : 0);
     const tickStroke = isWet ? "#1F7F78" : "#2B2118";
     const tickWidth = isLabelled ? 2.4 : 1.4;
     const labelAnchor = side < 0 ? "end" : "start";
     const labelFill = isWet ? HUE.wet : HUE.ink;
-    const labelText = s.isUnreduced && k % s.d !== 0 ? `${k}/${s.d}` : fracText(frac(k, s.d));
-    const tickText = { x: s.x + side * 16, y: y + 5 };
+    const labelText =
+      otherPost.isUnreduced && notchIndex % otherPost.denominator !== 0
+        ? `${notchIndex}/${otherPost.denominator}`
+        : fractionText(fraction(notchIndex, otherPost.denominator));
+    const tickText = { x: otherPost.x + side * 16, y: y + 5 };
     const tickLabel = isLabelled ? (
       <text {...tickText} textAnchor={labelAnchor} {...POST_SVG.tickText} fill={labelFill}>
         {labelText}
       </text>
     ) : null;
-    const notchX1 = s.x - 8;
+    const notchX1 = otherPost.x - 8;
     return (
-      <g key={k}>
+      <g key={notchIndex}>
         <line x1={notchX1} y1={y} x2={tickEnd} y2={y} stroke={tickStroke} strokeWidth={tickWidth} />
         {tickLabel}
       </g>
     );
-  });
-  const waterLine = wy !== null ? <FloodWaterSurface x={s.x} surfaceY={wy} /> : null;
-  const post = { x: s.x - 9, y: s.yHi - 16, height: s.yLo - s.yHi + 32 };
+  };
+  const gradations = map(indices, renderGradation);
+  const waterLine = waterY !== null ? <FloodWaterSurface x={otherPost.x} surfaceY={waterY} /> : null;
+  const post = { x: otherPost.x - 9, y: otherPost.yHigh - 16, height: otherPost.yLow - otherPost.yHigh + 32 };
   return (
     <g>
       {waterBody}
@@ -111,22 +122,8 @@ const FLOOD_RIBBON = {
 } as const;
 
 /** A ribbon tied round the post at a flood's height y, its name at height `ly` (default y) with a leader line. */
-export function FloodRibbon({
-  x,
-  y,
-  ly,
-  text,
-  tone,
-  opacity = 1,
-}: {
-  readonly x: number;
-  readonly y: number;
-  readonly ly?: number;
-  readonly text: string;
-  readonly tone: string;
-  readonly opacity?: number;
-}) {
-  const at = ly ?? y;
+export function FloodRibbon({ x, y, labelY, text, tone, opacity = 1 }: FloodRibbonProps) {
+  const at = labelY ?? y;
   const ribbonOpacity = round(opacity, 2);
   const band = { x: x - 14, y: y - 3 };
   const leaderPath = `M${x + 14} ${y} L${x + 40} ${y} L${x + 60} ${at}`;

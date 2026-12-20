@@ -16,7 +16,7 @@ export interface Labels {
   readonly buildSet: Record<Build, string>;
   /** Records on the rafts: "[{a}, {b}]", "{p : p < {x}}" and so on. */
   readonly slipText: string;
-  readonly fracText: string;
+  readonly fractionText: string;
   readonly cutText: string;
   /** A slip's own pair written as a set: "⟨{a}, {b}⟩ = {{{a}}, {{a}, {b}}}", and with the rival pairs ‖a, b‖. */
   readonly pairSet: string;
@@ -24,8 +24,8 @@ export interface Labels {
   /** Lamps of the real level: "∈ potongan √{s}", "< {root}…". */
   readonly cutIn: string;
   readonly cutOut: string;
-  readonly decBelow: string;
-  readonly decAbove: string;
+  readonly decimalBelowText: string;
+  readonly decimalAboveText: string;
   /** Goal signs. */
   readonly goal: Record<"eq" | "le" | "ge", string>;
   readonly goalBest: string;
@@ -39,8 +39,8 @@ export interface Labels {
   readonly introRoute: string;
   readonly introPlain: string;
   readonly introAsk: string;
-  readonly raftInfo: Record<Build, string>;
-  readonly plainInfo: string;
+  readonly raftInformation: Record<Build, string>;
+  readonly plainInformation: string;
   readonly full: string;
   readonly fullHint: string;
   readonly raw: string;

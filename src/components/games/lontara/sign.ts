@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { makeBlock, makeMarker, pickable } from "../engine";
 import type { GamePalette } from "../engine";
 import { hasGlyph, makeGlyphTile } from "./glyph";
-import { GLYPH, SIZE, STAND } from "./plan";
+import { GLYPH, SIZE, STAND } from "./plan-sizes";
 import { hitBox, label } from "./sprites";
 
 /**

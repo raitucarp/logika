@@ -7,7 +7,7 @@ import { BUTTON_TYPE, GAMIFIED } from "@/components/ui/attributes";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 import type { GameLevel } from "@/data/games/types";
-import { overlay as overlayStyles } from "./IsoGameShell.styles";
+import { overlay as overlayStyles } from "./IsometricGameShell.styles";
 
 /** The titles, lines and buttons the level cards (briefing, won, lost) are laid out with. */
 const { insightHeading, objectivePrefix, starsLabel } = gamesCopy;
@@ -33,23 +33,36 @@ export const SecondaryButton = ({ label, onPress }: CardButtonProps) => (
   </button>
 );
 
-export const CardText = ({ text }: { readonly text: string }) => (
+interface CardTextProps {
+  readonly text: string;
+}
+
+export const CardText = ({ text }: CardTextProps) => (
   <p className={overlayStyles.body()}>
     <RichMathText text={text} />
   </p>
 );
 
-const CardFormula = ({ tex }: { readonly tex: string }) => (
+interface CardFormulaProps {
+  readonly tex: string;
+}
+
+const CardFormula = ({ tex }: CardFormulaProps) => (
   <div className={FORMULA_CLASS_NAME}>
     <MathTex tex={tex} display={IS_DISPLAY_FORMULA} />
   </div>
 );
 
-export function Stars({ count }: { readonly count: number }) {
-  const starGlyphs = times(MAX_STARS, (starIndex) => {
+interface StarsProps {
+  readonly count: number;
+}
+
+export function Stars({ count }: StarsProps) {
+  const renderStarGlyph = (starIndex: number) => {
     const glyph = starIndex < count ? "★" : "☆";
     return <span key={starIndex}>{glyph}</span>;
-  });
+  };
+  const starGlyphs = times(MAX_STARS, renderStarGlyph);
   const starsAria = `${count} ${starsLabel}`;
   return (
     <div className={overlayStyles.stars({ className: GAMIFIED })} aria-label={starsAria}>
@@ -58,17 +71,27 @@ export function Stars({ count }: { readonly count: number }) {
   );
 }
 
-export const CardRow = ({ children }: { readonly children: React.ReactNode }) => <div className={overlayStyles.row()}>{children}</div>;
-export const CardTitle = ({ text }: { readonly text: string }) => <h3 className={overlayStyles.title()}>{text}</h3>;
+interface CardRowProps {
+  readonly children: React.ReactNode;
+}
 
-export const ObjectiveLine = ({ objective }: { readonly objective: string }) => (
+export const CardRow = ({ children }: CardRowProps) => <div className={overlayStyles.row()}>{children}</div>;
+export const CardTitle = ({ text }: CardTextProps) => <h3 className={overlayStyles.title()}>{text}</h3>;
+
+interface ObjectiveLineProps {
+  readonly objective: string;
+}
+
+export const ObjectiveLine = ({ objective }: ObjectiveLineProps) => (
   <p className={overlayStyles.body()}>
     <strong>{objectivePrefix}:</strong> <RichMathText text={objective} />
   </p>
 );
 
+type InsightBoxProps = Pick<GameLevel<unknown>, "insight" | "formula">;
+
 /** What the level taught, with its formula when it has one. */
-export function InsightBox({ insight, formula }: Pick<GameLevel<unknown>, "insight" | "formula">) {
+export function InsightBox({ insight, formula }: InsightBoxProps) {
   const formulaBlock = formula && <CardFormula tex={formula} />;
   return (
     <div className={overlayStyles.insight()}>

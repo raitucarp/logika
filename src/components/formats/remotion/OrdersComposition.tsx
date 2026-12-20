@@ -2,9 +2,9 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { StrictScene, TaxonomyScene } from "./ord-scenes";
-import { HasseScene } from "./ord-scene-hasse";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { StrictScene, TaxonomyScene } from "./order-scenes";
+import { HasseScene } from "./order-scene-hasse";
 
 const PALETTE: StagePalette = { background: "#101a16" };
 const ACTS = [TaxonomyScene, HasseScene, StrictScene] as const;
@@ -14,5 +14,5 @@ const ACTS = [TaxonomyScene, HasseScene, StrictScene] as const;
  * diagram where two members do not compare, and strict vs. non-strict orders (adding / removing Id_A).
  */
 export function OrdersComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

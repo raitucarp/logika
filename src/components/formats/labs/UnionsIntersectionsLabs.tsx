@@ -1,26 +1,25 @@
 "use client";
 
 import React from "react";
-import type { LabChallengeConfig, UnionsLabConfig } from "@/data/topic-schema";
+import type { LabChallengeConfiguration, UnionsLabConfiguration } from "@/data/topic-schema";
 import { VennPlaygroundCard } from "./VennPlaygroundCard";
-import { FamilyOpsCard } from "./FamilyOpsCard";
+import { FamilyOperationsCard } from "./FamilyOperationsCard";
 import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
-export function UnionsIntersectionsLabs({
-  config,
-  challenge,
-}: {
-  readonly config?: UnionsLabConfig;
-  readonly challenge?: LabChallengeConfig;
-}) {
-  if (!config) return null;
+interface UnionsIntersectionsLabsProps {
+  readonly configuration?: UnionsLabConfiguration;
+  readonly challenge?: LabChallengeConfiguration;
+}
+
+export function UnionsIntersectionsLabs({ configuration, challenge }: UnionsIntersectionsLabsProps) {
+  if (!configuration) return null;
 
   const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
-      <VennPlaygroundCard config={config} />
-      <FamilyOpsCard config={config} />
+      <VennPlaygroundCard configuration={configuration} />
+      <FamilyOperationsCard configuration={configuration} />
       {challengeCard}
     </div>
   );

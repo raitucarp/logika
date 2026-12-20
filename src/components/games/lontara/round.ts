@@ -1,10 +1,11 @@
 import { pickBy } from "lodash-es";
-import { possible, type Demand, type Table } from "./rules";
-import type { Dict, RoundSpec, Spec } from "./types";
+import { possible, type Demand } from "./rules";
+import { type Table } from "./table-checks";
+import type { Dictionary, RoundSpecification, Specification } from "./types";
 
 /** One letter of the level: its table, its demand and the names of its pieces. */
-export interface RoundInfo {
-  readonly spec: RoundSpec;
+export interface RoundInformation {
+  readonly specification: RoundSpecification;
   readonly index: number;
   readonly table: Table;
   readonly demand: Demand;
@@ -14,20 +15,23 @@ export interface RoundInfo {
   readonly glyph: (id: string) => string | undefined;
 }
 
-export const roundInfo = ({ names, glyphs }: Spec, round: RoundSpec, index: number): RoundInfo => ({
-  spec: round,
+export const roundInformation = ({ names, glyphs }: Specification, round: RoundSpecification, index: number): RoundInformation => ({
+  specification: round,
   index,
-  table: { signs: round.signs, spellings: round.spellings, f: round.table },
+  table: { signs: round.signs, spellings: round.spellings, spellingOf: round.table },
   demand: { kind: round.demand, lain: !!round.lain },
   name: (id) => names[id] ?? id,
   glyph: (id) => glyphs[id],
 });
 
 /** The dictionary a letter opens with ("keep": the previous entries whose spelling and sign are still here). */
-export function dictFor(round: RoundSpec, previous: Dict): Dict {
+export function dictionaryFor(round: RoundSpecification, previous: Dictionary): Dictionary {
   const { start, spellings } = round;
-  if (start === "keep") return pickBy(previous, (x, key) => spellings.includes(key) && round.signs.includes(x));
+  if (start === "keep") {
+    const isEntryStillUsable = (x: string, key: string) => spellings.includes(key) && round.signs.includes(x);
+    return pickBy(previous, isEntryStillUsable);
+  }
   return { ...(start ?? {}) };
 }
 
-export const canBeDone = ({ table, demand }: RoundInfo, before: Dict) => possible(table, demand, before);
+export const canBeDone = ({ table, demand }: RoundInformation, before: Dictionary) => possible(table, demand, before);

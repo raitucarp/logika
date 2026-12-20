@@ -1,5 +1,5 @@
 /** Lab 3 · the jalur in 3D: Sari calls a seat and its rower stands; under j some seats stay empty. */
-export interface PalJalurConfig {
+export interface PairingAlternativeJalurConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -12,8 +12,8 @@ export interface PalJalurConfig {
   callLabel: string;
   sitLabel: string;
   /** The two seatings: by h (every seat full) and by j (seats left empty). */
-  hModeLabel: string;
-  jModeLabel: string;
+  fullModeLabel: string;
+  gappyModeLabel: string;
   /** Prefix of the floating tag, e.g. "Kursi". */
   calledPrefix: string;
   /** Floating tag of an empty seat, e.g. "kosong". */
@@ -21,13 +21,13 @@ export interface PalJalurConfig {
   /** Before Sari calls a seat. */
   idleLine: string;
   /** Slots `{{seat}}`, `{{chain}}`, `{{n}}`, `{{m}}`, `{{pair}}`, `{{clan}}`, `{{code}}`: h-seating, a rower stands. */
-  hLine: string;
+  fullLine: string;
   /** Slots `{{seat}}`, `{{n}}`, `{{m}}`, `{{pair}}`, `{{clan}}`, `{{two}}`, `{{three}}`: j-seating, a rower stands. */
-  jLine: string;
+  gappyLine: string;
   /** Slots `{{seat}}`, `{{stranger}}`: j-seating, nobody sits there. */
-  jEmptyLine: string;
+  gappyEmptyLine: string;
   /** Slot `{{total}}`: under h every seat is taken by exactly one rower. */
-  hSummary: string;
+  fullSummary: string;
   /** Slots `{{total}}`, `{{used}}`, `{{count}}`, `{{list}}`: under j some seats stay empty. */
-  jSummary: string;
+  gappySummary: string;
 }

@@ -20,9 +20,9 @@ export type BankId = "ilir" | "ulu";
 export type Build = "slip" | "slipAlt" | "signed" | "frac" | "lowest" | "cut" | "decimal";
 
 /** A bank's own record of its number: [a, b] for slips, [p, q] for "frac", the value [n, d] otherwise. */
-export type Rep = readonly [number, number];
+export type Representative = readonly [number, number];
 
-export interface BankSpec {
+export interface BankSpecification {
   readonly build: Build;
   /** Most the raft can carry: a + b for slips, the larger of |p| and q for "frac". */
   readonly cap?: number;
@@ -31,10 +31,10 @@ export interface BankSpec {
 }
 
 /** A lever of the shared panel: `sign` is its plaque text, `why` the counterpart told on its first use. */
-export type MoveSpec = { readonly sign: string; readonly why: string } & (
-  | { readonly op: "add" | "mul"; readonly by: [number, number] }
-  | { readonly op: "neg" | "ringkas" }
-  | { readonly op: "pempek"; readonly n: number }
+export type MoveSpecification = { readonly sign: string; readonly why: string } & (
+  | { readonly operation: "add" | "mul"; readonly by: [number, number] }
+  | { readonly operation: "neg" | "ringkas" }
+  | { readonly operation: "pempek"; readonly pempekCount: number }
 );
 
 /**
@@ -45,11 +45,11 @@ export type MoveSpec = { readonly sign: string; readonly why: string } & (
  */
 export type Stop =
   | { readonly kind: "eq" | "le" | "ge"; readonly value: [number, number]; readonly ilir?: [number, number]; readonly ulu?: [number, number]; readonly say?: string }
-  | { readonly kind: "best"; readonly exp: number; readonly say?: string };
+  | { readonly kind: "best"; readonly exponent: number; readonly say?: string };
 
 /** A closing question at the kedai; `answer` is the index of the right option. */
 export interface Ask {
-  readonly q: string;
+  readonly question: string;
   /** Short form of the question for the in-world plaque (clicking it repeats `q`). */
   readonly sign: string;
   readonly options: string[];
@@ -62,12 +62,12 @@ export interface Ask {
   readonly zero?: boolean;
 }
 
-export interface Spec {
+export interface Specification {
   /** Start value of both banks. */
   readonly start: [number, number];
-  readonly ilir: BankSpec;
-  readonly ulu: BankSpec;
-  readonly moves: MoveSpec[];
+  readonly ilir: BankSpecification;
+  readonly ulu: BankSpecification;
+  readonly moves: MoveSpecification[];
   /** "verify": the number-only view unlocks once every lever (not "ringkas") was used in the built view; "open": from the start. */
   readonly forget?: "verify" | "open";
   /** The real both banks hold (its square, e.g. 2 for √2), for "cut"/"decimal" banks. */
@@ -76,7 +76,7 @@ export interface Spec {
   readonly showSets?: boolean;
   readonly stops: Stop[];
   /** Fewest moves for the whole route (checked by the scratch solver). */
-  readonly par: number;
+  readonly targetMoves: number;
   /** Desyncs and wrong answers allowed before Pak Kemas closes the kedai. */
   readonly patience: number;
   /** Extra moves forgiven before stars drop. */

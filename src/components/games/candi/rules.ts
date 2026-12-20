@@ -1,6 +1,10 @@
-import { every, filter, find, includes, map, sortBy, split, trim, uniq } from "lodash-es";
+import { constant, every, filter, find, includes, map, sortBy, split, trim, uniq } from "lodash-es";
 import { match, P } from "ts-pattern";
 import type { AltarRule, GateRule, ItemKey } from "./types";
+
+interface WhenWithOutsideInput {
+  outside: string;
+}
 
 /* ---------- items ---------- */
 
@@ -19,12 +23,16 @@ export const canonical = (raw: string): ItemKey => {
 /* ---------- sets ---------- */
 
 /** A ⊆ B ⟺ (∀x ∈ A) x ∈ B. */
-export const isSubset = (a: ItemKey[], b: ItemKey[]) => every(a, (x) => includes(b, x));
+export const isSubset = (first: ItemKey[], second: ItemKey[]) => {
+  const isInSecond = (x: string) => includes(second, x);
+  return every(first, isInSecond);
+};
 
 /** First witness that A ⊄ B: some x ∈ A with x ∉ B. */
-export const firstOutside = (a: ItemKey[], b: ItemKey[]) => find(a, (x) => !includes(b, x));
-
-export const setId = (items: ItemKey[]) => sortBy(uniq(items)).join("|");
+export const firstOutside = (first: ItemKey[], second: ItemKey[]) => {
+  const isOutsideSecond = (x: string) => !includes(second, x);
+  return find(first, isOutsideSecond);
+};
 
 /* ---------- verdicts ---------- */
 
@@ -46,27 +54,47 @@ export type Verdict = { readonly isOk: true; readonly note: OkNote } | { readonl
 const pass = (note: OkNote = "plain"): Verdict => ({ isOk: true, note });
 const fail = (why: Why, item?: ItemKey): Verdict => ({ isOk: false, why, item });
 
+const whenLengthOfZero = () => "empty" as const;
+const whenMissingPlain = () => "plain" as const;
+const otherwiseSubsetNote = () => "self" as const;
+const otherwiseEqualFails = () => fail("equal");
+const otherwiseGatePasses = () => pass();
+
 /** Does the bag pass a gate carved with G? */
 export function gateVerdict(rule: GateRule, bag: ItemKey[], gate: ItemKey[]): Verdict {
   const extra = firstOutside(bag, gate);
   const missing = firstOutside(gate, bag);
   const subsetNote: OkNote = match(bag)
-    .when(() => bag.length === 0, () => "empty" as const)
-    .when(() => missing, () => "plain" as const)
-    .otherwise(() => "self" as const);
+    .when(constant(bag.length === 0), whenLengthOfZero)
+    .when(constant(missing), whenMissingPlain)
+    .otherwise(otherwiseSubsetNote);
+  const whenBagian = () => (extra ? fail("extra", extra) : pass(subsetNote));
+  const whenKunci = () => (missing ? fail("missing", missing) : pass());
+  const whenSejati = () => {
+    const whenHasExtra = () => fail("extra", extra);
+    const whenMissingPasses = () => pass(subsetNote);
+    return match(extra)
+      .when(constant(extra), whenHasExtra)
+      .when(constant(missing), whenMissingPasses)
+      .otherwise(otherwiseEqualFails);
+  };
+  const whenKembar = () => {
+    const whenHasExtra = () => fail("extra", extra);
+    const whenMissingFails = () => fail("missing", missing);
+    return match(extra)
+      .when(constant(extra), whenHasExtra)
+      .when(constant(missing), whenMissingFails)
+      .otherwise(otherwiseGatePasses);
+  };
   return match(rule)
-    .with("bagian", () => (extra ? fail("extra", extra) : pass(subsetNote)))
-    .with("kunci", () => (missing ? fail("missing", missing) : pass()))
-    .with("sejati", () => match(extra)
-      .when(() => extra, () => fail("extra", extra))
-      .when(() => missing, () => pass(subsetNote))
-      .otherwise(() => fail("equal")))
-    .with("kembar", () => match(extra)
-      .when(() => extra, () => fail("extra", extra))
-      .when(() => missing, () => fail("missing", missing))
-      .otherwise(() => pass()))
+    .with("bagian", whenBagian)
+    .with("kunci", whenKunci)
+    .with("sejati", whenSejati)
+    .with("kembar", whenKembar)
     .exhaustive();
 }
+
+const whenWithOutside = ({ outside }: WhenWithOutsideInput) => fail("pouchExtra", outside);
 
 /** Single-offering altars: ∈ A, ⊆ A, or both. */
 export function altarVerdict(rule: Exclude<AltarRule, "kuasa">, set: ItemKey[], item: ItemKey): Verdict {
@@ -76,52 +104,38 @@ export function altarVerdict(rule: Exclude<AltarRule, "kuasa">, set: ItemKey[], 
     isPouch: isCurrentlyPouch,
     outside: isCurrentlyPouch ? firstOutside(pouchContents(item), set) : undefined,
   };
-  const subsetCheck = () =>
-    match(facts)
-      .with({ isPouch: false }, () => fail("notSet", item))
-      .with({ outside: P.string }, ({ outside }) => fail("pouchExtra", outside))
-      .otherwise(() => pass());
+  const subsetCheck = () => {
+    const whenNotPouch = () => fail("notSet", item);
+    return match(facts)
+      .with({ isPouch: false }, whenNotPouch)
+      .with({ outside: P.string }, whenWithOutside)
+      .otherwise(otherwiseGatePasses);
+  };
+  const whenAnggota = () => (facts.isMemberCell ? pass() : fail("notMember", item));
+  const whenAnggotaBagian = () => (facts.isMemberCell ? subsetCheck() : fail("notMember", item));
   return match(rule)
-    .with("anggota", () => (facts.isMemberCell ? pass() : fail("notMember", item)))
+    .with("anggota", whenAnggota)
     .with("bagian", subsetCheck)
-    .with("anggota-bagian", () => (facts.isMemberCell ? subsetCheck() : fail("notMember", item)))
+    .with("anggota-bagian", whenAnggotaBagian)
     .exhaustive();
 }
 
+const whenLocked = () => fail("locked");
+
 /** Power-set trays hold loose relics of the base set, each at most once. */
 export function trayVerdict(tray: ItemKey[], base: ItemKey[], item: ItemKey, isLocked: boolean): Verdict {
+  const whenPouch = () => fail("notLoose", item);
+  const whenNotInBase = () => fail("notInBase", item);
+  const whenDuplicate = () => fail("duplicate", item);
   return match({ isLocked, isPouch: isPouch(item), isInBase: includes(base, item), isDup: includes(tray, item) })
-    .with({ isLocked: true }, () => fail("locked"))
-    .with({ isPouch: true }, () => fail("notLoose", item))
-    .with({ isInBase: false }, () => fail("notInBase", item))
-    .with({ isDup: true }, () => fail("duplicate", item))
-    .otherwise(() => pass());
+    .with({ isLocked: true }, whenLocked)
+    .with({ isPouch: true }, whenPouch)
+    .with({ isInBase: false }, whenNotInBase)
+    .with({ isDup: true }, whenDuplicate)
+    .otherwise(otherwiseGatePasses);
 }
 
 /** Mistakes that cost a torch (the others are gentle reminders). */
 export const isMistake = (why: Why) => includes(["extra", "missing", "equal", "notMember", "notSet", "pouchExtra", "notInBase"], why);
 
 /* ---------- level state ---------- */
-
-/** How many trays hold different subsets. */
-export const distinctTrays = (trays: ItemKey[][]) => uniq(map(trays, setId)).length;
-
-export interface AltarFacts {
-  readonly rule: AltarRule;
-  readonly items: ItemKey[];
-}
-
-/** Exit opens when every offering altar is filled and all trays differ. */
-export function exitOpen(altars: AltarFacts[]): boolean {
-  const trays = filter(altars, { rule: "kuasa" });
-  const offerings = filter(altars, ({ rule }) => rule !== "kuasa");
-  return every(offerings, ({ items }) => items.length > 0) && distinctTrays(map(trays, "items")) === trays.length;
-}
-
-/** Stars: 3 for par with no mistakes, 2 for a little slack, else 1. */
-export function starsFor(moves: number, par: number, mistakes: number): 1 | 2 | 3 {
-  return match({ isTidy: moves <= par, isClose: moves <= Math.ceil(par * 1.35), mistakes })
-    .with({ isTidy: true, mistakes: 0 }, () => 3 as const)
-    .with({ isClose: true, mistakes: P.when((m) => m <= 1) }, () => 2 as const)
-    .otherwise(() => 1 as const);
-}

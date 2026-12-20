@@ -6,6 +6,11 @@ import { TEXT } from "./layout";
 import type { TrayLook } from "./look";
 import { hitBall, label } from "./sprites";
 
+interface CreateViewInput {
+  id: string;
+  text: string;
+}
+
 /**
  * The seed tray in front of the banyan: one sprouting seed per person still
  * to graft, with the name above it. The seed in hand lifts and bobs; a seed
@@ -26,20 +31,22 @@ interface SeedTrayState {
   held: string | null;
 }
 
-export function makeSeedTray(seeds: { readonly id: string; readonly text: string }[], palette: GamePalette, ui: number, look: TrayLook) {
+const removeFromParentForSynchronize = ({ group }: SeedView) => group.removeFromParent();
+
+export function makeSeedTray(seeds: CreateViewInput[], palette: GamePalette, ui: number, look: TrayLook) {
   const { clay, sage, ink, paper, nila } = palette;
   const group = new THREE.Group();
   const { block, isSide, nameY, at } = look;
-  const tray = makeBlock(block.w, 0.08, block.d, { color: TRAY, halftone: 0.5, hasGrid: true }, 0.08);
+  const tray = makeBlock(block.width, 0.08, block.depth, { color: TRAY, halftone: 0.5, hasGrid: true }, 0.08);
   tray.position.set(block.x, -0.02, block.z);
   group.add(tray);
-  const podMat = makeRisoMaterial({ color: clay, halftone: 0.35 });
-  const leafMat = makeRisoMaterial({ color: sage, halftone: 0.3 });
-  const views = map(seeds, ({ id, text }, index): SeedView => {
+  const podMaterial = makeRisoMaterial({ color: clay, halftone: 0.35 });
+  const leafMaterial = makeRisoMaterial({ color: sage, halftone: 0.3 });
+  const createView = ({ id, text }: CreateViewInput, index: number): SeedView => {
     const otherGroup = pickable(new THREE.Group(), { seed: id });
-    const pod = shadowed(new THREE.Mesh(POD, podMat));
+    const pod = shadowed(new THREE.Mesh(POD, podMaterial));
     pod.position.y = 0.15;
-    const sprout = shadowed(new THREE.Mesh(SPROUT, leafMat));
+    const sprout = shadowed(new THREE.Mesh(SPROUT, leafMaterial));
     sprout.position.set(0.04, 0.38, 0);
     sprout.rotation.z = -0.3;
     const name = label(text, { color: ink, background: paper, border: clay, size: TEXT.knot * ui });
@@ -53,28 +60,33 @@ export function makeSeedTray(seeds: { readonly id: string; readonly text: string
     otherGroup.position.copy(home);
     group.add(otherGroup);
     return { id, group: otherGroup, home };
-  });
+  };
+  const views = map(seeds, createView);
   const ring = makeMarker(nila, 0.36);
   ring.visible = false;
   group.add(ring);
-  const st: SeedTrayState = { held: null };
+  const trayState: SeedTrayState = { held: null };
 
   /** Grafted seeds leave the tray for good (detached, so nothing stale can be picked); the held one rises with a ring. */
-  const sync = (held: string | null, gone: string[]) => {
-    st.held = held;
-    views.filter(({ id, group }) => gone.includes(id) && group.parent).forEach(({ group }) => group.removeFromParent());
-    const view = views.find(({ id }) => id === held);
+  const synchronize = (held: string | null, gone: string[]) => {
+    trayState.held = held;
+    const isInGoneAndParent = ({ id, group }: SeedView) => gone.includes(id) && group.parent;
+    views.filter(isInGoneAndParent).forEach(removeFromParentForSynchronize);
+    const isHeldSeed = ({ id }: SeedView) => id === held;
+    const view = views.find(isHeldSeed);
     ring.visible = !!view;
     if (view) ring.position.set(view.home.x, 0.04, view.home.z);
   };
 
-  const tick = (deltaSeconds: number, elapsed: number) =>
-    views.forEach(({ id, group, home }) => {
-      const lift = id === st.held ? 0.3 + Math.sin(elapsed * 4) * 0.05 : 0;
+  const tick = (deltaSeconds: number, elapsed: number) => {
+    const liftHeldSeed = ({ id, group, home }: SeedView) => {
+      const lift = id === trayState.held ? 0.3 + Math.sin(elapsed * 4) * 0.05 : 0;
       group.position.y += (home.y + lift - group.position.y) * (1 - Math.exp(-deltaSeconds * 9));
-    });
+    };
+    return views.forEach(liftHeldSeed);
+  };
 
-  return { group, views, sync, tick };
+  return { group, views, synchronize, tick };
 }
 
 export type SeedTray = ReturnType<typeof makeSeedTray>;

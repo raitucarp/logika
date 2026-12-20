@@ -1,85 +1,103 @@
 "use client";
 
 import React, { useCallback, useState } from "react";
-import { isEqual as sameItems, shuffle, uniq, without } from "lodash-es";
+import { constant, isEqual as sameItems, shuffle, uniq, without } from "lodash-es";
 import { match } from "ts-pattern";
-import type { ExtLabConfig, LabChallengeConfig } from "@/data/topic-schema";
+import type { ExtensionLabConfiguration, LabChallengeConfiguration } from "@/data/topic-schema";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { Extensionality3DVessels } from "./Extensionality3DVessels";
-import { ExtVesselCard } from "./ExtVesselCard";
-import { ExtSieveCard } from "./ExtSieveCard";
+import { ExtensionVesselCard } from "./ExtensionVesselCard";
+import { ExtensionSieveCard } from "./ExtensionSieveCard";
 import { LabChallengeCard } from "./LabChallengeCard";
 import { useBriefFlash } from "./use-brief-flash";
 import { lab } from "./lab.styles";
 import { EXTENSIONALITY_LABS, EqualityVerdict } from "./ExtensionalityLabs-parts";
+import type { ExtensionLabItem } from "@/data/schema/interactive-items";
 
-export function ExtensionalityLabs({ config, challenge }: { readonly config?: ExtLabConfig; readonly challenge?: LabChallengeConfig }) {
+type ModeOption = "number" | "spice";
+
+type Vessel = "A" | "B";
+
+const shuffleMembers = (array: string[]) => shuffle(array);
+
+interface ExtensionalityLabsProps {
+  readonly configuration?: ExtensionLabConfiguration;
+  readonly challenge?: LabChallengeConfiguration;
+}
+
+export function ExtensionalityLabs({ configuration, challenge }: ExtensionalityLabsProps) {
   const [labelMode, setLabelMode] = useState<"spice" | "number">("spice");
-  const [listA, setListA] = useState<string[]>(["1", "2", "3"]);
-  const [listB, setListB] = useState<string[]>(["3", "1", "2", "1"]);
+  const [firstList, setFirstList] = useState<string[]>(["1", "2", "3"]);
+  const [secondList, setSecondList] = useState<string[]>(["3", "1", "2", "1"]);
   const { isFlashing, flash } = useBriefFlash(1400);
 
   const getName = useCallback(
     (id: string) => {
-      const found = config?.items.find((i) => i.id === id);
+      const isRequestedItem = (item: ExtensionLabItem) => item.id === id;
+      const found = configuration?.items.find(isRequestedItem);
       if (!found) return id;
       return labelMode === "spice" ? found.spice : found.label;
     },
-    [config, labelMode],
+    [configuration, labelMode]
   );
 
-  if (!config) return null;
+  if (!configuration) return null;
 
-  const setA = uniq(listA).sort();
-  const setB = uniq(listB).sort();
-  const isEqual = sameItems(setA, setB);
+  const firstSet = uniq(firstList).sort();
+  const secondSet = uniq(secondList).sort();
+  const isEqual = sameItems(firstSet, secondSet);
 
-  const setterFor = (which: "A" | "B") =>
-    match(which)
-      .with("A", () => setListA)
-      .with("B", () => setListB)
-      .exhaustive();
+  const setterFor = (which: Vessel) =>
+    match(which).with("A", constant(setFirstList)).with("B", constant(setSecondList)).exhaustive();
 
-  function toggleItem(which: "A" | "B", id: string) {
-    setterFor(which)((prev) => (prev.includes(id) ? without(prev, id) : [...prev, id]));
+  function toggleItem(which: Vessel, id: string) {
+    const toggleMembership = (previous: string[]) =>
+      previous.includes(id) ? without(previous, id) : [...previous, id];
+    setterFor(which)(toggleMembership);
   }
 
-  function addDuplicate(which: "A" | "B") {
-    const target = which === "A" ? listA : listB;
+  function addDuplicate(which: Vessel) {
+    const target = which === "A" ? firstList : secondList;
     if (target.length === 0) return;
-    setterFor(which)((prev) => [...prev, target[0]]);
+    const appendFirstItem = (previous: string[]) => [...previous, target[0]];
+    setterFor(which)(appendFirstItem);
     flash();
   }
 
-  function shuffleList(which: "A" | "B") {
-    setterFor(which)((arr) => shuffle(arr));
+  function shuffleList(which: Vessel) {
+    setterFor(which)(shuffleMembers);
   }
-
-  const modeButtons = (["spice", "number"] as const).map((m) => {
-    const chooseLabelMode = () => setLabelMode(m);
+  const renderModeButton = (modeOption: ModeOption) => {
+    const chooseLabelMode = () => setLabelMode(modeOption);
     return (
-      <button key={m} type={BUTTON_TYPE} onClick={chooseLabelMode} className={lab.segmentItem({ active: labelMode === m })}>
-        {config.modeLabels[m]}
+      <button
+        key={modeOption}
+        type={BUTTON_TYPE}
+        onClick={chooseLabelMode}
+        className={lab.segmentItem({ active: labelMode === modeOption })}
+      >
+        {configuration.modeLabels[modeOption]}
       </button>
     );
-  });
+  };
 
-  const vesselCards = (["A", "B"] as const).map((w) => {
-    const list = w === "A" ? listA : listB;
-    const unique = w === "A" ? setA : setB;
-    const shuffleVessel = () => shuffleList(w);
-    const duplicateItem = () => addDuplicate(w);
-    const emptyVessel = () => setterFor(w)([]);
-    const toggleVesselItem = (id: string) => toggleItem(w, id);
+  const modeButtons = (["spice", "number"] as const).map(renderModeButton);
+  const renderVesselCard = (vessel: Vessel) => {
+    const list = vessel === "A" ? firstList : secondList;
+    const unique = vessel === "A" ? firstSet : secondSet;
+    const shuffleVessel = () => shuffleList(vessel);
+    const duplicateItem = () => addDuplicate(vessel);
+    const emptyVessel = () => setterFor(vessel)([]);
+    const toggleVesselItem = (id: string) => toggleItem(vessel, id);
     return (
-      <ExtVesselCard
-        key={w}
-        which={w}
+      <ExtensionVesselCard
+        key={vessel}
+        which={vessel}
         list={list}
         unique={unique}
         isEqual={isEqual}
         labelMode={labelMode}
-        config={config}
+        configuration={configuration}
         getName={getName}
         onShuffle={shuffleVessel}
         onDuplicate={duplicateItem}
@@ -87,34 +105,43 @@ export function ExtensionalityLabs({ config, challenge }: { readonly config?: Ex
         onToggleItem={toggleVesselItem}
       />
     );
-  });
+  };
+
+  const vesselCards = (["A", "B"] as const).map(renderVesselCard);
   const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
       <section {...EXTENSIONALITY_LABS.card}>
         <div className={lab.headerRow()}>
           <div>
-            <span className={lab.eyebrow()}>{config.vesselEyebrow}</span>
-            <h2 className={lab.title()}>{config.vesselTitle}</h2>
+            <span className={lab.eyebrow()}>{configuration.vesselEyebrow}</span>
+            <h2 className={lab.title()}>{configuration.vesselTitle}</h2>
           </div>
 
           <div className={lab.segment()}>{modeButtons}</div>
         </div>
 
         <Extensionality3DVessels
-          uniqueA={setA}
-          uniqueB={setB}
+          firstMembers={firstSet}
+          secondMembers={secondSet}
           getName={getName}
-          vesselPrefix={config.vesselPrefix}
-          caption={config.vesselCaption}
+          vesselPrefix={configuration.vesselPrefix}
+          caption={configuration.vesselCaption}
         />
 
-        <EqualityVerdict isEqual={isEqual} config={config} isFlashing={isFlashing} getName={getName} setA={setA} setB={setB} />
+        <EqualityVerdict
+          isEqual={isEqual}
+          configuration={configuration}
+          isFlashing={isFlashing}
+          getName={getName}
+          firstSet={firstSet}
+          secondSet={secondSet}
+        />
 
         <div {...EXTENSIONALITY_LABS.vesselGrid}>{vesselCards}</div>
       </section>
 
-      <ExtSieveCard sieve={config.sieve} />
+      <ExtensionSieveCard sieve={configuration.sieve} />
       {challengeCard}
     </div>
   );

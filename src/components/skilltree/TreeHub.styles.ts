@@ -20,6 +20,6 @@ export const treeHub = {
     "absolute left-1/2 top-full mt-4 flex w-[520px] -translate-x-1/2 flex-col items-center gap-1 rounded-2xl border border-gold/50 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--accent-gold)_22%,var(--bg-surface)),var(--bg-canvas))] px-6 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
   ),
   title: cva("font-display text-[30px] font-bold uppercase tracking-[0.18em] text-gold [text-shadow:0_0_14px_var(--accent-gold)]"),
-  stat: cva("text-[15px] font-semibold text-ink-soft"),
+  statistic: cva("text-[15px] font-semibold text-ink-soft"),
   figure: cva("text-ink"),
 };

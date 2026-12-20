@@ -1,17 +1,18 @@
 import * as THREE from "three";
 import { ceil } from "lodash-es";
 import { burst, floatText, shake } from "../engine";
-import type { GameEvent, IsoStage, Tweener } from "../engine";
+import type { GameEvent, IsometricStage, Tweener } from "../engine";
 import { blemishOf, gapsOf, starsFor } from "./rules";
 import type { Scene } from "./scene";
 import { hudItems, type Flash, type SessionState } from "./state";
 import { fill, introText } from "./text";
-import type { Labels, Spec, Step } from "./types";
+import type { Labels, Specification, Step } from "./types";
+import type { ToastTone } from "../engine/types";
 
-export interface FlowDeps {
-  readonly stage: IsoStage;
+export interface FlowDependencies {
+  readonly stage: IsometricStage;
   readonly tween: Tweener;
-  readonly spec: Spec;
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly scene: Scene;
   readonly state: SessionState;
@@ -21,13 +22,13 @@ export interface FlowDeps {
 }
 
 /** Steps one after another, Bu Darmi's patience, the trust that mistakes cost, and how a level ends. */
-export function createFlow(deps: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
+export function createFlow(dependencies: FlowDependencies) {
+  const { stage, tween, specification, labels, scene, state, emit, refresh, alive } = dependencies;
   const { palette } = stage;
-  const step = (): Step => spec.steps[state.step] ?? spec.steps[0];
-  const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
-  const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
-  const sync = () => {
+  const step = (): Step => specification.steps[state.step] ?? specification.steps[0];
+  const toast = (text: string, tone: ToastTone) => emit({ type: "toast", text, tone });
+  const hud = () => emit({ type: "hud", items: hudItems(specification, state, labels) });
+  const synchronize = () => {
     hud();
     refresh();
   };
@@ -38,13 +39,13 @@ export function createFlow(deps: FlowDeps) {
   const lose = async (reason: string) => {
     if (state.isDone) return;
     state.isDone = true;
-    sync();
+    synchronize();
     await tween.wait(1.8);
     if (alive()) emit({ type: "lose", reason });
   };
 
   const openStep = (index: number) => {
-    const step = spec.steps[index];
+    const step = specification.steps[index];
     const isFresh = step.kind === "uji";
     Object.assign(state, {
       step: index,
@@ -53,10 +54,10 @@ export function createFlow(deps: FlowDeps) {
       sent: [],
       flash: null,
       isBusy: false,
-      timer: step.kind === "pesan" ? spec.patience : null,
+      timer: step.kind === "pesan" ? specification.patience : null,
       ...(isFresh ? { placed: {}, cellCodes: {}, offset: 0 } : {}),
     });
-    sync();
+    synchronize();
     toast(introText(labels, step), "info");
   };
 
@@ -66,25 +67,25 @@ export function createFlow(deps: FlowDeps) {
     shake(stage, 0.1, 0.3);
     floatAt(at, labels.floatWrong, palette.soga);
     toast(why, "bad");
-    sync();
+    synchronize();
     if (state.trust <= 0) void lose(fill(labels.loseTrust, { why }));
   };
 
   const win = () => {
     state.isDone = true;
-    sync();
-    const vars = { mistakes: state.mistakes, slow: state.slow, gaps: state.gaps, extra: state.extra };
-    emit({ type: "win", stars: starsFor(blemishOf(state)), note: fill(labels.winNote, vars) });
+    synchronize();
+    const variables = { mistakes: state.mistakes, slow: state.slow, gaps: state.gaps, extra: state.extra };
+    emit({ type: "win", stars: starsFor(blemishOf(state)), note: fill(labels.winNote, variables) });
   };
 
   /** The step is done: celebrate, then the next step opens or the level is won. */
   const finish = async (text: string | null, flash: Flash | null, at: THREE.Vector3 | null) => {
     Object.assign(state, { isBusy: true, timer: null, flash });
-    if (spec.scheme === "bebas") state.gaps = gapsOf(state.placed);
+    if (specification.scheme === "bebas") state.gaps = gapsOf(state.placed);
     burst(stage, scene.world((at ?? new THREE.Vector3()).clone().setY(0.8)), palette.gold, 24);
     if (text) toast(text, "good");
-    sync();
-    const hasMore = state.step + 1 < spec.steps.length;
+    synchronize();
+    const hasMore = state.step + 1 < specification.steps.length;
     await tween.wait(hasMore ? 1.6 : 1.1);
     if (!alive() || state.isDone) return;
     if (hasMore) return openStep(state.step + 1);
@@ -95,13 +96,13 @@ export function createFlow(deps: FlowDeps) {
   const good = (at: THREE.Vector3 | null, text: string, flash: Flash | null) => {
     state.flash = flash;
     floatAt(at, text, palette.sage);
-    sync();
+    synchronize();
   };
 
   /** Bu Darmi's patience drains while an order waits; when it runs out the order counts as slow once. */
   const tickWait = (deltaSeconds: number) => {
     if (state.timer === null) return scene.desk.setWait(null);
-    scene.desk.setWait(state.timer / spec.patience);
+    scene.desk.setWait(state.timer / specification.patience);
     if (!idle() || state.timer <= 0) return;
     const before = ceil(state.timer);
     state.timer = Math.max(0, state.timer - deltaSeconds);
@@ -112,7 +113,7 @@ export function createFlow(deps: FlowDeps) {
     hud();
   };
 
-  return { step, toast, hud, sync, idle, openStep, mistake, finish, good, lose, tickWait, floatAt };
+  return { step, toast, hud, synchronize, idle, openStep, mistake, finish, good, lose, tickWait, floatAt };
 }
 
 export type Flow = ReturnType<typeof createFlow>;

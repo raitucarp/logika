@@ -1,6 +1,7 @@
-import { filter, find, keys, map, max, range, size, split, toNumber } from "lodash-es";
+import { constant, filter, find, keys, map, max, range, size, toNumber } from "lodash-es";
 import { match } from "ts-pattern";
-import type { Scheme, TraySpec } from "./types";
+import type { Scheme, TraySpecification } from "./types";
+import { binAt, itemAt, numbers, unpair } from "./cabinet-codes";
 
 /**
  * Pure arithmetic of Engkong Liong's ledger. A pair ⟨n, m⟩ (the cabinet drawer
@@ -11,86 +12,41 @@ import type { Scheme, TraySpec } from "./types";
  * twice: g(g(n, m), k).
  */
 
-/** The k-th triangular number: 0 + 1 + … + k. */
-export const tri = (k: number) => (k * (k + 1)) / 2;
-
-/** The zig-zag code g(n, m). */
-export const pairCode = (n: number, m: number) => tri(n + m) + n;
-
-/** The short diagonal of a code: the largest s with tri(s) ≤ c. */
-export const diagonalOf = (c: number) => Math.floor((Math.sqrt(8 * c + 1) - 1) / 2);
-
-/** Decoding: the pair whose code is c. */
-export function unpair(c: number): [number, number] {
-  const diagonal = diagonalOf(c);
-  const n = c - tri(diagonal);
-  return [n, diagonal - n];
-}
-
-export const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
-
-/** Lowest terms of p/q (q > 0). */
-export function lowest(p: number, q: number): [number, number] {
-  const d = gcd(p, q) || 1;
-  return [p / d, q / d];
-}
-
-/** Numbers inside an item id: "1,2" → [1, 2], "2/4" → [2, 4], "1,0,1" → [1, 0, 1]. */
-export const nums = (id: string) => map(split(id, /[,/]/), toNumber);
-
-/** Bits of a string id ("_" is the empty string). */
-export const bitsOf = (id: string) => (id === "_" ? "" : id);
-
-/** Strings of 0s and 1s by length, then in dictionary order: 2^len − 1 + value. */
-export const binCode = (bits: string) => 2 ** bits.length - 1 + (bits.length > 0 ? parseInt(bits, 2) : 0);
-
-/** The string id stored in drawer c under the length-then-dictionary rule. */
-export function binAt(c: number) {
-  const length = Math.floor(Math.log2(c + 1));
-  const v = c - (2 ** length - 1);
-  return length === 0 ? "_" : v.toString(2).padStart(length, "0");
-}
-
-/** The drawer an item belongs in under the scheme's rule (null: no drawer, e.g. a fraction over 0). */
-export function codeOf(scheme: Scheme, id: string): number | null {
-  const [a, b, c] = nums(id);
-  return match(scheme)
-    .with("bebas", "zigzag", () => pairCode(a, b))
-    .with("pecahan", () => {
-      if (!(b > 0)) return null;
-      const [p, q] = lowest(a, b);
-      return pairCode(p, q - 1);
-    })
-    .with("biner", () => binCode(bitsOf(id)))
-    .with("tripel", () => pairCode(pairCode(a, b), c))
-    .exhaustive();
-}
-
-/** The item a drawer holds under the scheme's rule (null: a drawer the rule never uses). */
-export function itemAt(scheme: Scheme, c: number): string | null {
-  const [n, m] = unpair(c);
-  return match(scheme)
-    .with("bebas", "zigzag", () => `${n},${m}`)
-    .with("pecahan", () => (gcd(n, m + 1) === 1 ? `${n}/${m + 1}` : null))
-    .with("biner", () => binAt(c))
-    .with("tripel", () => `${unpair(n).join(",")},${m}`)
-    .exhaustive();
-}
 
 /** Two fractions name the same number. */
 export const sameNumber = (x: string, y: string) => {
-  const [p, q] = nums(x);
-  const [r, s] = nums(y);
-  return q > 0 && s > 0 && p * s === q * r;
+  const [numerator, denominator] = numbers(x);
+  const [otherNumerator, otherDenominator] = numbers(y);
+  return denominator > 0 && otherDenominator > 0 && numerator * otherDenominator === denominator * otherNumerator;
+};
+
+const listBinaryStrings = (length: number) => {
+  const writeBinaryString = (index: number) => (length === 0 ? "_" : index.toString(2).padStart(length, "0"));
+  return map(range(2 ** length), writeBinaryString);
 };
 
 /** Cells of the tray, row by row (ids are items of the tray's kind). */
-export function trayRows(tray: TraySpec): string[][] {
-  const { kind, rows, cols } = tray;
+export function trayRows(tray: TraySpecification): string[][] {
+  const { kind, rows, columns } = tray;
+  const whenBinerRows = () => map(range(rows), listBinaryStrings);
+  const whenPecahanRows = () => {
+    const listRowFractions = (row: number) => {
+      const writeFraction = (index: number) => `${row}/${index + 1}`;
+      return map(range(columns), writeFraction);
+    };
+    return map(range(rows), listRowFractions);
+  };
+  const whenPasangan = () => {
+    const listRowPairs = (row: number) => {
+      const writePair = (index: number) => `${row},${index}`;
+      return map(range(columns), writePair);
+    };
+    return map(range(rows), listRowPairs);
+  };
   return match(kind)
-    .with("biner", () => map(range(rows), (length) => map(range(2 ** length), (v) => (length === 0 ? "_" : v.toString(2).padStart(length, "0")))))
-    .with("pecahan", () => map(range(rows), (p) => map(range(cols), (q) => `${p}/${q + 1}`)))
-    .with("pasangan", () => map(range(rows), (n) => map(range(cols), (m) => `${n},${m}`)))
+    .with("biner", whenBinerRows)
+    .with("pecahan", whenPecahanRows)
+    .with("pasangan", whenPasangan)
     .exhaustive();
 }
 
@@ -99,37 +55,52 @@ export function trayRows(tray: TraySpec): string[][] {
  * pair or a string is one click, a fraction accepts any equal fraction, a
  * triple is unwrapped twice (⟨a, k⟩, then the pair coded a).
  */
-export function answerSteps(scheme: Scheme, c: number, cells: string[]): string[][] {
-  const [a, k] = unpair(c);
+export function answerSteps(scheme: Scheme, code: number, cells: string[]): string[][] {
+  const [innerCode, thirdNumber] = unpair(code);
+  const whenPecahanAnswer = () => {
+    const item = itemAt("pecahan", code);
+    const isEqualFraction = (cell: string) => !!item && sameNumber(cell, item);
+    return [filter(cells, isEqualFraction)];
+  };
+  const whenBinerAnswer = () => [[binAt(code)]];
+  const whenTripelAnswer = () => [[`${innerCode},${thirdNumber}`], [unpair(innerCode).join(",")]];
+  const whenPairAnswer = () => [[`${innerCode},${thirdNumber}`]];
   return match(scheme)
-    .with("pecahan", () => {
-      const item = itemAt("pecahan", c);
-      return [item ? filter(cells, (cell) => sameNumber(cell, item)) : []];
-    })
-    .with("biner", () => [[binAt(c)]])
-    .with("tripel", () => [[`${a},${k}`], [unpair(a).join(",")]])
-    .with("bebas", "zigzag", () => [[`${a},${k}`]])
+    .with("pecahan", whenPecahanAnswer)
+    .with("biner", whenBinerAnswer)
+    .with("tripel", whenTripelAnswer)
+    .with("bebas", "zigzag", whenPairAnswer)
     .exhaustive();
 }
 
 /** Empty drawers below the highest filled one. */
 export function gapsOf(placed: Record<number, string[]>) {
-  const used = filter(keys(placed), (key) => size(placed[toNumber(key)]) > 0);
+  const isSizeAboveZero = (key: string) => size(placed[toNumber(key)]) > 0;
+  const used = filter(keys(placed), isSizeAboveZero);
   const top = max(map(used, toNumber));
   return top === undefined ? 0 : top + 1 - used.length;
 }
 
 /** The drawer where an item was put by hand (free placement), or null. */
 export const drawerOf = (placed: Record<number, string[]>, id: string) => {
-  const k = find(keys(placed), (key) => (placed[toNumber(key)] ?? []).includes(id));
-  return k === undefined ? null : toNumber(k);
+  const holdsItem = (key: string) => (placed[toNumber(key)] ?? []).includes(id);
+  const drawerKey = find(keys(placed), holdsItem);
+  return drawerKey === undefined ? null : toNumber(drawerKey);
 };
 
-/** Blemishes: each mistake counts twice, each slow order, gap and extra send once. */
-export const blemishOf = ({ mistakes, slow, gaps, extra }: { readonly mistakes: number; readonly slow: number; readonly gaps: number; readonly extra: number }) => 2 * mistakes + slow + gaps + extra;
+interface BlemishOfInput {
+  readonly mistakes: number;
+  readonly slow: number;
+  readonly gaps: number;
+  readonly extra: number;
+}
 
-export const starsFor = (blemish: number): 1 | 2 | 3 => match(blemish)
-  .returnType<1 | 2 | 3>()
-  .when(() => blemish === 0, () => 3)
-  .when(() => blemish <= 3, () => 2)
-  .otherwise(() => 1);
+/** Blemishes: each mistake counts twice, each slow order, gap and extra send once. */
+export const blemishOf = ({ mistakes, slow, gaps, extra }: BlemishOfInput) => 2 * mistakes + slow + gaps + extra;
+
+export const starsFor = (blemish: number): 1 | 2 | 3 =>
+  match(blemish)
+    .returnType<1 | 2 | 3>()
+    .when(constant(blemish === 0), constant(3))
+    .when(constant(blemish <= 3), constant(2))
+    .otherwise(constant(1));

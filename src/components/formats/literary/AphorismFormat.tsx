@@ -10,9 +10,9 @@ import { RichMathText } from "@/components/RichMathText";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import { container, coverImage, eyebrow, surface, text } from "@/components/ui/recipes";
 import { trackActivity } from "@/lib/analytics/activity";
-import { cn } from "@/lib/utils";
+import { joinClassNames } from "@/lib/class-names";
 import { AphorismNumbers, QuoteTurns } from "./AphorismControls";
-import { aphorism as s } from "./AphorismFormat.styles";
+import { aphorism as aphorismStyles } from "./AphorismFormat.styles";
 
 const ui = formatsUi.aphorisms;
 /** One quote leaves upward before the next rises into its place. */
@@ -30,7 +30,7 @@ const CLASS_NAMES = {
   title: "mt-2 font-display text-4xl font-bold",
   intro: text({ leading: "none", className: "mt-2" }),
   bannerFrame: surface({ padding: "frame", clip: true, className: "mb-6" }),
-  banner: cn(coverImage({ rounded: "2xl" }), "h-40 sm:h-48"),
+  banner: joinClassNames(coverImage({ rounded: "2xl" }), "h-40 sm:h-48"),
   stage: surface({
     ambient: true,
     radius: "hero",
@@ -75,10 +75,10 @@ function FeaturedQuote({ item: { number, text: quote, resonance }, itemCount }: 
   return (
     <AnimatePresence mode={PRESENCE_MODE}>
       <motion.div key={number} {...QUOTE_MOTION}>
-        <div className={s.counter()}>
+        <div className={aphorismStyles.counter()}>
           {ui.counterPrefix} {number} {ui.counterMiddle} {paddedCount}
         </div>
-        <blockquote className={s.quote()}>
+        <blockquote className={aphorismStyles.quote()}>
           “<RichMathText text={quote} />”
         </blockquote>
         <p className={CLASS_NAMES.resonance}>
@@ -89,8 +89,12 @@ function FeaturedQuote({ item: { number, text: quote, resonance }, itemCount }: 
   );
 }
 
+interface AphorismFormatProps {
+  readonly topic: TopicContent;
+}
+
 /** The topic in short sayings, one at a time. */
-export function AphorismFormat({ topic }: { readonly topic: TopicContent }) {
+export function AphorismFormat({ topic }: AphorismFormatProps) {
   const { slug, title, aphorisms } = topic;
   const ornamentImage = topicOrnament(slug, "aforisme");
   const { items, intro } = aphorisms;

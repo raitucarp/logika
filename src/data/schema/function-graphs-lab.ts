@@ -1,11 +1,11 @@
 /** Wording + data for the bespoke labs of the "fungsi-sebagai-relasi" topic (quest "Canting Satu Titik"). */
 
-import type { FngFrameConfig } from "./function-graphs-lab-frame";
+import type { FunctionGraphFrameConfiguration } from "./function-graphs-lab-frame";
 
-export type { FngFrameConfig } from "./function-graphs-lab-frame";
+export type { FunctionGraphFrameConfiguration } from "./function-graphs-lab-frame";
 
 /** One member of the daerah asal (a column of the cloth) or of the daerah kawan (a row). */
-export interface FngMember {
+export interface FunctionGraphMember {
   /** Short symbol used in the math, e.g. "1" or "j". */
   id: string;
   /** Everyday name shown beside the symbol. */
@@ -13,26 +13,26 @@ export interface FngMember {
 }
 
 /** A wax dot on the cloth: the pair ⟨from, to⟩, `from` a column (in A), `to` a row (in B). */
-export interface FngDot {
+export interface FunctionGraphDot {
   from: string;
   to: string;
 }
 
 /** A ready-made cloth: a set of dots, functional or not. */
-export interface FngClothPreset {
+export interface FunctionGraphClothPreset {
   id: string;
   label: string;
   /** Everyday description (may hold inline `$…$`). */
   note: string;
-  dots: FngDot[];
+  dots: FunctionGraphDot[];
 }
 
 /** KaTeX letters of the running example. */
-export interface FngNames {
+export interface FunctionGraphNames {
   /** The relation drawn by hand, e.g. `R`. */
   relation: string;
   /** The function, e.g. `f`. */
-  fn: string;
+  functionLetter: string;
   /** Its graph, e.g. `R_f`. */
   graph: string;
   domain: string;
@@ -42,7 +42,7 @@ export interface FngNames {
 }
 
 /** Captions shared by the grid, the arrow diagram and the value table. */
-export interface FngGridCopy {
+export interface FunctionGraphGridCopy {
   /** Small caption in the grid corner, e.g. "B ╲ A". */
   corner: string;
   /** Caption above the columns (the daerah asal). */
@@ -51,16 +51,16 @@ export interface FngGridCopy {
   rowsCaption: string;
   arrowLabel: string;
   tableLabel: string;
-  tableArgHead: string;
+  tableArgumentHead: string;
   tableValueHead: string;
 }
 
-export interface FngClothConfig {
+export interface FunctionGraphClothConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   presetsLabel: string;
-  presets: FngClothPreset[];
+  presets: FunctionGraphClothPreset[];
   customLabel: string;
   clearLabel: string;
   customNote: string;
@@ -93,22 +93,22 @@ export interface FngClothConfig {
   narrowLostNote: string;
 }
 
-export interface FngFunctionPreset {
+export interface FunctionGraphFunctionPreset {
   id: string;
   label: string;
   note: string;
   /** Exactly one dot per column. */
-  dots: FngDot[];
+  dots: FunctionGraphDot[];
 }
 
-export interface FngBenchConfig {
+export interface FunctionGraphBenchConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   functionsLabel: string;
-  functions: FngFunctionPreset[];
+  functions: FunctionGraphFunctionPreset[];
   subsetLabel: string;
-  startC: string[];
+  startSubset: string[];
   allLabel: string;
   noneLabel: string;
   restrictLabel: string;
@@ -130,12 +130,12 @@ export interface FngBenchConfig {
   hitLegend: string;
 }
 
-export interface FunctionGraphsLabConfig {
-  domain: FngMember[];
-  codomain: FngMember[];
-  names: FngNames;
-  grid: FngGridCopy;
-  cloth: FngClothConfig;
-  bench: FngBenchConfig;
-  frame: FngFrameConfig;
+export interface FunctionGraphsLabConfiguration {
+  domain: FunctionGraphMember[];
+  codomain: FunctionGraphMember[];
+  names: FunctionGraphNames;
+  grid: FunctionGraphGridCopy;
+  cloth: FunctionGraphClothConfiguration;
+  bench: FunctionGraphBenchConfiguration;
+  frame: FunctionGraphFrameConfiguration;
 }

@@ -1,9 +1,9 @@
 /** Wording of the 3D scribe's table of the "invers-fungsi" topic: a lontar strip translated forth and back. */
 
-import type { InvTable } from "./inverses-lab";
+import type { InverseTable } from "./inverses-lab";
 
 /** A table pair (f and g) with a word to send each way. */
-export interface InvStripTable extends InvTable {
+export interface InverseStripTable extends InverseTable {
   id: string;
   label: string;
   note: string;
@@ -13,13 +13,13 @@ export interface InvStripTable extends InvTable {
   letter: string[];
 }
 
-export interface InvStripConfig {
+export interface InverseStripConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   stageHint: string;
   tablesLabel: string;
-  tables: InvStripTable[];
+  tables: InverseStripTable[];
   directionLabel: string;
   forthLabel: string;
   backLabel: string;

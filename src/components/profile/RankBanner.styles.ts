@@ -7,10 +7,10 @@ export const rankBanner = {
   breakdown: cva("flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft"),
   breakdownValue: cva("font-semibold text-ink"),
   progressRow: cva("flex justify-between text-xs text-ink-soft"),
-  statIcon: cva("mx-auto mb-1 h-5 w-5", {
+  statisticIcon: cva("mx-auto mb-1 h-5 w-5", {
     variants: { tone: { primary: "text-primary", secondary: "text-secondary" } },
     defaultVariants: { tone: "primary" },
   }),
-  statValue: cva("font-display text-2xl font-bold"),
-  statLabel: cva("text-[11px] text-ink-muted"),
+  statisticValue: cva("font-display text-2xl font-bold"),
+  statisticLabel: cva("text-[11px] text-ink-muted"),
 };

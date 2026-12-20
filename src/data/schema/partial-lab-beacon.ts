@@ -1,17 +1,17 @@
 /** Wording + data for the 3D lighthouse lab of the "fungsi-parsial" topic. */
 
-import type { PtlBookPreset, PtlEntry } from "./partial-lab";
+import type { PartialFunctionBookPreset, PartialFunctionEntry } from "./partial-lab";
 
-export interface PtlBeaconConfig {
+export interface PartialFunctionBeaconConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   stageHint: string;
   booksLabel: string;
   /** Relations R written in the keeper's book; one may give a signal two replies. */
-  books: PtlBookPreset[];
+  books: PartialFunctionBookPreset[];
   /** Entries added when "serial" is switched on, so every signal gets a reply. */
-  serialFill: PtlEntry[];
+  serialFill: PartialFunctionEntry[];
   serialOnLabel: string;
   serialOffLabel: string;
   askAllLabel: string;

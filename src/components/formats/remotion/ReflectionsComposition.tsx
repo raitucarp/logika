@@ -6,11 +6,11 @@ import { match } from "ts-pattern";
 import { RichMathText } from "@/components/RichMathText";
 import { StageBackdropSvg } from "./StageBackdropSvg";
 import { StageHeader, pickScene, type CompositionProps } from "./StageHeader";
-import { TwoEncodingsScene } from "./refl-scene-encodings";
-import { MembershipBagScene } from "./refl-scene-membership";
-import { SentenceScene } from "./refl-scene-sentence";
-import type { CssVarStyle } from "@/lib/css-vars";
-import { DARK_STAGE, FRAMES_PER_ACT, HEADER_TONES, actNumberAt } from "./stage-kit";
+import { TwoEncodingsScene } from "./reflexive-scene-encodings";
+import { MembershipBagScene } from "./reflexive-scene-membership";
+import { SentenceScene } from "./reflexive-scene-sentence";
+import type { CssVariableStyle } from "@/lib/css-variables";
+import { DARK_STAGE, FRAMES_PER_ACTION, HEADER_TONES, actionNumberAt } from "./stage-kit";
 
 const STAGE_STYLE: React.CSSProperties = {
   backgroundColor: "#0e141d",
@@ -21,7 +21,7 @@ const STAGE_STYLE: React.CSSProperties = {
   flexDirection: "column",
   justifyContent: "space-between",
 };
-const ACT_STYLE: CssVarStyle = {
+const ACTION_STYLE: CssVariableStyle = {
   position: "relative",
   flex: 1,
   display: "flex",
@@ -39,17 +39,17 @@ const CAPTION_STYLE: React.CSSProperties = { fontSize: 18, textAlign: "center", 
  * Three acts (330 frames), one per objection to "a relation IS a set": two equally good pair
  * encodings, membership as a set, and a row of names that is not yet a sentence.
  */
-export function ReflectionsComposition({ scenes, sceneLabels, stageLabels: t = {} }: CompositionProps) {
+export function ReflectionsComposition({ scenes, sceneLabels, stageLabels: labels = {} }: CompositionProps) {
   const frame = useCurrentFrame();
-  const sceneIdx = actNumberAt(frame) - 1;
-  const local = frame - sceneIdx * FRAMES_PER_ACT;
-  const active = pickScene(scenes, sceneLabels, sceneIdx);
-  const props = { frame: local, active, t };
+  const sceneIndex = actionNumberAt(frame) - 1;
+  const local = frame - sceneIndex * FRAMES_PER_ACTION;
+  const active = pickScene(scenes, sceneLabels, sceneIndex);
+  const props = { frame: local, active, labels };
+  const whenZero = () => <TwoEncodingsScene {...props} />;
+  const whenOne = () => <MembershipBagScene {...props} />;
+  const otherwiseBody = () => <SentenceScene {...props} />;
 
-  const body = match(sceneIdx)
-    .with(0, () => <TwoEncodingsScene {...props} />)
-    .with(1, () => <MembershipBagScene {...props} />)
-    .otherwise(() => <SentenceScene {...props} />);
+  const body = match(sceneIndex).with(0, whenZero).with(1, whenOne).otherwise(otherwiseBody);
 
   const headingBlock = active.heading ? (
     <div style={HEADING_STYLE}>
@@ -60,7 +60,7 @@ export function ReflectionsComposition({ scenes, sceneLabels, stageLabels: t = {
     <AbsoluteFill style={STAGE_STYLE}>
       <StageBackdropSvg />
       <StageHeader badge={active.badge} formulaTag={active.formulaTag} {...HEADER_TONES.gold} />
-      <div className={DARK_STAGE} style={ACT_STYLE}>
+      <div className={DARK_STAGE} style={ACTION_STYLE}>
         {headingBlock}
         {body}
         <div style={CAPTION_STYLE}>

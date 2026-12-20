@@ -1,11 +1,11 @@
 /** Wording + data for the bespoke labs of the "jenis-fungsi" topic (quest "Saf Penari Saman"). */
 
-import type { FnkNatConfig } from "./function-kinds-lab-nat";
+import type { FunctionKindNatConfiguration } from "./function-kinds-lab-nat";
 
-export type { FnkNatConfig, FnkNatFunctionCopy, FnkNatFunctionId } from "./function-kinds-lab-nat";
+export type { FunctionKindNatConfiguration, FunctionKindNatFunctionCopy, FunctionKindNatFunctionId } from "./function-kinds-lab-nat";
 
 /** A dancer of the row (a member of the domain A) or a kerawang mat (a member of the codomain B). */
-export interface FnkMember {
+export interface FunctionKindMember {
   /** Short symbol used in the math, e.g. "r" or "1". */
   id: string;
   /** Everyday name shown beside the node. */
@@ -13,13 +13,13 @@ export interface FnkMember {
 }
 
 /** One arrow of a function: dancer `from` kneels on mat `to`, i.e. f(from) = to. */
-export interface FnkArrow {
+export interface FunctionKindArrow {
   from: string;
   to: string;
 }
 
 /** The three lamps of the classifier and what they say. Every line may use `{{f}}`, the function letter. */
-export interface FnkVerdictCopy {
+export interface FunctionKindVerdictCopy {
   lampsLabel: string;
   surjectiveName: string;
   injectiveName: string;
@@ -39,28 +39,28 @@ export interface FnkVerdictCopy {
 }
 
 /** A starting arrangement for the classifier bench (taken from the pictures of the lesson). */
-export interface FnkBenchPreset {
+export interface FunctionKindBenchPreset {
   id: string;
   label: string;
   note: string;
   /** Letter of this function in the story, e.g. "h". */
-  fn: string;
+  functionLetter: string;
   dancers: string[];
-  mats: string[];
-  arrows: FnkArrow[];
+  rugs: string[];
+  arrows: FunctionKindArrow[];
 }
 
-export interface FnkBenchConfig {
+export interface FunctionKindBenchConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   presetsLabel: string;
-  presets: FnkBenchPreset[];
+  presets: FunctionKindBenchPreset[];
   sizeLabel: string;
   addDancerLabel: string;
   removeDancerLabel: string;
-  addMatLabel: string;
-  removeMatLabel: string;
+  addRugLabel: string;
+  removeRugLabel: string;
   domainLabel: string;
   codomainLabel: string;
   pickHint: string;
@@ -83,17 +83,17 @@ export interface FnkBenchConfig {
 }
 
 /** The 3D row: choose how many dancers and mats, watch the row form, click a dancer to move him on. */
-export interface FnkRowConfig {
+export interface FunctionKindRowConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   stageHint: string;
   dancersLabel: string;
-  matsLabel: string;
+  rugsLabel: string;
   minSize: number;
   maxSize: number;
   startDancers: number;
-  startMats: number;
+  startRugs: number;
   resetLabel: string;
   /** Slots `{{a}}`, `{{b}}`: the two sizes. */
   moreNote: string;
@@ -103,14 +103,14 @@ export interface FnkRowConfig {
   movedTemplate: string;
 }
 
-export interface FunctionKindsLabConfig {
+export interface FunctionKindsLabConfiguration {
   /** KaTeX names of the domain and codomain in the labs, e.g. "A" and "B". */
   domainTex: string;
   codomainTex: string;
-  dancers: FnkMember[];
-  mats: FnkMember[];
-  verdict: FnkVerdictCopy;
-  bench: FnkBenchConfig;
-  natural: FnkNatConfig;
-  row: FnkRowConfig;
+  dancers: FunctionKindMember[];
+  rugs: FunctionKindMember[];
+  verdict: FunctionKindVerdictCopy;
+  bench: FunctionKindBenchConfiguration;
+  natural: FunctionKindNatConfiguration;
+  row: FunctionKindRowConfiguration;
 }

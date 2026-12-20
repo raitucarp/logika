@@ -1,5 +1,5 @@
-import type { CutData, LawKey } from "./laws";
-import type { Sys } from "./numbers";
+import type { CutData, LawKey } from "./law-keys";
+import type { System } from "./number-system";
 
 /**
  * Data shapes for "Uji Laik Sandeq Mandar". Every word the player reads
@@ -7,12 +7,12 @@ import type { Sys } from "./numbers";
  */
 
 export type { Labels } from "./labels";
-export type { LawKey } from "./laws";
+export type { LawKey } from "./law-keys";
 
 export type HullInk = "soga" | "nila" | "gold" | "sage" | "clay";
 
 /** A boat at the inspection: its number system and the members it carries on deck. */
-export interface BoatSpec extends Sys {
+export interface BoatSpecification extends System {
   /** The boat's sign, e.g. "Perahu ℤ (nota)". */
   readonly name: string;
   /** Members shown on the mat in front of the boat, in the boat's own order. */
@@ -47,8 +47,8 @@ export interface Step extends CutData {
   readonly hitWhy?: string;
 }
 
-export interface Spec {
-  readonly boats: BoatSpec[];
+export interface Specification {
+  readonly boats: BoatSpecification[];
   readonly steps: Step[];
   /** Haruna's patience: every wrong witness or wrong reason costs one; the level is lost at zero. */
   readonly patience: number;

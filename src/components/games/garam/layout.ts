@@ -1,4 +1,5 @@
 import { match } from "ts-pattern";
+import { constant } from "lodash-es";
 /**
  * Where things stand, in the site's own frame: the site group is turned 45°
  * so local x runs straight across the screen, y up, and +z toward the
@@ -22,72 +23,77 @@ export const DIKE = 0.42;
  * pixels a world unit gets on a reference canvas of each shape. Numbers on
  * the pans may not grow past `NUM_MAX` (one row is 0.577 high on screen).
  */
-export const TEXT = { num: 0.3, axis: 0.28, title: 0.32, line: 0.3, button: 0.3 };
+export const TEXT = { number: 0.3, axis: 0.28, title: 0.32, line: 0.3, button: 0.3 };
 export const TEXT_MIN = 0.28;
-export const NUM_MAX = 0.5;
+export const NUMBER_MAX = 0.5;
 
 /** Board rows, in board units (the board is scaled by the text scale). */
-export const PANEL = { pad: 0.22, row: 0.37, btn: 0.46 };
+export const PANEL = { pad: 0.22, row: 0.37, button: 0.46 };
 
 /** Canvases narrower than this (width / height) are tall. */
 export const TALL_ASPECT = 1.1;
 
 export type Shape = "phone" | "tablet" | "wide";
 
+const whenWideCanvas = () => "wide" as const;
+const whenPhoneCanvas = () => "phone" as const;
+const otherwiseTabletCanvas = () => "tablet" as const;
+
 export const shapeOf = (width: number, height: number, tallUntil = TALL_ASPECT): Shape =>
   match(width)
-    .when(() => width / height >= tallUntil, () => "wide" as const)
-    .when(() => width < 500, () => "phone" as const)
-    .otherwise(() => "tablet" as const);
+    .when(constant(width / height >= tallUntil), whenWideCanvas)
+    .when(constant(width < 500), whenPhoneCanvas)
+    .otherwise(otherwiseTabletCanvas);
 
 /** Shares of the canvas taken by the HUD chips (top) and the overlay buttons (bottom). */
 export const bandsOf = (width: number, height: number) => {
+  const whenWideBand = () => Math.max(96, 0.16 * height);
   const top = match(width)
-    .when(() => width / height >= TALL_ASPECT, () => Math.max(96, 0.16 * height))
-    .when(() => width < 500, () => 110)
-    .otherwise(() => 86);
+    .when(constant(width / height >= TALL_ASPECT), whenWideBand)
+    .when(constant(width < 500), constant(110))
+    .otherwise(constant(86));
   return { top: top / height, bottom: 54 / height };
 };
 
 /** The canvas each shape is planned on and the letter size (CSS px) wanted there. */
-export const REFERENCE: Record<Shape, { w: number; h: number; px: number }> = {
-  phone: { w: 341, h: 512, px: 12.5 },
-  tablet: { w: 709, h: 887, px: 14 },
-  wide: { w: 1221, h: 686, px: 14.5 },
+export const REFERENCE: Record<Shape, { width: number; height: number; letterPixels: number }> = {
+  phone: { width: 341, height: 512, letterPixels: 12.5 },
+  tablet: { width: 709, height: 887, letterPixels: 14 },
+  wide: { width: 1221, height: 686, letterPixels: 14.5 },
 };
 
 export interface ScreenBox {
-  readonly sx0: number;
-  readonly sx1: number;
-  readonly sy0: number;
-  readonly sy1: number;
+  readonly screenX0: number;
+  readonly screenX1: number;
+  readonly screenY0: number;
+  readonly screenY1: number;
 }
 
 /** Screen offset of a site point (x across, y up the screen). */
-export const screenOf = (x: number, y: number, z: number) => ({ sx: x, sy: 0.8165 * y - 0.5774 * z });
+export const screenOf = (x: number, y: number, z: number) => ({ sx: x, screenY: 0.8165 * y - 0.5774 * z });
 
 /** Site z that shows a point of height y at screen height sy. */
-export const zFor = (y: number, sy: number) => (0.8165 * y - sy) / 0.5774;
+export const zFor = (y: number, screenY: number) => (0.8165 * y - screenY) / 0.5774;
 
 /** The field's frame: the site position of pan ⟨n, m⟩ (centred on the window). */
 export interface FieldFrame {
   readonly rows: number;
-  readonly cols: number;
-  readonly x: (m: number) => number;
-  readonly z: (n: number) => number;
+  readonly columns: number;
+  readonly x: (column: number) => number;
+  readonly z: (row: number) => number;
 }
 
-export const fieldFrame = (rows: number, cols: number): FieldFrame => ({
+export const fieldFrame = (rows: number, columns: number): FieldFrame => ({
   rows,
-  cols,
-  x: (m) => (m - (cols - 1) / 2) * PITCH,
-  z: (n) => (n - (rows - 1) / 2) * PITCH,
+  columns,
+  x: (column) => (column - (columns - 1) / 2) * PITCH,
+  z: (row) => (row - (rows - 1) / 2) * PITCH,
 });
 
 /** Site edges of the window: left and top inner edges, right and bottom outer edges. */
-export const edgesOf = ({ x, z, cols, rows }: FieldFrame) => ({
+export const edgesOf = ({ x, z, columns, rows }: FieldFrame) => ({
   left: x(0) - PITCH / 2,
   top: z(0) - PITCH / 2,
-  right: x(cols - 1) + PITCH / 2,
+  right: x(columns - 1) + PITCH / 2,
   bottom: z(rows - 1) + PITCH / 2,
 });

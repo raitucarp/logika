@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { BookScene } from "./dgn-scene-book";
-import { FlipScene } from "./dgn-scene-flip";
-import { EscapeScene } from "./dgn-scene-escape";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { BookScene } from "./diagonal-scene-book";
+import { FlipScene } from "./diagonal-scene-flip";
+import { EscapeScene } from "./diagonal-scene-escape";
 
 const PALETTE: StagePalette = { background: "#16202b", elevated: "#1d2a36" };
 const ACTS = [BookScene, FlipScene, EscapeScene] as const;
@@ -16,5 +16,5 @@ const ACTS = [BookScene, FlipScene, EscapeScene] as const;
  * song k at beat k for every k, so it is on no page; read as struck beats, it is the set Z̄ = {n : n ∉ Z_n}.
  */
 export function DiagonalComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

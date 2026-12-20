@@ -26,6 +26,9 @@ interface ShownState {
   isOnGong: boolean;
 }
 
+const disposeSpriteNode = (node: THREE.Object3D) => node instanceof THREE.Sprite && disposeSprite(node);
+const readSpriteX = ({ scale }: THREE.Sprite) => scale.x;
+
 export function createPrompt(root: THREE.Object3D, palette: GamePalette, mode: Mode, gongSign: THREE.Sprite | null) {
   const { spots } = mode;
   const { nila, paper, ink } = palette;
@@ -34,23 +37,26 @@ export function createPrompt(root: THREE.Object3D, palette: GamePalette, mode: M
   const step = () => height() * 1.08;
 
   /** The text as plate lines: one line, or two when a portrait plate would be too wide. */
-  const lines = (text: string, bg: string, fg: string) => {
-    const one = signSprite(text, palette, bg, fg, TEXT.sign, mode.ui);
+  const lines = (text: string, background: string, foreground: string) => {
+    const one = signSprite(text, palette, background, foreground, TEXT.sign, mode.ui);
     if (!spots.isPortrait || one.scale.x <= PLATE_MAX) return [one];
     disposeSprite(one);
-    return map(halves(text), (half) => signSprite(half, palette, bg, fg, TEXT.sign, mode.ui));
+    const createHalfSign = (half: string) => signSprite(half, palette, background, foreground, TEXT.sign, mode.ui);
+    return map(halves(text), createHalfSign);
   };
 
   const set = (text: string, isOnGong: boolean) => {
     if (shown.group) {
       shown.group.removeFromParent();
-      shown.group.traverse((node) => node instanceof THREE.Sprite && disposeSprite(node));
+      shown.group.traverse(disposeSpriteNode);
     }
     Object.assign(shown, { text, isOnGong });
     const isGong = isOnGong && !spots.isPortrait;
     const sprites = lines(text, isGong ? nila : paper, isGong ? paper : ink);
+    const setPositionY = ({ position }: THREE.Sprite, index: number) =>
+      (position.y = (sprites.length - 1 - index) * step());
     // Lines stack upward from the board point, so a second line never reaches the scribes below.
-    sprites.forEach(({ position }, index) => (position.y = (sprites.length - 1 - index) * step()));
+    sprites.forEach(setPositionY);
     const group = new THREE.Group();
     addAll(group, ...sprites);
     group.position.copy(isGong ? spots.gong.clone().setY(spots.gongSignY) : spots.board);
@@ -64,21 +70,23 @@ export function createPrompt(root: THREE.Object3D, palette: GamePalette, mode: M
 
   /** World points enclosing the widest and tallest plate any of `texts` would need. */
   const room = (texts: string[]) => {
-    const sizes = map(texts, (text) => {
+    const createSize = (text: string) => {
       const sprites = lines(text, paper, ink);
-      const size = { w: max(map(sprites, ({ scale }) => scale.x)) ?? 0, n: sprites.length };
+      const size = { width: max(map(sprites, readSpriteX)) ?? 0, length: sprites.length };
       sprites.forEach(disposeSprite);
       return size;
-    });
-    const half = (max(map(sizes, "w")) ?? 0) / 2;
-    const top = ((max(map(sizes, "n")) ?? 1) - 1) * step() + height() / 2;
+    };
+    const sizes = map(texts, createSize);
+    const half = (max(map(sizes, "width")) ?? 0) / 2;
+    const top = ((max(map(sizes, "length")) ?? 1) - 1) * step() + height() / 2;
     const { board } = spots;
+    const toBoardPoint = ([screenX, deltaY]: number[]) => board.clone().add(at(0, screenX * Math.SQRT2, deltaY));
     return map(
       [
         [-half, top],
         [half, -height() / 2],
       ],
-      ([sx, dy]) => board.clone().add(at(0, sx * Math.SQRT2, dy))
+      toBoardPoint
     );
   };
 

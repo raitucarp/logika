@@ -2,8 +2,14 @@ import { filter, find, map, sortBy } from "lodash-es";
 import { match } from "ts-pattern";
 import { minHeight } from "./height";
 import { edgesOf } from "./relations";
-import { impossible, makeOrder, type Order } from "./rules";
-import type { Rel, RoundSpec } from "./types";
+import { impossible } from "./rules";
+import { makeOrder, type Order } from "./order-matrix";
+import type { OtherRelation, RoundSpecification, RuleSpecification, StoneSpecification } from "./types";
+
+interface IsUnburnedDiagonalInput {
+  slip: Slip;
+  index: number;
+}
 
 /**
  * Everything derived once per round: the order (closure of the rules), the
@@ -17,60 +23,75 @@ export interface Slip {
   readonly kind: SlipKind;
   /** `[x, y]` for rule, diag and decoy slips; `[x, x]` for a card. */
   readonly pair: [string, string];
-  readonly rel: Rel;
+  readonly relation: OtherRelation;
   /** Law slips: the line itself. */
   readonly line?: string;
 }
 
-export interface RoundInfo {
-  readonly spec: RoundSpec;
+export interface RoundInformation {
+  readonly specification: RoundSpecification;
   readonly order: Order;
   readonly par: number | null;
   readonly isImpossible: boolean;
   readonly slips: Slip[];
   readonly basket: Slip[];
   readonly label: (id: string) => string;
-  readonly glyph: (rel: Rel) => string;
+  readonly glyph: (relation: OtherRelation) => string;
 }
 
-const lontarOf = (round: RoundSpec): Slip[] =>
-  match(round.relation)
-    .with("list", () => map(round.rules ?? [], ([x, rel, y]): Slip => ({ kind: x === y ? "diag" : "rule", pair: [x, y], rel })))
-    .with("cards", () => map(round.stones, ({ id }): Slip => ({ kind: "card", pair: [id, id], rel: "<" })))
-    .otherwise(() => map(round.law ?? [], (line): Slip => ({ kind: "law", pair: ["", ""], rel: "≤", line })));
+const createRuleSlip = ([x, relation, y]: RuleSpecification): Slip => ({
+  kind: x === y ? "diag" : "rule",
+  pair: [x, y],
+  relation,
+});
+const createCardSlip = ({ id }: StoneSpecification): Slip => ({ kind: "card", pair: [id, id], relation: "<" });
+const createLawSlip = (line: string): Slip => ({ kind: "law", pair: ["", ""], relation: "≤", line });
+
+const lontarOf = (round: RoundSpecification): Slip[] => {
+  const whenList = () => map(round.rules ?? [], createRuleSlip);
+  const whenCards = () => map(round.stones, createCardSlip);
+  const otherwiseLaw = () => map(round.law ?? [], createLawSlip);
+  return match(round.relation).with("list", whenList).with("cards", whenCards).otherwise(otherwiseLaw);
+};
+
+const createDiagonalSlip = ({ id }: StoneSpecification): Slip => ({ kind: "diag", pair: [id, id], relation: "≤" });
+const createDecoySlip = (pair: [string, string]): Slip => ({ kind: "decoy", pair, relation: "≤" });
+const readReversedPair = ({ pair }: Slip) => `${pair[1]}${pair[0]}`;
 
 /** Close rounds: every x ≤ x plus the decoys, shuffled the same way every time. */
-const basketOf = (round: RoundSpec): Slip[] =>
+const basketOf = (round: RoundSpecification): Slip[] =>
   round.ledger !== "close"
     ? []
-    : sortBy(
-        [
-          ...map(round.stones, ({ id }): Slip => ({ kind: "diag", pair: [id, id], rel: "≤" })),
-          ...map(round.decoys ?? [], (pair): Slip => ({ kind: "decoy", pair, rel: "≤" })),
-        ],
-        ({ pair }) => `${pair[1]}${pair[0]}`
-      );
+    : sortBy([...map(round.stones, createDiagonalSlip), ...map(round.decoys ?? [], createDecoySlip)], readReversedPair);
 
-export function roundInfo(round: RoundSpec): RoundInfo {
+export function roundInformation(round: RoundSpecification): RoundInformation {
   const { kind, glyphs, width } = round;
   const order = makeOrder(map(round.stones, "id"), kind, edgesOf(round));
   const [strict, loose] = glyphs ?? ["<", "≤"];
   return {
-    spec: round,
+    specification: round,
     order,
     par: minHeight(order, width),
     isImpossible: impossible(order),
     slips: lontarOf(round),
     basket: basketOf(round),
     label: (id) => find(round.stones, { id })?.label ?? id,
-    glyph: (rel) => (rel === "<" ? strict : loose),
+    glyph: (relation) => (relation === "<" ? strict : loose),
   };
 }
 
+const createIndexedSlip = (slip: Slip, index: number) => ({ slip, index });
+
 /** Diagonal slips still on the lontar (strip rounds). */
-export const unburned = ({ slips }: RoundInfo, burned: number[]) =>
-  filter(map(slips, (slip, index) => ({ s: slip, i: index })), ({ s, i }) => s.kind === "diag" && !burned.includes(i));
+export const unburned = ({ slips }: RoundInformation, burned: number[]) => {
+  const isUnburnedDiagonal = ({ slip, index }: IsUnburnedDiagonalInput) =>
+    slip.kind === "diag" && !burned.includes(index);
+  return filter(map(slips, createIndexedSlip), isUnburnedDiagonal);
+};
 
 /** Diagonal slips still in the basket (close rounds). */
-export const unadded = (info: RoundInfo, added: number[]) =>
-  filter(map(info.basket, (slip, index) => ({ s: slip, i: index })), ({ s, i }) => s.kind === "diag" && !added.includes(i));
+export const unadded = (information: RoundInformation, added: number[]) => {
+  const isUnaddedDiagonal = ({ slip, index }: IsUnburnedDiagonalInput) =>
+    slip.kind === "diag" && !added.includes(index);
+  return filter(map(information.basket, createIndexedSlip), isUnaddedDiagonal);
+};

@@ -1,11 +1,12 @@
 import * as THREE from "three";
-import { map } from "lodash-es";
+import { constant, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeBlock, pickable } from "../engine";
 import type { GamePalette } from "../engine";
 import { addAll } from "@/lib/three-add";
-import { SIZE } from "./plan";
+import { SIZE } from "./plan-sizes";
 import { hitBox, label } from "./sprites";
+import type { TileCoordinate } from "../engine/types";
 
 /**
  * Wooden plaques on the ground in front of the work: verdicts, tools,
@@ -25,13 +26,19 @@ interface PlaqueLife {
   look: PlaqueLook;
 }
 
-function makePlaque(plaqueItem: PlaqueItem, at: { readonly x: number; readonly z: number }, k: number, height: number, palette: GamePalette) {
+function makePlaque(
+  plaqueItem: PlaqueItem,
+  at: TileCoordinate,
+  textScale: number,
+  height: number,
+  palette: GamePalette
+) {
   const { ink, paper, paperDeep, inkSoft } = palette;
   const { id, text } = plaqueItem;
   const group = pickable(new THREE.Group(), { plaque: id });
   group.position.set(at.x, 0, at.z);
   const sign = label(text, { color: ink, size: SIZE.plaque });
-  sign.scale.multiplyScalar(k);
+  sign.scale.multiplyScalar(textScale);
   const width = sign.scale.x + 0.3;
   const base = id.startsWith("tool") ? paper : paperDeep;
   const block = makeBlock(width, 0.16, height / 0.82, { color: base, halftone: 0.3 }, 0.06);
@@ -45,10 +52,9 @@ function makePlaque(plaqueItem: PlaqueItem, at: { readonly x: number; readonly z
     setLook: (look: PlaqueLook) => {
       if (look === life.look) return;
       life.look = look;
-      material.color.set(match(look)
-        .with("used", () => inkSoft)
-        .with("on", () => palette.gold)
-        .otherwise(() => base));
+      material.color.set(
+        match(look).with("used", constant(inkSoft)).with("on", constant(palette.gold)).otherwise(constant(base))
+      );
       sign.material.opacity = look === "used" ? 0.5 : 1;
     },
     press: () => (life.press = 0),
@@ -62,11 +68,26 @@ function makePlaque(plaqueItem: PlaqueItem, at: { readonly x: number; readonly z
 
 export type Plaque = ReturnType<typeof makePlaque>;
 
-export function makePlaques(items: PlaqueItem[], spots: { readonly x: number; readonly z: number }[], k: number, height: number, palette: GamePalette) {
+export function makePlaques(
+  items: PlaqueItem[],
+  spots: TileCoordinate[],
+  textScale: number,
+  height: number,
+  palette: GamePalette
+) {
   const group = new THREE.Group();
-  const plaques = map(items, (plaqueItem, index) => makePlaque(plaqueItem, spots[index] ?? { x: 0, z: 0 }, k, height, palette));
+  const createPlaque = (plaqueItem: PlaqueItem, index: number) =>
+    makePlaque(plaqueItem, spots[index] ?? { x: 0, z: 0 }, textScale, height, palette);
+  const plaques = map(items, createPlaque);
   addAll(group, ...map(plaques, "group"));
-  return { group, plaques, tick: (deltaSeconds: number) => plaques.forEach(({ tick }) => tick(deltaSeconds)) };
+  return {
+    group,
+    plaques,
+    tick: (deltaSeconds: number) => {
+      const tickPlaque = ({ tick }: Plaque) => tick(deltaSeconds);
+      return plaques.forEach(tickPlaque);
+    },
+  };
 }
 
 export type Plaques = ReturnType<typeof makePlaques>;

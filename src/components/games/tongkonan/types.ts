@@ -40,13 +40,13 @@ export interface ParityStep {
 }
 
 /** The ruler set: marks below √2 (with every negative mark), or marks below a fraction. */
-export type SetSpec = { readonly kind: "root2" } | { readonly kind: "below"; readonly bound: string };
+export type SetSpecification = { readonly kind: "root2" } | { readonly kind: "below"; readonly bound: string };
 
 /** Peg every mark: round pegs for marks in the set, square pegs for marks above it. */
 export interface SortStep {
   readonly kind: "sort";
-  readonly lo: number;
-  readonly hi: number;
+  readonly low: number;
+  readonly high: number;
   readonly marks: string[];
   /** Measuring cuts a careful player needs (more cost stars). */
   readonly par: number;
@@ -56,9 +56,9 @@ export interface SortStep {
 /** Plant the flag on the smallest upper bound; Ne' Lai answers with a smaller one if there is any. */
 export interface LeastStep {
   readonly kind: "least";
-  readonly set: SetSpec;
-  readonly lo: number;
-  readonly hi: number;
+  readonly set: SetSpecification;
+  readonly low: number;
+  readonly high: number;
   readonly marks: string[];
   /** For √2: how many rounds the step lasts (a fraction bound ends when nothing beats the flag). */
   readonly rounds: number;
@@ -79,15 +79,15 @@ export interface ChoiceStep {
 /** Plant the gold peg of the real line in the gap between the round and the square pegs. */
 export interface FillStep {
   readonly kind: "fill";
-  readonly lo: number;
-  readonly hi: number;
+  readonly low: number;
+  readonly high: number;
   readonly marks: string[];
   readonly say?: string;
 }
 
 export type Step = LayStep | CompareStep | DescendStep | ParityStep | SortStep | LeastStep | ChoiceStep | FillStep;
 
-export interface Spec {
+export interface Specification {
   /** Ambe Tandi's patience: every mistake costs one; the level is lost at zero. */
   readonly trust: number;
   /** Extra cuts or wasted moves forgiven before stars drop. */

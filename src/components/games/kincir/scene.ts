@@ -2,37 +2,25 @@ import * as THREE from "three";
 import { forEach, fromPairs, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeMarker } from "../engine";
-import type { IsoStage, Tweener } from "../engine";
+import type { IsometricStage, Tweener } from "../engine";
 import { createChutes } from "./chutes";
 import { rowX, SITE_TURN, TEXT, tierOf } from "./layout";
 import { makePanel } from "./panel";
 import { makeBasket, makeBin, makeHouse, makeSack, type Piece } from "./pieces";
-import { BASKET_LABEL_DZ, basketLabelY, HOUSE_DZ, sackLabelY, type Plan } from "./plan";
+import { BASKET_LABEL_DELTA_Z, basketLabelY, HOUSE_DELTA_Z, sackLabelY } from "./plan-spacing";
+import { type Plan } from "./plan-types";
 import { buildScenery } from "./scenery";
 import { dropObject } from "./sprites";
-import type { Labels, Round } from "./types";
+import type { Labels, Round, BuildRound } from "./types";
 import { addAll } from "@/lib/three-add";
+import type { BasketParts, BinParts, HouseParts, PairSackWithBinResult, SceneHeld } from "./scene-types";
 
-/**
- * Builds the mill of one level (turned so the river runs behind it): the
- * scenery, the order board, and per round the bins on the loft, the bakul
- * row (build cards) or the sealed mill houses (probe and compare cards),
- * and the chutes. Pieces stand where the plan puts them.
- */
+const otherwiseBaskets = () => [];
+const pairBasketWithId = (basket: BasketParts): [string, BasketParts] => [basket.group.userData.basket, basket];
+const setScale = ({ mound }: BasketParts) => mound.scale.set(1, 0.001, 1);
 
-type Bin = ReturnType<typeof makeBin>;
-type Basket = ReturnType<typeof makeBasket>;
-type House = ReturnType<typeof makeHouse>;
-
-interface SceneHeld {
-  layer: THREE.Group<THREE.Object3DEventMap>;
-  bins: Record<string, Bin>;
-  baskets: Record<string, Basket>;
-  houses: House[];
-}
-
-export function buildScene(stage: IsoStage, plan: Plan, labels: Labels, tween: Tweener) {
-  const { mill, panelAt, isStagger, dxSack, isOnBasket, dxBasket, houseDx } = plan;
+export function buildScene(stage: IsometricStage, plan: Plan, labels: Labels, tween: Tweener) {
+  const { mill, panelAt, isStagger, sackSpacing, isOnBasket, basketSpacing, houseSpacing } = plan;
   const { palette, root } = stage;
   const { ui } = plan;
   const size = TEXT.item * ui;
@@ -58,32 +46,41 @@ export function buildScene(stage: IsoStage, plan: Plan, labels: Labels, tween: T
   const setRound = (round: Round) => {
     dropObject(held.layer);
     const layer = new THREE.Group();
-    const bins = map(round.sacks, (sack, index) => {
+    const createSackBin = (sack: string, index: number) => {
       const bin = makeBin(sack, palette, mill, sackLabelY(mill, ui, tierOf(index, isStagger)), size);
-      bin.group.position.set(rowX(index, round.sacks.length, dxSack), 0, -rowZ);
+      bin.group.position.set(rowX(index, round.sacks.length, sackSpacing), 0, -rowZ);
       return bin;
-    });
-    const baskets = match(round)
-      .with({ kind: "build" }, (buildRound) =>
-        map(buildRound.baskets, (id, index) => {
-          const tier = tierOf(index, isStagger);
-          const basket = makeBasket(id, palette, basketLabelY(ui, tier, isOnBasket), BASKET_LABEL_DZ, size);
-          basket.group.position.set(rowX(index, buildRound.baskets.length, dxBasket), 0, rowZ);
-          return basket;
-        })
-      )
-      .otherwise(() => []);
+    };
+    const bins = map(round.sacks, createSackBin);
+    const whenBuild = (buildRound: BuildRound) => {
+      const createRoundBasket = (id: string, index: number) => {
+        const tier = tierOf(index, isStagger);
+        const basket = makeBasket(id, palette, basketLabelY(ui, tier, isOnBasket), BASKET_LABEL_DELTA_Z, size);
+        basket.group.position.set(rowX(index, buildRound.baskets.length, basketSpacing), 0, rowZ);
+        return basket;
+      };
+      return map(buildRound.baskets, createRoundBasket);
+    };
+    const baskets = match(round).with({ kind: "build" }, whenBuild).otherwise(otherwiseBaskets);
+    const whenProbe = () => [makeHouse(0, labels.sealedSign, palette, size)];
+    const whenCompare = () => [makeHouse(0, labels.millA, palette, size), makeHouse(1, labels.millB, palette, size)];
     const houses = match(round)
-      .with({ kind: "probe" }, () => [makeHouse(0, labels.sealedSign, palette, size)])
-      .with({ kind: "compare" }, () => [makeHouse(0, labels.millA, palette, size), makeHouse(1, labels.millB, palette, size)])
-      .otherwise(() => []);
-    houses.forEach(({ group }, index) => group.position.set(houses.length > 1 ? (index ? 1 : -1) * houseDx : 0, 0, rowZ + HOUSE_DZ));
+      .with({ kind: "probe" }, whenProbe)
+      .with({ kind: "compare" }, whenCompare)
+      .otherwise(otherwiseBaskets);
+    const setPosition = ({ group }: HouseParts, index: number) =>
+      group.position.set(houses.length > 1 ? (index ? 1 : -1) * houseSpacing : 0, 0, rowZ + HOUSE_DELTA_Z);
+    houses.forEach(setPosition);
     addAll(layer, ...map(bins, "group"), ...map(baskets, "group"), ...map(houses, "group"));
     site.add(layer);
+    const pairSackWithBin = (bin: BinParts, index: number): [string, PairSackWithBinResult] => [
+      round.sacks[index],
+      bin,
+    ];
     Object.assign(held, {
       layer,
-      bins: fromPairs(map(bins, (bin, index) => [round.sacks[index], bin])),
-      baskets: fromPairs(map(baskets, (basket) => [basket.group.userData.basket, basket])),
+      bins: fromPairs(map(bins, pairSackWithBin)),
+      baskets: fromPairs(map(baskets, pairBasketWithId)),
       houses,
     });
     chutes.set([]);
@@ -109,18 +106,23 @@ export function buildScene(stage: IsoStage, plan: Plan, labels: Labels, tween: T
     sack.position.copy(points[0]);
     site.add(sack);
     const legs = points.slice(1);
-    await legs.reduce((previous: Promise<void>, leg) => previous.then(() => tween.to(sack.position, { x: leg.x, y: leg.y, z: leg.z }, seconds / legs.length)), Promise.resolve());
+    const chainFlightLeg = (previous: Promise<void>, leg: THREE.Vector3) => {
+      const flyNextLeg = () => tween.to(sack.position, { x: leg.x, y: leg.y, z: leg.z }, seconds / legs.length);
+      return previous.then(flyNextLeg);
+    };
+    await legs.reduce(chainFlightLeg, Promise.resolve());
     dropObject(sack);
   };
 
   const tick = (deltaSeconds: number, elapsed: number) => {
     scenery.tick(deltaSeconds, elapsed);
-    pieces().forEach(({ tick }) => tick(deltaSeconds));
+    const tickScenePiece = ({ tick }: Piece) => tick(deltaSeconds);
+    pieces().forEach(tickScenePiece);
     chosen.rotation.z = elapsed * 0.8;
   };
 
   /** Empty every bakul (after a failed run, or for a new card). */
-  const emptyBaskets = () => forEach(held.baskets, ({ mound }) => mound.scale.set(1, 0.001, 1));
+  const emptyBaskets = () => forEach(held.baskets, setScale);
 
   return { site, plan, palette, scenery, panel, chutes, held, setRound, markAt, choose, fly, emptyBaskets, tick };
 }

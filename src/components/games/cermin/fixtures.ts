@@ -1,25 +1,11 @@
 import * as THREE from "three";
-import { times } from "lodash-es";
 import { makeBlock, makeMarker, makeRisoMaterial, makeTextSprite, makeToken, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { mirrorMaterial } from "./hall";
-import type { ItemSpec } from "./types";
-
-/** Things standing in the hall besides cabinets: fruits and spices, the lamp, the stone, pedestals. */
-
-const FLAME = "#ffb347";
+import type { ItemSpecification } from "./types";
+import { asTag, signOf, Tag } from "./fixtures-lamp";
 export const ITEM_TOP = 0.42;
 export const SPOT_TOP = 0.1;
-
-/** A text sign whose size and height the portrait layout may change; `foot` is the height its lower edge clears there. */
-export interface Tag {
-  readonly sprite: THREE.Sprite;
-  readonly foot: number;
-  readonly base: THREE.Vector3;
-  readonly y: number;
-}
-
-const asTag = (sprite: THREE.Sprite, foot: number): Tag => ({ sprite, foot, base: sprite.scale.clone(), y: sprite.position.y });
 
 /** Shows a tag `h` high with its lower edge `lift` above its foot (portrait), or as built when `h` is 0. */
 export const fitTag = (tag: Tag, height: number, lift = 0) => {
@@ -28,15 +14,8 @@ export const fitTag = (tag: Tag, height: number, lift = 0) => {
   tag.sprite.position.set(0, height > 0 ? foot + lift + (height * Math.sqrt(6)) / 4 : tag.y, 0);
 };
 
-const signOf = (text: string, { ink }: GamePalette, bg: string, fg: string, size = 0.26) => {
-  const sprite = makeTextSprite(text, { color: fg, background: bg, border: ink, size });
-  sprite.material.depthTest = false;
-  sprite.renderOrder = 6;
-  return sprite;
-};
-
 /** A fruit or spice on a woven mat, with its name right above it. */
-export function makeItem(item: ItemSpec, palette: GamePalette) {
+export function makeItem(item: ItemSpecification, palette: GamePalette) {
   const { ink, paper, inkSoft } = palette;
   const { id, kind, at } = item;
   const group = pickable(new THREE.Group(), { item: id });
@@ -54,41 +33,6 @@ export function makeItem(item: ItemSpec, palette: GamePalette) {
   return { group, token, tag: asTag(name, ITEM_TOP) };
 }
 
-/** The consistency lamp: a standing oil lamp whose small flames count the checks left. */
-export function makeLamp(label: string, checks: number, palette: GamePalette) {
-  const { inkSoft, gold, nila, paper } = palette;
-  const group = pickable(new THREE.Group(), { action: "check" });
-  const base = makeBlock(0.62, 0.14, 0.62, { color: inkSoft, halftone: 0.4 }, 0.1);
-  const stem = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 0.62, 10), makeRisoMaterial({ color: gold, metalness: 0.35 })));
-  stem.position.y = 0.45;
-  const bowl = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.14, 0.14, 16), makeRisoMaterial({ color: gold, metalness: 0.35 })));
-  bowl.position.y = 0.82;
-  const flameMat = makeRisoMaterial({ color: FLAME, emissive: FLAME, emissiveIntensity: 1.6, halftone: 0.1 });
-  const flames = times(checks, (index) => {
-    const angle = (index / Math.max(1, checks)) * Math.PI * 2;
-    const mesh = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.2, 8), flameMat);
-    mesh.position.set(Math.cos(angle) * 0.17, 0.98, Math.sin(angle) * 0.17);
-    return mesh;
-  });
-  const light = new THREE.PointLight(FLAME, 3, 4, 1.6);
-  light.position.y = 1.25;
-  const sign = signOf(label, palette, nila, paper);
-  sign.position.y = 1.42;
-  group.add(base, stem, bowl, light, sign, ...flames);
-  const glow = { boost: 0 };
-  return {
-    group,
-    glow,
-    tag: asTag(sign, 1.12),
-    setLeft: (n: number) => flames.forEach((flame, index) => (flame.visible = index < n)),
-    tick: (elapsed: number) => {
-      const k = 1 + glow.boost;
-      flames.forEach(({ scale }, index) => scale.set(k, k * (1 + Math.sin(elapsed * 12 + index * 2) * 0.12), k));
-      light.intensity = 3 * k;
-    },
-  };
-}
-
 /** The stone of "impossible": a cracked mirror shard on a dark slab. */
 export function makeStone(label: string, palette: GamePalette) {
   const { ink, soga, paper } = palette;
@@ -97,20 +41,21 @@ export function makeStone(label: string, palette: GamePalette) {
   const shard = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.62, 0.05), mirrorMaterial(palette, true));
   shard.position.set(0, 0.52, 0);
   shard.rotation.set(0.12, Math.PI / 4, 0.18);
-  const crackMat = makeRisoMaterial({ color: soga, emissive: soga, emissiveIntensity: 0.4 });
-  const cracks = [0.7, -0.7].map((r) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.56, 0.07), crackMat);
+  const crackMaterial = makeRisoMaterial({ color: soga, emissive: soga, emissiveIntensity: 0.4 });
+  const createCrack = (angle: number) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.56, 0.07), crackMaterial);
     mesh.position.copy(shard.position);
-    mesh.rotation.set(0.12, Math.PI / 4, r);
+    mesh.rotation.set(0.12, Math.PI / 4, angle);
     return mesh;
-  });
+  };
+  const cracks = [0.7, -0.7].map(createCrack);
   const sign = signOf(label, palette, soga, paper);
   sign.position.y = 1.16;
   group.add(slab, shard, sign, ...cracks);
   return {
     group,
     tag: asTag(sign, 0.86),
-    setArmed: (isOn: boolean) => (crackMat.emissiveIntensity = isOn ? 1.2 : 0.4),
+    setArmed: (isOn: boolean) => (crackMaterial.emissiveIntensity = isOn ? 1.2 : 0.4),
   };
 }
 

@@ -5,13 +5,14 @@ import type { ChapterNode, PartNode } from "@/data/catalog";
 import { eyebrow, pill, surface, text } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { chapterPotential, formatPointCount, partPotential } from "@/lib/gamification/points";
-import { partHub as s } from "./page.styles";
+import { partHub as partHubStyles } from "./page.styles";
+import type { SectionNode } from "@/data/catalog/types";
 
 const { part: partCopy } = pagesCopy;
 const { stagePrefix, partPointsPrefix, sectionPointsPrefix, sectionPointsUnit, chapterPrefix, liveLabel, soonLabel } =
   partCopy;
 const CLASS_NAMES = {
-  hero: surface({ ambient: true, radius: "hero", padding: "lg", className: s.hero() }),
+  hero: surface({ ambient: true, radius: "hero", padding: "lg", className: partHubStyles.hero() }),
   heroCopy: "space-y-3 lg:col-span-7",
   heroMedia: "lg:col-span-5",
   heroTitle: "font-display text-4xl font-bold sm:text-5xl",
@@ -24,25 +25,34 @@ const CLASS_NAMES = {
   chapterDescription: text({ leading: "none" }),
 } as const;
 
+interface PartPointsProps {
+  readonly part: PartNode;
+}
+
 /** The points the whole part can still give, when it gives any. */
-function PartPoints({ part }: { readonly part: PartNode }) {
+function PartPoints({ part }: PartPointsProps) {
   const potential = partPotential(part);
   if (potential <= 0) return null;
   const pointsLine = `${partPointsPrefix} ${formatPointCount(potential)} ${sectionPointsUnit}`;
   return <p className={CLASS_NAMES.points}>{pointsLine}</p>;
 }
 
-function PartHeroImage({ heroImage, title }: { readonly heroImage?: string; readonly title: string }) {
+interface PartHeroImageProps {
+  readonly heroImage?: string;
+  readonly title: string;
+}
+
+function PartHeroImage({ heroImage, title }: PartHeroImageProps) {
   if (!heroImage) return null;
   return (
     <div className={CLASS_NAMES.heroMedia}>
-      <img src={heroImage} alt={title} className={s.heroImage()} />
+      <img src={heroImage} alt={title} className={partHubStyles.heroImage()} />
     </div>
   );
 }
 
 /** The part's stage number, realm, title and description beside its picture. */
-export function PartHero({ part }: { readonly part: PartNode }) {
+export function PartHero({ part }: PartPointsProps) {
   const { order, realmName, title, description, heroImage } = part;
   const stageLine = `${stagePrefix} ${String(order).padStart(2, "0")} · ${realmName}`;
   return (
@@ -58,11 +68,16 @@ export function PartHero({ part }: { readonly part: PartNode }) {
   );
 }
 
+interface ChapterStatusProps {
+  readonly chapter: ChapterNode;
+}
+
 /** "Tersedia" or "Segera", followed by the chapter's points when it has any. */
-function ChapterStatus({ chapter }: { readonly chapter: ChapterNode }) {
+function ChapterStatus({ chapter }: ChapterStatusProps) {
   const statusLabel = chapter.status === "live" ? liveLabel : soonLabel;
   const potential = chapterPotential(chapter);
-  const pointsSuffix = potential > 0 ? ` · ${sectionPointsPrefix} ${formatPointCount(potential)} ${sectionPointsUnit}` : "";
+  const pointsSuffix =
+    potential > 0 ? ` · ${sectionPointsPrefix} ${formatPointCount(potential)} ${sectionPointsUnit}` : "";
   return (
     <span className={CLASS_NAMES.chapterStatus}>
       {statusLabel}
@@ -74,22 +89,25 @@ function ChapterStatus({ chapter }: { readonly chapter: ChapterNode }) {
 interface ChapterPanelProps {
   readonly chapter: ChapterNode;
   readonly chapterNumber: number;
-  readonly fallbackImg: string;
+  readonly fallbackImage: string;
 }
 
-function ChapterSections({ chapter: { sections }, fallbackImg }: Omit<ChapterPanelProps, "chapterNumber">) {
+function ChapterSections({ chapter: { sections }, fallbackImage }: Omit<ChapterPanelProps, "chapterNumber">) {
   if (sections.length === 0) return null;
-  const sectionCards = sections.map((section) => <SectionCard key={section.id} sec={section} fallbackImg={fallbackImg} />);
-  return <div className={s.sectionGrid()}>{sectionCards}</div>;
+  const renderSectionCard = (section: SectionNode) => (
+    <SectionCard key={section.id} section={section} fallbackImage={fallbackImage} />
+  );
+  const sectionCards = sections.map(renderSectionCard);
+  return <div className={partHubStyles.sectionGrid()}>{sectionCards}</div>;
 }
 
 /** The chapter's number and title beside its status and points. */
-function ChapterHead({ chapter, chapterNumber }: Omit<ChapterPanelProps, "fallbackImg">) {
+function ChapterHead({ chapter, chapterNumber }: Omit<ChapterPanelProps, "fallbackImage">) {
   const chapterLabel = `${chapterPrefix} ${chapterNumber}`;
   return (
-    <div className={s.chapterHead()}>
+    <div className={partHubStyles.chapterHead()}>
       <div>
-        <span className={s.chapterLabel()}>{chapterLabel}</span>
+        <span className={partHubStyles.chapterLabel()}>{chapterLabel}</span>
         <h2 className={CLASS_NAMES.chapterTitle}>{chapter.title}</h2>
       </div>
       <ChapterStatus chapter={chapter} />
@@ -98,10 +116,10 @@ function ChapterHead({ chapter, chapterNumber }: Omit<ChapterPanelProps, "fallba
 }
 
 /** One chapter of the part: its number, title, status, description and topic cards. */
-export const ChapterPanel = ({ chapter, chapterNumber, fallbackImg }: ChapterPanelProps) => (
+export const ChapterPanel = ({ chapter, chapterNumber, fallbackImage }: ChapterPanelProps) => (
   <section className={CLASS_NAMES.chapter}>
     <ChapterHead chapter={chapter} chapterNumber={chapterNumber} />
     <p className={CLASS_NAMES.chapterDescription}>{chapter.description}</p>
-    <ChapterSections chapter={chapter} fallbackImg={fallbackImg} />
+    <ChapterSections chapter={chapter} fallbackImage={fallbackImage} />
   </section>
 );

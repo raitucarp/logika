@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { map, range } from "lodash-es";
 import { makeBeamMaterial, makeBlock, makeMarker, makePulseMaterial } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { HEAD_Y, SIZE, type Plan } from "./plan";
 import { makePlaques } from "./plaques";
 import { makeRow, type Row } from "./rows";
@@ -20,33 +20,39 @@ import type { Labels } from "./types";
 
 export const SITE_TURN = Math.PI / 4;
 
-function makeBoard(plan: Plan, labels: Labels, stage: IsoStage, plaqueCount: number) {
-  const { N, cellX, nameX, rowZ, counterZ, cw, rd } = plan;
+function makeBoard(plan: Plan, labels: Labels, stage: IsometricStage, plaqueCount: number) {
+  const { windowSize, cellX, nameX, rowZ, counterZ, cellWidth, rowDepth } = plan;
   const { palette } = stage;
   const group = new THREE.Group();
   const headStyle = { color: palette.nila, size: SIZE.head };
-  const heads = map(range(N), (index) => {
+  const createHead = (index: number) => {
     const sprite = label(" ", headStyle);
     sprite.position.set(cellX(index), HEAD_Y, 0);
     return sprite;
-  });
+  };
+  const heads = map(range(windowSize), createHead);
   const corner = label(" ", { color: palette.paper, background: palette.nila, border: palette.ink, size: SIZE.head });
   corner.position.set(nameX, HEAD_Y, 0);
-  const rows = map(range(N), (index) => makeRow(rowZ(index), plan, palette, labels.tail, false));
-  const ghost = makeRow(rowZ(N), plan, palette, labels.tail, false);
+  const createRow = (index: number) => makeRow(rowZ(index), plan, palette, labels.tail, false);
+  const rows = map(range(windowSize), createRow);
+  const ghost = makeRow(rowZ(windowSize), plan, palette, labels.tail, false);
   const counter = makeRow(counterZ, plan, palette, labels.tail, true);
-  const plates = map(range(N), (index) => {
-    const plate = makeBlock(cw * 0.94, 0.03, rd * 0.66, { color: "#9fc3c8", halftone: 0.2 }, 0.03);
+  const createPlate = (index: number) => {
+    const plate = makeBlock(cellWidth * 0.94, 0.03, rowDepth * 0.66, { color: "#9fc3c8", halftone: 0.2 }, 0.03);
     plate.position.set(cellX(index), 0.0, rowZ(index));
     return plate;
-  });
-  const lane = new THREE.Mesh(new THREE.PlaneGeometry(cw * 0.9, 1), makePulseMaterial(palette.gold));
+  };
+  const plates = map(range(windowSize), createPlate);
+  const lane = new THREE.Mesh(new THREE.PlaneGeometry(cellWidth * 0.9, 1), makePulseMaterial(palette.gold));
   lane.rotation.x = -Math.PI / 2;
   lane.position.y = 0.015;
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(cw * 0.42, cw * 0.42, 1.6, 20, 1, true), makeBeamMaterial(palette.gold));
+  const beam = new THREE.Mesh(
+    new THREE.CylinderGeometry(cellWidth * 0.42, cellWidth * 0.42, 1.6, 20, 1, true),
+    makeBeamMaterial(palette.gold)
+  );
   const plaques = makePlaques(plaqueCount, plan, palette);
   group.add(...heads, corner, ...plates, lane, beam, ...map([...rows, ghost, counter], "group"), plaques.group);
-  scaleText(group, plan.k);
+  scaleText(group, plan.textScale);
   const shown = { heads: "" };
   return {
     group,
@@ -60,12 +66,13 @@ function makeBoard(plan: Plan, labels: Labels, stage: IsoStage, plaqueCount: num
       if (key === shown.heads) return;
       shown.heads = key;
       retext(corner, corner0, { color: palette.paper, background: palette.nila, border: palette.ink, size: SIZE.head });
-      heads.forEach((head, index) => {
+      const synchronizeHead = (head: THREE.Sprite, index: number) => {
         head.visible = index < size;
         plates[index].visible = index < size;
         const style = index === hot ? { color: palette.ink, background: palette.gold, size: SIZE.head } : headStyle;
         retext(head, String(start + index), style);
-      });
+      };
+      heads.forEach(synchronizeHead);
     },
     /** The glowing lane from card i's diagonal bar down to the counter-card (null: none). */
     setLane: (index: number | null) => {
@@ -87,7 +94,9 @@ interface LayerState {
   scenery: ReturnType<typeof buildScenery> | null;
 }
 
-export function buildScene(stage: IsoStage, labels: Labels, plaqueCount: number) {
+const dropSceneGroup = (group: THREE.Group | undefined) => group && dropObject(group);
+
+export function buildScene(stage: IsometricStage, labels: Labels, plaqueCount: number) {
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
@@ -98,7 +107,7 @@ export function buildScene(stage: IsoStage, labels: Labels, plaqueCount: number)
   const layer: LayerState = { plan: null, board: null, scenery: null };
 
   const place = (plan: Plan) => {
-    [layer.board?.group, layer.scenery?.group].forEach((group) => group && dropObject(group));
+    [layer.board?.group, layer.scenery?.group].forEach(dropSceneGroup);
     const board = makeBoard(plan, labels, stage, plaqueCount);
     const scenery = buildScenery(plan.scenery, palette);
     site.add(scenery.group, board.group);
@@ -109,16 +118,16 @@ export function buildScene(stage: IsoStage, labels: Labels, plaqueCount: number)
   const where = ({ plaque, beat }: Target): THREE.Vector3 | null => {
     const { plan } = layer;
     if (!plan) return null;
-    if (plaque !== undefined) return new THREE.Vector3(plan.colX, 0, plan.plaqueZ(plaque));
+    if (plaque !== undefined) return new THREE.Vector3(plan.columnX, 0, plan.plaqueZ(plaque));
     if (beat !== undefined) return new THREE.Vector3(plan.cellX(beat), 0, plan.counterZ);
     return null;
   };
 
   /** A row's place: card rows 0 … N − 1, −1 for the counter-card. */
-  const rowAt = (r: number, j = 0): THREE.Vector3 => {
+  const rowAt = (rowIndex: number, index = 0): THREE.Vector3 => {
     const { plan } = layer;
     if (!plan) return new THREE.Vector3();
-    return new THREE.Vector3(plan.cellX(j), 0.4, r < 0 ? plan.counterZ : plan.rowZ(r));
+    return new THREE.Vector3(plan.cellX(index), 0.4, rowIndex < 0 ? plan.counterZ : plan.rowZ(rowIndex));
   };
 
   /** A site point in world space (for effects added to the stage root). */

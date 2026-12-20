@@ -1,4 +1,5 @@
 import { getLiveSections, type FormatSlug } from "./catalog";
+import type { SectionNode } from "./catalog/types";
 
 /** The formats that open with an ornament instead of a picture of the topic itself. */
 const ORNAMENT_NAMES = {
@@ -23,9 +24,9 @@ const ILLUSTRATED_CHAPTERS: ReadonlySet<string> = new Set([
 ]);
 
 const ORNAMENTS_FOLDER = "/images/ornaments";
-const CHAPTER_OF_TOPIC: ReadonlyMap<string, string> = new Map(
-  getLiveSections().map(({ slug, chapterSlug }) => [slug, chapterSlug])
-);
+
+const createSlugPair = ({ slug, chapterSlug }: SectionNode): [string, string] => [slug, chapterSlug];
+const CHAPTER_OF_TOPIC: ReadonlyMap<string, string> = new Map(getLiveSections().map(createSlugPair));
 
 export const ORNAMENT_FORMATS = Object.keys(ORNAMENT_NAMES) as OrnamentFormat[];
 

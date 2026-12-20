@@ -7,8 +7,9 @@ import { RichMathText } from "@/components/RichMathText";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { container, coverImage, eyebrow, heading, surface } from "@/components/ui/recipes";
-import { cn } from "@/lib/utils";
-import { poem as s } from "./PoemFormat.styles";
+import { joinClassNames } from "@/lib/class-names";
+import { poem as poemStyles } from "./PoemFormat.styles";
+import type { PoemStanza } from "@/data/schema/format-items";
 
 const { eyebrow: eyebrowText, noteHeading } = formatsUi.poem;
 const CLASS_NAMES = {
@@ -20,55 +21,67 @@ const CLASS_NAMES = {
   note: surface({ variant: "inset", radius: "2xl", className: "p-5 text-sm leading-relaxed text-ink-soft" }),
   pictureCard: surface({ clip: true, className: "relative p-3" }),
   pictureFrame: "relative overflow-hidden rounded-2xl",
-  picture: cn(coverImage(), "h-80 object-bottom sm:h-96"),
+  picture: joinClassNames(coverImage(), "h-80 object-bottom sm:h-96"),
 } as const;
 
 type Poem = TopicContent["poem"];
 
-const PoemHeader = ({ title, subtitle }: Pick<Poem, "title" | "subtitle">) => (
+type PoemHeaderProps = Pick<Poem, "title" | "subtitle">;
+
+const PoemHeader = ({ title, subtitle }: PoemHeaderProps) => (
   <header>
     <span className={CLASS_NAMES.eyebrow}>
       <GiQuillInk className={ICON_SIZES.md} /> {eyebrowText}
     </span>
     <h1 className={CLASS_NAMES.title}>{title}</h1>
-    <p className={s.subtitle()}>{subtitle}</p>
+    <p className={poemStyles.subtitle()}>{subtitle}</p>
   </header>
 );
 
-function Stanza({ lines }: { readonly lines: readonly string[] }) {
-  const stanzaLines = lines.map((line, lineIndex) => <p key={lineIndex}>{line}</p>);
+const renderStanzaLine = (line: string, lineIndex: number) => <p key={lineIndex}>{line}</p>;
+
+function Stanza({ lines }: PoemStanza) {
+  const stanzaLines = lines.map(renderStanzaLine);
   return <div className={CLASS_NAMES.stanza}>{stanzaLines}</div>;
 }
 
 /** What the poem's images stand for in the topic. */
 const LiteraryNote = ({ literaryNote }: Pick<Poem, "literaryNote">) => (
   <div className={CLASS_NAMES.note}>
-    <strong className={s.noteLabel()}>{noteHeading}</strong>
+    <strong className={poemStyles.noteLabel()}>{noteHeading}</strong>
     <RichMathText text={literaryNote} />
   </div>
 );
 
-const PoemPicture = ({ image, title }: Pick<Poem, "image" | "title">) => (
-  <aside className={s.aside()}>
+type PoemPictureProps = Pick<Poem, "image" | "title">;
+
+const PoemPicture = ({ image, title }: PoemPictureProps) => (
+  <aside className={poemStyles.aside()}>
     <div className={CLASS_NAMES.pictureCard}>
       <div className={CLASS_NAMES.pictureFrame}>
         <img src={image} alt={title} className={CLASS_NAMES.picture} />
-        <div className={s.vignette()} />
+        <div className={poemStyles.vignette()} />
       </div>
     </div>
   </aside>
 );
 
+const renderStanzaBlock = ({ lines }: PoemStanza, stanzaIndex: number) => <Stanza key={stanzaIndex} lines={lines} />;
+
+interface PoemFormatProps {
+  readonly topic: TopicContent;
+}
+
 /** The topic as a poem, with a note on its images and a picture beside it. */
-export function PoemFormat({ topic }: { readonly topic: TopicContent }) {
+export function PoemFormat({ topic }: PoemFormatProps) {
   const { title, subtitle, stanzas, literaryNote, image } = topic.poem;
-  const stanzaBlocks = stanzas.map(({ lines }, stanzaIndex) => <Stanza key={stanzaIndex} lines={lines} />);
+  const stanzaBlocks = stanzas.map(renderStanzaBlock);
   return (
     <article className={CLASS_NAMES.root}>
-      <div className={s.layout()}>
+      <div className={poemStyles.layout()}>
         <div className={CLASS_NAMES.words}>
           <PoemHeader title={title} subtitle={subtitle} />
-          <div className={s.stanzas()}>{stanzaBlocks}</div>
+          <div className={poemStyles.stanzas()}>{stanzaBlocks}</div>
           <LiteraryNote literaryNote={literaryNote} />
         </div>
         <PoemPicture image={image} title={title} />

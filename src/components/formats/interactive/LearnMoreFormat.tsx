@@ -10,7 +10,8 @@ import { BUTTON_TYPE, ICON_SIZES, NEW_TAB_LINK } from "@/components/ui/attribute
 import { container, coverImage, eyebrow, heading, surface, text } from "@/components/ui/recipes";
 import { trackActivity } from "@/lib/analytics/activity";
 import { ExcerptText, LearnBlock, SourceExcerpts } from "./LearnMoreParts";
-import { learnMore as s } from "./LearnMoreFormat.styles";
+import { learnMore as learnMoreStyles } from "./LearnMoreFormat.styles";
+import type { LearnMoreBlock } from "@/data/schema/format-items";
 
 const ui = formatsUi.learnMore;
 const CLASS_NAMES = {
@@ -35,14 +36,18 @@ function SourceToggle({ hasExcerpts, isShown, onToggle }: SourceToggleProps) {
   if (!hasExcerpts) return null;
   const toggleLabel = isShown ? ui.hideSourceLabel : ui.showSourceLabel;
   return (
-    <button type={BUTTON_TYPE} onClick={onToggle} className={s.toggle()}>
+    <button type={BUTTON_TYPE} onClick={onToggle} className={learnMoreStyles.toggle()}>
       <PiCodeBold className={ICON_SIZES.sm} />
       {toggleLabel}
     </button>
   );
 }
 
-const LearnMoreTitle = ({ topic: { title, learnMore } }: { readonly topic: TopicContent }) => (
+interface LearnMoreTitleProps {
+  readonly topic: TopicContent;
+}
+
+const LearnMoreTitle = ({ topic: { title, learnMore } }: LearnMoreTitleProps) => (
   <div>
     <span className={CLASS_NAMES.eyebrow}>
       <GiSpellBook className={ICON_SIZES.md} /> {ui.eyebrow}
@@ -54,8 +59,12 @@ const LearnMoreTitle = ({ topic: { title, learnMore } }: { readonly topic: Topic
   </div>
 );
 
-const SourceLink = ({ href }: { readonly href: string }) => (
-  <a href={href} {...NEW_TAB_LINK} className={s.external()}>
+interface SourceLinkProps {
+  readonly href: string;
+}
+
+const SourceLink = ({ href }: SourceLinkProps) => (
+  <a href={href} {...NEW_TAB_LINK} className={learnMoreStyles.external()}>
     {ui.externalSourceLabel} <PiArrowSquareOutBold className={ICON_SIZES.sm} />
   </a>
 );
@@ -69,8 +78,10 @@ const LearnMoreBanner = ({ slug }: Pick<TopicContent, "slug">) => {
   );
 };
 
+const renderLearnBlock = (block: LearnMoreBlock, index: number) => <LearnBlock key={index} block={block} />;
+
 /** The topic's full reading, with excerpts from its source on request. */
-export function LearnMoreFormat({ topic }: { readonly topic: TopicContent }) {
+export function LearnMoreFormat({ topic }: LearnMoreTitleProps) {
   const { slug, githubUrl, learnMore } = topic;
   const { blocks, sourceExcerpts = [] } = learnMore;
   const [isSourceShown, setIsSourceShown] = useState(false);
@@ -79,12 +90,12 @@ export function LearnMoreFormat({ topic }: { readonly topic: TopicContent }) {
     setIsSourceShown(!isSourceShown);
   };
   const hasExcerpts = sourceExcerpts.length > 0;
-  const learnBlocks = blocks.map((block, idx) => <LearnBlock key={idx} block={block} />);
+  const learnBlocks = blocks.map(renderLearnBlock);
 
   return (
     <article className={CLASS_NAMES.root}>
-      <header className={s.header()}>
-        <div className={s.headerRow()}>
+      <header className={learnMoreStyles.header()}>
+        <div className={learnMoreStyles.headerRow()}>
           <LearnMoreTitle topic={topic} />
           <div className={CLASS_NAMES.sourceLinks}>
             <SourceToggle hasExcerpts={hasExcerpts} isShown={isSourceShown} onToggle={toggleSource} />

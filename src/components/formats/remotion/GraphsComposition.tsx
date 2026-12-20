@@ -2,9 +2,9 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { GridAndGraphScene, VertexSetScene } from "./grf-scenes";
-import { DotsAndArrowsScene } from "./grf-scenes-parts";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { GridAndGraphScene, VertexSetScene } from "./graph-scenes";
+import { DotsAndArrowsScene } from "./graph-scenes-parts";
 
 const PALETTE: StagePalette = { background: "#0b1822", badge: "#49B6C6", tag: "#EBC163", tagBorder: "rgba(235,193,99,0.3)" };
 const ACTS = [DotsAndArrowsScene, GridAndGraphScene, VertexSetScene] as const;
@@ -14,5 +14,5 @@ const ACTS = [DotsAndArrowsScene, GridAndGraphScene, VertexSetScene] as const;
  * the same E as cells of V × V and as arrows → one E on two vertex sets gives two different graphs.
  */
 export function GraphsComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

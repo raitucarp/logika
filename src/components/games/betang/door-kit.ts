@@ -26,61 +26,66 @@ export interface Slot {
   look: string;
 }
 
+const disposeEntry = (
+  entry: THREE.SphereGeometry | THREE.BoxGeometry | THREE.CylinderGeometry | THREE.OctahedronGeometry
+) => entry.dispose();
+
 export function makeDoorKit(plan: Plan, palette: GamePalette) {
   const { soga, gold, inkSoft, paper, ink } = palette;
-  const { dx, t } = plan;
-  const doorW = Math.min(0.62, dx * 0.56);
-  const mats = {
+  const { deltaX, textSize } = plan;
+  const doorWidth = Math.min(0.62, deltaX * 0.56);
+  const materials = {
     invited: makeRisoMaterial({ color: soga, halftone: 0.4 }),
     plain: makeRisoMaterial({ color: WOOD_LIGHT, halftone: 0.4 }),
     motif: makeRisoMaterial({ color: gold, halftone: 0.2 }),
     lampOff: makeRisoMaterial({ color: inkSoft, halftone: 0.2 }),
     lampOn: makeRisoMaterial({ color: gold, emissive: gold, emissiveIntensity: 1.3 }),
   };
-  const frame = makeBlock(doorW + 0.14, HOUSE.door + 0.08, 0.1, { color: WOOD, halftone: 0.3 }, 0.03);
-  const panelGeo = new THREE.BoxGeometry(doorW, HOUSE.door - 0.04, 0.06);
-  const motifGeo = new THREE.OctahedronGeometry(0.11, 0);
-  const lampGeo = new THREE.SphereGeometry(0.07, 10, 8);
-  const postGeo = new THREE.CylinderGeometry(0.06, 0.07, HOUSE.floor, 6);
-  const postMat = makeRisoMaterial({ color: WOOD });
+  const frame = makeBlock(doorWidth + 0.14, HOUSE.door + 0.08, 0.1, { color: WOOD, halftone: 0.3 }, 0.03);
+  const panelGeometry = new THREE.BoxGeometry(doorWidth, HOUSE.door - 0.04, 0.06);
+  const motifGeometry = new THREE.OctahedronGeometry(0.11, 0);
+  const lampGeometry = new THREE.SphereGeometry(0.07, 10, 8);
+  const postGeometry = new THREE.CylinderGeometry(0.06, 0.07, HOUSE.floor, 6);
+  const postMaterial = makeRisoMaterial({ color: WOOD });
   const blank = new THREE.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false });
-  const tagY = HOUSE.floor + HOUSE.door + 0.1 + t / 2 / 0.8165;
+  const tagY = HOUSE.floor + HOUSE.door + 0.1 + textSize / 2 / 0.8165;
   const looks = {
-    invited: { color: paper, background: ink, border: gold, size: t },
-    plain: { color: ink, size: t },
+    invited: { color: paper, background: ink, border: gold, size: textSize },
+    plain: { color: ink, size: textSize },
   };
 
-  const makeSlot = (k: number): Slot => {
-    const group = pickable(new THREE.Group(), { doorSlot: k });
+  const makeSlot = (slotOffset: number): Slot => {
+    const group = pickable(new THREE.Group(), { doorSlot: slotOffset });
     const mesh = frame.clone();
     mesh.position.set(0, HOUSE.floor - 0.02, 0.02);
     const hinge = new THREE.Group();
-    hinge.position.set(-doorW / 2, HOUSE.floor + HOUSE.door / 2, 0.09);
-    const panel = shadowed(new THREE.Mesh(panelGeo, mats.plain));
-    panel.position.x = doorW / 2;
-    const motif = new THREE.Mesh(motifGeo, mats.motif);
-    motif.position.set(doorW / 2, 0.12, 0.05);
+    hinge.position.set(-doorWidth / 2, HOUSE.floor + HOUSE.door / 2, 0.09);
+    const panel = shadowed(new THREE.Mesh(panelGeometry, materials.plain));
+    panel.position.x = doorWidth / 2;
+    const motif = new THREE.Mesh(motifGeometry, materials.motif);
+    motif.position.set(doorWidth / 2, 0.12, 0.05);
     motif.scale.set(1, 1.4, 0.3);
     hinge.add(panel, motif);
-    const lamp = new THREE.Mesh(lampGeo, mats.lampOff);
-    lamp.position.set(doorW / 2 + 0.16, HOUSE.floor + HOUSE.door * 0.72, 0.18);
-    const posts = map([HOUSE.depth - 0.12, -0.25], (z) => {
-      const otherMesh = shadowed(new THREE.Mesh(postGeo, postMat));
+    const lamp = new THREE.Mesh(lampGeometry, materials.lampOff);
+    lamp.position.set(doorWidth / 2 + 0.16, HOUSE.floor + HOUSE.door * 0.72, 0.18);
+    const createOtherMesh = (z: number) => {
+      const otherMesh = shadowed(new THREE.Mesh(postGeometry, postMaterial));
       otherMesh.position.set(0, HOUSE.floor / 2, z);
       return otherMesh;
-    });
-    const tag = pickable(new THREE.Sprite(blank), { doorSlot: k });
+    };
+    const posts = map([HOUSE.depth - 0.12, -0.25], createOtherMesh);
+    const tag = pickable(new THREE.Sprite(blank), { doorSlot: slotOffset });
     tag.renderOrder = 7;
     tag.position.set(0, tagY, 0.05);
-    const hit = hitBox(dx * 0.9, HOUSE.door + 0.5, 0.5);
+    const hit = hitBox(deltaX * 0.9, HOUSE.door + 0.5, 0.5);
     hit.position.y += HOUSE.floor;
     group.add(mesh, hinge, lamp, ...posts, tag, hit);
     return { group, hinge, panel, motif, lamp, tag, door: null, look: "" };
   };
 
   const dispose = () => {
-    [panelGeo, motifGeo, lampGeo, postGeo].forEach((entry) => entry.dispose());
+    [panelGeometry, motifGeometry, lampGeometry, postGeometry].forEach(disposeEntry);
     blank.dispose();
   };
-  return { mats, looks, makeSlot, dispose };
+  return { materials, looks, makeSlot, dispose };
 }

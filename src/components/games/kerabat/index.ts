@@ -1,8 +1,8 @@
-import type { GameModule, GameSession, IsoStage } from "../engine";
+import type { GameModule, GameSession, IsometricStage } from "../engine";
 import { PORTRAIT } from "./frame";
 import { createSession } from "./session";
 import { createState } from "./state";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 
 /**
  * "Kampung Sekerabat": a merge-and-cluster deduction puzzle in a Ngada
@@ -23,9 +23,9 @@ import type { Labels, Spec } from "./types";
  * same session state.
  */
 
-const isPortrait = ({ canvas }: IsoStage) => {
-  const { clientWidth: w, clientHeight: h } = canvas;
-  return w > 0 && h > 0 && w / h < PORTRAIT;
+const isPortrait = ({ canvas }: IsometricStage) => {
+  const { clientWidth: width, clientHeight: height } = canvas;
+  return width > 0 && height > 0 && width / height < PORTRAIT;
 };
 
 interface KerabatGameNow {
@@ -33,13 +33,12 @@ interface KerabatGameNow {
   session: GameSession | null;
 }
 
-export const kerabatGame: GameModule<Spec, Labels> = (context) => {
+export const kerabatGame: GameModule<Specification, Labels> = (context) => {
   const { stage, level } = context;
-  const state = createState(level.spec);
+  const state = createState(level.specification);
   const now: KerabatGameNow = { isPortrait: isPortrait(stage), session: null };
   now.session = createSession(context, state, now.isPortrait, true);
-
-  const stopWatch = stage.onFrame(() => {
+  const rebuildOnTurn = () => {
     const isCurrentlyPortrait = isPortrait(stage);
     // Wait out a council in progress, and leave a finished level as it is (its result is on its way).
     if (isCurrentlyPortrait === now.isPortrait || !stage.canvas.clientHeight || state.isBusy || state.isDone) return;
@@ -48,7 +47,9 @@ export const kerabatGame: GameModule<Spec, Labels> = (context) => {
     stage.clearRoot();
     Object.assign(state, { hover: null, hoverKey: "" });
     now.session = createSession(context, state, isCurrentlyPortrait, false);
-  });
+  };
+
+  const stopWatch = stage.onFrame(rebuildOnTurn);
 
   return {
     dispose: () => {

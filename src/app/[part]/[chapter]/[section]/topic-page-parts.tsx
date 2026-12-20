@@ -2,14 +2,14 @@ import React from "react";
 import { CrumbLink, CrumbSeparator } from "@/components/Breadcrumbs";
 import { coverImage, eyebrow, heading, surface, text } from "@/components/ui/recipes";
 import type { ChapterNode, PartNode, SectionNode } from "@/data/catalog";
-import navCopy from "@/data/copy/navigation.json";
+import navigationCopy from "@/data/copy/navigation.json";
 import { SITE_ROUTES } from "@/data/routes";
-import { sectionToc as s } from "./page.styles";
+import { sectionTableOfContents as otherSectionTableOfContents } from "./page.styles";
 
-const { breadcrumbHome } = navCopy.sectionPage;
+const { breadcrumbHome } = navigationCopy.sectionPage;
 const CLASS_NAMES = {
   currentCrumb: "font-semibold text-ink",
-  hero: surface({ ambient: true, radius: "hero", padding: "xl", className: s.hero() }),
+  hero: surface({ ambient: true, radius: "hero", padding: "xl", className: otherSectionTableOfContents.hero() }),
   heroCopy: "space-y-4 lg:col-span-7",
   heroMedia: "lg:col-span-5",
   heroImage: coverImage({ height: "xl", adaptive: false, rounded: "2xl", className: "shadow-md" }),
@@ -28,7 +28,7 @@ interface TopicPlaceProps {
 export function TopicCrumbs({ part, chapter, section }: TopicPlaceProps) {
   const partUrl = `/${part.slug}`;
   return (
-    <nav className={s.crumbs()}>
+    <nav className={otherSectionTableOfContents.crumbs()}>
       <CrumbLink href={SITE_ROUTES.home} label={breadcrumbHome} />
       <CrumbSeparator />
       <CrumbLink href={partUrl} label={part.title} />
@@ -40,7 +40,9 @@ export function TopicCrumbs({ part, chapter, section }: TopicPlaceProps) {
   );
 }
 
-function TopicPicture({ heroImage, title }: Pick<SectionNode, "heroImage" | "title">) {
+type TopicPictureProps = Pick<SectionNode, "heroImage" | "title">;
+
+function TopicPicture({ heroImage, title }: TopicPictureProps) {
   if (!heroImage) return null;
   return (
     <div className={CLASS_NAMES.heroMedia}>

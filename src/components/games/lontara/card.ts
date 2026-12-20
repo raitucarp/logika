@@ -3,7 +3,7 @@ import { map } from "lodash-es";
 import { makeBlock, makeMarker, pickable, baseScaleOf } from "../engine";
 import type { GamePalette } from "../engine";
 import { makeGlyphChip, type ChipLook } from "./glyph";
-import { CARD, SIZE } from "./plan";
+import { CARD, SIZE } from "./plan-sizes";
 import { hitBox, label } from "./sprites";
 
 /**
@@ -25,18 +25,20 @@ export interface Entry {
 interface CardHeld {
   key: string;
   chip: THREE.Sprite | null;
-  k: number;
+  textScale: number;
 }
+
+const createVein = (z: number) => {
+  const block = makeBlock(CARD.width - 0.14, 0.015, 0.04, { color: VEIN, halftone: 0.2 }, 0.01);
+  block.position.set(0, 0.06, z);
+  return block;
+};
 
 export function makeCard(id: string, text: string, ink: string, palette: GamePalette) {
   const { paper, gold, inkSoft, paperDeep } = palette;
   const group = pickable(new THREE.Group(), { card: id });
-  const leaf = makeBlock(CARD.w, 0.05, CARD.d, { color: LEAF, halftone: 0.35 }, 0.05);
-  const veins = map([-0.16, 0.16], (z) => {
-    const block = makeBlock(CARD.w - 0.14, 0.015, 0.04, { color: VEIN, halftone: 0.2 }, 0.01);
-    block.position.set(0, 0.06, z);
-    return block;
-  });
+  const leaf = makeBlock(CARD.width, 0.05, CARD.depth, { color: LEAF, halftone: 0.35 }, 0.05);
+  const veins = map([-0.16, 0.16], createVein);
   const spell = label(text, { color: palette.ink, background: paper, border: ink, size: SIZE.spell });
   const ring = makeMarker(gold, 0.6);
   ring.position.y = 0.09;
@@ -45,8 +47,8 @@ export function makeCard(id: string, text: string, ink: string, palette: GamePal
     filled: { color: paper, background: palette.ink, border: gold },
     empty: { color: inkSoft, background: paperDeep, border: inkSoft },
   };
-  const held: CardHeld = { key: "", chip: null, k: 1 };
-  group.add(leaf, ...veins, spell, ring, hitBox(CARD.w + 0.2, 0.7, CARD.d + 0.3));
+  const held: CardHeld = { key: "", chip: null, textScale: 1 };
+  group.add(leaf, ...veins, spell, ring, hitBox(CARD.width + 0.2, 0.7, CARD.depth + 0.3));
   const chipAt = new THREE.Vector3();
 
   const setEntry = ({ glyph, text, isFilled }: Entry) => {
@@ -61,7 +63,7 @@ export function makeCard(id: string, text: string, ink: string, palette: GamePal
     const chip = makeGlyphChip(glyph, text, SIZE.entry, looks[isFilled ? "filled" : "empty"]);
     chip.renderOrder = 7;
     chip.userData.base = chip.scale.clone();
-    chip.scale.multiplyScalar(held.k);
+    chip.scale.multiplyScalar(held.textScale);
     chip.position.copy(chipAt);
     held.chip = chip;
     group.add(chip);
@@ -73,11 +75,11 @@ export function makeCard(id: string, text: string, ink: string, palette: GamePal
     spell,
     setEntry,
     /** Where the entry chip stands (in the card's frame) and the text scale. */
-    placeChip: (at: THREE.Vector3, k: number) => {
+    placeChip: (at: THREE.Vector3, textScale: number) => {
       chipAt.copy(at);
-      held.k = k;
+      held.textScale = textScale;
       held.chip?.position.copy(at);
-      held.chip?.scale.copy(baseScaleOf(held.chip)).multiplyScalar(k);
+      held.chip?.scale.copy(baseScaleOf(held.chip)).multiplyScalar(textScale);
     },
     setRing: (color: string | null) => {
       ring.visible = color !== null;

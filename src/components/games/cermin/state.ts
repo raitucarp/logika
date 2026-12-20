@@ -1,8 +1,8 @@
 import type { HudItem } from "../engine";
 import type { Status } from "./cabinet";
-import { initialWorld, type World } from "./rules";
+import { initialWorld, type World } from "./hall-world";
 import { nameOf } from "./text";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 
 /** What a pointer or the keyboard cursor can point at. */
 export interface Target {
@@ -35,14 +35,14 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export const createState = (spec: Spec): SessionState => ({
-  world: initialWorld(spec),
+export const createState = (specification: Specification): SessionState => ({
+  world: initialWorld(specification),
   selected: null,
   hover: null,
   cursor: -1,
   moves: 0,
   mistakes: 0,
-  checksLeft: spec.checks,
+  checksLeft: specification.checks,
   checksUsed: 0,
   lastFixed: null,
   status: {},
@@ -55,13 +55,13 @@ export const createState = (spec: Spec): SessionState => ({
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
   !!target && !!otherTarget && target.cab === otherTarget.cab && target.sign === otherTarget.sign && target.item === otherTarget.item && target.spot === otherTarget.spot && target.action === otherTarget.action;
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudChecks, hudMoves, hudFixed, none, hudEditing } = labels;
-  const { checks, parMoves } = spec;
+  const { checks, targetMoves } = specification;
   return [
     { label: hudChecks, value: `${state.checksLeft}/${checks}`, tone: state.checksLeft <= 1 ? "bad" : "default" },
-    { label: hudMoves, value: `${state.moves}/${parMoves}`, tone: state.moves > parMoves ? "warn" : "default" },
+    { label: hudMoves, value: `${state.moves}/${targetMoves}`, tone: state.moves > targetMoves ? "warn" : "default" },
     { label: hudFixed, value: state.lastFixed ?? none, tone: state.lastFixed ? "warn" : "default" },
-    { label: hudEditing, value: state.selected ? nameOf(spec, state.selected) : none },
+    { label: hudEditing, value: state.selected ? nameOf(specification, state.selected) : none },
   ];
 }

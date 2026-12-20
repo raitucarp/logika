@@ -1,14 +1,17 @@
 import { P, match } from "ts-pattern";
-import type { IsoStage, StagePointer } from "../engine";
+import type { IsometricStage, StagePointer } from "../engine";
 import type { Answer } from "./answer";
 import type { Edit } from "./edit";
 import type { Flow } from "./flow";
 import type { Notes } from "./notes";
 import type { Run } from "./run";
 import { sameTarget, type Target } from "./state";
+import { constant } from "lodash-es";
+import type { GuardedAction } from "../engine/types";
+import type { WhenWithOptionIndexInput, WhenWithSlotInput, WhenWithTileInput } from "./input-types";
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (action: () => unknown) => {
+const handled = (action: GuardedAction) => {
   action();
   return true;
 };
@@ -19,41 +22,58 @@ const handled = (action: () => unknown) => {
  * proposal), Enter runs, Backspace lifts the last piece, Delete clears the
  * program, the left and right arrows change the start door.
  */
-export function createInput(stage: IsoStage, flow: Flow, edit: Edit, run: Run, answer: Answer, notes: Notes) {
+export function createInput(stage: IsometricStage, flow: Flow, edit: Edit, run: Run, answer: Answer, notes: Notes) {
   const { noteFor } = notes;
   const { judge, pick } = answer;
   const { add, removeAt, cycleStart, clear, removeLast } = edit;
-  const { state, scene, toast, labels, syncHover, note } = flow;
+  const { state, scene, toast, labels, synchronizeHover, note } = flow;
   const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
     const userData = stage.pick(clientX, clientY)?.userData;
     if (!userData) return null;
     const door = typeof userData.doorSlot === "number" ? scene.doors.doorOf(userData.doorSlot) : null;
     if (door !== null) return { door };
-    return { tile: userData.tile, slot: userData.slot, start: userData.start, btn: userData.btn, opt: userData.opt, chip: userData.chip, stair: userData.stair };
+    return {
+      tile: userData.tile,
+      slot: userData.slot,
+      start: userData.start,
+      button: userData.button,
+      optionIndex: userData.optionIndex,
+      chip: userData.chip,
+      stair: userData.stair,
+    };
   };
 
   const tap = (target: Target | null) => {
     if (state.isDone || !target) return;
     if (state.isBusy) return toast(labels.noteBusy, "info");
+    const whenWithTile = ({ tile }: WhenWithTileInput) => add(tile);
+    const whenWithSlot = ({ slot }: WhenWithSlotInput) => removeAt(slot);
+    const whenStart = () => cycleStart(1);
+    const whenButtonRun = () => void run.run();
+    const whenClear = () => clear();
+    const whenValid = () => judge(true);
+    const whenInvalid = () => judge(false);
+    const whenWithOptionIndex = ({ optionIndex }: WhenWithOptionIndexInput) => pick(optionIndex);
+    const otherwiseShowNote = () => {
+      const text = noteFor(target);
+      if (text) toast(text, "info");
+    };
     match(target)
-      .with({ tile: P.string }, ({ tile }) => add(tile))
-      .with({ slot: P.number }, ({ slot }) => removeAt(slot))
-      .with({ start: true }, () => cycleStart(1))
-      .with({ btn: "run" }, () => void run.run())
-      .with({ btn: "clear" }, () => clear())
-      .with({ btn: "valid" }, () => judge(true))
-      .with({ btn: "invalid" }, () => judge(false))
-      .with({ opt: P.number }, ({ opt }) => pick(opt))
-      .otherwise(() => {
-        const text = noteFor(target);
-        if (text) toast(text, "info");
-      });
+      .with({ tile: P.string }, whenWithTile)
+      .with({ slot: P.number }, whenWithSlot)
+      .with({ start: true }, whenStart)
+      .with({ button: "run" }, whenButtonRun)
+      .with({ button: "clear" }, whenClear)
+      .with({ button: "valid" }, whenValid)
+      .with({ button: "invalid" }, whenInvalid)
+      .with({ optionIndex: P.number }, whenWithOptionIndex)
+      .otherwise(otherwiseShowNote);
   };
 
   const hoverAt = (target: Target | null) => {
     if (sameTarget(target, state.hover) || (!target && !state.hover)) return;
     state.hover = target;
-    syncHover();
+    synchronizeHover();
     const text = target && !state.isBusy && !state.isDone ? noteFor(target) : null;
     if (text) note(text);
   };
@@ -61,31 +81,56 @@ export function createInput(stage: IsoStage, flow: Flow, edit: Edit, run: Run, a
   const onPointer = (pointer: StagePointer) => {
     if (state.isDone) return;
     const target = targetAt(pointer);
-    match(pointer.kind)
-      .with("move", () => hoverAt(target))
-      .with("down", () => tap(target))
-      .with("up", () => undefined)
-      .exhaustive();
+    const whenMove = () => hoverAt(target);
+    const whenDown = () => tap(target);
+    match(pointer.kind).with("move", whenMove).with("down", whenDown).with("up", constant(undefined)).exhaustive();
   };
 
   const onKey = (key: string): boolean => {
     if (state.isDone) return false;
     const digit = /^[1-9]$/.test(key) ? Number(key) - 1 : -1;
     const round = flow.round();
+    const whenEdit = () => {
+      const whenDigitAboveZero = () => {
+        const addDigitTile = () => add(flow.program()?.tiles[digit]?.id ?? "");
+        return handled(addDigitTile);
+      };
+      const whenEnter = () => {
+        const runProgramNow = () => void run.run();
+        return handled(runProgramNow);
+      };
+      const whenBackspace = () => handled(removeLast);
+      const whenDelete = () => handled(clear);
+      const whenArrowRight = () => {
+        const cycleStartForward = () => cycleStart(1);
+        return handled(cycleStartForward);
+      };
+      const whenArrowLeft = () => {
+        const cycleStartBackward = () => cycleStart(-1);
+        return handled(cycleStartBackward);
+      };
+      return match(key)
+        .when(constant(digit >= 0), whenDigitAboveZero)
+        .with("Enter", whenEnter)
+        .with("Backspace", whenBackspace)
+        .with("Delete", whenDelete)
+        .with("ArrowRight", whenArrowRight)
+        .with("ArrowLeft", whenArrowLeft)
+        .otherwise(constant(false));
+    };
+    const whenAsk = () => {
+      const pickDigitOption = () => pick(digit);
+      return digit >= 0 ? handled(pickDigitOption) : false;
+    };
+    const whenJudge = () => {
+      const judgeByDigit = () => judge(digit === 0);
+      return round.kind === "judge" && (digit === 0 || digit === 1) ? handled(judgeByDigit) : false;
+    };
     return match(state.phase)
-      .with("edit", () =>
-        match(key)
-          .when(() => digit >= 0, () => handled(() => add(flow.program()?.tiles[digit]?.id ?? "")))
-          .with("Enter", () => handled(() => void run.run()))
-          .with("Backspace", () => handled(removeLast))
-          .with("Delete", () => handled(clear))
-          .with("ArrowRight", () => handled(() => cycleStart(1)))
-          .with("ArrowLeft", () => handled(() => cycleStart(-1)))
-          .otherwise(() => false)
-      )
-      .with("ask", () => (digit >= 0 ? handled(() => pick(digit)) : false))
-      .with("judge", () => (round.kind === "judge" && (digit === 0 || digit === 1) ? handled(() => judge(digit === 0)) : false))
-      .with("run", () => false)
+      .with("edit", whenEdit)
+      .with("ask", whenAsk)
+      .with("judge", whenJudge)
+      .with("run", constant(false))
       .exhaustive();
   };
 

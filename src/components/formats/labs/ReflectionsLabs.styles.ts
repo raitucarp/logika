@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the "renungan-relasi" labs. */
-export const refl = {
+export const reflexive = {
   pickRow: cva("flex flex-wrap items-center gap-2"),
   columns: cva("grid grid-cols-1 gap-4 md:grid-cols-2"),
   column: cva("space-y-3 rounded-2xl border-[1.5px] p-4", {

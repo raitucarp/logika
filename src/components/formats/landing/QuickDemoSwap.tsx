@@ -6,26 +6,32 @@ import { PiShuffleBold } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
-import { landing as s } from "../LandingFormat.styles";
+import { landing as landingStyles } from "../LandingFormat.styles";
 
 type QuickDemo = NonNullable<TopicContent["landing"]["quickDemo"]>;
 
 const FORMULA_CLASS_NAME = "text-xs sm:text-sm";
 const SWAP_TAP = { scale: 0.95 };
 
+const toggleIsSwapped = (wasSwapped: boolean) => !wasSwapped;
+
+interface QuickDemoSwapProps {
+  readonly quickDemo?: QuickDemo;
+}
+
 /** A formula the reader can flip to its swapped form and back, when the topic has one. */
-export function QuickDemoSwap({ quickDemo }: { readonly quickDemo?: QuickDemo }) {
+export function QuickDemoSwap({ quickDemo }: QuickDemoSwapProps) {
   const [isSwapped, setIsSwapped] = useState(false);
   if (!quickDemo) return null;
   const { initialTex, swappedTex, swapLabel } = quickDemo;
   const demoTex = isSwapped ? swappedTex : initialTex;
-  const toggleSwap = () => setIsSwapped((wasSwapped) => !wasSwapped);
+  const toggleSwap = () => setIsSwapped(toggleIsSwapped);
   return (
-    <div className={s.demo()}>
+    <div className={landingStyles.demo()}>
       <div className={FORMULA_CLASS_NAME}>
         <MathTex tex={demoTex} />
       </div>
-      <motion.button type={BUTTON_TYPE} whileTap={SWAP_TAP} onClick={toggleSwap} className={s.swap()}>
+      <motion.button type={BUTTON_TYPE} whileTap={SWAP_TAP} onClick={toggleSwap} className={landingStyles.swap()}>
         <PiShuffleBold className={ICON_SIZES.sm} />
         {swapLabel}
       </motion.button>

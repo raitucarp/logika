@@ -9,7 +9,8 @@ import { createLayout } from "./layout";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./plan";
 
 /**
  * "Nota Lelang Muncar": a push-crate puzzle on the floor of the fish
@@ -25,38 +26,41 @@ import type { Labels, Spec } from "./types";
  * a + d = c + b on demand. Stars: winning, care (no mistakes, no needless
  * corrections or checks) and moves.
  */
-export const muncarGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const muncarGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels);
-  const state = createState(spec);
-  const view = createView(spec, labels, scene);
-  const hover = createHover(spec, labels, scene);
+  const scene = buildScene(stage, specification, labels);
+  const state = createState(specification);
+  const view = createView(specification, labels, scene);
+  const hover = createHover(specification, labels, scene);
   const refresh = () => {
-    view.sync(state);
-    hover.sync(state);
+    view.synchronize(state);
+    hover.synchronize(state);
   };
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive });
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive });
   const plan = () => scene.layer.plan;
-  const act = createActions({ spec, labels, state, flow, view, tween, plan, alive });
-  const checking = createChecking(stage, spec, labels, state, flow, plan);
-  const input = createInput({ stage, labels, state, flow, scene, act, checking, onHover: () => hover.sync(state) });
-  const layout = createLayout(stage, spec, labels, (p) => {
-    scene.place(p);
+  const action = createActions({ specification, labels, state, flow, view, tween, plan, alive });
+  const checking = createChecking(stage, specification, labels, state, flow, plan);
+  const onHover = () => hover.synchronize(state);
+  const input = createInput({ stage, labels, state, flow, scene, actions: action, checking, onHover: onHover });
+  const placeHallPlan = (nextPlan: Plan) => {
+    scene.place(nextPlan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, specification, labels, placeHallPlan);
 
   layout.fit();
-  flow.sync();
-  if (spec.say) flow.toast(spec.say, "info");
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  flow.synchronize();
+  if (specification.say) flow.toast(specification.say, "info");
+  const advanceHallFrame = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     scene.tick(deltaSeconds, elapsed);
     view.tick(deltaSeconds, elapsed);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceHallFrame);
 
   return {
     dispose: () => {

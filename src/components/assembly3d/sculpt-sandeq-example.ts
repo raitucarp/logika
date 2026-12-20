@@ -1,6 +1,6 @@
 import { map } from "lodash-es";
-import { addSlips, mulSlips, type FldSlip } from "@/components/formats/labs/fld-proof";
-import { big, ladder, writeBig, type BigFrac } from "@/components/formats/labs/fld-sqrt";
+import { addSlips, multiplySlips, type FieldSlip } from "@/components/formats/labs/field-proof";
+import { big, ladder, writeBig, type BigFraction } from "@/components/formats/labs/field-square-root";
 
 /**
  * The running example of "gelanggang-dan-medan", shared by the rakit diorama, its diagram, the animation and the
@@ -9,24 +9,24 @@ import { big, ladder, writeBig, type BigFrac } from "@/components/formats/labs/f
  * i × (j + k) = [16, 22] = [12, 8] + [4, 14] = i × j + i × k;
  * and the √2 ladder from p = 1: 1, 4/3, 7/5, 24/17, 41/29, 140/99.
  */
-export const SLIP_I: FldSlip = { a: 0, b: 2 };
-export const SLIP_J: FldSlip = { a: 4, b: 6 };
-export const SLIP_K: FldSlip = { a: 7, b: 2 };
-export const SLIPS: FldSlip[] = [SLIP_I, SLIP_J, SLIP_K];
+export const FIRST_SLIP: FieldSlip = { minuend: 0, subtrahend: 2 };
+export const SECOND_SLIP: FieldSlip = { minuend: 4, subtrahend: 6 };
+export const THIRD_SLIP: FieldSlip = { minuend: 7, subtrahend: 2 };
+export const SLIPS: FieldSlip[] = [FIRST_SLIP, SECOND_SLIP, THIRD_SLIP];
 
 /** i + (j + k), j + [b, a] (the note with its columns swapped), i × (j + k): the three proved laws on the example. */
-export const ASSOC_SUM = addSlips(SLIP_I, addSlips(SLIP_J, SLIP_K));
-export const INVERSE_OF_J: FldSlip = { a: SLIP_J.b, b: SLIP_J.a };
-export const INVERSE_SUM = addSlips(SLIP_J, INVERSE_OF_J);
-export const DIST_LEFT = mulSlips(SLIP_I, addSlips(SLIP_J, SLIP_K));
-export const DIST_RIGHT = addSlips(mulSlips(SLIP_I, SLIP_J), mulSlips(SLIP_I, SLIP_K));
+export const ASSOCIATIVE_SUM = addSlips(FIRST_SLIP, addSlips(SECOND_SLIP, THIRD_SLIP));
+export const SECOND_SLIP_INVERSE: FieldSlip = { minuend: SECOND_SLIP.subtrahend, subtrahend: SECOND_SLIP.minuend };
+export const INVERSE_SUM = addSlips(SECOND_SLIP, SECOND_SLIP_INVERSE);
+export const DISTANCE_LEFT = multiplySlips(FIRST_SLIP, addSlips(SECOND_SLIP, THIRD_SLIP));
+export const DISTANCE_RIGHT = addSlips(multiplySlips(FIRST_SLIP, SECOND_SLIP), multiplySlips(FIRST_SLIP, THIRD_SLIP));
 
 /** The ladder towards √2, six rungs from p = 1. */
 export const LADDER_START = big(BigInt(1));
-export const SQRT_LADDER: BigFrac[] = ladder(LADDER_START, 6);
-export const SQRT_LADDER_TEXT: string[] = map(SQRT_LADDER, writeBig);
+export const SQUARE_ROOT_LADDER: BigFraction[] = ladder(LADDER_START, 6);
+export const SQUARE_ROOT_LADDER_TEXT: string[] = map(SQUARE_ROOT_LADDER, writeBig);
 
 /** A natural number, and a slip as it is painted on boards and tags: [a, b]. */
-export const writeSlip = ({ a, b }: FldSlip) => `[${a}, ${b}]`;
+export const writeSlip = ({ minuend, subtrahend }: FieldSlip) => `[${minuend}, ${subtrahend}]`;
 /** The integer a slip stands for, with a true minus sign. */
-export const slipValue = ({ a, b }: FldSlip) => (a - b < 0 ? `−${b - a}` : String(a - b));
+export const slipValue = ({ minuend, subtrahend }: FieldSlip) => (minuend - subtrahend < 0 ? `−${subtrahend - minuend}` : String(minuend - subtrahend));

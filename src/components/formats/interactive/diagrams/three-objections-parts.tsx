@@ -12,23 +12,28 @@ const ORDER_STAIR = {
   dot: { r: "3.2", fill: INK.secondary, stroke: NO_OUTLINE },
 } as const;
 
+const renderStairBlock = (x: number, index: number) => {
+  const block = { x: x - 10, y: STEP_TOP[index], height: 72 - STEP_TOP[index] };
+  return <rect key={x} {...block} {...ORDER_STAIR.block} />;
+};
+const createStepArc = (index: number) => {
+  const renderOtherIndex = (otherIndex: number) => {
+    const arcKey = `${index}-${otherIndex}`;
+    const arcPath = `M${STEP_X[index]} ${STEP_TOP[index] - 4} Q${(STEP_X[index] + STEP_X[otherIndex]) / 2} ${STEP_TOP[otherIndex] - 8 - (otherIndex - index) * 5} ${STEP_X[otherIndex]} ${STEP_TOP[otherIndex] - 4}`;
+    return <path key={arcKey} d={arcPath} {...ORDER_STAIR.arc} />;
+  };
+  return range(index + 1, 4).map(renderOtherIndex);
+};
+const renderStepDot = (x: number, index: number) => {
+  const dotKey = `b-${x}`;
+  const dotCenterY = STEP_TOP[index] - 4;
+  return <circle key={dotKey} cx={x} cy={dotCenterY} {...ORDER_STAIR.dot} />;
+};
+
 export function OrderStair() {
-  const stairBlocks = STEP_X.map((x, i) => {
-    const block = { x: x - 10, y: STEP_TOP[i], height: 72 - STEP_TOP[i] };
-    return <rect key={x} {...block} {...ORDER_STAIR.block} />;
-  });
-  const stepArcs = flatMap(range(4), (n) =>
-    range(n + 1, 4).map((m) => {
-      const arcKey = `${n}-${m}`;
-      const arcPath = `M${STEP_X[n]} ${STEP_TOP[n] - 4} Q${(STEP_X[n] + STEP_X[m]) / 2} ${STEP_TOP[m] - 8 - (m - n) * 5} ${STEP_X[m]} ${STEP_TOP[m] - 4}`;
-      return <path key={arcKey} d={arcPath} {...ORDER_STAIR.arc} />;
-    }),
-  );
-  const stepDots = STEP_X.map((x, i) => {
-    const dotKey = `b-${x}`;
-    const dotCy = STEP_TOP[i] - 4;
-    return <circle key={dotKey} cx={x} cy={dotCy} {...ORDER_STAIR.dot} />;
-  });
+  const stairBlocks = STEP_X.map(renderStairBlock);
+  const stepArcs = flatMap(range(4), createStepArc);
+  const stepDots = STEP_X.map(renderStepDot);
   return (
     <>
       {stairBlocks}
@@ -47,21 +52,27 @@ const CHEST = {
   secondItem: { cy: "44", r: "3", fill: INK.gold, stroke: NO_OUTLINE },
 } as const;
 
-function Chest({ x, lone, tone }: { readonly x: number; readonly lone: string; readonly tone: string }) {
+interface ChestProps {
+  readonly x: number;
+  readonly lone: string;
+  readonly tone: string;
+}
+
+function Chest({ x, lone, tone }: ChestProps) {
   const bodyFill = washOf(tone, 10);
   const smallBoxX = x + 5;
-  const loneItemCx = x + 10.5;
+  const loneItemCenterX = x + 10.5;
   const bigBoxX = x + 19;
-  const firstItemCx = x + 24;
-  const secondItemCx = x + 32;
+  const firstItemCenterX = x + 24;
+  const secondItemCenterX = x + 32;
   return (
     <>
       <rect x={x} {...CHEST.body} stroke={tone} fill={bodyFill} />
       <rect x={smallBoxX} {...CHEST.smallBox} />
-      <circle cx={loneItemCx} {...CHEST.loneItem} fill={lone} />
+      <circle cx={loneItemCenterX} {...CHEST.loneItem} fill={lone} />
       <rect x={bigBoxX} {...CHEST.bigBox} />
-      <circle cx={firstItemCx} {...CHEST.firstItem} />
-      <circle cx={secondItemCx} {...CHEST.secondItem} />
+      <circle cx={firstItemCenterX} {...CHEST.firstItem} />
+      <circle cx={secondItemCenterX} {...CHEST.secondItem} />
     </>
   );
 }

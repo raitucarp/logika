@@ -1,20 +1,22 @@
 import * as THREE from "three";
-import { head, indexOf } from "lodash-es";
+import { constant, head, indexOf } from "lodash-es";
 import { match } from "ts-pattern";
 import { burst, shake } from "../engine";
-import type { GameEvent, IsoStage, Tweener } from "../engine";
+import type { GameEvent, IsometricStage, Tweener } from "../engine";
 import { writeErrors } from "./ledger";
 import { starsFor } from "./rules";
 import type { Scene } from "./scene";
 import { createSailing } from "./sailing";
 import { hudItems, type SessionState } from "./state";
 import { fill, writeText } from "./text";
-import type { Labels, Pair, Phase, Spec } from "./types";
+import type { Labels, Pair, Phase, Specification } from "./types";
+import type { HarbourView } from "./harbour-parts";
+import type { ToastTone } from "../engine/types";
 
-export interface FlowDeps {
-  readonly stage: IsoStage;
+export interface FlowDependencies {
+  readonly stage: IsometricStage;
   readonly tween: Tweener;
-  readonly spec: Spec;
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly scene: Scene;
   readonly state: SessionState;
@@ -26,12 +28,13 @@ export interface FlowDeps {
 const PHASES: Phase[] = ["chart", "write", "voyage"];
 
 /** Mistakes, phase changes, the ledger check, and how a level ends (sailing lives in `sailing.ts`). */
-export function createFlow(deps: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
+export function createFlow(dependencies: FlowDependencies) {
+  const { stage, tween, specification, labels, scene, state, emit, refresh, alive } = dependencies;
   const { palette } = stage;
-  const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
-  const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
-  const above = (o: THREE.Object3D | THREE.Vector3, y: number) => (o instanceof THREE.Vector3 ? o : o.position).clone().setY(y);
+  const hud = () => emit({ type: "hud", items: hudItems(specification, state, labels) });
+  const toast = (text: string, tone: ToastTone) => emit({ type: "toast", text, tone });
+  const above = (anchor: THREE.Object3D | THREE.Vector3, y: number) =>
+    (anchor instanceof THREE.Vector3 ? anchor : anchor.position).clone().setY(y);
 
   const lose = async (reason: string, wait = 0.8) => {
     if (state.isDone) return;
@@ -48,9 +51,15 @@ export function createFlow(deps: FlowDeps) {
     const { voyage } = state;
     hud();
     refresh();
-    scene.harbours.forEach(({ group }) => burst(stage, above(group, 1.0), palette.gold, 10));
+    const celebrateHarbour = ({ group }: HarbourView) => burst(stage, above(group, 1.0), palette.gold, 10);
+    scene.harbours.forEach(celebrateHarbour);
     await tween.wait(0.6);
-    if (alive()) emit({ type: "win", stars: starsFor(state.mistakes, voyage.day, spec.par), note: fill(labels.winNote, { days: voyage.day, par: spec.par, mistakes: state.mistakes }) });
+    if (alive())
+      emit({
+        type: "win",
+        stars: starsFor(state.mistakes, voyage.day, specification.targetDays),
+        note: fill(labels.winNote, { days: voyage.day, par: specification.targetDays, mistakes: state.mistakes }),
+      });
   };
 
   /** A mistake always costs stars; ledger and report mistakes also cost the harbour master's patience. */
@@ -67,16 +76,20 @@ export function createFlow(deps: FlowDeps) {
     toast(
       fill(
         match(state.phase)
-          .with("chart", () => labels.introChart)
-          .with("write", () => labels.introWrite)
-          .with("voyage", () => labels.introVoyage)
+          .with("chart", constant(labels.introChart))
+          .with("write", constant(labels.introWrite))
+          .with("voyage", constant(labels.introVoyage))
           .exhaustive(),
-        { par: spec.par, deadline: spec.deadline }
+        { par: specification.targetDays, deadline: specification.deadline }
       ),
       "info"
     );
 
-  const later = (phase: Phase) => match(phase).with("write", () => !!spec.write).with("voyage", () => true).otherwise(() => false);
+  const later = (phase: Phase) =>
+    match(phase)
+      .with("write", constant(!!specification.write))
+      .with("voyage", constant(true))
+      .otherwise(constant(false));
 
   /** The current task is done: a short pause, then the next one (the voyage always comes last). */
   const nextPhase = async (message: string) => {
@@ -97,7 +110,7 @@ export function createFlow(deps: FlowDeps) {
   const drew = (pair: Pair) => burst(stage, above(scene.anchorOf(pair[0]), 0.5), palette.paper, 8);
 
   const submit = async () => {
-    const errors = writeErrors(spec, state.ticks, state.vDraft);
+    const errors = writeErrors(specification, state.ticks, state.vertexDraft);
     const first = head(errors);
     if (!first) {
       burst(stage, scene.ledger.center(), palette.sage, 16);
@@ -105,10 +118,10 @@ export function createFlow(deps: FlowDeps) {
     }
     state.flagged = first.card ?? null;
     const more = errors.length > 1 ? fill(labels.writeMore, { n: errors.length - 1 }) : "";
-    await penalize(`${writeText(labels, spec, first)}${more}`, true);
+    await penalize(`${writeText(labels, specification, first)}${more}`, true);
   };
 
-  const sailing = createSailing({ ...deps, hud, toast, penalize, win, lose, above });
+  const sailing = createSailing({ ...dependencies, hud, toast, penalize, win, lose, above });
 
   return { ...sailing, intro, nextPhase, drew, submit, penalize, lose, hud, toast };
 }

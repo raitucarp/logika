@@ -1,6 +1,6 @@
 /** Lab 3 of "himpunan-tak-terbilang": the kolintang in 3D, one row of bars per song, Oma Tine plays the flipped diagonal. */
 
-export interface DgnKolintangConfig {
+export interface DiagonalKolintangConfiguration {
   eyebrow: string;
   title: string;
   hint: string;

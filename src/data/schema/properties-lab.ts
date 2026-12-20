@@ -56,7 +56,7 @@ export interface PropertiesGraphCopy {
   focusPrompt: string;
 }
 
-export interface PropertiesCheckerConfig {
+export interface PropertiesCheckerConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -79,7 +79,7 @@ export interface PropertiesTarget {
   successNote: string;
 }
 
-export interface PropertiesTargetConfig {
+export interface PropertiesTargetConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -92,7 +92,7 @@ export interface PropertiesTargetConfig {
   progressPrefix: string;
 }
 
-export interface PropertiesMarketConfig {
+export interface PropertiesMarketConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -102,11 +102,11 @@ export interface PropertiesMarketConfig {
   relations: PropertiesPreset[];
 }
 
-export interface PropertiesLabConfig {
+export interface PropertiesLabConfiguration {
   stalls: PropertiesStall[];
   badges: PropertiesBadgeCopy[];
   graph: PropertiesGraphCopy;
-  checker: PropertiesCheckerConfig;
-  target: PropertiesTargetConfig;
-  market: PropertiesMarketConfig;
+  checker: PropertiesCheckerConfiguration;
+  target: PropertiesTargetConfiguration;
+  market: PropertiesMarketConfiguration;
 }

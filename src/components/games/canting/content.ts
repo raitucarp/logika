@@ -1,78 +1,119 @@
 import { countBy, flatMap, map } from "lodash-es";
 import { match } from "ts-pattern";
-import { clueStatus, type Status } from "./rules";
-import { clothOf, colsLeft, type SessionState } from "./state";
+import { clueStatus } from "./rules";
+import { clothOf, columnsLeft, type SessionState } from "./state";
 import { clueText, fill, setText, wrap } from "./text";
-import type { Labels, Spec, StepSpec } from "./types";
-
-/** What the papan shows during a step: a title, short lines (clues with their status) and buttons. */
-
-export type ButtonTone = "main" | "plain";
-
-export interface PanelLine {
-  readonly text: string;
-  /** The clue this line belongs to (hover explains it). */
-  readonly clue?: number;
-}
-
-export interface PanelContent {
-  readonly title: string;
-  readonly lines: PanelLine[];
-  readonly buttons: { readonly id: string; readonly text: string; readonly tone: ButtonTone }[];
-}
-
-const mark = ({ statusOk, statusOpen, statusBad }: Labels, status: Status) =>
-  match(status)
-    .with("ok", () => statusOk)
-    .with("open", () => statusOpen)
-    .with("bad", () => statusBad)
-    .exhaustive();
+import type { Labels, Specification, StepSpecification, PaintStep, ClueSpecification, InspectStep, CutStep, ImageStep, AskStep, OptionSpecification } from "./types";
+import { createPlainLine, mark } from "./content-helpers";
+import type { PanelContent, PanelLine } from "./content-types";
 
 /** Clue lines broken at `chars` characters; every piece remembers its clue. */
-const clueLines = (texts: string[], chars: number): PanelLine[] =>
-  flatMap(texts, (eachText, index) => map(wrap(eachText, chars), (text, textIndex) => ({ text: textIndex === 0 ? text : `   ${text}`, clue: index })));
+const clueLines = (texts: string[], characters: number): PanelLine[] => {
+  const createClueLine = (eachText: string, index: number) => {
+    const createClueTextLine = (text: string, textIndex: number) => ({
+      text: textIndex === 0 ? text : `   ${text}`,
+      clue: index,
+    });
+    return map(wrap(eachText, characters), createClueTextLine);
+  };
+  return flatMap(texts, createClueLine);
+};
 
-const plain = (texts: string[], chars: number): PanelLine[] => map(flatMap(texts, (text) => wrap(text, chars)), (text) => ({ text }));
+const plain = (texts: string[], characters: number): PanelLine[] => {
+  const wrapText = (text: string) => wrap(text, characters);
+  return map(flatMap(texts, wrapText), createPlainLine);
+};
 
 /** `compact` (phones) leaves out the column rule line; the HUD counts the columns. */
-export function panelOf(spec: Spec, labels: Labels, state: SessionState, chars: number, isCompact = false): PanelContent {
-  const { ruleLine, btnCelup, inspectFound, inspectLine, inspectClick, btnTerima, cutSet, cutLeft, imageAll, imageSet, imagePick, imageNone, imageClick, btnSerah, optionFormat } = labels;
-  const step: StepSpec = spec.steps[state.step];
-  const cloth = clothOf(spec, state.step);
-  const { cols } = cloth;
+export function panelOf(
+  specification: Specification,
+  labels: Labels,
+  state: SessionState,
+  characters: number,
+  isCompact = false
+): PanelContent {
+  const {
+    ruleLine,
+    buttonCelup,
+    inspectFound,
+    inspectLine,
+    inspectClick,
+    buttonTerima,
+    cutSet,
+    cutLeft,
+    imageAll,
+    imageSet,
+    imagePick,
+    imageNone,
+    imageClick,
+    buttonSerah,
+    optionFormat,
+  } = labels;
+  const step: StepSpecification = specification.steps[state.step];
+  const cloth = clothOf(specification, state.step);
+  const { columns } = cloth;
   const main = (id: string, text: string) => [{ id, text, tone: "main" as const }];
-  return match(step)
-    .with({ kind: "paint" }, (paintStep) => {
-      const done = countBy(cols, (col) => (state.dots[col] ?? []).length === 1).true ?? 0;
-      const rule = `${mark(labels, done === cols.length ? "ok" : "open")} ${fill(ruleLine, { done, n: cols.length })}`;
-      const clues = map(paintStep.clues ?? [], (clue) => `${mark(labels, clueStatus(clue, state.dots, cols))} ${clueText(labels, clue)}`);
-      return { title: paintStep.title, lines: [...(isCompact ? [] : plain([rule], chars)), ...clueLines(clues, chars)], buttons: main("celup", btnCelup) };
-    })
-    .with({ kind: "inspect" }, ({ title }) => {
-      const found = state.found.length ? [fill(inspectFound, { list: setText(state.found) })] : [];
-      return { title, lines: plain([inspectLine, inspectClick, ...found], chars), buttons: main("terima", btnTerima) };
-    })
-    .with({ kind: "cut" }, ({ keep, title }) => {
-      const left = cols.length - keep.length - state.cut.length;
-      return { title, lines: plain([fill(cutSet, { set: setText(keep) }), fill(cutLeft, { n: left })], chars), buttons: [] };
-    })
-    .with({ kind: "image" }, ({ title }) => {
-      const left = colsLeft(cloth, state);
-      const head = left.length === cols.length ? fill(imageAll, { set: setText(left) }) : fill(imageSet, { set: setText(left) });
-      const marked = cloth.rows.filter((row) => state.marked.includes(row));
-      const pick = marked.length ? fill(imagePick, { set: setText(marked) }) : imageNone;
-      return { title, lines: plain([head, imageClick, pick], chars), buttons: main("serah", btnSerah) };
-    })
-    .with({ kind: "ask" }, ({ title, question, options }) => ({
+  const whenPaint = (paintStep: PaintStep) => {
+    const hasSingleDot = (column: string) => (state.dots[column] ?? []).length === 1;
+    const done = countBy(columns, hasSingleDot).true ?? 0;
+    const rule = `${mark(labels, done === columns.length ? "ok" : "open")} ${fill(ruleLine, { done, n: columns.length })}`;
+    const createClue = (clue: ClueSpecification) =>
+      `${mark(labels, clueStatus(clue, state.dots, columns))} ${clueText(labels, clue)}`;
+    const clues = map(paintStep.clues ?? [], createClue);
+    return {
+      title: paintStep.title,
+      lines: [...(isCompact ? [] : plain([rule], characters)), ...clueLines(clues, characters)],
+      buttons: main("celup", buttonCelup),
+    };
+  };
+  const whenInspect = ({ title }: InspectStep) => {
+    const found = state.found.length ? [fill(inspectFound, { list: setText(state.found) })] : [];
+    return {
       title,
-      lines: plain([question], chars),
-      buttons: map(options, ({ text }, index) => ({ id: `opt${index}`, text: fill(optionFormat, { key: index + 1, text }), tone: "plain" as const })),
-    }))
+      lines: plain([inspectLine, inspectClick, ...found], characters),
+      buttons: main("terima", buttonTerima),
+    };
+  };
+  const whenCut = ({ keep, title }: CutStep) => {
+    const left = columns.length - keep.length - state.cut.length;
+    return {
+      title,
+      lines: plain([fill(cutSet, { set: setText(keep) }), fill(cutLeft, { n: left })], characters),
+      buttons: [],
+    };
+  };
+  const whenImage = ({ title }: ImageStep) => {
+    const left = columnsLeft(cloth, state);
+    const head =
+      left.length === columns.length ? fill(imageAll, { set: setText(left) }) : fill(imageSet, { set: setText(left) });
+    const isInMarked = (row: string) => state.marked.includes(row);
+    const marked = cloth.rows.filter(isInMarked);
+    const pick = marked.length ? fill(imagePick, { set: setText(marked) }) : imageNone;
+    return { title, lines: plain([head, imageClick, pick], characters), buttons: main("serah", buttonSerah) };
+  };
+  const whenAsk = ({ title, question, options }: AskStep) => {
+    const createButton = ({ text }: OptionSpecification, index: number) => ({
+      id: `opt${index}`,
+      text: fill(optionFormat, { key: index + 1, text }),
+      tone: "plain" as const,
+    });
+    return {
+      title,
+      lines: plain([question], characters),
+      buttons: map(options, createButton),
+    };
+  };
+  return match(step)
+    .with({ kind: "paint" }, whenPaint)
+    .with({ kind: "inspect" }, whenInspect)
+    .with({ kind: "cut" }, whenCut)
+    .with({ kind: "image" }, whenImage)
+    .with({ kind: "ask" }, whenAsk)
     .exhaustive();
 }
 
 /** The papan's widest content for planning: every row marked, every column done. */
-export function widestPanel(spec: Spec, labels: Labels, state: SessionState, chars: number, isCurrentlyCompact: boolean): PanelContent {
-  const cloth = clothOf(spec, state.step);
-  return panelOf(spec, labels, { ...state, marked: cloth.rows, found: cloth.cols }, chars, isCurrentlyCompact);
+export function widestPanel(specification: Specification, labels: Labels, state: SessionState, characters: number, isCurrentlyCompact: boolean): PanelContent {
+  const cloth = clothOf(specification, state.step);
+  return panelOf(specification, labels, { ...state, marked: cloth.rows, found: cloth.columns }, characters, isCurrentlyCompact);
 }

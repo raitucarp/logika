@@ -1,5 +1,5 @@
 import { indexOf, max } from "lodash-es";
-import type { FleetSpec, Spec } from "./types";
+import type { FleetSpecification, Specification } from "./types";
 
 /**
  * Slots along the quays: each fleet lays its ghost slots (`lead`), its drawn
@@ -8,23 +8,23 @@ import type { FleetSpec, Spec } from "./types";
  * offset … offset + W − 1.
  */
 
-export const leadOf = ({ lead }: FleetSpec) => lead ?? 0;
-export const spanOf = (fleet: FleetSpec) => leadOf(fleet) + fleet.items.length + (fleet.trail ?? 0);
-export const totalSlots = ({ a, b }: Spec) => max([spanOf(a), spanOf(b)]) ?? 1;
+export const leadOf = ({ lead }: FleetSpecification) => lead ?? 0;
+export const spanOf = (fleet: FleetSpecification) => leadOf(fleet) + fleet.items.length + (fleet.trail ?? 0);
+export const totalSlots = ({ first, second }: Specification) => max([spanOf(first), spanOf(second)]) ?? 1;
 
 /** The slot of a drawn element, or −1. */
-export const slotOf = (fleet: FleetSpec, id: string) => {
+export const slotOf = (fleet: FleetSpecification, id: string) => {
   const index = indexOf(fleet.items, id);
   return index < 0 ? -1 : leadOf(fleet) + index;
 };
 
 /** What stands at a slot: a drawn element, a ghost, or nothing. */
-export function atSlot(fleet: FleetSpec, s: number): { id: string } | "ghost" | null {
+export function atSlot(fleet: FleetSpecification, slotIndex: number): { id: string } | "ghost" | null {
   const { items } = fleet;
-  const i = s - leadOf(fleet);
-  if (i >= 0 && i < items.length) return { id: items[i] };
-  return s >= 0 && s < spanOf(fleet) ? "ghost" : null;
+  const index = slotIndex - leadOf(fleet);
+  if (index >= 0 && index < items.length) return { id: items[index] };
+  return slotIndex >= 0 && slotIndex < spanOf(fleet) ? "ghost" : null;
 }
 
 /** Is a slot inside the window? */
-export const inWindow = (s: number, offset: number, width: number) => s >= offset && s < offset + width;
+export const inWindow = (slotIndex: number, offset: number, width: number) => slotIndex >= offset && slotIndex < offset + width;

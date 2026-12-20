@@ -8,7 +8,7 @@ import { LEARNING_PATHS, membersOfEntry } from "@/lib/curriculum/graph";
 import { UNDERSTOOD_LEVEL, entriesLevel, type MasteryLevel } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 
-const { paths: t } = skilltreeCopy;
+const { paths: copy } = skilltreeCopy;
 const CLASS_NAMES = {
   root: "space-y-2",
   label: "flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink-muted",
@@ -21,18 +21,25 @@ type ChapterLevels = Readonly<Record<string, MasteryLevel>>;
 type LearningPath = (typeof LEARNING_PATHS)[number];
 
 /** Chapters of a path already understood, a choice counting once. */
-const understoodIn = (entries: readonly string[], levels: ChapterLevels) =>
-  entries.filter((entry) => entriesLevel([membersOfEntry(entry)], levels) >= UNDERSTOOD_LEVEL).length;
+const understoodIn = (entries: readonly string[], levels: ChapterLevels) => {
+  const isEntriesLevelAboveUnderstoodLevel = (entry: string) =>
+    entriesLevel([membersOfEntry(entry)], levels) >= UNDERSTOOD_LEVEL;
+  return entries.filter(isEntriesLevelAboveUnderstoodLevel).length;
+};
+
+interface ChosenPathProgressProps {
+  readonly chosenPath?: LearningPath;
+  readonly levels: ChapterLevels;
+}
 
 /** The chosen path's book and how far the learner is along it. */
-function ChosenPathProgress({ chosenPath, levels }: { readonly chosenPath?: LearningPath; readonly levels: ChapterLevels }) {
+function ChosenPathProgress({ chosenPath, levels }: ChosenPathProgressProps) {
   if (!chosenPath) return null;
   const { book, chapters } = chosenPath;
   const progressLine = `${understoodIn(chapters, levels)}/${chapters.length}`;
   return (
     <p className={CLASS_NAMES.progress}>
-      {t.bookPrefix} <em>{book}</em> · {progressLine}{" "}
-      {t.progressSuffix}
+      {copy.bookPrefix} <em>{book}</em> · {progressLine} {copy.progressSuffix}
     </p>
   );
 }
@@ -57,21 +64,23 @@ const PathChip = ({ name, isChosen, onChoose }: PathChipProps) => (
 
 /** The seven textbook paths of OpenLogic, as filters that light their chapters on the tree. */
 export function PathPicker({ value, levels, onChange }: PathPickerProps) {
-  const chosenPath = LEARNING_PATHS.find(({ id }) => id === value);
+  const isChosenPath = ({ id }: LearningPath) => id === value;
+  const chosenPath = LEARNING_PATHS.find(isChosenPath);
   const chooseFree = () => onChange(null);
   const isFree = value === null;
-  const pathChips = LEARNING_PATHS.map(({ id, name }) => {
+  const renderPathChip = ({ id, name }: LearningPath) => {
     const handleChoose = () => onChange(id);
     const isChosen = value === id;
     return <PathChip key={id} name={name} isChosen={isChosen} onChoose={handleChoose} />;
-  });
+  };
+  const pathChips = LEARNING_PATHS.map(renderPathChip);
   return (
     <div className={CLASS_NAMES.root}>
       <div className={CLASS_NAMES.label}>
-        <GiPathDistance className={CLASS_NAMES.labelIcon} /> {t.label}
+        <GiPathDistance className={CLASS_NAMES.labelIcon} /> {copy.label}
       </div>
       <div className={CLASS_NAMES.chips}>
-        <PathChip name={t.free} isChosen={isFree} onChoose={chooseFree} />
+        <PathChip name={copy.free} isChosen={isFree} onChoose={chooseFree} />
         {pathChips}
       </div>
       <ChosenPathProgress chosenPath={chosenPath} levels={levels} />

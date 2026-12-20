@@ -1,16 +1,26 @@
 import { filter, flatMap, map, max, uniq } from "lodash-es";
 import { P, match } from "ts-pattern";
-import type { IsoStage } from "../engine";
-import { shownFrac } from "./frac";
+import type { IsometricStage } from "../engine";
+import { shownFraction } from "./fraction";
 import { applyView, isTall, viewFor } from "./frame";
-import { floorPlan, FLOOR, MIN_SIZE, rulerPlan, SIZE, type Dims, type Plan } from "./plan";
+import { floorPlan, rulerPlan, type Plan } from "./plan";
+import { FLOOR, MIN_SIZE, SIZE, type Dimensions } from "./plan-sizes";
 import { rulerNeed } from "./spacing";
 import { atBottom, halve, nextClaim, parseClaim, type Claim } from "./rules";
 import { idealWindows } from "./rounds";
 import { measure } from "./sprites";
 import { zoneOf, type SessionState } from "./state";
 import { allPlaqueSets, claimSign, countSign } from "./text";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification, Step, LayStep, ParityStep, SortStep, FillStep } from "./types";
+import type { PlaqueItem } from "./plaques";
+
+interface IsSetInZoneInput {
+  step: number;
+}
+
+interface CreateWidthInput {
+  items: PlaqueItem[];
+}
 
 /**
  * Picks the arrangement for the canvas and the zone of the current step:
@@ -19,67 +29,108 @@ import type { Labels, Spec } from "./types";
  * size or the zone changes.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
+const widest = (texts: string[], size: number) => {
+  const measureText = (text: string) => measure(text, size);
+  return max(map(uniq(texts), measureText)) ?? 0;
+};
+
+const otherwiseNoClaims = () => [];
 
 /**
  * Claims the floor shows in the level: laid claims (with their descents when
  * `descents`) and paired claims with their halvings. Panels only wait beside
  * the floor before they are laid, so their room needs no descents.
  */
-function floorClaims(spec: Spec, hasDescents: boolean): Claim[] {
-  const down = (claim: Claim, left: number): Claim[] => (!hasDescents || atBottom(claim) || left <= 0 ? [claim] : [claim, ...down(nextClaim(claim), left - 1)]);
-  const halves = (claim: Claim, left: number): Claim[] => (claim.m % 2 || claim.n % 2 || left <= 0 ? [claim] : [claim, ...halves(halve(claim), left - 1)]);
-  return flatMap(spec.steps, (step) =>
-    match(step)
-      .with({ kind: "lay" }, ({ claim }) => down(parseClaim(claim), 30))
-      .with({ kind: "parity" }, ({ claims }) => flatMap(claims, (claim) => halves(parseClaim(claim), 10)))
-      .otherwise(() => [])
-  );
+function floorClaims(specification: Specification, hasDescents: boolean): Claim[] {
+  const down = (claim: Claim, left: number): Claim[] =>
+    !hasDescents || atBottom(claim) || left <= 0 ? [claim] : [claim, ...down(nextClaim(claim), left - 1)];
+  const halves = (claim: Claim, left: number): Claim[] =>
+    claim.floorSide % 2 || claim.panelSide % 2 || left <= 0 ? [claim] : [claim, ...halves(halve(claim), left - 1)];
+  const createFloorClaim = (step: Step) => {
+    const whenLay = ({ claim }: LayStep) => down(parseClaim(claim), 30);
+    const whenParity = ({ claims }: ParityStep) => {
+      const halveClaim = (claim: string) => halves(parseClaim(claim), 10);
+      return flatMap(claims, halveClaim);
+    };
+    return match(step).with({ kind: "lay" }, whenLay).with({ kind: "parity" }, whenParity).otherwise(otherwiseNoClaims);
+  };
+  return flatMap(specification.steps, createFloorClaim);
 }
 
-function dimsOf(spec: Spec, labels: Labels): Dims {
-  const claims = floorClaims(spec, true);
-  const sets = allPlaqueSets(labels, spec);
-  const widths = (zone: "floor" | "ruler") => map(filter(sets, ({ step }) => zoneOf(spec, step) === zone), (set) => map(set.items, ({ text }) => measure(text, SIZE.plaque)));
-  const windows = flatMap(spec.steps, (step) =>
-    match(step)
-      .with({ kind: "least" }, idealWindows)
-      .with({ kind: P.union("sort", "fill") }, ({ lo, hi, marks }) => [{ lo, hi, marks }])
-      .otherwise(() => [])
-  );
-  const markWidth = (id: string) => measure(shownFrac(id), SIZE.mark);
+const measureItem = ({ text }: PlaqueItem) => measure(text, SIZE.plaque);
+const createWidth = (set: CreateWidthInput) => map(set.items, measureItem);
+const whenSortOrFill = ({ low, high, marks }: SortStep | FillStep) => [{ low, high, marks }];
+const createWindow = (step: Step) =>
+  match(step)
+    .with({ kind: "least" }, idealWindows)
+    .with({ kind: P.union("sort", "fill") }, whenSortOrFill)
+    .otherwise(otherwiseNoClaims);
+
+type Zone = "floor" | "ruler";
+
+function dimensionsOf(specification: Specification, labels: Labels): Dimensions {
+  const claims = floorClaims(specification, true);
+  const sets = allPlaqueSets(labels, specification);
+  const widths = (zone: Zone) => {
+    const isSetInZone = ({ step }: IsSetInZoneInput) => zoneOf(specification, step) === zone;
+    return map(filter(sets, isSetInZone), createWidth);
+  };
+  const windows = flatMap(specification.steps, createWindow);
+  const markWidth = (id: string) => measure(shownFraction(id), SIZE.mark);
+  const writeClaimSign = (claim: Claim) => claimSign(labels, claim);
+  const countSignClaim = (claim: Claim) => countSign(labels, claim);
+  const measurePanelRatio = ({ panelSide, floorSide }: Claim) => panelSide / floorSide;
   return {
-    sign: widest([...map(claims, (claim) => claimSign(labels, claim)), ...map(claims, (claim) => countSign(labels, claim))], SIZE.sign),
-    panel: FLOOR * (max(map(floorClaims(spec, false), ({ n, m }) => n / m)) ?? 0.7),
+    sign: widest([...map(claims, writeClaimSign), ...map(claims, countSignClaim)], SIZE.sign),
+    panel: FLOOR * (max(map(floorClaims(specification, false), measurePanelRatio)) ?? 0.7),
     plaques: { floor: widths("floor"), ruler: widths("ruler") },
-    ruler: (k: number) => rulerNeed(windows, markWidth, k),
+    ruler: (textScale: number) => rulerNeed(windows, markWidth, textScale),
     gold: measure(labels.root2, SIZE.mark),
   };
 }
 
+type MakeFunction = (textScale: number) => Plan;
+
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(make: (k: number) => Plan, width: number, height: number, px: number) {
-  const step = (k: number, left: number): Plan => {
-    const plan = make(k);
+function settle(make: MakeFunction, width: number, height: number, pixels: number) {
+  const step = (textScale: number, left: number): Plan => {
+    const plan = make(textScale);
     const ppu = viewFor(plan.box, width, height).ppu;
-    const need = (px * 1.5) / (MIN_SIZE * ppu);
-    return left <= 0 || need <= k ? plan : step(Math.max(k, need * 1.04), left - 1);
+    const need = (pixels * 1.5) / (MIN_SIZE * ppu);
+    return left <= 0 || need <= textScale ? plan : step(Math.max(textScale, need * 1.04), left - 1);
   };
   return step(1, 8);
 }
 
-export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, state: SessionState, place: (plan: Plan) => void) {
-  const seen = { w: 0, h: 0, zone: "" };
-  const dims = dimsOf(spec, labels);
+type PlaceFunction = (plan: Plan) => void;
+
+export function createLayout(
+  stage: IsometricStage,
+  specification: Specification,
+  labels: Labels,
+  state: SessionState,
+  place: PlaceFunction
+) {
+  const seen = { width: 0, height: 0, zone: "" };
+  const dimensions = dimensionsOf(specification, labels);
   const fit = () => {
-    const { clientWidth: w, clientHeight: h } = stage.canvas;
-    if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1 && seen.zone === state.zone)) return false;
-    Object.assign(seen, { w, h, zone: state.zone });
-    const isCurrentlyTall = isTall(w, h);
-    const px = isCurrentlyTall && w < 500 ? 12 : 14;
-    const plan = settle((k) => (state.zone === "floor" ? floorPlan(dims, k, isCurrentlyTall) : rulerPlan(dims, k, isCurrentlyTall)), w, h, px);
+    const { clientWidth: width, clientHeight: height } = stage.canvas;
+    if (
+      width <= 0 ||
+      height <= 0 ||
+      (Math.abs(width - seen.width) < 1 && Math.abs(height - seen.height) < 1 && seen.zone === state.zone)
+    )
+      return false;
+    Object.assign(seen, { width, height, zone: state.zone });
+    const isCurrentlyTall = isTall(width, height);
+    const pixels = isCurrentlyTall && width < 500 ? 12 : 14;
+    const createZonePlan = (current: number) =>
+      state.zone === "floor"
+        ? floorPlan(dimensions, current, isCurrentlyTall)
+        : rulerPlan(dimensions, current, isCurrentlyTall);
+    const plan = settle(createZonePlan, width, height, pixels);
     place(plan);
-    applyView(stage, viewFor(plan.box, w, h), w, h);
+    applyView(stage, viewFor(plan.box, width, height), width, height);
     return true;
   };
   return { fit };

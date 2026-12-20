@@ -1,6 +1,6 @@
 /** Lab 1 of "potongan-dedekind": Nenek Hadija's three tests of a proposed set of submerged marks. */
 
-import type { CutFrac, CutLegend, CutValue } from "./cuts-lab";
+import type { CutFraction, CutLegend, CutValue } from "./cuts-lab";
 
 /**
  * How a proposed set of marks is described: "below" {q : q < x}; "atMost" {q : q ≤ x} (x a fraction);
@@ -19,9 +19,9 @@ export interface CutRule {
   note: string;
   kind: CutRuleKind;
   x?: CutValue;
-  y?: CutFrac;
-  z?: CutFrac;
-  n?: number;
+  y?: CutFraction;
+  z?: CutFraction;
+  squareLimit?: number;
 }
 
 /** Wording of one test: passed, failed, and passed only because there is nothing to test. */
@@ -37,7 +37,7 @@ export interface CutClauseWords {
  * `failAll` (every fraction is in); initial.fail `{{p}}` < `{{q}}`; noMax.ok `{{p}}`, `{{bigger}}`;
  * noMax.fail `{{max}}`. All fractions arrive as plain text (3/2, −1).
  */
-export interface CutCheckConfig {
+export interface CutCheckConfiguration {
   eyebrow: string;
   title: string;
   hint: string;

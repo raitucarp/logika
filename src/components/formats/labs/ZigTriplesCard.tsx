@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
-import type { ZigTriplesConfig } from "@/data/schema/zigzag-lab";
+import type { ZigTriplesConfiguration } from "@/data/schema/zigzag-lab";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { LabAction } from "./LabAction";
 import { ZigStepper } from "./ZigStepper";
@@ -17,53 +17,75 @@ import { zig } from "./ZigzagLabs.styles";
 
 const ZIG_TRIPLES_CARD_STEP_SLIDER = { type: RANGE_TYPE, min: 0, className: zig.slider({ className: "max-w-60" }) } as const;
 
+interface ZigTriplesCardProps {
+  readonly configuration: ZigTriplesConfiguration;
+}
+
+interface Cell {
+  readonly row: number;
+  readonly layer: number;
+}
+
 /** Lab 3 · triples in 3D: label the rows of a new field by the pairs in zig-zag order and the columns by k, then zig-zag again. */
-export function ZigTriplesCard({ config }: { readonly config: ZigTriplesConfig }) {
-  const { rows, columns } = config;
+export function ZigTriplesCard({ configuration }: ZigTriplesCardProps) {
+  const { rows, columns } = configuration;
   const play = useZigPlay(triangle(Math.min(rows, columns)), 0, 520);
-  const [triple, setTriple] = useState<Triple>(config.start);
+  const [triple, setTriple] = useState<Triple>(configuration.start);
   const row = tripleRow(triple);
-  const isInView = row < rows && triple.k < columns;
+  const isInView = row < rows && triple.third < columns;
   const view = useMemo(
-    () => ({ rows, columns, count: play.steps, pick: isInView ? { row, k: triple.k } : null }),
-    [rows, columns, play.steps, isInView, row, triple.k],
+    () => ({ rows, columns, count: play.steps, pick: isInView ? { row, column: triple.third } : null }),
+    [rows, columns, play.steps, isInView, row, triple.third]
   );
-  const tag = fillSlots(config.tagTemplate, { triple: `⟨${panText(triple.pair)}, ${triple.k}⟩`, code: tripleCode(triple) });
+  const tag = fillSlots(configuration.tagTemplate, {
+    triple: `⟨${panText(triple.pair)}, ${triple.third}⟩`,
+    code: tripleCode(triple),
+  });
   const max = Math.max(rows, columns) - 1;
 
-  const changeRow = (n: number) => setTriple({ ...triple, pair: { ...triple.pair, n } });
-  const changeColumn = (m: number) => setTriple({ ...triple, pair: { ...triple.pair, m } });
-  const changeLayer = (k: number) => setTriple({ ...triple, k });
-  const playIcon = play.isRunning ? <Pause className={LAB_LOOKS.leadingIcon} /> : <Play className={LAB_LOOKS.leadingIcon} />;
+  const changeRow = (pairRow: number) => setTriple({ ...triple, pair: { ...triple.pair, row: pairRow } });
+  const changeColumn = (pairColumn: number) => setTriple({ ...triple, pair: { ...triple.pair, column: pairColumn } });
+  const changeLayer = (layer: number) => setTriple({ ...triple, third: layer });
+  const playIcon = play.isRunning ? (
+    <Pause className={LAB_LOOKS.leadingIcon} />
+  ) : (
+    <Play className={LAB_LOOKS.leadingIcon} />
+  );
   const restartSteps = () => play.setSteps(0);
-  const changeSteps = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => play.setSteps(Number(target.value));
-  const pickTriple = (c: { readonly row: number; readonly k: number }) => setTriple({ pair: zigPan(c.row), k: c.k });
+  const changeSteps = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) =>
+    play.setSteps(Number(target.value));
+  const pickTriple = (cell: Cell) => setTriple({ pair: zigPan(cell.row), third: cell.layer });
   const playButtonClassName = lab.toggle({ active: play.isRunning, outlined: true });
   return (
-    <LabCard tone={LAB_TONES.gold} heading={config}>
+    <LabCard tone={LAB_TONES.gold} heading={configuration}>
       <div className={zig.row()}>
-        <ZigStepper label={config.nLabel} value={triple.pair.n} max={max} onChange={changeRow} />
-        <ZigStepper label={config.mLabel} value={triple.pair.m} max={max} onChange={changeColumn} />
-        <ZigStepper label={config.kLabel} value={triple.k} max={max} onChange={changeLayer} />
+        <ZigStepper label={configuration.pairRowLabel} value={triple.pair.row} max={max} onChange={changeRow} />
+        <ZigStepper
+          label={configuration.pairColumnLabel}
+          value={triple.pair.column}
+          max={max}
+          onChange={changeColumn}
+        />
+        <ZigStepper label={configuration.columnLabel} value={triple.third} max={max} onChange={changeLayer} />
       </div>
       <div className={zig.row()}>
         <button type={BUTTON_TYPE} onClick={play.toggle} className={playButtonClassName}>
           {playIcon}
-          {config.playLabel}
+          {configuration.playLabel}
         </button>
-        <LabAction icon={RotateCcw} label={config.resetLabel} onClick={restartSteps} />
-        <span className={lab.label()}>{config.heapsLabel}</span>
+        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={restartSteps} />
+        <span className={lab.label()}>{configuration.heapsLabel}</span>
         <input
           {...ZIG_TRIPLES_CARD_STEP_SLIDER}
           max={triangle(Math.min(rows, columns))}
           value={play.steps}
           onChange={changeSteps}
-          aria-label={config.heapsLabel}
+          aria-label={configuration.heapsLabel}
         />
       </div>
 
-      <ZigTriples3D view={view} hint={config.stageHint} tag={tag} onPick={pickTriple} />
-      <ZigTriplesReadout config={config} triple={triple} count={play.steps} />
+      <ZigTriples3D view={view} hint={configuration.stageHint} tag={tag} onPick={pickTriple} />
+      <ZigTriplesReadout configuration={configuration} triple={triple} count={play.steps} />
     </LabCard>
   );
 }

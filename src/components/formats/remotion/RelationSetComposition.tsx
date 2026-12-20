@@ -6,10 +6,10 @@ import { match } from "ts-pattern";
 import { RichMathText } from "@/components/RichMathText";
 import { StageBackdropSvg } from "./StageBackdropSvg";
 import { StageHeader, pickScene, type CompositionProps } from "./StageHeader";
-import { RelSetPairsScene } from "./RelSetPairsScene";
-import { RelSetMatrixScene, RelSetRegionScene } from "./RelSetGridScenes";
-import type { CssVarStyle } from "@/lib/css-vars";
-import { DARK_STAGE, FRAMES_PER_ACT, HEADER_TONES, actNumberAt } from "./stage-kit";
+import { RelationSetPairsScene } from "./RelationSetPairsScene";
+import { RelationSetMatrixScene, RelationSetRegionScene } from "./RelationSetGridScenes";
+import type { CssVariableStyle } from "@/lib/css-variables";
+import { DARK_STAGE, FRAMES_PER_ACTION, HEADER_TONES, actionNumberAt } from "./stage-kit";
 
 const STAGE_STYLE: React.CSSProperties = {
   backgroundColor: "#0d161f",
@@ -20,7 +20,7 @@ const STAGE_STYLE: React.CSSProperties = {
   flexDirection: "column",
   justifyContent: "space-between",
 };
-const ACT_STYLE: React.CSSProperties = {
+const ACTION_STYLE: React.CSSProperties = {
   position: "relative",
   flex: 1,
   display: "flex",
@@ -28,7 +28,7 @@ const ACT_STYLE: React.CSSProperties = {
   justifyContent: "center",
   minHeight: 0,
 };
-const CAPTION_STYLE: CssVarStyle = {
+const CAPTION_STYLE: CssVariableStyle = {
   position: "relative",
   textAlign: "center",
   fontSize: 19,
@@ -42,29 +42,27 @@ const HEADING_STYLE: React.CSSProperties = { fontSize: 15, color: "#EBC163", mar
  * Three acts (330 frames): pairs passing "n < m" fill the bag R → the matrix A² with its diagonal
  * Id → the regions above (L) and below (G) the diagonal, and K = L ∪ Id, H = G ∪ Id.
  */
-export function RelationSetComposition({ scenes, sceneLabels, stageLabels: t = {} }: CompositionProps) {
+export function RelationSetComposition({ scenes, sceneLabels, stageLabels: labels = {} }: CompositionProps) {
   const frame = useCurrentFrame();
-  const sceneIdx = actNumberAt(frame) - 1;
-  const local = frame - sceneIdx * FRAMES_PER_ACT;
-  const active = pickScene(scenes, sceneLabels, sceneIdx);
+  const sceneIndex = actionNumberAt(frame) - 1;
+  const local = frame - sceneIndex * FRAMES_PER_ACTION;
+  const active = pickScene(scenes, sceneLabels, sceneIndex);
 
   const headingBlock = active.heading ? (
     <div style={HEADING_STYLE}>
       <RichMathText text={active.heading} />
     </div>
   ) : null;
+  const whenZero = () => <RelationSetPairsScene frame={local} labels={labels} />;
+  const whenOne = () => <RelationSetMatrixScene frame={local} labels={labels} />;
+  const otherwiseRegionScene = () => <RelationSetRegionScene frame={local} labels={labels} />;
   return (
     <AbsoluteFill style={STAGE_STYLE}>
       <StageBackdropSvg />
       <StageHeader badge={active.badge} formulaTag={active.formulaTag} {...HEADER_TONES.coral} />
 
-      <div style={ACT_STYLE}>
-        {match(sceneIdx)
-          .with(0, () => <RelSetPairsScene frame={local} t={t} />)
-          .with(1, () => <RelSetMatrixScene frame={local} t={t} />)
-          .otherwise(() => (
-            <RelSetRegionScene frame={local} t={t} />
-          ))}
+      <div style={ACTION_STYLE}>
+        {match(sceneIndex).with(0, whenZero).with(1, whenOne).otherwise(otherwiseRegionScene)}
       </div>
 
       <div className={DARK_STAGE} style={CAPTION_STYLE}>

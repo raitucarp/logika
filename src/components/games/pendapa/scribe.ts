@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { makeBlock, makeFigure, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
 import { signSprite } from "./signs";
-import { FACE, plaqueYs, TEXT } from "./layout";
+import { FACE, plaqueYValues, TEXT } from "./layout";
 import { hitMaterial } from "./tokens";
-import type { ArchiveSpec, Coding, Labels } from "./types";
+import type { ArchiveSpecification, Coding, Labels } from "./types";
 import { scribeName, scribeRule } from "./text";
 
 /**
@@ -16,7 +16,7 @@ import { scribeName, scribeRule } from "./text";
 
 const CHEST = "#6b4226";
 
-export function makeScribe(coding: Coding, archive: ArchiveSpec | undefined, labels: Labels, palette: GamePalette) {
+export function makeScribe(coding: Coding, archive: ArchiveSpecification | undefined, labels: Labels, palette: GamePalette) {
   const { nila, soga, gold, paper, paperDeep } = palette;
   const group = pickable(new THREE.Group(), { station: coding });
   const inner = new THREE.Group();
@@ -48,7 +48,7 @@ export function makeScribe(coding: Coding, archive: ArchiveSpec | undefined, lab
    * On wide canvases they lean toward the outer corner, leaving the middle of the floor clear.
    */
   const stack = (ui: number, isPortrait = false) => {
-    const y = plaqueYs(ui);
+    const y = plaqueYValues(ui);
     const lean = new THREE.Vector3(side, 0, -side).multiplyScalar(isPortrait ? 0 : 0.25);
     name.position.set(lean.x, y.name, lean.z);
     rule.position.set(lean.x, y.rule, lean.z);
@@ -56,15 +56,15 @@ export function makeScribe(coding: Coding, archive: ArchiveSpec | undefined, lab
   };
   stack(1);
 
-  const boxMat = makeRisoMaterial({ color: ink, halftone: 0.3 });
-  const filed = { n: 0 };
+  const boxMaterial = makeRisoMaterial({ color: ink, halftone: 0.3 });
+  const filed = { count: 0 };
   /** Stacks one more filed box on the chest lid (two columns, three high). */
   const addFiled = () => {
-    const i = filed.n;
-    filed.n += 1;
-    if (i >= 6) return;
-    const box = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.3), boxMat));
-    box.position.set(0.5 * side + (i % 2 === 0 ? -0.15 : 0.15), 0.5 + Math.floor(i / 2) * 0.14, 0);
+    const index = filed.count;
+    filed.count += 1;
+    if (index >= 6) return;
+    const box = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.3), boxMaterial));
+    box.position.set(0.5 * side + (index % 2 === 0 ? -0.15 : 0.15), 0.5 + Math.floor(index / 2) * 0.14, 0);
     inner.add(box);
   };
   /** World point on the chest lid where a flying box lands. */

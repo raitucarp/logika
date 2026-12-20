@@ -7,9 +7,10 @@ import { ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
 import { heading, text } from "@/components/ui/recipes";
 import type { BadgeDefinition } from "@/lib/gamification";
 import skilltreeCopy from "@/data/copy/skilltree.json";
-import { badgesGallery as s } from "./BadgesGallery.styles";
+import { badgesGallery as badgesGalleryStyles } from "./BadgesGallery.styles";
+import { constant } from "lodash-es";
 
-const { badges: t } = skilltreeCopy;
+const { badges: copy } = skilltreeCopy;
 
 const NAME_CLASS_NAME = heading({ level: "sm", className: "leading-snug" });
 const DESCRIPTION_CLASS_NAME = text({ size: "sm", className: "mt-1.5" });
@@ -18,24 +19,29 @@ export type BadgeState = "earned" | "open" | "waiting";
 
 export const badgeState = ({ scope: { attainable: isAttainable } }: BadgeDefinition, isEarned: boolean): BadgeState =>
   match({ isEarned, isAttainable })
-    .with({ isEarned: true }, (): BadgeState => "earned")
-    .with({ isAttainable: true }, (): BadgeState => "open")
-    .otherwise((): BadgeState => "waiting");
+    .with({ isEarned: true }, constant("earned" as const))
+    .with({ isAttainable: true }, constant("open" as const))
+    .otherwise(constant("waiting" as const));
+
+const whenEarned = () => [copy.stateEarned, GiSparkles] as const;
+const whenOpen = () => [copy.stateOpen, GiPadlock] as const;
+const whenWaiting = () => [copy.stateWaiting, GiSandsOfTime] as const;
 
 const stateLabelOf = (state: BadgeState) =>
-  match(state)
-    .with("earned", () => [t.stateEarned, GiSparkles] as const)
-    .with("open", () => [t.stateOpen, GiPadlock] as const)
-    .with("waiting", () => [t.stateWaiting, GiSandsOfTime] as const)
-    .exhaustive();
+  match(state).with("earned", whenEarned).with("open", whenOpen).with("waiting", whenWaiting).exhaustive();
+
+interface PublishedScopeProps {
+  readonly badge: BadgeDefinition;
+  readonly isEarned: boolean;
+}
 
 /** How many of the badge's pages are published, while it is still to be earned and has pages to count. */
-function PublishedScope({ badge, isEarned }: { readonly badge: BadgeDefinition; readonly isEarned: boolean }) {
+function PublishedScope({ badge, isEarned }: PublishedScopeProps) {
   const { published, total } = badge.scope;
   const isCounting = !isEarned && total > 0;
   if (!isCounting) return null;
-  const scopeLine = `${published}/${total} ${t.publishedSuffix}`;
-  return <div className={s.scope()}>{scopeLine}</div>;
+  const scopeLine = `${published}/${total} ${copy.publishedSuffix}`;
+  return <div className={badgesGalleryStyles.scope()}>{scopeLine}</div>;
 }
 
 interface BadgeViewProps {
@@ -50,8 +56,8 @@ function BadgeMedia({ badge, isEarned, isVeiled }: BadgeViewProps) {
   const { image, fallbackImage, name, rarity } = badge;
   const state = badgeState(badge, isEarned);
   const [stateLabel, StateIcon] = stateLabelOf(state);
-  const imageAlt = isVeiled ? "" : `${t.imageAltPrefix} ${name}`;
-  const imageClassName = s.image({ state, hidden: isVeiled });
+  const imageAlt = isVeiled ? "" : `${copy.imageAltPrefix} ${name}`;
+  const imageClassName = badgesGalleryStyles.image({ state, hidden: isVeiled });
   // A badge whose own picture is not drawn yet borrows its category's picture.
   const handleMissingImage = ({ currentTarget }: React.SyntheticEvent<HTMLImageElement>) => {
     const isShowingFallback = currentTarget.src.endsWith(fallbackImage);
@@ -59,10 +65,10 @@ function BadgeMedia({ badge, isEarned, isVeiled }: BadgeViewProps) {
     currentTarget.src = fallbackImage;
   };
   return (
-    <div className={s.media()}>
+    <div className={badgesGalleryStyles.media()}>
       <img src={image} alt={imageAlt} loading={LAZY_LOADING} onError={handleMissingImage} className={imageClassName} />
-      <span className={s.rarity({ rarity: rarity.id })}>{rarity.name}</span>
-      <span className={s.state({ state })}>
+      <span className={badgesGalleryStyles.rarity({ rarity: rarity.id })}>{rarity.name}</span>
+      <span className={badgesGalleryStyles.state({ state })}>
         <StateIcon className={ICON_SIZES.sm} /> {stateLabel}
       </span>
     </div>
@@ -70,10 +76,10 @@ function BadgeMedia({ badge, isEarned, isVeiled }: BadgeViewProps) {
 }
 
 function BadgeBody({ badge, isEarned, isVeiled }: BadgeViewProps) {
-  const shownName = isVeiled ? t.hiddenName : badge.name;
-  const shownDescription = isVeiled ? t.hiddenDescription : badge.description;
+  const shownName = isVeiled ? copy.hiddenName : badge.name;
+  const shownDescription = isVeiled ? copy.hiddenDescription : badge.description;
   return (
-    <div className={s.body()}>
+    <div className={badgesGalleryStyles.body()}>
       <div>
         <div className={NAME_CLASS_NAME}>{shownName}</div>
         <p className={DESCRIPTION_CLASS_NAME}>{shownDescription}</p>
@@ -94,7 +100,7 @@ export function BadgeCard({ badge, earned: isEarned }: BadgeCardProps) {
   const isVeiled = badge.hidden && !isEarned;
   const viewProps = { badge, isEarned, isVeiled };
   return (
-    <div className={s.card({ state })}>
+    <div className={badgesGalleryStyles.card({ state })}>
       <BadgeMedia {...viewProps} />
       <BadgeBody {...viewProps} />
     </div>

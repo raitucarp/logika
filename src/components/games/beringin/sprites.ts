@@ -5,27 +5,30 @@ import type { TextSpriteOptions } from "../engine/text-sprite";
 /** Sprite and hit-volume helpers shared by the banyan's pieces. */
 
 /** A camera-facing label drawn over the scene (never hidden behind wood or leaves). */
-export function label(text: string, opts: TextSpriteOptions) {
-  const sprite = makeTextSprite(text, opts);
+export function label(text: string, options: TextSpriteOptions) {
+  const sprite = makeTextSprite(text, options);
   sprite.material.depthTest = false;
   sprite.renderOrder = 7;
   return sprite;
 }
 
+const disposeMaterial = (material: THREE.Material) => material.dispose();
+const disposeChild = (child: THREE.Object3D) => {
+  if (child instanceof THREE.Sprite) {
+    child.material.map?.dispose();
+    child.material.dispose();
+  }
+  if (child instanceof THREE.Mesh) {
+    child.geometry.dispose();
+    const materials: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
+    materials.forEach(disposeMaterial);
+  }
+};
+
 /** Remove an object and free what it owns (sprites, meshes). */
 export function dropObject(node: THREE.Object3D) {
   node.removeFromParent();
-  node.traverse((child) => {
-    if (child instanceof THREE.Sprite) {
-      child.material.map?.dispose();
-      child.material.dispose();
-    }
-    if (child instanceof THREE.Mesh) {
-      child.geometry.dispose();
-      const mats: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
-      mats.forEach((material) => material.dispose());
-    }
-  });
+  node.traverse(disposeChild);
 }
 
 /** Invisible but raycastable mesh (the picker skips only `visible = false`); ignored by the framer. */

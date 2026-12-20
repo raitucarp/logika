@@ -4,7 +4,7 @@ export interface RedBankRow {
 }
 
 /** Lab 3 · the riverbank in 3D: a supposed list Z₁, Z₂, … is fired row by row, Kak Ros records it, then the diagonal pattern plays. */
-export interface RedBankConfig {
+export interface RedBankConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -23,7 +23,7 @@ export interface RedBankConfig {
   /** Slot `{{k}}`: the plain name of row k on the 3D board, e.g. "Z{{k}}". */
   boardRowLabel: string;
   /** The plain name of the diagonal row on the 3D board. */
-  boardDiagLabel: string;
+  boardDiagonalLabel: string;
   /** Before anything is fired. */
   idleLine: string;
   /** Slots `{{k}}`, `{{name}}`, `{{pattern}}`: row k was fired and recorded. */

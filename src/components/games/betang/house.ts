@@ -25,21 +25,23 @@ interface DoorsLife {
  */
 
 export function createDoors(plan: Plan, palette: GamePalette, cache: LabelCache) {
-  const { dx, doors } = plan;
+  const { deltaX, doors } = plan;
   const reach = Math.ceil(doors / 2) + 3;
   const group = new THREE.Group();
   const kit = makeDoorKit(plan, palette);
-  const { mats, looks } = kit;
-  const slots: Slot[] = map(range(-reach, reach + 1), (index) => {
+  const { materials, looks } = kit;
+  const createSlot = (index: number) => {
     const slot = kit.makeSlot(index);
     group.add(slot.group);
     return slot;
-  });
+  };
+  const slots: Slot[] = map(range(-reach, reach + 1), createSlot);
 
   const life: DoorsLife = { scroll: 0, target: null, called: new Set<number>(), hot: null };
   const edge = (doors - 1) / 2;
   /** The hovered door's plaque grows a little. */
-  const grow = ({ tag, door }: Slot) => tag.userData.base && tag.scale.copy(baseScaleOf(tag)).multiplyScalar(door === life.hot ? 1.15 : 1);
+  const grow = ({ tag, door }: Slot) =>
+    tag.userData.base && tag.scale.copy(baseScaleOf(tag)).multiplyScalar(door === life.hot ? 1.15 : 1);
 
   const refresh = (slot: Slot) => {
     const { tag, panel, motif, lamp, hinge } = slot;
@@ -51,28 +53,29 @@ export function createDoors(plan: Plan, palette: GamePalette, cache: LabelCache)
       tag.userData.door = slot.door;
       slot.look = look;
     }
-    panel.material = isInvited ? mats.invited : mats.plain;
+    panel.material = isInvited ? materials.invited : materials.plain;
     motif.visible = isInvited;
     const isOpen = life.called.has(slot.door);
-    lamp.material = isOpen ? mats.lampOn : mats.lampOff;
+    lamp.material = isOpen ? materials.lampOn : materials.lampOff;
     hinge.userData.open = isOpen ? -1.25 : 0;
   };
 
   /** Puts every slot at its door for the current scroll. */
   const layout = () => {
     const base = Math.round(life.scroll);
-    slots.forEach((slot, index) => {
+    const placeDoorSlot = (slot: Slot, index: number) => {
       const { group, tag } = slot;
       const door = base + index - reach;
-      const x = (door - life.scroll) * dx;
+      const x = (door - life.scroll) * deltaX;
       group.position.x = x;
       if (door !== slot.door) {
         slot.door = door;
         refresh(slot);
       }
-      tag.material.opacity = clamp(1 - (Math.abs(x) / dx - edge) * 0.5, 0.15, 1);
+      tag.material.opacity = clamp(1 - (Math.abs(x) / deltaX - edge) * 0.5, 0.15, 1);
       grow(slot);
-    });
+    };
+    slots.forEach(placeDoorSlot);
   };
 
   layout();
@@ -81,9 +84,9 @@ export function createDoors(plan: Plan, palette: GamePalette, cache: LabelCache)
     group,
     slots,
     /** The door a picked slot shows. */
-    doorOf: (k: number) => slots[k + reach]?.door ?? null,
-    scrollTo: (s: number) => {
-      life.scroll = s;
+    doorOf: (slotOffset: number) => slots[slotOffset + reach]?.door ?? null,
+    scrollTo: (scrollPosition: number) => {
+      life.scroll = scrollPosition;
       layout();
     },
     scroll: () => life.scroll,
@@ -100,12 +103,15 @@ export function createDoors(plan: Plan, palette: GamePalette, cache: LabelCache)
       slots.forEach(refresh);
     },
     /** Site position of a door (at lamp height), if it is on a slot now. */
-    doorPos: (door: number) => new THREE.Vector3((door - life.scroll) * dx, HOUSE.floor + HOUSE.door * 0.8, 0.3),
-    tick: (deltaSeconds: number) =>
-      slots.forEach(({ hinge }) => {
+    doorPosition: (door: number) =>
+      new THREE.Vector3((door - life.scroll) * deltaX, HOUSE.floor + HOUSE.door * 0.8, 0.3),
+    tick: (deltaSeconds: number) => {
+      const swingDoorHinge = ({ hinge }: Slot) => {
         const want: number = hinge.userData.open ?? 0;
         hinge.rotation.y += (want - hinge.rotation.y) * (1 - Math.exp(-deltaSeconds * 9));
-      }),
+      };
+      return slots.forEach(swingDoorHinge);
+    },
     dispose: kit.dispose,
   };
 }

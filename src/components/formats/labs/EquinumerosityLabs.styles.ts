@@ -1,14 +1,14 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the equinumerosity labs (a Sasak begibung: dulang trays, plates and finger bowls on a pandan mat). */
-export const equ = {
+export const equinumerosity = {
   layout: cva("grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"),
   row: cva("flex flex-wrap items-center gap-2"),
   panel: cva("space-y-3"),
   note: cva("rounded-2xl bg-elevated p-4 text-sm leading-relaxed text-ink-soft"),
   texBox: cva("overflow-x-auto rounded-xl bg-elevated px-3 py-2 text-center text-xs sm:text-sm"),
   /** The pandan mat under the rows of diners and plates. */
-  mat: cva("overflow-x-auto rounded-2xl border-2 border-[#c9a46a] bg-[#f6ead2] p-2 dark:border-[#7a5a32] dark:bg-[#2b2117]"),
+  material: cva("overflow-x-auto rounded-2xl border-2 border-[#c9a46a] bg-[#f6ead2] p-2 dark:border-[#7a5a32] dark:bg-[#2b2117]"),
   svg: cva("block h-auto w-full min-w-[300px]"),
   /** A clickable member of a row (an SVG group). */
   node: cva("cursor-pointer outline-none transition-opacity [&:hover_.equ-ring]:opacity-100 [&:focus-visible_.equ-ring]:opacity-100"),

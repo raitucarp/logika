@@ -4,8 +4,10 @@ import type { Tree } from "./tree";
 /** Wording helpers: placeholders, knot names and short panel lines. */
 
 /** Fills `{key}` placeholders; unknown keys (and KaTeX groups) are left untouched. */
-export const fill = (template: string, vars: Record<string, string | number>) =>
-  template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
+export const fill = (template: string, variables: Record<string, string | number>) => {
+  const fillPlaceholder = (whole: string, key: string) => (key in variables ? String(variables[key]) : whole);
+  return template.replace(/\{(\w+)\}/g, fillPlaceholder);
+};
 
 export const nameOf = ({ label }: Tree, id: string | null | undefined) => (id ? (label[id] ?? id) : "");
 
@@ -20,20 +22,26 @@ export function shortNames(tree: Tree, honorifics: string): Record<string, strin
     const [first, ...rest] = name.split(" ");
     return rest.length && titles.includes(first) ? rest.join(" ") : name;
   };
-  const short = fromPairs(map(tree.ids, (id) => [id, cut(nameOf(tree, id))]));
+  const toShortNameEntry = (id: string): [string, string] => [id, cut(nameOf(tree, id))];
+  const short = fromPairs(map(tree.ids, toShortNameEntry));
   const counts = countBy(Object.values(short));
-  return mapValues(short, (s, id) => (counts[s] > 1 ? nameOf(tree, id) : s));
+  const createShortName = (shortName: string, id: string): string =>
+    counts[shortName] > 1 ? nameOf(tree, id) : shortName;
+  return mapValues(short, createShortName);
 }
 
-export const listOf = (tree: Tree, ids: string[], joiner: string) => join(map(ids, (id) => nameOf(tree, id)), joiner);
+export const listOf = (tree: Tree, ids: string[], joiner: string) => {
+  const nameOfId = (id: string) => nameOf(tree, id);
+  return join(map(ids, nameOfId), joiner);
+};
 
 /** Breaks a sentence into panel lines of at most `max` characters (words never split). */
-export const wrap = (text: string, max = 34): string[] =>
-  reduce(
-    text.split(" "),
-    (lines: string[], word) => {
-      const last = lines[lines.length - 1];
-      return last !== undefined && `${last} ${word}`.length <= max ? [...lines.slice(0, -1), `${last} ${word}`] : [...lines, word];
-    },
-    []
-  );
+export const wrap = (text: string, max = 34): string[] => {
+  const wrapWord = (lines: string[], word: string) => {
+    const last = lines[lines.length - 1];
+    return last !== undefined && `${last} ${word}`.length <= max
+      ? [...lines.slice(0, -1), `${last} ${word}`]
+      : [...lines, word];
+  };
+  return reduce(text.split(" "), wrapWord, []);
+};

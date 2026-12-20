@@ -9,7 +9,8 @@ import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { coverImage, heading, surface } from "@/components/ui/recipes";
 import type { ImagerySteps } from "./useImageryTimer";
-import { guidedImagery as s } from "./GuidedImageryFormat.styles";
+import { guidedImagery as guidedImageryStyles } from "./GuidedImageryFormat.styles";
+import { constant } from "lodash-es";
 
 const ui = formatsUi.guidedImagery;
 /** One step fades out before the next takes its place. */
@@ -23,8 +24,8 @@ const CLASS_NAMES = {
   body: "space-y-6 p-6 sm:p-10",
   cues: "grid grid-cols-1 gap-4 sm:grid-cols-2",
   cue: surface({ variant: "inset", radius: "2xl", padding: "sm", className: "text-xs leading-relaxed" }),
-  sensoryLabel: s.cueLabel({ tone: "gold" }),
-  anchorLabel: s.cueLabel({ tone: "primary" }),
+  sensoryLabel: guidedImageryStyles.cueLabel({ tone: "gold" }),
+  anchorLabel: guidedImageryStyles.cueLabel({ tone: "primary" }),
 } as const;
 
 type ImageryStepContent = ImagerySteps[number];
@@ -32,9 +33,9 @@ type ImageryStepContent = ImagerySteps[number];
 /** Pause while running, repeat once it has run out, otherwise start. */
 const timerLabelOf = (isRunning: boolean, secondsLeft: number) =>
   match({ isRunning, secondsLeft })
-    .with({ isRunning: true }, () => `${ui.timerPausePrefix}${secondsLeft}${ui.timerUnit})`)
-    .with({ secondsLeft: 0 }, () => ui.timerRepeatLabel)
-    .with({ secondsLeft: P.number }, () => `${ui.timerStartPrefix}${secondsLeft}${ui.timerUnit}`)
+    .with({ isRunning: true }, constant(`${ui.timerPausePrefix}${secondsLeft}${ui.timerUnit})`))
+    .with({ secondsLeft: 0 }, constant(ui.timerRepeatLabel))
+    .with({ secondsLeft: P.number }, constant(`${ui.timerStartPrefix}${secondsLeft}${ui.timerUnit}`))
     .exhaustive();
 
 interface StepSceneProps {
@@ -52,16 +53,16 @@ export function StepScene({ step, stepCount, fallbackImage, secondsLeft, isRunni
   const sceneImage = image || fallbackImage;
   const timerLabel = timerLabelOf(isRunning, secondsLeft);
   return (
-    <div className={s.media()}>
+    <div className={guidedImageryStyles.media()}>
       <img src={sceneImage} alt={title} className={CLASS_NAMES.image} />
-      <div className={s.overlay()}>
+      <div className={guidedImageryStyles.overlay()}>
         <div className={CLASS_NAMES.heading}>
-          <span className={s.stage()}>
+          <span className={guidedImageryStyles.stage()}>
             {ui.stagePrefix} {stepNumber} {ui.stageMiddle} {stepCount}
           </span>
           <h2 className={CLASS_NAMES.title}>{title}</h2>
         </div>
-        <button type={BUTTON_TYPE} onClick={onToggleTimer} className={s.timer()}>
+        <button type={BUTTON_TYPE} onClick={onToggleTimer} className={guidedImageryStyles.timer()}>
           <PiTimerDuotone className={CLASS_NAMES.timerIcon} />
           {timerLabel}
         </button>
@@ -93,7 +94,7 @@ interface StepWordsProps {
 export const StepWords = ({ step, children }: StepWordsProps) => (
   <AnimatePresence mode={PRESENCE_MODE}>
     <motion.div key={step.stepNumber} {...STEP_MOTION} className={CLASS_NAMES.body}>
-      <p className={s.prompt()}>
+      <p className={guidedImageryStyles.prompt()}>
         <RichMathText text={step.prompt} />
       </p>
       <div className={CLASS_NAMES.cues}>

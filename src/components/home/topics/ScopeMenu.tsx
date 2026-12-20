@@ -2,13 +2,13 @@
 
 import React, { useCallback, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { groupBy, toPairs } from "lodash-es";
+import { constant, groupBy, toPairs } from "lodash-es";
 import { match } from "ts-pattern";
 import { PiCaretDownBold, PiCheckBold } from "react-icons/pi";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { useDismissOnOutside } from "@/components/ui/useDismissOnOutside";
 import pagesCopy from "@/data/copy/pages.json";
-import { scopeMenu as s } from "./ScopeMenu.styles";
+import { scopeMenu as scopeMenuStyles } from "./ScopeMenu.styles";
 import type { TopicScope } from "./topicData";
 
 const { menuLabel, menuHeading, soonBadge } = pagesCopy.home.topics;
@@ -28,16 +28,28 @@ interface Props {
   readonly onPick: (key: string) => void;
 }
 
-/** A tick on the current chapter, a "soon" badge on one not yet published, nothing otherwise. */
-const ScopeMark = ({ isCurrent, isLive }: { readonly isCurrent: boolean; readonly isLive: boolean }) =>
-  match({ isCurrent, isLive })
-    .with({ isCurrent: true }, () => <PiCheckBold className={ICON_SIZES.sm} />)
-    .with({ isLive: false }, () => <span className={s.badge()}>{soonBadge}</span>)
-    .otherwise(() => null);
+const whenCurrent = () => <PiCheckBold className={ICON_SIZES.sm} />;
+const whenNotLive = () => <span className={scopeMenuStyles.badge()}>{soonBadge}</span>;
 
-function GroupHeading({ group }: { readonly group: string }) {
+interface ScopeMarkProps {
+  readonly isCurrent: boolean;
+  readonly isLive: boolean;
+}
+
+/** A tick on the current chapter, a "soon" badge on one not yet published, nothing otherwise. */
+const ScopeMark = ({ isCurrent, isLive }: ScopeMarkProps) =>
+  match({ isCurrent, isLive })
+    .with({ isCurrent: true }, whenCurrent)
+    .with({ isLive: false }, whenNotLive)
+    .otherwise(constant(null));
+
+interface GroupHeadingProps {
+  readonly group: string;
+}
+
+function GroupHeading({ group }: GroupHeadingProps) {
   if (!group) return null;
-  return <p className={s.group()}>{group}</p>;
+  return <p className={scopeMenuStyles.group()}>{group}</p>;
 }
 
 interface ScopeGroupProps {
@@ -48,7 +60,7 @@ interface ScopeGroupProps {
 }
 
 function ScopeGroup({ group, scopes, currentKey, pick }: ScopeGroupProps) {
-  const scopeItems = scopes.map(({ key, live: isLive, menuLabel: scopeLabel }) => {
+  const renderScopeItem = ({ key, live: isLive, menuLabel: scopeLabel }: TopicScope) => {
     const isCurrent = key === currentKey;
     const handlePick = () => pick(key);
     return (
@@ -58,13 +70,14 @@ function ScopeGroup({ group, scopes, currentKey, pick }: ScopeGroupProps) {
         role={MENU_ITEM_ROLE}
         aria-checked={isCurrent}
         onClick={handlePick}
-        className={s.item({ current: isCurrent, live: isLive })}
+        className={scopeMenuStyles.item({ current: isCurrent, live: isLive })}
       >
         <span>{scopeLabel}</span>
         <ScopeMark isCurrent={isCurrent} isLive={isLive} />
       </button>
     );
-  });
+  };
+  const scopeItems = scopes.map(renderScopeItem);
   return (
     <div>
       <GroupHeading group={group} />
@@ -86,12 +99,14 @@ const ScopeTrigger = ({ label, isOpen, onPress }: ScopeTriggerProps) => (
     aria-expanded={isOpen}
     aria-label={menuLabel}
     onClick={onPress}
-    className={s.trigger()}
+    className={scopeMenuStyles.trigger()}
   >
     {label}
     <PiCaretDownBold className={CARET_CLASS_NAME} />
   </button>
 );
+
+const toggleOpen = (wasOpen: boolean) => !wasOpen;
 
 /** The chapter picker inside the eyebrow: every chapter of every stage, in textbook order. */
 export function ScopeMenu({ scopes, current, onPick }: Props) {
@@ -104,20 +119,21 @@ export function ScopeMenu({ scopes, current, onPick }: Props) {
     onPick(key);
     close();
   };
-  const toggle = () => setOpen((wasOpen) => !wasOpen);
-  const scopeGroups = toPairs(groupBy(scopes, "group")).map(([group, groupScopes]) => (
+  const toggle = () => setOpen(toggleOpen);
+  const renderScopeGroup = ([group, groupScopes]: [string, TopicScope[]]) => (
     <ScopeGroup key={group} group={group} scopes={groupScopes} currentKey={current.key} pick={pick} />
-  ));
+  );
+  const scopeGroups = toPairs(groupBy(scopes, "group")).map(renderScopeGroup);
   // AnimatePresence animates the exit of its direct child, so the menu itself must come and go here.
   const menu = isOpen ? (
-    <motion.div role={MENU_ROLE} {...MENU_MOTION} className={s.menu()}>
-      <p className={s.heading()}>{menuHeading}</p>
-      <div className={s.list()}>{scopeGroups}</div>
+    <motion.div role={MENU_ROLE} {...MENU_MOTION} className={scopeMenuStyles.menu()}>
+      <p className={scopeMenuStyles.heading()}>{menuHeading}</p>
+      <div className={scopeMenuStyles.list()}>{scopeGroups}</div>
     </motion.div>
   ) : null;
 
   return (
-    <div ref={rootRef} className={s.root()}>
+    <div ref={rootRef} className={scopeMenuStyles.root()}>
       <ScopeTrigger label={current.label} isOpen={isOpen} onPress={toggle} />
       <AnimatePresence>{menu}</AnimatePresence>
     </div>

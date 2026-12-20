@@ -1,17 +1,22 @@
 import type * as THREE from "three";
 import { map, range } from "lodash-es";
-import type { IsoStage } from "../engine/types";
-import { islandBox, PORTRAIT_ASPECT, screenBox, unionBox, viewFor } from "./frame";
-import { FIRST_TEXT, type Look, readablePx, restyle, textFor } from "./look";
-import type { PathGeo } from "./path";
-import type { Shop } from "./shop";
+import type { IsometricStage } from "../engine/types";
+import { islandBox, PORTRAIT_ASPECT, screenBox, viewFor } from "./frame";
+import { unionBox } from "./frame-boxes";
+import { FIRST_TEXT, type Look, readablePixels, restyle, textFor } from "./look";
+import type { PathGeometry } from "./path";
+import type { Shop } from "./shop-types";
 import { planSigns } from "./signs";
-import type { Spec } from "./types";
+import type { Specification } from "./types";
 
-export interface FramerDeps {
-  readonly stage: IsoStage;
-  readonly spec: Spec;
-  readonly path: PathGeo;
+interface SettleViewInput {
+  perUnit: number;
+}
+
+export interface FramerDependencies {
+  readonly stage: IsometricStage;
+  readonly specification: Specification;
+  readonly path: PathGeometry;
   readonly shop: Shop;
   /** Shared with the views; updated in place on every layout. */
   readonly look: Look;
@@ -22,6 +27,8 @@ export interface FramerDeps {
 /** Passes that settle the text size (bigger text widens the frame a little). */
 const SETTLE = 3;
 
+const createTreeTop = (tree: THREE.Object3D) => screenBox([tree]).screenY1;
+
 /**
  * Keeps the layout in step with the canvas: call `fit()` every frame, it only
  * acts when the canvas size changes. Wide canvases keep the pier in front of
@@ -29,32 +36,34 @@ const SETTLE = 3;
  * camera frames the island and the shop between the HUD and the buttons, and
  * text grows until it reads at 12–16 CSS px (see `readablePx`).
  */
-export function createFramer({ stage, spec, path, shop, look, island: scenery }: FramerDeps) {
-  const seen = { w: 0, h: 0 };
+export function createFramer({ stage, specification, path, shop, look, island: scenery }: FramerDependencies) {
+  const seen = { width: 0, height: 0 };
   // Scenery may be cropped at the sides, but nothing may reach up behind the HUD.
-  const backdropTop = screenBox(scenery.backdrop).sy1;
-  const treeTops = map(scenery.trees, (tree) => screenBox([tree]).sy1);
+  const backdropTop = screenBox(scenery.backdrop).screenY1;
+  const treeTops = map(scenery.trees, createTreeTop);
 
-  const arrange = (isPortrait: boolean, k: number) => {
-    const signs = planSigns(spec, k);
-    Object.assign(look, { isPortrait, text: k, signY: signs.y });
-    restyle(stage.root, k);
-    const island = islandBox(spec, path, k, signs.boxes);
+  const arrange = (isPortrait: boolean, textScale: number) => {
+    const signs = planSigns(specification, textScale);
+    Object.assign(look, { isPortrait, text: textScale, signY: signs.y });
+    restyle(stage.root, textScale);
+    const island = islandBox(specification, path, textScale, signs.boxes);
     const box = unionBox([island, shop.layout(look, island)]);
-    const framed = { ...box, sy1: Math.max(box.sy1, backdropTop) };
-    scenery.trees.forEach((tree, index) => (tree.visible = treeTops[index] <= framed.sy1));
+    const framed = { ...box, screenY1: Math.max(box.screenY1, backdropTop) };
+    const setTreeVisible = (tree: THREE.Object3D, index: number) => (tree.visible = treeTops[index] <= framed.screenY1);
+    scenery.trees.forEach(setTreeVisible);
     return framed;
   };
 
   const fit = () => {
     const width = stage.canvas.clientWidth;
     const height = stage.canvas.clientHeight;
-    if (width === 0 || height === 0 || (width === seen.w && height === seen.h)) return;
-    Object.assign(seen, { w: width, h: height });
+    if (width === 0 || height === 0 || (width === seen.width && height === seen.height)) return;
+    Object.assign(seen, { width, height });
     const isPortrait = width / height < PORTRAIT_ASPECT;
-    const px = readablePx(width, height);
-    const viewAt = (k: number) => viewFor(arrange(isPortrait, k), width, height);
-    const view = range(SETTLE).reduce(({ perUnit }) => viewAt(textFor(perUnit, px)), viewAt(FIRST_TEXT));
+    const pixels = readablePixels(width, height);
+    const viewAt = (textScale: number) => viewFor(arrange(isPortrait, textScale), width, height);
+    const settleView = ({ perUnit }: SettleViewInput) => viewAt(textFor(perUnit, pixels));
+    const view = range(SETTLE).reduce(settleView, viewAt(FIRST_TEXT));
     stage.setView(view.center, view.half);
   };
   return { fit };

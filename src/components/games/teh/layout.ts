@@ -1,10 +1,10 @@
 import { map, max, range, uniq } from "lodash-es";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { applyView, isTall, viewFor } from "./frame";
-import { makePlan, MIN_SIZE, SIZE, type Dims, type Plan } from "./plan";
+import { makePlan, MIN_SIZE, SIZE, type Dimensions, type Plan } from "./plan";
 import { measure } from "./sprites";
-import { nextText, num, orderText } from "./text";
-import type { Labels, Spec } from "./types";
+import { nextText, number, orderText } from "./text";
+import type { Labels, Specification, Order } from "./types";
 
 /**
  * Picks the arrangement for the canvas (board beside or below the garden)
@@ -13,45 +13,70 @@ import type { Labels, Spec } from "./types";
  * canvas size changes.
  */
 
-const widest = (texts: string[], size: number) => max(map(uniq(texts), (text) => measure(text, size))) ?? 0;
+const widest = (texts: string[], size: number) => {
+  const measureText = (text: string) => measure(text, size);
+  return max(map(uniq(texts), measureText)) ?? 0;
+};
 
-function dimsOf(spec: Spec, labels: Labels): Dims {
+function dimensionsOf(specification: Specification, labels: Labels): Dimensions {
   const { axisLeaves, axisWater, ravineSign, boardTitle, boardDone } = labels;
-  const { orders } = spec;
-  const nums = map([...range(spec.window.a[0], spec.window.a[1] + 1), ...range(spec.window.b[0], spec.window.b[1] + 1)], num);
+  const { orders } = specification;
+  const numbers = map(
+    [
+      ...range(specification.window.leaves[0], specification.window.leaves[1] + 1),
+      ...range(specification.window.water[0], specification.window.water[1] + 1),
+    ],
+    number
+  );
+  const writeOrderText = (order: Order) => orderText(labels, order);
+  const writeNextText = (index: number) => nextText(labels, orders, index);
   return {
-    axisNum: widest(nums, SIZE.axis),
+    axisNumber: widest(numbers, SIZE.axis),
     leaves: widest([axisLeaves], SIZE.sign),
     water: widest([axisWater], SIZE.sign),
     ravine: widest([ravineSign], SIZE.sign),
     title: widest([boardTitle], SIZE.title),
-    order: widest([...map(orders, (order) => orderText(labels, order)), boardDone], SIZE.order),
-    next: widest(map(range(0, orders.length + 1), (index) => nextText(labels, orders, index)), SIZE.next),
+    order: widest([...map(orders, writeOrderText), boardDone], SIZE.order),
+    next: widest(map(range(0, orders.length + 1), writeNextText), SIZE.next),
   };
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(spec: Spec, dims: Dims, isTall: boolean, width: number, height: number, px: number): Plan {
-  const step = (k: number, left: number): Plan => {
-    const plan = makePlan(spec, dims, k, isTall);
+function settle(specification: Specification, dimensions: Dimensions, isTall: boolean, width: number, height: number, pixels: number): Plan {
+  const step = (textScale: number, left: number): Plan => {
+    const plan = makePlan(specification, dimensions, textScale, isTall);
     const ppu = viewFor(plan.box, width, height).ppu;
-    const need = (px * 1.5) / (MIN_SIZE * ppu);
-    return left <= 0 || need <= k ? plan : step(Math.max(k, need * 1.04), left - 1);
+    const need = (pixels * 1.5) / (MIN_SIZE * ppu);
+    return left <= 0 || need <= textScale ? plan : step(Math.max(textScale, need * 1.04), left - 1);
   };
   return step(1, 8);
 }
 
-export function createLayout(stage: IsoStage, spec: Spec, labels: Labels, place: (plan: Plan) => void) {
-  const seen = { w: 0, h: 0 };
-  const dims = dimsOf(spec, labels);
+type PlaceFunction = (plan: Plan) => void;
+
+export function createLayout(
+  stage: IsometricStage,
+  specification: Specification,
+  labels: Labels,
+  place: PlaceFunction
+) {
+  const seen = { width: 0, height: 0 };
+  const dimensions = dimensionsOf(specification, labels);
   const fit = () => {
-    const { clientWidth: w, clientHeight: h } = stage.canvas;
-    if (w <= 0 || h <= 0 || (Math.abs(w - seen.w) < 1 && Math.abs(h - seen.h) < 1)) return;
-    Object.assign(seen, { w, h });
-    const isCurrentlyTall = isTall(w, h);
-    const plan = settle(spec, dims, isCurrentlyTall, w, h, isCurrentlyTall && w < 500 ? 12 : 14);
+    const { clientWidth: width, clientHeight: height } = stage.canvas;
+    if (width <= 0 || height <= 0 || (Math.abs(width - seen.width) < 1 && Math.abs(height - seen.height) < 1)) return;
+    Object.assign(seen, { width, height });
+    const isCurrentlyTall = isTall(width, height);
+    const plan = settle(
+      specification,
+      dimensions,
+      isCurrentlyTall,
+      width,
+      height,
+      isCurrentlyTall && width < 500 ? 12 : 14
+    );
     place(plan);
-    applyView(stage, viewFor(plan.box, w, h), w, h);
+    applyView(stage, viewFor(plan.box, width, height), width, height);
   };
   return { fit };
 }

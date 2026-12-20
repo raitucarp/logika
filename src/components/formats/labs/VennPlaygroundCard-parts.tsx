@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import type { UnionsLabConfig } from "@/data/topic-schema";
+import type { UnionsLabConfiguration } from "@/data/topic-schema";
 import { surface } from "@/components/ui/recipes";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { LAB_LOOKS } from "./lab-looks";
@@ -30,54 +30,54 @@ export const VENN_PLAYGROUND_CARD = {
   card: { className: surface({ padding: "lg", className: "space-y-6" }) },
   picture: { className: surface({ variant: "canvas", radius: "2xl", padding: "sm" }) },
   drawing: { viewBox: "0 0 560 220", className: "h-auto max-h-56 w-full" },
-  circleA: { cy: "110", r: "88", fill: "rgba(240,100,73,0.18)", stroke: "#F06449", strokeWidth: "2.5" },
-  circleB: { cy: "110", r: "88", fill: "rgba(15,118,110,0.18)", stroke: "#0f766e", strokeWidth: "2.5" },
-  onlyInAName: { y: "46", className: "fill-[#b43a29] dark:fill-[#f06449]", fontSize: "14", fontWeight: "bold" },
-  onlyInBName: { y: "46", className: "fill-[#0f766e] dark:fill-[#2dd4bf]", fontSize: "14", fontWeight: "bold" },
-  onlyInAItems: { x: "175", y: "116", textAnchor: "middle", fill: "currentColor", fontSize: "18", fontWeight: "bold" },
-  onlyInBItems: { x: "385", y: "116", textAnchor: "middle", fill: "currentColor", fontSize: "18", fontWeight: "bold" },
+  firstCircle: { cy: "110", r: "88", fill: "rgba(240,100,73,0.18)", stroke: "#F06449", strokeWidth: "2.5" },
+  secondCircle: { cy: "110", r: "88", fill: "rgba(15,118,110,0.18)", stroke: "#0f766e", strokeWidth: "2.5" },
+  onlyInFirstName: { y: "46", className: "fill-[#b43a29] dark:fill-[#f06449]", fontSize: "14", fontWeight: "bold" },
+  onlyInSecondName: { y: "46", className: "fill-[#0f766e] dark:fill-[#2dd4bf]", fontSize: "14", fontWeight: "bold" },
+  onlyInFirstItems: { x: "175", y: "116", textAnchor: "middle", fill: "currentColor", fontSize: "18", fontWeight: "bold" },
+  onlyInSecondItems: { x: "385", y: "116", textAnchor: "middle", fill: "currentColor", fontSize: "18", fontWeight: "bold" },
   resultGrid: { className: "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" },
 } as const;
 
 interface VennPictureProps {
   readonly isDisjoint: boolean;
-  readonly diffAB: string[];
-  readonly interAB: string[];
-  readonly diffBA: string[];
+  readonly differenceFirstSecond: string[];
+  readonly intersection: string[];
+  readonly differenceSecondFirst: string[];
 }
 
 /** The two circles, with each member in its region. */
-export function VennPicture({ isDisjoint, diffAB, interAB, diffBA }: VennPictureProps) {
-  const circleAX = isDisjoint ? 175 : 215;
-  const circleBX = isDisjoint ? 385 : 345;
-  const labelAX = isDisjoint ? 115 : 150;
-  const labelBX = isDisjoint ? 405 : 375;
+export function VennPicture({ isDisjoint, differenceFirstSecond, intersection, differenceSecondFirst }: VennPictureProps) {
+  const circleAxis = isDisjoint ? 175 : 215;
+  const circleBoxX = isDisjoint ? 385 : 345;
+  const labelAxis = isDisjoint ? 115 : 150;
+  const labelBoxX = isDisjoint ? 405 : 375;
   const overlapLabel = !isDisjoint ? <text {...VENN_PLAYGROUND_CARD.overlapName}>A ∩ B</text> : null;
-  const onlyInAText = diffAB.length ? diffAB.join(", ") : "—";
-  const overlapMembers = !isDisjoint ? <text {...VENN_PLAYGROUND_CARD.overlapItems}>{interAB.join(", ")}</text> : null;
-  const onlyInBText = diffBA.length ? diffBA.join(", ") : "—";
+  const onlyInFirstText = differenceFirstSecond.length ? differenceFirstSecond.join(", ") : "—";
+  const overlapMembers = !isDisjoint ? <text {...VENN_PLAYGROUND_CARD.overlapItems}>{intersection.join(", ")}</text> : null;
+  const onlyInSecondText = differenceSecondFirst.length ? differenceSecondFirst.join(", ") : "—";
   return (
     <div {...VENN_PLAYGROUND_CARD.picture}>
       <svg {...VENN_PLAYGROUND_CARD.drawing}>
-        <circle cx={circleAX} {...VENN_PLAYGROUND_CARD.circleA} />
-        <circle cx={circleBX} {...VENN_PLAYGROUND_CARD.circleB} />
-        <text x={labelAX} {...VENN_PLAYGROUND_CARD.onlyInAName}>
+        <circle cx={circleAxis} {...VENN_PLAYGROUND_CARD.firstCircle} />
+        <circle cx={circleBoxX} {...VENN_PLAYGROUND_CARD.secondCircle} />
+        <text x={labelAxis} {...VENN_PLAYGROUND_CARD.onlyInFirstName}>
           A \ B
         </text>
-        <text x={labelBX} {...VENN_PLAYGROUND_CARD.onlyInBName}>
+        <text x={labelBoxX} {...VENN_PLAYGROUND_CARD.onlyInSecondName}>
           B \ A
         </text>
         {overlapLabel}
-        <text {...VENN_PLAYGROUND_CARD.onlyInAItems}>{onlyInAText}</text>
+        <text {...VENN_PLAYGROUND_CARD.onlyInFirstItems}>{onlyInFirstText}</text>
         {overlapMembers}
-        <text {...VENN_PLAYGROUND_CARD.onlyInBItems}>{onlyInBText}</text>
+        <text {...VENN_PLAYGROUND_CARD.onlyInSecondItems}>{onlyInSecondText}</text>
       </svg>
     </div>
   );
 }
 
 interface SetPickerProps {
-  readonly config: UnionsLabConfig;
+  readonly configuration: UnionsLabConfiguration;
   readonly list: string[];
   readonly toggleIn: (setter: React.Dispatch<React.SetStateAction<string[]>>, item: string) => void;
   readonly set: React.Dispatch<React.SetStateAction<string[]>>;
@@ -86,8 +86,8 @@ interface SetPickerProps {
 }
 
 /** One of the two sets, its members to switch on and off. */
-export function SetPicker({ config, list, toggleIn, set, axis, label }: SetPickerProps) {
-  const memberToggles = config.universe.map((item) => {
+export function SetPicker({ configuration, list, toggleIn, set, axis, label }: SetPickerProps) {
+  const renderMemberToggle = (item: string) => {
     const isOn = list.includes(item);
     const toggleItem = () => toggleIn(set, item);
     const itemButtonClassName = lab.memberToggle({ active: isOn, shape: "mono", fill: axis });
@@ -96,7 +96,8 @@ export function SetPicker({ config, list, toggleIn, set, axis, label }: SetPicke
         {item}
       </button>
     );
-  });
+  };
+  const memberToggles = configuration.universe.map(renderMemberToggle);
   return (
     <div {...VENN_PLAYGROUND_CARD.memberBox}>
       <div className={lab.setLabel({ set: axis })}>{label}</div>

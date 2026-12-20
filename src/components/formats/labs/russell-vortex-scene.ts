@@ -1,15 +1,16 @@
 import * as THREE from "three";
-import { flatMap, forEach, times } from "lodash-es";
+import { constant, forEach, times } from "lodash-es";
 import { match } from "ts-pattern";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { makeLabelSprite } from "./three-label";
 import { addAll } from "@/lib/three-add";
+import { addEchoes } from "./russell-vortex-scene-helpers";
 
 export type VortexMode = "idle" | "in" | "out" | "flip";
 
 export interface VortexRig {
   readonly orb: THREE.Mesh;
-  readonly ringMat: THREE.MeshStandardMaterial;
+  readonly ringMaterial: THREE.MeshStandardMaterial;
   readonly swirl: THREE.Group;
 }
 
@@ -21,80 +22,66 @@ const CORAL = new THREE.Color(0xd9543a);
 const GOLD = new THREE.Color(0xb98a2c);
 
 function addMirrors(root: THREE.Group) {
-  const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0xd6e2ee, metalness: 0.92, roughness: 0.04, transparent: true, opacity: 0.32, side: THREE.DoubleSide,
+  const glassMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xd6e2ee,
+    metalness: 0.92,
+    roughness: 0.04,
+    transparent: true,
+    opacity: 0.32,
+    side: THREE.DoubleSide,
   });
-  const frameMat = new THREE.LineBasicMaterial({ color: 0xe6be5c });
-  const panelGeo = new THREE.BoxGeometry(0.04, 3.1, 2.5);
-  forEach([-1, 1], (side) => {
-    const glass = new THREE.Mesh(panelGeo, glassMat);
+  const frameMaterial = new THREE.LineBasicMaterial({ color: 0xe6be5c });
+  const panelGeometry = new THREE.BoxGeometry(0.04, 3.1, 2.5);
+  const addMirror = (side: number) => {
+    const glass = new THREE.Mesh(panelGeometry, glassMaterial);
     glass.position.set(side * 3.0, 0, 0);
-    const frame = new THREE.LineSegments(new THREE.EdgesGeometry(panelGeo), frameMat);
+    const frame = new THREE.LineSegments(new THREE.EdgesGeometry(panelGeometry), frameMaterial);
     frame.position.copy(glass.position);
     root.add(glass, frame);
-  });
-}
-
-function addEchoes(root: THREE.Group, ringGeo: THREE.TorusGeometry) {
-  const echoes = flatMap([-1, 1], (side) =>
-    times(6, (i) => {
-      const mesh = new THREE.Mesh(
-        ringGeo,
-        new THREE.MeshStandardMaterial({
-          color: 0xe6be5c, emissive: 0x6b4a10, metalness: 0.7, roughness: 0.25,
-          transparent: true, opacity: 0.62 * Math.pow(0.7, i),
-        })
-      );
-      mesh.position.set(side * (3.45 + i * 0.4 - i * i * 0.025), 0, -i * 0.05);
-      mesh.rotation.y = side * 0.9;
-      mesh.scale.setScalar(0.78 * Math.pow(0.8, i));
-      return mesh;
-    })
-  );
-  addAll(root, ...echoes);
+  };
+  forEach([-1, 1], addMirror);
 }
 
 function buildSwirl() {
   const swirl = new THREE.Group();
   swirl.position.set(0, 0, -1.45);
-  const tileGeo = new THREE.PlaneGeometry(0.13, 0.13);
-  const mats = [
+  const tileGeometry = new THREE.PlaneGeometry(0.13, 0.13);
+  const materials = [
     new THREE.MeshStandardMaterial({ color: 0x49b6c6, metalness: 0.85, roughness: 0.18, side: THREE.DoubleSide }),
     new THREE.MeshStandardMaterial({ color: 0xf06449, metalness: 0.85, roughness: 0.18, side: THREE.DoubleSide }),
   ];
-  addAll(swirl, 
-    ...times(96, (i) => {
-      const arm = i % 2;
-      const k = Math.floor(i / 2);
-      const angle = k * 0.34 + arm * Math.PI;
-      const radius = 0.3 + k * 0.05;
-      const tile = new THREE.Mesh(tileGeo, mats[arm]);
-      tile.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, -k * 0.012);
-      tile.rotation.z = angle;
-      tile.scale.setScalar(0.6 + k * 0.03);
-      return tile;
-    })
-  );
+  const createTile = (index: number) => {
+    const arm = index % 2;
+    const armStep = Math.floor(index / 2);
+    const angle = armStep * 0.34 + arm * Math.PI;
+    const radius = 0.3 + armStep * 0.05;
+    const tile = new THREE.Mesh(tileGeometry, materials[arm]);
+    tile.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, -armStep * 0.012);
+    tile.rotation.z = angle;
+    tile.scale.setScalar(0.6 + armStep * 0.03);
+    return tile;
+  };
+  addAll(swirl, ...times(96, createTile));
   return swirl;
 }
 
 /** Builds the mirror-vortex stage; returns the moving rig plus a cleanup. */
 export function buildVortexScene(scene: THREE.Scene, root: THREE.Group, renderer: THREE.WebGLRenderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTex;
+  const environmentTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = environmentTex;
   scene.add(new THREE.AmbientLight(0xffffff, 0.45));
   const key = new THREE.DirectionalLight(0xfff1dc, 1.4);
   key.position.set(3, 5, 6);
   scene.add(key);
 
-  const ringGeo = new THREE.TorusGeometry(1.05, 0.075, 20, 72);
-  const ringMat = new THREE.MeshStandardMaterial({
+  const ringGeometry = new THREE.TorusGeometry(1.05, 0.075, 20, 72);
+  const ringMaterial = new THREE.MeshStandardMaterial({
     color: 0xe6be5c, emissive: GOLD, emissiveIntensity: 0.45, metalness: 0.8, roughness: 0.2,
   });
-  root.add(new THREE.Mesh(ringGeo, ringMat));
+  root.add(new THREE.Mesh(ringGeometry, ringMaterial));
   addMirrors(root);
-  addEchoes(root, ringGeo);
+  addEchoes(root, ringGeometry);
   const swirl = buildSwirl();
   root.add(swirl);
 
@@ -109,9 +96,9 @@ export function buildVortexScene(scene: THREE.Scene, root: THREE.Group, renderer
   orb.position.copy(UNDECIDED);
   root.add(orb);
 
-  const rig: VortexRig = { orb, ringMat, swirl };
+  const rig: VortexRig = { orb, ringMaterial, swirl };
   const dispose = () => {
-    envTex.dispose();
+    environmentTex.dispose();
     pmrem.dispose();
   };
   return { rig, dispose };
@@ -120,20 +107,22 @@ export function buildVortexScene(scene: THREE.Scene, root: THREE.Group, renderer
 /** Per-frame motion: the orb seeks its side of the ring; in "flip" it never settles. */
 export function stepVortex(rig: VortexRig, mode: VortexMode, elapsed: number) {
   const isFlippedInside = Math.sin(elapsed * 3.1) > 0;
+  const whenFlippingSide = () => (isFlippedInside ? INSIDE : OUTSIDE);
   const target = match(mode)
-    .with("in", () => INSIDE)
-    .with("out", () => OUTSIDE)
-    .with("idle", () => UNDECIDED)
-    .with("flip", () => (isFlippedInside ? INSIDE : OUTSIDE))
+    .with("in", constant(INSIDE))
+    .with("out", constant(OUTSIDE))
+    .with("idle", constant(UNDECIDED))
+    .with("flip", whenFlippingSide)
     .exhaustive();
+  const whenFlippingColor = () => (isFlippedInside ? TEAL : CORAL);
   const tint = match(mode)
-    .with("in", () => TEAL)
-    .with("out", () => CORAL)
-    .with("idle", () => GOLD)
-    .with("flip", () => (isFlippedInside ? TEAL : CORAL))
+    .with("in", constant(TEAL))
+    .with("out", constant(CORAL))
+    .with("idle", constant(GOLD))
+    .with("flip", whenFlippingColor)
     .exhaustive();
   const bob = Math.sin(elapsed * 2.2) * 0.05;
   rig.orb.position.lerp(new THREE.Vector3(target.x, target.y + bob, target.z), mode === "flip" ? 0.2 : 0.09);
-  rig.ringMat.emissive.lerp(tint, 0.12);
+  rig.ringMaterial.emissive.lerp(tint, 0.12);
   rig.swirl.rotation.z -= mode === "flip" ? 0.045 : 0.005;
 }

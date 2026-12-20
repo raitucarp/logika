@@ -21,8 +21,8 @@ const part = (geometry: THREE.BufferGeometry, color: string, y: number, halftone
 };
 
 /** Shirt colour of a clan (the clan number is always written too, so colour is never the only cue). */
-export const clanColor = (palette: GamePalette, n: number) =>
-  [palette.soga, palette.nila, palette.gold, palette.sage, palette.clay, palette.inkSoft][n % 6] ?? palette.ink;
+export const clanColor = (palette: GamePalette, clanNumber: number) =>
+  [palette.soga, palette.nila, palette.gold, palette.sage, palette.clay, palette.inkSoft][clanNumber % 6] ?? palette.ink;
 
 export function makeUmar(palette: GamePalette) {
   const { ink, paper } = palette;
@@ -76,7 +76,7 @@ export function makeRower(color: string) {
   paddle.add(shaft, blade);
   paddle.position.set(0, 0.42, 0.46);
   group.add(torso, head, paddle);
-  const tint = (c: string) => torso.material.color.set(c);
+  const tint = (newColor: string) => torso.material.color.set(newColor);
   const stroke = (phase: number) => {
     paddle.rotation.z = Math.sin(phase) * 0.6;
     torso.rotation.z = Math.sin(phase) * 0.1;

@@ -19,15 +19,22 @@ interface CutLevelChipsProps {
 
 /** A row of level chips under a small caption; several may be active at once. */
 export function CutLevelChips({ label, levels, active, onPick }: CutLevelChipsProps) {
-  const levelButtons = map(levels, ({ id, label }) => {
+  const renderLevelButton = ({ id, label }: CutLevel) => {
     const pickLevel = () => onPick(id);
     const levelButtonClassName = lab.toggle({ active: includes(active, id), outlined: true });
     return (
-      <button key={id} type={BUTTON_TYPE} aria-pressed={includes(active, id)} onClick={pickLevel} className={levelButtonClassName}>
+      <button
+        key={id}
+        type={BUTTON_TYPE}
+        aria-pressed={includes(active, id)}
+        onClick={pickLevel}
+        className={levelButtonClassName}
+      >
         <RichMathText text={label} />
       </button>
     );
-  });
+  };
+  const levelButtons = map(levels, renderLevelButton);
   return (
     <LabelledRow className={LAB_STACKS.regular} label={label} labelClassName={LAB_LOOKS.smallCapsLabel}>
       <div className={cut.row()}>{levelButtons}</div>

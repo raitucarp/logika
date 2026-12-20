@@ -1,11 +1,19 @@
 import * as THREE from "three";
 import { flatMap, forEach, map, max, reduce } from "lodash-es";
-import { allTiles } from "./rules";
-import { boxOf, fromScreen, screenPoints, spriteRect, type ScreenBox } from "./frame";
+import { allTiles } from "./board-tiles";
+import { boxOf, fromScreen, type ScreenBox } from "./frame";
+import { screenPoints, spriteRectangle } from "./frame-points";
 import { placeRow, rowWidth, type PanelRow } from "./legend";
 import { BANK_TOP } from "./terrain";
 import type { SceneHandles } from "./scene";
-import type { Spec } from "./types";
+import type { Specification, SourceSpecification } from "./types";
+import type { Shrine } from "./shrine";
+import type { Tile } from "./board-tiles";
+
+interface CreatePlotInput {
+  group: THREE.Group;
+  badge: THREE.Sprite;
+}
 
 /**
  * Arranges one level for the canvas at hand. The terraces and the tray stay
@@ -23,24 +31,31 @@ const HELD_TAG = 0.46 + 1.0;
 const TRAY_TAG = 1.0;
 
 /** Greedy lines of rows no wider than `width` (a lone row may be wider). */
-const lines = (rows: PanelRow[], width: number, gap: number) =>
-  reduce(
-    rows,
-    (acc: PanelRow[][], row) => {
-      const last = acc[acc.length - 1];
-      const used = last ? reduce(last, (width, r) => width + rowWidth(r) + gap, 0) : Infinity;
-      return last && used + rowWidth(row) <= width ? [...acc.slice(0, -1), [...last, row]] : [...acc, [row]];
-    },
-    []
-  );
+const lines = (rows: PanelRow[], width: number, gap: number) => {
+  const appendRowToLines = (accumulator: PanelRow[][], row: PanelRow) => {
+    const last = accumulator[accumulator.length - 1];
+    const accumulateRowWidth = (width: number, row: PanelRow) => width + rowWidth(row) + gap;
+    const used = last ? reduce(last, accumulateRowWidth, 0) : Infinity;
+    return last && used + rowWidth(row) <= width
+      ? [...accumulator.slice(0, -1), [...last, row]]
+      : [...accumulator, [row]];
+  };
+  return reduce(rows, appendRowToLines, []);
+};
 
-export function createLayout(spec: Spec, scene: SceneHandles) {
+const wrapSignRow = (sign: THREE.Sprite) => [sign];
+const rememberHome = (node: THREE.Object3D) =>
+  [node, { scale: node.scale.clone(), position: node.position.clone() }] as const;
+const readX = ({ tag }: Shrine) => tag.scale.x;
+const createPlot = ({ group, badge }: CreatePlotInput) => [group, badge];
+
+export function createLayout(specification: Specification, scene: SceneHandles) {
   const { terrain, crops, shrines, button, signs, legend, waiting, traySlot, pedestals } = scene;
   const onBoard = [...map([...shrines.values()], "tag"), ...map([...crops.values()], "badge")];
   const inPanel = [button.tag, ...signs, ...flatMap(legend.rows)];
-  const rows: PanelRow[] = [...legend.rows, ...map(signs, (sign) => [sign])];
+  const rows: PanelRow[] = [...legend.rows, ...map(signs, wrapSignRow)];
   const movable: THREE.Object3D[] = [...onBoard, ...inPanel, button.group];
-  const homes = new Map(map(movable, (node) => [node, { scale: node.scale.clone(), position: node.position.clone() }] as const));
+  const homes = new Map(map(movable, rememberHome));
   const restore = (node: THREE.Object3D, height?: number) => {
     const { scale, position, userData } = node;
     const home = homes.get(node);
@@ -52,10 +67,14 @@ export function createLayout(spec: Spec, scene: SceneHandles) {
 
   /** Terraces, plots, tray and every spot a spring name can take (lifted over any tile included). */
   const boardBox = (text: number) => {
-    const tagW = max(map([...shrines.values()], ({ tag }) => tag.scale.x)) ?? 0;
-    const held = flatMap(allTiles(spec), (tile) => spriteRect(new THREE.Vector3(tile[0], terrain.topY(tile) + HELD_TAG, tile[1]), tagW, text));
-    const tray = flatMap(waiting, ({ id }) => spriteRect(traySlot(id).add(new THREE.Vector3(0, TRAY_TAG, 0)), tagW, text));
-    const plots = flatMap([...crops.values()], ({ group, badge }) => [group, badge]);
+    const tagWidth = max(map([...shrines.values()], readX)) ?? 0;
+    const measureHeldTag = (tile: Tile) =>
+      spriteRectangle(new THREE.Vector3(tile[0], terrain.topY(tile) + HELD_TAG, tile[1]), tagWidth, text);
+    const held = flatMap(allTiles(specification), measureHeldTag);
+    const measureTrayTag = ({ id }: SourceSpecification) =>
+      spriteRectangle(traySlot(id).add(new THREE.Vector3(0, TRAY_TAG, 0)), tagWidth, text);
+    const tray = flatMap(waiting, measureTrayTag);
+    const plots = flatMap([...crops.values()], createPlot);
     return boxOf([...screenPoints([...terrain.tiles, ...plots, ...pedestals]), ...held, ...tray]);
   };
 
@@ -67,42 +86,47 @@ export function createLayout(spec: Spec, scene: SceneHandles) {
     const gap = text * 0.3;
     const pitch = text * 1.25;
     const kentongan = boxOf(screenPoints([button.group]));
-    const side = kentongan.sx1 - kentongan.sx0 + gap;
+    const side = kentongan.screenX1 - kentongan.screenX0 + gap;
     const isBeside = (max(map(rows, rowWidth)) ?? 0) <= width - side;
     const grid = lines(rows, isBeside ? width - side : width, gap);
-    forEach(grid, (line, index) =>
-      reduce(
-        line,
-        (sx, row) => {
-          placeRow(row, sx, top - index * pitch, BANK_TOP);
-          return sx + rowWidth(row) + gap;
-        },
-        left
-      )
-    );
+    const placeLine = (line: PanelRow[], index: number) => {
+      const placeNextRow = (total: number, row: PanelRow) => {
+        placeRow(row, total, top - index * pitch, BANK_TOP);
+        return total + rowWidth(row) + gap;
+      };
+      return reduce(line, placeNextRow, left);
+    };
+    forEach(grid, placeLine);
     const rowsBottom = top - grid.length * pitch + (pitch - text);
     const buttonTop = isBeside ? top : rowsBottom - (pitch - text);
-    const buttonLeft = isBeside ? left + width - (kentongan.sx1 - kentongan.sx0) : left;
-    button.group.position.add(fromScreen(buttonLeft - kentongan.sx0, buttonTop - kentongan.sy1, 0));
+    const buttonLeft = isBeside ? left + width - (kentongan.screenX1 - kentongan.screenX0) : left;
+    button.group.position.add(fromScreen(buttonLeft - kentongan.screenX0, buttonTop - kentongan.screenY1, 0));
     const placed = boxOf(screenPoints([button.group, ...flatMap(rows)]));
-    return { sx0: left, sx1: Math.max(left + width, placed.sx1), sy0: placed.sy0, sy1: top };
+    return {
+      screenX0: left,
+      screenX1: Math.max(left + width, placed.screenX1),
+      screenY0: placed.screenY0,
+      screenY1: top,
+    };
   };
 
   /** Sizes the text (world units), arranges everything, and returns the box the camera should frame. */
   const apply = (isWide: boolean, text: number): ScreenBox => {
-    forEach(onBoard, (sprite) => restore(sprite, Math.min(text, WORLD_CAP)));
-    forEach(inPanel, (sprite) => restore(sprite, text));
+    const scaleBoardSprite = (sprite: THREE.Sprite) => restore(sprite, Math.min(text, WORLD_CAP));
+    forEach(onBoard, scaleBoardSprite);
+    const scalePanelSprite = (sprite: THREE.Sprite) => restore(sprite, text);
+    forEach(inPanel, scalePanelSprite);
     restore(button.group);
     const board = boardBox(Math.min(text, WORLD_CAP));
     const widest = max(map(rows, rowWidth)) ?? 0;
     const panel = isWide
-      ? hang(board.sx1 + PANEL_GAP, board.sy1, widest, text)
-      : hang(board.sx0, board.sy0 - PANEL_GAP, board.sx1 - board.sx0, text);
+      ? hang(board.screenX1 + PANEL_GAP, board.screenY1, widest, text)
+      : hang(board.screenX0, board.screenY0 - PANEL_GAP, board.screenX1 - board.screenX0, text);
     return boxOf([
-      { sx: board.sx0, sy: board.sy0 },
-      { sx: board.sx1, sy: board.sy1 },
-      { sx: panel.sx0, sy: panel.sy0 },
-      { sx: panel.sx1, sy: panel.sy1 },
+      { screenX: board.screenX0, screenY: board.screenY0 },
+      { screenX: board.screenX1, screenY: board.screenY1 },
+      { screenX: panel.screenX0, screenY: panel.screenY0 },
+      { screenX: panel.screenX1, screenY: panel.screenY1 },
     ]);
   };
 

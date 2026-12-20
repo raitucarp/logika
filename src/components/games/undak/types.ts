@@ -6,10 +6,10 @@
 export type { Labels } from "./labels";
 
 /** How an elder's rule slip compares two stones: strictly below (<) or not above (≤). */
-export type Rel = "<" | "≤";
+export type OtherRelation = "<" | "≤";
 
 /** One slip on the lontar: `[x, rel, y]`, e.g. `["a", "<", "b"]`. */
-export type RuleSpec = [string, Rel, string];
+export type RuleSpecification = [string, OtherRelation, string];
 
 /** Where the order between the stones comes from. */
 export const RELATIONS = ["list", "cards", "subset", "divides", "length", "prefix"] as const;
@@ -19,7 +19,7 @@ export type Relation = (typeof RELATIONS)[number];
 export const KINDS = ["preorder", "partial", "linear", "strict", "strictLinear"] as const;
 export type Kind = (typeof KINDS)[number];
 
-export interface StoneSpec {
+export interface StoneSpecification {
   /** Short unique key (also the default in-world label). */
   readonly id: string;
   /** In-world label (Unicode), e.g. "{a,b}", "12", "01", "Λ". */
@@ -30,14 +30,14 @@ export interface StoneSpec {
   readonly card?: string[];
 }
 
-export interface RoundSpec {
+export interface RoundSpecification {
   /** Elder who brings the round. */
   readonly elder: string;
   readonly kind: Kind;
   readonly relation: Relation;
-  readonly stones: StoneSpec[];
+  readonly stones: StoneSpecification[];
   /** Explicit slips (relation "list"). */
-  readonly rules?: RuleSpec[];
+  readonly rules?: RuleSpecification[];
   /** Lontar lines for computed relations (Unicode), with their hover note. */
   readonly law?: string[];
   readonly lawNote?: string;
@@ -57,8 +57,8 @@ export interface RoundSpec {
   readonly hint?: string;
 }
 
-export interface Spec {
-  readonly rounds: RoundSpec[];
+export interface Specification {
+  readonly rounds: RoundSpecification[];
   /** Elders' blessings: every refused stone, wrong slip or wrong gong costs one. */
   readonly blessings: number;
   /** Show which terraces accept the stone in hand and how placed stones compare with it. */

@@ -2,8 +2,9 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { BackAndForthScene, ChainsScene, LoopsScene } from "./prop-scenes";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { BackAndForthScene, ChainsScene } from "./prop-scenes";
+import { LoopsScene } from "./prop-loops-scene";
 
 const PALETTE: StagePalette = { background: "#0d1520", badge: "#49B6C6", tag: "#EBC163", tagBorder: "rgba(235,193,99,0.3)" };
 const ACTS = [LoopsScene, BackAndForthScene, ChainsScene] as const;
@@ -13,5 +14,5 @@ const ACTS = [LoopsScene, BackAndForthScene, ChainsScene] as const;
  * return arrows (symmetric vs. anti-symmetric) → chains and links (transitive, connected).
  */
 export function PropertiesComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

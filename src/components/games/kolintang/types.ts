@@ -51,7 +51,7 @@ export interface BalikStep extends StepBase {
 /** Rio names card k: which position surely tells the counter-card apart from it? */
 export interface TanyaStep extends StepBase {
   readonly kind: "tanya";
-  readonly k: number;
+  readonly cardNumber: number;
   /** Rio shows card k (far below the window) whose visible beginning copies the counter-card. */
   readonly bluff?: boolean;
 }
@@ -59,8 +59,8 @@ export interface TanyaStep extends StepBase {
 /** Rio names a far card k and its diagonal value d: what must the counter-card hold at k? */
 export interface NilaiStep extends StepBase {
   readonly kind: "nilai";
-  readonly k: number;
-  readonly d: number;
+  readonly cardNumber: number;
+  readonly diagonalValue: number;
 }
 
 /** Rio slips the finished counter-card into his book at position `at`; the duel restarts. */
@@ -71,7 +71,7 @@ export interface TambahStep extends StepBase {
 
 export type Step = SusunStep | BalikStep | TanyaStep | NilaiStep | TambahStep;
 
-export interface Spec {
+export interface Specification {
   readonly book: Book;
   /** Oma Tine's patience: every mistake costs one; the level is lost at zero. */
   readonly patience: number;

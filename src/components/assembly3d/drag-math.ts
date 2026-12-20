@@ -1,50 +1,50 @@
 import * as THREE from "three";
 import { find, map } from "lodash-es";
-import type { InteractivePartSpec, StageSize } from "./types";
+import type { InteractivePartSpecification, StageSize } from "./types";
 
-export const CLICK_MAX_TRAVEL_PX = 6;
-export const SNAP_HINT_DIST = 0.72;
-export const ASSEMBLE_SNAP_DIST = 1.15;
-export const DISASSEMBLE_DIST = 1.35;
+export const CLICK_MAX_TRAVEL_PIXELS = 6;
+export const SNAP_HINT_DISTANCE = 0.72;
+export const ASSEMBLE_SNAP_DISTANCE = 1.15;
+export const DISASSEMBLE_DISTANCE = 1.35;
 
 /** What picking and dragging share: the pointer's ray and the plane a held part slides on. */
 export interface PointerRig {
-  readonly domElement: HTMLElement;
+  readonly canvasElement: HTMLElement;
   readonly camera: THREE.Camera;
   readonly raycaster: THREE.Raycaster;
-  readonly pointerNdc: THREE.Vector2;
+  readonly normalizedPointer: THREE.Vector2;
   readonly dragPlane: THREE.Plane;
   readonly dragOffset: THREE.Vector3;
   readonly intersectPoint: THREE.Vector3;
 }
 
 export interface PartHit {
-  readonly part: InteractivePartSpec;
+  readonly part: InteractivePartSpecification;
   readonly object: THREE.Object3D;
 }
 
-export const createPointerRig = (domElement: HTMLElement, camera: THREE.Camera): PointerRig => {
+export const createPointerRig = (canvasElement: HTMLElement, camera: THREE.Camera): PointerRig => {
   const raycaster = new THREE.Raycaster();
-  const pointerNdc = new THREE.Vector2();
+  const pointerNormalizedDevice = new THREE.Vector2();
   const dragPlane = new THREE.Plane();
   const dragOffset = new THREE.Vector3();
   const intersectPoint = new THREE.Vector3();
-  return { domElement, camera, raycaster, pointerNdc, dragPlane, dragOffset, intersectPoint };
+  return { canvasElement, camera, raycaster, normalizedPointer: pointerNormalizedDevice, dragPlane, dragOffset, intersectPoint };
 };
 
 /** Points the ray through the pointer. */
-function aimAtPointer({ domElement, camera, raycaster, pointerNdc }: PointerRig, { clientX, clientY }: PointerEvent) {
-  const { left, top, width, height } = domElement.getBoundingClientRect();
-  const ndcX = ((clientX - left) / width) * 2 - 1;
-  const ndcY = -((clientY - top) / height) * 2 + 1;
-  pointerNdc.set(ndcX, ndcY);
-  raycaster.setFromCamera(pointerNdc, camera);
+function aimAtPointer({ canvasElement, camera, raycaster, normalizedPointer }: PointerRig, { clientX, clientY }: PointerEvent) {
+  const { left, top, width, height } = canvasElement.getBoundingClientRect();
+  const normalizedDeviceX = ((clientX - left) / width) * 2 - 1;
+  const normalizedDeviceY = -((clientY - top) / height) * 2 + 1;
+  normalizedPointer.set(normalizedDeviceX, normalizedDeviceY);
+  raycaster.setFromCamera(normalizedPointer, camera);
 }
 
 export function pickPartHit(
   pointerRig: PointerRig,
   event: PointerEvent,
-  parts: readonly InteractivePartSpec[]
+  parts: readonly InteractivePartSpecification[]
 ): PartHit | null {
   aimAtPointer(pointerRig, event);
   const partGroups = map(parts, "group");
@@ -94,10 +94,10 @@ interface PointerRelease {
 
 export function evaluatePointerRelease(pointerRelease: PointerRelease): ReleaseAction {
   const { moveDistance, distanceFromAssembled, isAssembled, hasDraggedPart, wasOrbiting } = pointerRelease;
-  if (moveDistance < CLICK_MAX_TRAVEL_PX) return "click-toggle";
+  if (moveDistance < CLICK_MAX_TRAVEL_PIXELS) return "click-toggle";
   if (wasOrbiting || !hasDraggedPart) return "none";
-  if (!isAssembled && distanceFromAssembled < ASSEMBLE_SNAP_DIST) return "assemble-snap";
-  if (isAssembled && distanceFromAssembled > DISASSEMBLE_DIST) return "disassemble";
+  if (!isAssembled && distanceFromAssembled < ASSEMBLE_SNAP_DISTANCE) return "assemble-snap";
+  if (isAssembled && distanceFromAssembled > DISASSEMBLE_DISTANCE) return "disassemble";
   return "none";
 }
 

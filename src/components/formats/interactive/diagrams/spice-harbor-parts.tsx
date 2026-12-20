@@ -7,13 +7,19 @@ const ISLET = {
   hill: { stroke: INK.secondary, strokeWidth: "1.6", fill: washOf(INK.secondary, 30) },
 } as const;
 
+interface IsletProps {
+  readonly x: number;
+  readonly y: number;
+  readonly radius?: number;
+}
+
 /** A small islet: sandy disc with a green hill, centred at (x, y). */
-export function Islet({ x, y, r = 9 }: { readonly x: number; readonly y: number; readonly r?: number }) {
-  const sandRy = r * 0.62;
-  const hillPath = `M${x - r * 0.6} ${y} Q${x} ${y - r * 1.1} ${x + r * 0.6} ${y}`;
+export function Islet({ x, y, radius = 9 }: IsletProps) {
+  const sandRadiusY = radius * 0.62;
+  const hillPath = `M${x - radius * 0.6} ${y} Q${x} ${y - radius * 1.1} ${x + radius * 0.6} ${y}`;
   return (
     <g>
-      <ellipse cx={x} cy={y} rx={r} ry={sandRy} {...ISLET.sand} />
+      <ellipse cx={x} cy={y} rx={radius} ry={sandRadiusY} {...ISLET.sand} />
       <path d={hillPath} {...ISLET.hill} />
     </g>
   );
@@ -21,7 +27,12 @@ export function Islet({ x, y, r = 9 }: { readonly x: number; readonly y: number;
 
 const HEAD_STROKE = { strokeWidth: "1.8", strokeLinejoin: "round" } as const;
 
-export const Head = ({ d, color }: { readonly d: string; readonly color: string }) => <path d={d} stroke={color} {...HEAD_STROKE} />;
+interface HeadProps {
+  readonly path: string;
+  readonly color: string;
+}
+
+export const Head = ({ path: otherPath, color }: HeadProps) => <path d={otherPath} stroke={color} {...HEAD_STROKE} />;
 
 const WAVES_LINE = {
   d: "M8 76 q6 -3 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0",
@@ -42,6 +53,11 @@ const ISLET_CLUSTER_FRAME = {
   strokeWidth: "1.2",
 } as const;
 
+const renderIslet = ([x, y]: number[]) => {
+  const isletKey = `${x}-${y}`;
+  return <Islet key={isletKey} x={x} y={y} />;
+};
+
 export function IsletCluster() {
   const seats = [
     [34, 28],
@@ -49,10 +65,7 @@ export function IsletCluster() {
     [86, 58],
     [34, 58],
   ];
-  const islets = map(seats, ([x, y]) => {
-    const isletKey = `${x}-${y}`;
-    return <Islet key={isletKey} x={x} y={y} />;
-  });
+  const islets = map(seats, renderIslet);
   return (
     <>
       <rect {...ISLET_CLUSTER_FRAME} />
@@ -63,10 +76,10 @@ export function IsletCluster() {
 }
 
 const ONE_WAY_LANE = {
-  home: { x: 24, y: 50, r: 11 },
-  goal: { x: 96, y: 50, r: 11 },
+  home: { x: 24, y: 50, radius: 11 },
+  goal: { x: 96, y: 50, radius: 11 },
   route: { d: "M36 44 Q60 22 84 44", stroke: INK.primary, strokeWidth: "2" },
-  routeHead: { d: "M78 40 L84 44 L77 46", color: INK.primary },
+  routeHead: { path: "M78 40 L84 44 L77 46", color: INK.primary },
   boat: { d: "M56 33 h10 l-3 4 h-5 z M60 33 V24 l6 8", stroke: INK.soft, strokeWidth: "1.3", fill: washOf(INK.gold, 25) },
 } as const;
 
@@ -84,9 +97,9 @@ export function OneWayLane() {
 }
 
 const ROUND_TRIP = {
-  islet: { x: 44, y: 50, r: 13 },
+  islet: { x: 44, y: 50, radius: 13 },
   loop: { d: "M56 44 C88 18 104 52 70 58", stroke: INK.secondary, strokeWidth: "2" },
-  loopHead: { d: "M75 54 L70 58 L76 61", color: INK.secondary },
+  loopHead: { path: "M75 54 L70 58 L76 61", color: INK.secondary },
 } as const;
 
 export function RoundTrip() {

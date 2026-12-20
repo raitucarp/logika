@@ -1,42 +1,42 @@
 /** Wording + data for the bespoke labs of the "bilangan-rasional" topic (quest "Racikan Teh Kerinci"). */
 
 /** A blend ⟨daun, air⟩: a measures of tea leaves to b measures of water, read a/b. */
-export interface RatPairData {
-  a: number;
-  b: number;
+export interface RationalPairData {
+  numerator: number;
+  denominator: number;
 }
 
 /** How a pair, a class and a fraction are written; slots `{{a}}`, `{{b}}` (KaTeX, used inside `$…$`). */
-export interface RatNotation {
+export interface RationalNotation {
   pair: string;
-  cls: string;
-  frac: string;
+  equivalenceClass: string;
+  fraction: string;
   /** The same for labels drawn on the 3D stage (plain text, no KaTeX). */
   stagePair: string;
-  stageFrac: string;
+  stageFraction: string;
 }
 
 /** A ready-made pick of the lattice: one pair, or two pairs to compare. */
-export interface RatLatticePreset {
+export interface RationalLatticePreset {
   id: string;
   label: string;
-  first: RatPairData;
-  second?: RatPairData;
+  first: RationalPairData;
+  second?: RationalPairData;
   note: string;
 }
 
 /** Lab 1 · the lattice of pairs: a window of ℤ × ℤ with the row b = 0 forbidden; a class is a line through 0. */
-export interface RatLatticeConfig {
+export interface RationalLatticeConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   /** Half-width of the window: a and b run from −size to size. */
   size: number;
-  axisA: string;
-  axisB: string;
+  numeratorAxis: string;
+  denominatorAxis: string;
   forbiddenTag: string;
   presetsLabel: string;
-  presets: RatLatticePreset[];
+  presets: RationalLatticePreset[];
   clearLabel: string;
   idleLine: string;
   /** Slot `{{a}}`: a point of the row b = 0 was clicked. */
@@ -48,7 +48,7 @@ export interface RatLatticeConfig {
   membersLabel: string;
   /** Slots `{{p}}`, `{{q}}`, `{{a}}`, `{{b}}`, `{{c}}`, `{{d}}`, `{{ad}}`, `{{bc}}`: the cross check of two picks. */
   sameLine: string;
-  diffLine: string;
+  differentLine: string;
   secondHint: string;
   transitiveNote: string;
   legendFirst: string;
@@ -56,25 +56,25 @@ export interface RatLatticeConfig {
 }
 
 /** A class the blender can choose, given by its simplest member, with a name from the tea garden. */
-export interface RatBlendClass {
+export interface RationalBlendClass {
   id: string;
   label: string;
-  pair: RatPairData;
+  pair: RationalPairData;
 }
 
 /** Lab 2 · the blend calculator: +, × and ≤ computed from any representatives; the embedding of ℤ. */
-export interface RatBlendConfig {
+export interface RationalBlendConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
-  opsTab: string;
+  operationsTab: string;
   embedTab: string;
   firstLabel: string;
   secondLabel: string;
-  classes: RatBlendClass[];
+  classes: RationalBlendClass[];
   /** Factors k offered for the representative ⟨ka, kb⟩ of a class. */
   factors: number[];
-  repLabel: string;
+  representativeLabel: string;
   sumHead: string;
   productHead: string;
   orderHead: string;
@@ -84,10 +84,10 @@ export interface RatBlendConfig {
    */
   sumLine: string;
   productLine: string;
-  diffLine: string;
+  differenceLine: string;
   flipLine: string;
-  leqYes: string;
-  leqNo: string;
+  lessOrEqualYes: string;
+  lessOrEqualNo: string;
   historyLabel: string;
   /** Slots `{{r}}`, `{{s}}` (pairs), `{{sum}}`, `{{product}}` (classes), `{{sumv}}`, `{{productv}}` (simplest values). */
   historyRow: string;
@@ -97,32 +97,32 @@ export interface RatBlendConfig {
   embedIntro: string;
   /** Integers offered for i and j in the embedding tab. */
   integers: number[];
-  iLabel: string;
-  jLabel: string;
+  firstIntegerLabel: string;
+  secondIntegerLabel: string;
   /** Slots `{{i}}`, `{{j}}` (the integers), `{{k}}` (i + j, i × j or j − i), the computed `{{n}}`, `{{m}}`, `{{v}}`. */
   embedLine: string;
   embedSumLine: string;
   embedProductLine: string;
-  embedLeqYes: string;
-  embedLeqNo: string;
+  embedLessOrEqualYes: string;
+  embedLessOrEqualNo: string;
 }
 
 /** One order of glasses on Nek Saniah's bench. */
-export interface RatBenchSet {
+export interface RationalBenchSet {
   id: string;
   label: string;
   note: string;
-  glasses: RatPairData[];
+  glasses: RationalPairData[];
 }
 
 /** Lab 3 · the tea bench in 3D: glasses whose colour is the ratio, grouped on trays by equal strength. */
-export interface RatBenchConfig {
+export interface RationalBenchConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   stageHint: string;
   setsLabel: string;
-  sets: RatBenchSet[];
+  sets: RationalBenchSet[];
   sortLabel: string;
   unsortLabel: string;
   idleLine: string;
@@ -139,9 +139,9 @@ export interface RatBenchConfig {
   legendTray: string;
 }
 
-export interface RationalsLabConfig {
-  notation: RatNotation;
-  lattice: RatLatticeConfig;
-  blend: RatBlendConfig;
-  bench: RatBenchConfig;
+export interface RationalsLabConfiguration {
+  notation: RationalNotation;
+  lattice: RationalLatticeConfiguration;
+  blend: RationalBlendConfiguration;
+  bench: RationalBenchConfiguration;
 }

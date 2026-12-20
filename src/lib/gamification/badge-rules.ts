@@ -13,14 +13,32 @@ import {
 import { allCoreChapters, coreChaptersOf, pathEntries } from "./badge-chapters";
 import type { BadgeContext, BadgeRule } from "./badge-rule-types";
 import { chapterPerfect, perfectGameCount } from "./points-earned";
+import { constant } from "lodash-es";
+import type { CurriculumNode } from "@/lib/curriculum/graph-types";
+import type {
+  WhenAllPartsLevelInput,
+  WhenAnyOfInput,
+  WhenChaptersLevelInput,
+  WhenChaptersPerfectInput,
+  WhenCompletedCountInput,
+  WhenFormatsAllInput,
+  WhenPartLevelInput,
+  WhenPathLevelInput,
+  WhenSecretInput,
+  WhenSectionCompleteInput,
+  WhenSectionFormatsInput,
+  WhenSectionsLevelInput,
+} from "./badge-rules-types";
 
 export * from "./badge-rule-types";
 export * from "./badge-chapters";
 
 const FORMAT_COUNT = FORMAT_SEQUENCE.length;
 
-const countSectionCompletions = (completedKeys: readonly string[], sectionId: string): number =>
-  completedKeys.filter((completionKey) => isKeyOfSection(completionKey, sectionId)).length;
+const countSectionCompletions = (completedKeys: readonly string[], sectionId: string): number => {
+  const isKeyOfSectionCompletionKey = (completionKey: string) => isKeyOfSection(completionKey, sectionId);
+  return completedKeys.filter(isKeyOfSectionCompletionKey).length;
+};
 
 const chaptersReachLevel = (entries: readonly string[], level: MasteryLevel, levels: ChapterLevels): boolean => {
   if (entries.length === 0) return false;
@@ -33,42 +51,73 @@ export function evaluateBadgeRule(rule: BadgeRule, badgeContext: BadgeContext): 
   const { completedKeys, totalXp, challengesSolved, streakDays } = snapshot;
   const { levels } = progress;
   const evaluateSubRule = (subRule: BadgeRule) => evaluateBadgeRule(subRule, badgeContext);
-  const isCompletedFormat = (formatSlug: string) =>
-    completedKeys.some((completionKey) => isKeyOfFormat(completionKey, formatSlug));
-  const isShortcutTaken = () =>
-    CURRICULUM_NODES.some(({ id }) => levels[id] >= UNDERSTOOD_LEVEL && !nodeReady(id, levels));
+  const isCompletedFormat = (formatSlug: string) => {
+    const isKeyOfFormatCompletionKey = (completionKey: string) => isKeyOfFormat(completionKey, formatSlug);
+    return completedKeys.some(isKeyOfFormatCompletionKey);
+  };
+  const isShortcutTaken = () => {
+    const isUnderstoodButUnready = ({ id }: CurriculumNode) => levels[id] >= UNDERSTOOD_LEVEL && !nodeReady(id, levels);
+    return CURRICULUM_NODES.some(isUnderstoodButUnready);
+  };
+  const whenCompletedCount = ({ min }: WhenCompletedCountInput) => completedKeys.length >= min;
+  const whenTotalXp = ({ min }: WhenCompletedCountInput) => totalXp >= min;
+  const whenChallengesSolved = ({ min }: WhenCompletedCountInput) => challengesSolved.length >= min;
+  const whenStreak = ({ min }: WhenCompletedCountInput) => streakDays >= min;
+  const whenGameStars = ({ min }: WhenCompletedCountInput) => gameStars >= min;
+  const whenGamesPerfect = ({ min }: WhenCompletedCountInput) => perfectGameCount(games) >= min;
+  const whenChaptersPerfect = ({ chapters }: WhenChaptersPerfectInput) => {
+    const isPerfectChapter = (chapterId: string) => chapterPerfect(chapterId, games);
+    return chapters.every(isPerfectChapter);
+  };
+  const whenSecret = ({ flag }: WhenSecretInput) => secrets.includes(flag);
+  const whenSectionFormats = ({ sectionId, min }: WhenSectionFormatsInput) =>
+    countSectionCompletions(completedKeys, sectionId) >= min;
+  const whenSectionComplete = ({ sectionId }: WhenSectionCompleteInput) =>
+    countSectionCompletions(completedKeys, sectionId) >= FORMAT_COUNT;
+  const whenFormatsAll = ({ formats }: WhenFormatsAllInput) => formats.every(isCompletedFormat);
+  const whenSectionsLevel = ({ sections, level }: WhenSectionsLevelInput) => {
+    const isSectionLevelAboveLevel = (sectionId: string) => sectionLevel(sectionId, progress) >= level;
+    return sections.every(isSectionLevelAboveLevel);
+  };
+  const whenChaptersLevel = ({ chapters, level }: WhenChaptersLevelInput) =>
+    chaptersReachLevel(chapters, level, levels);
+  const whenPartLevel = ({ part, level }: WhenPartLevelInput) => {
+    const coreChapters = coreChaptersOf(part);
+    return chaptersReachLevel(coreChapters, level, levels);
+  };
+  const whenAllPartsLevel = ({ level }: WhenAllPartsLevelInput) => {
+    const coreChapters = allCoreChapters();
+    return chaptersReachLevel(coreChapters, level, levels);
+  };
+  const whenPathLevel = ({ path, level }: WhenPathLevelInput) => {
+    const pathChapters = pathEntries(path);
+    return chaptersReachLevel(pathChapters, level, levels);
+  };
+  const whenAnyOf = ({ rules }: WhenAnyOfInput) => rules.some(evaluateSubRule);
+  const whenAllOf = ({ rules }: WhenAnyOfInput) => rules.every(evaluateSubRule);
 
-  return match(rule)
-    .with({ type: "completedCount" }, ({ min }) => completedKeys.length >= min)
-    .with({ type: "totalXp" }, ({ min }) => totalXp >= min)
-    .with({ type: "challengesSolved" }, ({ min }) => challengesSolved.length >= min)
-    .with({ type: "streak" }, ({ min }) => streakDays >= min)
-    .with({ type: "gameStars" }, ({ min }) => gameStars >= min)
-    .with({ type: "gamesPerfect" }, ({ min }) => perfectGameCount(games) >= min)
-    .with({ type: "chaptersPerfect" }, ({ chapters }) => chapters.every((chapterId) => chapterPerfect(chapterId, games)))
-    .with({ type: "secret" }, ({ flag }) => secrets.includes(flag))
-    .with({ type: "shortcut" }, isShortcutTaken)
-    .with({ type: "sectionFormats" }, ({ sectionId, min }) => countSectionCompletions(completedKeys, sectionId) >= min)
-    .with({ type: "sectionComplete" }, ({ sectionId }) => countSectionCompletions(completedKeys, sectionId) >= FORMAT_COUNT)
-    .with({ type: "formatsAll" }, ({ formats }) => formats.every(isCompletedFormat))
-    .with({ type: "sectionsLevel" }, ({ sections, level }) =>
-      sections.every((sectionId) => sectionLevel(sectionId, progress) >= level)
-    )
-    .with({ type: "chaptersLevel" }, ({ chapters, level }) => chaptersReachLevel(chapters, level, levels))
-    .with({ type: "partLevel" }, ({ part, level }) => {
-      const coreChapters = coreChaptersOf(part);
-      return chaptersReachLevel(coreChapters, level, levels);
-    })
-    .with({ type: "allPartsLevel" }, ({ level }) => {
-      const coreChapters = allCoreChapters();
-      return chaptersReachLevel(coreChapters, level, levels);
-    })
-    .with({ type: "pathLevel" }, ({ path, level }) => {
-      const pathChapters = pathEntries(path);
-      return chaptersReachLevel(pathChapters, level, levels);
-    })
-    .with({ type: "anyOf" }, ({ rules }) => rules.some(evaluateSubRule))
-    .with({ type: "allOf" }, ({ rules }) => rules.every(evaluateSubRule))
-    // Rules come from JSON: an unknown type never unlocks anything instead of crashing the profile.
-    .otherwise(() => false);
+  return (
+    match(rule)
+      .with({ type: "completedCount" }, whenCompletedCount)
+      .with({ type: "totalXp" }, whenTotalXp)
+      .with({ type: "challengesSolved" }, whenChallengesSolved)
+      .with({ type: "streak" }, whenStreak)
+      .with({ type: "gameStars" }, whenGameStars)
+      .with({ type: "gamesPerfect" }, whenGamesPerfect)
+      .with({ type: "chaptersPerfect" }, whenChaptersPerfect)
+      .with({ type: "secret" }, whenSecret)
+      .with({ type: "shortcut" }, isShortcutTaken)
+      .with({ type: "sectionFormats" }, whenSectionFormats)
+      .with({ type: "sectionComplete" }, whenSectionComplete)
+      .with({ type: "formatsAll" }, whenFormatsAll)
+      .with({ type: "sectionsLevel" }, whenSectionsLevel)
+      .with({ type: "chaptersLevel" }, whenChaptersLevel)
+      .with({ type: "partLevel" }, whenPartLevel)
+      .with({ type: "allPartsLevel" }, whenAllPartsLevel)
+      .with({ type: "pathLevel" }, whenPathLevel)
+      .with({ type: "anyOf" }, whenAnyOf)
+      .with({ type: "allOf" }, whenAllOf)
+      // Rules come from JSON: an unknown type never unlocks anything instead of crashing the profile.
+      .otherwise(constant(false))
+  );
 }

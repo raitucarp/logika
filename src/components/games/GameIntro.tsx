@@ -7,11 +7,11 @@ import gamesCopy from "@/data/copy/games.json";
 import { RichMathText } from "@/components/RichMathText";
 import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { heading, pill, surface } from "@/components/ui/recipes";
-import { cn } from "@/lib/utils";
-import type { GameDefinition } from "@/data/games/types";
+import { joinClassNames } from "@/lib/class-names";
+import type { GameDefinition, GameLevel } from "@/data/games/types";
 import { totalStars, type GameProgress } from "./game-progress";
 import { GameLevelMap } from "./GameLevelMap";
-import { shell as shellStyles } from "./IsoGameShell.styles";
+import { shell as shellStyles } from "./IsometricGameShell.styles";
 
 const { kicker, estimatedPrefix, minutesSuffix, totalStarsPrefix, controlsHeading, learnsHeading, levelMapHeading } = gamesCopy;
 const STARS_PER_LEVEL = 3;
@@ -19,15 +19,15 @@ const SECONDS_PER_MINUTE = 60;
 
 const CLASS_NAMES = {
   root: surface({ padding: "lg", className: "editorial-grid-bg" }),
-  kicker: cn(pill({ tone: "solid", mono: true, weight: "bold" }), "gap-1.5"),
-  title: cn(heading({ level: "format" }), "mt-3 font-black tracking-tight"),
+  kicker: joinClassNames(pill({ tone: "solid", mono: true, weight: "bold" }), "gap-1.5"),
+  title: joinClassNames(heading({ level: "format" }), "mt-3 font-black tracking-tight"),
   subtitle: "mt-1 text-base font-semibold text-ink-soft",
   premise: "mt-4 text-sm leading-relaxed text-ink-muted sm:text-base",
-  meta: cn(shellStyles.meta(), "mt-4"),
+  meta: joinClassNames(shellStyles.meta(), "mt-4"),
   minutes: pill({ tone: "secondary", size: "sm" }),
   stars: pill({ tone: "gold", size: "sm", className: GAMIFIED }),
   rules: "space-y-5",
-  levelMapHeading: cn(shellStyles.listHeading(), "mt-6"),
+  levelMapHeading: joinClassNames(shellStyles.listHeading(), "mt-6"),
   outro: surface({ variant: "inset", radius: "2xl", padding: "sm", className: "mt-6" }),
   outroTitle: "font-display text-lg font-bold",
   outroBody: "mt-1 text-sm leading-relaxed text-ink-muted",
@@ -38,12 +38,14 @@ interface RuleListProps {
   readonly rules: readonly string[];
 }
 
+const renderRuleItem = (rule: string) => (
+  <li key={rule}>
+    • <RichMathText text={rule} />
+  </li>
+);
+
 function RuleList({ title, rules }: RuleListProps) {
-  const ruleItems = rules.map((rule) => (
-    <li key={rule}>
-      • <RichMathText text={rule} />
-    </li>
-  ));
+  const ruleItems = rules.map(renderRuleItem);
   return (
     <div>
       <div className={shellStyles.listHeading()}>{title}</div>
@@ -68,8 +70,10 @@ interface GameIntroProps {
   readonly onSelect: (levelIndex: number) => void;
 }
 
+type GameMetaProps = Pick<GameIntroProps, "game" | "progress">;
+
 /** How long the game takes, and how many of its stars are earned. */
-function GameMeta({ game: { levels }, progress }: Pick<GameIntroProps, "game" | "progress">) {
+function GameMeta({ game: { levels }, progress }: GameMetaProps) {
   const totalSeconds = sumBy(levels, "estimatedSeconds");
   const minutes = ceil(totalSeconds / SECONDS_PER_MINUTE);
   const earnedStars = totalStars(levels, progress);
@@ -87,7 +91,7 @@ function GameMeta({ game: { levels }, progress }: Pick<GameIntroProps, "game" | 
 }
 
 /** What kind of game it is, its name and the story it starts from. */
-const GamePremise = ({ game, progress }: Pick<GameIntroProps, "game" | "progress">) => (
+const GamePremise = ({ game, progress }: GameMetaProps) => (
   <div>
     <span className={CLASS_NAMES.kicker}>
       <GiConsoleController className={ICON_SIZES.sm} /> {kicker} · {game.genre}
@@ -104,7 +108,8 @@ const GamePremise = ({ game, progress }: Pick<GameIntroProps, "game" | "progress
 /** The card above the board: the game's story, its rules, what it teaches, and its levels. */
 export function GameIntro({ game, progress, currentIndex, onSelect }: GameIntroProps) {
   const { controls, learns, outro, levels } = game;
-  const hasClearedAll = levels.every(({ id }) => progress[id]);
+  const isLevelCleared = ({ id }: GameLevel<unknown>) => progress[id];
+  const hasClearedAll = levels.every(isLevelCleared);
   const outroCard = hasClearedAll && <GameOutro {...outro} />;
 
   return (

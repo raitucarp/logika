@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the kinds-of-functions labs ("Saf Penari Saman"); layout looks come from `prop`. */
-export const fnk = {
+export const functionKind = {
   diagramSvg: cva("h-auto w-full select-none"),
   node: cva("outline-none", {
     variants: { readOnly: { true: "cursor-default", false: "cursor-pointer" } },

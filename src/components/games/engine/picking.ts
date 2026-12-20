@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { TileCoord } from "./types";
+import type { TileCoordinate } from "./types";
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -23,14 +23,14 @@ const isFirstChoiceHit = ({ object }: THREE.Intersection) => pickableAncestor(ob
 
 export function createPicker(camera: THREE.Camera, canvas: HTMLCanvasElement, root: THREE.Object3D) {
   const raycaster = new THREE.Raycaster();
-  const deviceCoords = new THREE.Vector2();
+  const deviceCoordinates = new THREE.Vector2();
 
   const aim = (clientX: number, clientY: number) => {
     const { left, top, width, height } = canvas.getBoundingClientRect();
     const deviceX = ((clientX - left) / width) * 2 - 1;
     const deviceY = -((clientY - top) / height) * 2 + 1;
-    deviceCoords.set(deviceX, deviceY);
-    raycaster.setFromCamera(deviceCoords, camera);
+    deviceCoordinates.set(deviceX, deviceY);
+    raycaster.setFromCamera(deviceCoordinates, camera);
     return raycaster;
   };
 
@@ -50,7 +50,7 @@ export function createPicker(camera: THREE.Camera, canvas: HTMLCanvasElement, ro
     return ray.intersectPlane(groundPlane, groundPoint);
   };
 
-  const pickTile = (clientX: number, clientY: number): TileCoord | null => {
+  const pickTile = (clientX: number, clientY: number): TileCoordinate | null => {
     const groundPoint = pickGround(clientX, clientY);
     return groundPoint && { x: Math.round(groundPoint.x), z: Math.round(groundPoint.z) };
   };

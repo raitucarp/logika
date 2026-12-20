@@ -1,10 +1,10 @@
 /** Wording + data for the bespoke labs of the "relasi-sebagai-himpunan" topic. */
 
-/** Relations on A = {0, …, n−1} whose membership test lives in code (`relset-math.ts`). */
-export type RelSetPresetId = "identity" | "less" | "greater" | "leq" | "geq" | "empty" | "universal";
+/** Relations on A = {0, …, n−1} whose membership test lives in code (`relation-set-math.ts`). */
+export type RelationSetPresetId = "identity" | "less" | "greater" | "leq" | "geq" | "empty" | "universal";
 
-export interface RelSetPreset {
-  id: RelSetPresetId;
+export interface RelationSetPreset {
+  id: RelationSetPresetId;
   /** Button label (may hold inline `$…$`). */
   label: string;
   /** KaTeX symbol used as the relation's name, e.g. `L` or `\mathrm{Id}_A`. */
@@ -15,7 +15,7 @@ export interface RelSetPreset {
   note: string;
 }
 
-export interface RelSetGridConfig {
+export interface RelationSetGridConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -23,7 +23,7 @@ export interface RelSetGridConfig {
   elements: string[];
   sizeLabel: string;
   presetsLabel: string;
-  presets: RelSetPreset[];
+  presets: RelationSetPreset[];
   customLabel: string;
   /** Name of a hand-dyed relation (KaTeX). */
   customSymbolTex: string;
@@ -42,11 +42,11 @@ export interface RelSetGridConfig {
   outTemplate: string;
 }
 
-/** Rules on a window of ℕ whose test lives in code (`relset-math.ts`). */
-export type RelSetRuleId = "lt" | "gt" | "eq" | "double" | "sumEven" | "divides" | "wild";
+/** Rules on a window of ℕ whose test lives in code (`relation-set-math.ts`). */
+export type RelationSetRuleId = "lt" | "gt" | "eq" | "double" | "sumEven" | "divides" | "wild";
 
-export interface RelSetRule {
-  id: RelSetRuleId;
+export interface RelationSetRule {
+  id: RelationSetRuleId;
   label: string;
   /** KaTeX name of the relation, e.g. `L` or `E`. */
   symbolTex: string;
@@ -56,11 +56,11 @@ export interface RelSetRule {
   instanceTex: string;
 }
 
-export interface RelSetRuleConfig {
+export interface RelationSetRuleConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
-  rules: RelSetRule[];
+  rules: RelationSetRule[];
   windowLabel: string;
   windowSizes: number[];
   cornerLabel: string;
@@ -68,31 +68,31 @@ export interface RelSetRuleConfig {
   /** KaTeX templates; `#claim`, `#n`, `#m`, `#R` are filled in by the lab. */
   holdsTemplate: string;
   failsTemplate: string;
-  iffLabel: string;
+  ifAndOnlyIfLabel: string;
   /** KaTeX template with `#claim` (rule with letters n, m) and `#R` for the "iff" bridge. */
-  iffTemplate: string;
+  ifAndOnlyIfTemplate: string;
   countLabel: string;
   windowNote: string;
 }
 
 /** Relations on ℘(base) shown on the 3D mat. */
-export type RelSetMatRelationId = "subseteq" | "subsetneq" | "identity";
+export type RelationSetMaterialRelationId = "subseteq" | "subsetneq" | "identity";
 
-export interface RelSetMatRelation {
-  id: RelSetMatRelationId;
+export interface RelationSetMaterialRelation {
+  id: RelationSetMaterialRelationId;
   label: string;
   symbolTex: string;
   notSymbolTex: string;
   note: string;
 }
 
-export interface RelSetMatConfig {
+export interface RelationSetMaterialConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   stageHint: string;
   baseSet: string[];
-  relations: RelSetMatRelation[];
+  relations: RelationSetMaterialRelation[];
   exploreLabel: string;
   exerciseLabel: string;
   exercisePrompt: string;
@@ -107,8 +107,8 @@ export interface RelSetMatConfig {
   countLabel: string;
 }
 
-export interface RelationSetLabConfig {
-  grid: RelSetGridConfig;
-  rule: RelSetRuleConfig;
-  mat: RelSetMatConfig;
+export interface RelationSetLabConfiguration {
+  grid: RelationSetGridConfiguration;
+  rule: RelationSetRuleConfiguration;
+  rug: RelationSetMaterialConfiguration;
 }

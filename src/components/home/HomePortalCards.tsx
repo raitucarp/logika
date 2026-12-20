@@ -6,22 +6,22 @@ import { AppLink } from "@/components/ui/primitives";
 import { button, container, coverImage, heading, surface, text } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { SITE_ROUTES } from "@/data/routes";
-import { cn } from "@/lib/utils";
-import { homePortal as s } from "./HomePortalCards.styles";
+import { joinClassNames } from "@/lib/class-names";
+import { homePortal as homePortalStyles } from "./HomePortalCards.styles";
 
 const { portal } = pagesCopy.home;
 const CLASS_NAMES = {
   section: container({ className: "pb-16" }),
-  mapCard: surface({ interactive: true, clip: true, className: s.mapCard() }),
+  mapCard: surface({ interactive: true, clip: true, className: homePortalStyles.mapCard() }),
   mapImage: coverImage({ className: "absolute inset-0" }),
   mapHeading: heading({ level: "title", className: "text-white" }),
   mapDescription: "max-w-lg text-sm text-white/95",
-  progressCard: surface({ ambient: true, padding: "lg", className: s.progressCard() }),
+  progressCard: surface({ ambient: true, padding: "lg", className: homePortalStyles.progressCard() }),
   progressCopy: "space-y-3",
   progressHeading: heading({ level: "title" }),
   progressDescription: text({ className: GAMIFIED }),
   progressLinks: "flex flex-wrap gap-2.5",
-  profileLink: cn(button({ variant: "secondary", size: "mdPadded" }), s.profileCta(), GAMIFIED),
+  profileLink: joinClassNames(button({ variant: "secondary", size: "mdPadded" }), homePortalStyles.profileCallToAction(), GAMIFIED),
   catalogLink: button({ variant: "outline", size: "mdPadded" }),
 } as const;
 
@@ -29,14 +29,14 @@ const CLASS_NAMES = {
 const MapCard = () => (
   <AppLink href={SITE_ROUTES.map} className={CLASS_NAMES.mapCard}>
     <img src={portal.mapImage} alt={portal.mapImageAlt} className={CLASS_NAMES.mapImage} />
-    <div className={s.mapScrim()} />
-    <div className={s.mapBody()}>
-      <span className={s.mapBadge()}>
+    <div className={homePortalStyles.mapScrim()} />
+    <div className={homePortalStyles.mapBody()}>
+      <span className={homePortalStyles.mapBadge()}>
         <GiTreasureMap className={ICON_SIZES.sm} /> {portal.mapBadge}
       </span>
       <h2 className={CLASS_NAMES.mapHeading}>{portal.mapHeading}</h2>
       <p className={CLASS_NAMES.mapDescription}>{portal.mapDescription}</p>
-      <span className={s.mapCta()}>
+      <span className={homePortalStyles.mapCallToAction()}>
         {portal.mapCta} <PiArrowRightBold className={ICON_SIZES.md} />
       </span>
     </div>
@@ -57,7 +57,7 @@ const ProgressLinks = () => (
 const ProgressCard = () => (
   <div className={CLASS_NAMES.progressCard}>
     <div className={CLASS_NAMES.progressCopy}>
-      <span className={s.progressBadge({ className: GAMIFIED })}>
+      <span className={homePortalStyles.progressBadge({ className: GAMIFIED })}>
         <GiTrophyCup className={ICON_SIZES.md} /> {portal.progressBadge}
       </span>
       <h2 className={CLASS_NAMES.progressHeading}>{portal.progressHeading}</h2>
@@ -70,7 +70,7 @@ const ProgressCard = () => (
 /** Two doors below the topics: the adventure map, and the reader's own progress and the full catalog. */
 export const HomePortalCards = () => (
   <section className={CLASS_NAMES.section}>
-    <div className={s.grid()}>
+    <div className={homePortalStyles.grid()}>
       <MapCard />
       <ProgressCard />
     </div>

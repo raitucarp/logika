@@ -2,121 +2,133 @@ import * as THREE from "three";
 import { forEach, map, range } from "lodash-es";
 import { makeBlock, makeRisoMaterial, pickable, shadowed, baseScaleOf } from "../engine";
 import type { GamePalette } from "../engine";
-import { BEAM, fromScreen, MAT_Y, toScreen, type Layout, type TextSizes } from "./layout";
+import { BEAM, fromScreen, MATERIAL_Y, toScreen, type Layout, type TextSizes } from "./layout";
 import type { Plan } from "./panels";
 import { plateSpot, plateTilt } from "./plan";
 import { fill, nameLines } from "./text";
 import { textSprite } from "./sprites";
 import { tightSprite } from "./tight";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 import { addAll } from "@/lib/three-add";
-
-/**
- * The loom around the mat: a wooden bed, the weft beam on the left (rows,
- * first element, soga red) and the warp beam at the back (columns, second
- * element, indigo), each member of A written on its own plate, the threads
- * that cross under the mat, and the shuttle that glides to each dyed crossing.
- * The plates lie along their rows and columns beyond the beams and the names
- * along the beams beyond the plates (spots from the plan), so the loom needs
- * no room beside its corners.
- */
-
-const WOOD = "#8a5a3c";
+import type { Rectangle } from "./shapes-types";
+import { FLOAT, WOOD } from "./loom-helpers";
 export const ROW_INK = "#b83b2a";
-export const COL_INK = "#1f5c6e";
+export const COLUMN_INK = "#1f5c6e";
 
-/** Height that keeps a sign in front of the loom and above the yard at its screen spot. */
-const FLOAT = 1.6;
+type Axis = "row" | "col";
 
-export function buildLoom(spec: Spec, layout: Layout, labels: Labels, palette: GamePalette, text: TextSizes, plan: Plan) {
-  const { plate, rows, cols } = plan;
+export function buildLoom(
+  specification: Specification,
+  layout: Layout,
+  labels: Labels,
+  palette: GamePalette,
+  text: TextSizes,
+  plan: Plan
+) {
+  const { plate, rows, columns } = plan;
   const { paper } = palette;
-  const { rowsSign, rowsNote, colsSign, colsNote } = labels;
-  const { members, name } = spec;
-  const { n } = layout;
-  const mid = (n - 1) / 2;
+  const { rowsSign, rowsNote, columnsSign, columnsNote } = labels;
+  const { members, name } = specification;
+  const { memberCount } = layout;
+  const mid = (memberCount - 1) / 2;
   const group = new THREE.Group();
   const wood = makeRisoMaterial({ color: WOOD, halftone: 0.4 });
 
-  const bed = makeBlock(n + 0.9, 0.24, n + 0.9, { color: "#a8744c", halftone: 0.4 }, 0.08);
-  bed.position.set(mid, MAT_Y - 0.36, mid);
+  const bed = makeBlock(memberCount + 0.9, 0.24, memberCount + 0.9, { color: "#a8744c", halftone: 0.4 }, 0.08);
+  bed.position.set(mid, MATERIAL_Y - 0.36, mid);
   group.add(bed);
 
   const roller = (length: number, color: string) =>
-    shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, length, 14), makeRisoMaterial({ color, halftone: 0.35 })));
-  const rowBeam = roller(n + 0.7, ROW_INK);
+    shadowed(
+      new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, length, 14), makeRisoMaterial({ color, halftone: 0.35 }))
+    );
+  const rowBeam = roller(memberCount + 0.7, ROW_INK);
   rowBeam.rotation.x = Math.PI / 2;
-  rowBeam.position.set(BEAM + 0.25, MAT_Y, mid);
-  const colBeam = roller(n + 0.7, COL_INK);
-  colBeam.rotation.z = Math.PI / 2;
-  colBeam.position.set(mid, MAT_Y, BEAM + 0.25);
-  group.add(rowBeam, colBeam);
+  rowBeam.position.set(BEAM + 0.25, MATERIAL_Y, mid);
+  const columnBeam = roller(memberCount + 0.7, COLUMN_INK);
+  columnBeam.rotation.z = Math.PI / 2;
+  columnBeam.position.set(mid, MATERIAL_Y, BEAM + 0.25);
+  group.add(rowBeam, columnBeam);
 
-  const postGeo = new THREE.CylinderGeometry(0.07, 0.08, 0.5, 8);
+  const postGeometry = new THREE.CylinderGeometry(0.07, 0.08, 0.5, 8);
+  const placePost = ([x, z]: number[]) => {
+    const post = shadowed(new THREE.Mesh(postGeometry, wood));
+    post.position.set(x, MATERIAL_Y - 0.1, z);
+    group.add(post);
+  };
   forEach(
     [
       [BEAM + 0.25, -0.6],
-      [BEAM + 0.25, n - 0.4],
-      [n - 0.4, BEAM + 0.25],
+      [BEAM + 0.25, memberCount - 0.4],
+      [memberCount - 0.4, BEAM + 0.25],
     ],
-    ([x, z]) => {
-      const post = shadowed(new THREE.Mesh(postGeo, wood));
-      post.position.set(x, MAT_Y - 0.1, z);
-      group.add(post);
-    }
+    placePost
   );
 
-  const threadMat = (color: string) => makeRisoMaterial({ color, halftone: 0.25 });
-  const weftMat = threadMat("#c98a6a");
-  const warpMat = threadMat("#6f8f99");
-  forEach(range(n), (index) => {
-    const weft = new THREE.Mesh(new THREE.BoxGeometry(n + 0.7, 0.03, 0.1), weftMat);
-    weft.position.set(mid - 0.35, MAT_Y - 0.06, index);
-    const warp = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, n + 0.7), warpMat);
-    warp.position.set(index, MAT_Y - 0.07, mid - 0.35);
+  const threadMaterial = (color: string) => makeRisoMaterial({ color, halftone: 0.25 });
+  const weftMaterial = threadMaterial("#c98a6a");
+  const warpMaterial = threadMaterial("#6f8f99");
+  const addWeftAndWarp = (index: number) => {
+    const weft = new THREE.Mesh(new THREE.BoxGeometry(memberCount + 0.7, 0.03, 0.1), weftMaterial);
+    weft.position.set(mid - 0.35, MATERIAL_Y - 0.06, index);
+    const warp = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, memberCount + 0.7), warpMaterial);
+    warp.position.set(index, MATERIAL_Y - 0.07, mid - 0.35);
     group.add(weft, warp);
-  });
+  };
+  forEach(range(memberCount), addWeftAndWarp);
 
-  const plateOpts = (ink: string) => ({ color: palette.ink, background: paper, border: ink, size: plate });
-  const plates = (axis: "row" | "col", ink: string) =>
-    map(members, (member, index) => {
-      const sprite = tightSprite(member, plateOpts(ink), plateTilt(axis));
+  const plateOptions = (ink: string) => ({ color: palette.ink, background: paper, border: ink, size: plate });
+  const plates = (axis: Axis, ink: string) => {
+    const createPlateSign = (member: string, index: number) => {
+      const sprite = tightSprite(member, plateOptions(ink), plateTilt(axis));
       const at = toScreen(...plateSpot(axis, index, sprite.scale.x - (plate * 4) / 74));
-      sprite.position.copy(fromScreen(at.sx, at.sy, FLOAT));
+      sprite.position.copy(fromScreen(at.screenX, at.screenY, FLOAT));
       return sprite;
-    });
+    };
+    return map(members, createPlateSign);
+  };
   const rowSigns = plates("row", ROW_INK);
-  const colSigns = plates("col", COL_INK);
-  addAll(group, ...rowSigns, ...colSigns);
+  const columnSigns = plates("col", COLUMN_INK);
+  addAll(group, ...rowSigns, ...columnSigns);
 
   /** An axis name, one sign per line of the plan (the parts of the name when it is too long for the beam). */
   const names = (label: string, ink: string, note: string, spots: Plan["rows"]) => {
     const full = fill(label, { a: name });
     const lines = spots.length > 1 ? nameLines(full) : [full];
-    return map(spots, ({ rot, cx, cy }, index) => {
-      const sprite = pickable(textSprite(lines[index] ?? "", { color: paper, background: ink, border: palette.ink, size: text.name }), { note });
-      sprite.material.rotation = rot ?? 0;
-      sprite.position.copy(fromScreen(cx, cy, FLOAT));
+    const createNameSign = ({ rotation, centerX, centerY }: Rectangle, index: number) => {
+      const sprite = pickable(
+        textSprite(lines[index] ?? "", { color: paper, background: ink, border: palette.ink, size: text.name }),
+        { note }
+      );
+      sprite.material.rotation = rotation ?? 0;
+      sprite.position.copy(fromScreen(centerX, centerY, FLOAT));
       return sprite;
-    });
+    };
+    return map(spots, createNameSign);
   };
   const rowsName = names(rowsSign, ROW_INK, rowsNote, rows);
-  const colsName = names(colsSign, COL_INK, colsNote, cols);
-  addAll(group, ...rowsName, ...colsName);
+  const columnsName = names(columnsSign, COLUMN_INK, columnsNote, columns);
+  addAll(group, ...rowsName, ...columnsName);
 
-  const shuttle = shadowed(new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.42, 4, 10), makeRisoMaterial({ color: "#6b4630" })));
+  const shuttle = shadowed(
+    new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.42, 4, 10), makeRisoMaterial({ color: "#6b4630" }))
+  );
   shuttle.rotation.z = Math.PI / 2;
-  shuttle.position.set(BEAM + 0.25, MAT_Y + 0.22, 0);
+  shuttle.position.set(BEAM + 0.25, MATERIAL_Y + 0.22, 0);
   group.add(shuttle);
 
   /** Enlarge the row and column plates of the crossing under the pointer (a little: neighbouring plates sit close). */
   const grow = 1.12;
-  const highlight = (row: number | null, col: number | null) => {
-    forEach(rowSigns, (sign, index) => sign.scale.copy(baseScaleOf(sign)).multiplyScalar(index === row ? grow : 1));
-    forEach(colSigns, (sign, index) => sign.scale.copy(baseScaleOf(sign)).multiplyScalar(index === col ? grow : 1));
+  const highlight = (row: number | null, column: number | null) => {
+    const enlargeRowSign = (sign: THREE.Sprite, index: number) =>
+      sign.scale.copy(baseScaleOf(sign)).multiplyScalar(index === row ? grow : 1);
+    forEach(rowSigns, enlargeRowSign);
+    const enlargeColumnSign = (sign: THREE.Sprite, index: number) =>
+      sign.scale.copy(baseScaleOf(sign)).multiplyScalar(index === column ? grow : 1);
+    forEach(columnSigns, enlargeColumnSign);
   };
 
-  const notes = [...rowsName, ...colsName];
+  const notes = [...rowsName, ...columnsName];
   return { group, highlight, shuttle, notes };
 }
 

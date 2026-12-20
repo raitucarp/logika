@@ -7,17 +7,17 @@
 export type FamilyRef = "*";
 
 /** A set built from spring regions: a spring id, ∪, ∩ or ∖. */
-export type SetExpr =
+export type SetExpression =
   | string
-  | { readonly union: SetExpr[] | FamilyRef }
-  | { readonly inter: SetExpr[] | FamilyRef }
-  | { readonly diff: [SetExpr, SetExpr] };
+  | { readonly union: SetExpression[] | FamilyRef }
+  | { readonly inter: SetExpression[] | FamilyRef }
+  | { readonly difference: [SetExpression, SetExpression] };
 
 export type ReachShape = "diamond" | "square" | "cross";
 
 export type CropKind = "padi" | "jagung" | "kacang" | "cabai" | "pura";
 
-export interface SourceSpec {
+export interface SourceSpecification {
   readonly id: string;
   /** In-world name (Unicode, e.g. "A", "A₁"). */
   readonly name: string;
@@ -33,18 +33,18 @@ export interface SourceSpec {
   readonly open?: boolean;
 }
 
-export interface CropSpec {
+export interface CropSpecification {
   readonly kind: CropKind;
   /** Plot is happy when `x ∈ need` (or `x ∉ need` when `dry`). */
-  readonly need: SetExpr;
+  readonly need: SetExpression;
   readonly dry?: boolean;
 }
 
-export interface Spec {
+export interface Specification {
   /** Rows of tiles: "." free plot, "t" tree, "x" rock, other chars = keys of `crops`. */
   readonly map: string[];
-  readonly crops: Record<string, CropSpec>;
-  readonly sources: SourceSpec[];
+  readonly crops: Record<string, CropSpecification>;
+  readonly sources: SourceSpecification[];
   /** How many times the water may be released before the season ends. */
   readonly flows: number;
   /** Moves allowed for three stars (together with a first-try harvest). */
@@ -70,11 +70,11 @@ export interface Labels {
   readonly and: string;
   readonly noWater: string;
   readonly emptyIndex: string;
-  readonly opIn: string;
-  readonly opUnion: string;
-  readonly opInter: string;
-  readonly opDiff: string;
-  readonly opNotIn: string;
+  readonly operationIn: string;
+  readonly operationUnion: string;
+  readonly operationInter: string;
+  readonly operationDifference: string;
+  readonly operationNotIn: string;
   readonly bigUnion: string;
   readonly bigInter: string;
   readonly cropPadi: string;

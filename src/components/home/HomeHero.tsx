@@ -7,14 +7,14 @@ import { button, heading, pill, text } from "@/components/ui/recipes";
 import { getLiveSections, getSectionUrl } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { SITE_ROUTES } from "@/data/routes";
-import { cn } from "@/lib/utils";
+import { joinClassNames } from "@/lib/class-names";
 import { HeroParallax } from "./HeroParallax";
-import { homeHero as s } from "./HomeHero.styles";
+import { homeHero as homeHeroStyles } from "./HomeHero.styles";
 
-const { heroBadge, heroTitlePrefix, heroTitleHighlight, heroTitleSuffix, heroLead, primaryCta, secondaryCta } =
+const { heroBadge, heroTitlePrefix, heroTitleHighlight, heroTitleSuffix, heroLead, primaryCta: primaryAction, secondaryCta: secondaryAction } =
   pagesCopy.home;
 const CLASS_NAMES = {
-  badge: cn(pill({ tone: "primary", size: "lg" }), "gap-2"),
+  badge: joinClassNames(pill({ tone: "primary", size: "lg" }), "gap-2"),
   title: heading({ level: "hero" }),
   highlight: "gradient-ink-text",
   lead: text({ size: "lead" }),
@@ -35,12 +35,12 @@ function HeroLinks() {
   const [firstSection] = getLiveSections();
   const firstLandingUrl = getSectionUrl(firstSection, "landing");
   return (
-    <div className={s.ctas()}>
+    <div className={homeHeroStyles.ctas()}>
       <AppLink href={firstLandingUrl} className={CLASS_NAMES.startLink}>
-        {primaryCta} <PiArrowRightBold className={ICON_SIZES.md} />
+        {primaryAction} <PiArrowRightBold className={ICON_SIZES.md} />
       </AppLink>
       <AppLink href={SITE_ROUTES.map} className={CLASS_NAMES.mapLink}>
-        <GiTreasureMap className={CLASS_NAMES.mapIcon} /> {secondaryCta}
+        <GiTreasureMap className={CLASS_NAMES.mapIcon} /> {secondaryAction}
       </AppLink>
     </div>
   );
@@ -49,9 +49,9 @@ function HeroLinks() {
 /** The home page's opening: the question, two ways in, and the whole archipelago of logic behind it. */
 export function HomeHero() {
   return (
-    <section className={s.section()}>
-      <div className={s.grid()}>
-        <div className={s.copy()}>
+    <section className={homeHeroStyles.section()}>
+      <div className={homeHeroStyles.grid()}>
+        <div className={homeHeroStyles.copy()}>
           <span className={CLASS_NAMES.badge}>
             <GiSparkles className={ICON_SIZES.sm} /> {heroBadge}
           </span>

@@ -5,8 +5,8 @@ import { makeRisoMaterial, makeTextSprite, shadowed } from "../engine";
 import type { GamePalette } from "../engine/types";
 import type { BeadKit } from "./beads";
 import { markText } from "./look";
-import { wordLetters } from "./rules";
-import type { Unit } from "./sim-types";
+import { wordLetters } from "./unit-letters";
+import type { Unit } from "./simulation-types";
 import { addAll } from "@/lib/three-add";
 
 /**
@@ -43,32 +43,44 @@ function thread(word: string, palette: GamePalette, kit: BeadKit): THREE.Object3
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, span, 6), makeRisoMaterial({ color: ink }));
   cord.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), SCREEN_RIGHT);
   cord.position.y = 0.3;
-  const knots = map([-1, 1], (side) => {
+  const createKnot = (side: number) => {
     const knot = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), makeRisoMaterial({ color: ink }));
-    knot.position.copy(SCREEN_RIGHT).multiplyScalar((side * span) / 2).setY(0.3);
+    knot.position
+      .copy(SCREEN_RIGHT)
+      .multiplyScalar((side * span) / 2)
+      .setY(0.3);
     return knot;
-  });
-  const beads = map(letters, (letter, index) => {
+  };
+  const knots = map([-1, 1], createKnot);
+  const createBead = (letter: string, index: number) => {
     const bead = kit.make(letter);
-    bead.position.copy(SCREEN_RIGHT).multiplyScalar((index - (letters.length - 1) / 2) * BEAD_STEP).setY(0.3);
+    bead.position
+      .copy(SCREEN_RIGHT)
+      .multiplyScalar((index - (letters.length - 1) / 2) * BEAD_STEP)
+      .setY(0.3);
     return bead;
-  });
+  };
+  const beads = map(letters, createBead);
   return [cord, ...knots, ...beads];
 }
 
 export function makeUnitModel(unit: Unit, palette: GamePalette, kit: BeadKit): UnitModel {
   const { gold, paper, ink } = palette;
-  const { kind, label, maxHp } = unit;
+  const { kind, label, maxHealth } = unit;
   const group = new THREE.Group();
-  const body = match(kind)
-    .with("word", () => thread(label, palette, kit))
-    .otherwise(() => stone(palette));
-  const shells = times(maxHp - 1, (index) => {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34 + index * 0.07, 0.022, 6, 28), makeRisoMaterial({ color: gold }));
+  const whenWord = () => thread(label, palette, kit);
+  const otherwiseBody = () => stone(palette);
+  const body = match(kind).with("word", whenWord).otherwise(otherwiseBody);
+  const createShell = (index: number) => {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.34 + index * 0.07, 0.022, 6, 28),
+      makeRisoMaterial({ color: gold })
+    );
     ring.rotation.x = Math.PI / 2;
     ring.position.y = 0.3;
     return ring;
-  });
+  };
+  const shells = times(maxHealth - 1, createShell);
   addAll(group, ...body, ...shells);
   shadowed(group, true, false);
   const sprite = makeTextSprite(label, { background: paper, border: ink, size: 0.4 });

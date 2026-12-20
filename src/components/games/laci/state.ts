@@ -1,8 +1,9 @@
-import { compact, fromPairs, map, range } from "lodash-es";
+import { compact, constant, fromPairs, map, range } from "lodash-es";
 import { match } from "ts-pattern";
 import type { HudItem } from "../engine";
-import { blemishOf, codeOf, itemAt } from "./rules";
-import type { Labels, Spec } from "./types";
+import { blemishOf } from "./rules";
+import { codeOf, itemAt } from "./cabinet-codes";
+import type { Labels, Specification } from "./types";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 
@@ -49,16 +50,19 @@ export interface SessionState {
   isDone: boolean;
 }
 
+const fillZigzagDrawer = (code: number): [number, string[]] => [code, [itemAt("zigzag", code) ?? ""]];
+const createCell = (code: number): [string, number] => [itemAt("zigzag", code) ?? "", code];
+
 /** The rack before the first step: drawers 0 … prefill − 1 filled by the zig-zag rule. */
-function prefilled(spec: Spec) {
-  const codes = range(spec.prefill ?? 0);
-  const placed = fromPairs(map(codes, (code) => [code, [itemAt("zigzag", code) ?? ""]]));
-  const cells = fromPairs(map(codes, (code) => [itemAt("zigzag", code) ?? "", code]));
+function prefilled(specification: Specification) {
+  const codes = range(specification.prefill ?? 0);
+  const placed = fromPairs(map(codes, fillZigzagDrawer));
+  const cells = fromPairs(map(codes, createCell));
   return { placed, cells };
 }
 
-export function createState(spec: Spec): SessionState {
-  const pre = prefilled(spec);
+export function createState(specification: Specification): SessionState {
+  const pre = prefilled(specification);
   return {
     step: 0,
     item: 0,
@@ -71,7 +75,7 @@ export function createState(spec: Spec): SessionState {
     timer: null,
     hover: null,
     flash: null,
-    trust: spec.trust,
+    trust: specification.trust,
     mistakes: 0,
     slow: 0,
     gaps: 0,
@@ -82,39 +86,58 @@ export function createState(spec: Spec): SessionState {
 }
 
 /** Codes written on the tray from the start when it is a lookup table. */
-export function knownCells(spec: Spec, cells: string[]) {
-  if (!spec.tray?.known) return {};
-  const scheme = spec.scheme === "tripel" ? "zigzag" : spec.scheme;
-  return fromPairs(compact(map(cells, (id) => {
-    const c = codeOf(scheme, id);
-    return c === null ? null : [id, c];
-  })));
+export function knownCells(specification: Specification, cells: string[]) {
+  if (!specification.tray?.known) return {};
+  const scheme = specification.scheme === "tripel" ? "zigzag" : specification.scheme;
+  const createKnownCell = (id: string) => {
+    const code = codeOf(scheme, id);
+    return code === null ? null : [id, code];
+  };
+  return fromPairs(compact(map(cells, createKnownCell)));
 }
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
   !!target && !!otherTarget && target.slot === otherTarget.slot && target.cell === otherTarget.cell && target.button === otherTarget.button;
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudStep, hudTrust, hudBlemish, hudLeft, hudGaps, hudSent, hudPatience } = labels;
-  const { steps, scheme } = spec;
+  const { steps, scheme } = specification;
   const step = steps[state.step];
   const blemish = blemishOf(state);
   const timer = state.timer === null ? null : Math.ceil(state.timer);
   return compact([
     { label: hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
-    { label: hudTrust, value: `${state.trust}/${spec.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
-    { label: hudBlemish, value: String(blemish), tone: match(blemish)
-      .returnType<"good" | "bad" | "default" | "warn" | undefined>()
-      .when(() => blemish === 0, () => "good")
-      .when(() => blemish <= 3, () => "warn")
-      .otherwise(() => "bad") },
+    { label: hudTrust, value: `${state.trust}/${specification.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
+    {
+      label: hudBlemish,
+      value: String(blemish),
+      tone: match(blemish)
+        .returnType<"good" | "bad" | "default" | "warn" | undefined>()
+        .when(constant(blemish === 0), constant("good"))
+        .when(constant(blemish <= 3), constant("warn"))
+        .otherwise(constant("bad")),
+    },
     step?.kind === "tata" ? { label: hudLeft, value: String(step.items.length - state.item) } : null,
-    scheme === "bebas" ? { label: hudGaps, value: String(state.gaps), tone: state.gaps > 0 ? "warn" : "default" } : null,
-    step?.kind === "uji" ? { label: hudSent, value: `${state.sent.length}/${step.par}`, tone: state.sent.length > step.par ? "warn" : "default" } : null,
-    timer === null ? null : { label: hudPatience, value: String(timer), tone: match(timer)
-      .returnType<"good" | "bad" | "default" | "warn" | undefined>()
-      .when(() => timer <= 0, () => "bad")
-      .when(() => timer <= 8, () => "warn")
-      .otherwise(() => "default") },
+    scheme === "bebas"
+      ? { label: hudGaps, value: String(state.gaps), tone: state.gaps > 0 ? "warn" : "default" }
+      : null,
+    step?.kind === "uji"
+      ? {
+          label: hudSent,
+          value: `${state.sent.length}/${step.targetSends}`,
+          tone: state.sent.length > step.targetSends ? "warn" : "default",
+        }
+      : null,
+    timer === null
+      ? null
+      : {
+          label: hudPatience,
+          value: String(timer),
+          tone: match(timer)
+            .returnType<"good" | "bad" | "default" | "warn" | undefined>()
+            .when(constant(timer <= 0), constant("bad"))
+            .when(constant(timer <= 8), constant("warn"))
+            .otherwise(constant("default")),
+        },
   ] satisfies (HudItem | null)[]);
 }

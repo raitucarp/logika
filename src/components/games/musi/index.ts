@@ -8,7 +8,12 @@ import { createLayout } from "./layout";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./plan";
+
+interface Plaque {
+  id: string;
+}
 
 /**
  * "Kedai Tepian Musi": a twin-control puzzle on the Musi in Palembang. Two
@@ -24,33 +29,39 @@ import type { Labels, Spec } from "./types";
  * the builds can be forgotten: only numbers remain. Questions at the kedai
  * close some levels. Stars come from desyncs, wrong answers and extra moves.
  */
-export const musiGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const musiGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels);
-  const state = createState(spec);
-  const view = createView(spec, labels, scene);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive });
-  const actions = createActions(spec, labels, state, flow);
+  const scene = buildScene(stage, specification, labels);
+  const state = createState(specification);
+  const view = createView(specification, labels, scene);
+  const refresh = () => view.synchronize(state);
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive });
+  const actions = createActions(specification, labels, state, flow);
   const plaqueIds = () => map(scene.layer.plaques?.plaques ?? [], "id");
-  const press = (id: string) => scene.layer.plaques?.plaques.find((plaque) => plaque.id === id)?.press();
-  const input = createInput({ stage, state, flow, actions, plaqueIds, press, onHover: () => view.syncMarkers(state) });
-  const layout = createLayout(stage, spec, labels, (plan) => {
+  const press = (id: string) => {
+    const isPressedPlaque = (plaque: Plaque) => plaque.id === id;
+    return scene.layer.plaques?.plaques.find(isPressedPlaque)?.press();
+  };
+  const onHover = () => view.synchronizeMarkers(state);
+  const input = createInput({ stage, state, flow, actions, plaqueIds, press, onHover: onHover });
+  const placeRiverPlan = (plan: Plan) => {
     scene.place(plan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, specification, labels, placeRiverPlan);
 
   layout.fit();
-  flow.sync();
+  flow.synchronize();
   flow.intro();
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceRiverFrame = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     scene.tick(deltaSeconds, elapsed);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceRiverFrame);
 
   return {
     dispose: () => {

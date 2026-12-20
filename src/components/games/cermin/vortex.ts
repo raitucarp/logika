@@ -1,8 +1,15 @@
 import { flatMap, map, minBy, range, reduce } from "lodash-es";
-import { bandsFor, screenBox, spriteRect, toScreen, type ScreenBox, type ScreenPoint, type View } from "./frame";
-import { VORTEX_R, WALL_RIM } from "./hall";
+import { bandsFor, type ScreenBox, type View } from "./frame";
+import { toScreen, type ScreenPoint } from "./frame-points";
+import { VORTEX_RADIUS, WALL_RIM } from "./hall";
 import type { SceneHandles } from "./scene";
-import type { Spec } from "./types";
+import type { Specification } from "./types";
+import { grow, hits, measureBadgeBox, measureGroupBox, measureTextBox, measureTreeBox } from "./vortex-boxes";
+
+interface IsClearPointInput {
+  screenX: number;
+  screenY: number;
+}
 
 /**
  * The mirror vortex is scenery: it hangs in the plane just behind the back
@@ -14,72 +21,100 @@ import type { Spec } from "./types";
  * no spot is left.
  */
 
-const S2 = Math.SQRT2;
-const S6 = Math.sqrt(6);
+const SQUARE_ROOT_OF_TWO = Math.SQRT2;
+const SQUARE_ROOT_OF_SIX = Math.sqrt(6);
 /** The plane x + z = DEPTH lies behind both back walls. */
 const DEPTH = -1.44;
 /** Sizes tried, largest first. */
 const SCALES = [1, 0.85, 0.7, 0.55, 0.45];
 /** Screen height of the hoops per unit of their radius (they face the viewer across the floor). */
-const TILT = 2 / S6;
+const TILT = 2 / SQUARE_ROOT_OF_SIX;
 /** Search step and air kept around the vortex (screen units). */
 const STEP = 0.1;
 const AIR = 0.12;
 /** How far the vortex may sink behind the walls' rim (screen units), as it did at the back corner. */
 const SINK = 0.45;
 
-const hits = ({ sx0, sx1, sy0, sy1 }: ScreenBox, otherBox: ScreenBox) => sx0 < otherBox.sx1 && otherBox.sx0 < sx1 && sy0 < otherBox.sy1 && otherBox.sy0 < sy1;
-const grow = ({ sx0, sx1, sy0, sy1 }: ScreenBox, d: number): ScreenBox => ({ sx0: sx0 - d, sx1: sx1 + d, sy0: sy0 - d, sy1: sy1 + d });
+const mapAt = (at: ScreenPoint | undefined, scale: number) => (at ? { scale, at } : undefined);
 
-const mapAt = (at: ScreenPoint | undefined, s: number) => (at ? { s, at } : undefined);
+type HomeBoxesFunction = () => ScreenBox[];
 
-export function createVortex(spec: Spec, scene: SceneHandles, homeBoxes: () => ScreenBox[]) {
+interface Accumulator {
+  readonly scale: number;
+  readonly at: ScreenPoint;
+}
+
+export function createVortex(specification: Specification, scene: SceneHandles, homeBoxes: HomeBoxesFunction) {
   const { hall, items, lamp, stone, spots, cabinets } = scene;
-  const [cols, rows] = spec.size;
+  const [columns, rows] = specification.size;
   const group = hall.vortex;
   const home = toScreen(group.position.clone());
   /** The walls' rim seen from the front: highest at the back corner, ending at the hall's left and right corners. */
-  const rim = { left: -(rows + 0.86) / S2, right: (cols + 0.86) / S2 };
-  const rimAt = (sx: number) => (2 * WALL_RIM + 1.72 - S2 * Math.abs(sx)) / S6;
+  const rim = { left: -(rows + 0.86) / SQUARE_ROOT_OF_TWO, right: (columns + 0.86) / SQUARE_ROOT_OF_TWO };
+  const rimAt = (screenX: number) =>
+    (2 * WALL_RIM + 1.72 - SQUARE_ROOT_OF_TWO * Math.abs(screenX)) / SQUARE_ROOT_OF_SIX;
   /** Whether a box sits on the hall itself (below the rim) rather than above it or beside it. */
-  const onHall = ({ sx1, sx0, sy0 }: ScreenBox) => sx1 > rim.left && sx0 < rim.right && sy0 < rimAt(Math.max(sx0, Math.min(sx1, 0))) - SINK;
+  const onHall = ({ screenX1, screenX0, screenY0 }: ScreenBox) =>
+    screenX1 > rim.left && screenX0 < rim.right && screenY0 < rimAt(Math.max(screenX0, Math.min(screenX1, 0))) - SINK;
 
   /** Everything the vortex keeps clear of, besides the hall itself. */
   const obstacles = (table: ScreenBox) => [
     table,
     ...homeBoxes(),
-    ...map([...items.values(), lamp, stone, ...spots], ({ group }) => screenBox([group])),
-    ...map(hall.trees, (tree) => screenBox([tree])),
-    ...map(hall.texts, (text) => screenBox([text])),
-    ...map([...cabinets.values()], ({ plaque }) => {
-      const [a, b] = spriteRect(plaque.badge);
-      return { sx0: a.sx, sx1: b.sx, sy0: a.sy, sy1: b.sy };
-    }),
+    ...map([...items.values(), lamp, stone, ...spots], measureGroupBox),
+    ...map(hall.trees, measureTreeBox),
+    ...map(hall.texts, measureTextBox),
+    ...map([...cabinets.values()], measureBadgeBox),
   ];
 
   /** Moves the vortex for a layout: `view` on a `w` × `h` canvas with the rule table at `table`. */
-  const place = ({ hh, mid, ppu }: View, table: ScreenBox, width: number, height: number) => {
+  const place = ({ halfHeight, mid, ppu }: View, table: ScreenBox, width: number, height: number) => {
     const { top, bottom } = bandsFor(width, height);
-    const halfW = (hh * width) / height;
-    const band = { sx0: mid.sx - halfW, sx1: mid.sx + halfW, sy0: mid.sy - hh + bottom / ppu, sy1: mid.sy + hh - top / ppu };
-    const blocked = map(obstacles(table), (obstacle) => grow(obstacle, AIR));
-    const spot = (s: number) => {
-      const rx = VORTEX_R * s;
-      const ry = VORTEX_R * TILT * s;
-      const xs = range(band.sx0 + rx + AIR, band.sx1 - rx - AIR, STEP);
-      const ys = range(band.sy0 + ry + AIR, band.sy1 - ry - AIR, STEP);
-      const free = flatMap(xs, (sx) => map(ys, (sy) => ({ sx, sy }))).filter(({ sx, sy }) => {
-        const b = { sx0: sx - rx, sx1: sx + rx, sy0: sy - ry, sy1: sy + ry };
-        return !onHall(b) && !blocked.some((box) => hits(b, box));
-      });
-      return minBy(free, ({ sx, sy }) => Math.hypot(sx - home.sx, sy - home.sy));
+    const halfWidth = (halfHeight * width) / height;
+    const band = {
+      screenX0: mid.screenX - halfWidth,
+      screenX1: mid.screenX + halfWidth,
+      screenY0: mid.screenY - halfHeight + bottom / ppu,
+      screenY1: mid.screenY + halfHeight - top / ppu,
     };
-    const found = reduce(SCALES, (acc: { readonly s: number; readonly at: ScreenPoint } | undefined, s) => acc ?? mapAt(spot(s), s), undefined);
+    const growObstacle = (obstacle: ScreenBox) => grow(obstacle, AIR);
+    const blocked = map(obstacles(table), growObstacle);
+    const spot = (scale: number) => {
+      const radiusX = VORTEX_RADIUS * scale;
+      const radiusY = VORTEX_RADIUS * TILT * scale;
+      const xValues = range(band.screenX0 + radiusX + AIR, band.screenX1 - radiusX - AIR, STEP);
+      const yValues = range(band.screenY0 + radiusY + AIR, band.screenY1 - radiusY - AIR, STEP);
+      const listPointsInColumn = (xValue: number) => {
+        const createCandidatePoint = (yValue: number) => ({ screenX: xValue, screenY: yValue });
+        return map(yValues, createCandidatePoint);
+      };
+      const isClearPoint = ({ screenX, screenY }: IsClearPointInput) => {
+        const candidateBox = {
+          screenX0: screenX - radiusX,
+          screenX1: screenX + radiusX,
+          screenY0: screenY - radiusY,
+          screenY1: screenY + radiusY,
+        };
+        const overlapsCandidate = (box: ScreenBox) => hits(candidateBox, box);
+        return !onHall(candidateBox) && !blocked.some(overlapsCandidate);
+      };
+      const free = flatMap(xValues, listPointsInColumn).filter(isClearPoint);
+      const readHypot = ({ screenX, screenY }: IsClearPointInput) =>
+        Math.hypot(screenX - home.screenX, screenY - home.screenY);
+      return minBy(free, readHypot);
+    };
+    const findFirstFit = (accumulator: Accumulator | undefined, scale: number) =>
+      accumulator ?? mapAt(spot(scale), scale);
+    const found = reduce(SCALES, findFirstFit, undefined);
     group.visible = !!found;
     if (!found) return;
-    const { sx, sy } = found.at;
-    group.position.set((S2 * sx + DEPTH) / 2, (S6 * sy + DEPTH) / 2, (DEPTH - S2 * sx) / 2);
-    group.scale.setScalar(found.s);
+    const { screenX, screenY } = found.at;
+    group.position.set(
+      (SQUARE_ROOT_OF_TWO * screenX + DEPTH) / 2,
+      (SQUARE_ROOT_OF_SIX * screenY + DEPTH) / 2,
+      (DEPTH - SQUARE_ROOT_OF_TWO * screenX) / 2
+    );
+    group.scale.setScalar(found.scale);
   };
 
   return { place };

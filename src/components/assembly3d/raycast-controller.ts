@@ -1,32 +1,24 @@
-import { forEach } from "lodash-es";
+import { constant, forEach } from "lodash-es";
 import { match } from "ts-pattern";
-import type { InteractivePartSpec, StageSize } from "./types";
-import { startAssemblyLoop, type SceneLoopOptions } from "./animate-loop";
+import type { InteractivePartSpecification } from "./types";
+import { startAssemblyLoop } from "./animate-loop";
 import {
-  SNAP_HINT_DIST, attachCanvasResize, beginPartDragPlane, createPointerRig, evaluatePointerRelease,
-  pickPartHit, projectDragToLocal, shouldCapturePartDrag,
+  attachCanvasResize,
+  beginPartDragPlane,
+  createPointerRig,
+  evaluatePointerRelease,
+  pickPartHit,
+  shouldCapturePartDrag,
 } from "./drag-math";
-import { CANVAS_HINT, dragHintFor, hoverHintFor, snapBannerFor } from "./stage-hud";
+import { snapBannerFor } from "./stage-hud";
+import type { ControllerOptions, PointerState } from "./raycast-hover";
+import { createPartHover } from "./raycast-hover";
 
-interface ControllerOptions extends SceneLoopOptions {
-  readonly mountElement: HTMLDivElement;
-  readonly getSize: () => StageSize;
-  readonly onToggleRef: React.RefObject<((stepNumber: number) => void) | undefined>;
-  readonly setHudText: (text: string) => void;
-  readonly setHoldingLabel: (label: string | null) => void;
-  readonly setSnapBanner: (banner: string | null) => void;
-}
+type ReleaseAction = "click-toggle" | "assemble-snap";
 
-interface PointerState {
-  hoveredPart: InteractivePartSpec | null;
-  draggedPart: InteractivePartSpec | null;
-  pressedPart: InteractivePartSpec | null;
-  readonly pressedX: number;
-  readonly pressedY: number;
-  bannerTimer: ReturnType<typeof setTimeout> | undefined;
-}
+type EventName = "pointermove" | "pointerdown" | "pointerup" | "pointercancel";
 
-const SNAP_BANNER_MS = 1800;
+const SNAP_BANNER_MILLISECONDS = 1800;
 const POINTER_EVENTS = ["pointermove", "pointerdown", "pointerup", "pointercancel"] as const;
 
 export function attachAssemblyController(options: ControllerOptions) {
@@ -35,44 +27,28 @@ export function attachAssemblyController(options: ControllerOptions) {
   const { domElement: canvas } = renderer;
   const pointerRig = createPointerRig(canvas, camera);
   const pointerState: PointerState = {
-    hoveredPart: null, draggedPart: null, pressedPart: null, pressedX: 0, pressedY: 0, bannerTimer: undefined,
+    hoveredPart: null,
+    draggedPart: null,
+    pressedPart: null,
+    pressedX: 0,
+    pressedY: 0,
+    bannerTimer: undefined,
   };
 
   const getDragged = () => pointerState.draggedPart;
   const getHovered = () => pointerState.hoveredPart;
   const assemblyLoop = startAssemblyLoop({ ...options, getDragged, getHovered });
-  const isPartAssembled = ({ stepNumber }: InteractivePartSpec) => checkedRef.current.includes(stepNumber);
+  const isPartAssembled = ({ stepNumber }: InteractivePartSpecification) => checkedRef.current.includes(stepNumber);
   const toggleStep = (stepNumber: number) => onToggleRef.current?.(stepNumber);
-
-  const dragPart = (draggedPart: InteractivePartSpec, event: PointerEvent) => {
-    const { group, assembledPos } = draggedPart;
-    const localPosition = projectDragToLocal(pointerRig, event, root);
-    if (!localPosition) return;
-    group.position.copy(localPosition);
-    const isNearSocket = group.position.distanceTo(assembledPos) < SNAP_HINT_DIST;
-    const dragHint = dragHintFor(draggedPart, isPartAssembled(draggedPart), isNearSocket);
-    setHudText(dragHint);
-  };
-
-  const hoverPart = (event: PointerEvent) => {
-    const partHit = pickPartHit(pointerRig, event, parts);
-    pointerState.hoveredPart = partHit?.part ?? null;
-    if (!partHit) {
-      canvas.style.cursor = "default";
-      setHudText(CANVAS_HINT);
-      return;
-    }
-    const { part, object } = partHit;
-    const isAssembled = isPartAssembled(part);
-    canvas.style.cursor = shouldCapturePartDrag(object, isAssembled) ? "grab" : "pointer";
-    setHudText(hoverHintFor(part, isAssembled));
-  };
-
-  const handlePointerMove = (event: PointerEvent) => {
-    const { draggedPart } = pointerState;
-    if (draggedPart) dragPart(draggedPart, event);
-    else hoverPart(event);
-  };
+  const { handlePointerMove } = createPartHover({
+    pointerRig,
+    root,
+    isPartAssembled,
+    setHudText,
+    parts,
+    pointerState,
+    canvas,
+  });
 
   const handlePointerDown = (event: PointerEvent) => {
     const { clientX: pressedX, clientY: pressedY, pointerId } = event;
@@ -93,7 +69,11 @@ export function attachAssemblyController(options: ControllerOptions) {
   const endDrag = ({ pointerId }: PointerEvent) => {
     if (pointerState.draggedPart) {
       canvas.style.cursor = "grab";
-      try { canvas.releasePointerCapture(pointerId); } catch { /* the browser already let go */ }
+      try {
+        canvas.releasePointerCapture(pointerId);
+      } catch {
+        /* the browser already let go */
+      }
     }
     pointerState.draggedPart = null;
     pointerState.pressedPart = null;
@@ -103,7 +83,8 @@ export function attachAssemblyController(options: ControllerOptions) {
 
   const hideBannerLater = () => {
     clearTimeout(pointerState.bannerTimer);
-    pointerState.bannerTimer = setTimeout(() => setSnapBanner(null), SNAP_BANNER_MS);
+    const updateTimeout = () => setSnapBanner(null);
+    pointerState.bannerTimer = setTimeout(updateTimeout, SNAP_BANNER_MILLISECONDS);
   };
 
   const handlePointerUp = (event: PointerEvent) => {
@@ -113,34 +94,45 @@ export function attachAssemblyController(options: ControllerOptions) {
     const releasedPart = draggedPart ?? pressedPart;
     endDrag(event);
     if (!releasedPart) return;
-    const { group, assembledPos, stepNumber } = releasedPart;
+    const { group, assembledPosition, stepNumber } = releasedPart;
     const moveDistance = Math.hypot(event.clientX - pressedX, event.clientY - pressedY);
-    const distanceFromAssembled = group.position.distanceTo(assembledPos);
+    const distanceFromAssembled = group.position.distanceTo(assembledPosition);
     const isAssembled = isPartAssembled(releasedPart);
     const pointerRelease = { moveDistance, distanceFromAssembled, isAssembled, hasDraggedPart, wasOrbiting };
+    const whenClickToggleOrAssembleSnap = (releaseAction: ReleaseAction) => {
+      toggleStep(stepNumber);
+      if (isAssembled) return;
+      assemblyLoop.triggerBurst(assembledPosition);
+      setSnapBanner(snapBannerFor(releasedPart, releaseAction === "click-toggle"));
+      hideBannerLater();
+    };
+    const whenDisassemble = () => toggleStep(stepNumber);
     match(evaluatePointerRelease(pointerRelease))
-      .with("click-toggle", "assemble-snap", (releaseAction) => {
-        toggleStep(stepNumber);
-        if (isAssembled) return;
-        assemblyLoop.triggerBurst(assembledPos);
-        setSnapBanner(snapBannerFor(releasedPart, releaseAction === "click-toggle"));
-        hideBannerLater();
-      })
-      .with("disassemble", () => toggleStep(stepNumber))
-      .with("none", () => undefined)
+      .with("click-toggle", "assemble-snap", whenClickToggleOrAssembleSnap)
+      .with("disassemble", whenDisassemble)
+      .with("none", constant(undefined))
       .exhaustive();
   };
 
   const pointerHandlers = {
-    pointermove: handlePointerMove, pointerdown: handlePointerDown, pointerup: handlePointerUp, pointercancel: endDrag,
+    pointermove: handlePointerMove,
+    pointerdown: handlePointerDown,
+    pointerup: handlePointerUp,
+    pointercancel: endDrag,
   };
-  forEach(POINTER_EVENTS, (eventName) => { canvas.addEventListener(eventName, pointerHandlers[eventName]); });
+  const addEventListenerForAttachAssemblyController = (eventName: EventName) => {
+    canvas.addEventListener(eventName, pointerHandlers[eventName]);
+  };
+  forEach(POINTER_EVENTS, addEventListenerForAttachAssemblyController);
   const resizeObserver = attachCanvasResize({ mountElement, camera, renderer, getSize });
 
   return () => {
     resizeObserver.disconnect();
     clearTimeout(pointerState.bannerTimer);
-    forEach(POINTER_EVENTS, (eventName) => { canvas.removeEventListener(eventName, pointerHandlers[eventName]); });
+    const removeEventListenerForAttachAssemblyController = (eventName: EventName) => {
+      canvas.removeEventListener(eventName, pointerHandlers[eventName]);
+    };
+    forEach(POINTER_EVENTS, removeEventListenerForAttachAssemblyController);
     assemblyLoop.stop();
   };
 }

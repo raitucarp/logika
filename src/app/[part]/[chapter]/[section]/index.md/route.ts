@@ -1,14 +1,25 @@
 import { getLiveSections } from "@/data/catalog";
 import { topicMarkdownResponse } from "@/lib/llm/llms-index";
+import type { SectionNode } from "@/data/catalog/types";
 
 export const dynamic = "force-static";
 
+const createSectionParameters = ({ partSlug: part, chapterSlug: chapter, slug: section }: SectionNode) => ({
+  part,
+  chapter,
+  section,
+});
+
 export function generateStaticParams() {
-  return getLiveSections().map(({ partSlug: part, chapterSlug: chapter, slug: section }) => ({ part, chapter, section }));
+  return getLiveSections().map(createSectionParameters);
+}
+
+interface GETProps {
+  readonly params: Promise<{ section: string }>;
 }
 
 /** Markdown twin of the topic page, linked from llms.txt and <link rel="alternate">. */
-export async function GET(_request: Request, { params }: { readonly params: Promise<{ section: string }> }) {
+export async function GET(_request: Request, { params }: GETProps) {
   const { section } = await params;
   return topicMarkdownResponse(section);
 }

@@ -12,8 +12,8 @@ export type Pair = [string, string];
  * arrives once that many villagers have been housed.
  */
 export interface Testimony {
-  readonly a: string;
-  readonly b: string;
+  readonly first: string;
+  readonly second: string;
   readonly kin: boolean;
   readonly after?: number;
 }
@@ -24,7 +24,7 @@ export interface Proposal {
   readonly houses: string[][];
 }
 
-export interface Spec {
+export interface Specification {
   /** The set A, in the order the villagers queue at the gate (numbers as strings in festival levels). */
   readonly villagers: string[];
   /** Kinship testimonies that generate the relation (kin levels). */
@@ -38,7 +38,7 @@ export interface Spec {
   /** Labour: moves of villagers who already live in a house. */
   readonly labor: number;
   /** Moves for three stars. */
-  readonly par: number;
+  readonly targetMoves: number;
   /** Betel offerings: failed councils, wrong strikes and wrong judgements each cost one. */
   readonly chances: number;
   /** Every placement is judged at once (the rule is fully known). */

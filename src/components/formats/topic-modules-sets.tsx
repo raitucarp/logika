@@ -15,28 +15,32 @@ import { PairsComposition } from "./remotion/PairsComposition";
 import { RussellComposition } from "./remotion/RussellComposition";
 import type { Interactive, TopicModule } from "./topic-module-types";
 
-function ExtensionalityLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <ExtensionalityLabs config={interactive.extensionality} challenge={interactive.challenge} />;
+interface ExtensionalityLabsEntryProps {
+  interactive: Interactive;
 }
 
-function SubsetsLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <SubsetsLabs config={interactive.subsets} challenge={interactive.challenge} />;
+function ExtensionalityLabsEntry({ interactive }: ExtensionalityLabsEntryProps) {
+  return <ExtensionalityLabs configuration={interactive.extensionality} challenge={interactive.challenge} />;
 }
 
-function ImportantSetsLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <ImportantSetsLabs config={interactive.importantSets} challenge={interactive.challenge} />;
+function SubsetsLabsEntry({ interactive }: ExtensionalityLabsEntryProps) {
+  return <SubsetsLabs configuration={interactive.subsets} challenge={interactive.challenge} />;
 }
 
-function UnionsLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <UnionsIntersectionsLabs config={interactive.unions} challenge={interactive.challenge} />;
+function ImportantSetsLabsEntry({ interactive }: ExtensionalityLabsEntryProps) {
+  return <ImportantSetsLabs configuration={interactive.importantSets} challenge={interactive.challenge} />;
 }
 
-function PairsLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <PairsLabs config={interactive.pairs} challenge={interactive.challenge} />;
+function UnionsLabsEntry({ interactive }: ExtensionalityLabsEntryProps) {
+  return <UnionsIntersectionsLabs configuration={interactive.unions} challenge={interactive.challenge} />;
 }
 
-function RussellLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <RussellLabs config={interactive.russell} challenge={interactive.challenge} />;
+function PairsLabsEntry({ interactive }: ExtensionalityLabsEntryProps) {
+  return <PairsLabs configuration={interactive.pairs} challenge={interactive.challenge} />;
+}
+
+function RussellLabsEntry({ interactive }: ExtensionalityLabsEntryProps) {
+  return <RussellLabs configuration={interactive.russell} challenge={interactive.challenge} />;
 }
 
 /** Bespoke labs and animation of each topic in the chapter "Himpunan". */

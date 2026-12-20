@@ -10,7 +10,7 @@ export interface LabChallengeOption {
   ok: boolean;
 }
 
-export interface LabChallengeConfig {
+export interface LabChallengeConfiguration {
   kicker: string;
   title: string;
   prompt?: string;
@@ -21,22 +21,22 @@ export interface LabChallengeConfig {
   wrongHint?: string;
 }
 
-export interface ExtLabItem {
+export interface ExtensionLabItem {
   id: string;
   label: string;
   spice: string;
   color: string;
 }
 
-export interface ExtLabConfig {
+export interface ExtensionLabConfiguration {
   vesselEyebrow: string;
   vesselTitle: string;
   modeLabels: { spice: string; number: string };
   equalMessage: string;
-  diffMessage: string;
-  onlyInAPrefix: string;
-  onlyInBPrefix: string;
-  dupFlashMessage: string;
+  differentMessage: string;
+  onlyInFirstPrefix: string;
+  onlyInSecondPrefix: string;
+  duplicateFlashMessage: string;
   vesselPrefix: string;
   vesselCaption: string;
   notesUnit: string;
@@ -45,9 +45,9 @@ export interface ExtLabConfig {
   duplicateLabel: string;
   clearTitle: string;
   emptyLabel: string;
-  dupTag: string;
+  duplicateTag: string;
   togglePrompt: string;
-  items: ExtLabItem[];
+  items: ExtensionLabItem[];
   sieve: {
     eyebrow: string;
     title: string;
@@ -56,69 +56,6 @@ export interface ExtLabConfig {
     resultPrefix: string;
     perfectNote: string;
   };
-}
-
-export interface SubsetsLabConfig {
-  latticeEyebrow: string;
-  latticeTitle: string;
-  latticeHint: string;
-  latticeInspectPrefix: string;
-  selectionPrefix: string;
-  instruction: string;
-  powerEyebrow: string;
-  powerTitle: string;
-  baseSymbols: string[];
-  baseSetPrefix: string;
-  memberUnit: string;
-  powerSetMiddle: string;
-  subsetSuffix: string;
-  sizeSuffix: string;
-  newTagPrefix: string;
-}
-
-export interface ImportantSetsSample {
-  id: string;
-  label: string;
-  tex: string;
-  inN: boolean;
-  inZ: boolean;
-  inQ: boolean;
-  inR: boolean;
-  note: string;
-}
-
-export interface ImportantSetsLabConfig {
-  layersEyebrow: string;
-  layersTitle: string;
-  pickHint: string;
-  samples: ImportantSetsSample[];
-  rings: { id: "inN" | "inZ" | "inQ" | "inR"; sym: string; label: string; color: string }[];
-  loomEyebrow: string;
-  loomTitle: string;
-  loomHint: string;
-  addZeroLabel: string;
-  addOneLabel: string;
-  popLabel: string;
-  clearLabel: string;
-  currentPrefix: string;
-  emptyStringLabel: string;
-}
-
-export interface UnionsLabConfig {
-  vennEyebrow: string;
-  vennTitle: string;
-  disjointBadge: string;
-  universe: string[];
-  setALabel: string;
-  setBLabel: string;
-  cards: { union: string; intersection: string; diffAB: string; diffBA: string };
-  familyEyebrow: string;
-  familyTitle: string;
-  familyUniverse: string[];
-  boxPrefix: string;
-  boxSuffix: string;
-  bigUnionLabel: string;
-  bigInterLabel: string;
 }
 
 export type AssemblyStageVariant =

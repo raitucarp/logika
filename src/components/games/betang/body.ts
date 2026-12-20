@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { map, times } from "lodash-es";
+import { constant, map, times } from "lodash-es";
 import { match } from "ts-pattern";
 import { makeBlock, makeFigure, makeMarker, makeRisoMaterial, pickable, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
@@ -54,16 +54,27 @@ function makeHornbill(palette: GamePalette) {
 function makeStair(palette: GamePalette) {
   const group = pickable(new THREE.Group(), { stair: true });
   const run = 1.0;
-  const log = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, Math.hypot(HOUSE.floor, run) + 0.2, 9), makeRisoMaterial({ color: WOOD_LIGHT, halftone: 0.4 })));
+  const log = shadowed(
+    new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.13, Math.hypot(HOUSE.floor, run) + 0.2, 9),
+      makeRisoMaterial({ color: WOOD_LIGHT, halftone: 0.4 })
+    )
+  );
   log.rotation.x = -Math.atan2(run, HOUSE.floor);
   log.position.set(0, HOUSE.floor / 2, HOUSE.depth + run / 2);
-  const notches = times(4, (index) => {
+  const createNotch = (index: number) => {
     const block = makeBlock(0.26, 0.04, 0.1, { color: WOOD, halftone: 0.3 }, 0.01);
-    const k = (index + 0.6) / 4.4;
-    block.position.set(0, HOUSE.floor * (1 - k) + 0.02, HOUSE.depth + run * k);
+    const notchProgress = (index + 0.6) / 4.4;
+    block.position.set(0, HOUSE.floor * (1 - notchProgress) + 0.02, HOUSE.depth + run * notchProgress);
     return block;
-  });
-  const post = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, HOUSE.floor + 1.5, 8), makeRisoMaterial({ color: WOOD, halftone: 0.35 })));
+  };
+  const notches = times(4, createNotch);
+  const post = shadowed(
+    new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.1, HOUSE.floor + 1.5, 8),
+      makeRisoMaterial({ color: WOOD, halftone: 0.35 })
+    )
+  );
   post.position.set(-0.45, (HOUSE.floor + 1.5) / 2, HOUSE.depth - 0.05);
   const bird = makeHornbill(palette);
   bird.position.set(-0.45, HOUSE.floor + 1.6, HOUSE.depth - 0.05);
@@ -73,14 +84,23 @@ function makeStair(palette: GamePalette) {
   return group;
 }
 
+const hideFrame = ({ userData }: THREE.Mesh<THREE.ExtrudeGeometry, THREE.MeshStandardMaterial>) =>
+  (userData.noFrame = true);
+
 export function buildBody(plan: Plan, palette: GamePalette) {
   const { nila, gold } = palette;
-  const { doors, dx } = plan;
+  const { doors, deltaX } = plan;
   const group = new THREE.Group();
-  const length = (doors + 30) * dx;
+  const length = (doors + 30) * deltaX;
   const wall = makeBlock(length, HOUSE.door + 0.85, 0.2, { color: WOOD, halftone: 0.4 }, 0.04);
   wall.position.set(0, HOUSE.floor, -0.12);
-  const floor = makeBlock(length, 0.1, HOUSE.depth + 0.3, { color: WOOD_LIGHT, halftone: 0.35, hasGrid: true, gridColor: WOOD }, 0.03);
+  const floor = makeBlock(
+    length,
+    0.1,
+    HOUSE.depth + 0.3,
+    { color: WOOD_LIGHT, halftone: 0.35, hasGrid: true, gridColor: WOOD },
+    0.03
+  );
   floor.position.set(0, HOUSE.floor - 0.1, (HOUSE.depth - 0.3) / 2);
   const roof = makeRoof(length);
   roof.position.set(0, HOUSE.floor + HOUSE.door + 0.78, -0.9);
@@ -94,7 +114,7 @@ export function buildBody(plan: Plan, palette: GamePalette) {
   const here = makeMarker(gold, 0.32);
   here.position.set(0, HOUSE.floor + 0.02, 0.45);
   group.add(wall, floor, roof, under, stair, tingang, here);
-  map([wall, floor, roof, under], ({ userData }) => (userData.noFrame = true));
+  map([wall, floor, roof, under], hideFrame);
   const life = { walk: 0, knock: 9, face: Math.PI };
 
   return {
@@ -102,12 +122,13 @@ export function buildBody(plan: Plan, palette: GamePalette) {
     stair,
     tingang,
     /** Moves the stair with the row (door 0 sits at its head). */
-    place: (scroll: number) => (stair.position.x = (0 - scroll) * dx),
+    place: (scroll: number) => (stair.position.x = (0 - scroll) * deltaX),
     /** Tingang faces the way he walks (or the door), and knocks. */
-    face: (direction: number) => (life.face = match(direction)
-      .when(() => direction > 0, () => Math.PI / 2)
-      .when(() => direction < 0, () => -Math.PI / 2)
-      .otherwise(() => Math.PI)),
+    face: (direction: number) =>
+      (life.face = match(direction)
+        .when(constant(direction > 0), constant(Math.PI / 2))
+        .when(constant(direction < 0), constant(-Math.PI / 2))
+        .otherwise(constant(Math.PI))),
     walking: (isOn: boolean) => (life.walk = isOn ? 1 : 0),
     knock: () => (life.knock = 0),
     tick: (deltaSeconds: number, elapsed: number) => {

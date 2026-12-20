@@ -1,23 +1,28 @@
 "use client";
 
 import React from "react";
-import type { LabChallengeConfig } from "@/data/schema/interactive-items";
-import type { EquinumerosityLabConfig } from "@/data/schema/equinumerosity-lab";
-import { EquMatchCard } from "./EquMatchCard";
-import { EquTraysCard } from "./EquTraysCard";
-import { EquFeast3DCard } from "./EquFeast3DCard";
+import type { LabChallengeConfiguration } from "@/data/schema/interactive-items";
+import type { EquinumerosityLabConfiguration } from "@/data/schema/equinumerosity-lab";
+import { EquinumerosityMatchCard } from "./EquinumerosityMatchCard";
+import { EquinumerosityTraysCard } from "./EquinumerosityTraysCard";
+import { EquinumerosityFeast3DCard } from "./EquinumerosityFeast3DCard";
 import { LabChallengeCard } from "./LabChallengeCard";
 import { lab } from "./lab.styles";
 
+interface EquinumerosityLabsProps {
+  readonly configuration?: EquinumerosityLabConfiguration;
+  readonly challenge?: LabChallengeConfiguration;
+}
+
 /** Labs of the "sama-banyak" topic: the matching bench, the three trays of ≈, and the begibung in 3D. */
-export function EquinumerosityLabs({ config, challenge }: { readonly config?: EquinumerosityLabConfig; readonly challenge?: LabChallengeConfig }) {
-  if (!config) return null;
+export function EquinumerosityLabs({ configuration, challenge }: EquinumerosityLabsProps) {
+  if (!configuration) return null;
   const challengeCard = challenge ? <LabChallengeCard {...challenge} /> : null;
   return (
     <div className={lab.stack()}>
-      <EquMatchCard config={config.match} />
-      <EquTraysCard config={config.trays} />
-      <EquFeast3DCard config={config.feast} />
+      <EquinumerosityMatchCard configuration={configuration.match} />
+      <EquinumerosityTraysCard configuration={configuration.trays} />
+      <EquinumerosityFeast3DCard configuration={configuration.feast} />
       {challengeCard}
     </div>
   );

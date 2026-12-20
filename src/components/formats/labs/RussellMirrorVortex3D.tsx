@@ -14,26 +14,27 @@ interface RussellMirrorVortex3DProps {
   readonly tag: string;
 }
 
-const RUSSELL_MIRROR_VORTEX3_D_STAGE = { height: 320, fov: 42, backgroundColor: "#0f1420", cameraPosition: [0, 0.9, 7.6] } as const;
+const RUSSELL_MIRROR_VORTEX_3D_STAGE = { height: 320, fieldOfView: 42, backgroundColor: "#0f1420", cameraPosition: [0, 0.9, 7.6] } as const;
 
 /** Two facing mirrors, a gold ring standing for R, and an orb "R" that tries to settle in or out of it. */
 export function RussellMirrorVortex3D({ mode, hint, tag }: RussellMirrorVortex3DProps) {
   const modeRef = useRef<VortexMode>(mode);
   const rigRef = useRef<VortexRig | null>(null);
   const dragRef = useRef({ active: false, lastX: 0, yaw: 0 });
-  useEffect(() => {
+  const setModeRefCurrent = () => {
     modeRef.current = mode;
-  }, [mode]);
+  };
+  useEffect(setModeRefCurrent, [mode]);
 
-  const handleSetup = useCallback(({ scene, root, renderer, domElement }: ThreeStageContext) => {
-    domElement.style.touchAction = "none";
-    domElement.style.cursor = "grab";
+  const handleSetup = useCallback(({ scene, root, renderer, canvasElement }: ThreeStageContext) => {
+    canvasElement.style.touchAction = "none";
+    canvasElement.style.cursor = "grab";
     const { rig, dispose } = buildVortexScene(scene, root, renderer);
     rigRef.current = rig;
 
     const onDown = ({ clientX, pointerId }: PointerEvent) => {
       dragRef.current = { ...dragRef.current, active: true, lastX: clientX };
-      domElement.setPointerCapture(pointerId);
+      canvasElement.setPointerCapture(pointerId);
     };
     const onMove = ({ clientX }: PointerEvent) => {
       if (!dragRef.current.active) return;
@@ -43,12 +44,17 @@ export function RussellMirrorVortex3D({ mode, hint, tag }: RussellMirrorVortex3D
     const onUp = ({ pointerId }: PointerEvent) => {
       dragRef.current = { ...dragRef.current, active: false };
       try {
-        domElement.releasePointerCapture(pointerId);
+        canvasElement.releasePointerCapture(pointerId);
       } catch {
         /* noop */
       }
     };
-    const stopListening = listenToPointer(domElement, { pointerdown: onDown, pointermove: onMove, pointerup: onUp, pointercancel: onUp });
+    const stopListening = listenToPointer(canvasElement, {
+      pointerdown: onDown,
+      pointermove: onMove,
+      pointerup: onUp,
+      pointercancel: onUp,
+    });
     return () => {
       stopListening();
       rigRef.current = null;
@@ -66,7 +72,7 @@ export function RussellMirrorVortex3D({ mode, hint, tag }: RussellMirrorVortex3D
 
   return (
     <div className={lab.stageFrame()}>
-      <ThreeStageCanvas {...RUSSELL_MIRROR_VORTEX3_D_STAGE} onSetup={handleSetup} onFrame={handleFrame} />
+      <ThreeStageCanvas {...RUSSELL_MIRROR_VORTEX_3D_STAGE} onSetup={handleSetup} onFrame={handleFrame} />
       <div className={lab.stageOverlay()}>
         <span className={lab.stageCaption()}>{hint}</span>
         <span className={LAB_LOOKS.stageTag}>

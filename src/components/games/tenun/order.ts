@@ -1,7 +1,22 @@
-import { filter, find, fromPairs, includes, map, reject, some } from "lodash-es";
+import { constant, filter, find, fromPairs, includes, map, reject, some } from "lodash-es";
 import { match } from "ts-pattern";
-import { identity, rel, type Rel } from "./rules";
-import type { BoardSpec, Ink, OrderSpec, PegSpec, Spec, ToolCode } from "./types";
+import { identity, otherRelation, type Relation } from "./rules";
+import type {
+  BoardSpecification,
+  Ink,
+  OrderSpecification,
+  PegSpecification,
+  Specification,
+  ToolCode,
+  SpoolSpecification,
+} from "./types";
+
+interface CreateSpoolResult {
+  id: string;
+  ink: Ink;
+  note: string;
+  relation: Relation;
+}
 
 /**
  * Everything derived once per order: its board, the spools with their
@@ -21,19 +36,19 @@ export interface Spool {
   readonly id: string;
   readonly ink: Ink;
   readonly note: string;
-  readonly rel: Rel;
+  readonly relation: Relation;
 }
 
 export interface Target {
-  readonly rel: Rel | null;
+  readonly relation: Relation | null;
   readonly set: string[] | null;
 }
 
-export interface OrderInfo {
+export interface OrderInformation {
   readonly index: number;
-  readonly spec: OrderSpec;
+  readonly specification: OrderSpecification;
   readonly boardKey: string;
-  readonly board: BoardSpec;
+  readonly board: BoardSpecification;
   readonly pegs: string[];
   readonly spools: Record<string, Spool>;
   /** Spools on the rack (loadable). */
@@ -42,7 +57,7 @@ export interface OrderInfo {
   readonly target: Target;
   readonly isClosure: boolean;
   /** The order uses a peg set A (Memangkas or Menyorot). */
-  readonly isUsingA: boolean;
+  readonly isUsingMarkedSet: boolean;
   /** Ids to in-world labels and to full names. */
   readonly label: (id: string) => string;
   readonly name: (id: string) => string;
@@ -50,33 +65,45 @@ export interface OrderInfo {
 
 export const parseTool = (code: ToolCode): Tool => {
   const [kind, spool] = code.split(":");
-  const known = find(TOOL_KINDS, (k) => k === kind) ?? "balik";
+  const isToolKindOfKind = (toolKind: ToolKind) => toolKind === kind;
+  const known = find(TOOL_KINDS, isToolKindOfKind) ?? "balik";
   return spool ? { kind: known, spool } : { kind: known };
 };
 
-const spoolRel = (pegs: string[], spool: BoardSpec["spools"][number]) => (spool.identity ? identity(pegs) : rel(spool.pairs ?? []));
+const spoolRelation = (pegs: string[], spool: BoardSpecification["spools"][number]) =>
+  spool.identity ? identity(pegs) : otherRelation(spool.pairs ?? []);
 
-const pegOf = ({ pegs }: BoardSpec, id: string): PegSpec | undefined => find(pegs, { id });
+const pegOf = ({ pegs }: BoardSpecification, id: string): PegSpecification | undefined => find(pegs, { id });
 
-export function orderInfo(spec: Spec, order: OrderSpec, index: number): OrderInfo {
+const isMarkedSetTool = ({ kind }: Tool) => includes(["pangkas", "sorot"], kind);
+
+export function orderInformation(
+  specification: Specification,
+  order: OrderSpecification,
+  index: number
+): OrderInformation {
   const { target, mode } = order;
-  const { boards } = spec;
+  const { boards } = specification;
   const board = boards[order.board] ?? boards[Object.keys(boards)[0]];
   const pegs = map(board.pegs, "id");
-  const spools = fromPairs(map(board.spools, (spool) => [spool.id, { id: spool.id, ink: spool.ink, note: spool.note, rel: spoolRel(pegs, spool) }]));
+  const createSpool = (spool: SpoolSpecification): [string, CreateSpoolResult] => [
+    spool.id,
+    { id: spool.id, ink: spool.ink, note: spool.note, relation: spoolRelation(pegs, spool) },
+  ];
+  const spools = fromPairs(map(board.spools, createSpool));
   const tools = map(order.tools, parseTool);
   return {
     index,
-    spec: order,
+    specification: order,
     boardKey: order.board,
     board,
     pegs,
     spools,
     rack: order.spools ?? map(reject(board.spools, "identity"), "id"),
     tools,
-    target: { rel: target.pairs ? rel(target.pairs) : null, set: target.set ?? null },
+    target: { relation: target.pairs ? otherRelation(target.pairs) : null, set: target.set ?? null },
     isClosure: mode === "closure",
-    isUsingA: some(tools, ({ kind }) => includes(["pangkas", "sorot"], kind)),
+    isUsingMarkedSet: some(tools, isMarkedSetTool),
     label: (id) => pegOf(board, id)?.label ?? id,
     name: (id) => pegOf(board, id)?.name ?? pegOf(board, id)?.label ?? id,
   };
@@ -85,13 +112,16 @@ export function orderInfo(spec: Spec, order: OrderSpec, index: number): OrderInf
 /** Glyph of a tool station (math notation), e.g. "⁻¹", "| Q", "↾A", "[A]", "∪ Id", "∖ Q". */
 export const toolGlyph = ({ kind, spool }: Tool) =>
   match(kind)
-    .with("balik", () => "⁻¹")
-    .with("sambung", () => `| ${spool ?? ""}`)
-    .with("pangkas", () => "↾A")
-    .with("sorot", () => "[A]")
-    .with("gabung", () => `∪ ${spool ?? ""}`)
-    .with("buang", () => `∖ ${spool ?? ""}`)
+    .with("balik", constant("⁻¹"))
+    .with("sambung", constant(`| ${spool ?? ""}`))
+    .with("pangkas", constant("↾A"))
+    .with("sorot", constant("[A]"))
+    .with("gabung", constant(`∪ ${spool ?? ""}`))
+    .with("buang", constant(`∖ ${spool ?? ""}`))
     .exhaustive();
 
 /** Pegs sorted in board order (for readable lists). */
-export const inBoardOrder = ({ pegs }: OrderInfo, ids: string[]) => filter(pegs, (peg) => includes(ids, peg));
+export const inBoardOrder = ({ pegs }: OrderInformation, ids: string[]) => {
+  const isInIds = (peg: string) => includes(ids, peg);
+  return filter(pegs, isInIds);
+};

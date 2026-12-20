@@ -4,8 +4,20 @@ import type { Flow } from "./flow";
 import { sail } from "./rulebook";
 import { berthIsle, fleetOf, sourceIsle } from "./rules";
 import type { SessionState } from "./state";
-import { fill, say, sideVars } from "./text";
-import type { Card, Labels, RuleStep, Spec } from "./types";
+import { fill, say, sideVariables } from "./text";
+import type { Card, Labels, RuleStep, Specification } from "./types";
+import type { Voyage } from "./rulebook";
+
+interface IsInDrawnInput {
+  to: string;
+}
+
+interface Clash {
+  readonly to: string;
+  readonly from: string[];
+}
+
+type ActionFunction<Value extends unknown[]> = (ruleStep: RuleStep, ...actionArguments: Value) => unknown;
 
 /**
  * Rules for endless fleets. A card names a rule; choosing it sails every
@@ -16,16 +28,27 @@ import type { Card, Labels, RuleStep, Spec } from "./types";
  * nothing yet, so the toast gives the general reason the rule never fails.
  * "Impossible" is right only where the level says so (Cantor's theorem).
  */
-export function createRuling(spec: Spec, labels: Labels, state: SessionState, flow: Flow, tween: Tweener) {
+export function createRuling(
+  specification: Specification,
+  labels: Labels,
+  state: SessionState,
+  flow: Flow,
+  tween: Tweener
+) {
   const { wait } = tween;
   const { ruleClash, ruleLost, triedCard, ruleGood, exploreNote, claimRuleWrong } = labels;
-  const { toast, mistake, finish, idle, sync } = flow;
+  const { toast, mistake, finish, idle, synchronize } = flow;
 
-  const failText = (ruleStep: RuleStep, { why }: Card, lost: string[], clash: { readonly to: string; readonly from: string[] } | undefined) => {
-    const vars = sideVars(labels, spec, ruleStep.side);
+  const failText = (ruleStep: RuleStep, { why }: Card, lost: string[], clash: Clash | undefined) => {
+    const variables = sideVariables(labels, specification, ruleStep.side);
     const head = clash
-      ? fill(ruleClash, { ...vars, x: say(labels, clash.from[0]), y: say(labels, clash.from[1]), berth: say(labels, clash.to) })
-      : fill(ruleLost, { ...vars, boat: say(labels, lost[0] ?? "") });
+      ? fill(ruleClash, {
+          ...variables,
+          x: say(labels, clash.from[0]),
+          y: say(labels, clash.from[1]),
+          berth: say(labels, clash.to),
+        })
+      : fill(ruleLost, { ...variables, boat: say(labels, lost[0] ?? "") });
     return `${head} ${why}`;
   };
 
@@ -34,28 +57,32 @@ export function createRuling(spec: Spec, labels: Labels, state: SessionState, fl
     const card = cards[index];
     if (!card) return;
     if (includes(state.tried, index)) return toast(triedCard, "info");
-    const boats = fleetOf(spec, sourceIsle(ruleStep.side)).items;
-    const result = sail(card.rule, boats, fleetOf(spec, berthIsle(ruleStep.side)).kind);
+    const boats = fleetOf(specification, sourceIsle(ruleStep.side)).items;
+    const result = sail(card.rule, boats, fleetOf(specification, berthIsle(ruleStep.side)).kind);
     Object.assign(state, { isBusy: true, selected: null, flash: null, tried: [...state.tried, index] });
-    await reduce(
-      result.voyages,
-      (chain, { to, from }) =>
-        chain.then(async () => {
-          if (to !== null) state.moor = { ...state.moor, [ruleStep.side]: { ...state.moor[ruleStep.side], [from]: to } };
-          else state.lost = { ...state.lost, [ruleStep.side]: [...state.lost[ruleStep.side], from] };
-          sync();
-          await wait(0.14);
-        }),
-      Promise.resolve()
-    );
-    const drawn = fleetOf(spec, berthIsle(ruleStep.side)).items;
-    const clash = find(result.clashes, ({ to }) => includes(drawn, to)) ?? result.clashes[0];
+    const chainVoyage = (chain: Promise<void>, { to, from }: Voyage) => {
+      const recordVoyage = async () => {
+        if (to !== null) state.moor = { ...state.moor, [ruleStep.side]: { ...state.moor[ruleStep.side], [from]: to } };
+        else state.lost = { ...state.lost, [ruleStep.side]: [...state.lost[ruleStep.side], from] };
+        synchronize();
+        await wait(0.14);
+      };
+      return chain.then(recordVoyage);
+    };
+    await reduce(result.voyages, chainVoyage, Promise.resolve());
+    const drawn = fleetOf(specification, berthIsle(ruleStep.side)).items;
+    const isInDrawn = ({ to }: IsInDrawnInput) => includes(drawn, to);
+    const clash = find(result.clashes, isInDrawn) ?? result.clashes[0];
     if (!clash && result.lost.length === 0) {
       state.isBusy = false;
       return void finish(fill(ruleGood, { why: card.why }), null, null, 3);
     }
     const ids = clash ? [clash.to] : [];
-    const flash = { a: berthIsle(ruleStep.side) === "a" ? ids : [], b: berthIsle(ruleStep.side) === "b" ? ids : [], tone: "bad" as const };
+    const flash = {
+      first: berthIsle(ruleStep.side) === "first" ? ids : [],
+      second: berthIsle(ruleStep.side) === "second" ? ids : [],
+      tone: "bad" as const,
+    };
     const text = failText(ruleStep, card, result.lost, clash);
     if (explore) {
       state.flash = flash;
@@ -63,21 +90,28 @@ export function createRuling(spec: Spec, labels: Labels, state: SessionState, fl
     } else mistake(text, flash, null);
     await wait(2.2);
     if (state.isDone) return;
-    Object.assign(state, { isBusy: false, flash: null, moor: { ...state.moor, [ruleStep.side]: {} }, lost: { ...state.lost, [ruleStep.side]: [] } });
-    sync();
+    Object.assign(state, {
+      isBusy: false,
+      flash: null,
+      moor: { ...state.moor, [ruleStep.side]: {} },
+      lost: { ...state.lost, [ruleStep.side]: [] },
+    });
+    synchronize();
   };
 
   const claim = (ruleStep: RuleStep) => {
     const { impossible, claimWhy } = ruleStep;
     if (impossible) return void finish(claimWhy ?? "", null, null, 3);
-    mistake(fill(claimRuleWrong, sideVars(labels, spec, ruleStep.side)), null, null);
+    mistake(fill(claimRuleWrong, sideVariables(labels, specification, ruleStep.side)), null, null);
   };
 
-  const guard = <T extends unknown[]>(action: (ruleStep: RuleStep, ...args: T) => unknown) => (...args: T) => {
-    const step = flow.step();
-    if (!idle() || step.kind !== "rule") return;
-    void action(step, ...args);
-  };
+  const guard =
+    <Value extends unknown[]>(action: ActionFunction<Value>) =>
+    (...actionArguments: Value) => {
+      const step = flow.step();
+      if (!idle() || step.kind !== "rule") return;
+      void action(step, ...actionArguments);
+    };
 
   return { choose: guard(choose), claim: guard(claim) };
 }

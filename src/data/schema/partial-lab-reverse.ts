@@ -1,9 +1,9 @@
 /** Wording for the 1/x strip and the reversed code book (the problem) of the "fungsi-parsial" topic. */
 
-import type { PtlBookPreset } from "./partial-lab";
+import type { PartialFunctionBookPreset } from "./partial-lab";
 
 /** The partial function f(x) = 1/x on a strip of the real line. */
-export interface PtlStripConfig {
+export interface PartialFunctionStripConfiguration {
   title: string;
   hint: string;
   /** Range and step of the slider for x. */
@@ -13,7 +13,7 @@ export interface PtlStripConfig {
   start: number;
   sliderLabel: string;
   /** Caption of the upper line (the arguments x) and of the lower line (the values 1/x). */
-  argLine: string;
+  argumentLine: string;
   valueLine: string;
   /** KaTeX when defined; slots `{{x}}` and `{{y}}`. */
   definedTex: string;
@@ -23,30 +23,30 @@ export interface PtlStripConfig {
   definedNote: string;
   undefinedNote: string;
   /** KaTeX of the domain, e.g. `\\operatorname{dom} f = \\mathbb{R} \\setminus \\{0\\}`. */
-  domTex: string;
+  domainTex: string;
 }
 
-export interface PtlReverseConfig {
+export interface PartialFunctionReverseConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   presetsLabel: string;
   /** Each preset is a partial function (at most one reply per signal). */
-  presets: PtlBookPreset[];
+  presets: PartialFunctionBookPreset[];
   /** Tells the learner a click on a signal cycles its reply (through "dark"). */
   cycleHint: string;
   /** Text on the cycle button while the signal is dark. */
   darkLabel: string;
-  fLabel: string;
-  gLabel: string;
+  forwardLabel: string;
+  reverseLabel: string;
   /** The rule that builds g from f (may hold `$…$`). */
-  gRule: string;
+  reverseRule: string;
   /** Slots `{{y}}`, `{{x}}`: exactly one signal x gets reply y, so g(y) = x. */
-  gUnique: string;
+  reverseUnique: string;
   /** Slot `{{y}}`: no signal gets reply y. */
-  gNone: string;
+  reverseNone: string;
   /** Slots `{{y}}`, `{{xs}}`: several signals get reply y, so g(y) is undefined. */
-  gMany: string;
+  reverseMany: string;
   injectiveYes: string;
   /** Slots `{{y}}`, `{{xs}}`: the witness of non-injectivity. */
   injectiveNo: string;
@@ -64,5 +64,5 @@ export interface PtlReverseConfig {
   vacuousNote: string;
   verdictInjective: string;
   verdictNotInjective: string;
-  strip: PtlStripConfig;
+  strip: PartialFunctionStripConfiguration;
 }

@@ -1,4 +1,4 @@
-import type { ActivityLogRecord, CompletedPageRecord, LearnerMetaRecord } from "@/lib/db";
+import type { ActivityLogRecord, CompletedPageRecord, LearnerMetaRecord } from "@/lib/database";
 
 /** An in-memory stand-in for the Dexie tables the gamification code reads and writes. */
 export function createFakeDatabase() {
@@ -13,7 +13,10 @@ export function createFakeDatabase() {
   const completedPages = {
     toArray: async () => [...pageRows.values()],
     put: async (row: CompletedPageRecord) => void pageRows.set(row.key, row),
-    bulkPut: async (rows: readonly CompletedPageRecord[]) => rows.forEach((row) => pageRows.set(row.key, row)),
+    bulkPut: async (rows: readonly CompletedPageRecord[]) => {
+      const setPageRows = (row: CompletedPageRecord) => pageRows.set(row.key, row);
+      return rows.forEach(setPageRows);
+    },
   };
   const activityLogs = { add: async (row: ActivityLogRecord) => void activityRows.push(row) };
   const clear = () => {

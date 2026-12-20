@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the inverses labs ("Kamus Bolak-Balik Lontara"); layout looks come from `prop` and `lab`. */
-export const inv = {
+export const inverse = {
   diagramSvg: cva("h-auto w-full select-none"),
   node: cva("outline-none", {
     variants: { readOnly: { true: "cursor-default", false: "cursor-pointer" } },

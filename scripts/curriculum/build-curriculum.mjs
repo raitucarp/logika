@@ -17,14 +17,18 @@ const overlay = JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/curriculum/
 const parsed = parseOpenLogic(path.join(ROOT, "OpenLogic/content"));
 const { lanes, nodes, parsedRefCount } = deriveCurriculum(parsed, overlay);
 
+const countNodeSections = (node) => node.sections.length;
+
 const curriculum = {
-  source: { chapters: nodes.length, sections: sumBy(nodes, (n) => n.sections.length), references: parsedRefCount },
+  source: { chapters: nodes.length, sections: sumBy(nodes, countNodeSections), references: parsedRefCount },
   lanes,
   nodes,
 };
 
 fs.writeFileSync(OUT, `${JSON.stringify(curriculum, null, 1)}\n`);
+
+const countPrerequisites = (node) => node.prereqs.length;
 console.log(
   `curriculum.json: ${nodes.length} chapters, ${curriculum.source.sections} sections, ${lanes.length} lanes, ` +
-    `${sumBy(nodes, (n) => n.prereqs.length)} prerequisite clauses`
+    `${sumBy(nodes, countPrerequisites)} prerequisite clauses`
 );

@@ -61,17 +61,17 @@ export interface AskRound extends RoundBase {
 
 export type Round = RakeRound | AskRound;
 
-export interface Spec {
+export interface Specification {
   /** The visible corner of the endless field. */
   readonly rows: number;
-  readonly cols: number;
+  readonly columns: number;
   /** A finite field walled by the sea (no pans beyond the edge). */
   readonly closed?: boolean;
   /** The first axis label (0 for ℕ, 1 for the positive integers ℤ⁺). */
   readonly axisStart?: number;
   /** Axis labels (default axisStart, axisStart + 1, …). */
   readonly rowLabels?: string[];
-  readonly colLabels?: string[];
+  readonly columnLabels?: string[];
   /** Explicit pan names `"n,m"` → text (default: the `panName` label with the axis labels). */
   readonly names?: Record<string, string>;
   /** The first tally number (default 0). */

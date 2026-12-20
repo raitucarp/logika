@@ -7,21 +7,24 @@ import { addAll } from "@/lib/three-add";
 
 const AMPERA = "#b23a30";
 
+const createTower = (z: number) => {
+  const createLeg = (x: number) => {
+    const leg = makeBlock(0.16, 2.8, 0.22, { color: AMPERA, halftone: 0.35 }, 0.04);
+    leg.position.set(x, -0.1, z);
+    return leg;
+  };
+  const legs = [-0.48, 0.48].map(createLeg);
+  const beam = makeBlock(1.2, 0.18, 0.22, { color: AMPERA, halftone: 0.35 }, 0.04);
+  beam.position.set(0, 2.55, z);
+  return [...legs, beam];
+};
+
 /** The bridge across the river (along z, from `z0` to `z1`): two red towers with a crossbeam each and the deck. */
 export function makeBridge(z0: number, z1: number, palette: GamePalette) {
   const group = new THREE.Group();
   const deck = makeBlock(1.0, 0.16, z1 - z0, { color: palette.inkSoft, halftone: 0.35 }, 0.05);
   deck.position.set(0, 1.0, (z0 + z1) / 2);
-  const towers = [z0 + (z1 - z0) * 0.3, z0 + (z1 - z0) * 0.7].flatMap((z) => {
-    const legs = [-0.48, 0.48].map((x) => {
-      const leg = makeBlock(0.16, 2.8, 0.22, { color: AMPERA, halftone: 0.35 }, 0.04);
-      leg.position.set(x, -0.1, z);
-      return leg;
-    });
-    const beam = makeBlock(1.2, 0.18, 0.22, { color: AMPERA, halftone: 0.35 }, 0.04);
-    beam.position.set(0, 2.55, z);
-    return [...legs, beam];
-  });
+  const towers = [z0 + (z1 - z0) * 0.3, z0 + (z1 - z0) * 0.7].flatMap(createTower);
   return addAll(group, deck, ...towers);
 }
 

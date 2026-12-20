@@ -3,24 +3,25 @@
 import React from "react";
 import { match } from "ts-pattern";
 import type { Pan } from "./zig-math";
+import { constant } from "lodash-es";
 
 export const CELL = 48;
 
 export const HEAD = 44;
 
-export const key = ({ n, m }: Pan) => `${n},${m}`;
+export const key = ({ row, column }: Pan) => `${row},${column}`;
 
-export const cx = (m: number) => HEAD + m * CELL + CELL / 2;
+export const centerX = (column: number) => HEAD + column * CELL + CELL / 2;
 
-export const cy = (n: number) => HEAD + n * CELL + CELL / 2;
+export const centerY = (row: number) => HEAD + row * CELL + CELL / 2;
 
 type PanTone = "last" | "salt" | "brine";
 
 const fillOf = (tone: PanTone) =>
   match(tone)
-    .with("last", () => "#fff7dc")
-    .with("salt", () => "#f7f4ec")
-    .with("brine", () => "#9fc3c9")
+    .with("last", constant("#fff7dc"))
+    .with("salt", constant("#f7f4ec"))
+    .with("brine", constant("#9fc3c9"))
     .exhaustive();
 
 export const ZIG_BENCH_FIELD = {
@@ -38,57 +39,63 @@ export const ZIG_BENCH_FIELD = {
 
 interface PanBoxProps {
   readonly numbers: Record<string, number>;
-  readonly p: { n: number; m: number };
+  readonly pan: { row: number; column: number };
   readonly last: string;
   readonly pick: Pan;
   readonly onPick: (pan: Pan) => void;
 }
 
 /** One pan (i, j), numbered once the walk has been there. */
-export function PanBox({ numbers, p, last, pick, onPick }: PanBoxProps) {
-  const k = numbers[key(p)];
-  const isNumbered = k !== undefined;
-  const tone = match({ isLast: key(p) === last, isNumbered })
+export function PanBox({ numbers, pan, last, pick, onPick }: PanBoxProps) {
+  const tallyNumber = numbers[key(pan)];
+  const isNumbered = tallyNumber !== undefined;
+  const tone = match({ isLast: key(pan) === last, isNumbered })
     .returnType<PanTone>()
-    .with({ isLast: true }, () => "last")
-    .with({ isNumbered: true }, () => "salt")
-    .otherwise(() => "brine");
-  const isPicked = p.n === pick.n && p.m === pick.m;
-  const pickThisPan = () => onPick(p);
+    .with({ isLast: true }, constant("last"))
+    .with({ isNumbered: true }, constant("salt"))
+    .otherwise(constant("brine"));
+  const isPicked = pan.row === pick.row && pan.column === pick.column;
+  const pickThisPan = () => onPick(pan);
   const panStroke = match({ isPicked, tone })
-    .with({ isPicked: true }, () => "#1f8f8a")
-    .with({ tone: "last" }, () => "#e6a817")
-    .otherwise(() => "#6d5640");
+    .with({ isPicked: true }, constant("#1f8f8a"))
+    .with({ tone: "last" }, constant("#e6a817"))
+    .otherwise(constant("#6d5640"));
   const panStrokeWidth = isPicked || tone === "last" ? 3.5 : 1;
-  const panLabelY = cy(p.n) + 6;
+  const panLabelY = centerY(pan.row) + 6;
   const panNumber = isNumbered ? (
-    <text x={cx(p.m)} y={panLabelY} {...ZIG_BENCH_FIELD.panLabel}>
-      {k}
+    <text x={centerX(pan.column)} y={panLabelY} {...ZIG_BENCH_FIELD.panLabel}>
+      {tallyNumber}
     </text>
   ) : null;
-  const panBox = { x: HEAD + p.m * CELL + 3, y: HEAD + p.n * CELL + 3 };
+  const panBox = { x: HEAD + pan.column * CELL + 3, y: HEAD + pan.row * CELL + 3 };
   return (
     <g onClick={pickThisPan} {...ZIG_BENCH_FIELD.pan}>
-      <rect {...panBox} {...ZIG_BENCH_FIELD.panBox} fill={fillOf(tone)} stroke={panStroke} strokeWidth={panStrokeWidth} />
+      <rect
+        {...panBox}
+        {...ZIG_BENCH_FIELD.panBox}
+        fill={fillOf(tone)}
+        stroke={panStroke}
+        strokeWidth={panStrokeWidth}
+      />
       {panNumber}
     </g>
   );
 }
 
 interface FieldHeadProps {
-  readonly i: number;
+  readonly index: number;
 }
 
 /** The number of one column and one row. */
-export function FieldHead({ i }: FieldHeadProps) {
-  const rowNumberY = cy(i) + 6;
+export function FieldHead({ index }: FieldHeadProps) {
+  const rowNumberY = centerY(index) + 6;
   return (
     <g {...ZIG_BENCH_FIELD.headNumbers}>
-      <text x={cx(i)} {...ZIG_BENCH_FIELD.columnNumber}>
-        {i}
+      <text x={centerX(index)} {...ZIG_BENCH_FIELD.columnNumber}>
+        {index}
       </text>
       <text {...ZIG_BENCH_FIELD.rowNumber} y={rowNumberY}>
-        {i}
+        {index}
       </text>
     </g>
   );

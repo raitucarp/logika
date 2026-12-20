@@ -1,6 +1,6 @@
 import React from "react";
 import { map, range, round } from "lodash-es";
-import { fracText, frac } from "@/components/formats/labs/cut-frac";
+import { fractionText, fraction } from "@/components/formats/labs/cut-fraction";
 import { INK, NO_OUTLINE, washOf } from "./inks";
 
 const WATER = washOf(INK.secondary, 22);
@@ -8,26 +8,22 @@ const WATER = washOf(INK.secondary, 22);
 /** The post stands at X; the value v sits at height Y(v) (tanda nol at Y(0), the lake's dry-season level). */
 export const X = 60;
 
-export const Y = (v: number) => round(70 - (v + 1) * 16, 2);
+export const Y = (postValue: number) => round(70 - (postValue + 1) * 16, 2);
 
 const LABEL_TEXT = { fontSize: 4, fontWeight: "bold", stroke: NO_OUTLINE } as const;
 
-export function Label({
-  x,
-  y,
-  v,
-  color = INK.soft,
-  anchor = "middle",
-}: {
+interface LabelProps {
   readonly x: number;
   readonly y: number;
-  readonly v: string;
+  readonly content: string;
   readonly color?: string;
   readonly anchor?: "start" | "middle" | "end";
-}) {
+}
+
+export function Label({ x, y, content, color = INK.soft, anchor = "middle" }: LabelProps) {
   return (
     <text x={x} y={y} textAnchor={anchor} {...LABEL_TEXT} fill={color}>
-      {v}
+      {content}
     </text>
   );
 }
@@ -38,17 +34,20 @@ const POST = {
   post: { x: X - 2.5, y: Y(2.5) - 2, width: 5, height: Y(-1) - Y(2.5) + 6, fill: "none", stroke: INK.soft, strokeWidth: "0.9" },
 } as const;
 
+const renderGaugeTick = (index: number) => {
+  const tickPath = `M${X - 2.5} ${Y(index / 4)} h${index % 2 === 0 ? 4 : 2.2}`;
+  const tickWidth = index % 2 === 0 ? 0.6 : 0.35;
+  return <path key={index} d={tickPath} stroke={INK.soft} strokeWidth={tickWidth} />;
+};
+const renderGaugeLabel = (postValue: number) => {
+  const plateY = Y(postValue) + 1.4;
+  return <Label key={postValue} {...POST.plate} y={plateY} content={fractionText(fraction(postValue))} />;
+};
+
 /** Step 1 · the post, a notch every quarter, plates at the whole numbers, and the lake at tanda nol. */
 export function Post() {
-  const gaugeTicks = map(range(-4, 11), (k) => {
-    const tickPath = `M${X - 2.5} ${Y(k / 4)} h${k % 2 === 0 ? 4 : 2.2}`;
-    const tickWidth = k % 2 === 0 ? 0.6 : 0.35;
-    return <path key={k} d={tickPath} stroke={INK.soft} strokeWidth={tickWidth} />;
-  });
-  const gaugeLabels = map([-1, 0, 1, 2], (v) => {
-    const plateY = Y(v) + 1.4;
-    return <Label key={v} {...POST.plate} y={plateY} v={fracText(frac(v))} />;
-  });
+  const gaugeTicks = map(range(-4, 11), renderGaugeTick);
+  const gaugeLabels = map([-1, 0, 1, 2], renderGaugeLabel);
   return (
     <>
       <path {...POST.waterline} />
@@ -63,16 +62,18 @@ const FLOOD = {
   tick: { stroke: INK.secondary, strokeWidth: "0.8" },
   water: { x: X - 9, width: 18, fill: WATER, stroke: NO_OUTLINE },
   surface: { stroke: INK.secondary, strokeWidth: "0.9" },
-  levelLabel: { x: X - 12, v: "√2", color: INK.secondary, anchor: "end" },
+  levelLabel: { x: X - 12, content: "√2", color: INK.secondary, anchor: "end" },
 } as const;
+
+const renderFloodTick = (index: number) => {
+  const tickPath = `M${X - 2.5} ${Y(index / 4)} h${index % 2 === 0 ? 4 : 2.2}`;
+  return <path key={index} d={tickPath} {...FLOOD.tick} />;
+};
 
 /** Step 2 · the great flood up to √2, every covered notch glowing. */
 export function Flood() {
   const top = Y(Math.SQRT2);
-  const floodTicks = map(range(-4, 6), (k) => {
-    const tickPath = `M${X - 2.5} ${Y(k / 4)} h${k % 2 === 0 ? 4 : 2.2}`;
-    return <path key={k} d={tickPath} {...FLOOD.tick} />;
-  });
+  const floodTicks = map(range(-4, 6), renderFloodTick);
   const waterHeight = Y(0) - top;
   const surfacePath = `M${X - 9} ${top} q2.25 -1 4.5 0 t4.5 0 t4.5 0 t4.5 0`;
   const levelLabelY = top + 1.4;
@@ -91,6 +92,18 @@ const RIBBONS = {
   fraction: { x: X + 15, color: INK.gold, anchor: "start" },
 } as const;
 
+const renderRibbon = ([numerator, denominator, labelY]: readonly [3, 4, 44] | readonly [4, 3, 28]) => {
+  const ribbonKey = `${numerator}/${denominator}`;
+  const bandPath = `M${X - 3} ${Y(numerator / denominator)} h6 L${X + 12} ${labelY} h2`;
+  const fractionY = labelY + 1.4;
+  return (
+    <g key={ribbonKey}>
+      <path d={bandPath} {...RIBBONS.band} />
+      <Label {...RIBBONS.fraction} y={fractionY} content={fractionText(fraction(numerator, denominator))} />
+    </g>
+  );
+};
+
 /** Step 3 · Om Ilyas's ribbons at 3/4 and 4/3 under the great flood. */
 export function Ribbons() {
   const ribbons = map(
@@ -98,17 +111,7 @@ export function Ribbons() {
       [3, 4, 44],
       [4, 3, 28],
     ] as const,
-    ([p, q, ly]) => {
-      const ribbonKey = `${p}/${q}`;
-      const bandPath = `M${X - 3} ${Y(p / q)} h6 L${X + 12} ${ly} h2`;
-      const fractionY = ly + 1.4;
-      return (
-        <g key={ribbonKey}>
-          <path d={bandPath} {...RIBBONS.band} />
-          <Label {...RIBBONS.fraction} y={fractionY} v={fracText(frac(p, q))} />
-        </g>
-      );
-    },
+    renderRibbon
   );
   return <>{ribbons}</>;
 }

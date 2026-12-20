@@ -1,15 +1,17 @@
 import { burst, floatText, shake } from "../engine";
-import type { GameEvent, IsoStage, Tweener } from "../engine";
-import { BANKS, blemishOf, starsFor } from "./rules";
+import type { GameEvent, IsometricStage, Tweener } from "../engine";
+import { blemishOf, starsFor } from "./rules";
+import { BANKS } from "./core";
 import type { Scene } from "./scene";
 import { hudItems, phaseOf, type SessionState } from "./state";
 import { fill } from "./text";
-import type { BankId, Labels, Spec } from "./types";
+import type { BankId, Labels, Specification } from "./types";
+import type { ToastTone } from "../engine/types";
 
-export interface FlowDeps {
-  readonly stage: IsoStage;
+export interface FlowDependencies {
+  readonly stage: IsometricStage;
   readonly tween: Tweener;
-  readonly spec: Spec;
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly scene: Scene;
   readonly state: SessionState;
@@ -18,13 +20,15 @@ export interface FlowDeps {
   readonly alive: () => boolean;
 }
 
+type FaultKind = "desync" | "wrong";
+
 /** The route's stops one after another, the questions, the patience that faults cost, and how a level ends. */
-export function createFlow(deps: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
+export function createFlow(dependencies: FlowDependencies) {
+  const { stage, tween, specification, labels, scene, state, emit, refresh, alive } = dependencies;
   const { palette } = stage;
-  const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
-  const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
-  const sync = () => {
+  const toast = (text: string, tone: ToastTone) => emit({ type: "toast", text, tone });
+  const hud = () => emit({ type: "hud", items: hudItems(specification, state, labels) });
+  const synchronize = () => {
     hud();
     refresh();
   };
@@ -35,23 +39,23 @@ export function createFlow(deps: FlowDeps) {
   const lose = async (reason: string) => {
     if (state.isDone) return;
     state.isDone = true;
-    sync();
+    synchronize();
     await tween.wait(1.8);
     if (alive()) emit({ type: "lose", reason });
   };
 
   const intro = () => {
     const general = state.core.isPlain ? labels.introPlain : labels.introRoute;
-    toast(spec.say ? `${spec.say} ${general}` : general, "info");
+    toast(specification.say ? `${specification.say} ${general}` : general, "info");
   };
 
   const askNow = () => {
-    const ask = spec.asks?.[state.ask];
-    if (ask) toast(`${labels.introAsk} ${ask.q}`, "info");
+    const ask = specification.asks?.[state.ask];
+    if (ask) toast(`${labels.introAsk} ${ask.question}`, "info");
   };
 
   /** A fault (a desync or a wrong answer): patience drops, and the concept says why. */
-  const fault = (kind: "desync" | "wrong", why: string, bank: BankId | null) => {
+  const fault = (kind: FaultKind, why: string, bank: BankId | null) => {
     Object.assign(state, {
       desyncs: state.desyncs + (kind === "desync" ? 1 : 0),
       wrong: state.wrong + (kind === "wrong" ? 1 : 0),
@@ -59,36 +63,56 @@ export function createFlow(deps: FlowDeps) {
       flash: { bank: bank ?? "both", tone: "bad" },
     });
     shake(stage, 0.1, 0.3);
-    (bank ? [bank] : BANKS).forEach((bankId) => {
+    const showBankFault = (bankId: BankId) => {
       scene.layer.rows?.[bankId].wobble();
       floatAt(bankId, labels.floatDesync, palette.soga);
-    });
+    };
+    (bank ? [bank] : BANKS).forEach(showBankFault);
     toast(why, "bad");
-    sync();
+    synchronize();
     if (state.patience <= 0) void lose(fill(labels.lose, { why }));
   };
 
   const win = () => {
     state.isDone = true;
-    sync();
-    const stars = starsFor(blemishOf({ faults: state.desyncs + state.wrong, moves: state.moves, par: spec.par, slack: spec.slack ?? 0 }));
-    emit({ type: "win", stars, note: fill(labels.winNote, { desync: state.desyncs, wrong: state.wrong, moves: state.moves, par: spec.par }) });
+    synchronize();
+    const stars = starsFor(
+      blemishOf({
+        faults: state.desyncs + state.wrong,
+        moves: state.moves,
+        targetMoves: specification.targetMoves,
+        slack: specification.slack ?? 0,
+      })
+    );
+    emit({
+      type: "win",
+      stars,
+      note: fill(labels.winNote, {
+        desync: state.desyncs,
+        wrong: state.wrong,
+        moves: state.moves,
+        par: specification.targetMoves,
+      }),
+    });
   };
 
-  const celebrate = () => BANKS.forEach((bankId) => burst(stage, above(bankId, 0.9), palette.gold, 22));
+  const celebrate = () => {
+    const burstAboveBank = (bankId: BankId) => burst(stage, above(bankId, 0.9), palette.gold, 22);
+    return BANKS.forEach(burstAboveBank);
+  };
 
   /** The route has moved on to stop `next` (by a lever or a claim). */
   const reach = async (next: number, text: string) => {
     Object.assign(state, { stop: next, isBusy: true, flash: { bank: "both", tone: "good" } });
     celebrate();
     toast(text, "good");
-    sync();
+    synchronize();
     await tween.wait(1.3);
     if (!alive() || state.isDone) return;
     state.isBusy = false;
-    if (state.stop < spec.stops.length) return sync();
-    if (phaseOf(spec, state) > 0 && spec.asks?.length) {
-      sync();
+    if (state.stop < specification.stops.length) return synchronize();
+    if (phaseOf(specification, state) > 0 && specification.asks?.length) {
+      synchronize();
       return askNow();
     }
     win();
@@ -99,19 +123,19 @@ export function createFlow(deps: FlowDeps) {
     state.isBusy = true;
     celebrate();
     toast(text, "good");
-    sync();
+    synchronize();
     await tween.wait(2.2);
     if (!alive() || state.isDone) return;
     Object.assign(state, { ask: state.ask + 1, isBusy: false });
-    if (state.ask < (spec.asks?.length ?? 0)) {
-      sync();
+    if (state.ask < (specification.asks?.length ?? 0)) {
+      synchronize();
       return askNow();
     }
     win();
   };
 
   const rows = () => scene.layer.rows;
-  return { palette, rows, toast, hud, sync, idle, intro, askNow, fault, reach, answered, floatAt, lose };
+  return { palette, rows, toast, hud, synchronize, idle, intro, askNow, fault, reach, answered, floatAt, lose };
 }
 
 export type Flow = ReturnType<typeof createFlow>;

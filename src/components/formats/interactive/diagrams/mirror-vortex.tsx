@@ -78,11 +78,17 @@ function FencedHarbor() {
   );
 }
 
+const whenOne = () => <NestedShelf />;
+const whenTwo = () => <SelfMirror />;
+const whenThree = () => <SieveGate />;
+const whenFour = () => <TwinMirrors />;
+const otherwiseFencedHarbor = () => <FencedHarbor />;
+
 export function MirrorVortexDiagram({ stepNumber }: DiagramStepProps) {
   return match(stepNumber)
-    .with(1, () => <NestedShelf />)
-    .with(2, () => <SelfMirror />)
-    .with(3, () => <SieveGate />)
-    .with(4, () => <TwinMirrors />)
-    .otherwise(() => <FencedHarbor />);
+    .with(1, whenOne)
+    .with(2, whenTwo)
+    .with(3, whenThree)
+    .with(4, whenFour)
+    .otherwise(otherwiseFencedHarbor);
 }

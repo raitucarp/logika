@@ -2,72 +2,72 @@ import * as THREE from "three";
 import { map } from "lodash-es";
 import { match } from "ts-pattern";
 import { burst, floatText, shake } from "../engine";
-import type { GameEvent, IsoStage, Tweener } from "../engine";
-import { answersFor, choiceValues, diag, insertCard, posOf, starsFor } from "./rules";
-import type { Scene } from "./scene";
-import { blemishOf, emptyCounter, hudItems, type Option, type SessionState } from "./state";
-import { fill, introText } from "./text";
-import type { Labels, Spec, Step, TambahStep } from "./types";
+import { answersFor, choiceValues, diagonal, insertCard, positionOf, starsFor } from "./rules";
+import { blemishOf, emptyCounter, hudItems, type Option } from "./state";
+import { introText } from "./sign-text";
+import { fill } from "./card-text";
+import type { Step, TambahStep, NilaiStep, TanyaStep } from "./types";
+import type { Answer } from "./rules";
+import type { ToastTone } from "../engine/types";
+import type { FlowDependencies } from "./flow-dependencies";
 
-export interface FlowDeps {
-  readonly stage: IsoStage;
-  readonly tween: Tweener;
-  readonly spec: Spec;
-  readonly labels: Labels;
-  readonly scene: Scene;
-  readonly state: SessionState;
-  readonly emit: (gameEvent: GameEvent) => void;
-  readonly refresh: () => void;
-  readonly alive: () => boolean;
-}
+const createValueOption = (choiceValue: number): Option => ({ kind: "value", value: choiceValue });
+const createAnswerOption = (answer: Answer): Option => ({ kind: "answer", answer });
+const whenBalik = (): Option[] => [{ kind: "done" }];
+const whenTambah = (): Option[] => [];
 
 /** Steps one after another, Oma Tine's patience that mistakes cost, Rio's insertions, and how a level ends. */
-export function createFlow(deps: FlowDeps) {
-  const { stage, tween, spec, labels, scene, state, emit, refresh, alive } = deps;
+export function createFlow(dependencies: FlowDependencies) {
+  const { stage, tween, specification, labels, scene, state, emit, refresh, alive } = dependencies;
   const { palette } = stage;
-  const step = (): Step => spec.steps[state.step] ?? spec.steps[0];
-  const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
-  const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
-  const sync = () => {
+  const step = (): Step => specification.steps[state.step] ?? specification.steps[0];
+  const toast = (text: string, tone: ToastTone) => emit({ type: "toast", text, tone });
+  const hud = () => emit({ type: "hud", items: hudItems(specification, state, labels) });
+  const synchronize = () => {
     hud();
     refresh();
   };
   const idle = () => !state.isBusy && !state.isDone;
-  const floatAt = (point: THREE.Vector3, text: string, color: string) => floatText(stage, scene.world(point.clone().setY(1.2)), text, color);
+  const floatAt = (point: THREE.Vector3, text: string, color: string) =>
+    floatText(stage, scene.world(point.clone().setY(1.2)), text, color);
 
   /** The plaques of a step: values for the lane, answers to Rio, or "done" while flipping. */
   const optionsFor = (step: Step): Option[] => {
     const { book, counter, lane } = state;
+    const whenSusun = () =>
+      lane < book.size ? map(choiceValues(book, diagonal(book, lane), positionOf(book, lane)), createValueOption) : [];
+    const whenNilai = (nilaiStep: NilaiStep) =>
+      map(choiceValues(book, nilaiStep.diagonalValue, nilaiStep.cardNumber), createValueOption);
+    const whenTanya = (tanyaStep: TanyaStep) =>
+      map(answersFor(book, counter, tanyaStep.cardNumber, !!tanyaStep.bluff), createAnswerOption);
     return match(step)
-      .with({ kind: "susun" }, () =>
-        lane < book.size ? map(choiceValues(book, diag(book, lane), posOf(book, lane)), (choiceValue): Option => ({ kind: "value", v: choiceValue })) : []
-      )
-      .with({ kind: "nilai" }, (nilaiStep) => map(choiceValues(book, nilaiStep.d, nilaiStep.k), (choiceValue): Option => ({ kind: "value", v: choiceValue })))
-      .with({ kind: "tanya" }, (tanyaStep) => map(answersFor(book, counter, tanyaStep.k, !!tanyaStep.bluff), (answer): Option => ({ kind: "answer", a: answer })))
-      .with({ kind: "balik" }, (): Option[] => [{ kind: "done" }])
-      .with({ kind: "tambah" }, (): Option[] => [])
+      .with({ kind: "susun" }, whenSusun)
+      .with({ kind: "nilai" }, whenNilai)
+      .with({ kind: "tanya" }, whenTanya)
+      .with({ kind: "balik" }, whenBalik)
+      .with({ kind: "tambah" }, whenTambah)
       .exhaustive();
   };
 
   const lose = async (reason: string) => {
     if (state.isDone) return;
     state.isDone = true;
-    sync();
+    synchronize();
     await tween.wait(1.8);
     if (alive()) emit({ type: "lose", reason });
   };
 
   const win = () => {
     state.isDone = true;
-    sync();
+    synchronize();
     const note = fill(labels.winNote, { mistakes: state.mistakes, wasted: state.wasted });
-    emit({ type: "win", stars: starsFor(blemishOf(state), spec.stars), note });
+    emit({ type: "win", stars: starsFor(blemishOf(state), specification.stars), note });
   };
 
   const next = async (pause: number) => {
     await tween.wait(pause);
     if (!alive() || state.isDone) return;
-    if (state.step + 1 < spec.steps.length) return openStep(state.step + 1);
+    if (state.step + 1 < specification.steps.length) return openStep(state.step + 1);
     win();
   };
 
@@ -77,15 +77,19 @@ export function createFlow(deps: FlowDeps) {
     await tween.wait(2);
     if (!alive() || state.isDone) return;
     const row = Math.max(0, at - 1);
-    Object.assign(state, { book: insertCard(state.book, state.counter, at), fresh: row, counter: emptyCounter(state.book) });
+    Object.assign(state, {
+      book: insertCard(state.book, state.counter, at),
+      fresh: row,
+      counter: emptyCounter(state.book),
+    });
     burst(stage, scene.world(scene.rowAt(row, 0)), palette.gold, 28);
     toast(fill(labels.tambahDone, { at }), "info");
-    sync();
+    synchronize();
     void next(2.4);
   };
 
   function openStep(index: number) {
-    const step = spec.steps[index];
+    const step = specification.steps[index];
     const book = step.book ?? state.book;
     Object.assign(state, {
       step: index,
@@ -100,7 +104,7 @@ export function createFlow(deps: FlowDeps) {
       ...(step.kind === "balik" ? { counter: [...step.from], tokens: step.tokens } : {}),
     });
     state.options = optionsFor(step);
-    sync();
+    synchronize();
     toast(introText(labels, book, step), "info");
     if (step.kind === "tambah") void insert(step);
   }
@@ -111,7 +115,7 @@ export function createFlow(deps: FlowDeps) {
     shake(stage, 0.1, 0.3);
     floatAt(at, word, palette.soga);
     toast(why, "bad");
-    sync();
+    synchronize();
     if (state.patience <= 0) void lose(fill(labels.losePatience, { why }));
   };
 
@@ -119,7 +123,7 @@ export function createFlow(deps: FlowDeps) {
   const good = (at: THREE.Vector3, text: string) => {
     floatAt(at, text, palette.sage);
     state.options = optionsFor(step());
-    sync();
+    synchronize();
   };
 
   /** The step is done: celebrate, then the next step opens or the level is won. */
@@ -127,11 +131,11 @@ export function createFlow(deps: FlowDeps) {
     Object.assign(state, { isBusy: true, options: [] });
     burst(stage, scene.world(at.clone().setY(0.6)), palette.gold, 24);
     toast(text, "good");
-    sync();
-    void next(state.step + 1 < spec.steps.length ? 2.4 : 1.4);
+    synchronize();
+    void next(state.step + 1 < specification.steps.length ? 2.4 : 1.4);
   };
 
-  return { step, toast, hud, sync, idle, openStep, mistake, good, finish, lose, floatAt };
+  return { step, toast, hud, sync: synchronize, idle, openStep, mistake, good, finish, lose, floatAt };
 }
 
 export type Flow = ReturnType<typeof createFlow>;

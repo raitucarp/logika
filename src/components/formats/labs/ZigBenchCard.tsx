@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { Pause, Play, RotateCcw, StepForward } from "lucide-react";
 import { find, map } from "lodash-es";
-import type { ZigBenchConfig, ZigOrderId } from "@/data/schema/zigzag-lab";
+import type { ZigBenchConfiguration, ZigOrderId, ZigOrderCopy } from "@/data/schema/zigzag-lab";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { LabAction } from "./LabAction";
@@ -22,41 +22,41 @@ const ZIG_BENCH_CARD_STEP_SLIDER = { type: RANGE_TYPE, min: 0, className: zig.sl
 
 interface FieldBoardProps {
   readonly walk: Pan[];
-  readonly config: ZigBenchConfig;
+  readonly configuration: ZigBenchConfiguration;
   readonly pick: Pan;
   readonly setPick: React.Dispatch<React.SetStateAction<Pan>>;
 }
 
 /** The field of pans and the walk through it. */
-function FieldBoard({ walk, config, pick, setPick }: FieldBoardProps) {
+function FieldBoard({ walk, configuration, pick, setPick }: FieldBoardProps) {
   return (
     <div className={zig.panel()}>
       <div className={zig.field()}>
         <ZigBenchField
           walk={walk}
-          size={config.size}
+          size={configuration.size}
           pick={pick}
-          rowAxis={config.rowAxis}
-          columnAxis={config.columnAxis}
+          rowAxis={configuration.rowAxis}
+          columnAxis={configuration.columnAxis}
           onPick={setPick}
         />
       </div>
-      <RichLine className={LAB_LOOKS.smallLabel} text={config.pickHint} />
+      <RichLine className={LAB_LOOKS.smallLabel} text={configuration.pickHint} />
     </div>
   );
 }
 
 interface StepControlsProps {
   readonly play: ReturnType<typeof useZigPlay>;
-  readonly config: ZigBenchConfig;
+  readonly configuration: ZigBenchConfiguration;
   readonly stepOnce: () => void;
   readonly restartSteps: () => void;
 }
 
 /** Play the walk, take one step, or start again. */
-function StepControls({ play, config, stepOnce, restartSteps }: StepControlsProps) {
+function StepControls({ play, configuration, stepOnce, restartSteps }: StepControlsProps) {
   const playIcon = play.isRunning ? <Pause className={LAB_LOOKS.leadingIcon} /> : <Play className={LAB_LOOKS.leadingIcon} />;
-  const playLabel = play.isRunning ? config.pauseLabel : config.playLabel;
+  const playLabel = play.isRunning ? configuration.pauseLabel : configuration.playLabel;
   const playButtonClassName = lab.toggle({ active: play.isRunning, outlined: true });
   return (
     <div className={zig.row()}>
@@ -64,58 +64,64 @@ function StepControls({ play, config, stepOnce, restartSteps }: StepControlsProp
         {playIcon}
         {playLabel}
       </button>
-      <LabAction icon={StepForward} label={config.stepLabel} onClick={stepOnce} disabled={play.steps >= config.maxSteps} />
-      <LabAction icon={RotateCcw} label={config.resetLabel} onClick={restartSteps} />
-      <span className={LAB_BADGES.selection}>{fillSlots(config.stepsTemplate, { k: play.steps })}</span>
+      <LabAction icon={StepForward} label={configuration.stepLabel} onClick={stepOnce} disabled={play.steps >= configuration.maxSteps} />
+      <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={restartSteps} />
+      <span className={LAB_BADGES.selection}>{fillSlots(configuration.stepsTemplate, { k: play.steps })}</span>
     </div>
   );
 }
 
+interface ZigBenchCardProps {
+  readonly configuration: ZigBenchConfiguration;
+}
+
 /** Lab 1 · the raking bench: pick an order, step the rake, and see which pans of the endless field already have a tally number. */
-export function ZigBenchCard({ config }: { readonly config: ZigBenchConfig }) {
-  const [orderId, setOrderId] = useState<ZigOrderId>(config.start.order);
-  const [pick, setPick] = useState<Pan>(config.start.pick);
-  const play = useZigPlay(config.maxSteps, config.start.steps);
-  const order = find(config.orders, { id: orderId }) ?? config.orders[0];
+export function ZigBenchCard({ configuration }: ZigBenchCardProps) {
+  const [orderId, setOrderId] = useState<ZigOrderId>(configuration.start.order);
+  const [pick, setPick] = useState<Pan>(configuration.start.pick);
+  const play = useZigPlay(configuration.maxSteps, configuration.start.steps);
+  const order = find(configuration.orders, { id: orderId }) ?? configuration.orders[0];
   const walk = useMemo(() => walkOf(order.id, play.steps), [order.id, play.steps]);
 
   const choose = (id: ZigOrderId) => {
     setOrderId(id);
     play.setSteps(0);
   };
-
-  const orderButtons = map(config.orders, ({ id, label }) => {
+  const renderOrderButton = ({ id, label }: ZigOrderCopy) => {
     const chooseOrder = () => choose(id);
     return (
       <button key={id} type={BUTTON_TYPE} onClick={chooseOrder} className={lab.toggle({ active: id === order.id })}>
         <RichMathText text={label} />
       </button>
     );
-  });
+  };
+
+  const orderButtons = map(configuration.orders, renderOrderButton);
 
   const stepOnce = () => play.setSteps(play.steps + 1);
   const restartSteps = () => play.setSteps(0);
-  const changeSteps = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => play.setSteps(Number(target.value));
+  const changeSteps = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) =>
+    play.setSteps(Number(target.value));
 
   return (
-    <LabCard tone={LAB_TONES.primary} heading={config}>
-      <LabelledRow className={zig.row()} label={config.ordersLabel}>
+    <LabCard tone={LAB_TONES.primary} heading={configuration}>
+      <LabelledRow className={zig.row()} label={configuration.ordersLabel}>
         {orderButtons}
       </LabelledRow>
       <RichLine className={zig.note()} text={order.note} />
 
-      <StepControls play={play} config={config} stepOnce={stepOnce} restartSteps={restartSteps} />
+      <StepControls play={play} configuration={configuration} stepOnce={stepOnce} restartSteps={restartSteps} />
       <input
         {...ZIG_BENCH_CARD_STEP_SLIDER}
-        max={config.maxSteps}
+        max={configuration.maxSteps}
         value={play.steps}
         onChange={changeSteps}
-        aria-label={fillSlots(config.stepsTemplate, { k: play.steps })}
+        aria-label={fillSlots(configuration.stepsTemplate, { k: play.steps })}
       />
 
       <div className={zig.layout()}>
-        <FieldBoard walk={walk} config={config} pick={pick} setPick={setPick} />
-        <ZigBenchReadout config={config} order={order} walk={walk} pick={pick} />
+        <FieldBoard walk={walk} configuration={configuration} pick={pick} setPick={setPick} />
+        <ZigBenchReadout configuration={configuration} order={order} walk={walk} pick={pick} />
       </div>
     </LabCard>
   );

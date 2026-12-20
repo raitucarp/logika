@@ -1,17 +1,18 @@
 import * as THREE from "three";
 import { burst, EASE, floatText, makeRisoMaterial, shake } from "../engine";
-import type { GameEvent, IsoStage, Tweener } from "../engine";
+import type { GameEvent, IsometricStage, Tweener } from "../engine";
 import { starsFor } from "./rules";
 import type { SceneHandles } from "./scene";
 import { hudItems, type SessionState } from "./state";
 import { fill } from "./text";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { ToastTone } from "../engine/types";
 
 /** Shared session context handed to every part of the flow. */
-export interface Ctx {
-  readonly stage: IsoStage;
+export interface Context {
+  readonly stage: IsometricStage;
   readonly tween: Tweener;
-  readonly spec: Spec;
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly scene: SceneHandles;
   readonly state: SessionState;
@@ -20,12 +21,12 @@ export interface Ctx {
 }
 
 /** Feedback, mistakes, flying boxes, and how a level ends. */
-export function createOutcome(context: Ctx) {
-  const { stage, tween, spec, labels, state, emit, alive } = context;
+export function createOutcome(context: Context) {
+  const { stage, tween, specification, labels, state, emit, alive } = context;
   const { palette } = stage;
-  const hud = () => emit({ type: "hud", items: hudItems(spec, state, labels) });
+  const hud = () => emit({ type: "hud", items: hudItems(specification, state, labels) });
 
-  const toast = (text: string, tone: "good" | "bad" | "info" = "info") => {
+  const toast = (text: string, tone: ToastTone = "info") => {
     emit({ type: "toast", text, tone });
     state.quietUntil = state.elapsed + 1.8;
   };
@@ -60,7 +61,10 @@ export function createOutcome(context: Ctx) {
     box.position.copy(from);
     box.castShadow = true;
     stage.root.add(box);
-    const mid = from.clone().lerp(to, 0.5).setY(Math.max(from.y, to.y) + 1.2);
+    const mid = from
+      .clone()
+      .lerp(to, 0.5)
+      .setY(Math.max(from.y, to.y) + 1.2);
     await tween.to(box.position, { x: mid.x, y: mid.y, z: mid.z }, 0.3, EASE.outCubic);
     await tween.to(box.position, { x: to.x, y: to.y, z: to.z }, 0.3, EASE.inOutCubic);
     box.removeFromParent();
@@ -70,12 +74,13 @@ export function createOutcome(context: Ctx) {
 
   /** The endless demands of the chest of all memberships, rising one after another. */
   const chain = async (texts: string[], at: THREE.Vector3) => {
-    await texts.reduce(async (previous, t, index) => {
+    const accumulateDemands = async (previous: Promise<void>, demand: string, index: number) => {
       await previous;
       if (!alive()) return;
-      floatText(stage, at.clone().setY(at.y + index * 0.25), t, palette.night);
+      floatText(stage, at.clone().setY(at.y + index * 0.25), demand, palette.night);
       await tween.wait(0.35);
-    }, Promise.resolve());
+    };
+    await texts.reduce(accumulateDemands, Promise.resolve());
   };
 
   const win = async (at: THREE.Vector3) => {
@@ -84,8 +89,12 @@ export function createOutcome(context: Ctx) {
     burst(stage, at, palette.gold, 30);
     await tween.wait(0.9);
     if (!alive()) return;
-    const stars = starsFor(state.mistakes, state.elapsed, spec.parSeconds);
-    emit({ type: "win", stars, note: fill(labels.winNote, { seconds: Math.round(state.elapsed), mistakes: state.mistakes }) });
+    const stars = starsFor(state.mistakes, state.elapsed, specification.targetSeconds);
+    emit({
+      type: "win",
+      stars,
+      note: fill(labels.winNote, { seconds: Math.round(state.elapsed), mistakes: state.mistakes }),
+    });
   };
 
   return { hud, toast, lose, mistake, cheer, fly, chain, win };

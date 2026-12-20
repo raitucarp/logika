@@ -16,4 +16,4 @@ export const nodeSize = ({ id, optional: isOptional, sections }: CurriculumNode)
   const isNotable = opensCount >= NOTABLE_OPENS || sections.length >= NOTABLE_SECTIONS;
   return isNotable ? "notable" : "small";
 };
-export const SIZE_R: Record<NodeSize, number> = { keystone: 46, notable: 36, small: 27 };
+export const RADIUS_BY_SIZE: Record<NodeSize, number> = { keystone: 46, notable: 36, small: 27 };

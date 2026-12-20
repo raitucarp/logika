@@ -1,9 +1,13 @@
-import { compact, join, padStart } from "lodash-es";
+import { compact, constant, join, padStart } from "lodash-es";
 import { match, P } from "ts-pattern";
 import type { HudItem } from "../engine";
 import { productSize, schoolsOf, type Cell, type School } from "./rules";
-import { fill, lineText, pairText, UNI } from "./notation";
-import type { Labels, Spec } from "./types";
+import { fill, lineText, pairText, UNIFORM } from "./notation";
+import type { Labels, Specification } from "./types";
+
+interface WhenWithAimInput {
+  aim: Cell;
+}
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 export interface SessionState {
@@ -30,21 +34,21 @@ export interface SessionState {
   hoverKey: string;
 }
 
-export const createState = (spec: Spec): SessionState => ({
+export const createState = (specification: Specification): SessionState => ({
   hover: null,
   aim: null,
   typed: [],
   isSweep: false,
-  nets: spec.nets,
-  sweeps: spec.sweeps ?? 0,
+  nets: specification.nets,
+  sweeps: specification.sweeps ?? 0,
   used: 0,
   tears: 0,
-  remaining: schoolsOf(spec),
+  remaining: schoolsOf(specification),
   caught: 0,
   why: new Map(),
-  hold: spec.hold?.start ?? 0,
+  hold: specification.hold?.start ?? 0,
   isHoldLocked: false,
-  tide: spec.tide ?? null,
+  tide: specification.tide ?? null,
   isBusy: false,
   isDone: false,
   isHinted: false,
@@ -52,27 +56,31 @@ export const createState = (spec: Spec): SessionState => ({
 });
 
 /** Schools the level asks for: every crossing of the product, or the board's schools. */
-export const totalSchools = (spec: Spec) => (spec.fillAll ? productSize(spec) : (spec.schools ?? []).length);
+export const totalSchools = (specification: Specification) => (specification.fillAll ? productSize(specification) : (specification.schools ?? []).length);
 
 export const clock = (seconds: number) => {
-  const s = Math.max(0, Math.ceil(seconds));
-  return `${Math.floor(s / 60)}:${padStart(String(s % 60), 2, "0")}`;
+  const wholeSeconds = Math.max(0, Math.ceil(seconds));
+  return `${Math.floor(wholeSeconds / 60)}:${padStart(String(wholeSeconds % 60), 2, "0")}`;
 };
 
-const aimText = (spec: Spec, state: SessionState, { none }: Labels) =>
-  match({ isTyped: state.typed.length > 0, aim: state.aim })
-    .with({ isTyped: true }, () => `${UNI.lt}${join([...state.typed, "…"], ", ")}${UNI.rt}`)
-    .with({ aim: P.nonNullable }, ({ aim }) => (state.isSweep ? lineText(UNI, spec, aim) : pairText(UNI, spec, aim)))
-    .otherwise(() => none);
+const aimText = (specification: Specification, state: SessionState, { none }: Labels) => {
+  const whenTyped = () => `${UNIFORM.leftAngle}${join([...state.typed, "…"], ", ")}${UNIFORM.rightAngle}`;
+  const whenWithAim = ({ aim }: WhenWithAimInput) =>
+    state.isSweep ? lineText(UNIFORM, specification, aim) : pairText(UNIFORM, specification, aim);
+  return match({ isTyped: state.typed.length > 0, aim: state.aim })
+    .with({ isTyped: true }, whenTyped)
+    .with({ aim: P.nonNullable }, whenWithAim)
+    .otherwise(constant(none));
+};
 
-export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudNets, hudSweeps, hudFish, hudHold, hudHoldOpen, hudTide, hudAim } = labels;
-  const total = totalSchools(spec);
+  const total = totalSchools(specification);
   return compact([
     { label: hudNets, value: `${state.nets}`, tone: state.nets <= 1 ? "warn" : "default" },
-    spec.sweeps ? { label: hudSweeps, value: `${state.sweeps}`, tone: state.isSweep ? "good" : "default" } : null,
+    specification.sweeps ? { label: hudSweeps, value: `${state.sweeps}`, tone: state.isSweep ? "good" : "default" } : null,
     { label: hudFish, value: `${state.caught}/${total}`, tone: state.caught === total ? "good" : "default" },
-    spec.hold
+    specification.hold
       ? {
           label: hudHold,
           value: state.isHoldLocked ? `${state.caught}/${state.hold}` : fill(hudHoldOpen, { n: state.hold }),
@@ -80,6 +88,6 @@ export function hudItems(spec: Spec, state: SessionState, labels: Labels): HudIt
         }
       : null,
     state.tide !== null ? { label: hudTide, value: clock(state.tide), tone: state.tide <= 20 ? "bad" : "default" } : null,
-    state.aim || state.typed.length > 0 ? { label: hudAim, value: aimText(spec, state, labels) } : null,
+    state.aim || state.typed.length > 0 ? { label: hudAim, value: aimText(specification, state, labels) } : null,
   ] satisfies (HudItem | null)[]);
 }

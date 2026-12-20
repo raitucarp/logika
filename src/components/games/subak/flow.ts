@@ -1,41 +1,46 @@
 import * as THREE from "three";
 import { compact, forEach, map } from "lodash-es";
 import { burst, floatText, makeMarker, shake, EASE } from "../engine";
-import type { GameEvent, IsoStage, Tweener } from "../engine";
-import { evaluate, flowing, reachOf, sourceById, starsFor, type Tile } from "./rules";
+import { evaluate, flowing, sourceById, starsFor } from "./rules";
+import { reachOf, type Tile } from "./board-tiles";
 import { explain, explainClash, explainPlot, fill, namesText } from "./notation";
-import { tileKey, type SceneHandles } from "./scene";
-import { hudItems, unplaced, type SessionState } from "./state";
+import { tileKey } from "./scene";
+import { hudItems, unplaced } from "./state";
 import { makeFlowMaterial, styleAt, waterSheet } from "./water";
-import type { Labels, Spec } from "./types";
+import type { SourceSpecification } from "./types";
+import type { Clash, PlotResult, SpringState } from "./rules";
+import type {
+  BurstOverCropInput,
+  DrainSheetInput,
+  FlowDependencies,
+  RemoveSheetInput,
+  SpreadSheetInput,
+} from "./flow-types";
 
-interface FlowDeps {
-  readonly stage: IsoStage;
-  readonly tween: Tweener;
-  readonly spec: Spec;
-  readonly labels: Labels;
-  readonly scene: SceneHandles;
-  readonly state: SessionState;
-  readonly emit: (gameEvent: GameEvent) => void;
-  readonly alive: () => boolean;
-}
+const removeMark = (mark: THREE.Mesh<THREE.BufferGeometry, THREE.Material>) => {
+  mark.removeFromParent();
+  mark.geometry.dispose();
+  mark.material.dispose();
+};
+const removeSheet = ({ sheet }: RemoveSheetInput) => {
+  sheet.removeFromParent();
+  sheet.geometry.dispose();
+  sheet.material.dispose();
+};
 
 /** Releasing the water: spread, judge every plot, explain mistakes, harvest or drain. */
-export function createFlow({ stage, tween, spec, labels, scene, state, emit, alive }: FlowDeps) {
+export function createFlow({ stage, tween, specification, labels, scene, state, emit, alive }: FlowDependencies) {
   const { palette } = stage;
   const { topY } = scene.terrain;
   const time = { value: 0 };
-  const stopClock = stage.onFrame((deltaSeconds) => (time.value += deltaSeconds));
+  const advanceWaterClock = (deltaSeconds: number) => (time.value += deltaSeconds);
+  const stopClock = stage.onFrame(advanceWaterClock);
   const marks = new Set<THREE.Mesh<THREE.BufferGeometry, THREE.Material>>();
   const reasons = new Map<string, string>();
   const at3 = (tile: Tile, lift: number) => new THREE.Vector3(tile[0], topY(tile) + lift, tile[1]);
 
   const clearMarks = () => {
-    marks.forEach((mark) => {
-      mark.removeFromParent();
-      mark.geometry.dispose();
-      mark.material.dispose();
-    });
+    marks.forEach(removeMark);
     marks.clear();
     reasons.clear();
   };
@@ -48,76 +53,90 @@ export function createFlow({ stage, tween, spec, labels, scene, state, emit, ali
     floatText(stage, at3(tile, 0.8), text, palette.soga);
   };
 
-  const spread = () =>
-    compact(
-      map(flowing(spec, state.springs), ({ id, at }) => {
-        const index = spec.sources.findIndex((source) => source.id === id);
-        const ownSource = sourceById(spec, id);
-        if (!ownSource || !at) return null;
-        const material = makeFlowMaterial(styleAt(index).color, palette.water, at, ownSource.shape ?? "diamond", time);
-        const sheet = new THREE.Mesh(waterSheet(reachOf(spec, ownSource, at), topY, 0.04 + index * 0.006), material);
-        sheet.renderOrder = 1 + index * 0.1;
-        stage.root.add(sheet);
-        return { sheet, radius: material.uniforms.uRadius, reach: ownSource.radius };
-      })
-    );
+  const spread = () => {
+    const createWaterSheet = ({ id, at }: SpringState) => {
+      const isOwnSource = (source: SourceSpecification) => source.id === id;
+      const index = specification.sources.findIndex(isOwnSource);
+      const ownSource = sourceById(specification, id);
+      if (!ownSource || !at) return null;
+      const material = makeFlowMaterial(styleAt(index).color, palette.water, at, ownSource.shape ?? "diamond", time);
+      const sheet = new THREE.Mesh(
+        waterSheet(reachOf(specification, ownSource, at), topY, 0.04 + index * 0.006),
+        material
+      );
+      sheet.renderOrder = 1 + index * 0.1;
+      stage.root.add(sheet);
+      return { sheet, radius: material.uniforms.uRadius, reach: ownSource.radius };
+    };
+    return compact(map(flowing(specification, state.springs), createWaterSheet));
+  };
 
   const harvest = async () => {
-    scene.crops.forEach(({ at }) => burst(stage, at3(at, 0.5), palette.gold, 14));
+    const burstOverCrop = ({ at }: BurstOverCropInput) => burst(stage, at3(at, 0.5), palette.gold, 14);
+    scene.crops.forEach(burstOverCrop);
     await tween.wait(1.3);
     if (!alive()) return;
-    const stars = starsFor(state.flowsUsed, state.moves, spec.parMoves);
-    const vars = { flows: state.flowsUsed, moves: state.moves };
+    const stars = starsFor(state.flowsUsed, state.moves, specification.parMoves);
+    const variables = { flows: state.flowsUsed, moves: state.moves };
     state.isDone = true;
-    emit({ type: "win", stars, note: fill(state.flowsUsed === 1 ? labels.winNoteFirst : labels.winNote, vars) });
+    emit({ type: "win", stars, note: fill(state.flowsUsed === 1 ? labels.winNoteFirst : labels.winNote, variables) });
   };
 
   const run = async () => {
     if (state.isBusy || state.isDone) return;
-    const waiting = unplaced(spec, state);
+    const waiting = unplaced(specification, state);
     if (waiting.length > 0) {
-      emit({ type: "toast", tone: "info", text: fill(labels.toastUnplaced, { names: namesText(map(waiting, "id"), spec, labels) }) });
+      emit({
+        type: "toast",
+        tone: "info",
+        text: fill(labels.toastUnplaced, { names: namesText(map(waiting, "id"), specification, labels) }),
+      });
       return;
     }
     clearMarks();
     Object.assign(state, { isBusy: true, held: null, flowsUsed: state.flowsUsed + 1 });
-    emit({ type: "hud", items: hudItems(spec, state, labels) });
+    emit({ type: "hud", items: hudItems(specification, state, labels) });
     const sheets = spread();
-    await Promise.all(map(sheets, ({ radius, reach }) => tween.to(radius, { value: reach + 0.01 }, 0.45 * (reach + 1), EASE.linear)));
+    const spreadSheet = ({ radius, reach }: SpreadSheetInput) =>
+      tween.to(radius, { value: reach + 0.01 }, 0.45 * (reach + 1), EASE.linear);
+    await Promise.all(map(sheets, spreadSheet));
     if (!alive()) return;
 
-    const gameEvent = evaluate(spec, state.springs);
-    forEach(gameEvent.plots, (plotResult) => {
+    const gameEvent = evaluate(specification, state.springs);
+    const showPlotResult = (plotResult: PlotResult) => {
       const { at, isOk } = plotResult;
       const crop = scene.crops.get(tileKey(at));
       if (isOk && crop) {
         burst(stage, at3(at, 0.4), palette.gold, 8);
-        void tween.to(crop.group.position, { y: topY(at) + 0.12 }, 0.18).then(() => tween.to(crop.group.position, { y: topY(at) }, 0.3, EASE.outBounce));
+        const dropCropBack = () => tween.to(crop.group.position, { y: topY(at) }, 0.3, EASE.outBounce);
+        void tween.to(crop.group.position, { y: topY(at) + 0.12 }, 0.18).then(dropCropBack);
       }
-      if (!isOk) mark(at, "✗", explainPlot(plotResult, spec, labels));
-    });
-    forEach(gameEvent.clashes, (clash) => forEach(clash.tiles, (tile) => mark(tile, labels.opInter, explainClash(clash, spec, labels))));
+      if (!isOk) mark(at, "✗", explainPlot(plotResult, specification, labels));
+    };
+    forEach(gameEvent.plots, showPlotResult);
+    const markClash = (clash: Clash) => {
+      const markTile = (tile: Tile) => mark(tile, labels.operationInter, explainClash(clash, specification, labels));
+      return forEach(clash.tiles, markTile);
+    };
+    forEach(gameEvent.clashes, markClash);
     if (gameEvent.isWin) return harvest();
 
     shake(stage, 0.1, 0.35);
-    const why = explain(gameEvent, spec, labels);
+    const why = explain(gameEvent, specification, labels);
     state.lastHappy = gameEvent.happy;
     emit({ type: "toast", tone: "bad", text: why });
-    emit({ type: "hud", items: hudItems(spec, state, labels) });
+    emit({ type: "hud", items: hudItems(specification, state, labels) });
     await tween.wait(1.8);
     if (!alive()) return;
-    if (state.flowsUsed >= spec.flows) {
+    if (state.flowsUsed >= specification.flows) {
       state.isDone = true;
       emit({ type: "lose", reason: fill(labels.loseReason, { why }) });
       return;
     }
-    await Promise.all(map(sheets, ({ radius }) => tween.to(radius, { value: -0.5 }, 0.6, EASE.inOutCubic)));
+    const drainSheet = ({ radius }: DrainSheetInput) => tween.to(radius, { value: -0.5 }, 0.6, EASE.inOutCubic);
+    await Promise.all(map(sheets, drainSheet));
     if (!alive()) return;
-    forEach(sheets, ({ sheet }) => {
-      sheet.removeFromParent();
-      sheet.geometry.dispose();
-      sheet.material.dispose();
-    });
+    forEach(sheets, removeSheet);
     state.isBusy = false;
   };
 

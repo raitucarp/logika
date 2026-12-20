@@ -1,12 +1,12 @@
-import type { PaiRange } from "./pairing-lab";
+import type { PairingRange } from "./pairing-lab";
 
 /** The candidate code rules the tester knows: n + m, n · m, 10n + m, 2^n 3^m, and the zig-zag g. */
-export type PaiRuleKind = "sum" | "product" | "decimal" | "primePowers" | "zigzag";
+export type PairingRuleKind = "sum" | "product" | "decimal" | "primePowers" | "zigzag";
 
 /** One candidate rule for giving each drawer a code. */
-export interface PaiRule {
+export interface PairingRule {
   id: string;
-  kind: PaiRuleKind;
+  kind: PairingRuleKind;
   label: string;
   /** KaTeX of the rule, e.g. `n + m`. */
   tex: string;
@@ -17,16 +17,16 @@ export interface PaiRule {
 }
 
 /** Lab 2 · the rule tester: try a code rule on a cabinet and look for two drawers sharing one code. */
-export interface PaiTesterConfig {
+export interface PairingTesterConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   rulesLabel: string;
-  rules: PaiRule[];
+  rules: PairingRule[];
   rowsLabel: string;
-  colsLabel: string;
-  rows: PaiRange;
-  cols: PaiRange;
+  columnsLabel: string;
+  rows: PairingRange;
+  columns: PairingRange;
   focusHint: string;
   /** Slots `{{code}}`, `{{list}}`: the drawers carrying the focused code. */
   focusLine: string;

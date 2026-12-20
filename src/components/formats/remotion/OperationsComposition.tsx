@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import { UnaryScene } from "./ops-scene-unary";
-import { SuccessorScene } from "./ops-scene-successor";
-import { ClosureScene } from "./ops-scene-closure";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import { UnaryScene } from "./operations-scene-unary";
+import { SuccessorScene } from "./operations-scene-successor";
+import { ClosureScene } from "./operations-scene-closure";
 
 const PALETTE: StagePalette = { background: "#1a120c" };
 const ACTS = [UnaryScene, SuccessorScene, ClosureScene] as const;
@@ -15,5 +15,5 @@ const ACTS = [UnaryScene, SuccessorScene, ClosureScene] as const;
  * the successor relation on ℤ with its converse, S | S and an image; and R⁺ growing until it stops.
  */
 export function OperationsComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

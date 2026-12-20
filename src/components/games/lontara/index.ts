@@ -5,13 +5,14 @@ import { createActions } from "./actions";
 import { createFlow } from "./flow";
 import { createInput } from "./input";
 import { createLayout } from "./layout";
-import { roundInfo } from "./round";
+import { roundInformation } from "./round";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createTrips } from "./trip";
 import { createVerdict } from "./verdict";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification, RoundSpecification } from "./types";
+import type { Plan } from "./plan";
 
 /**
  * "Kamus Bolak-Balik Lontara": a cipher-and-dictionary puzzle in the house
@@ -26,35 +27,51 @@ import type { Labels, Spec } from "./types";
  * missed tides; stars come from entries beyond the fewest, failed tests
  * and mistakes.
  */
-export const lontaraGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const lontaraGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
-  const infos = map(spec.rounds, (round, index) => roundInfo(spec, round, index));
-  const scene = buildScene(stage, spec, labels);
-  const state = createState(spec);
-  const view = createView(labels, scene, stage.palette, () => infos[state.round] ?? infos[0]);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, infos, emit, refresh, alive });
+  const describeRound = (round: RoundSpecification, index: number) => roundInformation(specification, round, index);
+  const information = map(specification.rounds, describeRound);
+  const scene = buildScene(stage, specification, labels);
+  const state = createState(specification);
+  const readCurrentRound = () => information[state.round] ?? information[0];
+  const view = createView(labels, scene, stage.palette, readCurrentRound);
+  const refresh = () => view.synchronize(state);
+  const flow = createFlow({
+    stage,
+    tween,
+    specification,
+    labels,
+    scene,
+    state,
+    roundInformation: information,
+    emit,
+    refresh,
+    alive,
+  });
   const trips = createTrips(stage, scene, labels, alive);
   const verdict = createVerdict(labels, state, flow, scene, trips, alive);
   const actions = createActions(labels, state, flow, scene);
-  const input = createInput(stage, state, flow, actions, verdict, () => view.syncMarkers(state));
-  const layout = createLayout(stage, labels, infos, (plan) => {
+  const refreshMarkers = () => view.synchronizeMarkers(state);
+  const input = createInput(stage, state, flow, actions, verdict, refreshMarkers);
+  const placeHousePlan = (plan: Plan) => {
     scene.place(plan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, labels, information, placeHousePlan);
 
   flow.openRound(0);
   layout.fit(state.round);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceHouseFrame = (deltaSeconds: number, elapsed: number) => {
     layout.fit(state.round);
     scene.tick(deltaSeconds, elapsed);
     flow.tickTide(deltaSeconds);
     view.tick(deltaSeconds, elapsed, state);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceHouseFrame);
 
   return {
     dispose: () => {

@@ -2,40 +2,50 @@ import * as THREE from "three";
 import { forEach } from "lodash-es";
 import { match } from "ts-pattern";
 import { place } from "./sculpt-mirror-shelf";
-import { clanShape } from "@/components/formats/labs/pal-clans";
-import { rowerAt } from "@/components/formats/labs/pal-math";
-import { FIGURE, type JalurMats, seatX } from "./sculpt-jalur-mats";
+import { clanShape } from "@/components/formats/labs/pairing-alternative-clans";
+import { rowerAt } from "@/components/formats/labs/pairing-alternative-math";
+import { FIGURE, type JalurMaterials, seatX } from "./sculpt-jalur-materials";
+
+const whenCircle = () => new THREE.SphereGeometry(0.04, 14, 10);
+const whenTriangle = () => new THREE.ConeGeometry(0.05, 0.09, 16);
+const whenSquare = () => new THREE.BoxGeometry(0.075, 0.06, 0.075);
+const whenDiamond = () => new THREE.OctahedronGeometry(0.05, 0);
+const whenRing = () => new THREE.TorusGeometry(0.045, 0.014, 8, 20);
+const whenBar = () => new THREE.BoxGeometry(0.12, 0.025, 0.05);
 
 /** A hat in the shape of clan n (sphere, cone, box, octahedron, ring, bar), so clans differ by shape and colour. */
-export function clanHat(mats: JalurMats, n: number) {
-  const { clans } = mats;
-  const mat = clans[n % clans.length];
-  const shape = clanShape(n);
-  const geo = match(shape)
-    .with("circle", () => new THREE.SphereGeometry(0.04, 14, 10))
-    .with("triangle", () => new THREE.ConeGeometry(0.05, 0.09, 16))
-    .with("square", () => new THREE.BoxGeometry(0.075, 0.06, 0.075))
-    .with("diamond", () => new THREE.OctahedronGeometry(0.05, 0))
-    .with("ring", () => new THREE.TorusGeometry(0.045, 0.014, 8, 20))
-    .with("bar", () => new THREE.BoxGeometry(0.12, 0.025, 0.05))
+export function clanHat(materials: JalurMaterials, clanIndex: number) {
+  const { clans } = materials;
+  const material = clans[clanIndex % clans.length];
+  const shape = clanShape(clanIndex);
+  const geometry = match(shape)
+    .with("circle", whenCircle)
+    .with("triangle", whenTriangle)
+    .with("square", whenSquare)
+    .with("diamond", whenDiamond)
+    .with("ring", whenRing)
+    .with("bar", whenBar)
     .exhaustive();
-  const hat = place(geo, mat, 0, 0, 0);
+  const hat = place(geometry, material, 0, 0, 0);
   if (shape === "ring") hat.rotation.x = Math.PI / 2;
   return hat;
 }
 
+type Pose = "seated" | "standing";
+
 /** A person in a shirt of `shirt`: seated (legs forward, a paddle at one side) or standing (one arm raised). */
-export function person(mats: JalurMats, shirt: THREE.Material, pose: "seated" | "standing", side = 1) {
-  const { cloth, skin, hair, teak, darkTeak } = mats;
+export function person(materials: JalurMaterials, shirt: THREE.Material, pose: Pose, side = 1) {
+  const { cloth, skin, hair, teak, darkTeak } = materials;
   const group = new THREE.Group();
-  forEach([-1, 1], (s) => {
-    const leg = place(new THREE.BoxGeometry(0.04, 0.17, 0.045), cloth, s * 0.035, 0.085, 0);
+  const placePersonLeg = (side: number) => {
+    const leg = place(new THREE.BoxGeometry(0.04, 0.17, 0.045), cloth, side * 0.035, 0.085, 0);
     if (pose === "seated") {
       leg.rotation.x = -Math.PI / 2;
-      leg.position.set(s * 0.035, 0.17, 0.085);
+      leg.position.set(side * 0.035, 0.17, 0.085);
     }
     group.add(leg);
-  });
+  };
+  forEach([-1, 1], placePersonLeg);
   group.add(place(new THREE.BoxGeometry(0.13, 0.17, 0.08), shirt, 0, 0.26, 0));
   group.add(place(new THREE.SphereGeometry(0.055, 14, 10), skin, 0, 0.4, 0));
   group.add(place(new THREE.SphereGeometry(0.058, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), hair, 0, 0.41, -0.005));
@@ -60,21 +70,22 @@ export function person(mats: JalurMats, shirt: THREE.Material, pose: "seated" | 
  * Steps 3–5 · the rowers of a set of seats: each sits on seat 2ⁿ(2m + 1) facing the bow, in the shirt and
  * hat of their clan n. Built around seat `anchorSeat` so the part has its own socket.
  */
-export function makeClanRowers(mats: JalurMats, seats: number[], anchorSeat: number) {
-  const { clans } = mats;
+export function makeClanRowers(materials: JalurMaterials, seats: number[], anchorSeat: number) {
+  const { clans } = materials;
   const group = new THREE.Group();
-  forEach(seats, (seat) => {
-    const { n } = rowerAt(seat);
+  const seatClanRower = (seat: number) => {
+    const { first } = rowerAt(seat);
     const holder = new THREE.Group();
-    const body = person(mats, clans[n % clans.length], "seated", seat % 2 === 0 ? 1 : -1);
-    const hat = clanHat(mats, n);
+    const body = person(materials, clans[first % clans.length], "seated", seat % 2 === 0 ? 1 : -1);
+    const hat = clanHat(materials, first);
     hat.position.y = 0.5 - 0.12;
     holder.add(body, hat);
     holder.scale.setScalar(FIGURE);
     holder.rotation.y = -Math.PI / 2;
     holder.position.set(seatX(seat) - seatX(anchorSeat), 0.02, 0);
     group.add(holder);
-  });
+  };
+  forEach(seats, seatClanRower);
   return group;
 }
 

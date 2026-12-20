@@ -3,8 +3,8 @@ import { cva } from "class-variance-authority";
 export const appearanceDrawer = {
   label: cva("text-xs font-semibold uppercase tracking-wider text-ink-muted"),
   options: cva("mt-2 grid gap-2", {
-    variants: { cols: { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" } },
-    defaultVariants: { cols: 1 },
+    variants: { columns: { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" } },
+    defaultVariants: { columns: 1 },
   }),
   /** Selectable preset button; `layout` picks the per-section arrangement. */
   option: cva("cursor-pointer rounded-xl border", {

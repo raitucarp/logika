@@ -1,8 +1,13 @@
 import * as THREE from "three";
 import { find, map, max, range, reduce, some, sortBy } from "lodash-es";
-import { LIFT, toScreen, type ScreenBox } from "./frame";
+import { LIFT, toScreen } from "./frame";
+import { type ScreenBox } from "./frame-boxes";
 import { muzzleOf } from "./pieces-towers";
-import type { Spec } from "./types";
+import type { Specification, TowerSpecification } from "./types";
+
+interface OverlapsPlacedSignInput {
+  box: ScreenBox;
+}
 
 /**
  * Portrait sign plan. Signs there are far larger than the tiles, so two
@@ -15,7 +20,7 @@ import type { Spec } from "./types";
 const SIGN_SIZE = 0.38;
 const SIGN_GAP = 0.32;
 /** Generous glyph width in em; a text sprite adds 0.9 em of padding and is 1.5 em tall. */
-const EM = 0.66;
+const glyphWidth = 0.66;
 const STEPS = 6;
 const STEP_ROOM = 1.12;
 
@@ -26,29 +31,44 @@ export interface SignPlan {
   readonly boxes: ScreenBox[];
 }
 
-const overlaps = ({ sx0, sx1, sy0, sy1 }: ScreenBox, otherBox: ScreenBox) => sx0 < otherBox.sx1 && otherBox.sx0 < sx1 && sy0 < otherBox.sy1 && otherBox.sy0 < sy1;
+const overlaps = ({ screenX0, screenX1, screenY0, screenY1 }: ScreenBox, otherBox: ScreenBox) => screenX0 < otherBox.screenX1 && otherBox.screenX0 < screenX1 && screenY0 < otherBox.screenY1 && otherBox.screenY0 < screenY1;
 
-export function planSigns(spec: Spec, k: number): SignPlan {
-  const { pads } = spec;
-  const height = SIGN_SIZE * k;
-  const chars = max(map(spec.towers, (tower) => [...tower.glyph].length)) ?? 1;
-  const width = (height * (chars * EM + 0.9)) / 1.5;
-  const base = (max(map(spec.towers, muzzleOf)) ?? 1.1) + SIGN_GAP + (SIGN_SIZE / 2) * (k - 1);
+const readTowerLength = (tower: TowerSpecification) => [...tower.glyph].length;
+
+interface Done {
+  readonly padIndex: number;
+  readonly y: number;
+  readonly box: ScreenBox;
+}
+
+export function planSigns(specification: Specification, textScale: number): SignPlan {
+  const { pads } = specification;
+  const height = SIGN_SIZE * textScale;
+  const characters = max(map(specification.towers, readTowerLength)) ?? 1;
+  const width = (height * (characters * glyphWidth + 0.9)) / 1.5;
+  const base = (max(map(specification.towers, muzzleOf)) ?? 1.1) + SIGN_GAP + (SIGN_SIZE / 2) * (textScale - 1);
   const boxAt = ([x, z]: [number, number], y: number): ScreenBox => {
-    const c = toScreen(new THREE.Vector3(x, y, z));
-    return { sx0: c.sx - width / 2, sx1: c.sx + width / 2, sy0: c.sy - height / 2, sy1: c.sy + height / 2 };
+    const center = toScreen(new THREE.Vector3(x, y, z));
+    return {
+      screenX0: center.screenX - width / 2,
+      screenX1: center.screenX + width / 2,
+      screenY0: center.screenY - height / 2,
+      screenY1: center.screenY + height / 2,
+    };
   };
-  const heights = map(range(STEPS), (s) => base + (s * height * STEP_ROOM) / LIFT);
-  const frontFirst = sortBy(range(pads.length), (index) => -(pads[index][0] + pads[index][1]));
-  const hung = reduce(
-    frontFirst,
-    (done: { readonly i: number; readonly y: number; readonly box: ScreenBox }[], index) => {
-      const clear = (y: number) => !some(done, ({ box }) => overlaps(boxAt(pads[index], y), box));
-      const y = find(heights, clear) ?? base;
-      return [...done, { i: index, y, box: boxAt(pads[index], y) }];
-    },
-    []
-  );
-  const byPad = sortBy(hung, "i");
+  const createHeight = (step: number) => base + (step * height * STEP_ROOM) / LIFT;
+  const heights = map(range(STEPS), createHeight);
+  const measurePadFrontness = (index: number) => -(pads[index][0] + pads[index][1]);
+  const frontFirst = sortBy(range(pads.length), measurePadFrontness);
+  const placeSignAbove = (done: Done[], index: number) => {
+    const clear = (y: number) => {
+      const overlapsPlacedSign = ({ box }: OverlapsPlacedSignInput) => overlaps(boxAt(pads[index], y), box);
+      return !some(done, overlapsPlacedSign);
+    };
+    const y = find(heights, clear) ?? base;
+    return [...done, { padIndex: index, y, box: boxAt(pads[index], y) }];
+  };
+  const hung = reduce(frontFirst, placeSignAbove, []);
+  const byPad = sortBy(hung, "padIndex");
   return { y: map(byPad, "y"), boxes: map(byPad, "box") };
 }

@@ -1,17 +1,20 @@
 import * as THREE from "three";
 import { flatMap, fromPairs, map, uniq } from "lodash-es";
 import { makeMarker } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { makeBoard } from "./board";
 import { makeDancer, type Dancer } from "./dancer";
-import { makeMat, type Mat } from "./mat";
-import { SIZE, type Plan } from "./plan";
-import type { RoundInfo } from "./round";
+import { makeRug, type Material } from "./rug";
+import { type Plan } from "./plan";
+import { SIZE } from "./plan-sizes";
+import type { RoundInformation } from "./round";
 import { makeSash, type Sash } from "./sash";
 import { buildScenery } from "./scenery";
 import { dropObject, label, scaleText } from "./sprites";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 import { addAll } from "@/lib/three-add";
+import { createDancerEntry, createRugEntry, dropSash, PLUM, readDancers, readRugs } from "./scene-helpers";
+import type { CreateSashEntryResult, SceneLayer } from "./scene-types";
 
 /**
  * Builds the performance of one level: the village scenery, Aman Sabri's
@@ -21,101 +24,101 @@ import { addAll } from "@/lib/three-add";
  */
 
 export const SITE_TURN = Math.PI / 4;
-const PLUM = "#6b3a5a";
 
-interface SceneLayer {
-  plan: Plan | null;
-  info: RoundInfo | null;
-  scenery: ReturnType<typeof buildScenery> | null;
-  rows: THREE.Group;
-  dancers: Map<string, Dancer>;
-  names: Map<string, THREE.Sprite>;
-  mats: Map<string, Mat>;
-  sashes: Map<string, Sash>;
-  dots: THREE.Sprite[];
-}
-
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+export function buildScene(stage: IsometricStage, specification: Specification, labels: Labels) {
   const { dotsSign } = labels;
-  const { rounds } = spec;
+  const { rounds } = specification;
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
   root.add(site);
   const inks = [palette.soga, palette.nila, palette.gold, palette.sage, palette.clay, PLUM, palette.ink];
-  const colorOf = (ids: string[], shift: number) => fromPairs(map(ids, (id, index) => [id, inks[(index + shift) % inks.length]]));
-  const dancerInk = colorOf(uniq(flatMap(rounds, ({ dancers }) => dancers)), 0);
-  const matInk = colorOf(uniq(flatMap(rounds, ({ mats }) => mats)), 1);
+  const colorOf = (ids: string[], shift: number) => {
+    const pairWithInk = (id: string, index: number): [string, string] => [id, inks[(index + shift) % inks.length]];
+    return fromPairs(map(ids, pairWithInk));
+  };
+  const dancerInk = colorOf(uniq(flatMap(rounds, readDancers)), 0);
+  const rugInk = colorOf(uniq(flatMap(rounds, readRugs)), 1);
   const board = makeBoard(labels, palette);
   const hover = makeMarker(palette.ink, 0.55);
   const select = makeMarker(palette.gold, 0.5);
   hover.visible = select.visible = false;
   site.add(hover, select);
-  const nameOpts = { color: palette.ink, background: palette.paper, border: palette.ink, size: SIZE.name };
-  const dotsOpts = { color: palette.ink, size: SIZE.dots };
+  const nameOptions = { color: palette.ink, background: palette.paper, border: palette.ink, size: SIZE.name };
+  const dotsOptions = { color: palette.ink, size: SIZE.dots };
 
   const layer: SceneLayer = {
     plan: null,
-    info: null,
+    information: null,
     scenery: null,
     rows: new THREE.Group(),
     dancers: new Map<string, Dancer>(),
     names: new Map<string, THREE.Sprite>(),
-    mats: new Map<string, Mat>(),
+    rugs: new Map<string, Material>(),
     sashes: new Map<string, Sash>(),
     dots: [],
   };
   site.add(layer.rows);
 
-  const dancerPos = (id: string) => layer.dancers.get(id)?.group.position ?? null;
-  const matPos = (id: string) => layer.mats.get(id)?.group.position ?? null;
+  const dancerPosition = (id: string) => layer.dancers.get(id)?.group.position ?? null;
+  const rugPosition = (id: string) => layer.rugs.get(id)?.group.position ?? null;
 
   /** Puts the rows of the round where the plan wants them. */
   const placeRows = () => {
-    const { plan, info } = layer;
-    if (!plan || !info) return;
-    const { dancers, mats } = info.spec;
-    dancers.forEach((id, index) => {
+    const { plan, information } = layer;
+    if (!plan || !information) return;
+    const { dancers, rugs } = information.specification;
+    const placeDancer = (id: string, index: number) => {
       layer.dancers.get(id)?.group.position.copy(plan.dancer(index, dancers.length));
       layer.names.get(id)?.position.set(0, plan.nameY(index), 0);
-    });
-    mats.forEach((id, index) => {
-      const m = layer.mats.get(id);
-      m?.group.position.copy(plan.mat(index, mats.length));
-      m?.tag.position.set(0, 0.05, plan.labelDz(index));
-      m?.chip.position.set(0, plan.chipY, 0);
-    });
-    const [d, m] = layer.dots;
-    if (d && m) {
-      d.position.copy(plan.dancer(dancers.length - 1, dancers.length)).add(new THREE.Vector3(plan.dotsDx, 0.5, 0));
-      m.position.copy(plan.mat(mats.length - 1, mats.length)).add(new THREE.Vector3(plan.dotsDx, 0.2, 0));
+    };
+    dancers.forEach(placeDancer);
+    const placeRug = (id: string, index: number) => {
+      const rug = layer.rugs.get(id);
+      rug?.group.position.copy(plan.material(index, rugs.length));
+      rug?.tag.position.set(0, 0.05, plan.labelDeltaZ(index));
+      rug?.chip.position.set(0, plan.chipY, 0);
+    };
+    rugs.forEach(placeRug);
+    const [dancerDots, rugDots] = layer.dots;
+    if (dancerDots && rugDots) {
+      dancerDots.position
+        .copy(plan.dancer(dancers.length - 1, dancers.length))
+        .add(new THREE.Vector3(plan.dotsDeltaX, 0.5, 0));
+      rugDots.position
+        .copy(plan.material(rugs.length - 1, rugs.length))
+        .add(new THREE.Vector3(plan.dotsDeltaX, 0.2, 0));
     }
-    scaleText(layer.rows, plan.k);
+    scaleText(layer.rows, plan.textScale);
   };
 
-  const setRound = (info: RoundInfo) => {
-    const { spec } = info;
-    layer.sashes.forEach(({ drop }) => drop());
+  const setRound = (information: RoundInformation) => {
+    const { specification } = information;
+    layer.sashes.forEach(dropSash);
     dropObject(layer.rows);
     const rows = new THREE.Group();
-    const dancers = map(spec.dancers, (id) => makeDancer(id, dancerInk[id] ?? palette.soga, palette.gold));
-    const names = map(dancers, ({ id, group }) => {
-      const sprite = label(info.label(id), nameOpts);
+    const createDancer = (id: string) => makeDancer(id, dancerInk[id] ?? palette.soga, palette.gold);
+    const dancers = map(specification.dancers, createDancer);
+    const createNameEntry = ({ id, group }: Dancer) => {
+      const sprite = label(information.label(id), nameOptions);
       group.add(sprite);
       return [id, sprite] as const;
-    });
-    const mats = map(spec.mats, (id) => makeMat(id, info.label(id), matInk[id] ?? palette.nila, palette));
-    const dots = spec.endless ? [label(dotsSign, dotsOpts), label(dotsSign, dotsOpts)] : [];
-    addAll(rows, ...map(dancers, "group"), ...map(mats, "group"), ...dots);
+    };
+    const names = map(dancers, createNameEntry);
+    const createMaterial = (id: string) => makeRug(id, information.label(id), rugInk[id] ?? palette.nila, palette);
+    const materials = map(specification.rugs, createMaterial);
+    const dots = specification.endless ? [label(dotsSign, dotsOptions), label(dotsSign, dotsOptions)] : [];
+    addAll(rows, ...map(dancers, "group"), ...map(materials, "group"), ...dots);
     site.add(rows);
+    const createSashEntry = ({ id }: Dancer): [string, CreateSashEntryResult] => [id, makeSash(rows)];
     Object.assign(layer, {
-      info,
+      information,
       rows,
       dots,
-      dancers: new Map(map(dancers, (dancer) => [dancer.id, dancer])),
+      dancers: new Map(map(dancers, createDancerEntry)),
       names: new Map(names),
-      mats: new Map(map(mats, (mat) => [mat.id, mat])),
-      sashes: new Map(map(dancers, ({ id }) => [id, makeSash(rows)])),
+      rugs: new Map(map(materials, createRugEntry)),
+      sashes: new Map(map(dancers, createSashEntry)),
     });
     placeRows();
   };
@@ -123,7 +126,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   const place = (plan: Plan) => {
     layer.plan = plan;
     if (layer.scenery) dropObject(layer.scenery.group);
-    layer.scenery = buildScenery(plan.scenery, palette, matInk[rounds[0]?.mats[0] ?? ""] ?? palette.nila);
+    layer.scenery = buildScenery(plan.scenery, palette, rugInk[rounds[0]?.rugs[0] ?? ""] ?? palette.nila);
     site.add(layer.scenery.group);
     board.place(plan, site);
     placeRows();
@@ -134,7 +137,7 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
     board.tick(deltaSeconds, elapsed);
   };
 
-  return { site, board, hover, select, layer, dancerInk, dancerPos, matPos, setRound, place, tick };
+  return { site, board, hover, select, layer, dancerInk, dancerPosition, rugPosition, setRound, place, tick };
 }
 
 export type Scene = ReturnType<typeof buildScene>;

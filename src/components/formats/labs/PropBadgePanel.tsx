@@ -46,11 +46,12 @@ const PROP_BADGE_PANEL_PROMPT_DETAIL = { className: prop.detail({ tone: "idle" }
 
 /** The seven badges of a relation: lit when earned; pick one to read why it holds or breaks. */
 export function PropBadgePanel({ badges, verdicts, copy, focused, onFocus }: PropBadgePanelProps) {
-  const focusedBadge = find(badges, ({ id }) => id === focused);
-  const focusedVerdict = find(verdicts, ({ id }) => id === focused);
+  const isFocusedBadge = ({ id }: PropertiesBadgeCopy) => id === focused;
+  const focusedBadge = find(badges, isFocusedBadge);
+  const isFocusedBadgeForFocusedVerdict = ({ id }: BadgeVerdict) => id === focused;
+  const focusedVerdict = find(verdicts, isFocusedBadgeForFocusedVerdict);
   const earnedOf = (id: RelationPropertyId) => find(verdicts, { id })?.witness === null;
-
-  const badgeButtons = map(badges, ({ id, short, name }) => {
+  const renderBadgeButton = ({ id, short, name }: PropertiesBadgeCopy) => {
     const isEarned = earnedOf(id);
     const toggleFocus = () => onFocus(focused === id ? null : id);
     const stateTag = isEarned ? copy.holdsTag : copy.breaksTag;
@@ -67,7 +68,9 @@ export function PropBadgePanel({ badges, verdicts, copy, focused, onFocus }: Pro
         <span className={prop.badgeState({ earned: isEarned })}>{stateTag}</span>
       </motion.button>
     );
-  });
+  };
+
+  const badgeButtons = map(badges, renderBadgeButton);
   const isDetailShown = focusedBadge && focusedVerdict;
   const detailPanel = isDetailShown ? (
     <PropBadgeDetail badge={focusedBadge} witness={focusedVerdict.witness} />

@@ -5,8 +5,8 @@ export type ZigOrderId = "rows" | "columns" | "zigzag" | "shells";
 
 /** A pan of the field: row n, column m (the pair ⟨n, m⟩). */
 export interface ZigPanRef {
-  n: number;
-  m: number;
+  row: number;
+  column: number;
 }
 
 /** One raking order as the learner sees it. */
@@ -22,7 +22,7 @@ export interface ZigOrderCopy {
 }
 
 /** Lab 1 · the raking bench: choose an order, step it, and ask which pans have numbers. */
-export interface ZigBenchConfig {
+export interface ZigBenchConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -56,7 +56,7 @@ export interface ZigBenchConfig {
 }
 
 /** Lab 2 · Nurul's tally book: pan → number by walking the diagonals, and number → pan. */
-export interface ZigLookupConfig {
+export interface ZigLookupConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -68,7 +68,7 @@ export interface ZigLookupConfig {
   /** Largest row / column index and largest number the steppers allow. */
   maxIndex: number;
   maxNumber: number;
-  start: { pan: ZigPanRef; k: number };
+  start: { pan: ZigPanRef; number: number };
   /** Slots `{{n}}`, `{{m}}`, `{{d}}`: the pan lies on short diagonal d = n + m. */
   diagonalTemplate: string;
   /** Slots `{{d}}`, `{{size}}`: one whole diagonal passed. */
@@ -97,7 +97,7 @@ export interface ZigLookupConfig {
 }
 
 /** Lab 3 · triples in 3D: rows named by pairs in zig-zag order, columns by k. */
-export interface ZigTriplesConfig {
+export interface ZigTriplesConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
@@ -106,10 +106,10 @@ export interface ZigTriplesConfig {
   rows: number;
   columns: number;
   /** Stepper labels for the pair's n and m, and for k. */
-  nLabel: string;
-  mLabel: string;
-  kLabel: string;
-  start: { pair: ZigPanRef; k: number };
+  pairRowLabel: string;
+  pairColumnLabel: string;
+  columnLabel: string;
+  start: { pair: ZigPanRef; third: number };
   heapsLabel: string;
   playLabel: string;
   resetLabel: string;
@@ -128,8 +128,8 @@ export interface ZigTriplesConfig {
   closing: string;
 }
 
-export interface ZigzagLabConfig {
-  bench: ZigBenchConfig;
-  lookup: ZigLookupConfig;
-  triples: ZigTriplesConfig;
+export interface ZigzagLabConfiguration {
+  bench: ZigBenchConfiguration;
+  lookup: ZigLookupConfiguration;
+  triples: ZigTriplesConfiguration;
 }

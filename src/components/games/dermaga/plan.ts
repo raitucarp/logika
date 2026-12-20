@@ -12,8 +12,8 @@ import { LANE_START, LANE_Z } from "./layout";
  */
 export const TURN = Math.PI / 4;
 /** Screen drop per unit of local z, and screen rise per unit of height. */
-export const C = 1 / Math.sqrt(3);
-export const E = Math.sqrt(2 / 3);
+export const SCREEN_DROP = 1 / Math.sqrt(3);
+export const SCREEN_RISE = Math.sqrt(2 / 3);
 
 export const PLAN = {
   left: -0.8,
@@ -41,13 +41,13 @@ export interface Plan {
   readonly isWide: boolean;
   readonly count: number;
   /** Text factor (1 on phones). */
-  readonly f: number;
+  readonly textFactor: number;
   /** Widest sign line at f = 1. */
   readonly longest: number;
 }
 
 /** Local z of the ground point shown at screen height `sy`. */
-export const zAtScreen = (sy: number) => -sy / C;
+export const zAtScreen = (screenY: number) => -screenY / SCREEN_DROP;
 
 /** Belt position (tiles from the boat) to local x. */
 export const laneX = (x: number) => PLAN.beltX + (x - LANE_START) * PLAN.squeeze;
@@ -56,45 +56,45 @@ export const laneX = (x: number) => PLAN.beltX + (x - LANE_START) * PLAN.squeeze
 export const insideX = (x: number, width: number) =>
   Math.min(Math.max(x, PLAN.left + width / 2), Math.max(PLAN.left + width / 2, PLAN.right - width / 2));
 
-const DEPOT_W = 1.9;
+const DEPOT_WIDTH = 1.9;
 
 /** Warehouse row: each one's x, the row's z and scale, and its screen top above the belt line. */
 export function depotRow(count: number) {
   const cell = (PLAN.right - PLAN.left) / count;
-  const scale = Math.min(1, (cell - 0.1) / DEPOT_W);
+  const scale = Math.min(1, (cell - 0.1) / DEPOT_WIDTH);
   return {
     scale,
     x: (index: number) => PLAN.left + cell * (index + 0.5),
-    z: -PLAN.rise / C - 0.5 * scale,
+    z: -PLAN.rise / SCREEN_DROP - 0.5 * scale,
     top: PLAN.rise + Math.max(2.4 * scale, 2.0 * scale + PLAN.size.badge / 2),
   };
 }
 
 /** The sign board: its left edge, width and screen bottom/top, and the screen height of line `j` (0 = top). */
 export function board(plan: Plan) {
-  const { f, count, isWide, longest } = plan;
-  const line = PLAN.size.sign * f;
+  const { textFactor, count, isWide, longest } = plan;
+  const line = PLAN.size.sign * textFactor;
   const pitch = line + PLAN.lineGap;
   const height = (count - 1) * pitch + line + 2 * PLAN.pad;
-  const bottom = isWide ? -C * PLAN.standZ : depotRow(count).top + PLAN.gap;
+  const bottom = isWide ? -SCREEN_DROP * PLAN.standZ : depotRow(count).top + PLAN.gap;
   return {
     x0: isWide ? PLAN.right + PLAN.side : PLAN.left - 0.1,
-    width: isWide ? longest * f + PLAN.indent + 2 * PLAN.pad : PLAN.right - PLAN.left + 0.2,
+    width: isWide ? longest * textFactor + PLAN.indent + 2 * PLAN.pad : PLAN.right - PLAN.left + 0.2,
     bottom,
     top: bottom + height,
-    lineY: (j: number) => bottom + height - PLAN.pad - line / 2 - j * pitch,
+    lineY: (index: number) => bottom + height - PLAN.pad - line / 2 - index * pitch,
   };
 }
 
 /** Screen box of everything the player needs, for the camera. */
 export function planBox(plan: Plan) {
-  const { isWide: isCurrentlyWide, f, count } = plan;
-  const b = board(plan);
+  const { isWide: isCurrentlyWide, textFactor, count } = plan;
+  const signBoard = board(plan);
   return {
-    sx0: PLAN.left,
-    sx1: isCurrentlyWide ? b.x0 + b.width : PLAN.right,
-    sy0: PLAN.boatLabelY - (PLAN.size.boat * f) / 2,
-    sy1: Math.max(b.top, depotRow(count).top),
+    screenX0: PLAN.left,
+    screenX1: isCurrentlyWide ? signBoard.x0 + signBoard.width : PLAN.right,
+    screenY0: PLAN.boatLabelY - (PLAN.size.boat * textFactor) / 2,
+    screenY1: Math.max(signBoard.top, depotRow(count).top),
   };
 }
 
@@ -110,8 +110,8 @@ export const pierPlacement: Placement = {
 export function shorePlacement(plan: Plan): Placement {
   const box = planBox(plan);
   const front = -1.85;
-  const back = zAtScreen(box.sy1 + 0.6);
-  const sx = (box.sx1 - box.sx0 + 1.2) / 13.8;
-  const sz = (front - back) / 6.2;
-  return { position: [box.sx0 - 0.6 + 1.5 * sx, 0, front - 1.15 * sz], scale: [sx, 1, sz] };
+  const back = zAtScreen(box.screenY1 + 0.6);
+  const screenX = (box.screenX1 - box.screenX0 + 1.2) / 13.8;
+  const size = (front - back) / 6.2;
+  return { position: [box.screenX0 - 0.6 + 1.5 * screenX, 0, front - 1.15 * size], scale: [screenX, 1, size] };
 }

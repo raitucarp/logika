@@ -13,12 +13,12 @@ export interface RankTier {
 export interface RankProgress {
   readonly current: RankTier;
   readonly next: RankTier | null;
-  readonly progressPct: number;
+  readonly progressPercent: number;
 }
 
 const { ranks } = tiersData;
-const MIN_PROGRESS_PCT = 0;
-const FULL_PROGRESS_PCT = 100;
+const MIN_PROGRESS_PERCENT = 0;
+const FULL_PROGRESS_PERCENT = 100;
 
 /** Fixed thresholds: they never move as new content is published, so no learner ever loses a title. */
 export const RANK_TIERS: readonly RankTier[] = ranks;
@@ -30,13 +30,13 @@ export function getRankForXp(xp: number): RankProgress {
   const current = RANK_TIERS[currentIndex];
   const next = RANK_TIERS[currentIndex + 1] ?? null;
   if (!next) {
-    const progressPct = FULL_PROGRESS_PCT;
-    return { current, next, progressPct };
+    const progressPercent = FULL_PROGRESS_PERCENT;
+    return { current, next, progressPercent };
   }
   const { minXp: currentMinXp } = current;
   const { minXp: nextMinXp } = next;
   const progressRatio = (xp - currentMinXp) / (nextMinXp - currentMinXp);
-  const roundedPct = Math.round(progressRatio * FULL_PROGRESS_PCT);
-  const progressPct = clamp(roundedPct, MIN_PROGRESS_PCT, FULL_PROGRESS_PCT);
-  return { current, next, progressPct };
+  const roundedPercent = Math.round(progressRatio * FULL_PROGRESS_PERCENT);
+  const progressPercent = clamp(roundedPercent, MIN_PROGRESS_PERCENT, FULL_PROGRESS_PERCENT);
+  return { current, next, progressPercent };
 }

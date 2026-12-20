@@ -2,14 +2,39 @@ import type * as THREE from "three";
 import { P, match } from "ts-pattern";
 import type { createArgue } from "./argue";
 import type { createCourier } from "./courier";
-import type { Ctx, Outcome } from "./outcome";
+import type { Context, Outcome } from "./outcome";
 import { objectById } from "./rules";
 import { sameTarget, type Target } from "./state";
 import type { Tasks } from "./tasks";
-import type { Labels } from "./types";
+import type { Labels, Station } from "./types";
+import { constant } from "lodash-es";
+import type { BasketId } from "./crate";
+import type { makeTrayToken } from "./tokens";
 
-interface Deps {
-  readonly ctx: Ctx;
+interface WhenTokenTappedInput {
+  token: string;
+}
+
+interface WhenBasketTappedInput {
+  basket: BasketId;
+}
+
+interface WhenStationTappedInput {
+  station: Station;
+}
+
+interface WhenTileTappedInput {
+  tile: string;
+}
+
+interface WhenSlotTappedInput {
+  slot: number;
+}
+
+type TrayToken = ReturnType<typeof makeTrayToken>;
+
+interface Dependencies {
+  readonly context: Context;
   readonly out: Outcome;
   readonly tasks: Tasks;
   readonly courier: ReturnType<typeof createCourier>;
@@ -25,41 +50,61 @@ const stationNote = ({ hoverKiri, hoverKanan, hoverBench, hoverTolak, hoverTerim
 });
 
 /** Routes clicks to the right action and shows hover help (long explanations live here, not in toasts). */
-export function createController({ ctx, out, tasks, courier, argue }: Deps) {
-  const { spec, labels, scene, state } = ctx;
+export function createController({ context, out, tasks, courier, argue }: Dependencies) {
+  const { specification, labels, scene, state } = context;
 
   const tap = (target: Target | null) => {
     if (state.isDone) return;
+    const whenTokenTapped = ({ token }: WhenTokenTappedInput) => courier.tapToken(token);
+    const whenBasketTapped = ({ basket }: WhenBasketTappedInput) => courier.tapBasket(basket);
+    const whenStationTapped = ({ station }: WhenStationTappedInput) => courier.tapStation(station);
+    const whenTileTapped = ({ tile }: WhenTileTappedInput) => argue.tapTile(tile);
+    const whenSlotTapped = ({ slot }: WhenSlotTappedInput) => argue.tapSlot(slot);
+    const whenGong = () => argue.tapGong();
     match(target ?? {})
-      .with({ token: P.string }, ({ token }) => courier.tapToken(token))
-      .with({ basket: P.string }, ({ basket }) => courier.tapBasket(basket))
-      .with({ station: P.string }, ({ station }) => courier.tapStation(station))
-      .with({ tile: P.string }, ({ tile }) => argue.tapTile(tile))
-      .with({ slot: P.number }, ({ slot }) => argue.tapSlot(slot))
-      .with({ gong: true }, () => argue.tapGong())
-      .otherwise(() => undefined);
+      .with({ token: P.string }, whenTokenTapped)
+      .with({ basket: P.string }, whenBasketTapped)
+      .with({ station: P.string }, whenStationTapped)
+      .with({ tile: P.string }, whenTileTapped)
+      .with({ slot: P.number }, whenSlotTapped)
+      .with({ gong: true }, whenGong)
+      .otherwise(constant(undefined));
   };
 
-  const noteOf = (target: Target): string | null =>
-    match(target)
-      .with({ token: P.string }, ({ token }) => objectById(spec, token)?.note ?? null)
-      .with({ basket: P.string }, ({ basket }) => (basket === "small" ? labels.hoverSmall : labels.hoverBig))
-      .with({ station: P.string }, ({ station }) => stationNote(labels)[station])
-      .with({ tile: P.string }, ({ tile }) => argue.tileNote(tile))
-      .with({ gong: true }, () => labels.hoverGong)
-      .with({ grand: true }, () => labels.hoverGrand)
-      .otherwise(() => null);
+  const noteOf = (target: Target): string | null => {
+    const whenTokenNote = ({ token }: WhenTokenTappedInput) => objectById(specification, token)?.note ?? null;
+    const whenBasketNote = ({ basket }: WhenBasketTappedInput) =>
+      basket === "small" ? labels.hoverSmall : labels.hoverBig;
+    const whenStationNote = ({ station }: WhenStationTappedInput) => stationNote(labels)[station];
+    const whenTileNote = ({ tile }: WhenTileTappedInput) => argue.tileNote(tile);
+    return match(target)
+      .with({ token: P.string }, whenTokenNote)
+      .with({ basket: P.string }, whenBasketNote)
+      .with({ station: P.string }, whenStationNote)
+      .with({ tile: P.string }, whenTileNote)
+      .with({ gong: true }, constant(labels.hoverGong))
+      .with({ grand: true }, constant(labels.hoverGrand))
+      .otherwise(constant(null));
+  };
 
-  const where = (target: Target): THREE.Vector3 | null =>
-    match(target)
-      .with({ token: P.string }, ({ token }) => scene.tray.find(({ group }) => group.userData.token === token)?.group.position ?? null)
-      .with({ basket: P.string }, () => scene.spots.mat)
-      .with({ station: P.string }, ({ station }) => scene.spots.station[station])
-      .with({ tile: P.string }, ({ tile }) => scene.tiles.get(tile)?.group.position ?? null)
-      .with({ slot: P.number }, ({ slot }) => scene.spots.slots[slot] ?? null)
-      .with({ gong: true }, () => scene.spots.gong)
-      .with({ grand: true }, () => scene.spots.grand)
-      .otherwise(() => null);
+  const where = (target: Target): THREE.Vector3 | null => {
+    const whenTokenPlace = ({ token }: WhenTokenTappedInput) => {
+      const isToken = ({ group }: TrayToken) => group.userData.token === token;
+      return scene.tray.find(isToken)?.group.position ?? null;
+    };
+    const whenStationPlace = ({ station }: WhenStationTappedInput) => scene.spots.station[station];
+    const whenTilePlace = ({ tile }: WhenTileTappedInput) => scene.tiles.get(tile)?.group.position ?? null;
+    const whenSlotPlace = ({ slot }: WhenSlotTappedInput) => scene.spots.slots[slot] ?? null;
+    return match(target)
+      .with({ token: P.string }, whenTokenPlace)
+      .with({ basket: P.string }, constant(scene.spots.rug))
+      .with({ station: P.string }, whenStationPlace)
+      .with({ tile: P.string }, whenTilePlace)
+      .with({ slot: P.number }, whenSlotPlace)
+      .with({ gong: true }, constant(scene.spots.gong))
+      .with({ grand: true }, constant(scene.spots.grand))
+      .otherwise(constant(null));
+  };
 
   const placeMarker = () => {
     const at = state.hover ? where(state.hover) : null;

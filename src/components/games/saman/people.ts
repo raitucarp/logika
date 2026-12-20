@@ -28,7 +28,7 @@ export function makeAman(palette: GamePalette) {
   return group;
 }
 
-export function makeInen(palette: GamePalette, matColor: string) {
+export function makeInen(palette: GamePalette, rugColor: string) {
   const { soga, gold, nila, sage } = palette;
   const group = new THREE.Group();
   const skirt = mesh(new THREE.CylinderGeometry(0.16, 0.26, 0.5, 14), soga, 0.25, 0.45);
@@ -36,7 +36,7 @@ export function makeInen(palette: GamePalette, matColor: string) {
   const torso = mesh(new THREE.CapsuleGeometry(0.17, 0.24, 6, 12), nila, 0.68, 0.35);
   const head = mesh(new THREE.SphereGeometry(0.14, 16, 12), SKIN, 1.02, 0.2);
   const scarf = mesh(new THREE.SphereGeometry(0.17, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), sage, 1.04, 0.3);
-  const roll = mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.7, 12), matColor, 0.7, 0.45);
+  const roll = mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.7, 12), rugColor, 0.7, 0.45);
   roll.rotation.z = Math.PI / 2;
   roll.position.z = 0.2;
   group.add(skirt, band, torso, head, scarf, roll);

@@ -13,9 +13,9 @@ export type { Labels } from "./labels";
 export type DemandKind = "kiri" | "kanan" | "dua";
 
 /** The reverse dictionary g: spelling id → sign id (entries may still be empty). */
-export type Dict = Record<string, string>;
+export type Dictionary = Record<string, string>;
 
-export interface RoundSpec {
+export interface RoundSpecification {
   readonly demand: DemandKind;
   /** Ask for another dictionary that also meets the demand: it must differ from the one the letter opens with. */
   readonly lain?: boolean;
@@ -30,7 +30,7 @@ export interface RoundSpec {
   /** The translation table f: sign id → spelling id. */
   readonly table: Record<string, string>;
   /** Opening reverse dictionary; "keep" carries the previous letter's entries for spellings still here. */
-  readonly start?: Dict | "keep";
+  readonly start?: Dictionary | "keep";
   /** The letter itself, shown on the desk: sign ids (kiri, dua) or spelling ids (kanan). */
   readonly letter?: string[];
   /** The sign rack is shifted this many places to the right (numbered leaves line up with their numbers). */
@@ -39,7 +39,7 @@ export interface RoundSpec {
   readonly endless?: "right" | "both";
 }
 
-export interface Spec {
+export interface Specification {
   /** Tinta: every failed test, wrong "Mustahil" or missed tide costs a drop; the level is lost at zero. */
   readonly ink: number;
   /** Seconds before the tide turns on each letter (none: no hurry). */
@@ -48,5 +48,5 @@ export interface Spec {
   readonly names: Record<string, string>;
   /** Shape drawn on each sign's tile, by sign id (see `glyph.ts`); signs without one show their name. */
   readonly glyphs: Record<string, string>;
-  readonly rounds: RoundSpec[];
+  readonly rounds: RoundSpecification[];
 }

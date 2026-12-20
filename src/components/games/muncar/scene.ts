@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { makeFigure, makeMarker, makePulseMaterial } from "../engine";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import type { CrateMesh } from "./crate";
 import { buildFloor } from "./floor";
 import { buildPieces, type Pieces } from "./pieces";
@@ -9,7 +9,7 @@ import { createPlaques } from "./plaques";
 import { buildScenery } from "./scenery";
 import { buildShed, type ShedView } from "./shed";
 import { dropObject, label } from "./sprites";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 import { addAll } from "@/lib/three-add";
 
 interface SceneLayer {
@@ -21,6 +21,8 @@ interface SceneLayer {
   readonly crates: Map<string, CrateMesh>;
 }
 
+const dropObjectForPlace = ({ group }: CrateMesh) => dropObject(group);
+
 /**
  * Builds the hall for one level: scenery, floor, fixed pieces, the shed,
  * the plaques, Wahyu, the hover ring, the glowing strip that shows a whole
@@ -28,7 +30,7 @@ interface SceneLayer {
  * of what a push would write. `place` lays everything out for a plan (text
  * scale); crate meshes live in `crates` and are made by the view.
  */
-export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
+export function buildScene(stage: IsometricStage, specification: Specification, labels: Labels) {
   const { palette, root } = stage;
   const site = new THREE.Group();
   root.add(site);
@@ -36,9 +38,9 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
   wahyu.scale.setScalar(0.85);
   const hover = makeMarker(palette.ink, 0.46);
   hover.visible = false;
-  const laneGeo = new THREE.PlaneGeometry(0.62, 1);
-  laneGeo.rotateX(-Math.PI / 2);
-  const lane = new THREE.Mesh(laneGeo, makePulseMaterial(palette.gold));
+  const laneGeometry = new THREE.PlaneGeometry(0.62, 1);
+  laneGeometry.rotateX(-Math.PI / 2);
+  const lane = new THREE.Mesh(laneGeometry, makePulseMaterial(palette.gold));
   lane.rotation.y = Math.PI / 4;
   lane.renderOrder = 1;
   lane.visible = false;
@@ -59,15 +61,21 @@ export function buildScene(stage: IsoStage, spec: Spec, labels: Labels) {
 
   const place = (plan: Plan) => {
     layer.built.forEach(dropObject);
-    layer.crates.forEach(({ group }) => dropObject(group));
+    layer.crates.forEach(dropObjectForPlace);
     layer.crates.clear();
-    const scenery = buildScenery(spec, palette);
-    const floor = buildFloor(spec, labels, palette, plan.k);
-    const pieces = buildPieces(spec, labels, plan, palette);
-    const shed = buildShed(spec, labels, plan, palette);
+    const scenery = buildScenery(specification, palette);
+    const floor = buildFloor(specification, labels, palette, plan.textScale);
+    const pieces = buildPieces(specification, labels, plan, palette);
+    const shed = buildShed(specification, labels, plan, palette);
     addAll(site, scenery.group, floor.group, pieces.group, shed.group);
-    Object.assign(layer, { plan, built: [scenery.group, floor.group, pieces.group, shed.group], pieces, shed, scenery });
-    hint.userData.k = plan.k;
+    Object.assign(layer, {
+      plan,
+      built: [scenery.group, floor.group, pieces.group, shed.group],
+      pieces,
+      shed,
+      scenery,
+    });
+    hint.userData.k = plan.textScale;
     plaques.place(plan);
   };
 

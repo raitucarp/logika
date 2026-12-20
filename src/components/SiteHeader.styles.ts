@@ -24,19 +24,19 @@ export const siteHeader = {
   tagline: cva("hidden text-[10px] tracking-[0.14em] text-ink-muted xl:block"),
   /** The topic menu in it may shrink, so the bar never outgrows the screen. */
   nav: cva("hidden min-w-0 items-center gap-1.5 lg:flex"),
-  navLink: cva(
+  navigationLink: cva(
     "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 xl:px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-black/5 dark:hover:bg-white/5"
   ),
   /** Small laptops have room for the words only. */
-  navIcon: cva("hidden h-4 w-4 shrink-0 xl:block", {
+  navigationIcon: cva("hidden h-4 w-4 shrink-0 xl:block", {
     variants: { icon: { map: "text-primary", compass: "text-secondary" } },
   }),
-  stats: cva(
+  statistics: cva(
     "flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold transition-transform hover:scale-[1.03] active:scale-[0.98]"
   ),
-  stat: cva("items-center gap-1 whitespace-nowrap", {
+  statistic: cva("items-center gap-1 whitespace-nowrap", {
     variants: { kind: { points: "flex text-gold", streak: "hidden text-primary sm:flex" } },
   }),
-  statIcon: cva("h-3.5 w-3.5 shrink-0"),
+  statisticIcon: cva("h-3.5 w-3.5 shrink-0"),
   trophy: cva("hidden h-3.5 w-3.5 shrink-0 text-secondary sm:inline"),
 };

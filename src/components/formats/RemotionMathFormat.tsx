@@ -10,7 +10,7 @@ import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { container, eyebrow, heading, surface, text } from "@/components/ui/recipes";
 import { trackActivity } from "@/lib/analytics/activity";
 import { getTopicModule } from "./topic-modules";
-import { remotionMath as s } from "./RemotionMathFormat.styles";
+import { remotionMath as remotionMathStyles } from "./RemotionMathFormat.styles";
 
 const ui = formatsUi.animation;
 /** Each scene lasts this many frames; a jump lands a little after its start, once the title is in. */
@@ -42,7 +42,7 @@ const CLASS_NAMES = {
 
 /** Reports every start and stop of the animation, whichever control caused it. */
 function usePlaybackReport(playerRef: React.RefObject<PlayerRef | null>) {
-  useEffect(() => {
+  const listenForPlayback = () => {
     const { current: player } = playerRef;
     if (!player) return;
     const reportPlay = () => trackActivity("play");
@@ -53,7 +53,8 @@ function usePlaybackReport(playerRef: React.RefObject<PlayerRef | null>) {
       player.removeEventListener("play", reportPlay);
       player.removeEventListener("pause", reportPause);
     };
-  }, [playerRef]);
+  };
+  useEffect(listenForPlayback, [playerRef]);
 }
 
 const AnimationHeader = ({ animation: { title, subtitle } }: Pick<TopicContent, "animation">) => (
@@ -70,17 +71,17 @@ const AnimationHeader = ({ animation: { title, subtitle } }: Pick<TopicContent, 
 
 interface SceneButtonProps {
   readonly label: string;
-  readonly idx: number;
+  readonly index: number;
   readonly isActive: boolean;
-  readonly onJump: (idx: number) => void;
+  readonly onJump: (index: number) => void;
 }
 
-function SceneButton({ label, idx, isActive, onJump }: SceneButtonProps) {
-  const jumpHere = () => onJump(idx);
+function SceneButton({ label, index, isActive, onJump }: SceneButtonProps) {
+  const jumpHere = () => onJump(index);
   return (
-    <button type={BUTTON_TYPE} onClick={jumpHere} className={s.scene({ active: isActive })}>
+    <button type={BUTTON_TYPE} onClick={jumpHere} className={remotionMathStyles.scene({ active: isActive })}>
       <div className={CLASS_NAMES.sceneTime}>
-        {ui.jumpPrefix} {idx + 1} · {idx * SECONDS_PER_SCENE}s
+        {ui.jumpPrefix} {index + 1} · {index * SECONDS_PER_SCENE}s
       </div>
       <div className={CLASS_NAMES.sceneLabel}>
         <RichMathText text={label} />
@@ -89,7 +90,11 @@ function SceneButton({ label, idx, isActive, onJump }: SceneButtonProps) {
   );
 }
 
-export function RemotionMathFormat({ topic }: { readonly topic: TopicContent }) {
+interface RemotionMathFormatProps {
+  readonly topic: TopicContent;
+}
+
+export function RemotionMathFormat({ topic }: RemotionMathFormatProps) {
   const { slug, animation } = topic;
   const { scenes, sceneLabels, stageLabels } = animation;
   const playerRef = useRef<PlayerRef>(null);
@@ -98,20 +103,21 @@ export function RemotionMathFormat({ topic }: { readonly topic: TopicContent }) 
 
   const CompositionComponent = getTopicModule(slug)?.Composition;
 
-  function jumpToScene(idx: number) {
-    trackActivity("scene_open", { scene_number: idx + 1 });
-    setSelectedScene(idx);
+  function jumpToScene(index: number) {
+    trackActivity("scene_open", { scene_number: index + 1 });
+    setSelectedScene(index);
     if (playerRef.current) {
-      playerRef.current.seekTo(idx * FRAMES_PER_SCENE + SCENE_LEAD_IN_FRAMES);
+      playerRef.current.seekTo(index * FRAMES_PER_SCENE + SCENE_LEAD_IN_FRAMES);
       playerRef.current.play();
     }
   }
 
   if (!CompositionComponent) return null;
   const inputProps = { scenes, sceneLabels, stageLabels };
-  const sceneButtons = sceneLabels.map((label, idx) => (
-    <SceneButton key={idx} label={label} idx={idx} isActive={selectedScene === idx} onJump={jumpToScene} />
-  ));
+  const renderSceneButton = (label: string, index: number) => (
+    <SceneButton key={index} label={label} index={index} isActive={selectedScene === index} onJump={jumpToScene} />
+  );
+  const sceneButtons = sceneLabels.map(renderSceneButton);
 
   return (
     <article className={CLASS_NAMES.root}>
@@ -119,12 +125,7 @@ export function RemotionMathFormat({ topic }: { readonly topic: TopicContent }) 
 
       <div className={CLASS_NAMES.stage}>
         <div className={CLASS_NAMES.player}>
-          <Player
-            ref={playerRef}
-            component={CompositionComponent}
-            inputProps={inputProps}
-            {...PLAYER_SETTINGS}
-          />
+          <Player ref={playerRef} component={CompositionComponent} inputProps={inputProps} {...PLAYER_SETTINGS} />
         </div>
 
         <div className={CLASS_NAMES.scenes}>{sceneButtons}</div>

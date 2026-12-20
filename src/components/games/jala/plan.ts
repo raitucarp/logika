@@ -11,8 +11,8 @@ import type { Box } from "./frame";
 
 export interface Spot {
   readonly sprite: THREE.Sprite;
-  readonly sx: number;
-  readonly sy: number;
+  readonly screenX: number;
+  readonly screenY: number;
 }
 
 export interface Plan {
@@ -22,7 +22,7 @@ export interface Plan {
 
 interface Row {
   readonly sprites: THREE.Sprite[];
-  readonly dx: number[];
+  readonly offsetsX: number[];
 }
 
 const GAP = 0.14;
@@ -38,35 +38,64 @@ const widthOf = ({ userData, scale }: THREE.Sprite) => {
 const packed = (sprites: THREE.Sprite[]): Row => {
   const widths = map(sprites, widthOf);
   const total = sum(widths) + GAP * (sprites.length - 1);
-  return { sprites, dx: map(widths, (width, index) => -total / 2 + sum(take(widths, index)) + GAP * index + width / 2) };
+  const centerSpriteOffset = (width: number, index: number) =>
+    -total / 2 + sum(take(widths, index)) + GAP * index + width / 2;
+  return { sprites, offsetsX: map(widths, centerSpriteOffset) };
 };
 
 /** Clue lines in two aligned columns (an odd last line stays in the left one). */
 const paired = (lines: THREE.Sprite[]): Row[] => {
   const off = ((max(map(lines, widthOf)) ?? 0) + GAP) / 2;
-  return map(chunk(lines, 2), (pair) => ({ sprites: pair, dx: pair.length === 2 ? [-off, off] : [-off] }));
+  const createPairedRow = (pair: THREE.Sprite[]) => ({
+    sprites: pair,
+    offsetsX: pair.length === 2 ? [-off, off] : [-off],
+  });
+  return map(chunk(lines, 2), createPairedRow);
+};
+
+const createLeft = ({ sprites, offsetsX }: Row) => {
+  const readSpriteLeft = (sprite: THREE.Sprite, index: number) => offsetsX[index] - widthOf(sprite) / 2;
+  return map(sprites, readSpriteLeft);
+};
+const createRight = ({ sprites, offsetsX }: Row) => {
+  const readSpriteRight = (sprite: THREE.Sprite, index: number) => offsetsX[index] + widthOf(sprite) / 2;
+  return map(sprites, readSpriteRight);
 };
 
 const extent = (rows: Row[]) => {
-  const lefts = flatMap(rows, ({ sprites, dx }) => map(sprites, (sprite, index) => dx[index] - widthOf(sprite) / 2));
-  const rights = flatMap(rows, ({ sprites, dx }) => map(sprites, (sprite, index) => dx[index] + widthOf(sprite) / 2));
+  const lefts = flatMap(rows, createLeft);
+  const rights = flatMap(rows, createRight);
   return (max(rights) ?? 0) - (min(lefts) ?? 0);
 };
 
+const readSpriteY = ({ scale }: THREE.Sprite) => scale.y;
+const createHeight = ({ sprites }: Row) => max(map(sprites, readSpriteY)) ?? 0;
+
 /** Rows stacked downward from `top`, centred on `cx`. */
-const stack = (rows: Row[], cx: number, top: number): Spot[] => {
-  const heights = map(rows, ({ sprites }) => max(map(sprites, ({ scale }) => scale.y)) ?? 0);
-  return flatMap(rows, ({ sprites, dx }, index) => {
-    const sy = top - sum(take(heights, index)) - GAP * index - heights[index] / 2;
-    return map(sprites, (sprite, spriteIndex) => ({ sprite, sx: cx + dx[spriteIndex], sy }));
-  });
+const stack = (rows: Row[], centerX: number, top: number): Spot[] => {
+  const heights = map(rows, createHeight);
+  const placeSpriteRow = ({ sprites, offsetsX }: Row, index: number) => {
+    const screenY = top - sum(take(heights, index)) - GAP * index - heights[index] / 2;
+    const placeSprite = (sprite: THREE.Sprite, spriteIndex: number) => ({
+      sprite,
+      screenX: centerX + offsetsX[spriteIndex],
+      screenY,
+    });
+    return map(sprites, placeSprite);
+  };
+  return flatMap(rows, placeSpriteRow);
 };
 
-const boxOf = (spots: Spot[], { sx0, sx1, sy0, sy1 }: Box): Box => ({
-  sx0: min([sx0, ...map(spots, ({ sx, sprite }) => sx - widthOf(sprite) / 2)]) ?? sx0,
-  sx1: max([sx1, ...map(spots, ({ sx, sprite }) => sx + widthOf(sprite) / 2)]) ?? sx1,
-  sy0: min([sy0, ...map(spots, ({ sy, sprite }) => sy - sprite.scale.y / 2)]) ?? sy0,
-  sy1: max([sy1, ...map(spots, ({ sy, sprite }) => sy + sprite.scale.y / 2)]) ?? sy1,
+const readSpotLeft = ({ screenX, sprite }: Spot) => screenX - widthOf(sprite) / 2;
+const readSpotRight = ({ screenX, sprite }: Spot) => screenX + widthOf(sprite) / 2;
+const readSpotBottom = ({ screenY, sprite }: Spot) => screenY - sprite.scale.y / 2;
+const readSpotTop = ({ screenY, sprite }: Spot) => screenY + sprite.scale.y / 2;
+
+const boxOf = (spots: Spot[], { screenX0, screenX1, screenY0, screenY1 }: Box): Box => ({
+  screenX0: min([screenX0, ...map(spots, readSpotLeft)]) ?? screenX0,
+  screenX1: max([screenX1, ...map(spots, readSpotRight)]) ?? screenX1,
+  screenY0: min([screenY0, ...map(spots, readSpotBottom)]) ?? screenY0,
+  screenY1: max([screenY1, ...map(spots, readSpotTop)]) ?? screenY1,
 });
 
 export interface BoardParts {
@@ -75,14 +104,17 @@ export interface BoardParts {
   readonly tools: THREE.Sprite[][];
 }
 
+const createSingleRow = (line: THREE.Sprite) => packed([line]);
+
 /** Every portrait arrangement of the board around the net's screen box. */
 export function boardPlans(net: Box, parts: BoardParts): Plan[] {
   const { title, lines } = parts;
-  const { sx0, sx1, sy0, sy1 } = net;
+  const { screenX0, screenX1, screenY0, screenY1 } = net;
   const tools = map(parts.tools, packed);
-  const single = [packed([title]), ...map(lines, (line) => packed([line])), ...tools];
+  const single = [packed([title]), ...map(lines, createSingleRow), ...tools];
   const double = [packed([title]), ...paired(lines), ...tools];
-  const under = (rows: Row[]) => stack(rows, (sx0 + sx1) / 2, sy0 - 2 * GAP);
-  const beside = stack(single, sx0 - 2 * GAP - extent(single) / 2, sy1);
-  return map([under(single), under(double), beside], (spots) => ({ spots, box: boxOf(spots, net) }));
+  const under = (rows: Row[]) => stack(rows, (screenX0 + screenX1) / 2, screenY0 - 2 * GAP);
+  const beside = stack(single, screenX0 - 2 * GAP - extent(single) / 2, screenY1);
+  const createBoardPlan = (spots: Spot[]) => ({ spots, box: boxOf(spots, net) });
+  return map([under(single), under(double), beside], createBoardPlan);
 }

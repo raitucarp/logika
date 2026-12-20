@@ -1,6 +1,6 @@
 /** Wording + data for the bespoke labs of the "renungan-relasi" topic. */
 
-export interface ReflEncodingConfig {
+export interface ReflexiveEncodingConfiguration {
   eyebrow: string;
   title: string;
   intro: string;
@@ -24,13 +24,13 @@ export interface ReflEncodingConfig {
   sharedLabel: string;
   emptyNote: string;
   choosePrompt: string;
-  chooseRLabel: string;
-  chooseSLabel: string;
+  chooseFirstRelationLabel: string;
+  chooseSecondRelationLabel: string;
   chooseVerdict: string;
   resetLabel: string;
 }
 
-export interface ReflSetItem {
+export interface ReflexiveSetItem {
   id: string;
   /** KaTeX for the set. */
   tex: string;
@@ -38,17 +38,17 @@ export interface ReflSetItem {
   members: string[];
 }
 
-export interface ReflWildStep {
+export interface ReflexiveWildStep {
   text: string;
   /** KaTeX added to the ledger at this step. */
   tex: string;
 }
 
-export interface ReflMembershipConfig {
+export interface ReflexiveMembershipConfiguration {
   eyebrow: string;
   title: string;
   intro: string;
-  universe: ReflSetItem[];
+  universe: ReflexiveSetItem[];
   defaultIds: string[];
   fenceLabel: string;
   fenceFormulaTex: string;
@@ -61,7 +61,7 @@ export interface ReflMembershipConfig {
   wildTitle: string;
   wildIntro: string;
   wildFormulaTex: string;
-  wildSteps: ReflWildStep[];
+  wildSteps: ReflexiveWildStep[];
   wildStartLabel: string;
   wildNextLabel: string;
   wildBadge: string;
@@ -69,32 +69,32 @@ export interface ReflMembershipConfig {
   resetLabel: string;
 }
 
-export type ReflTileKind = "name" | "predicate";
+export type ReflexiveTileKind = "name" | "predicate";
 
-export interface ReflTile {
+export interface ReflexiveTile {
   id: string;
   /** Shown on the tile button (may hold inline `$…$`). */
   label: string;
   /** Plain text painted on the 3D tile (no `$`). */
   spriteText: string;
-  kind: ReflTileKind;
+  kind: ReflexiveTileKind;
 }
 
-export interface ReflPreset {
+export interface ReflexivePreset {
   id: string;
   label: string;
   tileIds: string[];
 }
 
-export type ReflRowStatus = "empty" | "names" | "sentence" | "broken";
+export type ReflexiveRowStatus = "empty" | "names" | "sentence" | "broken";
 
-export interface ReflSentenceConfig {
+export interface ReflexiveSentenceConfiguration {
   eyebrow: string;
   title: string;
   intro: string;
   stageHint: string;
-  tiles: ReflTile[];
-  presets: ReflPreset[];
+  tiles: ReflexiveTile[];
+  presets: ReflexivePreset[];
   maxTiles: number;
   paletteLabel: string;
   presetLabel: string;
@@ -102,14 +102,14 @@ export interface ReflSentenceConfig {
   emptyRow: string;
   nameTag: string;
   predicateTag: string;
-  statusTags: Record<ReflRowStatus, string>;
-  verdicts: Record<ReflRowStatus, string>;
+  statusTags: Record<ReflexiveRowStatus, string>;
+  verdicts: Record<ReflexiveRowStatus, string>;
   removeHint: string;
   clearLabel: string;
 }
 
-export interface ReflectionsLabConfig {
-  encodings: ReflEncodingConfig;
-  membership: ReflMembershipConfig;
-  sentence: ReflSentenceConfig;
+export interface ReflectionsLabConfiguration {
+  encodings: ReflexiveEncodingConfiguration;
+  membership: ReflexiveMembershipConfiguration;
+  sentence: ReflexiveSentenceConfiguration;
 }

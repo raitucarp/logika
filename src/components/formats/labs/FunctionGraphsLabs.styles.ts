@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the "functions as relations" labs (the batik cloth of Pekalongan). */
-export const fng = {
+export const functionGraph = {
   layout: cva("grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"),
   row: cva("flex flex-wrap items-center gap-2"),
   panel: cva("space-y-3"),
@@ -10,7 +10,7 @@ export const fng = {
   grid: cva("grid gap-1"),
   corner: cva("flex items-center justify-center text-xs font-semibold text-ink-muted"),
   axisCaption: cva("text-center text-xs font-semibold uppercase tracking-wider text-ink-muted"),
-  colHead: cva("flex min-h-9 flex-col items-center justify-center rounded-lg px-1 py-1 font-mono-code text-xs font-bold transition-all", {
+  columnHead: cva("flex min-h-9 flex-col items-center justify-center rounded-lg px-1 py-1 font-mono-code text-xs font-bold transition-all", {
     variants: {
       tone: {
         plain: "bg-secondary text-on-accent",

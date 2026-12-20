@@ -1,11 +1,13 @@
-import { chunk, includes, map } from "lodash-es";
+import { chunk, constant, includes, map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { Cell, Row } from "./board";
-import { closedOn, hasPair } from "./rules";
-import type { BoardMode } from "./scene";
+import type { BoardMode } from "./board-mode";
 import type { SessionState } from "./state";
-import { fill, orderVars, pairText, vLines } from "./text";
-import type { Labels, Pair, Spec } from "./types";
+import { fill, orderVariables } from "./text";
+import type { Labels, Specification, OrderSpecification } from "./types";
+import { createLedgerParts } from "./ledger-parts";
+
+const otherwiseTone = () => "line" as const;
 
 /**
  * The rows of the two boards. On wide screens both boards show in full. On
@@ -14,53 +16,51 @@ import type { Labels, Pair, Spec } from "./types";
  * sheet turns to the next. Each task opens on its own sheet (the orders
  * while sailing, else the ledger's first page).
  */
-export function createRows(spec: Spec, labels: Labels, mode: BoardMode) {
-  const { noteLoop, noteLane, noteV, ledgerHead, ledgerRule, noteRule, writeHead, noteCard, submit, noteSubmit, tabOrders, tabPage, tabLedger, noteTab, ordersHead, orderReported, orderDone, orderLine, noteOrder, reportButton, noteReport } = labels;
-  const { harbours, lanes, chart, write, orders } = spec;
+export function createRows(specification: Specification, labels: Labels, mode: BoardMode) {
+  const {
+    noteLoop,
+    noteLane,
+    noteVertices,
+    ledgerHead,
+    ledgerRule,
+    noteRule,
+    writeHead,
+    noteCard,
+    submit,
+    noteSubmit,
+    tabOrders,
+    tabPage,
+    tabLedger,
+    noteTab,
+    ordersHead,
+    orderReported,
+    orderDone,
+    orderLine,
+    noteOrder,
+    reportButton,
+    noteReport,
+  } = labels;
+  const { harbours, lanes, chart, write, orders } = specification;
   const ids = map(harbours, "id");
-  const pv = (pair: Pair) => ({ a: pair[0], b: pair[1], p: pairText(pair) });
-  const laneNote = (pair: Pair) => fill(pair[0] === pair[1] ? noteLoop : noteLane, pv(pair));
-
-  /** Long lists sit two (three on tall screens, at most `most`) to a row so the panel stays short. */
-  const pack = (cells: Cell[], most = Infinity): Row[] => (cells.length > 5 ? chunk(cells, Math.min(most, mode.perRow)) : map(cells, (cell) => [cell]));
-  const vRows = (list: string[]): Row[] => map(vLines(labels, list), (text): Row => [{ text, tone: "line", data: { note: noteV } }]);
-  const laneRows = (state: SessionState) =>
-    pack(map(lanes, (pair): Cell => ({ text: pairText(pair), tone: closedOn(spec, pair, state.voyage.day) ? "muted" : "line", data: { note: laneNote(pair) } })));
-
-  /** The ledger without its tab: head row, body rows (paged on tall screens) and the foot row of the copying task. */
-  const ledgerParts = (state: SessionState) =>
-    match(state.phase)
-      .with("chart", () => ({
-        head: ledgerHead,
-        body: [
-          ...vRows(ids),
-          ...(chart?.rule
-            ? [[{ text: fill(ledgerRule, { rule: chart.rule }), tone: "line" as const, data: { note: noteRule } }]]
-            : pack(map(lanes, (pair): Cell => ({ text: pairText(pair), tone: hasPair(state.charted, pair) ? "done" : "line", data: { note: laneNote(pair) } })))),
-        ],
-        foot: null,
-      }))
-      .with("write", () => ({
-        head: writeHead,
-        body: [
-          ...vRows(state.vDraft),
-          ...pack(
-            map(write?.cards ?? [], (pair, index): Cell => {
-              const isTicked = state.ticks[index];
-              const tickedTone = isTicked ? "done" : "line";
-              return {
-                text: `${isTicked ? "☑" : "☐"} ${pairText(pair)}`,
-                tone: state.flagged === index ? "bad" : tickedTone,
-                data: { card: index, note: fill(noteCard, pv(pair)) },
-              };
-            }),
-            2
-          ),
-        ],
-        foot: { text: submit, tone: "button", data: { submit: true, note: noteSubmit } } satisfies Cell,
-      }))
-      .with("voyage", () => ({ head: ledgerHead, body: [...vRows(ids), ...laneRows(state)], foot: null }))
-      .exhaustive();
+  const { ledgerParts } = createLedgerParts({
+    noteLoop,
+    noteLane,
+    mode,
+    noteVertices,
+    labels,
+    specification,
+    lanes,
+    ledgerHead,
+    ids,
+    chart,
+    ledgerRule,
+    noteRule,
+    noteCard,
+    writeHead,
+    write,
+    submit,
+    noteSubmit,
+  });
 
   const pagesOf = (body: Row[]) => (mode.isTall && body.length ? chunk(body, mode.pageRows) : [body]);
 
@@ -80,10 +80,11 @@ export function createRows(spec: Spec, labels: Labels, mode: BoardMode) {
     if (!mode.isTall) return [];
     const count = sheetCount(state);
     const next = (sheetOf(state) + 1) % count;
+    const whenCountAboveTwo = () => fill(tabPage, { k: next + 1, n: count - 1 });
     const text = match(count)
-      .when(() => next === count - 1, () => tabOrders)
-      .when(() => count > 2, () => fill(tabPage, { k: next + 1, n: count - 1 }))
-      .otherwise(() => tabLedger);
+      .when(constant(next === count - 1), constant(tabOrders))
+      .when(constant(count > 2), whenCountAboveTwo)
+      .otherwise(constant(tabLedger));
     return [{ text, tone: "button", data: { tab: next, note: noteTab } }];
   };
 
@@ -95,22 +96,26 @@ export function createRows(spec: Spec, labels: Labels, mode: BoardMode) {
     return [top, ...page, ...(foot ? [[foot, ...tab(state)]] : [])];
   };
 
-  const orderRows = (state: SessionState): Row[] => [
-    [{ text: ordersHead, tone: "head" }, ...tab(state)],
-    ...map(orders, (order, index): Row => {
+  const orderRows = (state: SessionState): Row[] => {
+    const createOrderRows = (order: OrderSpecification, index: number): Row => {
       const { unreachable } = order;
       const isDone = includes(state.voyage.done, index);
-      const text = fill(match(isDone)
-        .returnType<string>()
-        .when(() => isDone, () => unreachable ? orderReported : orderDone)
-        .otherwise(() => orderLine), orderVars(labels, order));
-      const line = { text, tone: match(isDone)
-        .when(() => isDone, () => unreachable ? "muted" : "done")
-        .otherwise(() => "line" as const), data: { note: fill(noteOrder, orderVars(labels, order)) } } as const;
+      const whenDoneText = () => (unreachable ? orderReported : orderDone);
+      const text = fill(
+        match(isDone).returnType<string>().when(constant(isDone), whenDoneText).otherwise(constant(orderLine)),
+        orderVariables(labels, order)
+      );
+      const whenDoneTone = () => (unreachable ? "muted" : "done");
+      const line = {
+        text,
+        tone: match(isDone).when(constant(isDone), whenDoneTone).otherwise(otherwiseTone),
+        data: { note: fill(noteOrder, orderVariables(labels, order)) },
+      } as const;
       const report = { text: reportButton, tone: "bad", data: { report: index, note: noteReport } } as const;
       return !isDone && state.phase === "voyage" && !state.isDone ? [line, report] : [line];
-    }),
-  ];
+    };
+    return [[{ text: ordersHead, tone: "head" }, ...tab(state)], ...map(orders, createOrderRows)];
+  };
 
   /** Which board shows (on wide screens both). */
   const shown = (state: SessionState) => {

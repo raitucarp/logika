@@ -2,12 +2,12 @@
 
 import React from "react";
 import { map, zipObject } from "lodash-es";
-import { GRAPH, arrowPath, nodePositions, type Pt } from "@/components/formats/labs/prop-graph-geometry";
+import { GRAPH, arrowPath, nodePositions, type Point } from "@/components/formats/labs/prop-graph-geometry";
 import { ArrowheadMarker } from "./ArrowheadMarker";
 import { type SceneTone, type SceneArrow, TONE_HEX } from "./prop-scene-kit-parts";
 
 interface MiniGraphProps {
-  readonly uid: string;
+  readonly uniqueIdentifier: string;
   readonly ids: readonly string[];
   readonly arrows: readonly SceneArrow[];
   readonly x: number;
@@ -32,12 +32,12 @@ const MINI_GRAPH = {
 
 interface GraphNodesProps {
   readonly ids: readonly string[];
-  readonly at: Readonly<Record<string, Pt>>;
+  readonly at: Readonly<Record<string, Point>>;
 }
 
 /** The members on their ring. */
 function GraphNodes({ ids, at }: GraphNodesProps) {
-  const graphNodes = map(ids, (id) => {
+  const renderGraphNode = (id: string) => {
     const nodeTextY = at[id].y + 7;
     return (
       <g key={id}>
@@ -47,13 +47,14 @@ function GraphNodes({ ids, at }: GraphNodesProps) {
         </text>
       </g>
     );
-  });
+  };
+  const graphNodes = map(ids, renderGraphNode);
   return <>{graphNodes}</>;
 }
 
 /** A small stall graph (same geometry as the lab) placed inside a scene, with a title and a verdict stamp. */
 export function MiniGraph({
-  uid,
+  uniqueIdentifier,
   ids,
   arrows,
   x,
@@ -75,22 +76,23 @@ export function MiniGraph({
       {title}
     </text>
   ) : null;
-  const arrowHeads = map(tones, (tone) => {
-    const arrowheadId = `${uid}-${tone}`;
+  const renderArrowHead = (tone: SceneTone) => {
+    const arrowheadId = `${uniqueIdentifier}-${tone}`;
     return <ArrowheadMarker key={tone} id={arrowheadId} color={TONE_HEX[tone]} />;
-  });
-  const graphArrows = map(arrows, (a) => {
-    const tone = a.tone ?? "base";
-    const arrowWidth = a.tone && a.tone !== "base" ? 4.5 : 3;
-    const arrowDash = a.isDashed ? "0.04 0.03" : "1";
-    const arrowDashOffset = a.isDashed ? 0 : 1 - a.p;
-    const arrowOpacity = a.isDashed ? a.p : 1;
-    const arrowHead = a.p > 0.96 ? `url(#${uid}-${tone})` : undefined;
-    const arrowLineKey = `${a.x}-${a.y}`;
+  };
+  const arrowHeads = map(tones, renderArrowHead);
+  const renderGraphArrow = (arrow: SceneArrow) => {
+    const tone = arrow.tone ?? "base";
+    const arrowWidth = arrow.tone && arrow.tone !== "base" ? 4.5 : 3;
+    const arrowDash = arrow.isDashed ? "0.04 0.03" : "1";
+    const arrowDashOffset = arrow.isDashed ? 0 : 1 - arrow.progress;
+    const arrowOpacity = arrow.isDashed ? arrow.progress : 1;
+    const arrowHead = arrow.progress > 0.96 ? `url(#${uniqueIdentifier}-${tone})` : undefined;
+    const arrowLineKey = `${arrow.x}-${arrow.y}`;
     return (
       <path
         key={arrowLineKey}
-        d={arrowPath(at[a.x], at[a.y], a.x === a.y)}
+        d={arrowPath(at[arrow.x], at[arrow.y], arrow.x === arrow.y)}
         {...MINI_GRAPH.arrowLine}
         stroke={TONE_HEX[tone]}
         strokeWidth={arrowWidth}
@@ -100,7 +102,8 @@ export function MiniGraph({
         markerEnd={arrowHead}
       />
     );
-  });
+  };
+  const graphArrows = map(arrows, renderGraphArrow);
 
   const stampGroupTransform = `translate(${x + width / 2}, ${y + height + 34})`;
   const stampPlate = { x: -width / 2 + 24, width: width - 48 };

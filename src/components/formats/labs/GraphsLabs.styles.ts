@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /** Looks used only by the directed-graph labs (spice-harbour network). */
-export const grf = {
+export const graph = {
   views: cva("grid grid-cols-1 gap-4 xl:grid-cols-3"),
   pair: cva("grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"),
   frame: cva("space-y-2 rounded-2xl border border-line bg-canvas p-3"),
@@ -11,9 +11,9 @@ export const grf = {
   node: cva("outline-none transition-opacity", {
     variants: {
       readOnly: { true: "cursor-default", false: "cursor-pointer" },
-      inV: { true: "", false: "opacity-45" },
+      isInVertexSet: { true: "", false: "opacity-45" },
     },
-    defaultVariants: { readOnly: false, inV: true },
+    defaultVariants: { readOnly: false, isInVertexSet: true },
   }),
   row: cva("flex flex-wrap items-center gap-2"),
   chips: cva("flex min-h-10 flex-wrap items-center gap-1.5"),

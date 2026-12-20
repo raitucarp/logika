@@ -7,17 +7,17 @@ import * as THREE from "three";
  * screen and `arrange.ts` turns those spots into ground points.
  */
 
-const S2 = Math.SQRT2;
-const S6 = Math.sqrt(6);
+const SQUARE_ROOT_OF_TWO = Math.SQRT2;
+const SQUARE_ROOT_OF_SIX = Math.sqrt(6);
 
 /** World point at street offset `s`, depth `d` and height `y`. */
-export const at = (s: number, d: number, y = 0) => new THREE.Vector3((s + d) / S2, y, (d - s) / S2);
+export const at = (streetOffset: number, depth: number, y = 0) => new THREE.Vector3((streetOffset + depth) / SQUARE_ROOT_OF_TWO, y, (depth - streetOffset) / SQUARE_ROOT_OF_TWO);
 
 /** Screen offset of a world point for the true-isometric camera (x right, y up). */
-export const toScreen = ({ x, z, y }: THREE.Vector3) => ({ sx: (x - z) / S2, sy: (2 * y - x - z) / S6 });
+export const toScreen = ({ x, z, y }: THREE.Vector3) => ({ screenX: (x - z) / SQUARE_ROOT_OF_TWO, screenY: (2 * y - x - z) / SQUARE_ROOT_OF_SIX });
 
 /** Ground point (y = 0) shown at a screen offset. */
-export const groundAt = (sx: number, sy: number) => ({ x: (S2 * sx - S6 * sy) / 2, z: (-S2 * sx - S6 * sy) / 2 });
+export const groundAt = (screenX: number, screenY: number) => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
 
 /** Rotation that turns a block's x axis along the street. */
 export const STREET_YAW = Math.PI / 4;
@@ -28,21 +28,21 @@ export const SINK = 1 / Math.sqrt(3);
 
 /** Screen box in true-isometric screen units. */
 export interface ScreenBox {
-  readonly sx0: number;
-  readonly sx1: number;
-  readonly sy0: number;
-  readonly sy1: number;
+  readonly screenX0: number;
+  readonly screenX1: number;
+  readonly screenY0: number;
+  readonly screenY1: number;
 }
 
 export interface Layout {
   readonly plots: number;
   readonly plot: (index: number) => THREE.Vector3;
   /** Spot of the k-th of n villagers in front of house i, and the height of its name tag. */
-  readonly slot: (index: number, k: number, n: number) => THREE.Vector3;
-  readonly lift: (index: number, k: number, n: number) => number;
+  readonly slot: (index: number, villagerIndex: number, villagerCount: number) => THREE.Vector3;
+  readonly lift: (index: number, villagerIndex: number, villagerCount: number) => number;
   /** Spot of the k-th villager in the gate queue, and the height of its name tag. */
-  readonly queue: (k: number) => THREE.Vector3;
-  readonly queueLift: (k: number) => number;
+  readonly queue: (queueIndex: number) => THREE.Vector3;
+  readonly queueLift: (queueIndex: number) => number;
   readonly gate: THREE.Vector3;
   readonly carpenter: THREE.Vector3;
   readonly messenger: THREE.Vector3;
@@ -53,17 +53,17 @@ export interface Layout {
   readonly stakeAt: THREE.Vector3;
   readonly stakeY: number;
   /** Notice board grid: columns, column pitch, row height, rows and the panel's world height. */
-  readonly grid: { readonly cols: number; readonly pitch: number; readonly row: number; readonly rows: number; readonly h: number };
+  readonly grid: { readonly columns: number; readonly pitch: number; readonly row: number; readonly rows: number; readonly height: number };
   /** Tag heights of the stair, the elder, the crier and the thatcher, and the spot of the k-th roof plaque. */
   readonly tags: { readonly gate: number; readonly elder: number; readonly news: number; readonly roof: number };
-  readonly plaque: (k: number) => THREE.Vector3;
+  readonly plaque: (plaqueIndex: number) => THREE.Vector3;
   /** How much the props of the stair, elder, crier and thatcher shrink. */
   readonly props: number;
   /** Street extent of the ground, depth extent of the plaza and of the queue's lane. */
-  readonly s0: number;
-  readonly s1: number;
-  readonly d0: number;
-  readonly d1: number;
+  readonly streetStart: number;
+  readonly streetEnd: number;
+  readonly depthStart: number;
+  readonly depthEnd: number;
   readonly lane: [number, number];
   /** Depth of the house row when the hillside stands behind it (wide screens). */
   readonly hill: number | null;

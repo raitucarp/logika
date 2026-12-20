@@ -90,10 +90,16 @@ const PondDifference = () => (
   </>
 );
 
+const whenOne = () => <PondsApart />;
+const whenTwo = () => <PondsJoined />;
+const whenThree = () => <PondsOverlapping />;
+const whenFour = () => <PondFamily />;
+const otherwisePondDifference = () => <PondDifference />;
+
 export const TwinPondsDiagram = ({ stepNumber }: DiagramStepProps) =>
   match(stepNumber)
-    .with(1, () => <PondsApart />)
-    .with(2, () => <PondsJoined />)
-    .with(3, () => <PondsOverlapping />)
-    .with(4, () => <PondFamily />)
-    .otherwise(() => <PondDifference />);
+    .with(1, whenOne)
+    .with(2, whenTwo)
+    .with(3, whenThree)
+    .with(4, whenFour)
+    .otherwise(otherwisePondDifference);

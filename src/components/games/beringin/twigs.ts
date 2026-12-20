@@ -3,6 +3,8 @@ import { clamp } from "lodash-es";
 import { makeRisoMaterial, pickable, shadowed } from "../engine";
 import { dropObject, hitMesh } from "./sprites";
 
+type Resolve = (value: void | PromiseLike<void>) => void;
+
 /**
  * A twig of the banyan: a bark tube bowed between a lower knot and a higher
  * one (or hanging down to the soil as an aerial root). It grows along its
@@ -24,6 +26,8 @@ export interface TwigShape {
   readonly pick?: boolean;
 }
 
+type FallHow = "cut" | "wither";
+
 export interface TwigView {
   readonly key: string;
   readonly group: THREE.Group;
@@ -31,7 +35,7 @@ export interface TwigView {
   /** Stop answering the pointer (after the prune phase). */
   readonly lock: () => void;
   /** Animates the twig away: "cut" drops it, "wither" browns and droops it first. */
-  readonly fall: (how: "cut" | "wither") => Promise<void>;
+  readonly fall: (how: FallHow) => Promise<void>;
   readonly tick: (deltaSeconds: number) => void;
 }
 
@@ -40,8 +44,8 @@ function curveOf(point: THREE.Vector3, otherPoint: THREE.Vector3, bend: number) 
   const mid = point.clone().lerp(otherPoint, 0.5);
   const direction = otherPoint.clone().sub(point);
   const side = new THREE.Vector3(-direction.y, direction.x, 0).normalize().multiplyScalar(bend);
-  const ctrl = bend !== 0 ? mid.add(side).setZ(mid.z + 0.25) : new THREE.Vector3(point.x * 0.7 + otherPoint.x * 0.3, mid.y, mid.z + 0.12);
-  return new THREE.QuadraticBezierCurve3(point, ctrl, otherPoint);
+  const control = bend !== 0 ? mid.add(side).setZ(mid.z + 0.25) : new THREE.Vector3(point.x * 0.7 + otherPoint.x * 0.3, mid.y, mid.z + 0.12);
+  return new THREE.QuadraticBezierCurve3(point, control, otherPoint);
 }
 
 interface TwigState {
@@ -51,7 +55,14 @@ interface TwigState {
   done: (() => void) | null;
 }
 
-export function makeTwig(key: string, point: THREE.Vector3, otherPoint: THREE.Vector3, shape: TwigShape = {}): TwigView {
+const setPick = ({ userData }: THREE.Object3D) => (userData.pick = false);
+
+export function makeTwig(
+  key: string,
+  point: THREE.Vector3,
+  otherPoint: THREE.Vector3,
+  shape: TwigShape = {}
+): TwigView {
   const group = new THREE.Group();
   const curve = curveOf(point, otherPoint, shape.bend ?? 0);
   const radius = shape.radius ?? 0.07;
@@ -65,25 +76,25 @@ export function makeTwig(key: string, point: THREE.Vector3, otherPoint: THREE.Ve
     pickable(group, { twig: key });
   }
   const full = geometry.index?.count ?? 0;
-  const st: TwigState = { grow: 0, fall: -1, how: "cut", done: null };
+  const twigState: TwigState = { grow: 0, fall: -1, how: "cut", done: null };
   geometry.setDrawRange(0, 0);
 
   const tick = (deltaSeconds: number) => {
-    if (st.grow < 1) {
-      st.grow = Math.min(1, st.grow + deltaSeconds * 2.6);
-      geometry.setDrawRange(0, Math.ceil((full * st.grow) / (RADIAL * 6)) * RADIAL * 6);
+    if (twigState.grow < 1) {
+      twigState.grow = Math.min(1, twigState.grow + deltaSeconds * 2.6);
+      geometry.setDrawRange(0, Math.ceil((full * twigState.grow) / (RADIAL * 6)) * RADIAL * 6);
     }
-    if (st.fall < 0) return;
-    st.fall += deltaSeconds;
-    const brown = st.how === "wither" ? clamp(st.fall / 0.45, 0, 1) : 1;
+    if (twigState.fall < 0) return;
+    twigState.fall += deltaSeconds;
+    const brown = twigState.how === "wither" ? clamp(twigState.fall / 0.45, 0, 1) : 1;
     material.color.set(BARK).lerp(new THREE.Color(DEAD), brown);
-    const drop = clamp((st.fall - (st.how === "wither" ? 0.45 : 0)) / 0.7, 0, 1);
+    const drop = clamp((twigState.fall - (twigState.how === "wither" ? 0.45 : 0)) / 0.7, 0, 1);
     group.position.y = -drop * drop * 1.6;
     group.rotation.z = drop * 0.12;
     material.opacity = 1 - drop;
-    if (drop >= 1 && st.done) {
-      const { done } = st;
-      st.done = null;
+    if (drop >= 1 && twigState.done) {
+      const { done } = twigState;
+      twigState.done = null;
       dropObject(group);
       done();
     }
@@ -93,19 +104,21 @@ export function makeTwig(key: string, point: THREE.Vector3, otherPoint: THREE.Ve
     key,
     group,
     setHot: (isOn) => {
-      if (st.fall >= 0) return;
+      if (twigState.fall >= 0) return;
       material.color.set(isOn ? HOT : BARK);
       material.emissive.set(isOn ? HOT : "#000000");
       material.emissiveIntensity = isOn ? 0.35 : 0;
     },
-    lock: () => group.traverse(({ userData }) => (userData.pick = false)),
-    fall: (how) =>
-      new Promise<void>((resolve) => {
-        Object.assign(st, { fall: 0, how, done: resolve, grow: 1 });
+    lock: () => group.traverse(setPick),
+    fall: (how) => {
+      const startTwigFall = (resolve: Resolve) => {
+        Object.assign(twigState, { fall: 0, how, done: resolve, grow: 1 });
         geometry.setDrawRange(0, full);
         material.emissiveIntensity = 0;
-        group.traverse(({ userData }) => (userData.pick = false));
-      }),
+        group.traverse(setPick);
+      };
+      return new Promise<void>(startTwigFall);
+    },
     tick,
   };
 }

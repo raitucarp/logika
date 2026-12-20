@@ -9,13 +9,14 @@ import { createLaying } from "./lay";
 import { createLayout } from "./layout";
 import { createMarks } from "./marks";
 import { createPairing } from "./parity";
-import { FLOOR } from "./plan";
+import { FLOOR } from "./plan-sizes";
 import type { Corner } from "./rules";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
 import { cornerAt } from "./view-floor";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./plan";
 
 /**
  * "Diagonal Tongkonan Toraja": a dissection and measuring puzzle in a
@@ -32,48 +33,52 @@ import type { Labels, Spec } from "./types";
  * plants the gold peg of the real line in the gap (completeness). Stars come
  * from mistakes, measuring cuts beyond need, and wasted moves.
  */
-export const tongkonanGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const tongkonanGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
   const scene = buildScene(stage, labels);
-  const state = createState(spec);
-  const view = createView(spec, labels, scene);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive });
+  const state = createState(specification);
+  const view = createView(specification, labels, scene);
+  const refresh = () => view.synchronize(state);
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive });
 
-  const floorAt = (c: Corner | null) => {
-    const at = c === null ? { x: 0, z: 0 } : cornerAt(c, (FLOOR * state.claim.n) / state.claim.m);
+  const floorAt = (corner: Corner | null) => {
+    const at =
+      corner === null ? { x: 0, z: 0 } : cornerAt(corner, (FLOOR * state.claim.panelSide) / state.claim.floorSide);
     return new THREE.Vector3(at.x, 0.3, at.z);
   };
   const waitAt = () => {
     const { plan } = scene.layer;
-    const w = plan?.zone === "floor" ? plan.wait : { x: 0, z: 0 };
-    return new THREE.Vector3(w.x, 0.3, w.z);
+    const waitSpot = plan?.zone === "floor" ? plan.wait : { x: 0, z: 0 };
+    return new THREE.Vector3(waitSpot.x, 0.3, waitSpot.z);
   };
   const markAt = (id: string) => scene.layer.ruler?.marks.get(id)?.group.position.clone().setY(0.9) ?? null;
 
   const laying = createLaying(labels, state, flow, scene.panels, floorAt);
-  const descent = createDescent(labels, state, flow, scene, tween, () => view.sync(state, true), floorAt);
+  const synchronizeView = () => view.synchronize(state, true);
+  const descent = createDescent(labels, state, flow, scene, tween, synchronizeView, floorAt);
   const pairing = createPairing(labels, state, flow, tween, floorAt, waitAt);
   const marks = createMarks(labels, state, flow, tween, markAt);
-  const onHover = () => view.sync(state);
+  const onHover = () => view.synchronize(state);
   const actions = createActions({ labels, state, flow, scene, laying, descent, pairing, marks, onHover });
   const input = createInput({ stage, scene, state, actions, onHover });
-  const layout = createLayout(stage, spec, labels, state, (plan) => {
+  const applyPlan = (plan: Plan) => {
     scene.place(plan);
-    view.sync(state, true);
-  });
+    view.synchronize(state, true);
+  };
+  const layout = createLayout(stage, specification, labels, state, applyPlan);
 
   flow.openStep(0);
   layout.fit();
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceFrame = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     view.tick(state);
     scene.tick(deltaSeconds, elapsed);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceFrame);
 
   return {
     dispose: () => {

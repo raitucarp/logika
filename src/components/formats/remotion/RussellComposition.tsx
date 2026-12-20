@@ -8,8 +8,8 @@ import { StageBackdropSvg } from "./StageBackdropSvg";
 import { StageHeader, pickScene, type CompositionProps } from "./StageHeader";
 import { GateScene, TwoBranchScene } from "./russell-scenes";
 import { NestedMirrorScene } from "./russell-scenes-parts";
-import type { CssVarStyle } from "@/lib/css-vars";
-import { DARK_STAGE, FRAMES_PER_ACT, HEADER_TONES, actNumberAt } from "./stage-kit";
+import type { CssVariableStyle } from "@/lib/css-variables";
+import { DARK_STAGE, FRAMES_PER_ACTION, HEADER_TONES, actionNumberAt } from "./stage-kit";
 
 const STAGE_STYLE: React.CSSProperties = {
   backgroundColor: "#0c121c",
@@ -20,7 +20,7 @@ const STAGE_STYLE: React.CSSProperties = {
   flexDirection: "column",
   justifyContent: "space-between",
 };
-const ACT_STYLE: CssVarStyle = {
+const ACTION_STYLE: CssVariableStyle = {
   position: "relative",
   flex: 1,
   display: "flex",
@@ -34,17 +34,17 @@ const ACT_STYLE: CssVarStyle = {
 const HEADING_STYLE: React.CSSProperties = { fontSize: 20, color: "#EBC163" };
 const CAPTION_STYLE: React.CSSProperties = { fontSize: 19, textAlign: "center", color: "rgba(246,240,228,0.9)" };
 
-export function RussellComposition({ scenes, sceneLabels, stageLabels: t = {} }: CompositionProps) {
+export function RussellComposition({ scenes, sceneLabels, stageLabels: labels = {} }: CompositionProps) {
   const frame = useCurrentFrame();
-  const sceneIdx = actNumberAt(frame) - 1;
-  const local = frame - sceneIdx * FRAMES_PER_ACT;
-  const active = pickScene(scenes, sceneLabels, sceneIdx);
-  const props = { frame: local, active, t };
+  const sceneIndex = actionNumberAt(frame) - 1;
+  const local = frame - sceneIndex * FRAMES_PER_ACTION;
+  const active = pickScene(scenes, sceneLabels, sceneIndex);
+  const props = { frame: local, active, labels };
+  const whenZero = () => <NestedMirrorScene {...props} />;
+  const whenOne = () => <GateScene {...props} />;
+  const otherwiseBody = () => <TwoBranchScene {...props} />;
 
-  const body = match(sceneIdx)
-    .with(0, () => <NestedMirrorScene {...props} />)
-    .with(1, () => <GateScene {...props} />)
-    .otherwise(() => <TwoBranchScene {...props} />);
+  const body = match(sceneIndex).with(0, whenZero).with(1, whenOne).otherwise(otherwiseBody);
 
   const headingBlock = active.heading ? (
     <div style={HEADING_STYLE}>
@@ -55,7 +55,7 @@ export function RussellComposition({ scenes, sceneLabels, stageLabels: t = {} }:
     <AbsoluteFill style={STAGE_STYLE}>
       <StageBackdropSvg />
       <StageHeader badge={active.badge} formulaTag={active.formulaTag} {...HEADER_TONES.coral} />
-      <div className={DARK_STAGE} style={ACT_STYLE}>
+      <div className={DARK_STAGE} style={ACTION_STYLE}>
         {headingBlock}
         {body}
         <div style={CAPTION_STYLE}>

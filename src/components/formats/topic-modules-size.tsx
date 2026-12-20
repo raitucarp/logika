@@ -20,40 +20,44 @@ import { SchroderLabs } from "./labs/SchroderLabs";
 import { SchroderComposition } from "./remotion/SchroderComposition";
 import type { Interactive, TopicModule } from "./topic-module-types";
 
-function EnumerationLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <EnumerationLabs config={interactive.enumeration} challenge={interactive.challenge} />;
+interface EnumerationLabsEntryProps {
+  interactive: Interactive;
 }
 
-function ZigzagLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <ZigzagLabs config={interactive.zigzag} challenge={interactive.challenge} />;
+function EnumerationLabsEntry({ interactive }: EnumerationLabsEntryProps) {
+  return <EnumerationLabs configuration={interactive.enumeration} challenge={interactive.challenge} />;
 }
 
-function PairingLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <PairingLabs config={interactive.pairing} challenge={interactive.challenge} />;
+function ZigzagLabsEntry({ interactive }: EnumerationLabsEntryProps) {
+  return <ZigzagLabs configuration={interactive.zigzag} challenge={interactive.challenge} />;
 }
 
-function PairingAltLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <PairingAltLabs config={interactive.pairingAlt} challenge={interactive.challenge} />;
+function PairingLabsEntry({ interactive }: EnumerationLabsEntryProps) {
+  return <PairingLabs configuration={interactive.pairing} challenge={interactive.challenge} />;
 }
 
-function DiagonalLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <DiagonalLabs config={interactive.diagonal} challenge={interactive.challenge} />;
+function PairingAltLabsEntry({ interactive }: EnumerationLabsEntryProps) {
+  return <PairingAltLabs configuration={interactive.pairingAlt} challenge={interactive.challenge} />;
 }
 
-function ReductionLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <ReductionLabs config={interactive.reduction} challenge={interactive.challenge} />;
+function DiagonalLabsEntry({ interactive }: EnumerationLabsEntryProps) {
+  return <DiagonalLabs configuration={interactive.diagonal} challenge={interactive.challenge} />;
 }
 
-function CantorLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <CantorLabs config={interactive.cantor} challenge={interactive.challenge} />;
+function ReductionLabsEntry({ interactive }: EnumerationLabsEntryProps) {
+  return <ReductionLabs configuration={interactive.reduction} challenge={interactive.challenge} />;
 }
 
-function EquinumerosityLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <EquinumerosityLabs config={interactive.equinumerosity} challenge={interactive.challenge} />;
+function CantorLabsEntry({ interactive }: EnumerationLabsEntryProps) {
+  return <CantorLabs configuration={interactive.cantor} challenge={interactive.challenge} />;
 }
 
-function SchroderLabsEntry({ interactive }: { interactive: Interactive }) {
-  return <SchroderLabs config={interactive.schroder} challenge={interactive.challenge} />;
+function EquinumerosityLabsEntry({ interactive }: EnumerationLabsEntryProps) {
+  return <EquinumerosityLabs configuration={interactive.equinumerosity} challenge={interactive.challenge} />;
+}
+
+function SchroderLabsEntry({ interactive }: EnumerationLabsEntryProps) {
+  return <SchroderLabs configuration={interactive.schroder} challenge={interactive.challenge} />;
 }
 
 /** Bespoke labs and animation of each topic in the chapter "Ukuran Himpunan". */

@@ -9,7 +9,8 @@ import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createToaster } from "./toaster";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./plan";
 
 /**
  * "Meriam Karbit Kapuas": a cannon timing arcade on the bank of the Kapuas
@@ -25,33 +26,48 @@ import type { Labels, Spec } from "./types";
  * where silence means "undefined". Stars come from misfires, missed
  * cannons and wrong judgements; slow tempo never costs a star.
  */
-export const karbitGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const karbitGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
   const toaster = createToaster(emit);
-  const expanded = expandSteps(spec);
-  const scene = buildScene(stage, spec, labels, maxPlanksOf(labels, expanded.rounds));
-  const state = createState(spec);
-  const view = createView(spec, labels, expanded, scene);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, ex: expanded, scene, state, toaster, emit, refresh, alive });
-  const input = createInput(stage, state, flow, () => view.syncMarkers(state));
-  const layout = createLayout(stage, spec, labels, expanded, (plan) => {
+  const expanded = expandSteps(specification);
+  const scene = buildScene(stage, specification, labels, maxPlanksOf(labels, expanded.rounds));
+  const state = createState(specification);
+  const view = createView(specification, labels, expanded, scene);
+  const refresh = () => view.synchronize(state);
+  const flow = createFlow({
+    stage,
+    tween,
+    specification,
+    labels,
+    expanded,
+    scene,
+    state,
+    toaster,
+    emit,
+    refresh,
+    alive,
+  });
+  const refreshMarkers = () => view.synchronizeMarkers(state);
+  const input = createInput(stage, state, flow, refreshMarkers);
+  const placeLayout = (plan: Plan) => {
     scene.place(plan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, specification, labels, expanded, placeLayout);
 
   layout.fit();
   flow.openRound(0);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const updateFrame = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     flow.tickBeat(deltaSeconds);
     toaster.tick(deltaSeconds);
     view.tick(deltaSeconds, elapsed, state);
-  });
+  };
+
+  const stopTick = stage.onFrame(updateFrame);
 
   return {
     dispose: () => {

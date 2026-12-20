@@ -1,33 +1,43 @@
-import { includes, range, reject } from "lodash-es";
+import { constant, includes, range, reject } from "lodash-es";
 import { match } from "ts-pattern";
-import type { IsoStage, StagePointer } from "../engine";
+import type { IsometricStage, StagePointer } from "../engine";
 import type { Controller } from "./controller";
 import type { Flow } from "./flow";
 import type { SessionState, Target } from "./state";
+import type { GuardedAction } from "../engine/types";
 
 /** Runs a key action and reports the key as handled (so the page does not scroll). */
-const handled = (action: () => unknown) => () => {
+const handled = (action: GuardedAction) => () => {
   action();
   return true;
 };
 
+const isDigitKey = (pressedKey: string) => /^[1-9]$/.test(pressedKey);
+
 /** Maps pointer and keyboard input to controller and flow actions. */
-export function createInput(stage: IsoStage, state: SessionState, controller: Controller, flow: Flow) {
-  const { info, burn, carve } = flow;
+export function createInput(stage: IsometricStage, state: SessionState, controller: Controller, flow: Flow) {
+  const { information, burn, carve } = flow;
   const { hoverAt, tap, tapTerrace, tapStone, deselect } = controller;
   const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
     const data = stage.pick(clientX, clientY)?.userData;
-    return data ? { stone: data.stone, terrace: data.terrace, slip: data.slip, basket: data.basket, action: data.action, elder: data.elder } : null;
+    return data
+      ? {
+          stone: data.stone,
+          terrace: data.terrace,
+          slip: data.slip,
+          basket: data.basket,
+          action: data.action,
+          elder: data.elder,
+        }
+      : null;
   };
 
   const onPointer = (pointer: StagePointer) => {
     if (state.isDone) return;
     const target = targetAt(pointer);
-    match(pointer.kind)
-      .with("move", () => hoverAt(target))
-      .with("down", () => tap(target))
-      .with("up", () => undefined)
-      .exhaustive();
+    const whenMove = () => hoverAt(target);
+    const whenDown = () => tap(target);
+    match(pointer.kind).with("move", whenMove).with("down", whenDown).with("up", constant(undefined)).exhaustive();
   };
 
   /**
@@ -35,16 +45,23 @@ export function createInput(stage: IsoStage, state: SessionState, controller: Co
    * carve basket slip n; while building they pick stone n, or — with a stone
    * in hand — set it on terrace n.
    */
-  const digit = (n: number) => {
-    const round = info();
+  const digit = (pressedNumber: number) => {
+    const round = information();
+    const whenStrip = () => burn(pressedNumber - 1);
+    const whenClose = () => {
+      const isInAdded = (index: number) => includes(state.added, index);
+      const waiting = reject(range(round.basket.length), isInAdded);
+      if (waiting[pressedNumber - 1] !== undefined) carve(waiting[pressedNumber - 1]);
+    };
+    const whenBuild = () =>
+      state.held
+        ? tapTerrace(pressedNumber)
+        : round.specification.stones[pressedNumber - 1] && tapStone(round.specification.stones[pressedNumber - 1].id);
     match(state.phase)
-      .with("strip", () => burn(n - 1))
-      .with("close", () => {
-        const waiting = reject(range(round.basket.length), (index) => includes(state.added, index));
-        if (waiting[n - 1] !== undefined) carve(waiting[n - 1]);
-      })
-      .with("build", () => (state.held ? tapTerrace(n) : round.spec.stones[n - 1] && tapStone(round.spec.stones[n - 1].id)))
-      .with("settled", () => undefined)
+      .with("strip", whenStrip)
+      .with("close", whenClose)
+      .with("build", whenBuild)
+      .with("settled", constant(undefined))
       .exhaustive();
   };
 
@@ -57,12 +74,18 @@ export function createInput(stage: IsoStage, state: SessionState, controller: Co
 
   const onKey = (key: string) => {
     if (state.isDone) return false;
+    const whenDigitKey = (pressedKey: string) => {
+      const pressDigit = () => digit(Number(pressedKey));
+      return handled(pressDigit)();
+    };
+    const strikeGong = () => flow.gong();
+    const deselectStone = () => deselect();
     return match(key)
-      .when((pressedKey) => /^[1-9]$/.test(pressedKey), (pressedKey) => handled(() => digit(Number(pressedKey)))())
-      .with("g", "G", handled(() => flow.gong()))
-      .with("Escape", handled(() => deselect()))
+      .when(isDigitKey, whenDigitKey)
+      .with("g", "G", handled(strikeGong))
+      .with("Escape", handled(deselectStone))
       .with("Backspace", "0", handled(back))
-      .otherwise(() => false);
+      .otherwise(constant(false));
   };
 
   return { onPointer, onKey };

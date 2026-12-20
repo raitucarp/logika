@@ -41,7 +41,7 @@ export type AssemblyVariant =
 
 export const STAGE_TITLES: Readonly<Record<AssemblyVariant, string>> = assembly3dCopy.stageTitles;
 
-export interface PBRTextureSet {
+export interface SurfaceTextureSet {
   readonly map: THREE.CanvasTexture;
   readonly bumpMap: THREE.CanvasTexture;
   readonly roughnessMap: THREE.CanvasTexture;
@@ -63,7 +63,7 @@ type SharedTextureName =
   | "tealWaterPBR";
 
 /** The textures every diorama draws its materials from. */
-export type SharedPBRPack = Readonly<Record<SharedTextureName, PBRTextureSet>>;
+export type SharedSurfacePack = Readonly<Record<SharedTextureName, SurfaceTextureSet>>;
 
 export interface StageSize {
   readonly width: number;
@@ -80,12 +80,12 @@ export interface BurstEffect {
 
 export type SocketRing = THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
 
-export interface InteractivePartSpec {
+export interface InteractivePartSpecification {
   readonly stepNumber: number;
   readonly label: string;
   readonly group: THREE.Group;
-  readonly assembledPos: THREE.Vector3;
-  readonly explodedPos: THREE.Vector3;
+  readonly assembledPosition: THREE.Vector3;
+  readonly explodedPosition: THREE.Vector3;
   readonly socketRadius: number;
   readonly socketRing?: SocketRing;
 }
@@ -94,7 +94,7 @@ export type PartRegistrar = (
   stepNumber: number,
   label: string,
   group: THREE.Group,
-  assembledPos: THREE.Vector3,
-  explodedPos: THREE.Vector3,
+  assembledPosition: THREE.Vector3,
+  explodedPosition: THREE.Vector3,
   socketRadius?: number
 ) => void;

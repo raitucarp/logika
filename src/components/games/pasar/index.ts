@@ -9,7 +9,9 @@ import { createLayout } from "./layout";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { CanvasKind } from "./frame-canvas";
+import type { StallView } from "./stall";
 
 /**
  * "Pasar Tujuh Tanda": a network-building contract puzzle on a floating
@@ -21,37 +23,39 @@ import type { Labels, Spec } from "./types";
  * counter-example of a failed one, and rejects the contract no relation can
  * meet.
  */
-export const pasarGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const pasarGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const alive = () => life.isAlive;
   const tween = createTweener(stage);
-  const scene = buildScene(stage, spec, labels);
-  const state = createState(spec);
-  const view = createView(spec, labels, scene);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive });
-  const controller = createController({ stage, spec, labels, state, view, emit, flow });
-  const input = createInput(stage, spec, state, controller);
+  const scene = buildScene(stage, specification, labels);
+  const state = createState(specification);
+  const view = createView(specification, labels, scene);
+  const refresh = () => view.synchronize(state);
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive });
+  const controller = createController({ stage, specification, labels, state, view, emit, flow });
+  const input = createInput(stage, specification, state, controller);
 
   refresh();
   // Portrait phones get their own layout; turning the canvas re-arranges and re-frames the market.
   const layout = createLayout(scene, refresh);
-  const framer = createFramer(stage, (kind) => {
+  const arrangeFrame = (kind: CanvasKind) => {
     layout.arrange(kind);
     return scene.frameBox(kind !== "wide");
-  });
+  };
+  const framer = createFramer(stage, arrangeFrame);
   framer.fit();
   controller.hud();
   flow.intro();
+  const raiseStall = ({ group }: StallView, index: number) => {
+    group.scale.setScalar(0.01);
+    const growStall = () => tween.to(group.scale, { x: 1, y: 1, z: 1 }, 0.45, EASE.outBack);
+    void tween.wait(index * 0.1).then(growStall);
+  };
 
   // Stalls float in one after another when the level opens.
-  [...scene.stalls.values()].forEach(({ group }, index) => {
-    group.scale.setScalar(0.01);
-    void tween.wait(index * 0.1).then(() => tween.to(group.scale, { x: 1, y: 1, z: 1 }, 0.45, EASE.outBack));
-  });
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  [...scene.stalls.values()].forEach(raiseStall);
+  const advanceMarket = (deltaSeconds: number, elapsed: number) => {
     framer.fit();
     scene.tick(deltaSeconds, elapsed);
     if (state.time === null || state.isDone) return;
@@ -59,7 +63,9 @@ export const pasarGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit
     state.time = Math.max(0, state.time - deltaSeconds);
     if (floor(state.time) !== before) controller.hud();
     if (state.time <= 0) void flow.lose(labels.loseTime, 0.6);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceMarket);
 
   return {
     dispose: () => {

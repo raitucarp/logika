@@ -3,7 +3,7 @@
 import React from "react";
 import type { AnimationSceneData } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
-import type { CssVarStyle } from "@/lib/css-vars";
+import type { CssVariableStyle } from "@/lib/css-variables";
 import { DARK_STAGE } from "./stage-kit";
 
 export interface CompositionProps extends Record<string, unknown> {
@@ -15,20 +15,20 @@ export interface CompositionProps extends Record<string, unknown> {
 export function pickScene(
   scenes: AnimationSceneData[],
   sceneLabels: string[] | undefined,
-  sceneIdx: number
+  sceneIndex: number
 ): AnimationSceneData {
-  const sc = scenes[sceneIdx];
-  const label = sceneLabels?.[sceneIdx];
+  const scene = scenes[sceneIndex];
+  const label = sceneLabels?.[sceneIndex];
   return {
-    badge: sc.badge,
-    formulaTag: sc.formulaTag,
-    heading: sc.heading ?? label,
-    caption: sc.caption ?? label ?? "",
-    items: sc.items,
+    badge: scene.badge,
+    formulaTag: scene.formulaTag,
+    heading: scene.heading ?? label,
+    caption: scene.caption ?? label ?? "",
+    items: scene.items,
   };
 }
 
-const HEADER_STYLE: CssVarStyle = {
+const HEADER_STYLE: CssVariableStyle = {
   position: "relative",
   display: "flex",
   justifyContent: "space-between",
@@ -38,20 +38,28 @@ const HEADER_STYLE: CssVarStyle = {
   "--border-hairline": "rgba(148,163,184,0.22)",
 };
 
+interface StageHeaderProps {
+  readonly badge: string;
+  readonly formulaTag: string;
+  readonly badgeColor?: string;
+  readonly tagColor?: string;
+  readonly tagBorder?: string;
+}
+
 export function StageHeader({
   badge,
   formulaTag,
   badgeColor = "#EBC163",
   tagColor = "#5EEAD4",
   tagBorder = "rgba(94,234,212,0.28)",
-}: {
-  readonly badge: string;
-  readonly formulaTag: string;
-  readonly badgeColor?: string;
-  readonly tagColor?: string;
-  readonly tagBorder?: string;
-}) {
-  const badgeStyle: React.CSSProperties = { fontSize: 15, letterSpacing: "0.14em", textTransform: "uppercase", color: badgeColor, fontWeight: 700 };
+}: StageHeaderProps) {
+  const badgeStyle: React.CSSProperties = {
+    fontSize: 15,
+    letterSpacing: "0.14em",
+    textTransform: "uppercase",
+    color: badgeColor,
+    fontWeight: 700,
+  };
   const tagStyle: React.CSSProperties = {
     fontSize: 14,
     fontFamily: "monospace",
@@ -62,16 +70,9 @@ export function StageHeader({
     border: `1px solid ${tagBorder}`,
   };
   return (
-    <div
-      className={DARK_STAGE}
-      style={HEADER_STYLE}
-    >
-      <div style={badgeStyle}>
-        {badge}
-      </div>
-      <div
-        style={tagStyle}
-      >
+    <div className={DARK_STAGE} style={HEADER_STYLE}>
+      <div style={badgeStyle}>{badge}</div>
+      <div style={tagStyle}>
         <RichMathText text={formulaTag} />
       </div>
     </div>
@@ -80,32 +81,34 @@ export function StageHeader({
 
 const SUPERSCRIPT = { baselineShift: "super", fontSize: "0.72em" } as const;
 
-export function SvgMathText({ text }: { readonly text: string }) {
+const renderMathPart = (part: string, index: number) => {
+  const supremum = part.match(/^([A-Za-z𝔹ℕℤℚℝ])\^([ωn*+\d]+)$/u);
+  if (supremum) {
+    return (
+      <React.Fragment key={index}>
+        {supremum[1]}
+        <tspan {...SUPERSCRIPT}>{supremum[2]}</tspan>
+      </React.Fragment>
+    );
+  }
+  const star = part.match(/^([A-Za-z𝔹])\*$/u);
+  if (star) {
+    return (
+      <React.Fragment key={index}>
+        {star[1]}
+        <tspan {...SUPERSCRIPT}>*</tspan>
+      </React.Fragment>
+    );
+  }
+  return <React.Fragment key={index}>{part}</React.Fragment>;
+};
+
+interface SvgMathTextProps {
+  readonly text: string;
+}
+
+export function SvgMathText({ text }: SvgMathTextProps) {
   const parts = text.split(/([A-Za-z𝔹ℕℤℚℝ]\^[ωn*+\d]+|[A-Za-z𝔹]\*)/gu);
-  const mathParts = parts.map((part, idx) => {
-    const sup = part.match(/^([A-Za-z𝔹ℕℤℚℝ])\^([ωn*+\d]+)$/u);
-    if (sup) {
-      return (
-        <React.Fragment key={idx}>
-          {sup[1]}
-          <tspan {...SUPERSCRIPT}>{sup[2]}</tspan>
-        </React.Fragment>
-      );
-    }
-    const star = part.match(/^([A-Za-z𝔹])\*$/u);
-    if (star) {
-      return (
-        <React.Fragment key={idx}>
-          {star[1]}
-          <tspan {...SUPERSCRIPT}>*</tspan>
-        </React.Fragment>
-      );
-    }
-    return <React.Fragment key={idx}>{part}</React.Fragment>;
-  });
-  return (
-    <>
-      {mathParts}
-    </>
-  );
+  const mathParts = parts.map(renderMathPart);
+  return <>{mathParts}</>;
 }

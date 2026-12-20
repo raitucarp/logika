@@ -1,94 +1,91 @@
 import { P, match } from "ts-pattern";
-import type { Actions } from "./actions";
-import type { Audit } from "./audit";
-import type { Flow } from "./flow";
 import { noteOf, targetKey } from "./notes";
-import type { Outcome } from "./outcome";
 import { activeOf } from "./relation";
 import { homeOf } from "./rules";
-import type { SessionState, Target } from "./state";
-import { fill, houseName, testimoniesOf, type Reasons } from "./text";
-import type { Labels, Spec } from "./types";
+import type { SessionState, Target } from "./session-types";
+import { fill, houseName, testimoniesOf } from "./text";
+import type {
+  ControllerDependencies,
+  WhenWithDeclareInput,
+  WhenWithFigureInput,
+  WhenWithLineInput,
+  WhenWithPlotInput,
+} from "./controller-types";
 
-/**
- * Player intents. Click a villager to take them in hand, then a house (or
- * one of its people) to move them in, or an empty plot to build a new
- * house for them. Click a house, then another house, to merge the two
- * families. Click a testimony to strike it as a lie, the elder to call the
- * council (or to stamp a proposal as valid), a numbered roof bundle to
- * order roofs. Hovering explains what is under the pointer.
- */
-
-interface ControllerDeps {
-  readonly spec: Spec;
-  readonly labels: Labels;
-  readonly state: SessionState;
-  readonly reasons: Reasons;
-  readonly out: Outcome;
-  readonly flow: Flow;
-  readonly audit: Audit;
-  readonly actions: Actions;
-  readonly refresh: () => void;
-}
-
-export function createController({ spec, labels, state, reasons, out, flow, audit, actions, refresh }: ControllerDeps) {
+export function createController({
+  specification,
+  labels,
+  state,
+  reasons,
+  out,
+  flow,
+  audit,
+  actions,
+  refresh,
+}: ControllerDependencies) {
   const idle = () => !state.isBusy && !state.isDone;
 
-  const select = (sel: SessionState["sel"]) => {
-    state.sel = sel;
+  const select = (selected: SessionState["selected"]) => {
+    state.selected = selected;
     refresh();
   };
 
   const deselect = () => {
-    if (state.sel) select(null);
+    if (state.selected) select(null);
   };
 
   const declareFirst = () => out.toast(labels.declareFirst, "info");
 
-  const tapFig = (key: string) => {
-    if (state.phase === "audit") return audit.judgeFig(key);
+  const tapFigure = (key: string) => {
+    if (state.phase === "audit") return audit.judgeFigure(key);
     if (state.phase === "declare") return declareFirst();
     const home = homeOf(state.houses, key);
-    const { sel } = state;
-    if (sel?.fig && sel.fig !== key && home >= 0) return actions.moveTo(sel.fig, home);
-    if (sel?.plot !== undefined && home >= 0 && home !== sel.plot) return actions.merge(sel.plot, home);
-    if (sel?.fig === key) return deselect();
-    select({ fig: key });
-    const lines = testimoniesOf(labels, activeOf(spec, state.placed, state.struck), key);
+    const { selected } = state;
+    if (selected?.figure && selected.figure !== key && home >= 0) return actions.moveTo(selected.figure, home);
+    if (selected?.plot !== undefined && home >= 0 && home !== selected.plot) return actions.merge(selected.plot, home);
+    if (selected?.figure === key) return deselect();
+    select({ figure: key });
+    const lines = testimoniesOf(labels, activeOf(specification, state.placed, state.struck), key);
     out.toast(fill(home >= 0 ? labels.pickHoused : labels.pickWaiting, { x: key, lines }), "info");
   };
 
   const tapPlot = (plot: number) => {
     if (state.phase === "audit") return audit.judgePlot(plot);
     if (state.phase === "declare") return declareFirst();
-    const { sel } = state;
+    const { selected } = state;
     const house = state.houses[plot];
-    if (sel?.fig) return actions.moveTo(sel.fig, plot);
-    if (sel?.plot === plot) return deselect();
-    if (sel?.plot !== undefined) return house ? actions.merge(sel.plot, plot) : out.toast(labels.mergeEmpty, "info");
+    if (selected?.figure) return actions.moveTo(selected.figure, plot);
+    if (selected?.plot === plot) return deselect();
+    if (selected?.plot !== undefined)
+      return house ? actions.merge(selected.plot, plot) : out.toast(labels.mergeEmpty, "info");
     if (!house) return out.toast(labels.notePlot, "info");
     select({ plot });
     out.toast(fill(labels.pickHouse, { house: houseName(labels, house) }), "info");
   };
 
   const note = (target: Target) => {
-    const text = noteOf(spec, labels, reasons, state, target);
+    const text = noteOf(specification, labels, reasons, state, target);
     if (text) out.toast(text, "info");
   };
 
   /** One click (or key) on whatever is under it. */
   const tap = (target: Target | null) => {
     if (!idle()) return;
+    const whenWithFigure = ({ figure }: WhenWithFigureInput) => tapFigure(figure);
+    const whenWithPlot = ({ plot }: WhenWithPlotInput) => tapPlot(plot);
+    const whenWithLine = ({ line }: WhenWithLineInput) =>
+      state.phase === "place" && line >= 0 ? flow.strike(line) : note({ line });
+    const whenWithDeclare = ({ declare }: WhenWithDeclareInput) => flow.declare(declare);
+    const whenCheck = () => (state.phase === "audit" ? audit.approve() : flow.check());
+    const hasRopeOrAction = ({ rope, action }: Target) => rope !== undefined || action !== undefined;
+    const whenHasRopeOrAction = (otherTarget: Target) => note(otherTarget);
     match(target ?? {})
-      .with({ fig: P.string }, ({ fig }) => tapFig(fig))
-      .with({ plot: P.number }, ({ plot }) => tapPlot(plot))
-      .with({ line: P.number }, ({ line }) => (state.phase === "place" && line >= 0 ? flow.strike(line) : note({ line })))
-      .with({ declare: P.number }, ({ declare }) => flow.declare(declare))
-      .with({ action: "check" }, () => (state.phase === "audit" ? audit.approve() : flow.check()))
-      .when(
-        ({ rope, action }) => rope !== undefined || action !== undefined,
-        (otherTarget) => note(otherTarget)
-      )
+      .with({ figure: P.string }, whenWithFigure)
+      .with({ plot: P.number }, whenWithPlot)
+      .with({ line: P.number }, whenWithLine)
+      .with({ declare: P.number }, whenWithDeclare)
+      .with({ action: "check" }, whenCheck)
+      .when(hasRopeOrAction, whenHasRopeOrAction)
       .otherwise(deselect);
   };
 
@@ -105,15 +102,15 @@ export function createController({ spec, labels, state, reasons, out, flow, audi
   /** Keyboard: take the next villager at the gate in hand. */
   const pickGate = () => {
     if (!idle() || state.phase !== "place" || !state.gate.length) return;
-    const ix = state.sel?.fig ? state.gate.indexOf(state.sel.fig) : -1;
-    tapFig(state.gate[(ix + 1) % state.gate.length]);
+    const index = state.selected?.figure ? state.gate.indexOf(state.selected.figure) : -1;
+    tapFigure(state.gate[(index + 1) % state.gate.length]);
   };
 
   /** Keyboard: plot number n (1-based) as the destination, or the house to merge from. */
-  const pickPlot = (n: number) => {
+  const pickPlot = (plotNumber: number) => {
     if (!idle()) return;
-    if (state.phase === "declare") return flow.declare(n);
-    if (n >= 1 && n <= spec.plots) tapPlot(n - 1);
+    if (state.phase === "declare") return flow.declare(plotNumber);
+    if (plotNumber >= 1 && plotNumber <= specification.plots) tapPlot(plotNumber - 1);
   };
 
   return { tap, hoverAt, deselect, pickGate, pickPlot };

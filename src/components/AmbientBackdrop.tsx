@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import { motion, useMotionValue, useSpring, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
-import { ambientBackdrop as s } from "./AmbientBackdrop.styles";
+import { ambientBackdrop as ambientBackdropStyles } from "./AmbientBackdrop.styles";
 
 /**
  * Global Ambient Atmosphere for logika.raitucarp.name:
@@ -21,11 +21,11 @@ const BOTTOM_ORB_DRIFT = [0, 120];
 const PASSIVE_LISTENER = { passive: true };
 
 const CLASS_NAMES = {
-  topOrb: s.orb({ place: "top" }),
-  bottomOrb: s.orb({ place: "bottom" }),
-  topRightGlow: s.glow({ at: "topRight" }),
-  topLeftGlow: s.glow({ at: "topLeft" }),
-  bottomGlow: s.glow({ at: "bottom" }),
+  topOrb: ambientBackdropStyles.orb({ place: "top" }),
+  bottomOrb: ambientBackdropStyles.orb({ place: "bottom" }),
+  topRightGlow: ambientBackdropStyles.glow({ at: "topRight" }),
+  topLeftGlow: ambientBackdropStyles.glow({ at: "topLeft" }),
+  bottomGlow: ambientBackdropStyles.glow({ at: "bottom" }),
 } as const;
 
 /** A spotlight position that eases after the pointer. */
@@ -34,15 +34,16 @@ function usePointerSpotlight() {
   const pointerY = useMotionValue(OFFSCREEN_POINTER);
   const spotlightX = useSpring(pointerX, SPOTLIGHT_SPRING);
   const spotlightY = useSpring(pointerY, SPOTLIGHT_SPRING);
-
-  useEffect(() => {
+  const trackPointerSpotlight = () => {
     const handlePointerMove = ({ clientX, clientY }: PointerEvent) => {
       pointerX.set(clientX);
       pointerY.set(clientY);
     };
     window.addEventListener("pointermove", handlePointerMove, PASSIVE_LISTENER);
     return () => window.removeEventListener("pointermove", handlePointerMove);
-  }, [pointerX, pointerY]);
+  };
+
+  useEffect(trackPointerSpotlight, [pointerX, pointerY]);
 
   return { spotlightX, spotlightY };
 }
@@ -55,7 +56,7 @@ interface ScrollLinkedProps {
 function ScrollProgress({ scrollYProgress }: ScrollLinkedProps) {
   const scaleX = useSpring(scrollYProgress, PROGRESS_SPRING);
   const progressStyle = { scaleX };
-  return <motion.div aria-hidden={IS_HIDDEN_FROM_READERS} className={s.progress()} style={progressStyle} />;
+  return <motion.div aria-hidden={IS_HIDDEN_FROM_READERS} className={ambientBackdropStyles.progress()} style={progressStyle} />;
 }
 
 /** Soft coloured glows that drift slowly against the scroll. */
@@ -81,7 +82,7 @@ function GradientOrbs({ scrollYProgress }: ScrollLinkedProps) {
 function PointerSpotlight() {
   const { spotlightX: left, spotlightY: top } = usePointerSpotlight();
   const spotlightStyle = { left, top };
-  return <motion.div className={s.spotlight()} style={spotlightStyle} />;
+  return <motion.div className={ambientBackdropStyles.spotlight()} style={spotlightStyle} />;
 }
 
 export function AmbientBackdrop() {
@@ -89,8 +90,8 @@ export function AmbientBackdrop() {
   return (
     <>
       <ScrollProgress scrollYProgress={scrollYProgress} />
-      <div aria-hidden={IS_HIDDEN_FROM_READERS} className={s.layer()}>
-        <div className={s.grid()} />
+      <div aria-hidden={IS_HIDDEN_FROM_READERS} className={ambientBackdropStyles.layer()}>
+        <div className={ambientBackdropStyles.grid()} />
         <GradientOrbs scrollYProgress={scrollYProgress} />
         <PointerSpotlight />
       </div>

@@ -94,7 +94,7 @@ export interface SetRow {
 /** A position Amaq Jamil or Baiq Nur names: its partner must be typed (or the rule declared failed). */
 export interface Check {
   readonly side: "top" | "bottom";
-  readonly n: number;
+  readonly position: number;
   readonly who: "amaq" | "nur";
 }
 
@@ -115,7 +115,7 @@ export interface AturanStep {
 
 export type Step = PasangStep | RantaiStep | AturanStep;
 
-export interface Spec {
+export interface Specification {
   /** Inaq Sinah's patience: every mistake costs one; the level is lost at zero. */
   readonly patience: number;
   /** Seconds of play at which Amaq Jamil offers to count. */

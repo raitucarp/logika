@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { map } from "lodash-es";
 import { makeBlock, makeRisoMaterial, shadowed } from "../engine";
 import type { GamePalette } from "../engine";
-import { worldOf } from "./geo";
+import { worldOf } from "./geometry";
 import { label } from "./sprites";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
 import { addAll } from "@/lib/three-add";
 
 /**
@@ -19,39 +19,74 @@ const CONCRETE = "#d4cab6";
 const PLANK = "#a77b4f";
 const GHOST = 3;
 
-export function buildFloor(spec: Spec, labels: Labels, palette: GamePalette, k: number) {
-  const { cols, rows } = spec;
+export function buildFloor(specification: Specification, labels: Labels, palette: GamePalette, textScale: number) {
+  const { columns, rows } = specification;
   const group = new THREE.Group();
-  const slab = makeBlock(rows, 0.14, cols, { color: CONCRETE, halftone: 0.25, hasGrid: true, gridColor: "#8f8676" }, 0.04);
-  slab.position.set(-(rows - 1) / 2, -0.14, -(cols - 1) / 2);
+  const slab = makeBlock(
+    rows,
+    0.14,
+    columns,
+    { color: CONCRETE, halftone: 0.25, hasGrid: true, gridColor: "#8f8676" },
+    0.04
+  );
+  slab.position.set(-(rows - 1) / 2, -0.14, -(columns - 1) / 2);
   slab.castShadow = false;
 
-  const plankMat = makeRisoMaterial({ color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#6d4a2a" });
-  const walkA = shadowed(new THREE.Mesh(new THREE.BoxGeometry(1, 0.12, cols + 1), plankMat), false, true);
-  walkA.position.copy(worldOf([(cols - 2) / 2, -1], -0.1));
-  const walkB = shadowed(new THREE.Mesh(new THREE.BoxGeometry(rows, 0.12, 1), plankMat), false, true);
-  walkB.position.copy(worldOf([-1, (rows - 1) / 2], -0.1));
-  const posts = map([[-1.5, -1.5], [cols - 0.5, -1.5], [-1.5, rows - 0.5], [cols / 2, -1.5], [-1.5, rows / 2]] as const, (entry) => {
-    const mesh = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 6), plankMat));
+  const plankMaterial = makeRisoMaterial({ color: PLANK, halftone: 0.35, hasGrid: true, gridColor: "#6d4a2a" });
+  const columnWalkway = shadowed(
+    new THREE.Mesh(new THREE.BoxGeometry(1, 0.12, columns + 1), plankMaterial),
+    false,
+    true
+  );
+  columnWalkway.position.copy(worldOf([(columns - 2) / 2, -1], -0.1));
+  const rowWalkway = shadowed(new THREE.Mesh(new THREE.BoxGeometry(rows, 0.12, 1), plankMaterial), false, true);
+  rowWalkway.position.copy(worldOf([-1, (rows - 1) / 2], -0.1));
+  const createMesh = (entry: readonly [-1.5, -1.5] | readonly [number, -1.5] | readonly [-1.5, number]) => {
+    const mesh = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 6), plankMaterial));
     mesh.position.copy(worldOf(entry, -0.3));
     return mesh;
+  };
+  const posts = map(
+    [
+      [-1.5, -1.5],
+      [columns - 0.5, -1.5],
+      [-1.5, rows - 0.5],
+      [columns / 2, -1.5],
+      [-1.5, rows / 2],
+    ] as const,
+    createMesh
+  );
+
+  const ghostMaterial = makeRisoMaterial({
+    color: CONCRETE,
+    halftone: 0.2,
+    hasGrid: true,
+    gridColor: "#8f8676",
+    transparent: true,
+    opacity: 0.4,
   });
-
-  const ghostMat = makeRisoMaterial({ color: CONCRETE, halftone: 0.2, hasGrid: true, gridColor: "#8f8676", transparent: true, opacity: 0.4 });
-  const ghostA = new THREE.Mesh(new THREE.BoxGeometry(rows + GHOST, 0.1, GHOST), ghostMat);
-  ghostA.position.copy(worldOf([cols - 0.5 + GHOST / 2, (rows + GHOST - 1) / 2], -0.09));
-  const ghostB = new THREE.Mesh(new THREE.BoxGeometry(GHOST, 0.1, cols), ghostMat);
-  ghostB.position.copy(worldOf([(cols - 1) / 2, rows - 0.5 + GHOST / 2], -0.09));
-  ghostA.receiveShadow = true;
-  ghostB.receiveShadow = true;
-
-  const dots = map([[cols + 1, rows / 2], [cols / 2, rows + 1], [cols + 1, rows + 1]] as const, (s) => {
-    const sprite = label(labels.dots, { color: palette.inkSoft, size: 0.42 }, k);
-    sprite.position.copy(worldOf(s, 0.3));
+  const rowGhost = new THREE.Mesh(new THREE.BoxGeometry(rows + GHOST, 0.1, GHOST), ghostMaterial);
+  rowGhost.position.copy(worldOf([columns - 0.5 + GHOST / 2, (rows + GHOST - 1) / 2], -0.09));
+  const columnGhost = new THREE.Mesh(new THREE.BoxGeometry(GHOST, 0.1, columns), ghostMaterial);
+  columnGhost.position.copy(worldOf([(columns - 1) / 2, rows - 0.5 + GHOST / 2], -0.09));
+  rowGhost.receiveShadow = true;
+  columnGhost.receiveShadow = true;
+  const createDot = (slip: readonly [number, number]) => {
+    const sprite = label(labels.dots, { color: palette.inkSoft, size: 0.42 }, textScale);
+    sprite.position.copy(worldOf(slip, 0.3));
     sprite.material.opacity = 0.75;
     return sprite;
-  });
+  };
 
-  addAll(group, slab, walkA, walkB, ...posts, ghostA, ghostB, ...dots);
+  const dots = map(
+    [
+      [columns + 1, rows / 2],
+      [columns / 2, rows + 1],
+      [columns + 1, rows + 1],
+    ] as const,
+    createDot
+  );
+
+  addAll(group, slab, columnWalkway, rowWalkway, ...posts, rowGhost, columnGhost, ...dots);
   return { group };
 }

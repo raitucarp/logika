@@ -2,7 +2,7 @@ import { burst } from "../engine";
 import type { Flow } from "./flow";
 import { samePan, zigNumber } from "./order";
 import { inWindow, numberAt } from "./rules";
-import { SALT } from "./pans";
+import { SALT } from "./pan-kit";
 import { fill, panName } from "./text";
 import type { AskRound, Pan } from "./types";
 
@@ -12,9 +12,9 @@ import type { AskRound, Pan } from "./types";
  * mistake, explained by where that answer really belongs.
  */
 export function createAsk(flow: Flow) {
-  const { spec, labels, scene, state, toast, changed, idle, finishRound, penalize, stage, world } = flow;
-  const offset = spec.offset ?? 0;
-  const name = (pan: Pan) => panName(spec, labels, pan);
+  const { specification, labels, scene, state, toast, changed, idle, finishRound, penalize, stage, world } = flow;
+  const offset = specification.offset ?? 0;
+  const name = (pan: Pan) => panName(specification, labels, pan);
   const askRound = (): AskRound | null => {
     const round = flow.round();
     return round.kind === "ask" ? round : null;
@@ -35,9 +35,9 @@ export function createAsk(flow: Flow) {
       scene.field.byKey[`${pan[0]},${pan[1]}`]?.setFlag(true);
       return finishRound(currentAskRound.done);
     }
-    const k = numberAt(state.path, offset, pan);
-    if (k !== null) return toast(fill(labels.pickRaked, { pan: name(pan), k }), "info");
-    if (!inWindow(spec.rows, spec.cols, pan)) return toast(labels.pickGhost, "info");
+    const tallyNumber = numberAt(state.path, offset, pan);
+    if (tallyNumber !== null) return toast(fill(labels.pickRaked, { pan: name(pan), k: tallyNumber }), "info");
+    if (!inWindow(specification.rows, specification.columns, pan)) return toast(labels.pickGhost, "info");
     penalize(fill(labels.pickWrong, { pan: name(pan), k: offset + zigNumber(pan), want: offset + zigNumber(currentAskRound.pick) }));
   };
 

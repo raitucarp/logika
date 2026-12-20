@@ -12,7 +12,10 @@ import { TreeCanvas } from "./TreeCanvas";
 import { TreeLegend } from "./TreeLegend";
 import { TreeList } from "./TreeList";
 import { useCurriculumModel } from "./useCurriculumModel";
-import { curriculumTree as s } from "./CurriculumTree.styles";
+import { curriculumTree as curriculumTreeStyles } from "./CurriculumTree.styles";
+import { constant } from "lodash-es";
+
+type Option = "list" | "tree";
 
 const { view, source } = skilltreeCopy;
 const MODES = ["tree", "list"] as const;
@@ -25,10 +28,7 @@ const CLASS_NAMES = {
 } as const;
 
 const modeLabelOf = (mode: Mode) =>
-  match(mode)
-    .with("tree", () => view.treeTab)
-    .with("list", () => view.listTab)
-    .exhaustive();
+  match(mode).with("tree", constant(view.treeTab)).with("list", constant(view.listTab)).exhaustive();
 
 interface ModeOptionProps {
   readonly option: Mode;
@@ -39,7 +39,7 @@ interface ModeOptionProps {
 function ModeOption({ option, isActive, choose }: ModeOptionProps) {
   const handleChoose = () => choose(option);
   return (
-    <button type={BUTTON_TYPE} onClick={handleChoose} aria-pressed={isActive} className={s.modeOption({ active: isActive })}>
+    <button type={BUTTON_TYPE} onClick={handleChoose} aria-pressed={isActive} className={curriculumTreeStyles.modeOption({ active: isActive })}>
       {modeLabelOf(option)}
     </button>
   );
@@ -49,8 +49,8 @@ function ModeOption({ option, isActive, choose }: ModeOptionProps) {
 function TreeIntro() {
   const { chapters, sections, references } = CURRICULUM_SOURCE;
   return (
-    <div className={s.intro()}>
-      <div className={s.titleRow()}>
+    <div className={curriculumTreeStyles.intro()}>
+      <div className={curriculumTreeStyles.titleRow()}>
         <GiOakLeaf className={CLASS_NAMES.titleIcon} />
         <h2 className={CLASS_NAMES.title}>{view.heading}</h2>
       </div>
@@ -66,7 +66,7 @@ function TreeIntro() {
 /** Below this width the list reads better than the canvas, so it is the first view there. */
 const NARROW = "(max-width: 767px)";
 
-const subscribeNarrow = (onChange: () => void) => {
+const subscribeNarrow = (onChange: VoidFunction) => {
   const query = window.matchMedia(NARROW);
   query.addEventListener("change", onChange);
   return () => query.removeEventListener("change", onChange);
@@ -82,19 +82,19 @@ export function CurriculumTree() {
   const [pathId, setPathId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const model = useCurriculumModel(pathId);
-  const modeOptions = MODES.map((option) => (
+  const renderModeOption = (option: Option) => (
     <ModeOption key={option} option={option} isActive={mode === option} choose={setMode} />
-  ));
-  const chapterView = match(mode)
-    .with("tree", () => <TreeCanvas model={model} selectedId={selectedId} onSelect={setSelectedId} />)
-    .with("list", () => <TreeList model={model} selectedId={selectedId} onSelect={setSelectedId} />)
-    .exhaustive();
+  );
+  const modeOptions = MODES.map(renderModeOption);
+  const whenTree = () => <TreeCanvas model={model} selectedId={selectedId} onSelect={setSelectedId} />;
+  const whenList = () => <TreeList model={model} selectedId={selectedId} onSelect={setSelectedId} />;
+  const chapterView = match(mode).with("tree", whenTree).with("list", whenList).exhaustive();
 
   return (
-    <div className={s.root()}>
-      <div className={s.header()}>
+    <div className={curriculumTreeStyles.root()}>
+      <div className={curriculumTreeStyles.header()}>
         <TreeIntro />
-        <div className={s.modeSwitch()}>{modeOptions}</div>
+        <div className={curriculumTreeStyles.modeSwitch()}>{modeOptions}</div>
       </div>
 
       <PathPicker value={pathId} levels={model.progress.levels} onChange={setPathId} />

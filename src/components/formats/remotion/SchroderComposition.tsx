@@ -2,10 +2,10 @@
 
 import React from "react";
 import type { CompositionProps } from "./StageHeader";
-import { ThreeActStage, type StagePalette } from "./ThreeActStage";
-import type { ActProps } from "./stage-kit";
-import { CrossScene } from "./sbn-scene-cross";
-import { StarScene } from "./sbn-scene-star";
+import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
+import type { ActionProps } from "./stage-kit";
+import { CrossScene } from "./schroeder-bernstein-scene-cross";
+import { StarScene } from "./schroeder-bernstein-scene-star";
 
 const PALETTE: StagePalette = {
   background: "#10202A",
@@ -15,8 +15,8 @@ const PALETTE: StagePalette = {
 };
 const FORTH = "forth";
 const BACK = "back";
-const ForthCrossScene = (props: ActProps) => <CrossScene {...props} dir={FORTH} />;
-const BackCrossScene = (props: ActProps) => <CrossScene {...props} dir={BACK} />;
+const ForthCrossScene = (props: ActionProps) => <CrossScene {...props} direction={FORTH} />;
+const BackCrossScene = (props: ActionProps) => <CrossScene {...props} direction={BACK} />;
 const ACTS = [ForthCrossScene, BackCrossScene, StarScene] as const;
 
 /**
@@ -26,5 +26,5 @@ const ACTS = [ForthCrossScene, BackCrossScene, StarScene] as const;
  * ℤ⁺ ⪯ ℤ and ℤ ⪯ ℤ⁺ ⟹ ℤ⁺ ≈ ℤ, trusted for now.
  */
 export function SchroderComposition(props: CompositionProps) {
-  return <ThreeActStage {...props} palette={PALETTE} acts={ACTS} />;
+  return <ThreeActionStage {...props} palette={PALETTE} acts={ACTS} />;
 }

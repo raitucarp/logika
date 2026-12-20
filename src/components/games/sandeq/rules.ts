@@ -1,8 +1,9 @@
-import { every, map } from "lodash-es";
+import { constant, every, map } from "lodash-es";
 import { match } from "ts-pattern";
-import { isConstructive, judge, SLOT_KEYS, type Outcome } from "./laws";
-import { parseEl } from "./numbers";
-import type { BoatSpec, Card, Step } from "./types";
+import { judge } from "./laws";
+import { isConstructive, SLOT_KEYS, type Outcome } from "./law-keys";
+import { parseElement } from "./number-system";
+import type { BoatSpecification, Card, Step } from "./types";
 
 /**
  * Pure rules of the inspection. A check is settled by a witness that breaks
@@ -15,12 +16,15 @@ import type { BoatSpec, Card, Step } from "./types";
 /** What a check ends with: the boat passes it (✓) or fails it (✗). */
 export type Stamp = "ok" | "fail";
 
+const hasSlot = (slot: string | null) => slot !== null;
+const parseSlot = (slot: string | null) => parseElement(slot ?? "0");
+
 /** Test the filled slots exactly (null while a slot is empty). */
-export function testSlots(boat: BoatSpec, step: Step, slots: (string | null)[]): Outcome | null {
+export function testSlots(boat: BoatSpecification, step: Step, slots: (string | null)[]): Outcome | null {
   const need = SLOT_KEYS[step.law].length;
   const filled = slots.slice(0, need);
-  if (need === 0 || filled.length < need || !every(filled, (s) => s !== null)) return null;
-  return judge(boat, step.law, map(filled, (s) => parseEl(s ?? "0")), step);
+  if (need === 0 || filled.length < need || !every(filled, hasSlot)) return null;
+  return judge(boat, step.law, map(filled, parseSlot), step);
 }
 
 /** A witness is accepted when it hits: it breaks the law, or it is the asked member. */
@@ -38,10 +42,12 @@ export interface Tally {
   looks: number;
 }
 
-export const blemishOf = ({ wrongWitness, wrongReason, looks }: Tally, freeLooks: number) => 2 * (wrongWitness + wrongReason) + Math.max(0, looks - freeLooks);
+export const blemishOf = ({ wrongWitness, wrongReason, looks }: Tally, freeLooks: number) =>
+  2 * (wrongWitness + wrongReason) + Math.max(0, looks - freeLooks);
 
-export const starsFor = (blemish: number): 1 | 2 | 3 => match(blemish)
-  .returnType<1 | 2 | 3>()
-  .when(() => blemish === 0, () => 3)
-  .when(() => blemish <= 3, () => 2)
-  .otherwise(() => 1);
+export const starsFor = (blemish: number): 1 | 2 | 3 =>
+  match(blemish)
+    .returnType<1 | 2 | 3>()
+    .when(constant(blemish === 0), constant(3))
+    .when(constant(blemish <= 3), constant(2))
+    .otherwise(constant(1));

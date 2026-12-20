@@ -2,18 +2,18 @@
 
 import React, { createElement } from "react";
 import { BUTTON_TYPE, GAMIFIED, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
-import type { CssVarStyle } from "@/lib/css-vars";
+import type { CssVariableStyle } from "@/lib/css-variables";
 import pagesCopy from "@/data/copy/pages.json";
 import { realmIcon } from "./realm-icons";
 import type { Realm } from "./world-data";
-import { mapMarkers as s } from "./MapMarkers.styles";
+import { mapMarkers as mapMarkersStyles } from "./MapMarkers.styles";
 
-const m = pagesCopy.peta.map;
+const map = pagesCopy.peta.map;
 const OPEN_ICON_CLASS_NAME = "h-6 w-6";
 const LOCKED_ICON_CLASS_NAME = "h-5 w-5";
 
 /** Hands a place on the map, in world units, to the styles that keep it upright at any zoom. */
-export const placeAt = (x: number, y: number): CssVarStyle => ({ "--x": `${x}px`, "--y": `${y}px` });
+export const placeAt = (x: number, y: number): CssVariableStyle => ({ "--x": `${x}px`, "--y": `${y}px` });
 
 const RING_RADIUS = 30;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -23,22 +23,35 @@ const RING_SHAPE = { cx: "31", cy: "31", r: RING_RADIUS, fill: "none", strokeWid
 const RING_TRACK = { ...RING_SHAPE, stroke: "#f6f0e4", strokeOpacity: "0.55" } as const;
 const RING_DONE = { ...RING_SHAPE, stroke: "#b58124", strokeLinecap: "round" } as const;
 
-function ProgressRing({ value }: { readonly value: number }) {
+interface ProgressRingProps {
+  readonly value: number;
+}
+
+function ProgressRing({ value }: ProgressRingProps) {
   const dashArray = `${RING_CIRCUMFERENCE * value} ${RING_CIRCUMFERENCE}`;
   return (
-    <svg viewBox={RING_VIEW_BOX} className={s.ring({ className: GAMIFIED })} aria-hidden={IS_HIDDEN_FROM_READERS}>
+    <svg
+      viewBox={RING_VIEW_BOX}
+      className={mapMarkersStyles.ring({ className: GAMIFIED })}
+      aria-hidden={IS_HIDDEN_FROM_READERS}
+    >
       <circle {...RING_TRACK} />
       <circle {...RING_DONE} strokeDasharray={dashArray} />
     </svg>
   );
 }
 
+interface LiveDecorProps {
+  readonly isLive: boolean;
+  readonly progress: number;
+}
+
 /** An open realm's halo and progress ring; locked realms have neither. */
-function LiveDecor({ isLive, progress }: { readonly isLive: boolean; readonly progress: number }) {
+function LiveDecor({ isLive, progress }: LiveDecorProps) {
   if (!isLive) return null;
   return (
     <>
-      <span className={s.halo()} />
+      <span className={mapMarkersStyles.halo()} />
       <ProgressRing value={progress} />
     </>
   );
@@ -63,11 +76,13 @@ type MarkerPartProps = Pick<MarkerProps, "realm"> & {
   readonly hover: HoverHandlers;
 };
 
+type MedallionProps = MarkerPartProps & Pick<MarkerProps, "isSelected" | "progress">;
+
 /** The round button: the realm's landmark, its stage number, and its progress once it is open. */
-function Medallion({ realm, isSelected, progress, onPress, hover }: MarkerPartProps & Pick<MarkerProps, "isSelected" | "progress">) {
+function Medallion({ realm, isSelected, progress, onPress, hover }: MedallionProps) {
   const { icon, live: isLive, part } = realm;
-  const statusLabel = isLive ? m.liveStatus : m.lockedStatus;
-  const markerAria = `${m.stagePrefix} ${part.order}: ${part.realmName}, ${part.title} (${statusLabel})`;
+  const statusLabel = isLive ? map.liveStatus : map.lockedStatus;
+  const markerAria = `${map.stagePrefix} ${part.order}: ${part.realmName}, ${part.title} (${statusLabel})`;
   const iconClassName = isLive ? OPEN_ICON_CLASS_NAME : LOCKED_ICON_CLASS_NAME;
   const landmarkIcon = createElement(realmIcon(icon), { className: iconClassName });
   return (
@@ -75,22 +90,24 @@ function Medallion({ realm, isSelected, progress, onPress, hover }: MarkerPartPr
       type={BUTTON_TYPE}
       aria-pressed={isSelected}
       aria-label={markerAria}
-      className={s.medallion({ live: isLive, selected: isSelected })}
+      className={mapMarkersStyles.medallion({ live: isLive, selected: isSelected })}
       onClick={onPress}
       {...hover}
     >
       <LiveDecor isLive={isLive} progress={progress} />
       {landmarkIcon}
-      <span className={s.stage()}>{part.order}</span>
+      <span className={mapMarkersStyles.stage()}>{part.order}</span>
     </button>
   );
 }
 
+type NameLabelProps = MarkerPartProps & Pick<MarkerProps, "isNameShown">;
+
 /** The name under the medallion; the button already reads it out, so readers skip this one. */
-const NameLabel = ({ realm, isNameShown, onPress, hover }: MarkerPartProps & Pick<MarkerProps, "isNameShown">) => (
+const NameLabel = ({ realm, isNameShown, onPress, hover }: NameLabelProps) => (
   <span
     aria-hidden={IS_HIDDEN_FROM_READERS}
-    className={s.label({ live: realm.live, shown: isNameShown })}
+    className={mapMarkersStyles.label({ live: realm.live, shown: isNameShown })}
     onClick={onPress}
     {...hover}
   >
@@ -107,7 +124,7 @@ export function RealmMarker({ realm, isSelected, isNameShown, progress, onSelect
     onPointerLeave: () => onHover(null),
   };
   return (
-    <div className={s.anchor()} style={placeAt(x, y)}>
+    <div className={mapMarkersStyles.anchor()} style={placeAt(x, y)}>
       <Medallion realm={realm} isSelected={isSelected} progress={progress} onPress={handleSelect} hover={hover} />
       <NameLabel realm={realm} isNameShown={isNameShown} onPress={handleSelect} hover={hover} />
     </div>

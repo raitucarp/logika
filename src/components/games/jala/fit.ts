@@ -10,17 +10,17 @@ import { baseScaleOf } from "../engine";
  */
 
 export interface TextFit {
-  k: number;
+  textScale: number;
   floor: number;
 }
 
 /** Phone portrait fits: layered bays are drawn smaller, so their floor is higher. */
-export const PHONE_FIT: TextFit = { k: 1.3, floor: 0.44 };
-export const PHONE_DEEP_FIT: TextFit = { k: 1.3, floor: 0.7 };
+export const PHONE_FIT: TextFit = { textScale: 1.3, floor: 0.44 };
+export const PHONE_DEEP_FIT: TextFit = { textScale: 1.3, floor: 0.7 };
 
 /** Growth of text `size` units tall under a fit, never past `cap`. */
-export const grown = (size: number, { k, floor }: TextFit, cap = Infinity) =>
-  Math.min(Math.max(k, floor / size), cap / size);
+export const grown = (size: number, { textScale, floor }: TextFit, cap = Infinity) =>
+  Math.min(Math.max(textScale, floor / size), cap / size);
 
 /** Growth of one sprite under a fit, hover boost excluded. */
 export const growth = ({ userData }: THREE.Sprite, fit: TextFit) => {
@@ -30,10 +30,11 @@ export const growth = ({ userData }: THREE.Sprite, fit: TextFit) => {
 
 /** Size every text sprite under `obj` (itself included) for the fit. */
 export function fitText(node: THREE.Object3D, fit: TextFit) {
-  node.traverse((otherNode) => {
+  const resizeTextSprite = (otherNode: THREE.Object3D) => {
     const { userData, scale } = otherNode;
     if (!(otherNode instanceof THREE.Sprite) || !userData.base) return;
     const boost: number = userData.boost ?? 1;
     scale.copy(baseScaleOf(otherNode)).multiplyScalar(growth(otherNode, fit) * boost);
-  });
+  };
+  node.traverse(resizeTextSprite);
 }

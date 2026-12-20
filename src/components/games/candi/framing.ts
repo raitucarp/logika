@@ -1,6 +1,17 @@
 import { filter, flatMap, includes, indexOf, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { SOLID } from "./grid";
+import type { TileCoordinate } from "../engine/types";
+
+interface IsOpenCellInput {
+  symbol: string;
+}
+
+interface Cell {
+  x: number;
+  z: number;
+  symbol: string;
+}
 
 /**
  * Courtyard projections, pure math. Wide canvases show the true isometric
@@ -32,20 +43,21 @@ export const bagTop = (grow: number) => BAG_Y + 0.3 * grow;
 export const BAG_STEP = 0.38;
 
 /** 0: grid x runs right, z down. 1: grid z runs right, x up (the start usually sits low). "iso": the diamond. */
-export type Proj = 0 | 1 | "iso";
+export type Projection = 0 | 1 | "iso";
 export type Turn = 0 | 1;
-export const projAngle = (proj: Proj) => (proj === "iso" ? 0 : Math.PI / 4 + (proj * Math.PI) / 2);
+export const projectionAngle = (projection: Projection) => (projection === "iso" ? 0 : Math.PI / 4 + (projection * Math.PI) / 2);
 
 /** Screen offset of a courtyard point for a projection. */
-export const project = (proj: Proj, x: number, y: number, z: number) =>
-  match(proj)
-    .with("iso", () => ({ sx: (x - z) / Math.SQRT2, sy: UP * y - (x + z) / Math.sqrt(6) }))
-    .with(0, () => ({ sx: x, sy: UP * y - DEPTH * z }))
-    .with(1, () => ({ sx: z, sy: UP * y + DEPTH * x }))
-    .exhaustive();
+export const project = (projection: Projection, x: number, y: number, z: number) => {
+  const projectIsometric = () => ({ screenX: (x - z) / Math.SQRT2, screenY: UP * y - (x + z) / Math.sqrt(6) });
+  const whenZero = () => ({ screenX: x, screenY: UP * y - DEPTH * z });
+  const whenOne = () => ({ screenX: z, screenY: UP * y + DEPTH * x });
+  return match(projection).with("iso", projectIsometric).with(0, whenZero).with(1, whenOne).exhaustive();
+};
 
 /** Grid step that moves one way on screen: keys follow the screen in the turned views. */
-export const turnStep = (proj: Proj, direction: { readonly x: number; readonly z: number }) => (proj === 1 ? { x: -direction.z, z: direction.x } : direction);
+export const turnStep = (projection: Projection, direction: TileCoordinate) =>
+  projection === 1 ? { x: -direction.z, z: direction.x } : direction;
 
 export interface Anchor {
   readonly x: number;
@@ -53,27 +65,40 @@ export interface Anchor {
   readonly kind: LookKind;
 }
 
+const createCell = (row: string, z: number) => {
+  const createSymbolCell = (symbol: string, x: number) => ({ x, z, symbol });
+  return map(row.split(""), createSymbolCell);
+};
+const whenGate = () => "gate" as const;
+const whenSpring = () => "spring" as const;
+const whenX = () => "exit" as const;
+const otherwiseFloor = () => "floor" as const;
+const isOpenCell = ({ symbol }: IsOpenCellInput) => !includes(SOLID, symbol);
+
 /**
  * Every tile a label can float over: walkable tiles (dropped relics) plus
  * fixtures. `trays` tells, per altar in reading order, whether it is a tray.
  */
 export function anchorsOf(rows: string[], trays: boolean[]): Anchor[] {
-  const cells = flatMap(rows, (row, z) => map(row.split(""), (ch, x) => ({ x, z, ch })));
-  const altars = filter(cells, { ch: "A" });
-  const altarKind = (c: (typeof cells)[number]): LookKind => (trays[indexOf(altars, c)] ? "tray" : "altar");
-  const kindOf = (c: (typeof cells)[number]): LookKind =>
-    match(c.ch)
-      .with("G", () => "gate" as const)
-      .with("o", () => "spring" as const)
-      .with("X", () => "exit" as const)
-      .with("A", () => altarKind(c))
-      .otherwise(() => "floor" as const);
-  return map(filter(cells, ({ ch }) => !includes(SOLID, ch)), (cell) => ({ x: cell.x, z: cell.z, kind: kindOf(cell) }));
+  const cells = flatMap(rows, createCell);
+  const altars = filter(cells, { symbol: "A" });
+  const altarKind = (cell: (typeof cells)[number]): LookKind => (trays[indexOf(altars, cell)] ? "tray" : "altar");
+  const kindOf = (cell: (typeof cells)[number]): LookKind => {
+    const whenAltar = () => altarKind(cell);
+    return match(cell.symbol)
+      .with("G", whenGate)
+      .with("o", whenSpring)
+      .with("X", whenX)
+      .with("A", whenAltar)
+      .otherwise(otherwiseFloor);
+  };
+  const createAnchor = (cell: Cell) => ({ x: cell.x, z: cell.z, kind: kindOf(cell) });
+  return map(filter(cells, isOpenCell), createAnchor);
 }
 
 /** Courtyards with more trays than this name the relics on tray labels by one letter. */
 export const shortTrays = (trays: number) => trays > 4;
 
 /** Horizontal shift that keeps a label of half width `hw` centred at `cx` inside [left, right]. */
-export const clampShift = (cx: number, hw: number, left: number, right: number) =>
-  hw * 2 >= right - left ? (left + right) / 2 - cx : Math.min(0, right - hw - cx) + Math.max(0, left + hw - cx);
+export const clampShift = (centerX: number, halfWidth: number, left: number, right: number) =>
+  halfWidth * 2 >= right - left ? (left + right) / 2 - centerX : Math.min(0, right - halfWidth - centerX) + Math.max(0, left + halfWidth - centerX);

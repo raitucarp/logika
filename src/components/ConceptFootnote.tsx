@@ -1,26 +1,18 @@
 "use client";
 
-import React from "react";
-import { useAtom, useSetAtom } from "jotai";
 import { PiBookBookmarkDuotone } from "react-icons/pi";
 import { FORMAT_SEQUENCE, getSectionUrl, type FormatDefinition, type FormatSlug, type SectionNode } from "@/data/catalog";
-import { gamificationAtom, xpToastAtom } from "@/store/atoms";
-import { formatPoints, recordFormatCompletion } from "@/lib/gamification";
+import { formatPoints } from "@/lib/gamification";
 import formatsUiCopy from "@/data/copy/formats-ui.json";
 import { ConceptCard, type TexConceptItem } from "./footnote/ConceptCard";
-import { FormatNavBar } from "./footnote/FormatNavBar";
+import { FormatNavigationBar } from "./footnote/FormatNavigationBar";
 import { CompletionBanner } from "./footnote/CompletionBanner";
-import {
-  AlmanacAccordion,
-  AlmanacAccordionContent,
-  AlmanacAccordionItem,
-  AlmanacAccordionTrigger,
-  AppLink,
-} from "@/components/ui/primitives";
+import { AlmanacAccordion, AlmanacAccordionContent, AlmanacAccordionItem, AlmanacAccordionTrigger, AppLink } from "@/components/ui/primitives";
 import { container } from "@/components/ui/recipes";
 import { READING_END } from "@/lib/analytics/watch-reading";
-import { cn } from "@/lib/utils";
-import { conceptFootnote as s } from "./ConceptFootnote.styles";
+import { joinClassNames } from "@/lib/class-names";
+import { conceptFootnote as conceptFootnoteStyles } from "./ConceptFootnote.styles";
+import { useClaimFormatPoints } from "./use-claim-format-points";
 
 export type { TexConceptItem } from "./footnote/ConceptCard";
 
@@ -28,7 +20,7 @@ const { footnote } = formatsUiCopy;
 const { accordionTitlePrefix, accordionTitleSuffix, accordionNote, readMoreLink } = footnote;
 
 const CLASS_NAMES = {
-  root: cn(container({ width: "5xl" }), s.root()),
+  root: joinClassNames(container({ width: "5xl" }), conceptFootnoteStyles.root()),
   concepts: "pt-4",
   trigger: "py-4",
   triggerIcon: "h-4 w-4 shrink-0 text-primary",
@@ -39,53 +31,32 @@ const ACCORDION = { type: "single", collapsible: true } as const;
 const ACCORDION_ITEM = "concept-footnote";
 
 const formatOf = (formatSlug: FormatSlug): FormatDefinition => {
-  const format = FORMAT_SEQUENCE.find(({ slug }) => slug === formatSlug);
+  const isFormatSlug = ({ slug }: FormatDefinition) => slug === formatSlug;
+  const format = FORMAT_SEQUENCE.find(isFormatSlug);
   if (!format) throw new Error(`Unknown format: ${formatSlug}`);
   return format;
 };
-
-/** Marks the format done once, saves the new progress and shows the reward toast. */
-function useClaimFormatPoints(section: SectionNode, format: FormatDefinition) {
-  const [gamification, setGamification] = useAtom(gamificationAtom);
-  const setToast = useSetAtom(xpToastAtom);
-  const { id: sectionId, title: sectionTitle } = section;
-  const { slug: formatSlug, title: formatTitle } = format;
-  const isCompleted = gamification.completedKeys.includes(`${sectionId}:${formatSlug}`);
-
-  const claimPoints = async () => {
-    if (isCompleted) return;
-    const { snapshot, newlyEarnedXp, newBadges } = await recordFormatCompletion(gamification, sectionId, formatSlug);
-    setGamification(snapshot);
-    const hasEarnedPoints = newlyEarnedXp > 0;
-    if (!hasEarnedPoints) return;
-    const [firstNewBadge] = newBadges;
-    const rewardToast = {
-      id: Date.now(),
-      title: `${formatTitle} — ${sectionTitle}`,
-      xp: newlyEarnedXp,
-      badgeName: firstNewBadge?.name,
-    };
-    setToast(rewardToast);
-  };
-  return { isCompleted, claimPoints };
-}
 
 interface ConceptAccordionProps {
   readonly concepts: readonly TexConceptItem[];
   readonly studyUrl: string;
 }
 
-const AccordionTitle = ({ conceptCount }: { readonly conceptCount: number }) => (
-  <div className={s.triggerLabel()}>
+interface AccordionTitleProps {
+  readonly conceptCount: number;
+}
+
+const AccordionTitle = ({ conceptCount }: AccordionTitleProps) => (
+  <div className={conceptFootnoteStyles.triggerLabel()}>
     <PiBookBookmarkDuotone className={CLASS_NAMES.triggerIcon} />
     <span>{`${accordionTitlePrefix}${conceptCount}${accordionTitleSuffix}`}</span>
   </div>
 );
 
 const ReadMoreBar = ({ studyUrl }: Pick<ConceptAccordionProps, "studyUrl">) => (
-  <div className={s.noteBar()}>
+  <div className={conceptFootnoteStyles.noteBar()}>
     <p className={CLASS_NAMES.note}>{accordionNote}</p>
-    <AppLink href={studyUrl} className={s.readMore()}>
+    <AppLink href={studyUrl} className={conceptFootnoteStyles.readMore()}>
       {readMoreLink}
     </AppLink>
   </div>
@@ -93,7 +64,8 @@ const ReadMoreBar = ({ studyUrl }: Pick<ConceptAccordionProps, "studyUrl">) => (
 
 /** The OpenLogic concepts behind the page, folded away until the reader opens them. */
 function ConceptAccordion({ concepts, studyUrl }: ConceptAccordionProps) {
-  const conceptCards = concepts.map((concept) => <ConceptCard key={concept.id} concept={concept} />);
+  const renderConceptCard = (concept: TexConceptItem) => <ConceptCard key={concept.id} concept={concept} />;
+  const conceptCards = concepts.map(renderConceptCard);
   return (
     <AlmanacAccordion {...ACCORDION}>
       <AlmanacAccordionItem value={ACCORDION_ITEM}>
@@ -102,7 +74,7 @@ function ConceptAccordion({ concepts, studyUrl }: ConceptAccordionProps) {
         </AlmanacAccordionTrigger>
         <AlmanacAccordionContent>
           <ReadMoreBar studyUrl={studyUrl} />
-          <div className={s.grid()}>{conceptCards}</div>
+          <div className={conceptFootnoteStyles.grid()}>{conceptCards}</div>
         </AlmanacAccordionContent>
       </AlmanacAccordionItem>
     </AlmanacAccordion>
@@ -129,7 +101,7 @@ export function ConceptFootnote({ section, formatSlug, concepts }: ConceptFootno
         isCompleted={isCompleted}
         onClaimPoints={claimPoints}
       />
-      <FormatNavBar section={section} formatSlug={formatSlug} />
+      <FormatNavigationBar section={section} formatSlug={formatSlug} />
       <div className={CLASS_NAMES.concepts}>
         <ConceptAccordion concepts={concepts} studyUrl={studyUrl} />
       </div>

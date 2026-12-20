@@ -21,8 +21,8 @@ export interface Labels {
   readonly boardDone: string;
   /** The order as written on the board, by kind ({p}, {x}, {y}, {lo}, {hi}, {n}). */
   readonly order: Record<OrderKind, string>;
-  readonly boundLo: string;
-  readonly boundHi: string;
+  readonly boundLow: string;
+  readonly boundHigh: string;
   readonly hoverNew: string;
   readonly hoverOld: string;
   readonly hoverYoung: string;
@@ -49,8 +49,8 @@ export interface Labels {
   readonly wholeIs: string;
   readonly naiveTrap: string;
   /** "{s} − {r} = {d}" and, when the water came out negative, "… = {d} ∽ {u}". */
-  readonly diff: string;
-  readonly diffFlip: string;
+  readonly difference: string;
+  readonly differenceFlip: string;
   readonly goodRange: string;
   readonly weakRange: string;
   readonly strongRange: string;

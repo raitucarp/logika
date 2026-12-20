@@ -2,7 +2,7 @@
 
 import React from "react";
 import { map } from "lodash-es";
-import { ActCaption, DRAWN_ACT_VIEW, type SceneActProps } from "./drawn-act-kit";
+import { ActionCaption, DRAWN_ACTION_VIEW, type SceneActionProps } from "./drawn-act-kit";
 import { FULL_SIZE, STAGE_INK } from "./stage-kit";
 
 const INTEGER_GREEN = "#68B88A";
@@ -60,6 +60,8 @@ const LAYERS = [
   },
 ] as const;
 
+type NumberLayer = (typeof LAYERS)[number];
+
 const NATURAL = {
   box: {
     ...LAYER_STROKE,
@@ -79,22 +81,22 @@ const NESTED_CAPTION = { y: "344", fontSize: "20" } as const;
 const FRAMES_PER_LAYER = 22;
 
 /** Act 1: ℕ in the middle, then ℤ, ℚ and ℝ close around it. */
-export function NestedNumbersAct({ frame, active, t }: SceneActProps) {
+export function NestedNumbersAction({ frame, active, labels }: SceneActionProps) {
   const litLayers = Math.min(LAYERS.length + 1, Math.floor(frame / FRAMES_PER_LAYER) + 1);
-  const outerLayers = map(LAYERS, ({ label, order, box, name }) =>
+  const createOuterLayer = ({ label, order, box, name }: NumberLayer) =>
     litLayers >= order ? (
       <React.Fragment key={label}>
         <rect {...box} />
-        <text {...name}>{t[label]}</text>
+        <text {...name}>{labels[label]}</text>
       </React.Fragment>
-    ) : null,
-  );
+    ) : null;
+  const outerLayers = map(LAYERS, createOuterLayer);
   return (
-    <svg viewBox={DRAWN_ACT_VIEW} style={FULL_SIZE}>
+    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
       {outerLayers}
       <rect {...NATURAL.box} />
-      <text {...NATURAL.name}>{t.naturalLayer}</text>
-      <ActCaption {...NESTED_CAPTION} text={active.caption} />
+      <text {...NATURAL.name}>{labels.naturalLayer}</text>
+      <ActionCaption {...NESTED_CAPTION} text={active.caption} />
     </svg>
   );
 }

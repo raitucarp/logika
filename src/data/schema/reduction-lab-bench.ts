@@ -34,7 +34,7 @@ export interface RedArgument {
 }
 
 /** Lab 2 · the direction bench: sort claimed arguments into "proves it" and "proves nothing". */
-export interface RedBenchConfig {
+export interface RedBenchConfiguration {
   eyebrow: string;
   title: string;
   hint: string;

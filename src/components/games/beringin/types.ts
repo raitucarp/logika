@@ -6,7 +6,7 @@
 export type { Labels } from "./labels";
 
 /** One knot of the tarombo: a person (or an address) with its true parent. */
-export interface KnotSpec {
+export interface KnotSpecification {
   readonly id: string;
   /** In-world label (Unicode). Defaults to the id. */
   readonly label?: string;
@@ -19,14 +19,14 @@ export interface KnotSpec {
 }
 
 /** Grow levels: graft every seed onto its parent; the card says who the parent is, or only the ancestors. */
-export interface GrowSpec {
+export interface GrowSpecification {
   readonly cards: "parent" | "ancestors";
 }
 
 /** Address trees: {0,1}* ("binary") or ℕ* ("nat", shown up to three successors and "…"). */
 export type Base = "binary" | "nat";
 
-export interface SproutSpec {
+export interface SproutSpecification {
   readonly base: Base;
   /** Deepest address shown (deeper growth is hinted with "…"). */
   readonly depth: number;
@@ -38,39 +38,39 @@ export interface SproutSpec {
   readonly names?: Record<string, string>;
 }
 
-export type TaskSpec =
+export type TaskSpecification =
   | { readonly kind: "successors" | "parent" | "below"; readonly of: string }
   | { readonly kind: "branches" }
   | { readonly kind: "choose"; readonly prompt: string[]; readonly options: string[]; readonly answer: number; readonly notes: string[] };
 
 /** A child seen from Bonar's knot: its symbol, the size of its subtree (or "cut"), and whether fog hides that size. */
-export type KidSpec = [string, number | "inf" | "cut"] | [string, number | "inf" | "cut", "fog"];
+export type KidSpecification = [string, number | "inf" | "cut"] | [string, number | "inf" | "cut", "fog"];
 
-export interface StepSpec {
-  readonly kids: KidSpec[];
+export interface StepSpecification {
+  readonly kids: KidSpecification[];
 }
 
 export interface ClimbRound {
   /** "konig": climb every step; "wide": infinitely many children, all finite; "finite": a finite tree. */
   readonly kind: "konig" | "wide" | "finite";
   readonly base: Base;
-  readonly steps: StepSpec[];
+  readonly steps: StepSpecification[];
 }
 
-export interface ClimbSpec {
+export interface ClimbSpecification {
   readonly rounds: ClimbRound[];
   readonly lanterns: number;
 }
 
-export interface Spec {
+export interface Specification {
   /** The tarombo of grow, prune and task levels (address levels grow their own). */
-  readonly knots?: KnotSpec[];
-  readonly grow?: GrowSpec;
-  readonly sprout?: SproutSpec;
+  readonly knots?: KnotSpecification[];
+  readonly grow?: GrowSpecification;
+  readonly sprout?: SproutSpecification;
   /** Prune the wild growth first (extra twigs and aerial roots in `knots`). */
   readonly prune?: boolean;
-  readonly tasks?: TaskSpec[];
-  readonly climb?: ClimbSpec;
+  readonly tasks?: TaskSpecification[];
+  readonly climb?: ClimbSpecification;
   /** Ompung's blessings: every mistake costs one; the level is lost when they run out. */
   readonly blessings: number;
   /** Most faults for three and for two stars (default `[0, 1]`). */

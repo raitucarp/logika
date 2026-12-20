@@ -1,14 +1,28 @@
 import * as THREE from "three";
-import { findIndex, includes, indexOf, map, omit, range, reject } from "lodash-es";
+import { constant, findIndex, includes, indexOf, omit } from "lodash-es";
 import { P, match } from "ts-pattern";
 import { slotX, standY, terraceZ, yardSpot } from "./layout";
-import type { SlipItem } from "./lontar";
 import { freeSlot, need, openTerraces } from "./rules";
-import type { RoundInfo } from "./round";
+import type { RoundInformation } from "./round";
 import type { Scene } from "./scene";
 import type { SessionState, Target } from "./state";
-import { fill, kindName, shownKind, slipText, tagOf } from "./text";
-import type { Labels, Spec } from "./types";
+import { tagOf } from "./text";
+import { fill } from "./text-fill";
+import { kindName, shownKind } from "./slip-text";
+import type { Labels, Specification } from "./types";
+import type { StoneView } from "./stones";
+import type { TerraceView } from "./terraces";
+import { createSlipView } from "./slip-view";
+
+interface WhenWithStoneInput {
+  stone: string;
+}
+
+interface WhenWithTerraceInput {
+  terrace: number;
+}
+
+type InformationFunction = () => RoundInformation;
 
 /**
  * Keeps the hill in step with the session state: where every stone rests,
@@ -16,73 +30,80 @@ import type { Labels, Spec } from "./types";
  * landing rings (hint levels), the lontar and basket slips, the elder's sign
  * and the hover marker.
  */
-export function createView(spec: Spec, labels: Labels, scene: Scene, info: () => RoundInfo) {
-  const { hints } = spec;
-  const homeOf = ({ spec }: RoundInfo, state: SessionState, id: string): THREE.Vector3 => {
+export function createView(
+  specification: Specification,
+  labels: Labels,
+  scene: Scene,
+  information: InformationFunction
+) {
+  const { hints } = specification;
+  const homeOf = ({ specification }: RoundInformation, state: SessionState, id: string): THREE.Vector3 => {
     const { grid } = scene;
-    const k = state.placed[id];
-    if (k !== undefined) return new THREE.Vector3(slotX(grid, state.slots[id] ?? 0, spec.width), standY(grid, k), terraceZ(grid, k));
-    const spot = yardSpot(grid, findIndex(spec.stones, { id }), spec.stones.length);
+    const terrace = state.placed[id];
+    if (terrace !== undefined)
+      return new THREE.Vector3(
+        slotX(grid, state.slots[id] ?? 0, specification.width),
+        standY(grid, terrace),
+        terraceZ(grid, terrace)
+      );
+    const spot = yardSpot(grid, findIndex(specification.stones, { id }), specification.stones.length);
     return new THREE.Vector3(spot.x, 0.06, spot.z);
   };
 
-  const syncStones = (round: RoundInfo, state: SessionState) => {
+  const synchronizeStones = (round: RoundInformation, state: SessionState) => {
     const held = state.isDone ? null : state.held;
-    scene.layer.stones.forEach(({ home, setHeld, setTag }, id) => {
+    const synchronizeStone = ({ home, setHeld, setTag }: StoneView, id: string) => {
       home.copy(homeOf(round, state, id));
       setHeld(held === id);
       const tagged = hints && held && id !== held && state.placed[id] !== undefined;
       setTag(tagged && held ? tagOf(labels, need(round.order, id, held)) : null);
-    });
+    };
+    scene.layer.stones.forEach(synchronizeStone);
   };
 
   /** Hint levels: a ring on the next free slot of every terrace that accepts the stone in hand. */
-  const syncRings = (round: RoundInfo, state: SessionState) => {
-    const { order, spec } = round;
+  const synchronizeRings = (round: RoundInformation, state: SessionState) => {
+    const { order, specification } = round;
     const { held } = state;
     const others = omit(state.placed, held ?? "");
-    const open = held && hints && state.phase === "build" && !state.isDone ? openTerraces(order, held, others, spec.terraces, spec.width) : [];
-    scene.layer.terraces.forEach(({ setRing, k }) => setRing(includes(open, k) ? freeSlot(others, state.slots, k, spec.width) : null));
+    const open =
+      held && hints && state.phase === "build" && !state.isDone
+        ? openTerraces(order, held, others, specification.terraces, specification.width)
+        : [];
+    const setRingTerrace = ({ setRing, terrace }: TerraceView) =>
+      setRing(includes(open, terrace) ? freeSlot(others, state.slots, terrace, specification.width) : null);
+    scene.layer.terraces.forEach(setRingTerrace);
+  };
+  const { waiting, synchronizeSlips } = createSlipView({ labels, scene });
+
+  const where = (state: SessionState, target: Target): THREE.Vector3 | null => {
+    const whenWithStone = ({ stone }: WhenWithStoneInput) =>
+      scene.layer.stones
+        .get(stone)
+        ?.group.position.clone()
+        .setY(state.placed[stone] ? standY(scene.grid, state.placed[stone]) : 0.06) ?? null;
+    const whenWithTerrace = ({ terrace }: WhenWithTerraceInput) =>
+      scene.layer.terraces[terrace - 1]?.anchor.clone() ?? null;
+    const whenGong = () => scene.gong.group.position.clone();
+    const whenElder = () => scene.elder.group.position.clone();
+    return match(target)
+      .with({ stone: P.string }, whenWithStone)
+      .with({ terrace: P.number }, whenWithTerrace)
+      .with({ action: "gong" }, whenGong)
+      .with({ elder: true }, whenElder)
+      .otherwise(constant(null));
   };
 
-  /** Basket slips still waiting to be carved (close rounds). */
-  const waiting = (round: RoundInfo, state: SessionState) => reject(range(round.basket.length), (index) => includes(state.added, index));
-
-  const syncSlips = (round: RoundInfo, state: SessionState) => {
-    const { slips, spec } = round;
-    const lontar = map(slips, (slip, index): SlipItem => {
-      const isBurned = includes(state.burned, index);
-      const text = slipText(round, labels, slip, state.phase);
-      const style = match({ isLaw: slip.kind === "law", isBurned })
-        .with({ isLaw: true }, () => "law" as const)
-        .with({ isBurned: true }, () => "burned" as const)
-        .otherwise(() => "plain" as const);
-      return { text: isBurned ? `✕ ${text}` : text, style, pick: { slip: index } };
-    });
-    const carved = map(state.added, (index): SlipItem => ({ text: slipText(round, labels, round.basket[index], state.phase), style: "carved", pick: { basket: index } }));
-    scene.lontar.setSlips([...lontar, ...carved]);
-    const isOpen = spec.ledger === "close" && (state.phase === "build" || state.phase === "close");
-    scene.basket.setSlips(isOpen ? map(waiting(round, state), (index): SlipItem => ({ text: slipText(round, labels, round.basket[index], state.phase), style: "plain", pick: { basket: index } })) : []);
-  };
-
-  const where = (state: SessionState, target: Target): THREE.Vector3 | null =>
-    match(target)
-      .with({ stone: P.string }, ({ stone }) => scene.layer.stones.get(stone)?.group.position.clone().setY(state.placed[stone] ? standY(scene.grid, state.placed[stone]) : 0.06) ?? null)
-      .with({ terrace: P.number }, ({ terrace }) => scene.layer.terraces[terrace - 1]?.anchor.clone() ?? null)
-      .with({ action: "gong" }, () => scene.gong.group.position.clone())
-      .with({ elder: true }, () => scene.elder.group.position.clone())
-      .otherwise(() => null);
-
-  const syncHover = (round: RoundInfo, state: SessionState) => {
+  const synchronizeHover = (round: RoundInformation, state: SessionState) => {
     const { hover } = state;
     const at = hover && !state.isDone ? where(state, hover) : null;
     scene.hover.visible = !!at;
     if (at) scene.hover.position.set(at.x, at.y + 0.03, at.z);
     scene.hover.scale.setScalar(
       match(hover ?? {})
-        .with({ terrace: P.number }, () => 1.5)
-        .with({ action: "gong" }, { elder: true }, () => 1.6)
-        .otherwise(() => 1.1)
+        .with({ terrace: P.number }, constant(1.5))
+        .with({ action: "gong" }, { elder: true }, constant(1.6))
+        .otherwise(constant(1.1))
     );
     const carvedAt = hover?.basket !== undefined ? indexOf(state.added, hover.basket) : -1;
     scene.lontar.highlight(hover?.slip ?? (carvedAt >= 0 ? round.slips.length + carvedAt : null));
@@ -90,16 +111,21 @@ export function createView(spec: Spec, labels: Labels, scene: Scene, info: () =>
     scene.basket.highlight(waitAt >= 0 ? waitAt : null);
   };
 
-  const sync = (state: SessionState) => {
-    const round = info();
-    syncStones(round, state);
-    syncRings(round, state);
-    syncSlips(round, state);
-    syncHover(round, state);
-    scene.elder.setSign(fill(labels.elderSign, { elder: round.spec.elder, kind: kindName(labels, shownKind(round, state.phase)) }));
+  const synchronize = (state: SessionState) => {
+    const round = information();
+    synchronizeStones(round, state);
+    synchronizeRings(round, state);
+    synchronizeSlips(round, state);
+    synchronizeHover(round, state);
+    scene.elder.setSign(
+      fill(labels.elderSign, {
+        elder: round.specification.elder,
+        kind: kindName(labels, shownKind(round, state.phase)),
+      })
+    );
   };
 
-  return { sync };
+  return { synchronize };
 }
 
 export type View = ReturnType<typeof createView>;

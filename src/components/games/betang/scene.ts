@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { IsoStage } from "../engine";
+import type { IsometricStage } from "../engine";
 import { buildBody } from "./body";
 import { makeBoard } from "./board";
 import { createDoors } from "./house";
@@ -15,7 +15,7 @@ import { createLabelCache } from "./sprites";
  * board. `scrollTo` slides the row (and the stair with door 0) so that
  * the given door stands behind Tingang.
  */
-export function buildScene(stage: IsoStage, plan: Plan) {
+export function buildScene(stage: IsometricStage, plan: Plan) {
   const { palette, root } = stage;
   const site = new THREE.Group();
   site.rotation.y = SITE_TURN;
@@ -33,7 +33,7 @@ export function buildScene(stage: IsoStage, plan: Plan) {
   };
 
   /** World position of a door (for bursts and floating words). */
-  const doorWorld = (door: number) => site.localToWorld(doors.doorPos(door));
+  const doorWorld = (door: number) => site.localToWorld(doors.doorPosition(door));
 
   const tick = (deltaSeconds: number, elapsed: number) => {
     scenery.tick(deltaSeconds, elapsed);

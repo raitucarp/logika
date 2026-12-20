@@ -1,40 +1,40 @@
-import type { CauFrac } from "./cauchy-lab";
+import type { CauchyFraction } from "./cauchy-lab";
 
 /**
  * How the set S is given: `squareBelow` S = {x ∈ ℚ : x < 0 or x² < k}, `below` S = {x ∈ ℚ : x < r},
  * `atMost` S = {x ∈ ℚ : x ≤ r} (k or r is the set's `value`).
  */
-export type CauSetKind = "squareBelow" | "below" | "atMost";
+export type CauchySetKind = "squareBelow" | "below" | "atMost";
 
 /** A bounded set offered on a chip, with the two start values p (an upper bound) and q (below some member). */
-export interface CauSasandoSet {
+export interface CauchySasandoSet {
   id: string;
   label: string;
-  kind: CauSetKind;
-  value: CauFrac;
-  top: CauFrac;
-  bottom: CauFrac;
+  kind: CauchySetKind;
+  value: CauchyFraction;
+  top: CauchyFraction;
+  bottom: CauchyFraction;
   /** KaTeX of the set (inline), shown in a box. */
   setTex: string;
   /** Plain tag of the least upper bound on the stage, e.g. `√2`. */
-  lubTag: string;
+  leastUpperBoundTag: string;
   note: string;
 }
 
 /** Short plain tags on the 3D stage (no `$…$`); slots `{{n}}`, `{{sub}}` (n as a subscript), `{{v}}`. */
-export interface CauSasandoTags {
-  f: string;
-  g: string;
-  a: string;
-  lub: string;
+export interface CauchySasandoTags {
+  upper: string;
+  lower: string;
+  midpoint: string;
+  leastUpperBound: string;
 }
 
 /** What a click on each part says (inline `$…$`); slots `{{n}}`, `{{f}}`, `{{g}}`, `{{a}}`, `{{gap}}`, `{{turns}}`. */
-export interface CauSasandoPicks {
-  f: string;
-  g: string;
-  a: string;
-  lub: string;
+export interface CauchySasandoPicks {
+  upper: string;
+  lower: string;
+  midpoint: string;
+  leastUpperBound: string;
   sasando: string;
   peg: string;
 }
@@ -45,13 +45,13 @@ export interface CauSasandoPicks {
  * of S is ≥ a_n, else g(n). The bamboo scale beside the sasando zooms in two times at every step.
  * Slots of the lines: `{{n}}`, `{{f}}`, `{{g}}`, `{{a}}`, `{{gap}}`, `{{next}}` (n + 1).
  */
-export interface CauSasandoConfig {
+export interface CauchySasandoConfiguration {
   eyebrow: string;
   title: string;
   hint: string;
   stageHint: string;
   setsLabel: string;
-  sets: CauSasandoSet[];
+  sets: CauchySasandoSet[];
   /** Most steps the peg may take. */
   maxSteps: number;
   stepLabel: string;
@@ -59,12 +59,12 @@ export interface CauSasandoConfig {
   resetLabel: string;
   playLabel: string;
   pauseLabel: string;
-  tags: CauSasandoTags;
-  picks: CauSasandoPicks;
-  legendF: string;
-  legendG: string;
-  legendA: string;
-  legendLub: string;
+  tags: CauchySasandoTags;
+  picks: CauchySasandoPicks;
+  legendUpper: string;
+  legendLower: string;
+  legendMidpoint: string;
+  legendLeastUpperBound: string;
   /** Before the first step. */
   idleLine: string;
   /** a_n passed the upper test: every member of S is ≤ a_n, so f comes down. */
@@ -78,10 +78,10 @@ export interface CauSasandoConfig {
   /** The steps are all used. */
   endLine: string;
   tableTitle: string;
-  headN: string;
-  headG: string;
-  headA: string;
-  headF: string;
+  headStep: string;
+  headLower: string;
+  headMidpoint: string;
+  headUpper: string;
   headGap: string;
   headMove: string;
   moveUpper: string;

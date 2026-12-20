@@ -1,75 +1,99 @@
 import { filter } from "lodash-es";
 import { match } from "ts-pattern";
-import { posOf } from "./plan";
+import { positionOf } from "./plan";
 import { statusOf } from "./play";
-import { bushes, lineOf, railed, same } from "./rules";
+import { bushes, lineOf, railed } from "./rules";
+import { same } from "./rules-arithmetic";
 import type { Scene } from "./scene";
 import type { SessionState } from "./state";
 import type { HoverTone } from "./tags";
 import { fill, pairText } from "./text";
-import type { Labels, Pair, Spec } from "./types";
+import type { Labels, Pair, Specification } from "./types";
 
 /**
  * Keeps the garden in step with the session state: picked bushes, laid
  * rails, the sight line and rings of the aimed point with its tag, the hover
  * ring, and the bound lines of a range order with their names.
  */
-export function createView(spec: Spec, labels: Labels, scene: Scene) {
+export function createView(specification: Specification, labels: Labels, scene: Scene) {
   const { lines, tags, garden } = scene;
-  const { hoverOld, hoverNew, hoverYoung, hoverPicked, hoverBlocked, hoverRock, hoverRavine, hoverFactory, boundLo, boundHi } = labels;
-  const points = bushes(spec);
+  const {
+    hoverOld,
+    hoverNew,
+    hoverYoung,
+    hoverPicked,
+    hoverBlocked,
+    hoverRock,
+    hoverRavine,
+    hoverFactory,
+    boundLow,
+    boundHigh,
+  } = labels;
+  const points = bushes(specification);
 
   const hoverText = (state: SessionState, pair: Pair): { text: string; tone: HoverTone } => {
-    const t = (template: string) => fill(template, { p: pairText(labels, pair) });
-    return match(statusOf(spec, state, pair))
-      .with("open", () => (railed(state.rails, pair) ? { text: t(hoverOld), tone: "old" as const } : { text: t(hoverNew), tone: "new" as const }))
-      .with("young", () => ({ text: t(hoverYoung), tone: "no" as const }))
-      .with("picked", () => ({ text: t(hoverPicked), tone: "no" as const }))
-      .with("blocked", () => ({ text: t(hoverBlocked), tone: "no" as const }))
-      .with("rock", () => ({ text: t(hoverRock), tone: "no" as const }))
-      .with("ravine", () => ({ text: t(hoverRavine), tone: "no" as const }))
-      .with("factory", "outside", () => ({ text: t(hoverFactory), tone: "no" as const }))
+    const describe = (template: string) => fill(template, { p: pairText(labels, pair) });
+    const whenOpen = () =>
+      railed(state.rails, pair)
+        ? { text: describe(hoverOld), tone: "old" as const }
+        : { text: describe(hoverNew), tone: "new" as const };
+    const whenYoung = () => ({ text: describe(hoverYoung), tone: "no" as const });
+    const whenPicked = () => ({ text: describe(hoverPicked), tone: "no" as const });
+    const whenBlocked = () => ({ text: describe(hoverBlocked), tone: "no" as const });
+    const whenRock = () => ({ text: describe(hoverRock), tone: "no" as const });
+    const whenRavine = () => ({ text: describe(hoverRavine), tone: "no" as const });
+    const whenFactoryOrOutside = () => ({ text: describe(hoverFactory), tone: "no" as const });
+    return match(statusOf(specification, state, pair))
+      .with("open", whenOpen)
+      .with("young", whenYoung)
+      .with("picked", whenPicked)
+      .with("blocked", whenBlocked)
+      .with("rock", whenRock)
+      .with("ravine", whenRavine)
+      .with("factory", "outside", whenFactoryOrOutside)
       .exhaustive();
   };
 
-  const syncAim = (state: SessionState) => {
+  const synchronizeAim = (state: SessionState) => {
     const pair = state.isDone ? null : state.aim;
-    const status = pair ? statusOf(spec, state, pair) : "outside";
+    const status = pair ? statusOf(specification, state, pair) : "outside";
     const isOnSlope = !!pair && pair[1] !== 0 && status !== "rock" && status !== "outside";
     const line = isOnSlope && pair ? lineOf(pair) : null;
-    lines.aim(line, line ? filter(points, (candidatePair) => same(candidatePair, line)) : []);
+    const isPointOnLine = (candidatePair: Pair) => line !== null && same(candidatePair, line);
+    lines.aim(line, filter(points, isPointOnLine));
     scene.hover.visible = !!pair && status !== "outside";
-    if (pair) scene.hover.position.set(posOf(pair).x, 0.04, posOf(pair).z);
+    if (pair) scene.hover.position.set(positionOf(pair).x, 0.04, positionOf(pair).z);
     const tag = pair && status !== "outside" ? hoverText(state, pair) : null;
-    tags.showHover(pair && tag ? posOf(pair) : null, tag?.text ?? "", tag?.tone ?? "no");
+    tags.showHover(pair && tag ? positionOf(pair) : null, tag?.text ?? "", tag?.tone ?? "no");
   };
 
-  const syncBounds = (state: SessionState) => {
-    const order = spec.orders[state.order];
-    const b = order && order.kind === "antara" && !state.isDone ? { lo: lineOf(order.lo), hi: lineOf(order.hi) } : null;
-    lines.bounds(b);
+  const synchronizeBounds = (state: SessionState) => {
+    const order = specification.orders[state.order];
+    const boundLines =
+      order && order.kind === "antara" && !state.isDone ? { low: lineOf(order.low), high: lineOf(order.high) } : null;
+    lines.bounds(boundLines);
     tags.showBounds(
-      b && order.kind === "antara"
+      boundLines && order.kind === "antara"
         ? {
-            lo: lines.tagAt(b.lo, 0.5),
-            hi: lines.tagAt(b.hi, 0.9),
-            loText: fill(boundLo, { p: pairText(labels, order.lo) }),
-            hiText: fill(boundHi, { p: pairText(labels, order.hi) }),
+            low: lines.tagAt(boundLines.low, 0.5),
+            high: lines.tagAt(boundLines.high, 0.9),
+            lowText: fill(boundLow, { p: pairText(labels, order.low) }),
+            highText: fill(boundHigh, { p: pairText(labels, order.high) }),
           }
         : null
     );
   };
 
-  const sync = (state: SessionState) => {
+  const synchronize = (state: SessionState) => {
     scene.rails.setRails(state.rails);
-    syncAim(state);
-    syncBounds(state);
+    synchronizeAim(state);
+    synchronizeBounds(state);
   };
 
   /** Every frame: the bushes (picked ones as stumps, ripe tips swaying). */
   const tick = ({ picked }: SessionState, elapsed: number) => garden.looks(garden.lookOf(picked), elapsed);
 
-  return { sync, tick };
+  return { synchronize, tick };
 }
 
 export type View = ReturnType<typeof createView>;

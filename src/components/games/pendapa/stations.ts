@@ -24,12 +24,13 @@ function rejectBasket(palette: GamePalette) {
   const wall = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.42, 18, 1, true), weave));
   wall.position.y = 0.21;
   const cross = makeRisoMaterial({ color: palette.soga, halftone: 0.2 });
-  const bars = [Math.PI / 4, -Math.PI / 4].map((r) => {
+  const createBar = (angle: number) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.05, 0.08), cross);
     mesh.position.y = 0.44;
-    mesh.rotation.y = r;
+    mesh.rotation.y = angle;
     return mesh;
-  });
+  };
+  const bars = [Math.PI / 4, -Math.PI / 4].map(createBar);
   return [wall, ...bars];
 }
 
@@ -45,11 +46,12 @@ function acceptCloth(palette: GamePalette) {
 function bench(palette: GamePalette) {
   const top = makeBlock(1.3, 0.1, 0.5, { color: "#9c6b3f", halftone: 0.4 }, 0.05);
   top.position.y = 0.32;
-  const legs = [-0.5, 0.5].map((x) => {
+  const createLeg = (x: number) => {
     const block = makeBlock(0.12, 0.32, 0.4, { color: palette.ink, halftone: 0.3 }, 0.03);
     block.position.x = x;
     return block;
-  });
+  };
+  const legs = [-0.5, 0.5].map(createLeg);
   const group = new THREE.Group();
   group.rotation.y = FACE;
   group.add(top, ...legs);
@@ -63,12 +65,12 @@ export function makeStation(id: FloorStation, labels: Labels, palette: GamePalet
   const { tolakSign, terimaSign, benchSign } = labels;
   const group = pickable(new THREE.Group(), { station: id });
   const look = {
-    tolak: { parts: rejectBasket, text: tolakSign, bg: soga },
-    terima: { parts: acceptCloth, text: terimaSign, bg: sage },
-    both: { parts: bench, text: benchSign, bg: nila },
+    tolak: { parts: rejectBasket, text: tolakSign, background: soga },
+    terima: { parts: acceptCloth, text: terimaSign, background: sage },
+    both: { parts: bench, text: benchSign, background: nila },
   }[id];
   const parts = look.parts(palette);
-  const sign = signSprite(look.text, palette, look.bg, paper, TEXT.sign);
+  const sign = signSprite(look.text, palette, look.background, paper, TEXT.sign);
   sign.position.y = 1.0;
   group.add(...parts, hitBox(1.3, 1.0, 1.3), sign);
   return group;

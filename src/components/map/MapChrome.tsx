@@ -12,10 +12,10 @@ import type { IconType } from "react-icons";
 import { BUTTON_TYPE, ICON_SIZES, IS_HIDDEN_FROM_READERS, KEEPS_MAP_STILL } from "@/components/ui/attributes";
 import pagesCopy from "@/data/copy/pages.json";
 import type { CameraApi } from "./useMapCamera";
-import { mapChrome as s } from "./MapChrome.styles";
+import { mapChrome as mapChromeStyles } from "./MapChrome.styles";
 
 const { peta } = pagesCopy;
-const m = peta.map;
+const map = peta.map;
 /** One zoom button press changes the scale by this factor. */
 const ZOOM_STEP = 1.5;
 
@@ -30,12 +30,13 @@ const readServerCanFullscreen = () => false;
 function useFrameFullscreen(frame: FrameRef) {
   const canFullscreen = useSyncExternalStore(subscribeNever, readCanFullscreen, readServerCanFullscreen);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const watchFullscreen = () => {
+    const synchronizeFullscreen = () => setIsFullscreen(document.fullscreenElement === frame.current);
+    document.addEventListener("fullscreenchange", synchronizeFullscreen);
+    return () => document.removeEventListener("fullscreenchange", synchronizeFullscreen);
+  };
 
-  useEffect(() => {
-    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === frame.current);
-    document.addEventListener("fullscreenchange", syncFullscreen);
-    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
-  }, [frame]);
+  useEffect(watchFullscreen, [frame]);
 
   const toggleFullscreen = () =>
     document.fullscreenElement ? document.exitFullscreen() : frame.current?.requestFullscreen();
@@ -50,16 +51,20 @@ interface ControlButtonProps {
 }
 
 const ControlButton = ({ label, Icon, iconClassName = ICON_SIZES.md, onPress }: ControlButtonProps) => (
-  <button type={BUTTON_TYPE} className={s.control()} onClick={onPress} aria-label={label}>
+  <button type={BUTTON_TYPE} className={mapChromeStyles.control()} onClick={onPress} aria-label={label}>
     <Icon className={iconClassName} />
   </button>
 );
 
+interface FullscreenButtonProps {
+  readonly frame: FrameRef;
+}
+
 /** The fullscreen button, where the browser allows it: enter or leave, by the current state. */
-function FullscreenButton({ frame }: { readonly frame: FrameRef }) {
+function FullscreenButton({ frame }: FullscreenButtonProps) {
   const { canFullscreen, isFullscreen, toggleFullscreen } = useFrameFullscreen(frame);
   if (!canFullscreen) return null;
-  const fullscreenAria = isFullscreen ? m.exitFullscreenAria : m.fullscreenAria;
+  const fullscreenAria = isFullscreen ? map.exitFullscreenAria : map.fullscreenAria;
   const FullscreenIcon = isFullscreen ? PiArrowsInSimpleBold : PiArrowsOutSimpleBold;
   return <ControlButton label={fullscreenAria} Icon={FullscreenIcon} onPress={toggleFullscreen} />;
 }
@@ -70,11 +75,11 @@ interface MapChromeProps {
 }
 
 const MapCartouche = () => (
-  <header className={s.cartouche()}>
-    <span className={s.eyebrow()}>{peta.eyebrow}</span>
-    <h1 className={s.title()}>{peta.heading}</h1>
-    <div className={s.rule()} />
-    <p className={s.lead()}>{peta.lead}</p>
+  <header className={mapChromeStyles.cartouche()}>
+    <span className={mapChromeStyles.eyebrow()}>{peta.eyebrow}</span>
+    <h1 className={mapChromeStyles.title()}>{peta.heading}</h1>
+    <div className={mapChromeStyles.rule()} />
+    <p className={mapChromeStyles.lead()}>{peta.lead}</p>
   </header>
 );
 
@@ -85,10 +90,10 @@ function MapControls({ api, frame }: MapChromeProps) {
   const resetView = () => api.reset();
 
   return (
-    <div className={s.controls()} {...KEEPS_MAP_STILL}>
-      <ControlButton label={m.zoomInAria} Icon={PiPlusBold} onPress={zoomIn} />
-      <ControlButton label={m.zoomOutAria} Icon={PiMinusBold} onPress={zoomOut} />
-      <ControlButton label={m.resetAria} Icon={PiCompassRoseDuotone} iconClassName={ICON_SIZES.lg} onPress={resetView} />
+    <div className={mapChromeStyles.controls()} {...KEEPS_MAP_STILL}>
+      <ControlButton label={map.zoomInAria} Icon={PiPlusBold} onPress={zoomIn} />
+      <ControlButton label={map.zoomOutAria} Icon={PiMinusBold} onPress={zoomOut} />
+      <ControlButton label={map.resetAria} Icon={PiCompassRoseDuotone} iconClassName={ICON_SIZES.lg} onPress={resetView} />
       <FullscreenButton frame={frame} />
     </div>
   );
@@ -100,21 +105,20 @@ interface LegendRowProps {
 }
 
 const LegendRow = ({ label, markClassName }: LegendRowProps) => (
-  <span className={s.legendRow()}>
+  <span className={mapChromeStyles.legendRow()}>
     <span className={markClassName} /> {label}
   </span>
 );
 
 const MapLegend = () => (
-  <div className={s.legend()} aria-hidden={IS_HIDDEN_FROM_READERS}>
-    <LegendRow label={m.legendLive} markClassName={s.legendLive()} />
-    <LegendRow label={m.legendLocked} markClassName={s.legendLocked()} />
-    <LegendRow label={m.legendRoute} markClassName={s.legendRoute()} />
+  <div className={mapChromeStyles.legend()} aria-hidden={IS_HIDDEN_FROM_READERS}>
+    <LegendRow label={map.legendLive} markClassName={mapChromeStyles.legendLive()} />
+    <LegendRow label={map.legendLocked} markClassName={mapChromeStyles.legendLocked()} />
+    <LegendRow label={map.legendRoute} markClassName={mapChromeStyles.legendRoute()} />
   </div>
 );
 
-/** Title cartouche, zoom and fullscreen controls, and the legend: everything printed over the map. */
-export const MapChrome = memo(function MapChrome({ api, frame }: MapChromeProps) {
+const MapChromeForMapChrome = function ({ api, frame }: MapChromeProps) {
   return (
     <>
       <MapCartouche />
@@ -122,4 +126,7 @@ export const MapChrome = memo(function MapChrome({ api, frame }: MapChromeProps)
       <MapLegend />
     </>
   );
-});
+};
+
+/** Title cartouche, zoom and fullscreen controls, and the legend: everything printed over the map. */
+export const MapChrome = memo(MapChromeForMapChrome);

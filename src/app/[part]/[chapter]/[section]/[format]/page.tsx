@@ -12,9 +12,10 @@ import {
   getSectionBySlugs,
 } from "@/data/catalog";
 import { getTopicContentBySlug } from "@/data/topics";
-import { JsonLd } from "@/components/seo/JsonLd";
+import { JsonLinkedData } from "@/components/seo/JsonLinkedData";
 import { formatSeo } from "@/lib/seo/route-seo";
 import { FormatBar } from "./format-bar";
+import type { FormatDefinition, SectionNode } from "@/data/catalog/types";
 
 const MAIN_CLASS_NAME = "flex-1";
 
@@ -22,10 +23,13 @@ interface FormatRouteProps {
   readonly params: Promise<{ part: string; chapter: string; section: string; format: string }>;
 }
 
+const listSectionFormats = ({ partSlug: part, chapterSlug: chapter, slug: section }: SectionNode) => {
+  const createFormatParameters = ({ slug: format }: FormatDefinition) => ({ part, chapter, section, format });
+  return FORMAT_SEQUENCE.map(createFormatParameters);
+};
+
 export function generateStaticParams() {
-  return flatMap(getLiveSections(), ({ partSlug: part, chapterSlug: chapter, slug: section }) =>
-    FORMAT_SEQUENCE.map(({ slug: format }) => ({ part, chapter, section, format }))
-  );
+  return flatMap(getLiveSections(), listSectionFormats);
 }
 
 export async function generateMetadata({ params }: FormatRouteProps): Promise<Metadata> {
@@ -41,21 +45,21 @@ export async function generateMetadata({ params }: FormatRouteProps): Promise<Me
 export default async function FormatPage({ params }: FormatRouteProps) {
   const { part: partSlug, chapter: chapterSlug, section: sectionSlug, format: formatSlug } = await params;
   const found = getSectionBySlugs(partSlug, chapterSlug, sectionSlug);
-  const fmt = getFormatBySlug(formatSlug);
+  const format = getFormatBySlug(formatSlug);
   const topic = getTopicContentBySlug(sectionSlug);
-  if (!found || !fmt || !topic) notFound();
+  if (!found || !format || !topic) notFound();
 
   const { part, chapter, section } = found;
-  const { jsonLd } = formatSeo(part, section, fmt, topic);
-  const backdropClassName = `format-bg-${fmt.slug}`;
+  const { jsonLinkedData } = formatSeo(part, section, format, topic);
+  const backdropClassName = `format-bg-${format.slug}`;
 
   return (
     <PageFrame currentSectionId={section.id} className={backdropClassName}>
-      <JsonLd data={jsonLd} />
-      <FormatBar part={part} chapter={chapter} section={section} format={fmt} />
+      <JsonLinkedData data={jsonLinkedData} />
+      <FormatBar part={part} chapter={chapter} section={section} format={format} />
       <main className={MAIN_CLASS_NAME}>
-        <FormatRenderer slug={fmt.slug} topic={topic} />
-        <ConceptFootnote section={section} formatSlug={fmt.slug} concepts={topic.concepts} />
+        <FormatRenderer slug={format.slug} topic={topic} />
+        <ConceptFootnote section={section} formatSlug={format.slug} concepts={topic.concepts} />
       </main>
     </PageFrame>
   );

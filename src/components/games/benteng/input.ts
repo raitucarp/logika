@@ -1,23 +1,26 @@
 import * as THREE from "three";
-import { find, minBy, range } from "lodash-es";
+import { constant, find, minBy, range } from "lodash-es";
 import { match, P } from "ts-pattern";
 import { makeMarker, makePulseMaterial, shake } from "../engine";
-import type { GameEvent, IsoStage, StagePointer } from "../engine/types";
+import type { GameEvent, IsometricStage, StagePointer, ToastTone } from "../engine/types";
 import { RANGE } from "./combat";
 import type { UiState } from "./hud";
-import { type Shop, towerName } from "./shop";
-import { callWave } from "./sim";
+import { towerName } from "./tower-name";
+import { type Shop } from "./shop-types";
+import { callWave } from "./simulation";
 import { build, refundOf, sell } from "./trade";
-import type { SimState } from "./sim-types";
+import type { SimulationState } from "./simulation-types";
 import type { TowersView } from "./towers-view";
 import { fill } from "./rules";
 import type { Labels } from "./types";
+import { PAD_REACH, readGroup, SELL_WINDOW } from "./input-helpers";
+import type { PadTarget, ShopTarget, TowerTarget } from "./input-types";
 
 /** Pointer and keyboard: choose on the pier, build on pads, double-click a tower to sell. */
 
-export interface InputDeps {
-  readonly stage: IsoStage;
-  readonly state: SimState;
+export interface InputDependencies {
+  readonly stage: IsometricStage;
+  readonly state: SimulationState;
   readonly ui: UiState;
   readonly shop: Shop;
   readonly pads: THREE.Object3D[];
@@ -27,54 +30,57 @@ export interface InputDeps {
   readonly changed: () => void;
 }
 
-const SELL_WINDOW = 2.5;
-/** Touch slack: a tap this close (in tiles) to a pad counts as a tap on it. */
-const PAD_REACH = 0.75;
-
-export function createInput(deps: InputDeps) {
-  const { stage, state, ui, shop, labels, emit, changed, pads } = deps;
-  const toast = (text: string, tone: "good" | "bad" | "info") => emit({ type: "toast", text, tone });
+export function createInput(dependencies: InputDependencies) {
+  const { stage, state, ui, shop, labels, emit, changed, pads } = dependencies;
+  const toast = (text: string, tone: ToastTone) => emit({ type: "toast", text, tone });
   const hover = makeMarker(stage.palette.gold, 0.5);
   const ring = new THREE.Mesh(new THREE.RingGeometry(RANGE - 0.05, RANGE, 64), makePulseMaterial(stage.palette.nila));
   ring.rotation.x = -Math.PI / 2;
   stage.root.add(hover, ring);
   hover.visible = ring.visible = false;
   const sellArm = { pad: -1, at: -10 };
-  const count = state.spec.towers.length;
+  const count = state.specification.towers.length;
 
   const choose = (index: number | null) => {
     ui.pick = index;
     shop.select(index);
     changed();
     if (index === null) return;
-    const spec = state.spec.towers[index];
-    toast(fill(labels.toastPick, { name: towerName(spec, labels), cost: spec.cost }), "info");
+    const specification = state.specification.towers[index];
+    toast(fill(labels.toastPick, { name: towerName(specification, labels), cost: specification.cost }), "info");
   };
 
-  const targets = () => [...pads, ...shop.items.map(({ group }) => group), ...deps.towers.targets()];
+  const targets = () => [...pads, ...shop.items.map(readGroup), ...dependencies.towers.targets()];
   const pickAt = ({ clientX, clientY }: StagePointer) => stage.pick(clientX, clientY, targets())?.userData ?? null;
   /** The pad (or the tower on it) nearest to a tap that missed every model, within reach. */
   const nearPad = ({ clientX, clientY }: StagePointer) => {
     const point = stage.pickGround(clientX, clientY);
-    const gap = (index: number) => (point ? Math.hypot(state.spec.pads[index][0] - point.x, state.spec.pads[index][1] - point.z) : Infinity);
-    const pad = minBy(range(state.spec.pads.length).filter((index) => gap(index) <= PAD_REACH), gap);
+    const gap = (index: number) =>
+      point
+        ? Math.hypot(state.specification.pads[index][0] - point.x, state.specification.pads[index][1] - point.z)
+        : Infinity;
+    const isGapBelowPadReach = (index: number) => gap(index) <= PAD_REACH;
+    const pad = minBy(range(state.specification.pads.length).filter(isGapBelowPadReach), gap);
     if (pad === undefined) return null;
     return find(state.towers, { pad }) ? { tower: pad } : { pad };
   };
 
   const onPad = (pad: number) => {
     if (ui.pick === null) return toast(fill(labels.toastNoPick, { n: count }), "info");
-    const spec = state.spec.towers[ui.pick];
+    const specification = state.specification.towers[ui.pick];
+    const whenBuilt = () => {
+      const tower = find(state.towers, { pad });
+      if (tower) dependencies.towers.add(tower);
+    };
+    const whenPoor = () => {
+      shake(stage, 0.06, 0.2);
+      toast(fill(labels.toastPoor, { name: towerName(specification, labels), cost: specification.cost }), "bad");
+    };
+    const whenOccupied = () => toast(labels.toastOccupied, "info");
     match(build(state, ui.pick, pad))
-      .with("built", () => {
-        const tower = find(state.towers, { pad });
-        if (tower) deps.towers.add(tower);
-      })
-      .with("poor", () => {
-        shake(stage, 0.06, 0.2);
-        toast(fill(labels.toastPoor, { name: towerName(spec, labels), cost: spec.cost }), "bad");
-      })
-      .with("occupied", () => toast(labels.toastOccupied, "info"))
+      .with("built", whenBuilt)
+      .with("poor", whenPoor)
+      .with("occupied", whenOccupied)
       .exhaustive();
     changed();
   };
@@ -82,11 +88,11 @@ export function createInput(deps: InputDeps) {
   const onTower = (pad: number) => {
     const tower = find(state.towers, { pad });
     if (!tower) return;
-    const name = towerName(tower.spec, labels);
+    const name = towerName(tower.specification, labels);
     const isArmed = sellArm.pad === pad && state.time - sellArm.at < SELL_WINDOW;
     Object.assign(sellArm, isArmed ? { pad: -1, at: -10 } : { pad, at: state.time });
-    if (!isArmed) return toast(fill(labels.toastSellAsk, { name, refund: refundOf(tower.spec.cost) }), "info");
-    deps.towers.remove(pad);
+    if (!isArmed) return toast(fill(labels.toastSellAsk, { name, refund: refundOf(tower.specification.cost) }), "info");
+    dependencies.towers.remove(pad);
     toast(fill(labels.toastSold, { name, refund: sell(state, pad) }), "good");
     changed();
   };
@@ -97,7 +103,7 @@ export function createInput(deps: InputDeps) {
     hover.visible = typeof pad === "number";
     ring.visible = hover.visible && (ui.pick !== null || typeof data?.tower === "number");
     if (typeof pad !== "number") return;
-    const [x, z] = state.spec.pads[pad];
+    const [x, z] = state.specification.pads[pad];
     hover.position.set(x, 0.12, z);
     ring.position.set(x, 0.1, z);
   };
@@ -107,21 +113,30 @@ export function createInput(deps: InputDeps) {
     if (kind === "move") return onMove(pointer);
     if (kind !== "down" || state.status !== "play") return;
     const data = pickAt(pointer) ?? nearPad(pointer);
+    const whenWithShop = ({ shop }: ShopTarget) => choose(shop === ui.pick ? null : shop);
+    const whenWithTower = ({ tower }: TowerTarget) => onTower(tower);
+    const whenWithPad = ({ pad }: PadTarget) => onPad(pad);
     match(data)
-      .with({ shop: P.number }, ({ shop }) => choose(shop === ui.pick ? null : shop))
-      .with({ tower: P.number }, ({ tower }) => onTower(tower))
-      .with({ pad: P.number }, ({ pad }) => onPad(pad))
-      .otherwise(() => undefined);
+      .with({ shop: P.number }, whenWithShop)
+      .with({ tower: P.number }, whenWithTower)
+      .with({ pad: P.number }, whenWithPad)
+      .otherwise(constant(undefined));
   };
 
   const onKey = (key: string): boolean => {
+    const isShopDigit = (pressedKey: string) => /^[1-9]$/.test(pressedKey) && Number(pressedKey) <= count;
+    const whenShopDigit = (digitKey: string) => () => choose(Number(digitKey) - 1);
+    const whenSpace = () => () => callWave(state);
+    const whenSpeedKey = () => () => Object.assign(ui, { isFast: !ui.isFast });
+    const whenPauseKey = () => () => Object.assign(ui, { isPaused: !ui.isPaused });
+    const whenEscape = () => () => choose(null);
     const action = match(key.toLowerCase())
-      .with(P.when((pressedKey) => /^[1-9]$/.test(pressedKey) && Number(pressedKey) <= count), (k) => () => choose(Number(k) - 1))
-      .with(" ", () => () => callWave(state))
-      .with("f", () => () => Object.assign(ui, { isFast: !ui.isFast }))
-      .with("p", () => () => Object.assign(ui, { isPaused: !ui.isPaused }))
-      .with("escape", () => () => choose(null))
-      .otherwise(() => null);
+      .with(P.when(isShopDigit), whenShopDigit)
+      .with(" ", whenSpace)
+      .with("f", whenSpeedKey)
+      .with("p", whenPauseKey)
+      .with("escape", whenEscape)
+      .otherwise(constant(null));
     action?.();
     changed();
     return action !== null;

@@ -20,7 +20,14 @@ const TOKEN = {
   tokenLabel: { textAnchor: "middle", fill: "#fff", fontSize: "17", fontWeight: "bold" },
 } as const;
 
-function Token({ x, y, label, fill }: { readonly x: number; readonly y: number; readonly label: string; readonly fill: string }) {
+interface TokenProps {
+  readonly x: number;
+  readonly y: number;
+  readonly label: string;
+  readonly fill: string;
+}
+
+function Token({ x, y, label, fill }: TokenProps) {
   const tokenLabelY = y + 6;
   return (
     <g>
@@ -44,6 +51,20 @@ const KURATOWSKI_BOXES_SVG = {
   firstToken: { y: 114, fill: CORAL },
 } as const;
 
+const renderSecondToken = (bigMember: string, index: number) => {
+  const secondTokenFill = index === 0 ? CORAL : TEAL;
+  const secondTokenX = 310 + index * 90;
+  return (
+    <Token
+      key={bigMember}
+      x={secondTokenX}
+      {...KURATOWSKI_BOXES_SVG.secondToken}
+      label={bigMember}
+      fill={secondTokenFill}
+    />
+  );
+};
+
 /**
  * Wiener–Kuratowski pair drawn as nested boxes: the outer box holds {a} and {a, b}.
  * The first coordinate sits in BOTH inner boxes; the second only in the larger one.
@@ -57,11 +78,7 @@ export function KuratowskiBoxesSvg({ first, second, outerLabel, firstLabel, seco
   const firstBoxWidth = isCollapsed ? 200 : 150;
   const firstLabelX = isCollapsed ? 260 : 115;
   const firstTokenX = isCollapsed ? 260 : 115;
-  const secondTokens = bigMembers.map((m, idx) => {
-    const secondTokenFill = idx === 0 ? CORAL : TEAL;
-    const secondTokenX = 310 + idx * 90;
-    return <Token key={m} x={secondTokenX} {...KURATOWSKI_BOXES_SVG.secondToken} label={m} fill={secondTokenFill} />;
-  });
+  const secondTokens = bigMembers.map(renderSecondToken);
   const secondBox = !isCollapsed ? (
     <g>
       <rect {...KURATOWSKI_BOXES_SVG.secondBox} />

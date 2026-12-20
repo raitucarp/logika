@@ -1,4 +1,4 @@
-import type { Dir, Slip } from "./types";
+import type { Direction, Slip } from "./types";
 
 /**
  * The arithmetic of slips, exactly as the integers are built from pairs of
@@ -19,21 +19,21 @@ export const sameSlip = (slip: Slip, otherSlip: Slip) => slip[0] === otherSlip[0
 
 export const addSlips = (slip: Slip, otherSlip: Slip): Slip => [slip[0] + otherSlip[0], slip[1] + otherSlip[1]];
 
-export const mulSlips = (slip: Slip, otherSlip: Slip): Slip => [slip[0] * otherSlip[0] + slip[1] * otherSlip[1], slip[0] * otherSlip[1] + slip[1] * otherSlip[0]];
+export const multiplySlips = (slip: Slip, otherSlip: Slip): Slip => [slip[0] * otherSlip[0] + slip[1] * otherSlip[1], slip[0] * otherSlip[1] + slip[1] * otherSlip[0]];
 
 /** [a, b] ≤ [c, d] iff a + d ≤ b + c. */
 export const atMost = (slip: Slip, otherSlip: Slip) => slip[0] + otherSlip[1] <= slip[1] + otherSlip[0];
 
 /** n ↦ n_ℤ = ⟨n, 0⟩. */
-export const embed = (n: number): Slip => [n, 0];
+export const embed = (naturalNumber: number): Slip => [naturalNumber, 0];
 
-export const step = (slip: Slip, direction: Dir): Slip => [slip[0] + direction[0], slip[1] + direction[1]];
+export const step = (slip: Slip, direction: Direction): Slip => [slip[0] + direction[0], slip[1] + direction[1]];
 
 /** A push along the diagonal adds (or takes) one crate on both sides: the class stays. */
-export const keepsClass = (direction: Dir) => direction[0] === direction[1];
+export const keepsClass = (direction: Direction) => direction[0] === direction[1];
 
 /** How far a push moves the class index (0 along the diagonal). */
-export const shiftOf = (direction: Dir) => direction[0] - direction[1];
+export const shiftOf = (direction: Direction) => direction[0] - direction[1];
 
 /** Both numbers are natural numbers (no slip can record a negative count). */
 export const natural = (slip: Slip) => slip[0] >= 0 && slip[1] >= 0;

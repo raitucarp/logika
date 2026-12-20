@@ -8,19 +8,21 @@ import { Head, LoopStalls, TwoWayBridge, OneWayGate } from "./seven-badges-parts
 const CHAIN_SHORTCUT = {
   knot: { r: "5", fill: washOf(INK.secondary, 30), stroke: INK.secondary, strokeWidth: "1.6" },
   steps: { d: "M26 58 L55 34 M65 34 L94 58", stroke: INK.secondary, strokeWidth: "2" },
-  firstHead: { d: "M50 35 L55 34 L54 39", color: INK.secondary },
-  secondHead: { d: "M89 57 L94 58 L93 53", color: INK.secondary },
+  firstHead: { path: "M50 35 L55 34 L54 39", color: INK.secondary },
+  secondHead: { path: "M89 57 L94 58 L93 53", color: INK.secondary },
   shortcut: { d: "M28 66 Q60 80 92 66", stroke: INK.gold, strokeWidth: "2.4" },
-  shortcutHead: { d: "M87 65 L92 66 L89 70", color: INK.gold },
+  shortcutHead: { path: "M87 65 L92 66 L89 70", color: INK.gold },
 } as const;
 
+const renderChainKnot = ([x, y]: number[]) => <circle key={x} cx={x} cy={y} {...CHAIN_SHORTCUT.knot} />;
+
 function ChainShortcut() {
-  const pts = [
+  const points = [
     [22, 62],
     [60, 30],
     [98, 62],
   ];
-  const chainKnots = map(pts, ([x, y]) => <circle key={x} cx={x} cy={y} {...CHAIN_SHORTCUT.knot} />);
+  const chainKnots = map(points, renderChainKnot);
   return (
     <>
       <path {...CHAIN_SHORTCUT.steps} />
@@ -38,8 +40,13 @@ const LANTERN_WEB = {
   lantern: { r: "6", fill: washOf(INK.gold, 40), stroke: INK.gold, strokeWidth: "1.6" },
 } as const;
 
+const renderLantern = ([x, y]: number[]) => {
+  const lanternKey = `${x}-${y}`;
+  return <circle key={lanternKey} cx={x} cy={y} {...LANTERN_WEB.lantern} />;
+};
+
 function LanternWeb() {
-  const pts = [
+  const points = [
     [32, 22],
     [88, 22],
     [88, 62],
@@ -53,17 +60,23 @@ function LanternWeb() {
     [0, 2],
     [1, 3],
   ];
-  const webLines = map(links, ([a, b]) => {
-    const lineStroke = a + b === 2 || a + b === 4 ? INK.gold : INK.secondary;
-    const webLineKey = `${a}-${b}`;
+  const renderWebLine = ([first, second]: number[]) => {
+    const lineStroke = first + second === 2 || first + second === 4 ? INK.gold : INK.secondary;
+    const webLineKey = `${first}-${second}`;
     return (
-      <line key={webLineKey} x1={pts[a][0]} y1={pts[a][1]} x2={pts[b][0]} y2={pts[b][1]} stroke={lineStroke} {...LANTERN_WEB.webLine} />
+      <line
+        key={webLineKey}
+        x1={points[first][0]}
+        y1={points[first][1]}
+        x2={points[second][0]}
+        y2={points[second][1]}
+        stroke={lineStroke}
+        {...LANTERN_WEB.webLine}
+      />
     );
-  });
-  const lanterns = map(pts, ([x, y]) => {
-    const lanternKey = `${x}-${y}`;
-    return <circle key={lanternKey} cx={x} cy={y} {...LANTERN_WEB.lantern} />;
-  });
+  };
+  const webLines = map(links, renderWebLine);
+  const lanterns = map(points, renderLantern);
   return (
     <>
       {webLines}
@@ -90,10 +103,11 @@ function BadgeBoard() {
     [78, 50],
   ];
   const tones = [INK.secondary, INK.secondary, INK.gold, INK.primary, INK.gold, INK.soft, INK.primary];
-  const badges = map(slots, ([x, y], i) => {
-    const badgeFill = washOf(tones[i], 26);
-    return <circle key={i} cx={x} cy={y} {...BADGE_BOARD.badge} stroke={tones[i]} fill={badgeFill} />;
-  });
+  const renderBadge = ([x, y]: number[], index: number) => {
+    const badgeFill = washOf(tones[index], 26);
+    return <circle key={index} cx={x} cy={y} {...BADGE_BOARD.badge} stroke={tones[index]} fill={badgeFill} />;
+  };
+  const badges = map(slots, renderBadge);
   return (
     <>
       <path {...BADGE_BOARD.poles} />
@@ -104,12 +118,19 @@ function BadgeBoard() {
   );
 }
 
+const whenOne = () => <LoopStalls />;
+const whenTwo = () => <TwoWayBridge />;
+const whenThree = () => <OneWayGate />;
+const whenFour = () => <ChainShortcut />;
+const whenFive = () => <LanternWeb />;
+const otherwiseBadgeBoard = () => <BadgeBoard />;
+
 export function SevenBadgesDiagram({ stepNumber }: DiagramStepProps) {
   return match(stepNumber)
-    .with(1, () => <LoopStalls />)
-    .with(2, () => <TwoWayBridge />)
-    .with(3, () => <OneWayGate />)
-    .with(4, () => <ChainShortcut />)
-    .with(5, () => <LanternWeb />)
-    .otherwise(() => <BadgeBoard />);
+    .with(1, whenOne)
+    .with(2, whenTwo)
+    .with(3, whenThree)
+    .with(4, whenFour)
+    .with(5, whenFive)
+    .otherwise(otherwiseBadgeBoard);
 }

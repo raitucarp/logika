@@ -1,8 +1,8 @@
 import { useEffect, type RefObject } from "react";
 
 /** Closes a menu or popover on a press outside it or on Escape, while it is open. */
-export function useDismissOnOutside(rootRef: RefObject<HTMLDivElement | null>, isOpen: boolean, close: () => void) {
-  useEffect(() => {
+export function useDismissOnOutside(rootRef: RefObject<HTMLDivElement | null>, isOpen: boolean, close: VoidFunction) {
+  const listenForDismiss = () => {
     if (!isOpen) return;
     const handlePointerDown = ({ target }: PointerEvent) => {
       const { current: root } = rootRef;
@@ -18,5 +18,6 @@ export function useDismissOnOutside(rootRef: RefObject<HTMLDivElement | null>, i
       document.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [rootRef, isOpen, close]);
+  };
+  useEffect(listenForDismiss, [rootRef, isOpen, close]);
 }

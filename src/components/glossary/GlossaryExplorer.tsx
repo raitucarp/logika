@@ -4,9 +4,9 @@ import React from "react";
 import pagesCopy from "@/data/copy/pages.json";
 import { trackActivity } from "@/lib/analytics/activity";
 import { useSearchReport } from "@/lib/analytics/use-search-report";
-import { glossary as s } from "./Glossary.styles";
+import { glossary as glossaryStyles } from "./Glossary.styles";
 import { GlossaryCard } from "./GlossaryCard";
-import type { GlossaryGroup } from "./glossaryData";
+import type { GlossaryGroup, GlossaryCardData } from "./glossaryData";
 import { GlossaryToolbar } from "./GlossaryToolbar";
 import { useGlossaryFilter, type EntryKind } from "./useGlossaryFilter";
 
@@ -20,38 +20,49 @@ const anchorOf = ({ slug }: GlossaryGroup) => `bab-${slug}`;
 
 /** Links down the page, one for each chapter that still has entries to show. */
 function ChapterJumps({ groups }: GlossaryGroupsProps) {
-  const jumpLinks = groups.map((group) => {
+  const renderGroup = (group: GlossaryGroup) => {
     const { slug, title } = group;
     const chapterHref = `#${anchorOf(group)}`;
     return (
-      <a key={slug} href={chapterHref} className={s.jump()}>
+      <a key={slug} href={chapterHref} className={glossaryStyles.jump()}>
         {title}
       </a>
     );
-  });
+  };
+  const jumpLinks = groups.map(renderGroup);
   return (
-    <nav aria-label={jumpLabel} className={s.jumps()}>
+    <nav aria-label={jumpLabel} className={glossaryStyles.jumps()}>
       {jumpLinks}
     </nav>
   );
 }
 
-function ChapterEntries({ group }: { readonly group: GlossaryGroup }) {
+const renderEntryCard = (card: GlossaryCardData) => <GlossaryCard key={card.entry.id} card={card} />;
+
+interface ChapterEntriesProps {
+  readonly group: GlossaryGroup;
+}
+
+function ChapterEntries({ group }: ChapterEntriesProps) {
   const { title, cards } = group;
   const chapterName = `${chapterWord} ${title}`;
-  const entryCards = cards.map((card) => <GlossaryCard key={card.entry.id} card={card} />);
+  const entryCards = cards.map(renderEntryCard);
   return (
-    <section id={anchorOf(group)} className={s.group()}>
-      <h2 className={s.groupTitle()}>{chapterName}</h2>
-      <div className={s.grid()}>{entryCards}</div>
+    <section id={anchorOf(group)} className={glossaryStyles.group()}>
+      <h2 className={glossaryStyles.groupTitle()}>{chapterName}</h2>
+      <div className={glossaryStyles.grid()}>{entryCards}</div>
     </section>
   );
 }
 
-function NothingFound({ query }: { readonly query: string }) {
+interface NothingFoundProps {
+  readonly query: string;
+}
+
+function NothingFound({ query }: NothingFoundProps) {
   const searchedText = query.trim();
   const emptyLine = searchedText ? emptyTemplate.replace("{q}", searchedText) : emptyKind;
-  return <p className={s.empty()}>{emptyLine}</p>;
+  return <p className={glossaryStyles.empty()}>{emptyLine}</p>;
 }
 
 /** The glossary with its search: every symbol and term, grouped by the chapter that introduces it. */
@@ -63,13 +74,14 @@ export function GlossaryExplorer({ groups }: GlossaryGroupsProps) {
     setKind(chosenKind);
   };
   const isEmpty = count === 0;
-  const chapterSections = shownGroups.map((group) => <ChapterEntries key={group.slug} group={group} />);
+  const renderChapterSection = (group: GlossaryGroup) => <ChapterEntries key={group.slug} group={group} />;
+  const chapterSections = shownGroups.map(renderChapterSection);
   const shownEntries = isEmpty ? <NothingFound query={query} /> : chapterSections;
   return (
     <>
       <GlossaryToolbar query={query} onQuery={setQuery} kind={kind} onKind={chooseKind} count={count} />
       <ChapterJumps groups={shownGroups} />
-      <div className={s.groups()}>{shownEntries}</div>
+      <div className={glossaryStyles.groups()}>{shownEntries}</div>
     </>
   );
 }

@@ -11,6 +11,11 @@ interface RouteViewHeld {
   strips: THREE.Object3D[];
 }
 
+const discardStrip = (strip: THREE.Object3D) => {
+  strip.removeFromParent();
+  if (strip instanceof THREE.Mesh) strip.geometry.dispose();
+};
+
 /**
  * The chosen order's line drawn on the walkway: a gold strip from the jetty
  * through each station in visiting order to the house (or the pot), and on
@@ -36,17 +41,21 @@ export function createRouteView(plan: Plan, palette: GamePalette, stations: Reco
     const key = join([...route, pot ?? ""], "|");
     if (key === held.key) return;
     held.key = key;
-    held.strips.forEach((strip) => {
-      strip.removeFromParent();
-      if (strip instanceof THREE.Mesh) strip.geometry.dispose();
-    });
+    held.strips.forEach(discardStrip);
     const legs = route.length ? journey(plan, route, pot) : [];
-    held.strips = flatMap(legs, (pts) => flatMap(tail(pts), (point, index) => (point.distanceTo(pts[index]) > 0.01 ? [strip(pts[index], point)] : [])));
+    const createLegStrips = (points: THREE.Vector3[]) => {
+      const createStrip = (point: THREE.Vector3, index: number) =>
+        point.distanceTo(points[index]) > 0.01 ? [strip(points[index], point)] : [];
+      return flatMap(tail(points), createStrip);
+    };
+    held.strips = flatMap(legs, createLegStrips);
     if (held.strips.length) group.add(...held.strips);
-    forEach(stations, ({ setChip }, id) => {
-      const steps = flatMap(route, (r, index) => (r === id ? [String(index + 1)] : []));
+    const labelStationSteps = ({ setChip }: Station, id: string) => {
+      const createStep = (stationId: string, index: number) => (stationId === id ? [String(index + 1)] : []);
+      const steps = flatMap(route, createStep);
       setChip(join(steps, " · "));
-    });
+    };
+    forEach(stations, labelStationSteps);
   };
 
   return { group, show };

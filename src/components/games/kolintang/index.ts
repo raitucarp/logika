@@ -7,7 +7,8 @@ import { createLayout, plaqueCount } from "./layout";
 import { buildScene } from "./scene";
 import { createState } from "./state";
 import { createView } from "./view";
-import type { Labels, Spec } from "./types";
+import type { Labels, Specification } from "./types";
+import type { Plan } from "./plan";
 
 /**
  * "Nada Diagonal Kolintang": a card duel in Oma Tine's kolintang studio in
@@ -22,30 +23,34 @@ import type { Labels, Spec } from "./types";
  * differs. Later duels read rows as sets of numbers (subsets of ℤ⁺ and of
  * ℕ) and as functions ℤ⁺ → ℤ⁺. Stars come from mistakes and wasted tokens.
  */
-export const kolintangGame: GameModule<Spec, Labels> = ({ stage, level, labels, emit }) => {
-  const { spec } = level;
+export const kolintangGame: GameModule<Specification, Labels> = ({ stage, level, labels, emit }) => {
+  const { specification } = level;
   const life = { isAlive: true };
   const tween = createTweener(stage);
-  const scene = buildScene(stage, labels, plaqueCount(spec, labels));
-  const state = createState(spec);
-  const view = createView(spec, labels, scene);
-  const refresh = () => view.sync(state);
-  const flow = createFlow({ stage, tween, spec, labels, scene, state, emit, refresh, alive: () => life.isAlive });
+  const scene = buildScene(stage, labels, plaqueCount(specification, labels));
+  const state = createState(specification);
+  const view = createView(specification, labels, scene);
+  const refresh = () => view.synchronize(state);
+  const isSessionAlive = () => life.isAlive;
+  const flow = createFlow({ stage, tween, specification, labels, scene, state, emit, refresh, alive: isSessionAlive });
   const actions = createActions(labels, state, flow, scene);
-  const input = createInput(stage, spec, state, actions, () => view.syncMarkers(state));
-  const layout = createLayout(stage, spec, labels, (plan) => {
+  const refreshMarkers = () => view.synchronizeMarkers(state);
+  const input = createInput(stage, specification, state, actions, refreshMarkers);
+  const placeStagePlan = (plan: Plan) => {
     scene.place(plan);
     refresh();
-  });
+  };
+  const layout = createLayout(stage, specification, labels, placeStagePlan);
 
   layout.fit();
   flow.openStep(0);
-
-  const stopTick = stage.onFrame((deltaSeconds, elapsed) => {
+  const advanceStageFrame = (deltaSeconds: number, elapsed: number) => {
     layout.fit();
     scene.tick(elapsed);
     view.tick(deltaSeconds, state);
-  });
+  };
+
+  const stopTick = stage.onFrame(advanceStageFrame);
 
   return {
     dispose: () => {
