@@ -18,7 +18,8 @@ export interface PlankItem {
   readonly target: Target;
 }
 
-const tempoText = ({ tempoSign, tempoSlow, tempoNormal }: Labels, isSlow: boolean) => fill(tempoSign, { t: isSlow ? tempoSlow : tempoNormal });
+const tempoText = ({ tempoSign, tempoSlow, tempoNormal }: Labels, isSlow: boolean) =>
+  fill(tempoSign, { t: isSlow ? tempoSlow : tempoNormal });
 
 const listOptionText = ({ text }: Option) => [text];
 

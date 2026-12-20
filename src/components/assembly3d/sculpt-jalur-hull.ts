@@ -3,7 +3,16 @@ import { forEach, map, range } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
 import { numberSlip } from "./sculpt-herb-materials";
 import { person } from "./sculpt-jalur-rowers";
-import { BEAM, FIGURE, GAP, HULL_DEPTH, HULL_LENGTH, SEATS, type JalurMaterials, seatX } from "./sculpt-jalur-materials";
+import {
+  BEAM,
+  FIGURE,
+  GAP,
+  HULL_DEPTH,
+  HULL_LENGTH,
+  SEATS,
+  type JalurMaterials,
+  seatX,
+} from "./sculpt-jalur-materials";
 
 const mirrorHullPoint = ({ x, y }: THREE.Vector2) => new THREE.Vector2(x, -y);
 
@@ -40,7 +49,11 @@ function drum(materials: JalurMaterials) {
 export function makeJalurHull(materials: JalurMaterials) {
   const { hull, rim, teak, gold, ribbonGold, ribbonTeal } = materials;
   const group = new THREE.Group();
-  group.add(slab(BEAM, HULL_DEPTH, hull, 0), slab(BEAM + 0.025, 0.025, rim, 0.01), slab(BEAM - 0.06, 0.008, teak, 0.011));
+  group.add(
+    slab(BEAM, HULL_DEPTH, hull, 0),
+    slab(BEAM + 0.025, 0.025, rim, 0.01),
+    slab(BEAM - 0.06, 0.008, teak, 0.011)
+  );
   const prow = place(new THREE.ConeGeometry(0.04, 0.3, 10), gold, -HULL_LENGTH / 2 - 0.02, 0.12, 0);
   prow.rotation.z = Math.PI / 3;
   group.add(prow, place(new THREE.SphereGeometry(0.035, 12, 8), rim, -HULL_LENGTH / 2 - 0.13, 0.2, 0));

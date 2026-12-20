@@ -6,9 +6,9 @@ import { callCount, chainText, fill, isGuest, pairText } from "./seat-text";
 
 /** Turns the jalur's arithmetic into in-world Unicode text and teaching messages. */
 
-
 /** "seat 2^n × odd" in words, for the toast that says a clan keeps boarding for ever. */
-export const patternText = ({ patternOdd, patternPower }: Labels, clanNumber: number) => (clanNumber === 0 ? patternOdd : fill(patternPower, { p: 2 ** clanNumber }));
+export const patternText = ({ patternOdd, patternPower }: Labels, clanNumber: number) =>
+  clanNumber === 0 ? patternOdd : fill(patternPower, { p: 2 ** clanNumber });
 
 /** What the board shows: who calls, the rower or number in large type, and what to do (or the work so far). */
 export interface BoardView {

@@ -78,28 +78,52 @@ function buildBasin(root: THREE.Group, surface: SharedSurfacePack) {
  * ordered pair. Steps: ⟨a, b⟩ posts → Wiener–Kuratowski chest → axis piers A and B → floor A × B →
  * lantern tower A³.
  */
-export function buildCoordinateBridgeDiorama(root: THREE.Group, surface: SharedSurfacePack, registerPart: PartRegistrar) {
+export function buildCoordinateBridgeDiorama(
+  root: THREE.Group,
+  surface: SharedSurfacePack,
+  registerPart: PartRegistrar
+) {
   const labels = assembly3dCopy.parts["coordinate-bridge"];
   buildBasin(root, surface);
 
   registerPart(
-    1, labels["1"], makePairPosts(surface),
-    new THREE.Vector3(1.35, WATER_Y, 1.62), new THREE.Vector3(2.0, 0.45, 2.35), 0.75
+    1,
+    labels["1"],
+    makePairPosts(surface),
+    new THREE.Vector3(1.35, WATER_Y, 1.62),
+    new THREE.Vector3(2.0, 0.45, 2.35),
+    0.75
   );
   registerPart(
-    2, labels["2"], makeNestedChest(surface),
-    new THREE.Vector3(-1.2, WATER_Y, 1.62), new THREE.Vector3(-1.95, 0.55, 2.3), 0.8
+    2,
+    labels["2"],
+    makeNestedChest(surface),
+    new THREE.Vector3(-1.2, WATER_Y, 1.62),
+    new THREE.Vector3(-1.95, 0.55, 2.3),
+    0.8
   );
   registerPart(
-    3, labels["3"], makeAxisPiers(surface),
-    new THREE.Vector3(0, WATER_Y, 0), new THREE.Vector3(-0.35, 0.5, -0.85), 1.3
+    3,
+    labels["3"],
+    makeAxisPiers(surface),
+    new THREE.Vector3(0, WATER_Y, 0),
+    new THREE.Vector3(-0.35, 0.5, -0.85),
+    1.3
   );
   registerPart(
-    4, labels["4"], makeGridFloor(surface),
-    new THREE.Vector3(0.02, WATER_Y, -0.02), new THREE.Vector3(0.2, 1.2, 0.35), 1.1
+    4,
+    labels["4"],
+    makeGridFloor(surface),
+    new THREE.Vector3(0.02, WATER_Y, -0.02),
+    new THREE.Vector3(0.2, 1.2, 0.35),
+    1.1
   );
   registerPart(
-    5, labels["5"], makeLanternTower(surface),
-    new THREE.Vector3(1.98, WATER_Y, -0.45), new THREE.Vector3(2.45, 0.85, -1.35), 0.6
+    5,
+    labels["5"],
+    makeLanternTower(surface),
+    new THREE.Vector3(1.98, WATER_Y, -0.45),
+    new THREE.Vector3(2.45, 0.85, -1.35),
+    0.6
   );
 }

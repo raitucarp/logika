@@ -4,7 +4,12 @@ import type { RealLineGapConfiguration } from "./real-line-lab-gap";
 import type { RealLineBenchConfiguration } from "./real-line-lab-bench";
 
 export type { RealLineGapConfiguration } from "./real-line-lab-gap";
-export type { RealLineBenchConfiguration, RealLineBenchPicks, RealLineBenchTags, RealLineRuler } from "./real-line-lab-bench";
+export type {
+  RealLineBenchConfiguration,
+  RealLineBenchPicks,
+  RealLineBenchTags,
+  RealLineRuler,
+} from "./real-line-lab-bench";
 
 /** A floor of side m with two panels of side n (Tennenbaum's squares), offered on a chip. */
 export interface RealLineFloor {

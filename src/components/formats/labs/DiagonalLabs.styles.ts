@@ -8,16 +8,21 @@ export const diagonal = {
   note: cva("rounded-2xl bg-elevated p-4 text-sm leading-relaxed text-ink-soft"),
   texBox: cva("overflow-x-auto rounded-xl bg-elevated px-3 py-2 text-center text-xs sm:text-sm"),
   /** The songbook page: a dark wooden frame like the kolintang's resonator box. */
-  book: cva("overflow-x-auto rounded-2xl border-2 border-[#4a2f1c] bg-[#5e3b22] p-2 dark:border-[#2a1a10] dark:bg-[#3a2516]"),
+  book: cva(
+    "overflow-x-auto rounded-2xl border-2 border-[#4a2f1c] bg-[#5e3b22] p-2 dark:border-[#2a1a10] dark:bg-[#3a2516]"
+  ),
   grid: cva("grid min-w-max gap-1"),
   axisCaption: cva("mb-1 text-xs font-semibold tracking-wide text-[#f3e2c0]"),
-  head: cva("flex min-h-8 items-center justify-center rounded-md px-1 font-mono-code text-xs font-bold text-[#f3e2c0]", {
-    variants: {
-      lit: { true: "bg-gold text-slate-950", false: "bg-black/20" },
-      clickable: { true: "cursor-pointer hover:bg-black/40", false: "cursor-default" },
-    },
-    defaultVariants: { lit: false, clickable: false },
-  }),
+  head: cva(
+    "flex min-h-8 items-center justify-center rounded-md px-1 font-mono-code text-xs font-bold text-[#f3e2c0]",
+    {
+      variants: {
+        lit: { true: "bg-gold text-slate-950", false: "bg-black/20" },
+        clickable: { true: "cursor-pointer hover:bg-black/40", false: "cursor-default" },
+      },
+      defaultVariants: { lit: false, clickable: false },
+    }
+  ),
   /** One beat: a little kolintang bar, bright when struck, dark when resting. */
   beat: cva(
     "relative flex h-8 min-w-8 items-center justify-center rounded-md border-2 font-mono-code text-xs font-bold transition-all duration-200",
@@ -41,7 +46,9 @@ export const diagonal = {
   ),
   /** Oma Tine's row under the book. */
   tuneRow: cva("mt-2 border-t-2 border-dashed border-[#f3e2c0]/40 pt-2"),
-  tuneHead: cva("flex min-h-8 items-center justify-center rounded-md bg-secondary px-1 font-mono-code text-xs font-bold text-on-accent"),
+  tuneHead: cva(
+    "flex min-h-8 items-center justify-center rounded-md bg-secondary px-1 font-mono-code text-xs font-bold text-on-accent"
+  ),
   steps: cva("space-y-2"),
   step: cva("rounded-xl border-[1.5px] p-3 text-sm leading-relaxed text-ink", {
     variants: {
@@ -79,6 +86,10 @@ export const diagonal = {
     },
     defaultVariants: { lit: false, clickable: false },
   }),
-  outLabel: cva("flex min-h-8 items-center whitespace-nowrap rounded-md bg-secondary px-2 text-xs font-bold text-on-accent"),
-  verdict: cva("rounded-2xl border border-secondary p-3 text-sm font-semibold leading-relaxed text-ink surface-tint-secondary/12"),
+  outLabel: cva(
+    "flex min-h-8 items-center whitespace-nowrap rounded-md bg-secondary px-2 text-xs font-bold text-on-accent"
+  ),
+  verdict: cva(
+    "rounded-2xl border border-secondary p-3 text-sm font-semibold leading-relaxed text-ink surface-tint-secondary/12"
+  ),
 };

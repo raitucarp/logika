@@ -40,8 +40,24 @@ export interface Plan {
 /** A plan from the loom, the board spot and the rack cells (slots, then the bell). */
 export function finish(part: LoomPart, board: Rectangle, cells: Rectangle[], pad: number): Plan {
   const cellBox = boxOf(map(cells, boundsOf));
-  const rackPlank = rectangle((cellBox.screenX0 + cellBox.screenX1) / 2, (cellBox.screenY0 + cellBox.screenY1) / 2, cellBox.screenX1 - cellBox.screenX0 + 2 * pad, cellBox.screenY1 - cellBox.screenY0 + 2 * pad);
+  const rackPlank = rectangle(
+    (cellBox.screenX0 + cellBox.screenX1) / 2,
+    (cellBox.screenY0 + cellBox.screenY1) / 2,
+    cellBox.screenX1 - cellBox.screenX0 + 2 * pad,
+    cellBox.screenY1 - cellBox.screenY0 + 2 * pad
+  );
   const { textSize, loom, rows, columns, solid } = part;
   const box = boxOf(map([...solid, board, rackPlank], boundsOf));
-  return { textSize, plate: plateSize(textSize), loom, rows, columns, board, slots: cells.slice(0, -1), bell: cells[cells.length - 1], rackPlank, box };
+  return {
+    textSize,
+    plate: plateSize(textSize),
+    loom,
+    rows,
+    columns,
+    board,
+    slots: cells.slice(0, -1),
+    bell: cells[cells.length - 1],
+    rackPlank,
+    box,
+  };
 }

@@ -13,7 +13,8 @@ import { totalStars, type GameProgress } from "./game-progress";
 import { GameLevelMap } from "./GameLevelMap";
 import { shell as shellStyles } from "./IsometricGameShell.styles";
 
-const { kicker, estimatedPrefix, minutesSuffix, totalStarsPrefix, controlsHeading, learnsHeading, levelMapHeading } = gamesCopy;
+const { kicker, estimatedPrefix, minutesSuffix, totalStarsPrefix, controlsHeading, learnsHeading, levelMapHeading } =
+  gamesCopy;
 const STARS_PER_LEVEL = 3;
 const SECONDS_PER_MINUTE = 60;
 

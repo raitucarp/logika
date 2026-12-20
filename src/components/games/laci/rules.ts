@@ -12,7 +12,6 @@ import { binAt, itemAt, numbers, unpair } from "./cabinet-codes";
  * twice: g(g(n, m), k).
  */
 
-
 /** Two fractions name the same number. */
 export const sameNumber = (x: string, y: string) => {
   const [numerator, denominator] = numbers(x);

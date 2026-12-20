@@ -49,7 +49,8 @@ const unchangedUpdate = (snapshot: GamificationSnapshot): GamificationUpdate => 
 };
 
 /** Tells Google Analytics, when the visitor allows it, what this step of progress brought. */
-const reportProgress = (before: GamificationSnapshot, after: GamificationSnapshot) => trackEvents(eventsBetween(before, after));
+const reportProgress = (before: GamificationSnapshot, after: GamificationSnapshot) =>
+  trackEvents(eventsBetween(before, after));
 
 /** Studying today counts toward the streak. */
 const withStudyToday = (snapshot: GamificationSnapshot): GamificationSnapshot => {

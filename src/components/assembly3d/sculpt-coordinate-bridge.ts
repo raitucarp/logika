@@ -1,7 +1,14 @@
 import * as THREE from "three";
 import { forEach } from "lodash-es";
 import type { SharedSurfacePack } from "./types";
-import { brassMaterial, ceramicMaterial, FIRST_COLORS, glazeMaterial, SECOND_COLORS, woodMaterial } from "./sculpt-coordinate-materials";
+import {
+  brassMaterial,
+  ceramicMaterial,
+  FIRST_COLORS,
+  glazeMaterial,
+  SECOND_COLORS,
+  woodMaterial,
+} from "./sculpt-coordinate-materials";
 
 /** Add a mesh at a position with shadows on; returns the mesh for further tweaks. */
 export function place<Value extends THREE.Mesh>(parent: THREE.Object3D, mesh: Value, x: number, y: number, z: number) {
@@ -24,12 +31,42 @@ export function makeRaft(group: THREE.Group, surface: SharedSurfacePack, width: 
 export function makePairPosts(surface: SharedSurfacePack) {
   const group = new THREE.Group();
   makeRaft(group, surface, 1.3, 0.62);
-  const tall = place(group, new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.9, 20), ceramicMaterial(surface.amberCeramicPBR)), -0.42, 0.55, 0);
-  const short = place(group, new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.5, 20), ceramicMaterial(surface.tealCeramicPBR)), 0.42, 0.35, 0);
-  place(group, new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 16), glazeMaterial(FIRST_COLORS[0])), -0.42, tall.position.y + 0.5, 0);
-  place(group, new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 16), glazeMaterial(SECOND_COLORS[0])), 0.42, short.position.y + 0.3, 0);
+  const tall = place(
+    group,
+    new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.9, 20), ceramicMaterial(surface.amberCeramicPBR)),
+    -0.42,
+    0.55,
+    0
+  );
+  const short = place(
+    group,
+    new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.5, 20), ceramicMaterial(surface.tealCeramicPBR)),
+    0.42,
+    0.35,
+    0
+  );
+  place(
+    group,
+    new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 16), glazeMaterial(FIRST_COLORS[0])),
+    -0.42,
+    tall.position.y + 0.5,
+    0
+  );
+  place(
+    group,
+    new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 16), glazeMaterial(SECOND_COLORS[0])),
+    0.42,
+    short.position.y + 0.3,
+    0
+  );
 
-  const plank = place(group, new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.05, 0.12), woodMaterial(surface.darkTeakPBR)), -0.02, 0.5, 0);
+  const plank = place(
+    group,
+    new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.05, 0.12), woodMaterial(surface.darkTeakPBR)),
+    -0.02,
+    0.5,
+    0
+  );
   plank.rotation.z = -0.32;
   const arrow = place(group, new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.18, 4), brassMaterial()), 0.3, 0.38, 0);
   arrow.rotation.z = -Math.PI / 2 - 0.32;
@@ -71,8 +108,20 @@ export function makeNestedChest(surface: SharedSurfacePack) {
   crate.position.y = 0.1;
   group.add(crate);
 
-  const small = place(group, new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.34), ceramicMaterial(surface.amberCeramicPBR)), -0.33, 0.26, 0);
-  const big = place(group, new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.24, 0.4), ceramicMaterial(surface.tealCeramicPBR)), 0.22, 0.26, 0);
+  const small = place(
+    group,
+    new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.34), ceramicMaterial(surface.amberCeramicPBR)),
+    -0.33,
+    0.26,
+    0
+  );
+  const big = place(
+    group,
+    new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.24, 0.4), ceramicMaterial(surface.tealCeramicPBR)),
+    0.22,
+    0.26,
+    0
+  );
   const beadGeometry = new THREE.SphereGeometry(0.1, 20, 16);
   const topY = small.position.y + 0.2;
   place(group, new THREE.Mesh(beadGeometry, glazeMaterial(FIRST_COLORS[0])), small.position.x, topY, 0);

@@ -43,10 +43,20 @@ interface VesselActionsProps {
 export function VesselActions({ onShuffle, configuration, onDuplicate, onClear }: VesselActionsProps) {
   return (
     <div {...EXTENSION_VESSEL_CARD.vesselActions}>
-      <motion.button type={BUTTON_TYPE} whileTap={TAP_SHRINK} onClick={onShuffle} className={otherExtensionVessel.action()}>
+      <motion.button
+        type={BUTTON_TYPE}
+        whileTap={TAP_SHRINK}
+        onClick={onShuffle}
+        className={otherExtensionVessel.action()}
+      >
         <Shuffle className={ICON_SIZES.xs} /> {configuration.shuffleLabel}
       </motion.button>
-      <motion.button type={BUTTON_TYPE} whileTap={TAP_SHRINK} onClick={onDuplicate} className={otherExtensionVessel.action()}>
+      <motion.button
+        type={BUTTON_TYPE}
+        whileTap={TAP_SHRINK}
+        onClick={onDuplicate}
+        className={otherExtensionVessel.action()}
+      >
         <CopyPlus className={ICON_SIZES.xs} /> {configuration.duplicateLabel}
       </motion.button>
       <motion.button {...EXTENSION_VESSEL_CARD.clearButton} onClick={onClear} title={configuration.clearTitle}>

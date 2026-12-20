@@ -33,7 +33,8 @@ export interface PathGeometry {
   readonly tiles: TileCoordinate[];
 }
 
-const otherDistance = ({ x, z }: TileCoordinate, otherTile: TileCoordinate) => Math.hypot(x - otherTile.x, z - otherTile.z);
+const otherDistance = ({ x, z }: TileCoordinate, otherTile: TileCoordinate) =>
+  Math.hypot(x - otherTile.x, z - otherTile.z);
 
 const createCoordinate = ([x, z]: [number, number]) => ({ x, z });
 const readTileKey = ({ x, z }: CreatePairInput) => `${x},${z}`;

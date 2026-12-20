@@ -13,14 +13,24 @@ const SQUARE_ROOT_OF_TWO = Math.SQRT2;
 const SQUARE_ROOT_OF_SIX = Math.sqrt(6);
 
 /** Screen offset of a world point for the true-isometric camera (x right, y up). */
-export const toScreen = (x: number, y: number, z: number) => ({ screenX: (x - z) / SQUARE_ROOT_OF_TWO, screenY: (-x + 2 * y - z) / SQUARE_ROOT_OF_SIX });
+export const toScreen = (x: number, y: number, z: number) => ({
+  screenX: (x - z) / SQUARE_ROOT_OF_TWO,
+  screenY: (-x + 2 * y - z) / SQUARE_ROOT_OF_SIX,
+});
 
 /** Ground point (y = 0) shown at a screen offset. */
-export const groundAt = (screenX: number, screenY: number) => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
+export const groundAt = (screenX: number, screenY: number) => ({
+  x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+  z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+});
 
 /** World point at height `y` shown at a screen offset. */
 export const fromScreen = (screenX: number, screenY: number, y: number) =>
-  new THREE.Vector3((SQUARE_ROOT_OF_TWO * screenX + 2 * y - SQUARE_ROOT_OF_SIX * screenY) / 2, y, (2 * y - SQUARE_ROOT_OF_SIX * screenY - SQUARE_ROOT_OF_TWO * screenX) / 2);
+  new THREE.Vector3(
+    (SQUARE_ROOT_OF_TWO * screenX + 2 * y - SQUARE_ROOT_OF_SIX * screenY) / 2,
+    y,
+    (2 * y - SQUARE_ROOT_OF_SIX * screenY - SQUARE_ROOT_OF_TWO * screenX) / 2
+  );
 
 /** World height that lifts a sprite by `dy` screen units. */
 export const liftFor = (deltaY: number) => (deltaY * SQUARE_ROOT_OF_SIX) / 2;

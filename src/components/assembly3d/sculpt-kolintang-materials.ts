@@ -46,8 +46,19 @@ export function createKolintangMaterials(surface: SharedSurfacePack): KolintangM
     felt: new THREE.MeshStandardMaterial({ color: 0xb8322a, roughness: 0.9 }),
     rope: new THREE.MeshStandardMaterial({ color: 0x8a1f1a, roughness: 0.8 }),
     oma: new THREE.MeshStandardMaterial({ color: 0x1f5c6e, roughness: 0.5 }),
-    ghost: new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.6, transparent: true, opacity: 0.35, depthWrite: false }),
-    glow: new THREE.MeshStandardMaterial({ color: 0xffc24d, emissive: 0xffa21a, emissiveIntensity: 0.9, roughness: 0.3 }),
+    ghost: new THREE.MeshStandardMaterial({
+      color: 0x9aa3ad,
+      roughness: 0.6,
+      transparent: true,
+      opacity: 0.35,
+      depthWrite: false,
+    }),
+    glow: new THREE.MeshStandardMaterial({
+      color: 0xffc24d,
+      emissive: 0xffa21a,
+      emissiveIntensity: 0.9,
+      roughness: 0.3,
+    }),
     slate: new THREE.MeshStandardMaterial({ color: 0x23303a, roughness: 0.85 }),
     floor: new THREE.MeshStandardMaterial({ color: 0x7a4e2d, roughness: 0.75 }),
   };

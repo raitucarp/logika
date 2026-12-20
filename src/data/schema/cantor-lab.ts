@@ -3,7 +3,16 @@
 import type { CountBenchConfiguration } from "./cantor-lab-bench";
 import type { CountLaneConfiguration } from "./cantor-lab-lane";
 
-export type { CountArrow, CountBenchConfiguration, CountCompareConfiguration, CountKeeper, CountMember, CountPairPreset, CountTrapConfiguration, CountTrapExample } from "./cantor-lab-bench";
+export type {
+  CountArrow,
+  CountBenchConfiguration,
+  CountCompareConfiguration,
+  CountKeeper,
+  CountMember,
+  CountPairPreset,
+  CountTrapConfiguration,
+  CountTrapExample,
+} from "./cantor-lab-bench";
 export type { CountLaneConfiguration } from "./cantor-lab-lane";
 
 /** A house of the kampung near Setu Babakan: one member x of the set A. */

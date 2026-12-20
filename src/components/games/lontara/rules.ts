@@ -55,10 +55,12 @@ export const parent = (table: Table, { kind, lain }: Demand, start: Dictionary) 
 };
 
 /** The dictionary is new relative to the opening one. */
-export const differs = (table: Table, dictionary: Dictionary, before: Dictionary) => !isEqual(restrict(table, dictionary), restrict(table, before));
+export const differs = (table: Table, dictionary: Dictionary, before: Dictionary) =>
+  !isEqual(restrict(table, dictionary), restrict(table, before));
 
 /** The test verdict of a complete dictionary. */
-export const passes = (table: Table, { kind, lain }: Demand, dictionary: Dictionary, before: Dictionary) => meets(table, kind, dictionary) && (!lain || differs(table, dictionary, before));
+export const passes = (table: Table, { kind, lain }: Demand, dictionary: Dictionary, before: Dictionary) =>
+  meets(table, kind, dictionary) && (!lain || differs(table, dictionary, before));
 
 /** A spelling whose entry is free to change while the demand still holds (for a "lain" hint). */
 export const freeSpelling = (table: Table, kind: DemandKind) => {

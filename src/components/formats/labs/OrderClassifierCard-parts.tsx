@@ -2,7 +2,13 @@
 
 import React from "react";
 import { find } from "lodash-es";
-import type { OrdersClassCopy, OrdersClassifierConfiguration, OrdersPropertyCopy, OrdersStone, OrderClassId } from "@/data/schema/orders-lab";
+import type {
+  OrdersClassCopy,
+  OrdersClassifierConfiguration,
+  OrdersPropertyCopy,
+  OrdersStone,
+  OrderClassId,
+} from "@/data/schema/orders-lab";
 import type { PropertiesGraphCopy, PropertiesArrow } from "@/data/schema/properties-lab";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
@@ -30,7 +36,15 @@ interface OrderClassesProps {
 }
 
 /** The kinds of order, each with the properties it asks for. */
-export function OrderClasses({ configuration, classes, properties, verdicts, copy, focused, setFocused }: OrderClassesProps) {
+export function OrderClasses({
+  configuration,
+  classes,
+  properties,
+  verdicts,
+  copy,
+  focused,
+  setFocused,
+}: OrderClassesProps) {
   return (
     <LabelledRow className={prop.panel()} label={configuration.classesLabel}>
       <OrderClassPanel

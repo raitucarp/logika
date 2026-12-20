@@ -1,9 +1,15 @@
 /** Game-wide wording keys of "Canting Satu Titik" (values live in the game JSON `labels`). */
 
-type Notes = Record<"noteCol" | "noteRow" | "noteChip" | "noteChipZero" | "noteFixed" | "noteCelup" | "noteTerima" | "noteSerah", string>;
+type Notes = Record<
+  "noteCol" | "noteRow" | "noteChip" | "noteChipZero" | "noteFixed" | "noteCelup" | "noteTerima" | "noteSerah",
+  string
+>;
 type ClueNotes = Record<"noteValue" | "noteImage" | "noteRange" | "noteRestrict", string>;
 type Clues = Record<"clueValue" | "clueImage" | "clueRange" | "clueRestrict", string>;
-type Wrongs = Record<"wrongEmpty" | "wrongCount" | "wrongValue" | "wrongImage" | "wrongRange" | "wrongRestrict", string>;
+type Wrongs = Record<
+  "wrongEmpty" | "wrongCount" | "wrongValue" | "wrongImage" | "wrongRange" | "wrongRestrict",
+  string
+>;
 
 export interface Labels extends Notes, ClueNotes, Clues, Wrongs {
   readonly hudWax: string;

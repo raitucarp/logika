@@ -5,7 +5,13 @@ import { INK } from "./inks";
 import { BOARD_WIDTH, X, Y, FLOOR_WIDTH, CORNER_WIDTH, Label, Floor, Panel, Overlap } from "./tongkonan-squares-parts";
 import { Measure } from "./tongkonan-squares-measure";
 
-const CORNERS_PATCH = { width: CORNER_WIDTH - 2, height: CORNER_WIDTH - 2, stroke: INK.secondary, strokeWidth: "1", strokeDasharray: "2 1.2" } as const;
+const CORNERS_PATCH = {
+  width: CORNER_WIDTH - 2,
+  height: CORNER_WIDTH - 2,
+  stroke: INK.secondary,
+  strokeWidth: "1",
+  strokeDasharray: "2 1.2",
+} as const;
 
 const renderCorner = ([x, y]: number[]) => {
   const patch = { x: x + 1, y: y + 1 };

@@ -15,8 +15,14 @@ interface ReadMeshInput {
 /** The eight subsets of {a, b, c}, indexed by bitmask. */
 export const LABELS = ["∅", "{a}", "{b}", "{a,b}", "{c}", "{a,c}", "{b,c}", "{a,b,c}"];
 const POSITION_MAP: Record<number, [number, number]> = {
-  0: [0, 0], 1: [-2.1, 0.4], 2: [0.0, -1.7], 4: [2.1, 0.5],
-  3: [-1.9, -1.1], 5: [0.1, 1.85], 6: [2.0, -0.9], 7: [0, 0],
+  0: [0, 0],
+  1: [-2.1, 0.4],
+  2: [0.0, -1.7],
+  4: [2.1, 0.5],
+  3: [-1.9, -1.1],
+  5: [0.1, 1.85],
+  6: [2.0, -0.9],
+  7: [0, 0],
 };
 
 function coordinates(mask: number) {

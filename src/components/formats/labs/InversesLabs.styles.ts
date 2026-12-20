@@ -54,7 +54,10 @@ export const inverse = {
   }),
   cellButton: cva("cursor-pointer rounded-lg border px-2.5 py-1 font-bold transition-all", {
     variants: {
-      differ: { true: "border-primary bg-primary/10 text-primary", false: "border-line bg-surface text-ink hover:border-gold" },
+      differ: {
+        true: "border-primary bg-primary/10 text-primary",
+        false: "border-line bg-surface text-ink hover:border-gold",
+      },
     },
     defaultVariants: { differ: false },
   }),

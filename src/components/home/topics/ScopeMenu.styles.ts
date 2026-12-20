@@ -13,7 +13,10 @@ export const scopeMenu = {
   group: cva("px-4 pb-1 pt-3 text-xs font-bold uppercase tracking-wider text-ink-muted"),
   item: cva("flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm transition-colors", {
     variants: {
-      current: { true: "bg-secondary/10 font-semibold text-secondary", false: "text-ink-primary hover:bg-black/5 dark:hover:bg-white/5" },
+      current: {
+        true: "bg-secondary/10 font-semibold text-secondary",
+        false: "text-ink-primary hover:bg-black/5 dark:hover:bg-white/5",
+      },
       live: { true: "", false: "text-ink-muted" },
     },
   }),

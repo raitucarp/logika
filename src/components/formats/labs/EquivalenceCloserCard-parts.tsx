@@ -30,7 +30,10 @@ const ENTRY_FROM = { opacity: 0, y: 6 };
 
 const ENTRY_TO = { opacity: 1, y: 0 };
 
-const EQUIVALENCE_CLOSER_CARD_CLOSE_ALL_BUTTON = { type: BUTTON_TYPE, className: lab.toggle({ shape: "pill", active: true }) } as const;
+const EQUIVALENCE_CLOSER_CARD_CLOSE_ALL_BUTTON = {
+  type: BUTTON_TYPE,
+  className: lab.toggle({ shape: "pill", active: true }),
+} as const;
 
 interface ClosureChecksProps {
   readonly apply: (next: Arrow[]) => void;
@@ -68,7 +71,8 @@ export function ClosureChecks({
     </button>
   ) : null;
   const addedCount = added ?? 0;
-  const addedText = addedCount > 0 ? fillSlots(configuration.addedNote, { count: addedCount }) : configuration.nothingAddedNote;
+  const addedText =
+    addedCount > 0 ? fillSlots(configuration.addedNote, { count: addedCount }) : configuration.nothingAddedNote;
   const addedKey = `${added}-${size(relation)}`;
   const addedLine =
     added !== null ? (
@@ -76,7 +80,9 @@ export function ClosureChecks({
         <RichMathText text={addedText} />
       </motion.p>
     ) : null;
-  const equivalenceNote = isEquivalence ? <RichLine className={equivalence.success()} text={configuration.equivalenceNote} /> : null;
+  const equivalenceNote = isEquivalence ? (
+    <RichLine className={equivalence.success()} text={configuration.equivalenceNote} />
+  ) : null;
   return (
     <LabelledRow className={equivalence.panel()} label={configuration.checksLabel}>
       <EquivalenceClosurePanel
@@ -121,7 +127,11 @@ export function KinBoard({ classes, graph, houses, selected, relation, focus, dr
         onNodeClick={draw}
       />
       <p className={equivalence.graphHint()}>{graphHint}</p>
-      <LabelledRow className={equivalence.relationBox()} label={graph.relationLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+      <LabelledRow
+        className={equivalence.relationBox()}
+        label={graph.relationLabel}
+        labelClassName={LAB_LOOKS.smallCapsLabel}
+      >
         {" "}
         <MathTex tex={relationTex(relation)} />
       </LabelledRow>

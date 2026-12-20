@@ -27,7 +27,20 @@ export interface SessionState {
 }
 
 export function createState(specification: Specification): SessionState {
-  return { core: initialCore(specification), stop: 0, ask: 0, moves: 0, desyncs: 0, wrong: 0, translations: 0, patience: specification.patience, hover: null, flash: null, isBusy: false, isDone: false };
+  return {
+    core: initialCore(specification),
+    stop: 0,
+    ask: 0,
+    moves: 0,
+    desyncs: 0,
+    wrong: 0,
+    translations: 0,
+    patience: specification.patience,
+    hover: null,
+    flash: null,
+    isBusy: false,
+    isDone: false,
+  };
 }
 
 /** 0 while sailing the route, i + 1 while question i is asked. */

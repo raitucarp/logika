@@ -19,15 +19,19 @@ export const parse = (id: string): Pair => {
 };
 
 /** How many times s can be halved (the power of 2 in s). */
-export const exponentOfTwo = (number: number): number => (number > 0 && number % 2 === 0 ? 1 + exponentOfTwo(number / 2) : 0);
+export const exponentOfTwo = (number: number): number =>
+  number > 0 && number % 2 === 0 ? 1 + exponentOfTwo(number / 2) : 0;
 /** How many times s can be divided by 3. */
-export const exponentOfThree = (number: number): number => (number > 0 && number % 3 === 0 ? 1 + exponentOfThree(number / 3) : 0);
+export const exponentOfThree = (number: number): number =>
+  number > 0 && number % 3 === 0 ? 1 + exponentOfThree(number / 3) : 0;
 /** The odd number left after halving s as often as possible. */
 export const oddOf = (number: number) => number / 2 ** exponentOfTwo(number);
 /** s, s/2, s/4, … down to the odd number. */
-export const halves = (number: number): number[] => (number > 0 && number % 2 === 0 ? [number, ...halves(number / 2)] : [number]);
+export const halves = (number: number): number[] =>
+  number > 0 && number % 2 === 0 ? [number, ...halves(number / 2)] : [number];
 /** s, s/3, … while it divides by 3. */
-export const thirds = (number: number): number[] => (number > 0 && number % 3 === 0 ? [number, ...thirds(number / 3)] : [number]);
+export const thirds = (number: number): number[] =>
+  number > 0 && number % 3 === 0 ? [number, ...thirds(number / 3)] : [number];
 
 export const seatOf = (rule: Rule, clanNumber: number, rowerNumber: number) =>
   match(rule)

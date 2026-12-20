@@ -20,7 +20,10 @@ export const removed = (world: World, cab: string): World => {
   };
 };
 
-export const moved = (world: World, cab: string, to: Tile): World => ({ ...world, positions: { ...world.positions, [cab]: to } });
+export const moved = (world: World, cab: string, to: Tile): World => ({
+  ...world,
+  positions: { ...world.positions, [cab]: to },
+});
 
 /** Empty pedestals (no cabinet standing on them). */
 export const freeSpots = ({ spots, cabinets }: Specification, world: World) => {

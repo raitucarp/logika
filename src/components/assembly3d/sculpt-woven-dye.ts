@@ -18,7 +18,13 @@ const TEAL = 0x1f9e93;
 
 /** A raised, dyed tile sitting on the plain mat at cell ⟨i, j⟩. */
 function dyedTile(parent: THREE.Object3D, material: THREE.Material, index: number, innerIndex: number) {
-  place(parent, new THREE.Mesh(new THREE.BoxGeometry(CELL - 0.12, RAISE, CELL - 0.12), material), cellOffset(innerIndex), MATERIAL_TOP + RAISE / 2, cellOffset(index));
+  place(
+    parent,
+    new THREE.Mesh(new THREE.BoxGeometry(CELL - 0.12, RAISE, CELL - 0.12), material),
+    cellOffset(innerIndex),
+    MATERIAL_TOP + RAISE / 2,
+    cellOffset(index)
+  );
 }
 
 const isRowOfColumn = ({ row, column }: IsRowOfColumnInput) => row === column;

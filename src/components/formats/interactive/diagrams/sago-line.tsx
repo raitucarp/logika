@@ -2,7 +2,18 @@ import { map, range } from "lodash-es";
 import { match } from "ts-pattern";
 import type { DiagramStepProps } from "./diagram-step";
 import { INK, NO_OUTLINE } from "./inks";
-import { PITH, TRUNK_TO_TROUGH, TROUGH_TO_POT, TRUNK_Y, BY, centerY, link, Rack, Troughs, Pots } from "./sago-line-parts";
+import {
+  PITH,
+  TRUNK_TO_TROUGH,
+  TROUGH_TO_POT,
+  TRUNK_Y,
+  BY,
+  centerY,
+  link,
+  Rack,
+  Troughs,
+  Pots,
+} from "./sago-line-parts";
 import { Families } from "./sago-line-families";
 
 const RECORD = {

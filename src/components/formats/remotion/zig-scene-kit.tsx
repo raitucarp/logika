@@ -17,7 +17,13 @@ export const HUE = {
   muted: "rgba(246,240,228,0.55)",
 };
 
-const TRAIL_LINE = { fill: "none", strokeWidth: "3", strokeLinecap: "round", strokeLinejoin: "round", opacity: 0.85 } as const;
+const TRAIL_LINE = {
+  fill: "none",
+  strokeWidth: "3",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  opacity: 0.85,
+} as const;
 
 interface PanAddress {
   readonly row: number;

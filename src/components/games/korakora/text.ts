@@ -19,17 +19,24 @@ export const fill = (template: string, variables: Record<string, string | number
 /** An element as written in the world (⟨n, m⟩, −3, ∅, {0,1}). */
 export const say = ({ pairText, emptySet }: Labels, id: string) => shown(id, pairText, emptySet);
 
-export const isleName = ({ firstIsland, secondIsland }: Labels, isle: Isle) => (isle === "first" ? firstIsland : secondIsland);
+export const isleName = ({ firstIsland, secondIsland }: Labels, isle: Isle) =>
+  isle === "first" ? firstIsland : secondIsland;
 
 /** Names used in a side's messages: the sailing fleet, the other island, both sets. */
 export function sideVariables(labels: Labels, specification: Specification, side: Side) {
   const from = sourceIsle(side);
   const to: Isle = from === "first" ? "second" : "first";
-  return { fleet: isleName(labels, from), other: isleName(labels, to), from: fleetOf(specification, from).set, to: fleetOf(specification, to).set };
+  return {
+    fleet: isleName(labels, from),
+    other: isleName(labels, to),
+    from: fleetOf(specification, from).set,
+    to: fleetOf(specification, to).set,
+  };
 }
 
 /** A verdict plaque, e.g. "ℕ ≈ ℕ × ℕ". */
-export const verdictText = (labels: Labels, { first, second }: Specification, verdict: Verdict) => fill(labels.verdict[verdict], { a: first.set, b: second.set });
+export const verdictText = (labels: Labels, { first, second }: Specification, verdict: Verdict) =>
+  fill(labels.verdict[verdict], { a: first.set, b: second.set });
 
 const createCardPlaque = ({ sign }: Card, index: number) => ({ id: `card:${index}`, text: sign });
 

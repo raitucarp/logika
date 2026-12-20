@@ -27,7 +27,12 @@ function archCurve(spot: Spot, otherSpot: Spot, top: number, scale: number) {
   const length = direction.length();
   // Lean to the right of the direction of travel (seen from above).
   const side = new THREE.Vector3(-direction.z, 0, direction.x).normalize().multiplyScalar(0.26 * scale);
-  const mid = point.clone().add(otherPoint).multiplyScalar(0.5).add(side).setY(top + (0.3 + 0.16 * length) * Math.min(1, scale + 0.2));
+  const mid = point
+    .clone()
+    .add(otherPoint)
+    .multiplyScalar(0.5)
+    .add(side)
+    .setY(top + (0.3 + 0.16 * length) * Math.min(1, scale + 0.2));
   return new THREE.QuadraticBezierCurve3(point, mid, otherPoint);
 }
 
@@ -46,7 +51,15 @@ function loopCurve(spot: Spot, top: number, out: THREE.Vector3, scale: number) {
 }
 
 /** Builds one thread (from peg spot a to b; `out` points away from the board centre for loops). */
-export function makeThread(spot: Spot, otherSpot: Spot, isLoop: boolean, out: THREE.Vector3, look: ThreadLook, top: number, scale = 1) {
+export function makeThread(
+  spot: Spot,
+  otherSpot: Spot,
+  isLoop: boolean,
+  out: THREE.Vector3,
+  look: ThreadLook,
+  top: number,
+  scale = 1
+) {
   const { isBold, color, pick } = look;
   const group = new THREE.Group();
   const curve = isLoop ? loopCurve(spot, top, out, scale) : archCurve(spot, otherSpot, top, scale);

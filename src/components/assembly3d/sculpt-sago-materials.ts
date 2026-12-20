@@ -22,10 +22,21 @@ export function createSagoMaterials(surface: SharedSurfacePack): SagoMaterials {
     bark: new THREE.MeshStandardMaterial({ color: 0x5b3a22, roughness: 0.92 }),
     pith: new THREE.MeshStandardMaterial({ color: 0xe9dcc0, roughness: 0.8 }),
     frond: new THREE.MeshStandardMaterial({ color: 0x7d8a3a, roughness: 0.6, side: THREE.DoubleSide }),
-    lake: new THREE.MeshPhysicalMaterial({ color: 0x3f7f86, roughness: 0.12, clearcoat: 0.8, transparent: true, opacity: 0.9 }),
+    lake: new THREE.MeshPhysicalMaterial({
+      color: 0x3f7f86,
+      roughness: 0.12,
+      clearcoat: 0.8,
+      transparent: true,
+      opacity: 0.9,
+    }),
     starch: new THREE.MeshStandardMaterial({ color: 0xf7f3ea, roughness: 0.7 }),
     papeda: new THREE.MeshPhysicalMaterial({ color: 0xd8e2d4, roughness: 0.15, transmission: 0.3, clearcoat: 0.6 }),
-    fire: new THREE.MeshStandardMaterial({ color: 0xffa040, emissive: 0xff6a10, emissiveIntensity: 1.5, roughness: 0.4 }),
+    fire: new THREE.MeshStandardMaterial({
+      color: 0xffa040,
+      emissive: 0xff6a10,
+      emissiveIntensity: 1.5,
+      roughness: 0.4,
+    }),
     bamboo: new THREE.MeshStandardMaterial({ color: 0xb9a35a, roughness: 0.5 }),
     hill: new THREE.MeshStandardMaterial({ color: 0x3f6b3a, roughness: 0.95 }),
   };

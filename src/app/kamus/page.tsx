@@ -12,7 +12,13 @@ import { glossaryJsonLinkedData } from "@/lib/seo/glossary-json-linked-data";
 import { breadcrumbJsonLinkedData } from "@/lib/seo/json-linked-data";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 
-const { metadataTitle: title, metadataDescription: description, eyebrow: pageName, heading: question, lead } = pagesCopy.kamus;
+const {
+  metadataTitle: title,
+  metadataDescription: description,
+  eyebrow: pageName,
+  heading: question,
+  lead,
+} = pagesCopy.kamus;
 const PATH = "/kamus/";
 const INTRO_CLASS_NAME = "mb-10 max-w-3xl";
 const MAIN_CLASS_NAME = container({ pad: "page", className: "flex-1" });
@@ -22,7 +28,10 @@ const LEAD_CLASS_NAME = text({ size: "base", className: "mt-3" });
 
 const GROUPS = buildGlossaryGroups();
 const CRUMBS = [{ name: navigationCopy.sectionPage.breadcrumbHome, path: "/" }, { name: pageName }];
-const STRUCTURED_DATA = [breadcrumbJsonLinkedData(CRUMBS), glossaryJsonLinkedData({ name: pageName, description, path: PATH }, GROUPS)];
+const STRUCTURED_DATA = [
+  breadcrumbJsonLinkedData(CRUMBS),
+  glossaryJsonLinkedData({ name: pageName, description, path: PATH }, GROUPS),
+];
 
 export const metadata: Metadata = buildPageMetadata({ title, description, path: PATH });
 

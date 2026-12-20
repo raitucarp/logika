@@ -41,7 +41,13 @@ export interface SproutSpecification {
 export type TaskSpecification =
   | { readonly kind: "successors" | "parent" | "below"; readonly of: string }
   | { readonly kind: "branches" }
-  | { readonly kind: "choose"; readonly prompt: string[]; readonly options: string[]; readonly answer: number; readonly notes: string[] };
+  | {
+      readonly kind: "choose";
+      readonly prompt: string[];
+      readonly options: string[];
+      readonly answer: number;
+      readonly notes: string[];
+    };
 
 /** A child seen from Bonar's knot: its symbol, the size of its subtree (or "cut"), and whether fog hides that size. */
 export type KidSpecification = [string, number | "inf" | "cut"] | [string, number | "inf" | "cut", "fog"];

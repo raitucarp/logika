@@ -14,7 +14,8 @@ import { fill } from "./inverse-math-text";
 import { LAB_STACKS } from "./lab-looks";
 import { cut } from "./CutsLabs.styles";
 
-const createMark = (row: number, at: Fraction | null, tone: CutMark["tone"]): CutMark | null => (at ? { row, at, text: fractionText(at), tone } : null);
+const createMark = (row: number, at: Fraction | null, tone: CutMark["tone"]): CutMark | null =>
+  at ? { row, at, text: fractionText(at), tone } : null;
 
 const CUT_EMBED_PANEL = {
   waterStep: { className: cut.step({ tone: "water" }) },

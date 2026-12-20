@@ -3,7 +3,10 @@ import type { LucideIcon } from "lucide-react";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { LAB_BUTTONS, LAB_LOOKS } from "./lab-looks";
 
-type NativeProps = Pick<React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "disabled" | "className" | "aria-pressed">;
+type NativeProps = Pick<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  "onClick" | "disabled" | "className" | "aria-pressed"
+>;
 
 interface LabActionProps extends NativeProps {
   readonly icon: LucideIcon;

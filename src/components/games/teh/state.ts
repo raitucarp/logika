@@ -51,6 +51,10 @@ export function hudItems(specification: Specification, state: SessionState, labe
     { label: hudOrder, value: `${Math.min(state.order + 1, length)}/${length}` },
     { label: hudRails, value: `${state.aims}/${par}`, tone: state.aims > par ? "warn" : "default" },
     { label: hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
-    { label: hudPatience, value: `${state.patience}/${specification.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
+    {
+      label: hudPatience,
+      value: `${state.patience}/${specification.patience}`,
+      tone: state.patience <= 1 ? "bad" : "default",
+    },
   ];
 }

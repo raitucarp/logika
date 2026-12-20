@@ -71,7 +71,9 @@ export interface Tally {
 }
 
 /** Care: no mistake, no correction beyond need, no check beyond the free ones. */
-export const careful = ({ ink, checks }: Specification, tally: Tally) => tally.mistakes === 0 && tally.ink <= ink && tally.checks <= checks;
+export const careful = ({ ink, checks }: Specification, tally: Tally) =>
+  tally.mistakes === 0 && tally.ink <= ink && tally.checks <= checks;
 
 /** One star for winning, one for care, one for staying within the target moves. */
-export const starsFor = (specification: Specification, tally: Tally): 1 | 2 | 3 => toStars(1 + (careful(specification, tally) ? 1 : 0) + (tally.moves <= specification.targetMoves ? 1 : 0));
+export const starsFor = (specification: Specification, tally: Tally): 1 | 2 | 3 =>
+  toStars(1 + (careful(specification, tally) ? 1 : 0) + (tally.moves <= specification.targetMoves ? 1 : 0));

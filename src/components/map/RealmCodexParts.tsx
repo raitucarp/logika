@@ -25,7 +25,11 @@ const codexStatisticsOf = ({ part, live: isLive }: Realm, completedKeys: readonl
     [copy.landscapeLabel, biome],
     [copy.scopeLabel, `${chapterCount} ${copy.chapterUnit} · ${sectionCount} ${copy.sectionUnit}`],
     isLive && [copy.progressLabel, `${progressPercent}%`, GAMIFIED],
-    potential > 0 && [copy.worthLabel, `${copy.pointsPrefix} ${formatPointCount(potential)} ${copy.pointsUnit}`, GAMIFIED],
+    potential > 0 && [
+      copy.worthLabel,
+      `${copy.pointsPrefix} ${formatPointCount(potential)} ${copy.pointsUnit}`,
+      GAMIFIED,
+    ],
   ]);
 };
 

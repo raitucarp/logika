@@ -49,7 +49,10 @@ export const loadOf = (build: Build, representative: Representative) => {
     .otherwise(constant(0));
 };
 
-const slipTimes = (representative: Representative, factor: number): Representative => (factor >= 0 ? [representative[0] * factor, representative[1] * factor] : [representative[1] * -factor, representative[0] * -factor]);
+const slipTimes = (representative: Representative, factor: number): Representative =>
+  factor >= 0
+    ? [representative[0] * factor, representative[1] * factor]
+    : [representative[1] * -factor, representative[0] * -factor];
 
 function slipApply(representative: Representative, operation: BuildOperation): Representative | null {
   const whenSlipAdds = ({ by }: WhenSlipAddsInput): Representative | null => {

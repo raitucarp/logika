@@ -102,7 +102,8 @@ export const readout = (cell: Cell, remaining: School[]) => {
 
 /** Same coordinates in another order (⟨3, 1⟩ vs ⟨1, 3⟩). */
 export const isReordering = (specification: Specification, cell: Cell, otherCell: Cell) =>
-  !isEqual(cell, otherCell) && isEqual(sortBy(valuesOf(specification, cell)), sortBy(valuesOf(specification, otherCell)));
+  !isEqual(cell, otherCell) &&
+  isEqual(sortBy(valuesOf(specification, cell)), sortBy(valuesOf(specification, otherCell)));
 
 /** A school with an exact clue that the cast crossing reorders: the player swapped coordinates. */
 export const swappedSchool = (specification: Specification, cell: Cell, remaining: School[]) => {

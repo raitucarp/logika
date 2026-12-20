@@ -12,10 +12,7 @@ export interface FunctionBasicsFormula {
 
 /** One test an input must pass to fall into a case (all tests of a case must hold). */
 export type FunctionBasicsCondition =
-  | { kind: "even" }
-  | { kind: "odd" }
-  | { kind: "atLeast"; threshold: number }
-  | { kind: "below"; threshold: number };
+  { kind: "even" } | { kind: "odd" } | { kind: "atLeast"; threshold: number } | { kind: "below"; threshold: number };
 
 /** What a case does with its input: x/2, (x + 1)/2, or x + n. */
 export type FunctionBasicsRule = { kind: "half" } | { kind: "halfUp" } | { kind: "plus"; addend: number };

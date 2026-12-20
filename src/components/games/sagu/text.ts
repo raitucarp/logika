@@ -16,7 +16,8 @@ export const fill = (template: string, variables: Record<string, string | number
 export const listOf = ({ listJoin, none }: Labels, items: string[]) => (items.length ? join(items, listJoin) : none);
 
 /** A value as the player reads it ("3 sempe" for numbers). */
-export const itemText = ({ numUnit: numberUnit }: Labels, itemId: string) => (isNumber(itemId) ? fill(numberUnit, { x: itemId }) : itemId);
+export const itemText = ({ numUnit: numberUnit }: Labels, itemId: string) =>
+  isNumber(itemId) ? fill(numberUnit, { x: itemId }) : itemId;
 
 export const nameOf = (stations: Stations, id: string) => stations[id]?.name ?? id;
 

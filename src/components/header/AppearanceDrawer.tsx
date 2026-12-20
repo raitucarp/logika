@@ -6,7 +6,14 @@ import { settingsDrawerOpenAtom, themeSettingsAtom } from "@/store/atoms";
 import { AlmanacSheet, AlmanacSheetContent } from "@/components/ui/primitives";
 import { trackAppearance } from "@/lib/analytics/activity";
 import { APPEARANCE_DRAWER_COPY } from "./presets";
-import { FontOptions, ModeOptions, PaletteOptions, ScaleOptions, type AppearanceOptionsProps, type UpdateTheme } from "./AppearanceOptions";
+import {
+  FontOptions,
+  ModeOptions,
+  PaletteOptions,
+  ScaleOptions,
+  type AppearanceOptionsProps,
+  type UpdateTheme,
+} from "./AppearanceOptions";
 import { appearanceDrawer as appearanceDrawerStyles } from "./AppearanceDrawer.styles";
 import type { ThemeSettings } from "@/store/atoms";
 

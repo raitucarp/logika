@@ -50,13 +50,15 @@ interface FrameProps {
 }
 
 /** A pan of row 0 whitens as the rake passes; every other row stays brine. */
-const panLookAt = (frame: number) => (row: number, column: number): PanLook => {
-  if (row !== 0) return EMPTY_PAN;
-  const passFrame = COUNT_START + column * FRAMES_PER_PAN;
-  const salt = grow(frame, passFrame, passFrame + SALT_FRAMES);
-  const text = String(column);
-  return { salt, text };
-};
+const panLookAt =
+  (frame: number) =>
+  (row: number, column: number): PanLook => {
+    if (row !== 0) return EMPTY_PAN;
+    const passFrame = COUNT_START + column * FRAMES_PER_PAN;
+    const salt = grow(frame, passFrame, passFrame + SALT_FRAMES);
+    const text = String(column);
+    return { salt, text };
+  };
 
 /** A cross beside every row the count never reaches. */
 function UnreachedRowMarks({ frame }: FrameProps) {
@@ -88,15 +90,20 @@ function RunOffArrow({ frame }: FrameProps) {
 /** The running count beside the field, then why row 1 never gets a number. */
 function CountNotes({ frame, labels }: ActionProps) {
   const reached = Math.min(COLUMNS, Math.floor(Math.max(0, (frame - COUNT_START) / FRAMES_PER_PAN)) + 1);
-  const count = frame < RUN_OFF_FRAME ? Math.max(0, reached - 1) : COLUMNS + Math.floor((frame - RUN_OFF_FRAME) * RUN_OFF_SPEED);
+  const count =
+    frame < RUN_OFF_FRAME ? Math.max(0, reached - 1) : COLUMNS + Math.floor((frame - RUN_OFF_FRAME) * RUN_OFF_SPEED);
   const neverOpacity = grow(frame, ...NEVER_LINE_FRAMES);
   const noteOpacity = grow(frame, ...NEVER_NOTE_FRAMES);
   return (
     <>
       <text {...NOTES.count}>{`${labels.countPrefix ?? "#"} ${count}`}</text>
       <text {...NOTES.pair}>{`⟨0, ${count}⟩`}</text>
-      <text {...NOTES.never} opacity={neverOpacity}>{labels.neverLine}</text>
-      <text {...NOTES.neverNote} opacity={noteOpacity}>{labels.neverNote}</text>
+      <text {...NOTES.never} opacity={neverOpacity}>
+        {labels.neverLine}
+      </text>
+      <text {...NOTES.neverNote} opacity={noteOpacity}>
+        {labels.neverNote}
+      </text>
     </>
   );
 }

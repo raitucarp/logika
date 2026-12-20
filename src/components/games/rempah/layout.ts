@@ -19,7 +19,16 @@ export const PANEL_Y = 1.2;
  * so the smallest reaches a size in CSS px that suits the canvas (a glyph is
  * 2/3 of a sprite's height).
  */
-export const TEXT = { name: 0.36, information: 0.28, flag: 0.3, hover: 0.3, sign: 0.28, head: 0.31, line: 0.28, button: 0.3 };
+export const TEXT = {
+  name: 0.36,
+  information: 0.28,
+  flag: 0.3,
+  hover: 0.3,
+  sign: 0.28,
+  head: 0.31,
+  line: 0.28,
+  button: 0.3,
+};
 
 export function layoutOf(specification: Specification) {
   const [columns, rows] = specification.size;

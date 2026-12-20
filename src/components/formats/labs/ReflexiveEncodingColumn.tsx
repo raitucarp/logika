@@ -32,7 +32,13 @@ const ENTRY_TO = { opacity: 1, y: 0 };
 const EXIT_TO = { opacity: 0, y: 6 };
 
 const REFLEXIVE_ENCODING_COLUMN = {
-  member: { layout: true, initial: ENTRY_FROM, animate: ENTRY_TO, exit: EXIT_TO, className: otherReflexive.memberRow() },
+  member: {
+    layout: true,
+    initial: ENTRY_FROM,
+    animate: ENTRY_TO,
+    exit: EXIT_TO,
+    className: otherReflexive.memberRow(),
+  },
   memberMotion: { initial: false },
 } as const;
 

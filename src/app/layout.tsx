@@ -34,7 +34,9 @@ export const metadata = SITE_METADATA;
 export const viewport = SITE_VIEWPORT;
 
 /** Applies the saved mode, palette and font before the first paint, so a dark reader never sees a light flash. */
-const SAVED_THEME_SCRIPT = { __html: `(function(){try{var raw=localStorage.getItem('logika-theme-settings-v1');if(!raw)return;var t=JSON.parse(raw);var r=document.documentElement;if(t.mode){r.setAttribute('data-mode',t.mode);if(t.mode==='dark')r.classList.add('dark');}if(t.palette)r.setAttribute('data-palette',t.palette);if(t.font)r.setAttribute('data-font',t.font);}catch(e){}})();` };
+const SAVED_THEME_SCRIPT = {
+  __html: `(function(){try{var raw=localStorage.getItem('logika-theme-settings-v1');if(!raw)return;var t=JSON.parse(raw);var r=document.documentElement;if(t.mode){r.setAttribute('data-mode',t.mode);if(t.mode==='dark')r.classList.add('dark');}if(t.palette)r.setAttribute('data-palette',t.palette);if(t.font)r.setAttribute('data-font',t.font);}catch(e){}})();`,
+};
 
 const FONT_CLASS_NAMES = [
   fraunces.variable,

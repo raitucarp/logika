@@ -4,7 +4,10 @@ const HUD_SHARE = 0.16;
 const MARGIN = 0.2;
 
 /** Ground point (y = 0) shown at a screen offset. */
-const groundAt = (screenX: number, screenY: number) => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
+const groundAt = (screenX: number, screenY: number) => ({
+  x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+  z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+});
 
 /** CSS px kept free for the HUD chips (top) and the overlay buttons (bottom): phones wrap the HUD to more rows than tablets. */
 const portraitBands = (width: number) => ({ top: width < 500 ? 108 : 84, bottom: 52, side: 6 });
@@ -22,8 +25,15 @@ export function portraitView(box: ScreenBox, width: number, height: number): Vie
   const { screenX1, screenX0, screenY1, screenY0 } = box;
   const bands = portraitBands(width);
   const free = height - bands.top - bands.bottom;
-  const ppu = Math.min((width - 2 * bands.side) / (screenX1 - screenX0 + 2 * MARGIN), free / (screenY1 - screenY0 + 2 * MARGIN));
-  return { ppu, screenX: (screenX0 + screenX1) / 2, screenY: (screenY0 + screenY1) / 2 + (bands.top + free / 2 - height / 2) / ppu };
+  const ppu = Math.min(
+    (width - 2 * bands.side) / (screenX1 - screenX0 + 2 * MARGIN),
+    free / (screenY1 - screenY0 + 2 * MARGIN)
+  );
+  return {
+    ppu,
+    screenX: (screenX0 + screenX1) / 2,
+    screenY: (screenY0 + screenY1) / 2 + (bands.top + free / 2 - height / 2) / ppu,
+  };
 }
 
 /** The view of a wide canvas: the box below the HUD band (at least 16% or 96 px), centred across. */

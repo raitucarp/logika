@@ -1,7 +1,16 @@
 import * as THREE from "three";
 import { forEach, includes, map, uniq } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
-import { CLOTH_HEIGHT, CLOTH_WIDTH, GRID, VALUES, cellAt, moriSheet, waxDot, type BatikMaterials } from "./sculpt-batik-materials";
+import {
+  CLOTH_HEIGHT,
+  CLOTH_WIDTH,
+  GRID,
+  VALUES,
+  cellAt,
+  moriSheet,
+  waxDot,
+  type BatikMaterials,
+} from "./sculpt-batik-materials";
 
 /** The dye of each row: nila (indigo), soga (brown), mengkudu (red), first row lowest. */
 const DYES = [0x2d3a8c, 0x8a5a2b, 0xa8322b];
@@ -17,7 +26,15 @@ function tempayan(materials: BatikMaterials, dye: number, isOpen: boolean) {
   body.scale.y = 0.95;
   group.add(body, place(new THREE.CylinderGeometry(0.12, 0.14, 0.06, 22), clay, 0, 0.32, 0));
   if (isOpen) {
-    group.add(place(new THREE.CylinderGeometry(0.11, 0.11, 0.012, 22), new THREE.MeshStandardMaterial({ color: dye, roughness: 0.15 }), 0, 0.345, 0));
+    group.add(
+      place(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.012, 22),
+        new THREE.MeshStandardMaterial({ color: dye, roughness: 0.15 }),
+        0,
+        0.345,
+        0
+      )
+    );
     const ring = place(new THREE.TorusGeometry(0.125, 0.012, 8, 28), gold, 0, 0.352, 0);
     ring.rotation.x = Math.PI / 2;
     group.add(ring);

@@ -33,7 +33,10 @@ export function dropObject(node: THREE.Object3D) {
 
 /** Invisible but raycastable mesh (the picker skips only `visible = false`); ignored by the framer. */
 export function hitMesh(geometry: THREE.BufferGeometry) {
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
+  const mesh = new THREE.Mesh(
+    geometry,
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
+  );
   mesh.userData.noFrame = true;
   return mesh;
 }

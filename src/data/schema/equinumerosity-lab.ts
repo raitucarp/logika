@@ -15,7 +15,14 @@ export type {
   EquinumerosityRuleKind,
   EquinumerositySetKind,
 } from "./equinumerosity-lab-match";
-export type { EquinumerosityEnumPreset, EquinumerosityNatWords, EquinumerosityTabWords, EquinumerosityTrayTab, EquinumerosityTraysConfiguration, EquinumerosityUnionWords } from "./equinumerosity-lab-trays";
+export type {
+  EquinumerosityEnumPreset,
+  EquinumerosityNatWords,
+  EquinumerosityTabWords,
+  EquinumerosityTrayTab,
+  EquinumerosityTraysConfiguration,
+  EquinumerosityUnionWords,
+} from "./equinumerosity-lab-trays";
 export type { EquinumerosityFeastConfiguration, EquinumerosityFeastMode } from "./equinumerosity-lab-feast";
 
 export interface EquinumerosityLabConfiguration {

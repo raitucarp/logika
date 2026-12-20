@@ -2,7 +2,16 @@ import * as THREE from "three";
 import { filter, forEach, map, range } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
 import { inSet } from "@/components/formats/labs/red-math";
-import { AXIS_Y, COUNT, DECK_HEIGHT, LOG_RADIUS, TILT, cannonX, muzzleOf, type CannonMaterials } from "./sculpt-cannon-materials";
+import {
+  AXIS_Y,
+  COUNT,
+  DECK_HEIGHT,
+  LOG_RADIUS,
+  TILT,
+  cannonX,
+  muzzleOf,
+  type CannonMaterials,
+} from "./sculpt-cannon-materials";
 
 const isEvenCannon = (index: number) => inSet({ kind: "evens" }, index);
 

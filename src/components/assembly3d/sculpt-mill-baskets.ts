@@ -16,8 +16,16 @@ export function makeBakulRow(materials: MillMaterials) {
 }
 
 /** A bamboo chute from a sack's spot on the loft to the mouth of a bakul. */
-const chute = ({ bamboo }: MillMaterials, from: THREE.Vector3, to: THREE.Vector3, material: THREE.Material = bamboo) => {
-  const mid = from.clone().lerp(to, 0.5).add(new THREE.Vector3(0, 0.05, 0));
+const chute = (
+  { bamboo }: MillMaterials,
+  from: THREE.Vector3,
+  to: THREE.Vector3,
+  material: THREE.Material = bamboo
+) => {
+  const mid = from
+    .clone()
+    .lerp(to, 0.5)
+    .add(new THREE.Vector3(0, 0.05, 0));
   return ribbonAlong(new THREE.CatmullRomCurve3([from, mid, to]), material, 0.022);
 };
 

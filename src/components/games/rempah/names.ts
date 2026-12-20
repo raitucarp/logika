@@ -22,7 +22,6 @@ interface IsCostOfZeroInput {
  * typically). Works in screen units, so it holds at any zoom.
  */
 
-
 /** Points along a lane a season sign may sit at, in order of preference. */
 export const ALONG = [0.5, 0.35, 0.65];
 

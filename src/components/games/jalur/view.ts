@@ -13,7 +13,12 @@ import type { Labels, Specification } from "./types";
 import type { RefreshBankCellInput, RefreshKeyInput, RefreshSeatInput, StrokeRowerInput } from "./view-types";
 
 /** The tool each working key of the pad stands for. */
-const TOOL_OF_KEY: Record<string, string | undefined> = { half: "bagi2", third: "bagi3", plus: "tambah1", empty: "kosong" };
+const TOOL_OF_KEY: Record<string, string | undefined> = {
+  half: "bagi2",
+  third: "bagi3",
+  plus: "tambah1",
+  empty: "kosong",
+};
 
 /**
  * Keeps the river bank in step with the session state: seat numbers,

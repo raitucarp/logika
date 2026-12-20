@@ -14,7 +14,13 @@ export interface Target {
 }
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.sack === otherTarget.sack && target.basket === otherTarget.basket && target.chute === otherTarget.chute && target.button === otherTarget.button && target.house === otherTarget.house;
+  !!target &&
+  !!otherTarget &&
+  target.sack === otherTarget.sack &&
+  target.basket === otherTarget.basket &&
+  target.chute === otherTarget.chute &&
+  target.button === otherTarget.button &&
+  target.house === otherTarget.house;
 
 export interface SessionState {
   round: number;
@@ -62,9 +68,19 @@ export function hudItems(specification: Specification, state: SessionState, labe
   const { rounds } = specification;
   const hasTests = rounds[state.round]?.kind !== "build";
   return compact([
-    { label: labels.hudPatience, value: `${state.patience}/${specification.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
+    {
+      label: labels.hudPatience,
+      value: `${state.patience}/${specification.patience}`,
+      tone: state.patience <= 1 ? "bad" : "default",
+    },
     { label: labels.hudOrder, value: `${Math.min(state.round + 1, rounds.length)}/${rounds.length}` },
-    { label: hasTests ? labels.hudTests : labels.hudSteps, value: `${state.steps}/${state.targetSteps}`, tone: state.steps > state.targetSteps ? "warn" : "default" },
-    state.time !== null ? { label: labels.hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" } : null,
+    {
+      label: hasTests ? labels.hudTests : labels.hudSteps,
+      value: `${state.steps}/${state.targetSteps}`,
+      tone: state.steps > state.targetSteps ? "warn" : "default",
+    },
+    state.time !== null
+      ? { label: labels.hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" }
+      : null,
   ] satisfies (HudItem | null)[]);
 }

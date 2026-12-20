@@ -24,7 +24,15 @@ const BERUGAQ = {
   post: { stroke: INK.soft, strokeWidth: "1.2" },
   floor: { d: "M14 14 H106 L112 52 H8 Z", fill: WOOD, stroke: INK.soft, strokeWidth: "1.1" },
   legs: { d: "M60 14 V4 M60 52 V42 M12 52 V58 M108 52 V58", stroke: INK.soft, strokeWidth: "1.2" },
-  material: { cx: centerX, cy: centerY, rx: 32, ry: 19, stroke: INK.gold, strokeWidth: "0.8", strokeDasharray: "2 1.5" },
+  material: {
+    cx: centerX,
+    cy: centerY,
+    rx: 32,
+    ry: 19,
+    stroke: INK.gold,
+    strokeWidth: "0.8",
+    strokeDasharray: "2 1.5",
+  },
 } as const;
 
 const renderPost = ([x, y]: number[]) => {
@@ -58,7 +66,11 @@ const GUESTS = {
   head: { r: 2.2, stroke: INK.soft, strokeWidth: "0.9" },
   shoulders: { stroke: INK.soft, strokeWidth: "0.9" },
   dulang: { cx: centerX, cy: centerY, rx: 8, ry: 5, fill: WOOD, stroke: INK.soft, strokeWidth: "1" },
-  tembolaq: { d: `M${centerX - 6} ${centerY} L${centerX} ${centerY - 8} L${centerX + 6} ${centerY}`, stroke: INK.primary, strokeWidth: "1" },
+  tembolaq: {
+    d: `M${centerX - 6} ${centerY} L${centerX} ${centerY - 8} L${centerX + 6} ${centerY}`,
+    stroke: INK.primary,
+    strokeWidth: "1",
+  },
 } as const;
 
 const renderGuest = (index: number) => {

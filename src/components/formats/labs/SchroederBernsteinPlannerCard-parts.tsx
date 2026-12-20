@@ -8,7 +8,9 @@ import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { lab } from "./lab.styles";
 import { schroederBernstein } from "./SchroderLabs.styles";
 
-const RULE_CHIPS_CUSTOM_TAG = { className: lab.toggle({ active: true, outlined: true, className: "cursor-default" }) } as const;
+const RULE_CHIPS_CUSTOM_TAG = {
+  className: lab.toggle({ active: true, outlined: true, className: "cursor-default" }),
+} as const;
 
 interface RuleChipsProps {
   readonly label: string;

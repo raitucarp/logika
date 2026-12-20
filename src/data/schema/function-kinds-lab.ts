@@ -2,7 +2,11 @@
 
 import type { FunctionKindNatConfiguration } from "./function-kinds-lab-nat";
 
-export type { FunctionKindNatConfiguration, FunctionKindNatFunctionCopy, FunctionKindNatFunctionId } from "./function-kinds-lab-nat";
+export type {
+  FunctionKindNatConfiguration,
+  FunctionKindNatFunctionCopy,
+  FunctionKindNatFunctionId,
+} from "./function-kinds-lab-nat";
 
 /** A dancer of the row (a member of the domain A) or a kerawang mat (a member of the codomain B). */
 export interface FunctionKindMember {

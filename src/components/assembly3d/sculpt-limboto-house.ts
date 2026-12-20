@@ -5,7 +5,11 @@ import { HOUSE_AT, lift, type LimbotoMaterials } from "./sculpt-limboto-material
 
 /** A gable roof: a triangular prism `w` wide and `d` deep with its ridge `h` above the eaves. */
 export function gable(width: number, depth: number, height: number, material: THREE.Material) {
-  const shape = new THREE.Shape([new THREE.Vector2(-width / 2, 0), new THREE.Vector2(width / 2, 0), new THREE.Vector2(0, height)]);
+  const shape = new THREE.Shape([
+    new THREE.Vector2(-width / 2, 0),
+    new THREE.Vector2(width / 2, 0),
+    new THREE.Vector2(0, height),
+  ]);
   const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
   geometry.translate(0, 0, -depth / 2);
   return new THREE.Mesh(geometry, material);
@@ -59,8 +63,17 @@ export function stiltHouse(materials: LimbotoMaterials, floor: number, width = 0
 export function makeBoundHouse(materials: LimbotoMaterials, towardPost: THREE.Vector3) {
   const group = stiltHouse(materials, lift(HOUSE_AT));
   const from = new THREE.Vector3(0.45, lift(HOUSE_AT), 0);
-  const to = towardPost.clone().setY(lift(HOUSE_AT)).add(new THREE.Vector3(-0.08, 0, 0));
-  const rope = place(new THREE.CylinderGeometry(0.008, 0.008, from.distanceTo(to), 6), materials.ribbonRed, (from.x + to.x) / 2, lift(HOUSE_AT), (from.z + to.z) / 2);
+  const to = towardPost
+    .clone()
+    .setY(lift(HOUSE_AT))
+    .add(new THREE.Vector3(-0.08, 0, 0));
+  const rope = place(
+    new THREE.CylinderGeometry(0.008, 0.008, from.distanceTo(to), 6),
+    materials.ribbonRed,
+    (from.x + to.x) / 2,
+    lift(HOUSE_AT),
+    (from.z + to.z) / 2
+  );
   rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
   group.add(rope);
   return group;

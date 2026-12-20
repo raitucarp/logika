@@ -8,14 +8,21 @@ export const count = {
   note: cva("rounded-2xl bg-elevated p-4 text-sm leading-relaxed text-ink-soft"),
   texBox: cva("overflow-x-auto rounded-xl bg-elevated px-3 py-2 text-center text-xs sm:text-sm"),
   /** Mpok Romlah's sheet of guest lists: cream paper with a batik-brown edge. */
-  sheet: cva("overflow-x-auto rounded-2xl border-2 border-[#c9a56a] bg-[#fbf3e2] p-2 dark:border-[#6b5434] dark:bg-[#2a2216]"),
+  sheet: cva(
+    "overflow-x-auto rounded-2xl border-2 border-[#c9a56a] bg-[#fbf3e2] p-2 dark:border-[#6b5434] dark:bg-[#2a2216]"
+  ),
   table: cva("border-separate border-spacing-1 text-xs"),
   head: cva("px-1 text-center font-mono-code text-xs font-bold text-[#7a5a32] dark:text-[#d9bf8f]"),
   corner: cva("px-1 text-left text-xs font-semibold text-[#7a5a32] dark:text-[#d9bf8f]"),
   rowHead: cva(
     "w-full cursor-pointer whitespace-nowrap rounded-lg px-2 py-1.5 text-left text-xs font-semibold transition-colors hover:bg-[#ebc163]/35",
     {
-      variants: { active: { true: "bg-[#ebc163]/45 text-[#3b2414] dark:text-[#fbefd6]", false: "text-[#5b3a22] dark:text-[#e9dcc3]" } },
+      variants: {
+        active: {
+          true: "bg-[#ebc163]/45 text-[#3b2414] dark:text-[#fbefd6]",
+          false: "text-[#5b3a22] dark:text-[#e9dcc3]",
+        },
+      },
       defaultVariants: { active: false },
     }
   ),
@@ -24,7 +31,10 @@ export const count = {
     "flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-2 transition-all hover:scale-105 hover:border-[#c08a2e]",
     {
       variants: {
-        on: { true: "border-[#2f6f6a] bg-[#2f6f6a] text-white", false: "border-[#d8c3a0] bg-white text-transparent dark:border-[#5a4a33] dark:bg-[#1f1a12]" },
+        on: {
+          true: "border-[#2f6f6a] bg-[#2f6f6a] text-white",
+          false: "border-[#d8c3a0] bg-white text-transparent dark:border-[#5a4a33] dark:bg-[#1f1a12]",
+        },
         diagonal: { true: "ring-[3px] ring-[#ebc163]", false: "" },
         differ: { true: "outline-2 outline-offset-2 outline-[#f06449] outline-dashed", false: "" },
       },
@@ -57,7 +67,9 @@ export const count = {
   }),
   steps: cva("max-h-64 space-y-1.5 overflow-y-auto pr-1"),
   verdict: cva("rounded-2xl border p-3 text-sm font-semibold leading-relaxed text-ink", {
-    variants: { ok: { true: "border-secondary surface-tint-secondary/12", false: "border-primary surface-tint-primary/10" } },
+    variants: {
+      ok: { true: "border-secondary surface-tint-secondary/12", false: "border-primary surface-tint-primary/10" },
+    },
     defaultVariants: { ok: true },
   }),
   /** The counter 2ⁿ possible lists against n houses. */
@@ -86,5 +98,7 @@ export const count = {
     variants: { tone: { d: "bg-gold text-slate-950", clash: "bg-primary text-on-accent" } },
     defaultVariants: { tone: "d" },
   }),
-  select: cva("w-full cursor-pointer rounded-lg border border-line bg-surface px-1.5 py-1 text-xs text-ink hover:border-gold"),
+  select: cva(
+    "w-full cursor-pointer rounded-lg border border-line bg-surface px-1.5 py-1 text-xs text-ink hover:border-gold"
+  ),
 };

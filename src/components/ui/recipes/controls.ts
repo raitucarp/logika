@@ -54,7 +54,9 @@ export const button = cva(
         inline: "p-0 text-sm",
       },
     },
-    compoundVariants: [{ variant: ["primary", "hero", "secondary", "outline", "ghost", "subtle"], className: "rounded-full" }],
+    compoundVariants: [
+      { variant: ["primary", "hero", "secondary", "outline", "ghost", "subtle"], className: "rounded-full" },
+    ],
     defaultVariants: { variant: "primary", size: "md" },
   }
 );

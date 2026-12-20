@@ -15,7 +15,9 @@ const dropdownItem = cva(
 );
 const sheet = {
   overlay: cva("fixed inset-0 z-50 bg-black/40 backdrop-blur-xs"),
-  panel: cva("fixed inset-y-0 right-0 z-50 w-full max-w-sm overflow-y-auto border-l border-line bg-surface p-6 shadow-2xl focus:outline-none"),
+  panel: cva(
+    "fixed inset-y-0 right-0 z-50 w-full max-w-sm overflow-y-auto border-l border-line bg-surface p-6 shadow-2xl focus:outline-none"
+  ),
   header: cva("flex items-start justify-between border-b border-line pb-4"),
   title: cva("font-display text-xl font-bold"),
   description: cva("mt-0.5 text-xs text-ink-muted"),

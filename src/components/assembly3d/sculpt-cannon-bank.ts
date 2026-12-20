@@ -1,7 +1,18 @@
 import * as THREE from "three";
 import { flatMap, forEach, map, range } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
-import { AXIS_Y, COUNT, DECK_HEIGHT, GAP, LOG_LENGTH, LOG_RADIUS, TILT, cannonX, plate, type CannonMaterials } from "./sculpt-cannon-materials";
+import {
+  AXIS_Y,
+  COUNT,
+  DECK_HEIGHT,
+  GAP,
+  LOG_LENGTH,
+  LOG_RADIUS,
+  TILT,
+  cannonX,
+  plate,
+  type CannonMaterials,
+} from "./sculpt-cannon-materials";
 
 /** Where the river runs (z between the banks) and where the far bank begins. */
 export const RIVER = { near: 0.15, far: -1.55 };

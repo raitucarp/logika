@@ -6,7 +6,13 @@ import { ropes, tie } from "./sculpt-loom-ropes";
 import type { LoomMaterials } from "./sculpt-loom-materials";
 
 /** A teak peg with a brass cap standing on (x, z) of a board whose top is at `base`. */
-export function makePeg(materials: LoomMaterials, x: number, z: number, base = 0.05, capMaterial: THREE.Material = materials.gold) {
+export function makePeg(
+  materials: LoomMaterials,
+  x: number,
+  z: number,
+  base = 0.05,
+  capMaterial: THREE.Material = materials.gold
+) {
   const group = new THREE.Group();
   group.add(place(new THREE.CylinderGeometry(0.03, 0.038, 0.34, 12), materials.darkTeak, x, base + 0.17, z));
   group.add(place(new THREE.SphereGeometry(0.045, 14, 10), capMaterial, x, base + 0.36, z));

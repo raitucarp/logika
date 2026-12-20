@@ -32,7 +32,13 @@ const PROP_ARROW_GRAPH = {
   ghost: { stroke: toneColor("ghost"), strokeWidth: 2.4, strokeDasharray: "5 4" },
   halo: { r: GRAPH.node + 5, opacity: 0.35 },
   disc: { r: GRAPH.node, fill: "var(--bg-surface)" },
-  stallLabel: { textAnchor: "middle", fontSize: "18", fontWeight: "700", fontStyle: "italic", fill: "var(--ink-primary)" },
+  stallLabel: {
+    textAnchor: "middle",
+    fontSize: "18",
+    fontWeight: "700",
+    fontStyle: "italic",
+    fill: "var(--ink-primary)",
+  },
   stallName: { fontSize: "11", fontWeight: "600", fill: "var(--ink-muted)" },
   drawing: { viewBox: `0 0 ${GRAPH.width} ${GRAPH.height}`, className: prop.graphSvg(), fill: "none" },
 } as const;

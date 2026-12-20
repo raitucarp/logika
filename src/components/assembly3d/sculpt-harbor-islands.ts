@@ -40,7 +40,9 @@ export function makePerahu(materials: HarborMaterials) {
   hull.rotation.z = Math.PI / 2;
   group.add(hull, place(new THREE.BoxGeometry(0.14, 0.008, 0.008), rattan, 0, 0.03, 0.06));
   const sail = new THREE.Mesh(
-    new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0.08, 0), new THREE.Vector2(0, 0.13)])),
+    new THREE.ShapeGeometry(
+      new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0.08, 0), new THREE.Vector2(0, 0.13)])
+    ),
     sailMaterial
   );
   sail.position.set(-0.03, 0.05, 0);

@@ -31,7 +31,11 @@ export interface SignPlan {
   readonly boxes: ScreenBox[];
 }
 
-const overlaps = ({ screenX0, screenX1, screenY0, screenY1 }: ScreenBox, otherBox: ScreenBox) => screenX0 < otherBox.screenX1 && otherBox.screenX0 < screenX1 && screenY0 < otherBox.screenY1 && otherBox.screenY0 < screenY1;
+const overlaps = ({ screenX0, screenX1, screenY0, screenY1 }: ScreenBox, otherBox: ScreenBox) =>
+  screenX0 < otherBox.screenX1 &&
+  otherBox.screenX0 < screenX1 &&
+  screenY0 < otherBox.screenY1 &&
+  otherBox.screenY0 < screenY1;
 
 const readTowerLength = (tower: TowerSpecification) => [...tower.glyph].length;
 

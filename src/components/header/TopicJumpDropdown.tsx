@@ -74,7 +74,13 @@ function TopicRow({ item: { partTitle, chapterTitle, section }, currentSectionId
 
 /** The button that names the current topic and opens the menu. */
 const DropdownTrigger = ({ isOpen, activeTopicLabel, onToggle }: DropdownTriggerProps) => (
-  <button type={BUTTON_TYPE} aria-haspopup={MENU_ROLE} aria-expanded={isOpen} onClick={onToggle} className={topicJumpStyles.trigger()}>
+  <button
+    type={BUTTON_TYPE}
+    aria-haspopup={MENU_ROLE}
+    aria-expanded={isOpen}
+    onClick={onToggle}
+    className={topicJumpStyles.trigger()}
+  >
     <span className={CLASS_NAMES.activeTopic}>{activeTopicLabel}</span>
     <PiCaretDownBold className={CLASS_NAMES.caret} />
   </button>

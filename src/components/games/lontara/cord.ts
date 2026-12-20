@@ -14,7 +14,10 @@ import { CARD, STAND } from "./plan-sizes";
 
 /** Path of f from a sign (at its foot) to its spelling. */
 export const forwardCurve = ({ x, z }: THREE.Vector3, card: THREE.Vector3) =>
-  new THREE.LineCurve3(new THREE.Vector3(x, 0.06, z + 0.3), new THREE.Vector3(card.x, 0.06, card.z - CARD.depth / 2 - 0.02));
+  new THREE.LineCurve3(
+    new THREE.Vector3(x, 0.06, z + 0.3),
+    new THREE.Vector3(card.x, 0.06, card.z - CARD.depth / 2 - 0.02)
+  );
 
 /** Path of g from a spelling up and back to a sign's stand. */
 export function backwardCurve(card: THREE.Vector3, sign: THREE.Vector3) {

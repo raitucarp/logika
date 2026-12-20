@@ -18,7 +18,11 @@ export interface RoundInformation {
   readonly tag: (id: string) => string;
 }
 
-export const roundInformation = (specification: Specification, round: RoundSpecification, index: number): RoundInformation => {
+export const roundInformation = (
+  specification: Specification,
+  round: RoundSpecification,
+  index: number
+): RoundInformation => {
   const { kind, kunci, contract, gulung } = round;
   const { tags } = specification;
   const name = (id: string) => specification.names[id] ?? id;
@@ -48,6 +52,8 @@ export function seatingFor(round: RoundSpecification, previous: Seating): Seatin
   return { assign, rolled };
 }
 
-export const formationIn = ({ specification }: RoundInformation, { rolled, assign }: Seating): Formation => formationOf(specification.dancers, specification.rugs, rolled, assign);
+export const formationIn = ({ specification }: RoundInformation, { rolled, assign }: Seating): Formation =>
+  formationOf(specification.dancers, specification.rugs, rolled, assign);
 
-export const canBeDone = (information: RoundInformation, seating: Seating) => possible(information.moves, formationIn(information, seating));
+export const canBeDone = (information: RoundInformation, seating: Seating) =>
+  possible(information.moves, formationIn(information, seating));

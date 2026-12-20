@@ -16,7 +16,13 @@ interface SignState {
  * Pointer feedback on the mat: a ring under the crossing in focus and a sign
  * spelling it as an ordered pair ⟨x, y⟩ (row first, then column).
  */
-export function createCursor(root: THREE.Group, specification: Specification, layout: Layout, palette: GamePalette, text: TextSizes) {
+export function createCursor(
+  root: THREE.Group,
+  specification: Specification,
+  layout: Layout,
+  palette: GamePalette,
+  text: TextSizes
+) {
   const { ink, paper } = palette;
   const { cellPosition } = layout;
   const ring = makeMarker(ink, 0.42);
@@ -31,7 +37,9 @@ export function createCursor(root: THREE.Group, specification: Specification, la
     if (key === sign.key) return;
     if (sign.sprite) dropSprite(sign.sprite);
     sign.key = key;
-    sign.sprite = cell ? textSprite(pairUniform(specification, cell), { color: paper, background: ink, size: text.cursor }) : null;
+    sign.sprite = cell
+      ? textSprite(pairUniform(specification, cell), { color: paper, background: ink, size: text.cursor })
+      : null;
     if (!sign.sprite || !cell) return;
     sign.sprite.material.depthTest = false;
     sign.sprite.renderOrder = 9;

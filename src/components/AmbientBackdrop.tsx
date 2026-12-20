@@ -56,7 +56,13 @@ interface ScrollLinkedProps {
 function ScrollProgress({ scrollYProgress }: ScrollLinkedProps) {
   const scaleX = useSpring(scrollYProgress, PROGRESS_SPRING);
   const progressStyle = { scaleX };
-  return <motion.div aria-hidden={IS_HIDDEN_FROM_READERS} className={ambientBackdropStyles.progress()} style={progressStyle} />;
+  return (
+    <motion.div
+      aria-hidden={IS_HIDDEN_FROM_READERS}
+      className={ambientBackdropStyles.progress()}
+      style={progressStyle}
+    />
+  );
 }
 
 /** Soft coloured glows that drift slowly against the scroll. */

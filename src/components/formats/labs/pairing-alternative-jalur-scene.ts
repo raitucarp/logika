@@ -2,7 +2,17 @@ import * as THREE from "three";
 import { map, range } from "lodash-es";
 import { mesh } from "./pairing-cabinet-props";
 import { makeTag, type PairingTag } from "./pairing-cabinet-tag";
-import { BEAM, GAP, addRiver, clanMaterials, makeHull, makeRower, seatX, standard, type RowerMeshes } from "./pairing-alternative-jalur-props";
+import {
+  BEAM,
+  GAP,
+  addRiver,
+  clanMaterials,
+  makeHull,
+  makeRower,
+  seatX,
+  standard,
+  type RowerMeshes,
+} from "./pairing-alternative-jalur-props";
 
 export interface SeatRig extends RowerMeshes {
   readonly seat: number;
@@ -40,7 +50,9 @@ function makeFigure(shirt: number, hair: number) {
   group.add(mesh(new THREE.BoxGeometry(0.1, 0.18, 0.06), standard(0x2b2b33), 0, 0.09, 0));
   group.add(mesh(new THREE.BoxGeometry(0.13, 0.18, 0.08), standard(shirt, 0.6), 0, 0.27, 0));
   group.add(mesh(new THREE.SphereGeometry(0.055, 14, 10), standard(0xb5835a), 0, 0.41, 0));
-  group.add(mesh(new THREE.SphereGeometry(0.058, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), standard(hair), 0, 0.42, -0.005));
+  group.add(
+    mesh(new THREE.SphereGeometry(0.058, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), standard(hair), 0, 0.42, -0.005)
+  );
   const arm = new THREE.Group();
   arm.position.set(0.08, 0.34, 0);
   arm.add(mesh(new THREE.BoxGeometry(0.03, 0.16, 0.03), standard(0xb5835a), 0, -0.08, 0));

@@ -19,7 +19,10 @@ const CLASS_NAMES = {
   padlock: "h-4 w-4 text-white/80",
   lockedTitle: heading({ level: "sm" }),
   soon: text({ tone: "muted", size: "xs", weight: "medium", leading: "none" }),
-  questTag: joinClassNames(pill({ tone: "onImage", size: "xs", caps: true, weight: "bold" }), sectionCardStyles.questTag()),
+  questTag: joinClassNames(
+    pill({ tone: "onImage", size: "xs", caps: true, weight: "bold" }),
+    sectionCardStyles.questTag()
+  ),
   liveTitle: heading({ level: "sub" }),
   footer: joinClassNames(cardFooter({ size: "sm" }), "font-semibold text-primary"),
 } as const;

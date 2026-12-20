@@ -21,7 +21,12 @@ export interface NumberedFaq extends FaqItem {
 }
 
 /** Whether a question belongs to the chosen category and mentions the search text. */
-export const matchesFaq = ({ category, question, answer }: FaqItem, chosenCategory: string, allCategory: string, query: string) => {
+export const matchesFaq = (
+  { category, question, answer }: FaqItem,
+  chosenCategory: string,
+  allCategory: string,
+  query: string
+) => {
   const isInCategory = chosenCategory === allCategory || category === chosenCategory;
   const needle = query.toLowerCase();
   const isFound = !query.trim() || question.toLowerCase().includes(needle) || answer.toLowerCase().includes(needle);

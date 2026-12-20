@@ -14,7 +14,15 @@ import { hitBox, label, retext } from "./sprites";
  */
 
 const WOOD = "#6b4127";
-export const PLAQUE = { plain: "#f4e6c6", sealed: "#9fb7c9", good: "#a9cf9a", bad: "#e3a08f", hot: "#f0cf86", glow: "#f6dc8c", dim: "#d6cdbb" };
+export const PLAQUE = {
+  plain: "#f4e6c6",
+  sealed: "#9fb7c9",
+  good: "#a9cf9a",
+  bad: "#e3a08f",
+  hot: "#f0cf86",
+  glow: "#f6dc8c",
+  dim: "#d6cdbb",
+};
 export type PlaqueLook = keyof typeof PLAQUE;
 
 interface ShownState {

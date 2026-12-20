@@ -1,7 +1,20 @@
 /** Game-wide wording keys of "Tangga Candi Berundak" (values live in the game JSON `labels`). */
 
-type KindKeys<Prefix extends string> = Record<`${Prefix}Preorder` | `${Prefix}Partial` | `${Prefix}Linear` | `${Prefix}Strict` | `${Prefix}StrictLinear`, string>;
-type BelowKeys = Record<"belowList" | "belowCardIn" | "belowCardOut" | "belowSubset" | "belowDivides" | "belowLength" | "belowPrefix" | "belowChain", string>;
+type KindKeys<Prefix extends string> = Record<
+  `${Prefix}Preorder` | `${Prefix}Partial` | `${Prefix}Linear` | `${Prefix}Strict` | `${Prefix}StrictLinear`,
+  string
+>;
+type BelowKeys = Record<
+  | "belowList"
+  | "belowCardIn"
+  | "belowCardOut"
+  | "belowSubset"
+  | "belowDivides"
+  | "belowLength"
+  | "belowPrefix"
+  | "belowChain",
+  string
+>;
 type TieKeys = Record<"tieList" | "tieDivides" | "tieLength" | "tieAny", string>;
 
 export interface Labels extends KindKeys<"kind">, KindKeys<"kindDef">, BelowKeys, TieKeys {

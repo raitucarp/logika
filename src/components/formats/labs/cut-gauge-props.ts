@@ -24,13 +24,27 @@ export const gaugeMaterials = () => ({
   zinc: standard(0x9aa3a6, 0.45),
   bamboo: standard(0xd9b66a, 0.55),
   drum: standard(0x2f6fa8, 0.4),
-  net: new THREE.MeshStandardMaterial({ color: 0x29443f, roughness: 0.9, transparent: true, opacity: 0.45, depthWrite: false }),
+  net: new THREE.MeshStandardMaterial({
+    color: 0x29443f,
+    roughness: 0.9,
+    transparent: true,
+    opacity: 0.45,
+    depthWrite: false,
+  }),
   leaf: standard(0x4f8a3a, 0.7),
   flower: standard(0xb79ad8, 0.6),
   bed: standard(0x9c9a6a, 0.95),
   hill: standard(0x7fa36a, 0.95),
   farHill: standard(0xa9bf92, 0.95),
-  water: new THREE.MeshStandardMaterial({ color: WATER, roughness: 0.2, metalness: 0.05, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }),
+  water: new THREE.MeshStandardMaterial({
+    color: WATER,
+    roughness: 0.2,
+    metalness: 0.05,
+    transparent: true,
+    opacity: 0.5,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  }),
   ring: new THREE.MeshStandardMaterial({ color: GLOW, emissive: GLOW, emissiveIntensity: 0.8, roughness: 0.3 }),
 });
 
@@ -69,7 +83,13 @@ export function makeNotch(y: number, isLong: boolean, spacing: number, key: numb
   const material = new THREE.MeshStandardMaterial({ color: INK, emissive: GLOW, emissiveIntensity: 0, roughness: 0.5 });
   const bar = mesh(new THREE.BoxGeometry(isLong ? 0.2 : 0.12, 0.028, 0.02), material, isLong ? -0.03 : -0.07, y, 0.075);
   const hitMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-  const hit = mesh(new THREE.BoxGeometry(0.9, Math.max(0.05, Math.min(0.2, spacing * 0.9)), 0.2), hitMaterial, -0.25, y, 0.1);
+  const hit = mesh(
+    new THREE.BoxGeometry(0.9, Math.max(0.05, Math.min(0.2, spacing * 0.9)), 0.2),
+    hitMaterial,
+    -0.25,
+    y,
+    0.1
+  );
   hit.userData.key = key;
   return { bar, material, hit };
 }

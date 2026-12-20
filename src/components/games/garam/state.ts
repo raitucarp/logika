@@ -10,7 +10,8 @@ export interface Target {
   readonly button?: string;
 }
 
-export const sameTarget = (target: Target | null, otherTarget: Target | null) => !!target && !!otherTarget && target.pan === otherTarget.pan && target.button === otherTarget.button;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.pan === otherTarget.pan && target.button === otherTarget.button;
 
 export interface SessionState {
   round: number;
@@ -52,7 +53,11 @@ export const createState = ({ preset, patience }: Specification): SessionState =
 export function hudItems(specification: Specification, state: SessionState, labels: Record<string, string>): HudItem[] {
   const { rounds, offset } = specification;
   return [
-    { label: labels.hudPatience, value: `${state.patience}/${specification.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
+    {
+      label: labels.hudPatience,
+      value: `${state.patience}/${specification.patience}`,
+      tone: state.patience <= 1 ? "bad" : "default",
+    },
     { label: labels.hudRound, value: `${Math.min(state.round + 1, rounds.length)}/${rounds.length}` },
     { label: labels.hudNext, value: String((offset ?? 0) + state.path.length) },
     { label: labels.hudUndo, value: String(state.undos), tone: state.undos > 0 ? "warn" : "default" },

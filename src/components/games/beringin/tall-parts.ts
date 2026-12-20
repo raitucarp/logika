@@ -101,4 +101,5 @@ export function tallPanel(specification: Specification, isWide: boolean): PanelS
 }
 
 /** Screen height of the papan (posts to title) for text scale u. */
-export const panelTall = ({ base, height }: PanelShape, textScale: number) => screenX * (base + height + 0.3) * textScale;
+export const panelTall = ({ base, height }: PanelShape, textScale: number) =>
+  screenX * (base + height + 0.3) * textScale;

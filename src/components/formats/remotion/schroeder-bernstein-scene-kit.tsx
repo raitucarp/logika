@@ -62,8 +62,22 @@ const HARBOURS = {
   tidoreBerth: { y: ROW.tidore, isUp: false },
   ternateName: { x: 24, y: ROW.ternate + 6, fill: HUE.ternate, fontSize: "17", fontWeight: "bold" },
   tidoreName: { x: 24, y: ROW.tidore + 6, fill: HUE.tidore, fontSize: "17", fontWeight: "bold" },
-  ternateMore: { x: MORE_X, y: ROW.ternate + 6, textAnchor: "middle", fill: HUE.muted, fontSize: "20", fontWeight: "bold" },
-  tidoreMore: { x: MORE_X, y: ROW.tidore + 6, textAnchor: "middle", fill: HUE.muted, fontSize: "20", fontWeight: "bold" },
+  ternateMore: {
+    x: MORE_X,
+    y: ROW.ternate + 6,
+    textAnchor: "middle",
+    fill: HUE.muted,
+    fontSize: "20",
+    fontWeight: "bold",
+  },
+  tidoreMore: {
+    x: MORE_X,
+    y: ROW.tidore + 6,
+    textAnchor: "middle",
+    fill: HUE.muted,
+    fontSize: "20",
+    fontWeight: "bold",
+  },
 } as const;
 
 interface HarboursProps {

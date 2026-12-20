@@ -37,7 +37,8 @@ export interface EventDependencies {
 
 export const shownLabel = ({ kind, label, beads }: Unit) => (kind === "stream" ? streamPreview(label, beads) : label);
 
-export const reasonText = (reason: LeakReason, shownText: string, labels: Labels) => fill(labels[reason.key], { v: shownText, ...reason });
+export const reasonText = (reason: LeakReason, shownText: string, labels: Labels) =>
+  fill(labels[reason.key], { v: shownText, ...reason });
 
 const shotColor = (specification: TowerSpecification, { stage }: EventDependencies) =>
   match(specification.kind)

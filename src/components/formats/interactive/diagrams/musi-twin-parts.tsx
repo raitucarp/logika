@@ -41,7 +41,12 @@ export function Text({ x, y, content, color = INK.soft, size = 3.8 }: TextProps)
 }
 
 const RIVER = {
-  bridge: { d: "M2 22 H118 M30 22 V6 M90 22 V6 M26 8 H34 M86 8 H94", stroke: INK.primary, strokeWidth: "1", opacity: 0.45 },
+  bridge: {
+    d: "M2 22 H118 M30 22 V6 M90 22 V6 M26 8 H34 M86 8 H94",
+    stroke: INK.primary,
+    strokeWidth: "1",
+    opacity: 0.45,
+  },
   water: { x: 30, y: SURFACE, width: 90, height: 30, fill: WATER, stroke: NO_OUTLINE },
   surface: { d: `M30 ${SURFACE} H120`, stroke: INK.secondary, strokeWidth: "0.8" },
 } as const;

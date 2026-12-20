@@ -67,15 +67,28 @@ const stack = (y0: number, textHeights: number[], gap: number) => {
   return textHeights.reduce(accumulateCenters, []);
 };
 
-export function makePlan(specification: Specification, dimensions: Dimensions, textScale: number, isTall: boolean): Plan {
+export function makePlan(
+  specification: Specification,
+  dimensions: Dimensions,
+  textScale: number,
+  isTall: boolean
+): Plan {
   const { axisNumber, title, next } = dimensions;
   const [minimumLeaves, maximumLeaves] = specification.window.leaves;
   const [minimumWater, maximumWater] = specification.window.water;
   const axisTextSize = SIZE.axis * textScale;
   const front: Spot = { x: 0, z: minimumWater === 0 ? 0.55 : -minimumWater * GRID_Z + 0.95, y: LABEL_Y };
   const left: Spot = { x: minimumLeaves * gridX - 0.55 - (axisNumber * textScale) / 2, z: 0, y: LABEL_Y };
-  const leaves: Spot = { x: ((minimumLeaves + maximumLeaves) / 2) * gridX, z: front.z + (axisTextSize / 2 + 0.12 + (SIZE.sign * textScale) / 2) / size, y: LABEL_Y };
-  const water: Spot = { x: left.x + ((dimensions.water - axisNumber) * textScale) / 2, z: -(maximumWater + 0.75) * GRID_Z, y: LABEL_Y };
+  const leaves: Spot = {
+    x: ((minimumLeaves + maximumLeaves) / 2) * gridX,
+    z: front.z + (axisTextSize / 2 + 0.12 + (SIZE.sign * textScale) / 2) / size,
+    y: LABEL_Y,
+  };
+  const water: Spot = {
+    x: left.x + ((dimensions.water - axisNumber) * textScale) / 2,
+    z: -(maximumWater + 0.75) * GRID_Z,
+    y: LABEL_Y,
+  };
   const rightEdgeX = maximumLeaves * gridX + 0.5;
   const ravine = isTall ? null : { x: rightEdgeX + 0.25 + (dimensions.ravine * textScale) / 2, z: 0, y: LABEL_Y };
   const screenYOf = ({ y, z }: Spot) => screenY * y - size * z;
@@ -87,17 +100,48 @@ export function makePlan(specification: Specification, dimensions: Dimensions, t
   const boardMid = (screenY * (nextY + titleY)) / 2 + (textHeights[2] / 2 - textHeights[0] / 2) / 2;
   const zWide = (boardMid - (latticeTop + bottomOfFront) / 2) / size;
   const zTall = (screenY * titleY + textHeights[2] / 2 - bottomOfFront + 0.3) / size;
-  const boxX = isTall ? ((minimumLeaves + maximumLeaves) / 2) * gridX : Math.max(rightEdgeX, ravine ? ravine.x + (dimensions.ravine * textScale) / 2 : rightEdgeX) + 0.5 + boardWidth / 2;
+  const boxX = isTall
+    ? ((minimumLeaves + maximumLeaves) / 2) * gridX
+    : Math.max(rightEdgeX, ravine ? ravine.x + (dimensions.ravine * textScale) / 2 : rightEdgeX) + 0.5 + boardWidth / 2;
   const boardZ = isTall ? zTall : zWide;
-  const board = { title: { x: boxX, z: boardZ, y: titleY }, order: { x: boxX, z: boardZ, y: orderY }, next: { x: boxX, z: boardZ, y: nextY }, width: boardWidth };
+  const board = {
+    title: { x: boxX, z: boardZ, y: titleY },
+    order: { x: boxX, z: boardZ, y: orderY },
+    next: { x: boxX, z: boardZ, y: nextY },
+    width: boardWidth,
+  };
   /** The lowest of the bottom line and the front of the board's plinth. */
-  const boardBottom = Math.min(screenY * nextY - size * boardZ - textHeights[0] / 2, -size * (boardZ + 0.5) - screenY * 0.25);
+  const boardBottom = Math.min(
+    screenY * nextY - size * boardZ - textHeights[0] / 2,
+    -size * (boardZ + 0.5) - screenY * 0.25
+  );
   const boardTop = screenY * titleY - size * boardZ + textHeights[2] / 2;
   const box: ScreenBox = {
-    screenX0: min([left.x - (axisNumber * textScale) / 2, water.x - (dimensions.water * textScale) / 2, isTall ? boxX - boardWidth / 2 : Infinity]) ?? 0,
-    screenX1: max([rightEdgeX, ravine ? ravine.x + (dimensions.ravine * textScale) / 2 : rightEdgeX, isTall ? boxX + boardWidth / 2 : boxX + boardWidth / 2]) ?? 0,
+    screenX0:
+      min([
+        left.x - (axisNumber * textScale) / 2,
+        water.x - (dimensions.water * textScale) / 2,
+        isTall ? boxX - boardWidth / 2 : Infinity,
+      ]) ?? 0,
+    screenX1:
+      max([
+        rightEdgeX,
+        ravine ? ravine.x + (dimensions.ravine * textScale) / 2 : rightEdgeX,
+        isTall ? boxX + boardWidth / 2 : boxX + boardWidth / 2,
+      ]) ?? 0,
     screenY0: min([bottomOfFront, boardBottom]) ?? 0,
     screenY1: max([latticeTop + SIZE.hover * textScale, screenYOf(water) + (SIZE.sign * textScale) / 2, boardTop]) ?? 0,
   };
-  return { textScale, isTall, box, every: axisNumber * textScale > 0.86 * gridX ? 2 : 1, front, left, leaves, water, ravine, board };
+  return {
+    textScale,
+    isTall,
+    box,
+    every: axisNumber * textScale > 0.86 * gridX ? 2 : 1,
+    front,
+    left,
+    leaves,
+    water,
+    ravine,
+    board,
+  };
 }

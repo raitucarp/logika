@@ -59,7 +59,10 @@ export function RedConverterReadout({
       <div className={red.patternStrip()}>{patternText(bits)}</div>
     </div>
   );
-  const inspectLine = inspect === null ? configuration.inspectHint : fill(isInspectOn ? configuration.memberLine : configuration.nonMemberLine, { n: inspect });
+  const inspectLine =
+    inspect === null
+      ? configuration.inspectHint
+      : fill(isInspectOn ? configuration.memberLine : configuration.nonMemberLine, { n: inspect });
 
   const orderedLines =
     mode === "set" ? (
@@ -79,13 +82,22 @@ export function RedConverterReadout({
       <RichLine className={red.note()} text={configuration.functionNote} />
     ) : (
       <>
-        <RichLine className={RED_CONVERTER_READOUT.okStep.className} text={fill(configuration.readBackLine, { set: tex })} />
-        <RichLine className={RED_CONVERTER_READOUT.okStep.className} text={fill(configuration.matchLine, { count: bits.length })} />
+        <RichLine
+          className={RED_CONVERTER_READOUT.okStep.className}
+          text={fill(configuration.readBackLine, { set: tex })}
+        />
+        <RichLine
+          className={RED_CONVERTER_READOUT.okStep.className}
+          text={fill(configuration.matchLine, { count: bits.length })}
+        />
         <RichLine className={red.note()} text={configuration.surjectiveNote} />
       </>
     );
   const customNote = isCustom ? (
-    <RichLine className={RED_CONVERTER_READOUT.warnStep.className} text={fill(configuration.customNote, { count: bits.length })} />
+    <RichLine
+      className={RED_CONVERTER_READOUT.warnStep.className}
+      text={fill(configuration.customNote, { count: bits.length })}
+    />
   ) : null;
   return (
     <div className={red.layout()}>

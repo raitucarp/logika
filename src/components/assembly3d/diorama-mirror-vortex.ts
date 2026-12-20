@@ -14,11 +14,7 @@ const labelFor = (step: number): string => get(assembly3dCopy.parts, [VARIANT, S
 
 const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x, DECK_TOP + lift, z);
 
-export function buildMirrorVortexDiorama(
-  root: THREE.Group,
-  surface: SharedSurfacePack,
-  registerPart: PartRegistrar
-) {
+export function buildMirrorVortexDiorama(root: THREE.Group, surface: SharedSurfacePack, registerPart: PartRegistrar) {
   const materials = createMirrorMaterials(surface);
   const { darkTeak, obsidian, gold } = materials;
 

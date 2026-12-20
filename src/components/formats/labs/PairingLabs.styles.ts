@@ -8,7 +8,9 @@ export const pairing = {
   note: cva("rounded-2xl bg-elevated p-4 text-sm leading-relaxed text-ink-soft"),
   texBox: cva("overflow-x-auto rounded-xl bg-elevated px-3 py-2 text-xs sm:text-sm"),
   /** The old teak cabinet front behind the drawers. */
-  cabinet: cva("overflow-x-auto rounded-2xl border-2 border-[#5b3a22] bg-[#7a4e2d] p-2 dark:border-[#3a2516] dark:bg-[#4a2f1c]"),
+  cabinet: cva(
+    "overflow-x-auto rounded-2xl border-2 border-[#5b3a22] bg-[#7a4e2d] p-2 dark:border-[#3a2516] dark:bg-[#4a2f1c]"
+  ),
   grid: cva("grid gap-1"),
   axisCaption: cva("mb-1 text-xs font-semibold tracking-wide text-[#f3e2c0]"),
   head: cva("flex min-h-8 items-center justify-center rounded-md font-mono-code text-xs font-bold text-[#f3e2c0]", {

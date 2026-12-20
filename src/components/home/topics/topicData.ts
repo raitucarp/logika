@@ -102,24 +102,26 @@ export const buildTopicScopes = (): TopicScope[] => {
 
 type SectionNode = ChapterNode["sections"][number];
 
-const topicCardOf = (chapter: ChapterNode, partPrefix: string) => (section: SectionNode): TopicCardData => {
-  const { id, title, formalTitle, term: plainTerm, originalTitle, summary, questName, heroImage } = section;
-  const term = formalTitle ?? plainTerm;
-  const sectionNumber = findIndex(chapter.sections, { id }) + 1;
-  const searchableText = [title, term, originalTitle, summary, questName, chapter.title].join(" ");
-  return {
-    id,
-    scope: chapter.slug,
-    href: getSectionUrl(section),
-    image: heroImage,
-    title,
-    term,
-    summary,
-    tag: `${partPrefix} ${sectionNumber} · ${questName}`,
-    points: sectionPotential(section),
-    haystack: foldText(searchableText),
+const topicCardOf =
+  (chapter: ChapterNode, partPrefix: string) =>
+  (section: SectionNode): TopicCardData => {
+    const { id, title, formalTitle, term: plainTerm, originalTitle, summary, questName, heroImage } = section;
+    const term = formalTitle ?? plainTerm;
+    const sectionNumber = findIndex(chapter.sections, { id }) + 1;
+    const searchableText = [title, term, originalTitle, summary, questName, chapter.title].join(" ");
+    return {
+      id,
+      scope: chapter.slug,
+      href: getSectionUrl(section),
+      image: heroImage,
+      title,
+      term,
+      summary,
+      tag: `${partPrefix} ${sectionNumber} · ${questName}`,
+      points: sectionPotential(section),
+      haystack: foldText(searchableText),
+    };
   };
-};
 
 const isLiveSection = ({ status }: SectionNode) => status === "live";
 

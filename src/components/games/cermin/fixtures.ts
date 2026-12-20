@@ -19,7 +19,12 @@ export function makeItem(item: ItemSpecification, palette: GamePalette) {
   const { ink, paper, inkSoft } = palette;
   const { id, kind, at } = item;
   const group = pickable(new THREE.Group(), { item: id });
-  const material = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.05, 20), makeRisoMaterial({ color: "#d8b77c", halftone: 0.45 })));
+  const material = shadowed(
+    new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.34, 0.05, 20),
+      makeRisoMaterial({ color: "#d8b77c", halftone: 0.45 })
+    )
+  );
   material.position.y = 0.025;
   const token = makeToken(kind);
   token.position.y = 0.05;
@@ -63,7 +68,12 @@ export function makeStone(label: string, palette: GamePalette) {
 export function makeSpot(index: number, palette: GamePalette) {
   const { paperDeep, sage } = palette;
   const group = pickable(new THREE.Group(), { spot: index });
-  const disc = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.56, SPOT_TOP, 28), makeRisoMaterial({ color: paperDeep, halftone: 0.45 })));
+  const disc = shadowed(
+    new THREE.Mesh(
+      new THREE.CylinderGeometry(0.5, 0.56, SPOT_TOP, 28),
+      makeRisoMaterial({ color: paperDeep, halftone: 0.45 })
+    )
+  );
   disc.position.y = SPOT_TOP / 2;
   const marker = makeMarker(sage, 0.56);
   marker.position.y = SPOT_TOP + 0.02;

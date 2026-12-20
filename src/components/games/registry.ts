@@ -5,7 +5,8 @@ import type { GameModule } from "./engine/types";
 export type AnyModule = GameModule<unknown, Record<string, string>>;
 
 /** Each module only ever receives the levels and labels of its own JSON file, so the shell may treat them all alike. */
-const toAnyModule = <LevelSpecification, Labels>(gameModule: GameModule<LevelSpecification, Labels>) => gameModule as unknown as AnyModule;
+const toAnyModule = <LevelSpecification, Labels>(gameModule: GameModule<LevelSpecification, Labels>) =>
+  gameModule as unknown as AnyModule;
 
 const loadDermaga = async () => toAnyModule((await import("./dermaga")).dermagaGame);
 const loadCandi = async () => toAnyModule((await import("./candi")).candiGame);

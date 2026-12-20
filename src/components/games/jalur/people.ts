@@ -22,7 +22,8 @@ const part = (geometry: THREE.BufferGeometry, color: string, y: number, halftone
 
 /** Shirt colour of a clan (the clan number is always written too, so colour is never the only cue). */
 export const clanColor = (palette: GamePalette, clanNumber: number) =>
-  [palette.soga, palette.nila, palette.gold, palette.sage, palette.clay, palette.inkSoft][clanNumber % 6] ?? palette.ink;
+  [palette.soga, palette.nila, palette.gold, palette.sage, palette.clay, palette.inkSoft][clanNumber % 6] ??
+  palette.ink;
 
 export function makeUmar(palette: GamePalette) {
   const { ink, paper } = palette;

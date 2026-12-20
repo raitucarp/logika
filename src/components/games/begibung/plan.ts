@@ -19,7 +19,15 @@ export const MIN_SIZE = 0.26;
 /** Half depth of an item's footprint. */
 export const FOOT = 0.3;
 /** Height of each kind of item (world units). */
-export const HEIGHT: Record<ItemKind, number> = { tamu: 0.8, piring: 0.12, kobokan: 0.22, dulang: 0.34, tudung: 0.44, tikar: 0.06, giliran: 0.32 };
+export const HEIGHT: Record<ItemKind, number> = {
+  tamu: 0.8,
+  piring: 0.12,
+  kobokan: 0.22,
+  dulang: 0.34,
+  tudung: 0.44,
+  tikar: 0.06,
+  giliran: 0.32,
+};
 
 export interface RowPlan {
   readonly z: number;

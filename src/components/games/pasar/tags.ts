@@ -28,10 +28,19 @@ const PAD = 0.04;
 
 const boxAt = (point: THREE.Vector3, size: THREE.Vector3): ScreenBox => {
   const otherPoint = toScreen(point);
-  return { screenX0: otherPoint.screenX - size.x / 2 - PAD, screenX1: otherPoint.screenX + size.x / 2 + PAD, screenY0: otherPoint.screenY - size.y / 2 - PAD, screenY1: otherPoint.screenY + size.y / 2 + PAD };
+  return {
+    screenX0: otherPoint.screenX - size.x / 2 - PAD,
+    screenX1: otherPoint.screenX + size.x / 2 + PAD,
+    screenY0: otherPoint.screenY - size.y / 2 - PAD,
+    screenY1: otherPoint.screenY + size.y / 2 + PAD,
+  };
 };
 
-const hits = ({ screenX0, screenX1, screenY0, screenY1 }: ScreenBox, otherBox: ScreenBox) => screenX0 < otherBox.screenX1 && otherBox.screenX0 < screenX1 && screenY0 < otherBox.screenY1 && otherBox.screenY0 < screenY1;
+const hits = ({ screenX0, screenX1, screenY0, screenY1 }: ScreenBox, otherBox: ScreenBox) =>
+  screenX0 < otherBox.screenX1 &&
+  otherBox.screenX0 < screenX1 &&
+  screenY0 < otherBox.screenY1 &&
+  otherBox.screenY0 < screenY1;
 
 /** Spots along a path, each moved by a given number of screen units to the right and up. */
 const spotsAlong =

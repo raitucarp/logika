@@ -68,6 +68,14 @@ export const spotsOf = (
     .exhaustive();
 };
 
-export const rectangleOf = ({ screenX, screenY }: Spot, { width, height }: Size): ScreenBox => ({ screenX0: screenX, screenX1: screenX + width, screenY0: screenY - height, screenY1: screenY });
+export const rectangleOf = ({ screenX, screenY }: Spot, { width, height }: Size): ScreenBox => ({
+  screenX0: screenX,
+  screenX1: screenX + width,
+  screenY0: screenY - height,
+  screenY1: screenY,
+});
 
-export const largest = (sizes: Size[], scale: number): Size => ({ width: (max(map(sizes, "width")) ?? 0) * scale, height: (max(map(sizes, "height")) ?? 0) * scale });
+export const largest = (sizes: Size[], scale: number): Size => ({
+  width: (max(map(sizes, "width")) ?? 0) * scale,
+  height: (max(map(sizes, "height")) ?? 0) * scale,
+});

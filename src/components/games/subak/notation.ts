@@ -35,7 +35,13 @@ interface Operations {
   readonly family: string;
 }
 
-const TEX_OPERATIONS = { union: " \\cup ", inter: " \\cap ", difference: " \\setminus ", bigUnion: "\\bigcup ", bigInter: "\\bigcap " };
+const TEX_OPERATIONS = {
+  union: " \\cup ",
+  inter: " \\cap ",
+  difference: " \\setminus ",
+  bigUnion: "\\bigcup ",
+  bigInter: "\\bigcap ",
+};
 
 const isCompound = (expression: SetExpression) =>
   !isString(expression) &&

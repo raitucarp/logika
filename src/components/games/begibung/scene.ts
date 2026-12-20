@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { map, range } from "lodash-es";
-import {  } from "ts-pattern";
+import {} from "ts-pattern";
 import { makeMarker } from "../engine";
 import type { IsometricStage } from "../engine";
 import { windowFor, type Plan } from "./layout";

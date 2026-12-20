@@ -1,8 +1,28 @@
 import { constant, difference, every, filter, includes, map, some, without } from "lodash-es";
 import { P, match } from "ts-pattern";
 import type { CabinetSpecification, Predicate, Specification } from "./types";
-import { cabinetById, exists, has, inHall, isCabinet, isRuled, liveContents, positionOf, tagsOf, World } from "./hall-world";
-import type { CabinetResult, WhenConjunctionInput, WhenListedInput, WhenNegatedInput, WhenWithHeldByInput, WhenWithHoldsInput, WhenWithOrInput, WhenWithTagInput } from "./rules-types";
+import {
+  cabinetById,
+  exists,
+  has,
+  inHall,
+  isCabinet,
+  isRuled,
+  liveContents,
+  positionOf,
+  tagsOf,
+  World,
+} from "./hall-world";
+import type {
+  CabinetResult,
+  WhenConjunctionInput,
+  WhenListedInput,
+  WhenNegatedInput,
+  WhenWithHeldByInput,
+  WhenWithHoldsInput,
+  WhenWithOrInput,
+  WhenWithTagInput,
+} from "./rules-types";
 
 /** φ(x) in the current state of the hall. */
 export const satisfies = (specification: Specification, world: World, x: string, predicate: Predicate): boolean => {
@@ -59,12 +79,19 @@ export const required = (specification: Specification, world: World, cab: string
 /** Does the cabinet hold x exactly when its rule says so? */
 export const agreesAt = (specification: Specification, world: World, cab: string, x: string) => {
   const rule = cabinetById(specification, cab)?.rule;
-  return !rule || has(world, cab, x) === (inDomain(specification, world, cab, x) && satisfies(specification, world, x, rule.predicate));
+  return (
+    !rule ||
+    has(world, cab, x) ===
+      (inDomain(specification, world, cab, x) && satisfies(specification, world, x, rule.predicate))
+  );
 };
 
 export const withCord = (world: World, cab: string, x: string, isOn: boolean): World => ({
   ...world,
-  contents: { ...world.contents, [cab]: isOn ? [...without(world.contents[cab] ?? [], x), x] : without(world.contents[cab] ?? [], x) },
+  contents: {
+    ...world.contents,
+    [cab]: isOn ? [...without(world.contents[cab] ?? [], x), x] : without(world.contents[cab] ?? [], x),
+  },
 });
 
 /** The cabinet holds exactly what its rule demands among the others, and `C ∈ C` is set to `self`. */
@@ -83,14 +110,22 @@ export const consistentSelf = (specification: Specification, world: World, cab: 
 
 /** Russell's trap: both answers to "C ∈ C?" break C's own rule. */
 export const paradoxical = (specification: Specification, world: World, cab: string) =>
-  isRuled(cabinetById(specification, cab)) && exists(world, cab) && consistentSelf(specification, world, cab).length === 0;
+  isRuled(cabinetById(specification, cab)) &&
+  exists(world, cab) &&
+  consistentSelf(specification, world, cab).length === 0;
 
 export const evaluateCabinet = (specification: Specification, world: World, cab: string): CabinetResult => {
   const need = required(specification, world, cab);
   const held = liveContents(world, cab);
   const missing = difference(need, held);
   const extra = difference(held, need);
-  return { id: cab, isOk: missing.length + extra.length === 0, missing, extra, isParadox: paradoxical(specification, world, cab) };
+  return {
+    id: cab,
+    isOk: missing.length + extra.length === 0,
+    missing,
+    extra,
+    isParadox: paradoxical(specification, world, cab),
+  };
 };
 
 export function evaluate(specification: Specification, world: World) {

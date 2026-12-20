@@ -82,8 +82,7 @@ const readFormatPoints = (completionKey: string) => {
 
 const formatsEarned = (completedKeys: readonly string[]) => sumBy(completedKeys, readFormatPoints);
 
-const challengesEarned = (challengesSolved: readonly string[]) =>
-  sumBy(challengesSolved, pointsOfChallenge);
+const challengesEarned = (challengesSolved: readonly string[]) => sumBy(challengesSolved, pointsOfChallenge);
 
 const measureGamePoints = ([slug, levelStars]: [string, Readonly<Record<string, number>>]) => {
   const section = SECTION_BY_SLUG[slug];

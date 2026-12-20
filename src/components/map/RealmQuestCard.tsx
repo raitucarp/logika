@@ -12,7 +12,10 @@ import { realmQuest as realmQuestStyles } from "./RealmQuestCard.styles";
 
 const copy = pagesCopy.peta.codex;
 
-const QUEST_TAG_CLASS_NAME = joinClassNames(pill({ tone: "onImage", size: "xs", caps: true, weight: "bold" }), realmQuestStyles.tag());
+const QUEST_TAG_CLASS_NAME = joinClassNames(
+  pill({ tone: "onImage", size: "xs", caps: true, weight: "bold" }),
+  realmQuestStyles.tag()
+);
 const FORMATS_DONE_CLASS_NAME = "inline-flex items-center gap-1";
 const FORMAT_TOTAL = FORMAT_SEQUENCE.length;
 
@@ -53,8 +56,8 @@ function QuestMeta({ section, done }: Omit<RealmQuestCardProps, "fallbackImage">
   return (
     <span className={realmQuestStyles.meta({ className: GAMIFIED })}>
       <span className={FORMATS_DONE_CLASS_NAME}>
-        <PiCheckCircleFill className={realmQuestStyles.check({ complete: isComplete })} /> {done} {copy.doneMiddle} {FORMAT_TOTAL}{" "}
-        {copy.doneSuffix}
+        <PiCheckCircleFill className={realmQuestStyles.check({ complete: isComplete })} /> {done} {copy.doneMiddle}{" "}
+        {FORMAT_TOTAL} {copy.doneSuffix}
       </span>
       <span>{pointsLine}</span>
     </span>

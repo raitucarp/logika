@@ -78,7 +78,8 @@ export function dropObject(node: THREE.Object3D) {
   node.traverse(disposeNode);
 }
 
-const HIDDEN = () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
+const HIDDEN = () =>
+  new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
 
 /** Invisible but raycastable cylinder (the picker skips only `visible = false`); skipped by the framer. */
 export function hitVolume(radius: number, height: number) {

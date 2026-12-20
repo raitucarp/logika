@@ -7,7 +7,21 @@ import { ISLAND_RADIUS, SEA_Y, TEXT } from "./layout";
 import { goodsName } from "./state";
 import { fill } from "./text";
 import type { HarbourSpecification, Labels } from "./types";
-import { createSign, FRONT_DOWN, GRASS, HarbourView, hitVolume, NAME_UP, RescaleSignInput, ROOF_UP, SAND, tag, TALL_NAME, UPW, WOOD } from "./harbour-parts";
+import {
+  createSign,
+  FRONT_DOWN,
+  GRASS,
+  HarbourView,
+  hitVolume,
+  NAME_UP,
+  RescaleSignInput,
+  ROOF_UP,
+  SAND,
+  tag,
+  TALL_NAME,
+  UPW,
+  WOOD,
+} from "./harbour-parts";
 
 export function makeHarbour(specification: HarbourSpecification, labels: Labels, palette: GamePalette): HarbourView {
   const { soga, sage, clay, nila, water, ink, paper } = palette;

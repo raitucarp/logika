@@ -57,7 +57,13 @@ function addGawangan(root: THREE.Group, width: number, top: number) {
 /** The canting: a bamboo handle, a small copper bowl of wax, and a thin spout. */
 function makeCanting() {
   const group = new THREE.Group();
-  const handle = mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.62, 10), new THREE.MeshStandardMaterial({ color: 0xb9a35a, roughness: 0.55 }), 0, 0.36, 0.12);
+  const handle = mesh(
+    new THREE.CylinderGeometry(0.022, 0.026, 0.62, 10),
+    new THREE.MeshStandardMaterial({ color: 0xb9a35a, roughness: 0.55 }),
+    0,
+    0.36,
+    0.12
+  );
   handle.rotation.x = -0.45;
   const copper = new THREE.MeshStandardMaterial({ color: 0xc57a3c, roughness: 0.3, metalness: 0.8 });
   const bowl = mesh(new THREE.SphereGeometry(0.075, 18, 12), copper, 0, 0.08, 0);
@@ -71,7 +77,12 @@ function makeCanting() {
 function addStove(root: THREE.Group, x: number) {
   const clay = new THREE.MeshStandardMaterial({ color: 0x9c4f2e, roughness: 0.8 });
   const iron = new THREE.MeshStandardMaterial({ color: 0x3a3f48, roughness: 0.4, metalness: 0.7 });
-  const wax = new THREE.MeshStandardMaterial({ color: 0x9a5b22, roughness: 0.25, emissive: 0x5a2a08, emissiveIntensity: 0.4 });
+  const wax = new THREE.MeshStandardMaterial({
+    color: 0x9a5b22,
+    roughness: 0.25,
+    emissive: 0x5a2a08,
+    emissiveIntensity: 0.4,
+  });
   root.add(
     mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.3, 20), clay, x, 0.15, 0.9),
     mesh(new THREE.CylinderGeometry(0.24, 0.14, 0.1, 20), iron, x, 0.35, 0.9),
@@ -80,7 +91,12 @@ function addStove(root: THREE.Group, x: number) {
 }
 
 /** Builds the workshop corner: lights, gawangan, the cloth grid, the stove, the canting and the lamp behind the cloth. */
-export function buildFrameScene(scene: THREE.Scene, root: THREE.Group, domain: FunctionGraphMember[], codomain: FunctionGraphMember[]): FrameRig {
+export function buildFrameScene(
+  scene: THREE.Scene,
+  root: THREE.Group,
+  domain: FunctionGraphMember[],
+  codomain: FunctionGraphMember[]
+): FrameRig {
   addLights(scene);
   const cloth = buildCloth(root, domain, codomain);
   const top = BASE_Y - CELL / 2 - HEM + codomain.length * CELL + HEM * 2 + 0.05;
@@ -88,7 +104,13 @@ export function buildFrameScene(scene: THREE.Scene, root: THREE.Group, domain: F
   addStove(root, cloth.width / 2 + 0.55);
 
   const bulbMaterial = new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0xffc861, emissiveIntensity: 0.1 });
-  const bulb = mesh(new THREE.SphereGeometry(0.12, 18, 12), bulbMaterial, 0, BASE_Y + (codomain.length * CELL) / 2, -1.1);
+  const bulb = mesh(
+    new THREE.SphereGeometry(0.12, 18, 12),
+    bulbMaterial,
+    0,
+    BASE_Y + (codomain.length * CELL) / 2,
+    -1.1
+  );
   const lamp = new THREE.PointLight(0xffd58a, 0, 6, 1.4);
   lamp.position.copy(bulb.position);
   const canting = makeCanting();

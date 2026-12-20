@@ -85,7 +85,9 @@ export function makeSandeqHull(materials: SandeqMaterials) {
 }
 
 /** Step 3 · the two outriggers of bamboo with their curved booms. */
-export const makeSandeqOutriggers = (materials: SandeqMaterials) => scaled(makeOutriggers(materials, HULL_HALF, OUTRIGGER_Z, DECK_Y, 0.16));
+export const makeSandeqOutriggers = (materials: SandeqMaterials) =>
+  scaled(makeOutriggers(materials, HULL_HALF, OUTRIGGER_Z, DECK_Y, 0.16));
 
 /** Step 4 · the mast with its stays, and the sail furled along the boom until the boat passes. */
-export const makeSandeqMast = (materials: SandeqMaterials) => scaled(makeMast(materials, MAST_X, DECK_Y - 0.05, MAST_TOP));
+export const makeSandeqMast = (materials: SandeqMaterials) =>
+  scaled(makeMast(materials, MAST_X, DECK_Y - 0.05, MAST_TOP));

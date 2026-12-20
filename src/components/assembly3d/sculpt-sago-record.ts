@@ -10,7 +10,8 @@ const STEP = 0.2;
 const TOP = BASE_Y + 3 * STEP + 0.2;
 
 /** Height of knot i on a rod holding n knots, the rods centred on one another. */
-const knotY = (knotCount: number, index: number) => BASE_Y + ((4 - knotCount) * STEP) / 2 + (knotCount - 1 - index) * STEP;
+const knotY = (knotCount: number, index: number) =>
+  BASE_Y + ((4 - knotCount) * STEP) / 2 + (knotCount - 1 - index) * STEP;
 
 /**
  * Step 4 · Mama Ruth's knotted-cord record, R_f | R_g: three bamboo rods hold knots for the trunks, the troughs

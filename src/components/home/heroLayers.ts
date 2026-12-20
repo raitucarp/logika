@@ -39,7 +39,8 @@ const isFamily = (family: string): family is Family => family in families;
 export const familyColor = (family: string) => (isFamily(family) ? families[family].color : "currentColor");
 
 export const layerSource = (id: string) => `/images/home/hero-${id}.webp`;
-export const layerSourceSet = (id: string) => `${layerSource(id).replace(".webp", "-800.webp")} 800w, ${layerSource(id)} 1584w`;
+export const layerSourceSet = (id: string) =>
+  `${layerSource(id).replace(".webp", "-800.webp")} 800w, ${layerSource(id)} 1584w`;
 export const LAYER_SIZES = "(min-width: 1024px) 70vw, 140vw";
 
 /** Each element's cut-out (scripts/brand/render-hero-spots.mjs), boxed by its outline plus SPOT_PAD (% of the layer). */

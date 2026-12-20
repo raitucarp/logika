@@ -15,7 +15,8 @@ import type { Specification, Station } from "./types";
 export const FLOOR = 7;
 
 /** World point at depth r, sideways h, height y. */
-export const at = (depth: number, height: number, y = 0) => new THREE.Vector3((depth + height) / 2, y, (depth - height) / 2);
+export const at = (depth: number, height: number, y = 0) =>
+  new THREE.Vector3((depth + height) / 2, y, (depth - height) / 2);
 
 /** Rotation that makes a group's local x run left-to-right on screen and local z toward the viewer. */
 export const FACE = Math.PI / 4;
@@ -95,4 +96,6 @@ export const WIDE: Spots = {
 
 /** The wide layout of a level: a level with a gong keeps the chest and the bench in front of it. */
 export const wideSpots = ({ tasks }: Specification): Spots =>
-  some(tasks, { kind: "argue" }) ? { ...WIDE, grand: at(3.8, 0), station: { ...WIDE.station, both: at(4.2, 0) } } : WIDE;
+  some(tasks, { kind: "argue" })
+    ? { ...WIDE, grand: at(3.8, 0), station: { ...WIDE.station, both: at(4.2, 0) } }
+    : WIDE;

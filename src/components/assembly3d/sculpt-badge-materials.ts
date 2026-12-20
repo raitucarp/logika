@@ -19,9 +19,19 @@ export interface BadgeMaterials {
   readonly lantern: THREE.MeshPhysicalMaterial;
 }
 
-const textured = ({ map, bumpMap, roughnessMap }: SurfaceTextureSet, bumpScale: number, roughness: number, color = 0xffffff) =>
+const textured = (
+  { map, bumpMap, roughnessMap }: SurfaceTextureSet,
+  bumpScale: number,
+  roughness: number,
+  color = 0xffffff
+) =>
   new THREE.MeshStandardMaterial({
-    map, bumpMap, bumpScale, roughnessMap, roughness, color,
+    map,
+    bumpMap,
+    bumpScale,
+    roughnessMap,
+    roughness,
+    color,
   });
 
 /** Woven-cloth awning: striped canvas texture with a soft sheen. */
@@ -29,8 +39,14 @@ const cloth = (base: string, stripe: string) => {
   const set = createCeramicSurface(base, stripe);
   const { map, bumpMap, roughnessMap } = set;
   return new THREE.MeshPhysicalMaterial({
-    map, bumpMap, bumpScale: 0.03, roughnessMap, roughness: 0.75,
-    sheen: 0.6, sheenColor: new THREE.Color(stripe), side: THREE.DoubleSide,
+    map,
+    bumpMap,
+    bumpScale: 0.03,
+    roughnessMap,
+    roughness: 0.75,
+    sheen: 0.6,
+    sheenColor: new THREE.Color(stripe),
+    side: THREE.DoubleSide,
   });
 };
 
@@ -53,10 +69,18 @@ export function createBadgeMaterials(surface: SharedSurfacePack): BadgeMaterials
     ribbonTeal: ribbon(0x2bb3a3, 0x0b4a44),
     ribbonGold: ribbon(0xe6be5c, 0x6b4a10),
     ribbonGhost: new THREE.MeshPhysicalMaterial({
-      color: 0xe6be5c, roughness: 0.3, transparent: true, opacity: 0.32, depthWrite: false,
+      color: 0xe6be5c,
+      roughness: 0.3,
+      transparent: true,
+      opacity: 0.32,
+      depthWrite: false,
     }),
     lantern: new THREE.MeshPhysicalMaterial({
-      color: 0xffe2a8, emissive: 0xf0a43a, emissiveIntensity: 0.7, roughness: 0.3, transmission: 0.2,
+      color: 0xffe2a8,
+      emissive: 0xf0a43a,
+      emissiveIntensity: 0.7,
+      roughness: 0.3,
+      transmission: 0.2,
     }),
   };
 }

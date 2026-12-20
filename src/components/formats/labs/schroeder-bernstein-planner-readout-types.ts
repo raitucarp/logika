@@ -1,4 +1,8 @@
-import type { SchroederBernsteinNames, SchroederBernsteinPairPreset, SchroederBernsteinRuleOption } from "@/data/schema/schroder-lab";
+import type {
+  SchroederBernsteinNames,
+  SchroederBernsteinPairPreset,
+  SchroederBernsteinRuleOption,
+} from "@/data/schema/schroder-lab";
 import type { SchroederBernsteinPlannerConfiguration } from "@/data/schema/schroder-lab-planner";
 import { type SchroederBernsteinCrossingView } from "./schroeder-bernstein-plan";
 

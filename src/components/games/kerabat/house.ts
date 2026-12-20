@@ -29,9 +29,15 @@ export interface HouseView {
 function makeStake(plotNumber: number, palette: GamePalette, ui: number, tagY: number) {
   const { ink, paper, inkSoft } = palette;
   const stake = new THREE.Group();
-  const post = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.55, 6), makeRisoMaterial({ color: "#8a5a36" })));
+  const post = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.55, 6), makeRisoMaterial({ color: "#8a5a36" }))
+  );
   post.position.y = 0.27;
-  const tag = sign(String(plotNumber), { color: ink, background: paper, border: inkSoft, size: otherText(SIZE.stake, ui) }, 6);
+  const tag = sign(
+    String(plotNumber),
+    { color: ink, background: paper, border: inkSoft, size: otherText(SIZE.stake, ui) },
+    6
+  );
   tag.position.y = tagY;
   stake.add(post, tag);
   return stake;

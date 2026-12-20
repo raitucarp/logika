@@ -7,7 +7,8 @@ export type { RedArgument, RedBenchConfiguration, RedBinId, RedFlaw, RedSide, Re
 export type { RedBankConfiguration, RedBankRow } from "./reduction-lab-bank";
 
 /** The ways a set Z ⊆ ℤ⁺ (equally, a firing pattern of the numbered cannons) can be described. */
-export type RedSetKind = "all" | "empty" | "evens" | "odds" | "squares" | "primes" | "multiples" | "finite" | "periodic";
+export type RedSetKind =
+  "all" | "empty" | "evens" | "odds" | "squares" | "primes" | "multiples" | "finite" | "periodic";
 
 /** How cannon n decides whether it fires: n ∈ Z. */
 export interface RedSetRule {

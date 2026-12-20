@@ -28,7 +28,14 @@ const BURST_FADE_PER_FRAME = 0.03;
 const BURST_GRAVITY = 0.003;
 
 /** Every basin's surface drifts a little, each its own way. */
-function rippleWater({ jadeWaterPBR: jadeWaterSurface, amberWaterPBR: amberWaterSurface, tealWaterPBR: tealWaterSurface }: SharedSurfacePack, elapsed: number) {
+function rippleWater(
+  {
+    jadeWaterPBR: jadeWaterSurface,
+    amberWaterPBR: amberWaterSurface,
+    tealWaterPBR: tealWaterSurface,
+  }: SharedSurfacePack,
+  elapsed: number
+) {
   jadeWaterSurface.bumpMap.offset.x = Math.sin(elapsed * 0.25) * 0.03;
   amberWaterSurface.bumpMap.offset.y = Math.cos(elapsed * 0.25) * 0.03;
   tealWaterSurface.bumpMap.offset.x = -Math.sin(elapsed * 0.25) * 0.03;

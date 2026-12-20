@@ -15,7 +15,11 @@ import { constant } from "lodash-es";
 const ui = formatsUi.guidedImagery;
 /** One step fades out before the next takes its place. */
 const PRESENCE_MODE = "wait";
-const STEP_MOTION = { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -12 } } as const;
+const STEP_MOTION = {
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -12 },
+} as const;
 const CLASS_NAMES = {
   image: coverImage(),
   heading: "text-white",

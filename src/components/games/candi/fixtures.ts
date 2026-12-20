@@ -1,5 +1,14 @@
 import * as THREE from "three";
-import { EASE, makeBeamMaterial, makeBlock, makeMarker, makeRisoMaterial, makeToken, makeWaterMaterial, shadowed } from "../engine";
+import {
+  EASE,
+  makeBeamMaterial,
+  makeBlock,
+  makeMarker,
+  makeRisoMaterial,
+  makeToken,
+  makeWaterMaterial,
+  shadowed,
+} from "../engine";
 import type { GamePalette, TokenKind, Tweener } from "../engine";
 import { labelSprite } from "./item-view";
 import { fill, itemName } from "./text";
@@ -12,9 +21,14 @@ export function makeSpring(at: Coordinate, kind: TokenKind, labels: CandiLabels,
   const { nila, water } = palette;
   const group = new THREE.Group();
   group.position.set(at.x, 0, at.z);
-  const basin = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.2, 18), makeRisoMaterial({ color: BASIN })));
+  const basin = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.2, 18), makeRisoMaterial({ color: BASIN }))
+  );
   basin.position.y = 0.1;
-  const pool = new THREE.Mesh(new THREE.CircleGeometry(0.27, 18).rotateX(-Math.PI / 2), makeWaterMaterial(nila, water, 1));
+  const pool = new THREE.Mesh(
+    new THREE.CircleGeometry(0.27, 18).rotateX(-Math.PI / 2),
+    makeWaterMaterial(nila, water, 1)
+  );
   pool.position.y = 0.205;
   const relic = makeToken(kind);
   relic.position.y = 0.42;

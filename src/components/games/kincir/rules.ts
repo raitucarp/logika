@@ -74,7 +74,8 @@ const tableOf = ({ sacks, options }: ProbeRound, index: number) => {
 };
 
 /** Is option i right: the same value as the true rule for every sack (extensionality)? */
-export const optionRight = (probeRound: ProbeRound, index: number) => isEqual(tableOf(probeRound, index), tableOf(probeRound, probeRound.truth));
+export const optionRight = (probeRound: ProbeRound, index: number) =>
+  isEqual(tableOf(probeRound, index), tableOf(probeRound, probeRound.truth));
 
 /**
  * The fewest tests that always tell the right option apart, whatever the

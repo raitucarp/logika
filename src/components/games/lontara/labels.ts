@@ -3,7 +3,8 @@
 type PerDemand<Prefix extends string> = Record<`${Prefix}Kiri` | `${Prefix}Kanan` | `${Prefix}Dua`, string>;
 
 export interface Labels
-  extends PerDemand<"title">,
+  extends
+    PerDemand<"title">,
     PerDemand<"rule">,
     PerDemand<"explain">,
     PerDemand<"ok">,

@@ -3,7 +3,16 @@
 import React from "react";
 import gamesCopy from "@/data/copy/games.json";
 import type { GameLevel } from "@/data/games/types";
-import { CardRow, CardText, CardTitle, InsightBox, ObjectiveLine, PrimaryButton, SecondaryButton, Stars } from "./GameCardParts";
+import {
+  CardRow,
+  CardText,
+  CardTitle,
+  InsightBox,
+  ObjectiveLine,
+  PrimaryButton,
+  SecondaryButton,
+  Stars,
+} from "./GameCardParts";
 
 const { playLevelButton, retryButton, nextLevelButton, menuButton, finishedBadge, wonTitle, lostTitle } = gamesCopy;
 

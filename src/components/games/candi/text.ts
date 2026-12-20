@@ -39,7 +39,9 @@ const elementVersusSetHint = (labels: CandiLabels, item: ItemKey | undefined, po
   if (!item) return "";
   const twin = isPouch(item) ? pouchContents(item)[0] : `{${item}}`;
   const isRelevant = isPouch(item) ? pouchContents(item).length === 1 : true;
-  return isRelevant && includes(pool, twin) ? ` ${fill(labels.hintElementVersusSet, { x: relicName(labels, item.replace(/[{}]/g, "")) })}` : "";
+  return isRelevant && includes(pool, twin)
+    ? ` ${fill(labels.hintElementVersusSet, { x: relicName(labels, item.replace(/[{}]/g, "")) })}`
+    : "";
 };
 
 interface Variables {

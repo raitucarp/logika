@@ -28,13 +28,22 @@ export interface Plan {
   readonly houseWidth: number;
   readonly ribbon: number;
   readonly chipWidth: number;
-  readonly board: { readonly width: number; readonly innerWidth: number; readonly height: number; readonly top: number; readonly z: number; readonly lines: number; readonly control: number };
+  readonly board: {
+    readonly width: number;
+    readonly innerWidth: number;
+    readonly height: number;
+    readonly top: number;
+    readonly z: number;
+    readonly lines: number;
+    readonly control: number;
+  };
   readonly box: ScreenBox;
   readonly pixels: number;
 }
 
 /** Lines a round shows on the board (tall canvases show only the first line of a program round). */
-export const roundLines = ({ kind, lines }: Round, shape: Shape) => (kind === "program" && shape !== "wide" ? lines.slice(0, 1) : lines);
+export const roundLines = ({ kind, lines }: Round, shape: Shape) =>
+  kind === "program" && shape !== "wide" ? lines.slice(0, 1) : lines;
 
 /** Arrangement at text scale `ui`, the board `widen` times as wide as the shape's door row (the row then shows more doors). */
 export function arrangePlan(

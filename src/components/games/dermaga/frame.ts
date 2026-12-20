@@ -13,7 +13,10 @@ const WIDEN = 1.25;
 const SIGN_MAX_PIXELS = 17;
 
 /** World ground point shown at a screen offset (true isometric camera, y up). */
-const groundAt = (screenX: number, screenY: number): TileCoordinate => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
+const groundAt = (screenX: number, screenY: number): TileCoordinate => ({
+  x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+  z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+});
 
 /** Canvas px kept free for the title and HUD chips on top and the two buttons at the bottom. */
 const bands = (width: number, height: number) => {

@@ -24,7 +24,15 @@ export const learnerMetaOf = (snapshot: GamificationSnapshot): LearnerMetaRecord
   const { totalXp, streakDays, lastActiveDate, streakFreezeAvailable, unlockedBadges, challengesSolved } = snapshot;
   const id = LEARNER_PROFILE_ID;
   const interactiveChallengesSolved = challengesSolved;
-  return { id, totalXp, streakDays, lastActiveDate, streakFreezeAvailable, unlockedBadges, interactiveChallengesSolved };
+  return {
+    id,
+    totalXp,
+    streakDays,
+    lastActiveDate,
+    streakFreezeAvailable,
+    unlockedBadges,
+    interactiveChallengesSolved,
+  };
 };
 
 /** What a learner who never studied has stored: the values a missing field falls back to. */

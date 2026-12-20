@@ -39,8 +39,10 @@ function instanced(geometry: THREE.BufferGeometry, cells: Cell[], y: YFunction, 
   return shadowed(mesh);
 }
 
-const mossy = (base: string, moss: string, amount: number) => ({ x, z }: Cell) =>
-  new THREE.Color(base).lerp(new THREE.Color(moss), hash(x, z) * amount);
+const mossy =
+  (base: string, moss: string, amount: number) =>
+  ({ x, z }: Cell) =>
+    new THREE.Color(base).lerp(new THREE.Color(moss), hash(x, z) * amount);
 
 function buildPond(cells: Cell[], palette: GamePalette) {
   const { nila, sage } = palette;
@@ -69,7 +71,9 @@ function buildPond(cells: Cell[], palette: GamePalette) {
 function buildBrazier(cell: Cell, palette: GamePalette, isLit: boolean) {
   const group = new THREE.Group();
   const pillar = makeBlock(0.34, 0.62, 0.34, { color: ANDESITE, halftone: 0.4 }, 0.05);
-  const bowl = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.12, 0.13, 12), makeRisoMaterial({ color: palette.ink })));
+  const bowl = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.12, 0.13, 12), makeRisoMaterial({ color: palette.ink }))
+  );
   bowl.position.y = 0.72;
   const flame = new THREE.Mesh(
     new THREE.ConeGeometry(0.11, 0.32, 8),

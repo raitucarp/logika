@@ -24,7 +24,6 @@ import { createTableLayout } from "./layout-table";
  * spot (`vortex.ts`).
  */
 
-
 export function createLayout(stage: IsometricStage, specification: Specification, labels: Labels, scene: SceneHandles) {
   const { root, setView } = stage;
   const table = new THREE.Group();

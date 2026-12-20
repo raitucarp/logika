@@ -56,7 +56,14 @@ export function buildBatikPlotDiorama(root: THREE.Group, surface: SharedSurfaceP
 
   registerPart(1, labelFor(1), makeGawangan(materials), at(0, FRAME_Z), at(-0.6, FRAME_Z - 0.5, 1.1), 0.9);
   registerPart(2, labelFor(2), makeWaxedGraph(materials), at(0, FRAME_Z, 0.002), at(0.9, FRAME_Z + 0.7, 1.3), 0.8);
-  registerPart(3, labelFor(3), makeLightTest(materials, LAMP_GAP), at(0, FRAME_Z - LAMP_GAP), at(0.4, FRAME_Z - 1.1, 1.2), 0.6);
+  registerPart(
+    3,
+    labelFor(3),
+    makeLightTest(materials, LAMP_GAP),
+    at(0, FRAME_Z - LAMP_GAP),
+    at(0.4, FRAME_Z - 1.1, 1.2),
+    0.6
+  );
 
   const rack = makePracticeRack(materials);
   rack.rotation.y = 0.45;

@@ -55,7 +55,12 @@ function StepTurns({ stepIndex, stepCount, onGoTo }: StepTurnsProps) {
   const goForward = () => onGoTo(Math.min(lastStepIndex, stepIndex + 1));
   return (
     <div className={guidedImageryStyles.nav()}>
-      <button type={BUTTON_TYPE} disabled={isFirstStep} onClick={goBack} className={guidedImageryStyles.navigationButton()}>
+      <button
+        type={BUTTON_TYPE}
+        disabled={isFirstStep}
+        onClick={goBack}
+        className={guidedImageryStyles.navigationButton()}
+      >
         {ui.prevLabel}
       </button>
       <span className={CLASS_NAMES.position}>

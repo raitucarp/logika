@@ -1,5 +1,9 @@
 import type { ExtensionLabConfiguration } from "./interactive-items";
-import type { ImportantSetsLabConfiguration, SubsetsLabConfiguration, UnionsLabConfiguration } from "./set-lab-configurations";
+import type {
+  ImportantSetsLabConfiguration,
+  SubsetsLabConfiguration,
+  UnionsLabConfiguration,
+} from "./set-lab-configurations";
 import type { EquivalenceLabConfiguration } from "./equivalence-lab";
 import type { GraphsLabConfiguration } from "./graphs-lab";
 import type { TreesLabConfiguration } from "./trees-lab";

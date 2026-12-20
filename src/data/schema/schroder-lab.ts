@@ -26,7 +26,18 @@ export interface SchroederBernsteinFleet {
  * goes to berth table[i − 1].
  */
 export type SchroederBernsteinRuleKind =
-  | "same" | "scale" | "shift" | "negate" | "fold" | "pairLeft" | "pairDiag" | "primePower" | "sumPair" | "absPlus" | "halve" | "table";
+  | "same"
+  | "scale"
+  | "shift"
+  | "negate"
+  | "fold"
+  | "pairLeft"
+  | "pairDiag"
+  | "primePower"
+  | "sumPair"
+  | "absPlus"
+  | "halve"
+  | "table";
 
 export interface SchroederBernsteinRule {
   kind: SchroederBernsteinRuleKind;

@@ -22,7 +22,13 @@ const HULL_SHAPE = (() => {
   shape.closePath();
   return shape;
 })();
-const HULL_GEOMETRY = new THREE.ExtrudeGeometry(HULL_SHAPE, { depth: 0.2, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 1 }).rotateX(-Math.PI / 2);
+const HULL_GEOMETRY = new THREE.ExtrudeGeometry(HULL_SHAPE, {
+  depth: 0.2,
+  bevelEnabled: true,
+  bevelSize: 0.03,
+  bevelThickness: 0.03,
+  bevelSegments: 1,
+}).rotateX(-Math.PI / 2);
 const MAST_GEOMETRY = new THREE.CylinderGeometry(0.022, 0.028, 0.62, 6);
 const LAMP_GEOMETRY = new THREE.SphereGeometry(0.085, 12, 8);
 const HALO_GEOMETRY = new THREE.SphereGeometry(0.16, 12, 8);
@@ -52,7 +58,12 @@ export function makeBoat(id: number, look: BoatLook, palette: GamePalette, ui: n
   const lampMaterial = new THREE.MeshBasicMaterial({ color: look.lamp });
   const lamp = new THREE.Mesh(LAMP_GEOMETRY, lampMaterial);
   lamp.position.set(0, 0.84, -0.08);
-  const haloMaterial = new THREE.MeshBasicMaterial({ color: look.lamp, transparent: true, opacity: 0.3, depthWrite: false });
+  const haloMaterial = new THREE.MeshBasicMaterial({
+    color: look.lamp,
+    transparent: true,
+    opacity: 0.3,
+    depthWrite: false,
+  });
   const halo = new THREE.Mesh(HALO_GEOMETRY, haloMaterial);
   halo.position.copy(lamp.position);
   const skipper = makeFigure(reverse ? soga : sage, reverse ? ink : gold);

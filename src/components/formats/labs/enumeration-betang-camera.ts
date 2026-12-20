@@ -30,7 +30,14 @@ export interface BetangCamera {
 export const createBetangCamera = (): BetangCamera => ({ x: FRAME_CENTER * GAP });
 
 /** Places the camera for this frame: distance from the aspect, pan that keeps Tingang in view, orbit from the drag. */
-export function frameBetang(camera: THREE.PerspectiveCamera, otherCamera: BetangCamera, orbit: OrbitState, runnerX: number, lowestDoor: number, highestDoor: number) {
+export function frameBetang(
+  camera: THREE.PerspectiveCamera,
+  otherCamera: BetangCamera,
+  orbit: OrbitState,
+  runnerX: number,
+  lowestDoor: number,
+  highestDoor: number
+) {
   const tanHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const distance = clamp((FRAME_DOORS * GAP) / (2 * tanHeight * camera.aspect), DISTANCE_MIN, DISTANCE_MAX);
   const halfWidth = tanHeight * camera.aspect * distance;

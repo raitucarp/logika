@@ -27,10 +27,12 @@ export const positionOf = ({ start }: Book, index: number) => start + index;
 export const allowed = (mode: Mode, counterValue: number) => mode !== "fungsi" || counterValue >= 1;
 
 /** Does value v of the counter-card beat diagonal value d? */
-export const beats = (mode: Mode, diagonalValue: number, counterValue: number) => allowed(mode, counterValue) && counterValue !== diagonalValue;
+export const beats = (mode: Mode, diagonalValue: number, counterValue: number) =>
+  allowed(mode, counterValue) && counterValue !== diagonalValue;
 
 /** Cantor's choice for diagonal value d. */
-export const cantor = (mode: Mode, diagonalValue: number) => (mode === "fungsi" ? diagonalValue + 1 : 1 - diagonalValue);
+export const cantor = (mode: Mode, diagonalValue: number) =>
+  mode === "fungsi" ? diagonalValue + 1 : 1 - diagonalValue;
 
 export const laneBeaten = (book: Book, counter: Counter, index: number) => {
   const counterValue = counter[index];
@@ -63,7 +65,8 @@ export const choiceValues = ({ mode, zero }: Book, diagonalValue: number, positi
 };
 
 /** An answer plaque to "where does the counter-card surely differ from card k?". */
-export type Answer = { readonly kind: "pos"; readonly position: number } | { readonly kind: "none" } | { readonly kind: "same" };
+export type Answer =
+  { readonly kind: "pos"; readonly position: number } | { readonly kind: "none" } | { readonly kind: "same" };
 
 /** Is card k inside the window (so its beginning is on the table)? */
 export const inWindow = ({ size }: Book, cardNumber: number) => cardNumber >= 1 && cardNumber <= size;
@@ -96,7 +99,13 @@ export function answersFor(book: Book, counter: Counter, cardNumber: number, isC
 }
 
 /** Why a wrong position plaque is wrong: the two visibly agree there, or nobody can see it. */
-export function wrongPosition(book: Book, counter: Counter, cardNumber: number, isBluff: boolean, position: number): "agree" | "unknown" {
+export function wrongPosition(
+  book: Book,
+  counter: Counter,
+  cardNumber: number,
+  isBluff: boolean,
+  position: number
+): "agree" | "unknown" {
   const { start, size } = book;
   const row = rowOf(book, counter, cardNumber, isBluff);
   const index = position - start;

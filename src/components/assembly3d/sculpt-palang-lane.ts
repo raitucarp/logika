@@ -3,7 +3,18 @@ import { forEach, map, range } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
 import { plate } from "./sculpt-cannon-materials";
 import { RUNNING_SHORTS } from "@/components/formats/labs/count-math";
-import { COUNT, GAP, HOUSE_WIDTH, PITCH, ROOF_TOP, SLOPE, WALL_HEIGHT, EAVE, houseX, type PalangMaterials } from "./sculpt-palang-materials";
+import {
+  COUNT,
+  GAP,
+  HOUSE_WIDTH,
+  PITCH,
+  ROOF_TOP,
+  SLOPE,
+  WALL_HEIGHT,
+  EAVE,
+  houseX,
+  type PalangMaterials,
+} from "./sculpt-palang-materials";
 
 /** Length of the lane (a little past the first and last house). */
 export const LANE_LENGTH = COUNT * GAP + 1.2;

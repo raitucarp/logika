@@ -1,7 +1,13 @@
 import { compact, every, flatMap, map, max, min, some } from "lodash-es";
 import type { Box, Point, Rectangle } from "./shapes-types";
 
-export const rectangle = (centerX: number, centerY: number, width: number, height: number, rotation = 0): Rectangle => ({ centerX, centerY, width, height, rotation });
+export const rectangle = (
+  centerX: number,
+  centerY: number,
+  width: number,
+  height: number,
+  rotation = 0
+): Rectangle => ({ centerX, centerY, width, height, rotation });
 
 /** Unit vectors along and across the text. */
 const axes = ({ rotation }: Rectangle): [Point, Point] => {
@@ -33,9 +39,20 @@ export const cornersOf = (rectangle: Rectangle): Point[] => {
 /** Screen bounds of a rectangle. */
 export function boundsOf(rectangle: Rectangle): Box {
   const { rotation, centerX, centerY } = rectangle;
-  if (!rotation) return { screenX0: centerX - rectangle.width / 2, screenX1: centerX + rectangle.width / 2, screenY0: centerY - rectangle.height / 2, screenY1: centerY + rectangle.height / 2 };
+  if (!rotation)
+    return {
+      screenX0: centerX - rectangle.width / 2,
+      screenX1: centerX + rectangle.width / 2,
+      screenY0: centerY - rectangle.height / 2,
+      screenY1: centerY + rectangle.height / 2,
+    };
   const corners = cornersOf(rectangle);
-  return { screenX0: min(map(corners, "x")) ?? centerX, screenX1: max(map(corners, "x")) ?? centerX, screenY0: min(map(corners, "y")) ?? centerY, screenY1: max(map(corners, "y")) ?? centerY };
+  return {
+    screenX0: min(map(corners, "x")) ?? centerX,
+    screenX1: max(map(corners, "x")) ?? centerX,
+    screenY0: min(map(corners, "y")) ?? centerY,
+    screenY1: max(map(corners, "y")) ?? centerY,
+  };
 }
 
 export const point = (x: number, y: number): Rectangle => rectangle(x, y, 0, 0);

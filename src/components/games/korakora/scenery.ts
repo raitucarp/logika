@@ -28,9 +28,19 @@ const ROCK = "#6d6a63";
 
 function volcano(height: number, radius: number, palette: GamePalette) {
   const group = new THREE.Group();
-  const cone = shadowed(new THREE.Mesh(new THREE.ConeGeometry(radius, height, 20, 1, true), makeRisoMaterial({ color: ROCK, halftone: 0.5 })));
+  const cone = shadowed(
+    new THREE.Mesh(
+      new THREE.ConeGeometry(radius, height, 20, 1, true),
+      makeRisoMaterial({ color: ROCK, halftone: 0.5 })
+    )
+  );
   cone.position.y = height / 2;
-  const green = shadowed(new THREE.Mesh(new THREE.ConeGeometry(radius * 1.02, height * 0.45, 20, 1, true), makeRisoMaterial({ color: palette.sage, halftone: 0.5 })));
+  const green = shadowed(
+    new THREE.Mesh(
+      new THREE.ConeGeometry(radius * 1.02, height * 0.45, 20, 1, true),
+      makeRisoMaterial({ color: palette.sage, halftone: 0.5 })
+    )
+  );
   green.position.y = height * 0.22;
   group.add(cone, green);
   return group;
@@ -40,7 +50,9 @@ function house(palette: GamePalette) {
   const group = new THREE.Group();
   const walls = makeBlock(0.6, 0.4, 0.5, { color: palette.paperDeep, halftone: 0.3 }, 0.03);
   walls.position.y = 0.25;
-  const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.4, 4), makeRisoMaterial({ color: "#7b4a2c", halftone: 0.4 })));
+  const roof = shadowed(
+    new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.4, 4), makeRisoMaterial({ color: "#7b4a2c", halftone: 0.4 }))
+  );
   roof.position.y = 0.85;
   roof.rotation.y = Math.PI / 4;
   group.add(walls, roof);

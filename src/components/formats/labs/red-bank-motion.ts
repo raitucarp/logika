@@ -25,7 +25,8 @@ const RECORD = 0.35;
 const GLOW = [0.12, 2.4];
 export const rowTime = (count: number) => count * STAGGER + LIFE * 0.7;
 
-const bitsOf = ({ diagonalBits, rows }: BankView, row: number) => (row === DIAGONAL_ROW ? diagonalBits : rows[row]) ?? [];
+const bitsOf = ({ diagonalBits, rows }: BankView, row: number) =>
+  (row === DIAGONAL_ROW ? diagonalBits : rows[row]) ?? [];
 
 /** When (seconds into the volley) place `col` of `row` reaches Kak Ros's board, or null if the volley does not play that row. */
 function recordAt(view: BankView, row: number, column: number, count: number) {

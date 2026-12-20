@@ -35,9 +35,15 @@ const lookOf = (kind: FishKind) =>
 export function makeFish(kind: FishKind) {
   const look = lookOf(kind);
   const group = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), makeRisoMaterial({ color: look.color, halftone: 0.3 }));
+  const body = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 16, 12),
+    makeRisoMaterial({ color: look.color, halftone: 0.3 })
+  );
   body.scale.set(...look.body);
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), makeRisoMaterial({ color: look.belly, halftone: 0.2 }));
+  const belly = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 12, 8),
+    makeRisoMaterial({ color: look.belly, halftone: 0.2 })
+  );
   belly.scale.set(look.body[0] * 0.8, look.body[1] * 0.6, look.body[2] * 0.85);
   belly.position.y = -look.body[1] * 0.35;
   const tailGeometry = new THREE.ConeGeometry(look.body[1] * 0.9, look.body[0] * 0.6, 4);

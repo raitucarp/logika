@@ -116,7 +116,15 @@ function SceneProof({ proofHeading, proof, proofConclusion }: SceneProofProps) {
 }
 
 /** The shared page for errors: a status code turned into a small logic statement, a derivation, an illustration. */
-export function ErrorScene({ image, imageAlt, proofHeading, proof, proofConclusion, children, ...sceneCopy }: ErrorSceneProps) {
+export function ErrorScene({
+  image,
+  imageAlt,
+  proofHeading,
+  proof,
+  proofConclusion,
+  children,
+  ...sceneCopy
+}: ErrorSceneProps) {
   return (
     <main className={CLASS_NAMES.main}>
       <div className={errorSceneStyles.grid()}>

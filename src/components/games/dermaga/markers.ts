@@ -16,7 +16,6 @@ interface WhenWithCrateInput {
 
 const setMeshVisible = (mesh: THREE.Mesh<THREE.RingGeometry, THREE.ShaderMaterial>) => (mesh.visible = false);
 
-
 export function makeMarkers(palette: GamePalette) {
   const { ink, soga, nila } = palette;
   const hover = makeMarker(ink, 0.6);

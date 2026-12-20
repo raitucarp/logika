@@ -34,8 +34,22 @@ export const VENN_PLAYGROUND_CARD = {
   secondCircle: { cy: "110", r: "88", fill: "rgba(15,118,110,0.18)", stroke: "#0f766e", strokeWidth: "2.5" },
   onlyInFirstName: { y: "46", className: "fill-[#b43a29] dark:fill-[#f06449]", fontSize: "14", fontWeight: "bold" },
   onlyInSecondName: { y: "46", className: "fill-[#0f766e] dark:fill-[#2dd4bf]", fontSize: "14", fontWeight: "bold" },
-  onlyInFirstItems: { x: "175", y: "116", textAnchor: "middle", fill: "currentColor", fontSize: "18", fontWeight: "bold" },
-  onlyInSecondItems: { x: "385", y: "116", textAnchor: "middle", fill: "currentColor", fontSize: "18", fontWeight: "bold" },
+  onlyInFirstItems: {
+    x: "175",
+    y: "116",
+    textAnchor: "middle",
+    fill: "currentColor",
+    fontSize: "18",
+    fontWeight: "bold",
+  },
+  onlyInSecondItems: {
+    x: "385",
+    y: "116",
+    textAnchor: "middle",
+    fill: "currentColor",
+    fontSize: "18",
+    fontWeight: "bold",
+  },
   resultGrid: { className: "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" },
 } as const;
 
@@ -47,14 +61,21 @@ interface VennPictureProps {
 }
 
 /** The two circles, with each member in its region. */
-export function VennPicture({ isDisjoint, differenceFirstSecond, intersection, differenceSecondFirst }: VennPictureProps) {
+export function VennPicture({
+  isDisjoint,
+  differenceFirstSecond,
+  intersection,
+  differenceSecondFirst,
+}: VennPictureProps) {
   const circleAxis = isDisjoint ? 175 : 215;
   const circleBoxX = isDisjoint ? 385 : 345;
   const labelAxis = isDisjoint ? 115 : 150;
   const labelBoxX = isDisjoint ? 405 : 375;
   const overlapLabel = !isDisjoint ? <text {...VENN_PLAYGROUND_CARD.overlapName}>A ∩ B</text> : null;
   const onlyInFirstText = differenceFirstSecond.length ? differenceFirstSecond.join(", ") : "—";
-  const overlapMembers = !isDisjoint ? <text {...VENN_PLAYGROUND_CARD.overlapItems}>{intersection.join(", ")}</text> : null;
+  const overlapMembers = !isDisjoint ? (
+    <text {...VENN_PLAYGROUND_CARD.overlapItems}>{intersection.join(", ")}</text>
+  ) : null;
   const onlyInSecondText = differenceSecondFirst.length ? differenceSecondFirst.join(", ") : "—";
   return (
     <div {...VENN_PLAYGROUND_CARD.picture}>

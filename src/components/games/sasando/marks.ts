@@ -31,7 +31,8 @@ interface HasVisibleInput {
  */
 
 const MAX_LINES = 6;
-const flat = (color: string, opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+const flat = (color: string, opacity: number) =>
+  new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
 
 interface MarksLife {
   picture: Picture | null;

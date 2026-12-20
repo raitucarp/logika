@@ -72,7 +72,9 @@ function stiltHouse(palette: GamePalette) {
 function flowerPot(index: number) {
   const group = new THREE.Group();
   const pot = makeBlock(0.34, 0.26, 0.34, { color: "#b4643c", halftone: 0.4 }, 0.05);
-  const bloom = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), makeRisoMaterial({ color: FLOWERS[index % 4], halftone: 0.5 })));
+  const bloom = shadowed(
+    new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), makeRisoMaterial({ color: FLOWERS[index % 4], halftone: 0.5 }))
+  );
   bloom.position.y = 0.38;
   bloom.scale.y = 0.75;
   group.add(pot, bloom);

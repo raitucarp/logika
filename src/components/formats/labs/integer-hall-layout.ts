@@ -26,16 +26,22 @@ export const sumiX = (max: number) => boxX(max) + 0.6;
 
 /** The resting place of the i-th slip inside the box of balance d (a gently fanned pile). */
 export const cardSpot = (balance: number, index: number) =>
-  new THREE.Vector3(boxX(balance) + ((index % 3) - 1) * 0.025, RACK_TOP + 0.03 + index * 0.016, RACK_Z + ((index % 2) - 0.5) * 0.03);
+  new THREE.Vector3(
+    boxX(balance) + ((index % 3) - 1) * 0.025,
+    RACK_TOP + 0.03 + index * 0.016,
+    RACK_Z + ((index % 2) - 0.5) * 0.03
+  );
 
 /**
  * The tag of a box floats above it; odd balances float a tag's height higher, so neighbouring tags never touch,
  * even on a phone, where boxes stand closer on screen than a tag is wide.
  */
-export const boxTagAt = (balance: number) => new THREE.Vector3(boxX(balance), RACK_TOP + BOX.height + (Math.abs(balance) % 2 === 1 ? 1.15 : 0.3), RACK_Z);
+export const boxTagAt = (balance: number) =>
+  new THREE.Vector3(boxX(balance), RACK_TOP + BOX.height + (Math.abs(balance) % 2 === 1 ? 1.15 : 0.3), RACK_Z);
 
 /** The bottom of the i-th crate (0-based) of a stack at x. */
-export const crateAt = (x: number, index: number) => new THREE.Vector3(x, TABLE.y + index * (CRATE.height + 0.008), TABLE.z - 0.08);
+export const crateAt = (x: number, index: number) =>
+  new THREE.Vector3(x, TABLE.y + index * (CRATE.height + 0.008), TABLE.z - 0.08);
 /** The height above the floor of a stack's tag: just over the tallest stack the steppers allow. */
 export const stackTagY = (max: number) => TABLE.y + max * (CRATE.height + 0.008) + 0.2;
 

@@ -15,7 +15,11 @@ export interface RoundInformation {
   readonly glyph: (id: string) => string | undefined;
 }
 
-export const roundInformation = ({ names, glyphs }: Specification, round: RoundSpecification, index: number): RoundInformation => ({
+export const roundInformation = (
+  { names, glyphs }: Specification,
+  round: RoundSpecification,
+  index: number
+): RoundInformation => ({
   specification: round,
   index,
   table: { signs: round.signs, spellings: round.spellings, spellingOf: round.table },

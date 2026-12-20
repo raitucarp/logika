@@ -50,7 +50,13 @@ function dimensionsOf(labels: Labels, round: RoundInformation): Dimensions {
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(dimensions: Dimensions, choice: PlanChoice, width: number, height: number, pixels: number): { plan: Plan; ppu: number } {
+function settle(
+  dimensions: Dimensions,
+  choice: PlanChoice,
+  width: number,
+  height: number,
+  pixels: number
+): { plan: Plan; ppu: number } {
   const step = (textScale: number, left: number): { plan: Plan; ppu: number } => {
     const plan = makePlan(dimensions, { ...choice, textScale });
     const ppu = viewFor(plan.box, width, height).ppu;

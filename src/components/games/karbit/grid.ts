@@ -38,7 +38,10 @@ function makeCell(plan: Plan, palette: GamePalette, x: number, y: number) {
   const group = new THREE.Group();
   group.position.set(x, y, gridZ);
   const disc = (radius: number, color: string) => {
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.06, 20), makeRisoMaterial({ color, halftone: 0.2 }));
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius, radius, 0.06, 20),
+      makeRisoMaterial({ color, halftone: 0.2 })
+    );
     mesh.rotation.x = Math.PI / 2;
     return mesh;
   };
@@ -61,7 +64,8 @@ function makeCell(plan: Plan, palette: GamePalette, x: number, y: number) {
         material.color.set(LAMP[look]);
         material.emissive.set(look === "on" ? "#7a4a00" : "#000000");
       }
-      if (text !== "" && (text !== shown.text || look !== shown.look)) retext(digit, text, look === "on" ? styles.dark : styles.light);
+      if (text !== "" && (text !== shown.text || look !== shown.look))
+        retext(digit, text, look === "on" ? styles.dark : styles.light);
       Object.assign(shown, { text, look });
     },
   };

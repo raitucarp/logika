@@ -1,7 +1,17 @@
 import * as THREE from "three";
 import { filter, forEach, map } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
-import { BOAT_AT, LAMP_Y, LANTERN_Y, REPLY_GLYPHS, TOWER_AT, VALUES, replyGlyph, rod, type SuarMaterials } from "./sculpt-suar-materials";
+import {
+  BOAT_AT,
+  LAMP_Y,
+  LANTERN_Y,
+  REPLY_GLYPHS,
+  TOWER_AT,
+  VALUES,
+  replyGlyph,
+  rod,
+  type SuarMaterials,
+} from "./sculpt-suar-materials";
 
 interface IsReplyAboveZeroInput {
   reply: number;

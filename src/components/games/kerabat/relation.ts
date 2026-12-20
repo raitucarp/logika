@@ -23,7 +23,8 @@ export interface Relation {
 
 type Roots = Record<string, string>;
 
-const rootOf = (roots: Roots, x: string): string => (roots[x] === undefined || roots[x] === x ? x : rootOf(roots, roots[x]));
+const rootOf = (roots: Roots, x: string): string =>
+  roots[x] === undefined || roots[x] === x ? x : rootOf(roots, roots[x]);
 
 const createOwnRoot = (id: string): [string, string] => [id, id];
 
@@ -78,7 +79,9 @@ export const kinLinks = (list: Indexed[]): Pair[] => map(filter(list, hasKin), c
 
 export function relationOf(specification: Specification, placed: number, struck: number[]): Relation {
   const { modulus, villagers } = specification;
-  return modulus ? moduloRelation(villagers, modulus) : kinRelation(villagers, kinLinks(activeOf(specification, placed, struck)));
+  return modulus
+    ? moduloRelation(villagers, modulus)
+    : kinRelation(villagers, kinLinks(activeOf(specification, placed, struck)));
 }
 
 const readPathLast = (path: string[]) => last(path);

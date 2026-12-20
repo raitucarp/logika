@@ -14,14 +14,18 @@ export const fill = (template: string, variables: Record<string, string | number
 };
 
 const cap = (demandKind: DemandKind) => upperFirst(demandKind);
-const per = <Prefix extends "title" | "rule" | "explain" | "ok" | "how" | "whyLain">(labels: Labels, prefix: Prefix, demandKind: DemandKind) =>
-  labels[`${prefix}${cap(demandKind)}`];
+const per = <Prefix extends "title" | "rule" | "explain" | "ok" | "how" | "whyLain">(
+  labels: Labels,
+  prefix: Prefix,
+  demandKind: DemandKind
+) => labels[`${prefix}${cap(demandKind)}`];
 
 /** "Belah, Kait dan Layar". */
 export const listText = ({ listJoin, listLast }: Labels, names: string[]) =>
   names.length <= 1 ? (names[0] ?? "") : `${join(names.slice(0, -1), listJoin)}${listLast}${names[names.length - 1]}`;
 
-const who = ({ table, name }: RoundInformation, labels: Labels, y: string) => listText(labels, map(preimages(table, y), name));
+const who = ({ table, name }: RoundInformation, labels: Labels, y: string) =>
+  listText(labels, map(preimages(table, y), name));
 
 /** Puang Sitti's desk: the demand, its round trip in short, and the letter (or the sizes of the two rows). */
 export function deskText(information: RoundInformation, labels: Labels) {
@@ -40,7 +44,14 @@ export function deskText(information: RoundInformation, labels: Labels) {
 export function introText(information: RoundInformation, labels: Labels) {
   const { roundIntro, explainLain } = labels;
   const { specification } = information;
-  return join(compact([fill(roundIntro, { call: specification.call }), per(labels, "explain", specification.demand), specification.lain ? explainLain : null]), " ");
+  return join(
+    compact([
+      fill(roundIntro, { call: specification.call }),
+      per(labels, "explain", specification.demand),
+      specification.lain ? explainLain : null,
+    ]),
+    " "
+  );
 }
 
 /** Why no dictionary can meet the letter (the right answer was Mustahil). */
@@ -61,7 +72,8 @@ export function howPossible(information: RoundInformation, labels: Labels, befor
   const { kind } = demand;
   const y = freeSpelling(table, kind) ?? unreached(table)[0] ?? "";
   const variables = { spell: name(y), who: who(information, labels, y) };
-  if (demand.lain && meets(table, kind, before) && kind !== "dua") return fill(kind === "kiri" ? howLainKiri : howLainKanan, variables);
+  if (demand.lain && meets(table, kind, before) && kind !== "dua")
+    return fill(kind === "kiri" ? howLainKiri : howLainKanan, variables);
   return fill(per(labels, "how", kind), variables);
 }
 
@@ -73,8 +85,18 @@ export function failText(information: RoundInformation, labels: Labels, dictiona
   const x = kind === "kanan" ? undefined : leftFails(table, dictionary)[0];
   const y = kind === "kiri" ? undefined : rightFails(table, dictionary)[0];
   const nameOf = name;
-  if (x) return fill(failKiri, { x: nameOf(x), y: nameOf(table.spellingOf[x]), z: nameOf(dictionary[table.spellingOf[x]] ?? "") });
-  if (y) return fill(failKanan, { y: nameOf(y), x: nameOf(dictionary[y] ?? ""), w: nameOf(table.spellingOf[dictionary[y] ?? ""] ?? "") });
+  if (x)
+    return fill(failKiri, {
+      x: nameOf(x),
+      y: nameOf(table.spellingOf[x]),
+      z: nameOf(dictionary[table.spellingOf[x]] ?? ""),
+    });
+  if (y)
+    return fill(failKanan, {
+      y: nameOf(y),
+      x: nameOf(dictionary[y] ?? ""),
+      w: nameOf(table.spellingOf[dictionary[y] ?? ""] ?? ""),
+    });
   return failSame;
 }
 

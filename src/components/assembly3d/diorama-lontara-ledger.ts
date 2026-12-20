@@ -35,8 +35,36 @@ export function buildLontaraLedgerDiorama(root: THREE.Group, surface: SharedSurf
 
   registerPart(1, labelFor(1), makeLedger(materials, { signs: 4, slips: 0 }), at(-1.3, -1.5), at(-2.0, -2.1, 1.0), 0.9);
   registerPart(2, labelFor(2), makeLedger(materials, { signs: 0, slips: 5 }), at(1.3, -1.5), at(2.0, -2.1, 1.0), 0.9);
-  registerPart(3, labelFor(3), makeLedger(materials, { signs: 4, slips: 5, forth: [0, 1, 2, 3] }), at(-1.3, 0), at(-2.2, 0.2, 0.9), 0.9);
-  registerPart(4, labelFor(4), makeLedger(materials, { signs: 4, slips: 5, forth: [0, 1, 2, 3], back: [0, 1, 2, 3, 2], fallback: 4 }), at(1.3, 0), at(2.2, 0.2, 0.9), 0.9);
-  registerPart(5, labelFor(5), makeLedger(materials, { signs: 4, slips: 2, forth: [0, 0, 1, 1], back: [0, 2], lost: [1, 3] }), at(-1.3, 1.5), at(-2.0, 2.3, 0.9), 0.9);
-  registerPart(6, labelFor(6), makeLedger(materials, { signs: 4, slips: 4, forth: [0, 1, 2, 3], back: [0, 1, 2, 3] }), at(1.3, 1.5), at(2.0, 2.3, 0.9), 0.9);
+  registerPart(
+    3,
+    labelFor(3),
+    makeLedger(materials, { signs: 4, slips: 5, forth: [0, 1, 2, 3] }),
+    at(-1.3, 0),
+    at(-2.2, 0.2, 0.9),
+    0.9
+  );
+  registerPart(
+    4,
+    labelFor(4),
+    makeLedger(materials, { signs: 4, slips: 5, forth: [0, 1, 2, 3], back: [0, 1, 2, 3, 2], fallback: 4 }),
+    at(1.3, 0),
+    at(2.2, 0.2, 0.9),
+    0.9
+  );
+  registerPart(
+    5,
+    labelFor(5),
+    makeLedger(materials, { signs: 4, slips: 2, forth: [0, 0, 1, 1], back: [0, 2], lost: [1, 3] }),
+    at(-1.3, 1.5),
+    at(-2.0, 2.3, 0.9),
+    0.9
+  );
+  registerPart(
+    6,
+    labelFor(6),
+    makeLedger(materials, { signs: 4, slips: 4, forth: [0, 1, 2, 3], back: [0, 1, 2, 3] }),
+    at(1.3, 1.5),
+    at(2.0, 2.3, 0.9),
+    0.9
+  );
 }

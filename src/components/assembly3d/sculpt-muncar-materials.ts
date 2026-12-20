@@ -30,7 +30,13 @@ export function createMuncarMaterials(surface: SharedSurfacePack): MuncarMateria
     ...createBadgeMaterials(surface),
     concrete: plain(0xd6cfbf, 0.9),
     steel: new THREE.MeshStandardMaterial({ color: 0x3f7fb0, roughness: 0.4, metalness: 0.3 }),
-    sea: new THREE.MeshStandardMaterial({ color: 0x3f9db0, roughness: 0.25, metalness: 0.1, transparent: true, opacity: 0.9 }),
+    sea: new THREE.MeshStandardMaterial({
+      color: 0x3f9db0,
+      roughness: 0.25,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.9,
+    }),
     board: plain(0x2f4a3f, 0.85),
     peg: plain(0xf4ead2, 0.6),
     crateIn: plain(0x2f6f9f, 0.55),
@@ -72,5 +78,11 @@ export function muncarPlate(text: string, width: number, height: number, ink = "
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  return place(new THREE.PlaneGeometry(width, height), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }), 0, 0, 0);
+  return place(
+    new THREE.PlaneGeometry(width, height),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }),
+    0,
+    0,
+    0
+  );
 }

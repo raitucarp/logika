@@ -42,7 +42,8 @@ export const canon = (items: readonly string[]): string[] =>
   sortBy(uniq(items), [rankNumeralFirst, readNumericValue, readElement]);
 
 /** Extensionality: same elements, regardless of order or repetition. */
-export const sameSet = (first: readonly string[], second: readonly string[]) => xor(uniq(first), uniq(second)).length === 0;
+export const sameSet = (first: readonly string[], second: readonly string[]) =>
+  xor(uniq(first), uniq(second)).length === 0;
 
 const whenWithNumber = ({ number, min, max }: WhenWithNumberInput) =>
   numbersWith(number, min ?? 0, max ?? 0).map(String);

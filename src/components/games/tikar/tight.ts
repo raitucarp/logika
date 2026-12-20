@@ -48,7 +48,9 @@ export function tightSprite(text: string, options: TextSpriteOptions, tilt = 0) 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, rotation: tilt }));
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, rotation: tilt })
+  );
   sprite.scale.set((size * canvas.width) / HEIGHT, size, 1);
   sprite.renderOrder = 5;
   sprite.userData.base = sprite.scale.clone();

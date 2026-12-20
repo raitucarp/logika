@@ -15,7 +15,13 @@ export interface Target {
 }
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.kind === otherTarget.kind && target.column === otherTarget.column && target.row === otherTarget.row && target.index === otherTarget.index && target.id === otherTarget.id;
+  !!target &&
+  !!otherTarget &&
+  target.kind === otherTarget.kind &&
+  target.column === otherTarget.column &&
+  target.row === otherTarget.row &&
+  target.index === otherTarget.index &&
+  target.id === otherTarget.id;
 
 export interface SessionState {
   step: number;

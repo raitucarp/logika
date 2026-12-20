@@ -67,9 +67,15 @@ export const inAbar = (diagonal: (boolean | null)[], y: number) => diagonal[y] =
  * What house y shows about the claim g(x) = Ā: the two visibly agree there,
  * visibly differ, or nobody can see g(x) at y.
  */
-export function seenAt(known: (boolean | null)[][], diagonal: (boolean | null)[], x: number, y: number): "agree" | "differ" | "unknown" {
+export function seenAt(
+  known: (boolean | null)[][],
+  diagonal: (boolean | null)[],
+  x: number,
+  y: number
+): "agree" | "differ" | "unknown" {
   const isMember = known[x]?.[y];
-  if (isMember === null || isMember === undefined || diagonal[y] === null || diagonal[y] === undefined) return "unknown";
+  if (isMember === null || isMember === undefined || diagonal[y] === null || diagonal[y] === undefined)
+    return "unknown";
   return isMember === inAbar(diagonal, y) ? "agree" : "differ";
 }
 

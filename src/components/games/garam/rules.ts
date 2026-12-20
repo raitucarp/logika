@@ -32,9 +32,11 @@ export type StepVerdict =
   | { readonly kind: "clue"; readonly at: Pan; readonly want: number; readonly got: number }
   | { readonly kind: "promised"; readonly at: Pan; readonly got: number };
 
-export const inWindow = (rows: number, columns: number, [row, column]: Pan) => row >= 0 && column >= 0 && row < rows && column < columns;
+export const inWindow = (rows: number, columns: number, [row, column]: Pan) =>
+  row >= 0 && column >= 0 && row < rows && column < columns;
 const onEdge = ([row, column]: Pan) => row === 0 || column === 0;
-export const adjacent = (pan: Pan, otherPan: Pan) => Math.max(Math.abs(pan[0] - otherPan[0]), Math.abs(pan[1] - otherPan[1])) === 1;
+export const adjacent = (pan: Pan, otherPan: Pan) =>
+  Math.max(Math.abs(pan[0] - otherPan[0]), Math.abs(pan[1] - otherPan[1])) === 1;
 
 /** Pak Rasyid steps to a neighbouring pan (also slantwise), or walks the dike from one edge pan to another. */
 export const reachable = (head: Pan, pan: Pan) => adjacent(head, pan) || (onEdge(head) && onEdge(pan));

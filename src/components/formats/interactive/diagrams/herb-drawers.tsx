@@ -11,7 +11,12 @@ const COMPARTMENT_DRAWER = {
   compartmentCode: { y: 45, color: INK.secondary, size: 4.2 },
   compartmentIndex: { y: 58, size: 3.6 },
   tray: { x: 80, y: 34, width: 36, height: 18, rx: 1.5, fill: WOOD, stroke: INK.soft, strokeWidth: "1.4" },
-  pullCord: { d: `M${centerX(PICK.second) + 5} ${centerY(PICK.first)} Q76 22 80 34`, stroke: INK.gold, strokeWidth: "1", strokeDasharray: "2 1.5" },
+  pullCord: {
+    d: `M${centerX(PICK.second) + 5} ${centerY(PICK.first)} Q76 22 80 34`,
+    stroke: INK.gold,
+    strokeWidth: "1",
+    strokeDasharray: "2 1.5",
+  },
 } as const;
 
 const renderDivider = (compartmentIndex: number) => {
@@ -61,7 +66,8 @@ const codeLabel = (row: number, column: number) => zigzag({ first: row, second: 
 const topRowLabel = (row: number, column: number) => (row === 0 ? zigzag({ first: row, second: column }) : null);
 
 /** Only the codes the red thread runs through, 0 … 14. */
-const threadedLabel = (row: number, column: number) => (zigzag({ first: row, second: column }) < 15 ? zigzag({ first: row, second: column }) : null);
+const threadedLabel = (row: number, column: number) =>
+  zigzag({ first: row, second: column }) < 15 ? zigzag({ first: row, second: column }) : null;
 
 const whenOne = () => <Carcass />;
 const whenTwo = () => (

@@ -12,17 +12,22 @@ export const partialFunction = {
   corner: cva("flex items-center justify-center text-xs font-semibold text-ink-muted"),
   axisCaption: cva("text-center text-xs font-semibold uppercase tracking-wider text-ink-muted"),
   /** A column head: the lantern glass of a signal; its ring tells defined / undefined / clash. */
-  columnHead: cva("flex min-h-9 items-center justify-center rounded-lg border-2 px-1 font-mono-code text-xs font-bold text-slate-950 transition-all", {
-    variants: {
-      tone: {
-        defined: "border-gold shadow-[0_0_0_3px_rgba(235,193,99,0.35)]",
-        undefined: "border-dashed border-ink-muted opacity-70",
-        clash: "border-primary shadow-[0_0_0_3px_rgba(240,100,73,0.35)]",
+  columnHead: cva(
+    "flex min-h-9 items-center justify-center rounded-lg border-2 px-1 font-mono-code text-xs font-bold text-slate-950 transition-all",
+    {
+      variants: {
+        tone: {
+          defined: "border-gold shadow-[0_0_0_3px_rgba(235,193,99,0.35)]",
+          undefined: "border-dashed border-ink-muted opacity-70",
+          clash: "border-primary shadow-[0_0_0_3px_rgba(240,100,73,0.35)]",
+        },
       },
-    },
-    defaultVariants: { tone: "defined" },
-  }),
-  rowHead: cva("flex min-h-9 items-center justify-center rounded-lg bg-[#2f3b4a] px-2 font-mono-code text-xs font-bold text-white"),
+      defaultVariants: { tone: "defined" },
+    }
+  ),
+  rowHead: cva(
+    "flex min-h-9 items-center justify-center rounded-lg bg-[#2f3b4a] px-2 font-mono-code text-xs font-bold text-white"
+  ),
   cell: cva("flex min-h-9 w-full items-center justify-center rounded-md border transition-all duration-300", {
     variants: {
       column: {
@@ -52,7 +57,9 @@ export const partialFunction = {
   listing: cva("space-y-1 overflow-x-auto rounded-2xl bg-elevated px-4 py-3 text-xs sm:text-sm"),
   checks: cva("space-y-1.5"),
   check: cva("flex items-start gap-2.5 rounded-xl border px-3 py-2 text-sm leading-relaxed", {
-    variants: { ok: { true: "border-secondary surface-tint-secondary/10", false: "border-primary surface-tint-primary/10" } },
+    variants: {
+      ok: { true: "border-secondary surface-tint-secondary/10", false: "border-primary surface-tint-primary/10" },
+    },
     defaultVariants: { ok: true },
   }),
   checkIcon: cva("mt-0.5 h-4 w-4 shrink-0", {

@@ -17,8 +17,16 @@ export function claimText(specification: Specification, labels: Labels, stop: St
   const otherSquare = (otherRational: Rational) => showDecimal(qmul(otherRational, otherRational));
   const decrement = (otherRational: Rational) => showDecimal(otherRational, exponent);
   const variables = { s: square, root: rootText(square), unit: showDigits(1, exponent) };
-  if (!cutHas(square, rational)) return { isRight: false, text: fill(claimHigh, { ...variables, x: decrement(rational), sq: otherSquare(rational) }) };
+  if (!cutHas(square, rational))
+    return {
+      isRight: false,
+      text: fill(claimHigh, { ...variables, x: decrement(rational), sq: otherSquare(rational) }),
+    };
   const next = qadd(rational, unit);
-  if (cutHas(square, next)) return { isRight: false, text: fill(claimLow, { ...variables, x: decrement(rational), next: decrement(next), sq: otherSquare(next) }) };
+  if (cutHas(square, next))
+    return {
+      isRight: false,
+      text: fill(claimLow, { ...variables, x: decrement(rational), next: decrement(next), sq: otherSquare(next) }),
+    };
   return { isRight: false, text: fill(claimGrid, { ...variables, x: decrement(rational) }) };
 }

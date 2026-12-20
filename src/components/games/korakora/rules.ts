@@ -15,7 +15,8 @@ import type { FleetSpecification, Isle, PlanStep, Side, Specification } from "./
 
 export const sourceIsle = (side: Side): Isle => (side === "ab" ? "first" : "second");
 export const berthIsle = (side: Side): Isle => (side === "ab" ? "second" : "first");
-export const fleetOf = ({ first, second }: Specification, isle: Isle): FleetSpecification => (isle === "first" ? first : second);
+export const fleetOf = ({ first, second }: Specification, isle: Isle): FleetSpecification =>
+  isle === "first" ? first : second;
 export const sideFrom = (isle: Isle): Side => (isle === "first" ? "ab" : "ba");
 
 /** A boat's length (1–3) and a berth's length (1–3). */

@@ -41,7 +41,8 @@ export const houseX = (index: number) => (index - (COUNT - 1) / 2) * GAP;
 /** Front edge of the eave, where each house's lantern hangs (in a house's own frame). */
 export const EAVE = { y: ROOF_TOP - Math.sin(PITCH) * SLOPE - 0.02, z: -0.05 + Math.cos(PITCH) * SLOPE };
 
-const ribbon = (color: number) => new THREE.MeshPhysicalMaterial({ color, emissive: color, emissiveIntensity: 0.18, roughness: 0.35, clearcoat: 0.7 });
+const ribbon = (color: number) =>
+  new THREE.MeshPhysicalMaterial({ color, emissive: color, emissiveIntensity: 0.18, roughness: 0.35, clearcoat: 0.7 });
 
 const createWall = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
 

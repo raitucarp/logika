@@ -16,7 +16,12 @@ import { scribeName, scribeRule } from "./text";
 
 const CHEST = "#6b4226";
 
-export function makeScribe(coding: Coding, archive: ArchiveSpecification | undefined, labels: Labels, palette: GamePalette) {
+export function makeScribe(
+  coding: Coding,
+  archive: ArchiveSpecification | undefined,
+  labels: Labels,
+  palette: GamePalette
+) {
   const { nila, soga, gold, paper, paperDeep } = palette;
   const group = pickable(new THREE.Group(), { station: coding });
   const inner = new THREE.Group();

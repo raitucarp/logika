@@ -15,7 +15,11 @@ import { LabCard } from "./LabCard";
 import { lab } from "./lab.styles";
 import { zig } from "./ZigzagLabs.styles";
 
-const ZIG_TRIPLES_CARD_STEP_SLIDER = { type: RANGE_TYPE, min: 0, className: zig.slider({ className: "max-w-60" }) } as const;
+const ZIG_TRIPLES_CARD_STEP_SLIDER = {
+  type: RANGE_TYPE,
+  min: 0,
+  className: zig.slider({ className: "max-w-60" }),
+} as const;
 
 interface ZigTriplesCardProps {
   readonly configuration: ZigTriplesConfiguration;

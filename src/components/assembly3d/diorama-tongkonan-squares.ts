@@ -3,7 +3,13 @@ import { get } from "lodash-es";
 import type { PartRegistrar, SharedSurfacePack } from "./types";
 import { createTongkonanMaterials } from "./sculpt-tongkonan-materials";
 import { buildYard, makeFloor } from "./sculpt-tongkonan-house";
-import { FIRST_PANEL_CENTER, SECOND_PANEL_CENTER, makeCorners, makeOverlap, makePanel } from "./sculpt-tongkonan-panels";
+import {
+  FIRST_PANEL_CENTER,
+  SECOND_PANEL_CENTER,
+  makeCorners,
+  makeOverlap,
+  makePanel,
+} from "./sculpt-tongkonan-panels";
 import { makeMeasure } from "./sculpt-tongkonan-ruler";
 import assembly3dCopy from "@/data/copy/assembly3d.json";
 
@@ -32,7 +38,11 @@ const sized = (group: THREE.Group) => {
  * of side p = 2n − m = 3 (p² = 9) → the two bare corners of side q = m − n = 2 (2q² = 8): 9 and 8 differ by one,
  * as 49 = 7² and 50 = 2·5² do → Ambe Tandi's batten across a panel of side 1, ending between 7/5 and 3/2.
  */
-export function buildTongkonanSquaresDiorama(root: THREE.Group, surface: SharedSurfacePack, registerPart: PartRegistrar) {
+export function buildTongkonanSquaresDiorama(
+  root: THREE.Group,
+  surface: SharedSurfacePack,
+  registerPart: PartRegistrar
+) {
   const materials = createTongkonanMaterials(surface);
   const base = new THREE.Group();
   base.position.y = FLOOR;
@@ -43,8 +53,20 @@ export function buildTongkonanSquaresDiorama(root: THREE.Group, surface: SharedS
     registerPart(step, labelFor(step), sized(group), spot, out, radius * SIZE);
 
   part(1, makeFloor(materials), at(FLOOR_X, 0), at(FLOOR_X - 0.6, -0.9, 0.4), 1.2);
-  part(2, makePanel(materials, "a"), at(FLOOR_X + FIRST_PANEL_CENTER.x, FIRST_PANEL_CENTER.z), at(FLOOR_X + FIRST_PANEL_CENTER.x - 0.4, FIRST_PANEL_CENTER.z - 0.1, 1.0), 0.8);
-  part(3, makePanel(materials, "b"), at(FLOOR_X + SECOND_PANEL_CENTER.x, SECOND_PANEL_CENTER.z), at(FLOOR_X + SECOND_PANEL_CENTER.x + 0.6, SECOND_PANEL_CENTER.z - 0.5, 1.1), 0.8);
+  part(
+    2,
+    makePanel(materials, "a"),
+    at(FLOOR_X + FIRST_PANEL_CENTER.x, FIRST_PANEL_CENTER.z),
+    at(FLOOR_X + FIRST_PANEL_CENTER.x - 0.4, FIRST_PANEL_CENTER.z - 0.1, 1.0),
+    0.8
+  );
+  part(
+    3,
+    makePanel(materials, "b"),
+    at(FLOOR_X + SECOND_PANEL_CENTER.x, SECOND_PANEL_CENTER.z),
+    at(FLOOR_X + SECOND_PANEL_CENTER.x + 0.6, SECOND_PANEL_CENTER.z - 0.5, 1.1),
+    0.8
+  );
   part(4, makeOverlap(materials), at(FLOOR_X, 0), at(FLOOR_X, 0.3, 1.4), 0.5);
   part(5, makeCorners(materials), at(FLOOR_X, 0), at(FLOOR_X - 0.3, 0.9, 1.0), 1.0);
   part(6, makeMeasure(materials), at(BENCH.x, BENCH.z), at(BENCH.x + 0.4, BENCH.z + 0.6, 0.7), 0.7);

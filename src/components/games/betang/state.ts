@@ -16,7 +16,16 @@ export interface Target {
 }
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.tile === otherTarget.tile && target.slot === otherTarget.slot && target.start === otherTarget.start && target.button === otherTarget.button && target.optionIndex === otherTarget.optionIndex && target.chip === otherTarget.chip && target.door === otherTarget.door && target.stair === otherTarget.stair;
+  !!target &&
+  !!otherTarget &&
+  target.tile === otherTarget.tile &&
+  target.slot === otherTarget.slot &&
+  target.start === otherTarget.start &&
+  target.button === otherTarget.button &&
+  target.optionIndex === otherTarget.optionIndex &&
+  target.chip === otherTarget.chip &&
+  target.door === otherTarget.door &&
+  target.stair === otherTarget.stair;
 
 export type Phase = "edit" | "run" | "ask" | "judge";
 
@@ -86,9 +95,25 @@ export function hudItems(specification: Specification, state: SessionState, labe
   const round = rounds[state.round];
   const program = round?.kind === "program" ? round : null;
   return compact([
-    { label: labels.hudLamps, value: `${state.lamps}/${specification.lamps}`, tone: state.lamps <= 1 ? "bad" : "default" },
+    {
+      label: labels.hudLamps,
+      value: `${state.lamps}/${specification.lamps}`,
+      tone: state.lamps <= 1 ? "bad" : "default",
+    },
     { label: labels.hudRound, value: `${Math.min(state.round + 1, rounds.length)}/${rounds.length}` },
-    program ? { label: labels.hudPieces, value: `${state.program.length}/${program.fewestTiles}`, tone: state.program.length > program.fewestTiles ? "warn" : "default" } : null,
-    program && state.repeats !== null ? { label: labels.hudRepeats, value: String(state.repeats), tone: state.repeats > 0 && !program.repeatsOk ? "warn" : "default" } : null,
+    program
+      ? {
+          label: labels.hudPieces,
+          value: `${state.program.length}/${program.fewestTiles}`,
+          tone: state.program.length > program.fewestTiles ? "warn" : "default",
+        }
+      : null,
+    program && state.repeats !== null
+      ? {
+          label: labels.hudRepeats,
+          value: String(state.repeats),
+          tone: state.repeats > 0 && !program.repeatsOk ? "warn" : "default",
+        }
+      : null,
   ] satisfies (HudItem | null)[]);
 }

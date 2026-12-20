@@ -14,15 +14,18 @@ export const operations = {
   }),
   texStack: cva("space-y-1 overflow-x-auto rounded-xl bg-elevated px-3 py-2 text-xs sm:text-sm"),
   items: cva("space-y-1.5"),
-  item: cva("flex cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl border px-3 py-2 text-left text-sm transition-all", {
-    variants: {
-      active: {
-        true: "border-primary surface-tint-primary/10",
-        false: "border-line bg-canvas",
+  item: cva(
+    "flex cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl border px-3 py-2 text-left text-sm transition-all",
+    {
+      variants: {
+        active: {
+          true: "border-primary surface-tint-primary/10",
+          false: "border-line bg-canvas",
+        },
       },
-    },
-    defaultVariants: { active: false },
-  }),
+      defaultVariants: { active: false },
+    }
+  ),
   itemTex: cva("shrink-0 font-bold text-ink"),
   itemLines: cva("flex min-w-0 flex-1 flex-col gap-0.5 text-xs leading-relaxed text-ink-soft"),
   steps: cva("space-y-1.5"),

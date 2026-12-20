@@ -19,17 +19,28 @@ interface ScreenPoint {
 }
 
 /** Screen offset of a world point for the true-isometric camera (x right, y up). */
-export const toScreen = ({ x, z, y }: THREE.Vector3): ScreenPoint => ({ screenX: (x - z) / SQUARE_ROOT_OF_TWO, screenY: (2 * y - x - z) / SQUARE_ROOT_OF_SIX });
+export const toScreen = ({ x, z, y }: THREE.Vector3): ScreenPoint => ({
+  screenX: (x - z) / SQUARE_ROOT_OF_TWO,
+  screenY: (2 * y - x - z) / SQUARE_ROOT_OF_SIX,
+});
 
 /** World offset (on the ground) that moves a point `s` units to the right on screen. */
-export const screenRight = (offset: number) => new THREE.Vector3(offset / SQUARE_ROOT_OF_TWO, 0, -offset / SQUARE_ROOT_OF_TWO);
+export const screenRight = (offset: number) =>
+  new THREE.Vector3(offset / SQUARE_ROOT_OF_TWO, 0, -offset / SQUARE_ROOT_OF_TWO);
 
 /** World point at height `y` shown at a screen offset. */
 export const fromScreen = (screenX: number, screenY: number, y: number) =>
-  new THREE.Vector3((SQUARE_ROOT_OF_TWO * screenX + 2 * y - SQUARE_ROOT_OF_SIX * screenY) / 2, y, (2 * y - SQUARE_ROOT_OF_SIX * screenY - SQUARE_ROOT_OF_TWO * screenX) / 2);
+  new THREE.Vector3(
+    (SQUARE_ROOT_OF_TWO * screenX + 2 * y - SQUARE_ROOT_OF_SIX * screenY) / 2,
+    y,
+    (2 * y - SQUARE_ROOT_OF_SIX * screenY - SQUARE_ROOT_OF_TWO * screenX) / 2
+  );
 
 /** Ground point (y = 0) shown at a screen offset. */
-const groundAt = (screenX: number, screenY: number) => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
+const groundAt = (screenX: number, screenY: number) => ({
+  x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+  z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+});
 
 /** A rectangle in screen units (y up). */
 export interface ScreenBox {
@@ -61,8 +72,15 @@ export const bandsOf = (width: number, height: number) => {
 export function frameView(box: ScreenBox, width: number, height: number) {
   const { screenX1, screenX0, screenY1, screenY0 } = box;
   const { top, bottom } = bandsOf(width, height);
-  const ppu = Math.min((width - 2 * EDGE) / Math.max(0.1, screenX1 - screenX0), (height - top - bottom - 2 * EDGE) / Math.max(0.1, screenY1 - screenY0));
+  const ppu = Math.min(
+    (width - 2 * EDGE) / Math.max(0.1, screenX1 - screenX0),
+    (height - top - bottom - 2 * EDGE) / Math.max(0.1, screenY1 - screenY0)
+  );
   const screenY = (screenY0 + screenY1) / 2 + (top - bottom) / (2 * ppu);
   const half = height / (2 * ppu);
-  return { center: groundAt((screenX0 + screenX1) / 2, screenY), half: isTall(width, height) ? (half * (width / height)) / 1.25 : half, ppu };
+  return {
+    center: groundAt((screenX0 + screenX1) / 2, screenY),
+    half: isTall(width, height) ? (half * (width / height)) / 1.25 : half,
+    ppu,
+  };
 }

@@ -42,7 +42,14 @@ function dimensionsOf(specification: Specification, labels: Labels): Dimensions 
 }
 
 /** Grows the text scale until the smallest text is `px` CSS px tall on this canvas. */
-function settle(specification: Specification, dimensions: Dimensions, isTall: boolean, width: number, height: number, pixels: number): Plan {
+function settle(
+  specification: Specification,
+  dimensions: Dimensions,
+  isTall: boolean,
+  width: number,
+  height: number,
+  pixels: number
+): Plan {
   const step = (textScale: number, left: number): Plan => {
     const plan = makePlan(specification, dimensions, textScale, isTall);
     const ppu = viewFor(plan.box, width, height).ppu;

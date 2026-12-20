@@ -34,10 +34,12 @@ export const waitingOn = (specification: Specification, pair: Pair, day: number)
 };
 
 /** A ship leaving on `day` may sail ⟨a, b⟩. */
-export const openOn = (specification: Specification, pair: Pair, day: number) => hasPair(specification.lanes, pair) && !closedOn(specification, pair, day) && !waitingOn(specification, pair, day);
+export const openOn = (specification: Specification, pair: Pair, day: number) =>
+  hasPair(specification.lanes, pair) && !closedOn(specification, pair, day) && !waitingOn(specification, pair, day);
 
 /** The lane can still be sailed on `day` or later. */
-export const usableFrom = (specification: Specification, pair: Pair, day: number) => hasPair(specification.lanes, pair) && !closedOn(specification, pair, day);
+export const usableFrom = (specification: Specification, pair: Pair, day: number) =>
+  hasPair(specification.lanes, pair) && !closedOn(specification, pair, day);
 
 const readPathEnd = (path: string[]) => last(path) ?? "";
 
@@ -63,7 +65,8 @@ export function pathBetween(specification: Specification, from: string, to: stri
   return step([[from]], new Set([from]));
 }
 
-export const reaches = (specification: Specification, from: string, to: string, day: number) => pathBetween(specification, from, to, day) !== null;
+export const reaches = (specification: Specification, from: string, to: string, day: number) =>
+  pathBetween(specification, from, to, day) !== null;
 
 /** Why a harbour cannot be sailed to right now, or null when the lane is open. */
 export type SailBlock = "noLane" | "reverse" | "closed" | "notYet" | "loopNone";

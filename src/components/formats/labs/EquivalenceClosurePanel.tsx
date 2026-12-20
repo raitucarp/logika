@@ -3,7 +3,11 @@
 import React from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { find, map } from "lodash-es";
-import type { EquivalenceGraphCopy, EquivalencePropertyCopy, EquivalencePropertyId } from "@/data/schema/equivalence-lab";
+import type {
+  EquivalenceGraphCopy,
+  EquivalencePropertyCopy,
+  EquivalencePropertyId,
+} from "@/data/schema/equivalence-lab";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { RichLine } from "./RichLine";
 import type { EquivalenceVerdict } from "./equivalence-relation-math";

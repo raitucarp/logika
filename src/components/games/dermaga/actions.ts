@@ -15,7 +15,11 @@ async function bump(world: World, crate: Crate, target: THREE.Vector3) {
   const { tween } = world;
   const { position } = crate.group;
   crate.isBusy = true;
-  await tween.to(position, { x: position.x + (target.x - position.x) * 0.3, z: position.z + (target.z - position.z) * 0.3, y: 0.9 }, 0.2);
+  await tween.to(
+    position,
+    { x: position.x + (target.x - position.x) * 0.3, z: position.z + (target.z - position.z) * 0.3, y: 0.9 },
+    0.2
+  );
   await tween.to(position, { x: LANE.at(crate.x), z: LANE.z, y: CRATE_Y }, 0.35, EASE.outBounce);
   crate.isBusy = false;
 }

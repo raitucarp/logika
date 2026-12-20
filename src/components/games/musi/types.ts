@@ -44,7 +44,13 @@ export type MoveSpecification = { readonly sign: string; readonly why: string } 
  * plainest record).
  */
 export type Stop =
-  | { readonly kind: "eq" | "le" | "ge"; readonly value: [number, number]; readonly ilir?: [number, number]; readonly ulu?: [number, number]; readonly say?: string }
+  | {
+      readonly kind: "eq" | "le" | "ge";
+      readonly value: [number, number];
+      readonly ilir?: [number, number];
+      readonly ulu?: [number, number];
+      readonly say?: string;
+    }
   | { readonly kind: "best"; readonly exponent: number; readonly say?: string };
 
 /** A closing question at the kedai; `answer` is the index of the right option. */

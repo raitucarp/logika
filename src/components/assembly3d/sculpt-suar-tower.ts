@@ -1,13 +1,25 @@
 import * as THREE from "three";
 import { forEach, map } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
-import { ISLAND_TOP, LAMP_Y, REPLY_GLYPHS, TOWER_HEIGHT, replyGlyph, type SuarMaterials } from "./sculpt-suar-materials";
+import {
+  ISLAND_TOP,
+  LAMP_Y,
+  REPLY_GLYPHS,
+  TOWER_HEIGHT,
+  replyGlyph,
+  type SuarMaterials,
+} from "./sculpt-suar-materials";
 import type { ReplyGlyph } from "./sculpt-suar-materials";
 
 /** Granite boulders of Pulau Lengkuas: x, z, radius, height (around the tower's foot). */
 const BOULDERS: [number, number, number, number][] = [
-  [-0.62, 0.22, 0.24, 0.34], [-0.42, 0.55, 0.18, 0.22], [0.6, -0.3, 0.26, 0.3], [0.7, 0.02, 0.17, 0.2],
-  [-0.25, -0.62, 0.22, 0.26], [0.3, 0.62, 0.14, 0.16], [-0.78, -0.25, 0.15, 0.16],
+  [-0.62, 0.22, 0.24, 0.34],
+  [-0.42, 0.55, 0.18, 0.22],
+  [0.6, -0.3, 0.26, 0.3],
+  [0.7, 0.02, 0.17, 0.2],
+  [-0.25, -0.62, 0.22, 0.26],
+  [0.3, 0.62, 0.14, 0.16],
+  [-0.78, -0.25, 0.15, 0.16],
 ];
 
 const toGalleryAngle = (postIndex: number) => (postIndex * Math.PI) / 3;

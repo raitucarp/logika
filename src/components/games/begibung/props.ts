@@ -27,7 +27,12 @@ function diner(index: number, palette: GamePalette, isShe: boolean) {
   const isMan = !isShe;
   const wear = isMan
     ? mesh(new THREE.CylinderGeometry(0.125, 0.12, 0.07, 14), [soga, gold, nila][index % 3], 0.72, 0.4)
-    : mesh(new THREE.SphereGeometry(0.13, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), [nila, clay, sage][index % 3], 0.65, 0.3);
+    : mesh(
+        new THREE.SphereGeometry(0.13, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62),
+        [nila, clay, sage][index % 3],
+        0.65,
+        0.3
+      );
   const peak = isMan ? mesh(new THREE.ConeGeometry(0.035, 0.08, 6), soga, 0.77, 0.3) : null;
   if (peak) peak.position.z = 0.1;
   group.add(legs, torso, head, wear, ...(peak ? [peak] : []));

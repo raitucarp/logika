@@ -24,7 +24,8 @@ export const fill = (template: string, variables: Record<string, string | number
 };
 
 /** A pitch as written on the frame: "3/2", "1,414", "−1/4". */
-export const number = ({ decimalMark }: Labels, rational: Rational, style: Format = "frac") => otherFormat(rational, { style, mark: decimalMark, maxPlaces: 8 });
+export const number = ({ decimalMark }: Labels, rational: Rational, style: Format = "frac") =>
+  otherFormat(rational, { style, mark: decimalMark, maxPlaces: 8 });
 
 /** The same, for toasts (KaTeX-free Unicode reads fine inside sentences). */
 export const numberOf = (labels: Labels, text: string, style: Format = "frac") => number(labels, parse(text), style);

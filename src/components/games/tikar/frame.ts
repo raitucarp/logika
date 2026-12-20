@@ -24,7 +24,9 @@ export function createFramer(stage: IsometricStage, box: Box) {
     const halfWidth = (screenX1 - screenX0) / 2 + MARGIN;
     const halfHeight = (screenY1 - screenY0 + 2 * MARGIN) / (1 - hud - foot) / 2;
     const isPortrait = aspect < 1.1;
-    const half = isPortrait ? Math.max(halfWidth / 1.25, (halfHeight * aspect) / 1.25) : Math.max(halfHeight, halfWidth / aspect);
+    const half = isPortrait
+      ? Math.max(halfWidth / 1.25, (halfHeight * aspect) / 1.25)
+      : Math.max(halfHeight, halfWidth / aspect);
     // Visible half-height, then centre the content in the part of the view between the bands.
     const visible = isPortrait ? (half * 1.25) / aspect : half;
     const ground = fromScreen((screenX0 + screenX1) / 2, (screenY0 + screenY1) / 2 + visible * (hud - foot), 0);

@@ -1,13 +1,25 @@
 "use client";
 
 import { PiBookBookmarkDuotone } from "react-icons/pi";
-import { FORMAT_SEQUENCE, getSectionUrl, type FormatDefinition, type FormatSlug, type SectionNode } from "@/data/catalog";
+import {
+  FORMAT_SEQUENCE,
+  getSectionUrl,
+  type FormatDefinition,
+  type FormatSlug,
+  type SectionNode,
+} from "@/data/catalog";
 import { formatPoints } from "@/lib/gamification";
 import formatsUiCopy from "@/data/copy/formats-ui.json";
 import { ConceptCard, type TexConceptItem } from "./footnote/ConceptCard";
 import { FormatNavigationBar } from "./footnote/FormatNavigationBar";
 import { CompletionBanner } from "./footnote/CompletionBanner";
-import { AlmanacAccordion, AlmanacAccordionContent, AlmanacAccordionItem, AlmanacAccordionTrigger, AppLink } from "@/components/ui/primitives";
+import {
+  AlmanacAccordion,
+  AlmanacAccordionContent,
+  AlmanacAccordionItem,
+  AlmanacAccordionTrigger,
+  AppLink,
+} from "@/components/ui/primitives";
 import { container } from "@/components/ui/recipes";
 import { READING_END } from "@/lib/analytics/watch-reading";
 import { joinClassNames } from "@/lib/class-names";

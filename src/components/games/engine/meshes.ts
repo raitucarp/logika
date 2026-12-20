@@ -7,7 +7,10 @@ const BEVEL_SHARE = 0.6;
 const QUARTER_TURN = Math.PI / 2;
 
 /** Mark an object as pickable and attach game data to it. */
-export function pickable<Value extends THREE.Object3D>(target: Value, pickData: Readonly<Record<string, unknown>>): Value {
+export function pickable<Value extends THREE.Object3D>(
+  target: Value,
+  pickData: Readonly<Record<string, unknown>>
+): Value {
   Object.assign(target.userData, { pick: true, ...pickData });
   return target;
 }

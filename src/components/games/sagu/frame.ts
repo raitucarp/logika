@@ -38,7 +38,10 @@ export const screenOf = (x: number, y: number, z: number) => ({ sx: x, screenY: 
 export const zFor = (y: number, otherScreenY: number) => (screenY * y - otherScreenY) / size;
 
 /** Ground point (y = 0, world frame) shown at a screen offset. */
-const groundAt = (screenX: number, screenY: number) => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
+const groundAt = (screenX: number, screenY: number) => ({
+  x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+  z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+});
 
 export const TALL_ASPECT = 1.1;
 export const isTall = (width: number, height: number) => width > 0 && height > 0 && width / height < TALL_ASPECT;
@@ -50,8 +53,15 @@ export function portraitView(box: ScreenBox, width: number, height: number): Vie
   const { screenX1, screenX0, screenY1, screenY0 } = box;
   const bands = portraitBands(width);
   const free = height - bands.top - bands.bottom;
-  const ppu = Math.min((width - 2 * bands.side) / (screenX1 - screenX0 + 2 * MARGIN), free / (screenY1 - screenY0 + 2 * MARGIN));
-  return { ppu, screenX: (screenX0 + screenX1) / 2, screenY: (screenY0 + screenY1) / 2 + (bands.top + free / 2 - height / 2) / ppu };
+  const ppu = Math.min(
+    (width - 2 * bands.side) / (screenX1 - screenX0 + 2 * MARGIN),
+    free / (screenY1 - screenY0 + 2 * MARGIN)
+  );
+  return {
+    ppu,
+    screenX: (screenX0 + screenX1) / 2,
+    screenY: (screenY0 + screenY1) / 2 + (bands.top + free / 2 - height / 2) / ppu,
+  };
 }
 
 export function wideView(box: ScreenBox, width: number, height: number): View {
@@ -60,10 +70,15 @@ export function wideView(box: ScreenBox, width: number, height: number): View {
   const halfWidth = (screenX1 - screenX0) / 2 + MARGIN;
   const halfHeight = (screenY1 - screenY0 + 2 * MARGIN) / (1 - hud) / 2;
   const half = Math.max(halfHeight, (halfWidth * height) / width);
-  return { ppu: height / (2 * half), screenX: (screenX0 + screenX1) / 2, screenY: screenY0 - MARGIN + halfHeight + (half - halfHeight) * hud };
+  return {
+    ppu: height / (2 * half),
+    screenX: (screenX0 + screenX1) / 2,
+    screenY: screenY0 - MARGIN + halfHeight + (half - halfHeight) * hud,
+  };
 }
 
-export const viewFor = (box: ScreenBox, width: number, height: number) => (isTall(width, height) ? portraitView(box, width, height) : wideView(box, width, height));
+export const viewFor = (box: ScreenBox, width: number, height: number) =>
+  isTall(width, height) ? portraitView(box, width, height) : wideView(box, width, height);
 
 /** Points the stage at a view; portrait canvases show 2.5·half units across (the stage widens them). */
 export function applyView(stage: IsometricStage, view: View, width: number, height: number) {

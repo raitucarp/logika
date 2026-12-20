@@ -126,7 +126,15 @@ export function ArgumentSlider({ configuration, min, max, step, x, changeX }: Ar
       <span className={lab.label()}>
         <RichMathText text={configuration.sliderLabel} />
       </span>
-      <input type={RANGE_TYPE} min={min} max={max} step={step} value={x} onChange={changeX} className={partialFunction.slider()} />
+      <input
+        type={RANGE_TYPE}
+        min={min}
+        max={max}
+        step={step}
+        value={x}
+        onChange={changeX}
+        className={partialFunction.slider()}
+      />
     </label>
   );
 }

@@ -16,7 +16,8 @@ const WOOD = "#8a5a36";
 const STONE = "#a79c88";
 
 /** Ikat colours of the kin groups: indigo, noni red, turmeric, then two more. */
-export const woeInk = ({ sage, clay }: GamePalette, index: number) => ["#24477a", "#9e2b25", "#d39a1c", sage, clay][index % 5];
+export const woeInk = ({ sage, clay }: GamePalette, index: number) =>
+  ["#24477a", "#9e2b25", "#d39a1c", sage, clay][index % 5];
 
 export interface NgadaParts {
   readonly roof: THREE.ConeGeometry;
@@ -95,7 +96,9 @@ export function makeBhaga(ink: string, parts: NgadaParts) {
 
 /** A standing stone (ture) of the plaza. */
 export function makeTure(height: number) {
-  const stone = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, height, 6), makeRisoMaterial({ color: STONE, halftone: 0.5 })));
+  const stone = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, height, 6), makeRisoMaterial({ color: STONE, halftone: 0.5 }))
+  );
   stone.position.y = height / 2;
   stone.rotation.z = 0.06;
   return stone;

@@ -20,7 +20,9 @@ const LEAF = "#b89b5e";
 export type StringLook = "heard" | "waiting" | "ghost" | "good" | "bad" | "hover";
 
 const rod = (length: number, radius: number, color: string, isHorizontal: boolean) => {
-  const mesh = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 10), makeRisoMaterial({ color, halftone: 0.35 })));
+  const mesh = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 10), makeRisoMaterial({ color, halftone: 0.35 }))
+  );
   if (isHorizontal) mesh.rotation.z = Math.PI / 2;
   return mesh;
 };

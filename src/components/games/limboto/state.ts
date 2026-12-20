@@ -63,7 +63,11 @@ export function createState(specification: Specification): SessionState {
 }
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.plaque === otherTarget.plaque && target.mark?.post === otherTarget.mark?.post && target.mark?.index === otherTarget.mark?.index;
+  !!target &&
+  !!otherTarget &&
+  target.plaque === otherTarget.plaque &&
+  target.mark?.post === otherTarget.mark?.post &&
+  target.mark?.index === otherTarget.mark?.index;
 
 export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudStep, hudTrust, hudMistakes, hudSpill, hudMoves } = labels;
@@ -75,6 +79,12 @@ export function hudItems(specification: Specification, state: SessionState, labe
     { label: hudTrust, value: `${state.trust}/${specification.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
     { label: hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
     isFilling ? { label: hudSpill, value: String(state.spills), tone: state.spills === 0 ? "good" : "warn" } : null,
-    step.kind === "fill" ? { label: hudMoves, value: `${state.moves}/${step.targetMoves}`, tone: state.moves > step.targetMoves ? "warn" : "default" } : null,
+    step.kind === "fill"
+      ? {
+          label: hudMoves,
+          value: `${state.moves}/${step.targetMoves}`,
+          tone: state.moves > step.targetMoves ? "warn" : "default",
+        }
+      : null,
   ] satisfies (HudItem | null)[]);
 }

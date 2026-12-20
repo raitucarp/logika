@@ -20,8 +20,24 @@ interface RenderLeftFloodInput {
   key: string;
 }
 
-const LEFT: Omit<PostSpecification, "level"> = { x: 170, yLow: 290, yHigh: 60, low: 0, high: 2, denominator: 4, every: 2 };
-const RIGHT: Omit<PostSpecification, "level"> = { x: 560, yLow: 290, yHigh: 60, low: 0.9, high: 1.5, denominator: 10, every: 1 };
+const LEFT: Omit<PostSpecification, "level"> = {
+  x: 170,
+  yLow: 290,
+  yHigh: 60,
+  low: 0,
+  high: 2,
+  denominator: 4,
+  every: 2,
+};
+const RIGHT: Omit<PostSpecification, "level"> = {
+  x: 560,
+  yLow: 290,
+  yHigh: 60,
+  low: 0.9,
+  high: 1.5,
+  denominator: 10,
+  every: 1,
+};
 /** Om Ilyas's three floods (3/4, 4/3, √2; names from the words), and the endless run creeping up to √2 (p² − 2q² = −1). */
 const FLOODS = [
   { floodLevel: 3 / 4, key: "flood1", labelY: 204 },

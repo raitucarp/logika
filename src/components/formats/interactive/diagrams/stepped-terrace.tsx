@@ -50,7 +50,12 @@ function BranchTerrace() {
 }
 
 const SINGLE_STAIR = {
-  stairs: { d: "M8 80 H34 V66 H58 V52 H82 V38 H112 V80 Z", stroke: INK.soft, strokeWidth: "1.8", fill: washOf(INK.soft, 10) },
+  stairs: {
+    d: "M8 80 H34 V66 H58 V52 H82 V38 H112 V80 Z",
+    stroke: INK.soft,
+    strokeWidth: "1.8",
+    fill: washOf(INK.soft, 10),
+  },
   steps: { d: "M26 50 L42 38 M50 36 L66 24 M74 22 L90 10", stroke: INK.secondary, strokeWidth: "1.8" },
   firstHead: { path: "M38 37 L42 38 L41 42", color: INK.secondary },
   secondHead: { path: "M62 23 L66 24 L65 28", color: INK.secondary },

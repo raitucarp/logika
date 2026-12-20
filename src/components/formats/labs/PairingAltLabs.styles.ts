@@ -70,15 +70,18 @@ export const pairingAlternative = {
   value: cva("min-w-10 rounded-lg bg-elevated px-2 py-1 text-center font-mono-code text-sm font-bold text-ink"),
   /** The halving chain: each piece of the canoe half as long as the one before. */
   chain: cva("space-y-1.5"),
-  piece: cva("flex h-7 items-center rounded-full border-2 px-2 font-mono-code text-xs font-bold transition-all duration-500", {
-    variants: {
-      odd: {
-        true: "border-secondary bg-secondary text-on-accent",
-        false: "border-[#3b2414] bg-[#8f6239] text-[#fff6e6]",
+  piece: cva(
+    "flex h-7 items-center rounded-full border-2 px-2 font-mono-code text-xs font-bold transition-all duration-500",
+    {
+      variants: {
+        odd: {
+          true: "border-secondary bg-secondary text-on-accent",
+          false: "border-[#3b2414] bg-[#8f6239] text-[#fff6e6]",
+        },
       },
-    },
-    defaultVariants: { odd: false },
-  }),
+      defaultVariants: { odd: false },
+    }
+  ),
   tally: cva("flex flex-wrap items-center gap-1"),
   tallyMark: cva("inline-block h-5 w-1.5 rounded-full bg-gold"),
   stepper: cva("flex items-center gap-2"),

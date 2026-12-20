@@ -7,7 +7,12 @@ import { INK, NO_OUTLINE, washOf } from "./inks";
 const NESTED_RINGS = {
   outerSet: { cx: "60", cy: "42", r: "30", stroke: INK.secondary, strokeWidth: "2.1", fill: washOf(INK.secondary, 10) },
   innerSet: { cx: "60", cy: "42", r: "17", stroke: INK.gold, strokeWidth: "2", fill: washOf(INK.gold, 14) },
-  ticks: { d: "M60 12 V24 M60 60 V72 M30 42 H42 M78 42 H90", stroke: INK.secondary, strokeWidth: "1.2", opacity: "0.6" },
+  ticks: {
+    d: "M60 12 V24 M60 60 V72 M30 42 H42 M78 42 H90",
+    stroke: INK.secondary,
+    strokeWidth: "1.2",
+    opacity: "0.6",
+  },
 } as const;
 
 /** One set wholly inside another. */
@@ -36,7 +41,15 @@ const MutualRings = () => (
 
 const MEMBER_AND_SUBSET = {
   member: { cx: "34", cy: "44", r: "8", fill: INK.gold, stroke: INK.strong, strokeWidth: "1.4" },
-  memberText: { x: "34", y: "68", textAnchor: "middle", fill: INK.soft, fontSize: "10", fontWeight: "bold", stroke: NO_OUTLINE },
+  memberText: {
+    x: "34",
+    y: "68",
+    textAnchor: "middle",
+    fill: INK.soft,
+    fontSize: "10",
+    fontWeight: "bold",
+    stroke: NO_OUTLINE,
+  },
   bowl: {
     d: "M66 36 Q66 56 84 56 Q102 56 102 36 Q84 44 66 36 Z",
     stroke: INK.secondary,
@@ -44,7 +57,15 @@ const MEMBER_AND_SUBSET = {
     fill: washOf(INK.secondary, 14),
   },
   onlyMember: { cx: "84", cy: "41", r: "7", fill: INK.gold, stroke: NO_OUTLINE },
-  subsetText: { x: "84", y: "68", textAnchor: "middle", fill: INK.secondary, fontSize: "10", fontWeight: "bold", stroke: NO_OUTLINE },
+  subsetText: {
+    x: "84",
+    y: "68",
+    textAnchor: "middle",
+    fill: INK.secondary,
+    fontSize: "10",
+    fontWeight: "bold",
+    stroke: NO_OUTLINE,
+  },
 } as const;
 
 /** A member x beside the set {x} that holds only it. */

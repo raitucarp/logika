@@ -11,7 +11,6 @@ import type { Order } from "./order-matrix";
  * either may go anywhere (incomparable), or no punden can satisfy them.
  */
 
-
 export type Need = "below" | "above" | "tie" | "free" | "clash";
 
 const whenClash = () => "clash" as const;

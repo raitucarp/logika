@@ -60,7 +60,17 @@ export const KEYS: KeyDefinition[] = [
 
 export function keyText(labels: Labels, id: KeyId): string {
   const { keyHalf, keyThird, keyPlus, keyEmpty, pagePrevious, pageNext, keyComma, keyBack, keyOk } = labels;
-  const words: Record<string, string> = { half: keyHalf, third: keyThird, plus: keyPlus, empty: keyEmpty, prev: pagePrevious, next: pageNext, comma: keyComma, back: keyBack, ok: keyOk };
+  const words: Record<string, string> = {
+    half: keyHalf,
+    third: keyThird,
+    plus: keyPlus,
+    empty: keyEmpty,
+    prev: pagePrevious,
+    next: pageNext,
+    comma: keyComma,
+    back: keyBack,
+    ok: keyOk,
+  };
   return words[id] ?? id;
 }
 

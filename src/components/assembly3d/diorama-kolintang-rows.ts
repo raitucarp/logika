@@ -41,12 +41,40 @@ export function buildKolintangRowsDiorama(root: THREE.Group, surface: SharedSurf
 
   const mid = new THREE.Vector3(0, rowY(SONGS / 2), BACK_Z / 2);
   registerPart(1, labelFor(1), makeKolintangStand(materials), at(0, STAND_Z), at(-1.0, STAND_Z - 1.2, 0.2), 1.1);
-  registerPart(2, labelFor(2), anchored(makeKolintangBars(materials), mid), onStand(mid), onStand(mid).add(new THREE.Vector3(0.2, 0.6, 1.0)), 0.9);
-  registerPart(3, labelFor(3), anchored(makeStrikeFaces(materials), mid), onStand(mid), onStand(mid).add(new THREE.Vector3(-1.4, 0.4, 0.8)), 0.7);
+  registerPart(
+    2,
+    labelFor(2),
+    anchored(makeKolintangBars(materials), mid),
+    onStand(mid),
+    onStand(mid).add(new THREE.Vector3(0.2, 0.6, 1.0)),
+    0.9
+  );
+  registerPart(
+    3,
+    labelFor(3),
+    anchored(makeStrikeFaces(materials), mid),
+    onStand(mid),
+    onStand(mid).add(new THREE.Vector3(-1.4, 0.4, 0.8)),
+    0.7
+  );
   const diagonal = new THREE.Vector3(0, rowY(SONGS / 2) + 0.04, BACK_Z / 2);
-  registerPart(4, labelFor(4), anchored(makeDiagonalGlow(materials), diagonal), onStand(diagonal), onStand(diagonal).add(new THREE.Vector3(1.5, 0.5, 0.6)), 0.6);
+  registerPart(
+    4,
+    labelFor(4),
+    anchored(makeDiagonalGlow(materials), diagonal),
+    onStand(diagonal),
+    onStand(diagonal).add(new THREE.Vector3(1.5, 0.5, 0.6)),
+    0.6
+  );
   const oma = new THREE.Vector3(0, OMA_Y, OMA_Z);
-  registerPart(5, labelFor(5), anchored(makeOmaRow(materials), new THREE.Vector3(0, 0, OMA_Z)), onStand(new THREE.Vector3(0, 0, OMA_Z)), onStand(oma).add(new THREE.Vector3(0, 0.3, 1.0)), 0.8);
+  registerPart(
+    5,
+    labelFor(5),
+    anchored(makeOmaRow(materials), new THREE.Vector3(0, 0, OMA_Z)),
+    onStand(new THREE.Vector3(0, 0, OMA_Z)),
+    onStand(oma).add(new THREE.Vector3(0, 0.3, 1.0)),
+    0.8
+  );
 
   const slate = makeMalletsAndSlate(materials);
   slate.rotation.y = -0.35;

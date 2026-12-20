@@ -17,7 +17,9 @@ import { makeJukung, makeWheel } from "./scenery-helpers";
 const DECK = "#c8a476";
 
 function post(height: number) {
-  const mesh = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, height, 7), makeRisoMaterial({ color: WOOD })));
+  const mesh = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, height, 7), makeRisoMaterial({ color: WOOD }))
+  );
   mesh.position.y = height / 2;
   return mesh;
 }

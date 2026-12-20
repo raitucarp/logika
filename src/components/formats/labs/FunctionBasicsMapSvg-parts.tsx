@@ -44,14 +44,26 @@ interface MemberDotProps {
 }
 
 /** One member of a set: its letter in the dot, its name outside the oval. */
-export function MemberDot({ member, side, spot, radius, stroke, isPicked, isLonely, isReached, onPress }: MemberDotProps) {
+export function MemberDot({
+  member,
+  side,
+  spot,
+  radius,
+  stroke,
+  isPicked,
+  isLonely,
+  isReached,
+  onPress,
+}: MemberDotProps) {
   const { id, name } = member;
   const { x, y } = spot;
   const pressThis = onPress ? () => onPress(id) : undefined;
   const button = onPress ? { role: "button", tabIndex: 0 } : {};
   const ring = { r: radius + 5, strokeDasharray: isLonely ? "4 3" : undefined };
   const dotRing = isPicked || isLonely ? <circle cx={x} cy={y} {...FUNCTION_BASICS_MAP_SVG.ring} {...ring} /> : null;
-  const dotFill = isReached ? "color-mix(in srgb, var(--accent-secondary) 22%, var(--bg-surface))" : "var(--bg-surface)";
+  const dotFill = isReached
+    ? "color-mix(in srgb, var(--accent-secondary) 22%, var(--bg-surface))"
+    : "var(--bg-surface)";
   const dotFontSize = radius > 12 ? 13 : 12;
   const namePlace =
     side === "left"
@@ -59,7 +71,13 @@ export function MemberDot({ member, side, spot, radius, stroke, isPicked, isLone
       : { x: x + radius + 7, y: y + 4, textAnchor: "start" as const };
   const dotLabelY = y + 4.5;
   return (
-    <g {...button} aria-label={name} className={functionBasics.node({ readOnly: !onPress })} onClick={pressThis} onKeyDown={keyPress(pressThis)}>
+    <g
+      {...button}
+      aria-label={name}
+      className={functionBasics.node({ readOnly: !onPress })}
+      onClick={pressThis}
+      onKeyDown={keyPress(pressThis)}
+    >
       {dotRing}
       <circle cx={x} cy={y} r={radius} fill={dotFill} stroke={stroke} {...FUNCTION_BASICS_MAP_SVG.dot} />
       <text x={x} y={dotLabelY} {...FUNCTION_BASICS_MAP_SVG.dotLabel} fontSize={dotFontSize}>

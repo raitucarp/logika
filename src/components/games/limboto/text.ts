@@ -45,7 +45,8 @@ export const fill = (template: string, variables: Record<string, string | number
 export const say = (heightText: string) => showSurd(parseSurd(heightText));
 
 export const nameOf = ({ basins }: Specification, id: string) => find(basins, { id })?.name ?? id;
-export const signOf = (specification: Specification, id: string) => find(specification.basins, { id })?.sign ?? nameOf(specification, id);
+export const signOf = (specification: Specification, id: string) =>
+  find(specification.basins, { id })?.sign ?? nameOf(specification, id);
 
 const whenValve = ({ sign }: WhenValveInput) => sign;
 

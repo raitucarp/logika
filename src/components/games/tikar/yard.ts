@@ -13,7 +13,12 @@ export function buildYard(memberCount: number, palette: GamePalette, spots: THRE
   const group = new THREE.Group();
   const xValues = [-1.6, memberCount + 0.2, ...map(spots, "x")];
   const zValues = [-1.6, memberCount + 0.2, ...map(spots, "z")];
-  const [x0, x1, z0, z1] = [(min(xValues) ?? 0) - 0.9, (max(xValues) ?? memberCount) + 0.9, (min(zValues) ?? 0) - 0.9, (max(zValues) ?? memberCount) + 0.9];
+  const [x0, x1, z0, z1] = [
+    (min(xValues) ?? 0) - 0.9,
+    (max(xValues) ?? memberCount) + 0.9,
+    (min(zValues) ?? 0) - 0.9,
+    (max(zValues) ?? memberCount) + 0.9,
+  ];
 
   const ground = makeBlock(x1 - x0, 0.5, z1 - z0, { color: "#d8c49a", halftone: 0.35 }, 0.25);
   ground.position.set((x0 + x1) / 2, GROUND_TOP - 0.5, (z0 + z1) / 2);

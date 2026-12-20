@@ -117,4 +117,3 @@ export function createRuling(
 }
 
 export type Ruling = ReturnType<typeof createRuling>;
-

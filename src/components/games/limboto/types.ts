@@ -26,7 +26,12 @@ export type MarkSetSpecification =
   | { readonly kind: "hole"; readonly at: Value; readonly gap: Value }
   | { readonly kind: "band"; readonly low: Value; readonly at: Value }
   | { readonly kind: "plus"; readonly at: Value; readonly extra: Value }
-  | { readonly kind: "square"; readonly squareBound: number; readonly hasNegatives?: boolean; readonly isInclusive?: boolean };
+  | {
+      readonly kind: "square";
+      readonly squareBound: number;
+      readonly hasNegatives?: boolean;
+      readonly isInclusive?: boolean;
+    };
 
 /** Levers of a fill step: rain (or pumping out, a negative `by`), a sluice gate with its sill at a mark, pouring one basin into another, a rule valve. */
 export type Tool =

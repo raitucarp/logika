@@ -61,7 +61,16 @@ const FENCED_HARBOR = {
   secondMember: { cx: "52", cy: "50", r: "4", fill: INK.gold, stroke: NO_OUTLINE },
   thirdMember: { cx: "54", cy: "32", r: "4", fill: INK.primary, stroke: NO_OUTLINE },
   route: { d: "M58 48 Q76 60 92 50", stroke: INK.gold, strokeWidth: "1.6" },
-  harbor: { x: "88", y: "36", width: "20", height: "16", rx: "4", stroke: INK.gold, strokeWidth: "2", fill: washOf(INK.gold, 22) },
+  harbor: {
+    x: "88",
+    y: "36",
+    width: "20",
+    height: "16",
+    rx: "4",
+    stroke: INK.gold,
+    strokeWidth: "2",
+    fill: washOf(INK.gold, 22),
+  },
 } as const;
 
 function FencedHarbor() {

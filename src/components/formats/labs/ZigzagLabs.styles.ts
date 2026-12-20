@@ -42,16 +42,19 @@ export const zig = {
   /** The source's array of tally numbers. */
   array: cva("grid w-fit gap-1"),
   arrayHead: cva("flex h-8 min-w-8 items-center justify-center font-mono-code text-xs font-bold text-ink-muted"),
-  arrayCell: cva("flex h-8 min-w-8 items-center justify-center rounded-md border font-mono-code text-xs transition-all", {
-    variants: {
-      tone: {
-        plain: "border-line bg-canvas text-ink",
-        hit: "border-gold bg-gold/25 font-bold text-ink",
-        empty: "border-dashed border-line bg-transparent text-ink-muted",
+  arrayCell: cva(
+    "flex h-8 min-w-8 items-center justify-center rounded-md border font-mono-code text-xs transition-all",
+    {
+      variants: {
+        tone: {
+          plain: "border-line bg-canvas text-ink",
+          hit: "border-gold bg-gold/25 font-bold text-ink",
+          empty: "border-dashed border-line bg-transparent text-ink-muted",
+        },
       },
-    },
-    defaultVariants: { tone: "plain" },
-  }),
+      defaultVariants: { tone: "plain" },
+    }
+  ),
   list: cva("flex flex-wrap gap-1"),
   listItem: cva("rounded-md px-1.5 py-0.5 font-mono-code text-xs", {
     variants: { hit: { true: "bg-gold/30 font-bold text-ink", false: "bg-elevated text-ink-soft" } },

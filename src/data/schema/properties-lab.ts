@@ -1,13 +1,7 @@
 /** Wording + data for the bespoke labs of the "sifat-khusus-relasi" topic. */
 
 export type RelationPropertyId =
-  | "reflexive"
-  | "symmetric"
-  | "transitive"
-  | "antisymmetric"
-  | "connected"
-  | "irreflexive"
-  | "asymmetric";
+  "reflexive" | "symmetric" | "transitive" | "antisymmetric" | "connected" | "irreflexive" | "asymmetric";
 
 /** One market stall = one member of the set A the relation lives on. */
 export interface PropertiesStall {

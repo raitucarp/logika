@@ -1,5 +1,14 @@
 import { filter, maxBy, minBy } from "lodash-es";
-import { compare, isBelow, parseFraction, point, simplestBetween, valueOf, type Fraction, type GapPoint } from "./fraction";
+import {
+  compare,
+  isBelow,
+  parseFraction,
+  point,
+  simplestBetween,
+  valueOf,
+  type Fraction,
+  type GapPoint,
+} from "./fraction";
 import type { SetSpecification } from "./types";
 
 /**
@@ -13,7 +22,8 @@ import type { SetSpecification } from "./types";
  * for an upper bound.
  */
 
-export const gapOf = (set: SetSpecification): GapPoint => (set.kind === "root2" ? { kind: "root2" } : point(parseFraction(set.bound)));
+export const gapOf = (set: SetSpecification): GapPoint =>
+  set.kind === "root2" ? { kind: "root2" } : point(parseFraction(set.bound));
 
 /** Is the mark in the set (below the gap point)? */
 export const isMember = (gapPoint: GapPoint, id: string) => isBelow(gapPoint, parseFraction(id));

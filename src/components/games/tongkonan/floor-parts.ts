@@ -24,7 +24,12 @@ export function makeSills(floorLength: number) {
     return block;
   };
   const off = floorLength / 2 + SILL_WIDTH / 2;
-  return [beam(long, SILL_WIDTH, 0, -off), beam(long, SILL_WIDTH, 0, off), beam(SILL_WIDTH, floorLength, -off, 0), beam(SILL_WIDTH, floorLength, off, 0)];
+  return [
+    beam(long, SILL_WIDTH, 0, -off),
+    beam(long, SILL_WIDTH, 0, off),
+    beam(SILL_WIDTH, floorLength, -off, 0),
+    beam(SILL_WIDTH, floorLength, off, 0),
+  ];
 }
 
 /** A right triangle in the corner of the floor, legs along its two edges. */
@@ -38,7 +43,13 @@ function cornerMark(floorLength: number, corner: Corner, color: string) {
   shape.closePath();
   const geometry = new THREE.ShapeGeometry(shape);
   geometry.rotateX(Math.PI / 2);
-  const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
+  const material = new THREE.MeshBasicMaterial({
+    color,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set((screenX * floorLength) / 2, 0.014, (size * floorLength) / 2);
   mesh.renderOrder = 2;

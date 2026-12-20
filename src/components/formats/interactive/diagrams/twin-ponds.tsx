@@ -5,7 +5,14 @@ import { INK, NO_OUTLINE, washOf } from "./inks";
 
 const APART = {
   leftPond: { cx: "34", cy: "42", r: "20", stroke: INK.primary, strokeWidth: "2.1", fill: washOf(INK.primary, 12) },
-  rightPond: { cx: "86", cy: "42", r: "20", stroke: INK.secondary, strokeWidth: "2.1", fill: washOf(INK.secondary, 12) },
+  rightPond: {
+    cx: "86",
+    cy: "42",
+    r: "20",
+    stroke: INK.secondary,
+    strokeWidth: "2.1",
+    fill: washOf(INK.secondary, 12),
+  },
   boundary: { x1: "60", y1: "22", x2: "60", y2: "62", stroke: INK.border, strokeWidth: "1.2", strokeDasharray: "3 3" },
 } as const;
 
@@ -42,7 +49,12 @@ const PondsJoined = () => (
 const OVERLAP = {
   leftPond: { cx: "46", cy: "42", r: "22", stroke: INK.primary, strokeWidth: "1.9" },
   rightPond: { cx: "74", cy: "42", r: "22", stroke: INK.secondary, strokeWidth: "1.9" },
-  sharedWater: { d: "M60 24 A22 22 0 0 1 60 60 A22 22 0 0 1 60 24 Z", fill: INK.gold, opacity: "0.72", stroke: NO_OUTLINE },
+  sharedWater: {
+    d: "M60 24 A22 22 0 0 1 60 60 A22 22 0 0 1 60 24 Z",
+    fill: INK.gold,
+    opacity: "0.72",
+    stroke: NO_OUTLINE,
+  },
   sharedFish: { cx: "60", cy: "42", r: "4.5", fill: "#fff", stroke: NO_OUTLINE },
 } as const;
 
@@ -77,7 +89,15 @@ const PondFamily = () => (
 
 const DIFFERENCE = {
   keptPond: { cx: "46", cy: "42", r: "22", stroke: INK.primary, strokeWidth: "2.1", fill: washOf(INK.primary, 20) },
-  removedPond: { cx: "74", cy: "42", r: "22", stroke: INK.secondary, strokeWidth: "1.8", strokeDasharray: "3 2", fill: INK.paper },
+  removedPond: {
+    cx: "74",
+    cy: "42",
+    r: "22",
+    stroke: INK.secondary,
+    strokeWidth: "1.8",
+    strokeDasharray: "3 2",
+    fill: INK.paper,
+  },
   sluice: { x1: "60", y1: "16", x2: "60", y2: "68", stroke: INK.gold, strokeWidth: "2.6", strokeLinecap: "round" },
 } as const;
 

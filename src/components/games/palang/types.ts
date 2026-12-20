@@ -22,7 +22,13 @@ export type Clue =
   | { readonly kind: "daftar"; readonly x: number }
   | { readonly kind: "jumlah"; readonly x: number; readonly memberCount: number }
   | { readonly kind: "sama"; readonly x: number; readonly y: number }
-  | { readonly kind: "jika"; readonly first: number; readonly isFirstMember: boolean; readonly second: number; readonly isSecondMember: boolean }
+  | {
+      readonly kind: "jika";
+      readonly first: number;
+      readonly isFirstMember: boolean;
+      readonly second: number;
+      readonly isSecondMember: boolean;
+    }
   | { readonly kind: "satu"; readonly first: number; readonly second: number }
   | { readonly kind: "diri"; readonly memberCount: number };
 

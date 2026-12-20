@@ -19,7 +19,11 @@ export function mergeDepots(world: World, first: number, second: number) {
   if (depot === currentDepot) return;
   if (!sameSet(depot.set, currentDepot.set)) {
     const why = mismatch(currentDepot.set, depot.set);
-    return mistake(world, fill(labels.mergeBad, { item: nameOf(labels)(why.item), a: depot.sign, b: currentDepot.sign }), doorOf(currentDepot).setY(1.6));
+    return mistake(
+      world,
+      fill(labels.mergeBad, { item: nameOf(labels)(why.item), a: depot.sign, b: currentDepot.sign }),
+      doorOf(currentDepot).setY(1.6)
+    );
   }
   currentDepot.host = depot.index;
   depot.signs = [...depot.signs, ...currentDepot.signs];

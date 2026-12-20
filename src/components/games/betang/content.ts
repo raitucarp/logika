@@ -15,7 +15,8 @@ interface CreateTurnItemResult {
 }
 
 export function headOf(round: Round, state: SessionState, labels: Labels, shape: Shape): Head {
-  if (state.phase === "ask" && state.ask) return { title: labels.askTitle, lines: [fill(labels.askLine, { x: doorText(state.ask.door) })] };
+  if (state.phase === "ask" && state.ask)
+    return { title: labels.askTitle, lines: [fill(labels.askLine, { x: doorText(state.ask.door) })] };
   return { title: round.title, lines: roundLines(round, shape) };
 }
 

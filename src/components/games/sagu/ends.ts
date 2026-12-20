@@ -20,7 +20,13 @@ type Index = 0 | 1 | 2;
 
 const deckOf = (width: number, depth: number) => {
   const group = new THREE.Group();
-  const floor = makeBlock(width, 0.1, depth, { color: COLORS.woodLight, halftone: 0.35, hasGrid: true, gridColor: COLORS.wood }, 0.05);
+  const floor = makeBlock(
+    width,
+    0.1,
+    depth,
+    { color: COLORS.woodLight, halftone: 0.35, hasGrid: true, gridColor: COLORS.wood },
+    0.05
+  );
   floor.position.y = -0.1;
   group.add(floor, ...stilts(width, depth));
   return group;
@@ -80,7 +86,10 @@ export function makePot(name: string, labels: Labels, palette: GamePalette, plan
   const stand = makeBlock(0.8, 0.1, 0.8, { color: COLORS.woodLight, halftone: 0.35 }, 0.05);
   stand.position.y = -0.1;
   const bowl = makeBowl(0.32, null);
-  const mound = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), makeRisoMaterial({ color: COLORS.papeda, halftone: 0.2 }));
+  const mound = new THREE.Mesh(
+    new THREE.SphereGeometry(0.26, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+    makeRisoMaterial({ color: COLORS.papeda, halftone: 0.2 })
+  );
   mound.position.y = 0.12;
   mound.scale.set(1, 0.001, 1);
   body.add(stand, bowl, mound);
@@ -97,7 +106,11 @@ export function makePot(name: string, labels: Labels, palette: GamePalette, plan
     setCount: (batchCount: number) => {
       if (batchCount === life.batchCount) return;
       life.batchCount = batchCount;
-      retext(tag, batchCount ? fill(labels.potCount, { p: name, n: batchCount }) : name, batchCount > 1 ? { ...options, background: soga } : options);
+      retext(
+        tag,
+        batchCount ? fill(labels.potCount, { p: name, n: batchCount }) : name,
+        batchCount > 1 ? { ...options, background: soga } : options
+      );
       mound.scale.set(1, batchCount ? Math.min(1, 0.4 + 0.3 * batchCount) : 0.001, 1);
     },
     tick: (deltaSeconds: number) => {

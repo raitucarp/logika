@@ -131,7 +131,17 @@ const websiteJsonLinkedData = () => {
   const { url: siteImagePath } = openGraphImageFor();
   const image = absoluteUrl(siteImagePath);
   const publisher = PUBLISHER;
-  return { "@context": SCHEMA_CONTEXT, "@type": "WebSite", name, alternateName, url, inLanguage, description, image, publisher };
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "WebSite",
+    name,
+    alternateName,
+    url,
+    inLanguage,
+    description,
+    image,
+    publisher,
+  };
 };
 
 /** Site-wide WebSite + publisher graph, rendered once in the root layout. */

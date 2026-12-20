@@ -4,7 +4,19 @@ import { place } from "./sculpt-mirror-shelf";
 import { card } from "./sculpt-begibung-materials";
 import { wideCard } from "./sculpt-wide-card";
 import { teaMaterial, type KerinciMaterials } from "./sculpt-kerinci-materials";
-import { LIGHT, STRONG, THIRD, TURNED, WHOLE, productOf, sumOf, writeClass, writePair, writeValue, type KerinciPair } from "./sculpt-kerinci-example";
+import {
+  LIGHT,
+  STRONG,
+  THIRD,
+  TURNED,
+  WHOLE,
+  productOf,
+  sumOf,
+  writeClass,
+  writePair,
+  writeValue,
+  type KerinciPair,
+} from "./sculpt-kerinci-example";
 
 const GLASS_RADIUS = 0.075;
 const GLASS_HEIGHT = 0.2;
@@ -15,8 +27,24 @@ export function teaGlass(materials: KerinciMaterials, pair: KerinciPair, tag = w
   const { china, glass } = materials;
   const group = new THREE.Group();
   group.add(place(new THREE.CylinderGeometry(GLASS_RADIUS * 1.45, GLASS_RADIUS * 1.25, 0.015, 24), china, 0, 0.008, 0));
-  group.add(place(new THREE.CylinderGeometry(GLASS_RADIUS * 0.9, GLASS_RADIUS * 0.8, GLASS_HEIGHT * 0.72, 24), teaMaterial(pair), 0, 0.015 + GLASS_HEIGHT * 0.36, 0));
-  group.add(place(new THREE.CylinderGeometry(GLASS_RADIUS, GLASS_RADIUS * 0.86, GLASS_HEIGHT, 24, 1, true), glass, 0, 0.015 + GLASS_HEIGHT / 2, 0));
+  group.add(
+    place(
+      new THREE.CylinderGeometry(GLASS_RADIUS * 0.9, GLASS_RADIUS * 0.8, GLASS_HEIGHT * 0.72, 24),
+      teaMaterial(pair),
+      0,
+      0.015 + GLASS_HEIGHT * 0.36,
+      0
+    )
+  );
+  group.add(
+    place(
+      new THREE.CylinderGeometry(GLASS_RADIUS, GLASS_RADIUS * 0.86, GLASS_HEIGHT, 24, 1, true),
+      glass,
+      0,
+      0.015 + GLASS_HEIGHT / 2,
+      0
+    )
+  );
   const tagCard = wideCard(tag, "#f6ecd2", "#3b2414", tagWidth, 0.14);
   tagCard.position.set(0, 0.075, GLASS_RADIUS * 1.6);
   tagCard.rotation.x = -0.5;
@@ -50,7 +78,8 @@ function classRack(materials: KerinciMaterials, members: KerinciPair[], name: st
 }
 
 /** Steps 3 and 4 · the rack of one class: [3, 2] with ⟨3, 2⟩, ⟨6, 4⟩, ⟨9, 6⟩, or [1, 2] with its three twins. */
-export const makeClassRack = (materials: KerinciMaterials, members: KerinciPair[]) => classRack(materials, members, writeValue(members[0]));
+export const makeClassRack = (materials: KerinciMaterials, members: KerinciPair[]) =>
+  classRack(materials, members, writeValue(members[0]));
 
 /**
  * Step 5 · the clay kettle of the double tea [1, 2] + [1, 3] = [5, 6], its tag on its belly, and beside it a
@@ -67,7 +96,13 @@ export function makeKettle(materials: KerinciMaterials) {
   spout.rotation.z = -0.9;
   const handle = place(new THREE.TorusGeometry(0.08, 0.016, 8, 20, Math.PI), pot, -0.17, 0.17, 0);
   handle.rotation.z = Math.PI / 2;
-  group.add(body, spout, handle, place(new THREE.CylinderGeometry(0.07, 0.09, 0.03, 18), pot, 0, 0.29, 0), place(new THREE.SphereGeometry(0.025, 10, 8), gold, 0, 0.32, 0));
+  group.add(
+    body,
+    spout,
+    handle,
+    place(new THREE.CylinderGeometry(0.07, 0.09, 0.03, 18), pot, 0, 0.29, 0),
+    place(new THREE.SphereGeometry(0.025, 10, 8), gold, 0, 0.32, 0)
+  );
   const tag = wideCard(`${writeClass(sum)} = ${writeValue(sum)}`, "#f6ecd2", "#3b2414", 0.48, 0.15);
   tag.position.set(0, 0.17, 0.18);
   const cup = teaGlass(materials, product, `${writeClass(product)} = ${writeValue(product)}`, 0.42);

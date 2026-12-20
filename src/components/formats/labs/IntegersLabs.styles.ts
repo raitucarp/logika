@@ -52,7 +52,9 @@ export const integer = {
   }),
   /** A picked slip's name chip in the readout. */
   chip: cva("mr-1.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-bold", {
-    variants: { pick: { a: "bg-primary text-on-accent", b: "bg-secondary text-on-accent", c: "bg-gold text-slate-950" } },
+    variants: {
+      pick: { a: "bg-primary text-on-accent", b: "bg-secondary text-on-accent", c: "bg-gold text-slate-950" },
+    },
     defaultVariants: { pick: "a" },
   }),
   pickers: cva("grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-1"),
@@ -64,5 +66,7 @@ export const integer = {
     variants: { latest: { true: "font-bold", false: "text-ink-soft" } },
     defaultVariants: { latest: false },
   }),
-  condRow: cva("grid grid-cols-1 gap-1 rounded-xl border border-line bg-canvas p-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-center"),
+  condRow: cva(
+    "grid grid-cols-1 gap-1 rounded-xl border border-line bg-canvas p-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-center"
+  ),
 };

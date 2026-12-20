@@ -13,7 +13,10 @@ const SQUARE_ROOT_OF_SIX = Math.sqrt(6);
 const MARGIN = 0.18;
 
 /** Ground point (y = 0) shown at a screen offset. */
-const groundAt = (screenX: number, screenY: number) => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
+const groundAt = (screenX: number, screenY: number) => ({
+  x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+  z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+});
 
 /**
  * Half-height of the view and how far its centre sits above the box centre,
@@ -30,7 +33,8 @@ export function viewOf(box: ScreenBox, width: number, height: number) {
 }
 
 /** CSS px per screen unit when `box` is framed on a w × h canvas. */
-export const pixelsPerUnit = (box: ScreenBox, width: number, height: number) => height / (2 * viewOf(box, width, height).real);
+export const pixelsPerUnit = (box: ScreenBox, width: number, height: number) =>
+  height / (2 * viewOf(box, width, height).real);
 
 interface Look {
   readonly screenX: number;
@@ -41,7 +45,13 @@ interface Look {
 /** Keeps the stage framed on the box; call `fit(dt)` every frame. `aim` changes the box (glides there unless `jump`). */
 export function createFramer(stage: IsometricStage) {
   const { setView, canvas } = stage;
-  const now: { look: Look | null; goal: Look | null; box: ScreenBox | null; width: number; height: number } = { look: null, goal: null, box: null, width: 0, height: 0 };
+  const now: { look: Look | null; goal: Look | null; box: ScreenBox | null; width: number; height: number } = {
+    look: null,
+    goal: null,
+    box: null,
+    width: 0,
+    height: 0,
+  };
 
   const goalOf = (box: ScreenBox, width: number, height: number): Look => {
     const { screenX0, screenX1, screenY0, screenY1 } = box;
@@ -67,8 +77,14 @@ export function createFramer(stage: IsometricStage) {
       return apply(goal, width, height);
     }
     const easing = 1 - Math.exp(-deltaSeconds * 6);
-    const next = { screenX: look.screenX + (goal.screenX - look.screenX) * easing, screenY: look.screenY + (goal.screenY - look.screenY) * easing, real: look.real + (goal.real - look.real) * easing };
-    const isStill = Math.abs(next.screenX - look.screenX) + Math.abs(next.screenY - look.screenY) + Math.abs(next.real - look.real) < 1e-4;
+    const next = {
+      screenX: look.screenX + (goal.screenX - look.screenX) * easing,
+      screenY: look.screenY + (goal.screenY - look.screenY) * easing,
+      real: look.real + (goal.real - look.real) * easing,
+    };
+    const isStill =
+      Math.abs(next.screenX - look.screenX) + Math.abs(next.screenY - look.screenY) + Math.abs(next.real - look.real) <
+      1e-4;
     if (isStill) return;
     now.look = next;
     apply(next, width, height);

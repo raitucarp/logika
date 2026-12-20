@@ -36,7 +36,15 @@ const LADDER = {
     stroke: INK.gold,
     strokeWidth: "0.4",
   },
-  topRing: { cx: MAST_X, cy: 3.2, r: 1.6, fill: "none", stroke: INK.gold, strokeWidth: "0.6", strokeDasharray: "1 0.8" },
+  topRing: {
+    cx: MAST_X,
+    cy: 3.2,
+    r: 1.6,
+    fill: "none",
+    stroke: INK.gold,
+    strokeWidth: "0.6",
+    strokeDasharray: "1 0.8",
+  },
   topLabel: { x: MAST_X + 4, y: 4.4, content: "√2", color: INK.gold, size: 3.4 },
 } as const;
 

@@ -24,7 +24,12 @@ const CLIP_CIRCLE = { cx: 0.5, cy: 0.5, r: 0.5 } as const;
 const AURA_STOPS = { core: "0%", middle: "55%", edge: "100%" } as const;
 const AURA = { cx: CENTRE.x, cy: CENTRE.y, r: OUTER_RADIUS + 120, fill: `url(#${AURA_ID})` } as const;
 const RIM = { cx: CENTRE.x, cy: CENTRE.y, r: OUTER_RADIUS + 40 } as const;
-const HUB_RING = { cx: CENTRE.x, cy: CENTRE.y, r: HUB_RADIUS + 40, className: treeSceneStyles.ring({ major: true }) } as const;
+const HUB_RING = {
+  cx: CENTRE.x,
+  cy: CENTRE.y,
+  r: HUB_RADIUS + 40,
+  className: treeSceneStyles.ring({ major: true }),
+} as const;
 
 /** An integer hash in [0, 1): identical on the server and in the browser, so the sky hydrates cleanly. */
 const hash = (index: number, salt: number) => {

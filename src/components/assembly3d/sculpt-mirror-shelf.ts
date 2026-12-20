@@ -3,13 +3,7 @@ import { times } from "lodash-es";
 import type { MirrorMaterials } from "./sculpt-mirror-materials";
 
 /** Small mesh factory: positioned, shadow-casting. */
-export function place(
-  geometry: THREE.BufferGeometry,
-  material: THREE.Material,
-  x: number,
-  y: number,
-  z: number
-) {
+export function place(geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(x, y, z);
   mesh.castShadow = true;

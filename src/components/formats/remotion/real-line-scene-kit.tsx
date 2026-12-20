@@ -63,7 +63,13 @@ export function CarvedSquare({ x, y, width, ground, accent, opacity = 1 }: Carve
   );
 }
 
-const TAG_TAG_TEXT = { dominantBaseline: "middle", fontWeight: "bold", stroke: HUE.night, strokeWidth: 4, paintOrder: "stroke" } as const;
+const TAG_TAG_TEXT = {
+  dominantBaseline: "middle",
+  fontWeight: "bold",
+  stroke: HUE.night,
+  strokeWidth: 4,
+  paintOrder: "stroke",
+} as const;
 
 interface TagProps {
   readonly x: number;

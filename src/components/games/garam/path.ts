@@ -17,7 +17,10 @@ type Route = ReturnType<typeof routeOf>;
 
 type Side = "left" | "top";
 
-const sidesOf = ([row, column]: Pan): Side[] => [...(column === 0 ? ["left" as const] : []), ...(row === 0 ? ["top" as const] : [])];
+const sidesOf = ([row, column]: Pan): Side[] => [
+  ...(column === 0 ? ["left" as const] : []),
+  ...(row === 0 ? ["top" as const] : []),
+];
 
 const measureSegment = ([first, second]: [THREE.Vector3 | undefined, THREE.Vector3 | undefined]) =>
   first && second ? first.distanceTo(second) : 0;

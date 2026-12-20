@@ -70,9 +70,30 @@ export function buildSagoLineDiorama(root: THREE.Group, surface: SharedSurfacePa
   const [radiusX, radiusZ] = CHAIN_SPOTS.rack;
   const [targetX, targetZ] = CHAIN_SPOTS.troughs;
   const [pixels, potsZ] = CHAIN_SPOTS.pots;
-  registerPart(1, labelFor(1), makeLogRack(materials), at(radiusX, radiusZ), at(radiusX - 0.4, radiusZ - 0.6, 1.1), 0.6);
-  registerPart(2, labelFor(2), makePalungRow(materials), at(targetX, targetZ), at(targetX - 0.2, targetZ - 0.7, 1.4), 0.6);
-  registerPart(3, labelFor(3), makeBelangaHearth(materials), at(pixels, potsZ), at(pixels + 0.3, potsZ - 0.7, 1.2), 0.55);
+  registerPart(
+    1,
+    labelFor(1),
+    makeLogRack(materials),
+    at(radiusX, radiusZ),
+    at(radiusX - 0.4, radiusZ - 0.6, 1.1),
+    0.6
+  );
+  registerPart(
+    2,
+    labelFor(2),
+    makePalungRow(materials),
+    at(targetX, targetZ),
+    at(targetX - 0.2, targetZ - 0.7, 1.4),
+    0.6
+  );
+  registerPart(
+    3,
+    labelFor(3),
+    makeBelangaHearth(materials),
+    at(pixels, potsZ),
+    at(pixels + 0.3, potsZ - 0.7, 1.2),
+    0.55
+  );
 
   const record = makeRopeRecord(materials);
   record.rotation.y = -0.5;

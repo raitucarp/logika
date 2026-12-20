@@ -31,10 +31,17 @@ interface CreateBisectSampleInput {
 /** The pegs after each correct test of a bisection, as prefixes. */
 export function bisectRun(bisectStep: BisectStep, tests: number) {
   const { set, upperStart, lowerStart } = bisectStep;
-  const run = (upperPegs: Rational[], lowerPegs: Rational[], testCount: number): { upperPegs: Rational[]; lowerPegs: Rational[] }[] => {
+  const run = (
+    upperPegs: Rational[],
+    lowerPegs: Rational[],
+    testCount: number
+  ): { upperPegs: Rational[]; lowerPegs: Rational[] }[] => {
     if (testCount >= tests) return [{ upperPegs, lowerPegs }];
     const turnResult = bisectTurn(set, upperPegs[upperPegs.length - 1], lowerPegs[lowerPegs.length - 1]);
-    return [{ upperPegs, lowerPegs }, ...run([...upperPegs, turnResult.upperPeg], [...lowerPegs, turnResult.lowerPeg], testCount + 1)];
+    return [
+      { upperPegs, lowerPegs },
+      ...run([...upperPegs, turnResult.upperPeg], [...lowerPegs, turnResult.lowerPeg], testCount + 1),
+    ];
   };
   return run([parse(upperStart)], [parse(lowerStart)], 0);
 }
@@ -45,7 +52,10 @@ function digitRun(digitsStep: DigitsStep, base: Rational[]) {
   const run = (locked: Rational[], digitPlace: number): Rational[][] => {
     if (digitPlace > count) return [locked];
     const rational = locked[locked.length - 1];
-    return [locked, ...run([...locked, candidate(rational, rightDigit(rational, digitPlace, radicand), digitPlace)], digitPlace + 1)];
+    return [
+      locked,
+      ...run([...locked, candidate(rational, rightDigit(rational, digitPlace, radicand), digitPlace)], digitPlace + 1),
+    ];
   };
   return run(base, 1);
 }

@@ -3,7 +3,12 @@
 import type { IntegerCalculateConfiguration } from "./integers-lab-calculate";
 import type { IntegerHallConfiguration } from "./integers-lab-hall";
 
-export type { IntegerCalculateConfiguration, IntegerEmbedWords, IntegerOperationId, IntegerOperationWords } from "./integers-lab-calculate";
+export type {
+  IntegerCalculateConfiguration,
+  IntegerEmbedWords,
+  IntegerOperationId,
+  IntegerOperationWords,
+} from "./integers-lab-calculate";
 export type { IntegerBoatSlip, IntegerHallConfiguration } from "./integers-lab-hall";
 
 /** A boat's slip ⟨masuk, keluar⟩: crates brought in and crates taken out, both natural numbers. */

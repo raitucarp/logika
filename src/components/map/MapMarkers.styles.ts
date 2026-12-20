@@ -13,7 +13,8 @@ export const mapMarkers = {
       variants: {
         live: {
           true: "h-12 w-12 border-2 border-[#f6f0e4] bg-primary text-on-accent shadow-[0_6px_18px_rgba(24,28,38,0.35)]",
-          false: "h-10 w-10 border-2 border-dashed border-[#8a7f6c] bg-[#efe8d8] text-[#6b6253] shadow-[0_3px_10px_rgba(24,28,38,0.18)]",
+          false:
+            "h-10 w-10 border-2 border-dashed border-[#8a7f6c] bg-[#efe8d8] text-[#6b6253] shadow-[0_3px_10px_rgba(24,28,38,0.18)]",
         },
         selected: { true: "scale-[1.14] ring-4 ring-[#b58124]/70", false: "hover:scale-110" },
       },
@@ -29,7 +30,10 @@ export const mapMarkers = {
     "pointer-events-auto absolute top-7 -translate-x-1/2 cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[13px] font-semibold shadow-sm transition-opacity duration-200",
     {
       variants: {
-        live: { true: "border-[#b58124]/60 bg-[#fbf6ea] text-[#181c26]", false: "border-[#cfc4ad] bg-[#f4eee1]/92 text-[#5b5346]" },
+        live: {
+          true: "border-[#b58124]/60 bg-[#fbf6ea] text-[#181c26]",
+          false: "border-[#cfc4ad] bg-[#f4eee1]/92 text-[#5b5346]",
+        },
         shown: { true: "opacity-100", false: "pointer-events-none opacity-0" },
       },
       defaultVariants: { live: false, shown: true },

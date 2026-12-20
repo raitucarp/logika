@@ -59,7 +59,8 @@ export const pitchOf = (textSize: number) => textSize + 0.08;
 export const boardHeight = (textSize: number, rows: number) => 0.26 + textSize + rows * pitchOf(textSize);
 
 /** Slips of one round in a board `width` wide: as many columns of its widest slip as fit. */
-export const columnsOf = (slipCount: number, cell: number, width: number) => Math.max(1, Math.min(slipCount, floor((width + 1e-6) / cell)));
+export const columnsOf = (slipCount: number, cell: number, width: number) =>
+  Math.max(1, Math.min(slipCount, floor((width + 1e-6) / cell)));
 
 /** Rows a board `width` wide needs in its fullest round. */
 export const rowsOf = (packs: Pack[], textSize: number, width: number) => {
@@ -87,4 +88,7 @@ export function boardAt(textSize: number, left: number, width: number, rows: num
 }
 
 /** A gong or elder whose sign is centred at screen (x, y). */
-export const fixtureAt = (textSize: number, x: number, y: number): Fixture => ({ x, z: (HEIGHT_FACTOR * fixtureSignY(textSize) - y) / DEPTH_FACTOR });
+export const fixtureAt = (textSize: number, x: number, y: number): Fixture => ({
+  x,
+  z: (HEIGHT_FACTOR * fixtureSignY(textSize) - y) / DEPTH_FACTOR,
+});

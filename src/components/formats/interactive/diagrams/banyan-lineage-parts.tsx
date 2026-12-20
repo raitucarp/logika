@@ -54,7 +54,12 @@ export function Ground() {
 const ROOT_KNOT = {
   link: { tone: INK.gold, width: 1.2, dash: "3 2.5" },
   knot: { radius: 3.2 },
-  trunk: { d: "M52 78 Q56 66 56 58 H64 Q64 66 68 78 Z", stroke: INK.soft, strokeWidth: "1.6", fill: washOf(INK.soft, 14) },
+  trunk: {
+    d: "M52 78 Q56 66 56 58 H64 Q64 66 68 78 Z",
+    stroke: INK.soft,
+    strokeWidth: "1.6",
+    fill: washOf(INK.soft, 14),
+  },
   rootKnot: { x: 60, y: 54, radius: 6, tone: INK.gold },
 } as const;
 

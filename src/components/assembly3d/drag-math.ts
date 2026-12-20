@@ -29,11 +29,22 @@ export const createPointerRig = (canvasElement: HTMLElement, camera: THREE.Camer
   const dragPlane = new THREE.Plane();
   const dragOffset = new THREE.Vector3();
   const intersectPoint = new THREE.Vector3();
-  return { canvasElement, camera, raycaster, normalizedPointer: pointerNormalizedDevice, dragPlane, dragOffset, intersectPoint };
+  return {
+    canvasElement,
+    camera,
+    raycaster,
+    normalizedPointer: pointerNormalizedDevice,
+    dragPlane,
+    dragOffset,
+    intersectPoint,
+  };
 };
 
 /** Points the ray through the pointer. */
-function aimAtPointer({ canvasElement, camera, raycaster, normalizedPointer }: PointerRig, { clientX, clientY }: PointerEvent) {
+function aimAtPointer(
+  { canvasElement, camera, raycaster, normalizedPointer }: PointerRig,
+  { clientX, clientY }: PointerEvent
+) {
   const { left, top, width, height } = canvasElement.getBoundingClientRect();
   const normalizedDeviceX = ((clientX - left) / width) * 2 - 1;
   const normalizedDeviceY = -((clientY - top) / height) * 2 + 1;
@@ -68,7 +79,11 @@ export function beginPartDragPlane(pointerRig: PointerRig, event: PointerEvent, 
   if (isPlaneHit) dragOffset.copy(worldPosition).sub(intersectPoint);
 }
 
-export function projectDragToLocal(pointerRig: PointerRig, event: PointerEvent, root: THREE.Group): THREE.Vector3 | null {
+export function projectDragToLocal(
+  pointerRig: PointerRig,
+  event: PointerEvent,
+  root: THREE.Group
+): THREE.Vector3 | null {
   const { raycaster, dragPlane, dragOffset, intersectPoint } = pointerRig;
   aimAtPointer(pointerRig, event);
   if (!raycaster.ray.intersectPlane(dragPlane, intersectPoint)) return null;

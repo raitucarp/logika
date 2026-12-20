@@ -49,7 +49,8 @@ export type Why =
   | "notLoose"
   | "locked";
 
-export type Verdict = { readonly isOk: true; readonly note: OkNote } | { readonly isOk: false; readonly why: Why; readonly item?: ItemKey };
+export type Verdict =
+  { readonly isOk: true; readonly note: OkNote } | { readonly isOk: false; readonly why: Why; readonly item?: ItemKey };
 
 const pass = (note: OkNote = "plain"): Verdict => ({ isOk: true, note });
 const fail = (why: Why, item?: ItemKey): Verdict => ({ isOk: false, why, item });
@@ -136,6 +137,7 @@ export function trayVerdict(tray: ItemKey[], base: ItemKey[], item: ItemKey, isL
 }
 
 /** Mistakes that cost a torch (the others are gentle reminders). */
-export const isMistake = (why: Why) => includes(["extra", "missing", "equal", "notMember", "notSet", "pouchExtra", "notInBase"], why);
+export const isMistake = (why: Why) =>
+  includes(["extra", "missing", "equal", "notMember", "notSet", "pouchExtra", "notInBase"], why);
 
 /* ---------- level state ---------- */

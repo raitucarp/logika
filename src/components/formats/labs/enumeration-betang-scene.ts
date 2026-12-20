@@ -1,6 +1,17 @@
 import * as THREE from "three";
 import { filter, forEach, map, range } from "lodash-es";
-import { BADGE_Y, GAP, RUN_Z, TAG_Y, WALL_Z, addLonghouse, addRiverside, addStair, makeDoor, makePerson } from "./enumeration-betang-props";
+import {
+  BADGE_Y,
+  GAP,
+  RUN_Z,
+  TAG_Y,
+  WALL_Z,
+  addLonghouse,
+  addRiverside,
+  addStair,
+  makeDoor,
+  makePerson,
+} from "./enumeration-betang-props";
 import { TAG_ASPECT, addMistCurtains, makeTag } from "./enumeration-betang-tags";
 import { arrivalsOf, runLength, timelineOf, type BetangLeg, type BetangRun } from "./enumeration-betang-path";
 

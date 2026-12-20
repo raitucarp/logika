@@ -8,10 +8,14 @@ const FACE = {
   "belum-terbit": "bg-[radial-gradient(circle_at_35%_30%,var(--bg-elevated),var(--bg-canvas))] text-ink-muted/60",
   "belum-siap": "bg-[radial-gradient(circle_at_35%_30%,var(--bg-subtle),var(--bg-canvas)_80%)] text-ink-muted",
   siap: "bg-[radial-gradient(circle_at_35%_30%,color-mix(in_oklab,var(--accent-secondary)_55%,var(--bg-elevated)),var(--bg-canvas))] text-ink",
-  "jalan-pintas": "bg-[radial-gradient(circle_at_35%_30%,color-mix(in_oklab,var(--accent-gold)_45%,var(--bg-elevated)),var(--bg-canvas))] text-ink",
-  dijejak: "bg-[radial-gradient(circle_at_35%_30%,color-mix(in_oklab,var(--accent-secondary)_85%,white),var(--accent-secondary)_60%,var(--bg-canvas))] text-ink",
-  dipahami: "bg-[radial-gradient(circle_at_35%_30%,color-mix(in_oklab,var(--accent-primary)_75%,white),var(--accent-primary)_55%,var(--bg-canvas))] text-ink",
-  dikuasai: "bg-[radial-gradient(circle_at_35%_30%,color-mix(in_oklab,var(--accent-gold)_60%,white),var(--accent-gold)_55%,color-mix(in_oklab,var(--accent-gold)_40%,black))] text-canvas",
+  "jalan-pintas":
+    "bg-[radial-gradient(circle_at_35%_30%,color-mix(in_oklab,var(--accent-gold)_45%,var(--bg-elevated)),var(--bg-canvas))] text-ink",
+  dijejak:
+    "bg-[radial-gradient(circle_at_35%_30%,color-mix(in_oklab,var(--accent-secondary)_85%,white),var(--accent-secondary)_60%,var(--bg-canvas))] text-ink",
+  dipahami:
+    "bg-[radial-gradient(circle_at_35%_30%,color-mix(in_oklab,var(--accent-primary)_75%,white),var(--accent-primary)_55%,var(--bg-canvas))] text-ink",
+  dikuasai:
+    "bg-[radial-gradient(circle_at_35%_30%,color-mix(in_oklab,var(--accent-gold)_60%,white),var(--accent-gold)_55%,color-mix(in_oklab,var(--accent-gold)_40%,black))] text-canvas",
 } as const;
 
 const HALO = {
@@ -42,23 +46,32 @@ export const medalHalo = cva("pointer-events-none absolute -inset-3 rounded-full
 });
 
 /** The frame: thick gold for keystones, gold for notables, bronze for small passives; iron while unpublished. */
-export const medalFrame = cva("relative flex h-full w-full items-center justify-center rounded-full shadow-[0_6px_16px_rgba(0,0,0,0.55)]", {
-  variants: {
-    size: {
-      keystone: "p-[5px] bg-[conic-gradient(from_200deg,var(--accent-gold),color-mix(in_oklab,var(--accent-gold)_35%,white),var(--accent-gold),color-mix(in_oklab,var(--accent-gold)_45%,black),var(--accent-gold))]",
-      notable: "p-[4px] bg-[conic-gradient(from_200deg,var(--accent-gold),color-mix(in_oklab,var(--accent-gold)_40%,white),color-mix(in_oklab,var(--accent-gold)_50%,black),var(--accent-gold))]",
-      small: "p-[3px] bg-[conic-gradient(from_200deg,color-mix(in_oklab,var(--accent-gold)_60%,var(--accent-primary)),color-mix(in_oklab,var(--accent-gold)_45%,white),color-mix(in_oklab,var(--accent-gold)_40%,black))]",
+export const medalFrame = cva(
+  "relative flex h-full w-full items-center justify-center rounded-full shadow-[0_6px_16px_rgba(0,0,0,0.55)]",
+  {
+    variants: {
+      size: {
+        keystone:
+          "p-[5px] bg-[conic-gradient(from_200deg,var(--accent-gold),color-mix(in_oklab,var(--accent-gold)_35%,white),var(--accent-gold),color-mix(in_oklab,var(--accent-gold)_45%,black),var(--accent-gold))]",
+        notable:
+          "p-[4px] bg-[conic-gradient(from_200deg,var(--accent-gold),color-mix(in_oklab,var(--accent-gold)_40%,white),color-mix(in_oklab,var(--accent-gold)_50%,black),var(--accent-gold))]",
+        small:
+          "p-[3px] bg-[conic-gradient(from_200deg,color-mix(in_oklab,var(--accent-gold)_60%,var(--accent-primary)),color-mix(in_oklab,var(--accent-gold)_45%,white),color-mix(in_oklab,var(--accent-gold)_40%,black))]",
+      },
+      unpublished: { true: "grayscale opacity-70", false: "" },
+      selected: { true: "ring-4 ring-primary ring-offset-2 ring-offset-canvas", false: "" },
     },
-    unpublished: { true: "grayscale opacity-70", false: "" },
-    selected: { true: "ring-4 ring-primary ring-offset-2 ring-offset-canvas", false: "" },
-  },
-  defaultVariants: { size: "small", unpublished: false, selected: false },
-});
+    defaultVariants: { size: "small", unpublished: false, selected: false },
+  }
+);
 
 export const medalFace = cva(
   "flex h-full w-full items-center justify-center rounded-full shadow-[inset_0_2px_6px_rgba(255,255,255,0.25),inset_0_-4px_10px_rgba(0,0,0,0.6)] ring-1 ring-black/50",
   {
-    variants: { status: FACE, optional: { true: "outline-dashed outline-2 -outline-offset-4 outline-gold/50", false: "" } },
+    variants: {
+      status: FACE,
+      optional: { true: "outline-dashed outline-2 -outline-offset-4 outline-gold/50", false: "" },
+    },
     defaultVariants: { status: "belum-siap", optional: false },
   }
 );
@@ -79,7 +92,11 @@ export const medalLabel = cva(
   "pointer-events-none absolute left-1/2 top-full mt-3 w-[136px] -translate-x-1/2 text-center font-bold leading-tight transition-opacity duration-200 [text-shadow:0_1px_3px_black,0_0_8px_black]",
   {
     variants: {
-      size: { keystone: "font-display text-[19px] text-gold", notable: "text-[15.5px] text-ink", small: "text-[13px] text-ink-soft" },
+      size: {
+        keystone: "font-display text-[19px] text-gold",
+        notable: "text-[15.5px] text-ink",
+        small: "text-[13px] text-ink-soft",
+      },
       shown: { true: "opacity-100", false: "opacity-0" },
     },
     defaultVariants: { size: "small", shown: true },

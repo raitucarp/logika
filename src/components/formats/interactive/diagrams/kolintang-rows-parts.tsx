@@ -40,10 +40,26 @@ export function Number({ x, y, content, color = INK.soft, size = 3.6 }: NumberPr
 }
 
 const FRAME = {
-  trough: { x: X0 - 1.5, width: BEATS * cellWidth + 1.5, height: cellHeight - 0.6, rx: 1, fill: WOOD, stroke: INK.soft, strokeWidth: "0.7" },
+  trough: {
+    x: X0 - 1.5,
+    width: BEATS * cellWidth + 1.5,
+    height: cellHeight - 0.6,
+    rx: 1,
+    fill: WOOD,
+    stroke: INK.soft,
+    strokeWidth: "0.7",
+  },
   beatNumber: { y: Y0 - 2, size: 3.2 },
   songLabel: { x: X0 - 6, size: 3.2 },
-  omaTrough: { x: X0 - 1.5, y: OMA_Y - 0.6, width: BEATS * cellWidth + 1.5, height: cellHeight, rx: 1, stroke: INK.secondary, strokeWidth: "1" },
+  omaTrough: {
+    x: X0 - 1.5,
+    y: OMA_Y - 0.6,
+    width: BEATS * cellWidth + 1.5,
+    height: cellHeight,
+    rx: 1,
+    stroke: INK.secondary,
+    strokeWidth: "1",
+  },
   onward: {
     d: `M${X0 + BEATS * cellWidth + 2} ${Y0 + 18} h4 M${X0 - 6} ${Y0 + SONGS * cellHeight + 1.5} v2`,
     stroke: INK.soft,

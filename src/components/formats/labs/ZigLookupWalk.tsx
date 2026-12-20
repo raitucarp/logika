@@ -5,7 +5,17 @@ import { concat, isEmpty, map, size, slice, takeRight } from "lodash-es";
 import type { ZigLookupConfiguration } from "@/data/schema/zigzag-lab";
 import { FormulaBox } from "./FormulaBox";
 import { RichLine } from "./RichLine";
-import { fillSlots, legsBefore, legsTo, legsTotal, panSlots, zigCode, zigPan, type DiagonalLeg, type Pan } from "./zig-math";
+import {
+  fillSlots,
+  legsBefore,
+  legsTo,
+  legsTotal,
+  panSlots,
+  zigCode,
+  zigPan,
+  type DiagonalLeg,
+  type Pan,
+} from "./zig-math";
 import { zig } from "./ZigzagLabs.styles";
 
 /** Long walks show their first and last diagonals only. */

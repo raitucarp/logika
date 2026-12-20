@@ -64,13 +64,21 @@ export function PairVerdicts({ first, second, isSame, configuration }: PairVerdi
   return (
     <div className={LAB_LOOKS.twoColumns}>
       <div {...PAIR_ORDER_CARD.equalPanel}>
-        <LabelledRow className={lab.headerRow()} label={configuration.unorderedLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+        <LabelledRow
+          className={lab.headerRow()}
+          label={configuration.unorderedLabel}
+          labelClassName={LAB_LOOKS.smallCapsLabel}
+        >
           <span {...PAIR_ORDER_CARD.equalVerdict}>{configuration.equalVerdict}</span>
         </LabelledRow>
         <FormulaBox className={pairOrderStyles.formula()} tex={unorderedTex} />
       </div>
       <div className={panelClass}>
-        <LabelledRow className={lab.headerRow()} label={configuration.orderedLabel} labelClassName={LAB_LOOKS.smallCapsLabel}>
+        <LabelledRow
+          className={lab.headerRow()}
+          label={configuration.orderedLabel}
+          labelClassName={LAB_LOOKS.smallCapsLabel}
+        >
           <span className={pairOrderStyles.verdict({ equal: isSame })}>{verdictText}</span>
         </LabelledRow>
         <FormulaBox className={pairOrderStyles.formula()} tex={orderedTex} />
@@ -89,10 +97,23 @@ interface ElementPickersProps {
 }
 
 /** Choose the first and the second element, or swap them. */
-export function ElementPickers({ configuration, first, setFirst, second, setSecond, swapElements }: ElementPickersProps) {
+export function ElementPickers({
+  configuration,
+  first,
+  setFirst,
+  second,
+  setSecond,
+  swapElements,
+}: ElementPickersProps) {
   return (
     <div {...PAIR_ORDER_CARD.board}>
-      <SlotPicker label={configuration.firstLabel} {...PAIR_ORDER_CARD.firstPicker} elements={configuration.elements} value={first} onPick={setFirst} />
+      <SlotPicker
+        label={configuration.firstLabel}
+        {...PAIR_ORDER_CARD.firstPicker}
+        elements={configuration.elements}
+        value={first}
+        onPick={setFirst}
+      />
       <SlotPicker
         label={configuration.secondLabel}
         {...PAIR_ORDER_CARD.secondPicker}

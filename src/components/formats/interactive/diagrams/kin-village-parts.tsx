@@ -5,10 +5,34 @@ import { INK, washOf } from "./inks";
 export const NILA = "#4a5bc4";
 
 const HOUSE = {
-  roof: { d: "M-13 -11 L0 -34 L13 -11 Z", stroke: INK.soft, strokeWidth: "1.6", fill: washOf(INK.gold, 14), strokeLinejoin: "round" },
-  walls: { x: "-9", y: "-11", width: "18", height: "9", rx: "1", stroke: INK.soft, strokeWidth: "1.4", fill: washOf(INK.soft, 18) },
+  roof: {
+    d: "M-13 -11 L0 -34 L13 -11 Z",
+    stroke: INK.soft,
+    strokeWidth: "1.6",
+    fill: washOf(INK.gold, 14),
+    strokeLinejoin: "round",
+  },
+  walls: {
+    x: "-9",
+    y: "-11",
+    width: "18",
+    height: "9",
+    rx: "1",
+    stroke: INK.soft,
+    strokeWidth: "1.4",
+    fill: washOf(INK.soft, 18),
+  },
   ikatBand: { d: "M-9 -9 H9", strokeWidth: "2.6" },
-  footing: { x: "-12", y: "-2", width: "24", height: "4", rx: "1", stroke: INK.soft, strokeWidth: "1.2", fill: washOf(INK.soft, 30) },
+  footing: {
+    x: "-12",
+    y: "-2",
+    width: "24",
+    height: "4",
+    rx: "1",
+    stroke: INK.soft,
+    strokeWidth: "1.2",
+    fill: washOf(INK.soft, 30),
+  },
 } as const;
 
 interface HouseProps {

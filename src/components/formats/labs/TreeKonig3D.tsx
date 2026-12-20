@@ -27,7 +27,11 @@ interface TreeKonig3DProps {
 const ELEVATION = 0.26;
 const EASE = 0.08;
 
-const TREE_KONIG_3D_STAGE = { height: BANYAN_STAGE.height, fieldOfView: BANYAN_STAGE.fieldOfView, backgroundColor: "#14201a" } as const;
+const TREE_KONIG_3D_STAGE = {
+  height: BANYAN_STAGE.height,
+  fieldOfView: BANYAN_STAGE.fieldOfView,
+  backgroundColor: "#14201a",
+} as const;
 
 const readKey = ({ userData: { knotId } }: THREE.Object3D) => (typeof knotId === "string" ? knotId : null);
 

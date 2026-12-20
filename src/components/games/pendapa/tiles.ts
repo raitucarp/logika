@@ -48,7 +48,12 @@ export function makeTile(tile: TileSpecification, palette: GamePalette) {
   const group = pickable(new THREE.Group(), { tile: id });
   const isPredicate = kind === "pred";
   const label = sized(
-    makeTextSprite(tile.text, { color: isPredicate ? paper : ink, background: isPredicate ? soga : paper, border: ink, size: TEXT.small }),
+    makeTextSprite(tile.text, {
+      color: isPredicate ? paper : ink,
+      background: isPredicate ? soga : paper,
+      border: ink,
+      size: TEXT.small,
+    }),
     TEXT.small
   );
   // The name lies on the tile itself, so it never covers the tile behind.

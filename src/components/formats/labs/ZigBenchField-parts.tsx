@@ -25,7 +25,13 @@ const fillOf = (tone: PanTone) =>
     .exhaustive();
 
 export const ZIG_BENCH_FIELD = {
-  headNumbers: { fontSize: "18", fontWeight: "bold", textAnchor: "middle", fill: "#5b4632", className: "dark:fill-[#d8c3a5]" },
+  headNumbers: {
+    fontSize: "18",
+    fontWeight: "bold",
+    textAnchor: "middle",
+    fill: "#5b4632",
+    className: "dark:fill-[#d8c3a5]",
+  },
   columnNumber: { y: HEAD - 9 },
   rowNumber: { x: HEAD - 20 },
   panLabel: { textAnchor: "middle", fontSize: "18", fontWeight: "bold", fill: "#3b2f24" },

@@ -66,7 +66,9 @@ export const equivalence = {
     },
     defaultVariants: { tone: "idle" },
   }),
-  success: cva("rounded-2xl border border-secondary p-4 text-sm font-semibold leading-relaxed text-ink surface-tint-secondary/14"),
+  success: cva(
+    "rounded-2xl border border-secondary p-4 text-sm font-semibold leading-relaxed text-ink surface-tint-secondary/14"
+  ),
   note: cva("rounded-2xl bg-elevated p-4 text-sm leading-relaxed text-ink-soft"),
   warn: cva("rounded-2xl border border-primary p-4 text-sm leading-relaxed text-ink surface-tint-primary/10"),
 };

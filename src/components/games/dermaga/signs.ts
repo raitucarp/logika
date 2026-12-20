@@ -38,7 +38,9 @@ export function placeBoard(world: World) {
 
 /** Root-local point shown at screen height `sy` on the board's face. */
 const onBoard = ({ plan }: World, x: number, screenY: number) =>
-  plan.isWide ? new THREE.Vector3(x, (screenY + SCREEN_DROP * (PLAN.standZ + 0.05)) / SCREEN_RISE, PLAN.standZ + 0.05) : new THREE.Vector3(x, 0, zAtScreen(screenY));
+  plan.isWide
+    ? new THREE.Vector3(x, (screenY + SCREEN_DROP * (PLAN.standZ + 0.05)) / SCREEN_RISE, PLAN.standZ + 0.05)
+    : new THREE.Vector3(x, 0, zAtScreen(screenY));
 
 const createSignLine = (sign: THREE.Sprite, index: number) => ({ sign, index });
 const createLine = (depot: Depot) => depot.signs.map(createSignLine);

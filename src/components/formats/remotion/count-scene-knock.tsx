@@ -93,7 +93,16 @@ export function KnockScene({ frame, labels }: ActionProps) {
   return (
     <svg viewBox={COUNT_VIEW} style={FULL_SIZE}>
       <path d={streetPath} {...KNOCK_SCENE.street} />
-      <AnsweringHouses frame={frame} houseCount={length} leg={leg} endAt={endAt} grid={grid} shorts={shorts} houseX={houseX} labels={labels} />
+      <AnsweringHouses
+        frame={frame}
+        houseCount={length}
+        leg={leg}
+        endAt={endAt}
+        grid={grid}
+        shorts={shorts}
+        houseX={houseX}
+        labels={labels}
+      />
       <JaliSvg x={walkerX} />
       <text x={barTitleX} {...KNOCK_SCENE.barTitle}>
         {labels.barTitle}

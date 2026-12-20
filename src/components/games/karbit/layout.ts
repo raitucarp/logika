@@ -74,7 +74,9 @@ function settle(dimensions: Dimensions, isBeside: boolean, width: number, height
     const plan = makePlan(dimensions, { textScale, isBeside, isCompact: isTight });
     const ppu = viewFor(plan.box, width, height).ppu;
     const need = (pixels * 1.5) / (MIN_SIZE * ppu);
-    return left <= 0 || need <= textScale ? { plan, text: (MIN_SIZE * textScale * ppu) / 1.5 } : step(Math.max(textScale, need * 1.04), left - 1);
+    return left <= 0 || need <= textScale
+      ? { plan, text: (MIN_SIZE * textScale * ppu) / 1.5 }
+      : step(Math.max(textScale, need * 1.04), left - 1);
   };
   return step(1, 24);
 }

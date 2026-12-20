@@ -60,7 +60,12 @@ export function Trestles() {
 }
 
 const HULL = {
-  body: { d: "M8 38 Q32 54 60 53 Q90 54 113 36 L111 34 Q60 45 9 36 Z", fill: WOOD, stroke: INK.soft, strokeWidth: "0.8" },
+  body: {
+    d: "M8 38 Q32 54 60 53 Q90 54 113 36 L111 34 Q60 45 9 36 Z",
+    fill: WOOD,
+    stroke: INK.soft,
+    strokeWidth: "0.8",
+  },
   waterline: { d: "M16 44 Q60 52 104 43", stroke: INK.primary, strokeWidth: "0.9" },
 } as const;
 
@@ -97,7 +102,11 @@ export function Outriggers() {
 
 const MAST = {
   pole: { d: `M${MAST_X} 44 V5`, stroke: INK.soft, strokeWidth: "1.2" },
-  stays: { d: `M${MAST_X} 7 L${MAST_X + 10} 44 M${MAST_X} 7 L${MAST_X - 12} 43`, stroke: INK.soft, strokeWidth: "0.35" },
+  stays: {
+    d: `M${MAST_X} 7 L${MAST_X + 10} 44 M${MAST_X} 7 L${MAST_X - 12} 43`,
+    stroke: INK.soft,
+    strokeWidth: "0.35",
+  },
   sail: { d: `M${MAST_X} 40 L${MAST_X - 34} 34`, stroke: INK.soft, strokeWidth: "2.4", strokeLinecap: "round" },
 } as const;
 

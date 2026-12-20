@@ -8,7 +8,9 @@ export const functionKind = {
     defaultVariants: { readOnly: false },
   }),
   sizeRow: cva("flex flex-wrap items-center gap-1.5"),
-  stepper: cva("cursor-pointer rounded-lg border border-line bg-canvas px-2.5 py-1 text-xs font-bold text-ink transition-all disabled:cursor-not-allowed disabled:opacity-40"),
+  stepper: cva(
+    "cursor-pointer rounded-lg border border-line bg-canvas px-2.5 py-1 text-xs font-bold text-ink transition-all disabled:cursor-not-allowed disabled:opacity-40"
+  ),
   lamps: cva("grid grid-cols-1 gap-2 sm:grid-cols-3"),
   lamp: cva("flex flex-col gap-1.5 rounded-2xl border-[1.5px] p-3 text-sm leading-relaxed", {
     variants: {

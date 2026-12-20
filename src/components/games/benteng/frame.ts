@@ -3,7 +3,16 @@ import { flatMap, map } from "lodash-es";
 import type { TileCoordinate } from "../engine/types";
 import type { PathGeometry } from "./path";
 import type { Specification } from "./types";
-import { labelHalfWidth, NARROW, SQUARE_ROOT_OF_TWO, UNIT_HEIGHT, UNIT_TOP, updateMatrixWorldForScreenBox, vertices, WIDEN } from "./frame-helpers";
+import {
+  labelHalfWidth,
+  NARROW,
+  SQUARE_ROOT_OF_TWO,
+  UNIT_HEIGHT,
+  UNIT_TOP,
+  updateMatrixWorldForScreenBox,
+  vertices,
+  WIDEN,
+} from "./frame-helpers";
 import { boxOf, ScreenBox, unionBox } from "./frame-boxes";
 const SQUARE_ROOT_OF_SIX = Math.sqrt(6);
 export const PORTRAIT_ASPECT = 1.1;
@@ -20,11 +29,18 @@ export const bandsFor = (width: number, height: number): Bands => {
   return width < NARROW ? { top: 0.22 * height, bottom: 0.11 * height } : { top: 92, bottom: 56 };
 };
 
-export const toScreen = ({ x, z, y }: THREE.Vector3) => ({ screenX: (x - z) / SQUARE_ROOT_OF_TWO, screenY: (2 * y - x - z) / SQUARE_ROOT_OF_SIX });
+export const toScreen = ({ x, z, y }: THREE.Vector3) => ({
+  screenX: (x - z) / SQUARE_ROOT_OF_TWO,
+  screenY: (2 * y - x - z) / SQUARE_ROOT_OF_SIX,
+});
 
 /** World point at height `y` shown at a screen offset. */
 export const fromScreen = (screenX: number, screenY: number, y: number) =>
-  new THREE.Vector3((SQUARE_ROOT_OF_TWO * screenX + 2 * y - SQUARE_ROOT_OF_SIX * screenY) / 2, y, (2 * y - SQUARE_ROOT_OF_SIX * screenY - SQUARE_ROOT_OF_TWO * screenX) / 2);
+  new THREE.Vector3(
+    (SQUARE_ROOT_OF_TWO * screenX + 2 * y - SQUARE_ROOT_OF_SIX * screenY) / 2,
+    y,
+    (2 * y - SQUARE_ROOT_OF_SIX * screenY - SQUARE_ROOT_OF_TWO * screenX) / 2
+  );
 
 /** Screen rise of a world height (a sprite of screen height h is h / LIFT world units tall). */
 export const LIFT = 2 / SQUARE_ROOT_OF_SIX;
@@ -92,7 +108,11 @@ export function islandBox(
  * Camera target and the half height for `stage.setView` that frame `box`
  * between the bands of a `w` × `h` canvas; `perUnit` is the CSS px per world unit.
  */
-export function viewFor(box: ScreenBox, width: number, height: number): { center: TileCoordinate; half: number; perUnit: number } {
+export function viewFor(
+  box: ScreenBox,
+  width: number,
+  height: number
+): { center: TileCoordinate; half: number; perUnit: number } {
   const { screenX1, screenX0, screenY1, screenY0 } = box;
   const bands = bandsFor(width, height);
   const usable = height - bands.top - bands.bottom;
@@ -102,5 +122,9 @@ export function viewFor(box: ScreenBox, width: number, height: number): { center
   // The half height the camera must show; the stage widens portrait views by 1.25 / aspect on its own.
   const span = height / (2 * perUnit);
   const aspect = width / height;
-  return { center: { x: point.x, z: point.z }, half: aspect < PORTRAIT_ASPECT ? (span * aspect) / WIDEN : span, perUnit };
+  return {
+    center: { x: point.x, z: point.z },
+    half: aspect < PORTRAIT_ASPECT ? (span * aspect) / WIDEN : span,
+    perUnit,
+  };
 }

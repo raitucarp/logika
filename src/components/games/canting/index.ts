@@ -14,7 +14,9 @@ import type { Labels, Specification } from "./types";
 /** The canvas shape; a tall canvas stays tall a little past the line, so a resize hovering on it does not rebuild over and over. */
 const shapeNow = ({ canvas }: IsometricStage, was: Shape | null = null) => {
   const { clientWidth: width, clientHeight: height } = canvas;
-  return width > 0 && height > 0 ? shapeOf(width, height, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0)) : (was ?? "wide");
+  return width > 0 && height > 0
+    ? shapeOf(width, height, TALL_ASPECT + (was && was !== "wide" ? 0.05 : 0))
+    : (was ?? "wide");
 };
 
 interface CantingGameHeld {

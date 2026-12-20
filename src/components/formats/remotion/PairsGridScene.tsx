@@ -19,7 +19,15 @@ const PAIRS_GRID_SCENE = {
   pairText: { textAnchor: "middle", fill: "#F6F0E4", fontSize: "22", fontWeight: "bold" },
   canvas: { viewBox: "0 0 860 330", style: FULL_SIZE },
   cornerText: { textAnchor: "middle", fill: GOLD, fontSize: "16", fontWeight: "bold" },
-  counterPlate: { x: "-150", y: "-26", width: "300", height: "44", rx: "22", fill: "rgba(15,23,42,0.7)", stroke: "rgba(235,193,99,0.5)" },
+  counterPlate: {
+    x: "-150",
+    y: "-26",
+    width: "300",
+    height: "44",
+    rx: "22",
+    fill: "rgba(15,23,42,0.7)",
+    stroke: "rgba(235,193,99,0.5)",
+  },
   counterText: { y: "4", textAnchor: "middle", fill: GOLD, fontSize: "20", fontWeight: "bold" },
 } as const;
 

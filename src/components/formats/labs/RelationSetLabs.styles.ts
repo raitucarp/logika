@@ -8,22 +8,27 @@ export const relationSet = {
   grid: cva("grid gap-1 overflow-x-auto pb-1"),
   corner: cva("flex items-end justify-center pb-1 text-xs font-semibold uppercase tracking-wider text-ink-muted"),
   /** Row and column heads share one colour: both axes are the same set A. */
-  head: cva("flex items-center justify-center rounded-lg bg-secondary px-1.5 py-1 font-mono-code text-xs font-bold text-on-accent"),
-  cell: cva("relative flex cursor-pointer items-center justify-center rounded-lg border font-mono-code transition-all duration-300", {
-    variants: {
-      on: {
-        true: "border-primary bg-primary text-on-accent shadow-sm",
-        false: "border-line bg-surface text-ink-muted",
+  head: cva(
+    "flex items-center justify-center rounded-lg bg-secondary px-1.5 py-1 font-mono-code text-xs font-bold text-on-accent"
+  ),
+  cell: cva(
+    "relative flex cursor-pointer items-center justify-center rounded-lg border font-mono-code transition-all duration-300",
+    {
+      variants: {
+        on: {
+          true: "border-primary bg-primary text-on-accent shadow-sm",
+          false: "border-line bg-surface text-ink-muted",
+        },
+        diagonal: { true: "ring-1 ring-inset ring-gold/80", false: "" },
+        focus: { true: "z-10 scale-[1.06] border-gold shadow-md", false: "" },
+        density: {
+          roomy: "min-h-11 px-1 text-xs sm:text-xs",
+          dense: "aspect-square min-h-6 text-[9px]",
+        },
       },
-      diagonal: { true: "ring-1 ring-inset ring-gold/80", false: "" },
-      focus: { true: "z-10 scale-[1.06] border-gold shadow-md", false: "" },
-      density: {
-        roomy: "min-h-11 px-1 text-xs sm:text-xs",
-        dense: "aspect-square min-h-6 text-[9px]",
-      },
-    },
-    defaultVariants: { on: false, diagonal: false, focus: false, density: "roomy" },
-  }),
+      defaultVariants: { on: false, diagonal: false, focus: false, density: "roomy" },
+    }
+  ),
   dot: cva("h-1.5 w-1.5 rounded-full", {
     variants: { on: { true: "bg-white", false: "bg-line-strong" } },
     defaultVariants: { on: false },

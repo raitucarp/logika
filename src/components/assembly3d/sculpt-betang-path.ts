@@ -14,8 +14,15 @@ export const LAMP_Y = FLOOR_Y + 0.64;
 function hopArc(material: THREE.Material, first: number, second: number) {
   const from = new THREE.Vector3(first * GAP, RUN_Y, RUN_Z);
   const to = new THREE.Vector3(second * GAP, RUN_Y, RUN_Z);
-  const mid = from.clone().add(to).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.18 + Math.abs(second - first) * GAP * 0.14, 0.04 * (second - first)));
-  return new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(from, mid, to), 32, 0.012, 6, false), material);
+  const mid = from
+    .clone()
+    .add(to)
+    .multiplyScalar(0.5)
+    .add(new THREE.Vector3(0, 0.18 + Math.abs(second - first) * GAP * 0.14, 0.04 * (second - first)));
+  return new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(from, mid, to), 32, 0.012, 6, false),
+    material
+  );
 }
 
 /**

@@ -8,7 +8,6 @@ import type { SessionState, Target } from "./session-types";
 
 /** Mutable session state (lives in the session closure) and the HUD built from it. */
 
-
 export function createState(specification: Specification): SessionState {
   const { board, preset } = specification;
   const isBoarding = (board?.rowers.length ?? 0) > 0;
@@ -54,10 +53,16 @@ export function occupant(specification: Specification, state: SessionState, seat
 }
 
 /** Rowers still waiting on the bank (boarding rowers not seated yet). */
-export const waiting = ({ board }: Specification, { phase, item }: SessionState) => (phase === "naik" ? (board?.rowers ?? []).slice(item) : []);
+export const waiting = ({ board }: Specification, { phase, item }: SessionState) =>
+  phase === "naik" ? (board?.rowers ?? []).slice(item) : [];
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.slot === otherTarget.slot && target.cell === otherTarget.cell && target.key === otherTarget.key && target.button === otherTarget.button;
+  !!target &&
+  !!otherTarget &&
+  target.slot === otherTarget.slot &&
+  target.cell === otherTarget.cell &&
+  target.key === otherTarget.key &&
+  target.button === otherTarget.button;
 
 /** The clan of a rower id. */
 export const clanOf = (id: string) => parse(id)[0];

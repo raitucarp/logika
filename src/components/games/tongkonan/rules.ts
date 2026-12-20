@@ -59,7 +59,8 @@ export const nextClaim = (claim: Claim): Claim => ({ floorSide: overlapSide(clai
 export const atBottom = ({ floorSide, panelSide }: Claim) => floorSide === panelSide;
 
 /** Number of cuts from a claim down to the bottom. */
-export const cutsToBottom = (claim: Claim, limit = 30): number => (atBottom(claim) || limit <= 0 ? 0 : 1 + cutsToBottom(nextClaim(claim), limit - 1));
+export const cutsToBottom = (claim: Claim, limit = 30): number =>
+  atBottom(claim) || limit <= 0 ? 0 : 1 + cutsToBottom(nextClaim(claim), limit - 1);
 
 /** The corner whose quarter holds a tile point. */
 export const quadrant = (tileX: number, tileZ: number, floorSide: number): Corner => {
@@ -75,9 +76,14 @@ export const quadrant = (tileX: number, tileZ: number, floorSide: number): Corne
 
 /** Does a panel in corner `c` cover the tile point? */
 export const covers = ({ floorSide, panelSide }: Claim, corner: Corner, tileX: number, tileZ: number) =>
-  (isLeft(corner) ? tileX < panelSide : tileX > floorSide - panelSide) && (isBack(corner) ? tileZ < panelSide : tileZ > floorSide - panelSide);
+  (isLeft(corner) ? tileX < panelSide : tileX > floorSide - panelSide) &&
+  (isBack(corner) ? tileZ < panelSide : tileZ > floorSide - panelSide);
 
-export type Region = { readonly kind: "overlap" } | { readonly kind: "bare"; readonly corner: Corner } | { readonly kind: "single" } | { readonly kind: "out" };
+export type Region =
+  | { readonly kind: "overlap" }
+  | { readonly kind: "bare"; readonly corner: Corner }
+  | { readonly kind: "single" }
+  | { readonly kind: "out" };
 
 const whenCountAboveTwo = (): Region => ({ kind: "overlap" });
 const otherwiseSingle = (): Region => ({ kind: "single" });
@@ -109,7 +115,10 @@ export type Parity = "unknown" | "odd" | "even";
 export const parityOf = (x: number): Parity => (x % 2 === 0 ? "even" : "odd");
 
 /** Halving a claim whose floor and panel are both even. */
-export const halve = ({ floorSide, panelSide }: Claim): Claim => ({ floorSide: floorSide / 2, panelSide: panelSide / 2 });
+export const halve = ({ floorSide, panelSide }: Claim): Claim => ({
+  floorSide: floorSide / 2,
+  panelSide: panelSide / 2,
+});
 
 interface BlemishOfInput {
   readonly mistakes: number;

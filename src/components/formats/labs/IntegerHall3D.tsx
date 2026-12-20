@@ -30,7 +30,13 @@ const initialOrbit = (): OrbitState => ({
   drag: { active: false, downX: 0, downY: 0, lastX: 0, lastY: 0 },
 });
 
-const INTEGER_HALL_3D_STAGE = { height: STAGE_HEIGHT, fieldOfView: 40, backgroundColor: BACKDROP, cameraPosition: [0, 5, 5], lookAt: [0, 0, 0] } as const;
+const INTEGER_HALL_3D_STAGE = {
+  height: STAGE_HEIGHT,
+  fieldOfView: 40,
+  backgroundColor: BACKDROP,
+  cameraPosition: [0, 5, 5],
+  lookAt: [0, 0, 0],
+} as const;
 
 const readKey = ({ userData: { balance } }: THREE.Object3D) => (typeof balance === "number" ? balance : null);
 

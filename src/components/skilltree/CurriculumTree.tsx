@@ -39,7 +39,12 @@ interface ModeOptionProps {
 function ModeOption({ option, isActive, choose }: ModeOptionProps) {
   const handleChoose = () => choose(option);
   return (
-    <button type={BUTTON_TYPE} onClick={handleChoose} aria-pressed={isActive} className={curriculumTreeStyles.modeOption({ active: isActive })}>
+    <button
+      type={BUTTON_TYPE}
+      onClick={handleChoose}
+      aria-pressed={isActive}
+      className={curriculumTreeStyles.modeOption({ active: isActive })}
+    >
       {modeLabelOf(option)}
     </button>
   );
@@ -56,8 +61,7 @@ function TreeIntro() {
       </div>
       <p className={CLASS_NAMES.subtitle}>{view.subtitle}</p>
       <p className={CLASS_NAMES.source}>
-        {source.lead} {chapters} {source.chapters}, {sections} {source.sections},{" "}
-        {references} {source.references}.
+        {source.lead} {chapters} {source.chapters}, {sections} {source.sections}, {references} {source.references}.
       </p>
     </div>
   );

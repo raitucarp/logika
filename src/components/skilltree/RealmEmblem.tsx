@@ -35,7 +35,15 @@ function RealmBorder({ lane, laneIndex }: RealmProps) {
   const borderReach = Math.min(seat.radius, previousSeat.radius) - EMBLEM;
   const borderStart = polar(from, INNER_RADIUS - 90);
   const borderEnd = polar(from, borderReach);
-  return <line x1={borderStart.x} y1={borderStart.y} x2={borderEnd.x} y2={borderEnd.y} className={treeSceneStyles.divider()} />;
+  return (
+    <line
+      x1={borderStart.x}
+      y1={borderStart.y}
+      x2={borderEnd.x}
+      y2={borderEnd.y}
+      className={treeSceneStyles.divider()}
+    />
+  );
 }
 
 interface RealmPlaceProps {

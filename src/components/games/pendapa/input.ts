@@ -19,7 +19,15 @@ const handled = (action: GuardedAction) => () => {
 
 const targetOf = (node: THREE.Object3D): Target => {
   const { userData } = node;
-  return { token: userData.token, basket: userData.basket, station: userData.station, tile: userData.tile, slot: userData.slot, gong: userData.gong, grand: userData.grand };
+  return {
+    token: userData.token,
+    basket: userData.basket,
+    station: userData.station,
+    tile: userData.tile,
+    slot: userData.slot,
+    gong: userData.gong,
+    grand: userData.grand,
+  };
 };
 
 const isInNext = (pressedKey: string) => NEXT.includes(pressedKey);

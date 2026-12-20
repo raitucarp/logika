@@ -58,4 +58,5 @@ export function createState(specification: Specification): SessionState {
   return isAudit(specification) ? { ...base, ...proposalState(specification, 0) } : base;
 }
 
-export const relationNow = (specification: Specification, { placed, struck }: SessionState) => relationOf(specification, placed, struck);
+export const relationNow = (specification: Specification, { placed, struck }: SessionState) =>
+  relationOf(specification, placed, struck);

@@ -77,7 +77,11 @@ export function buildVortexScene(scene: THREE.Scene, root: THREE.Group, renderer
 
   const ringGeometry = new THREE.TorusGeometry(1.05, 0.075, 20, 72);
   const ringMaterial = new THREE.MeshStandardMaterial({
-    color: 0xe6be5c, emissive: GOLD, emissiveIntensity: 0.45, metalness: 0.8, roughness: 0.2,
+    color: 0xe6be5c,
+    emissive: GOLD,
+    emissiveIntensity: 0.45,
+    metalness: 0.8,
+    roughness: 0.2,
   });
   root.add(new THREE.Mesh(ringGeometry, ringMaterial));
   addMirrors(root);
@@ -87,7 +91,13 @@ export function buildVortexScene(scene: THREE.Scene, root: THREE.Group, renderer
 
   const orb = new THREE.Mesh(
     new THREE.SphereGeometry(0.28, 32, 24),
-    new THREE.MeshPhysicalMaterial({ color: 0xfff3d6, emissive: 0xf0b443, emissiveIntensity: 0.55, roughness: 0.15, clearcoat: 1 })
+    new THREE.MeshPhysicalMaterial({
+      color: 0xfff3d6,
+      emissive: 0xf0b443,
+      emissiveIntensity: 0.55,
+      roughness: 0.15,
+      clearcoat: 1,
+    })
   );
   const label = makeLabelSprite("R", "#1e293b", "#ffe9b0");
   label.position.set(0, 0.55, 0);

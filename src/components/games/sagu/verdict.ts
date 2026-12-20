@@ -18,14 +18,26 @@ export function undefinedWhy(labels: Labels, stations: Stations, makeOrder: Make
   const { chain, from } = makeOrder;
   const runResult = runRoute(stations, routeOf(chain), from);
   if (!runResult.jam) return "";
-  const variables = { st: nameOf(stations, runResult.jam), dom: domainText(labels, stations, runResult.jam), chain: chainText(stations, chain), x: itemText(labels, from) };
+  const variables = {
+    st: nameOf(stations, runResult.jam),
+    dom: domainText(labels, stations, runResult.jam),
+    chain: chainText(stations, chain),
+    x: itemText(labels, from),
+  };
   const isFirst = runResult.steps.length === 1;
-  return fill(isFirst ? labels.whyUndefinedFirst : labels.whyUndefined, { ...variables, v: itemText(labels, runResult.steps[runResult.steps.length - 1]?.from ?? from) });
+  return fill(isFirst ? labels.whyUndefinedFirst : labels.whyUndefined, {
+    ...variables,
+    v: itemText(labels, runResult.steps[runResult.steps.length - 1]?.from ?? from),
+  });
 }
 
 /** A jam explained: the batch's value is not in the station's daerah asal. */
 export function jamWhy(labels: Labels, stations: Stations, carried: Carried, isCurrentlyFirst: boolean) {
-  const variables = { st: nameOf(stations, carried.jam ?? ""), dom: domainText(labels, stations, carried.jam ?? ""), v: itemText(labels, carried.at) };
+  const variables = {
+    st: nameOf(stations, carried.jam ?? ""),
+    dom: domainText(labels, stations, carried.jam ?? ""),
+    v: itemText(labels, carried.at),
+  };
   return fill(isCurrentlyFirst ? labels.jamFirst : labels.jamWhy, variables);
 }
 

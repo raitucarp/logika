@@ -23,8 +23,14 @@ const ikat = (base: string, stripe: string) => {
   const set = createCeramicSurface(base, stripe);
   const { map, bumpMap, roughnessMap } = set;
   return new THREE.MeshPhysicalMaterial({
-    map, bumpMap, bumpScale: 0.03, roughnessMap, roughness: 0.75,
-    sheen: 0.6, sheenColor: new THREE.Color(stripe), side: THREE.DoubleSide,
+    map,
+    bumpMap,
+    bumpScale: 0.03,
+    roughnessMap,
+    roughness: 0.75,
+    sheen: 0.6,
+    sheenColor: new THREE.Color(stripe),
+    side: THREE.DoubleSide,
   });
 };
 

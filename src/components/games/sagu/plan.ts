@@ -52,7 +52,13 @@ export function panelSize(specification: Specification, stations: Stations, labe
   return { width, height: PANEL.pad + PANEL.tab + 3 * PANEL.row + PANEL.button + PANEL.pad };
 }
 
-export function makePlan(specification: Specification, stations: Stations, labels: Labels, measure: Measure, planChoice: PlanChoice) {
+export function makePlan(
+  specification: Specification,
+  stations: Stations,
+  labels: Labels,
+  measure: Measure,
+  planChoice: PlanChoice
+) {
   const { textScale, isTall, columns, sign, isBeside } = planChoice;
   const grid = stationGrid(specification, stations, labels, measure, textScale, columns, sign, isTall);
   const ends = walkwayEnds(specification, labels, measure, textScale, isTall, grid.x0, grid.x1);
@@ -60,7 +66,11 @@ export function makePlan(specification: Specification, stations: Stations, label
   const { width, height } = panelSize(specification, stations, labels, measure);
   const reach = (height + 0.3) * textScale;
   const panelAt = isBeside
-    ? { x: content.screenX1 + 0.45 + (width * textScale) / 2, y: 0, z: zFor(reach / 2, (content.screenY0 + content.screenY1) / 2) }
+    ? {
+        x: content.screenX1 + 0.45 + (width * textScale) / 2,
+        y: 0,
+        z: zFor(reach / 2, (content.screenY0 + content.screenY1) / 2),
+      }
     : { x: (content.screenX0 + content.screenX1) / 2, y: 0, z: zFor(reach, content.screenY0 - 0.2) };
   const box = boxOf([
     { screenX: content.screenX0, screenY: content.screenY0 },
@@ -69,7 +79,12 @@ export function makePlan(specification: Specification, stations: Stations, label
     { screenX: panelAt.x + (width * textScale) / 2, screenY: screenOf(0, reach, panelAt.z).screenY },
   ]);
   const back = min(map(grid.spots, "z")) ?? -1;
-  const scenery = { x0: box.screenX0 - 1.2, x1: box.screenX1 + 1.2, z0: back - 1.4, z1: Math.max(panelAt.z + 0.8, 1.8) };
+  const scenery = {
+    x0: box.screenX0 - 1.2,
+    x1: box.screenX1 + 1.2,
+    z0: back - 1.4,
+    z1: Math.max(panelAt.z + 0.8, 1.8),
+  };
   return { ...planChoice, ...grid, ...ends, pts: undefined, panel: { width, height }, panelAt, box, scenery };
 }
 

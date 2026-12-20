@@ -5,14 +5,23 @@ export const topicToolbar = {
   search: cva(
     "flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface px-4 shadow-sm transition-colors focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20 sm:max-w-md"
   ),
-  input: cva("min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-muted [&::-webkit-search-cancel-button]:hidden"),
-  clear: cva("rounded-full p-1 text-ink-muted transition-colors hover:bg-black/5 hover:text-ink-primary dark:hover:bg-white/10"),
+  input: cva(
+    "min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-muted [&::-webkit-search-cancel-button]:hidden"
+  ),
+  clear: cva(
+    "rounded-full p-1 text-ink-muted transition-colors hover:bg-black/5 hover:text-ink-primary dark:hover:bg-white/10"
+  ),
   count: cva("text-sm text-ink-muted"),
   // Width modes only matter where there is width to spare.
-  layouts: cva("ml-auto hidden items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-sm lg:inline-flex"),
+  layouts: cva(
+    "ml-auto hidden items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-sm lg:inline-flex"
+  ),
   layout: cva("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors", {
     variants: {
-      on: { true: "bg-secondary text-on-accent shadow-sm", false: "text-ink-secondary hover:bg-black/5 dark:hover:bg-white/5" },
+      on: {
+        true: "bg-secondary text-on-accent shadow-sm",
+        false: "text-ink-secondary hover:bg-black/5 dark:hover:bg-white/5",
+      },
     },
   }),
 };

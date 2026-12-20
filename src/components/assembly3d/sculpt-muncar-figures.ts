@@ -21,7 +21,8 @@ export function person(materials: MuncarMaterials, look: PersonLook) {
   group.add(place(new THREE.CapsuleGeometry(0.07, 0.18, 4, 10), shirt, 0, top + 0.11, 0));
   group.add(place(new THREE.SphereGeometry(0.06, 14, 10), skin, 0, top + 0.31, 0));
   const head = {
-    scarf: () => place(new THREE.SphereGeometry(0.071, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), scarf, 0, top + 0.31, -0.01),
+    scarf: () =>
+      place(new THREE.SphereGeometry(0.071, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), scarf, 0, top + 0.31, -0.01),
     peci: () => place(new THREE.CylinderGeometry(0.055, 0.06, 0.05, 14), dark, 0, top + 0.37, 0),
     cap: () => place(new THREE.CylinderGeometry(0.064, 0.068, 0.035, 14), steel, 0, top + 0.37, 0),
   }[lookHead]();

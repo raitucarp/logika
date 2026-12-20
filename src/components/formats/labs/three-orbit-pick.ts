@@ -25,7 +25,15 @@ interface OrbitPickOptions<Value> {
  * Drag-to-rotate plus click-to-pick for small lab stages. Rotation is written into
  * `state.rot` (applied by the frame callback); returns a cleanup that removes the listeners.
  */
-export function attachOrbitPick<Value>({ canvasElement, camera, targets, state, readKey, onHover, onPick }: OrbitPickOptions<Value>) {
+export function attachOrbitPick<Value>({
+  canvasElement,
+  camera,
+  targets,
+  state,
+  readKey,
+  onHover,
+  onPick,
+}: OrbitPickOptions<Value>) {
   canvasElement.style.touchAction = "none";
   canvasElement.style.cursor = "grab";
   const raycaster = new THREE.Raycaster();
@@ -33,7 +41,10 @@ export function attachOrbitPick<Value>({ canvasElement, camera, targets, state, 
 
   const pick = (event: PointerEvent): Value | null => {
     const bounds = canvasElement.getBoundingClientRect();
-    normalizedDevice.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
+    normalizedDevice.set(
+      ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
+      -((event.clientY - bounds.top) / bounds.height) * 2 + 1
+    );
     raycaster.setFromCamera(normalizedDevice, camera);
     const hit = raycaster.intersectObjects(targets, false)[0];
     return hit ? readKey(hit.object) : null;
@@ -41,11 +52,21 @@ export function attachOrbitPick<Value>({ canvasElement, camera, targets, state, 
 
   const release = (event: PointerEvent) => {
     state.drag.active = false;
-    try { canvasElement.releasePointerCapture(event.pointerId); } catch { /* pointer already released */ }
+    try {
+      canvasElement.releasePointerCapture(event.pointerId);
+    } catch {
+      /* pointer already released */
+    }
   };
 
   const onDown = (event: PointerEvent) => {
-    state.drag = { active: true, downX: event.clientX, downY: event.clientY, lastX: event.clientX, lastY: event.clientY };
+    state.drag = {
+      active: true,
+      downX: event.clientX,
+      downY: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+    };
     canvasElement.setPointerCapture(event.pointerId);
   };
   const onMove = (event: PointerEvent) => {
@@ -72,5 +93,10 @@ export function attachOrbitPick<Value>({ canvasElement, camera, targets, state, 
     canvasElement.style.cursor = "grab";
   };
 
-  return listenToPointer(canvasElement, { pointerdown: onDown, pointermove: onMove, pointerup: onUp, pointercancel: onCancel });
+  return listenToPointer(canvasElement, {
+    pointerdown: onDown,
+    pointermove: onMove,
+    pointerup: onUp,
+    pointercancel: onCancel,
+  });
 }

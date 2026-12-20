@@ -86,7 +86,16 @@ export function Panel({ which }: PanelProps) {
 }
 
 const OVERLAP = {
-  area: { x: X + CORNER_WIDTH, y: Y + CORNER_WIDTH, width: OVERLAP_WIDTH, height: OVERLAP_WIDTH, fill: INK.gold, fillOpacity: "0.55", stroke: INK.soft, strokeWidth: "1.2" },
+  area: {
+    x: X + CORNER_WIDTH,
+    y: Y + CORNER_WIDTH,
+    width: OVERLAP_WIDTH,
+    height: OVERLAP_WIDTH,
+    fill: INK.gold,
+    fillOpacity: "0.55",
+    stroke: INK.soft,
+    strokeWidth: "1.2",
+  },
   sideLabel: { x: X + FLOOR_WIDTH / 2, y: Y + FLOOR_WIDTH / 2 + 1.5, content: String(OVERLAP_WIDTH / BOARD_WIDTH) },
 } as const;
 

@@ -23,7 +23,11 @@ export interface ScreenBox {
 
 /** World point at height `y` shown at a screen offset (with `y = 0` also the world shift for a screen shift). */
 export const fromScreen = (screenX: number, screenY: number, y: number) =>
-  new THREE.Vector3((SQUARE_ROOT_OF_TWO * screenX + 2 * y - SQUARE_ROOT_OF_SIX * screenY) / 2, y, (2 * y - SQUARE_ROOT_OF_SIX * screenY - SQUARE_ROOT_OF_TWO * screenX) / 2);
+  new THREE.Vector3(
+    (SQUARE_ROOT_OF_TWO * screenX + 2 * y - SQUARE_ROOT_OF_SIX * screenY) / 2,
+    y,
+    (2 * y - SQUARE_ROOT_OF_SIX * screenY - SQUARE_ROOT_OF_TWO * screenX) / 2
+  );
 
 export const boxOf = (points: ScreenPoint[]): ScreenBox => ({
   screenX0: min(map(points, "screenX")) ?? -5,

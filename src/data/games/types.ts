@@ -24,8 +24,43 @@ export interface GameDefinition<Specification = unknown, Labels = Record<string,
   /** Section slug this game belongs to (e.g. `ekstensionalitas`). */
   readonly sectionSlug: string;
   /** Module key in the game registry. */
-  readonly engine: "dermaga" | "candi" | "benteng" | "subak" | "cermin" | "jala" | "pasar" | "tikar" | "pendapa"
-    | "rempah" | "undak" | "kerabat" | "tenun" | "beringin" | "saman" | "kincir" | "canting" | "lontara" | "suar" | "sagu" | "laci" | "garam" | "betang" | "kolintang" | "jalur" | "karbit" | "palang" | "korakora" | "begibung" | "teh" | "tongkonan" | "muncar" | "sandeq" | "musi" | "sasando" | "limboto";
+  readonly engine:
+    | "dermaga"
+    | "candi"
+    | "benteng"
+    | "subak"
+    | "cermin"
+    | "jala"
+    | "pasar"
+    | "tikar"
+    | "pendapa"
+    | "rempah"
+    | "undak"
+    | "kerabat"
+    | "tenun"
+    | "beringin"
+    | "saman"
+    | "kincir"
+    | "canting"
+    | "lontara"
+    | "suar"
+    | "sagu"
+    | "laci"
+    | "garam"
+    | "betang"
+    | "kolintang"
+    | "jalur"
+    | "karbit"
+    | "palang"
+    | "korakora"
+    | "begibung"
+    | "teh"
+    | "tongkonan"
+    | "muncar"
+    | "sandeq"
+    | "musi"
+    | "sasando"
+    | "limboto";
   readonly title: string;
   readonly subtitle: string;
   /** Genre label shown to players, e.g. "Teka-teki Sortir Waktu Nyata". */

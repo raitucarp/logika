@@ -29,7 +29,13 @@ export const fillLabel = (template = "", slots: Record<string, string | number>)
 /** √2 cut off after n decimals, written with a decimal comma: 1, 1,4, 1,41, … */
 export const decimalText = (decimalCount: number) => showRational(decimalsOf(decimalCount), ",");
 
-const TAG_TAG_TEXT = { dominantBaseline: "middle", fontWeight: "bold", stroke: HUE.night, strokeWidth: 4, paintOrder: "stroke" } as const;
+const TAG_TAG_TEXT = {
+  dominantBaseline: "middle",
+  fontWeight: "bold",
+  stroke: HUE.night,
+  strokeWidth: 4,
+  paintOrder: "stroke",
+} as const;
 
 interface TagProps {
   readonly x: number;

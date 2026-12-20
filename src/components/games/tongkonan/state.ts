@@ -106,9 +106,15 @@ export function hudItems(specification: Specification, state: SessionState, labe
     { label: hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
     { label: hudTrust, value: `${state.trust}/${specification.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
     { label: hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
-    hasRuler ? { label: hudCuts, value: `${state.cuts}/${state.par}`, tone: state.cuts > state.par ? "warn" : "default" } : null,
+    hasRuler
+      ? { label: hudCuts, value: `${state.cuts}/${state.par}`, tone: state.cuts > state.par ? "warn" : "default" }
+      : null,
     step.kind === "descend" ? { label: hudDescent, value: `${state.descents}/${state.need}` } : null,
-    step.kind === "parity" ? { label: hudClaim, value: `${Math.min(state.claimIndex + 1, step.claims.length)}/${step.claims.length}` } : null,
-    step.kind === "least" && step.set.kind === "root2" ? { label: hudRound, value: `${state.rounds}/${step.rounds}` } : null,
+    step.kind === "parity"
+      ? { label: hudClaim, value: `${Math.min(state.claimIndex + 1, step.claims.length)}/${step.claims.length}` }
+      : null,
+    step.kind === "least" && step.set.kind === "root2"
+      ? { label: hudRound, value: `${state.rounds}/${step.rounds}` }
+      : null,
   ] satisfies (HudItem | null)[]);
 }

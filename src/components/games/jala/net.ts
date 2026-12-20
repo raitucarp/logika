@@ -15,7 +15,10 @@ const netMaterial = (color: string, opacity = 0.85) =>
 export async function castNet(stage: IsometricStage, tween: Tweener, from: THREE.Vector3, to: THREE.Vector3) {
   const { palette, root } = stage;
   const group = new THREE.Group();
-  const line = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 4), new THREE.MeshBasicMaterial({ color: palette.ink }));
+  const line = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.012, 0.012, 1, 4),
+    new THREE.MeshBasicMaterial({ color: palette.ink })
+  );
   const bag = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.4, 12, 2, true), netMaterial(palette.paper));
   group.add(line, bag);
   root.add(group);
@@ -49,7 +52,9 @@ export async function sweepNet(stage: IsometricStage, tween: Tweener, layout: La
   const { palette, root } = stage;
   const isDeep = layers > 1;
   const length = isDeep ? gap * (layers - 1) + 0.5 : columns - 0.4 - postX;
-  const geometry = isDeep ? new THREE.BoxGeometry(0.5, length, 0.04, 2, 8, 1) : new THREE.BoxGeometry(length, 0.04, 0.5, 10, 1, 2);
+  const geometry = isDeep
+    ? new THREE.BoxGeometry(0.5, length, 0.04, 2, 8, 1)
+    : new THREE.BoxGeometry(length, 0.04, 0.5, 10, 1, 2);
   geometry.translate(isDeep ? 0 : length / 2, isDeep ? -length / 2 : 0, 0);
   const net = new THREE.Mesh(geometry, netMaterial(palette.gold, 0.9));
   net.position.set(isDeep ? cell[1] : postX, isDeep ? 0.25 : 0.06, cell[0]);

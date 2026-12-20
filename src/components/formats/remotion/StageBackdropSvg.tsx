@@ -1,6 +1,12 @@
 import React from "react";
 
-const BACKDROP_STYLE: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" };
+const BACKDROP_STYLE: React.CSSProperties = {
+  position: "absolute",
+  inset: 0,
+  width: "100%",
+  height: "100%",
+  pointerEvents: "none",
+};
 const BACKDROP_VIEW = "0 0 960 540";
 
 const GRID = {

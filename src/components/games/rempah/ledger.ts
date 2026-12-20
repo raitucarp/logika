@@ -77,4 +77,5 @@ export const startTicks = ({ write }: Specification) => {
   const createStartTick = (pair: Pair) => hasPair(write?.draft ?? [], pair);
   return map(write?.cards ?? [], createStartTick);
 };
-export const startVertices = ({ harbours, write }: Specification) => difference(map(harbours, "id"), write?.missing ?? []);
+export const startVertices = ({ harbours, write }: Specification) =>
+  difference(map(harbours, "id"), write?.missing ?? []);

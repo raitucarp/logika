@@ -15,7 +15,12 @@ interface PowerSet3DLatticeProps {
   readonly onSelectMask?: (mask: number) => void;
 }
 
-const POWER_SET_3D_LATTICE_STAGE = { height: 320, fieldOfView: 42, backgroundColor: "#131c29", cameraPosition: [0, 1.8, 7.2] } as const;
+const POWER_SET_3D_LATTICE_STAGE = {
+  height: 320,
+  fieldOfView: 42,
+  backgroundColor: "#131c29",
+  cameraPosition: [0, 1.8, 7.2],
+} as const;
 
 export function PowerSet3DLattice({ activeMask, onSelectMask, hint, inspectPrefix }: PowerSet3DLatticeProps) {
   const rotationRef = useRef({ x: 0, y: 0 });

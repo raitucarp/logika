@@ -16,7 +16,14 @@ export interface SandeqMaterials extends BadgeMaterials, SandeqHullMaterials {
 }
 
 const standard = (color: number, roughness = 0.7) => new THREE.MeshStandardMaterial({ color, roughness });
-const cloth = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, side: THREE.DoubleSide, emissive: color, emissiveIntensity: 0.15 });
+const cloth = (color: number) =>
+  new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.8,
+    side: THREE.DoubleSide,
+    emissive: color,
+    emissiveIntensity: 0.15,
+  });
 
 export function createSandeqMaterials(surface: SharedSurfacePack): SandeqMaterials {
   const badge = createBadgeMaterials(surface);

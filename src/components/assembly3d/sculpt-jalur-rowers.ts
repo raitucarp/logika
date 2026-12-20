@@ -88,4 +88,3 @@ export function makeClanRowers(materials: JalurMaterials, seats: number[], ancho
   forEach(seats, seatClanRower);
   return group;
 }
-

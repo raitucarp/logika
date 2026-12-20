@@ -31,7 +31,15 @@ export function Label({ x, y, content, color = INK.soft, anchor = "middle" }: La
 const POST = {
   plate: { x: X - 5, anchor: "end" },
   waterline: { d: `M4 ${Y(0)} H116`, stroke: INK.secondary, strokeWidth: "0.6", strokeDasharray: "2 1.5" },
-  post: { x: X - 2.5, y: Y(2.5) - 2, width: 5, height: Y(-1) - Y(2.5) + 6, fill: "none", stroke: INK.soft, strokeWidth: "0.9" },
+  post: {
+    x: X - 2.5,
+    y: Y(2.5) - 2,
+    width: 5,
+    height: Y(-1) - Y(2.5) + 6,
+    fill: "none",
+    stroke: INK.soft,
+    strokeWidth: "0.9",
+  },
 } as const;
 
 const renderGaugeTick = (index: number) => {

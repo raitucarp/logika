@@ -22,7 +22,12 @@ export function createActions(labels: Labels, state: SessionState, flow: Flow, s
   const write = (y: string, x: string) => {
     const round = information();
     if (state.dictionary[y] === x) return deselect();
-    Object.assign(state, { dictionary: { ...state.dictionary, [y]: x }, entries: state.entries + 1, selected: null, flash: null });
+    Object.assign(state, {
+      dictionary: { ...state.dictionary, [y]: x },
+      entries: state.entries + 1,
+      selected: null,
+      flash: null,
+    });
     floatAt(fill(labels.floatEntry, { spell: round.name(y), sign: round.name(x) }), scene.cardPosition(y));
     synchronize();
   };

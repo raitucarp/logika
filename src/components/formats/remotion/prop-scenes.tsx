@@ -38,7 +38,13 @@ export function BackAndForthScene({ frame, labels }: ActionProps) {
   const refusedCrossProgress = grow(frame, 56, 64);
   return (
     <svg viewBox={VIEW} style={FULL_SIZE}>
-      <MiniGraph {...BACK_AND_FORTH_SCENE.symmetricMap} ids={ids} {...symmetricMap} title={labels.symmetricTitle} stamp={labels.symmetricStamp} />
+      <MiniGraph
+        {...BACK_AND_FORTH_SCENE.symmetricMap}
+        ids={ids}
+        {...symmetricMap}
+        title={labels.symmetricTitle}
+        stamp={labels.symmetricStamp}
+      />
       <MiniGraph
         {...BACK_AND_FORTH_SCENE.antisymmetricMap}
         ids={ids}

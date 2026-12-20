@@ -2,7 +2,16 @@ import * as THREE from "three";
 import { filter, flatMap, forEach, map, range } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
 import { RUNNING_KAMPUNG, nobodysList } from "@/components/formats/labs/count-math";
-import { COUNT, EAVE, HOUSE_WIDTH, HOUSE_Z, LANE_Z, ROOF_TOP, houseX, type PalangMaterials } from "./sculpt-palang-materials";
+import {
+  COUNT,
+  EAVE,
+  HOUSE_WIDTH,
+  HOUSE_Z,
+  LANE_Z,
+  ROOF_TOP,
+  houseX,
+  type PalangMaterials,
+} from "./sculpt-palang-materials";
 
 interface StretchRoofRibbonInput {
   x: number;

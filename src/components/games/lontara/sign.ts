@@ -22,7 +22,9 @@ export function makeSign(id: string, name: string, glyph: string | undefined, in
   const band = makeBlock(0.7, 0.06, 0.48, { color: ink, halftone: 0.2 }, 0.02);
   band.position.y = STAND - 0.1;
   const tile = makeGlyphTile(glyph, name, GLYPH, { paper, ink: palette.ink, frame: ink });
-  const tag = hasGlyph(glyph) ? label(name, { color: palette.ink, background: paper, border: ink, size: SIZE.name }) : null;
+  const tag = hasGlyph(glyph)
+    ? label(name, { color: palette.ink, background: paper, border: ink, size: SIZE.name })
+    : null;
   body.add(stand, band, tile);
   const ring = makeMarker(gold, 0.55);
   ring.position.y = 0.03;

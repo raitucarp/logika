@@ -7,7 +7,6 @@ import { fill } from "./text-fill";
 
 /** Turns punden state into in-world Unicode text and teaching messages. */
 
-
 /** Why `lo` must stand lower than `hi`: the slip, the card, the meaning of the relation, or a chain. */
 function belowText(information: RoundInformation, labels: Labels, low: string, high: string) {
   const { label, glyph, specification, order } = information;

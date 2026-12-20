@@ -31,7 +31,20 @@ interface ChipProps {
 
 /** A rounded token centred on (x, y); its text goes through the inline math renderer. */
 export function Chip({ text, x, y, color, opacity = 1, fill = "rgba(15,23,42,0.85)", size = 22 }: ChipProps) {
-  const chipStyle: React.CSSProperties = { position: "absolute", left: x, top: y, transform: "translate(-50%, -50%)", opacity, padding: "8px 16px", borderRadius: 14, border: `2px solid ${color}`, background: fill, fontSize: size, fontWeight: 700, whiteSpace: "nowrap" };
+  const chipStyle: React.CSSProperties = {
+    position: "absolute",
+    left: x,
+    top: y,
+    transform: "translate(-50%, -50%)",
+    opacity,
+    padding: "8px 16px",
+    borderRadius: 14,
+    border: `2px solid ${color}`,
+    background: fill,
+    fontSize: size,
+    fontWeight: 700,
+    whiteSpace: "nowrap",
+  };
   return (
     <div style={chipStyle}>
       <RichMathText text={text} />

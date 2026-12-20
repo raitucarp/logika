@@ -30,8 +30,8 @@ const CLASS_NAMES = {
 /** What the site is and who makes it. */
 const HeroLead = () => (
   <p className={CLASS_NAMES.lead}>
-    <strong>{brandName}</strong> (<code>{SITE_HOST}</code>) {hero.leadPrefix}{" "}
-    <strong>{creator.name}</strong> (<strong className={CLASS_NAMES.handle}>{creator.handle}</strong>), {hero.leadSuffix}
+    <strong>{brandName}</strong> (<code>{SITE_HOST}</code>) {hero.leadPrefix} <strong>{creator.name}</strong> (
+    <strong className={CLASS_NAMES.handle}>{creator.handle}</strong>), {hero.leadSuffix}
   </p>
 );
 
@@ -72,13 +72,9 @@ const ExternalLink = ({ href, label }: ExternalLinkProps) => (
 /** Which textbook the site is built from, where its source lives, and its licence. */
 const CreditText = () => (
   <p className={text()}>
-    {sourceCredit.bodyPrefix}{" "}
-    <ExternalLink href={sourceCredit.openLogicUrl} label={sourceCredit.openLogicLabel} />{" "}
-    (
-    <ExternalLink href={sourceCredit.repoUrl} label={sourceCredit.repoLabel} />
-    ) {sourceCredit.licensePrefix}{" "}
-    <ExternalLink href={sourceCredit.licenseUrl} label={sourceCredit.licenseLabel} />
-    .
+    {sourceCredit.bodyPrefix} <ExternalLink href={sourceCredit.openLogicUrl} label={sourceCredit.openLogicLabel} /> (
+    <ExternalLink href={sourceCredit.repoUrl} label={sourceCredit.repoLabel} />) {sourceCredit.licensePrefix}{" "}
+    <ExternalLink href={sourceCredit.licenseUrl} label={sourceCredit.licenseLabel} />.
   </p>
 );
 

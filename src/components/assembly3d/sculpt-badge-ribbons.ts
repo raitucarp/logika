@@ -19,7 +19,12 @@ export function ribbonAlong(curve: THREE.Curve<THREE.Vector3>, material: THREE.M
 export function arcRibbon(from: THREE.Vector3, to: THREE.Vector3, material: THREE.Material, lift = 0.42, lean = 0.1) {
   const direction = to.clone().sub(from);
   const side = new THREE.Vector3().crossVectors(UP, direction).normalize().multiplyScalar(-lean);
-  const mid = from.clone().add(to).multiplyScalar(0.5).add(side).add(new THREE.Vector3(0, lift, 0));
+  const mid = from
+    .clone()
+    .add(to)
+    .multiplyScalar(0.5)
+    .add(side)
+    .add(new THREE.Vector3(0, lift, 0));
   return ribbonAlong(new THREE.QuadraticBezierCurve3(from, mid, to), material);
 }
 
@@ -28,7 +33,20 @@ export function loopRibbon(top: THREE.Vector3, out: THREE.Vector3, material: THR
   const outward = out.clone().normalize();
   const sideways = new THREE.Vector3().crossVectors(UP, outward);
   const at = ([first, rise, second]: number[]) =>
-    top.clone().add(outward.clone().multiplyScalar(first * size)).add(new THREE.Vector3(0, rise * size, 0)).add(sideways.clone().multiplyScalar(second * size));
-  const points = map([[0.05, 0.05, -0.3], [0.45, 1.3, -0.5], [1.4, 1.35, 0], [1.25, 0.4, 0.45], [0.35, -0.1, 0.3]], at);
+    top
+      .clone()
+      .add(outward.clone().multiplyScalar(first * size))
+      .add(new THREE.Vector3(0, rise * size, 0))
+      .add(sideways.clone().multiplyScalar(second * size));
+  const points = map(
+    [
+      [0.05, 0.05, -0.3],
+      [0.45, 1.3, -0.5],
+      [1.4, 1.35, 0],
+      [1.25, 0.4, 0.45],
+      [0.35, -0.1, 0.3],
+    ],
+    at
+  );
   return ribbonAlong(new THREE.CatmullRomCurve3(points), material);
 }

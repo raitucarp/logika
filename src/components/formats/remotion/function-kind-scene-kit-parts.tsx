@@ -86,5 +86,13 @@ export function GrowingArrow({ uniqueIdentifier, startX, endX, startY, endY, pro
     d: `M${startX + DOT_RADIUS + 2} ${startY} C${startX + 70} ${startY} ${endX - 70} ${endY} ${endX - DOT_RADIUS - 6} ${endY}`,
     strokeDashoffset: 1 - progress,
   };
-  return <path {...arrowLine} {...GROWING_ARROW_ARROW_LINE} stroke={TONE_HEX[tone]} strokeWidth={arrowWidth} markerEnd={arrowHead} />;
+  return (
+    <path
+      {...arrowLine}
+      {...GROWING_ARROW_ARROW_LINE}
+      stroke={TONE_HEX[tone]}
+      strokeWidth={arrowWidth}
+      markerEnd={arrowHead}
+    />
+  );
 }

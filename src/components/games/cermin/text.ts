@@ -21,7 +21,8 @@ export const fill = (template: string, variables: Record<string, string | number
   return template.replace(/\{(\w+)\}/g, fillPlaceholder);
 };
 
-export const nameOf = (specification: Specification, id: string) => cabinetById(specification, id)?.name ?? itemById(specification, id)?.name ?? id;
+export const nameOf = (specification: Specification, id: string) =>
+  cabinetById(specification, id)?.name ?? itemById(specification, id)?.name ?? id;
 
 export const texOf = (specification: Specification, id: string) => {
   const cab = cabinetById(specification, id);

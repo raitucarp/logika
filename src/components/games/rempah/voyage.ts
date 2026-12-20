@@ -65,10 +65,12 @@ export function arrive(specification: Specification, voyage: Voyage): Arrival {
   };
 }
 
-export const startVoyage = (specification: Specification): Arrival => arrive(specification, { at: specification.start, day: 0, water: specification.water, cargo: [], done: [] });
+export const startVoyage = (specification: Specification): Arrival =>
+  arrive(specification, { at: specification.start, day: 0, water: specification.water, cargo: [], done: [] });
 
 /** One day along the lane ⟨v.at, to⟩ (a circuit when to = v.at), then arrival. */
-export const sail = (specification: Specification, voyage: Voyage, to: string): Arrival => arrive(specification, { ...voyage, at: to, day: voyage.day + 1, water: voyage.water - 1 });
+export const sail = (specification: Specification, voyage: Voyage, to: string): Arrival =>
+  arrive(specification, { ...voyage, at: to, day: voyage.day + 1, water: voyage.water - 1 });
 
 /**
  * The route that still fulfils order `i` from the ship's harbour (fetching
@@ -86,7 +88,12 @@ export function routeFor(specification: Specification, voyage: Voyage, index: nu
   return first && second ? [...first, ...second.slice(1)] : null;
 }
 
-export type Status = { readonly kind: "play" } | { readonly kind: "won" } | { readonly kind: "late" } | { readonly kind: "dry" } | { readonly kind: "stuck"; readonly order: number };
+export type Status =
+  | { readonly kind: "play" }
+  | { readonly kind: "won" }
+  | { readonly kind: "late" }
+  | { readonly kind: "dry" }
+  | { readonly kind: "stuck"; readonly order: number };
 
 const whenWon = (): Status => ({ kind: "won" });
 const whenLate = (): Status => ({ kind: "late" });

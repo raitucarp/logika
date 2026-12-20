@@ -10,28 +10,34 @@ export const functionGraph = {
   grid: cva("grid gap-1"),
   corner: cva("flex items-center justify-center text-xs font-semibold text-ink-muted"),
   axisCaption: cva("text-center text-xs font-semibold uppercase tracking-wider text-ink-muted"),
-  columnHead: cva("flex min-h-9 flex-col items-center justify-center rounded-lg px-1 py-1 font-mono-code text-xs font-bold transition-all", {
-    variants: {
-      tone: {
-        plain: "bg-secondary text-on-accent",
-        ok: "bg-secondary text-on-accent ring-2 ring-secondary/40",
-        bad: "bg-primary text-on-accent ring-2 ring-primary/40",
-        chosen: "bg-gold text-slate-950 ring-2 ring-gold/50",
-        out: "border border-dashed border-line bg-surface text-ink-muted",
+  columnHead: cva(
+    "flex min-h-9 flex-col items-center justify-center rounded-lg px-1 py-1 font-mono-code text-xs font-bold transition-all",
+    {
+      variants: {
+        tone: {
+          plain: "bg-secondary text-on-accent",
+          ok: "bg-secondary text-on-accent ring-2 ring-secondary/40",
+          bad: "bg-primary text-on-accent ring-2 ring-primary/40",
+          chosen: "bg-gold text-slate-950 ring-2 ring-gold/50",
+          out: "border border-dashed border-line bg-surface text-ink-muted",
+        },
+        clickable: { true: "cursor-pointer", false: "" },
       },
-      clickable: { true: "cursor-pointer", false: "" },
-    },
-    defaultVariants: { tone: "plain", clickable: false },
-  }),
-  rowHead: cva("flex min-h-9 items-center justify-center rounded-lg px-2 font-mono-code text-xs font-bold transition-all", {
-    variants: {
-      tone: {
-        plain: "bg-[#7a4a2a] text-white",
-        hit: "bg-gold text-slate-950 ring-2 ring-gold/50",
+      defaultVariants: { tone: "plain", clickable: false },
+    }
+  ),
+  rowHead: cva(
+    "flex min-h-9 items-center justify-center rounded-lg px-2 font-mono-code text-xs font-bold transition-all",
+    {
+      variants: {
+        tone: {
+          plain: "bg-[#7a4a2a] text-white",
+          hit: "bg-gold text-slate-950 ring-2 ring-gold/50",
+        },
       },
-    },
-    defaultVariants: { tone: "plain" },
-  }),
+      defaultVariants: { tone: "plain" },
+    }
+  ),
   cell: cva("relative flex min-h-9 items-center justify-center rounded-md border transition-all duration-300", {
     variants: {
       column: {
@@ -70,7 +76,10 @@ export const functionGraph = {
   }),
   verdict: cva("rounded-2xl border p-3 text-sm font-semibold leading-relaxed", {
     variants: {
-      ok: { true: "border-secondary text-ink surface-tint-secondary/12", false: "border-primary text-ink surface-tint-primary/10" },
+      ok: {
+        true: "border-secondary text-ink surface-tint-secondary/12",
+        false: "border-primary text-ink surface-tint-primary/10",
+      },
     },
     defaultVariants: { ok: true },
   }),

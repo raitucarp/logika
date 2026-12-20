@@ -22,5 +22,7 @@ export const treeScene = {
   emblem: cva("opacity-95"),
   emblemRing: cva("fill-none stroke-gold stroke-[5]"),
   emblemOuter: cva("fill-none stroke-gold stroke-1 opacity-60 [stroke-dasharray:3_5]"),
-  realmName: cva("fill-gold font-display text-[19px] font-bold uppercase tracking-[0.12em] [paint-order:stroke] stroke-canvas stroke-[5]"),
+  realmName: cva(
+    "fill-gold font-display text-[19px] font-bold uppercase tracking-[0.12em] [paint-order:stroke] stroke-canvas stroke-[5]"
+  ),
 };

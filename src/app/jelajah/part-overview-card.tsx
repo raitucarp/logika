@@ -10,7 +10,15 @@ import { joinClassNames } from "@/lib/class-names";
 import { explore as exploreStyles } from "./page.styles";
 import type { SectionNode } from "@/data/catalog/types";
 
-const { imageAltPrefix, stagePrefix, liveLabel, soonLabel, chapterUnit, sectionUnit, openPartCta: openPartLabel } = pagesCopy.jelajah;
+const {
+  imageAltPrefix,
+  stagePrefix,
+  liveLabel,
+  soonLabel,
+  chapterUnit,
+  sectionUnit,
+  openPartCta: openPartLabel,
+} = pagesCopy.jelajah;
 const CLASS_NAMES = {
   copy: "space-y-3",
   cover: coverImage({ height: "sm", rounded: "2xl", className: "mb-2" }),

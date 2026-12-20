@@ -55,7 +55,11 @@ interface StepControlsProps {
 
 /** Play the walk, take one step, or start again. */
 function StepControls({ play, configuration, stepOnce, restartSteps }: StepControlsProps) {
-  const playIcon = play.isRunning ? <Pause className={LAB_LOOKS.leadingIcon} /> : <Play className={LAB_LOOKS.leadingIcon} />;
+  const playIcon = play.isRunning ? (
+    <Pause className={LAB_LOOKS.leadingIcon} />
+  ) : (
+    <Play className={LAB_LOOKS.leadingIcon} />
+  );
   const playLabel = play.isRunning ? configuration.pauseLabel : configuration.playLabel;
   const playButtonClassName = lab.toggle({ active: play.isRunning, outlined: true });
   return (
@@ -64,7 +68,12 @@ function StepControls({ play, configuration, stepOnce, restartSteps }: StepContr
         {playIcon}
         {playLabel}
       </button>
-      <LabAction icon={StepForward} label={configuration.stepLabel} onClick={stepOnce} disabled={play.steps >= configuration.maxSteps} />
+      <LabAction
+        icon={StepForward}
+        label={configuration.stepLabel}
+        onClick={stepOnce}
+        disabled={play.steps >= configuration.maxSteps}
+      />
       <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={restartSteps} />
       <span className={LAB_BADGES.selection}>{fillSlots(configuration.stepsTemplate, { k: play.steps })}</span>
     </div>

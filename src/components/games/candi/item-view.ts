@@ -63,7 +63,13 @@ export function makeItemMesh(key: ItemKey, palette: GamePalette): THREE.Object3D
 }
 
 /** In-world label; `look` tells the portrait layout how to size and place it. */
-export function labelSprite(text: string, palette: GamePalette, border = palette.inkSoft, size = 0.24, look: LookKind = "floor") {
+export function labelSprite(
+  text: string,
+  palette: GamePalette,
+  border = palette.inkSoft,
+  size = 0.24,
+  look: LookKind = "floor"
+) {
   const { paper, ink } = palette;
   const sprite = makeTextSprite(text, { background: paper, border, color: ink, size });
   sprite.userData.look = look;
@@ -81,7 +87,10 @@ export function makeFloorItem(key: ItemKey, labels: CandiLabels, palette: GamePa
   label.position.y = isPouch(key) ? 0.78 : 0.66;
   group.add(label);
   if (isDropped) {
-    const material = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.025, 18), makeRisoMaterial({ color: MATERIAL, halftone: 0.6 }));
+    const material = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.34, 0.34, 0.025, 18),
+      makeRisoMaterial({ color: MATERIAL, halftone: 0.6 })
+    );
     material.position.y = 0.012;
     material.receiveShadow = true;
     group.add(material);

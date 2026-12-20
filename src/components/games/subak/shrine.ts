@@ -1,5 +1,13 @@
 import * as THREE from "three";
-import { makeBeamMaterial, makeBlock, makeRisoMaterial, makeTextSprite, makeWaterMaterial, pickable, shadowed } from "../engine";
+import {
+  makeBeamMaterial,
+  makeBlock,
+  makeRisoMaterial,
+  makeTextSprite,
+  makeWaterMaterial,
+  pickable,
+  shadowed,
+} from "../engine";
 import type { GamePalette } from "../engine";
 import type { SourceSpecification } from "./types";
 import type { SpringStyle } from "./water";
@@ -25,7 +33,9 @@ export function makeShrine(source: SourceSpecification, style: SpringStyle, pale
   const pool = new THREE.Mesh(new THREE.CircleGeometry(0.2, 24), makeWaterMaterial(style.color, water, 1));
   pool.rotation.x = -Math.PI / 2;
   pool.position.y = 0.24;
-  const spout = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 0.3, 8), makeRisoMaterial({ color: style.color })));
+  const spout = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 0.3, 8), makeRisoMaterial({ color: style.color }))
+  );
   spout.position.y = 0.3;
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 1.6, 16, 1, true), makeBeamMaterial(style.color));
   beam.position.y = 1.05;
@@ -58,7 +68,9 @@ export function makeFlowButton(label: string, palette: GamePalette) {
   const { inkSoft, clay, soga, paper, nila, ink } = palette;
   const group = pickable(new THREE.Group(), { action: "flow" });
   const base = makeBlock(0.8, 0.2, 0.8, { color: inkSoft, halftone: 0.4 }, 0.15);
-  const post = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.8, 10), makeRisoMaterial({ color: clay })));
+  const post = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.8, 10), makeRisoMaterial({ color: clay }))
+  );
   post.position.y = 0.6;
   const cap = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.22, 4), makeRisoMaterial({ color: soga })));
   cap.position.y = 1.1;

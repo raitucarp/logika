@@ -1,8 +1,18 @@
 /** Game-wide wording keys of "Saf Penari Saman" (values live in the game JSON `labels`). */
 
-type PerContract<Prefix extends string> = Record<`${Prefix}Surjektif` | `${Prefix}Injektif` | `${Prefix}Bijektif`, string>;
+type PerContract<Prefix extends string> = Record<
+  `${Prefix}Surjektif` | `${Prefix}Injektif` | `${Prefix}Bijektif`,
+  string
+>;
 
-export interface Labels extends PerContract<"title">, PerContract<"rule">, PerContract<"explain">, PerContract<"ok">, PerContract<"how">, PerContract<"why"> {
+export interface Labels
+  extends
+    PerContract<"title">,
+    PerContract<"rule">,
+    PerContract<"explain">,
+    PerContract<"ok">,
+    PerContract<"how">,
+    PerContract<"why"> {
   readonly hudRound: string;
   readonly hudSpirit: string;
   readonly hudMoves: string;

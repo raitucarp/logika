@@ -1,7 +1,16 @@
 import * as THREE from "three";
 import { forEach, range } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
-import { GUESTS, GUEST_RADIUS, PLATE_RADIUS, bowlSpot, card, guestAngle, polar, type BegibungMaterials } from "./sculpt-begibung-materials";
+import {
+  GUESTS,
+  GUEST_RADIUS,
+  PLATE_RADIUS,
+  bowlSpot,
+  card,
+  guestAngle,
+  polar,
+  type BegibungMaterials,
+} from "./sculpt-begibung-materials";
 
 /** A thin glowing cord lying just above the mat from a to b (the cords of f and g). */
 export function cord(start: THREE.Vector3, end: THREE.Vector3, material: THREE.Material, inset = 0.08) {

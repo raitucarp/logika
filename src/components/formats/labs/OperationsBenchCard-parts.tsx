@@ -26,7 +26,15 @@ interface RelationGraphProps {
 }
 
 /** The relation being drawn, as arrows and as a set. */
-export function RelationGraph({ copy, names, firstRelation, secondRelation, members, active, draw }: RelationGraphProps) {
+export function RelationGraph({
+  copy,
+  names,
+  firstRelation,
+  secondRelation,
+  members,
+  active,
+  draw,
+}: RelationGraphProps) {
   const selectedName = find(members, { id: active.selected ?? "" })?.name;
   const graphHint = selectedName ? `${copy.selectedPrefix} ${selectedName}${copy.selectedSuffix}` : copy.pickHint;
   const firstTex = `${names.first} = ${pairsTex(firstRelation.relation)}`;

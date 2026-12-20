@@ -14,7 +14,10 @@ interface WhenDaftarGridInput {
  */
 
 /** Kak Ros' board: one record row, a sent pattern above the record, or a list with its diagonal. */
-export type Grid = { readonly mode: "satu" } | { readonly mode: "pola"; readonly rule: Rule } | { readonly mode: "daftar"; readonly list: number; readonly row: number | null };
+export type Grid =
+  | { readonly mode: "satu" }
+  | { readonly mode: "pola"; readonly rule: Rule }
+  | { readonly mode: "daftar"; readonly list: number; readonly row: number | null };
 
 export interface SalvoRound {
   readonly kind: "salvo";

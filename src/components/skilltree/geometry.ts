@@ -35,7 +35,10 @@ export const RINGS = Array.from({ length: maxColumn + 1 }, createRing);
 
 /** Rounded to a hundredth so the server and the browser draw the very same coordinates. */
 const tidy = (coordinate: number) => Math.round(coordinate * 100) / 100;
-export const polar = (angle: number, radius: number) => ({ x: tidy(CENTRE.x + radius * Math.cos(angle)), y: tidy(CENTRE.y + radius * Math.sin(angle)) });
+export const polar = (angle: number, radius: number) => ({
+  x: tidy(CENTRE.x + radius * Math.cos(angle)),
+  y: tidy(CENTRE.y + radius * Math.sin(angle)),
+});
 
 export const nodeAngle = (node: CurriculumNode) => slotAngle(node.row + 0.5);
 export const nodeRadius = (node: CurriculumNode) => INNER_RADIUS + node.column * RING;

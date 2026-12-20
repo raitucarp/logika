@@ -1,6 +1,19 @@
 import { flatMap, map, max, range } from "lodash-es";
 import type { ScreenBox } from "./frame";
-import { Choice, CRATE_TOP, DECK_Y, Dimensions, GAP, PLAQUE, screenY, size, SIZE, StepSpots, wrap, zAt } from "./plan-sizes";
+import {
+  Choice,
+  CRATE_TOP,
+  DECK_Y,
+  Dimensions,
+  GAP,
+  PLAQUE,
+  screenY,
+  size,
+  SIZE,
+  StepSpots,
+  wrap,
+  zAt,
+} from "./plan-sizes";
 
 const countPlaqueRows = (stepSpots: StepSpots[]) => (max(map(stepSpots, "row")) ?? -1) + 1;
 

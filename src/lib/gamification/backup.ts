@@ -23,7 +23,8 @@ interface ProgressBackup {
   readonly secrets: readonly string[];
 }
 
-const isJsonRecord = (candidate: unknown): candidate is JsonRecord => typeof candidate === "object" && candidate !== null;
+const isJsonRecord = (candidate: unknown): candidate is JsonRecord =>
+  typeof candidate === "object" && candidate !== null;
 
 /** Enough of a snapshot to restore: missing fields get their fallbacks in backup-restore.ts. */
 const isRestorableSnapshot = (candidate: unknown): candidate is GamificationSnapshot =>

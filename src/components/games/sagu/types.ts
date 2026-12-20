@@ -8,7 +8,8 @@
 export type { Labels } from "./labels";
 
 /** The prop on a station's deck. */
-export type StationLook = "rasp" | "trough" | "pot" | "oven" | "broth" | "plus" | "double" | "canoe" | "noken" | "sealed";
+export type StationLook =
+  "rasp" | "trough" | "pot" | "oven" | "broth" | "plus" | "double" | "canoe" | "noken" | "sealed";
 
 /** How a batch looks on its way (by its current value). */
 export type ItemLook = "log" | "pile" | "lump" | "bowl" | "broth" | "slab" | "fish" | "grill" | "noken" | "stack";

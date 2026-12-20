@@ -37,13 +37,28 @@ export function createTongkonanMaterials(surface: SharedSurfacePack): TongkonanM
     carvedSecond: new THREE.MeshStandardMaterial({ map: carvedTexture("#d9a43a", "#a8322a"), roughness: 0.6 }),
     carvedWall: new THREE.MeshStandardMaterial({ map: carvedTexture("#8a2a22", "#e8b84a"), roughness: 0.7 }),
     overlap: clear(0xe98a3a, 0.5),
-    orange: new THREE.MeshStandardMaterial({ color: 0xe98a3a, emissive: 0x7a3a0a, emissiveIntensity: 0.45, roughness: 0.4 }),
+    orange: new THREE.MeshStandardMaterial({
+      color: 0xe98a3a,
+      emissive: 0x7a3a0a,
+      emissiveIntensity: 0.45,
+      roughness: 0.4,
+    }),
     open: clear(0x2a9d8f, 0.3),
-    teal: new THREE.MeshStandardMaterial({ color: 0x1f8f86, emissive: 0x0b4a44, emissiveIntensity: 0.4, roughness: 0.4 }),
+    teal: new THREE.MeshStandardMaterial({
+      color: 0x1f8f86,
+      emissive: 0x0b4a44,
+      emissiveIntensity: 0.4,
+      roughness: 0.4,
+    }),
     bamboo: standard(0xd9b66a, 0.5),
     roof: standard(0x3a332a, 0.95),
     ink: standard(0x2b1a0e, 0.6),
-    hot: new THREE.MeshStandardMaterial({ color: 0xc0392b, emissive: 0x5a120a, emissiveIntensity: 0.6, roughness: 0.4 }),
+    hot: new THREE.MeshStandardMaterial({
+      color: 0xc0392b,
+      emissive: 0x5a120a,
+      emissiveIntensity: 0.6,
+      roughness: 0.4,
+    }),
   };
 }
 

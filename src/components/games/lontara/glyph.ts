@@ -37,7 +37,9 @@ function spriteOf(canvas: HTMLCanvasElement, height: number) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, depthTest: false }));
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, depthTest: false })
+  );
   sprite.scale.set((height * canvas.width) / canvas.height, height, 1);
   sprite.renderOrder = 6;
   return sprite;

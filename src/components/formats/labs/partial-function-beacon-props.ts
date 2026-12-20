@@ -19,7 +19,13 @@ export function addNight(scene: THREE.Scene, root: THREE.Group) {
   const moon = new THREE.DirectionalLight(0xcfdcf0, 0.9);
   moon.position.set(-4, 6, 3);
   scene.add(moon);
-  const sea = mesh(new THREE.CircleGeometry(5.2, 64), new THREE.MeshStandardMaterial({ color: 0x174a63, roughness: 0.35, metalness: 0.15 }), 0, 0, 0);
+  const sea = mesh(
+    new THREE.CircleGeometry(5.2, 64),
+    new THREE.MeshStandardMaterial({ color: 0x174a63, roughness: 0.35, metalness: 0.15 }),
+    0,
+    0,
+    0
+  );
   sea.rotation.x = -Math.PI / 2;
   root.add(sea);
 }
@@ -73,7 +79,13 @@ export function makeLampHead() {
   const head = new THREE.Group();
   head.position.set(0, LAMP_Y, 0);
   const lampMaterial = new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0xffc861, emissiveIntensity: 0.15 });
-  const coneMaterial = new THREE.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+  const coneMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffe2a8,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
   const cone = mesh(new THREE.ConeGeometry(0.42, 2.2, 24, 1, true), coneMaterial, 1.1, 0, 0);
   cone.rotation.z = Math.PI / 2;
   const light = new THREE.PointLight(0xffd58a, 0, 7, 1.3);
@@ -117,7 +129,12 @@ export function makeBoat(id: string, hullColor: number, glass: string) {
 
 /** A beam from the lamp to a boat's lantern: a thin cylinder, faded in once that pair is lit. */
 export function makeBeam(from: THREE.Vector3, to: THREE.Vector3, color: string) {
-  const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(color), transparent: true, opacity: 0, depthWrite: false });
+  const material = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(color),
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, from.distanceTo(to), 8), material);
   mesh.position.copy(from).add(to).multiplyScalar(0.5);
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());

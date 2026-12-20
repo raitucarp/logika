@@ -100,7 +100,8 @@ export function stepStart(step: Step): Partial<SessionState> {
     .otherwise(constant(base));
 }
 
-export const sameTarget = (target: Target | null, otherTarget: Target | null) => target?.turn === otherTarget?.turn && target?.plaque === otherTarget?.plaque;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  target?.turn === otherTarget?.turn && target?.plaque === otherTarget?.plaque;
 
 /** Par of a step that counts turns (null for the steps without turns). */
 export const parentOf = (step: Step): number | null =>
@@ -116,6 +117,10 @@ export function hudItems(specification: Specification, state: SessionState, labe
     { label: hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
     parent === null ? null : { label: hudTurns, value: `${used}/${parent}`, tone: used > parent ? "warn" : "default" },
     { label: hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
-    { label: hudPatience, value: `${state.patience}/${specification.patience}`, tone: state.patience <= 1 ? "bad" : "default" },
+    {
+      label: hudPatience,
+      value: `${state.patience}/${specification.patience}`,
+      tone: state.patience <= 1 ? "bad" : "default",
+    },
   ] satisfies (HudItem | null)[]);
 }

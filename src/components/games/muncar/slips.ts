@@ -19,7 +19,10 @@ export const sameSlip = (slip: Slip, otherSlip: Slip) => slip[0] === otherSlip[0
 
 export const addSlips = (slip: Slip, otherSlip: Slip): Slip => [slip[0] + otherSlip[0], slip[1] + otherSlip[1]];
 
-export const multiplySlips = (slip: Slip, otherSlip: Slip): Slip => [slip[0] * otherSlip[0] + slip[1] * otherSlip[1], slip[0] * otherSlip[1] + slip[1] * otherSlip[0]];
+export const multiplySlips = (slip: Slip, otherSlip: Slip): Slip => [
+  slip[0] * otherSlip[0] + slip[1] * otherSlip[1],
+  slip[0] * otherSlip[1] + slip[1] * otherSlip[0],
+];
 
 /** [a, b] ≤ [c, d] iff a + d ≤ b + c. */
 export const atMost = (slip: Slip, otherSlip: Slip) => slip[0] + otherSlip[1] <= slip[1] + otherSlip[0];

@@ -15,7 +15,9 @@ export const errorScene = {
   lead: cva("max-w-prose text-base leading-relaxed text-ink-soft"),
   actions: cva("flex flex-wrap gap-2.5"),
   figure: cva("lg:col-span-6"),
-  frame: cva("overflow-hidden rounded-[28px] border border-line bg-surface p-2 shadow-[0_24px_60px_-34px_rgba(24,28,38,0.5)]"),
+  frame: cva(
+    "overflow-hidden rounded-[28px] border border-line bg-surface p-2 shadow-[0_24px_60px_-34px_rgba(24,28,38,0.5)]"
+  ),
   image: cva("aspect-[16/9] w-full rounded-[22px] object-cover"),
   // The "proof" reads like a numbered derivation: line numbers in the mono face, conclusion after ∴.
   proof: cva("rounded-2xl border border-line bg-surface/80 px-5 py-4"),

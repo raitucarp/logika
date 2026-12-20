@@ -18,12 +18,21 @@ export interface ObjectionMaterials {
 
 const textured = ({ map, bumpMap, roughnessMap }: SurfaceTextureSet, bumpScale: number, roughness: number) =>
   new THREE.MeshStandardMaterial({
-    map, bumpMap, bumpScale, roughnessMap, roughness,
+    map,
+    bumpMap,
+    bumpScale,
+    roughnessMap,
+    roughness,
   });
 
 const glazed = ({ map, bumpMap, roughnessMap }: SurfaceTextureSet) =>
   new THREE.MeshPhysicalMaterial({
-    map, bumpMap, bumpScale: 0.02, roughnessMap, roughness: 0.22, clearcoat: 0.9,
+    map,
+    bumpMap,
+    bumpScale: 0.02,
+    roughnessMap,
+    roughness: 0.22,
+    clearcoat: 0.9,
   });
 
 /** One material bundle for the "Pendapa Tiga Keberatan" stage, built from the shared PBR pack. */
@@ -32,7 +41,10 @@ export function createObjectionMaterials(surface: SharedSurfacePack): ObjectionM
     teak: textured(surface.teakPBR, 0.04, 0.55),
     darkTeak: textured(surface.darkTeakPBR, 0.045, 0.6),
     rattan: new THREE.MeshStandardMaterial({
-      ...grainOf(surface.rattanPBR), bumpScale: 0.05, color: 0xc9a35d, roughness: 0.6,
+      ...grainOf(surface.rattanPBR),
+      bumpScale: 0.05,
+      color: 0xc9a35d,
+      roughness: 0.6,
       side: THREE.DoubleSide,
     }),
     clay: textured(surface.clayPBR, 0.03, 0.7),
@@ -42,7 +54,13 @@ export function createObjectionMaterials(surface: SharedSurfacePack): ObjectionM
     teal: glazed(surface.tealCeramicPBR),
     coral: glazed(surface.amberCeramicPBR),
     cream: new THREE.MeshPhysicalMaterial({ color: 0xf6ead0, roughness: 0.35, clearcoat: 0.6 }),
-    rope: new THREE.MeshStandardMaterial({ color: 0xf2c75c, emissive: 0x8a5a10, emissiveIntensity: 0.4, roughness: 0.4, metalness: 0.5 }),
+    rope: new THREE.MeshStandardMaterial({
+      color: 0xf2c75c,
+      emissive: 0x8a5a10,
+      emissiveIntensity: 0.4,
+      roughness: 0.4,
+      metalness: 0.5,
+    }),
   };
 }
 

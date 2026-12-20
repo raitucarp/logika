@@ -22,7 +22,15 @@ export const TEXT = { label: 0.34, chip: 0.32, caption: 0.28, sign: 0.32, title:
 export const TEXT_MIN = 0.28;
 export type TextSizes = typeof TEXT;
 /** Phones keep every text near the smallest size: room is scarce there, and the smallest size already reads well. */
-const TEXT_PHONE: TextSizes = { label: 0.3, chip: 0.29, caption: 0.28, sign: 0.29, title: 0.29, line: 0.28, button: 0.29 };
+const TEXT_PHONE: TextSizes = {
+  label: 0.3,
+  chip: 0.29,
+  caption: 0.28,
+  sign: 0.29,
+  title: 0.29,
+  line: 0.28,
+  button: 0.29,
+};
 export const textFor = (shape: Shape): TextSizes => (shape === "phone" ? TEXT_PHONE : TEXT);
 
 /** Canvases narrower than this (width / height) are tall. */
@@ -76,7 +84,8 @@ const pen: { context: CanvasRenderingContext2D | null | undefined } = { context:
 
 /** Width (world units) of a label of height `size`, as the engine's text sprite will be. */
 export function textWidth(text: string, size: number) {
-  if (pen.context === undefined) pen.context = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
+  if (pen.context === undefined)
+    pen.context = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
   if (pen.context) pen.context.font = FONT;
   const width = pen.context ? pen.context.measureText(text).width : 64 * text.length * 0.6;
   return (size * Math.ceil(width + 64 * 0.9)) / Math.ceil(64 * 1.5);

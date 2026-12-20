@@ -24,4 +24,5 @@ export type DoorState =
   | { kind: "dark" };
 
 /** X of the centre of door d. */
-export const doorX = (x: number, cell: number, from: number, door: number) => round(x + (door - from) * cell + cell / 2, 2);
+export const doorX = (x: number, cell: number, from: number, door: number) =>
+  round(x + (door - from) * cell + cell / 2, 2);

@@ -27,7 +27,9 @@ export const realLine = {
     },
     defaultVariants: { tone: "plain" },
   }),
-  verdict: cva("rounded-2xl border border-gold p-3 text-sm font-semibold leading-relaxed text-ink surface-tint-gold/12"),
+  verdict: cva(
+    "rounded-2xl border border-gold p-3 text-sm font-semibold leading-relaxed text-ink surface-tint-gold/12"
+  ),
   legend: cva("flex flex-wrap items-center gap-3 text-xs text-ink-muted"),
   legendItem: cva("inline-flex items-center gap-1.5"),
   swatch: cva("inline-block h-3.5 w-3.5 rounded-sm border-2", {

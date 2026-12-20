@@ -31,7 +31,12 @@ export const ribbonKey = (x: string, y: string) => `${x}>${y}`;
 function arcCurve(from: THREE.Vector3, to: THREE.Vector3) {
   const direction = to.clone().sub(from);
   const side = new THREE.Vector3().crossVectors(UP, direction).normalize().multiplyScalar(-0.42);
-  const mid = from.clone().add(to).multiplyScalar(0.5).add(side).add(new THREE.Vector3(0, 0.75 + direction.length() * 0.18, 0));
+  const mid = from
+    .clone()
+    .add(to)
+    .multiplyScalar(0.5)
+    .add(side)
+    .add(new THREE.Vector3(0, 0.75 + direction.length() * 0.18, 0));
   return new THREE.QuadraticBezierCurve3(from, mid, to);
 }
 
@@ -40,13 +45,28 @@ function loopCurve(top: THREE.Vector3) {
   const out = new THREE.Vector3(top.x, 0, top.z).normalize();
   const side = new THREE.Vector3().crossVectors(UP, out);
   const at = (outward: number, upward: number, sideways: number) =>
-    top.clone().add(out.clone().multiplyScalar(outward)).add(new THREE.Vector3(0, upward, 0)).add(side.clone().multiplyScalar(sideways));
-  return new THREE.CatmullRomCurve3([at(0.05, 0.02, -0.12), at(0.3, 0.6, -0.22), at(0.75, 0.62, 0), at(0.7, 0.18, 0.2), at(0.28, -0.08, 0.14)]);
+    top
+      .clone()
+      .add(out.clone().multiplyScalar(outward))
+      .add(new THREE.Vector3(0, upward, 0))
+      .add(side.clone().multiplyScalar(sideways));
+  return new THREE.CatmullRomCurve3([
+    at(0.05, 0.02, -0.12),
+    at(0.3, 0.6, -0.22),
+    at(0.75, 0.62, 0),
+    at(0.7, 0.18, 0.2),
+    at(0.28, -0.08, 0.14),
+  ]);
 }
 
 function makeRibbon(x: string, y: string, isPresent: boolean, from: THREE.Vector3, to: THREE.Vector3): Ribbon {
   const curve = x === y ? loopCurve(from) : arcCurve(from, to);
-  const material = new THREE.MeshStandardMaterial({ color: COLORS.idle, roughness: 0.35, metalness: 0.15, transparent: true });
+  const material = new THREE.MeshStandardMaterial({
+    color: COLORS.idle,
+    roughness: 0.35,
+    metalness: 0.15,
+    transparent: true,
+  });
   const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.035, 10, false), material);
   tube.userData.ribbonKey = ribbonKey(x, y);
   const head = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.22, 14), material);

@@ -5,7 +5,12 @@ import type { MusiMaterials } from "./sculpt-musi-materials";
 
 /** Pak Kemas Usman, the retired mathematics teacher: white shirt, black peci, seated on the bench, a glass of coffee. */
 export function makeKemas(materials: MusiMaterials) {
-  const group = person(materials.people, { shirt: materials.people.shirtWhite, lower: materials.people.dark, head: "peci", isSeated: true });
+  const group = person(materials.people, {
+    shirt: materials.people.shirtWhite,
+    lower: materials.people.dark,
+    head: "peci",
+    isSeated: true,
+  });
   group.position.y = 0.16;
   return new THREE.Group().add(group);
 }

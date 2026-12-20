@@ -34,8 +34,8 @@ function PowerSentence({ baseSize, activeElements, configuration, allSubsets }: 
   const baseSetTex = `A = ${baseSize === 0 ? "\\emptyset" : `\\{${activeElements.join(", ")}\\}`}`;
   return (
     <div {...SUBSETS_POWER_CARD.baseSet}>
-      {configuration.baseSetPrefix} <MathTex tex={baseSetTex} /> ({baseSize} {configuration.memberUnit}) → {configuration.powerSetMiddle}{" "}
-      <MathTex {...SUBSETS_POWER_CARD.power} />:{" "}
+      {configuration.baseSetPrefix} <MathTex tex={baseSetTex} /> ({baseSize} {configuration.memberUnit}) →{" "}
+      {configuration.powerSetMiddle} <MathTex {...SUBSETS_POWER_CARD.power} />:{" "}
       <strong>
         2<sup>{baseSize}</sup> = {allSubsets.length}
       </strong>{" "}

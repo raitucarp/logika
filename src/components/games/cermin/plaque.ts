@@ -33,7 +33,8 @@ const front = (sprite: THREE.Sprite, order: number) => {
 };
 
 /** Scales a sprite of natural scale `base` to be `h` high (natural when `h` is 0), times `k`. */
-const sized = ({ scale }: THREE.Sprite, base: THREE.Vector3, height: number, factor = 1) => scale.copy(base).multiplyScalar((height > 0 ? height / base.y : 1) * factor);
+const sized = ({ scale }: THREE.Sprite, base: THREE.Vector3, height: number, factor = 1) =>
+  scale.copy(base).multiplyScalar((height > 0 ? height / base.y : 1) * factor);
 
 export function makePlaque(specification: CabinetSpecification, color: string, palette: GamePalette) {
   const { ink, paper, inkSoft, sage, soga, paperDeep } = palette;
@@ -48,7 +49,12 @@ export function makePlaque(specification: CabinetSpecification, color: string, p
   const base = { sign: sign.scale.clone(), badge: badge.scale.clone(), line: new THREE.Vector3() };
   const tone: Record<Status, string> = { none: inkSoft, ok: sage, bad: soga };
   const mode: PlaqueMode = { row: null, badge: 0, lift: 0, isSelected: false };
-  const line: { sprite: THREE.Sprite | null; text: string; status: Status; reserved: number } = { sprite: null, text: "", status: "none", reserved: 0 };
+  const line: { sprite: THREE.Sprite | null; text: string; status: Status; reserved: number } = {
+    sprite: null,
+    text: "",
+    status: "none",
+    reserved: 0,
+  };
 
   const place = () => {
     const emphasis = mode.isSelected ? PICKED : 1;

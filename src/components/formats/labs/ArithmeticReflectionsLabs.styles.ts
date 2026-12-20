@@ -26,12 +26,15 @@ export const arithmetization = {
   layerHead: cva("flex flex-wrap items-center justify-between gap-2 text-xs font-bold tracking-wide text-ink-muted"),
   kind: cva("text-sm font-semibold leading-relaxed text-ink"),
   /** A member of a layer the learner can open; hover rings it in gold, the opened one is filled. */
-  chip: cva("cursor-pointer rounded-xl border-[1.5px] px-3 py-1.5 text-sm transition-all hover:border-gold hover:shadow-sm", {
-    variants: {
-      active: { true: "border-primary surface-tint-primary/14 font-bold", false: "border-line bg-surface" },
-    },
-    defaultVariants: { active: false },
-  }),
+  chip: cva(
+    "cursor-pointer rounded-xl border-[1.5px] px-3 py-1.5 text-sm transition-all hover:border-gold hover:shadow-sm",
+    {
+      variants: {
+        active: { true: "border-primary surface-tint-primary/14 font-bold", false: "border-line bg-surface" },
+      },
+      defaultVariants: { active: false },
+    }
+  ),
   depth: cva("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold", {
     variants: {
       tone: { plain: "bg-elevated text-ink", gold: "bg-gold/80 text-slate-950", teal: "bg-secondary text-on-accent" },
@@ -56,7 +59,9 @@ export const arithmetization = {
     defaultVariants: { who: "ulu" },
   }),
   stepHead: cva("block text-xs font-bold tracking-wide text-ink-muted"),
-  condRow: cva("grid grid-cols-1 gap-1 rounded-xl border border-line bg-canvas p-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-center"),
+  condRow: cva(
+    "grid grid-cols-1 gap-1 rounded-xl border border-line bg-canvas p-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-center"
+  ),
   claim: cva("flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-canvas px-3 py-2"),
   claimTag: cva("rounded-full px-2.5 py-0.5 text-xs font-bold", {
     variants: { holds: { true: "bg-secondary text-on-accent", false: "bg-primary text-on-accent" } },

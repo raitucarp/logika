@@ -41,7 +41,12 @@ export function makeStone(id: string, text: string, color: string, palette: Game
   ring.visible = false;
   ring.scale.setScalar(plan.grid.body);
   const otherBody = plan.grid.body;
-  group.add(body, name, ring, hitBox(STONE_HIT.width * otherBody, STONE_HIT.height * otherBody, STONE_HIT.depth * otherBody));
+  group.add(
+    body,
+    name,
+    ring,
+    hitBox(STONE_HIT.width * otherBody, STONE_HIT.height * otherBody, STONE_HIT.depth * otherBody)
+  );
 
   const home = new THREE.Vector3();
   const look = { isHeld: false, tagText: "" };

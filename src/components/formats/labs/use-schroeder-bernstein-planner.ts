@@ -2,7 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { head, map } from "lodash-es";
-import type { SchroederBernsteinFleet, SchroederBernsteinNames, SchroederBernsteinPairPreset, SchroederBernsteinRule } from "@/data/schema/schroder-lab";
+import type {
+  SchroederBernsteinFleet,
+  SchroederBernsteinNames,
+  SchroederBernsteinPairPreset,
+  SchroederBernsteinRule,
+} from "@/data/schema/schroder-lab";
 import type { SchroederBernsteinPlannerConfiguration } from "@/data/schema/schroder-lab-planner";
 import { crossingView } from "./schroeder-bernstein-plan";
 import { optionById, pairById } from "./schroeder-bernstein-presets";

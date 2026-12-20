@@ -8,8 +8,12 @@ import { useWheelAndKeys } from "./useWheelAndKeys";
 import { constant } from "lodash-es";
 type Point = { x: number; y: number };
 const DRAG_START_PIXELS = 6;
-const distance = (firstPoint: Point, secondPoint: Point) => Math.hypot(firstPoint.x - secondPoint.x, firstPoint.y - secondPoint.y);
-const mid = (firstPoint: Point, secondPoint: Point) => ({ x: (firstPoint.x + secondPoint.x) / 2, y: (firstPoint.y + secondPoint.y) / 2 });
+const distance = (firstPoint: Point, secondPoint: Point) =>
+  Math.hypot(firstPoint.x - secondPoint.x, firstPoint.y - secondPoint.y);
+const mid = (firstPoint: Point, secondPoint: Point) => ({
+  x: (firstPoint.x + secondPoint.x) / 2,
+  y: (firstPoint.y + secondPoint.y) / 2,
+});
 
 /**
  * Pointer, wheel and keyboard control of the map. A press only becomes a drag after

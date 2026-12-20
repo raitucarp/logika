@@ -2,7 +2,13 @@ import * as THREE from "three";
 import { forEach, get } from "lodash-es";
 import type { PartRegistrar, SharedSurfacePack } from "./types";
 import { CAB_HEIGHT, DEPTH, PICK, PLINTH, cellY, createHerbMaterials } from "./sculpt-herb-materials";
-import { makeCodeSlips, makeHerbCarcass, makeHerbDrawers, makeTriangleSlips, makeZigzagThread } from "./sculpt-herb-cabinet";
+import {
+  makeCodeSlips,
+  makeHerbCarcass,
+  makeHerbDrawers,
+  makeTriangleSlips,
+  makeZigzagThread,
+} from "./sculpt-herb-cabinet";
 import { COUNTER_Y, buildHerbShop, makeCompartmentDrawer, makeLedgerAbacus } from "./sculpt-herb-counter";
 import assembly3dCopy from "@/data/copy/assembly3d.json";
 
@@ -45,10 +51,38 @@ export function buildHerbDrawersDiorama(root: THREE.Group, surface: SharedSurfac
 
   registerPart(1, labelFor(1), makeHerbCarcass(materials), at(0, CABINET_Z), at(-0.9, CABINET_Z - 1.0, 0.25), 1.0);
   const mid = PLINTH + CAB_HEIGHT / 2;
-  registerPart(2, labelFor(2), anchored(makeHerbDrawers(materials), mid), onFront(mid), at(0, CABINET_Z + 1.0, mid + 0.4), 1.0);
-  registerPart(3, labelFor(3), anchored(makeTriangleSlips(materials), cellY(0)), onFront(cellY(0)), at(0.2, CABINET_Z + 1.3, cellY(0) + 0.6), 0.4);
-  registerPart(4, labelFor(4), anchored(makeZigzagThread(materials), cellY(2)), onFront(cellY(2)), at(1.7, CABINET_Z + 1.0, cellY(2) + 0.3), 0.6);
-  registerPart(5, labelFor(5), anchored(makeCodeSlips(PICK), cellY(3)), onFront(cellY(3)), at(-1.7, CABINET_Z + 1.0, cellY(3) + 0.4), 0.75);
+  registerPart(
+    2,
+    labelFor(2),
+    anchored(makeHerbDrawers(materials), mid),
+    onFront(mid),
+    at(0, CABINET_Z + 1.0, mid + 0.4),
+    1.0
+  );
+  registerPart(
+    3,
+    labelFor(3),
+    anchored(makeTriangleSlips(materials), cellY(0)),
+    onFront(cellY(0)),
+    at(0.2, CABINET_Z + 1.3, cellY(0) + 0.6),
+    0.4
+  );
+  registerPart(
+    4,
+    labelFor(4),
+    anchored(makeZigzagThread(materials), cellY(2)),
+    onFront(cellY(2)),
+    at(1.7, CABINET_Z + 1.0, cellY(2) + 0.3),
+    0.6
+  );
+  registerPart(
+    5,
+    labelFor(5),
+    anchored(makeCodeSlips(PICK), cellY(3)),
+    onFront(cellY(3)),
+    at(-1.7, CABINET_Z + 1.0, cellY(3) + 0.4),
+    0.75
+  );
 
   const drawer = makeCompartmentDrawer(materials);
   drawer.rotation.y = -0.2;

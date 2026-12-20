@@ -16,7 +16,10 @@ const TILT = 0.14;
 const ROW_TAG_ASPECT = 1.5;
 
 /** Outer half-width and top of the cabinet carcass for a size × size cabinet. */
-export const cabinetBox = (size: number) => ({ half: (size * CELL_WIDTH + 0.22) / 2, top: PLINTH + size * CELL_HEIGHT + 0.06 });
+export const cabinetBox = (size: number) => ({
+  half: (size * CELL_WIDTH + 0.22) / 2,
+  top: PLINTH + size * CELL_HEIGHT + 0.06,
+});
 
 /** Camera distance that fits the cabinet plus room for tags of height `labelH`, and the tag height that distance asks for. */
 function fit(camera: THREE.PerspectiveCamera, size: number, stageHeightPixels: number, labelHeight: number) {

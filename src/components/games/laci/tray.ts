@@ -22,7 +22,14 @@ interface PairCellWithIdResult {
  */
 
 const TRAY = "#9b6a3f";
-export const CELL = { plain: "#f4ead6", known: "#ecd39a", hint: "#bcd3b0", current: "#e0a94a", good: "#a9cf9a", bad: "#e8a08e" };
+export const CELL = {
+  plain: "#f4ead6",
+  known: "#ecd39a",
+  hint: "#bcd3b0",
+  current: "#e0a94a",
+  good: "#a9cf9a",
+  bad: "#e8a08e",
+};
 export type CellLook = keyof typeof CELL;
 
 interface ShownState {

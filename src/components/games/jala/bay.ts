@@ -37,7 +37,9 @@ function tree(palette: GamePalette, x: number, z: number, height: number) {
 }
 
 function rock(palette: GamePalette, x: number, z: number, scale: number) {
-  const mesh = shadowed(new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), makeRisoMaterial({ color: palette.inkSoft, halftone: 0.5 })));
+  const mesh = shadowed(
+    new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), makeRisoMaterial({ color: palette.inkSoft, halftone: 0.5 }))
+  );
   mesh.position.set(x, SEA_TOP + 0.05, z);
   mesh.scale.set(scale * 1.3, scale * 0.7, scale);
   mesh.rotation.set(x, z, 0);

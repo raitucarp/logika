@@ -28,7 +28,8 @@ interface WhenLoseInput {
   reason: string;
 }
 
-const { commitProgress, firstOpenLevelIndex, getProgressSnapshot, getServerProgress, subscribeProgress, withResult } = gameProgress;
+const { commitProgress, firstOpenLevelIndex, getProgressSnapshot, getServerProgress, subscribeProgress, withResult } =
+  gameProgress;
 
 const BRIEFING: OverlayState = { kind: "briefing" };
 const NO_HUD_ITEMS: readonly HudItem[] = [];
@@ -36,7 +37,8 @@ const SHORTEST_TOAST_MILLISECONDS = 2200;
 const LONGEST_TOAST_MILLISECONDS = 7000;
 
 /** Long explanations stay up longer: about 55 ms a character, between 2.2 s and 7 s. */
-const toastMilliseconds = ({ length }: string) => clamp(900 + length * 55, SHORTEST_TOAST_MILLISECONDS, LONGEST_TOAST_MILLISECONDS);
+const toastMilliseconds = ({ length }: string) =>
+  clamp(900 + length * 55, SHORTEST_TOAST_MILLISECONDS, LONGEST_TOAST_MILLISECONDS);
 
 /** One message at a time, taken away again after the time needed to read it. */
 function useToast() {

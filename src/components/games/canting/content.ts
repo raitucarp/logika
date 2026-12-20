@@ -3,7 +3,18 @@ import { match } from "ts-pattern";
 import { clueStatus } from "./rules";
 import { clothOf, columnsLeft, type SessionState } from "./state";
 import { clueText, fill, setText, wrap } from "./text";
-import type { Labels, Specification, StepSpecification, PaintStep, ClueSpecification, InspectStep, CutStep, ImageStep, AskStep, OptionSpecification } from "./types";
+import type {
+  Labels,
+  Specification,
+  StepSpecification,
+  PaintStep,
+  ClueSpecification,
+  InspectStep,
+  CutStep,
+  ImageStep,
+  AskStep,
+  OptionSpecification,
+} from "./types";
 import { createPlainLine, mark } from "./content-helpers";
 import type { PanelContent, PanelLine } from "./content-types";
 
@@ -113,7 +124,19 @@ export function panelOf(
 }
 
 /** The papan's widest content for planning: every row marked, every column done. */
-export function widestPanel(specification: Specification, labels: Labels, state: SessionState, characters: number, isCurrentlyCompact: boolean): PanelContent {
+export function widestPanel(
+  specification: Specification,
+  labels: Labels,
+  state: SessionState,
+  characters: number,
+  isCurrentlyCompact: boolean
+): PanelContent {
   const cloth = clothOf(specification, state.step);
-  return panelOf(specification, labels, { ...state, marked: cloth.rows, found: cloth.columns }, characters, isCurrentlyCompact);
+  return panelOf(
+    specification,
+    labels,
+    { ...state, marked: cloth.rows, found: cloth.columns },
+    characters,
+    isCurrentlyCompact
+  );
 }

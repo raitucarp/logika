@@ -113,7 +113,11 @@ export function familyRows(tree: Tree, lineHeight: number, limit: number, tagged
   return out;
 }
 
-export const meets = ({ x0, x1, y0, y1 }: Rectangle, otherRectangle: Rectangle, pad: number) => x0 < otherRectangle.x1 + pad && otherRectangle.x0 < x1 + pad && y0 < otherRectangle.y1 + pad && otherRectangle.y0 < y1 + pad;
+export const meets = ({ x0, x1, y0, y1 }: Rectangle, otherRectangle: Rectangle, pad: number) =>
+  x0 < otherRectangle.x1 + pad &&
+  otherRectangle.x0 < x1 + pad &&
+  y0 < otherRectangle.y1 + pad &&
+  otherRectangle.y0 < y1 + pad;
 
 /** True when two text rects, or a text rect and a solid one, overlap (solid pairs may touch). */
 export const clash = (rectangles: Rectangle[], pad = 0.02) => {

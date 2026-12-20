@@ -15,12 +15,15 @@ export const fill = (template: string, variables: Record<string, string | number
 
 export const listOf = ({ listJoin, none }: Labels, items: string[]) => (items.length ? join(items, listJoin) : none);
 
-export const rowLabel = ({ rowLabels, axisStart }: Specification, row: number) => rowLabels?.[row] ?? String(row + (axisStart ?? 0));
-export const columnLabel = ({ columnLabels, axisStart }: Specification, column: number) => columnLabels?.[column] ?? String(column + (axisStart ?? 0));
+export const rowLabel = ({ rowLabels, axisStart }: Specification, row: number) =>
+  rowLabels?.[row] ?? String(row + (axisStart ?? 0));
+export const columnLabel = ({ columnLabels, axisStart }: Specification, column: number) =>
+  columnLabels?.[column] ?? String(column + (axisStart ?? 0));
 
 /** A pan's name, e.g. ⟨2, 7⟩ (or ⟨1, 0, 2⟩ when rows are labelled by pairs, or a sequence's own name). */
 export const panName = (specification: Specification, { panName }: Labels, pan: Pan) =>
-  specification.names?.[keyOf(pan)] ?? fill(panName, { r: rowLabel(specification, pan[0]), c: columnLabel(specification, pan[1]) });
+  specification.names?.[keyOf(pan)] ??
+  fill(panName, { r: rowLabel(specification, pan[0]), c: columnLabel(specification, pan[1]) });
 
 export const panList = (specification: Specification, labels: Labels, pans: Pan[]) => {
   const readPanName = (pan: Pan) => panName(specification, labels, pan);

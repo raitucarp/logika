@@ -112,7 +112,6 @@ export function buildField(plan: Plan, specification: Specification, labels: Lab
 
 export type Field = ReturnType<typeof buildField>;
 
-
 /**
  * The sea wall around a closed field: a low stone kerb set just outside the
  * last row and column, its top no higher than the dikes, so it marks the

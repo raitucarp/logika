@@ -69,7 +69,9 @@ export const prop = {
     defaultVariants: { ok: false },
   }),
   brief: cva("rounded-2xl border-2 border-dashed border-gold p-4 text-sm leading-relaxed text-ink"),
-  success: cva("rounded-2xl border border-secondary p-4 text-sm font-semibold leading-relaxed text-ink surface-tint-secondary/14"),
+  success: cva(
+    "rounded-2xl border border-secondary p-4 text-sm font-semibold leading-relaxed text-ink surface-tint-secondary/14"
+  ),
   warn: cva("rounded-2xl border border-primary p-4 text-sm leading-relaxed text-ink surface-tint-primary/10"),
   note: cva("rounded-2xl bg-elevated p-4 text-sm leading-relaxed text-ink-soft"),
 };

@@ -40,5 +40,12 @@ export function buildSasandoStringsDiorama(root: THREE.Group, surface: SharedSur
   registerPart(3, labelFor(3), sized(makeRing(materials)), at(x, z), at(x + 0.2, z + 0.8, 1.6), 0.4);
   registerPart(4, labelFor(4), sized(makeAbove(materials)), at(x, z), at(x + 0.7, z + 0.6, 0.5), 0.9);
   registerPart(5, labelFor(5), sized(makeResonator(materials)), at(x, z), at(x - 1.0, z - 0.6, 0.4), 1.0);
-  registerPart(6, labelFor(6), sized(makeHalving(materials)), at(RAIL_AT.x, RAIL_AT.z), at(RAIL_AT.x + 0.3, RAIL_AT.z + 0.6, 0.6), 0.9);
+  registerPart(
+    6,
+    labelFor(6),
+    sized(makeHalving(materials)),
+    at(RAIL_AT.x, RAIL_AT.z),
+    at(RAIL_AT.x + 0.3, RAIL_AT.z + 0.6, 0.6),
+    0.9
+  );
 }

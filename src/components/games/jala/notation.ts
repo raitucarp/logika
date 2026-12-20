@@ -5,7 +5,15 @@ import { valuesOf, type Cell } from "./rules";
 import type { Style } from "./notation-types";
 import { clueText, tuple } from "./notation-clue";
 
-export const UNIFORM: Style = { leftAngle: "⟨", rightAngle: "⟩", leftBrace: "{", rightBrace: "}", hole: "?", dot: "·", quote: (word) => `“${word}”` };
+export const UNIFORM: Style = {
+  leftAngle: "⟨",
+  rightAngle: "⟩",
+  leftBrace: "{",
+  rightBrace: "}",
+  hole: "?",
+  dot: "·",
+  quote: (word) => `“${word}”`,
+};
 export const TEX: Style = {
   leftAngle: "\\langle ",
   rightAngle: " \\rangle",
@@ -17,9 +25,11 @@ export const TEX: Style = {
 };
 
 /** The crossing ⟨a, b⟩ (or ⟨a, b, c⟩). */
-export const pairText = (style: Style, specification: Specification, cell: Cell) => tuple(style, valuesOf(specification, cell));
+export const pairText = (style: Style, specification: Specification, cell: Cell) =>
+  tuple(style, valuesOf(specification, cell));
 /** A sweep line: the last coordinate left open, ⟨a, ·⟩. */
-export const lineText = (style: Style, specification: Specification, cell: Cell) => tuple(style, [...take(valuesOf(specification, cell), cell.length - 1), style.dot]);
+export const lineText = (style: Style, specification: Specification, cell: Cell) =>
+  tuple(style, [...take(valuesOf(specification, cell), cell.length - 1), style.dot]);
 
 /** The two crossings an unordered note could mean, in a fixed order that does not give the answer away. */
 export const setCandidates = (style: Style, { at }: ClueSpecification) => {
@@ -44,7 +54,11 @@ export const fishName = (
     .with("tenggiri", constant(fishTenggiri))
     .exhaustive();
 
-export const axisLetters = ({ axisLetter1, axisLetter2, axisLetter3 }: Labels) => [axisLetter1, axisLetter2, axisLetter3];
+export const axisLetters = ({ axisLetter1, axisLetter2, axisLetter3 }: Labels) => [
+  axisLetter1,
+  axisLetter2,
+  axisLetter3,
+];
 
 /** Ripple reading, e.g. "T1 · B0" or "T1 · B0 · K2". */
 export const readoutText = (counts: number[], labels: Labels) => {

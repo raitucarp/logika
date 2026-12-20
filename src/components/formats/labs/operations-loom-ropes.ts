@@ -13,7 +13,12 @@ export type TieLevel = keyof typeof TIE_HEIGHT;
 export function arcCurve(from: THREE.Vector3, to: THREE.Vector3, lift = 0.45, lean = 0.22): THREE.Curve<THREE.Vector3> {
   const direction = to.clone().sub(from);
   const side = new THREE.Vector3().crossVectors(UP, direction).normalize().multiplyScalar(-lean);
-  const mid = from.clone().add(to).multiplyScalar(0.5).add(side).add(new THREE.Vector3(0, lift, 0));
+  const mid = from
+    .clone()
+    .add(to)
+    .multiplyScalar(0.5)
+    .add(side)
+    .add(new THREE.Vector3(0, lift, 0));
   return new THREE.QuadraticBezierCurve3(from, mid, to);
 }
 
@@ -22,8 +27,23 @@ export function loopCurve(tie: THREE.Vector3, out: THREE.Vector3, size = 0.42): 
   const outward = out.clone().setY(0).normalize();
   const sideways = new THREE.Vector3().crossVectors(UP, outward);
   const at = ([first, upward, second]: number[]) =>
-    tie.clone().add(outward.clone().multiplyScalar(first * size)).add(new THREE.Vector3(0, upward * size, 0)).add(sideways.clone().multiplyScalar(second * size));
-  return new THREE.CatmullRomCurve3(map([[0.12, 0, -0.25], [0.7, 0.55, -0.55], [1.35, 0.45, 0], [0.7, 0.3, 0.55], [0.12, 0, 0.25]], at));
+    tie
+      .clone()
+      .add(outward.clone().multiplyScalar(first * size))
+      .add(new THREE.Vector3(0, upward * size, 0))
+      .add(sideways.clone().multiplyScalar(second * size));
+  return new THREE.CatmullRomCurve3(
+    map(
+      [
+        [0.12, 0, -0.25],
+        [0.7, 0.55, -0.55],
+        [1.35, 0.45, 0],
+        [0.7, 0.3, 0.55],
+        [0.12, 0, 0.25],
+      ],
+      at
+    )
+  );
 }
 
 /** Evenly spaced points along a curve (for morphing one rope shape into another). */
@@ -42,7 +62,13 @@ export const interpolatePoints = (first: THREE.Vector3[], second: THREE.Vector3[
 
 export function ropeMaterial(color: number) {
   return new THREE.MeshPhysicalMaterial({
-    color, emissive: color, emissiveIntensity: 0.12, roughness: 0.55, sheen: 0.6, transparent: true, opacity: 1,
+    color,
+    emissive: color,
+    emissiveIntensity: 0.12,
+    roughness: 0.55,
+    sheen: 0.6,
+    transparent: true,
+    opacity: 1,
   });
 }
 

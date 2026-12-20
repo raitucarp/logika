@@ -44,7 +44,10 @@ function curveOf(point: THREE.Vector3, otherPoint: THREE.Vector3, bend: number) 
   const mid = point.clone().lerp(otherPoint, 0.5);
   const direction = otherPoint.clone().sub(point);
   const side = new THREE.Vector3(-direction.y, direction.x, 0).normalize().multiplyScalar(bend);
-  const control = bend !== 0 ? mid.add(side).setZ(mid.z + 0.25) : new THREE.Vector3(point.x * 0.7 + otherPoint.x * 0.3, mid.y, mid.z + 0.12);
+  const control =
+    bend !== 0
+      ? mid.add(side).setZ(mid.z + 0.25)
+      : new THREE.Vector3(point.x * 0.7 + otherPoint.x * 0.3, mid.y, mid.z + 0.12);
   return new THREE.QuadraticBezierCurve3(point, control, otherPoint);
 }
 

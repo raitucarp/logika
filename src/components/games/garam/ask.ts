@@ -22,7 +22,8 @@ export function createAsk(flow: Flow) {
 
   const answer = (index: number) => {
     const currentAskRound = askRound();
-    if (!idle() || !currentAskRound || !currentAskRound.options || index < 0 || index >= currentAskRound.options.length) return;
+    if (!idle() || !currentAskRound || !currentAskRound.options || index < 0 || index >= currentAskRound.options.length)
+      return;
     if (index === currentAskRound.answer) return finishRound(currentAskRound.done);
     penalize(currentAskRound.whys?.[index] || `${labels.optionWrong} ${currentAskRound.hint}`);
   };
@@ -38,7 +39,13 @@ export function createAsk(flow: Flow) {
     const tallyNumber = numberAt(state.path, offset, pan);
     if (tallyNumber !== null) return toast(fill(labels.pickRaked, { pan: name(pan), k: tallyNumber }), "info");
     if (!inWindow(specification.rows, specification.columns, pan)) return toast(labels.pickGhost, "info");
-    penalize(fill(labels.pickWrong, { pan: name(pan), k: offset + zigNumber(pan), want: offset + zigNumber(currentAskRound.pick) }));
+    penalize(
+      fill(labels.pickWrong, {
+        pan: name(pan),
+        k: offset + zigNumber(pan),
+        want: offset + zigNumber(currentAskRound.pick),
+      })
+    );
   };
 
   const hint = () => {

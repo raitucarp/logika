@@ -40,7 +40,8 @@ export const cropKeys = (specification: Specification) => {
   return uniq(map(cropTiles(specification), createCropKey));
 };
 
-export const badgeNumber = (specification: Specification, key: string) => `${indexOf(cropKeys(specification), key) + 1}`;
+export const badgeNumber = (specification: Specification, key: string) =>
+  `${indexOf(cropKeys(specification), key) + 1}`;
 
 export const makeBadge = (text: string, { dry }: CropSpecification, { ink, paper, soga, sage }: GamePalette) =>
   makeTextSprite(text, {

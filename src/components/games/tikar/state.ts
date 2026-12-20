@@ -35,7 +35,8 @@ export interface SessionState {
 export const orderOf = ({ orders }: Specification, { orderIndex }: SessionState): Order => orders[orderIndex];
 
 /** The mat the loom starts an order with: plain, or the old mat to be read. */
-export const startingMaterial = (specification: Specification, { kind, rule }: Order) => new Set(kind === "decode" ? cellsOf(specification, rule) : []);
+export const startingMaterial = (specification: Specification, { kind, rule }: Order) =>
+  new Set(kind === "decode" ? cellsOf(specification, rule) : []);
 
 export const createState = (specification: Specification): SessionState => {
   const readToolUses = ({ kind, uses }: ToolSpecification): [ToolKind, number] => [kind, uses];
@@ -77,6 +78,8 @@ export function hudItems(specification: Specification, state: SessionState, labe
     drops !== undefined ? { label: hudDye, value: `${drops}`, tone: drops <= 1 ? "warn" : "default" } : null,
     { label: hudChances, value: `${state.chances}`, tone: state.chances <= 1 ? "bad" : "default" },
     { label: hudTime, value: clock(left), tone: left <= 20 ? "bad" : "default" },
-    isWeaving ? { label: hudTool, value: toolWords(state.tool, labels).name, tone: state.tool === "dot" ? "default" : "good" } : null,
+    isWeaving
+      ? { label: hudTool, value: toolWords(state.tool, labels).name, tone: state.tool === "dot" ? "default" : "good" }
+      : null,
   ] satisfies (HudItem | null)[]);
 }

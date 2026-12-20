@@ -26,7 +26,9 @@ export const below = (x: Real): FractionSet => [{ low: null, high: open(x) }];
 export const inInterval = (interval: Interval, fraction: Fraction) => {
   const low = interval.low === null ? 1 : compareFractionToReal(fraction, interval.low.at);
   const high = interval.high === null ? -1 : compareFractionToReal(fraction, interval.high.at);
-  return (low > 0 || (low === 0 && !!interval.low?.isClosed)) && (high < 0 || (high === 0 && !!interval.high?.isClosed));
+  return (
+    (low > 0 || (low === 0 && !!interval.low?.isClosed)) && (high < 0 || (high === 0 && !!interval.high?.isClosed))
+  );
 };
 
 export const member = (set: FractionSet, fraction: Fraction) => {
@@ -92,7 +94,9 @@ export const bigger = (set: FractionSet, fraction: Fraction): Fraction | null =>
 export const nearTop = (interval: Interval): Fraction | null => {
   if (!interval.high) return memberOf(interval);
   const base = fraction(Math.ceil(approximateReal(interval.high.at)) - 1);
-  return interval.low && compareFractionToReal(base, interval.low.at) < 0 ? memberOf(interval) : between(rational(base), interval.high.at);
+  return interval.low && compareFractionToReal(base, interval.low.at) < 0
+    ? memberOf(interval)
+    : between(rational(base), interval.high.at);
 };
 
 export const isAll = (set: FractionSet) => set.length === 1 && set[0].low === null && set[0].high === null;

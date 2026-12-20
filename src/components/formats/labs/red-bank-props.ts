@@ -10,7 +10,13 @@ export const FAR_Z = -2.7;
 export const LAMP_GAP = 0.2;
 export const BOARD_Y = 0.35;
 
-export const mesh = <MeshMaterial extends THREE.Material>(geometry: THREE.BufferGeometry, material: MeshMaterial, x: number, y: number, z: number) => {
+export const mesh = <MeshMaterial extends THREE.Material>(
+  geometry: THREE.BufferGeometry,
+  material: MeshMaterial,
+  x: number,
+  y: number,
+  z: number
+) => {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(x, y, z);
   return mesh;
@@ -111,7 +117,23 @@ export function makeFigure(cloth: number, cap: number) {
   const group = new THREE.Group();
   const body = new THREE.MeshStandardMaterial({ color: cloth, roughness: 0.8 });
   group.add(mesh(new THREE.CapsuleGeometry(0.1, 0.32, 4, 10), body, 0, 0.3, 0));
-  group.add(mesh(new THREE.SphereGeometry(0.085, 14, 10), new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 0.7 }), 0, 0.62, 0));
-  group.add(mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.07, 14), new THREE.MeshStandardMaterial({ color: cap, roughness: 0.7 }), 0, 0.69, 0));
+  group.add(
+    mesh(
+      new THREE.SphereGeometry(0.085, 14, 10),
+      new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 0.7 }),
+      0,
+      0.62,
+      0
+    )
+  );
+  group.add(
+    mesh(
+      new THREE.CylinderGeometry(0.07, 0.08, 0.07, 14),
+      new THREE.MeshStandardMaterial({ color: cap, roughness: 0.7 }),
+      0,
+      0.69,
+      0
+    )
+  );
   return group;
 }

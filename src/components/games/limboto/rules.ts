@@ -81,7 +81,10 @@ export const startLevels = ({ basins }: Specification): Levels => {
 };
 
 /** Heights after a step's own settings. */
-export const withSet = (levels: Levels, set?: Record<string, Value>): Levels => ({ ...levels, ...mapValues(set ?? {}, parseSurd) });
+export const withSet = (levels: Levels, set?: Record<string, Value>): Levels => ({
+  ...levels,
+  ...mapValues(set ?? {}, parseSurd),
+});
 
 /** Basins whose height differs from the target, with both heights. */
 export const unmet = (levels: Levels, targets: Record<string, Value>) => {

@@ -42,7 +42,8 @@ export const wetAt = (specification: Specification, springs: SpringState[], tile
   return compact(map(flowing(specification, springs), findWateringSpring));
 };
 
-export const plotHappy = ({ need, dry }: CropSpecification, wet: string[], family: string[]) => member(need, wet, family) !== !!dry;
+export const plotHappy = ({ need, dry }: CropSpecification, wet: string[], family: string[]) =>
+  member(need, wet, family) !== !!dry;
 
 export const cropTiles = (specification: Specification) => {
   const isCropTile = (tile: Tile) => !!specification.crops[cellAt(specification, tile)];

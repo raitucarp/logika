@@ -32,7 +32,11 @@ export const cannonX = (cannonNumber: number) => (cannonNumber - (COUNT + 1) / 2
 
 /** Where the mouth of cannon n is, in the deck's frame (deck top at y = 0). */
 export const muzzleOf = (cannonNumber: number) =>
-  new THREE.Vector3(cannonX(cannonNumber), AXIS_Y + Math.sin(TILT) * (LOG_LENGTH / 2), -Math.cos(TILT) * (LOG_LENGTH / 2));
+  new THREE.Vector3(
+    cannonX(cannonNumber),
+    AXIS_Y + Math.sin(TILT) * (LOG_LENGTH / 2),
+    -Math.cos(TILT) * (LOG_LENGTH / 2)
+  );
 
 export function createCannonMaterials(surface: SharedSurfacePack): CannonMaterials {
   const badge = createBadgeMaterials(surface);
@@ -41,8 +45,20 @@ export function createCannonMaterials(surface: SharedSurfacePack): CannonMateria
     water: new THREE.MeshStandardMaterial({ color: 0x24496b, roughness: 0.2, metalness: 0.4 }),
     soil: new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.95 }),
     log: badge.darkTeak,
-    smoke: new THREE.MeshStandardMaterial({ color: 0xe4e7ee, roughness: 1, transparent: true, opacity: 0.6, depthWrite: false }),
-    flame: new THREE.MeshStandardMaterial({ color: 0xffd36b, emissive: 0xffa22e, emissiveIntensity: 1.8, transparent: true, opacity: 0.9 }),
+    smoke: new THREE.MeshStandardMaterial({
+      color: 0xe4e7ee,
+      roughness: 1,
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false,
+    }),
+    flame: new THREE.MeshStandardMaterial({
+      color: 0xffd36b,
+      emissive: 0xffa22e,
+      emissiveIntensity: 1.8,
+      transparent: true,
+      opacity: 0.9,
+    }),
     ring: new THREE.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
     lampOn: new THREE.MeshStandardMaterial({ color: 0xffd36b, emissive: 0xffb02e, emissiveIntensity: 1.6 }),
     lampOff: new THREE.MeshStandardMaterial({ color: 0x3a3a42, roughness: 0.5 }),
@@ -68,5 +84,11 @@ export function plate(text: string, background: string, foreground = "#2a1a10", 
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  return place(new THREE.PlaneGeometry(width, height), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }), 0, 0, 0);
+  return place(
+    new THREE.PlaneGeometry(width, height),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }),
+    0,
+    0,
+    0
+  );
 }

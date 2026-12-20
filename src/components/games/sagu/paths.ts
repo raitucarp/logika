@@ -25,22 +25,31 @@ export function stationPath(plan: Plan, id: string): THREE.Vector3[] {
   if (!spot) return [vector(0, 0)];
   const standZ = spot.z + STAND_DELTA_Z;
   const alley = spot.x + deltaX / 2;
-  return spot.z >= frontZ(plan) - 0.01 ? [vector(spot.x, 0), vector(spot.x, standZ)] : [vector(alley, 0), vector(alley, standZ), vector(spot.x, standZ)];
+  return spot.z >= frontZ(plan) - 0.01
+    ? [vector(spot.x, 0), vector(spot.x, standZ)]
+    : [vector(alley, 0), vector(alley, standZ), vector(spot.x, standZ)];
 }
 
 /** Where batches wait before they leave. */
-export const startPoint = ({ isTall, spine, jetty }: Plan) => (isTall ? vector(spine.x0, 0) : vector(jetty.x + 0.2, jetty.z - 0.1));
+export const startPoint = ({ isTall, spine, jetty }: Plan) =>
+  isTall ? vector(spine.x0, 0) : vector(jetty.x + 0.2, jetty.z - 0.1);
 
 /** From the walkway to the end: a pot, or the Ondofolo's door. */
 export function endPath(plan: Plan, pot: string | null): THREE.Vector3[] {
   const { potSpots, isTall, spine, house } = plan;
   const spot = pot ? potSpots[pot] : null;
-  if (spot) return isTall ? [vector(spot.x, 0), vector(spot.x, spot.z - 0.05, 0.12)] : [vector(spine.x1, 0), vector(spot.x - 0.1, spot.z, 0.12)];
+  if (spot)
+    return isTall
+      ? [vector(spot.x, 0), vector(spot.x, spot.z - 0.05, 0.12)]
+      : [vector(spine.x1, 0), vector(spot.x - 0.1, spot.z, 0.12)];
   return [vector(spine.x1, 0), vector(house.x - 0.1, house.z + 0.4)];
 }
 
 /** Points from one place (its own path from the walkway, reversed) to the next. */
-export const legPoints = (fromPath: THREE.Vector3[], toPath: THREE.Vector3[]) => [...[...fromPath].reverse(), ...toPath];
+export const legPoints = (fromPath: THREE.Vector3[], toPath: THREE.Vector3[]) => [
+  ...[...fromPath].reverse(),
+  ...toPath,
+];
 
 /** Every leg of a batch's journey: start → each station → end. */
 export function journey(plan: Plan, route: string[], pot: string | null): THREE.Vector3[][] {

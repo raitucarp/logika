@@ -52,9 +52,24 @@ const rectangleOf = (prop: Prop): Rectangle => {
 
 /** Canvases (CSS px) each shape is shown on, from the narrowest to the widest. */
 const CANVASES: Record<Shape, [number, number][]> = {
-  phone: [[341, 427], [341, 512], [375, 812], [430, 932]],
-  tablet: [[600, 900], [709, 887], [820, 1000], [834, 1112]],
-  wide: [[880, 790], [960, 600], [1218, 685], [1920, 1080]],
+  phone: [
+    [341, 427],
+    [341, 512],
+    [375, 812],
+    [430, 932],
+  ],
+  tablet: [
+    [600, 900],
+    [709, 887],
+    [820, 1000],
+    [834, 1112],
+  ],
+  wide: [
+    [880, 790],
+    [960, 600],
+    [1218, 685],
+    [1920, 1080],
+  ],
 };
 
 /** Screen area every canvas of the shape shows between the HUD band and the button band. */
@@ -80,7 +95,8 @@ export function seenBy(box: ScreenBox, shape: Shape): ScreenBox {
   };
 }
 
-const inside = ({ x0, x1, y0, y1 }: Rectangle, { screenX0, screenX1, screenY0, screenY1 }: ScreenBox) => x0 >= screenX0 && x1 <= screenX1 && y0 >= screenY0 && y1 <= screenY1;
+const inside = ({ x0, x1, y0, y1 }: Rectangle, { screenX0, screenX1, screenY0, screenY1 }: ScreenBox) =>
+  x0 >= screenX0 && x1 <= screenX1 && y0 >= screenY0 && y1 <= screenY1;
 
 /** Backdrop props standing whole inside `box` (the area every canvas shows) and clear of `rects`. */
 export function backdropOf(rectangles: Rectangle[], box: ScreenBox): Prop[] {

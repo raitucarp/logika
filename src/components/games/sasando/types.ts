@@ -104,7 +104,8 @@ export interface OrderStep extends StepBase {
 }
 
 /** The set the two pegs close in on: a few tones, or every x with x·x < r. */
-export type ToneSet = { readonly kind: "tones"; readonly tones: string[] } | { readonly kind: "sq"; readonly radicand: number };
+export type ToneSet =
+  { readonly kind: "tones"; readonly tones: string[] } | { readonly kind: "sq"; readonly radicand: number };
 
 /** Completeness by bisection: an upper peg from above, a lower peg from below, the midpoint tested each turn. */
 export interface BisectStep extends StepBase {

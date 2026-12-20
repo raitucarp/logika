@@ -33,7 +33,11 @@ function Buoys() {
 }
 
 const STAR = {
-  star: { d: "M60 3 L62 8 L67 8.5 L63 11.5 L64.5 16.5 L60 13.5 L55.5 16.5 L57 11.5 L53 8.5 L58 8 Z", fill: INK.gold, stroke: NO_OUTLINE },
+  star: {
+    d: "M60 3 L62 8 L67 8.5 L63 11.5 L64.5 16.5 L60 13.5 L55.5 16.5 L57 11.5 L53 8.5 L58 8 Z",
+    fill: INK.gold,
+    stroke: NO_OUTLINE,
+  },
   plate: { x: 47, y: 18, width: 26, height: 8, rx: 2, fill: INK.raised, stroke: INK.gold, strokeWidth: "0.7" },
   label: { x: 60, y: 23.6, content: "ℤ⁺ ≈ ℤ", color: INK.gold, size: 4.4 },
 } as const;

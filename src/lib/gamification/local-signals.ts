@@ -1,5 +1,18 @@
 /** Progress kept in localStorage rather than the database: best game stars per level, and found secrets. */
-import { flatMap, fromPairs, isArray, isNumber, isString, mergeWith, pickBy, sum, times, toPairs, uniq, values } from "lodash-es";
+import {
+  flatMap,
+  fromPairs,
+  isArray,
+  isNumber,
+  isString,
+  mergeWith,
+  pickBy,
+  sum,
+  times,
+  toPairs,
+  uniq,
+  values,
+} from "lodash-es";
 import { GAME_PROGRESS_PREFIX } from "@/components/games/game-progress";
 import { isProgressAllowed } from "@/lib/analytics/consent-store";
 import { trackEvent } from "@/lib/analytics/track";
@@ -29,7 +42,8 @@ const writeStoredJson = (storage: Storage, storageKey: string, jsonContent: unkn
   storage.setItem(storageKey, storedJson);
 };
 
-const isJsonRecord = (candidate: unknown): candidate is JsonRecord => typeof candidate === "object" && candidate !== null;
+const isJsonRecord = (candidate: unknown): candidate is JsonRecord =>
+  typeof candidate === "object" && candidate !== null;
 
 const levelStarsOf = (storedJson: string | null): LevelStars => {
   const parsedLevels = parseStoredJson(storedJson);
@@ -86,7 +100,8 @@ export const markSecret = (flag: string) => {
   trackEvent("secret_found", { event_category: SECRET_CATEGORY, secret_id: flag });
 };
 
-const keepBestStars = (currentStars?: number, restoredStars?: number) => Math.max(currentStars ?? 0, restoredStars ?? 0);
+const keepBestStars = (currentStars?: number, restoredStars?: number) =>
+  Math.max(currentStars ?? 0, restoredStars ?? 0);
 
 /** Restores game stars and found secrets from a backup, keeping whichever result is better per level. */
 export const restoreLocalSignals = (games: GameStarsBySlug = {}, secrets: readonly string[] = NO_SECRETS) => {

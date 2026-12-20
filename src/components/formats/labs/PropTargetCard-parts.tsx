@@ -26,7 +26,14 @@ interface TargetActionsProps {
 }
 
 /** Call the target impossible, or clear the arrows. */
-export function TargetActions({ configuration, solved, target, claimImpossible, clearRelation, copy }: TargetActionsProps) {
+export function TargetActions({
+  configuration,
+  solved,
+  target,
+  claimImpossible,
+  clearRelation,
+  copy,
+}: TargetActionsProps) {
   const isSolved = includes(solved, target.id);
   const solvedBadge = isSolved ? <span className={LAB_BADGES.solid}>{configuration.solvedBadge}</span> : null;
   return (

@@ -23,7 +23,8 @@ const contractHow = (labels: Labels, contract: Contract) => labels[`how${cap(con
 export const listText = ({ listJoin, listLast }: Labels, names: string[]) =>
   names.length <= 1 ? (names[0] ?? "") : `${join(names.slice(0, -1), listJoin)}${listLast}${names[names.length - 1]}`;
 
-export const whoOn = ({ name }: RoundInformation, labels: Labels, formation: Formation, rug: string) => listText(labels, map(dancersOnRug(formation, rug), name));
+export const whoOn = ({ name }: RoundInformation, labels: Labels, formation: Formation, rug: string) =>
+  listText(labels, map(dancersOnRug(formation, rug), name));
 
 /** The board: title, its short rule and the sizes of the two rows (unrolled mats only). */
 export function boardText(information: RoundInformation, labels: Labels, formation: Formation, answered: number) {
@@ -100,7 +101,10 @@ export function howPossible(information: RoundInformation, labels: Labels, forma
 export function witnessText(information: RoundInformation, labels: Labels, formation: Formation, rug: string) {
   const { markEmpty, markShared } = labels;
   const isEmptyCase = dancersOnRug(formation, rug).length === 0;
-  return fill(isEmptyCase ? markEmpty : markShared, { mat: information.name(rug), who: whoOn(information, labels, formation, rug) });
+  return fill(isEmptyCase ? markEmpty : markShared, {
+    mat: information.name(rug),
+    who: whoOn(information, labels, formation, rug),
+  });
 }
 
 /** Hover note of a mat: who lands on it, or that it is empty or rolled. */

@@ -14,7 +14,10 @@ export interface Target {
 }
 
 /** A plaque on the table: a value to play, an answer to Rio, or "done" while flipping. */
-export type Option = { readonly kind: "value"; readonly value: number } | { readonly kind: "answer"; readonly answer: Answer } | { readonly kind: "done" };
+export type Option =
+  | { readonly kind: "value"; readonly value: number }
+  | { readonly kind: "answer"; readonly answer: Answer }
+  | { readonly kind: "done" };
 
 /** Rows (cards, −1 for the counter-card) lit after a move. */
 export interface Flash {
@@ -70,7 +73,8 @@ export function createState(specification: Specification): SessionState {
 
 export const blemishOf = ({ mistakes, wasted }: SessionState) => mistakes + wasted;
 
-export const sameTarget = (target: Target | null, otherTarget: Target | null) => !!target && !!otherTarget && target.plaque === otherTarget.plaque && target.beat === otherTarget.beat;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target && !!otherTarget && target.plaque === otherTarget.plaque && target.beat === otherTarget.beat;
 
 export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { steps } = specification;

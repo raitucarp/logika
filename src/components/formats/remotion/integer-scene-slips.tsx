@@ -17,7 +17,10 @@ const RIGHT = 450;
 const BOX = { x: 745, y: 210 };
 
 /** Where a slip card sits at progress p of its slide into the box (and how big it is). */
-const slide = (x: number, progress: number) => ({ x: round(x + (BOX.x - x) * progress, 2), y: round(292 + (BOX.y - 40 - 292) * progress, 2) });
+const slide = (x: number, progress: number) => ({
+  x: round(x + (BOX.x - x) * progress, 2),
+  y: round(292 + (BOX.y - 40 - 292) * progress, 2),
+});
 
 const SLIP_STACK = {
   inCrates: { y: BASE, kind: "in" },

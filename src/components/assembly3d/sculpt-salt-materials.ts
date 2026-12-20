@@ -27,7 +27,8 @@ export const PAN = 0.32;
 export const DIKE_HEIGHT = 0.08;
 
 /** Centre of pan ⟨n, m⟩ in the field's own frame: row 0 in front, rows running away from the viewer, column m to the right. */
-export const panAt = (row: number, column: number) => new THREE.Vector3((column - (SIDE - 1) / 2) * PITCH, DIKE_HEIGHT * 0.4, ((SIDE - 1) / 2 - row) * PITCH);
+export const panAt = (row: number, column: number) =>
+  new THREE.Vector3((column - (SIDE - 1) / 2) * PITCH, DIKE_HEIGHT * 0.4, ((SIDE - 1) / 2 - row) * PITCH);
 
 /** The pans of the first five diagonals, in the order the zig-zag rake reaches them (tally numbers 0 … 14). */
 export const ZIG_ORDER = map(range(triangle(SIDE)), zigPan);
@@ -68,7 +69,10 @@ export function signStake(materials: SaltMaterials, text: string, height: number
   const group = new THREE.Group();
   const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, height, 8), materials.bamboo);
   stake.position.y = height / 2;
-  const face = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.012), new THREE.MeshStandardMaterial({ color: ground, roughness: 0.8 }));
+  const face = new THREE.Mesh(
+    new THREE.BoxGeometry(0.14, 0.1, 0.012),
+    new THREE.MeshStandardMaterial({ color: ground, roughness: 0.8 })
+  );
   face.position.y = height + 0.05;
   const tag = screenTag(text, background);
   tag.position.y = height + 0.26;

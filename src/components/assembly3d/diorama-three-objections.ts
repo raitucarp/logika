@@ -43,7 +43,11 @@ function buildPendapaFloor(root: THREE.Group, materials: ObjectionMaterials) {
  * Steps: the order stair R → twin chests R and S → the self-swallowing basket of ∈ →
  * three name boards and the predicate rope → the agreement gong.
  */
-export function buildThreeObjectionsDiorama(root: THREE.Group, surface: SharedSurfacePack, registerPart: PartRegistrar) {
+export function buildThreeObjectionsDiorama(
+  root: THREE.Group,
+  surface: SharedSurfacePack,
+  registerPart: PartRegistrar
+) {
   const materials = createObjectionMaterials(surface);
   buildPendapaFloor(root, materials);
 

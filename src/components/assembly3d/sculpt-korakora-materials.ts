@@ -24,20 +24,35 @@ export function createKorakoraMaterials(surface: SharedSurfacePack): KorakoraMat
   const plain = (color: number, roughness = 0.7) => new THREE.MeshStandardMaterial({ color, roughness });
   return {
     ...createBadgeMaterials(surface),
-    sea: new THREE.MeshStandardMaterial({ color: 0x3f9db0, roughness: 0.25, metalness: 0.1, transparent: true, opacity: 0.88 }),
+    sea: new THREE.MeshStandardMaterial({
+      color: 0x3f9db0,
+      roughness: 0.25,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.88,
+    }),
     sand: plain(0xe3cd9a, 0.95),
     grass: plain(0x6f9a4a, 0.9),
     volcano: plain(0x5d6b4c, 0.95),
     rock: plain(0x8a7d6a, 0.9),
     ternate: plain(0xc0432f, 0.5),
     tidore: plain(0x1f7f78, 0.5),
-    buoy: new THREE.MeshStandardMaterial({ color: 0xe8442e, emissive: 0x5a120a, emissiveIntensity: 0.4, roughness: 0.4 }),
-    star: new THREE.MeshStandardMaterial({ color: 0xffd36b, emissive: 0xffb020, emissiveIntensity: 1.1, roughness: 0.25 }),
+    buoy: new THREE.MeshStandardMaterial({
+      color: 0xe8442e,
+      emissive: 0x5a120a,
+      emissiveIntensity: 0.4,
+      roughness: 0.4,
+    }),
+    star: new THREE.MeshStandardMaterial({
+      color: 0xffd36b,
+      emissive: 0xffb020,
+      emissiveIntensity: 1.1,
+      roughness: 0.25,
+    }),
     shirt: plain(0xf1ece0, 0.8),
     skin: plain(0x9a6a45, 0.7),
   };
 }
-
 
 /** Shore edges at ±SHORE_X; finger piers reach in to ±PIER_X, where the boats moor at ±MOOR_X. */
 export const SHORE_X = 1.35;
@@ -70,7 +85,13 @@ export function numberPlate(text: string, width = 0.2, height = 0.13) {
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  return place(new THREE.PlaneGeometry(width, height), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }), 0, 0, 0);
+  return place(
+    new THREE.PlaneGeometry(width, height),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }),
+    0,
+    0,
+    0
+  );
 }
 
 type Side = "ternate" | "tidore";

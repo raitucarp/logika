@@ -36,7 +36,14 @@ export function makeFloorText(text: string, color: string, size: number) {
 }
 
 export const mirrorMaterial = ({ inkSoft }: GamePalette, isDimmed = false) =>
-  makeRisoMaterial({ color: MIRROR, emissive: isDimmed ? inkSoft : "#a9cfd4", emissiveIntensity: isDimmed ? 0.2 : 0.35, roughness: 0.18, metalness: 0.3, halftone: 0.15 });
+  makeRisoMaterial({
+    color: MIRROR,
+    emissive: isDimmed ? inkSoft : "#a9cfd4",
+    emissiveIntensity: isDimmed ? 0.2 : 0.35,
+    roughness: 0.18,
+    metalness: 0.3,
+    halftone: 0.15,
+  });
 
 function buildWalls(columns: number, rows: number, palette: GamePalette) {
   const { soga } = palette;
@@ -68,7 +75,11 @@ function buildWalls(columns: number, rows: number, palette: GamePalette) {
   return group;
 }
 
-function buildHallCarpet(specification: Specification, labels: Labels, palette: GamePalette): { group: THREE.Group; texts: THREE.Mesh<THREE.PlaneGeometry>[] } {
+function buildHallCarpet(
+  specification: Specification,
+  labels: Labels,
+  palette: GamePalette
+): { group: THREE.Group; texts: THREE.Mesh<THREE.PlaneGeometry>[] } {
   const { nila, inkSoft } = palette;
   const { hallSign, serambiSign } = labels;
   const group = new THREE.Group();

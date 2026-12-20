@@ -10,8 +10,27 @@ import { makeTowerModel } from "./pieces-towers";
 import { fill } from "./rules";
 import { createSize, makePierPosts, measureScreenWidth } from "./shop-helpers";
 import type { Labels, TowerSpecification } from "./types";
-import type { CopyPositionInput, PlaceCardOnDeckInput, ResetCardLayoutInput, SetMaterialOpacityInput, Shop } from "./shop-types";
-import { BEVEL_GROWTH, CARD_COLUMNS, CARD_Y, DECK_HEIGHT, DECK_SCREEN, DECK_Y, DEPTH_SHOWN, GAP, PIER_TAG, PIER_Z, STEP, TOUCH_TAG } from "./shop-sizes";
+import type {
+  CopyPositionInput,
+  PlaceCardOnDeckInput,
+  ResetCardLayoutInput,
+  SetMaterialOpacityInput,
+  Shop,
+} from "./shop-types";
+import {
+  BEVEL_GROWTH,
+  CARD_COLUMNS,
+  CARD_Y,
+  DECK_HEIGHT,
+  DECK_SCREEN,
+  DECK_Y,
+  DEPTH_SHOWN,
+  GAP,
+  PIER_TAG,
+  PIER_Z,
+  STEP,
+  TOUCH_TAG,
+} from "./shop-sizes";
 
 export function buildShop(
   root: THREE.Object3D,

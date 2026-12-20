@@ -1,8 +1,19 @@
 import { every, isEmpty, join, map } from "lodash-es";
 import { match } from "ts-pattern";
-import type { PropertiesArrow, PropertiesBadgeCopy, PropertiesTarget, RelationPropertyId } from "@/data/schema/properties-lab";
+import type {
+  PropertiesArrow,
+  PropertiesBadgeCopy,
+  PropertiesTarget,
+  RelationPropertyId,
+} from "@/data/schema/properties-lab";
 import { holds, type Witness } from "./prop-relation-math";
-import { WhenChainArrowsInput, WhenMissingLoopInput, WhenOneWayInput, witnessArrows, WitnessArrows } from "./prop-witness-arrows";
+import {
+  WhenChainArrowsInput,
+  WhenMissingLoopInput,
+  WhenOneWayInput,
+  witnessArrows,
+  WitnessArrows,
+} from "./prop-witness-arrows";
 
 export const arrowIn = (list: PropertiesArrow[], x: string, y: string) => {
   const matchesArrow = ([first, second]: PropertiesArrow) => first === x && second === y;
@@ -76,4 +87,7 @@ export const arrowTone = (focus: GraphFocus | null, x: string, y: string): Arrow
   return match(focus).with(null, whenNoFocus).with({ isHolding: true }, whenHolding).otherwise(otherwiseWitnessOrFaded);
 };
 
-export const focusFor = (witness: Witness | null): GraphFocus => ({ ...witnessArrows(witness), isHolding: witness === null });
+export const focusFor = (witness: Witness | null): GraphFocus => ({
+  ...witnessArrows(witness),
+  isHolding: witness === null,
+});

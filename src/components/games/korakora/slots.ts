@@ -27,4 +27,5 @@ export function atSlot(fleet: FleetSpecification, slotIndex: number): { id: stri
 }
 
 /** Is a slot inside the window? */
-export const inWindow = (slotIndex: number, offset: number, width: number) => slotIndex >= offset && slotIndex < offset + width;
+export const inWindow = (slotIndex: number, offset: number, width: number) =>
+  slotIndex >= offset && slotIndex < offset + width;

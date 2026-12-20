@@ -4,7 +4,13 @@ import type { CauchySameConfiguration } from "./cauchy-lab-same";
 import type { CauchySasandoConfiguration } from "./cauchy-lab-sasando";
 
 export type { CauchySameConfiguration, CauchySamePair } from "./cauchy-lab-same";
-export type { CauchySasandoConfiguration, CauchySasandoPicks, CauchySasandoSet, CauchySasandoTags, CauchySetKind } from "./cauchy-lab-sasando";
+export type {
+  CauchySasandoConfiguration,
+  CauchySasandoPicks,
+  CauchySasandoSet,
+  CauchySasandoTags,
+  CauchySetKind,
+} from "./cauchy-lab-sasando";
 
 /** A rational p/q (q ≥ 1), e.g. a choice of ε or a start value. */
 export interface CauchyFraction {

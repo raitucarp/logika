@@ -78,7 +78,10 @@ function loom(alphabet: string, palette: GamePalette, kit: BeadKit): THREE.Objec
 
 function net(palette: GamePalette): THREE.Object3D[] {
   const { nila, clay, water } = palette;
-  const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.045, 10, 32), makeRisoMaterial({ color: nila, halftone: 0.3 }));
+  const hoop = new THREE.Mesh(
+    new THREE.TorusGeometry(0.3, 0.045, 10, 32),
+    makeRisoMaterial({ color: nila, halftone: 0.3 })
+  );
   hoop.position.y = 0.72;
   const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.45, 8), makeRisoMaterial({ color: clay }));
   post.position.y = 0.3;

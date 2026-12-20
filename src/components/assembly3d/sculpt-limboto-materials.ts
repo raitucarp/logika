@@ -25,8 +25,17 @@ export interface LimbotoMaterials extends BadgeMaterials {
 
 const standard = (color: number, roughness = 0.75) => new THREE.MeshStandardMaterial({ color, roughness });
 const glass = (color: number, opacity: number) =>
-  new THREE.MeshStandardMaterial({ color, roughness: 0.15, metalness: 0.05, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
-const glow = (color: number, emissive: number) => new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: 0.55, roughness: 0.4 });
+  new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.15,
+    metalness: 0.05,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+const glow = (color: number, emissive: number) =>
+  new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: 0.55, roughness: 0.4 });
 
 export function createLimbotoMaterials(surface: SharedSurfacePack): LimbotoMaterials {
   return {
@@ -45,7 +54,13 @@ export function createLimbotoMaterials(surface: SharedSurfacePack): LimbotoMater
     zinc: standard(0x9aa3a6, 0.45),
     bamboo: standard(0xd9b66a, 0.55),
     drum: standard(0x2f6fa8, 0.4),
-    net: new THREE.MeshStandardMaterial({ color: 0x29443f, roughness: 0.9, transparent: true, opacity: 0.45, depthWrite: false }),
+    net: new THREE.MeshStandardMaterial({
+      color: 0x29443f,
+      roughness: 0.9,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false,
+    }),
     leaf: standard(0x4f8a3a, 0.7),
     mirror: new THREE.MeshStandardMaterial({ color: 0xdfe8ee, metalness: 0.9, roughness: 0.08 }),
   };

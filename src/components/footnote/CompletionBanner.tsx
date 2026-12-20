@@ -16,7 +16,10 @@ const { footnote } = formatsUiCopy;
 const CLAIM_HOVER = { scale: 1.03 };
 const CLAIM_TAP = { scale: 0.96 };
 
-const BANNER_CLASS_NAME = joinClassNames(surface({ ambient: true, padding: "lg", className: completionBannerStyles.layout() }), GAMIFIED);
+const BANNER_CLASS_NAME = joinClassNames(
+  surface({ ambient: true, padding: "lg", className: completionBannerStyles.layout() }),
+  GAMIFIED
+);
 const BADGE_CLASS_NAME = joinClassNames(pill({ tone: "gold" }), "gap-1.5");
 const DETAIL_CLASS_NAME = text({ leading: "none", className: "mt-1" });
 

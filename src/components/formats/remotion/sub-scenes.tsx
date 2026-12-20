@@ -37,7 +37,14 @@ function LetterDisc({ letter, centerX, centerY, color, ink }: LetterDiscProps) {
 }
 
 const NESTED = {
-  secondOval: { cx: "430", cy: "170", r: "142", fill: "rgba(73,182,198,0.12)", stroke: STAGE_INK.teal, strokeWidth: "3" },
+  secondOval: {
+    cx: "430",
+    cy: "170",
+    r: "142",
+    fill: "rgba(73,182,198,0.12)",
+    stroke: STAGE_INK.teal,
+    strokeWidth: "3",
+  },
   secondName: { ...BOLD, x: "585", y: "68", fill: STAGE_INK.teal, fontSize: "22" },
   firstOval: { r: "78", fill: "rgba(240,100,73,0.2)", stroke: STAGE_INK.coral, strokeWidth: "3" },
   firstName: { ...CENTERED_BOLD, x: "0", y: "-92", fill: STAGE_INK.coral, fontSize: "20" },

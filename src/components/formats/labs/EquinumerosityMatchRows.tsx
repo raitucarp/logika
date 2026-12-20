@@ -4,7 +4,13 @@ import React from "react";
 import { filter, findIndex, includes, map, max, some } from "lodash-es";
 import type { EquinumerosityLink } from "@/data/schema/equinumerosity-lab";
 import { Plate, Diner } from "./EquinumerosityMatchRows-parts";
-import { type EquinumerosityMatchRowsProps, DRAWING_HEIGHT, TEAL, CORAL, EQUINUMEROSITY_MATCH_ROWS } from "./equinumerosity-match-rows-drawing";
+import {
+  type EquinumerosityMatchRowsProps,
+  DRAWING_HEIGHT,
+  TEAL,
+  CORAL,
+  EQUINUMEROSITY_MATCH_ROWS,
+} from "./equinumerosity-match-rows-drawing";
 import type { RowMember } from "./equinumerosity-match-rows-drawing";
 
 interface RenderStubLineInput {

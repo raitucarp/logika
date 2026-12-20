@@ -21,7 +21,11 @@ interface Rope {
 }
 
 const makeRope = (geometry: THREE.BufferGeometry, color: string) =>
-  shadowed(new THREE.Mesh(geometry, makeRisoMaterial({ color, halftone: 0.25, emissive: color, emissiveIntensity: 0 })), true, false);
+  shadowed(
+    new THREE.Mesh(geometry, makeRisoMaterial({ color, halftone: 0.25, emissive: color, emissiveIntensity: 0 })),
+    true,
+    false
+  );
 
 export function buildRopes(specification: Specification, layout: Layout, labels: Labels, palette: GamePalette) {
   const { rows, columns, layers, layerY, postX, bridgeZ } = layout;

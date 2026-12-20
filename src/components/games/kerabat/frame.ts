@@ -53,8 +53,8 @@ const pointsOf = (node: THREE.Object3D, isTight: boolean): ScreenPoint[] => {
 };
 
 /** The object and its visible descendants (skipping hit volumes flagged `noFrame`). */
-const shown = (node: THREE.Object3D): THREE.Object3D[] => (node.visible && !node.userData.noFrame ? [node, ...flatMap(node.children, shown)] : []);
-
+const shown = (node: THREE.Object3D): THREE.Object3D[] =>
+  node.visible && !node.userData.noFrame ? [node, ...flatMap(node.children, shown)] : [];
 
 /** Screen box of everything visible under `root` plus extra world points. */
 export function screenBox(root: THREE.Object3D, extra: THREE.Vector3[], isTight = false): ScreenBox {

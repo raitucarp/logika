@@ -18,7 +18,11 @@ export const EQUIVALENCE_KIN_GRAPH = {
   roof: { fill: "var(--bg-surface)", strokeLinejoin: "round" },
   memberLabel: { textAnchor: "middle", fontSize: "15", fontWeight: "700", fontStyle: "italic" },
   memberName: { fontSize: "11", fontWeight: "600", fill: "var(--ink-muted)" },
-  drawing: { viewBox: `${-PAD} ${-PAD} ${GRAPH.width + PAD * 2} ${GRAPH.height + PAD * 2}`, className: equivalence.graphSvg(), fill: "none" },
+  drawing: {
+    viewBox: `${-PAD} ${-PAD} ${GRAPH.width + PAD * 2} ${GRAPH.height + PAD * 2}`,
+    className: equivalence.graphSvg(),
+    fill: "none",
+  },
 } as const;
 
 interface HouseMarkProps {

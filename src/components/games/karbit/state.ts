@@ -66,7 +66,11 @@ export const resetVolley = (state: SessionState, width: number) =>
   Object.assign(state, { fired: none(width), judged: none(width), errors: 0, isSolved: false });
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.button === otherTarget.button && target.option === otherTarget.option && target.cannon === otherTarget.cannon;
+  !!target &&
+  !!otherTarget &&
+  target.button === otherTarget.button &&
+  target.option === otherTarget.option &&
+  target.cannon === otherTarget.cannon;
 
 export function hudItems(specification: Specification, rounds: number, state: SessionState, labels: Labels): HudItem[] {
   const { hudRound, hudKarbit, hudBlemish, hudTempo, tempoSlow, tempoNormal } = labels;

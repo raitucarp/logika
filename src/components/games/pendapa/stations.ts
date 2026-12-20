@@ -38,7 +38,9 @@ function acceptCloth(palette: GamePalette) {
   const { sage, nila } = palette;
   const cloth = makeBlock(1.0, 0.05, 0.8, { color: sage, halftone: 0.35 }, 0.06);
   cloth.rotation.y = FACE;
-  const stamp = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.26, 14), makeRisoMaterial({ color: nila })));
+  const stamp = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.26, 14), makeRisoMaterial({ color: nila }))
+  );
   stamp.position.y = 0.18;
   return [cloth, stamp];
 }
@@ -88,7 +90,10 @@ export function makeGrandChest(labels: Labels, palette: GamePalette) {
   const lid = makeBlock(1.24, 0.14, 0.84, { color: gold, metalness: 0.5, halftone: 0.2 }, 0.06);
   lid.position.set(0, 0.62, -0.25);
   lid.rotation.x = -0.6;
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.6), makeRisoMaterial({ color: night, emissive: night, emissiveIntensity: 0.6 }));
+  const glow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.0, 0.6),
+    makeRisoMaterial({ color: night, emissive: night, emissiveIntensity: 0.6 })
+  );
   glow.rotation.x = -Math.PI / 2;
   glow.position.y = 0.61;
   inner.add(body, band, lid, glow, hitBox(1.4, 1.1, 1.0));

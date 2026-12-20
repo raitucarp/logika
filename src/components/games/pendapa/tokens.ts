@@ -60,12 +60,22 @@ export interface TokenView {
 }
 
 /** A token with its name above; `scale` sizes it (smaller inside a basket). */
-export function makeObjectToken(object: ObjectSpecification, palette: GamePalette, ui: number, scale = 1, labelY = 0.55, text: number = TEXT.small): TokenView {
+export function makeObjectToken(
+  object: ObjectSpecification,
+  palette: GamePalette,
+  ui: number,
+  scale = 1,
+  labelY = 0.55,
+  text: number = TEXT.small
+): TokenView {
   const { ink, paper, inkSoft } = palette;
   const group = new THREE.Group();
   const node = body(object, palette);
   node.scale.setScalar(scale);
-  const label = sized(makeTextSprite(object.name, { color: ink, background: paper, border: inkSoft, size: text * ui }), text);
+  const label = sized(
+    makeTextSprite(object.name, { color: ink, background: paper, border: inkSoft, size: text * ui }),
+    text
+  );
   label.position.y = labelY;
   label.material.depthTest = false;
   label.renderOrder = 8;

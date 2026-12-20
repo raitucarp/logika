@@ -23,7 +23,10 @@ export const pathText = ({ pathJoin }: Labels, path: string[]) => join(path, pat
 
 const pairVariables = (pair: Pair) => ({ a: pair[0], b: pair[1], p: pairMath(pair), q: pairMath([pair[1], pair[0]]) });
 
-export const orderVariables = (labels: Labels, { goods, to }: OrderSpecification) => ({ goods: goodsName(labels, goods), to });
+export const orderVariables = (labels: Labels, { goods, to }: OrderSpecification) => ({
+  goods: goodsName(labels, goods),
+  to,
+});
 
 /** Why the ship cannot sail from a to b (or circle a when a = b). */
 export const blockText = (
@@ -93,5 +96,8 @@ export const writeText = (
 /** "V = {Banda, Ambon, …}" for the ledger panel, split over two lines when long. */
 export const vertexLines = ({ ledgerVerticesHead, ledgerVerticesTail, ledgerVertices }: Labels, ids: string[]) =>
   ids.length > 4
-    ? [fill(ledgerVerticesHead, { list: join(ids.slice(0, 3), ", ") }), fill(ledgerVerticesTail, { list: join(ids.slice(3), ", ") })]
+    ? [
+        fill(ledgerVerticesHead, { list: join(ids.slice(0, 3), ", ") }),
+        fill(ledgerVerticesTail, { list: join(ids.slice(3), ", ") }),
+      ]
     : [fill(ledgerVertices, { list: join(ids, ", ") })];

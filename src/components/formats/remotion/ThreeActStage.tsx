@@ -68,14 +68,27 @@ export function ThreeActionStage({ scenes, sceneLabels, stageLabels = {}, palett
   const frame = useCurrentFrame();
   const actionIndex = actionNumberAt(frame) - 1;
   const { badge, formulaTag, heading, caption } = pickScene(scenes, sceneLabels, actionIndex);
-  const { tag = "#49B6C6", tagBorder = "rgba(73,182,198,0.3)", caption: captionColor = "rgba(246,240,228,0.9)" } = palette;
+  const {
+    tag = "#49B6C6",
+    tagBorder = "rgba(73,182,198,0.3)",
+    caption: captionColor = "rgba(246,240,228,0.9)",
+  } = palette;
   const captionStyle: CSSProperties = { fontSize: 18, textAlign: "center", color: captionColor };
-  const action = createElement(acts[actionIndex], { frame: frame - actionIndex * FRAMES_PER_ACTION, labels: stageLabels });
+  const action = createElement(acts[actionIndex], {
+    frame: frame - actionIndex * FRAMES_PER_ACTION,
+    labels: stageLabels,
+  });
 
   return (
     <AbsoluteFill style={stageStyleOf(palette)}>
       <StageBackdropSvg />
-      <StageHeader badge={badge} formulaTag={formulaTag} badgeColor={palette.badge} tagColor={tag} tagBorder={tagBorder} />
+      <StageHeader
+        badge={badge}
+        formulaTag={formulaTag}
+        badgeColor={palette.badge}
+        tagColor={tag}
+        tagBorder={tagBorder}
+      />
       <div className={DARK_STAGE} style={actionAreaStyleOf(palette)}>
         <ActionHeading heading={heading} />
         <div style={ACTION_STYLE}>{action}</div>

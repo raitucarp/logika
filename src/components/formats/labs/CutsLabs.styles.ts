@@ -9,16 +9,19 @@ export const cut = {
   /** Pale lake-and-wood board behind the number lines, by day and by night. */
   board: cva("overflow-x-auto rounded-2xl border border-line bg-[#f3ead8] p-2 dark:bg-[#22201a]"),
   svg: cva("block h-auto w-full"),
-  check: cva("flex items-start gap-2 rounded-xl border-[1.5px] p-3 text-sm leading-relaxed text-ink [overflow-wrap:anywhere]", {
-    variants: {
-      tone: {
-        ok: "border-secondary surface-tint-secondary/12",
-        fail: "border-primary surface-tint-primary/10",
-        skip: "border-line bg-canvas",
+  check: cva(
+    "flex items-start gap-2 rounded-xl border-[1.5px] p-3 text-sm leading-relaxed text-ink [overflow-wrap:anywhere]",
+    {
+      variants: {
+        tone: {
+          ok: "border-secondary surface-tint-secondary/12",
+          fail: "border-primary surface-tint-primary/10",
+          skip: "border-line bg-canvas",
+        },
       },
-    },
-    defaultVariants: { tone: "skip" },
-  }),
+      defaultVariants: { tone: "skip" },
+    }
+  ),
   checkIcon: cva("mt-0.5 h-4 w-4 shrink-0", {
     variants: { tone: { ok: "text-secondary", fail: "text-primary", skip: "text-ink-muted" } },
     defaultVariants: { tone: "skip" },

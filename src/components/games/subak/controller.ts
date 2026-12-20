@@ -13,7 +13,11 @@ interface ControllerDependencies {
   readonly labels: Labels;
   readonly state: SessionState;
   readonly view: View;
-  readonly flow: { readonly run: () => Promise<void>; readonly clearMarks: () => void; readonly whyAt: (tile: Tile) => string | undefined };
+  readonly flow: {
+    readonly run: () => Promise<void>;
+    readonly clearMarks: () => void;
+    readonly whyAt: (tile: Tile) => string | undefined;
+  };
   readonly emit: (gameEvent: GameEvent) => void;
 }
 

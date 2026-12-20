@@ -21,7 +21,8 @@ export const tilesOf = (programRound: ProgramRound | null, ids: string[]): TileS
 };
 
 /** The chosen start value (or stand-in door). */
-export const startOf = (specification: Specification, state: SessionState): Start | null => programOf(specification, state)?.starts[state.start] ?? null;
+export const startOf = (specification: Specification, state: SessionState): Start | null =>
+  programOf(specification, state)?.starts[state.start] ?? null;
 
 const isProgram = (round: Round): round is ProgramRound => round.kind === "program";
 

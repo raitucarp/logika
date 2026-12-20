@@ -27,7 +27,11 @@ export type BushLook = "ripe" | "young" | "picked";
 
 const at = (pair: Pair, y: number, scale: number) => {
   const { x, z } = positionOf(pair);
-  return new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(scale, scale, scale));
+  return new THREE.Matrix4().compose(
+    new THREE.Vector3(x, y, z),
+    new THREE.Quaternion(),
+    new THREE.Vector3(scale, scale, scale)
+  );
 };
 
 interface Options {
@@ -64,7 +68,10 @@ function terraces(specification: Specification, palette: GamePalette) {
   south.position.set(centerX, -0.3, southDepth / 2 + 0.45);
   const wall = makeBlock(width, 0.5, 0.9, { color: WALL, halftone: 0.5 }, 0.05);
   wall.position.set(centerX, -0.85, 0);
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(width + 6, 0.84), makeWaterMaterial(palette.nila, palette.water, 1));
+  const water = new THREE.Mesh(
+    new THREE.PlaneGeometry(width + 6, 0.84),
+    makeWaterMaterial(palette.nila, palette.water, 1)
+  );
   water.rotation.x = -Math.PI / 2;
   water.position.set(centerX, -0.32, 0);
   return addAll(new THREE.Group(), north, south, wall, water);

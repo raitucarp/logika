@@ -66,13 +66,16 @@ export function initialBoard(specification: Specification): Board {
 }
 
 /** Inside the visible window of the hall. */
-export const inWindow = ({ columns, rows }: Specification, slip: Slip) => slip[0] >= 0 && slip[1] >= 0 && slip[0] < columns && slip[1] < rows;
+export const inWindow = ({ columns, rows }: Specification, slip: Slip) =>
+  slip[0] >= 0 && slip[1] >= 0 && slip[0] < columns && slip[1] < rows;
 
 /** Beyond the far edges (the hall goes on there, out of sight). */
-export const beyond = (specification: Specification, slip: Slip) => slip[0] >= 0 && slip[1] >= 0 && !inWindow(specification, slip);
+export const beyond = (specification: Specification, slip: Slip) =>
+  slip[0] >= 0 && slip[1] >= 0 && !inWindow(specification, slip);
 
 /** Where Wahyu may stand: the window and the quay walkway just below it. */
-export const walkable = ({ columns, rows }: Specification, slip: Slip) => slip[0] >= -1 && slip[1] >= -1 && slip[0] < columns && slip[1] < rows;
+export const walkable = ({ columns, rows }: Specification, slip: Slip) =>
+  slip[0] >= -1 && slip[1] >= -1 && slip[0] < columns && slip[1] < rows;
 
 export const onWalkway = (slip: Slip) => slip[0] === -1 || slip[1] === -1;
 
@@ -91,7 +94,10 @@ export const machineAt = ({ machines }: Specification, slip: Slip) => {
 
 /** A tile nothing stands on (Wahyu, crates, pillars, machines). */
 export const free = (specification: Specification, board: Board, slip: Slip) =>
-  !crateAt(board, slip) && !pillarAt(specification, slip) && !machineAt(specification, slip) && !sameSlip(board.wahyu, slip);
+  !crateAt(board, slip) &&
+  !pillarAt(specification, slip) &&
+  !machineAt(specification, slip) &&
+  !sameSlip(board.wahyu, slip);
 
 /** The last tile of a class's diagonal inside the window, where its aisle leaves for the far stalls. */
 export function laneExit(specification: Specification, index: number): Slip | null {

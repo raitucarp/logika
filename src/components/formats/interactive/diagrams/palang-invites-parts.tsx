@@ -98,7 +98,15 @@ export function Houses() {
   return <>{houses}</>;
 }
 
-const SCROLLS_SCROLL = { y: BASE - 10.5, width: 6, height: 1.6, rx: 0.8, fill: INK.gold, stroke: INK.soft, strokeWidth: "0.3" } as const;
+const SCROLLS_SCROLL = {
+  y: BASE - 10.5,
+  width: 6,
+  height: 1.6,
+  rx: 0.8,
+  fill: INK.gold,
+  stroke: INK.soft,
+  strokeWidth: "0.3",
+} as const;
 
 const renderScroll = (index: number) => {
   const scrollX = houseX(index) - 3;

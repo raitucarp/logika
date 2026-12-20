@@ -14,7 +14,12 @@ interface RussellMirrorVortex3DProps {
   readonly tag: string;
 }
 
-const RUSSELL_MIRROR_VORTEX_3D_STAGE = { height: 320, fieldOfView: 42, backgroundColor: "#0f1420", cameraPosition: [0, 0.9, 7.6] } as const;
+const RUSSELL_MIRROR_VORTEX_3D_STAGE = {
+  height: 320,
+  fieldOfView: 42,
+  backgroundColor: "#0f1420",
+  cameraPosition: [0, 0.9, 7.6],
+} as const;
 
 /** Two facing mirrors, a gold ring standing for R, and an orb "R" that tries to settle in or out of it. */
 export function RussellMirrorVortex3D({ mode, hint, tag }: RussellMirrorVortex3DProps) {

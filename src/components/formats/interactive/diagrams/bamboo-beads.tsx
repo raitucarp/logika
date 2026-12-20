@@ -9,7 +9,14 @@ const BEADS_X = [24, 46, 68, 90];
 
 const COUNTED_BEADS = {
   bead: { cy: "46", rx: "8", ry: "6", stroke: NO_OUTLINE },
-  beadNumber: { y: "68", textAnchor: "middle", fill: INK.soft, fontSize: "9.5", fontWeight: "bold", stroke: NO_OUTLINE },
+  beadNumber: {
+    y: "68",
+    textAnchor: "middle",
+    fill: INK.soft,
+    fontSize: "9.5",
+    fontWeight: "bold",
+    stroke: NO_OUTLINE,
+  },
   string: { x1: "14", y1: "54", x2: "106", y2: "54", stroke: INK.border, strokeWidth: "1.4" },
   onward: { d: "M98 46 H108 M104 42 L109 46 L104 50", stroke: INK.primary, strokeWidth: "1.6" },
 } as const;
@@ -43,7 +50,15 @@ const STACKED_ROWS = {
   leftBead: { cx: "34", cy: "42", r: "4", fill: INK.primary, stroke: NO_OUTLINE },
   topBead: { cx: "60", cy: "26", r: "4", fill: INK.gold, stroke: NO_OUTLINE },
   rightBead: { cx: "86", cy: "42", r: "4", fill: INK.primary, stroke: NO_OUTLINE },
-  inclusion: { x: "60", y: "72", textAnchor: "middle", fill: INK.soft, fontSize: "9.5", fontWeight: "bold", stroke: NO_OUTLINE },
+  inclusion: {
+    x: "60",
+    y: "72",
+    textAnchor: "middle",
+    fill: INK.soft,
+    fontSize: "9.5",
+    fontWeight: "bold",
+    stroke: NO_OUTLINE,
+  },
 } as const;
 
 /** The integers strictly inside the rationals. */

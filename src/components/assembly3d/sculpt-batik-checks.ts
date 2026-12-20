@@ -1,12 +1,28 @@
 import * as THREE from "three";
 import { filter, forEach, includes, map } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
-import { CLOTH_HEIGHT, CLOTH_WIDTH, GRID, VALUES, cellAt, moriSheet, moriStrip, pole, waxDot, type BatikMaterials } from "./sculpt-batik-materials";
+import {
+  CLOTH_HEIGHT,
+  CLOTH_WIDTH,
+  GRID,
+  VALUES,
+  cellAt,
+  moriSheet,
+  moriStrip,
+  pole,
+  waxDot,
+  type BatikMaterials,
+} from "./sculpt-batik-materials";
 
 const LOW = 0.22;
 const SHEET_Y = LOW + CLOTH_HEIGHT / 2;
 /** Laras's practice cloth L = {⟨j, n⟩, ⟨b, m⟩, ⟨k, n⟩, ⟨k, s⟩}: column k twice, column h bare. */
-const PRACTICE: [number, number][] = [[0, 0], [1, 2], [3, 0], [3, 1]];
+const PRACTICE: [number, number][] = [
+  [0, 0],
+  [1, 2],
+  [3, 0],
+  [3, 1],
+];
 const PRACTICE_BAD = [2, 3];
 /** Columns cut out for the customer from Semarang: C = {b, h}. */
 const CUT = [1, 2];

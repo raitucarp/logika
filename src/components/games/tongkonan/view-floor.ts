@@ -23,7 +23,10 @@ interface WhenBareInput {
  */
 
 /** Centre of a square of side `s` pushed into a corner of the floor. */
-export const cornerAt = (corner: Corner, side: number) => ({ x: (isLeft(corner) ? -1 : 1) * (FLOOR / 2 - side / 2), z: (isBack(corner) ? -1 : 1) * (FLOOR / 2 - side / 2) });
+export const cornerAt = (corner: Corner, side: number) => ({
+  x: (isLeft(corner) ? -1 : 1) * (FLOOR / 2 - side / 2),
+  z: (isBack(corner) ? -1 : 1) * (FLOOR / 2 - side / 2),
+});
 
 /** The kind of step the floor shows: a choice keeps the floor of the step before it. */
 const shownKind = (specification: Specification, index: number): string => {

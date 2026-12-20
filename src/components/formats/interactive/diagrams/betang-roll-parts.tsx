@@ -52,7 +52,14 @@ export function House({ hasWalls = false }: HouseProps) {
 
 const DOOR = {
   lampGlow: { cy: FLOOR - 18.5, r: 1.8, fill: INK.gold, stroke: NO_OUTLINE },
-  turnNumber: { y: FLOOR - 22, textAnchor: "middle", fontSize: "4.5", fill: INK.gold, stroke: NO_OUTLINE, fontWeight: "bold" },
+  turnNumber: {
+    y: FLOOR - 22,
+    textAnchor: "middle",
+    fontSize: "4.5",
+    fill: INK.gold,
+    stroke: NO_OUTLINE,
+    fontWeight: "bold",
+  },
   frame: { y: FLOOR - 15, width: 8, height: 15, rx: 1, stroke: INK.soft, strokeWidth: "1.2" },
   number: { y: FLOOR + 7, textAnchor: "middle", fontSize: "5", fill: INK.soft, stroke: NO_OUTLINE },
 } as const;

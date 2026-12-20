@@ -24,10 +24,31 @@ export type SetKind = "nat" | "pos" | "int" | "even" | "pair" | "sub" | "names";
 
 /** Berthing rules a card may carry (see `rulebook.ts`). */
 export type RuleKey =
-  | "id" | "neg" | "half" | "double" | "quad" | "odd" | "succ" | "pred"
-  | "pairN0" | "pairPred" | "pairHalf" | "sum" | "prod" | "pow23" | "diff"
-  | "abs" | "abs1" | "zigPos" | "zPair" | "zPairBad"
-  | "single" | "empty" | "card" | "least" | "bin";
+  | "id"
+  | "neg"
+  | "half"
+  | "double"
+  | "quad"
+  | "odd"
+  | "succ"
+  | "pred"
+  | "pairN0"
+  | "pairPred"
+  | "pairHalf"
+  | "sum"
+  | "prod"
+  | "pow23"
+  | "diff"
+  | "abs"
+  | "abs1"
+  | "zigPos"
+  | "zPair"
+  | "zPairBad"
+  | "single"
+  | "empty"
+  | "card"
+  | "least"
+  | "bin";
 
 export interface FleetSpecification {
   readonly kind: SetKind;

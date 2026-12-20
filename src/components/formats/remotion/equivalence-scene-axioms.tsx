@@ -23,7 +23,16 @@ const AXIOMS_SCENE = {
   rowText: { x: 54, y: 4, fill: "#F6F0E4", fontSize: "18", fontWeight: "bold" },
   graph: { uniqueIdentifier: "eqv-axioms", x: 60, y: 34, width: 300 },
   stamp: { transform: "translate(640, 290)" },
-  stampPlate: { x: -150, y: -22, width: 300, height: 40, rx: 20, fill: "rgba(15,23,42,0.9)", stroke: TONE_HEX.gold, strokeWidth: "2.5" },
+  stampPlate: {
+    x: -150,
+    y: -22,
+    width: 300,
+    height: 40,
+    rx: 20,
+    fill: "rgba(15,23,42,0.9)",
+    stroke: TONE_HEX.gold,
+    strokeWidth: "2.5",
+  },
   stampText: { y: 6, textAnchor: "middle", fill: TONE_HEX.gold, fontSize: "20", fontWeight: "bold" },
 } as const;
 

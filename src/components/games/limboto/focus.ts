@@ -1,7 +1,14 @@
 import { map } from "lodash-es";
 import { match } from "ts-pattern";
 import { windowOf } from "./marks";
-import { addRational, multiplyRational, rationalToNumber, parseRational, makeRational, type Rational } from "./fractions";
+import {
+  addRational,
+  multiplyRational,
+  rationalToNumber,
+  parseRational,
+  makeRational,
+  type Rational,
+} from "./fractions";
 import { numberSurd, parseSurd } from "./surd";
 import type { SessionState } from "./state";
 import type { Specification, HigherStep, JudgeStep, CompareStep, SumStep } from "./types";
@@ -16,7 +23,8 @@ import type { Specification, HigherStep, JudgeStep, CompareStep, SumStep } from 
 
 export const gridOf = ({ grid }: Specification): Rational[] => map(grid, parseRational);
 
-const baseCentre = ({ base, grid }: Specification) => rationalToNumber(addRational(parseRational(base), multiplyRational(makeRational(4), parseRational(grid[0]))));
+const baseCentre = ({ base, grid }: Specification) =>
+  rationalToNumber(addRational(parseRational(base), multiplyRational(makeRational(4), parseRational(grid[0]))));
 
 export function focusOf(specification: Specification, state: SessionState, post: string): number {
   const { steps } = specification;
@@ -40,4 +48,10 @@ export function focusOf(specification: Specification, state: SessionState, post:
 }
 
 export const windowFor = (specification: Specification, state: SessionState, post: string): Rational[] =>
-  windowOf(gridOf(specification), state.zoom, parseRational(specification.base), focusOf(specification, state, post), state.count);
+  windowOf(
+    gridOf(specification),
+    state.zoom,
+    parseRational(specification.base),
+    focusOf(specification, state, post),
+    state.count
+  );

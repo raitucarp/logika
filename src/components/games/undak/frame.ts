@@ -20,10 +20,16 @@ interface ScreenPoint {
 }
 
 /** Screen offset of a world point for the true-isometric camera (x right, y up). */
-const toScreen = ({ x, z, y }: THREE.Vector3): ScreenPoint => ({ screenX: (x - z) / SQUARE_ROOT_OF_TWO, screenY: (2 * y - x - z) / SQUARE_ROOT_OF_SIX });
+const toScreen = ({ x, z, y }: THREE.Vector3): ScreenPoint => ({
+  screenX: (x - z) / SQUARE_ROOT_OF_TWO,
+  screenY: (2 * y - x - z) / SQUARE_ROOT_OF_SIX,
+});
 
 /** Ground point (y = 0) shown at a screen offset. */
-const groundAt = (screenX: number, screenY: number) => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
+const groundAt = (screenX: number, screenY: number) => ({
+  x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+  z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+});
 
 const boxCorners = (box: THREE.Box3) => {
   const createBoxCorner = (x: number) => {
@@ -55,7 +61,8 @@ const pointsOf = (node: THREE.Object3D): ScreenPoint[] => {
 };
 
 /** The object and its visible descendants (skipping hit volumes flagged `noFrame`). */
-const shown = (node: THREE.Object3D): THREE.Object3D[] => (node.visible && !node.userData.noFrame ? [node, ...flatMap(node.children, shown)] : []);
+const shown = (node: THREE.Object3D): THREE.Object3D[] =>
+  node.visible && !node.userData.noFrame ? [node, ...flatMap(node.children, shown)] : [];
 
 export interface ScreenBox {
   readonly screenX0: number;
@@ -91,7 +98,9 @@ export function viewFor(box: ScreenBox, cellWidth: number, cellHeight: number) {
   const [top, bottom] = [bands.top / cellHeight, bands.bottom / cellHeight];
   const halfWidth = (screenX1 - screenX0) / 2 + MARGIN;
   const halfHeight = (screenY1 - screenY0 + 2 * MARGIN) / (1 - top - bottom) / 2;
-  const half = isPortrait ? Math.max(halfWidth / 1.25, (halfHeight * aspect) / 1.25) : Math.max(halfHeight, halfWidth / aspect);
+  const half = isPortrait
+    ? Math.max(halfWidth / 1.25, (halfHeight * aspect) / 1.25)
+    : Math.max(halfHeight, halfWidth / aspect);
   const shown = isPortrait ? (half * 1.25) / aspect : half;
   const centerScreenY = (screenY0 + screenY1) / 2 + shown * (top - bottom);
   return { center: groundAt((screenX0 + screenX1) / 2, centerScreenY), half };

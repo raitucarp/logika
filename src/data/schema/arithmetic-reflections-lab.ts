@@ -3,7 +3,15 @@
 import type { ArithmetizationTwinConfiguration } from "./arithmetic-reflections-lab-twin";
 import type { ArithmetizationRiverConfiguration } from "./arithmetic-reflections-lab-river";
 
-export type { ArithmetizationClaim, ArithmetizationOddConfiguration, ArithmetizationOperationWords, ArithmetizationRival, ArithmetizationRivalWords, ArithmetizationTwinConfiguration, ArithmetizationTwinOperation } from "./arithmetic-reflections-lab-twin";
+export type {
+  ArithmetizationClaim,
+  ArithmetizationOddConfiguration,
+  ArithmetizationOperationWords,
+  ArithmetizationRival,
+  ArithmetizationRivalWords,
+  ArithmetizationTwinConfiguration,
+  ArithmetizationTwinOperation,
+} from "./arithmetic-reflections-lab-twin";
 export type { ArithmetizationRiverConfiguration } from "./arithmetic-reflections-lab-river";
 
 /** The definitions of an ordered pair the labs compare: {{a}, {a, b}}, ‖a, b‖ = {{b}, {a, b}}, {{{a}, ∅}, {{b}}}. */

@@ -20,7 +20,10 @@ function makeHandlePin(partGroup: THREE.Group, socketRadius: number) {
 function makeSocketRing({ x, y, z }: THREE.Vector3, socketRadius: number): SocketRing {
   const ringGeometry = new THREE.RingGeometry(socketRadius * 0.78, socketRadius, 40);
   const ringMaterial = new THREE.MeshBasicMaterial({
-    color: 0xf7c95c, transparent: true, opacity: 0, side: THREE.DoubleSide,
+    color: 0xf7c95c,
+    transparent: true,
+    opacity: 0,
+    side: THREE.DoubleSide,
   });
   const socketRing = new THREE.Mesh(ringGeometry, ringMaterial);
   socketRing.rotation.x = -Math.PI / 2;

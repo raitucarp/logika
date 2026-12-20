@@ -1,7 +1,15 @@
 import { constant, every, filter, find, includes, isEqual, map, sortBy, uniq, uniqBy } from "lodash-es";
 import { match } from "ts-pattern";
 import { toStars } from "../engine";
-import type { ArchiveSpecification, Coding, ObjectSpecification, Pair, Specification, Station, TileSpecification } from "./types";
+import type {
+  ArchiveSpecification,
+  Coding,
+  ObjectSpecification,
+  Pair,
+  Specification,
+  Station,
+  TileSpecification,
+} from "./types";
 
 /**
  * Pure rules of the pendapa. A box is a set of sets of objects (inner baskets).
@@ -47,7 +55,8 @@ export function decode(box: Box, coding: Coding): Pair | null {
   return match(otherBox.length).with(1, whenSingleBasket).with(2, whenTwo).otherwise(constant(null));
 }
 
-export const objectById = ({ objects }: Specification, id: string): ObjectSpecification | undefined => find(objects, { id });
+export const objectById = ({ objects }: Specification, id: string): ObjectSpecification | undefined =>
+  find(objects, { id });
 
 /** Does a stand in the archive's relation to b? */
 export function holds(specification: Specification, archive: ArchiveSpecification, [first, second]: Pair) {

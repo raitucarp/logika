@@ -1,7 +1,14 @@
 import * as THREE from "three";
 import { forEach, map } from "lodash-es";
 import { addAll } from "@/lib/three-add";
-import { makeHull, makeMast, makeOutriggers, makeTrestle, rod, type SandeqHullMaterials } from "@/components/assembly3d/sculpt-sandeq-hull";
+import {
+  makeHull,
+  makeMast,
+  makeOutriggers,
+  makeTrestle,
+  rod,
+  type SandeqHullMaterials,
+} from "@/components/assembly3d/sculpt-sandeq-hull";
 import { DECK_Y, HULL_HALF, MAST_TOP, MAST_X, OUTRIGGER_Z } from "./field-beach-layout";
 
 type Index = 0 | 1 | 2 | 3;
@@ -46,7 +53,10 @@ export function addBeach(scene: THREE.Scene, root: THREE.Group) {
   const sand = new THREE.Mesh(new THREE.PlaneGeometry(40, 16), standard(0xe8d5a8, 0.95));
   sand.rotation.x = -Math.PI / 2;
   sand.position.set(0, -0.001, 2);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), new THREE.MeshStandardMaterial({ color: 0x6fb7b4, roughness: 0.25 }));
+  const sea = new THREE.Mesh(
+    new THREE.PlaneGeometry(60, 30),
+    new THREE.MeshStandardMaterial({ color: 0x6fb7b4, roughness: 0.25 })
+  );
   sea.rotation.x = -Math.PI / 2;
   sea.position.set(0, -0.03, -21);
   const foam = new THREE.Mesh(new THREE.PlaneGeometry(40, 0.25), standard(0xf6f1e4, 0.9));

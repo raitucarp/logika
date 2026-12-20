@@ -1,7 +1,13 @@
 import * as THREE from "three";
 import { flatMap, map, range, times } from "lodash-es";
 import { addAll } from "@/lib/three-add";
-import { RAFT, crateSpot, floatSpot, makeCrate, makeFloat } from "@/components/formats/labs/arithmetization-river-props";
+import {
+  RAFT,
+  crateSpot,
+  floatSpot,
+  makeCrate,
+  makeFloat,
+} from "@/components/formats/labs/arithmetization-river-props";
 import { makeIlirRaft, makeUluRaft, type RaftKey } from "@/components/formats/labs/arithmetization-river-rafts";
 import { place } from "./sculpt-mirror-shelf";
 import { muncarPlate } from "./sculpt-muncar-materials";

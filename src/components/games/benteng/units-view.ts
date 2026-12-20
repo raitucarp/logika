@@ -13,7 +13,8 @@ import type { Unit } from "./simulation-types";
 
 /** Keeps one model per live wanderer in step with the simulation. */
 
-type Entry = { readonly kind: "finite"; readonly model: UnitModel } | { readonly kind: "serpent"; readonly view: SerpentView };
+type Entry =
+  { readonly kind: "finite"; readonly model: UnitModel } | { readonly kind: "serpent"; readonly view: SerpentView };
 
 export interface UnitsView {
   readonly synchronize: (units: Unit[], elapsed: number) => void;

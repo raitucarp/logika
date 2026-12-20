@@ -8,7 +8,12 @@ import { DYES, VALUES, graph, PRACTICE, Sheet, Pemidangan, Waxed } from "./batik
 const LIGHT_TEST = {
   lightBar: { stroke: INK.secondary, strokeWidth: "3" },
   lamp: { cx: 60, cy: 36, r: 5, fill: INK.gold, stroke: NO_OUTLINE, opacity: 0.85 },
-  rays: { d: "M60 36 L38 20 M60 36 L82 20 M60 36 L38 52 M60 36 L82 52", stroke: INK.gold, strokeWidth: "1", opacity: 0.6 },
+  rays: {
+    d: "M60 36 L38 20 M60 36 L82 20 M60 36 L38 52 M60 36 L82 52",
+    stroke: INK.gold,
+    strokeWidth: "1",
+    opacity: 0.6,
+  },
 } as const;
 
 const renderIndex = (index: number) => {

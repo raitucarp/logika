@@ -47,7 +47,8 @@ export const openingZoom = (view: Size, world: Size) => {
   return aspect >= 1.25 ? min : aspect >= 0.9 ? cover : cover * 1.35;
 };
 
-const axisBounds = (span: number, view: number) => (span <= view ? [(view - span) / 2, (view - span) / 2] : [view - span, 0]);
+const axisBounds = (span: number, view: number) =>
+  span <= view ? [(view - span) / 2, (view - span) / 2] : [view - span, 0];
 
 /** Keeps the world covering the frame, or centred when it is smaller than the frame. */
 export const clampCamera = (camera: Camera, view: Size, world: Size): Camera => {
@@ -80,13 +81,24 @@ export const centreOn = (worldX: number, worldY: number, scale: number, view: Si
 });
 
 /** The world point under the middle of the frame. */
-const midpoint = (camera: Camera, view: Size) => ({ x: (view.width / 2 - camera.x) / camera.scale, y: (view.height / 2 - camera.y) / camera.scale });
+const midpoint = (camera: Camera, view: Size) => ({
+  x: (view.width / 2 - camera.x) / camera.scale,
+  y: (view.height / 2 - camera.y) / camera.scale,
+});
 
 /** In-between camera of a flight; zoom eases in log space so zooming in and out feel alike. */
 export const interpolateCamera = (firstCamera: Camera, secondCamera: Camera, progress: number, view: Size): Camera => {
-  const scale = Math.exp(Math.log(firstCamera.scale) + (Math.log(secondCamera.scale) - Math.log(firstCamera.scale)) * progress);
+  const scale = Math.exp(
+    Math.log(firstCamera.scale) + (Math.log(secondCamera.scale) - Math.log(firstCamera.scale)) * progress
+  );
   const [firstMiddle, secondMiddle] = [midpoint(firstCamera, view), midpoint(secondCamera, view)];
-  return centreOn(firstMiddle.x + (secondMiddle.x - firstMiddle.x) * progress, firstMiddle.y + (secondMiddle.y - firstMiddle.y) * progress, scale, view);
+  return centreOn(
+    firstMiddle.x + (secondMiddle.x - firstMiddle.x) * progress,
+    firstMiddle.y + (secondMiddle.y - firstMiddle.y) * progress,
+    scale,
+    view
+  );
 };
 
-export const easeInOut = (progress: number) => (progress < 0.5 ? 4 * progress * progress * progress : 1 - (-2 * progress + 2) ** 3 / 2);
+export const easeInOut = (progress: number) =>
+  progress < 0.5 ? 4 * progress * progress * progress : 1 - (-2 * progress + 2) ** 3 / 2;

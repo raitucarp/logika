@@ -10,7 +10,8 @@ const GAP = 0.3;
 const BEND = 0.006;
 
 /** Where place n of the lane is, in the lane's own frame (place 0 at the origin). */
-export const laneAt = (placeNumber: number) => new THREE.Vector3(placeNumber * GAP, 0, -BEND * placeNumber * placeNumber);
+export const laneAt = (placeNumber: number) =>
+  new THREE.Vector3(placeNumber * GAP, 0, -BEND * placeNumber * placeNumber);
 
 /**
  * Step 6 · the endless lane of the nyongkolan guests: small mats numbered 0, 1, 2, … running off from the

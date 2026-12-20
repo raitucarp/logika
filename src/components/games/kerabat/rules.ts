@@ -23,7 +23,13 @@ export interface Issue {
   readonly ids: string[];
 }
 
-const issue = (kind: IssueKind, first = "", second = "", house = -1, ids: string[] = []): Issue => ({ kind, first, second, house, ids });
+const issue = (kind: IssueKind, first = "", second = "", house = -1, ids: string[] = []): Issue => ({
+  kind,
+  first,
+  second,
+  house,
+  ids,
+});
 
 interface Built {
   readonly members: string[];
@@ -87,7 +93,10 @@ export function topIssues(issues: Issue[]) {
   return { kind, top, ids: new Set(flatMap(top, "ids")), houses: new Set(map(top, "house")) };
 }
 
-export type PlaceError = { readonly kind: "stranger"; readonly other: string } | { readonly kind: "known"; readonly other: string; readonly plot: number } | null;
+export type PlaceError =
+  | { readonly kind: "stranger"; readonly other: string }
+  | { readonly kind: "known"; readonly other: string; readonly plot: number }
+  | null;
 
 /** Judges moving `id` to `plot` at once (strict levels): a stranger in that house, or kin already living elsewhere. */
 export function placeError(relation: Relation, houses: Houses, id: string, plot: number): PlaceError {

@@ -20,7 +20,8 @@ export function topUnder(level: Real, denominator: number): number {
   return isBelow(estimate) ? estimate : estimate - 1;
 }
 
-const notchText = (numerator: number, { reduce, denominator }: CutZoom) => (reduce ? fractionText(fraction(numerator, denominator)) : markText(numerator, denominator));
+const notchText = (numerator: number, { reduce, denominator }: CutZoom) =>
+  reduce ? fractionText(fraction(numerator, denominator)) : markText(numerator, denominator);
 
 interface Base {
   readonly low: number;
@@ -43,17 +44,33 @@ export const notchTexts = ({ from, to }: GaugeWindow, z: CutZoom) => {
 };
 
 /** Where the level stands in notch units from the bottom of the window (may lie outside 0 … to − from). */
-export const levelIndex = ({ denominator, from }: GaugeWindow, level: Real) => approximateReal(level) * denominator - from;
+export const levelIndex = ({ denominator, from }: GaugeWindow, level: Real) =>
+  approximateReal(level) * denominator - from;
 
 /** A fraction strictly between the notch k/d and the level: proof that k/d is not the highest submerged mark. */
-export const aboveNotch = (numerator: number, denominator: number, level: Real) => between(rational(fraction(numerator, denominator)), level);
+export const aboveNotch = (numerator: number, denominator: number, level: Real) =>
+  between(rational(fraction(numerator, denominator)), level);
 
 /**
  * When the level is √n itself, the square that decides a mark: q² against n (rel is "<" or ">").
  * Null for any other level.
  */
-export function squareCheck(candidate: Fraction, level: Real): { square: Fraction; radicand: number; relation: string } | null {
-  if (isRational(level) || level.rationalPart.numerator !== 0 || level.surdCoefficient.numerator !== 1 || level.surdCoefficient.denominator !== 1 || candidate.numerator < 0) return null;
+export function squareCheck(
+  candidate: Fraction,
+  level: Real
+): { square: Fraction; radicand: number; relation: string } | null {
+  if (
+    isRational(level) ||
+    level.rationalPart.numerator !== 0 ||
+    level.surdCoefficient.numerator !== 1 ||
+    level.surdCoefficient.denominator !== 1 ||
+    candidate.numerator < 0
+  )
+    return null;
   const candidateSquare = multiply(candidate, candidate);
-  return { square: candidateSquare, radicand: level.radicand, relation: candidateSquare.numerator < level.radicand * candidateSquare.denominator ? "<" : ">" };
+  return {
+    square: candidateSquare,
+    radicand: level.radicand,
+    relation: candidateSquare.numerator < level.radicand * candidateSquare.denominator ? "<" : ">",
+  };
 }

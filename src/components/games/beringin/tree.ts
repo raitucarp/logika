@@ -37,7 +37,9 @@ export const kidsOf = ({ ids, parent }: Tree, id: string) => {
 /** The knot and everything below it, from the knot down to the root (guards against bad data). */
 export const lineOf = (tree: Tree, id: string, seen: string[] = []): string[] => {
   const parentId = tree.parent[id];
-  return parentId === null || parentId === undefined || includes(seen, id) ? [id] : [id, ...lineOf(tree, parentId, [...seen, id])];
+  return parentId === null || parentId === undefined || includes(seen, id)
+    ? [id]
+    : [id, ...lineOf(tree, parentId, [...seen, id])];
 };
 
 /** x < y: x is a strict ancestor of y. */

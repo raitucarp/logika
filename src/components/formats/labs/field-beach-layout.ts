@@ -55,5 +55,9 @@ export const FIGURE_HEIGHT = 1.2;
  */
 export const BEACH_BOUNDS = new THREE.Box3(
   new THREE.Vector3(Math.min(-HULL_HALF - 0.3, FLAG_SPOTS[0].x - 0.1), 0, -OUTRIGGER_Z - 0.2),
-  new THREE.Vector3(Math.max(HULL_HALF + 0.3, FLAG_SPOTS[FLAG_COUNT - 1].x + 0.5), Math.max(POLES[2] + TAG_LIFT, MAST_TOP), ROW_Z + 0.3)
+  new THREE.Vector3(
+    Math.max(HULL_HALF + 0.3, FLAG_SPOTS[FLAG_COUNT - 1].x + 0.5),
+    Math.max(POLES[2] + TAG_LIFT, MAST_TOP),
+    ROW_Z + 0.3
+  )
 );

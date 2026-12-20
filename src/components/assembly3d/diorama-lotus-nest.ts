@@ -4,12 +4,15 @@ import { grainOf } from "./surface-textures";
 import type { PartRegistrar, SharedSurfacePack } from "./types";
 import assembly3dCopy from "@/data/copy/assembly3d.json";
 
-export function buildLotusNestDiorama(
-  root: THREE.Group,
-  surface: SharedSurfacePack,
-  registerPart: PartRegistrar
-) {
-  const { teakPBR: teakSurface, rattanPBR: rattanSurface, jadeWaterPBR: jadeWaterSurface, leafOuterPBR: leafOuterSurface, leafInnerPBR: leafInnerSurface, coralPetalPBR: coralPetalSurface } = surface;
+export function buildLotusNestDiorama(root: THREE.Group, surface: SharedSurfacePack, registerPart: PartRegistrar) {
+  const {
+    teakPBR: teakSurface,
+    rattanPBR: rattanSurface,
+    jadeWaterPBR: jadeWaterSurface,
+    leafOuterPBR: leafOuterSurface,
+    leafInnerPBR: leafInnerSurface,
+    coralPetalPBR: coralPetalSurface,
+  } = surface;
   const labels = assembly3dCopy.parts["lotus-nest"];
 
   const pedPoints = [
@@ -23,7 +26,9 @@ export function buildLotusNestDiorama(
   const pedBase = new THREE.Mesh(
     new THREE.LatheGeometry(pedPoints, 56),
     new THREE.MeshStandardMaterial({
-      ...teakSurface, bumpScale: 0.04, roughness: 0.52,
+      ...teakSurface,
+      bumpScale: 0.04,
+      roughness: 0.52,
     })
   );
   pedBase.position.y = -0.94;
@@ -33,7 +38,9 @@ export function buildLotusNestDiorama(
   const rattanBand = new THREE.Mesh(
     new THREE.CylinderGeometry(2.36, 2.4, 0.2, 56, 1, true),
     new THREE.MeshStandardMaterial({
-      ...grainOf(rattanSurface), bumpScale: 0.06, roughness: 0.7,
+      ...grainOf(rattanSurface),
+      bumpScale: 0.06,
+      roughness: 0.7,
     })
   );
   rattanBand.position.y = -0.72;
@@ -42,8 +49,12 @@ export function buildLotusNestDiorama(
   const waterDisk = new THREE.Mesh(
     new THREE.CylinderGeometry(2.06, 2.06, 0.22, 56),
     new THREE.MeshPhysicalMaterial({
-      ...jadeWaterSurface, bumpScale: 0.035, roughness: 0.1,
-      transmission: 0.38, clearcoat: 1.0, clearcoatRoughness: 0.06,
+      ...jadeWaterSurface,
+      bumpScale: 0.035,
+      roughness: 0.1,
+      transmission: 0.38,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
     })
   );
   waterDisk.position.y = -0.45;
@@ -54,7 +65,9 @@ export function buildLotusNestDiorama(
   const pad1 = new THREE.Mesh(
     createScallopedPadGeometry(1.78, 12, 0.075),
     new THREE.MeshStandardMaterial({
-      ...leafOuterSurface, bumpScale: 0.055, roughness: 0.55,
+      ...leafOuterSurface,
+      bumpScale: 0.055,
+      roughness: 0.55,
     })
   );
   pad1.castShadow = pad1.receiveShadow = true;
@@ -65,7 +78,9 @@ export function buildLotusNestDiorama(
   const pad2 = new THREE.Mesh(
     createScallopedPadGeometry(1.16, 10, 0.065),
     new THREE.MeshStandardMaterial({
-      ...leafInnerSurface, bumpScale: 0.055, roughness: 0.48,
+      ...leafInnerSurface,
+      bumpScale: 0.055,
+      roughness: 0.48,
     })
   );
   pad2.castShadow = pad2.receiveShadow = true;

@@ -30,7 +30,13 @@ const VIEW_DIRECTION = new THREE.Vector3(0, 2.3, 5).normalize();
 /** Label glyph height in CSS pixels: a phone-width canvas, and anything wider. */
 const labelPixels = (width: number) => (width < 520 ? 13 : 15);
 
-const COUNT_LANE_3D_STAGE = { height: 420, fieldOfView: 40, backgroundColor: "#f1e2c4", cameraPosition: [0, 2.3, 5], lookAt: [0, 0.6, 0] } as const;
+const COUNT_LANE_3D_STAGE = {
+  height: 420,
+  fieldOfView: 40,
+  backgroundColor: "#f1e2c4",
+  cameraPosition: [0, 2.3, 5],
+  lookAt: [0, 0.6, 0],
+} as const;
 
 const readKey = ({ userData: { key } }: THREE.Object3D) => (typeof key === "number" ? key : null);
 

@@ -23,7 +23,15 @@ export const BAR_LOOK = {
 };
 export type BarLook = keyof typeof BAR_LOOK;
 
-export const BODY = { plain: "#e9dcc0", beaten: "#b8cdb0", same: "#e8a08e", fresh: "#efd08f", counter: "#f3e2b8", ghost: "#ddd2bd", back: "#9fb9bf" };
+export const BODY = {
+  plain: "#e9dcc0",
+  beaten: "#b8cdb0",
+  same: "#e8a08e",
+  fresh: "#efd08f",
+  counter: "#f3e2b8",
+  ghost: "#ddd2bd",
+  back: "#9fb9bf",
+};
 export type BodyLook = keyof typeof BODY;
 
 export type NameLook = "plain" | "beaten" | "same" | "fresh" | "counter" | "ghost";
@@ -41,7 +49,13 @@ function makeBar(index: number, plan: Plan, palette: GamePalette, isPick: boolea
   const { cellX, cellWidth, rowDepth } = plan;
   const group = new THREE.Group();
   group.position.x = cellX(index);
-  const bar = makeBlock(cellWidth * 0.78, BAR.high, rowDepth * 0.42, { color: BAR_LOOK.off.color, halftone: 0.3 }, 0.04);
+  const bar = makeBlock(
+    cellWidth * 0.78,
+    BAR.high,
+    rowDepth * 0.42,
+    { color: BAR_LOOK.off.color, halftone: 0.3 },
+    0.04
+  );
   const style = { color: palette.ink, size: SIZE.cell };
   const text = label(" ", style);
   text.position.y = TEXT_Y;

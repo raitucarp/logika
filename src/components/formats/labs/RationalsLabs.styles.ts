@@ -7,7 +7,9 @@ export const rational = {
   panel: cva("space-y-3"),
   note: cva("rounded-2xl bg-elevated p-4 text-sm leading-relaxed text-ink-soft"),
   /** The pegboard of pairs: a light tea-garden green by day, a deep leaf green by night. */
-  board: cva("overflow-x-auto rounded-2xl border-2 border-[#9fb879] bg-[#f1f5e4] p-2 dark:border-[#4d6638] dark:bg-[#1c2616]"),
+  board: cva(
+    "overflow-x-auto rounded-2xl border-2 border-[#9fb879] bg-[#f1f5e4] p-2 dark:border-[#4d6638] dark:bg-[#1c2616]"
+  ),
   /** At least 320 px wide, so the 16-unit labels never fall under 12 px on a phone (the board scrolls instead). */
   svg: cva("block h-auto w-full min-w-[320px]"),
   /** A clickable lattice point (an SVG group): its ring shows on hover and keyboard focus. */

@@ -5,7 +5,14 @@ import { find, findIndex, map } from "lodash-es";
 import type { PartialFunctionMember, PartialFunctionSignal } from "@/data/schema/partial-lab";
 import type { BookReading, Entry, SignalStatus } from "./partial-function-book-math";
 import { ARROWHEADS, ArrowheadMarker } from "./ArrowheadMarker";
-import { LEFT, RIGHT, RED, PARTIAL_FUNCTION_ARROW_STEPS, ReplyNode, SignalNode } from "./PartialFunctionArrowDiagram-parts";
+import {
+  LEFT,
+  RIGHT,
+  RED,
+  PARTIAL_FUNCTION_ARROW_STEPS,
+  ReplyNode,
+  SignalNode,
+} from "./PartialFunctionArrowDiagram-parts";
 
 interface RenderArrowHeadInput {
   id: string;

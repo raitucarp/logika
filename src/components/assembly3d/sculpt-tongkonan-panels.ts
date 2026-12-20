@@ -2,13 +2,30 @@ import * as THREE from "three";
 import { forEach } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
 import { card } from "./sculpt-begibung-materials";
-import { FLOOR_TOP, FLOOR_SIDE, PANEL_SIDE, SIDE, TAG, BOARD_WIDTH, squareFrame, type TongkonanMaterials } from "./sculpt-tongkonan-materials";
+import {
+  FLOOR_TOP,
+  FLOOR_SIDE,
+  PANEL_SIDE,
+  SIDE,
+  TAG,
+  BOARD_WIDTH,
+  squareFrame,
+  type TongkonanMaterials,
+} from "./sculpt-tongkonan-materials";
 
 const OVERLAP_SIDE = 2 * PANEL_SIDE - FLOOR_SIDE;
 const CORNER_SIDE = FLOOR_SIDE - PANEL_SIDE;
 /** Centres (relative to the floor's centre) of panel A (front-left), panel B (back-right) and the bare corners. */
-export const FIRST_PANEL_CENTER = new THREE.Vector3(-SIDE / 2 + (PANEL_SIDE * BOARD_WIDTH) / 2, 0, SIDE / 2 - (PANEL_SIDE * BOARD_WIDTH) / 2);
-export const SECOND_PANEL_CENTER = new THREE.Vector3(SIDE / 2 - (PANEL_SIDE * BOARD_WIDTH) / 2, 0, -SIDE / 2 + (PANEL_SIDE * BOARD_WIDTH) / 2);
+export const FIRST_PANEL_CENTER = new THREE.Vector3(
+  -SIDE / 2 + (PANEL_SIDE * BOARD_WIDTH) / 2,
+  0,
+  SIDE / 2 - (PANEL_SIDE * BOARD_WIDTH) / 2
+);
+export const SECOND_PANEL_CENTER = new THREE.Vector3(
+  SIDE / 2 - (PANEL_SIDE * BOARD_WIDTH) / 2,
+  0,
+  -SIDE / 2 + (PANEL_SIDE * BOARD_WIDTH) / 2
+);
 const CORNERS = [
   new THREE.Vector3(-SIDE / 2 + (CORNER_SIDE * BOARD_WIDTH) / 2, 0, -SIDE / 2 + (CORNER_SIDE * BOARD_WIDTH) / 2),
   new THREE.Vector3(SIDE / 2 - (CORNER_SIDE * BOARD_WIDTH) / 2, 0, SIDE / 2 - (CORNER_SIDE * BOARD_WIDTH) / 2),

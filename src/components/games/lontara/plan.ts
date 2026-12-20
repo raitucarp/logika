@@ -1,7 +1,19 @@
 import * as THREE from "three";
 import { flatMap, map, max, min } from "lodash-es";
 import type { ScreenBox } from "./frame";
-import { BUTTON_DEPTH, CARD, CARD_Z, Dimensions, GLYPH, PlanChoice, screenY, SIGN_Z, size, SIZE, STAND } from "./plan-sizes";
+import {
+  BUTTON_DEPTH,
+  CARD,
+  CARD_Z,
+  Dimensions,
+  GLYPH,
+  PlanChoice,
+  screenY,
+  SIGN_Z,
+  size,
+  SIZE,
+  STAND,
+} from "./plan-sizes";
 
 const vector = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const tier = (index: number, isStagger: boolean) => (isStagger ? index % 2 : 0);

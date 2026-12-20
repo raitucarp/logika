@@ -59,7 +59,8 @@ const why = (labels: Labels, { choose }: BuildRound, runVerdict: RunVerdict) => 
     .exhaustive();
 };
 
-export const runText = (labels: Labels, buildRound: BuildRound, runVerdict: RunVerdict) => `${why(labels, buildRound, runVerdict)} ${buildRound.hint}`.trim();
+export const runText = (labels: Labels, buildRound: BuildRound, runVerdict: RunVerdict) =>
+  `${why(labels, buildRound, runVerdict)} ${buildRound.hint}`.trim();
 
 /** A wrong option card: a sack where its rule and the mill part ways (tested, if possible). */
 export function optionText(labels: Labels, probeRound: ProbeRound, index: number, tested: string[]) {

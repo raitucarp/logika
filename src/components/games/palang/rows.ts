@@ -23,7 +23,14 @@ export const SLIP = {
 };
 export type SlipLook = keyof typeof SLIP;
 
-export const BENCH = { plain: "#c9a77a", claim: "#d98b72", unmasked: "#a9c39a", abar: "#7fa6b2", fresh: "#e6cf93", ghost: "#ddd2bd" };
+export const BENCH = {
+  plain: "#c9a77a",
+  claim: "#d98b72",
+  unmasked: "#a9c39a",
+  abar: "#7fa6b2",
+  fresh: "#e6cf93",
+  ghost: "#ddd2bd",
+};
 export type BenchLook = keyof typeof BENCH;
 
 export type NameLook = "plain" | "claim" | "unmasked" | "abar" | "ghost";

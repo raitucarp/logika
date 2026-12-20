@@ -1,6 +1,17 @@
 import { constant, includes, without } from "lodash-es";
 import { match } from "ts-pattern";
-import { beyond, crateAt, farFor, free, inWindow, machineAt, pillarAt, walkable, type Board, type Crate } from "./board";
+import {
+  beyond,
+  crateAt,
+  farFor,
+  free,
+  inWindow,
+  machineAt,
+  pillarAt,
+  walkable,
+  type Board,
+  type Crate,
+} from "./board";
 import { addSlips, balance, embed, keepsClass, multiplySlips, natural, onQuay, shiftOf, step } from "./slips";
 import type { Direction, Slip, Specification } from "./types";
 import { after, made, Outcome, refused, Result } from "./rules-outcomes";
@@ -84,17 +95,35 @@ export type ShedOutcome =
   | { readonly kind: "shedBusy"; readonly shedNumber: number; readonly to: Slip };
 
 /** Writes the shed's natural number n as a slip and carries it into the hall: only n_ℤ = ⟨n, 0⟩ is right. */
-export function fromShed(specification: Specification, board: Board, slot: number, choice: ShedChoice): { outcome: ShedOutcome; next: Board | null } {
+export function fromShed(
+  specification: Specification,
+  board: Board,
+  slot: number,
+  choice: ShedChoice
+): { outcome: ShedOutcome; next: Board | null } {
   const shedNumber = (specification.shed ?? [])[slot] ?? 0;
   if (choice !== "pair") return { outcome: { kind: "shedWrong", shedNumber, choice }, next: null };
   const to = embed(shedNumber);
-  if (!includes(board.shed, slot) || !inWindow(specification, to) || !free(specification, board, to)) return { outcome: { kind: "shedBusy", shedNumber, to }, next: null };
+  if (!includes(board.shed, slot) || !inWindow(specification, to) || !free(specification, board, to))
+    return { outcome: { kind: "shedBusy", shedNumber, to }, next: null };
   const born = made(board, to, shedNumber, 0, "shed");
-  return { outcome: { kind: "shed", shedNumber, made: born }, next: { ...board, crates: [...board.crates, born], shed: without(board.shed, slot), made: board.made + 1 } };
+  return {
+    outcome: { kind: "shed", shedNumber, made: born },
+    next: { ...board, crates: [...board.crates, born], shed: without(board.shed, slot), made: board.made + 1 },
+  };
 }
 
 /** The eight steps, as (masuk, keluar) changes. */
-export const DIRECTIONS: Direction[] = [[1, 1], [-1, -1], [1, 0], [0, 1], [-1, 0], [0, -1], [1, -1], [-1, 1]];
+export const DIRECTIONS: Direction[] = [
+  [1, 1],
+  [-1, -1],
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+  [0, -1],
+  [1, -1],
+  [-1, 1],
+];
 
 /** Moves the session counts as actions (walks, pushes and the shed), for the bell. */
 export const counts = ({ kind }: Outcome | ShedOutcome) =>

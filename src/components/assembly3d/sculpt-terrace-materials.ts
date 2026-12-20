@@ -15,9 +15,19 @@ export interface TerraceMaterials {
   readonly lamp: THREE.MeshPhysicalMaterial;
 }
 
-const textured = ({ map, bumpMap, roughnessMap }: SurfaceTextureSet, bumpScale: number, roughness: number, color = 0xffffff) =>
+const textured = (
+  { map, bumpMap, roughnessMap }: SurfaceTextureSet,
+  bumpScale: number,
+  roughness: number,
+  color = 0xffffff
+) =>
   new THREE.MeshStandardMaterial({
-    map, bumpMap, bumpScale, roughnessMap, roughness, color,
+    map,
+    bumpMap,
+    bumpScale,
+    roughnessMap,
+    roughness,
+    color,
   });
 
 const ribbon = (color: number, emissive: number) =>
@@ -36,10 +46,18 @@ export function createTerraceMaterials(surface: SharedSurfacePack): TerraceMater
     ribbonTeal: ribbon(0x2bb3a3, 0x0b4a44),
     ribbonCoral: ribbon(0xf06449, 0x7a2412),
     ribbonGhost: new THREE.MeshPhysicalMaterial({
-      color: 0xe6be5c, roughness: 0.3, transparent: true, opacity: 0.3, depthWrite: false,
+      color: 0xe6be5c,
+      roughness: 0.3,
+      transparent: true,
+      opacity: 0.3,
+      depthWrite: false,
     }),
     lamp: new THREE.MeshPhysicalMaterial({
-      color: 0xffe2a8, emissive: 0xf0a43a, emissiveIntensity: 0.7, roughness: 0.3, transmission: 0.2,
+      color: 0xffe2a8,
+      emissive: 0xf0a43a,
+      emissiveIntensity: 0.7,
+      roughness: 0.3,
+      transmission: 0.2,
     }),
   };
 }

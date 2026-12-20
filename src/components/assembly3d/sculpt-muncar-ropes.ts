@@ -4,7 +4,18 @@ import type { IntegerSlip } from "@/data/schema/integers-lab";
 import { place } from "./sculpt-mirror-shelf";
 import { muncarPlate, type MuncarMaterials } from "./sculpt-muncar-materials";
 import { TABLE_TOP } from "./sculpt-muncar-hall";
-import { BOARD_SIZE, PEG_ORIGIN_X, PEG_ORIGIN_Z, GAP, HARIS_LINE, NATS, PLATE_HEIGHT, RABU_LINE, pegX, pegZ } from "./sculpt-muncar-example";
+import {
+  BOARD_SIZE,
+  PEG_ORIGIN_X,
+  PEG_ORIGIN_Z,
+  GAP,
+  HARIS_LINE,
+  NATS,
+  PLATE_HEIGHT,
+  RABU_LINE,
+  pegX,
+  pegZ,
+} from "./sculpt-muncar-example";
 import { makeHaris } from "./sculpt-muncar-figures";
 
 const ROPE_Y = TABLE_TOP + 0.16;

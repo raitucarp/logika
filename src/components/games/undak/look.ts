@@ -18,7 +18,8 @@ export const MARGIN = 0.25;
 /** A canvas not laid out yet is planned as a small laptop canvas. */
 const FALLBACK = { width: 960, height: 600 };
 
-export const isPortrait = (cellWidth: number, cellHeight: number) => cellWidth > 0 && cellHeight > 0 && cellWidth / cellHeight < PORTRAIT_ASPECT;
+export const isPortrait = (cellWidth: number, cellHeight: number) =>
+  cellWidth > 0 && cellHeight > 0 && cellWidth / cellHeight < PORTRAIT_ASPECT;
 
 /** CSS px kept free for the HUD chips (top) and the overlay buttons (bottom). */
 export function bandsOf(cellWidth: number, cellHeight: number) {
@@ -27,7 +28,10 @@ export function bandsOf(cellWidth: number, cellHeight: number) {
 }
 
 /** Largest font (CSS px) worth trying: 12.5 px on a phone or a 960 px laptop canvas, growing with the canvas. */
-const fontCap = (cellWidth: number, cellHeight: number) => (isPortrait(cellWidth, cellHeight) ? Math.min(16, Math.max(12.5, (12.5 * cellWidth) / 341)) : Math.min(17, Math.max(12.5, (12.5 * cellWidth) / 960)));
+const fontCap = (cellWidth: number, cellHeight: number) =>
+  isPortrait(cellWidth, cellHeight)
+    ? Math.min(16, Math.max(12.5, (12.5 * cellWidth) / 341))
+    : Math.min(17, Math.max(12.5, (12.5 * cellWidth) / 960));
 
 export interface Look {
   readonly plan: Plan;
@@ -72,4 +76,5 @@ export function lookFor(measures: Measures, room: Room, width: number, height: n
 }
 
 /** Canvas sizes that share a layout (a new key rebuilds the hill). */
-export const layoutKey = (cellWidth: number, cellHeight: number) => `${isPortrait(cellWidth, cellHeight)}:${Math.round(cellWidth / 40)}:${Math.round(cellHeight / 40)}`;
+export const layoutKey = (cellWidth: number, cellHeight: number) =>
+  `${isPortrait(cellWidth, cellHeight)}:${Math.round(cellWidth / 40)}:${Math.round(cellHeight / 40)}`;

@@ -14,7 +14,9 @@ export const schroederBernstein = {
     defaultVariants: { side: "ternate" },
   }),
   /** A boat the learner can click (small fleets): the SVG group gets a hover glow. */
-  boatHit: cva("cursor-pointer [&:hover>rect]:stroke-[3] [&:hover>rect]:[filter:drop-shadow(0_0_4px_rgba(235,193,99,0.9))]"),
+  boatHit: cva(
+    "cursor-pointer [&:hover>rect]:stroke-[3] [&:hover>rect]:[filter:drop-shadow(0_0_4px_rgba(235,193,99,0.9))]"
+  ),
   boatStill: cva(""),
   step: cva("rounded-xl border-[1.5px] p-3 text-sm leading-relaxed text-ink", {
     variants: {

@@ -5,7 +5,15 @@ import type { CutBenchConfiguration } from "./cuts-lab-bench";
 import type { CutGaugeConfiguration } from "./cuts-lab-gauge";
 
 export type { CutCheckConfiguration, CutClauseWords, CutRule, CutRuleKind } from "./cuts-lab-check";
-export type { CutBenchConfiguration, CutBenchTab, CutEmbedWords, CutEndlessWords, CutOperationWords, CutTabWords, CutUnionWords } from "./cuts-lab-bench";
+export type {
+  CutBenchConfiguration,
+  CutBenchTab,
+  CutEmbedWords,
+  CutEndlessWords,
+  CutOperationWords,
+  CutTabWords,
+  CutUnionWords,
+} from "./cuts-lab-bench";
 export type { CutGaugeConfiguration, CutZoom } from "./cuts-lab-gauge";
 
 /** A fraction p/q (q ≥ 1). */

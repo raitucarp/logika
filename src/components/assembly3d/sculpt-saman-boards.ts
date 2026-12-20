@@ -42,7 +42,8 @@ const DANCER_SCALE = 0.52;
 export const slot = (index: number, slotCount: number) => (index - (slotCount - 1) / 2) * MATERIAL_STEP;
 
 /** A teak board (top at y = 0.05) that carries one row. */
-export const makePlank = ({ teak }: SamanMaterials, width: number, depth: number) => place(new THREE.BoxGeometry(width, 0.05, depth), teak, 0, 0.025, 0);
+export const makePlank = ({ teak }: SamanMaterials, width: number, depth: number) =>
+  place(new THREE.BoxGeometry(width, 0.05, depth), teak, 0, 0.025, 0);
 
 /** A thin rim around a mat: amber for an empty mat, red for a mat with two dancers. */
 function rim(material: THREE.Material, x: number, z: number) {

@@ -38,7 +38,13 @@ export interface Target {
 }
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.station === otherTarget.station && target.tab === otherTarget.tab && target.button === otherTarget.button && target.pot === otherTarget.pot && target.house === otherTarget.house;
+  !!target &&
+  !!otherTarget &&
+  target.station === otherTarget.station &&
+  target.tab === otherTarget.tab &&
+  target.button === otherTarget.button &&
+  target.pot === otherTarget.pot &&
+  target.house === otherTarget.house;
 
 export interface SessionState {
   clock: number;

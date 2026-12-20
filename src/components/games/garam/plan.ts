@@ -31,7 +31,8 @@ const figureBox = (spot: Spot) => {
 export const NUMBER_Y = 0.15;
 export const AXIS_Y = 0.06;
 /** Where the axis labels stand: row labels on the left dike walk, column labels just past the top one. */
-export const axisLeft = (fieldFrame: FieldFrame, leftWidth: number) => edgesOf(fieldFrame).left - 0.06 - Math.max(leftWidth, DIKE) / 2;
+export const axisLeft = (fieldFrame: FieldFrame, leftWidth: number) =>
+  edgesOf(fieldFrame).left - 0.06 - Math.max(leftWidth, DIKE) / 2;
 export const axisTop = (fieldFrame: FieldFrame) => edgesOf(fieldFrame).top - DIKE - 0.1;
 
 const readSignLeft = ({ x, width }: FlagSign) => x - width / 2;

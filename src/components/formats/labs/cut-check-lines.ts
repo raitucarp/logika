@@ -15,7 +15,12 @@ export const fractionOrDash = (fraction: Fraction | null | undefined) => (fracti
 
 const toneOf = (isOk: boolean): CheckTone => (isOk ? "ok" : "fail");
 
-function line<Witness>({ vacuous, ok }: CutClauseWords, { isOk, isVacuous }: Verdict<Witness>, okText: string, failText: string) {
+function line<Witness>(
+  { vacuous, ok }: CutClauseWords,
+  { isOk, isVacuous }: Verdict<Witness>,
+  okText: string,
+  failText: string
+) {
   const verdictText = isOk ? okText : failText;
   return { tone: toneOf(isOk), text: isVacuous ? (vacuous ?? ok) : verdictText };
 }
@@ -27,13 +32,33 @@ export function clauseLines(configuration: CutCheckConfiguration, result: Result
   const { member, outside, isEverything } = one.witness;
   const improperText = isEverything ? failAll : fail;
   return {
-    one: { tone: toneOf(one.isOk), text: one.isOk ? fill(ok, { member: fractionOrDash(member), outside: fractionOrDash(outside) }) : improperText },
-    two: line(configuration.initial, two, configuration.initial.ok, fill(configuration.initial.fail, { p: fractionOrDash(two.witness.dryMark), q: fractionOrDash(two.witness.submergedMark) })),
-    three: line(configuration.noMax, three, fill(configuration.noMax.ok, { p: fractionOrDash(three.witness.member), bigger: fractionOrDash(three.witness.bigger) }), fill(configuration.noMax.fail, { max: fractionOrDash(three.witness.max) })),
+    one: {
+      tone: toneOf(one.isOk),
+      text: one.isOk ? fill(ok, { member: fractionOrDash(member), outside: fractionOrDash(outside) }) : improperText,
+    },
+    two: line(
+      configuration.initial,
+      two,
+      configuration.initial.ok,
+      fill(configuration.initial.fail, {
+        p: fractionOrDash(two.witness.dryMark),
+        q: fractionOrDash(two.witness.submergedMark),
+      })
+    ),
+    three: line(
+      configuration.noMax,
+      three,
+      fill(configuration.noMax.ok, {
+        p: fractionOrDash(three.witness.member),
+        bigger: fractionOrDash(three.witness.bigger),
+      }),
+      fill(configuration.noMax.fail, { max: fractionOrDash(three.witness.max) })
+    ),
   };
 }
 
-const mark = (at: Fraction | null, tone: CutMark["tone"]): CutMark | null => (at ? { row: 0, at, text: fractionText(at), tone } : null);
+const mark = (at: Fraction | null, tone: CutMark["tone"]): CutMark | null =>
+  at ? { row: 0, at, text: fractionText(at), tone } : null;
 
 /** The witnesses of the focused test, drawn on the set's row, plus the probed fraction. */
 export function checkMarks(result: Result, focus: CutFocus, probe: Fraction | null): CutMark[] {

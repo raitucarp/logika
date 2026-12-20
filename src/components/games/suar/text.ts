@@ -53,9 +53,14 @@ export interface PanelContent {
 }
 
 /** The signals that get light tonight, for the toast that opens the watch. */
-export const domainText = ({ signals }: Specification, labels: Labels, book: Pair[]) => listOf(labels, domainOf(signals, book));
+export const domainText = ({ signals }: Specification, labels: Labels, book: Pair[]) =>
+  listOf(labels, domainOf(signals, book));
 
-export const closeButton = ({ btnClose: buttonClose }: Labels): PanelButton => ({ id: "close", text: buttonClose, tone: "close" });
+export const closeButton = ({ btnClose: buttonClose }: Labels): PanelButton => ({
+  id: "close",
+  text: buttonClose,
+  tone: "close",
+});
 
 const createValueButton = (text: string, index: number): PanelButton => ({ id: `v${index}`, text, tone: "main" });
 

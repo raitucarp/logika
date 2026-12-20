@@ -111,7 +111,12 @@ function palms(path: PathGeometry, specification: Specification, palette: GamePa
   return map(sampleSize(free, 7), createTree);
 }
 
-export function buildIsland(root: THREE.Object3D, specification: Specification, path: PathGeometry, palette: GamePalette) {
+export function buildIsland(
+  root: THREE.Object3D,
+  specification: Specification,
+  path: PathGeometry,
+  palette: GamePalette
+) {
   const { nila, water, sage, clay } = palette;
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), makeWaterMaterial(nila, water, 1));
   sea.rotation.x = -Math.PI / 2;

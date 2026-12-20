@@ -3,13 +3,7 @@ import formatsData from "./catalog/formats.json";
 import partsData from "./catalog/parts.json";
 import pathwaysData from "./catalog/pathways.json";
 import mapRoutesData from "./catalog/map-routes.json";
-import type {
-  ChapterNode,
-  FormatDefinition,
-  FormatSlug,
-  PartNode,
-  SectionNode,
-} from "./catalog/types";
+import type { ChapterNode, FormatDefinition, FormatSlug, PartNode, SectionNode } from "./catalog/types";
 
 export type { ChapterNode, FormatDefinition, FormatSlug, PartNode, SectionNode };
 

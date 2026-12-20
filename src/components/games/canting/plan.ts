@@ -50,7 +50,9 @@ interface Option {
 /** Gawangan side by side from x = 0, grids on one line. */
 const inRow = (first: FrameLook, twin: FrameLook | undefined, y: number): PlacedFrame[] => [
   { look: first, at: { x: -first.extent.screenX0, y, z: 0 } },
-  ...(twin ? [{ look: twin, at: { x: first.extent.screenX1 - first.extent.screenX0 + 0.8 - twin.extent.screenX0, y, z: 0 } }] : []),
+  ...(twin
+    ? [{ look: twin, at: { x: first.extent.screenX1 - first.extent.screenX0 + 0.8 - twin.extent.screenX0, y, z: 0 } }]
+    : []),
 ];
 
 const toPlacedBox = ({ look, at }: PlacedFrame) => placedBox(look, at.x, at.y, at.z);

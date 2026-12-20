@@ -12,7 +12,6 @@ import { laneVariables } from "./sign-text";
  * pits card number i + 1 against position start + i.
  */
 
-
 /** Why value v in lane i against the card's value d wins the lane, copies it, or is not allowed. */
 export function playText(labels: Labels, book: Book, index: number, diagonalValue: number, counterValue: number) {
   const { mode } = book;

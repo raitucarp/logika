@@ -4,7 +4,18 @@ import { place } from "./sculpt-mirror-shelf";
 import { wideCard } from "./sculpt-wide-card";
 import { addAll } from "@/lib/three-add";
 import { toNumber } from "@/components/formats/labs/cauchy-rational";
-import { ABOVE, BELOW, HALVING, TUBE, TUNINGS, Y, around, rod, stringAngle, type SasandoMaterials } from "./sculpt-sasando-materials";
+import {
+  ABOVE,
+  BELOW,
+  HALVING,
+  TUBE,
+  TUNINGS,
+  Y,
+  around,
+  rod,
+  stringAngle,
+  type SasandoMaterials,
+} from "./sculpt-sasando-materials";
 import type { CauchyBisectRow } from "@/components/formats/labs/cauchy-bisect";
 
 /** Height on the difference rack for a difference d: a tenth of a tuning step is drawn 0.9 tall. */
@@ -73,7 +84,8 @@ export function makeResonator(materials: SasandoMaterials) {
 }
 
 /** A cone pointing at the rail from the right (towards −x), at the height of tuning v. */
-const pointer = (tuning: number, material: THREE.Material) => place(new THREE.ConeGeometry(0.035, 0.1, 12), material, 0.07, Y(tuning), 0).rotateZ(Math.PI / 2);
+const pointer = (tuning: number, material: THREE.Material) =>
+  place(new THREE.ConeGeometry(0.035, 0.1, 12), material, 0.07, Y(tuning), 0).rotateZ(Math.PI / 2);
 
 const readUpperBound = ({ upper }: CauchyBisectRow) => toNumber(upper);
 const readLowerBound = ({ lower }: CauchyBisectRow) => toNumber(lower);

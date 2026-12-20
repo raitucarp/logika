@@ -49,7 +49,9 @@ export const red = {
     },
     defaultVariants: { tone: "zero" },
   }),
-  patternStrip: cva("overflow-x-auto rounded-xl bg-[#0f1a30] px-3 py-2 font-mono-code text-sm font-bold tracking-wider text-[#ffd77a]"),
+  patternStrip: cva(
+    "overflow-x-auto rounded-xl bg-[#0f1a30] px-3 py-2 font-mono-code text-sm font-bold tracking-wider text-[#ffd77a]"
+  ),
   step: cva("rounded-xl border-[1.5px] p-3 text-sm leading-relaxed text-ink", {
     variants: {
       tone: {
@@ -69,24 +71,30 @@ export const red = {
   bins: cva("grid grid-cols-1 gap-3 md:grid-cols-2"),
   bin: cva("min-h-28 space-y-2 rounded-2xl border-2 border-dashed p-3 transition-colors", {
     variants: {
-      tone: { proves: "border-secondary/60 surface-tint-secondary/6", nothing: "border-primary/50 surface-tint-primary/6" },
+      tone: {
+        proves: "border-secondary/60 surface-tint-secondary/6",
+        nothing: "border-primary/50 surface-tint-primary/6",
+      },
       hot: { true: "bg-elevated", false: "" },
     },
     defaultVariants: { tone: "proves", hot: false },
   }),
   tray: cva("flex flex-wrap gap-2 rounded-2xl border border-line bg-canvas p-3"),
-  slip: cva("cursor-grab rounded-xl border-[1.5px] px-3 py-2 text-left text-xs font-semibold text-ink transition-all hover:-translate-y-0.5", {
-    variants: {
-      tone: {
-        idle: "border-line bg-surface",
-        chosen: "border-gold bg-surface shadow-[0_0_0_3px_rgba(235,193,99,0.4)]",
-        right: "border-secondary surface-tint-secondary/12",
-        wrong: "border-primary surface-tint-primary/10",
+  slip: cva(
+    "cursor-grab rounded-xl border-[1.5px] px-3 py-2 text-left text-xs font-semibold text-ink transition-all hover:-translate-y-0.5",
+    {
+      variants: {
+        tone: {
+          idle: "border-line bg-surface",
+          chosen: "border-gold bg-surface shadow-[0_0_0_3px_rgba(235,193,99,0.4)]",
+          right: "border-secondary surface-tint-secondary/12",
+          wrong: "border-primary surface-tint-primary/10",
+        },
+        ring: { true: "ring-2 ring-gold", false: "" },
       },
-      ring: { true: "ring-2 ring-gold", false: "" },
-    },
-    defaultVariants: { tone: "idle", ring: false },
-  }),
+      defaultVariants: { tone: "idle", ring: false },
+    }
+  ),
   slipTag: cva("mt-0.5 block text-xs font-normal text-ink-muted"),
   mark: cva("h-3.5 w-3.5 shrink-0", {
     variants: { right: { true: "text-secondary", false: "text-primary" } },

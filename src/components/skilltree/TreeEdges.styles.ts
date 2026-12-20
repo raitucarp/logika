@@ -13,7 +13,11 @@ export const treeEdges = {
   }),
   glow: cva("fill-none [stroke-linecap:round] blur-[5px]", {
     variants: {
-      charge: { lit: "stroke-gold stroke-[14] opacity-45", traced: "stroke-secondary stroke-[12] opacity-40", dark: "stroke-ink-soft stroke-[10] opacity-25" },
+      charge: {
+        lit: "stroke-gold stroke-[14] opacity-45",
+        traced: "stroke-secondary stroke-[12] opacity-40",
+        dark: "stroke-ink-soft stroke-[10] opacity-25",
+      },
       emphasis: { active: "stroke-primary! opacity-70", quiet: "", faint: "", normal: "" },
     },
     defaultVariants: { charge: "lit", emphasis: "normal" },
@@ -29,9 +33,15 @@ export const treeEdges = {
   spark: cva("fill-none stroke-ink stroke-[2.5] opacity-80 [stroke-dasharray:3_45] [stroke-linecap:round]"),
   gem: cva("stroke-[2.5] drop-shadow-[0_0_6px_var(--accent-gold)]", {
     variants: {
-      charge: { lit: "fill-gold stroke-ink", traced: "fill-secondary stroke-gold", dark: "fill-elevated stroke-gold/70" },
+      charge: {
+        lit: "fill-gold stroke-ink",
+        traced: "fill-secondary stroke-gold",
+        dark: "fill-elevated stroke-gold/70",
+      },
     },
     defaultVariants: { charge: "dark" },
   }),
-  gemLabel: cva("fill-gold text-[12px] font-bold uppercase tracking-wider [paint-order:stroke] stroke-canvas stroke-[4]"),
+  gemLabel: cva(
+    "fill-gold text-[12px] font-bold uppercase tracking-wider [paint-order:stroke] stroke-canvas stroke-[4]"
+  ),
 };

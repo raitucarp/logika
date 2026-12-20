@@ -33,13 +33,41 @@ export function buildKorakoraStraitDiorama(root: THREE.Group, surface: SharedSur
 
   const left = at(-1.9, 0);
   const right = at(1.9, 0);
-  registerPart(1, labelFor(1), anchored(makeHarbour(materials, "ternate", FLOOR), left), left, at(-2.3, -0.6, 0.5), 1.0);
-  registerPart(2, labelFor(2), anchored(makeHarbour(materials, "tidore", FLOOR), right), right, at(2.3, -0.6, 0.5), 1.0);
+  registerPart(
+    1,
+    labelFor(1),
+    anchored(makeHarbour(materials, "ternate", FLOOR), left),
+    left,
+    at(-2.3, -0.6, 0.5),
+    1.0
+  );
+  registerPart(
+    2,
+    labelFor(2),
+    anchored(makeHarbour(materials, "tidore", FLOOR), right),
+    right,
+    at(2.3, -0.6, 0.5),
+    1.0
+  );
 
   const toTidore = at(0.78, -0.24);
   const toTernate = at(-0.78, 0.24);
-  registerPart(3, labelFor(3), anchored(makeFleet(materials, "ternate", FLOOR), toTidore), toTidore, at(0.5, 0.6, 0.7), 0.6);
-  registerPart(4, labelFor(4), anchored(makeFleet(materials, "tidore", FLOOR), toTernate), toTernate, at(-0.5, 0.9, 0.7), 0.7);
+  registerPart(
+    3,
+    labelFor(3),
+    anchored(makeFleet(materials, "ternate", FLOOR), toTidore),
+    toTidore,
+    at(0.5, 0.6, 0.7),
+    0.6
+  );
+  registerPart(
+    4,
+    labelFor(4),
+    anchored(makeFleet(materials, "tidore", FLOOR), toTernate),
+    toTernate,
+    at(-0.5, 0.9, 0.7),
+    0.7
+  );
 
   const buoys = at(0, -0.4);
   registerPart(5, labelFor(5), anchored(makeBuoys(materials, FLOOR), buoys), buoys, at(0, 0.6, 0.9), 0.6);

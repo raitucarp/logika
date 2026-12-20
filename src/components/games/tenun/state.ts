@@ -51,20 +51,38 @@ export const createState = ({ threads, time }: Specification, first: OrderInform
 });
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.peg === otherTarget.peg && target.tool === otherTarget.tool && target.spool === otherTarget.spool && target.thread === otherTarget.thread && target.action === otherTarget.action && target.card === otherTarget.card;
+  !!target &&
+  !!otherTarget &&
+  target.peg === otherTarget.peg &&
+  target.tool === otherTarget.tool &&
+  target.spool === otherTarget.spool &&
+  target.thread === otherTarget.thread &&
+  target.action === otherTarget.action &&
+  target.card === otherTarget.card;
 
 export const clock = (seconds: number) => {
   const wholeSeconds = Math.max(0, Math.ceil(seconds));
   return `${Math.floor(wholeSeconds / 60)}:${padStart(String(wholeSeconds % 60), 2, "0")}`;
 };
 
-export function hudItems(specification: Specification, information: OrderInformation, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(
+  specification: Specification,
+  information: OrderInformation,
+  state: SessionState,
+  labels: Labels
+): HudItem[] {
   const { hudThreads, hudOrder, hudUses, hudTime } = labels;
   const { par } = information.specification;
   return compact([
-    { label: hudThreads, value: `${state.threads}/${specification.threads}`, tone: state.threads <= 2 ? "bad" : "default" },
+    {
+      label: hudThreads,
+      value: `${state.threads}/${specification.threads}`,
+      tone: state.threads <= 2 ? "bad" : "default",
+    },
     { label: hudOrder, value: `${state.order + 1}/${specification.orders.length}` },
     { label: hudUses, value: `${state.uses}/${par}`, tone: state.uses > par ? "warn" : "default" },
-    state.time !== null ? { label: hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" } : null,
+    state.time !== null
+      ? { label: hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" }
+      : null,
   ] satisfies (HudItem | null)[]);
 }

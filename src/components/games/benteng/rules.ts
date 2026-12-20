@@ -111,7 +111,8 @@ export const fill = (template: string, params: Record<string, string | number>) 
   reduce(toPairs(params), fillPlaceholder, template);
 
 /** One star for winning, one for keeping every life, one for thrift. */
-export const starsFor = (livesLost: number, coins: number, starCoins: number) => toStars(1 + (livesLost === 0 ? 1 : 0) + (coins >= starCoins ? 1 : 0));
+export const starsFor = (livesLost: number, coins: number, starCoins: number) =>
+  toStars(1 + (livesLost === 0 ? 1 : 0) + (coins >= starCoins ? 1 : 0));
 
 export const anyAccepts = (towers: TowerSpecification[], unit: UnitLike) => {
   const isWelcomingTower = (tower: TowerSpecification) => accepts(tower, unit);

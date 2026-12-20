@@ -67,4 +67,3 @@ export function buildDock(specification: Specification, labels: Labels, palette:
 
   return { rows, setTool, setHold, sprites: compact([toolSign, minus, holdSign, plus]) };
 }
-

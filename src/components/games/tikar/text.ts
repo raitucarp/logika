@@ -12,8 +12,10 @@ export const fill = (template: string, variables: Record<string, string | number
 
 const texOf = ({ tex, members }: Specification, index: number) => tex?.[index] ?? members[index];
 
-export const pairTex = (specification: Specification, [index, innerIndex]: Cell) => `\\langle ${texOf(specification, index)}, ${texOf(specification, innerIndex)} \\rangle`;
-export const pairUniform = ({ members }: Specification, [index, innerIndex]: Cell) => `⟨${members[index]}, ${members[innerIndex]}⟩`;
+export const pairTex = (specification: Specification, [index, innerIndex]: Cell) =>
+  `\\langle ${texOf(specification, index)}, ${texOf(specification, innerIndex)} \\rangle`;
+export const pairUniform = ({ members }: Specification, [index, innerIndex]: Cell) =>
+  `⟨${members[index]}, ${members[innerIndex]}⟩`;
 
 /** Placeholders every message about crossing ⟨x, y⟩ of an order may use. */
 const variablesFor = (specification: Specification, { name, test }: WeaveOrder, [index, innerIndex]: Cell) => ({
@@ -82,9 +84,13 @@ export const toolWords = (kind: ToolKind, labels: Labels) => {
 };
 
 /** Lines of the order board: who ordered, then the rule. */
-export const boardLines = ({ kind, customer, sign }: Order, { boardDecode, boardTitle }: Labels) => [fill(kind === "decode" ? boardDecode : boardTitle, { customer }), ...sign];
+export const boardLines = ({ kind, customer, sign }: Order, { boardDecode, boardTitle }: Labels) => [
+  fill(kind === "decode" ? boardDecode : boardTitle, { customer }),
+  ...sign,
+];
 
-export const toolText = (kind: ToolKind, usesLeft: number, { name }: Specification, labels: Labels) => fill(toolWords(kind, labels).plaque, { n: usesLeft, a: name });
+export const toolText = (kind: ToolKind, usesLeft: number, { name }: Specification, labels: Labels) =>
+  fill(toolWords(kind, labels).plaque, { n: usesLeft, a: name });
 
 export const choiceText = (sign: string, index: number, isWrong: boolean, { choiceWrong, choiceSign }: Labels) =>
   fill(isWrong ? choiceWrong : choiceSign, { n: index + 1, sign });

@@ -43,7 +43,14 @@ const strip = (context: CanvasRenderingContext2D, style: RowStyle) => {
   context.fill();
 };
 
-const text = (context: CanvasRenderingContext2D, value: string, x: number, pixels: number, color: string, align: CanvasTextAlign = "left") => {
+const text = (
+  context: CanvasRenderingContext2D,
+  value: string,
+  x: number,
+  pixels: number,
+  color: string,
+  align: CanvasTextAlign = "left"
+) => {
   context.font = `700 ${pixels}px ${FONT}`;
   context.fillStyle = color;
   context.textAlign = align;
@@ -72,7 +79,9 @@ const toSprite = (canvas: HTMLCanvasElement, worldHeight: number) => {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, depthTest: false }));
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, depthTest: false })
+  );
   sprite.scale.set((worldHeight * canvas.width) / canvas.height, worldHeight, 1);
   sprite.renderOrder = 8;
   return sprite;

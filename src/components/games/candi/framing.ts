@@ -45,7 +45,8 @@ export const BAG_STEP = 0.38;
 /** 0: grid x runs right, z down. 1: grid z runs right, x up (the start usually sits low). "iso": the diamond. */
 export type Projection = 0 | 1 | "iso";
 export type Turn = 0 | 1;
-export const projectionAngle = (projection: Projection) => (projection === "iso" ? 0 : Math.PI / 4 + (projection * Math.PI) / 2);
+export const projectionAngle = (projection: Projection) =>
+  projection === "iso" ? 0 : Math.PI / 4 + (projection * Math.PI) / 2;
 
 /** Screen offset of a courtyard point for a projection. */
 export const project = (projection: Projection, x: number, y: number, z: number) => {
@@ -101,4 +102,6 @@ export const shortTrays = (trays: number) => trays > 4;
 
 /** Horizontal shift that keeps a label of half width `hw` centred at `cx` inside [left, right]. */
 export const clampShift = (centerX: number, halfWidth: number, left: number, right: number) =>
-  halfWidth * 2 >= right - left ? (left + right) / 2 - centerX : Math.min(0, right - halfWidth - centerX) + Math.max(0, left + halfWidth - centerX);
+  halfWidth * 2 >= right - left
+    ? (left + right) / 2 - centerX
+    : Math.min(0, right - halfWidth - centerX) + Math.max(0, left + halfWidth - centerX);

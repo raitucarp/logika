@@ -103,7 +103,12 @@ export function createState(specification: Specification): SessionState {
 
 export const blemishOf = ({ mistakes, guesses, extra }: SessionState) => mistakes + guesses + extra;
 
-export const sameTarget = (target: Target | null, otherTarget: Target | null) => !!target && !!otherTarget && target.row === otherTarget.row && target.column === otherTarget.column && target.plaque === otherTarget.plaque;
+export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
+  !!target &&
+  !!otherTarget &&
+  target.row === otherTarget.row &&
+  target.column === otherTarget.column &&
+  target.plaque === otherTarget.plaque;
 
 const countSealedClue = (clueCard: ClueCard) => (clueCard.sealed ? 1 : 0);
 

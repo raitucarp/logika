@@ -9,7 +9,20 @@ type LabelFunction = (id: string) => string;
 
 export const setText = (ids: string[], label: LabelFunction) => (ids.length ? `{${map(ids, label).join(", ")}}` : "∅");
 
-const blank: Work = { isLoaded: false, relation: [], set: null, expression: "", isAtomic: true, isPure: true, current: [], exponent: 0, isIdDone: false, chains: {}, currentChains: {}, last: null };
+const blank: Work = {
+  isLoaded: false,
+  relation: [],
+  set: null,
+  expression: "",
+  isAtomic: true,
+  isPure: true,
+  current: [],
+  exponent: 0,
+  isIdDone: false,
+  chains: {},
+  currentChains: {},
+  last: null,
+};
 
 /** A spool freshly loaded on the bench (or, in closure orders, R¹ on the cloth). */
 export function loadWork(information: OrderInformation, id: string): Work {
@@ -28,7 +41,8 @@ export function loadWork(information: OrderInformation, id: string): Work {
   };
 }
 
-export const startWork = (information: OrderInformation): Work => (information.specification.start ? loadWork(information, information.specification.start) : blank);
+export const startWork = (information: OrderInformation): Work =>
+  information.specification.start ? loadWork(information, information.specification.start) : blank;
 
 const whenNotLoaded = (): Outcome => ({ kind: "empty" });
 const whenSet = (): Outcome => ({ kind: "onSet" });

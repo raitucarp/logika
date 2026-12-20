@@ -20,7 +20,6 @@ interface WrongVerdict {
 
 /** Turns workshop state into in-world Unicode text and teaching messages. */
 
-
 /** The sign over the workbench: the formula of what it holds and how much. */
 export function benchText(information: OrderInformation, labels: Labels, work: Work) {
   const { isLoaded, set, expression, relation } = work;
@@ -106,7 +105,12 @@ export function threadNote(information: OrderInformation, labels: Labels, work: 
   const { isClosure, name } = information;
   const [x, y] = pairOf(key);
   const chain = isClosure ? work.chains[key] : undefined;
-  if (chain && chain.length > 2) return fill(noteChain, { pair: pairText(information, [x, y]), chain: chainText(information, chain), n: chain.length - 1 });
+  if (chain && chain.length > 2)
+    return fill(noteChain, {
+      pair: pairText(information, [x, y]),
+      chain: chainText(information, chain),
+      n: chain.length - 1,
+    });
   return fill(noteThread, { pair: pairText(information, [x, y]), from: name(x), to: name(y) });
 }
 

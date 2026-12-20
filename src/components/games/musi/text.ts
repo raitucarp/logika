@@ -59,7 +59,13 @@ export function subText(labels: Labels, specification: Specification, bank: Bank
 }
 
 /** A bank's goal sign for a stop (null: every stop is done). */
-export function goalText(labels: Labels, specification: Specification, bank: BankId, stop: Stop | undefined, isPlain: boolean) {
+export function goalText(
+  labels: Labels,
+  specification: Specification,
+  bank: BankId,
+  stop: Stop | undefined,
+  isPlain: boolean
+) {
   const { goalDone, goalBest } = labels;
   if (!stop) return goalDone;
   if (stop.kind === "best") return fill(goalBest, { unit: showDigits(1, stop.exponent), s: specification.square ?? 2 });

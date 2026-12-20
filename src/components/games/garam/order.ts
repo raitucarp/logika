@@ -14,7 +14,8 @@ export const panOf = (key: string): Pan => {
   const [row, column] = map(key.split(","), Number);
   return [row ?? 0, column ?? 0];
 };
-export const samePan = (pan: Pan | null | undefined, otherPan: Pan | null | undefined) => !!pan && !!otherPan && pan[0] === otherPan[0] && pan[1] === otherPan[1];
+export const samePan = (pan: Pan | null | undefined, otherPan: Pan | null | undefined) =>
+  !!pan && !!otherPan && pan[0] === otherPan[0] && pan[1] === otherPan[1];
 
 /** The triangular number d(d + 1)/2. */
 export const triangle = (diagonalIndex: number) => (diagonalIndex * (diagonalIndex + 1)) / 2;
@@ -77,7 +78,8 @@ export const lanePans = (lanes: Lanes, laneIndex: number, rows: number, columns:
 };
 
 /** The pan just past the window's edge along an endless lane 0 (where the row or column walks on). */
-export const edgeGhost = (lanes: Lanes, rows: number, columns: number): Pan => (lanes === "cols" ? [rows, 0] : [0, columns]);
+export const edgeGhost = (lanes: Lanes, rows: number, columns: number): Pan =>
+  lanes === "cols" ? [rows, 0] : [0, columns];
 
 /** The first pan an endless lane 0 never lets anyone reach. */
 export const missedPan = (lanes: Lanes): Pan => (lanes === "cols" ? [0, 1] : [1, 0]);

@@ -28,7 +28,16 @@ function LonelyIslet() {
 
 const PAIR_BOARD = {
   pairDot: { r: "3", strokeWidth: "1.2" },
-  board: { x: "36", y: "8", width: "48", height: "48", rx: "3", stroke: INK.gold, strokeWidth: "1.8", fill: washOf(INK.gold, 8) },
+  board: {
+    x: "36",
+    y: "8",
+    width: "48",
+    height: "48",
+    rx: "3",
+    stroke: INK.gold,
+    strokeWidth: "1.8",
+    fill: washOf(INK.gold, 8),
+  },
   legs: { d: "M38 56 V78 M82 56 V78", stroke: INK.soft, strokeWidth: "2" },
 } as const;
 
@@ -57,9 +66,22 @@ function PairBoard() {
 
 const MAP_SCROLL = {
   port: { r: "4.5", stroke: INK.secondary, strokeWidth: "1.4", fill: washOf(INK.secondary, 30) },
-  chart: { x: "22", y: "18", width: "76", height: "46", rx: "2", stroke: INK.soft, strokeWidth: "1.4", fill: washOf(INK.gold, 12) },
+  chart: {
+    x: "22",
+    y: "18",
+    width: "76",
+    height: "46",
+    rx: "2",
+    stroke: INK.soft,
+    strokeWidth: "1.4",
+    fill: washOf(INK.gold, 12),
+  },
   rollers: { d: "M20 14 V68 M100 14 V68", stroke: INK.gold, strokeWidth: "3.2", strokeLinecap: "round" },
-  routes: { d: "M43 34 H54 M42 37 L56 51 M60 39 V48 M35 30 C30 20 46 20 41 30", stroke: INK.primary, strokeWidth: "1.4" },
+  routes: {
+    d: "M43 34 H54 M42 37 L56 51 M60 39 V48 M35 30 C30 20 46 20 41 30",
+    stroke: INK.primary,
+    strokeWidth: "1.4",
+  },
   routeHead: { path: "M52 32 L55 34 L52 36", color: INK.primary },
 } as const;
 

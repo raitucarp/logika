@@ -15,7 +15,9 @@ export const chapterDetail = {
   }),
   link: cva("font-semibold text-secondary underline-offset-2 hover:underline"),
   chips: cva("flex flex-wrap gap-1.5"),
-  chip: cva("rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink-soft hover:border-secondary"),
+  chip: cva(
+    "rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink-soft hover:border-secondary"
+  ),
   topics: cva("space-y-1"),
   topic: cva("flex items-center justify-between gap-2 rounded-lg px-2 py-1 text-sm", {
     variants: { published: { true: "hover:bg-elevated", false: "text-ink-muted" } },

@@ -70,7 +70,14 @@ function LeaderLines({ to, phoneTo, state }: LeaderLinesProps) {
 }
 
 function LabelTag({ label, active, onHover }: LabelTagProps) {
-  const { id, at: [x, y], to, phoneTo, family, text } = label;
+  const {
+    id,
+    at: [x, y],
+    to,
+    phoneTo,
+    family,
+    text,
+  } = label;
   const state = stateOf(id, active);
   const hasPhoneSpot = Boolean(phoneTo);
   const tagStyle: CssVariableStyle = {

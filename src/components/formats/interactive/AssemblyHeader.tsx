@@ -51,7 +51,10 @@ export function AssemblyHeader({ assembly, isAllDone, onToggleAll }: AssemblyHea
       <ProductTitle assembly={assembly} />
       <div className={CLASS_NAMES.aside}>
         <div className={CLASS_NAMES.difficulty}>
-          {ui.difficultyLabel} <strong>{difficulty}</strong> · <strong>{estimatedMinutes} {ui.minutesUnit}</strong>
+          {ui.difficultyLabel} <strong>{difficulty}</strong> ·{" "}
+          <strong>
+            {estimatedMinutes} {ui.minutesUnit}
+          </strong>
         </div>
         <button type={BUTTON_TYPE} onClick={onToggleAll} className={assemblyStyles.assembleAll()}>
           {toggleAllLabel}

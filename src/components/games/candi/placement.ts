@@ -59,9 +59,14 @@ const rectangleOf = ({ screenX, width, screenY, height }: Tag, { deltaX, deltaY 
   y1: screenY + deltaY + height / 2,
 });
 
-const hits = ({ x0, x1, y0, y1 }: Rectangle, otherRectangle: Rectangle) => x0 < otherRectangle.x1 + GAP && otherRectangle.x0 < x1 + GAP && y0 < otherRectangle.y1 + GAP && otherRectangle.y0 < y1 + GAP;
+const hits = ({ x0, x1, y0, y1 }: Rectangle, otherRectangle: Rectangle) =>
+  x0 < otherRectangle.x1 + GAP &&
+  otherRectangle.x0 < x1 + GAP &&
+  y0 < otherRectangle.y1 + GAP &&
+  otherRectangle.y0 < y1 + GAP;
 
-const inside = ({ x0, x1, y0, y1 }: Rectangle, { screenX0, screenX1, screenY0, screenY1 }: Box) => x0 >= screenX0 - 1e-6 && x1 <= screenX1 + 1e-6 && y0 >= screenY0 && y1 <= screenY1;
+const inside = ({ x0, x1, y0, y1 }: Rectangle, { screenX0, screenX1, screenY0, screenY1 }: Box) =>
+  x0 >= screenX0 - 1e-6 && x1 <= screenX1 + 1e-6 && y0 >= screenY0 && y1 <= screenY1;
 
 interface AddPlacedTagInput {
   readonly rectangles: Rectangle[];

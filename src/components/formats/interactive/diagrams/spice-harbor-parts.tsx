@@ -80,7 +80,12 @@ const ONE_WAY_LANE = {
   goal: { x: 96, y: 50, radius: 11 },
   route: { d: "M36 44 Q60 22 84 44", stroke: INK.primary, strokeWidth: "2" },
   routeHead: { path: "M78 40 L84 44 L77 46", color: INK.primary },
-  boat: { d: "M56 33 h10 l-3 4 h-5 z M60 33 V24 l6 8", stroke: INK.soft, strokeWidth: "1.3", fill: washOf(INK.gold, 25) },
+  boat: {
+    d: "M56 33 h10 l-3 4 h-5 z M60 33 V24 l6 8",
+    stroke: INK.soft,
+    strokeWidth: "1.3",
+    fill: washOf(INK.gold, 25),
+  },
 } as const;
 
 export function OneWayLane() {

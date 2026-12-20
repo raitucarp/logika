@@ -24,7 +24,10 @@ const MARGIN = 0.2;
 const SQUARE_ROOT_OF_TWO = Math.SQRT2;
 const SQUARE_ROOT_OF_SIX = Math.sqrt(6);
 
-const toScreen = ({ x, z, y }: THREE.Vector3) => ({ screenX: (x - z) / SQUARE_ROOT_OF_TWO, screenY: (2 * y - x - z) / SQUARE_ROOT_OF_SIX });
+const toScreen = ({ x, z, y }: THREE.Vector3) => ({
+  screenX: (x - z) / SQUARE_ROOT_OF_TWO,
+  screenY: (2 * y - x - z) / SQUARE_ROOT_OF_SIX,
+});
 
 export interface Bounds {
   screenX0: number;
@@ -34,7 +37,12 @@ export interface Bounds {
 }
 
 const grow = (bounds: Bounds, screenX: number, screenY: number) =>
-  Object.assign(bounds, { screenX0: Math.min(bounds.screenX0, screenX), screenX1: Math.max(bounds.screenX1, screenX), screenY0: Math.min(bounds.screenY0, screenY), screenY1: Math.max(bounds.screenY1, screenY) });
+  Object.assign(bounds, {
+    screenX0: Math.min(bounds.screenX0, screenX),
+    screenX1: Math.max(bounds.screenX1, screenX),
+    screenY0: Math.min(bounds.screenY0, screenY),
+    screenY1: Math.max(bounds.screenY1, screenY),
+  });
 
 const updateWorldMatrixForScreenBounds = (root: THREE.Object3D) => root.updateWorldMatrix(true, true);
 
@@ -89,7 +97,10 @@ export const FRAME_ROOM = [
   at(5.4, 8.5, 0),
 ];
 
-const groundAt = (screenX: number, screenY: number) => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
+const groundAt = (screenX: number, screenY: number) => ({
+  x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+  z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+});
 
 /** Free band (shares of the height) left between the HUD and the buttons. */
 const bands = (width: number, height: number, isPortrait: boolean) => ({

@@ -11,7 +11,12 @@ export const GAP = 48;
 
 const NODE_RADIUS = 16;
 
-export const HUE = { firstFunction: "var(--accent-secondary)", secondFunction: "var(--accent-primary)", gold: "var(--accent-gold)", ink: "var(--ink-secondary)" };
+export const HUE = {
+  firstFunction: "var(--accent-secondary)",
+  secondFunction: "var(--accent-primary)",
+  gold: "var(--accent-gold)",
+  ink: "var(--ink-secondary)",
+};
 
 export const CHAIN_CHAIN_STEPS = {
   leg: { fill: "none" },
@@ -19,10 +24,33 @@ export const CHAIN_CHAIN_STEPS = {
   disc: { r: NODE_RADIUS, strokeWidth: 2.4 },
   nodeLabel: { textAnchor: "middle", fontSize: "16", fontWeight: "700", fill: "var(--ink-primary)" },
   setOval: { rx: 34, stroke: HUE.ink, strokeWidth: 1.4, opacity: 0.6 },
-  setName: { y: 22, textAnchor: "middle", fontSize: "17", fontWeight: "700", fontStyle: "italic", fill: "var(--ink-primary)" },
+  setName: {
+    y: 22,
+    textAnchor: "middle",
+    fontSize: "17",
+    fontWeight: "700",
+    fontStyle: "italic",
+    fill: "var(--ink-primary)",
+  },
   drawing: { className: LAB_LOOKS.drawing, fill: "none" },
-  firstMapName: { x: (X.firstSet + X.secondSet) / 2, y: 22, textAnchor: "middle", fontSize: "16", fontWeight: "700", fontStyle: "italic", fill: HUE.firstFunction },
-  secondMapName: { x: (X.secondSet + X.thirdSet) / 2, y: 22, textAnchor: "middle", fontSize: "16", fontWeight: "700", fontStyle: "italic", fill: HUE.secondFunction },
+  firstMapName: {
+    x: (X.firstSet + X.secondSet) / 2,
+    y: 22,
+    textAnchor: "middle",
+    fontSize: "16",
+    fontWeight: "700",
+    fontStyle: "italic",
+    fill: HUE.firstFunction,
+  },
+  secondMapName: {
+    x: (X.secondSet + X.thirdSet) / 2,
+    y: 22,
+    textAnchor: "middle",
+    fontSize: "16",
+    fontWeight: "700",
+    fontStyle: "italic",
+    fill: HUE.secondFunction,
+  },
 } as const;
 
 interface Spot {

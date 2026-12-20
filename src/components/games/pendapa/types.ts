@@ -51,8 +51,20 @@ export type TaskSpecification =
   | { readonly kind: "pack"; readonly pair: Pair; readonly to: Coding }
   | { readonly kind: "unpack"; readonly pair: Pair; readonly from: Coding }
   | { readonly kind: "sort"; readonly box: string[][] }
-  | { readonly kind: "judge"; readonly text: string; readonly verdict: "terima" | "tolak"; readonly why: string; readonly chain?: string[] }
-  | { readonly kind: "argue"; readonly ask: string; readonly accept: string[][]; readonly ok: string; readonly why?: Record<string, string> };
+  | {
+      readonly kind: "judge";
+      readonly text: string;
+      readonly verdict: "terima" | "tolak";
+      readonly why: string;
+      readonly chain?: string[];
+    }
+  | {
+      readonly kind: "argue";
+      readonly ask: string;
+      readonly accept: string[][];
+      readonly ok: string;
+      readonly why?: Record<string, string>;
+    };
 
 export type TaskKind = TaskSpecification["kind"];
 

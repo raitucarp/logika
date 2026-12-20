@@ -5,7 +5,15 @@
 import { flatMap, keyBy, sumBy, toPairs } from "lodash-es";
 import { FORMAT_SEQUENCE, OPENLOGIC_PARTS, type ChapterNode, type PartNode, type SectionNode } from "@/data/catalog";
 import { MASTERED_LEVEL, type MasteryLevel } from "@/lib/curriculum/mastery-level";
-import { POINT_BONUS_RATES, WEIGHTS, challengePoints, formatPoints, maxStars, roundPoints, starPoints } from "./point-rates";
+import {
+  POINT_BONUS_RATES,
+  WEIGHTS,
+  challengePoints,
+  formatPoints,
+  maxStars,
+  roundPoints,
+  starPoints,
+} from "./point-rates";
 import type { FormatDefinition } from "@/data/catalog/types";
 
 export * from "./point-rates";

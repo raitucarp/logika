@@ -8,7 +8,11 @@ import type { Labels, Pan, RakeRound, Round, Specification } from "./types";
 
 /** The rules' view of the session: the step context and goal of a raking round, and the board's status line. */
 
-export const contextOf = ({ rows, columns, offset }: Specification, { path, lanes }: SessionState, { clues, trap }: RakeRound): StepContext => ({
+export const contextOf = (
+  { rows, columns, offset }: Specification,
+  { path, lanes }: SessionState,
+  { clues, trap }: RakeRound
+): StepContext => ({
   rows,
   columns,
   path,
@@ -30,12 +34,23 @@ export function lanePansNow(specification: Specification, state: SessionState, r
 }
 
 /** The status line of the board for a round (null: none). */
-export function statusOf(specification: Specification, state: SessionState, labels: Labels, round: Round): string | null {
+export function statusOf(
+  specification: Specification,
+  state: SessionState,
+  labels: Labels,
+  round: Round
+): string | null {
   if (round.kind !== "rake") return null;
   if (!state.lanes) return labels.boardChoose;
   if (state.lanes === "free") return fill(labels.boardNext, { k: (specification.offset ?? 0) + state.path.length });
   const now = laneState(contextOf(specification, state, round));
-  if (endless(state.lanes)) return upperFirst(fill(labels.boardLaneEndless, { lane: laneName(labels, state.lanes, now.lane) }));
+  if (endless(state.lanes))
+    return upperFirst(fill(labels.boardLaneEndless, { lane: laneName(labels, state.lanes, now.lane) }));
   const lane = now.isDone ? now.lane + 1 : now.lane;
-  return upperFirst(fill(labels.boardLane, { lane: laneName(labels, state.lanes, lane), left: lanePansNow(specification, state, round).length }));
+  return upperFirst(
+    fill(labels.boardLane, {
+      lane: laneName(labels, state.lanes, lane),
+      left: lanePansNow(specification, state, round).length,
+    })
+  );
 }

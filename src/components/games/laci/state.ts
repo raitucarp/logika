@@ -97,7 +97,11 @@ export function knownCells(specification: Specification, cells: string[]) {
 }
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.slot === otherTarget.slot && target.cell === otherTarget.cell && target.button === otherTarget.button;
+  !!target &&
+  !!otherTarget &&
+  target.slot === otherTarget.slot &&
+  target.cell === otherTarget.cell &&
+  target.button === otherTarget.button;
 
 export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudStep, hudTrust, hudBlemish, hudLeft, hudGaps, hudSent, hudPatience } = labels;

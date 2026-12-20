@@ -18,9 +18,16 @@ const ROOF = "#7b4a2c";
 const BARK = "#5e3720";
 
 function volcano(palette: GamePalette) {
-  const cone = shadowed(new THREE.Mesh(new THREE.ConeGeometry(4.2, 4.4, 22, 1, true), makeRisoMaterial({ color: ROCK, halftone: 0.5 })));
+  const cone = shadowed(
+    new THREE.Mesh(new THREE.ConeGeometry(4.2, 4.4, 22, 1, true), makeRisoMaterial({ color: ROCK, halftone: 0.5 }))
+  );
   cone.position.y = 2.2;
-  const skirt = shadowed(new THREE.Mesh(new THREE.ConeGeometry(4.3, 2, 22, 1, true), makeRisoMaterial({ color: palette.sage, halftone: 0.5 })));
+  const skirt = shadowed(
+    new THREE.Mesh(
+      new THREE.ConeGeometry(4.3, 2, 22, 1, true),
+      makeRisoMaterial({ color: palette.sage, halftone: 0.5 })
+    )
+  );
   skirt.position.y = 1;
   return addAll(new THREE.Group(), cone, skirt);
 }
@@ -34,11 +41,23 @@ function factory(palette: GamePalette) {
   const { inkSoft, paperDeep, soga, nila, clay } = palette;
   const deck = makeBlock(1.5, 0.12, 1.2, { color: "#8a6a48", halftone: 0.4 }, 0.04);
   deck.position.set(0, -0.12, 0);
-  const turntable = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.06, 24), makeRisoMaterial({ color: inkSoft, halftone: 0.3, metalness: 0.3 })));
+  const turntable = shadowed(
+    new THREE.Mesh(
+      new THREE.CylinderGeometry(0.38, 0.4, 0.06, 24),
+      makeRisoMaterial({ color: inkSoft, halftone: 0.3, metalness: 0.3 })
+    )
+  );
   turntable.position.set(0, 0.03, 0);
-  const house = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.4, 16), makeRisoMaterial({ color: paperDeep, halftone: 0.3 })));
+  const house = shadowed(
+    new THREE.Mesh(
+      new THREE.CylinderGeometry(0.26, 0.28, 0.4, 16),
+      makeRisoMaterial({ color: paperDeep, halftone: 0.3 })
+    )
+  );
   house.position.set(0, 0.26, 0);
-  const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.24, 16), makeRisoMaterial({ color: ROOF, halftone: 0.4 })));
+  const roof = shadowed(
+    new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.24, 16), makeRisoMaterial({ color: ROOF, halftone: 0.4 }))
+  );
   roof.position.set(0, 0.58, 0);
   const chimney = makeBlock(0.08, 0.36, 0.08, { color: soga, halftone: 0.4 }, 0.02);
   chimney.position.set(0.12, 0.5, -0.08);

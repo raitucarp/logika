@@ -19,9 +19,18 @@ const shownChain = (node: THREE.Object3D | null): boolean => !node || (node.visi
 
 /** Keys for the eight steps: arrows and W/A/S/D for the screen directions, Q/E/Z/C for the grid lines. */
 const KEYS: Record<string, Direction> = {
-  ArrowUp: [1, 1], w: [1, 1], ArrowDown: [-1, -1], s: [-1, -1],
-  ArrowLeft: [-1, 1], a: [-1, 1], ArrowRight: [1, -1], d: [1, -1],
-  q: [0, 1], e: [1, 0], z: [-1, 0], c: [0, -1],
+  ArrowUp: [1, 1],
+  w: [1, 1],
+  ArrowDown: [-1, -1],
+  s: [-1, -1],
+  ArrowLeft: [-1, 1],
+  a: [-1, 1],
+  ArrowRight: [1, -1],
+  d: [1, -1],
+  q: [0, 1],
+  e: [1, 0],
+  z: [-1, 0],
+  c: [0, -1],
 };
 
 export interface InputDependencies {

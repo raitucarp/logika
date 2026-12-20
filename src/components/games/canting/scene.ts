@@ -20,7 +20,10 @@ function makeCanting() {
   const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.03, 0.26, 6), copper);
   spout.rotation.x = Math.PI / 2.8;
   spout.position.set(0, -0.1, -0.16);
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.7, 7), makeRisoMaterial({ color: "#c9a865" }));
+  const handle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.03, 0.035, 0.7, 7),
+    makeRisoMaterial({ color: "#c9a865" })
+  );
   handle.rotation.z = -Math.PI / 3;
   handle.position.set(0.32, 0.18, 0.05);
   group.add(shadowed(bowl), spout, handle);

@@ -1,7 +1,13 @@
 import React from "react";
 import { CrumbLink, CrumbSeparator } from "@/components/Breadcrumbs";
 import { AppLink } from "@/components/ui/primitives";
-import { getSectionUrl, type ChapterNode, type FormatDefinition, type PartNode, type SectionNode } from "@/data/catalog";
+import {
+  getSectionUrl,
+  type ChapterNode,
+  type FormatDefinition,
+  type PartNode,
+  type SectionNode,
+} from "@/data/catalog";
 import navigationCopy from "@/data/copy/navigation.json";
 import { formatPage as formatPageStyles } from "./page.styles";
 

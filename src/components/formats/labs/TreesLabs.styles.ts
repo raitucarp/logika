@@ -57,15 +57,18 @@ export const tree = {
     defaultVariants: { active: false },
   }),
   choiceRow: cva("flex flex-wrap gap-2"),
-  choice: cva("flex cursor-pointer flex-col items-start rounded-xl border-[1.5px] px-3 py-1.5 text-left transition-all", {
-    variants: {
-      state: {
-        idle: "border-line bg-canvas hover:border-gold",
-        dead: "border-primary surface-tint-primary/10",
+  choice: cva(
+    "flex cursor-pointer flex-col items-start rounded-xl border-[1.5px] px-3 py-1.5 text-left transition-all",
+    {
+      variants: {
+        state: {
+          idle: "border-line bg-canvas hover:border-gold",
+          dead: "border-primary surface-tint-primary/10",
+        },
       },
-    },
-    defaultVariants: { state: "idle" },
-  }),
+      defaultVariants: { state: "idle" },
+    }
+  ),
   choiceId: cva("font-mono-code text-xs font-bold text-ink"),
   choiceTag: cva("text-xs font-semibold", {
     variants: { infinite: { true: "text-secondary", false: "text-ink-muted" } },

@@ -88,7 +88,16 @@ function LanternWeb() {
 const BADGE_BOARD = {
   badge: { r: "6.5", strokeWidth: "1.8" },
   poles: { d: "M20 76 V16 M100 76 V16", stroke: INK.soft, strokeWidth: "2" },
-  board: { x: "22", y: "18", width: "76", height: "44", rx: "4", stroke: INK.gold, strokeWidth: "1.8", fill: washOf(INK.gold, 8) },
+  board: {
+    x: "22",
+    y: "18",
+    width: "76",
+    height: "44",
+    rx: "4",
+    stroke: INK.gold,
+    strokeWidth: "1.8",
+    fill: washOf(INK.gold, 8),
+  },
   roof: { d: "M16 18 L60 6 L104 18", stroke: INK.primary, strokeWidth: "1.8" },
 } as const;
 

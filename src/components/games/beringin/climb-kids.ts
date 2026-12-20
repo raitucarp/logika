@@ -34,7 +34,8 @@ export interface KidRow {
 
 const STUMP = "#8f8577";
 
-export const kidSpot = ({ deltaX, deltaY }: ClimbLook, { x, y }: THREE.Vector3, index: number, kidCount: number) => new THREE.Vector3(x + (index - (kidCount - 1) / 2) * deltaX, y + deltaY, 0);
+export const kidSpot = ({ deltaX, deltaY }: ClimbLook, { x, y }: THREE.Vector3, index: number, kidCount: number) =>
+  new THREE.Vector3(x + (index - (kidCount - 1) / 2) * deltaX, y + deltaY, 0);
 
 export function buildKids(
   look: ClimbLook,

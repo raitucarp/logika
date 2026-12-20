@@ -61,16 +61,31 @@ export const createState = ({ spirit }: Specification): SessionState => ({
 });
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.dancer === otherTarget.dancer && target.rug === otherTarget.rug && target.button === otherTarget.button;
+  !!target &&
+  !!otherTarget &&
+  target.dancer === otherTarget.dancer &&
+  target.rug === otherTarget.rug &&
+  target.button === otherTarget.button;
 
-export function hudItems(specification: Specification, information: RoundInformation, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(
+  specification: Specification,
+  information: RoundInformation,
+  state: SessionState,
+  labels: Labels
+): HudItem[] {
   const { hudRound, hudSpirit, hudMoves, hudBeats } = labels;
   const { targetMoves } = state;
   const left = Math.max(0, information.specification.beats - Math.floor(state.beat));
   return compact([
     { label: hudRound, value: `${state.round + 1}/${specification.rounds.length}` },
     { label: hudSpirit, value: `${state.spirit}/${specification.spirit}`, tone: state.spirit <= 1 ? "bad" : "default" },
-    information.specification.kind !== "atur" ? null : { label: hudMoves, value: `${state.moves}/${targetMoves}`, tone: state.moves > targetMoves ? "warn" : "default" },
+    information.specification.kind !== "atur"
+      ? null
+      : {
+          label: hudMoves,
+          value: `${state.moves}/${targetMoves}`,
+          tone: state.moves > targetMoves ? "warn" : "default",
+        },
     { label: hudBeats, value: String(left), tone: left <= 3 ? "warn" : "default" },
   ] satisfies (HudItem | null)[]);
 }

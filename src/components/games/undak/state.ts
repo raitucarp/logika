@@ -42,7 +42,8 @@ export interface SessionState {
   isDone: boolean;
 }
 
-export const phaseFor = ({ specification }: RoundInformation): Phase => (specification.ledger === "strip" ? "strip" : "build");
+export const phaseFor = ({ specification }: RoundInformation): Phase =>
+  specification.ledger === "strip" ? "strip" : "build";
 
 export const createState = ({ blessings, time }: Specification, first: RoundInformation): SessionState => ({
   round: 0,
@@ -63,7 +64,14 @@ export const createState = ({ blessings, time }: Specification, first: RoundInfo
 });
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.stone === otherTarget.stone && target.terrace === otherTarget.terrace && target.slip === otherTarget.slip && target.basket === otherTarget.basket && target.action === otherTarget.action && target.elder === otherTarget.elder;
+  !!target &&
+  !!otherTarget &&
+  target.stone === otherTarget.stone &&
+  target.terrace === otherTarget.terrace &&
+  target.slip === otherTarget.slip &&
+  target.basket === otherTarget.basket &&
+  target.action === otherTarget.action &&
+  target.elder === otherTarget.elder;
 
 export const clock = (seconds: number) => {
   const wholeSeconds = Math.max(0, Math.ceil(seconds));
@@ -78,18 +86,29 @@ const phaseLabel = ({ phaseStrip, phaseBuild, phaseClose, phaseDone }: Labels, p
     .with("settled", constant(phaseDone))
     .exhaustive();
 
-export function hudItems(specification: Specification, information: RoundInformation, state: SessionState, labels: Labels): HudItem[] {
+export function hudItems(
+  specification: Specification,
+  information: RoundInformation,
+  state: SessionState,
+  labels: Labels
+): HudItem[] {
   const { hudBless, hudHeight, none, hudStones, hudRound, hudPhase, hudTime, hudHold } = labels;
   const { rounds } = specification;
   const height = heightOf(state.placed);
   const { par, label } = information;
   return compact([
-    { label: hudBless, value: `${state.blessings}/${specification.blessings}`, tone: state.blessings <= 1 ? "bad" : "default" },
+    {
+      label: hudBless,
+      value: `${state.blessings}/${specification.blessings}`,
+      tone: state.blessings <= 1 ? "bad" : "default",
+    },
     { label: hudHeight, value: `${height}/${par ?? none}`, tone: par !== null && height > par ? "warn" : "default" },
     { label: hudStones, value: `${keys(state.placed).length}/${information.specification.stones.length}` },
     rounds.length > 1 ? { label: hudRound, value: `${state.round + 1}/${rounds.length}` } : null,
     information.specification.ledger ? { label: hudPhase, value: phaseLabel(labels, state.phase) } : null,
-    state.time !== null ? { label: hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" } : null,
+    state.time !== null
+      ? { label: hudTime, value: clock(state.time), tone: state.time <= 30 ? "bad" : "default" }
+      : null,
     { label: hudHold, value: state.held ? label(state.held) : none, tone: state.held ? "good" : "default" },
   ] satisfies (HudItem | null)[]);
 }

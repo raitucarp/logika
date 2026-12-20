@@ -19,10 +19,16 @@ export const screenY = Math.sqrt(2 / 3);
 export const worldOf = (slip: readonly [number, number], y = 0) => new THREE.Vector3(-slip[1], y, -slip[0]);
 
 /** Screen offset (in world units) of a slip position at height y: x across, y up. */
-export const screenOf = (slip: readonly [number, number], y = 0) => ({ screenX: (slip[0] - slip[1]) / SQUARE_ROOT_OF_TWO, screenY: screenY * y + (slip[0] + slip[1]) / SQUARE_ROOT_OF_SIX });
+export const screenOf = (slip: readonly [number, number], y = 0) => ({
+  screenX: (slip[0] - slip[1]) / SQUARE_ROOT_OF_TWO,
+  screenY: screenY * y + (slip[0] + slip[1]) / SQUARE_ROOT_OF_SIX,
+});
 
 /** Ground point (y = 0, world frame) shown at a screen offset. */
-export const groundAt = (screenX: number, screenY: number) => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
+export const groundAt = (screenX: number, screenY: number) => ({
+  x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+  z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+});
 
 /** World point at height y that shows at a screen offset. */
 export function worldAtScreen(screenX: number, otherScreenY: number, y: number) {

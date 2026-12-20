@@ -34,7 +34,11 @@ export interface NameSpot {
 /** The arched path of a cord from `a` to `b` (higher arches for longer cords), swerving `sway` to the side. */
 export function cordCurve(point: THREE.Vector3, otherPoint: THREE.Vector3, sway = 0) {
   const lift = 0.55 + point.distanceTo(otherPoint) * 0.2;
-  const mid = point.clone().lerp(otherPoint, 0.5).setY(Math.max(point.y, otherPoint.y) + lift).add(screenOffset(sway, 0));
+  const mid = point
+    .clone()
+    .lerp(otherPoint, 0.5)
+    .setY(Math.max(point.y, otherPoint.y) + lift)
+    .add(screenOffset(sway, 0));
   return new THREE.QuadraticBezierCurve3(point, mid, otherPoint.clone().setY(otherPoint.y + 0.08));
 }
 

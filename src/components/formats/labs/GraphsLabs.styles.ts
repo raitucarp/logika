@@ -43,11 +43,16 @@ export const graph = {
   warn: cva("rounded-2xl border border-primary p-3 text-sm leading-relaxed text-ink surface-tint-primary/10"),
   gold: cva("rounded-2xl border border-gold p-3 text-sm leading-relaxed text-ink surface-tint-gold/12"),
   brief: cva("rounded-2xl border-2 border-dashed border-gold p-4 text-sm leading-relaxed text-ink"),
-  success: cva("rounded-2xl border border-secondary p-4 text-sm font-semibold leading-relaxed text-ink surface-tint-secondary/14"),
+  success: cva(
+    "rounded-2xl border border-secondary p-4 text-sm font-semibold leading-relaxed text-ink surface-tint-secondary/14"
+  ),
   feedback: cva("text-xs font-semibold leading-relaxed text-primary"),
   harborToggle: cva("cursor-pointer rounded-xl border-[1.5px] px-3 py-1.5 text-xs font-semibold transition-all", {
     variants: {
-      on: { true: "border-secondary text-ink surface-tint-secondary/12", false: "border-line bg-canvas text-ink-muted" },
+      on: {
+        true: "border-secondary text-ink surface-tint-secondary/12",
+        false: "border-line bg-canvas text-ink-muted",
+      },
     },
     defaultVariants: { on: false },
   }),

@@ -67,8 +67,20 @@ export function makeKoraKora(side: Side, isGhost = false) {
 export function makeBerth(plankMaterial: THREE.MeshStandardMaterial) {
   const group = new THREE.Group();
   const plank = mesh(new THREE.BoxGeometry(0.34, 0.04, 0.5), plankMaterial, 0, 0.06, 0);
-  const post = mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.26, 8), new THREE.MeshStandardMaterial({ color: 0x4a3020, roughness: 0.8 }), 0.14, 0.12, 0);
-  const hit = mesh(new THREE.BoxGeometry(0.7, 0.4, 1.3), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 0.15, 0);
+  const post = mesh(
+    new THREE.CylinderGeometry(0.03, 0.035, 0.26, 8),
+    new THREE.MeshStandardMaterial({ color: 0x4a3020, roughness: 0.8 }),
+    0.14,
+    0.12,
+    0
+  );
+  const hit = mesh(
+    new THREE.BoxGeometry(0.7, 0.4, 1.3),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+    0,
+    0.15,
+    0
+  );
   group.add(plank, post, hit);
   return { group, plank, hit };
 }
@@ -76,7 +88,12 @@ export function makeBerth(plankMaterial: THREE.MeshStandardMaterial) {
 /** A red-and-white buoy that floats at a berth nobody takes. */
 export function makeBuoy() {
   const group = new THREE.Group();
-  const red = new THREE.MeshStandardMaterial({ color: 0xd9412b, emissive: 0x7a1a0c, emissiveIntensity: 0.4, roughness: 0.5 });
+  const red = new THREE.MeshStandardMaterial({
+    color: 0xd9412b,
+    emissive: 0x7a1a0c,
+    emissiveIntensity: 0.4,
+    roughness: 0.5,
+  });
   const white = new THREE.MeshStandardMaterial({ color: 0xf6f1e6, roughness: 0.5 });
   group.add(mesh(new THREE.SphereGeometry(0.09, 14, 10), red, 0, 0.05, 0));
   group.add(mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.12, 10), white, 0, 0.16, 0));
@@ -86,13 +103,20 @@ export function makeBuoy() {
 
 /** A dashed curve over the water from a boat's home berth to the berth it takes, drawn in its fleet's colour. */
 export function makeRouteLine(from: THREE.Vector3, to: THREE.Vector3, bend: number, color: number) {
-  const mid = from.clone().lerp(to, 0.5).add(new THREE.Vector3(bend, 0.18, 0));
+  const mid = from
+    .clone()
+    .lerp(to, 0.5)
+    .add(new THREE.Vector3(bend, 0.18, 0));
   const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
   const geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(32));
-  const line = new THREE.Line(geometry, new THREE.LineDashedMaterial({ color, dashSize: 0.08, gapSize: 0.05, transparent: true, opacity: 0 }));
+  const line = new THREE.Line(
+    geometry,
+    new THREE.LineDashedMaterial({ color, dashSize: 0.08, gapSize: 0.05, transparent: true, opacity: 0 })
+  );
   line.computeLineDistances();
   return { line, curve };
 }
 
 /** Plank material of each harbour (a fresh one per berth, so a hovered berth can glow alone). */
-export const plankMaterial = () => new THREE.MeshStandardMaterial({ color: 0xa8774a, roughness: 0.75, emissive: 0xffc04d, emissiveIntensity: 0 });
+export const plankMaterial = () =>
+  new THREE.MeshStandardMaterial({ color: 0xa8774a, roughness: 0.75, emissive: 0xffc04d, emissiveIntensity: 0 });

@@ -3,7 +3,16 @@ import { filter, flatMap, forEach, map, range } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
 import { rod } from "./sculpt-suar-materials";
 import { BEATS, BOOK, SONGS } from "./sculpt-kolintang-example";
-import { BAR_GAP, BAR_THICKNESS, BAR_WIDTH, barLength, barX, rowY, rowZ, type KolintangMaterials } from "./sculpt-kolintang-materials";
+import {
+  BAR_GAP,
+  BAR_THICKNESS,
+  BAR_WIDTH,
+  barLength,
+  barX,
+  rowY,
+  rowZ,
+  type KolintangMaterials,
+} from "./sculpt-kolintang-materials";
 
 interface AddDarkBarInput {
   song: number;
@@ -76,7 +85,13 @@ export function makeKolintangStand(materials: KolintangMaterials) {
 
 /** A bar of song row k at beat n, lying across the two rails. */
 const barAt = (material: THREE.Material, song: number, beat: number, lift = 0, scale = 1) =>
-  place(new THREE.BoxGeometry(BAR_WIDTH * scale, BAR_THICKNESS, barLength(beat) * scale), material, barX(beat), rowY(song) + BAR_THICKNESS / 2 + 0.005 + lift, rowZ(song));
+  place(
+    new THREE.BoxGeometry(BAR_WIDTH * scale, BAR_THICKNESS, barLength(beat) * scale),
+    material,
+    barX(beat),
+    rowY(song) + BAR_THICKNESS / 2 + 0.005 + lift,
+    rowZ(song)
+  );
 
 /** Step 2 · the bars, all of dark wood still: SONGS rows of BEATS bars, song k on row k, beat n at place n. */
 export function makeKolintangBars(materials: KolintangMaterials) {

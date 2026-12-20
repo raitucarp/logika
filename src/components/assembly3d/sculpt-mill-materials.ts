@@ -24,10 +24,23 @@ export function createMillMaterials(surface: SharedSurfacePack): MillMaterials {
     weave,
     burlap: new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.95 }),
     bamboo: new THREE.MeshStandardMaterial({ color: 0xb9a35a, roughness: 0.5 }),
-    water: new THREE.MeshPhysicalMaterial({ color: 0x3d7f78, roughness: 0.15, metalness: 0.05, clearcoat: 0.8, transparent: true, opacity: 0.88 }),
+    water: new THREE.MeshPhysicalMaterial({
+      color: 0x3d7f78,
+      roughness: 0.15,
+      metalness: 0.05,
+      clearcoat: 0.8,
+      transparent: true,
+      opacity: 0.88,
+    }),
     rope: new THREE.MeshStandardMaterial({ color: 0x8a6a3a, roughness: 0.85 }),
     padi: new THREE.MeshStandardMaterial({ color: 0xe2c46a, roughness: 0.8 }),
-    ghost: new THREE.MeshPhysicalMaterial({ color: 0xf06449, roughness: 0.3, transparent: true, opacity: 0.35, depthWrite: false }),
+    ghost: new THREE.MeshPhysicalMaterial({
+      color: 0xf06449,
+      roughness: 0.3,
+      transparent: true,
+      opacity: 0.35,
+      depthWrite: false,
+    }),
   };
 }
 
@@ -67,4 +80,5 @@ export function makeBakulMesh(materials: MillMaterials, x: number, z: number, is
 }
 
 /** A flat ulin board whose top is at y = 0.05. */
-export const makeMillBoard = ({ teak }: MillMaterials, width: number, depth: number) => place(new THREE.BoxGeometry(width, 0.05, depth), teak, 0, 0.025, 0);
+export const makeMillBoard = ({ teak }: MillMaterials, width: number, depth: number) =>
+  place(new THREE.BoxGeometry(width, 0.05, depth), teak, 0, 0.025, 0);

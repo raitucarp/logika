@@ -37,7 +37,13 @@ export interface Target {
 }
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.cell === otherTarget.cell && target.row === otherTarget.row && target.column === otherTarget.column && target.button === otherTarget.button && target.boat === otherTarget.boat;
+  !!target &&
+  !!otherTarget &&
+  target.cell === otherTarget.cell &&
+  target.row === otherTarget.row &&
+  target.column === otherTarget.column &&
+  target.button === otherTarget.button &&
+  target.boat === otherTarget.boat;
 
 export interface SessionState {
   phase: "edit" | "watch";

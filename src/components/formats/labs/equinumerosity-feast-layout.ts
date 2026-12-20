@@ -66,4 +66,7 @@ export function spiralSeats(dinerCount: number): Seat[] {
 }
 
 /** Where the tray of kobokan waits: in front, outside a circle of n diners (or between the second and third turns of the spiral). */
-export const stackSpot = (isEndless: boolean, dinerCount: number) => ({ x: 0, z: isEndless ? SPIRAL_INNER_RADIUS + SPIRAL_GROW * 1.5 : circleRadius(dinerCount) + 0.85 });
+export const stackSpot = (isEndless: boolean, dinerCount: number) => ({
+  x: 0,
+  z: isEndless ? SPIRAL_INNER_RADIUS + SPIRAL_GROW * 1.5 : circleRadius(dinerCount) + 0.85,
+});

@@ -21,7 +21,6 @@ type Check = () => BookVerdict | null;
  * reverse questions ask g(y), the one signal x with f(x) = y.
  */
 
-
 /** The book everything is judged by tonight: the rule's answers, the message's book, or the book on the desk. */
 export const agreed = ({ answers, target, book }: Specification): Table => answers ?? target ?? tableOf(book ?? []);
 
@@ -93,7 +92,8 @@ export function judgeBook(specification: Specification, book: Pair[]): BookVerdi
 }
 
 /** The fewest entries to write or strike to turn the book into tonight's message. */
-export const bookParent = ({ notes, book, target }: Specification) => (notes ? xorWith(book ?? [], pairsOf(target ?? {}), isEqual).length : 0);
+export const bookParent = ({ notes, book, target }: Specification) =>
+  notes ? xorWith(book ?? [], pairsOf(target ?? {}), isEqual).length : 0;
 
 export const starsFor = (
   mistakes: number,

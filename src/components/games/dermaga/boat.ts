@@ -10,7 +10,13 @@ function hullGeometry() {
   shape.quadraticCurveTo(0.62, 0.95, 0, 1.45);
   shape.quadraticCurveTo(-0.62, 0.95, -0.56, 0);
   shape.quadraticCurveTo(-0.62, -0.95, 0, -1.45);
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.5, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 });
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.5,
+    bevelEnabled: true,
+    bevelSize: 0.05,
+    bevelThickness: 0.05,
+    bevelSegments: 2,
+  });
   geometry.rotateX(-Math.PI / 2);
   return geometry;
 }
@@ -33,7 +39,9 @@ export function buildBoat(palette: GamePalette, label: string) {
   stripe.position.y = 0.42;
   const cabin = makeBlock(0.62, 0.38, 0.7, { color: paper, halftone: 0.25 }, 0.06);
   cabin.position.set(0, 0.5, -0.7);
-  const mast = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.0, 8), makeRisoMaterial({ color: "#6b4a32" })));
+  const mast = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.0, 8), makeRisoMaterial({ color: "#6b4a32" }))
+  );
   mast.position.set(0, 1.45, 0.25);
   const sailMaterial = makeRisoMaterial({ color: "#efe2c4", halftone: 0.3 });
   sailMaterial.side = THREE.DoubleSide;

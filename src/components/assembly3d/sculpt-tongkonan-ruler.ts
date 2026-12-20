@@ -15,13 +15,25 @@ const TOP = 0.32;
 const DIRECTION = new THREE.Vector3(1, 0, -1).normalize();
 const ACROSS = new THREE.Vector3(1, 0, 1).normalize();
 const START = new THREE.Vector3(-UNIT_SIDE / 2, 0, UNIT_SIDE / 2);
-const along = (distance: number, off: number, y: number) => START.clone().addScaledVector(DIRECTION, distance * UNIT_SIDE).addScaledVector(ACROSS, off).setY(y);
-const greatestCommonDivisor = (first: number, second: number): number => (second === 0 ? first : greatestCommonDivisor(second, first % second));
-const reduced = (numerator: number) => `${numerator / greatestCommonDivisor(numerator, DIVISIONS)}/${DIVISIONS / greatestCommonDivisor(numerator, DIVISIONS)}`;
+const along = (distance: number, off: number, y: number) =>
+  START.clone()
+    .addScaledVector(DIRECTION, distance * UNIT_SIDE)
+    .addScaledVector(ACROSS, off)
+    .setY(y);
+const greatestCommonDivisor = (first: number, second: number): number =>
+  second === 0 ? first : greatestCommonDivisor(second, first % second);
+const reduced = (numerator: number) =>
+  `${numerator / greatestCommonDivisor(numerator, DIVISIONS)}/${DIVISIONS / greatestCommonDivisor(numerator, DIVISIONS)}`;
 
 /** A bar from a to b. */
 function bar(firstVector: THREE.Vector3, secondVector: THREE.Vector3, thickness: number, material: THREE.Material) {
-  const mesh = place(new THREE.BoxGeometry(thickness, thickness, firstVector.distanceTo(secondVector)), material, (firstVector.x + secondVector.x) / 2, (firstVector.y + secondVector.y) / 2, (firstVector.z + secondVector.z) / 2);
+  const mesh = place(
+    new THREE.BoxGeometry(thickness, thickness, firstVector.distanceTo(secondVector)),
+    material,
+    (firstVector.x + secondVector.x) / 2,
+    (firstVector.y + secondVector.y) / 2,
+    (firstVector.z + secondVector.z) / 2
+  );
   mesh.lookAt(secondVector);
   return mesh;
 }

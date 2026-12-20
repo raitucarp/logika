@@ -11,9 +11,7 @@ import { button, type ButtonVariants } from "./recipes";
 /** @deprecated Use `button` from `@/components/ui/recipes`. Kept as alias. */
 export const almanacButtonVariants = button;
 
-export interface AlmanacButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    ButtonVariants {
+export interface AlmanacButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonVariants {
   readonly asChild?: boolean;
 }
 
@@ -39,9 +37,7 @@ const progressBar = cva("h-full w-full flex-1 rounded-full transition-transform 
 const MIN_PERCENT = 0;
 const MAX_PERCENT = 100;
 
-export interface AlmanacProgressProps
-  extends VariantProps<typeof progressTrack>,
-    VariantProps<typeof progressBar> {
+export interface AlmanacProgressProps extends VariantProps<typeof progressTrack>, VariantProps<typeof progressBar> {
   readonly value?: number;
   readonly className?: string;
 }

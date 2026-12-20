@@ -46,7 +46,8 @@ export const leastBound = (gapPoint: GapPoint, marks: string[]) => {
 };
 
 /** Does the hunt end after this many rounds (or because nothing beats the flag)? */
-export const huntOver = (step: LeastStep, rounds: number, isBeaten: boolean) => !isBeaten || (step.set.kind === "root2" && rounds >= step.rounds);
+export const huntOver = (step: LeastStep, rounds: number, isBeaten: boolean) =>
+  !isBeaten || (step.set.kind === "root2" && rounds >= step.rounds);
 
 /** The windows an ideal player passes through (for the layout and the solver). */
 export function idealWindows(step: LeastStep): RulerWindow[] {
@@ -54,7 +55,8 @@ export function idealWindows(step: LeastStep): RulerWindow[] {
   const walk = (flag: string | null, seen: string[], rounds: number, accumulator: RulerWindow[]): RulerWindow[] => {
     if (flag === null || rounds >= 8) return accumulator;
     const currentAnswer = answer(gap, flag, seen);
-    if (!currentAnswer || huntOver(step, rounds + 1, true)) return currentAnswer ? [...accumulator, currentAnswer.window] : accumulator;
+    if (!currentAnswer || huntOver(step, rounds + 1, true))
+      return currentAnswer ? [...accumulator, currentAnswer.window] : accumulator;
     return walk(currentAnswer.better, currentAnswer.seen, rounds + 1, [...accumulator, currentAnswer.window]);
   };
   return walk(leastBound(gap, step.marks), step.marks, 0, [{ low: step.low, high: step.high, marks: step.marks }]);

@@ -24,7 +24,8 @@ import type { Specification } from "./types";
 const SMALLEST = min(Object.values(TEXT)) ?? 0.26;
 
 /** Font size (CSS px) wanted for the smallest sign on a canvas. */
-export const targetPixels = (width: number, height: number) => (isTall(width, height) ? Math.max(12.3, 8 + width / 110) : clamp(width / 75, 11, 18));
+export const targetPixels = (width: number, height: number) =>
+  isTall(width, height) ? Math.max(12.3, 8 + width / 110) : clamp(width / 75, 11, 18);
 
 /** A glyph is 2/3 of a sign's height. */
 const fontPixels = (ui: number, ppu: number) => (SMALLEST * ui * ppu * 2) / 3;

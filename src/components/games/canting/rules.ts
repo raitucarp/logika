@@ -119,7 +119,10 @@ export function judge(
 }
 
 /** Rows the player marked against f[C]: missing rows and extra rows. */
-export const imageDifference = (marked: string[], want: string[]) => ({ miss: difference(want, marked), extra: difference(marked, want) });
+export const imageDifference = (marked: string[], want: string[]) => ({
+  miss: difference(want, marked),
+  extra: difference(marked, want),
+});
 
 /** Three stars up to `limits[0]` faults, two up to `limits[1]`, else one. */
 export const starsFor = (faults: number, limits: [number, number] = [0, 2]): 1 | 2 | 3 => {

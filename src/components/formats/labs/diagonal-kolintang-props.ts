@@ -21,7 +21,12 @@ export const rowLift = (row: number) => (row - 1) * ROW_RISE;
 
 /** A kolintang bar: a slab of wood across two rails, longer for the low beats at the left. */
 export function makeBar(beats: number, beat: number) {
-  const material = new THREE.MeshStandardMaterial({ color: WOOD.rest, roughness: 0.55, emissive: GLOW.diagonal, emissiveIntensity: 0 });
+  const material = new THREE.MeshStandardMaterial({
+    color: WOOD.rest,
+    roughness: 0.55,
+    emissive: GLOW.diagonal,
+    emissiveIntensity: 0,
+  });
   const length = 0.36 - (0.1 * (beat - 1)) / Math.max(1, beats - 1);
   const bar = mesh(new THREE.BoxGeometry(BAR_GAP * 0.78, 0.035, length), material, 0, 0, 0);
   return { bar, material };
@@ -42,8 +47,20 @@ export function makeRowFrame(beats: number, frameMaterial: THREE.Material, railM
 /** Oma Tine's mallet: a bamboo stick with a cloth-wrapped head; the group's origin is the head. */
 export function makeMallet() {
   const group = new THREE.Group();
-  const head = mesh(new THREE.SphereGeometry(0.05, 16, 12), new THREE.MeshStandardMaterial({ color: 0xb8322a, roughness: 0.85 }), 0, 0, 0);
-  const stick = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0xd9c08f, roughness: 0.6 }), 0, 0.03, 0.24);
+  const head = mesh(
+    new THREE.SphereGeometry(0.05, 16, 12),
+    new THREE.MeshStandardMaterial({ color: 0xb8322a, roughness: 0.85 }),
+    0,
+    0,
+    0
+  );
+  const stick = mesh(
+    new THREE.CylinderGeometry(0.012, 0.012, 0.5, 8),
+    new THREE.MeshStandardMaterial({ color: 0xd9c08f, roughness: 0.6 }),
+    0,
+    0.03,
+    0.24
+  );
   stick.rotation.x = Math.PI / 2 - 0.35;
   group.add(head, stick);
   return group;
@@ -57,7 +74,13 @@ export function addHall(scene: THREE.Scene, root: THREE.Group) {
   const lamp = new THREE.PointLight(0xffc27a, 10, 9, 1.4);
   lamp.position.set(-1.6, 2.4, 1.6);
   scene.add(key, lamp);
-  const floor = mesh(new THREE.PlaneGeometry(9, 7), new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.8 }), 0, -0.3, -0.8);
+  const floor = mesh(
+    new THREE.PlaneGeometry(9, 7),
+    new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.8 }),
+    0,
+    -0.3,
+    -0.8
+  );
   floor.rotation.x = -Math.PI / 2;
   root.add(floor);
 }

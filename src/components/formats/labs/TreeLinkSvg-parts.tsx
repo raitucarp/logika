@@ -22,7 +22,13 @@ const knotStroke = (tone: KnotTone) =>
 export const TREE_LINK_SVG = {
   halo: { r: GRAPH.node + 5, opacity: 0.28 },
   disc: { r: GRAPH.node, fill: "var(--bg-surface)" },
-  knotLabel: { textAnchor: "middle", fontSize: "18", fontWeight: "700", fontStyle: "italic", fill: "var(--ink-primary)" },
+  knotLabel: {
+    textAnchor: "middle",
+    fontSize: "18",
+    fontWeight: "700",
+    fontStyle: "italic",
+    fill: "var(--ink-primary)",
+  },
   knotName: { textAnchor: "middle", fontSize: "11", fontWeight: "600", fill: "var(--ink-muted)" },
   drawing: { viewBox: `0 0 ${VIEW.width} ${VIEW.height}`, className: tree.svg(), fill: "none" },
 } as const;
@@ -57,7 +63,13 @@ export function KnotMark({ at, id, knotTone, onNodeClick, name, selected, press 
       onKeyDown={press(id)}
     >
       <circle cx={point.x} cy={point.y} {...TREE_LINK_SVG.halo} fill={haloFill} />
-      <circle cx={point.x} cy={point.y} {...TREE_LINK_SVG.disc} stroke={knotStroke(tone)} strokeWidth={haloStrokeWidth} />
+      <circle
+        cx={point.x}
+        cy={point.y}
+        {...TREE_LINK_SVG.disc}
+        stroke={knotStroke(tone)}
+        strokeWidth={haloStrokeWidth}
+      />
       <text x={point.x} y={knotLabelY} {...TREE_LINK_SVG.knotLabel}>
         {id}
       </text>

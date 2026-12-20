@@ -12,7 +12,10 @@ const SQUARE_ROOT_OF_SIX = Math.sqrt(6);
 const MARGIN = 0.18;
 
 /** Ground point (y = 0) shown at a screen offset. */
-const groundAt = (screenX: number, screenY: number) => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
+const groundAt = (screenX: number, screenY: number) => ({
+  x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+  z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+});
 
 /**
  * Half-height of the view and how far its centre sits above the box centre,
@@ -29,7 +32,8 @@ export function viewOf(box: ScreenBox, width: number, height: number) {
 }
 
 /** CSS px per screen unit when `box` is framed on a w × h canvas. */
-export const pixelsPerUnit = (box: ScreenBox, width: number, height: number) => height / (2 * viewOf(box, width, height).real);
+export const pixelsPerUnit = (box: ScreenBox, width: number, height: number) =>
+  height / (2 * viewOf(box, width, height).real);
 
 /** Keeps the stage framed on the box; call `fit()` every frame (it only acts when the canvas size changes). */
 export function createFramer(stage: IsometricStage, box: ScreenBox) {

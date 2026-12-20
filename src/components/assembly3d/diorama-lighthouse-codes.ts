@@ -63,18 +63,57 @@ function buildSea(root: THREE.Group, materials: SuarMaterials) {
  * five boats of A → the lamp and the four reply patterns of B → the code book f → the buoys of the
  * signals left dark (f(k)↑, f(j)↑) → the beams of the graph R_f.
  */
-export function buildLighthouseCodesDiorama(root: THREE.Group, surface: SharedSurfacePack, registerPart: PartRegistrar) {
+export function buildLighthouseCodesDiorama(
+  root: THREE.Group,
+  surface: SharedSurfacePack,
+  registerPart: PartRegistrar
+) {
   const materials = createSuarMaterials(surface);
   buildSea(root, materials);
 
-  registerPart(1, labelFor(1), makeSuarTower(materials), at(TOWER_AT.x, TOWER_AT.y), at(-0.9, TOWER_AT.y - 0.6, 1.2), 0.9);
-  registerPart(2, labelFor(2), anchored(makeSuarBoats(materials), BOATS_MID), at(BOATS_MID.x, BOATS_MID.y), at(0, 1.4, 1.0), 0.8);
-  registerPart(3, labelFor(3), makeSuarLamp(materials), at(TOWER_AT.x, TOWER_AT.y, LAMP_Y), at(0.7, TOWER_AT.y - 0.4, LAMP_Y + 0.8), 0.4);
+  registerPart(
+    1,
+    labelFor(1),
+    makeSuarTower(materials),
+    at(TOWER_AT.x, TOWER_AT.y),
+    at(-0.9, TOWER_AT.y - 0.6, 1.2),
+    0.9
+  );
+  registerPart(
+    2,
+    labelFor(2),
+    anchored(makeSuarBoats(materials), BOATS_MID),
+    at(BOATS_MID.x, BOATS_MID.y),
+    at(0, 1.4, 1.0),
+    0.8
+  );
+  registerPart(
+    3,
+    labelFor(3),
+    makeSuarLamp(materials),
+    at(TOWER_AT.x, TOWER_AT.y, LAMP_Y),
+    at(0.7, TOWER_AT.y - 0.4, LAMP_Y + 0.8),
+    0.4
+  );
 
   const book = makeCodeBook(materials);
   book.rotation.y = -0.5;
   registerPart(4, labelFor(4), book, at(TOWER_AT.x + 0.42, TOWER_AT.y + 0.42, 0.14), at(1.9, -1.4, 1.2), 0.4);
 
-  registerPart(5, labelFor(5), anchored(makeDarkBuoys(materials), DARK_MID), at(DARK_MID.x, DARK_MID.y), at(DARK_MID.x - 0.4, DARK_MID.y + 0.9, 0.9), 0.4);
-  registerPart(6, labelFor(6), anchored(makeGraphBeams(materials), LIT_MID), at(LIT_MID.x, LIT_MID.y), at(LIT_MID.x + 0.6, LIT_MID.y + 0.8, 1.1), 0.5);
+  registerPart(
+    5,
+    labelFor(5),
+    anchored(makeDarkBuoys(materials), DARK_MID),
+    at(DARK_MID.x, DARK_MID.y),
+    at(DARK_MID.x - 0.4, DARK_MID.y + 0.9, 0.9),
+    0.4
+  );
+  registerPart(
+    6,
+    labelFor(6),
+    anchored(makeGraphBeams(materials), LIT_MID),
+    at(LIT_MID.x, LIT_MID.y),
+    at(LIT_MID.x + 0.6, LIT_MID.y + 0.8, 1.1),
+    0.5
+  );
 }

@@ -87,11 +87,23 @@ export function makeFlood(materials: LimbotoMaterials) {
 }
 
 /** A ribbon tied round the post at the value v, with a plate on the right. */
-export function ribbon(materials: LimbotoMaterials, postValue: number, text: string, material: THREE.Material, deltaX = 0.3) {
+export function ribbon(
+  materials: LimbotoMaterials,
+  postValue: number,
+  text: string,
+  material: THREE.Material,
+  deltaX = 0.3
+) {
   const group = new THREE.Group();
   const band = place(new THREE.TorusGeometry(0.095, 0.016, 6, 24), material, 0, lift(postValue), -0.01);
   band.rotation.x = Math.PI / 2;
-  const tail = place(new THREE.BoxGeometry(deltaX - 0.1, 0.012, 0.012), material, 0.1 + (deltaX - 0.1) / 2, lift(postValue), 0.04);
+  const tail = place(
+    new THREE.BoxGeometry(deltaX - 0.1, 0.012, 0.012),
+    material,
+    0.1 + (deltaX - 0.1) / 2,
+    lift(postValue),
+    0.04
+  );
   const plate = card(text, "#fbf3e2", "#5a3a10", 0.24, 0.14);
   plate.position.set(deltaX + 0.12, lift(postValue), 0.05);
   group.add(band, tail, plate);
@@ -105,6 +117,9 @@ export function ribbon(materials: LimbotoMaterials, postValue: number, text: str
 export function makeRibbons(materials: LimbotoMaterials) {
   const { ribbonAmber } = materials;
   const group = new THREE.Group();
-  group.add(ribbon(materials, 3 / 4, fractionText(fraction(3, 4)), ribbonAmber), ribbon(materials, 4 / 3, fractionText(fraction(4, 3)), ribbonAmber, 0.5));
+  group.add(
+    ribbon(materials, 3 / 4, fractionText(fraction(3, 4)), ribbonAmber),
+    ribbon(materials, 4 / 3, fractionText(fraction(4, 3)), ribbonAmber, 0.5)
+  );
   return group;
 }

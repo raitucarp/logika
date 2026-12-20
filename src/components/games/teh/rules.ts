@@ -17,7 +17,6 @@ import { add, greatestCommonDivisor, lessOrEqual, multiply, same, upright } from
  * i ↦ [i, 1] are computed here exactly.
  */
 
-
 export const keyOf = (pair: Pair) => `${pair[0]},${pair[1]}`;
 
 /** The rail (line through the factory) a bush stands on: its simplest blend with positive water. */
@@ -51,7 +50,10 @@ export function accepts(order: Order, pair: Pair) {
 export const naiveSum = (pair: Pair, otherPair: Pair): Pair => [pair[0] + otherPair[0], pair[1] + otherPair[1]];
 
 export const inWindow = (specification: Specification, pair: Pair) =>
-  pair[0] >= specification.window.leaves[0] && pair[0] <= specification.window.leaves[1] && pair[1] >= specification.window.water[0] && pair[1] <= specification.window.water[1];
+  pair[0] >= specification.window.leaves[0] &&
+  pair[0] <= specification.window.leaves[1] &&
+  pair[1] >= specification.window.water[0] &&
+  pair[1] <= specification.window.water[1];
 
 const has = (list: Pair[] | undefined, pair: Pair) => includes(map(list ?? [], keyOf), keyOf(pair));
 

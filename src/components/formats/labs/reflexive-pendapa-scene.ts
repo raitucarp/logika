@@ -63,13 +63,24 @@ function addLantern(root: THREE.Group): PendapaLantern {
     new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 2.15, -0.9), new THREE.Vector3(0, 1.45, -0.9)]),
     new THREE.LineBasicMaterial({ color: 0x3b2a1a })
   );
-  const bulbMaterial = new THREE.MeshStandardMaterial({ color: 0xffe2a8, emissive: 0xffb347, emissiveIntensity: 0.2, roughness: 0.4 });
+  const bulbMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffe2a8,
+    emissive: 0xffb347,
+    emissiveIntensity: 0.2,
+    roughness: 0.4,
+  });
   const bulb = mesh(new THREE.SphereGeometry(0.2, 24, 18), bulbMaterial, 0, 1.3, -0.9);
   const capGeometry = new THREE.CylinderGeometry(0.1, 0.14, 0.08, 12);
   const capMaterial = new THREE.MeshStandardMaterial({ color: 0x5c361b, roughness: 0.5 });
   const light = new THREE.PointLight(0xffc36b, 0.2, 7);
   light.position.set(0, 1.2, -0.6);
-  root.add(cord, bulb, mesh(capGeometry, capMaterial, 0, 1.52, -0.9), mesh(capGeometry, capMaterial, 0, 1.08, -0.9), light);
+  root.add(
+    cord,
+    bulb,
+    mesh(capGeometry, capMaterial, 0, 1.52, -0.9),
+    mesh(capGeometry, capMaterial, 0, 1.08, -0.9),
+    light
+  );
   return { bulbMaterial, light };
 }
 

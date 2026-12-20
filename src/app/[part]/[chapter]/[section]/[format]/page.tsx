@@ -5,12 +5,7 @@ import { flatMap } from "lodash-es";
 import { PageFrame } from "@/components/PageFrame";
 import { ConceptFootnote } from "@/components/ConceptFootnote";
 import { FormatRenderer } from "@/components/formats/FormatRenderer";
-import {
-  FORMAT_SEQUENCE,
-  getFormatBySlug,
-  getLiveSections,
-  getSectionBySlugs,
-} from "@/data/catalog";
+import { FORMAT_SEQUENCE, getFormatBySlug, getLiveSections, getSectionBySlugs } from "@/data/catalog";
 import { getTopicContentBySlug } from "@/data/topics";
 import { JsonLinkedData } from "@/components/seo/JsonLinkedData";
 import { formatSeo } from "@/lib/seo/route-seo";

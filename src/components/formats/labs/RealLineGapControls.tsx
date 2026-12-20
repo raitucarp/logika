@@ -70,7 +70,10 @@ function FractionField({ label, typedText, onType }: FractionFieldProps) {
 }
 
 /** A fraction of the reader's own, as numerator and denominator. */
-export const GapFractionFields = ({ configuration: { numeratorLabel, denominatorLabel }, gap: { numeratorText, denominatorText, typeNumerator, typeDenominator } }: GapControlsProps) => (
+export const GapFractionFields = ({
+  configuration: { numeratorLabel, denominatorLabel },
+  gap: { numeratorText, denominatorText, typeNumerator, typeDenominator },
+}: GapControlsProps) => (
   <div className={realLine.entryRow()}>
     <FractionField label={numeratorLabel} typedText={numeratorText} onType={typeNumerator} />
     <FractionField label={denominatorLabel} typedText={denominatorText} onType={typeDenominator} />
@@ -78,20 +81,26 @@ export const GapFractionFields = ({ configuration: { numeratorLabel, denominator
 );
 
 /** Shave the bound once more, zoom to it, or start over. */
-export function GapActions({ configuration: { improveLabel, fitLabel, resetLabel }, gap: { step, canStep, fit, candidate, reset } }: GapControlsProps) {
+export function GapActions({
+  configuration: { improveLabel, fitLabel, resetLabel },
+  gap: { step, canStep, fit, candidate, reset },
+}: GapControlsProps) {
   const improveClassName = lab.toggle({ active: canStep });
   const isStepDisabled = !canStep;
   const isFitDisabled = !candidate;
   return (
     <div className={realLine.row()}>
       <button type={BUTTON_TYPE} onClick={step} disabled={isStepDisabled} className={improveClassName}>
-        <Sparkles className={CLASS_NAMES.buttonIcon} />{improveLabel}
+        <Sparkles className={CLASS_NAMES.buttonIcon} />
+        {improveLabel}
       </button>
       <button type={BUTTON_TYPE} onClick={fit} disabled={isFitDisabled} className={CLASS_NAMES.plainButton}>
-        <Crosshair className={CLASS_NAMES.buttonIcon} />{fitLabel}
+        <Crosshair className={CLASS_NAMES.buttonIcon} />
+        {fitLabel}
       </button>
       <button type={BUTTON_TYPE} onClick={reset} className={CLASS_NAMES.plainButton}>
-        <RotateCcw className={CLASS_NAMES.buttonIcon} />{resetLabel}
+        <RotateCcw className={CLASS_NAMES.buttonIcon} />
+        {resetLabel}
       </button>
     </div>
   );

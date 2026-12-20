@@ -51,7 +51,8 @@ export function viewOf(box: ScreenBox, width: number, height: number) {
 }
 
 /** CSS px per screen unit when `box` is framed on a w × h canvas. */
-export const pixelsPerUnit = (box: ScreenBox, width: number, height: number) => height / (2 * viewOf(box, width, height).real);
+export const pixelsPerUnit = (box: ScreenBox, width: number, height: number) =>
+  height / (2 * viewOf(box, width, height).real);
 
 /** Points the stage at the box. */
 export function frameBox(stage: IsometricStage, box: ScreenBox, width: number, height: number) {

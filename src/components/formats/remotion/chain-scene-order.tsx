@@ -90,7 +90,12 @@ function OrderRow({ y, frame, start, title, rules, colors, values, bowls, bowlCo
 
 const ORDER_SCENE = {
   firstThenSecondRow: { y: 120, start: 4, colors: [HUE.firstFunction, HUE.secondFunction], bowlColor: HUE.gold },
-  secondThenFirstRow: { y: 260, start: 20, colors: [HUE.secondFunction, HUE.firstFunction], bowlColor: HUE.firstFunction },
+  secondThenFirstRow: {
+    y: 260,
+    start: 20,
+    colors: [HUE.secondFunction, HUE.firstFunction],
+    bowlColor: HUE.firstFunction,
+  },
   noteText: { x: 440, y: 322, textAnchor: "middle", fill: HUE.ink, fontSize: "16" },
 } as const;
 

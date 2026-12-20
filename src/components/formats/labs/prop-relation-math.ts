@@ -9,7 +9,13 @@ interface LacksShortcutInput {
 
 /** Badge order of the quest: the five of the definitions, then the two "negative" ones. */
 export const PROPERTY_ORDER: RelationPropertyId[] = [
-  "reflexive", "symmetric", "transitive", "antisymmetric", "connected", "irreflexive", "asymmetric",
+  "reflexive",
+  "symmetric",
+  "transitive",
+  "antisymmetric",
+  "connected",
+  "irreflexive",
+  "asymmetric",
 ];
 
 /** Why a badge fails: the smallest counter-example in the relation. */

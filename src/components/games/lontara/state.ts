@@ -66,7 +66,11 @@ export const createState = ({ ink, tide }: Specification): SessionState => ({
 });
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.sign === otherTarget.sign && target.card === otherTarget.card && target.button === otherTarget.button;
+  !!target &&
+  !!otherTarget &&
+  target.sign === otherTarget.sign &&
+  target.card === otherTarget.card &&
+  target.button === otherTarget.button;
 
 export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudRound, hudInk, hudEntries, hudTide } = labels;
@@ -74,7 +78,11 @@ export function hudItems(specification: Specification, state: SessionState, labe
   return compact([
     { label: hudRound, value: `${state.round + 1}/${specification.rounds.length}` },
     { label: hudInk, value: `${state.ink}/${specification.ink}`, tone: state.ink <= 1 ? "bad" : "default" },
-    { label: hudEntries, value: `${state.entries}/${state.targetEntries}`, tone: state.entries > state.targetEntries ? "warn" : "default" },
+    {
+      label: hudEntries,
+      value: `${state.entries}/${state.targetEntries}`,
+      tone: state.entries > state.targetEntries ? "warn" : "default",
+    },
     tide === null ? null : { label: hudTide, value: String(tide), tone: tide <= 10 ? "warn" : "default" },
   ] satisfies (HudItem | null)[]);
 }

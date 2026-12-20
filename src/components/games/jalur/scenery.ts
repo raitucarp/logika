@@ -36,7 +36,10 @@ const FAR_Z = JALUR_Z - 2.7;
 
 function flagPole(color: string, palette: GamePalette) {
   const group = new THREE.Group();
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.8, 6), makeRisoMaterial({ color: palette.paperDeep, halftone: 0.2 }));
+  const pole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.03, 0.03, 1.8, 6),
+    makeRisoMaterial({ color: palette.paperDeep, halftone: 0.2 })
+  );
   pole.position.y = 0.9;
   const flag = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.02), makeRisoMaterial({ color, halftone: 0.3 }));
   flag.position.set(0.08, 1.3, 0);

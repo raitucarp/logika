@@ -55,7 +55,10 @@ const PRINT_FINISH = /* glsl */ `
 const injectVertexShader = (vertexShader: string) =>
   vertexShader
     .replace("#include <common>", "#include <common>\nvarying vec3 vRisoWorld;")
-    .replace("#include <project_vertex>", "#include <project_vertex>\nvRisoWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    .replace(
+      "#include <project_vertex>",
+      "#include <project_vertex>\nvRisoWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;"
+    );
 
 const injectFragmentShader = (fragmentShader: string) =>
   fragmentShader

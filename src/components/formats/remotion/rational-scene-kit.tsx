@@ -48,7 +48,12 @@ export function GlassSvg({ x, y, pair, fill = 1, scale = 1 }: GlassSvgProps) {
 }
 
 const MEASURE_ROW = {
-  leaf: { d: "M0 -11 C9 -6 9 6 0 11 C-9 6 -9 -6 0 -11 Z M0 -9 L0 9", fill: HUE.leaf, stroke: "#3E6B2A", strokeWidth: "1.5" },
+  leaf: {
+    d: "M0 -11 C9 -6 9 6 0 11 C-9 6 -9 -6 0 -11 Z M0 -9 L0 9",
+    fill: HUE.leaf,
+    stroke: "#3E6B2A",
+    strokeWidth: "1.5",
+  },
   drop: { d: "M0 -12 C6 -3 9 2 9 5 C9 10 5 12 0 12 C-5 12 -9 10 -9 5 C-9 2 -6 -3 0 -12 Z", fill: HUE.water },
 } as const;
 

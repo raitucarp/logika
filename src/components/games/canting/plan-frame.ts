@@ -113,5 +113,10 @@ export function frameLook(
 /** The screen box of a frame look placed with its grid origin at local (x, y, z). */
 export const placedBox = ({ extent }: FrameLook, x: number, y: number, z: number): ScreenBox => {
   const screenY = UP * y - Math.sqrt(1 / 3) * z;
-  return { screenX0: x + extent.screenX0, screenX1: x + extent.screenX1, screenY0: screenY + extent.screenY0, screenY1: screenY + extent.screenY1 };
+  return {
+    screenX0: x + extent.screenX0,
+    screenX1: x + extent.screenX1,
+    screenY0: screenY + extent.screenY0,
+    screenY1: screenY + extent.screenY1,
+  };
 };

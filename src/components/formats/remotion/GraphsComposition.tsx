@@ -6,7 +6,12 @@ import { ThreeActionStage, type StagePalette } from "./ThreeActStage";
 import { GridAndGraphScene, VertexSetScene } from "./graph-scenes";
 import { DotsAndArrowsScene } from "./graph-scenes-parts";
 
-const PALETTE: StagePalette = { background: "#0b1822", badge: "#49B6C6", tag: "#EBC163", tagBorder: "rgba(235,193,99,0.3)" };
+const PALETTE: StagePalette = {
+  background: "#0b1822",
+  badge: "#49B6C6",
+  tag: "#EBC163",
+  tagBorder: "rgba(235,193,99,0.3)",
+};
 const ACTS = [DotsAndArrowsScene, GridAndGraphScene, VertexSetScene] as const;
 
 /**

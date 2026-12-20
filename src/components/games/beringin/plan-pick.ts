@@ -16,12 +16,15 @@ import type { Labels, Specification, TaskSpecification } from "./types";
  */
 
 /** Pixels per screen unit when `box` is framed on a w × h canvas. */
-export const pixelsPerUnit = (box: ScreenBox, width: number, height: number) => height / (2 * viewOf(box, width, height).real);
+export const pixelsPerUnit = (box: ScreenBox, width: number, height: number) =>
+  height / (2 * viewOf(box, width, height).real);
 
 /** Letter height (CSS px) of text of world size `size`: a glyph is 2/3 of its sprite. */
 export const letterPixels = (size: number, unitPixels: number) => (2 / 3) * size * unitPixels;
 
-type Scored = ReturnType<typeof tallPlan> & { readonly score: { readonly pixels: number; readonly unitPixels: number } };
+type Scored = ReturnType<typeof tallPlan> & {
+  readonly score: { readonly pixels: number; readonly unitPixels: number };
+};
 const known = new WeakMap<Specification, Partial<Record<Shape, Scored>>>();
 const SCALES = [0.9, 1.2, 1.5, 1.8, 2.1, 2.4, 2.7, 3];
 

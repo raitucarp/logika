@@ -12,7 +12,8 @@ import type { Labels, Specification } from "./types";
  */
 export function createView(scene: Scene, specification: Specification, labels: Labels, state: SessionState) {
   const { panel, synchronizeBoats, markBoat, ring, chosen, hovered } = scene;
-  const hoverBoat = () => (state.hover?.boat !== undefined ? (find(state.boats, { id: state.hover.boat }) ?? null) : null);
+  const hoverBoat = () =>
+    state.hover?.boat !== undefined ? (find(state.boats, { id: state.hover.boat }) ?? null) : null;
 
   /** Desk and book; call after every change. */
   const synchronize = () => {

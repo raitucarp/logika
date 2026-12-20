@@ -28,7 +28,14 @@ interface EqualityVerdictProps {
 }
 
 /** Whether the two vessels hold the same set, and what differs. */
-export function EqualityVerdict({ isEqual, configuration, isFlashing, getName, firstSet, secondSet }: EqualityVerdictProps) {
+export function EqualityVerdict({
+  isEqual,
+  configuration,
+  isFlashing,
+  getName,
+  firstSet,
+  secondSet,
+}: EqualityVerdictProps) {
   const onlyInFirst = difference(firstSet, secondSet);
   const onlyInSecond = difference(secondSet, firstSet);
   const resultIcon = isEqual ? (
@@ -37,15 +44,19 @@ export function EqualityVerdict({ isEqual, configuration, isFlashing, getName, f
     <AlertCircle className={lab.resultIcon({ isEqual })} />
   );
   const resultMessage = isEqual ? configuration.equalMessage : configuration.differentMessage;
-  const onlyInFirstText = onlyInFirst.length > 0 ? `${configuration.onlyInFirstPrefix} ${onlyInFirst.map(getName).join(", ")}. ` : null;
-  const onlyInSecondText = onlyInSecond.length > 0 ? `${configuration.onlyInSecondPrefix} ${onlyInSecond.map(getName).join(", ")}.` : null;
+  const onlyInFirstText =
+    onlyInFirst.length > 0 ? `${configuration.onlyInFirstPrefix} ${onlyInFirst.map(getName).join(", ")}. ` : null;
+  const onlyInSecondText =
+    onlyInSecond.length > 0 ? `${configuration.onlyInSecondPrefix} ${onlyInSecond.map(getName).join(", ")}.` : null;
   const differenceNote = !isEqual ? (
     <span {...EXTENSIONALITY_LABS.difference}>
       {onlyInFirstText}
       {onlyInSecondText}
     </span>
   ) : null;
-  const duplicateFlash = isFlashing ? <span {...EXTENSIONALITY_LABS.duplicateFlash}>{configuration.duplicateFlashMessage}</span> : null;
+  const duplicateFlash = isFlashing ? (
+    <span {...EXTENSIONALITY_LABS.duplicateFlash}>{configuration.duplicateFlashMessage}</span>
+  ) : null;
   return (
     <motion.div {...EXTENSIONALITY_LABS.result} className={lab.resultBanner({ isEqual })}>
       <div {...EXTENSIONALITY_LABS.resultRow}>

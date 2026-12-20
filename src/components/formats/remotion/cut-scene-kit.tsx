@@ -37,7 +37,8 @@ export interface PostSpecification {
 }
 
 /** Screen y of a value on a post. */
-export const postY = ({ yLow, low, high, yHigh }: PostSpecification, reading: number) => round(yLow + ((reading - low) / (high - low)) * (yHigh - yLow), 2);
+export const postY = ({ yLow, low, high, yHigh }: PostSpecification, reading: number) =>
+  round(yLow + ((reading - low) / (high - low)) * (yHigh - yLow), 2);
 
 const FLOOD_WATER = {
   body: { width: 140, fill: HUE.water, opacity: 0.35 },

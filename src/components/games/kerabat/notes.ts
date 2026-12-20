@@ -31,7 +31,10 @@ interface WhenWithRopeInput {
  * gate, the carpenter, the crier and the elder are for.
  */
 
-export const targetKey = (target: Target | null) => (target ? `${target.figure ?? ""}|${target.plot ?? ""}|${target.line ?? ""}|${target.rope ?? ""}|${target.declare ?? ""}|${target.action ?? ""}` : "");
+export const targetKey = (target: Target | null) =>
+  target
+    ? `${target.figure ?? ""}|${target.plot ?? ""}|${target.line ?? ""}|${target.rope ?? ""}|${target.declare ?? ""}|${target.action ?? ""}`
+    : "";
 
 export function noteOf(
   specification: Specification,

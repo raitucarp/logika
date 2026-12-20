@@ -42,8 +42,16 @@ function addLights(scene: THREE.Scene) {
 
 /** A spread of ikat cloth under one kin group, in the group's dye, with the group's ngadhu in the middle. */
 function makeMaterial(groupIndex: number, count: number, members: number): VillageMaterial {
-  const material = new THREE.MeshStandardMaterial({ color: classHex(groupIndex), roughness: 0.85, transparent: true, opacity: 0 });
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(clusterRadius(members) + 0.36, clusterRadius(members) + 0.4, 0.03, 40), material);
+  const material = new THREE.MeshStandardMaterial({
+    color: classHex(groupIndex),
+    roughness: 0.85,
+    transparent: true,
+    opacity: 0,
+  });
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(clusterRadius(members) + 0.36, clusterRadius(members) + 0.4, 0.03, 40),
+    material
+  );
   const centre = clusterCentre(groupIndex, count);
   mesh.position.copy(centre).setY(0.015);
   const ngadhu = members > 1 ? makeNgadhu(classHex(groupIndex)) : null;

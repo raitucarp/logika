@@ -46,7 +46,8 @@ function makePlaque(item: PlaqueItem, spot: Plan["plaques"][number], plan: Plan,
     press: () => (life.press = 0),
     tick: (deltaSeconds: number, elapsed: number) => {
       life.press += deltaSeconds;
-      raft.position.y = 0.02 - Math.sin(Math.min(life.press * 10, Math.PI)) * 0.08 + Math.sin(elapsed * 1.5 + otherScreenY * 3) * 0.015;
+      raft.position.y =
+        0.02 - Math.sin(Math.min(life.press * 10, Math.PI)) * 0.08 + Math.sin(elapsed * 1.5 + otherScreenY * 3) * 0.015;
     },
   };
 }

@@ -4,7 +4,9 @@ export const homeHero = {
   // overflow-clip, not hidden: a hidden box is a scroll container and would capture the scroll timelines.
   section: cva("almanac-hero-mesh relative isolate overflow-clip border-b border-line"),
   // Room under the buttons for the shore, the one band of the panorama the card never covers.
-  grid: cva("pointer-events-none relative z-10 mx-auto max-w-7xl px-3 pb-[19rem] pt-8 sm:px-6 sm:pb-[24rem] sm:pt-16 lg:pb-72 lg:pt-12"),
+  grid: cva(
+    "pointer-events-none relative z-10 mx-auto max-w-7xl px-3 pb-[19rem] pt-8 sm:px-6 sm:pb-[24rem] sm:pt-16 lg:pb-72 lg:pt-12"
+  ),
   // A frosted card so the copy and buttons stay crisp over the panorama.
   copy: cva(
     "hero-copy pointer-events-auto max-w-2xl space-y-6 rounded-[2rem] bg-canvas/55 p-5 shadow-[var(--shadow-tactile)] ring-1 ring-line backdrop-blur-md backdrop-saturate-150 sm:p-8 lg:max-w-[48%] lg:bg-canvas/40"
@@ -30,8 +32,10 @@ export const heroArt = {
         sky: "right-[-30%] top-0 w-[200%] sm:right-[-10%] sm:w-[130%] lg:right-[calc(var(--gutter)_+_var(--frame)*0.04)] lg:top-[2%] lg:w-[calc(var(--frame)*0.92)]",
         far: "bottom-[19rem] right-[-20%] w-[140%] sm:bottom-[22rem] sm:right-[-4%] sm:w-[92%] lg:bottom-[50%] lg:right-[calc(var(--gutter)_-_var(--frame)*0.03)] lg:w-[calc(var(--frame)*0.56)]",
         mid: "hidden lg:block lg:bottom-[31%] lg:left-auto lg:right-[var(--gutter)] lg:w-[calc(var(--frame)*0.53)]",
-        village: "bottom-[6.5rem] left-[-8%] w-[140%] sm:bottom-[7rem] sm:left-[-3%] sm:w-full lg:bottom-[12%] lg:left-auto lg:right-[var(--gutter)] lg:w-[calc(var(--frame)*0.53)]",
-        front: "bottom-[-1.5rem] left-[-4%] w-[150%] sm:left-0 sm:w-full lg:bottom-[-5%] lg:left-auto lg:right-[var(--gutter)] lg:w-[calc(var(--frame)*0.86)]",
+        village:
+          "bottom-[6.5rem] left-[-8%] w-[140%] sm:bottom-[7rem] sm:left-[-3%] sm:w-full lg:bottom-[12%] lg:left-auto lg:right-[var(--gutter)] lg:w-[calc(var(--frame)*0.53)]",
+        front:
+          "bottom-[-1.5rem] left-[-4%] w-[150%] sm:left-0 sm:w-full lg:bottom-[-5%] lg:left-auto lg:right-[var(--gutter)] lg:w-[calc(var(--frame)*0.86)]",
       },
     },
   }),

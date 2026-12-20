@@ -61,7 +61,8 @@ export function valueOf(set: MarkSetSpecification): Surd {
 }
 
 /** The mark of the grid step s nearest to a height (only for centring a window). */
-const nearest = (height: number, rational: Rational) => multiplyRational(makeRational(Math.round(height / rationalToNumber(rational))), rational);
+const nearest = (height: number, rational: Rational) =>
+  multiplyRational(makeRational(Math.round(height / rationalToNumber(rational))), rational);
 
 /**
  * The marks a post shows (nine on wide screens, five on tall ones): at zoom 0

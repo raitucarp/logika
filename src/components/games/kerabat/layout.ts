@@ -11,13 +11,20 @@ const SQUARE_ROOT_OF_TWO = Math.SQRT2;
 const SQUARE_ROOT_OF_SIX = Math.sqrt(6);
 
 /** World point at street offset `s`, depth `d` and height `y`. */
-export const at = (streetOffset: number, depth: number, y = 0) => new THREE.Vector3((streetOffset + depth) / SQUARE_ROOT_OF_TWO, y, (depth - streetOffset) / SQUARE_ROOT_OF_TWO);
+export const at = (streetOffset: number, depth: number, y = 0) =>
+  new THREE.Vector3((streetOffset + depth) / SQUARE_ROOT_OF_TWO, y, (depth - streetOffset) / SQUARE_ROOT_OF_TWO);
 
 /** Screen offset of a world point for the true-isometric camera (x right, y up). */
-export const toScreen = ({ x, z, y }: THREE.Vector3) => ({ screenX: (x - z) / SQUARE_ROOT_OF_TWO, screenY: (2 * y - x - z) / SQUARE_ROOT_OF_SIX });
+export const toScreen = ({ x, z, y }: THREE.Vector3) => ({
+  screenX: (x - z) / SQUARE_ROOT_OF_TWO,
+  screenY: (2 * y - x - z) / SQUARE_ROOT_OF_SIX,
+});
 
 /** Ground point (y = 0) shown at a screen offset. */
-export const groundAt = (screenX: number, screenY: number) => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
+export const groundAt = (screenX: number, screenY: number) => ({
+  x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+  z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+});
 
 /** Rotation that turns a block's x axis along the street. */
 export const STREET_YAW = Math.PI / 4;
@@ -53,7 +60,13 @@ export interface Layout {
   readonly stakeAt: THREE.Vector3;
   readonly stakeY: number;
   /** Notice board grid: columns, column pitch, row height, rows and the panel's world height. */
-  readonly grid: { readonly columns: number; readonly pitch: number; readonly row: number; readonly rows: number; readonly height: number };
+  readonly grid: {
+    readonly columns: number;
+    readonly pitch: number;
+    readonly row: number;
+    readonly rows: number;
+    readonly height: number;
+  };
   /** Tag heights of the stair, the elder, the crier and the thatcher, and the spot of the k-th roof plaque. */
   readonly tags: { readonly gate: number; readonly elder: number; readonly news: number; readonly roof: number };
   readonly plaque: (plaqueIndex: number) => THREE.Vector3;

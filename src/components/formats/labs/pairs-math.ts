@@ -32,8 +32,7 @@ export const wordsOfLength = (alphabet: string[], wordLength: number): string[][
 };
 
 /** Flat tuple ⟨x₁, …, xₖ⟩ (a single element is shown as itself). */
-export const flatTupleTex = (word: string[]) =>
-  word.length === 1 ? word[0] : `\\langle ${join(word, ", ")} \\rangle`;
+export const flatTupleTex = (word: string[]) => (word.length === 1 ? word[0] : `\\langle ${join(word, ", ")} \\rangle`);
 
 const nestPairTex = (accumulator: string, letter: string) => pairTex(accumulator, letter);
 

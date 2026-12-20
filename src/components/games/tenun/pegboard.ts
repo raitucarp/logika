@@ -8,7 +8,17 @@ import { dropObject, hitBox, label } from "./sprites";
 import { makeThread } from "./threads";
 import type { BoardSpecification, PegSpecification } from "./types";
 import { makePegboardBase } from "./pegboard-base";
-import { LightPegInput, PegboardOptions, ScalePegSpotResult, SetMarkVisibleInput, SetPositionYInput, StrandState, Thread, ThreadItem, WOOD } from "./pegboard-types";
+import {
+  LightPegInput,
+  PegboardOptions,
+  ScalePegSpotResult,
+  SetMarkVisibleInput,
+  SetPositionYInput,
+  StrandState,
+  Thread,
+  ThreadItem,
+  WOOD,
+} from "./pegboard-types";
 
 const writeThreadKey = ({ key, look }: ThreadItem) => `${key}:${look.color}:${look.isBold ? 1 : 0}`;
 

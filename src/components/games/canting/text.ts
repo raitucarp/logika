@@ -60,7 +60,8 @@ export const setText = (ids: string[]) => `{${join(ids, ", ")}}`;
 export const pairText = ([x, y]: PairSpecification) => `⟨${x}, ${y}⟩`;
 export const pairsText = (pairs: PairSpecification[]) => setText(map(pairs, pairText));
 
-export const nameOf = ({ domain, codomain }: Specification, id: string) => find(domain, { id })?.name ?? find(codomain, { id })?.name ?? id;
+export const nameOf = ({ domain, codomain }: Specification, id: string) =>
+  find(domain, { id })?.name ?? find(codomain, { id })?.name ?? id;
 
 export const whoOf = ({ whoDarsih, whoLaras, whoLiong }: Labels, who: Speaker) =>
   match(who)

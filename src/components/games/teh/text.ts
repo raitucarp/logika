@@ -33,10 +33,12 @@ export const number = (integer: number) => (integer < 0 ? `−${-integer}` : Str
 /** A factor of a product: negative numbers in brackets, (−3). */
 export const factor = (integer: number) => (integer < 0 ? `(${number(integer)})` : number(integer));
 
-export const pairText = ({ pairText }: Labels, pair: Pair) => fill(pairText, { a: number(pair[0]), b: number(pair[1]) });
+export const pairText = ({ pairText }: Labels, pair: Pair) =>
+  fill(pairText, { a: number(pair[0]), b: number(pair[1]) });
 
 /** "x × y = z" for a check by products. */
-export const productText = ({ product }: Labels, x: number, y: number) => fill(product, { x: factor(x), y: factor(y), z: number(x * y) });
+export const productText = ({ product }: Labels, x: number, y: number) =>
+  fill(product, { x: factor(x), y: factor(y), z: number(x * y) });
 
 const whenUtuh = ({ wholeNumber }: WhenUtuhInput) => ({ n: number(wholeNumber) });
 

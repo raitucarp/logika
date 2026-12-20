@@ -76,9 +76,21 @@ const OVAL_DOT = {
 } as const;
 
 /** A member of one oval: its dot and id, the name beside it, and the ring or glow it has earned. */
-export function OvalDot({ id, spot, radius, side, name, isRinged = false, ringProgress = 0, isLit = false, litProgress = 0 }: OvalDotProps) {
+export function OvalDot({
+  id,
+  spot,
+  radius,
+  side,
+  name,
+  isRinged = false,
+  ringProgress = 0,
+  isLit = false,
+  litProgress = 0,
+}: OvalDotProps) {
   const ringRadius = radius + 7;
-  const ringedMark = isRinged ? <circle cx={spot.x} cy={spot.y} r={ringRadius} {...OVAL_DOT.ring} opacity={ringProgress} /> : null;
+  const ringedMark = isRinged ? (
+    <circle cx={spot.x} cy={spot.y} r={ringRadius} {...OVAL_DOT.ring} opacity={ringProgress} />
+  ) : null;
   const glow = { cx: spot.x, cy: spot.y, r: radius + 6, opacity: 0.35 * litProgress };
   const litHalo = isLit ? <circle {...glow} fill={TONE_HEX.teal} /> : null;
   const dotFontSize = radius > 12 ? 15 : 13;

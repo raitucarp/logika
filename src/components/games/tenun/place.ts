@@ -66,7 +66,13 @@ export function spotsFor(extension: Extents, plan: PortraitPlan | null, wide: Wi
       spoolTag: { x: 0.5, y: 0.45 },
       signZ: back,
       signY: [1.6 + 0.42 * wide.textScale, 1.6],
-      scenery: { x0: rackX - 1.1, x1: cardX + cardWidth / 2 + 1.0, z0: -depth / 2 - 1.3, z1: toolZ + 1.0, uliX: -width / 2 + 0.1 },
+      scenery: {
+        x0: rackX - 1.1,
+        x1: cardX + cardWidth / 2 + 1.0,
+        z0: -depth / 2 - 1.3,
+        z1: toolZ + 1.0,
+        uliX: -width / 2 + 0.1,
+      },
     };
   }
   const rack = plan.spotOf("rack");

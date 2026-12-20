@@ -5,7 +5,10 @@ import type { Context } from "./play-core";
 import type { Coordinate } from "./types";
 import { constant } from "lodash-es";
 
-export type KeyAction = { readonly kind: "move"; readonly direction: Coordinate } | { readonly kind: "act"; readonly index?: number } | { readonly kind: "take" };
+export type KeyAction =
+  | { readonly kind: "move"; readonly direction: Coordinate }
+  | { readonly kind: "act"; readonly index?: number }
+  | { readonly kind: "take" };
 
 const whenUpKey = () => ({ kind: "move" as const, direction: { x: 0, z: -1 } });
 const whenDownKey = () => ({ kind: "move" as const, direction: { x: 0, z: 1 } });

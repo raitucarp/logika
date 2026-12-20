@@ -17,7 +17,13 @@ function hullGeometry() {
   shape.quadraticCurveTo(0.3, 0.2, 0.62, 0);
   shape.quadraticCurveTo(0.3, -0.2, 0, -0.2);
   shape.quadraticCurveTo(-0.3, -0.2, -0.62, 0);
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.22, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 });
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.22,
+    bevelEnabled: true,
+    bevelSize: 0.04,
+    bevelThickness: 0.04,
+    bevelSegments: 2,
+  });
   geometry.rotateX(-Math.PI / 2);
   return geometry;
 }

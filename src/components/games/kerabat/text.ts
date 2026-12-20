@@ -16,7 +16,8 @@ export const fill = (template: string, variables: Record<string, string | number
   return template.replace(/\{(\w+)\}/g, fillPlaceholder);
 };
 
-export const lineOf = ({ kinLine, notLine }: Labels, { kin, first, second }: Testimony) => fill(kin ? kinLine : notLine, { a: first, b: second });
+export const lineOf = ({ kinLine, notLine }: Labels, { kin, first, second }: Testimony) =>
+  fill(kin ? kinLine : notLine, { a: first, b: second });
 
 /** "[Wea]": a class named by one of its members. */
 export const classOf = ({ classMark }: Labels, x: string) => fill(classMark, { x });
@@ -24,7 +25,8 @@ export const classOf = ({ classMark }: Labels, x: string) => fill(classMark, { x
 export const houseName = (labels: Labels, members: string[]) => classOf(labels, members[0] ?? "");
 
 /** "{Wea, Dhiu, Lalu}" */
-export const setOf = ({ setMark, listJoin }: Labels, members: string[]) => fill(setMark, { list: join(members, listJoin) });
+export const setOf = ({ setMark, listJoin }: Labels, members: string[]) =>
+  fill(setMark, { list: join(members, listJoin) });
 
 /** "[Wea] = [Dhiu] = [Lalu]": every member names the same class. */
 export const sameClasses = (labels: Labels, members: string[]) => {

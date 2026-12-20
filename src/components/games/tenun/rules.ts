@@ -69,11 +69,15 @@ export const minus = (relation: Relation, otherRelation: Relation): Relation => 
 const createLoopPair = (x: string): Pair => [x, x];
 export const identity = (ids: string[]): Relation => otherRelation(map(ids, createLoopPair));
 
-export const sameRelation = (relation: Relation, otherRelation: Relation) => isEqual(sortBy(relation), sortBy(otherRelation));
+export const sameRelation = (relation: Relation, otherRelation: Relation) =>
+  isEqual(sortBy(relation), sortBy(otherRelation));
 export const sameSet = (first: string[], second: string[]) => isEqual(sortBy(uniq(first)), sortBy(uniq(second)));
 
 /** Threads of `want` missing from `have`, and threads of `have` that `want` lacks. */
-export const otherDifference = (have: string[], want: string[]) => ({ miss: difference(want, have), extra: difference(have, want) });
+export const otherDifference = (have: string[], want: string[]) => ({
+  miss: difference(want, have),
+  extra: difference(have, want),
+});
 
 /** One power step with witnesses: Rⁿ⁺¹ = Rⁿ | R, each pair carrying an n+1 step chain. */
 export function nextPower(current: Relation, chains: Record<string, string[]>, base: Relation) {

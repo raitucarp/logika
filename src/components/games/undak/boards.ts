@@ -28,7 +28,10 @@ export function boardSpots(plan: Plan, board: Board): BoardSpots {
       const cell = widest + 0.12;
       const columns = columnsOf(slipCount, cell, width);
       const x0 = left + (width - columns * cell) / 2;
-      return { x: x0 + ((index % columns) + 0.5) * cell, y: heightAt(gridTop - (floor(index / columns) + 0.5) * plan.pitch, zValues) };
+      return {
+        x: x0 + ((index % columns) + 0.5) * cell,
+        y: heightAt(gridTop - (floor(index / columns) + 0.5) * plan.pitch, zValues),
+      };
     },
   };
 }

@@ -3,7 +3,13 @@
 import type { DiagonalSetsConfiguration } from "./diagonal-lab-sets";
 import type { DiagonalKolintangConfiguration } from "./diagonal-lab-kolintang";
 
-export type { DiagonalRow, DiagonalRowRule, DiagonalSetsConfiguration, DiagonalSetsMode, DiagonalSetsModeId } from "./diagonal-lab-sets";
+export type {
+  DiagonalRow,
+  DiagonalRowRule,
+  DiagonalSetsConfiguration,
+  DiagonalSetsMode,
+  DiagonalSetsModeId,
+} from "./diagonal-lab-sets";
 export type { DiagonalKolintangConfiguration } from "./diagonal-lab-kolintang";
 
 /** One "lagu ketuk" of Rio's songbook: on beat 1, 2, 3, … strike (1) or rest (0). */

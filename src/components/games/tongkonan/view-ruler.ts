@@ -17,10 +17,12 @@ import type { SessionState } from "./state";
 const markValue = (id: string) => valueOf(parseFraction(id));
 
 /** x of a number in the window. */
-export const xIn = ({ rulerLength }: RulerPlan, low: number, high: number, value: number) => -rulerLength / 2 + (rulerLength * (value - low)) / (high - low);
+export const xIn = ({ rulerLength }: RulerPlan, low: number, high: number, value: number) =>
+  -rulerLength / 2 + (rulerLength * (value - low)) / (high - low);
 
 /** The number under an x of the beam. */
-export const valueAt = ({ rulerLength }: RulerPlan, low: number, high: number, x: number) => low + ((x + rulerLength / 2) / rulerLength) * (high - low);
+export const valueAt = ({ rulerLength }: RulerPlan, low: number, high: number, x: number) =>
+  low + ((x + rulerLength / 2) / rulerLength) * (high - low);
 
 export function synchronizeRuler(scene: Scene, state: SessionState, gapText: string, isNarrow = false) {
   const { layer } = scene;

@@ -80,7 +80,9 @@ export function makeScreenLabel(text: string, background: string, foreground = "
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, sizeAttenuation: false, depthTest: !isOnTop }));
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: texture, transparent: true, sizeAttenuation: false, depthTest: !isOnTop })
+  );
   sprite.userData.aspect = width / CANVAS_HEIGHT;
   sprite.renderOrder = 5;
   return sprite;

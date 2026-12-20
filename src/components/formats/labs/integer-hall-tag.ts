@@ -34,9 +34,16 @@ function paint(text: string, background: string, foreground: string) {
  * A screen-sized tag whose text can change (see `retag`): it never shrinks with distance and is drawn on top of
  * the scene, so no crate or figure ever hides it. `anchor` is the sprite's pivot (0.5, 0.5 is its centre).
  */
-export function makeTag(text: string, background: string, foreground = "#ffffff", anchor: [number, number] = [0.5, 0.5]) {
+export function makeTag(
+  text: string,
+  background: string,
+  foreground = "#ffffff",
+  anchor: [number, number] = [0.5, 0.5]
+) {
   const { texture, aspect } = paint(text, background, foreground);
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, sizeAttenuation: false, depthTest: false }));
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: texture, transparent: true, sizeAttenuation: false, depthTest: false })
+  );
   sprite.center.set(anchor[0], anchor[1]);
   sprite.renderOrder = 5;
   sprite.userData = { aspect, text, background, foreground };
@@ -45,7 +52,11 @@ export function makeTag(text: string, background: string, foreground = "#ffffff"
 
 /** Gives a tag new text (a no-op when it already shows it), keeping its colours and pivot. */
 export function retag(sprite: THREE.Sprite, text: string) {
-  const { text: shown, background = "", foreground = "#ffffff" }: { text?: string; background?: string; foreground?: string } = sprite.userData;
+  const {
+    text: shown,
+    background = "",
+    foreground = "#ffffff",
+  }: { text?: string; background?: string; foreground?: string } = sprite.userData;
   if (shown === text) return;
   const { texture, aspect } = paint(text, background, foreground);
   sprite.material.map?.dispose();

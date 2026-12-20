@@ -59,7 +59,10 @@ export function queueOf(metrics: Metrics, x0: number, direction: number, room: n
   const front = tag(rows - 1) - nameHeight / 2 - BODY;
   const feet = (row: number) => front + (rows - 1 - row) * QUEUE_STEP;
   return {
-    spot: (queueIndex: number): Spot => ({ screenX: x0 + direction * queueIndex * step, screenY: feet(queueIndex % rows) }),
+    spot: (queueIndex: number): Spot => ({
+      screenX: x0 + direction * queueIndex * step,
+      screenY: feet(queueIndex % rows),
+    }),
     lift: (queueIndex: number) => (tag(queueIndex % rows) - feet(queueIndex % rows)) / RISE,
     back: feet(0),
     front,
@@ -81,7 +84,12 @@ export interface Plan {
 }
 
 /** Turns a plan of screen spots into the world layout, centred on the origin. */
-export function layoutOf(specification: Specification, metrics: Metrics, plan: Plan, stacks: ReturnType<typeof serviceStacks>): Layout {
+export function layoutOf(
+  specification: Specification,
+  metrics: Metrics,
+  plan: Plan,
+  stacks: ReturnType<typeof serviceStacks>
+): Layout {
   const { tags, plaque, props } = stacks;
   const { per, nameWidth, feet, tagRow, stakeWidth, cell } = metrics;
   const { box, plot, queue, service, board, grid, isHill } = plan;
@@ -127,6 +135,11 @@ export function layoutOf(specification: Specification, metrics: Metrics, plan: P
     depthEnd: depth(queue.front) + 1.6,
     lane: [depth(queue.back) - 0.7, depth(queue.front) + 0.7],
     hill: isHill ? depth(plot(0).screenY) : null,
-    box: { screenX0: box.screenX0 - centerX, screenX1: box.screenX1 - centerX, screenY0: box.screenY0 - centerY, screenY1: box.screenY1 - centerY },
+    box: {
+      screenX0: box.screenX0 - centerX,
+      screenX1: box.screenX1 - centerX,
+      screenY0: box.screenY0 - centerY,
+      screenY1: box.screenY1 - centerY,
+    },
   };
 }

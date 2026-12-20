@@ -12,7 +12,8 @@ import { LAB_BUTTONS, LAB_LOOKS, LAB_STACKS } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { russell as russellStyles } from "./RussellLabs.styles";
 
-const setTex = (name: string, texs: string[]) => `${name} = ${size(texs) === 0 ? "\\emptyset" : `\\{ ${texs.join(",\\; ")} \\}`}`;
+const setTex = (name: string, texs: string[]) =>
+  `${name} = ${size(texs) === 0 ? "\\emptyset" : `\\{ ${texs.join(",\\; ")} \\}`}`;
 
 const ENTRY_FROM = { opacity: 0, x: -10 };
 

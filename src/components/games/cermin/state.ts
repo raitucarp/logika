@@ -53,7 +53,13 @@ export const createState = (specification: Specification): SessionState => ({
 });
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.cab === otherTarget.cab && target.sign === otherTarget.sign && target.item === otherTarget.item && target.spot === otherTarget.spot && target.action === otherTarget.action;
+  !!target &&
+  !!otherTarget &&
+  target.cab === otherTarget.cab &&
+  target.sign === otherTarget.sign &&
+  target.item === otherTarget.item &&
+  target.spot === otherTarget.spot &&
+  target.action === otherTarget.action;
 
 export function hudItems(specification: Specification, state: SessionState, labels: Labels): HudItem[] {
   const { hudChecks, hudMoves, hudFixed, none, hudEditing } = labels;

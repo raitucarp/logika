@@ -33,7 +33,13 @@ const groundSpots = (plan: Plan) => flatMap([plan.board, plan.rackPlank], create
  * Builds the whole weaving yard of one level for a screen shape (`form`) and
  * returns the handles the session drives.
  */
-export function buildScene(stage: IsometricStage, specification: Specification, labels: Labels, tween: Tweener, form: Form) {
+export function buildScene(
+  stage: IsometricStage,
+  specification: Specification,
+  labels: Labels,
+  tween: Tweener,
+  form: Form
+) {
   const { palette, root } = stage;
   const layout = makeLayout(specification.members.length);
   const plan = solve(form, layout.memberCount, textRatios(specification, labels, measurer()));

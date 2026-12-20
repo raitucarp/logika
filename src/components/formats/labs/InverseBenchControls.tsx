@@ -12,7 +12,11 @@ import { lab } from "./lab.styles";
 import { prop } from "./PropertiesLabs.styles";
 import { inverse } from "./InversesLabs.styles";
 
-const BUILD_BUTTON_CLASS_NAME = lab.toggle({ shape: "pill", outlined: true, className: "disabled:cursor-not-allowed disabled:opacity-40" });
+const BUILD_BUTTON_CLASS_NAME = lab.toggle({
+  shape: "pill",
+  outlined: true,
+  className: "disabled:cursor-not-allowed disabled:opacity-40",
+});
 const CLEAR_BUTTON_CLASS_NAME = lab.toggle({ shape: "pill", outlined: true });
 const FALLBACK_CLASS_NAME = "space-y-2";
 const FALLBACK_ROW_CLASS_NAME = prop.row({ tight: true });
@@ -56,14 +60,24 @@ interface BuildButtonsProps extends BenchControlsProps {
 }
 
 /** Build an inverse the way its proof does, or wipe the arrows drawn back. */
-export function BuildButtons({ configuration, bench: { buildLeft, buildRight, clear }, hasLeft, hasRight }: BuildButtonsProps) {
+export function BuildButtons({
+  configuration,
+  bench: { buildLeft, buildRight, clear },
+  hasLeft,
+  hasRight,
+}: BuildButtonsProps) {
   const { leftProofLabel, rightProofLabel, clearLabel } = configuration;
   const buildLeftInverse = () => buildLeft();
   const isLeftDisabled = !hasLeft;
   const isRightDisabled = !hasRight;
   return (
     <div className={inverse.buttons()}>
-      <button type={BUTTON_TYPE} onClick={buildLeftInverse} disabled={isLeftDisabled} className={BUILD_BUTTON_CLASS_NAME}>
+      <button
+        type={BUTTON_TYPE}
+        onClick={buildLeftInverse}
+        disabled={isLeftDisabled}
+        className={BUILD_BUTTON_CLASS_NAME}
+      >
         {leftProofLabel}
       </button>
       <button type={BUTTON_TYPE} onClick={buildRight} disabled={isRightDisabled} className={BUILD_BUTTON_CLASS_NAME}>

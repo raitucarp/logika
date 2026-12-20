@@ -44,9 +44,15 @@ function bouncy(group: THREE.Group, body: THREE.Object3D): Piece {
 /** A sack of padi tied at the neck, origin at its base. */
 export function makeSack(palette: GamePalette) {
   const group = new THREE.Group();
-  const bag = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.25, 0.36, 10), makeRisoMaterial({ color: BURLAP, halftone: 0.45 }));
+  const bag = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.19, 0.25, 0.36, 10),
+    makeRisoMaterial({ color: BURLAP, halftone: 0.45 })
+  );
   bag.position.y = 0.18;
-  const neck = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), makeRisoMaterial({ color: BURLAP, halftone: 0.45 }));
+  const neck = new THREE.Mesh(
+    new THREE.SphereGeometry(0.13, 10, 8),
+    makeRisoMaterial({ color: BURLAP, halftone: 0.45 })
+  );
   neck.position.y = 0.4;
   const tie = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.025, 6, 14), makeRisoMaterial({ color: palette.soga }));
   tie.rotation.x = Math.PI / 2;
@@ -61,7 +67,12 @@ export function makeBin(id: string, palette: GamePalette, mill: Mill, labelY: nu
   const { ink, paper, soga } = palette;
   const group = pickable(new THREE.Group(), { sack: id });
   const body = new THREE.Group();
-  const hopper = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.24, BIN_HEIGHT, 4), makeRisoMaterial({ color: WOOD_LIGHT, halftone: 0.35 })));
+  const hopper = shadowed(
+    new THREE.Mesh(
+      new THREE.CylinderGeometry(0.44, 0.24, BIN_HEIGHT, 4),
+      makeRisoMaterial({ color: WOOD_LIGHT, halftone: 0.35 })
+    )
+  );
   hopper.rotation.y = Math.PI / 4;
   hopper.position.y = loft + BIN_HEIGHT / 2;
   const sack = makeSack(palette);
@@ -92,7 +103,10 @@ export function makeBasket(id: string, palette: GamePalette, labelY: number, lab
   const rim = shadowed(new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.035, 6, 20), makeRisoMaterial({ color: WOOD })));
   rim.rotation.x = Math.PI / 2;
   rim.position.y = 0.36;
-  const mound = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), makeRisoMaterial({ color: RICE, halftone: 0.2 }));
+  const mound = new THREE.Mesh(
+    new THREE.SphereGeometry(0.36, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+    makeRisoMaterial({ color: RICE, halftone: 0.2 })
+  );
   mound.position.y = 0.3;
   mound.scale.set(1, 0.001, 1);
   body.add(wall, floor, rim, mound);
@@ -108,7 +122,9 @@ export function makeHouse(index: number, sign: string, palette: GamePalette, sig
   const group = pickable(new THREE.Group(), { house: index });
   const body = new THREE.Group();
   const walls = makeBlock(1.4, 0.95, 1.0, { color: index === 1 ? clay : WOOD_LIGHT, halftone: 0.4 }, 0.06);
-  const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(1.12, 0.62, 4), makeRisoMaterial({ color: soga, halftone: 0.35 })));
+  const roof = shadowed(
+    new THREE.Mesh(new THREE.ConeGeometry(1.12, 0.62, 4), makeRisoMaterial({ color: soga, halftone: 0.35 }))
+  );
   roof.rotation.y = Math.PI / 4;
   roof.position.y = 1.3;
   const door = makeBlock(0.5, 0.6, 0.06, { color: WOOD, halftone: 0.3 }, 0.03);

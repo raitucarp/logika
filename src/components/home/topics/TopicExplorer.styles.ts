@@ -8,10 +8,17 @@ const layout = (ringkas: string, standar: string, penuh: string, rapat: string) 
  * modes only take effect from laptop size up, where there is room to choose. */
 export const topics = {
   section: cva("mx-auto w-full px-4 py-16 sm:px-6", {
-    variants: layout("lg:max-w-5xl", "max-w-7xl", "max-w-7xl lg:max-w-none lg:px-10", "max-w-7xl lg:max-w-none lg:px-8"),
+    variants: layout(
+      "lg:max-w-5xl",
+      "max-w-7xl",
+      "max-w-7xl lg:max-w-none lg:px-10",
+      "max-w-7xl lg:max-w-none lg:px-8"
+    ),
   }),
   header: cva("mb-6 flex flex-wrap items-end justify-between gap-4"),
-  eyebrow: cva("flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-bold uppercase tracking-wider text-secondary"),
+  eyebrow: cva(
+    "flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-bold uppercase tracking-wider text-secondary"
+  ),
   allLink: cva("text-sm font-semibold text-primary underline underline-offset-4"),
   grid: cva("grid grid-cols-1 gap-5 sm:grid-cols-2", {
     variants: layout(
@@ -33,7 +40,9 @@ export const topicCard = {
   media: cva("relative h-48 overflow-hidden sm:h-40", { variants: layout("", "", "", "lg:h-28") }),
   tag: cva("absolute bottom-3 left-4 right-4 truncate text-xs"),
   body: cva("flex flex-1 flex-col justify-between gap-4 p-5", { variants: layout("", "", "", "lg:gap-3 lg:p-4") }),
-  title: cva("font-display text-xl font-bold leading-snug sm:text-lg", { variants: layout("", "", "", "lg:text-base") }),
+  title: cva("font-display text-xl font-bold leading-snug sm:text-lg", {
+    variants: layout("", "", "", "lg:text-base"),
+  }),
   term: cva("mt-1 font-display text-sm italic leading-snug text-ink-muted"),
   summary: cva("mt-2.5 line-clamp-4 text-sm leading-relaxed text-ink-secondary", {
     variants: layout("", "", "", "lg:line-clamp-2"),

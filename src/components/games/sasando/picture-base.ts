@@ -48,8 +48,21 @@ export interface Picture {
 }
 
 export const blank = ({ turns }: Step, low: number, high: number): Picture => ({
-  low, high, ruler: [], tracks: [], rowTop: [], rowBottom: [], heard: turns, gate: null, band: null,
-  isBeating: false, lines: [], slab: null, lit: [], litTone: "good", legend: [],
+  low,
+  high,
+  ruler: [],
+  tracks: [],
+  rowTop: [],
+  rowBottom: [],
+  heard: turns,
+  gate: null,
+  band: null,
+  isBeating: false,
+  lines: [],
+  slab: null,
+  lit: [],
+  litTone: "good",
+  legend: [],
 });
 
 const readWindowBound = (bound: string) => toNumber(parse(bound));

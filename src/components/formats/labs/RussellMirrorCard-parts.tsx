@@ -26,7 +26,14 @@ interface MirrorButtonsProps {
 }
 
 /** Take the next step of the argument, or start again. */
-export function MirrorButtons({ assumption, hasReachedEnd, advance, configuration, reset, explored }: MirrorButtonsProps) {
+export function MirrorButtons({
+  assumption,
+  hasReachedEnd,
+  advance,
+  configuration,
+  reset,
+  explored,
+}: MirrorButtonsProps) {
   const isNextDisabled = assumption === null || hasReachedEnd;
   const nextButtonClassName = lab.toggle({ active: !hasReachedEnd && assumption !== null, shape: "pill" });
   return (

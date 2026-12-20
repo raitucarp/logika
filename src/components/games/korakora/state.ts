@@ -85,9 +85,14 @@ export function createState(specification: Specification): SessionState {
 }
 
 export const sameTarget = (target: Target | null, otherTarget: Target | null) =>
-  !!target && !!otherTarget && target.plaque === otherTarget.plaque && target.page === otherTarget.page &&
-  target.boat?.id === otherTarget.boat?.id && target.boat?.isle === otherTarget.boat?.isle &&
-  target.berth?.id === otherTarget.berth?.id && target.berth?.isle === otherTarget.berth?.isle;
+  !!target &&
+  !!otherTarget &&
+  target.plaque === otherTarget.plaque &&
+  target.page === otherTarget.page &&
+  target.boat?.id === otherTarget.boat?.id &&
+  target.boat?.isle === otherTarget.boat?.isle &&
+  target.berth?.id === otherTarget.berth?.id &&
+  target.berth?.isle === otherTarget.berth?.isle;
 
 const copyMoorings = (entry: Record<string, string>) => ({ ...entry });
 
@@ -102,7 +107,15 @@ export function hudItems(specification: Specification, state: SessionState, labe
     { label: hudStep, value: `${Math.min(state.step + 1, steps.length)}/${steps.length}` },
     { label: hudTrust, value: `${state.trust}/${specification.trust}`, tone: state.trust <= 1 ? "bad" : "default" },
     { label: hudMistakes, value: String(state.mistakes), tone: state.mistakes === 0 ? "good" : "warn" },
-    step.kind === "plan" ? { label: hudMoves, value: `${state.moves}/${step.targetMoves}`, tone: state.moves > step.targetMoves ? "warn" : "default" } : null,
-    step.kind === "chain" ? { label: hudChain, value: `${Math.min(state.ask + 1, step.asks.length)}/${step.asks.length}` } : null,
+    step.kind === "plan"
+      ? {
+          label: hudMoves,
+          value: `${state.moves}/${step.targetMoves}`,
+          tone: state.moves > step.targetMoves ? "warn" : "default",
+        }
+      : null,
+    step.kind === "chain"
+      ? { label: hudChain, value: `${Math.min(state.ask + 1, step.asks.length)}/${step.asks.length}` }
+      : null,
   ] satisfies (HudItem | null)[]);
 }

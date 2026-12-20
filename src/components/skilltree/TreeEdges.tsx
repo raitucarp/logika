@@ -16,7 +16,8 @@ import type { EdgeShape } from "./geometry";
 const { tree } = skilltreeCopy;
 
 /** An edge between two realms: drawn faint at rest, since such edges cross the sky. */
-const crossesRealms = (from: string, to: string) => Boolean(NODE_BY_ID[from]) && NODE_BY_ID[from].part !== NODE_BY_ID[to].part;
+const crossesRealms = (from: string, to: string) =>
+  Boolean(NODE_BY_ID[from]) && NODE_BY_ID[from].part !== NODE_BY_ID[to].part;
 
 /** Lit when it touches the active chapter, faded when something else is active or off the chosen path. */
 const emphasisOf = (from: string, to: string, active: string | null, path: Set<string> | null): Emphasis => {

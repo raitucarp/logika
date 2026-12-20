@@ -7,7 +7,8 @@ import { constant } from "lodash-es";
 
 export type Rational = readonly [number, number];
 
-export const greatestCommonDivisor = (first: number, second: number): number => (second === 0 ? Math.abs(first) : greatestCommonDivisor(second, first % second));
+export const greatestCommonDivisor = (first: number, second: number): number =>
+  second === 0 ? Math.abs(first) : greatestCommonDivisor(second, first % second);
 
 /** Lowest terms with a positive denominator (0 is [0, 1]). */
 export function normalized(fraction: readonly [number, number]): Rational {
@@ -16,10 +17,13 @@ export function normalized(fraction: readonly [number, number]): Rational {
   return [(sign * fraction[0]) / divisor + 0, Math.abs(fraction[1]) / divisor];
 }
 
-export const qadd = (rational: Rational, otherRational: Rational): Rational => normalized([rational[0] * otherRational[1] + otherRational[0] * rational[1], rational[1] * otherRational[1]]);
-export const qmul = (rational: Rational, otherRational: Rational): Rational => normalized([rational[0] * otherRational[0], rational[1] * otherRational[1]]);
+export const qadd = (rational: Rational, otherRational: Rational): Rational =>
+  normalized([rational[0] * otherRational[1] + otherRational[0] * rational[1], rational[1] * otherRational[1]]);
+export const qmul = (rational: Rational, otherRational: Rational): Rational =>
+  normalized([rational[0] * otherRational[0], rational[1] * otherRational[1]]);
 export const qneg = (rational: Rational): Rational => normalized([-rational[0], rational[1]]);
-export const compareRationals = (rational: Rational, otherRational: Rational) => Math.sign(rational[0] * otherRational[1] - otherRational[0] * rational[1]);
+export const compareRationals = (rational: Rational, otherRational: Rational) =>
+  Math.sign(rational[0] * otherRational[1] - otherRational[0] * rational[1]);
 export const qeq = (rational: Rational, otherRational: Rational) => compareRationals(rational, otherRational) === 0;
 export const isInteger = (rational: Rational) => normalized(rational)[1] === 1;
 
@@ -27,7 +31,8 @@ export const isInteger = (rational: Rational) => normalized(rational)[1] === 1;
 export function integerSquareRoot(radicand: number): number {
   const estimate = Math.floor(Math.sqrt(radicand));
   const down = (candidate: number): number => (candidate * candidate > radicand ? down(candidate - 1) : candidate);
-  const up = (candidate: number): number => ((candidate + 1) * (candidate + 1) <= radicand ? up(candidate + 1) : candidate);
+  const up = (candidate: number): number =>
+    (candidate + 1) * (candidate + 1) <= radicand ? up(candidate + 1) : candidate;
   return up(down(estimate));
 }
 
@@ -35,7 +40,8 @@ export function integerSquareRoot(radicand: number): number {
 export const showInteger = (integer: number) => (integer < 0 ? `−${-integer}` : String(integer));
 
 /** A fraction as written on a sign: "3/4", "−1/8", or a whole number. */
-export const showFraction = (rational: Rational) => (rational[1] === 1 ? showInteger(rational[0]) : `${showInteger(rational[0])}/${rational[1]}`);
+export const showFraction = (rational: Rational) =>
+  rational[1] === 1 ? showInteger(rational[0]) : `${showInteger(rational[0])}/${rational[1]}`;
 
 /** Number of decimal places that write q exactly (null when it never ends). */
 export function places(rational: Rational): number | null {
@@ -57,7 +63,10 @@ export function places(rational: Rational): number | null {
 export function showDigits(units: number, placeCount: number) {
   const isNegative = units < 0;
   const digits = String(Math.abs(units)).padStart(placeCount + 1, "0");
-  const body = placeCount === 0 ? digits : `${digits.slice(0, digits.length - placeCount)},${digits.slice(digits.length - placeCount)}`;
+  const body =
+    placeCount === 0
+      ? digits
+      : `${digits.slice(0, digits.length - placeCount)},${digits.slice(digits.length - placeCount)}`;
   return isNegative ? `−${body}` : body;
 }
 

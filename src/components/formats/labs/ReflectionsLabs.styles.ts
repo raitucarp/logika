@@ -24,7 +24,9 @@ export const reflexive = {
   crossRead: cva("flex flex-wrap items-center gap-1.5 text-xs text-ink-muted"),
   formula: cva("overflow-x-auto rounded-xl bg-elevated px-4 py-3 text-center text-sm"),
   note: cva("rounded-2xl bg-elevated p-4 text-sm leading-relaxed text-ink-soft"),
-  verdict: cva("rounded-2xl border border-gold p-4 text-sm font-semibold leading-relaxed text-ink surface-tint-gold/12"),
+  verdict: cva(
+    "rounded-2xl border border-gold p-4 text-sm font-semibold leading-relaxed text-ink surface-tint-gold/12"
+  ),
   choiceRow: cva("flex flex-wrap items-center gap-2"),
   /** Membership grid: one cell per (x, y). */
   grid: cva("grid gap-1.5 overflow-x-auto"),
@@ -63,16 +65,19 @@ export const reflexive = {
     "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-elevated font-mono-code text-xs font-bold"
   ),
   /** Sentence builder tiles. */
-  tile: cva("inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-[1.5px] px-3 py-1.5 text-sm font-semibold transition-all", {
-    variants: {
-      kind: {
-        name: "border-secondary text-ink surface-tint-secondary/10 hover:surface-tint-secondary/20",
-        predicate: "border-gold text-ink surface-tint-gold/14 hover:surface-tint-gold/24",
+  tile: cva(
+    "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-[1.5px] px-3 py-1.5 text-sm font-semibold transition-all",
+    {
+      variants: {
+        kind: {
+          name: "border-secondary text-ink surface-tint-secondary/10 hover:surface-tint-secondary/20",
+          predicate: "border-gold text-ink surface-tint-gold/14 hover:surface-tint-gold/24",
+        },
+        disabled: { true: "cursor-not-allowed opacity-45", false: "" },
       },
-      disabled: { true: "cursor-not-allowed opacity-45", false: "" },
-    },
-    defaultVariants: { kind: "name", disabled: false },
-  }),
+      defaultVariants: { kind: "name", disabled: false },
+    }
+  ),
   tileTag: cva("rounded-full px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider", {
     variants: { kind: { name: "bg-secondary text-on-accent", predicate: "bg-gold text-slate-950" } },
     defaultVariants: { kind: "name" },

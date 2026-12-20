@@ -13,9 +13,19 @@ import { makePad } from "./pieces-pad";
 function makePillar(at: Slip, palette: GamePalette) {
   const group = new THREE.Group();
   group.position.copy(worldOf(at));
-  const post = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.95, 10), makeRisoMaterial({ color: "#bdb3a1", halftone: 0.4 })));
+  const post = shadowed(
+    new THREE.Mesh(
+      new THREE.CylinderGeometry(0.26, 0.3, 0.95, 10),
+      makeRisoMaterial({ color: "#bdb3a1", halftone: 0.4 })
+    )
+  );
   post.position.y = 0.47;
-  const band = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.12, 10), makeRisoMaterial({ color: palette.nila, halftone: 0.3 })));
+  const band = shadowed(
+    new THREE.Mesh(
+      new THREE.CylinderGeometry(0.31, 0.31, 0.12, 10),
+      makeRisoMaterial({ color: palette.nila, halftone: 0.3 })
+    )
+  );
   band.position.y = 0.2;
   addAll(group, post, band);
   return group;
@@ -28,7 +38,9 @@ function makeMachine(at: Slip, text: string, palette: GamePalette, textScale: nu
   const base = makeBlock(0.8, 0.3, 0.8, { color: inkSoft, halftone: 0.35 }, 0.06);
   const pan = makeBlock(0.62, 0.08, 0.62, { color: "#c8ccd0", halftone: 0.2, metalness: 0.5, roughness: 0.4 }, 0.05);
   pan.position.y = 0.42;
-  const stem = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 6), makeRisoMaterial({ color: palette.ink })));
+  const stem = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 6), makeRisoMaterial({ color: palette.ink }))
+  );
   stem.position.y = 0.36;
   const sign = label(text, { color: paper, background: palette.ink, border: gold, size: 0.3 }, textScale);
   sign.position.y = 0.9 + 0.12 * textScale;

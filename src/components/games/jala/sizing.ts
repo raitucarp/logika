@@ -19,7 +19,8 @@ export const MIN_SPRITE_PIXELS = 12 * SPRITE_PER_GLYPH;
 export const isPhone = (width: number, height: number) => width < 500 && width / height < TALL;
 
 /** Glyph height (CSS px) the smallest in-world text should show on a canvas. */
-const glyphFor = (width: number, height: number) => (width / height < TALL ? clamp(width / 48, 12, 16) : clamp(height / 45.6, 12.5, 16));
+const glyphFor = (width: number, height: number) =>
+  width / height < TALL ? clamp(width / 48, 12, 16) : clamp(height / 45.6, 12.5, 16);
 
 const createSize = (index: number) => 0.15 * 1.07 ** index;
 

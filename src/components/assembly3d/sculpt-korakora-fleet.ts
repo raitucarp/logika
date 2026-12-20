@@ -2,7 +2,15 @@ import * as THREE from "three";
 import { filter, forEach, map, range } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
 import { MOOR_X, numberPlate, ternateZ, tidoreZ, type KorakoraMaterials } from "./sculpt-korakora-materials";
-import { EMPTY_TERNATE, EMPTY_TIDORE, TERNATE_BERTHS, TIDORE_BERTHS, ade, hamid, writeNumber } from "./sculpt-korakora-example";
+import {
+  EMPTY_TERNATE,
+  EMPTY_TIDORE,
+  TERNATE_BERTHS,
+  TIDORE_BERTHS,
+  ade,
+  hamid,
+  writeNumber,
+} from "./sculpt-korakora-example";
 import { sign, type Side } from "./sculpt-korakora-harbour";
 
 interface HasZInput {

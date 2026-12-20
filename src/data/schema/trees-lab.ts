@@ -67,8 +67,7 @@ export interface TreesCheckerConfiguration {
 
 /** A finite tree for the explorer: drawn knot by knot, or every 0/1 string up to a length. */
 export type TreesShapeSource =
-  | { kind: "links"; nodes: TreesNode[]; links: TreesLink[] }
-  | { kind: "binary"; depth: number };
+  { kind: "links"; nodes: TreesNode[]; links: TreesLink[] } | { kind: "binary"; depth: number };
 
 export interface TreesShape {
   id: string;

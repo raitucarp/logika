@@ -37,7 +37,9 @@ export function pegSpots(board: BoardSpecification): Record<string, Spot> {
 
 /** Board top size (w along x, d along z). */
 export const boardSize = ({ layout, pegs }: BoardSpecification) =>
-  layout === "row" ? { width: (pegs.length - 1) * ROW_DELTA_X + 1.3, depth: 2.5 } : { width: RING_RADIUS_X * 1.42 + 1.45, depth: RING_RADIUS_Z * 1.42 + 1.45 };
+  layout === "row"
+    ? { width: (pegs.length - 1) * ROW_DELTA_X + 1.3, depth: 2.5 }
+    : { width: RING_RADIUS_X * 1.42 + 1.45, depth: RING_RADIUS_Z * 1.42 + 1.45 };
 
 const readOrderLength = ({ tools }: OrderSpecification) => tools.length;
 
@@ -64,4 +66,7 @@ export function extentsOf(specification: Specification) {
 export type Extents = ReturnType<typeof extentsOf>;
 
 /** Spot of rack spool i (a column front to back). */
-export const spoolSpot = ({ rackX }: Extents, index: number, spoolCount: number): Spot => ({ x: rackX, z: (index - (spoolCount - 1) / 2) * 1.15 });
+export const spoolSpot = ({ rackX }: Extents, index: number, spoolCount: number): Spot => ({
+  x: rackX,
+  z: (index - (spoolCount - 1) / 2) * 1.15,
+});

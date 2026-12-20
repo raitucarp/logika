@@ -45,7 +45,8 @@ const toBoatPoint = (_: number, index: number) => {
 /** Boats ride an arc in front of the island, one per signal. */
 export const BOAT_AT = map(VALUES, toBoatPoint);
 
-const glassMaterial = (color: number) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.8, roughness: 0.2 });
+const glassMaterial = (color: number) =>
+  new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.8, roughness: 0.2 });
 
 const createMeshStandardMaterial = (color: number) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.85, flatShading: true });

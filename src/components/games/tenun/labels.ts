@@ -1,6 +1,9 @@
 /** Game-wide wording keys of "Bengkel Penenun Relasi" (values live in the game JSON `labels`). */
 
-type ToolKeys<Prefix extends string> = Record<`${Prefix}Balik` | `${Prefix}Sambung` | `${Prefix}Pangkas` | `${Prefix}Sorot` | `${Prefix}Gabung` | `${Prefix}Buang`, string>;
+type ToolKeys<Prefix extends string> = Record<
+  `${Prefix}Balik` | `${Prefix}Sambung` | `${Prefix}Pangkas` | `${Prefix}Sorot` | `${Prefix}Gabung` | `${Prefix}Buang`,
+  string
+>;
 
 export interface Labels extends ToolKeys<"tool">, ToolKeys<"note"> {
   readonly hudThreads: string;

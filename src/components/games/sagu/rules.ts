@@ -17,12 +17,14 @@ import type { MakeOrder, Need, Order, Specification, StationSpecification, LineO
 import { routeOf, RunResult, runRoute, Stations, stationsOf } from "./stations";
 
 /** The value of a make order's composition on its batch (null: not defined, the order must be refused). */
-export const wantOf = (stations: Stations, { chain, from }: MakeOrder) => runRoute(stations, routeOf(chain), from).value;
+export const wantOf = (stations: Stations, { chain, from }: MakeOrder) =>
+  runRoute(stations, routeOf(chain), from).value;
 
 export const codomainOf = ({ codomain, map }: StationSpecification) => codomain ?? uniq(values(map ?? {}));
 
 /** No two arguments share a value. */
-export const isInjective = ({ arithmetic, map }: StationSpecification) => (arithmetic ? arithmetic.multiplier !== 0 : uniq(values(map ?? {})).length === keys(map ?? {}).length);
+export const isInjective = ({ arithmetic, map }: StationSpecification) =>
+  arithmetic ? arithmetic.multiplier !== 0 : uniq(values(map ?? {})).length === keys(map ?? {}).length;
 
 /** Every member of the daerah kawan is reached. */
 export const isSurjective = (station: StationSpecification) => {

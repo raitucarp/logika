@@ -93,7 +93,12 @@ function MapControls({ api, frame }: MapChromeProps) {
     <div className={mapChromeStyles.controls()} {...KEEPS_MAP_STILL}>
       <ControlButton label={map.zoomInAria} Icon={PiPlusBold} onPress={zoomIn} />
       <ControlButton label={map.zoomOutAria} Icon={PiMinusBold} onPress={zoomOut} />
-      <ControlButton label={map.resetAria} Icon={PiCompassRoseDuotone} iconClassName={ICON_SIZES.lg} onPress={resetView} />
+      <ControlButton
+        label={map.resetAria}
+        Icon={PiCompassRoseDuotone}
+        iconClassName={ICON_SIZES.lg}
+        onPress={resetView}
+      />
       <FullscreenButton frame={frame} />
     </div>
   );

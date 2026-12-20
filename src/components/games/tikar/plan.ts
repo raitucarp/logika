@@ -44,7 +44,8 @@ const ROW_SPACING = Math.SQRT1_2;
 const PLATE_IN = BEAM + 0.25 - 0.18;
 const TILT = Math.PI / 6;
 
-const pill = (centerX: number, centerY: number, ratio: number, textSize: number, rotation = 0) => rectangle(centerX, centerY, (ratio - PILL.width) * textSize, PILL.height * textSize, rotation);
+const pill = (centerX: number, centerY: number, ratio: number, textSize: number, rotation = 0) =>
+  rectangle(centerX, centerY, (ratio - PILL.width) * textSize, PILL.height * textSize, rotation);
 
 type Axis = "row" | "col";
 
@@ -62,7 +63,8 @@ export const TIGHT = { pill: 70 / 74, glyph: 64 / 74, padWidth: 4 / 74 };
 const tightRatio = (ratio: number) => (96 * ratio - 29.6) / 74;
 
 /** Plate size: glyphs as tall as the other texts, but never thicker than the gap between two rows. */
-export const plateSize = (textSize: number) => Math.min((textSize * GLYPH) / TIGHT.glyph, (ROW_SPACING - 0.03) / TIGHT.pill);
+export const plateSize = (textSize: number) =>
+  Math.min((textSize * GLYPH) / TIGHT.glyph, (ROW_SPACING - 0.03) / TIGHT.pill);
 
 /** The loom on screen: its outline, the plates, and the cursor signs over the first row and column. */
 export function loomRectangles(memberCount: number, textRatios: TextRatios, textSize: number) {
@@ -121,10 +123,24 @@ function axisName(
 }
 
 /** The loom with its plates, names and hover signs, and the obstacles the panels must keep clear of. */
-export function loomPart(memberCount: number, textRatios: TextRatios, textSize: number, slide: number, isCurrentlySplit = false) {
+export function loomPart(
+  memberCount: number,
+  textRatios: TextRatios,
+  textSize: number,
+  slide: number,
+  isCurrentlySplit = false
+) {
   const loom = loomRectangles(memberCount, textRatios, textSize);
   const rows = axisName(memberCount, textRatios.rows, loom.rowPlates, textSize, "row", slide, isCurrentlySplit);
-  const columns = axisName(memberCount, textRatios.columns, loom.columnPlates, textSize, "col", slide, isCurrentlySplit);
+  const columns = axisName(
+    memberCount,
+    textRatios.columns,
+    loom.columnPlates,
+    textSize,
+    "col",
+    slide,
+    isCurrentlySplit
+  );
   const solid = [...loom.outline, ...loom.rowPlates, ...loom.columnPlates, ...loom.cursors, ...rows, ...columns];
   return { textSize, loom, rows, columns, solid, bounds: boxOf(map(solid, boundsOf)) };
 }

@@ -48,7 +48,10 @@ export function createEdit(flow: Flow) {
     const length = programRound.starts.length;
     state.start = (state.start + direction + length) % length;
     const start = programRound.starts[state.start];
-    const text = start === "last" ? labels.startLast : fill(programRound.startText ? labels.standSet : labels.startSet, { d: startValue(labels, start) });
+    const text =
+      start === "last"
+        ? labels.startLast
+        : fill(programRound.startText ? labels.standSet : labels.startSet, { d: startValue(labels, start) });
     toast(text, "info");
     changed();
     if (typeof start === "number" && !programRound.startText) void glide(start, 0.45);

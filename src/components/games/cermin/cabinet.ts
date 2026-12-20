@@ -55,7 +55,9 @@ export function makeCabinet(specification: CabinetSpecification, color: string, 
   group.add(base, body, crown, front, side);
 
   if (isLocked) {
-    const lock = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.05), makeRisoMaterial({ color: gold, metalness: 0.4 })));
+    const lock = shadowed(
+      new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.05), makeRisoMaterial({ color: gold, metalness: 0.4 }))
+    );
     const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.014, 6, 16, Math.PI), lock.material);
     lock.position.set(0, 0.62, 0.42);
     shackle.position.set(0, 0.68, 0.42);

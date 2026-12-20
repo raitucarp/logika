@@ -7,12 +7,27 @@ import type { CssVariableStyle } from "@/lib/css-variables";
 import type { SceneActionProps } from "./drawn-act-kit";
 import { DARK_STAGE, STAGE_INK } from "./stage-kit";
 
-const POWER_SET_STYLE: CssVariableStyle = { width: "100%", "--bg-elevated": "#13202e", "--border-hairline": "rgba(148,163,184,0.22)" };
+const POWER_SET_STYLE: CssVariableStyle = {
+  width: "100%",
+  "--bg-elevated": "#13202e",
+  "--border-hairline": "rgba(148,163,184,0.22)",
+};
 const TITLE_STYLE: CSSProperties = { textAlign: "center", fontSize: 22, marginBottom: 20, color: STAGE_INK.gold };
 const GRID_STYLE: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 };
-const CAPTION_STYLE: CSSProperties = { textAlign: "center", fontSize: 16, marginTop: 16, color: "rgba(246,240,228,0.85)" };
+const CAPTION_STYLE: CSSProperties = {
+  textAlign: "center",
+  fontSize: 16,
+  marginTop: 16,
+  color: "rgba(246,240,228,0.85)",
+};
 
-const CARD_STYLE: CSSProperties = { padding: "20px 12px", borderRadius: 16, textAlign: "center", fontSize: 22, fontWeight: "bold" };
+const CARD_STYLE: CSSProperties = {
+  padding: "20px 12px",
+  borderRadius: 16,
+  textAlign: "center",
+  fontSize: 22,
+  fontWeight: "bold",
+};
 const SHOWN_CARD_STYLE: CSSProperties = {
   ...CARD_STYLE,
   backgroundColor: "rgba(73,182,198,0.22)",

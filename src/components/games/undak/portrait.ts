@@ -1,7 +1,18 @@
 import { flatMap, map, max, min, sortBy } from "lodash-es";
 import type { Grid, Room } from "./layout";
 import type { Measures } from "./measure";
-import { boardAt, boardHeight, fixtureAt, pitchOf, rowsOf, widthsOf, type Board, type Box, type Ground, type Plan } from "./plan";
+import {
+  boardAt,
+  boardHeight,
+  fixtureAt,
+  pitchOf,
+  rowsOf,
+  widthsOf,
+  type Board,
+  type Box,
+  type Ground,
+  type Plan,
+} from "./plan";
 import { fixtureDrop, fixtureSignY, pundenAt } from "./punden";
 
 interface IsWidthBelowAvailInput {
@@ -65,7 +76,10 @@ export function tallAt(measures: Measures, room: Room, textSize: number, avail: 
   const z = punden.backZ - 0.5;
   const left = centerX - slipBand.width / 2;
   const lontar: Board = boardAt(textSize, left, slipBand.lontarWidth, slipBand.rows, top, z);
-  const basket: Board | null = slipBand.basketWidth > 0 ? boardAt(textSize, left + slipBand.lontarWidth + GAP, slipBand.basketWidth, slipBand.rows, top, z) : null;
+  const basket: Board | null =
+    slipBand.basketWidth > 0
+      ? boardAt(textSize, left + slipBand.lontarWidth + GAP, slipBand.basketWidth, slipBand.rows, top, z)
+      : null;
   const box: Box = {
     screenX0: min([punden.x0, centerX - rowWidth / 2, left]) ?? punden.x0,
     screenX1: max([punden.x1, centerX + rowWidth / 2, left + slipBand.width]) ?? punden.x1,

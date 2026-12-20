@@ -4,7 +4,15 @@ import { INK, NO_OUTLINE, washOf } from "./inks";
 const WARUNG = {
   awning: { strokeWidth: "1.8" },
   posts: { stroke: INK.soft, strokeWidth: "1.4" },
-  counter: { y: "55", width: "22", height: "9", rx: "1.5", stroke: INK.soft, strokeWidth: "1.4", fill: washOf(INK.gold, 12) },
+  counter: {
+    y: "55",
+    width: "22",
+    height: "9",
+    rx: "1.5",
+    stroke: INK.soft,
+    strokeWidth: "1.4",
+    fill: washOf(INK.gold, 12),
+  },
 } as const;
 
 interface WarungProps {

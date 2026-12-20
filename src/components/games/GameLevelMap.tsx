@@ -40,7 +40,9 @@ function LevelButton({ levelIndex, name, stars, levelState, onSelect }: LevelBut
   const hint = isLocked ? lockedHint : name;
   const levelNumber = levelIndex + 1;
   const buttonClass = shellStyles.level({ state: levelState });
-  const starRow = stars > 0 && <span className={shellStyles.levelStars({ className: GAMIFIED })}>{"★".repeat(stars)}</span>;
+  const starRow = stars > 0 && (
+    <span className={shellStyles.levelStars({ className: GAMIFIED })}>{"★".repeat(stars)}</span>
+  );
   const handleSelect = () => onSelect(levelIndex);
 
   return (

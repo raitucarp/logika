@@ -35,7 +35,9 @@ export const russell = {
   chainIndex: cva(
     "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-elevated font-mono-code text-xs font-bold"
   ),
-  verdict: cva("rounded-2xl border border-gold p-4 text-sm font-semibold leading-relaxed text-ink surface-tint-gold/12"),
+  verdict: cva(
+    "rounded-2xl border border-gold p-4 text-sm font-semibold leading-relaxed text-ink surface-tint-gold/12"
+  ),
   harborLayout: cva("grid grid-cols-1 gap-4 lg:grid-cols-2"),
   memberRow: cva("flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm", {
     variants: {

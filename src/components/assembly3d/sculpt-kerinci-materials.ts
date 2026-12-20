@@ -21,7 +21,8 @@ export interface KerinciMaterials extends BadgeMaterials {
 }
 
 const standard = (color: number, roughness = 0.7) => new THREE.MeshStandardMaterial({ color, roughness });
-const glow = (color: number, intensity = 0.6) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: intensity, roughness: 0.4 });
+const glow = (color: number, intensity = 0.6) =>
+  new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: intensity, roughness: 0.4 });
 
 export function createKerinciMaterials(surface: SharedSurfacePack): KerinciMaterials {
   return {
@@ -35,11 +36,24 @@ export function createKerinciMaterials(surface: SharedSurfacePack): KerinciMater
     pegGold: glow(0xe6b84a, 0.5),
     forbid: glow(0xd2452e, 0.35),
     cordGold: glow(0xe6be5c, 0.7),
-    glass: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.08, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide }),
+    glass: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.08,
+      transparent: true,
+      opacity: 0.32,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
     china: standard(0xf6f0e2, 0.35),
     pot: standard(0x7a3b22, 0.45),
   };
 }
 
 /** Tea the colour of blend p (its ratio of leaves to water). */
-export const teaMaterial = (pair: KerinciPair) => new THREE.MeshStandardMaterial({ color: teaNumber(pair), roughness: 0.25, emissive: teaNumber(pair), emissiveIntensity: 0.1 });
+export const teaMaterial = (pair: KerinciPair) =>
+  new THREE.MeshStandardMaterial({
+    color: teaNumber(pair),
+    roughness: 0.25,
+    emissive: teaNumber(pair),
+    emissiveIntensity: 0.1,
+  });

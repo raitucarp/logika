@@ -25,7 +25,10 @@ const YAW = Math.atan2(5.2, 5.8);
 const UP = new THREE.Vector3(0, 1, 0);
 
 /** A point given in the diorama's own units, turned and scaled into the stage. */
-const at = (x: number, z: number, lift = 0) => new THREE.Vector3(x * OTHER_DIORAMA_SCALE, lift * OTHER_DIORAMA_SCALE, z * OTHER_DIORAMA_SCALE).applyAxisAngle(UP, YAW).setY(GROUND + lift * OTHER_DIORAMA_SCALE);
+const at = (x: number, z: number, lift = 0) =>
+  new THREE.Vector3(x * OTHER_DIORAMA_SCALE, lift * OTHER_DIORAMA_SCALE, z * OTHER_DIORAMA_SCALE)
+    .applyAxisAngle(UP, YAW)
+    .setY(GROUND + lift * OTHER_DIORAMA_SCALE);
 const own = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 /** Where the field lies, and where the warehouse rack stands (by the corner pan ⟨0, 0⟩, front left). */
@@ -37,7 +40,9 @@ function buildCoast(root: THREE.Group, materials: SaltMaterials) {
   const { earth, sea, salt } = materials;
   const coast = new THREE.Group();
   coast.add(place(new THREE.CylinderGeometry(COAST_RADIUS, COAST_RADIUS, 0.2, 64), earth, 0, -0.1, 0));
-  coast.add(place(new THREE.BoxGeometry(COAST_RADIUS * 0.78, 0.04, COAST_RADIUS * 0.22), sea, 0, 0.02, -COAST_RADIUS * 0.8));
+  coast.add(
+    place(new THREE.BoxGeometry(COAST_RADIUS * 0.78, 0.04, COAST_RADIUS * 0.22), sea, 0, 0.02, -COAST_RADIUS * 0.8)
+  );
   coast.add(place(new THREE.BoxGeometry(COAST_RADIUS * 0.9, 0.05, 0.06), salt, 0, 0.02, -COAST_RADIUS * 0.67));
   coast.scale.setScalar(OTHER_DIORAMA_SCALE);
   coast.position.y = GROUND;

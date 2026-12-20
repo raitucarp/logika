@@ -12,9 +12,10 @@ export function seatedGuest(materials: BegibungMaterials, index: number, isGhost
   legs.scale.set(1, 0.38, 0.8);
   group.add(legs, place(new THREE.CapsuleGeometry(0.075, 0.16, 4, 10), isGhost ? ghost : clothCoral, 0, 0.24, -0.03));
   group.add(place(new THREE.SphereGeometry(0.066, 14, 10), isGhost ? ghost : skin, 0, 0.44, -0.02));
-  const hat = index % 2 === 0
-    ? place(new THREE.CylinderGeometry(0.062, 0.072, 0.045, 14), cloth, 0, 0.5, -0.02)
-    : place(new THREE.SphereGeometry(0.078, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), cloth, 0, 0.44, -0.03);
+  const hat =
+    index % 2 === 0
+      ? place(new THREE.CylinderGeometry(0.062, 0.072, 0.045, 14), cloth, 0, 0.5, -0.02)
+      : place(new THREE.SphereGeometry(0.078, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), cloth, 0, 0.44, -0.03);
   group.add(hat);
   return group;
 }

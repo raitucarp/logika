@@ -32,7 +32,9 @@ export const otherChain = {
   pair: cva("grid grid-cols-1 gap-3 sm:grid-cols-2"),
   /** The 3 × 3 board of lamps: f, g, g ∘ f against injective, surjective, bijective. */
   board: cva("grid grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))] gap-1.5 text-xs"),
-  boardHead: cva("flex items-center justify-center px-1 py-1 text-center text-xs font-semibold uppercase tracking-wider text-ink-muted"),
+  boardHead: cva(
+    "flex items-center justify-center px-1 py-1 text-center text-xs font-semibold uppercase tracking-wider text-ink-muted"
+  ),
   boardRow: cva("flex items-center rounded-lg px-2 py-1.5 text-sm font-semibold text-ink", {
     variants: { main: { true: "bg-gold/20", false: "bg-elevated" } },
     defaultVariants: { main: false },

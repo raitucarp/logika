@@ -39,9 +39,30 @@ export function buildJalurSeatsDiorama(root: THREE.Group, surface: SharedSurface
   buildKuantan(root, materials, GROUND);
 
   registerPart(1, labelFor(1), makeJalurHull(materials), BOAT.clone(), lift(BOAT, -0.6, 0.9, -0.5), 1.1);
-  registerPart(2, labelFor(2), anchored(makeJalurThwarts(materials), 8), onSeat(8), lift(onSeat(8), 0.3, 0.8, 0.9), 0.6);
-  registerPart(3, labelFor(3), makeClanRowers(materials, clanSeatsOf(0), 3), onSeat(3), lift(onSeat(3), -0.4, 1.0, 0.6), 0.4);
-  registerPart(4, labelFor(4), makeClanRowers(materials, clanSeatsOf(1), 10), onSeat(10), lift(onSeat(10), 0.3, 1.1, 0.7), 0.4);
+  registerPart(
+    2,
+    labelFor(2),
+    anchored(makeJalurThwarts(materials), 8),
+    onSeat(8),
+    lift(onSeat(8), 0.3, 0.8, 0.9),
+    0.6
+  );
+  registerPart(
+    3,
+    labelFor(3),
+    makeClanRowers(materials, clanSeatsOf(0), 3),
+    onSeat(3),
+    lift(onSeat(3), -0.4, 1.0, 0.6),
+    0.4
+  );
+  registerPart(
+    4,
+    labelFor(4),
+    makeClanRowers(materials, clanSeatsOf(1), 10),
+    onSeat(10),
+    lift(onSeat(10), 0.3, 1.1, 0.7),
+    0.4
+  );
   const rest = concat(clanSeatsOf(2), clanSeatsOf(3), clanSeatsOf(4));
   registerPart(5, labelFor(5), makeClanRowers(materials, rest, 12), onSeat(12), lift(onSeat(12), 0.6, 1.0, -0.6), 0.4);
   registerPart(6, labelFor(6), makeTwoThreePosts(materials), POSTS_AT.clone(), lift(POSTS_AT, 0, 0.9, 0.6), 0.6);

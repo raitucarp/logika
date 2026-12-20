@@ -51,7 +51,12 @@ function plaqueBand(sets: number[][], textScale: number, room: number, top: numb
   return { height, spots, low };
 }
 
-const boxOf = (xValues: number[], top: number, low: number): ScreenBox => ({ screenX0: min(xValues) ?? -4, screenX1: max(xValues) ?? 4, screenY0: low, screenY1: top });
+const boxOf = (xValues: number[], top: number, low: number): ScreenBox => ({
+  screenX0: min(xValues) ?? -4,
+  screenX1: max(xValues) ?? 4,
+  screenY0: low,
+  screenY1: top,
+});
 
 export function floorPlan(dimensions: Dimensions, textScale: number, isTall: boolean) {
   const { panel, sign } = dimensions;
@@ -106,7 +111,18 @@ export function rulerPlan(dimensions: Dimensions, textScale: number, isCurrently
   const ends = rulerLength / 2 + 0.55;
   const xValues = [-ends - 0.3, ends + 0.3, -room / 2, room / 2];
   const top = rowScreenY(1) + markHeight / 2 + 0.1;
-  return { zone: "ruler" as const, textScale, isTall: isCurrentlyTall, rulerLength, rowY: (markRow: number) => rowScreenY(markRow) / screenY, gold, ends, plaqueHeight: band.height, plaqueSpots: band.spots, box: boxOf(xValues, top, band.low) };
+  return {
+    zone: "ruler" as const,
+    textScale,
+    isTall: isCurrentlyTall,
+    rulerLength,
+    rowY: (markRow: number) => rowScreenY(markRow) / screenY,
+    gold,
+    ends,
+    plaqueHeight: band.height,
+    plaqueSpots: band.spots,
+    box: boxOf(xValues, top, band.low),
+  };
 }
 
 export type FloorPlan = ReturnType<typeof floorPlan>;

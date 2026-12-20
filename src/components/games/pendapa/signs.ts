@@ -26,7 +26,14 @@ export const restyle = (root: THREE.Object3D, ui: number) => {
   return root.traverse(resizeTextSprite);
 };
 
-export const signSprite = (text: string, { ink }: GamePalette, background: string, foreground: string, base: number, ui = 1) => {
+export const signSprite = (
+  text: string,
+  { ink }: GamePalette,
+  background: string,
+  foreground: string,
+  base: number,
+  ui = 1
+) => {
   const sprite = sized(makeTextSprite(text, { color: foreground, background, border: ink, size: base * ui }), base);
   sprite.material.depthTest = false;
   sprite.renderOrder = 7;

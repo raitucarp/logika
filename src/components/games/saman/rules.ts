@@ -29,7 +29,10 @@ export const meets = (contract: Contract, formation: Formation) => {
 };
 
 /** Which witnesses the contract cares about (an injective formation may leave mats empty). */
-export const caresAbout = (contract: Contract) => ({ isEmptyCase: contract !== "injektif", isShared: contract !== "surjektif" });
+export const caresAbout = (contract: Contract) => ({
+  isEmptyCase: contract !== "injektif",
+  isShared: contract !== "surjektif",
+});
 
 export interface Moves {
   readonly kind: RoundKind;
@@ -101,7 +104,8 @@ export function fewestMoves(moves: Moves, formation: Formation): number {
 }
 
 /** A mat that proves a flaw: empty (not surjective) or shared (not injective). */
-export const isWitness = (formation: Formation, rug: string) => includes(emptyRugs(formation), rug) || includes(sharedRugs(formation), rug);
+export const isWitness = (formation: Formation, rug: string) =>
+  includes(emptyRugs(formation), rug) || includes(sharedRugs(formation), rug);
 
 /** Flaws of a chant's formation that the marks have not yet shown. */
 export function unshown(formation: Formation, marks: string[]) {

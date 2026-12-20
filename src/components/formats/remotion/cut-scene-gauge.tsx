@@ -7,9 +7,37 @@ import { CUT_VIEW, HUE, PostSvg, postY, type PostSpecification } from "./cut-sce
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 
 const ROOT2 = Math.SQRT2;
-const MAIN: Omit<PostSpecification, "level"> = { x: 210, yLow: 296, yHigh: 56, low: 0, high: 2, denominator: 4, every: 2 };
-const NEAR: Omit<PostSpecification, "level"> = { x: 640, yLow: 286, yHigh: 76, low: 1.38, high: 1.44, denominator: 100, every: 1, isUnreduced: true, side: 1 };
-const NEARER: Omit<PostSpecification, "level"> = { x: 640, yLow: 286, yHigh: 76, low: 1.41, high: 1.418, denominator: 1000, every: 2, isUnreduced: true, side: 1 };
+const MAIN: Omit<PostSpecification, "level"> = {
+  x: 210,
+  yLow: 296,
+  yHigh: 56,
+  low: 0,
+  high: 2,
+  denominator: 4,
+  every: 2,
+};
+const NEAR: Omit<PostSpecification, "level"> = {
+  x: 640,
+  yLow: 286,
+  yHigh: 76,
+  low: 1.38,
+  high: 1.44,
+  denominator: 100,
+  every: 1,
+  isUnreduced: true,
+  side: 1,
+};
+const NEARER: Omit<PostSpecification, "level"> = {
+  x: 640,
+  yLow: 286,
+  yHigh: 76,
+  low: 1.41,
+  high: 1.418,
+  denominator: 1000,
+  every: 2,
+  isUnreduced: true,
+  side: 1,
+};
 
 const LENS_RIM = { cx: 640, cy: 181, r: 128, fill: "none", stroke: HUE.gold, strokeWidth: 3 } as const;
 

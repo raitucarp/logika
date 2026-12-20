@@ -72,17 +72,24 @@ export const verified = (specification: Specification, { used }: Core) => {
 };
 
 export const canForget = (specification: Specification, core: Core) =>
-  !core.isPlain && (specification.forget === "open" || (specification.forget === "verify" && verified(specification, core)));
+  !core.isPlain &&
+  (specification.forget === "open" || (specification.forget === "verify" && verified(specification, core)));
 
 /** Forget the builds: both rafts keep only their numbers (plainest records). */
 export const forget = (specification: Specification, core: Core): Core => {
   const { ilir, ulu } = specification;
   const value = valueNow(specification, core);
-  return { ...core, isPlain: true, isTranslated: false, representatives: { ilir: canonical(ilir.build, value), ulu: canonical(ulu.build, value) } };
+  return {
+    ...core,
+    isPlain: true,
+    isTranslated: false,
+    representatives: { ilir: canonical(ilir.build, value), ulu: canonical(ulu.build, value) },
+  };
 };
 
 /** The value a stop asks for ("best": the highest mark below the level's real). */
-export const stopValue = ({ square }: Specification, stop: Stop): Rational => (stop.kind === "best" ? bestMark(square ?? 2, stop.exponent) : stop.value);
+export const stopValue = ({ square }: Specification, stop: Stop): Rational =>
+  stop.kind === "best" ? bestMark(square ?? 2, stop.exponent) : stop.value;
 
 /** Is the stop reached at value v? ("best" stops are only reached by a claim.) */
 export const stopMet = (specification: Specification, stop: Stop, rational: Rational) => {
@@ -99,10 +106,13 @@ export const stopMet = (specification: Specification, stop: Stop, rational: Rati
 
 /** Index of the first stop not yet met, starting at `from`. */
 export const advance = (specification: Specification, from: number, rational: Rational): number =>
-  from < specification.stops.length && stopMet(specification, specification.stops[from], rational) ? advance(specification, from + 1, rational) : from;
+  from < specification.stops.length && stopMet(specification, specification.stops[from], rational)
+    ? advance(specification, from + 1, rational)
+    : from;
 
 /** Does a claim at value v finish the "best" stop? */
-export const claimRight = (specification: Specification, stop: Stop, rational: Rational) => stop.kind === "best" && qeq(rational, stopValue(specification, stop));
+export const claimRight = (specification: Specification, stop: Stop, rational: Rational) =>
+  stop.kind === "best" && qeq(rational, stopValue(specification, stop));
 
 interface BlemishOfInput {
   readonly faults: number;

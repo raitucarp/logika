@@ -80,7 +80,18 @@ export interface EquinumerosityTraysConfiguration {
   /** Plain captions of the three trays drawn above their columns, e.g. "A · tamu". */
   captions: { firstSet: string; secondSet: string; thirdSet: string };
   /** KaTeX names of the trays and maps, e.g. `A`, `f`, `f^{-1}`, `g \\circ f`, `\\mathrm{Id}_A`; `e` / `fe` name an enumeration of A and its push to B. */
-  tex: { firstSet: string; secondSet: string; thirdSet: string; firstFunction: string; firstInverse: string; secondFunction: string; composite: string; id: string; enumeration: string; pushedEnumeration: string };
+  tex: {
+    firstSet: string;
+    secondSet: string;
+    thirdSet: string;
+    firstFunction: string;
+    firstInverse: string;
+    secondFunction: string;
+    composite: string;
+    id: string;
+    enumeration: string;
+    pushedEnumeration: string;
+  };
   /** Slot `{{a}}`: label of the plate picker of a diner. */
   pickerLabel: string;
   flipLabel: string;

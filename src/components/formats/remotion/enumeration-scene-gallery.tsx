@@ -97,7 +97,17 @@ function DoorCells({ doors, x, cell, from, stateOf, y, doorHeight }: DoorCellsPr
 }
 
 /** A stretch of the longhouse gallery: one bilik door per number, its turn badge above, its number below. */
-export function GallerySvg({ x, y, cell, from, to, stateOf, title, hasStair = false, hasMist = true }: GallerySvgProps) {
+export function GallerySvg({
+  x,
+  y,
+  cell,
+  from,
+  to,
+  stateOf,
+  title,
+  hasStair = false,
+  hasMist = true,
+}: GallerySvgProps) {
   const doors = range(from, to + 1);
   const galleryWidth = doors.length * cell;
 
@@ -110,7 +120,12 @@ export function GallerySvg({ x, y, cell, from, to, stateOf, title, hasStair = fa
   ) : null;
   const leftFade = { x: x - 16, y: y - doorHeight - 30, width: cell * 1.2, height: doorHeight + 60 };
   const leftMist = hasMist ? <rect {...leftFade} {...GALLERY_SVG.leftFade} /> : null;
-  const rightFade = { x: x + galleryWidth + 16 - cell * 1.2, y: y - doorHeight - 30, width: cell * 1.2, height: doorHeight + 60 };
+  const rightFade = {
+    x: x + galleryWidth + 16 - cell * 1.2,
+    y: y - doorHeight - 30,
+    width: cell * 1.2,
+    height: doorHeight + 60,
+  };
   const rightMist = hasMist ? <rect {...rightFade} {...GALLERY_SVG.rightFade} /> : null;
 
   const railsPath = `M${doorX(x, cell, from, 0) - 8} ${y + 6} l-10 34 M${doorX(x, cell, from, 0) + 8} ${y + 6} l10 34 M${doorX(x, cell, from, 0) - 12} ${y + 18} h24 M${doorX(x, cell, from, 0) - 15} ${y + 30} h30`;

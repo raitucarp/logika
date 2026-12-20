@@ -11,7 +11,9 @@ const FOOT_PIXELS = 52;
 
 /** Free bands (CSS px) at the top and bottom of a canvas. */
 export const bandsFor = (width: number, height: number) =>
-  width / height < PORTRAIT_ASPECT ? { top: width < NARROW ? 108 : 84, bottom: FOOT_PIXELS } : { top: Math.round(0.16 * height), bottom: FOOT_PIXELS };
+  width / height < PORTRAIT_ASPECT
+    ? { top: width < NARROW ? 108 : 84, bottom: FOOT_PIXELS }
+    : { top: Math.round(0.16 * height), bottom: FOOT_PIXELS };
 
 export interface ScreenBox {
   readonly screenX0: number;
@@ -21,12 +23,17 @@ export interface ScreenBox {
 }
 
 /** World vector that moves a point `dx` right and `dy` up on screen (without moving it in depth). */
-export const screenOffset = (deltaX: number, deltaY: number) => new THREE.Vector3(deltaX / SQUARE_ROOT_OF_TWO, (deltaY * SQUARE_ROOT_OF_SIX) / 2, -deltaX / SQUARE_ROOT_OF_TWO);
+export const screenOffset = (deltaX: number, deltaY: number) =>
+  new THREE.Vector3(deltaX / SQUARE_ROOT_OF_TWO, (deltaY * SQUARE_ROOT_OF_SIX) / 2, -deltaX / SQUARE_ROOT_OF_TWO);
 
 /** Ground point (y = 0) shown at a screen offset. */
-export const groundAt = (screenX: number, screenY: number): TileCoordinate => ({ x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2, z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2 });
+export const groundAt = (screenX: number, screenY: number): TileCoordinate => ({
+  x: (SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+  z: (-SQUARE_ROOT_OF_TWO * screenX - SQUARE_ROOT_OF_SIX * screenY) / 2,
+});
 
-const shown = (node: THREE.Object3D): THREE.Object3D[] => (node.visible ? [node, ...flatMap(node.children, shown)] : []);
+const shown = (node: THREE.Object3D): THREE.Object3D[] =>
+  node.visible ? [node, ...flatMap(node.children, shown)] : [];
 
 const updateWorldMatrixForScreenBox = (root: THREE.Object3D) => root.updateWorldMatrix(true, true);
 
@@ -58,7 +65,10 @@ export function viewFor(box: ScreenBox, width: number, height: number) {
   const { screenX1, screenX0, screenY1, screenY0 } = box;
   const { top, bottom } = bandsFor(width, height);
   const aspect = width / height;
-  const ppu = Math.min(width / (screenX1 - screenX0 + 2 * MARGIN), (height - top - bottom) / (screenY1 - screenY0 + 2 * MARGIN));
+  const ppu = Math.min(
+    width / (screenX1 - screenX0 + 2 * MARGIN),
+    (height - top - bottom) / (screenY1 - screenY0 + 2 * MARGIN)
+  );
   const halfHeight = height / (2 * ppu);
   const mid = { screenX: (screenX0 + screenX1) / 2, screenY: (screenY0 + screenY1) / 2 + (top - bottom) / (2 * ppu) };
   const widen = aspect < PORTRAIT_ASPECT ? WIDEN / aspect : 1;

@@ -26,7 +26,14 @@ const ROPES = {
   repeatedKnot: { cy: 32, r: 2.6, stroke: INK.primary, strokeWidth: "1" },
   rawNumber: { y: 41, textAnchor: "middle", fontSize: "5.5", stroke: NO_OUTLINE },
   cleanKnot: { cy: 60, r: 2.4, fill: INK.secondary, stroke: NO_OUTLINE },
-  cleanNumber: { y: 71, textAnchor: "middle", fontSize: "5.5", fill: INK.secondary, stroke: NO_OUTLINE, fontWeight: "bold" },
+  cleanNumber: {
+    y: 71,
+    textAnchor: "middle",
+    fontSize: "5.5",
+    fill: INK.secondary,
+    stroke: NO_OUTLINE,
+    fontWeight: "bold",
+  },
   posts: { d: "M12 76 V12 M108 76 V12 M8 12 H112", stroke: INK.soft, strokeWidth: "2" },
   ropes: { d: "M12 30 H108 M12 60 H108", stroke: INK.soft, strokeWidth: "0.8" },
 } as const;

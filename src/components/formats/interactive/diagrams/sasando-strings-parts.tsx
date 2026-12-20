@@ -36,7 +36,7 @@ export const LAST = bisect(
     leastUpperBoundTag: "",
     note: "",
   },
-  4,
+  4
 )[4];
 
 const LABEL_TEXT = { textAnchor: "middle", fontWeight: "bold", stroke: NO_OUTLINE } as const;

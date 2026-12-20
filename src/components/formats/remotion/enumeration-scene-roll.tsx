@@ -34,9 +34,13 @@ const ROLL_SCENE = {
 export function RollScene({ frame, labels }: ActionProps) {
   const turn = min([TO + 1, floor((frame - START) / STEP)]) ?? 0;
   const positionInteger = (door: number): DoorState =>
-    door >= 1 && shown(frame, door) > 0 ? { kind: "lit", badge: fill(labels.turnBadge, door), progress: shown(frame, door) } : { kind: "dark" };
+    door >= 1 && shown(frame, door) > 0
+      ? { kind: "lit", badge: fill(labels.turnBadge, door), progress: shown(frame, door) }
+      : { kind: "dark" };
   const nat = (door: number): DoorState =>
-    door >= 0 && shown(frame, door + 1) > 0 ? { kind: "lit", badge: fill(labels.turnBadge, door + 1), progress: shown(frame, door + 1) } : { kind: "dark" };
+    door >= 0 && shown(frame, door + 1) > 0
+      ? { kind: "lit", badge: fill(labels.turnBadge, door + 1), progress: shown(frame, door + 1) }
+      : { kind: "dark" };
   const runnerAt = (offset: number) => doorX(X, CELL, FROM, Math.max(FROM, Math.min(TO, turn - offset)));
   const positiveStandX = runnerAt(0) + 18;
   const positiveRunner = turn >= 1 ? <RunnerSvg x={positiveStandX} y={ROWS[0]} /> : null;
@@ -46,7 +50,15 @@ export function RollScene({ frame, labels }: ActionProps) {
   return (
     <svg viewBox={ENUMERATION_VIEW} style={FULL_SIZE}>
       <MistDefinitions />
-      <GallerySvg x={X} y={ROWS[0]} cell={CELL} from={FROM} to={TO} stateOf={positionInteger} title={labels.rowPosInt} />
+      <GallerySvg
+        x={X}
+        y={ROWS[0]}
+        cell={CELL}
+        from={FROM}
+        to={TO}
+        stateOf={positionInteger}
+        title={labels.rowPosInt}
+      />
       <GallerySvg {...ROLL_SCENE.naturalGallery} stateOf={nat} title={labels.rowNat} />
       {positiveRunner}
       {naturalRunner}

@@ -1,6 +1,18 @@
 import { match } from "ts-pattern";
 import type { CutValue } from "@/data/schema/cuts-lab";
-import { ZERO, add, approximate, otherCompare, fraction, fractionText, multiply, negative, sign, sub, type Fraction } from "./cut-fraction";
+import {
+  ZERO,
+  add,
+  approximate,
+  otherCompare,
+  fraction,
+  fractionText,
+  multiply,
+  negative,
+  sign,
+  sub,
+  type Fraction,
+} from "./cut-fraction";
 import { constant } from "lodash-es";
 
 /**
@@ -23,7 +35,8 @@ export const fromValue = ({ rational, surd }: CutValue): Real => ({
   radicand: surd?.radicand ?? 1,
 });
 
-export const approximateReal = ({ rationalPart, surdCoefficient, radicand }: Real) => approximate(rationalPart) + approximate(surdCoefficient) * Math.sqrt(radicand);
+export const approximateReal = ({ rationalPart, surdCoefficient, radicand }: Real) =>
+  approximate(rationalPart) + approximate(surdCoefficient) * Math.sqrt(radicand);
 
 /**
  * −1, 0 or 1 as the fraction q lies below, on or above the level x, decided exactly: with t = q − a,
@@ -41,13 +54,28 @@ export function compareFractionToReal(rational: Fraction, x: Real): number {
 /** The radical shared by x and y (1 when both are fractions). */
 const rootOf = (x: Real, { radicand }: Real) => (isRational(x) ? radicand : x.radicand);
 
-export const addReal = (x: Real, y: Real): Real => ({ rationalPart: add(x.rationalPart, y.rationalPart), surdCoefficient: add(x.surdCoefficient, y.surdCoefficient), radicand: rootOf(x, y) });
-export const negativeReal = ({ rationalPart, surdCoefficient, radicand }: Real): Real => ({ rationalPart: negative(rationalPart), surdCoefficient: negative(surdCoefficient), radicand });
+export const addReal = (x: Real, y: Real): Real => ({
+  rationalPart: add(x.rationalPart, y.rationalPart),
+  surdCoefficient: add(x.surdCoefficient, y.surdCoefficient),
+  radicand: rootOf(x, y),
+});
+export const negativeReal = ({ rationalPart, surdCoefficient, radicand }: Real): Real => ({
+  rationalPart: negative(rationalPart),
+  surdCoefficient: negative(surdCoefficient),
+  radicand,
+});
 /** (a + b√n)(c + d√n) = (ac + bdn) + (ad + bc)√n. */
 export const multiplyReal = (x: Real, y: Real): Real => {
   const root = rootOf(x, y);
   const otherFraction = add(multiply(x.rationalPart, y.surdCoefficient), multiply(x.surdCoefficient, y.rationalPart));
-  return { rationalPart: add(multiply(x.rationalPart, y.rationalPart), multiply(multiply(x.surdCoefficient, y.surdCoefficient), fraction(root))), surdCoefficient: otherFraction, radicand: sign(otherFraction) === 0 ? 1 : root };
+  return {
+    rationalPart: add(
+      multiply(x.rationalPart, y.rationalPart),
+      multiply(multiply(x.surdCoefficient, y.surdCoefficient), fraction(root))
+    ),
+    surdCoefficient: otherFraction,
+    radicand: sign(otherFraction) === 0 ? 1 : root,
+  };
 };
 
 /** −1, 0 or 1 as x is below, equal to or above y (exact when one of them is a fraction or both share n). */

@@ -2,7 +2,15 @@ import * as THREE from "three";
 import { forEach, get, map, range } from "lodash-es";
 import type { PartRegistrar, SharedSurfacePack } from "./types";
 import { place } from "./sculpt-mirror-shelf";
-import { BASE_Y, FLOOR_Y, HALF_LENGTH, WALL_Z, anchored, createBetangMaterials, type BetangMaterials } from "./sculpt-betang-materials";
+import {
+  BASE_Y,
+  FLOOR_Y,
+  HALF_LENGTH,
+  WALL_Z,
+  anchored,
+  createBetangMaterials,
+  type BetangMaterials,
+} from "./sculpt-betang-materials";
 import { makeBetangFrame, makeBilikRow } from "./sculpt-betang-house";
 import { makeStairHead } from "./sculpt-betang-stair";
 import { LAMP_Y, RUN_Y, RUN_Z, makeHopTrail, makeTurnLamps } from "./sculpt-betang-path";
@@ -51,13 +59,27 @@ export function buildBetangRollDiorama(root: THREE.Group, surface: SharedSurface
   buildBank(root, materials);
 
   const frameAt = pointAt(0, FLOOR_Y, -0.1);
-  registerPart(1, labelFor(1), anchored(makeBetangFrame(materials), frameAt), frameAt, pointAt(0, FLOOR_Y + 1.6, -0.6), 1.2);
+  registerPart(
+    1,
+    labelFor(1),
+    anchored(makeBetangFrame(materials), frameAt),
+    frameAt,
+    pointAt(0, FLOOR_Y + 1.6, -0.6),
+    1.2
+  );
 
   const rowAt = pointAt(0, FLOOR_Y + 0.25, WALL_Z);
   registerPart(2, labelFor(2), anchored(makeBilikRow(materials), rowAt), rowAt, pointAt(0, FLOOR_Y + 1.2, 1.4), 0.9);
 
   const stairAt = pointAt(-0.2, FLOOR_Y - 0.25, 0.8);
-  registerPart(3, labelFor(3), anchored(makeStairHead(materials), stairAt), stairAt, pointAt(-1.4, FLOOR_Y + 0.6, 2.2), 0.5);
+  registerPart(
+    3,
+    labelFor(3),
+    anchored(makeStairHead(materials), stairAt),
+    stairAt,
+    pointAt(-1.4, FLOOR_Y + 0.6, 2.2),
+    0.5
+  );
 
   const hopAt = pointAt(0, RUN_Y + 0.2, RUN_Z);
   registerPart(4, labelFor(4), anchored(makeHopTrail(materials), hopAt), hopAt, pointAt(0.4, RUN_Y + 1.6, 1.0), 0.7);

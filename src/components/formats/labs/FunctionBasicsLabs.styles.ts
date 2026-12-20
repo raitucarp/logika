@@ -18,16 +18,19 @@ export const functionBasics = {
     defaultVariants: { ok: false },
   }),
   argumentList: cva("space-y-1.5"),
-  argumentItem: cva("flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-2 text-xs leading-relaxed sm:text-sm", {
-    variants: {
-      status: {
-        one: "border-line bg-canvas text-ink-soft",
-        none: "border-gold surface-tint-gold/10 text-ink",
-        many: "border-primary surface-tint-primary/10 text-ink",
+  argumentItem: cva(
+    "flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-2 text-xs leading-relaxed sm:text-sm",
+    {
+      variants: {
+        status: {
+          one: "border-line bg-canvas text-ink-soft",
+          none: "border-gold surface-tint-gold/10 text-ink",
+          many: "border-primary surface-tint-primary/10 text-ink",
+        },
       },
-    },
-    defaultVariants: { status: "one" },
-  }),
+      defaultVariants: { status: "one" },
+    }
+  ),
   argumentDot: cva("h-2.5 w-2.5 shrink-0 rounded-full", {
     variants: { status: { one: "bg-secondary", none: "bg-gold", many: "bg-primary" } },
     defaultVariants: { status: "one" },
@@ -62,12 +65,18 @@ export const functionBasics = {
     defaultVariants: { tone: "idle" },
   }),
   caseList: cva("space-y-1.5"),
-  caseRow: cva("flex flex-wrap items-center gap-x-3 gap-y-1 overflow-x-auto rounded-xl border px-3 py-2 text-xs sm:text-sm", {
-    variants: {
-      hit: { true: "border-secondary surface-tint-secondary/12 text-ink", false: "border-line bg-canvas text-ink-muted" },
-    },
-    defaultVariants: { hit: false },
-  }),
+  caseRow: cva(
+    "flex flex-wrap items-center gap-x-3 gap-y-1 overflow-x-auto rounded-xl border px-3 py-2 text-xs sm:text-sm",
+    {
+      variants: {
+        hit: {
+          true: "border-secondary surface-tint-secondary/12 text-ink",
+          false: "border-line bg-canvas text-ink-muted",
+        },
+      },
+      defaultVariants: { hit: false },
+    }
+  ),
   divider: cva("border-t border-line pt-5"),
   subTitle: cva("font-display text-lg font-bold text-ink"),
   smallNote: cva("text-xs leading-relaxed text-ink-soft"),

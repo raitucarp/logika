@@ -28,7 +28,8 @@ export const keyCell = (key: string): Cell => {
   const [index, innerIndex] = map(key.split(","), Number);
   return [index, innerIndex];
 };
-export const sameCell = (cell: Cell | null, otherCell: Cell | null) => !!cell && !!otherCell && cell[0] === otherCell[0] && cell[1] === otherCell[1];
+export const sameCell = (cell: Cell | null, otherCell: Cell | null) =>
+  !!cell && !!otherCell && cell[0] === otherCell[0] && cell[1] === otherCell[1];
 
 /** Every crossing of the loom A × A, row by row. */
 export const allCells = (memberCount: number): Cell[] => {

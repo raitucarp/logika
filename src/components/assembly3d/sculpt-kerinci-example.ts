@@ -25,17 +25,30 @@ export const NO_WATER: KerinciPair = { numerator: 3, denominator: 0 };
 export const WHOLE: number[] = [1, 2, 3];
 
 /** [a, b] + [c, d] = [ad + bc, bd] and [a, b] × [c, d] = [ac, bd]. */
-export const sumOf = ({ numerator, denominator }: KerinciPair, pair: KerinciPair): KerinciPair => ({ numerator: numerator * pair.denominator + denominator * pair.numerator, denominator: denominator * pair.denominator });
-export const productOf = ({ numerator, denominator }: KerinciPair, pair: KerinciPair): KerinciPair => ({ numerator: numerator * pair.numerator, denominator: denominator * pair.denominator });
+export const sumOf = ({ numerator, denominator }: KerinciPair, pair: KerinciPair): KerinciPair => ({
+  numerator: numerator * pair.denominator + denominator * pair.numerator,
+  denominator: denominator * pair.denominator,
+});
+export const productOf = ({ numerator, denominator }: KerinciPair, pair: KerinciPair): KerinciPair => ({
+  numerator: numerator * pair.numerator,
+  denominator: denominator * pair.denominator,
+});
 /** s − r = [cb − da, db]. */
-export const differenceOf = ({ numerator, denominator }: KerinciPair, pair: KerinciPair): KerinciPair => ({ numerator: numerator * pair.denominator - denominator * pair.numerator, denominator: denominator * pair.denominator });
+export const differenceOf = ({ numerator, denominator }: KerinciPair, pair: KerinciPair): KerinciPair => ({
+  numerator: numerator * pair.denominator - denominator * pair.numerator,
+  denominator: denominator * pair.denominator,
+});
 
 /** A number with a true minus sign, and a pair as it is painted on cards and tags. */
 export const writeNumber = (number: number) => (number < 0 ? `−${-number}` : String(number));
-export const writePair = ({ numerator, denominator }: KerinciPair) => `⟨${writeNumber(numerator)}, ${writeNumber(denominator)}⟩`;
-export const writeClass = ({ numerator, denominator }: KerinciPair) => `[${writeNumber(numerator)}, ${writeNumber(denominator)}]`;
+export const writePair = ({ numerator, denominator }: KerinciPair) =>
+  `⟨${writeNumber(numerator)}, ${writeNumber(denominator)}⟩`;
+export const writeClass = ({ numerator, denominator }: KerinciPair) =>
+  `[${writeNumber(numerator)}, ${writeNumber(denominator)}]`;
 /** A class by its simplest member: an integer as itself, any other as a fraction, e.g. 2 or 3/2. */
 export const writeValue = (pair: KerinciPair) => {
   const simplestPair = simplest(pair);
-  return simplestPair.denominator === 1 ? writeNumber(simplestPair.numerator) : `${writeNumber(simplestPair.numerator)}/${writeNumber(simplestPair.denominator)}`;
+  return simplestPair.denominator === 1
+    ? writeNumber(simplestPair.numerator)
+    : `${writeNumber(simplestPair.numerator)}/${writeNumber(simplestPair.denominator)}`;
 };

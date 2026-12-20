@@ -2,7 +2,17 @@ import * as THREE from "three";
 import { compact, flatMap, forEach, map } from "lodash-es";
 import { addAll } from "@/lib/three-add";
 import { makeScreenLabel } from "./zig-three-fit";
-import { FACE_WIDTH, POST_FOOT, POST_HEIGHT, POST_TOP, gaugeMaterials, makeCollar, makeNotch, makePost, type NotchParts } from "./cut-gauge-props";
+import {
+  FACE_WIDTH,
+  POST_FOOT,
+  POST_HEIGHT,
+  POST_TOP,
+  gaugeMaterials,
+  makeCollar,
+  makeNotch,
+  makePost,
+  type NotchParts,
+} from "./cut-gauge-props";
 import { HOUSE_FLOOR, addLake, makeHyacinth, makeKeramba, makeStiltHouse } from "./cut-gauge-lake";
 
 /** What the stage draws: one label per notch ("" for none), and the two tags each notch may wear. */

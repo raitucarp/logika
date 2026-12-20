@@ -29,4 +29,5 @@ export const SQUARE_ROOT_LADDER_TEXT: string[] = map(SQUARE_ROOT_LADDER, writeBi
 /** A natural number, and a slip as it is painted on boards and tags: [a, b]. */
 export const writeSlip = ({ minuend, subtrahend }: FieldSlip) => `[${minuend}, ${subtrahend}]`;
 /** The integer a slip stands for, with a true minus sign. */
-export const slipValue = ({ minuend, subtrahend }: FieldSlip) => (minuend - subtrahend < 0 ? `−${subtrahend - minuend}` : String(minuend - subtrahend));
+export const slipValue = ({ minuend, subtrahend }: FieldSlip) =>
+  minuend - subtrahend < 0 ? `−${subtrahend - minuend}` : String(minuend - subtrahend);

@@ -11,7 +11,12 @@ const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const CENTERED = { textAnchor: "middle" } as const;
 
 const SIEVE = {
-  funnel: { points: "150,120 710,120 560,185 300,185", fill: "rgba(235,193,99,0.12)", stroke: STAGE_INK.gold, strokeWidth: "2.5" },
+  funnel: {
+    points: "150,120 710,120 560,185 300,185",
+    fill: "rgba(235,193,99,0.12)",
+    stroke: STAGE_INK.gold,
+    strokeWidth: "2.5",
+  },
   title: { ...CENTERED, x: "430", y: "102", fill: STAGE_INK.gold, fontSize: "18", fontWeight: "bold" },
   ring: { r: "48", fill: "rgba(73,182,198,0.14)", stroke: STAGE_INK.teal, strokeWidth: "3", strokeDasharray: "6 4" },
   sum: { x: "72", y: "6", fill: "#5EEAD4", fontSize: "16", fontFamily: "monospace" },

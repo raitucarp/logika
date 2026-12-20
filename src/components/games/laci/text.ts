@@ -17,12 +17,19 @@ export function itemText(labels: Labels, id: string) {
   const { fractionText, pairText, tripleText, emptyString } = labels;
   const [first, second, third] = numbers(id);
   if (includes(id, "/")) return fill(fractionText, { p: first, q: second });
-  if (includes(id, ",")) return third === undefined ? fill(pairText, { n: first, m: second }) : fill(tripleText, { n: first, m: second, k: third });
+  if (includes(id, ","))
+    return third === undefined
+      ? fill(pairText, { n: first, m: second })
+      : fill(tripleText, { n: first, m: second, k: third });
   return bitsOf(id) === "" ? emptyString : id;
 }
 
 /** Where a string of length len starts, and its place (from 1) among strings of that length. */
-const binVariables = (bits: string) => ({ len: bits.length, before: 2 ** bits.length - 2, pos: (bits.length > 0 ? parseInt(bits, 2) : 0) + 1 });
+const binVariables = (bits: string) => ({
+  len: bits.length,
+  before: 2 ** bits.length - 2,
+  pos: (bits.length > 0 ? parseInt(bits, 2) : 0) + 1,
+});
 
 /** Why an item belongs in its drawer (the rule worked out for this item). */
 export function whyText(labels: Labels, scheme: Scheme, id: string, placed: Record<number, string[]>) {

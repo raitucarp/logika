@@ -30,7 +30,12 @@ interface WhenUtuhInput {
  * the two differences written with leaves ≥ 0 and water > 0. Never a division.
  */
 
-const corners = (pair: Pair, otherPair: Pair) => ({ a: factor(pair[0]), b: factor(pair[1]), c: factor(otherPair[0]), d: factor(otherPair[1]) });
+const corners = (pair: Pair, otherPair: Pair) => ({
+  a: factor(pair[0]),
+  b: factor(pair[1]),
+  c: factor(otherPair[0]),
+  d: factor(otherPair[1]),
+});
 
 /** The working that turns an order into one blend (empty for a plain blend). */
 function working(labels: Labels, order: Order) {
@@ -64,7 +69,12 @@ function differenceText(labels: Labels, pair: Pair, otherPair: Pair) {
   const { differenceFlip, difference } = labels;
   const currentPair = sub(pair, otherPair);
   const anotherPair = upright(currentPair);
-  const variables = { s: pairText(labels, pair), r: pairText(labels, otherPair), d: pairText(labels, currentPair), u: pairText(labels, anotherPair) };
+  const variables = {
+    s: pairText(labels, pair),
+    r: pairText(labels, otherPair),
+    d: pairText(labels, currentPair),
+    u: pairText(labels, anotherPair),
+  };
   return fill(currentPair[1] < 0 ? differenceFlip : difference, variables);
 }
 
@@ -74,7 +84,8 @@ function rangeCheck(labels: Labels, pair: Pair, otherPair: Pair, bush: Pair) {
   const lowDifference = differenceText(labels, bush, pair);
   const highDifference = differenceText(labels, otherPair, bush);
   if (!lessOrEqual(pair, bush)) return { isOk: false, text: fill(weakRange, { ...variables, d: lowDifference }) };
-  if (!lessOrEqual(bush, otherPair)) return { isOk: false, text: fill(strongRange, { ...variables, d: highDifference }) };
+  if (!lessOrEqual(bush, otherPair))
+    return { isOk: false, text: fill(strongRange, { ...variables, d: highDifference }) };
   return { isOk: true, text: fill(goodRange, { ...variables, d1: lowDifference, d2: highDifference }) };
 }
 
@@ -84,7 +95,12 @@ export function explain(labels: Labels, order: Order, bush: Pair): { isOk: boole
   if (order.kind === "antara") return rangeCheck(labels, order.low, order.high, bush);
   const target = targetOf(order) ?? bush;
   const isOk = same(bush, target);
-  const variables = { bush: pairText(labels, bush), target: pairText(labels, target), l: productText(labels, bush[0], target[1]), r: productText(labels, bush[1], target[0]) };
+  const variables = {
+    bush: pairText(labels, bush),
+    target: pairText(labels, target),
+    l: productText(labels, bush[0], target[1]),
+    r: productText(labels, bush[1], target[0]),
+  };
   const check = fill(isOk ? goodSame : wrongSame, variables);
   const naive = order.kind === "tambah" ? naiveSum(order.x, order.y) : null;
   const trap = !isOk && naive && same(bush, naive) ? ` ${fill(naiveTrap, { m: pairText(labels, naive) })}` : "";

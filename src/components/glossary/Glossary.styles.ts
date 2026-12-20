@@ -9,11 +9,16 @@ export const glossary = {
     "min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-muted sm:text-sm [&::-webkit-search-cancel-button]:hidden"
   ),
   searchIcon: cva("h-4 w-4 shrink-0 text-ink-muted"),
-  clear: cva("rounded-full p-1.5 text-ink-muted transition-colors hover:bg-black/5 hover:text-ink dark:hover:bg-white/10"),
+  clear: cva(
+    "rounded-full p-1.5 text-ink-muted transition-colors hover:bg-black/5 hover:text-ink dark:hover:bg-white/10"
+  ),
   kinds: cva("inline-flex items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-sm"),
   kind: cva("rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors", {
     variants: {
-      chosen: { true: "bg-secondary text-on-accent shadow-sm", false: "text-ink-soft hover:bg-black/5 dark:hover:bg-white/5" },
+      chosen: {
+        true: "bg-secondary text-on-accent shadow-sm",
+        false: "text-ink-soft hover:bg-black/5 dark:hover:bg-white/5",
+      },
     },
   }),
   count: cva("text-sm text-ink-muted"),
@@ -23,7 +28,9 @@ export const glossary = {
   group: cva("scroll-mt-24"),
   groupTitle: cva("mb-5 font-display text-2xl font-bold sm:text-3xl"),
   grid: cva("grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"),
-  empty: cva("rounded-3xl border border-dashed border-line-strong bg-canvas/60 px-6 py-12 text-center text-sm text-ink-soft"),
+  empty: cva(
+    "rounded-3xl border border-dashed border-line-strong bg-canvas/60 px-6 py-12 text-center text-sm text-ink-soft"
+  ),
 };
 
 /** One entry: the symbol on its own line, then its name, reading, meaning and topic. */

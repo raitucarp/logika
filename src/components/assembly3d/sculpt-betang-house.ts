@@ -1,7 +1,18 @@
 import * as THREE from "three";
 import { forEach, map, range } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
-import { BASE_Y, DOORS, FLOOR_Y, GAP, HALF_LENGTH, WALL_HEIGHT, WALL_Z, doorTexts, numberStrip, type BetangMaterials } from "./sculpt-betang-materials";
+import {
+  BASE_Y,
+  DOORS,
+  FLOOR_Y,
+  GAP,
+  HALF_LENGTH,
+  WALL_HEIGHT,
+  WALL_Z,
+  doorTexts,
+  numberStrip,
+  type BetangMaterials,
+} from "./sculpt-betang-materials";
 
 const RIDGE = { y: FLOOR_Y + WALL_HEIGHT + 0.4, z: -0.64 };
 const EAVE_FRONT = { y: FLOOR_Y + WALL_HEIGHT + 0.08, z: -0.3 };

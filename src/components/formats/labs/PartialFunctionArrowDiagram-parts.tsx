@@ -36,8 +36,22 @@ export const PARTIAL_FUNCTION_ARROW_STEPS = {
   drawing: { className: LAB_LOOKS.drawing, fill: "none" },
   domainOval: { cx: LEFT, rx: 34, stroke: INK, strokeWidth: "1.4" },
   codomainOval: { cx: RIGHT, rx: 34, stroke: INK, strokeWidth: "1.4" },
-  domainLabel: { x: LEFT, y: 22, textAnchor: "middle", fontSize: "15", fontStyle: "italic", fill: "var(--ink-primary)" },
-  codomainLabel: { x: RIGHT, y: 22, textAnchor: "middle", fontSize: "15", fontStyle: "italic", fill: "var(--ink-primary)" },
+  domainLabel: {
+    x: LEFT,
+    y: 22,
+    textAnchor: "middle",
+    fontSize: "15",
+    fontStyle: "italic",
+    fill: "var(--ink-primary)",
+  },
+  codomainLabel: {
+    x: RIGHT,
+    y: 22,
+    textAnchor: "middle",
+    fontSize: "15",
+    fontStyle: "italic",
+    fill: "var(--ink-primary)",
+  },
 } as const;
 
 interface ReplyNodeProps {
@@ -59,7 +73,13 @@ export function ReplyNode({ yAt, replies, replyIndex, litY, id }: ReplyNodeProps
   const replyLabelY = centerY + 4.5;
   return (
     <g>
-      <circle {...PARTIAL_FUNCTION_ARROW_STEPS.replyDisc} cy={centerY} fill={replyFill} stroke={replyStroke} strokeWidth={replyStrokeWidth} />
+      <circle
+        {...PARTIAL_FUNCTION_ARROW_STEPS.replyDisc}
+        cy={centerY}
+        fill={replyFill}
+        stroke={replyStroke}
+        strokeWidth={replyStrokeWidth}
+      />
       <text {...PARTIAL_FUNCTION_ARROW_STEPS.replyLabel} y={replyLabelY} fill={replyTextFill}>
         {id}
       </text>

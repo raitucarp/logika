@@ -1,7 +1,18 @@
 import * as THREE from "three";
 import { flatMap, forEach, map, range } from "lodash-es";
 import { makeLabelSprite } from "./three-label";
-import { BOARD_Y, CANNON_Z, FAR_Z, GAP, LAMP_GAP, addRiverbank, cannonMaterials, makeCannon, makeFigure, mesh } from "./red-bank-props";
+import {
+  BOARD_Y,
+  CANNON_Z,
+  FAR_Z,
+  GAP,
+  LAMP_GAP,
+  addRiverbank,
+  cannonMaterials,
+  makeCannon,
+  makeFigure,
+  mesh,
+} from "./red-bank-props";
 import type { Bit } from "./red-math";
 import { addAll } from "@/lib/three-add";
 import type { BankRig, CannonRig, LampRig } from "./red-bank-scene-types";

@@ -40,8 +40,16 @@ export function emitHud(context: Context) {
   const { state, labels, specification, world, emit } = context;
   const trays = filter(world.altars, { rule: "kuasa" });
   const items = [
-    { label: labels.hudMoves, value: `${state.moves} / ${specification.targetMoves}`, tone: state.moves <= specification.targetMoves ? ("good" as const) : ("warn" as const) },
-    { label: labels.hudTorches, value: `${state.torches} / ${specification.torches}`, tone: state.torches > 1 ? ("default" as const) : ("bad" as const) },
+    {
+      label: labels.hudMoves,
+      value: `${state.moves} / ${specification.targetMoves}`,
+      tone: state.moves <= specification.targetMoves ? ("good" as const) : ("warn" as const),
+    },
+    {
+      label: labels.hudTorches,
+      value: `${state.torches} / ${specification.torches}`,
+      tone: state.torches > 1 ? ("default" as const) : ("bad" as const),
+    },
     { label: labels.hudBag, value: bagText(labels, state.bag) },
   ];
   const trayItem = { label: labels.hudTrays, value: `${distinctTrays(map(trays, "items"))} / ${trays.length}` };

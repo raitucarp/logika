@@ -67,7 +67,7 @@ export const SIZE_TOPIC_MODULES: Record<string, TopicModule> = {
   "fungsi-pemasangan": { Labs: PairingLabsEntry, Composition: PairingComposition },
   "pemasangan-alternatif": { Labs: PairingAltLabsEntry, Composition: PairingAltComposition },
   "himpunan-tak-terbilang": { Labs: DiagonalLabsEntry, Composition: DiagonalComposition },
-  "reduksi": { Labs: ReductionLabsEntry, Composition: ReductionComposition },
+  reduksi: { Labs: ReductionLabsEntry, Composition: ReductionComposition },
   "teorema-cantor": { Labs: CantorLabsEntry, Composition: CantorComposition },
   "sama-banyak": { Labs: EquinumerosityLabsEntry, Composition: EquinumerosityComposition },
   "schroder-bernstein": { Labs: SchroderLabsEntry, Composition: SchroderComposition },

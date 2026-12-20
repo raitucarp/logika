@@ -1,6 +1,17 @@
 import { constant, find, map, reduce } from "lodash-es";
 import { match } from "ts-pattern";
-import { addRational, compareRational, multiplyRational, rationalToNumber, parseRational, makeRational, showRational, subtractRational, ZERO, type Rational } from "./fractions";
+import {
+  addRational,
+  compareRational,
+  multiplyRational,
+  rationalToNumber,
+  parseRational,
+  makeRational,
+  showRational,
+  subtractRational,
+  ZERO,
+  type Rational,
+} from "./fractions";
 
 /**
  * Heights a water line can stop at: a + b√n with fractions a, b (b ≥ 0 in
@@ -37,15 +48,21 @@ export function signOf(rational: Rational, otherRational: Rational, underRoot: n
 
 /** The radicand two heights share (a fraction takes the other's). */
 const radicand = (surd: Surd, { underRoot }: Surd) => (isRational(surd) ? underRoot : surd.underRoot);
-const mixed = (surd: Surd, otherSurd: Surd) => !isRational(surd) && !isRational(otherSurd) && surd.underRoot !== otherSurd.underRoot;
+const mixed = (surd: Surd, otherSurd: Surd) =>
+  !isRational(surd) && !isRational(otherSurd) && surd.underRoot !== otherSurd.underRoot;
 
-export const numberSurd = ({ rationalPart, rootFactor, underRoot }: Surd) => rationalToNumber(rationalPart) + rationalToNumber(rootFactor) * Math.sqrt(underRoot);
+export const numberSurd = ({ rationalPart, rootFactor, underRoot }: Surd) =>
+  rationalToNumber(rationalPart) + rationalToNumber(rootFactor) * Math.sqrt(underRoot);
 
 /** Compare two heights: −1, 0 or 1 (different radicands never meet in the levels; they fall back to decimals). */
 export function compareSurd(surd: Surd, otherSurd: Surd): number {
   const { rationalPart, rootFactor } = surd;
   if (mixed(surd, otherSurd)) return Math.sign(numberSurd(surd) - numberSurd(otherSurd));
-  return signOf(subtractRational(rationalPart, otherSurd.rationalPart), subtractRational(rootFactor, otherSurd.rootFactor), radicand(surd, otherSurd));
+  return signOf(
+    subtractRational(rationalPart, otherSurd.rationalPart),
+    subtractRational(rootFactor, otherSurd.rootFactor),
+    radicand(surd, otherSurd)
+  );
 }
 
 export const equalSurd = (surd: Surd, otherSurd: Surd) => compareSurd(surd, otherSurd) === 0;
@@ -57,7 +74,11 @@ export function addSurd(surd: Surd, otherSurd: Surd): Surd {
   const { rootFactor, rationalPart } = surd;
   if (mixed(surd, otherSurd)) throw new Error("limboto: heights with different radicands cannot be added here");
   const rational = addRational(rootFactor, otherSurd.rootFactor);
-  return { rationalPart: addRational(rationalPart, otherSurd.rationalPart), rootFactor: rational, underRoot: rational.numerator === 0 ? 1 : radicand(surd, otherSurd) };
+  return {
+    rationalPart: addRational(rationalPart, otherSurd.rationalPart),
+    rootFactor: rational,
+    underRoot: rational.numerator === 0 ? 1 : radicand(surd, otherSurd),
+  };
 }
 
 const keepHigherSurd = (surd: Surd | null, otherSurd: Surd) =>

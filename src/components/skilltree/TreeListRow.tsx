@@ -87,7 +87,10 @@ export function TreeListRow(props: RowProps) {
   const isOpen = selectedId === id;
   const isDimmed = Boolean(pathChapters && !pathChapters.has(id));
   const toggle = () => onSelect(isOpen ? null : id);
-  const rowClassName = statusCard({ status, className: treeListStyles.row({ dimmed: isDimmed, optional: isOptional }) });
+  const rowClassName = statusCard({
+    status,
+    className: treeListStyles.row({ dimmed: isDimmed, optional: isOptional }),
+  });
   return (
     <div className={ROOT_CLASS_NAME}>
       <button type={BUTTON_TYPE} aria-expanded={isOpen} onClick={toggle} className={rowClassName}>

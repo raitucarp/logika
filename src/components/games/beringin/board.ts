@@ -7,7 +7,15 @@ import { TEXT } from "./layout";
 import type { Plan } from "./look";
 import { dropObject, hitBox, label } from "./sprites";
 import { makeTwig, type TwigShape, type TwigView } from "./twigs";
-import { AddGhostBudInput, dropObjectForSetGhosts, ExtrasState, isSpriteChild, RemoveTwigHow, SOIL, waitBeforeWithering } from "./board-paths";
+import {
+  AddGhostBudInput,
+  dropObjectForSetGhosts,
+  ExtrasState,
+  isSpriteChild,
+  RemoveTwigHow,
+  SOIL,
+  waitBeforeWithering,
+} from "./board-paths";
 
 export function createBoard(palette: GamePalette, plan: Plan) {
   const { signAt, shown, nameY, tagY, ghostY } = plan;

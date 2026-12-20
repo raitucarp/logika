@@ -11,7 +11,8 @@ export type { EnumerationDeduplicateConfiguration, EnumerationDeduplicatePreset 
  * (n, n − 1, 2n, 2n − 1, n², the hop over the staircase, and each door twice); the last two are Bue Itak's
  * orders that are lists but not enumerations (odd doors first then even ones; counting down from "the last door").
  */
-export type EnumerationRuleId = "identity" | "shift" | "double" | "odd" | "square" | "hop" | "twice" | "oddsEvens" | "countdown";
+export type EnumerationRuleId =
+  "identity" | "shift" | "double" | "odd" | "square" | "hop" | "twice" | "oddsEvens" | "countdown";
 
 /** The set of families Tambi Ruhui wants called: ℤ⁺ (right wing), ℕ (her own door 0 and the right wing), ℤ (both wings), even doors, square doors. */
 export type EnumerationTargetId = "posInt" | "nat" | "int" | "even" | "square";

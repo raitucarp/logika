@@ -6,7 +6,13 @@ import { constant, countBy, every, fromPairs, groupBy, map, mapValues, max, min,
 import { match } from "ts-pattern";
 import { FORMAT_SEQUENCE, PATHWAY_GROUPS, type SectionNode } from "@/data/catalog";
 import { parseCompletionKey } from "@/lib/completion-key";
-import { CURRICULUM_NODES, NODE_BY_ID, PUBLISHED_SECTIONS, PUBLISHED_SECTION_BY_OPEN_LOGIC_ID, type PrerequisiteClause } from "./graph";
+import {
+  CURRICULUM_NODES,
+  NODE_BY_ID,
+  PUBLISHED_SECTIONS,
+  PUBLISHED_SECTION_BY_OPEN_LOGIC_ID,
+  type PrerequisiteClause,
+} from "./graph";
 import {
   MASTERED_LEVEL,
   TRACED_LEVEL,

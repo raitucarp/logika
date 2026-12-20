@@ -41,7 +41,11 @@ export function addLake(scene: THREE.Scene, root: THREE.Group, materials: GaugeM
 
 /** A gable roof: a triangular prism `w` wide and `d` deep with its ridge `h` above the eaves. */
 function gable(width: number, depth: number, height: number, material: THREE.Material) {
-  const shape = new THREE.Shape([new THREE.Vector2(-width / 2, 0), new THREE.Vector2(width / 2, 0), new THREE.Vector2(0, height)]);
+  const shape = new THREE.Shape([
+    new THREE.Vector2(-width / 2, 0),
+    new THREE.Vector2(width / 2, 0),
+    new THREE.Vector2(0, height),
+  ]);
   const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
   geometry.translate(0, 0, -depth / 2);
   return new THREE.Mesh(geometry, material);

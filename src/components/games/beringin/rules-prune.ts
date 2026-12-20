@@ -1,4 +1,18 @@
-import { countBy, difference, every, filter, find, flatMap, fromPairs, includes, map, maxBy, reject, some, uniq } from "lodash-es";
+import {
+  countBy,
+  difference,
+  every,
+  filter,
+  find,
+  flatMap,
+  fromPairs,
+  includes,
+  map,
+  maxBy,
+  reject,
+  some,
+  uniq,
+} from "lodash-es";
 import { match } from "ts-pattern";
 import type { KnotSpecification } from "./types";
 

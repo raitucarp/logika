@@ -10,7 +10,12 @@ interface AddCornerInput {
 }
 /** Top of the low table the ledger board lies on, above the floor. */
 export const TABLE_TOP = 0.3;
-const BOARD = { x0: PEG_ORIGIN_X - 0.5, x1: pegX(BOARD_SIZE - 1) + 0.28, z0: pegZ(BOARD_SIZE - 1) - 0.28, z1: PEG_ORIGIN_Z + 0.5 };
+const BOARD = {
+  x0: PEG_ORIGIN_X - 0.5,
+  x1: pegX(BOARD_SIZE - 1) + 0.28,
+  z0: pegZ(BOARD_SIZE - 1) - 0.28,
+  z1: PEG_ORIGIN_Z + 0.5,
+};
 /** The steel columns stand just outside the table, so the hall frames the board and not the whole floor. */
 const COLUMNS = { x0: BOARD.x0 - 0.2, x1: BOARD.x1 + 0.2, z0: BOARD.z0 - 0.2, z1: BOARD.z1 + 0.2 };
 /** Plates stand on the board's edge with their lower rim just above its top. */

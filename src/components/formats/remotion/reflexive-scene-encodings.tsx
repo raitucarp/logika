@@ -2,7 +2,18 @@
 
 import React from "react";
 import { interpolate } from "remotion";
-import { Chip, CLAMP, CORAL, CREAM, GOLD, Label, Stamp, STAGE, TEAL, type ReflexiveSceneProps } from "./reflexive-scene-parts";
+import {
+  Chip,
+  CLAMP,
+  CORAL,
+  CREAM,
+  GOLD,
+  Label,
+  Stamp,
+  STAGE,
+  TEAL,
+  type ReflexiveSceneProps,
+} from "./reflexive-scene-parts";
 
 const PAIR_BOX = {
   pairFrame: { x: "0", y: "0", width: "240", height: "118", rx: "22", fill: "rgba(15,23,42,0.6)", strokeWidth: "3" },

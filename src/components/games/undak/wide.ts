@@ -55,7 +55,8 @@ export function wideAt(measures: Measures, room: Room, textSize: number, avail: 
   const elderWidth = Math.max(0.75, measures.elder * textSize);
   const gongWidth = Math.max(1.05, measures.gong * textSize);
   const lontarPick = pickWidth(measures.lontar, textSize, lontarTitle, height - block);
-  const basketPick = measures.basket.length > 0 ? pickWidth(measures.basket, textSize, basketTitle, height - block) : null;
+  const basketPick =
+    measures.basket.length > 0 ? pickWidth(measures.basket, textSize, basketTitle, height - block) : null;
   const leftWidth = Math.max(lontarPick.width, elderWidth);
   const left = column(textSize, punden.x0 - GAP - leftWidth, punden.top, lontarPick, elderWidth);
   const right = column(textSize, punden.x1 + GAP, punden.top, basketPick, gongWidth);
@@ -66,7 +67,14 @@ export function wideAt(measures: Measures, room: Room, textSize: number, avail: 
     screenY0: min([punden.bottom, left.bottom, right.bottom]) ?? punden.bottom,
     screenY1: punden.top,
   };
-  const depths = [lontar.z, left.fixture.z, right.fixture.z, ...(right.board ? [right.board.z] : []), punden.backZ, punden.grid.yardZ + punden.rows * punden.grid.rowZ];
+  const depths = [
+    lontar.z,
+    left.fixture.z,
+    right.fixture.z,
+    ...(right.board ? [right.board.z] : []),
+    punden.backZ,
+    punden.grid.yardZ + punden.rows * punden.grid.rowZ,
+  ];
   return {
     size: textSize,
     pitch: pitchOf(textSize),

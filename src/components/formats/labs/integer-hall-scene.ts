@@ -4,7 +4,23 @@ import { match } from "ts-pattern";
 import { addAll } from "@/lib/three-add";
 import { fill } from "./inverse-math-text";
 import { signed } from "./integer-math";
-import { BOX_CAP, RACK_Z, SLIP_AT, STACK_X, SUMI_Z, TABLE, WAHYU_AT, balances, boxTagAt, boxX, crateAt, flightCurve, hallPoints, stackTagY, sumiX } from "./integer-hall-layout";
+import {
+  BOX_CAP,
+  RACK_Z,
+  SLIP_AT,
+  STACK_X,
+  SUMI_Z,
+  TABLE,
+  WAHYU_AT,
+  balances,
+  boxTagAt,
+  boxX,
+  crateAt,
+  flightCurve,
+  hallPoints,
+  stackTagY,
+  sumiX,
+} from "./integer-hall-layout";
 import { makeCardPool, makeCrate, makeRack, makeSlipCard, makeTable } from "./integer-hall-props";
 import { TAG_BACKGROUND } from "./integer-hall-mesh";
 import { makeBox } from "./integer-hall-box";

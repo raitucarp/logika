@@ -17,7 +17,8 @@ export const listOf = ({ listJoin, none }: Labels, items: string[]) => (items.le
 export const startValue = ({ lastDoor }: Labels, start: Start) => (start === "last" ? lastDoor : doorText(start));
 
 /** The start tile's text for a start value. */
-export const startTileText = (labels: Labels, { startText }: ProgramRound, start: Start) => fill(startText ?? labels.startTile, { d: startValue(labels, start) });
+export const startTileText = (labels: Labels, { startText }: ProgramRound, start: Start) =>
+  fill(startText ?? labels.startTile, { d: startValue(labels, start) });
 
 /** Every text the start tile of a round can show. */
 export const startTexts = (labels: Labels, programRound: ProgramRound) => {

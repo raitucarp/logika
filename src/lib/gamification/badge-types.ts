@@ -2,14 +2,7 @@ import type { BadgeContext, BadgeRule } from "./badge-rule-types";
 import type { BadgeScope } from "./badge-scope-parts";
 
 export type BadgeCategoryId =
-  | "wilayah"
-  | "teorema"
-  | "teknik"
-  | "ekspedisi"
-  | "tokoh"
-  | "kebiasaan"
-  | "bintang"
-  | "rahasia";
+  "wilayah" | "teorema" | "teknik" | "ekspedisi" | "tokoh" | "kebiasaan" | "bintang" | "rahasia";
 export type RarityId = "umum" | "tak-biasa" | "langka" | "epik" | "legendaris";
 
 export interface BadgeCategory {

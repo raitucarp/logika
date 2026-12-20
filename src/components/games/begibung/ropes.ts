@@ -52,7 +52,12 @@ function makeRope(rope: Rope, palette: GamePalette) {
   const mid = from.clone().lerp(to, 0.5);
   mid.y += 0.3 + from.distanceTo(to) * 0.06;
   const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
-  const material = makeRisoMaterial({ color: look.color, halftone: 0.2, transparent: look.opacity < 1, opacity: look.opacity });
+  const material = makeRisoMaterial({
+    color: look.color,
+    halftone: 0.2,
+    transparent: look.opacity < 1,
+    opacity: look.opacity,
+  });
   const group = new THREE.Group();
   group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, look.radius, 6, false), material));
   if (arrow) {

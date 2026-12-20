@@ -28,7 +28,13 @@ export type Verdict =
   | { readonly kind: "ended"; readonly door: number; readonly count: number }
   | { readonly kind: "wing"; readonly door: number }
   | { readonly kind: "behind"; readonly door: number }
-  | { readonly kind: "skip"; readonly door: number; readonly turn: number; readonly first: number; readonly second: number };
+  | {
+      readonly kind: "skip";
+      readonly door: number;
+      readonly turn: number;
+      readonly first: number;
+      readonly second: number;
+    };
 
 type Problem = Exclude<Verdict, { readonly kind: "ok" | "blank" | "last" | "mute" }>;
 

@@ -43,7 +43,9 @@ export function createFlow(dependencies: FlowDependencies) {
   };
   const boardTop = () => {
     const { plan } = scene.layer;
-    return scene.world(plan ? new THREE.Vector3(plan.boardX, plan.boardHeight + 0.3, plan.boardZ) : new THREE.Vector3());
+    return scene.world(
+      plan ? new THREE.Vector3(plan.boardX, plan.boardHeight + 0.3, plan.boardZ) : new THREE.Vector3()
+    );
   };
 
   const lose = async (why: string) => {
@@ -65,7 +67,12 @@ export function createFlow(dependencies: FlowDependencies) {
   const openRound = (index: number) => {
     const round = expanded.rounds[index];
     resetVolley(state, specification.cannons);
-    Object.assign(state, { round: index, struck: [], beat: -COUNT_IN, phase: round.kind === "timbang" ? "timbang" : "siap" });
+    Object.assign(state, {
+      round: index,
+      struck: [],
+      beat: -COUNT_IN,
+      phase: round.kind === "timbang" ? "timbang" : "siap",
+    });
     synchronize();
     const intro = introText(labels, round);
     if (intro) toaster.later(intro, "info");

@@ -11,7 +11,15 @@ export type Tile = [number, number];
 export type Edge = [string, string];
 
 /** The seven badges ("tanda") a relation R ⊆ A² can earn. */
-export const PROPS = ["reflexive", "irreflexive", "symmetric", "antisymmetric", "asymmetric", "transitive", "connected"] as const;
+export const PROPS = [
+  "reflexive",
+  "irreflexive",
+  "symmetric",
+  "antisymmetric",
+  "asymmetric",
+  "transitive",
+  "connected",
+] as const;
 export type Prop = (typeof PROPS)[number];
 
 export interface StallSpecification {
@@ -64,7 +72,11 @@ export type BadgeKind = "name" | "glyph" | "def" | "fail" | "deny";
 type BadgeKeys<Key extends BadgeKind> = Record<`${Key}${Capitalize<Prop>}`, string>;
 
 /** Per badge: in-world name, glyph, definition (hover), counter-example (missing) and denial (forbidden but present). */
-export type BadgeLabels = BadgeKeys<"name"> & BadgeKeys<"glyph"> & BadgeKeys<"def"> & BadgeKeys<"fail"> & BadgeKeys<"deny">;
+export type BadgeLabels = BadgeKeys<"name"> &
+  BadgeKeys<"glyph"> &
+  BadgeKeys<"def"> &
+  BadgeKeys<"fail"> &
+  BadgeKeys<"deny">;
 
 export interface Labels extends BadgeLabels {
   readonly hudRibbons: string;

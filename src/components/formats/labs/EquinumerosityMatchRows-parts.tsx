@@ -3,7 +3,12 @@
 import React from "react";
 import { includes } from "lodash-es";
 import { equinumerosity } from "./EquinumerosityLabs.styles";
-import { CORAL, EQUINUMEROSITY_MATCH_ROWS, EquinumerosityMatchRowsProps, INK } from "./equinumerosity-match-rows-drawing";
+import {
+  CORAL,
+  EQUINUMEROSITY_MATCH_ROWS,
+  EquinumerosityMatchRowsProps,
+  INK,
+} from "./equinumerosity-match-rows-drawing";
 
 const keyDown = (mapping?: VoidFunction) => (event: React.KeyboardEvent) => {
   if (mapping && (event.key === "Enter" || event.key === " ")) {
@@ -32,9 +37,22 @@ export function Plate({ xOf, rowsProps, memberIndex, id, text }: PlateProps) {
   const plateStrokeWidth = isIdle ? 3 : 1.5;
   const plateDash = isIdle ? "4 3" : undefined;
   return (
-    <g className={nodeClassName} onClick={action} onKeyDown={keyDown(action)} tabIndex={nodeTabIndex} role={nodeRole} aria-label={text}>
+    <g
+      className={nodeClassName}
+      onClick={action}
+      onKeyDown={keyDown(action)}
+      tabIndex={nodeTabIndex}
+      role={nodeRole}
+      aria-label={text}
+    >
       <ellipse {...EQUINUMEROSITY_MATCH_ROWS.plateRing} cx={x} />
-      <ellipse cx={x} {...EQUINUMEROSITY_MATCH_ROWS.plate} stroke={plateStroke} strokeWidth={plateStrokeWidth} strokeDasharray={plateDash} />
+      <ellipse
+        cx={x}
+        {...EQUINUMEROSITY_MATCH_ROWS.plate}
+        stroke={plateStroke}
+        strokeWidth={plateStrokeWidth}
+        strokeDasharray={plateDash}
+      />
       <ellipse cx={x} {...EQUINUMEROSITY_MATCH_ROWS.plateRim} />
       <text x={x} {...EQUINUMEROSITY_MATCH_ROWS.plateLabel}>
         {text}
@@ -64,9 +82,22 @@ export function Diner({ xOf, rowsProps, memberIndex, id, text }: DinerProps) {
   const dinerStrokeWidth = isLonely ? 3 : 1.5;
   const dinerDash = isLonely ? "4 3" : undefined;
   return (
-    <g className={nodeClassName} onClick={action} onKeyDown={keyDown(action)} tabIndex={nodeTabIndex} role={nodeRole} aria-label={text}>
+    <g
+      className={nodeClassName}
+      onClick={action}
+      onKeyDown={keyDown(action)}
+      tabIndex={nodeTabIndex}
+      role={nodeRole}
+      aria-label={text}
+    >
       <circle {...EQUINUMEROSITY_MATCH_ROWS.dinerRing} cx={x} opacity={chosenOpacity} />
-      <circle cx={x} {...EQUINUMEROSITY_MATCH_ROWS.diner} stroke={dinerStroke} strokeWidth={dinerStrokeWidth} strokeDasharray={dinerDash} />
+      <circle
+        cx={x}
+        {...EQUINUMEROSITY_MATCH_ROWS.diner}
+        stroke={dinerStroke}
+        strokeWidth={dinerStrokeWidth}
+        strokeDasharray={dinerDash}
+      />
       <circle cx={x} {...EQUINUMEROSITY_MATCH_ROWS.dinerHead} />
       <text x={x} {...EQUINUMEROSITY_MATCH_ROWS.guestLabel}>
         {text}

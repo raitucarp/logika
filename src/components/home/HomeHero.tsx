@@ -11,8 +11,15 @@ import { joinClassNames } from "@/lib/class-names";
 import { HeroParallax } from "./HeroParallax";
 import { homeHero as homeHeroStyles } from "./HomeHero.styles";
 
-const { heroBadge, heroTitlePrefix, heroTitleHighlight, heroTitleSuffix, heroLead, primaryCta: primaryAction, secondaryCta: secondaryAction } =
-  pagesCopy.home;
+const {
+  heroBadge,
+  heroTitlePrefix,
+  heroTitleHighlight,
+  heroTitleSuffix,
+  heroLead,
+  primaryCta: primaryAction,
+  secondaryCta: secondaryAction,
+} = pagesCopy.home;
 const CLASS_NAMES = {
   badge: joinClassNames(pill({ tone: "primary", size: "lg" }), "gap-2"),
   title: heading({ level: "hero" }),

@@ -20,7 +20,11 @@ export interface Kid {
   readonly isFog: boolean;
 }
 
-export const kidOf = ([symmetric, count, fog]: KidSpecification): Kid => ({ symbol: symmetric, count, isFog: fog === "fog" });
+export const kidOf = ([symmetric, count, fog]: KidSpecification): Kid => ({
+  symbol: symmetric,
+  count,
+  isFog: fog === "fog",
+});
 
 /** Is kid i's count visible (never fogged, or lit by a lantern)? */
 export const shown = ({ isFog }: Kid, index: number, lit: number[]) => !isFog || lit.includes(index);

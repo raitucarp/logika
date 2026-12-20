@@ -21,12 +21,16 @@ export function makeLighthouse(palette: GamePalette) {
   tower.position.y = TOWER_HEIGHT / 2;
   const door = makeBlock(0.18, 0.3, 0.06, { color: nila, halftone: 0.2 }, 0.02);
   door.position.set(0, 0, 0.41);
-  const gallery = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.08, 18), makeRisoMaterial({ color: ink })));
+  const gallery = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.08, 18), makeRisoMaterial({ color: ink }))
+  );
   gallery.position.y = TOWER_HEIGHT + 0.04;
   const roomMaterial = new THREE.MeshBasicMaterial({ color: LAMP_ON, transparent: true, opacity: 0.95 });
   const room = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.36, 14), roomMaterial);
   room.position.y = TOWER_HEIGHT + 0.26;
-  const cap = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.36, 14), makeRisoMaterial({ color: soga, halftone: 0.3 })));
+  const cap = shadowed(
+    new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.36, 14), makeRisoMaterial({ color: soga, halftone: 0.3 }))
+  );
   cap.position.y = TOWER_HEIGHT + 0.62;
   const nurul = makeFigure(clay, paper);
   nurul.scale.setScalar(0.55);
@@ -34,7 +38,9 @@ export function makeLighthouse(palette: GamePalette) {
 
   const house = new THREE.Group();
   const walls = makeBlock(0.9, 0.5, 0.7, { color: "#efe8da", halftone: 0.3 }, 0.05);
-  const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.72, 0.42, 4), makeRisoMaterial({ color: soga, halftone: 0.3 })));
+  const roof = shadowed(
+    new THREE.Mesh(new THREE.ConeGeometry(0.72, 0.42, 4), makeRisoMaterial({ color: soga, halftone: 0.3 }))
+  );
   roof.rotation.y = Math.PI / 4;
   roof.position.y = 0.7;
   house.add(walls, roof);
@@ -44,7 +50,9 @@ export function makeLighthouse(palette: GamePalette) {
   const yaw = new THREE.Group();
   yaw.position.y = TOWER_HEIGHT + 0.26;
   const pitch = new THREE.Group();
-  const beamGeometry = new THREE.CylinderGeometry(0.75, 0.06, BEAM_LENGTH, 18, 1, true).translate(0, BEAM_LENGTH / 2, 0).rotateX(Math.PI / 2);
+  const beamGeometry = new THREE.CylinderGeometry(0.75, 0.06, BEAM_LENGTH, 18, 1, true)
+    .translate(0, BEAM_LENGTH / 2, 0)
+    .rotateX(Math.PI / 2);
   const beam = new THREE.Mesh(beamGeometry, makeBeamMaterial(LAMP_ON));
   beam.renderOrder = 3;
   pitch.add(beam);
@@ -55,7 +63,12 @@ export function makeLighthouse(palette: GamePalette) {
   /** Point the beam at a site point (relative to the tower), lit or dark. */
   const answer = (deltaX: number, deltaZ: number, isLit: boolean) => {
     const flat = Math.hypot(deltaX, deltaZ);
-    Object.assign(aim, { yaw: Math.atan2(deltaX, deltaZ), pitch: Math.atan2(TOWER_HEIGHT + 0.2, flat), length: Math.hypot(flat, TOWER_HEIGHT) / BEAM_LENGTH, isLit });
+    Object.assign(aim, {
+      yaw: Math.atan2(deltaX, deltaZ),
+      pitch: Math.atan2(TOWER_HEIGHT + 0.2, flat),
+      length: Math.hypot(flat, TOWER_HEIGHT) / BEAM_LENGTH,
+      isLit,
+    });
   };
 
   /** `aiming`: the lamp holds its answer; otherwise the beam sweeps slowly round. */

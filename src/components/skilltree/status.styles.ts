@@ -11,10 +11,13 @@ const STATUS_TONE = {
   dikuasai: "border-gold bg-gold/28 text-ink",
 } as const;
 
-export const statusChip = cva("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider", {
-  variants: { status: STATUS_TONE },
-  defaultVariants: { status: "belum-siap" },
-});
+export const statusChip = cva(
+  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider",
+  {
+    variants: { status: STATUS_TONE },
+    defaultVariants: { status: "belum-siap" },
+  }
+);
 
 export const statusDot = cva("inline-block h-2.5 w-2.5 shrink-0 rounded-full border-2", {
   variants: { status: STATUS_TONE },

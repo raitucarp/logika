@@ -56,7 +56,8 @@ export const createState = (specification: Specification): SessionState => ({
 });
 
 /** Schools the level asks for: every crossing of the product, or the board's schools. */
-export const totalSchools = (specification: Specification) => (specification.fillAll ? productSize(specification) : (specification.schools ?? []).length);
+export const totalSchools = (specification: Specification) =>
+  specification.fillAll ? productSize(specification) : (specification.schools ?? []).length;
 
 export const clock = (seconds: number) => {
   const wholeSeconds = Math.max(0, Math.ceil(seconds));
@@ -78,7 +79,9 @@ export function hudItems(specification: Specification, state: SessionState, labe
   const total = totalSchools(specification);
   return compact([
     { label: hudNets, value: `${state.nets}`, tone: state.nets <= 1 ? "warn" : "default" },
-    specification.sweeps ? { label: hudSweeps, value: `${state.sweeps}`, tone: state.isSweep ? "good" : "default" } : null,
+    specification.sweeps
+      ? { label: hudSweeps, value: `${state.sweeps}`, tone: state.isSweep ? "good" : "default" }
+      : null,
     { label: hudFish, value: `${state.caught}/${total}`, tone: state.caught === total ? "good" : "default" },
     specification.hold
       ? {
@@ -87,7 +90,9 @@ export function hudItems(specification: Specification, state: SessionState, labe
           tone: state.isHoldLocked && state.caught >= state.hold ? "warn" : "default",
         }
       : null,
-    state.tide !== null ? { label: hudTide, value: clock(state.tide), tone: state.tide <= 20 ? "bad" : "default" } : null,
+    state.tide !== null
+      ? { label: hudTide, value: clock(state.tide), tone: state.tide <= 20 ? "bad" : "default" }
+      : null,
     state.aim || state.typed.length > 0 ? { label: hudAim, value: aimText(specification, state, labels) } : null,
   ] satisfies (HudItem | null)[]);
 }

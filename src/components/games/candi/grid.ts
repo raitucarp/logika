@@ -20,7 +20,10 @@ const parseKey = (key: string): Coordinate => {
   const [x, z] = map(key.split(","), Number);
   return { x, z };
 };
-export const add = ({ x, z }: Coordinate, otherCoordinate: Coordinate): Coordinate => ({ x: x + otherCoordinate.x, z: z + otherCoordinate.z });
+export const add = ({ x, z }: Coordinate, otherCoordinate: Coordinate): Coordinate => ({
+  x: x + otherCoordinate.x,
+  z: z + otherCoordinate.z,
+});
 
 const createCell = (row: string, z: number) => {
   const createGridCell = (symbol: string, x: number) => ({ x, z, symbol });

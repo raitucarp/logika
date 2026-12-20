@@ -13,7 +13,8 @@ const DEPTH = 0.22;
 const FOOT = 0.1;
 
 /** Centre of the bay for row r (a pair, top to bottom) and column k (left to right). */
-const bayAt = (row: number, column: number) => new THREE.Vector3((column - (ROWS - 1) / 2) * BAY_WIDTH, FOOT + (ROWS - 1 - row) * BAY_HEIGHT + BAY_HEIGHT / 2, 0);
+const bayAt = (row: number, column: number) =>
+  new THREE.Vector3((column - (ROWS - 1) / 2) * BAY_WIDTH, FOOT + (ROWS - 1 - row) * BAY_HEIGHT + BAY_HEIGHT / 2, 0);
 
 /** A bulging sack of salt, tied at the top. */
 function sack(materials: SaltMaterials) {

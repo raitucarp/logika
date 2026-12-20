@@ -4,7 +4,17 @@ import { match } from "ts-pattern";
 import { place } from "./sculpt-mirror-shelf";
 import { rod } from "./sculpt-suar-materials";
 import { BEATS, SONGS, TUNE, TUNE_SET } from "./sculpt-kolintang-example";
-import { BAR_GAP, BAR_THICKNESS, BAR_WIDTH, OMA_Y, OMA_Z, barLength, barX, chalkBoard, type KolintangMaterials } from "./sculpt-kolintang-materials";
+import {
+  BAR_GAP,
+  BAR_THICKNESS,
+  BAR_WIDTH,
+  OMA_Y,
+  OMA_Z,
+  barLength,
+  barX,
+  chalkBoard,
+  type KolintangMaterials,
+} from "./sculpt-kolintang-materials";
 
 /** The sanggar in Tomohon: a polished wooden floor and, through the back, the blue cone of Mount Lokon. */
 export function buildSanggar(root: THREE.Group, materials: KolintangMaterials, floorY: number, half: number) {
@@ -14,8 +24,20 @@ export function buildSanggar(root: THREE.Group, materials: KolintangMaterials, f
   floor.rotation.x = -Math.PI / 2;
   root.add(floor);
   const wall = place(new THREE.BoxGeometry(half * 2, 1.6, 0.06), teak, 0, floorY + 0.8, -half + 0.03);
-  const view = place(new THREE.PlaneGeometry(1.8, 0.8), new THREE.MeshStandardMaterial({ color: 0xbfe0ea, roughness: 1 }), 0, floorY + 0.95, -half + 0.065);
-  const lokon = place(new THREE.ConeGeometry(0.5, 0.45, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x4f7a8c, roughness: 1, side: THREE.DoubleSide }), 0.3, floorY + 0.78, -half + 0.08);
+  const view = place(
+    new THREE.PlaneGeometry(1.8, 0.8),
+    new THREE.MeshStandardMaterial({ color: 0xbfe0ea, roughness: 1 }),
+    0,
+    floorY + 0.95,
+    -half + 0.065
+  );
+  const lokon = place(
+    new THREE.ConeGeometry(0.5, 0.45, 24, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0x4f7a8c, roughness: 1, side: THREE.DoubleSide }),
+    0.3,
+    floorY + 0.78,
+    -half + 0.08
+  );
   lokon.scale.z = 0.05;
   root.add(wall, view, lokon);
 }

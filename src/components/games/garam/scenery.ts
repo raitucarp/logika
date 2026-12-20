@@ -78,7 +78,9 @@ function makeBoat(palette: GamePalette) {
   const { nila, gold } = palette;
   const group = new THREE.Group();
   const hull = makeBlock(1.7, 0.24, 0.48, { color: nila, halftone: 0.35 }, 0.2);
-  const mast = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.3, 6), makeRisoMaterial({ color: TIMBER })));
+  const mast = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.3, 6), makeRisoMaterial({ color: TIMBER }))
+  );
   mast.position.y = 0.85;
   const sail = makeBlock(0.7, 0.9, 0.03, { color: gold, halftone: 0.3 }, 0.01);
   sail.position.set(0.25, 0.45, 0);

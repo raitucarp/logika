@@ -1,7 +1,17 @@
 import * as THREE from "three";
 import { forEach, map } from "lodash-es";
 import { place } from "./sculpt-mirror-shelf";
-import { CLOTH_HEIGHT, CLOTH_WIDTH, GRID, VALUES, cellAt, moriSheet, pole, waxDot, type BatikMaterials } from "./sculpt-batik-materials";
+import {
+  CLOTH_HEIGHT,
+  CLOTH_WIDTH,
+  GRID,
+  VALUES,
+  cellAt,
+  moriSheet,
+  pole,
+  waxDot,
+  type BatikMaterials,
+} from "./sculpt-batik-materials";
 
 /** Height of the cloth centre on the gawangan. */
 export const CLOTH_Y = 0.78;

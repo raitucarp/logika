@@ -104,7 +104,8 @@ export function clueFact(labels: Labels, tags: string[], truth: Matrix, clueCard
 /** A clue plaque: the sealed face, or the speaker and the fact. */
 export function clueText(labels: Labels, tags: string[], truth: Matrix, clueCard: ClueCard, isOpen: boolean) {
   const { who } = labels;
-  if (clueCard.sealed && !isOpen) return clueCard.kind === "daftar" ? fill(labels.sealList, { h: tagOf(tags, clueCard.x) }) : who[clueCard.who].seal;
+  if (clueCard.sealed && !isOpen)
+    return clueCard.kind === "daftar" ? fill(labels.sealList, { h: tagOf(tags, clueCard.x) }) : who[clueCard.who].seal;
   return fill(labels.clueSign, { who: who[clueCard.who].short, fact: clueFact(labels, tags, truth, clueCard) });
 }
 
@@ -117,7 +118,9 @@ export function clueSay(labels: Labels, tags: string[], truth: Matrix, clueCard:
 }
 
 /** "B ∈ g(B)" or "B ∉ g(B)" in a sentence. */
-export const ownFact = ({ ownIn, ownOut }: Labels, houseTag: string, isOn: boolean) => fill(isOn ? ownIn : ownOut, { h: houseTag });
+export const ownFact = ({ ownIn, ownOut }: Labels, houseTag: string, isOn: boolean) =>
+  fill(isOn ? ownIn : ownOut, { h: houseTag });
 
 /** "B ∈ Ā" or "B ∉ Ā" in a sentence. */
-export const abarFact = ({ abarIn, abarOut }: Labels, houseTag: string, isInside: boolean) => fill(isInside ? abarIn : abarOut, { h: houseTag });
+export const abarFact = ({ abarIn, abarOut }: Labels, houseTag: string, isInside: boolean) =>
+  fill(isInside ? abarIn : abarOut, { h: houseTag });

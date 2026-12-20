@@ -21,7 +21,11 @@ const CLASS_NAMES = {
   progressHeading: heading({ level: "title" }),
   progressDescription: text({ className: GAMIFIED }),
   progressLinks: "flex flex-wrap gap-2.5",
-  profileLink: joinClassNames(button({ variant: "secondary", size: "mdPadded" }), homePortalStyles.profileCallToAction(), GAMIFIED),
+  profileLink: joinClassNames(
+    button({ variant: "secondary", size: "mdPadded" }),
+    homePortalStyles.profileCallToAction(),
+    GAMIFIED
+  ),
   catalogLink: button({ variant: "outline", size: "mdPadded" }),
 } as const;
 

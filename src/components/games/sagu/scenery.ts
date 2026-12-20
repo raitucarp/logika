@@ -21,7 +21,13 @@ type Index = 0 | 1 | 2 | 3;
 const plank = (x0: number, z0: number, x1: number, z1: number, wide = 0.5) => {
   const [width, depth] = [Math.abs(x1 - x0) + wide, Math.abs(z1 - z0) + wide];
   const group = new THREE.Group();
-  const block = makeBlock(width, 0.08, depth, { color: COLORS.woodLight, halftone: 0.4, hasGrid: true, gridColor: COLORS.wood }, 0.03);
+  const block = makeBlock(
+    width,
+    0.08,
+    depth,
+    { color: COLORS.woodLight, halftone: 0.4, hasGrid: true, gridColor: COLORS.wood },
+    0.03
+  );
   block.position.y = -0.09;
   group.add(block, ...(width * depth > 1.2 ? stilts(Math.max(width, 0.4), Math.max(depth, 0.4)) : []));
   group.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);

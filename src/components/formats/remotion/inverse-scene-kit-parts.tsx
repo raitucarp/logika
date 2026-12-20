@@ -60,7 +60,16 @@ interface WayCurveProps {
 const WAY_CURVE_CURVE_LINE = { pathLength: 1, fill: "none", strokeDasharray: "1" } as const;
 
 /** One arrow between a sign and a spelling, drawn in by `p`. */
-export function WayCurve({ uniqueIdentifier, startX, endX, startY, endY, progress, tone, isForth = false }: WayCurveProps) {
+export function WayCurve({
+  uniqueIdentifier,
+  startX,
+  endX,
+  startY,
+  endY,
+  progress,
+  tone,
+  isForth = false,
+}: WayCurveProps) {
   const bow = isForth ? -16 : 16;
   const middleX = (startX + endX) / 2;
   const arrowWidth = isForth ? 2.6 : 3.2;
@@ -69,7 +78,15 @@ export function WayCurve({ uniqueIdentifier, startX, endX, startY, endY, progres
     d: `M${startX} ${startY + bow / 4} C${middleX} ${startY + bow} ${middleX} ${endY + bow} ${endX} ${endY + bow / 3}`,
     strokeDashoffset: 1 - progress,
   };
-  return <path {...curveLine} {...WAY_CURVE_CURVE_LINE} stroke={TONE_HEX[tone]} strokeWidth={arrowWidth} markerEnd={arrowHead} />;
+  return (
+    <path
+      {...curveLine}
+      {...WAY_CURVE_CURVE_LINE}
+      stroke={TONE_HEX[tone]}
+      strokeWidth={arrowWidth}
+      markerEnd={arrowHead}
+    />
+  );
 }
 
 /** How a sign's leaf pill differs from a spelling's paper slip. */
@@ -95,7 +112,9 @@ const WAY_NODE_SVG = {
 export function WayNodeSvg({ node, centerX, centerY, look }: WayNodeSvgProps) {
   const { id, ring, ringOpacity = 1, opacity = 1 } = node;
   const ringBox = { x: centerX - NODE.width / 2 - 6, y: centerY - NODE.height / 2 - 6, rx: look.ringRadius };
-  const nodeRing = ring ? <rect {...ringBox} {...WAY_NODE_SVG.ringBox} stroke={TONE_HEX[ring]} opacity={ringOpacity} /> : null;
+  const nodeRing = ring ? (
+    <rect {...ringBox} {...WAY_NODE_SVG.ringBox} stroke={TONE_HEX[ring]} opacity={ringOpacity} />
+  ) : null;
   const box = { x: centerX - NODE.width / 2, y: centerY - NODE.height / 2 };
   const nodeTextY = centerY + 6;
   return (

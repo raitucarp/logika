@@ -34,7 +34,10 @@ export const placeX = (index: number, tileCount: number) => (index - (tileCount 
 /** The bed under a row: a long lontar leaf for signs, a sheet of paper for spellings. */
 function addBed(root: THREE.Group, kind: TileKind, z: number, tileCount: number) {
   const color = kind === "sign" ? SCRIBE.leaf : SCRIBE.paper;
-  const bed = new THREE.Mesh(new THREE.BoxGeometry(tileCount * GAP + 0.3, 0.012, TILE.depth + 0.14), new THREE.MeshStandardMaterial({ color, roughness: 0.9 }));
+  const bed = new THREE.Mesh(
+    new THREE.BoxGeometry(tileCount * GAP + 0.3, 0.012, TILE.depth + 0.14),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.9 })
+  );
   bed.position.set(0, TOP + 0.006, z);
   root.add(bed);
 }

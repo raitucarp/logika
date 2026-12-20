@@ -43,9 +43,13 @@ function ferry(palette: GamePalette, name: string, hasTag: boolean) {
 
 function post(palette: GamePalette) {
   const group = new THREE.Group();
-  const pole = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.6, 8), makeRisoMaterial({ color: WOOD, halftone: 0.3 })));
+  const pole = shadowed(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.6, 8), makeRisoMaterial({ color: WOOD, halftone: 0.3 }))
+  );
   pole.position.y = 0.8;
-  const cap = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.3, 4), makeRisoMaterial({ color: palette.soga, halftone: 0.25 })));
+  const cap = shadowed(
+    new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.3, 4), makeRisoMaterial({ color: palette.soga, halftone: 0.25 }))
+  );
   cap.position.y = 1.75;
   group.add(pole, cap);
   return group;

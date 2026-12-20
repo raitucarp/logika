@@ -3,7 +3,14 @@
 import type { FieldProofConfiguration } from "./ordered-fields-lab-proof";
 import type { FieldBeachConfiguration } from "./ordered-fields-lab-beach";
 
-export type { FieldProofConfiguration, FieldProofId, FieldProofLine, FieldProofWords, FieldSquareRootStart, FieldSquareRootWords } from "./ordered-fields-lab-proof";
+export type {
+  FieldProofConfiguration,
+  FieldProofId,
+  FieldProofLine,
+  FieldProofWords,
+  FieldSquareRootStart,
+  FieldSquareRootWords,
+} from "./ordered-fields-lab-proof";
 export type { FieldBeachConfiguration, FieldConclusions, FieldStageVerdicts } from "./ordered-fields-lab-beach";
 
 /**

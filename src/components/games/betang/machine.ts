@@ -135,7 +135,13 @@ export function runProgram(
 }
 
 /** The first turn (from 1) at which door x is called, if it is called within `limit` turns. */
-export function firstTurn(programRound: ProgramRound, start: Start | null, tiles: TileSpecification[], x: number, limit = 1200): number | null {
+export function firstTurn(
+  programRound: ProgramRound,
+  start: Start | null,
+  tiles: TileSpecification[],
+  x: number,
+  limit = 1200
+): number | null {
   const { calls } = runProgram(programRound, start, tiles, limit);
   const index = calls.indexOf(x);
   return index >= 0 ? index + 1 : null;
