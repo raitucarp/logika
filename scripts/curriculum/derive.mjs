@@ -1,5 +1,5 @@
 /** Turns parsed OpenLogic chapters plus the curated overlay into prerequisite clauses and a lane layout. */
-import { countBy, flatMap, fromPairs, groupBy, intersection, max, maxBy, memoize, min, sortBy, toPairs, uniq, values } from "lodash-es";
+import { countBy, flatMap, fromPairs, groupBy, intersection, max, maxBy, memoize, min, omit, sortBy, toPairs, uniq, values } from "lodash-es";
 
 const RANK = { wajib: 2, saran: 1 };
 
@@ -114,7 +114,7 @@ export function deriveCurriculum(parsed, overlay) {
     optional: ctx.optional.has(ch.id),
     col: layer[ch.id],
     row: rowOf[ch.id],
-    prereqs: clauses[ch.id].map(({ weight, ...c }) => c),
+    prereqs: clauses[ch.id].map((clause) => omit(clause, "weight")),
     sections: ch.sections,
   }));
   const parsedRefCount = values(parsed.refs).reduce((n, r) => n + Object.keys(r).length, 0);
