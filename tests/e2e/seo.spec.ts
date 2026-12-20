@@ -1,6 +1,7 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import siteCopy from "@/data/copy/site.json";
 import { LIVE_SECTIONS, pageUrlOf } from "./support/routes";
+import { expect, test } from "./support/test";
 
 const [firstSection] = LIVE_SECTIONS;
 const topicPath = pageUrlOf(firstSection);

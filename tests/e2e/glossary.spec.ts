@@ -1,6 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import pagesCopy from "@/data/copy/pages.json";
 import { GLOSSARY_ENTRIES } from "@/data/glossary";
+import { expect, test } from "./support/test";
 
 const { kinds, searchLabel, searchClear } = pagesCopy.kamus;
 const GLOSSARY_PATH = "/kamus/";

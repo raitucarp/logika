@@ -9,34 +9,55 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = 3200;
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 const isCi = Boolean(process.env.CI);
-/** Headless Chromium draws WebGL in software, so games and dioramas render without a GPU. */
-const softwareWebGlArgs = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
+/** Draws WebGL on the processor, for machines without a graphics card such as GitHub's. */
+const SOFTWARE_WEBGL_ARGUMENTS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
+/** Draws WebGL on the graphics card; headless Chromium does so only when told which system interface to use. */
+const GRAPHICS_CARD_ARGUMENTS: Partial<Record<NodeJS.Platform, string[]>> = {
+  win32: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"],
+  darwin: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
+};
+const isSoftwareForced = isCi || process.env.E2E_WEBGL === "software";
+const graphicsCardArguments = isSoftwareForced ? undefined : GRAPHICS_CARD_ARGUMENTS[process.platform];
 const desktopChrome = devices["Desktop Chrome"];
-const softwareWebGlChrome = { ...desktopChrome, launchOptions: { args: softwareWebGlArgs } };
+const webGlChrome = {
+  ...desktopChrome,
+  launchOptions: { args: graphicsCardArguments ?? SOFTWARE_WEBGL_ARGUMENTS },
+};
 const WEBGL_SPECS = /games\.spec\.ts$/;
 /**
  * Page checks are light and run side by side. They need no WebGL, and drawing pages in software can freeze the
  * browser for twenty seconds or more, so they run without those arguments.
  */
-const pagesProject = { name: "halaman", use: desktopChrome, testIgnore: WEBGL_SPECS };
+const pagesProject = { name: "halaman", use: desktopChrome, testIgnore: WEBGL_SPECS, workers: isCi ? 2 : 3 };
 /**
- * Software WebGL draws a frame every second or two and takes every core it can get, so scenes run one at a time:
- * side by side they starve each other and time out.
+ * A graphics card keeps up with four scenes at once. On the processor a scene draws a few frames a second and takes
+ * every core it can get, so there they run one at a time: side by side they starve each other and time out.
  */
-const webGlProject = { name: "webgl", use: softwareWebGlChrome, testMatch: WEBGL_SPECS, workers: 1, timeout: 120_000 };
+const webGlProject = {
+  name: "webgl",
+  use: webGlChrome,
+  testMatch: WEBGL_SPECS,
+  workers: graphicsCardArguments ? 4 : 1,
+  timeout: graphicsCardArguments ? 90_000 : 300_000,
+};
 const webServer = {
   command: `node tests/e2e/support/serve-static.mjs ${PORT}`,
   url: baseURL,
   reuseExistingServer: true,
 };
 /**
- * Game and diorama scenes keep moving (water, sails, idle bobbing), so a frame never matches its baseline pixel for
- * pixel: between two runs of the same code about 1% of pixels differ, so up to 3% may. A missing object, a wrong
+ * Dioramas are photographed at a fixed frame, but a few textures follow the clock, and a graphics card smooths edges
+ * differently from the processor, so up to 3% of pixels may differ. A missing object, a wrong
  * colour or a broken layout changes far more.
  */
 const sceneSnapshotTolerance = { maxDiffPixelRatio: 0.03, threshold: 0.2 };
 const expectOptions = { timeout: 15_000, toMatchSnapshot: sceneSnapshotTolerance };
-const sharedUse = { baseURL, trace: "retain-on-failure", viewport: { width: 1280, height: 800 } } as const;
+/**
+ * Recording a trace makes a scene open up to twice as slowly, so locally none is kept; to look into a failure, run
+ * `npx playwright test --last-failed --trace on`.
+ */
+const trace = isCi ? "retain-on-failure" : "off";
+const sharedUse = { baseURL, trace, viewport: { width: 1280, height: 800 } } as const;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -46,8 +67,10 @@ export default defineConfig({
   timeout: 90_000,
   expect: expectOptions,
   fullyParallel: true,
-  workers: isCi ? 2 : 3,
+  workers: isCi ? 2 : 4,
   retries: isCi ? 1 : 0,
+  /** On a developer's machine the first failure ends the run, so it can be fixed at once. */
+  maxFailures: isCi ? 0 : 1,
   reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
   use: sharedUse,
   projects: [pagesProject, webGlProject],

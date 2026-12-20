@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
 import formatsUiCopy from "@/data/copy/formats-ui.json";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { headerPoints, watchPageProblems, NO_PROBLEMS } from "./support/page-health";
 import { LIVE_SECTIONS, pageUrlOf } from "./support/routes";
+import { expect, test } from "./support/test";
 
 const { pendingButtonPrefix, completedButtonPrefix } = formatsUiCopy.footnote;
 const [firstSection] = LIVE_SECTIONS;

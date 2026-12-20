@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { NO_PROBLEMS, watchPageProblems } from "./support/page-health";
 import { FORMAT_PATHS, PART_PATHS, STATIC_PATHS, TOPIC_PATHS } from "./support/routes";
+import { expect, test } from "./support/test";
 
 /**
  * Time for hydration and lazily loaded parts to report errors after the page has loaded. Waiting for the network
