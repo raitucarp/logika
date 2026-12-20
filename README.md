@@ -88,7 +88,7 @@ Buka `http://localhost:3000`.
 |---|---|
 | `npm run dev` | Server pengembangan |
 | `npm run build` | Ekspor statis ke folder `out/` |
-| `npm run lint` | Pemeriksaan ESLint |
+| `npm run lint` | Pemeriksaan ESLint, termasuk aturan keterbacaan di `eslint/readable-code/`; galat maupun peringatan menggagalkannya |
 | `npx prettier --write <berkas>` | Merapikan format berkas sesuai `.prettierrc.json` |
 | `npm run check:lines` | Memastikan setiap berkas kode di bawah 150 baris |
 | `npm test` | Test unit dan snapshot (Vitest) untuk logika poin, lencana, kurikulum, SEO, dan teks LLM |
@@ -97,18 +97,20 @@ Buka `http://localhost:3000`.
 | `npm run build:world` | Menggambar ulang peta Benua Nalar dari `src/data/catalog/world.json` |
 | `node scripts/curriculum/build-curriculum.mjs` | Membangun ulang graf kurikulum dari naskah Open Logic di folder `OpenLogic/` (salinan lokal, tidak ikut repo) |
 | `node scripts/gamification/weigh-sections.mjs` | Menghitung ulang bobot poin setiap bagian dari naskah Open Logic, babak permainan, dan tantangan lab (jalankan setiap kali bagian baru terbit) |
-| `node scripts/brand/render-og.mjs` | Membuat gambar pratinjau sosial setiap bagian dari ilustrasi utamanya |
+| `node scripts/brand/render-open-graph.mjs` | Membuat gambar pratinjau sosial setiap bagian dari ilustrasi utamanya |
+
+Sebelum setiap commit, hook git di `.githooks/` memeriksa berkas yang akan di-commit: panjangnya di bawah 150 baris, lolos ESLint, dan untuk berkas baru juga mengikuti format Prettier. GitHub Actions memeriksa panjang berkas dan ESLint sekali lagi sebelum menerbitkan situs.
 
 Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub Pages lewat [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 ## Pengujian
 
-- **Test unit dan snapshot** (`tests/unit/`, Vitest) memeriksa perilaku logika di `src/lib`. Snapshot menyimpan contoh keluaran lengkap (llms.txt, metadata satu halaman, kelangkaan lencana) dan sidik jari keluaran sisanya (metadata 612 halaman format, nilai poin setiap bab), sehingga perubahan sekecil apa pun di mana pun ikut terdeteksi. Bila perubahan memang disengaja, perbarui snapshot dengan `npx vitest run -u`.
+- **Test unit dan snapshot** (`tests/unit/`, Vitest) memeriksa perilaku logika di `src/lib` dan aturan ESLint milik proyek. Snapshot menyimpan contoh keluaran lengkap (llms.txt, metadata satu halaman, kelangkaan lencana) dan sidik jari keluaran sisanya (metadata 612 halaman format, nilai poin setiap bab), sehingga perubahan sekecil apa pun di mana pun ikut terdeteksi. Bila perubahan memang disengaja, perbarui snapshot dengan `npx vitest run -u`.
 - **Test end-to-end** (`tests/e2e/`, Playwright) membuka hasil `npm run build` di Chromium. Folder `out/` disajikan di port 3200 dengan cara yang sama seperti GitHub Pages, jadi yang diuji adalah situs yang benar-benar terbit. Untuk menguji server lain, misalnya server pengembangan, setel `E2E_BASE_URL`. Setiap halaman diperiksa agar tampil tanpa galat konsol atau permintaan gagal. Setiap permainan dan diorama diperiksa agar benar-benar tergambar, dan setiap diorama dibandingkan dengan gambar acuan (papan permainan tidak, karena bayangan awan di atasnya terus bergeser). Adegan 3D digambar oleh kartu grafis di Windows dan macOS, empat sekaligus (sekitar empat menit untuk semuanya). Di mesin lain, atau bila `E2E_WEBGL=software` disetel, adegan digambar oleh prosesor satu per satu, dan itu bisa memakan waktu lebih dari satu jam; untuk pemeriksaan halaman saja, jalankan `npx playwright test --project=halaman` setelah `npm run build`. Alur gamifikasi diperiksa dari menandai format selesai sampai memulihkan cadangan.
 - Gambar acuan disimpan lokal di `.e2e-baselines/` dan tidak ikut repo. Ambil acuannya dari kode sebelum perubahan (`npm run test:e2e:baseline`), lalu bandingkan setelahnya (`npm run test:e2e`).
 - **Tes yang sudah lolos tidak diulang** selama berkas situs yang dimuatnya, kode tesnya, dan gambar acuannya tidak berubah; di laporan ia tertulis *skipped*. Setel `E2E_RERUN=1` untuk menjalankan semuanya lagi. Tes berhenti di kegagalan pertama, jadi setelah diperbaiki cukup jalankan perintah yang sama. Untuk menelusuri sebuah kegagalan, jalankan `npx playwright test --last-failed --trace on`. Di GitHub Actions ketiganya tidak berlaku.
 - Secara bawaan, test rute membuka satu format per bagian secara bergiliran. Untuk membuka ke-17 format di setiap bagian, setel `E2E_ALL_FORMATS=1` (PowerShell: `$env:E2E_ALL_FORMATS=1; npm run test:e2e`).
-- Alur terbit otomatis menjalankan `npm test` sebelum membangun situs.
+- Alur terbit otomatis menjalankan `npm run lint` dan `npm test` sebelum membangun situs.
 
 ## Struktur folder
 
