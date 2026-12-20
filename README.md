@@ -89,6 +89,7 @@ Buka `http://localhost:3000`.
 | `npm run build:world` | Menggambar ulang peta Benua Nalar dari `src/data/catalog/world.json` |
 | `node scripts/curriculum/build-curriculum.mjs` | Membangun ulang graf kurikulum dari naskah Open Logic di folder `OpenLogic/` (salinan lokal, tidak ikut repo) |
 | `node scripts/gamification/weigh-sections.mjs` | Menghitung ulang bobot poin setiap bagian dari naskah Open Logic, babak permainan, dan tantangan lab (jalankan setiap kali bagian baru terbit) |
+| `npx prettier --write <berkas>` | Merapikan format berkas sesuai `.prettierrc.json` |
 | `node scripts/brand/render-og.mjs` | Membuat gambar pratinjau sosial setiap bagian dari ilustrasi utamanya |
 
 Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub Pages lewat [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
