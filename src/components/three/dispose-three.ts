@@ -27,7 +27,7 @@ type DrawableNode = THREE.Object3D & {
 const MATERIAL_TEXTURE_SLOTS = ["map", "bumpMap", "roughnessMap", "emissiveMap", "alphaMap", "normalMap"] as const;
 
 /** Pre-order flatten of the scene graph (same visiting order as `Object3D.traverse`). */
-const flattenTree = (node: THREE.Object3D): THREE.Object3D[] => [node, ...flatMap(node.children, flattenTree)];
+export const flattenTree = (node: THREE.Object3D): THREE.Object3D[] => [node, ...flatMap(node.children, flattenTree)];
 
 const isDrawableNode = (node: THREE.Object3D): node is DrawableNode => "geometry" in node || "material" in node;
 

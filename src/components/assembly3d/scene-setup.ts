@@ -97,5 +97,6 @@ export function createStudioScene(mountElement: HTMLDivElement, checkedRef: Reac
     pmremGenerator.dispose();
     renderer.dispose();
   };
-  return { scene, camera, renderer, controls, root, collectParts, registerPart, getSize, burst, dispose };
+  const stage = { scene, camera, renderer, controls, root, burst };
+  return { ...stage, collectParts, registerPart, getSize, dispose };
 }
