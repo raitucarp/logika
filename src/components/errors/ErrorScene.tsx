@@ -1,5 +1,5 @@
 import React from "react";
-import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
+import { IS_HIDDEN_FROM_READERS, LAZY_LOADING } from "@/components/ui/attributes";
 import { container } from "@/components/ui/recipes";
 import { errorScene as errorSceneStyles } from "./ErrorScene.styles";
 
@@ -91,7 +91,13 @@ type SceneFigureProps = Pick<ErrorSceneProps, "image" | "imageAlt">;
 const SceneFigure = ({ image, imageAlt }: SceneFigureProps) => (
   <figure className={errorSceneStyles.figure()}>
     <div className={errorSceneStyles.frame()}>
-      <img src={image} alt={imageAlt} className={errorSceneStyles.image()} decoding={IMAGE_DECODING} />
+      <img
+        src={image}
+        alt={imageAlt}
+        className={errorSceneStyles.image()}
+        decoding={IMAGE_DECODING}
+        loading={LAZY_LOADING}
+      />
     </div>
   </figure>
 );

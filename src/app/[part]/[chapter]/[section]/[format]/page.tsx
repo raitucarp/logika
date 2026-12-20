@@ -53,7 +53,7 @@ export default async function FormatPage({ params }: FormatRouteProps) {
       <JsonLinkedData data={jsonLinkedData} />
       <FormatBar part={part} chapter={chapter} section={section} format={format} />
       <main className={MAIN_CLASS_NAME}>
-        <FormatRenderer slug={format.slug} topic={topic} />
+        <FormatRenderer slug={format.slug} topic={topic} chapterSlug={section.chapterSlug} />
         <ConceptFootnote section={section} formatSlug={format.slug} concepts={topic.concepts} />
       </main>
     </PageFrame>

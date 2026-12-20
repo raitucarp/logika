@@ -1,20 +1,14 @@
 "use client";
 
 import { IntegersLabs } from "./labs/IntegersLabs";
-import { IntegersComposition } from "./remotion/IntegersComposition";
 import { RationalsLabs } from "./labs/RationalsLabs";
-import { RationalsComposition } from "./remotion/RationalsComposition";
 import { RealLineLabs } from "./labs/RealLineLabs";
-import { RealLineComposition } from "./remotion/RealLineComposition";
 import { CutsLabs } from "./labs/CutsLabs";
-import { CutsComposition } from "./remotion/CutsComposition";
 import { CauchyLabs } from "./labs/CauchyLabs";
-import { CauchyComposition } from "./remotion/CauchyComposition";
 import { ArithmeticReflectionsLabs } from "./labs/ArithmeticReflectionsLabs";
-import { ArithmeticReflectionsComposition } from "./remotion/ArithmeticReflectionsComposition";
 import { OrderedFieldsLabs } from "./labs/OrderedFieldsLabs";
-import { OrderedFieldsComposition } from "./remotion/OrderedFieldsComposition";
-import type { Interactive, TopicModule } from "./topic-module-types";
+import { createChapterLabs } from "./chapter-labs";
+import type { Interactive } from "./topic-module-types";
 
 interface IntegersLabsEntryProps {
   interactive: Interactive;
@@ -50,13 +44,13 @@ function OrderedFieldsLabsEntry({ interactive }: IntegersLabsEntryProps) {
   return <OrderedFieldsLabs configuration={interactive.orderedFields} challenge={interactive.challenge} />;
 }
 
-/** Bespoke labs and animation of each topic in the chapter "Aritmetisasi". */
-export const ARITHMETIC_TOPIC_MODULES: Record<string, TopicModule> = {
-  "bilangan-bulat": { Labs: IntegersLabsEntry, Composition: IntegersComposition },
-  "bilangan-rasional": { Labs: RationalsLabsEntry, Composition: RationalsComposition },
-  "garis-real": { Labs: RealLineLabsEntry, Composition: RealLineComposition },
-  "potongan-dedekind": { Labs: CutsLabsEntry, Composition: CutsComposition },
-  "barisan-cauchy": { Labs: CauchyLabsEntry, Composition: CauchyComposition },
-  "renungan-aritmetisasi": { Labs: ArithmeticReflectionsLabsEntry, Composition: ArithmeticReflectionsComposition },
-  "gelanggang-dan-medan": { Labs: OrderedFieldsLabsEntry, Composition: OrderedFieldsComposition },
-};
+/** Bespoke labs of each topic in the chapter "Aritmetisasi". */
+export const ArithmeticChapterLabs = createChapterLabs({
+  "bilangan-bulat": IntegersLabsEntry,
+  "bilangan-rasional": RationalsLabsEntry,
+  "garis-real": RealLineLabsEntry,
+  "potongan-dedekind": CutsLabsEntry,
+  "barisan-cauchy": CauchyLabsEntry,
+  "renungan-aritmetisasi": ArithmeticReflectionsLabsEntry,
+  "gelanggang-dan-medan": OrderedFieldsLabsEntry,
+});

@@ -7,13 +7,8 @@ import { ImportantSetsLabs } from "./labs/ImportantSetsLabs";
 import { UnionsIntersectionsLabs } from "./labs/UnionsIntersectionsLabs";
 import { PairsLabs } from "./labs/PairsLabs";
 import { RussellLabs } from "./labs/RussellLabs";
-import { ExtensionalityComposition } from "./remotion/ExtensionalityComposition";
-import { SubsetsComposition } from "./remotion/SubsetsComposition";
-import { ImportantSetsComposition } from "./remotion/ImportantSetsComposition";
-import { UnionsIntersectionsComposition } from "./remotion/UnionsIntersectionsComposition";
-import { PairsComposition } from "./remotion/PairsComposition";
-import { RussellComposition } from "./remotion/RussellComposition";
-import type { Interactive, TopicModule } from "./topic-module-types";
+import { createChapterLabs } from "./chapter-labs";
+import type { Interactive } from "./topic-module-types";
 
 interface ExtensionalityLabsEntryProps {
   interactive: Interactive;
@@ -43,12 +38,12 @@ function RussellLabsEntry({ interactive }: ExtensionalityLabsEntryProps) {
   return <RussellLabs configuration={interactive.russell} challenge={interactive.challenge} />;
 }
 
-/** Bespoke labs and animation of each topic in the chapter "Himpunan". */
-export const SET_TOPIC_MODULES: Record<string, TopicModule> = {
-  ekstensionalitas: { Labs: ExtensionalityLabsEntry, Composition: ExtensionalityComposition },
-  "himpunan-bagian": { Labs: SubsetsLabsEntry, Composition: SubsetsComposition },
-  "himpunan-penting": { Labs: ImportantSetsLabsEntry, Composition: ImportantSetsComposition },
-  "gabungan-dan-irisan": { Labs: UnionsLabsEntry, Composition: UnionsIntersectionsComposition },
-  "pasangan-dan-produk": { Labs: PairsLabsEntry, Composition: PairsComposition },
-  "paradoks-russell": { Labs: RussellLabsEntry, Composition: RussellComposition },
-};
+/** Bespoke labs of each topic in the chapter "Himpunan". */
+export const SetChapterLabs = createChapterLabs({
+  ekstensionalitas: ExtensionalityLabsEntry,
+  "himpunan-bagian": SubsetsLabsEntry,
+  "himpunan-penting": ImportantSetsLabsEntry,
+  "gabungan-dan-irisan": UnionsLabsEntry,
+  "pasangan-dan-produk": PairsLabsEntry,
+  "paradoks-russell": RussellLabsEntry,
+});

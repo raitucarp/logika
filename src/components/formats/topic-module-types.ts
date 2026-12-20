@@ -2,12 +2,17 @@
 
 import type { ComponentType } from "react";
 import type { TopicContent } from "@/data/topic-schema";
-import type { CompositionProps } from "./remotion/StageHeader";
 
 export type Interactive = TopicContent["interactive"];
 
-/** Code that is unique per topic: its bespoke labs and its animation scenes. */
-export interface TopicModule {
-  Labs: ComponentType<{ interactive: Interactive }>;
-  Composition: ComponentType<CompositionProps>;
+export interface TopicLabsProps {
+  readonly interactive: Interactive;
+}
+
+/** The bespoke labs of one topic. */
+export type TopicLabsComponent = ComponentType<TopicLabsProps>;
+
+export interface ChapterLabsProps extends TopicLabsProps {
+  /** The topic whose labs are shown. */
+  readonly slug: string;
 }

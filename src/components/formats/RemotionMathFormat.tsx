@@ -9,7 +9,7 @@ import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { container, eyebrow, heading, surface, text } from "@/components/ui/recipes";
 import { trackActivity } from "@/lib/analytics/activity";
-import { getTopicModule } from "./topic-modules";
+import { getTopicComposition } from "./topic-compositions";
 import { remotionMath as remotionMathStyles } from "./RemotionMathFormat.styles";
 
 const ui = formatsUi.animation;
@@ -101,7 +101,7 @@ export function RemotionMathFormat({ topic }: RemotionMathFormatProps) {
   const [selectedScene, setSelectedScene] = useState(0);
   usePlaybackReport(playerRef);
 
-  const CompositionComponent = getTopicModule(slug)?.Composition;
+  const CompositionComponent = getTopicComposition(slug);
 
   function jumpToScene(index: number) {
     trackActivity("scene_open", { scene_number: index + 1 });

@@ -7,13 +7,8 @@ import { FunctionGraphsLabs } from "./labs/FunctionGraphsLabs";
 import { InversesLabs } from "./labs/InversesLabs";
 import { ChainLabs } from "./labs/ChainLabs";
 import { PartialLabs } from "./labs/PartialLabs";
-import { FunctionBasicsComposition } from "./remotion/FunctionBasicsComposition";
-import { FunctionKindsComposition } from "./remotion/FunctionKindsComposition";
-import { FunctionGraphsComposition } from "./remotion/FunctionGraphsComposition";
-import { InversesComposition } from "./remotion/InversesComposition";
-import { ChainComposition } from "./remotion/ChainComposition";
-import { PartialComposition } from "./remotion/PartialComposition";
-import type { Interactive, TopicModule } from "./topic-module-types";
+import { createChapterLabs } from "./chapter-labs";
+import type { Interactive } from "./topic-module-types";
 
 interface FunctionBasicsLabsEntryProps {
   interactive: Interactive;
@@ -43,12 +38,12 @@ function PartialLabsEntry({ interactive }: FunctionBasicsLabsEntryProps) {
   return <PartialLabs configuration={interactive.partial} challenge={interactive.challenge} />;
 }
 
-/** Bespoke labs and animation of each topic in the chapter "Fungsi". */
-export const FUNCTION_TOPIC_MODULES: Record<string, TopicModule> = {
-  "dasar-fungsi": { Labs: FunctionBasicsLabsEntry, Composition: FunctionBasicsComposition },
-  "jenis-fungsi": { Labs: FunctionKindsLabsEntry, Composition: FunctionKindsComposition },
-  "fungsi-sebagai-relasi": { Labs: FunctionGraphsLabsEntry, Composition: FunctionGraphsComposition },
-  "invers-fungsi": { Labs: InversesLabsEntry, Composition: InversesComposition },
-  "komposisi-fungsi": { Labs: ChainLabsEntry, Composition: ChainComposition },
-  "fungsi-parsial": { Labs: PartialLabsEntry, Composition: PartialComposition },
-};
+/** Bespoke labs of each topic in the chapter "Fungsi". */
+export const FunctionChapterLabs = createChapterLabs({
+  "dasar-fungsi": FunctionBasicsLabsEntry,
+  "jenis-fungsi": FunctionKindsLabsEntry,
+  "fungsi-sebagai-relasi": FunctionGraphsLabsEntry,
+  "invers-fungsi": InversesLabsEntry,
+  "komposisi-fungsi": ChainLabsEntry,
+  "fungsi-parsial": PartialLabsEntry,
+});

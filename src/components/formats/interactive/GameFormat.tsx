@@ -1,7 +1,7 @@
 import React from "react";
 import type { TopicContent } from "@/data/topic-schema";
 import { getGameBySection } from "@/data/games";
-import { IsometricGameShell } from "@/components/games/IsometricGameShell";
+import { LazyIsometricGameShell } from "@/components/formats/lazy-formats";
 import { container } from "@/components/ui/recipes";
 
 const ROOT_CLASS_NAME = container({ width: "7xl", pad: "topSm" });
@@ -16,7 +16,7 @@ export function GameFormat({ topic }: GameFormatProps) {
   if (!game) return null;
   return (
     <article className={ROOT_CLASS_NAME}>
-      <IsometricGameShell game={game} />
+      <LazyIsometricGameShell game={game} />
     </article>
   );
 }

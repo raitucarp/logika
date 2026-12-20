@@ -1,13 +1,13 @@
 "use client";
 
-import React, { createElement } from "react";
+import React from "react";
 import { Gamepad2 } from "lucide-react";
 import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import { container, eyebrow, heading, text } from "@/components/ui/recipes";
-import { getTopicModule } from "./topic-modules";
+import { TopicLabs } from "./topic-labs";
 
 const ui = formatsUi.interactive;
 const CLASS_NAMES = {
@@ -36,15 +36,18 @@ const LabsHeader = ({ topic: { title, interactive } }: LabsHeaderProps) => (
   </header>
 );
 
-export function InteractiveLabFormat({ topic }: LabsHeaderProps) {
+interface InteractiveLabFormatProps extends LabsHeaderProps {
+  /** The chapter of the topic: labs are downloaded a chapter at a time. */
+  readonly chapterSlug: string;
+}
+
+export function InteractiveLabFormat({ topic, chapterSlug }: InteractiveLabFormatProps) {
   const { slug, interactive } = topic;
-  const topicLabs = getTopicModule(slug)?.Labs;
-  const labs = topicLabs ? createElement(topicLabs, { interactive }) : null;
 
   return (
     <article className={CLASS_NAMES.root}>
       <LabsHeader topic={topic} />
-      {labs}
+      <TopicLabs chapterSlug={chapterSlug} slug={slug} interactive={interactive} />
     </article>
   );
 }

@@ -1,24 +1,16 @@
 "use client";
 
 import { EnumerationLabs } from "./labs/EnumerationLabs";
-import { EnumerationComposition } from "./remotion/EnumerationComposition";
 import { ZigzagLabs } from "./labs/ZigzagLabs";
-import { ZigzagComposition } from "./remotion/ZigzagComposition";
 import { PairingLabs } from "./labs/PairingLabs";
-import { PairingComposition } from "./remotion/PairingComposition";
 import { PairingAltLabs } from "./labs/PairingAltLabs";
-import { PairingAltComposition } from "./remotion/PairingAltComposition";
 import { DiagonalLabs } from "./labs/DiagonalLabs";
-import { DiagonalComposition } from "./remotion/DiagonalComposition";
 import { ReductionLabs } from "./labs/ReductionLabs";
-import { ReductionComposition } from "./remotion/ReductionComposition";
 import { CantorLabs } from "./labs/CantorLabs";
-import { CantorComposition } from "./remotion/CantorComposition";
 import { EquinumerosityLabs } from "./labs/EquinumerosityLabs";
-import { EquinumerosityComposition } from "./remotion/EquinumerosityComposition";
 import { SchroderLabs } from "./labs/SchroderLabs";
-import { SchroderComposition } from "./remotion/SchroderComposition";
-import type { Interactive, TopicModule } from "./topic-module-types";
+import { createChapterLabs } from "./chapter-labs";
+import type { Interactive } from "./topic-module-types";
 
 interface EnumerationLabsEntryProps {
   interactive: Interactive;
@@ -60,15 +52,15 @@ function SchroderLabsEntry({ interactive }: EnumerationLabsEntryProps) {
   return <SchroderLabs configuration={interactive.schroder} challenge={interactive.challenge} />;
 }
 
-/** Bespoke labs and animation of each topic in the chapter "Ukuran Himpunan". */
-export const SIZE_TOPIC_MODULES: Record<string, TopicModule> = {
-  "himpunan-terbilang": { Labs: EnumerationLabsEntry, Composition: EnumerationComposition },
-  "zig-zag-cantor": { Labs: ZigzagLabsEntry, Composition: ZigzagComposition },
-  "fungsi-pemasangan": { Labs: PairingLabsEntry, Composition: PairingComposition },
-  "pemasangan-alternatif": { Labs: PairingAltLabsEntry, Composition: PairingAltComposition },
-  "himpunan-tak-terbilang": { Labs: DiagonalLabsEntry, Composition: DiagonalComposition },
-  reduksi: { Labs: ReductionLabsEntry, Composition: ReductionComposition },
-  "teorema-cantor": { Labs: CantorLabsEntry, Composition: CantorComposition },
-  "sama-banyak": { Labs: EquinumerosityLabsEntry, Composition: EquinumerosityComposition },
-  "schroder-bernstein": { Labs: SchroderLabsEntry, Composition: SchroderComposition },
-};
+/** Bespoke labs of each topic in the chapter "Ukuran Himpunan". */
+export const SizeChapterLabs = createChapterLabs({
+  "himpunan-terbilang": EnumerationLabsEntry,
+  "zig-zag-cantor": ZigzagLabsEntry,
+  "fungsi-pemasangan": PairingLabsEntry,
+  "pemasangan-alternatif": PairingAltLabsEntry,
+  "himpunan-tak-terbilang": DiagonalLabsEntry,
+  reduksi: ReductionLabsEntry,
+  "teorema-cantor": CantorLabsEntry,
+  "sama-banyak": EquinumerosityLabsEntry,
+  "schroder-bernstein": SchroderLabsEntry,
+});

@@ -3,7 +3,11 @@ import { match } from "ts-pattern";
 import type { FormatSlug } from "@/data/catalog";
 import type { TopicContent } from "@/data/topic-schema";
 import { LandingFormat } from "@/components/formats/LandingFormat";
-import { InteractiveLabFormat } from "@/components/formats/InteractiveLabFormat";
+import {
+  LazyAssemblyFormat,
+  LazyInteractiveLabFormat,
+  LazyRemotionMathFormat,
+} from "@/components/formats/lazy-formats";
 import {
   ShortStoryFormat,
   FabelFormat,
@@ -16,22 +20,22 @@ import {
   SocraticFormat,
   ThreadFormat,
   SongFormat,
-  AssemblyFormat,
   GuidedImageryFormat,
   FaqFormat,
   LearnMoreFormat,
 } from "@/components/formats/InteractiveFormats";
-import { RemotionMathFormat } from "@/components/formats/RemotionMathFormat";
 import { GameFormat } from "@/components/formats/interactive/GameFormat";
 
 interface FormatRendererProps {
   slug: FormatSlug;
   topic: TopicContent;
+  /** The chapter of the topic, for the formats that load a chapter at a time. */
+  chapterSlug: string;
 }
 
-export function FormatRenderer({ slug, topic }: FormatRendererProps) {
+export function FormatRenderer({ slug, topic, chapterSlug }: FormatRendererProps) {
   const whenLanding = () => <LandingFormat topic={topic} />;
-  const whenInteraktif = () => <InteractiveLabFormat topic={topic} />;
+  const whenInteraktif = () => <LazyInteractiveLabFormat topic={topic} chapterSlug={chapterSlug} />;
   const whenCerpen = () => <ShortStoryFormat topic={topic} />;
   const whenFabel = () => <FabelFormat topic={topic} />;
   const whenPuisi = () => <PoemFormat topic={topic} />;
@@ -41,9 +45,9 @@ export function FormatRenderer({ slug, topic }: FormatRendererProps) {
   const whenAforisme = () => <AphorismFormat topic={topic} />;
   const whenKesadaran = () => <StreamOfConsciousnessFormat topic={topic} />;
   const whenLagu = () => <SongFormat topic={topic} />;
-  const whenRakit = () => <AssemblyFormat topic={topic} />;
+  const whenRakit = () => <LazyAssemblyFormat topic={topic} />;
   const whenImajinasi = () => <GuidedImageryFormat topic={topic} />;
-  const whenAnimasi = () => <RemotionMathFormat topic={topic} />;
+  const whenAnimasi = () => <LazyRemotionMathFormat topic={topic} />;
   const whenFaq = () => <FaqFormat topic={topic} />;
   const whenPelajari = () => <LearnMoreFormat topic={topic} />;
   const whenPermainan = () => <GameFormat topic={topic} />;
