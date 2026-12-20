@@ -41,14 +41,22 @@ Setiap bagian juga punya permainan isometriknya sendiri dengan latar Nusantara, 
 
 Di beranda, pilihan "Semua Bab Terbit" menampilkan setiap bab sebagai satu rak yang bisa digeser ke samping; memilih satu bab menampilkan seluruh bagiannya dalam kisi.
 
+Setiap bab yang terbit punya halamannya sendiri, misalnya [Himpunan](https://logika.raitucarp.name/teori-himpunan-naif/himpunan/). Isinya ringkasan bab, nilai poinnya, kemajuanmu (topik tuntas dan format selesai), dan rasi bintang bab: satu bintang per topik yang makin terang setiap kali satu formatnya selesai dan menyala emas saat topiknya tuntas. Judul bab di halaman tahap dan remah roti di halaman topik menautkan ke sana.
+
+Setiap bentuk materi diunduh hanya saat dibuka. Simulasi, animasi, diorama, dan permainan tidak ikut terunduh di halaman lain, dan simulasi setiap bab terpisah dari bab lain. Halaman cerita atau puisi kini mengunduh sekitar 0,6 MB skrip terkompresi, turun dari 1,3 MB. Diorama, simulasi, dan papan permainan menyiapkan semua shader-nya sebelum gambar pertama, sehingga tidak ada lagi jeda beku saat model atau babak baru muncul.
+
 ## Kamus Simbol
 
 Halaman [Kamus Simbol](https://logika.raitucarp.name/kamus/) mengumpulkan 58 simbol dan 47 istilah dari kelima bab yang sudah terbuka. Setiap simbol disertai cara baca, arti singkat, dan padanan Inggrisnya, dan setiap entri menunjuk ke bagian yang memperkenalkannya. Pencariannya menerima nama Indonesia, nama Inggris, atau simbolnya langsung (misalnya `∩`).
 
+## Ulang Ingat
+
+Halaman [Ulang Ingat](https://logika.raitucarp.name/ulang-ingat/) adalah latihan harian lima kartu. Setiap kartu adalah simbol atau istilah Kamus Simbol dari topik yang sudah kamu mulai. Ingat artinya dulu, buka jawabannya, lalu nilai sendiri. Jadwalnya mengikuti kotak Leitner: kartu yang kamu ingat kembali 3, 7, 14, lalu 30 hari kemudian, sedangkan kartu yang terlupa kembali besok. Menuntaskan latihan hari itu memberi 15 poin sekali sehari dan ikut menjaga rangkaian hari. Jadwal kartu tersimpan di perangkat, seperti kemajuan lainnya.
+
 ## Gamifikasi
 
 - **Poin yang dinamis**: nilai setiap bagian dihitung dari naskah `.tex`-nya (banyaknya definisi, teorema, bukti, contoh, rumus, dan kata) dan dari kedalaman babnya di pohon prasyarat. Bagian yang padat dan letaknya jauh di pohon bernilai lebih tinggi, tetapi setiap format tetap bernilai paling sedikit sebesar nilai dasarnya. Halaman tahap menampilkan nilai seluruh tahap dan setiap bab, sedangkan kartu bagian dan kartu format menampilkan nilainya sendiri.
-- **Bintang dan bonus**: setiap bintang terbaik di permainan topik menambah poin, sesuai nilai bagiannya. Bab dan tahap yang sudah dipahami atau dikuasai memberi bonus. Total poin selalu dihitung ulang dari kemajuan, sehingga kemajuan lama ikut terhitung. Profil memperlihatkan asal poin, dan cadangan kemajuan kini menyertakan bintang permainan. Enam belas gelar, dari Pengembara Kata sampai Cakrawarti Logika di 109.000 poin.
+- **Bintang dan bonus**: setiap bintang terbaik di permainan topik menambah poin, sesuai nilai bagiannya. Bab dan tahap yang sudah dipahami atau dikuasai memberi bonus. Total poin selalu dihitung ulang dari kemajuan, sehingga kemajuan lama ikut terhitung. Profil memperlihatkan asal poin, dan cadangan kemajuan kini menyertakan bintang permainan. Hari yang dituntaskan di Ulang Ingat ikut dihitung. Enam belas gelar, dari Pengembara Kata sampai Cakrawarti Logika di 109.000 poin. Pergantian hari untuk rangkaian hari mengikuti jam perangkat, bukan UTC, sehingga belajar sebelum dan sesudah pukul 07.00 WIB tetap terhitung satu hari.
 - **100 lencana dalam delapan kelompok**: wilayah, teorema tonggak, teknik lintas bab, ekspedisi, tokoh, kebiasaan belajar, bintang permainan (dari bintang pertama sampai rasi satu bab penuh, seperti Lintang Waluku dan Gubuk Penceng), dan tiga lencana rahasia. Lencana mencakup seluruh isi Open Logic, bukan hanya bab yang sudah terbit, dan dinilai ulang setiap kali halaman dibuka sehingga kemajuan lama tetap dihitung.
 - **Pohon Kemahiran**: setiap bab tampil sebagai medali pada pohon radial: gerbang di tengah, satu sektor per wilayah, dan cincin ke luar menurut kedalaman prasyarat. Jalur yang prasyaratnya terpenuhi menyala, pilihan antar-sistem bukti berkumpul di satu permata, dan di ponsel pohon tampil sebagai daftar.
 - **Graf kurikulum**: prasyarat 81 bab Open Logic dibaca dari rujukan silang `\olref` di naskah `.tex`, ditambah lapisan kurasi (nama Indonesia, bab opsional, empat sistem bukti sebagai "pilih satu", dan urutan baca buku ajar sebagai jalur ekspedisi). Isi tidak pernah dikunci; prasyarat hanya menjadi saran.
@@ -106,7 +114,7 @@ Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub 
 ## Pengujian
 
 - **Test unit dan snapshot** (`tests/unit/`, Vitest) memeriksa perilaku logika di `src/lib` dan aturan ESLint milik proyek. Snapshot menyimpan contoh keluaran lengkap (llms.txt, metadata satu halaman, kelangkaan lencana) dan sidik jari keluaran sisanya (metadata 612 halaman format, nilai poin setiap bab), sehingga perubahan sekecil apa pun di mana pun ikut terdeteksi. Bila perubahan memang disengaja, perbarui snapshot dengan `npx vitest run -u`.
-- **Test end-to-end** (`tests/e2e/`, Playwright) membuka hasil `npm run build` di Chromium. Folder `out/` disajikan di port 3200 dengan cara yang sama seperti GitHub Pages, jadi yang diuji adalah situs yang benar-benar terbit. Untuk menguji server lain, misalnya server pengembangan, setel `E2E_BASE_URL`. Setiap halaman diperiksa agar tampil tanpa galat konsol atau permintaan gagal. Setiap permainan dan diorama diperiksa agar benar-benar tergambar, dan setiap diorama dibandingkan dengan gambar acuan (papan permainan tidak, karena bayangan awan di atasnya terus bergeser). Diorama juga tidak boleh menyiapkan shader baru setelah modelnya tampil, karena itulah yang membekukan halaman saat Rakit 3D dibuka. Adegan 3D digambar oleh kartu grafis di Windows dan macOS, empat sekaligus (sekitar empat menit untuk semuanya). Di mesin lain, atau bila `E2E_WEBGL=software` disetel, adegan digambar oleh prosesor satu per satu, dan itu bisa memakan waktu lebih dari satu jam; untuk pemeriksaan halaman saja, jalankan `npx playwright test --project=halaman` setelah `npm run build`. Alur gamifikasi diperiksa dari menandai format selesai sampai memulihkan cadangan.
+- **Test end-to-end** (`tests/e2e/`, Playwright) membuka hasil `npm run build` di Chromium. Folder `out/` disajikan di port 3200 dengan cara yang sama seperti GitHub Pages, jadi yang diuji adalah situs yang benar-benar terbit. Untuk menguji server lain, misalnya server pengembangan, setel `E2E_BASE_URL`. Setiap halaman diperiksa agar tampil tanpa galat konsol atau permintaan gagal. Setiap permainan dan diorama diperiksa agar benar-benar tergambar, dan setiap diorama dibandingkan dengan gambar acuan (papan permainan tidak, karena bayangan awan di atasnya terus bergeser). Diorama dan papan permainan juga tidak boleh menyiapkan shader baru setelah tampil, karena itulah yang membekukan halaman saat Rakit 3D dibuka atau babak dimulai. Adegan 3D digambar oleh kartu grafis di Windows dan macOS, empat sekaligus (sekitar empat menit untuk semuanya). Di mesin lain, atau bila `E2E_WEBGL=software` disetel, adegan digambar oleh prosesor satu per satu, dan itu bisa memakan waktu lebih dari satu jam; untuk pemeriksaan halaman saja, jalankan `npx playwright test --project=halaman` setelah `npm run build`. Alur gamifikasi diperiksa dari menandai format selesai sampai memulihkan cadangan.
 - Gambar acuan disimpan lokal di `.e2e-baselines/` dan tidak ikut repo. Ambil acuannya dari kode sebelum perubahan (`npm run test:e2e:baseline`), lalu bandingkan setelahnya (`npm run test:e2e`).
 - **Tes yang sudah lolos tidak diulang** selama berkas situs yang dimuatnya, kode tesnya, dan gambar acuannya tidak berubah; di laporan ia tertulis *skipped*. Setel `E2E_RERUN=1` untuk menjalankan semuanya lagi. Tes berhenti di kegagalan pertama, jadi setelah diperbaiki cukup jalankan perintah yang sama. Untuk menelusuri sebuah kegagalan, jalankan `npx playwright test --last-failed --trace on`. Di GitHub Actions ketiganya tidak berlaku.
 - Secara bawaan, test rute membuka satu format per bagian secara bergiliran. Untuk membuka ke-17 format di setiap bagian, setel `E2E_ALL_FORMATS=1` (PowerShell: `$env:E2E_ALL_FORMATS=1; npm run test:e2e`).
@@ -116,13 +124,16 @@ Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub 
 
 ```
 src/
-  app/              Halaman dan rute (beranda, peta, jelajah, kamus, profil, tentang, bantuan, privasi, ketentuan, lisensi, materi)
+  app/              Halaman dan rute (beranda, peta, jelajah, kamus, ulang ingat, profil, tentang, bantuan, privasi, ketentuan, lisensi, bab, materi)
   components/
     formats/        Tampilan ke-17 bentuk materi
     games/          Permainan isometrik; engine/ berisi mesin three.js bersama
     assembly3d/     Diorama Panduan Rakit (three.js)
     home/           Beranda: panorama dan penjelajah topik
     glossary/       Kamus Simbol: pencarian dan kartu entri
+    review/         Ulang Ingat: sesi harian dan kartu
+    chapter/        Halaman bab: kemajuan dan rasi bintang
+    three/          Kanvas three.js bersama dan penyiapan shader sebelum gambar pertama
     profile/        Profil: lencana, gelar, dan pohon kemahiran
     document/       Halaman bacaan biasa: Bantuan, Privasi, Ketentuan, Sumber & Lisensi
     privacy/        Izin mencatat aktivitas: kartu kecil dan pilihan di halaman Privasi
@@ -135,7 +146,7 @@ src/
     gamification/   Lencana, gelar, dan metadatanya
     glossary/       Simbol dan istilah Kamus Simbol, satu berkas per bab
     copy/           Seluruh teks antarmuka
-  lib/              Utilitas, SEO, logika poin, penguasaan kurikulum, dan analitik
+  lib/              Utilitas, SEO, logika poin, jadwal Ulang Ingat, penguasaan kurikulum, dan analitik
   store/            State global (Jotai)
 public/images/      Ilustrasi setiap bagian, ornamen setiap bab, lencana, dan gambar situs
 public/og/          Gambar pratinjau sosial per bagian
