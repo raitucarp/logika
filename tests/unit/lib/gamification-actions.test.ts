@@ -15,6 +15,7 @@ vi.mock("@/lib/database", () => ({ database: fakeDatabase.db, LEARNER_PROFILE_ID
 
 const gamification = await import("@/lib/gamification");
 const { formatPoints, loadGamificationSnapshot, recordChallengeSolved, recordFormatCompletion } = gamification;
+const { REVIEW_DAY_POINTS, getTodayIsometric, recordReviewDay } = gamification;
 const { exportProgressJson, importProgressJson, markSecret, readGameStarsBySlug, readSecrets } = gamification;
 
 const [firstSetSection] = PUBLISHED_SECTIONS["sfr.set"];
@@ -58,6 +59,17 @@ describe("recording progress", () => {
     const solved = await recordChallengeSolved(fresh, "tantangan-uji");
     expect(solved.snapshot.challengesSolved).toEqual(["tantangan-uji"]);
     const again = await recordChallengeSolved(solved.snapshot, "tantangan-uji");
+    expect(again.newlyEarnedXp).toBe(0);
+  });
+
+  it("pays the day's Ulang Ingat once and counts it as a day of study", async () => {
+    const fresh = await loadGamificationSnapshot();
+    const reviewed = await recordReviewDay(fresh);
+    expect(reviewed.snapshot.reviewDays).toEqual([getTodayIsometric()]);
+    expect(reviewed.newlyEarnedXp).toBeGreaterThanOrEqual(REVIEW_DAY_POINTS);
+    expect(reviewed.snapshot.streakDays).toBe(1);
+    expect(fakeDatabase.metaRows.get("profile")?.reviewDays).toEqual([getTodayIsometric()]);
+    const again = await recordReviewDay(reviewed.snapshot);
     expect(again.newlyEarnedXp).toBe(0);
   });
 

@@ -104,6 +104,22 @@ export async function recordFormatCompletion(
   return { snapshot, newlyEarnedXp, newBadges };
 }
 
+/** Finishing the day's Ulang Ingat practice pays once a day and counts as a day of study. */
+export async function recordReviewDay(current: GamificationSnapshot): Promise<GamificationUpdate> {
+  const today = getTodayIsometric();
+  const { reviewDays: earlierDays } = current;
+  if (!isProgressAllowed() || earlierDays.includes(today)) return unchangedUpdate(current);
+  const hydrated = true;
+  const reviewDays = [...earlierDays, today];
+  const draft = { ...current, hydrated, reviewDays };
+  const studiedDraft = withStudyToday(draft);
+  const { snapshot, newBadges } = settle(studiedDraft);
+  const newlyEarnedXp = xpGainedFrom(current, snapshot);
+  await persistMeta(snapshot);
+  reportProgress(current, snapshot);
+  return { snapshot, newlyEarnedXp, newBadges };
+}
+
 export async function recordChallengeSolved(
   current: GamificationSnapshot,
   challengeId: string

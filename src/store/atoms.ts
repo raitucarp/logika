@@ -28,6 +28,8 @@ export interface GamificationSnapshot {
   readonly completedKeys: readonly string[];
   readonly unlockedBadges: readonly string[];
   readonly challengesSolved: readonly string[];
+  /** YYYY-MM-DD days on which the daily Ulang Ingat practice was finished. */
+  readonly reviewDays: readonly string[];
 }
 
 export const DEFAULT_GAMIFICATION: GamificationSnapshot = {
@@ -39,6 +41,7 @@ export const DEFAULT_GAMIFICATION: GamificationSnapshot = {
   completedKeys: [],
   unlockedBadges: [],
   challengesSolved: [],
+  reviewDays: [],
 };
 
 export interface XpToast {

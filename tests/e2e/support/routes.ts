@@ -14,6 +14,7 @@ export const STATIC_PATHS = [
   "/peta/",
   "/jelajah/",
   "/kamus/",
+  "/ulang-ingat/",
   "/profil/",
   "/tentang/",
   "/bantuan/",

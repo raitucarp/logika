@@ -76,6 +76,9 @@ export const starPoints = (sectionId: string) => Math.round(starBase * sectionMu
 
 export const STARS_PER_LEVEL = starsPerLevel;
 
+/** A day on which the reader finished the short Ulang Ingat practice. */
+export const REVIEW_DAY_POINTS = rules.reviewDay;
+
 export const maxStars = (sectionId: string) => {
   const levelCount = WEIGHTS[sectionId]?.levels.length ?? 0;
   return levelCount * STARS_PER_LEVEL;

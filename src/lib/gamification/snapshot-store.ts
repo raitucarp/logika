@@ -6,6 +6,7 @@ import { DEFAULT_GAMIFICATION, type GamificationSnapshot } from "@/store/atoms";
 import { formatPoints } from "./points";
 
 const { activity } = gamificationCopy;
+const NO_REVIEW_DAYS: readonly string[] = [];
 
 export interface FormatCompletion {
   readonly key: string;
@@ -21,7 +22,8 @@ export function emptySnapshot(): GamificationSnapshot {
 }
 
 export const learnerMetaOf = (snapshot: GamificationSnapshot): LearnerMetaRecord => {
-  const { totalXp, streakDays, lastActiveDate, streakFreezeAvailable, unlockedBadges, challengesSolved } = snapshot;
+  const { totalXp, streakDays, lastActiveDate, streakFreezeAvailable, unlockedBadges, challengesSolved, reviewDays } =
+    snapshot;
   const id = LEARNER_PROFILE_ID;
   const interactiveChallengesSolved = challengesSolved;
   return {
@@ -32,6 +34,7 @@ export const learnerMetaOf = (snapshot: GamificationSnapshot): LearnerMetaRecord
     streakFreezeAvailable,
     unlockedBadges,
     interactiveChallengesSolved,
+    reviewDays,
   };
 };
 
@@ -45,7 +48,7 @@ const snapshotFromStore = (
   const presentMeta = omitBy(storedMeta, isNil);
   const learnerMeta = { ...STORED_META_FALLBACK, ...presentMeta };
   const { totalXp, streakDays, lastActiveDate, streakFreezeAvailable, unlockedBadges } = learnerMeta;
-  const { interactiveChallengesSolved: challengesSolved } = learnerMeta;
+  const { interactiveChallengesSolved: challengesSolved, reviewDays = NO_REVIEW_DAYS } = learnerMeta;
   const hydrated = true;
   const completedKeys = map(completedPages, "key");
   return {
@@ -57,6 +60,7 @@ const snapshotFromStore = (
     completedKeys,
     unlockedBadges,
     challengesSolved,
+    reviewDays,
   };
 };
 

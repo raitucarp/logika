@@ -4,6 +4,7 @@ export const SITE_ROUTES = {
   map: "/peta/",
   catalog: "/jelajah/",
   profile: "/profil/",
+  review: "/ulang-ingat/",
   about: "/tentang/",
   help: "/bantuan/",
   privacy: "/privasi/",

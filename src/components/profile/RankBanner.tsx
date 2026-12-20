@@ -9,10 +9,10 @@ import { heading, surface } from "@/components/ui/recipes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { rankBanner as rankBannerStyles } from "./RankBanner.styles";
 
-type BreakdownKey = "formats" | "stars" | "challenges" | "bonuses";
+type BreakdownKey = "formats" | "stars" | "challenges" | "reviews" | "bonuses";
 
 const { rankBanner } = skilltreeCopy;
-const BREAKDOWN_KEYS = ["formats", "challenges", "stars", "bonuses"] as const;
+const BREAKDOWN_KEYS = ["formats", "challenges", "stars", "reviews", "bonuses"] as const;
 const STATISTIC_TILE_CLASS_NAME = surface({ variant: "inset", radius: "2xl", padding: "sm", className: "text-center" });
 
 const CLASS_NAMES = {

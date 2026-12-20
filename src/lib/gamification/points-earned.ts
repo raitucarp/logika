@@ -20,6 +20,7 @@ import {
   maxStars,
   partBonus,
   pointsOfChallenge,
+  REVIEW_DAY_POINTS,
   starPoints,
 } from "./points";
 import type { ChapterNode, PartNode } from "@/data/catalog/types";
@@ -32,14 +33,18 @@ export interface PointsBreakdown {
   readonly challenges: number;
   readonly stars: number;
   readonly bonuses: number;
+  readonly reviews: number;
   readonly total: number;
 }
 
-type Progress = Pick<GamificationSnapshot, "completedKeys" | "challengesSolved">;
+/** Review days are optional so older callers that only count lessons and challenges keep working. */
+type Progress = Pick<GamificationSnapshot, "completedKeys" | "challengesSolved"> &
+  Partial<Pick<GamificationSnapshot, "reviewDays">>;
 type GameSection = Pick<SectionNode, "id" | "slug">;
 
 const NO_LEVEL_STARS: Readonly<Record<string, number>> = {};
 const NO_LEVELS: readonly string[] = [];
+const NO_REVIEW_DAYS: readonly string[] = [];
 
 /** Stars of the levels a topic's game has now; each level counts its best result, at most three. */
 export const starsOfSection = (sectionId: string, levelStars: Readonly<Record<string, number>> = NO_LEVEL_STARS) => {
@@ -121,11 +126,12 @@ const bonusesEarned = (completedKeys: readonly string[]) => {
 };
 
 export function pointsBreakdown(progress: Progress, games: GameStarsBySlug): PointsBreakdown {
-  const { completedKeys, challengesSolved } = progress;
+  const { completedKeys, challengesSolved, reviewDays = NO_REVIEW_DAYS } = progress;
   const formats = formatsEarned(completedKeys);
   const challenges = challengesEarned(challengesSolved);
   const stars = starsEarned(games);
   const bonuses = bonusesEarned(completedKeys);
-  const total = formats + challenges + stars + bonuses;
-  return { formats, challenges, stars, bonuses, total };
+  const reviews = reviewDays.length * REVIEW_DAY_POINTS;
+  const total = formats + challenges + stars + bonuses + reviews;
+  return { formats, challenges, stars, bonuses, reviews, total };
 }

@@ -25,6 +25,7 @@ interface Snapshot {
   streakFreezeAvailable: number;
   unlockedBadges: readonly string[];
   challengesSolved: readonly string[];
+  reviewDays: readonly string[];
 }
 
 const isLive = ({ status }: SectionNode) => status === "live";

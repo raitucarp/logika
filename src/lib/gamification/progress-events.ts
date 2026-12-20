@@ -9,7 +9,7 @@ import { BADGE_BY_ID } from "./badges";
 import { getRankForXp } from "./tiers";
 
 type Progress = GamificationSnapshot;
-type PointSource = "lesson" | "challenge" | "star";
+type PointSource = "lesson" | "challenge" | "review" | "star";
 
 const CATEGORIES = {
   points: "gamifikasi_poin",
@@ -17,6 +17,7 @@ const CATEGORIES = {
   rank: "gamifikasi_gelar",
   streak: "gamifikasi_rangkaian_hari",
   challenge: "belajar_interaktif",
+  review: "belajar_ulang_ingat",
 } as const;
 
 /** Finishing a cerpen is `story_complete`, finishing a song `song_complete`, and so on. */
@@ -45,11 +46,23 @@ const badgeUnlockedOf = (badgeId: string): AnalyticsEvent => {
   };
 };
 
-/** Outside lessons and challenges, points come from game stars only. */
-const pointSourceOf = (lessonCount: number, challengeCount: number): PointSource => {
+interface NewProgressCounts {
+  readonly lessonCount: number;
+  readonly challengeCount: number;
+  readonly reviewCount: number;
+}
+
+/** Outside lessons, challenges and Ulang Ingat, points come from game stars only. */
+const pointSourceOf = ({ lessonCount, challengeCount, reviewCount }: NewProgressCounts): PointSource => {
   if (lessonCount > 0) return "lesson";
-  return challengeCount > 0 ? "challenge" : "star";
+  if (challengeCount > 0) return "challenge";
+  return reviewCount > 0 ? "review" : "star";
 };
+
+const reviewCompletedOf = (): AnalyticsEvent => ({
+  name: "review_complete",
+  params: { event_category: CATEGORIES.review },
+});
 
 const pointsEarnedOf = (before: Progress, after: Progress, source: PointSource): AnalyticsEvent | null => {
   const points = after.totalXp - before.totalXp;
@@ -80,10 +93,17 @@ export const eventsBetween = (before: Progress, after: Progress): AnalyticsEvent
   const newLessons = difference(after.completedKeys, before.completedKeys);
   const newChallenges = difference(after.challengesSolved, before.challengesSolved);
   const newBadges = difference(after.unlockedBadges, before.unlockedBadges);
-  const pointSource = pointSourceOf(newLessons.length, newChallenges.length);
+  const newReviewDays = difference(after.reviewDays, before.reviewDays);
+  const newProgressCounts = {
+    lessonCount: newLessons.length,
+    challengeCount: newChallenges.length,
+    reviewCount: newReviewDays.length,
+  };
+  const pointSource = pointSourceOf(newProgressCounts);
   return compact([
     ...map(newLessons, lessonCompletedOf),
     ...map(newChallenges, challengeSolvedOf),
+    ...map(newReviewDays, reviewCompletedOf),
     pointsEarnedOf(before, after, pointSource),
     ...map(newBadges, badgeUnlockedOf),
     rankReachedOf(before, after),

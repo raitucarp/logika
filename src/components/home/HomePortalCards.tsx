@@ -1,5 +1,5 @@
 import React from "react";
-import { GiTreasureMap, GiTrophyCup, GiCompass, GiOpenBook } from "react-icons/gi";
+import { GiTreasureMap, GiTrophyCup, GiCompass, GiOpenBook, GiCardRandom } from "react-icons/gi";
 import { PiArrowRightBold } from "react-icons/pi";
 import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
@@ -51,6 +51,9 @@ const ProgressLinks = () => (
   <div className={CLASS_NAMES.progressLinks}>
     <AppLink href={SITE_ROUTES.profile} className={CLASS_NAMES.profileLink}>
       <GiCompass className={ICON_SIZES.md} /> {portal.profileCta}
+    </AppLink>
+    <AppLink href={SITE_ROUTES.review} className={CLASS_NAMES.catalogLink}>
+      <GiCardRandom className={ICON_SIZES.md} /> {portal.reviewCta}
     </AppLink>
     <AppLink href={SITE_ROUTES.catalog} className={CLASS_NAMES.catalogLink}>
       <GiOpenBook className={ICON_SIZES.md} /> {portal.catalogCta}
