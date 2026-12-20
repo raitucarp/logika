@@ -6,7 +6,7 @@ import type { AssemblyPart3D } from "@/data/topic-schema";
 import { attachAssemblyController } from "./raycast-controller";
 import { DIORAMA_BUILDERS } from "./diorama-registry";
 import type { ControllerOptions } from "./raycast-hover";
-import { prepareShaders } from "./prepare-shaders";
+import { prepareShaders } from "@/components/three/prepare-shaders";
 import { createStudioScene } from "./scene-setup";
 import { createSharedSurfacePack } from "./surface-ceramic-water";
 import type { AssemblyVariant } from "./types";

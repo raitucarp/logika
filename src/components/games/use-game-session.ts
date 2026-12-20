@@ -21,6 +21,7 @@ export function useGameSession({ game, levelIndex, runId, isActive, onEvent }: G
   const sessionRef = useRef<GameSession | null>(null);
   const onEventRef = useRef(onEvent);
   const [stage, setStage] = useState<IsometricStage | null>(null);
+  const [isPreparingLevel, setPreparingLevel] = useState(false);
   const setOnEventRefCurrent = () => {
     onEventRef.current = onEvent;
   };
@@ -52,22 +53,28 @@ export function useGameSession({ game, levelIndex, runId, isActive, onEvent }: G
     const { engine, labels, levels } = game;
     const { [levelIndex]: level } = levels;
     const emit = (event: GameEvent) => onEventRef.current(event);
+    const showLevel = () => {
+      if (!loading.isCancelled) setPreparingLevel(false);
+    };
     const startLoadedGame = (startGame: AnyModule) => {
       if (loading.isCancelled) return;
       stage.clearRoot();
       sessionRef.current = startGame({ stage, level, labels, emit });
+      setPreparingLevel(true);
+      void stage.prepareLevel().then(showLevel);
       stage.canvas.parentElement?.focus({ preventScroll: true });
     };
 
     loadGameModule(engine).then(startLoadedGame);
     return () => {
       loading.isCancelled = true;
+      setPreparingLevel(false);
       endSession();
     };
   };
 
   useEffect(startGameSession, [stage, isActive, game, levelIndex, runId, endSession]);
 
-  const isStageReady = stage !== null;
+  const isStageReady = stage !== null && !isPreparingLevel;
   return { hostRef, sessionRef, isStageReady };
 }

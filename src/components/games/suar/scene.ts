@@ -14,6 +14,9 @@ import type { Boat, SessionState } from "./state";
 import { boatTag } from "./text";
 import type { Labels, Specification } from "./types";
 
+/** Boats of the state are numbered from zero; the spare boat never is one of them. */
+const SPARE_BOAT_ID = -1;
+
 /**
  * Builds the night of one level (turned so the channels run up the
  * screen): the scenery, the watch desk with its book grid, the boats
@@ -44,6 +47,15 @@ export function buildScene(
   const chosen = makeMarker(palette.gold, 0.7);
   chosen.visible = false;
   site.add(scenery.group, panel.group, ring, chosen);
+  /*
+   * Boats sail in seconds after the level starts. One spare boat is in the scene while the level is prepared, so the
+   * graphics card also prepares a boat's programs then; the first frame hides it, before anything is drawn.
+   */
+  const [firstSignal] = specification.signals;
+  const spareBoatTag = boatTag(specification, labels, { signal: firstSignal });
+  const spareBoatLook = { hull: palette.nila, tag: spareBoatTag, reverse: false, lamp: LAMP_ON };
+  const spareBoat = makeBoat(SPARE_BOAT_ID, spareBoatLook, palette, ui);
+  site.add(spareBoat.group);
 
   const laneX = (lane: number) => rowX(lane, lanes, laneSpacing);
   /** A lantern shows its signal's colour (Koh Ahong's reverse question: a plain lantern). */
@@ -98,6 +110,7 @@ export function buildScene(
   };
 
   const tick = (deltaSeconds: number, elapsed: number) => {
+    spareBoat.group.visible = false;
     const isAiming = !!state.flash && state.clock - state.flash.at < 1.8;
     if (state.flash && isAiming) {
       const at = scenery.light.group.position;

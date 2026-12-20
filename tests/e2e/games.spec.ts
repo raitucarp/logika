@@ -17,6 +17,7 @@ const declareGameTest = (section: SectionNode) => {
   test(slug, async ({ page }) => {
     const problems = watchPageProblems(page);
     await stillScenes(page);
+    await watchLateShaders(page);
     await page.goto(pageUrlOf(section, "permainan"));
     const playButton = page.getByRole("button", { name: playLevelButton });
     await playButton.click();
@@ -26,6 +27,7 @@ const declareGameTest = (section: SectionNode) => {
     await waitForStillScene(page);
     const boardShot = await boardCanvas.screenshot(SCENE_SHOT_OPTIONS);
     expect(await isDrawn(boardShot)).toBe(true);
+    expect(await countLateShaders(page)).toBe(0);
     expect(problems).toEqual(NO_PROBLEMS);
   });
 };

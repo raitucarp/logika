@@ -2,7 +2,9 @@
 
 import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { noop } from "lodash-es";
 import { disposeSceneResources } from "./dispose-three";
+import { prepareShaders } from "./prepare-shaders";
 
 export interface ThreeStageContext {
   readonly scene: THREE.Scene;
@@ -106,19 +108,28 @@ export function ThreeStageCanvas({
     const resizeObserver = new ResizeObserver(fitRendererToContainer);
     resizeObserver.observe(container);
 
-    let animationFrameId = 0;
-    let elapsed = 0;
+    const loop = { frameRequest: 0, elapsed: 0, freeSamples: noop };
     const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
-      elapsed += FRAME_TICK;
-      frameRef.current?.(stageContext, elapsed);
+      loop.frameRequest = requestAnimationFrame(animate);
+      loop.elapsed += FRAME_TICK;
+      frameRef.current?.(stageContext, loop.elapsed);
       renderer.render(scene, camera);
     };
-    animate();
+    // The first frame waits for the graphics card, so building the scene's shaders does not freeze the page.
+    const shaderPreparation = new AbortController();
+    const { signal } = shaderPreparation;
+    const startDrawing = (freeSamples: VoidFunction) => {
+      if (signal.aborted) return freeSamples();
+      loop.freeSamples = freeSamples;
+      animate();
+    };
+    void prepareShaders(stageContext, signal).then(startDrawing);
 
     return () => {
+      shaderPreparation.abort();
       resizeObserver.disconnect();
-      cancelAnimationFrame(animationFrameId);
+      cancelAnimationFrame(loop.frameRequest);
+      loop.freeSamples();
       if (typeof userCleanup === "function") userCleanup();
       disposeSceneResources(scene);
       renderer.dispose();

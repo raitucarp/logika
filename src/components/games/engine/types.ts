@@ -42,6 +42,8 @@ export interface IsometricStage {
   /** Integer tile under the pointer (tiles are centred on integer coordinates). */
   readonly pickTile: (clientX: number, clientY: number) => TileCoordinate | null;
   readonly clearRoot: () => void;
+  /** Holds the frames until the graphics card is ready to draw what `root` now holds; resolves when it is. */
+  readonly prepareLevel: () => Promise<void>;
   readonly dispose: () => void;
 }
 

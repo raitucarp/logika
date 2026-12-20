@@ -4,7 +4,7 @@ import { flattenTree } from "@/components/three/dispose-three";
 
 interface PreparedStage {
   readonly scene: THREE.Scene;
-  readonly camera: THREE.PerspectiveCamera;
+  readonly camera: THREE.Camera;
   readonly renderer: THREE.WebGLRenderer;
 }
 
@@ -52,11 +52,12 @@ function createShadowSamples(sceneObjects: readonly THREE.Object3D[]) {
 const canTellReadiness = (program: object): program is PendingProgram => "isReady" in program;
 const isProgramReady = (program: PendingProgram) => program.isReady();
 
-async function waitForPrograms(programs: readonly PendingProgram[]): Promise<void> {
-  if (every(programs, isProgramReady)) return;
+/** Waits until every program is ready, or until the scene is no longer wanted: a freed program never becomes ready. */
+async function waitForPrograms(programs: readonly PendingProgram[], signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted || every(programs, isProgramReady)) return;
   const waitBeforeNextCheck = (resolve: VoidFunction) => setTimeout(resolve, READY_CHECK_MILLISECONDS);
   await new Promise<void>(waitBeforeNextCheck);
-  return waitForPrograms(programs);
+  return waitForPrograms(programs, signal);
 }
 
 const disposeSample = ({ geometry, material }: THREE.Mesh<THREE.BufferGeometry, THREE.MeshDepthMaterial>) => {
@@ -70,22 +71,27 @@ const disposeSample = ({ geometry, material }: THREE.Mesh<THREE.BufferGeometry, 
  *
  * Besides what is drawn straight onto the page, shadows and whatever is seen through glass or water are first drawn
  * into pictures of their own, which takes other programs. Returns what frees the samples made for the shadows; the
- * programs stay ready for as long as the samples are kept.
+ * programs stay ready for as long as the samples are kept. Aborting `signal` ends the wait early, so the scene may be
+ * freed at once.
  */
-export async function prepareShaders({ scene, camera, renderer }: PreparedStage): Promise<VoidFunction> {
+export async function prepareShaders(
+  { scene, camera, renderer }: PreparedStage,
+  signal?: AbortSignal
+): Promise<VoidFunction> {
   const sceneObjects = flattenTree(scene);
   const shadowSamples = createShadowSamples(sceneObjects);
   const isSeenThroughGlass = some(flatMap(sceneObjects, materialsOf), isSeeThrough);
 
   const pictureTarget = new THREE.WebGLRenderTarget(1, 1);
   renderer.setRenderTarget(pictureTarget);
-  renderer.compile(new THREE.Group().add(...shadowSamples), camera, scene);
+  // `add()` with nothing to add reports an error, so a scene that casts no shadows skips this pass.
+  if (shadowSamples.length > 0) renderer.compile(new THREE.Group().add(...shadowSamples), camera, scene);
   if (isSeenThroughGlass) renderer.compile(scene, camera);
   renderer.setRenderTarget(null);
   pictureTarget.dispose();
   renderer.compile(scene, camera);
 
   const { programs } = renderer.info;
-  await waitForPrograms(filter(programs, canTellReadiness));
+  await waitForPrograms(filter(programs, canTellReadiness), signal);
   return () => forEach(shadowSamples, disposeSample);
 }

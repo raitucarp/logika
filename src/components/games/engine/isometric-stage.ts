@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { disposeSceneResources } from "@/components/three/dispose-three";
 import paletteJson from "@/data/games/palette.json";
+import { createLevelShaders } from "./level-shaders";
 import { createPicker } from "./picking";
 import { tickEffects } from "./shaders/effect-materials";
 import { createStageCamera } from "./stage-camera";
@@ -10,14 +11,15 @@ import type { FrameCallback, GamePalette, IsometricStage } from "./types";
 /** Longest step a frame may advance, so a background tab does not make things jump. */
 const MAX_FRAME_SECONDS = 0.05;
 
-/** Runs `renderFrame` after every subscriber, once per animation frame. */
+/** Runs `renderFrame` after every subscriber, once per animation frame, except while paused. */
 function createFrameLoop(renderFrame: VoidFunction) {
   const subscribers = new Set<FrameCallback>();
   const clock = new THREE.Clock();
-  const loopState = { frameRequest: 0, elapsedSeconds: 0 };
+  const loopState = { frameRequest: 0, elapsedSeconds: 0, isPaused: false };
 
   const runFrame = () => {
     loopState.frameRequest = requestAnimationFrame(runFrame);
+    if (loopState.isPaused) return;
     const deltaSeconds = Math.min(clock.getDelta(), MAX_FRAME_SECONDS);
     loopState.elapsedSeconds += deltaSeconds;
     tickEffects(deltaSeconds);
@@ -35,7 +37,13 @@ function createFrameLoop(renderFrame: VoidFunction) {
     cancelAnimationFrame(loopState.frameRequest);
     subscribers.clear();
   };
-  return { onFrame, stopLoop };
+  const pauseFrames = () => {
+    loopState.isPaused = true;
+  };
+  const resumeFrames = () => {
+    loopState.isPaused = false;
+  };
+  return { onFrame, stopLoop, pauseFrames, resumeFrames };
 }
 
 /**
@@ -56,8 +64,10 @@ export function createIsometricStage(container: HTMLElement): IsometricStage {
   resizeObserver.observe(container);
 
   const renderFrame = () => renderer.render(scene, camera);
-  const { onFrame, stopLoop } = createFrameLoop(renderFrame);
+  const { onFrame, stopLoop, pauseFrames, resumeFrames } = createFrameLoop(renderFrame);
   const { pick, pickGround, pickTile } = createPicker(camera, canvas, root);
+  const frameHold = { pauseFrames, resumeFrames };
+  const { prepareLevel, disposeLevelShaders } = createLevelShaders({ scene, camera, renderer }, frameHold);
 
   const clearRoot = () => {
     const holder = new THREE.Scene();
@@ -70,6 +80,7 @@ export function createIsometricStage(container: HTMLElement): IsometricStage {
   const dispose = () => {
     stopLoop();
     resizeObserver.disconnect();
+    disposeLevelShaders();
     clearRoot();
     disposeSceneResources(scene);
     renderer.dispose();
@@ -89,6 +100,7 @@ export function createIsometricStage(container: HTMLElement): IsometricStage {
     pickGround,
     pickTile,
     clearRoot,
+    prepareLevel,
     dispose,
   };
 }
