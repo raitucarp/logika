@@ -53,6 +53,12 @@ Halaman [Kamus Simbol](https://logika.raitucarp.name/kamus/) mengumpulkan 58 sim
 - **Pohon Kemahiran**: setiap bab tampil sebagai medali pada pohon radial: gerbang di tengah, satu sektor per wilayah, dan cincin ke luar menurut kedalaman prasyarat. Jalur yang prasyaratnya terpenuhi menyala, pilihan antar-sistem bukti berkumpul di satu permata, dan di ponsel pohon tampil sebagai daftar.
 - **Graf kurikulum**: prasyarat 81 bab Open Logic dibaca dari rujukan silang `\olref` di naskah `.tex`, ditambah lapisan kurasi (nama Indonesia, bab opsional, empat sistem bukti sebagai "pilih satu", dan urutan baca buku ajar sebagai jalur ekspedisi). Isi tidak pernah dikunci; prasyarat hanya menjadi saran.
 
+## Izin dan pencatatan aktivitas
+
+- Sebuah kartu kecil di sudut layar menanyakan izin sekali setiap kunjungan, tanpa menutupi bacaan. Jawabannya bisa diubah di halaman [Privasi](https://logika.raitucarp.name/privasi/).
+- **Jika diizinkan**, aktivitas belajar dikirim ke Google Analytics. Setiap bentuk materi punya keluarga event dan kategorinya sendiri (`story_scroll` pada Cerita Pendek, `song_play` pada Lirik & Nada, `game_level_win` beserta bintang dan skornya pada Permainan), begitu pula poin, lencana, gelar, dan rangkaian hari. Kata yang diketik di kotak pencarian tidak pernah dikirim.
+- **Jika ditolak**, tidak ada yang dikirim, kemajuan tidak disimpan, dan seluruh gamifikasi dimatikan. Semua materi tetap terbuka, dan kemajuan lama muncul lagi bila izin diberikan.
+
 ## Teknologi
 
 - [Next.js](https://nextjs.org/) (App Router) dengan ekspor statis, di-host di GitHub Pages
@@ -61,6 +67,7 @@ Halaman [Kamus Simbol](https://logika.raitucarp.name/kamus/) mengumpulkan 58 sim
 - [Remotion](https://www.remotion.dev/) untuk animasi visual
 - [KaTeX](https://katex.org/) untuk notasi matematika
 - [Dexie](https://dexie.org/) (IndexedDB) dan [Jotai](https://jotai.org/) untuk menyimpan kemajuan belajar di peramban
+- [Google Tag Manager](https://marketingplatform.google.com/about/tag-manager/) dengan Google Analytics untuk mencatat aktivitas belajar; hanya aktif di alamat situs yang terbit, dan hanya setelah pengunjung memberi izin
 - [lodash-es](https://lodash.com/) dan [ts-pattern](https://github.com/gvergnaud/ts-pattern) untuk gaya pemrograman fungsional
 - [Radix UI](https://www.radix-ui.com/), [Framer Motion](https://motion.dev/), ikon dari [Game Icons](https://game-icons.net/), [Phosphor](https://phosphoricons.com/), dan [Lucide](https://lucide.dev/)
 
@@ -82,14 +89,14 @@ Buka `http://localhost:3000`.
 | `npm run dev` | Server pengembangan |
 | `npm run build` | Ekspor statis ke folder `out/` |
 | `npm run lint` | Pemeriksaan ESLint |
+| `npx prettier --write <berkas>` | Merapikan format berkas sesuai `.prettierrc.json` |
 | `npm run check:lines` | Memastikan setiap berkas kode di bawah 150 baris |
 | `npm test` | Test unit dan snapshot (Vitest) untuk logika poin, lencana, kurikulum, SEO, dan teks LLM |
-| `npm run test:e2e` | Membangun situs, lalu test end-to-end di Chromium (Playwright): rute, permainan, diorama, gamifikasi, kamus, SEO |
+| `npm run test:e2e` | Membangun situs, lalu test end-to-end di Chromium (Playwright): rute, permainan, diorama, gamifikasi, kamus, SEO, analitik |
 | `npm run test:e2e:baseline` | Membangun situs, lalu mengambil ulang gambar acuan diorama dari kode saat ini |
 | `npm run build:world` | Menggambar ulang peta Benua Nalar dari `src/data/catalog/world.json` |
 | `node scripts/curriculum/build-curriculum.mjs` | Membangun ulang graf kurikulum dari naskah Open Logic di folder `OpenLogic/` (salinan lokal, tidak ikut repo) |
 | `node scripts/gamification/weigh-sections.mjs` | Menghitung ulang bobot poin setiap bagian dari naskah Open Logic, babak permainan, dan tantangan lab (jalankan setiap kali bagian baru terbit) |
-| `npx prettier --write <berkas>` | Merapikan format berkas sesuai `.prettierrc.json` |
 | `node scripts/brand/render-og.mjs` | Membuat gambar pratinjau sosial setiap bagian dari ilustrasi utamanya |
 
 Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub Pages lewat [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
@@ -99,6 +106,7 @@ Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub 
 - **Test unit dan snapshot** (`tests/unit/`, Vitest) memeriksa perilaku logika di `src/lib`. Snapshot menyimpan contoh keluaran lengkap (llms.txt, metadata satu halaman, kelangkaan lencana) dan sidik jari keluaran sisanya (metadata 612 halaman format, nilai poin setiap bab), sehingga perubahan sekecil apa pun di mana pun ikut terdeteksi. Bila perubahan memang disengaja, perbarui snapshot dengan `npx vitest run -u`.
 - **Test end-to-end** (`tests/e2e/`, Playwright) membuka hasil `npm run build` di Chromium. Folder `out/` disajikan di port 3200 dengan cara yang sama seperti GitHub Pages, jadi yang diuji adalah situs yang benar-benar terbit. Untuk menguji server lain, misalnya server pengembangan, setel `E2E_BASE_URL`. Setiap halaman diperiksa agar tampil tanpa galat konsol atau permintaan gagal. Setiap permainan dan diorama diperiksa agar benar-benar tergambar, dan setiap diorama dibandingkan dengan gambar acuan (papan permainan tidak, karena bayangan awan di atasnya terus bergeser). Adegan 3D digambar oleh kartu grafis di Windows dan macOS, empat sekaligus (sekitar empat menit untuk semuanya). Di mesin lain, atau bila `E2E_WEBGL=software` disetel, adegan digambar oleh prosesor satu per satu, dan itu bisa memakan waktu lebih dari satu jam; untuk pemeriksaan halaman saja, jalankan `npx playwright test --project=halaman` setelah `npm run build`. Alur gamifikasi diperiksa dari menandai format selesai sampai memulihkan cadangan.
 - Gambar acuan disimpan lokal di `.e2e-baselines/` dan tidak ikut repo. Ambil acuannya dari kode sebelum perubahan (`npm run test:e2e:baseline`), lalu bandingkan setelahnya (`npm run test:e2e`).
+- **Tes yang sudah lolos tidak diulang** selama berkas situs yang dimuatnya, kode tesnya, dan gambar acuannya tidak berubah; di laporan ia tertulis *skipped*. Setel `E2E_RERUN=1` untuk menjalankan semuanya lagi. Tes berhenti di kegagalan pertama, jadi setelah diperbaiki cukup jalankan perintah yang sama. Untuk menelusuri sebuah kegagalan, jalankan `npx playwright test --last-failed --trace on`. Di GitHub Actions ketiganya tidak berlaku.
 - Secara bawaan, test rute membuka satu format per bagian secara bergiliran. Untuk membuka ke-17 format di setiap bagian, setel `E2E_ALL_FORMATS=1` (PowerShell: `$env:E2E_ALL_FORMATS=1; npm run test:e2e`).
 - Alur terbit otomatis menjalankan `npm test` sebelum membangun situs.
 
@@ -106,8 +114,7 @@ Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub 
 
 ```
 src/
-- **Tes yang sudah lolos tidak diulang** selama berkas situs yang dimuatnya, kode tesnya, dan gambar acuannya tidak berubah; di laporan ia tertulis *skipped*. Setel `E2E_RERUN=1` untuk menjalankan semuanya lagi. Tes berhenti di kegagalan pertama, jadi setelah diperbaiki cukup jalankan perintah yang sama. Untuk menelusuri sebuah kegagalan, jalankan `npx playwright test --last-failed --trace on`. Di GitHub Actions ketiganya tidak berlaku.
-  app/              Halaman dan rute (beranda, peta, jelajah, kamus, profil, tentang, materi)
+  app/              Halaman dan rute (beranda, peta, jelajah, kamus, profil, tentang, bantuan, privasi, ketentuan, lisensi, materi)
   components/
     formats/        Tampilan ke-17 bentuk materi
     games/          Permainan isometrik; engine/ berisi mesin three.js bersama
@@ -115,6 +122,8 @@ src/
     home/           Beranda: panorama dan penjelajah topik
     glossary/       Kamus Simbol: pencarian dan kartu entri
     profile/        Profil: lencana, gelar, dan pohon kemahiran
+    document/       Halaman bacaan biasa: Bantuan, Privasi, Ketentuan, Sumber & Lisensi
+    privacy/        Izin mencatat aktivitas: kartu kecil dan pilihan di halaman Privasi
     ...             Komponen antarmuka lain (peta, footer, dll.)
   data/
     catalog/        Daftar bagian, bab, bentuk materi, dan rute peta
@@ -124,7 +133,7 @@ src/
     gamification/   Lencana, gelar, dan metadatanya
     glossary/       Simbol dan istilah Kamus Simbol, satu berkas per bab
     copy/           Seluruh teks antarmuka
-  lib/              Utilitas, SEO, logika poin, dan penguasaan kurikulum
+  lib/              Utilitas, SEO, logika poin, penguasaan kurikulum, dan analitik
   store/            State global (Jotai)
 public/images/      Ilustrasi setiap bagian, ornamen setiap bab, lencana, dan gambar situs
 public/og/          Gambar pratinjau sosial per bagian

@@ -5,7 +5,7 @@ import { match } from "ts-pattern";
 import { getSectionUrl, type SectionNode } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { formatPointCount, sectionPotential } from "@/lib/gamification/points";
-import { ICON_SIZES } from "@/components/ui/attributes";
+import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { cardFooter, eyebrow, heading, imageScrim, pill, text } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
@@ -78,7 +78,7 @@ function LiveSectionCard({ section, cardImage }: SectionCardViewProps) {
           <p className={s.summary()}>{summary}</p>
         </div>
         <div className={CLASS_NAMES.footer}>
-          <span>{pointsLabel}</span>
+          <span className={GAMIFIED}>{pointsLabel}</span>
           <PiArrowRightBold className={ICON_SIZES.md} />
         </div>
       </div>

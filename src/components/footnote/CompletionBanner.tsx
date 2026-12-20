@@ -6,7 +6,7 @@ import { PiCheckCircleFill } from "react-icons/pi";
 import { GiSparkles } from "react-icons/gi";
 import { match } from "ts-pattern";
 import { FORMAT_SEQUENCE, type FormatDefinition } from "@/data/catalog";
-import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
+import { BUTTON_TYPE, GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { pill, surface, text } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
 import formatsUiCopy from "@/data/copy/formats-ui.json";
@@ -16,7 +16,7 @@ const { footnote } = formatsUiCopy;
 const CLAIM_HOVER = { scale: 1.03 };
 const CLAIM_TAP = { scale: 0.96 };
 
-const BANNER_CLASS_NAME = surface({ ambient: true, padding: "lg", className: s.layout() });
+const BANNER_CLASS_NAME = cn(surface({ ambient: true, padding: "lg", className: s.layout() }), GAMIFIED);
 const BADGE_CLASS_NAME = cn(pill({ tone: "gold" }), "gap-1.5");
 const DETAIL_CLASS_NAME = text({ leading: "none", className: "mt-1" });
 

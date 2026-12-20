@@ -2,7 +2,7 @@
 
 import React from "react";
 import { match } from "ts-pattern";
-import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { BUTTON_TYPE, GAMIFIED } from "@/components/ui/attributes";
 import gamesCopy from "@/data/copy/games.json";
 import type { GameDefinition } from "@/data/games/types";
 import { isUnlocked, type GameProgress } from "./game-progress";
@@ -39,7 +39,7 @@ function LevelButton({ levelIndex, name, stars, levelState, onSelect }: LevelBut
   const hint = isLocked ? lockedHint : name;
   const levelNumber = levelIndex + 1;
   const buttonClass = shellStyles.level({ state: levelState });
-  const starRow = stars > 0 && <span className={shellStyles.levelStars()}>{"★".repeat(stars)}</span>;
+  const starRow = stars > 0 && <span className={shellStyles.levelStars({ className: GAMIFIED })}>{"★".repeat(stars)}</span>;
   const handleSelect = () => onSelect(levelIndex);
 
   return (

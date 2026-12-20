@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Player, type PlayerRef } from "@remotion/player";
 import { GiFilmProjector } from "react-icons/gi";
 import type { TopicContent } from "@/data/topic-schema";
@@ -8,6 +8,7 @@ import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { container, eyebrow, heading, surface, text } from "@/components/ui/recipes";
+import { trackActivity } from "@/lib/analytics/activity";
 import { getTopicModule } from "./topic-modules";
 import { remotionMath as s } from "./RemotionMathFormat.styles";
 
@@ -38,6 +39,22 @@ const CLASS_NAMES = {
   sceneTime: "font-mono-code text-[11px] font-bold text-primary",
   sceneLabel: "mt-1 text-xs font-semibold",
 } as const;
+
+/** Reports every start and stop of the animation, whichever control caused it. */
+function usePlaybackReport(playerRef: React.RefObject<PlayerRef | null>) {
+  useEffect(() => {
+    const { current: player } = playerRef;
+    if (!player) return;
+    const reportPlay = () => trackActivity("play");
+    const reportPause = () => trackActivity("pause");
+    player.addEventListener("play", reportPlay);
+    player.addEventListener("pause", reportPause);
+    return () => {
+      player.removeEventListener("play", reportPlay);
+      player.removeEventListener("pause", reportPause);
+    };
+  }, [playerRef]);
+}
 
 const AnimationHeader = ({ animation: { title, subtitle } }: Pick<TopicContent, "animation">) => (
   <header className={CLASS_NAMES.header}>
@@ -77,10 +94,12 @@ export function RemotionMathFormat({ topic }: { readonly topic: TopicContent }) 
   const { scenes, sceneLabels, stageLabels } = animation;
   const playerRef = useRef<PlayerRef>(null);
   const [selectedScene, setSelectedScene] = useState(0);
+  usePlaybackReport(playerRef);
 
   const CompositionComponent = getTopicModule(slug)?.Composition;
 
   function jumpToScene(idx: number) {
+    trackActivity("scene_open", { scene_number: idx + 1 });
     setSelectedScene(idx);
     if (playerRef.current) {
       playerRef.current.seekTo(idx * FRAMES_PER_SCENE + SCENE_LEAD_IN_FRAMES);

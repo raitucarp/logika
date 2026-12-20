@@ -9,6 +9,7 @@ import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { container, coverImage, eyebrow, heading, surface, text } from "@/components/ui/recipes";
+import { trackActivity } from "@/lib/analytics/activity";
 import { CurrentTurnPanel, DialogueBubble, type DialogueLine } from "./SocraticParts";
 import { socratic as s } from "./SocraticFormat.styles";
 
@@ -26,6 +27,12 @@ const CLASS_NAMES = {
 
 const lineOf = ({ speaker, text: turnText }: SocraticTurn): DialogueLine => ({ speaker, text: turnText });
 
+/** A turn with nothing to answer and nowhere to go on to ends the dialogue. */
+const reportIfLast = (turn?: SocraticTurn) => {
+  const isLastTurn = turn && !turn.nextId && !turn.choices?.length;
+  if (isLastTurn) trackActivity("finish", { question_id: turn.id });
+};
+
 /** The dialogue so far and the turn waiting for the learner, from the first turn onwards. */
 function useSocraticDialogue(turns: readonly SocraticTurn[]) {
   const [firstTurn] = turns;
@@ -35,6 +42,8 @@ function useSocraticDialogue(turns: readonly SocraticTurn[]) {
 
   const choose = ({ label, nextId, insight }: { label: string; nextId: string; insight: string }) => {
     const nextTurn = turnsById.get(nextId);
+    trackActivity("answer", { question_id: currentId, answer: label });
+    reportIfLast(nextTurn);
     const learnerLine: DialogueLine = { speaker: "Murid", text: label, insight };
     const additions = compact([learnerLine, nextTurn && lineOf(nextTurn)]);
     setHistory((lines) => [...lines, ...additions]);
@@ -44,11 +53,14 @@ function useSocraticDialogue(turns: readonly SocraticTurn[]) {
   const advance = (nextId: string) => {
     const nextTurn = turnsById.get(nextId);
     if (!nextTurn) return;
+    trackActivity("continue", { question_id: nextId });
+    reportIfLast(nextTurn);
     setHistory((lines) => [...lines, lineOf(nextTurn)]);
     setCurrentId(nextId);
   };
 
   const restart = () => {
+    trackActivity("restart", { question_id: currentId });
     setHistory([lineOf(firstTurn)]);
     setCurrentId(firstTurn.id);
   };

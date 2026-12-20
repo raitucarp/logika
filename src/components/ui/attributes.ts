@@ -30,6 +30,9 @@ export const KEEPS_MAP_STILL = { "data-map-ui": true } as const;
 /** Pictures below the first screen load when the reader comes near them. */
 export const LAZY_LOADING = "lazy";
 
+/** Marks points, badges and progress: the stylesheet hides them when the visitor does not allow them to be kept. */
+export const GAMIFIED = "gamified";
+
 /** The square sizes icons come in. */
 export const ICON_SIZES = {
   xs: "h-3 w-3",

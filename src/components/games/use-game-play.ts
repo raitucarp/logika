@@ -7,6 +7,7 @@ import type { GameDefinition } from "@/data/games/types";
 import type { GameEvent, HudItem, ToastTone } from "./engine/types";
 import type { GameToast } from "./GameHud";
 import type { OverlayState } from "./GameOverlay";
+import { useGameReport } from "./use-game-report";
 import * as gameProgress from "./game-progress";
 
 const { commitProgress, firstOpenLevelIndex, getProgressSnapshot, getServerProgress, subscribeProgress, withResult } = gameProgress;
@@ -51,10 +52,12 @@ export function useGamePlay({ sectionSlug, levels }: GameDefinition) {
   const { [levelIndex]: level } = levels;
   const { id: levelId } = level;
   const isLast = levelIndex === levels.length - 1;
+  const { reportStart, reportGameEvent, reportLevelChosen } = useGameReport(level, levelIndex);
 
   const handleEvent = useCallback(
-    (gameEvent: GameEvent) =>
-      match(gameEvent)
+    (gameEvent: GameEvent) => {
+      reportGameEvent(gameEvent);
+      return match(gameEvent)
         .with({ type: "hud" }, ({ items }) => setHudItems(items))
         .with({ type: "toast" }, ({ text, tone }) => showToast(text, tone))
         .with({ type: "win" }, ({ stars, note }) => {
@@ -64,11 +67,13 @@ export function useGamePlay({ sectionSlug, levels }: GameDefinition) {
           setOverlay({ kind: "won", stars, note, isLast });
         })
         .with({ type: "lose" }, ({ reason }) => setOverlay({ kind: "lost", reason }))
-        .exhaustive(),
-    [sectionSlug, levelId, isLast, showToast]
+        .exhaustive();
+    },
+    [sectionSlug, levelId, isLast, showToast, reportGameEvent]
   );
 
   const startLevel = () => {
+    reportStart();
     setChosenIndex(levelIndex);
     setHudItems(NO_HUD_ITEMS);
     hideToast();
@@ -77,6 +82,7 @@ export function useGamePlay({ sectionSlug, levels }: GameDefinition) {
   };
   const showBriefing = () => setOverlay(BRIEFING);
   const chooseLevel = (nextIndex: number) => {
+    reportLevelChosen(nextIndex);
     setChosenIndex(nextIndex);
     showBriefing();
   };

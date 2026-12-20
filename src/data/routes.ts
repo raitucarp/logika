@@ -5,4 +5,8 @@ export const SITE_ROUTES = {
   catalog: "/jelajah/",
   profile: "/profil/",
   about: "/tentang/",
+  help: "/bantuan/",
+  privacy: "/privasi/",
+  terms: "/ketentuan/",
+  licences: "/lisensi/",
 } as const;

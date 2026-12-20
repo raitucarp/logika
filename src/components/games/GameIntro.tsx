@@ -5,7 +5,7 @@ import { GiConsoleController } from "react-icons/gi";
 import { ceil, sumBy } from "lodash-es";
 import gamesCopy from "@/data/copy/games.json";
 import { RichMathText } from "@/components/RichMathText";
-import { ICON_SIZES } from "@/components/ui/attributes";
+import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { heading, pill, surface } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
 import type { GameDefinition } from "@/data/games/types";
@@ -25,7 +25,7 @@ const CLASS_NAMES = {
   premise: "mt-4 text-sm leading-relaxed text-ink-muted sm:text-base",
   meta: cn(shellStyles.meta(), "mt-4"),
   minutes: pill({ tone: "secondary", size: "sm" }),
-  stars: pill({ tone: "gold", size: "sm" }),
+  stars: pill({ tone: "gold", size: "sm", className: GAMIFIED }),
   rules: "space-y-5",
   levelMapHeading: cn(shellStyles.listHeading(), "mt-6"),
   outro: surface({ variant: "inset", radius: "2xl", padding: "sm", className: "mt-6" }),

@@ -9,6 +9,7 @@ import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { container, heading, surface, text } from "@/components/ui/recipes";
+import { trackActivity } from "@/lib/analytics/activity";
 import { FabelPage, type FabelPageContent } from "./FabelPage";
 import { fabel as s } from "./FabelFormat.styles";
 
@@ -97,13 +98,19 @@ function MoralCard({ isShown, moral }: { readonly isShown: boolean; readonly mor
 export function FabelFormat({ topic: { fabel } }: { readonly topic: TopicContent }) {
   const { pages, moral } = fabel;
   const [pageIdx, setPageIdx] = useState(0);
-  const isLastPage = pageIdx === pages.length - 1;
+  const { length: pageCount } = pages;
+  const isLastPage = pageIdx === pageCount - 1;
+  const turnTo = (nextIdx: number) => {
+    trackActivity("page_turn", { page_number: nextIdx + 1, page_count: pageCount });
+    if (nextIdx === pageCount - 1) trackActivity("finish", { page_count: pageCount });
+    setPageIdx(nextIdx);
+  };
   return (
     <article className={CLASS_NAMES.root}>
       <FabelHeader fabel={fabel} />
       <div className={CLASS_NAMES.book}>
-        <FabelPage page={pages[pageIdx]} pageCount={pages.length} />
-        <PageTurns pages={pages} pageIdx={pageIdx} onGoTo={setPageIdx} />
+        <FabelPage page={pages[pageIdx]} pageCount={pageCount} />
+        <PageTurns pages={pages} pageIdx={pageIdx} onGoTo={turnTo} />
       </div>
       <MoralCard isShown={isLastPage} moral={moral} />
     </article>

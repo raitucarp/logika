@@ -3,11 +3,12 @@
 import React, { createElement, memo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PiArrowDownBold, PiArrowRightBold } from "react-icons/pi";
-import { BUTTON_TYPE, ICON_SIZES, POLITE_UPDATES } from "@/components/ui/attributes";
+import { BUTTON_TYPE, GAMIFIED, ICON_SIZES, POLITE_UPDATES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import pagesCopy from "@/data/copy/pages.json";
 import { realmIcon } from "./realm-icons";
 import type { Realm } from "./world-data";
+import { cn } from "@/lib/utils";
 import { realmCard as s } from "./MapRealmCard.styles";
 
 const m = pagesCopy.peta.map;
@@ -20,7 +21,7 @@ const CARD_MOTION = {
   transition: { duration: 0.22 },
 } as const;
 const CLASS_NAMES = {
-  progress: "mt-2 sm:mt-3",
+  progress: cn(GAMIFIED, "mt-2 sm:mt-3"),
   head: "flex items-start gap-3",
   names: "min-w-0",
   landmark: "h-5 w-5 sm:h-6 sm:w-6",

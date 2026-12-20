@@ -3,7 +3,7 @@
 import React from "react";
 import { compact } from "lodash-es";
 import { PiArrowRightBold, PiMapPinDuotone } from "react-icons/pi";
-import { BUTTON_TYPE, DECORATIVE_ALT, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
+import { BUTTON_TYPE, DECORATIVE_ALT, GAMIFIED, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import pagesCopy from "@/data/copy/pages.json";
 import { formatPointCount, partPotential } from "@/lib/gamification/points";
@@ -13,7 +13,7 @@ import { realmCodex as s } from "./RealmCodex.styles";
 
 const c = pagesCopy.peta.codex;
 
-type CodexStat = readonly [label: string, value: string];
+type CodexStat = readonly [label: string, value: string, className?: string];
 
 /** Land and scope always; progress for an open realm; points when the realm gives any. */
 const codexStatsOf = ({ part, live: isLive }: Realm, completedKeys: readonly string[]): CodexStat[] => {
@@ -23,14 +23,14 @@ const codexStatsOf = ({ part, live: isLive }: Realm, completedKeys: readonly str
   return compact<CodexStat>([
     [c.landscapeLabel, biome],
     [c.scopeLabel, `${chapterCount} ${c.chapterUnit} · ${sectionCount} ${c.sectionUnit}`],
-    isLive && [c.progressLabel, `${progressPercent}%`],
-    potential > 0 && [c.worthLabel, `${c.pointsPrefix} ${formatPointCount(potential)} ${c.pointsUnit}`],
+    isLive && [c.progressLabel, `${progressPercent}%`, GAMIFIED],
+    potential > 0 && [c.worthLabel, `${c.pointsPrefix} ${formatPointCount(potential)} ${c.pointsUnit}`, GAMIFIED],
   ]);
 };
 
 export function CodexStats({ realm, completedKeys }: { readonly realm: Realm; readonly completedKeys: readonly string[] }) {
-  const statRows = codexStatsOf(realm, completedKeys).map(([label, value]) => (
-    <div key={label} className={s.stat()}>
+  const statRows = codexStatsOf(realm, completedKeys).map(([label, value, className]) => (
+    <div key={label} className={s.stat({ className })}>
       <dt className={s.statLabel()}>{label}</dt>
       <dd className={s.statValue()}>{value}</dd>
     </div>

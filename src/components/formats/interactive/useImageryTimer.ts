@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { TopicContent } from "@/data/topic-schema";
+import { trackActivity } from "@/lib/analytics/activity";
 
 const ONE_SECOND_MS = 1000;
 
@@ -13,6 +14,7 @@ export function useImageryTimer(steps: ImagerySteps) {
   const [isRunning, setIsRunning] = useState(false);
 
   function goToStep(nextIdx: number) {
+    trackActivity("step_open", { step_number: nextIdx + 1, step_count: steps.length });
     setStepIdx(nextIdx);
     setSecondsLeft(steps[nextIdx].durationSec);
     setIsRunning(false);
@@ -32,7 +34,13 @@ export function useImageryTimer(steps: ImagerySteps) {
     return () => clearInterval(ticker);
   }, [isRunning, secondsLeft]);
 
+  const hasRunOut = secondsLeft === 0;
+  useEffect(() => {
+    if (hasRunOut) trackActivity("timer_finish", { step_number: stepIdx + 1 });
+  }, [hasRunOut, stepIdx]);
+
   const toggleTimer = () => {
+    trackActivity(isRunning ? "timer_pause" : "timer_start", { step_number: stepIdx + 1, seconds_left: secondsLeft });
     if (secondsLeft === 0) setSecondsLeft(step.durationSec);
     setIsRunning((wasRunning) => !wasRunning);
   };

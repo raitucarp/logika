@@ -10,8 +10,11 @@ import {
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
+import { ConsentCard } from "@/components/privacy/ConsentCard";
 import { SITE_METADATA, SITE_VIEWPORT } from "@/data/copy/site-metadata";
+import { GoogleTag } from "@/components/seo/GoogleTag";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { EARLY_SCRIPT } from "@/lib/analytics/early-scripts";
 import { WEBSITE_JSON_LD } from "@/lib/seo/json-ld";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
@@ -54,6 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang={DOCUMENT_LANGUAGE} className={FONT_CLASS_NAMES} suppressHydrationWarning={ACCEPTS_EARLY_THEME}>
       <head>
         <script dangerouslySetInnerHTML={SAVED_THEME_SCRIPT} />
+        <script dangerouslySetInnerHTML={EARLY_SCRIPT} />
       </head>
       <body className={BODY_CLASS_NAME}>
         <JsonLd data={WEBSITE_JSON_LD} />
@@ -61,6 +65,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <AmbientBackdrop />
           <div className={CONTENT_CLASS_NAME}>{children}</div>
         </Providers>
+        <ConsentCard />
+        <GoogleTag />
       </body>
     </html>
   );

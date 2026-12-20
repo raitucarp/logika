@@ -1,8 +1,11 @@
+import { isProgressAllowed } from "@/lib/analytics/consent-store";
+import { trackEvents } from "@/lib/analytics/track";
 import { toCompletionKey } from "@/lib/completion-key";
 import type { GamificationSnapshot } from "@/store/atoms";
 import type { BadgeDefinition } from "./badges";
 import { readGameStarsBySlug, withNewBadges, type BadgeUnlock } from "./badge-context";
 import { pointsBreakdown } from "./points-earned";
+import { eventsBetween } from "./progress-events";
 import { persistFormatCompletion, persistMeta, readStoredSnapshot } from "./snapshot-store";
 import { computeUpdatedStreak, getTodayIso } from "./streak";
 
@@ -45,6 +48,9 @@ const unchangedUpdate = (snapshot: GamificationSnapshot): GamificationUpdate => 
   return { snapshot, newlyEarnedXp, newBadges };
 };
 
+/** Tells Google Analytics, when the visitor allows it, what this step of progress brought. */
+const reportProgress = (before: GamificationSnapshot, after: GamificationSnapshot) => trackEvents(eventsBetween(before, after));
+
 /** Studying today counts toward the streak. */
 const withStudyToday = (snapshot: GamificationSnapshot): GamificationSnapshot => {
   const streakState = computeUpdatedStreak(snapshot);
@@ -65,12 +71,14 @@ export async function loadGamificationSnapshot(): Promise<GamificationSnapshot> 
  * day of study too.
  */
 export async function refreshGamification(current: GamificationSnapshot): Promise<GamificationUpdate> {
+  if (!isProgressAllowed()) return unchangedUpdate(current);
   const { snapshot: settled, newBadges } = settle(current);
   if (!hasChanged(current, settled)) return unchangedUpdate(current);
   const newlyEarnedXp = xpGainedFrom(current, settled);
   const hasEarnedXp = newlyEarnedXp > 0;
   const snapshot = hasEarnedXp ? withStudyToday(settled) : settled;
   await persistMeta(snapshot);
+  reportProgress(current, snapshot);
   return { snapshot, newlyEarnedXp, newBadges };
 }
 
@@ -82,7 +90,7 @@ export async function recordFormatCompletion(
   const keyParts = { sectionId, formatSlug };
   const key = toCompletionKey(keyParts);
   const { completedKeys: earlierKeys } = current;
-  if (earlierKeys.includes(key)) return unchangedUpdate(current);
+  if (!isProgressAllowed() || earlierKeys.includes(key)) return unchangedUpdate(current);
   const hydrated = true;
   const completedKeys = [...earlierKeys, key];
   const draft = { ...current, hydrated, completedKeys };
@@ -91,6 +99,7 @@ export async function recordFormatCompletion(
   const newlyEarnedXp = xpGainedFrom(current, snapshot);
   const formatCompletion = { key, sectionId, formatSlug, snapshot, newlyEarnedXp };
   await persistFormatCompletion(formatCompletion);
+  reportProgress(current, snapshot);
   return { snapshot, newlyEarnedXp, newBadges };
 }
 
@@ -99,7 +108,7 @@ export async function recordChallengeSolved(
   challengeId: string
 ): Promise<GamificationUpdate> {
   const { challengesSolved: earlierChallenges } = current;
-  if (earlierChallenges.includes(challengeId)) return unchangedUpdate(current);
+  if (!isProgressAllowed() || earlierChallenges.includes(challengeId)) return unchangedUpdate(current);
   const hydrated = true;
   const challengesSolved = [...earlierChallenges, challengeId];
   const draft = { ...current, hydrated, challengesSolved };
@@ -107,5 +116,6 @@ export async function recordChallengeSolved(
   const { snapshot, newBadges } = settle(studiedDraft);
   const newlyEarnedXp = xpGainedFrom(current, snapshot);
   await persistMeta(snapshot);
+  reportProgress(current, snapshot);
   return { snapshot, newlyEarnedXp, newBadges };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { trackActivity } from "@/lib/analytics/activity";
 import { RealmAtlas } from "./RealmAtlas";
 import { RealmCodex } from "./RealmCodex";
 import { WorldMap, type Flight } from "./WorldMap";
@@ -38,6 +39,7 @@ export function PetaExperience() {
   const select = useCallback((id: string) => {
     setPickedId(id);
     const realm = REALMS_BY_ID[id];
+    if (realm) trackActivity("realm_open", { realm: realm.part.realmName, part: realm.part.slug, is_open: realm.live });
     if (realm) window.history.replaceState(null, "", `${HASH_PREFIX}${realm.part.slug}`);
   }, []);
 

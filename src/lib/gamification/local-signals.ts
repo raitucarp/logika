@@ -1,12 +1,15 @@
 /** Progress kept in localStorage rather than the database: best game stars per level, and found secrets. */
 import { flatMap, fromPairs, isArray, isNumber, isString, mergeWith, pickBy, sum, times, toPairs, uniq, values } from "lodash-es";
 import { GAME_PROGRESS_PREFIX } from "@/components/games/game-progress";
+import { isProgressAllowed } from "@/lib/analytics/consent-store";
+import { trackEvent } from "@/lib/analytics/track";
 import type { GameStarsBySlug } from "./points-earned";
 
 type JsonRecord = Readonly<Record<string, unknown>>;
 type LevelStars = Readonly<Record<string, number>>;
 
 const SECRETS_KEY = "logika:rahasia";
+const SECRET_CATEGORY = "gamifikasi_rahasia";
 const EMPTY_JSON = "null";
 const EMPTY_RECORD: JsonRecord = {};
 const NO_SECRETS: readonly string[] = [];
@@ -75,9 +78,10 @@ export const readSecrets = (): string[] => {
 export const markSecret = (flag: string) => {
   const storage = browserStorage();
   const secrets = readSecrets();
-  if (!storage || secrets.includes(flag)) return;
+  if (!storage || !isProgressAllowed() || secrets.includes(flag)) return;
   const withFlag = [...secrets, flag];
   writeStoredJson(storage, SECRETS_KEY, withFlag);
+  trackEvent("secret_found", { event_category: SECRET_CATEGORY, secret_id: flag });
 };
 
 const keepBestStars = (currentStars?: number, restoredStars?: number) => Math.max(currentStars ?? 0, restoredStars ?? 0);

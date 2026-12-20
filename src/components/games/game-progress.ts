@@ -1,5 +1,6 @@
 import { findIndex, isNumber, pickBy, sumBy } from "lodash-es";
 import type { GameLevel } from "@/data/games/types";
+import { isProgressAllowed, subscribeConsent } from "@/lib/analytics/consent-store";
 
 /** Best stars per level id, persisted per game in localStorage. */
 export type GameProgress = Readonly<Record<string, number>>;
@@ -14,6 +15,7 @@ const progressBySlug = new Map<string, GameProgress>();
 const listeners = new Set<() => void>();
 
 function readStoredProgress(sectionSlug: string): GameProgress {
+  if (!isProgressAllowed()) return EMPTY_PROGRESS;
   try {
     const storageKey = storageKeyOf(sectionSlug);
     const storedJson = window.localStorage.getItem(storageKey) ?? "{}";
@@ -36,24 +38,33 @@ export function getProgressSnapshot(sectionSlug: string): GameProgress {
 export const getServerProgress = () => EMPTY_PROGRESS;
 
 export function subscribeProgress(onChange: () => void) {
-  const handleStorageChange = ({ key }: StorageEvent) => {
-    if (!key?.startsWith(GAME_PROGRESS_PREFIX)) return;
+  const readAgain = () => {
     progressBySlug.clear();
     onChange();
   };
+  const handleStorageChange = ({ key }: StorageEvent) => {
+    if (key?.startsWith(GAME_PROGRESS_PREFIX)) readAgain();
+  };
   listeners.add(onChange);
   window.addEventListener("storage", handleStorageChange);
+  const unsubscribeConsent = subscribeConsent(readAgain);
   return () => {
+    unsubscribeConsent();
     listeners.delete(onChange);
     window.removeEventListener("storage", handleStorageChange);
   };
 }
 
-export function commitProgress(sectionSlug: string, progress: GameProgress) {
-  progressBySlug.set(sectionSlug, progress);
+const storeProgress = (sectionSlug: string, progress: GameProgress) => {
   const storageKey = storageKeyOf(sectionSlug);
   const storedJson = JSON.stringify(progress);
   window.localStorage.setItem(storageKey, storedJson);
+};
+
+/** Without permission to keep progress, a result still opens the next level but is gone with the page. */
+export function commitProgress(sectionSlug: string, progress: GameProgress) {
+  progressBySlug.set(sectionSlug, progress);
+  if (isProgressAllowed()) storeProgress(sectionSlug, progress);
   listeners.forEach((notify) => notify());
 }
 

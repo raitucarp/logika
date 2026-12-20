@@ -6,6 +6,7 @@ import type { AssemblyStageVariant, TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { Assembly3DStage } from "@/components/Assembly3DStage";
 import { container, surface } from "@/components/ui/recipes";
+import { trackActivity } from "@/lib/analytics/activity";
 import { AssemblyHeader, AssemblyProgress } from "./AssemblyHeader";
 import { AssemblyStepCard, PartCard } from "./AssemblyParts";
 
@@ -35,12 +36,22 @@ function PartsList({ partsList }: Pick<TopicContent["assembly"], "partsList">) {
 export function AssemblyFormat({ topic: { assembly } }: { readonly topic: TopicContent }) {
   const { steps, partsList, stageTitle, parts3d, stageVariant = DEFAULT_STAGE_VARIANT } = assembly;
   const [checkedSteps, setCheckedSteps] = useState<number[]>([]);
-  const toggleStep = (stepNumber: number) => setCheckedSteps((checked) => xor(checked, [stepNumber]));
-
   const doneCount = checkedSteps.length;
   const stepCount = steps.length;
   const isAllDone = doneCount === stepCount;
-  const toggleAll = () => setCheckedSteps(isAllDone ? [] : map(steps, "stepNumber"));
+
+  const toggleStep = (stepNumber: number) => {
+    const nextSteps = xor(checkedSteps, [stepNumber]);
+    const { length: nextCount } = nextSteps;
+    const stepAction = nextCount > doneCount ? "step_done" : "step_undo";
+    trackActivity(stepAction, { step_number: stepNumber, done_count: nextCount, step_count: stepCount });
+    if (nextCount === stepCount) trackActivity("finish", { step_count: stepCount });
+    setCheckedSteps(nextSteps);
+  };
+  const toggleAll = () => {
+    trackActivity(isAllDone ? "take_apart" : "assemble_all", { step_count: stepCount });
+    setCheckedSteps(isAllDone ? [] : map(steps, "stepNumber"));
+  };
   const stepCards = steps.map((step) => {
     const { stepNumber } = step;
     const isDone = checkedSteps.includes(stepNumber);

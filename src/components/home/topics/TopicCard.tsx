@@ -1,7 +1,7 @@
 import React from "react";
 import { GiSparkles } from "react-icons/gi";
 import { PiArrowRightBold } from "react-icons/pi";
-import { ICON_SIZES, IS_HIDDEN_FROM_READERS, LAZY_LOADING } from "@/components/ui/attributes";
+import { GAMIFIED, ICON_SIZES, IS_HIDDEN_FROM_READERS, LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { coverImage, imageScrim, pill, surface } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
@@ -51,7 +51,7 @@ function TopicFooter({ points }: Pick<TopicCardData, "points">) {
       <span className={s.cta()}>
         {topicCardCta} <PiArrowRightBold className={ICON_SIZES.sm} />
       </span>
-      <span className={s.points()}>
+      <span className={s.points({ className: GAMIFIED })}>
         <GiSparkles className={ICON_SIZES.sm} aria-hidden={IS_HIDDEN_FROM_READERS} />
         {pointsLine}
       </span>

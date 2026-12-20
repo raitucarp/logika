@@ -6,8 +6,9 @@ import { compact } from "lodash-es";
 import { PiArrowRightBold } from "react-icons/pi";
 import { FORMAT_SEQUENCE, PATHWAY_GROUPS, getSectionUrl, type SectionNode } from "@/data/catalog";
 import { gamificationAtom } from "@/store/atoms";
-import { ICON_SIZES } from "@/components/ui/attributes";
+import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
+import { cn } from "@/lib/utils";
 import pagesCopy from "@/data/copy/pages.json";
 import { topicCardsFor, type TopicCards } from "@/data/topic-cards";
 import { FormatCard } from "./topic/FormatCard";
@@ -20,7 +21,7 @@ const CLASS_NAMES = {
   groups: "space-y-12",
   group: "space-y-4",
   groupTitle: "font-display text-2xl font-bold",
-  progress: "text-sm font-semibold",
+  progress: cn(GAMIFIED, "text-sm font-semibold"),
   progressCount: "text-secondary",
 } as const;
 

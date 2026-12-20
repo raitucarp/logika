@@ -7,6 +7,7 @@ import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import { container, coverImage, eyebrow, heading, surface } from "@/components/ui/recipes";
+import { trackActivity } from "@/lib/analytics/activity";
 import { cn } from "@/lib/utils";
 import { NotionistAvatar } from "./NotionistAvatar";
 import { ThreadPostItem } from "./ThreadParts";
@@ -66,7 +67,10 @@ export function ThreadFormat({ topic: { slug, title, thread } }: { readonly topi
     const { index } = post;
     const hasMore = postIndex < posts.length - 1;
     const isLiked = Boolean(likedPosts[index]);
-    const toggleLike = () => setLikedPosts((liked) => ({ ...liked, [index]: !liked[index] }));
+    const toggleLike = () => {
+      trackActivity(isLiked ? "unlike" : "like", { post_number: index });
+      setLikedPosts((liked) => ({ ...liked, [index]: !isLiked }));
+    };
     return (
       <ThreadPostItem key={index} thread={thread} post={post} hasMore={hasMore} isLiked={isLiked} onToggleLike={toggleLike} />
     );

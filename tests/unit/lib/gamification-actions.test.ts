@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GAME_PROGRESS_PREFIX } from "@/components/games/game-progress";
 import gamificationCopy from "@/data/copy/gamification.json";
+import { saveConsent } from "@/lib/analytics/consent-store";
 import { PUBLISHED_SECTIONS } from "@/lib/curriculum/graph";
 import { DEFAULT_GAMIFICATION } from "@/store/atoms";
 
@@ -63,6 +64,28 @@ describe("recording progress", () => {
     const after = await loadGamificationSnapshot();
     expect(readGameStarsBySlug()).toEqual({ [sectionSlug]: { satu: 3 } });
     expect(after.totalXp).toBeGreaterThanOrEqual(before.totalXp);
+  });
+});
+
+describe("without permission to keep progress", () => {
+  beforeEach(() => {
+    fakeDatabase.clear();
+    localStorage.clear();
+  });
+
+  it("records nothing, and goes on recording once allowed", async () => {
+    const fresh = await loadGamificationSnapshot();
+    saveConsent("denied");
+    const refused = await recordFormatCompletion(fresh, sectionId, "landing");
+    const refusedChallenge = await recordChallengeSolved(fresh, "tantangan-uji");
+    markSecret("himpunan-kosong");
+    expect(refused).toEqual({ snapshot: fresh, newlyEarnedXp: 0, newBadges: [] });
+    expect(refusedChallenge.snapshot).toBe(fresh);
+    expect(readSecrets()).toEqual([]);
+    expect(fakeDatabase.pageRows.size).toBe(0);
+    saveConsent("granted");
+    const allowed = await recordFormatCompletion(fresh, sectionId, "landing");
+    expect(allowed.newlyEarnedXp).toBeGreaterThan(0);
   });
 });
 

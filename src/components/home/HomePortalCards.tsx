@@ -1,7 +1,7 @@
 import React from "react";
 import { GiTreasureMap, GiTrophyCup, GiCompass, GiOpenBook } from "react-icons/gi";
 import { PiArrowRightBold } from "react-icons/pi";
-import { ICON_SIZES } from "@/components/ui/attributes";
+import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { button, container, coverImage, heading, surface, text } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
@@ -19,8 +19,9 @@ const CLASS_NAMES = {
   progressCard: surface({ ambient: true, padding: "lg", className: s.progressCard() }),
   progressCopy: "space-y-3",
   progressHeading: heading({ level: "title" }),
+  progressDescription: text({ className: GAMIFIED }),
   progressLinks: "flex flex-wrap gap-2.5",
-  profileLink: cn(button({ variant: "secondary", size: "mdPadded" }), s.profileCta()),
+  profileLink: cn(button({ variant: "secondary", size: "mdPadded" }), s.profileCta(), GAMIFIED),
   catalogLink: button({ variant: "outline", size: "mdPadded" }),
 } as const;
 
@@ -56,11 +57,11 @@ const ProgressLinks = () => (
 const ProgressCard = () => (
   <div className={CLASS_NAMES.progressCard}>
     <div className={CLASS_NAMES.progressCopy}>
-      <span className={s.progressBadge()}>
+      <span className={s.progressBadge({ className: GAMIFIED })}>
         <GiTrophyCup className={ICON_SIZES.md} /> {portal.progressBadge}
       </span>
       <h2 className={CLASS_NAMES.progressHeading}>{portal.progressHeading}</h2>
-      <p className={text()}>{portal.progressDescription}</p>
+      <p className={CLASS_NAMES.progressDescription}>{portal.progressDescription}</p>
     </div>
     <ProgressLinks />
   </div>

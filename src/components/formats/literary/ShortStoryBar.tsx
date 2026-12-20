@@ -8,6 +8,7 @@ import formatsUi from "@/data/copy/formats-ui.json";
 import { FONTS, SCALES, type ScalePreset } from "@/components/header/presets";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { container } from "@/components/ui/recipes";
+import { trackAppearance } from "@/lib/analytics/activity";
 import { shortStory as s } from "./ShortStoryFormat.styles";
 
 const ui = formatsUi.shortStory;
@@ -39,7 +40,10 @@ function ReadingControls() {
   const [theme, setTheme] = useAtom(themeSettingsAtom);
   const changeFont = ({ target: { value } }: ChangeEvent<HTMLSelectElement>) => {
     const chosenFont = FONTS.find(({ id }) => id === value);
-    if (chosenFont) setTheme((settings) => ({ ...settings, font: chosenFont.id }));
+    if (!chosenFont) return;
+    const { id: font } = chosenFont;
+    trackAppearance({ font });
+    setTheme((settings) => ({ ...settings, font }));
   };
   const fontOptions = FONTS.map(({ id, shortLabel }) => (
     <option key={id} value={id}>
@@ -47,7 +51,10 @@ function ReadingControls() {
     </option>
   ));
   const scaleButtons = SCALES.map(({ id, compactLabel }: ScalePreset) => {
-    const chooseScale = () => setTheme((settings) => ({ ...settings, textScale: id }));
+    const chooseScale = () => {
+      trackAppearance({ textScale: id });
+      setTheme((settings) => ({ ...settings, textScale: id }));
+    };
     return (
       <button key={id} type={BUTTON_TYPE} onClick={chooseScale} className={s.scale({ active: theme.textScale === id })}>
         {compactLabel}

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, type ChangeEvent } from "react";
+import React, { useRef, useState, type ChangeEvent } from "react";
+import { difference, forEach } from "lodash-es";
 import { GiHelp } from "react-icons/gi";
 import { PiMagnifyingGlassDuotone } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
@@ -10,6 +11,8 @@ import { RichMathText } from "@/components/RichMathText";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import { AlmanacAccordion } from "@/components/ui/primitives";
 import { container, coverImage, eyebrow, field, heading, surface, text } from "@/components/ui/recipes";
+import { trackActivity } from "@/lib/analytics/activity";
+import { useSearchReport } from "@/lib/analytics/use-search-report";
 import { CategoryChips, FaqEntry, matchesFaq, type NumberedFaq } from "./FaqParts";
 import { faq as s } from "./FaqFormat.styles";
 
@@ -85,6 +88,18 @@ const ShownCount = ({ shownCount, itemCount }: ShownCountProps) => (
   </div>
 );
 
+const reportOpened = (questionId: string) => trackActivity("question_open", { question_id: questionId });
+
+/** Reports each question as it opens; the first one starts out open. */
+function useQuestionReport(openByDefault: readonly string[]) {
+  const openIdsRef = useRef(openByDefault);
+  return (openIds: string[]) => {
+    const newlyOpened = difference(openIds, openIdsRef.current);
+    openIdsRef.current = openIds;
+    forEach(newlyOpened, reportOpened);
+  };
+}
+
 /** The topic's questions, narrowed by category and by what the reader types. */
 export function FaqFormat({ topic }: { readonly topic: TopicContent }) {
   const { items } = topic.faq;
@@ -95,6 +110,12 @@ export function FaqFormat({ topic }: { readonly topic: TopicContent }) {
   const numberedItems: NumberedFaq[] = items.map((item, idx) => ({ ...item, stableNumber: idx + 1 }));
   const shownItems = numberedItems.filter((item) => matchesFaq(item, selectedCategory, ui.allCategory, query));
   const openByDefault = [shownItems[0]?.id ?? ""];
+  const reportQuestions = useQuestionReport(openByDefault);
+  useSearchReport(query, shownItems.length);
+  const chooseCategory = (category: string) => {
+    trackActivity("category_choose", { question_category: category });
+    setSelectedCategory(category);
+  };
   const faqEntries = shownItems.map((item) => <FaqEntry key={item.id} item={item} />);
 
   return (
@@ -103,12 +124,17 @@ export function FaqFormat({ topic }: { readonly topic: TopicContent }) {
         <aside className={CLASS_NAMES.aside}>
           <FaqHeader topic={topic} itemCount={itemCount} />
           <SearchField query={query} onQuery={setQuery} />
-          <CategoryChips categories={ui.categories} selected={selectedCategory} onSelect={setSelectedCategory} />
+          <CategoryChips categories={ui.categories} selected={selectedCategory} onSelect={chooseCategory} />
           <ShownCount shownCount={shownItems.length} itemCount={itemCount} />
         </aside>
 
         <div className={CLASS_NAMES.entriesCol}>
-          <AlmanacAccordion type={ACCORDION_TYPE} defaultValue={openByDefault} className={CLASS_NAMES.entries}>
+          <AlmanacAccordion
+            type={ACCORDION_TYPE}
+            defaultValue={openByDefault}
+            onValueChange={reportQuestions}
+            className={CLASS_NAMES.entries}
+          >
             {faqEntries}
           </AlmanacAccordion>
         </div>

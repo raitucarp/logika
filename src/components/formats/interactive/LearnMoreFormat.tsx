@@ -8,6 +8,7 @@ import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { BUTTON_TYPE, ICON_SIZES, NEW_TAB_LINK } from "@/components/ui/attributes";
 import { container, coverImage, eyebrow, heading, surface, text } from "@/components/ui/recipes";
+import { trackActivity } from "@/lib/analytics/activity";
 import { ExcerptText, LearnBlock, SourceExcerpts } from "./LearnMoreParts";
 import { learnMore as s } from "./LearnMoreFormat.styles";
 
@@ -73,7 +74,10 @@ export function LearnMoreFormat({ topic }: { readonly topic: TopicContent }) {
   const { slug, githubUrl, learnMore } = topic;
   const { blocks, sourceExcerpts = [] } = learnMore;
   const [isSourceShown, setIsSourceShown] = useState(false);
-  const toggleSource = () => setIsSourceShown((wasShown) => !wasShown);
+  const toggleSource = () => {
+    trackActivity(isSourceShown ? "source_hide" : "source_show");
+    setIsSourceShown(!isSourceShown);
+  };
   const hasExcerpts = sourceExcerpts.length > 0;
   const learnBlocks = blocks.map((block, idx) => <LearnBlock key={idx} block={block} />);
 

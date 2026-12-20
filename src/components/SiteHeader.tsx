@@ -5,6 +5,7 @@ import { useAtom } from "jotai";
 import { gamificationAtom, settingsDrawerOpenAtom, themeSettingsAtom, type ColorMode } from "@/store/atoms";
 import { getRankForXp } from "@/lib/gamification";
 import { container } from "@/components/ui/recipes";
+import { trackAppearance } from "@/lib/analytics/activity";
 import { cn } from "@/lib/utils";
 import { siteHeader as s } from "./SiteHeader.styles";
 import { TopicJumpDropdown } from "./header/TopicJumpDropdown";
@@ -47,7 +48,11 @@ export function SiteHeader({ currentSectionId }: { readonly currentSectionId?: s
   const openMobileMenu = () => setMobileMenuOpen(true);
   const closeMobileMenu = () => setMobileMenuOpen(false);
   const openDrawer = () => setDrawerOpen(true);
-  const toggleMode = () => setTheme((currentTheme) => ({ ...currentTheme, mode: otherModeOf(currentTheme.mode) }));
+  const toggleMode = () => {
+    const mode = otherModeOf(theme.mode);
+    trackAppearance({ mode });
+    setTheme((currentTheme) => ({ ...currentTheme, mode }));
+  };
 
   return (
     <>

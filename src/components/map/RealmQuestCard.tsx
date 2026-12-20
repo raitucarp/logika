@@ -2,7 +2,7 @@ import React from "react";
 import { GiSparkles } from "react-icons/gi";
 import { PiCheckCircleFill } from "react-icons/pi";
 import { FORMAT_SEQUENCE, getSectionUrl, type SectionNode } from "@/data/catalog";
-import { DECORATIVE_ALT, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
+import { DECORATIVE_ALT, GAMIFIED, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { imageScrim, pill } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
@@ -37,7 +37,7 @@ const QuestMedia = ({ sec: { heroImage, questName }, fallbackImg }: Omit<RealmQu
 function QuestTrack({ done }: Pick<RealmQuestCardProps, "done">) {
   const fillStyle = { width: `${(done / FORMAT_TOTAL) * 100}%` };
   return (
-    <span className={s.track()}>
+    <span className={s.track({ className: GAMIFIED })}>
       <span className={s.fill()} style={fillStyle} />
     </span>
   );
@@ -48,7 +48,7 @@ function QuestMeta({ sec, done }: Omit<RealmQuestCardProps, "fallbackImg">) {
   const isComplete = done >= FORMAT_TOTAL;
   const pointsLine = `${c.pointsPrefix} ${formatPointCount(sectionPotential(sec))} ${c.pointsUnit}`;
   return (
-    <span className={s.meta()}>
+    <span className={s.meta({ className: GAMIFIED })}>
       <span className={FORMATS_DONE_CLASS_NAME}>
         <PiCheckCircleFill className={s.check({ complete: isComplete })} /> {done} {c.doneMiddle} {FORMAT_TOTAL}{" "}
         {c.doneSuffix}

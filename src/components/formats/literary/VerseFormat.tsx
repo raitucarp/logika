@@ -8,6 +8,7 @@ import { BUTTON_TYPE } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { container, coverImage, heading, surface, text } from "@/components/ui/recipes";
+import { trackActivity } from "@/lib/analytics/activity";
 import { verse as s } from "./VerseFormat.styles";
 
 const ui = formatsUi.verse;
@@ -83,7 +84,10 @@ export function VerseFormat({ topic: { slug, verse } }: { readonly topic: TopicC
   const ornamentImage = topicOrnament(slug, "ayat");
   const { verses, closingReflection } = verse;
   const [isGlossShown, setIsGlossShown] = useState(false);
-  const toggleGloss = () => setIsGlossShown((wasShown) => !wasShown);
+  const toggleGloss = () => {
+    trackActivity(isGlossShown ? "gloss_hide" : "gloss_show");
+    setIsGlossShown(!isGlossShown);
+  };
   const glossLabel = isGlossShown ? ui.hideGlossLabel : ui.showGlossLabel;
   const verseLines = verses.map((item) => <VerseLine key={item.number} item={item} isGlossShown={isGlossShown} />);
 

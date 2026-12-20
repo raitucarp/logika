@@ -10,6 +10,7 @@ import { ICON_SIZES } from "@/components/ui/attributes";
 import { iconTile } from "@/components/ui/recipes";
 import gamificationCopy from "@/data/copy/gamification.json";
 import { xpToast as s } from "./Providers.styles";
+import { ActivityTracker } from "./analytics/ActivityTracker";
 import { GameStarsSync } from "./GameStarsSync";
 import {
   useLoadedGamification,
@@ -81,6 +82,7 @@ function RuntimeHydrator({ children }: { readonly children: React.ReactNode }) {
     <>
       {children}
       <GameStarsSync />
+      <ActivityTracker />
       <AnimatePresence>{shownToast}</AnimatePresence>
     </>
   );

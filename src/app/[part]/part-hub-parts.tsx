@@ -1,4 +1,5 @@
 import React from "react";
+import { GAMIFIED } from "@/components/ui/attributes";
 import { SectionCard } from "@/components/part/SectionCard";
 import type { ChapterNode, PartNode } from "@/data/catalog";
 import { eyebrow, pill, surface, text } from "@/components/ui/recipes";
@@ -16,7 +17,7 @@ const CLASS_NAMES = {
   heroTitle: "font-display text-4xl font-bold sm:text-5xl",
   heroDescription: text({ size: "base" }),
   stage: eyebrow({ layout: "text", weight: "bold" }),
-  points: pill({ tone: "gold" }),
+  points: pill({ tone: "gold", className: GAMIFIED }),
   chapter: surface({ padding: "lg", className: "space-y-5" }),
   chapterTitle: "mt-0.5 font-display text-2xl font-bold",
   chapterStatus: "text-xs font-semibold text-ink-muted",
@@ -58,12 +59,17 @@ export function PartHero({ part }: { readonly part: PartNode }) {
 }
 
 /** "Tersedia" or "Segera", followed by the chapter's points when it has any. */
-const chapterStatusLineOf = (chapter: ChapterNode) => {
+function ChapterStatus({ chapter }: { readonly chapter: ChapterNode }) {
   const statusLabel = chapter.status === "live" ? liveLabel : soonLabel;
   const potential = chapterPotential(chapter);
   const pointsSuffix = potential > 0 ? ` · ${sectionPointsPrefix} ${formatPointCount(potential)} ${sectionPointsUnit}` : "";
-  return `${statusLabel}${pointsSuffix}`;
-};
+  return (
+    <span className={CLASS_NAMES.chapterStatus}>
+      {statusLabel}
+      <span className={GAMIFIED}>{pointsSuffix}</span>
+    </span>
+  );
+}
 
 interface ChapterPanelProps {
   readonly chapter: ChapterNode;
@@ -80,14 +86,13 @@ function ChapterSections({ chapter: { sections }, fallbackImg }: Omit<ChapterPan
 /** The chapter's number and title beside its status and points. */
 function ChapterHead({ chapter, chapterNumber }: Omit<ChapterPanelProps, "fallbackImg">) {
   const chapterLabel = `${chapterPrefix} ${chapterNumber}`;
-  const statusLine = chapterStatusLineOf(chapter);
   return (
     <div className={s.chapterHead()}>
       <div>
         <span className={s.chapterLabel()}>{chapterLabel}</span>
         <h2 className={CLASS_NAMES.chapterTitle}>{chapter.title}</h2>
       </div>
-      <span className={CLASS_NAMES.chapterStatus}>{statusLine}</span>
+      <ChapterStatus chapter={chapter} />
     </div>
   );
 }

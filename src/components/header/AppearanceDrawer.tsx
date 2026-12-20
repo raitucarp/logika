@@ -4,6 +4,7 @@ import React from "react";
 import { useAtom } from "jotai";
 import { settingsDrawerOpenAtom, themeSettingsAtom } from "@/store/atoms";
 import { AlmanacSheet, AlmanacSheetContent } from "@/components/ui/primitives";
+import { trackAppearance } from "@/lib/analytics/activity";
 import { APPEARANCE_DRAWER_COPY } from "./presets";
 import { FontOptions, ModeOptions, PaletteOptions, ScaleOptions, type AppearanceOptionsProps, type UpdateTheme } from "./AppearanceOptions";
 import { appearanceDrawer as s } from "./AppearanceDrawer.styles";
@@ -43,7 +44,10 @@ const OptionGroups = (optionsProps: AppearanceOptionsProps) => (
 export function AppearanceDrawer() {
   const [theme, setTheme] = useAtom(themeSettingsAtom);
   const [isDrawerOpen, setDrawerOpen] = useAtom(settingsDrawerOpenAtom);
-  const updateTheme: UpdateTheme = (themeChange) => setTheme((currentTheme) => ({ ...currentTheme, ...themeChange }));
+  const updateTheme: UpdateTheme = (themeChange) => {
+    trackAppearance(themeChange);
+    setTheme((currentTheme) => ({ ...currentTheme, ...themeChange }));
+  };
 
   return (
     <AlmanacSheet open={isDrawerOpen} onOpenChange={setDrawerOpen}>

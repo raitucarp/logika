@@ -7,6 +7,7 @@ import type { SongSection, TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { container, heading } from "@/components/ui/recipes";
+import { trackActivity } from "@/lib/analytics/activity";
 import { useChordPlayer } from "./useChordPlayer";
 import { song as s } from "./SongFormat.styles";
 
@@ -85,17 +86,24 @@ const SongHero = ({ song, ...playerControls }: PlayerControlsProps & { readonly 
 export function SongFormat({ topic: { song } }: { readonly topic: TopicContent }) {
   const { sections, gradientFrom, gradientTo } = song;
   const { activeSection, isPlaying, togglePlay, playSection } = useChordPlayer(sections.length);
+  const handleTogglePlay = () => {
+    trackActivity(isPlaying ? "pause" : "play", { section_number: activeSection + 1 });
+    togglePlay();
+  };
   const backgroundStyle = { background: `linear-gradient(145deg, ${gradientFrom} 0%, ${gradientTo} 65%, #11161f 100%)` };
   const lyricSections = sections.map((section, idx) => {
     const isActive = idx === activeSection;
-    const playThisSection = () => playSection(idx);
+    const playThisSection = () => {
+      trackActivity("section_play", { section_number: idx + 1, section_label: section.label });
+      playSection(idx);
+    };
     return <LyricSection key={idx} section={section} isActive={isActive} onPlay={playThisSection} />;
   });
 
   return (
     <article className={CLASS_NAMES.root}>
       <div className={CLASS_NAMES.sheet} style={backgroundStyle}>
-        <SongHero song={song} isPlaying={isPlaying} onTogglePlay={togglePlay} />
+        <SongHero song={song} isPlaying={isPlaying} onTogglePlay={handleTogglePlay} />
         <div className={s.lyrics()}>{lyricSections}</div>
       </div>
     </article>

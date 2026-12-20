@@ -6,10 +6,14 @@ import { PiDownloadSimpleBold, PiUploadSimpleBold } from "react-icons/pi";
 import { gamificationAtom } from "@/store/atoms";
 import { exportProgressJson, importProgressJson } from "@/lib/gamification";
 import { CurriculumTree } from "@/components/skilltree/CurriculumTree";
-import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
+import { BUTTON_TYPE, GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AlmanacButton } from "@/components/ui/primitives";
 import { surface, text } from "@/components/ui/recipes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
+import { trackActivity } from "@/lib/analytics/activity";
+import { useConsent } from "@/lib/analytics/hooks";
+import { cn } from "@/lib/utils";
+import { ConsentChoice } from "./privacy/ConsentChoice";
 import { RankBanner } from "./profile/RankBanner";
 import { BadgesGallery } from "./profile/BadgesGallery";
 import { skillTreeView as s } from "./SkillTreeView.styles";
@@ -20,7 +24,7 @@ const BACKUP_FILE_PREFIX = "logika-progres-";
 const ISO_DATE_LENGTH = 10;
 const JSON_BLOB_OPTIONS = { type: "application/json" };
 const CLASS_NAMES = {
-  root: "space-y-10",
+  root: cn(GAMIFIED, "space-y-10"),
   tree: surface({ padding: "md" }),
   backup: surface({ variant: "inset", padding: "base", className: s.backup() }),
   backupTitle: "font-display text-lg font-bold",
@@ -34,6 +38,7 @@ const IMPORT_INPUT = { type: "file", accept: "application/json", className: "hid
 
 /** Saves the progress backup as a dated JSON file. */
 async function downloadBackup() {
+  trackActivity("backup_export");
   const backupJson = await exportProgressJson();
   const backupBlob = new Blob([backupJson], JSON_BLOB_OPTIONS);
   const backupUrl = URL.createObjectURL(backupBlob);
@@ -57,8 +62,10 @@ function useBackupImport() {
       const restoredSnapshot = await importProgressJson(backupText);
       setGamification(restoredSnapshot);
       setImportStatus(importSuccess);
+      trackActivity("backup_import", { is_success: true });
     } catch {
       setImportStatus(importError);
+      trackActivity("backup_import", { is_success: false });
     }
   };
   return { importStatus, handleImport };
@@ -93,9 +100,14 @@ function BackupPanel() {
   );
 }
 
-/** The profile page: rank, the skill tree, the badges, and the backup of it all. */
+/**
+ * The profile page: rank, the skill tree, the badges, and the backup of it all. A visitor who does not allow
+ * progress to be kept sees that choice here instead.
+ */
 export function SkillTreeView() {
   const [gamification] = useAtom(gamificationAtom);
+  const isProgressOff = useConsent() === "denied";
+  if (isProgressOff) return <ConsentChoice />;
   return (
     <div className={CLASS_NAMES.root}>
       <RankBanner gamification={gamification} />

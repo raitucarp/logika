@@ -6,10 +6,11 @@ import { motion } from "framer-motion";
 import { CheckCircle2 } from "lucide-react";
 import { RichMathText } from "@/components/RichMathText";
 import { gamificationAtom, xpToastAtom } from "@/store/atoms";
+import { trackActivity } from "@/lib/analytics/activity";
 import { pointsOfChallenge, recordChallengeSolved } from "@/lib/gamification";
 import formatsUiCopy from "@/data/copy/formats-ui.json";
 import { surface, text } from "@/components/ui/recipes";
-import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { BUTTON_TYPE, GAMIFIED } from "@/components/ui/attributes";
 import { LAB_EYEBROWS } from "./lab-looks";
 import { lab } from "./lab.styles";
 import { labChallenge as s } from "./LabChallengeCard.styles";
@@ -57,12 +58,13 @@ export function LabChallengeCard({
   const setToast = useSetAtom(xpToastAtom);
   const [answer, setAnswer] = useState<string | null>(null);
   const toastIdRef = useRef(0);
-  const kickerLine = `${kicker} ${pointsPrefix}${pointsOfChallenge(challengeId)}${pointsSuffix}`;
+  const pointsLine = `${pointsPrefix}${pointsOfChallenge(challengeId)}${pointsSuffix}`;
   const correctOpt = options.find(({ ok }) => ok);
   const renderRich = (node: React.ReactNode) => (typeof node === "string" ? <RichMathText text={node} /> : node);
 
   async function handleSelect(opt: ChallengeOption) {
     setAnswer(opt.id);
+    trackActivity("challenge_answer", { challenge_id: challengeId, answer: opt.text, is_correct: opt.ok });
     if (!opt.ok) return;
     const res = await recordChallengeSolved(gamification, challengeId);
     setGamification(res.snapshot);
@@ -107,7 +109,9 @@ export function LabChallengeCard({
     ) : null;
   return (
     <section {...LAB_CHALLENGE_CARD.card}>
-      <span className={LAB_EYEBROWS.gold}>{kickerLine}</span>
+      <span className={LAB_EYEBROWS.gold}>
+        {kicker} <span className={GAMIFIED}>{pointsLine}</span>
+      </span>
       <h2 {...LAB_CHALLENGE_CARD.challengeTitle}>{renderRich(title)}</h2>
       {promptText}
 

@@ -17,6 +17,10 @@ const STATIC_PAGES: ReadonlyArray<readonly [path: string, changeFrequency: Frequ
   ["/kamus/", "weekly", 0.8],
   ["/profil/", "monthly", 0.6],
   ["/tentang/", "monthly", 0.7],
+  ["/bantuan/", "monthly", 0.5],
+  ["/privasi/", "yearly", 0.3],
+  ["/ketentuan/", "yearly", 0.3],
+  ["/lisensi/", "yearly", 0.3],
 ];
 
 const PART_PRIORITY = 0.85;

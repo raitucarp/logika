@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createElement } from "react";
-import { BUTTON_TYPE, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
+import { BUTTON_TYPE, GAMIFIED, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import type { CssVarStyle } from "@/lib/css-vars";
 import pagesCopy from "@/data/copy/pages.json";
 import { realmIcon } from "./realm-icons";
@@ -26,7 +26,7 @@ const RING_DONE = { ...RING_SHAPE, stroke: "#b58124", strokeLinecap: "round" } a
 function ProgressRing({ value }: { readonly value: number }) {
   const dashArray = `${RING_CIRCUMFERENCE * value} ${RING_CIRCUMFERENCE}`;
   return (
-    <svg viewBox={RING_VIEW_BOX} className={s.ring()} aria-hidden={IS_HIDDEN_FROM_READERS}>
+    <svg viewBox={RING_VIEW_BOX} className={s.ring({ className: GAMIFIED })} aria-hidden={IS_HIDDEN_FROM_READERS}>
       <circle {...RING_TRACK} />
       <circle {...RING_DONE} strokeDasharray={dashArray} />
     </svg>

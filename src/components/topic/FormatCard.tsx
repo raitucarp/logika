@@ -6,7 +6,7 @@ import { GiSparkles } from "react-icons/gi";
 import { PiCheckCircleFill } from "react-icons/pi";
 import { getSectionUrl, type FormatDefinition, type SectionNode } from "@/data/catalog";
 import { formatPoints } from "@/lib/gamification";
-import { ICON_SIZES } from "@/components/ui/attributes";
+import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { cardFooter, coverImage, heading } from "@/components/ui/recipes";
 import { cn } from "@/lib/utils";
@@ -80,7 +80,7 @@ function FormatCardFooter({ section, format }: Pick<FormatCardProps, "section" |
   const minutesLine = `~${minutes} ${minutesUnit}`;
   return (
     <div className={CLASS_NAMES.footer}>
-      <span className={s.xp()}>
+      <span className={s.xp({ className: GAMIFIED })}>
         <GiSparkles className={ICON_SIZES.xs} /> {pointsLine}
       </span>
       <span className={CLASS_NAMES.minutes}>{minutesLine}</span>

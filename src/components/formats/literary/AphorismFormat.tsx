@@ -3,14 +3,15 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { GiCrystalBall } from "react-icons/gi";
-import { PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { RichMathText } from "@/components/RichMathText";
-import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
+import { ICON_SIZES } from "@/components/ui/attributes";
 import { container, coverImage, eyebrow, surface, text } from "@/components/ui/recipes";
+import { trackActivity } from "@/lib/analytics/activity";
 import { cn } from "@/lib/utils";
+import { AphorismNumbers, QuoteTurns } from "./AphorismControls";
 import { aphorism as s } from "./AphorismFormat.styles";
 
 const ui = formatsUi.aphorisms;
@@ -30,34 +31,15 @@ const CLASS_NAMES = {
   intro: text({ leading: "none", className: "mt-2" }),
   bannerFrame: surface({ padding: "frame", clip: true, className: "mb-6" }),
   banner: cn(coverImage({ rounded: "2xl" }), "h-40 sm:h-48"),
-  stage: surface({ ambient: true, radius: "hero", className: "editorial-dots-bg mb-8 p-8 text-center sm:p-12" }),
+  stage: surface({
+    ambient: true,
+    radius: "hero",
+    className: "editorial-dots-bg mb-8 p-8 text-center sm:p-12",
+  }),
   resonance: text({ leading: "none", className: "mx-auto mt-4 max-w-xl" }),
-  turns: "mt-8 flex items-center justify-center gap-3",
-  nextButton: s.nav({ variant: "primary" }),
-  numbers: "flex flex-wrap items-center justify-center gap-2",
 } as const;
 
 type AphorismItem = TopicContent["aphorisms"]["items"][number];
-
-interface AphorismNumbersProps {
-  readonly items: readonly AphorismItem[];
-  readonly featuredIdx: number;
-  readonly onFeature: (idx: number) => void;
-}
-
-/** Every aphorism's number, to jump straight to one. */
-function AphorismNumbers({ items, featuredIdx, onFeature }: AphorismNumbersProps) {
-  const numberButtons = items.map(({ number }, idx) => {
-    const featureThis = () => onFeature(idx);
-    const isFeatured = idx === featuredIdx;
-    return (
-      <button key={number} type={BUTTON_TYPE} onClick={featureThis} className={s.number({ active: isFeatured })}>
-        {number}
-      </button>
-    );
-  });
-  return <div className={CLASS_NAMES.numbers}>{numberButtons}</div>;
-}
 
 interface AphorismHeaderProps {
   readonly title: string;
@@ -107,32 +89,23 @@ function FeaturedQuote({ item: { number, text: quote, resonance }, itemCount }: 
   );
 }
 
-interface QuoteTurnsProps {
-  readonly onPrevious: () => void;
-  readonly onNext: () => void;
-}
-
-const QuoteTurns = ({ onPrevious, onNext }: QuoteTurnsProps) => (
-  <div className={CLASS_NAMES.turns}>
-    <button type={BUTTON_TYPE} onClick={onPrevious} className={s.nav()}>
-      <PiCaretLeftBold className={ICON_SIZES.sm} /> {ui.prevLabel}
-    </button>
-    <button type={BUTTON_TYPE} onClick={onNext} className={CLASS_NAMES.nextButton}>
-      {ui.nextLabel} <PiCaretRightBold className={ICON_SIZES.sm} />
-    </button>
-  </div>
-);
-
 /** The topic in short sayings, one at a time. */
 export function AphorismFormat({ topic }: { readonly topic: TopicContent }) {
   const { slug, title, aphorisms } = topic;
   const ornamentImage = topicOrnament(slug, "aforisme");
   const { items, intro } = aphorisms;
-  const [featuredIdx, setFeaturedIdx] = useState(0);
-  const current = items[featuredIdx];
+  const [featuredIndex, setFeaturedIndex] = useState(0);
+  const current = items[featuredIndex];
   const itemCount = items.length;
-  const showPrevious = () => setFeaturedIdx((idx) => (idx - 1 + itemCount) % itemCount);
-  const showNext = () => setFeaturedIdx((idx) => (idx + 1) % itemCount);
+  const feature = (index: number) => {
+    trackActivity("saying_open", {
+      saying_number: index + 1,
+      saying_count: itemCount,
+    });
+    setFeaturedIndex(index);
+  };
+  const showPrevious = () => feature((featuredIndex - 1 + itemCount) % itemCount);
+  const showNext = () => feature((featuredIndex + 1) % itemCount);
 
   return (
     <article className={CLASS_NAMES.root}>
@@ -141,7 +114,7 @@ export function AphorismFormat({ topic }: { readonly topic: TopicContent }) {
         <FeaturedQuote item={current} itemCount={itemCount} />
         <QuoteTurns onPrevious={showPrevious} onNext={showNext} />
       </div>
-      <AphorismNumbers items={items} featuredIdx={featuredIdx} onFeature={setFeaturedIdx} />
+      <AphorismNumbers items={items} featuredIndex={featuredIndex} onFeature={feature} />
     </article>
   );
 }

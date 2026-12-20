@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useAtom, useSetAtom } from "jotai";
 import { subscribeProgress } from "@/components/games/game-progress";
+import { isProgressAllowed } from "@/lib/analytics/consent-store";
 import { refreshGamification } from "@/lib/gamification";
 import gamificationCopy from "@/data/copy/gamification.json";
 import { gamificationAtom, xpToastAtom } from "@/store/atoms";
@@ -23,7 +24,7 @@ export function GameStarsSync() {
   useEffect(() => {
     const recountAfterGameSave = async () => {
       const { current: latestSnapshot } = latestSnapshotRef;
-      if (!latestSnapshot.hydrated) return;
+      if (!latestSnapshot.hydrated || !isProgressAllowed()) return;
       const { snapshot, newlyEarnedXp, newBadges } = await refreshGamification(latestSnapshot);
       latestSnapshotRef.current = snapshot;
       setGamification(snapshot);

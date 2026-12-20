@@ -3,7 +3,7 @@
 import React from "react";
 import { times } from "lodash-es";
 import gamesCopy from "@/data/copy/games.json";
-import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { BUTTON_TYPE, GAMIFIED } from "@/components/ui/attributes";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 import type { GameLevel } from "@/data/games/types";
@@ -52,7 +52,7 @@ export function Stars({ count }: { readonly count: number }) {
   });
   const starsAria = `${count} ${starsLabel}`;
   return (
-    <div className={overlayStyles.stars()} aria-label={starsAria}>
+    <div className={overlayStyles.stars({ className: GAMIFIED })} aria-label={starsAria}>
       {starGlyphs}
     </div>
   );

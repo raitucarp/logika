@@ -11,6 +11,7 @@ import { createSharedPBRPack } from "./assembly3d/pbr-ceramic-water";
 import { createStudioScene } from "./assembly3d/scene-setup";
 import { DIORAMA_BUILDERS } from "./assembly3d/diorama-registry";
 import { attachAssemblyController } from "./assembly3d/raycast-controller";
+import { trackActivity } from "@/lib/analytics/activity";
 import { StageChrome } from "./assembly3d/StageChrome";
 
 export type { AssemblyVariant };
@@ -106,6 +107,7 @@ export function Assembly3DStage({
   }, [variant]);
 
   const resetCamera = () => {
+    trackActivity("camera_reset");
     const { current: camera } = cameraRef;
     const { current: controls } = controlsRef;
     if (!camera || !controls) return;
@@ -113,7 +115,10 @@ export function Assembly3DStage({
     controls.target.set(...HOME_CAMERA_TARGET);
     controls.update();
   };
-  const toggleSpin = () => setAutoSpinning((wasSpinning) => !wasSpinning);
+  const toggleSpin = () => {
+    trackActivity(isAutoSpinning ? "spin_stop" : "spin_start");
+    setAutoSpinning(!isAutoSpinning);
+  };
 
   return (
     <StageChrome

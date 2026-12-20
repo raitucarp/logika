@@ -18,6 +18,7 @@ import {
   AppLink,
 } from "@/components/ui/primitives";
 import { container } from "@/components/ui/recipes";
+import { READING_END } from "@/lib/analytics/watch-reading";
 import { cn } from "@/lib/utils";
 import { conceptFootnote as s } from "./ConceptFootnote.styles";
 
@@ -121,7 +122,7 @@ export function ConceptFootnote({ section, formatSlug, concepts }: ConceptFootno
   const studyUrl = getSectionUrl(section, "pelajari");
 
   return (
-    <section className={CLASS_NAMES.root}>
+    <section {...READING_END} className={CLASS_NAMES.root}>
       <CompletionBanner
         currentFormat={currentFormat}
         points={formatPointValue}

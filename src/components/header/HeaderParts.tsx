@@ -6,7 +6,7 @@ import { GiCompass, GiTreasureMap, GiTrophyCup, GiCampfire, GiSparkles } from "r
 import { PiSunDuotone, PiMoonStarsDuotone } from "react-icons/pi";
 import { formatPointCount } from "@/lib/gamification/points";
 import type { ColorMode } from "@/store/atoms";
-import { ICON_SIZES } from "@/components/ui/attributes";
+import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import navCopy from "@/data/copy/navigation.json";
 import { SITE_ROUTES } from "@/data/routes";
@@ -19,6 +19,7 @@ const HOME_URL = "/";
 const CLASS_NAMES = {
   mapIcon: s.navIcon({ icon: "map" }),
   compassIcon: s.navIcon({ icon: "compass" }),
+  stats: s.stats({ className: GAMIFIED }),
   points: s.stat({ kind: "points" }),
   streak: s.stat({ kind: "streak" }),
   divider: "opacity-30 hidden sm:inline",
@@ -88,7 +89,7 @@ export function HeaderStats({ rankTitle, totalXp, streakDays }: HeaderStatsProps
   const pointsLine = `${formatPointCount(totalXp)} ${pointsUnit}`;
   const streakLine = `${streakDays} ${streakUnit}`;
   return (
-    <AppLink href={SITE_ROUTES.profile} className={s.stats()} title={rankHint}>
+    <AppLink href={SITE_ROUTES.profile} className={CLASS_NAMES.stats} title={rankHint}>
       <span className={CLASS_NAMES.points}>
         <GiSparkles className={s.statIcon()} /> {pointsLine}
       </span>

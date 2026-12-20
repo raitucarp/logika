@@ -2,7 +2,9 @@
 
 import { useEffect } from "react";
 import { forEach } from "lodash-es";
-import { DEFAULT_THEME_SETTINGS, type ThemeSettings, type TextScaleId } from "@/store/atoms";
+import { DEFAULT_GAMIFICATION, DEFAULT_THEME_SETTINGS, type ThemeSettings, type TextScaleId } from "@/store/atoms";
+import { PROGRESS_ATTRIBUTE, PROGRESS_OFF } from "@/lib/analytics/early-scripts";
+import { useConsent } from "@/lib/analytics/hooks";
 import { loadGamificationSnapshot } from "@/lib/gamification";
 import type { GamificationSnapshot } from "@/store/atoms";
 
@@ -43,11 +45,29 @@ export function useThemeOnDocument(theme: ThemeSettings) {
   }, [theme]);
 }
 
-/** Loads the learner's progress from the browser database once. */
+/**
+ * Loads the learner's progress from the browser database. While the visitor does not allow it to be kept, the page
+ * shows none of it: what was saved earlier stays where it is and comes back when they allow it again.
+ */
 export function useLoadedGamification(setGamification: (snapshot: GamificationSnapshot) => void) {
+  const isProgressOff = useConsent() === "denied";
   useEffect(() => {
-    loadGamificationSnapshot().then(setGamification);
-  }, [setGamification]);
+    const { documentElement: root } = document;
+    if (isProgressOff) {
+      root.setAttribute(PROGRESS_ATTRIBUTE, PROGRESS_OFF);
+      setGamification(DEFAULT_GAMIFICATION);
+      return;
+    }
+    root.removeAttribute(PROGRESS_ATTRIBUTE);
+    const loading = { isCancelled: false };
+    const showProgress = (snapshot: GamificationSnapshot) => {
+      if (!loading.isCancelled) setGamification(snapshot);
+    };
+    loadGamificationSnapshot().then(showProgress);
+    return () => {
+      loading.isCancelled = true;
+    };
+  }, [isProgressOff, setGamification]);
 }
 
 /**
