@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useAtom } from "jotai";
 import { PiDownloadSimpleBold, PiUploadSimpleBold } from "react-icons/pi";
 import { gamificationAtom } from "@/store/atoms";
-import { exportProgressJson, importProgressJson } from "@/lib/gamification";
+import { exportProgressJson, getTodayIsometric, importProgressJson } from "@/lib/gamification";
 import { CurriculumTree } from "@/components/skilltree/CurriculumTree";
 import { BUTTON_TYPE, GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AlmanacButton } from "@/components/ui/primitives";
@@ -21,7 +21,6 @@ import { skillTreeView as skillTreeViewStyles } from "./SkillTreeView.styles";
 const { view } = skilltreeCopy;
 const { backupTitle, backupDescription, exportLabel, importLabel, importSuccess, importError } = view;
 const BACKUP_FILE_PREFIX = "logika-progres-";
-const ISOMETRIC_DATE_LENGTH = 10;
 const JSON_BLOB_OPTIONS = { type: "application/json" };
 const CLASS_NAMES = {
   root: joinClassNames(GAMIFIED, "space-y-10"),
@@ -42,7 +41,7 @@ async function downloadBackup() {
   const backupJson = await exportProgressJson();
   const backupBlob = new Blob([backupJson], JSON_BLOB_OPTIONS);
   const backupUrl = URL.createObjectURL(backupBlob);
-  const todayIsometric = new Date().toISOString().slice(0, ISOMETRIC_DATE_LENGTH);
+  const todayIsometric = getTodayIsometric();
   const downloadLink = document.createElement("a");
   downloadLink.href = backupUrl;
   downloadLink.download = `${BACKUP_FILE_PREFIX}${todayIsometric}.json`;

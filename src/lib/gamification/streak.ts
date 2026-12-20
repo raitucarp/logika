@@ -3,6 +3,7 @@ import type { GamificationSnapshot } from "@/store/atoms";
 import { constant } from "lodash-es";
 
 const MILLISECONDS_PER_DAY = 86_400_000;
+const MILLISECONDS_PER_MINUTE = 60_000;
 const ISOMETRIC_DATE_LENGTH = "YYYY-MM-DD".length;
 const FRESH_STREAK_DAYS = 1;
 /** Studying the very next day grows the streak. */
@@ -13,9 +14,14 @@ const ONE_MISSED_DAY_GAP = 2;
 export type StreakState = Pick<GamificationSnapshot, "streakDays" | "streakFreezeAvailable">;
 type StreakInput = Pick<GamificationSnapshot, "lastActiveDate" | "streakDays" | "streakFreezeAvailable">;
 
+/**
+ * The reader's own calendar date. A UTC date would turn over at 07:00 in Jakarta, so studying before and after
+ * breakfast would count as two days.
+ */
 export function getTodayIsometric(): string {
   const now = new Date();
-  const isometricTimestamp = now.toISOString();
+  const localTime = now.getTime() - now.getTimezoneOffset() * MILLISECONDS_PER_MINUTE;
+  const isometricTimestamp = new Date(localTime).toISOString();
   return isometricTimestamp.slice(0, ISOMETRIC_DATE_LENGTH);
 }
 

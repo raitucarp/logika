@@ -20,6 +20,11 @@ describe("study streak", () => {
     expect(getTodayIsometric()).toBe(TODAY);
   });
 
+  it("reads the reader's own date, not the UTC one, just after local midnight", () => {
+    vi.setSystemTime(new Date(2026, 11, 17, 0, 30));
+    expect(getTodayIsometric()).toBe(TODAY);
+  });
+
   it("starts at one day for a first visit", () => {
     expect(streakAfter("")).toEqual({ streakDays: 1, streakFreezeAvailable: 1 });
   });
