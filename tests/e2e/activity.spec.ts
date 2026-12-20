@@ -5,7 +5,14 @@ import gamesCopy from "@/data/copy/games.json";
 import type { FormatSlug } from "@/data/catalog";
 import siteCopy from "@/data/copy/site.json";
 import { CONSENT_STORAGE_KEY } from "@/lib/analytics/consent-store";
-import { eventNamesOf, eventsOf, keepEventLog, serveAsLiveSite, watchTagRequests } from "./support/live-site";
+import {
+  eventNamesOf,
+  eventsOf,
+  keepEventLog,
+  serveAsLiveSite,
+  stopServingLiveSite,
+  watchTagRequests,
+} from "./support/live-site";
 import { LIVE_SECTIONS, pageUrlOf } from "./support/routes";
 import { expect, test } from "./support/test";
 
@@ -52,6 +59,7 @@ test.beforeEach(async ({ page, baseURL }) => {
   await keepEventLog(page);
   await page.addInitScript(grantConsent, CONSENT_STORAGE_KEY);
 });
+test.afterEach(stopServingLiveSite);
 
 test("membaca cerpen sampai akhir melaporkan setiap seperempat bacaan, sekali saja", async ({ page }) => {
   await openLesson(page, "cerpen");

@@ -17,6 +17,10 @@ export const watchTagRequests = async (page: Page) => {
   return tagRequests;
 };
 
+interface PageFixture {
+  readonly page: Page;
+}
+
 /** Serves the tested build under the live address. */
 export const serveAsLiveSite = (page: Page, testedUrl: string) => {
   const answerFromTestedBuild = async (route: Route) => {
@@ -27,6 +31,9 @@ export const serveAsLiveSite = (page: Page, testedUrl: string) => {
   };
   return page.route(`${baseUrl}/**`, answerFromTestedBuild);
 };
+
+/** Files still on their way when a test ends are dropped, so closing the page cannot fail the test. */
+export const stopServingLiveSite = ({ page }: PageFixture) => page.unrouteAll({ behavior: "ignoreErrors" });
 
 type Command = readonly [command: string, ...rest: unknown[]];
 type QueuedCommand = ArrayLike<unknown>;

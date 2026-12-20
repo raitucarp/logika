@@ -5,7 +5,14 @@ import siteCopy from "@/data/copy/site.json";
 import { SITE_ROUTES } from "@/data/routes";
 import { CONSENT_STORAGE_KEY } from "@/lib/analytics/consent-store";
 import { TAG_SOURCE } from "@/lib/analytics/google-tag";
-import { dataLayerOf, eventNamesOf, keepEventLog, serveAsLiveSite, watchTagRequests } from "./support/live-site";
+import {
+  dataLayerOf,
+  eventNamesOf,
+  keepEventLog,
+  serveAsLiveSite,
+  stopServingLiveSite,
+  watchTagRequests,
+} from "./support/live-site";
 import { expect, test } from "./support/test";
 
 const { card, choice } = privacyCopy;
@@ -43,6 +50,7 @@ test.describe("di alamat situs", () => {
     await serveAsLiveSite(page, String(baseURL));
     await keepEventLog(page);
   });
+  test.afterEach(stopServingLiveSite);
 
   test("tag baru dimuat setelah pengunjung mengizinkan, lalu tidak bertanya lagi", async ({ page }) => {
     const tagRequests = await watchTagRequests(page);
