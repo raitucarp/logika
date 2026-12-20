@@ -3,8 +3,28 @@ import { NO_PROBLEMS, SCENE_SHOT_OPTIONS, isDrawn, watchPageProblems } from "./s
 import { GAME_SECTIONS, LIVE_SECTIONS, pageUrlOf } from "./support/routes";
 import { stillScenes, waitForStillScene } from "./support/still-scene";
 import { expect, test } from "./support/test";
+import type { SectionNode } from "@/data/catalog/types";
 
 const { canvasLabel, playLevelButton } = gamesCopy;
+
+const declareGameTest = (section: SectionNode) => {
+  const { slug } = section;
+
+  test(slug, async ({ page }) => {
+    const problems = watchPageProblems(page);
+    await stillScenes(page);
+    await page.goto(pageUrlOf(section, "permainan"));
+    const playButton = page.getByRole("button", { name: playLevelButton });
+    await playButton.click();
+    const board = page.getByRole("application", { name: canvasLabel });
+    const boardCanvas = board.locator("canvas").first();
+    await expect(boardCanvas).toBeVisible();
+    await waitForStillScene(page);
+    const boardShot = await boardCanvas.screenshot(SCENE_SHOT_OPTIONS);
+    expect(await isDrawn(boardShot)).toBe(true);
+    expect(problems).toEqual(NO_PROBLEMS);
+  });
+};
 /*
  * Game boards are checked for being drawn but not compared with a baseline picture: cloud shadows drift over the
  * water on their own clock, so two runs of the same code differ by up to 9% of pixels. Dioramas hold still
@@ -12,42 +32,27 @@ const { canvasLabel, playLevelButton } = gamesCopy;
  */
 
 test.describe("permainan isometrik", () => {
-  GAME_SECTIONS.forEach((section) => {
-    const { slug } = section;
-
-    test(slug, async ({ page }) => {
-      const problems = watchPageProblems(page);
-      await stillScenes(page);
-      await page.goto(pageUrlOf(section, "permainan"));
-      const playButton = page.getByRole("button", { name: playLevelButton });
-      await playButton.click();
-      const board = page.getByRole("application", { name: canvasLabel });
-      const boardCanvas = board.locator("canvas").first();
-      await expect(boardCanvas).toBeVisible();
-      await waitForStillScene(page);
-      const boardShot = await boardCanvas.screenshot(SCENE_SHOT_OPTIONS);
-      expect(await isDrawn(boardShot)).toBe(true);
-      expect(problems).toEqual(NO_PROBLEMS);
-    });
-  });
+  GAME_SECTIONS.forEach(declareGameTest);
 });
 
-test.describe("diorama rakit", () => {
-  LIVE_SECTIONS.forEach((section) => {
-    const { slug } = section;
+const declareDioramaTest = (section: SectionNode) => {
+  const { slug } = section;
 
-    test(slug, async ({ page }) => {
-      const problems = watchPageProblems(page);
-      await stillScenes(page);
-      await page.goto(pageUrlOf(section, "rakit"));
-      const dioramaCanvas = page.locator("main canvas").first();
-      await dioramaCanvas.scrollIntoViewIfNeeded();
-      await expect(dioramaCanvas).toBeVisible();
-      await waitForStillScene(page);
-      const dioramaShot = await dioramaCanvas.screenshot();
-      expect(await isDrawn(dioramaShot)).toBe(true);
-      expect(dioramaShot).toMatchSnapshot(`rakit-${slug}.png`);
-      expect(problems).toEqual(NO_PROBLEMS);
-    });
+  test(slug, async ({ page }) => {
+    const problems = watchPageProblems(page);
+    await stillScenes(page);
+    await page.goto(pageUrlOf(section, "rakit"));
+    const dioramaCanvas = page.locator("main canvas").first();
+    await dioramaCanvas.scrollIntoViewIfNeeded();
+    await expect(dioramaCanvas).toBeVisible();
+    await waitForStillScene(page);
+    const dioramaShot = await dioramaCanvas.screenshot();
+    expect(await isDrawn(dioramaShot)).toBe(true);
+    expect(dioramaShot).toMatchSnapshot(`rakit-${slug}.png`);
+    expect(problems).toEqual(NO_PROBLEMS);
   });
+};
+
+test.describe("diorama rakit", () => {
+  LIVE_SECTIONS.forEach(declareDioramaTest);
 });

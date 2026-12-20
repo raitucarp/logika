@@ -11,14 +11,17 @@ const landingPath = pageUrlOf(firstSection, "landing");
 const completionKey = `${firstSection.id}:landing`;
 
 /** Seven page loads in two browser contexts; a busy machine needs more than the default allowance. */
-const FLOW_TIMEOUT_MS = 180_000;
+const FLOW_TIMEOUT_MILLISECONDS = 180_000;
 
 const escapeForPattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const pendingButtonName = new RegExp(`^${escapeForPattern(pendingButtonPrefix)}`);
 const completedButtonName = new RegExp(`^${escapeForPattern(completedButtonPrefix)}`);
 
-test("menandai format selesai menambah poin, bertahan setelah muat ulang, dan ikut cadangan", async ({ page, browser }) => {
-  test.setTimeout(FLOW_TIMEOUT_MS);
+test("menandai format selesai menambah poin, bertahan setelah muat ulang, dan ikut cadangan", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(FLOW_TIMEOUT_MILLISECONDS);
   const problems = watchPageProblems(page);
   await page.goto(landingPath);
   await expect(page.getByRole("button", { name: pendingButtonName })).toBeVisible();
@@ -26,12 +29,13 @@ test("menandai format selesai menambah poin, bertahan setelah muat ulang, dan ik
 
   await page.getByRole("button", { name: pendingButtonName }).click();
   await expect(page.getByRole("button", { name: completedButtonName })).toBeDisabled();
-  await expect.poll(() => headerPoints(page)).toBeGreaterThan(0);
+  const readHeaderPoints = () => headerPoints(page);
+  await expect.poll(readHeaderPoints).toBeGreaterThan(0);
   const earnedPoints = await headerPoints(page);
 
   await page.reload();
   await expect(page.getByRole("button", { name: completedButtonName })).toBeVisible();
-  await expect.poll(() => headerPoints(page)).toBe(earnedPoints);
+  await expect.poll(readHeaderPoints).toBe(earnedPoints);
 
   await page.goto("/profil/");
   const downloadPromise = page.waitForEvent("download");
@@ -47,9 +51,10 @@ test("menandai format selesai menambah poin, bertahan setelah muat ulang, dan ik
   const freshContext = await browser.newContext();
   const freshPage = await freshContext.newPage();
   await freshPage.goto("/profil/");
-  await expect.poll(() => headerPoints(freshPage)).toBe(0);
+  const readFreshHeaderPoints = () => headerPoints(freshPage);
+  await expect.poll(readFreshHeaderPoints).toBe(0);
   await freshPage.locator('input[type="file"]').setInputFiles(backupPath);
-  await expect.poll(() => headerPoints(freshPage)).toBe(earnedPoints);
+  await expect.poll(readFreshHeaderPoints).toBe(earnedPoints);
   await freshPage.goto(landingPath);
   await expect(freshPage.getByRole("button", { name: completedButtonName })).toBeVisible();
   await freshContext.close();

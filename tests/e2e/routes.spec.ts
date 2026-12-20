@@ -6,7 +6,7 @@ import { expect, test } from "./support/test";
  * Time for hydration and lazily loaded parts to report errors after the page has loaded. Waiting for the network
  * to go quiet does not work: in production, links prefetch the pages they point to for as long as they are shown.
  */
-const HYDRATION_SETTLE_MS = 1_500;
+const HYDRATION_SETTLE_MILLISECONDS = 1_500;
 
 const ROUTE_GROUPS = [
   ["halaman utama", STATIC_PATHS],
@@ -15,18 +15,25 @@ const ROUTE_GROUPS = [
   ["format", FORMAT_PATHS],
 ] as const;
 
-ROUTE_GROUPS.forEach(([groupName, routePaths]) => {
-  test.describe(groupName, () => {
-    routePaths.forEach((routePath) => {
-      test(routePath, async ({ page }) => {
-        const problems = watchPageProblems(page);
-        const response = await page.goto(routePath);
-        expect(response?.status()).toBe(200);
-        await expect(page.locator("main")).toBeVisible();
-        await expect(page).toHaveTitle(/\S/);
-        await page.waitForTimeout(HYDRATION_SETTLE_MS);
-        expect(problems).toEqual(NO_PROBLEMS);
-      });
-    });
+const testRoutePath = (routePath: string) => {
+  test(routePath, async ({ page }) => {
+    const problems = watchPageProblems(page);
+    const response = await page.goto(routePath);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("main")).toBeVisible();
+    await expect(page).toHaveTitle(/\S/);
+    await page.waitForTimeout(HYDRATION_SETTLE_MILLISECONDS);
+    expect(problems).toEqual(NO_PROBLEMS);
   });
-});
+};
+const describeRouteGroup = ([groupName, routePaths]:
+  | readonly ["halaman utama", string[]]
+  | readonly ["bagian", string[]]
+  | readonly ["topik", string[]]
+  | readonly ["format", string[]]) => {
+  test.describe(groupName, () => {
+    routePaths.forEach(testRoutePath);
+  });
+};
+
+ROUTE_GROUPS.forEach(describeRouteGroup);

@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
 import sharp from "sharp";
+import type { ConsoleMessage, Response } from "playwright-core";
+import type { ChannelStats } from "sharp";
 
 /** Badge pictures not drawn yet fall back to their category's picture by design, so their 404s are expected. */
 const EXPECTED_MISSING = /\/images\/badges\/[^/]+\.webp$/;
@@ -15,17 +17,20 @@ export interface PageProblems {
 /** Collects console errors, uncaught exceptions and failed requests for the rest of the test. */
 export function watchPageProblems(page: Page): PageProblems {
   const problems: PageProblems = { consoleErrors: [], pageErrors: [], failedRequests: [] };
-  page.on("console", (message) => {
+  const collectConsoleError = (message: ConsoleMessage) => {
     const text = message.text();
     const isError = message.type() === "error";
     if (isError && !RESOURCE_FAILURE.test(text)) problems.consoleErrors.push(text);
-  });
-  page.on("pageerror", (error) => problems.pageErrors.push(error.message));
-  page.on("response", (response) => {
+  };
+  page.on("console", collectConsoleError);
+  const collectPageError = (error: Error) => problems.pageErrors.push(error.message);
+  page.on("pageerror", collectPageError);
+  const collectFailedRequest = (response: Response) => {
     const url = response.url();
     const isFailure = response.status() >= 400;
     if (isFailure && !EXPECTED_MISSING.test(url)) problems.failedRequests.push(`${response.status()} ${url}`);
-  });
+  };
+  page.on("response", collectFailedRequest);
   return problems;
 }
 
@@ -40,10 +45,12 @@ export const SCENE_SHOT_OPTIONS = {
   style: 'header, nextjs-portal, [role="status"] { visibility: hidden !important; }',
 };
 
+const createSpread = ({ stdev: standardDeviation }: ChannelStats) => standardDeviation;
+
 /** A screenshot counts as drawn when its pixels vary: a blank or single-colour canvas has no spread. */
 export async function isDrawn(screenshot: Buffer): Promise<boolean> {
   const { channels } = await sharp(screenshot).stats();
-  const spreads = channels.slice(0, 3).map(({ stdev }) => stdev);
+  const spreads = channels.slice(0, 3).map(createSpread);
   return Math.max(...spreads) > 8;
 }
 

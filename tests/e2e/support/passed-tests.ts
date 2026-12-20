@@ -16,9 +16,9 @@ interface Pass {
 const passFileOf = ({ testId }: TestInfo) => join(PASSES_FOLDER, `${testId}.json`);
 const currentTestDigest = ({ file, project: { use } }: TestInfo) => testDigestOf(file, use.launchOptions ?? null);
 
-const readPass = (testInfo: TestInfo): Pass | null => {
+const readPass = (currentTest: TestInfo): Pass | null => {
   try {
-    return JSON.parse(readFileSync(passFileOf(testInfo), "utf8"));
+    return JSON.parse(readFileSync(passFileOf(currentTest), "utf8"));
   } catch {
     return null;
   }
@@ -33,17 +33,22 @@ export const canRemember = ({ config: { updateSnapshots } }: TestInfo) => {
   return !CI && !E2E_BASE_URL && !E2E_RERUN && updateSnapshots === "missing";
 };
 
-export const hasPassedUnchanged = (testInfo: TestInfo) => {
-  const pass = readPass(testInfo);
+export const hasPassedUnchanged = (currentTest: TestInfo) => {
+  const pass = readPass(currentTest);
   if (!pass) return false;
   const { testDigest, siteDigest, sitePaths } = pass;
-  return testDigest === currentTestDigest(testInfo) && siteDigest === siteDigestOf(sitePaths);
+  return testDigest === currentTestDigest(currentTest) && siteDigest === siteDigestOf(sitePaths);
 };
 
-export const rememberPass = (testInfo: TestInfo, loadedPaths: ReadonlySet<string>) => {
-  const title = testInfo.titlePath.join(" › ");
+export const rememberPass = (currentTest: TestInfo, loadedPaths: ReadonlySet<string>) => {
+  const title = currentTest.titlePath.join(" › ");
   const sitePaths = [...loadedPaths].sort();
-  const pass: Pass = { title, testDigest: currentTestDigest(testInfo), siteDigest: siteDigestOf(sitePaths), sitePaths };
+  const pass: Pass = {
+    title,
+    testDigest: currentTestDigest(currentTest),
+    siteDigest: siteDigestOf(sitePaths),
+    sitePaths,
+  };
   mkdirSync(PASSES_FOLDER, { recursive: true });
-  writeFileSync(passFileOf(testInfo), JSON.stringify(pass));
+  writeFileSync(passFileOf(currentTest), JSON.stringify(pass));
 };

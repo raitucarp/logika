@@ -7,6 +7,7 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
+import { constant } from "lodash-es";
 
 const SITE_ROOT = resolve("out");
 const DEFAULT_PORT = 3200;
@@ -35,7 +36,7 @@ const NOT_FOUND_PAGE = join(SITE_ROOT, "404.html");
 
 const contentTypeOf = (filePath) => CONTENT_TYPES[extname(filePath)] ?? FALLBACK_CONTENT_TYPE;
 
-const statOrNull = (filePath) => stat(filePath).catch(() => null);
+const statisticOrNull = (filePath) => stat(filePath).catch(constant(null));
 
 /** The file a request path names, or null when it would step outside out/. */
 const filePathOf = (requestPath) => {
@@ -62,18 +63,23 @@ const redirectToFolder = (response, requestPath) => {
 const answer = async (request, response) => {
   const { pathname: requestPath } = new URL(request.url, "http://localhost");
   const filePath = filePathOf(requestPath);
-  const fileStats = filePath && (await statOrNull(filePath));
-  const isFolder = Boolean(fileStats?.isDirectory());
+  const fileStatistics = filePath && (await statisticOrNull(filePath));
+  const isFolder = Boolean(fileStatistics?.isDirectory());
   const isFolderWithoutSlash = isFolder && !requestPath.endsWith("/");
   const indexPath = isFolder ? join(filePath, "index.html") : null;
-  const indexStats = indexPath && (await statOrNull(indexPath));
+  const indexStatistics = indexPath && (await statisticOrNull(indexPath));
   if (isFolderWithoutSlash) return redirectToFolder(response, requestPath);
-  if (indexStats?.isFile()) return sendFile(response, 200, indexPath);
-  if (fileStats?.isFile()) return sendFile(response, 200, filePath);
+  if (indexStatistics?.isFile()) return sendFile(response, 200, indexPath);
+  if (fileStatistics?.isFile()) return sendFile(response, 200, filePath);
   return sendNotFound(response);
 };
 
-const server = createServer((request, response) => {
-  answer(request, response).catch(() => sendNotFound(response));
-});
-server.listen(port, () => console.log(`Serving ${SITE_ROOT} at http://localhost:${port}`));
+const answerRequest = (request, response) => {
+  const sendNotFoundForServer = () => sendNotFound(response);
+  answer(request, response).catch(sendNotFoundForServer);
+};
+
+const server = createServer(answerRequest);
+
+const announceServer = () => console.log(`Serving ${SITE_ROOT} at http://localhost:${port}`);
+server.listen(port, announceServer);

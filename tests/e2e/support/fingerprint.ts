@@ -15,16 +15,15 @@ const BUILD_ID_FILE = ".next/BUILD_ID";
 const BUILD_PLACEHOLDER = "{build}";
 
 const isFile = (filePath: string) => existsSync(filePath) && statSync(filePath).isFile();
-const buildIdOf = memoize(() =>
-  isFile(BUILD_ID_FILE) ? readFileSync(BUILD_ID_FILE, "utf8").trim() : BUILD_PLACEHOLDER
-);
+const readBuildId = () => (isFile(BUILD_ID_FILE) ? readFileSync(BUILD_ID_FILE, "utf8").trim() : BUILD_PLACEHOLDER);
+const buildIdOf = memoize(readBuildId);
 const withoutBuildId = (text: string) => text.replaceAll(buildIdOf(), BUILD_PLACEHOLDER);
 const withBuildId = (text: string) => text.replaceAll(BUILD_PLACEHOLDER, buildIdOf());
 
 const digestOf = (text: string) => createHash("sha256").update(text, "latin1").digest("hex");
-const fileDigestOf = memoize((filePath: string) =>
-  isFile(filePath) ? digestOf(withoutBuildId(readFileSync(filePath, "latin1"))) : "missing"
-);
+const digestFile = (filePath: string) =>
+  isFile(filePath) ? digestOf(withoutBuildId(readFileSync(filePath, "latin1"))) : "missing";
+const fileDigestOf = memoize(digestFile);
 const namedDigestOf = (filePath: string) => `${withoutBuildId(filePath)} ${fileDigestOf(filePath)}`;
 const digestOfFiles = (filePaths: readonly string[]) =>
   digestOf(map(sortBy(uniq(filePaths)), namedDigestOf).join("\n"));
@@ -40,10 +39,11 @@ export const sitePathOf = (url: string) => withoutBuildId(new URL(url).pathname)
 /** Changes as soon as one of these files of the built site does, or appears, or goes. */
 export const siteDigestOf = (sitePaths: readonly string[]) => digestOfFiles(map(sitePaths, siteFileOf));
 
-const filesIn = memoize((folder: string) => {
+const listFiles = (folder: string) => {
   const fileOf = (name: string) => join(folder, name);
   return existsSync(folder) ? map(readdirSync(folder), fileOf) : [];
-});
+};
+const filesIn = memoize(listFiles);
 
 /** What a test file takes from the site's own code, such as button labels. */
 const importedSourcesOf = (testFile: string) => {

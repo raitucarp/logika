@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import pagesCopy from "@/data/copy/pages.json";
 import { GLOSSARY_ENTRIES } from "@/data/glossary";
 import { expect, test } from "./support/test";
+import type { GlossaryEntry } from "@/data/glossary";
 
 const { kinds, searchLabel, searchClear } = pagesCopy.kamus;
 const GLOSSARY_PATH = "/kamus/";
@@ -23,10 +24,12 @@ test("kamus mencari lewat nama dan simbol, lalu kembali utuh", async ({ page }) 
   await expect(entriesOn(page)).toHaveCount(GLOSSARY_ENTRIES.length);
 });
 
+const isIstilah = ({ kind }: GlossaryEntry) => kind === "istilah";
+
 test("kamus menyaring simbol dan istilah, dan tautannya membuka topik", async ({ page }) => {
   await page.goto(GLOSSARY_PATH);
   await page.getByRole("button", { name: kinds.istilah }).click();
-  const termCount = GLOSSARY_ENTRIES.filter(({ kind }) => kind === "istilah").length;
+  const termCount = GLOSSARY_ENTRIES.filter(isIstilah).length;
   await expect(entriesOn(page)).toHaveCount(termCount);
   await page.locator("#terbilang").getByRole("link").click();
   await expect(page).toHaveURL(/\/himpunan-terbilang\/$/);
