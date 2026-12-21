@@ -48,7 +48,7 @@ const unchangedUpdate = (snapshot: GamificationSnapshot): GamificationUpdate => 
   return { snapshot, newlyEarnedXp, newBadges };
 };
 
-/** Tells Google Analytics, when the visitor allows it, what this step of progress brought. */
+/** Tells the visit-statistics service, when the visitor allows it, what this step of progress brought. */
 const reportProgress = (before: GamificationSnapshot, after: GamificationSnapshot) =>
   trackEvents(eventsBetween(before, after));
 

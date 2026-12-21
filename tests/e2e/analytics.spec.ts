@@ -1,10 +1,11 @@
 import type { Page } from "@playwright/test";
 import { map } from "lodash-es";
 import privacyCopy from "@/data/copy/privacy.json";
+import serviceSettings from "@/data/analytics-service.json";
 import siteCopy from "@/data/copy/site.json";
 import { SITE_ROUTES } from "@/data/routes";
 import { CONSENT_STORAGE_KEY } from "@/lib/analytics/consent-store";
-import { TAG_SOURCE } from "@/lib/analytics/google-tag";
+import { analyticsService } from "@/lib/analytics/service";
 import {
   dataLayerOf,
   eventNamesOf,
@@ -19,14 +20,14 @@ const { card, choice } = privacyCopy;
 const { statusLabels } = choice;
 const { hostname: LIVE_HOSTNAME, origin: LIVE_ORIGIN } = new URL(siteCopy.baseUrl);
 const ANALYTICS_COOKIE = {
-  name: "_ga",
+  name: serviceSettings.cookiePrefix,
   value: "GA1.1.1.1",
   domain: `.${LIVE_HOSTNAME.split(".").slice(1).join(".")}`,
   path: "/",
 };
 
 const consentCardOf = (page: Page) => page.getByRole("complementary", { name: card.ariaLabel });
-const tagScriptOf = (page: Page) => page.locator(`script[src="${TAG_SOURCE}"]`);
+const tagScriptOf = (page: Page) => page.locator(`script[src="${analyticsService.tagSource}"]`);
 const buttonOf = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const visitLive = (page: Page, path: string) => page.goto(`${LIVE_ORIGIN}${path}`);
 

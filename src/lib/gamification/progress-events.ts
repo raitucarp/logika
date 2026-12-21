@@ -1,4 +1,4 @@
-/** Turns a change in the learner's progress into the events Google Analytics hears about. */
+/** Turns a change in the learner's progress into the events the visit-statistics service hears about. */
 import { compact, difference, map } from "lodash-es";
 import { lessonFamilyOf } from "@/lib/analytics/activity-family";
 import { topicParamsOf } from "@/lib/analytics/topic-params";

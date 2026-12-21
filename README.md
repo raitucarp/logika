@@ -66,8 +66,9 @@ Halaman [Ulang Ingat](https://logika.raitucarp.name/ulang-ingat/) adalah latihan
 ## Izin dan pencatatan aktivitas
 
 - Sebuah kartu kecil di sudut layar menanyakan izin sekali setiap kunjungan, tanpa menutupi bacaan. Jawabannya bisa diubah di halaman [Privasi](https://logika.raitucarp.name/privasi/).
-- **Jika diizinkan**, aktivitas belajar dikirim ke Google Analytics. Setiap bentuk materi punya keluarga event dan kategorinya sendiri (`story_scroll` pada Cerita Pendek, `song_play` pada Lirik & Nada, `game_level_win` beserta bintang dan skornya pada Permainan), begitu pula poin, lencana, gelar, dan rangkaian hari. Kata yang diketik di kotak pencarian tidak pernah dikirim.
+- **Jika diizinkan**, aktivitas belajar dikirim ke layanan statistik kunjungan. Setiap bentuk materi punya keluarga event dan kategorinya sendiri (`story_scroll` pada Cerita Pendek, `song_play` pada Lirik & Nada, `game_level_win` beserta bintang dan skornya pada Permainan), begitu pula poin, lencana, gelar, dan rangkaian hari. Kata yang diketik di kotak pencarian tidak pernah dikirim.
 - **Jika ditolak**, tidak ada yang dikirim, kemajuan tidak disimpan, dan seluruh gamifikasi dimatikan. Semua materi tetap terbuka, dan kemajuan lama muncul lagi bila izin diberikan.
+- Kartu izin, tombol, dan label status tidak menyebut nama layanan; halaman Privasi menyebutnya dengan jujur. Layanan diatur di satu tempat: datanya (nama, penyedia, tautan kebijakan, ID, awalan cookie) di `src/data/analytics-service.json`, dan caranya berbicara dengan layanan di satu adaptor yang dipilih di `src/lib/analytics/service.ts`. Mengganti layanan tidak mengubah komponen apa pun.
 
 ## Teknologi
 
@@ -77,7 +78,7 @@ Halaman [Ulang Ingat](https://logika.raitucarp.name/ulang-ingat/) adalah latihan
 - [Remotion](https://www.remotion.dev/) untuk animasi visual
 - [KaTeX](https://katex.org/) untuk notasi matematika
 - [Dexie](https://dexie.org/) (IndexedDB) dan [Jotai](https://jotai.org/) untuk menyimpan kemajuan belajar di peramban
-- [Google Tag Manager](https://marketingplatform.google.com/about/tag-manager/) dengan Google Analytics untuk mencatat aktivitas belajar; hanya aktif di alamat situs yang terbit, dan hanya setelah pengunjung memberi izin
+- Layanan statistik kunjungan, lewat satu adaptor, untuk mencatat aktivitas belajar; hanya aktif di alamat situs yang terbit, dan hanya setelah pengunjung memberi izin
 - [lodash-es](https://lodash.com/) dan [ts-pattern](https://github.com/gvergnaud/ts-pattern) untuk gaya pemrograman fungsional
 - [Radix UI](https://www.radix-ui.com/), [Motion](https://motion.dev/), ikon dari [Game Icons](https://game-icons.net/), [Phosphor](https://phosphoricons.com/), dan [Lucide](https://lucide.dev/)
 

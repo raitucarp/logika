@@ -1,9 +1,10 @@
 import type { Page, Route } from "@playwright/test";
 import { map } from "lodash-es";
 import siteCopy from "@/data/copy/site.json";
+import { analyticsService } from "@/lib/analytics/service";
 
 const { baseUrl } = siteCopy;
-const TAG_REQUESTS = "https://www.googletagmanager.com/**";
+const TAG_REQUESTS = `${new URL(analyticsService.tagSource).origin}/**`;
 const EMPTY_SCRIPT = { contentType: "text/javascript", body: "" };
 
 /** Collects the tag requests and answers them with an empty script, so a test never counts as a visit. */
@@ -49,7 +50,7 @@ const readDataLayer = () => {
   return JSON.parse(JSON.stringify(dataLayer.map(listOf)));
 };
 
-/** Every command the page has queued for Google Analytics. */
+/** Every command the page has queued for the visit-statistics service. */
 export const dataLayerOf = (page: Page): Promise<Command[]> => page.evaluate(readDataLayer);
 
 const EVENT_LOG_KEY = "uji:event";

@@ -1,5 +1,5 @@
 /**
- * Every kind of page, and every one of the lesson forms, has its own family of Google Analytics events: its events
+ * Every kind of page, and every one of the lesson forms, has its own family of analytics events: its events
  * start with its own prefix (`story_scroll`, `song_play`, `game_level_win`) and carry its own category.
  */
 import { compact, split } from "lodash-es";

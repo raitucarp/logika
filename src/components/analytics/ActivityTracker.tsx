@@ -11,7 +11,7 @@ import { watchActivity } from "@/lib/analytics/watch-activity";
 import { getRankForXp } from "@/lib/gamification";
 import { gamificationAtom } from "@/store/atoms";
 
-/** Tells Google Analytics where the learner stands, so activity can be compared by rank, points and streak. */
+/** Tells the visit-statistics service where the learner stands, so activity can be compared by rank, points and streak. */
 function useLearnerProfile(isTracking: boolean) {
   const { hydrated, totalXp, streakDays, unlockedBadges, completedKeys } = useAtomValue(gamificationAtom);
   const describeProgress = () => {

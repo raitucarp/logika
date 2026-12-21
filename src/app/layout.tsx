@@ -12,7 +12,7 @@ import { Providers } from "@/components/Providers";
 import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 import { ConsentCard } from "@/components/privacy/ConsentCard";
 import { SITE_METADATA, SITE_VIEWPORT } from "@/data/copy/site-metadata";
-import { GoogleTag } from "@/components/seo/GoogleTag";
+import { AnalyticsTag } from "@/components/analytics/AnalyticsTag";
 import { JsonLinkedData } from "@/components/seo/JsonLinkedData";
 import { EARLY_SCRIPT } from "@/lib/analytics/early-scripts";
 import { WEBSITE_JSON_LINKED_DATA } from "@/lib/seo/json-linked-data";
@@ -72,7 +72,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
           <div className={CONTENT_CLASS_NAME}>{children}</div>
         </Providers>
         <ConsentCard />
-        <GoogleTag />
+        <AnalyticsTag />
       </body>
     </html>
   );
