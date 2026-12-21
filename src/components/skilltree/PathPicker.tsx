@@ -7,6 +7,7 @@ import { chip } from "@/components/ui/recipes";
 import { LEARNING_PATHS, membersOfEntry } from "@/lib/curriculum/graph";
 import { UNDERSTOOD_LEVEL, entriesLevel, type MasteryLevel } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
+import { filter, find, map } from "lodash-es";
 
 const { paths: copy } = skilltreeCopy;
 const CLASS_NAMES = {
@@ -24,7 +25,7 @@ type LearningPath = (typeof LEARNING_PATHS)[number];
 const understoodIn = (entries: readonly string[], levels: ChapterLevels) => {
   const isEntriesLevelAboveUnderstoodLevel = (entry: string) =>
     entriesLevel([membersOfEntry(entry)], levels) >= UNDERSTOOD_LEVEL;
-  return entries.filter(isEntriesLevelAboveUnderstoodLevel).length;
+  return filter(entries, isEntriesLevelAboveUnderstoodLevel).length;
 };
 
 interface ChosenPathProgressProps {
@@ -62,10 +63,22 @@ const PathChip = ({ name, isChosen, onChoose }: PathChipProps) => (
   </button>
 );
 
+type WrapperProps = React.PropsWithChildren;
+
+const PickerStack = ({ children }: WrapperProps) => <div className={CLASS_NAMES.root}>{children}</div>;
+
+const PickerLabel = () => (
+  <div className={CLASS_NAMES.label}>
+    <GiPathDistance className={CLASS_NAMES.labelIcon} /> {copy.label}
+  </div>
+);
+
+const ChipRow = ({ children }: WrapperProps) => <div className={CLASS_NAMES.chips}>{children}</div>;
+
 /** The seven textbook paths of OpenLogic, as filters that light their chapters on the tree. */
 export function PathPicker({ value, levels, onChange }: PathPickerProps) {
   const isChosenPath = ({ id }: LearningPath) => id === value;
-  const chosenPath = LEARNING_PATHS.find(isChosenPath);
+  const chosenPath = find(LEARNING_PATHS, isChosenPath);
   const chooseFree = () => onChange(null);
   const isFree = value === null;
   const renderPathChip = ({ id, name }: LearningPath) => {
@@ -73,17 +86,15 @@ export function PathPicker({ value, levels, onChange }: PathPickerProps) {
     const isChosen = value === id;
     return <PathChip key={id} name={name} isChosen={isChosen} onChoose={handleChoose} />;
   };
-  const pathChips = LEARNING_PATHS.map(renderPathChip);
+  const pathChips = map(LEARNING_PATHS, renderPathChip);
   return (
-    <div className={CLASS_NAMES.root}>
-      <div className={CLASS_NAMES.label}>
-        <GiPathDistance className={CLASS_NAMES.labelIcon} /> {copy.label}
-      </div>
-      <div className={CLASS_NAMES.chips}>
+    <PickerStack>
+      <PickerLabel />
+      <ChipRow>
         <PathChip name={copy.free} isChosen={isFree} onChoose={chooseFree} />
         {pathChips}
-      </div>
+      </ChipRow>
       <ChosenPathProgress chosenPath={chosenPath} levels={levels} />
-    </div>
+    </PickerStack>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { countBy, fromPairs, values } from "lodash-es";
+import { countBy, fromPairs, values, map, find, flatMap } from "lodash-es";
 import { useAtomValue } from "jotai";
 import { gamificationAtom } from "@/store/atoms";
 import { CURRICULUM_NODES, LEARNING_PATHS, membersOfEntry } from "@/lib/curriculum/graph";
@@ -31,15 +31,15 @@ export function useCurriculumModel(pathId: string | null): CurriculumModel {
       id,
       nodeStatus(id, progress.levels),
     ];
-    const status = fromPairs(CURRICULUM_NODES.map(createStatusEntry));
+    const status = fromPairs(map(CURRICULUM_NODES, createStatusEntry));
     const counts: CurriculumModel["counts"] = countBy(values(status));
     return { progress, status, counts };
   }, [completedKeys]);
 
   const pathChapters = useMemo(() => {
     const isChosenPath = ({ id }: LearningPath) => id === pathId;
-    const chosenPath = LEARNING_PATHS.find(isChosenPath);
-    return chosenPath ? new Set(chosenPath.chapters.flatMap(membersOfEntry)) : null;
+    const chosenPath = find(LEARNING_PATHS, isChosenPath);
+    return chosenPath ? new Set(flatMap(chosenPath.chapters, membersOfEntry)) : null;
   }, [pathId]);
 
   const skills = useSkillTree();

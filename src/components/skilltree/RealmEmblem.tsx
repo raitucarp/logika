@@ -96,16 +96,20 @@ function ArchedName({ part, x, y }: RealmPlaceProps) {
   );
 }
 
+type EmblemGroupProps = React.PropsWithChildren;
+
+const EmblemGroup = ({ children }: EmblemGroupProps) => <g>{children}</g>;
+
 /** One realm on the rim: the border before it, its emblem in a glow and rings, and its class title arched above. */
 export function RealmEmblem({ lane, laneIndex }: RealmProps) {
   const { part } = lane;
   const { angle, radius } = EMBLEM_SEATS[laneIndex];
   const { x, y } = polar(angle, radius);
   return (
-    <g>
+    <EmblemGroup>
       <RealmBorder lane={lane} laneIndex={laneIndex} />
       <EmblemMedal part={part} x={x} y={y} />
       <ArchedName part={part} x={x} y={y} />
-    </g>
+    </EmblemGroup>
   );
 }

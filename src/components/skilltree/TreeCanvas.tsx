@@ -2,28 +2,23 @@
 
 import React, { useCallback } from "react";
 import { useAtomValue } from "jotai";
-import { IN_TAB_ORDER, IS_HIDDEN_FROM_READERS, STATUS_ROLE } from "@/components/ui/attributes";
 import { CURRICULUM_NODES } from "@/lib/curriculum/graph";
 import { themeSettingsAtom } from "@/store/atoms";
-import skilltreeCopy from "@/data/copy/skilltree.json";
 import { DetailPanel, HoverCard, ZoomToolbar, useHoveredChapter } from "./TreeCanvasParts";
+import { CanvasShell } from "./TreeCanvasFrame";
 import { TreeEdges } from "./TreeEdges";
 import { TreeHub } from "./TreeHub";
 import { TreeNodeButton } from "./TreeNodeButton";
 import { TreeScene } from "./TreeScene";
-import { TREE_WORLD, nodeCentre } from "./geometry";
+import { nodeCentre } from "./geometry";
 import { nodeSize, type NodeSize } from "./node-look";
 import type { CurriculumModel } from "./useCurriculumModel";
 import { useTreeCamera } from "./useTreeCamera";
-import { treeCanvas as treeCanvasStyles } from "./TreeCanvas.styles";
 import type { CurriculumNode } from "@/lib/curriculum/graph-types";
+import { map } from "lodash-es";
 
-const { tree } = skilltreeCopy;
 /** From how close each size of medal is named (same measure), as in a game tree; the hover card names any of them. */
 const NAME_ZOOM: Record<NodeSize, number> = { keystone: 0, notable: 0.3, small: 0.7 };
-/** The tree is always drawn at night: a dark scope in the reader's own palette. */
-const NIGHT_MODE = "dark";
-const WORLD_STYLE = { width: TREE_WORLD.width, height: TREE_WORLD.height };
 
 interface TreeCanvasProps {
   readonly model: CurriculumModel;
@@ -49,7 +44,6 @@ export function TreeCanvas({ model, selectedId, onSelect }: TreeCanvasProps) {
   );
 
   const activeId = hoveredId ?? selectedId;
-  const wheelHintText = wheelHint ? tree.wheelHint : "";
   const renderChapterMedal = (node: CurriculumNode) => {
     const { id } = node;
     return (
@@ -67,34 +61,30 @@ export function TreeCanvas({ model, selectedId, onSelect }: TreeCanvasProps) {
       />
     );
   };
-  const chapterMedals = CURRICULUM_NODES.map(renderChapterMedal);
+  const chapterMedals = map(CURRICULUM_NODES, renderChapterMedal);
+
+  const stageScene = (
+    <>
+      <TreeScene />
+      <TreeEdges levels={progress.levels} active={activeId} path={pathChapters} />
+      <TreeHub model={model} />
+      {chapterMedals}
+      <HoverCard hoveredId={hoveredId} selectedId={selectedId} isBelow={isBelow} model={model} />
+    </>
+  );
 
   return (
-    <div
-      ref={frame}
-      tabIndex={IN_TAB_ORDER}
-      aria-label={tree.frameAria}
-      data-mode={NIGHT_MODE}
-      data-palette={palette}
-      className={treeCanvasStyles.frame()}
+    <CanvasShell
+      frameRef={frame}
+      stageRef={stage}
+      palette={palette}
+      isReady={ready}
+      isMoving={moving}
+      isHintShown={wheelHint}
+      stage={stageScene}
     >
-      <div className={treeCanvasStyles.backdrop()} aria-hidden={IS_HIDDEN_FROM_READERS} />
-      <div ref={stage} className={treeCanvasStyles.world({ ready, moving })} style={WORLD_STYLE}>
-        <TreeScene />
-        <TreeEdges levels={progress.levels} active={activeId} path={pathChapters} />
-        <TreeHub model={model} />
-        {chapterMedals}
-        <HoverCard hoveredId={hoveredId} selectedId={selectedId} isBelow={isBelow} model={model} />
-      </div>
-      <div className={treeCanvasStyles.vignette()} aria-hidden={IS_HIDDEN_FROM_READERS} />
-
       <ZoomToolbar api={api} />
-
       <DetailPanel panelRef={panel} selectedId={selectedId} model={model} onSelect={onSelect} />
-
-      <div className={treeCanvasStyles.hint({ shown: wheelHint })} role={STATUS_ROLE}>
-        {wheelHintText}
-      </div>
-    </div>
+    </CanvasShell>
   );
 }

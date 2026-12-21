@@ -12,6 +12,7 @@ import { HUB_RADIUS } from "./emblem-seats";
 import { treeEdges as treeEdgesStyles } from "./TreeEdges.styles";
 import type { CurriculumNode } from "@/lib/curriculum/graph-types";
 import type { EdgeShape } from "./geometry";
+import { map } from "lodash-es";
 
 const { tree } = skilltreeCopy;
 
@@ -29,7 +30,7 @@ const emphasisOf = (from: string, to: string, active: string | null, path: Set<s
 /** Gold once a prerequisite is understood, teal while it is only traced, dark before. */
 const chargeOf = ({ any: choices }: PrerequisiteClause, levels: Record<string, MasteryLevel>): Charge => {
   const readChoiceLevel = (id: string) => levels[id] ?? 0;
-  const bestLevel = Math.max(...choices.map(readChoiceLevel));
+  const bestLevel = Math.max(...map(choices, readChoiceLevel));
   if (bestLevel >= UNDERSTOOD_LEVEL) return "lit";
   return bestLevel === TRACED_LEVEL ? "traced" : "dark";
 };
@@ -94,7 +95,7 @@ const TreeEdgesForTreeEdges = function ({ levels, active, path }: EdgesProps) {
   const renderRootEdge = ({ id }: CurriculumNode) => (
     <EdgePath key={id} pathData={rootPath(id)} {...ROOT_LOOK} emphasis={rootEmphasisOf(id, active, path)} flow={flow} />
   );
-  const rootEdges = ROOT_NODES.map(renderRootEdge);
+  const rootEdges = map(ROOT_NODES, renderRootEdge);
   const renderPrerequisiteEdge = ({ key, pathData, clause, from, to }: EdgeShape) => (
     <EdgePath
       key={key}
@@ -105,11 +106,11 @@ const TreeEdgesForTreeEdges = function ({ levels, active, path }: EdgesProps) {
       flow={flow}
     />
   );
-  const prerequisiteEdges = ALL_EDGES.map(renderPrerequisiteEdge);
+  const prerequisiteEdges = map(ALL_EDGES, renderPrerequisiteEdge);
   const renderJunctionGem = (junction: Junction) => (
     <JunctionGem key={junction.key} junction={junction} levels={levels} active={active} path={path} />
   );
-  const junctionGems = ALL_JUNCTIONS.map(renderJunctionGem);
+  const junctionGems = map(ALL_JUNCTIONS, renderJunctionGem);
   return (
     <svg
       width={TREE_WORLD.width}

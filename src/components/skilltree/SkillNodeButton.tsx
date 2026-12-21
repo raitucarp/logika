@@ -35,7 +35,7 @@ interface SkillNodeButtonProps {
 }
 
 /** One skill on the chapter's tree, sized by its kind and coloured by where the reader stands. */
-export function SkillNodeButton({ skill, standing, x, y, isSelected, onSelect }: SkillNodeButtonProps) {
+function NodeButtonView({ skill, standing, x, y, isSelected, onSelect }: SkillNodeButtonProps) {
   const { id, name, kind } = skill;
   const handleSelect = () => onSelect(id);
   const position = { left: `${x}%`, top: y };
@@ -55,3 +55,6 @@ export function SkillNodeButton({ skill, standing, x, y, isSelected, onSelect }:
     </button>
   );
 }
+
+/** A skill on the constellation: its kind's icon, lit by how far the learner has it. */
+export const SkillNodeButton = (props: SkillNodeButtonProps) => <NodeButtonView {...props} />;

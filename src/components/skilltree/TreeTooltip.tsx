@@ -7,7 +7,7 @@ import type { MasteryLevel, NodeStatus } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { nodeCentre } from "./geometry";
 import { RADIUS_BY_SIZE, nodeSize } from "./node-look";
-import { MasteryPips } from "./TreeNodeButton";
+import { MasteryPips } from "./MasteryPips";
 import { statusChip } from "./status.styles";
 import { treeTooltip as treeTooltipStyles } from "./TreeTooltip.styles";
 
@@ -57,15 +57,23 @@ function CardBody({ id, status, level }: Omit<TreeTooltipProps, "below">) {
   );
 }
 
+type TooltipBoxProps = React.PropsWithChildren<{ readonly isBelow: boolean; readonly cardStyle: React.CSSProperties }>;
+
+const TooltipBox = ({ isBelow, cardStyle, children }: TooltipBoxProps) => (
+  <div className={treeTooltipStyles.root({ below: isBelow })} style={cardStyle} role={CARD_ROLE}>
+    {children}
+  </div>
+);
+
 /** The hover card of a game tree: it floats above the chapter and keeps its size at any zoom. */
 export function TreeTooltip({ id, status, level, below: isBelow }: TreeTooltipProps) {
   const { x, y } = nodeCentre(id);
   const gap = RADIUS_BY_SIZE[nodeSize(NODE_BY_ID[id])] + MEDAL_GAP;
   const cardStyle = { left: x, top: isBelow ? y + gap + BELOW_DROP : y - gap };
   return (
-    <div className={treeTooltipStyles.root({ below: isBelow })} style={cardStyle} role={CARD_ROLE}>
+    <TooltipBox isBelow={isBelow} cardStyle={cardStyle}>
       <CardHead id={id} />
       <CardBody id={id} status={status} level={level} />
-    </div>
+    </TooltipBox>
   );
 }

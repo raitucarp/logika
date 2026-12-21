@@ -42,6 +42,28 @@ interface SkillConstellationProps {
   readonly onSelectSkill: (skillId: string) => void;
 }
 
+type FieldProps = React.PropsWithChildren<{ readonly fieldStyle: React.CSSProperties }>;
+
+const ConstellationField = ({ fieldStyle, children }: FieldProps) => (
+  <div role={GROUP_ROLE} aria-label={copy.graphAria} className={styles.field()} style={fieldStyle}>
+    {children}
+  </div>
+);
+
+type EdgeLayerProps = React.PropsWithChildren<{ readonly viewBox: string }>;
+
+/** The lines between skills, drawn under the buttons. */
+const EdgeLayer = ({ viewBox, children }: EdgeLayerProps) => (
+  <svg
+    viewBox={viewBox}
+    preserveAspectRatio={FIELD_ASPECT}
+    className={styles.edges()}
+    aria-hidden={IS_HIDDEN_FROM_READERS}
+  >
+    {children}
+  </svg>
+);
+
 /** The chapter's skills as a small passive tree: entrances on top, branches and merges, the peak below. */
 export function SkillConstellation({ chapter, ownership, selectedSkillId, onSelectSkill }: SkillConstellationProps) {
   const { placed, links, height } = useMemo(() => placeChapter(chapter), [chapter]);
@@ -62,16 +84,9 @@ export function SkillConstellation({ chapter, ownership, selectedSkillId, onSele
   const linkLines = map(links, renderLink);
   const nodeButtons = map(placed, renderNode);
   return (
-    <div role={GROUP_ROLE} aria-label={copy.graphAria} className={styles.field()} style={fieldStyle}>
-      <svg
-        viewBox={viewBox}
-        preserveAspectRatio={FIELD_ASPECT}
-        className={styles.edges()}
-        aria-hidden={IS_HIDDEN_FROM_READERS}
-      >
-        {linkLines}
-      </svg>
+    <ConstellationField fieldStyle={fieldStyle}>
+      <EdgeLayer viewBox={viewBox}>{linkLines}</EdgeLayer>
       {nodeButtons}
-    </div>
+    </ConstellationField>
   );
 }

@@ -105,12 +105,16 @@ type SkillCardProps = SkillJump & {
   readonly ownership: OwnershipById;
 };
 
+type CardArticleProps = React.PropsWithChildren;
+
+const CardArticle = ({ children }: CardArticleProps) => <article className={CLASS_NAMES.root}>{children}</article>;
+
 /** One skill in full: the title it earns, what the reader can now do, why, what it needs and how to prove it. */
 export function SkillCard({ skill, chapterId, lookup, ownership, onSelectSkill, onSelectChapter }: SkillCardProps) {
   const standing = skillStanding(skill, ownership);
   const requirementProps = { chapterId, lookup, ownership, onSelectSkill, onSelectChapter };
   return (
-    <article className={CLASS_NAMES.root}>
+    <CardArticle>
       <SkillHead skill={skill} standing={standing} />
       <SkillMeaning skill={skill} standing={standing} />
       <CardSection heading={copy.requiresHeading}>
@@ -120,6 +124,6 @@ export function SkillCard({ skill, chapterId, lookup, ownership, onSelectSkill, 
         <ProofList skill={skill} />
       </CardSection>
       <TopicLink openLogicSectionId={skill.section} />
-    </article>
+    </CardArticle>
   );
 }

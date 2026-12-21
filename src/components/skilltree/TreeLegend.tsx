@@ -5,6 +5,7 @@ import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { NODE_STATUSES, type NodeStatus } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { statusDot } from "./status.styles";
+import { map } from "lodash-es";
 
 type Status = "siap" | "belum-terbit" | "belum-siap" | "jalan-pintas" | "dijejak" | "dipahami" | "dikuasai";
 
@@ -78,17 +79,21 @@ interface TreeLegendProps {
   readonly counts: StatusCounts;
 }
 
+type LegendBoxProps = React.PropsWithChildren;
+
+const LegendBox = ({ children }: LegendBoxProps) => <div className={CLASS_NAMES.root}>{children}</div>;
+
 /** What the colours and lines mean, with how many chapters sit in each status. */
 export function TreeLegend({ counts }: TreeLegendProps) {
   const renderStatusEntry = (status: Status) => <StatusEntry key={status} status={status} counts={counts} />;
-  const statusEntries = NODE_STATUSES.map(renderStatusEntry);
+  const statusEntries = map(NODE_STATUSES, renderStatusEntry);
   return (
-    <div className={CLASS_NAMES.root}>
+    <LegendBox>
       {statusEntries}
       <LegendEntry mark={requiredMark}>{legend.wajib}</LegendEntry>
       <LegendEntry mark={suggestedMark}>{legend.saran}</LegendEntry>
       <LegendEntry mark={choiceMark}>{legend.pilihan}</LegendEntry>
       <LegendEntry mark={optionalMark}>{legend.opsional}</LegendEntry>
-    </div>
+    </LegendBox>
   );
 }

@@ -2,7 +2,7 @@
  * Where each chapter sits on the skill-tree canvas, laid out like a passive tree: the gate in the middle,
  * one sector per realm, and rings outward by prerequisite depth.
  */
-import { max } from "lodash-es";
+import { max, map, reduce, flatMap, filter, times } from "lodash-es";
 import { CURRICULUM_NODES, NODE_BY_ID, type CurriculumNode, type PrerequisiteClause } from "@/lib/curriculum/graph";
 import { EMBLEM, EMBLEM_SEATS, INNER_RADIUS, maxColumn, Point, RING, Seat, slotAngle } from "./emblem-seats";
 
@@ -23,15 +23,15 @@ const JUNCTION_GAP = 76;
 
 const readRadius = ({ radius }: Seat) => radius;
 /** The edge of the tree: the farthest emblem. */
-export const OUTER_RADIUS = (max(EMBLEM_SEATS.map(readRadius)) ?? 0) + EMBLEM;
+export const OUTER_RADIUS = (max(map(EMBLEM_SEATS, readRadius)) ?? 0) + EMBLEM;
 const MARGIN = 60;
 
 /** A wide sky: the camera may zoom in deeper than on the world map. */
 export const TREE_WORLD = { width: (OUTER_RADIUS + MARGIN) * 2, height: (OUTER_RADIUS + MARGIN) * 2, depth: 6 };
 export const CENTRE = { x: TREE_WORLD.width / 2, y: TREE_WORLD.height / 2 };
 
-const createRing = (_: unknown, index: number) => INNER_RADIUS + index * RING;
-export const RINGS = Array.from({ length: maxColumn + 1 }, createRing);
+const createRing = (index: number) => INNER_RADIUS + index * RING;
+export const RINGS = times(maxColumn + 1, createRing);
 
 /** Rounded to a hundredth so the server and the browser draw the very same coordinates. */
 const tidy = (coordinate: number) => Math.round(coordinate * 100) / 100;
@@ -103,25 +103,25 @@ export function edgesOf(node: CurriculumNode): { edges: EdgeShape[]; junctions: 
       pathData: arc(nodeCentre(choiceId), junctionPoint),
       clause,
     });
-    const legs = choices.map(createLeg);
+    const legs = map(choices, createLeg);
     const stubPath = `M ${junctionPoint.x} ${junctionPoint.y} L ${target.x} ${target.y}`;
     const stub = { key: `${junction.key}>`, from: junction.key, to: node.id, pathData: stubPath, clause };
     return { edges: [...shapes.edges, ...legs, stub], junctions: [...shapes.junctions, junction] };
   };
-  return node.prereqs.reduce<{ edges: EdgeShape[]; junctions: Junction[] }>(accumulateClauseShapes, {
+  return reduce(node.prereqs, accumulateClauseShapes, {
     edges: [],
     junctions: [],
   });
 }
 
-export const ALL_SHAPES = CURRICULUM_NODES.map(edgesOf);
+export const ALL_SHAPES = map(CURRICULUM_NODES, edgesOf);
 
 const createAllEdge = ({ edges }: CreateAllEdgeInput) => edges;
-export const ALL_EDGES = ALL_SHAPES.flatMap(createAllEdge);
+export const ALL_EDGES = flatMap(ALL_SHAPES, createAllEdge);
 
 const createAllJunction = ({ junctions }: CreateAllJunctionInput) => junctions;
-export const ALL_JUNCTIONS = ALL_SHAPES.flatMap(createAllJunction);
+export const ALL_JUNCTIONS = flatMap(ALL_SHAPES, createAllJunction);
 
 const isLengthOfZero = ({ prereqs }: CurriculumNode) => prereqs.length === 0;
 /** The first chapters hang from the gate itself. */
-export const ROOT_NODES = CURRICULUM_NODES.filter(isLengthOfZero);
+export const ROOT_NODES = filter(CURRICULUM_NODES, isLengthOfZero);

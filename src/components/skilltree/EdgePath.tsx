@@ -42,12 +42,31 @@ function EdgeSparks({ pathData, emphasis, flow: isFlowing }: EdgeSparksProps) {
   );
 }
 
+type EdgeGroupProps = React.PropsWithChildren<Pick<EdgeLook, "emphasis">>;
+
+const EdgeGroup = ({ emphasis, children }: EdgeGroupProps) => (
+  <g className={treeEdgesStyles.group({ emphasis })}>{children}</g>
+);
+
+type EdgeSocketProps = Pick<EdgeLook, "pathData" | "strength">;
+
+/** The dark groove the line sits in. */
+const EdgeSocket = ({ pathData, strength }: EdgeSocketProps) => (
+  <path d={pathData} className={treeEdgesStyles.socket({ strength })} />
+);
+
+type EdgeLineProps = Pick<EdgeLook, "pathData" | "strength" | "charge" | "emphasis">;
+
+const EdgeLine = ({ pathData, strength, charge, emphasis }: EdgeLineProps) => (
+  <path d={pathData} className={treeEdgesStyles.line({ strength, charge, emphasis })} />
+);
+
 /** One path drawn as a socket, a coloured line, and (when lit) a glow with sparks running along it. */
 export const EdgePath = ({ pathData, strength, charge, emphasis, flow }: EdgeLook) => (
-  <g className={treeEdgesStyles.group({ emphasis })}>
-    <path d={pathData} className={treeEdgesStyles.socket({ strength })} />
+  <EdgeGroup emphasis={emphasis}>
+    <EdgeSocket pathData={pathData} strength={strength} />
     <EdgeGlow pathData={pathData} charge={charge} emphasis={emphasis} />
-    <path d={pathData} className={treeEdgesStyles.line({ strength, charge, emphasis })} />
+    <EdgeLine pathData={pathData} strength={strength} charge={charge} emphasis={emphasis} />
     <EdgeSparks pathData={pathData} emphasis={emphasis} flow={flow} />
-  </g>
+  </EdgeGroup>
 );

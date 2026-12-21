@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useReducedMotion } from "motion/react";
-import { range } from "lodash-es";
+import { range, map } from "lodash-es";
 import { DECORATIVE_ALT, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { CURRICULUM_NODES } from "@/lib/curriculum/graph";
@@ -72,7 +72,7 @@ const RuneRing = ({ radius, ticks, turn, reverse }: RuneRingProps) => {
       />
     );
   };
-  const tickLines = range(ticks).map(renderTickIndex);
+  const tickLines = map(range(ticks), renderTickIndex);
   return (
     <g>
       {tickLines}
@@ -103,21 +103,42 @@ function HubPlaque({ counts }: Pick<CurriculumModel, "counts">) {
   );
 }
 
+type HubBoxProps = React.PropsWithChildren;
+
+const HubBox = ({ children }: HubBoxProps) => (
+  <div className={treeHubStyles.root()} style={HUB_STYLE} aria-hidden={IS_HIDDEN_FROM_READERS}>
+    <div className={treeHubStyles.aura()} />
+    {children}
+  </div>
+);
+
+interface RuneDialProps {
+  readonly turn: boolean;
+}
+
+/** The rim and the two rings of runes that turn as the learner masters more. */
+const RuneDial = ({ turn }: RuneDialProps) => (
+  <svg width={BOX} height={BOX} className={treeHubStyles.svg()}>
+    <circle {...RIM} className={treeHubStyles.outer()} />
+    <RuneRing {...OUTER_RING} turn={turn} />
+    <RuneRing {...INNER_RING} turn={turn} />
+  </svg>
+);
+
+const HubPicture = () => (
+  <div className={treeHubStyles.frame()} style={FRAME_STYLE}>
+    <img src={HUB_IMAGE} alt={DECORATIVE_ALT} className={treeHubStyles.image()} />
+  </div>
+);
+
 /** The gate at the centre of the tree, where every first chapter starts, with the learner's tally. */
 export function TreeHub({ model: { counts } }: TreeHubProps) {
   const turn = !useReducedMotion();
   return (
-    <div className={treeHubStyles.root()} style={HUB_STYLE} aria-hidden={IS_HIDDEN_FROM_READERS}>
-      <div className={treeHubStyles.aura()} />
-      <svg width={BOX} height={BOX} className={treeHubStyles.svg()}>
-        <circle {...RIM} className={treeHubStyles.outer()} />
-        <RuneRing {...OUTER_RING} turn={turn} />
-        <RuneRing {...INNER_RING} turn={turn} />
-      </svg>
-      <div className={treeHubStyles.frame()} style={FRAME_STYLE}>
-        <img src={HUB_IMAGE} alt={DECORATIVE_ALT} className={treeHubStyles.image()} />
-      </div>
+    <HubBox>
+      <RuneDial turn={turn} />
+      <HubPicture />
       <HubPlaque counts={counts} />
-    </div>
+    </HubBox>
   );
 }

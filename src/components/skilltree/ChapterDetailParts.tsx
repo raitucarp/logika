@@ -8,6 +8,8 @@ import skilltreeCopy from "@/data/copy/skilltree.json";
 import type { CurriculumModel } from "./useCurriculumModel";
 import { statusDot } from "./status.styles";
 import { chapterDetail as chapterDetailStyles } from "./ChapterDetail.styles";
+import { ChipButton, ClassBox, ClassList, HintLine, PlainBox, SectionHeading } from "./TreePieces";
+import { map, join } from "lodash-es";
 
 const { inspector: copy, legend } = skilltreeCopy;
 
@@ -71,7 +73,7 @@ function ClauseRow({ clause, model, onSelect }: ClauseRowProps) {
       <ChapterLink id={choiceId} onSelect={onSelect} />
     </React.Fragment>
   );
-  const choiceLinks = choices.map(renderChoiceLink);
+  const choiceLinks = map(choices, renderChoiceLink);
   return (
     <li className={chapterDetailStyles.clause()}>
       <span className={statusDot({ status: dotStatus, className: CLASS_NAMES.dotPlace })} />
@@ -92,13 +94,13 @@ type PrerequisiteListProps = Omit<ClauseRowProps, "clause"> & { readonly node: C
 /** What the chapter requires, or a note that it requires nothing. */
 export function PrerequisiteList({ node, model, onSelect }: PrerequisiteListProps) {
   const { prereqs } = node;
-  if (prereqs.length === 0) return <p className={chapterDetailStyles.hint()}>{copy.noPrereq}</p>;
+  if (prereqs.length === 0) return <HintLine>{copy.noPrereq}</HintLine>;
   const renderClauseRow = (clause: PrerequisiteClause) => {
-    const clauseKey = clause.any.join("|");
+    const clauseKey = join(clause.any, "|");
     return <ClauseRow key={clauseKey} clause={clause} model={model} onSelect={onSelect} />;
   };
-  const clauseRows = prereqs.map(renderClauseRow);
-  return <ul className={CLASS_NAMES.clauses}>{clauseRows}</ul>;
+  const clauseRows = map(prereqs, renderClauseRow);
+  return <ClassList className={CLASS_NAMES.clauses}>{clauseRows}</ClassList>;
 }
 
 /** The chapters this one opens, when it opens any. */
@@ -108,16 +110,16 @@ export function UnlocksSection({ id, onSelect }: ChapterLinkProps) {
   const renderDependentChip = (dependentId: string) => {
     const handleSelect = () => onSelect(dependentId);
     return (
-      <button key={dependentId} type={BUTTON_TYPE} className={chapterDetailStyles.chip()} onClick={handleSelect}>
+      <ChipButton key={dependentId} className={chapterDetailStyles.chip()} onPress={handleSelect}>
         {NODE_BY_ID[dependentId].name}
-      </button>
+      </ChipButton>
     );
   };
-  const dependentChips = dependentIds.map(renderDependentChip);
+  const dependentChips = map(dependentIds, renderDependentChip);
   return (
-    <div>
-      <div className={chapterDetailStyles.sectionHeading()}>{copy.unlocks}</div>
-      <div className={chapterDetailStyles.chips()}>{dependentChips}</div>
-    </div>
+    <PlainBox>
+      <SectionHeading>{copy.unlocks}</SectionHeading>
+      <ClassBox className={chapterDetailStyles.chips()}>{dependentChips}</ClassBox>
+    </PlainBox>
   );
 }

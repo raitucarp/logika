@@ -13,7 +13,7 @@ import { TreeLegend } from "./TreeLegend";
 import { TreeList } from "./TreeList";
 import { useCurriculumModel } from "./useCurriculumModel";
 import { curriculumTree as curriculumTreeStyles } from "./CurriculumTree.styles";
-import { constant } from "lodash-es";
+import { constant, map } from "lodash-es";
 
 type Option = "list" | "tree";
 
@@ -78,6 +78,18 @@ const subscribeNarrow = (onChange: VoidFunction) => {
 const isNarrow = () => window.matchMedia(NARROW).matches;
 const serverNarrow = () => false;
 
+type WrapperProps = React.PropsWithChildren;
+
+const TreeStack = ({ children }: WrapperProps) => <div className={curriculumTreeStyles.root()}>{children}</div>;
+
+/** The tree's introduction beside the switch between the canvas and the list. */
+const TreeHeader = ({ children }: WrapperProps) => (
+  <div className={curriculumTreeStyles.header()}>
+    <TreeIntro />
+    <div className={curriculumTreeStyles.modeSwitch()}>{children}</div>
+  </div>
+);
+
 /** The skill tree: every OpenLogic chapter, its prerequisites, and the learner's standing in each. */
 export function CurriculumTree() {
   const [pickedMode, setMode] = useState<Mode | null>(null);
@@ -89,22 +101,19 @@ export function CurriculumTree() {
   const renderModeOption = (option: Option) => (
     <ModeOption key={option} option={option} isActive={mode === option} choose={setMode} />
   );
-  const modeOptions = MODES.map(renderModeOption);
+  const modeOptions = map(MODES, renderModeOption);
   const whenTree = () => <TreeCanvas model={model} selectedId={selectedId} onSelect={setSelectedId} />;
   const whenList = () => <TreeList model={model} selectedId={selectedId} onSelect={setSelectedId} />;
   const chapterView = match(mode).with("tree", whenTree).with("list", whenList).exhaustive();
 
   return (
-    <div className={curriculumTreeStyles.root()}>
-      <div className={curriculumTreeStyles.header()}>
-        <TreeIntro />
-        <div className={curriculumTreeStyles.modeSwitch()}>{modeOptions}</div>
-      </div>
+    <TreeStack>
+      <TreeHeader>{modeOptions}</TreeHeader>
 
       <PathPicker value={pathId} levels={model.progress.levels} onChange={setPathId} />
       <TreeLegend counts={model.counts} />
 
       {chapterView}
-    </div>
+    </TreeStack>
   );
 }

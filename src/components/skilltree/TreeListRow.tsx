@@ -6,12 +6,13 @@ import { NODE_BY_ID, type CurriculumNode } from "@/lib/curriculum/graph";
 import { clauseMet, type MasteryLevel } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { ChapterDetail } from "./ChapterDetail";
-import { MasteryPips } from "./TreeNodeButton";
+import { MasteryPips } from "./MasteryPips";
 import type { CurriculumModel } from "./useCurriculumModel";
 import { statusCard, statusChip } from "./status.styles";
 import { treeList as treeListStyles } from "./TreeList.styles";
 import type { PrerequisiteClause } from "@/lib/curriculum/graph-types";
 import { ownedCountOf } from "@/lib/skills/skill-tree";
+import { filter, map, join } from "lodash-es";
 
 const { status: STATUS_LABEL, skills: SKILLS_COPY } = skilltreeCopy;
 const CHOICE_SEPARATOR = " / ";
@@ -30,11 +31,11 @@ interface RequiredPrereqsProps {
 
 /** The chapters this one requires, each marked met or not; nothing when it requires none. */
 function RequiredPrereqs({ node, levels }: RequiredPrereqsProps) {
-  const requiredClauses = node.prereqs.filter(isWajib);
+  const requiredClauses = filter(node.prereqs, isWajib);
   if (requiredClauses.length === 0) return null;
   const renderClauseTag = (clause: PrerequisiteClause) => {
     const { any: choices } = clause;
-    const choiceNames = choices.map(createChoiceName).join(CHOICE_SEPARATOR);
+    const choiceNames = join(map(choices, createChoiceName), CHOICE_SEPARATOR);
     const isMet = clauseMet(clause, levels);
     return (
       <span key={choiceNames} className={treeListStyles.need({ met: isMet })}>
@@ -42,7 +43,7 @@ function RequiredPrereqs({ node, levels }: RequiredPrereqsProps) {
       </span>
     );
   };
-  const clauseTags = requiredClauses.map(renderClauseTag);
+  const clauseTags = map(requiredClauses, renderClauseTag);
   return <div className={treeListStyles.needs()}>{clauseTags}</div>;
 }
 
@@ -88,6 +89,23 @@ function RowHead({ node: { id, name }, model }: RowHeadProps) {
   );
 }
 
+type RowBoxProps = React.PropsWithChildren;
+
+const RowBox = ({ children }: RowBoxProps) => <div className={ROOT_CLASS_NAME}>{children}</div>;
+
+interface RowToggleProps extends React.PropsWithChildren {
+  readonly isOpen: boolean;
+  readonly className: string;
+  readonly onToggle: () => void;
+}
+
+/** The whole row is the button that opens the chapter's details below it. */
+const RowToggle = ({ isOpen, className, onToggle, children }: RowToggleProps) => (
+  <button type={BUTTON_TYPE} aria-expanded={isOpen} onClick={onToggle} className={className}>
+    {children}
+  </button>
+);
+
 /** One chapter in the list: its name, status, pips and requirements; pressing it opens or closes its details. */
 export function TreeListRow(props: RowProps) {
   const { node, model, selectedId, onSelect } = props;
@@ -102,13 +120,13 @@ export function TreeListRow(props: RowProps) {
     className: treeListStyles.row({ dimmed: isDimmed, optional: isOptional }),
   });
   return (
-    <div className={ROOT_CLASS_NAME}>
-      <button type={BUTTON_TYPE} aria-expanded={isOpen} onClick={toggle} className={rowClassName}>
+    <RowBox>
+      <RowToggle isOpen={isOpen} className={rowClassName} onToggle={toggle}>
         <RowHead node={node} model={model} />
         <RowSkills node={node} model={model} />
         <RequiredPrereqs node={node} levels={progress.levels} />
-      </button>
+      </RowToggle>
       <OpenDetail {...props} />
-    </div>
+    </RowBox>
   );
 }

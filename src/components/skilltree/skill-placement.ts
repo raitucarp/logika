@@ -1,5 +1,5 @@
 /** Where each skill of a chapter sits in the constellation: rows from the entrances down to the peak. */
-import { chunk, flatMap, fromPairs, map } from "lodash-es";
+import { chunk, flatMap, fromPairs, map, filter } from "lodash-es";
 import { requirementsOf, skillLayers } from "@/lib/skills/skill-tree";
 import type { Skill, SkillChapter } from "@/lib/skills/skill-types";
 
@@ -57,7 +57,7 @@ export const placeChapter = (chapter: SkillChapter): Placement => {
       to: target,
       isAlternative: alternatives.has(skillId),
     });
-    return map(requirementsOf(target.skill).filter(isInChapter), createLink);
+    return map(filter(requirementsOf(target.skill), isInChapter), createLink);
   };
   const height = EDGE_PADDING * 2 + Math.max(rows.length - 1, 0) * ROW_GAP;
   return { placed, links: flatMap(placed, linksInto), height };

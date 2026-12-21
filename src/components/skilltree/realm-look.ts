@@ -1,5 +1,5 @@
 /** The landmark icon and emblem picture of each realm, shared by the tree's nodes and its outer ring. */
-import { fromPairs } from "lodash-es";
+import { fromPairs, map } from "lodash-es";
 import type { IconType } from "react-icons";
 import worldSpecification from "@/data/catalog/world.json";
 import { realmIcon } from "@/components/map/realm-icons";
@@ -14,7 +14,7 @@ interface CreateIconEntryInput {
 
 const createIconEntry = ({ id, icon }: CreateIconEntryInput): [string, string] => [id, icon];
 
-const ICON_BY_PART: Record<string, string> = fromPairs(worldSpecification.realms.map(createIconEntry));
+const ICON_BY_PART: Record<string, string> = fromPairs(map(worldSpecification.realms, createIconEntry));
 
 /** The realm's landmark, by OpenLogic part id; an unknown part gets the default landmark. */
 export const partIcon = (openLogicPart: string): IconType => {

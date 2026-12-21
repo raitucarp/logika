@@ -1,14 +1,14 @@
 "use client";
 
 import React from "react";
-import { map } from "lodash-es";
-import { BUTTON_TYPE } from "@/components/ui/attributes";
+import { map, filter } from "lodash-es";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { NODE_BY_ID } from "@/lib/curriculum/graph";
 import { hasUsableProof } from "@/lib/skills/ownership";
 import { skillStanding, type OwnershipById } from "@/lib/skills/skill-tree";
 import type { Skill } from "@/lib/skills/skill-types";
 import { chapterDetail as chapterDetailStyles } from "./ChapterDetail.styles";
+import { ChipButton, ClassBox, ClassList, HintLine, ListItem } from "./TreePieces";
 import { skillConstellation as styles } from "./SkillConstellation.styles";
 
 const { skills: copy } = skilltreeCopy;
@@ -53,13 +53,13 @@ export function RequirementChips({
     // A gate names the chapter it opens.
     const chapterName = isForeign ? NODE_BY_ID[ownerChapter].name : undefined;
     return (
-      <button key={skillId} type={BUTTON_TYPE} title={chapterName} className={chipClassName} onClick={handleSelect}>
+      <ChipButton key={skillId} title={chapterName} className={chipClassName} onPress={handleSelect}>
         {skill.name}
-      </button>
+      </ChipButton>
     );
   };
   const chips = map(ids, renderChip);
-  return <div className={CLASS_NAMES.requirementRow}>{chips}</div>;
+  return <ClassBox className={CLASS_NAMES.requirementRow}>{chips}</ClassBox>;
 }
 
 type SkillRequirementsProps = Omit<RequirementChipsProps, "ids"> & { readonly skill: Skill };
@@ -68,13 +68,13 @@ type SkillRequirementsProps = Omit<RequirementChipsProps, "ids"> & { readonly sk
 export function SkillRequirements({ skill, ...chipProps }: SkillRequirementsProps) {
   const { requires, requiresAny = NO_IDS } = skill;
   const isEntrance = requires.length + requiresAny.length === 0;
-  if (isEntrance) return <p className={chapterDetailStyles.hint()}>{copy.entrance}</p>;
+  if (isEntrance) return <HintLine>{copy.entrance}</HintLine>;
   const hasAlternatives = requiresAny.length > 0;
   return (
-    <div className={CLASS_NAMES.list}>
+    <ClassBox className={CLASS_NAMES.list}>
       <RequirementChips ids={requires} {...chipProps} />
       <AlternativeChips hasAlternatives={hasAlternatives} ids={requiresAny} {...chipProps} />
-    </div>
+    </ClassBox>
   );
 }
 
@@ -100,13 +100,16 @@ export function ProofList({ skill }: ProofListProps) {
   const { level, evidence } = skill;
   const { challenge, gameLevels = NO_IDS, reviewCards = NO_IDS } = evidence;
   const canRecall = level !== "menalar" && reviewCards.length > 0;
-  const ways = [
-    challenge ? copy.proof.challenge : "",
-    gameLevels.length > 0 ? copy.proof.game : "",
-    canRecall ? copy.proof.review : "",
-    hasUsableProof(skill) ? "" : copy.proof.section,
-  ].filter(Boolean);
-  const renderWay = (way: string) => <li key={way}>{way}</li>;
+  const ways = filter(
+    [
+      challenge ? copy.proof.challenge : "",
+      gameLevels.length > 0 ? copy.proof.game : "",
+      canRecall ? copy.proof.review : "",
+      hasUsableProof(skill) ? "" : copy.proof.section,
+    ],
+    Boolean
+  );
+  const renderWay = (way: string) => <ListItem key={way}>{way}</ListItem>;
   const wayItems = map(ways, renderWay);
-  return <ul className={CLASS_NAMES.list}>{wayItems}</ul>;
+  return <ClassList className={CLASS_NAMES.list}>{wayItems}</ClassList>;
 }

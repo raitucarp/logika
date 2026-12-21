@@ -7,8 +7,9 @@ import type { CurriculumNode } from "@/lib/curriculum/graph";
 import { topicLevel } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import type { CurriculumModel } from "./useCurriculumModel";
-import { MasteryPips } from "./TreeNodeButton";
+import { MasteryPips } from "./MasteryPips";
 import { chapterDetail as chapterDetailStyles } from "./ChapterDetail.styles";
+import { ClassSpan, ListItem } from "./TreePieces";
 
 const { soon, formatsSuffix } = skilltreeCopy.inspector;
 const CLASS_NAMES = {
@@ -44,14 +45,14 @@ export function TopicItem({ section, liveSection, model }: TopicItemProps) {
   const doneFormats = model.progress.done[id];
   const formatsLine = `${(doneFormats ?? []).length}/${FORMAT_SEQUENCE.length} ${formatsSuffix}`;
   return (
-    <li>
+    <ListItem>
       <AppLink href={getSectionUrl(liveSection)} className={CLASS_NAMES.publishedTopic}>
-        <span className={CLASS_NAMES.name}>{topicName}</span>
-        <span className={CLASS_NAMES.progress}>
-          <span className={chapterDetailStyles.topicMeta()}>{formatsLine}</span>
+        <ClassSpan className={CLASS_NAMES.name}>{topicName}</ClassSpan>
+        <ClassSpan className={CLASS_NAMES.progress}>
+          <ClassSpan className={chapterDetailStyles.topicMeta()}>{formatsLine}</ClassSpan>
           <MasteryPips level={topicLevel(doneFormats)} />
-        </span>
+        </ClassSpan>
       </AppLink>
-    </li>
+    </ListItem>
   );
 }

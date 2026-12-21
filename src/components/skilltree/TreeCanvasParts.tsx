@@ -68,17 +68,25 @@ interface ZoomToolbarProps {
   readonly api: CameraApi;
 }
 
+type ToolbarProps = React.PropsWithChildren;
+
+const ToolbarBox = ({ children }: ToolbarProps) => (
+  <div {...KEEPS_MAP_STILL} className={treeCanvasStyles.toolbar()}>
+    {children}
+  </div>
+);
+
 /** Zoom in, zoom out and show the whole tree. */
 export function ZoomToolbar({ api }: ZoomToolbarProps) {
   const zoomIn = () => api.zoomBy(ZOOM_STEP);
   const zoomOut = () => api.zoomBy(1 / ZOOM_STEP);
   const resetView = () => api.reset();
   return (
-    <div {...KEEPS_MAP_STILL} className={treeCanvasStyles.toolbar()}>
+    <ToolbarBox>
       <ZoomButton label={tree.zoomInAria} Icon={PiPlusBold} onPress={zoomIn} />
       <ZoomButton label={tree.zoomOutAria} Icon={PiMinusBold} onPress={zoomOut} />
       <ZoomButton label={tree.resetAria} Icon={PiArrowsOutSimpleBold} onPress={resetView} />
-    </div>
+    </ToolbarBox>
   );
 }
 
@@ -89,16 +97,32 @@ interface DetailPanelProps {
   readonly onSelect: (id: string | null) => void;
 }
 
+interface CloseButtonProps {
+  readonly onClose: () => void;
+}
+
+const CloseButton = ({ onClose }: CloseButtonProps) => (
+  <button type={BUTTON_TYPE} className={treeCanvasStyles.close()} aria-label={inspector.closeAria} onClick={onClose}>
+    <PiXBold className={ICON_SIZES.sm} />
+  </button>
+);
+
+type PanelBoxProps = React.PropsWithChildren<{ readonly panelRef: RefObject<HTMLElement | null> }>;
+
+const PanelBox = ({ panelRef, children }: PanelBoxProps) => (
+  <aside ref={panelRef} {...KEEPS_MAP_STILL} className={treeCanvasStyles.panel()}>
+    {children}
+  </aside>
+);
+
 /** The chosen chapter's details beside the tree (a sheet on phones), with a close button; each chapter opens at its top. */
 export function DetailPanel({ panelRef, selectedId, model, onSelect }: DetailPanelProps) {
   if (!selectedId) return null;
   const close = () => onSelect(null);
   return (
-    <aside key={selectedId} ref={panelRef} {...KEEPS_MAP_STILL} className={treeCanvasStyles.panel()}>
-      <button type={BUTTON_TYPE} className={treeCanvasStyles.close()} aria-label={inspector.closeAria} onClick={close}>
-        <PiXBold className={ICON_SIZES.sm} />
-      </button>
+    <PanelBox key={selectedId} panelRef={panelRef}>
+      <CloseButton onClose={close} />
       <ChapterDetail id={selectedId} model={model} onSelect={onSelect} />
-    </aside>
+    </PanelBox>
   );
 }

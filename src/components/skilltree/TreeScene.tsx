@@ -1,7 +1,7 @@
 "use client";
 
 import React, { memo } from "react";
-import { range } from "lodash-es";
+import { range, map } from "lodash-es";
 import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { CURRICULUM_LANES } from "@/lib/curriculum/graph";
 import { CENTRE, OUTER_RADIUS, RINGS, TREE_WORLD } from "./geometry";
@@ -44,7 +44,7 @@ const createStar = (index: number) => ({
   bright: hash(index, 4) > 0.86,
 });
 /** A fixed scatter of stars: the same sky on every visit. */
-const STARS = range(320).map(createStar);
+const STARS = map(range(320), createStar);
 
 /** Every fourth orbit ring is drawn stronger. */
 const MAJOR_RING_EVERY = 4;
@@ -52,7 +52,7 @@ const MAJOR_RING_EVERY = 4;
 const renderStarDot = ({ x, y, radius, bright: isBright }: RenderStarDotInput, starIndex: number) => (
   <circle key={starIndex} cx={x} cy={y} r={radius} className={treeSceneStyles.star({ bright: isBright })} />
 );
-const starDots = STARS.map(renderStarDot);
+const starDots = map(STARS, renderStarDot);
 
 const renderOrbitRing = (ringRadius: number, ringIndex: number) => {
   const isMajor = ringIndex % MAJOR_RING_EVERY === 0;
@@ -66,12 +66,12 @@ const renderOrbitRing = (ringRadius: number, ringIndex: number) => {
     />
   );
 };
-const orbitRings = RINGS.map(renderOrbitRing);
+const orbitRings = map(RINGS, renderOrbitRing);
 
 const renderRealmEmblem = (lane: CurriculumLane, laneIndex: number) => (
   <RealmEmblem key={lane.part} lane={lane} laneIndex={laneIndex} />
 );
-const realmEmblems = CURRICULUM_LANES.map(renderRealmEmblem);
+const realmEmblems = map(CURRICULUM_LANES, renderRealmEmblem);
 
 /** The aura's colours and the round cut of the emblems, named for the shapes below to use. */
 const SceneDefinitions = () => (

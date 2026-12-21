@@ -9,6 +9,7 @@ import { TreeListRow } from "./TreeListRow";
 import type { CurriculumModel } from "./useCurriculumModel";
 import { treeList as treeListStyles } from "./TreeList.styles";
 import type { CurriculumLane, CurriculumNode } from "@/lib/curriculum/graph-types";
+import { filter, map } from "lodash-es";
 
 const { paths } = skilltreeCopy;
 
@@ -28,12 +29,12 @@ function RealmBlock({ lane, model, selectedId, onSelect }: RealmBlockProps) {
   const realmNodes = NODES_BY_PART[laneId] ?? [];
   const partClass = partClassOf(laneId, catalogPartOf(laneId)?.realmName ?? laneId);
   const isUnderstoodChapter = ({ id }: CurriculumNode) => model.progress.levels[id] >= UNDERSTOOD_LEVEL;
-  const understoodCount = realmNodes.filter(isUnderstoodChapter).length;
+  const understoodCount = filter(realmNodes, isUnderstoodChapter).length;
   const progressLine = `${understoodCount}/${realmNodes.length} ${paths.progressSuffix}`;
   const renderChapterRow = (node: CurriculumNode) => (
     <TreeListRow key={node.id} node={node} model={model} selectedId={selectedId} onSelect={onSelect} />
   );
-  const chapterRows = realmNodes.map(renderChapterRow);
+  const chapterRows = map(realmNodes, renderChapterRow);
   return (
     <section className={treeListStyles.part()}>
       <header className={treeListStyles.partHeader()}>
@@ -45,11 +46,15 @@ function RealmBlock({ lane, model, selectedId, onSelect }: RealmBlockProps) {
   );
 }
 
+type ListBoxProps = React.PropsWithChildren;
+
+const ListBox = ({ children }: ListBoxProps) => <div className={treeListStyles.root()}>{children}</div>;
+
 /** The same tree as a list, one block per realm: the comfortable view on a phone. */
 export function TreeList({ model, selectedId, onSelect }: TreeListProps) {
   const renderRealmBlock = (lane: CurriculumLane) => (
     <RealmBlock key={lane.part} lane={lane} model={model} selectedId={selectedId} onSelect={onSelect} />
   );
-  const realmBlocks = CURRICULUM_LANES.map(renderRealmBlock);
-  return <div className={treeListStyles.root()}>{realmBlocks}</div>;
+  const realmBlocks = map(CURRICULUM_LANES, renderRealmBlock);
+  return <ListBox>{realmBlocks}</ListBox>;
 }

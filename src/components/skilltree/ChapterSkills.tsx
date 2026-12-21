@@ -9,7 +9,9 @@ import { SkillCard } from "./SkillCard";
 import { SkillConstellation } from "./SkillConstellation";
 import type { SkillTreeModel } from "./useSkillTree";
 import { chapterDetail as chapterDetailStyles } from "./ChapterDetail.styles";
+import { HintLine } from "./TreePieces";
 import { skillConstellation as styles } from "./SkillConstellation.styles";
+import { find } from "lodash-es";
 
 const { skills: copy } = skilltreeCopy;
 
@@ -23,7 +25,7 @@ interface ChapterSkillsProps {
 const firstToShow = (skills: readonly Skill[], ownership: OwnershipById) => {
   const isUnowned = ({ id }: Skill) => ownership[id] !== "dimiliki";
   const isWithinReach = (skill: Skill) => isUnowned(skill) && areRequirementsOwned(skill, ownership);
-  return skills.find(isWithinReach) ?? skills.find(isUnowned) ?? skills[0];
+  return find(skills, isWithinReach) ?? find(skills, isUnowned) ?? skills[0];
 };
 
 interface ChapterSkillsBodyProps {
@@ -79,11 +81,13 @@ function ChapterGates({ chapter, ...chipProps }: ChapterGatesProps) {
   );
 }
 
+const LoadingHint = () => <HintLine>{copy.loading}</HintLine>;
+
 /** A chapter's skills inside its detail panel, once the skill files have arrived. */
 export function ChapterSkills({ chapterId, skills, onSelectChapter }: ChapterSkillsProps) {
   const { chapters, ownership, lookup } = skills;
   const chapter = chapters?.[chapterId];
-  if (!chapter) return <p className={chapterDetailStyles.hint()}>{copy.loading}</p>;
+  if (!chapter) return <LoadingHint />;
   return (
     <ChapterSkillsBody
       key={chapterId}

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { keyBy } from "lodash-es";
+import { keyBy, map } from "lodash-es";
 import { PiArrowRightBold } from "react-icons/pi";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
@@ -11,12 +11,13 @@ import { NODE_BY_ID, PUBLISHED_SECTIONS, catalogPartOf } from "@/lib/curriculum/
 import { partClassOf } from "@/lib/skills/skill-classes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import type { CurriculumModel } from "./useCurriculumModel";
-import { MasteryPips } from "./TreeNodeButton";
+import { MasteryPips } from "./MasteryPips";
 import { PrerequisiteList, UnlocksSection } from "./ChapterDetailParts";
 import { TopicItem } from "./TopicItem";
 import { ChapterSkills } from "./ChapterSkills";
 import { statusChip } from "./status.styles";
 import { chapterDetail as chapterDetailStyles } from "./ChapterDetail.styles";
+import { SectionHeading } from "./TreePieces";
 import type { CurriculumSection } from "@/lib/curriculum/graph-types";
 
 const { inspector: copy, status: STATUS_LABEL, statusHint } = skilltreeCopy;
@@ -77,7 +78,7 @@ function ChapterTopics({ id, model }: ChapterHeadProps) {
   const renderTopicItem = (section: CurriculumSection) => (
     <TopicItem key={section.id} section={section} liveSection={publishedByFile[section.file]} model={model} />
   );
-  const topicItems = sections.map(renderTopicItem);
+  const topicItems = map(sections, renderTopicItem);
   return (
     <div>
       <div className={chapterDetailStyles.sectionHeading()}>{topicsHeading}</div>
@@ -86,20 +87,31 @@ function ChapterTopics({ id, model }: ChapterHeadProps) {
   );
 }
 
+type WrapperProps = React.PropsWithChildren;
+
+const DetailStack = ({ children }: WrapperProps) => <div className={chapterDetailStyles.root()}>{children}</div>;
+
+type RequiresBlockProps = React.ComponentProps<typeof PrerequisiteList>;
+
+/** What the chapter asks for first, under its heading. */
+const RequiresBlock = (props: RequiresBlockProps) => (
+  <div>
+    <SectionHeading>{copy.requires}</SectionHeading>
+    <PrerequisiteList {...props} />
+  </div>
+);
+
 /** Everything about one chapter: status, prerequisites, what it opens, and its topics with progress. */
 export function ChapterDetail({ id, model, onSelect }: ChapterDetailProps) {
   const [firstSection] = PUBLISHED_SECTIONS[id];
   return (
-    <div className={chapterDetailStyles.root()}>
+    <DetailStack>
       <ChapterHead id={id} model={model} />
       <ChapterSkills chapterId={id} skills={model.skills} onSelectChapter={onSelect} />
-      <div>
-        <div className={chapterDetailStyles.sectionHeading()}>{copy.requires}</div>
-        <PrerequisiteList node={NODE_BY_ID[id]} model={model} onSelect={onSelect} />
-      </div>
+      <RequiresBlock node={NODE_BY_ID[id]} model={model} onSelect={onSelect} />
       <UnlocksSection id={id} onSelect={onSelect} />
       <ChapterTopics id={id} model={model} />
       <OpenChapterLink firstSection={firstSection} />
-    </div>
+    </DetailStack>
   );
 }

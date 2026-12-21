@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createElement, memo } from "react";
-import { range } from "lodash-es";
+import { map } from "lodash-es";
 import { BUTTON_TYPE, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import type { CurriculumNode } from "@/lib/curriculum/graph";
 import type { MasteryLevel, NodeStatus } from "@/lib/curriculum/mastery";
@@ -10,7 +10,7 @@ import { classPicturePositionOf, classTitleOf } from "@/lib/skills/skill-classes
 import { nodeCentre } from "./geometry";
 import { RADIUS_BY_SIZE, nodeSize } from "./node-look";
 import { partIcon } from "./realm-look";
-import { masteryPip } from "./status.styles";
+import { PIP_LEVELS } from "./MasteryPips";
 import {
   medal,
   medalFace,
@@ -25,26 +25,6 @@ import {
 
 const { status: STATUS_LABEL } = skilltreeCopy;
 
-/** Three pips for the list rows and the inspector: dijejak, dipahami, dikuasai. */
-const PIP_LEVELS = range(1, 4);
-const PIPS_CLASS_NAME = "flex items-center gap-0.5";
-
-interface MasteryPipsProps {
-  readonly level: MasteryLevel;
-}
-
-export const MasteryPips = ({ level }: MasteryPipsProps) => {
-  const renderLevelPip = (pipLevel: number) => (
-    <span key={pipLevel} className={masteryPip({ filled: level >= pipLevel })} />
-  );
-  const pips = PIP_LEVELS.map(renderLevelPip);
-  return (
-    <span className={PIPS_CLASS_NAME} aria-hidden={IS_HIDDEN_FROM_READERS}>
-      {pips}
-    </span>
-  );
-};
-
 interface MedalPipsProps {
   readonly level: MasteryLevel;
   readonly isUnpublished: boolean;
@@ -56,7 +36,7 @@ function MedalPips({ level, isUnpublished }: MedalPipsProps) {
   const renderMedalPip = (pipLevel: number) => (
     <span key={pipLevel} className={medalPip({ filled: level >= pipLevel })} />
   );
-  const pips = PIP_LEVELS.map(renderMedalPip);
+  const pips = map(PIP_LEVELS, renderMedalPip);
   return (
     <span className={medalPips()} aria-hidden={IS_HIDDEN_FROM_READERS}>
       {pips}
