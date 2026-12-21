@@ -89,12 +89,12 @@ interface DetailPanelProps {
   readonly onSelect: (id: string | null) => void;
 }
 
-/** The chosen chapter's details beside the tree (a sheet on phones), with a close button. */
+/** The chosen chapter's details beside the tree (a sheet on phones), with a close button; each chapter opens at its top. */
 export function DetailPanel({ panelRef, selectedId, model, onSelect }: DetailPanelProps) {
   if (!selectedId) return null;
   const close = () => onSelect(null);
   return (
-    <aside ref={panelRef} {...KEEPS_MAP_STILL} className={treeCanvasStyles.panel()}>
+    <aside key={selectedId} ref={panelRef} {...KEEPS_MAP_STILL} className={treeCanvasStyles.panel()}>
       <button type={BUTTON_TYPE} className={treeCanvasStyles.close()} aria-label={inspector.closeAria} onClick={close}>
         <PiXBold className={ICON_SIZES.sm} />
       </button>

@@ -22,6 +22,8 @@ export function useWheelAndKeys(frame: RefObject<HTMLElement | null>, api: Camer
       return { x: event.clientX - rectangle.left, y: event.clientY - rectangle.top };
     };
     const onWheel = (event: WheelEvent) => {
+      // A panel printed over the map (the chapter card) scrolls itself; the map stays still.
+      if ((event.target as HTMLElement).closest("[data-map-ui]")) return;
       if (!(engaged.current || event.ctrlKey || event.metaKey)) {
         setHint(true);
         window.clearTimeout(hintTimer.current);
