@@ -34,7 +34,7 @@ interface TreeCanvasProps {
 /** The whole curriculum as a game's passive tree under a night sky, with the chosen chapter's details beside it. */
 export function TreeCanvas({ model, selectedId, onSelect }: TreeCanvasProps) {
   const { palette } = useAtomValue(themeSettingsAtom);
-  const { frame, panel, api, moving, ready, depth, wheelHint } = useTreeCamera(selectedId);
+  const { frame, panel, stage, api, moving, ready, depth, wheelHint } = useTreeCamera(selectedId);
   const { hoveredId, isBelow, setHovered } = useHoveredChapter(frame);
   const { status, progress, pathChapters } = model;
 
@@ -79,7 +79,7 @@ export function TreeCanvas({ model, selectedId, onSelect }: TreeCanvasProps) {
       className={treeCanvasStyles.frame()}
     >
       <div className={treeCanvasStyles.backdrop()} aria-hidden={IS_HIDDEN_FROM_READERS} />
-      <div className={treeCanvasStyles.world({ ready, moving })} style={WORLD_STYLE}>
+      <div ref={stage} className={treeCanvasStyles.world({ ready, moving })} style={WORLD_STYLE}>
         <TreeScene />
         <TreeEdges levels={progress.levels} active={activeId} path={pathChapters} />
         <TreeHub model={model} />

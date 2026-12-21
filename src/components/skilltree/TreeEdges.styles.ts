@@ -11,14 +11,15 @@ export const treeEdges = {
     variants: { strength: { wajib: "stroke-[11] opacity-90", saran: "stroke-[7] opacity-70" } },
     defaultVariants: { strength: "wajib" },
   }),
-  glow: cva("fill-none [stroke-linecap:round] blur-[5px]", {
+  /** A wide faint stroke under the line; no blur filter, which would be drawn again on every zoom. */
+  glow: cva("fill-none [stroke-linecap:round]", {
     variants: {
       charge: {
-        lit: "stroke-gold stroke-[14] opacity-45",
-        traced: "stroke-secondary stroke-[12] opacity-40",
-        dark: "stroke-ink-soft stroke-[10] opacity-25",
+        lit: "stroke-gold stroke-[14] opacity-25",
+        traced: "stroke-secondary stroke-[12] opacity-20",
+        dark: "stroke-ink-soft stroke-[10] opacity-15",
       },
-      emphasis: { active: "stroke-primary! opacity-70", quiet: "", faint: "", normal: "" },
+      emphasis: { active: "stroke-primary! opacity-40", quiet: "", faint: "", normal: "" },
     },
     defaultVariants: { charge: "lit", emphasis: "normal" },
   }),
@@ -31,7 +32,7 @@ export const treeEdges = {
     defaultVariants: { strength: "wajib", charge: "dark", emphasis: "normal" },
   }),
   spark: cva("fill-none stroke-ink stroke-[2.5] opacity-80 [stroke-dasharray:3_45] [stroke-linecap:round]"),
-  gem: cva("stroke-[2.5] drop-shadow-[0_0_6px_var(--accent-gold)]", {
+  gem: cva("stroke-[2.5]", {
     variants: {
       charge: {
         lit: "fill-gold stroke-ink",

@@ -30,11 +30,11 @@ const SPARK_RUN = {
   repeatCount: "indefinite",
 } as const;
 
-type EdgeSparksProps = Pick<EdgeLook, "pathData" | "charge" | "flow">;
+type EdgeSparksProps = Pick<EdgeLook, "pathData" | "emphasis" | "flow">;
 
-/** Sparks run along a lit edge, unless the reader asks for less motion. */
-function EdgeSparks({ pathData, charge, flow: isFlowing }: EdgeSparksProps) {
-  if (!isFlowing || charge !== "lit") return null;
+/** Sparks run only along the edges of the chapter in focus, unless the reader asks for less motion. */
+function EdgeSparks({ pathData, emphasis, flow: isFlowing }: EdgeSparksProps) {
+  if (!isFlowing || emphasis !== "active") return null;
   return (
     <path d={pathData} className={treeEdgesStyles.spark()}>
       <animate {...SPARK_RUN} />
@@ -48,6 +48,6 @@ export const EdgePath = ({ pathData, strength, charge, emphasis, flow }: EdgeLoo
     <path d={pathData} className={treeEdgesStyles.socket({ strength })} />
     <EdgeGlow pathData={pathData} charge={charge} emphasis={emphasis} />
     <path d={pathData} className={treeEdgesStyles.line({ strength, charge, emphasis })} />
-    <EdgeSparks pathData={pathData} charge={charge} flow={flow} />
+    <EdgeSparks pathData={pathData} emphasis={emphasis} flow={flow} />
   </g>
 );

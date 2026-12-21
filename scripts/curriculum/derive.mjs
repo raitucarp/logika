@@ -83,7 +83,13 @@ const accumulateReferenceCount = (total, targetWeights) => total + Object.keys(t
 export function deriveCurriculum(parsed, overlay) {
   const excluded = new Set(overlay.excludedParts);
   const isIncludedPart = (part) => !excluded.has(part.id);
-  const parts = parsed.parts.filter(isIncludedPart);
+  // Parts go round the tree in overlay.partOrder, chosen so that parts which lean on each other sit side by side
+  // and the lines between them stay short; a part left out of the list keeps its book place after the listed ones.
+  const partRank = (part) => {
+    const rank = (overlay.partOrder ?? []).indexOf(part.id);
+    return rank === -1 ? Number.MAX_SAFE_INTEGER : rank;
+  };
+  const parts = sortBy(parsed.parts.filter(isIncludedPart), partRank);
   const createChapter = (id) => [id, parsed.chapters[id]];
   const chapters = fromPairs(flatMap(parts, "chapters").map(createChapter));
   const context = { refs: parsed.refs, chapters, overlay, optional: new Set(overlay.optional) };

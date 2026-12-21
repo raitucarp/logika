@@ -16,16 +16,15 @@ import {
   type Size,
 } from "./camera-math";
 import type { Focus } from "./use-map-camera-types";
-import { paint } from "./use-map-camera-helpers";
+import { paint, paintCamera, type Stage } from "./use-map-camera-helpers";
 
 export type { CameraApi };
 
 /**
- * Drives the map camera by writing CSS variables (--tx, --ty, --k) on the frame,
- * so moving the map never re-renders React. `zoom` (k relative to the widest view)
- * changes only in steps of 5 % and is what the label layout listens to.
+ * Drives the camera through CSS variables (--tx, --ty, --k) on the frame, or a stage's own transform with the variables
+ * caught up when the motion rests; never a React render per frame. `zoom` changes in 5 % steps for the labels.
  */
-export function useMapCamera(frame: RefObject<HTMLElement | null>, world: Size, focus: Focus) {
+export function useMapCamera(frame: RefObject<HTMLElement | null>, world: Size, focus: Focus, stage?: Stage) {
   const camera = useRef<Camera>({ x: 0, y: 0, scale: 1 });
   const view = useRef<Size>({ width: 1, height: 1 });
   const raf = useRef(0);
@@ -34,24 +33,26 @@ export function useMapCamera(frame: RefObject<HTMLElement | null>, world: Size, 
   const [zoom, setZoom] = useState(0);
   const [moving, setMoving] = useState(false);
 
-  // `moving` flips only at the start and the end of a motion, never per frame.
   const markMoving = useCallback(() => {
-    setMoving(true);
+    setMoving(true); // `moving` flips only at the start and the end of a motion, never per frame.
     window.clearTimeout(restTimer.current);
-    const updateTimeout = () => setMoving(false);
+    const updateTimeout = () => {
+      setMoving(false);
+      if (stage) paint(frame, camera.current);
+    };
     restTimer.current = window.setTimeout(updateTimeout, 180);
-  }, []);
+  }, [frame, stage]);
 
   const write = useCallback(
     (next: Camera) => {
       camera.current = next;
-      paint(frame, next);
+      paintCamera(frame, stage, next);
       const relation = Math.round((next.scale / zoomLimits(view.current, world).min) * 20) / 20;
       const updateZoom = (z: number) => (z === relation ? z : relation);
       setZoom(updateZoom);
       markMoving();
     },
-    [frame, markMoving, world]
+    [frame, markMoving, stage, world]
   );
 
   const stop = useCallback(() => cancelAnimationFrame(raf.current), []);

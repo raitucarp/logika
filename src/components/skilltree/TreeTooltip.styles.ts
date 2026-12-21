@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority";
 /** A game-style hover card: gold-trimmed, dark glass, counter-scaled so it reads the same at any zoom. */
 export const treeTooltip = {
   root: cva(
-    "pointer-events-none absolute z-30 w-[260px] origin-top-left overflow-hidden rounded-xl border border-gold/60 bg-surface/95 shadow-[0_12px_32px_rgba(0,0,0,0.7),0_0_24px_color-mix(in_oklab,var(--accent-gold)_25%,transparent)] backdrop-blur-sm",
+    "pointer-events-none absolute z-30 w-[260px] origin-top-left overflow-hidden rounded-xl border border-gold/60 bg-surface/95 shadow-[0_12px_32px_rgba(0,0,0,0.7),0_0_24px_color-mix(in_oklab,var(--accent-gold)_25%,transparent)]",
     {
       variants: {
         // Counter-scaled so it reads the same at any zoom; above the chapter, or below it near the top edge.

@@ -21,11 +21,12 @@ const FACE = {
 const HALO = {
   "belum-terbit": "opacity-0",
   "belum-siap": "opacity-0",
-  siap: "bg-secondary/60 opacity-70 motion-safe:animate-pulse",
-  "jalan-pintas": "bg-gold/50 opacity-70 motion-safe:animate-pulse",
-  dijejak: "bg-secondary/70 opacity-80",
-  dipahami: "bg-primary/70 opacity-90",
-  dikuasai: "bg-gold opacity-100",
+  siap: "bg-[radial-gradient(circle,var(--accent-secondary)_35%,transparent_70%)] opacity-70 motion-safe:animate-pulse",
+  "jalan-pintas":
+    "bg-[radial-gradient(circle,var(--accent-gold)_35%,transparent_70%)] opacity-60 motion-safe:animate-pulse",
+  dijejak: "bg-[radial-gradient(circle,var(--accent-secondary)_40%,transparent_70%)] opacity-80",
+  dipahami: "bg-[radial-gradient(circle,var(--accent-primary)_40%,transparent_70%)] opacity-90",
+  dikuasai: "bg-[radial-gradient(circle,var(--accent-gold)_45%,transparent_72%)] opacity-100",
 } as const;
 
 export const medal = cva(
@@ -33,14 +34,18 @@ export const medal = cva(
   {
     variants: {
       dimmed: { true: "opacity-20", false: "opacity-100" },
-      faded: { true: "saturate-50", false: "" },
+      faded: { true: "opacity-75", false: "" },
       selected: { true: "z-10 scale-115", false: "" },
     },
     defaultVariants: { dimmed: false, faded: false, selected: false },
   }
 );
 
-export const medalHalo = cva("pointer-events-none absolute -inset-3 rounded-full blur-lg", {
+/**
+ * The halo is a soft radial gradient rather than a blurred disc: a CSS blur is drawn again on every frame of the
+ * pulse and of every zoom, which made the whole tree heavy even while it sat still.
+ */
+export const medalHalo = cva("pointer-events-none absolute -inset-5 rounded-full", {
   variants: { status: HALO },
   defaultVariants: { status: "belum-siap" },
 });
@@ -58,7 +63,7 @@ export const medalFrame = cva(
         small:
           "p-[3px] bg-[conic-gradient(from_200deg,color-mix(in_oklab,var(--accent-gold)_60%,var(--accent-primary)),color-mix(in_oklab,var(--accent-gold)_45%,white),color-mix(in_oklab,var(--accent-gold)_40%,black))]",
       },
-      unpublished: { true: "grayscale opacity-70", false: "" },
+      unpublished: { true: "opacity-50", false: "" },
       selected: { true: "ring-4 ring-primary ring-offset-2 ring-offset-canvas", false: "" },
     },
     defaultVariants: { size: "small", unpublished: false, selected: false },
@@ -81,7 +86,7 @@ export const medalPicture = cva(
   "h-full w-full rounded-full bg-[url(/images/kelas/kelas-bab.webp)] bg-size-[900%_900%] bg-no-repeat shadow-[inset_0_2px_6px_rgba(255,255,255,0.25),inset_0_-4px_10px_rgba(0,0,0,0.6)]"
 );
 
-export const medalIcon = cva("drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]", {
+export const medalIcon = cva("", {
   variants: { size: { keystone: "h-12 w-12", notable: "h-9 w-9", small: "h-6 w-6" } },
   defaultVariants: { size: "small" },
 });

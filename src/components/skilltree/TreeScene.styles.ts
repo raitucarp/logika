@@ -12,16 +12,20 @@ export const treeScene = {
   }),
   ring: cva("fill-none stroke-gold", {
     variants: {
-      major: { true: "stroke-[2] opacity-25", false: "stroke-1 opacity-10 [stroke-dasharray:2_10]" },
+      major: { true: "stroke-[2] opacity-25", false: "stroke-1 opacity-[0.07]" },
     },
     defaultVariants: { major: false },
   }),
-  rim: cva("fill-none stroke-gold stroke-[3] opacity-30 [stroke-dasharray:1_16] [stroke-linecap:round]"),
-  divider: cva("stroke-gold stroke-[1.5] opacity-15 [stroke-dasharray:4_14]"),
-  emblemGlow: cva("fill-gold opacity-15 blur-md"),
+  /**
+   * Decorative rings are solid: a dash pattern round a circle thousands of pixels across is drawn again, dash by dash,
+   * at every zoom step, and it alone held a zoom frame for half a second.
+   */
+  rim: cva("fill-none stroke-gold stroke-[2] opacity-25"),
+  divider: cva("stroke-gold stroke-1 opacity-10"),
+  emblemGlow: cva("fill-gold opacity-10"),
   emblem: cva("opacity-95"),
   emblemRing: cva("fill-none stroke-gold stroke-[5]"),
-  emblemOuter: cva("fill-none stroke-gold stroke-1 opacity-60 [stroke-dasharray:3_5]"),
+  emblemOuter: cva("fill-none stroke-gold stroke-1 opacity-40"),
   /** A long class title gets smaller letters so it still fits the arc. */
   realmName: cva("fill-gold font-display font-bold uppercase [paint-order:stroke] stroke-canvas stroke-[5]", {
     variants: {

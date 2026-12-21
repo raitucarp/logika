@@ -26,7 +26,8 @@ const SHEET_GAP = 8;
 export function useTreeCamera(selectedId: string | null) {
   const frame = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
-  const { api, zoom, moving } = useMapCamera(frame, TREE_WORLD, FOCUS);
+  const stage = useRef<HTMLDivElement>(null);
+  const { api, zoom, moving } = useMapCamera(frame, TREE_WORLD, FOCUS, stage);
   const { wheelHint } = usePanZoomGestures(frame, api);
   const ready = zoom > 0;
   const { min: minZoom, max: maxZoom } = zoomLimits(api.view(), TREE_WORLD);
@@ -53,5 +54,5 @@ export function useTreeCamera(selectedId: string | null) {
 
   useEffect(flyToChosenChapter, [api, selectedId]);
 
-  return { frame, panel, api, moving, ready, depth, wheelHint };
+  return { frame, panel, stage, api, moving, ready, depth, wheelHint };
 }
