@@ -1,5 +1,5 @@
 /** The generated world geometry joined with the catalogue: one entry per realm, plus routes and seas. */
-import { flatMap, keyBy, uniq } from "lodash-es";
+import { flatMap, keyBy, uniq, filter, map, find, split, sortBy } from "lodash-es";
 import { FORMAT_SEQUENCE, OPENLOGIC_PARTS, type PartNode, type SectionNode } from "@/data/catalog";
 import worldMap from "@/data/catalog/world-map.json";
 import worldSpecification from "@/data/catalog/world.json";
@@ -40,13 +40,13 @@ export interface Route {
 
 const partsById = keyBy(OPENLOGIC_PARTS, "id");
 
-const hasPart = ({ id }: HasPartInput) => partsById[id];
+const hasPart = ({ id }: HasPartInput) => Boolean(partsById[id]);
 const createRealm = (province: Province) => {
   const part = partsById[province.id];
   return { ...province, part, live: part.status === "live" };
 };
 
-export const REALMS: Realm[] = worldMap.provinces.filter(hasPart).map(createRealm);
+export const REALMS: Realm[] = map(filter(worldMap.provinces, hasPart), createRealm);
 
 export const REALMS_BY_ID = keyBy(REALMS, "id");
 export const ROUTES: Route[] = worldMap.routes;
@@ -55,22 +55,22 @@ export const SEAS: { name: string; x: number; y: number }[] = worldSpecification
 const checkLive = ({ live: isLive }: Realm) => isLive;
 
 /** Where the camera opens: the first open realm. */
-export const FIRST_REALM = REALMS.find(checkLive) ?? REALMS[0];
+export const FIRST_REALM = find(REALMS, checkLive) ?? REALMS[0];
 
 const readSections = ({ sections }: ChapterNode) => sections;
 
 export const liveSectionsOf = ({ chapters }: PartNode): SectionNode[] => {
   const isLiveForLiveSectionsOf = ({ status }: SectionNode) => status === "live";
-  return flatMap(chapters, readSections).filter(isLiveForLiveSectionsOf);
+  return filter(flatMap(chapters, readSections), isLiveForLiveSectionsOf);
 };
 
 /** Share of all formats finished across a realm's open topics, from 0 to 1. */
 export const realmProgress = (part: PartNode, completedKeys: readonly string[]) => {
   const readId = ({ id }: SectionNode) => id;
-  const liveSectionIds = new Set(liveSectionsOf(part).map(readId));
+  const liveSectionIds = new Set(map(liveSectionsOf(part), readId));
   const formatTotal = liveSectionIds.size * FORMAT_SEQUENCE.length;
-  const isInLiveSectionIds = (completionKey: string) => liveSectionIds.has(completionKey.split(":")[0]);
-  const doneCount = completedKeys.filter(isInLiveSectionIds).length;
+  const isInLiveSectionIds = (completionKey: string) => liveSectionIds.has(split(completionKey, ":")[0]);
+  const doneCount = filter(completedKeys, isInLiveSectionIds).length;
   return formatTotal ? Math.min(1, doneCount / formatTotal) : 0;
 };
 
@@ -81,13 +81,15 @@ const otherEndsOf = ({ from, to }: Route, id: string): string[] => {
   return [];
 };
 
-const openFirstThenStage = (first: Realm, second: Realm) =>
-  Number(second.live) - Number(first.live) || first.part.order - second.part.order;
+/** Open realms first, then by the stage of the book each belongs to. */
+const closedLast = ({ live: isLive }: Realm) => Number(!isLive);
+const stageOrder = ({ part: { order } }: Realm) => order;
+const OPEN_FIRST_THEN_STAGE = [closedLast, stageOrder];
 
 const createNeighbour = (neighbourId: string) => REALMS_BY_ID[neighbourId];
 
 /** Realms one route away, open ones first. */
 export const neighboursOf = (id: string): Realm[] => {
   const readOtherEnds = (route: Route) => otherEndsOf(route, id);
-  return uniq(ROUTES.flatMap(readOtherEnds)).map(createNeighbour).filter(Boolean).sort(openFirstThenStage);
+  return sortBy(filter(map(uniq(flatMap(ROUTES, readOtherEnds)), createNeighbour), Boolean), OPEN_FIRST_THEN_STAGE);
 };

@@ -6,6 +6,7 @@ import { labelWidth, placeLabels, type Box, type Candidate } from "./label-layou
 import { RealmMarker, placeAt } from "./RealmMarker";
 import { REALMS, SEAS, type Realm } from "./world-data";
 import { mapMarkers as mapMarkersStyles } from "./MapMarkers.styles";
+import { map } from "lodash-es";
 
 interface CreateSeaBoxInput {
   name: string;
@@ -32,7 +33,7 @@ const visibleNames = (scale: number, selectedId: string, hoveredId: string | nul
     x1: x * scale + MEDALLION_HALF,
     y1: y * scale + MEDALLION_HALF,
   });
-  const obstacles: Box[] = REALMS.map(createObstacle);
+  const obstacles: Box[] = map(REALMS, createObstacle);
   const createRealmBox = (realm: Realm) => {
     const { id, x, y, part } = realm;
     const halfWidth = labelWidth(part.realmName, 7.1, 22) / 2;
@@ -46,7 +47,7 @@ const visibleNames = (scale: number, selectedId: string, hoveredId: string | nul
       y1: y * scale + 52,
     };
   };
-  const realmBoxes: Candidate[] = REALMS.map(createRealmBox);
+  const realmBoxes: Candidate[] = map(REALMS, createRealmBox);
   const createSeaBox = ({ name, x, y }: CreateSeaBoxInput) => {
     const halfWidth = labelWidth(name, 9.4, 6) / 2;
     return {
@@ -58,7 +59,7 @@ const visibleNames = (scale: number, selectedId: string, hoveredId: string | nul
       y1: y * scale + 10,
     };
   };
-  const seaBoxes: Candidate[] = SEAS.map(createSeaBox);
+  const seaBoxes: Candidate[] = map(SEAS, createSeaBox);
   return placeLabels([...realmBoxes, ...seaBoxes], obstacles);
 };
 
@@ -85,7 +86,7 @@ const MapMarkersForMapMarkers = function ({
       <span className={mapMarkersStyles.sea({ shown: shownNames.has(name) })}>{name}</span>
     </div>
   );
-  const seaNames = SEAS.map(renderSeaName);
+  const seaNames = map(SEAS, renderSeaName);
   const renderRealmMarker = (realm: Realm) => {
     const { [realm.id]: realmProgress = 0 } = progress;
     return (
@@ -100,7 +101,7 @@ const MapMarkersForMapMarkers = function ({
       />
     );
   };
-  const realmMarkers = REALMS.map(renderRealmMarker);
+  const realmMarkers = map(REALMS, renderRealmMarker);
   return (
     <div className={mapMarkersStyles.layer()}>
       {seaNames}

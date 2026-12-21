@@ -1,13 +1,14 @@
 "use client";
 
 import React from "react";
-import { compact } from "lodash-es";
-import { PiArrowRightBold, PiMapPinDuotone } from "react-icons/pi";
-import { BUTTON_TYPE, DECORATIVE_ALT, GAMIFIED, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
+import { compact, map, startsWith, filter } from "lodash-es";
+import { PiArrowRightBold } from "react-icons/pi";
+import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import pagesCopy from "@/data/copy/pages.json";
 import { formatPointCount, partPotential } from "@/lib/gamification/points";
 import { RealmQuestCard } from "./RealmQuestCard";
+import { CodexBox, CodexHeading, LockedNote, NeighbourButton, RealmPicture, StatisticsList } from "./RealmCodexPieces";
 import { liveSectionsOf, neighboursOf, realmProgress, type Realm } from "./world-data";
 import { realmCodex as realmCodexStyles } from "./RealmCodex.styles";
 import type { SectionNode } from "@/data/catalog/types";
@@ -46,8 +47,8 @@ interface CodexStatisticsProps {
 }
 
 export function CodexStatistics({ realm, completedKeys }: CodexStatisticsProps) {
-  const statisticRows = codexStatisticsOf(realm, completedKeys).map(renderStatisticRow);
-  return <dl className={realmCodexStyles.statistics()}>{statisticRows}</dl>;
+  const statisticRows = map(codexStatisticsOf(realm, completedKeys), renderStatisticRow);
+  return <StatisticsList>{statisticRows}</StatisticsList>;
 }
 
 interface CodexImageProps {
@@ -56,23 +57,23 @@ interface CodexImageProps {
 
 export function CodexImage({ heroImage }: CodexImageProps) {
   if (!heroImage) return null;
-  return <img src={heroImage} alt={DECORATIVE_ALT} className={realmCodexStyles.image()} loading={LAZY_LOADING} />;
+  return <RealmPicture source={heroImage} />;
 }
 
 /** An open realm's quests, each with how many formats are done, and the way into its part. */
 export function LiveQuests({ realm: { part }, completedKeys }: CodexStatisticsProps) {
   const { heroImage: fallbackImage = "", slug, title } = part;
   const renderQuestCard = (section: SectionNode) => {
-    const isCompletionOfSection = (completionKey: string) => completionKey.startsWith(`${section.id}:`);
-    const doneCount = completedKeys.filter(isCompletionOfSection).length;
+    const isCompletionOfSection = (completionKey: string) => startsWith(completionKey, `${section.id}:`);
+    const doneCount = filter(completedKeys, isCompletionOfSection).length;
     return <RealmQuestCard key={section.id} section={section} fallbackImage={fallbackImage} done={doneCount} />;
   };
-  const questCards = liveSectionsOf(part).map(renderQuestCard);
+  const questCards = map(liveSectionsOf(part), renderQuestCard);
   const partUrl = `/${slug}/`;
   return (
     <>
-      <h3 className={realmCodexStyles.heading()}>{copy.questsHeading}</h3>
-      <div className={realmCodexStyles.quests()}>{questCards}</div>
+      <CodexHeading>{copy.questsHeading}</CodexHeading>
+      <CodexBox className={realmCodexStyles.quests()}>{questCards}</CodexBox>
       <AppLink href={partUrl} className={realmCodexStyles.enter()}>
         {copy.enterPrefix} {title} <PiArrowRightBold className={ICON_SIZES.md} />
       </AppLink>
@@ -87,20 +88,13 @@ interface LockedNeighboursProps {
 
 /** A locked realm's note and the roads to its neighbours. */
 export function LockedNeighbours({ realmId, onPick }: LockedNeighboursProps) {
-  const renderNeighbourButton = ({ id, live: isLive, part }: Realm) => {
-    const handlePick = () => onPick(id);
-    return (
-      <button key={id} type={BUTTON_TYPE} onClick={handlePick} className={realmCodexStyles.neighbour({ live: isLive })}>
-        <PiMapPinDuotone className={ICON_SIZES.md} /> {part.realmName}
-      </button>
-    );
-  };
-  const neighbourButtons = neighboursOf(realmId).map(renderNeighbourButton);
+  const renderNeighbourButton = (realm: Realm) => <NeighbourButton key={realm.id} realm={realm} onPick={onPick} />;
+  const neighbourButtons = map(neighboursOf(realmId), renderNeighbourButton);
   return (
     <>
-      <p className={realmCodexStyles.locked()}>{copy.lockedNote}</p>
-      <h3 className={realmCodexStyles.heading()}>{copy.neighboursHeading}</h3>
-      <div className={realmCodexStyles.neighbours()}>{neighbourButtons}</div>
+      <LockedNote>{copy.lockedNote}</LockedNote>
+      <CodexHeading>{copy.neighboursHeading}</CodexHeading>
+      <CodexBox className={realmCodexStyles.neighbours()}>{neighbourButtons}</CodexBox>
     </>
   );
 }

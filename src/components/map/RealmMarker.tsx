@@ -115,6 +115,19 @@ const NameLabel = ({ realm, isNameShown, onPress, hover }: NameLabelProps) => (
   </span>
 );
 
+interface AnchorProps {
+  readonly x: number;
+  readonly y: number;
+  readonly children: React.ReactNode;
+}
+
+/** Pins a realm's medallion and name to its place on the world. */
+const MarkerAnchor = ({ x, y, children }: AnchorProps) => (
+  <div className={mapMarkersStyles.anchor()} style={placeAt(x, y)}>
+    {children}
+  </div>
+);
+
 /** One realm's medallion (stage number, landmark, progress) and its name label. */
 export function RealmMarker({ realm, isSelected, isNameShown, progress, onSelect, onHover }: MarkerProps) {
   const { id, x, y } = realm;
@@ -124,9 +137,9 @@ export function RealmMarker({ realm, isSelected, isNameShown, progress, onSelect
     onPointerLeave: () => onHover(null),
   };
   return (
-    <div className={mapMarkersStyles.anchor()} style={placeAt(x, y)}>
+    <MarkerAnchor x={x} y={y}>
       <Medallion realm={realm} isSelected={isSelected} progress={progress} onPress={handleSelect} hover={hover} />
       <NameLabel realm={realm} isNameShown={isNameShown} onPress={handleSelect} hover={hover} />
-    </div>
+    </MarkerAnchor>
   );
 }

@@ -64,15 +64,21 @@ function QuestMeta({ section, done }: Omit<RealmQuestCardProps, "fallbackImage">
   );
 }
 
+type QuestBodyProps = Pick<RealmQuestCardProps, "section" | "done">;
+
+const QuestBody = ({ section, done }: QuestBodyProps) => (
+  <span className={realmQuestStyles.body()}>
+    <span className={realmQuestStyles.title()}>{section.title}</span>
+    <span className={realmQuestStyles.summary()}>{section.summary}</span>
+    <QuestTrack done={done} />
+    <QuestMeta section={section} done={done} />
+  </span>
+);
+
 /** One quest of a realm: its picture, its name in the world and in logic, and how far it has gone. */
 export const RealmQuestCard = ({ section, fallbackImage, done }: RealmQuestCardProps) => (
   <AppLink href={getSectionUrl(section)} className={realmQuestStyles.root()}>
     <QuestMedia section={section} fallbackImage={fallbackImage} />
-    <span className={realmQuestStyles.body()}>
-      <span className={realmQuestStyles.title()}>{section.title}</span>
-      <span className={realmQuestStyles.summary()}>{section.summary}</span>
-      <QuestTrack done={done} />
-      <QuestMeta section={section} done={done} />
-    </span>
+    <QuestBody section={section} done={done} />
   </AppLink>
 );

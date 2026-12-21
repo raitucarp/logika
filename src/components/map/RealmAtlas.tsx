@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createElement } from "react";
-import { sortBy } from "lodash-es";
+import { sortBy, map } from "lodash-es";
 import { GiPadlock, GiSparkles } from "react-icons/gi";
 import { BUTTON_TYPE, DECORATIVE_ALT, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
 import pagesCopy from "@/data/copy/pages.json";
@@ -114,16 +114,26 @@ interface RealmAtlasProps {
   readonly onPick: (id: string) => void;
 }
 
+type WrapperProps = React.PropsWithChildren;
+
+const AtlasSection = ({ children }: WrapperProps) => (
+  <section className={realmAtlasStyles.root()} aria-labelledby={HEADING_ID}>
+    {children}
+  </section>
+);
+
+const AtlasGrid = ({ children }: WrapperProps) => <div className={realmAtlasStyles.grid()}>{children}</div>;
+
 /** Every realm of the continent as a card; choosing one flies the map there. */
 export function RealmAtlas({ selectedId, onPick }: RealmAtlasProps) {
   const renderAtlasCard = (realm: Realm) => (
     <AtlasCard key={realm.id} realm={realm} isSelected={realm.id === selectedId} onPick={onPick} />
   );
-  const atlasCards = ORDERED.map(renderAtlasCard);
+  const atlasCards = map(ORDERED, renderAtlasCard);
   return (
-    <section className={realmAtlasStyles.root()} aria-labelledby={HEADING_ID}>
+    <AtlasSection>
       <AtlasHeader />
-      <div className={realmAtlasStyles.grid()}>{atlasCards}</div>
-    </section>
+      <AtlasGrid>{atlasCards}</AtlasGrid>
+    </AtlasSection>
   );
 }

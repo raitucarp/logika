@@ -1,5 +1,5 @@
 import { match } from "ts-pattern";
-import { constant } from "lodash-es";
+import { constant, filter } from "lodash-es";
 import type { Camera } from "./camera-math";
 
 export type Point = { x: number; y: number };
@@ -54,4 +54,18 @@ export const blendVelocity = (gesture: GestureState, at: Point, now: number): Po
     x: gesture.velocity.x * 0.25 + ((at.x - gesture.last.x) / deltaTime) * 0.75,
     y: gesture.velocity.y * 0.25 + ((at.y - gesture.last.y) / deltaTime) * 0.75,
   };
+};
+
+/** The pointers held down, by id: a ref-like cell whose map is replaced whole on every change. */
+export interface PointerCell {
+  current: ReadonlyMap<number, Point>;
+}
+type HeldPointer = [number, Point];
+
+export const withPointer = (held: ReadonlyMap<number, Point>, pointerId: number, at: Point) =>
+  new Map([...held, [pointerId, at]]);
+
+export const withoutPointer = (held: ReadonlyMap<number, Point>, pointerId: number) => {
+  const isOtherPointer = ([heldId]: HeldPointer) => heldId !== pointerId;
+  return new Map(filter([...held], isOtherPointer));
 };

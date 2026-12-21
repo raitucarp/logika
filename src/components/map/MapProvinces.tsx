@@ -5,6 +5,7 @@ import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { REALMS, REALMS_BY_ID, ROUTES, WORLD } from "./world-data";
 import { provinceLayer as provinceLayerStyles, worldMap } from "./WorldMap.styles";
 import type { Realm, Route } from "./world-data";
+import { map } from "lodash-es";
 
 interface ProvincesProps {
   readonly selectedId: string;
@@ -61,7 +62,7 @@ const renderRoutePath = ({ from, to, pathData, sea }: Route) => {
 };
 
 /** A route is drawn open when either end is an open realm. */
-const routePaths = ROUTES.map(renderRoutePath);
+const routePaths = map(ROUTES, renderRoutePath);
 
 const MapProvincesForMapProvinces = function ({ selectedId, hoveredId, onSelect, onHover }: ProvincesProps) {
   const clearHover = () => onHover(null);
@@ -80,7 +81,7 @@ const MapProvincesForMapProvinces = function ({ selectedId, hoveredId, onSelect,
       />
     );
   };
-  const provincePaths = REALMS.map(renderProvincePath);
+  const provincePaths = map(REALMS, renderProvincePath);
   return (
     <svg viewBox={VIEW_BOX} className={worldMap.overlay()} aria-hidden={IS_HIDDEN_FROM_READERS}>
       <defs>

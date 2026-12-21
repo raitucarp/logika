@@ -1,11 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { fromPairs } from "lodash-es";
-import { useAtomValue } from "jotai";
+import React, { useEffect, useRef, useState } from "react";
 import { IN_TAB_ORDER, KEEPS_MAP_STILL, STATUS_ROLE } from "@/components/ui/attributes";
 import pagesCopy from "@/data/copy/pages.json";
-import { gamificationAtom } from "@/store/atoms";
 import { zoomLimits } from "./camera-math";
 import { MapChrome } from "./MapChrome";
 import { MapMarkers } from "./MapMarkers";
@@ -13,62 +10,19 @@ import { MapProvinces } from "./MapProvinces";
 import { MapRealmCard } from "./MapRealmCard";
 import { useMapCamera } from "./useMapCamera";
 import { usePanZoomGestures } from "./usePanZoomGestures";
-import { FIRST_REALM, REALMS, REALMS_BY_ID, WORLD, WORLD_PLACEHOLDER, realmProgress } from "./world-data";
+import { FIRST_REALM, REALMS_BY_ID, WORLD, WORLD_PLACEHOLDER } from "./world-data";
+import { useCardInset, useRealmProgress } from "./world-map-hooks";
 import { WorldTerrain } from "./WorldTerrain";
 import { worldMap as worldMapStyles } from "./WorldMap.styles";
 import { realmCard } from "./MapRealmCard.styles";
-import type { Realm } from "./world-data";
 
 const map = pagesCopy.peta.map;
 const FOCUS = { x: FIRST_REALM.x, y: FIRST_REALM.y };
 const WORLD_STYLE = { width: WORLD.width, height: WORLD.height, backgroundImage: `url(${WORLD_PLACEHOLDER})` };
-/** A realm card wider than this share of the map pushes the camera's aim above it. */
-const WIDE_CARD_SHARE = 0.4;
 
 export interface Flight {
   id: string;
   nonce: number;
-}
-
-type CameraApi = ReturnType<typeof useMapCamera>["api"];
-
-const checkLive = ({ live: isLive }: Realm) => isLive;
-
-/** Share of formats done in each open realm, recomputed when the learner finishes one. */
-function useRealmProgress() {
-  const { completedKeys } = useAtomValue(gamificationAtom);
-  return useMemo(() => {
-    const liveRealms = REALMS.filter(checkLive);
-    const createRealmProgressEntry = ({ id, part }: Realm): [string, number] => [
-      id,
-      realmProgress(part, completedKeys),
-    ];
-    return fromPairs(liveRealms.map(createRealmProgressEntry));
-  }, [completedKeys]);
-}
-
-/** Where the realm card takes much of the map's width (phones, tablets), aim the camera above it. */
-function useCardInset(
-  frameRef: RefObject<HTMLDivElement | null>,
-  cardSlotRef: RefObject<HTMLDivElement | null>,
-  api: CameraApi
-) {
-  const watchCardInset = () => {
-    const { current: frame } = frameRef;
-    const { current: cardSlot } = cardSlotRef;
-    if (!frame || !cardSlot) return;
-    const measure = () => {
-      const frameBox = frame.getBoundingClientRect();
-      const cardBox = cardSlot.getBoundingClientRect();
-      const isWideCard = cardBox.width > frameBox.width * WIDE_CARD_SHARE;
-      api.setInset(isWideCard ? frameBox.bottom - cardBox.top : 0);
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(frame);
-    observer.observe(cardSlot);
-    return () => observer.disconnect();
-  };
-  useEffect(watchCardInset, [frameRef, cardSlotRef, api]);
 }
 
 type ReadyMarkersProps = React.ComponentProps<typeof MapMarkers> & { readonly isReady: boolean };
@@ -78,6 +32,44 @@ function ReadyMarkers({ isReady, ...markerProps }: ReadyMarkersProps) {
   if (!isReady) return null;
   return <MapMarkers {...markerProps} />;
 }
+
+type WrapperProps = React.PropsWithChildren;
+type RefWrapperProps = WrapperProps & { readonly elementRef: React.RefObject<HTMLDivElement | null> };
+
+const MapFrame = ({ elementRef, children }: RefWrapperProps) => (
+  <div ref={elementRef} tabIndex={IN_TAB_ORDER} aria-label={map.frameAria} className={worldMapStyles.frame()}>
+    {children}
+  </div>
+);
+
+type WorldLayerProps = WrapperProps & { readonly isReady: boolean; readonly isMoving: boolean };
+
+/** Terrain and realm outlines: the layer the camera moves as one. */
+const WorldLayer = ({ isReady, isMoving, children }: WorldLayerProps) => (
+  <div className={worldMapStyles.world({ ready: isReady, moving: isMoving })} style={WORLD_STYLE}>
+    {children}
+  </div>
+);
+
+const Vignette = () => <div className={worldMapStyles.vignette()} />;
+
+const CardSlot = ({ elementRef, children }: RefWrapperProps) => (
+  <div ref={elementRef} {...KEEPS_MAP_STILL} className={realmCard.slot()}>
+    {children}
+  </div>
+);
+
+interface WheelHintProps {
+  readonly isShown: boolean;
+  readonly text: string;
+}
+
+/** "Hold Ctrl to zoom": shown when the wheel is turned over the map without it. */
+const WheelHint = ({ isShown, text }: WheelHintProps) => (
+  <div className={worldMapStyles.hint({ shown: isShown })} role={STATUS_ROLE}>
+    {text}
+  </div>
+);
 
 interface WorldMapProps {
   readonly selectedId: string;
@@ -120,12 +112,12 @@ export function WorldMap({ selectedId, flight, onSelect, onCodex }: WorldMapProp
   const wheelHintText = wheelHint ? map.wheelHint : "";
 
   return (
-    <div ref={frame} tabIndex={IN_TAB_ORDER} aria-label={map.frameAria} className={worldMapStyles.frame()}>
-      <div className={worldMapStyles.world({ ready, moving })} style={WORLD_STYLE}>
+    <MapFrame elementRef={frame}>
+      <WorldLayer isReady={ready} isMoving={moving}>
         <WorldTerrain isMoving={moving} />
         <MapProvinces selectedId={selectedId} hoveredId={hovered} onSelect={select} onHover={setHovered} />
-      </div>
-      <div className={worldMapStyles.vignette()} />
+      </WorldLayer>
+      <Vignette />
       <ReadyMarkers
         isReady={ready}
         scale={scale}
@@ -136,12 +128,10 @@ export function WorldMap({ selectedId, flight, onSelect, onCodex }: WorldMapProp
         onHover={setHovered}
       />
       <MapChrome api={api} frame={frame} />
-      <div ref={cardSlot} {...KEEPS_MAP_STILL} className={realmCard.slot()}>
+      <CardSlot elementRef={cardSlot}>
         <MapRealmCard realm={selected} progress={selectedProgress} onCodex={onCodex} />
-      </div>
-      <div className={worldMapStyles.hint({ shown: wheelHint })} role={STATUS_ROLE}>
-        {wheelHintText}
-      </div>
-    </div>
+      </CardSlot>
+      <WheelHint isShown={wheelHint} text={wheelHintText} />
+    </MapFrame>
   );
 }

@@ -1,5 +1,5 @@
 /** Chooses which map names fit at the current zoom: higher priority first, nothing overlapping. */
-import { sortBy } from "lodash-es";
+import { sortBy, some, reduce, slice, map } from "lodash-es";
 
 export interface Box {
   id: string;
@@ -19,16 +19,16 @@ const overlaps = (first: Box, second: Box) =>
 /** Keeps a candidate only when it clears everything already placed. */
 const placeIfClear = (placed: Box[], candidate: Box) => {
   const isOverlappingCandidate = (placedBox: Box) => overlaps(placedBox, candidate);
-  return placed.some(isOverlappingCandidate) ? placed : [...placed, candidate];
+  return some(placed, isOverlappingCandidate) ? placed : [...placed, candidate];
 };
 
 const readId = ({ id }: Box) => id;
 
 /** Greedy placement around fixed obstacles (the medallions); returns the ids that are shown. */
 export const placeLabels = (candidates: Candidate[], obstacles: Box[]): Set<string> => {
-  const placedBoxes = sortBy(candidates, "priority").reduce<Box[]>(placeIfClear, obstacles);
-  const placedLabels = placedBoxes.slice(obstacles.length);
-  return new Set(placedLabels.map(readId));
+  const placedBoxes = reduce(sortBy(candidates, "priority"), placeIfClear, obstacles);
+  const placedLabels = slice(placedBoxes, obstacles.length);
+  return new Set(map(placedLabels, readId));
 };
 
 /** Rough width of a label in pixels: average glyph width times length, plus the pill's padding. */
