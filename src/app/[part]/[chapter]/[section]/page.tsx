@@ -1,7 +1,9 @@
+import { map } from "lodash-es";
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageFrame } from "@/components/PageFrame";
+import { PageMain } from "@/components/ui/PageMain";
 import { TopicTableOfContentsGrid } from "@/components/TopicTableOfContentsGrid";
 import { container } from "@/components/ui/recipes";
 import { getLiveSections, getSectionBySlugs } from "@/data/catalog";
@@ -24,7 +26,7 @@ const createSectionParameters = ({ partSlug: part, chapterSlug: chapter, slug: s
 });
 
 export function generateStaticParams() {
-  return getLiveSections().map(createSectionParameters);
+  return map(getLiveSections(), createSectionParameters);
 }
 
 export async function generateMetadata({ params }: SectionRouteProps): Promise<Metadata> {
@@ -49,11 +51,11 @@ export default async function SectionTableOfContentsPage({ params }: SectionRout
     <PageFrame currentSectionId={section.id}>
       <JsonLinkedData data={jsonLinkedData} />
 
-      <main className={MAIN_CLASS_NAME}>
-        <TopicCrumbs part={part} chapter={chapter} section={section} />
+      <PageMain className={MAIN_CLASS_NAME}>
+        <TopicCrumbs part={part} section={section} />
         <TopicHero chapter={chapter} section={section} />
         <TopicTableOfContentsGrid section={section} />
-      </main>
+      </PageMain>
     </PageFrame>
   );
 }

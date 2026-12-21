@@ -3,7 +3,8 @@ import { getChapterUrl } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { buildPageMetadata } from "./page-metadata";
 import { breadcrumbJsonLinkedData } from "./json-linked-data";
-import { HOME_CRUMB, crumbOf, pageLinkOf, partPath, slashed } from "./route-seo-copy";
+import { chapterCrumbs } from "./page-crumbs";
+import { slashed } from "./route-seo-copy";
 import type { RouteSeo } from "./route-seo";
 
 const { chapterPrefix } = pagesCopy.chapter;
@@ -22,8 +23,7 @@ export function chapterSeo({ part, chapter, chapterNumber }: ChapterSeoInput): R
   const path = slashed(getChapterUrl(chapter));
   const pageMetadataInput = { title, description, path, imageKey: partSlug, imageAlt: realmName };
   const metadata = buildPageMetadata(pageMetadataInput);
-  const partLink = pageLinkOf(partTitle, partPath(part));
-  const crumbs = [HOME_CRUMB, partLink, crumbOf(chapterTitle)];
+  const crumbs = chapterCrumbs(part, chapter);
   const jsonLinkedData = [breadcrumbJsonLinkedData(crumbs)];
   return { metadata, jsonLinkedData };
 }

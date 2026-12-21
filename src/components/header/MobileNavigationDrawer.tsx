@@ -1,11 +1,13 @@
 "use client";
 
+import { filter, map } from "lodash-es";
 import React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { PiXBold } from "react-icons/pi";
 import { getAllSectionsForDropdown, getSectionUrl } from "@/data/catalog";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
+import { RouteIcon } from "@/components/navigation/RouteIcon";
 import navigationCopy from "@/data/copy/navigation.json";
 import { mobileNavigation as otherMobileNavigation } from "./MobileNavigationDrawer.styles";
 import type { DropdownSection } from "@/data/catalog";
@@ -24,6 +26,7 @@ const PANEL_SPRING = { type: "spring", damping: 28, stiffness: 280 } as const;
 
 const TITLE_CLASS_NAME = "font-display text-xl font-bold";
 const PRIMARY_LINKS_CLASS_NAME = "mt-5 space-y-2";
+const TOPIC_ICON_SIZE = "small";
 
 interface MobileNavigationDrawerProps {
   readonly open: boolean;
@@ -47,23 +50,25 @@ const isLive = ({ section }: DropdownSection) => section.status === "live";
 
 /** The drawer itself: the backdrop and the sliding panel of site links and open topics. */
 function DrawerPanel({ onClose }: DrawerPartProps) {
-  const liveItems = getAllSectionsForDropdown().filter(isLive);
+  const liveItems = filter(getAllSectionsForDropdown(), isLive);
   const renderPrimaryLinkItem = ({ href, label }: RenderPrimaryLinkItemInput) => (
     <AppLink key={href} href={href} onClick={onClose} className={otherMobileNavigation.primaryLink()}>
+      <RouteIcon href={href} />
       {label}
     </AppLink>
   );
-  const primaryLinkItems = primaryLinks.map(renderPrimaryLinkItem);
+  const primaryLinkItems = map(primaryLinks, renderPrimaryLinkItem);
   const renderTopicLink = ({ section }: DropdownSection) => {
     const { id, title: sectionTitle } = section;
     const sectionUrl = getSectionUrl(section);
     return (
       <AppLink key={id} href={sectionUrl} onClick={onClose} className={otherMobileNavigation.topicLink()}>
+        <RouteIcon href={sectionUrl} size={TOPIC_ICON_SIZE} />
         {sectionTitle}
       </AppLink>
     );
   };
-  const topicLinks = liveItems.map(renderTopicLink);
+  const topicLinks = map(liveItems, renderTopicLink);
   return (
     <>
       <motion.div

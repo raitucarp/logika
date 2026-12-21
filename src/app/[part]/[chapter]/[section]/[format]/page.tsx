@@ -1,8 +1,9 @@
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { flatMap } from "lodash-es";
+import { flatMap, map } from "lodash-es";
 import { PageFrame } from "@/components/PageFrame";
+import { PageMain } from "@/components/ui/PageMain";
 import { ConceptFootnote } from "@/components/ConceptFootnote";
 import { FormatRenderer } from "@/components/formats/FormatRenderer";
 import { FORMAT_SEQUENCE, getFormatBySlug, getLiveSections, getSectionBySlugs } from "@/data/catalog";
@@ -20,7 +21,7 @@ interface FormatRouteProps {
 
 const listSectionFormats = ({ partSlug: part, chapterSlug: chapter, slug: section }: SectionNode) => {
   const createFormatParameters = ({ slug: format }: FormatDefinition) => ({ part, chapter, section, format });
-  return FORMAT_SEQUENCE.map(createFormatParameters);
+  return map(FORMAT_SEQUENCE, createFormatParameters);
 };
 
 export function generateStaticParams() {
@@ -44,18 +45,18 @@ export default async function FormatPage({ params }: FormatRouteProps) {
   const topic = getTopicContentBySlug(sectionSlug);
   if (!found || !format || !topic) notFound();
 
-  const { part, chapter, section } = found;
+  const { part, section } = found;
   const { jsonLinkedData } = formatSeo(part, section, format, topic);
   const backdropClassName = `format-bg-${format.slug}`;
 
   return (
     <PageFrame currentSectionId={section.id} className={backdropClassName}>
       <JsonLinkedData data={jsonLinkedData} />
-      <FormatBar part={part} chapter={chapter} section={section} format={format} />
-      <main className={MAIN_CLASS_NAME}>
+      <FormatBar part={part} section={section} format={format} />
+      <PageMain className={MAIN_CLASS_NAME}>
         <FormatRenderer slug={format.slug} topic={topic} chapterSlug={section.chapterSlug} />
         <ConceptFootnote section={section} formatSlug={format.slug} concepts={topic.concepts} />
-      </main>
+      </PageMain>
     </PageFrame>
   );
 }

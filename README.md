@@ -43,6 +43,8 @@ Di beranda, pilihan "Semua Bab Terbit" menampilkan setiap bab sebagai satu rak y
 
 Setiap bab yang terbit punya halamannya sendiri, misalnya [Himpunan](https://logika.raitucarp.name/teori-himpunan-naif/himpunan/). Isinya ringkasan bab, nilai poinnya, kemajuanmu (topik tuntas dan format selesai), dan rasi bintang bab: satu bintang per topik yang makin terang setiap kali satu formatnya selesai dan menyala emas saat topiknya tuntas. Judul bab di halaman tahap dan remah roti di halaman topik menautkan ke sana.
 
+Jejak halaman (breadcrumb) di bab, topik, dan ke-17 bentuk materi selalu berakhir dengan judul asli halaman yang sedang dibuka, misalnya "Candi Seribu Pintu", bukan "Permainan". Jejak di layar dan jejak yang dibaca mesin pencari diambil dari satu sumber, `src/lib/seo/page-crumbs.ts`, sehingga keduanya selalu sama. Setiap tautan di header, menu ponsel, dan footer membawa ikon halaman tujuannya, dan satu halaman memakai ikon yang sama di mana pun (`src/components/navigation/route-looks.ts`).
+
 Setiap bentuk materi diunduh hanya saat dibuka. Simulasi, animasi, diorama, dan permainan tidak ikut terunduh di halaman lain, dan simulasi setiap bab terpisah dari bab lain. Halaman cerita atau puisi kini mengunduh sekitar 0,6 MB skrip terkompresi, turun dari 1,3 MB. Diorama, simulasi, dan papan permainan menyiapkan semua shader-nya sebelum gambar pertama, sehingga tidak ada lagi jeda beku saat model atau babak baru muncul.
 
 ## Kamus Simbol

@@ -28,9 +28,7 @@ export const siteHeader = {
     "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 xl:px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-black/5 dark:hover:bg-white/5"
   ),
   /** Small laptops have room for the words only. */
-  navigationIcon: cva("hidden h-4 w-4 shrink-0 xl:block", {
-    variants: { icon: { map: "text-primary", compass: "text-secondary" } },
-  }),
+  navigationIcon: cva("hidden xl:block"),
   statistics: cva(
     "flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold transition-transform hover:scale-[1.03] active:scale-[0.98]"
   ),

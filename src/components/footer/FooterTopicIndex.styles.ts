@@ -10,7 +10,9 @@ export const footerTopicIndex = {
   backdrop: cva(
     "pointer-events-none absolute inset-0 -z-10 size-full object-cover object-[center_75%] opacity-[0.06] mix-blend-multiply grayscale-[0.75] sepia-[0.3] [mask-image:linear-gradient(to_left,#000_15%,rgb(0_0_0/0.3))] dark:opacity-[0.05] dark:mix-blend-screen dark:invert dark:grayscale"
   ),
-  partTitle: cva("font-display text-lg font-bold text-ink hover:text-primary hover:underline"),
+  partTitle: cva(
+    "inline-flex items-center gap-2 font-display text-lg font-bold text-ink hover:text-primary hover:underline"
+  ),
   grid: cva("mt-4 grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3"),
   chapterNo: cva("text-[11px] font-semibold uppercase tracking-wider text-secondary"),
   chapterTitle: cva("mt-0.5 font-display text-base font-bold text-ink"),

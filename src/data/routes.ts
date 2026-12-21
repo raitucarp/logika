@@ -2,6 +2,7 @@
 export const SITE_ROUTES = {
   home: "/",
   map: "/peta/",
+  glossary: "/kamus/",
   catalog: "/jelajah/",
   profile: "/profil/",
   review: "/ulang-ingat/",

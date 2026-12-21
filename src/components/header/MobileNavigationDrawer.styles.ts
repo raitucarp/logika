@@ -9,8 +9,8 @@ export const mobileNavigation = {
   ),
   header: cva("flex items-center justify-between border-b border-line pb-4"),
   close: cva(`cursor-pointer rounded-full p-2 ${hoverRow}`),
-  primaryLink: cva("paper-inset block rounded-xl px-4 py-3 text-sm font-semibold"),
+  primaryLink: cva("paper-inset flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold"),
   topics: cva("mt-6 space-y-2 border-t border-line pt-5"),
   topicsHeading: cva("px-1 text-[11px] font-semibold uppercase tracking-wider text-ink-muted"),
-  topicLink: cva(`block rounded-xl px-4 py-2.5 text-sm font-medium ${hoverRow}`),
+  topicLink: cva(`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium ${hoverRow}`),
 };

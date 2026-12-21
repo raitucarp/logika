@@ -2,7 +2,8 @@
 
 import React from "react";
 import { match } from "ts-pattern";
-import { GiCompass, GiTreasureMap, GiTrophyCup, GiCampfire, GiSparkles } from "react-icons/gi";
+import type { IconType } from "react-icons";
+import { GiTrophyCup, GiCampfire, GiSparkles } from "react-icons/gi";
 import { PiSunDuotone, PiMoonStarsDuotone } from "react-icons/pi";
 import { formatPointCount } from "@/lib/gamification/points";
 import type { ColorMode } from "@/store/atoms";
@@ -10,13 +11,13 @@ import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import navigationCopy from "@/data/copy/navigation.json";
 import { SITE_ROUTES } from "@/data/routes";
+import { RouteIcon } from "@/components/navigation/RouteIcon";
 import { siteHeader as siteHeaderStyles } from "../SiteHeader.styles";
-import { constant } from "lodash-es";
+import { map } from "lodash-es";
 
 interface RenderNavigationLinkInput {
   href: string;
   label: string;
-  icon: string;
 }
 
 const { brand, headerNav: headerNavigation, headerActions } = navigationCopy;
@@ -24,8 +25,7 @@ const { rankTitlePrefix, pointsUnit, streakUnit } = headerActions;
 
 const HOME_URL = "/";
 const CLASS_NAMES = {
-  mapIcon: siteHeaderStyles.navigationIcon({ icon: "map" }),
-  compassIcon: siteHeaderStyles.navigationIcon({ icon: "compass" }),
+  navigationIcon: siteHeaderStyles.navigationIcon(),
   statistics: siteHeaderStyles.statistics({ className: GAMIFIED }),
   points: siteHeaderStyles.statistic({ kind: "points" }),
   streak: siteHeaderStyles.statistic({ kind: "streak" }),
@@ -66,27 +66,16 @@ export function BrandLink() {
   );
 }
 
-const whenMap = () => <GiTreasureMap className={CLASS_NAMES.mapIcon} />;
-const whenCompass = () => <GiCompass className={CLASS_NAMES.compassIcon} />;
-
-interface NavigationIconProps {
-  readonly icon: string;
-}
-
-/** The icon a header link carries, if any. */
-const NavigationIcon = ({ icon }: NavigationIconProps) =>
-  match(icon).with("map", whenMap).with("compass", whenCompass).otherwise(constant(null));
-
-const renderNavigationLink = ({ href, label, icon }: RenderNavigationLinkInput) => (
+const renderNavigationLink = ({ href, label }: RenderNavigationLinkInput) => (
   <AppLink key={href} href={href} className={siteHeaderStyles.navigationLink()}>
-    <NavigationIcon icon={icon} />
+    <RouteIcon href={href} className={CLASS_NAMES.navigationIcon} />
     {label}
   </AppLink>
 );
 
 /** The site's main pages as header links. */
 export function HeaderNavigationLinks() {
-  const navigationLinks = headerNavigation.map(renderNavigationLink);
+  const navigationLinks = map(headerNavigation, renderNavigationLink);
   return <>{navigationLinks}</>;
 }
 
@@ -96,6 +85,21 @@ interface HeaderStatisticsProps {
   readonly streakDays: number;
 }
 
+interface StatisticProps {
+  readonly icon: IconType;
+  readonly line: string;
+  readonly className: string;
+}
+
+/** One count in the header: its icon, then the number and unit. */
+const Statistic = ({ icon: Icon, line, className }: StatisticProps) => (
+  <span className={className}>
+    <Icon className={siteHeaderStyles.statisticIcon()} /> {line}
+  </span>
+);
+
+const StatisticsDivider = () => <span className={CLASS_NAMES.divider}>|</span>;
+
 /** Points and streak, linking to the profile; the rank shows on hover. */
 export function HeaderStatistics({ rankTitle, totalXp, streakDays }: HeaderStatisticsProps) {
   const rankHint = `${rankTitlePrefix}${rankTitle}`;
@@ -103,13 +107,9 @@ export function HeaderStatistics({ rankTitle, totalXp, streakDays }: HeaderStati
   const streakLine = `${streakDays} ${streakUnit}`;
   return (
     <AppLink href={SITE_ROUTES.profile} className={CLASS_NAMES.statistics} title={rankHint}>
-      <span className={CLASS_NAMES.points}>
-        <GiSparkles className={siteHeaderStyles.statisticIcon()} /> {pointsLine}
-      </span>
-      <span className={CLASS_NAMES.divider}>|</span>
-      <span className={CLASS_NAMES.streak}>
-        <GiCampfire className={siteHeaderStyles.statisticIcon()} /> {streakLine}
-      </span>
+      <Statistic icon={GiSparkles} line={pointsLine} className={CLASS_NAMES.points} />
+      <StatisticsDivider />
+      <Statistic icon={GiCampfire} line={streakLine} className={CLASS_NAMES.streak} />
       <GiTrophyCup className={siteHeaderStyles.trophy()} />
     </AppLink>
   );

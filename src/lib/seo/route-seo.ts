@@ -1,3 +1,4 @@
+import { map } from "lodash-es";
 import type { Metadata } from "next";
 import type { FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
 import type { TopicContent } from "@/data/topic-schema";
@@ -5,17 +6,8 @@ import { FORMAT_SEQUENCE, getSectionUrl } from "@/data/catalog";
 import seoCopy from "@/data/copy/seo.json";
 import { buildPageMetadata, type PageType } from "./page-metadata";
 import { breadcrumbJsonLinkedData, faqJsonLinkedData, learningResourceJsonLinkedData } from "./json-linked-data";
-import {
-  HOME_CRUMB,
-  crumbOf,
-  formatCopy,
-  pageLinkOf,
-  partCopy,
-  partPath,
-  searchTitle,
-  sectionDescription,
-  slashed,
-} from "./route-seo-copy";
+import { formatCrumbs, partCrumbs, sectionCrumbs } from "./page-crumbs";
+import { formatCopy, pageLinkOf, partCopy, partPath, searchTitle, sectionDescription, slashed } from "./route-seo-copy";
 import { markdownPathFor } from "./urls";
 import type { TexConceptItem } from "@/components/footnote/ConceptCard";
 
@@ -29,7 +21,7 @@ const FAQ_FORMAT_SLUG = "faq";
 
 const readLabel = ({ label }: TexConceptItem) => label;
 
-const conceptLabelsOf = (topic: TopicContent | undefined) => topic?.concepts.map(readLabel);
+const conceptLabelsOf = (topic: TopicContent | undefined) => map(topic?.concepts, readLabel);
 
 const formatLinkOf = (section: SectionNode) => (formatDefinition: FormatDefinition) => {
   const { slug } = formatDefinition;
@@ -49,8 +41,7 @@ export function partSeo(part: PartNode): RouteSeo {
   const imageAlt = realmName;
   const pageMetadataInput = { title, description, path, imageKey, imageAlt };
   const metadata = buildPageMetadata(pageMetadataInput);
-  const partCrumb = crumbOf(partTitle);
-  const crumbs = [HOME_CRUMB, partCrumb];
+  const crumbs = partCrumbs(part);
   const breadcrumbLinkedData = breadcrumbJsonLinkedData(crumbs);
   const jsonLinkedData = [breadcrumbLinkedData];
   return { metadata, jsonLinkedData };
@@ -74,12 +65,11 @@ export function sectionSeo(part: PartNode, section: SectionNode, topic?: TopicCo
   const pageMetadataInput = { title, description, path, imageKey, imageAlt, markdownPath };
   const metadata = buildPageMetadata(pageMetadataInput);
   const partLink = partLinkOf(part);
-  const sectionCrumb = crumbOf(sectionTitle);
-  const crumbs = [HOME_CRUMB, partLink, sectionCrumb];
+  const crumbs = sectionCrumbs(part, section);
   const name = sectionTitle;
   const teaches = conceptLabelsOf(topic);
   const isPartOf = partLink;
-  const hasPart = FORMAT_SEQUENCE.map(formatLinkOf(section));
+  const hasPart = map(FORMAT_SEQUENCE, formatLinkOf(section));
   const sourceUrl = topic?.githubUrl;
   const learningResourceInput = { name, description, path, imageKey, teaches, isPartOf, hasPart, sourceUrl };
   const breadcrumbLinkedData = breadcrumbJsonLinkedData(crumbs);
@@ -109,10 +99,8 @@ export function formatSeo(
   const markdownPath = topic ? markdownPathFor(sectionPath) : undefined;
   const pageMetadataInput = { title, description, path, imageKey, imageAlt, type, markdownPath };
   const metadata = buildPageMetadata(pageMetadataInput);
-  const partLink = partLinkOf(part);
   const sectionLink = pageLinkOf(sectionTitle, sectionPath);
-  const formatCrumb = crumbOf(label);
-  const crumbs = [HOME_CRUMB, partLink, sectionLink, formatCrumb];
+  const crumbs = formatCrumbs(part, section, formatDefinition);
   const name = title;
   const resourceType = label;
   const teaches = conceptLabelsOf(topic);

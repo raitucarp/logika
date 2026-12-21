@@ -1,51 +1,51 @@
 import React from "react";
-import { CrumbLink, CrumbSeparator } from "@/components/Breadcrumbs";
+import { CrumbTrail, type CrumbTrailLook } from "@/components/navigation/Breadcrumbs";
 import { AppLink } from "@/components/ui/primitives";
-import {
-  getChapterUrl,
-  getSectionUrl,
-  type ChapterNode,
-  type FormatDefinition,
-  type PartNode,
-  type SectionNode,
-} from "@/data/catalog";
+import { getSectionUrl, type FormatDefinition, type PartNode, type SectionNode } from "@/data/catalog";
 import navigationCopy from "@/data/copy/navigation.json";
+import { formatCrumbs } from "@/lib/seo/page-crumbs";
 import { formatPage as formatPageStyles } from "./page.styles";
 
 const { tocLink: tableOfContentsLink } = navigationCopy.formatPage;
-const CURRENT_CRUMB_CLASS_NAME = "font-semibold text-primary";
+const BAR_LOOK: CrumbTrailLook = "bar";
 
 interface FormatBarProps {
   readonly part: PartNode;
-  readonly chapter: ChapterNode;
   readonly section: SectionNode;
   readonly format: FormatDefinition;
 }
 
-/** Part, chapter and topic, down to the format being read. */
-function FormatCrumbs({ part, chapter, section, format }: FormatBarProps) {
-  const partUrl = `/${part.slug}`;
+interface BarFrameProps {
+  readonly children: React.ReactNode;
+}
+
+const BarFrame = ({ children }: BarFrameProps) => (
+  <div className={formatPageStyles.bar()}>
+    <div className={formatPageStyles.barInner()}>{children}</div>
+  </div>
+);
+
+interface TableOfContentsLinkProps {
+  readonly section: SectionNode;
+}
+
+/** The way back to the topic's list of formats. */
+function TableOfContentsLink({ section }: TableOfContentsLinkProps) {
+  const sectionUrl = getSectionUrl(section);
   return (
-    <nav className={formatPageStyles.crumbs()}>
-      <CrumbLink href={partUrl} label={part.title} />
-      <CrumbSeparator />
-      <CrumbLink href={getChapterUrl(chapter)} label={chapter.title} />
-      <CrumbSeparator />
-      <CrumbLink href={getSectionUrl(section)} label={section.shortTitle} className={formatPageStyles.sectionLink()} />
-      <CrumbSeparator />
-      <span className={CURRENT_CRUMB_CLASS_NAME}>{format.title}</span>
-    </nav>
+    <AppLink href={sectionUrl} className={formatPageStyles.tableOfContentsLink()}>
+      {tableOfContentsLink}
+    </AppLink>
   );
 }
 
 /** The strip under the header: where this page sits in the book, and the way back to the topic's contents. */
-export const FormatBar = (place: FormatBarProps) => (
-  <div className={formatPageStyles.bar()}>
-    <div className={formatPageStyles.barInner()}>
-      <FormatCrumbs {...place} />
-      <AppLink href={getSectionUrl(place.section)} className={formatPageStyles.tableOfContentsLink()}>
-        {tableOfContentsLink}
-      </AppLink>
-    </div>
-  </div>
-);
+export function FormatBar({ part, section, format }: FormatBarProps) {
+  const crumbs = formatCrumbs(part, section, format);
+  return (
+    <BarFrame>
+      <CrumbTrail crumbs={crumbs} look={BAR_LOOK} />
+      <TableOfContentsLink section={section} />
+    </BarFrame>
+  );
+}
