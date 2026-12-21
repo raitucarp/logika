@@ -7,6 +7,13 @@ const composeParts = [{ messageId: "composeParts" }];
 const useLodash = [{ messageId: "useLodash" }];
 const inTypedFile = (code: string) => ({ code, filename: TYPED_FILE });
 const flaggedInTypedFile = (code: string) => ({ code, filename: TYPED_FILE, errors: useLodash });
+/** A call the rule rewrites into its lodash form, importing the function. */
+const rewrittenInTypedFile = (code: string, output: string) => ({
+  code,
+  output,
+  filename: TYPED_FILE,
+  errors: useLodash,
+});
 
 ruleTester.run("exported-components-compose", rules["exported-components-compose"], {
   valid: [
@@ -35,12 +42,32 @@ typedRuleTester.run("prefer-lodash", rules["prefer-lodash"], {
     inTypedFile("declare const value: unknown; String(value);"),
   ],
   invalid: [
-    flaggedInTypedFile("const list = [1, 2]; list.map(String);"),
-    flaggedInTypedFile("declare const rows: readonly string[]; rows.filter(Boolean);"),
-    flaggedInTypedFile("declare const pair: [number, string]; pair.join('-');"),
+    rewrittenInTypedFile(
+      "const list = [1, 2]; list.map(String);",
+      'import { map } from "lodash-es";\nconst list = [1, 2]; map(list, String);'
+    ),
+    rewrittenInTypedFile(
+      "declare const rows: readonly string[]; rows.filter(Boolean);",
+      'import { filter } from "lodash-es";\ndeclare const rows: readonly string[]; filter(rows, Boolean);'
+    ),
+    rewrittenInTypedFile(
+      "import { map } from 'lodash-es';\ndeclare const pair: [number, string]; pair.join('-');",
+      "import { map, join } from 'lodash-es';\ndeclare const pair: [number, string]; join(pair, '-');"
+    ),
+    rewrittenInTypedFile(
+      "import { map } from 'lodash-es';\nconst list = [1]; list.map(String);",
+      "import { map } from 'lodash-es';\nconst list = [1]; map(list, String);"
+    ),
+    flaggedInTypedFile("const list = [3, 1]; list.sort();"),
     flaggedInTypedFile("declare const rows: string[] | undefined; rows?.find(Boolean);"),
-    flaggedInTypedFile("const word = 'Logika'; word.toLowerCase();"),
-    flaggedInTypedFile("declare const word: `a${string}`; word.startsWith('a');"),
+    rewrittenInTypedFile(
+      "const word = 'Logika'; word.toLowerCase();",
+      "import { toLower } from \"lodash-es\";\nconst word = 'Logika'; toLower(word);"
+    ),
+    rewrittenInTypedFile(
+      "declare const word: `a${string}`; word.startsWith('a');",
+      "import { startsWith } from \"lodash-es\";\ndeclare const word: `a${string}`; startsWith(word, 'a');"
+    ),
     flaggedInTypedFile("Object.keys({ a: 1 });"),
     flaggedInTypedFile("Array.isArray([]);"),
     flaggedInTypedFile("Number.isInteger(3);"),

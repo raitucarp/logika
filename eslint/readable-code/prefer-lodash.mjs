@@ -1,4 +1,4 @@
-import { every, get, has } from "lodash-es";
+import { every, find, get, has, includes, last, map } from "lodash-es";
 import typescript from "typescript";
 
 /** Built-in array methods and the lodash function that does the same job. */
@@ -53,6 +53,25 @@ const STATIC_METHODS = {
 
 const partsOf = (type) => (type.isUnion() ? type.types : [type]);
 
+/** Calls the fixer leaves alone: `sortBy` takes keys, not a comparator, and `flatten` takes no depth. */
+const UNSAFE_TO_REWRITE = ["sortBy", "flatten"];
+
+const isLodashImport = ({ type, source, importKind }) =>
+  type === "ImportDeclaration" && source.value === "lodash-es" && importKind !== "type";
+const importedName = ({ imported }) => imported?.name;
+
+/** Adds the lodash name to the file's lodash import, or writes that import after the last one. */
+const importFix = (fixer, sourceCode, lodashName) => {
+  const { body } = sourceCode.ast;
+  const lodashImport = find(body, isLodashImport);
+  if (lodashImport && includes(map(lodashImport.specifiers, importedName), lodashName)) return [];
+  if (lodashImport) return [fixer.insertTextAfter(last(lodashImport.specifiers), `, ${lodashName}`)];
+  const isImport = ({ type }) => type === "ImportDeclaration";
+  const lastImport = last(body.filter(isImport));
+  const line = `import { ${lodashName} } from "lodash-es";`;
+  return lastImport ? [fixer.insertTextAfter(lastImport, `\n${line}`)] : [fixer.insertTextBefore(body[0], `${line}\n`)];
+};
+
 /**
  * Every operation lodash has a function for goes through lodash, so data flows through one vocabulary. Needs type
  * information: only arrays and strings are flagged, never a Map, a Set or a three.js object with a method of the same
@@ -62,6 +81,7 @@ const partsOf = (type) => (type.isUnion() ? type.types : [type]);
 export const preferLodash = {
   meta: {
     type: "suggestion",
+    fixable: "code",
     docs: { description: "Prefer lodash functions over built-in array, string and static helpers" },
     messages: { useLodash: "Use lodash's `{{lodashName}}` instead of the built-in `{{builtIn}}`." },
     schema: [],
@@ -73,8 +93,21 @@ export const preferLodash = {
     const isArrayLike = (type) => checker.isArrayType(type) || checker.isTupleType(type);
     const isStringLike = (type) => Boolean(type.flags & typescript.TypeFlags.StringLike);
     const isEvery = (type, isKind) => every(partsOf(type), isKind);
-    const report = (node, lodashName, builtIn) =>
-      context.report({ node, messageId: "useLodash", data: { lodashName, builtIn } });
+    const { sourceCode } = context;
+    const rewrite = (call, lodashName) => (fixer) => {
+      const receiver = sourceCode.getText(call.callee.object);
+      const textOf = (argument) => sourceCode.getText(argument);
+      const argumentsText = map(call.arguments, textOf);
+      const callText = `${lodashName}(${[receiver, ...argumentsText].join(", ")})`;
+      return [fixer.replaceText(call, callText), ...importFix(fixer, sourceCode, lodashName)];
+    };
+    const report = (node, lodashName, builtIn, canRewrite = false) =>
+      context.report({
+        node,
+        messageId: "useLodash",
+        data: { lodashName, builtIn },
+        fix: canRewrite && !includes(UNSAFE_TO_REWRITE, lodashName) ? rewrite(node, lodashName) : null,
+      });
 
     const checkMethodCall = (call) => {
       const { object, property, computed } = call.callee;
@@ -86,9 +119,9 @@ export const preferLodash = {
       if (!has(ARRAY_METHODS, methodName) && !has(STRING_METHODS, methodName)) return;
       const receiverType = checker.getNonNullableType(services.getTypeAtLocation(object));
       if (has(ARRAY_METHODS, methodName) && isEvery(receiverType, isArrayLike))
-        return report(call, ARRAY_METHODS[methodName], `.${methodName}()`);
+        return report(call, ARRAY_METHODS[methodName], `.${methodName}()`, !call.callee.optional && !call.optional);
       if (has(STRING_METHODS, methodName) && isEvery(receiverType, isStringLike))
-        report(call, STRING_METHODS[methodName], `.${methodName}()`);
+        report(call, STRING_METHODS[methodName], `.${methodName}()`, !call.callee.optional && !call.optional);
     };
     return { "CallExpression[callee.type='MemberExpression']": checkMethodCall };
   },
