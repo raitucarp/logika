@@ -2,6 +2,7 @@ import { useAtom, useSetAtom } from "jotai";
 import { type FormatDefinition, type SectionNode } from "@/data/catalog";
 import { gamificationAtom, xpToastAtom } from "@/store/atoms";
 import { recordFormatCompletion } from "@/lib/gamification";
+import { includes } from "lodash-es";
 
 /** Marks the format done once, saves the new progress and shows the reward toast. */
 export function useClaimFormatPoints(section: SectionNode, format: FormatDefinition) {
@@ -9,7 +10,7 @@ export function useClaimFormatPoints(section: SectionNode, format: FormatDefinit
   const setToast = useSetAtom(xpToastAtom);
   const { id: sectionId, title: sectionTitle } = section;
   const { slug: formatSlug, title: formatTitle } = format;
-  const isCompleted = gamification.completedKeys.includes(`${sectionId}:${formatSlug}`);
+  const isCompleted = includes(gamification.completedKeys, `${sectionId}:${formatSlug}`);
 
   const claimPoints = async () => {
     if (isCompleted) return;

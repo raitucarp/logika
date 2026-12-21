@@ -8,6 +8,7 @@ import pagesCopy from "@/data/copy/pages.json";
 import siteCopy from "@/data/copy/site.json";
 import { SITE_ROUTES } from "@/data/routes";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
+import { PageMain } from "@/components/ui/PageMain";
 
 const { titleDefault, description } = siteCopy;
 const { topicPartPrefix } = pagesCopy.home;
@@ -27,13 +28,13 @@ export default function HomePage() {
   const topicCards = buildTopicCards(topicPartPrefix);
   return (
     <PageFrame>
-      <main className={MAIN_CLASS_NAME}>
+      <PageMain className={MAIN_CLASS_NAME}>
         <HomeHero />
 
         <TopicExplorer scopes={topicScopes} cards={topicCards} initialScope={INITIAL_TOPIC_SCOPE} />
 
         <HomePortalCards />
-      </main>
+      </PageMain>
     </PageFrame>
   );
 }

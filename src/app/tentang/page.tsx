@@ -7,6 +7,7 @@ import aboutCopy from "@/data/copy/about.json";
 import { SITE_ROUTES } from "@/data/routes";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { AboutHero, SourceCredit } from "./about-parts";
+import { PageMain } from "@/components/ui/PageMain";
 
 const { title, description } = aboutCopy.metadata;
 const MAIN_CLASS_NAME = container({ width: "5xl", pad: "page", className: "flex-1 space-y-10" });
@@ -20,11 +21,11 @@ export const metadata: Metadata = buildPageMetadata({
 export default function AboutPage() {
   return (
     <PageFrame>
-      <main className={MAIN_CLASS_NAME}>
+      <PageMain className={MAIN_CLASS_NAME}>
         <AboutHero />
         <CreatorSupportGrid />
         <SourceCredit />
-      </main>
+      </PageMain>
     </PageFrame>
   );
 }

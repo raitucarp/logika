@@ -1,9 +1,10 @@
 import React from "react";
 import { CrumbTrail } from "@/components/navigation/Breadcrumbs";
 import { HeroEyebrow, HeroFrame, HeroText, HeroTitle } from "@/components/ui/PageHero";
-import { GAMIFIED } from "@/components/ui/attributes";
+import { routeLookOf } from "@/components/navigation/route-looks";
+import { GAMIFIED, ICON_SIZES, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { eyebrow, pill, surface, text } from "@/components/ui/recipes";
-import type { ChapterNode, PartNode } from "@/data/catalog";
+import { getChapterUrl, type ChapterNode, type PartNode } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { chapterPotential, formatPointCount } from "@/lib/gamification/points";
 import { chapterCrumbs } from "@/lib/seo/page-crumbs";
@@ -12,7 +13,7 @@ const { chapterPrefix, originalPrefix, pointsPrefix, pointsUnit } = pagesCopy.ch
 
 const CLASS_NAMES = {
   hero: surface({ ambient: true, radius: "hero", padding: "lg", className: "space-y-3" }),
-  stage: eyebrow({ layout: "text", weight: "bold" }),
+  stage: eyebrow({ layout: "icon", weight: "bold" }),
   title: "font-display text-4xl font-bold sm:text-5xl",
   original: "text-sm italic text-ink-muted",
   description: text({ size: "base", className: "max-w-3xl" }),
@@ -48,9 +49,11 @@ export function ChapterHero({ part, chapter, chapterNumber }: ChapterPlaceProps)
   const { title, originalTitle, description } = chapter;
   const stageLine = `${chapterPrefix} ${chapterNumber} · ${part.title}`;
   const originalLine = `${originalPrefix} ${originalTitle}`;
+  const { icon: ChapterIcon } = routeLookOf(getChapterUrl(chapter));
+  const stageIcon = <ChapterIcon className={ICON_SIZES.sm} aria-hidden={IS_HIDDEN_FROM_READERS} />;
   return (
     <HeroFrame className={CLASS_NAMES.hero}>
-      <HeroEyebrow className={CLASS_NAMES.stage} line={stageLine} />
+      <HeroEyebrow className={CLASS_NAMES.stage} line={stageLine} icon={stageIcon} />
       <HeroTitle className={CLASS_NAMES.title} line={title} />
       <HeroText className={CLASS_NAMES.original} line={originalLine} />
       <HeroText className={CLASS_NAMES.description} line={description} />

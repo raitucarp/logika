@@ -10,11 +10,15 @@ interface PageFrameProps {
   readonly children: React.ReactNode;
 }
 
+type ShellProps = Pick<PageFrameProps, "className" | "children">;
+
+const PageShell = ({ className, children }: ShellProps) => <div className={pageShell({ className })}>{children}</div>;
+
 /** What every page shares: the site header above its content and the footer below. */
 export const PageFrame = ({ currentSectionId, className, children }: PageFrameProps) => (
-  <div className={pageShell({ className })}>
+  <PageShell className={className}>
     <SiteHeader currentSectionId={currentSectionId} />
     {children}
     <SiteFooter />
-  </div>
+  </PageShell>
 );

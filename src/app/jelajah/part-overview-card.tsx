@@ -1,14 +1,15 @@
 import React from "react";
 import { match } from "ts-pattern";
-import { ArrowRight, Lock, Sparkles } from "lucide-react";
+import { GiSparkles } from "react-icons/gi";
+import { PiArrowRightBold, PiLockSimpleBold } from "react-icons/pi";
 import { ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { cardFooter, coverImage, text } from "@/components/ui/recipes";
-import { getSectionUrl, type PartNode } from "@/data/catalog";
+import { getSectionUrl, type PartNode, type SectionNode } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { joinClassNames } from "@/lib/class-names";
 import { explore as exploreStyles } from "./page.styles";
-import type { SectionNode } from "@/data/catalog/types";
+import { filter, map, padStart } from "lodash-es";
 
 const {
   imageAltPrefix,
@@ -40,20 +41,18 @@ function PartCover({ part: { heroImage, realmName } }: PartProps) {
 
 const whenAvailable = () => (
   <>
-    <Sparkles className={ICON_SIZES.xs} />
+    <GiSparkles className={ICON_SIZES.xs} />
     {liveLabel}
   </>
 );
 const whenComingSoon = () => (
   <>
-    <Lock className={ICON_SIZES.xs} />
+    <PiLockSimpleBold className={ICON_SIZES.xs} />
     {soonLabel}
   </>
 );
 
-interface StatusMarkProps {
-  readonly isLive: boolean;
-}
+type StatusMarkProps = Pick<CardFrameProps, "isLive">;
 
 /** "Tersedia" with a sparkle for an open part, "Segera" with a lock for the rest. */
 const StatusMark = ({ isLive }: StatusMarkProps) =>
@@ -63,7 +62,7 @@ const isLiveForTopicLinks = ({ status: sectionStatus }: SectionNode) => sectionS
 const renderTopicLink = (section: SectionNode) => (
   <AppLink key={section.id} href={getSectionUrl(section)} className={exploreStyles.sectionLink()}>
     <span>{section.title}</span>
-    <ArrowRight className={CLASS_NAMES.sectionArrow} />
+    <PiArrowRightBold className={CLASS_NAMES.sectionArrow} />
   </AppLink>
 );
 
@@ -71,7 +70,7 @@ const renderTopicLink = (section: SectionNode) => (
 function FirstChapterLinks({ part: { status, chapters } }: PartProps) {
   const [firstChapter] = chapters;
   if (status !== "live" || !firstChapter) return null;
-  const topicLinks = firstChapter.sections.filter(isLiveForTopicLinks).map(renderTopicLink);
+  const topicLinks = map(filter(firstChapter.sections, isLiveForTopicLinks), renderTopicLink);
   return <div className={CLASS_NAMES.sectionLinks}>{topicLinks}</div>;
 }
 
@@ -89,7 +88,7 @@ type StageRowProps = PartProps & { readonly isLive: boolean };
 
 /** The part's stage number beside whether it is open yet. */
 function StageRow({ part: { order }, isLive }: StageRowProps) {
-  const stageLine = `${stagePrefix} ${String(order).padStart(2, "0")}`;
+  const stageLine = `${stagePrefix} ${padStart(String(order), 2, "0")}`;
   return (
     <div className={CLASS_NAMES.topRow}>
       <span className={exploreStyles.stage()}>{stageLine}</span>
@@ -118,19 +117,32 @@ function PartFooter({ part }: PartProps) {
   );
 }
 
+type CardFrameProps = PartProps & { readonly isLive: boolean };
+
+/** The card's body: everything above the footer. */
+const CardCopy = ({ part, isLive }: CardFrameProps) => (
+  <div className={CLASS_NAMES.copy}>
+    <PartCover part={part} />
+    <StageRow part={part} isLive={isLive} />
+    <PartTitle part={part} />
+    <p className={text()}>{part.description}</p>
+    <FirstChapterLinks part={part} />
+  </div>
+);
+
+type CardShellProps = React.PropsWithChildren<Pick<CardFrameProps, "isLive">>;
+
+const CardShell = ({ isLive, children }: CardShellProps) => (
+  <div className={exploreStyles.card({ live: isLive })}>{children}</div>
+);
+
 /** One part of the book: cover, stage, status, title, realm, description and a way in when it is open. */
 export function PartOverviewCard({ part }: PartProps) {
   const isLive = part.status === "live";
   return (
-    <div className={exploreStyles.card({ live: isLive })}>
-      <div className={CLASS_NAMES.copy}>
-        <PartCover part={part} />
-        <StageRow part={part} isLive={isLive} />
-        <PartTitle part={part} />
-        <p className={text()}>{part.description}</p>
-        <FirstChapterLinks part={part} />
-      </div>
+    <CardShell isLive={isLive}>
+      <CardCopy part={part} isLive={isLive} />
       <PartFooter part={part} />
-    </div>
+    </CardShell>
   );
 }

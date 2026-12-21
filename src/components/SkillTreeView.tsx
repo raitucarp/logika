@@ -47,8 +47,8 @@ async function downloadBackup() {
   const backupUrl = URL.createObjectURL(backupBlob);
   const todayIsometric = getTodayIsometric();
   const downloadLink = document.createElement("a");
-  downloadLink.href = backupUrl;
-  downloadLink.download = `${BACKUP_FILE_PREFIX}${todayIsometric}.json`;
+  downloadLink.setAttribute("href", backupUrl);
+  downloadLink.setAttribute("download", `${BACKUP_FILE_PREFIX}${todayIsometric}.json`);
   downloadLink.click();
   URL.revokeObjectURL(backupUrl);
 }
@@ -107,6 +107,16 @@ function BackupPanel() {
   );
 }
 
+type WrapperProps = React.PropsWithChildren;
+
+const ProfileStack = ({ children }: WrapperProps) => <div className={CLASS_NAMES.root}>{children}</div>;
+
+const TreeBox = () => (
+  <div className={CLASS_NAMES.tree}>
+    <CurriculumTree />
+  </div>
+);
+
 /**
  * The profile page: rank, the skill tree, the badges, and the backup of it all. A visitor who does not allow
  * progress to be kept sees that choice here instead.
@@ -118,14 +128,12 @@ export function SkillTreeView() {
   const ownedSkills = ownedCountOf(everySkillOf(chapters ?? NO_CHAPTERS), ownership);
   if (isProgressOff) return <ConsentChoice />;
   return (
-    <div className={CLASS_NAMES.root}>
+    <ProfileStack>
       <RankBanner gamification={gamification} ownedSkills={ownedSkills} />
       <ActivityHeatmap />
-      <div className={CLASS_NAMES.tree}>
-        <CurriculumTree />
-      </div>
+      <TreeBox />
       <BadgesGallery unlockedBadges={gamification.unlockedBadges} />
       <BackupPanel />
-    </div>
+    </ProfileStack>
   );
 }

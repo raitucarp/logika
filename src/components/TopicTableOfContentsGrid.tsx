@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useAtomValue } from "jotai";
-import { compact } from "lodash-es";
+import { compact, map, includes, startsWith, filter } from "lodash-es";
 import { PiArrowRightBold } from "react-icons/pi";
 import { FORMAT_SEQUENCE, PATHWAY_GROUPS, getSectionUrl, type SectionNode } from "@/data/catalog";
 import { gamificationAtom } from "@/store/atoms";
@@ -18,7 +18,7 @@ import type { FormatDefinition, FormatSlug } from "@/data/catalog/types";
 const { progressLabel, progressMiddle, progressSuffix, startCta: startLabel } = pagesCopy.topic;
 
 const pairSlugWithFormat = (format: FormatDefinition): [FormatSlug, FormatDefinition] => [format.slug, format];
-const FORMATS_BY_SLUG = new Map(FORMAT_SEQUENCE.map(pairSlugWithFormat));
+const FORMATS_BY_SLUG = new Map(map(FORMAT_SEQUENCE, pairSlugWithFormat));
 
 const CLASS_NAMES = {
   groups: "space-y-12",
@@ -43,13 +43,13 @@ const createGroupFormat = (slug: FormatSlug) => FORMATS_BY_SLUG.get(slug);
 function FormatGroup({ group, section, completedKeys, themedCards }: FormatGroupProps) {
   const { key, title, subtitle, slugs } = group;
   const groupSubtitle = themedCards?.groups[key] ?? subtitle;
-  const groupFormats = compact(slugs.map(createGroupFormat));
+  const groupFormats = compact(map(slugs, createGroupFormat));
   const renderFormat = (format: FormatDefinition): React.JSX.Element => {
-    const isDone = completedKeys.includes(`${section.id}:${format.slug}`);
+    const isDone = includes(completedKeys, `${section.id}:${format.slug}`);
     const ownCard = themedCards?.cards[format.slug];
     return <FormatCard key={format.slug} section={section} format={format} isDone={isDone} ownCard={ownCard} />;
   };
-  const formatCards = groupFormats.map(renderFormat);
+  const formatCards = map(groupFormats, renderFormat);
   return (
     <section className={CLASS_NAMES.group}>
       <div>
@@ -69,8 +69,8 @@ interface TopicProgressProps {
 /** How many of the topic's formats are done, beside the way to start. */
 function TopicProgress({ section, completedKeys }: TopicProgressProps) {
   const sectionKeyPrefix = `${section.id}:`;
-  const isKeyOfSection = (completionKey: string) => completionKey.startsWith(sectionKeyPrefix);
-  const doneCount = completedKeys.filter(isKeyOfSection).length;
+  const isKeyOfSection = (completionKey: string) => startsWith(completionKey, sectionKeyPrefix);
+  const doneCount = filter(completedKeys, isKeyOfSection).length;
   const progressCount = `${doneCount} ${progressMiddle} ${FORMAT_SEQUENCE.length} ${progressSuffix}`;
   const landingUrl = getSectionUrl(section, "landing");
   return (
@@ -89,6 +89,10 @@ interface TopicTableOfContentsGridProps {
   readonly section: SectionNode;
 }
 
+type GroupStackProps = React.PropsWithChildren;
+
+const GroupStack = ({ children }: GroupStackProps) => <div className={CLASS_NAMES.groups}>{children}</div>;
+
 export function TopicTableOfContentsGrid({ section }: TopicTableOfContentsGridProps) {
   const { completedKeys } = useAtomValue(gamificationAtom);
   const themedCards = topicCardsFor(section.slug);
@@ -101,12 +105,12 @@ export function TopicTableOfContentsGrid({ section }: TopicTableOfContentsGridPr
       themedCards={themedCards}
     />
   );
-  const formatGroups = PATHWAY_GROUPS.map(renderGroup);
+  const formatGroups = map(PATHWAY_GROUPS, renderGroup);
 
   return (
-    <div className={CLASS_NAMES.groups}>
+    <GroupStack>
       <TopicProgress section={section} completedKeys={completedKeys} />
       {formatGroups}
-    </div>
+    </GroupStack>
   );
 }

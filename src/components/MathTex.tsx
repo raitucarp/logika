@@ -41,13 +41,26 @@ function useKatexMarkup(tex: string, isDisplay: boolean) {
   }, [tex, isDisplay]);
 }
 
+interface KatexBoxProps {
+  readonly className: string;
+  readonly markup: { readonly __html: string };
+}
+
+const BlockMath = ({ className, markup }: KatexBoxProps) => (
+  <div className={className} dangerouslySetInnerHTML={markup} />
+);
+
+const InlineMath = ({ className, markup }: KatexBoxProps) => (
+  <span className={className} dangerouslySetInnerHTML={markup} />
+);
+
 export function MathTex({ tex, display: isDisplay = false, tone = "syntax", className = "" }: MathTexProps) {
   const katexMarkup = useKatexMarkup(tex, isDisplay);
   const innerMarkup = { __html: katexMarkup };
   if (isDisplay) {
     const blockClassName = mathTex({ tone, display: true, className });
-    return <div className={blockClassName} dangerouslySetInnerHTML={innerMarkup} />;
+    return <BlockMath className={blockClassName} markup={innerMarkup} />;
   }
   const inlineClassName = mathTex({ tone, className });
-  return <span className={inlineClassName} dangerouslySetInnerHTML={innerMarkup} />;
+  return <InlineMath className={inlineClassName} markup={innerMarkup} />;
 }

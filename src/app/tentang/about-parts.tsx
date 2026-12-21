@@ -1,6 +1,7 @@
 import React from "react";
 import { PiBookOpenTextDuotone } from "react-icons/pi";
-import { GiCompass, GiSparkles } from "react-icons/gi";
+import { GiSparkles } from "react-icons/gi";
+import { routeLookOf } from "@/components/navigation/route-looks";
 import { ICON_SIZES, NEW_TAB_LINK } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { surface, text } from "@/components/ui/recipes";
@@ -13,6 +14,9 @@ import { about as aboutStyles } from "./page.styles";
 const { hero, creator, sourceCredit } = aboutCopy;
 const { name: brandName } = navigationCopy.brand;
 const SITE_HOST = new URL(site.baseUrl).host;
+/** The same icons the header gives these pages. */
+const { icon: MapIcon } = routeLookOf(SITE_ROUTES.map);
+const { icon: ProfileIcon } = routeLookOf(SITE_ROUTES.profile);
 const CLASS_NAMES = {
   hero: surface({ padding: "xl", className: aboutStyles.hero() }),
   heroCopy: "space-y-4 lg:col-span-7",
@@ -43,18 +47,26 @@ const HeroPicture = () => (
   </div>
 );
 
+const HeroCopy = () => (
+  <div className={CLASS_NAMES.heroCopy}>
+    <span className={aboutStyles.badge()}>
+      <GiSparkles className={ICON_SIZES.sm} /> {hero.badge}
+    </span>
+    <h1 className={aboutStyles.title()}>{hero.heading}</h1>
+    <HeroLead />
+  </div>
+);
+
+type WrapperProps = React.PropsWithChildren;
+
+const HeroHeader = ({ children }: WrapperProps) => <header className={CLASS_NAMES.hero}>{children}</header>;
+
 /** The page's opening: a badge, the question it answers and a picture. */
 export const AboutHero = () => (
-  <header className={CLASS_NAMES.hero}>
-    <div className={CLASS_NAMES.heroCopy}>
-      <span className={aboutStyles.badge()}>
-        <GiSparkles className={ICON_SIZES.sm} /> {hero.badge}
-      </span>
-      <h1 className={aboutStyles.title()}>{hero.heading}</h1>
-      <HeroLead />
-    </div>
+  <HeroHeader>
+    <HeroCopy />
     <HeroPicture />
-  </header>
+  </HeroHeader>
 );
 
 interface ExternalLinkProps {
@@ -81,24 +93,30 @@ const CreditText = () => (
 const CreditLinks = () => (
   <div className={aboutStyles.ctas()}>
     <AppLink href={SITE_ROUTES.map} className={CLASS_NAMES.mapLink}>
-      <GiCompass className={ICON_SIZES.md} /> {sourceCredit.ctaMap}
+      <MapIcon className={ICON_SIZES.md} /> {sourceCredit.ctaMap}
     </AppLink>
     <AppLink href={SITE_ROUTES.profile} className={CLASS_NAMES.profileLink}>
-      {sourceCredit.ctaProfile}
+      <ProfileIcon className={ICON_SIZES.md} /> {sourceCredit.ctaProfile}
     </AppLink>
   </div>
 );
 
+const CreditCopy = () => (
+  <div className={CLASS_NAMES.creditCopy}>
+    <div className={aboutStyles.creditBadge()}>
+      <PiBookOpenTextDuotone className={ICON_SIZES.md} /> {sourceCredit.badge}
+    </div>
+    <h3 className={CLASS_NAMES.creditHeading}>{sourceCredit.heading}</h3>
+    <CreditText />
+  </div>
+);
+
+const CreditSection = ({ children }: WrapperProps) => <section className={CLASS_NAMES.credit}>{children}</section>;
+
 /** Thanks to the Open Logic Project, with two ways on into the site. */
 export const SourceCredit = () => (
-  <section className={CLASS_NAMES.credit}>
-    <div className={CLASS_NAMES.creditCopy}>
-      <div className={aboutStyles.creditBadge()}>
-        <PiBookOpenTextDuotone className={ICON_SIZES.md} /> {sourceCredit.badge}
-      </div>
-      <h3 className={CLASS_NAMES.creditHeading}>{sourceCredit.heading}</h3>
-      <CreditText />
-    </div>
+  <CreditSection>
+    <CreditCopy />
     <CreditLinks />
-  </section>
+  </CreditSection>
 );

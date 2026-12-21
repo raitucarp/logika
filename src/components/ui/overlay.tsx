@@ -3,7 +3,7 @@
 import React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
-import { X } from "lucide-react";
+import { PiXBold } from "react-icons/pi";
 import { isEmpty } from "lodash-es";
 import { cva } from "class-variance-authority";
 import { joinClassNames } from "@/lib/class-names";
@@ -82,7 +82,7 @@ const SheetHeader = ({ title, description, closeAriaLabel }: SheetHeaderProps) =
       <SheetDescription description={description} />
     </div>
     <DialogPrimitive.Close aria-label={closeAriaLabel} className={sheet.close()}>
-      <X className={ICON_SIZES.lg} />
+      <PiXBold className={ICON_SIZES.lg} />
     </DialogPrimitive.Close>
   </div>
 );

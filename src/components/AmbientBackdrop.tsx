@@ -91,16 +91,25 @@ function PointerSpotlight() {
   return <motion.div className={ambientBackdropStyles.spotlight()} style={spotlightStyle} />;
 }
 
+type BackdropLayerProps = React.PropsWithChildren;
+
+/** The fixed layer behind every page that holds the grid, the orbs and the pointer's glow. */
+const BackdropLayer = ({ children }: BackdropLayerProps) => (
+  <div aria-hidden={IS_HIDDEN_FROM_READERS} className={ambientBackdropStyles.layer()}>
+    <div className={ambientBackdropStyles.grid()} />
+    {children}
+  </div>
+);
+
 export function AmbientBackdrop() {
   const { scrollYProgress } = useScroll();
   return (
     <>
       <ScrollProgress scrollYProgress={scrollYProgress} />
-      <div aria-hidden={IS_HIDDEN_FROM_READERS} className={ambientBackdropStyles.layer()}>
-        <div className={ambientBackdropStyles.grid()} />
+      <BackdropLayer>
         <GradientOrbs scrollYProgress={scrollYProgress} />
         <PointerSpotlight />
-      </div>
+      </BackdropLayer>
     </>
   );
 }

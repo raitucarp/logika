@@ -3,7 +3,7 @@
 import React from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
-import { ChevronDown } from "lucide-react";
+import { PiCaretDownBold } from "react-icons/pi";
 import { cva } from "class-variance-authority";
 import { joinClassNames } from "@/lib/class-names";
 
@@ -45,7 +45,7 @@ export function AlmanacAccordionTrigger({ className, children, ...triggerProps }
     <AccordionPrimitive.Header className={accordion.header()}>
       <AccordionPrimitive.Trigger className={triggerClassName} {...triggerProps}>
         <span>{children}</span>
-        <ChevronDown className={chevronClassName} />
+        <PiCaretDownBold className={chevronClassName} />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );

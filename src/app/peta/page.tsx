@@ -6,6 +6,7 @@ import pagesCopy from "@/data/copy/pages.json";
 import { SITE_ROUTES } from "@/data/routes";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import seoCopy from "@/data/copy/seo.json";
+import { PageMain } from "@/components/ui/PageMain";
 
 const { metadataTitle, metadataDescription } = pagesCopy.peta;
 const { mapImage } = seoCopy.og;
@@ -22,9 +23,9 @@ export const metadata: Metadata = buildPageMetadata({
 export default function WorldMapPage() {
   return (
     <PageFrame>
-      <main className={MAIN_CLASS_NAME}>
+      <PageMain className={MAIN_CLASS_NAME}>
         <PetaExperience />
-      </main>
+      </PageMain>
     </PageFrame>
   );
 }

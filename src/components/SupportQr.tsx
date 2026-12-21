@@ -10,19 +10,31 @@ interface SupportQrProps {
   readonly size?: "sm" | "lg";
 }
 
+const QrImage = () => (
+  <img
+    src={qrImage}
+    alt={qrAlt}
+    width={QR_SIZE_PIXELS}
+    height={QR_SIZE_PIXELS}
+    loading={LAZY_LOADING}
+    className={supportQrStyles.image()}
+  />
+);
+
+type QrLinkProps = React.PropsWithChildren<{ readonly className: string }>;
+
+const QrLink = ({ className, children }: QrLinkProps) => (
+  <a href={supportUrl} {...NEW_TAB_LINK} className={className}>
+    {children}
+  </a>
+);
+
 /** The Saweria QR code as a static image, linking to the same page for those who cannot scan it. */
 export function SupportQr({ size = "sm" }: SupportQrProps) {
   const frameClassName = supportQrStyles.frame({ size });
   return (
-    <a href={supportUrl} {...NEW_TAB_LINK} className={frameClassName}>
-      <img
-        src={qrImage}
-        alt={qrAlt}
-        width={QR_SIZE_PIXELS}
-        height={QR_SIZE_PIXELS}
-        loading={LAZY_LOADING}
-        className={supportQrStyles.image()}
-      />
-    </a>
+    <QrLink className={frameClassName}>
+      <QrImage />
+    </QrLink>
   );
 }

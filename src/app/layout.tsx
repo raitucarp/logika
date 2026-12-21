@@ -16,6 +16,7 @@ import { AnalyticsTag } from "@/components/analytics/AnalyticsTag";
 import { JsonLinkedData } from "@/components/seo/JsonLinkedData";
 import { EARLY_SCRIPT } from "@/lib/analytics/early-scripts";
 import { WEBSITE_JSON_LINKED_DATA } from "@/lib/seo/json-linked-data";
+import { join } from "lodash-es";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
@@ -38,15 +39,18 @@ const SAVED_THEME_SCRIPT = {
   __html: `(function(){try{var raw=localStorage.getItem('logika-theme-settings-v1');if(!raw)return;var t=JSON.parse(raw);var r=document.documentElement;if(t.mode){r.setAttribute('data-mode',t.mode);if(t.mode==='dark')r.classList.add('dark');}if(t.palette)r.setAttribute('data-palette',t.palette);if(t.font)r.setAttribute('data-font',t.font);}catch(e){}})();`,
 };
 
-const FONT_CLASS_NAMES = [
-  fraunces.variable,
-  jakarta.variable,
-  newsreader.variable,
-  syne.variable,
-  bricolage.variable,
-  cormorant.variable,
-  jetbrains.variable,
-].join(" ");
+const FONT_CLASS_NAMES = join(
+  [
+    fraunces.variable,
+    jakarta.variable,
+    newsreader.variable,
+    syne.variable,
+    bricolage.variable,
+    cormorant.variable,
+    jetbrains.variable,
+  ],
+  " "
+);
 
 const DOCUMENT_LANGUAGE = "id";
 /** The theme script sets attributes on <html> before React starts, so React must accept the difference. */
@@ -58,22 +62,37 @@ interface RootLayoutProps {
   children: React.ReactNode;
 }
 
+/** The two scripts that must run before the page paints: the saved theme, then the early setup. */
+const EarlyScripts = () => (
+  <head>
+    <script dangerouslySetInnerHTML={SAVED_THEME_SCRIPT} />
+    <script dangerouslySetInnerHTML={EARLY_SCRIPT} />
+  </head>
+);
+
+const PageContent = ({ children }: RootLayoutProps) => <div className={CONTENT_CLASS_NAME}>{children}</div>;
+
+const DocumentBody = ({ children }: RootLayoutProps) => <body className={BODY_CLASS_NAME}>{children}</body>;
+
+const HtmlDocument = ({ children }: RootLayoutProps) => (
+  <html lang={DOCUMENT_LANGUAGE} className={FONT_CLASS_NAMES} suppressHydrationWarning={ACCEPTS_EARLY_THEME}>
+    {children}
+  </html>
+);
+
 export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
   return (
-    <html lang={DOCUMENT_LANGUAGE} className={FONT_CLASS_NAMES} suppressHydrationWarning={ACCEPTS_EARLY_THEME}>
-      <head>
-        <script dangerouslySetInnerHTML={SAVED_THEME_SCRIPT} />
-        <script dangerouslySetInnerHTML={EARLY_SCRIPT} />
-      </head>
-      <body className={BODY_CLASS_NAME}>
+    <HtmlDocument>
+      <EarlyScripts />
+      <DocumentBody>
         <JsonLinkedData data={WEBSITE_JSON_LINKED_DATA} />
         <Providers>
           <AmbientBackdrop />
-          <div className={CONTENT_CLASS_NAME}>{children}</div>
+          <PageContent>{children}</PageContent>
         </Providers>
         <ConsentCard />
         <AnalyticsTag />
-      </body>
-    </html>
+      </DocumentBody>
+    </HtmlDocument>
   );
 }

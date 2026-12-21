@@ -42,7 +42,7 @@ export function useThemeOnDocument(theme: ThemeSettings) {
     ) => root.setAttribute(attributeName, attributeValue);
     forEach(documentAttributes, setAttributeForUseThemeOnDocument);
     root.classList.toggle("dark", isDark);
-    root.style.fontSize = ROOT_FONT_SIZES[textScale];
+    root.style.setProperty("font-size", ROOT_FONT_SIZES[textScale]);
 
     try {
       localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(theme));
@@ -69,13 +69,14 @@ export function useLoadedGamification(setGamification: SetGamificationFunction) 
       return;
     }
     root.removeAttribute(PROGRESS_ATTRIBUTE);
-    const loading = { isCancelled: false };
+    /** Whether the page moved on before the progress arrived: a ref-like box the cleanup sets. */
+    const isCancelled = { current: false };
     const showProgress = (snapshot: GamificationSnapshot) => {
-      if (!loading.isCancelled) setGamification(snapshot);
+      if (!isCancelled.current) setGamification(snapshot);
     };
     loadGamificationSnapshot().then(showProgress);
     return () => {
-      loading.isCancelled = true;
+      isCancelled.current = true;
     };
   };
   useEffect(loadProgress, [isProgressOff, setGamification]);
@@ -84,7 +85,7 @@ export function useLoadedGamification(setGamification: SetGamificationFunction) 
 const ignoreFailedRegistration = () => {};
 const unregisterWorker = (registration: ServiceWorkerRegistration) => registration.unregister();
 const removeOldWorkers = (registrations: readonly ServiceWorkerRegistration[]) =>
-  registrations.forEach(unregisterWorker);
+  forEach(registrations, unregisterWorker);
 const registerServiceWorker = () => {
   const canUseWorkers = "serviceWorker" in navigator;
   if (!canUseWorkers) return;

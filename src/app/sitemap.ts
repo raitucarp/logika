@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { flatMap } from "lodash-es";
+import { flatMap, map, filter } from "lodash-es";
 import { FORMAT_SEQUENCE, getChapterUrl, getLiveSections, getSectionUrl, OPENLOGIC_PARTS } from "@/data/catalog";
 import siteCopy from "@/data/copy/site.json";
 import type { ChapterNode, FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
@@ -48,18 +48,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: number,
   ]) => entry(path, changeFrequency, priority);
 
-  const staticEntries = STATIC_PAGES.map(createStaticEntry);
-  const liveParts = OPENLOGIC_PARTS.filter(isLive);
+  const staticEntries = map(STATIC_PAGES, createStaticEntry);
+  const liveParts = filter(OPENLOGIC_PARTS, isLive);
   const createPartEntry = ({ slug }: PartNode) => entry(`/${slug}/`, "weekly", PART_PRIORITY);
-  const partEntries = liveParts.map(createPartEntry);
+  const partEntries = map(liveParts, createPartEntry);
   const isLiveChapter = ({ status }: ChapterNode) => status === "live";
   const createChapterEntry = (chapter: ChapterNode) => entry(`${getChapterUrl(chapter)}/`, "weekly", CHAPTER_PRIORITY);
-  const listChapterEntries = ({ chapters }: PartNode) => chapters.filter(isLiveChapter).map(createChapterEntry);
+  const listChapterEntries = ({ chapters }: PartNode) => map(filter(chapters, isLiveChapter), createChapterEntry);
   const chapterEntries = flatMap(liveParts, listChapterEntries);
   const createTopicEntry = (section: SectionNode) => {
     const createFormatEntry = ({ slug }: FormatDefinition) =>
       entry(`${getSectionUrl(section, slug)}/`, "monthly", FORMAT_PRIORITY);
-    return [entry(`${getSectionUrl(section)}/`, "weekly", TOPIC_PRIORITY), ...FORMAT_SEQUENCE.map(createFormatEntry)];
+    return [entry(`${getSectionUrl(section)}/`, "weekly", TOPIC_PRIORITY), ...map(FORMAT_SEQUENCE, createFormatEntry)];
   };
   const topicEntries = flatMap(getLiveSections(), createTopicEntry);
   return [...staticEntries, ...partEntries, ...chapterEntries, ...topicEntries];

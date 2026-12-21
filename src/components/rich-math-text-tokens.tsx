@@ -1,6 +1,7 @@
 import React from "react";
 import { richMath } from "./RichMathText.styles";
 import type { TokenTest, DrawScriptedForm, ScriptedForm, TokenTone } from "./rich-math-text-types";
+import { find, map } from "lodash-es";
 
 const otherToken = richMath.token;
 
@@ -47,7 +48,7 @@ const TOKEN_TONE_RULES: ReadonlyArray<readonly [(token: string) => boolean, Toke
 
 const toneOf = (token: string) => {
   const isOfToneToken = ([isOfTone]: readonly [TokenTest, TokenTone]) => isOfTone(token);
-  return TOKEN_TONE_RULES.find(isOfToneToken)?.[1];
+  return find(TOKEN_TONE_RULES, isOfToneToken)?.[1];
 };
 
 const bigOperatorWithIndex = (key: string, [, operator, index]: RegExpMatchArray) => (
@@ -90,11 +91,15 @@ const hasFormMatch = ([formMatch]: readonly [RegExpMatchArray | null, DrawScript
 
 function renderScriptedToken(token: string, key: string): React.ReactNode {
   const matchScriptedForm = ([formPattern, drawForm]: ScriptedForm) => [token.match(formPattern), drawForm] as const;
-  const scriptedForm = SCRIPTED_FORMS.map(matchScriptedForm).find(hasFormMatch);
+  const scriptedForm = find(map(SCRIPTED_FORMS, matchScriptedForm), hasFormMatch);
   if (!scriptedForm) return null;
   const [formMatch, drawForm] = scriptedForm;
   return formMatch ? drawForm(key, formMatch) : null;
 }
+
+type ToneSpanProps = React.PropsWithChildren<{ readonly className: string }>;
+
+const ToneSpan = ({ className, children }: ToneSpanProps) => <span className={className}>{children}</span>;
 
 export const highlightToken = (token: string, tokenIndex: number): React.ReactNode => {
   if (!token) return null;
@@ -103,8 +108,8 @@ export const highlightToken = (token: string, tokenIndex: number): React.ReactNo
   const tone = toneOf(token);
   const toneClassName = tone ? otherToken({ tone }) : otherToken({ tone: "plain", weight: "normal" });
   return (
-    <span key={tokenIndex} className={toneClassName}>
+    <ToneSpan key={tokenIndex} className={toneClassName}>
       {token}
-    </span>
+    </ToneSpan>
   );
 };

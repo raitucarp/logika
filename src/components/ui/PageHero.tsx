@@ -18,8 +18,17 @@ interface HeroLineProps {
   readonly line: string;
 }
 
+interface HeroEyebrowProps extends HeroLineProps {
+  /** A small mark before the words, such as the icon of the place the page belongs to. */
+  readonly icon?: ReactNode;
+}
+
 /** The small line above the title: stage, chapter or quest. */
-export const HeroEyebrow = ({ className, line }: HeroLineProps) => <span className={className}>{line}</span>;
+export const HeroEyebrow = ({ className, line, icon }: HeroEyebrowProps) => (
+  <span className={className}>
+    {icon} {line}
+  </span>
+);
 
 /** The page's one top-level heading. */
 export const HeroTitle = ({ className, line }: HeroLineProps) => <h1 className={className}>{line}</h1>;
