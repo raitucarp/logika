@@ -1,9 +1,10 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { fromPairs, map, sortBy } from "lodash-es";
 import { CURRICULUM_LANES, CURRICULUM_NODES, catalogPartOf } from "@/lib/curriculum/graph";
-import { classPicturePositionOf, classTitleOf, partClassOf } from "@/lib/skills/skill-classes";
+import { classPicturePositionOf, classTitleOf, partClassOf, partEmblemOf } from "@/lib/skills/skill-classes";
+import partClasses from "@/data/curriculum/part-classes.json";
 import skillClasses from "@/data/curriculum/skill-classes.json";
 
 const SKILLS_FOLDER = "src/data/curriculum/skills";
@@ -75,5 +76,13 @@ describe("gelar setiap bagian", () => {
     expect(classPicturePositionOf(chapters[9])).toBe("0% 12.5%");
     expect(classPicturePositionOf(chapters[chapters.length - 1])).toBe("100% 100%");
     expect(classPicturePositionOf("bukan.bab")).toBeNull();
+  });
+
+  it("gives every part an emblem picture that exists, named after its class title", () => {
+    const emblemFileOf = (partId: string) => join("public", partEmblemOf(partId) ?? "tidak-ada");
+    const isMissing = (partId: string) => !existsSync(emblemFileOf(partId));
+    expect(partEmblemOf("sfr")).toBe("/images/kelas/bagian-datu-kumpulan.webp");
+    expect(Object.keys(partClasses).filter(isMissing)).toEqual([]);
+    expect(partEmblemOf("bukan-bagian")).toBeNull();
   });
 });

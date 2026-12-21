@@ -29,3 +29,10 @@ export const classPicturePositionOf = (chapterId: string): string | null => {
   const row = Math.floor(index / CLASS_SPRITE_COLUMNS);
   return `${percentAlong(column, CLASS_SPRITE_COLUMNS)}% ${percentAlong(row, SPRITE_ROWS)}%`;
 };
+
+/** A part's emblem portrays its class title; the file is named after the title ("bagian-datu-kumpulan.webp"). */
+export const partEmblemOf = (partId: string): string | null => {
+  const partClass = CLASS_BY_PART[partId];
+  if (!partClass) return null;
+  return `/images/kelas/bagian-${partClass.toLowerCase().replace(/\s+/g, "-")}.webp`;
+};
