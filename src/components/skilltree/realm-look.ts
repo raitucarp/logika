@@ -4,6 +4,7 @@ import type { IconType } from "react-icons";
 import worldSpecification from "@/data/catalog/world.json";
 import { realmIcon } from "@/components/map/realm-icons";
 import { catalogPartOf } from "@/lib/curriculum/graph";
+import { BADGE_BY_ID } from "@/lib/gamification/badges";
 
 interface CreateIconEntryInput {
   id: string;
@@ -21,6 +22,5 @@ export const partIcon = (openLogicPart: string): IconType => {
   return realmIcon(iconName);
 };
 
-/** The realm's badge picture, which doubles as its emblem on the tree; named after the realm's catalogue slug. */
-export const partEmblem = (openLogicPart: string) =>
-  `/images/badges/wilayah-${catalogPartOf(openLogicPart)?.slug}.webp`;
+/** The realm's badge picture, which doubles as its emblem on the tree: one picture per realm, kept with the badge. */
+export const partEmblem = (openLogicPart: string) => BADGE_BY_ID[`wilayah-${openLogicPart}`]?.image ?? "";

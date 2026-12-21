@@ -25,7 +25,8 @@ const readImagePaths = (filePath: string) => {
   return map([...readFileSync(filePath, "utf8").matchAll(IMAGE_PATH)], readCapturedPath);
 };
 
-const isMissing = (publicPath: string) => !existsSync(path.join("public", publicPath));
+/** An empty path counts as missing: `public/` itself always exists. */
+const isMissing = (publicPath: string) => publicPath === "" || !existsSync(path.join("public", publicPath));
 const readBadgeImage = ({ image }: (typeof BADGE_DEFINITIONS)[number]) => image;
 const readPartEmblem = ({ part }: CurriculumNode) => partEmblem(part);
 
