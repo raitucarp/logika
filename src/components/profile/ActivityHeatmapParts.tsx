@@ -14,7 +14,7 @@ const TILE_CLASS_NAME = surface({ variant: "inset", radius: "2xl", padding: "xs"
 const LEGEND_LEVELS = [0, 1, 2, 3, 4] as const;
 const LIVE_REGION = "polite";
 const CHOICE_ROLE = "group";
-const LEGEND_SQUARE_LOOK = { selected: false } as const;
+const LEGEND_SQUARE_LOOK = { selected: false, inLegend: true } as const;
 const IS_HIDDEN_FROM_READERS = true;
 
 type LegendLevel = (typeof LEGEND_LEVELS)[number];

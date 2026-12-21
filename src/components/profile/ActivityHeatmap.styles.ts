@@ -18,27 +18,33 @@ export const activityHeatmap = {
   summaryLabel: cva("text-[11px] text-ink-muted"),
   /** Right-to-left only for the scroll box, so it opens at the newest week; the calendar inside reads left to right. */
   scroller: cva("mt-5 overflow-x-auto pb-2 [direction:rtl]"),
-  table: cva("border-separate border-spacing-[3px] text-[10px] text-ink-muted [direction:ltr] mr-auto"),
-  monthLabel: cva("h-4 whitespace-nowrap text-left font-normal"),
+  /** Fixed layout over the full width: every week column gets the same share, so the squares sit in an even grid. */
+  table: cva(
+    "w-full min-w-[760px] table-fixed border-separate border-spacing-[2px] text-[10px] text-ink-muted [direction:ltr] md:border-spacing-[3px]"
+  ),
+  weekdayColumn: cva("w-7"),
+  /** The month name floats over its column instead of widening it. */
+  monthLabel: cva("relative h-4 p-0 font-normal"),
+  monthText: cva("absolute bottom-0.5 left-0 whitespace-nowrap"),
   weekdayLabel: cva("pr-1 text-left font-normal", {
     variants: { shown: { true: "", false: "[&>span]:invisible" } },
   }),
   /** The table cell keeps table layout; the square inside it carries the shade. */
-  cellSlot: cva(
-    "size-3 rounded-[3px] p-0 text-center align-middle outline-none focus-visible:ring-2 focus-visible:ring-gold"
-  ),
-  /** Busier days get a darker and a larger square, so the shade is not the only cue. */
-  cell: cva("mx-auto block rounded-[2px]", {
+  cellSlot: cva("rounded-[3px] p-0 align-middle outline-none focus-visible:ring-2 focus-visible:ring-gold"),
+  /** Every square fills its cell, so the calendar reads as one tight block; the busiest days also get a rim. */
+  cell: cva("block rounded-[3px]", {
     variants: {
+      inLegend: { true: "size-3", false: "aspect-square w-full" },
       level: {
-        0: "size-1.5 bg-ink/15",
-        1: "size-2 bg-primary/35",
-        2: "size-2.5 bg-primary/55",
-        3: "size-3 bg-primary/75",
-        4: "size-3 bg-primary ring-1 ring-ink/40 ring-inset",
+        0: "bg-ink/12",
+        1: "bg-primary/30",
+        2: "bg-primary/50",
+        3: "bg-primary/75",
+        4: "bg-primary ring-1 ring-ink/40 ring-inset",
       },
       selected: { true: "outline-2 outline-offset-1 outline-gold", false: "" },
     },
+    defaultVariants: { inLegend: false },
   }),
   footer: cva("mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-soft"),
   detail: cva("min-h-5 font-semibold text-ink"),

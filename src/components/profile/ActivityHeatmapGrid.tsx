@@ -18,6 +18,9 @@ const ROW_SCOPE = "row";
 const FOCUSED = 0;
 const SKIPPED = -1;
 const CELL_SLOT_CLASS_NAME = styles.cellSlot();
+const MONTH_LABEL_CLASS_NAME = styles.monthLabel();
+const MONTH_TEXT_CLASS_NAME = styles.monthText();
+const WEEKDAY_COLUMN_CLASS_NAME = styles.weekdayColumn();
 /** The shades a day can take, as the style variants name them. */
 const LEVELS = [0, 1, 2, 3, 4] as const;
 
@@ -56,14 +59,14 @@ interface MonthRowProps {
 
 const MonthRow = ({ calendar }: MonthRowProps) => {
   const renderMonth = (label: string, index: number) => (
-    <th key={index} scope={COLUMN_SCOPE} className={styles.monthLabel()}>
-      {label}
+    <th key={index} scope={COLUMN_SCOPE} className={MONTH_LABEL_CLASS_NAME}>
+      <span className={MONTH_TEXT_CLASS_NAME}>{label}</span>
     </th>
   );
   const monthCells = map(monthLabelsOf(calendar), renderMonth);
   return (
     <tr>
-      <td />
+      <td className={WEEKDAY_COLUMN_CLASS_NAME} />
       {monthCells}
     </tr>
   );
