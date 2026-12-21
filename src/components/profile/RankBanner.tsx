@@ -1,5 +1,6 @@
 "use client";
 
+import { map } from "lodash-es";
 import React from "react";
 import { AlmanacProgress } from "@/components/ui/primitives";
 import { formatPointCount, getRankForXp, pointsBreakdown, readGameStarsBySlug } from "@/lib/gamification";
@@ -43,7 +44,7 @@ function PointsBreakdown({ gamification }: PointsBreakdownProps) {
       </span>
     );
   };
-  const breakdownItems = BREAKDOWN_KEYS.map(renderBreakdownItem);
+  const breakdownItems = map(BREAKDOWN_KEYS, renderBreakdownItem);
   return <p className={rankBannerStyles.breakdown()}>{breakdownItems}</p>;
 }
 
@@ -80,6 +81,15 @@ function NextRankProgress({ next: nextRank, progressPercent }: NextRankProgressP
   );
 }
 
+interface FrameProps {
+  readonly children: React.ReactNode;
+}
+
+const BannerFrame = ({ children }: FrameProps) => <div className={CLASS_NAMES.root}>{children}</div>;
+
+/** Rank, points and the way to the next rank. */
+const RankSummary = ({ children }: FrameProps) => <div className={CLASS_NAMES.summary}>{children}</div>;
+
 type RankBannerProps = PointsBreakdownProps & { readonly ownedSkills: OwnedCount };
 
 export function RankBanner({ gamification, ownedSkills }: RankBannerProps) {
@@ -87,14 +97,14 @@ export function RankBanner({ gamification, ownedSkills }: RankBannerProps) {
   const { current, next, progressPercent } = getRankForXp(totalXp);
 
   return (
-    <div className={CLASS_NAMES.root}>
-      <div className={CLASS_NAMES.summary}>
+    <BannerFrame>
+      <RankSummary>
         <CurrentRank current={current} />
         <TotalPoints totalXp={totalXp} />
         <PointsBreakdown gamification={gamification} />
         <NextRankProgress next={next} progressPercent={progressPercent} />
-      </div>
+      </RankSummary>
       <StatisticTiles streakDays={streakDays} streakFreezeAvailable={streakFreezeAvailable} ownedSkills={ownedSkills} />
-    </div>
+    </BannerFrame>
   );
 }

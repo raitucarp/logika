@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { countBy, sortBy } from "lodash-es";
+import { countBy, filter, find, fromPairs, map, sortBy } from "lodash-es";
 import { GiTrophyCup } from "react-icons/gi";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { chip, surface, text } from "@/components/ui/recipes";
@@ -14,7 +14,7 @@ import type { BadgeCategory, BadgeDefinition, Rarity, RarityId } from "@/lib/gam
 const { badges: copy } = skilltreeCopy;
 
 const createRarityRank = ({ id }: Rarity, rarityIndex: number): [RarityId, number] => [id, rarityIndex];
-const RARITY_RANK = Object.fromEntries(RARITIES.map(createRarityRank));
+const RARITY_RANK = fromPairs(map(RARITIES, createRarityRank));
 const TOTAL_PER_CATEGORY = countBy(BADGE_DEFINITIONS, "category");
 const STATE_RANK = { earned: 0, open: 1, waiting: 2 } as const;
 
@@ -39,7 +39,7 @@ function useBadgeFilters(unlockedBadges: readonly string[]) {
     (!category || badge.category === category) && (!isEarnedOnly || isEarned(badge));
   const stateRankOf = (badge: BadgeDefinitionItem) => STATE_RANK[badgeState(badge, isEarned(badge))];
   const rarityRankOf = ({ rarity }: BadgeDefinitionItem) => RARITY_RANK[rarity.id];
-  const shownBadges = sortBy(BADGE_DEFINITIONS.filter(isShown), [stateRankOf, rarityRankOf]);
+  const shownBadges = sortBy(filter(BADGE_DEFINITIONS, isShown), [stateRankOf, rarityRankOf]);
   const toggleEarnedOnly = () => setEarnedOnly(toggleEarnedOnlyForToggleEarnedOnly);
   return { category, setCategory, isEarnedOnly, toggleEarnedOnly, isEarned, shownBadges };
 }
@@ -51,7 +51,7 @@ interface CategoryLeadProps {
 /** The chosen category's description, when one is chosen. */
 function CategoryLead({ categoryId }: CategoryLeadProps) {
   const isChosenCategory = ({ id }: BadgeCategory) => id === categoryId;
-  const chosenCategory = BADGE_CATEGORIES.find(isChosenCategory);
+  const chosenCategory = find(BADGE_CATEGORIES, isChosenCategory);
   if (!chosenCategory) return null;
   return <p className={badgesGalleryStyles.categoryLead()}>{chosenCategory.description}</p>;
 }
@@ -92,7 +92,7 @@ function FilterTabs({ category, setCategory, isEarnedOnly, toggleEarnedOnly, ear
       </button>
     );
   };
-  const categoryTabs = BADGE_CATEGORIES.map(renderCategoryTab);
+  const categoryTabs = map(BADGE_CATEGORIES, renderCategoryTab);
   return (
     <div className={badgesGalleryStyles.tabs()}>
       <button type={BUTTON_TYPE} className={chip({ active: isShowingAll })} onClick={showAll}>
@@ -115,21 +115,29 @@ interface BadgesGalleryProps {
   readonly unlockedBadges: readonly string[];
 }
 
+interface FrameProps {
+  readonly children: React.ReactNode;
+}
+
+const GalleryFrame = ({ children }: FrameProps) => <div className={CLASS_NAMES.root}>{children}</div>;
+
+const BadgeGrid = ({ children }: FrameProps) => <div className={badgesGalleryStyles.grid()}>{children}</div>;
+
 /** Every badge across OpenLogic, by category: earned first, then reachable now, then waiting for content. */
 export function BadgesGallery({ unlockedBadges }: BadgesGalleryProps) {
   const { isEarned, shownBadges, ...filters } = useBadgeFilters(unlockedBadges);
-  const earnedBadges = BADGE_DEFINITIONS.filter(isEarned);
+  const earnedBadges = filter(BADGE_DEFINITIONS, isEarned);
   const renderBadgeCard = (badge: BadgeDefinition) => (
     <BadgeCard key={badge.id} badge={badge} earned={isEarned(badge)} />
   );
-  const badgeCards = shownBadges.map(renderBadgeCard);
+  const badgeCards = map(shownBadges, renderBadgeCard);
 
   return (
-    <div className={CLASS_NAMES.root}>
+    <GalleryFrame>
       <GalleryHeader earnedCount={earnedBadges.length} />
       <FilterTabs {...filters} earnedBadges={earnedBadges} />
       <CategoryLead categoryId={filters.category} />
-      <div className={badgesGalleryStyles.grid()}>{badgeCards}</div>
-    </div>
+      <BadgeGrid>{badgeCards}</BadgeGrid>
+    </GalleryFrame>
   );
 }

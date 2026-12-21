@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/PageFrame";
+import { PageMain } from "@/components/ui/PageMain";
 import { SkillTreeView } from "@/components/SkillTreeView";
 import { container, eyebrow } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
@@ -32,10 +33,10 @@ const ProfileHeading = () => (
 export default function ProfilePage() {
   return (
     <PageFrame>
-      <main className={CLASS_NAMES.main}>
+      <PageMain className={CLASS_NAMES.main}>
         <ProfileHeading />
         <SkillTreeView />
-      </main>
+      </PageMain>
     </PageFrame>
   );
 }

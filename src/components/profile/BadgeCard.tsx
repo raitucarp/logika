@@ -8,7 +8,7 @@ import { heading, text } from "@/components/ui/recipes";
 import type { BadgeDefinition } from "@/lib/gamification";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { badgesGallery as badgesGalleryStyles } from "./BadgesGallery.styles";
-import { constant } from "lodash-es";
+import { constant, endsWith } from "lodash-es";
 
 const { badges: copy } = skilltreeCopy;
 
@@ -60,9 +60,9 @@ function BadgeMedia({ badge, isEarned, isVeiled }: BadgeViewProps) {
   const imageClassName = badgesGalleryStyles.image({ state, hidden: isVeiled });
   // A badge whose own picture is not drawn yet borrows its category's picture.
   const handleMissingImage = ({ currentTarget }: React.SyntheticEvent<HTMLImageElement>) => {
-    const isShowingFallback = currentTarget.src.endsWith(fallbackImage);
+    const isShowingFallback = endsWith(currentTarget.src, fallbackImage);
     if (isShowingFallback) return;
-    currentTarget.src = fallbackImage;
+    currentTarget.setAttribute("src", fallbackImage);
   };
   return (
     <div className={badgesGalleryStyles.media()}>
@@ -94,15 +94,24 @@ interface BadgeCardProps {
   readonly earned: boolean;
 }
 
+interface CardFrameProps {
+  readonly className: string;
+  readonly children: React.ReactNode;
+}
+
+/** The card's paper, tinted by the badge's state. */
+const CardFrame = ({ className, children }: CardFrameProps) => <div className={className}>{children}</div>;
+
 /** One badge: picture, rarity, whether it is earned, reachable now, or waiting for its content. */
 export function BadgeCard({ badge, earned: isEarned }: BadgeCardProps) {
   const state = badgeState(badge, isEarned);
   const isVeiled = badge.hidden && !isEarned;
   const viewProps = { badge, isEarned, isVeiled };
+  const cardClassName = badgesGalleryStyles.card({ state });
   return (
-    <div className={badgesGalleryStyles.card({ state })}>
+    <CardFrame className={cardClassName}>
       <BadgeMedia {...viewProps} />
       <BadgeBody {...viewProps} />
-    </div>
+    </CardFrame>
   );
 }

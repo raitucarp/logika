@@ -16,6 +16,8 @@ const STRICT_PLACES = [
   "src/components/header",
   "src/components/navigation",
   "src/components/privacy",
+  "src/components/profile",
+  "src/app/profil",
   "src/lib/analytics",
   "src/lib/seo",
 ];

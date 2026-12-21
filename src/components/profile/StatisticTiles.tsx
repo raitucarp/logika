@@ -39,6 +39,12 @@ type StatisticTilesProps = Pick<GamificationSnapshot, "streakDays" | "streakFree
   readonly ownedSkills: OwnedCount;
 };
 
+interface TileRowProps {
+  readonly children: React.ReactNode;
+}
+
+const TileRow = ({ children }: TileRowProps) => <div className={CLASS_NAMES.tiles}>{children}</div>;
+
 /** The streak, the freezes left, and how many skills of the whole tree are proved. */
 export function StatisticTiles({ streakDays, streakFreezeAvailable, ownedSkills }: StatisticTilesProps) {
   const { owned, total } = ownedSkills;
@@ -51,10 +57,10 @@ export function StatisticTiles({ streakDays, streakFreezeAvailable, ownedSkills 
       ? `${skillsCopy.profileLabel} ${skillsCopy.profileOfTotal} ${formatPointCount(total)}`
       : skillsCopy.profileLabel;
   return (
-    <div className={CLASS_NAMES.tiles}>
+    <TileRow>
       <StatisticTile icon={streakIcon} value={streakDays} label={rankBanner.streakLabel} />
       <StatisticTile icon={freezeIcon} value={streakFreezeAvailable} label={rankBanner.freezeLabel} />
       <StatisticTile icon={skillsIcon} value={owned} label={skillsLabel} className={CLASS_NAMES.wideTile} />
-    </div>
+    </TileRow>
   );
 }
