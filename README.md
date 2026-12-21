@@ -59,6 +59,8 @@ Halaman [Ulang Ingat](https://logika.raitucarp.name/ulang-ingat/) adalah latihan
 - **Bintang dan bonus**: setiap bintang terbaik di permainan topik menambah poin, sesuai nilai bagiannya. Bab dan tahap yang sudah dipahami atau dikuasai memberi bonus. Total poin selalu dihitung ulang dari kemajuan, sehingga kemajuan lama ikut terhitung. Profil memperlihatkan asal poin, dan cadangan kemajuan kini menyertakan bintang permainan. Hari yang dituntaskan di Ulang Ingat ikut dihitung. Enam belas gelar, dari Pengembara Kata sampai Cakrawarti Logika di 109.000 poin. Pergantian hari untuk rangkaian hari mengikuti jam perangkat, bukan UTC, sehingga belajar sebelum dan sesudah pukul 07.00 WIB tetap terhitung satu hari.
 - **100 lencana dalam delapan kelompok**: wilayah, teorema tonggak, teknik lintas bab, ekspedisi, tokoh, kebiasaan belajar, bintang permainan (dari bintang pertama sampai rasi satu bab penuh, seperti Lintang Waluku dan Gubuk Penceng), dan tiga lencana rahasia. Lencana mencakup seluruh isi Open Logic, bukan hanya bab yang sudah terbit, dan dinilai ulang setiap kali halaman dibuka sehingga kemajuan lama tetap dihitung.
 - **Pohon Kemahiran**: setiap bab tampil sebagai medali pada pohon radial: gerbang di tengah, satu sektor per wilayah, dan cincin ke luar menurut kedalaman prasyarat. Jalur yang prasyaratnya terpenuhi menyala, pilihan antar-sistem bukti berkumpul di satu permata, dan di ponsel pohon tampil sebagai daftar.
+- **1.500 kemahiran nyata**: setiap bab menyimpan kemahiran yang bisa diraih, masing-masing dengan gelar unik ("Kamu kini Penakluk Pusaran Mustahil"), kalimat "Sekarang kamu bisa …", penjelasan, dan istilah buku ajarnya. Setiap bab punya gelar kelas dan satu puncak. Kemahiran tersusun sebagai graf tak berputar: cabang, pertemuan, pilihan "cukup salah satu", dan gerbang dari bab-bab prasyarat, sehingga urutannya tidak linear. Panel bab menampilkan peta kemahirannya, dan Profil menghitung kemahiran yang sudah dimiliki.
+- **Kemahiran dimiliki karena terbukti**: membaca format apa pun di topiknya membuat kemahiran "sedang dibangun". Kemahiran menjadi milikmu setelah ada bukti: tantangan lab di topiknya terpecahkan, satu babak permainannya meraih minimal 2 bintang, atau semua kartunya di Ulang Ingat sampai kotak 2. Kemahiran bernalar hanya dibuktikan lewat tantangan atau permainan, bukan hafalan. Kemahiran tanpa bukti semacam itu dimiliki begitu topiknya dipahami. Tidak ada yang dikunci: meraih kemahiran sebelum prasyaratnya dimiliki disebut jalan pintas.
 - **Graf kurikulum**: prasyarat 81 bab Open Logic dibaca dari rujukan silang `\olref` di naskah `.tex`, ditambah lapisan kurasi (nama Indonesia, bab opsional, empat sistem bukti sebagai "pilih satu", dan urutan baca buku ajar sebagai jalur ekspedisi). Isi tidak pernah dikunci; prasyarat hanya menjadi saran.
 
 ## Izin dan pencatatan aktivitas
@@ -142,11 +144,11 @@ src/
     catalog/        Daftar bagian, bab, bentuk materi, dan rute peta
     topics/         Isi setiap bagian materi (JSON + skema)
     games/          Babak dan teks setiap permainan
-    curriculum/     Graf prasyarat bab hasil skrip + lapisan kurasinya
+    curriculum/     Graf prasyarat bab hasil skrip + lapisan kurasinya; skills/ berisi kemahiran setiap bab
     gamification/   Lencana, gelar, dan metadatanya
     glossary/       Simbol dan istilah Kamus Simbol, satu berkas per bab
     copy/           Seluruh teks antarmuka
-  lib/              Utilitas, SEO, logika poin, jadwal Ulang Ingat, penguasaan kurikulum, dan analitik
+  lib/              Utilitas, SEO, logika poin, jadwal Ulang Ingat, penguasaan kurikulum, kepemilikan kemahiran, dan analitik
   store/            State global (Jotai)
 public/images/      Ilustrasi setiap bagian, ornamen setiap bab, lencana, dan gambar situs
 public/og/          Gambar pratinjau sosial per bagian
