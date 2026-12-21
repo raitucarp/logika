@@ -1,3 +1,4 @@
+import { endsWith } from "lodash-es";
 /**
  * Search titles and descriptions say what a page teaches, in plain words; how it is
  * presented (a story, a game) comes second. Pages without their own copy fall back to the catalog.
@@ -31,7 +32,7 @@ export const pageLinkOf = (name: string, path: string): PageLink => ({ name, pat
 export const HOME_CRUMB = pageLinkOf(navigationCopy.sectionPage.breadcrumbHome, HOME_PATH);
 
 /** Canonical paths always end with "/" because the export uses trailingSlash. */
-export const slashed = (path: string) => (path.endsWith(TRAILING_SLASH) ? path : `${path}${TRAILING_SLASH}`);
+export const slashed = (path: string) => (endsWith(path, TRAILING_SLASH) ? path : `${path}${TRAILING_SLASH}`);
 
 export const partPath = ({ slug }: PartNode) => `/${slug}/`;
 

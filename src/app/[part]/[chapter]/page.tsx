@@ -1,15 +1,16 @@
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { flatMap } from "lodash-es";
+import { filter, flatMap, map } from "lodash-es";
 import { PageFrame } from "@/components/PageFrame";
+import { PageMain } from "@/components/ui/PageMain";
 import { ChapterProgressPanel } from "@/components/chapter/ChapterProgressPanel";
 import { JsonLinkedData } from "@/components/seo/JsonLinkedData";
 import { container } from "@/components/ui/recipes";
 import { OPENLOGIC_PARTS, getChapterBySlugs } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { chapterSeo } from "@/lib/seo/chapter-seo";
-import { ChapterSections } from "../part-hub-parts";
+import { ChapterSections } from "../chapter-panel-parts";
 import { ChapterCrumbs, ChapterHero } from "./chapter-page-parts";
 import type { ChapterNode, PartNode } from "@/data/catalog/types";
 
@@ -30,11 +31,11 @@ const isLiveChapter = ({ status }: ChapterNode) => status === "live";
 /** Only published chapters of published parts get a page. */
 const listChapterParameters = ({ slug: part, chapters }: PartNode) => {
   const createChapterParameters = ({ slug: chapter }: ChapterNode) => ({ part, chapter });
-  return chapters.filter(isLiveChapter).map(createChapterParameters);
+  return map(filter(chapters, isLiveChapter), createChapterParameters);
 };
 
 export function generateStaticParams() {
-  return flatMap(OPENLOGIC_PARTS.filter(isLivePart), listChapterParameters);
+  return flatMap(filter(OPENLOGIC_PARTS, isLivePart), listChapterParameters);
 }
 
 export async function generateMetadata({ params }: ChapterRouteProps): Promise<Metadata> {
@@ -42,6 +43,18 @@ export async function generateMetadata({ params }: ChapterRouteProps): Promise<M
   const found = getChapterBySlugs(partSlug, chapterSlug);
   return found ? chapterSeo(found).metadata : {};
 }
+
+interface ChapterTopicsProps {
+  readonly children: React.ReactNode;
+}
+
+/** The chapter's topics, under their heading. */
+const ChapterTopics = ({ children }: ChapterTopicsProps) => (
+  <section className={CLASS_NAMES.topics}>
+    <h2 className={CLASS_NAMES.topicsHeading}>{topicsHeading}</h2>
+    {children}
+  </section>
+);
 
 export default async function ChapterPage({ params }: ChapterRouteProps) {
   const { part: partSlug, chapter: chapterSlug } = await params;
@@ -55,15 +68,14 @@ export default async function ChapterPage({ params }: ChapterRouteProps) {
   return (
     <PageFrame>
       <JsonLinkedData data={jsonLinkedData} />
-      <main className={CLASS_NAMES.main}>
+      <PageMain className={CLASS_NAMES.main}>
         <ChapterCrumbs part={part} chapter={chapter} />
         <ChapterHero part={part} chapter={chapter} chapterNumber={chapterNumber} />
         <ChapterProgressPanel chapter={chapter} />
-        <section className={CLASS_NAMES.topics}>
-          <h2 className={CLASS_NAMES.topicsHeading}>{topicsHeading}</h2>
+        <ChapterTopics>
           <ChapterSections chapter={chapter} fallbackImage={fallbackImage} />
-        </section>
-      </main>
+        </ChapterTopics>
+      </PageMain>
     </PageFrame>
   );
 }

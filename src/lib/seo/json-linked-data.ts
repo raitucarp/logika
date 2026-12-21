@@ -1,5 +1,5 @@
 /** schema.org structured data. Fields left undefined drop out when JsonLd serialises them. */
-import { isEmpty } from "lodash-es";
+import { isEmpty, map } from "lodash-es";
 import siteCopy from "@/data/copy/site.json";
 import seoCopy from "@/data/copy/seo.json";
 import navigationCopy from "@/data/copy/navigation.json";
@@ -54,7 +54,7 @@ const listItemOf = (crumb: Crumb, index: number) => {
 
 /** schema.org BreadcrumbList — Google's breadcrumb rich result (all languages). */
 export function breadcrumbJsonLinkedData(crumbs: readonly Crumb[]) {
-  const itemListElement = crumbs.map(listItemOf);
+  const itemListElement = map(crumbs, listItemOf);
   return { "@context": SCHEMA_CONTEXT, "@type": "BreadcrumbList", itemListElement };
 }
 
@@ -83,7 +83,7 @@ export function learningResourceJsonLinkedData(learningResourceInput: LearningRe
   const learningResourceType = resourceType || undefined;
   const teaches = isEmpty(taughtConcepts) ? undefined : taughtConcepts;
   const isPartOf = parentPage ? linkedResourceOf(parentPage) : undefined;
-  const hasPart = isEmpty(childPages) ? undefined : childPages?.map(linkedResourceOf);
+  const hasPart = isEmpty(childPages) ? undefined : map(childPages, linkedResourceOf);
   const isBasedOn = sourceUrl ? basedOnOf(sourceUrl) : undefined;
   return {
     "@context": SCHEMA_CONTEXT,
@@ -120,7 +120,7 @@ const questionOf = ({ question, answer }: FaqItem) => {
  */
 export function faqJsonLinkedData(faqItems: readonly FaqItem[]) {
   const inLanguage = PAGE_LANGUAGE;
-  const mainEntity = faqItems.map(questionOf);
+  const mainEntity = map(faqItems, questionOf);
   return { "@context": SCHEMA_CONTEXT, "@type": "FAQPage", inLanguage, mainEntity };
 }
 

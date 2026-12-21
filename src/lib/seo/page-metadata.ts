@@ -1,3 +1,4 @@
+import { replace } from "lodash-es";
 import type { Metadata } from "next";
 import siteCopy from "@/data/copy/site.json";
 import seoCopy from "@/data/copy/seo.json";
@@ -38,7 +39,7 @@ const MARKDOWN_MIME_TYPE = "text/markdown";
 /** Open Graph and Twitter cards share one title, description and image. */
 const socialCardsOf = (socialCardInput: SocialCardInput) => {
   const { headline, absoluteTitle, description, path, image, type } = socialCardInput;
-  const title = absoluteTitle ? headline : titleTemplate.replace(TITLE_PLACEHOLDER, headline);
+  const title = absoluteTitle ? headline : replace(titleTemplate, TITLE_PLACEHOLDER, headline);
   const url = path;
   const images = [image];
   const card = TWITTER_CARD;

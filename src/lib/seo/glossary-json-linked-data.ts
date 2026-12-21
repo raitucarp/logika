@@ -1,3 +1,4 @@
+import { flatMap, map } from "lodash-es";
 import { plainMeaning, type GlossaryCardData, type GlossaryGroup } from "@/components/glossary/glossaryData";
 import { absoluteUrl } from "./urls";
 
@@ -19,8 +20,8 @@ export function glossaryJsonLinkedData({ name, description, path }: GlossaryPage
     const termDescription = plainMeaning(entry);
     return { "@type": "DefinedTerm", name: termName, alternateName, description: termDescription, url: termUrl };
   };
-  const defineGroupTerms = ({ cards }: GlossaryGroup) => cards.map(definedTermOf);
-  const hasDefinedTerm = groups.flatMap(defineGroupTerms);
+  const defineGroupTerms = ({ cards }: GlossaryGroup) => map(cards, definedTermOf);
+  const hasDefinedTerm = flatMap(groups, defineGroupTerms);
   const inLanguage = PAGE_LANGUAGE;
   return { "@context": SCHEMA_CONTEXT, "@type": "DefinedTermSet", name, description, url, inLanguage, hasDefinedTerm };
 }

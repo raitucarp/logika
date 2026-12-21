@@ -1,13 +1,13 @@
 "use client";
 
-import React from "react";
-import { match } from "ts-pattern";
-import { PiSunDuotone, PiMoonStarsDuotone, PiCheckBold } from "react-icons/pi";
+import { map } from "lodash-es";
+import React, { type ReactNode } from "react";
 import type { ThemeSettings } from "@/store/atoms";
-import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { FONTS, MODES, PALETTES, SCALES, type FontPreset, type ModePreset, type PalettePreset } from "./presets";
 import { appearanceDrawer as appearanceDrawerStyles } from "./AppearanceDrawer.styles";
 import type { ScalePreset } from "./presets";
+import { ChoiceButton } from "@/components/ui/ChoiceButton";
+import { ChosenMark, ModeIcon } from "./AppearanceOptionParts";
 
 const CLASS_NAMES = {
   modeGrid: appearanceDrawerStyles.options({ columns: 2 }),
@@ -28,45 +28,42 @@ export interface AppearanceOptionsProps {
   readonly updateTheme: UpdateTheme;
 }
 
-interface ChosenMarkProps {
-  readonly isChosen: boolean;
-  readonly className: string;
+interface OptionGroupProps {
+  readonly className?: string;
+  readonly children: ReactNode;
 }
 
-/** A check mark beside the chosen option; nothing beside the others. */
-function ChosenMark({ isChosen, className }: ChosenMarkProps) {
-  if (!isChosen) return null;
-  return <PiCheckBold className={className} />;
+/** The choices of one setting, side by side or stacked. */
+const OptionGroup = ({ className = appearanceDrawerStyles.options(), children }: OptionGroupProps) => (
+  <div className={className}>{children}</div>
+);
+
+interface SwatchProps {
+  readonly swatchColor: string;
 }
 
-const whenLight = () => <PiSunDuotone className={ICON_SIZES.md} />;
-const whenDark = () => <PiMoonStarsDuotone className={ICON_SIZES.md} />;
-
-interface ModeIconProps {
-  readonly mode: ModePreset["id"];
+/** One colour of a palette, as a small round dot. */
+function Swatch({ swatchColor }: SwatchProps) {
+  const swatchStyle = { backgroundColor: swatchColor };
+  return <span className={appearanceDrawerStyles.swatch()} style={swatchStyle} />;
 }
-
-const ModeIcon = ({ mode }: ModeIconProps) => match(mode).with("light", whenLight).with("dark", whenDark).exhaustive();
 
 export function ModeOptions({ theme, updateTheme }: AppearanceOptionsProps) {
   const renderModeButton = ({ id, label }: ModePreset) => {
     const optionClassName = appearanceDrawerStyles.option({ layout: "mode", active: theme.mode === id });
     const chooseMode = () => updateTheme({ mode: id });
     return (
-      <button key={id} type={BUTTON_TYPE} onClick={chooseMode} className={optionClassName}>
+      <ChoiceButton key={id} onChoose={chooseMode} className={optionClassName}>
         <ModeIcon mode={id} />
         {label}
-      </button>
+      </ChoiceButton>
     );
   };
-  const modeButtons = MODES.map(renderModeButton);
-  return <div className={CLASS_NAMES.modeGrid}>{modeButtons}</div>;
+  const modeButtons = map(MODES, renderModeButton);
+  return <OptionGroup className={CLASS_NAMES.modeGrid}>{modeButtons}</OptionGroup>;
 }
 
-const swatchOf = (swatchColor: string) => {
-  const swatchStyle = { backgroundColor: swatchColor };
-  return <span key={swatchColor} className={appearanceDrawerStyles.swatch()} style={swatchStyle} />;
-};
+const swatchOf = (swatchColor: string) => <Swatch key={swatchColor} swatchColor={swatchColor} />;
 
 type PaletteButtonProps = AppearanceOptionsProps & { readonly palette: PalettePreset };
 
@@ -75,9 +72,9 @@ function PaletteButton({ palette, theme, updateTheme }: PaletteButtonProps) {
   const isChosen = theme.palette === id;
   const optionClassName = appearanceDrawerStyles.option({ layout: "palette", active: isChosen });
   const choosePalette = () => updateTheme({ palette: id });
-  const swatches = swatch.map(swatchOf);
+  const swatches = map(swatch, swatchOf);
   return (
-    <button type={BUTTON_TYPE} onClick={choosePalette} className={optionClassName}>
+    <ChoiceButton onChoose={choosePalette} className={optionClassName}>
       <div className={CLASS_NAMES.palette}>
         <div className={CLASS_NAMES.swatches}>{swatches}</div>
         <div>
@@ -86,7 +83,7 @@ function PaletteButton({ palette, theme, updateTheme }: PaletteButtonProps) {
         </div>
       </div>
       <ChosenMark isChosen={isChosen} className={CLASS_NAMES.paletteMark} />
-    </button>
+    </ChoiceButton>
   );
 }
 
@@ -94,8 +91,8 @@ export function PaletteOptions(optionsProps: AppearanceOptionsProps) {
   const renderPaletteButton = (palette: PalettePreset) => (
     <PaletteButton key={palette.id} palette={palette} {...optionsProps} />
   );
-  const paletteButtons = PALETTES.map(renderPaletteButton);
-  return <div className={appearanceDrawerStyles.options()}>{paletteButtons}</div>;
+  const paletteButtons = map(PALETTES, renderPaletteButton);
+  return <OptionGroup>{paletteButtons}</OptionGroup>;
 }
 
 type FontButtonProps = AppearanceOptionsProps & { readonly font: FontPreset };
@@ -106,20 +103,20 @@ function FontButton({ font, theme, updateTheme }: FontButtonProps) {
   const optionClassName = appearanceDrawerStyles.option({ layout: "font", active: isChosen });
   const chooseFont = () => updateTheme({ font: id });
   return (
-    <button type={BUTTON_TYPE} onClick={chooseFont} className={optionClassName}>
+    <ChoiceButton onChoose={chooseFont} className={optionClassName}>
       <div>
         <div className={CLASS_NAMES.fontName}>{name}</div>
         <div className={CLASS_NAMES.fontSample}>{sample}</div>
       </div>
       <ChosenMark isChosen={isChosen} className={CLASS_NAMES.fontMark} />
-    </button>
+    </ChoiceButton>
   );
 }
 
 export function FontOptions(optionsProps: AppearanceOptionsProps) {
   const renderFontButton = (font: FontPreset) => <FontButton key={font.id} font={font} {...optionsProps} />;
-  const fontButtons = FONTS.map(renderFontButton);
-  return <div className={appearanceDrawerStyles.options()}>{fontButtons}</div>;
+  const fontButtons = map(FONTS, renderFontButton);
+  return <OptionGroup>{fontButtons}</OptionGroup>;
 }
 
 export function ScaleOptions({ theme, updateTheme }: AppearanceOptionsProps) {
@@ -127,11 +124,11 @@ export function ScaleOptions({ theme, updateTheme }: AppearanceOptionsProps) {
     const optionClassName = appearanceDrawerStyles.option({ layout: "scale", active: theme.textScale === id });
     const chooseScale = () => updateTheme({ textScale: id });
     return (
-      <button key={id} type={BUTTON_TYPE} onClick={chooseScale} className={optionClassName}>
+      <ChoiceButton key={id} onChoose={chooseScale} className={optionClassName}>
         {label}
-      </button>
+      </ChoiceButton>
     );
   };
-  const scaleButtons = SCALES.map(renderScale);
-  return <div className={CLASS_NAMES.scaleGrid}>{scaleButtons}</div>;
+  const scaleButtons = map(SCALES, renderScale);
+  return <OptionGroup className={CLASS_NAMES.scaleGrid}>{scaleButtons}</OptionGroup>;
 }

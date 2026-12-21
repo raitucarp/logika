@@ -1,5 +1,6 @@
 "use client";
 
+import { find, map } from "lodash-es";
 import React, { useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { PiCaretDownBold } from "react-icons/pi";
@@ -91,7 +92,7 @@ function TopicMenu({ dropdownItems, currentSectionId, close }: TopicMenuProps) {
   const renderTopicRow = (item: DropdownSection) => (
     <TopicRow key={item.section.id} item={item} currentSectionId={currentSectionId} close={close} />
   );
-  const topicRows = dropdownItems.map(renderTopicRow);
+  const topicRows = map(dropdownItems, renderTopicRow);
   return (
     <motion.div
       role={MENU_ROLE}
@@ -108,11 +109,23 @@ function TopicMenu({ dropdownItems, currentSectionId, close }: TopicMenuProps) {
 
 const toggleOpen = (wasOpen: boolean) => !wasOpen;
 
+interface DropdownRootProps {
+  readonly rootRef: React.RefObject<HTMLDivElement | null>;
+  readonly children: React.ReactNode;
+}
+
+/** The box an outside press is measured against. */
+const DropdownRoot = ({ rootRef, children }: DropdownRootProps) => (
+  <div ref={rootRef} className={topicJumpStyles.root()}>
+    {children}
+  </div>
+);
+
 export function TopicJumpDropdown({ open: isOpen, setOpen, currentSectionId }: TopicJumpDropdownProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const dropdownItems = getAllSectionsForDropdown();
   const isCurrentSection = ({ section }: DropdownSection) => section.id === currentSectionId;
-  const currentItem = dropdownItems.find(isCurrentSection);
+  const currentItem = find(dropdownItems, isCurrentSection);
   const activeTopicLabel = currentItem?.section.shortTitle || placeholder;
   const close = React.useCallback(() => setOpen(false), [setOpen]);
   const toggle = () => setOpen(toggleOpen);
@@ -124,9 +137,9 @@ export function TopicJumpDropdown({ open: isOpen, setOpen, currentSectionId }: T
   ) : null;
 
   return (
-    <div ref={rootRef} className={topicJumpStyles.root()}>
+    <DropdownRoot rootRef={rootRef}>
       <DropdownTrigger isOpen={isOpen} activeTopicLabel={activeTopicLabel} onToggle={toggle} />
       <AnimatePresence>{menu}</AnimatePresence>
-    </div>
+    </DropdownRoot>
   );
 }

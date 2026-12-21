@@ -31,19 +31,30 @@ const AdaptationCredit = () => (
   </p>
 );
 
+interface FrameProps {
+  readonly children: React.ReactNode;
+}
+
+const FooterFrame = ({ children }: FrameProps) => <footer className={siteFooterStyles.root()}>{children}</footer>;
+
+/** The columns and the credit keep the page container; the topic index above them runs edge to edge. */
+const FooterContent = ({ children }: FrameProps) => <div className={CONTENT_CLASS_NAME}>{children}</div>;
+
+const FooterGrid = ({ children }: FrameProps) => <div className={siteFooterStyles.grid()}>{children}</div>;
+
 export function SiteFooter() {
   return (
-    <footer className={siteFooterStyles.root()}>
+    <FooterFrame>
       {/* Full width, so each part's band and backdrop run edge to edge; its own content keeps the container. */}
       <FooterTopicIndex />
-      <div className={CONTENT_CLASS_NAME}>
-        <div className={siteFooterStyles.grid()}>
+      <FooterContent>
+        <FooterGrid>
           <FooterBrandColumn />
           <FooterPagesColumn />
           <FooterSupportColumn />
-        </div>
+        </FooterGrid>
         <AdaptationCredit />
-      </div>
-    </footer>
+      </FooterContent>
+    </FooterFrame>
   );
 }

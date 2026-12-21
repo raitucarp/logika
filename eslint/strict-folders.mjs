@@ -1,12 +1,31 @@
-import { map } from "lodash-es";
+import { endsWith, map, replace } from "lodash-es";
 
 /**
- * Folders that already meet every rule of the code overhaul. The list only grows: a folder joins once it is clean,
- * and the list ends as src/**. Code that will be rebuilt (games, labs, the old 3D engine) joins when it is rebuilt.
+ * Folders (and a few single files at the top of src/components) that already meet every rule of the code overhaul.
+ * The list only grows: a place joins once it is clean, and the list ends as src/**. Code that will be rebuilt (games,
+ * labs, the old 3D engine) joins when it is rebuilt.
  */
-const STRICT_FOLDERS = ["src/components/analytics", "src/components/privacy", "src/lib/analytics"];
+const STRICT_PLACES = [
+  "src/app/[part]",
+  "src/components/SiteFooter.styles.ts",
+  "src/components/SiteFooter.tsx",
+  "src/components/SiteHeader.styles.ts",
+  "src/components/SiteHeader.tsx",
+  "src/components/analytics",
+  "src/components/footer",
+  "src/components/header",
+  "src/components/navigation",
+  "src/components/privacy",
+  "src/lib/analytics",
+  "src/lib/seo",
+];
 
-const filesIn = (folder) => `${folder}/**/*.{ts,tsx}`;
+/** Route folders such as [part] are written with brackets, which a glob would read as a character class. */
+const escapeBrackets = (place) => replace(place, /[[\]]/g, "\\$&");
+const filesIn = (place) => {
+  const escaped = escapeBrackets(place);
+  return endsWith(place, ".ts") || endsWith(place, ".tsx") ? escaped : `${escaped}/**/*.{ts,tsx}`;
+};
 
 /** Branching that ts-pattern does better, banned everywhere. */
 export const BRANCHING_SELECTORS = [
@@ -25,7 +44,7 @@ const ELSE_SELECTOR = {
 
 /** Typed rules read the project's types, so they run only where they apply: the strict folders. */
 export const strictFolders = {
-  files: map(STRICT_FOLDERS, filesIn),
+  files: map(STRICT_PLACES, filesIn),
   languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname + "/.." } },
   rules: {
     "readable-code/exported-components-compose": "error",

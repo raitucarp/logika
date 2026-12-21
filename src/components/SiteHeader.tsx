@@ -32,6 +32,22 @@ function useEscapeClosesAll(isAnythingOpen: boolean, closeAll: VoidFunction) {
   useEffect(closeOnEscape, [isAnythingOpen, closeAll]);
 }
 
+interface FrameProps {
+  readonly children: React.ReactNode;
+}
+
+/** The sticky bar across the top, its content kept to the page container. */
+const HeaderBar = ({ children }: FrameProps) => (
+  <header className={siteHeaderStyles.root()}>
+    <div className={BAR_CLASS_NAME}>{children}</div>
+  </header>
+);
+
+const HeaderCluster = ({ children }: FrameProps) => <div className={siteHeaderStyles.cluster()}>{children}</div>;
+
+/** The main links and the topic menu, shown from laptops up. */
+const HeaderNavigation = ({ children }: FrameProps) => <nav className={siteHeaderStyles.nav()}>{children}</nav>;
+
 interface SiteHeaderProps {
   readonly currentSectionId?: string;
 }
@@ -63,25 +79,23 @@ export function SiteHeader({ currentSectionId }: SiteHeaderProps) {
 
   return (
     <>
-      <header className={siteHeaderStyles.root()}>
-        <div className={BAR_CLASS_NAME}>
-          <div className={siteHeaderStyles.cluster()}>
-            <MobileMenuButton onPress={openMobileMenu} />
-            <BrandLink />
-          </div>
+      <HeaderBar>
+        <HeaderCluster>
+          <MobileMenuButton onPress={openMobileMenu} />
+          <BrandLink />
+        </HeaderCluster>
 
-          <nav className={siteHeaderStyles.nav()}>
-            <HeaderNavigationLinks />
-            <TopicJumpDropdown open={isDropdownOpen} setOpen={setDropdownOpen} currentSectionId={currentSectionId} />
-          </nav>
+        <HeaderNavigation>
+          <HeaderNavigationLinks />
+          <TopicJumpDropdown open={isDropdownOpen} setOpen={setDropdownOpen} currentSectionId={currentSectionId} />
+        </HeaderNavigation>
 
-          <div className={siteHeaderStyles.cluster()}>
-            <HeaderStatistics rankTitle={currentRank.title} totalXp={totalXp} streakDays={streakDays} />
-            <ModeToggle mode={theme.mode} onPress={toggleMode} />
-            <AppearanceButton onPress={openDrawer} />
-          </div>
-        </div>
-      </header>
+        <HeaderCluster>
+          <HeaderStatistics rankTitle={currentRank.title} totalXp={totalXp} streakDays={streakDays} />
+          <ModeToggle mode={theme.mode} onPress={toggleMode} />
+          <AppearanceButton onPress={openDrawer} />
+        </HeaderCluster>
+      </HeaderBar>
 
       <MobileNavigationDrawer open={isMobileMenuOpen} onClose={closeMobileMenu} />
       <AppearanceDrawer />

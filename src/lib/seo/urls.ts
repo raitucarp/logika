@@ -1,3 +1,4 @@
+import { replace } from "lodash-es";
 import siteCopy from "@/data/copy/site.json";
 import seoCopy from "@/data/copy/seo.json";
 
@@ -31,6 +32,6 @@ export function openGraphImageFor(imageKey?: string): OpenGraphImage {
 
 /** Markdown twin of a topic page (served for LLMs, see llms.txt). */
 export function markdownPathFor(sectionPath: string): string {
-  const pathWithoutTrailingSlash = sectionPath.replace(TRAILING_SLASH, "");
+  const pathWithoutTrailingSlash = replace(sectionPath, TRAILING_SLASH, "");
   return `${pathWithoutTrailingSlash}/${MARKDOWN_FILE_NAME}`;
 }

@@ -1,3 +1,4 @@
+import { map } from "lodash-es";
 import { getLiveSections } from "@/data/catalog";
 import { topicMarkdownResponse } from "@/lib/llm/llms-index";
 import type { SectionNode } from "@/data/catalog/types";
@@ -11,7 +12,7 @@ const createSectionParameters = ({ partSlug: part, chapterSlug: chapter, slug: s
 });
 
 export function generateStaticParams() {
-  return getLiveSections().map(createSectionParameters);
+  return map(getLiveSections(), createSectionParameters);
 }
 
 interface GETProps {
