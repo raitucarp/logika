@@ -2,18 +2,21 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { match } from "ts-pattern";
-import { zoomAround, type Camera } from "./camera-math";
+import { noop } from "lodash-es";
+import { zoomAround } from "./camera-math";
+import {
+  blendVelocity,
+  createGestureState,
+  distance,
+  DRAG_START_PIXELS,
+  mid,
+  modeForPointerCount,
+  type GestureCell,
+  type GestureState,
+  type Point,
+} from "./pan-zoom-gesture-state";
 import type { CameraApi } from "./useMapCamera";
 import { useWheelAndKeys } from "./useWheelAndKeys";
-import { constant } from "lodash-es";
-type Point = { x: number; y: number };
-const DRAG_START_PIXELS = 6;
-const distance = (firstPoint: Point, secondPoint: Point) =>
-  Math.hypot(firstPoint.x - secondPoint.x, firstPoint.y - secondPoint.y);
-const mid = (firstPoint: Point, secondPoint: Point) => ({
-  x: (firstPoint.x + secondPoint.x) / 2,
-  y: (firstPoint.y + secondPoint.y) / 2,
-});
 
 /**
  * Pointer, wheel and keyboard control of the map. A press only becomes a drag after
@@ -28,29 +31,30 @@ export function usePanZoomGestures(frame: RefObject<HTMLElement | null>, api: Ca
     const current = frame.current;
     if (!current) return;
     const pointers = new Map<number, Point>();
-    let mode: "idle" | "pending" | "drag" | "pinch" = "idle";
-    let origin: { at: Point; camera: Camera } = { at: { x: 0, y: 0 }, camera: api.camera() };
-    let pinch = { gap: 1, centre: { x: 0, y: 0 }, camera: api.camera() };
-    let velocity = { x: 0, y: 0 };
-    let last = { x: 0, y: 0, age: 0 };
-    let dragged = false;
+    const gesture: GestureCell = { current: createGestureState(api.camera()) };
+    const update = (changes: Partial<GestureState>) => {
+      gesture.current = { ...gesture.current, ...changes };
+    };
 
     const local = (event: PointerEvent | WheelEvent | MouseEvent): Point => {
       const rectangle = current.getBoundingClientRect();
       return { x: event.clientX - rectangle.left, y: event.clientY - rectangle.top };
     };
-    const startDrag = (at: Point) => {
-      origin = { at, camera: api.camera() };
-      last = { ...at, age: performance.now() };
-      velocity = { x: 0, y: 0 };
-    };
+    const startDrag = (at: Point) =>
+      update({
+        origin: { at, camera: api.camera() },
+        last: { ...at, age: performance.now() },
+        velocity: { x: 0, y: 0 },
+      });
     const startPinch = () => {
       const [firstPoint, secondPoint] = [...pointers.values()];
-      pinch = {
-        gap: Math.max(1, distance(firstPoint, secondPoint)),
-        centre: mid(firstPoint, secondPoint),
-        camera: api.camera(),
-      };
+      update({
+        pinch: {
+          gap: Math.max(1, distance(firstPoint, secondPoint)),
+          centre: mid(firstPoint, secondPoint),
+          camera: api.camera(),
+        },
+      });
     };
 
     const onDown = (event: PointerEvent) => {
@@ -60,38 +64,36 @@ export function usePanZoomGestures(frame: RefObject<HTMLElement | null>, api: Ca
       engaged.current = true;
       api.stop();
       pointers.set(event.pointerId, local(event));
-      if (pointers.size === 1) {
-        mode = "pending";
-        dragged = false;
+      const beginPress = () => {
+        update({ mode: "pending", dragged: false });
         startDrag(local(event));
-      } else if (pointers.size === 2) {
-        mode = "pinch";
-        dragged = true;
+      };
+      const beginPinch = () => {
+        update({ mode: "pinch", dragged: true });
         startPinch();
-      }
+      };
+      match(pointers.size).with(1, beginPress).with(2, beginPinch).otherwise(noop);
     };
     const onMove = (event: PointerEvent) => {
       if (!pointers.has(event.pointerId)) return;
       const at = local(event);
       pointers.set(event.pointerId, at);
-      if (mode === "pending" && distance(at, origin.at) > DRAG_START_PIXELS) {
-        mode = "drag";
-        dragged = true;
+      if (gesture.current.mode === "pending" && distance(at, gesture.current.origin.at) > DRAG_START_PIXELS) {
+        update({ mode: "drag", dragged: true });
         current.setPointerCapture(event.pointerId);
       }
-      if (mode === "drag") {
+      const moveDrag = () => {
         const now = performance.now();
-        const deltaTime = Math.max(1, now - last.age);
-        velocity = {
-          x: velocity.x * 0.25 + ((at.x - last.x) / deltaTime) * 0.75,
-          y: velocity.y * 0.25 + ((at.y - last.y) / deltaTime) * 0.75,
-        };
-        last = { ...at, age: now };
+        update({ velocity: blendVelocity(gesture.current, at, now), last: { ...at, age: now } });
+        const { origin } = gesture.current;
         api.jump(
           { ...origin.camera, x: origin.camera.x + at.x - origin.at.x, y: origin.camera.y + at.y - origin.at.y },
           true
         );
-      } else if (mode === "pinch" && pointers.size >= 2) {
+      };
+      const movePinch = () => {
+        if (pointers.size < 2) return;
+        const { pinch } = gesture.current;
         const [firstPoint, secondPoint] = [...pointers.values()];
         const centre = mid(firstPoint, secondPoint);
         const zoomed = zoomAround(
@@ -101,22 +103,24 @@ export function usePanZoomGestures(frame: RefObject<HTMLElement | null>, api: Ca
           pinch.centre.y
         );
         api.jump({ ...zoomed, x: zoomed.x + centre.x - pinch.centre.x, y: zoomed.y + centre.y - pinch.centre.y }, true);
-      }
+      };
+      match(gesture.current.mode).with("drag", moveDrag).with("pinch", movePinch).otherwise(noop);
     };
     const onUp = (event: PointerEvent) => {
       if (!pointers.delete(event.pointerId)) return;
+      const { last, velocity, mode } = gesture.current;
       const wasMoving = performance.now() - last.age < 70 && Math.hypot(velocity.x, velocity.y) > 0.12;
       const whenDrag = () => (wasMoving ? api.glide(velocity.x, velocity.y) : api.settle());
       const whenPinch = () => (pointers.size === 1 ? startDrag([...pointers.values()][0]) : api.settle());
-      match(mode).with("drag", whenDrag).with("pinch", whenPinch).otherwise(constant(undefined));
-      mode = pointers.size === 0 ? "idle" : pointers.size === 1 ? "drag" : "pinch";
+      match(mode).with("drag", whenDrag).with("pinch", whenPinch).otherwise(noop);
+      update({ mode: modeForPointerCount(pointers.size) });
     };
     // A drag ends with a click on whatever was under the pointer; swallow it.
     const onClickCapture = (event: MouseEvent) => {
-      if (!dragged) return;
+      if (!gesture.current.dragged) return;
       event.stopPropagation();
       event.preventDefault();
-      dragged = false;
+      update({ dragged: false });
     };
 
     current.addEventListener("pointerdown", onDown);

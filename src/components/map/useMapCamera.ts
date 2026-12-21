@@ -83,12 +83,12 @@ export function useMapCamera(frame: RefObject<HTMLElement | null>, world: Size, 
       settle: () => animate(fit(camera.current), 240),
       glide: (valueX0, valueY0) => {
         stop();
-        let [valueX, valueY, last] = [valueX0, valueY0, performance.now()];
+        const flight = { current: { valueX: valueX0, valueY: valueY0, last: performance.now() } };
         const step = (now: number) => {
-          const deltaTime = Math.min(32, now - last);
-          last = now;
+          const deltaTime = Math.min(32, now - flight.current.last);
           const decay = Math.exp(-deltaTime / 280);
-          [valueX, valueY] = [valueX * decay, valueY * decay];
+          flight.current = { valueX: flight.current.valueX * decay, valueY: flight.current.valueY * decay, last: now };
+          const { valueX, valueY } = flight.current;
           const otherCamera = camera.current;
           write(fit({ ...otherCamera, x: otherCamera.x + valueX * deltaTime, y: otherCamera.y + valueY * deltaTime }));
           if (Math.hypot(valueX, valueY) > 0.02) raf.current = requestAnimationFrame(step);
@@ -113,7 +113,7 @@ export function useMapCamera(frame: RefObject<HTMLElement | null>, world: Size, 
   const watchFrameSize = () => {
     const current = frame.current;
     if (!current) return;
-    let first = true;
+    const firstFit = { current: true };
     const refitCamera = ([entry]: ResizeObserverEntry[]) => {
       const { width, height } = entry.contentRect;
       const before = view.current;
@@ -124,9 +124,13 @@ export function useMapCamera(frame: RefObject<HTMLElement | null>, world: Size, 
       view.current = { width, height };
       const opening = centreOn(focus.x, focus.y, openingZoom(view.current, world), view.current);
       write(
-        clampCamera(first ? opening : centreOn(mid.x, mid.y, camera.current.scale, view.current), view.current, world)
+        clampCamera(
+          firstFit.current ? opening : centreOn(mid.x, mid.y, camera.current.scale, view.current),
+          view.current,
+          world
+        )
       );
-      first = false;
+      firstFit.current = false;
     };
     const observer = new ResizeObserver(refitCamera);
     observer.observe(current);

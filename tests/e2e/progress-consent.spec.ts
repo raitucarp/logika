@@ -33,11 +33,13 @@ test("menolak izin mematikan kemajuan dan gamifikasi, dan mengizinkan mengembali
   await page.goto(SITE_ROUTES.privacy);
   await page.getByRole("button", { name: choice.declineLabel, exact: true }).click();
   await expect(shownGamified).toHaveCount(0);
-  for (const path of PATHS_WITH_POINTS) {
+  const visitWithoutPoints = async (previousVisit: Promise<void>, path: string) => {
+    await previousVisit;
     await page.goto(path);
     expect(await gamified.count()).toBeGreaterThan(0);
     await expect(shownGamified).toHaveCount(0);
-  }
+  };
+  await PATHS_WITH_POINTS.reduce(visitWithoutPoints, Promise.resolve());
 
   await page.goto(SITE_ROUTES.profile);
   await expect(page.getByText(choice.statusLabels.denied)).toBeVisible();

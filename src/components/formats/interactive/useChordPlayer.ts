@@ -76,12 +76,13 @@ export function useChordPlayer(sectionCount: number) {
     };
     const whenPaused = () => {
       setIsPlaying(true);
-      let step = activeSection; // mutable timer state advanced by the interval below
-      playGentleChord(step);
+      /** The section the running timer is on, advanced by the interval below. */
+      const playing = { current: activeSection };
+      playGentleChord(playing.current);
       const updateInterval = () => {
-        step = (step + 1) % sectionCount;
-        setActiveSection(step);
-        playGentleChord(step);
+        playing.current = (playing.current + 1) % sectionCount;
+        setActiveSection(playing.current);
+        playGentleChord(playing.current);
       };
       timerRef.current = setInterval(updateInterval, SECTION_MILLISECONDS);
     };

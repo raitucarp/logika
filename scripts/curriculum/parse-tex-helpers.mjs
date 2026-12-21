@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { match, P } from "ts-pattern";
 
 const createStripComment = (line) => line.replace(/(^|[^\\])%.*$/, "$1");
 
@@ -41,12 +42,15 @@ const joinReferenceSegments = (segments) => segments.join(".");
 
 /** Every `\olref[…]` target of a section, as `part.chapter.section` relative to the section's own id. */
 const referencesOf = (tex, [partId, chapterId]) => {
-  const toFullReferencePath = (segments) =>
-    segments.length >= 3
-      ? segments.slice(0, 3)
-      : segments.length === 2
-        ? [partId, segments[0], segments[1]]
-        : [partId, chapterId, segments[0]];
+  const toFullReferencePath = (segments) => {
+    const keepFirstThree = () => segments.slice(0, 3);
+    const prefixPart = () => [partId, segments[0], segments[1]];
+    const prefixPartAndChapter = () => [partId, chapterId, segments[0]];
+    return match(segments.length)
+      .with(P.number.gte(3), keepFirstThree)
+      .with(2, prefixPart)
+      .otherwise(prefixPartAndChapter);
+  };
   return [...tex.matchAll(/\\olref((?:\[[^\]]*\])*)\{/g)]
     .map(listBracketTexts)
     .filter(isLengthAboveZero)

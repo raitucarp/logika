@@ -102,18 +102,15 @@ const stitch = (segments) => {
   const position = new Map(segments.flatMap(listSegmentEndpoints));
   const adjacent = segments.reduce(linkSegmentEnds, new Map());
   const seen = new Set();
-  const walk = function* (start) {
-    let previous = null;
-    let current = start;
-    while (current && !seen.has(current)) {
-      seen.add(current);
-      yield position.get(current);
-      const isUnvisitedNeighbor = (key) => key !== previous && !seen.has(key);
-      const next = (adjacent.get(current) ?? []).find(isUnvisitedNeighbor);
-      [previous, current] = [current, next];
-    }
+  /** Follows unvisited neighbours from one point and returns the points in walking order. */
+  const walk = (previous, current) => {
+    if (!current || seen.has(current)) return [];
+    seen.add(current);
+    const isUnvisitedNeighbor = (key) => key !== previous && !seen.has(key);
+    const next = (adjacent.get(current) ?? []).find(isUnvisitedNeighbor);
+    return [position.get(current), ...walk(current, next)];
   };
   const isUnvisitedKey = (key) => !seen.has(key);
-  const walkUnseenRing = (key) => (seen.has(key) ? [] : [...walk(key)]);
+  const walkUnseenRing = (key) => walk(null, key);
   return [...adjacent.keys()].filter(isUnvisitedKey).map(walkUnseenRing).filter(isLengthAboveThree);
 };

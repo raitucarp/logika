@@ -1,15 +1,19 @@
 /** Seeded random numbers and 2-D gradient noise, so the same seed always draws the same world. */
 import { range, sortBy, sumBy } from "lodash-es";
 
-/** mulberry32: a small, fast, deterministic PRNG returning numbers in [0, 1). */
+/** mulberry32's output step: scrambles one state into a number in [0, 1). */
+const scrambleState = (state) => {
+  const firstMix = Math.imul(state ^ (state >>> 15), state | 1);
+  const secondMix = firstMix ^ (firstMix + Math.imul(firstMix ^ (firstMix >>> 7), firstMix | 61));
+  return ((secondMix ^ (secondMix >>> 14)) >>> 0) / 4294967296;
+};
+
+/** mulberry32: a small, fast, deterministic PRNG returning numbers in [0, 1). The state lives in a ref-like cell. */
 export const makeRandom = (seed) => {
-  let state = seed >>> 0;
+  const state = { current: seed >>> 0 };
   return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let mixed = state;
-    mixed = Math.imul(mixed ^ (mixed >>> 15), mixed | 1);
-    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+    state.current = (state.current + 0x6d2b79f5) >>> 0;
+    return scrambleState(state.current);
   };
 };
 

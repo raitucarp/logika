@@ -1,4 +1,5 @@
 import { every, filter, map, range } from "lodash-es";
+import { match } from "ts-pattern";
 import { forced, openClues } from "./clues";
 import type { Flow } from "./flow";
 import { abarOf, onOwn, toggled } from "./rules";
@@ -76,16 +77,21 @@ export const createCellWriting = ({
       plaques: [],
       tone: "good" as const,
     };
-    if (isOwnClaim !== isTruth)
+    const whenWrong = () =>
       mistake(fill(isSure === null ? labels.wrongGuess : labels.wrongForced, variables), at, { ...flash, tone: "bad" });
-    else if (isSure === null) {
+    const whenGuess = () => {
       state.guesses += 1;
       toast(fill(labels.guess, variables), "info");
       good(at, labels.floatGuess, flash);
-    } else {
+    };
+    const whenSure = () => {
       toast(fill(isTruth ? labels.okDiag : labels.okAbar, variables), "good");
       good(at, labels.floatOk, flash);
-    }
+    };
+    match({ isRight: isOwnClaim === isTruth, isGuess: isSure === null })
+      .with({ isRight: false }, whenWrong)
+      .with({ isGuess: true }, whenGuess)
+      .otherwise(whenSure);
     if (state.isDone || !every(state.diagonal, hasIsDone)) return;
     state.extra += Math.max(0, state.opened.length - state.targetSeals);
     finish(fill(labels.tebakDone, { set: setText(labels, tags, abarOf(state.truth)) }), cellAt(-1, x));

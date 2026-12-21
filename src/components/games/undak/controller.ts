@@ -77,8 +77,11 @@ export function createController(
 
   const slipTap = (index: number) => {
     const slip = information().slips[index];
-    if (slip && state.phase === "strip") burn(index);
-    else if (slip) toast(slipNote(information(), labels, slip), "info");
+    if (slip && state.phase === "strip") {
+      burn(index);
+      return;
+    }
+    if (slip) toast(slipNote(information(), labels, slip), "info");
   };
 
   const basketTap = (index: number) => {

@@ -20,8 +20,10 @@ const CACHES = {
 
 const MEDIA = /^\/(?:images|og|icons)\/|\.(?:webp|jpe?g|png|svg|ico)$/;
 
-const kindOf = ({ pathname }) =>
-  pathname.startsWith("/_next/static/") ? "static" : MEDIA.test(pathname) ? "media" : "pages";
+const kindOf = ({ pathname }) => {
+  if (pathname.startsWith("/_next/static/")) return "static";
+  return MEDIA.test(pathname) ? "media" : "pages";
+};
 
 // Pages are stored without their query: the RSC request's `_rsc` token changes, its payload does not.
 const keyOf = (url, kind) => (kind === "pages" ? url.origin + url.pathname : url.href);

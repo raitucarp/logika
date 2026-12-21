@@ -1,5 +1,6 @@
 /** Pure camera arithmetic for the world map: screen = world × k + (x, y). */
-import { clamp } from "lodash-es";
+import { clamp, constant } from "lodash-es";
+import { match, P } from "ts-pattern";
 
 export interface Camera {
   x: number;
@@ -44,7 +45,10 @@ export const zoomLimits = (view: Size, world: Size) => {
 export const openingZoom = (view: Size, world: Size) => {
   const { min, cover } = zoomLimits(view, world);
   const aspect = view.width / view.height;
-  return aspect >= 1.25 ? min : aspect >= 0.9 ? cover : cover * 1.35;
+  return match(aspect)
+    .with(P.number.gte(1.25), constant(min))
+    .with(P.number.gte(0.9), constant(cover))
+    .otherwise(constant(cover * 1.35));
 };
 
 const axisBounds = (span: number, view: number) =>

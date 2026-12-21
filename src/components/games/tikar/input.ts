@@ -75,8 +75,11 @@ export function createInput(
   const digit = (key: string) => {
     const slotIndex = Number(key) - 1;
     const order = orderOf(specification, state);
-    if (order.kind === "decode") choose(slotIndex);
-    else if (specification.tools[slotIndex]) selectTool(specification.tools[slotIndex].kind);
+    if (order.kind === "decode") {
+      choose(slotIndex);
+      return;
+    }
+    if (specification.tools[slotIndex]) selectTool(specification.tools[slotIndex].kind);
   };
 
   const onKey = (key: string) => {

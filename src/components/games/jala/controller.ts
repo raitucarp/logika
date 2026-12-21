@@ -67,8 +67,14 @@ export function createController({ specification, labels, state, scene, out, cas
     }
     state.aim = cell;
     const why = state.why.get(cellKey(cell));
-    if (why) out.toast(why, "info");
-    else if (!state.isHinted) out.toast(fill(labels.aimFirst, { pair: pairText(TEX, specification, cell) }), "info");
+    const explainAim = () => {
+      if (why) {
+        out.toast(why, "info");
+        return;
+      }
+      if (!state.isHinted) out.toast(fill(labels.aimFirst, { pair: pairText(TEX, specification, cell) }), "info");
+    };
+    explainAim();
     state.isHinted = true;
     refresh();
   };

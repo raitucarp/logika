@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
+import functional from "eslint-plugin-functional";
 import { readableCode } from "./eslint/readable-code/index.mjs";
 
 const lintConfiguration = defineConfig([
@@ -25,6 +26,23 @@ const lintConfiguration = defineConfig([
       "readable-code/named-callbacks": "error",
       "readable-code/named-parameter-types": "error",
       "readable-code/unabbreviated-names": "error",
+    },
+  },
+  {
+    /* Functional style everywhere: values never rebound, no loops, and branching on shape goes through ts-pattern. */
+    plugins: { functional },
+    rules: {
+      "functional/no-let": "error",
+      "functional/no-loop-statements": "error",
+      "no-nested-ternary": "error",
+      "no-restricted-syntax": [
+        "error",
+        { selector: "SwitchStatement", message: "Branch with match(...) from ts-pattern instead of switch." },
+        {
+          selector: "IfStatement[alternate.type='IfStatement']",
+          message: "Branch with match(...) from ts-pattern, or with early returns, instead of an else-if chain.",
+        },
+      ],
     },
   },
   {

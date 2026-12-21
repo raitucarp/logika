@@ -118,9 +118,11 @@ export function createFlow(dependencies: FlowDependencies) {
     const next = find(sortBy(state.runs, readArrivalTime), isQueued);
     const isOpen = ({ status }: OrderRun) => status === "open";
     const isIdle = !find(active, isOpen);
-    if (next && active.length < MAX_OPEN && (specification.orders[next.index].at <= state.clock || isIdle))
+    if (next && active.length < MAX_OPEN && (specification.orders[next.index].at <= state.clock || isIdle)) {
       arrive(next);
-    else if (floor(state.clock) !== before) changed();
+      return;
+    }
+    if (floor(state.clock) !== before) changed();
   };
 
   return {

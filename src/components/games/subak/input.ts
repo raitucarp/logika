@@ -108,8 +108,9 @@ export function createInput(
       state.isUsingKeyboard = true;
       const isSpringAtCursor = ({ at }: SpringState) => sameTile(at, state.cursor);
       const spring = state.springs.find(isSpringAtCursor);
-      if (!state.isBusy && state.held) place(state.cursor);
-      else if (spring) touchSpring(spring.id);
+      const canPlace = !state.isBusy && state.held;
+      if (canPlace) place(state.cursor);
+      if (!canPlace && spring) touchSpring(spring.id);
       return true;
     };
     const whenHasArrow = () => {

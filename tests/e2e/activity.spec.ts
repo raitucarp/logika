@@ -41,10 +41,12 @@ const scrollInSteps = async (end: PageEnd) => {
     return promise;
   };
   const path = end === "bottom" ? shares : shares.toReversed();
-  for (const share of path) {
+  const scrollAfter = async (previousStep: Promise<void>, share: number) => {
+    await previousStep;
     window.scrollTo({ top: scrollHeight * share, behavior: "instant" });
     await waitForScrollEvent();
-  }
+  };
+  await path.reduce(scrollAfter, Promise.resolve());
 };
 const scrollTo = (page: Page, end: PageEnd) => page.evaluate(scrollInSteps, end);
 

@@ -64,7 +64,7 @@ export function createActions(actionDependencies: ActionDependencies) {
     const said = explain(labels, specification, result.outcome, shouldKeep);
     if (!result.next) {
       if (said?.isMistake) flow.mistake(said.text, spotOf(result.outcome));
-      else if (said) flow.toast(said.text, said.tone);
+      if (said && !said.isMistake) flow.toast(said.text, said.tone);
       return false;
     }
     const before = state.board;

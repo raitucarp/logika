@@ -109,14 +109,16 @@ export const createRakeSteps = ({
     changed();
     const next = contextOf(specification, state, rakeRound);
     if (!trap && goalMet(state.path, goal, rakeRound.flags)) return finishRound(done);
-    if (finished !== null)
+    if (finished !== null) {
       toast(
         upperFirst(
           fill(labels.laneDone, { lane: lane(stepContext, finished), n: laneSize(stepContext.lanes, finished, 0) })
         ),
         "good"
       );
-    else if (!trap && !solvable(next, goalOf(rakeRound))) toast(labels.deadEnd, "info");
+      return;
+    }
+    if (!trap && !solvable(next, goalOf(rakeRound))) toast(labels.deadEnd, "info");
   };
 
   /** Mas Hasan's row (or column) walks off the visible edge: Pak Rasyid follows it and never comes back. */
