@@ -100,16 +100,30 @@ interface DocumentPageProps {
   readonly children?: React.ReactNode;
 }
 
+interface DocumentMainProps {
+  readonly children: React.ReactNode;
+}
+
+const DocumentMain = ({ children }: DocumentMainProps) => <main className={CLASS_NAMES.main}>{children}</main>;
+
+interface DocumentSectionsProps {
+  readonly children: React.ReactNode;
+}
+
+const DocumentSections = ({ children }: DocumentSectionsProps) => (
+  <div className={documentPageStyles.sections()}>{children}</div>
+);
+
 /** A page of plain reading: a title, an opening line, and headed sections. */
 export function DocumentPage({ copy: { hero, sections }, children }: DocumentPageProps) {
   const pageSections = map(sections, sectionOf);
   return (
     <PageFrame>
-      <main className={CLASS_NAMES.main}>
+      <DocumentMain>
         <DocumentHero {...hero} />
         {children}
-        <div className={documentPageStyles.sections()}>{pageSections}</div>
-      </main>
+        <DocumentSections>{pageSections}</DocumentSections>
+      </DocumentMain>
     </PageFrame>
   );
 }

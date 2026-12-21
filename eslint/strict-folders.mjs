@@ -7,17 +7,30 @@ import { endsWith, map, replace } from "lodash-es";
  */
 const STRICT_PLACES = [
   "src/app/[part]",
+  "src/app/error.tsx",
+  "src/app/global-error.tsx",
+  "src/app/not-found.tsx",
+  "src/app/profil",
   "src/components/SiteFooter.styles.ts",
   "src/components/SiteFooter.tsx",
   "src/components/SiteHeader.styles.ts",
   "src/components/SiteHeader.tsx",
+  "src/components/about",
   "src/components/analytics",
+  "src/components/chapter",
+  "src/components/document",
+  "src/components/errors",
   "src/components/footer",
+  "src/components/footnote",
+  "src/components/glossary",
   "src/components/header",
   "src/components/navigation",
   "src/components/privacy",
   "src/components/profile",
-  "src/app/profil",
+  "src/components/review",
+  "src/components/seo",
+  "src/components/topic",
+  "src/components/ui",
   "src/lib/analytics",
   "src/lib/seo",
 ];
@@ -65,4 +78,13 @@ export const strictFolders = {
     ],
     "no-restricted-syntax": ["error", ...BRANCHING_SELECTORS, ELSE_SELECTOR],
   },
+};
+
+/**
+ * The site's base components in src/components/ui are where raw markup is meant to live: every other component
+ * composes them, so they alone may return an <a>, a <button> or a <main> straight from their export.
+ */
+export const basePrimitives = {
+  files: ["src/components/ui/**/*.{ts,tsx}"],
+  rules: { "readable-code/exported-components-compose": "off" },
 };

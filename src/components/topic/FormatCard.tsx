@@ -14,6 +14,7 @@ import pagesCopy from "@/data/copy/pages.json";
 import type { TopicCard } from "@/data/topic-cards";
 import { FORMAT_CARD_OBJECT_POSITION, FORMAT_ICONS, getFormatCardImage } from "./format-card-meta";
 import { topicTableOfContentsGrid as otherTopicTableOfContentsGrid } from "../TopicTableOfContentsGrid.styles";
+import { padStart } from "lodash-es";
 
 const { pointsUnit, minutesUnit } = pagesCopy.topic;
 const CARD_HOVER = { y: -3 };
@@ -69,7 +70,7 @@ function FormatCardMedia({ section, format, isDone }: Omit<FormatCardProps, "own
   const cardImage = getFormatCardImage(section, slug);
   const imageAlt = `${title} — ${section.title}`;
   const imageClassName = coverImage({ className: FORMAT_CARD_OBJECT_POSITION[slug] ?? DEFAULT_OBJECT_POSITION });
-  const formatNumber = String(index).padStart(INDEX_DIGITS, "0");
+  const formatNumber = padStart(String(index), INDEX_DIGITS, "0");
   return (
     <div className={otherTopicTableOfContentsGrid.media()}>
       <img src={cardImage} alt={imageAlt} className={imageClassName} />
@@ -115,6 +116,14 @@ function FormatCardText({ format, ownCard }: FormatCardTextProps) {
   );
 }
 
+interface CardBodyProps {
+  readonly children: React.ReactNode;
+}
+
+const CardBody = ({ children }: CardBodyProps) => (
+  <div className={otherTopicTableOfContentsGrid.body()}>{children}</div>
+);
+
 /** One format on a topic's contents page: picture, number, title, and the points and minutes it takes. */
 export function FormatCard({ section, format, isDone, ownCard }: FormatCardProps) {
   const formatUrl = getSectionUrl(section, format.slug);
@@ -123,10 +132,10 @@ export function FormatCard({ section, format, isDone, ownCard }: FormatCardProps
     <motion.div whileHover={CARD_HOVER} transition={CARD_SPRING}>
       <AppLink href={formatUrl} className={cardClassName}>
         <FormatCardMedia section={section} format={format} isDone={isDone} />
-        <div className={otherTopicTableOfContentsGrid.body()}>
+        <CardBody>
           <FormatCardText format={format} ownCard={ownCard} />
           <FormatCardFooter section={section} format={format} />
-        </div>
+        </CardBody>
       </AppLink>
     </motion.div>
   );

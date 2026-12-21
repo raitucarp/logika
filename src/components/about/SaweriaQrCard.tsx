@@ -35,12 +35,18 @@ const DirectSupportLink = () => (
   </a>
 );
 
+interface QrCardFrameProps {
+  readonly children: React.ReactNode;
+}
+
+const QrCardFrame = ({ children }: QrCardFrameProps) => <div className={saweriaQrStyles.root()}>{children}</div>;
+
 export function SaweriaQrCard() {
   return (
-    <div className={saweriaQrStyles.root()}>
+    <QrCardFrame>
       <SupportIntro />
       <SupportQr size={QR_SIZE} />
       <DirectSupportLink />
-    </div>
+    </QrCardFrame>
   );
 }

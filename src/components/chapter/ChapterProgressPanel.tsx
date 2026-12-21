@@ -24,6 +24,36 @@ interface ChapterProgressPanelProps {
   readonly chapter: ChapterNode;
 }
 
+interface ProgressSummaryProps {
+  readonly topicsLine: string;
+  readonly formatsLine: string;
+  readonly sharePercent: number;
+}
+
+/** The two counts, the bar of finished formats and the note that progress stays on this device. */
+const ProgressSummary = ({ topicsLine, formatsLine, sharePercent }: ProgressSummaryProps) => {
+  const fillStyle = { width: `${sharePercent}%` };
+  return (
+    <section className={panelStyles.summary()}>
+      <h2 className={panelStyles.heading()}>{progressHeading}</h2>
+      <p className={panelStyles.counts()}>
+        <span className={panelStyles.count()}>{topicsLine}</span>
+        <span className={panelStyles.count()}>{formatsLine}</span>
+      </p>
+      <div {...PROGRESS_BAR} aria-label={progressLabel} aria-valuenow={sharePercent} className={panelStyles.track()}>
+        <div className={panelStyles.fill()} style={fillStyle} />
+      </div>
+      <p className={panelStyles.note()}>{progressNote}</p>
+    </section>
+  );
+};
+
+interface PanelFrameProps {
+  readonly children: React.ReactNode;
+}
+
+const PanelFrame = ({ children }: PanelFrameProps) => <div className={CLASS_NAMES.root}>{children}</div>;
+
 /** Where the reader stands in the chapter, read from this device: counts, a bar and the chapter's constellation. */
 export function ChapterProgressPanel({ chapter }: ChapterProgressPanelProps) {
   const { completedKeys } = useAtomValue(gamificationAtom);
@@ -31,21 +61,10 @@ export function ChapterProgressPanel({ chapter }: ChapterProgressPanelProps) {
   const topicsLine = `${completeTopics} ${progressMiddle} ${topics.length} ${topicsSuffix}`;
   const formatsLine = `${doneFormats} ${progressMiddle} ${totalFormats} ${formatsSuffix}`;
   const sharePercent = totalFormats > 0 ? Math.round((doneFormats / totalFormats) * 100) : 0;
-  const fillStyle = { width: `${sharePercent}%` };
   return (
-    <div className={CLASS_NAMES.root}>
-      <section className={panelStyles.summary()}>
-        <h2 className={panelStyles.heading()}>{progressHeading}</h2>
-        <p className={panelStyles.counts()}>
-          <span className={panelStyles.count()}>{topicsLine}</span>
-          <span className={panelStyles.count()}>{formatsLine}</span>
-        </p>
-        <div {...PROGRESS_BAR} aria-label={progressLabel} aria-valuenow={sharePercent} className={panelStyles.track()}>
-          <div className={panelStyles.fill()} style={fillStyle} />
-        </div>
-        <p className={panelStyles.note()}>{progressNote}</p>
-      </section>
+    <PanelFrame>
+      <ProgressSummary topicsLine={topicsLine} formatsLine={formatsLine} sharePercent={sharePercent} />
       <ChapterConstellation chapterTitle={chapter.title} topics={topics} />
-    </div>
+    </PanelFrame>
   );
 }

@@ -1,4 +1,5 @@
 import React from "react";
+import { startsWith, some, endsWith } from "lodash-es";
 
 type UntouchedPrefix = "http://" | "https://" | "mailto:" | "tel:" | "#";
 
@@ -7,8 +8,8 @@ const UNTOUCHED_HREF_PREFIXES = ["http://", "https://", "mailto:", "tel:", "#"] 
 const HREF_PARTS = /^([^?#]*)(\?[^#]*)?(#.*)?$/;
 
 const isUntouchedHref = (href: string) => {
-  const hasUntouchedPrefix = (untouchedPrefix: UntouchedPrefix) => href.startsWith(untouchedPrefix);
-  return !href || UNTOUCHED_HREF_PREFIXES.some(hasUntouchedPrefix);
+  const hasUntouchedPrefix = (untouchedPrefix: UntouchedPrefix) => startsWith(href, untouchedPrefix);
+  return !href || some(UNTOUCHED_HREF_PREFIXES, hasUntouchedPrefix);
 };
 
 /** Gives every in-site path its trailing slash, as the static export serves folders. */
@@ -19,7 +20,7 @@ export function normalizeAppHref(href: string): string {
   const [, path, query = "", hash = ""] = hrefParts;
   const isSiteRoot = !path || path === "/";
   if (isSiteRoot) return `/${query}${hash}`;
-  const hasTrailingSlash = path.endsWith("/");
+  const hasTrailingSlash = endsWith(path, "/");
   const normalizedPath = hasTrailingSlash ? path : `${path}/`;
   return `${normalizedPath}${query}${hash}`;
 }

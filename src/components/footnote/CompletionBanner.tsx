@@ -92,14 +92,20 @@ function ClaimButton({ isCompleted, onClaimPoints, buttonLabel }: ClaimButtonPro
   );
 }
 
+interface BannerFrameProps {
+  readonly children: React.ReactNode;
+}
+
+const BannerFrame = ({ children }: BannerFrameProps) => <div className={BANNER_CLASS_NAME}>{children}</div>;
+
 export function CompletionBanner({ currentFormat, points, isCompleted, onClaimPoints }: CompletionBannerProps) {
   const { index: formatNumber, title: formatTitle } = currentFormat;
   const { heading, detail, buttonLabel } = bannerWordingOf(isCompleted, points);
   const badgeLabel = `${footnote.badgePrefix} ${formatNumber} ${footnote.badgeMiddle} ${FORMAT_SEQUENCE.length} · ${formatTitle}`;
   return (
-    <div className={BANNER_CLASS_NAME}>
+    <BannerFrame>
       <BannerMessage badgeLabel={badgeLabel} heading={heading} detail={detail} />
       <ClaimButton isCompleted={isCompleted} onClaimPoints={onClaimPoints} buttonLabel={buttonLabel} />
-    </div>
+    </BannerFrame>
   );
 }

@@ -5,6 +5,7 @@ import { FORMAT_SEQUENCE, getSectionUrl } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { chapterConstellation as constellationStyles } from "./ChapterConstellation.styles";
 import type { TopicProgress } from "./chapter-progress";
+import { map } from "lodash-es";
 
 const { constellationHeading, constellationLead, constellationLabelPrefix, progressMiddle, starFormatsSuffix } =
   pagesCopy.chapter;
@@ -85,25 +86,38 @@ interface ChapterConstellationProps {
   readonly topics: readonly TopicProgress[];
 }
 
+interface ConstellationSkyProps {
+  readonly viewBox: string;
+  readonly skyLabel: string;
+  readonly children: React.ReactNode;
+}
+
+/** The section's heading and lead above the sky the stars are drawn in. */
+const ConstellationSky = ({ viewBox, skyLabel, children }: ConstellationSkyProps) => (
+  <section className={constellationStyles.root()}>
+    <h2 className={constellationStyles.heading()}>{constellationHeading}</h2>
+    <p className={constellationStyles.lead()}>{constellationLead}</p>
+    <svg viewBox={viewBox} role={SKY_ROLE} aria-label={skyLabel} className={constellationStyles.sky()}>
+      {children}
+    </svg>
+  </section>
+);
+
 /** The chapter's topics as a constellation that lights up as the reader works through them. */
 export function ChapterConstellation({ chapterTitle, topics }: ChapterConstellationProps) {
-  const stars = topics.map(placeStar);
+  const stars = map(topics, placeStar);
   const skyWidth = SKY_MARGIN * 2 + Math.max(0, stars.length - 1) * STAR_SPACING;
   const viewBox = `0 0 ${skyWidth} ${SKY_HEIGHT}`;
   const skyLabel = `${constellationLabelPrefix} ${chapterTitle}`;
   const renderLine = (star: PlacedStar, starIndex: number) =>
     starIndex === 0 ? null : <StarLine key={star.section.id} from={stars[starIndex - 1]} to={star} />;
   const renderStar = (star: PlacedStar) => <Star key={star.section.id} star={star} />;
-  const lines = stars.map(renderLine);
-  const starMarks = stars.map(renderStar);
+  const lines = map(stars, renderLine);
+  const starMarks = map(stars, renderStar);
   return (
-    <section className={constellationStyles.root()}>
-      <h2 className={constellationStyles.heading()}>{constellationHeading}</h2>
-      <p className={constellationStyles.lead()}>{constellationLead}</p>
-      <svg viewBox={viewBox} role={SKY_ROLE} aria-label={skyLabel} className={constellationStyles.sky()}>
-        {lines}
-        {starMarks}
-      </svg>
-    </section>
+    <ConstellationSky viewBox={viewBox} skyLabel={skyLabel}>
+      {lines}
+      {starMarks}
+    </ConstellationSky>
   );
 }

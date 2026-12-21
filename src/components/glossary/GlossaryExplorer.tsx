@@ -9,6 +9,7 @@ import { GlossaryCard } from "./GlossaryCard";
 import type { GlossaryGroup, GlossaryCardData } from "./glossaryData";
 import { GlossaryToolbar } from "./GlossaryToolbar";
 import { useGlossaryFilter, type EntryKind } from "./useGlossaryFilter";
+import { map, trim, replace } from "lodash-es";
 
 const { chapterWord, jumpLabel, empty: emptyTemplate, emptyKind } = pagesCopy.kamus;
 
@@ -29,7 +30,7 @@ function ChapterJumps({ groups }: GlossaryGroupsProps) {
       </a>
     );
   };
-  const jumpLinks = groups.map(renderGroup);
+  const jumpLinks = map(groups, renderGroup);
   return (
     <nav aria-label={jumpLabel} className={glossaryStyles.jumps()}>
       {jumpLinks}
@@ -46,7 +47,7 @@ interface ChapterEntriesProps {
 function ChapterEntries({ group }: ChapterEntriesProps) {
   const { title, cards } = group;
   const chapterName = `${chapterWord} ${title}`;
-  const entryCards = cards.map(renderEntryCard);
+  const entryCards = map(cards, renderEntryCard);
   return (
     <section id={anchorOf(group)} className={glossaryStyles.group()}>
       <h2 className={glossaryStyles.groupTitle()}>{chapterName}</h2>
@@ -60,10 +61,16 @@ interface NothingFoundProps {
 }
 
 function NothingFound({ query }: NothingFoundProps) {
-  const searchedText = query.trim();
-  const emptyLine = searchedText ? emptyTemplate.replace("{q}", searchedText) : emptyKind;
+  const searchedText = trim(query);
+  const emptyLine = searchedText ? replace(emptyTemplate, "{q}", searchedText) : emptyKind;
   return <p className={glossaryStyles.empty()}>{emptyLine}</p>;
 }
+
+interface EntryGroupsProps {
+  readonly children: React.ReactNode;
+}
+
+const EntryGroups = ({ children }: EntryGroupsProps) => <div className={glossaryStyles.groups()}>{children}</div>;
 
 /** The glossary with its search: every symbol and term, grouped by the chapter that introduces it. */
 export function GlossaryExplorer({ groups }: GlossaryGroupsProps) {
@@ -75,13 +82,13 @@ export function GlossaryExplorer({ groups }: GlossaryGroupsProps) {
   };
   const isEmpty = count === 0;
   const renderChapterSection = (group: GlossaryGroup) => <ChapterEntries key={group.slug} group={group} />;
-  const chapterSections = shownGroups.map(renderChapterSection);
+  const chapterSections = map(shownGroups, renderChapterSection);
   const shownEntries = isEmpty ? <NothingFound query={query} /> : chapterSections;
   return (
     <>
       <GlossaryToolbar query={query} onQuery={setQuery} kind={kind} onKind={chooseKind} count={count} />
       <ChapterJumps groups={shownGroups} />
-      <div className={glossaryStyles.groups()}>{shownEntries}</div>
+      <EntryGroups>{shownEntries}</EntryGroups>
     </>
   );
 }

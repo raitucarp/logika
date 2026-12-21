@@ -4,6 +4,7 @@ import { BUTTON_TYPE, ICON_SIZES, IS_HIDDEN_FROM_READERS, STATUS_ROLE } from "@/
 import pagesCopy from "@/data/copy/pages.json";
 import { glossary as glossaryStyles } from "./Glossary.styles";
 import { ENTRY_KINDS, type EntryKind } from "./useGlossaryFilter";
+import { replace, map } from "lodash-es";
 
 type Option = "semua" | "simbol" | "istilah";
 
@@ -60,22 +61,44 @@ function KindButton({ option, isChosen, onKind }: KindButtonProps) {
   );
 }
 
+interface KindGroupProps {
+  readonly children: React.ReactNode;
+}
+
+const KindGroup = ({ children }: KindGroupProps) => (
+  <div role={KIND_GROUP_ROLE} aria-label={kindLabel} className={glossaryStyles.kinds()}>
+    {children}
+  </div>
+);
+
+interface ResultCountProps {
+  readonly countLine: string;
+}
+
+const ResultCount = ({ countLine }: ResultCountProps) => (
+  <span className={glossaryStyles.count()} role={STATUS_ROLE}>
+    {countLine}
+  </span>
+);
+
+interface ToolbarFrameProps {
+  readonly children: React.ReactNode;
+}
+
+const ToolbarFrame = ({ children }: ToolbarFrameProps) => <div className={glossaryStyles.toolbar()}>{children}</div>;
+
 /** Search, the kind of entry to show, and how many entries that leaves. */
 export function GlossaryToolbar({ query, onQuery, kind, onKind, count }: GlossaryToolbarProps) {
-  const countLine = resultCount.replace("{n}", String(count));
+  const countLine = replace(resultCount, "{n}", String(count));
   const renderKindButton = (option: Option) => (
     <KindButton key={option} option={option} isChosen={kind === option} onKind={onKind} />
   );
-  const kindButtons = ENTRY_KINDS.map(renderKindButton);
+  const kindButtons = map(ENTRY_KINDS, renderKindButton);
   return (
-    <div className={glossaryStyles.toolbar()}>
+    <ToolbarFrame>
       <SearchField query={query} onQuery={onQuery} />
-      <div role={KIND_GROUP_ROLE} aria-label={kindLabel} className={glossaryStyles.kinds()}>
-        {kindButtons}
-      </div>
-      <span className={glossaryStyles.count()} role={STATUS_ROLE}>
-        {countLine}
-      </span>
-    </div>
+      <KindGroup>{kindButtons}</KindGroup>
+      <ResultCount countLine={countLine} />
+    </ToolbarFrame>
   );
 }

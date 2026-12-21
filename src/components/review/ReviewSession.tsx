@@ -58,6 +58,18 @@ function PractisePanel({ session }: SessionProps) {
   );
 }
 
+interface SessionFrameProps {
+  readonly children: React.ReactNode;
+}
+
+/** The live region the stages replace each other in, with the note on where answers are kept. */
+const SessionFrame = ({ children }: SessionFrameProps) => (
+  <section aria-live={POLITE_UPDATES} className={CLASS_NAMES.panel}>
+    {children}
+    <p className={reviewStyles.note()}>{savingNote}</p>
+  </section>
+);
+
 /** Today's Ulang Ingat, from loading to the last card. */
 export function ReviewSession() {
   const session = useReviewSession();
@@ -71,10 +83,5 @@ export function ReviewSession() {
     .with("done", renderDone)
     .with("practising", renderPractice)
     .exhaustive();
-  return (
-    <section aria-live={POLITE_UPDATES} className={CLASS_NAMES.panel}>
-      {stagePanel}
-      <p className={reviewStyles.note()}>{savingNote}</p>
-    </section>
-  );
+  return <SessionFrame>{stagePanel}</SessionFrame>;
 }

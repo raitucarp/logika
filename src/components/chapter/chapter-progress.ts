@@ -1,4 +1,4 @@
-import { sumBy, uniq } from "lodash-es";
+import { sumBy, uniq, startsWith, filter, map } from "lodash-es";
 import { FORMAT_SEQUENCE, type ChapterNode, type SectionNode } from "@/data/catalog";
 
 /** How far the reader is in one topic of the chapter. */
@@ -26,8 +26,8 @@ const progressOfTopic =
   (completedKeys: readonly string[]) =>
   (section: SectionNode): TopicProgress => {
     const keyPrefix = `${section.id}:`;
-    const isKeyOfSection = (completionKey: string) => completionKey.startsWith(keyPrefix);
-    const doneFormats = uniq(completedKeys.filter(isKeyOfSection)).length;
+    const isKeyOfSection = (completionKey: string) => startsWith(completionKey, keyPrefix);
+    const doneFormats = uniq(filter(completedKeys, isKeyOfSection)).length;
     const share = Math.min(1, doneFormats / FORMATS_PER_TOPIC);
     return { section, doneFormats, share, isComplete: share === 1 };
   };
@@ -37,10 +37,10 @@ const isCompleteTopic = ({ isComplete }: TopicProgress) => isComplete;
 
 /** The published topics of a chapter, each with the share of its formats the reader has finished. */
 export function chapterProgressOf({ sections }: ChapterNode, completedKeys: readonly string[]): ChapterProgress {
-  const topics = sections.filter(isLiveSection).map(progressOfTopic(completedKeys));
+  const topics = map(filter(sections, isLiveSection), progressOfTopic(completedKeys));
   return {
     topics,
-    completeTopics: topics.filter(isCompleteTopic).length,
+    completeTopics: filter(topics, isCompleteTopic).length,
     doneFormats: sumBy(topics, readDoneFormats),
     totalFormats: topics.length * FORMATS_PER_TOPIC,
   };

@@ -76,6 +76,16 @@ const otherwiseNextCard = () => ({
   icon: <PiArrowRightBold className={SECONDARY_ARROW_CLASS_NAME} />,
 });
 
+const NAVIGATION_GRID_CLASS_NAME = otherFormatNavigation.grid();
+
+interface NavigationGridProps {
+  readonly children: React.ReactNode;
+}
+
+const NavigationGrid = ({ children }: NavigationGridProps) => (
+  <div className={NAVIGATION_GRID_CLASS_NAME}>{children}</div>
+);
+
 export function FormatNavigationBar({ section, formatSlug }: FormatNavigationBarProps) {
   const { previous, next } = getAdjacentFormats(formatSlug);
   const { shortTitle } = section;
@@ -104,10 +114,10 @@ export function FormatNavigationBar({ section, formatSlug }: FormatNavigationBar
   const nextCard = match(next).with(P.nonNullable, whenNextCard).otherwise(otherwiseNextCard);
 
   return (
-    <div className={otherFormatNavigation.grid()}>
+    <NavigationGrid>
       <NavigationCard {...previousCard} isEnd={IS_PREVIOUS_AT_END} />
       <TopicTableOfContentsLink topicUrl={topicUrl} topicTitle={shortTitle} />
       <NavigationCard {...nextCard} isEnd={IS_NEXT_AT_END} />
-    </div>
+    </NavigationGrid>
   );
 }

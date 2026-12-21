@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useAtom, useSetAtom } from "jotai";
-import { find } from "lodash-es";
+import { find, includes } from "lodash-es";
 import pagesCopy from "@/data/copy/pages.json";
 import type { GlossaryEntry } from "@/data/glossary";
 import type { ReviewCardRecord } from "@/lib/database";
@@ -57,7 +57,7 @@ export function useReviewSession(): ReviewSession {
   const toastIdRef = useRef(0);
   const { hydrated, completedKeys, reviewDays } = gamification;
   const today = getTodayIsometric();
-  const hasReviewedToday = reviewDays.includes(today);
+  const hasReviewedToday = includes(reviewDays, today);
 
   const loadRecords = () => {
     const keepRecords = (storedRecords: readonly ReviewCardRecord[]) => setRecords(storedRecords);

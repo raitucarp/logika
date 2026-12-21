@@ -1,11 +1,13 @@
 import React from "react";
 import type { Metadata } from "next";
-import { constant, uniq, words } from "lodash-es";
+import { constant, uniq, words, filter, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { PageFrame } from "@/components/PageFrame";
 import { EmptySetSecret } from "@/components/errors/EmptySetSecret";
 import { ErrorScene } from "@/components/errors/ErrorScene";
 import { MissingFormula, NearestPages, type PageHint } from "@/components/errors/MissingPath";
+import { routeLookOf } from "@/components/navigation/route-looks";
+import { ICON_SIZES, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { button } from "@/components/ui/recipes";
 import { getLiveSections, getSectionUrl } from "@/data/catalog";
@@ -38,11 +40,11 @@ const createHint = (section: SectionNode) => {
   return {
     title: shortTitle || title,
     href: getSectionUrl(section),
-    keys: slugWords.filter(isLengthAboveMinKeyLength),
+    keys: filter(slugWords, isLengthAboveMinKeyLength),
   };
 };
 
-const HINTS: PageHint[] = getLiveSections().map(createHint);
+const HINTS: PageHint[] = map(getLiveSections(), createHint);
 
 type ActionVariant = "primary" | "outline" | "ghost";
 
@@ -54,14 +56,16 @@ const actionVariantOf = (variant: string): ActionVariant =>
 
 const renderActionLink = ({ href, label, variant }: RenderActionLinkInput) => {
   const actionClassName = button({ variant: actionVariantOf(variant), size: "mdPadded" });
+  const { icon: PlaceIcon } = routeLookOf(href);
   return (
     <AppLink key={href} href={href} className={actionClassName}>
+      <PlaceIcon className={ICON_SIZES.lg} aria-hidden={IS_HIDDEN_FROM_READERS} />
       {label}
     </AppLink>
   );
 };
 
-const actionLinks = copy.actions.map(renderActionLink);
+const actionLinks = map(copy.actions, renderActionLink);
 
 export default function NotFound() {
   const missingFormula = <MissingFormula prefix={copy.formulaPrefix} suffix={copy.formulaSuffix} />;

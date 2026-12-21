@@ -51,13 +51,19 @@ interface ConceptCardProps {
   readonly concept: TexConceptItem;
 }
 
+interface CardFrameProps {
+  readonly children: React.ReactNode;
+}
+
+const CardFrame = ({ children }: CardFrameProps) => <div className={CARD_CLASS_NAME}>{children}</div>;
+
 /** One OpenLogic concept behind the page: its kind, name, formula and a short summary. */
 export function ConceptCard({ concept: { kind, label, formula, summary } }: ConceptCardProps) {
   return (
-    <div className={CARD_CLASS_NAME}>
+    <CardFrame>
       <ConceptHead kind={kind} label={label} />
       <ConceptFormula formula={formula} />
       <ConceptSummary summary={summary} />
-    </div>
+    </CardFrame>
   );
 }

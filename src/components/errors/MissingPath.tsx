@@ -1,57 +1,19 @@
 "use client";
 
 import React, { useSyncExternalStore } from "react";
-import { countBy, flatMap, intersection, isEmpty, orderBy, sumBy, take, uniq, words } from "lodash-es";
+import { isEmpty, map, startsWith } from "lodash-es";
+import { routeLookOf } from "@/components/navigation/route-looks";
+import { ICON_SIZES, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { button } from "@/components/ui/recipes";
 import { errorScene as errorSceneStyles } from "./ErrorScene.styles";
+import { nearest, type PageHint } from "./nearest-pages";
 
-export interface PageHint {
-  readonly title: string;
-  readonly href: string;
-  /** Slug words of the page and its chapter, matched against the words of the missing address. */
-  readonly keys: readonly string[];
-}
+export type { PageHint } from "./nearest-pages";
 
-interface ScoredHint {
-  readonly hint: PageHint;
-  readonly score: number;
-}
-
-const MIN_TOKEN_LENGTH = 3;
-const MAX_SUGGESTIONS = 3;
-const ADDRESS_WORD = /[a-z0-9]+/g;
 /** Missing pictures are not pages: no suggestions for them. */
 const IMAGE_PATH_PREFIX = "/images/";
 const PATH_PLACEHOLDER = "…";
-
-const isLengthAboveMinTokenLength = ({ length }: string) => length >= MIN_TOKEN_LENGTH;
-
-const tokensOf = (path: string) => {
-  const addressWords = words(path.toLowerCase(), ADDRESS_WORD);
-  return uniq(addressWords).filter(isLengthAboveMinTokenLength);
-};
-
-const readKeys = ({ keys }: PageHint) => keys;
-const isScoreAboveZero = ({ score }: ScoredHint) => score > 0;
-const readHint = ({ hint }: ScoredHint) => hint;
-
-/**
- * Up to three pages sharing the most words with the missing address, each shared word weighted by how rare it
- * is among all pages (a word every page has, such as "himpunan", says little).
- */
-const nearest = (path: string, hints: readonly PageHint[]): PageHint[] => {
-  const tokens = tokensOf(path);
-  const pagesPerWord = countBy(flatMap(hints, readKeys));
-  const rarityOf = (sharedWord: string) => 1 / pagesPerWord[sharedWord];
-  const scoreOf = (hint: PageHint): ScoredHint => {
-    const sharedWords = intersection(tokens, hint.keys);
-    return { hint, score: sumBy(sharedWords, rarityOf) };
-  };
-  const matchingHints = hints.map(scoreOf).filter(isScoreAboveZero);
-  const rankedHints = orderBy(matchingHints, ["score"], ["desc"]);
-  return take(rankedHints, MAX_SUGGESTIONS).map(readHint);
-};
 
 const decode = (rawPath: string) => {
   try {
@@ -72,20 +34,28 @@ interface MissingFormulaProps {
   readonly suffix: string;
 }
 
+interface FormulaPartsProps extends MissingFormulaProps {
+  readonly quotedPath: string;
+}
+
+const PATH_CLASS_NAME = errorSceneStyles.path();
+
+const FormulaParts = ({ prefix, quotedPath, suffix }: FormulaPartsProps) => (
+  <>
+    <span>{prefix}</span>
+    <span className={PATH_CLASS_NAME}>{quotedPath}</span>
+    <span>{suffix}</span>
+  </>
+);
+
 export function MissingFormula({ prefix, suffix }: MissingFormulaProps) {
   const missingPath = useMissingPath();
   const quotedPath = `"${missingPath ?? PATH_PLACEHOLDER}"`;
-  return (
-    <>
-      <span>{prefix}</span>
-      <span className={errorSceneStyles.path()}>{quotedPath}</span>
-      <span>{suffix}</span>
-    </>
-  );
+  return <FormulaParts prefix={prefix} quotedPath={quotedPath} suffix={suffix} />;
 }
 
 const suggestionsFor = (missingPath: string | null, hints: readonly PageHint[]): PageHint[] => {
-  const isUnknownOrImage = !missingPath || missingPath.startsWith(IMAGE_PATH_PREFIX);
+  const isUnknownOrImage = !missingPath || startsWith(missingPath, IMAGE_PATH_PREFIX);
   if (isUnknownOrImage) return [];
   return nearest(missingPath, hints);
 };
@@ -95,21 +65,32 @@ interface NearestPagesProps {
   readonly hints: readonly PageHint[];
 }
 
+interface SuggestionPanelProps {
+  readonly heading: string;
+  readonly children: React.ReactNode;
+}
+
+const SuggestionPanel = ({ heading, children }: SuggestionPanelProps) => (
+  <div className={errorSceneStyles.suggest()}>
+    <h2 className={errorSceneStyles.suggestHeading()}>{heading}</h2>
+    <div className={errorSceneStyles.suggestList()}>{children}</div>
+  </div>
+);
+
 export function NearestPages({ heading, hints }: NearestPagesProps) {
   const missingPath = useMissingPath();
   const suggestions = suggestionsFor(missingPath, hints);
   if (isEmpty(suggestions)) return null;
   const suggestionClassName = button({ variant: "subtle", size: "sm" });
-  const renderSuggestionLink = ({ href, title }: PageHint) => (
-    <AppLink key={href} href={href} className={suggestionClassName}>
-      {title}
-    </AppLink>
-  );
-  const suggestionLinks = suggestions.map(renderSuggestionLink);
-  return (
-    <div className={errorSceneStyles.suggest()}>
-      <h2 className={errorSceneStyles.suggestHeading()}>{heading}</h2>
-      <div className={errorSceneStyles.suggestList()}>{suggestionLinks}</div>
-    </div>
-  );
+  const renderSuggestionLink = ({ href, title }: PageHint) => {
+    const { icon: PageIcon } = routeLookOf(href);
+    return (
+      <AppLink key={href} href={href} className={suggestionClassName}>
+        <PageIcon className={ICON_SIZES.md} aria-hidden={IS_HIDDEN_FROM_READERS} />
+        {title}
+      </AppLink>
+    );
+  };
+  const suggestionLinks = map(suggestions, renderSuggestionLink);
+  return <SuggestionPanel heading={heading}>{suggestionLinks}</SuggestionPanel>;
 }

@@ -55,6 +55,24 @@ const TopicLine = ({ topicTitle, topicHref }: TopicLineProps) => (
   </p>
 );
 
+const EntryMeaning = ({ meaning }: Pick<GlossaryCardData["entry"], "meaning">) => (
+  <p className={glossaryCardStyles.meaning()}>
+    <RichMathText text={meaning} />
+  </p>
+);
+
+interface CardArticleProps {
+  readonly id: string;
+  readonly children: React.ReactNode;
+}
+
+/** The card is an anchor target, so a symbol can be linked to by its id. */
+const CardArticle = ({ id, children }: CardArticleProps) => (
+  <article id={id} className={glossaryCardStyles.root()}>
+    {children}
+  </article>
+);
+
 interface GlossaryCardProps {
   readonly card: GlossaryCardData;
 }
@@ -63,14 +81,12 @@ interface GlossaryCardProps {
 export function GlossaryCard({ card: { entry, topicTitle, topicHref } }: GlossaryCardProps) {
   const { id, meaning } = entry;
   return (
-    <article id={id} className={glossaryCardStyles.root()}>
+    <CardArticle id={id}>
       <EntrySymbol entry={entry} />
       <EntryName entry={entry} />
       <EntryReading entry={entry} />
-      <p className={glossaryCardStyles.meaning()}>
-        <RichMathText text={meaning} />
-      </p>
+      <EntryMeaning meaning={meaning} />
       <TopicLine topicTitle={topicTitle} topicHref={topicHref} />
-    </article>
+    </CardArticle>
   );
 }

@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, useState } from "react";
-import { sumBy } from "lodash-es";
+import { sumBy, trim, split, includes, every, filter, map } from "lodash-es";
 import { foldText } from "@/lib/fold-text";
 import type { GlossaryCardData, GlossaryGroup } from "./glossaryData";
 
@@ -12,18 +12,18 @@ const WHITESPACE = /\s+/;
 
 /** Keeps the entries of the chosen kind that hold every searched word, and the chapters that still have any. */
 export function filterGroups(groups: readonly GlossaryGroup[], query: string, kind: EntryKind): GlossaryGroup[] {
-  const searchedWords = foldText(query.trim()).split(WHITESPACE);
+  const searchedWords = split(foldText(trim(query)), WHITESPACE);
   const isOfKind = ({ entry }: GlossaryCardData) => kind === ALL_KINDS || entry.kind === kind;
   const hasEveryWord = ({ haystack }: GlossaryCardData) => {
-    const isInHaystack = (word: string) => haystack.includes(word);
-    return searchedWords.every(isInHaystack);
+    const isInHaystack = (word: string) => includes(haystack, word);
+    return every(searchedWords, isInHaystack);
   };
   const withShownCards = (group: GlossaryGroup): GlossaryGroup => {
-    const cards = group.cards.filter(isOfKind).filter(hasEveryWord);
+    const cards = filter(filter(group.cards, isOfKind), hasEveryWord);
     return { ...group, cards };
   };
   const isLengthAboveZero = ({ cards }: GlossaryGroup) => cards.length > 0;
-  return groups.map(withShownCards).filter(isLengthAboveZero);
+  return filter(map(groups, withShownCards), isLengthAboveZero);
 }
 
 /** What the reader searched for and the entries that leaves. */

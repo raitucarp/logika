@@ -2,6 +2,7 @@ import React from "react";
 import { IS_HIDDEN_FROM_READERS, LAZY_LOADING } from "@/components/ui/attributes";
 import { container } from "@/components/ui/recipes";
 import { errorScene as errorSceneStyles } from "./ErrorScene.styles";
+import { map } from "lodash-es";
 
 const CLASS_NAMES = {
   main: container({ width: "6xl", className: errorSceneStyles.main() }),
@@ -13,7 +14,6 @@ const CODE_MARK_ROLE = "img";
 const IMAGE_DECODING = "async";
 
 export interface ErrorSceneProps {
-  /** The status code; a `glyph` replaces its middle character (404 reads 4∅4). */
   readonly code: string;
   readonly glyph?: string;
   readonly eyebrow: string;
@@ -106,7 +106,7 @@ type SceneProofProps = Pick<ErrorSceneProps, "proofHeading" | "proof" | "proofCo
 
 /** The derivation that the page is not there, line by line, with its conclusion. */
 function SceneProof({ proofHeading, proof, proofConclusion }: SceneProofProps) {
-  const proofLines = proof.map(proofLineOf);
+  const proofLines = map(proof, proofLineOf);
   return (
     <section className={CLASS_NAMES.proof}>
       <h2 className={errorSceneStyles.proofHeading()}>{proofHeading}</h2>
@@ -121,6 +121,12 @@ function SceneProof({ proofHeading, proof, proofConclusion }: SceneProofProps) {
   );
 }
 
+const SceneFrame = ({ children }: SceneAsideProps) => (
+  <main className={CLASS_NAMES.main}>
+    <div className={errorSceneStyles.grid()}>{children}</div>
+  </main>
+);
+
 /** The shared page for errors: a status code turned into a small logic statement, a derivation, an illustration. */
 export function ErrorScene({
   image,
@@ -132,13 +138,11 @@ export function ErrorScene({
   ...sceneCopy
 }: ErrorSceneProps) {
   return (
-    <main className={CLASS_NAMES.main}>
-      <div className={errorSceneStyles.grid()}>
-        <SceneCopy {...sceneCopy} />
-        <SceneFigure image={image} imageAlt={imageAlt} />
-        <SceneProof proofHeading={proofHeading} proof={proof} proofConclusion={proofConclusion} />
-        <SceneAside>{children}</SceneAside>
-      </div>
-    </main>
+    <SceneFrame>
+      <SceneCopy {...sceneCopy} />
+      <SceneFigure image={image} imageAlt={imageAlt} />
+      <SceneProof proofHeading={proofHeading} proof={proof} proofConclusion={proofConclusion} />
+      <SceneAside>{children}</SceneAside>
+    </SceneFrame>
   );
 }

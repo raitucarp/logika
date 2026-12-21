@@ -63,6 +63,26 @@ function CardBack({ entry }: EntryProps) {
   );
 }
 
+const QuestionLine = () => <p className={reviewStyles.question()}>{promptQuestion}</p>;
+
+interface ActionRowProps {
+  readonly children: React.ReactNode;
+}
+
+const ActionRow = ({ children }: ActionRowProps) => <div className={reviewStyles.actions()}>{children}</div>;
+
+interface ActionButtonProps {
+  readonly onClick: () => void;
+  readonly className: string;
+  readonly children: React.ReactNode;
+}
+
+const ActionButton = ({ onClick, className, children }: ActionButtonProps) => (
+  <button type={BUTTON_TYPE} onClick={onClick} className={className}>
+    {children}
+  </button>
+);
+
 interface ReviewCardProps {
   readonly entry: GlossaryEntry;
   readonly isRevealed: boolean;
@@ -80,12 +100,12 @@ export function ReviewCard({ entry, isRevealed, reveal, answer }: ReviewCardProp
     return (
       <>
         <CardFront entry={entry} />
-        <p className={reviewStyles.question()}>{promptQuestion}</p>
-        <div className={reviewStyles.actions()}>
-          <button type={BUTTON_TYPE} onClick={reveal} className={mainButton}>
+        <QuestionLine />
+        <ActionRow>
+          <ActionButton onClick={reveal} className={mainButton}>
             {revealButton}
-          </button>
-        </div>
+          </ActionButton>
+        </ActionRow>
       </>
     );
   }
@@ -93,14 +113,14 @@ export function ReviewCard({ entry, isRevealed, reveal, answer }: ReviewCardProp
     <>
       <CardFront entry={entry} />
       <CardBack entry={entry} />
-      <div className={reviewStyles.actions()}>
-        <button type={BUTTON_TYPE} onClick={answerForgot} className={quietButton}>
+      <ActionRow>
+        <ActionButton onClick={answerForgot} className={quietButton}>
           {forgotButton}
-        </button>
-        <button type={BUTTON_TYPE} onClick={answerRemembered} className={mainButton}>
+        </ActionButton>
+        <ActionButton onClick={answerRemembered} className={mainButton}>
           {rememberedButton}
-        </button>
-      </div>
+        </ActionButton>
+      </ActionRow>
     </>
   );
 }

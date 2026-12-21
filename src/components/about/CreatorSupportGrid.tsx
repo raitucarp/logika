@@ -8,6 +8,7 @@ import { surface, text } from "@/components/ui/recipes";
 import aboutCopy from "@/data/copy/about.json";
 import { SaweriaQrCard } from "./SaweriaQrCard";
 import { creatorSupport as creatorSupportStyles } from "./CreatorSupportGrid.styles";
+import { map } from "lodash-es";
 
 const { creator } = aboutCopy;
 const { initials, handle, roleBadge, subtitle, paragraphs, links, exploreCta: exploreLabel } = creator;
@@ -55,7 +56,7 @@ const CreatorIdentity = () => (
 
 /** Who the creator is and why the site exists. */
 function CreatorIntro() {
-  const storyParagraphs = paragraphs.map(paragraphOf);
+  const storyParagraphs = map(paragraphs, paragraphOf);
   return (
     <div className={CLASS_NAMES.intro}>
       <CreatorIdentity />
@@ -66,7 +67,7 @@ function CreatorIntro() {
 
 /** The creator's pages elsewhere, then the way into the site. */
 function CreatorLinks() {
-  const creatorLinks = links.map(creatorLinkOf);
+  const creatorLinks = map(links, creatorLinkOf);
   return (
     <div className={creatorSupportStyles.links()}>
       {creatorLinks}
@@ -77,14 +78,28 @@ function CreatorLinks() {
   );
 }
 
+interface SupportSectionProps {
+  readonly children: React.ReactNode;
+}
+
+const SupportSection = ({ children }: SupportSectionProps) => (
+  <section className={creatorSupportStyles.root()}>{children}</section>
+);
+
+interface CreatorCardProps {
+  readonly children: React.ReactNode;
+}
+
+const CreatorCard = ({ children }: CreatorCardProps) => <div className={CARD_CLASS_NAME}>{children}</div>;
+
 export function CreatorSupportGrid() {
   return (
-    <section className={creatorSupportStyles.root()}>
-      <div className={CARD_CLASS_NAME}>
+    <SupportSection>
+      <CreatorCard>
         <CreatorIntro />
         <CreatorLinks />
-      </div>
+      </CreatorCard>
       <SaweriaQrCard />
-    </section>
+    </SupportSection>
   );
 }

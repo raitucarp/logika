@@ -1,4 +1,4 @@
-import { compact, findIndex, flatMap, sortBy } from "lodash-es";
+import { compact, findIndex, flatMap, sortBy, replace, join, find, map } from "lodash-es";
 import { normalizeInlineLatex } from "@/components/math/latex-normalizer";
 import { getSectionUrl, OPENLOGIC_PARTS, type ChapterNode, type SectionNode } from "@/data/catalog";
 import { GLOSSARY_ENTRIES, type GlossaryEntry } from "@/data/glossary";
@@ -25,7 +25,7 @@ const INLINE_MATH = /\$([^$]+)\$/g;
 const readableMath = (_: string, tex: string) => normalizeInlineLatex(tex);
 
 /** The meaning as plain text, its formulas written with ordinary characters. */
-export const plainMeaning = ({ meaning }: GlossaryEntry) => meaning.replace(INLINE_MATH, readableMath);
+export const plainMeaning = ({ meaning }: GlossaryEntry) => replace(meaning, INLINE_MATH, readableMath);
 
 const symbolWords = (entry: GlossaryEntry) =>
   entry.kind === "simbol" ? [normalizeInlineLatex(entry.tex), entry.reading] : [];
@@ -35,7 +35,7 @@ const cardOf = (entry: GlossaryEntry, section: SectionNode): GlossaryCardData =>
   const { title: topicTitle } = section;
   const topicHref = getSectionUrl(section);
   const meaning = plainMeaning(entry);
-  const searchableText = [name, english, meaning, topicTitle, ...symbolWords(entry)].join(" ");
+  const searchableText = join([name, english, meaning, topicTitle, ...symbolWords(entry)], " ");
   const haystack = foldText(searchableText);
   return { entry, topicTitle, topicHref, haystack };
 };
@@ -43,7 +43,7 @@ const cardOf = (entry: GlossaryEntry, section: SectionNode): GlossaryCardData =>
 const groupOf = ({ slug, title, sections }: ChapterNode): GlossaryGroup | undefined => {
   const introducingTopicOf = ({ topic }: GlossaryEntry) => {
     const isTopicSlugOfTopic = ({ slug: topicSlug }: SectionNode) => topicSlug === topic;
-    return sections.find(isTopicSlugOfTopic);
+    return find(sections, isTopicSlugOfTopic);
   };
   const createUnsortedCard = (entry: GlossaryEntry) => {
     const section = introducingTopicOf(entry);
@@ -56,7 +56,7 @@ const groupOf = ({ slug, title, sections }: ChapterNode): GlossaryGroup | undefi
   return { slug, title, cards };
 };
 
-const createBuildGlossaryGroup = ({ chapters }: PartNode) => chapters.map(groupOf);
+const createBuildGlossaryGroup = ({ chapters }: PartNode) => map(chapters, groupOf);
 
 /** The whole glossary, chapter by chapter in catalogue order. */
 export const buildGlossaryGroups = (): GlossaryGroup[] => compact(flatMap(OPENLOGIC_PARTS, createBuildGlossaryGroup));

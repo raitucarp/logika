@@ -3,7 +3,7 @@ import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
 import functional from "eslint-plugin-functional";
 import { readableCode } from "./eslint/readable-code/index.mjs";
-import { BRANCHING_SELECTORS, strictFolders } from "./eslint/strict-folders.mjs";
+import { BRANCHING_SELECTORS, basePrimitives, strictFolders } from "./eslint/strict-folders.mjs";
 
 const lintConfiguration = defineConfig([
   ...nextCoreWebVitals,
@@ -40,6 +40,7 @@ const lintConfiguration = defineConfig([
     },
   },
   strictFolders,
+  basePrimitives,
   {
     /* The address of a service worker must never change: browsers of earlier visitors keep asking for it. */
     files: ["public/sw.js"],
