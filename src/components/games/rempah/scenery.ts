@@ -7,7 +7,7 @@ import { SEA_Y, type Layout } from "./layout";
 type Index = 0 | 1 | 2;
 
 /**
- * The Maluku sea diorama: animated water between grassy land at the back and
+ * The Nusa Rempah sea diorama: animated water between grassy land at the back and
  * left, a smoking volcano behind, clove trees, reef rocks, and a plank quay on
  * the right with mooring posts.
  */

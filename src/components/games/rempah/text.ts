@@ -93,7 +93,7 @@ export const writeText = (
     .exhaustive();
 };
 
-/** "V = {Banda, Ambon, …}" for the ledger panel, split over two lines when long. */
+/** "V = {Kenanga, Camar, …}" for the ledger panel, split over two lines when long. */
 export const vertexLines = ({ ledgerVerticesHead, ledgerVerticesTail, ledgerVertices }: Labels, ids: string[]) =>
   ids.length > 4
     ? [

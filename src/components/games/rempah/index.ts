@@ -12,7 +12,7 @@ import type { HarbourView } from "./harbour-parts";
 
 /**
  * "Jaring Pelabuhan Rempah": a sailing and route-planning trade game in the
- * Maluku islands. The harbours are the vertices V and the one-way seasonal
+ * invented Nusa Rempah islands. The harbours are the vertices V and the one-way seasonal
  * lanes are the edges E ⊆ V² of a directed graph G = ⟨V, E⟩: ⟨a, b⟩ is a lane
  * from a to b, never back, and ⟨a, a⟩ a harbour circuit for resting a day.
  * Some levels hand over only the captain's ledger (E as pairs, or as a rule)
