@@ -11,6 +11,19 @@ import { coverImage, surface, text } from "@/components/ui/recipes";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { landing as landingStyles } from "../LandingFormat.styles";
 import { QuickDemoSwap } from "./QuickDemoSwap";
+import { map } from "lodash-es";
+import {
+  Box,
+  Header,
+  Heading,
+  List,
+  Paragraph,
+  Section,
+  SectionHeading,
+  Span,
+  SubHeading,
+} from "@/components/ui/Blocks";
+import { Picture } from "@/components/ui/Blocks";
 
 type Landing = TopicContent["landing"];
 type Takeaway = Landing["takeaways"][number];
@@ -46,20 +59,20 @@ interface LandingHeroProps {
 
 /** The page's headline beside its picture. */
 export const LandingHero = ({ landing: { eyebrow, headline, subheadline, heroImage } }: LandingHeroProps) => (
-  <header className={landingStyles.hero()}>
-    <div className={CLASS_NAMES.heroCopy}>
-      <span className={landingStyles.kicker()}>
+  <Header className={landingStyles.hero()}>
+    <Box className={CLASS_NAMES.heroCopy}>
+      <Span className={landingStyles.kicker()}>
         <GiSparkles className={ICON_SIZES.sm} /> {eyebrow}
-      </span>
-      <h1 className={landingStyles.headline()}>{headline}</h1>
-      <p className={CLASS_NAMES.heroLead}>{subheadline}</p>
-    </div>
+      </Span>
+      <Heading className={landingStyles.headline()}>{headline}</Heading>
+      <Paragraph className={CLASS_NAMES.heroLead}>{subheadline}</Paragraph>
+    </Box>
     <motion.div {...HERO_MOTION} className={CLASS_NAMES.heroMedia}>
-      <div className={CLASS_NAMES.heroFrame}>
-        <img src={heroImage} alt={headline} className={CLASS_NAMES.heroImage} />
-      </div>
+      <Box className={CLASS_NAMES.heroFrame}>
+        <Picture source={heroImage} description={headline} className={CLASS_NAMES.heroImage} />
+      </Box>
     </motion.div>
-  </header>
+  </Header>
 );
 
 interface TakeawayItemProps {
@@ -86,15 +99,15 @@ const renderTakeawayItem = (takeaway: Takeaway, index: number) => <TakeawayItem 
 
 /** The few things to carry away from the topic. */
 export function TakeawaySummary({ takeaways }: Pick<Landing, "takeaways">) {
-  const takeawayItems = takeaways.map(renderTakeawayItem);
+  const takeawayItems = map(takeaways, renderTakeawayItem);
   return (
-    <section className={CLASS_NAMES.summary}>
-      <div className={CLASS_NAMES.summaryHead}>
+    <Section className={CLASS_NAMES.summary}>
+      <Box className={CLASS_NAMES.summaryHead}>
         <GiLightBulb className={CLASS_NAMES.summaryIcon} />
-        <h2 className={CLASS_NAMES.summaryTitle}>{summaryHeading}</h2>
-      </div>
-      <ul className={landingStyles.takeaways()}>{takeawayItems}</ul>
-    </section>
+        <SectionHeading className={CLASS_NAMES.summaryTitle}>{summaryHeading}</SectionHeading>
+      </Box>
+      <List className={landingStyles.takeaways()}>{takeawayItems}</List>
+    </Section>
   );
 }
 
@@ -105,16 +118,16 @@ interface OpeningStoryProps {
 
 /** A short story that leads into the topic, with a formula to play with when there is one. */
 export const OpeningStory = ({ anecdote, quickDemo }: OpeningStoryProps) => (
-  <section className={CLASS_NAMES.story}>
-    <div>
-      <div className={landingStyles.storyKicker()}>
+  <Section className={CLASS_NAMES.story}>
+    <Box>
+      <Box className={landingStyles.storyKicker()}>
         <PiQuotesDuotone className={ICON_SIZES.sm} /> {storyKicker}
-      </div>
-      <h3 className={CLASS_NAMES.storyTitle}>{anecdote.title}</h3>
-      <p className={CLASS_NAMES.storyBody}>
+      </Box>
+      <SubHeading className={CLASS_NAMES.storyTitle}>{anecdote.title}</SubHeading>
+      <Paragraph className={CLASS_NAMES.storyBody}>
         <RichMathText text={anecdote.body} />
-      </p>
-    </div>
+      </Paragraph>
+    </Box>
     <QuickDemoSwap quickDemo={quickDemo} />
-  </section>
+  </Section>
 );

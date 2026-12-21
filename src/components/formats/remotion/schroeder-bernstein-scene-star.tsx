@@ -1,6 +1,6 @@
 "use client";
 
-import { map, range, round } from "lodash-es";
+import { map, range, round, join } from "lodash-es";
 import { grow } from "./prop-scene-kit-parts";
 import { BoatSvg, Harbours, TagSvg } from "./schroeder-bernstein-scene-kit";
 import {
@@ -40,7 +40,7 @@ function Star({ radius, opacity }: StarProps) {
   const points = map(range(16), createPoint);
   const starGroupOpacity = round(opacity, 2);
   const haloRadius = round(radius * 1.5, 2);
-  const starShapePoints = points.join(" ");
+  const starShapePoints = join(points, " ");
   return (
     <g opacity={starGroupOpacity}>
       <circle {...STAR_SHAPES.halo} r={haloRadius} />

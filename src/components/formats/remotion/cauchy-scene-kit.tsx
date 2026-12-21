@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { map, range, round } from "lodash-es";
+import { map, range, round, replace, join } from "lodash-es";
 import { decimalsOf } from "@/components/formats/labs/cauchy-sequence";
 import { showRational } from "@/components/formats/labs/cauchy-rational";
 
@@ -23,7 +23,7 @@ export const HUE = {
 /** Fills `{{slot}}` placeholders of a stage label. */
 export const fillLabel = (template = "", slots: Record<string, string | number>) => {
   const fillStageSlot = (whole: string, key: string) => (key in slots ? String(slots[key]) : whole);
-  return template.replace(/\{\{(\w+)\}\}/g, fillStageSlot);
+  return replace(template, /\{\{(\w+)\}\}/g, fillStageSlot);
 };
 
 /** √2 cut off after n decimals, written with a decimal comma: 1, 1,4, 1,41, … */
@@ -109,6 +109,6 @@ export function SasandoString({ x0, x1, y, amplitude, frame, color = HUE.gold }:
     return `${round(x0 + progress * (x1 - x0), 2)},${round(y + off, 2)}`;
   };
   const points = map(range(0, 41), createPoint);
-  const stringLinePoints = points.join(" ");
+  const stringLinePoints = join(points, " ");
   return <polyline points={stringLinePoints} {...SASANDO_STRING_STRING_LINE} stroke={color} />;
 }

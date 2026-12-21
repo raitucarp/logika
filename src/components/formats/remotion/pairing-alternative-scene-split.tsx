@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { map, size } from "lodash-es";
+import { map, size, join } from "lodash-es";
 import { grow } from "./prop-scene-kit-parts";
 import { fill } from "../labs/inverse-math-text";
 import { injectiveInverse, injectiveSeating, splitSteps } from "../labs/pairing-alternative-math";
@@ -96,7 +96,7 @@ export function SplitScene({ frame, labels }: ActionProps) {
         <HullSvg {...ROW} seats={powerSeats} cellOf={cellOf} />
       </g>
       <text {...SPLIT_SCENE.emptyText} opacity={emptyTextOpacity}>
-        {fill(labels.jEmptyLine ?? "", { list: empty.join(", ") })}
+        {fill(labels.jEmptyLine ?? "", { list: join(empty, ", ") })}
       </text>
     </svg>
   );

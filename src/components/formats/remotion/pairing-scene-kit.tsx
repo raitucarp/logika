@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { map } from "lodash-es";
+import { map, slice, join } from "lodash-es";
 import type { PairingDrawer } from "@/data/schema/pairing-lab";
 import { zigzag } from "../labs/pairing-math";
 import { HUE, centreOf } from "./pairing-scene-kit-parts";
@@ -31,8 +31,8 @@ interface ThreadSvgProps {
 export function ThreadSvg({ x, y, cell, path, progress }: ThreadSvgProps) {
   const shown = Math.max(1, Math.ceil(path.length * progress));
   const createPoint = (drawer: PairingDrawer) => centreOf(x, y, cell, drawer);
-  const points = map(path.slice(0, shown), createPoint);
-  const threadPath = map(points, toThreadCommand).join(" ");
+  const points = map(slice(path, 0, shown), createPoint);
+  const threadPath = join(map(points, toThreadCommand), " ");
   return <path d={threadPath} {...THREAD_SVG_THREAD} />;
 }
 

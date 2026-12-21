@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { map, range, round } from "lodash-es";
+import { map, range, round, join } from "lodash-es";
 import { HUE } from "./integer-scene-kit-parts";
 
 export { HUE, INTEGER_VIEW } from "./integer-scene-kit-parts";
@@ -32,8 +32,8 @@ interface RiverProps {
 export function River({ y, frame, width = 880 }: RiverProps) {
   const toWavePoint = (x: number) => `${x},${round(y + Math.sin(x / 50 + frame / 9) * 3, 2)}`;
   const wave = map(range(0, width + 40, 40), toWavePoint);
-  const waterPoints = `0,330 ${wave.join(" ")} ${width},330`;
-  const foamPoints = wave.join(" ");
+  const waterPoints = `0,330 ${join(wave, " ")} ${width},330`;
+  const foamPoints = join(wave, " ");
   return (
     <g>
       <polygon points={waterPoints} {...RIVER.water} />

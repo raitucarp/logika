@@ -7,6 +7,8 @@ import { RichMathText } from "@/components/RichMathText";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { callout, coverImage, heading, pill, surface, text } from "@/components/ui/recipes";
 import { landingSection as landingSectionStyles } from "./LandingSectionCard.styles";
+import { padStart } from "lodash-es";
+import { Box, Paragraph, Section } from "@/components/ui/Blocks";
 
 const { analogyLabel } = formatsUi.landing;
 const CLASS_NAMES = {
@@ -89,7 +91,7 @@ interface LandingSectionCardProps {
 
 /** The section's badge and number, over its title. */
 function SectionHead({ section: { badge, title }, index }: LandingSectionCardProps) {
-  const sectionNumber = String(index + 1).padStart(2, "0");
+  const sectionNumber = padStart(String(index + 1), 2, "0");
   return (
     <>
       <div className={CLASS_NAMES.badgeRow}>
@@ -118,19 +120,19 @@ export function LandingSectionCard({ section: otherSection, index }: LandingSect
   const withImage = Boolean(image);
 
   return (
-    <section className={CLASS_NAMES.root}>
-      <div className={landingSectionStyles.grid({ withImage })}>
-        <div className={landingSectionStyles.copy({ withImage, reversed: isReversed })}>
+    <Section className={CLASS_NAMES.root}>
+      <Box className={landingSectionStyles.grid({ withImage })}>
+        <Box className={landingSectionStyles.copy({ withImage, reversed: isReversed })}>
           <SectionHead section={otherSection} index={index} />
           <Analogy analogy={analogy} />
-          <p className={CLASS_NAMES.explanation}>
+          <Paragraph className={CLASS_NAMES.explanation}>
             <RichMathText text={explanation} />
-          </p>
+          </Paragraph>
           <SectionFormula formula={formula} formulaCaption={formulaCaption} />
-        </div>
+        </Box>
 
         <SectionFigure image={image} title={title} imageCaption={imageCaption} isReversed={isReversed} />
-      </div>
-    </section>
+      </Box>
+    </Section>
   );
 }

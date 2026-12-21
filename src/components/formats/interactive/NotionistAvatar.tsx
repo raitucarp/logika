@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import { Avatar, Style } from "@dicebear/core/lite";
 import notionistsDefinition from "@dicebear/styles/notionists.json";
 import { thread as threadStyles } from "./ThreadFormat.styles";
+import { Picture } from "@/components/ui/Blocks";
 
 const AVATAR_BACKGROUNDS = ["f6efe2", "e8dfd1", "f3e5d0", "e2ece9", "f7e4d4"];
 const AVATAR_PIXELS = 96;
@@ -22,5 +23,5 @@ export function NotionistAvatar({ seed, alt, size = "md" }: NotionistAvatarProps
     () => new Avatar(NOTIONISTS, { seed, size: AVATAR_PIXELS, backgroundColor: AVATAR_BACKGROUNDS }).toDataUri(),
     [seed]
   );
-  return <img src={dataUri} alt={alt} className={threadStyles.avatar({ size })} />;
+  return <Picture source={dataUri} description={alt} className={threadStyles.avatar({ size })} />;
 }

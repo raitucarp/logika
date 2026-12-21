@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { map, round } from "lodash-es";
+import { map, round, includes } from "lodash-es";
 import { writeNumber } from "@/components/assembly3d/sculpt-korakora-example";
 import type { StageLabels } from "./stage-kit";
 import { HUE, TERNATE, TIDORE, ROW, slotX, MORE_X, BerthSvg } from "./schroeder-bernstein-scene-kit-parts";
@@ -90,7 +90,7 @@ interface HarboursProps {
 /** Both harbour rows with their berth numbers and names, and the "…" past each row. */
 export function Harbours({ labels, emptyTernate = [], emptyTidore = [], fade = 1 }: HarboursProps) {
   const renderTernateBerth = (berth: number, index: number) => {
-    const berthFade = emptyTernate.includes(berth) ? fade : 0;
+    const berthFade = includes(emptyTernate, berth) ? fade : 0;
     const ternateBerthKey = `t${berth}`;
     return (
       <BerthSvg
@@ -104,7 +104,7 @@ export function Harbours({ labels, emptyTernate = [], emptyTidore = [], fade = 1
   };
   const ternateBerths = map(TERNATE, renderTernateBerth);
   const renderTidoreBerth = (z: number, index: number) => {
-    const berthFade = emptyTidore.includes(z) ? fade : 0;
+    const berthFade = includes(emptyTidore, z) ? fade : 0;
     const tidoreBerthKey = `d${z}`;
     return (
       <BerthSvg

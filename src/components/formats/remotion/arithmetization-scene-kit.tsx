@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { map, round } from "lodash-es";
+import { map, round, startsWith, split } from "lodash-es";
 import { HUE } from "./integer-scene-kit-parts";
 
 const CARD = {
@@ -48,7 +48,7 @@ export function Card({
 const SUB_SPANS_MARK = { baselineShift: "sub", fontSize: "68%" } as const;
 
 const createSubSpan = (part: string, index: number) =>
-  part.startsWith("_") ? (
+  startsWith(part, "_") ? (
     <tspan key={index} {...SUB_SPANS_MARK}>
       {part.slice(1)}
     </tspan>
@@ -58,7 +58,7 @@ const createSubSpan = (part: string, index: number) =>
 
 /** Text whose `_ℤ`, `_ℚ`, `_ℝ`, `_∼`, `_∽` marks are drawn as subscripts, e.g. "7_ℤ" or "[0, 0]_∼". */
 export function subSpans(text: string) {
-  return map(text.split(/(_[ℤℚℝ∼∽])/u), createSubSpan);
+  return map(split(text, /(_[ℤℚℝ∼∽])/u), createSubSpan);
 }
 
 const LINE_SHAPE = { fontWeight: "bold" } as const;

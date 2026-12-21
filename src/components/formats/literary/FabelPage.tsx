@@ -7,6 +7,7 @@ import { RichMathText } from "@/components/RichMathText";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { heading, surface } from "@/components/ui/recipes";
 import { fabel as fabelStyles } from "./FabelFormat.styles";
+import { Box } from "@/components/ui/Blocks";
 
 const ui = formatsUi.fabel;
 /** A page slides out to the left before the next slides in from the right. */
@@ -64,10 +65,10 @@ export const FabelPage = ({ page, pageCount }: FabelPageProps) => (
   <AnimatePresence mode={PRESENCE_MODE}>
     <motion.div key={page.pageNumber} {...PAGE_MOTION} className={fabelStyles.page()}>
       <PagePicture page={page} />
-      <div className={fabelStyles.textColumn()}>
+      <Box className={fabelStyles.textColumn()}>
         <PageStory page={page} pageCount={pageCount} />
         <ParentTip page={page} />
-      </div>
+      </Box>
     </motion.div>
   </AnimatePresence>
 );

@@ -13,6 +13,8 @@ import { NotionistAvatar } from "./NotionistAvatar";
 import { ThreadPostItem } from "./ThreadParts";
 import { thread as threadStyles } from "./ThreadFormat.styles";
 import type { ThreadPost } from "@/data/schema/format-items";
+import { map } from "lodash-es";
+import { Article, Box } from "@/components/ui/Blocks";
 
 const ui = formatsUi.thread;
 const AUTHOR_AVATAR_SIZE = "lg";
@@ -90,15 +92,15 @@ export function ThreadFormat({ topic: { slug, title, thread } }: ThreadFormatPro
       />
     );
   };
-  const postItems = posts.map(renderPost);
+  const postItems = map(posts, renderPost);
 
   return (
-    <article className={CLASS_NAMES.root}>
+    <Article className={CLASS_NAMES.root}>
       <ThreadHeader slug={slug} title={title} />
-      <div className={CLASS_NAMES.thread}>
+      <Box className={CLASS_NAMES.thread}>
         <ThreadAuthor thread={thread} />
-        <div>{postItems}</div>
-      </div>
-    </article>
+        <Box>{postItems}</Box>
+      </Box>
+    </Article>
   );
 }

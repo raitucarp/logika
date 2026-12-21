@@ -23,6 +23,9 @@ const SECTION_MILLISECONDS = 3600;
 
 const ignoreCloseFailure = () => {};
 
+/** A soft triangle wave for each note of the chord. */
+const SOFT_TONE: OscillatorOptions = { type: "triangle" };
+
 /**
  * Plays a gentle chord per lyric section and, while playing, moves to the next section on a timer.
  * The audio context is made on first use and closed when the song leaves the page.
@@ -50,9 +53,8 @@ export function useChordPlayer(sectionCount: number) {
       const now = context.currentTime;
       const playChordNote = (frequency: number, noteIndex: number) => {
         const startAt = now + noteIndex * NOTE_STAGGER;
-        const oscillator = context.createOscillator();
+        const oscillator = new OscillatorNode(context, SOFT_TONE);
         const gain = context.createGain();
-        oscillator.type = "triangle";
         oscillator.frequency.setValueAtTime(frequency, startAt);
         gain.gain.setValueAtTime(0.0001, startAt);
         gain.gain.exponentialRampToValueAtTime(0.055, startAt + 0.08);

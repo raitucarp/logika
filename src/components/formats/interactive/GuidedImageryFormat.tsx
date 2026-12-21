@@ -11,6 +11,8 @@ import { StepScene, StepWords } from "./ImageryStep";
 import { useImageryTimer } from "./useImageryTimer";
 import { guidedImagery as guidedImageryStyles } from "./GuidedImageryFormat.styles";
 import type { GuidedImageryStep } from "@/data/schema/format-items";
+import { find } from "lodash-es";
+import { Article, Box } from "@/components/ui/Blocks";
 
 const ui = formatsUi.guidedImagery;
 const CLASS_NAMES = {
@@ -73,7 +75,7 @@ function StepTurns({ stepIndex, stepCount, onGoTo }: StepTurnsProps) {
   );
 }
 
-const hasImage = ({ image }: GuidedImageryStep) => image;
+const hasImage = ({ image }: GuidedImageryStep) => Boolean(image);
 
 interface GuidedImageryFormatProps {
   readonly topic: TopicContent;
@@ -84,12 +86,12 @@ export function GuidedImageryFormat({ topic: { slug, guidedImagery } }: GuidedIm
   const { title, intro, steps } = guidedImagery;
   const { stepIndex, step, secondsLeft, isRunning, goToStep, toggleTimer } = useImageryTimer(steps);
   const stepCount = steps.length;
-  const fallbackImage = steps.find(hasImage)?.image || `/images/${slug}/guided-1.webp`;
+  const fallbackImage = find(steps, hasImage)?.image || `/images/${slug}/guided-1.webp`;
 
   return (
-    <article className={CLASS_NAMES.root}>
+    <Article className={CLASS_NAMES.root}>
       <ImageryHeader title={title} intro={intro} />
-      <div className={CLASS_NAMES.stage}>
+      <Box className={CLASS_NAMES.stage}>
         <StepScene
           step={step}
           stepCount={stepCount}
@@ -101,7 +103,7 @@ export function GuidedImageryFormat({ topic: { slug, guidedImagery } }: GuidedIm
         <StepWords step={step}>
           <StepTurns stepIndex={stepIndex} stepCount={stepCount} onGoTo={goToStep} />
         </StepWords>
-      </div>
-    </article>
+      </Box>
+    </Article>
   );
 }

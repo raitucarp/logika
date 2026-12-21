@@ -7,6 +7,8 @@ import { RichMathText } from "@/components/RichMathText";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { surface, text } from "@/components/ui/recipes";
 import { storyMapping as storyMappingStyles } from "./StoryMappingSection.styles";
+import { map } from "lodash-es";
+import { Box, Paragraph, Section, SectionHeading } from "@/components/ui/Blocks";
 
 const ui = formatsUi.storyMapping;
 const CLASS_NAMES = {
@@ -79,15 +81,15 @@ export function StoryMappingSection({ topicTitle, mappings }: StoryMappingSectio
   const renderMappingCard = (mapping: ShortStoryMapping, index: number) => (
     <MappingCard key={index} mapping={mapping} />
   );
-  const mappingCards = mappings.map(renderMappingCard);
+  const mappingCards = map(mappings, renderMappingCard);
   return (
-    <section className={CLASS_NAMES.root}>
-      <h2 className={CLASS_NAMES.title}>{ui.heading}</h2>
-      <p className={CLASS_NAMES.lead}>
+    <Section className={CLASS_NAMES.root}>
+      <SectionHeading className={CLASS_NAMES.title}>{ui.heading}</SectionHeading>
+      <Paragraph className={CLASS_NAMES.lead}>
         {ui.leadPrefix} {topicTitle}.
-      </p>
+      </Paragraph>
 
-      <div className={CLASS_NAMES.cards}>{mappingCards}</div>
-    </section>
+      <Box className={CLASS_NAMES.cards}>{mappingCards}</Box>
+    </Section>
   );
 }

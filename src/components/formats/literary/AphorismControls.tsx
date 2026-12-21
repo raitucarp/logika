@@ -5,8 +5,9 @@ import { map } from "lodash-es";
 import { PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
-import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
+import { ICON_SIZES } from "@/components/ui/attributes";
 import { aphorism as aphorismStyles } from "./AphorismFormat.styles";
+import { Box, PlainButton } from "@/components/ui/Blocks";
 
 const ui = formatsUi.aphorisms;
 const CLASS_NAMES = {
@@ -29,18 +30,13 @@ export function AphorismNumbers({ items, featuredIndex, onFeature }: AphorismNum
     const featureThis = () => onFeature(index);
     const isFeatured = index === featuredIndex;
     return (
-      <button
-        key={number}
-        type={BUTTON_TYPE}
-        onClick={featureThis}
-        className={aphorismStyles.number({ active: isFeatured })}
-      >
+      <PlainButton key={number} onPress={featureThis} className={aphorismStyles.number({ active: isFeatured })}>
         {number}
-      </button>
+      </PlainButton>
     );
   };
   const numberButtons = map(items, numberButtonOf);
-  return <div className={CLASS_NAMES.numbers}>{numberButtons}</div>;
+  return <Box className={CLASS_NAMES.numbers}>{numberButtons}</Box>;
 }
 
 interface QuoteTurnsProps {
@@ -50,12 +46,12 @@ interface QuoteTurnsProps {
 
 /** One saying back, or one on. */
 export const QuoteTurns = ({ onPrevious, onNext }: QuoteTurnsProps) => (
-  <div className={CLASS_NAMES.turns}>
-    <button type={BUTTON_TYPE} onClick={onPrevious} className={aphorismStyles.nav()}>
+  <Box className={CLASS_NAMES.turns}>
+    <PlainButton onPress={onPrevious} className={aphorismStyles.nav()}>
       <PiCaretLeftBold className={ICON_SIZES.sm} /> {ui.prevLabel}
-    </button>
-    <button type={BUTTON_TYPE} onClick={onNext} className={CLASS_NAMES.nextButton}>
+    </PlainButton>
+    <PlainButton onPress={onNext} className={CLASS_NAMES.nextButton}>
       {ui.nextLabel} <PiCaretRightBold className={ICON_SIZES.sm} />
-    </button>
-  </div>
+    </PlainButton>
+  </Box>
 );

@@ -15,6 +15,8 @@ import type {
   SourceExcerptProps,
   SourceExcerptsProps,
 } from "./learn-more-parts-types";
+import { startsWith, endsWith, split, map, toLower, includes } from "lodash-es";
+import { Section, SectionHeading } from "@/components/ui/Blocks";
 
 const ui = formatsUi.learnMore;
 const badges: Record<string, string> = ui.badges;
@@ -34,7 +36,7 @@ const INLINE_MATH = /(\$[^$]+\$)/g;
 const HIGHLIGHTED_KINDS: readonly LearnMoreBlock["kind"][] = ["defn", "prop"];
 
 function ExcerptPiece({ piece }: ExcerptPieceProps) {
-  const isInlineMath = piece.startsWith("$") && piece.endsWith("$");
+  const isInlineMath = startsWith(piece, "$") && endsWith(piece, "$");
   const pieceTex = piece.slice(1, -1);
   if (isInlineMath) return <MathTex tex={pieceTex} />;
   return <RichMathText text={piece} />;
@@ -44,7 +46,7 @@ const renderPiece = (piece: string, index: number) => <ExcerptPiece key={index} 
 
 /** Prose whose `$…$` spans are typeset as math and the rest as rich text. */
 export function ExcerptText({ text: excerpt }: ExcerptTextProps) {
-  const pieces = excerpt.split(INLINE_MATH).map(renderPiece);
+  const pieces = map(split(excerpt, INLINE_MATH), renderPiece);
   return <>{pieces}</>;
 }
 const EXCERPT_FORMULA_TONE: FormulaTone = "compact";
@@ -80,18 +82,18 @@ export function SourceExcerpts({ excerpts, isShown }: SourceExcerptsProps) {
   const renderExcerptCard = (excerpt: SourceExcerptItem, index: number) => (
     <SourceExcerpt key={index} excerpt={excerpt} />
   );
-  const excerptCards = excerpts.map(renderExcerptCard);
+  const excerptCards = map(excerpts, renderExcerptCard);
   return (
-    <section className={CLASS_NAMES.excerpts}>
-      <h2 className={learnMoreStyles.sourceTitle()}>{ui.sourceSectionTitle}</h2>
+    <Section className={CLASS_NAMES.excerpts}>
+      <SectionHeading className={learnMoreStyles.sourceTitle()}>{ui.sourceSectionTitle}</SectionHeading>
       {excerptCards}
-    </section>
+    </Section>
   );
 }
 
 /** A title, unless it only repeats the block's badge. */
 function BlockTitle({ title, badge }: BlockTitleProps) {
-  if (!title || title.toLowerCase() === badge.toLowerCase()) return null;
+  if (!title || toLower(title) === toLower(badge)) return null;
   return (
     <span className={CLASS_NAMES.cardTitle}>
       <RichMathText text={title} />
@@ -117,7 +119,7 @@ const ParagraphBlock = ({ block: { body, formula } }: LearnBlockProps) => (
 /** A definition, example or the like, under a badge that names its kind. */
 function BadgedBlock({ block: { kind, title, tag, body, formula } }: LearnBlockProps) {
   const badge = badges[kind] ?? kind;
-  const isHighlighted = HIGHLIGHTED_KINDS.includes(kind);
+  const isHighlighted = includes(HIGHLIGHTED_KINDS, kind);
   return (
     <div className={CLASS_NAMES.card}>
       <div className={CLASS_NAMES.cardHead}>

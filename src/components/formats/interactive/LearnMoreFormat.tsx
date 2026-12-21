@@ -12,6 +12,8 @@ import { trackActivity } from "@/lib/analytics/activity";
 import { ExcerptText, LearnBlock, SourceExcerpts } from "./LearnMoreParts";
 import { learnMore as learnMoreStyles } from "./LearnMoreFormat.styles";
 import type { LearnMoreBlock } from "@/data/schema/format-items";
+import { map } from "lodash-es";
+import { Article, Box, Header } from "@/components/ui/Blocks";
 
 const ui = formatsUi.learnMore;
 const CLASS_NAMES = {
@@ -90,23 +92,23 @@ export function LearnMoreFormat({ topic }: LearnMoreTitleProps) {
     setIsSourceShown(!isSourceShown);
   };
   const hasExcerpts = sourceExcerpts.length > 0;
-  const learnBlocks = blocks.map(renderLearnBlock);
+  const learnBlocks = map(blocks, renderLearnBlock);
 
   return (
-    <article className={CLASS_NAMES.root}>
-      <header className={learnMoreStyles.header()}>
-        <div className={learnMoreStyles.headerRow()}>
+    <Article className={CLASS_NAMES.root}>
+      <Header className={learnMoreStyles.header()}>
+        <Box className={learnMoreStyles.headerRow()}>
           <LearnMoreTitle topic={topic} />
-          <div className={CLASS_NAMES.sourceLinks}>
+          <Box className={CLASS_NAMES.sourceLinks}>
             <SourceToggle hasExcerpts={hasExcerpts} isShown={isSourceShown} onToggle={toggleSource} />
             <SourceLink href={githubUrl} />
-          </div>
-        </div>
+          </Box>
+        </Box>
         <LearnMoreBanner slug={slug} />
-      </header>
+      </Header>
 
       <SourceExcerpts excerpts={sourceExcerpts} isShown={isSourceShown} />
-      <div className={CLASS_NAMES.blocks}>{learnBlocks}</div>
-    </article>
+      <Box className={CLASS_NAMES.blocks}>{learnBlocks}</Box>
+    </Article>
   );
 }

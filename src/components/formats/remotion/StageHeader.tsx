@@ -5,6 +5,7 @@ import type { AnimationSceneData } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import type { CssVariableStyle } from "@/lib/css-variables";
 import { DARK_STAGE } from "./stage-kit";
+import { split, map } from "lodash-es";
 
 export interface CompositionProps extends Record<string, unknown> {
   readonly scenes: AnimationSceneData[];
@@ -108,7 +109,7 @@ interface SvgMathTextProps {
 }
 
 export function SvgMathText({ text }: SvgMathTextProps) {
-  const parts = text.split(/([A-Za-z𝔹ℕℤℚℝ]\^[ωn*+\d]+|[A-Za-z𝔹]\*)/gu);
-  const mathParts = parts.map(renderMathPart);
+  const parts = split(text, /([A-Za-z𝔹ℕℤℚℝ]\^[ωn*+\d]+|[A-Za-z𝔹]\*)/gu);
+  const mathParts = map(parts, renderMathPart);
   return <>{mathParts}</>;
 }

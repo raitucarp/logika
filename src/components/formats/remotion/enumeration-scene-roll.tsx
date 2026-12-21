@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { floor, min } from "lodash-es";
+import { floor, min, replace } from "lodash-es";
 import { grow } from "./prop-scene-kit-parts";
 import { Stamp } from "./function-graph-scene-kit";
 import { MistDefinitions, RunnerSvg } from "./enumeration-scene-kit";
@@ -20,7 +20,7 @@ const STEP = 7;
 /** Turn k shows from frame START + k·STEP; `p` eases its badge in. */
 const shown = (frame: number, turn: number) => grow(frame, START + turn * STEP, START + turn * STEP + 5);
 
-const fill = (template: string | undefined, turn: number) => (template ?? "{{n}}").replace("{{n}}", String(turn));
+const fill = (template: string | undefined, turn: number) => replace(template ?? "{{n}}", "{{n}}", String(turn));
 
 const ROLL_SCENE = {
   naturalGallery: { x: X, y: ROWS[1], cell: CELL, from: FROM, to: TO, hasStair: true },

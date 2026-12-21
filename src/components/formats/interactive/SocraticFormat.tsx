@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { compact } from "lodash-es";
+import { compact, map } from "lodash-es";
 import { GiChatBubble } from "react-icons/gi";
 import { PiArrowsCounterClockwiseBold } from "react-icons/pi";
 import type { SocraticTurn, TopicContent } from "@/data/topic-schema";
@@ -12,6 +12,7 @@ import { container, coverImage, eyebrow, heading, surface, text } from "@/compon
 import { trackActivity } from "@/lib/analytics/activity";
 import { CurrentTurnPanel, DialogueBubble, type DialogueLine } from "./SocraticParts";
 import { socratic as socraticStyles } from "./SocraticFormat.styles";
+import { Article, Box, Header } from "@/components/ui/Blocks";
 
 const ui = formatsUi.socratic;
 const CLASS_NAMES = {
@@ -43,7 +44,7 @@ interface ChooseInput {
 function useSocraticDialogue(turns: readonly SocraticTurn[]) {
   const [firstTurn] = turns;
   const pairTurnWithId = (turn: SocraticTurn): [string, SocraticTurn] => [turn.id, turn];
-  const turnsById = new Map(turns.map(pairTurnWithId));
+  const turnsById = new Map(map(turns, pairTurnWithId));
   const [history, setHistory] = useState<DialogueLine[]>([lineOf(firstTurn)]);
   const [currentId, setCurrentId] = useState(firstTurn.id);
 
@@ -125,21 +126,21 @@ export function SocraticFormat({ topic: { slug, socratic } }: SocraticFormatProp
   const { history, currentTurn, choose, advance, restart } = useSocraticDialogue(turns);
   const hasStarted = history.length > 1;
   const renderBubble = (line: DialogueLine, lineIndex: number) => <DialogueBubble key={lineIndex} line={line} />;
-  const bubbles = history.map(renderBubble);
+  const bubbles = map(history, renderBubble);
 
   return (
-    <article className={CLASS_NAMES.root}>
-      <header className={CLASS_NAMES.header}>
-        <div className={socraticStyles.headerRow()}>
+    <Article className={CLASS_NAMES.root}>
+      <Header className={CLASS_NAMES.header}>
+        <Box className={socraticStyles.headerRow()}>
           <DialogueTitle socratic={socratic} turnCount={history.length} />
           <RestartButton hasStarted={hasStarted} onRestart={restart} />
-        </div>
+        </Box>
         <DialogueBanner slug={slug} />
-      </header>
+      </Header>
 
-      <div className={CLASS_NAMES.dialogue}>{bubbles}</div>
+      <Box className={CLASS_NAMES.dialogue}>{bubbles}</Box>
 
       <CurrentTurnPanel turn={currentTurn} onChoose={choose} onAdvance={advance} />
-    </article>
+    </Article>
   );
 }

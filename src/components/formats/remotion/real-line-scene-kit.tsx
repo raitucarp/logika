@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { map, range, round } from "lodash-es";
+import { map, range, round, replace } from "lodash-es";
 
 export const REAL_LINE_VIEW = "0 0 880 330";
 
@@ -24,7 +24,7 @@ export const HUE = {
 /** Fills `{{slot}}` placeholders of a stage label. */
 export const fillLabel = (template = "", slots: Record<string, string | number>) => {
   const fillStageSlot = (whole: string, key: string) => (key in slots ? String(slots[key]) : whole);
-  return template.replace(/\{\{(\w+)\}\}/g, fillStageSlot);
+  return replace(template, /\{\{(\w+)\}\}/g, fillStageSlot);
 };
 
 const CARVED_SQUARE = {

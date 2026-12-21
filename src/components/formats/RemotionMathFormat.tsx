@@ -11,6 +11,8 @@ import { container, eyebrow, heading, surface, text } from "@/components/ui/reci
 import { trackActivity } from "@/lib/analytics/activity";
 import { getTopicComposition } from "./topic-compositions";
 import { remotionMath as remotionMathStyles } from "./RemotionMathFormat.styles";
+import { map } from "lodash-es";
+import { Article, Box } from "@/components/ui/Blocks";
 
 const ui = formatsUi.animation;
 /** Each scene lasts this many frames; a jump lands a little after its start, once the title is in. */
@@ -117,19 +119,19 @@ export function RemotionMathFormat({ topic }: RemotionMathFormatProps) {
   const renderSceneButton = (label: string, index: number) => (
     <SceneButton key={index} label={label} index={index} isActive={selectedScene === index} onJump={jumpToScene} />
   );
-  const sceneButtons = sceneLabels.map(renderSceneButton);
+  const sceneButtons = map(sceneLabels, renderSceneButton);
 
   return (
-    <article className={CLASS_NAMES.root}>
+    <Article className={CLASS_NAMES.root}>
       <AnimationHeader animation={animation} />
 
-      <div className={CLASS_NAMES.stage}>
-        <div className={CLASS_NAMES.player}>
+      <Box className={CLASS_NAMES.stage}>
+        <Box className={CLASS_NAMES.player}>
           <Player ref={playerRef} component={CompositionComponent} inputProps={inputProps} {...PLAYER_SETTINGS} />
-        </div>
+        </Box>
 
-        <div className={CLASS_NAMES.scenes}>{sceneButtons}</div>
-      </div>
-    </article>
+        <Box className={CLASS_NAMES.scenes}>{sceneButtons}</Box>
+      </Box>
+    </Article>
   );
 }

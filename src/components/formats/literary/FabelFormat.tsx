@@ -13,6 +13,8 @@ import { trackActivity } from "@/lib/analytics/activity";
 import { FabelPage, type FabelPageContent } from "./FabelPage";
 import { fabel as fabelStyles } from "./FabelFormat.styles";
 import type { FablePage } from "@/data/schema/format-items";
+import { map } from "lodash-es";
+import { Article, Box } from "@/components/ui/Blocks";
 
 const ui = formatsUi.fabel;
 const MORAL_MOTION = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 } } as const;
@@ -60,7 +62,7 @@ function PageDots({ pages, pageIndex, onGoTo }: PageTurnsProps) {
       />
     );
   };
-  const dots = pages.map(renderDot);
+  const dots = map(pages, renderDot);
   return <div className={CLASS_NAMES.dots}>{dots}</div>;
 }
 
@@ -117,13 +119,13 @@ export function FabelFormat({ topic: { fabel } }: FabelFormatProps) {
     setPageIndex(nextIndex);
   };
   return (
-    <article className={CLASS_NAMES.root}>
+    <Article className={CLASS_NAMES.root}>
       <FabelHeader fabel={fabel} />
-      <div className={CLASS_NAMES.book}>
+      <Box className={CLASS_NAMES.book}>
         <FabelPage page={pages[pageIndex]} pageCount={pageCount} />
         <PageTurns pages={pages} pageIndex={pageIndex} onGoTo={turnTo} />
-      </div>
+      </Box>
       <MoralCard isShown={isLastPage} moral={moral} />
-    </article>
+    </Article>
   );
 }

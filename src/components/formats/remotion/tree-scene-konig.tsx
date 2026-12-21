@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { constant, filter, includes, map } from "lodash-es";
+import { constant, filter, includes, map, indexOf } from "lodash-es";
 import { match } from "ts-pattern";
 import { treeLayout } from "@/components/formats/labs/tree-tree-math";
 import { grow } from "./prop-scene-kit-parts";
@@ -32,7 +32,7 @@ export function KonigScene({ frame, labels }: ActionProps) {
   const { spots, slots } = treeLayout(SHAPE);
   const span = PANEL.width / slots;
   const deadProgress = grow(frame, 44, 54);
-  const litAt = (string: string) => 54 + PATH.indexOf(string) * 9;
+  const litAt = (string: string) => 54 + indexOf(PATH, string) * 9;
   const isLit = (string: string) => includes(PATH, string) && frame >= litAt(string);
   const toneOf = (string: string) =>
     match({ isLit: isLit(string), isDead: !includes(PATH, string) && deadProgress > 0.5 })
@@ -57,7 +57,7 @@ export function KonigScene({ frame, labels }: ActionProps) {
     tone: toneOf(to),
   });
   const edges = map(SHAPE.links, createEdge);
-  const tip = nodes[STRINGS.indexOf("0101")];
+  const tip = nodes[indexOf(STRINGS, "0101")];
   const isOffPathNode = ({ id }: SketchNode) => id !== "" && !includes(PATH, id);
   const renderSideLabel = ({ id, x, y }: SketchNode) => {
     const finiteTextKey = `mark-${id}`;

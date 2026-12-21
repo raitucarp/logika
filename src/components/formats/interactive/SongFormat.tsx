@@ -10,6 +10,8 @@ import { container, heading } from "@/components/ui/recipes";
 import { trackActivity } from "@/lib/analytics/activity";
 import { useChordPlayer } from "./useChordPlayer";
 import { song as songStyles } from "./SongFormat.styles";
+import { map } from "lodash-es";
+import { Article, Box } from "@/components/ui/Blocks";
 
 const ui = formatsUi.song;
 const CLASS_NAMES = {
@@ -35,7 +37,7 @@ interface LyricSectionProps {
 const renderLyricLine = (line: string, lineIndex: number) => <p key={lineIndex}>{line}</p>;
 
 function LyricSection({ section: { label, lines }, isActive, onPlay }: LyricSectionProps) {
-  const lyricLines = lines.map(renderLyricLine);
+  const lyricLines = map(lines, renderLyricLine);
   return (
     <div onClick={onPlay} className={songStyles.section({ active: isActive })}>
       <div className={CLASS_NAMES.labelRow}>
@@ -109,14 +111,14 @@ export function SongFormat({ topic: { song } }: SongFormatProps) {
     };
     return <LyricSection key={index} section={section} isActive={isActive} onPlay={playThisSection} />;
   };
-  const lyricSections = sections.map(renderLyricSection);
+  const lyricSections = map(sections, renderLyricSection);
 
   return (
-    <article className={CLASS_NAMES.root}>
-      <div className={CLASS_NAMES.sheet} style={backgroundStyle}>
+    <Article className={CLASS_NAMES.root}>
+      <Box className={CLASS_NAMES.sheet} style={backgroundStyle}>
         <SongHero song={song} isPlaying={isPlaying} onTogglePlay={handleTogglePlay} />
-        <div className={songStyles.lyrics()}>{lyricSections}</div>
-      </div>
-    </article>
+        <Box className={songStyles.lyrics()}>{lyricSections}</Box>
+      </Box>
+    </Article>
   );
 }

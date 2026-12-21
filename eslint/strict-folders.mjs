@@ -1,41 +1,5 @@
 import { endsWith, map, replace } from "lodash-es";
-
-/**
- * Folders (and a few single files at the top of src/components) that already meet every rule of the code overhaul.
- * The list only grows: a place joins once it is clean, and the list ends as src/**. Code that will be rebuilt (games,
- * labs, the old 3D engine) joins when it is rebuilt.
- */
-const STRICT_PLACES = [
-  "src/app/[part]",
-  "src/app/error.tsx",
-  "src/app/global-error.tsx",
-  "src/app/not-found.tsx",
-  "src/app/profil",
-  "src/components/SiteFooter.styles.ts",
-  "src/components/SiteFooter.tsx",
-  "src/components/SiteHeader.styles.ts",
-  "src/components/SiteHeader.tsx",
-  "src/components/about",
-  "src/components/analytics",
-  "src/components/chapter",
-  "src/components/document",
-  "src/components/errors",
-  "src/components/footer",
-  "src/components/footnote",
-  "src/components/glossary",
-  "src/components/header",
-  "src/components/home",
-  "src/components/math",
-  "src/components/navigation",
-  "src/components/privacy",
-  "src/components/profile",
-  "src/components/review",
-  "src/components/seo",
-  "src/components/topic",
-  "src/components/ui",
-  "src/lib/analytics",
-  "src/lib/seo",
-];
+import { STRICT_PLACES } from "./strict-places.mjs";
 
 /** Route folders such as [part] are written with brackets, which a glob would read as a character class. */
 const escapeBrackets = (place) => replace(place, /[[\]]/g, "\\$&");

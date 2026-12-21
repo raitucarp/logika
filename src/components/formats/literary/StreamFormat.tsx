@@ -9,6 +9,8 @@ import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { container, coverImage, eyebrow, heading, surface } from "@/components/ui/recipes";
 import { stream as streamStyles } from "./StreamFormat.styles";
+import { map } from "lodash-es";
+import { Article, Box } from "@/components/ui/Blocks";
 
 const ui = formatsUi.stream;
 const ROMAN_NUMERALS = ["I", "II", "III", "IV"];
@@ -77,12 +79,12 @@ export function StreamOfConsciousnessFormat({ topic }: StreamOfConsciousnessForm
   const { slug, streamOfConsciousness } = topic;
   const { title, subtitle, paragraphs } = streamOfConsciousness;
   const ornamentImage = topicOrnament(slug, "kesadaran");
-  const streamParagraphs = paragraphs.map(renderStreamParagraph);
+  const streamParagraphs = map(paragraphs, renderStreamParagraph);
 
   return (
-    <article className={CLASS_NAMES.root}>
+    <Article className={CLASS_NAMES.root}>
       <StreamHeader title={title} subtitle={subtitle} ornamentImage={ornamentImage} />
-      <div className={streamStyles.paragraphs()}>{streamParagraphs}</div>
-    </article>
+      <Box className={streamStyles.paragraphs()}>{streamParagraphs}</Box>
+    </Article>
   );
 }

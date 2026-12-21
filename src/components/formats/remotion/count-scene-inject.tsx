@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { includes, map, range, reject, round, sortBy, sum, times } from "lodash-es";
+import { includes, map, range, reject, round, sortBy, sum, times, indexOf } from "lodash-es";
 import { grow } from "./prop-scene-kit-parts";
 import { fill } from "../labs/inverse-math-text";
 import { allLists, hasHouse } from "../labs/count-trap-math";
@@ -58,9 +58,9 @@ export function InjectScene({ frame, labels }: ActionProps) {
   const lists = [...singles, ...others];
   /** The singletons {x} stand in the first column, every other list fills the three columns beside them. */
   const spot = (listMask: number) => {
-    const index = others.indexOf(listMask);
+    const index = indexOf(others, listMask);
     return index < 0
-      ? { x: SHELF.x, y: SHELF.y + singles.indexOf(listMask) * SHELF.row }
+      ? { x: SHELF.x, y: SHELF.y + indexOf(singles, listMask) * SHELF.row }
       : { x: SHELF.x + (1 + (index % 3)) * SHELF.step, y: SHELF.y + Math.floor(index / 3) * SHELF.row };
   };
   const groupOf = (listMask: number) => {
@@ -69,7 +69,7 @@ export function InjectScene({ frame, labels }: ActionProps) {
   };
   const renderList = (list: number, index: number) => {
     const scrollSpot = spot(list);
-    const x = singles.indexOf(list);
+    const x = indexOf(singles, list);
     const isHit = x >= 0 && frame >= ARROW_AT + x * ARROW_FRAMES + ARROW_FRAMES;
     const scrollTone = isHit ? "gold" : "plain";
     const scrollOpacity = grow(frame, 10 + index, 16 + index);

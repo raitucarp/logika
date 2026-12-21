@@ -12,6 +12,8 @@ import { trackAppearance } from "@/lib/analytics/activity";
 import { shortStory as shortStoryStyles } from "./ShortStoryFormat.styles";
 import type { FontPreset } from "@/components/header/presets";
 import type { ThemeSettings } from "@/store/atoms";
+import { find, map } from "lodash-es";
+import { Box, Span } from "@/components/ui/Blocks";
 
 const ui = formatsUi.shortStory;
 const CLASS_NAMES = {
@@ -49,14 +51,14 @@ function ReadingControls() {
   const [theme, setTheme] = useAtom(themeSettingsAtom);
   const changeFont = ({ target: { value } }: ChangeEvent<HTMLSelectElement>) => {
     const isChosenFont = ({ id }: FontPreset) => id === value;
-    const chosenFont = FONTS.find(isChosenFont);
+    const chosenFont = find(FONTS, isChosenFont);
     if (!chosenFont) return;
     const { id: font } = chosenFont;
     trackAppearance({ font });
     const updateFont = (settings: ThemeSettings) => ({ ...settings, font });
     setTheme(updateFont);
   };
-  const fontOptions = FONTS.map(renderFontOption);
+  const fontOptions = map(FONTS, renderFontOption);
   const renderScale = ({ id, compactLabel }: ScalePreset) => {
     const chooseScale = () => {
       trackAppearance({ textScale: id });
@@ -74,7 +76,7 @@ function ReadingControls() {
       </button>
     );
   };
-  const scaleButtons = SCALES.map(renderScale);
+  const scaleButtons = map(SCALES, renderScale);
   return (
     <div className={CLASS_NAMES.controls}>
       <select
@@ -102,19 +104,19 @@ export function ShortStoryBar({ scrollPercent, totalMinutes }: ShortStoryBarProp
   const timeLeft = isDone ? ui.doneLabel : `${ui.remainingPrefix}${remainingMinutes}${ui.remainingSuffix}`;
   const progressStyle = { width: `${scrollPercent}%` };
   return (
-    <div className={shortStoryStyles.bar()}>
-      <div className={CLASS_NAMES.barInner}>
-        <div className={shortStoryStyles.status()}>
+    <Box className={shortStoryStyles.bar()}>
+      <Box className={CLASS_NAMES.barInner}>
+        <Box className={shortStoryStyles.status()}>
           <PiClockDuotone className={CLASS_NAMES.clock} />
-          <span>
+          <Span>
             {timeLeft} ({scrollPercent}%)
-          </span>
-        </div>
+          </Span>
+        </Box>
         <ReadingControls />
-      </div>
-      <div className={CLASS_NAMES.progressTrack}>
-        <div className={shortStoryStyles.progress()} style={progressStyle} />
-      </div>
-    </div>
+      </Box>
+      <Box className={CLASS_NAMES.progressTrack}>
+        <Box className={shortStoryStyles.progress()} style={progressStyle} />
+      </Box>
+    </Box>
   );
 }

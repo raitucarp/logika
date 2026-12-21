@@ -13,6 +13,8 @@ import { trackActivity } from "@/lib/analytics/activity";
 import { joinClassNames } from "@/lib/class-names";
 import { AphorismNumbers, QuoteTurns } from "./AphorismControls";
 import { aphorism as aphorismStyles } from "./AphorismFormat.styles";
+import { padStart } from "lodash-es";
+import { Article, Box } from "@/components/ui/Blocks";
 
 const ui = formatsUi.aphorisms;
 /** One quote leaves upward before the next rises into its place. */
@@ -71,7 +73,7 @@ interface QuoteProps {
 
 /** The featured aphorism: its place in the set, its words, and what they echo. */
 function FeaturedQuote({ item: { number, text: quote, resonance }, itemCount }: QuoteProps) {
-  const paddedCount = String(itemCount).padStart(2, "0");
+  const paddedCount = padStart(String(itemCount), 2, "0");
   return (
     <AnimatePresence mode={PRESENCE_MODE}>
       <motion.div key={number} {...QUOTE_MOTION}>
@@ -112,13 +114,13 @@ export function AphorismFormat({ topic }: AphorismFormatProps) {
   const showNext = () => feature((featuredIndex + 1) % itemCount);
 
   return (
-    <article className={CLASS_NAMES.root}>
+    <Article className={CLASS_NAMES.root}>
       <AphorismHeader title={title} intro={intro} ornamentImage={ornamentImage} />
-      <div className={CLASS_NAMES.stage}>
+      <Box className={CLASS_NAMES.stage}>
         <FeaturedQuote item={current} itemCount={itemCount} />
         <QuoteTurns onPrevious={showPrevious} onNext={showNext} />
-      </div>
+      </Box>
       <AphorismNumbers items={items} featuredIndex={featuredIndex} onFeature={feature} />
-    </article>
+    </Article>
   );
 }

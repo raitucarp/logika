@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { clamp, map, range } from "lodash-es";
+import { clamp, map, range, join } from "lodash-es";
 import { match } from "ts-pattern";
 import { grow } from "./prop-scene-kit-parts";
 import { fill } from "../labs/inverse-math-text";
@@ -103,7 +103,7 @@ export function FlipScene({ frame, labels }: ActionProps) {
       <text {...FLIP_SCENE.readTitle}>{labels.readTitle}</text>
       {readingLine}
       <text {...FLIP_SCENE.tuneText} opacity={tuneNameOpacity}>
-        {fill(labels.tuneLine ?? "{{list}}", { list: tune.join(" ") })}
+        {fill(labels.tuneLine ?? "{{list}}", { list: join(tune, " ") })}
       </text>
       <text {...FLIP_SCENE.noteText} opacity={tuneNoteOpacity}>
         {labels.flipNote}

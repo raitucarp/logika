@@ -7,6 +7,7 @@ import { MistDefinitions, RunnerSvg } from "./enumeration-scene-kit";
 import { GallerySvg } from "./enumeration-scene-gallery";
 import { ENUMERATION_VIEW, HUE, doorX, type DoorState } from "./enumeration-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import { replace } from "lodash-es";
 
 const CELL = 56;
 const FROM = 0;
@@ -19,7 +20,7 @@ const EVEN_FROM = 74;
 const EVEN_STEP = 3;
 
 const fill = (template: string | undefined, slot: string, number: number) =>
-  (template ?? `{{${slot}}}`).replace(`{{${slot}}}`, String(number));
+  replace(template ?? `{{${slot}}}`, `{{${slot}}}`, String(number));
 
 const BUE_SCENE = {
   countdownText: {

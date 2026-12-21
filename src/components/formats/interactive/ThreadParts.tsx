@@ -11,6 +11,7 @@ import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { ThreadConnector, ThreadReplies, type FlatReply } from "./ThreadReplies";
 import { NotionistAvatar } from "./NotionistAvatar";
 import { thread as threadStyles } from "./ThreadFormat.styles";
+import { Box, Paragraph } from "@/components/ui/Blocks";
 
 const CLASS_NAMES = {
   avatarColumn: "flex flex-col items-center",
@@ -94,27 +95,27 @@ export function ThreadPostItem({ thread, post, hasMore, isLiked, onToggleLike }:
   const replyCount = flatReplies.length;
   const isFollowed = replyCount > 0 || hasMore;
   return (
-    <div className={threadStyles.post()}>
-      <div className={threadStyles.row()}>
-        <div className={CLASS_NAMES.avatarColumn}>
+    <Box className={threadStyles.post()}>
+      <Box className={threadStyles.row()}>
+        <Box className={CLASS_NAMES.avatarColumn}>
           <NotionistAvatar seed={authorHandle} alt={authorName} />
           <ThreadConnector isShown={isFollowed} />
-        </div>
-        <div className={CLASS_NAMES.body}>
+        </Box>
+        <Box className={CLASS_NAMES.body}>
           <PostByline thread={thread} post={post} />
-          <p className={CLASS_NAMES.words}>
+          <Paragraph className={CLASS_NAMES.words}>
             <RichMathText text={postText} />
-          </p>
+          </Paragraph>
           <PostFormula formula={formula} />
-          <div className={threadStyles.actions()}>
+          <Box className={threadStyles.actions()}>
             <LikeButton isLiked={isLiked} likes={likes} onToggle={onToggleLike} />
             <PostCount Icon={PiArrowsLeftRightBold} count={reposts} />
             <PostCount Icon={PiChatCircleDuotone} count={replyCount} />
-          </div>
-        </div>
-      </div>
+          </Box>
+        </Box>
+      </Box>
 
       <ThreadReplies replies={flatReplies} />
-    </div>
+    </Box>
   );
 }

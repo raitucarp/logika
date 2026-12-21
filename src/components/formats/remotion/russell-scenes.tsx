@@ -4,6 +4,7 @@ import React from "react";
 import { interpolate } from "remotion";
 import { RichMathText } from "@/components/RichMathText";
 import { type RussellSceneProps, STAGE, CLAMP, Chip, Label } from "./russell-scenes-parts";
+import { map } from "lodash-es";
 
 const OVERLAY_STYLE: React.CSSProperties = { position: "absolute", inset: 0, width: 860, height: 330 };
 
@@ -46,7 +47,7 @@ export function GateScene({ frame, active, labels }: RussellSceneProps) {
       />
     );
   };
-  const passerChips = passers.map(renderPasserChip);
+  const passerChips = map(passers, renderPasserChip);
   const bouncedOpacity = bouncedX < 0 ? 0 : 1;
   const gateBarX = gateX - 14;
   const gateTextText = labels.gateRule ?? "";

@@ -7,6 +7,7 @@ import type { TopicContent } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { landing as landingStyles } from "../LandingFormat.styles";
+import { Box } from "@/components/ui/Blocks";
 
 type QuickDemo = NonNullable<TopicContent["landing"]["quickDemo"]>;
 
@@ -27,14 +28,14 @@ export function QuickDemoSwap({ quickDemo }: QuickDemoSwapProps) {
   const demoTex = isSwapped ? swappedTex : initialTex;
   const toggleSwap = () => setIsSwapped(toggleIsSwapped);
   return (
-    <div className={landingStyles.demo()}>
-      <div className={FORMULA_CLASS_NAME}>
+    <Box className={landingStyles.demo()}>
+      <Box className={FORMULA_CLASS_NAME}>
         <MathTex tex={demoTex} />
-      </div>
+      </Box>
       <motion.button type={BUTTON_TYPE} whileTap={SWAP_TAP} onClick={toggleSwap} className={landingStyles.swap()}>
         <PiShuffleBold className={ICON_SIZES.sm} />
         {swapLabel}
       </motion.button>
-    </div>
+    </Box>
   );
 }

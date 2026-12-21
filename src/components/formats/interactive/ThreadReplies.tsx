@@ -4,6 +4,8 @@ import { RichMathText } from "@/components/RichMathText";
 import { text } from "@/components/ui/recipes";
 import { NotionistAvatar } from "./NotionistAvatar";
 import { thread as threadStyles } from "./ThreadFormat.styles";
+import { map } from "lodash-es";
+import { Span } from "@/components/ui/Blocks";
 
 const { replyingPrefix } = formatsUi.thread;
 const REPLY_CONNECTOR_SIZE = "reply";
@@ -36,7 +38,7 @@ interface ThreadConnectorProps {
 /** The line down to the next post or reply, when there is one. */
 export function ThreadConnector({ isShown, size }: ThreadConnectorProps) {
   if (!isShown) return null;
-  return <span className={threadStyles.connector({ size })} />;
+  return <Span className={threadStyles.connector({ size })} />;
 }
 
 interface ReplyBylineProps {
@@ -91,6 +93,6 @@ export function ThreadReplies({ replies }: ThreadRepliesProps) {
     const hasNext = replyIndex < replies.length - 1;
     return <ReplyRow key={replyIndex} reply={reply} hasNext={hasNext} />;
   };
-  const replyRows = replies.map(renderReplyRow);
+  const replyRows = map(replies, renderReplyRow);
   return <>{replyRows}</>;
 }

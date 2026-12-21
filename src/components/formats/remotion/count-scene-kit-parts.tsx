@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { filter, join, map, round, split, trim } from "lodash-es";
+import { filter, join, map, round, split, trim, includes } from "lodash-es";
 import { RUNNING_KAMPUNG, RUNNING_SHORTS, type Grid, type Members } from "../labs/count-math";
 import type { StageLabels } from "./stage-kit";
 
@@ -33,7 +33,7 @@ export function exampleOf(labels: StageLabels): { shorts: string[]; grid: Grid }
   if (!labels.lists) return { shorts, grid: RUNNING_KAMPUNG };
   const rows = map(split(labels.lists, "|"), createRow);
   const createMembershipRow = (_: string, x: number) => {
-    const isMarkInRow = (y: string) => (rows[x] ?? []).includes(y);
+    const isMarkInRow = (y: string) => includes(rows[x] ?? [], y);
     return map(shorts, isMarkInRow);
   };
   return { shorts, grid: map(shorts, createMembershipRow) };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
-import { difference, forEach } from "lodash-es";
+import { difference, forEach, map, filter } from "lodash-es";
 import { GiHelp } from "react-icons/gi";
 import { PiMagnifyingGlassDuotone } from "react-icons/pi";
 import formatsUi from "@/data/copy/formats-ui.json";
@@ -16,6 +16,7 @@ import { CategoryChips, FaqEntry, matchesFaq, type NumberedFaq } from "./FaqPart
 import { faq as faqStyles } from "./FaqFormat.styles";
 import type { FaqItem } from "@/data/schema/format-items";
 import type { FaqFormatProps, FaqHeaderProps, SearchFieldProps, ShownCountProps } from "./faq-format-types";
+import { Article, Aside, Box } from "@/components/ui/Blocks";
 
 const ui = formatsUi.faq;
 const CLASS_NAMES = {
@@ -95,9 +96,9 @@ export function FaqFormat({ topic }: FaqFormatProps) {
   const [query, setQuery] = useState("");
 
   const itemCount = items.length;
-  const numberedItems: NumberedFaq[] = items.map(createNumberedItem);
+  const numberedItems: NumberedFaq[] = map(items, createNumberedItem);
   const isShownQuestion = (item: NumberedFaq) => matchesFaq(item, selectedCategory, ui.allCategory, query);
-  const shownItems = numberedItems.filter(isShownQuestion);
+  const shownItems = filter(numberedItems, isShownQuestion);
   const openByDefault = [shownItems[0]?.id ?? ""];
   const reportQuestions = useQuestionReport(openByDefault);
   useSearchReport(query, shownItems.length);
@@ -106,19 +107,19 @@ export function FaqFormat({ topic }: FaqFormatProps) {
     setSelectedCategory(category);
   };
   const renderFaqEntry = (item: NumberedFaq) => <FaqEntry key={item.id} item={item} />;
-  const faqEntries = shownItems.map(renderFaqEntry);
+  const faqEntries = map(shownItems, renderFaqEntry);
 
   return (
-    <article className={CLASS_NAMES.root}>
-      <div className={faqStyles.layout()}>
-        <aside className={CLASS_NAMES.aside}>
+    <Article className={CLASS_NAMES.root}>
+      <Box className={faqStyles.layout()}>
+        <Aside className={CLASS_NAMES.aside}>
           <FaqHeader topic={topic} itemCount={itemCount} />
           <SearchField query={query} onQuery={setQuery} />
           <CategoryChips categories={ui.categories} selected={selectedCategory} onSelect={chooseCategory} />
           <ShownCount shownCount={shownItems.length} itemCount={itemCount} />
-        </aside>
+        </Aside>
 
-        <div className={CLASS_NAMES.entriesColumn}>
+        <Box className={CLASS_NAMES.entriesColumn}>
           <AlmanacAccordion
             type={ACCORDION_TYPE}
             defaultValue={openByDefault}
@@ -127,8 +128,8 @@ export function FaqFormat({ topic }: FaqFormatProps) {
           >
             {faqEntries}
           </AlmanacAccordion>
-        </div>
-      </div>
-    </article>
+        </Box>
+      </Box>
+    </Article>
   );
 }

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { interpolate } from "remotion";
-import { clamp, times } from "lodash-es";
+import { clamp, times, map } from "lodash-es";
 import type { AnimationSceneData } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import type { StageLabels } from "./stage-kit";
@@ -106,7 +106,7 @@ export function NestedMirrorScene({ frame, active, labels }: RussellSceneProps) 
     };
     return <Chip key={chip} text={chip} {...nestedChip} {...NESTED_MIRROR_SCENE.nestedChip} />;
   };
-  const mirrorChips = chips.map(renderMirrorChip);
+  const mirrorChips = map(chips, renderMirrorChip);
   const renderMirrorRing = (index: number) => {
     const ringStroke = index % 2 === 0 ? "#F06449" : "#EBC163";
     const mirrorRing = {

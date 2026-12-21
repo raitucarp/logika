@@ -10,6 +10,8 @@ import { container, coverImage, eyebrow, heading, surface } from "@/components/u
 import { joinClassNames } from "@/lib/class-names";
 import { poem as poemStyles } from "./PoemFormat.styles";
 import type { PoemStanza } from "@/data/schema/format-items";
+import { map } from "lodash-es";
+import { Article, Box } from "@/components/ui/Blocks";
 
 const { eyebrow: eyebrowText, noteHeading } = formatsUi.poem;
 const CLASS_NAMES = {
@@ -41,7 +43,7 @@ const PoemHeader = ({ title, subtitle }: PoemHeaderProps) => (
 const renderStanzaLine = (line: string, lineIndex: number) => <p key={lineIndex}>{line}</p>;
 
 function Stanza({ lines }: PoemStanza) {
-  const stanzaLines = lines.map(renderStanzaLine);
+  const stanzaLines = map(lines, renderStanzaLine);
   return <div className={CLASS_NAMES.stanza}>{stanzaLines}</div>;
 }
 
@@ -75,17 +77,17 @@ interface PoemFormatProps {
 /** The topic as a poem, with a note on its images and a picture beside it. */
 export function PoemFormat({ topic }: PoemFormatProps) {
   const { title, subtitle, stanzas, literaryNote, image } = topic.poem;
-  const stanzaBlocks = stanzas.map(renderStanzaBlock);
+  const stanzaBlocks = map(stanzas, renderStanzaBlock);
   return (
-    <article className={CLASS_NAMES.root}>
-      <div className={poemStyles.layout()}>
-        <div className={CLASS_NAMES.words}>
+    <Article className={CLASS_NAMES.root}>
+      <Box className={poemStyles.layout()}>
+        <Box className={CLASS_NAMES.words}>
           <PoemHeader title={title} subtitle={subtitle} />
-          <div className={poemStyles.stanzas()}>{stanzaBlocks}</div>
+          <Box className={poemStyles.stanzas()}>{stanzaBlocks}</Box>
           <LiteraryNote literaryNote={literaryNote} />
-        </div>
+        </Box>
         <PoemPicture image={image} title={title} />
-      </div>
-    </article>
+      </Box>
+    </Article>
   );
 }

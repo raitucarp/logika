@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { constant, map, range, round, size, split } from "lodash-es";
+import { constant, map, range, round, size, split, join } from "lodash-es";
 import { match } from "ts-pattern";
 import { parseBeats, type Bit, type Book } from "../labs/diagonal-math";
 import type { StageLabels } from "./stage-kit";
@@ -140,4 +140,4 @@ export function RowName({ y, label, color = HUE.ink }: RowNameProps) {
 const SUB = "₀₁₂₃₄₅₆₇₈₉";
 
 const toSubscriptDigit = (digit: string) => SUB.charAt(Number(digit));
-export const subscript = (number: number) => map(String(number), toSubscriptDigit).join("");
+export const subscript = (number: number) => join(map(String(number), toSubscriptDigit), "");

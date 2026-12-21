@@ -6,11 +6,11 @@ import { match, P } from "ts-pattern";
 import { PiTimerDuotone } from "react-icons/pi";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
-import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { coverImage, heading, surface } from "@/components/ui/recipes";
 import type { ImagerySteps } from "./useImageryTimer";
 import { guidedImagery as guidedImageryStyles } from "./GuidedImageryFormat.styles";
 import { constant } from "lodash-es";
+import { Box, Paragraph, Picture, PlainButton, SectionHeading, Span } from "@/components/ui/Blocks";
 
 const ui = formatsUi.guidedImagery;
 /** One step fades out before the next takes its place. */
@@ -57,21 +57,21 @@ export function StepScene({ step, stepCount, fallbackImage, secondsLeft, isRunni
   const sceneImage = image || fallbackImage;
   const timerLabel = timerLabelOf(isRunning, secondsLeft);
   return (
-    <div className={guidedImageryStyles.media()}>
-      <img src={sceneImage} alt={title} className={CLASS_NAMES.image} />
-      <div className={guidedImageryStyles.overlay()}>
-        <div className={CLASS_NAMES.heading}>
-          <span className={guidedImageryStyles.stage()}>
+    <Box className={guidedImageryStyles.media()}>
+      <Picture source={sceneImage} description={title} className={CLASS_NAMES.image} />
+      <Box className={guidedImageryStyles.overlay()}>
+        <Box className={CLASS_NAMES.heading}>
+          <Span className={guidedImageryStyles.stage()}>
             {ui.stagePrefix} {stepNumber} {ui.stageMiddle} {stepCount}
-          </span>
-          <h2 className={CLASS_NAMES.title}>{title}</h2>
-        </div>
-        <button type={BUTTON_TYPE} onClick={onToggleTimer} className={guidedImageryStyles.timer()}>
+          </Span>
+          <SectionHeading className={CLASS_NAMES.title}>{title}</SectionHeading>
+        </Box>
+        <PlainButton onPress={onToggleTimer} className={guidedImageryStyles.timer()}>
           <PiTimerDuotone className={CLASS_NAMES.timerIcon} />
           {timerLabel}
-        </button>
-      </div>
-    </div>
+        </PlainButton>
+      </Box>
+    </Box>
   );
 }
 
@@ -98,13 +98,13 @@ interface StepWordsProps {
 export const StepWords = ({ step, children }: StepWordsProps) => (
   <AnimatePresence mode={PRESENCE_MODE}>
     <motion.div key={step.stepNumber} {...STEP_MOTION} className={CLASS_NAMES.body}>
-      <p className={guidedImageryStyles.prompt()}>
+      <Paragraph className={guidedImageryStyles.prompt()}>
         <RichMathText text={step.prompt} />
-      </p>
-      <div className={CLASS_NAMES.cues}>
+      </Paragraph>
+      <Box className={CLASS_NAMES.cues}>
         <Cue label={ui.sensoryHeading} labelClassName={CLASS_NAMES.sensoryLabel} cue={step.sensoryCue} />
         <Cue label={ui.anchorHeading} labelClassName={CLASS_NAMES.anchorLabel} cue={step.conceptAnchor} />
-      </div>
+      </Box>
       {children}
     </motion.div>
   </AnimatePresence>

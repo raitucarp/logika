@@ -46,7 +46,7 @@ function ColumnTags({ secondSet, x0, cellWidth, y0 }: ColumnTagsProps) {
       </g>
     );
   };
-  const columnTags = secondSet.map(renderColumnTag);
+  const columnTags = map(secondSet, renderColumnTag);
   return <>{columnTags}</>;
 }
 
@@ -65,7 +65,7 @@ function RowTags({ firstSet, x0, y0, cellHeight, labels }: RowTagsProps) {
       </g>
     );
   };
-  const rowTags = firstSet.map(renderRowTag);
+  const rowTags = map(firstSet, renderRowTag);
   return <>{rowTags}</>;
 }
 
@@ -114,7 +114,7 @@ export function PairsGridScene({ frame, labels }: ActionProps) {
     );
   };
 
-  const pairCells = cells.map(renderPairCell);
+  const pairCells = map(cells, renderPairCell);
   const cornerText = { x: x0 - 66, y: y0 - 22 };
   const counterTransform = `translate(430, ${y0 + firstSet.length * cellHeight + 46})`;
   return (

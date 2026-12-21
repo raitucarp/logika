@@ -2,10 +2,11 @@ import React from "react";
 import type { FaqItem } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { AlmanacAccordionContent, AlmanacAccordionItem, AlmanacAccordionTrigger } from "@/components/ui/primitives";
 import { chip, pill } from "@/components/ui/recipes";
 import { faq as faqStyles } from "./FaqFormat.styles";
+import { toLower, trim, includes, map, padStart } from "lodash-es";
+import { Box, PlainButton } from "@/components/ui/Blocks";
 
 const CLASS_NAMES = {
   chips: "flex flex-wrap gap-1.5",
@@ -28,8 +29,8 @@ export const matchesFaq = (
   query: string
 ) => {
   const isInCategory = chosenCategory === allCategory || category === chosenCategory;
-  const needle = query.toLowerCase();
-  const isFound = !query.trim() || question.toLowerCase().includes(needle) || answer.toLowerCase().includes(needle);
+  const needle = toLower(query);
+  const isFound = !trim(query) || includes(toLower(question), needle) || includes(toLower(answer), needle);
   return isInCategory && isFound;
 };
 
@@ -44,13 +45,13 @@ export function CategoryChips({ categories, selected, onSelect }: CategoryChipsP
     const isSelected = selected === category;
     const selectCategory = () => onSelect(category);
     return (
-      <button key={category} type={BUTTON_TYPE} onClick={selectCategory} className={chip({ active: isSelected })}>
+      <PlainButton key={category} onPress={selectCategory} className={chip({ active: isSelected })}>
         {category}
-      </button>
+      </PlainButton>
     );
   };
-  const chips = categories.map(renderChip);
-  return <div className={CLASS_NAMES.chips}>{chips}</div>;
+  const chips = map(categories, renderChip);
+  return <Box className={CLASS_NAMES.chips}>{chips}</Box>;
 }
 
 interface AnswerFormulaProps {
@@ -73,7 +74,7 @@ interface FaqQuestionProps {
 }
 
 const FaqQuestion = ({ item: { stableNumber, category, question } }: FaqQuestionProps) => {
-  const questionNumber = String(stableNumber).padStart(2, "0");
+  const questionNumber = padStart(String(stableNumber), 2, "0");
   return (
     <div className={faqStyles.question()}>
       <span className={CLASS_NAMES.number}>Q{questionNumber}</span>

@@ -10,6 +10,8 @@ import { joinClassNames } from "@/lib/class-names";
 import { ShortStoryBar, useScrollPercent } from "./ShortStoryBar";
 import { StoryMappingSection } from "./StoryMappingSection";
 import { shortStory as shortStoryStyles } from "./ShortStoryFormat.styles";
+import { join, split, filter, map } from "lodash-es";
+import { Article, Box } from "@/components/ui/Blocks";
 
 const ui = formatsUi.shortStory;
 const WORDS_PER_MINUTE = 185;
@@ -23,7 +25,7 @@ const CLASS_NAMES = {
 } as const;
 
 const readingMinutesOf = (paragraphs: readonly string[]) => {
-  const wordCount = paragraphs.join(" ").split(/\s+/).filter(Boolean).length;
+  const wordCount = filter(split(join(paragraphs, " "), /\s+/), Boolean).length;
   return Math.max(2, Math.round(wordCount / WORDS_PER_MINUTE));
 };
 
@@ -75,7 +77,7 @@ function StoryProse({ story: { paragraphs, intermezzos } }: Pick<StoryHeaderProp
     intermezzo.afterParagraphIndex,
     intermezzo,
   ];
-  const intermezzoByParagraph = new Map(intermezzos.map(toParagraphEntry));
+  const intermezzoByParagraph = new Map(map(intermezzos, toParagraphEntry));
   const renderStoryParagraph = (paragraph: string, index: number) => {
     const isOpening = index === 0;
     return (
@@ -85,7 +87,7 @@ function StoryProse({ story: { paragraphs, intermezzos } }: Pick<StoryHeaderProp
       </React.Fragment>
     );
   };
-  const storyParagraphs = paragraphs.map(renderStoryParagraph);
+  const storyParagraphs = map(paragraphs, renderStoryParagraph);
   return <div className={shortStoryStyles.prose()}>{storyParagraphs}</div>;
 }
 
@@ -102,14 +104,14 @@ export function ShortStoryFormat({ topic }: ShortStoryFormatProps) {
   const backdropStyle = { backgroundImage: `url('${backgroundImage}')` };
 
   return (
-    <div className={CLASS_NAMES.root}>
+    <Box className={CLASS_NAMES.root}>
       <ShortStoryBar scrollPercent={scrollPercent} totalMinutes={totalMinutes} />
-      <div className={shortStoryStyles.backdrop()} style={backdropStyle} />
-      <article className={CLASS_NAMES.story}>
+      <Box className={shortStoryStyles.backdrop()} style={backdropStyle} />
+      <Article className={CLASS_NAMES.story}>
         <StoryHeader story={shortStory} totalMinutes={totalMinutes} />
         <StoryProse story={shortStory} />
         <StoryMappingSection topicTitle={topicTitle} mappings={mappings} />
-      </article>
-    </div>
+      </Article>
+    </Box>
   );
 }

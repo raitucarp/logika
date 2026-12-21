@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { clamp, floor, map, range, round } from "lodash-es";
+import { clamp, floor, map, range, round, replace } from "lodash-es";
 import { ruleValue } from "../labs/enumeration-math";
 import { grow } from "./prop-scene-kit-parts";
 import { Stamp } from "./function-graph-scene-kit";
@@ -30,7 +30,7 @@ const TURNS = 13;
 const hop = (turn: number) => ruleValue("hop", turn);
 /** Turn n is reached at frame START + n·STEP. */
 const reached = (frame: number, turn: number) => grow(frame, START + turn * STEP - 3, START + turn * STEP);
-const fill = (template: string | undefined, turn: number) => (template ?? "{{n}}").replace("{{n}}", String(turn));
+const fill = (template: string | undefined, turn: number) => replace(template ?? "{{n}}", "{{n}}", String(turn));
 
 const HOP_SCENE = {
   arc: { fill: "none", stroke: HUE.teal, strokeWidth: "2", strokeDasharray: "5 4" },

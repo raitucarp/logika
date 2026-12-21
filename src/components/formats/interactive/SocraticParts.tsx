@@ -8,6 +8,8 @@ import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { surface, text } from "@/components/ui/recipes";
 import { socratic as socraticStyles } from "./SocraticFormat.styles";
+import { map } from "lodash-es";
+import { Box, Paragraph, Span } from "@/components/ui/Blocks";
 
 const ui = formatsUi.socratic;
 const BUBBLE_MOTION = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 } } as const;
@@ -54,16 +56,16 @@ export function DialogueBubble({ line: { speaker, text: lineText, insight } }: D
   const speakerName = isSokrates ? ui.sokratesLabel : ui.learnerLabel;
   return (
     <motion.div {...BUBBLE_MOTION} className={CLASS_NAMES.line}>
-      <div className={socraticStyles.bubble({ speaker })}>
-        <div className={CLASS_NAMES.speakerRow}>
-          <span className={socraticStyles.avatar({ speaker })}>{avatarLetter}</span>
-          <span className={socraticStyles.speakerLabel({ speaker })}>{speakerName}</span>
-        </div>
-        <p className={CLASS_NAMES.words}>
+      <Box className={socraticStyles.bubble({ speaker })}>
+        <Box className={CLASS_NAMES.speakerRow}>
+          <Span className={socraticStyles.avatar({ speaker })}>{avatarLetter}</Span>
+          <Span className={socraticStyles.speakerLabel({ speaker })}>{speakerName}</Span>
+        </Box>
+        <Paragraph className={CLASS_NAMES.words}>
           <RichMathText text={lineText} />
-        </p>
+        </Paragraph>
         <Insight insight={insight} />
-      </div>
+      </Box>
     </motion.div>
   );
 }
@@ -93,7 +95,7 @@ function ChoiceList({ choices, onChoose }: ChoiceListProps) {
       </motion.button>
     );
   };
-  const choiceButtons = choices.map(renderChoiceButton);
+  const choiceButtons = map(choices, renderChoiceButton);
   return (
     <div className={CLASS_NAMES.choices}>
       <div className={socraticStyles.prompt()}>{ui.choosePrompt}</div>
@@ -134,8 +136,8 @@ type CurrentTurnPanelProps = Omit<TurnActionsProps, "turn"> & { readonly turn?: 
 export function CurrentTurnPanel({ turn, ...actions }: CurrentTurnPanelProps) {
   if (!turn) return null;
   return (
-    <div className={CLASS_NAMES.panel}>
+    <Box className={CLASS_NAMES.panel}>
       <TurnActions turn={turn} {...actions} />
-    </div>
+    </Box>
   );
 }

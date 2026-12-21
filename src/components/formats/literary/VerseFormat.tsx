@@ -10,6 +10,8 @@ import { topicOrnament } from "@/data/ornaments";
 import { container, coverImage, heading, surface, text } from "@/components/ui/recipes";
 import { trackActivity } from "@/lib/analytics/activity";
 import { verse as verseStyles } from "./VerseFormat.styles";
+import { map } from "lodash-es";
+import { Article, Box, Footer, OrderedList } from "@/components/ui/Blocks";
 
 const ui = formatsUi.verse;
 const CLASS_NAMES = {
@@ -108,16 +110,16 @@ export function VerseFormat({ topic: { slug, verse } }: VerseFormatProps) {
   };
   const glossLabel = isGlossShown ? ui.hideGlossLabel : ui.showGlossLabel;
   const renderVerseLine = (item: VerseItem) => <VerseLine key={item.number} item={item} isGlossShown={isGlossShown} />;
-  const verseLines = verses.map(renderVerseLine);
+  const verseLines = map(verses, renderVerseLine);
 
   return (
-    <article className={CLASS_NAMES.root}>
-      <div className={CLASS_NAMES.scroll}>
+    <Article className={CLASS_NAMES.root}>
+      <Box className={CLASS_NAMES.scroll}>
         <VerseBanner ornamentImage={ornamentImage} />
         <VerseHeader verse={verse} glossLabel={glossLabel} onToggleGloss={toggleGloss} />
-        <ol className={CLASS_NAMES.verses}>{verseLines}</ol>
-        <footer className={verseStyles.footer()}>{closingReflection}</footer>
-      </div>
-    </article>
+        <OrderedList className={CLASS_NAMES.verses}>{verseLines}</OrderedList>
+        <Footer className={verseStyles.footer()}>{closingReflection}</Footer>
+      </Box>
+    </Article>
   );
 }

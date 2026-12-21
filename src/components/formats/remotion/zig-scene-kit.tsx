@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { map, range, round } from "lodash-es";
+import { map, range, round, slice, join } from "lodash-es";
 
 export const ZIG_VIEW = "0 0 880 330";
 
@@ -44,7 +44,7 @@ interface TrailSvgProps {
 export function TrailSvg({ x, y, cell, points, drawnLegs, color = HUE.gold }: TrailSvgProps) {
   const wholeLegs = Math.floor(drawnLegs);
   const legPart = drawnLegs - wholeLegs;
-  const reachedPans = points.slice(0, Math.min(points.length, wholeLegs + 1));
+  const reachedPans = slice(points, 0, Math.min(points.length, wholeLegs + 1));
   const nextPan = points[wholeLegs + 1];
   const lastPan = reachedPans[reachedPans.length - 1];
   const partWay =
@@ -58,7 +58,7 @@ export function TrailSvg({ x, y, cell, points, drawnLegs, color = HUE.gold }: Tr
       : [];
   const createTrailPoint = ({ column, row }: PanAddress) =>
     `${round(x + column * cell + cell / 2, 2)},${round(y + row * cell + cell / 2, 2)}`;
-  const trailPoints = map([...reachedPans, ...partWay], createTrailPoint).join(" ");
+  const trailPoints = join(map([...reachedPans, ...partWay], createTrailPoint), " ");
   return <polyline points={trailPoints} stroke={color} {...TRAIL_LINE} />;
 }
 

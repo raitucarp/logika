@@ -6,6 +6,8 @@ import { container } from "@/components/ui/recipes";
 import { LandingSectionCard } from "./landing/LandingSectionCard";
 import { LandingHero, OpeningStory, TakeawaySummary } from "./landing/LandingParts";
 import type { LandingSectionBlock } from "@/data/schema/format-items";
+import { map } from "lodash-es";
+import { Article, Box } from "@/components/ui/Blocks";
 
 const CLASS_NAMES = {
   root: container({ width: "5xl", className: "space-y-8 pt-6" }),
@@ -23,13 +25,13 @@ interface LandingFormatProps {
 /** A topic's first page: what it is about, what to remember, a story to start from, then each section. */
 export function LandingFormat({ topic: { landing } }: LandingFormatProps) {
   const { quickDemo, takeaways, sections, openingAnecdote } = landing;
-  const sectionCards = sections.map(renderSectionCard);
+  const sectionCards = map(sections, renderSectionCard);
   return (
-    <article className={CLASS_NAMES.root}>
+    <Article className={CLASS_NAMES.root}>
       <LandingHero landing={landing} />
       <TakeawaySummary takeaways={takeaways} />
       <OpeningStory anecdote={openingAnecdote} quickDemo={quickDemo} />
-      <div className={CLASS_NAMES.sections}>{sectionCards}</div>
-    </article>
+      <Box className={CLASS_NAMES.sections}>{sectionCards}</Box>
+    </Article>
   );
 }
