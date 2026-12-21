@@ -15,6 +15,7 @@ import {
   type HeroLayer,
 } from "./heroLayers";
 import { useHeroScrollFallback } from "./useHeroScrollFallback";
+import { map } from "lodash-es";
 
 /** The panorama is the first thing on the page, so its pictures load before anything else. */
 const FIRST_SCREEN_IMAGE = { loading: "eager", fetchPriority: "high" } as const;
@@ -41,6 +42,44 @@ function LayerArt({ layer }: LayerArtProps) {
 
 const renderLayer = (layer: HeroLayer) => <LayerArt key={layer.id} layer={layer} />;
 
+interface LayerLabelBoxProps {
+  readonly layer: HeroLayer;
+  readonly active: HeroLabel | null;
+  readonly onHover: (label: HeroLabel | null) => void;
+}
+
+/** One layer's pointer labels, in a twin box that moves exactly with that layer. */
+function LayerLabelBox({ layer, active, onHover }: LayerLabelBoxProps) {
+  return (
+    <div {...layerBox(layer)}>
+      <HeroLabels layer={layer.id} active={active} onHover={onHover} />
+    </div>
+  );
+}
+
+/** The washes that keep the headline readable over the art and fade the panorama into the page. */
+function ReadingWashes() {
+  return (
+    <>
+      <div className={heroArtStyles.readingWash()} />
+      <div className={heroArtStyles.floorFade()} />
+    </>
+  );
+}
+
+interface ParallaxStageProps {
+  readonly stageRef: React.RefObject<HTMLDivElement | null>;
+  readonly children: React.ReactNode;
+}
+
+function ParallaxStage({ stageRef, children }: ParallaxStageProps) {
+  return (
+    <div ref={stageRef} className={heroArtStyles.stage()} aria-hidden={IS_HIDDEN_FROM_READERS}>
+      {children}
+    </div>
+  );
+}
+
 /** A Nusantara panorama in five cut-out layers, each element named by a small pointer label;
  * CSS scroll timelines move them apart (see globals.css), with a small script standing in where
  * the browser has none. Hovering a label spotlights the element it names. */
@@ -48,21 +87,18 @@ export function HeroParallax() {
   const stageRef = useRef<HTMLDivElement>(null);
   const [activeLabel, setActiveLabel] = useState<HeroLabel | null>(null);
   useHeroScrollFallback(stageRef);
-  const layerArt = LAYERS.map(renderLayer);
+  const layerArt = map(LAYERS, renderLayer);
   const renderLayerLabel = (layer: HeroLayer) => (
-    <div key={layer.id} {...layerBox(layer)}>
-      <HeroLabels layer={layer.id} active={activeLabel} onHover={setActiveLabel} />
-    </div>
+    <LayerLabelBox key={layer.id} layer={layer} active={activeLabel} onHover={setActiveLabel} />
   );
   // Labels ride twin boxes above the art and its washes, moving exactly with their own layer.
-  const layerLabels = LAYERS.map(renderLayerLabel);
+  const layerLabels = map(LAYERS, renderLayerLabel);
   return (
-    <div ref={stageRef} className={heroArtStyles.stage()} aria-hidden={IS_HIDDEN_FROM_READERS}>
+    <ParallaxStage stageRef={stageRef}>
       {layerArt}
-      <div className={heroArtStyles.readingWash()} />
-      <div className={heroArtStyles.floorFade()} />
+      <ReadingWashes />
       <HeroSpotlight active={activeLabel} />
       {layerLabels}
-    </div>
+    </ParallaxStage>
   );
 }

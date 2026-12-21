@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { clamp } from "lodash-es";
+import { clamp, forEach } from "lodash-es";
 
 /** How far the headline rises (px) and how much it fades as the hero scrolls away. */
 const COPY_RISE_PIXELS = 48;
@@ -10,8 +10,8 @@ const numberVariable = (style: CSSStyleDeclaration, name: string) => parseFloat(
 
 const needsScriptedScroll = () => {
   const hasScrollTimelines = typeof CSS === "undefined" || CSS.supports("animation-timeline: view()");
-  const prefersLessMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  return !hasScrollTimelines && !prefersLessMotion;
+  const isMotionReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return !hasScrollTimelines && !isMotionReduced;
 };
 
 /** Moves each layer and the headline for how far (0–1) the hero has scrolled out of view. */
@@ -23,13 +23,13 @@ function paintDepth(stage: HTMLElement, layers: readonly HTMLElement[], heroCopy
   const progress = clamp(-top / height, 0, 1);
   const shiftLayer = ({ style }: HTMLElement) => {
     const nearness = numberVariable(style, "--d");
-    style.translate = `0 ${((1 - nearness) * progress * fall).toFixed(1)}px`;
-    style.scale = String(1 + nearness * swell * progress);
+    style.setProperty("translate", `0 ${((1 - nearness) * progress * fall).toFixed(1)}px`);
+    style.setProperty("scale", String(1 + nearness * swell * progress));
   };
-  layers.forEach(shiftLayer);
+  forEach(layers, shiftLayer);
   if (!heroCopy) return;
-  heroCopy.style.translate = `0 ${(-COPY_RISE_PIXELS * progress).toFixed(1)}px`;
-  heroCopy.style.opacity = String(1 - COPY_FADE * progress);
+  heroCopy.style.setProperty("translate", `0 ${(-COPY_RISE_PIXELS * progress).toFixed(1)}px`);
+  heroCopy.style.setProperty("opacity", String(1 - COPY_FADE * progress));
 }
 
 /**
@@ -43,13 +43,14 @@ export const useHeroScrollFallback = (stageRef: React.RefObject<HTMLDivElement |
     if (!stage || !needsScriptedScroll()) return;
     const layers = [...stage.querySelectorAll<HTMLElement>(".hero-layer")];
     const heroCopy = stage.parentElement?.querySelector<HTMLElement>(".hero-copy");
-    const pending = { frame: 0 };
+    /** The animation frame already queued, if any: a ref-like box shared by the listeners. */
+    const pendingFrame = { current: 0 };
     const paint = () => {
-      pending.frame = 0;
+      pendingFrame.current = 0;
       paintDepth(stage, layers, heroCopy);
     };
     const handleScrollOrResize = () => {
-      pending.frame = pending.frame || requestAnimationFrame(paint);
+      pendingFrame.current = pendingFrame.current || requestAnimationFrame(paint);
     };
     paint();
     window.addEventListener("scroll", handleScrollOrResize, PASSIVE);
@@ -57,7 +58,7 @@ export const useHeroScrollFallback = (stageRef: React.RefObject<HTMLDivElement |
     return () => {
       window.removeEventListener("scroll", handleScrollOrResize);
       window.removeEventListener("resize", handleScrollOrResize);
-      cancelAnimationFrame(pending.frame);
+      cancelAnimationFrame(pendingFrame.current);
     };
   };
   return useEffect(playScrollDepth, [stageRef]);

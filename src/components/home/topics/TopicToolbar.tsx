@@ -19,6 +19,7 @@ import {
 import pagesCopy from "@/data/copy/pages.json";
 import { topicToolbar as topicToolbarStyles } from "./TopicToolbar.styles";
 import { TOPIC_LAYOUTS, type TopicLayout } from "./useTopicLayout";
+import { map, replace } from "lodash-es";
 
 type Option = "ringkas" | "standar" | "penuh" | "rapat";
 
@@ -109,7 +110,7 @@ function LayoutPicker({ layout, onLayout }: LayoutPickerProps) {
   const renderLayoutOption = (option: Option) => (
     <LayoutOption key={option} option={option} isChosen={layout === option} onLayout={onLayout} />
   );
-  const layoutOptions = TOPIC_LAYOUTS.map(renderLayoutOption);
+  const layoutOptions = map(TOPIC_LAYOUTS, renderLayoutOption);
   return (
     <div role={LAYOUT_GROUP_ROLE} aria-label={copy.layoutLabel} className={topicToolbarStyles.layouts()}>
       {layoutOptions}
@@ -117,16 +118,29 @@ function LayoutPicker({ layout, onLayout }: LayoutPickerProps) {
   );
 }
 
+/** How many topics the search leaves, read out as it changes. */
+function ResultCount({ count }: Pick<Props, "count">) {
+  const resultLine = replace(copy.resultCount, "{n}", String(count));
+  return (
+    <span className={topicToolbarStyles.count()} aria-live={POLITE_UPDATES}>
+      {resultLine}
+    </span>
+  );
+}
+
+interface ToolbarFrameProps {
+  readonly children: React.ReactNode;
+}
+
+const ToolbarFrame = ({ children }: ToolbarFrameProps) => <div className={topicToolbarStyles.root()}>{children}</div>;
+
 /** Search across the shown topics, and (on laptops) how wide the shelf should run. */
 export function TopicToolbar({ query, onQuery, layout, onLayout, count }: Props) {
-  const resultLine = copy.resultCount.replace("{n}", String(count));
   return (
-    <div className={topicToolbarStyles.root()}>
+    <ToolbarFrame>
       <SearchField query={query} onQuery={onQuery} />
-      <span className={topicToolbarStyles.count()} aria-live={POLITE_UPDATES}>
-        {resultLine}
-      </span>
+      <ResultCount count={count} />
       <LayoutPicker layout={layout} onLayout={onLayout} />
-    </div>
+    </ToolbarFrame>
   );
 }

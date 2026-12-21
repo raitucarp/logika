@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import React, { useRef, type RefObject } from "react";
 import { match } from "ts-pattern";
 import { PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
@@ -9,13 +9,12 @@ import { TopicCard } from "./TopicCard";
 import { topicRows as topicRowsStyles } from "./TopicRows.styles";
 import type { TopicCardData, TopicScope } from "./topicData";
 import type { TopicLayout } from "./useTopicLayout";
+import { useTrackEnds } from "./useTrackEnds";
+import { replace, map } from "lodash-es";
 
 const { rowCount, rowSeeAll, rowPrev: rowPrevious, rowNext } = pagesCopy.home.topics;
 /** How much of the visible track one arrow press slides. */
 const PAGE_SHARE = 0.85;
-/** Pixels of slack before an end counts as reached, so rounding never leaves an arrow lit. */
-const EDGE_SLACK = 4;
-const BOTH_ENDS_REACHED = { isAtStart: true, isAtEnd: true };
 
 type SlideDirection = -1 | 1;
 const SLIDE_BACK = -1;
@@ -26,28 +25,6 @@ interface Props {
   readonly cards: TopicCardData[];
   readonly layout: TopicLayout;
   readonly onSeeAll: (key: string) => void;
-}
-
-/** Whether the track is scrolled to either end, kept current on scroll, resize and new content. */
-function useTrackEnds(trackRef: RefObject<HTMLDivElement | null>, cardCount: number, layout: TopicLayout) {
-  const [ends, setEnds] = useState(BOTH_ENDS_REACHED);
-  const measure = useCallback(() => {
-    const { current: track } = trackRef;
-    if (!track) return;
-    const { scrollLeft, clientWidth, scrollWidth } = track;
-    setEnds({
-      isAtStart: scrollLeft <= EDGE_SLACK,
-      isAtEnd: scrollLeft + clientWidth >= scrollWidth - EDGE_SLACK,
-    });
-  }, [trackRef]);
-  const watchTrackResize = () => {
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  };
-
-  useEffect(watchTrackResize, [measure, cardCount, layout]);
-  return { ...ends, measure };
 }
 
 interface ArrowProps {
@@ -84,7 +61,7 @@ interface RowHeadProps {
 
 /** The chapter's name and size, with a button that opens the whole chapter. */
 function RowHead({ scope: { key, label, gate }, cardCount, onSeeAll }: RowHeadProps) {
-  const metaLine = `${gate} · ${rowCount.replace("{n}", String(cardCount))}`;
+  const metaLine = `${gate} · ${replace(rowCount, "{n}", String(cardCount))}`;
   const handleSeeAll = () => onSeeAll(key);
   return (
     <div className={topicRowsStyles.head()}>
@@ -99,6 +76,44 @@ function RowHead({ scope: { key, label, gate }, cardCount, onSeeAll }: RowHeadPr
   );
 }
 
+interface CardItemProps {
+  readonly card: TopicCardData;
+  readonly layout: TopicLayout;
+}
+
+const CardItem = ({ card, layout }: CardItemProps) => (
+  <div className={topicRowsStyles.item({ layout })}>
+    <TopicCard card={card} layout={layout} />
+  </div>
+);
+
+interface WrapperProps {
+  readonly children: React.ReactNode;
+}
+
+interface CardTrackProps extends WrapperProps {
+  readonly trackRef: RefObject<HTMLDivElement | null>;
+  readonly onScroll: () => void;
+  readonly isTight: boolean;
+}
+
+/** The sideways-scrolling strip of cards. */
+const CardTrack = ({ trackRef, onScroll, isTight, children }: CardTrackProps) => (
+  <div ref={trackRef} onScroll={onScroll} className={topicRowsStyles.track({ tight: isTight })}>
+    {children}
+  </div>
+);
+
+const TrackWrap = ({ children }: WrapperProps) => <div className={topicRowsStyles.trackWrap()}>{children}</div>;
+
+type RowSectionProps = WrapperProps & { readonly label: string };
+
+const RowSection = ({ label, children }: RowSectionProps) => (
+  <section className={topicRowsStyles.row()} aria-label={label}>
+    {children}
+  </section>
+);
+
 /** One chapter's shelf: its name, a way to open the whole chapter, and its sections sliding sideways. */
 export function TopicRow({ scope, cards, layout, onSeeAll }: Props) {
   const { label } = scope;
@@ -109,26 +124,22 @@ export function TopicRow({ scope, cards, layout, onSeeAll }: Props) {
     const { current: track } = trackRef;
     track?.scrollBy({ left: direction * track.clientWidth * PAGE_SHARE, behavior: "smooth" });
   };
-  const previousLabel = rowPrevious.replace("{name}", label);
-  const nextLabel = rowNext.replace("{name}", label);
+  const previousLabel = replace(rowPrevious, "{name}", label);
+  const nextLabel = replace(rowNext, "{name}", label);
   const isTight = layout === "rapat";
-  const renderCardItem = (card: TopicCardData) => (
-    <div key={card.id} className={topicRowsStyles.item({ layout })}>
-      <TopicCard card={card} layout={layout} />
-    </div>
-  );
-  const cardItems = cards.map(renderCardItem);
+  const renderCardItem = (card: TopicCardData) => <CardItem key={card.id} card={card} layout={layout} />;
+  const cardItems = map(cards, renderCardItem);
 
   return (
-    <section className={topicRowsStyles.row()} aria-label={label}>
+    <RowSection label={label}>
       <RowHead scope={scope} cardCount={cards.length} onSeeAll={onSeeAll} />
-      <div className={topicRowsStyles.trackWrap()}>
+      <TrackWrap>
         <SlideArrow direction={SLIDE_BACK} isDisabled={isAtStart} label={previousLabel} slide={slide} />
-        <div ref={trackRef} onScroll={measure} className={topicRowsStyles.track({ tight: isTight })}>
+        <CardTrack trackRef={trackRef} onScroll={measure} isTight={isTight}>
           {cardItems}
-        </div>
+        </CardTrack>
         <SlideArrow direction={SLIDE_ON} isDisabled={isAtEnd} label={nextLabel} slide={slide} />
-      </div>
-    </section>
+      </TrackWrap>
+    </RowSection>
   );
 }

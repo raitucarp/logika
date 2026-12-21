@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { some } from "lodash-es";
 
 type Layout = "ringkas" | "standar" | "penuh" | "rapat";
 
@@ -10,7 +11,7 @@ const CHANGED_EVENT = "logika:topic-layout-changed";
 const DEFAULT_LAYOUT: TopicLayout = "penuh";
 const isLayout = (value: string | null): value is TopicLayout => {
   const isLayoutOfValue = (layout: Layout) => layout === value;
-  return TOPIC_LAYOUTS.some(isLayoutOfValue);
+  return some(TOPIC_LAYOUTS, isLayoutOfValue);
 };
 
 const subscribe = (notify: VoidFunction) => {

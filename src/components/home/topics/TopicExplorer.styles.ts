@@ -19,7 +19,7 @@ export const topics = {
   eyebrow: cva(
     "flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-bold uppercase tracking-wider text-secondary"
   ),
-  allLink: cva("text-sm font-semibold text-primary underline underline-offset-4"),
+  allLink: cva("inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4"),
   grid: cva("grid grid-cols-1 gap-5 sm:grid-cols-2", {
     variants: layout(
       "lg:grid-cols-3",

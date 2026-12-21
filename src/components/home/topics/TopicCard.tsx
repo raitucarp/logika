@@ -63,13 +63,19 @@ function TopicFooter({ points }: Pick<TopicCardData, "points">) {
   );
 }
 
+type CardBodyProps = Pick<TopicCardProps, "layout"> & { readonly children: React.ReactNode };
+
+const CardBody = ({ layout, children }: CardBodyProps) => (
+  <div className={topicCardStyles.body({ layout })}>{children}</div>
+);
+
 /** A topic's card: everyday title, the textbook's term beneath it, and a clear way in. */
 export const TopicCard = ({ card, layout }: TopicCardProps) => (
   <AppLink href={card.href} className={CARD_CLASS_NAME}>
     <TopicMedia card={card} layout={layout} />
-    <div className={topicCardStyles.body({ layout })}>
+    <CardBody layout={layout}>
       <TopicWords card={card} layout={layout} />
       <TopicFooter points={card.points} />
-    </div>
+    </CardBody>
   </AppLink>
 );

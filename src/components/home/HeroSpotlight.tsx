@@ -12,6 +12,7 @@ import {
   type HeroLabel,
   type HeroLayer,
 } from "./heroLayers";
+import { filter, map } from "lodash-es";
 
 const CUT_OUT_DECODING = "async";
 
@@ -39,8 +40,17 @@ function LayerSpots({ layer, active }: LayerSpotsProps) {
       />
     );
   };
-  const spotSprites = heroLabels.filter(isLabelOnLayer).map(renderSpotSprite);
+  const spotSprites = map(filter(heroLabels, isLabelOnLayer), renderSpotSprite);
   return <div {...layerBox(layer)}>{spotSprites}</div>;
+}
+
+interface VeilProps {
+  readonly isVeiled: boolean;
+}
+
+/** Dims the panorama while a label is hovered. */
+function SpotlightVeil({ isVeiled }: VeilProps) {
+  return <div className={heroSpot.veil({ on: isVeiled })} />;
 }
 
 /**
@@ -53,10 +63,10 @@ export function HeroSpotlight({ active }: SpotlightProps) {
   if (active && !hasBeenHovered) setHasBeenHovered(true);
   const isVeiled = Boolean(active);
   const renderLayer = (layer: HeroLayer) => <LayerSpots key={layer.id} layer={layer} active={active} />;
-  const layerSpots = hasBeenHovered ? LAYERS.map(renderLayer) : null;
+  const layerSpots = hasBeenHovered ? map(LAYERS, renderLayer) : null;
   return (
     <>
-      <div className={heroSpot.veil({ on: isVeiled })} />
+      <SpotlightVeil isVeiled={isVeiled} />
       {layerSpots}
     </>
   );

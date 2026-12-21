@@ -1,6 +1,6 @@
 import type React from "react";
 import type { CssVariableStyle } from "@/lib/css-variables";
-import { clamp, map, max, min } from "lodash-es";
+import { clamp, map, max, min, replace, trim } from "lodash-es";
 import heroCopy from "@/data/copy/home-hero.json";
 import { heroArt as heroArtStyles } from "./HomeHero.styles";
 
@@ -40,7 +40,7 @@ export const familyColor = (family: string) => (isFamily(family) ? families[fami
 
 export const layerSource = (id: string) => `/images/home/hero-${id}.webp`;
 export const layerSourceSet = (id: string) =>
-  `${layerSource(id).replace(".webp", "-800.webp")} 800w, ${layerSource(id)} 1584w`;
+  `${replace(layerSource(id), ".webp", "-800.webp")} 800w, ${layerSource(id)} 1584w`;
 export const LAYER_SIZES = "(min-width: 1024px) 70vw, 140vw";
 
 /** Each element's cut-out (scripts/brand/render-hero-spots.mjs), boxed by its outline plus SPOT_PAD (% of the layer). */
@@ -60,7 +60,7 @@ export const spotBox = ({ shape }: HeroLabel): React.CSSProperties => {
 export const layerBox = ({ id, depth }: HeroLayer, extraClassName = "") => {
   const style: CssVariableStyle = { "--d": depth };
   return {
-    className: `${heroArtStyles.layer({ layer: id })} ${extraClassName}`.trim(),
+    className: trim(`${heroArtStyles.layer({ layer: id })} ${extraClassName}`),
     "data-layer": id,
     style,
   };

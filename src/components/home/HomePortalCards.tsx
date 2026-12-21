@@ -1,7 +1,8 @@
 import React from "react";
-import { GiTreasureMap, GiTrophyCup, GiCompass, GiOpenBook, GiCardRandom } from "react-icons/gi";
+import { GiTreasureMap, GiTrophyCup } from "react-icons/gi";
 import { PiArrowRightBold } from "react-icons/pi";
 import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
+import { routeLookOf } from "@/components/navigation/route-looks";
 import { AppLink } from "@/components/ui/primitives";
 import { button, container, coverImage, heading, surface, text } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
@@ -10,6 +11,10 @@ import { joinClassNames } from "@/lib/class-names";
 import { homePortal as homePortalStyles } from "./HomePortalCards.styles";
 
 const { portal } = pagesCopy.home;
+/** The same icons the header gives these pages. */
+const { icon: ProfileIcon } = routeLookOf(SITE_ROUTES.profile);
+const { icon: ReviewIcon } = routeLookOf(SITE_ROUTES.review);
+const { icon: CatalogIcon } = routeLookOf(SITE_ROUTES.catalog);
 const CLASS_NAMES = {
   section: container({ className: "pb-16" }),
   mapCard: surface({ interactive: true, clip: true, className: homePortalStyles.mapCard() }),
@@ -50,13 +55,13 @@ const MapCard = () => (
 const ProgressLinks = () => (
   <div className={CLASS_NAMES.progressLinks}>
     <AppLink href={SITE_ROUTES.profile} className={CLASS_NAMES.profileLink}>
-      <GiCompass className={ICON_SIZES.md} /> {portal.profileCta}
+      <ProfileIcon className={ICON_SIZES.md} /> {portal.profileCta}
     </AppLink>
     <AppLink href={SITE_ROUTES.review} className={CLASS_NAMES.catalogLink}>
-      <GiCardRandom className={ICON_SIZES.md} /> {portal.reviewCta}
+      <ReviewIcon className={ICON_SIZES.md} /> {portal.reviewCta}
     </AppLink>
     <AppLink href={SITE_ROUTES.catalog} className={CLASS_NAMES.catalogLink}>
-      <GiOpenBook className={ICON_SIZES.md} /> {portal.catalogCta}
+      <CatalogIcon className={ICON_SIZES.md} /> {portal.catalogCta}
     </AppLink>
   </div>
 );
@@ -74,12 +79,20 @@ const ProgressCard = () => (
   </div>
 );
 
+interface PortalSectionProps {
+  readonly children: React.ReactNode;
+}
+
+const PortalSection = ({ children }: PortalSectionProps) => (
+  <section className={CLASS_NAMES.section}>
+    <div className={homePortalStyles.grid()}>{children}</div>
+  </section>
+);
+
 /** Two doors below the topics: the adventure map, and the reader's own progress and the full catalog. */
 export const HomePortalCards = () => (
-  <section className={CLASS_NAMES.section}>
-    <div className={homePortalStyles.grid()}>
-      <MapCard />
-      <ProgressCard />
-    </div>
-  </section>
+  <PortalSection>
+    <MapCard />
+    <ProgressCard />
+  </PortalSection>
 );

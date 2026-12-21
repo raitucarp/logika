@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useDeferredValue, useRef, useState } from "react";
+import { routeLookOf } from "@/components/navigation/route-looks";
+import { ICON_SIZES, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { heading } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
@@ -11,9 +13,11 @@ import { TopicShelfBody } from "./TopicShelfBody";
 import { topics as topicsStyles } from "./TopicExplorer.styles";
 import { TopicToolbar } from "./TopicToolbar";
 import { ALL_SCOPE, type TopicCardData, type TopicScope } from "./topicData";
-import { useTopicLayout } from "./useTopicLayout";
+import { useTopicLayout, type TopicLayout } from "./useTopicLayout";
+import { trim, split, find, includes, every, filter } from "lodash-es";
 
 const { topicsAllLink } = pagesCopy.home;
+const { icon: CatalogIcon } = routeLookOf(SITE_ROUTES.catalog);
 const HEADING_CLASS_NAME = heading({ level: "section", spacing: "tight" });
 const SCROLL_TO_SHELF = { behavior: "smooth", block: "start" } as const;
 const WHITESPACE = /\s+/;
@@ -27,15 +31,15 @@ interface Props {
 /** The chosen chapter (or the first, for an unknown key) and its cards that hold every searched word. */
 function useShownTopics(scopes: TopicScope[], cards: TopicCardData[], scopeKey: string, query: string) {
   const deferredQuery = useDeferredValue(query);
-  const searchedWords = foldText(deferredQuery.trim()).split(WHITESPACE);
+  const searchedWords = split(foldText(trim(deferredQuery)), WHITESPACE);
   const isScopeKey = ({ key }: TopicScope) => key === scopeKey;
-  const scope = scopes.find(isScopeKey) ?? scopes[0];
+  const scope = find(scopes, isScopeKey) ?? scopes[0];
   const isInScope = ({ scope: cardScope }: TopicCardData) => scope.key === ALL_SCOPE || cardScope === scope.key;
   const hasEveryWord = ({ haystack }: TopicCardData) => {
-    const isInHaystack = (word: string) => haystack.includes(word);
-    return searchedWords.every(isInHaystack);
+    const isInHaystack = (word: string) => includes(haystack, word);
+    return every(searchedWords, isInHaystack);
   };
-  const shownCards = cards.filter(isInScope).filter(hasEveryWord);
+  const shownCards = filter(filter(cards, isInScope), hasEveryWord);
   return { scope, shownCards };
 }
 
@@ -67,11 +71,24 @@ function ShelfHeader({ scopes, scope, onPick }: ShelfHeaderProps) {
         <h2 className={HEADING_CLASS_NAME}>{scopeHeading}</h2>
       </div>
       <AppLink href={SITE_ROUTES.catalog} className={topicsStyles.allLink()}>
+        <CatalogIcon className={ICON_SIZES.sm} aria-hidden={IS_HIDDEN_FROM_READERS} />
         {topicsAllLink}
       </AppLink>
     </div>
   );
 }
+
+interface ShelfSectionProps {
+  readonly shelfRef: React.RefObject<HTMLElement | null>;
+  readonly layout: TopicLayout;
+  readonly children: React.ReactNode;
+}
+
+const ShelfSection = ({ shelfRef, layout, children }: ShelfSectionProps) => (
+  <section ref={shelfRef} className={topicsStyles.section({ layout })}>
+    {children}
+  </section>
+);
 
 /** The topic shelf: pick a chapter from any stage, search within it, and set how wide it runs. */
 export function TopicExplorer({ scopes, cards, initialScope }: Props) {
@@ -88,7 +105,7 @@ export function TopicExplorer({ scopes, cards, initialScope }: Props) {
   const clearQuery = () => setQuery("");
 
   return (
-    <section ref={shelfRef} className={topicsStyles.section({ layout })}>
+    <ShelfSection shelfRef={shelfRef} layout={layout}>
       <ShelfHeader scopes={scopes} scope={scope} onPick={setScopeKey} />
 
       <LiveToolbar
@@ -109,6 +126,6 @@ export function TopicExplorer({ scopes, cards, initialScope }: Props) {
         openChapter={openChapter}
         clearQuery={clearQuery}
       />
-    </section>
+    </ShelfSection>
   );
 }

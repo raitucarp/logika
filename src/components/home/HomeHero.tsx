@@ -53,21 +53,43 @@ function HeroLinks() {
   );
 }
 
+/** The small badge above the headline. */
+function HeroBadge() {
+  return (
+    <span className={CLASS_NAMES.badge}>
+      <GiSparkles className={ICON_SIZES.sm} /> {heroBadge}
+    </span>
+  );
+}
+
+/** The words of the opening: badge, question, lead and the two ways in. */
+function HeroCopy() {
+  return (
+    <div className={homeHeroStyles.grid()}>
+      <div className={homeHeroStyles.copy()}>
+        <HeroBadge />
+        <HeroTitle />
+        <p className={CLASS_NAMES.lead}>{heroLead}</p>
+        <HeroLinks />
+      </div>
+    </div>
+  );
+}
+
+interface HeroSectionProps {
+  readonly children: React.ReactNode;
+}
+
+function HeroSection({ children }: HeroSectionProps) {
+  return <section className={homeHeroStyles.section()}>{children}</section>;
+}
+
 /** The home page's opening: the question, two ways in, and the whole archipelago of logic behind it. */
 export function HomeHero() {
   return (
-    <section className={homeHeroStyles.section()}>
-      <div className={homeHeroStyles.grid()}>
-        <div className={homeHeroStyles.copy()}>
-          <span className={CLASS_NAMES.badge}>
-            <GiSparkles className={ICON_SIZES.sm} /> {heroBadge}
-          </span>
-          <HeroTitle />
-          <p className={CLASS_NAMES.lead}>{heroLead}</p>
-          <HeroLinks />
-        </div>
-      </div>
+    <HeroSection>
+      <HeroCopy />
       <HeroParallax />
-    </section>
+    </HeroSection>
   );
 }

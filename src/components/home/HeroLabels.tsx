@@ -3,6 +3,7 @@ import { match, P } from "ts-pattern";
 import type { CssVariableStyle } from "@/lib/css-variables";
 import { heroLabel as heroLabelStyles } from "./HeroLabels.styles";
 import { familyColor, heroLabels, type HeroLabel } from "./heroLayers";
+import { indexOf, filter, map } from "lodash-es";
 
 type LabelState = "idle" | "on" | "off";
 
@@ -85,7 +86,7 @@ function LabelTag({ label, active, onHover }: LabelTagProps) {
     top: `${y}%`,
     "--family": familyColor(family),
     ...offsets(to, phoneTo),
-    ...sway(heroLabels.indexOf(label)),
+    ...sway(indexOf(heroLabels, label)),
   };
   const handlePointerEnter = () => onHover(label);
   const handlePointerLeave = () => onHover(null);
@@ -107,8 +108,8 @@ function LabelTag({ label, active, onHover }: LabelTagProps) {
  * Hovering a tag spotlights its element (see HeroSpotlight). */
 export function HeroLabels({ layer, active, onHover }: Props) {
   const isLabelLayerOfLayer = ({ layer: labelLayer }: HeroLabel) => labelLayer === layer;
-  const layerLabels = heroLabels.filter(isLabelLayerOfLayer);
+  const layerLabels = filter(heroLabels, isLabelLayerOfLayer);
   const renderLabel = (label: HeroLabel) => <LabelTag key={label.id} label={label} active={active} onHover={onHover} />;
-  const labelTags = layerLabels.map(renderLabel);
+  const labelTags = map(layerLabels, renderLabel);
   return <>{labelTags}</>;
 }

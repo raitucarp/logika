@@ -1,4 +1,4 @@
-import { findIndex } from "lodash-es";
+import { findIndex, replace, some, map, flatMap, join, filter } from "lodash-es";
 import { getSectionUrl, OPENLOGIC_PARTS, type PartNode } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { foldText } from "@/lib/fold-text";
@@ -38,8 +38,8 @@ export interface TopicCardData {
 }
 
 const gateOf = ({ order }: PartNode) => `${gateWord} ${ordinals[order - 1] ?? order}`;
-const soonHeading = (name: string) => headingSoon.replace("{name}", name);
-const liveHeading = (name: string) => headingLive.replace("{name}", name);
+const soonHeading = (name: string) => replace(headingSoon, "{name}", name);
+const liveHeading = (name: string) => replace(headingLive, "{name}", name);
 
 type ChapterNode = PartNode["chapters"][number];
 
@@ -67,7 +67,7 @@ const chapterScope =
   (chapter: ChapterNode): TopicScope => {
     const { slug, title, status, sections, description } = chapter;
     const gate = gateOf(part);
-    const isLive = status === "live" && sections.some(hasLiveStatus);
+    const isLive = status === "live" && some(sections, hasLiveStatus);
     const chapterName = `${chapterWord} ${title}`;
     const genericHeading = isLive ? liveHeading : soonHeading;
     return {
@@ -83,7 +83,7 @@ const chapterScope =
   };
 
 const scopesOf = (part: PartNode): TopicScope[] =>
-  part.chapters.length ? part.chapters.map(chapterScope(part)) : [wholePartScope(part)];
+  part.chapters.length ? map(part.chapters, chapterScope(part)) : [wholePartScope(part)];
 
 export const buildTopicScopes = (): TopicScope[] => {
   const [firstPart] = OPENLOGIC_PARTS;
@@ -97,7 +97,7 @@ export const buildTopicScopes = (): TopicScope[] => {
     heading: headings[ALL_SCOPE],
     description: firstPart.description,
   };
-  return [allChaptersScope, ...OPENLOGIC_PARTS.flatMap(scopesOf)];
+  return [allChaptersScope, ...flatMap(OPENLOGIC_PARTS, scopesOf)];
 };
 
 type SectionNode = ChapterNode["sections"][number];
@@ -108,7 +108,7 @@ const topicCardOf =
     const { id, title, formalTitle, term: plainTerm, originalTitle, summary, questName, heroImage } = section;
     const term = formalTitle ?? plainTerm;
     const sectionNumber = findIndex(chapter.sections, { id }) + 1;
-    const searchableText = [title, term, originalTitle, summary, questName, chapter.title].join(" ");
+    const searchableText = join([title, term, originalTitle, summary, questName, chapter.title], " ");
     return {
       id,
       scope: chapter.slug,
@@ -128,8 +128,8 @@ const isLiveSection = ({ status }: SectionNode) => status === "live";
 export const buildTopicCards = (partPrefix: string): TopicCardData[] => {
   const createBuildTopicCard = ({ chapters }: PartNode) => {
     const createChapterCards = (chapter: ChapterNode) =>
-      chapter.sections.filter(isLiveSection).map(topicCardOf(chapter, partPrefix));
-    return chapters.flatMap(createChapterCards);
+      map(filter(chapter.sections, isLiveSection), topicCardOf(chapter, partPrefix));
+    return flatMap(chapters, createChapterCards);
   };
-  return OPENLOGIC_PARTS.flatMap(createBuildTopicCard);
+  return flatMap(OPENLOGIC_PARTS, createBuildTopicCard);
 };

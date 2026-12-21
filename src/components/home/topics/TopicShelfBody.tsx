@@ -9,6 +9,7 @@ import { TopicRows } from "./TopicRows";
 import { topics as topicsStyles } from "./TopicExplorer.styles";
 import { ALL_SCOPE, type TopicCardData, type TopicScope } from "./topicData";
 import type { TopicLayout } from "./useTopicLayout";
+import { map, trim, replace } from "lodash-es";
 
 const { soonTitle, soonCta: soonAction, empty: emptyTemplate, searchClear } = pagesCopy.home.topics;
 
@@ -46,7 +47,7 @@ type TopicGridProps = Pick<ShelfBodyProps, "shownCards" | "layout">;
 
 function TopicGrid({ shownCards, layout }: TopicGridProps) {
   const renderTopicCard = (card: TopicCardData) => <TopicCard key={card.id} card={card} layout={layout} />;
-  const topicCards = shownCards.map(renderTopicCard);
+  const topicCards = map(shownCards, renderTopicCard);
   return <div className={topicsStyles.grid({ layout })}>{topicCards}</div>;
 }
 
@@ -54,7 +55,7 @@ type NothingFoundProps = Pick<ShelfBodyProps, "query" | "clearQuery">;
 
 /** No topic holds every searched word; one press clears the search. */
 function NothingFound({ query, clearQuery }: NothingFoundProps) {
-  const nothingFoundLine = emptyTemplate.replace("{q}", query.trim());
+  const nothingFoundLine = replace(emptyTemplate, "{q}", trim(query));
   return (
     <div className={topicsStyles.empty()}>
       <p className={topicsStyles.emptyBody()}>{nothingFoundLine}</p>
