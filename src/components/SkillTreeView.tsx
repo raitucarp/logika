@@ -18,6 +18,7 @@ import { joinClassNames } from "@/lib/class-names";
 import { ConsentChoice } from "./privacy/ConsentChoice";
 import { RankBanner } from "./profile/RankBanner";
 import { BadgesGallery } from "./profile/BadgesGallery";
+import { ActivityHeatmap } from "./profile/ActivityHeatmap";
 import { skillTreeView as skillTreeViewStyles } from "./SkillTreeView.styles";
 
 const { view } = skilltreeCopy;
@@ -119,6 +120,7 @@ export function SkillTreeView() {
   return (
     <div className={CLASS_NAMES.root}>
       <RankBanner gamification={gamification} ownedSkills={ownedSkills} />
+      <ActivityHeatmap />
       <div className={CLASS_NAMES.tree}>
         <CurriculumTree />
       </div>
