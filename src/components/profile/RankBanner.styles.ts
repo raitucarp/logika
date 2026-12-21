@@ -8,7 +8,7 @@ export const rankBanner = {
   breakdownValue: cva("font-semibold text-ink"),
   progressRow: cva("flex justify-between text-xs text-ink-soft"),
   statisticIcon: cva("mx-auto mb-1 h-5 w-5", {
-    variants: { tone: { primary: "text-primary", secondary: "text-secondary" } },
+    variants: { tone: { primary: "text-primary", secondary: "text-secondary", gold: "text-gold" } },
     defaultVariants: { tone: "primary" },
   }),
   statisticValue: cva("font-display text-2xl font-bold"),

@@ -6,6 +6,8 @@ import { PiDownloadSimpleBold, PiUploadSimpleBold } from "react-icons/pi";
 import { gamificationAtom } from "@/store/atoms";
 import { exportProgressJson, getTodayIsometric, importProgressJson } from "@/lib/gamification";
 import { CurriculumTree } from "@/components/skilltree/CurriculumTree";
+import { useSkillTree } from "@/components/skilltree/useSkillTree";
+import { everySkillOf, ownedCountOf } from "@/lib/skills/skill-tree";
 import { BUTTON_TYPE, GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AlmanacButton } from "@/components/ui/primitives";
 import { surface, text } from "@/components/ui/recipes";
@@ -20,6 +22,7 @@ import { skillTreeView as skillTreeViewStyles } from "./SkillTreeView.styles";
 
 const { view } = skilltreeCopy;
 const { backupTitle, backupDescription, exportLabel, importLabel, importSuccess, importError } = view;
+const NO_CHAPTERS = {};
 const BACKUP_FILE_PREFIX = "logika-progres-";
 const JSON_BLOB_OPTIONS = { type: "application/json" };
 const CLASS_NAMES = {
@@ -110,10 +113,12 @@ function BackupPanel() {
 export function SkillTreeView() {
   const [gamification] = useAtom(gamificationAtom);
   const isProgressOff = useConsent() === "denied";
+  const { chapters, ownership } = useSkillTree();
+  const ownedSkills = ownedCountOf(everySkillOf(chapters ?? NO_CHAPTERS), ownership);
   if (isProgressOff) return <ConsentChoice />;
   return (
     <div className={CLASS_NAMES.root}>
-      <RankBanner gamification={gamification} />
+      <RankBanner gamification={gamification} ownedSkills={ownedSkills} />
       <div className={CLASS_NAMES.tree}>
         <CurriculumTree />
       </div>

@@ -7,6 +7,7 @@ import { gamificationAtom } from "@/store/atoms";
 import { CURRICULUM_NODES, LEARNING_PATHS, membersOfEntry } from "@/lib/curriculum/graph";
 import { buildProgress, nodeStatus, type LearnerProgress, type NodeStatus } from "@/lib/curriculum/mastery";
 import type { CurriculumNode, LearningPath } from "@/lib/curriculum/graph-types";
+import { useSkillTree, type SkillTreeModel } from "./useSkillTree";
 
 type CreateStatusEntryResult =
   "siap" | "belum-terbit" | "belum-siap" | "jalan-pintas" | "dijejak" | "dipahami" | "dikuasai";
@@ -17,6 +18,8 @@ export interface CurriculumModel {
   counts: Partial<Record<NodeStatus, number>>;
   /** Chapters of the chosen path (every member of a choice counts), or null for the free path. */
   pathChapters: Set<string> | null;
+  /** Every skill of the tree and where the reader stands in it. */
+  skills: SkillTreeModel;
 }
 
 /** Statuses for every chapter from the learner's completed formats; recomputed only when they change. */
@@ -39,5 +42,6 @@ export function useCurriculumModel(pathId: string | null): CurriculumModel {
     return chosenPath ? new Set(chosenPath.chapters.flatMap(membersOfEntry)) : null;
   }, [pathId]);
 
-  return { ...progressModel, pathChapters };
+  const skills = useSkillTree();
+  return { ...progressModel, pathChapters, skills };
 }

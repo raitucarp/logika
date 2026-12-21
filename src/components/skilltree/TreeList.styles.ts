@@ -13,6 +13,7 @@ export const treeList = {
   }),
   rowHead: cva("flex items-center justify-between gap-2"),
   rowName: cva("text-sm font-bold leading-snug"),
+  rowSkills: cva("mt-0.5 text-[11px] font-semibold text-gold"),
   needs: cva("mt-1 flex flex-wrap gap-1"),
   need: cva("rounded-full px-2 py-px text-[10px] font-semibold", {
     variants: { met: { true: "bg-secondary/14 text-secondary", false: "bg-primary/12 text-primary" } },

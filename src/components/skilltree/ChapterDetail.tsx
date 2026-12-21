@@ -13,6 +13,7 @@ import type { CurriculumModel } from "./useCurriculumModel";
 import { MasteryPips } from "./TreeNodeButton";
 import { PrerequisiteList, UnlocksSection } from "./ChapterDetailParts";
 import { TopicItem } from "./TopicItem";
+import { ChapterSkills } from "./ChapterSkills";
 import { statusChip } from "./status.styles";
 import { chapterDetail as chapterDetailStyles } from "./ChapterDetail.styles";
 import type { CurriculumSection } from "@/lib/curriculum/graph-types";
@@ -90,6 +91,7 @@ export function ChapterDetail({ id, model, onSelect }: ChapterDetailProps) {
   return (
     <div className={chapterDetailStyles.root()}>
       <ChapterHead id={id} model={model} />
+      <ChapterSkills chapterId={id} skills={model.skills} onSelectChapter={onSelect} />
       <div>
         <div className={chapterDetailStyles.sectionHeading()}>{copy.requires}</div>
         <PrerequisiteList node={NODE_BY_ID[id]} model={model} onSelect={onSelect} />

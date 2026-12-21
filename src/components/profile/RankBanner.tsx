@@ -1,19 +1,19 @@
 "use client";
 
 import React from "react";
-import { GiCampfire, GiShieldEchoes } from "react-icons/gi";
 import { AlmanacProgress } from "@/components/ui/primitives";
 import { formatPointCount, getRankForXp, pointsBreakdown, readGameStarsBySlug } from "@/lib/gamification";
 import type { GamificationSnapshot } from "@/store/atoms";
 import { heading, surface } from "@/components/ui/recipes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
+import type { OwnedCount } from "@/lib/skills/skill-tree";
 import { rankBanner as rankBannerStyles } from "./RankBanner.styles";
+import { StatisticTiles } from "./StatisticTiles";
 
 type BreakdownKey = "formats" | "stars" | "challenges" | "reviews" | "bonuses";
 
 const { rankBanner } = skilltreeCopy;
 const BREAKDOWN_KEYS = ["formats", "challenges", "stars", "reviews", "bonuses"] as const;
-const STATISTIC_TILE_CLASS_NAME = surface({ variant: "inset", radius: "2xl", padding: "sm", className: "text-center" });
 
 const CLASS_NAMES = {
   root: surface({ ambient: true, padding: "lg", className: rankBannerStyles.layout() }),
@@ -23,9 +23,6 @@ const CLASS_NAMES = {
   pointsRow: "flex items-baseline gap-3",
   points: heading({ level: "display" }),
   progress: "max-w-lg space-y-1.5",
-  tiles: "grid grid-cols-2 gap-3",
-  streakIcon: rankBannerStyles.statisticIcon({ tone: "primary" }),
-  freezeIcon: rankBannerStyles.statisticIcon({ tone: "secondary" }),
 } as const;
 
 interface PointsBreakdownProps {
@@ -49,20 +46,6 @@ function PointsBreakdown({ gamification }: PointsBreakdownProps) {
   const breakdownItems = BREAKDOWN_KEYS.map(renderBreakdownItem);
   return <p className={rankBannerStyles.breakdown()}>{breakdownItems}</p>;
 }
-
-interface StatisticTileProps {
-  readonly icon: React.ReactNode;
-  readonly value: number;
-  readonly label: string;
-}
-
-const StatisticTile = ({ icon, value, label }: StatisticTileProps) => (
-  <div className={STATISTIC_TILE_CLASS_NAME}>
-    {icon}
-    <div className={rankBannerStyles.statisticValue()}>{value}</div>
-    <div className={rankBannerStyles.statisticLabel()}>{label}</div>
-  </div>
-);
 
 type RankProgress = ReturnType<typeof getRankForXp>;
 
@@ -97,20 +80,9 @@ function NextRankProgress({ next: nextRank, progressPercent }: NextRankProgressP
   );
 }
 
-type StreakTilesProps = Pick<GamificationSnapshot, "streakDays" | "streakFreezeAvailable">;
+type RankBannerProps = PointsBreakdownProps & { readonly ownedSkills: OwnedCount };
 
-function StreakTiles({ streakDays, streakFreezeAvailable }: StreakTilesProps) {
-  const streakIcon = <GiCampfire className={CLASS_NAMES.streakIcon} />;
-  const freezeIcon = <GiShieldEchoes className={CLASS_NAMES.freezeIcon} />;
-  return (
-    <div className={CLASS_NAMES.tiles}>
-      <StatisticTile icon={streakIcon} value={streakDays} label={rankBanner.streakLabel} />
-      <StatisticTile icon={freezeIcon} value={streakFreezeAvailable} label={rankBanner.freezeLabel} />
-    </div>
-  );
-}
-
-export function RankBanner({ gamification }: PointsBreakdownProps) {
+export function RankBanner({ gamification, ownedSkills }: RankBannerProps) {
   const { totalXp, streakDays, streakFreezeAvailable } = gamification;
   const { current, next, progressPercent } = getRankForXp(totalXp);
 
@@ -122,7 +94,7 @@ export function RankBanner({ gamification }: PointsBreakdownProps) {
         <PointsBreakdown gamification={gamification} />
         <NextRankProgress next={next} progressPercent={progressPercent} />
       </div>
-      <StreakTiles streakDays={streakDays} streakFreezeAvailable={streakFreezeAvailable} />
+      <StatisticTiles streakDays={streakDays} streakFreezeAvailable={streakFreezeAvailable} ownedSkills={ownedSkills} />
     </div>
   );
 }

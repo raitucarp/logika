@@ -11,8 +11,9 @@ import type { CurriculumModel } from "./useCurriculumModel";
 import { statusCard, statusChip } from "./status.styles";
 import { treeList as treeListStyles } from "./TreeList.styles";
 import type { PrerequisiteClause } from "@/lib/curriculum/graph-types";
+import { ownedCountOf } from "@/lib/skills/skill-tree";
 
-const { status: STATUS_LABEL } = skilltreeCopy;
+const { status: STATUS_LABEL, skills: SKILLS_COPY } = skilltreeCopy;
 const CHOICE_SEPARATOR = " / ";
 const ROOT_CLASS_NAME = "space-y-1.5";
 const STANDING_CLASS_NAME = "flex shrink-0 items-center gap-2";
@@ -64,6 +65,15 @@ function OpenDetail({ node, model, selectedId, onSelect }: RowProps) {
 
 type RowHeadProps = Pick<RowProps, "node" | "model">;
 
+/** The chapter's class title and how many of its skills are owned, once the skill files have arrived. */
+function RowSkills({ node: { id }, model }: RowHeadProps) {
+  const chapter = model.skills.chapters?.[id];
+  if (!chapter) return null;
+  const { owned, total } = ownedCountOf(chapter.skills, model.skills.ownership);
+  const skillLine = `${chapter.group.name} · ${owned}/${total} ${SKILLS_COPY.ownedSuffix}`;
+  return <div className={treeListStyles.rowSkills()}>{skillLine}</div>;
+}
+
 /** The chapter's name beside its status and pips. */
 function RowHead({ node: { id, name }, model }: RowHeadProps) {
   const status = model.status[id];
@@ -95,6 +105,7 @@ export function TreeListRow(props: RowProps) {
     <div className={ROOT_CLASS_NAME}>
       <button type={BUTTON_TYPE} aria-expanded={isOpen} onClick={toggle} className={rowClassName}>
         <RowHead node={node} model={model} />
+        <RowSkills node={node} model={model} />
         <RequiredPrereqs node={node} levels={progress.levels} />
       </button>
       <OpenDetail {...props} />

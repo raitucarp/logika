@@ -24,6 +24,9 @@ export const IN_TAB_ORDER = 0;
 /** Reads its text out when it appears or changes, without stopping what is being read. */
 export const STATUS_ROLE = "status";
 
+/** A labelled cluster of related controls, such as the skills of one chapter. */
+export const GROUP_ROLE = "group";
+
 /** Controls laid over a map: pressing or dragging on them does not move the map beneath. */
 export const KEEPS_MAP_STILL = { "data-map-ui": true } as const;
 
