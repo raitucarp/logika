@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useAtom, useSetAtom } from "jotai";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { CheckCircle2 } from "lucide-react";
 import { RichMathText } from "@/components/RichMathText";
 import { gamificationAtom, xpToastAtom } from "@/store/atoms";

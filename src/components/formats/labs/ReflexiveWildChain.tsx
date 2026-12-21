@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { size, take } from "lodash-es";
 import type { ReflexiveMembershipConfiguration, ReflexiveWildStep } from "@/data/schema/reflections-lab";
 import { MathTex } from "@/components/MathTex";

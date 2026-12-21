@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "motion/react";
 import { range } from "lodash-es";
 import { DECORATIVE_ALT, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import skilltreeCopy from "@/data/copy/skilltree.json";

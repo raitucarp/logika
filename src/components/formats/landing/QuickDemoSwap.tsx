@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { PiShuffleBold } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";

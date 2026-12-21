@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { GiFairyWand } from "react-icons/gi";
 import { PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";

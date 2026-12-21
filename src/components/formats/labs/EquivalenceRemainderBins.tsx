@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { get, includes, map, some } from "lodash-es";
 import { MathTex } from "@/components/MathTex";
 import { BUTTON_TYPE } from "@/components/ui/attributes";

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, type Transition } from "framer-motion";
+import { motion, type Transition } from "motion/react";
 import type { ExtensionLabConfiguration } from "@/data/topic-schema";
 import { surface } from "@/components/ui/recipes";
 import { BUTTON_TYPE } from "@/components/ui/attributes";

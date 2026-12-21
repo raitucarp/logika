@@ -79,7 +79,7 @@ Halaman [Ulang Ingat](https://logika.raitucarp.name/ulang-ingat/) adalah latihan
 - [Dexie](https://dexie.org/) (IndexedDB) dan [Jotai](https://jotai.org/) untuk menyimpan kemajuan belajar di peramban
 - [Google Tag Manager](https://marketingplatform.google.com/about/tag-manager/) dengan Google Analytics untuk mencatat aktivitas belajar; hanya aktif di alamat situs yang terbit, dan hanya setelah pengunjung memberi izin
 - [lodash-es](https://lodash.com/) dan [ts-pattern](https://github.com/gvergnaud/ts-pattern) untuk gaya pemrograman fungsional
-- [Radix UI](https://www.radix-ui.com/), [Framer Motion](https://motion.dev/), ikon dari [Game Icons](https://game-icons.net/), [Phosphor](https://phosphoricons.com/), dan [Lucide](https://lucide.dev/)
+- [Radix UI](https://www.radix-ui.com/), [Motion](https://motion.dev/), ikon dari [Game Icons](https://game-icons.net/), [Phosphor](https://phosphoricons.com/), dan [Lucide](https://lucide.dev/)
 
 ## Menjalankan secara lokal
 

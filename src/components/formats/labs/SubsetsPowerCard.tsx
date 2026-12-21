@@ -2,7 +2,7 @@
 
 import { times } from "lodash-es";
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Layers } from "lucide-react";
 import type { SubsetsLabConfiguration } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";

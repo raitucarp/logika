@@ -2,7 +2,7 @@
 
 import React, { useCallback } from "react";
 import { Provider, useAtom, useSetAtom } from "jotai";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { GiSparkles, GiMedal } from "react-icons/gi";
 import { formatPointCount } from "@/lib/gamification/points";
 import { gamificationAtom, themeSettingsAtom, xpToastAtom, type XpToast as XpToastState } from "@/store/atoms";

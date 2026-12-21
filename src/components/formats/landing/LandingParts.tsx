@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { GiLightBulb, GiSparkles } from "react-icons/gi";
 import { PiCheckBold, PiQuotesDuotone } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";

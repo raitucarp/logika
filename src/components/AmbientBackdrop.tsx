@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { motion, useMotionValue, useSpring, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { motion, useMotionValue, useSpring, useScroll, useTransform, type MotionValue } from "motion/react";
 import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { ambientBackdrop as ambientBackdropStyles } from "./AmbientBackdrop.styles";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { isEmpty, size } from "lodash-es";
 import type { ReflexiveMembershipConfiguration, ReflexiveSetItem } from "@/data/schema/reflections-lab";
 import { MathTex } from "@/components/MathTex";

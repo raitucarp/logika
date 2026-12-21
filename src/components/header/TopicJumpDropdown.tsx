@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { PiCaretDownBold } from "react-icons/pi";
 import { match } from "ts-pattern";
 import { getAllSectionsForDropdown, getSectionUrl } from "@/data/catalog";

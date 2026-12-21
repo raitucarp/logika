@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { join } from "lodash-es";
 import type { ReflexiveSentenceConfiguration, ReflexiveTile } from "@/data/schema/reflections-lab";
 import { RichMathText } from "@/components/RichMathText";

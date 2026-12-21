@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { constant, groupBy, toPairs } from "lodash-es";
 import { match } from "ts-pattern";
 import { PiCaretDownBold, PiCheckBold } from "react-icons/pi";

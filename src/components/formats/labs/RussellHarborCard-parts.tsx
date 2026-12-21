@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { filter, includes, map, size, take } from "lodash-es";
 import type { RussellHarborConfiguration, RussellHarborItem } from "@/data/schema/russell-lab";
 import { MathTex } from "@/components/MathTex";

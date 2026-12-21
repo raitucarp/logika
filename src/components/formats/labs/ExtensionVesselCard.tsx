@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import type { ExtensionLabConfiguration } from "@/data/topic-schema";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { LAB_LOOKS, LAB_STACKS } from "./lab-looks";

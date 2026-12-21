@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { GiSparkles } from "react-icons/gi";
 import { PiCheckCircleFill } from "react-icons/pi";
 import { getSectionUrl, type FormatDefinition, type SectionNode } from "@/data/catalog";

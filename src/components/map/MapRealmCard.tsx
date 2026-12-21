@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createElement, memo } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { PiArrowDownBold, PiArrowRightBold } from "react-icons/pi";
 import { BUTTON_TYPE, GAMIFIED, ICON_SIZES, POLITE_UPDATES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";

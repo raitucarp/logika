@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { PiXBold } from "react-icons/pi";
 import { getAllSectionsForDropdown, getSectionUrl } from "@/data/catalog";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";

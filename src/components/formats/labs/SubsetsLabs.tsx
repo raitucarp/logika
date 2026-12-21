@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import type { LabChallengeConfiguration, SubsetsLabConfiguration } from "@/data/topic-schema";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { PowerSet3DLattice } from "./PowerSet3DLattice";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { CheckCircle2 } from "lucide-react";
 import { constant, find, includes, map, size, union } from "lodash-es";
 import { match } from "ts-pattern";

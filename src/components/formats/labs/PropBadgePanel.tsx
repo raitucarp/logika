@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { find, map } from "lodash-es";
 import type { PropertiesBadgeCopy, PropertiesGraphCopy, RelationPropertyId } from "@/data/schema/properties-lab";
 import { BUTTON_TYPE } from "@/components/ui/attributes";

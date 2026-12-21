@@ -1,7 +1,7 @@
 "use client";
 
 import React, { memo } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "motion/react";
 import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { NODE_BY_ID, type PrerequisiteClause } from "@/lib/curriculum/graph";
 import { TRACED_LEVEL, UNDERSTOOD_LEVEL, type MasteryLevel } from "@/lib/curriculum/mastery";

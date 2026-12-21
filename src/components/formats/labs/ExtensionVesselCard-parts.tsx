@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion, type Transition } from "framer-motion";
+import { motion, type Transition } from "motion/react";
 import { Shuffle, CopyPlus, Trash2 } from "lucide-react";
 import type { ExtensionLabConfiguration } from "@/data/topic-schema";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";

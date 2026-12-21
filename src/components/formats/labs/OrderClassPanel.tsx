@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { find, map } from "lodash-es";
 import type { OrderClassId, OrdersClassCopy, OrdersPropertyCopy } from "@/data/schema/orders-lab";
 import type { PropertiesGraphCopy } from "@/data/schema/properties-lab";

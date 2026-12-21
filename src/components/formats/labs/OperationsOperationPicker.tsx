@@ -2,7 +2,7 @@
 
 import React from "react";
 import { includes, map } from "lodash-es";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import type {
   OperationsBenchConfiguration,
   OperationsMember,

@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { has } from "lodash-es";
 import { match } from "ts-pattern";
 import type { RussellCatalogConfiguration, RussellCatalogSet } from "@/data/schema/russell-lab";

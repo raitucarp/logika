@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { match, P } from "ts-pattern";
 import { PiTimerDuotone } from "react-icons/pi";
 import formatsUi from "@/data/copy/formats-ui.json";
