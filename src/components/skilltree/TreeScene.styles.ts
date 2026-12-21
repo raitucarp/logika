@@ -22,7 +22,11 @@ export const treeScene = {
   emblem: cva("opacity-95"),
   emblemRing: cva("fill-none stroke-gold stroke-[5]"),
   emblemOuter: cva("fill-none stroke-gold stroke-1 opacity-60 [stroke-dasharray:3_5]"),
-  realmName: cva(
-    "fill-gold font-display text-[19px] font-bold uppercase tracking-[0.12em] [paint-order:stroke] stroke-canvas stroke-[5]"
-  ),
+  /** A long class title gets smaller letters so it still fits the arc. */
+  realmName: cva("fill-gold font-display font-bold uppercase [paint-order:stroke] stroke-canvas stroke-[5]", {
+    variants: {
+      long: { true: "text-[15px] tracking-[0.08em]", false: "text-[19px] tracking-[0.12em]" },
+    },
+    defaultVariants: { long: false },
+  }),
 };

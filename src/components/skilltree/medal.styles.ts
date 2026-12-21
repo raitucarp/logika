@@ -76,6 +76,11 @@ export const medalFace = cva(
   }
 );
 
+/** The chapter's class picture, one cell of the 9 × 9 sprite sheet, cut to the round face. */
+export const medalPicture = cva(
+  "h-full w-full rounded-full bg-[url(/images/kelas/kelas-bab.webp)] bg-size-[900%_900%] bg-no-repeat shadow-[inset_0_2px_6px_rgba(255,255,255,0.25),inset_0_-4px_10px_rgba(0,0,0,0.6)]"
+);
+
 export const medalIcon = cva("drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]", {
   variants: { size: { keystone: "h-12 w-12", notable: "h-9 w-9", small: "h-6 w-6" } },
   defaultVariants: { size: "small" },

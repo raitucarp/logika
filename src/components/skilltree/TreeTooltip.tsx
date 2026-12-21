@@ -2,6 +2,7 @@
 
 import React from "react";
 import { NODE_BY_ID, PUBLISHED_SECTIONS, catalogPartOf } from "@/lib/curriculum/graph";
+import { classTitleOf, partClassOf } from "@/lib/skills/skill-classes";
 import type { MasteryLevel, NodeStatus } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { nodeCentre } from "./geometry";
@@ -24,15 +25,17 @@ interface TreeTooltipProps {
   readonly below: boolean;
 }
 
-/** The chapter's realm, its Indonesian name and the textbook's own. */
+/** The part's class title, the chapter's class title, and below it the chapter's Indonesian name and the textbook's own. */
 function CardHead({ id }: Pick<TreeTooltipProps, "id">) {
   const { part, name, title } = NODE_BY_ID[id];
-  const realmName = catalogPartOf(part)?.realmName ?? part;
+  const classTitle = classTitleOf(id, name);
+  const chapterLine = `${name} · ${title}`;
+  const partClass = partClassOf(part, catalogPartOf(part)?.realmName ?? part);
   return (
     <div className={treeTooltipStyles.header()}>
-      <span className={treeTooltipStyles.realm()}>{realmName}</span>
-      <span className={treeTooltipStyles.name()}>{name}</span>
-      <span className={treeTooltipStyles.original()}>{title}</span>
+      <span className={treeTooltipStyles.realm()}>{partClass}</span>
+      <span className={treeTooltipStyles.name()}>{classTitle}</span>
+      <span className={treeTooltipStyles.original()}>{chapterLine}</span>
     </div>
   );
 }

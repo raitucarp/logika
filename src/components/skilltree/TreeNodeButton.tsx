@@ -6,11 +6,22 @@ import { BUTTON_TYPE, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes"
 import type { CurriculumNode } from "@/lib/curriculum/graph";
 import type { MasteryLevel, NodeStatus } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
+import { classPicturePositionOf, classTitleOf } from "@/lib/skills/skill-classes";
 import { nodeCentre } from "./geometry";
 import { RADIUS_BY_SIZE, nodeSize } from "./node-look";
 import { partIcon } from "./realm-look";
 import { masteryPip } from "./status.styles";
-import { medal, medalFace, medalFrame, medalHalo, medalIcon, medalLabel, medalPip, medalPips } from "./medal.styles";
+import {
+  medal,
+  medalFace,
+  medalFrame,
+  medalHalo,
+  medalIcon,
+  medalLabel,
+  medalPicture,
+  medalPip,
+  medalPips,
+} from "./medal.styles";
 
 const { status: STATUS_LABEL } = skilltreeCopy;
 
@@ -53,6 +64,22 @@ function MedalPips({ level, isUnpublished }: MedalPipsProps) {
   );
 }
 
+const MEDAL_PICTURE_CLASS_NAME = medalPicture();
+
+interface MedalEmblemProps {
+  readonly id: string;
+  readonly part: string;
+  readonly size: ReturnType<typeof nodeSize>;
+}
+
+/** The chapter's class picture from the sprite sheet; the part's icon for a chapter without one. */
+function MedalEmblem({ id, part, size }: MedalEmblemProps) {
+  const backgroundPosition = classPicturePositionOf(id);
+  if (!backgroundPosition) return createElement(partIcon(part), { className: medalIcon({ size }) });
+  const pictureStyle = { backgroundPosition };
+  return <span className={MEDAL_PICTURE_CLASS_NAME} style={pictureStyle} />;
+}
+
 interface TreeNodeButtonProps {
   readonly node: CurriculumNode;
   readonly status: NodeStatus;
@@ -83,8 +110,8 @@ const TreeNodeButtonForTreeNodeButton = function ({
   const { x, y } = nodeCentre(id);
   const isUnpublished = status === "belum-terbit";
   const medalStyle = { left: x - radius, top: y - radius, width: radius * 2, height: radius * 2 };
-  const medalAria = `${name}, ${STATUS_LABEL[status]}`;
-  const realmIcon = createElement(partIcon(part), { className: medalIcon({ size }) });
+  const classTitle = classTitleOf(id, name);
+  const medalAria = `${classTitle}, ${name}, ${STATUS_LABEL[status]}`;
   const handleClick = () => onSelect(id);
   const handleMouseEnter = () => onHover(id);
   const clearHover = () => onHover(null);
@@ -105,13 +132,15 @@ const TreeNodeButtonForTreeNodeButton = function ({
     >
       <span className={medalHalo({ status })} />
       <span className={medalFrame({ size, unpublished: isUnpublished, selected })}>
-        <span className={medalFace({ status, optional: isOptional })}>{realmIcon}</span>
+        <span className={medalFace({ status, optional: isOptional })}>
+          <MedalEmblem id={id} part={part} size={size} />
+        </span>
         <MedalPips level={level} isUnpublished={isUnpublished} />
       </span>
-      <span className={medalLabel({ size, shown: named || selected })}>{name}</span>
+      <span className={medalLabel({ size, shown: named || selected })}>{classTitle}</span>
     </button>
   );
 };
 
-/** One chapter on the canvas: a medallion with its realm's landmark, a halo by status and three gem sockets. */
+/** One chapter on the canvas: a medallion named by its class title, a halo by status and three gem sockets. */
 export const TreeNodeButton = memo(TreeNodeButtonForTreeNodeButton);

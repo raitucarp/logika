@@ -2,6 +2,7 @@
 
 import React from "react";
 import { CURRICULUM_LANES, NODES_BY_PART, catalogPartOf } from "@/lib/curriculum/graph";
+import { partClassOf } from "@/lib/skills/skill-classes";
 import { UNDERSTOOD_LEVEL } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { TreeListRow } from "./TreeListRow";
@@ -25,7 +26,7 @@ type RealmBlockProps = TreeListProps & { readonly lane: Lane };
 function RealmBlock({ lane, model, selectedId, onSelect }: RealmBlockProps) {
   const { part: laneId } = lane;
   const realmNodes = NODES_BY_PART[laneId] ?? [];
-  const realmName = catalogPartOf(laneId)?.realmName ?? laneId;
+  const partClass = partClassOf(laneId, catalogPartOf(laneId)?.realmName ?? laneId);
   const isUnderstoodChapter = ({ id }: CurriculumNode) => model.progress.levels[id] >= UNDERSTOOD_LEVEL;
   const understoodCount = realmNodes.filter(isUnderstoodChapter).length;
   const progressLine = `${understoodCount}/${realmNodes.length} ${paths.progressSuffix}`;
@@ -36,7 +37,7 @@ function RealmBlock({ lane, model, selectedId, onSelect }: RealmBlockProps) {
   return (
     <section className={treeListStyles.part()}>
       <header className={treeListStyles.partHeader()}>
-        <h3 className={treeListStyles.partName()}>{realmName}</h3>
+        <h3 className={treeListStyles.partName()}>{partClass}</h3>
         <span className={treeListStyles.partMeta()}>{progressLine}</span>
       </header>
       <div className={treeListStyles.rows()}>{chapterRows}</div>

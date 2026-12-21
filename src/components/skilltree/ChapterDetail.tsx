@@ -8,6 +8,7 @@ import { AppLink } from "@/components/ui/primitives";
 import { button } from "@/components/ui/recipes";
 import { getSectionUrl, type SectionNode } from "@/data/catalog";
 import { NODE_BY_ID, PUBLISHED_SECTIONS, catalogPartOf } from "@/lib/curriculum/graph";
+import { partClassOf } from "@/lib/skills/skill-classes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import type { CurriculumModel } from "./useCurriculumModel";
 import { MasteryPips } from "./TreeNodeButton";
@@ -52,7 +53,7 @@ function ChapterHead({ id, model }: ChapterHeadProps) {
   const { part: partId, name, title } = NODE_BY_ID[id];
   const status = model.status[id];
   const part = catalogPartOf(partId);
-  const realmLine = part ? `${part.realmName} · ${part.title}` : partId;
+  const realmLine = part ? `${partClassOf(partId, part.realmName)} · ${part.title}` : partId;
   return (
     <div>
       <div className={chapterDetailStyles.realm()}>{realmLine}</div>

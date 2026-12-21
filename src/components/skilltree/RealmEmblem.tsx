@@ -1,5 +1,6 @@
 import React from "react";
 import { CURRICULUM_LANES, catalogPartOf } from "@/lib/curriculum/graph";
+import { partClassOf } from "@/lib/skills/skill-classes";
 import { polar, sectorOf } from "./geometry";
 import { EMBLEM, EMBLEM_SEATS, INNER_RADIUS } from "./emblem-seats";
 import { partEmblem } from "./realm-look";
@@ -10,6 +11,12 @@ export const EMBLEM_CLIP_ID = "tree-emblem";
 
 /** The realm name runs along the top of its emblem, like an inscription on a medal. */
 const NAME_RADIUS = EMBLEM + 20;
+/** The arc runs past the emblem's sides, 30° below them, so it holds a title of three words. */
+const ARC_DROP_RADIANS = Math.PI / 6;
+const ARC_SIDE = NAME_RADIUS * Math.cos(ARC_DROP_RADIANS);
+const ARC_LOW = NAME_RADIUS * Math.sin(ARC_DROP_RADIANS);
+/** Titles longer than this use the smaller letters. */
+const LONG_TITLE_LETTERS = 18;
 const EMBLEM_SIZE = EMBLEM * 2;
 const EMBLEM_GLOW_RADIUS = EMBLEM + 14;
 const EMBLEM_OUTER_RADIUS = EMBLEM + 6;
@@ -70,25 +77,26 @@ const EmblemMedal = ({ part, x, y }: RealmPlaceProps) => (
   </>
 );
 
-/** The realm's name, written along an arc over its emblem. */
+/** The part's class title, written along an arc over its emblem. */
 function ArchedName({ part, x, y }: RealmPlaceProps) {
   const arcId = `realm-arc-${part}`;
   const arcHref = `#${arcId}`;
-  const arcPath = `M ${x - NAME_RADIUS} ${y} A ${NAME_RADIUS} ${NAME_RADIUS} 0 0 1 ${x + NAME_RADIUS} ${y}`;
-  const realmName = catalogPartOf(part)?.realmName ?? part;
+  const arcPath = `M ${x - ARC_SIDE} ${y + ARC_LOW} A ${NAME_RADIUS} ${NAME_RADIUS} 0 1 1 ${x + ARC_SIDE} ${y + ARC_LOW}`;
+  const partClass = partClassOf(part, catalogPartOf(part)?.realmName ?? part);
+  const nameClassName = treeSceneStyles.realmName({ long: partClass.length > LONG_TITLE_LETTERS });
   return (
     <>
       <path id={arcId} d={arcPath} fill={ARC_FILL} />
-      <text className={treeSceneStyles.realmName()}>
+      <text className={nameClassName}>
         <textPath href={arcHref} {...NAME_PLACE}>
-          {realmName}
+          {partClass}
         </textPath>
       </text>
     </>
   );
 }
 
-/** One realm on the rim: the border before it, its emblem in a glow and rings, and its name arched above. */
+/** One realm on the rim: the border before it, its emblem in a glow and rings, and its class title arched above. */
 export function RealmEmblem({ lane, laneIndex }: RealmProps) {
   const { part } = lane;
   const { angle, radius } = EMBLEM_SEATS[laneIndex];
