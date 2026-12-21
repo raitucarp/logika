@@ -24,6 +24,7 @@ const STRICT_PLACES = [
   "src/components/footnote",
   "src/components/glossary",
   "src/components/header",
+  "src/components/math",
   "src/components/navigation",
   "src/components/privacy",
   "src/components/profile",

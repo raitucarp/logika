@@ -1,114 +1,122 @@
+import { reduce, replace, trim } from "lodash-es";
 export const INLINE_MATH_PATTERN =
   /(\$[^$]+\$|`[^`]+`|[⋃⋂]_\{[^}]+\}\s*[A-Za-z](?:_[A-Za-z0-9]+)?|[⋃⋂][A-Z]\b|len\([^)]+\)(?:\s*=\s*\d+)?|\|℘\([^)]+\)\|\s*=\s*2[ⁿn\d]*|℘\(\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}\)|℘\([^)]+\)|\([∀∃][^)]+\)(?:[^\s.,;!?()]+)?|[∀∃][a-z]\([^)]+\)|[ℕℤℚℝ𝔹](?:\+|⁺|\*|\^ω)?(?:\s*[⊊⊆⊂=≠\\]\s*[ℕℤℚℝ𝔹](?:\+|⁺|\*|\^ω)?)+|\(-∞,\s*∞\)|[A-Za-zℕℤℚℝ𝔹]\^ω|[A-Za-z𝔹]\*|[A-Za-z]_[A-Za-z0-9]+|[A-Z]\s*=\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}(?:\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*|\{[^{}]+\}\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z∅ℕℤℚℝ𝔹]|\b[A-Za-z0-9/√πΛ-]+\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z0-9∅ℕℤℚℝ𝔹Λ]+(?:\s*[=≠∈∉⊆⊊⊈∪∩\\]\s*[A-Za-z0-9∅ℕℤℚℝ𝔹Λ]+)*|\b\d+\s*=\s*\d+(?:\s*[+×]\s*\d+)+\b|\b\d+\s*[≤<]\s*[a-z]\s*[≤<]\s*\d+\b|φ\([^)]+\)|2[ⁿ⁰¹²³⁴]|√\d+|[ℕℤℚℝ𝔹][⁺*]?|[∅∈∉⊆⊊⊈∪∩⋃⋂↔→⇒⇔∧∨∀∃Λπ∞])/gu;
 
 export const TOKEN_SPLIT_PATTERN =
   /([A-Za-z]\u0304|[⋃⋂]_\{[^}]+\}|(?:Id|\d+|[A-Za-z\])≡≢])_(?:[A-Za-z0-9]+|[ℕℤℚℝ∼∽≎])|(?:[A-Za-zℕℤℚℝ𝔹]|\d+)\^[ωnkm+\d-]+|[A-Za-z𝔹]\*|\blen\b|\{|\}|\(|\)|\||[⟨⟩‖⌈⌉]|[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<¬∤≼⊑⋢≮↾∘≈≉≺⋠⪯↦∼≁∽≎]|[∀∃℘φ∅Λℕℤℚℝ𝔹π∞]|√\d+|\b\d+[ⁿ⁰¹²³⁴]?\b|\b[A-Za-z]\b|[αβγλεδℓ])/gu;
 
-export function normalizeInlineLatex(raw: string): string {
-  return raw
-    .replace(/^\$|\$$/g, "")
-    .replace(/\\overline\{([A-Za-z])\}/g, "$1\u0304")
-    .replace(/\^\{([^}]+)\}/g, "^$1")
-    .replace(/\^\*/g, "*")
-    .replace(/\)\^n\b/g, ")ⁿ")
-    .replace(/\\langle/g, "⟨")
-    .replace(/\\rangle/g, "⟩")
-    .replace(/\\[lr]Vert/g, "‖")
-    .replace(/\\cdots/g, "…")
-    .replace(/\\vdots/g, "⋮")
-    .replace(/\\cdot/g, "·")
-    .replace(/\\mathbb\{N\}/g, "ℕ")
-    .replace(/\\mathbb\{Z\}\^\{?\+\}?/g, "ℤ⁺")
-    .replace(/\\mathbb\{Z\}/g, "ℤ")
-    .replace(/\\mathbb\{Q\}/g, "ℚ")
-    .replace(/\\mathbb\{R\}/g, "ℝ")
-    .replace(/\\mathbb\{B\}/g, "𝔹")
-    .replace(/\\operatorname\{len\}|\\len\b/g, "len")
-    .replace(/\\(?:text|textrm|mathrm|operatorname)\{([^}]*)\}/g, "$1")
-    .replace(/\\mathcal\{P\}/g, "𝒫")
-    .replace(/\\mathcal\{M\}/g, "ℳ")
-    .replace(/\\mathcal\{([A-Z])\}/g, "$1")
-    .replace(/\\varnothing/g, "∅")
-    .replace(/\\varphi/g, "φ")
-    .replace(/\\times/g, "×")
-    .replace(/\\not\s*\\sim|\\nsim/g, "≁")
-    .replace(/\\backsim\b/g, "∽")
-    .replace(/\\Bumpeq\b/g, "≎")
-    .replace(/\\sim\b/g, "∼")
-    .replace(/\\not\s*\\equiv/g, "≢")
-    .replace(/\\equiv/g, "≡")
-    .replace(/\\leftrightarrow/g, "↔")
-    .replace(/\\rightarrow/g, "→")
-    .replace(/\\(?:left|right|middle)(?![a-z])/g, "")
-    .replace(/\\lceil\s*/g, "⌈")
-    .replace(/\s*\\rceil/g, "⌉")
-    .replace(/\\not\s*\\subseteq/g, "⊈")
-    .replace(/\\not\s*\\subset/g, "⊄")
-    .replace(/\\not\s*\\approx|\\napprox/g, "≉")
-    .replace(/\\approx/g, "≈")
-    .replace(/\\emptyset/g, "∅")
-    .replace(/\\Lambda/g, "Λ")
-    .replace(/\\alpha\b/g, "α")
-    .replace(/\\beta\b/g, "β")
-    .replace(/\\gamma\b/g, "γ")
-    .replace(/\\lambda\b/g, "λ")
-    .replace(/\\epsilon\b|\\varepsilon\b/g, "ε")
-    .replace(/\\delta\b/g, "δ")
-    .replace(/\\ell\b/g, "ℓ")
-    .replace(/\\Omega/g, "Ω")
-    .replace(/\\Psi/g, "Ψ")
-    .replace(/\\infty/g, "∞")
-    .replace(/\\omega/g, "ω")
-    .replace(/\\pi\b/g, "π")
-    .replace(/\\sqrt\{([^}]+)\}/g, "√$1")
-    .replace(/\\t?frac\{([^}]+)\}\{([^}]+)\}/g, "$1/$2")
-    .replace(/\\subsetneq/g, "⊊")
-    .replace(/\\subseteq/g, "⊆")
-    .replace(/\\nsubseteq/g, "⊈")
-    .replace(/\\subset/g, "⊂")
-    .replace(/\\notin/g, "∉")
-    .replace(/\\in\b/g, "∈")
-    .replace(/\\bigcup/g, "⋃")
-    .replace(/\\bigcap/g, "⋂")
-    .replace(/\\cup/g, "∪")
-    .replace(/\\cap/g, "∩")
-    .replace(/\\setminus/g, "\\")
-    .replace(/\\neq/g, "≠")
-    .replace(/\\leq|\\le\b/g, "≤")
-    .replace(/\\geq|\\ge\b/g, "≥")
-    .replace(/\\iff|\\liff/g, "↔")
-    .replace(/\\implies|\\Rightarrow/g, "⇒")
-    .replace(/\\colon/g, ":")
-    .replace(/\\circ\b/g, "∘")
-    .replace(/\\rightharpoonup|\\pto/g, "⇸")
-    .replace(/\\downarrow|\\fdefined/g, "↓")
-    .replace(/\\uparrow|\\fundefined/g, "↑")
-    .replace(/\\to|\\lif/g, "→")
-    .replace(/\\land|\\wedge/g, "∧")
-    .replace(/\\lor|\\vee/g, "∨")
-    .replace(/\\forall/g, "∀")
-    .replace(/\\exists/g, "∃")
-    .replace(/\\Pow\{([^}]+)\}/g, "℘($1)")
-    .replace(/\\wp/g, "℘")
-    .replace(/\\phi/g, "φ")
-    .replace(/\\psi/g, "ψ")
-    .replace(/\\lnot|\\neg/g, "¬")
-    .replace(/\\nmid/g, "∤")
-    .replace(/\\preccurlyeq/g, "≼")
-    .replace(/\\not\s*\\preceq|\\npreceq/g, "⋠")
-    .replace(/\\preceq/g, "⪯")
-    .replace(/\\mapsto/g, "↦")
-    .replace(/\\prec\b/g, "≺")
-    .replace(/\\not\s*\\sqsubseteq|\\nsqsubseteq/g, "⋢")
-    .replace(/\\sqsubseteq/g, "⊑")
-    .replace(/\\nless/g, "≮")
-    .replace(/\\restriction|\\upharpoonright/g, "↾")
-    .replace(/\\mid/g, "|")
-    .replace(/\\dots|\\ldots/g, "…")
-    .replace(/\\\{/g, "{")
-    .replace(/\\\}/g, "}")
-    .replace(/\\,|\\;|\\quad|\\qquad/g, " ")
-    .replace(/([A-Za-z0-9\])≡≢])_\{([^{}]+)\}/g, "$1_$2")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+/** A pattern and what each match becomes. */
+type LatexRewrite = readonly [RegExp, string];
+
+/** LaTeX commands rewritten as plain Unicode, applied in this order: longer commands come before their prefixes. */
+const LATEX_REWRITES: readonly LatexRewrite[] = [
+  [/^\$|\$$/g, ""],
+  [/\\overline\{([A-Za-z])\}/g, "$1\u0304"],
+  [/\^\{([^}]+)\}/g, "^$1"],
+  [/\^\*/g, "*"],
+  [/\)\^n\b/g, ")ⁿ"],
+  [/\\langle/g, "⟨"],
+  [/\\rangle/g, "⟩"],
+  [/\\[lr]Vert/g, "‖"],
+  [/\\cdots/g, "…"],
+  [/\\vdots/g, "⋮"],
+  [/\\cdot/g, "·"],
+  [/\\mathbb\{N\}/g, "ℕ"],
+  [/\\mathbb\{Z\}\^\{?\+\}?/g, "ℤ⁺"],
+  [/\\mathbb\{Z\}/g, "ℤ"],
+  [/\\mathbb\{Q\}/g, "ℚ"],
+  [/\\mathbb\{R\}/g, "ℝ"],
+  [/\\mathbb\{B\}/g, "𝔹"],
+  [/\\operatorname\{len\}|\\len\b/g, "len"],
+  [/\\(?:text|textrm|mathrm|operatorname)\{([^}]*)\}/g, "$1"],
+  [/\\mathcal\{P\}/g, "𝒫"],
+  [/\\mathcal\{M\}/g, "ℳ"],
+  [/\\mathcal\{([A-Z])\}/g, "$1"],
+  [/\\varnothing/g, "∅"],
+  [/\\varphi/g, "φ"],
+  [/\\times/g, "×"],
+  [/\\not\s*\\sim|\\nsim/g, "≁"],
+  [/\\backsim\b/g, "∽"],
+  [/\\Bumpeq\b/g, "≎"],
+  [/\\sim\b/g, "∼"],
+  [/\\not\s*\\equiv/g, "≢"],
+  [/\\equiv/g, "≡"],
+  [/\\leftrightarrow/g, "↔"],
+  [/\\rightarrow/g, "→"],
+  [/\\(?:left|right|middle)(?![a-z])/g, ""],
+  [/\\lceil\s*/g, "⌈"],
+  [/\s*\\rceil/g, "⌉"],
+  [/\\not\s*\\subseteq/g, "⊈"],
+  [/\\not\s*\\subset/g, "⊄"],
+  [/\\not\s*\\approx|\\napprox/g, "≉"],
+  [/\\approx/g, "≈"],
+  [/\\emptyset/g, "∅"],
+  [/\\Lambda/g, "Λ"],
+  [/\\alpha\b/g, "α"],
+  [/\\beta\b/g, "β"],
+  [/\\gamma\b/g, "γ"],
+  [/\\lambda\b/g, "λ"],
+  [/\\epsilon\b|\\varepsilon\b/g, "ε"],
+  [/\\delta\b/g, "δ"],
+  [/\\ell\b/g, "ℓ"],
+  [/\\Omega/g, "Ω"],
+  [/\\Psi/g, "Ψ"],
+  [/\\infty/g, "∞"],
+  [/\\omega/g, "ω"],
+  [/\\pi\b/g, "π"],
+  [/\\sqrt\{([^}]+)\}/g, "√$1"],
+  [/\\t?frac\{([^}]+)\}\{([^}]+)\}/g, "$1/$2"],
+  [/\\subsetneq/g, "⊊"],
+  [/\\subseteq/g, "⊆"],
+  [/\\nsubseteq/g, "⊈"],
+  [/\\subset/g, "⊂"],
+  [/\\notin/g, "∉"],
+  [/\\in\b/g, "∈"],
+  [/\\bigcup/g, "⋃"],
+  [/\\bigcap/g, "⋂"],
+  [/\\cup/g, "∪"],
+  [/\\cap/g, "∩"],
+  [/\\setminus/g, "\\"],
+  [/\\neq/g, "≠"],
+  [/\\leq|\\le\b/g, "≤"],
+  [/\\geq|\\ge\b/g, "≥"],
+  [/\\iff|\\liff/g, "↔"],
+  [/\\implies|\\Rightarrow/g, "⇒"],
+  [/\\colon/g, ":"],
+  [/\\circ\b/g, "∘"],
+  [/\\rightharpoonup|\\pto/g, "⇸"],
+  [/\\downarrow|\\fdefined/g, "↓"],
+  [/\\uparrow|\\fundefined/g, "↑"],
+  [/\\to|\\lif/g, "→"],
+  [/\\land|\\wedge/g, "∧"],
+  [/\\lor|\\vee/g, "∨"],
+  [/\\forall/g, "∀"],
+  [/\\exists/g, "∃"],
+  [/\\Pow\{([^}]+)\}/g, "℘($1)"],
+  [/\\wp/g, "℘"],
+  [/\\phi/g, "φ"],
+  [/\\psi/g, "ψ"],
+  [/\\lnot|\\neg/g, "¬"],
+  [/\\nmid/g, "∤"],
+  [/\\preccurlyeq/g, "≼"],
+  [/\\not\s*\\preceq|\\npreceq/g, "⋠"],
+  [/\\preceq/g, "⪯"],
+  [/\\mapsto/g, "↦"],
+  [/\\prec\b/g, "≺"],
+  [/\\not\s*\\sqsubseteq|\\nsqsubseteq/g, "⋢"],
+  [/\\sqsubseteq/g, "⊑"],
+  [/\\nless/g, "≮"],
+  [/\\restriction|\\upharpoonright/g, "↾"],
+  [/\\mid/g, "|"],
+  [/\\dots|\\ldots/g, "…"],
+  [/\\\{/g, "{"],
+  [/\\\}/g, "}"],
+  [/\\,|\\;|\\quad|\\qquad/g, " "],
+  [/([A-Za-z0-9\])≡≢])_\{([^{}]+)\}/g, "$1_$2"],
+  [/\s+/g, " "],
+];
+
+const applyRewrite = (text: string, [pattern, replacement]: LatexRewrite): string =>
+  replace(text, pattern, replacement);
+
+export const normalizeInlineLatex = (raw: string): string => trim(reduce(LATEX_REWRITES, applyRewrite, raw));
