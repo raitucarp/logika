@@ -47,14 +47,14 @@ const badgeDefinitionOf =
   (badgeCategory: BadgeCategory) =>
   (rawBadge: RawBadge): BadgeDefinition => {
     const { id: category, fallbackImage: categoryFallbackImage } = badgeCategory;
-    const { id, name, description, hidden: isHiddenInJson, rule: ruleInJson } = rawBadge;
+    const { id, image: imageName = id, name, description, hidden: isHiddenInJson, rule: ruleInJson } = rawBadge;
     // Rules come from JSON; evaluateBadgeRule and ruleScope treat an unknown rule type as never met.
     const rule = ruleInJson as BadgeRule;
     const scope = ruleScope(rule);
     const { effort } = scope;
     const rarity = rarityFor(effort);
     const hidden = isHiddenInJson ?? false;
-    const image = `${BADGE_IMAGE_DIRECTION}/${id}.webp`;
+    const image = `${BADGE_IMAGE_DIRECTION}/${imageName}.webp`;
     const fallbackImage = categoryFallbackImage ?? DEFAULT_FALLBACK_IMAGE;
     const check = (badgeContext: BadgeContext) => evaluateBadgeRule(rule, badgeContext);
     return { id, name, description, category, rarity, hidden, image, fallbackImage, scope, rule, check };

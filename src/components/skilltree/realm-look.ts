@@ -21,5 +21,6 @@ export const partIcon = (openLogicPart: string): IconType => {
   return realmIcon(iconName);
 };
 
-/** The realm's badge picture, which doubles as its emblem on the tree. */
-export const partEmblem = (openLogicPart: string) => `/images/badges/wilayah-${openLogicPart}.webp`;
+/** The realm's badge picture, which doubles as its emblem on the tree; named after the realm's catalogue slug. */
+export const partEmblem = (openLogicPart: string) =>
+  `/images/badges/wilayah-${catalogPartOf(openLogicPart)?.slug}.webp`;

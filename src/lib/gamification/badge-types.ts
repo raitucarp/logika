@@ -21,6 +21,8 @@ export interface Rarity {
 /** A badge as written in its category's JSON file, before its rule is typed and its rarity worked out. */
 export interface RawBadge {
   readonly id: string;
+  /** The picture's file name in full words, when the id is shorter: ids are kept because progress stores them. */
+  readonly image?: string;
   readonly name: string;
   readonly description: string;
   readonly hidden?: boolean;

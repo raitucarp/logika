@@ -8,7 +8,9 @@ import { isAbbreviated, wordsOf } from "../../../eslint/readable-code/abbreviate
  * ESLint reads the names of code files only; data, styles and other files are checked here with the same
  * words, so a JSON file cannot be named `cmp-thy.json` where `teori-komputabilitas.json` is meant.
  */
-const CHECKED_FOLDERS = ["src", "eslint", "scripts", "tests"];
+const CHECKED_FOLDERS = ["src", "eslint", "scripts", "tests", "public"];
+/** The service worker keeps its address: browsers find an installed worker by it. */
+const SERVICE_WORKER = path.join("public", "sw.js");
 
 const listFiles = (folder: string): readonly string[] => {
   const readEntry = (entry: Dirent) => {
@@ -24,7 +26,7 @@ const abbreviatedWordOf = (filePath: string) => {
 };
 
 const describeAbbreviation = (filePath: string) => `${filePath}: ${abbreviatedWordOf(filePath)}`;
-const hasAbbreviation = (filePath: string) => abbreviatedWordOf(filePath) !== undefined;
+const hasAbbreviation = (filePath: string) => filePath !== SERVICE_WORKER && abbreviatedWordOf(filePath) !== undefined;
 
 describe("file names", () => {
   it.each(CHECKED_FOLDERS)("writes every file name in %s out in full", (folder) => {
