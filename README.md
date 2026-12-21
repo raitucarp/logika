@@ -99,7 +99,7 @@ Buka `http://localhost:3000`.
 |---|---|
 | `npm run dev` | Server pengembangan |
 | `npm run build` | Ekspor statis ke folder `out/` |
-| `npm run lint` | Pemeriksaan ESLint, termasuk aturan keterbacaan di `eslint/readable-code/` dan gaya fungsional (tanpa `let`, tanpa loop, tanpa ternary bersarang, percabangan dengan `match` dari ts-pattern alih-alih `switch` atau rantai `else if`); galat maupun peringatan menggagalkannya |
+| `npm run lint` | Pemeriksaan ESLint, termasuk aturan keterbacaan di `eslint/readable-code/` dan gaya fungsional (tanpa `let`, tanpa loop, tanpa ternary bersarang, percabangan dengan `match` dari ts-pattern alih-alih `switch` atau rantai `else if`). Folder di `eslint/strict-folders.mjs` juga memakai aturan ketat yang membaca tipe: komponen yang diekspor tanpa HTML mentah, lodash alih-alih metode bawaan, data tidak diubah di tempat, dan `if` hanya sebagai penjaga. Daftar folder itu terus bertambah sampai mencakup seluruh `src`. Galat maupun peringatan menggagalkannya |
 | `npx prettier --write <berkas>` | Merapikan format berkas sesuai `.prettierrc.json` |
 | `npm run check:lines` | Memastikan setiap berkas kode di bawah 150 baris |
 | `npm test` | Test unit dan snapshot (Vitest) untuk logika poin, lencana, kurikulum, SEO, dan teks LLM |

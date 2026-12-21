@@ -1,5 +1,5 @@
 /** Measures reading: how far down the lesson someone gets, and how long the page is really in front of them. */
-import { clamp, filter, forEach, round } from "lodash-es";
+import { clamp, filter, forEach, includes, round } from "lodash-es";
 import type { TrackActivity } from "./activity";
 
 const MILESTONES = [25, 50, 75, 100];
@@ -21,19 +21,19 @@ const readPercentNow = () => {
 
 /** Reports each quarter of the page once, and its end as an event of its own. */
 export function watchScroll(track: TrackActivity) {
-  const reached = { percent: 0 };
+  const furthest = { current: 0 };
   const reportMilestone = (milestone: number) => track("scroll", { scroll_percent: milestone });
   const handleScroll = () => {
     const percent = readPercentNow();
-    const isNewlyReached = (milestone: number) => milestone > reached.percent && milestone <= percent;
+    const isNewlyReached = (milestone: number) => milestone > furthest.current && milestone <= percent;
     const newMilestones = filter(MILESTONES, isNewlyReached);
-    reached.percent = Math.max(reached.percent, percent);
+    furthest.current = Math.max(furthest.current, percent);
     forEach(newMilestones, reportMilestone);
-    if (newMilestones.includes(FULL_PERCENT)) track("read_to_end");
+    if (includes(newMilestones, FULL_PERCENT)) track("read_to_end");
   };
   window.addEventListener("scroll", handleScroll, { passive: true });
   const stop = () => window.removeEventListener("scroll", handleScroll);
-  const furthestPercent = () => reached.percent;
+  const furthestPercent = () => furthest.current;
   return { stop, furthestPercent };
 }
 
@@ -47,17 +47,17 @@ const visibleSince = () => (isPageVisible() ? performance.now() : null);
  * one visit add up to the whole of it.
  */
 export function watchTimeSpent(report: ReportTimeSpent) {
-  const stay = { since: visibleSince() };
+  const visibleFrom = { current: visibleSince() };
   const flush = () => {
-    const { since } = stay;
-    stay.since = null;
+    const since = visibleFrom.current;
+    visibleFrom.current = null;
     if (since === null) return;
     const activeSeconds = round((performance.now() - since) / MILLISECONDS_PER_SECOND);
     if (activeSeconds >= SHORTEST_STAY_SECONDS) report(activeSeconds);
   };
   const handleVisibility = () => {
     if (!isPageVisible()) return flush();
-    stay.since = visibleSince();
+    visibleFrom.current = visibleSince();
   };
   document.addEventListener("visibilitychange", handleVisibility);
   const stop = () => {

@@ -1,5 +1,5 @@
 /** Names the thing a visitor pressed or changed. What they type is never read. */
-import { includes, trim } from "lodash-es";
+import { includes, replace, toLower, trim } from "lodash-es";
 import type { EventParams } from "./track";
 
 const PRESSABLE =
@@ -15,10 +15,10 @@ const labelOf = (control: Element) => {
   const { title = "" } = control as HTMLElement;
   const spokenName = control.getAttribute("aria-label") ?? title;
   const label = spokenName || control.textContent || ownIdOf(control) || control.tagName;
-  return trim(label.replace(WHITESPACE, " "));
+  return trim(replace(label, WHITESPACE, " "));
 };
 
-const kindOf = (control: Element) => control.getAttribute("role") ?? control.tagName.toLowerCase();
+const kindOf = (control: Element) => control.getAttribute("role") ?? toLower(control.tagName);
 
 /** The pressable thing at or around what was clicked, if there is one. */
 export const pressedControlOf = (target: EventTarget | null) =>

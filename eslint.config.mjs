@@ -3,6 +3,7 @@ import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
 import functional from "eslint-plugin-functional";
 import { readableCode } from "./eslint/readable-code/index.mjs";
+import { BRANCHING_SELECTORS, strictFolders } from "./eslint/strict-folders.mjs";
 
 const lintConfiguration = defineConfig([
   ...nextCoreWebVitals,
@@ -35,16 +36,10 @@ const lintConfiguration = defineConfig([
       "functional/no-let": "error",
       "functional/no-loop-statements": "error",
       "no-nested-ternary": "error",
-      "no-restricted-syntax": [
-        "error",
-        { selector: "SwitchStatement", message: "Branch with match(...) from ts-pattern instead of switch." },
-        {
-          selector: "IfStatement[alternate.type='IfStatement']",
-          message: "Branch with match(...) from ts-pattern, or with early returns, instead of an else-if chain.",
-        },
-      ],
+      "no-restricted-syntax": ["error", ...BRANCHING_SELECTORS],
     },
   },
+  strictFolders,
   {
     /* The address of a service worker must never change: browsers of earlier visitors keep asking for it. */
     files: ["public/sw.js"],

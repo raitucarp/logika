@@ -1,11 +1,8 @@
 import { find, flatMap } from "lodash-es";
-import { childrenOf } from "./syntax-tree.mjs";
+import { childrenOf, isRawElement } from "./syntax-tree.mjs";
 
 const MAX_RAW_ELEMENTS = 10;
 const MAX_RETURN_LINES = 45;
-const RAW_ELEMENT_NAME = /^[a-z]/;
-
-const isRawElement = ({ type, name }) => type === "JSXOpeningElement" && RAW_ELEMENT_NAME.test(name.name ?? "");
 
 const lineCountOf = ({ loc: { start, end } }) => end.line - start.line + 1;
 

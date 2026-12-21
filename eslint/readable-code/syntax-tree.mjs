@@ -1,6 +1,10 @@
 import { castArray, compact, flatMap } from "lodash-es";
 
 const JSX_ELEMENT_TYPES = new Set(["JSXElement", "JSXFragment"]);
+const RAW_ELEMENT_NAME = /^[a-z]/;
+
+/** An HTML or SVG tag such as `<div>` or `<path>`, as opposed to a component such as `<Card>`. */
+export const isRawElement = ({ type, name }) => type === "JSXOpeningElement" && RAW_ELEMENT_NAME.test(name.name ?? "");
 
 /** The function a call runs, by its last name: `map` in both `map(rows)` and `rows.map()`. */
 export const calledNameOf = ({ callee }) => {

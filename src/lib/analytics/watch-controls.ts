@@ -27,29 +27,29 @@ const reportMenuPress = (control: Element) =>
   });
 
 export function watchControls(track: TrackActivity) {
-  const counted = { interactions: 0 };
-  const pointer = { x: 0, y: 0 };
+  const interactions = { current: 0 };
+  const pressedAt = { current: { x: 0, y: 0 } };
   const trackInteraction: TrackActivity = (action, params) => {
-    counted.interactions += 1;
+    interactions.current += 1;
     track(action, params);
   };
 
   const handleClick = ({ target }: Event) => {
     const control = pressedControlOf(target);
     if (!control || isScene(target)) return;
-    if (isInMain(control)) trackInteraction("click", describePress(control));
-    else reportMenuPress(control);
+    if (!isInMain(control)) return reportMenuPress(control);
+    trackInteraction("click", describePress(control));
   };
   const handleChange = ({ target }: Event) => {
     const change = describeChange(target);
     if (change) trackInteraction("change", change);
   };
   const handlePointerDown = (event: Event) => {
-    if (event instanceof PointerEvent) Object.assign(pointer, { x: event.clientX, y: event.clientY });
+    if (event instanceof PointerEvent) pressedAt.current = { x: event.clientX, y: event.clientY };
   };
   const handlePointerUp = (event: Event) => {
     if (!(event instanceof PointerEvent) || !isScene(event.target)) return;
-    const travelled = Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y);
+    const travelled = Math.hypot(event.clientX - pressedAt.current.x, event.clientY - pressedAt.current.y);
     trackInteraction(travelled > DRAG_PIXELS ? "3d_drag" : "3d_click");
   };
 
@@ -61,6 +61,6 @@ export function watchControls(track: TrackActivity) {
   });
   forEach(listeners, startListening);
   const stop = () => forEach(listeners, stopListening);
-  const interactionCount = () => counted.interactions;
+  const interactionCount = () => interactions.current;
   return { stop, interactionCount };
 }
