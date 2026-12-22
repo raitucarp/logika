@@ -1,4 +1,5 @@
 import { replace } from "lodash-es";
+import { FLAT_WASH, FLAT_WASH_FUNCTIONS, FLAT_WASH_RESAMPLE } from "./flat-wash";
 import { NILA_SHADE_FUNCTIONS, NILA_SHADE_WASH } from "./nila-shade";
 import { PAPER_EDGE_BLEED, PAPER_EDGE_CLIP, PAPER_EDGE_FUNCTIONS } from "./paper-edge";
 import { ShaderChunk } from "three";
@@ -80,6 +81,9 @@ export const INK_PATCHES = {
   [INK_KEYWORD]: {
     "#include <lights_pars_begin>": `${ShaderChunk.lights_pars_begin}\n${BAND_FUNCTIONS}\n${NILA_SHADE_FUNCTIONS}\n${PAPER_EDGE_FUNCTIONS}`,
     "#include <clipping_planes_fragment>": `${ShaderChunk.clipping_planes_fragment}\n${PAPER_EDGE_CLIP}`,
+    /* Declared first of all, so the scattered-variant code, which comes before three's lights, can read it too. */
+    "#include <common>": `${ShaderChunk.common}\n${FLAT_WASH_FUNCTIONS}`,
+    "#include <color_fragment>": `${FLAT_WASH_RESAMPLE}\n${ShaderChunk.color_fragment}\n${FLAT_WASH}`,
     "#include <opaque_fragment>": `${NILA_SHADE_WASH}\n${ShaderChunk.opaque_fragment}`,
     "#include <dithering_fragment>": `${ShaderChunk.dithering_fragment}\n${PAPER_EDGE_BLEED}`,
     "#include <lights_physical_pars_fragment>": replace(

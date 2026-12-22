@@ -53,7 +53,7 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
     vec2 jitter = vec2(inkHash(cell + boil * 7.31), inkHash(cell + 17.0 + boil * 3.17)) - 0.5;
     vec2 waver = vec2(sin(pixel.y * 0.07 + boil), cos(pixel.x * 0.07 - boil)) * 0.5 + jitter;
     float swell = mix(1.0, 0.55 + 1.3 * inkNoise(pixel / 70.0 + boil * 0.37), lineStyleWeight);
-    float thickness = mix(1.5, 0.75, smoothstep(12.0, 45.0, viewDistance)) * swell;
+    float thickness = mix(1.5, 0.75, smoothstep(12.0, 45.0, viewDistance)) * swell * mix(1.0, 1.4, lineStyleWeight);
     float reach = mix(0.35, 0.7, lineStyleWeight);
 
     float depthAcross = 0.0;
@@ -82,7 +82,8 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
     vec3 plainLine = mix(inkColor, distantInkColor, smoothstep(10.0, 40.0, viewDistance));
     /* A living line takes the dark of the colour it outlines, leaning nila, instead of one flat ink. */
     vec3 dyedLine = mix(inputColor.rgb * 0.3, distantInkColor, 0.3);
-    vec3 lineColor = mix(plainLine, dyedLine, lineStyleWeight * 0.75);
+    /* Outlines stay dark ink, as in a drawn page; only the folds inside take the colour they outline. */
+    vec3 lineColor = mix(mix(plainLine, dyedLine, lineStyleWeight * 0.75), inkColor, silhouette * lineStyleWeight * 0.8);
 
     float brightness = dot(inputColor.rgb, vec3(0.2126, 0.7152, 0.0722));
     float darkness = 1.0 - smoothstep(0.012, 0.04, brightness);
@@ -92,7 +93,7 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
     float fibre = texture2D(paperFibre, pixel / 900.0).r;
     vec3 papered = inputColor.rgb * mix(1.0, 0.9 + 0.2 * fibre, fibreWeight);
     vec3 hatched = mix(papered, distantInkColor, hatch * 0.45);
-    vec3 inked = mix(hatched, lineColor, line * 0.85);
+    vec3 inked = mix(hatched, lineColor, line * mix(0.85, 1.0, silhouette));
     /* On a see-through page only drawn surfaces may add colour: glow spilling onto the page would brighten it, as the
        canvas is premultiplied. */
     float coverage = mix(inputColor.a, smoothstep(0.3, 0.7, inputColor.a), paperEdgeWeight);

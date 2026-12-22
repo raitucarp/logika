@@ -12,6 +12,7 @@ import { ShaderChunk } from "three";
 const VARIANT_KEYWORD = "daluangVariantColours";
 
 export const VARIANT_FRAGMENT_SHADER = /* glsl */ `
+  #define DALUANG_VARIANT
   uniform sampler2DArray ${VARIANT_KEYWORD};
   uniform sampler2DArray daluangVariantNormals;
   uniform sampler2DArray daluangVariantRoughness;
@@ -66,7 +67,9 @@ export const VARIANT_FRAGMENT_SHADER = /* glsl */ `
   }
 
   vec4 daluangSample(sampler2DArray maps, DaluangPatch piece) {
-    return textureGrad(maps, vec3(piece.place, piece.layer), piece.acrossStep, piece.downStep);
+    /* With the flat wash on, each variant is read as if from further away: its fine detail blurs into broad areas. */
+    float blur = 1.0 + daluangFlatWash * 5.0;
+    return textureGrad(maps, vec3(piece.place, piece.layer), piece.acrossStep * blur, piece.downStep * blur);
   }
 
   vec4 daluangVariantColour(vec2 place) {

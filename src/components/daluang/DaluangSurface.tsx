@@ -9,6 +9,7 @@ import { useDaluangMaps, type DaluangTexture } from "./useDaluangMaps";
 import { useVariantMaps, type VariantUniforms } from "./useVariantMaps";
 import { VARIANT_FRAGMENT_SHADER, VARIANT_PATCHES } from "./variant-shading";
 import { NILA_SHADE_UNIFORM } from "./nila-shade";
+import { FLAT_WASH_UNIFORM } from "./flat-wash";
 import { INK_SEEP_UNIFORM, PAPER_EDGE_UNIFORM } from "./paper-edge";
 import { useStageMotion } from "./stage-motion";
 
@@ -52,6 +53,7 @@ type InkUniforms = {
   daluangPaperEdge: NumberUniform;
   daluangSeep: NumberUniform;
   daluangNilaShade: NumberUniform;
+  daluangFlatWash: NumberUniform;
 };
 
 const STILL = 0;
@@ -62,6 +64,7 @@ const createUniforms = (wind: number): InkUniforms => ({
   daluangPaperEdge: PAPER_EDGE_UNIFORM,
   daluangSeep: INK_SEEP_UNIFORM,
   daluangNilaShade: NILA_SHADE_UNIFORM,
+  daluangFlatWash: FLAT_WASH_UNIFORM,
 });
 
 /** Keeps the wind moving: the time is the clock of the scene, shared by every swaying surface. */

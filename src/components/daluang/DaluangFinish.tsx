@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { compact } from "lodash-es";
 import {
   Bloom,
@@ -11,9 +11,13 @@ import {
 import { ToneMappingMode } from "postprocessing";
 import { DaluangInk } from "./DaluangInk";
 import { DaluangInkRamp } from "./DaluangInkRamp";
+import { FLAT_WASH_UNIFORM } from "./flat-wash";
 import { DALUANG_COLORS } from "./palette";
 import type { QualitySettings } from "./quality";
 import { useStyleTrial } from "./style-trial";
+import { ThreeSetup } from "./three-setup";
+
+const washNoFlat = () => ThreeSetup.setUniform(FLAT_WASH_UNIFORM, 0);
 
 interface DaluangFinishProps {
   readonly settings: QualitySettings;
@@ -48,6 +52,12 @@ const FilmTone = () => <ToneMapping mode={AGX} />;
 export function DaluangFinish({ settings }: DaluangFinishProps) {
   const { hasAmbientOcclusion, hasBloom, multisampling, hasCreaseLines, hasHatching } = settings;
   const { hasInkRamp, hasPaperEdge, hasInkLines } = useStyleTrial();
+  /* The ramp disciplines colour; with it, every surface settles its brightness into flat washes. */
+  const switchFlatWash = () => {
+    ThreeSetup.setUniform(FLAT_WASH_UNIFORM, Number(hasInkRamp));
+    return washNoFlat;
+  };
+  useEffect(switchFlatWash, [hasInkRamp]);
   const inkDetail = { hasCreases: hasCreaseLines, hasHatching, hasPaperEdge, hasInkLines };
   const occlusion = hasAmbientOcclusion ? <IndigoOcclusion key={PASS_KEYS.occlusion} /> : null;
   /* Glow spreads far past what is drawn; on the see-through paper of a style trial it would ring the scene. */
