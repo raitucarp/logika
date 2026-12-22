@@ -4,7 +4,7 @@ import { DataTexture, TextureLoader, type Texture } from "three";
 import { ThreeSetup } from "./three-setup";
 
 /** The fibres of the paper the whole scene is drawn on: the height map of the painted daluang texture. */
-const PAPER_FIBRE = "/images/tekstur/peta/serat-daluang-tinggi.webp";
+const PAPER_FIBRE = "/images/tekstur/peta/serat-daluang-tinggi.avif";
 
 /** Middle grey: the ink pass multiplies by 0.9 + 0.2 × fibre, which leaves every colour as it is at one half. */
 const MIDDLE_GREY = 128;

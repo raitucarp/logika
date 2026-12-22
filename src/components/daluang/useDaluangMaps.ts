@@ -45,10 +45,13 @@ interface TextureSet {
   readonly roughnessMap: Texture;
 }
 
+/** AVIF, a third of the WebP weight; scripts/textures/avif-maps.mjs writes it beside each WebP map. */
+const MAP_EXTENSION = "avif";
+
 export const mapPathsOf = (texture: DaluangTexture, detail: TextureDetail = "full") => ({
-  map: `${TEXTURE_FOLDERS[detail]}/${texture}-ubin.webp`,
-  normalMap: `${TEXTURE_FOLDERS[detail]}/${texture}-normal.webp`,
-  roughnessMap: `${TEXTURE_FOLDERS[detail]}/${texture}-kasar.webp`,
+  map: `${TEXTURE_FOLDERS[detail]}/${texture}-ubin.${MAP_EXTENSION}`,
+  normalMap: `${TEXTURE_FOLDERS[detail]}/${texture}-normal.${MAP_EXTENSION}`,
+  roughnessMap: `${TEXTURE_FOLDERS[detail]}/${texture}-kasar.${MAP_EXTENSION}`,
 });
 
 const wrapAround = (loaded: Texture) => ThreeSetup.repeatEverywhere(loaded);
