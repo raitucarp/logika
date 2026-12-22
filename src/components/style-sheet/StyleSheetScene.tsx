@@ -7,7 +7,8 @@ import { DaluangStage } from "@/components/daluang/DaluangStage";
 import { DALUANG_MATERIALS } from "@/components/daluang/materials";
 import type { GraphicsQuality } from "@/components/daluang/quality";
 import { Paragraph } from "@/components/ui/Blocks";
-import * as Scene from "@/components/ui/Scene";
+import { DaluangSurface } from "@/components/daluang/DaluangSurface";
+import type { DaluangTexture } from "@/components/daluang/useDaluangMaps";
 import styleSheetCopy from "@/data/copy/style-sheet.json";
 import { EnergySpecimen, GlassSpecimen } from "./LightSpecimens";
 import { ClothSpecimen, LeafSpecimen, WaterSpecimen } from "./LivingSpecimens";
@@ -40,6 +41,8 @@ const SPECIMEN_PLACES: readonly SpecimenPlace[] = [
   { key: "prada", position: [SPACING, 0, SPACING], Specimen: PradaSpecimen },
 ];
 const CAMERA_POSITION: Position = [0, 6.8, 11.5];
+const GROUND_TEXTURE: DaluangTexture = "anyaman-rotan";
+const GROUND_REPEAT = 14;
 const GROUND_ARGUMENTS: [number, number] = [60, 60];
 const GROUND_ROTATION: Position = [-Math.PI / 2, 0, 0];
 const STAGE_CLASS_NAME = "h-[70vh] min-h-[420px] w-full overflow-hidden rounded-3xl";
@@ -55,7 +58,7 @@ const SPECIMENS = map(SPECIMEN_PLACES, renderSpecimen);
 /** The ground the plinths stand on, catching their indigo shadows. */
 const Ground = () => (
   <Plane args={GROUND_ARGUMENTS} rotation={GROUND_ROTATION} {...RECEIVES_SHADOW}>
-    <Scene.StandardMaterial {...DALUANG_MATERIALS.ground} />
+    <DaluangSurface look={DALUANG_MATERIALS.ground} texture={GROUND_TEXTURE} repeat={GROUND_REPEAT} />
   </Plane>
 );
 

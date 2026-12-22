@@ -1,11 +1,17 @@
 import React from "react";
 import { Dodecahedron, RoundedBox, Sphere, Torus } from "@react-three/drei";
 import { DALUANG_MATERIALS } from "@/components/daluang/materials";
-import * as Scene from "@/components/ui/Scene";
+import { DaluangSurface } from "@/components/daluang/DaluangSurface";
+import type { DaluangTexture } from "@/components/daluang/useDaluangMaps";
 import type { Position } from "./Pedestal";
 import { CASTS_AND_RECEIVES_SHADOW, CASTS_SHADOW } from "@/components/daluang/shadows";
 
 type Rotation = [number, number, number];
+
+const WOOD_TEXTURE: DaluangTexture = "kayu-jati-serat";
+const STONE_TEXTURE: DaluangTexture = "batu-andesit";
+const BRONZE_TEXTURE: DaluangTexture = "perunggu-patina";
+const PRADA_TEXTURE: DaluangTexture = "prada-lak";
 
 const WOOD_ARGUMENTS: [number, number, number] = [1.1, 0.9, 1.1];
 const WOOD_RADIUS = 0.08;
@@ -32,27 +38,27 @@ export const WoodSpecimen = () => (
     rotation={WOOD_ROTATION}
     {...CASTS_AND_RECEIVES_SHADOW}
   >
-    <Scene.StandardMaterial {...DALUANG_MATERIALS.carvedWood} />
+    <DaluangSurface look={DALUANG_MATERIALS.carvedWood} texture={WOOD_TEXTURE} />
   </RoundedBox>
 );
 
 /** A river stone: rough, faceted, a little flattened. */
 export const StoneSpecimen = () => (
   <Dodecahedron args={STONE_ARGUMENTS} position={STONE_POSITION} scale={STONE_SCALE} {...CASTS_AND_RECEIVES_SHADOW}>
-    <Scene.StandardMaterial {...DALUANG_MATERIALS.riverStone} />
+    <DaluangSurface look={DALUANG_MATERIALS.riverStone} texture={STONE_TEXTURE} />
   </Dodecahedron>
 );
 
 /** A bronze vessel that mirrors the golden sun and the indigo shade. */
 export const BronzeSpecimen = () => (
   <Sphere args={BRONZE_ARGUMENTS} position={BRONZE_POSITION} scale={BRONZE_SCALE} {...CASTS_SHADOW}>
-    <Scene.StandardMaterial {...DALUANG_MATERIALS.bronze} />
+    <DaluangSurface look={DALUANG_MATERIALS.bronze} texture={BRONZE_TEXTURE} />
   </Sphere>
 );
 
 /** A gilded ring: the one kind of surface that may glow, kept for pieces a player can use. */
 export const PradaSpecimen = () => (
   <Torus args={PRADA_ARGUMENTS} position={PRADA_POSITION} rotation={PRADA_ROTATION} {...CASTS_SHADOW}>
-    <Scene.StandardMaterial {...DALUANG_MATERIALS.prada} />
+    <DaluangSurface look={DALUANG_MATERIALS.prada} texture={PRADA_TEXTURE} />
   </Torus>
 );

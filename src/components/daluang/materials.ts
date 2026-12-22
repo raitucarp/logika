@@ -26,10 +26,10 @@ export const DALUANG_MATERIALS = {
   /** Thin gold leaf, kept for pieces a player can use; it glows faintly. */
   prada: {
     color: DALUANG_COLORS.gold,
-    metalness: 1,
-    roughness: 0.24,
+    metalness: 0.75,
+    roughness: 0.3,
     emissive: DALUANG_COLORS.gold,
-    emissiveIntensity: 1.5,
+    emissiveIntensity: 0.9,
     toneMapped: false,
   },
   ground: { color: "#d8c6a2", roughness: 0.96, metalness: 0 },

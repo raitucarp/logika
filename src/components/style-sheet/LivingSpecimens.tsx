@@ -1,12 +1,18 @@
 import React from "react";
 import { map } from "lodash-es";
-import { Cylinder, MeshWobbleMaterial, Plane, Sphere, Torus } from "@react-three/drei";
+import { Cylinder, Plane, Sphere, Torus } from "@react-three/drei";
 import { DALUANG_MATERIALS } from "@/components/daluang/materials";
 import * as Scene from "@/components/ui/Scene";
+import { DaluangSurface, DaluangWindSurface } from "@/components/daluang/DaluangSurface";
+import type { DaluangTexture } from "@/components/daluang/useDaluangMaps";
 import type { Position } from "./Pedestal";
 import { CASTS_AND_RECEIVES_SHADOW, CASTS_SHADOW, RECEIVES_SHADOW } from "@/components/daluang/shadows";
 
 type Rotation = [number, number, number];
+
+const CLOTH_TEXTURE: DaluangTexture = "tenun-soga";
+const LEAF_TEXTURE: DaluangTexture = "daun-pisang";
+const BASIN_TEXTURE: DaluangTexture = "papan-kayu-aus";
 
 const CLOTH_ARGUMENTS: [number, number, number, number] = [1.2, 1.5, 32, 32];
 const CLOTH_POSITION: Position = [0, 0.95, 0];
@@ -35,7 +41,7 @@ interface LeafProps {
 /** One leaf, swaying a little in the wind. */
 const Leaf = ({ position, rotation }: LeafProps) => (
   <Sphere args={LEAF_ARGUMENTS} position={position} rotation={rotation} scale={LEAF_SCALE} {...CASTS_SHADOW}>
-    <MeshWobbleMaterial {...DALUANG_MATERIALS.leaf} {...LEAF_WIND} />
+    <DaluangWindSurface look={DALUANG_MATERIALS.leaf} texture={LEAF_TEXTURE} wind={LEAF_WIND} />
   </Sphere>
 );
 
@@ -45,7 +51,7 @@ const LEAVES = map(LEAF_PLACES, renderLeaf);
 /** A woven soga cloth hanging in a soft breeze; its sheen shows the weave catching light. */
 export const ClothSpecimen = () => (
   <Plane args={CLOTH_ARGUMENTS} position={CLOTH_POSITION} {...CASTS_SHADOW}>
-    <MeshWobbleMaterial {...DALUANG_MATERIALS.wovenCloth} {...CLOTH_WIND} />
+    <DaluangWindSurface look={DALUANG_MATERIALS.wovenCloth} texture={CLOTH_TEXTURE} wind={CLOTH_WIND} />
   </Plane>
 );
 
@@ -56,7 +62,7 @@ export const LeafSpecimen = () => <Scene.Group>{LEAVES}</Scene.Group>;
 export const WaterSpecimen = () => (
   <Scene.Group>
     <Torus args={BASIN_ARGUMENTS} position={BASIN_POSITION} rotation={FLAT} {...CASTS_AND_RECEIVES_SHADOW}>
-      <Scene.StandardMaterial {...DALUANG_MATERIALS.carvedWood} />
+      <DaluangSurface look={DALUANG_MATERIALS.carvedWood} texture={BASIN_TEXTURE} />
     </Torus>
     <Cylinder args={WATER_ARGUMENTS} position={WATER_POSITION} {...RECEIVES_SHADOW}>
       <Scene.PhysicalMaterial {...DALUANG_MATERIALS.water} />

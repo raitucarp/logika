@@ -113,6 +113,7 @@ Buka `http://localhost:3000`.
 | `node scripts/curriculum/build-curriculum.mjs` | Membangun ulang graf kurikulum dari naskah Open Logic di folder `OpenLogic/` (salinan lokal, tidak ikut repo) |
 | `node scripts/gamification/weigh-sections.mjs` | Menghitung ulang bobot poin setiap bagian dari naskah Open Logic, babak permainan, dan tantangan lab (jalankan setiap kali bagian baru terbit) |
 | `node scripts/brand/render-open-graph.mjs` | Membuat gambar pratinjau sosial setiap bagian dari ilustrasi utamanya |
+| `node scripts/textures/derive-maps.mjs` | Membuat setiap tekstur lukis di `public/images/tekstur/` menyambung mulus sebagai ubin, lalu menurunkan peta tinggi, normal, dan kekasarannya |
 
 Sebelum setiap commit, hook git di `.githooks/` memeriksa berkas yang akan di-commit: panjangnya di bawah 150 baris, lolos ESLint, dan untuk berkas baru juga mengikuti format Prettier. GitHub Actions memeriksa panjang berkas dan ESLint sekali lagi sebelum menerbitkan situs.
 
@@ -141,7 +142,7 @@ src/
     review/         Ulang Ingat: sesi harian dan kartu
     chapter/        Halaman bab: kemajuan dan rasi bintang
     three/          Kanvas three.js bersama dan penyiapan shader sebelum gambar pertama
-    daluang/        Panggung 3D Realisme Daluang (React Three Fiber): cahaya, suasana, bahan, pascaproses, tingkat mutu
+    daluang/        Panggung 3D Realisme Daluang (React Three Fiber): cahaya, suasana, bahan bertekstur lukis, pascaproses, tingkat mutu
     style-sheet/    Lembar gaya 3D di /lembar-gaya: contoh bahan untuk dinilai sebelum permainan dibangun ulang
     profile/        Profil: lencana, gelar, kalender belajar, dan pohon kemahiran
     document/       Halaman bacaan biasa: Bantuan, Privasi, Ketentuan, Sumber & Lisensi
@@ -157,7 +158,7 @@ src/
     copy/           Seluruh teks antarmuka
   lib/              Utilitas, SEO, logika poin, jadwal Ulang Ingat, penguasaan kurikulum, kepemilikan kemahiran, dan analitik
   store/            State global (Jotai)
-public/images/      Ilustrasi setiap bagian, ornamen setiap bab, lencana, dan gambar situs
+public/images/      Ilustrasi setiap bagian, ornamen setiap bab, lencana, tekstur bahan 3D, dan gambar situs
 public/og/          Gambar pratinjau sosial per bagian
 tests/unit/         Test unit dan snapshot (Vitest)
 tests/e2e/          Test end-to-end di peramban (Playwright)
