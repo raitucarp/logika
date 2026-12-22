@@ -8,6 +8,7 @@ import { ChoiceButton } from "@/components/ui/ChoiceButton";
 import styleSheetCopy from "@/data/copy/style-sheet.json";
 import { SpecimenNote, type SpecimenNoteProps } from "./SpecimenNote";
 import { KampungDiorama } from "./diorama/KampungDiorama";
+import { LogoVersions } from "./LogoVersions";
 import { StyleSheetScene } from "./StyleSheetScene";
 
 type QualityChoice = GraphicsQuality | "auto";
@@ -58,13 +59,14 @@ interface SpecimenCopy extends SpecimenNoteProps {
 const renderSpecimenNote = ({ key, name, note }: SpecimenCopy) => <SpecimenNote key={key} name={name} note={note} />;
 const SPECIMEN_NOTES = map(specimens, renderSpecimenNote);
 
-/** The style sheet: the benchmark diorama, the specimen scene, a quality picker to compare tiers, and what each
+/** The style sheet: sketches for the new mark, the benchmark diorama, the specimen scene, a quality picker to compare tiers, and what each
  * specimen tests. */
 export function StyleSheetView() {
   const [chosen, setChosen] = useState<QualityChoice>("auto");
   const quality = chosen === "auto" ? undefined : chosen;
   return (
     <Box className={CLASS_NAMES.view}>
+      <LogoVersions />
       <QualityPicker chosen={chosen} onChoose={setChosen} />
       <SectionHeading className={CLASS_NAMES.legendHeading}>{dioramaHeading}</SectionHeading>
       <Paragraph className={CLASS_NAMES.dioramaLead}>{dioramaLead}</Paragraph>
