@@ -17,7 +17,12 @@ interface PotProps {
 }
 
 const { bananaStem, firedClay, leaf } = DALUANG_MATERIALS;
-const LEAF_TEXTURE: DaluangTexture = "daun-pisang";
+const BUSH_LEAF_TEXTURE: DaluangTexture = "daun-pisang";
+/** The banana's leaves are torn by the wind; its oldest, lowest leaves have dried, as on any kampung banana. */
+const GREEN_LEAF_TEXTURE: DaluangTexture = "daun-pisang-1";
+const DRY_LEAF_TEXTURE: DaluangTexture = "daun-pisang-2";
+const LEAN_STEPS = 3;
+const OLDEST_STEP = 2;
 const ROUND_SEGMENTS = 28;
 const toPoint = ([radius, height]: readonly [number, number]) => new Vector2(radius, height);
 
@@ -73,7 +78,7 @@ const Pot = ({ position }: PotProps) => (
       <DaluangPaint look={firedClay} />
     </Scene.Mesh>
     <Sphere args={BUSH_ARGUMENTS} position={BUSH_PLACE} scale={BUSH_SCALE} {...CASTS_AND_RECEIVES_SHADOW}>
-      <DaluangSurface look={leaf} texture={LEAF_TEXTURE} wind={BUSH_WIND} />
+      <DaluangSurface look={leaf} texture={BUSH_LEAF_TEXTURE} wind={BUSH_WIND} />
     </Sphere>
   </Scene.Group>
 );
@@ -84,12 +89,14 @@ const POTS = map(POT_PLACES, renderPot);
 /** One banana leaf, turned around the stem and leaning out, the outer leaves lower than the inner ones. */
 function renderLeaf(index: number) {
   const turn: Place = [0, (index / LEAF_COUNT) * Math.PI * 2, 0];
-  const lean: Place = [0.6 + (index % 3) * 0.2, 0, 0];
+  const step = index % LEAN_STEPS;
+  const lean: Place = [0.6 + step * 0.2, 0, 0];
+  const texture = step === OLDEST_STEP ? DRY_LEAF_TEXTURE : GREEN_LEAF_TEXTURE;
   return (
     <Scene.Group key={index} rotation={turn}>
       <Scene.Group rotation={lean}>
         <Scene.Mesh geometry={LEAF_GEOMETRY} {...CASTS_AND_RECEIVES_SHADOW}>
-          <DaluangSurface look={leaf} texture={LEAF_TEXTURE} wind={LEAF_WIND} />
+          <DaluangSurface look={leaf} texture={texture} wind={LEAF_WIND} />
         </Scene.Mesh>
       </Scene.Group>
     </Scene.Group>

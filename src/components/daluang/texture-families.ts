@@ -41,7 +41,7 @@ export const TEXTURE_FAMILIES = {
   genteng: { variants: [1, 2, 3], metresPerTile: 1.6, scatter: "none" },
   ijuk: { variants: [1, 2], metresPerTile: 1.6, scatter: "shift" },
   rumbia: { variants: [1, 2], metresPerTile: 1.6, scatter: "shift" },
-  jati: { variants: [1, 2], metresPerTile: 1.2, scatter: "shift" },
+  jati: { variants: [1, 2], metresPerTile: 1.2, scatter: "none" },
   "jati-ukir": { variants: [1, 2], metresPerTile: 1, scatter: "none" },
   bambu: { variants: [1, 2], metresPerTile: 1.2, scatter: "none" },
   "kayu-perahu": { variants: [1, 2], metresPerTile: 1.6, scatter: "shift" },

@@ -8,7 +8,7 @@ import * as Scene from "@/components/ui/Scene";
 import type { Place } from "./DioramaBlock";
 
 const { bronze, energy, wovenCloth } = DALUANG_MATERIALS;
-const BRONZE_TEXTURE: DaluangTexture = "perunggu-patina";
+const BRONZE_TEXTURE: DaluangTexture = "perunggu-1";
 const CLOTH_TEXTURE: DaluangTexture = "tenun-soga";
 
 const LAMP_PLACE: Place = [2.65, 0, 2.15];

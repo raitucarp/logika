@@ -17,21 +17,21 @@ const TRIM_BLOCKS: readonly NamedBlock[] = [
     key: "jamb-left",
     size: [0.08, 2.05, FRAME_DEPTH],
     position: [-2.09, 1.15, FRAME_Z],
-    texture: "kayu-jati-serat",
+    texture: "jati-1",
     look: carvedWood,
   },
   {
     key: "jamb-right",
     size: [0.08, 2.05, FRAME_DEPTH],
     position: [-1.11, 1.15, FRAME_Z],
-    texture: "kayu-jati-serat",
+    texture: "jati-1",
     look: carvedWood,
   },
   {
     key: "lintel",
     size: [1.14, 0.1, FRAME_DEPTH],
     position: [-1.6, 2.17, FRAME_Z],
-    texture: "kayu-jati-serat",
+    texture: "jati-1",
     look: carvedWood,
   },
   {
@@ -45,7 +45,7 @@ const TRIM_BLOCKS: readonly NamedBlock[] = [
     key: "eave-beam",
     size: [2.1, 0.1, 0.1],
     position: [-0.32, 2.28, -1.47],
-    texture: "kayu-jati-serat",
+    texture: "jati-1",
     look: carvedWood,
   },
 ];

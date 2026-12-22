@@ -11,7 +11,7 @@ import type { Place } from "./DioramaBlock";
 
 type CylinderArguments = [number, number, number, number, number?, boolean?, number?, number?];
 
-const ZINC_TEXTURE: DaluangTexture = "seng-bercat";
+const ZINC_TEXTURE: DaluangTexture = "seng-1";
 /** Open half-pipes are seen from inside as well as out. */
 const ZINC_LOOK = { ...DALUANG_MATERIALS.paintedZinc, side: DoubleSide };
 const PLASTIC_LOOK = { color: "#3b78a8", roughness: 0.42 };
