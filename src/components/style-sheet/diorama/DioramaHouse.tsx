@@ -28,7 +28,7 @@ const HOUSE_BLOCKS: readonly NamedBlock[] = [
   {
     key: "banana-bed",
     size: [1.6, 0.05, 1.5],
-    position: [2.2, 0.025, -2.1],
+    position: [2.5, 0.025, 0.3],
     family: "tanah-kampung",
     look: earth,
   },

@@ -56,7 +56,8 @@ const POT_PLACES: readonly Place[] = [
   [-2.6, 0.12, -2.6],
 ];
 
-const BANANA_PLACE: Place = [2.2, 0, -2.1];
+/** Out in the open yard, so its long evening shadow reaches across to the clothesline. */
+const BANANA_PLACE: Place = [2.5, 0, 0.3];
 const STEM_ARGUMENTS: [number, number, number, number] = [0.1, 0.17, 2, 12];
 const STEM_PLACE: Place = [0, 1, 0];
 const CROWN_PLACE: Place = [0, 1.95, 0];
